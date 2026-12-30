@@ -12,6 +12,7 @@
  *             [-terrenum SEMEN [-plaga P] [-radius N]
  *              [-initium-x X] [-initium-z Z] [-vestita]
  *              [-schistus 0..100] [-tofus 0..100]
+ *              [-locus-tofi vallis|lingua]
  *              [-operarii N] [-oves N] [-acies N] [-acies-vis N]
  *              [-pulvis 0|1]
  *              [-pugna 0|1]
@@ -347,6 +348,7 @@
 #include "genitor_schistus.h"
 #include "tofus.h"
 #include "tofus_superficies.h"
+#include "terrenum_tofi_loca.h"
 #include "genitor_turris.h"
 #include "genitores.h"
 #include "genitores_ordinarii.h"
@@ -521,6 +523,7 @@ nomen structura {
                    b32  vestita;    /* rupes vestitae in terreno */
                    s64  schistus;   /* centesimae terrae; 0 nullus */
                    s64  tofus;      /* idem */
+                   i32  locus_tofi; /* TERRENUM_TOFI_*; LOCORUM: non */
                    /* fila operaria molibus rupium: -1 = quot nuclei
                     * minus unus; 0 = nulla (moles in quadro ipso) */
                    s64 operarii;
@@ -727,6 +730,7 @@ nomen structura {
             TexturaGenita  schisti_tabulae[SCHISTUS_FACIERUM];
             TexturaGenita  tofi_tabulae[TOFUS_FACIERUM];
                     Imago  tofi_nudum;     /* dura iam tincta */
+        TerrenumTofiLocus  locus_tofi;     /* regio eum monstrat */
                       f32  rupis_tegula;    /* latus eius in unitatibus;
                                            * ZEPHYRUM nondum genita */
                     s64 iter;         /* centrum tesserarum orientem
@@ -925,6 +929,7 @@ usum_imprimere (vacuum)
         "                [-terrenum SEMEN [-plaga P] [-radius N]\n"
         "                 [-initium-x X] [-initium-z Z] [-vestita]\n"
         "                 [-schistus 0..100] [-tofus 0..100]\n"
+        "                 [-locus-tofi vallis|lingua]\n"
         "                 [-operarii N] [-oves N] [-acies N]"
         " [-acies-vis N]\n"
         "                 [-pugna 0|1] [-castra 0|1]"
@@ -4547,6 +4552,13 @@ _terrenum_parare (
         redde FALSUM;
     }
 
+    si (   optiones->locus_tofi < TERRENUM_TOFI_LOCORUM
+        && !terrenum_tofi_locum_ponere(optiones->locus_tofi, &regio,
+               &cursus->locus_tofi))
+    {
+        redde FALSUM;
+    }
+
     /* pictor lucis aquam ipse pingit (fundus videtur): tesserae
      * planum aquae non ferunt. Pictor planus ergo lacus siccos
      * monstrat */
@@ -8102,6 +8114,7 @@ _optiones_legere (
     optiones->umbratores          = "build/umbratores";
     optiones->terrenum            = -I;
     optiones->orbis               = ZEPHYRUM;
+    optiones->locus_tofi          = TERRENUM_TOFI_LOCORUM;
     optiones->tempus              = I;
     optiones->hora                = -I;
     optiones->gyrus               = -I;
@@ -8576,6 +8589,11 @@ _optiones_legere (
         {
             bene = _numerum_legere(valor, ZEPHYRUM, C,
                 &optiones->schistus);
+        }
+        alioquin si (strcmp(argv[k], "-locus-tofi") == ZEPHYRUM)
+        {
+            optiones->locus_tofi = terrenum_tofi_locus_ex_titulo(valor);
+            bene = optiones->locus_tofi < TERRENUM_TOFI_LOCORUM;
         }
         alioquin si (strcmp(argv[k], "-tofus") == ZEPHYRUM)
         {

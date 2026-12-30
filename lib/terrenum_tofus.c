@@ -69,6 +69,7 @@ nomen structura {
                                 f32* petra;    /* sine ruina */
                                 f32* rupes;    /* 0 .. 1 per columnam */
                                 f32* solum;
+                                f32* summa;    /* terra vicina */
                                 f32* arena;    /* superficies */
                                 f32  valores[TOFUS_PARAMETRA];
                                 f32  cosinus;
@@ -643,12 +644,13 @@ _petram_sculpere (
 
                 binae[ZEPHYRUM]  = &columnae[ZEPHYRUM][index];
                 binae[I]         = &columnae[I][index];
-                o->petra[(k * s->alta + j) * s->lata + i]
-                    = o->rupes[index] > 0.0f
+                /* petra terram vicinam altissimam non superat */
+                o->petra[(k * s->alta + j) * s->lata + i] = _maior(y
+                    - o->summa[index], o->rupes[index] > 0.0f
                     ? _petram_metiri(o, binae, (constans f32 (*)[II])
                         fines, o->rupes[index], s->origo.x + (f32)i
                         * CELLA, y, s->origo.z + (f32)k * CELLA, d)
-                    : d + 0.8f;
+                    : d + 0.8f);
                 /* arena: distantia parietis duabus unitatibus supra
                  * solum */
                 si (_absolutum(y - o->solum[index] - ARENA_RUPES * 0.6f)
@@ -1134,8 +1136,9 @@ terrenum_tofum_struere (
         * magnitudo(f32);
     o.rupes  = (f32*)piscina_allocare(labor, puncta);
     o.solum  = (f32*)piscina_allocare(labor, puncta);
+    o.summa  = (f32*)piscina_allocare(labor, puncta);
     o.arena  = (f32*)piscina_allocare(labor, puncta);
-    si (!o.rupes || !o.solum || !o.arena)
+    si (!o.rupes || !o.solum || !o.summa || !o.arena)
     {
         redde FALSUM;
     }
@@ -1150,6 +1153,8 @@ terrenum_tofum_struere (
             f32 infimum  = _circa(campus, x, z, RUPIS_RADIUS, -1.0f);
 
             o.solum[index]  = _altitudo(campus, x, z);
+            o.summa[index]  = _circa(campus, x, z, FRONS_DURI + 0.6f,
+                1.0f) - DEPRESSIO * 0.5f;
             o.arena[index]  = LONGITUDO;
             o.rupes[index]  = _gradatio(RUPIS_INITIUM, RUPIS_PLENA,
                 altum - infimum);

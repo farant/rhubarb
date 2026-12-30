@@ -25,6 +25,8 @@
  *                cetera granitum (terrenum_petra.h)
  *   -tofus P     cum -vestita: pars P terrae (0 .. 1) tofus est
  *                (terrenum_tofus.h)
+ *   -locus-tofi  mundus probationis: vallis | lingua
+ *                (terrenum_tofi_loca.h)
  *   -sine-solo   solum non pingitur (moles sola)
  *
  *        terrenum -condere VOLUMEN [-titulus T] [-semen N]
@@ -59,6 +61,7 @@
 #include "muri.h"
 #include "terrenum_statua.h"
 #include "terrenum_moles.h"
+#include "terrenum_tofi_loca.h"
 #include "chorda.h"
 #include "volumen.h"
 #include "statua.h"
@@ -110,9 +113,14 @@ nomen structura {
                    f32  schistus;     /* cum -vestita: pars; < 0:
                                        * granitum solum */
                    f32  tofus;        /* idem; < 0: nullus */
+    TerrenumTofiLocus* locus;         /* sedes loci tofi */
+                   i32  locus_genus;  /* TERRENUM_TOFI_* */
                    b32 sine_solo;    /* cum -vestita: solum omissum */
                    b32 castella;     /* situs castellorum notati */
 } Optiones;
+
+/* regio locum monstrat dum programma vivit */
+hic_manens TerrenumTofiLocus LOCUS_TOFI;
 
 nomen structura {
     f32 x;
@@ -169,6 +177,8 @@ _optiones_legere (
     o->vestita     = FALSUM;
     o->schistus    = -1.0f;
     o->tofus       = -1.0f;
+    o->locus       = &LOCUS_TOFI;
+    o->locus_genus = TERRENUM_TOFI_LOCORUM;
     o->sine_solo   = FALSUM;
     per (k = I; k < argc; k++)
     {
@@ -195,6 +205,16 @@ _optiones_legere (
         {
             k++;
             o->schistus = (f32)atof(argv[k]);
+            perge;
+        }
+        si (strcmp(argv[k], "-locus-tofi") == ZEPHYRUM && k + I < argc)
+        {
+            k++;
+            o->locus_genus = terrenum_tofi_locus_ex_titulo(argv[k]);
+            si (o->locus_genus >= TERRENUM_TOFI_LOCORUM)
+            {
+                redde FALSUM;
+            }
             perge;
         }
         si (strcmp(argv[k], "-tofus") == ZEPHYRUM && k + I < argc)
@@ -468,6 +488,12 @@ _regionem_parare (
     si (o->sine_minore)
     {
         regio.minorum_numerus = ZEPHYRUM;
+    }
+    si (   o->locus_genus < TERRENUM_TOFI_LOCORUM
+        && !terrenum_tofi_locum_ponere(o->locus_genus, &regio,
+               o->locus))
+    {
+        fprintf(stderr, "terrenum: locus tofi poni non potuit\n");
     }
     redde regio;
 }
