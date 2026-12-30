@@ -256,13 +256,13 @@ _sectio_idem (
 {
      Piscina* piscina  = piscina_generare_dynamicum("aves_voces",
          (memoriae_index)MXXIV * MXXIV);
-         i32  capacitas  = V * SONUS_FREQUENTIA;
-    AviumVoces v;
-         f32* ante;
-         f32* post;
-         i32  genus;
-         i32  k;
-         i32  j;
+           i32  capacitas  = V * SONUS_FREQUENTIA;
+    AviumVoces  v;
+           f32* ante;
+           f32* post;
+           i32  genus;
+           i32  k;
+           i32  j;
 
     (vacuum)c;
     CREDO_NECESSE(aves_voces_aperire(&v, piscina));
@@ -325,13 +325,13 @@ _sectio_omnes (
 {
      Piscina* piscina    = piscina_generare_dynamicum("aves_voces",
          (memoriae_index)MXXIV * MXXIV);
-         i32  capacitas  = VI * SONUS_FREQUENTIA;
-    AviumVoces v;
-    SonusPhrasis p;
-         f32* e;
-         i32  index;
-         i32  k;
-         i32  j;
+             i32  capacitas  = VI * SONUS_FREQUENTIA;
+      AviumVoces  v;
+    SonusPhrasis  p;
+             f32* e;
+             i32  index;
+             i32  k;
+             i32  j;
 
     (vacuum)c;
     CREDO_NECESSE(aves_voces_aperire(&v, piscina));

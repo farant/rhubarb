@@ -104,7 +104,7 @@ sonus_ictui_modum_addere (
     {
         redde FALSUM;
     }
-    m = &y->modi[y->modorum];
+    m              = &y->modi[y->modorum];
     m->frequentia  = frequentia;
     m->vis         = vis;
     m->mora        = mora;
@@ -122,8 +122,8 @@ sonus_phrasis_longitudo (
 
     per (k = ZEPHYRUM; k < p->numerus; k++)
     {
-        constans SonusSyllaba* y      = &p->syllabae[k];
-                           f32 finis  = y->initium + y->mora + CAUDA;
+         constans SonusSyllaba* y      = &p->syllabae[k];
+                           f32  finis  = y->initium + y->mora + CAUDA;
 
         longa = finis > longa ? finis : longa;
     }
@@ -164,14 +164,14 @@ _clivus_puncti (
             ? ((f64)y->puncta[j + I] - (f64)y->puncta[j]) / spatium_post
             : 0.0;
     }
-    spatium_ante  = _locus_puncti(y, k) - _locus_puncti(y, k - I);
-    spatium_post  = _locus_puncti(y, k + I) - _locus_puncti(y, k);
+    spatium_ante = _locus_puncti(y, k) - _locus_puncti(y, k - I);
+    spatium_post = _locus_puncti(y, k + I) - _locus_puncti(y, k);
     si (spatium_ante < 1.0e-6 || spatium_post < 1.0e-6)
     {
         redde 0.0;
     }
-    ante  = ((f64)y->puncta[k] - (f64)y->puncta[k - I]) / spatium_ante;
-    post  = ((f64)y->puncta[k + I] - (f64)y->puncta[k]) / spatium_post;
+    ante = ((f64)y->puncta[k] - (f64)y->puncta[k - I]) / spatium_ante;
+    post = ((f64)y->puncta[k + I] - (f64)y->puncta[k]) / spatium_post;
     si (ante * post <= 0.0)
     {
         redde 0.0;

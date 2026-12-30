@@ -410,13 +410,13 @@ _sectio_voces (
 {
     Piscina* piscina = piscina_generare_dynamicum("voces",
         (memoriae_index)MXXIV * MXXIV);
-    AviumVoces v;
-        f32* e;
-        i32  genus;
-        i32  n;
-        i32  k;
-        f32  summum;
-        f32  saltus;
+    AviumVoces  v;
+           f32* e;
+           i32  genus;
+           i32  n;
+           i32  k;
+           f32  summum;
+           f32  saltus;
 
     (vacuum)c;
     e = (f32*)piscina_allocare(piscina,

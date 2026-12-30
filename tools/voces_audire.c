@@ -161,11 +161,11 @@ principale (
                    f32* exempla;
                    i32  capacitas  = SECUNDAE_MAXIMAE
                        * SONUS_FREQUENTIA;
-                   i32  locus      = SONUS_FREQUENTIA / II;
-                   i32  auditae    = ZEPHYRUM;
-                   i32  k;
-                   i32  j;
-               integer  exitus     = ZEPHYRUM;
+                   i32 locus    = SONUS_FREQUENTIA / II;
+                   i32 auditae  = ZEPHYRUM;
+                   i32 k;
+                   i32 j;
+               integer exitus     = ZEPHYRUM;
 
     si (provenientia_respondere((s32)argc, argv,
         &provenientia_voces_audire))

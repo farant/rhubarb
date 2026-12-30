@@ -56,27 +56,27 @@ nomen structura {
 } Condicio;
 
 nomen structura Iussum {
-          IussumGenus  genus;
-             Condicio  ordo;
-             Condicio  nisi;
-             Condicio  vice;
-                  i32  numerus;     /* index numeri, aut vices */
-                Valor  mora;        /* aut est, aut passus */
-                  b32  ab_initio;
-                  b32  simul;
-                Valor  puncta[SONUS_PHRASIS_PUNCTA];
-                  i32  punctorum;
-                Valor  campi[CAMPORUM];
-         SonusSyllaba  forma;       /* quae sorte non trahuntur */
-                  b32  harmonicae_adsunt;
-                  b32  impetus_adest;
-                  b32  cadens_adest;
-                  b32  raucitatis_adest;
-                  f32  mora_ratio;
-                  f32  vis_ratio;
-                  f32  altitudo_ratio;
+          IussumGenus genus;
+             Condicio ordo;
+             Condicio nisi;
+             Condicio vice;
+                  i32 numerus;     /* index numeri, aut vices */
+                Valor mora;        /* aut est, aut passus */
+                  b32 ab_initio;
+                  b32 simul;
+                Valor puncta[SONUS_PHRASIS_PUNCTA];
+                  i32 punctorum;
+                Valor campi[CAMPORUM];
+         SonusSyllaba forma;       /* quae sorte non trahuntur */
+                  b32 harmonicae_adsunt;
+                  b32 impetus_adest;
+                  b32 cadens_adest;
+                  b32 raucitatis_adest;
+                  f32 mora_ratio;
+                  f32 vis_ratio;
+                  f32 altitudo_ratio;
     structura Iussum*  liberi;
-                  i32  liberorum;
+                  i32 liberorum;
 } Iussum;
 
 nomen structura {
@@ -197,8 +197,8 @@ _terminum_legere (
     i32 stella;
     i32 index;
 
-    t->index  = SINE_NUMERO;
-    t->ratio  = 1.0f;
+    t->index = SINE_NUMERO;
+    t->ratio = 1.0f;
     si (_fractum(c, &t->ratio))
     {
         redde VERUM;
@@ -329,7 +329,7 @@ _condicionem_legere (
         redde VERUM;
     }
     medium = _quaerere(*c, '/');
-    si (   medium >= c->mensura
+    si (   medium             >= c->mensura
         || !chorda_ut_i32(_pars(*c, ZEPHYRUM, medium),
             &condicio->residuum)
         || !chorda_ut_i32(_pars(*c, medium + I, c->mensura),
@@ -476,10 +476,10 @@ _altitudinem_legere (
     constans StmlNodus* nodus,
                 Iussum* i)
 {
-    chorda* c           = stml_attributum_capere(nodus, "altitudo");
-       i32  locus       = ZEPHYRUM;
-       i32  locatorum   = ZEPHYRUM;
-       f32  ante        = -1.0f;
+    chorda* c          = stml_attributum_capere(nodus, "altitudo");
+       i32  locus      = ZEPHYRUM;
+       i32  locatorum  = ZEPHYRUM;
+       f32  ante       = -1.0f;
     chorda  verbum;
 
     si (!c)
@@ -488,8 +488,8 @@ _altitudinem_legere (
     }
     dum (_verbum_proximum(*c, &locus, &verbum))
     {
-        i32 signum = _quaerere(verbum, '@');
-        i32 k      = i->punctorum;
+        i32 signum  = _quaerere(verbum, '@');
+        i32 k       = i->punctorum;
 
         si (k >= SONUS_PHRASIS_PUNCTA)
         {
@@ -510,8 +510,8 @@ _altitudinem_legere (
             {
                 redde _recusare(l, nodus, "bad place after @", verbum);
             }
-            i->forma.loca[k] = u;
-            ante             = u;
+            i->forma.loca[k]  = u;
+            ante              = u;
             locatorum++;
         }
         alioquin
@@ -632,7 +632,7 @@ _syllabam_legere (
             redde FALSUM;
         }
     }
-    si (!_simul_legere(l, nodus, &i->simul)
+    si (   !_simul_legere(l, nodus, &i->simul)
         || !_fractum_legere(l, nodus, "impetus", &i->forma.impetus,
             &i->impetus_adest)
         || !_fractum_legere(l, nodus, "cadens", &i->forma.cadens,
@@ -679,10 +679,10 @@ _silentium_legere (
 
 interior b32
 _iussa_legere (
-                Lector* l,
-    constans StmlNodus* parens,
-               Iussum** iussa,
-                   i32* numerus);
+                Lector*  l,
+    constans StmlNodus*  parens,
+                Iussum** iussa,
+                   i32*  numerus);
 
 interior b32
 _iterationem_legere (
@@ -785,10 +785,10 @@ _elementa_numerare (
 
 interior b32
 _iussa_legere (
-                Lector* l,
-    constans StmlNodus* parens,
-               Iussum** iussa,
-                   i32* numerus)
+                Lector*  l,
+    constans StmlNodus*  parens,
+                Iussum** iussa,
+                   i32*  numerus)
 {
     i32 n         = parens->liberi ? xar_numerus(parens->liberi)
         : ZEPHYRUM;
@@ -918,7 +918,7 @@ sonus_phrasis_librum_legere (
     {
         constans StmlNodus* nodus = *(StmlNodus**)
             xar_obtinere(r.elementum_radix->liberi, k);
-                       i32  idem;
+                       i32 idem;
 
         si (nodus->genus != (i8)STML_NODUS_ELEMENTUM)
         {
@@ -1039,10 +1039,10 @@ _syllabam_canere (
                 f32  vis_ratio,
                 f32  altitudo_ratio)
 {
-    b32           ictus  = i->genus == IUSSUM_ICTUS;
-    f32           mora   = 0.0f;
+             b32  ictus  = i->genus == IUSSUM_ICTUS;
+             f32  mora   = 0.0f;
     SonusSyllaba* y;
-    i32           k;
+             i32  k;
 
     si (!ictus)
     {
@@ -1179,9 +1179,9 @@ _iussa_canere (
             }
             casus IUSSUM_ITERATIO:
             {
-                f32 m  = mora_ratio;
-                f32 v  = vis_ratio;
-                f32 a  = altitudo_ratio;
+                f32 m = mora_ratio;
+                f32 v = vis_ratio;
+                f32 a = altitudo_ratio;
 
                 per (j = ZEPHYRUM; j < i->numerus; j++)
                 {

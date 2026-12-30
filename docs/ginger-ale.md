@@ -498,13 +498,10 @@ again. They never circle; circling belongs to the crows and means a dungeon.
 
 To write a new call, edit the sheet and listen with
 `bin/voces_audire musica/voces_avium.stml -vox NAME -via x.wav`; nothing has to
-be compiled. The sheet is read by two general modules below the engine, meant
-for any creature or knock, not only birds:
-
-| Module | What it is for | Start with |
-|---|---|---|
-| `sonus_phrasis` | A phrase of syllables: pitch curves, overtones, roughness, breath, two voices at once, struck wood. | `sonus_phrasim_parare(&p)`, `sonus_phrasi_syllabam_addere(&p, start, seconds)`, then `sonus_phrasim_reddere(&p, samples, capacity)` |
-| `sonus_phrasis_liber` | Reads such phrases from a text sheet, with repeats and random variation. A mistake is reported with its line. | `sonus_phrasis_librum_legere(text, piscina, intern, &vitium)`, then `sonus_phrasis_libri_phrasis(liber, index, variant, &p)` |
+be compiled. Two general libraries of the `systema` layer read the sheet and
+make the sound; they serve any creature or knock, not only birds. The header
+of `sonus_phrasis` explains syllables, breath, two voices and struck wood, the
+header of `sonus_phrasis_liber` the text format.
 
 ### `trames`
 

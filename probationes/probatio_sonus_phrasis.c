@@ -71,7 +71,7 @@ _sectio_curva (
     CredoContextus* c)
 {
      SonusPhrasis  p;
-    SonusSyllaba*  y;
+     SonusSyllaba* y;
               i32  n;
 
     (vacuum)c;
@@ -79,22 +79,22 @@ _sectio_curva (
     sonus_phrasim_parare(&p);
     y = sonus_phrasi_syllabam_addere(&p, 0.0f, 0.5f);
     CREDO_NECESSE(y != NIHIL);
-    y->numerus           = I;
-    y->puncta[ZEPHYRUM]  = 1000.0f;
+    y->numerus = I;
+    y->puncta[ZEPHYRUM] = 1000.0f;
     n = sonus_phrasim_reddere(&p, _exempla, CAPACITAS);
     CREDO_AEQUALIS_I32(n, sonus_phrasis_longitudo(&p));
     CREDO_VERUM(_prope(_frequentia(_exempla, 4800, 19200), 1000.0,
         0.002));
 
     CREDO_GRADUS("puncta locata: curva per ea transit");
-    y->numerus     = IV;
-    y->locata      = VERUM;
-    y->puncta[I]   = 2000.0f;
-    y->puncta[II]  = 2000.0f;
-    y->puncta[III] = 1000.0f;
-    y->loca[I]     = 0.4f;
-    y->loca[II]    = 0.6f;
-    y->loca[III]   = 1.0f;
+    y->numerus      = IV;
+    y->locata       = VERUM;
+    y->puncta[I]    = 2000.0f;
+    y->puncta[II]   = 2000.0f;
+    y->puncta[III]  = 1000.0f;
+    y->loca[I]      = 0.4f;
+    y->loca[II]     = 0.6f;
+    y->loca[III]    = 1.0f;
     (vacuum)sonus_phrasim_reddere(&p, _exempla, CAPACITAS);
     CREDO_VERUM(_prope(_frequentia(_exempla, 9700, 14300), 2000.0,
         0.005));
@@ -120,16 +120,16 @@ _sectio_voces_duae (
     (vacuum)c;
     sonus_phrasim_parare(&p);
     y = sonus_phrasi_syllabam_addere(&p, 0.0f, 0.3f);
-    y->numerus           = I;
-    y->puncta[ZEPHYRUM]  = 2000.0f;
-    y->vis               = 0.4f;
+    y->numerus = I;
+    y->puncta[ZEPHYRUM] = 2000.0f;
+    y->vis = 0.4f;
     y = sonus_phrasi_syllabam_addere(&p, 0.0f, 0.3f);
-    y->numerus           = I;
-    y->puncta[ZEPHYRUM]  = 2700.0f;
-    y->vis               = 0.4f;
+    y->numerus = I;
+    y->puncta[ZEPHYRUM] = 2700.0f;
+    y->vis = 0.4f;
     n = sonus_phrasim_reddere(&p, _exempla, CAPACITAS);
-    sola          = p;
-    sola.numerus  = I;
+    sola = p;
+    sola.numerus = I;
     (vacuum)sonus_phrasim_reddere(&sola, _altera, CAPACITAS);
     sola.syllabae[ZEPHYRUM] = p.syllabae[I];
     CREDO_GRADUS("summa duarum = utraque addita");
@@ -159,15 +159,15 @@ _sectio_spiritus (
     (vacuum)c;
     sonus_phrasim_parare(&p);
     y = sonus_phrasi_syllabam_addere(&p, 0.0f, 0.6f);
-    y->spiritus             = 1.0f;
-    y->spiritus_frequentia  = 3000.0f;
-    y->spiritus_acumen      = 12.0f;
+    y->spiritus = 1.0f;
+    y->spiritus_frequentia = 3000.0f;
+    y->spiritus_acumen = 12.0f;
     n = sonus_phrasim_reddere(&p, _exempla, CAPACITAS);
     CREDO_GRADUS("strepitus circa frequentiam suam stat");
     CREDO_VERUM(_prope(_frequentia(_exempla, 2400, 20000), 3000.0,
         0.12));
-    angustus = _energia(_exempla, 2400, 18000);
-    y->spiritus_acumen = 1.0f;
+    angustus            = _energia(_exempla, 2400, 18000);
+    y->spiritus_acumen  = 1.0f;
     (vacuum)sonus_phrasim_reddere(&p, _altera, CAPACITAS);
     latus = _energia(_altera, 2400, 18000);
     CREDO_GRADUS("angustus et latus aeque fere sonant");
@@ -185,7 +185,7 @@ _sectio_spiritus (
 
     CREDO_GRADUS("raucitas crescens: finis debilior fit");
     sonus_phrasim_parare(&p);
-    y = sonus_phrasi_syllabam_addere(&p, 0.0f, 0.5f);
+    y                    = sonus_phrasi_syllabam_addere(&p, 0.0f, 0.5f);
     y->numerus           = I;
     y->puncta[ZEPHYRUM]  = 1500.0f;
     y->impetus           = 0.0;
@@ -247,11 +247,11 @@ _sectio_liber (
 {
               Piscina* piscina = piscina_generare_dynamicum("phrasis",
                   (memoriae_index)MXXIV * CCLVI);
-    SonusPhrasisLiber* liber;
-    SonusPhrasisVitium vitium;
-         SonusPhrasis  p;
-         SonusPhrasis  q;
-                  i32  index;
+     SonusPhrasisLiber* liber;
+    SonusPhrasisVitium  vitium;
+          SonusPhrasis  p;
+          SonusPhrasis  q;
+                   i32  index;
 
     (vacuum)c;
     liber = _legere(
@@ -361,11 +361,11 @@ _sectio_vitia (
     };
               Piscina* piscina = piscina_generare_dynamicum("vitia",
                   (memoriae_index)MXXIV * CCLVI);
-    SonusPhrasisVitium vitium;
-         SonusPhrasis  p;
-    SonusPhrasisLiber* liber;
-            character  textus[CDXC];
-                  i32  k;
+    SonusPhrasisVitium  vitium;
+          SonusPhrasis  p;
+     SonusPhrasisLiber* liber;
+             character  textus[CDXC];
+                   i32  k;
 
     (vacuum)c;
     per (k = ZEPHYRUM; k < (i32)(magnitudo(VITIOSA)
