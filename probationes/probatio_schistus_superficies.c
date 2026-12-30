@@ -13,7 +13,7 @@
 
 /* digestum utriusque faciei, valores ordinarii, latus CXXVIII, semen
  * VII; idem in Windows et macOS */
-#define DIGESTUM_FIXUM  1140366584u
+#define DIGESTUM_FIXUM  1095831180u
 
 interior Piscina*
 _piscina (vacuum)
