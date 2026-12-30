@@ -71,3 +71,11 @@ Test: section `quarta` in probatio_possessiones.c.
 points handed back count as a change and the next save writes them. Closing
 without a save loses nothing: the same happens at the next opening. The step
 stays V. Test: section `communia`.
+
+## 2026-12-29: the character's own day (step VI)
+
+`possessiones.tempus`, one line "1 minute season days": time of day in
+minutes (0 to 1439), season (0 spring to 3 winter), days into it. No other
+line changed. Older builds keep the line without knowing it. A line that is
+damaged, out of range or of another version counts as none, like the place.
+A save from before step VI is copied to `*.ante-N` once, as always.

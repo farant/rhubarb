@@ -15,6 +15,7 @@
 #define NOMINIS_TITULUS  "possessiones.titulus"
 #define LOCI_TITULUS     "possessiones.locus"
 #define LOCI_MENSURA     XCVI
+#define TEMPORIS_TITULUS "possessiones.tempus"
 #define ARCUS_TITULUS    "possessiones.arcus"
 #define ICTUS_TITULUS    "possessiones.ictus"
 #define GRADUS_TITULUS   "possessiones.gradus"
@@ -43,6 +44,8 @@ hic_manens constans ConstitutioDeclaratio VALORES[] = {
     VALOR_TEXTUS(PERSONAE_TITULUS, "47", "Which figure the player is"),
     VALOR_TEXTUS(NOMINIS_TITULUS, "31", "The player's name"),
     VALOR_TEXTUS(LOCI_TITULUS, "95", "Where the player last stood"),
+    VALOR_TEXTUS(TEMPORIS_TITULUS, "95",
+        "The player's hour, season and day"),
     VALOR_TEXTUS(ARCUS_TITULUS, "255", "The bow's skill tree"),
     VALOR_TEXTUS(ICTUS_TITULUS, "255", "The melee skill tree"),
     VALOR_NUMERUS(GRADUS_TITULUS, "Which additions this save has seen")
@@ -205,6 +208,54 @@ _locum_scribere (
     }
 }
 
+/* linea "I minuta anni dies"; vacua, laesa, extra fines aut versionis
+ * alterius: nullum, et persona die initii incipit */
+interior vacuum
+_tempus_legere (
+    PossessionesTempus* tempus,
+                chorda  textus)
+{
+     character linea[LOCI_MENSURA];
+       integer versio;
+       integer n[III];
+
+    memset(tempus, ZEPHYRUM, magnitudo(*tempus));
+    si (textus.mensura <= ZEPHYRUM || textus.mensura >= LOCI_MENSURA)
+    {
+        redde;
+    }
+    memcpy(linea, textus.datum, (size_t)textus.mensura);
+    linea[textus.mensura] = '\0';
+    si (   sscanf(linea, "%d %d %d %d", &versio, &n[ZEPHYRUM], &n[I],
+               &n[II]) != IV
+        || versio != I
+        || n[ZEPHYRUM] < ZEPHYRUM
+        || n[ZEPHYRUM] >= (integer)POSSESSIONES_DIEI_MINUTAE
+        || n[I] < ZEPHYRUM || n[I] >= IV
+        || n[II] < ZEPHYRUM
+        || n[II] > (integer)POSSESSIONES_DIES_MAXIMI)
+    {
+        redde;
+    }
+    tempus->notus   = I;
+    tempus->minuta  = (s32)n[ZEPHYRUM];
+    tempus->anni    = (s32)n[I];
+    tempus->dies    = (s32)n[II];
+}
+
+interior vacuum
+_tempus_scribere (
+    constans PossessionesTempus* tempus,
+                      character* linea)
+{
+    linea[ZEPHYRUM] = '\0';
+    si (tempus->notus)
+    {
+        sprintf(linea, "1 %d %d %d", (integer)tempus->minuta,
+            (integer)tempus->anni, (integer)tempus->dies);
+    }
+}
+
 
 /* ==================================================
  * Legere
@@ -286,6 +337,7 @@ _legere (
     _textum_ponere(p->titulus, POSSESSIONES_TITULUS_MENSURA,
         (constans character*)t.datum, t.mensura);
     _locum_legere(&p->locus, _textus(s, LOCI_TITULUS));
+    _tempus_legere(&p->tempus, _textus(s, TEMPORIS_TITULUS));
     artes      = _textus(s, ARTES_TITULUS);
     arcus      = _textus(s, ARCUS_TITULUS);
     ictus      = _textus(s, ICTUS_TITULUS);
@@ -557,6 +609,7 @@ possessiones_servare (
               character  arcus[ARTES_LINEA_MAXIMA];
               character  ictus[ARTES_LINEA_MAXIMA];
               character  locus[LOCI_MENSURA];
+              character  hora[LOCI_MENSURA];
               character  summa[CXXVIII];
                     b32  factum;
                     i32  k;
@@ -592,6 +645,9 @@ possessiones_servare (
     _locum_scribere(&p->locus, locus);
     constitutio_grex_ponere(grex, LOCI_TITULUS,
         constitutio_valor_crudus(_ch(locus)));
+    _tempus_scribere(&p->tempus, hora);
+    constitutio_grex_ponere(grex, TEMPORIS_TITULUS,
+        constitutio_valor_crudus(_ch(hora)));
     si (!possessiones_artes_ignotae(s))
     {
         artes_arcum_scribere(&p->artes, arcus);

@@ -24,6 +24,7 @@
 #include "acies_visus.h"
 #include "ambulator_castra.h"
 #include "ambulator_corvi.h"
+#include "ambulator_dies.h"
 #include "ambulator_gigas.h"
 #include "ambulator_praeda.h"
 #include "ambulator_visor.h"
@@ -71,6 +72,7 @@ nomen structura {
       AmbulatorPraedaMores praeda;        /* quoque gradu lecti */
                CastraMores castra;        /* mercatores vagi */
        AmbulatorCorviMores corvi;         /* supra ora antrorum */
+        AmbulatorDiesMores dies;          /* quam cito currant */
        AmbulatorVisorMores visor;         /* telum sub caelo */
            AciesVisusMores acies;         /* quoque quadro lecti */
                 ArtesMores artes;         /* item, etiam in antris */
