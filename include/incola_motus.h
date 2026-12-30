@@ -23,6 +23,7 @@
 #include "latina.h"
 #include "piscina.h"
 #include "statua.h"
+#include "stereometria.h"
 #include "incola.h"
 
 /* indices cyclorum in Statua */
@@ -48,5 +49,12 @@ incola_motus_addere (
 f32
 incola_motus_celeritas (
     constans IncolaePraescriptum* p);
+
+/* caput positurae iam factae (statua_positura) gyrare, cum rebus eius:
+ * @angulus radiani, + ad laevam figurae */
+vacuum
+incola_caput_vertere (
+    StereometriaMatrix* matrices,
+                   f32  angulus);
 
 #endif /* INCOLA_MOTUS_H */

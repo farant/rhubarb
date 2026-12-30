@@ -1135,3 +1135,33 @@ incola_motus_addere (
     }
     redde statua_finire(statua, piscina);
 }
+
+vacuum
+incola_caput_vertere (
+    StereometriaMatrix* matrices,
+                   f32  angulus)
+{
+    hic_manens constans i32 PARTES[VII] = {
+        INCOLAE_CAPUT, INCOLAE_PILLEUS, INCOLAE_OCULUS_SINISTER,
+        INCOLAE_OCULUS_DEXTER, INCOLAE_AURIS_SINISTRA,
+        INCOLAE_AURIS_DEXTRA, INCOLAE_MANDIBULA
+    };
+    constans f32* e = matrices[INCOLAE_CAPUT].e;
+    StereometriaMatrix gyrus;
+    i32 k;
+
+    si (angulus < 0.001f && angulus > -0.001f)
+    {
+        redde;
+    }
+    gyrus = stereometria_multiplicare(stereometria_translatio(
+        stereometria_vector(e[XII], e[XIII], e[XIV])),
+        stereometria_multiplicare(stereometria_rotatio_y(angulus),
+            stereometria_translatio(stereometria_vector(-e[XII],
+                -e[XIII], -e[XIV]))));
+    per (k = ZEPHYRUM; k < VII; k++)
+    {
+        matrices[PARTES[k]] = stereometria_multiplicare(gyrus,
+            matrices[PARTES[k]]);
+    }
+}

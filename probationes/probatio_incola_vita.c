@@ -1,0 +1,247 @@
+/* probatio_incola_vita.c - mores incolarum in vico ficto; vide
+ * incola_vita.h */
+
+#include "latina.h"
+#include "credo.h"
+#include "incola_motus.h"
+#include "incola_vita.h"
+#include "piscina.h"
+#include <math.h>
+#include <stdio.h>
+#include <string.h>
+
+#define DT            (1.0f / 30.0f)
+#define INCOLARUM     20
+#define QUADRA        18000    /* minuta decem */
+
+interior f32
+_inter_duos (
+    constans VitaIncola* a,
+    constans VitaIncola* b)
+{
+    f32 dx = a->x - b->x;
+    f32 dz = a->z - b->z;
+
+    redde (f32)sqrt((f64)(dx * dx + dz * dz));
+}
+
+/* semen idem, homines iidem et mores iidem */
+interior vacuum
+_sectio_semen (
+    CredoContextus* c)
+{
+      VitaRete  rete;
+    IncolaVita* a;
+    IncolaVita* b;
+    IncolaVita* d;
+           b32  pares    = VERUM;
+           i32  diversi  = ZEPHYRUM;
+           i32  corvi    = ZEPHYRUM;
+           s32  k;
+
+    CREDO_NECESSE(incola_vitae_exemplar(c->piscina, &rete));
+    a = incola_vitam_creare(c->piscina, &rete, V, INCOLARUM);
+    b = incola_vitam_creare(c->piscina, &rete, V, INCOLARUM);
+    d = incola_vitam_creare(c->piscina, &rete, VI, INCOLARUM);
+    CREDO_NECESSE(a && b && d);
+    per (k = 0; k < 3000; k++)
+    {
+        incola_vitam_agere(a, DT, NIHIL);
+        incola_vitam_agere(b, DT, NIHIL);
+    }
+    per (k = 0; k < INCOLARUM; k++)
+    {
+        pares = pares && a->incolae[k].x == b->incolae[k].x
+            && a->incolae[k].z == b->incolae[k].z
+            && a->incolae[k].status == b->incolae[k].status
+            && a->incolae[k].praescriptum.semen
+            == b->incolae[k].praescriptum.semen;
+        diversi += a->incolae[k].praescriptum.semen
+            != d->incolae[k].praescriptum.semen ? (i32)I
+            : (i32)ZEPHYRUM;
+        corvi += a->incolae[k].praescriptum.genus
+            == INCOLAE_GENUS_CORVUS ? (i32)I : (i32)ZEPHYRUM;
+    }
+    CREDO_GRADUS("semen idem: omnia eadem");
+    CREDO_VERUM(pares);
+    CREDO_GRADUS("semen aliud: homines alii");
+    CREDO_VERUM(diversi > XII);
+    CREDO_GRADUS("meles plures quam corvi");
+    CREDO_VERUM(corvi >= III && corvi * II < (i32)INCOLARUM);
+}
+
+/* minuta decem: nemo salit, nemo in alio stat, omnes aliquid agunt */
+interior vacuum
+_sectio_mores (
+    CredoContextus* c)
+{
+      VitaRete  rete;
+    IncolaVita* v;
+           f32  x[INCOLARUM];
+           f32  z[INCOLARUM];
+           f32  viae[INCOLARUM];
+           f32  saltus      = 0.0f;
+           f32  extra       = 0.0f;
+           i32  tacti       = ZEPHYRUM;
+           i32  paria       = ZEPHYRUM;
+           i32  loquentes   = ZEPHYRUM;
+           i32  ambulantes  = ZEPHYRUM;
+           i32  bucinae     = ZEPHYRUM;
+           i32  otiosi      = ZEPHYRUM;
+           i32  aversi      = ZEPHYRUM;
+           s32  q;
+           s32  k;
+           s32  j;
+
+    CREDO_NECESSE(incola_vitae_exemplar(c->piscina, &rete));
+    v = incola_vitam_creare(c->piscina, &rete, XI, INCOLARUM);
+    CREDO_NECESSE(v != NIHIL);
+    per (k = 0; k < INCOLARUM; k++)
+    {
+        viae[k] = 0.0f;
+    }
+    per (q = 0; q < QUADRA; q++)
+    {
+        per (k = 0; k < INCOLARUM; k++)
+        {
+            x[k]  = v->incolae[k].x;
+            z[k]  = v->incolae[k].z;
+        }
+        incola_vitam_agere(v, DT, NIHIL);
+        per (k = 0; k < INCOLARUM; k++)
+        {
+            constans VitaIncola* a = &v->incolae[k];
+            f32 dx = a->x - x[k];
+            f32 dz = a->z - z[k];
+            f32 d  = (f32)sqrt((f64)(dx * dx + dz * dz));
+
+            viae[k]     += d;
+            saltus      = d / DT > saltus ? d / DT : saltus;
+            extra       = fabs((f64)a->x) > (f64)extra
+                ? (f32)fabs((f64)a->x) : extra;
+            loquentes   += a->status == VITA_LOQUITUR ? (i32)I
+                : (i32)ZEPHYRUM;
+            ambulantes  += a->status == VITA_AMBULAT ? (i32)I
+                : (i32)ZEPHYRUM;
+            bucinae     += a->status == VITA_CANIT ? (i32)I
+                : (i32)ZEPHYRUM;
+            si (a->status == VITA_LOQUITUR && a->socius >= 0)
+            {
+                constans VitaIncola* b = &v->incolae[a->socius];
+
+                aversi += b->socius != k || a->dicit == b->dicit
+                    || _inter_duos(a, b) > 3.0f ? (i32)I
+                    : (i32)ZEPHYRUM;
+            }
+            per (j = k + 1; j < INCOLARUM; j++)
+            {
+                paria++;
+                /* post minutum primum: initium eos in punctis ponit */
+                tacti += q > 1800 && _inter_duos(a, &v->incolae[j])
+                    < 0.55f ? (i32)I : (i32)ZEPHYRUM;
+            }
+        }
+    }
+    per (k = 0; k < INCOLARUM; k++)
+    {
+        otiosi += viae[k] < 30.0f ? (i32)I : (i32)ZEPHYRUM;
+    }
+    imprimere("  velocitas %.2f, extra %.2f, tacti %.5f, loquentes "
+        "%.2f, ambulantes %.2f\n",
+        (duplex)saltus, (duplex)extra, (duplex)tacti / (duplex)paria,
+        (duplex)loquentes / (duplex)(QUADRA * INCOLARUM),
+        (duplex)ambulantes / (duplex)(QUADRA * INCOLARUM));
+    CREDO_GRADUS("nemo salit");
+    CREDO_VERUM(saltus < 3.0f);
+    CREDO_GRADUS("in viis manent");
+    CREDO_VERUM(extra < 17.5f);
+    CREDO_GRADUS("raro se tangunt");
+    CREDO_VERUM((f64)tacti < 0.001 * (f64)paria);
+    CREDO_GRADUS("et ambulant et loquuntur");
+    CREDO_VERUM(loquentes > (QUADRA * INCOLARUM) / XII);
+    CREDO_VERUM(ambulantes > (QUADRA * INCOLARUM) / IV);
+    CREDO_GRADUS("loquentes alternant et prope stant");
+    CREDO_AEQUALIS_I32(aversi, ZEPHYRUM);
+    CREDO_GRADUS("raedarius canit et ad portam manet; ceteri eunt");
+    CREDO_VERUM(bucinae > ZEPHYRUM);
+    CREDO_AEQUALIS_I32(otiosi, I);
+}
+
+/* persona in media via stat: circumeunt et aspiciunt */
+interior vacuum
+_sectio_persona (
+    CredoContextus* c)
+{
+         VitaRete  rete;
+    VitaSpectator  persona;
+       IncolaVita* v;
+              f32  proxima  = 1.0e9f;
+              f32  maximum  = 0.0f;
+              i32  transitus = ZEPHYRUM;
+              i32  intra    = ZEPHYRUM;
+              s32  q;
+              s32  k;
+
+    CREDO_NECESSE(incola_vitae_exemplar(c->piscina, &rete));
+    v = incola_vitam_creare(c->piscina, &rete, III, INCOLARUM);
+    CREDO_NECESSE(v != NIHIL);
+    memset(&persona, ZEPHYRUM, magnitudo(persona));
+    per (q = 0; q < QUADRA; q++)
+    {
+        /* minuto primo in areae angulo nemini obstat */
+        persona.adest = q > 900;
+        incola_vitam_agere(v, DT, &persona);
+        per (k = 0; q > 1800 && k < INCOLARUM; k++)
+        {
+            constans VitaIncola* a = &v->incolae[k];
+            f32 d = (f32)sqrt((f64)(a->x * a->x + a->z * a->z));
+
+            proxima    = d < proxima ? d : proxima;
+            transitus  += d < 1.6f ? (i32)I : (i32)ZEPHYRUM;
+            intra      += d < 0.6f ? (i32)I : (i32)ZEPHYRUM;
+            maximum = d < 4.0f && (f32)fabs((f64)a->caput) > maximum
+                ? (f32)fabs((f64)a->caput) : maximum;
+        }
+    }
+    imprimere("  proxima %.2f, prope %u, intra %u, caput %.2f\n",
+        (duplex)proxima, (insignatus integer)transitus,
+        (insignatus integer)intra, (duplex)maximum);
+    CREDO_GRADUS("prope transeunt, personam non calcant");
+    CREDO_VERUM(transitus > ZEPHYRUM);
+    CREDO_VERUM(intra * C < transitus);
+    CREDO_GRADUS("caput ad eam vertunt, non ultra modum");
+    CREDO_VERUM(maximum > 0.7f && maximum < 1.05f);
+}
+
+interior vacuum
+_sectio_vitia (
+    CredoContextus* c)
+{
+    VitaRete rete;
+
+    CREDO_NECESSE(incola_vitae_exemplar(c->piscina, &rete));
+    CREDO_GRADUS("argumenta vana");
+    CREDO_VERUM(!incola_vitam_creare(NIHIL, &rete, I, V));
+    CREDO_VERUM(!incola_vitam_creare(c->piscina, NIHIL, I, V));
+    CREDO_VERUM(!incola_vitam_creare(c->piscina, &rete, I, 0));
+    CREDO_GRADUS("rete fractum recusatur");
+    rete.itinera[3].b = 999;
+    CREDO_VERUM(!incola_vitam_creare(c->piscina, &rete, I, V));
+    rete.itinera[3].b          = 1;
+    rete.stationes[2].punctum  = -4;
+    CREDO_VERUM(!incola_vitam_creare(c->piscina, &rete, I, V));
+}
+
+hic_manens constans CredoSectio SECTIONES[] = {
+    { "semen", _sectio_semen, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "mores", _sectio_mores, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "persona", _sectio_persona, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "vitia", _sectio_vitia, NIHIL, NIHIL, NIHIL, NIHIL },
+    { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
+};
+
+s32
+principale (vacuum)
+{
+    redde credo_suitam_currere("incola_vita", SECTIONES);
+}

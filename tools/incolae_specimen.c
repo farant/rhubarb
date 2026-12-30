@@ -27,6 +27,8 @@
 #include "imago_png.h"
 #include "incola.h"
 #include "incola_motus.h"
+#include "incola_vita.h"
+#include "incola_vita_pictura.h"
 #include "piscina.h"
 #include "proscaenium.h"
 #include "provenientia.h"
@@ -60,6 +62,7 @@ nomen structura {
                    b32  decem;
                    b32  femina;
                    b32  corvus;
+                   b32  vicus;    /* vita in vico ficto */
                    b32  motus;
                    b32  scriba;
                    b32  vidua;
@@ -81,7 +84,7 @@ interior integer
 _usus (vacuum)
 {
     fprintf(stderr,
-        "usage: incolae_specimen [-exemplar GLB] [-caput] [-decem] [-femina] [-corvus] [-scriba] [-vidua] [-diarius] [-raedarius] [-motus]"
+        "usage: incolae_specimen [-exemplar GLB] [-caput] [-decem] [-femina] [-corvus] [-scriba] [-vidua] [-diarius] [-raedarius] [-motus] [-vicus]"
         " [-magnitudo WxH]\n"
         "                        [-basis PATH] [-tabula PATH]\n"
         "Draws the townsfolk from four sides to PATH.png, below the"
@@ -116,6 +119,11 @@ _optiones_legere (
         si (strcmp(argv[k], "-femina") == ZEPHYRUM)
         {
             o->femina = VERUM;
+            perge;
+        }
+        si (strcmp(argv[k], "-vicus") == ZEPHYRUM)
+        {
+            o->vicus = VERUM;
             perge;
         }
         si (strcmp(argv[k], "-motus") == ZEPHYRUM)
@@ -659,6 +667,82 @@ _motus_pingere (
     redde bene;
 }
 
+/* vicus fictus, supra spectatus: XX incolae, M CC quadra */
+interior b32
+_vicum_pingere (
+               Cursus* cursus,
+    constans Optiones* o)
+{
+              VitaRete  rete;
+            IncolaVita* vita;
+     IncolaVitaPictura* pictura;
+          StatuaOculus  oculus;
+      StatuaPictrixLux  lux   = statua_pictrix_lux_ordinaria();
+    StereometriaVector  axis  = statua_oculi_axis(0.0f, 38.0f);
+         VitaSpectator  spectator;
+             character  via[CCLVI];
+               Piscina* piscina;
+                   s64  ante;
+                   b32  bene  = VERUM;
+                   i32  k;
+
+    ante = fenestra_tempus_ms();
+    si (   !incola_vitae_exemplar(cursus->piscina, &rete)
+        || !(vita = incola_vitam_creare(cursus->piscina, &rete, VII,
+               XX))
+        || !(pictura = incola_vitae_picturam_creare(cursus->piscina,
+               vita)))
+    {
+        redde FALSUM;
+    }
+    imprimere("vicus: %d incolae, %ld ms\n", vita->incolarum,
+        (longus)(fenestra_tempus_ms() - ante));
+    piscina = piscina_generare_dynamicum("incolae_vicus", XVI << XX);
+    si (!piscina)
+    {
+        redde FALSUM;
+    }
+    memset(&spectator, ZEPHYRUM, magnitudo(spectator));
+    memset(&oculus, ZEPHYRUM, magnitudo(oculus));
+    oculus.locus = stereometria_vector(0.0f, 0.5f - axis.y * 21.0f,
+        -axis.z * 21.0f);
+    oculus.inclinatio       = 38.0f;
+    oculus.campus           = 40.0f;
+    oculus.prope            = 0.2f;
+    oculus.illuminatum      = VERUM;
+    oculus.lux              = stereometria_vector(-0.45f, 0.9f, 0.85f);
+    lux.nebulae_densitas    = 0.0f;
+    lux.umbrarum_distantia  = 40.0f;
+    per (k = ZEPHYRUM; bene && k < CM; k++)
+    {
+        incola_vitam_agere(vita, 1.0f / 15.0f, &spectator);
+        si (!pictrix_quadrum_incipere(cursus->pro.pictrix, RGB(CXX, CL,
+            CLXXX)))
+        {
+            bene = FALSUM;
+            frange;
+        }
+        statua_locatae_vacare(cursus->pro.index);
+        forma_locanda_addere(cursus->pro.index, &cursus->humus, 0.0f,
+            0.0f, 0.0f, 0.0f);
+        incola_vitam_locare(pictura, cursus->pro.index, 0.0f, 0.0f);
+        bene = statua_locatae_parare(cursus->pro.index, cursus->pro.sp)
+            == ZEPHYRUM && statua_locatae_scaenam_pingere(
+                cursus->pro.index, cursus->pro.sp, &oculus, ZEPHYRUM,
+                ZEPHYRUM, o->latitudo, o->altitudo, &lux, NIHIL);
+        sprintf(via, "%.230s_%04u.png", o->basis, (insignatus integer)
+            k);
+        bene = bene && captura_quadrum_scribere(&cursus->captura,
+            cursus->pro.pictrix, piscina, via);
+        (vacuum)pictrix_praesentare(cursus->pro.pictrix);
+        piscina_vacare(piscina);
+        cursus->captura.relectum           = NIHIL;
+        cursus->captura.relecti_capacitas  = ZEPHYRUM;
+    }
+    piscina_destruere(piscina);
+    redde bene;
+}
+
 interior b32
 _aperire (
                Cursus* cursus,
@@ -716,6 +800,10 @@ principale (
     si (!_aperire(cursus, &o))
     {
         fprintf(stderr, "incolae_specimen: cannot open graphics\n");
+    }
+    alioquin si (o.vicus)
+    {
+        bene = _humum_struere(cursus) && _vicum_pingere(cursus, &o);
     }
     alioquin si (_formas_parare(cursus, &o) && _humum_struere(cursus))
     {
