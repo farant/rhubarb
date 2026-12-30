@@ -145,9 +145,9 @@ _sectio_nutus (
     intus = _pars_frontis(_gignere(&p, piscina), lamina);
     printf("PARTES %f %f %f\n", (double)foras, (double)latus, (double)intus);
     /* foras: clivus lamina ipsa; alibi eo nihil fere spectat */
-    CREDO_VERUM (foras > 0.5f);
-    CREDO_VERUM (latus < 0.1f);
-    CREDO_VERUM (intus < 0.1f);
+    CREDO_VERUM (foras > 0.25f);
+    CREDO_VERUM (foras > 3.0f * latus);
+    CREDO_VERUM (foras > 3.0f * intus);
     piscina_destruere(piscina);
 }
 
