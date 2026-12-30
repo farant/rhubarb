@@ -1159,6 +1159,23 @@ _faciem_partis (
     }
 }
 
+/* summum lapidis sub apertura (limen inferius) politum est; murus
+ * fractus aut summus caementa nuclei ostendit */
+interior b32
+_limen_imum (
+    constans Murus* m,
+               f64  s,
+               f64  y,
+               s32  d)
+{
+    s32 k = (s32)(s / m->passus);
+    s32 c = muri_dominus(m, s, y + 0.01, d);
+
+    k = k >= m->loci ? m->loci - I : k;
+    redde c < ZEPHYRUM && y < (f64)(m->basis
+        + m->locus[ZEPHYRUM][k].summum) * m->ordo_altitudo - 0.01;
+}
+
 /* pars una: frons, tergum, latera quae patent */
 interior vacuum
 _partem_addere (
@@ -1274,7 +1291,9 @@ _partem_addere (
         longe = sqrt((p->s[j] - p->s[i]) * (p->s[j] - p->s[i])
             + (p->y[j] - p->y[i]) * (p->y[j] - p->y[i]))
             / MURI_MATERIA_TEGULA;
-        minuta = materiae->lapides && !materiae->gressus && !cuneus;
+        minuta = materiae->lapides && !materiae->gressus && !cuneus
+            && !(d == I && p->latera[i] == MURI_LATUS_SUMMUM
+                && !_limen_imum(m, s_medium, p->y[i], d));
         si (minuta)
         {
             /* latus aperturae: lapis caesus, non caementa */
@@ -1298,6 +1317,85 @@ _partem_addere (
             materiae->texturae ? tabula : NIHIL);
         summa->facies++;
     }
+}
+
+/* lapis longior aut brevior loco suo: iuncturae latitudinem veram
+ * servant, medium solum tenditur.  rectangulum (ordo verticum
+ * _rectanguli); : u per unitatem ubi lapis cellula est.
+ * Redde: quot partes */
+#define MARGO_IUNCTURAE  0.1
+
+interior s32
+_margines_dividere (
+         constans Murus* m,
+    constans MuriSectio* q,
+      constans MuriPars* p,
+        constans Tegula* tegula,
+                    f64  proprius,
+               MuriPars* tres,
+                 Tegula* tegulae)
+{
+    f64 a        = p->s[ZEPHYRUM];
+    f64 b        = p->s[I];
+    f64 gyrus    = a < q->s0 - 1e-6 ? m->via->summa : 0.0;
+    b32 ante     = p->latera[III] != MURI_LATUS_INTERNUM;
+    b32 post     = p->latera[I] != MURI_LATUS_INTERNUM;
+    f64 margo    = m->passus * MARGO_IUNCTURAE;
+    f64 u0       = tegula->u + tegula->u_s * q->s0;
+    f64 u1       = tegula->u + tegula->u_s * q->s1;
+    f64 m0       = q->s0 + margo;
+    f64 m1       = q->s1 - margo;
+    f64 tensio   = (u1 - u0 - II * margo * proprius) / (m1 - m0);
+    s32 numerus  = ZEPHYRUM;
+    s32 i;
+
+    si (b - a < margo * 2.5)
+    {
+        tres[ZEPHYRUM]     = *p;
+        tegulae[ZEPHYRUM]  = *tegula;
+        redde I;
+    }
+    per (i = ZEPHYRUM; i < III; i++)
+    {
+        MuriPars* t = &tres[numerus];
+
+        si ((i == ZEPHYRUM && !ante) || (i == II && !post))
+        {
+            perge;
+        }
+        *t                = *p;
+        tegulae[numerus]  = *tegula;
+        si (i == ZEPHYRUM)
+        {
+            t->s[I]               = t->s[II] = a + margo;
+            tegulae[numerus].u_s  = proprius;
+            tegulae[numerus].u    = u0 - proprius * a;
+        }
+        alioquin si (i == II)
+        {
+            t->s[ZEPHYRUM]        = t->s[III] = b - margo;
+            tegulae[numerus].u_s  = proprius;
+            tegulae[numerus].u    = u1 - proprius * b;
+        }
+        alioquin
+        {
+            t->s[ZEPHYRUM]        = t->s[III] = ante ? a + margo : a;
+            t->s[I]               = t->s[II] = post ? b - margo : b;
+            tegulae[numerus].u_s  = tensio;
+            tegulae[numerus].u    = u0 + margo * proprius
+                - tensio * (m0 - gyrus);
+        }
+        si (i != ZEPHYRUM && ante)
+        {
+            t->latera[III] = MURI_LATUS_INTERNUM;
+        }
+        si (i != II && post)
+        {
+            t->latera[I] = MURI_LATUS_INTERNUM;
+        }
+        numerus++;
+    }
+    redde numerus;
 }
 
 /* cellula ordinis ad arcum aut ad finem rectum secta: summum eius
@@ -1372,11 +1470,30 @@ _sectum_addere (
     }
     per (i = ZEPHYRUM; i < n; i++)
     {
-        _partem_addere(s, materiae, m, &partes[i], d,
-            d == ZEPHYRUM || !_solida(m, h, k, d - I),
-            d == II || !_solida(m, h, k, d + I),
-            materiae->genera[genus][umbra],
-            materiae->rudia[genus][umbra], &tegula, FALSUM, summa);
+        MuriPars tres[III];
+          Tegula tegulae[III];
+             s32 quot = I;
+             s32 j;
+
+        tres[ZEPHYRUM]     = partes[i];
+        tegulae[ZEPHYRUM]  = tegula;
+        si (   materiae->lapides && partes[i].vertices == IV
+            && q->arcus < ZEPHYRUM
+            && fabs(q->s1 - q->s0 - m->passus) > m->passus * 0.15)
+        {
+            quot = _margines_dividere(m, q, &partes[i], &tegula,
+                1.0 / (m->passus * (f64)materiae->lapides), tres,
+                tegulae);
+        }
+        per (j = ZEPHYRUM; j < quot; j++)
+        {
+            _partem_addere(s, materiae, m, &tres[j], d,
+                d == ZEPHYRUM || !_solida(m, h, k, d - I),
+                d == II || !_solida(m, h, k, d + I),
+                materiae->genera[genus][umbra],
+                materiae->rudia[genus][umbra], &tegulae[j], FALSUM,
+                summa);
+        }
     }
     summa->cellulae++;
 }

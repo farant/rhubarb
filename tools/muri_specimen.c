@@ -6,8 +6,10 @@
  *
  * Usus: muri_specimen [-o VIA] [-aetas N] [-gyrus G] [-inclinatio G]
  *                     [-propius F] [-clavis] [-planus]
+ *                     [-anguli]
  *   -aetas N   ruina, 0 .. XVI
  *   -clavis    clavis portae tollitur: quod ea tenuit cadit
+ *   -anguli    lapides angulares, et fenestrae limine recto
  *   -planus    colores plani sine texturis
  *
  * In Windows: ./tools/windows/instrumentum_struere.sh muri_specimen */
@@ -268,6 +270,7 @@ principale (
                     f32  propius     = 1.0f;
                     b32  clavis      = FALSUM;
                     b32  planus      = FALSUM;
+                    b32  anguli      = FALSUM;
                 Piscina* piscina;
          StatuaStructor* s;
             MuriMateria* tegulae;
@@ -285,6 +288,10 @@ principale (
         si (strcmp(argv[i], "-clavis") == ZEPHYRUM)
         {
             clavis = VERUM;
+        }
+        alioquin si (strcmp(argv[i], "-anguli") == ZEPHYRUM)
+        {
+            anguli = VERUM;
         }
         alioquin si (strcmp(argv[i], "-planus") == ZEPHYRUM)
         {
@@ -316,7 +323,8 @@ principale (
         }
         alioquin
         {
-            fprintf(stderr, "usus: muri_specimen [-o VIA] [-aetas N] "
+            fprintf(stderr,
+                "usus: muri_specimen [-anguli] [-o VIA] [-aetas N] "
                 "[-gyrus G] [-inclinatio G] [-propius F] [-clavis] "
                 "[-planus]\n");
             redde II;
@@ -370,6 +378,28 @@ principale (
         alioquin
         {
             _domus(c, i ? 14.0 : -3.0, i == ZEPHYRUM);
+            si (anguli)
+            {
+                q.angulares.longior    = 1.5;
+                q.angulares.brevior    = 0.75;
+                q.angulares.aperturae  = VERUM;
+            }
+            si (anguli && i)
+            {
+                /* limina recta: ostium et fenestrae */
+                c->arcus_numerus                 = ZEPHYRUM;
+                c->fenestrae_numerus             = III;
+                c->fenestrae[ZEPHYRUM].s         = 6.5;
+                c->fenestrae[ZEPHYRUM].latitudo  = 0.75;
+                c->fenestrae[ZEPHYRUM].imum      = -I;
+                c->fenestrae[ZEPHYRUM].summum    = V;
+                c->fenestrae[I].s                = 3.0;
+                c->fenestrae[I].latitudo         = 0.45;
+                c->fenestrae[I].imum             = XIV;
+                c->fenestrae[I].summum           = XVI;
+                c->fenestrae[II]                 = c->fenestrae[I];
+                c->fenestrae[II].s               = 10.0;
+            }
         }
         si (!_addere(s, &materiae, c, &q, aetas, clavis && !i, &numeri,
             piscina))

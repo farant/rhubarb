@@ -106,7 +106,7 @@
              descriptio="persona machina alata pedibus acta volat"
              moduli="aliger aliger_constitutio aliger_lusor aliger_statua aliger_vocatio sessor_positura
                       arborum_comae"/>
-    <familia titulus="muri" moduli="muri muri_arcus muri_aureum muri_materia muri_statua"
+    <familia titulus="muri" moduli="muri muri_anguli muri_arcus muri_aureum muri_materia muri_statua"
              descriptio="murus lapideus per cellulas: ruina per aetates, statua, texturae; castellum nescit"
              utitur="fixus superficies textura_genita"/>
     <familia titulus="orbis" moduli="orbis orbis_alveus orbis_flumen orbis_taenia" utitur="fixus"

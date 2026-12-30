@@ -1,5 +1,6 @@
 /* muri_arcus.c - arcus muri et formae lapidum: vide muri_arcus.h */
 #include "muri_arcus.h"
+#include "muri_anguli.h"
 #include "mathematica.h"
 #include <math.h>
 #include <string.h>
@@ -673,6 +674,10 @@ _fulcra_ponere (
                 duo[ZEPHYRUM] = duo[I] = -I;
                 perge;
             }
+            si (p->angularis)
+            {
+                medium = (p->s0 + p->s1) * 0.5;
+            }
             per (q = ZEPHYRUM; q < II; q++)
             {
                 f64 s0 = q ? (medium > p->s0 ? medium : p->s0) : p->s0;
@@ -680,7 +685,15 @@ _fulcra_ponere (
                 f64 s = (s0 + s1) * 0.5;
                 f64 imum = y;
 
-                si (s1 - s0 < m->passus * 0.1)
+                si (p->trabs)
+                {
+                    /* finis uterque, non medium quod super aperturam
+                     * est */
+                    s = q ? p->s1 - m->passus * 0.1
+                        : p->s0 + m->passus * 0.1;
+                }
+
+                si (!p->trabs && s1 - s0 < m->passus * 0.1)
                 {
                     duo[q] = -II;       /* hoc dimidium deest */
                     perge;
@@ -785,7 +798,7 @@ muri_arcus_ponere (
                    Piscina* piscina,
                      Murus* m,
     constans MuriConsilium* consilium,
-                       b32  fines_recti)
+    constans MuriPraecepta* praecepta)
 {
     memoriae_index n;
                s32 primus = ZEPHYRUM;
@@ -793,7 +806,7 @@ muri_arcus_ponere (
                s32 k;
                s32 i;
 
-    si (!piscina || !m || !m->via || !consilium)
+    si (!piscina || !m || !m->via || !consilium || !praecepta)
     {
         redde FALSUM;
     }
@@ -824,14 +837,16 @@ muri_arcus_ponere (
         {
             MuriSectio* q = _sectio(m, h, k);
 
-            q->s0        = ((f64)k + ((h & I) ? 0.5 : 0.0)) * m->passus;
-            q->s1        = q->s0 + m->passus;
-            q->arcus     = -I;
-            q->mutata    = FALSUM;
-            q->absumpta  = FALSUM;
+            q->s0 = ((f64)k + ((h & I) ? 0.5 : 0.0)) * m->passus;
+            q->s1 = q->s0 + m->passus;
+            q->arcus = -I;
+            q->mutata = FALSUM;
+            q->absumpta = FALSUM;
+            q->angularis = FALSUM;
+            q->trabs = FALSUM;
             si (!m->clausus && (h & I))
             {
-                si (fines_recti && k == ZEPHYRUM)
+                si (praecepta->fines_recti && k == ZEPHYRUM)
                 {
                     q->s0      = 0.0;
                     q->mutata  = VERUM;
@@ -843,6 +858,12 @@ muri_arcus_ponere (
                 }
             }
         }
+    }
+    si (   praecepta->angulares.longior > 0.0
+        && !muri_angulos_ponere(piscina, m, consilium,
+               &praecepta->angulares))
+    {
+        redde FALSUM;
     }
     per (i = ZEPHYRUM; i < consilium->arcus_numerus; i++)
     {
@@ -967,6 +988,59 @@ _cunei_partes (
     redde numerus;
 }
 
+/* rectangulum ubi via angulum facit divisum; s ultra summam viae
+ * clausae ab initio redit */
+interior s32
+_per_segmenta (
+    constans Murus* m,
+               f64  s0,
+               f64  s1,
+               f64  y0,
+               f64  y1,
+          MuriPars* partes,
+               s32  maximum)
+{
+    constans MuriVia* via      = m->via;
+                 f64  s        = s0;
+                 s32  numerus  = ZEPHYRUM;
+                 s32  i;
+                 s32  gyrus;
+
+    per (gyrus = ZEPHYRUM; gyrus < II; gyrus++)
+    {
+        f64 origo = gyrus ? via->summa : 0.0;
+
+        per (i = ZEPHYRUM; i < via->numerus && numerus < maximum; i++)
+        {
+            constans MuriSegmentum* g      = &via->segmenta[i];
+                               f64  finis  = g->s1 + origo;
+                          MuriPars* p;
+
+            /* arcus turrium continui sunt: non dividuntur */
+            si (s >= finis - TENUE || s1 <= s + TENUE)
+            {
+                perge;
+            }
+            si (   s1 > finis + TENUE
+                && (g->arcus || via->segmenta[(i + I)
+                       % via->numerus].arcus)
+                && i + I < via->numerus)
+            {
+                finis = s1;
+            }
+            finis  = s1 < finis + TENUE ? s1 : finis;
+            p      = &partes[numerus++];
+            _rectangulum(p, s - origo, finis - origo, y0, y1);
+            p->latera[III]  = (i8)(s > s0 + TENUE
+                ? MURI_LATUS_INTERNUM : p->latera[III]);
+            p->latera[I]    = (i8)(finis < s1 - TENUE
+                ? MURI_LATUS_INTERNUM : p->latera[I]);
+            s = finis;
+        }
+    }
+    redde numerus;
+}
+
 s32
 muri_lapidis_partes (
     constans Murus* m,
@@ -1015,7 +1089,6 @@ muri_lapidis_partes (
     {
         s1 = m->via->summa;
     }
-    _rectangulum(&partes[ZEPHYRUM], s0, s1, _altitudo(m, h),
-        _altitudo(m, h + I));
-    redde I;
+    redde _per_segmenta(m, s0, s1, _altitudo(m, h), _altitudo(m, h + I),
+        partes, maximum);
 }

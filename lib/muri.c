@@ -408,7 +408,13 @@ muri_sustinere (
                             bene = FALSUM;
                         }
                     }
-                    si (!bene && m->genera[c] == MURI_LIMEN_SUPERUM)
+                    si (   m->sectiones
+                        && m->sectiones[h * m->loci + k].trabs)
+                    {
+                        bene = a && b;
+                    }
+                    alioquin si (   !bene
+                                 && m->genera[c] == MURI_LIMEN_SUPERUM)
                     {
                         bene = _limen_superum_fultum(m, h, k, d);
                     }
@@ -1548,7 +1554,10 @@ _cellulas_ponere (
                     }
                 }
                 /* fenestrae in fronte turrium, ostium turris solae */
-                per (o = ZEPHYRUM; o < g->foramina_numerus; o++)
+                per (o = ZEPHYRUM; o < g->foramina_numerus
+                     && !(praecepta->angulares.longior > 0.0
+                         && praecepta->angulares.aperturae
+                         && !g->turris && !g->arcus); o++)
                 {
                     constans MuriForamen* foramen = &g->foramina[o];
                     f64 distantia = fabs(l->s - g->s0 - foramen->s);
@@ -1610,8 +1619,24 @@ _arcus_ponere (
         m->robur[c]   = fixus_duc(praecepta->lapis.angulus, 39322
             + fixus_duc(52429, _fors((i32)c, I, rivus)));
     }
-    redde muri_arcus_ponere(piscina, m, consilium,
-        praecepta->fines_recti);
+    si (!muri_arcus_ponere(piscina, m, consilium, praecepta))
+    {
+        redde FALSUM;
+    }
+    per (c = ZEPHYRUM; c < muri_cuneus(m, ZEPHYRUM, ZEPHYRUM); c++)
+    {
+        constans MuriSectio* q = &m->sectiones[c / MURI_STRATA];
+
+        si (q->angularis && (q->trabs || c % MURI_STRATA != I))
+        {
+            m->genera[c]  =
+                q->trabs ? MURI_LIMEN_SUPERUM : MURI_ANGULUS;
+            m->robur[c]   = fixus_duc(q->trabs ? praecepta->lapis.limen
+                : praecepta->lapis.angulus, 39322
+                + fixus_duc(52429, _fors((i32)c, I, rivus)));
+        }
+    }
+    redde VERUM;
 }
 
 Murus*
@@ -1723,7 +1748,8 @@ muri_struere (
     }
     _cellulas_ponere(m, praecepta);
     si (   (consilium->arcus_numerus > ZEPHYRUM
-               || praecepta->fines_recti)
+               || praecepta->fines_recti
+               || praecepta->angulares.longior > 0.0)
         && !_arcus_ponere(piscina, m, consilium, praecepta))
     {
         redde NIHIL;

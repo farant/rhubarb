@@ -61,14 +61,15 @@ muri_arcus_cuneos_numerare (
  * apertas tollere, sectiones et fulcra computare
  *
  * Redde: FALSUM si memoria deficit aut arcus stare non potest: cursus
- *        nullus, apertura cellula angustior, nimis prope angulum
+ *        nullus, apertura cellula angustior, nimis prope angulum;
+ *        aut anguli pravi (muri_anguli.h)
  */
 b32
 muri_arcus_ponere (
                    Piscina* piscina,
                      Murus* m,
     constans MuriConsilium* consilium,
-                       b32  fines_recti);
+    constans MuriPraecepta* praecepta);
 
 /*
  * muri_lapidis_partes - forma lapidis in cellula, sive ordinis sive
