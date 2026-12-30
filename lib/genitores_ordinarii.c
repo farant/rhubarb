@@ -9,6 +9,7 @@
 #include "genitor_granitum.h"
 #include "genitor_lapis.h"
 #include "genitor_saxum.h"
+#include "genitor_schistus.h"
 #include "genitor_scopulus.h"
 #include "genitor_tentorium.h"
 
@@ -31,7 +32,8 @@ hic_manens constans GenitorNominator ORDINARII[] = {
     genitor_ammophila,
     genitor_typha,
     genitor_vaccinium,
-    genitor_tentorium
+    genitor_tentorium,
+    genitor_schistus
 };
 
 b32

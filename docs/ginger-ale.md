@@ -554,6 +554,7 @@ Models made by code from a few parameters, a seed and a season.
 | `genitor_saxum` | Granite boulders. | `genitor_saxum()` |
 | `genitor_scaena` | A small test place with generated things standing in it. | `genitor_scaena_struere(&descriptio, piscina)` |
 | `genitor_scaena_plagula` | Reads such a test place from a file. | `genitor_scaena_plagula_legere(&index, textus, piscina, quaesitor, ctx, &plagula)` |
+| `genitor_schistus` | A schist outcrop: thin sheets that all tilt one way. | `genitor_schistus()` |
 | `genitor_scopulus` | Granite outcrops made of separate blocks. | `genitor_scopulus()` |
 | `genitor_tentorium` | Tents in five shapes: ridge, cone, pavilion, market stall, hooped; varied by seed. | `genitor_tentorium_variare(semen, -1, &petitio)` |
 
@@ -565,6 +566,12 @@ Models made by code from a few parameters, a seed and a season.
 | `granitum_campus` | The mineral grains inside the rock, at any point in space. | `granitum_campus_parare(valores, semen, texellum, strata, &campus)` |
 | `granitum_iuncturae` | Where the rock is cracked into blocks. | `granitum_iuncturae_parare(valores, semen, &iuncturae)` |
 | `granitum_superficies` | A granite texture for flat surfaces. | `granitum_superficies_generare(&petitio, piscina, &textura)` |
+
+### `schistus`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `schistus` | The tilt, sheets and cracks that all schist things share. | `schistus_campum_parare(valores, &campus)` |
 
 ### `solidum`
 

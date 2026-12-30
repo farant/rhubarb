@@ -991,6 +991,13 @@ _sectio_purgatio (
     CREDO_AEQUALIS_S32 (solidum_purgare(s, -2.0f), ZEPHYRUM);
     CREDO_VERUM (solidum_legere(s, stereometria_vector(0.0f, 1.75f,
         0.0f)) < 0.0f);
+    /* planum horizontale idem facit; inclinatum latus unum tangit */
+    CREDO_AEQUALIS_S32 (solidum_purgare_ad_planum(NIHIL,
+        _nullus(), 0.0f), -I);
+    CREDO_AEQUALIS_S32 (solidum_purgare_ad_planum(s,
+        stereometria_vector(0.0f, 1.0f, 0.0f), -2.0f), ZEPHYRUM);
+    CREDO_AEQUALIS_S32 (solidum_purgare_ad_planum(s,
+        stereometria_vector(-1.0f, 0.0f, 0.0f), 0.0f), ZEPHYRUM);
     /* altitudo infra craticulam: omnia tolluntur */
     CREDO_VERUM (solidum_purgare(s, -9.0f) > C);
     CREDO_VERUM (solidum_valor(s, XVI, XVI, XVI) > 0.0f);

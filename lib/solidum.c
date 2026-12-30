@@ -770,10 +770,13 @@ solidum_atterere (
     redde VERUM;
 }
 
-s32
-solidum_purgare (
-    Solidum* s,
-        f32  altitudo)
+/* semina: puncta interiora cum n . p <= distantia; normalis NIHIL:
+ * ordines craticulae usque ad altitudinem 'distantia' */
+interior s32
+_purgare (
+                        Solidum* s,
+    constans StereometriaVector* normalis,
+                            f32  distantia)
 {
            Piscina* temporaria;
                 i8* visa;
@@ -817,9 +820,9 @@ solidum_purgare (
     passus[II]        = (memoriae_index)s->lata
         * (memoriae_index)s->alta;
     /* semina: puncta interiora ad altitudinem aut infra */
-    limes = altitudo < s->origo.y ? -I
-        : (s32)((altitudo - s->origo.y) / s->gradus);
-    si (limes >= s->alta)
+    limes = distantia < s->origo.y ? -I
+        : (s32)((distantia - s->origo.y) / s->gradus);
+    si (normalis || limes >= s->alta)
     {
         limes = s->alta - I;
     }
@@ -830,7 +833,9 @@ solidum_purgare (
             per (i = ZEPHYRUM; i < s->lata; i++)
             {
                 q = _index(s, i, j, k);
-                si (s->valores[q] < 0.0f)
+                si (   s->valores[q] < 0.0f
+                    && (!normalis || stereometria_productum(*normalis,
+                        solidum_locus(s, i, j, k)) <= distantia))
                 {
                     visa[q]           = I;
                     acervus[summa++]  = q;
@@ -881,6 +886,23 @@ solidum_purgare (
     }
     piscina_destruere(temporaria);
     redde sublata;
+}
+
+s32
+solidum_purgare (
+    Solidum* s,
+        f32  altitudo)
+{
+    redde _purgare(s, NIHIL, altitudo);
+}
+
+s32
+solidum_purgare_ad_planum (
+               Solidum* s,
+    StereometriaVector  normalis,
+                   f32  distantia)
+{
+    redde _purgare(s, &normalis, distantia);
 }
 
 b32
