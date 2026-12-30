@@ -101,7 +101,7 @@ nomen structura {
 } Celeritas;
 
 hic_manens constans Celeritas CELERITATES[] = {
-    { "npc-crow", 0.466f }, { "npc-owl", 0.153f }
+    { "npc-crow", 0.466f }, { "npc-owl", 0.231f }
 };
 
 #define CELERITAS_IGNOTA  0.4f

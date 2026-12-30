@@ -129,14 +129,14 @@ def owl_walk(t, T):
     p = 2 * t / T; C = T / 2; L = 1.45 - .14; s = sn(t, C); c = float(np.cos(2 * np.pi * p)); d2 = float(np.cos(4 * np.pi * p)); o = {}
     y = -.020 * d2; roll = -3.6 * s
     for n, ph in (('l', p), ('r', p + .5)):
-        a, yy, f = step(ph, .23, .10, L); o['leg.' + n] = dict(r=(a, 0, 0), t=(-.045 * s, yy - y, 0)); o['foot.' + n] = dict(r=(f * .8 if ph % 1 >= .5 else f, 0, 0))
-    yaw = kf(t, T, [(.2, 0), (.95, 34), (1.35, 34), (2.4, -34), (2.8, -34), (3.2, 0)]) if T > 3.1 else 26 * sn(t, T)
+        a, yy, f = step(ph, .26, .10, L); o['leg.' + n] = dict(r=(a, 0, 0), t=(-.045 * s, yy - y, 0)); o['foot.' + n] = dict(r=(f * .8 if ph % 1 >= .5 else f, 0, 0))
+    yaw = kf(p, 2, [(.12, 0), (.6, 34), (.85, 34), (1.5, -34), (1.75, -34), (2, 0)])
     o.update({'hips': dict(t=(.045 * s, y, 0)), 'body': dict(r=(3, 3 * c, roll)), 'robe': dict(r=(1.0 * d2 + .5, -1.5 * c, -roll * .35)),
       'neck': dict(r=(-3, yaw - 3 * c, -roll), t=(0, -y * .8, 0)), 'arm.r': dict(r=(-9 * c - 2, 0, -3)), 'arm.l': dict(r=(9 * c - 2, 0, 3)),
-      'cord.r': dict(r=(-3 + 4 * d2, 0, 3 * s)), 'cord.l': dict(r=(-3 + 4 * d2, 0, 3 * s)), 'eye': blink(t, (1.15, 2.6), .17)})
+      'cord.r': dict(r=(-3 + 4 * d2, 0, 3 * s)), 'cord.l': dict(r=(-3 + 4 * d2, 0, 3 * s)), 'eye': blink(t, (.36 * T, .81 * T), .17)})
     return o
 SETS = {'crow': (CROW, [('idle', 5.6, crow_idle), ('talk', 3.2, crow_talk), ('walk', .72, crow_walk)]),
-        'owl': (OWL, [('idle', 10.0, owl_idle), ('talk', 5.2, owl_talk), ('walk', 3.2, owl_walk)])}
+        'owl': (OWL, [('idle', 10.0, owl_idle), ('talk', 5.2, owl_talk), ('walk', 2.4, owl_walk)])}
 
 # ---------- quaternions ----------
 def qm(a, b):
