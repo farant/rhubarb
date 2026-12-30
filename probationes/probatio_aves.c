@@ -2,6 +2,8 @@
  * fugiunt, considunt, nocte tacent */
 
 #include "latina.h"
+#include "ambulator_aves.h"
+#include "ambulator_silva.h"
 #include "aves.h"
 #include "aves_pictura.h"
 #include "aves_rami.h"
@@ -423,6 +425,84 @@ _sectio_voces (vacuum)
     piscina_destruere(piscina);
 }
 
+/* SonusAmbiensVia: nulla plagula adest, voces ergo generantur */
+interior b32
+_via_nulla (
+              vacuum* contextus,
+  constans character* fons,
+           character* via,
+                 i32  mensura)
+{
+    (vacuum)contextus;
+    (vacuum)fons;
+    (vacuum)via;
+    (vacuum)mensura;
+    redde FALSUM;
+}
+
+/* modulus ambulatoris in terra vera: voces parantur, exitus clausus
+ * manet, quaeque avis pingitur */
+interior vacuum
+_sectio_ambulator (vacuum)
+{
+                Piscina* piscina = piscina_generare_dynamicum("ambul",
+                    (memoriae_index)MXXIV * MXXIV);
+          TerrenumRegio  regio = ambulator_regio(VII,
+              TERRENUM_PLAGA_PINETUM);
+     AmbulatorAvesMores  m = ambulator_aves_mores_ordinarii();
+    AmbulatorAvesTempus  tempus;
+      SonusAmbiensForma  forma;
+           SonusAmbiens* ambiens;
+          AmbulatorAves* a;
+          StatuaLocatae* index;
+                    i32  n;
+                    i32  k;
+                    b32  adsunt = FALSUM;
+
+    CREDO_NECESSE(piscina != NIHIL);
+    a = (AmbulatorAves*)piscina_allocare_ordinatum(piscina,
+        magnitudo(*a), VIII);
+    ambiens = (SonusAmbiens*)piscina_allocare_ordinatum(piscina,
+        magnitudo(*ambiens), VIII);
+    index = statua_locatae_creare(piscina, AMBULATOR_AVES_LOCATAE);
+    CREDO_NECESSE(a && ambiens && index);
+    CREDO_NECESSE(ambulator_aves_incipere(a, piscina, SEMEN));
+    memset(&forma, ZEPHYRUM, magnitudo(forma));
+    forma.titulus  = "aves";
+    forma.volumen  = 1.0f;
+    forma.via      = _via_nulla;
+    (vacuum)sonus_ambiens_initiare(ambiens, &forma, piscina);
+    CREDO_GRADUS("quaeque vox et varietas exempla habet");
+    ambulator_aves_sonare(a, ambiens);
+    per (k = ZEPHYRUM; k < (i32)VOCUM_AVIUM * AVIUM_VARIETATES; k++)
+    {
+        constans SonusBrevis* s = &a->voces[k / AVIUM_VARIETATES]
+            [k % AVIUM_VARIETATES];
+
+        CREDO_VERUM(s->exempla != NIHIL && s->longitudo > ZEPHYRUM);
+    }
+    CREDO_GRADUS("turdi circa personam vivunt et pinguntur");
+    memset(&tempus, ZEPHYRUM, magnitudo(tempus));
+    tempus.hora         = 10.0f;
+    tempus.tempus_anni  = I;
+    per (k = ZEPHYRUM; k < X * LX; k++)
+    {
+        adsunt = ambulator_aves_gradui(a, &m, &tempus, &regio, 128.0f,
+            terrenum_altitudo(&regio, 128.0f, 128.0f), 128.0f, TEMPUS);
+    }
+    CREDO_VERUM(adsunt);
+    ambulator_aves_locare(a, &m, stereometria_vector(128.0f, 60.0f,
+        136.0f), index);
+    (vacuum)statua_locatae_omnes(index, &n);
+    CREDO_VERUM(n >= aves_numerus(&a->aves, AVIS_TURDUS));
+    CREDO_VERUM(n <= AMBULATOR_AVES_LOCATAE);
+    CREDO_GRADUS("translata persona: aves novae statim adsunt");
+    CREDO_VERUM(ambulator_aves_gradui(a, &m, &tempus, &regio, 700.0f,
+        terrenum_altitudo(&regio, 700.0f, 128.0f), 128.0f, TEMPUS)
+        || aves_numerus(&a->aves, AVIS_TURDUS) == ZEPHYRUM);
+    piscina_destruere(piscina);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "mores", _sectio_mores, NIHIL, NIHIL, NIHIL, NIHIL },
     { "metus", _sectio_metus, NIHIL, NIHIL, NIHIL, NIHIL },
@@ -433,6 +513,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "forma", _sectio_forma, NIHIL, NIHIL, NIHIL, NIHIL },
     { "rami", _sectio_rami, NIHIL, NIHIL, NIHIL, NIHIL },
     { "voces", _sectio_voces, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "ambulator", _sectio_ambulator, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 
