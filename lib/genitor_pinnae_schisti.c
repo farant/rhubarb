@@ -126,11 +126,11 @@ _tectum (
     constans Pinna* p = &q->pinnae[index];
                f32  a = schistus_petrae_fortuna(&q->moles.petra,
                    fasciculus, ZEPHYRUM, RIVUS_ACIEI);
-               f32  b = schistus_petrae_fortuna(&q->moles.petra,
+               f32 b = schistus_petrae_fortuna(&q->moles.petra,
                    fasciculus, I, RIVUS_ACIEI);
-               f32  pars = p->apex + (a - 0.5f) * 0.7f;
-               f32  alta;
-               f32  t;
+               f32 pars = p->apex + (a - 0.5f) * 0.7f;
+               f32 alta;
+               f32 t;
 
     pars = _maior(-0.8f, _minor(0.8f, pars));
     alta = p->alta * (p->finis - p->primus > I ? 1.0f - 0.45f * b
@@ -222,8 +222,8 @@ _sectio (
                  s32  iunctura,
     PolyhedrumPlanum* plana)
 {
-           constans Pinnae* q = (constans Pinnae*)contextus;
-    constans SchistusPetra* petra = &q->moles.petra;
+           constans Pinnae* q      = (constans Pinnae*)contextus;
+    constans SchistusPetra* petra  = &q->moles.petra;
                        f32  d[II];
                        f32  apex;
                        f32  casus_columnae;
@@ -260,23 +260,23 @@ _sectio (
     {
         /* linea per duo puncta tecti: fines columnae, aut apex et
          * finis */
-                       f32 a = cuspis && j ? apex : d[ZEPHYRUM];
-                       f32 b = cuspis && !j ? apex : d[I];
-                       f32 ya = _tectum(q, k, fasciculus, a, &apex);
-                       f32 yb = _tectum(q, k, fasciculus, b, &apex);
-                       f32 clivus = (ya - yb) / _maior(0.1f, b - a)
+                       f32 a   = cuspis && j ? apex : d[ZEPHYRUM];
+                       f32 b   = cuspis && !j ? apex : d[I];
+                       f32 alta_a  = _tectum(q, k, fasciculus, a, &apex);
+                       f32 alta_b  = _tectum(q, k, fasciculus, b, &apex);
+                       f32 clivus = (alta_a - alta_b) / _maior(0.1f, b - a)
                            * vis;
                        f32 locus = cuspis ? apex : (a + b) * 0.5f;
-                       f32 alta = (cuspis ? (j ? ya : yb)
-                           : (ya + yb) * 0.5f) - casus_columnae
+                       f32 alta = (cuspis ? (j ? alta_a : alta_b)
+                           : (alta_a + alta_b) * 0.5f) - casus_columnae
                            + (1.0f - q->acumen) * q->moles.transversa;
         StereometriaVector n = stereometria_addere(
             stereometria_vector(0.0f, 1.0f, 0.0f),
             stereometria_scalare(q->moles.secundum, clivus));
         f32 longitudo = stereometria_longitudo(n);
 
-        plana[j].normalis = stereometria_scalare(n, 1.0f / longitudo);
-        plana[j].distantia = (alta + clivus * locus) / longitudo;
+        plana[j].normalis   = stereometria_scalare(n, 1.0f / longitudo);
+        plana[j].distantia  = (alta + clivus * locus) / longitudo;
     }
     redde cuspis ? II : I;
 }

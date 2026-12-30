@@ -51,3 +51,14 @@
   nothing. They lie along the slope, unlike boulders.
 - The workshop cliff has a default strike of 25 degrees. A test that
   compares normals with the sheet must set "directio" to 0.
+
+## 2026-12-30: fins, and schistus_moles
+
+- The cliff's slab cutting moved to lib/schistus_moles.c: the caller
+  gives a function that says how far a point is outside the body, and
+  optional planes that trim a slab. The cliff output is byte-identical
+  (mundi_vestigia).
+- Fins (genitor_pinnae_schisti) are whole packets, chosen by index.
+  "acumen" runs from a stepped crest (whole slabs) to a slanted one.
+  Bevelling the crest across the thickness as well was tried and
+  dropped: the thin wedge gave saw marks one mesh cell wide.

@@ -187,8 +187,8 @@ _sectio_acumen (
     GenitorPetitio  p;
           Extensio  gradus;
           Extensio  acies;
-               f32  alta = schistus_unitates(20.0f);
-           Piscina* piscina = _piscina();
+               f32  alta     = schistus_unitates(20.0f);
+           Piscina* piscina  = _piscina();
 
     (vacuum)c;
     CREDO_NECESSE (piscina != NIHIL);
