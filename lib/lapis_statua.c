@@ -10,6 +10,9 @@
 #define GRADUS_IN_RAD  (3.14159265358979 / 180.0)
 #define ORDINES        IV        /* anuli a fronte ad tergum */
 #define MATERIAE       III
+#define GRANI_LATUS    256u      /* pixela tegulae saxi */
+#define GRANI_TEGULA   0.36f     /* unitates: densitas ut in facie */
+#define TUMULI_ORAE    XXX
 
 /* fors in [0, 1) */
 interior f32
@@ -45,6 +48,75 @@ _oram_facere (
     }
 }
 
+/* fors cellae in reticulo quod utrimque repetit */
+interior s32
+_cella (
+    i32 x,
+    i32 y,
+    i32 latus,
+    i32 semen)
+{
+    i32 h = (x % latus) * 0x9E3779B1u ^ (y % latus) * 0x85EBCA77u
+        ^ semen * 0xC2B2AE3Du;
+
+    h = (h ^ h >> XV) * 0x2C1B3C6Du;
+    redde (s32)((h ^ h >> XII) & 0xFFu);
+}
+
+/* strepitus lenis, 0 .. 255; @latus cellae per tegulam, potentia II */
+interior s32
+_strepitus (
+    i32 x,
+    i32 y,
+    i32 latus,
+    i32 semen)
+{
+    i32 gradus = GRANI_LATUS / latus;
+    i32 cx     = x / gradus;
+    i32 cy     = y / gradus;
+    s32 u      = (s32)((x % gradus) * CCLVI / gradus);
+    s32 v      = (s32)((y % gradus) * CCLVI / gradus);
+    s32 a      = _cella(cx, cy, latus, semen) * (256 - u)
+        + _cella(cx + I, cy, latus, semen) * u;
+    s32 b      = _cella(cx, cy + I, latus, semen) * (256 - u)
+        + _cella(cx + I, cy + I, latus, semen) * u;
+
+    redde (a * (256 - v) + b * v) >> XVI;
+}
+
+/* granum saxi, ut facies levigata: circa album, colorem materiae
+ * minuit */
+interior b32
+_granum_facere (
+    Piscina* piscina,
+      Imago* imago)
+{
+    i32 x;
+    i32 y;
+
+    imago->latitudo  = GRANI_LATUS;
+    imago->altitudo  = GRANI_LATUS;
+    imago->pixela    = (i8*)piscina_allocare(piscina, GRANI_LATUS
+        * GRANI_LATUS * IV);
+    per (y = ZEPHYRUM; imago->pixela && y < GRANI_LATUS; y++)
+    {
+        per (x = ZEPHYRUM; x < GRANI_LATUS; x++)
+        {
+            i8* p = imago->pixela + (y * GRANI_LATUS + x) * IV;
+            s32 l = _strepitus(x, y, VIII, III);
+            s32 v = 188 + (l * 24 >> VIII)
+                + (_strepitus(x, y, 64u, V) * 26 >> VIII)
+                + (_cella(x, y, GRANI_LATUS, IX) * 16 >> VIII);
+
+            p[ZEPHYRUM]  = (i8)v;
+            p[I]         = (i8)(v - 2);
+            p[II]        = (i8)(v - 10 + (l >> V));
+            p[III]       = 255u;
+        }
+    }
+    redde imago->pixela != NIHIL;
+}
+
 interior b32
 _saxum_struere (
     LapisStatua* l,
@@ -57,8 +129,8 @@ _saxum_struere (
     hic_manens constans f32 PROFUNDA[ORDINES]  = {
         LAPIS_FACIEI_Z - 0.012f, 0.13f, -0.14f, -0.26f };
     hic_manens constans f32 COLORES[MATERIAE][III] = {
-        { 126.0f, 121.0f, 112.0f }, { 117.0f, 113.0f, 105.0f },
-        { 135.0f, 130.0f, 119.0f } };
+        { 172.0f, 166.0f, 154.0f }, { 156.0f, 151.0f, 141.0f },
+        { 182.0f, 176.0f, 162.0f } };
         StatuaStructor* s      = statua_structor_creare(piscina);
     StereometriaVector  ora[ORA];
     StereometriaVector  puncta[ORDINES][ORA];
@@ -71,13 +143,21 @@ _saxum_struere (
                    s32  materiae[MATERIAE];
                    s32  musci[II];
                    i32  status = semen * 7919u + XVII;
+                Imago  granum;
+                   s32  nuda;
                    i32  k;
                    i32  j;
 
+    si (!_granum_facere(piscina, &granum))
+    {
+        redde FALSUM;
+    }
+    nuda = statua_structor_materia_texturae(s, &granum);
+    (vacuum)statua_structor_materiam_proicere(s, nuda, GRANI_TEGULA);
     per (k = ZEPHYRUM; k < MATERIAE; k++)
     {
-        materiae[k] = statua_structor_materia(s, COLORES[k][ZEPHYRUM],
-            COLORES[k][I], COLORES[k][II], FALSUM);
+        materiae[k] = statua_structor_materia_similis(s, nuda,
+            COLORES[k][ZEPHYRUM], COLORES[k][I], COLORES[k][II]);
     }
     musci[ZEPHYRUM]  = statua_structor_materia(s, 74.0f, 104.0f, 44.0f,
         FALSUM);
@@ -138,6 +218,24 @@ _saxum_struere (
                     0.35f, status);
             }
         }
+    }
+    /* muscus in margine: facies quasi e musco crescenti nudatur, non
+     * tabula imposita */
+    per (k = ZEPHYRUM; k < TUMULI_ORAE; k++)
+    {
+        /* duo greges in angulis oppositis, non corona */
+        f32 a = (k % III == ZEPHYRUM ? 0.80f : 3.88f) + 0.62f
+            * (_fors(&status) - 0.5f);
+        f32 c = (f32)cos((f64)a);
+        f32 v = (f32)sin((f64)a);
+        f32 m = (f32)fabs((f64)c) > (f32)fabs((f64)v)
+            ? (f32)fabs((f64)c) : (f32)fabs((f64)v);
+        f32 r = 0.022f + 0.045f * _fors(&status);
+        f32 d = (0.5f * LAPIS_FACIEI_LATUS + r * 0.8f) / m;
+
+        statua_structor_gleba(s, musci[k % II], stereometria_vector(c
+            * d, LAPIS_FACIEI_Y + v * d, PROFUNDA[ZEPHYRUM]),
+            stereometria_vector(r * 1.4f, r, 0.022f), 0.4f, status);
     }
     redde forma_locanda_finire(piscina, s, &l->saxum);
 }

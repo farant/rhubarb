@@ -130,6 +130,8 @@ nomen structura {
                    b32  mensura;
                    b32  ipse;          /* manus ficta ludit */
                    b32  tacitus;
+                   b32  acies;         /* hebetudo silvae */
+    constans character* sine;          /* transitus exstinctus */
 } Optiones;
 
 /* linea textus alba in machina */
@@ -269,6 +271,7 @@ nomen structura {
                 f32  moniti_vis;
                 i32  monitum;
                 i32  quadra;
+                b32  acies;
                 b32  fractum;
            Mensurae  mensurae;
 } Cursus;
@@ -285,10 +288,13 @@ _usus (vacuum)
         "usage: lapis_scriptus [-litterae TEXT] [-magnitudo WxH]\n"
         "                [-volumen 0..1] [-res DIR] [-occulta]\n"
         "                [-fixus] [-quadra N] [-capturae A,B]\n"
-        "                [-basis PATH] [-mensura] [-ipse]\n"
+        "                [-basis PATH] [-mensura] [-ipse] [-acies]\n"
+        "                [-sine PASS]\n"
         "Brush the moss off a stone, then trace the character to\n"
         "learn its sound. -litterae picks the characters (hiragana\n"
         "or katakana, all 92 are there). -ipse plays by itself.\n"
+        "-acies blurs the wood (slow on large screens). -sine\n"
+        "leaves out one drawing pass, to measure it (umbrae).\n"
         "%s\n", DUCTUS_AUCTOR);
     redde II;
 }
@@ -315,6 +321,11 @@ _optionem_legere (
     si (strcmp(titulus, "-basis") == ZEPHYRUM)
     {
         o->basis = valor;
+        redde VERUM;
+    }
+    si (strcmp(titulus, "-sine") == ZEPHYRUM)
+    {
+        o->sine = valor;
         redde VERUM;
     }
     si (strcmp(titulus, "-litterae") == ZEPHYRUM)
@@ -370,6 +381,10 @@ _optiones_legere (
         alioquin si (strcmp(argv[k], "-mensura") == ZEPHYRUM)
         {
             o->mensura = VERUM;
+        }
+        alioquin si (strcmp(argv[k], "-acies") == ZEPHYRUM)
+        {
+            o->acies = VERUM;
         }
         alioquin si (strcmp(argv[k], "-ipse") == ZEPHYRUM)
         {
@@ -571,6 +586,10 @@ _glebam_struere (
         redde FALSUM;
     }
     forma->statua->materiae[ZEPHYRUM].emissiva = lucens;
+    /* volantia umbram non iaciunt: maculae turbidae in facie essent */
+    forma->statua->materiae[ZEPHYRUM].sine_umbra = forma
+        >= cursus->particulae_formae && forma
+        < cursus->particulae_formae + PARTICULARUM_GENERA;
     redde VERUM;
 }
 
@@ -1311,7 +1330,7 @@ _lux (
     l.ventus[ZEPHYRUM]     = 0.05f;
     l.ventus[I]            = 0.03f;
     l.marginum_umbra       = 0.35f;
-    l.acies_radius         = 0.0065f;
+    l.acies_radius         = cursus->acies ? 0.0065f : 0.0f;
     l.acies_distantia      = stereometria_longitudo(d);
     l.acies_zona           = 0.9f;
     l.acies_transitus      = 5.0f;
@@ -1517,14 +1536,14 @@ _faciem_illustrare (
                     f32  pulsus = 0.5f + 0.5f * (f32)sin(
         (f64)cursus->mundi * 3.4);
                     f32  c[IV];
-                    f32  vis   = 0.05f + cursus->fulgor * 0.75f;
+                    f32  vis   = 0.04f + cursus->fulgor * 0.30f;
                     f32  x;
                     f32  y;
                     i32  k;
 
     si (l->gradus == LAPIS_DISCITUR)
     {
-        vis += 0.22f + 0.10f * pulsus;
+        vis += 0.12f + 0.08f * pulsus;
     }
     si (cursus->lux.ansa != ZEPHYRUM)
     {
@@ -1555,8 +1574,8 @@ _faciem_illustrare (
         }
         scalprum_viae_punctum(l->littera, l->scintillae_tractus, via,
             &x, &y);
-        _halonem_pingere(cursus, x, y, 7.5f - 0.42f * (f32)k, 1.0f,
-            0.80f, 0.42f, 0.85f - 0.068f * (f32)k);
+        _halonem_pingere(cursus, x, y, 6.5f - 0.36f * (f32)k, 1.0f,
+            0.74f, 0.34f, 0.36f - 0.028f * (f32)k);
     }
     si (l->gradus == LAPIS_DUCITUR && !l->scalprum.incidit)
     {
@@ -1771,11 +1790,11 @@ _monita_pingere (
             * 0.045f, scala, c);
     }
     si (_titulum_parare(cursus, &cursus->monita[MONITUM_CLAVES],
-        TEXTUS_MONITORUM[MONITUM_CLAVES], altitudo / XLII))
+        TEXTUS_MONITORUM[MONITUM_CLAVES], altitudo / XXXVI))
     {
         constans Titulus* t = &cursus->monita[MONITUM_CLAVES];
 
-        _colorem(c, 0.95f, 0.93f, 0.87f, 0.62f);
+        _colorem(c, 0.98f, 0.96f, 0.90f, 0.92f);
         _titulum_pingere(cursus, t, (f32)latitudo - (f32)t->latitudo
             * 0.5f - (f32)altitudo * 0.015f, (f32)altitudo * 0.975f,
             1.0f, c);
@@ -2268,6 +2287,7 @@ _agere (
     horologium_ludi_initiare(&cursus->tempus, &passus, MORA_MINIMA,
         NIHIL);
     cursus->captura.basis  = o->basis;
+    cursus->acies          = o->acies;
     cursus->sors           = XIX;
     si (   !_litteras_eligere(cursus, o) || !_fontem_legere(cursus)
         || !_collectas_parare(cursus))
@@ -2284,6 +2304,11 @@ _agere (
         fprintf(stderr, "lapis_scriptus: cannot start (window, graphics"
             " card or memory)\n");
         redde I;
+    }
+    si (o->sine && !pictrix_ordo_transitum_ponere(statua_pictrix_ordo(
+        cursus->pro.sp), o->sine, FALSUM))
+    {
+        fprintf(stderr, "lapis_scriptus: no pass %s\n", o->sine);
     }
     _sonum_parare(cursus, o);
     imprimere("lapis_scriptus: %s\n", DUCTUS_AUCTOR);

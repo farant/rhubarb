@@ -735,7 +735,8 @@ lapis_faciei_litteram (
     _fines_vacare(f);
     per (k = ZEPHYRUM; littera && k < littera->numerus; k++)
     {
-        constans DuctusTractus* t = &ductus_tractus[littera->primus + k];
+        constans DuctusTractus* t
+            = &ductus_tractus[littera->primus + k];
                            f32  ax;
                            f32  ay;
                            f32  bx;
