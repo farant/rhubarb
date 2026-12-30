@@ -49,12 +49,15 @@ sessor_posituram_personae (
     constans Statua* statua,
     constans chorda* tituli);
 
-/* @facies: gradus, quibus @locata nunc in mundo versa est */
+/* @facies: gradus, quibus @locata nunc in mundo versa est. @sedet:
+ * 0 .. 1; infra 1 positura quam @locata iam habet admiscetur (ascendens
+ * aut descendens) */
 vacuum
 sessor_posituram_locare (
           SessorPositura* p,
     constans SessorSedes* sedes,
                      f32  facies,
+                     f32  sedet,
             StatuaLocata* locata);
 
 #endif /* SESSOR_POSITURA_H */

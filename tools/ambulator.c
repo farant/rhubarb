@@ -899,12 +899,14 @@ nomen structura {
     /* UNDA TERRAE (ambulator_unda.h): R, aut baculus sinister pressus */
                       b32 undae_valet;
             AmbulatorUnda unda;
-    /* MACHINA VOLANS (ambulator_aliger.h): G, aut trahens sinister
-     * tentus cum baculo sinistro presso; aliger_vocandus: -aliger 1,
-     * incipit ubi persona stat */
+    /* MACHINA VOLANS (ambulator_aliger.h): crux dextra aut G eam
+     * vocat; A aut E ascendit, B aut E in solo descendit. aliger_vocandus: -aliger 1, persona ab
+     * initio vehitur */
                       b32 aliger_valet;
                       b32 aliger_vocandus;
           AmbulatorAliger aliger;
+                      i32 aligeri_bullae;    /* consumptae: tacent
+                                              * donec solvuntur */
 } Cursus;
 
 externus constans ProvenientiaRelatio provenientia_ambulator;
@@ -1217,22 +1219,55 @@ _undam_premere (
     ambulator_undam_premere(&cursus->unda, &m->lusor);
 }
 
-/* machina volans: vocare, ascendere, descendere */
+/* persona libera est: machina volans vocari et ascendi potest */
+interior b32
+_aliger_licet (
+    constans Cursus* cursus)
+{
+    constans MundusLatusMontatio* m = &cursus->ambulator.latus;
+
+    redde cursus->aliger_valet && _in_terra(cursus)
+        && !mundus_latus_intus(m) && !cursus->saltus_pendet
+        && cursus->veli_status        != VELUM_CLAUDITUR
+        && m->iactor.tormentum.status == TORMENTUM_QUIES
+        && !ambulator_unda_tenet(&cursus->unda);
+}
+
+/* machina a tergo ad personam venit */
 interior vacuum
-_aligerum_premere (
+_aligerum_vocare (
+    Cursus* cursus)
+{
+    MundusLusor* lusor = &cursus->ambulator.latus.lusor;
+
+    si (   !_aliger_licet(cursus)
+        || ambulator_aliger_tenet(&cursus->aliger)
+        || ambulator_aliger_propinquus(&cursus->aliger, lusor))
+    {
+        redde;
+    }
+    si (ambulator_aligerum_vocare(&cursus->aliger, lusor))
+    {
+        _notare(cursus, "machina volans venit");
+    }
+    ambulator_pingendum_ponere(&cursus->ambulator);
+}
+
+/* bulla agendi iuxta machinam ascendit (ostium propinquum praecedit);
+ * vehens descendit. Redde: VERUM si bulla consumpta est */
+interior b32
+_aligerum_agere (
     Cursus* cursus)
 {
     MundusLatusMontatio* m = &cursus->ambulator.latus;
 
-    si (   !cursus->aliger_valet || !_in_terra(cursus)
-        || mundus_latus_intus(m) || cursus->saltus_pendet
-        || cursus->veli_status        == VELUM_CLAUDITUR
-        || m->iactor.tormentum.status != TORMENTUM_QUIES
-        || ambulator_unda_tenet(&cursus->unda))
+    si (   !_aliger_licet(cursus)
+        || (!ambulator_aliger_tenet(&cursus->aliger)
+            && m->ostium_propinquum >= ZEPHYRUM))
     {
-        redde;
+        redde FALSUM;
     }
-    ambulator_aligerum_premere(&cursus->aliger, &m->lusor);
+    redde ambulator_aligerum_agere(&cursus->aliger, &m->lusor);
 }
 
 interior vacuum
@@ -1399,8 +1434,8 @@ _telum_aliud (
 
 /* BULLAE SUB CAELO, quas ambulator aliter legit (@pressae: modo
  * depressae). Y telum promit et condit, LB et RB telum mutant; crux
- * deorsum tormentum est (Y ambulatori), crux sinistra et dextra
- * personam mutant (LB, RB ambulatori). Telo prompto RT iacit et LT
+ * deorsum tormentum est (Y ambulatori), crux dextra machinam volantem
+ * vocat (_bullas_aligeri), crux sinistra vacat. Telo prompto RT iacit et LT
  * adducit: tum persona sponte currit nisi iacit aut adducit */
 interior i32
 _bullas_teli (
@@ -1558,6 +1593,43 @@ _clavem_personae_tacere (
         && (e->datum.clavis.runa == '[' || e->datum.clavis.runa == ']');
 }
 
+/* A iuxta machinam ascendit, B vehentem in solo dimittit (vehens B
+ * numquam ferit). Bulla consumpta ambulatori non traditur donec
+ * solvitur. Crux dextra machinam vocat */
+interior i32
+_bullas_aligeri (
+    Cursus* cursus,
+       i32  bullae,
+       i32  pressae)
+{
+    b32 vehitur = cursus->aliger_valet
+        && ambulator_aliger_tenet(&cursus->aliger);
+
+    cursus->aligeri_bullae &= bullae;
+    si (   !vehitur && (pressae & BITUM(INFERA))
+        && _aligerum_agere(cursus))
+    {
+        cursus->aligeri_bullae |= BITUM(INFERA);
+    }
+    si (vehitur && (bullae & BITUM(DEXTRA)))
+    {
+        si (pressae & BITUM(DEXTRA))
+        {
+            (vacuum)_aligerum_agere(cursus);
+        }
+        cursus->aligeri_bullae |= BITUM(DEXTRA);
+    }
+    si (cursus->aliger_valet)
+    {
+        si (pressae & BITUM(CRUX_DEXTRA))
+        {
+            _aligerum_vocare(cursus);
+        }
+        bullae ^= bullae & BITUM(CRUX_DEXTRA);
+    }
+    redde bullae ^ (bullae & cursus->aligeri_bullae);
+}
+
 /* X in terra infinita: tempus anni proximum. Bulla ex notitia
  * tollitur (ambulatori non traditur: visum non mutat). Baculus dexter
  * pressus: tabella artium, ut in hypogeis */
@@ -1586,20 +1658,7 @@ _bullam_temporis_capere (
         && !(cursus->bullae_temporis
             & ((i32)I << MODERAMEN_BULLA_BACULUS_SINISTER)))
     {
-        /* trahens sinister tentus, aut machina iam prope: volatus */
-        si (   cursus->aliger_valet
-            && ((notitia->lectio.bullae
-                    & ((i32)I << MODERAMEN_BULLA_TRAHENS_SINISTER))
-                || notitia->lectio.trahens_sinister > TRAHENS_TENTUS
-                || ambulator_aliger_propinquus(&cursus->aliger,
-                       &cursus->ambulator.latus.lusor)))
-        {
-            _aligerum_premere(cursus);
-        }
-        alioquin
-        {
-            _undam_premere(cursus);
-        }
+        _undam_premere(cursus);
     }
     si (cursus->pugna_valet)
     {
@@ -1629,6 +1688,8 @@ _bullam_temporis_capere (
     pressae                  = notitia->lectio.bullae
         ^ (notitia->lectio.bullae & cursus->bullae_temporis);
     cursus->bullae_temporis  = notitia->lectio.bullae;
+    notitia->lectio.bullae   = _bullas_aligeri(cursus,
+        notitia->lectio.bullae, pressae);
     notitia->lectio.bullae   ^= notitia->lectio.bullae
         & (signum | ictus | arbor);
     si (cursus->pugna_valet)
@@ -1855,24 +1916,39 @@ _clavem_undae (
     redde VERUM;
 }
 
-/* G: machina volans. Redde: VERUM si clavis consumpta */
+/* G machinam volantem vocat; E ascendit et descendit. Redde: VERUM si
+ * clavis consumpta */
 interior b32
 _clavem_aligeri (
               Cursus* cursus,
     constans Eventus* e)
 {
+    i32 runa;
+    b32 nova;
+
     si (   !cursus->aliger_valet || !_in_terra(cursus)
         || mundus_latus_intus(&cursus->ambulator.latus)
         || e->genus != EVENTUS_CLAVIS_DEPRESSUS
         || (e->datum.clavis.modificantes
-            & (MOD_SUPER | MOD_IMPERIUM | MOD_ALT))
-        || (e->datum.clavis.runa != 'g' && e->datum.clavis.runa != 'G'))
+            & (MOD_SUPER | MOD_IMPERIUM | MOD_ALT)))
     {
         redde FALSUM;
     }
-    si (e->datum.clavis.actio != EVENTUS_ACTIO_ITERATA)
+    runa  = (i32)e->datum.clavis.runa;
+    nova  = e->datum.clavis.actio != EVENTUS_ACTIO_ITERATA;
+    si (runa == 'e' || runa == 'E')
     {
-        _aligerum_premere(cursus);
+        /* in aere E tacet: ante descendendum est */
+        redde (nova && _aligerum_agere(cursus))
+            || ambulator_aliger_tenet(&cursus->aliger);
+    }
+    si (runa != 'g' && runa != 'G')
+    {
+        redde FALSUM;
+    }
+    si (nova)
+    {
+        _aligerum_vocare(cursus);
     }
     redde VERUM;
 }
@@ -2902,6 +2978,13 @@ _superiora_pingere (
             x, y, latitudo, altitudo, cursus->ambulator.per_moderamen
             ? "[X]" : "[J]");
     }
+    si (!nummi && _aliger_licet(cursus))
+    {
+        ambulator_aligerum_signum_pingere(&cursus->aliger,
+            &cursus->ambulator.latus.lusor, (Mandata*)mandata, x, y,
+            latitudo, altitudo, cursus->ambulator.per_moderamen
+            ? "[A]" : "[E]");
+    }
     si (!nummi && cursus->nummi_conspicui > 0.0f)
     {
         ambulator_nummos_pingere(&cursus->possessiones.peculium,
@@ -3648,7 +3731,10 @@ _aligerum_curare (
     si (   cursus->aliger_vocandus && m->lusor.positum
         && !cursus->saltus_pendet && !cursus->in_electione)
     {
-        _aligerum_premere(cursus);
+        si (_aliger_licet(cursus))
+        {
+            ambulator_aligerum_evocare(&cursus->aliger, &m->lusor);
+        }
         cursus->aliger_vocandus =
             !ambulator_aliger_tenet(&cursus->aliger);
     }

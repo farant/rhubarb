@@ -1,12 +1,18 @@
 /* ambulator_aliger.c - vide ambulator_aliger.h */
 
 #include "ambulator_aliger.h"
+#include "chorda.h"
+#include "figura.h"
+#include "thema.h"
 
+#include <stdio.h>
 #include <string.h>
 
 #define AURAE_MORA        0.42f
 #define AURAE_CELERITAS   19.0f     /* ab hac aura sibilat */
 #define CORPUS_RADIUS     0.7f
+#define SIGNI_LITTERA     VI        /* pixela */
+#define SIGNI_LINEA       XII
 #define TACTUS_PLENUS     8.0f
 #define SUB_MORA        0.5f      /* secundae inter inspectiones soli */
 #define SUB_SICCUM      0.3f      /* solum tantum supra aquam */
@@ -107,7 +113,8 @@ _sonos_curare (
     constans Aliger* m = &a->lusor.machina;
                 f32  vis;
 
-    si (!a->lusor.vehitur)
+    si (   !a->lusor.vehitur
+        && a->lusor.vocatio.modus == ALIGER_VOCATIO_QUIETA)
     {
         redde;
     }
@@ -185,29 +192,68 @@ ambulator_aliger_propinquus (
     constans AmbulatorAliger* a,
         constans MundusLusor* lusor)
 {
-    redde a->lusor.vehitur || aliger_lusor_prope(&a->lusor, lusor);
+    redde aliger_lusor_prope(&a->lusor, lusor);
 }
 
 vacuum
-ambulator_aligerum_premere (
+ambulator_aligerum_evocare (
     AmbulatorAliger* a,
         MundusLusor* lusor)
 {
-    si (!a->statua)
+    si (a->statua)
     {
-        redde;
+        (vacuum)aliger_lusor_evocare(&a->lusor, lusor);
     }
+}
+
+b32
+ambulator_aligerum_vocare (
+    AmbulatorAliger* a,
+        MundusLusor* lusor)
+{
+    redde a->statua && aliger_lusor_vocare(&a->lusor, lusor);
+}
+
+b32
+ambulator_aligerum_agere (
+    AmbulatorAliger* a,
+        MundusLusor* lusor)
+{
     si (a->lusor.vehitur)
     {
-        aliger_lusor_descendere(&a->lusor);
-        redde;
+        redde aliger_lusor_descendere(&a->lusor);
     }
-    si (aliger_lusor_prope(&a->lusor, lusor))
+    redde a->statua && aliger_lusor_prope(&a->lusor, lusor)
+        && aliger_lusor_ascendere(&a->lusor, lusor);
+}
+
+vacuum
+ambulator_aligerum_signum_pingere (
+    constans AmbulatorAliger* a,
+        constans MundusLusor* lusor,
+                     Mandata* md,
+                         s32  x,
+                         s32  y,
+                         s32  latitudo,
+                         s32  altitudo,
+          constans character* bulla)
+{
+    character linea[XXXII];
+        Fines f;
+
+    si (!a->statua || !aliger_lusor_prope(&a->lusor, lusor))
     {
-        (vacuum)aliger_lusor_ascendere(&a->lusor, lusor);
         redde;
     }
-    (vacuum)aliger_lusor_evocare(&a->lusor, lusor);
+    sprintf(linea, "%s Ride", bulla);
+    f.latitudo  = (s32)strlen(linea) * SIGNI_LITTERA + VIII;
+    f.altitudo  = SIGNI_LINEA + II;
+    f.x         = x + (latitudo - f.latitudo) / II;
+    f.y         = y + altitudo - altitudo / IV;
+    mandata_rectangulum(md, f, figura_color_thematis(COLOR_BACKGROUND),
+        VERUM);
+    mandata_textus(md, f.x + IV, f.y + III, chorda_ex_literis(linea,
+        md->piscina), ZEPHYRUM, figura_color_thematis(COLOR_TEXT));
 }
 
 vacuum
@@ -361,5 +407,6 @@ ambulator_aligeri_personam (
         redde;
     }
     aliger_statuae_sedes(a->statua, &sedes);
-    sessor_posituram_locare(a->positura, &sedes, facies, locata);
+    sessor_posituram_locare(a->positura, &sedes, facies,
+        aliger_lusor_sedet(&a->lusor), locata);
 }

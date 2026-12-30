@@ -8,10 +8,13 @@
  * tractus aut pedibus actis machina surgit.
  *
  * MACHINA STAT ubi relicta est (adest): prope eam persona ascendit.
- * Qui in aere desilit machinam amittit (evanescit).
+ * VOCATA a tergo venit (aliger_vocatio.h). Descenditur in solo tantum:
+ * machina ante frenat, in aere iussum neglegitur. Ascendens et
+ * descendens persona breviter saltat (TRANSITUS); positura eius inter
+ * stantem et sedentem miscetur (sessor_positura.h, aliger_lusor_sedet).
  *
  * USUS, gradu quoque ANTE mundus_lusor_gradi:
- *   aliger_lusor_ponere(&u, &l);            machina iuxta personam
+ *   aliger_lusor_vocare(&u, &l);            machina a tergo venit
  *   si (aliger_lusor_prope(&u, &l)) aliger_lusor_ascendere(&u, &l);
  *   aliger_lusor_descendere(&u);            gradu proximo ubi licet
  *   aliger_lusor_curare(&u, &l, dt);
@@ -24,6 +27,7 @@
 
 #include "latina.h"
 #include "aliger.h"
+#include "aliger_vocatio.h"
 #include "mundus_lusor.h"
 #include "mundus_solum.h"
 
@@ -53,6 +57,16 @@ nomen structura {
                    f32 recessus;     /* 0 .. 1 */
                    f32 oculi_quies;
                    f32 tempus;       /* secundae ex quo vehitur */
+         AligerVocatio vocatio;
+    /* TRANSITUS: 1 stat .. 0 sedet (ascendens), contra descendens */
+                   f32 transitus;    /* secundae restantes */
+                   b32 descendit;    /* transitus deorsum */
+                   f32 stans_x;      /* ubi persona stetit aut stabit */
+                   f32 stans_y;
+                   f32 stans_z;
+                   f32 stans_facies;
+                   b32 saltus_tacet; /* bulla ascendendi alas non
+                                      * agit donec solvitur */
     /* signa gradus ultimi */
                    b32 incepit;
                    b32 finita;
@@ -75,6 +89,19 @@ aliger_lusor_ponere (
     AligerLusor* u,
     MundusLusor* l);
 
+/* machina a tergo oculi ad personam venit. FALSUM: persona vehitur aut
+ * non posita est, machina iam iuxta stat aut iam venit, aut locus
+ * nullus est */
+b32
+aliger_lusor_vocare (
+    AligerLusor* u,
+    MundusLusor* l);
+
+/* 0 persona stat .. 1 sedet: quantum positura sellae valeat */
+f32
+aliger_lusor_sedet (
+    constans AligerLusor* u);
+
 /* machina adest et persona ascendere potest */
 b32
 aliger_lusor_prope (
@@ -95,7 +122,8 @@ aliger_lusor_ascendere (
     AligerLusor* u,
     MundusLusor* l);
 
-vacuum
+/* in solo: machina frenat, deinde persona descendit. FALSUM in aere */
+b32
 aliger_lusor_descendere (
     AligerLusor* u);
 

@@ -242,6 +242,7 @@ A character in a level.
 | `aliger_constitutio` | Its settings (`aliger.*`) in the settings table. | `aliger_constitutio_instituere(tabula, &mores, &causa)` |
 | `aliger_lusor` | Puts the player's character on the machine: getting on and off, the stick, the camera. Works in any game built on `mundus_lusor`. | `aliger_lusor_evocare(&u, &l)`, `aliger_lusor_curare(&u, &l, dt)` |
 | `aliger_statua` | Moves the parts of the machine's model: wings, wires, pedals, wheels, handlebar, tail. | `aliger_statuam_locare(p, &aliger, y, &locata)` |
+| `aliger_vocatio` | Brings the empty machine to its owner from behind: it rolls where the ground allows, and flies in where it does not. | `aliger_vocationem_incipere(&v, &a, stat, &campus, x, y, z, facies, unde)` |
 | `arborum_comae` | Turns tree models into soft bodies, measured from their own shape, so something flying brushes off the leaves. Low shrubs are ignored. | `arborum_comae_colligere(&c, locatae, n, x, z)`, `arborum_comae_tangere(&c, x, y, z, radius, &normalis, &altum)` |
 | `sessor_positura` | Seats any character on any vehicle: hips on the saddle, feet on the pedals, hands on the handlebar. | `sessor_posituram_locare(p, &sedes, facies, &locata)` |
 
@@ -806,7 +807,7 @@ The walker itself.
 | `ambulator_pugna` | Slimes and combat in the walker: who moves the character when, slime homes, hearts, getting up again. | `ambulator_pugna_curare(&a, &lusor, &quadrum)` |
 | `ambulator_visor` | The ranged weapon under the open sky: taking it out, the camera over the shoulder, what the middle of the screen aims at, and shots that fly there. | `ambulator_visor_curare(&v, &mores, &lusor, &pugna, may, seconds)` each frame, `ambulator_visor_gradui(&v, &q, &pugna, PUGNA_DT)` in each fight step |
 | `ambulator_visor_pictura` | Draws those shots, their sparks, the crosshair, the ammunition and the held weapon. | `ambulator_visor_signum_pingere(&v, md, x, y, w, h)` |
-| `ambulator_aliger` | The flying machine in the walker: generated ground, the model, sounds. | `ambulator_aligerum_premere(&a, &lusor)`, `ambulator_aligerum_curare(&a, &lusor, &mores, dt)` |
+| `ambulator_aliger` | The flying machine in the walker: generated ground, the model, sounds. | `ambulator_aligerum_vocare(&a, &lusor)`, `ambulator_aligerum_agere(&a, &lusor)`, `ambulator_aligerum_curare(&a, &lusor, &mores, dt)` |
 | `ambulator_unda` | Earth surfing in the walker: ground kind, dust, sounds, slimes thrown aside. | `ambulator_undam_curare(&a, &lusor, &q)` |
 | `ambulator_pugna_pictura` | Draws the slimes, swings, sparks and hearts, and poses the character while it fights. | `ambulator_pugna_pictura_creare(piscina, limax)` |
 | `ambulator_pugna_sonus` | A sound for each combat event, through the walker's ambient sound. | `ambulator_pugna_sonum_gradui(&s, &ambiens, &pugna)` |
