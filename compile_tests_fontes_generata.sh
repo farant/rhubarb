@@ -550,6 +550,8 @@ declare -a SOURCE_FILES=(
     "lib/oppidum_materia.c"
     "lib/oppidum_rete.c"
     "lib/oppidum_statua.c"
+    "lib/oppidum_supellex.c"
+    "lib/oppidum_supellex_statua.c"
     "lib/orbis.c"
     "lib/orbis_alveus.c"
     "lib/orbis_flumen.c"

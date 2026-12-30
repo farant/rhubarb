@@ -4111,8 +4111,8 @@ _mensoriam (
 
     per (latus = ZEPHYRUM; latus < II; latus++)
     {
-        f32 s    = latus ? -1.0f : 1.0f;
-        f32 imum = latus ? 1.02f : 1.40f;
+        f32 s     = latus ? -1.0f : 1.0f;
+        f32 imum  = latus ? 1.02f : 1.40f;
 
         per (k = ZEPHYRUM; k < VII; k++)
         {
