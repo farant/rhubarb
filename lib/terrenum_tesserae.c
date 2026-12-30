@@ -2,6 +2,7 @@
 #include "terrenum_tesserae.h"
 #include "terrenum_statua.h"
 #include "terrenum_moles.h"
+#include "terrenum_umor.h"
 #include "statua_structor.h"
 #include "stereometria.h"
 #include <math.h>
@@ -1148,6 +1149,12 @@ nomen structura {
                  b32 petrae_valent;
 } MolisIngressus;
 
+/* quod opus molis reddit */
+nomen structura {
+    TerrenumMolesReticulum moles;
+              TerrenumUmor umor;     /* muscus et aqua schisti */
+} MolisExitus;
+
 /* OPUS MOLIS (opifices.h): functio pura ingressus sui. Reticulum in
  * piscina operis; rupes nulla aut defectus: reticulum sine
  * triangulis. Vocat solum terrenum_moles et quae ea vocat (index
@@ -1159,24 +1166,31 @@ _molis_opus (
     constans OpificisContextus* contextus)
 {
     constans MolisIngressus* p = (constans MolisIngressus*)ingressus;
-     TerrenumMolesReticulum* moles = (TerrenumMolesReticulum*)
-         piscina_allocare(piscina, magnitudo(TerrenumMolesReticulum));
+                MolisExitus* exitus = (MolisExitus*)piscina_allocare(
+                    piscina, magnitudo(MolisExitus));
          TerrenumMolesForma  forma = terrenum_moles_forma_ordinaria();
 
     (vacuum)contextus;
     forma.aperturae    = p->aperturae;
     forma.aperturarum  = p->aperturarum;
     forma.petrae       = p->petrae_valent ? &p->petrae : NIHIL;
-    si (!moles)
+    si (!exitus)
     {
         redde NIHIL;
     }
+    memset(exitus, ZEPHYRUM, magnitudo(*exitus));
     si (!terrenum_molem_struere(&p->regio, p->x0, p->z0,
-        TERRENUM_TESSERAE_LATUS, &forma, piscina, moles))
+        TERRENUM_TESSERAE_LATUS, &forma, piscina, &exitus->moles))
     {
-        memset(moles, ZEPHYRUM, magnitudo(*moles));
+        memset(&exitus->moles, ZEPHYRUM, magnitudo(exitus->moles));
     }
-    redde moles;
+    /* umor deficiens rupem non tollit: rupes sicca manet */
+    si (forma.petrae)
+    {
+        (vacuum)terrenum_umorem_struere(&p->regio, forma.petrae,
+            &exitus->moles, piscina, &exitus->umor);
+    }
+    redde exitus;
 }
 
 interior vacuum
@@ -1258,6 +1272,87 @@ _schisti_materia (
     redde materia;
 }
 
+/* sRGB et nitor, per TERRENUM_UMOR_*. Madoris color petram
+ * multiplicat */
+hic_manens constans f32 COLOR_UMORIS[TERRENUM_UMOR_GENERA][IV] = {
+    { 88.0f, 122.0f, 48.0f, 0.0f },
+    { 62.0f, 96.0f, 40.0f, 0.0f },
+    { 128.0f, 134.0f, 140.0f, 0.75f },
+    { 118.0f, 124.0f, 130.0f, 0.75f },
+    { 150.0f, 178.0f, 190.0f, 0.90f }
+};
+
+/* MUSCUS et AQUA (terrenum_umor.h) in statuam rupis. Mador materiam
+ * petrae suae iterat, obscuram et politam: nullae imagines novae.
+ * Gressus eis caret. : materiae schisti per TERRENUM_MOLES_* */
+interior vacuum
+_umorem_vestire (
+    constans TerrenumTesserae* t,
+               StatuaStructor* structor,
+                 constans s32* petrae,
+        constans TerrenumUmor* umor)
+{
+    s32 materiae[TERRENUM_UMOR_GENERA];
+    i32 k;
+
+    per (k = ZEPHYRUM; k < TERRENUM_UMOR_GENERA; k++)
+    {
+        materiae[k] = -I;
+    }
+    per (k = ZEPHYRUM; k < umor->triangula; k++)
+    {
+                                 i8  genus = umor->genera[k];
+        constans StereometriaVector* a = umor->anguli + k * III;
+                 StereometriaVector  n = stereometria_crux(
+                     stereometria_subtrahere(a[I], a[ZEPHYRUM]),
+                     stereometria_subtrahere(a[II], a[ZEPHYRUM]));
+                                b32  madet = genus
+                                    == TERRENUM_UMOR_MADOR_LAMINAE
+                                    || genus
+                                    == TERRENUM_UMOR_MADOR_FRACTURAE;
+                                 i8  petra = genus
+                                     == TERRENUM_UMOR_MADOR_LAMINAE
+                                     ? TERRENUM_MOLES_LAMINA
+                                     : TERRENUM_MOLES_FRACTURA;
+                                f32  coordinatae[VI];
+                                i32  j;
+
+        si (materiae[genus] < ZEPHYRUM)
+        {
+            constans f32* c = COLOR_UMORIS[genus];
+
+            materiae[genus] = madet
+                ? statua_structor_materia_similis(structor,
+                    petrae[petra], c[ZEPHYRUM], c[I], c[II])
+                : statua_structor_materia(structor, c[ZEPHYRUM], c[I],
+                    c[II], FALSUM);
+            si (materiae[genus] < ZEPHYRUM)
+            {
+                perge;
+            }
+            (vacuum)statua_structor_materiam_polire(structor,
+                materiae[genus], c[III], 0.0f);
+        }
+        si (madet)
+        {
+            f32 tegula = t->mores.schistus[petra].tegula;
+
+            terrenum_petrae_coordinatas(&t->mores.petrae,
+                (i8)(petra == TERRENUM_MOLES_LAMINA
+                    ? TERRENUM_PETRAE_LAMINA
+                    : TERRENUM_PETRAE_FRACTURA), a, coordinatae);
+            per (j = ZEPHYRUM; j < VI; j++)
+            {
+                coordinatae[j] /= tegula > 0.0f ? tegula : 1.0f;
+            }
+        }
+        statua_structor_triangulum(structor, materiae[genus],
+            a[ZEPHYRUM], a[I], a[II],
+            stereometria_subtrahere(a[ZEPHYRUM], n),
+            madet ? coordinatae : NIHIL);
+    }
+}
+
 /* reticulum molis RECIPERE (in filo vocantis): statua in piscina
  * tesserae, materia rupis si data est, tabula gressus. Reticulum
  * NIHIL aut sine triangulis: tessera molem non habet. */
@@ -1265,8 +1360,10 @@ interior vacuum
 _molem_recipere (
                    TerrenumTesserae* t,
                             Tessera* q,
-    constans TerrenumMolesReticulum* moles)
+               constans MolisExitus* exitus)
 {
+    constans TerrenumMolesReticulum* moles = exitus
+        ? &exitus->moles : NIHIL;
     StatuaStructor* structor;
             Statua* statua = NIHIL;
                s32  materia;
@@ -1370,6 +1467,7 @@ _molem_recipere (
                 genus == TERRENUM_MOLES_GRANITUM ? NIHIL
                     : coordinatae);
         }
+        _umorem_vestire(t, structor, petrae, &exitus->umor);
         statua = statua_structor_finire(structor);
     }
     si (   statua && t->mores.rupes_valet && t->mores.rupes.color
@@ -1746,7 +1844,7 @@ _molem_struere (
         redde;
     }
     _molis_ingressum(t, q, &ingressus);
-    _molem_recipere(t, q, (constans TerrenumMolesReticulum*)
+    _molem_recipere(t, q, (constans MolisExitus*)
         _molis_opus(&ingressus, labor, NIHIL));
     piscina_destruere(labor);
 }
@@ -1801,7 +1899,7 @@ _moles_metere (
             &labor))
         {
             _molem_recipere(t, q,
-                (constans TerrenumMolesReticulum*)exitus);
+                (constans MolisExitus*)exitus);
             si (labor)
             {
                 piscina_destruere(labor);
