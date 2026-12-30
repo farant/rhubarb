@@ -129,14 +129,14 @@ _strepitus (
     i32 rivus,
     i32 semen)
 {
-    s32 i  = (s32)floor((f64)x);
-    s32 k  = (s32)floor((f64)z);
-    f32 u  = x - (f32)i;
-    f32 v  = z - (f32)k;
-    f32 a  = _fortuna(i, k, rivus, semen);
-    f32 b  = _fortuna(i + I, k, rivus, semen);
-    f32 d  = _fortuna(i, k + I, rivus, semen);
-    f32 e  = _fortuna(i + I, k + I, rivus, semen);
+    s32 i = (s32)floor((f64)x);
+    s32 k = (s32)floor((f64)z);
+    f32 u = x - (f32)i;
+    f32 v = z - (f32)k;
+    f32 a = _fortuna(i, k, rivus, semen);
+    f32 b = _fortuna(i + I, k, rivus, semen);
+    f32 d = _fortuna(i, k + I, rivus, semen);
+    f32 e = _fortuna(i + I, k + I, rivus, semen);
 
     u = u * u * (3.0f - 2.0f * u);
     v = v * v * (3.0f - 2.0f * v);
@@ -249,13 +249,13 @@ _altitudo (
                             f32  x,
                             f32  z)
 {
-             f32  finis = (f32)(c->n - I) - 0.001f;
-             f32  fx = _maior(0.0f, _minor(finis, x - (f32)c->origo_x));
-             f32  f_z = _maior(0.0f, _minor(finis, z
+             f32 finis = (f32)(c->n - I) - 0.001f;
+             f32 fx = _maior(0.0f, _minor(finis, x - (f32)c->origo_x));
+             f32 f_z = _maior(0.0f, _minor(finis, z
                  - (f32)c->origo_z));
-             s32  i  = (s32)fx;
-             s32  k  = (s32)f_z;
-    constans f32* a  = c->altitudines + k * c->n + i;
+             s32  i = (s32)fx;
+             s32  k = (s32)f_z;
+    constans f32* a = c->altitudines + k * c->n + i;
 
     redde terrenum_faciei_altitudo(a[ZEPHYRUM], a[I], a[c->n + I],
         a[c->n], fx - (f32)i, f_z - (f32)k, NIHIL, NIHIL);
@@ -293,8 +293,8 @@ _circa (
 /* segmentum limitis: distantiam punctorum plani circa minuit */
 interior vacuum
 _segmentum_ponere (
-           f32* planum,
-           s32  n,
+             f32* planum,
+             s32  n,
     constans f32  a[II],
     constans f32  b[II])
 {
@@ -305,8 +305,8 @@ _segmentum_ponere (
     s32 i1 = (s32)_minor((f32)(n - I), _maior(a[ZEPHYRUM], b[ZEPHYRUM])
         + radius);
     s32 k1 = (s32)_minor((f32)(n - I), _maior(a[I], b[I]) + radius);
-    f32 dx       = b[ZEPHYRUM] - a[ZEPHYRUM];
-    f32 d_z      = b[I] - a[I];
+    f32 dx = b[ZEPHYRUM] - a[ZEPHYRUM];
+    f32 d_z = b[I] - a[I];
     f32 quadratum = dx * dx + d_z * d_z;
     s32 i;
     s32 k;
@@ -316,14 +316,14 @@ _segmentum_ponere (
         per (i = i0; i <= i1; i++)
         {
             f32 px = (f32)i - a[ZEPHYRUM];
-            f32 pz = (f32)k - a[I];
+            f32 p_z = (f32)k - a[I];
             f32 t  = quadratum > 0.0f ? _maior(0.0f, _minor(1.0f,
-                (px * dx + pz * d_z) / quadratum)) : 0.0f;
+                (px * dx + p_z * d_z) / quadratum)) : 0.0f;
             f32 d;
 
             px  -= t * dx;
-            pz  -= t * d_z;
-            d = px * px + pz * pz;
+            p_z  -= t * d_z;
+            d   = px * px + p_z * p_z;
             si (d < planum[k * n + i])
             {
                 planum[k * n + i] = d;
@@ -364,8 +364,8 @@ _planum_metiri (
 
             per (t = ZEPHYRUM; t < IV; t++)
             {
-                h[t] = alta[(k + (t >> I)) * n + i + (t & I)] - y;
-                supra += h[t] > 0.0f ? I : ZEPHYRUM;
+                h[t]   = alta[(k + (t >> I)) * n + i + (t & I)] - y;
+                supra  += h[t] > 0.0f ? I : ZEPHYRUM;
             }
             si (supra == ZEPHYRUM || supra == IV)
             {
@@ -458,10 +458,10 @@ _columnam_parare (
               f32  z,
           Columna* c)
 {
-    f32 u        = x * o->cosinus + z * o->sinus;
-    f32 v        = z * o->cosinus - x * o->sinus;
-    s32 a        = _iuncturam_proximam(o, stratum, u, ZEPHYRUM, c);
-    s32 b        = _iuncturam_proximam(o, stratum + M, v, I, c);
+    f32 u = x * o->cosinus + z * o->sinus;
+    f32 v = z * o->cosinus - x * o->sinus;
+    s32 a = _iuncturam_proximam(o, stratum, u, ZEPHYRUM, c);
+    s32 b = _iuncturam_proximam(o, stratum + M, v, I, c);
     i32 semen = fixus_dispersio((i32)stratum, o->tofus->semen,
         RIVUS_MOTUS);
 
@@ -528,21 +528,21 @@ _petram_metiri (
     per (k = ZEPHYRUM; k < II; k++)
     {
         constans Columna* c = columnae[k];
-                     f32 medium = 0.5f * (fines[k][ZEPHYRUM]
+                     f32  medium = 0.5f * (fines[k][ZEPHYRUM]
                          + fines[k][I]);
-                     f32 semialta = 0.5f * (fines[k][I]
+                     f32 alta_dimidia = 0.5f * (fines[k][I]
                          - fines[k][ZEPHYRUM]);
                      f32 paries;
-                     f32 extra = _absolutum(y - medium) - semialta;
+                     f32 extra = _absolutum(y - medium) - alta_dimidia;
                      s32 a;
 
         si (extra > 1.5f)
         {
             perge;
         }
-        frons = FRONS_DURI + c->motus + 0.8f * relevum;
-        frons = rupes * frons - (1.0f - rupes) * 0.8f;
-        paries = _acies(d - frons, extra, ORA_ROTUNDA);
+        frons   = FRONS_DURI + c->motus + 0.8f * relevum;
+        frons   = rupes * frons - (1.0f - rupes) * 0.8f;
+        paries  = _acies(d - frons, extra, ORA_ROTUNDA);
         per (a = ZEPHYRUM; a < II; a++)
         {
             f32 latitudo = c->hiatus[a] * 0.5f * (1.0f
@@ -674,8 +674,8 @@ _arenam_struere (
 
     per (i = ZEPHYRUM; i < s->lata * s->longa; i++)
     {
-        f32 x     = s->origo.x + (f32)(i % s->lata) * CELLA;
-        f32 z     = s->origo.z + (f32)(i / s->lata) * CELLA;
+        f32 x = s->origo.x + (f32)(i % s->lata) * CELLA;
+        f32 z = s->origo.z + (f32)(i / s->lata) * CELLA;
         f32 vis   = o->tofus->ruina * (0.5f + _strepitus(x / 11.0f,
             z / 11.0f, RIVUS_RUINAE, o->tofus->semen));
         f32 lata  = _minor(ARENA_LATA, 1.2f + 4.0f * vis);
@@ -706,15 +706,15 @@ _molem_addere (
                  f64 cg;
                  f32 radius = dimidia[ZEPHYRUM] + dimidia[I]
                      + dimidia[II];
-                 f32 nx = (fortunae[ZEPHYRUM] - 0.5f) * 0.7f;
-                 f32 nz = (fortunae[I] - 0.5f) * 0.7f;
+                   f32 nx = (fortunae[ZEPHYRUM] - 0.5f) * 0.7f;
+                   f32 n_z = (fortunae[I] - 0.5f) * 0.7f;
     StereometriaVector axes[III];
     StereometriaVector margo;
                    s32 k;
 
     mathematica_sinus_cosinus((f64)fortunae[II] * 6.2831853, &sg, &cg);
     axes[I] = stereometria_normalizare(stereometria_vector(nx, 1.0f,
-        nz));
+        n_z));
     axes[ZEPHYRUM] = stereometria_normalizare(stereometria_crux(axes[I],
         stereometria_vector((f32)cg, 0.0f, (f32)sg)));
     axes[II] = stereometria_crux(axes[ZEPHYRUM], axes[I]);
@@ -745,10 +745,10 @@ _moles_spargere (
         f32  lata   = (f32)(s->lata - I) * CELLA;
         s32  a0     = (s32)floor((f64)((s->origo.x - 2.0f)
             / MOLIS_CELLA));
-        s32  b0     = (s32)floor((f64)((s->origo.z - 2.0f)
+        s32 b0     = (s32)floor((f64)((s->origo.z - 2.0f)
             / MOLIS_CELLA));
-        s32  n      = (s32)((lata + 4.0f) / MOLIS_CELLA) + II;
-        s32  i;
+        s32 n      = (s32)((lata + 4.0f) / MOLIS_CELLA) + II;
+        s32 i;
 
     per (i = ZEPHYRUM; i < n * n; i++)
     {
@@ -781,11 +781,11 @@ _moles_spargere (
                 semen);
         }
         /* multae parvae, paucae magnae */
-        magna = _fortuna(a, b, RIVUS_MOLIUM + III, semen);
-        magna = 0.5f + 0.85f * magna * magna;
-        dimidia[ZEPHYRUM] = magna * (0.9f + 0.5f * fortunae[III]);
-        dimidia[I]        = magna * (0.6f + 0.35f * fortunae[IV]);
-        dimidia[II]       = magna * (0.8f + 0.35f * fortunae[V]);
+        magna              = _fortuna(a, b, RIVUS_MOLIUM + III, semen);
+        magna              = 0.5f + 0.85f * magna * magna;
+        dimidia[ZEPHYRUM]  = magna * (0.9f + 0.5f * fortunae[III]);
+        dimidia[I]         = magna * (0.6f + 0.35f * fortunae[IV]);
+        dimidia[II]        = magna * (0.8f + 0.35f * fortunae[V]);
         _molem_addere(o, stereometria_vector(x, solum + 0.45f
             * dimidia[I] + 0.25f * vis, z), dimidia, fortunae);
     }
@@ -810,7 +810,7 @@ _columnam_legere (
       StereometriaVector  p)
 {
     constans Solidum* s = o->s;
-                 s32 i = fixus_coge((s32)((p.x - s->origo.x) / CELLA
+                 s32  i = fixus_coge((s32)((p.x - s->origo.x) / CELLA
                      + 0.5f), ZEPHYRUM, s->lata - I);
                  s32 k = fixus_coge((s32)((p.z - s->origo.z) / CELLA
                      + 0.5f), ZEPHYRUM, s->longa - I);
@@ -833,7 +833,7 @@ _aperturam (
     hic_manens constans f32 GRADUS_RADII[V] = {
         0.5f, 1.0f, 1.8f, 2.8f, 4.0f
     };
-    f32 h = 2.0f * s->gradus;
+    f32 h       = 2.0f * s->gradus;
     f32 aperti  = 0.0f;
     f32 fx = solidum_legere(s, stereometria_vector(p.x + h, p.y, p.z))
         - solidum_legere(s, stereometria_vector(p.x - h, p.y, p.z));
@@ -852,9 +852,9 @@ _aperturam (
 
         per (k = ZEPHYRUM; k < V; k++)
         {
-            f32 t = GRADUS_RADII[k];
-            f32 foras = RADII[a][I] * t + s->gradus;
-            f32 secundum = RADII[a][II] * t;
+            f32 t         = GRADUS_RADII[k];
+            f32 foras     = RADII[a][I] * t + s->gradus;
+            f32 secundum  = RADII[a][II] * t;
 
             si (solidum_legere(s, stereometria_vector(
                 p.x + fx * foras - f_z * secundum,
@@ -895,8 +895,8 @@ _genus_triangulo (
            constans Opus* o,
       StereometriaVector  medium)
 {
-    f32 petra  = _petram_legere(o, medium);
-    f32 arena  = medium.y - _columnam_legere(o, o->arena, medium);
+    f32 petra = _petram_legere(o, medium);
+    f32 arena = medium.y - _columnam_legere(o, o->arena, medium);
     /* moles delapsa neque petrae neque arenae superficies est */
     si (petra > 0.25f && arena > 0.25f)
     {
@@ -918,7 +918,7 @@ interior vacuum
 _pondera (
            constans Opus* o,
       StereometriaVector  p,
-                     i8  genus,
+                      i8  genus,
                      f32* pondera)
 {
     f32 v = _maior(0.0f, _minor(1.0f, 0.12f + 0.9f * _aperturam(o->s,
@@ -950,8 +950,8 @@ _latus_secare (
     StereometriaVector b,
                    f32 y)
 {
-    StereometriaVector inferior    = a.y < b.y ? a : b;
-    StereometriaVector superior  = a.y < b.y ? b : a;
+    StereometriaVector inferior = a.y < b.y ? a : b;
+    StereometriaVector superior = a.y < b.y ? b : a;
 
     redde stereometria_vector(
         inferior.x + (superior.x - inferior.x) * (y - inferior.y)
@@ -1018,10 +1018,10 @@ _triangulum_secare (
             solus = a;
         }
     }
-    a  = (solus + I) % III;
-    b  = (solus + II) % III;
-    p  = _latus_secare(t[solus], t[a], imum);
-    q  = _latus_secare(t[solus], t[b], imum);
+    a               = (solus + I) % III;
+    b               = (solus + II) % III;
+    p               = _latus_secare(t[solus], t[a], imum);
+    q               = _latus_secare(t[solus], t[b], imum);
     pars[ZEPHYRUM]  = t[solus];
     pars[I]         = p;
     pars[II]        = q;
@@ -1030,8 +1030,8 @@ _triangulum_secare (
     pars[I]         = t[a];
     pars[II]        = t[b];
     _triangulum_scribere(o, pars, exitus);
-    pars[I]         = t[b];
-    pars[II]        = q;
+    pars[I]   = t[b];
+    pars[II]  = q;
     _triangulum_scribere(o, pars, exitus);
 }
 
@@ -1067,7 +1067,7 @@ _triangula_legere (
                      stereometria_addere(t[ZEPHYRUM],
                          stereometria_addere(t[I], t[II])),
                          1.0f / 3.0f);
-                                b32  sepultum = VERUM;
+                                b32 sepultum = VERUM;
 
         per (a = ZEPHYRUM; a < III && sepultum; a++)
         {
@@ -1104,12 +1104,12 @@ terrenum_tofum_struere (
                    s32  ora     = (s32)(ORA / CELLA + 0.5f);
                    s32  lata    = (s32)(latus / CELLA + 0.5f) + II * ora
                        + I;
-                   s32  alta;
-                   s32  i;
-                   s32  k;
-                   f64  sinus;
-                   f64  cosinus;
-        memoriae_index  puncta;
+                   s32 alta;
+                   s32 i;
+                   s32 k;
+                   f64 sinus;
+                   f64 cosinus;
+        memoriae_index puncta;
 
     si (   !tofus || !campus || !campus->altitudines || !labor
         || !piscina || !exitus || !(latus >= 1.0f))
@@ -1134,10 +1134,10 @@ terrenum_tofum_struere (
     o.cosinus  = (f32)cosinus;
     puncta     = (memoriae_index)lata * (memoriae_index)lata
         * magnitudo(f32);
-    o.rupes  = (f32*)piscina_allocare(labor, puncta);
-    o.solum  = (f32*)piscina_allocare(labor, puncta);
-    o.summa  = (f32*)piscina_allocare(labor, puncta);
-    o.arena  = (f32*)piscina_allocare(labor, puncta);
+    o.rupes = (f32*)piscina_allocare(labor, puncta);
+    o.solum = (f32*)piscina_allocare(labor, puncta);
+    o.summa = (f32*)piscina_allocare(labor, puncta);
+    o.arena = (f32*)piscina_allocare(labor, puncta);
     si (!o.rupes || !o.solum || !o.summa || !o.arena)
     {
         redde FALSUM;
@@ -1158,7 +1158,7 @@ terrenum_tofum_struere (
             o.arena[index]  = LONGITUDO;
             o.rupes[index]  = _gradatio(RUPIS_INITIUM, RUPIS_PLENA,
                 altum - infimum);
-            si (o.rupes[index] > 0.0f
+            si (   o.rupes[index] > 0.0f
                 && terrenum_tofus_confinium(tofus,
                     stereometria_vector(x, o.solum[index], z)) > -2.0f)
             {

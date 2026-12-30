@@ -762,9 +762,22 @@ _texturam_pingere (
 
             si (pixela > ZEPHYRUM)
             {
-                terrenum_color_soli(regio,
-                    x0 + ((f32)x + 0.5f) * latus / (f32)n,
-                    z0 + ((f32)y + 0.5f) * latus / (f32)n, rgb);
+                f32 m_x     = x0 + ((f32)x + 0.5f) * latus / (f32)n;
+                f32 m_z     = z0 + ((f32)y + 0.5f) * latus / (f32)n;
+                f32 clivus  = terrenum_clivus(regio, m_x, m_z);
+
+                si (regio->rupes_procul)
+                {
+                    f32 c;
+
+                    (vacuum)terrenum_faciei_altitudo(ha, h_b, h_c, h_d,
+                        u - (f32)fi, v - (f32)fj, &g_x, &g_z);
+                    c = (f32)sqrt((f64)(g_x * g_x + g_z * g_z))
+                        / passus;
+                    clivus = c > clivus ? c : clivus;
+                }
+                terrenum_color_altitudinis(regio, m_x, m_z,
+                    terrenum_altitudo(regio, m_x, m_z), clivus, rgb);
                 p[ZEPHYRUM]  = (i8)(rgb[ZEPHYRUM] + 0.5f);
                 p[I]         = (i8)(rgb[I] + 0.5f);
                 p[II]        = (i8)(rgb[II] + 0.5f);

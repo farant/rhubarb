@@ -617,7 +617,7 @@ _granitum_est (
     constans TerrenumMolesForma* f,
              StereometriaVector  centrum)
 {
-    si (f->tofus && terrenum_tofus_confinium(f->tofus, centrum)
+    si (   f->tofus && terrenum_tofus_confinium(f->tofus, centrum)
         > CONFINII_LIMBUS)
     {
         redde FALSUM;

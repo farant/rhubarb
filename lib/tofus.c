@@ -165,9 +165,9 @@ tofus_colorem_strati (
         { { 172.0f, 170.0f, 178.0f }, { 208.0f, 184.0f, 178.0f } }
     };
     hic_manens constans f32 CLARITATES[III] = { 1.0f, 0.93f, 1.05f };
-    s32 genus;
-    f32 factor;
-    i32 k;
+                        s32 genus;
+                        f32 factor;
+                        i32 k;
 
     si (!valores || !color)
     {

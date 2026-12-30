@@ -452,6 +452,12 @@ nomen structura {
     /* species arborum: terrenum_speciem_addere sola scribit */
                    i32 specierum;
          TerrenumArbor species[TERRENUM_ARBORES_MAXIMAE];
+    /* VERUM: in terra longinqua facies praerupta tota saxum est
+     * (rupes recta angustior est quam pixelum eius) */
+                   b32 rupes_procul;
+    /* locus (TerrenumLoca) ubi gramen non crescit, ut in via trita:
+     * index eius + I; 0: nullus */
+                   i32 locus_nudus;
 } TerrenumRegio;
 
 enumeratio {

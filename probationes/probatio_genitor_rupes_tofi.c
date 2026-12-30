@@ -68,8 +68,8 @@ _areas_metiri (
     i32 k;
     i32 a;
 
-    *tecta  = 0.0f;
-    *clivi  = 0.0f;
+    *tecta = 0.0f;
+    *clivi = 0.0f;
     per (k = ZEPHYRUM; k + II < s->indicum; k += III)
     {
         StereometriaVector p[III];
@@ -93,7 +93,7 @@ _areas_metiri (
         {
             *tecta += area * 0.5f;
         }
-        si (n.y > 0.35f * area && n.y < 0.85f * area
+        si (   n.y > 0.35f * area && n.y < 0.85f * area
             && n.z > 0.3f * area)
         {
             *clivi += area * 0.5f;
@@ -166,13 +166,13 @@ interior vacuum
 _sectio_vultus (
     CredoContextus* c)
 {
-    GenitorPetitio p;
-           Statua* s;
-           Statua* t;
-               f32 tecta[III];
-               f32 clivi[III];
-               i32 k;
-    Piscina* piscina;
+    GenitorPetitio  p;
+            Statua* s;
+            Statua* t;
+               f32  tecta[III];
+               f32  clivi[III];
+               i32  k;
+           Piscina* piscina;
 
     (vacuum)c;
     per (k = ZEPHYRUM; k < III; k++)
@@ -207,8 +207,8 @@ interior f32
 _altitudo_tecti (
     constans Statua* s)
 {
-    f32 summa = 0.0f;
-    f32 tota  = 0.0f;
+    f32 summa  = 0.0f;
+    f32 tota   = 0.0f;
     i32 k;
 
     per (k = ZEPHYRUM; k + II < s->indicum; k += III)
@@ -237,11 +237,11 @@ interior vacuum
 _sectio_strata_immota (
     CredoContextus* c)
 {
-    GenitorPetitio p;
-            Strues strues;
-               f32 altitudo;
-               i32 k;
-    Piscina* piscina = _piscina();
+    GenitorPetitio  p;
+            Strues  strues;
+               f32  altitudo;
+               i32  k;
+           Piscina* piscina = _piscina();
 
     (vacuum)c;
     CREDO_NECESSE (piscina != NIHIL);
@@ -264,8 +264,8 @@ interior vacuum
 _sectio_fines (
     CredoContextus* c)
 {
-    constans Genitor* g       = genitor_rupes_tofi();
-                 i32  numerus = genitor_parametra_numerus(g);
+    constans Genitor* g        = genitor_rupes_tofi();
+                 i32  numerus  = genitor_parametra_numerus(g);
       GenitorPetitio  p;
                  i32  finis;
                  i32  k;
@@ -297,11 +297,11 @@ _sectio_mundi (
         "genitores/rupes_tofi/mundi/rupes_tofi.stml",
         "genitores/rupes_tofi/mundi/tres_strues.stml"
     };
-    hic_manens constans i32 RES[II] = { I, III };
-       GenitorScaenaPlagula plagula;
-                  Genitores index;
-                        i32 k;
-    Piscina* piscina = _piscina();
+    hic_manens constans i32  RES[II] = { I, III };
+       GenitorScaenaPlagula  plagula;
+                  Genitores  index;
+                        i32  k;
+                    Piscina* piscina = _piscina();
 
     (vacuum)c;
     CREDO_NECESSE (piscina != NIHIL);
@@ -326,11 +326,11 @@ interior vacuum
 _sectio_colores (
     CredoContextus* c)
 {
-     GenitorPetitio p;
+      GenitorPetitio  p;
      constans Statua* cana;
      constans Statua* picta;
-                 i32 k;
-    Piscina* piscina = _piscina();
+                 i32  k;
+             Piscina* piscina = _piscina();
 
     (vacuum)c;
     CREDO_NECESSE (piscina != NIHIL);

@@ -105,7 +105,8 @@
     <familia titulus="orbis" moduli="orbis orbis_alveus orbis_flumen orbis_taenia" utitur="fixus"
              descriptio="strata lata mundi generati (project-specs/orbis-spec.md): elevatio, terra et mare, altitudo lata"/>
     <familia titulus="terrenum"
-             moduli="terrenum terrenum_hedera terrenum_longinqua terrenum_moles terrenum_petra
+             moduli="terrenum terrenum_hedera terrenum_longinqua terrenum_moles
+                     terrenum_petra
                      terrenum_statua terrenum_tesserae terrenum_tofi_loca
                      terrenum_tofi_solum terrenum_tofus terrenum_umor terrenum_vivum"
              utitur="fixus gramen granitum polyhedrum schistus solidum tofus"/>

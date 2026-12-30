@@ -29,7 +29,7 @@
 #define RIVUS_LAMINARUM  647u
 #define RIVUS_CULMINIS   653u
 #define RIVUS_ORIS       659u
-#define RIVUS_RELEVI     673u
+#define RIVUS_RELEVATIONIS     673u
 #define RIVUS_UMORIS     677u
 #define RIVUS_STRIARUM   683u
 
@@ -123,7 +123,7 @@ nomen structura {
                 /* per columnam craticulae */
                 f32* undae[STRUES_STRATA_MAXIMA];
                 f32* culmen;
-                f32* relevum;     /* lata * alta: frons inaequalis */
+                f32* relevatio;     /* lata * alta: frons inaequalis */
 } Rupes;
 
 interior f32
@@ -251,16 +251,16 @@ _tractus_parare (
     Rupes* r,
       s32  stratum)
 {
-    constans StruesStratum* q     = &r->strues.strata[stratum];
-                    Series* e     = &r->series[stratum];
+    constans StruesStratum* q = &r->strues.strata[stratum];
+                    Series* e = &r->series[stratum];
                        f32  motus = tofus_unitates(_maior(0.0f,
                            r->v[PAR_MOTUS]));
-                       f32  finis = r->longa + 2.0f;
-                       s32  proprium = stratum * SERIES_STRATI;
-                       s32  k = ZEPHYRUM;
-                       s32  n;
-                       f32  locus;
-             TofusIunctura  iunctura;
+                       f32 finis     = r->longa + 2.0f;
+                       s32 proprium  = stratum * SERIES_STRATI;
+                       s32 k         = ZEPHYRUM;
+                       s32 n;
+                       f32 locus;
+             TofusIunctura iunctura;
 
     e->basis = (s32)(fixus_dispersio(r->semen, I, RIVUS_LOCI)
         & 1023u) * II - MXXIV;
@@ -284,7 +284,7 @@ _tractus_parare (
         (vacuum)tofus_iuncturam_quaerere(r->v, stratum, e->basis + n,
             &t->iunctura);
         t->iunctura.locus  -= locus;
-        e->tractuum         = n;
+        e->tractuum        = n;
         si (t->iunctura.locus > finis)
         {
             frange;
@@ -292,11 +292,11 @@ _tractus_parare (
     }
     per (n = ZEPHYRUM; n < e->tractuum; n++)
     {
-        Tractus* t     = &e->tractus[n];
-            s32  petra = e->basis + n;
+        Tractus* t      = &e->tractus[n];
+            s32  petra  = e->basis + n;
             f32  lata  = e->tractus[n + I].iunctura.locus
                 - t->iunctura.locus;
-            f32  fortuna;
+            f32 fortuna;
 
         t->medium  = t->iunctura.locus + lata * 0.5f;
         t->motus   = motus * ((_fortuna(r, petra, proprium,
@@ -309,7 +309,7 @@ _tractus_parare (
             < PARS_DELAPSA)
         {
             t->motus    -= motus * 0.9f;
-            t->tinctus   = II;
+            t->tinctus  = II;
         }
         t->gyrus = (_fortuna(r, petra, proprium + I, RIVUS_TRACTUUM)
             - 0.5f) * 2.0f * _minor(GYRUS_MAXIMUS, motus * 0.6f
@@ -416,9 +416,9 @@ _columnas_parare (
                i32 k;
 
     r->culmen  = (f32*)piscina_allocare(labor, mensura);
-    r->relevum = (f32*)piscina_allocare(labor, mensura
+    r->relevatio = (f32*)piscina_allocare(labor, mensura
         * (memoriae_index)s->alta);
-    si (!r->culmen || !r->relevum)
+    si (!r->culmen || !r->relevatio)
     {
         redde FALSUM;
     }
@@ -448,14 +448,14 @@ _columnas_parare (
             constans StruesStratum* q     = &r->strues.strata[k];
                                b32  durum = q->durities
                                    >= STRUES_DURITIES_DURI;
-                               f32  unda  = _strepitus(r, x
+                               f32 unda  = _strepitus(r, x
                                    / PERIODUS_UNDAE, (s32)k,
                                    RIVUS_UNDARUM);
-                            Series* e     = &r->series[k];
-                               s32  t     = ZEPHYRUM;
+                            Series* e = &r->series[k];
+                               s32  t = ZEPHYRUM;
 
-            dum (t + I < e->tractuum
-                && e->tractus[t + I].iunctura.locus <= x)
+            dum (   t + I < e->tractuum
+                 && e->tractus[t + I].iunctura.locus <= x)
             {
                 t++;
             }
@@ -470,13 +470,13 @@ _columnas_parare (
         {
             f32 y = s->origo.y + (f32)j * s->gradus;
 
-            r->relevum[j * s->lata + i] = tofus_unitates(
+            r->relevatio[j * s->lata + i] = tofus_unitates(
                 r->v[PAR_ASPERITAS]) * (0.75f * _strepitus_planus(r,
-                    x / 4.3f, y / 5.2f, RIVUS_RELEVI) + 0.19f
+                    x / 4.3f, y / 5.2f, RIVUS_RELEVATIONIS) + 0.19f
                     * _strepitus_planus(r, x / 1.5f + 0.3f * y,
-                        y / 2.1f, RIVUS_RELEVI + I) + 0.06f
+                        y / 2.1f, RIVUS_RELEVATIONIS + I) + 0.06f
                     * _strepitus_planus(r, x / 0.7f, y / 0.8f,
-                        RIVUS_RELEVI + II));
+                        RIVUS_RELEVATIONIS + II));
         }
     }
     redde VERUM;
@@ -488,14 +488,14 @@ _extra_stratum (
     constans Rupes* r,
                s32  k,
                s32  i,
-               f32  relevum,
+               f32  relevatio,
                f32  x,
                f32  y,
                f32  z)
 {
-    constans Series* e = &r->series[k];
-    constans StruesStratum* q   = &r->strues.strata[k];
-                       f32  h   = y - x * r->tangens;
+           constans Series* e = &r->series[k];
+    constans StruesStratum* q = &r->strues.strata[k];
+                       f32  h = y - x * r->tangens;
                        f32  supra;
                        f32  infra;
                        f32  iacens;
@@ -506,8 +506,8 @@ _extra_stratum (
                        b32  molle;
                        s32  t;
 
-    supra  = k + I == (s32)r->strues.numerus ? -LONGE : h - q->summum;
-    molle  = q->durities < STRUES_DURITIES_DURI;
+    supra = k + I == (s32)r->strues.numerus ? -LONGE : h - q->summum;
+    molle = q->durities < STRUES_DURITIES_DURI;
     /* molle in durum descendit: ora crepidinis plena manet */
     infra  = k == ZEPHYRUM ? -LONGE : q->imum - h - (molle
         ? r->gradus + r->rotunda : r->gradus);
@@ -516,18 +516,18 @@ _extra_stratum (
     {
         redde iacens;
     }
-    frons  = strues_frons(&r->strues, k, h) + r->undae[k][i];
-    modus  = strues_declivitas(q->durities);
-    modus  = 1.0f / (1.0f + 0.4f * modus * modus);
+    frons = strues_frons(&r->strues, k, h) + r->undae[k][i];
+    modus = strues_declivitas(q->durities);
+    modus = 1.0f / (1.0f + 0.4f * modus * modus);
     si (molle)
     {
         /* lineae iacentes: crepidines tenues (3.1.6) */
-        frons += relevum * 0.5f + r->laminae * 0.32f * _strepitus(r, h
+        frons += relevatio * 0.5f + r->laminae * 0.32f * _strepitus(r, h
             / PERIODUS_LAMINAE, k, RIVUS_LAMINARUM);
         redde _maior_lenis((z - frons) * modus, iacens,
             r->rotunda * 0.5f);
     }
-    frons += relevum;
+    frons += relevatio;
     /* sub strato alio minus: molle supra pedem suum tenet */
     pars_motus  = k + I == (s32)r->strues.numerus ? 1.0f : 0.4f;
     optimum     = LONGE;
@@ -552,7 +552,7 @@ _extra_stratum (
         si (c->recessus > 0.0f || c->recessus < 0.0f)
         {
             labrum = c->fractura + c->obliqua * (x - c->medium)
-                + relevum * 2.5f;
+                + relevatio * 2.5f;
             motus -= c->recessus > 0.0f
                 ? c->recessus * _gradatio(-0.3f, 0.9f, h - labrum)
                 : -c->recessus * _gradatio(-0.9f, 0.3f, labrum - h);
@@ -574,9 +574,9 @@ _extra_stratum (
         {
             perge;
         }
-        j       = &e->tractus[t].iunctura;
-        altum   = 1.5f + 3.0f * j->hiatus;
-        intus   = _maior(0.0f, frons - z);
+        j      = &e->tractus[t].iunctura;
+        altum  = 1.5f + 3.0f * j->hiatus;
+        intus  = _maior(0.0f, frons - z);
         si (!(j->hiatus > 0.0f) || intus > altum)
         {
             perge;
@@ -611,8 +611,8 @@ _corpus_implere (
 
         per (j = ZEPHYRUM; j < s->alta; j++)
         {
-             f32  y     = s->origo.y + (f32)j * s->gradus;
-             f32* linea = &s->valores[(k * s->alta + j) * s->lata];
+             f32  y      = s->origo.y + (f32)j * s->gradus;
+             f32* linea  = &s->valores[(k * s->alta + j) * s->lata];
 
             per (i = ZEPHYRUM; i < s->lata; i++)
             {
@@ -622,7 +622,7 @@ _corpus_implere (
                 per (q = ZEPHYRUM; q < (s32)r->strues.numerus; q++)
                 {
                     v = _minor(v, _extra_stratum(r, q, i,
-                        r->relevum[j * s->lata + i], x, y, z));
+                        r->relevatio[j * s->lata + i], x, y, z));
                 }
                 /* margo summus omnium mollissimus (6.2.1) */
                 v = _maior_lenis(v, y - r->culmen[i],
@@ -651,10 +651,10 @@ _durum (
 /* textura una faciei: materia prima, ceterae eandem iterant */
 interior s32
 _texturam_addere (
-    constans GenitorPetitio* petitio,
+     constans GenitorPetitio* petitio,
               StatuaStructor* structor,
-                    Piscina* labor,
-                        i32  facies)
+                     Piscina* labor,
+                         i32  facies)
 {
     TofusSuperficiesPetitio p;
               TexturaGenita t;
@@ -708,8 +708,8 @@ _colores_parare (
     i32 a;
 
     c->picta = petitio->valores[TOFUS_COLOR] >= 0.5f;
-    facies[TOFUS_FACIES_DURA]    = -I;
-    facies[TOFUS_FACIES_MOLLIS]  = -I;
+    facies[TOFUS_FACIES_DURA] = -I;
+    facies[TOFUS_FACIES_MOLLIS] = -I;
     per (k = ZEPHYRUM; k < (s32)r->strues.numerus; k++)
     {
         i32 f = _durum(r, k) ? TOFUS_FACIES_DURA : TOFUS_FACIES_MOLLIS;
@@ -768,7 +768,7 @@ _stratum_loci (
 
     per (k = ZEPHYRUM; k < (s32)r->strues.numerus; k++)
     {
-        f32 v = _extra_stratum(r, k, i, r->relevum[j * s->lata + i],
+        f32 v = _extra_stratum(r, k, i, r->relevatio[j * s->lata + i],
             p.x, p.y, p.z);
 
         si (v < minima)
@@ -788,19 +788,19 @@ _stratum_loci (
  */
 interior f32
 _striam (
-       constans Rupes* r,
-    StereometriaVector p)
+        constans Rupes* r,
+    StereometriaVector  p)
 {
-    f32 descensus = _maior(0.0f, r->alta - p.y);
-    s32 cella     = _pavimentum(p.x / STRIA_CELLA);
-    f32 summa     = 0.0f;
+    f32 descensus  = _maior(0.0f, r->alta - p.y);
+    s32 cella      = _pavimentum(p.x / STRIA_CELLA);
+    f32 summa      = 0.0f;
     s32 n;
 
     per (n = cella - I; n <= cella + I; n++)
     {
         f32 pars;
         f32 medium;
-        f32 semilata;
+        f32 lata_dimidia;
         f32 vis;
 
         si (_fortuna(r, n, ZEPHYRUM, RIVUS_STRIARUM)
@@ -814,12 +814,12 @@ _striam (
             RIVUS_STRIARUM)) * STRIA_CELLA
             + 0.3f * _strepitus(r, p.y / 3.5f, VIII + n,
                 RIVUS_STRIARUM);
-        semilata  = (0.45f + 0.8f * _fortuna(r, n, III,
+        lata_dimidia  = (0.45f + 0.8f * _fortuna(r, n, III,
             RIVUS_STRIARUM)) * (1.0f - 0.4f * _minor(1.0f, pars));
         vis       = (0.6f + 0.4f * _fortuna(r, n, IV, RIVUS_STRIARUM))
             * (1.0f - _gradatio(0.3f, 1.0f, pars))
             * (1.0f - _gradatio(0.1f, 1.0f, _absolutum(p.x - medium)
-                / semilata));
+                / lata_dimidia));
         /* pars tertia fere pallida */
         summa    += _fortuna(r, n, V, RIVUS_STRIARUM) < 0.3f ? -vis
             : vis;
@@ -915,8 +915,8 @@ _pingere (
 {
     StereometriaVector foras;
     StereometriaVector secundum;
-                   f32 medium = (r->prominens - r->crassa) * 0.5f;
-                   f32 imum   = -INFRA_CELLAE * r->gradus;
+                   f32 medium  = (r->prominens - r->crassa) * 0.5f;
+                   f32 imum    = -INFRA_CELLAE * r->gradus;
                    f64 sinus;
                    f64 cosinus;
                    i32 t;

@@ -83,14 +83,14 @@ _sectio_forma (
 {
                 Piscina* piscina = piscina_generare_dynamicum(
                     "probatio_tofi_forma", M * M);
-          TerrenumTofus  tofus   = _totus();
-     TerrenumTofiCampus  campus  = _campus(ALTUM);
-  TerrenumTofiReticulum  r;
-  TerrenumTofiReticulum  iterum;
-                    i32  numeri[TERRENUM_TOFUS_GENERA];
-                    f64  foras[II];
-                    i32  parietis[II];
-                    i32  k;
+          TerrenumTofus tofus   = _totus();
+     TerrenumTofiCampus campus  = _campus(ALTUM);
+  TerrenumTofiReticulum r;
+  TerrenumTofiReticulum iterum;
+                    i32 numeri[TERRENUM_TOFUS_GENERA];
+                    f64 foras[II];
+                    i32 parietis[II];
+                    i32 k;
 
     (vacuum)c;
     CREDO_NECESSE (piscina != NIHIL);
@@ -109,9 +109,9 @@ _sectio_forma (
                      stereometria_addere(a[ZEPHYRUM],
                          stereometria_addere(a[I], a[II])),
                          1.0f / 3.0f);
-                                f32  limes = 24.0f + 3.0f * (f32)sin(
+                                f32 limes = 24.0f + 3.0f * (f32)sin(
                                     (f64)medium.z * 0.21);
-                                i32  p;
+                                i32 p;
 
         CREDO_NECESSE (r.genera[k] < TERRENUM_TOFUS_GENERA);
         CREDO_NECESSE (medium.x > -0.5f && medium.x < 32.5f);
@@ -160,14 +160,14 @@ _sectio_vicinae (
 {
                 Piscina* piscina = piscina_generare_dynamicum(
                     "probatio_tofi_vicinae", M * M);
-          TerrenumTofus  tofus   = _totus();
-     TerrenumTofiCampus  campus  = _campus(ALTUM);
-  TerrenumTofiReticulum  a;
-  TerrenumTofiReticulum  b;
-                    i32  ad_oram   = ZEPHYRUM;
-                    i32  congrui   = ZEPHYRUM;
-                    i32  k;
-                    i32  j;
+          TerrenumTofus tofus   = _totus();
+     TerrenumTofiCampus campus  = _campus(ALTUM);
+  TerrenumTofiReticulum a;
+  TerrenumTofiReticulum b;
+                    i32 ad_oram = ZEPHYRUM;
+                    i32 congrui = ZEPHYRUM;
+                    i32 k;
+                    i32 j;
 
     (vacuum)c;
     CREDO_NECESSE (piscina != NIHIL);
@@ -207,9 +207,9 @@ _sectio_nihil (
 {
                 Piscina* piscina = piscina_generare_dynamicum(
                     "probatio_tofi_nihil", M * M);
-          TerrenumTofus  tofus   = _totus();
-     TerrenumTofiCampus  campus  = _campus(ALTUM);
-  TerrenumTofiReticulum  r;
+          TerrenumTofus tofus   = _totus();
+     TerrenumTofiCampus campus  = _campus(ALTUM);
+  TerrenumTofiReticulum r;
 
     (vacuum)c;
     CREDO_NECESSE (piscina != NIHIL);

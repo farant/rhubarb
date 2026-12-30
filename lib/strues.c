@@ -68,8 +68,8 @@ _frontes_computare (
 
     per (k = strues->numerus; k > ZEPHYRUM; k--)
     {
-        StruesStratum* s = &strues->strata[k - I];
-                  f32  crassa = s->summum - s->imum;
+        StruesStratum* s       = &strues->strata[k - I];
+                  f32  crassa  = s->summum - s->imum;
 
         s->cavum = 0.0f;
         si (k < strues->numerus)
@@ -104,9 +104,9 @@ strues_alternare (
        f32  cavum)
 {
     f32 pondera[STRUES_STRATA_MAXIMA];
-    f32 durorum = 0.0f;
-    f32 mollium = 0.0f;
-    f32 y       = 0.0f;
+    f32 durorum  = 0.0f;
+    f32 mollium  = 0.0f;
+    f32 y        = 0.0f;
     i32 k;
 
     si (   !strues || !(altitudo > 0.0f) || numerus < I
@@ -135,8 +135,8 @@ strues_alternare (
     }
     per (k = ZEPHYRUM; k < numerus; k++)
     {
-        StruesStratum* s     = &strues->strata[k];
-                  b32  durum = ((numerus - I - k) & I) == ZEPHYRUM;
+        StruesStratum* s      = &strues->strata[k];
+                  b32  durum  = ((numerus - I - k) & I) == ZEPHYRUM;
 
         s->imum = y;
         y += altitudo * (durum
