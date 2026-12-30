@@ -1417,7 +1417,7 @@ harena_insidiae_gradi (
     }
     /* numeri prius leguntur */
     alioquin si (   !pugna_vivae(pugna)
-        && h->phasis == HARENA_INSIDIAE_STRUIT)
+                 && h->phasis == HARENA_INSIDIAE_STRUIT)
     {
         pugna->exitus = PUGNA_VICTA;
         _nuntiare(pugna, PUGNA_EVENTUS_VICTORIA, a->x, a->z, 0.0f);

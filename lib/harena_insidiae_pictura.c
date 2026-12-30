@@ -1525,14 +1525,14 @@ harena_insidias_scribere (
         }
         /* copiae infra, latebra supra eas: ad imum usque et ultra, nam
          * bullae creaturarum infra tabulam in eam retrahuntur */
-        occupata[numerus].laeva    = ZEPHYRUM;
-        occupata[numerus].dextra   = (s32)s->tabula->latitudo;
-        occupata[numerus].summa    = (s32)s->tabula->altitudo - XXVI;
-        occupata[numerus++].ima    = M * M;
-        occupata[numerus].laeva    = (s32)s->tabula->latitudo - CXL;
-        occupata[numerus].dextra   = (s32)s->tabula->latitudo;
-        occupata[numerus].summa    = (s32)s->tabula->altitudo - LXXIV;
-        occupata[numerus++].ima    = M * M;
+        occupata[numerus].laeva   = ZEPHYRUM;
+        occupata[numerus].dextra  = (s32)s->tabula->latitudo;
+        occupata[numerus].summa   = (s32)s->tabula->altitudo - XXVI;
+        occupata[numerus++].ima   = M * M;
+        occupata[numerus].laeva   = (s32)s->tabula->latitudo - CXL;
+        occupata[numerus].dextra  = (s32)s->tabula->latitudo;
+        occupata[numerus].summa   = (s32)s->tabula->altitudo - LXXIV;
+        occupata[numerus++].ima   = M * M;
         numerus += _propositum_scribere(p, pictura, visus, pictrix, s,
             &occupata[numerus]) ? I : ZEPHYRUM;
     }

@@ -544,7 +544,7 @@ insidiae_attingere (
                 || _intra(v, s->ad_x, s->ad_z, INSIDIAE_PALI_RADIUS)
             : k == s->meta;
         vicinae[k]  = ita;
-        numerus      += ita ? I : ZEPHYRUM;
+        numerus     += ita ? I : ZEPHYRUM;
     }
     redde numerus;
 }
