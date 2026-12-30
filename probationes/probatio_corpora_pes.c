@@ -86,8 +86,8 @@ _quiescitne (
     mundus   = corpora_creare(piscina, NIHIL, NIHIL);
     solum    = corpora_solum_ordinarium();
     corpora_solum_ponere(mundus, &solum);
-    res      = corpora_addere(mundus, CORPORA_MOBILE, &situs);
-    materia.densitas = 650.0f;
+    res               = corpora_addere(mundus, CORPORA_MOBILE, &situs);
+    materia.densitas  = 650.0f;
     _conum_struere(anguli, 0.4f, 0.0f, 0.17f, 0.22f, &pes);
     forma = corpora_forma_convexum(&pes);
     corpora_formam_addere(mundus, res, &forma, NIHIL, &materia);
@@ -115,7 +115,7 @@ _sectio_pedes (
     CredoContextus* contextus)
 {
     hic_manens constans f32 DENSITATES[III] = { 5.0f, 39.0f, 120.0f };
-    i32 anguli;
+                        i32 anguli;
 
     (vacuum)contextus;
     per (anguli = ANGULI_MIN; anguli <= ANGULI_MAX; anguli++)
