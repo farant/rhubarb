@@ -51,7 +51,7 @@ hic_manens constans GenitorParametrum PARAMETRA_IUGI[PROPRIA] = {
     { "commissurae", "share of seams standing open",
         0.0f, 1.0f, 0.4f, 0.05f },
     { "ruina", "slab pile at the foot", 0.0f, 1.0f, 0.5f, 0.05f },
-    { "vestis", "surface: 0 = plain gray", 0.0f, 1.0f, 0.0f, 1.0f },
+    { "vestis", "surface: 0 = plain gray", 0.0f, 1.0f, 1.0f, 1.0f },
     { "cella", "mesh cell: 0 = 0.5 .. 3 = 0.18 units",
         0.0f, 3.0f, 2.0f, 1.0f }
 };
@@ -141,16 +141,16 @@ _extra (
     StereometriaVector  p,
                    s32  fasciculus)
 {
-             constans Iugum* q = (constans Iugum*)contextus;
-    constans SchistusCampus* campus = &q->moles.petra.campus;
+             constans Iugum* q       = (constans Iugum*)contextus;
+    constans SchistusCampus* campus  = &q->moles.petra.campus;
                         f32  l = stereometria_productum(p,
                             q->moles.secundum);
-                        f32  w = stereometria_productum(p,
+                        f32 w = stereometria_productum(p,
                             q->moles.foras);
-                        f32  n = stereometria_productum(p,
+                        f32 n = stereometria_productum(p,
                             campus->normalis);
-                        f32  alta  = _crista(q, l);
-                        f32  locus = q->crista + 0.8f * q->inaequalis
+                        f32 alta  = _crista(q, l);
+                        f32 locus = q->crista + 0.8f * q->inaequalis
                             * (f32)mathematica_sinus((f64)l * 0.37
                                 + q->phasis[I]);
                         f32 clivus;
@@ -203,20 +203,20 @@ _iugum_parare (
     q->lapsus       = _maior(0.0f, _minor(1.0f, v[PAR_LAPSUS]));
     q->fractura     = _maior(0.0f, _minor(1.0f, v[PAR_FRACTURA]));
     /* origo in medio vestigii */
-    cotangens       = campus->cosinus / campus->sinus;
-    q->crista       = q->moles.alta * (q->recessus - cotangens) * 0.5f;
-    q->pes_clivi    = q->crista + q->moles.alta * cotangens;
-    q->pes_frontis  = q->crista - q->moles.alta * q->recessus;
-    q->moles.fines[ZEPHYRUM]  = q->pes_frontis - 0.8f;
-    q->moles.fines[I]         = q->pes_clivi + 0.8f;
-    q->moles.fractura         = q->fractura;
-    q->moles.transversa       = campus->spatium * TRANSVERSA_PARS;
-    q->moles.folia            = v[PAR_FOLIA];
-    q->moles.commissurae      = v[PAR_COMMISSURAE];
-    q->moles.cella            = v[PAR_CELLA];
-    q->moles.extra            = _extra;
-    q->moles.contextus        = q;
-    q->moles.petra.longa      = q->moles.longa + q->moles.alta;
+    cotangens = campus->cosinus / campus->sinus;
+    q->crista = q->moles.alta * (q->recessus - cotangens) * 0.5f;
+    q->pes_clivi = q->crista + q->moles.alta * cotangens;
+    q->pes_frontis = q->crista - q->moles.alta * q->recessus;
+    q->moles.fines[ZEPHYRUM] = q->pes_frontis - 0.8f;
+    q->moles.fines[I] = q->pes_clivi + 0.8f;
+    q->moles.fractura = q->fractura;
+    q->moles.transversa = campus->spatium * TRANSVERSA_PARS;
+    q->moles.folia = v[PAR_FOLIA];
+    q->moles.commissurae = v[PAR_COMMISSURAE];
+    q->moles.cella = v[PAR_CELLA];
+    q->moles.extra = _extra;
+    q->moles.contextus = q;
+    q->moles.petra.longa = q->moles.longa + q->moles.alta;
     redde VERUM;
 }
 

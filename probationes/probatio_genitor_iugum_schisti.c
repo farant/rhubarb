@@ -1,5 +1,5 @@
-/* probatio_genitor_iugum_schisti.c - pinnae: tenues, altae, secundum
- * directionem longae, in semine constantes */
+/* probatio_genitor_iugum_schisti.c - iugum: clivus lamina
+ * ipsa, frons ardua; in semine constans */
 
 #include "latina.h"
 #include "credo.h"

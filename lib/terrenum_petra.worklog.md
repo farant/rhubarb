@@ -62,3 +62,19 @@
   "acumen" runs from a stepped crest (whole slabs) to a slanted one.
   Bevelling the crest across the thickness as well was tried and
   dropped: the thin wedge gave saw marks one mesh cell wide.
+
+## 2026-12-30: ridge, waterfall, and the hidden legs
+
+- Lopsided ridge (`genitor_iugum_schisti`): the ramp must be ONE sheet, so
+  the ramp distance is weighted (`CLIVI_VIS`) against the random fall-out of
+  slabs; without it the ramp turns into steps.
+- Stepped waterfall (`genitor_cataracta_schisti`): the sheets dip UPSTREAM,
+  so ledges have hard lips and hold pools. Water is not designed, it is
+  computed from the finished rock: height grid, fill to the lowest outlet,
+  thin film on top. So it splits around blocks by itself. The pool on the
+  ground is a separate ellipse, because the grid cannot see under overhangs.
+  The water is a still stand-in; terrain rivers have their own.
+- Legs hidden at the schist start spot: the character does NOT sink. Drawn
+  rock versus walk height under the body centre is off by more than 0.25
+  units at 0.41 % of points on schist cliffs (granite 0.77 %) and 1.34 % on
+  loose slabs (granite 1.35 %). The camera looked across a raised edge.

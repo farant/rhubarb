@@ -549,6 +549,7 @@ Models made by code from a few parameters, a seed and a season.
 | `genitor_electum` | One saved favourite: parameters and seed as a file. | `genitor_electum_legere(&index, textus, piscina, &electum, causa)` |
 | `genitor_frutex` | Blueberry shrubs, from a low heath mat to a tall bush. | `genitor_vaccinium()` |
 | `genitor_granitum` | A block that shows the granite surface. | `genitor_granitum()` |
+| `genitor_cataracta_schisti` | A stream falling over stepped schist ledges, with still water in the pools. | `genitor_cataracta_schisti()` |
 | `genitor_iugum_schisti` | A lopsided schist ridge: a smooth ramp on one side, broken ledges on the other. | `genitor_iugum_schisti()` |
 | `genitor_lapis` | A block that shows a generated stone texture. | `genitor_lapis()` |
 | `genitor_lectio` | Reads generator parameters from a file, strictly. | `genitor_lectio_parametra(causa, nodus, g, &petitio, dispersiones, fixa, FALSUM)` |
