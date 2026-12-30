@@ -86,6 +86,14 @@ nomen structura {
     s32 cacumen;
     b32 lateres;
     b32 texturae;       /* triangula coordinatas texturae ferunt */
+    s32 lapides;        /* opus quadratum (MuriMateria.lapides):
+                         * coordinatae cellulas sequuntur */
+    /* CUNEI arcuum (muri_statua_cuneos_parare); nisi parati, lapides
+     * angulorum sine iuncturis sunt */
+    s32 cunei[III];
+    s32 iuncturae;
+    f64 iunctura;       /* latitudo tota */
+    b32 cunei_parati;
     b32 gressus;        /* VERUM: superficies AMBULANDA, non pictura
                          * (muri_statua_materias_gressus) */
 } MuriStatuaMateriae;
@@ -99,6 +107,7 @@ nomen structura {
     i32 muscosae;       /* cellulae musco tinctae */
     i32 lichenosae;     /* cellulae lichene tinctae */
     i32 cacumina;       /* summa fracta muscosa */
+    i32 cunei;          /* strata cuneorum picta */
 } MuriStatuaSumma;
 
 /*
@@ -136,6 +145,24 @@ muri_statua_materias_parare (
         constans MuriColores* colores,
                          b32  lateres,
         constans MuriMateria* texturae,
+          MuriStatuaMateriae* materiae);
+
+/*
+ * muri_statua_cuneos_parare - materias arcuum addere, post
+ * muri_statua_materias_parare: lapis solus coloris angulorum, tribus
+ * tonis, et calx iuncturarum. Qui arcus non habet hanc non vocat.
+ *
+ * @iunctura: latitudo tota inter cuneos, unitates muri
+ *
+ * Redde: FALSUM si argumentum NIHIL, colores aut iunctura prava, aut
+ *        structor materias non capit
+ */
+b32
+muri_statua_cuneos_parare (
+              StatuaStructor* structor,
+        constans MuriColores* colores,
+        constans MuriMateria* texturae,
+                         f64  iunctura,
           MuriStatuaMateriae* materiae);
 
 /*

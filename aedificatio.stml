@@ -469,6 +469,20 @@
     <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
     <exitus via="bin/ignis_specimen" provenientia="relatio"/>
   </actio>
+  <!-- muri_specimen: murus lapideus ut pictura, sine machina graphica -->
+  <actio titulus="muri_specimen" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/muri_specimen_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/muri_specimen"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/muri_specimen/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/muri_specimen_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/muri_specimen" provenientia="relatio"/>
+  </actio>
   <!-- hypogeum: solum subterraneum ut mappa literis picta -->
   <actio titulus="hypogeum" genus="institutio">
     <mandatum>
