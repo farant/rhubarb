@@ -18,4 +18,16 @@
       command to override. Machine load is never measured.</responsum>
   </interrogatio>
 
+  <interrogatio genus="cur">
+    <quaestio! (>why is the test queue waiting although nothing runs?
+    <responsum symbolum="ordo_ludus_tenet" via="tools/ordo.sh">On Windows
+      no new job starts while one of our games has a visible window that
+      was in front during the last 15 minutes. tools/ordo.sh -quis names
+      the program and says since when. Close the game, or switch the
+      check off for everybody with touch ~/.rhubarb/ordo/ludus.neglege
+      (rm it to switch on again), or for one job with ORDO_LUDUS=0 in
+      front of the command. Running jobs are never stopped, and hidden
+      test windows do not count.</responsum>
+  </interrogatio>
+
 </interrogationes>

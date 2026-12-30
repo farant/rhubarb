@@ -91,3 +91,35 @@ was not: suites were finishing all the time). `probationes.sh` now prints a
 line per finished suite. `-quis` and waiting callers warn after
 `ORDO_SILENTIUM_S` (30 min), which is that script's limit for one suite.
 Nothing is ever stopped because of silence.
+
+## 2026-12-30 - the queue holds while Fran plays (Windows)
+
+The walker froze for a moment while the processor was at 96 %, most of it a
+test build from the queue. Now a waiting job does not start while one of our
+games is open. A running job is left alone.
+
+- **A game is a visible top-level window of class `rhubarb_fenestra`**
+  (`lib/fenestra_windows.c`), not a process name. Hidden test walkers have the
+  class but are not visible. Found with `FindWindowExA` by class, which sends
+  no message to the window.
+- **Windows opened by a job do not count.** The job object of a run now has a
+  name (`Local\rhubarb <seat>/opus/N`), so any runner can open it and ask
+  `IsProcessInJob`. Better than walking parent pids: parents die, pids are
+  reused. If the name is taken the job stays unnamed, it is never shared
+  (closing it kills everything inside). Runs started by an older copy have
+  unnamed jobs, so their windows do count.
+- **Forgotten after 15 minutes not in front.** Nobody looks while nothing
+  waits, so what was last seen is kept in `ludus` in the queue folder, shared
+  by all runners (one look per 15 s in total, plus one right before a start).
+  After more than 60 s without a look a game counts as just seen in front,
+  unless it was already forgotten before.
+- **The look runs in its own thread with a 2 s limit.** Failed or late means
+  no game, and that runner does not ask again.
+- A runner started through ssh sits in another Windows session and sees no
+  windows: such jobs start as before.
+- `ORDO_LUDUS_CLASSIS`, `ORDO_LUDUS_PAUSA_S` and `ORDO_LUDUS_OBLITUS_S` exist
+  for the smoke test, which uses its own window class and its own off-screen
+  window. A real game cannot disturb the test nor the test the real queue.
+
+Mixed copies: every runner decides with the program it was started with, so
+trees with an older `ordo` do not hold.
