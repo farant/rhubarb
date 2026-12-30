@@ -81,7 +81,19 @@ _locum_novum (
     d->exitus_petitur  = FALSUM;
     harena_iactus_incipere(&d->iactus);
     harena_elementa_incipere(&d->elementa);
+    pugna_ictus_purgare(&d->ictus);
     harena_fauces_vacare(d->fauces);
+}
+
+/* artes ictuum: post pugnam ipsam, ante elementa */
+interior vacuum
+_ictus_agere (
+                  HarenaDescensus* d,
+                            Pugna* pugna,
+    constans HarenaDescensusMores* mores)
+{
+    pugna_ictus_gradi(&d->ictus, pugna, mores->pugnae, mores->elementa
+        ? &d->elementa.leges : NIHIL, PUGNA_DT);
 }
 
 b32
@@ -177,7 +189,7 @@ harena_descensus_locus (
 {
     si (harena_saltus_solum_est(mores->saltus_per, profunditas))
     {
-        si (mores->vehiculorum && harena_circus_solum_est(
+        si (   mores->vehiculorum && harena_circus_solum_est(
             mores->saltus_per, mores->carrus_per, mores->circus_per,
             profunditas))
         {
@@ -490,6 +502,7 @@ _bellum_agere (
             mores->pugnae, voluntates, priores, PUGNA_DT);
         b->nummi += d->merces.capti;
     }
+    _ictus_agere(d, pugna, mores);
     si (mores->iactus)
     {
         harena_iactus_gradi(&d->iactus, mores->iactus, &b->facies,
@@ -607,7 +620,7 @@ _hypogeum_agere (
       PugnaAthleta  priores[PUGNA_ATHLETAE];
      HypogeumMores  incolarum    = harena_elementa_incolae(
          mores->elementa, mores->incolarum);
-               i32  k;
+               i32 k;
 
     si (   h->transitus == I
         && _locum_proprium_incipere(d, pugna, mores, profunditas + I))
@@ -657,6 +670,10 @@ _hypogeum_agere (
     {
         harena_merces_post(&d->merces, mores->mercium, h, pugna,
             mores->pugnae, voluntates, priores, PUGNA_DT);
+    }
+    si (h->solum.profunditas == profunditas)
+    {
+        _ictus_agere(d, pugna, mores);
     }
     si (mores->iactus && h->solum.profunditas == profunditas)
     {
@@ -725,6 +742,7 @@ harena_descensus_gradi (
             && !pugna->athletae[k].prior_ictus);
     }
     d->adventus++;
+    pugna_ictus_ante(&d->ictus, pugna);
     si (mores->fauces && harena_descensus_extra_hypogeum(d))
     {
         harena_fauces_recusare(d->fauces, pugna->athletarum);

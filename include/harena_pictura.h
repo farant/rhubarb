@@ -87,6 +87,9 @@ nomen structura {
     f32 campus;          /* angulus verticalis */
     b32 sine_solo;       /* locus et infra y = 0 iacet: frusta illuc
                           * cadunt, non in solo plano sistunt */
+    f32 gyrus;           /* gradus circa medium: 0 a latere, 90 a tergo
+                          * (x in profundum fertur, z dextrorsum) */
+    f32 tenebrae;        /* 0 .. 1: longinqua in tenebris evanescunt */
 } HarenaOculusLateralis;
 
 /* pro oculo obliquo, donec NIHIL ponitur. Copiatur: ante quadrum
@@ -179,6 +182,13 @@ harena_picturam_favillas_iacere (
               f32  z,
               i32  numerus,
      constans f32* impetus);
+
+/* figura @lusor-is demissa tenetur (sub trabe) donec FALSUM */
+vacuum
+harena_picturam_demittere (
+    HarenaPictura* pictura,
+              i32  lusor,
+              b32  demissus);
 
 /* ornatus quem vocans ipse addit, ut ex eventibus pugnae */
 vacuum

@@ -28,8 +28,50 @@
  * statu servato et in digesto sunt. Mundus sine articulis idem
  * digestum dat ac si haec non essent.
  *
- * FINES: rationem molis usque ad quam articulus tenet vide in
- * lib/corpora.worklog.md.
+ * QUID ELIGAM: quod vides (lucerna, catena, porta, rota) genus dat, ut
+ * supra. Quod corpus facere debet (redire, moveri, sisti) REGIMEN dat.
+ * Quantum tenere debet CURA MAIOR dat: ea nihil opus est ubi corpus
+ * gravius leviore minus quam decies gravius est et pauci articuli
+ * deinceps sunt; tum error infra 5 mm manet. Opus est catenae longae,
+ * oneri gravi in anulis levibus, pluteo ferruminato, ponti, anulo
+ * clauso, axi levi.
+ *
+ * CURA MAIOR (corpora_articulum_exacte_solvere): articuli sic notati
+ * qui per corpora mobilia cohaerent simul solvuntur, non singuli per
+ * vices. Moles non mutatur. Locus semel paratur
+ * (corpora_articulos_exactos_parare), deinde quisque articulus suum
+ * mandatum habet: nota OMNES catenae, nam unus iteratus inter exactos
+ * mollis manet. Ordinariis gradibus mensa:
+ *                                   iterati      exacti
+ *   catena XX anulorum 3.9 m cadens
+ *     onus 1 / 10 / 100 anulorum    +2 +5 +48 %  infra longitudinem
+ *   eadem pendens, onus 100         +14 %        +0.01 %
+ *   pluteus V / VIII capsarum 1 m   11 / 67 cm   infra 1 mm
+ *   ratio 1000, GLOBUS / FERRUMEN   20 / 20 cm   1 / 0.2 mm
+ *   tempus catenae cadentis         43 us        90-230 us
+ * Quiescentes nihil constant. Insula cuius articuli exacti valde
+ * tenduntur subgradus suos in partes dividit, summum
+ * CORPORA_ARTICULI_DIVISIO_MAXIMA: hinc tempus.
+ *   - Impulsor, elastrum, finis articuli exacti molem veram totius
+ *     complexus movent: axis 1 kg onus 100 kg celeritate petita vertit.
+ *     Sed plures per vices solvuntur, item tactus: catena VIII cardinum
+ *     cum finibus onere XX anulorum fines excedit (0.6 rad pro 0.2;
+ *     iterata 1.3). Quisque agens totum complexum iterum solvit: catena
+ *     XX anulorum elastra in omnibus habens 1.15 ms per gradum constat,
+ *     iterata 0.25 ms.
+ *   - Complexus nimis densus (plus quam XIII articuli in uno corpore;
+ *     rete ubi quisque longinquis iungitur) iteratur et in numeri.omissi
+ *     numeratur. Rete quadratum exacte solvitur.
+ *   - Catena quae spatium inter duo puncta fixa prorsus implet vim
+ *     infinitam posceret: 0.1 mm igitur cedere licet, et dormit.
+ *   - Status servatus cum exactis mundum poscit ubi locus eis paratus
+ *     est; aliter CORPORA_RESTITUTIO_EXACTI.
+ * Sine mandato nihil mutatur, ne si locus paratus quidem est.
+ *
+ * CATENA IN TERRA ASPERA: anuli tenues (6 cm) in iugis acutis, gradibus
+ * 0.6 m per 0.7 m, non semper quiescunt, ne soluti quidem: tactus
+ * semel per gradum quaeruntur. Gradu 1/240 s quiescunt; in terra
+ * leniore (0.2 m per 0.7 m) semper.
  *
  * REGIMEN (corpora_articulum_regere): quod articulus liberum relinquit
  * regitur. CURSUS est numerus qui id metitur:
@@ -50,7 +92,12 @@
  *                INTERVALLUM cum elastro non iam rigidum est
  *   impulsor     velocitatem cursus tenet, vi non maiore quam data
  *                (CARDO, SULCUS). Velocitas 0: frictio. In fine cursus
- *                sistitur, non contra finem premit
+ *                sistitur, non contra finem premit. GLOBUS frictionem
+ *                solam habet: vis_impulsoris est momentum maximum quod
+ *                quamlibet rotationem morator, velocitas 0 esse debet.
+ *                Ea lucerna et catena quiescunt et dormiunt
+ *   Corpore GLOBI fere semigyro inclinato (axis contra axem) torsio
+ *                nihil certum est nec fines eius: conum ergo adde
  *
  * VIRES: elastrum, impulsor, finis per subgradum non plus dant quam
  * corpora duo a velocitate maxima unius in contrariam vertit; ita
@@ -61,14 +108,17 @@
  * ELASTRA IN CATENA: quodque elastrum duo corpora sua sola novit. Ubi
  * complures articuli deinceps elastra habent, frequentia usque ad
  * decimam sextam partem subgraduum per secundam tuta est: XV, si gradus
- * ordinarii sunt; a XXX catena tremit. Plures subgradus plus sinunt.
+ * ordinarii sunt; a XXX catena tremit. Plures subgradus plus sinunt. Catena cui CURA
+ * MAIOR data est numquam tremit (mensum usque ad LX).
  * Articulus solus usque ad maximam frequentiam quiescit.
  *
  * IMPULSOR IN CORPORE LEVI: corpus 100 kg in brachio metri unius tolli
  * vult. Si impulsor axem 1-3 kg vertit cui onus ferruminatum est, onus
- * nulla vi tollitur: ferrumen inter tam inaequalia molle est et metra
- * aperitur. Axis 10 kg tollit, sed ferrumen 20-30 cm cedit. Impulsorem
- * ergo inter mundum et ONUS IPSUM pone: tum 1200 N m satis sunt, et
+ * nulla vi tollitur: ferrumen iteratum inter tam inaequalia molle est
+ * et metra aperitur. Axis 10 kg tollit, sed ferrumen 16-19 cm cedit.
+ * CURAM MAIOREM ergo ambobus articulis da: ferrumen infra 1 mm cedit,
+ * onus a 1200 N m celeritate petita sine tremore tollitur, et finis
+ * sistit. Sine cura: impulsorem inter mundum et ONUS IPSUM pone, tum
  * axis quantuslibet levis esse potest.
  *
  * IMPULSOR CELER SINE FINIBUS articulum divellit: a centris longe
@@ -100,6 +150,9 @@
  *   mores.locus  = cardinis;
  *   mores.axis   = sursum;
  *   articulus    = corpora_articulum_addere(mundus, &mores);
+ * et si multum tenere debet:
+ *   corpora_articulos_exactos_parare(mundus, piscina, LXIV);
+ *   corpora_articulum_exacte_solvere(mundus, articulus, VERUM);
  */
 
 #ifndef CORPORA_ARTICULI_H
@@ -121,6 +174,8 @@ nomen enumeratio {
 } CorporaArticulusGenus;
 
 #define CORPORA_ARTICULI_GENERA  V
+/* in quot partes subgradus insulae cum articulis exactis summum */
+#define CORPORA_ARTICULI_DIVISIO_MAXIMA  XVI
 
 /* omnia ZEPHYRUM: manubrium nullum */
 nomen structura {
@@ -156,7 +211,8 @@ nomen structura {
     f32 tarditas;          /* 1: sine oscillatione pervenit; 0: diu
                               oscillat */
     f32 petitum;           /* cursus elastri */
-    f32 vis_impulsoris;    /* maxima; 0: sine impulsore */
+    f32 vis_impulsoris;    /* maxima; 0: sine impulsore. GLOBUS:
+                              frictio, N m */
     f32 velocitas;         /* cursus per secundam; 0: frictio */
 } CorporaArticulusRegimen;
 
@@ -201,6 +257,9 @@ nomen structura {
     i32 articuli;    /* vivi */
     i32 recusati;    /* capacitas defuit: ab initio */
     i32 rupti;       /* ab initio */
+    i32 capacitas_exactorum;
+    i32 exacti;      /* vivi qui exacte solvi iubentur */
+    i32 omissi;      /* eorum, gradu ultimo: iterati quia nimis densi */
 } CorporaArticulorumNumeri;
 
 
@@ -272,6 +331,34 @@ corpora_articuli_regimen (
        constans CorporaMundus* mundus,
     CorporaArticulusManubrium  articulus,
       CorporaArticulusRegimen* regimen);
+
+/*
+ * corpora_articulos_exactos_parare - locus articulis exacte solvendis
+ *
+ * Semel, post corpora_articulos_parare: circa 3.3 KB per articulum, extra
+ * statum servatum.
+ *
+ * Redde: FALSUM si iam datus est, si articuli locum non habent, si
+ * @capacitas nulla aut maior quam articulorum, si memoria deficit
+ */
+b32
+corpora_articulos_exactos_parare (
+    CorporaMundus* mundus,
+          Piscina* piscina,
+              i32  capacitas);
+
+/*
+ * corpora_articulum_exacte_solvere - CURAM MAIOREM dare aut demere
+ *
+ * Corpora excitantur, nisi idem iam valet.
+ *
+ * Redde: FALSUM si manubrium vetus aut capacitas exactorum plena est
+ */
+b32
+corpora_articulum_exacte_solvere (
+                CorporaMundus* mundus,
+    CorporaArticulusManubrium  articulus,
+                          b32  exacte);
 
 /* rupturae gradus ultimi, ordine certo; ante gradum sequentem lege */
 constans CorporaRuptura*

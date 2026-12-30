@@ -1,0 +1,11 @@
+<interrogationes unitas="harena_semitae">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make a stretch with three rails, seen from behind?
+    <responsum symbolum="harena_semitas_generare" via="lib/harena_semitae.c">Call harena_semitas_generare with a place, a speed and a
+      difficulty. It fills in the obstacles, one written path through them,
+      and the acorns on that path. harena_semitarum_conversio then says how
+      far the camera has turned, harena_semitarum_apertura how far apart the
+      rails are.</responsum>
+  </interrogatio>
+</interrogationes>

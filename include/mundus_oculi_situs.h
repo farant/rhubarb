@@ -63,6 +63,8 @@ nomen structura {
     f32 inclinatio;   /* positiva deorsum; ad +- MAXIMAM cogitur */
     f32 distantia;    /* a scopo, > 0 */
     f32 campus;       /* angulus verticalis totus (gradus) */
+    f32 umerus;       /* scopus dextrorsum a corpore (unitates): oculus
+                       * super umerum; muri eum ad corpus trahunt */
 } MundusOculiSitus;
 
 /* situs ordinarius gyro dato */
@@ -95,6 +97,9 @@ mundus_oculi_gyrus_post (
  * est, et visus solus attollitur: scopus per imum picturae exit.
  * Visus continuus est et ad -MAXIMAM semper pervenit, etiam ubi
  * clivus oculum sustulit et deorsum direxit.
+ *
+ * UMERUS: scopus tantum ad dextram oculi transfertur quantum liberum
+ * est; 0 (ordinarium): in corpore ipso.
  *
  * @altitudo: altitudo corporis (MundusForma.altitudo)
  * @oculus:   scribitur: locus, gyrus, inclinatio, campus, prope

@@ -26,3 +26,29 @@
   list, so a new library lands in the Linux and Windows parts instead of
   the common one, and macOS would not link it. Run it on the Mac, or move
   the line to the common list by hand.
+
+## 2026-12-29 - lifts and mills on motors
+
+- Lift: the joint and its motor decide the height, the fight only sees a
+  floor box (`harena_hypogeum_rem_addere`, `_rem_movere`) whose top is the
+  board. The box and the people on it move in `harena_machinae_ante`,
+  before anybody walks, so nobody is ever inside the box. Going down,
+  people stop at whatever else holds them (the platform's edge).
+- The floor box is added after the barrel world was built, so the barrels'
+  world does not know it: the board itself is the body there.
+- A resting lift gets motor speed 0. With the old speed the motor kept
+  pressing against the limit and the world never slept.
+- The heart appears when the first ride starts, not when it ends: people
+  step off a moment before the top and would get nothing.
+- Mill: the post is a box that also blocks the automaton's cells; the beam
+  shoves by a rule through the fight's own movement (walls and pits count),
+  not through contacts. Friction only (speed 0) when nobody is near, so
+  the world sleeps.
+- A slime could be born in the crossing's middle, where the post now
+  stands; it is moved one unit aside before the fight reads the floor.
+- Events are now cleared in `ante`, because lifts speak there.
+- 60 floors by the automaton, without and with machines everywhere: all
+  finished, 2067 and 2075 steps on average, 1 and 2 falls into a pit.
+- Hearts were drawn at floor height whatever their own height was, so one
+  on a platform was hidden in the stone. `harena_pictura` now adds `d->y`;
+  that also shows hearts dropped by creatures up there.

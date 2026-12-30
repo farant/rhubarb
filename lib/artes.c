@@ -11,6 +11,7 @@
 #define VERSIO          II
 #define VERSIO_CUM_ARCU III
 #define VERSIO_ARCUS    I
+#define VERSIO_ICTUS    I
 #define VERSIO_PRIOR    I
 #define NODI_OMNES      (((i32)I << ARTES_NODI) - I)
 #define CONCURSUS_OMNES (((i32)I << (i32)ARTES_CONCURSUUM) - I)
@@ -73,6 +74,14 @@ hic_manens constans i32 ALTERA_ARCUS[IACTUS_RAMI] = {
     XI, ZEPHYRUM, VIII, I, IV, V, VI
 };
 
+/* rami ictuum, si nec glandis nec arcus quidquam impensum est */
+hic_manens constans i32 PRIMA_ICTUS[IACTUS_RAMI] = {
+    II, ZEPHYRUM, X, XIV, IV, V, VI
+};
+hic_manens constans i32 ALTERA_ICTUS[IACTUS_RAMI] = {
+    XIII, ZEPHYRUM, XI, II, IV, V, VI
+};
+
 #define V_(modus)  IACTUS_VEXILLUM(modus)
 
 /* singulae puncta decem non excedunt; quae nondum constant ex parte
@@ -94,6 +103,15 @@ hic_manens constans i32 EXEMPLA_ARCUS[] = {
         | V_(ARCUS_FULGENS)
 };
 
+hic_manens constans i32 EXEMPLA_ICTUS[] = {
+    V_(ICTUS_PANDE) | V_(ICTUS_ORBIS) | V_(ICTUS_FRIGIDUS)
+        | V_(ICTUS_GLACIES),
+    V_(ICTUS_PORRIGE) | V_(ICTUS_FALX) | V_(ICTUS_IGNEUS)
+        | V_(ICTUS_VIA_IGNIS),
+    V_(ICTUS_ADDE) | V_(ICTUS_CREBER) | V_(ICTUS_FULGENS)
+        | V_(ICTUS_FULMEN)
+};
+
 vacuum
 artes_incipere (
     Artes* a)
@@ -107,10 +125,12 @@ artes_incipere (
     {
         a->nodi[ZEPHYRUM]               = EXEMPLA[k];
         a->nodi[ARTES_ARCUS(ZEPHYRUM)]  = EXEMPLA_ARCUS[k];
+        a->nodi[ARTES_ICTUS(ZEPHYRUM)]  = EXEMPLA_ICTUS[k];
         artes_servare(a, ZEPHYRUM, k);
     }
     a->nodi[ZEPHYRUM]               = ZEPHYRUM;
     a->nodi[ARTES_ARCUS(ZEPHYRUM)]  = ZEPHYRUM;
+    a->nodi[ARTES_ICTUS(ZEPHYRUM)]  = ZEPHYRUM;
 }
 
 s32
@@ -282,7 +302,7 @@ interior vacuum
 _titulum_fingere (
     ArtesServata* s)
 {
-    i32 nodi    = s->nodi ? s->nodi : s->arci;
+    i32 nodi    = s->nodi ? s->nodi : (s->arci ? s->arci : s->ictus);
     s32 maxima  = -I;
     s32 altera  = -I;
     i32 ramus;
@@ -315,14 +335,22 @@ _titulum_fingere (
             s->alterum  = ramus;
         }
     }
-    si (!s->nodi && s->arci)
+    si (!s->nodi && nodi)
     {
-        s->primum = PRIMA_ARCUS[s->primum];
+        s->primum = (s->arci ? PRIMA_ARCUS : PRIMA_ICTUS)[s->primum];
         si (altera > ZEPHYRUM)
         {
-            s->alterum = ALTERA_ARCUS[s->alterum];
+            s->alterum = (s->arci ? ALTERA_ARCUS
+                : ALTERA_ICTUS)[s->alterum];
         }
     }
+}
+
+b32
+artes_servata_plena (
+    constans ArtesServata* s)
+{
+    redde s->nodi || s->arci || s->ictus;
 }
 
 vacuum
@@ -332,11 +360,12 @@ artes_servare (
       i32  sedes)
 {
     ArtesServata* s     = &a->servatae[sedes % ARTES_SERVATAE];
-             b32  nova  = !s->nodi && !s->arci;
+             b32  nova  = !artes_servata_plena(s);
 
-    lusor    %= ARTES_LUSORES;
-    s->nodi  = a->nodi[lusor];
-    s->arci  = a->nodi[ARTES_ARCUS(lusor)];
+    lusor     %= ARTES_LUSORES;
+    s->nodi   = a->nodi[lusor];
+    s->arci   = a->nodi[ARTES_ARCUS(lusor)];
+    s->ictus  = a->nodi[ARTES_ICTUS(lusor)];
     si (nova)
     {
         _titulum_fingere(s);
@@ -352,7 +381,7 @@ artes_revocare (
     constans ArtesServata* s = &a->servatae[sedes % ARTES_SERVATAE];
 
     lusor %= ARTES_LUSORES;
-    si (!s->nodi && !s->arci)
+    si (!artes_servata_plena(s))
     {
         redde FALSUM;
     }
@@ -363,6 +392,10 @@ artes_revocare (
     si (s->arci)
     {
         (vacuum)artes_ponere(a, ARTES_ARCUS(lusor), s->arci);
+    }
+    si (s->ictus)
+    {
+        (vacuum)artes_ponere(a, ARTES_ICTUS(lusor), s->ictus);
     }
     redde VERUM;
 }
@@ -399,7 +432,7 @@ artes_titulus (
     constans ArtesServata* s = &a->servatae[sedes % ARTES_SERVATAE];
 
     titulus[ZEPHYRUM] = '\0';
-    si (s->nodi || s->arci)
+    si (artes_servata_plena(s))
     {
         sprintf(titulus, "%s %s", PRIMA[s->primum],
             ALTERA[s->alterum]);
@@ -494,6 +527,24 @@ artes_arcum_scribere (
     }
 }
 
+vacuum
+artes_ictus_scribere (
+    constans Artes* a,
+         character* linea)
+{
+    i32 k;
+
+    linea += sprintf(linea, "ictus %u", VERSIO_ICTUS);
+    per (k = ZEPHYRUM; k < ARTES_LUSORES; k++)
+    {
+        linea += sprintf(linea, " %u", a->nodi[ARTES_ICTUS(k)]);
+    }
+    per (k = ZEPHYRUM; k < ARTES_SERVATAE; k++)
+    {
+        linea += sprintf(linea, " %u", a->servatae[k].ictus);
+    }
+}
+
 /* numerus proximus intra @summam; @linea promovetur */
 interior b32
 _numerum_legere (
@@ -575,6 +626,46 @@ artes_arcum_legere (
 }
 
 b32
+artes_ictus_legere (
+                 Artes* a,
+    constans character* linea)
+{
+    Artes nova = *a;
+      i32 versio;
+      i32 nodi;
+      i32 k;
+
+    si (strncmp(linea, "ictus", V) != ZEPHYRUM)
+    {
+        redde FALSUM;
+    }
+    linea += V;
+    si (   !_numerum_legere(&linea, VERSIO_ICTUS, &versio)
+        || versio == ZEPHYRUM)
+    {
+        redde FALSUM;
+    }
+    per (k = ZEPHYRUM; k < ARTES_LUSORES; k++)
+    {
+        si (!_numerum_legere(&linea, NODI_OMNES, &nodi))
+        {
+            redde FALSUM;
+        }
+        (vacuum)artes_ponere(&nova, ARTES_ICTUS(k), nodi);
+    }
+    per (k = ZEPHYRUM; k < ARTES_SERVATAE; k++)
+    {
+        si (!_numerum_legere(&linea, NODI_OMNES,
+            &nova.servatae[k].ictus))
+        {
+            redde FALSUM;
+        }
+    }
+    *a = nova;
+    redde VERUM;
+}
+
+b32
 artes_legere (
                  Artes* a,
     constans character* linea)
@@ -637,7 +728,8 @@ artes_legere (
         {
             redde FALSUM;
         }
-        s->arci = ZEPHYRUM;
+        s->arci   = ZEPHYRUM;
+        s->ictus  = ZEPHYRUM;
     }
     si (versio == VERSIO_CUM_ARCU && !_arcum_legere(&nova, linea))
     {

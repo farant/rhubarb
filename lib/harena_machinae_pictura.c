@@ -16,6 +16,9 @@ structura HarenaMachinaePictura {
     HarenaForma valva;           /* origo in medio, ut corpus */
     HarenaForma lucerna;         /* item */
     HarenaForma catena;          /* a medio lucernae ad uncum */
+    HarenaForma pegma;           /* origo in summo tabulae */
+    HarenaForma stipes;          /* origo in solo */
+    HarenaForma trabs;           /* origo in medio */
     HarenaForma brachium;        /* origo in media columna, ad +x */
 };
 
@@ -139,6 +142,86 @@ _brachium_struere (
     redde harena_formam_finire(piscina, s, forma, -I);
 }
 
+/* tabula ferro cincta; infra eam columna, quae e solo surgit */
+interior b32
+_pegma_struere (
+        Piscina* piscina,
+    HarenaForma* forma)
+{
+    StatuaStructor* s = statua_structor_creare(piscina);
+               s32  a = statua_structor_materia(s, 168.0f, 118.0f,
+                   66.0f, FALSUM);
+               s32 b = statua_structor_materia(s, 144.0f, 98.0f,
+                   55.0f, FALSUM);
+               s32 ferrum = statua_structor_materia(s, 92.0f, 96.0f,
+                   108.0f, FALSUM);
+               s32 lapis = statua_structor_materia(s, 74.0f, 96.0f,
+                   108.0f, FALSUM);
+               f32 l      = HARENA_PEGMATIS_LATUS;
+               f32 latus  = (l - 0.24f) / (f32)ASSERES;
+               i32 k;
+
+    per (k = ZEPHYRUM; k < ASSERES; k++)
+    {
+        statua_structor_capsa(s, k % II ? b : a, _v(((f32)k + 0.5f)
+            * latus - (l - 0.24f) * 0.5f, -0.1f, 0.0f),
+            _v(latus - 0.02f, 0.13f, l - 0.24f));
+    }
+    per (k = ZEPHYRUM; k < II; k++)
+    {
+        f32 d = (l - 0.12f) * (k ? 0.5f : -0.5f);
+
+        statua_structor_capsa(s, ferrum, _v(d, -0.12f, 0.0f),
+            _v(0.12f, 0.18f, l));
+        statua_structor_capsa(s, ferrum, _v(0.0f, -0.12f, d),
+            _v(l - 0.24f, 0.18f, 0.12f));
+    }
+    statua_structor_capsa(s, lapis, _v(0.0f, -1.7f, 0.0f),
+        _v(l - 0.1f, 1.6f, l - 0.1f));
+    redde harena_formam_finire(piscina, s, forma, -I);
+}
+
+interior b32
+_molam_struere (
+        Piscina* piscina,
+    HarenaForma* stipes,
+    HarenaForma* trabs)
+{
+    StatuaStructor* s = statua_structor_creare(piscina);
+               s32  lapis = statua_structor_materia(s, 126.0f, 140.0f,
+                   150.0f, FALSUM);
+               s32 ferrum = statua_structor_materia(s, 78.0f, 80.0f,
+                   90.0f, FALSUM);
+               s32 lignum;
+               i32 k;
+               b32 bene;
+
+    statua_structor_tubus(s, lapis, _v(0.0f, 0.0f, 0.0f), 0.52f,
+        _v(0.0f, 0.24f, 0.0f), 0.46f, VIII, 0.0f, 1.0f, VERUM);
+    statua_structor_tubus(s, ferrum, _v(0.0f, 0.2f, 0.0f), 0.17f,
+        _v(0.0f, HARENA_MOLAE_ALTITUDO - 0.12f, 0.0f), 0.15f, VIII,
+        0.0f, 1.0f, VERUM);
+    statua_structor_tubus(s, lapis, _v(0.0f, HARENA_MOLAE_ALTITUDO
+        - 0.15f, 0.0f), 0.3f, _v(0.0f, HARENA_MOLAE_ALTITUDO, 0.0f),
+        0.22f, VIII, 0.0f, 1.0f, VERUM);
+    bene    = harena_formam_finire(piscina, s, stipes, -I);
+    s       = statua_structor_creare(piscina);
+    lignum  = statua_structor_materia(s, 176.0f, 112.0f, 58.0f, FALSUM);
+    ferrum  = statua_structor_materia(s, 78.0f, 80.0f, 90.0f, FALSUM);
+    statua_structor_capsa(s, lignum, _v(0.0f, -HARENA_MOLAE_CRASSITUDO
+        * 0.5f, 0.0f), _v(HARENA_MOLAE_TRABS * 2.0f,
+        HARENA_MOLAE_CRASSITUDO, HARENA_MOLAE_CRASSITUDO));
+    statua_structor_capsa(s, ferrum, _v(0.0f, -0.17f, 0.0f),
+        _v(0.44f, 0.34f, 0.44f));
+    per (k = ZEPHYRUM; k < II; k++)
+    {
+        statua_structor_capsa(s, ferrum, _v((k ? 1.0f : -1.0f)
+            * (HARENA_MOLAE_TRABS - 0.16f), -0.16f, 0.0f),
+            _v(0.32f, 0.32f, 0.32f));
+    }
+    redde bene && harena_formam_finire(piscina, s, trabs, -I);
+}
+
 HarenaMachinaePictura*
 harena_machinae_pictura_creare (
     Piscina* piscina)
@@ -155,6 +238,8 @@ harena_machinae_pictura_creare (
     redde _valvam_struere(piscina, &p->valva)
         && _lucernam_struere(piscina, &p->lucerna)
         && _catenam_struere(piscina, &p->catena)
+        && _pegma_struere(piscina, &p->pegma)
+        && _molam_struere(piscina, &p->stipes, &p->trabs)
         && _brachium_struere(piscina, &p->brachium) ? p : NIHIL;
 }
 
@@ -229,6 +314,27 @@ harena_machinae_locare (
                 pars);
         }
     }
+    per (k = ZEPHYRUM; k < machinae->pegmatum; k++)
+    {
+        constans HarenaPegma* g = &machinae->pegmata[k];
+
+        si (harena_hypogeum_patet(h, g->cubiculum))
+        {
+            harena_formam_locare(index, &p->pegma, g->x, g->prior
+                + (g->altitudo - g->prior) * pars, g->z, 0.0f);
+        }
+    }
+    per (k = ZEPHYRUM; k < machinae->molarum; k++)
+    {
+        constans HarenaMola* r = &machinae->molae[k];
+
+        si (harena_hypogeum_patet(h, r->cubiculum))
+        {
+            harena_formam_locare(index, &p->stipes, r->x, 0.0f, r->z,
+                0.0f);
+            _situm_locare(index, &p->trabs, &r->prior, &r->situs, pars);
+        }
+    }
 }
 
 vacuum
@@ -245,11 +351,14 @@ harena_machinae_picturam_gradui (
         commutatio (e->genus)
         {
             casus HARENA_MACHINAE_VALVA_ICITUR:
+            casus HARENA_MACHINAE_MOLA_ICITUR:
+            casus HARENA_MACHINAE_PEGMA_SISTIT:
                 harena_picturam_spargere(pictura,
                     HARENA_FRUSTUM_PULVERIS,
                     e->x, e->y, e->z, III, 1.6f, 0.25f, 0.35f);
                 frange;
             casus HARENA_MACHINAE_VALVA_FERIT:
+            casus HARENA_MACHINAE_MOLA_FERIT:
                 harena_picturam_spargere(pictura,
                     HARENA_FRUSTUM_SCINTILLAE, e->x, e->y, e->z, VIII,
                     5.0f, 0.12f, 0.3f);
@@ -276,6 +385,7 @@ harena_machinae_picturam_gradui (
                 harena_picturam_quatere(pictura, 0.08f);
                 frange;
             casus HARENA_MACHINAE_VALVA_APERITUR:
+            casus HARENA_MACHINAE_PEGMA_MOVETUR:
             ordinarius:
                 frange;
         }
@@ -297,11 +407,15 @@ harena_machinae_sonare (
         commutatio (machinae->eventus[k].genus)
         {
             casus HARENA_MACHINAE_VALVA_APERITUR:
+            casus HARENA_MACHINAE_PEGMA_MOVETUR:
                 adest[HARENA_SONUS_STRIDOR] = VERUM;
                 frange;
             casus HARENA_MACHINAE_VALVA_ICITUR:
             casus HARENA_MACHINAE_VALVA_FERIT:
             casus HARENA_MACHINAE_VALVA_AVELLITUR:
+            casus HARENA_MACHINAE_PEGMA_SISTIT:
+            casus HARENA_MACHINAE_MOLA_ICITUR:
+            casus HARENA_MACHINAE_MOLA_FERIT:
                 adest[HARENA_SONUS_VALVA] = VERUM;
                 frange;
             casus HARENA_MACHINAE_LUCERNA_ICITUR:

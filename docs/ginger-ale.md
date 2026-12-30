@@ -380,6 +380,21 @@ The bow: a straight shot, beside the thrown acorn. It uses the rules of
 |---|---|---|
 | `arcus` | What one arrow does, and what each of the 21 bow skills changes. | `arcus_sagitta(&base)`, then `arcus_componere(&base, IACTUS_VEXILLUM(ARCUS_IGNEA), &shot)` |
 
+### `ictus`
+
+Skills for the melee swing. The tree has the same shape as those of the
+acorn and the bow; `artes` holds the points for all three.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `ictus` | The names and one-line descriptions of the 21 melee skills, in the order of the tree. | `ictus_modi_descriptio(ICTUS_FALX)` |
+
+### `pugna_ictus`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `pugna_ictus` | What the melee skills do in a fight: longer and wider swings, longer combos, flying blades, the whirlwind, the frost ring, the line of fire, thunder on a slam. Works in the dungeon and in the open world; without skills the fight stays exactly as it was. | set `ictus.lusores[k].modi`, then `pugna_ictus_ante(&ictus, &pugna)` before and `pugna_ictus_gradi(&ictus, &pugna, &mores, &elementa, PUGNA_DT)` after every step |
+
 ### `telum`
 
 | Module | What it is for | Start with |
@@ -589,11 +604,14 @@ start gives the same bits on every machine and with any number of threads.
 | `corpora_vis` | A blast: pushes and spins bodies near a place, stopped by walls, and lists all it reached, also targets that are not bodies. | `corpora_vim_effundere(mundus, &vis, metae, n, tacti, capacitas)` |
 | `corpora_solum` | Flat ground with one round hole: where a shape touches ground, rim and wall. | `corpora_solum_quaerere(&solum, &forma, &situs, NIHIL, margo, &t)`; in a world: `corpora_foramen_petere` |
 | `corpora_clivus` | Uneven ground from heights on a square grid: a table of numbers, or a function sampled in tiles as bodies move. No round hole in it. | `corpora_clivus_tabulae(piscina, x, z, latus, &tabula)`, then in a world: `corpora_clivum_ponere(mundus, &mores)` |
-| `corpora_articuli` | Joints between two bodies, or a body and the fixed world: ball, distance, weld, hinge, slider. Any joint can break above a force or torque. Limits (also a cone for the ball and a rope), springs and motors can be set and changed while the game runs. | `corpora_articulos_parare(mundus, piscina, capacitas)` once, then `corpora_articulum_addere(mundus, &mores)`; limits, spring, motor: `corpora_articulum_regere(mundus, joint, &regimen)`; breaks: `corpora_rupturae` |
+| `corpora_articuli` | Joints between two bodies, or a body and the fixed world: ball, distance, weld, hinge, slider. Any joint can break above a force or torque. Limits (also a cone for the ball and a rope), springs and motors can be set and changed while the game runs; a ball can have friction. Long chains, heavy loads and shelves hold when their joints are marked to be solved exactly. | `corpora_articulos_parare(mundus, piscina, capacitas)` once, then `corpora_articulum_addere(mundus, &mores)`; limits, spring, motor: `corpora_articulum_regere(mundus, joint, &regimen)`; breaks: `corpora_rupturae`; exact: `corpora_articulos_exactos_parare` once, then `corpora_articulum_exacte_solvere(mundus, joint, VERUM)` |
+| `corpora_articuli_exacti` | Internal: solves all exact joints that hang together at once. | use `corpora_articuli` |
+| `corpora_articuli_exacti_interna` | Private header of `corpora_articuli_exacti`. | use `corpora_articuli` |
 | `corpora_articuli_solutor` | Internal: keeps joints together while bodies move. | use `corpora_articuli` |
 | `corpora_articuli_solutor_interna` | Private header of `corpora_articuli_solutor`. | use `corpora_articuli` |
 | `corpora_articuli_tabula` | Internal: the fixed-size table of joints and which body has which. | use `corpora_articuli` |
 | `corpora_articuli_tabula_interna` | Private header of `corpora_articuli_tabula`. | use `corpora_articuli` |
+| `corpora_mobile_genus_interna` | Private header: the type of a moving body, without functions. | use `corpora` |
 | `corpora_mobile_interna` | Private header: how the two solvers see a moving body. | use `corpora` |
 | `corpora_quaterna_interna` | Private header: four numbers at once (`QUATERNA_ADDERE` and others; SSE2 on Intel, NEON on Apple and ARM, plain C elsewhere, same bits). | use `stereometria` |
 | `corpora_solutor` | Internal: moves groups of touching bodies. | use `corpora` |
@@ -616,6 +634,16 @@ side: lantern, bucket, gate, portcullis, and a shelf that a ball breaks off.
 Joints stay within 5 mm in ordinary use and 1 cm after hard knocks, as long
 as the heavier of two jointed bodies weighs at most about ten times the
 lighter one. At 30 to 1 expect 1.5 cm, at 100 to 1 over 3 cm.
+
+For more than that, mark the joints as exact. All of them are then solved
+together, without changing any weight. A 20-link chain carrying 100 links'
+weight stays within its length instead of stretching by half, and a welded
+shelf of eight one-metre boxes sags under 1 mm instead of 67 cm. Falling, such
+a chain costs about 0.1 to 0.25 ms per step instead of 0.04; at rest nothing.
+A motor, spring or limit on an exact joint feels the whole weight behind it, so
+a motor turns 100 kg through a 1 kg axle without shaking. A chain with a limit
+in every hinge still goes past them under heavy load. `-scaena catenae -oculus 0 8 23
+-gradus 400` draws both kinds side by side.
 
 ### `fauces`
 
@@ -746,6 +774,9 @@ The walker itself.
 | `ambulator` | The `$world` pane of the desktop app as a program of its own. | `ambulator_pulsare(&ambulator)` |
 | `ambulator_artes` | The skill tree in the open world: the world stands still under it; also shows the message about new skill points. | `ambulator_artes_aperire(&a, NIHIL, &notitia)`, then `ambulator_artes_agere(&a, &artes, ms)` |
 | `ambulator_antra` | The cave entrances near the walking player, ready to draw, and the one the player stands in front of. | `ambulator_antra_propinquum(&a, x, y, z)` |
+| `ambulator_servata` | The list of saved characters: one file each, in one folder, the first being the file the walker always had. Nothing is deleted; a removed one is renamed. | `ambulator_servata_legere(&s, prima)` |
+| `ambulator_electio` | The start menu: choose a saved character, create one (figure and name), put one away. Rules and text. | `ambulator_electio_aperire(&e, prima, NIHIL)`, then `ambulator_electio_curare(&e, &ligamina, tempus)` each step |
+| `ambulator_electio_scaena` | The picture behind the start menu: the chosen character at a campfire in the woods with its seedlings around it. | `ambulator_electio_scaenam_pingere(s, sp, index, &q)` |
 | `ambulator_castella` | The castles near the walking player. | `ambulator_castella_situs_parare(&c, &regio, x, z)` |
 | `ambulator_asseclae` | The pets bought in the dungeon, following and fighting in the overworld: they wait ashore while you swim and leap back to you. | `ambulator_asseclas_gradui(&a, &peculium, &pugna, &mores, speed, licet, dt)` after each fight step |
 | `ambulator_praeda` | Acorns from beaten creatures in the overworld: a few from slimes, many from the rare golem, with amounts in the settings panel. | `ambulator_praedam_gradui(&a, &mores, &gigas, &pugna, dt)` after each fight step |
@@ -759,6 +790,8 @@ The walker itself.
 | `ambulator_officina` | The generator workshop in the walker: panel, projects, favourites. | `ambulator_officina_curare(&o)` |
 | `ambulator_gigas` | The rare mossy golem of the walker: which lonely rocky places have one, when it wakes and when it gives up. | `ambulator_gigas_quaerere(&g, &pugna, &locus)` |
 | `ambulator_pugna` | Slimes and combat in the walker: who moves the character when, slime homes, hearts, getting up again. | `ambulator_pugna_curare(&a, &lusor, &quadrum)` |
+| `ambulator_visor` | The ranged weapon under the open sky: taking it out, the camera over the shoulder, what the middle of the screen aims at, and shots that fly there. | `ambulator_visor_curare(&v, &mores, &lusor, &pugna, may, seconds)` each frame, `ambulator_visor_gradui(&v, &q, &pugna, PUGNA_DT)` in each fight step |
+| `ambulator_visor_pictura` | Draws those shots, their sparks, the crosshair, the ammunition and the held weapon. | `ambulator_visor_signum_pingere(&v, md, x, y, w, h)` |
 | `ambulator_unda` | Earth surfing in the walker: ground kind, dust, sounds, slimes thrown aside. | `ambulator_undam_curare(&a, &lusor, &q)` |
 | `ambulator_pugna_pictura` | Draws the slimes, swings, sparks and hearts, and poses the character while it fights. | `ambulator_pugna_pictura_creare(piscina, limax)` |
 | `ambulator_pugna_sonus` | A sound for each combat event, through the walker's ambient sound. | `ambulator_pugna_sonum_gradui(&s, &ambiens, &pugna)` |
@@ -794,6 +827,10 @@ minecart rides, where the cart rolls by itself and you jump: the setting
 `harena.carrus.per` says one in how many, and `-carrus` starts on one. There the wheels throw sparks
 and rumble on the rails, and the piece `fodina` from the song book plays
 (`harena.musica` is its volume; `harena.carrus.illisus` picks one of three landing sounds; `bin/auditio -carmen fodina` plays it alone).
+Once or twice in a ride the camera swings behind the cart and there are three
+rails side by side: left and right change rails, rocks are jumped, beams are
+ducked under (hold down, or the dodge button), and wagons have to be steered
+around. Then it swings back. `-semitae` starts right before such a stretch.
 Every
 second one that is left is a kart race of three laps against five of the other
 characters (`harena.circus.per`; floors 8, 20 and 32, `-circus`): A drives, X
@@ -829,6 +866,7 @@ down, so `-solum 7` is the battlefield.
 | `harena_saltus_pictura` | Draws it: stones, planks, spikes, lanterns, and the camera from the side. | `harena_saltus_picturam_incipere(p, pictrix, &saltus)` |
 | `harena_carrus` | The rules of a minecart floor: hearts, lanterns to come back to, acorns, two carts. | `harena_carrus_incipere(&carrus, &pugna, &mores, semen, profunditas, piscina)` |
 | `harena_carrus_campus` | Makes the track from a seed and a depth, moves a cart on it, and proves that it can be finished. | `harena_carrus_campum_generare(semen, profunditas, 0, &campus)` |
+| `harena_semitae` | The stretch seen from behind the cart: three rails, rocks to jump, beams to duck under, wagons to steer around, and a path that is always free. | `harena_semitas_generare(&sors, x, y, celeritas, difficultas, docet, &semitae)` |
 | `harena_carrus_pictura` | Draws it: rails on trestles, carts, rocks, stalactites, acorns. | `harena_carrus_picturam_incipere(p, pictrix, &carrus)` |
 | `harena_circus` | The rules of a race floor: start, three laps, places, five rivals, acorns, slimes on the road, coming back after a fall. Nobody can lose. | `harena_circus_incipere(&circus, &pugna, &mores, &vehiculi, semen, profunditas, piscina)` |
 | `harena_circus_campus` | Makes the track of a race floor from a seed and a depth, with ramps, boost pads, acorns and slimes. | `harena_circus_campum_generare(&campus, semen, profunditas, piscina)` |
@@ -858,8 +896,9 @@ down, so `-solum 7` is the battlefield.
 | `harena_elementa` | Joins the elements to the dungeon; with the setting `elementa.dolia` every barrel is a frost barrel, and a thrown acorn with `iactus.frigida`, `iactus.ignea` or `iactus.fulgens` brings its element to whoever it hits and to the floor. | `harena_elementa_gradi` last, after everything that hurts |
 | `harena_elementa_pictura` | Draws frozen enemies' crystals, ice and fire on the floor, flames on burning enemies, lightning, what an acorn or sprout carries, and frosted barrels; throws shards, plays the sounds. It reads only the state of `pugna_elementa`, so frost from any source looks the same. | `harena_elementa_locare(p, &elementa, hypogeum, missilia, pugna, index, mundi, pars)` |
 | `harena_iactus_pictura` | Draws acorns, turrets, the aimed path with its landing circle, and the throws left above the head. | `harena_iactus_locare(ip, &iactus, index, mundi)` |
-| `harena_machinae` | Things on joints in the dungeon, in the same physics world as the barrels: double doors in ordinary doorways that swing when somebody walks through, a hit, an acorn or a blast moves them, and close by themselves; lanterns on chains at the pillars that fall and burn when hit again or hard. They never block the way. The setting harena.machinae says how many doorways get doors, in percent; 0 removes doors and lanterns. | `harena_machinae_ante(m, partes, &h, &pugna)` before `harena_hypogeum_gradi`; after the acorns and before `harena_elementa_gradi`: `harena_machinae_post(...)`; `harena_descensus` does both |
-| `harena_machinae_pictura` | Draws doors, lanterns, chains and brackets, smoothly between two steps; throws sparks and plays the sounds. | `harena_machinae_locare(p, machinae, hypogeum, index, pars)` |
+| `harena_machinae` | Things on joints in the dungeon, in the same physics world as the barrels: double doors in ordinary doorways that swing when somebody walks through, a hit, an acorn or a blast moves them, and close by themselves; lanterns on chains at the pillars that fall and burn when hit again or hard; lifts beside high platforms that rise when a player stands on them and put a heart on the platform; mills on bridge crossings whose turning beam shoves players and creatures, can be jumped, and hurts creatures when a hit whirls it. The way to the stairs never needs any of them. The setting harena.machinae says how many of the places get a door, lift or mill, in percent; 0 removes all of them. | `harena_machinae_ante(m, partes, &h, &pugna)` before `harena_hypogeum_gradi`; after the acorns and before `harena_elementa_gradi`: `harena_machinae_post(...)`; `harena_descensus` does both |
+| `harena_machinae_pictura` | Draws doors, lanterns, chains, brackets, lifts and mills, smoothly between two steps; throws sparks and plays the sounds. | `harena_machinae_locare(p, machinae, hypogeum, index, pars)` |
+| `harena_ictus_pictura` | Draws what the melee skills do: flying blades, the whirlwind, the frost ring, the shaken ground, and swings in the colour of their element. The dungeon and the open world both use it. | `harena_ictus_locare(p, &ictus, &pugna, index, pars)` |
 | `harena_mores` | Numbers of camera and effects, as settings. | `harena_mores_instituere(tabula, &mores, &causa)` |
 | `harena_sonus` | A sound for each event of the fight. | `harena_sonum_gradui(&sonus, &pugna)` |
 | `harena_acta` | Records and replays the player's input. | `harena_acta_addere(&acta, voluntates)` |

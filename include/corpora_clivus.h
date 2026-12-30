@@ -108,6 +108,26 @@ i32
 corpora_clivus_impletae (
     constans CorporaClivus* clivus);
 
+/*
+ * corpora_clivus_summa - summa probatoria soli, ad statum servatum
+ *
+ * Tabula: omnes altitudines et genera, forma reticuli (semel numerata,
+ * donec corpora_clivus_oblivisci). Functio finem non habet: locus et
+ * latus reticuli sola; cetera corpora_clivus_summam_augere probat.
+ */
+i32
+corpora_clivus_summa (
+    CorporaClivus* clivus);
+
+/* functionis cellam sub (x, z) summae addit: altitudines quattuor et
+ * genus. Tabulae nihil addit, quae tota iam numerata est */
+i32
+corpora_clivus_summam_augere (
+    CorporaClivus* clivus,
+              i32  summa,
+              f32  x,
+              f32  z);
+
 /* altitudo superficiei; @normalis: trianguli, NIHIL licet */
 f32
 corpora_clivus_altitudo (

@@ -596,6 +596,13 @@ mundus_latus_locum_dare (
                     f32  x,
                     f32  z);
 
+/* persona cuius statua @titulus est; corpus ubi stat manet. FALSUM:
+ * volumen eam non habet, prior manet */
+b32
+mundus_latus_personam_ponere (
+    MundusLatusMontatio* m,
+     constans character* titulus);
+
 /*
  * mundus_latus_signum_ponere - quid ad ostium pingatur et quid scaena
  * moneat quae ostendi non potest, cum manus lusoris alia est

@@ -62,6 +62,8 @@ nomen structura {
     f32 oculi_celeritas_inclinationis;
     f32 oculi_inclinatio_minima;       /* gradus, deorsum positiva */
     f32 oculi_inclinatio_maxima;
+    f32 oculi_umerus;                  /* dextrorsum a persona; 0: post
+                                        * eam */
 } MundusLusorMores;
 
 nomen structura {

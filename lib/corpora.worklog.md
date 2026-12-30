@@ -298,6 +298,26 @@ Finite is not the same as pretty: 1000 Hz with a step that turns the body
 by half a radian per substep still shakes. For such springs take more
 substeps.
 
+## 2026-12-29: a saved world knows its ground
+
+Uneven ground is not in the saved state; the game builds it again. If it
+built another one, bodies woke up inside a hill and nothing said so. The
+version word of the state now carries, for worlds with uneven ground only,
+24 bits of a checksum: grid, heights and kinds, materials of the ground.
+`corpora_restitutionis_causa` names the reason of a refusal.
+
+What is honestly checked: a table completely. A height function has no
+end, so only the cell under every body, plus grid position and cell size; a
+change far from all bodies is not found. Two worlds with the same heights,
+one from a table and one from a function, are different to the check.
+
+A height function that gives other bits on another machine is now refused
+there. The replay would have differed anyway, but a player's save would
+not open: such games must keep their heights as a table.
+
+States saved before this check (plain version 2) are accepted without it.
+Saves without uneven ground are the same bytes as before.
+
 ## 2026-12-29: springs on long arms shook without end
 
 A 0.5 m box one metre from its hinge, spring at 10 Hz: 170 rad/s for ever.
@@ -335,3 +355,86 @@ and limit part 2 of 33335 random extremes are not finite.
 
 Lesson: "finite" is not a test of a spring. Settling, energy and the
 distance from the ideal are.
+
+## 2026-12-29 - joints, stage 3: chains and heavy loads that hold
+
+**Trials.** Three ways to make a chain of 20 links hold 100 links' weight:
+more substeps, more passes over the joints, and solving all joints of one
+connected group together. Falling with 100 links' weight, stretch and time per step:
+
+| method | stretch | time |
+|---|---|---|
+| 4 substeps, as it was | 48 % | 50 us |
+| 64 substeps | 20 % | 729 us |
+| 64 passes | 17 % | 675 us |
+| solved together, 4 substeps | none | 232 us |
+
+The eight-box shelf still dips 1.1 m with 64 substeps and 0.78 m with 64
+passes, 0.1 mm when solved together. Taken: a block
+Cholesky factorisation per connected group (`corpora_articuli_exacti.c`), one
+block per joint, smallest neighbourhood first. A chain has no fill at all, so
+it costs linear time. Closed loops fill a little. No weight is changed.
+
+**Per joint, switched on by the caller.** Unmarked joints keep the old bits,
+also when the room was prepared. Only the hard part of a joint is solved
+exactly; limits, springs, motors and contacts still take turns (see below for
+their weight). Known result: a hinge chain with limits and a load of 20 links
+goes past its limits, 1.30 rad instead of 0.2 before, 0.60 with. Solving inequalities exactly would be
+a different, much bigger solver.
+
+**Finer substeps for taut chains.** Exact joints under great tension make
+the group itself stiff: a link can turn so fast that one substep overshoots.
+`corpora_articuli_divisio` measures that from the last step's push and splits
+the group's substeps in up to 16 parts. This is where most time goes.
+
+**A bridge exactly as long as its gap** asks for infinite force and never
+slept. A joint may therefore be open by 0.1 mm before it is corrected.
+
+**Ball friction** first had the same fault as the springs on long arms: its
+reaction was kept in the joint's soft push. Now recomputed from the torque.
+
+**Room.** A group may use 6 blocks per joint. More than 13 joints in one
+body, or a net tied to far bodies, does not fit: solved the old way and
+counted in `omissi`. The planted fault for the elimination part went unseen
+until a net was added to the suite.
+
+**Yardsticks** (4 substeps, before -> after): falling chain, load 1/10/100
+links: +2.4/+5.4/+48 % -> within its length; hanging with 100: +13.8 % ->
++0.01 %; shelf of 5/8 boxes 11/67 cm -> under 0.1 mm; ratio 1000 ball 20 cm
+-> 1 mm, weld 20 cm -> 0.2 mm; 43 us -> 90 to 230 us per step.
+
+**Thin links on sharp ground do not always rest** (6 cm links, 0.6 m steps
+in 0.7 m cells). Not the joints: loose links do the same, 8 of 10 rest,
+chained 6 of 10; with a step of 1/240 s all 20 rest. Contact points are
+looked for once per step, too seldom for a thin body on an edge. On ground
+with 0.2 m steps every chain slept.
+
+**Private headers.** `corpora_mobile_genus_interna.h` holds the types only: clang
+on the Mac refuses a file that gets static helpers it never calls, gcc on
+Ubuntu with fewer flags did not say so.
+
+**Light axle, and why no stretch is not enough.** With both joints exact a weld
+on a 1 kg axle opened 0.2 mm instead of 16 m, but the load shook: its speed
+varied by 0.4 to 1.9 rad/s around the asked 0.5. The motor knew only the 1 kg
+of its own body, so each push was far too small and arrived many steps late.
+Now a motor, spring or limit on an exact joint asks the group how heavy the
+whole thing is in its direction (one extra solve per substep, `_molem_exactam`)
+and the group answers after each push. Axles of 1, 3 and 10 kg: asked speed,
+no variation, from 1200 N m.
+
+**Two traps on the way.** (1) The answer must come after EVERY push. With both
+limits set, the lower one stopped the load, the upper one read the speed of the
+light axle before the weld had answered, and the load left at 970 rad/s. (2) A
+group may only ever solve itself: solving all groups after one push gave other
+bits with other thread counts, because threads get different groups.
+
+**Spring chains, exact.** The same 108 chains per frequency as in stage 2,
+shaking or drifting: 4 / 21 / 71 at 20 / 30 / 60 Hz before, none now, at any of
+ten frequencies. Late motion against the first swing: up to 960 times before,
+1.1 at most now. Motion plus height never exceeds the start. At 30 Hz the
+first swing of 22 chains is still over 20 % stronger than with 32 substeps
+(12 at 40 Hz, 5 at 60). Up to 20 Hz none is.
+
+A spring keeps the stiffness of its two bodies, so the exact solve does not
+change what a frequency means. Cost: every acting row solves its group again,
+20 springs in one chain take 1.15 ms per step instead of 0.25.

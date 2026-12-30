@@ -473,23 +473,23 @@ _extra_hiatum (
 interior b32
 _corpus_movere (
     constans HarenaHypogeum* h,
-       b32* sistitur,
-       f32* x,
-       f32* y,
-       f32* z,
-       f32  radius,
-       f32  altitudo,
-       f32  motus_x,
-       f32  motus_y,
-       f32  motus_z)
+                        b32* sistitur,
+                        f32* x,
+                        f32* y,
+                        f32* z,
+                        f32  radius,
+                        f32  altitudo,
+                        f32  motus_x,
+                        f32  motus_y,
+                        f32  motus_z)
 {
-              CollisioCapsa  prope[CAPSAE_PROPE];
-             CollisioCorpus  corpus;
-           CollisioEffectus  effectus;
-                        f32  motus[COLLISIO_AXES];
-                        i32  numerus  = ZEPHYRUM;
-                        i32  axis;
-                        i32  k;
+              CollisioCapsa prope[CAPSAE_PROPE];
+             CollisioCorpus corpus;
+           CollisioEffectus effectus;
+                        f32 motus[COLLISIO_AXES];
+                        i32 numerus  = ZEPHYRUM;
+                        i32 axis;
+                        i32 k;
 
     corpus.minimum[COLLISIO_X]  = *x - radius;
     corpus.minimum[COLLISIO_Y]  = *y;
@@ -579,8 +579,8 @@ _in_cisterna_movere (
                         f32  motus_y,
                         f32  motus_z)
 {
-    b32 natat      = *y < ORA_LIMEN;
-    b32 tenetur    = FALSUM;
+    b32 natat    = *y < ORA_LIMEN;
+    b32 tenetur  = FALSUM;
     b32 sistitur;
     b32 solum;
     f32 infra      = HARENA_HYPOGEUM_NATANS - *y;
@@ -619,8 +619,8 @@ _terra_movere (
        f32  motus_z)
 {
     constans HarenaHypogeum* h = (constans HarenaHypogeum*)contextus;
-                        f32  ante_x   = *x;
-                        f32  ante_z   = *z;
+                        f32  ante_x = *x;
+                        f32  ante_z = *z;
                         b32  solum;
 
     si (athleta && harena_hypogeum_aquosum(h))
@@ -722,6 +722,43 @@ _capsam_tollere (
         harena_dolia_capsam_tollere(h->corpora_doliorum, index);
     }
     _cellas_computare(h);
+}
+
+i32
+harena_hypogeum_rem_addere (
+    HarenaHypogeum* h,
+               f32  x,
+               f32  z,
+               f32  latitudo,
+               f32  profunditas,
+               f32  summum,
+               b32  fixa)
+{
+    i32 index;
+
+    si (h->capsarum >= HARENA_HYPOGEUM_CAPSAE)
+    {
+        redde HARENA_HYPOGEUM_CAPSAE;
+    }
+    index = _capsam_addere(h, x, z, latitudo, profunditas, SOLI_IMUM,
+        summum);
+    si (fixa)
+    {
+        _cellas_computare(h);
+    }
+    redde index;
+}
+
+vacuum
+harena_hypogeum_rem_movere (
+    HarenaHypogeum* h,
+               i32  index,
+               f32  summum)
+{
+    si (index < h->capsarum)
+    {
+        h->capsae[index].maximum[COLLISIO_Y] = summum;
+    }
 }
 
 /* murus continuus: pars lineae unius craticulae */
@@ -2260,15 +2297,16 @@ _ictu_tangitur (
     constans PugnaAthleta* a,
       constans PugnaMores* m)
 {
-    constans PugnaMosIctus* i = &m->ictus[a->ictus];
-                       f32  x = d->x - a->x;
-                       f32  z = d->z - a->z;
-                       f32  l = (f32)sqrt((f64)(x * x + z * z));
+    f32 angulus  = pugna_ictus_angulus(m, a);
+    f32 x        = d->x - a->x;
+    f32 z        = d->z - a->z;
+    f32 l        = (f32)sqrt((f64)(x * x + z * z));
 
     redde a->y < DOLII_SUMMUM + 0.6f && a->y > -1.0f
-        && l < i->distantia + a->portata + DOLII_LATUS
-        && (l < DOLII_IUXTA || x * a->ante_x + z * a->ante_z
-            >= l * (f32)cos((f64)(i->angulus * 0.01745329252f)));
+        && l < pugna_ictus_distantia(m, a) + DOLII_LATUS
+        && (l < DOLII_IUXTA || angulus >= 180.0f
+        || x * a->ante_x + z * a->ante_z
+            >= l * (f32)cos((f64)(angulus * 0.01745329252f)));
 }
 
 interior vacuum
@@ -2418,11 +2456,15 @@ _dolia_curare (
             constans PugnaEventus* e = &p->eventus[k];
                               f32  x = e->x - d->x;
                               f32  z = e->z - d->z;
-                              f32  r = m->impressio_distantia
-                                  + DOLII_LATUS;
+                              f32  r = DOLII_LATUS;
 
-            si (   e->genus == PUGNA_EVENTUS_IMPRIMIT
-                && x * x + z * z < r * r)
+            si (e->genus != PUGNA_EVENTUS_IMPRIMIT)
+            {
+                perge;
+            }
+            r += pugna_impressionis_distantia(m,
+                &p->athletae[e->index]);
+            si (x * x + z * z < r * r)
             {
                 _accendere(d, p, n->dolii_mora);
             }

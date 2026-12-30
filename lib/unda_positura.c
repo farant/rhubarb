@@ -50,10 +50,12 @@ structura UndaPositura {
                   b32  quadrupes;
                   f32  pondus;
                   f32  aer;          /* 0 vehitur, 1 proiecta */
+                  f32  onus;         /* genua dum unda oneratur */
                   f32  ictus;        /* genua post casum */
                   f32  versura;      /* -1 .. 1 lenita */
                   f32  clivus;       /* gradus */
                   f32  facies;
+                  f32  gyrus;
                   f32  tempus;
    StereometriaMatrix  delta[UNDA_POSITURAE_NODI];
    StereometriaMatrix  matrices[UNDA_POSITURAE_NODI];
@@ -402,14 +404,17 @@ unda_posituram_gradui (
     }
     si (u->vehitur)
     {
-        p->facies = u->facies;
-        p->clivus = u->inclinatio;
+        p->facies  = u->facies;
+        p->gyrus   = u->gyrus;
+        p->clivus  = u->inclinatio;
     }
     p->tempus   += secundae;
     p->pondus   = _lenire(p->pondus, u->vehitur ? 1.0f : 0.0f,
         u->vehitur ? ORIENS : OCCIDENS, secundae);
     p->aer      = _lenire(p->aer, u->volat ? 1.0f : 0.0f, AERIS_LENITAS,
         secundae);
+    p->onus     = _lenire(p->onus, u->vehitur ? u->onus : 0.0f,
+        AERIS_LENITAS, secundae);
     p->ictus    = _lenire(p->ictus, 0.0f, ICTUS_LENITAS, secundae);
     p->versura  = _lenire(p->versura, u->vehitur && !u->volat
         ? u->versio : 0.0f, VERSIONIS_LENITAS, secundae);
@@ -692,7 +697,7 @@ unda_posituram_locare (
         f32 arduum  = p->clivus > 45.0f ? (p->clivus - 45.0f) / 45.0f
             : 0.0f;
         f32 flexus  = 0.15f * p->versura * p->versura + 0.35f * arduum
-            + 0.9f * p->ictus
+            + 0.9f * p->ictus + 0.8f * p->onus
             + 0.05f * (f32)sin((f64)(p->tempus * 3.1f));
         f32 nutus   = 3.0f * (f32)sin((f64)(p->tempus * 2.1f));
 
@@ -730,7 +735,8 @@ unda_posituram_locare (
             -w * gradus * VERSURAE_CLIVUS * p->versura),
         stereometria_vector(1.0f, 1.0f, 1.0f)));
     m = stereometria_multiplicare(m,
-        stereometria_rotatio_y((versio - p->facies) * gradus));
+        stereometria_rotatio_y((versio + w * p->gyrus - p->facies)
+            * gradus));
     m = stereometria_multiplicare(stereometria_translatio(pes),
         stereometria_multiplicare(m, stereometria_translatio(
             stereometria_vector(-pes.x, -pes.y, -pes.z))));

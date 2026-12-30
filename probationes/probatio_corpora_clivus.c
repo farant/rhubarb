@@ -1140,6 +1140,22 @@ _sectio_status (
         corpora_gradi(u.mundus, NIHIL);
     }
     CREDO_AEQUALIS_I32 (corpora_digestum(u.mundus), digestum);
+    CREDO_AEQUALIS_I32 ((i32)corpora_restitutionis_causa(u.mundus,
+        status, octeti), (i32)CORPORA_RESTITUTIO_LICET);
+    /* altitudines aliae recusantur, mundo intacto */
+    {
+        Theatrum v;
+           Terra aliena = terra;
+
+        aliena.vallis += 0.0001f;
+        _aperire(&v, &aliena, 0.7f, 0.6f, ZEPHYRUM);
+        digestum = corpora_digestum(v.mundus);
+        CREDO_AEQUALIS_I32 ((i32)corpora_restitutionis_causa(v.mundus,
+            status, octeti), (i32)CORPORA_RESTITUTIO_CLIVUS_ALIUS);
+        CREDO_FALSUM (corpora_restituere(v.mundus, status, octeti));
+        CREDO_AEQUALIS_I32 (corpora_digestum(v.mundus), digestum);
+        _claudere(&v);
+    }
     /* mundus sine clivo statum recusat */
     {
         CorporaCapacitas c = corpora_capacitas_ordinaria();
@@ -1151,9 +1167,89 @@ _sectio_status (
         nudus      = corpora_creare(u.piscina, &c, NIHIL);
         CREDO_NECESSE (nudus != NIHIL);
         CREDO_FALSUM (corpora_restituere(nudus, status, octeti));
+        CREDO_AEQUALIS_I32 ((i32)corpora_restitutionis_causa(nudus,
+            status, octeti), (i32)CORPORA_RESTITUTIO_SINE_CLIVO);
     }
     _claudere(&u);
     _claudere(&t);
+}
+
+/* tabula mutata, materia mutata, status vetus sine summa */
+interior vacuum
+_sectio_clivus_servatus (
+    CredoContextus* contextus)
+{
+               Piscina* piscina = piscina_generare_dynamicum(
+                   "probatio_clivus_servatus", 1048576u);
+           CorporaMundus* mundus;
+       CorporaCliviMores  mores;
+     CorporaClivusTabula  tabula;
+          CorporaMateria  materia = corpora_materia_ordinaria();
+                     f32  altitudines[XXX];
+                      i8  genera[XX];
+    insignatus character* status;
+          memoriae_index  octeti;
+                     i32  versio  = II;
+                     i32  k;
+
+    (vacuum)contextus;
+    memset(&tabula, ZEPHYRUM, magnitudo(tabula));
+    memset(genera, ZEPHYRUM, magnitudo(genera));
+    per (k = ZEPHYRUM; k < XXX; k++)
+    {
+        altitudines[k] = 0.1f * (f32)(k % IV);
+    }
+    tabula.columnae     = VI;
+    tabula.ordines      = V;
+    tabula.altitudines  = altitudines;
+    tabula.genera       = genera;
+    mundus              = corpora_creare(piscina, NIHIL, NIHIL);
+    mores.clivus        = corpora_clivus_tabulae(piscina, 0.0f, 0.0f,
+        1.0f, &tabula);
+    mores.materiae    = &materia;
+    mores.materiarum  = I;
+    CREDO_NECESSE (mundus != NIHIL && mores.clivus != NIHIL);
+    /* sine clivo status idem est ac ante summam clivi */
+    octeti = corpora_status_magnitudo(mundus);
+    status = (insignatus character*)piscina_allocare(piscina, octeti);
+    CREDO_NECESSE (status != NIHIL);
+    CREDO_VERUM (corpora_servare(mundus, status, octeti));
+    memcpy(&k, status + magnitudo(i32), magnitudo(k));
+    CREDO_AEQUALIS_I32 (k, versio);
+    CREDO_VERUM (corpora_clivum_ponere(mundus, &mores));
+    CREDO_VERUM (corpora_servare(mundus, status, octeti));
+
+#define IUDICATUR(causa) \
+    CREDO_AEQUALIS_I32 ((i32)corpora_restitutionis_causa(mundus, \
+        status, octeti), (i32)(causa))
+
+    IUDICATUR(CORPORA_RESTITUTIO_LICET);
+    /* altitudo una, a corporibus procul (nullum adest) */
+    altitudines[XXIX] += 0.001f;
+    corpora_clivus_oblivisci(mores.clivus);
+    IUDICATUR(CORPORA_RESTITUTIO_CLIVUS_ALIUS);
+    CREDO_FALSUM (corpora_restituere(mundus, status, octeti));
+    altitudines[XXIX] = 0.1f * (f32)(XXIX % IV);
+    corpora_clivus_oblivisci(mores.clivus);
+    IUDICATUR(CORPORA_RESTITUTIO_LICET);
+    genera[XIX] = I;
+    corpora_clivus_oblivisci(mores.clivus);
+    IUDICATUR(CORPORA_RESTITUTIO_CLIVUS_ALIUS);
+    genera[XIX] = ZEPHYRUM;
+    corpora_clivus_oblivisci(mores.clivus);
+    materia.frictio += 0.01f;
+    CREDO_VERUM (corpora_clivum_ponere(mundus, &mores));
+    IUDICATUR(CORPORA_RESTITUTIO_CLIVUS_ALIUS);
+    /* status ante summam servatus accipitur */
+    memcpy(status + magnitudo(i32), &versio, magnitudo(versio));
+    IUDICATUR(CORPORA_RESTITUTIO_LICET);
+    CREDO_VERUM (corpora_restituere(mundus, status, octeti));
+    status[octeti - I] ^= I;
+    IUDICATUR(CORPORA_RESTITUTIO_CORRUPTA);
+    CREDO_AEQUALIS_I32 ((i32)corpora_restitutionis_causa(mundus,
+        status, octeti - I), (i32)CORPORA_RESTITUTIO_ALIENA);
+#undef IUDICATUR
+    piscina_destruere(piscina);
 }
 
 interior vacuum
@@ -1279,6 +1375,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "celeres", _sectio_celeres, NIHIL, NIHIL, NIHIL, NIHIL },
     { "iter", _sectio_iter, NIHIL, NIHIL, NIHIL, NIHIL },
     { "status", _sectio_status, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "clivus servatus", _sectio_clivus_servatus, NIHIL, NIHIL, NIHIL,
+        NIHIL },
     { "regulae", _sectio_regulae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "bita", _sectio_bita, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
