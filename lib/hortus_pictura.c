@@ -104,7 +104,7 @@ nomen enumeratio {
 } Monitum;
 
 hic_manens constans character* constans TEXTUS_MONITORUM[MONITA] = {
-    "No stones here yet. Trace one, and it will stand here",
+    "No stones yet. Each character you learn will stand here",
     "The stones you have found",
     "Click the stone to trace it again",
     "Press A to trace it again",
@@ -117,6 +117,8 @@ hic_manens constans character* constans TEXTUS_MONITORUM[MONITA] = {
 nomen enumeratio {
     CLAVES_AMBULANTIS = ZEPHYRUM,
     CLAVES_AMBULANTIS_BACULO,
+    CLAVES_VACUI,
+    CLAVES_VACUI_BACULO,
     CLAVES_DUCENTIS,
     CLAVES_DUCENTIS_BACULO,
     CLAVIUM
@@ -125,6 +127,8 @@ nomen enumeratio {
 hic_manens constans character* constans TEXTUS_CLAVIUM[CLAVIUM] = {
     "W A S D  walk      Space  trace      Esc  leave",
     "Stick  walk      A  trace      B  leave",
+    "W A S D  walk      Esc  leave",
+    "Stick  walk      B  leave",
     "R  again      Esc  step back",
     "X  again      B  step back"
 };
@@ -1550,7 +1554,9 @@ _monita_pingere (
         titulum_schirmi_pingere(&p->tituli, t, (f32)latitudo * 0.5f,
             (f32)altitudo * 0.045f, scala, c);
     }
-    claves = exercet ? (p->baculo ? CLAVES_DUCENTIS_BACULO
+    claves = p->hortus.notorum == ZEPHYRUM
+        ? (p->baculo ? CLAVES_VACUI_BACULO : CLAVES_VACUI)
+        : exercet ? (p->baculo ? CLAVES_DUCENTIS_BACULO
         : CLAVES_DUCENTIS) : (p->baculo ? CLAVES_AMBULANTIS_BACULO
         : CLAVES_AMBULANTIS);
     t = &p->claves[claves];

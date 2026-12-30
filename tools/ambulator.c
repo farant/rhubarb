@@ -4397,14 +4397,38 @@ _aliena_tradere (
         cursus->tempus_anni);
 }
 
-/* -verba "id,id" aut "all", -kana litterae aut "all": supra ea quae
- * lusor didicit */
+/* -kana litterae aut "all": supra ea quae lusor didicit, etiam sine
+ * castris (hortus lapidum) */
+interior vacuum
+_kana_addere (
+               Cursus* cursus,
+    constans Optiones* optiones)
+{
+    KanaScita scita;
+          i32 k;
+
+    memset(&scita, ZEPHYRUM, magnitudo(scita));
+    si (optiones->kana)
+    {
+        kana_textum_discere(&scita, chorda_ex_literis(optiones->kana,
+            cursus->piscina));
+    }
+    per (k = ZEPHYRUM; k < KANA_SIGNA; k++)
+    {
+        si (kana_scita(&scita, k))
+        {
+            (vacuum)eruditio_signum_discere(&cursus->eruditio_addita,
+                LINGUA_IAPONICA, k);
+        }
+    }
+}
+
+/* -verba "id,id" aut "all": supra ea quae lusor didicit */
 interior vacuum
 _eruditionem_addere (
                Cursus* cursus,
     constans Optiones* optiones)
 {
-       KanaScita  scita;
      DictaTabula* dicta = &cursus->sermo.dicta;
           chorda  malum;
              i32  k;
@@ -4421,20 +4445,6 @@ _eruditionem_addere (
         {
             (vacuum)eruditio_verbum_discere(&cursus->eruditio_addita,
                 LINGUA_IAPONICA, dicta->verba[k].id);
-        }
-    }
-    memset(&scita, ZEPHYRUM, magnitudo(scita));
-    si (optiones->kana)
-    {
-        kana_textum_discere(&scita, chorda_ex_literis(optiones->kana,
-            cursus->piscina));
-    }
-    per (k = ZEPHYRUM; k < KANA_SIGNA; k++)
-    {
-        si (kana_scita(&scita, k))
-        {
-            (vacuum)eruditio_signum_discere(&cursus->eruditio_addita,
-                LINGUA_IAPONICA, k);
         }
     }
 }
@@ -9123,6 +9133,7 @@ _possessiones_parare (
              character  ordinaria[M];
 
     possessiones_incipere(&cursus->possessiones);
+    _kana_addere(cursus, optiones);
     (vacuum)ambulator_artes_creare(&cursus->artium, cursus->piscina);
     si (via && optiones->electio == ZEPHYRUM)
     {
