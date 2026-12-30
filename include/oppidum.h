@@ -116,7 +116,7 @@ nomen structura {
 enumeratio {
     OPPIDUM_VIA = 0,
     OPPIDUM_SCALAE,
-    OPPIDUM_CARRARIA,
+    OPPIDUM_VIA_PORTAE,
     OPPIDUM_SEMITA
 };
 
@@ -135,8 +135,7 @@ nomen structura {
 
 enumeratio {
     OPPIDUM_MOENIA = 0,
-    OPPIDUM_PLUTEUS,      /* murus humilis ad marginem viae */
-    OPPIDUM_SUSTENTATIO   /* murus retinens areae */
+    OPPIDUM_PLUTEUS       /* murus humilis ad marginem viae */
 };
 
 /* murus rectus: linea media, imum et summum */

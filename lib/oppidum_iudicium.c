@@ -459,7 +459,7 @@ oppidum_iudicare (
     {
         constans OppidumTaenia* t = &o->taeniae[k];
 
-        si (t->genus == OPPIDUM_CARRARIA)
+        si (t->genus == OPPIDUM_VIA_PORTAE)
         {
             i = t->puncta * III / IV;
             _ambulare(&p, _cella((t->a_x[i] + t->b_x[i]) / II,

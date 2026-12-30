@@ -92,7 +92,7 @@ _v (
 }
 
 interior vacuum
-_quad (
+_quadrangulum (
         StatuaStructor* s,
                    s32  materia,
     StereometriaVector  a,
@@ -128,10 +128,10 @@ _prisma (
     {
         s32 n = (k + I) & III;
 
-        _quad(s, materia, _v(l[k], imum[k]), _v(l[n], imum[n]),
+        _quadrangulum(s, materia, _v(l[k], imum[k]), _v(l[n], imum[n]),
             _v(l[n], summum[n]), _v(l[k], summum[k]), medium);
     }
-    _quad(s, materia, _v(l[ZEPHYRUM], summum[ZEPHYRUM]), _v(l[I],
+    _quadrangulum(s, materia, _v(l[ZEPHYRUM], summum[ZEPHYRUM]), _v(l[I],
         summum[I]), _v(l[II], summum[II]), _v(l[III], summum[III]),
         medium);
 }
@@ -166,15 +166,15 @@ _trabs_loca (
 {
     f32 d  = _longitudo(a, b);
     f32 nx;
-    f32 nz_;
+    f32 n_z;
 
     d    = d > 0.001f ? d : 1.0f;
     nx   = -(b.z - a.z) / d * semi;
-    nz_  = (b.x - a.x) / d * semi;
-    l[ZEPHYRUM]  = _locus(a.x + nx, a.z + nz_);
-    l[I]         = _locus(b.x + nx, b.z + nz_);
-    l[II]        = _locus(b.x - nx, b.z - nz_);
-    l[III]       = _locus(a.x - nx, a.z - nz_);
+    n_z  = (b.x - a.x) / d * semi;
+    l[ZEPHYRUM]  = _locus(a.x + nx, a.z + n_z);
+    l[I]         = _locus(b.x + nx, b.z + n_z);
+    l[II]        = _locus(b.x - nx, b.z - n_z);
+    l[III]       = _locus(a.x - nx, a.z - n_z);
 }
 
 /* pinnae super trabem a ad b */
@@ -215,22 +215,22 @@ _foramen (
 {
     f32 d   = _longitudo(a, b);
     f32 nx  = -(b.z - a.z) / d;
-    f32 nz_ = (b.x - a.x) / d;
+    f32 n_z = (b.x - a.x) / d;
     Locus p;
     Locus q;
 
-    si ((intus.x - a.x) * nx + (intus.z - a.z) * nz_ > 0.0f)
+    si ((intus.x - a.x) * nx + (intus.z - a.z) * n_z > 0.0f)
     {
         nx   = -nx;
-        nz_  = -nz_;
+        n_z  = -n_z;
     }
     p     = _inter(a, b, medium - latitudo * 0.5f / d);
     q     = _inter(a, b, medium + latitudo * 0.5f / d);
     p.x  += nx * ANTE_PARIETEM;
-    p.z  += nz_ * ANTE_PARIETEM;
+    p.z  += n_z * ANTE_PARIETEM;
     q.x  += nx * ANTE_PARIETEM;
-    q.z  += nz_ * ANTE_PARIETEM;
-    _quad(s, COLOR_FORAMEN, _v(p, y0), _v(q, y0), _v(q, y1), _v(p, y1),
+    q.z  += n_z * ANTE_PARIETEM;
+    _quadrangulum(s, COLOR_FORAMEN, _v(p, y0), _v(q, y0), _v(q, y1), _v(p, y1),
         _v(intus, (y0 + y1) * 0.5f));
 }
 
@@ -342,7 +342,7 @@ _planum_tecti (
     }
     _prisma(s, materia, l, imum, summum);
     /* infra quoque: subgrunda a valle videtur */
-    _quad(s, materia, _v(l[ZEPHYRUM], imum[ZEPHYRUM]), _v(l[I],
+    _quadrangulum(s, materia, _v(l[ZEPHYRUM], imum[ZEPHYRUM]), _v(l[I],
         imum[I]), _v(l[II], imum[II]), _v(l[III], imum[III]),
         _v(l[ZEPHYRUM], summum[ZEPHYRUM] + 9.0f));
 }
@@ -407,7 +407,7 @@ _tectum (
     {
         _planum_tecti(s, tegulae, l[ZEPHYRUM], l[I], l[II], l[III],
             culmen, cornix, PROCEDENTIA, latera);
-        _quad(s, paries, _v(l[ZEPHYRUM], cornix), _v(l[I], cornix),
+        _quadrangulum(s, paries, _v(l[ZEPHYRUM], cornix), _v(l[I], cornix),
             _v(l[I], culmen), _v(l[ZEPHYRUM], culmen), _v(intus,
                 cornix));
         _fastigium(s, paries, l[ZEPHYRUM], l[III], l[ZEPHYRUM], cornix,
@@ -462,7 +462,7 @@ _fornicem (
         }
         _prisma(s, materia, l, imum, caput);
         /* fornix infra */
-        _quad(s, materia, _v(l[ZEPHYRUM], imum[ZEPHYRUM]), _v(l[I],
+        _quadrangulum(s, materia, _v(l[ZEPHYRUM], imum[ZEPHYRUM]), _v(l[I],
             imum[I]), _v(l[II], imum[II]), _v(l[III], imum[III]),
             _v(l[ZEPHYRUM], summum + 9.0f));
     }
@@ -653,7 +653,7 @@ _turrim (
     {
         s32 n = (k + I) & III;
 
-        _quad(p->pictura, COLOR_MOENIA, _v(l[k], cornix - cinctus
+        _quadrangulum(p->pictura, COLOR_MOENIA, _v(l[k], cornix - cinctus
             - foras * 1.6f), _v(l[n], cornix - cinctus - foras * 1.6f),
             _v(m[n], cornix - cinctus), _v(m[k], cornix - cinctus),
             _v(intus, cornix));
