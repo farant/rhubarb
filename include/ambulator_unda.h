@@ -53,6 +53,7 @@ nomen structura {
                 SonusBrevis  soni[AMBULATOR_UNDAE_SONI];
                         f32  fremitus_mora;
                   UndaSolum  solum;        /* genus sub unda */
+                        b32  exitus_tacet; /* bulla exitus tenetur */
 } AmbulatorUnda;
 
 /* quae vocans quoque gradu dat */
@@ -82,6 +83,28 @@ vacuum
 ambulator_undam_premere (
     AmbulatorUnda* a,
       MundusLusor* lusor);
+
+/*
+ * ambulator_undam_exitum_capere - bulla quae undam finit
+ *
+ * @tenta: nunc premitur; @nova: modo depressa est. Dum unda tenet,
+ * bulla eius est, et tacet donec solvatur: actio ordinaria (ictus)
+ * neque nunc neque post finem undae sequitur.
+ *
+ * Redde: VERUM si bulla capta est (vocans eam aliis non tradit)
+ */
+b32
+ambulator_undam_exitum_capere (
+    AmbulatorUnda* a,
+              b32  tenta,
+              b32  nova);
+
+/* tabella notitiam cepit: bulla ibi @tenta undam clausa tabella non
+ * finit */
+vacuum
+ambulator_undam_exitum_tacere (
+    AmbulatorUnda* a,
+              b32  tenta);
 
 /* persona ducta: ossa eius semel leguntur.  mutatur quotiens
  * statuae denuo leguntur (m->generatio_statuarum) */
