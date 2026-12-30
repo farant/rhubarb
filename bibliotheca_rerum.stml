@@ -30,6 +30,15 @@
        licentia="confirmanda: ut forma ipsa"
        redistributio="ignota"
        derivatio="cycli saltus, fugae, impressionis, ictuum trium, doloris, casus additi" exemplar="verum"/>
+  <res titulus="volans" genus="persona" collectio="assets__harena"
+       via="statuae/volans.glb"
+       mensura="193132"
+       sigillum="7d9de190be854b915f53c1e34fdc64ebd6f4f479b6229edc0e6d51614e0ec242"
+       fons="Retro Diffusion f99c2035-5e11-4d9f-89eb-566b29a924be"
+       auctor="ignota"
+       licentia="confirmanda: condiciones Retro Diffusion"
+       redistributio="ignota"
+       derivatio="nulla; partes per codicem moventur (aliger_statua.c)" exemplar="verum"/>
   <res titulus="sporeling" genus="persona" collectio="assets__harena"
        via="statuae/sporeling.glb"
        mensura="1000824"

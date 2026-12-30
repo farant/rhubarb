@@ -43,6 +43,7 @@
 #include "statua.h"
 #include "statua_pictura.h"
 #include "mundus_solum.h"
+#include "terrenum_petra.h"
 #include "terrenum.h"
 #include "gramen.h"
 #include "opifices.h"
@@ -75,6 +76,8 @@ nomen structura {
     i32 soli_pendentes;      /* tesserae in ordine operum, nondum
                               * vivae */
     i32 graminis_pendentes;  /* gramina in ordine operum */
+    i32 relicta;             /* opera tesserarum dimissarum quae adhuc
+                              * currunt: formas regionis legunt */
     i32 arbores_omissae;     /* ab initio: ut saxa_omissa */
     i32 arborum;     /* tesserarum vivarum, nunc: quot pingendae */
     i32 saxorum;     /* idem */
@@ -114,6 +117,28 @@ vacuum
 terrenum_tesserae_rupem_ponere (
                  TerrenumTesserae* t,
     constans TerrenumRupesMateria* rupes);
+
+/*
+ * terrenum_tesserae_petras_ponere - SCHISTUM in rupibus vestitis
+ * tesserarum POSTHAC structarum admittere (terrenum_petra.h)
+ *
+ * @petrae: copiatur; NIHIL: granitum ubique, ut initio
+ * @lamina, @fractura: superficies schisti (schistus_superficies.h);
+ *         structurae copiantur, imagines non. NIHIL: colores plani
+ *
+ * SAXA quae in schisto iacent (terrenum_tesserae_saxa_ponere) tabulae
+ * planae fiunt, singulae aut in acervulis: petra soluta eadem est ac
+ * rupes vicina.
+ *
+ * Solum praeruptum nudum tesserae cuius medium in schisto iacet
+ * fracturam induit, ne inter tabulas granitum appareat.
+ */
+vacuum
+terrenum_tesserae_petras_ponere (
+                 TerrenumTesserae* t,
+          constans TerrenumPetrae* petrae,
+    constans TerrenumRupesMateria* lamina,
+    constans TerrenumRupesMateria* fractura);
 
 /*
  * terrenum_tesserae_vestitum_ponere - rupes VESTITAE (terrenum_moles.h)
@@ -436,6 +461,16 @@ terrenum_tesserae_gramen_ponere (
          TerrenumTesserae* t,
      constans GramenMores* mores,
                       i32  radius);
+
+/* RADIUS PICTURAE vivo mutatur (I .. TERRENUM_TESSERAE_RADIUS_MAXIMUS,
+ * nec infra radium gressus): tesserae nimis remotae proximo curare
+ * abeunt, novae per vocatus struuntur. Gressus idem manet. Gramen ad
+ * radium novum coercetur; radio aucto terrenum_tesserae_gramen_ponere
+ * denuo vocandum. FALSUM: extra fines, nihil mutatur */
+b32
+terrenum_tesserae_radium_ponere (
+    TerrenumTesserae* t,
+                 i32  radius_picturae);
 
 /* gramina tesserarum vivarum ut locatae, ut
  * terrenum_tesserae_locatas; Redde: numerus scriptarum */

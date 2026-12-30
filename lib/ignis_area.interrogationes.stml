@@ -1,0 +1,9 @@
+<interrogationes unitas="ignis_area">
+
+  <interrogatio genus="quid">
+    <quaestio! (>how do I try the exploding barrels without the dungeon?
+    <responsum symbolum="ignis_aream_creare">In the demo yard: bin/ignis_specimen shows it in a window, and with
+      -mensura it runs without one.</responsum>
+  </interrogatio>
+
+</interrogationes>

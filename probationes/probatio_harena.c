@@ -4,6 +4,7 @@
 #include "latina.h"
 #include "constitutio.h"
 #include "constitutio_tabella.h"
+#include "delineare_mandata.h"
 #include "harena_acta.h"
 #include "telum.h"
 #include "harena_sonus.h"
@@ -202,6 +203,7 @@ _sectio_tabella (
     CREDO_FALSUM(constitutio_tabella_initiare(&t, tabula, "nemo"));
     CREDO_VERUM(constitutio_tabella_initiare(&t, tabula,
         "pugna harena"));
+    CREDO_VERUM(t.inscriptiones == NIHIL);
 
     CREDO_GRADUS("numerus integer: gradus, fines, ordinarius");
     CREDO_VERUM(_eligere(&t, "pugna.limax.vita"));
@@ -236,6 +238,35 @@ _sectio_tabella (
     CREDO_VERUM(constitutio_tabella_mutare(&t, I, I, c->piscina));
     (vacuum)constitutio_ligata_scribere(tabula, FALSUM);
     CREDO_VERUM(visus.candor != candor);
+
+    CREDO_GRADUS("verba lusoris pinguntur; acta nomen commune servant");
+    {
+        hic_manens constans TabellaInscriptio VERBA[] = {
+            { "harena.candor", "Flash", "no", "yes" }
+        };
+        TabulaPixelorum* ante  = tabula_pixelorum_creare_nuda(
+            c->piscina, CCCXX, CLXXX);
+        TabulaPixelorum* post  = tabula_pixelorum_creare_nuda(
+            c->piscina, CCCXX, CLXXX);
+        memoriae_index octeti  = (memoriae_index)CCCXX * CLXXX
+            * magnitudo(i32);
+
+        CREDO_NECESSE(ante && post);
+        tabula_pixelorum_vacare(ante, ZEPHYRUM);
+        tabula_pixelorum_vacare(post, ZEPHYRUM);
+        constitutio_tabella_pingere(&t, ante, XVIII, XIII, c->piscina);
+        constitutio_tabella_inscribere(&t, VERBA, I);
+        constitutio_tabella_pingere(&t, post, XVIII, XIII, c->piscina);
+        CREDO_VERUM(memcmp(ante->pixela, post->pixela, octeti)
+            != ZEPHYRUM);
+        constitutio_tabella_inscribere(&t, NIHIL, ZEPHYRUM);
+        tabula_pixelorum_vacare(post, ZEPHYRUM);
+        constitutio_tabella_pingere(&t, post, XVIII, XIII, c->piscina);
+        CREDO_VERUM(memcmp(ante->pixela, post->pixela, octeti)
+            == ZEPHYRUM);
+        CREDO_VERUM(strncmp(t.mutata, "harena.candor ", XIV)
+            == ZEPHYRUM);
+    }
 
     CREDO_GRADUS("saltus inter partes");
     CREDO_VERUM(_eligere(&t, "pugna.limax.vita"));

@@ -129,8 +129,10 @@ _scaenam_describere (
                      AmbulatorOfficina* o,
                GenitorScaenaDescriptio* d)
 {
-    constans GenitorTabella* t = &o->tabella;
+    GenitorTabella* t = &o->tabella;
 
+    genitor_scaena_plagula_fixa(o->plagula_valet ? &o->plagula : NIHIL,
+        t->genitor, t->fixa);
     si (o->plagula_valet)
     {
         genitor_scaena_plagula_applicare(&o->plagula, t->genitor,
@@ -285,6 +287,7 @@ _scaenam_aperire (
     _scaenam_solvere(o);
     o->scaenae_piscina  = piscina;
     o->scaena           = nova;
+    o->scaenarum++;
     o->scaenae_versio   = o->tabella.versio;
     /* latus tabulam gressus STABILEM et locum vacuum tenet: scaena
      * ipsa cum parametris mutatis denuo struitur */
@@ -782,6 +785,7 @@ _scaenam_denuo_struere (
     piscina_destruere(o->scaenae_piscina);
     o->scaenae_piscina  = piscina;
     o->scaena           = nova;
+    o->scaenarum++;
     _personam_liberare(o);
     _statum_scribere(o);
     redde VERUM;

@@ -1,0 +1,11 @@
+<interrogationes unitas="pictura_qualitas">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I try one rendering quality lever from the command line?
+    <responsum symbolum="pictura_qualitatem_legere">It reads the text of
+      the -qualitas option of the walker and the dungeon program, such
+      as scala=0.5,umbrae=1024,simplex; every word left out keeps the
+      full picture.</responsum>
+  </interrogatio>
+
+</interrogationes>

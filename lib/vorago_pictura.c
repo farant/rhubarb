@@ -5,11 +5,16 @@
 #include "stereometria.h"
 #include "vorago_oculus.h"
 #include "vorago_regio.h"
+#include "statua_structor.h"
 #include <math.h>
 #include <string.h>
 
 #define PASSUS    9.0f     /* radiantes per metrum */
 #define SUBSILIT  0.07f
+#define PI        3.14159265f
+/* umbra: circuli in solo, radii I */
+#define UMBRAE_LATERA    LXIV
+#define UMBRAE_ALTITUDO  0.06f    /* metra supra solum */
 
 
 nomen structura {
@@ -25,6 +30,7 @@ structura VoragoPictura {
                    Figura  herbae;
                    Figura  cinctura;
                    Figura  puteus;
+                   Figura  umbra;
 };
 
 interior StereometriaVector
@@ -55,6 +61,67 @@ _figuram_ponere (
     }
     statua_positura(statua, -I, 0.0f, figura->matrices);
     redde VERUM;
+}
+
+interior StereometriaVector
+_in_circulo (
+    i32 k,
+    f32 radius)
+{
+    f64 a = (f64)k * 2.0 * (f64)PI / (f64)UMBRAE_LATERA;
+
+    redde _v((f32)cos(a) * radius, 0.0f, (f32)sin(a) * radius);
+}
+
+/* circuli in medium densiores et tenuiores: infundibulum per quod
+ * solum videtur */
+interior Statua*
+_umbram_struere (
+    Piscina* piscina)
+{
+    hic_manens constans f32 CIRCULI[][II] = {
+        { 1.0f, 0.88f }, { 0.74f, 0.67f }, { 0.52f, 0.47f },
+        { 0.33f, 0.29f }, { 0.15f, 0.0f }
+    };
+        StatuaStructor* s      = statua_structor_creare(piscina);
+                Statua* statua;
+    StereometriaVector  infra  = _v(0.0f, -1.0f, 0.0f);
+                   s32  materia;
+                   i32  c;
+                   i32  k;
+
+    si (!s)
+    {
+        redde NIHIL;
+    }
+    materia = statua_structor_materia(s, 96.0f, 176.0f, 255.0f,
+        FALSUM);
+    per (c = ZEPHYRUM; c < (i32)(magnitudo(CIRCULI)
+        / magnitudo(CIRCULI[ZEPHYRUM])); c++)
+    {
+        per (k = ZEPHYRUM; k < UMBRAE_LATERA; k++)
+        {
+            StereometriaVector a = _in_circulo(k, CIRCULI[c][ZEPHYRUM]);
+            StereometriaVector b = _in_circulo(k + I,
+                CIRCULI[c][ZEPHYRUM]);
+            StereometriaVector d = _in_circulo(k + I, CIRCULI[c][I]);
+            StereometriaVector e = _in_circulo(k, CIRCULI[c][I]);
+
+            statua_structor_triangulum(s, materia, a, b, d, infra,
+                NIHIL);
+            si (CIRCULI[c][I] > 0.0f)
+            {
+                statua_structor_triangulum(s, materia, a, d, e, infra,
+                    NIHIL);
+            }
+        }
+    }
+    statua = statua_structor_finire(s);
+    per (k = ZEPHYRUM; statua && k < statua->materiarum; k++)
+    {
+        statua->materiae[k].emissiva = VERUM;
+    }
+    redde statua;
 }
 
 VoragoPictura*
@@ -88,7 +155,9 @@ vorago_pictura_creare (
         && (!regio.herbae || _figuram_ponere(piscina, regio.herbae,
             &p->herbae))
         && _figuram_ponere(piscina, regio.cinctura, &p->cinctura)
-        && _figuram_ponere(piscina, regio.puteus, &p->puteus);
+        && _figuram_ponere(piscina, regio.puteus, &p->puteus)
+        && _figuram_ponere(piscina, _umbram_struere(piscina),
+            &p->umbra);
     redde bene ? p : NIHIL;
 }
 
@@ -177,6 +246,18 @@ _rem_locare (
         ? &p->alterae[r->forma] : &p->formae[r->forma], m);
 }
 
+vacuum
+vorago_pictura_rem_locare (
+    constans VoragoPictura* p,
+             StatuaLocatae* index,
+                       i32  res,
+     constans CorporaSitus* prior,
+     constans CorporaSitus* nunc,
+                       f32  pars)
+{
+    _rem_locare(p, index, res, prior, nunc, NIHIL, pars);
+}
+
 StatuaOculus
 vorago_pictura_oculus (
     constans VoragoLudus* ludus,
@@ -210,19 +291,23 @@ _lux (
 
 b32
 vorago_pictura_pingere (
-           VoragoPictura* p,
-           StatuaLocatae* index,
-           StatuaPictrix* sp,
-    constans VoragoLudus* ludus,
-    constans VoragoVisus* prior,
-                     f32  pars,
-                     i32  latitudo,
-                     i32  altitudo,
-     StatuaPictrixNumeri* numeri)
+                VoragoPictura* p,
+                StatuaLocatae* index,
+                StatuaPictrix* sp,
+         constans VoragoLudus* ludus,
+         constans VoragoVisus* prior,
+                          f32  pars,
+    constans VoragoUmbraLocus* umbra,
+                          f32  lapsus,
+                          i32  latitudo,
+                          i32  altitudo,
+          StatuaPictrixNumeri* numeri)
 {
         StatuaOculus oculus;
          VoragoVisus nunc;
     StatuaPictrixLux lux;
+    VoragoUmbraLocus cedens;
+                 b32 adest = FALSUM;
                  f32 x;
                  f32 z;
                  f32 radius;
@@ -244,6 +329,18 @@ vorago_pictura_pingere (
     _figuram_locare(index, &p->cinctura, stereometria_identitas());
     _figuram_locare(index, &p->puteus, fauces_putei_situs(x, 0.0f, z,
         radius));
+    si (umbra)
+    {
+        cedens  = *umbra;
+        adest   = vorago_umbra_cedere(&cedens, x, z, radius);
+    }
+    si (adest)
+    {
+        _figuram_locare(index, &p->umbra, stereometria_ex_trs(
+            _v(cedens.x, UMBRAE_ALTITUDO, cedens.z),
+            stereometria_quaternio_identitas(),
+            _v(cedens.radius, 1.0f, cedens.radius)));
+    }
     per (k = ZEPHYRUM; k < p->campus->numerus; k++)
     {
         si (   nunc.situs[k].positio.y > -8.0f * radius
@@ -258,6 +355,10 @@ vorago_pictura_pingere (
     }
 
     oculus  = vorago_pictura_oculus(ludus, prior, pars);
+    si (lapsus > 0.0f)
+    {
+        oculus = vorago_oculus_cadens(&oculus, x, z, radius, lapsus);
+    }
     lux     = _lux(distantia, x, z, radius);
     redde statua_locatae_parare(index, sp) == ZEPHYRUM
         && statua_locatae_scaenam_pingere(index, sp, &oculus, ZEPHYRUM,

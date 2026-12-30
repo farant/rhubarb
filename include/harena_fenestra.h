@@ -73,7 +73,8 @@ harena_fenestra_aperire (
                    i32  latitudo,
                    i32  altitudo,
                    b32  occulta,
-                   b32  initus);
+                   b32  initus,
+                   i32  charta);     /* PictrixOptiones.charta */
 
 /* tabula ligaminum sola: ludus alius fenestram suam habet */
 b32

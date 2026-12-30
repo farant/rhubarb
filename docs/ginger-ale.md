@@ -134,6 +134,7 @@ under the words a player has found and sounds over the letters learned.
 | `statua_structor` | Builds a model from triangles, boxes and other shapes in code. | `statua_structor_capsa(s, materia, imum, mensura)` |
 | `statua_mensura` | Measures a model, scales it to a height and finds an animation by name. | `statua_cyclum_invenire(statua, "run", NIHIL)` |
 | `statua_iunctio` | Joins several models into one. | `statua_coniungere(basis, addendae, n, piscina)` |
+| `statua_copia` | Copies a finished model into one compact block, so the memory its builder used can be freed. | `statua_copiare(statua, communia, n, piscina)` |
 | `statua_locatae` | The list of everything to draw this frame. | `statua_locatae_addere(l, &locata)` |
 | `statua_pictrix` | Draws placed models with the graphics card: light, shadows, sky, fog, water. | `statua_pictrix_creare(piscina, pictrix, pictiones)` |
 | `statua_pictrix_umbratores` | The shader text for models. Generated. | `UMBRATOR_PLANUS_HLSL` |
@@ -265,6 +266,29 @@ A character in a level.
 | `unda_scintillae` | The charge made visible: glowing shards circle the rider, more and closer as the charge grows, with a golden ring when it is full. | `unda_scintillas_gradui(s, &u, x, y, z, altitudo, dt)` |
 | `unda_positura` | The surfing pose for any character: sideways, knees bent, arms out, with a throw and a landing. | `unda_posituram_locare(p, &u, &locata)` |
 
+### `aliger`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `aliger` | How a pedal-powered flapping machine flies and rolls: diving gains speed, climbing spends it, pedalling beats the wings and climbs for as long as you like. Tree crowns push it aside. Numbers only, no picture. | `aliger_gradi(&a, &campus, &voluntas, dt)` |
+| `aliger_constitutio` | Its settings (`aliger.*`) in the settings table. | `aliger_constitutio_instituere(tabula, &mores, &causa)` |
+| `aliger_lusor` | Puts the player's character on the machine: getting on and off, the stick, the camera. Works in any game built on `mundus_lusor`. | `aliger_lusor_evocare(&u, &l)`, `aliger_lusor_curare(&u, &l, dt)` |
+| `aliger_statua` | Moves the parts of the machine's model: wings, wires, pedals, wheels, handlebar, tail. | `aliger_statuam_locare(p, &aliger, y, &locata)` |
+| `aliger_vocatio` | Brings the empty machine to its owner from behind: it rolls where the ground allows, and flies in where it does not. | `aliger_vocationem_incipere(&v, &a, stat, &campus, x, y, z, facies, unde)` |
+| `arborum_comae` | Turns tree models into soft bodies, measured from their own shape, so something flying brushes off the leaves. Low shrubs are ignored. | `arborum_comae_colligere(&c, locatae, n, x, z)`, `arborum_comae_tangere(&c, x, y, z, radius, &normalis, &altum)` |
+| `sessor_positura` | Seats any character on any vehicle: hips on the saddle, feet on the pedals, hands on the handlebar. | `sessor_posituram_locare(p, &sedes, facies, &locata)` |
+
+### `muri`
+
+Stone walls that fall into ruin. They know nothing of castles.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `muri` | One wall, stone by stone, and how it falls down over the ages. | `muri_struere(piscina, &consilium, &praecepta, altitudo, datum)` |
+| `muri_statua` | Turns a ruined wall into a model. | `muri_statua_murum_longinquum_addere(s, materia, murus, &facies)` |
+| `muri_materia` | The stone and brick textures. | `muri_materia_generare(piscina, petra, tegula, semen, &materia)` |
+| `muri_aureum` | Reads the reference walls that the tests compare with. | `muri_aureum_legere(piscina, via, &aureum)` |
+
 ### `orbis`
 
 | Module | What it is for | Start with |
@@ -281,6 +305,7 @@ A character in a level.
 | `terrenum` | Generated ground from a seed: height, material and colour at any point. | `terrenum_regio(semen, plaga)` |
 | `terrenum_longinqua` | The far land around the near tiles, in less detail. | `terrenum_longinqua_creare(&regio, radius, piscina)` |
 | `terrenum_moles` | Solid rock faces on steep ground. | `terrenum_molem_struere(&regio, x0, z0, latus, &forma, piscina, &exitus)` |
+| `terrenum_petra` | Which rock is at a place, schist or granite. Plants and water can ask it too. | `terrenum_petrae_confinium(&petrae, punctum)` |
 | `terrenum_statua` | A piece of ground as a model. | `terrenum_statuam_struere(&regio, x0, z0, latus, passus, piscina)` |
 | `terrenum_tesserae` | Endless ground: builds tiles near a point and drops distant ones. | `terrenum_tesserae_creare(&regio, pictura, gressus, piscina)` |
 | `terrenum_vivum` | Keeps near tiles, far land and horizon ready around a moving player. | `terrenum_vivum_parare(&v, &regio, radius)` |
@@ -290,6 +315,13 @@ A character in a level.
 | Module | What it is for | Start with |
 |---|---|---|
 | `orbis_terrenum` | Lets the coarse world shape the generated ground: height, lakes, rivers and biomes. | `orbis_terrenum_parare(piscina, &mundus, latus, &regio, &vitium)` |
+
+### `pictura_qualitas`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `pictura_qualitas` | Reads one line of words into rendering quality: picture scale, shadow size, texture size and so on. For the tools' `-qualitas`. | `pictura_qualitatem_legere(textus, &qualitas)` |
+| `pictura_constitutio` | The "Potato" picture as one shared setting, off by default: a simpler picture for slow machines, same game. | `pictura_constitutio_instituere(tabula, &mores, &causa)` |
 
 ### `gramen`
 
@@ -359,6 +391,7 @@ it full).
 | Module | What it is for | Start with |
 |---|---|---|
 | `aspergo` | Mist and droplets at waterfalls. | `aspergo_curare(&a, x, z, ventus, ms)` |
+| `statua_fluentum` | Reads the flowing water of placed models as river water plus mist sources. | `statua_fluentum_legere(piscina, locatae, numerus)` |
 
 ### `pulvis`
 
@@ -609,12 +642,17 @@ Models made by code from a few parameters, a seed and a season.
 | `genitor_electum` | One saved favourite: parameters and seed as a file. | `genitor_electum_legere(&index, textus, piscina, &electum, causa)` |
 | `genitor_frutex` | Blueberry shrubs, from a low heath mat to a tall bush. | `genitor_vaccinium()` |
 | `genitor_granitum` | A block that shows the granite surface. | `genitor_granitum()` |
+| `genitor_cataracta_schisti` | A stream falling over stepped schist ledges, with still water in the pools. | `genitor_cataracta_schisti()` |
+| `genitor_iugum_schisti` | A lopsided schist ridge: a smooth ramp on one side, broken ledges on the other. | `genitor_iugum_schisti()` |
 | `genitor_lapis` | A block that shows a generated stone texture. | `genitor_lapis()` |
 | `genitor_lectio` | Reads generator parameters from a file, strictly. | `genitor_lectio_parametra(causa, nodus, g, &petitio, dispersiones, fixa, FALSUM)` |
 | `genitor_moles` | Adds the plain block that the two block generators use. | `genitor_moles_addere(s, materia, latitudo, altitudo, crassitudo, tegula)` |
+| `genitor_pinnae_schisti` | Schist fins: thin walls of rock standing in a row. | `genitor_pinnae_schisti()` |
+| `genitor_rupes_schisti` | A schist cliff with fallen slabs at its foot; one setting picks how the sheets lean. | `genitor_rupes_schisti()` |
 | `genitor_saxum` | Granite boulders. | `genitor_saxum()` |
 | `genitor_scaena` | A small test place with generated things standing in it. | `genitor_scaena_struere(&descriptio, piscina)` |
 | `genitor_scaena_plagula` | Reads such a test place from a file. | `genitor_scaena_plagula_legere(&index, textus, piscina, quaesitor, ctx, &plagula)` |
+| `genitor_schistus` | A schist outcrop: thin sheets that all tilt one way. | `genitor_schistus()` |
 | `genitor_scopulus` | Granite outcrops made of separate blocks. | `genitor_scopulus()` |
 | `genitor_tentorium` | Tents in five shapes: ridge, cone, pavilion, market stall, hooped; varied by seed. | `genitor_tentorium_variare(semen, -1, &petitio)` |
 
@@ -626,6 +664,16 @@ Models made by code from a few parameters, a seed and a season.
 | `granitum_campus` | The mineral grains inside the rock, at any point in space. | `granitum_campus_parare(valores, semen, texellum, strata, &campus)` |
 | `granitum_iuncturae` | Where the rock is cracked into blocks. | `granitum_iuncturae_parare(valores, semen, &iuncturae)` |
 | `granitum_superficies` | A granite texture for flat surfaces. | `granitum_superficies_generare(&petitio, piscina, &textura)` |
+
+### `schistus`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `schistus` | The tilt, sheets and cracks that all schist things share. | `schistus_campum_parare(valores, &campus)` |
+| `schistus_moles` | Carves a body of schist out of whole slabs; the caller says where the body is. | `schistus_molem_sculpere(&m, labor, &anguli, &triangula)` |
+| `schistus_petra` | What every schist generator shares: rock axes, gentle waves, and putting the surface on. | `schistus_petram_parare(valores, semen, &petra)` |
+| `schistus_ruina` | A pile of fallen flat slabs at the foot of a wall. | `schistus_ruinam_struere(&ruina, &vestis, structor)` |
+| `schistus_superficies` | The two schist textures: pale sheet faces, dark striped edges. | `schistus_superficies_generare(&petitio, piscina, &textura)` |
 
 ### `solidum`
 
@@ -687,6 +735,11 @@ start gives the same bits on every machine and with any number of threads.
 For a world of small or thin things (coins, plates, cups) create it with
 `corpora_mores_minuti()` instead of `NIHIL`: stacks then keep their height,
 for about twice the step time.
+
+A heap has far more contacts than things that stand about. Give its world
+room for them (`capacitas.tactus`, about 32 for each solid part)
+and look at `paria_omissa` in `corpora_numeri`: it counts contacts that
+were left out, and nothing else tells you.
 
 `bin/corpora_specimen` draws two shapes and their contacts to a PNG. With
 `-scaena acervus -series build/pile` it runs a whole world and saves eight
@@ -823,12 +876,9 @@ Ruined castles.
 |---|---|---|
 | `castella` | Plans one ruined castle: where it stands, its ground and its walls. | `castella_struere(piscina, &praecepta)` |
 | `castella_herbae` | Turf, ferns, climbers and shrubs on the ruins. | `castella_herbae_struere(piscina, castellum, aetas, semen, &numeri)` |
-| `castella_materia` | The stone and brick textures. | `castella_materia_generare(piscina, petra, tegula, semen, &materia)` |
 | `castella_situs` | Decides where castles stand in endless ground. | `castella_situs_quaerere(&regio, &praecepta, cella_x, cella_z, &situs)` |
-| `castella_statua` | Turns a ruined wall into a model. | `castella_statua_murum_longinquum_addere(s, materia, murus, &facies)` |
+| `castella_loca` | Gives the castles around a spot from the seed, so cave and camp places never depend on which castles are loaded. | `castella_loca_regio(loca, x0, z0, x1, z1)` |
 | `castella_terra` | Sets a castle into generated ground. | `castella_terra_ponere(piscina, &praecepta, &regio, x, z)` |
-| `muri` | One wall, stone by stone, and how it falls down over the ages. | `muri_creare(piscina, loci, ordines)` |
-| `muri_aureum` | Reads the reference walls that the tests compare with. | `muri_aureum_legere(piscina, via, &aureum)` |
 | `genitor_turris` | A generator for a single ruined tower. | `genitor_turris()` |
 
 ### `castra`
@@ -861,6 +911,7 @@ The walker itself.
 | `ambulator_castra` | The merchant camps near the walking player: a tent of its own shape for each, the badger, fire and crate, three tables with wares to buy, and boxes that stop the walker. | `ambulator_castra_curare(&a, &regio, x, z)` each frame, then `ambulator_castra_locare(&a, index)` |
 | `ambulator_stelae` | The carved stones near the walking player: mossy or lit, solid, and the tracing game at one of them while the world stands still. | `ambulator_stelae_curare(&a, &regio, &castra, x, z)` and `ambulator_stelae_agere(&a, &notae, &eruditio, x, z, ms)` each frame |
 | `ambulator_corvi` | A flock of crows over every dungeon entrance and nowhere else, up to 700 units away, so that an entrance is found by looking at the sky. | `ambulator_corvi_curare(&a, &regio, &antra.antra, x, z, puncta)`, `ambulator_corvi_gradui(&a, &mores, x, z, hora, secundae)`, then `ambulator_corvi_locare` |
+| `ambulator_dies` | The time of day, season and day that each saved character keeps, and how fast days go by. | `ambulator_diem_scribere(&p.tempus, &dies)`, `ambulator_diem_legere(&p.tempus, &dies)` |
 | `ambulator_hypogeum` | The whole dungeon game inside the walker: give it keys and time, draw it instead of the world, until it says the player is outside again. | `ambulator_hypogeum_intrare(h, os->semen, player)` |
 | `ambulator_constitutio` | The walker's settings table, with its plugins and edits. | `ambulator_constitutionem_creare(&a, &optiones, piscina, &vitia)` |
 | `ambulator_silva` | The walker's own list of tree species: sizes, seasons, where each one grows. | `ambulator_regio(semen, plaga)` |
@@ -871,7 +922,8 @@ The walker itself.
 | `ambulator_pugna` | Slimes and combat in the walker: who moves the character when, slime homes, hearts, getting up again. | `ambulator_pugna_curare(&a, &lusor, &quadrum)` |
 | `ambulator_visor` | The ranged weapon under the open sky: taking it out, the camera over the shoulder, what the middle of the screen aims at, and shots that fly there. | `ambulator_visor_curare(&v, &mores, &lusor, &pugna, may, seconds)` each frame, `ambulator_visor_gradui(&v, &q, &pugna, PUGNA_DT)` in each fight step |
 | `ambulator_visor_pictura` | Draws those shots, their sparks, the crosshair, the ammunition and the held weapon. | `ambulator_visor_signum_pingere(&v, md, x, y, w, h)` |
-| `ambulator_unda` | Earth surfing in the walker: ground kind, dust, sounds, slimes thrown aside. | `ambulator_undam_curare(&a, &lusor, &q)` |
+| `ambulator_aliger` | The flying machine in the walker: generated ground, the model, sounds. | `ambulator_aligerum_vocare(&a, &lusor)`, `ambulator_aligerum_agere(&a, &lusor)`, `ambulator_aligerum_curare(&a, &lusor, &mores, dt)` |
+| `ambulator_unda` | Earth surfing in the walker: ground kind, dust, sounds, slimes thrown aside, B to get off. | `ambulator_undam_curare(&a, &lusor, &q)` |
 | `ambulator_pugna_pictura` | Draws the slimes, swings, sparks and hearts, and poses the character while it fights. | `ambulator_pugna_pictura_creare(piscina, limax)` |
 | `ambulator_pugna_sonus` | A sound for each combat event, through the walker's ambient sound. | `ambulator_pugna_sonum_gradui(&s, &ambiens, &pugna)` |
 | `genitor_index` | The menu of projects in that workshop. | `genitor_index_addere(&index, textus)` |
@@ -1009,9 +1061,11 @@ down, so `-solum 7` is the battlefield.
 ### `vorago`
 
 A small game about rigid bodies: a hole in the ground is steered under
-things and grows with what falls in. It has five levels (meadow, orchard,
-sheepfold, market, quarry), chosen with keys, gamepad or a click, and
-keeps the best times. It cannot be lost.
+things and grows with what falls in. It has seven levels (meadow, orchard,
+sheepfold, market, quarry, tower, castle), chosen with keys, gamepad or a click, and
+keeps the best times. The best run is shown as a ghost, and at the end
+everything swallowed falls into a heap in a cavern. It cannot be lost.
+Its sounds are made by the code; there are no sound files.
 
 | Module | What it is for | Start with |
 |---|---|---|
@@ -1022,18 +1076,24 @@ keeps the best times. It cannot be lost.
 | `vorago_formae` | The things a hole can swallow, by name: their solid shape and their model. | `vorago_formam_struere("saxum_3", &forma, piscina)` |
 | `vorago_structurae` | The things that are more than one block: trees, baskets, carts. One table row each. | `vorago_structuram_struere("malus", &forma, piscina)` |
 | `vorago_mensurae` | The smallest hole a shape fits through, and whether a level can always be finished. | `vorago_campum_iudicare(&ludus, &iudicium)` |
+| `vorago_murus` | A wall or a round tower of the wall kit (`muri`) whose stones the hole can swallow. It says which stones lose their support when the hole passes under it. | `vorago_murum_struere(&praecepta, &murus, piscina)`, `vorago_murum_subruere(&murus, status, x, z, radius)` |
 | `vorago_grex` | Sheep that graze, wander and run from the hole, and become ordinary tumbling bodies when the ground goes. | `vorago_grex_gradi(&grex, &campus, mundus, corpora, cibi, &fauces, dt)` |
 | `vorago_regio` | What is around a level and never touched: ground, grass, trees, walls. One table row per look. | `vorago_regionem_struere(&campus, &regio, piscina)` |
 | `vorago_dux` | A player that plays itself, to prove the level can be finished. | `vorago_dux_voluntas(&dux, &ludus)` |
 | `vorago_acta` | Records and replays the player's steering and throws. | `vorago_acta_addere(&acta, &voluntas)` |
-| `vorago_pictura` | Draws the meadow, the hole and its shaft. | `vorago_pictura_pingere(pictura, index, sp, &ludus, &prior, pars, latitudo, altitudo, NIHIL)` |
-| `vorago_oculus` | The camera that looks at the meadow. | `vorago_oculus(&mores, x, z, distantia)` |
+| `vorago_umbra` | The ghost: replays the recording of the best run in a game of its own and keeps only the path of the hole. Its rings shrink when they come near the player's own hole, so they never cover it. A recording of another level or version is recognised and never shown. | `vorago_umbra_parare(&umbra, gradus)` |
+| `vorago_caverna` | The pile after a level: a second world into which everything swallowed falls, in the same order. | `vorago_caverna_creare(&caverna, &ludus, piscina)`, `vorago_caverna_gradi(&caverna, NIHIL)` |
+| `vorago_caverna_pictura` | Draws the cavern and the pile. | `vorago_caverna_pingere(p, index, sp, &caverna, &prior, pars, latitudo, altitudo, NIHIL)` |
+| `vorago_pictura` | Draws the level, the hole and its shaft, and the ghost. | `vorago_pictura_pingere(pictura, index, sp, &ludus, &prior, pars, &umbra, lapsus, latitudo, altitudo, NIHIL)` |
+| `vorago_oculus` | The camera that looks at the level, falls through the hole and looks at the pile. | `vorago_oculus(&mores, x, z, distantia)` |
 | `vorago_sagitta` | An arrow at the edge of the screen to the last things, when none is in view. | `vorago_sagittam_quaerere(&ludus, &oculus, latitudo, altitudo, &area, &sagitta)` |
 | `vorago_fenestra` | The window and which key does what. | `vorago_fenestra_aperire(&f, piscina, "Vorago", latitudo, altitudo, FALSUM, VERUM)` |
-| `vorago_tabella` | The large buttons for choosing a level, pausing and going on: the same for a finger, the mouse, keys and gamepad. | `vorago_tabellam_electionis(&tabella, tituli, optima, numerus, campus)` |
-| `vorago_tempora` | Best time per level, kept in a saved game. | `vorago_tempora_addere(&tempora, campus, gradus, hora, &servatum)` |
+| `vorago_tabella` | The large buttons for choosing a level, pausing, ghost, sound and going on: the same for a finger, the mouse, keys and gamepad. | `vorago_tabellam_electionis(&tabella, tituli, optima, numerus, campus)` |
+| `vorago_tempora` | Best time per level, the recording of the best run, and the ghost and sound settings, kept in a saved game. | `vorago_tempora_addere(&tempora, campus, gradus, hora, acta, &servatum)` |
+| `vorago_soni` | Which sounds a step of the game makes, how loud and from which side, and the sounds themselves, made from numbers. Opens no sound device. | `vorago_soni_ludi(&auris, &ludus, iussa)` |
+| `vorago_sonus` | Plays them. Without a sound device the game goes on silently. | `vorago_sonum_aperire(&sonus, piscina, VORAGO_SONI_ORDINARIUM)` |
 | `tools/vorago` | The program: its options and loop. | `bin/vorago -dux` |
-| `tools/vorago_specimen` | Checks levels without a window: smallest holes, whether each can be finished, time per step. | `bin/vorago_specimen campus pomarium` |
+| `tools/vorago_specimen` | Checks levels without a window: smallest holes, whether each can be finished, time per step, length and loudness of the sounds. | `bin/vorago_specimen campus pomarium` |
 
 ### `mundi_vestigia`
 

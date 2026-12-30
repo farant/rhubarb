@@ -199,11 +199,42 @@ _sectio_gradus_aequi (
     CREDO_F32_PROXIMUS(gradus_aequi_pars(&g), 0.0f, 0.0f);
 }
 
+interior vacuum
+_sectio_cauda (
+    CredoContextus* c)
+{
+    QuadrorumCauda cauda;
+               s64 nunc = M;
+               i32 k;
+
+    (vacuum)c;
+    memset(&cauda, ZEPHYRUM, magnitudo(cauda));
+    CREDO_GRADUS("vacua aut finis unus: nullum medium");
+    CREDO_VERUM(quadrorum_cauda_medium(&cauda) == 0.0);
+    quadrorum_caudam_addere(&cauda, nunc);
+    CREDO_VERUM(quadrorum_cauda_medium(&cauda) == 0.0);
+
+    CREDO_GRADUS("pauca: medium omnium");
+    quadrorum_caudam_addere(&cauda, nunc + X);
+    quadrorum_caudam_addere(&cauda, nunc + XL);
+    CREDO_VERUM(quadrorum_cauda_medium(&cauda) == 20.0);
+
+    CREDO_GRADUS("multa: tarda prima obliviscuntur");
+    nunc += XL;
+    per (k = ZEPHYRUM; k < CCL; k++)
+    {
+        nunc += III;
+        quadrorum_caudam_addere(&cauda, nunc);
+    }
+    CREDO_VERUM(quadrorum_cauda_medium(&cauda) == 3.0);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "verum", _sectio_verum, _horam_reponere, NIHIL, NIHIL, NIHIL },
     { "fixum", _sectio_fixum, _horam_reponere, NIHIL, NIHIL, NIHIL },
     { "fictum", _sectio_fictum, _horam_reponere, NIHIL, NIHIL, NIHIL },
     { "census", _sectio_census, _horam_reponere, NIHIL, NIHIL, NIHIL },
+    { "cauda", _sectio_cauda, NIHIL, NIHIL, NIHIL, NIHIL },
     { "gradus aequi", _sectio_gradus_aequi, NIHIL, NIHIL, NIHIL,
         NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }

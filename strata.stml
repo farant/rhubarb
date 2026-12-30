@@ -49,7 +49,7 @@
                      eventus eventus_cauda fasti mandatum"/>
     <familia titulus="soni"
              descriptio="sonitus et tibia a musica quoque adhibentur (cantor, carmen, tintinnabulum)"
-             moduli="sonus sonus_wav sonitus tibia"/>
+             moduli="sonus sonus_wav sonitus sonoritas tibia"/>
   </stratum>
 
   <stratum titulus="nucleus" conspectus="docs/ginger-ale.md"
@@ -73,7 +73,7 @@
                      kana dictum dicta_tabula eruditio bulla loquela"/>
     <familia titulus="statua"
              moduli="statua statua_pictura statua_glb statua_glb_scriptor
-                     statua_structor statua_mensura statua_iunctio statua_locatae statua_pictrix
+                     statua_structor statua_mensura statua_iunctio statua_copia statua_locatae statua_pictrix
                      statua_pictrix_umbratores stereometria"/>
     <familia titulus="particulae" moduli="particulae"/>
     <familia titulus="auditus" moduli="mixtura auditus"/>
@@ -109,20 +109,29 @@
              descriptio="persona in unda terrae vehitur"
              moduli="unda_lusor unda_lusor_constitutio unda_pictura unda_positura
                       unda_scintillae"/>
+    <familia titulus="aliger" utitur="mundus"
+             descriptio="persona machina alata pedibus acta volat"
+             moduli="aliger aliger_constitutio aliger_lusor aliger_statua aliger_vocatio sessor_positura
+                      arborum_comae"/>
+    <familia titulus="muri" moduli="muri muri_aureum muri_materia muri_statua"
+             descriptio="murus lapideus per cellulas: ruina per aetates, statua, texturae; castellum nescit"
+             utitur="fixus superficies textura_genita"/>
     <familia titulus="orbis" moduli="orbis orbis_alveus orbis_flumen orbis_taenia" utitur="fixus"
              descriptio="strata lata mundi generati (project-specs/orbis-spec.md): elevatio, terra et mare, altitudo lata"/>
     <familia titulus="terrenum"
-             moduli="terrenum terrenum_longinqua terrenum_moles terrenum_statua
-                     terrenum_tesserae terrenum_vivum"
-             utitur="fixus gramen granitum polyhedrum solidum"/>
+             moduli="terrenum terrenum_longinqua terrenum_moles terrenum_petra
+                     terrenum_statua terrenum_tesserae terrenum_vivum"
+             utitur="fixus gramen granitum polyhedrum schistus solidum"/>
     <familia titulus="orbis_terrenum" moduli="orbis_terrenum"
              descriptio="mundus latus terram generatam regit"
              utitur="orbis terrenum"/>
     <familia titulus="gramen" moduli="gramen" utitur="terrenum"/>
+    <familia titulus="pictura_qualitas" moduli="pictura_qualitas pictura_constitutio"
+             descriptio="quantum operae pictura poscat: optio lineae et pictura simplex tabulae communis"/>
     <familia titulus="acies" moduli="acies_visus acies_visus_constitutio"
              descriptio="acies visus circa personam: quid acutum maneat"/>
     <familia titulus="arboretum" moduli="arboretum" utitur="genitor terrenum"/>
-    <familia titulus="aspergo" moduli="aspergo"/>
+    <familia titulus="aspergo" moduli="aspergo statua_fluentum"/>
     <familia titulus="aura" moduli="aura aura_constitutio aura_lux"/>
     <familia titulus="cadentia" moduli="cadentia cadentia_constitutio cadentia_viva"/>
     <familia titulus="diurnum" moduli="diurnum"/>
@@ -191,15 +200,20 @@
     <familia titulus="genitor"
              moduli="genitor genitores genitores_ordinarii genitor_acer genitor_betula genitor_cautes
                      genitor_conifera genitor_culmus genitor_electa genitor_electum
-                     genitor_frutex genitor_granitum genitor_lapis genitor_lectio genitor_moles
+                     genitor_frutex genitor_granitum genitor_cataracta_schisti genitor_iugum_schisti genitor_lapis genitor_lectio genitor_moles
+                     genitor_pinnae_schisti genitor_rupes_schisti
                      genitor_saxum genitor_scaena genitor_scaena_plagula
-                     genitor_scopulus genitor_tentorium"
-             utitur="fixus granitum polyhedrum solidum superficies
+                     genitor_schistus genitor_scopulus genitor_tentorium"
+             utitur="fixus granitum polyhedrum schistus solidum superficies
                      textura_genita"/>
     <familia titulus="granitum"
              moduli="granitum granitum_campus granitum_iuncturae
                      granitum_superficies"
              utitur="fixus genitor polyhedrum superficies textura_genita"/>
+    <familia titulus="schistus" moduli="schistus schistus_moles schistus_petra schistus_ruina
+                     schistus_superficies"
+             descriptio="schistus: laminae quae omnes eodem inclinantur"
+             utitur="fixus genitor polyhedrum solidum superficies textura_genita"/>
     <familia titulus="solidum" moduli="solidum" utitur="fixus polyhedrum"/>
     <familia titulus="polyhedrum" moduli="polyhedrum"/>
     <familia titulus="vehiculum"
@@ -248,9 +262,8 @@
 
   <stratum titulus="ludus" conspectus="docs/ginger-ale.md" descriptio="ambulator: ludus unus et quae eius sola sunt">
     <familia titulus="castella"
-             moduli="castella castella_herbae castella_materia castella_situs
-                     castella_statua castella_terra muri muri_aureum
-                     genitor_turris"/>
+             moduli="castella castella_herbae castella_loca castella_situs castella_terra
+                      genitor_turris"/>
     <familia titulus="castra" moduli="castra"
              descriptio="ubi mercatores vagi tentoria ponant, ex semine"/>
     <familia titulus="stelae" moduli="stelae"
@@ -288,18 +301,21 @@
              plagulae="tools/harena.c"/>
     <familia titulus="vorago"
              descriptio="ludus quartus: foramen res devorat, campis ex plagulis; ambulatorem et saltatorem nescit"
-             moduli="vorago_acta vorago_campi vorago_campus vorago_dux vorago_fenestra
-                     vorago_formae vorago_grex vorago_ludus vorago_mensurae vorago_mores
+             moduli="vorago_acta vorago_campi vorago_campus vorago_caverna
+                     vorago_caverna_pictura vorago_dux vorago_fenestra
+                     vorago_formae vorago_grex vorago_ludus vorago_mensurae vorago_mores vorago_murus
                      vorago_oculus vorago_pictura vorago_regio
-                     vorago_sagitta vorago_structurae vorago_tabella vorago_tempora"
+                     vorago_sagitta vorago_soni vorago_sonus
+                     vorago_structurae vorago_tabella vorago_tempora
+                     vorago_umbra"
              plagulae="tools/vorago.c tools/vorago_specimen.c"/>
     <familia titulus="ambulator"
              descriptio="genitor_index et genitor_tabella: indices picti, per figuram applicationum, soli ambulatori"
-             moduli="ambulator ambulator_antra ambulator_artes ambulator_asseclae ambulator_castella ambulator_castra ambulator_constitutio ambulator_corvi ambulator_silva
+             moduli="ambulator ambulator_antra ambulator_artes ambulator_asseclae ambulator_castella ambulator_castra ambulator_constitutio ambulator_corvi ambulator_dies ambulator_silva
                      ambulator_stelae
                      ambulator_defectus ambulator_electio ambulator_electio_scaena
                      ambulator_iussum ambulator_officina ambulator_servata
-                     ambulator_gigas ambulator_hypogeum ambulator_pugna ambulator_unda
+                     ambulator_gigas ambulator_hypogeum ambulator_pugna ambulator_unda ambulator_aliger
                      ambulator_pugna_pictura ambulator_pugna_sonus ambulator_praeda
                      ambulator_visor ambulator_visor_pictura
                      genitor_index genitor_tabella"

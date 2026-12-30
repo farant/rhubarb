@@ -109,6 +109,7 @@ _currere (
     {
         p->status    = OPUS_VACUUM;
         p->abiectum  = FALSUM;
+        o->numeri.relicta--;
         stamen_sera_aperire(o->sera);
         si (piscina)
         {
@@ -470,6 +471,7 @@ opifices_abicere (
         alioquin si (p->status == OPUS_LABORAT)
         {
             p->abiectum = VERUM;
+            o->numeri.relicta++;
         }
         alioquin
         {

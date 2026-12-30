@@ -8,6 +8,9 @@
  * Servatum ante hunc indicem factum figuram non nominat: cum primum
  * eligitur, figura et nomen semel quaeruntur, cetera manent.
  *
+ * In indice linea "Picture" quoque stat, si vocans eam nominat
+ * (e.pictura; manet cum index denuo aperitur).
+ *
  * USUS:
  *   ambulator_electio_aperire(&e, prima, NIHIL);
  *   gradu quoque (LX per secundam):
@@ -51,8 +54,10 @@ nomen enumeratio {
 nomen enumeratio {
     AMBULATOR_ELECTIO_MANET = ZEPHYRUM,
     AMBULATOR_ELECTIO_INTRAT,
-    AMBULATOR_ELECTIO_EXIT,
-    AMBULATOR_ELECTIO_HORTUM_INTRAT       /* e.via; hortus lapidum */
+    AMBULATOR_ELECTIO_PICTURAM_MUTAT,     /* pictura plena aut simplex:
+                                           * vocans mutat */
+    AMBULATOR_ELECTIO_HORTUM_INTRAT,      /* e.via; hortus lapidum */
+    AMBULATOR_ELECTIO_EXIT
 } AmbulatorElectioExitus;
 
 nomen structura {
@@ -67,6 +72,10 @@ nomen structura {
         constans character* monitum;      /* aut NIHIL */
                  character  via[AMBULATOR_SERVATORUM_VIA];
                        b32  per_moderamen; /* monita: bullae */
+        constans character* pictura;      /* qualitas picturae, a
+                                           * vocante data: in indice
+                                           * sinistrorsum aut dextrorsum
+                                           * mutatur; NIHIL: tacetur */
     /* directio tenta repetitur */
                        i32 tenta;
                        i32 tenta_gradus;

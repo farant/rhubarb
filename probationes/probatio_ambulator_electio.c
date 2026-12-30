@@ -302,6 +302,18 @@ _sectio_pictura (
         CREDO_VERUM(tabula_pixelorum_obtinere_pixelum(t, 100, 80)
             == ZEPHYRUM);
     }
+
+    CREDO_GRADUS("qualitas picturae: vocans nominat et mutat");
+    E.modus = AMBULATOR_ELECTIO_INDEX;
+    CREDO_VERUM(_agere(ELECTIO_ACTIO_PROXIMA)
+        == AMBULATOR_ELECTIO_MANET);
+    E.pictura = "potato";
+    CREDO_VERUM(_agere(ELECTIO_ACTIO_PROXIMA)
+        == AMBULATOR_ELECTIO_PICTURAM_MUTAT);
+    CREDO_VERUM(_agere(ELECTIO_ACTIO_PRIOR)
+        == AMBULATOR_ELECTIO_PICTURAM_MUTAT);
+    CREDO_VERUM(ambulator_electio_aperire(&E, PRIMA, NIHIL));
+    CREDO_NON_NIHIL(E.pictura);
 }
 
 hic_manens constans CredoSectio SECTIONES[] = {

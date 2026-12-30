@@ -42,8 +42,8 @@
  * I: arcus (possessiones.arcus); II: persona et titulus; III: ictus
  * (ramo solo, ante iunctionem); IV: locus; V: ictus
  * (possessiones.ictus) iuncti: plagula IV sine ictu esse potest; VI:
- * tempus (ramo alio, nondum hic); VII: eruditio; VIII: lapides scripti
- * mundi (possessiones.stelae) */
+ * tempus; VII: eruditio; VIII: lapides scripti mundi
+ * (possessiones.stelae) */
 #define POSSESSIONES_GRADUS  VIII
 
 /* ubi lusor in mundo ultimum stetit. Centesimae et gradus integri: idem
@@ -57,6 +57,17 @@ nomen structura {
     s32 gyrus;       /* oculi, gradus 0..359 */
 } PossessionesLocus;
 
+#define POSSESSIONES_DIEI_MINUTAE  1440u
+#define POSSESSIONES_DIES_MAXIMI   1000000u
+
+/* quota hora et quod tempus anni personae sit */
+nomen structura {
+    s32 notus;       /* ZEPHYRUM: nullum, cetera nihil valent */
+    s32 minuta;      /* diei, 0 .. 1439 */
+    s32 anni;        /* 0 ver .. III hiems */
+    s32 dies;        /* in tempore anni praesenti acti */
+} PossessionesTempus;
+
 /* textus post finem zephyris impletur (possessiones_nominare):
  * structurae octetis conferuntur */
 nomen structura {
@@ -68,6 +79,7 @@ nomen structura {
    character titulus[POSSESSIONES_TITULUS_MENSURA];  /* nomen lusoris;
                             * vacuum licet */
     PossessionesLocus locus;
+   PossessionesTempus tempus;
              Eruditio eruditio;    /* litterae et verba linguarum */
           StelaeNotae stelae;      /* quae littera in quo lapide */
 } Possessiones;

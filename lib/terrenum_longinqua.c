@@ -1,11 +1,15 @@
 /* terrenum_longinqua.c - terra longinqua: vide terrenum_longinqua.h */
 #include "terrenum_longinqua.h"
 #include "terrenum_statua.h"
+#include "statua_copia.h"
 #include "stereometria.h"
 #include <math.h>
 #include <string.h>
 
-#define PISCINA_LONGINQUAE  ((memoriae_index)CXXVIII * MXXIV)
+/* labor magnus est et cum opere perit; tessera statuam compactam
+ * tenet (statua_copia.h), ergo piscina eius parva incipit */
+#define PISCINA_LABORIS     ((memoriae_index)CXXVIII * MXXIV)
+#define PISCINA_LONGINQUAE  ((memoriae_index)IV * MXXIV)
 
 nomen structura {
                     b32  vivit;
@@ -219,6 +223,7 @@ _opus (
     constans Ingressus* p = (constans Ingressus*)ingressus;
              Longinqua* q = (Longinqua*)piscina_allocare(piscina,
                  magnitudo(Longinqua));
+               Piscina* labor;
 
     (vacuum)contextus;
     si (!q)
@@ -228,11 +233,20 @@ _opus (
     memset(q, ZEPHYRUM, magnitudo(*q));
     q->tx   = p->tx;
     q->t_z  = p->t_z;
-    q->statua  = terrenum_statuam_longinquam_arboream_struere(
-        &p->regio, (f32)p->tx * p->mensura.latus,
-        (f32)p->t_z * p->mensura.latus, p->mensura.latus,
-        p->mensura.facies, p->mensura.pixela, p->mensura.demissio,
-        &p->arbores, piscina);
+    labor   = piscina_generare_dynamicum("longinqua: labor",
+        PISCINA_LABORIS);
+    si (!labor)
+    {
+        redde NIHIL;
+    }
+    q->statua  = statua_copiare(
+        terrenum_statuam_longinquam_arboream_struere(&p->regio,
+            (f32)p->tx * p->mensura.latus,
+            (f32)p->t_z * p->mensura.latus, p->mensura.latus,
+            p->mensura.facies, p->mensura.pixela, p->mensura.demissio,
+            &p->arbores, labor),
+        NIHIL, ZEPHYRUM, piscina);
+    piscina_destruere(labor);
     si (!q->statua)
     {
         redde NIHIL;
@@ -826,6 +840,58 @@ terrenum_longinqua_vivit (
         }
     }
     redde FALSUM;
+}
+
+b32
+terrenum_longinqua_quadratum_vivum (
+    constans TerrenumLonginqua* t,
+                           f32  x,
+                           f32  z,
+                           f32  quadratum[IV])
+{
+    /* tesserae vivae cuiusque anuli: plenus si VIII * d */
+    s32 anuli[TERRENUM_LONGINQUA_RADIUS_MAXIMUS + I];
+    s32 tx;
+    s32 t_z;
+    s32 r = ZEPHYRUM;
+    i32 k;
+
+    si (!t || !quadratum)
+    {
+        redde FALSUM;
+    }
+    memset(anuli, ZEPHYRUM, magnitudo(anuli));
+    tx   = (s32)floor((f64)(x / t->mensura.latus));
+    t_z  = (s32)floor((f64)(z / t->mensura.latus));
+    per (k = ZEPHYRUM; k < TERRENUM_LONGINQUA_MAXIMAE; k++)
+    {
+        constans Longinqua* q = &t->tesserae[k];
+                       s32  d;
+
+        si (!q->vivit)
+        {
+            perge;
+        }
+        d = _distantia(q->tx - tx, q->t_z - t_z);
+        si (d <= (s32)t->radius)
+        {
+            anuli[d]++;
+        }
+    }
+    si (anuli[ZEPHYRUM] == ZEPHYRUM)
+    {
+        redde FALSUM;
+    }
+    dum (   r < (s32)t->radius
+         && anuli[r + I] == (s32)VIII * (r + I))
+    {
+        r++;
+    }
+    quadratum[ZEPHYRUM]  = (f32)(tx - r) * t->mensura.latus;
+    quadratum[I]         = (f32)(t_z - r) * t->mensura.latus;
+    quadratum[II]        = (f32)(tx + r + I) * t->mensura.latus;
+    quadratum[III]       = (f32)(t_z + r + I) * t->mensura.latus;
+    redde VERUM;
 }
 
 i32

@@ -45,7 +45,7 @@
  *                    tota; indices tituli in ea litteras constantes
  *                    monstrant.
  *
- *   castella, muri, castella_statua, castella_terra (struere),
+ *   castella, muri, muri_statua, castella_terra (struere),
  *   castella_situs (statuas_struere)
  *   castella_herbae (per castella_situs_statuas_struere)
  *                    2026-12-24: lectae; nulla variabilis communis
@@ -199,6 +199,9 @@ nomen structura {
     i32 parata;                 /* finita, nondum messa */
     i32 missa;                  /* ab initio */
     i32 abiecta;                /* ab initio */
+    i32 relicta;                /* abiecta quae ADHUC CURRUNT: quidquid
+                                 * ingressus eorum monstrat vivere
+                                 * debet donec 0 */
 } OpificesNumeri;
 
 vacuum

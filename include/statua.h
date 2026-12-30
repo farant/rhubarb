@@ -180,6 +180,13 @@ nomen structura {
      * caelo legibile maneat). Perforabilem vincit; cum longinqua aut
      * horizontis non iungitur. In via lucis sola */
     b32 ubique;
+    /* AQUA FLUENS (rivus, lapsus): umbram non iacit; ubi scaena
+     * taenias fluminum habet (StatuaPictrixLux.fluminum_*), in via
+     * lucis non pingitur: vocans eam ut flumen dat
+     * (statua_fluentum.h). Aliter color planus eius manet.
+     * Coordinatae verticum UNITATES sunt: s trans cursum, t via
+     * secundum cursum */
+    b32 fluens;
 } StatuaMateria;
 
 

@@ -168,7 +168,7 @@ _sectio_pravorum (
         "attribute 'mensura'", piscina));
     CREDO_VERUM (_recusatur("<res forma=\"palus\" numerus=\"1.5\"/>",
         "whole number", piscina));
-    CREDO_VERUM (_recusatur("<res forma=\"palus\" numerus=\"512\"/>"
+    CREDO_VERUM (_recusatur("<res forma=\"palus\" numerus=\"2048\"/>"
         "<res forma=\"palus\"/>", "one thing too many", piscina));
     CREDO_VERUM (_recusatur("<res forma=\"palus\" versio_y=\"0.5\"/>",
         "unit rotation", piscina));

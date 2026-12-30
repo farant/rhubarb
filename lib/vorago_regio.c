@@ -739,6 +739,26 @@ hic_manens constans Regio REGIONES[VORAGO_ASPECTUS_NUMERUS] = {
         { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f },
             { 0.0f, 0.0f, 0.0f } },
         _lapicidinam_cingere, VERUM
+    },
+    {
+        { 112.0f, 132.0f, 66.0f }, { 52.0f, 30.0f, 20.0f }, FALSUM,
+        3600u,
+        { { 128.0f, 152.0f, 70.0f }, { 154.0f, 166.0f, 84.0f },
+            { 104.0f, 136.0f, 62.0f } },
+        CCC,
+        { { 196.0f, 150.0f, 206.0f }, { 250.0f, 246.0f, 236.0f },
+            { 236.0f, 206.0f, 92.0f } },
+        _silvam_struere, VERUM
+    },
+    {
+        { 150.0f, 138.0f, 98.0f }, { 34.0f, 30.0f, 22.0f }, FALSUM,
+        1600u,
+        { { 134.0f, 148.0f, 76.0f }, { 158.0f, 162.0f, 92.0f },
+            { 116.0f, 134.0f, 66.0f } },
+        ZEPHYRUM,
+        { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f },
+            { 0.0f, 0.0f, 0.0f } },
+        _silvam_struere, VERUM
     }
 };
 

@@ -1,8 +1,9 @@
 /* castella_situs.c - ubi castella in terra infinita stent; vide caput */
 
 #include "castella_situs.h"
+#include "statua_copia.h"
 #include "castella_herbae.h"
-#include "castella_statua.h"
+#include "muri_statua.h"
 #include "castella_terra.h"
 #include "fixus.h"
 #include "muri.h"
@@ -23,7 +24,8 @@
 #define GENERA          V
 #define PISCINA_SITUS   ((memoriae_index)MXXIV * MXXIV)
 /* alveus primus piscinae operis statuarum */
-#define PISCINA_STATUARUM ((memoriae_index)IV * MXXIV * MXXIV)
+#define PISCINA_LABORIS   ((memoriae_index)IV * MXXIV * MXXIV)
+#define PISCINA_STATUARUM ((memoriae_index)XVI * MXXIV)
 
 nomen structura {
     f32 altitudines[CRATIS_LATUS * CRATIS_LATUS];
@@ -484,8 +486,10 @@ castella_situs_index_destruere (
     }
 }
 
-CastellaSitusStatuae*
-castella_situs_statuas_struere (
+/* corpus castella_situs_statuas_struere: omnia in @piscina, et
+ * intermedia (castellum, reticula structorum) */
+interior CastellaSitusStatuae*
+_statuas_gignere (
                                    Piscina* piscina,
                     constans CastellaSitus* situs,
     constans CastellaSitusStatuaePraecepta* praecepta)
@@ -503,7 +507,7 @@ castella_situs_statuas_struere (
     p.praecepta.genus  = situs->genus;
     p.praecepta.semen  = situs->semen;
     p.aetas            = situs->aetas;
-    p.lapis            = praecepta->lapis;
+    p.colores          = praecepta->colores;
     p.rudera           = praecepta->rudera;
     p.texturae         = praecepta->texturae;
     p.longinqua        = praecepta->longinqua;
@@ -589,6 +593,86 @@ castella_situs_statuas_struere (
     s->arborum_numerus = castella_herbae_arbores(piscina, t->castellum,
         situs->aetas, p.rudera, situs->semen, s->arbores,
         CASTELLA_HERBAE_ARBORES_MAXIMAE);
+    redde s;
+}
+
+CastellaSitusStatuae*
+castella_situs_statuas_struere (
+                                   Piscina* piscina,
+                    constans CastellaSitus* situs,
+    constans CastellaSitusStatuaePraecepta* praecepta)
+{
+    constans CastellaSitusStatuae* g;
+             CastellaSitusStatuae* s;
+                      constans i8* communia[IX];
+                          Piscina* labor;
+                              i32  communium = ZEPHYRUM;
+                              s32  i;
+
+    si (!piscina || !situs || !praecepta || !situs->adest)
+    {
+        redde NIHIL;
+    }
+    /* structura multum allocat quod statuae non egent: in piscina
+     * laboris fit, statuae compactae copiantur (statua_copia.h) */
+    labor = piscina_generare_dynamicum("castella: labor",
+        PISCINA_LABORIS);
+    si (!labor)
+    {
+        redde NIHIL;
+    }
+    g  = _statuas_gignere(labor, situs, praecepta);
+    s  = g ? (CastellaSitusStatuae*)piscina_conari_allocare(piscina,
+        magnitudo(CastellaSitusStatuae)) : NIHIL;
+    si (!s)
+    {
+        piscina_destruere(labor);
+        redde NIHIL;
+    }
+    *s = *g;
+    /* tegulae muris omnibus communes: pictor eas per pixela agnoscit */
+    si (praecepta->texturae)
+    {
+        constans TexturaGenita* tegulae[III];
+
+        tegulae[ZEPHYRUM]  = &praecepta->texturae->strata;
+        tegulae[I]         = &praecepta->texturae->rudis;
+        tegulae[II]        = &praecepta->texturae->lapis;
+        per (i = ZEPHYRUM; i < III; i++)
+        {
+            communia[communium++] = tegulae[i]->color.pixela;
+            communia[communium++] = tegulae[i]->normales.pixela;
+            communia[communium++] = tegulae[i]->physica.pixela;
+        }
+    }
+    per (i = ZEPHYRUM; i < g->numerus; i++)
+    {
+        s->gressus[i]  = statua_copiare(g->gressus[i], communia,
+            communium, piscina);
+        si (g->gressus[i] && !s->gressus[i])
+        {
+            piscina_destruere(labor);
+            redde NIHIL;
+        }
+        si (!g->picturae[i])
+        {
+            perge;
+        }
+        s->picturae[i] = statua_copiare(g->picturae[i], communia,
+            communium, piscina);
+        s->matrices[i] = (StereometriaMatrix*)piscina_conari_allocare(
+            piscina, ((memoriae_index)g->picturae[i]->nodorum + I)
+                * magnitudo(StereometriaMatrix));
+        s->sphaerae[i] = s->picturae[i]
+            ? statua_sphaerae_partium(s->picturae[i], piscina) : NIHIL;
+        si (!s->picturae[i] || !s->matrices[i] || !s->sphaerae[i])
+        {
+            piscina_destruere(labor);
+            redde NIHIL;
+        }
+        statua_positura(s->picturae[i], -I, 0.0f, s->matrices[i]);
+    }
+    piscina_destruere(labor);
     redde s;
 }
 
@@ -684,8 +768,7 @@ castella_situs_index_statuas_parare (
                                    Piscina* piscina)
 {
     si (   !index || !praecepta || !piscina || index->statuae
-        || praecepta->lapis < ZEPHYRUM
-        || praecepta->lapis >= CASTELLA_LAPIDES
+        || !muri_statua_colores_valent(&praecepta->colores)
         || praecepta->rudera < ZEPHYRUM || praecepta->rudera > C)
     {
         redde FALSUM;
