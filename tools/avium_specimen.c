@@ -5,6 +5,7 @@
  *       [-inclinatio GRADUS]
  *           [-visa UNITATES] [-magnitudo LxA] [-basis VIA]
  *   sine -series: turdus et garrulus stantes, prope
+ *   -novae:       cardinalis, carduelis, parus, larus, picus
  *   -series:      positurae omnes, ordo unus vel plures per genus
  * Fenestra semper occulta est; exitus VIA.png.
  */
@@ -38,6 +39,7 @@ nomen structura {
      AvesPictura  aves;
     FormaLocanda  humus;
     FormaLocanda  ramus;
+    FormaLocanda  truncus;
 } Cursus;
 
 nomen structura {
@@ -48,17 +50,18 @@ nomen structura {
                 duplex  inclinatio;
                 duplex  visa;
                    b32  series;
+                   b32  novae;
 } Optiones;
 
 interior integer
 _usus (vacuum)
 {
     fprintf(stderr,
-        "usage: avium_specimen [-series] [-gyrus DEG]\n"
+        "usage: avium_specimen [-series] [-novae] [-gyrus DEG]\n"
         "       [-inclinatio DEG]\n"
         "                      [-visa UNITS] [-magnitudo WxH]"
         " [-basis PATH]\n"
-        "Draws the robin and the blue jay to PATH.png, with a hidden"
+        "Draws the robin and the blue jay (-novae: the other five) to PATH.png, with a hidden"
         " window.\n"
         "-series shows every pose of both.\n");
     redde II;
@@ -89,6 +92,11 @@ _optiones_legere (
             o->series = VERUM;
             perge;
         }
+        si (strcmp(argv[k], "-novae") == ZEPHYRUM)
+        {
+            o->novae = VERUM;
+            perge;
+        }
         si (!valor)
         {
             redde FALSUM;
@@ -117,7 +125,7 @@ _optiones_legere (
     }
     si (o->visa <= 0.0)
     {
-        o->visa = o->series ? 5.4 : 1.25;
+        o->visa = o->series ? 5.4 : o->novae ? 3.4 : 1.25;
     }
     redde VERUM;
 }
@@ -143,7 +151,16 @@ _locum_struere (
         0.02f), 0.05f, stereometria_vector(0.42f, -0.08f, 0.02f),
         0.036f,
         VII, 0.0f, 1.0f, VERUM);
-    redde forma_locanda_finire(cursus->piscina, s, &cursus->ramus);
+    si (!forma_locanda_finire(cursus->piscina, s, &cursus->ramus))
+    {
+        redde FALSUM;
+    }
+    s = statua_structor_creare(cursus->piscina);
+    m = statua_structor_materia(s, 112.0f, 98.0f, 82.0f, FALSUM);
+    statua_structor_tubus(s, m, stereometria_vector(0.0f, 0.0f, 0.0f),
+        0.21f, stereometria_vector(0.0f, 2.4f, 0.0f), 0.19f, XII, 0.0f,
+        1.0f, VERUM);
+    redde forma_locanda_finire(cursus->piscina, s, &cursus->truncus);
 }
 
 interior vacuum
@@ -172,6 +189,23 @@ _scaenam_ponere (
 
     forma_locanda_addere(cursus->pro.index, &cursus->humus, 0.0f, 0.0f,
         0.0f, 0.0f);
+    si (o->novae && !o->series)
+    {
+        hic_manens constans f32 LOCI[V] = { -0.95f, -0.42f, 0.0f, 0.55f,
+            1.22f };
+
+        per (k = ZEPHYRUM; k < IV; k++)
+        {
+            _avem(cursus, (AvisGenus)((i32)AVIS_CARDINALIS + k),
+                AVIS_STANS, LOCI[k], 0.0f, 0.0f, k < II ? 52.0f
+                    : -52.0f, FALSUM);
+        }
+        forma_locanda_addere(cursus->pro.index, &cursus->truncus,
+            LOCI[IV], 0.0f, 0.0f, 0.0f);
+        _avem(cursus, AVIS_PICUS, AVIS_HAERENS, LOCI[IV] - 0.20f, 0.55f,
+            0.0f, 90.0f, FALSUM);
+        redde;
+    }
     si (!o->series)
     {
         _avem(cursus, AVIS_TURDUS, AVIS_STANS, -0.46f, 0.0f, 0.0f,
@@ -182,20 +216,24 @@ _scaenam_ponere (
             -52.0f, FALSUM);
         redde;
     }
-    per (genus = ZEPHYRUM; genus < (i32)AVIUM_GENERA; genus++)
+    per (genus = o->novae ? (i32)AVIS_CARDINALIS : ZEPHYRUM;
+        genus < (o->novae ? (i32)AVIUM_GENERA : (i32)AVIS_CARDINALIS);
+        genus++)
     {
-        f32 z = genus ? 1.3f : -1.3f;
+        f32 z = o->novae ? ((f32)genus - 4.0f) * 2.0f
+            : genus ? 1.3f : -1.3f;
 
         per (k = ZEPHYRUM; k <= (i32)AVIS_LABENS; k++)
         {
             _avem(cursus, (AvisGenus)genus, k, ((f32)k - 4.0f) * 1.02f,
                 1.15f, z, 35.0f, FALSUM);
         }
-        per (k = (i32)AVIS_STANS; k < (i32)AVIUM_FORMAE; k++)
+        per (k = (i32)AVIS_STANS; k < (i32)AVIS_HAERENS; k++)
         {
             _avem(cursus, (AvisGenus)genus, k, ((f32)(k
                 - (i32)AVIS_STANS) - 3.5f) * 0.95f, 0.0f, z, 60.0f,
-                genus && k == (i32)AVIS_STANS);
+                genus == (i32)AVIS_GARRULUS
+                    && k == (i32)AVIS_STANS);
         }
     }
 }
@@ -221,7 +259,8 @@ _pingere (
         (f32)o->inclinatio);
                    f32 distantia  = (f32)o->visa * 0.5f / (f32)tan(
                        (f64)(CAMPUS * 0.5f * PI / 180.0f));
-                   f32 medium     = o->series ? 0.75f : 0.30f;
+                   f32 medium     = o->series ? 0.75f
+                       : o->novae ? 0.50f : 0.30f;
           StatuaOculus oculus;
              character via[CCLVI];
                    b32 bene;

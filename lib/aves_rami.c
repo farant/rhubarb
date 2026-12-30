@@ -16,6 +16,12 @@
 #define TRUNCUS          0.18f   /* pars radii: intra truncus est */
 #define SURSUM           0.55f   /* normalis y */
 #define PI               3.14159265f
+#define TRUNCI_IMUM      1.5f    /* supra radicem */
+#define TRUNCI_SUMMUM    4.6f
+#define TRUNCI_OPTIMUM   2.8f
+#define TRUNCI_TENUIS    0.10f   /* radii */
+#define TRUNCI_CRASSUS   1.3f
+#define TRUNCI_ERECTUS   0.35f   /* normalis y summa */
 
 vacuum
 aves_ramos_initiare (
@@ -83,6 +89,45 @@ _eligere (
     }
 }
 
+/* facies corticis in quadrantem suum */
+interior vacuum
+_corticem_eligere (
+         AvesRamiForma* forma,
+                   f32  errores[AVIUM_TRUNCI_PER],
+                   f32  infima,
+    StereometriaVector  a,
+    StereometriaVector  b,
+    StereometriaVector  c)
+{
+    StereometriaVector n = stereometria_crux(
+        stereometria_subtrahere(b, a), stereometria_subtrahere(c, a));
+    StereometriaVector m = stereometria_vector(
+        (a.x + b.x + c.x) / 3.0f, (a.y + b.y + c.y) / 3.0f,
+        (a.z + b.z + c.z) / 3.0f);
+    f32 l        = stereometria_longitudo(n);
+    f32 altitudo = m.y - infima;
+    f32 r        = (f32)sqrt((f64)(m.x * m.x + m.z * m.z));
+    f32 error    = (f32)fabs((f64)(altitudo - TRUNCI_OPTIMUM));
+    i32 k;
+
+    si (   l < 1.0e-7f || altitudo < TRUNCI_IMUM
+        || altitudo > TRUNCI_SUMMUM || r < TRUNCI_TENUIS
+        || r > TRUNCI_CRASSUS || fabs((f64)(n.y / l)) > TRUNCI_ERECTUS
+        || (n.x * m.x + n.z * m.z) / (l * r) < 0.75f)
+    {
+        redde;
+    }
+    k = (i32)(((f32)mathematica_arcus_tangens((f64)m.x, (f64)m.z)
+        / (2.0f * PI) + 0.5f) * (f32)AVIUM_TRUNCI_PER)
+        % AVIUM_TRUNCI_PER;
+    si (error < errores[k])
+    {
+        errores[k]       = error;
+        forma->trunci[k] = m;
+        forma->foras[k]  = stereometria_scalare(n, 1.0f / l);
+    }
+}
+
 b32
 aves_ramos_metiri (
                 constans Statua* statua,
@@ -90,6 +135,7 @@ aves_ramos_metiri (
                   AvesRamiForma* forma)
 {
     f32 errores[AVIUM_RAMI_PER];
+    f32 corticis[AVIUM_TRUNCI_PER];
     f32 infima  = 1.0e9f;
     f32 summa   = -1.0e9f;
     f32 radius  = 0.0f;
@@ -107,6 +153,10 @@ aves_ramos_metiri (
     per (k = ZEPHYRUM; k < AVIUM_RAMI_PER; k++)
     {
         errores[k] = 1.0e9f;
+    }
+    per (k = ZEPHYRUM; k < AVIUM_TRUNCI_PER; k++)
+    {
+        corticis[k] = 1.0e9f;
     }
     /* transitus 0: fines totius arboris; 1: facies */
     per (transitus = ZEPHYRUM; transitus < II; transitus++)
@@ -129,6 +179,8 @@ aves_ramos_metiri (
             {
                 constans StatuaPars* p
                     = &statua->partes[rete->pars_prima + k];
+                b32 frondes = p->materia >= ZEPHYRUM
+                    && statua->materiae[p->materia].tremula > 0.0f;
 
                 per (j = ZEPHYRUM; j + II < p->indicum; j += III)
                 {
@@ -138,6 +190,14 @@ aves_ramos_metiri (
 
                     si (transitus == I)
                     {
+                        si (!frondes)
+                        {
+                            _corticem_eligere(forma, corticis, infima,
+                                a, _vertex(statua, &matrices[n],
+                                    p->index_primus + j + I),
+                                _vertex(statua, &matrices[n],
+                                    p->index_primus + j + II));
+                        }
                         _eligere(forma, errores, infima, summa,
                             radius, a,
                             _vertex(statua, &matrices[n],
@@ -161,6 +221,15 @@ aves_ramos_metiri (
         {
             forma->loca[forma->numerus] = forma->loca[k];
             forma->numerus++;
+        }
+    }
+    per (k = ZEPHYRUM; k < AVIUM_TRUNCI_PER; k++)
+    {
+        si (corticis[k] < 1.0e8f)
+        {
+            forma->trunci[forma->truncorum] = forma->trunci[k];
+            forma->foras[forma->truncorum]  = forma->foras[k];
+            forma->truncorum++;
         }
     }
     redde forma->numerus > ZEPHYRUM;
@@ -214,7 +283,8 @@ aves_ramos_colligere (
     i32 k;
     i32 j;
 
-    r->numerus  = ZEPHYRUM;
+    r->numerus    = ZEPHYRUM;
+    r->truncorum  = ZEPHYRUM;
     r->deest    = FALSUM;
     per (k = ZEPHYRUM; k < numerus; k++)
     {
@@ -239,6 +309,23 @@ aves_ramos_colligere (
             r->rami[r->numerus].y = p.y;
             r->rami[r->numerus].z = p.z;
             r->numerus++;
+        }
+        per (j = ZEPHYRUM; forma && j < forma->truncorum
+            && r->truncorum < AVIUM_TRUNCI_MAXIMI; j++)
+        {
+            AvisTruncus* t = &r->trunci[r->truncorum];
+            StereometriaVector p = stereometria_punctum_transformare(
+                l->locatio, forma->trunci[j], NIHIL);
+            StereometriaVector q = stereometria_punctum_transformare(
+                l->locatio, stereometria_addere(forma->trunci[j],
+                    forma->foras[j]), NIHIL);
+
+            t->x        = p.x;
+            t->y        = p.y;
+            t->z        = p.z;
+            t->angulus  = (f32)mathematica_arcus_tangens(
+                (f64)(p.x - q.x), (f64)(p.z - q.z));
+            r->truncorum++;
         }
     }
 }

@@ -79,8 +79,8 @@ nomen structura {
     b32 finitae;       /* nullus numerus insanus */
     b32 supra;         /* nemo infra terram */
     b32 continuae;     /* nemo per saltum movetur */
-    i32 actus[V];
-    i32 sedes[III];
+    i32 actus[AVIUM_ACTUS];
+    i32 sedes[AVIUM_SEDES];
     i32 voces[VOCUM_AVIUM];
     i32 glandes;
     i32 glandes_positae;
@@ -398,10 +398,111 @@ _sectio_rami (
     aves_ramos_initiare(r);
     aves_ramos_colligere(r, arbores, II, 0.0f, 0.0f, 60.0f);
     CREDO_AEQUALIS_I32(r->numerus, f.numerus);
+    CREDO_AEQUALIS_I32(r->truncorum, f.truncorum);
     CREDO_VERUM(fabs((f64)(r->rami[ZEPHYRUM].x - f.loca[ZEPHYRUM].x
         - 10.0f)) < 0.001);
     CREDO_FALSUM(r->deest);
     piscina_destruere(piscina);
+}
+
+#define LITUS_AB   40.0f
+#define TRUNCORUM  XII
+
+interior f32
+_litus (
+    vacuum* contextus,
+       f32  x,
+       f32  z)
+{
+    (vacuum)contextus;
+    (vacuum)z;
+    redde x > LITUS_AB && x < LITUS_AB + 12.0f ? 1.0f : 0.0f;
+}
+
+/* lari in litore solo stant et saepe volant; picus in truncis solis */
+interior vacuum
+_sectio_litus_et_trunci (
+    CredoContextus* c)
+{
+           Aves a;
+      AvesMores m = aves_mores_ordinarii();
+      AvesLocus l = _locus();
+    AvisTruncus trunci[TRUNCORUM];
+    Testimonium t;
+            b32 lari_recte  = VERUM;
+            b32 pici_recte  = VERUM;
+            b32 plures      = FALSUM;
+            i32 larus_volat = ZEPHYRUM;
+            i32 k;
+            i32 n;
+
+    (vacuum)c;
+    per (k = ZEPHYRUM; k < TRUNCORUM; k++)
+    {
+        f32 u = (f32)k * 0.52f;
+
+        trunci[k].x        = 14.0f * (f32)sin((f64)u);
+        trunci[k].z        = 14.0f * (f32)cos((f64)u);
+        trunci[k].y  = _altitudo(NIHIL, trunci[k].x, trunci[k].z)
+            + 2.8f;
+        trunci[k].angulus  = u;
+    }
+    l.terra.litus  = _litus;
+    l.trunci       = trunci;
+    l.truncorum    = TRUNCORUM;
+    l.persona.x    = 0.0f;
+    aves_incipere(&a, SEMEN);
+    memset(&t, ZEPHYRUM, magnitudo(t));
+    CREDO_GRADUS("quinque minuta: quisque in loco suo");
+    per (n = ZEPHYRUM; n < V * MINUTUM; n++)
+    {
+        t = _currere(&a, &m, &l, I);
+        si (!t.finitae || !t.supra || !t.continuae)
+        {
+            frange;
+        }
+        plures = plures || aves_numerus(&a, AVIS_LARUS) >= III;
+        per (k = ZEPHYRUM; k < AVIUM_MAXIMAE; k++)
+        {
+            constans Avis* b = &a.aves[k];
+
+            si (!b->vivit)
+            {
+                perge;
+            }
+            si (b->genus == AVIS_LARUS)
+            {
+                larus_volat += b->sedes == AVIS_VOLAT;
+                lari_recte = lari_recte && (b->sedes == AVIS_VOLAT
+                    || (b->sedes == AVIS_IN_HUMO
+                        && b->x > LITUS_AB - 1.0f));
+            }
+            si (b->genus == AVIS_PICUS)
+            {
+                pici_recte = pici_recte && (b->sedes == AVIS_VOLAT
+                    || (b->sedes == AVIS_IN_TRUNCO && _altitudo(NIHIL,
+                        b->x, b->z) + 2.5f < b->y));
+            }
+        }
+    }
+    CREDO_VERUM(t.finitae);
+    CREDO_VERUM(t.supra);
+    CREDO_VERUM(t.continuae);
+    CREDO_VERUM(plures);
+    CREDO_VERUM(larus_volat > MINUTUM);
+    CREDO_VERUM(lari_recte);
+    CREDO_VERUM(pici_recte);
+    CREDO_AEQUALIS_I32(aves_numerus(&a, AVIS_PICUS), m.pici);
+    CREDO_GRADUS("sine litore et truncis: nullus larus, nullus picus");
+    l.terra.litus  = NIHIL;
+    l.truncorum    = ZEPHYRUM;
+    aves_incipere(&a, SEMEN);
+    (vacuum)_currere(&a, &m, &l, MINUTUM);
+    CREDO_AEQUALIS_I32(aves_numerus(&a, AVIS_LARUS), ZEPHYRUM);
+    CREDO_AEQUALIS_I32(aves_numerus(&a, AVIS_PICUS), ZEPHYRUM);
+    CREDO_GRADUS("hieme cardueles absunt");
+    CREDO_AEQUALIS_I32(aves_petitae(&m, AVIS_CARDUELIS, III, 12.0f),
+        ZEPHYRUM);
 }
 
 interior vacuum
@@ -420,16 +521,16 @@ _sectio_voces (
 
     (vacuum)c;
     e = (f32*)piscina_allocare(piscina,
-        (memoriae_index)144000 * magnitudo(f32));
+        (memoriae_index)240000 * magnitudo(f32));
     CREDO_NECESSE(e != NIHIL);
     CREDO_NECESSE(aves_voces_aperire(&v, piscina));
     CREDO_GRADUS("quaeque vox sonat, intra fines, sine crepitu");
     per (genus = ZEPHYRUM; genus < (i32)VOCUM_AVIUM; genus++)
     {
         n = aves_vocis_longitudo(&v, (AvisVoxGenus)genus, I);
-        CREDO_VERUM(n > 4800 && n < 144000);
+        CREDO_VERUM(n > 4800 && n < 240000);
         CREDO_AEQUALIS_I32(aves_vocem_reddere(&v,
-            (AvisVoxGenus)genus, I, e, 144000), n);
+            (AvisVoxGenus)genus, I, e, 240000), n);
         summum = 0.0f;
         per (k = ZEPHYRUM; k < n; k++)
         {
@@ -532,6 +633,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
       NIHIL },
     { "forma", _sectio_forma, NIHIL, NIHIL, NIHIL, NIHIL },
     { "rami", _sectio_rami, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "litus et trunci", _sectio_litus_et_trunci, NIHIL, NIHIL, NIHIL,
+      NIHIL },
     { "voces", _sectio_voces, NIHIL, NIHIL, NIHIL, NIHIL },
     { "ambulator", _sectio_ambulator, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }

@@ -1,5 +1,5 @@
-/* aves.h - AVES PARVAE circa personam: turdi in prato, garruli in
- * arboribus
+/* aves.h - AVES circa personam: turdi et cardueles in prato, garruli,
+ * cardinales et pari in arboribus, lari in litore, picus in truncis
  *
  * TURDUS paucos passus currit, stat, caput vertit, humum rostro petit;
  * interdum vermem trahit, saepius cum solum madet. Mane et vespere in
@@ -9,7 +9,14 @@
  * alium in arborem aliam transeunt; glandem ad humum ferunt et
  * defodiunt, autumno maxime.
  *
- * Ambo a persona currente mature, ab ambulante sero fugiunt, et
+ * CARDINALIS in arboribus manet, clare canit, interdum ad humum
+ * descendit. PARI grex parvus et inquietus sunt, de ramo in ramum.
+ * CARDUELES in prato pascuntur et grex totus volatu undante alio
+ * transit, vocans. LARI in litore maris stant et ambulant, saepe
+ * secundum litus alis extentis labuntur. PICUS in trunco haeret,
+ * scandit, tympanum pulsat.
+ *
+ * Omnes a persona currente mature, ab ambulante sero fugiunt, et
  * alibi considunt. Nemo gyrat: gyrare corvorum est (corvi.h), quia
  * ora antrorum significat. Nocte nullae novae veniunt.
  *
@@ -37,27 +44,37 @@
 #include "latina.h"
 #include "sors.h"
 
-#define AVIUM_MAXIMAE   XXIV
+#define AVIUM_MAXIMAE   LXIV
 #define AVIUM_VOCES     VIII
 
 nomen enumeratio {
     AVIS_TURDUS = ZEPHYRUM,   /* American robin */
     AVIS_GARRULUS,            /* blue jay */
+    AVIS_CARDINALIS,          /* northern cardinal, mas */
+    AVIS_CARDUELIS,           /* American goldfinch */
+    AVIS_PARUS,               /* black-capped chickadee */
+    AVIS_LARUS,               /* herring gull */
+    AVIS_PICUS,               /* pileated woodpecker */
     AVIUM_GENERA
 } AvisGenus;
 
 nomen enumeratio {
     AVIS_IN_HUMO = ZEPHYRUM,
     AVIS_IN_RAMO,
-    AVIS_VOLAT
+    AVIS_VOLAT,
+    AVIS_IN_TRUNCO,           /* frons ad lignum */
+    AVIUM_SEDES
 } AvisSedes;
 
 nomen enumeratio {
     AVIS_QUIESCIT = ZEPHYRUM,
-    AVIS_CURRIT,              /* turdus currit, garrulus salit */
+    AVIS_CURRIT,              /* turdus currit, garrulus salit, picus
+                               * scandit */
     AVIS_PETIT,               /* rostrum in humo */
     AVIS_TRAHIT,              /* vermem */
-    AVIS_CLAMAT
+    AVIS_CLAMAT,
+    AVIS_TUNDIT,              /* picus: tympanum */
+    AVIUM_ACTUS
 } AvisActus;
 
 nomen enumeratio {
@@ -65,6 +82,13 @@ nomen enumeratio {
     VOX_TURDI_METUS,
     VOX_GARRULI_CLAMOR,
     VOX_GARRULI_CAMPANA,
+    VOX_CARDINALIS_CANTUS,
+    VOX_CARDUELIS_VOLATUS,
+    VOX_PARI_CANTUS,
+    VOX_PARI_VOCATIO,
+    VOX_LARI_CLAMOR,
+    VOX_PICI_TYMPANUM,
+    VOX_PICI_VOCATIO,
     VOCUM_AVIUM
 } AvisVoxGenus;
 
@@ -73,6 +97,14 @@ nomen structura {
     f32 y;
     f32 z;
 } AvisLocus;
+
+/* locus in cortice, ubi picus haeret; angulus foris in lignum */
+nomen structura {
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 angulus;
+} AvisTruncus;
 
 nomen structura {
      AvisVoxGenus genus;
@@ -99,7 +131,7 @@ nomen structura {
        f32 labor;         /* secundae quas in humo aut ramo manet */
        i32 morsus;        /* garrulus fodiens: quot restant */
        f32 pavor;         /* secundae ante fugam; 0: non timet */
-       f32 iter_mora;     /* garrulus: ante transitum gregis */
+       f32 iter_mora;     /* ante transitum gregis */
     /* volatus: arcus ab, medium, ad */
  AvisLocus ab;
  AvisLocus medium;
@@ -108,6 +140,9 @@ nomen structura {
        f32 emensa;
        f32 altum;         /* arcus supra lineam */
        b32 in_ramum;
+       b32 in_truncum;
+       f32 trunci_angulus;
+       i32 transitus;     /* larus: quot arcus ante litus restant */
        b32 abit;          /* in fine volatus dimittitur */
 } Avis;
 
@@ -117,6 +152,11 @@ nomen structura {
     f32 radius;           /* quam longe circa personam */
     f32 metus_turdi;      /* currente persona hinc fugiunt */
     f32 metus_garruli;
+    i32 cardinales;
+    i32 cardueles;
+    i32 pari;
+    i32 lari;
+    i32 pici;
 } AvesMores;
 
 /* quid terra sit. bonitas: 0 aqua aut clivus arduus aut aedificium,
@@ -125,6 +165,8 @@ nomen structura {
     vacuum* contextus;
        f32 (*altitudo)(vacuum* contextus, f32 x, f32 z);
        f32 (*bonitas)(vacuum* contextus, f32 x, f32 z);
+    /* I ubi litus maris est; NIHIL: mare nullum */
+       f32 (*litus)(vacuum* contextus, f32 x, f32 z);
 } AvesTerra;
 
 nomen structura {
@@ -139,17 +181,23 @@ nomen structura {
               AvesTerra  terra;
      constans AvisLocus* rami;          /* ubi in arboribus sedeant */
                     i32  ramorum;
+   constans AvisTruncus* trunci;        /* ubi picus haereat */
+                    i32  truncorum;
 } AvesLocus;
+
+/* qui simul migrant: garruli, pari, cardueles */
+nomen structura {
+    AvisLocus sedes;
+          b32 sedes_nota;
+          f32 iter;           /* secundae ante transitum */
+} AvesGrex;
 
 nomen structura {
        Sors sors;
        Avis aves[AVIUM_MAXIMAE];
         f32 nasci_mora;
         b32 inceptae;       /* primae sine volatu nascuntur */
-    /* grex garrulorum */
-  AvisLocus sedes;
-        b32 sedes_nota;
-        f32 iter;           /* secundae ante transitum */
+   AvesGrex greges[AVIUM_GENERA];
     /* anulus vocum */
     AvisVox voces[AVIUM_VOCES];
         i32 vocis_prima;

@@ -21,15 +21,36 @@
 #define CURSUS_PERSONAE   6.0f      /* celeritas pleni metus */
 #define PRATUM            0.5f      /* bonitas quam turdus poscit */
 #define SOLUM_ULLUM       0.1f      /* quam garrulus */
-#define TURDI_CURSUS      3.0f      /* unitates per secundam */
-#define GARRULI_SALTUS    2.0f
-#define TURDI_VOLATUS     9.5f
-#define GARRULI_VOLATUS   8.0f
-#define TURDI_ICTUS       6.5f      /* alarum, per secundam */
-#define GARRULI_ICTUS     4.2f
+#define TYMPANI_MORA      1.4f
+#define LARI_LONGE        1.8f      /* litus longinquum quaerunt */
+#define LITORIS           (-0.5f)   /* bonitas negativa: litus */
+#define MARIS_ALTUM       6.0f      /* larus labens supra litus */
 #define GREGIS_RADIUS     11.0f
 #define CANTUS_MORA       2.3f
 #define SPATIUM_TERRAE    0.8f      /* volans supra terram */
+
+/* quid quoque genus ab aliis distinguat */
+nomen structura {
+    f32 volatus;        /* unitates per secundam */
+    f32 ictus;          /* alarum, per secundam */
+    f32 cursus;         /* in humo aut trunco */
+    f32 metus;          /* pars metus turdi */
+    f32 longe;          /* pars radii in quo vivit */
+    f32 unda;           /* altitudo volatus undantis */
+    f32 undae_via;
+    f32 labitur_ab;     /* quam diu alis extentis: ZEPHYRUM numquam */
+    f32 labitur_ad;
+} Natura;
+
+hic_manens constans Natura NATURAE[AVIUM_GENERA] = {
+    { 9.5f, 6.5f, 3.0f, 1.0f, 1.0f, 0.0f, 1.0f, 0.0f, 0.0f },
+    { 8.0f, 4.2f, 2.0f, 1.0f, 1.0f, 0.0f, 1.0f, 0.35f, 0.7f },
+    { 8.5f, 6.0f, 2.0f, 1.0f, 1.0f, 0.0f, 1.0f, 0.0f, 0.0f },
+    { 9.0f, 8.0f, 1.4f, 1.0f, 1.0f, 1.0f, 8.5f, 0.0f, 0.0f },
+    { 7.5f, 8.5f, 1.4f, 0.55f, 1.0f, 0.25f, 5.0f, 0.0f, 0.0f },
+    { 8.0f, 1.7f, 1.1f, 1.2f, 1.05f, 0.0f, 1.0f, 1.8f, 4.5f },
+    { 8.5f, 3.4f, 0.8f, 1.1f, 1.0f, 0.7f, 11.0f, 0.0f, 0.0f }
+};
 
 AvesMores
 aves_mores_ordinarii (vacuum)
@@ -41,6 +62,11 @@ aves_mores_ordinarii (vacuum)
     m.radius         = 34.0f;
     m.metus_turdi    = 6.0f;
     m.metus_garruli  = 8.0f;
+    m.cardinales     = II;
+    m.cardueles      = V;
+    m.pari           = V;
+    m.lari           = VI;
+    m.pici           = I;
     redde m;
 }
 
@@ -100,16 +126,42 @@ aves_petitae (
                    i32  tempus_anni,
                    f32  hora)
 {
+    /* cardueles hieme absunt */
     hic_manens constans f32 TURDORUM[IV] = { 1.0f, 1.0f, 0.7f, 0.2f };
-                        f32 n;
+    hic_manens constans f32 CARDUELIUM[IV] = { 1.0f, 1.0f, 0.6f, 0.0f };
+                        f32 n = 0.0f;
 
     si (_nox(hora))
     {
         redde ZEPHYRUM;
     }
-    n = genus == AVIS_TURDUS
-        ? (f32)mores->turdi * TURDORUM[tempus_anni % IV]
-        : (f32)mores->garruli;
+    commutatio (genus)
+    {
+        casus AVIS_TURDUS:
+            n = (f32)mores->turdi * TURDORUM[tempus_anni % IV];
+            frange;
+        casus AVIS_GARRULUS:
+            n = (f32)mores->garruli;
+            frange;
+        casus AVIS_CARDINALIS:
+            n = (f32)mores->cardinales;
+            frange;
+        casus AVIS_CARDUELIS:
+            n = (f32)mores->cardueles * CARDUELIUM[tempus_anni % IV];
+            frange;
+        casus AVIS_PARUS:
+            n = (f32)mores->pari;
+            frange;
+        casus AVIS_LARUS:
+            n = (f32)mores->lari;
+            frange;
+        casus AVIS_PICUS:
+            n = (f32)mores->pici;
+            frange;
+        casus AVIUM_GENERA:
+        ordinarius:
+            frange;
+    }
     redde (i32)(n + 0.5f);
 }
 
@@ -136,7 +188,26 @@ aves_incipere (
 {
     memset(a, ZEPHYRUM, magnitudo(*a));
     sors_seminare(&a->sors, semen, 0xA7E5);
-    a->iter = _inter(a, 15.0f, 35.0f);
+    a->greges[AVIS_GARRULUS].iter   = _inter(a, 15.0f, 35.0f);
+    a->greges[AVIS_PARUS].iter      = _inter(a, 6.0f, 16.0f);
+    a->greges[AVIS_CARDUELIS].iter  = _inter(a, 10.0f, 25.0f);
+}
+
+interior b32
+_gregalis (
+    AvisGenus genus)
+{
+    redde genus == AVIS_GARRULUS || genus == AVIS_PARUS
+        || genus == AVIS_CARDUELIS;
+}
+
+interior f32
+_metus (
+    constans AvesMores* m,
+             AvisGenus  genus)
+{
+    redde genus == AVIS_GARRULUS ? m->metus_garruli
+        : m->metus_turdi * NATURAE[genus].metus;
 }
 
 
@@ -203,6 +274,22 @@ _bonitas (
     redde l->terra.bonitas(l->terra.contextus, x, z);
 }
 
+/* @bonitas quam locus habere debet; negativa: litus quaeritur */
+interior b32
+_idoneus (
+    constans AvesLocus* l,
+                   f32  bonitas,
+                   f32  x,
+                   f32  z)
+{
+    si (bonitas < 0.0f)
+    {
+        redde l->terra.litus
+            && l->terra.litus(l->terra.contextus, x, z) >= -bonitas;
+    }
+    redde _bonitas(l, x, z) >= bonitas;
+}
+
 /* locus in humo circa (x, z), inter @imum et @summum, in directione
  * @angulus +- @latus */
 interior b32
@@ -227,7 +314,7 @@ _humum_eligere (
         f32 locus_x  = x + (f32)mathematica_sinus((f64)u) * r;
         f32 locus_z  = z + (f32)mathematica_cosinus((f64)u) * r;
 
-        si (_bonitas(l, locus_x, locus_z) < bonitas)
+        si (!_idoneus(l, bonitas, locus_x, locus_z))
         {
             perge;
         }
@@ -299,6 +386,41 @@ _ramum_eligere (
     redde inventi > ZEPHYRUM;
 }
 
+/* truncus fortuitus, ut _ramum_eligere */
+interior b32
+_truncum_eligere (
+                    Aves* a,
+      constans AvesLocus* l,
+                     f32  x,
+                     f32  z,
+                     f32  imum,
+                     f32  summum,
+                     f32  tutum,
+    constans AvisTruncus** truncus)
+{
+    i32 inventi = ZEPHYRUM;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < l->truncorum; k++)
+    {
+        constans AvisTruncus* t = &l->trunci[k];
+                         f32  d = _planum(t->x - x, t->z - z);
+
+        si (   d < imum || d > summum
+            || _planum(t->x - l->persona.x, t->z - l->persona.z)
+                < tutum)
+        {
+            perge;
+        }
+        inventi++;
+        si (sors_intra(&a->sors, inventi) == ZEPHYRUM)
+        {
+            *truncus = t;
+        }
+    }
+    redde inventi > ZEPHYRUM;
+}
+
 
 /* ==================================================
  * Volatus
@@ -347,6 +469,7 @@ _evolare (
         + 0.3f * (f32)fabs((f64)(ad.y - avis->y));
     avis->emensa     = 0.0f;
     avis->in_ramum   = in_ramum;
+    avis->in_truncum = FALSUM;
     avis->sedes      = AVIS_VOLAT;
     avis->actus      = AVIS_QUIESCIT;
     avis->caput      = ZEPHYRUM;
@@ -355,6 +478,86 @@ _evolare (
     avis->pavor      = 0.0f;
     avis->iter_mora  = 0.0f;
     avis->mora       = _inter(a, 0.8f, 1.5f);
+}
+
+interior vacuum
+_ad_truncum_evolare (
+                    Aves* a,
+      constans AvesLocus* l,
+                    Avis* avis,
+    constans AvisTruncus* t)
+{
+    AvisLocus ad;
+
+    ad.x = t->x;
+    ad.y = t->y;
+    ad.z = t->z;
+    _evolare(a, l, avis, ad, FALSUM);
+    avis->in_truncum      = VERUM;
+    avis->trunci_angulus  = t->angulus;
+}
+
+/* larus secundum litus: arcus sine descensu, qui ubi prior desiit
+ * eadem directione pergit. Ultimus in litus descendit. FALSUM: litus
+ * nusquam prope est */
+interior b32
+_litus_sequi (
+                  Aves* a,
+    constans AvesLocus* l,
+                  Avis* avis)
+{
+    b32 volabat  = avis->sedes == AVIS_VOLAT;
+    f32 inclinatio = avis->inclinatio;
+    f32 ala      = avis->ala;
+    b32 quatit   = avis->quatit;
+    f32 mora     = avis->mora;
+    f32 d;
+    f32 crescit;
+    AvisLocus ad;
+
+    si (!_humum_eligere(a, l, LITORIS, avis->x, avis->z, avis->angulus,
+            volabat ? 1.0f : PI, 14.0f, 45.0f, &ad)
+        && !_humum_eligere(a, l, LITORIS, avis->x, avis->z, 0.0f, PI,
+            8.0f, 60.0f, &ad))
+    {
+        redde FALSUM;
+    }
+    si (avis->transitus > ZEPHYRUM)
+    {
+        avis->transitus--;
+        ad.y += MARIS_ALTUM + _inter(a, -1.5f, 3.0f);
+    }
+    alioquin
+    {
+        avis->transitus = ZEPHYRUM;
+    }
+    _evolare(a, l, avis, ad, FALSUM);
+    si (!volabat)
+    {
+        redde VERUM;
+    }
+    /* flexus lenis: curva a directione praesenti incipit */
+    d = _planum(ad.x - avis->x, ad.z - avis->z) * 0.45f;
+    avis->medium.x = avis->x
+        + (f32)mathematica_sinus((f64)avis->angulus) * d;
+    avis->medium.z = avis->z
+        + (f32)mathematica_cosinus((f64)avis->angulus) * d;
+    crescit            = _planum(avis->medium.x - avis->x, avis->medium.z
+        - avis->z) + _planum(ad.x - avis->medium.x, ad.z
+        - avis->medium.z);
+    avis->via          = 0.5f * (crescit + d / 0.45f);
+    avis->altum        = 0.0f;
+    avis->inclinatio   = inclinatio;
+    avis->ala          = ala;
+    avis->quatit       = quatit;
+    avis->mora         = mora;
+    /* iam celeriter volat */
+    avis->ab           = avis->medium;
+    avis->ab.x         = avis->x;
+    avis->ab.y         = avis->y;
+    avis->ab.z         = avis->z;
+    avis->iter_mora    = 1.0f;
+    redde VERUM;
 }
 
 /* longe abit et ibi dimittitur */
@@ -386,7 +589,9 @@ _considere (
     avis->elatio      = 0.0f;
     avis->inclinatio  = 0.0f;
     avis->quatit      = FALSUM;
-    avis->sedes       = avis->in_ramum ? AVIS_IN_RAMO : AVIS_IN_HUMO;
+    avis->sedes       = avis->in_truncum ? AVIS_IN_TRUNCO
+        : avis->in_ramum ? AVIS_IN_RAMO : AVIS_IN_HUMO;
+    avis->iter_mora   = 0.0f;
     avis->actus       = AVIS_QUIESCIT;
     avis->mora        = _inter(a, 0.5f, 1.6f);
     avis->labor       = avis->genus == AVIS_TURDUS
@@ -395,20 +600,67 @@ _considere (
         : avis->in_ramum ? _inter(a, 7.0f, 25.0f) : 0.0f;
     avis->morsus = avis->genus == AVIS_GARRULUS && !avis->in_ramum
         ? III + sors_intra(&a->sors, III) : ZEPHYRUM;
+    commutatio (avis->genus)
+    {
+        casus AVIS_CARDINALIS:
+            avis->labor = avis->in_ramum ? _inter(a, 12.0f, 35.0f)
+                : _inter(a, 8.0f, 20.0f);
+            frange;
+        casus AVIS_CARDUELIS:
+            avis->labor = _inter(a, 20.0f, 50.0f);
+            frange;
+        casus AVIS_PARUS:
+            avis->labor  = _inter(a, 2.5f, 8.0f);
+            avis->mora   = _inter(a, 0.2f, 0.8f);
+            frange;
+        casus AVIS_LARUS:
+            avis->labor = _inter(a, 12.0f, 45.0f);
+            frange;
+        casus AVIS_PICUS:
+            avis->angulus  = avis->trunci_angulus;
+            avis->labor    = _inter(a, 18.0f, 45.0f);
+            avis->mora     = _inter(a, 0.8f, 2.0f);
+            frange;
+        casus AVIS_TURDUS:
+        casus AVIS_GARRULUS:
+        casus AVIUM_GENERA:
+        ordinarius:
+            frange;
+    }
+}
+
+/* altitudo volatus undantis; in initio et fine nulla */
+interior f32
+_unda (
+    constans Avis* avis,
+              f32  emensa)
+{
+    constans Natura* n = &NATURAE[avis->genus];
+                 f32 s;
+
+    si (!(n->unda > 0.0f))
+    {
+        redde 0.0f;
+    }
+    s = (f32)mathematica_sinus((f64)(emensa * PI / n->undae_via));
+    redde n->unda * s * s * _cogere(emensa * 0.25f, 0.0f, 1.0f)
+        * _cogere((avis->via - emensa) * 0.25f, 0.0f, 1.0f);
 }
 
 interior vacuum
 _volare (
-    Aves* a,
-    Avis* avis,
-     f32  dt)
+                  Aves* a,
+    constans AvesLocus* l,
+                  Avis* avis,
+                   f32  dt)
 {
-    b32 turdus  = avis->genus == AVIS_TURDUS;
+    constans Natura* natura  = &NATURAE[avis->genus];
+                b32  volans  = avis->iter_mora > 0.0f;
     f32 restat  = avis->via - avis->emensa;
     f32 pars    = _cogere(0.40f + avis->emensa * 0.30f, 0.0f, 1.0f);
     f32 finis   = _cogere(0.30f + restat * 0.20f, 0.0f, 1.0f);
-    f32 celeritas  = (turdus ? TURDI_VOLATUS : GARRULI_VOLATUS)
-        * (pars < finis ? pars : finis);
+    f32 celeritas  = natura->volatus * (volans ? 1.0f : pars < finis
+        || avis->transitus > ZEPHYRUM ? pars : finis);
     f32 prior_x = avis->x;
     f32 prior_y = avis->y;
     f32 prior_z = avis->z;
@@ -426,6 +678,19 @@ _volare (
             avis->vivit = FALSUM;
             redde;
         }
+        si (avis->genus == AVIS_LARUS && avis->ad.y > _altitudo(l,
+            avis->ad.x, avis->ad.z) + 1.0f)
+        {
+            avis->x = avis->ad.x;
+            avis->y = avis->ad.y;
+            avis->z = avis->ad.z;
+            si (_litus_sequi(a, l, avis))
+            {
+                redde;
+            }
+            _abire(a, l, avis, avis->angulus, 60.0f);
+            redde;
+        }
         _considere(a, avis);
         redde;
     }
@@ -436,7 +701,7 @@ _volare (
     avis->z  = w * w * avis->ab.z + 2.0f * u * w * avis->medium.z
         + u * u * avis->ad.z;
     avis->y  = avis->ab.y + (avis->ad.y - avis->ab.y) * u
-        + avis->altum * 4.0f * u * w;
+        + avis->altum * 4.0f * u * w + _unda(avis, avis->emensa);
     planum = _planum(avis->x - prior_x, avis->z - prior_z);
     si (planum > 0.0001f)
     {
@@ -456,9 +721,26 @@ _volare (
         0.8f) + (restat < 1.5f ? 0.5f : 0.0f) - avis->elatio)
         * _cogere(7.0f * dt, 0.0f, 1.0f);
 
-    /* turdus semper quatit; garrulus interdum labitur */
+    /* turdus semper quatit; garrulus interdum, larus plerumque
+     * labitur; undantes in ascensu quatiunt, in descensu alas
+     * claudunt */
     avis->mora -= dt;
-    si (turdus || restat < 3.0f || avis->emensa < 4.0f)
+    si (natura->unda > 0.0f)
+    {
+        b32 quatiebat = avis->quatit;
+
+        avis->quatit = restat < 3.0f || avis->emensa < 2.0f
+            || _unda(avis, avis->emensa + 0.1f) >= _unda(avis,
+                avis->emensa);
+        si (   avis->genus == AVIS_CARDUELIS && avis->quatit
+            && !quatiebat && _accidit(a, 0.3f))
+        {
+            _vocare(a, avis, VOX_CARDUELIS_VOLATUS);
+        }
+    }
+    alioquin si (   !(natura->labitur_ab > 0.0f)
+                 || (restat < 3.0f && avis->transitus == ZEPHYRUM)
+                 || (avis->emensa < 4.0f && !volans))
     {
         avis->quatit = VERUM;
     }
@@ -466,11 +748,15 @@ _volare (
     {
         avis->quatit  = !avis->quatit;
         avis->mora    = avis->quatit ? _inter(a, 0.6f, 1.3f)
-            : _inter(a, 0.35f, 0.7f);
+            : _inter(a, natura->labitur_ab, natura->labitur_ad);
+        si (avis->genus == AVIS_LARUS && _accidit(a, 0.07f))
+        {
+            _vocare(a, avis, VOX_LARI_CLAMOR);
+        }
     }
     si (avis->quatit)
     {
-        avis->ala += dt * (turdus ? TURDI_ICTUS : GARRULI_ICTUS)
+        avis->ala += dt * natura->ictus
             * (avis->emensa < 3.0f || restat < 2.0f ? 1.35f : 1.0f);
         avis->ala -= (f32)floor((f64)avis->ala);
     }
@@ -480,6 +766,81 @@ _volare (
 /* ==================================================
  * Metus
  * ================================================== */
+
+/* genera praeter turdum et garrulum */
+interior vacuum
+_novi_fugere (
+                  Aves* a,
+    constans AvesLocus* l,
+                  Avis* avis,
+                   f32  angulus,
+                   f32  tutum)
+{
+    constans AvisTruncus* truncus;
+                    Avis* socia;
+               AvisLocus  ad;
+                     i32  k;
+
+    si (avis->genus == AVIS_LARUS)
+    {
+        si (_accidit(a, 0.5f))
+        {
+            _vocare(a, avis, VOX_LARI_CLAMOR);
+        }
+        avis->angulus    = angulus;
+        avis->transitus  = I + sors_intra(&a->sors, III);
+        si (!_litus_sequi(a, l, avis))
+        {
+            _abire(a, l, avis, angulus, 60.0f);
+        }
+        redde;
+    }
+    si (avis->genus == AVIS_PICUS)
+    {
+        _vocare(a, avis, VOX_PICI_VOCATIO);
+        si (_truncum_eligere(a, l, avis->x, avis->z, 9.0f, 40.0f, tutum,
+            &truncus))
+        {
+            _ad_truncum_evolare(a, l, avis, truncus);
+            redde;
+        }
+    }
+    si (avis->genus == AVIS_CARDUELIS)
+    {
+        /* grex totus simul surgit */
+        _vocare(a, avis, VOX_CARDUELIS_VOLATUS);
+        si (_humum_eligere(a, l, PRATUM, avis->x, avis->z, angulus,
+            0.8f, 14.0f, 28.0f, &ad))
+        {
+            a->greges[AVIS_CARDUELIS].sedes = ad;
+            per (k = ZEPHYRUM; k < AVIUM_MAXIMAE; k++)
+            {
+                socia = &a->aves[k];
+                si (   socia != avis && socia->vivit
+                    && socia->genus == AVIS_CARDUELIS
+                    && socia->sedes == AVIS_IN_HUMO)
+                {
+                    socia->iter_mora = _inter(a, 0.05f, 0.5f);
+                }
+            }
+            _evolare(a, l, avis, ad, FALSUM);
+            redde;
+        }
+    }
+    si (   (avis->genus == AVIS_PARUS || avis->genus == AVIS_CARDINALIS)
+        && _ramum_eligere(a, l, avis->x, avis->z, 7.0f, 34.0f, tutum,
+            &ad))
+    {
+        si (avis->genus == AVIS_PARUS)
+        {
+            _vocare(a, avis, VOX_PARI_VOCATIO);
+            a->greges[AVIS_PARUS].sedes = ad;
+        }
+        _evolare(a, l, avis, ad, VERUM);
+        redde;
+    }
+    _abire(a, l, avis, angulus, 45.0f);
+}
 
 interior vacuum
 _fugere (
@@ -495,6 +856,11 @@ _fugere (
     AvisLocus ad;
 
     avis->glans = FALSUM;
+    si (avis->genus > AVIS_GARRULUS)
+    {
+        _novi_fugere(a, l, avis, angulus, tutum);
+        redde;
+    }
     _vocare(a, avis, avis->genus == AVIS_TURDUS ? VOX_TURDI_METUS
         : VOX_GARRULI_CLAMOR);
     si (   (avis->genus == AVIS_GARRULUS || _accidit(a, 0.35f))
@@ -505,7 +871,7 @@ _fugere (
         si (avis->genus == AVIS_GARRULUS)
         {
             /* grex sequitur */
-            a->sedes = ad;
+            a->greges[AVIS_GARRULUS].sedes = ad;
         }
         redde;
     }
@@ -532,8 +898,7 @@ _timere (
     f32 d_y  = avis->y - l->persona.y;
     f32 d_z  = avis->z - l->persona.z;
     f32 d    = (f32)sqrt((f64)(d_x * d_x + d_y * d_y + d_z * d_z));
-    f32 metus  = (avis->genus == AVIS_TURDUS ? m->metus_turdi
-        : m->metus_garruli) * (0.45f + 0.55f * _cogere(l->celeritas
+    f32 metus  = _metus(m, avis->genus) * (0.45f + 0.55f * _cogere(l->celeritas
         / CURSUS_PERSONAE, 0.0f, 2.0f));
 
     si (avis->sedes == AVIS_IN_RAMO)
@@ -609,8 +974,7 @@ _currere (
                    f32  bonitas,
                    f32  mora)
 {
-          f32 celeritas = avis->genus == AVIS_TURDUS ? TURDI_CURSUS
-              : GARRULI_SALTUS;
+          f32 celeritas = NATURAE[avis->genus].cursus;
           f32 longe = mora * celeritas;
     AvisLocus ad;
 
@@ -795,6 +1159,219 @@ _garrulus_in_ramo (
     _quiescere(a, avis, 0.5f, 2.2f);
 }
 
+/* ramum aut humum circa arborem suam tenet */
+interior vacuum
+_cardinalis_agere (
+                  Aves* a,
+    constans AvesLocus* l,
+                  Avis* avis)
+{
+    hic_manens constans f32 CANTUS[IV] = { 0.24f, 0.15f, 0.04f, 0.04f };
+          b32 in_ramo = avis->sedes == AVIS_IN_RAMO;
+    AvisLocus ad;
+
+    si (avis->labor <= 0.0f)
+    {
+        si (   in_ramo && _accidit(a, 0.45f)
+            && _humum_eligere(a, l, SOLUM_ULLUM, avis->x, avis->z, 0.0f,
+                PI, 2.0f, 11.0f, &ad)
+            && _planum(ad.x - l->persona.x, ad.z - l->persona.z) > 8.0f)
+        {
+            _evolare(a, l, avis, ad, FALSUM);
+            redde;
+        }
+        si (_ramum_eligere(a, l, avis->x, avis->z, 2.0f, 26.0f, 5.0f,
+            &ad))
+        {
+            _evolare(a, l, avis, ad, VERUM);
+            redde;
+        }
+        avis->labor = 5.0f;
+    }
+    si (!in_ramo)
+    {
+        si (avis->actus == AVIS_QUIESCIT && _accidit(a, 0.45f))
+        {
+            avis->actus  = AVIS_PETIT;
+            avis->mora   = _inter(a, 0.3f, 0.6f);
+            avis->caput  = ZEPHYRUM;
+            redde;
+        }
+        si (   avis->actus == AVIS_QUIESCIT && _accidit(a, 0.5f)
+            && _currere(a, l, avis, SOLUM_ULLUM, _inter(a, 0.3f, 0.7f)))
+        {
+            redde;
+        }
+        _quiescere(a, avis, 0.4f, 1.5f);
+        redde;
+    }
+    si (   avis->actus != AVIS_CLAMAT && !l->tempestas
+        && _accidit(a, CANTUS[l->tempus_anni % IV]
+            * (_chorus(l->hora) ? 1.7f : 1.0f)))
+    {
+        _clamare(a, avis, VOX_CARDINALIS_CANTUS, 2.5f);
+        redde;
+    }
+    si (_accidit(a, 0.2f))
+    {
+        avis->angulus += _inter(a, -1.6f, 1.6f);
+    }
+    _quiescere(a, avis, 0.7f, 2.4f);
+}
+
+/* numquam diu quietus: de ramo in ramum prope gregem */
+interior vacuum
+_parus_agere (
+                  Aves* a,
+    constans AvesLocus* l,
+                  Avis* avis)
+{
+    AvisLocus ad;
+
+    si (   avis->labor <= 0.0f
+        && _ramum_eligere(a, l, a->greges[AVIS_PARUS].sedes.x,
+            a->greges[AVIS_PARUS].sedes.z, 0.0f, 7.0f, 3.0f, &ad))
+    {
+        _evolare(a, l, avis, ad, VERUM);
+        redde;
+    }
+    si (avis->actus != AVIS_CLAMAT && !l->tempestas)
+    {
+        si (_accidit(a, 0.045f))
+        {
+            _clamare(a, avis, VOX_PARI_VOCATIO, 1.0f);
+            redde;
+        }
+        si (_accidit(a, l->tempus_anni == ZEPHYRUM ? 0.05f : 0.01f))
+        {
+            _clamare(a, avis, VOX_PARI_CANTUS, 1.0f);
+            redde;
+        }
+    }
+    si (_accidit(a, 0.25f))
+    {
+        avis->actus  = AVIS_PETIT;
+        avis->mora   = _inter(a, 0.2f, 0.5f);
+        avis->caput  = ZEPHYRUM;
+        redde;
+    }
+    si (_accidit(a, 0.45f))
+    {
+        avis->angulus += _inter(a, -2.6f, 2.6f);
+    }
+    _quiescere(a, avis, 0.2f, 0.9f);
+}
+
+interior vacuum
+_carduelis_agere (
+                  Aves* a,
+    constans AvesLocus* l,
+                  Avis* avis)
+{
+    si (avis->actus == AVIS_QUIESCIT && _accidit(a, 0.6f))
+    {
+        avis->actus  = AVIS_PETIT;
+        avis->mora   = _inter(a, 0.3f, 0.9f);
+        avis->caput  = ZEPHYRUM;
+        redde;
+    }
+    si (   avis->actus != AVIS_CURRIT && _accidit(a, 0.3f)
+        && _currere(a, l, avis, PRATUM * 0.6f, _inter(a, 0.25f, 0.6f)))
+    {
+        redde;
+    }
+    _quiescere(a, avis, 0.3f, 1.3f);
+}
+
+interior vacuum
+_larus_agere (
+                  Aves* a,
+    constans AvesLocus* l,
+                  Avis* avis)
+{
+    si (avis->labor <= 0.0f)
+    {
+        avis->transitus = I + sors_intra(&a->sors, V);
+        si (_litus_sequi(a, l, avis))
+        {
+            redde;
+        }
+        avis->transitus  = ZEPHYRUM;
+        avis->labor      = 10.0f;
+    }
+    si (avis->actus != AVIS_CLAMAT && _accidit(a, 0.05f))
+    {
+        _clamare(a, avis, VOX_LARI_CLAMOR, 3.2f);
+        redde;
+    }
+    si (avis->actus == AVIS_QUIESCIT && _accidit(a, 0.15f))
+    {
+        avis->actus  = AVIS_PETIT;
+        avis->mora   = _inter(a, 0.4f, 0.8f);
+        avis->caput  = ZEPHYRUM;
+        redde;
+    }
+    si (   avis->actus != AVIS_CURRIT && _accidit(a, 0.35f)
+        && _currere(a, l, avis, LITORIS, _inter(a, 0.8f, 2.4f)))
+    {
+        redde;
+    }
+    _quiescere(a, avis, 1.0f, 3.5f);
+}
+
+interior vacuum
+_picus_agere (
+                  Aves* a,
+    constans AvesLocus* l,
+                  Avis* avis)
+{
+    constans AvisTruncus* truncus;
+
+    si (avis->labor <= 0.0f)
+    {
+        si (_truncum_eligere(a, l, avis->x, avis->z, 4.0f, 32.0f, 7.0f,
+            &truncus))
+        {
+            si (_accidit(a, 0.4f))
+            {
+                _vocare(a, avis, VOX_PICI_VOCATIO);
+            }
+            _ad_truncum_evolare(a, l, avis, truncus);
+            redde;
+        }
+        avis->labor = 8.0f;
+    }
+    si (avis->actus == AVIS_QUIESCIT && !l->tempestas)
+    {
+        si (_accidit(a, 0.13f))
+        {
+            avis->actus  = AVIS_TUNDIT;
+            avis->mora   = TYMPANI_MORA;
+            _vocare(a, avis, VOX_PICI_TYMPANUM);
+            redde;
+        }
+        si (_accidit(a, 0.05f))
+        {
+            _vocare(a, avis, VOX_PICI_VOCATIO);
+        }
+    }
+    si (avis->actus == AVIS_QUIESCIT && _accidit(a, 0.4f))
+    {
+        avis->actus  = AVIS_PETIT;
+        avis->mora   = _inter(a, 0.6f, 1.6f);
+        redde;
+    }
+    si (   avis->actus != AVIS_CURRIT && _accidit(a, 0.4f)
+        && avis->y < avis->ad.y + 0.8f)
+    {
+        avis->actus  = AVIS_CURRIT;
+        avis->mora   = _inter(a, 0.15f, 0.4f);
+        redde;
+    }
+    avis->actus  = AVIS_QUIESCIT;
+    avis->mora   = _inter(a, 0.6f, 2.0f);
+}
+
 interior vacuum
 _sedere (
                   Aves* a,
@@ -816,23 +1393,39 @@ _sedere (
         avis->iter_mora -= dt;
         si (avis->iter_mora <= 0.0f)
         {
+            constans AvisLocus* sedes = &a->greges[avis->genus].sedes;
+
             avis->iter_mora = 0.0f;
-            si (_ramum_eligere(a, l, a->sedes.x, a->sedes.z, 0.0f,
-                GREGIS_RADIUS, 0.0f, &ad))
+            si (avis->genus == AVIS_CARDUELIS)
+            {
+                si (_humum_eligere(a, l, PRATUM * 0.6f, sedes->x,
+                    sedes->z, 0.0f, PI, 0.5f, 5.0f, &ad))
+                {
+                    _evolare(a, l, avis, ad, FALSUM);
+                    redde;
+                }
+            }
+            alioquin si (_ramum_eligere(a, l, sedes->x, sedes->z, 0.0f,
+                avis->genus == AVIS_PARUS ? 7.0f : GREGIS_RADIUS, 0.0f,
+                &ad))
             {
                 si (_accidit(a, 0.4f))
                 {
-                    _vocare(a, avis, VOX_GARRULI_CLAMOR);
+                    _vocare(a, avis, avis->genus == AVIS_PARUS
+                        ? VOX_PARI_VOCATIO : VOX_GARRULI_CLAMOR);
                 }
                 _evolare(a, l, avis, ad, VERUM);
                 redde;
             }
         }
     }
-    si (avis->actus == AVIS_CURRIT)
+    si (avis->actus == AVIS_CURRIT && avis->sedes == AVIS_IN_TRUNCO)
     {
-        f32 passus = (avis->genus == AVIS_TURDUS ? TURDI_CURSUS
-            : GARRULI_SALTUS) * dt;
+        avis->y += NATURAE[avis->genus].cursus * dt;
+    }
+    alioquin si (avis->actus == AVIS_CURRIT)
+    {
+        f32 passus = NATURAE[avis->genus].cursus * dt;
         f32 x = avis->x + (f32)mathematica_sinus((f64)avis->angulus)
             * passus;
         f32 z = avis->z + (f32)mathematica_cosinus((f64)avis->angulus)
@@ -855,6 +1448,29 @@ _sedere (
         avis->caput  = ZEPHYRUM;
         avis->mora   = 4.0f;
         redde;
+    }
+    commutatio (avis->genus)
+    {
+        casus AVIS_CARDINALIS:
+            _cardinalis_agere(a, l, avis);
+            redde;
+        casus AVIS_CARDUELIS:
+            _carduelis_agere(a, l, avis);
+            redde;
+        casus AVIS_PARUS:
+            _parus_agere(a, l, avis);
+            redde;
+        casus AVIS_LARUS:
+            _larus_agere(a, l, avis);
+            redde;
+        casus AVIS_PICUS:
+            _picus_agere(a, l, avis);
+            redde;
+        casus AVIS_TURDUS:
+        casus AVIS_GARRULUS:
+        casus AVIUM_GENERA:
+        ordinarius:
+            frange;
     }
     si (avis->genus == AVIS_TURDUS)
     {
@@ -918,6 +1534,73 @@ _socia (
     redde s;
 }
 
+/* ubi avis nova primum sedeat */
+interior b32
+_locum_nascendi_eligere (
+                     Aves* a,
+       constans AvesMores* m,
+       constans AvesLocus* l,
+                AvisGenus  genus,
+                AvisLocus* ad,
+    constans AvisTruncus** truncus)
+{
+    constans AvesGrex* grex  = &a->greges[genus];
+        constans Avis* socia = NIHIL;
+                  f32  prope;
+                  f32  procul;
+
+    prope   = m->radius * NATURAE[genus].longe * PROPE_GARRULI;
+    procul  = m->radius * NATURAE[genus].longe * PROCUL_GARRULI;
+    si (genus == AVIS_PICUS)
+    {
+        si (!_truncum_eligere(a, l, l->persona.x, l->persona.z, prope,
+            procul, 0.0f, truncus))
+        {
+            redde FALSUM;
+        }
+        ad->x = (*truncus)->x;
+        ad->y = (*truncus)->y;
+        ad->z = (*truncus)->z;
+        redde VERUM;
+    }
+    si (genus == AVIS_CARDINALIS)
+    {
+        redde _ramum_eligere(a, l, l->persona.x, l->persona.z, prope,
+            procul, 0.0f, ad);
+    }
+    si (genus == AVIS_PARUS)
+    {
+        redde grex->sedes_nota
+            ? _ramum_eligere(a, l, grex->sedes.x, grex->sedes.z, 0.0f,
+                7.0f, _metus(m, genus), ad)
+            : _ramum_eligere(a, l, l->persona.x, l->persona.z, prope,
+                procul, 0.0f, ad);
+    }
+    si (genus == AVIS_CARDUELIS && grex->sedes_nota)
+    {
+        redde _humum_eligere(a, l, PRATUM, grex->sedes.x, grex->sedes.z,
+            0.0f, PI, 0.5f, 5.0f, ad);
+    }
+    si (genus == AVIS_LARUS && _accidit(a, 0.6f))
+    {
+        socia = _socia(a, genus);
+    }
+    si (socia)
+    {
+        redde _humum_eligere(a, l, LITORIS, socia->x, socia->z, 0.0f, PI,
+            2.0f, 9.0f, ad);
+    }
+    si (_humum_eligere(a, l, genus == AVIS_LARUS ? LITORIS : PRATUM,
+        l->persona.x, l->persona.z, 0.0f, PI, prope, procul, ad))
+    {
+        redde VERUM;
+    }
+    /* litus prope deest: longius quaeritur */
+    redde genus == AVIS_LARUS && _humum_eligere(a, l, LITORIS,
+        l->persona.x, l->persona.z, 0.0f, PI, procul, procul * LARI_LONGE,
+        ad);
+}
+
 interior b32
 _nasci (
                   Aves* a,
@@ -925,7 +1608,9 @@ _nasci (
     constans AvesLocus* l,
              AvisGenus  genus)
 {
-              Avis* avis  = NIHIL;
+    constans AvisTruncus* truncus  = NIHIL;
+                AvesGrex* grex     = &a->greges[genus];
+                    Avis* avis     = NIHIL;
          AvisLocus  ad;
                b32  inventus;
                f32  d;
@@ -951,10 +1636,15 @@ _nasci (
                 0.0f, PI, m->radius * PROPE_TURDI,
                 m->radius * PROCUL_TURDI, &ad);
     }
+    alioquin si (genus != AVIS_GARRULUS)
+    {
+        inventus = _locum_nascendi_eligere(a, m, l, genus, &ad,
+            &truncus);
+    }
     alioquin
     {
-        inventus = a->sedes_nota
-            ? _ramum_eligere(a, l, a->sedes.x, a->sedes.z, 0.0f,
+        inventus = grex->sedes_nota
+            ? _ramum_eligere(a, l, grex->sedes.x, grex->sedes.z, 0.0f,
                 GREGIS_RADIUS, m->metus_garruli, &ad)
             : _ramum_eligere(a, l, l->persona.x, l->persona.z,
                 m->radius * PROPE_GARRULI, m->radius * PROCUL_GARRULI,
@@ -963,7 +1653,7 @@ _nasci (
     si (!inventus)
     {
         /* grex in locum sine ramis venit: alibi iterum incipiat */
-        a->sedes_nota = a->sedes_nota && genus != AVIS_GARRULUS;
+        grex->sedes_nota = FALSUM;
         redde FALSUM;
     }
     d = _planum(ad.x - l->persona.x, ad.z - l->persona.z);
@@ -976,71 +1666,96 @@ _nasci (
     avis->genus    = genus;
     avis->angulus  = _inter(a, -PI, PI);
     avis->aetas    = _inter(a, 0.0f, 10.0f);
-    si (genus == AVIS_GARRULUS)
+    si (_gregalis(genus))
     {
-        a->sedes_nota  = VERUM;
-        a->sedes       = aves_numerus(a, genus) == I ? ad : a->sedes;
+        grex->sedes_nota  = VERUM;
+        grex->sedes       = aves_numerus(a, genus) == I ? ad
+            : grex->sedes;
     }
     si (a->inceptae && _in_conspectu(l, ad.x, ad.z))
     {
         /* extra conspectum surgit et advolat */
         /* grex ab eodem latere venit */
-        f32 latus = genus == AVIS_GARRULUS
-            ? ((i32)(a->sedes.x + 65536.0f) % II ? 1.0f : -1.0f)
+        f32 latus = _gregalis(genus)
+            ? ((i32)(grex->sedes.x + 65536.0f) % II ? 1.0f : -1.0f)
             : _accidit(a, 0.5f) ? 1.0f : -1.0f;
         f32 longe = m->radius * 1.5f;
 
         avis->x = l->persona.x + l->ante_z * latus * longe;
         avis->z = l->persona.z - l->ante_x * latus * longe;
         avis->y = _altitudo(l, avis->x, avis->z) + 6.0f;
-        _evolare(a, l, avis, ad, genus == AVIS_GARRULUS);
+        si (truncus)
+        {
+            _ad_truncum_evolare(a, l, avis, truncus);
+            redde VERUM;
+        }
+        _evolare(a, l, avis, ad, genus == AVIS_GARRULUS
+            || genus == AVIS_CARDINALIS || genus == AVIS_PARUS);
         redde VERUM;
     }
     avis->ad        = ad;
-    avis->in_ramum  = genus == AVIS_GARRULUS;
+    avis->in_ramum  = genus == AVIS_GARRULUS || genus == AVIS_CARDINALIS
+        || genus == AVIS_PARUS;
+    si (truncus)
+    {
+        avis->in_truncum      = VERUM;
+        avis->trunci_angulus  = truncus->angulus;
+    }
     _considere(a, avis);
     /* labores non simul finiantur */
     avis->labor *= _inter(a, 0.3f, 1.0f);
     redde VERUM;
 }
 
-/* grex garrulorum in arborem aliam transit, unus post alium */
+/* grex alio transit, unus post alium; cardueles fere simul */
 interior vacuum
 _gregem_movere (
                   Aves* a,
     constans AvesMores* m,
     constans AvesLocus* l,
+             AvisGenus  genus,
                    f32  dt)
 {
+    AvesGrex* grex   = &a->greges[genus];
+         f32  metus  = _metus(m, genus);
+         f32  mora   = 0.05f;
+         b32  inventus;
     AvisLocus ad;
-          f32 mora = 0.05f;
           i32 k;
 
-    a->iter -= dt;
-    si (a->iter > 0.0f || !a->sedes_nota)
+    grex->iter -= dt;
+    si (grex->iter > 0.0f || !grex->sedes_nota)
     {
         redde;
     }
-    a->iter = _inter(a, 18.0f, 45.0f);
-    si (   aves_numerus(a, AVIS_GARRULUS) == ZEPHYRUM
-        || !_ramum_eligere(a, l, l->persona.x, l->persona.z,
-            m->metus_garruli * 1.2f, m->radius * PROCUL_GARRULI,
-            m->metus_garruli, &ad)
-        || _planum(ad.x - a->sedes.x, ad.z - a->sedes.z)
-            < GREGIS_RADIUS)
+    grex->iter = genus == AVIS_PARUS ? _inter(a, 9.0f, 22.0f)
+        : _inter(a, 18.0f, 45.0f);
+    si (aves_numerus(a, genus) == ZEPHYRUM)
     {
         redde;
     }
-    a->sedes = ad;
+    inventus = genus == AVIS_CARDUELIS
+        ? _humum_eligere(a, l, PRATUM, l->persona.x, l->persona.z, 0.0f,
+            PI, metus * 1.5f, m->radius * PROCUL_GARRULI, &ad)
+        : _ramum_eligere(a, l, l->persona.x, l->persona.z, metus * 1.2f,
+            m->radius * PROCUL_GARRULI, metus, &ad);
+    si (!inventus || _planum(ad.x - grex->sedes.x, ad.z - grex->sedes.z)
+        < GREGIS_RADIUS)
+    {
+        redde;
+    }
+    grex->sedes = ad;
     per (k = ZEPHYRUM; k < AVIUM_MAXIMAE; k++)
     {
         Avis* avis = &a->aves[k];
 
-        si (   avis->vivit && avis->genus == AVIS_GARRULUS
-            && avis->sedes == AVIS_IN_RAMO)
+        si (   avis->vivit && avis->genus == genus
+            && avis->sedes == (genus == AVIS_CARDUELIS ? AVIS_IN_HUMO
+                : AVIS_IN_RAMO))
         {
             avis->iter_mora  = mora;
-            mora             += _inter(a, 0.7f, 2.2f);
+            mora             += genus == AVIS_CARDUELIS ? _inter(a,
+                0.05f, 0.35f) : _inter(a, 0.7f, 2.2f);
         }
     }
 }
@@ -1060,7 +1775,8 @@ _copiam_curare (
         Avis* avis = &a->aves[k];
 
         si (   avis->vivit && _planum(avis->x - l->persona.x,
-            avis->z - l->persona.z) > m->radius * DIMISSIO)
+            avis->z - l->persona.z) > m->radius * DIMISSIO
+                * NATURAE[avis->genus].longe)
         {
             avis->vivit = FALSUM;
         }
@@ -1077,18 +1793,20 @@ _copiam_curare (
             l->hora);
         i32 adsunt   = aves_numerus(a, (AvisGenus)genus);
 
-        si (adsunt == ZEPHYRUM && genus == (i32)AVIS_GARRULUS)
+        si (adsunt == ZEPHYRUM)
         {
-            a->sedes_nota = FALSUM;
+            a->greges[genus].sedes_nota = FALSUM;
         }
         si (adsunt < petitae)
         {
             /* initio omnes simul, postea singulae */
-            fac
+            i32 vices = a->inceptae ? I : (petitae - adsunt) * II;
+
+            per (k = ZEPHYRUM; k < vices
+                && aves_numerus(a, (AvisGenus)genus) < petitae; k++)
             {
                 (vacuum)_nasci(a, m, l, (AvisGenus)genus);
-                petitae--;
-            } dum (!a->inceptae && adsunt < petitae);
+            }
         }
         per (k = ZEPHYRUM; adsunt > petitae && k < AVIUM_MAXIMAE; k++)
         {
@@ -1122,7 +1840,9 @@ aves_gradi (
     }
     dt = dt > DT_MAXIMUM ? DT_MAXIMUM : dt;
     _copiam_curare(a, mores, locus, dt);
-    _gregem_movere(a, mores, locus, dt);
+    _gregem_movere(a, mores, locus, AVIS_GARRULUS, dt);
+    _gregem_movere(a, mores, locus, AVIS_PARUS, dt);
+    _gregem_movere(a, mores, locus, AVIS_CARDUELIS, dt);
     per (k = ZEPHYRUM; k < AVIUM_MAXIMAE; k++)
     {
         Avis* avis = &a->aves[k];
@@ -1134,7 +1854,7 @@ aves_gradi (
         avis->aetas += dt;
         si (avis->sedes == AVIS_VOLAT)
         {
-            _volare(a, avis, dt);
+            _volare(a, locus, avis, dt);
         }
         alioquin
         {
