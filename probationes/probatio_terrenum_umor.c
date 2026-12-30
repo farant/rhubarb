@@ -98,7 +98,8 @@ _area (
 }
 
 interior vacuum
-_sectio_umor (vacuum)
+_sectio_umor (
+    CredoContextus* contextus)
 {
                    Piscina* piscina = _piscina();
              TerrenumRegio  regio = terrenum_regio(VII,
@@ -115,6 +116,7 @@ _sectio_umor (vacuum)
               i32  semen;
               i32  k;
 
+    (vacuum)contextus;
     CREDO_NECESSE (piscina != NIHIL);
     per (semen = I; semen <= XII; semen++)
     {

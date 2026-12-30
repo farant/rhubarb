@@ -113,14 +113,16 @@ _arborem_probare (
     nuda = _triangula(genitor_gignere(g, &p, piscina));
     CREDO_VERUM (nuda > ZEPHYRUM);
     CREDO_VERUM (aestate > hieme);
-    CREDO_AEQUALIS_I32 (hieme > nuda, retinet);
+    CREDO_VERUM ((hieme > nuda) == retinet);
 }
 
 interior vacuum
-_sectio_arbores (vacuum)
+_sectio_arbores (
+    CredoContextus* contextus)
 {
     Piscina* piscina = _piscina();
 
+    (vacuum)contextus;
     CREDO_NECESSE (piscina != NIHIL);
     _arborem_probare(genitor_fagus(), genitor_fagus_mensurae, VERUM,
         piscina);
@@ -132,10 +134,12 @@ _sectio_arbores (vacuum)
 }
 
 interior vacuum
-_sectio_filices (vacuum)
+_sectio_filices (
+    CredoContextus* contextus)
 {
     Piscina* piscina = _piscina();
 
+    (vacuum)contextus;
     CREDO_NECESSE (piscina != NIHIL);
     _determinatum_probare(genitor_athyrium(), piscina);
     _determinatum_probare(genitor_polystichum(), piscina);
