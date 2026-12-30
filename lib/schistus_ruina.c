@@ -34,10 +34,10 @@ _unda (
     constans SchistusRuina* r,
                        f32  locus)
 {
-    s32 cella = (s32)locus - (locus < 0.0f ? I : ZEPHYRUM);
-    f32 pars  = locus - (f32)cella;
-    f32 a     = _fortuna(r, cella, ZEPHYRUM, RIVUS_LUMBI);
-    f32 b     = _fortuna(r, cella + I, ZEPHYRUM, RIVUS_LUMBI);
+    s32 cella  = (s32)locus - (locus < 0.0f ? I : ZEPHYRUM);
+    f32 pars   = locus - (f32)cella;
+    f32 a      = _fortuna(r, cella, ZEPHYRUM, RIVUS_LUMBI);
+    f32 b      = _fortuna(r, cella + I, ZEPHYRUM, RIVUS_LUMBI);
 
     pars = pars * pars * (3.0f - 2.0f * pars);
     redde a + (b - a) * pars;
@@ -54,8 +54,8 @@ _declivitas (
     f32 alta   = r->alta * (0.35f + 0.65f * _unda(r, per_murum
         / (r->alta * 1.3f + 1.0f)));
 
-    finis *= finis;
-    alta  *= 1.0f - finis * finis;
+    finis  *= finis;
+    alta   *= 1.0f - finis * finis;
     redde alta - (a_muro > 0.0f ? a_muro : 0.0f) * DECLIVITAS;
 }
 
@@ -78,12 +78,12 @@ _locus (
 /* triangulum cum normali versus 'extra' */
 interior vacuum
 _triangulum (
-            StatuaStructor* structor,
-                       s32  materia,
-                       b32  plana,
+                 StatuaStructor* structor,
+                            s32  materia,
+                            b32  plana,
     constans StereometriaVector* p,
-                  constans f32* coordinatae,
-        StereometriaVector  intus)
+                   constans f32* coordinatae,
+             StereometriaVector  intus)
 {
     (vacuum)statua_structor_triangulum(structor, materia, p[ZEPHYRUM],
         p[I], p[II], intus, plana ? NIHIL : coordinatae);
@@ -173,29 +173,29 @@ _tabulam_ponere (
         p[I]         = imus[b];
         p[II]        = summus[b];
         _triangulum(structor, margo, vestis->plana, p, c, centrum);
-        c[II]  = motus + latus;
-        c[III] = motus + crassa / tegula;
-        c[IV]  = motus;
-        c[V]   = motus + crassa / tegula;
-        p[I]   = summus[b];
-        p[II]  = summus[a];
+        c[II]   = motus + latus;
+        c[III]  = motus + crassa / tegula;
+        c[IV]   = motus;
+        c[V]    = motus + crassa / tegula;
+        p[I]    = summus[b];
+        p[II]   = summus[a];
         _triangulum(structor, margo, vestis->plana, p, c, centrum);
         si (a > ZEPHYRUM && b > ZEPHYRUM)
         {
-            c[ZEPHYRUM] = motus + locus_u[ZEPHYRUM] / tegula;
-            c[I]        = motus + locus_v[ZEPHYRUM] / tegula;
-            c[II]       = motus + locus_u[a] / tegula;
-            c[III]      = motus + locus_v[a] / tegula;
-            c[IV]       = motus + locus_u[b] / tegula;
-            c[V]        = motus + locus_v[b] / tegula;
-            p[ZEPHYRUM] = summus[ZEPHYRUM];
-            p[I]        = summus[a];
-            p[II]       = summus[b];
+            c[ZEPHYRUM]  = motus + locus_u[ZEPHYRUM] / tegula;
+            c[I]         = motus + locus_v[ZEPHYRUM] / tegula;
+            c[II]        = motus + locus_u[a] / tegula;
+            c[III]       = motus + locus_v[a] / tegula;
+            c[IV]        = motus + locus_u[b] / tegula;
+            c[V]         = motus + locus_v[b] / tegula;
+            p[ZEPHYRUM]  = summus[ZEPHYRUM];
+            p[I]         = summus[a];
+            p[II]        = summus[b];
             _triangulum(structor, facies, vestis->plana, p, c,
                 centrum);
-            p[ZEPHYRUM] = imus[ZEPHYRUM];
-            p[I]        = imus[a];
-            p[II]       = imus[b];
+            p[ZEPHYRUM]  = imus[ZEPHYRUM];
+            p[I]         = imus[a];
+            p[II]        = imus[b];
             _triangulum(structor, facies, vestis->plana, p, c,
                 centrum);
         }
@@ -274,7 +274,7 @@ _scrupos_struere (
 
 i32
 schistus_ruinam_struere (
-    constans SchistusRuina* ruina,
+     constans SchistusRuina* ruina,
     constans SchistusVestis* vestis,
              StatuaStructor* structor)
 {
@@ -300,8 +300,8 @@ schistus_ruinam_struere (
     {
         passus *= 1.1f;
     }
-    per_l  = (s32)(2.0f * ruina->longa / passus);
-    per_w  = (s32)(lata / passus) + I;
+    per_l = (s32)(2.0f * ruina->longa / passus);
+    per_w = (s32)(lata / passus) + I;
     per (i = ZEPHYRUM; i < per_l; i++)
     {
         per (j = ZEPHYRUM; j < per_w; j++)
@@ -311,8 +311,8 @@ schistus_ruinam_struere (
                 RIVUS_LOCI)) * passus - ruina->longa;
             f32 w = ((f32)j + _fortuna(ruina, k, I, RIVUS_LOCI))
                 * passus;
-            f32 y       = _declivitas(ruina, l, w);
-            f32 magna   = _fortuna(ruina, k, ZEPHYRUM, RIVUS_MENSURAE);
+            f32 y      = _declivitas(ruina, l, w);
+            f32 magna  = _fortuna(ruina, k, ZEPHYRUM, RIVUS_MENSURAE);
             f32 longa   = ruina->tabula * (0.28f + 0.72f * magna
                 * magna * magna);
             f32 obliqua = _fortuna(ruina, k, ZEPHYRUM, RIVUS_SITUS)

@@ -37,7 +37,7 @@ nomen structura {
  */
 i32
 schistus_ruinam_struere (
-    constans SchistusRuina* ruina,
+     constans SchistusRuina* ruina,
     constans SchistusVestis* vestis,
              StatuaStructor* structor);
 

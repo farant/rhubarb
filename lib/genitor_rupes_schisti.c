@@ -94,7 +94,7 @@ nomen structura {
                    s32  iuncturae;
                    s32  ordo;
                    s32  ordines;
-                   i8*  adsunt;
+                    i8* adsunt;
 } Rupes;
 
 interior f32
@@ -137,8 +137,8 @@ _pavimentum (
 /* punctum mundi in axes petrae (sine undis) */
 interior StereometriaVector
 _in_petram (
-    constans Rupes* r,
-    StereometriaVector p)
+        constans Rupes* r,
+    StereometriaVector  p)
 {
     redde stereometria_vector(
         stereometria_productum(p, r->petra.campus.ascensus),
@@ -148,8 +148,8 @@ _in_petram (
 
 interior StereometriaVector
 _in_mundum (
-    constans Rupes* r,
-    StereometriaVector p)
+        constans Rupes* r,
+    StereometriaVector  p)
 {
     redde stereometria_addere(
         stereometria_scalare(r->petra.campus.ascensus, p.x),
@@ -177,12 +177,12 @@ _transversa (
  */
 interior f32
 _extra (
-    constans Rupes* r,
-    StereometriaVector p)
+        constans Rupes* r,
+    StereometriaVector  p)
 {
-    f32 l      = stereometria_productum(p, r->secundum);
-    f32 w      = stereometria_productum(p, r->foras) + r->medium;
-    f32 pars   = l < 0.0f ? -l / r->longa : l / r->longa;
+    f32 l     = stereometria_productum(p, r->secundum);
+    f32 w     = stereometria_productum(p, r->foras) + r->medium;
+    f32 pars  = l < 0.0f ? -l / r->longa : l / r->longa;
     f64 phasis = DUO_PI * (f64)schistus_petrae_fortuna(&r->petra,
         ZEPHYRUM, ZEPHYRUM, RIVUS_SINUS);
     f32 alta;
@@ -350,8 +350,8 @@ _tabulam_struere (
                s32  iunctura,
                s32  ordo)
 {
-    f32 gradus = r->petra.gradus;
-    f32 extensio = gradus * EXTENSIO_CELLAE;
+    f32 gradus    = r->petra.gradus;
+    f32 extensio  = gradus * EXTENSIO_CELLAE;
     f32 n[II];
     f32 d[II];
     f32 t[II];
@@ -364,10 +364,10 @@ _tabulam_struere (
     b32 libera[IV];
 
     _fines(r, fasciculus, iunctura, ordo, n, d, t);
-    libera[ZEPHYRUM] = !_adest(r, fasciculus, iunctura, ordo - I);
-    libera[I]        = !_adest(r, fasciculus, iunctura, ordo + I);
-    libera[II]       = !_adest(r, fasciculus, iunctura - I, ordo);
-    libera[III]      = !_adest(r, fasciculus, iunctura + I, ordo);
+    libera[ZEPHYRUM]  = !_adest(r, fasciculus, iunctura, ordo - I);
+    libera[I]         = !_adest(r, fasciculus, iunctura, ordo + I);
+    libera[II]        = !_adest(r, fasciculus, iunctura - I, ordo);
+    libera[III]       = !_adest(r, fasciculus, iunctura + I, ordo);
     folia = soluta > 0.0f && (libera[ZEPHYRUM] || libera[I]
         || libera[II] || libera[III]) ? fixus_coge((s32)((n[I]
             - n[ZEPHYRUM]) / (gradus * FOLIUM_CELLAE)), I,
@@ -514,9 +514,9 @@ _rupem_parare (
     memset(r, ZEPHYRUM, magnitudo(*r));
     r->v = v;
     memcpy(r->familia, v, magnitudo(r->familia));
-    directio += directio < 0.0f ? 360.0f : 0.0f;
-    directio -= directio > 360.0f ? 360.0f : 0.0f;
-    r->familia[SCHISTUS_DIRECTIO] = directio;
+    directio                       += directio < 0.0f ? 360.0f : 0.0f;
+    directio                       -= directio > 360.0f ? 360.0f : 0.0f;
+    r->familia[SCHISTUS_DIRECTIO]  = directio;
     si (!schistus_petram_parare(r->familia, petitio->semen, &r->petra))
     {
         redde FALSUM;
@@ -546,8 +546,8 @@ _rupem_parare (
     r->cursus  = recta + _maior(0.0f, lapsa - recta) * labens;
     r->flexus  = _maior(0.0f, _minor(1.0f, v[PAR_SINUS])) * 1.8f
         * (1.0f - labens);
-    r->medium  = (r->alta * r->cursus - r->crassa) * 0.5f;
-    r->petra.longa = r->longa + r->alta;
+    r->medium       = (r->alta * r->cursus - r->crassa) * 0.5f;
+    r->petra.longa  = r->longa + r->alta;
     redde VERUM;
 }
 
@@ -562,8 +562,8 @@ _indices_parare (
     constans SchistusCampus* campus = &r->petra.campus;
              memoriae_index  numerus;
 
-    r->primus     = _pavimentum(imum.y / campus->fasciculus) - II;
-    r->ultimus    = _pavimentum(summum.y / campus->fasciculus) + II;
+    r->primus   = _pavimentum(imum.y / campus->fasciculus) - II;
+    r->ultimus  = _pavimentum(summum.y / campus->fasciculus) + II;
     r->ultimus    = r->ultimus - r->primus > FASCICULI_MAXIMI
         ? r->primus + FASCICULI_MAXIMI : r->ultimus;
     r->iunctura   = _pavimentum(imum.z / campus->spatium) - II;
@@ -607,7 +607,7 @@ _ruinam_addere (
     constans SchistusVestis* vestis,
              StatuaStructor* structor)
 {
-    f32 pars = _maior(0.0f, _minor(1.0f, r->v[PAR_RUINA]));
+              f32 pars = _maior(0.0f, _minor(1.0f, r->v[PAR_RUINA]));
     SchistusRuina ruina;
 
     si (!(pars > 0.0f))
