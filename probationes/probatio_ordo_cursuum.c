@@ -406,7 +406,8 @@ _sectio_ludus (
     per (k = XV; k <= 900; k += XV)
     {
         CREDO_VERUM (ordo_ludus_tenet(&l, t + k - I, 900));
-        l = ordo_ludum_promovere(&l, VERUM, FALSUM, "a.exe", t + k, 900);
+        l = ordo_ludum_promovere(&l, VERUM, FALSUM, "a.exe", t + k,
+            900);
     }
     CREDO_FALSUM (ordo_ludus_tenet(&l, t + 900, 900));
     CREDO_VERUM (l.ab == t);

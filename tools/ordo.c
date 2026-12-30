@@ -341,11 +341,11 @@ _ludus_tenet (
         || (   incipit && nunc != c->ludus_visum
             && !ordo_ludus_tenet(&prior, nunc, oblitus)))
     {
-        constans character** opera;
-                        b32  apertus    = FALSUM;
-                        b32  in_fronte  = FALSUM;
-                        i32  n          = ZEPHYRUM;
-                        i32  k;
+         constans character** opera;
+                        b32   apertus    = FALSUM;
+                        b32   in_fronte  = FALSUM;
+                        i32   n          = ZEPHYRUM;
+                        i32   k;
 
         opera = (constans character**)piscina_allocare(piscina,
             (memoriae_index)(numerus + I) * magnitudo(*opera));
@@ -512,11 +512,11 @@ _cursum_agere (
     argumenta[I] = c->o->intus;
     argumenta[II]   = ordo_via(c->sedes, "cursus", c->numerus,
         "argumenta", piscina);
-    argumenta[III] = c->gravis ? "gravis" : "levis";
-    argumenta[IV] = c->sedes;
-    argumenta[V] = c->o->vetus;
-    argumenta[VI] = NIHIL;
-    initium = _nunc();
+    argumenta[III]  = c->gravis ? "gravis" : "levis";
+    argumenta[IV]   = c->sedes;
+    argumenta[V]    = c->o->vetus;
+    argumenta[VI]   = NIHIL;
+    initium         = _nunc();
     p = ordo_hospes_incipere(argumenta, via_ef, via_er,
         ordo_via(c->sedes, "opus", c->numerus, NIHIL, piscina),
         piscina);
@@ -879,12 +879,13 @@ _ludum_nuntiare (
     ordo_ludum_legere(sedes, &ludus, piscina);
     si (   nunc - ludus.visum > ORDO_LUDUS_LACUNA_S
         || !ordo_ludus_tenet(&ludus, nunc,
-               _ex_ambitu("ORDO_LUDUS_OBLITUS_S", ORDO_LUDUS_OBLITUS_S)))
+               _ex_ambitu("ORDO_LUDUS_OBLITUS_S",
+               ORDO_LUDUS_OBLITUS_S)))
     {
         redde;
     }
-    imprimere("LUDUS     %s apertus ab %s (%s): nihil novi incipit donec"
-        " clauditur. Desinere: rm %s/ludus.observa\n",
+    imprimere("LUDUS     %s apertus ab %s (%s): nihil novi incipit"
+        " donec clauditur. Desinere: rm %s/ludus.observa\n",
         ludus.programma, _horam_scribere(ludus.ab, hora),
         ordo_mora_scribere(nunc - ludus.ab, piscina), sedes);
 }
