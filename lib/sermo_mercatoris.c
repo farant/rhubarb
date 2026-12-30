@@ -448,3 +448,59 @@ sermo_mercatoris_pingere (
     lamina_locare(&s->lamina, x + (i32)b_x, y + (i32)b_y);
     lamina_pingere(&s->lamina);
 }
+
+
+/* ==================================================
+ * Sarcina linguae
+ * ================================================== */
+
+constans character*
+sermo_sarcinam_invenire (
+    constans character* sarcina,
+    constans character* programma,
+               Piscina* piscina)
+{
+    hic_manens constans character* constans MEDIA[] = { "", "../" };
+    memoriae_index directorium = ZEPHYRUM;
+    memoriae_index mensura;
+         character* via;
+               i32 k;
+
+    per (k = ZEPHYRUM; programma && programma[k]; k++)
+    {
+        si (programma[k] == '/' || programma[k] == '\\')
+        {
+            directorium = (memoriae_index)k + I;
+        }
+    }
+    mensura  = directorium + strlen(sarcina) + XXXII;
+    via      = (character*)piscina_allocare(piscina, mensura);
+    si (!via)
+    {
+        redde NIHIL;
+    }
+    per (k = ZEPHYRUM; k <= II; k++)
+    {
+        memoriae_index finis;
+
+        si (k > ZEPHYRUM && directorium == ZEPHYRUM)
+        {
+            frange;
+        }
+        via[ZEPHYRUM] = '\0';
+        si (k > ZEPHYRUM)
+        {
+            memcpy(via, programma, directorium);
+            strcpy(via + directorium, MEDIA[k - I]);
+        }
+        strcat(via, sarcina);
+        finis = strlen(via);
+        strcat(via, "/iaponica.otf");
+        si (filum_existit(via))
+        {
+            via[finis] = '\0';
+            redde via;
+        }
+    }
+    redde NIHIL;
+}

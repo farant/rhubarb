@@ -209,10 +209,42 @@ _sectio_locus (
     CREDO_VERUM(x == 1080 && y == 639);
 }
 
+interior vacuum
+_sectio_sarcina (
+    CredoContextus* c)
+{
+    constans character* via;
+
+    CREDO_GRADUS("hic primum, quodcumque programma est");
+    via = sermo_sarcinam_invenire(SARCINA, "alibi/bin/ludus",
+        c->piscina);
+    CREDO_NECESSE(via != NIHIL);
+    CREDO_LITERAE_AEQUALES(via, SARCINA);
+    CREDO_VERUM(sermo_sarcinam_invenire(SARCINA, NIHIL, c->piscina)
+        != NIHIL);
+
+    CREDO_GRADUS("iuxta programma, et supra id");
+    via = sermo_sarcinam_invenire("iaponica", "linguae/ludus",
+        c->piscina);
+    CREDO_NECESSE(via != NIHIL);
+    CREDO_LITERAE_AEQUALES(via, "linguae/iaponica");
+    via = sermo_sarcinam_invenire("iaponica",
+        "linguae/iaponica/ludus", c->piscina);
+    CREDO_NECESSE(via != NIHIL);
+    CREDO_LITERAE_AEQUALES(via, "linguae/iaponica/../iaponica");
+
+    CREDO_GRADUS("nusquam");
+    CREDO_NIHIL(sermo_sarcinam_invenire("linguae/nulla",
+        "bin/ludus", c->piscina));
+    CREDO_NIHIL(sermo_sarcinam_invenire("iaponica", "ludus",
+        c->piscina));
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "salutatio", _sectio_salutatio, NIHIL, NIHIL, NIHIL, NIHIL },
     { "merces", _sectio_merces, NIHIL, NIHIL, NIHIL, NIHIL },
     { "discere", _sectio_discere, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "sarcina", _sectio_sarcina, NIHIL, NIHIL, NIHIL, NIHIL },
     { "locus", _sectio_locus, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

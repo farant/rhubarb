@@ -163,4 +163,13 @@ sermo_in_schirmum (
                       s32* x,
                       s32* y);
 
+/* ubi sarcina linguae (@sarcina, ut "linguae/iaponica") iaceat: hic;
+ * iuxta programma (@programma: argv[0], NIHIL licet); supra id. Ludus
+ * ergo e quovis directorio currit. NIHIL: nusquam litterae eius sunt */
+constans character*
+sermo_sarcinam_invenire (
+    constans character* sarcina,
+    constans character* programma,
+               Piscina* piscina);
+
 #endif /* SERMO_MERCATORIS_H */

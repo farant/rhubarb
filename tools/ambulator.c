@@ -594,6 +594,7 @@ nomen structura {
                    s64 stelarum_manus;
    constans character* verba;       /* -verba, -kana; NIHIL nulla */
    constans character* kana;
+   constans character* programma;   /* argv[0] */
                    s64 aliger;      /* -aliger 1: volans incipit */
                    s64 corvi;       /* -corvi: 0 nulli; -I: I nisi
                                      * passus fixus */
@@ -965,6 +966,10 @@ nomen structura {
                       f32  electionis_mundi;
                       b32  in_electione;
                       b32  electio_intrat;     /* velum clauditur */
+    /* sarcina linguae inventa; NIHIL: mercator tacet, lapides stant sed
+     * ludi non possunt, hortus clausus est */
+       constans character* sarcina;
+       constans character* litterae;     /* fons in ea */
     /* HORTUS LAPIDUM (hortus_pictura.h): ex indice aperitur, in
      * indicem reditur. Dum in_horto et in_electione verum manet */
                       b32  hortus_petitur;
@@ -5138,13 +5143,43 @@ _eruditionem_addere (
     }
 }
 
-/* sarcina linguae absens: mercator tacet, taberna patet */
+/* sarcina linguae absens: ludus sine ea pergit, semel monet */
+interior vacuum
+_sarcinam_invenire (
+               Cursus* cursus,
+    constans Optiones* optiones)
+{
+    character* via;
+
+    cursus->sarcina = sermo_sarcinam_invenire(SARCINA_LINGUAE,
+        optiones->programma, cursus->piscina);
+    si (!cursus->sarcina)
+    {
+        fprintf(stderr, "ambulator: folder " SARCINA_LINGUAE " not"
+            " found, neither here nor beside the program: the merchant"
+            " stays silent and carved stones cannot be traced\n");
+        redde;
+    }
+    via = (character*)piscina_allocare(cursus->piscina,
+        strlen(cursus->sarcina) + XXXII);
+    si (via)
+    {
+        sprintf(via, "%s/iaponica.otf", cursus->sarcina);
+        cursus->litterae = via;
+    }
+}
+
+/* sarcina absens: mercator tacet, taberna patet */
 interior vacuum
 _sermonem_parare (
                Cursus* cursus,
     constans Optiones* optiones)
 {
-    si (   !sermo_mercatoris_incipere(&cursus->sermo, SARCINA_LINGUAE,
+    si (!cursus->sarcina)
+    {
+        redde;
+    }
+    si (   !sermo_mercatoris_incipere(&cursus->sermo, cursus->sarcina,
             cursus->piscina)
         || !sermo_machinam_ligare(&cursus->sermo, cursus->pro.pictrix))
     {
@@ -8197,14 +8232,19 @@ _pictricem_parare (
         (vacuum)cadentia_viva_initiare(&cursus->cadentia,
             cursus->piscina);
     }
+    si (cursus->pro.pictrix)
+    {
+        _sarcinam_invenire(cursus, optiones);
+    }
     si (cursus->castra.valet && cursus->pro.pictrix)
     {
         _sermonem_parare(cursus, optiones);
     }
     si (   cursus->stelae.valet && cursus->pro.pictrix
+        && cursus->litterae
         && !ambulator_stelas_machinae_ligare(&cursus->stelae,
                cursus->pro.pictrix, cursus->pro.sp,
-               SARCINA_LINGUAE "/iaponica.otf",
+               cursus->litterae,
                cursus->sonus.apertus ? &cursus->sonus : NIHIL))
     {
         fprintf(stderr, "ambulator: lapides scripti ludi non"
@@ -8756,12 +8796,12 @@ _hortum_intrare (
 
     strcpy(via, cursus->electio->via);
     persona = ambulator_electio_persona(cursus->electio);
-    si (!cursus->hortus)
+    si (!cursus->hortus && cursus->litterae)
     {
         cursus->hortus = hortus_picturam_creare(cursus->piscina,
             cursus->pro.pictrix, cursus->pro.sp, &cursus->bibliotheca,
             cursus->sonus.apertus ? &cursus->sonus : NIHIL,
-            SARCINA_LINGUAE "/iaponica.otf");
+            cursus->litterae);
     }
     si (!cursus->hortus || !_servatum_aperire(cursus, via))
     {
@@ -9302,6 +9342,8 @@ _optiones_legere (
     integer k;
 
     memset(optiones, ZEPHYRUM, magnitudo(*optiones));
+    optiones->programma           = argc > ZEPHYRUM ? argv[ZEPHYRUM]
+        : NIHIL;
     optiones->altitudo            = ALTITUDO_ORDINARIA;
     optiones->via_voluminis       = NIHIL;
     optiones->umbratores          = "build/umbratores";

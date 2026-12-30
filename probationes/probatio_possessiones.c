@@ -670,6 +670,7 @@ _sectio_iuncta (
               Possessiones  iterum;
        LudusServatusStatus  status;
       PossessionesServatae* s;
+                 character  linea[CCLVI];
 
         CREDO_GRADUS(k ? "lapides et litterae sine tempore"
             : "tempus sine lapidibus et litteris");
@@ -700,6 +701,19 @@ _sectio_iuncta (
         CREDO_NECESSE(s != NIHIL);
         CREDO_VERUM(memcmp(&lecta, &iterum, magnitudo(lecta))
             == ZEPHYRUM);
+        possessiones_claudere(s);
+
+        CREDO_GRADUS("aedificatio vetus scribit quod novit: lapides et"
+            " litterae manent");
+        _lineam_crudam(c, via, "possessiones.tempus", "1 5 3 9",
+            linea);
+        s = possessiones_aperire(via, c->piscina, &iterum, &status);
+        CREDO_NECESSE(s != NIHIL);
+        CREDO_AEQUALIS_S32(iterum.tempus.minuta, V);
+        CREDO_VERUM(memcmp(&lecta.eruditio, &iterum.eruditio,
+            magnitudo(lecta.eruditio)) == ZEPHYRUM);
+        CREDO_VERUM(memcmp(&lecta.stelae, &iterum.stelae,
+            magnitudo(lecta.stelae)) == ZEPHYRUM);
         possessiones_claudere(s);
     }
 }
