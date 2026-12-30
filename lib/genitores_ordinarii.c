@@ -5,6 +5,7 @@
 #include "genitor_betula.h"
 #include "genitor_cautes.h"
 #include "genitor_culmus.h"
+#include "genitor_cupressus.h"
 #include "genitor_filix.h"
 #include "genitor_frutex.h"
 #include "genitor_granitum.h"
@@ -46,6 +47,11 @@ hic_manens constans GenitorNominator ORDINARII[] = {
     genitor_fraxinus,
     genitor_tilia,
     genitor_corylus,
+    genitor_castanea,
+    genitor_ilex,
+    genitor_pinea,
+    genitor_cupressus,
+    genitor_genista,
     genitor_phyllitis,
     genitor_hedera,
     genitor_rupes_tofi

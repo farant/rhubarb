@@ -121,6 +121,7 @@ nomen structura {
 #define TERRENUM_POSCIT_NIHIL   ZEPHYRUM
 #define TERRENUM_POSCIT_PETRAM  I     /* schistus aut tofus notus sit */
 #define TERRENUM_POSCIT_TOFUM   II    /* in tofo ipso solum crescit */
+#define TERRENUM_POSCIT_CALOREM III   /* in regione calida solum */
 
 /* SPECIES una arborum. Series ludi viva maneat quamdiu regio (et
  * copiae ex ea factae) vivit.
@@ -176,6 +177,11 @@ nomen structura {
      * et umbrosae, quanto in tabula sicca supra eam; ut in_schisto */
     f32 in_valle;
     f32 in_tabula;
+    /* REGIO CALIDA (TerrenumRegio.calor): idem; -I: calore evanescit */
+    f32 in_calido;
+    /* parens alter in regione calida, ubi 'ex' ipse evanuit; NIHIL:
+     * nullus */
+    constans character* ex_calido;
 
     /* modus COPIA: altitudo soli supra aquam unde et quousque
      * crescat; negativa: in vado. Ambo 0: a 0.2 sursum sine fine */
@@ -417,6 +423,7 @@ nomen structura {
 nomen structura {
     constans TerrenumSpecies* species;
                          i32  ex;     /* aut TERRENUM_ARBOR_NULLA */
+                         i32  ex_calido;    /* idem */
                          i32  semen;
                          i32  sors;
 } TerrenumArbor;
@@ -452,6 +459,9 @@ nomen structura {
            TerrenumLoca loca;
       TerrenumPetraSoli petra;
        TerrenumTofiSoli tofus;
+                    /* 0 frigida (ut semper) .. 1 circa mare
+                     * medium: arbores semper virides pro betulis */
+                    f32 calor;
     /* species arborum: terrenum_speciem_addere sola scribit */
                    i32 specierum;
          TerrenumArbor species[TERRENUM_ARBORES_MAXIMAE];

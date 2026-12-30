@@ -6,6 +6,7 @@
 #include "latina.h"
 #include "credo.h"
 #include "piscina.h"
+#include "genitor_cupressus.h"
 #include "genitor_filix.h"
 #include "genitor_hedera.h"
 #include "genitor_latifolia.h"
@@ -148,6 +149,11 @@ _sectio_filices (
     _determinatum_probare(genitor_phyllitis(), piscina);
     _determinatum_probare(genitor_hedera(), piscina);
     _determinatum_probare(genitor_corylus(), piscina);
+    _determinatum_probare(genitor_castanea(), piscina);
+    _determinatum_probare(genitor_ilex(), piscina);
+    _determinatum_probare(genitor_pinea(), piscina);
+    _determinatum_probare(genitor_cupressus(), piscina);
+    _determinatum_probare(genitor_genista(), piscina);
     piscina_destruere(piscina);
 }
 

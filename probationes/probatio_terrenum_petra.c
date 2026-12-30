@@ -12,6 +12,7 @@
 hic_manens constans TerrenumSpecies PINUS = {
     "pinus", NIHIL, SPECIES_VULGARIS, 0.0f, 0.0f,
     TERRENUM_POSCIT_NIHIL, 0.0f, 0.0f,
+    0.0f, NIHIL,
     0.0f, 0.0f, 1.0f, 0.0f,
     { { TERRENUM_FORMULA_PINETUM, TERRENUM_CRESCIT_DOMINANS, 0.0f } }
 };
@@ -19,6 +20,7 @@ hic_manens constans TerrenumSpecies PINUS = {
 hic_manens constans TerrenumSpecies ACER = {
     "acer", "pinus", SPECIES_VULGARIS, 2.0f, -1.0f,
     TERRENUM_POSCIT_NIHIL, 0.0f, 0.0f,
+    0.0f, NIHIL,
     0.0f, 0.0f, 0.0f, 0.0f,
     { { TERRENUM_FORMULA_PINETUM, TERRENUM_CRESCIT_PARS, 0.25f } }
 };
@@ -26,6 +28,7 @@ hic_manens constans TerrenumSpecies ACER = {
 hic_manens constans TerrenumSpecies FRUTEX = {
     "frutex", NIHIL, SPECIES_VULGARIS, 0.0f, 0.0f,
     TERRENUM_POSCIT_NIHIL, 0.0f, 0.0f,
+    0.0f, NIHIL,
     0.0f, 0.0f, 0.0f, 0.0f,
     { { TERRENUM_FORMULA_PINETUM, TERRENUM_CRESCIT_COPIA, 0.2f } }
 };

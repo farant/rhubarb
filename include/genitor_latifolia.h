@@ -49,6 +49,22 @@ genitor_tilia (vacuum);
 constans Genitor*
 genitor_corylus (vacuum);
 
+/* CASTANEA (Castanea sativa): silva dives in tofo, coma lata */
+constans Genitor*
+genitor_castanea (vacuum);
+
+/* arbores regionum calidarum, semper virides: ILEX (Quercus ilex) coma
+ * obscura et rotunda, PINEA (Pinus pinea) umbella in trunco nudo */
+constans Genitor*
+genitor_ilex (vacuum);
+
+constans Genitor*
+genitor_pinea (vacuum);
+
+/* GENISTA (Spartium junceum): frutex virgarum, vere flavus */
+constans Genitor*
+genitor_genista (vacuum);
+
 /* mensurae arboris ex petitione (genitor_acer_mensurae): truncus
  * solidus in tabula gressus. Argumentum NIHIL: nihil fit */
 vacuum
@@ -63,6 +79,21 @@ genitor_fraxinus_mensurae (
 
 vacuum
 genitor_tilia_mensurae (
+      constans GenitorPetitio* petitio,
+     GenitorLatifoliaMensurae* mensurae);
+
+vacuum
+genitor_castanea_mensurae (
+      constans GenitorPetitio* petitio,
+     GenitorLatifoliaMensurae* mensurae);
+
+vacuum
+genitor_ilex_mensurae (
+      constans GenitorPetitio* petitio,
+     GenitorLatifoliaMensurae* mensurae);
+
+vacuum
+genitor_pinea_mensurae (
       constans GenitorPetitio* petitio,
      GenitorLatifoliaMensurae* mensurae);
 

@@ -54,6 +54,14 @@ hic_manens constans GenitorParametrum PARAMETRA_TILIAE[PARAMETRA]
     = PARAMETRA_COMMUNIA(16.0f, 52.0f, 1.0f, 0.05f, 2.0f, 0.0f);
 hic_manens constans GenitorParametrum PARAMETRA_CORYLI[PARAMETRA]
     = PARAMETRA_COMMUNIA(12.0f, 34.0f, 0.8f, 0.0f, 5.0f, 0.0f);
+hic_manens constans GenitorParametrum PARAMETRA_CASTANEA[PARAMETRA]
+    = PARAMETRA_COMMUNIA(18.0f, 62.0f, 1.2f, 0.25f, 1.0f, 0.0f);
+hic_manens constans GenitorParametrum PARAMETRA_ILEX[PARAMETRA]
+    = PARAMETRA_COMMUNIA(18.0f, 54.0f, 1.4f, 0.0f, 1.0f, 0.0f);
+hic_manens constans GenitorParametrum PARAMETRA_PINEA[PARAMETRA]
+    = PARAMETRA_COMMUNIA(18.0f, 66.0f, 1.6f, 0.45f, 1.0f, 0.0f);
+hic_manens constans GenitorParametrum PARAMETRA_GENISTA[PARAMETRA]
+    = PARAMETRA_COMMUNIA(12.0f, 26.0f, 0.9f, 0.0f, 5.0f, 0.0f);
 
 #define TRUNCI_PARTES     VII
 #define TRUNCI_LATERA     VII
@@ -137,6 +145,50 @@ hic_manens constans Species CORYLUS = {
     { { 142.0f, 184.0f, 78.0f },  { 76.0f, 128.0f, 58.0f },
       { 198.0f, 158.0f, 66.0f },  { 120.0f, 100.0f, 64.0f } },
     { 0.70f, 1.0f, 0.92f, 0.0f }, { 0.08f, 0.0f, 0.25f, 1.0f }
+};
+
+hic_manens constans Species CASTANEA = {
+    4.5f, 12.5f, 0.12f, 0.75f,
+    { 0.34f, 0.16f }, { 0.36f, 0.52f }, 0.45f,
+    FALSUM, CORTEX_FISSUS, { 116.0f, 98.0f, 80.0f },
+    { { 172.0f, 204.0f, 86.0f },  { 96.0f, 148.0f, 58.0f },
+      { 222.0f, 172.0f, 66.0f },  { 130.0f, 104.0f, 66.0f } },
+    { { 146.0f, 182.0f, 74.0f },  { 68.0f, 118.0f, 48.0f },
+      { 190.0f, 130.0f, 54.0f },  { 118.0f, 92.0f, 58.0f } },
+    { 0.75f, 1.12f, 1.02f, 0.0f }, { 0.05f, 0.0f, 0.25f, 1.0f }
+};
+
+hic_manens constans Species ILEX = {
+    3.0f, 7.5f, 0.10f, 0.42f,
+    { 0.28f, 0.14f }, { 0.44f, 0.54f }, 0.55f,
+    FALSUM, CORTEX_FISSUS, { 92.0f, 84.0f, 74.0f },
+    { { 140.0f, 154.0f, 98.0f },  { 88.0f, 112.0f, 72.0f },
+      { 82.0f, 106.0f, 70.0f },   { 80.0f, 102.0f, 72.0f } },
+    { { 78.0f, 98.0f, 62.0f },    { 54.0f, 78.0f, 52.0f },
+      { 52.0f, 74.0f, 50.0f },    { 52.0f, 72.0f, 54.0f } },
+    { 1.05f, 1.05f, 1.05f, 1.02f }, { 0.0f, 0.0f, 0.0f, 0.0f }
+};
+
+hic_manens constans Species PINEA = {
+    3.5f, 13.0f, 0.10f, 0.40f,
+    { 0.72f, 0.62f }, { 0.34f, 0.46f }, 1.0f,
+    FALSUM, CORTEX_FISSUS, { 158.0f, 108.0f, 78.0f },
+    { { 112.0f, 152.0f, 74.0f },  { 88.0f, 134.0f, 66.0f },
+      { 86.0f, 126.0f, 64.0f },   { 80.0f, 116.0f, 66.0f } },
+    { { 66.0f, 104.0f, 54.0f },   { 52.0f, 90.0f, 48.0f },
+      { 50.0f, 86.0f, 48.0f },    { 48.0f, 80.0f, 50.0f } },
+    { 1.0f, 1.0f, 1.0f, 1.0f }, { 0.0f, 0.0f, 0.0f, 0.0f }
+};
+
+hic_manens constans Species GENISTA = {
+    0.9f, 1.3f, 0.02f, 0.03f,
+    { 0.12f, 0.08f }, { 0.44f, 0.50f }, 0.10f,
+    FALSUM, CORTEX_LEVIS, { 104.0f, 128.0f, 62.0f },
+    { { 246.0f, 210.0f, 48.0f },  { 130.0f, 158.0f, 72.0f },
+      { 122.0f, 146.0f, 70.0f },  { 112.0f, 134.0f, 70.0f } },
+    { { 226.0f, 184.0f, 40.0f },  { 98.0f, 130.0f, 58.0f },
+      { 94.0f, 122.0f, 56.0f },   { 90.0f, 112.0f, 58.0f } },
+    { 0.8f, 0.6f, 0.55f, 0.45f }, { 0.0f, 0.0f, 0.0f, 0.0f }
 };
 
 /* folia hieme retenta: tantum infra hanc partem comae (iuvenis tota) */
@@ -805,6 +857,38 @@ _corylum_gignere (
     redde _gignere(&CORYLUS, petitio, piscina);
 }
 
+interior Statua*
+_castanea_gignere (
+    constans GenitorPetitio* petitio,
+                    Piscina* piscina)
+{
+    redde _gignere(&CASTANEA, petitio, piscina);
+}
+
+interior Statua*
+_ilex_gignere (
+    constans GenitorPetitio* petitio,
+                    Piscina* piscina)
+{
+    redde _gignere(&ILEX, petitio, piscina);
+}
+
+interior Statua*
+_pinea_gignere (
+    constans GenitorPetitio* petitio,
+                    Piscina* piscina)
+{
+    redde _gignere(&PINEA, petitio, piscina);
+}
+
+interior Statua*
+_genista_gignere (
+    constans GenitorPetitio* petitio,
+                    Piscina* piscina)
+{
+    redde _gignere(&GENISTA, petitio, piscina);
+}
+
 vacuum
 genitor_fagus_mensurae (
       constans GenitorPetitio* petitio,
@@ -827,6 +911,30 @@ genitor_tilia_mensurae (
      GenitorLatifoliaMensurae* mensurae)
 {
     _mensurare(&TILIA, petitio, mensurae);
+}
+
+vacuum
+genitor_castanea_mensurae (
+      constans GenitorPetitio* petitio,
+     GenitorLatifoliaMensurae* mensurae)
+{
+    _mensurare(&CASTANEA, petitio, mensurae);
+}
+
+vacuum
+genitor_ilex_mensurae (
+      constans GenitorPetitio* petitio,
+     GenitorLatifoliaMensurae* mensurae)
+{
+    _mensurare(&ILEX, petitio, mensurae);
+}
+
+vacuum
+genitor_pinea_mensurae (
+      constans GenitorPetitio* petitio,
+     GenitorLatifoliaMensurae* mensurae)
+{
+    _mensurare(&PINEA, petitio, mensurae);
 }
 
 constans Genitor*
@@ -873,3 +981,47 @@ genitor_corylus (vacuum)
     redde &GENITOR;
 }
 
+
+constans Genitor*
+genitor_castanea (vacuum)
+{
+    hic_manens constans Genitor GENITOR = {
+        "castanea", "sweet chestnut", PARAMETRA_CASTANEA, PARAMETRA,
+        _castanea_gignere, NIHIL, NIHIL, FALSUM
+    };
+
+    redde &GENITOR;
+}
+
+constans Genitor*
+genitor_ilex (vacuum)
+{
+    hic_manens constans Genitor GENITOR = {
+        "ilex", "holm oak (evergreen)", PARAMETRA_ILEX, PARAMETRA,
+        _ilex_gignere, NIHIL, NIHIL, FALSUM
+    };
+
+    redde &GENITOR;
+}
+
+constans Genitor*
+genitor_pinea (vacuum)
+{
+    hic_manens constans Genitor GENITOR = {
+        "pinea", "umbrella pine", PARAMETRA_PINEA, PARAMETRA,
+        _pinea_gignere, NIHIL, NIHIL, FALSUM
+    };
+
+    redde &GENITOR;
+}
+
+constans Genitor*
+genitor_genista (vacuum)
+{
+    hic_manens constans Genitor GENITOR = {
+        "genista", "broom (yellow in spring)", PARAMETRA_GENISTA, PARAMETRA,
+        _genista_gignere, NIHIL, NIHIL, FALSUM
+    };
+
+    redde &GENITOR;
+}

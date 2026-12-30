@@ -27,6 +27,7 @@
  *                -vestita rupes quoque
  *   -tofus P     cum -vestita: pars P terrae (0 .. 1) tofus est
  *                (terrenum_tofus.h)
+ *   -calor P     0 .. 1: regio calida, arbores circa mare medium
  *   -locus-tofi  mundus probationis: vallis | lingua | mons | cava
  *                (terrenum_tofi_loca.h)
  *   -sine-solo   solum non pingitur (moles sola)
@@ -115,6 +116,7 @@ nomen structura {
                    b32  vestita;      /* rupes vestitae (moles) */
                    f32  schistus;     /* cum -vestita: pars; < 0:
                                        * granitum solum */
+                   f32  calor;        /* 0 frigida .. 1 calida */
                    f32  tofus;        /* idem; < 0: nullus */
     TerrenumTofiLocus* locus;         /* sedes loci tofi */
                    i32  locus_genus;  /* TERRENUM_TOFI_* */
@@ -218,6 +220,12 @@ _optiones_legere (
             {
                 redde FALSUM;
             }
+            perge;
+        }
+        si (strcmp(argv[k], "-calor") == ZEPHYRUM && k + I < argc)
+        {
+            k++;
+            o->calor = (f32)atof(argv[k]);
             perge;
         }
         si (strcmp(argv[k], "-tofus") == ZEPHYRUM && k + I < argc)
@@ -521,6 +529,7 @@ _regionem_parare (
         petrae.schistus  = o->schistus;
         terrenum_petrae_regioni_dare(&petrae, &regio);
     }
+    regio.calor = o->calor;
     si (o->tofus >= 0.0f)
     {
         tofus       = terrenum_tofus_ordinarius(regio.semen);

@@ -550,6 +550,7 @@ Models made by code from a few parameters, a seed and a season.
 | `genitor_cautes` | A granite outcrop carved as one solid mass. | `genitor_cautes()` |
 | `genitor_conifera` | Red spruces, white pines, and balsam firs (upright or wind-stunted). | `genitor_picea()` |
 | `genitor_culmus` | Dune grass and cattails. | `genitor_ammophila()` |
+| `genitor_cupressus` | Italian cypress, a dark flame-shaped column. | `genitor_cupressus()` |
 | `genitor_electa` | The folder of saved favourites of a generator. | `genitor_electa_servare(radix, &electum, clavis)` |
 | `genitor_electum` | One saved favourite: parameters and seed as a file. | `genitor_electum_legere(&index, textus, piscina, &electum, causa)` |
 | `genitor_filix` | Ferns: tall lady ferns that turn gold, and low evergreen Christmas ferns, and hart's-tongue ferns. | `genitor_athyrium()` |
@@ -557,7 +558,7 @@ Models made by code from a few parameters, a seed and a season.
 | `genitor_granitum` | A block that shows the granite surface. | `genitor_granitum()` |
 | `genitor_hedera` | Ivy as a mat on the ground. | `genitor_hedera()` |
 | `genitor_lapis` | A block that shows a generated stone texture. | `genitor_lapis()` |
-| `genitor_latifolia` | Beeches, white ashes, basswoods and hazel shrubs. | `genitor_fagus()` |
+| `genitor_latifolia` | Beeches, white ashes, basswoods, hazel, sweet chestnut, holm oak, umbrella pine and broom. | `genitor_fagus()` |
 | `genitor_lectio` | Reads generator parameters from a file, strictly. | `genitor_lectio_parametra(causa, nodus, g, &petitio, dispersiones, fixa, FALSUM)` |
 | `genitor_moles` | Adds the plain block that the two block generators use. | `genitor_moles_addere(s, materia, latitudo, altitudo, crassitudo, tegula)` |
 | `genitor_rupes_schisti` | A schist cliff with fallen slabs at its foot; one setting picks how the sheets lean. | `genitor_rupes_schisti()` |

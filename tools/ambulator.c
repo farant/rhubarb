@@ -12,6 +12,7 @@
  *             [-terrenum SEMEN [-plaga P] [-radius N]
  *              [-initium-x X] [-initium-z Z] [-vestita]
  *              [-schistus 0..100] [-tofus 0..100]
+ *              [-calor 0..100: arbores circa mare medium]
  *              [-locus-tofi vallis|lingua|mons|cava]
  *              [-operarii N] [-oves N] [-acies N] [-acies-vis N]
  *              [-pulvis 0|1]
@@ -523,6 +524,7 @@ nomen structura {
                    b32  sine_machina;
                    b32  vestita;    /* rupes vestitae in terreno */
                    s64  schistus;   /* centesimae terrae; 0 nullus */
+                   s64  calor;      /* centesimae: 0 frigida, C calida */
                    s64  tofus;      /* idem */
                    i32  locus_tofi; /* TERRENUM_TOFI_*; LOCORUM: non */
                    /* fila operaria molibus rupium: -1 = quot nuclei
@@ -730,6 +732,7 @@ nomen structura {
             TexturaGenita  rupis_tabulae;   /* tegula rupium terreni */
             TexturaGenita  schisti_tabulae[SCHISTUS_FACIERUM];
            TerrenumPetrae  petrae;          /* -schistus N */
+                      f32  calor;           /* -calor N */
             TerrenumTofus  tofus;           /* -tofus N */
        TerrenumTofiFontes  fontes_tofi;     /* terra uda circa eos */
             TexturaGenita  tofi_tabulae[TOFUS_FACIERUM];
@@ -933,7 +936,7 @@ usum_imprimere (vacuum)
         "                [-res VIA] [-soni VIA]\n"
         "                [-terrenum SEMEN [-plaga P] [-radius N]\n"
         "                 [-initium-x X] [-initium-z Z] [-vestita]\n"
-        "                 [-schistus 0..100] [-tofus 0..100]\n"
+        "                 [-schistus 0..100] [-tofus 0..100] [-calor 0..100]\n"
         "                 [-locus-tofi vallis|lingua|mons|cava]\n"
         "                 [-operarii N] [-oves N] [-acies N]"
         " [-acies-vis N]\n"
@@ -2522,6 +2525,26 @@ _arbores_temporis_ponere (
 }
 
 /* formas omnes temporis gignere; temporis praesentis nuntiantur */
+/* sine regula sua species numquam nascitur, ergo nec gignitur */
+interior b32
+_species_locum_habet (
+    constans Cursus* cursus,
+                i32  poscit)
+{
+    commutatio (poscit)
+    {
+        casus TERRENUM_POSCIT_PETRAM:
+            redde cursus->petrae.schistus > 0.0f
+                || cursus->tofus.pars > 0.0f;
+        casus TERRENUM_POSCIT_TOFUM:
+            redde cursus->tofus.pars > 0.0f;
+        casus TERRENUM_POSCIT_CALOREM:
+            redde cursus->calor > 0.0f;
+        ordinarius:
+            redde VERUM;
+    }
+}
+
 interior vacuum
 _arbores_parare (
     Cursus* cursus,
@@ -2535,11 +2558,8 @@ _arbores_parare (
         i32 numerus;
 
         /* sine regula petrae species eam poscentes numquam nascuntur */
-        si (   cursus->tofus.pars <= 0.0f
-            && (AMBULATOR_SPECIES[k].terra.petram_poscit
-                    == TERRENUM_POSCIT_TOFUM
-                || (AMBULATOR_SPECIES[k].terra.petram_poscit
-                    && cursus->petrae.schistus <= 0.0f)))
+        si (!_species_locum_habet(cursus,
+                AMBULATOR_SPECIES[k].terra.petram_poscit))
         {
             perge;
         }
@@ -4656,6 +4676,8 @@ _terrenum_parare (
      * planum aquae non ferunt. Pictor planus ergo lacus siccos
      * monstrat */
     regio.sine_plano_aquae        = VERUM;
+    regio.calor = (f32)optiones->calor * 0.01f;
+    cursus->calor = regio.calor;
     /* petra ante tesseras primas: plantas quoque regit */
     si (optiones->schistus > ZEPHYRUM)
     {
@@ -8702,6 +8724,11 @@ _optiones_legere (
         {
             bene = _numerum_legere(valor, ZEPHYRUM, C,
                 &optiones->schistus);
+        }
+        alioquin si (strcmp(argv[k], "-calor") == ZEPHYRUM)
+        {
+            bene = _numerum_legere(valor, ZEPHYRUM, C,
+                &optiones->calor);
         }
         alioquin si (strcmp(argv[k], "-locus-tofi") == ZEPHYRUM)
         {

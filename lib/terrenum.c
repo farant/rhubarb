@@ -459,6 +459,7 @@ terrenum_speciem_addere (
 {
     TerrenumArbor* a;
               i32  ex = TERRENUM_ARBOR_NULLA;
+              i32  ex_calido = TERRENUM_ARBOR_NULLA;
               i32  k;
 
     si (   !regio || !species || !species->titulus
@@ -477,6 +478,11 @@ terrenum_speciem_addere (
         si (species->ex && strcmp(t, species->ex) == ZEPHYRUM)
         {
             ex = k;
+        }
+        si (species->ex_calido
+            && strcmp(t, species->ex_calido) == ZEPHYRUM)
+        {
+            ex_calido = k;
         }
     }
     si (species->ex && ex == TERRENUM_ARBOR_NULLA)
@@ -500,6 +506,7 @@ terrenum_speciem_addere (
     a           = &regio->species[k];
     a->species  = species;
     a->ex       = ex;
+    a->ex_calido  = ex_calido;
     a->semen    = species->turmae_semen
         ? species->turmae_semen : _semen_tituli(species->titulus);
     a->sors     = species->turmae_sors
@@ -1663,6 +1670,7 @@ nomen structura {
     f32 tofus;      /* 0 .. 1 */
     f32 situs;      /* terrenum_situs, ubi tofus est */
     f32 udum;       /* iuxta fontem aut rivum eius, 0 .. 1 */
+    f32 calor;
     i32 h;          /* sors cellae */
 } LocusArboris;
 
@@ -1686,7 +1694,8 @@ _favor_petrae (
     f32 tofi;
 
     si (   s->petram_poscit == TERRENUM_POSCIT_TOFUM
-        || (!q->petra_nota && s->petram_poscit))
+        || (!q->petra_nota
+            && s->petram_poscit == TERRENUM_POSCIT_PETRAM))
     {
         favor = 0.0f;
     }
@@ -1707,6 +1716,12 @@ _favor_petrae (
             tofi *= 1.0f + UDUM_COPIA * q->udum;
         }
         favor += (tofi - favor) * q->tofus;
+    }
+    tofi   = 1.0f + s->in_calido * q->calor;
+    favor *= tofi > 0.0f ? tofi : 0.0f;
+    si (s->petram_poscit == TERRENUM_POSCIT_CALOREM)
+    {
+        favor *= q->calor;
     }
     redde favor;
 }
@@ -1759,7 +1774,9 @@ _speciem_eligere (
 
     per (k = ZEPHYRUM; k < regio->specierum; k++)
     {
-        si (   regio->species[k].ex == arbor
+        si (   (regio->species[k].ex == arbor
+                || (regio->calor > 0.0f && arbor < regio->specierum
+                    && regio->species[k].ex_calido == arbor))
             && _species_nascitur(regio, &regio->species[k], q,
                 f->partes[k]))
         {
@@ -1790,6 +1807,7 @@ _locus_arboris (
     q.tofus       = 0.0f;
     q.situs       = 0.0f;
     q.udum        = 0.0f;
+    q.calor       = 0.0f;
     q.h           = h;
     redde q;
 }
@@ -1818,6 +1836,7 @@ _tofum_loci_ponere (
 {
     f32 udum;
 
+    q->calor = regio->calor;
     si (!regio->tofus.quota || !(tofus > 0.0f))
     {
         redde;

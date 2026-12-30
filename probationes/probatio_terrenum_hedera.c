@@ -56,6 +56,7 @@ _sectio_solum (
             TERRENUM_PLAGA_PINETUM);
         TerrenumRegio nuda;
     TerrenumTofiLocus locus;
+   TerrenumTofiFontes fontes;
         TerrenumTofus tofus = _tofus();
                   s32 z;
 
@@ -80,6 +81,80 @@ _sectio_solum (
     terrenum_tofi_regioni_dare(NIHIL, &regio);
     CREDO_VERUM (regio.tofus.quota == NIHIL
         && nuda.tofus.quota == NIHIL);
+
+    CREDO_GRADUS("fontes montis: ad fontem udum, procul siccum");
+    regio = ambulator_regio(SEMEN, TERRENUM_PLAGA_PINETUM);
+    CREDO_NECESSE (terrenum_tofi_locum_ponere(TERRENUM_TOFI_MONS,
+        &regio, &locus));
+    terrenum_tofi_regioni_dare(&tofus, &regio);
+    terrenum_tofi_fontes_dare(&locus, &regio, &fontes);
+    CREDO_MAIOR_I32 (fontes.numerus, ZEPHYRUM);
+    CREDO_VERUM (terrenum_tofi_udum(&fontes, fontes.puncta[0].x, 0.0f,
+        fontes.puncta[0].z) == 1.0f);
+    CREDO_VERUM (terrenum_tofi_udum(&fontes, 0.0f, 0.0f, 0.0f)
+        == 0.0f);
+}
+
+/* arbores regionis per titulum in quadrato 240 x 240 */
+interior i32
+_arbores (
+    constans TerrenumRegio* regio,
+        constans character* titulus)
+{
+    TerrenumRes res;
+            i32 n = ZEPHYRUM;
+            s32 a;
+            s32 b;
+
+    per (a = -LX; a < LX; a++)
+    {
+        per (b = -LX; b < LX; b++)
+        {
+            si (   terrenum_res_cellae(regio, a, b, &res)
+                && res.genus == TERRENUM_RES_ARBOR
+                && strcmp(regio->species[res.arbor].species->titulus,
+                    titulus) == ZEPHYRUM)
+            {
+                n++;
+            }
+        }
+    }
+    redde n;
+}
+
+/* frigida: nullae arbores calidae; calida: betulae nullae */
+interior vacuum
+_sectio_calor (
+    CredoContextus* contextus)
+{
+    hic_manens constans character* CALIDAE[] = {
+        "ilex", "pinea", "cupressus", "genista"
+    };
+    hic_manens constans character* FRIGIDAE[] = {
+        "betula", "acer", "picea", "abies", "betula_lutea"
+    };
+    TerrenumRegio regio = ambulator_regio(SEMEN,
+                      TERRENUM_PLAGA_PINETUM);
+    TerrenumRegio palus = ambulator_regio(SEMEN,
+                      TERRENUM_PLAGA_PALUS);
+              i32 k;
+
+    (vacuum)contextus;
+    per (k = ZEPHYRUM; k < IV; k++)
+    {
+        CREDO_AEQUALIS_I32 (_arbores(&regio, CALIDAE[k]), ZEPHYRUM);
+    }
+    CREDO_MAIOR_I32 (_arbores(&regio, "betula"), ZEPHYRUM);
+    CREDO_MAIOR_I32 (_arbores(&palus, "betula"), ZEPHYRUM);
+    regio.calor = 1.0f;
+    palus.calor = 1.0f;
+    per (k = ZEPHYRUM; k < V; k++)
+    {
+        CREDO_AEQUALIS_I32 (_arbores(&regio, FRIGIDAE[k]), ZEPHYRUM);
+        CREDO_AEQUALIS_I32 (_arbores(&palus, FRIGIDAE[k]), ZEPHYRUM);
+    }
+    CREDO_MAIOR_I32 (_arbores(&regio, "ilex"), X);
+    CREDO_MAIOR_I32 (_arbores(&regio, "pinea"), X);
 }
 
 /* folia hederae in tesseris circa locum (cx, 0) */
@@ -154,6 +229,7 @@ _sectio_hedera (
 
 hic_manens constans CredoSectio SECTIONES[] = {
     { "solum", _sectio_solum, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "calor", _sectio_calor, NIHIL, NIHIL, NIHIL, NIHIL },
     { "hedera", _sectio_hedera, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
