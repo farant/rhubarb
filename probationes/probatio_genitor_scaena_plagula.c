@@ -451,12 +451,14 @@ _sectio_repositorium (
         "genitores/cautes/mundi/cautes.stml",
         "genitores/cautes/mundi/conway.stml",
         "genitores/granitum/mundi/hiems.stml",
+        "genitores/schistus/mundi/schistus.stml",
+        "genitores/schistus/mundi/inclinationes.stml",
         NIHIL
     };
     hic_manens constans i32 RES_MINIMAE[]  = { VI, VI, VI, III, III,
         VIII,
                                                 X, III, I, III, II,
-                                                    XL };
+                                                    XL, I, IV };
                     Piscina* piscina        = _piscina();
                         i32  k;
 

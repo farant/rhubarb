@@ -1,0 +1,7 @@
+<mundus titulus="schist at 10, 35 and 65 degrees, granite at the right end" latus="128" tumuli="0" semen="1" tempus="1">
+  <vacuum x="-36" z="26" radius="3"/>
+  <res genitor="schistus" x="-30" z="-8" obstaculum="7" forma="1"><par titulus="inclinatio" valor="10"/></res>
+  <res genitor="schistus" x="-10" z="-8" obstaculum="7" forma="1"><par titulus="inclinatio" valor="35"/></res>
+  <res genitor="schistus" x="10" z="-8" obstaculum="7" forma="1"><par titulus="inclinatio" valor="65"/></res>
+  <res genitor="cautes" x="30" z="-8" obstaculum="6" forma="2"/>
+</mundus>

@@ -102,6 +102,11 @@ nomen structura {
            TerrenumRegio regio;
     TerrenumRupesMateria rupes;
                      b32 rupes_valet;
+    /* schistus (terrenum_petra.h): superficies per genus
+     * (TERRENUM_MOLES_*; index 0 vacat) */
+          TerrenumPetrae petrae;
+                     b32 petrae_valent;
+    TerrenumRupesMateria schistus[III];
                SaxiForma formae[TERRENUM_TESSERAE_SAXA_MAXIMA];
                      i32 formarum;
     /* formae arborum per genus (radius = truncus ad pedem) */
@@ -785,6 +790,32 @@ _soli_ingressum (
     ingressus->t_z    = t_z;
 }
 
+/* materia petrae valet (color et tegula adsunt) */
+interior b32
+_materia_adest (
+    constans TerrenumRupesMateria* m)
+{
+    redde m->color && m->color->pixela && m->tegula > 0.0f;
+}
+
+/* materia soli praerupti: petra quae medio tesserae iacet */
+interior constans TerrenumRupesMateria*
+_rupes_tesserae (
+    constans SoliMores* t,
+                   s32  tx,
+                   s32  t_z)
+{
+    si (   t->petrae_valent
+        && _materia_adest(&t->schistus[TERRENUM_MOLES_FRACTURA])
+        && terrenum_petrae_confinium(&t->petrae, stereometria_vector(
+               ((f32)tx + 0.5f) * TERRENUM_TESSERAE_LATUS, 0.0f,
+               ((f32)t_z + 0.5f) * TERRENUM_TESSERAE_LATUS)) > 0.0f)
+    {
+        redde &t->schistus[TERRENUM_MOLES_FRACTURA];
+    }
+    redde t->rupes_valet ? &t->rupes : NIHIL;
+}
+
 /* OPUS SOLI (opifices.h): functio pura ingressus sui. Tessera TOTA -
  * statua soli, tabula gressus, saxa et arbores posita - in piscina
  * operis, quae in messe piscina tesserae fit. Vocat terrenum_statua,
@@ -814,7 +845,7 @@ _soli_opus (
     q->statua  = terrenum_statuam_rupis_struere(&t->regio,
         (f32)p->tx * TERRENUM_TESSERAE_LATUS,
         (f32)p->t_z * TERRENUM_TESSERAE_LATUS, TERRENUM_TESSERAE_LATUS,
-        1.0f, t->rupes_valet ? &t->rupes : NIHIL, piscina);
+        1.0f, _rupes_tesserae(t, p->tx, p->t_z), piscina);
     q->scandibilia  = (i8*)piscina_allocare(piscina,
         (memoriae_index)CELLAE * CELLAE);
     q->genera       = (i8*)piscina_allocare(piscina,
@@ -1113,6 +1144,8 @@ nomen structura {
                  f32 z0;
     TerrenumApertura aperturae[MOLIS_APERTURAE];
                  i32 aperturarum;
+      TerrenumPetrae petrae;
+                 b32 petrae_valent;
 } MolisIngressus;
 
 /* OPUS MOLIS (opifices.h): functio pura ingressus sui. Reticulum in
@@ -1133,6 +1166,7 @@ _molis_opus (
     (vacuum)contextus;
     forma.aperturae    = p->aperturae;
     forma.aperturarum  = p->aperturarum;
+    forma.petrae       = p->petrae_valent ? &p->petrae : NIHIL;
     si (!moles)
     {
         redde NIHIL;
@@ -1156,6 +1190,8 @@ _molis_ingressum (
     /* octeti inter campos quoque definiti: copia tota transit */
     memset(ingressus, ZEPHYRUM, magnitudo(*ingressus));
     ingressus->regio  = t->mores.regio;
+    ingressus->petrae         = t->mores.petrae;
+    ingressus->petrae_valent  = t->mores.petrae_valent;
     ingressus->x0     = (f32)q->tx * TERRENUM_TESSERAE_LATUS;
     ingressus->z0     = (f32)q->t_z * TERRENUM_TESSERAE_LATUS;
     per (k = ZEPHYRUM; k < t->aperturarum
@@ -1170,6 +1206,58 @@ _molis_ingressum (
     }
 }
 
+/* SCHISTUS molis in structorem: coordinatae ex axibus petrae. Imagines
+ * verae (magnae) in structorem NON transeunt - ille transcribit;
+ * pixelum unum locum tenet et _molem_recipere veras ponit */
+#define SCHISTI_TABULAE  III
+
+hic_manens constans f32 COLOR_SCHISTI[III][III] = {
+    { 0.0f, 0.0f, 0.0f },
+    { 140.0f, 146.0f, 156.0f },
+    { 100.0f, 105.0f, 114.0f }
+};
+
+/* vena granitum est et superficiem eius induit */
+interior i8
+_genus (
+    constans TerrenumMolesReticulum* moles,
+                                i32  k)
+{
+    redde !moles->genera || moles->genera[k] == TERRENUM_MOLES_VENA
+        ? (i8)TERRENUM_MOLES_GRANITUM : moles->genera[k];
+}
+
+interior s32
+_schisti_materia (
+                   StatuaStructor* structor,
+    constans TerrenumRupesMateria* m,
+                    constans f32* color)
+{
+    hic_manens i8 pixelum[IV] = { CXXVII, CXXVII, CCLV, CCLV };
+    Imago imago;
+      s32 materia;
+
+    si (!_materia_adest(m) || !m->normales || !m->physica)
+    {
+        redde statua_structor_materia(structor, color[ZEPHYRUM],
+            color[I], color[II], FALSUM);
+    }
+    imago           = *m->color;
+    imago.pixela    = pixelum;
+    imago.latitudo  = I;
+    imago.altitudo  = I;
+    materia = statua_structor_materia_texturae(structor, &imago);
+    si (   materia >= ZEPHYRUM
+        && (!statua_structor_tabulam_normalium(structor, materia,
+                &imago, 1.0f)
+            || !statua_structor_tabulam_physicam(structor, materia,
+                &imago, 1.0f)))
+    {
+        redde -I;
+    }
+    redde materia;
+}
+
 /* reticulum molis RECIPERE (in filo vocantis): statua in piscina
  * tesserae, materia rupis si data est, tabula gressus. Reticulum
  * NIHIL aut sine triangulis: tessera molem non habet. */
@@ -1182,6 +1270,8 @@ _molem_recipere (
     StatuaStructor* structor;
             Statua* statua = NIHIL;
                s32  materia;
+               s32  petrae[III];
+               b32  habet[III];
                i32  texturae = ZEPHYRUM;
                i32  k;
 
@@ -1224,18 +1314,61 @@ _molem_recipere (
         materia = statua_structor_materia(structor, 128.0f, 124.0f,
             118.0f, FALSUM);
     }
+    memset(habet, ZEPHYRUM, magnitudo(habet));
+    per (k = ZEPHYRUM; moles->genera && k < moles->triangula; k++)
+    {
+        i8 genus = _genus(moles, k);
+
+        habet[genus == TERRENUM_MOLES_CASUS ? TERRENUM_MOLES_FRACTURA
+            : genus] = VERUM;
+    }
+    petrae[ZEPHYRUM] = materia;
+    per (k = TERRENUM_MOLES_LAMINA; k <= TERRENUM_MOLES_FRACTURA; k++)
+    {
+        petrae[k] = habet[k] && structor ? _schisti_materia(structor,
+            &t->mores.schistus[k], COLOR_SCHISTI[k]) : materia;
+        si (petrae[k] < ZEPHYRUM)
+        {
+            petrae[k] = materia;
+            habet[k]  = FALSUM;
+        }
+    }
     si (structor && materia >= ZEPHYRUM)
     {
         per (k = ZEPHYRUM; k < moles->triangula; k++)
         {
+                                    f32 coordinatae[VI];
+                                     i8 genus = _genus(moles, k);
+                                     i8 vestis = genus
+                                         == TERRENUM_MOLES_CASUS
+                                         ? TERRENUM_MOLES_FRACTURA
+                                         : genus;
             constans StereometriaVector* a = moles->anguli + k * III;
                      StereometriaVector  n = stereometria_crux(
                          stereometria_subtrahere(a[I], a[ZEPHYRUM]),
                          stereometria_subtrahere(a[II], a[ZEPHYRUM]));
 
-            statua_structor_triangulum(structor, materia, a[ZEPHYRUM],
-                a[I], a[II], stereometria_subtrahere(a[ZEPHYRUM], n),
-                NIHIL);
+            si (genus != TERRENUM_MOLES_GRANITUM)
+            {
+                f32 tegula = t->mores.schistus[vestis].tegula;
+                i32 j;
+
+                terrenum_petrae_coordinatas(&t->mores.petrae,
+                    (i8)(genus == TERRENUM_MOLES_LAMINA
+                        ? TERRENUM_PETRAE_LAMINA
+                        : genus == TERRENUM_MOLES_CASUS
+                            ? TERRENUM_PETRAE_DELAPSA
+                            : TERRENUM_PETRAE_FRACTURA), a, coordinatae);
+                per (j = ZEPHYRUM; j < VI; j++)
+                {
+                    coordinatae[j] /= tegula > 0.0f ? tegula : 1.0f;
+                }
+            }
+            statua_structor_triangulum(structor, petrae[vestis],
+                a[ZEPHYRUM], a[I], a[II],
+                stereometria_subtrahere(a[ZEPHYRUM], n),
+                genus == TERRENUM_MOLES_GRANITUM ? NIHIL
+                    : coordinatae);
         }
         statua = statua_structor_finire(structor);
     }
@@ -1262,6 +1395,20 @@ _molem_recipere (
             && t->mores.rupes.physica->pixela)
         {
             statua->texturae[j++] = *t->mores.rupes.physica;
+        }
+        per (k = TERRENUM_MOLES_LAMINA;
+            k <= TERRENUM_MOLES_FRACTURA; k++)
+        {
+            constans TerrenumRupesMateria* m = &t->mores.schistus[k];
+
+            si (   !habet[k] || !_materia_adest(m) || !m->normales
+                || !m->physica || j + SCHISTI_TABULAE > texturae)
+            {
+                perge;
+            }
+            statua->texturae[j++] = *m->color;
+            statua->texturae[j++] = *m->normales;
+            statua->texturae[j++] = *m->physica;
         }
     }
     si (statua)
@@ -1861,6 +2008,34 @@ terrenum_tesserae_rupem_ponere (
     si (rupes)
     {
         t->mores.rupes = *rupes;
+    }
+}
+
+vacuum
+terrenum_tesserae_petras_ponere (
+                 TerrenumTesserae* t,
+          constans TerrenumPetrae* petrae,
+    constans TerrenumRupesMateria* lamina,
+    constans TerrenumRupesMateria* fractura)
+{
+    si (!t)
+    {
+        redde;
+    }
+    _opera_exspectare(t);
+    memset(t->mores.schistus, ZEPHYRUM, magnitudo(t->mores.schistus));
+    t->mores.petrae_valent = petrae != NIHIL;
+    si (petrae)
+    {
+        t->mores.petrae = *petrae;
+    }
+    si (lamina)
+    {
+        t->mores.schistus[TERRENUM_MOLES_LAMINA] = *lamina;
+    }
+    si (fractura)
+    {
+        t->mores.schistus[TERRENUM_MOLES_FRACTURA] = *fractura;
     }
 }
 

@@ -11,6 +11,7 @@
  *             [-sine-machina] [-liber]
  *             [-terrenum SEMEN [-plaga P] [-radius N]
  *              [-initium-x X] [-initium-z Z] [-vestita]
+ *              [-schistus 0..100]
  *              [-operarii N] [-oves N] [-acies N] [-acies-vis N]
  *              [-pulvis 0|1]
  *              [-pugna 0|1]
@@ -55,9 +56,11 @@
  *                DIR/petitio apparet, quadrum in DIR/ambulator.png
  *                scribitur et petitio deletur
  * -machina       pictor machinae graphicae cum luce ab initio (vide
- *                infra)
+ *                infra). ORDINARIUS ubi homo ludit, cum -liber;
+ *                cursibus occultis, passu fixo et -imago petendus
  * -machina-plana pictor machinae sine luce (pictura programmatis)
  * -sine-machina  machina graphica non creatur: via vetus tota
+ *                (tabula tremore puncti)
  * -terrenum N    SOLUM SINE FINE ex semine N (terrenum_tesserae.h):
  *                locus voluminis non legitur; tesserae circa personam
  *                struuntur (una per quadrum) et procul dimittuntur.
@@ -331,6 +334,8 @@
 #include "statua_pictrix.h"
 #include "statua_locatae.h"
 #include "terrenum.h"
+#include "schistus.h"
+#include "schistus_superficies.h"
 #include "terrenum_tesserae.h"
 #include "terrenum_longinqua.h"
 #include "terrenum_vivum.h"
@@ -339,6 +344,7 @@
 #include "granitum_superficies.h"
 #include "genitor.h"
 #include "genitor_cautes.h"
+#include "genitor_schistus.h"
 #include "genitor_turris.h"
 #include "genitores.h"
 #include "genitores_ordinarii.h"
@@ -511,6 +517,7 @@ nomen structura {
                    b32  machina_plana;
                    b32  sine_machina;
                    b32  vestita;    /* rupes vestitae in terreno */
+                   s64  schistus;   /* centesimae terrae; 0 nullus */
                    /* fila operaria molibus rupium: -1 = quot nuclei
                     * minus unus; 0 = nulla (moles in quadro ipso) */
                    s64 operarii;
@@ -714,6 +721,7 @@ nomen structura {
                       f32  aquae_maris;
                       f32  transitus;      /* ora foraminis; 0 dura */
             TexturaGenita  rupis_tabulae;   /* tegula rupium terreni */
+            TexturaGenita  schisti_tabulae[SCHISTUS_FACIERUM];
                       f32  rupis_tegula;    /* latus eius in unitatibus;
                                            * ZEPHYRUM nondum genita */
                     s64 iter;         /* centrum tesserarum orientem
@@ -911,6 +919,7 @@ usum_imprimere (vacuum)
         "                [-res VIA] [-soni VIA]\n"
         "                [-terrenum SEMEN [-plaga P] [-radius N]\n"
         "                 [-initium-x X] [-initium-z Z] [-vestita]\n"
+        "                 [-schistus 0..100]\n"
         "                 [-operarii N] [-oves N] [-acies N]"
         " [-acies-vis N]\n"
         "                 [-pugna 0|1] [-castra 0|1]"
@@ -2126,6 +2135,49 @@ _rupem_parare (
     rupes.tegula    = cursus->rupis_tegula;
     rupes.mixtio    = RUPIS_MIXTIO;
     terrenum_tesserae_rupem_ponere(cursus->terra.tesserae, &rupes);
+}
+
+/* -schistus N: N centesimae terrae schistum in rupibus vestitis habent
+ * (terrenum_petra.h). Sine optione: granitum ubique, ut semper */
+interior vacuum
+_schistum_parare (
+                Cursus* cursus,
+    constans Optiones* optiones)
+{
+               GenitorPetitio ordinaria;
+    SchistusSuperficiesPetitio petitio;
+          TerrenumRupesMateria facies[SCHISTUS_FACIERUM];
+                TerrenumPetrae petrae;
+                           i32 k;
+
+    si (optiones->schistus <= ZEPHYRUM)
+    {
+        redde;
+    }
+    genitor_petitio_ordinaria(genitor_schistus(), &ordinaria);
+    petitio.valores  = ordinaria.valores;
+    petitio.semen    = (i32)optiones->terrenum;
+    petitio.latus    = SCHISTUS_SUPERFICIES_LATUS;
+    memset(facies, ZEPHYRUM, magnitudo(facies));
+    per (k = ZEPHYRUM; k < SCHISTUS_FACIERUM; k++)
+    {
+        petitio.facies = k;
+        si (!schistus_superficies_generare(&petitio, cursus->piscina,
+            &cursus->schisti_tabulae[k]))
+        {
+            redde;
+        }
+        facies[k].color     = &cursus->schisti_tabulae[k].color;
+        facies[k].normales  = &cursus->schisti_tabulae[k].normales;
+        facies[k].physica   = &cursus->schisti_tabulae[k].physica;
+        facies[k].tegula    = SCHISTUS_SUPERFICIES_TEGULA / 24.0f;
+    }
+    petrae           = terrenum_petrae_ordinariae(
+        (i32)optiones->terrenum);
+    petrae.schistus  = (f32)optiones->schistus * 0.01f;
+    terrenum_tesserae_petras_ponere(cursus->terra.tesserae, &petrae,
+        &facies[SCHISTUS_FACIES_LAMINA],
+        &facies[SCHISTUS_FACIES_FRACTURA]);
 }
 
 
@@ -4459,6 +4511,7 @@ _terrenum_parare (
         }
     }
     _rupem_parare(cursus);
+    _schistum_parare(cursus, optiones);
     _limen_spirare(cursus);
     _saxa_parare(cursus);
     _limen_spirare(cursus);
@@ -8448,6 +8501,11 @@ _optiones_legere (
             optiones->via_imaginis  = valor;
             bene                    = VERUM;
         }
+        alioquin si (strcmp(argv[k], "-schistus") == ZEPHYRUM)
+        {
+            bene = _numerum_legere(valor, ZEPHYRUM, C,
+                &optiones->schistus);
+        }
         alioquin si (strcmp(argv[k], "-initium-x") == ZEPHYRUM)
         {
             bene = _numerum_legere(valor, -INITIUM_MAXIMUM,
@@ -8772,6 +8830,23 @@ _homo_ludit (
         && optiones->fumus == ZEPHYRUM && !optiones->passus.activus;
 }
 
+/* homo mundum LUCE pictum et oculo libero accipit: tabula tremore
+ * puncti (via vetus) solum petita datur (-sine-machina, aut clavis P).
+ * Cursus occulti, passus fixi et imagines scriptae ut dicti manent */
+interior vacuum
+_pictorem_iudicare (
+    Optiones* optiones)
+{
+    si (   !_homo_ludit(optiones) || optiones->via_imaginis
+        || optiones->machina || optiones->machina_plana
+        || optiones->sine_machina)
+    {
+        redde;
+    }
+    optiones->machina      = VERUM;
+    optiones->visus_liber  = VERUM;
+}
+
 /* an index personarum ante mundum pateat. Homo qui nihil de mundo
  * dicit mundum ordinarium accipit; quaevis optio mundi recta ducit */
 interior vacuum
@@ -8988,6 +9063,7 @@ principale (
         redde usum_imprimere();
     }
     _electionem_iudicare(&optiones);
+    _pictorem_iudicare(&optiones);
     si (optiones.ad_castellum && optiones.terrenum >= ZEPHYRUM)
     {
         TerrenumRegio regio = ambulator_regio((i32)optiones.terrenum,

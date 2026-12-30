@@ -178,14 +178,19 @@
              moduli="genitor genitores genitores_ordinarii genitor_acer genitor_betula genitor_cautes
                      genitor_conifera genitor_culmus genitor_electa genitor_electum
                      genitor_frutex genitor_granitum genitor_lapis genitor_lectio genitor_moles
+                     genitor_rupes_schisti
                      genitor_saxum genitor_scaena genitor_scaena_plagula
-                     genitor_scopulus genitor_tentorium"
-             utitur="fixus granitum polyhedrum solidum superficies
+                     genitor_schistus genitor_scopulus genitor_tentorium"
+             utitur="fixus granitum polyhedrum schistus solidum superficies
                      textura_genita"/>
     <familia titulus="granitum"
              moduli="granitum granitum_campus granitum_iuncturae
                      granitum_superficies"
              utitur="fixus genitor polyhedrum superficies textura_genita"/>
+    <familia titulus="schistus" moduli="schistus schistus_petra schistus_ruina
+                     schistus_superficies"
+             descriptio="schistus: laminae quae omnes eodem inclinantur"
+             utitur="fixus genitor superficies textura_genita"/>
     <familia titulus="solidum" moduli="solidum" utitur="fixus polyhedrum"/>
     <familia titulus="polyhedrum" moduli="polyhedrum"/>
     <familia titulus="vehiculum"

@@ -216,6 +216,15 @@ solidum_purgare (
     Solidum* s,
         f32  altitudo);
 
+/* solidum_purgare_ad_planum - ut solidum_purgare, humo plano quolibet
+ * data: semina sunt puncta interiora ubi normalis . p <= distantia
+ * (solidum cuius axes in mundo inclinati sunt) */
+s32
+solidum_purgare_ad_planum (
+               Solidum* s,
+    StereometriaVector  normalis,
+                   f32  distantia);
+
 /* maximum n . p super puncta interiora (fulcrum solidi in
  * directione data); solidum vacuum aut NIHIL: FALSUM */
 b32
