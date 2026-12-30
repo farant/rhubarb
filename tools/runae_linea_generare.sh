@@ -12,12 +12,14 @@ EXITUS="lib/runae_linea_tabulae.c"
 source tools/vexilla.sh
 mkdir -p build
 vexilla_radices "" || exit 2
+# extra arborem: fabrica vestigium non declaratum recusat
+AREA="$(mktemp -d)" || exit 2
+trap 'rm -rf "$AREA"' EXIT
 clang "${VEXILLA_C89[@]}" "${RADICES_C89[@]}" tools/runae_linea_generare.c \
-    -o build/runae_linea_generare || exit 2
+    -o "$AREA/generator" || exit 2
 if [ "${1:-}" = "-probare" ]; then
-    TMP="$(mktemp)"
-    trap 'rm -f "$TMP"' EXIT
-    build/runae_linea_generare "$DATA" "$TMP" || exit 2
+    TMP="$AREA/tabula.c"
+    "$AREA/generator" "$DATA" "$TMP" || exit 2
     cmp -s "$TMP" "$EXITUS" && { echo "$EXITUS recens"; exit 0; }
     echo "$EXITUS RANCIDA (./tools/runae_linea_generare.sh)"
     exit 1
@@ -27,4 +29,4 @@ if [ -n "${FABRICA_SCRIPTURA:-}" ]; then
     EXITUS="$FABRICA_SCRIPTURA/$EXITUS"
     mkdir -p "$(dirname "$EXITUS")" || exit 2
 fi
-build/runae_linea_generare "$DATA" "$EXITUS" && echo "$EXITUS scripta"
+"$AREA/generator" "$DATA" "$EXITUS" && echo "$EXITUS scripta"
