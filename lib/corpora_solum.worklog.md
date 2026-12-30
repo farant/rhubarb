@@ -31,14 +31,25 @@ the choice by area gives four opposite ones.
 points in the order 0 4 2 6 1 5 3 7; every second pass backwards; the
 choice by area already from five, or from seven, corners on.
 
-**Not cured, on purpose.** The gentlest one, the other order for seven and
-eight corners in `corpora_soli_plana_eligere`, is six lines:
+**Cured the same evening** with the gentlest one: seven and eight corners go
+in the order 0 4 2 6 1 5 3 7 (`corpora_soli_plana_eligere`). Six and fewer,
+nine and more, are untouched. All 240 runs rest for every number of
+corners; probatio_corpora_pes guards it. No measurable cost per step.
 
-    si (planorum > VI) { ordo 0 4 2 6 1 5 3 7, those < planorum }
+Pinned results that changed: probatio_corpora_acervi (coins five and ten,
+dishes), probatio_ignis_area, probatio_vorago, _sagitta, _gradus (all five
+levels), _iactus. Every other claim of the physics suites holds, except
+that the scripted hole floor of probatio_harena_vorago_voces (as of
+cb4bd1793) no longer hears the line about a fallen friend; the newer
+version of that suite (8e5219ed0) passes.
 
-It still changes pinned results: three digests of
-probatio_corpora_acervi (coins, dishes), the one of probatio_ignis_area,
-start and end of the meadow. Every other claim of these suites holds.
-Cost per step: no difference that can be measured.
-probatio_corpora_pes counts the fault for 7 and 8 and guards the others.
-Until then: a tall thing gets a foot of at most six corners.
+**The game does not get slower.** Same hole, same steering, 17 trees, four
+hole sizes: undermined to falling 0.31 s, falling to swallowed the same to
+a few hundredths, before and after. Each level played 60 times with a
+little random error in the steering: means within 1.1 s of each other. One
+scripted run alone (orchard 101 s, then 119 s) says nothing: the runs
+scatter by 7 s and more.
+
+**Not this fault:** a plank with pots on two barrels walks about 4 mm/s
+in 13 of 24 positions, bit for bit the same with the cure. Those contacts
+are between two bodies (corpora_tactus), not with the ground.

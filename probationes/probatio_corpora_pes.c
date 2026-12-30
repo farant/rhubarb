@@ -1,9 +1,8 @@
 /* probatio_corpora_pes.c - res alta in pede polygonali quiescat
  *
  * Pes N angulorum, truncus, coma sphaerica: impellitur, et intra 30
- * secunda quiescere debet. Septem et octo anguli NOTUM VITIUM habent
- * (lib/corpora_solum.worklog.md): numerantur et scribuntur, non
- * iudicantur. Cum vitium sanatum erit, omnes iudicentur.
+ * secunda quiescere debet. Septem et octo anguli olim
+ * numquam quiescebant (lib/corpora_solum.worklog.md).
  */
 #include "latina.h"
 #include "corpora.h"
@@ -139,10 +138,7 @@ _sectio_pedes (
         }
         imprimere("    anguli %u: inquieti %u ex %u\n", anguli,
             inquieti, III * ALTITUDINES * ICTUS);
-        si (anguli != VII && anguli != VIII)
-        {
-            CREDO_AEQUALIS_I32 (inquieti, ZEPHYRUM);
-        }
+        CREDO_AEQUALIS_I32 (inquieti, ZEPHYRUM);
     }
 }
 

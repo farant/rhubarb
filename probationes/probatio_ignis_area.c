@@ -11,7 +11,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#define BITORUM_DIGESTUM  0x25E0113Cu
+#define BITORUM_DIGESTUM  0x66FE3580u
 #define GRADUS            1100u
 
 /* cursum totum agere */
