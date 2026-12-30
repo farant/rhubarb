@@ -38,6 +38,8 @@
  *                   (ordinarium 1; 'tabula' id neglegit)
  *   -par T=V        parametrum T valorem V accipit (iterari potest)
  *   -gyrus G        unde oculus spectat, gradus (ordinarium 30)
+ *   -inclinatio G   quot gradus oculus deorsum spectat (ordinarium X)
+ *   -procul F       distantia oculi, partes ordinariae (ordinarium 1)
  *   -columnae N     columnae tabulae (ordinarium IV; I .. VIII)
  *   -latitudo P -altitudo P   mensura picturae unius in pixelis
  *                   (ordinaria DCXL x DCCC; in tabula CCCXX x CD)
@@ -86,6 +88,8 @@ nomen structura {
                    i32  semen;
                    f32  tempus;
                    f32  gyrus;
+                   f32  inclinatio;
+                   f32  procul;
                    i32  columnae;
                    i32  latitudo;
                    i32  altitudo;
@@ -103,7 +107,8 @@ _usus (vacuum)
         "      genitor parametra TITULUS\n"
         "      genitor pingere TITULUS -o VIA.png [-semen N]"
         " [-tempus T]\n"
-        "                [-par T=V]... [-gyrus G] [-latitudo P]"
+        "                [-par T=V]... [-gyrus G] [-inclinatio G]"
+        " [-procul F] [-latitudo P]"
         " [-altitudo P]\n"
         "      genitor tabula TITULUS -o VIA.png [-semen N]"
         " [-columnae N]\n"
@@ -133,6 +138,8 @@ _optiones_legere (
     memset(o, ZEPHYRUM, magnitudo(*o));
     o->tempus    = GENITOR_AESTAS;
     o->gyrus     = 30.0f;
+    o->inclinatio  = 10.0f;
+    o->procul    = 1.0f;
     o->columnae  = IV;
     si (argc < II)
     {
@@ -168,6 +175,14 @@ _optiones_legere (
         alioquin si (strcmp(a, "-gyrus") == ZEPHYRUM)
         {
             o->gyrus = (f32)atof(argv[++k]);
+        }
+        alioquin si (strcmp(a, "-inclinatio") == ZEPHYRUM)
+        {
+            o->inclinatio = (f32)atof(argv[++k]);
+        }
+        alioquin si (strcmp(a, "-procul") == ZEPHYRUM)
+        {
+            o->procul = (f32)atof(argv[++k]);
         }
         alioquin si (strcmp(a, "-columnae") == ZEPHYRUM)
         {
@@ -296,7 +311,7 @@ interior b32
 _cellam_pingere (
            constans Genitor* g,
     constans GenitorPetitio* petitio,
-                        f32  gyrus,
+           constans Optiones* o,
                       Imago* imago,
                         i32  x0,
                         i32  y0,
@@ -357,15 +372,15 @@ _cellam_pingere (
     memset(&oculus, ZEPHYRUM, magnitudo(oculus));
     scopus     = stereometria_vector(res->centrum.x,
         res->centrum.y * 0.95f, res->centrum.z);
-    distantia           = res->radius * 3.1f + 1.0f;
-    oculus.gyrus        = gyrus;
-    oculus.inclinatio   = 10.0f;
+    distantia           = (res->radius * 3.1f + 1.0f) * o->procul;
+    oculus.gyrus        = o->gyrus;
+    oculus.inclinatio   = o->inclinatio;
     oculus.campus       = 38.0f;
     oculus.prope        = 0.2f;
     oculus.illuminatum  = VERUM;
     oculus.lux          = stereometria_normalizare(
         stereometria_vector(0.45f, 0.8f, 0.4f));
-    axis          = statua_oculi_axis(gyrus, oculus.inclinatio);
+    axis          = statua_oculi_axis(o->gyrus, oculus.inclinatio);
     oculus.locus  = stereometria_subtrahere(scopus,
         stereometria_scalare(axis, distantia));
     si (!statua_scaenam_pingere_oculo(locatae, II, &oculus, latitudo,
@@ -485,7 +500,7 @@ _pingere (
 
     si (   !_petitionem_parare(g, o, &petitio)
         || !_imaginem_parare(&imago, latitudo, altitudo, piscina)
-        || !_cellam_pingere(g, &petitio, o->gyrus, &imago, ZEPHYRUM,
+        || !_cellam_pingere(g, &petitio, o, &imago, ZEPHYRUM,
             ZEPHYRUM, latitudo, altitudo, &triangula, piscina)
         || !_scribere(&imago, o->exitus, piscina))
     {
@@ -523,7 +538,7 @@ _tabulam_pingere (
         {
             petitio.semen        = o->semen + columna;
             petitio.tempus_anni  = (f32)ordo;
-            si (!_cellam_pingere(g, &petitio, o->gyrus, &imago,
+            si (!_cellam_pingere(g, &petitio, o, &imago,
                 columna * latitudo, ordo * altitudo, latitudo,
                 altitudo, NIHIL, piscina))
             {
@@ -576,7 +591,7 @@ _varia_pingere (
                     redde FALSUM;
                 }
             }
-            si (!_cellam_pingere(g, &petitio, o->gyrus, &imago,
+            si (!_cellam_pingere(g, &petitio, o, &imago,
                 columna * latitudo, ordo * altitudo, latitudo,
                 altitudo, NIHIL, piscina))
             {

@@ -114,7 +114,7 @@
     <familia titulus="terrenum"
              moduli="terrenum terrenum_hedera terrenum_longinqua terrenum_moles
                      terrenum_petra
-                     terrenum_statua terrenum_tesserae terrenum_tofi_loca
+                     terrenum_graniti_locus terrenum_statua terrenum_tesserae terrenum_tofi_loca
                      terrenum_tofi_solum terrenum_tofus terrenum_umor terrenum_vivum"
              utitur="fixus gramen granitum polyhedrum schistus solidum tofus"/>
     <familia titulus="orbis_terrenum" moduli="orbis_terrenum"
@@ -186,21 +186,23 @@
              utitur="sonus_loci terrenum"/>
     <familia titulus="grex" moduli="grex grex_constitutio"/>
     <familia titulus="genitor"
-             moduli="genitor genitores genitores_ordinarii genitor_acer genitor_betula genitor_cautes
-                     genitor_cataracta_schisti genitor_conifera genitor_conus_tofi
+             moduli="genitor genitores genitores_ordinarii genitor_acer genitor_acus_graniti
+                     genitor_betula genitor_cautes genitor_cataracta_schisti
+                     genitor_circus_graniti genitor_conifera genitor_conus_tofi
                      genitor_culmus genitor_cupressus genitor_electa genitor_electum
                      genitor_filix genitor_frutex genitor_granitum genitor_hedera
                      genitor_iugum_schisti genitor_lapis genitor_latifolia genitor_lectio
                      genitor_moles genitor_pinnae_schisti genitor_rupes_schisti
                      genitor_rupes_tofi
                      genitor_saxum genitor_scaena genitor_scaena_plagula
-                     genitor_schistus genitor_scopulus genitor_tentorium"
+                     genitor_schistus genitor_scopulus genitor_strues_graniti genitor_tentorium
+                     genitor_tholus_graniti"
              utitur="fixus granitum polyhedrum schistus solidum strues superficies
                      textura_genita tofus"/>
     <familia titulus="granitum"
              moduli="granitum granitum_campus granitum_iuncturae
-                     granitum_superficies"
-             utitur="fixus genitor polyhedrum superficies textura_genita"/>
+                     granitum_moles granitum_superficies"
+             utitur="fixus genitor polyhedrum solidum superficies textura_genita"/>
     <familia titulus="schistus" moduli="schistus schistus_moles schistus_petra schistus_ruina
                      schistus_superficies"
              descriptio="schistus: laminae quae omnes eodem inclinantur"
