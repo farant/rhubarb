@@ -231,6 +231,7 @@ A character in a level.
 | `unda_lusor` | Surfing on a wave of earth: twice running speed over any ground, up cliffs and across water. Works in any game built on `mundus_lusor`. | `unda_lusor_incipere(&u, &l)`, `unda_lusor_curare(&u, &l, dt)` |
 | `unda_lusor_constitutio` | Its settings (`unda.*`) in the settings table. | `unda_lusor_constitutio_instituere(tabula, &mores, &causa)` |
 | `unda_pictura` | The wave itself: slabs of earth, sand, rock, snow or water that burst up along the path, the long boulder under the feet, and the crest left at the end. | `unda_picturam_gradui(p, &u, genus, dt)` |
+| `unda_scintillae` | The charge made visible: glowing shards circle the rider, more and closer as the charge grows, with a golden ring when it is full. | `unda_scintillas_gradui(s, &u, x, y, z, altitudo, dt)` |
 | `unda_positura` | The surfing pose for any character: sideways, knees bent, arms out, with a throw and a landing. | `unda_posituram_locare(p, &u, &locata)` |
 
 ### `orbis`
@@ -403,18 +404,20 @@ acorn and the bow; `artes` holds the points for all three.
 
 ### `artes`
 
-The skill trees of the thrown acorn and of the bow. They are one plain struct
-without pointers, so a game can keep it beside the purse and carry it from
-place to place. Every point counts in both trees, so trying the bow costs no
-acorn skills. `artes.nodi[player]` is the acorn's tree and
-`artes.nodi[ARTES_ARCUS(player)]` the bow's; `artes.tela[player]` is the
-weapon in hand.
+The skill trees of the thrown acorn, the bow and the melee swing. They are one
+plain struct without pointers, so a game can keep it beside the purse and carry
+it from place to place. A player has one pool of points for all the trees: a
+point spent in one is gone for the others until it is given back.
+`artes.nodi[player]` is the acorn's tree, `artes.nodi[ARTES_ARCUS(player)]` the
+bow's and `artes.nodi[ARTES_ICTUS(player)]` the melee one; `artes.tela[player]`
+is the weapon in hand. After reading the saved lines call `artes_conciliare`:
+a player who spent more than the pool holds gets every point back, once.
 
 | Module | What it is for | Start with |
 |---|---|---|
 | `artes` | Points to spend, seven branches of three skills, free respec, eight saved builds with names, a notebook of synergies, and all of it as one line of text. | `artes_incipere(&a)`, `artes_mutare(&a, player, IACTUS_FRIGIDA)`, then `iactus.modi[player] = a.nodi[player]` |
 | `artes_praemium` | Skill points for beating a boss, how many points there are at the start, and the message about them. The numbers are settings: `artes.puncta.initium`, `artes.puncta.gigas`. | `artes_praemium_dare(&p, &artes, &mores, ARTES_VICTUS_GIGAS)` |
-| `artes_tabella` | The screen for it: four pages (acorn, bow, builds, notebook) drawn into a 320 x 180 pixel table, worked with four directions and a few buttons. | `artes_tabella_agere(&t, &a, ARTES_ACTIO_ELIGERE)`, `artes_tabella_pingere(&t, &a, pixels, piscina)` |
+| `artes_tabella` | The screen for it: five pages (acorn, bow, melee, builds, notebook) drawn into a 320 x 180 pixel table, worked with four directions and a few buttons. | `artes_tabella_agere(&t, &a, ARTES_ACTIO_ELIGERE)`, `artes_tabella_pingere(&t, &a, pixels, piscina)` |
 
 ### `iactus`
 
@@ -834,7 +837,16 @@ one in how many, and the option `-saltus` starts on one. Some of these are
 minecart rides, where the cart rolls by itself and you jump: the setting
 `harena.carrus.per` says one in how many, and `-carrus` starts on one. There the wheels throw sparks
 and rumble on the rails, and the piece `fodina` from the song book plays
-(`harena.musica` is its volume; `harena.carrus.illisus` picks one of three landing sounds; `bin/auditio -carmen fodina` plays it alone).
+(`harena.musica` is the volume of all music in the dungeon; `harena.carrus.illisus` picks one of three landing sounds; `bin/auditio -carmen fodina` plays it alone).
+
+The other places have their own pieces too. `harena_musica`
+picks them: `cella`, `cisterna` or `caverna` by the look of the floor,
+`gigas` or `truces` while a boss is awake, `bellum` on the warzone
+floors, `saltus` on side-on floors, `vorago` until the hole closes, and
+`circus` from the start signal of a kart race to the finish line. A change fades, slowly after a boss falls. The floor's piece then
+goes on from the bar where the boss interrupted it. `bin/harena -gigas` and
+`bin/harena -truces` play the boss pieces in the boss's room alone.
+
 Once or twice in a ride the camera swings behind the cart and there are three
 rails side by side: left and right change rails, rocks are jumped, beams are
 ducked under (hold down, or the dodge button), and wagons have to be steered
@@ -883,6 +895,8 @@ down, so `-solum 7` is the battlefield.
 | `harena_vorago_scaena` | One set of things with its physics and its hole; what every phase shares. | `harena_scaena_agere(&scaena, &devoratio)` |
 | `harena_vorago_aula` | The last hall: thrown boulders feed the hole until the golem fits; in the lab two trolls stand there instead. | `harena_aula_gradi(&aula, &pugna, &mores, NIHIL, x, z, &devoratio)` |
 | `harena_vorago_voces` | What the creatures say or think about the hole: short lines by cause, at most three at a time. | `harena_voces_gradi(&voces, &visa)` |
+| `harena_vorago_sermones` | All the lines, one per row, by speaker, cause, room and thing; add yours here. | `harena_vorago_sermones(&numerus)` |
+| `sermones` | Picks a line from any table and remembers what was heard, so nothing comes again soon. | `sermones_eligere(tabula, numerus, &memoria, &petitum, &sors)` |
 | `harena_vorago_campus` | Lays the table and furnishes the room (dining room or alchemist's lab) from a seed; the solid shape of every thing. | `harena_vorago_mensam_instruere(res, camera, semen)` |
 | `harena_vorago_pictura` | Draws it: cups, plates, potions, furniture, the shaft, and the camera that moves back from the table. | `harena_vorago_picturam_incipere(p, pictrix, &vorago)` |
 | `harena_bellum` | The rules of a battlefield floor: cross to the crystal, defend it, get to the stairs. | `harena_bellum_incipere(&bellum, &pugna, &mores, semen, profunditas)` |
@@ -908,6 +922,7 @@ down, so `-solum 7` is the battlefield.
 | `harena_machinae_pictura` | Draws doors, lanterns, chains, brackets, lifts and mills, smoothly between two steps; throws sparks and plays the sounds. | `harena_machinae_locare(p, machinae, hypogeum, index, pars)` |
 | `harena_ictus_pictura` | Draws what the melee skills do: flying blades, the whirlwind, the frost ring, the shaken ground, and swings in the colour of their element. The dungeon and the open world both use it. | `harena_ictus_locare(p, &ictus, &pugna, index, pars)` |
 | `harena_mores` | Numbers of camera and effects, as settings. | `harena_mores_instituere(tabula, &mores, &causa)` |
+| `harena_musica` | Which piece of music the place wants: one for each look of the floors, for each boss while it is awake, and for each special kind of floor. | `harena_musica_carmen(&d)` |
 | `harena_sonus` | A sound for each event of the fight. | `harena_sonum_gradui(&sonus, &pugna)` |
 | `harena_acta` | Records and replays the player's input. | `harena_acta_addere(&acta, voluntates)` |
 | `harena_fenestra` | The window and which key does what. | `harena_fenestra_aperire(&f, piscina, "Harena", latitudo, altitudo, FALSUM, VERUM)` |

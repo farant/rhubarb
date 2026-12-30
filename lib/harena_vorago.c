@@ -1,6 +1,7 @@
 /* harena_vorago.c - vide harena_vorago.h */
 
 #include "harena_vorago.h"
+#include "harena_vorago_sermones.h"
 #include <math.h>
 #include <string.h>
 
@@ -192,7 +193,7 @@ harena_vorago_incipere (
         HARENA_CAMERAE_LATA * 2.0f, proprium);
     harena_scaena_capsas_ponere(&v->camera, p);
     harena_scaena_creaturas_addere(&v->camera, p, mores);
-    harena_voces_incipere(&v->voces, proprium);
+    harena_voces_incipere(&v->voces, &v->memoria, proprium);
     fauces_aperire(&v->mensa.fauces);
     redde VERUM;
 }
@@ -201,11 +202,14 @@ vacuum
 harena_vorago_dimittere (
     HarenaVorago* v)
 {
+    SermonesMemoria memoria = v->memoria;
+
     si (v->piscina)
     {
         piscina_destruere(v->piscina);
     }
     memset(v, ZEPHYRUM, magnitudo(*v));
+    v->memoria = memoria;
 }
 
 
@@ -280,6 +284,10 @@ _voces_curare (
     visa.cadunt       = v->aula.cadunt;
     visa.gigas_altus  = v->aula.mores.altitudo;
     visa.in_solo      = !in_mensa;
+    visa.adsunt       = (v->genus == HARENA_CAMERA_OFFICINAE
+        ? HARENA_QUANDO_OFFICINA : HARENA_QUANDO_CONVIVIUM)
+        | (in_aula ? HARENA_QUANDO_AULA : HARENA_QUANDO_CAMERA)
+        | (in_mensa ? HARENA_QUANDO_MENSA : ZEPHYRUM);
     si (!harena_vorago_foramen(v, &locus, &visa.radius))
     {
         visa.radius = 0.0f;
@@ -380,7 +388,8 @@ _phasis_curare (
             {
                 harena_aula_incipere(&v->aula, p, mores, gigantis,
                     &v->camera.fauces, v->semen);
-                harena_voces_incipere(&v->voces, v->semen + I);
+                harena_voces_incipere(&v->voces, &v->memoria,
+                    v->semen + I);
                 _phasis_ponere(v, HARENA_VORAGO_RECESSUS);
             }
             frange;

@@ -429,7 +429,9 @@ _aperire (
         || (   notitia.index.tempus == ZEPHYRUM
             && notitia.index.summa.mensura == ZEPHYRUM);
     _legere(s, p, piscina);
+    /* post 'ultimae': puncta reddita scribenda sunt */
     s->ultimae = *p;
+    (vacuum)artes_conciliare(&p->artes);
     redde s;
 }
 

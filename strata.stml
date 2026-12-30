@@ -100,7 +100,8 @@
              moduli="tormentum tormentum_lusor tormentum_lusor_constitutio"/>
     <familia titulus="unda" utitur="mundus"
              descriptio="persona in unda terrae vehitur"
-             moduli="unda_lusor unda_lusor_constitutio unda_pictura unda_positura"/>
+             moduli="unda_lusor unda_lusor_constitutio unda_pictura unda_positura
+                      unda_scintillae"/>
     <familia titulus="orbis" moduli="orbis orbis_alveus orbis_flumen orbis_taenia" utitur="fixus"
              descriptio="strata lata mundi generati (project-specs/orbis-spec.md): elevatio, terra et mare, altitudo lata"/>
     <familia titulus="terrenum"
@@ -259,11 +260,13 @@
                      harena_lateris_formae
                      harena_machinae harena_machinae_pictura
                      harena_merces harena_merces_pictura harena_merces_scriptura harena_mores
+                     harena_musica
                      harena_pictura harena_saltus harena_saltus_campus
                      harena_saltus_pictura harena_scriptura harena_sedes harena_semitae
                      harena_sonus
                      harena_vorago harena_vorago_aula harena_vorago_campus
                      harena_vorago_pictura harena_vorago_scaena
+                     harena_vorago_sermones sermones
                      harena_vorago_voces"
              plagulae="tools/harena.c"/>
     <familia titulus="vorago"

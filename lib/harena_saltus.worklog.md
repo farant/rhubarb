@@ -46,3 +46,19 @@ half second of the jump, so any mode that fills those two fields gets it.
   (`residuum_x/y`); the body is there at once.
 - Dust was invisible: `statua_pictrix` drew puffs only when the scene had
   water. Fixed there; dry floors show jump, landing and dodge dust now.
+
+## 2026-12-29 - dash
+
+- Same button, buffer, speed, length and charges as in the fight
+  (`pugna.fuga.*`, dash crystals): `pugna_fugam_sumere` and friends are the
+  one rule. One dash per time in the air; a second one in the air costs an
+  extra charge even when the ordinary one is ready again.
+- `saltator_lusor_fugere` only moves the body: straight, no gravity in the
+  air, ends at running speed. A jump or a wall ends it early. The speed is
+  not kept on purpose: with the slow air braking a dash jump would cross
+  half a level.
+- Spikes and pits still hurt while dashing (fuga_tuta is about attacks).
+- The route finder does not know the dash, so every level is proved without
+  it. Levels that REQUIRE it would need a seventh input there.
+- After an air dash `tempus` starts past the flip, else the figure flips
+  again.

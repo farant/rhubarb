@@ -15,6 +15,11 @@
  * mutatio prius evanescit. Lucrum per gregem musicae, ergo dum sonat
  * mutari potest.
  *
+ * INTERMISSUM: carmen quod aliud (aut silentium) proxime interrupit, si
+ * deinde repetitur, ab initio mensurae ubi cadere coepit pergit et
+ * lente redit; cetera ab initio suo incipiunt. Pugna brevis carmen
+ * loci non delet.
+ *
  * AULA communis est: carmen suam ponit, tacens loco reddit.
  *
  * USUS:
@@ -37,6 +42,7 @@
 #include "sonus_ambiens.h"
 
 #define SONUS_MUSICUS_EVANESCENTIA  DCCC   /* ms ante mutationem */
+#define SONUS_MUSICUS_REDITUS       MCC    /* ms: intermissum crescit */
 
 /* campi legi possunt; soli per functiones mutantur. Loco maneat */
 nomen structura {
@@ -55,10 +61,15 @@ nomen structura {
                    f32  missum;      /* gregi iussum */
                    s64  tempus;      /* ms, horologium proprium */
                    s64  cadit;       /* ms evanescentiae restantia */
+                   s64  evanescentia;  /* ms, a vocante */
+       constans Carmen* intermissum;
+                   s64  intermissi_pulsus;
+                   s64  cadens;      /* pulsus ubi cadere coepit */
+                   s64  incipiendus; /* pulsus petiti */
 } SonusMusicus;
 
-/* Exitum apertum non poscit. @fundus: exitus alius (probationes); NIHIL:
- * auditus per sonum ambientem. FALSUM: memoria deest, tacebit */
+/* Exitum apertum non poscit. @fundus: exitus alius (probationes);
+ * NIHIL: auditus per sonum ambientem. FALSUM: memoria deest, tacebit */
 b32
 sonus_musicus_parare (
                 SonusMusicus* m,
@@ -77,6 +88,13 @@ vacuum
 sonus_musicus_lucrum_ponere (
     SonusMusicus* m,
              f32  lucrum);
+
+/* mutationes sequentes: carmen prius per @ms evanescit; ZEPHYRUM aut
+ * minus: SONUS_MUSICUS_EVANESCENTIA */
+vacuum
+sonus_musicus_transitum_ponere (
+    SonusMusicus* m,
+             s64  ms);
 
 vacuum
 sonus_musicus_curare (

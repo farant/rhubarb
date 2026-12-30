@@ -776,6 +776,41 @@ _fugae_celeritas (
     redde _maximum(m->fuga_celeritas, cursus);
 }
 
+b32
+pugna_fugam_sumere (
+    constans PugnaMores* mores,
+           PugnaAthleta* athleta,
+                    b32  additam)
+{
+    si (additam && athleta->fugae_mora < PUGNA_DT)
+    {
+        si (athleta->fugae_paratae == ZEPHYRUM)
+        {
+            redde FALSUM;
+        }
+        athleta->fugae_mora = PUGNA_DT;
+    }
+    redde _fugam_sumere(mores, athleta);
+}
+
+vacuum
+pugna_fugas_reficere (
+    constans PugnaMores* mores,
+           PugnaAthleta* athleta,
+                    f32  dt)
+{
+    athleta->fugae_mora = _maximum(athleta->fugae_mora - dt, 0.0f);
+    _fugas_reficere(mores, athleta, dt);
+}
+
+f32
+pugna_fugae_celeritas (
+      constans PugnaMores* mores,
+    constans PugnaAthleta* athleta)
+{
+    redde _fugae_celeritas(mores, athleta);
+}
+
 /* bullae memoratae quae in hoc actu licent. Redde: actus novus */
 interior b32
 _petita_facere (

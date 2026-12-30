@@ -13,7 +13,7 @@
  *   gradu quoque ante mundum:
  *     ambulator_undam_curare(&a, &lusor, &q);
  *     ambulator_undam_personae(&a, persona, tituli, generatio);
- *   quadro quoque: unda_picturam_locare(a.pictura, index);
+ *   quadro quoque: ambulator_undam_locare(&a, index);
  *                  unda_posituram_locare(a.positura, &a.lusor, &l);
  */
 
@@ -30,6 +30,7 @@
 #include "unda_lusor.h"
 #include "unda_pictura.h"
 #include "unda_positura.h"
+#include "unda_scintillae.h"
 
 nomen enumeratio {
     AMBULATOR_UNDAE_SURGIT = ZEPHYRUM,
@@ -43,6 +44,7 @@ nomen enumeratio {
 nomen structura {
                   UndaLusor  lusor;
                 UndaPictura* pictura;     /* NIHIL: nihil pingitur */
+             UndaScintillae* scintillae;  /* NIHIL: onus non videtur */
                UndaPositura* positura;    /* NIHIL: habitus nullus */
             constans Statua* persona;     /* cuius ossa nota sunt */
                         i32  generatio;
@@ -101,6 +103,12 @@ ambulator_undam_curare (
                       AmbulatorUnda* a,
                         MundusLusor* lusor,
      constans AmbulatorUndaeQuadrum* q);
+
+/* glebae, saxum, scintillae oneris. Redde: numerus scriptarum */
+i32
+ambulator_undam_locare (
+    constans AmbulatorUnda* a,
+             StatuaLocatae* index);
 
 /* pulvis undae pro pulvere gressus; non vehitur: nihil mutatur */
 vacuum

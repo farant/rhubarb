@@ -34,6 +34,15 @@
 #define CRISTAE_AQUAE     0.35f
 #define CRISTAE_CADENDI   1.2f
 #define CRISTAE_SCALA     1.7f
+/* crista inter oculum et personam minuitur. Gleba (vide _glebam_struere)
+ * fere ovum est: semiaxes et medium eius, scala 1 */
+#define OVI_LATUS         1.9f
+#define OVI_ALTUM         1.3f
+#define OVI_LONGUM        1.1f
+#define OVI_MEDIUM_Y      -0.2f
+#define OVI_MEDIUM_Z      -0.35f
+#define CRISTAE_CLAUSA    1.25f     /* semiaxes: intra nihil pingitur */
+#define CRISTAE_APERTA    2.0f      /* ultra tota exstat */
 
 /* corpus glebae et summum eius (sRGB) */
 hic_manens constans f32 COLORES[UNDA_SOLUM_GENERA][II][III] = {
@@ -73,6 +82,9 @@ structura UndaPictura {
                    f32  saxi_inclinatio;
                  Gleba  glebae[UNDA_GLEBAE_MAXIMAE];
                    i32  proxima;
+                   b32  spectatur;
+    StereometriaVector  oculus;
+    StereometriaVector  persona;
                    f32  via;            /* ubi gleba ultima surrexit */
                   Sors  sors;
 };
@@ -577,6 +589,72 @@ _clivus (
         stereometria_rotatio_x(-inclinatio * STEREOMETRIA_PI / 180.0f));
 }
 
+/* punctum mundi in ovo glebae: superficies eius ab origine I distat */
+interior StereometriaVector
+_in_ovo (
+         constans Gleba* g,
+     StereometriaMatrix  ad_glebam,
+     StereometriaVector  punctum)
+{
+    StereometriaVector v = stereometria_punctum_transformare(ad_glebam,
+        stereometria_vector(punctum.x - g->x, punctum.y - g->y,
+            punctum.z - g->z), NIHIL);
+
+    redde stereometria_vector(v.x / (g->scala * OVI_LATUS),
+        (v.y / g->scala - OVI_MEDIUM_Y) / OVI_ALTUM,
+        (v.z / g->scala - OVI_MEDIUM_Z) / OVI_LONGUM);
+}
+
+/* quanta pars glebae cristae exstare licet: linea ab oculo ad personam
+ * libera maneat, et oculus ipse extra glebam. Gleba ultra personam
+ * nihil celat */
+interior f32
+_apertura (
+    constans UndaPictura* p,
+          constans Gleba* g)
+{
+    StereometriaMatrix ad_glebam;
+    StereometriaVector o;
+    StereometriaVector v;
+                   f32 longa;
+                   f32 t;
+                   f32 d;
+
+    si (!p->spectatur || !g->cristae)
+    {
+        redde 1.0f;
+    }
+    ad_glebam = stereometria_multiplicare(
+        stereometria_rotatio_x(g->inclinatio * STEREOMETRIA_PI
+            / 180.0f),
+        stereometria_rotatio_y(-g->facies * STEREOMETRIA_PI / 180.0f));
+    o      = _in_ovo(g, ad_glebam, p->oculus);
+    v      = stereometria_subtrahere(_in_ovo(g, ad_glebam, p->persona),
+        o);
+    longa  = (f32)sqrt((f64)(v.x * v.x + v.y * v.y + v.z * v.z));
+    /* via ab oculo ad locum medio glebae proximum */
+    t      = longa > 0.001f
+        ? -(o.x * v.x + o.y * v.y + o.z * v.z) / longa : 0.0f;
+    d      = t > longa ? t - longa : 0.0f;
+    t      = t < 0.0f || !(longa > 0.001f) ? 0.0f
+        : (t > longa ? longa : t) / longa;
+    o = stereometria_addere(o, stereometria_scalare(v, t));
+    d += (f32)sqrt((f64)(o.x * o.x + o.y * o.y + o.z * o.z));
+    d = (d - CRISTAE_CLAUSA) / (CRISTAE_APERTA - CRISTAE_CLAUSA);
+    redde d < 0.0f ? 0.0f : d > 1.0f ? 1.0f : d;
+}
+
+vacuum
+unda_picturam_spectare (
+           UndaPictura* p,
+    StereometriaVector  oculus,
+    StereometriaVector  persona)
+{
+    p->spectatur  = VERUM;
+    p->oculus     = oculus;
+    p->persona    = persona;
+}
+
 i32
 unda_picturam_locare (
     constans UndaPictura* p,
@@ -590,17 +668,21 @@ unda_picturam_locare (
          constans Gleba* g = &p->glebae[k];
            StatuaLocata  l;
                     f32  e;
+                    f32  mensura;
      StereometriaMatrix  scala;
 
         e = g->vivit ? _eminentia(g) : 0.0f;
-        si (e <= 0.0f)
+        /* minuitur, non demittitur: crista post saltum in aere pendere
+         * potest, ubi demissa in lineam caderet */
+        mensura = e > 0.0f ? g->scala * _apertura(p, g) : 0.0f;
+        si (mensura <= 0.01f)
         {
             perge;
         }
         scala              = stereometria_identitas();
-        scala.e[ZEPHYRUM]  = g->scala;
-        scala.e[V]         = g->scala;
-        scala.e[X]         = g->scala;
+        scala.e[ZEPHYRUM]  = mensura;
+        scala.e[V]         = mensura;
+        scala.e[X]         = mensura;
         scala.e[XIII]      = -(1.0f - e) * PROFUNDUM * g->scala;
         l.statua           = p->statuae[g->genus][g->forma];
         l.matrices         = p->matrices[g->genus][g->forma];
