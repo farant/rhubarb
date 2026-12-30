@@ -146,12 +146,20 @@ _sectio_mons (
             {
                 f32 h = terrenum_altitudo(&regio, p[k].x, p[k].z);
 
-                CREDO_VERUM (h < p[k].libra);
+                /* margo fontis sub ripam superiorem exit */
+                CREDO_VERUM (h < p[k].libra + (k < IV ? 0.7f : 0.0f));
                 CREDO_VERUM (h > p[k].libra - 1.5f);
                 CREDO_VERUM (k == ZEPHYRUM
                     || p[k].libra <= p[k - I].libra);
             }
         }
+        /* aqua loci: in rivo libra eius (herbae ibi non crescunt), in
+         * agris et in tabula aqua regionis */
+        (vacuum)terrenum_tofi_loci_rivus(&l, ZEPHYRUM, p);
+        CREDO_VERUM (terrenum_aqua_loci(&regio, p[XX].x, p[XX].z)
+            > terrenum_altitudo(&regio, p[XX].x, p[XX].z));
+        CREDO_VERUM (terrenum_aqua_loci(&regio, 0.0f, 0.0f)
+            < l.aqua + 0.01f);
         CREDO_AEQUALIS_I32 (terrenum_tofi_loci_rivus(&l,
             TERRENUM_TOFI_RIVI, p), ZEPHYRUM);
         l.genus = TERRENUM_TOFI_VALLIS;

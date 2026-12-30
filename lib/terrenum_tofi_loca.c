@@ -254,6 +254,9 @@ _rivi_punctum (
     r   = _montis_radius(l, a) + via;
     a   += 7.0f * _gradatio(4.0f, 40.0f, via) * _strepitus(via / 26.0f,
         (f32)k * 3.0f + 0.5f, RIVUS_CURSUS, l->semen) / r;
+    /* flexus breves: ripae rectae fossam manu factam monstrarent */
+    a   += 1.5f * _gradatio(8.0f, 16.0f, via) * _strepitus(via / 7.5f,
+        (f32)k * 3.0f + 90.5f, RIVUS_CURSUS, l->semen) / r;
     *x  = r * (f32)cos((f64)a) * MONS_LONGIOR;
     *z  = r * (f32)sin((f64)a);
 }
@@ -308,11 +311,94 @@ _a_rivo (
 #define RIVI_ALTUM   0.95f    /* alveus sub clivo */
 #define RIVI_LIBRA   0.60f    /* aqua sub clivo */
 
+#define FONTIS_VIA   7.0f     /* medium stagnelli unde aqua oritur */
+#define FONTIS_RADIUS 2.4f
+#define FONTIS_PUNCTA VIII
+
+/* rivi dimidium in loco: alibi angustius, alibi latius */
 interior f32
-_fontis_latum (
-    f32 via)
+_rivi_latum (
+    constans TerrenumTofiLocus* l,
+                           f32  x,
+                           f32  z)
 {
-    redde 1.0f + 0.9f * (1.0f - _gradatio(5.0f, 14.0f, via));
+    redde 1.15f * (1.0f + 0.4f * _strepitus(x / 4.5f, z / 4.5f,
+        RIVUS_LATI + II, l->semen));
+}
+
+/* quam longe a medio fontis proximi, et medium eius */
+interior f32
+_a_fonte (
+    constans TerrenumTofiLocus* l,
+                           f32  x,
+                           f32  z,
+                           f32* medium_x,
+                           f32* medium_z)
+{
+    f32 optima = 1.0e6f;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < TERRENUM_TOFI_RIVI; k++)
+    {
+        f32 a;
+        f32 b;
+        f32 d;
+
+        _rivi_punctum(l, k, FONTIS_VIA, &a, &b);
+        d = (x - a) * (x - a) + (z - b) * (z - b);
+        si (d < optima)
+        {
+            optima     = d;
+            *medium_x  = a;
+            *medium_z  = b;
+        }
+    }
+    redde (f32)sqrt((f64)optima);
+}
+
+/*
+ * clivi cum stagnis et planitie fontis, SINE alveo: libra aquae
+ * ubique RIVI_LIBRA infra hanc est. ora infra 0 (extra tabulam).
+ * *aqua: ab ora aquae, infra 0 in aqua (rivo aut fonte)
+ */
+interior f32
+_montis_solum (
+    constans TerrenumTofiLocus* l,
+                           f32  x,
+                           f32  z,
+                           f32  ora,
+                           f32* aqua)
+{
+    f32 via = -ora;
+    f32 h   = _montis_clivus(l, x, z, ora);
+    f32 a   = 0.0f;
+    f32 b   = 0.0f;
+    f32 stagnum;
+    f32 rivus;
+    f32 fons;
+
+    *aqua = 1000.0f;
+    si (via > RIVI_FINIS + 3.0f * STAGNI_RADIUS)
+    {
+        redde h;
+    }
+    rivus  = _a_rivo(l, x, z, via, &stagnum);
+    fons   = _a_fonte(l, x, z, &a, &b);
+    si (fons < 6.0f)
+    {
+        /* aqua fontis plana est: solum quoque circa eum */
+        f32 planum = _montis_clivus(l, a, b, _montis_ora(l, a, b));
+
+        h += (planum - h) * (1.0f - _gradatio(FONTIS_RADIUS + 0.4f,
+            5.0f, fons));
+    }
+    h     = -1.3f + (h + 1.3f) * _gradatio(STAGNI_RADIUS - 6.0f,
+        STAGNI_RADIUS + 9.0f, stagnum);
+    fons  -= FONTIS_RADIUS * (1.0f + 0.18f * _strepitus(x / 2.6f,
+        z / 2.6f, RIVUS_LATI + II, l->semen));
+    *aqua = via < FONTIS_VIA ? fons
+        : _minor(fons, rivus - _rivi_latum(l, x, z));
+    redde h;
 }
 
 interior f32
@@ -324,9 +410,7 @@ _montis_altitudo (
     f32 ora = _montis_ora(l, x, z);
     f32 summa;
     f32 h;
-    f32 stagnum;
-    f32 rivus;
-    f32 latum;
+    f32 aqua;
 
     si (ora > 0.0f)
     {
@@ -347,18 +431,37 @@ _montis_altitudo (
         }
         redde h;
     }
-    h        = _montis_clivus(l, x, z, ora);
-    si (ora < -RIVI_FINIS - 3.0f * STAGNI_RADIUS)
+    h = _montis_solum(l, x, z, ora, &aqua);
+    /* ad oram aquae solum in libra eius est (RIVI_LIBRA infra clivum),
+     * ripa lenis foras ascendit */
+    redde h - RIVI_ALTUM * (1.0f - _gradatio(-1.0f, 1.6f, aqua))
+        * _gradatio(2.0f, 4.0f, -ora) * _gradatio(-0.4f, 0.8f, h);
+}
+
+/* aqua quae in puncto stat (TerrenumFundamentum.aqua): iuxta rivum
+ * libra eius, ne herbae in aqua crescant; aliter aqua regionis */
+interior f32
+_aqua_loci (
+    constans vacuum* datum,
+                f32  x,
+                f32  z)
+{
+    constans TerrenumTofiLocus* l   = (constans TerrenumTofiLocus*)
+        datum;
+                           f32  ora = _montis_ora(l, x, z);
+                           f32  rivus;
+                           f32  h;
+
+    si (ora > -2.0f || ora < -RIVI_FINIS)
     {
-        redde h;
+        redde l->aqua;
     }
-    rivus    = _a_rivo(l, x, z, -ora, &stagnum);
-    h        = -1.3f + (h + 1.3f) * _gradatio(STAGNI_RADIUS - 6.0f,
-        STAGNI_RADIUS + 9.0f, stagnum);
-    latum    = _fontis_latum(-ora);
-    redde h - RIVI_ALTUM * (1.0f - _gradatio(0.4f * latum, 3.0f * latum,
-        rivus)) * _gradatio(2.0f, 5.0f, -ora) * _gradatio(-0.4f, 0.8f,
-            h);
+    h = _montis_solum(l, x, z, ora, &rivus);
+    si (rivus > 1.0f)
+    {
+        redde l->aqua;
+    }
+    redde l->aqua + _maior(0.0f, h - RIVI_LIBRA);
 }
 
 i32
@@ -368,6 +471,7 @@ terrenum_tofi_loci_rivus (
               TerrenumTofiFons* exitus)
 {
     f32 prior = 1.0e6f;
+    f32 aqua;
     i32 k;
 
     si (   !locus || !exitus || locus->genus != TERRENUM_TOFI_MONS
@@ -378,17 +482,38 @@ terrenum_tofi_loci_rivus (
     per (k = ZEPHYRUM; k < TERRENUM_TOFI_RIVI_PUNCTA; k++)
     {
         TerrenumTofiFons* p    = &exitus[k];
-                     f32  via  = 5.0f + (RIVI_FINIS - 9.0f) * (f32)k
-                         / (f32)(TERRENUM_TOFI_RIVI_PUNCTA - I);
+                     f32  via;
+                     f32  semi;
+
+        si (k < FONTIS_PUNCTA)
+        {
+            /* fons rotundus: puncta in circulo, latitudo chorda */
+            f64 a = (f64)k / (f64)(FONTIS_PUNCTA - I) * 1.9;
+
+            via   = FONTIS_VIA - 1.25f * FONTIS_RADIUS * (f32)cos(a);
+            semi  = 1.25f * FONTIS_RADIUS * (f32)sin(a);
+        }
+        alioquin
+        {
+            /* iuxta fontem puncta densa: ibi solum curvum est */
+            via   = (f32)(k - FONTIS_PUNCTA + I)
+                / (f32)(TERRENUM_TOFI_RIVI_PUNCTA - FONTIS_PUNCTA);
+            via   = FONTIS_VIA + 1.2f + (RIVI_FINIS - FONTIS_VIA - 5.2f)
+                * via * (0.3f + 0.7f * via);
+            semi  = 0.0f;
+        }
 
         _rivi_punctum(locus, rivus, via, &p->x, &p->z);
-        p->libra     = _maior(0.0f, _montis_altitudo(locus, p->x, p->z)
-            + RIVI_ALTUM - RIVI_LIBRA);
+        p->libra     = _maior(0.0f, _montis_solum(locus, p->x, p->z,
+            _montis_ora(locus, p->x, p->z), &aqua) - RIVI_LIBRA);
         /* aqua numquam ascendit */
         p->libra     = _minor(p->libra, prior);
         prior        = p->libra;
         p->libra     += locus->aqua;
-        p->latitudo  = 2.4f * _fontis_latum(via);
+        /* paulo latior alveo: margo sub ripam exit */
+        p->latitudo  = 2.0f * _maior(k == ZEPHYRUM ? 0.1f : semi,
+            k < FONTIS_PUNCTA / II ? 0.1f
+                : 1.35f * _rivi_latum(locus, p->x, p->z));
     }
     redde TERRENUM_TOFI_RIVI_PUNCTA;
 }
@@ -835,6 +960,8 @@ terrenum_tofi_locum_ponere (
     regio->fundamentum.datum     = exitus;
     regio->fundamentum.libra     = regio->aqua;
     regio->fundamentum.libra_lenis = _libra_altissima;
+    regio->fundamentum.aqua = genus == TERRENUM_TOFI_MONS ? _aqua_loci
+        : NIHIL;
     regio->loca.pondera     = _loca;
     regio->loca.datum       = exitus;
     regio->loca.flexus      = 1.5f;
