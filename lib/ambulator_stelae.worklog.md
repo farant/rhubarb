@@ -42,3 +42,11 @@
   stands 2 cm before the face. Closer, the carved grooves are enough.
 - Longest step while looking for a place: 19 ms, in `antrum_cellae`
   itself (was already so); beside a camp 6 to 10 ms, once per camp.
+
+## 2026-12-30: two leaks between a stone and the world
+
+- The button that closes a finished stone (A) stays silent outdoors until
+  it is let go, as when leaving the character list; otherwise a held A
+  becomes a jump.
+- A key given through the query port goes to the stone while one is being
+  traced, like a key from the window.
