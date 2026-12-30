@@ -1,5 +1,5 @@
-/* oppidum_statua.h - statuae oppidi (oppidum.h): formae SOLAE,
- * cinereae
+/* oppidum_statua.h - statuae oppidi (oppidum.h): formae cum
+ * materiis suis (oppidum_materia.h)
  *
  * Oppidum in PARTES dividitur (series domorum, dimidia sinistra et
  * dextra, et quae extra series sunt), ut pictor non visas omittat.
@@ -16,6 +16,7 @@
 
 #include "latina.h"
 #include "oppidum.h"
+#include "oppidum_materia.h"
 #include "piscina.h"
 #include "statua.h"
 
@@ -32,6 +33,10 @@ nomen structura {
  *
  * @gradus: quae ad hunc gradum aedificata sunt (OPPIDUM_GRADUS_*);
  *          OPPIDUM_GRADUUM: omnia
+ * @materia: texturae (vivant dum statuae vivunt), aut NIHIL: colores
+ *          plani
+ * @rupes: superficies petrae loci, quam pes domuum in ora rupis
+ *         induit, aut NIHIL
  * @partes: exitus; OPPIDUM_PARTES_MAXIMAE capiat
  *
  * Redde: numerus partium (ZEPHYRUM si argumentum NIHIL aut memoria
@@ -41,6 +46,8 @@ i32
 oppidum_statuas_struere (
              Piscina* piscina,
     constans Oppidum* o,
+    constans OppidumMateria* materia,
+     constans TexturaGenita* rupes,
                  i32  gradus,
          OppidumPars* partes);
 

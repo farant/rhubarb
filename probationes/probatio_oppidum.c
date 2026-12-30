@@ -191,7 +191,8 @@ _sectio_statuae (
     per (gradus = OPPIDUM_GRADUS_TURRIS; gradus < OPPIDUM_GRADUUM;
          gradus++)
     {
-        i32 n = oppidum_statuas_struere(piscina, o, gradus, partes);
+        i32 n = oppidum_statuas_struere(piscina, o, NIHIL, NIHIL,
+            gradus, partes);
         i32 summa = ZEPHYRUM;
         i32 k;
 
@@ -207,7 +208,69 @@ _sectio_statuae (
     }
     CREDO_VERUM (prior < 40000);
     CREDO_AEQUALIS_I32 (oppidum_statuas_struere(piscina, NIHIL,
-        OPPIDUM_GRADUUM, partes), ZEPHYRUM);
+        NIHIL, NIHIL, OPPIDUM_GRADUUM, partes), ZEPHYRUM);
+    piscina_destruere(piscina);
+}
+
+/* color medius imaginis: rubrum minus caeruleum (calor), et an margines
+ * congruant (tegula repetit) */
+interior s32
+_calor (
+    constans Imago* imago)
+{
+    i32 n     = imago->latitudo * imago->altitudo;
+    s64 summa = ZEPHYRUM;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < n; k++)
+    {
+        summa += (s64)imago->pixela[k * IV]
+            - (s64)imago->pixela[k * IV + II];
+    }
+    redde (s32)(summa / (s64)n);
+}
+
+interior vacuum
+_sectio_materia (
+    CredoContextus* c)
+{
+           Piscina* piscina = piscina_generare_dynamicum("materia", M * M);
+     OppidumClivus  clivus;
+           Oppidum* o       = _struere(piscina, &clivus, I);
+    OppidumMateria  m;
+    OppidumMateria  iterum;
+       OppidumPars  nudae[OPPIDUM_PARTES_MAXIMAE];
+       OppidumPars  vestitae[OPPIDUM_PARTES_MAXIMAE];
+               i32  n;
+               i32  k;
+
+    (vacuum)c;
+    CREDO_VERUM (oppidum_materiam_generare(piscina, NIHIL, 4.0f, VII,
+        &m));
+    CREDO_VERUM (oppidum_materiam_generare(piscina, NIHIL, 4.0f, VII,
+        &iterum));
+    CREDO_FALSUM (oppidum_materiam_generare(NIHIL, NIHIL, 4.0f, VII,
+        &m));
+    per (k = ZEPHYRUM; k < OPPIDUM_TECTORII_COLORES; k++)
+    {
+        CREDO_AEQUALIS_I32 (m.tectorium[k].latitudo,
+            OPPIDUM_MATERIA_LATUS);
+        CREDO_VERUM (_calor(&m.tectorium[k]) > XX);
+        CREDO_VERUM (memcmp(m.tectorium[k].pixela,
+            iterum.tectorium[k].pixela, (memoriae_index)IV
+                * OPPIDUM_MATERIA_LATUS * OPPIDUM_MATERIA_LATUS)
+                    == ZEPHYRUM);
+    }
+    CREDO_VERUM (_calor(&m.tegulae.color) > XL);
+    /* eadem forma cum materiis et sine eis */
+    n = oppidum_statuas_struere(piscina, o, NIHIL, NIHIL,
+        OPPIDUM_GRADUUM, nudae);
+    CREDO_AEQUALIS_I32 (oppidum_statuas_struere(piscina, o, &m,
+        &m.opus, OPPIDUM_GRADUUM, vestitae), n);
+    per (k = ZEPHYRUM; k < n; k++)
+    {
+        CREDO_AEQUALIS_I32 (vestitae[k].triangula, nudae[k].triangula);
+    }
     piscina_destruere(piscina);
 }
 
@@ -243,6 +306,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "semina", _sectio_semina, NIHIL, NIHIL, NIHIL, NIHIL },
     { "iudex", _sectio_iudex, NIHIL, NIHIL, NIHIL, NIHIL },
     { "statuae", _sectio_statuae, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "materia", _sectio_materia, NIHIL, NIHIL, NIHIL, NIHIL },
     { "locus", _sectio_locus, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

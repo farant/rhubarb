@@ -373,6 +373,7 @@
 #include "tofus_superficies.h"
 #include "terrenum_tofi_loca.h"
 #include "oppidum_locus.h"
+#include "oppidum_materia.h"
 #include "oppidum_statua.h"
 #include "terrenum_tofi_solum.h"
 #include "genitor_turris.h"
@@ -3074,6 +3075,8 @@ _oppidum_parare (
     Cursus* cursus)
 {
              OppidumPars  partes[OPPIDUM_PARTES_MAXIMAE];
+          OppidumMateria* materia;
+  constans TexturaGenita* rupes      = NIHIL;
     TerrenumTesseraeOpus* opera;
                      s64  ante       = fenestra_tempus_ms();
                      i32  triangula  = ZEPHYRUM;
@@ -3084,8 +3087,23 @@ _oppidum_parare (
     {
         redde;
     }
+    si (cursus->tofi_tabulae[TOFUS_FACIES_DURA].color.pixela)
+    {
+        rupes = &cursus->tofi_tabulae[TOFUS_FACIES_DURA];
+    }
+    materia = (OppidumMateria*)piscina_allocare(cursus->piscina,
+        magnitudo(OppidumMateria));
+    si (!materia || !oppidum_materiam_generare(cursus->piscina, rupes
+        ? &rupes->color : NIHIL, TOFUS_SUPERFICIES_TEGULA,
+        cursus->oppidum.oppidum->praecepta.semen, materia))
+    {
+        redde;
+    }
+    imprimere("ambulator: oppidum: texturae %ld ms\n",
+        (longus)(fenestra_tempus_ms() - ante));
     numerus  = oppidum_statuas_struere(cursus->piscina,
-        cursus->oppidum.oppidum, OPPIDUM_GRADUUM, partes);
+        cursus->oppidum.oppidum, materia, rupes, OPPIDUM_GRADUUM,
+        partes);
     opera    = (TerrenumTesseraeOpus*)piscina_allocare(cursus->piscina,
         OPPIDUM_PARTES_MAXIMAE * magnitudo(TerrenumTesseraeOpus));
     per (k = ZEPHYRUM; k < numerus; k++)
