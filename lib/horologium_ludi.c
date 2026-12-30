@@ -193,3 +193,30 @@ quadrorum_census_medium_praesentationis (
     redde census->quadra > ZEPHYRUM
         ? (f64)census->ms_praesentationis / (f64)census->quadra : 0.0;
 }
+
+vacuum
+quadrorum_caudam_addere (
+    QuadrorumCauda* cauda,
+               s64  nunc)
+{
+    cauda->fines[cauda->numerus % (QUADRORUM_CAUDA + I)] = nunc;
+    cauda->numerus++;
+}
+
+f64
+quadrorum_cauda_medium (
+    constans QuadrorumCauda* cauda)
+{
+    i32 spatia;
+    i32 ultimus;
+
+    si (cauda->numerus < II)
+    {
+        redde 0.0;
+    }
+    ultimus  = cauda->numerus - I;
+    spatia   = ultimus < QUADRORUM_CAUDA ? ultimus : QUADRORUM_CAUDA;
+    redde (f64)(cauda->fines[ultimus % (QUADRORUM_CAUDA + I)]
+        - cauda->fines[(ultimus - spatia) % (QUADRORUM_CAUDA + I)])
+        / (f64)spatia;
+}

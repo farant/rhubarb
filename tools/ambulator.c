@@ -642,6 +642,7 @@ nomen structura {
                     b32 motus;     /* persona aut latus gradu mutata:
                                     * pingendum */
         QuadrorumCensus census;          /* quadra picta */
+         QuadrorumCauda cauda;           /* ultima eorum */
                 Captura captura;
               Ambulator ambulator;
     /* quid pingi non potuit; index quadri in partes divisus (ubi
@@ -1704,6 +1705,8 @@ _finem_notare (
         mundus_latus_intus(m) ? " intus" : "");
     _notare(cursus, linea);
     imprimere("ambulator: %s\n", linea);
+    imprimere("ambulator: cauda: quadra ultima %.2f ms\n",
+        quadrorum_cauda_medium(&cursus->cauda));
 }
 
 interior vacuum
@@ -6940,6 +6943,7 @@ _vivere (
         }
         eventa = _gradum_facere(cursus, ms) || eventa;
         _quadrum(cursus, fenestra, eventa);
+        quadrorum_caudam_addere(&cursus->cauda, fenestra_tempus_ms());
         eventa = FALSUM;
         rogationes_curare(&cursus->rogationes);
         _petita_curare(cursus);

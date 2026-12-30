@@ -240,6 +240,7 @@ HarenaDescensusPictura  descensus_pictura;
                ActaLudi  inscripta;
                     b32  inscribitur;
          HorologiumLudi  tempus;
+         QuadrorumCauda  cauda;
             PassusFixus  passus;        /* indices capturarum */
                 Captura  captura;
              Rogationes  rogationes;
@@ -2864,6 +2865,8 @@ _ansa_fixa (
         }
         (vacuum)passus_fixus_promovere(&cursus->passus);
         _pingere(cursus, 1.0f);
+        quadrorum_caudam_addere(&cursus->cauda,
+            (s64)fenestra_tempus_ms());
         cursus->quadra++;
         si (o->quadra > ZEPHYRUM && cursus->quadra >= o->quadra)
         {
@@ -2948,6 +2951,8 @@ _machinam_nuntiare (
         n ? n->coacervatae : ZEPHYRUM, n ? n->parvae : ZEPHYRUM,
         m.vertices >> X, m.indices >> X, m.mutabiles >> X,
         m.texturae >> X, m.metae >> X, m.fenestrae >> X);
+    imprimere("harena: cauda: quadra ultima %.2f ms\n",
+        quadrorum_cauda_medium(&cursus->cauda));
 }
 
 interior integer

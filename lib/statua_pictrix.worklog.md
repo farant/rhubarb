@@ -1089,3 +1089,32 @@ frame (long run minus short run) shows no clear gain: 5.3 against
 5.5 ms, single runs 3.5 to 7.7. The reported GPU time rises with it
 (about 7 to 10 ms), yet the card is no busier: those numbers are spans
 with waiting in them, not work.
+
+## 2026-12-29 - quality levers ("potato" rendering)
+
+`StatuaPictrixQualitas` (all off by default; 32 walker and 15 dungeon pictures byte-identical to 432a33718). Tools: `-qualitas S` (words in `pictura_qualitas.h`), `-charta N` (choose the graphics card, D3D only; 2 = Intel UHD 630 on the Alienware), lines "onus" (triangles, graphics memory) and "cauda" (time of the last 100 frames).
+
+Mac mini, 1024x600, seed 7, day, standing still (frame ms / whole-process peak MiB). Today: 2.3-2.5 / 1215.
+
+| lever | ms | MiB | note |
+|---|---|---|---|
+| no shadows | 1.9 | 1120 | shadow map alone is 64 MB |
+| shadow map 1024 | 2.3 | 1148 | memory only |
+| shadow reach half | 2.2 | 1196 | shadow triangles 1.72 M -> 0.53 M |
+| near tiles radius 3 / 2 | 2.0 / 1.8 | 1125 / 1088 | picture only; collision window is separate |
+| no grass | 2.1 | 1065 | 30 MB vertices |
+| no distant land | 2.15 | 1047 | at 1080p it was SLOWER than with it (3.2 vs 2.9 ms), unexplained |
+| picture scale 0.5 | 2.3 | 1105 | at 1080p 2.9 -> 2.3 ms |
+| no blur | 2.3 | 1196 | at 1080p 2.9 -> 2.4 ms |
+| cheap light shader | 2.3 | 1205 | at 1080p 2.9 -> 2.6 ms |
+| textures 32 | 2.3 | 1181 | no time |
+| skip tiny (0.04) | 2.4 | 1193 | no time on this GPU |
+
+Presets: potato = `scala=0.5,umbrae=1024,umbrarum-ratio=0.5,textura=128,parva=0.02,umbra-parva=0.04,sine-acie,sine-tabulis,simplex` + `-radius 3 -gramen 1`: 1.8 ms, ~760 MiB; dungeon ~195 MiB (today 491). Smallest = `scala=0.5,umbrae=0,textura=32,parva=0.04,sine-acie,sine-tabulis,simplex` + `-radius 2 -gramen 0`: 1.3 ms, ~630 MiB; dungeon 355 MiB (higher than potato, repeatable, unexplained).
+
+Where the outdoor memory is (malloc_history, normal look): graphics accounted ~205 MB; ordinary memory ~840 MB: distant land with its trees ~236 MB, tree and boulder models' builders ~290 MB (arenas kept after building), near tiles ~140 MB, castles ~120 MB. Freeing the builders and dropping CPU copies after upload would change no pixel.
+
+Traps:
+- "Skip tiny" first judged single parts by radius/distance. The dungeon camera is far away with a narrow field, so hero, enemies, doors and wall pieces vanished. Now the whole statue is judged, with the field of view, and anything with animation cycles is always drawn.
+- Long run minus short run is NOT a frame time in the first hundreds of frames: the world is still being built. Use "cauda" after 400 frames.
+- Textures at 64 lose the mushroom's spots; 128 keeps them.
