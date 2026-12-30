@@ -141,7 +141,7 @@ externus constans ProvenientiaRelatio provenientia_harena;
 #define TABELLAE_LINEAE       XIII
 
 /* quae lusor in tabella Anglice legit */
-hic_manens constans ConstitutioTabellaInscriptio INSCRIPTIONES[] = {
+hic_manens constans TabellaInscriptio INSCRIPTIONES[] = {
     { PICTURA_TUBERIS_VALOR, "Picture", "full", "potato" }
 };
 #define IUSSUM_MAXIMUM        CC

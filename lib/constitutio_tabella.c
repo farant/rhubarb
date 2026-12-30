@@ -65,7 +65,7 @@ constitutio_tabella_initiare (
 vacuum
 constitutio_tabella_inscribere (
                        ConstitutioTabella* t,
-    constans ConstitutioTabellaInscriptio* inscriptiones,
+               constans TabellaInscriptio* inscriptiones,
                                       i32  numerus)
 {
     t->inscriptiones = inscriptiones;
@@ -73,7 +73,7 @@ constitutio_tabella_inscribere (
 }
 
 /* inscriptio valoris @titulus, aut NIHIL */
-interior constans ConstitutioTabellaInscriptio*
+interior constans TabellaInscriptio*
 _inscriptio (
     constans ConstitutioTabella* t,
                          chorda  titulus)
@@ -317,7 +317,7 @@ _scribere (
 /* quod lusor pro nomine legit; @f NIHIL: nomen ipsum */
 interior chorda
 _titulus_lusoris (
-    constans ConstitutioTabellaInscriptio* f,
+               constans TabellaInscriptio* f,
                                    chorda  titulus,
                                   Piscina* piscina)
 {
@@ -328,7 +328,7 @@ _titulus_lusoris (
 /* quod lusor pro valore legit: verba solum veritatis mutantur */
 interior chorda
 _valor_lusoris (
-    constans ConstitutioTabellaInscriptio* f,
+               constans TabellaInscriptio* f,
                 constans ConstitutioValor* v,
                                   Piscina* piscina)
 {

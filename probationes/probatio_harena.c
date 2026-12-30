@@ -241,7 +241,7 @@ _sectio_tabella (
 
     CREDO_GRADUS("verba lusoris pinguntur; acta nomen commune servant");
     {
-        hic_manens constans ConstitutioTabellaInscriptio VERBA[] = {
+        hic_manens constans TabellaInscriptio VERBA[] = {
             { "harena.candor", "Flash", "no", "yes" }
         };
         TabulaPixelorum* ante  = tabula_pixelorum_creare_nuda(
