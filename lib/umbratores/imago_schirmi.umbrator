@@ -1,0 +1,35 @@
+/* imago_schirmi.umbrator - imago RGBA in parallelogrammo spatii
+ * machinae, super picturam mixta (lib/imagines_schirmi.c). Sine
+ * verticibus: index verticis angulum dicit. */
+
+truncus Propria : propria {
+    f4 angulus;         /* sinister summus, spatium machinae */
+    f4 dexter;          /* ab angulo ad dextrum summum */
+    f4 deorsum;         /* ab angulo ad sinistrum imum */
+    f4 color;           /* imaginem multiplicat */
+}
+
+textura2 imago   : 0;
+captor   lenis   : 0;
+
+structura Vertex {
+    f4 locus : positio;
+    f2 uv;
+}
+
+vertex Vertex vertices (i32 index : index_verticis)
+{
+    Vertex v;
+    f32 u = index == 1 || index == 4 || index == 5 ? 1.0 : 0.0;
+    f32 w = index == 2 || index == 3 || index == 5 ? 1.0 : 0.0;
+
+    v.uv    = f2(u, w);
+    v.locus = propria.angulus + propria.dexter * u
+        + propria.deorsum * w;
+    redde v;
+}
+
+pixelum f4 pixela (Vertex v)
+{
+    redde lege_gradu(imago, lenis, v.uv, 0.0) * propria.color;
+}

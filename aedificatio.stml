@@ -1852,6 +1852,8 @@
     <exitus via="lib/pictrix_ordo_umbratores.c" provenientia="regeneratio"/>
     <exitus via="include/pictrix_specimen_umbratores.h" provenientia="regeneratio"/>
     <exitus via="lib/pictrix_specimen_umbratores.c" provenientia="regeneratio"/>
+    <exitus via="include/imagines_schirmi_umbratores.h" provenientia="regeneratio"/>
+    <exitus via="lib/imagines_schirmi_umbratores.c" provenientia="regeneratio"/>
     <exitus via="include/pictrix_probatio_umbratores.h" provenientia="regeneratio"/>
     <exitus via="lib/pictrix_probatio_umbratores.c" provenientia="regeneratio"/>
   </actio>
