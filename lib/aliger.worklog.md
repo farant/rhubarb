@@ -45,3 +45,22 @@ always below the pull and the speed comes back from any start.
 "pedal, rest, pedal". On a finer grid the best rhythm just keeps its height
 (-0.2 units per minute). Raising `impulsus` to 6.5 opens a climb again
 (+14 per minute).
+
+## 2026-12-29 - Fran flew it: climb freely, keep the weight
+
+Fran on the MacBook: "pretty free mobility", nice to climb; the difference
+from creative mode should be momentum, not a limit. So the endless-climb
+rule is gone and its test is turned around.
+
+- Pedalling never tires (`vigoris_tempus` 0; a positive setting brings
+  stamina back) and gives POWER, not a fixed push: slow wings pull harder.
+  So both a climb and level flight settle at a speed of their own. Stick
+  back: about 5.6 up at 9 forward. Stick at rest: 1.6 up at 23 forward.
+- Above cruising speed the drag grows by the power 1.4 instead of 2, so a
+  dive keeps its speed. A 2.5 s dive and a pull gives back 28 of 69 units
+  without pedalling (it was 19).
+- The slow-wing drag is off while pedalling, and capped below the pull at
+  the stall angle. Without the cap the machine could hang at 3 u/s with
+  the stick held back.
+- Tree crowns are soft (`arborum_comae`): the path is turned along the
+  leaves and the machine is pressed out, at most 9 units per second.

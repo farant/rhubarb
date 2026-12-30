@@ -16,6 +16,10 @@
 #define TARDA              0.6f
 #define TARDAE_CLIVUS      7.0f      /* gradus supra lapsum: tota */
 #define TARDAE_PRORA       0.1f      /* baculum ad se tractum: tota */
+#define TARDAE_MAXIMA      2.5f      /* minor quam pondus in casu */
+#define IMPULSUS_MINIMUS   0.4f      /* pars impulsus, celeriter */
+#define IMPULSUS_MAXIMUS   1.7f      /* ... tarde volantis */
+#define CELERIS_POTENTIA   0.70      /* quadrati celeritatis */
 #define FRENI_TRACTUS      3.0f      /* in aere */
 #define VIGORIS_MORA       0.4f
 #define VIGORIS_REFECTUS   0.25f     /* fessus eousque quiescit */
@@ -113,10 +117,10 @@ aliger_mores_ordinarii (
     m.versura                 = 85.0f;
     m.versurae_tractus        = 0.8f;
     m.tarditas                = 7.0f;
-    m.impulsus                = 6.0f;
-    m.pedalis_ascensus        = 10.0f;
+    m.impulsus                = 8.0f;
+    m.pedalis_ascensus        = 4.0f;
     m.ictus                   = 1.5f;
-    m.vigoris_tempus          = 7.0f;
+    m.vigoris_tempus          = 0.0f;
     m.vigoris_reditus         = 11.0f;
     m.lenitas                 = 1.0f;
     m.soli_celeritas          = 15.0f;
@@ -290,10 +294,15 @@ _pedes_curare (
                      f32  ictus;
 
     a->quatit = v->pedalat && !a->fessus;
-    si (a->quatit && a->volat)
+    si (!(m->vigoris_tempus > 0.0f))
     {
-        a->vigor        -= dt / (m->vigoris_tempus > 0.1f
-            ? m->vigoris_tempus : 0.1f);
+        /* pedes numquam fessi: motus solus ascensum regit */
+        a->vigor   = 1.0f;
+        a->fessus  = FALSUM;
+    }
+    alioquin si (a->quatit && a->volat)
+    {
+        a->vigor        -= dt / m->vigoris_tempus;
         a->vigoris_mora  = VIGORIS_MORA;
         si (a->vigor <= 0.0f)
         {
@@ -375,8 +384,8 @@ _clivus_petitus (
 
 /* tractus ita aptatus ut sine iussis celeritas ordinaria maneat. Alae
  * tardae SURSUM TRACTAE (baculo aut via ipsa) plus trahunt: aliter prora
- * sublata lente volans paene nihil amitteret, et pedibus sine fine
- * ascenderet. In clivo lapsus ipso additur nihil: ibi tractus infra
+ * sublata lente volans sine pedibus paene nihil amitteret, et
+ * penderet. In clivo lapsus ipso additur nihil: ibi tractus infra
  * celeritatem ordinariam semper minor est quam pondus, ergo qui baculum
  * dimittit SEMPER ad celeritatem redit */
 interior f32
@@ -394,9 +403,16 @@ _tractus (
         ? v->prora / TARDAE_PRORA : sursum;
     pars   *= pars;
     pars   = pars < 0.05f ? 0.05f : pars;
-    tarda  = pars < 1.0f ? TARDA * (1.0f / pars - pars)
+    tarda  = pars < 1.0f && !a->quatit
+        ? _cogere(TARDA * (1.0f / pars - pars), 0.0f, TARDAE_MAXIMA)
         * _cogere(sursum, 0.0f, 1.0f)
         : 0.0f;
+    /* celeris minus quam per quadratum trahitur: quod descensus dedit
+     * diu manet et in altitudinem reddi potest */
+    si (pars > 1.0f)
+    {
+        pars = (f32)pow((f64)pars, CELERIS_POTENTIA);
+    }
     redde m->gravitas * _sinus(m->lapsus) * (pars + tarda);
 }
 
@@ -554,8 +570,12 @@ _volare (
     }
     si (a->quatit && a->ictus < 0.5f)
     {
-        /* ala deorsum sola propellit: media vis = impulsus */
-        d += m->impulsus * PI_A * _sinus(360.0f * a->ictus);
+        /* ala deorsum sola propellit: media vis = impulsus. Pedes
+         * POTENTIAM dant: tarda alis plus trahitur quam cita, ergo et
+         * ascensus et cursus planus celeritatem suam inveniunt */
+        d += m->impulsus * PI_A * _sinus(360.0f * a->ictus)
+            * _cogere(m->celeritas / a->celeritas, IMPULSUS_MINIMUS,
+                IMPULSUS_MAXIMUS);
     }
     a->celeritas = _cogere(a->celeritas + d * dt, CELERITAS_MINIMA,
         CELERITAS_MAXIMA);

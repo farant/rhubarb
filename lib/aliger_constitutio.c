@@ -74,9 +74,9 @@ hic_manens constans ConstitutioMos MORES[] = {
       "Flying machine: wing beats per second" },
     { "aliger.vigor.tempus", CONSTITUTIO_FRACTUS,
       MOTUS(vigoris_tempus),
-      "1", "60", "0.5",
+      "0", "60", "0.5",
       "Flying machine: seconds of pedalling in the air until "
-      "the rider is tired" },
+      "the rider is tired (0: never)" },
     { "aliger.vigor.reditus", CONSTITUTIO_FRACTUS,
       MOTUS(vigoris_reditus),
       "1", "60", "0.5",

@@ -238,10 +238,11 @@ A character in a level.
 
 | Module | What it is for | Start with |
 |---|---|---|
-| `aliger` | How a pedal-powered flapping machine flies and rolls: diving gains speed, climbing spends it, pedalling beats the wings and tires the rider. Numbers only, no picture. | `aliger_gradi(&a, &campus, &voluntas, dt)` |
+| `aliger` | How a pedal-powered flapping machine flies and rolls: diving gains speed, climbing spends it, pedalling beats the wings and climbs for as long as you like. Tree crowns push it aside. Numbers only, no picture. | `aliger_gradi(&a, &campus, &voluntas, dt)` |
 | `aliger_constitutio` | Its settings (`aliger.*`) in the settings table. | `aliger_constitutio_instituere(tabula, &mores, &causa)` |
 | `aliger_lusor` | Puts the player's character on the machine: getting on and off, the stick, the camera. Works in any game built on `mundus_lusor`. | `aliger_lusor_evocare(&u, &l)`, `aliger_lusor_curare(&u, &l, dt)` |
 | `aliger_statua` | Moves the parts of the machine's model: wings, wires, pedals, wheels, handlebar, tail. | `aliger_statuam_locare(p, &aliger, y, &locata)` |
+| `arborum_comae` | Turns tree models into soft bodies, measured from their own shape, so something flying brushes off the leaves. Low shrubs are ignored. | `arborum_comae_colligere(&c, locatae, n, x, z)`, `arborum_comae_tangere(&c, x, y, z, radius, &normalis, &altum)` |
 | `sessor_positura` | Seats any character on any vehicle: hips on the saddle, feet on the pedals, hands on the handlebar. | `sessor_posituram_locare(p, &sedes, facies, &locata)` |
 
 ### `orbis`
