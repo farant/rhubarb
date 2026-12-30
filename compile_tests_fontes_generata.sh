@@ -67,6 +67,7 @@ declare -a SOURCE_FILES=(
     "lib/apns.c"
     "lib/apns_mittens.c"
     "lib/arboretum.c"
+    "lib/arborum_comae.c"
     "lib/arca.c"
     "lib/arca_anulus.c"
     "lib/arca_forma.c"
