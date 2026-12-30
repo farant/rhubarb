@@ -228,12 +228,11 @@ _sectio_formae (
 
         CREDO_GRADUS("quodque punctum lapis unus tenet, et dominus eum "
             "nominat");
-        per (i = ZEPHYRUM; i < MMM; i++)
+        per (i = I; i < MMM; i++)
         {
-            /* sine fortuito: gradus irrationales per frontem */
+            /* sine fortuito: gradus irrationales per frontem totam */
             f64 s = fmod((f64)i * 0.6180339887498949, 1.0)
-                * (casus_numerus ? 5.2 : 13.0)
-                + (casus_numerus ? 0.0 : 0.5);
+                * (casus_numerus ? 5.2 : 14.0);
             f64 y = fmod((f64)i * 0.7548776662466927, 1.0)
                 * 0.5 * (f64)praecepta.ordines;
             s32 quis;

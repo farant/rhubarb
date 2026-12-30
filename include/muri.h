@@ -120,7 +120,8 @@ nomen structura {
 /* apertura in cursu recto: fenestra aut ostium. Limen superum
  * bibliotheca ipsa ponit. Lapides integri tolluntur, non secantur:
  * latera dentata sunt, et spatium liberum usque ad cellulam unam
- * angustius esse potest quam II * latitudo */
+ * angustius esse potest quam II * latitudo. Latera recta:
+ * MuriPraecepta.angulares.aperturae */
 nomen structura {
     s32 cursus;         /* index anguli unde cursus incipit */
     f64 s;              /* medium: distantia ab eo angulo */
@@ -219,6 +220,17 @@ nomen structura {
     s32 limen;          /* trabs super aperturam */
 } MuriLapis;
 
+/* lapides angulares (muri_anguli.h): maiores, per ordines longi et
+ * breves; 0: nulli */
+nomen structura {
+    f64 longior;        /* ab angulo, in facie una ... */
+    f64 brevior;        /* ... et in altera */
+    b32 aperturae;      /* et ad latera fenestrarum et arcuum: latera
+                         * recta, limen superum trabs una */
+    f64 trabs;          /* quantum trabs utrimque iaceat; 0:
+                         * bibliotheca eligit */
+} MuriAngulares;
+
 /* praecepta muri unius */
 nomen structura {
     MuriLapis lapis;
@@ -227,6 +239,7 @@ nomen structura {
           b32 fines_recti;     /* via aperta: ordines impares ad
                                 * initium extenduntur, ne finis
                                 * dentatus sit */
+          MuriAngulares angulares;
           f64 crassitudo;
           f64 turris;          /* radius turrium castelli */
           s32 pinnae;
@@ -292,6 +305,8 @@ nomen structura {
     s32 arcus;          /* a cuius anulo secatur; -I: a nullo */
     b32 mutata;         /* non cellula tota: forma e_x muri_arcus.h */
     b32 absumpta;       /* residuum minimum: cuneus id fert */
+    b32 angularis;      /* lapis maior (muri_anguli.h) */
+    b32 trabs;          /* fine utroque iacet, aut cadit */
 } MuriSectio;
 
 nomen structura {
@@ -329,7 +344,7 @@ nomen structura {
                                  * basis * ordo_altitudo incipit */
            f64 ordo_altitudo;
 
-    /* a muri_struere, si arcus aut fines recti petuntur (aliter
+    /* a muri_struere, si arcus, anguli aut fines recti petuntur (aliter
      * NIHIL / 0) */
               s32  arcus_numerus;
  MuriArcusPositus* arcus;
