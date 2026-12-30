@@ -22,20 +22,21 @@ _sectio_oppida (
 
     per (semen = I; semen <= OPPIDA; semen++)
     {
-           OppidumPraecepta  praecepta = oppidum_praecepta_ordinaria();
+            OppidumPraecepta  praecepta = oppidum_praecepta_ordinaria();
         constans OppidumRete* oppidi;
-               OppidumLocus* locus;
-                    Oppidum* o;
-                   VitaRete  rete;
-                 IncolaVita* v;
-                    Piscina* piscina;
-                        i32  in_muro  = ZEPHYRUM;
-                        i32  exempla  = ZEPHYRUM;
-                        i32  eunt     = ZEPHYRUM;
-                        f32  viae[INCOLARUM];
-                        s32  q;
-                        s32  k;
+                OppidumLocus* locus;
+                     Oppidum* o;
+                    VitaRete  rete;
+                  IncolaVita* v;
+                     Piscina* piscina;
+                         i32  in_muro  = ZEPHYRUM;
+                         i32  exempla  = ZEPHYRUM;
+                         i32  eunt     = ZEPHYRUM;
+                         f32  viae[INCOLARUM];
+                         s32  q;
+                         s32  k;
 
+        (vacuum)c;
         CREDO_GRADUS("oppidum ex semine");
         piscina = piscina_generare_dynamicum("oppidum", M * M);
         CREDO_NECESSE(piscina != NIHIL);

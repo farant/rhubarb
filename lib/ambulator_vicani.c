@@ -78,8 +78,8 @@ ambulator_vicorum_rete (
     }
     per (k = 0; k < oppidi->iterum; k++)
     {
-        rete->itinera[k].a          = oppidi->itinera[k].a;
-        rete->itinera[k].b          = oppidi->itinera[k].b;
+        rete->itinera[k].a = oppidi->itinera[k].a;
+        rete->itinera[k].b = oppidi->itinera[k].b;
         rete->itinera[k].longitudo  = _unitates(
             oppidi->itinera[k].longitudo);
         rete->itinera[k].latitudo   = _unitates(
@@ -116,7 +116,8 @@ ambulator_vicanos_parare (
 
     memset(v, ZEPHYRUM, magnitudo(*v));
     oppidi = oppidum_rete_struere(piscina, locus->oppidum);
-    si (!oppidi || !ambulator_vicorum_rete(piscina, locus, oppidi, &rete))
+    si (   !oppidi
+        || !ambulator_vicorum_rete(piscina, locus, oppidi, &rete))
     {
         redde FALSUM;
     }
