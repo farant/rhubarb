@@ -217,8 +217,8 @@ _in_campo_retinere (
 }
 
 /* res eadem diu super foramine pendet? Latior foramine tantum si iam
- * infra solum est (arbor in coma haerens). Quae in alia re alte stat non
- * numeratur: cum ea cadet */
+ * infra solum est (arbor in coma haerens). Quae in alia re alte stat
+ * non numeratur: cum ea cadet */
 interior b32
 _haeretne (
     VoragoLudus* l)

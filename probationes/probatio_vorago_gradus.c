@@ -114,8 +114,8 @@ _sectio_arboris (
     CREDO_AEQUALIS_I32 (ludus.reliquae, I);
 }
 
-/* lusor manu incerta: hae viae olim numquam finiebantur, quia res in ore
- * haerebant (arbor in coma; fons cum cistis) */
+/* lusor manu incerta: hae viae olim numquam finiebantur, quia res in
+ * ore haerebant (arbor in coma; fons cum cistis) */
 interior i32
 _via_incerta (
     i32 via)
@@ -139,9 +139,9 @@ _via_incerta (
             error_z  = ((f32)((alea >> XVI) & 0x7fffu) / 32768.0f
                 - 0.5f) * 0.3f;
         }
-        v.x += error_x;
-        v.z += error_z;
-        v = vorago_acta_rotundare(v);
+        v.x  += error_x;
+        v.z  += error_z;
+        v    = vorago_acta_rotundare(v);
         (vacuum)vorago_ludus_gradi(&ludus, &v, NIHIL);
     }
     redde ludus.gradus;

@@ -60,7 +60,7 @@ nomen structura {
               FaucesCibus  cibi[VORAGO_RES_MAXIMAE];   /* ordo rerum */
                       i32  reliquae;
                    Fauces  fauces;
-                      i32 haerentes[VORAGO_RES_MAXIMAE];  /* gradus continui */
+                      i32 haerentes[VORAGO_RES_MAXIMAE];
                       f32 hiatus;         /* metra radio addita */
     /* iactus */
                       i32 ultima;         /* res + I; ZEPHYRUM: nulla */
