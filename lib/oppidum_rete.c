@@ -1,6 +1,6 @@
 /* oppidum_rete.c - vide oppidum_rete.h */
 #include "oppidum_rete.h"
-#include "oppidum_supellex.h"
+#include "oppidum_apparatus.h"
 #include "fixus.h"
 #include <string.h>
 
@@ -1456,13 +1456,45 @@ oppidum_rete_nudum_struere (
 }
 
 
+/* res in solo et partes parietum ab aliis petitae */
+interior s32
+_res_obstat (
+                constans Oppidum* o,
+    constans ApparatusPositiones* p,
+                             s32  x,
+                             s32  z)
+{
+    s32 optima = apparatus_obstat(p, x, z);
+    s32 k;
+
+    per (k = ZEPHYRUM; k < o->occupatorum; k++)
+    {
+        constans OppidumOccupatum* e = &o->occupata[k];
+        constans OppidumAedificium* a = &o->aedificia[e->aedificium];
+        s32 i    = e->superior ? ZEPHYRUM : III;
+        s32 j    = e->superior ? I : II;
+        s32 d_x  = a->x[j] - a->x[i];
+        s32 d_z  = a->z[j] - a->z[i];
+        s32 l    = _maior(I, _longitudo(d_x, d_z));
+
+        optima = _minor(optima, _maior(ZEPHYRUM, oppidum_a_segmento(x,
+            z, a->x[i] + (s32)((s64)d_x * e->t0 / l), a->z[i]
+            + (s32)((s64)d_z * e->t0 / l), a->x[i] + (s32)((s64)d_x
+            * e->t1 / l), a->z[i] + (s32)((s64)d_z * e->t1 / l))
+            - e->profunditas));
+    }
+    redde optima;
+}
+
+
 OppidumRete*
 oppidum_rete_struere (
              Piscina* piscina,
     constans Oppidum* o)
 {
         OppidumRete* r = oppidum_rete_nudum_struere(piscina, o);
-    OppidumSupellex* s = oppidum_supellectilem_struere(piscina, o, r);
+    ApparatusPositiones* s = oppidum_apparatum_struere(piscina, o, r,
+        NIHIL);
                 s32  k;
 
     si (!r || !s)
@@ -1474,7 +1506,7 @@ oppidum_rete_struere (
         OppidumRetisPunctum* q = &r->puncta[k];
 
         q->latitudo = _minor(q->latitudo, II
-            * oppidum_supellex_obstat(s, q->x, q->z));
+            * _res_obstat(o, s, q->x, q->z));
     }
     per (k = ZEPHYRUM; k < r->iterum; k++)
     {
@@ -1487,7 +1519,7 @@ oppidum_rete_struere (
         per (t = ZEPHYRUM; t <= n; t++)
         {
             e->latitudo = _minor(e->latitudo, II
-                * oppidum_supellex_obstat(s, a->x + (b->x - a->x) * t
+                * _res_obstat(o, s, a->x + (b->x - a->x) * t
                 / n, a->z + (b->z - a->z) * t / n));
         }
     }
