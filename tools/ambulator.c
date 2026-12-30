@@ -16,7 +16,7 @@
  *               medium; cum -orbis finis per insulam it, 50 per
  *               medium, meridies calida]
  *              [-locus-tofi vallis|lingua|mons|cava|coni]
- *              [-oppidum SEMEN]
+ *              [-oppidum SEMEN] [-vicani NUMERUS]
  *              [-operarii N] [-oves N] [-acies N] [-acies-vis N]
  *              [-pulvis 0|1]
  *              [-pugna 0|1]
@@ -412,6 +412,7 @@
 #include "ambulator_servata.h"
 #include "ambulator_silva.h"
 #include "ambulator_unda.h"
+#include "ambulator_vicani.h"
 #include "ambulator_aliger.h"
 #include "ambulator_visor.h"
 #include "ambulator_visor_pictura.h"
@@ -557,6 +558,7 @@ nomen structura {
                    s64  tofus;      /* idem */
                    i32  locus_tofi; /* TERRENUM_TOFI_*; LOCORUM: non */
                    s64  oppidum;    /* -oppidum: semen; 0: nullum */
+                   s64  vicani;     /* -vicani: quot in oppido */
                    /* fila operaria molibus rupium: -1 = quot nuclei
                     * minus unus; 0 = nulla (moles in quadro ipso) */
                    s64 operarii;
@@ -788,6 +790,7 @@ nomen structura {
                       b32  locus_tofi_valet;
              OppidumLocus  oppidum;        /* regio eum monstrat */
                       b32  oppidum_valet;
+          AmbulatorVicani  vicani;
                       f32  rupis_tegula;    /* latus eius in unitatibus;
                                            * ZEPHYRUM nondum genita */
                     s64 iter;         /* centrum tesserarum orientem
@@ -1009,7 +1012,7 @@ usum_imprimere (vacuum)
         "                 [-initium-x X] [-initium-z Z] [-vestita]\n"
         "                 [-schistus 0..100] [-tofus 0..100] [-calor 0..100]\n"
         "                 [-locus-tofi vallis|lingua|mons|cava|coni]\n"
-        "                 [-oppidum SEMEN]\n"
+        "                 [-oppidum SEMEN] [-vicani NUMBER]\n"
         "                 [-operarii N] [-oves N] [-acies N]"
         " [-acies-vis N]\n"
         "                 [-pugna 0|1] [-castra 0|1]"
@@ -3123,6 +3126,48 @@ _oppidum_parare (
         (insignatus integer)numerus, (insignatus integer)triangula,
         (insignatus integer)simplices,
         (longus)(fenestra_tempus_ms() - ante));
+}
+
+/* -vicani: homines in viis oppidi */
+interior vacuum
+_vicanos_parare (
+               Cursus* cursus,
+    constans Optiones* optiones)
+{
+    s64 ante   = fenestra_tempus_ms();
+    s32 genus  = -1;
+    s32 k;
+
+    si (!cursus->oppidum_valet || optiones->vicani <= ZEPHYRUM)
+    {
+        redde;
+    }
+    si (!ambulator_vicanos_parare(&cursus->vicani, cursus->piscina,
+        &cursus->oppidum, (i32)optiones->oppidum, (s32)optiones->vicani))
+    {
+        imprimere("ambulator: vicani: nulli\n");
+        redde;
+    }
+    imprimere("ambulator: vicani: %ld, puncta %ld, stationes %ld, %ld "
+        "ms\n", (longus)cursus->vicani.vita->incolarum,
+        (longus)cursus->vicani.vita->rete.punctorum,
+        (longus)cursus->vicani.vita->rete.stationum,
+        (longus)(fenestra_tempus_ms() - ante));
+    /* ubi eos quaeras: -initium-x, -initium-z */
+    per (k = 0; k < cursus->vicani.vita->rete.stationum; k++)
+    {
+        constans VitaStatio* s
+            = &cursus->vicani.vita->rete.stationes[k];
+
+        si (s->genus != genus && (s->genus == VITA_STATIO_AREA
+            || s->genus == VITA_STATIO_PORTA))
+        {
+            imprimere("ambulator: vicani: %s %.0f %.0f\n", s->genus
+                == VITA_STATIO_AREA ? "area" : "porta",
+                (duplex)s->x, (duplex)s->z);
+        }
+        genus = s->genus;
+    }
 }
 
 /* si nullum saxum gignitur, saxa terreni ut antea manent */
@@ -5463,6 +5508,7 @@ _terrenum_parare (
     _tofum_parare(cursus, optiones);
     _conos_parare(cursus);
     _oppidum_parare(cursus);
+    _vicanos_parare(cursus, optiones);
     _limen_spirare(cursus);
     _saxa_parare(cursus);
     _limen_spirare(cursus);
@@ -6889,6 +6935,8 @@ _scaenam_implere (
             scaena->oculus.locus);
         ambulator_corvi_locare(&cursus->corvi,
             &cursus->constitutio.corvi, scaena->oculus.locus, l);
+        ambulator_vicanos_locare(&cursus->vicani, scaena->oculus.locus,
+            l);
     }
     _partem_finire(cursus, PARS_PARTICULAE);
     si (cursus->pugna_valet && _in_terra(cursus))
@@ -8458,6 +8506,23 @@ _corvos_curare (
     redde VERUM;
 }
 
+interior b32
+_vicanos_curare (
+    Cursus* cursus,
+       s64  ms)
+{
+    constans MundusCorpus* c = &cursus->ambulator.latus.lusor.corpus;
+
+    si (   !_in_terra(cursus)
+        || !ambulator_vicanos_gradui(&cursus->vicani, c->x, c->y, c->z,
+               (f32)ms / 1000.0f))
+    {
+        redde FALSUM;
+    }
+    ambulator_pingendum_ponere(&cursus->ambulator);
+    redde VERUM;
+}
+
 
 /* ==================================================
  * Initium ludi (ambulator_electio.h)
@@ -8936,6 +9001,7 @@ _gradum_facere (
     _auctus_ferre(cursus);
     eventa = _castra_curare(cursus, ms) || eventa;
     eventa = _corvos_curare(cursus, ms) || eventa;
+    eventa = _vicanos_curare(cursus, ms) || eventa;
     victus = cursus->pugna.gigas.victus;
     eventa = _pugnam_curare(cursus, ms) || eventa;
     eventa = _victoriam_curare(cursus, victus, ms) || eventa;
@@ -9725,6 +9791,11 @@ _optiones_legere (
         {
             optiones->locus_tofi = terrenum_tofi_locus_ex_titulo(valor);
             bene = optiones->locus_tofi < TERRENUM_TOFI_LOCORUM;
+        }
+        alioquin si (strcmp(argv[k], "-vicani") == ZEPHYRUM)
+        {
+            bene = _numerum_legere(valor, ZEPHYRUM, INCOLA_VITA_MAXIMI,
+                &optiones->vicani);
         }
         alioquin si (strcmp(argv[k], "-oppidum") == ZEPHYRUM)
         {

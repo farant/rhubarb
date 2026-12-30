@@ -1,0 +1,176 @@
+/* ambulator_vicani.c - vide ambulator_vicani.h */
+
+#include "ambulator_vicani.h"
+#include <math.h>
+#include <string.h>
+
+interior f32
+_unitates (
+    s32 partes)
+{
+    redde (f32)partes / (f32)OPPIDUM_UNITAS;
+}
+
+interior s32
+_stationis_genus (
+    s32 genus)
+{
+    commutatio (genus)
+    {
+        casus OPPIDUM_STATIO_IANUA:
+            redde VITA_STATIO_IANUA;
+        casus OPPIDUM_STATIO_ECCLESIA:
+            redde VITA_STATIO_ECCLESIA;
+        casus OPPIDUM_STATIO_SPECULA:
+            redde VITA_STATIO_SPECULA;
+        casus OPPIDUM_STATIO_PUTEUS:
+            redde VITA_STATIO_PUTEUS;
+        casus OPPIDUM_STATIO_PORTA:
+            redde VITA_STATIO_PORTA;
+        ordinarius:
+            redde VITA_STATIO_AREA;
+    }
+}
+
+b32
+ambulator_vicorum_rete (
+                  Piscina* piscina,
+    constans OppidumLocus* locus,
+     constans OppidumRete* oppidi,
+                 VitaRete* rete)
+{
+    f32 mundi[III];
+    s32 k;
+
+    si (!piscina || !locus || !oppidi || !rete)
+    {
+        redde FALSUM;
+    }
+    memset(rete, ZEPHYRUM, magnitudo(*rete));
+    rete->punctorum  = oppidi->punctorum;
+    rete->iterum     = oppidi->iterum;
+    rete->stationum  = oppidi->stationum;
+    rete->vicini     = oppidi->vicini;
+    rete->puncta     = (VitaPunctum*)piscina_allocare_ordinatum(piscina,
+        (memoriae_index)(oppidi->punctorum + 1)
+            * magnitudo(VitaPunctum), IV);
+    rete->itinera    = (VitaIter*)piscina_allocare_ordinatum(piscina,
+        (memoriae_index)(oppidi->iterum + 1) * magnitudo(VitaIter), IV);
+    rete->stationes  = (VitaStatio*)piscina_allocare_ordinatum(piscina,
+        (memoriae_index)(oppidi->stationum + 1) * magnitudo(VitaStatio),
+        IV);
+    si (!rete->puncta || !rete->itinera || !rete->stationes)
+    {
+        redde FALSUM;
+    }
+    per (k = 0; k < oppidi->punctorum; k++)
+    {
+        constans OppidumRetisPunctum* p = &oppidi->puncta[k];
+                         VitaPunctum* q = &rete->puncta[k];
+
+        oppidum_retis_locus(locus, p->x, p->y, p->z, mundi);
+        q->x         = mundi[ZEPHYRUM];
+        q->y         = mundi[I];
+        q->z         = mundi[II];
+        q->latitudo  = _unitates(p->latitudo);
+        q->primus    = p->primus;
+        q->numerus   = p->numerus;
+    }
+    per (k = 0; k < oppidi->iterum; k++)
+    {
+        rete->itinera[k].a          = oppidi->itinera[k].a;
+        rete->itinera[k].b          = oppidi->itinera[k].b;
+        rete->itinera[k].longitudo  = _unitates(
+            oppidi->itinera[k].longitudo);
+        rete->itinera[k].latitudo   = _unitates(
+            oppidi->itinera[k].latitudo);
+    }
+    per (k = 0; k < oppidi->stationum; k++)
+    {
+        constans OppidumRetisStatio* p = &oppidi->stationes[k];
+                         VitaStatio* q = &rete->stationes[k];
+
+        oppidum_retis_locus(locus, p->x, p->y, p->z, mundi);
+        q->x        = mundi[ZEPHYRUM];
+        q->y        = mundi[I];
+        q->z        = mundi[II];
+        q->d_x      = (f32)p->d_x / (f32)OPPIDUM_RETIS_DIRECTIO;
+        q->d_z      = (f32)p->d_z / (f32)OPPIDUM_RETIS_DIRECTIO;
+        q->genus    = _stationis_genus(p->genus);
+        q->punctum  = p->punctum;
+        q->par      = p->par;
+    }
+    redde VERUM;
+}
+
+b32
+ambulator_vicanos_parare (
+          AmbulatorVicani* v,
+                  Piscina* piscina,
+    constans OppidumLocus* locus,
+                      i32  semen,
+                      s32  numerus)
+{
+    constans OppidumRete* oppidi;
+                VitaRete  rete;
+
+    memset(v, ZEPHYRUM, magnitudo(*v));
+    oppidi = oppidum_rete_struere(piscina, locus->oppidum);
+    si (!oppidi || !ambulator_vicorum_rete(piscina, locus, oppidi, &rete))
+    {
+        redde FALSUM;
+    }
+    v->vita     = incola_vitam_creare(piscina, &rete, semen, numerus);
+    v->pictura  = incola_vitae_picturam_creare(piscina, v->vita);
+    si (!v->pictura)
+    {
+        v->vita = NIHIL;
+    }
+    redde v->vita != NIHIL;
+}
+
+b32
+ambulator_vicanos_gradui (
+    AmbulatorVicani* v,
+                f32  x,
+                f32  y,
+                f32  z,
+                f32  secundae)
+{
+    VitaSpectator spectator;
+              s32 k;
+
+    si (!v->vita)
+    {
+        redde FALSUM;
+    }
+    spectator.adest  = VERUM;
+    spectator.x      = x;
+    spectator.y      = y;
+    spectator.z      = z;
+    incola_vitam_agere(v->vita, secundae, &spectator);
+    per (k = 0; k < v->vita->incolarum; k++)
+    {
+        f32 d_x = v->vita->incolae[k].x - x;
+        f32 d_z = v->vita->incolae[k].z - z;
+
+        si (d_x * d_x + d_z * d_z < INCOLA_VITAE_VISUS
+            * INCOLA_VITAE_VISUS)
+        {
+            redde VERUM;
+        }
+    }
+    redde FALSUM;
+}
+
+vacuum
+ambulator_vicanos_locare (
+       AmbulatorVicani* v,
+    StereometriaVector  oculus,
+         StatuaLocatae* index)
+{
+    si (v->pictura)
+    {
+        incola_vitam_locare(v->pictura, index, oculus.x, oculus.z);
+    }
+}
