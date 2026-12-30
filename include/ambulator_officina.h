@@ -99,8 +99,8 @@ nomen structura {
                      b32  reditus_valet;
                      i32  scaenarum;      /* structae adhuc: mutatur
                                            * cum quaque scaena */
-                     i32  scaenae_versio; /* tabellae, structa */
-             MundusSolum  scaenae_solum;  /* locum tenet dum scaenae
+                     i32 scaenae_versio; /* tabellae, structa */
+             MundusSolum scaenae_solum;  /* locum tenet dum scaenae
                                            * mutantur */
                      i32 bullae_priores;  /* moderaminis */
                      s32 tabellae_gradus; /* crux tenta: -I 0 I */

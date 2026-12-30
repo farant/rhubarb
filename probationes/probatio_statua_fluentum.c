@@ -20,7 +20,8 @@ _ponere (
         titulus);
 
     CREDO_NECESSE (k >= ZEPHYRUM);
-    CREDO_VERUM (genitor_valorem_ponere(genitor_cataracta_schisti(), p, k,
+    CREDO_VERUM (genitor_valorem_ponere(genitor_cataracta_schisti(), p,
+        k,
         valor));
 }
 
@@ -66,12 +67,12 @@ interior vacuum
 _sectio_forma (
     CredoContextus* c)
 {
-    StatuaFluentum* f = _legere(c->piscina, 1.0f, 0.0f);
-    StatuaFluentum* t = _legere(c->piscina, 1.0f, 100.0f);
-               b32  sana      = VERUM;
-               b32  mota      = VERUM;
-               i32  albae     = ZEPHYRUM;
-               i32  quietae   = ZEPHYRUM;
+    StatuaFluentum* f        = _legere(c->piscina, 1.0f, 0.0f);
+    StatuaFluentum* t        = _legere(c->piscina, 1.0f, 100.0f);
+               b32  sana     = VERUM;
+               b32  mota     = VERUM;
+               i32  albae    = ZEPHYRUM;
+               i32  quietae  = ZEPHYRUM;
                i32  k;
 
     CREDO_NECESSE (f != NIHIL && t != NIHIL);
@@ -90,8 +91,8 @@ _sectio_forma (
 
         sana = sana && v[V] == 1.0f && v[VI] >= 0.0f && v[VI] <= 1.0f;
         mota = mota && d < 0.001f && d > -0.001f && w[II] == v[II];
-        albae    += v[VI] == 1.0f ? I : ZEPHYRUM;
-        quietae  += v[VI] == 0.0f ? I : ZEPHYRUM;
+        albae += v[VI] == 1.0f ? I : ZEPHYRUM;
+        quietae += v[VI] == 0.0f ? I : ZEPHYRUM;
     }
     CREDO_VERUM (sana);
     CREDO_VERUM (mota);

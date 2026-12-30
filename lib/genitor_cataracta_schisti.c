@@ -81,13 +81,13 @@ nomen structura {
 } Cataracta;
 
 nomen structura {
-     s32 latae;       /* secundum rivum transversum */
-     s32 longae;      /* secundum cursum */
-     f32 origo_w;
-     f32 origo_l;
-    f32* petra;       /* altitudo petrae */
-    f32* aqua;        /* altitudo aquae, NULLA ubi sicca */
-    f32* labor;
+     s32  latae;       /* secundum rivum transversum */
+     s32  longae;      /* secundum cursum */
+     f32  origo_w;
+     f32  origo_l;
+     f32* petra;       /* altitudo petrae */
+     f32* aqua;        /* altitudo aquae, NULLA ubi sicca */
+     f32* labor;
 } Craticula;
 
 interior f32
@@ -135,8 +135,8 @@ _superficies (
                    f32  w,
                    f32  y)
 {
-    f32 a       = l - _medium(q, w);
-    f32 latus   = a < 0.0f ? -a : a;
+    f32 a      = l - _medium(q, w);
+    f32 latus  = a < 0.0f ? -a : a;
     f32 ripa    = _gradatio(q->dimidia, q->dimidia + 1.6f,
         latus);
     f32 finis   = _gradatio(q->moles.longa * 0.72f, q->moles.longa,
@@ -180,8 +180,8 @@ _extra (
     constans Cataracta* q = (constans Cataracta*)contextus;
                    f32  l = stereometria_productum(p,
                        q->moles.secundum);
-                   f32  w = stereometria_productum(p, q->moles.foras);
-                   f32  extra;
+                   f32 w = stereometria_productum(p, q->moles.foras);
+                   f32 extra;
 
     (vacuum)fasciculus;
     extra = (p.y - _superficies(q, l, w, p.y)) * 1.4f;
@@ -222,10 +222,10 @@ _cataractam_parare (
         -campus->normalis.x, 0.0f, -campus->normalis.z));
     q->gradus       = fixus_coge((s32)(v[PAR_GRADUS] + 0.5f), I,
         GRADUS_MAXIMI);
-    q->moles.alta   = schistus_unitates(v[PAR_ALTITUDO]);
-    q->dimidia      = schistus_unitates(v[PAR_LATITUDO]) * 0.5f;
-    q->ripa         = schistus_unitates(v[PAR_RIPA]);
-    q->tangens      = campus->sinus / campus->cosinus;
+    q->moles.alta  = schistus_unitates(v[PAR_ALTITUDO]);
+    q->dimidia     = schistus_unitates(v[PAR_LATITUDO]) * 0.5f;
+    q->ripa        = schistus_unitates(v[PAR_RIPA]);
+    q->tangens     = campus->sinus / campus->cosinus;
     q->moles.longa  = q->dimidia * 1.35f + RIPAE_LATITUDO
         + q->ripa * 0.5f;
     /* gradus inaequales: alti et humiles, longi et breves */
@@ -235,9 +235,9 @@ _cataractam_parare (
             &q->moles.petra, k, I, RIVUS_GRADUUM);
         summa += ruptura[k];
     }
-    planities          = schistus_unitates(v[PAR_PLANITIES]);
-    locus              = 0.0f;
-    q->altae[ZEPHYRUM] = q->moles.alta;
+    planities           = schistus_unitates(v[PAR_PLANITIES]);
+    locus               = 0.0f;
+    q->altae[ZEPHYRUM]  = q->moles.alta;
     per (k = ZEPHYRUM; k < q->gradus; k++)
     {
         locus += planities * (0.75f + 0.5f * schistus_petrae_fortuna(
@@ -253,31 +253,31 @@ _cataractam_parare (
     }
     q->moles.fines[ZEPHYRUM]  = -locus * 0.5f;
     q->moles.fines[I]         = locus * 0.5f + 2.5f;
-    q->moles.alta            += q->ripa * 1.25f;
+    q->moles.alta             += q->ripa * 1.25f;
     q->moles.fractura         = _maior(0.0f, _minor(1.0f,
         v[PAR_FRACTURA])) * 0.6f;
-    q->moles.transversa       = campus->spatium * TRANSVERSA_PARS;
-    q->moles.folia            = v[PAR_FOLIA];
-    q->moles.commissurae      = v[PAR_COMMISSURAE];
-    q->moles.cella            = v[PAR_CELLA];
-    q->moles.extra            = _extra;
-    q->moles.contextus        = q;
-    q->moles.petra.longa      = q->moles.longa + q->moles.alta;
+    q->moles.transversa   = campus->spatium * TRANSVERSA_PARS;
+    q->moles.folia        = v[PAR_FOLIA];
+    q->moles.commissurae  = v[PAR_COMMISSURAE];
+    q->moles.cella        = v[PAR_CELLA];
+    q->moles.extra        = _extra;
+    q->moles.contextus    = q;
+    q->moles.petra.longa  = q->moles.longa + q->moles.alta;
     redde VERUM;
 }
 
 /* triangulum petrae (w, y, l) in craticulam: altitudo maxima */
 interior vacuum
 _triangulum_metiri (
-                     Craticula* c,
-    constans StereometriaVector p[III])
+                      Craticula* c,
+    constans StereometriaVector  p[III])
 {
     f32 area = (p[I].x - p[ZEPHYRUM].x) * (p[II].z - p[ZEPHYRUM].z)
         - (p[II].x - p[ZEPHYRUM].x) * (p[I].z - p[ZEPHYRUM].z);
-    f32 imum_w = _minor(p[ZEPHYRUM].x, _minor(p[I].x, p[II].x));
-    f32 imum_l = _minor(p[ZEPHYRUM].z, _minor(p[I].z, p[II].z));
-    f32 summum_w = _maior(p[ZEPHYRUM].x, _maior(p[I].x, p[II].x));
-    f32 summum_l = _maior(p[ZEPHYRUM].z, _maior(p[I].z, p[II].z));
+    f32 imum_w    = _minor(p[ZEPHYRUM].x, _minor(p[I].x, p[II].x));
+    f32 imum_l    = _minor(p[ZEPHYRUM].z, _minor(p[I].z, p[II].z));
+    f32 summum_w  = _maior(p[ZEPHYRUM].x, _maior(p[I].x, p[II].x));
+    f32 summum_l  = _maior(p[ZEPHYRUM].z, _maior(p[I].z, p[II].z));
     s32 i;
     s32 j;
     s32 i0 = (s32)_maior(0.0f, imum_w);
@@ -294,14 +294,14 @@ _triangulum_metiri (
     {
         per (j = j0; j <= j1; j++)
         {
-             f32  w = (f32)i;
-             f32  l = (f32)j;
-             f32  a = ((p[I].x - w) * (p[II].z - l) - (p[II].x - w)
+             f32 w = (f32)i;
+             f32 l = (f32)j;
+             f32 a = ((p[I].x - w) * (p[II].z - l) - (p[II].x - w)
                  * (p[I].z - l)) / area;
-             f32  b = ((p[II].x - w) * (p[ZEPHYRUM].z - l)
+             f32 b = ((p[II].x - w) * (p[ZEPHYRUM].z - l)
                  - (p[ZEPHYRUM].x - w) * (p[II].z - l)) / area;
-             f32  d = 1.0f - a - b;
-            f32* locus = &c->petra[i * c->latae + j];
+             f32  d      = 1.0f - a - b;
+             f32* locus  = &c->petra[i * c->latae + j];
 
             si (a >= -0.001f && b >= -0.001f && d >= -0.001f)
             {
@@ -327,8 +327,8 @@ _petram_metiri (
                s32 j;
                f32 latus = q->dimidia * 1.35f + 2.5f;
 
-    c->origo_w  = q->moles.fines[ZEPHYRUM];
-    c->origo_l  = -latus;
+    c->origo_w = q->moles.fines[ZEPHYRUM];
+    c->origo_l = -latus;
     c->longae   = (s32)((q->labra[q->gradus - I] + AQUAE_ULTRA
         + 2.5f - c->origo_w) / AQUAE_CELLA) + I;
     c->latae    = (s32)(2.0f * latus / AQUAE_CELLA) + I;
@@ -401,8 +401,8 @@ _implere (
           s32  i,
           s32  j)
 {
-     f32  vicina = PLENA;
-    f32*  locus  = &c->labor[i * c->latae + j];
+     f32  vicina  = PLENA;
+     f32* locus   = &c->labor[i * c->latae + j];
      f32  nova;
 
     si (i > ZEPHYRUM)
@@ -475,8 +475,8 @@ _aquam_fundere (
     }
     per (i = ZEPHYRUM; i < c->longae; i++)
     {
-        f32 w = c->origo_w + (f32)i * AQUAE_CELLA;
-        f32 desuper = NULLA;
+        f32 w        = c->origo_w + (f32)i * AQUAE_CELLA;
+        f32 desuper  = NULLA;
         s32 k;
 
         /* aqua non altior est quam alveus unde venit */
@@ -611,9 +611,9 @@ _aquam_pingere (
         per (j = ZEPHYRUM; j < c->latae - I; j++)
         {
             StereometriaVector p[IV];
-                           f32 summa = NULLA;
-                           f32 ima   = PLENA;
-                           s32 madidae = ZEPHYRUM;
+                           f32 summa    = NULLA;
+                           f32 infima   = PLENA;
+                           s32 madidae  = ZEPHYRUM;
                            s32 k;
                            s32 materia;
                            f32 fluxus[IV][II];
@@ -631,13 +631,14 @@ _aquam_pingere (
                     * AQUAE_CELLA), stereometria_scalare(
                     q->moles.secundum, c->origo_l + (f32)b
                     * AQUAE_CELLA));
-                p[k].y  = y;
-                fluxus[k][ZEPHYRUM]  = c->origo_l + (f32)b * AQUAE_CELLA;
+                p[k].y = y;
+                fluxus[k][ZEPHYRUM] = c->origo_l
+                    + (f32)b * AQUAE_CELLA;
                 /* via per casum quoque crescit */
                 fluxus[k][I] = c->origo_w + (f32)a * AQUAE_CELLA
                     - y;
-                summa   = _maior(summa, y);
-                ima     = _minor(ima, y);
+                summa  = _maior(summa, y);
+                infima = _minor(infima, y);
             }
             /* aqua in humo: stagnum eam iam habet */
             si (   madidae == ZEPHYRUM || summa > PLENA * 0.5f
@@ -645,7 +646,7 @@ _aquam_pingere (
             {
                 perge;
             }
-            materia = summa - ima > SPUMAE_CLIVUS * AQUAE_CELLA
+            materia = summa - infima > SPUMAE_CLIVUS * AQUAE_CELLA
                 ? spuma : lacus;
             per (k = I; k < III; k++)
             {
@@ -659,9 +660,9 @@ _aquam_pingere (
 
                 per (a = ZEPHYRUM; a < II; a++)
                 {
-                    coordinatae[a]        = fluxus[ZEPHYRUM][a];
-                    coordinatae[II + a]   = fluxus[k][a];
-                    coordinatae[IV + a]   = fluxus[k + I][a];
+                    coordinatae[a]       = fluxus[ZEPHYRUM][a];
+                    coordinatae[II + a]  = fluxus[k][a];
+                    coordinatae[IV + a]  = fluxus[k + I][a];
                 }
                 statua_structor_triangulum(structor, materia,
                     p[ZEPHYRUM], p[k], p[k + I], intus, coordinatae);

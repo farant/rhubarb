@@ -32,7 +32,8 @@ _fluit (
          constans Statua* s,
      constans StatuaPars* pars)
 {
-    redde pars->materia >= ZEPHYRUM && s->materiae[pars->materia].fluens;
+    redde pars->materia >= ZEPHYRUM
+        && s->materiae[pars->materia].fluens;
 }
 
 interior i32
@@ -68,10 +69,10 @@ _indices_numerare (
 
 interior vacuum
 _triangulum_addere (
-              StatuaFluentum* f,
+                 StatuaFluentum* f,
     constans StereometriaMatrix* m,
-             constans Statua* s,
-                constans i32* indices)
+                constans Statua* s,
+                   constans i32* indices)
 {
     StereometriaVector p[III];
     StereometriaVector n;
@@ -100,14 +101,14 @@ _triangulum_addere (
                  f32* v = f->vertices + f->verticum
                      * STATUA_FLUENTI_VERTEX;
 
-        v[ZEPHYRUM]  = p[k].x;
-        v[I]         = p[k].y;
-        v[II]        = p[k].z;
-        v[III]       = t[ZEPHYRUM];
-        v[IV]        = t[I];
-        v[V]         = 1.0f;
-        v[VI]        = ruina;
-        f->indices[f->indicum++] = f->verticum++;
+        v[ZEPHYRUM]               = p[k].x;
+        v[I]                      = p[k].y;
+        v[II]                     = p[k].z;
+        v[III]                    = t[ZEPHYRUM];
+        v[IV]                     = t[I];
+        v[V]                      = 1.0f;
+        v[VI]                     = ruina;
+        f->indices[f->indicum++]  = f->verticum++;
     }
 }
 
@@ -151,11 +152,11 @@ interior GrexLapsus
 _ex_triangulo (
     constans f32* v)
 {
-    GrexLapsus g;
+            GrexLapsus g;
     StereometriaVector p[III];
     StereometriaVector n;
-    i32 k;
-    i32 a;
+                   i32 k;
+                   i32 a;
 
     memset(&g, ZEPHYRUM, magnitudo(g));
     per (k = ZEPHYRUM; k < III; k++)
@@ -186,8 +187,8 @@ _gregem_addere (
     GrexLapsus* greges,
     GrexLapsus  novus)
 {
-    s32 locus = NULLUS;
-    s32 k     = ZEPHYRUM;
+    s32 locus  = NULLUS;
+    s32 k      = ZEPHYRUM;
 
     dum (k < GREGES_MAXIMI)
     {
@@ -214,22 +215,22 @@ _gregem_addere (
 interior vacuum
 _fontem_scribere (
           StatuaFluentum* f,
-    constans GrexLapsus* g)
+     constans GrexLapsus* g)
 {
     AspergoFons* fons   = &f->fontes[f->fontium];
             f32  longa  = (f32)sqrt((f64)(g->fluxus_x * g->fluxus_x
                 + g->fluxus_z * g->fluxus_z));
-            f32  fines[IV];
-            i32  k;
-            b32  prima  = VERUM;
+            f32 fines[IV];
+            i32 k;
+            b32 prima  = VERUM;
 
     si (   longa < 1.0e-5f
         || g->summum[I] - g->imum[I] < ALTITUDO_FONTIS)
     {
         redde;
     }
-    fons->fluxus_x  = g->fluxus_x / longa;
-    fons->fluxus_z  = g->fluxus_z / longa;
+    fons->fluxus_x = g->fluxus_x / longa;
+    fons->fluxus_z = g->fluxus_z / longa;
     memset(fines, ZEPHYRUM, magnitudo(fines));
     per (k = ZEPHYRUM; k < f->verticum; k++)
     {
@@ -248,8 +249,8 @@ _fontem_scribere (
         trans  = v[II] * fons->fluxus_x - v[ZEPHYRUM] * fons->fluxus_z;
         fines[ZEPHYRUM]  = prima || cum < fines[ZEPHYRUM] ? cum
             : fines[ZEPHYRUM];
-        fines[I]    = prima || cum > fines[I] ? cum : fines[I];
-        fines[II]   = prima || trans < fines[II] ? trans : fines[II];
+        fines[I]   = prima || cum > fines[I] ? cum : fines[I];
+        fines[II]  = prima || trans < fines[II] ? trans : fines[II];
         fines[III]  = prima || trans > fines[III] ? trans
             : fines[III];
         prima       = FALSUM;
@@ -270,7 +271,7 @@ _fontem_scribere (
 interior vacuum
 _lapsus_invenire (
     StatuaFluentum* f,
-       GrexLapsus* greges)
+        GrexLapsus* greges)
 {
     i32 k;
 
@@ -300,7 +301,7 @@ statua_fluentum_legere (
                       i32  numerus)
 {
     StatuaFluentum* f;
-       GrexLapsus* greges;
+        GrexLapsus* greges;
                i32  summa;
                i32  k;
                i32  n;
@@ -342,7 +343,7 @@ statua_fluentum_legere (
         {
             constans StatuaRete* rete = s->nodi[n].rete < ZEPHYRUM
                 ? NIHIL : &s->retia[s->nodi[n].rete];
-             StereometriaMatrix  m;
+             StereometriaMatrix m;
 
             si (!rete)
             {

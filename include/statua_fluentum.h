@@ -38,7 +38,7 @@ nomen structura {
  * deest; sine aqua: indicum ZEPHYRUM */
 StatuaFluentum*
 statua_fluentum_legere (
-                 Piscina* piscina,
+                  Piscina* piscina,
     constans StatuaLocata* locatae,
                       i32  numerus);
 

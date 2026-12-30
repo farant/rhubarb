@@ -155,8 +155,8 @@ _sectio_copia (
     CREDO_AEQUALIS_I32 (_vivae(c, &humilis, 10.0f, 30.0f), ZEPHYRUM);
 
     CREDO_GRADUS ("nebula rarior: pauciores, guttae manent");
-    rara.raritas = 1.0f;
-    k = _vivae(c, &rara, 10.0f, 30.0f);
+    rara.raritas  = 1.0f;
+    k             = _vivae(c, &rara, 10.0f, 30.0f);
     CREDO_MAIOR_I32 (k, ZEPHYRUM);
     CREDO_MINOR_I32 (k, prope);
 

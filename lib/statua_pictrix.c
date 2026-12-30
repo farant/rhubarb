@@ -141,18 +141,18 @@ structura StatuaPictrix {
                  f32* matrices_ordinatae;
                  i32  pictionum_maximum;
                  /* quadrum lucis currens (transitus ea legunt) */
-                 i32  pictionum;
-                 i32  pictae;
-                 i32  umbrantium;
-        PropriaCaeli  propria_caeli;
-      PropriaNebulae  propria_nebulae;
-        PropriaAquae  propria_aquae;
-                 b32  aqua_adest;
-      PictrixTextura  aquae_librae;
-        PictrixCopia  fluminum_vertices;
-        PictrixCopia  fluminum_indices;
-                 i32  fluminum_indicum;
-                 b32  fluentia;     /* aqua fluens ut flumen
+                 i32 pictionum;
+                 i32 pictae;
+                 i32 umbrantium;
+        PropriaCaeli propria_caeli;
+      PropriaNebulae propria_nebulae;
+        PropriaAquae propria_aquae;
+                 b32 aqua_adest;
+      PictrixTextura aquae_librae;
+        PictrixCopia fluminum_vertices;
+        PictrixCopia fluminum_indices;
+                 i32 fluminum_indicum;
+                 b32 fluentia;     /* aqua fluens ut flumen
                                      * pingitur, non ut statua */
         PictrixCopia  vaporum_vertices;    /* nostrae */
         PictrixCopia  vaporum_indices;

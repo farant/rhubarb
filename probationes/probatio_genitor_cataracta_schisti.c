@@ -27,7 +27,8 @@ _ponere (
         titulus);
 
     CREDO_NECESSE (k >= ZEPHYRUM);
-    CREDO_VERUM (genitor_valorem_ponere(genitor_cataracta_schisti(), p, k,
+    CREDO_VERUM (genitor_valorem_ponere(genitor_cataracta_schisti(), p,
+        k,
         valor));
 }
 
@@ -50,7 +51,8 @@ _gignere (
     constans GenitorPetitio* p,
                     Piscina* piscina)
 {
-    Statua* s = genitor_gignere(genitor_cataracta_schisti(), p, piscina);
+    Statua* s = genitor_gignere(genitor_cataracta_schisti(), p,
+        piscina);
 
     CREDO_NECESSE (s != NIHIL);
     redde s;
@@ -76,10 +78,10 @@ _sectio_aqua (
     GenitorPetitio  p;
             Statua* sicca;
             Statua* madida;
-               f32  summa    = 0.0f;
-               f32  ima      = 1000.0f;
-               f32  retro    = 0.0f;
-               f32  ante     = 0.0f;
+               f32  summa  = 0.0f;
+               f32  ima    = 1000.0f;
+               f32  retro  = 0.0f;
+               f32  ante   = 0.0f;
                i32  k;
            Piscina* piscina  = _piscina();
 
