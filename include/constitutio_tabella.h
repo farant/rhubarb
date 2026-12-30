@@ -34,16 +34,16 @@ nomen structura {
     constans character* affirmatum;    /* "potato" */
 } ConstitutioTabellaInscriptio;
 
+/* prima: linea summa visa. mutata: "pugna.vita = 6" mutationis ultimae */
 nomen structura {
-    Constitutio* tabula;
+                             Constitutio* tabula;
     constans ConstitutioTabellaInscriptio* inscriptiones;
-            i32  inscriptionum;
-            i32  ansae[CONSTITUTIO_TABELLA_MAXIMA];
-            i32  numerus;
-            i32  electa;
-            i32  prima;                  /* linea summa visa */
-      character  mutata[C];              /* "pugna.vita = 6" mutationis
-                                          * ultimae */
+                                      i32  inscriptionum;
+                                      i32  ansae[CONSTITUTIO_TABELLA_MAXIMA];
+                                      i32  numerus;
+                                      i32  electa;
+                                      i32  prima;
+                                character  mutata[C];
 } ConstitutioTabella;
 
 /* valores modulorum @possessores (tituli spatiis divisi), ordine
