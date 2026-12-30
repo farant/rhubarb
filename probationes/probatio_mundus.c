@@ -924,6 +924,35 @@ _scaena_aquae (
     redde s;
 }
 
+/* lacus altus: omnia X supra mare. Ex eo exitur ut ex mari (ripa cum
+ * libra lacus comparatur, non maris) */
+interior vacuum
+_sectio_lacus_altus (
+    CredoContextus* c)
+{
+            Scaena* s = _scaena_aquae(c, 2.0f, 4.5f);
+       MundusSolum* t = (MundusSolum*)s->mundus.solum;
+    memoriae_index  n = (memoriae_index)t->latitudo * t->altitudo;
+    memoriae_index  k;
+
+    per (k = ZEPHYRUM; k < n; k++)
+    {
+        t->altitudines[k] += 10.0f;
+        t->fundi[k]       += 10.0f;
+    }
+    CREDO_VERUM (mundus_corpus_ponere(&s->mundus, &s->corpus, 2.0f,
+        4.5f));
+    _intendere(s, 0.0f, -1.0f);
+    _currere(s, LX, 0.01f);
+    CREDO_AEQUALIS_S32 (s->corpus.status, MUNDUS_STATUS_NATAT);
+    CREDO_F32_PROXIMUS (s->corpus.y, 10.0f - MUNDUS_NATANDI_PROFUNDUM,
+        0.001f);
+    _intendere(s, 0.0f, 1.0f);
+    _currere(s, CC, 0.01f);
+    CREDO_VERUM (s->corpus.z > 4.0f);
+    CREDO_VERUM (s->corpus.y > 9.5f);
+}
+
 /* Aqua: vadum, natatio, exitus, saltus ex aqua et in aquam. */
 interior vacuum
 _sectio_aqua (
@@ -1790,6 +1819,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "celeritas", _sectio_celeritas, NIHIL, NIHIL, NIHIL, NIHIL },
     { "cursus", _sectio_cursus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "saltus", _sectio_saltus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "lacus altus", _sectio_lacus_altus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "aqua", _sectio_aqua, NIHIL, NIHIL, NIHIL, NIHIL },
     { "ictus", _sectio_ictus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "diagonalis", _sectio_diagonalis, NIHIL, NIHIL, NIHIL, NIHIL },
