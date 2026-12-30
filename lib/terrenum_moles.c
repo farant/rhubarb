@@ -74,6 +74,25 @@
 /* latus cellulae campi prominentiae, in unitatibus */
 #define CAMPI_CELLA  14.0f
 
+/* SCHISTUS: distantia ante parietem ubi centrum tabulae servatae
+ * iacet; quantum caput laminae supra oram rupis exstare possit;
+ * quantum margo liber recedat; cella craticulae in axibus petrae */
+#define SCHISTI_ANTE       1.3f
+#define SCHISTI_ANTE_PLUS  1.2f
+#define SCHISTI_EMINENTIA  0.9f
+/* discrimen altitudinum intra 2.5 unitates infra quod schistus nullus
+ * emergit (circa 40 gradus) */
+#define SCHISTI_RUPES      4.0f
+#define SCHISTI_RECESSUS   0.45f
+#define SCHISTI_CELLA      0.36f
+#define SCHISTI_PARTES     III
+/* cosinus supra quem facies planum laminae est */
+#define PLANUM_LAMINAE     0.72f
+/* utraque petra paulum trans confinium pergit: solida duo se
+ * penetrant, nec hiatus inter ea est (iuncturae inter se non
+ * congruunt, 9.2.4) */
+#define CONFINII_LIMBUS    1.4f
+
 #define PISCINA_LABORIS  ((memoriae_index)XXXII * MXXIV * MXXIV)
 
 nomen structura {
@@ -567,6 +586,16 @@ _apertum (
     redde altissimum;
 }
 
+/* centrum in granito (aut nullae petrae datae sunt) */
+interior b32
+_granitum_est (
+    constans TerrenumMolesForma* f,
+             StereometriaVector  centrum)
+{
+    redde !f->petrae || terrenum_petrae_confinium(f->petrae, centrum)
+        < CONFINII_LIMBUS;
+}
+
 /* GRADUS I: cellula servatur? Numeri cellularum ob oram aut
  * tenuitatem sublatarum in exitu augentur */
 interior i8
@@ -586,7 +615,8 @@ _iudicare (
     f32 ora;
     f32 pars;
 
-    si (!_prope(c, centrum.x, centrum.z))
+    si (   !_prope(c, centrum.x, centrum.z)
+        || !_granitum_est(f, centrum))
     {
         redde CELLULA_NULLA;
     }
@@ -637,6 +667,477 @@ _iudicare (
     redde CELLULA_INTUS;
 }
 
+/* punctum axium petrae (ascensus, normalis, directio) in mundum */
+interior StereometriaVector
+_ex_petra (
+    constans GranitumIuncturae* iuncturae,
+            StereometriaVector  p)
+{
+    redde stereometria_addere(
+        stereometria_scalare(iuncturae->normales[I], p.x),
+        stereometria_addere(
+            stereometria_scalare(iuncturae->normales[II], p.y),
+            stereometria_scalare(iuncturae->normales[ZEPHYRUM], p.z)));
+}
+
+/* tabula schisti: ordines in Tabula iidem ac iuncturarum (0 directio,
+ * I ascensus, II normalis). Iuncturae cuiusque fasciculi suae sunt */
+interior vacuum
+_tabulae_fines (
+    constans GranitumIuncturae* iuncturae,
+                  constans s32  indices[GRANITUM_IUNCTURAE_ORDINES],
+            StereometriaVector* imum,
+            StereometriaVector* summum)
+{
+    f32 fines[GRANITUM_IUNCTURAE_ORDINES][II];
+    s32 o;
+    s32 k;
+
+    per (o = ZEPHYRUM; o < GRANITUM_IUNCTURAE_ORDINES; o++)
+    {
+        f32 motus = o < II ? _cursus(iuncturae, o, indices[II], 1.0f,
+            iuncturae->semen) : 0.0f;
+
+        per (k = ZEPHYRUM; k < II; k++)
+        {
+            fines[o][k] = granitum_iuncturae_locus(iuncturae, (i32)o,
+                indices[o] + k) + motus;
+        }
+    }
+    *imum = stereometria_vector(fines[I][ZEPHYRUM], fines[II][ZEPHYRUM],
+        fines[ZEPHYRUM][ZEPHYRUM]);
+    *summum = stereometria_vector(fines[I][I], fines[II][I],
+        fines[ZEPHYRUM][I]);
+}
+
+/* tabula servatur si medium eius sub TERRA DILATATA iacet (solum
+ * altissimum intra distantiam datam); quod supra @limes exstat
+ * praeciditur. Terra dilatata campus altitudinum est: quod sub ea
+ * iacet fulcitur, ergo nullum iudicium fulcri. Distantia per
+ * fasciculum mutatur: alii crepidinem faciunt, alii recedunt */
+interior b32
+_tabula_servatur (
+                 constans Campus* c,
+      constans GranitumIuncturae* iuncturae,
+              StereometriaVector  medium,
+                    constans s32  indices[GRANITUM_IUNCTURAE_ORDINES],
+     constans TerrenumMolesForma* f,
+                             f32* limes)
+{
+    f32 fortuna;
+    f32 ante;
+    f32 ora;
+    f32 rupes;
+
+    si (   !_prope(c, medium.x, medium.z)
+        || terrenum_petrae_confinium(f->petrae, medium)
+               < -CONFINII_LIMBUS * 0.5f
+        || _apertum(f, medium.x, medium.z) > 0.0f)
+    {
+        redde FALSUM;
+    }
+    fortuna = _fortuna(indices[ZEPHYRUM], indices[I], indices[II],
+        RIVUS_ORAE, iuncturae->semen);
+    ante = (SCHISTI_ANTE + SCHISTI_ANTE_PLUS * _campus_prominentiae(
+        medium.x, medium.z, iuncturae->semen))
+        * (0.45f + 0.6f * _scamnum(indices[II], f->cursus,
+            iuncturae->semen)) + 0.8f * (fortuna - 0.5f);
+    ora    = _altitudo_circa(c, medium.x, medium.z, ante, 1.0f);
+    rupes  = _altitudo_circa(c, medium.x, medium.z, 2.5f, 1.0f)
+        - _altitudo_circa(c, medium.x, medium.z, 2.5f, -1.0f);
+    /* in terra plana nihil exstat; ad oram rupis capita laminarum */
+    /* clivus lenis caespitem suum servat */
+    si (rupes < SCHISTI_RUPES)
+    {
+        redde FALSUM;
+    }
+    *limes = ora - SUMMI_DEPRESSIO + (SCHISTI_EMINENTIA
+        * _fortuna(indices[ZEPHYRUM], indices[II], I, RIVUS_ORAE,
+            iuncturae->semen) + SUMMI_DEPRESSIO) * _coge((rupes
+            - SCHISTI_RUPES) / 2.0f, 0.0f, 1.0f);
+    redde medium.y < *limes - 0.3f;
+}
+
+/* TRIANGULUM IN VENA SECTUM: linea inter petras acuta est, ergo
+ * triangulum quod eam transit in partes dividitur (non plus quam
+ * III). Redde: numerus partium */
+interior i32
+_triangulum_secare (
+          constans TerrenumPetrae* petrae,
+                               i8  schistus,
+      constans StereometriaVector* t,
+               StereometriaVector* partes,
+                               i8* genera)
+{
+    f32 v[III];
+    s32 supra = ZEPHYRUM;
+    s32 solus = ZEPHYRUM;
+    s32 k;
+
+    per (k = ZEPHYRUM; k < III; k++)
+    {
+        /* ultra confinium schistus manet: solida ipsa ibi se secant */
+        v[k]   = terrenum_petrae_venae(petrae, t[k]);
+        supra += v[k] > 0.0f ? I : ZEPHYRUM;
+    }
+    si (supra == ZEPHYRUM || supra == III)
+    {
+        memcpy(partes, t, III * magnitudo(StereometriaVector));
+        genera[ZEPHYRUM] = supra ? schistus : TERRENUM_MOLES_GRANITUM;
+        redde I;
+    }
+    per (k = ZEPHYRUM; k < III; k++)
+    {
+        si ((v[k] > 0.0f) == (supra == I))
+        {
+            solus = k;
+        }
+    }
+    {
+        s32 altera = (solus + I) % III;
+        s32 tertia = (solus + II) % III;
+        StereometriaVector a = t[solus];
+        StereometriaVector e = stereometria_addere(a,
+            stereometria_scalare(stereometria_subtrahere(t[altera], a),
+                v[solus] / (v[solus] - v[altera])));
+        StereometriaVector g = stereometria_addere(a,
+            stereometria_scalare(stereometria_subtrahere(t[tertia], a),
+                v[solus] / (v[solus] - v[tertia])));
+
+        partes[ZEPHYRUM]  = a;
+        partes[I]         = e;
+        partes[II]        = g;
+        partes[III]       = e;
+        partes[IV]        = t[altera];
+        partes[V]         = t[tertia];
+        partes[VI]        = e;
+        partes[VII]       = t[tertia];
+        partes[VIII]      = g;
+        genera[ZEPHYRUM]  = supra == I ? schistus
+            : TERRENUM_MOLES_GRANITUM;
+        genera[I]   = supra == I ? TERRENUM_MOLES_GRANITUM : schistus;
+        genera[II]  = genera[I];
+    }
+    redde III;
+}
+
+/* triangula graniti iam in exitu; schistus additur. Capacitas nova */
+interior b32
+_schistum_addere (
+                 constans Campus* c,
+     constans TerrenumMolesForma* f,
+      constans GranitumIuncturae* iuncturae,
+     constans StereometriaVector* anguli,
+                             i32  triangula,
+                             f32  x0,
+                             f32  z0,
+                             f32  latus,
+                         Piscina* piscina,
+          TerrenumMolesReticulum* exitus)
+{
+    memoriae_index capacitas = (memoriae_index)exitus->triangula
+        + (memoriae_index)triangula * III + I;
+    StereometriaVector* omnes = (StereometriaVector*)piscina_allocare(
+        piscina, capacitas * III * magnitudo(StereometriaVector));
+                    i8* genera = (i8*)piscina_allocare(piscina,
+                        capacitas);
+                   i32  k;
+                   i32  i;
+
+    si (!omnes || !genera)
+    {
+        redde FALSUM;
+    }
+    memcpy(omnes, exitus->anguli, (memoriae_index)exitus->triangula
+        * III * magnitudo(StereometriaVector));
+    memset(genera, TERRENUM_MOLES_GRANITUM, capacitas);
+    /* partes priores schistum iam addiderunt: genera eorum manent */
+    si (exitus->genera)
+    {
+        memcpy(genera, exitus->genera,
+            (memoriae_index)exitus->triangula);
+    }
+    per (k = ZEPHYRUM; k < triangula; k++)
+    {
+        StereometriaVector t[III];
+        StereometriaVector n = stereometria_crux(
+            stereometria_subtrahere(anguli[k * III + I],
+                anguli[k * III]),
+            stereometria_subtrahere(anguli[k * III + II],
+                anguli[k * III]));
+                       f32 mx;
+                       f32 m_z;
+                       b32 sepultum = VERUM;
+
+        per (i = ZEPHYRUM; i < III; i++)
+        {
+            t[i] = _ex_petra(iuncturae, anguli[k * III + i]);
+        }
+        mx   = (t[ZEPHYRUM].x + t[I].x + t[II].x) / 3.0f;
+        m_z  = (t[ZEPHYRUM].z + t[I].z + t[II].z) / 3.0f;
+        si (   mx < x0 || m_z < z0 || !(mx < x0 + latus)
+            || !(m_z < z0 + latus))
+        {
+            perge;
+        }
+        per (i = ZEPHYRUM; i < III && sepultum; i++)
+        {
+            sepultum = t[i].y < _altitudo(c, t[i].x, t[i].z)
+                - SEPULTURA;
+        }
+        si (sepultum)
+        {
+            perge;
+        }
+        exitus->triangula += _triangulum_secare(f->petrae,
+            n.y * n.y > PLANUM_LAMINAE * PLANUM_LAMINAE
+                * stereometria_productum(n, n)
+                ? TERRENUM_MOLES_LAMINA : TERRENUM_MOLES_FRACTURA, t,
+            omnes + exitus->triangula * III,
+            genera + exitus->triangula);
+    }
+    exitus->anguli  = omnes;
+    exitus->genera  = genera;
+    redde VERUM;
+}
+
+/* SCHISTUS tesserae: solidum proprium in axibus PETRAE (tabulae
+ * craticulam sequuntur, ergo margines acuti sunt); craticula in
+ * multiplis cellae, eadem omnibus tesseris */
+interior b32
+_schistum_struere (
+                 constans Campus* c,
+     constans TerrenumMolesForma* f,
+              StereometriaVector  imum,
+              StereometriaVector  summum,
+                             f32  x0,
+                             f32  z0,
+                             f32  latus,
+                         Piscina* labor,
+                         Piscina* piscina,
+          TerrenumMolesReticulum* exitus)
+{
+     GranitumIuncturae  iuncturae;
+    StereometriaVector  minima;
+    StereometriaVector  maxima;
+    StereometriaVector* anguli;
+               Solidum* solidum;
+                Tabula  tabula;
+                   i32  triangula;
+                   f32  cella = SCHISTI_CELLA;
+                   f32  semialta;
+                   s32  indices[GRANITUM_IUNCTURAE_ORDINES];
+                   s32  a;
+                   s32  b;
+                   s32  l;
+                   s32  o;
+                   s32  k;
+                   b32  ulla = FALSUM;
+
+    terrenum_petrae_iuncturae(f->petrae, &iuncturae);
+    semialta = 0.5f * (iuncturae.normales[I].y * iuncturae.spatia[I]
+        + iuncturae.normales[II].y * iuncturae.spatia[II]);
+    minima  = stereometria_vector(1.0e9f, 1.0e9f, 1.0e9f);
+    maxima  = stereometria_vector(-1.0e9f, -1.0e9f, -1.0e9f);
+    /* capsa tesserae ipsius (margo tabulae unius ultra eam) */
+    imum.x    = imum.x > x0 - 2.0f ? imum.x : x0 - 2.0f;
+    imum.z    = imum.z > z0 - 2.0f ? imum.z : z0 - 2.0f;
+    summum.x  = summum.x < x0 + latus + 2.0f ? summum.x
+        : x0 + latus + 2.0f;
+    summum.z = summum.z < z0 + latus + 2.0f ? summum.z
+        : z0 + latus + 2.0f;
+    si (!(summum.x > imum.x) || !(summum.z > imum.z))
+    {
+        redde VERUM;
+    }
+    per (k = ZEPHYRUM; k < VIII; k++)
+    {
+        StereometriaVector p = stereometria_vector(
+            k & I ? summum.x : imum.x, k & II ? summum.y : imum.y,
+            k & IV ? summum.z : imum.z);
+        f32 x = stereometria_productum(p, iuncturae.normales[I]);
+        f32 y = stereometria_productum(p, iuncturae.normales[II]);
+        f32 z = stereometria_productum(p, iuncturae.normales[ZEPHYRUM]);
+
+        minima.x  = x < minima.x ? x : minima.x;
+        minima.y  = y < minima.y ? y : minima.y;
+        minima.z  = z < minima.z ? z : minima.z;
+        maxima.x  = x > maxima.x ? x : maxima.x;
+        maxima.y  = y > maxima.y ? y : maxima.y;
+        maxima.z  = z > maxima.z ? z : maxima.z;
+    }
+    per (o = ZEPHYRUM; o < GRANITUM_IUNCTURAE_ORDINES; o++)
+    {
+        f32 infra = o == ZEPHYRUM ? minima.z : o == I ? minima.x
+            : minima.y;
+        f32 supra = o == ZEPHYRUM ? maxima.z : o == I ? maxima.x
+            : maxima.y;
+
+        tabula.initium[o] = (s32)floor((f64)(infra
+            / iuncturae.spatia[o])) - II;
+        tabula.numeri[o] = (s32)floor((f64)(supra
+            / iuncturae.spatia[o])) + III - tabula.initium[o];
+    }
+    tabula.status = (i8*)piscina_allocare(labor,
+        (memoriae_index)tabula.numeri[ZEPHYRUM]
+        * (memoriae_index)tabula.numeri[I]
+        * (memoriae_index)tabula.numeri[II]);
+    si (!tabula.status)
+    {
+        redde FALSUM;
+    }
+    minima  = stereometria_vector(1.0e9f, 1.0e9f, 1.0e9f);
+    maxima  = stereometria_vector(-1.0e9f, -1.0e9f, -1.0e9f);
+    per (l = ZEPHYRUM; l < tabula.numeri[II]; l++)
+    {
+        per (b = ZEPHYRUM; b < tabula.numeri[I]; b++)
+        {
+            per (a = ZEPHYRUM; a < tabula.numeri[ZEPHYRUM]; a++)
+            {
+                StereometriaVector p;
+                StereometriaVector q;
+                StereometriaVector medium;
+                               f32 limes;
+                               b32 servata;
+
+                indices[ZEPHYRUM]  = tabula.initium[ZEPHYRUM] + a;
+                indices[I]         = tabula.initium[I] + b;
+                indices[II]        = tabula.initium[II] + l;
+                _tabulae_fines(&iuncturae, indices, &p, &q);
+                medium = _ex_petra(&iuncturae, stereometria_scalare(
+                    stereometria_addere(p, q), 0.5f));
+                servata = _tabula_servatur(c, &iuncturae, medium,
+                    indices, f, &limes);
+                tabula.status[(l * tabula.numeri[I] + b)
+                    * tabula.numeri[ZEPHYRUM] + a] = servata
+                    ? CELLULA_INTUS : CELLULA_NULLA;
+                /* solum tabulae quae emergunt craticulam extendunt */
+                si (servata && medium.y + semialta * 2.0f
+                    > _altitudo_circa(c, medium.x, medium.z, 2.5f,
+                        -1.0f))
+                {
+                    ulla      = VERUM;
+                    minima.x  = p.x < minima.x ? p.x : minima.x;
+                    minima.y  = p.y < minima.y ? p.y : minima.y;
+                    minima.z  = p.z < minima.z ? p.z : minima.z;
+                    maxima.x  = q.x > maxima.x ? q.x : maxima.x;
+                    maxima.y  = q.y > maxima.y ? q.y : maxima.y;
+                    maxima.z  = q.z > maxima.z ? q.z : maxima.z;
+                }
+            }
+        }
+    }
+    si (!ulla)
+    {
+        redde VERUM;
+    }
+    minima = stereometria_vector(
+        ((f32)floor((f64)(minima.x / cella)) - 3.0f) * cella,
+        ((f32)floor((f64)(minima.y / cella)) - 3.0f) * cella,
+        ((f32)floor((f64)(minima.z / cella)) - 3.0f) * cella);
+    solidum = solidum_creare(labor,
+        (s32)((maxima.x - minima.x) / cella) + V,
+        (s32)((maxima.y - minima.y) / cella) + V,
+        (s32)((maxima.z - minima.z) / cella) + V, cella, minima);
+    si (!solidum)
+    {
+        redde FALSUM;
+    }
+    per (l = ZEPHYRUM; l < tabula.numeri[II]; l++)
+    {
+        per (b = ZEPHYRUM; b < tabula.numeri[I]; b++)
+        {
+            per (a = ZEPHYRUM; a < tabula.numeri[ZEPHYRUM]; a++)
+            {
+                /* latera: -a +a (directio), -b +b (ascensus) */
+                  PolyhedrumPlanum plana[VII];
+                               f32 limes;
+                               s32 planorum = VI;
+                StereometriaVector p;
+                StereometriaVector q;
+                StereometriaVector capsa_imum;
+                StereometriaVector capsa_summum;
+                               f32 motus[IV];
+
+                si (_status(&tabula, a, b, l) == CELLULA_NULLA)
+                {
+                    perge;
+                }
+                indices[ZEPHYRUM]  = tabula.initium[ZEPHYRUM] + a;
+                indices[I]         = tabula.initium[I] + b;
+                indices[II]        = tabula.initium[II] + l;
+                _tabulae_fines(&iuncturae, indices, &p, &q);
+                capsa_imum = _ex_petra(&iuncturae, stereometria_scalare(
+                    stereometria_addere(p, q), 0.5f));
+                (vacuum)_tabula_servatur(c, &iuncturae, capsa_imum,
+                    indices, f, &limes);
+                si (capsa_imum.y + semialta > limes)
+                {
+                    /* planum iacens in axibus petrae */
+                    plana[VI].normalis = stereometria_vector(
+                        iuncturae.normales[I].y,
+                        iuncturae.normales[II].y,
+                        iuncturae.normales[ZEPHYRUM].y);
+                    plana[VI].distantia  = limes;
+                    planorum             = VII;
+                }
+                per (k = ZEPHYRUM; k < IV; k++)
+                {
+                    s32 signum = k & I ? I : -I;
+
+                    motus[k] = _status(&tabula,
+                        a + (k < II ? signum : ZEPHYRUM),
+                        b + (k < II ? ZEPHYRUM : signum), l)
+                        != CELLULA_NULLA ? EXTENSIO
+                        : -SCHISTI_RECESSUS * _fortuna(indices[
+                            ZEPHYRUM] * IV + k, indices[I],
+                            indices[II], RIVUS_HIATUS,
+                            iuncturae.semen);
+                }
+                p.z -= motus[ZEPHYRUM];
+                q.z += motus[I];
+                p.x -= motus[II];
+                q.x += motus[III];
+                /* deorsum semper in fasciculum inferiorem */
+                p.y -= EXTENSIO;
+                plana[ZEPHYRUM].normalis = stereometria_vector(-1.0f,
+                    0.0f, 0.0f);
+                plana[ZEPHYRUM].distantia = -p.x;
+                plana[I].normalis = stereometria_vector(1.0f, 0.0f,
+                    0.0f);
+                plana[I].distantia = q.x;
+                plana[II].normalis = stereometria_vector(0.0f, -1.0f,
+                    0.0f);
+                plana[II].distantia = -p.y;
+                plana[III].normalis = stereometria_vector(0.0f, 1.0f,
+                    0.0f);
+                plana[III].distantia = q.y;
+                plana[IV].normalis = stereometria_vector(0.0f, 0.0f,
+                    -1.0f);
+                plana[IV].distantia = -p.z;
+                plana[V].normalis = stereometria_vector(0.0f, 0.0f,
+                    1.0f);
+                plana[V].distantia = q.z;
+                capsa_imum = stereometria_vector(p.x - cella * III,
+                    p.y - cella * III, p.z - cella * III);
+                capsa_summum = stereometria_vector(q.x + cella * III,
+                    q.y + cella * III, q.z + cella * III);
+                solidum_addere_in_capsa(solidum, plana, planorum,
+                    capsa_imum, capsa_summum);
+                exitus->cellulae++;
+            }
+        }
+    }
+    si (!solidum_reticulum_acutum(solidum, labor, 1.0f, &anguli,
+        &triangula))
+    {
+        redde FALSUM;
+    }
+    exitus->puncta += solidum->lata * solidum->alta * solidum->longa;
+    redde _schistum_addere(c, f, &iuncturae, anguli, triangula, x0, z0,
+        latus, piscina, exitus);
+}
+
 TerrenumMolesForma
 terrenum_moles_forma_ordinaria (vacuum)
 {
@@ -652,6 +1153,7 @@ terrenum_moles_forma_ordinaria (vacuum)
     f.laminae      = VERUM;
     f.aperturae    = NIHIL;
     f.aperturarum  = ZEPHYRUM;
+    f.petrae       = NIHIL;
     /* infra dimidium cellae attritio nihil facit (solidum.h): in
      * gradu I nulla, facies iuncturarum acutae manent */
     f.rotunditas   = 0.0f;
@@ -885,6 +1387,7 @@ terrenum_molem_struere (
                 centrum = _cellula(&iuncturae, indices, f.cursus,
                     regio->semen, plana);
                 si (   _prope(&campus, centrum.x, centrum.z)
+                    && _granitum_est(&f, centrum)
                     && !(_apertum(&f, centrum.x, centrum.z) > 0.0f)
                     && _status_infra(&tabula, &iuncturae, centrum,
                            indices[II], f.cursus, regio->semen)
@@ -1130,6 +1633,24 @@ terrenum_molem_struere (
         memcpy(exitus->anguli + exitus->triangula * III, t,
             III * magnitudo(StereometriaVector));
         exitus->triangula++;
+    }
+    /* schistus per quadrantes: capsa in axibus petrae obliqua est, et
+     * quadrati parvi multo minorem habet */
+    per (k = ZEPHYRUM; f.petrae && k < SCHISTI_PARTES * SCHISTI_PARTES;
+        k++)
+    {
+        f32 pars = latus / (f32)SCHISTI_PARTES;
+        PiscinaNotatio notatio = piscina_notare(labor);
+
+        si (!_schistum_struere(&campus, &f, imum, summum,
+            x0 + pars * (f32)(k % SCHISTI_PARTES),
+            z0 + pars * (f32)(k / SCHISTI_PARTES), pars, labor,
+            piscina, exitus))
+        {
+            piscina_destruere(labor);
+            redde FALSUM;
+        }
+        piscina_reficere(labor, notatio);
     }
     piscina_destruere(labor);
     redde VERUM;

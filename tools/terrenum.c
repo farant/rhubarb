@@ -8,7 +8,7 @@
  *        terrenum -imago VIA -obliquus [-semen N] [-cx X] [-c_z Z]
  *                [-spatium U] [-gyrus G] [-declinatio G]
  *                [-passus U] [-pixela P] [-sine-rebus]
- *                [-vestita] [-sine-solo]
+ *                [-vestita] [-schistus P] [-sine-solo]
  *
  *   -obliquus    prospectus obliquus desuper (oculus sine
  *                perspectiva), solo in facies planas secto, cum
@@ -21,6 +21,8 @@
  *   -vestita     rupes vestitae (terrenum_moles.h): moles cuiusque
  *                tesserae pingitur; tempus structionis et numerus
  *                triangulorum cuiusque imprimuntur
+ *   -schistus P  cum -vestita: pars P terrae (0 .. 1) schistus est,
+ *                cetera granitum (terrenum_petra.h)
  *   -sine-solo   solum non pingitur (moles sola)
  *
  *        terrenum -condere VOLUMEN [-titulus T] [-semen N]
@@ -103,6 +105,8 @@ nomen structura {
                    f32  declinatio;   /* gradus deorsum */
                    f32  passus;       /* latus faciei soli */
                    b32  vestita;      /* rupes vestitae (moles) */
+                   f32  schistus;     /* cum -vestita: pars schisti; < 0:
+                                       * granitum solum */
                    b32  sine_solo;    /* cum -vestita: solum omissum */
                    b32  castella;     /* situs castellorum notati */
 } Optiones;
@@ -160,6 +164,7 @@ _optiones_legere (
     o->declinatio  = 40.0f;
     o->passus      = 1.0f;
     o->vestita     = FALSUM;
+    o->schistus    = -1.0f;
     o->sine_solo   = FALSUM;
     per (k = I; k < argc; k++)
     {
@@ -179,6 +184,13 @@ _optiones_legere (
         si (strcmp(argv[k], "-sine-minore") == ZEPHYRUM)
         {
             o->sine_minore = VERUM;
+            perge;
+        }
+        si (   strcmp(argv[k], "-schistus") == ZEPHYRUM
+            && k + I < argc)
+        {
+            k++;
+            o->schistus = (f32)atof(argv[k]);
             perge;
         }
         si (strcmp(argv[k], "-vestita") == ZEPHYRUM)
@@ -1327,6 +1339,16 @@ _obliquum_pingere (
         i32 remotae         = ZEPHYRUM;
         i32 tenues          = ZEPHYRUM;
         i32 pendentes       = ZEPHYRUM;
+        TerrenumPetrae petrae = terrenum_petrae_ordinariae(regio.semen);
+        TerrenumMolesForma forma = terrenum_moles_forma_ordinaria();
+
+        si (o->schistus >= 0.0f)
+        {
+            petrae.schistus  = o->schistus;
+            forma.petrae     = &petrae;
+            printf("schistus: inclinatio %.0f, directio %.0f\n",
+                (f64)petrae.inclinatio, (f64)petrae.directio);
+        }
 
         per (t_z = t_z0; t_z <= t_z1; t_z++)
         {
@@ -1339,7 +1361,7 @@ _obliquum_pingere (
 
                 si (!terrenum_molem_struere(&regio,
                     (f32)tx * LATUS_TESSERAE, (f32)t_z * LATUS_TESSERAE,
-                    LATUS_TESSERAE, NIHIL, piscina, &moles))
+                    LATUS_TESSERAE, &forma, piscina, &moles))
                 {
                     fprintf(stderr, "terrenum: moles tesserae %d %d"
                         " strui non potuit\n", (integer)tx,
@@ -1402,7 +1424,14 @@ _obliquum_pingere (
                             t[ZEPHYRUM].z),
                         _punctum(t[I].x, t[I].y, t[I].z),
                         _punctum(t[II].x, t[II].y, t[II].z),
-                        _tinctura(150.0f, 146.0f, 140.0f));
+                        !moles.genera || moles.genera[q]
+                                == TERRENUM_MOLES_GRANITUM
+                            ? _tinctura(moles.genera ? 196.0f : 150.0f,
+                                moles.genera ? 176.0f : 146.0f,
+                                moles.genera ? 160.0f : 140.0f)
+                            : moles.genera[q] == TERRENUM_MOLES_LAMINA
+                                ? _tinctura(140.0f, 146.0f, 156.0f)
+                                : _tinctura(100.0f, 105.0f, 114.0f));
                 }
             }
         }
