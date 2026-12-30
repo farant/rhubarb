@@ -25,3 +25,13 @@ page and `tools/specimen_litterarum.c` shows it. Names are provisional.
 Not here yet: `gvar` (weights of variable fonts), colour, hinting (not
 planned), shaping, bidi, line breaking. The page reverses a whole
 right-to-left line, one character per glyph.
+
+## 2026-12-30: same picture on the Mac
+
+Apple M2, clang 21: both suites pass, page digest 6737C842, and the PNG is
+byte for byte the one from x86-64 Linux. The strict flags give no warning.
+
+A new module needs `./tools/compile_tests_fontes_generare.sh` run on a
+Mac. Run on Linux it lists new files under Linux and Windows only, and the
+Mac suites then fail to link. A new tool needs its action in
+`aedificatio.stml`, or its build script stops at the provenance step.
