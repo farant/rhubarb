@@ -260,6 +260,11 @@
     <familia titulus="castella"
              moduli="castella castella_herbae castella_loca castella_situs castella_terra
                       genitor_turris"/>
+    <familia titulus="oppidum"
+             descriptio="oppidum in clivo: consilium ex semine et terra, statuae cinereae, iudicium, mundus probationis"
+             moduli="oppidum oppidum_clivus oppidum_iudicium oppidum_locus
+                     oppidum_statua"
+             plagulae="tools/oppidum.c"/>
     <familia titulus="castra" moduli="castra"
              descriptio="ubi mercatores vagi tentoria ponant, ex semine"/>
     <familia titulus="saltator"

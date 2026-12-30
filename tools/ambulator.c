@@ -16,6 +16,7 @@
  *               medium; cum -orbis finis per insulam it, 50 per
  *               medium, meridies calida]
  *              [-locus-tofi vallis|lingua|mons|cava|coni]
+ *              [-oppidum SEMEN]
  *              [-operarii N] [-oves N] [-acies N] [-acies-vis N]
  *              [-pulvis 0|1]
  *              [-pugna 0|1]
@@ -371,6 +372,8 @@
 #include "tofus.h"
 #include "tofus_superficies.h"
 #include "terrenum_tofi_loca.h"
+#include "oppidum_locus.h"
+#include "oppidum_statua.h"
 #include "terrenum_tofi_solum.h"
 #include "genitor_turris.h"
 #include "genitores.h"
@@ -552,6 +555,7 @@ nomen structura {
                    s64  calor;      /* centesimae: 0 frigida, C calida */
                    s64  tofus;      /* idem */
                    i32  locus_tofi; /* TERRENUM_TOFI_*; LOCORUM: non */
+                   s64  oppidum;    /* -oppidum: semen; 0: nullum */
                    /* fila operaria molibus rupium: -1 = quot nuclei
                     * minus unus; 0 = nulla (moles in quadro ipso) */
                    s64 operarii;
@@ -781,6 +785,8 @@ nomen structura {
                     Imago  tofi_nudum;     /* dura iam tincta */
         TerrenumTofiLocus  locus_tofi;     /* regio eum monstrat */
                       b32  locus_tofi_valet;
+             OppidumLocus  oppidum;        /* regio eum monstrat */
+                      b32  oppidum_valet;
                       f32  rupis_tegula;    /* latus eius in unitatibus;
                                            * ZEPHYRUM nondum genita */
                     s64 iter;         /* centrum tesserarum orientem
@@ -1002,6 +1008,7 @@ usum_imprimere (vacuum)
         "                 [-initium-x X] [-initium-z Z] [-vestita]\n"
         "                 [-schistus 0..100] [-tofus 0..100] [-calor 0..100]\n"
         "                 [-locus-tofi vallis|lingua|mons|cava|coni]\n"
+        "                 [-oppidum SEMEN]\n"
         "                 [-operarii N] [-oves N] [-acies N]"
         " [-acies-vis N]\n"
         "                 [-pugna 0|1] [-castra 0|1]"
@@ -3058,6 +3065,41 @@ _conos_parare (
         opera, posita);
     imprimere("ambulator: coni tofi: %u, %ld ms\n",
         (insignatus integer)posita,
+        (longus)(fenestra_tempus_ms() - ante));
+}
+
+/* OPPIDUM in clivo (-oppidum): statuae eius opera fixa sunt, ut coni */
+interior vacuum
+_oppidum_parare (
+    Cursus* cursus)
+{
+             OppidumPars  partes[OPPIDUM_PARTES_MAXIMAE];
+    TerrenumTesseraeOpus* opera;
+                     s64  ante       = fenestra_tempus_ms();
+                     i32  triangula  = ZEPHYRUM;
+                     i32  numerus;
+                     i32  k;
+
+    si (!cursus->oppidum_valet)
+    {
+        redde;
+    }
+    numerus  = oppidum_statuas_struere(cursus->piscina,
+        cursus->oppidum.oppidum, OPPIDUM_GRADUUM, partes);
+    opera    = (TerrenumTesseraeOpus*)piscina_allocare(cursus->piscina,
+        OPPIDUM_PARTES_MAXIMAE * magnitudo(TerrenumTesseraeOpus));
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        opera[k].pictura  = partes[k].pictura;
+        opera[k].gressus  = partes[k].gressus;
+        opera[k].locatio  = stereometria_translatio(stereometria_vector(
+            OPPIDUM_LOCUS_X, cursus->oppidum.libra, OPPIDUM_LOCUS_Z));
+        triangula += partes[k].triangula;
+    }
+    (vacuum)terrenum_tesserae_opera_ponere(cursus->terra.tesserae,
+        opera, numerus);
+    imprimere("ambulator: oppidum: partes %u, triangula %u, %ld ms\n",
+        (insignatus integer)numerus, (insignatus integer)triangula,
         (longus)(fenestra_tempus_ms() - ante));
 }
 
@@ -5316,6 +5358,18 @@ _terrenum_parare (
     {
         redde FALSUM;
     }
+    cursus->oppidum_valet = optiones->oppidum > ZEPHYRUM;
+    si (cursus->oppidum_valet)
+    {
+        OppidumPraecepta praecepta = oppidum_praecepta_ordinaria();
+
+        praecepta.semen = (i32)optiones->oppidum;
+        si (!oppidum_locum_ponere(cursus->piscina, &praecepta,
+            praecepta.semen, &regio, &cursus->oppidum))
+        {
+            redde FALSUM;
+        }
+    }
 
     /* pictor lucis aquam ipse pingit (fundus videtur): tesserae
      * planum aquae non ferunt. Pictor planus ergo lacus siccos
@@ -5386,6 +5440,7 @@ _terrenum_parare (
     _schistum_parare(cursus, optiones);
     _tofum_parare(cursus, optiones);
     _conos_parare(cursus);
+    _oppidum_parare(cursus);
     _limen_spirare(cursus);
     _saxa_parare(cursus);
     _limen_spirare(cursus);
@@ -9049,6 +9104,13 @@ _passum_iudicare (
         optiones->antra   = ZEPHYRUM;
         optiones->castra  = ZEPHYRUM;
     }
+    /* oppidum: idem, et castella alia in clivo eius non stent */
+    si (optiones->oppidum > ZEPHYRUM)
+    {
+        optiones->antra     = ZEPHYRUM;
+        optiones->castra    = ZEPHYRUM;
+        optiones->castella  = ZEPHYRUM;
+    }
     si (optiones->antra < ZEPHYRUM)
     {
         optiones->antra = optiones->passus.activus ? ZEPHYRUM : I;
@@ -9641,6 +9703,11 @@ _optiones_legere (
         {
             optiones->locus_tofi = terrenum_tofi_locus_ex_titulo(valor);
             bene = optiones->locus_tofi < TERRENUM_TOFI_LOCORUM;
+        }
+        alioquin si (strcmp(argv[k], "-oppidum") == ZEPHYRUM)
+        {
+            bene = _numerum_legere(valor, ZEPHYRUM, 9999,
+                &optiones->oppidum);
         }
         alioquin si (strcmp(argv[k], "-tofus") == ZEPHYRUM)
         {
