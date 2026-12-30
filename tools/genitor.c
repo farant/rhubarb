@@ -880,6 +880,7 @@ principale (
             Optiones  o;
     constans Genitor* g;
              Piscina* piscina;
+           character  causa[GENITORES_CAUSA];
                  b32  bene;
                  b32  parametra_sola;
                  i32  k;
@@ -900,6 +901,11 @@ principale (
     genitores_initiare(&o.index);
     (vacuum)genitores_ordinarios_addere(&o.index);
     (vacuum)genitores_addere(&o.index, genitor_turris());
+    si (!genitores_omnes(&o.index, causa))
+    {
+        fprintf(stderr, "genitor: ERRATUM: %s\n", causa);
+        redde I;
+    }
     si (strcmp(o.imperium, "enumerare") == ZEPHYRUM)
     {
         per (k = ZEPHYRUM; k < genitores_numerus(&o.index); k++)

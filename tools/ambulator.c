@@ -8073,11 +8073,16 @@ _officinam_parare (
     Cursus* cursus)
 {
     AmbulatorOfficinaHospes hospes;
+    character               causa[GENITORES_CAUSA];
 
     /* domus omnes, deinde quae huius ludi solius sunt */
     genitores_initiare(&cursus->genitores);
     (vacuum)genitores_ordinarios_addere(&cursus->genitores);
     (vacuum)genitores_addere(&cursus->genitores, genitor_turris());
+    si (!genitores_omnes(&cursus->genitores, causa))
+    {
+        fprintf(stderr, "ambulator: ERRATUM: %s\n", causa);
+    }
     hospes.contextus  = cursus;
     hospes.genitores  = &cursus->genitores;
     hospes.nunc       = _nunc;

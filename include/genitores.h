@@ -30,6 +30,8 @@
 nomen structura {
     constans Genitor* genitores[GENITORES_MAXIMI];
                  i32  numerus;
+    /* petitiones additionis, etiam recusatae */
+                 i32  petiti;
 } Genitores;
 
 vacuum
@@ -42,6 +44,16 @@ b32
 genitores_addere (
            Genitores* index,
     constans Genitor* genitor);
+
+/* CLAMOR: VERUM si omnes petiti recepti sunt. Aliter  numeros
+ * dicit (quot petiti, quot recepti, quot loca), ne genitor taceat dum
+ * ex indice ludi abest */
+#define GENITORES_CAUSA  CXXVIII
+
+b32
+genitores_omnes (
+    constans Genitores* index,
+             character  causa[GENITORES_CAUSA]);
 
 i32
 genitores_numerus (
