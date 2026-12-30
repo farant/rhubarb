@@ -5,7 +5,7 @@
  * ergo cum statura et ambitu mutantur. Figurae eiusdem generis
  * articulos eosdem ordine eodem habent: motus unus omnibus convenit.
  *
- * Adhuc genus unum: meles, vestitus ut mercator aut ut agricola.
+ * Adhuc genus unum: meles, vestibus variis.
  *
  * USUS:
  *   incola_ordinarius(&p);
@@ -52,6 +52,8 @@ nomen enumeratio {
     INCOLAE_VITTAE,
     INCOLAE_FOCALIS,
     INCOLAE_OCREARUM,
+    INCOLAE_BRACARUM,
+    INCOLAE_COLOBII,
     INCOLAE_COLORES
 } IncolaeColor;
 
@@ -62,6 +64,15 @@ nomen enumeratio {
 #define INCOLAE_VESTIS_STRAMINEUS     XVI    /* petasus latus */
 #define INCOLAE_VESTIS_BRACAE         XXXII  /* cum pectorali */
 #define INCOLAE_VESTIS_OCREAE         LXIV   /* gummeae */
+#define INCOLAE_VESTIS_SUBUCULA       CXXVIII  /* tunica bracaeque */
+#define INCOLAE_VESTIS_PILEOLUS       CCLVI    /* cum umbraculo */
+#define INCOLAE_VESTIS_FEMORALIA      DXII     /* sine pectorali */
+#define INCOLAE_VESTIS_COLOBIUM       MXXIV    /* sine manicis */
+
+/* textura camisiae */
+#define INCOLAE_CAMISIA_VIRGATA   ZEPHYRUM  /* tessellata */
+#define INCOLAE_CAMISIA_SIMPLEX   I
+#define INCOLAE_CAMISIA_LINEATA   II
 
 /* mensurae: I = ordinaria */
 nomen structura {
@@ -69,8 +80,10 @@ nomen structura {
     f32 ambitus;
     f32 caput;
     f32 rostrum;
+    f32 fascia;      /* linea clara frontis */
     i32 semen;       /* grani pilorum */
     i32 vestes;      /* INCOLAE_VESTIS_* */
+    i32 camisia;     /* INCOLAE_CAMISIA_* */
      i8 colores[INCOLAE_COLORES][III];
 } IncolaePraescriptum;
 
@@ -83,6 +96,20 @@ incola_ordinarius (
 vacuum
 incola_agricola (
     IncolaePraescriptum* p);
+
+/* corpus nudum in subucula cana, capite nudo */
+vacuum
+incola_subuculatus (
+    IncolaePraescriptum* p);
+
+#define INCOLAE_OPPIDANI  X
+
+/* decem meles varii, exempla praescripti. Redde: titulus artis, NIHIL
+ * extra fines */
+constans character*
+incola_oppidanus (
+    IncolaePraescriptum* p,
+                    i32  index);
 
 /* Statua finita, frons +z, pedes in y 0; nodi ordine
  * IncolaeArticulus. Redde: NIHIL si memoria deest */

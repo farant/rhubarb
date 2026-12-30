@@ -1,10 +1,11 @@
 /* tools/incolae_specimen.c - bin/incolae_specimen: incolae
  * (incola.h) iuxta exemplar GLB, in plagulam PNG
  *
- * Usus: bin/incolae_specimen [-exemplar GLB] [-caput]
+ * Usus: bin/incolae_specimen [-exemplar GLB] [-caput] [-decem]
  *       [-magnitudo LxA] [-basis VIA] [-tabula VIA]
- *   ordines: exemplar (si datum), mercator, agricola
+ *   ordines: exemplar (si datum), subuculatus, mercator, agricola
  *   columnae: frons, obliquus, latus, tergum
+ *   -decem: decem oppidani, quini in ordine (sine -exemplar)
  *   -caput: capita sola, prope
  *   -tabula: tabulae colorum quoque VIA_mercator.png, VIA_agricola.png
  * Fenestra semper occulta est; exitus VIA.png.
@@ -35,7 +36,7 @@ externus constans ProvenientiaRelatio provenientia_incolae_specimen;
 #define LOCATAE       CXXVIII
 #define CAMPUS        14.0f
 #define ALTITUDO_EXEMPLARIS  1.85f
-#define ORDINES       III
+#define ORDINES       X
 #define COLUMNAE      IV
 
 nomen structura {
@@ -45,6 +46,7 @@ nomen structura {
                    i32  latitudo;
                    i32  altitudo;
                    b32  caput;
+                   b32  decem;
 } Optiones;
 
 nomen structura {
@@ -60,7 +62,7 @@ interior integer
 _usus (vacuum)
 {
     fprintf(stderr,
-        "usage: incolae_specimen [-exemplar GLB] [-caput]"
+        "usage: incolae_specimen [-exemplar GLB] [-caput] [-decem]"
         " [-magnitudo WxH]\n"
         "                        [-basis PATH] [-tabula PATH]\n"
         "Draws the townsfolk from four sides to PATH.png, below the"
@@ -90,6 +92,11 @@ _optiones_legere (
         si (strcmp(argv[k], "-caput") == ZEPHYRUM)
         {
             o->caput = VERUM;
+            perge;
+        }
+        si (strcmp(argv[k], "-decem") == ZEPHYRUM)
+        {
+            o->decem = VERUM;
             perge;
         }
         si (!valor)
@@ -146,19 +153,31 @@ _formas_parare (
         }
         cursus->formarum++;
     }
-    per (k = ZEPHYRUM; k < II; k++)
+    per (k = ZEPHYRUM; k < (o->decem ? (i32)INCOLAE_OPPIDANI : (i32)III); k++)
     {
+         constans character* titulus;
         IncolaePraescriptum p;
                     Statua* statua;
                   character via[CCLVI];
 
-        si (k)
+        si (o->decem)
         {
-            incola_agricola(&p);
+            titulus = incola_oppidanus(&p, k);
+        }
+        alioquin si (k == ZEPHYRUM)
+        {
+            titulus = "subuculatus";
+            incola_subuculatus(&p);
+        }
+        alioquin si (k == I)
+        {
+            titulus = "mercator";
+            incola_ordinarius(&p);
         }
         alioquin
         {
-            incola_ordinarius(&p);
+            titulus = "agricola";
+            incola_agricola(&p);
         }
         statua = incola_struere(&p, cursus->piscina);
         si (!statua || !forma_locanda_facere(cursus->piscina, statua,
@@ -167,16 +186,14 @@ _formas_parare (
             fprintf(stderr, "incolae_specimen: cannot build figure\n");
             redde FALSUM;
         }
-        imprimere("%s: triangula %u, articuli %u, tabula %ux%u\n", k
-            ? "agricola" : "mercator",
+        imprimere("%s: triangula %u, articuli %u, tabula %ux%u\n", titulus,
             (insignatus integer)(statua->indicum / III),
             (insignatus integer)statua->nodorum,
             (insignatus integer)statua->texturae->latitudo,
             (insignatus integer)statua->texturae->altitudo);
         si (o->tabula)
         {
-            sprintf(via, "%.200s_%s.png", o->tabula, k ? "agricola"
-                : "mercator");
+            sprintf(via, "%.200s_%s.png", o->tabula, titulus);
             (vacuum)imago_png_scribere(statua->texturae, via,
                 cursus->piscina);
         }
@@ -209,11 +226,13 @@ _ordinem_pingere (
         180.0f };
       StatuaPictrixLux lux    = statua_pictrix_lux_ordinaria();
     StereometriaVector axis   = statua_oculi_axis(0.0f, 5.0f);
-                   i32 altum  = o->altitudo / cursus->formarum;
+                   i32 columnae = o->decem ? V : COLUMNAE;
+                   i32 altum  = o->altitudo / (o->decem ? II
+                       : cursus->formarum);
                    f32 visa   = o->caput ? 0.98f : 2.25f;
                    f32 medium = o->caput ? 1.45f : 0.98f;
                    f32 passus = visa * (f32)o->latitudo / (f32)altum
-                       / (f32)COLUMNAE;
+                       / (f32)columnae;
                    f32 distantia = visa * 0.5f / (f32)tan((f64)(CAMPUS
                        * 0.5f * PI / 180.0f));
           StatuaOculus oculus;
@@ -222,14 +241,15 @@ _ordinem_pingere (
     statua_locatae_vacare(cursus->pro.index);
     forma_locanda_addere(cursus->pro.index, &cursus->humus, 0.0f, 0.0f,
         0.0f, 0.0f);
-    per (k = ZEPHYRUM; k < COLUMNAE; k++)
+    per (k = ZEPHYRUM; k < columnae; k++)
     {
-        f32 x = ((f32)k - (f32)(COLUMNAE - I) * 0.5f) * passus;
+        f32 x = ((f32)k - (f32)(columnae - I) * 0.5f) * passus;
         /* perspectiva: oculus ex medio spectat, figura contra gyratur */
         f32 g = (f32)atan2((f64)-x, (f64)distantia);
 
-        forma_locanda_addere(cursus->pro.index, &cursus->formae[ordo],
-            x, 0.0f, 0.0f, GYRI[k] * PI / 180.0f + g);
+        forma_locanda_addere(cursus->pro.index, &cursus->formae[
+            o->decem ? ordo * V + k : ordo], x, 0.0f, 0.0f, (o->decem
+                ? 25.0f : GYRI[k]) * PI / 180.0f + g);
     }
     memset(&oculus, ZEPHYRUM, magnitudo(oculus));
     oculus.locus = stereometria_vector(-axis.x * distantia,
@@ -263,7 +283,7 @@ _pingere (
         redde FALSUM;
     }
     bene = VERUM;
-    per (k = ZEPHYRUM; k < cursus->formarum; k++)
+    per (k = ZEPHYRUM; k < (o->decem ? II : cursus->formarum); k++)
     {
         bene = _ordinem_pingere(cursus, o, k) && bene;
     }
