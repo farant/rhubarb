@@ -11,6 +11,7 @@
  *             [-sine-machina] [-liber]
  *             [-terrenum SEMEN [-plaga P] [-radius N]
  *              [-initium-x X] [-initium-z Z] [-vestita]
+ *              [-schistus 0..100]
  *              [-operarii N] [-oves N] [-acies N] [-acies-vis N]
  *              [-pulvis 0|1]
  *              [-pugna 0|1]
@@ -55,9 +56,11 @@
  *                DIR/petitio apparet, quadrum in DIR/ambulator.png
  *                scribitur et petitio deletur
  * -machina       pictor machinae graphicae cum luce ab initio (vide
- *                infra)
+ *                infra). ORDINARIUS ubi homo ludit, cum -liber;
+ *                cursibus occultis, passu fixo et -imago petendus
  * -machina-plana pictor machinae sine luce (pictura programmatis)
  * -sine-machina  machina graphica non creatur: via vetus tota
+ *                (tabula tremore puncti)
  * -terrenum N    SOLUM SINE FINE ex semine N (terrenum_tesserae.h):
  *                locus voluminis non legitur; tesserae circa personam
  *                struuntur (una per quadrum) et procul dimittuntur.
@@ -349,6 +352,8 @@
 #include "statua_pictrix.h"
 #include "statua_locatae.h"
 #include "terrenum.h"
+#include "schistus.h"
+#include "schistus_superficies.h"
 #include "terrenum_tesserae.h"
 #include "terrenum_longinqua.h"
 #include "terrenum_vivum.h"
@@ -357,6 +362,7 @@
 #include "granitum_superficies.h"
 #include "genitor.h"
 #include "genitor_cautes.h"
+#include "genitor_schistus.h"
 #include "genitor_turris.h"
 #include "genitores.h"
 #include "genitores_ordinarii.h"
@@ -408,6 +414,7 @@
 #include "arboretum.h"
 #include "cadentia_viva.h"
 #include "aspergo.h"
+#include "statua_fluentum.h"
 #include "pulvis_mundus.h"
 #include "aura.h"
 #include "aura_lux.h"
@@ -532,6 +539,7 @@ nomen structura {
                    b32  machina_plana;
                    b32  sine_machina;
                    b32  vestita;    /* rupes vestitae in terreno */
+                   s64  schistus;   /* centesimae terrae; 0 nullus */
                    /* fila operaria molibus rupium: -1 = quot nuclei
                     * minus unus; 0 = nulla (moles in quadro ipso) */
                    s64 operarii;
@@ -739,8 +747,19 @@ nomen structura {
                       i32  fluminum_indicum;
            PictrixTextura  aquae_librae;
                       f32  aquae_maris;
+      /* aqua scaenae probationis (statua_fluentum.h); fontes terrae
+       * servantur dum scaena sua habet */
+             PictrixCopia  scaenae_vertices;
+             PictrixCopia  scaenae_indices;
+                      i32  scaenae_indicum;
+                      i32  scaenae_numerus;  /* officina.scaenarum;
+                                              * 0 nulla */
+                  Piscina* scaenae_aqua;     /* fontes eius */
+     constans AspergoFons* terrae_fontes;
+                      i32  terrae_fontium;
                       f32  transitus;      /* ora foraminis; 0 dura */
             TexturaGenita  rupis_tabulae;   /* tegula rupium terreni */
+            TexturaGenita  schisti_tabulae[SCHISTUS_FACIERUM];
                       f32  rupis_tegula;    /* latus eius in unitatibus;
                                            * ZEPHYRUM nondum genita */
                     s64 iter;         /* centrum tesserarum orientem
@@ -960,6 +979,7 @@ usum_imprimere (vacuum)
         "                [-res VIA] [-soni VIA]\n"
         "                [-terrenum SEMEN [-plaga P] [-radius N]\n"
         "                 [-initium-x X] [-initium-z Z] [-vestita]\n"
+        "                 [-schistus 0..100]\n"
         "                 [-operarii N] [-oves N] [-acies N]"
         " [-acies-vis N]\n"
         "                 [-pugna 0|1] [-castra 0|1]"
@@ -2416,6 +2436,49 @@ _rupem_parare (
     rupes.tegula    = cursus->rupis_tegula;
     rupes.mixtio    = RUPIS_MIXTIO;
     terrenum_tesserae_rupem_ponere(cursus->terra.tesserae, &rupes);
+}
+
+/* -schistus N: N centesimae terrae schistum in rupibus vestitis habent
+ * (terrenum_petra.h). Sine optione: granitum ubique, ut semper */
+interior vacuum
+_schistum_parare (
+                Cursus* cursus,
+    constans Optiones* optiones)
+{
+               GenitorPetitio ordinaria;
+    SchistusSuperficiesPetitio petitio;
+          TerrenumRupesMateria facies[SCHISTUS_FACIERUM];
+                TerrenumPetrae petrae;
+                           i32 k;
+
+    si (optiones->schistus <= ZEPHYRUM)
+    {
+        redde;
+    }
+    genitor_petitio_ordinaria(genitor_schistus(), &ordinaria);
+    petitio.valores  = ordinaria.valores;
+    petitio.semen    = (i32)optiones->terrenum;
+    petitio.latus    = SCHISTUS_SUPERFICIES_LATUS;
+    memset(facies, ZEPHYRUM, magnitudo(facies));
+    per (k = ZEPHYRUM; k < SCHISTUS_FACIERUM; k++)
+    {
+        petitio.facies = k;
+        si (!schistus_superficies_generare(&petitio, cursus->piscina,
+            &cursus->schisti_tabulae[k]))
+        {
+            redde;
+        }
+        facies[k].color     = &cursus->schisti_tabulae[k].color;
+        facies[k].normales  = &cursus->schisti_tabulae[k].normales;
+        facies[k].physica   = &cursus->schisti_tabulae[k].physica;
+        facies[k].tegula    = SCHISTUS_SUPERFICIES_TEGULA / 24.0f;
+    }
+    petrae           = terrenum_petrae_ordinariae(
+        (i32)optiones->terrenum);
+    petrae.schistus  = (f32)optiones->schistus * 0.01f;
+    terrenum_tesserae_petras_ponere(cursus->terra.tesserae, &petrae,
+        &facies[SCHISTUS_FACIES_LAMINA],
+        &facies[SCHISTUS_FACIES_FRACTURA]);
 }
 
 
@@ -4513,6 +4576,8 @@ _castella_curare (
 
 /* distantia qua caligo horizontis LXIII centesimas tollit */
 #define HORIZONTIS_CALIGO    6000.0f
+/* libra infra omnem scaenam: planum aquae non videtur */
+#define AQUA_NULLA           (-4000.0f)
 
 /* lapsus fluminum aspergini fontes dare; cum processu vivunt ut
  * insula */
@@ -4550,7 +4615,10 @@ _lapsus_parare (
         fontes[k].latitudo   = lapsus[k].latitudo;
         fontes[k].altitudo   = lapsus[k].altitudo;
         fontes[k].proiectum  = lapsus[k].proiectum;
+        fontes[k].raritas    = 0.0f;
     }
+    cursus->terrae_fontes   = fontes;
+    cursus->terrae_fontium  = numerus;
     aspergo_fontes_ponere(&cursus->aspergo, fontes, numerus);
 }
 
@@ -4584,6 +4652,85 @@ _flumina_parare (
     {
         piscina_destruere(p);
     }
+}
+
+/* aquam scaenae probationis solvere; fontes terrae redeunt */
+interior vacuum
+_scaenae_aquam_solvere (
+    Cursus* cursus)
+{
+    si (cursus->scaenae_numerus == ZEPHYRUM)
+    {
+        redde;
+    }
+    aspergo_fontes_ponere(&cursus->aspergo, cursus->terrae_fontes,
+        cursus->terrae_fontium);
+    si (cursus->scaenae_vertices.ansa && cursus->pro.pictrix)
+    {
+        pictrix_copiam_solvere(cursus->pro.pictrix,
+            cursus->scaenae_vertices);
+        pictrix_copiam_solvere(cursus->pro.pictrix,
+            cursus->scaenae_indices);
+    }
+    si (cursus->scaenae_aqua)
+    {
+        piscina_destruere(cursus->scaenae_aqua);
+    }
+    cursus->scaenae_vertices.ansa  = ZEPHYRUM;
+    cursus->scaenae_indices.ansa   = ZEPHYRUM;
+    cursus->scaenae_indicum        = ZEPHYRUM;
+    cursus->scaenae_numerus        = ZEPHYRUM;
+    cursus->scaenae_aqua           = NIHIL;
+}
+
+/* scaena nova: aqua rerum eius (lapsus genitus) in copias fluminum,
+ * lapsus in fontes aspersionis */
+interior vacuum
+_scaenae_aquam_parare (
+    Cursus* cursus)
+{
+    StatuaLocata* locatae;
+             i32  numerus;
+  StatuaFluentum* f = NIHIL;
+
+    si (cursus->scaenae_numerus == cursus->officina.scaenarum)
+    {
+        redde;
+    }
+    _scaenae_aquam_solvere(cursus);
+    cursus->scaenae_numerus  = cursus->officina.scaenarum;
+    cursus->scaenae_aqua     = piscina_generare_dynamicum(
+        "ambulator_scaenae_aqua", (memoriae_index)MXXIV * MXXIV);
+    locatae = cursus->scaenae_aqua ? (StatuaLocata*)piscina_allocare(
+        cursus->scaenae_aqua, (GENITOR_SCAENA_RES_MAXIMAE + I)
+        * magnitudo(StatuaLocata)) : NIHIL;
+    si (!locatae)
+    {
+        redde;
+    }
+    numerus = genitor_scaena_locatas(cursus->officina.scaena, locatae,
+        GENITOR_SCAENA_RES_MAXIMAE + I);
+    f = statua_fluentum_legere(cursus->scaenae_aqua, locatae, numerus);
+    si (!f || f->indicum == ZEPHYRUM || !cursus->pro.pictrix)
+    {
+        redde;
+    }
+    cursus->scaenae_vertices = pictrix_copiam_creare(
+        cursus->pro.pictrix, "scaena: aquae vertices",
+        PICTRIX_COPIA_VERTICUM, f->vertices, f->verticum
+            * STATUA_PICTRIX_FLUMINUM_GRESSUS, FALSUM);
+    cursus->scaenae_indices = pictrix_copiam_creare(
+        cursus->pro.pictrix, "scaena: aquae indices",
+        PICTRIX_COPIA_INDICUM, f->indices, f->indicum
+            * (i32)magnitudo(i32), FALSUM);
+    cursus->scaenae_indicum = f->indicum;
+    si (cursus->aspergo.particulae)
+    {
+        aspergo_fontes_ponere(&cursus->aspergo, f->fontes, f->fontium);
+    }
+    imprimere("ambulator: aqua scaenae: triangula %u, lapsus %u\n",
+        (insignatus integer)(f->indicum / III),
+        (insignatus integer)f->fontium);
 }
 
 /* libram aquae loci personae ponere (gressus, pulvis) et pictori
@@ -4662,6 +4809,7 @@ interior vacuum
 _libras_solvere (
     Cursus* cursus)
 {
+    _scaenae_aquam_solvere(cursus);
     si (cursus->aquae_librae.ansa && cursus->pro.pictrix)
     {
         pictrix_texturam_solvere(cursus->pro.pictrix,
@@ -4680,6 +4828,8 @@ _libras_solvere (
     cursus->fluminum_indicum        = ZEPHYRUM;
     cursus->orbis                   = NIHIL;
     cursus->orbis_libra             = NIHIL;
+    cursus->terrae_fontes           = NIHIL;
+    cursus->terrae_fontium          = ZEPHYRUM;
     aspergo_fontes_ponere(&cursus->aspergo, NIHIL, ZEPHYRUM);
 }
 
@@ -4874,6 +5024,7 @@ _terrenum_parare (
         }
     }
     _rupem_parare(cursus);
+    _schistum_parare(cursus, optiones);
     _limen_spirare(cursus);
     _saxa_parare(cursus);
     _limen_spirare(cursus);
@@ -6021,6 +6172,25 @@ _aquam_in_lucem (
         lux->ventus[0]   = 0.8f * cursus->ventus;
         lux->ventus[1]   = 0.6f * cursus->ventus;
         lux->via_lactea  *= cursus->lactea;
+        _scaenae_aquam_solvere(cursus);
+    }
+    alioquin si (cursus->officina.scaena)
+    {
+        _scaenae_aquam_parare(cursus);
+        si (cursus->scaenae_indicum > ZEPHYRUM)
+        {
+            /* flumina sola: planum aquae sub omni re iacet */
+            lux->aqua               = 1.0f;
+            lux->aquae_altitudo     = AQUA_NULLA;
+            lux->fluminum_vertices  = cursus->scaenae_vertices;
+            lux->fluminum_indices   = cursus->scaenae_indices;
+            lux->fluminum_indicum   = cursus->scaenae_indicum;
+            lux->vapores            = cursus->vapores;
+            lux->vaporum            = aspergo_vapores(
+                &cursus->aspergo, cursus->vapores, ASPERGO_MAXIMA);
+            lux->tempus             = (f32)((f64)(_nunc(cursus)
+                - cursus->tempus.ludi_initium) / 1000.0);
+        }
     }
 }
 
@@ -9083,6 +9253,11 @@ _optiones_legere (
             optiones->via_imaginis  = valor;
             bene                    = VERUM;
         }
+        alioquin si (strcmp(argv[k], "-schistus") == ZEPHYRUM)
+        {
+            bene = _numerum_legere(valor, ZEPHYRUM, C,
+                &optiones->schistus);
+        }
         alioquin si (strcmp(argv[k], "-initium-x") == ZEPHYRUM)
         {
             bene = _numerum_legere(valor, -INITIUM_MAXIMUM,
@@ -9398,6 +9573,23 @@ _servati_causa (
     }
 }
 
+/* homo mundum LUCE pictum et oculo libero accipit: tabula tremore
+ * puncti (via vetus) solum petita datur (-sine-machina, aut clavis P).
+ * Cursus occulti, passus fixi et imagines scriptae ut dicti manent */
+interior vacuum
+_pictorem_iudicare (
+    Optiones* optiones)
+{
+    si (   !_homo_ludit(optiones) || optiones->via_imaginis
+        || optiones->machina || optiones->machina_plana
+        || optiones->sine_machina)
+    {
+        redde;
+    }
+    optiones->machina      = VERUM;
+    optiones->visus_liber  = VERUM;
+}
+
 /* an index personarum ante mundum pateat. Homo qui nihil de mundo
  * dicit mundum ordinarium accipit; quaevis optio mundi recta ducit */
 interior vacuum
@@ -9451,7 +9643,8 @@ _possessionum_via (
     constans character* domus;
                    i32  k;
 
-    si (!_homo_ludit(optiones))
+    /* officina genitoris servatum lusoris non aperit nec mutat */
+    si (!_homo_ludit(optiones) || optiones->genitor)
     {
         redde FALSUM;
     }
@@ -9614,6 +9807,7 @@ principale (
         redde usum_imprimere();
     }
     _electionem_iudicare(&optiones);
+    _pictorem_iudicare(&optiones);
     si (optiones.ad_castellum && optiones.terrenum >= ZEPHYRUM)
     {
         TerrenumRegio regio = ambulator_regio((i32)optiones.terrenum,

@@ -346,6 +346,20 @@ statua_structor_materia_ubique (
 }
 
 b32
+statua_structor_materia_fluens (
+    StatuaStructor* s,
+               s32  materia,
+               b32  fluens)
+{
+    si (!s || materia < ZEPHYRUM || materia >= (s32)s->materiarum)
+    {
+        redde FALSUM;
+    }
+    s->materiae[materia].fluens = fluens ? VERUM : FALSUM;
+    redde VERUM;
+}
+
+b32
 statua_structor_materiam_ventilare (
     StatuaStructor* s,
                s32  materia,

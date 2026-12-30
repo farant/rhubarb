@@ -43,6 +43,7 @@
 #include "statua.h"
 #include "statua_pictura.h"
 #include "mundus_solum.h"
+#include "terrenum_petra.h"
 #include "terrenum.h"
 #include "gramen.h"
 #include "opifices.h"
@@ -116,6 +117,28 @@ vacuum
 terrenum_tesserae_rupem_ponere (
                  TerrenumTesserae* t,
     constans TerrenumRupesMateria* rupes);
+
+/*
+ * terrenum_tesserae_petras_ponere - SCHISTUM in rupibus vestitis
+ * tesserarum POSTHAC structarum admittere (terrenum_petra.h)
+ *
+ * @petrae: copiatur; NIHIL: granitum ubique, ut initio
+ * @lamina, @fractura: superficies schisti (schistus_superficies.h);
+ *         structurae copiantur, imagines non. NIHIL: colores plani
+ *
+ * SAXA quae in schisto iacent (terrenum_tesserae_saxa_ponere) tabulae
+ * planae fiunt, singulae aut in acervulis: petra soluta eadem est ac
+ * rupes vicina.
+ *
+ * Solum praeruptum nudum tesserae cuius medium in schisto iacet
+ * fracturam induit, ne inter tabulas granitum appareat.
+ */
+vacuum
+terrenum_tesserae_petras_ponere (
+                 TerrenumTesserae* t,
+          constans TerrenumPetrae* petrae,
+    constans TerrenumRupesMateria* lamina,
+    constans TerrenumRupesMateria* fractura);
 
 /*
  * terrenum_tesserae_vestitum_ponere - rupes VESTITAE (terrenum_moles.h)

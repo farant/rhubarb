@@ -2487,6 +2487,12 @@
     <forma textus="scopulum" casus="accusativus" numerus="singularis" genus="masculinum"/>
     <forma textus="scopulo" casus="ablativus" numerus="singularis" genus="masculinum"/>
   </vocabulum>
+  <vocabulum lemma="schistus" lingua="latina" classis="substantivum" nota="Latina ex Graeco (schistos lapis; Plinius): petra foliata quae in laminas finditur (Anglice 'schist'); familia schisti, schistus.h 2026-12-29">
+    <forma textus="schistus" casus="nominativus" numerus="singularis" genus="masculinum"/>
+    <forma textus="schisti" casus="genitivus" numerus="singularis" genus="masculinum"/>
+    <forma textus="schistum" casus="accusativus" numerus="singularis" genus="masculinum"/>
+    <forma textus="schisto" casus="ablativus" numerus="singularis" genus="masculinum"/>
+  </vocabulum>
   <vocabulum lemma="erosio" lingua="latina" classis="substantivum" nota="Latina (erosio, -onis, f.; Plinius): actus erodendi; quantum tempestas columnas scopuli deterit (Anglice 'erosion'), genitor_scopulus.h 2026-12-21">
     <forma textus="erosio" casus="nominativus" numerus="singularis" genus="femininum"/>
     <forma textus="erosionis" casus="genitivus" numerus="singularis" genus="femininum"/>

@@ -274,6 +274,7 @@ Stone walls that fall into ruin. They know nothing of castles.
 | `terrenum` | Generated ground from a seed: height, material and colour at any point. | `terrenum_regio(semen, plaga)` |
 | `terrenum_longinqua` | The far land around the near tiles, in less detail. | `terrenum_longinqua_creare(&regio, radius, piscina)` |
 | `terrenum_moles` | Solid rock faces on steep ground. | `terrenum_molem_struere(&regio, x0, z0, latus, &forma, piscina, &exitus)` |
+| `terrenum_petra` | Which rock is at a place, schist or granite. Plants and water can ask it too. | `terrenum_petrae_confinium(&petrae, punctum)` |
 | `terrenum_statua` | A piece of ground as a model. | `terrenum_statuam_struere(&regio, x0, z0, latus, passus, piscina)` |
 | `terrenum_tesserae` | Endless ground: builds tiles near a point and drops distant ones. | `terrenum_tesserae_creare(&regio, pictura, gressus, piscina)` |
 | `terrenum_vivum` | Keeps near tiles, far land and horizon ready around a moving player. | `terrenum_vivum_parare(&v, &regio, radius)` |
@@ -337,6 +338,7 @@ Stone walls that fall into ruin. They know nothing of castles.
 | Module | What it is for | Start with |
 |---|---|---|
 | `aspergo` | Mist and droplets at waterfalls. | `aspergo_curare(&a, x, z, ventus, ms)` |
+| `statua_fluentum` | Reads the flowing water of placed models as river water plus mist sources. | `statua_fluentum_legere(piscina, locatae, numerus)` |
 
 ### `pulvis`
 
@@ -579,12 +581,17 @@ Models made by code from a few parameters, a seed and a season.
 | `genitor_electum` | One saved favourite: parameters and seed as a file. | `genitor_electum_legere(&index, textus, piscina, &electum, causa)` |
 | `genitor_frutex` | Blueberry shrubs, from a low heath mat to a tall bush. | `genitor_vaccinium()` |
 | `genitor_granitum` | A block that shows the granite surface. | `genitor_granitum()` |
+| `genitor_cataracta_schisti` | A stream falling over stepped schist ledges, with still water in the pools. | `genitor_cataracta_schisti()` |
+| `genitor_iugum_schisti` | A lopsided schist ridge: a smooth ramp on one side, broken ledges on the other. | `genitor_iugum_schisti()` |
 | `genitor_lapis` | A block that shows a generated stone texture. | `genitor_lapis()` |
 | `genitor_lectio` | Reads generator parameters from a file, strictly. | `genitor_lectio_parametra(causa, nodus, g, &petitio, dispersiones, fixa, FALSUM)` |
 | `genitor_moles` | Adds the plain block that the two block generators use. | `genitor_moles_addere(s, materia, latitudo, altitudo, crassitudo, tegula)` |
+| `genitor_pinnae_schisti` | Schist fins: thin walls of rock standing in a row. | `genitor_pinnae_schisti()` |
+| `genitor_rupes_schisti` | A schist cliff with fallen slabs at its foot; one setting picks how the sheets lean. | `genitor_rupes_schisti()` |
 | `genitor_saxum` | Granite boulders. | `genitor_saxum()` |
 | `genitor_scaena` | A small test place with generated things standing in it. | `genitor_scaena_struere(&descriptio, piscina)` |
 | `genitor_scaena_plagula` | Reads such a test place from a file. | `genitor_scaena_plagula_legere(&index, textus, piscina, quaesitor, ctx, &plagula)` |
+| `genitor_schistus` | A schist outcrop: thin sheets that all tilt one way. | `genitor_schistus()` |
 | `genitor_scopulus` | Granite outcrops made of separate blocks. | `genitor_scopulus()` |
 | `genitor_tentorium` | Tents in five shapes: ridge, cone, pavilion, market stall, hooped; varied by seed. | `genitor_tentorium_variare(semen, -1, &petitio)` |
 
@@ -596,6 +603,16 @@ Models made by code from a few parameters, a seed and a season.
 | `granitum_campus` | The mineral grains inside the rock, at any point in space. | `granitum_campus_parare(valores, semen, texellum, strata, &campus)` |
 | `granitum_iuncturae` | Where the rock is cracked into blocks. | `granitum_iuncturae_parare(valores, semen, &iuncturae)` |
 | `granitum_superficies` | A granite texture for flat surfaces. | `granitum_superficies_generare(&petitio, piscina, &textura)` |
+
+### `schistus`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `schistus` | The tilt, sheets and cracks that all schist things share. | `schistus_campum_parare(valores, &campus)` |
+| `schistus_moles` | Carves a body of schist out of whole slabs; the caller says where the body is. | `schistus_molem_sculpere(&m, labor, &anguli, &triangula)` |
+| `schistus_petra` | What every schist generator shares: rock axes, gentle waves, and putting the surface on. | `schistus_petram_parare(valores, semen, &petra)` |
+| `schistus_ruina` | A pile of fallen flat slabs at the foot of a wall. | `schistus_ruinam_struere(&ruina, &vestis, structor)` |
+| `schistus_superficies` | The two schist textures: pale sheet faces, dark striped edges. | `schistus_superficies_generare(&petitio, piscina, &textura)` |
 
 ### `solidum`
 

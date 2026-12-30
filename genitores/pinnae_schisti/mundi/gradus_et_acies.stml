@@ -1,0 +1,5 @@
+<mundus titulus="schist fins: stepped on the left, pointed on the right" latus="128" tumuli="0" semen="1" tempus="1">
+  <vacuum x="0" z="26" radius="3"/>
+  <res genitor="pinnae_schisti" x="-18" z="-8" obstaculum="8" forma="1"><par titulus="spatium" valor="5"/><par titulus="inclinatio" valor="80"/><par titulus="acumen" valor="0"/></res>
+  <res genitor="pinnae_schisti" x="18" z="-8" obstaculum="8" forma="1"><par titulus="spatium" valor="5"/><par titulus="inclinatio" valor="80"/><par titulus="acumen" valor="1"/></res>
+</mundus>

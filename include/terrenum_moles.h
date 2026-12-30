@@ -26,6 +26,7 @@
 #include "piscina.h"
 #include "stereometria.h"
 #include "terrenum.h"
+#include "terrenum_petra.h"
 
 nomen structura {
     f32 cella;        /* gradus craticulae, in unitatibus (0.5) */
@@ -45,12 +46,25 @@ nomen structura {
      * vocantis; NIHIL et 0: nullae */
     constans TerrenumApertura* aperturae;
                           i32  aperturarum;
+    /* quae petra ubi sit (terrenum_petra.h); NIHIL: granitum ubique */
+      constans TerrenumPetrae* petrae;
 } TerrenumMolesForma;
+
+/* genera triangulorum */
+#define TERRENUM_MOLES_GRANITUM  ZEPHYRUM
+#define TERRENUM_MOLES_LAMINA    I       /* schistus: planum laminae */
+#define TERRENUM_MOLES_FRACTURA  II      /* schistus: margo fractus */
+#define TERRENUM_MOLES_VENA      III     /* vena graniti in schisto */
+#define TERRENUM_MOLES_CASUS     IV      /* margo tabulae DELAPSAE */
+#define TERRENUM_MOLES_GENERA    V
 
 nomen structura {
     StereometriaVector* anguli;     /* tres per triangulum, in
                                      * coordinatis mundi; normalis
                                      * (b - a) x (c - a) extra */
+                    i8* genera;     /* TERRENUM_MOLES_*, unum per
+                                     * triangulum; NIHIL: granitum
+                                     * omnia (forma sine petris) */
                    i32 triangula;
                    i32 puncta;     /* puncta craticulae laboris */
                    i32 cellulae;   /* cellulae iuncturarum servatae */
