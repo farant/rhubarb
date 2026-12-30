@@ -462,6 +462,10 @@ nomen structura {
                     /* 0 frigida (ut semper) .. 1 circa mare
                      * medium: arbores semper virides pro betulis */
                     f32 calor;
+    /* CLIMA: calor per locum (0 .. 1); ubi datur, pro calore valet.
+     * Vocatio PURA sit, datum non mutetur dum regio vivit */
+    TerrenumFormaAltitudo clima;
+         constans vacuum* climatis_datum;
     /* species arborum: terrenum_speciem_addere sola scribit */
                    i32 specierum;
          TerrenumArbor species[TERRENUM_ARBORES_MAXIMAE];
@@ -687,6 +691,13 @@ terrenum_clivus (
  * punctum */
 f32
 terrenum_situs (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z);
+
+/* calor loci: clima hospitis, fine strepitu flexo, aut calor regionis */
+f32
+terrenum_calor_in (
     constans TerrenumRegio* regio,
                        f32  x,
                        f32  z);

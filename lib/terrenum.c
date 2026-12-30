@@ -1657,6 +1657,9 @@ _arbor_areae (
 #define TOFI_SILVA_TABULAE  -0.45f
 /* quotiens plures plantae vallium in ipso fonte */
 #define UDUM_COPIA           6.0f
+/* finis climatis: unitates quas flectitur, et latitudo flexuum */
+#define CLIMATIS_FLEXUS     70.0f
+#define CLIMATIS_LATITUDO  190.0f
 
 /* locus arboris: quod speciebus de eo sciendum est */
 nomen structura {
@@ -1726,6 +1729,21 @@ _favor_petrae (
     redde favor;
 }
 
+f32
+terrenum_calor_in (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z)
+{
+    si (!regio->clima)
+    {
+        redde regio->calor;
+    }
+    redde regio->clima(regio->climatis_datum, x, z + CLIMATIS_FLEXUS
+        * _undae(x / CLIMATIS_LATITUDO, z / CLIMATIS_LATITUDO,
+            regio->semen + 9100U, II));
+}
+
 /* an species a in loco nascatur, si pars eius 'pars' est
  * (TerrenumSpecies: favor, turma, ora) */
 interior b32
@@ -1775,7 +1793,7 @@ _speciem_eligere (
     per (k = ZEPHYRUM; k < regio->specierum; k++)
     {
         si (   (regio->species[k].ex == arbor
-                || (regio->calor > 0.0f && arbor < regio->specierum
+                || (q->calor > 0.0f && arbor < regio->specierum
                     && regio->species[k].ex_calido == arbor))
             && _species_nascitur(regio, &regio->species[k], q,
                 f->partes[k]))
@@ -1836,7 +1854,7 @@ _tofum_loci_ponere (
 {
     f32 udum;
 
-    q->calor = regio->calor;
+    q->calor = terrenum_calor_in(regio, q->x, q->z);
     si (!regio->tofus.quota || !(tofus > 0.0f))
     {
         redde;

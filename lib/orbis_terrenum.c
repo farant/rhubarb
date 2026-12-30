@@ -263,3 +263,57 @@ orbis_terrenum_plagam_quaerere (
     }
     redde optima;
 }
+
+/* quantum altitudo in clima insulae plus valet quam in orbe: montes
+ * insulae humiles sunt, sed frigidi esse debent */
+#define CLIMATIS_ALTITUDO  1.6f
+/* colles usque ad hoc supra mare aeque calidi sunt ac litus */
+#define CLIMATIS_COLLES    30.0f
+/* calor crudus inter quos silva frigida in calidam transit */
+#define CLIMATIS_IMUM      0.42f
+#define CLIMATIS_SUMMUM    0.58f
+
+vacuum
+orbis_terrenum_clima_dare (
+    constans OrbisTerrenum* o,
+      constans OrbisMundus* mundus,
+                       f32  quota,
+                OrbisClima* clima,
+             TerrenumRegio* regio)
+{
+    si (!o || !mundus || !clima || !regio)
+    {
+        redde;
+    }
+    clima->aqua         = o->aqua;
+    clima->semilatus    = 0.5f * (f32)ORBIS_CELLA
+        * (f32)mundus->formula.insulae_latus;
+    clima->quota        = quota;
+    clima->altitudinis  = (f32)mundus->formula.altitudinis_unitates
+        / CLIMATIS_ALTITUDO;
+    regio->clima           = orbis_terrenum_calor;
+    regio->climatis_datum  = clima;
+}
+
+f32
+orbis_terrenum_calor (
+    constans vacuum* datum,
+                f32  x,
+                f32  z)
+{
+    constans OrbisClima* c = (constans OrbisClima*)datum;
+                    f32  solum;
+                    f32  t;
+
+    si (!(c->quota > 0.0f) || !(c->semilatus > 0.0f))
+    {
+        redde 0.0f;
+    }
+    t      = 2.0f * c->quota - 0.5f + 0.5f * z / c->semilatus;
+    t      = t > 1.0f ? 1.0f : t;
+    solum  = orbis_aquae_solum_in(c->aqua, x, z) - CLIMATIS_COLLES;
+    t     -= (solum > 0.0f ? solum : 0.0f) / c->altitudinis;
+    t      = (t - CLIMATIS_IMUM) / (CLIMATIS_SUMMUM - CLIMATIS_IMUM);
+    t      = t < 0.0f ? 0.0f : (t > 1.0f ? 1.0f : t);
+    redde t * t * (3.0f - 2.0f * t);
+}

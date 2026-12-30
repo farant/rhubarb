@@ -264,7 +264,51 @@ _sectio_vitia (
         NIHIL, NIHIL));
 }
 
+interior vacuum
+_sectio_clima (
+    CredoContextus* c)
+{
+      OrbisMundus mundus = orbis_mundus(VII);
+    TerrenumRegio regio  = terrenum_regio(VII,
+        TERRENUM_PLAGA_PINETUM);
+    OrbisTerrenum* o;
+       OrbisClima clima;
+              f32 ora;
+              s32 k;
+
+    CREDO_GRADUS ("clima: sine eo frigida ubique");
+    mundus.formula.insulae_latus = LATUS_INSULAE;
+    o = orbis_terrenum_parare(c->piscina, &mundus, LATUS_INSULAE,
+        &regio, NIHIL);
+    CREDO_NECESSE (o != NIHIL);
+    ora = 0.5f * (f32)LATUS_INSULAE * (f32)ORBIS_CELLA;
+    CREDO_VERUM (regio.clima == NIHIL);
+    CREDO_VERUM (terrenum_calor_in(&regio, 0.0f, ora) == 0.0f);
+
+    CREDO_GRADUS ("clima dimidium: septentrio frigidum, ora australis"
+        " calida, calor numquam extra 0 .. 1");
+    orbis_terrenum_clima_dare(o, &mundus, 0.5f, &clima, &regio);
+    CREDO_VERUM (orbis_terrenum_calor(&clima, 0.0f, -ora) == 0.0f);
+    CREDO_VERUM (orbis_terrenum_calor(&clima, 0.0f, ora) == 1.0f);
+    per (k = -X; k <= X; k++)
+    {
+        f32 t = terrenum_calor_in(&regio, 13.0f * (f32)k,
+            ora * (f32)k * 0.1f);
+
+        CREDO_VERUM (t >= 0.0f && t <= 1.0f);
+    }
+
+    CREDO_GRADUS ("altum frigidius quam idem locus sine monte");
+    clima.altitudinis = 1.0f;
+    CREDO_VERUM (orbis_aquae_solum_in(o->aqua, 0.0f, 0.0f) > 32.0f);
+    clima.quota = 1.0f;
+    CREDO_VERUM (orbis_terrenum_calor(&clima, 0.0f, 0.0f) == 0.0f);
+    clima.quota = 0.0f;
+    CREDO_VERUM (orbis_terrenum_calor(&clima, 0.0f, ora) == 0.0f);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
+    { "clima", _sectio_clima, NIHIL, NIHIL, NIHIL, NIHIL },
     { "iuncturam", _sectio_iunctura, NIHIL, NIHIL, NIHIL, NIHIL },
     { "flumina", _sectio_flumina, NIHIL, NIHIL, NIHIL, NIHIL },
     { "plagas", _sectio_plagae, NIHIL, NIHIL, NIHIL, NIHIL },

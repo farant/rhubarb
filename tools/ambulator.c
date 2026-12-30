@@ -12,7 +12,9 @@
  *             [-terrenum SEMEN [-plaga P] [-radius N]
  *              [-initium-x X] [-initium-z Z] [-vestita]
  *              [-schistus 0..100] [-tofus 0..100]
- *              [-calor 0..100: arbores circa mare medium]
+ *              [-calor 0..100: arbores circa mare
+ *               medium; cum -orbis finis per insulam it, 50 per
+ *               medium, meridies calida]
  *              [-locus-tofi vallis|lingua|mons|cava]
  *              [-operarii N] [-oves N] [-acies N] [-acies-vis N]
  *              [-pulvis 0|1]
@@ -723,6 +725,7 @@ nomen structura {
        * -orbis sola. Textura librarum pictori semel fit */
       constans OrbisLibra* orbis_libra;      /* aut NIHIL */
    constans OrbisTerrenum* orbis;            /* aut NIHIL */
+                OrbisClima clima;            /* -calor N in insula */
              PictrixCopia  fluminum_vertices;
              PictrixCopia  fluminum_indices;
                       i32  fluminum_indicum;
@@ -4678,6 +4681,15 @@ _terrenum_parare (
     regio.sine_plano_aquae        = VERUM;
     regio.calor = (f32)optiones->calor * 0.01f;
     cursus->calor = regio.calor;
+    si (cursus->orbis && optiones->calor > ZEPHYRUM)
+    {
+        /* insula: calor per locum, meridies calida */
+        OrbisMundus mundus = orbis_mundus(optiones->terrenum);
+
+        mundus.formula.insulae_latus = (s32)optiones->orbis;
+        orbis_terrenum_clima_dare(cursus->orbis, &mundus,
+            cursus->calor, &cursus->clima, &regio);
+    }
     /* petra ante tesseras primas: plantas quoque regit */
     si (optiones->schistus > ZEPHYRUM)
     {

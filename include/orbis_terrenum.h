@@ -70,4 +70,33 @@ orbis_terrenum_plagam_quaerere (
                        f32* x,
                        f32* z);
 
+/* CLIMA insulae: meridies (z plus) calida, septentrio frigidum, et
+ * altum frigidius, ut calor orbis ipse (OrbisFormula). Insula tam
+ * parva est ut latitudo vera nihil mutet: hic ergo tota a frigido ad
+ * calidum transit. */
+nomen structura {
+    constans OrbisAqua* aqua;
+                   f32  semilatus;   /* unitates a medio ad oram */
+                   f32  quota;       /* 0 frigida tota; 0.5 finis per
+                                      * medium; I tota praeter montes */
+                   f32  altitudinis; /* tot unitates calorem totum
+                                      * tollunt */
+} OrbisClima;
+
+/* clima regioni dare. 'clima' vivat quamdiu regio et transcripta. */
+vacuum
+orbis_terrenum_clima_dare (
+    constans OrbisTerrenum* o,
+      constans OrbisMundus* mundus,
+                       f32  quota,
+                OrbisClima* clima,
+             TerrenumRegio* regio);
+
+/* calor 0 .. 1 in puncto; datum: OrbisClima */
+f32
+orbis_terrenum_calor (
+    constans vacuum* datum,
+                f32  x,
+                f32  z);
+
 #endif /* ORBIS_TERRENUM_H */
