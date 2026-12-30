@@ -1,0 +1,261 @@
+/* ambulator_aliger.c - vide ambulator_aliger.h */
+
+#include "ambulator_aliger.h"
+
+#include <string.h>
+
+#define AURAE_MORA        0.42f
+#define AURAE_CELERITAS   19.0f     /* ab hac aura sibilat */
+#define TACTUS_PLENUS     8.0f
+
+hic_manens constans structura {
+     constans character* titulus;
+                    f32  lucrum;
+       SonitusParametra  p;
+} SONI[AMBULATOR_ALIGERI_SONI] = {
+    { "aliger_ala", 0.40f, { 4.0f, 0.05f, 0.07f, 0.2f, 0.20f, 330.0f,
+        -2.2f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.5f, 0.0f, 900.0f, 0.0f,
+        0.0f, 0.0f, 0.80f, 0.15f } },
+    { "aliger_surgit", 0.45f, { 4.0f, 0.06f, 0.16f, 0.3f, 0.45f,
+        260.0f, 1.8f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.5f, 0.0f, 1000.0f,
+        0.0f, 0.0f, 0.0f, 0.80f, 0.12f } },
+    { "aliger_tangit", 0.60f, { 4.0f, 0.001f, 0.05f, 0.8f, 0.22f,
+        200.0f, -3.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.5f, 0.0f,
+        650.0f, 0.0f, 0.0f, 0.0f, 0.85f, 0.1f } },
+    { "aliger_pulsus", 0.70f, { 4.0f, 0.001f, 0.06f, 0.9f, 0.25f,
+        260.0f, -3.5f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.5f, 0.0f,
+        1100.0f, 0.0f, 0.0f, 0.0f, 0.90f, 0.1f } },
+    { "aliger_aura", 0.22f, { 4.0f, 0.22f, 0.15f, 0.0f, 0.40f, 420.0f,
+        0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.5f, 0.0f, 1300.0f, 260.0f,
+        0.0f, 0.0f, 0.70f, 0.25f } }
+};
+
+/* extra tabulam gressus: generator ipse */
+interior b32
+_procul (
+    vacuum* datum,
+       f32  x,
+       f32  z,
+       f32* y,
+       b32* aqua)
+{
+    constans AmbulatorAliger* a = (constans AmbulatorAliger*)datum;
+                         f32  libra;
+
+    si (!a->regio)
+    {
+        redde FALSUM;
+    }
+    *y     = terrenum_altitudo(a->regio, x, z);
+    libra  = terrenum_aqua_loci(a->regio, x, z);
+    *aqua  = libra > *y;
+    si (*aqua)
+    {
+        *y = libra;
+    }
+    redde VERUM;
+}
+
+interior vacuum
+_sonare (
+    constans AmbulatorAliger* a,
+       AmbulatorAligeriSonus  sonus,
+                         f32  lucrum)
+{
+    si (a->ambiens)
+    {
+        (vacuum)sonus_brevis_sonare(a->ambiens, &a->soni[sonus],
+            SONI[sonus].lucrum * lucrum, 0.0f);
+    }
+}
+
+interior vacuum
+_sonos_curare (
+    AmbulatorAliger* a,
+                f32  secundae)
+{
+    constans Aliger* m = &a->lusor.machina;
+                f32  vis;
+
+    si (!a->lusor.vehitur)
+    {
+        redde;
+    }
+    si (m->pulsat)
+    {
+        _sonare(a, AMBULATOR_ALIGERI_ALA, m->volat ? 1.0f : 0.6f);
+    }
+    si (m->emissa)
+    {
+        _sonare(a, AMBULATOR_ALIGERI_SURGIT, 1.0f);
+    }
+    si (m->descendit)
+    {
+        vis = m->descensus_vis / TACTUS_PLENUS;
+        _sonare(a, AMBULATOR_ALIGERI_TANGIT, 0.35f + 0.65f
+            * (vis > 1.0f ? 1.0f : vis));
+    }
+    si (m->repulsa)
+    {
+        _sonare(a, AMBULATOR_ALIGERI_PULSUS, 1.0f);
+    }
+    a->aurae_mora -= secundae;
+    si (m->volat && a->aurae_mora <= 0.0f
+        && m->celeritas > AURAE_CELERITAS)
+    {
+        vis = (m->celeritas - AURAE_CELERITAS) / 16.0f;
+        a->aurae_mora = AURAE_MORA;
+        _sonare(a, AMBULATOR_ALIGERI_AURA, 0.25f + (vis > 1.0f ? 1.0f
+            : vis));
+    }
+}
+
+b32
+ambulator_aligerum_initiare (
+           AmbulatorAliger* a,
+                   Piscina* piscina,
+    constans TerrenumRegio* regio,
+           constans Statua* statua,
+           constans chorda* tituli)
+{
+    memset(a, ZEPHYRUM, magnitudo(*a));
+    aliger_lusor_initiare(&a->lusor, NIHIL);
+    a->regio               = regio;
+    a->lusor.procul        = _procul;
+    a->lusor.procul_datum  = a;
+    a->statua    = aliger_statuam_creare(piscina, statua, tituli);
+    a->positura  = sessor_posituram_creare(piscina);
+    redde a->statua != NIHIL;
+}
+
+vacuum
+ambulator_aligerum_sonare (
+    AmbulatorAliger* a,
+       SonusAmbiens* ambiens)
+{
+    i32 k;
+
+    a->ambiens = ambiens;
+    per (k = ZEPHYRUM; k < AMBULATOR_ALIGERI_SONI; k++)
+    {
+        (vacuum)sonus_brevis_parare(ambiens, SONI[k].titulus,
+            &SONI[k].p, (i64)(k + CD), &a->soni[k]);
+    }
+}
+
+b32
+ambulator_aliger_propinquus (
+    constans AmbulatorAliger* a,
+        constans MundusLusor* lusor)
+{
+    redde a->lusor.vehitur || aliger_lusor_prope(&a->lusor, lusor);
+}
+
+vacuum
+ambulator_aligerum_premere (
+    AmbulatorAliger* a,
+        MundusLusor* lusor)
+{
+    si (!a->statua)
+    {
+        redde;
+    }
+    si (a->lusor.vehitur)
+    {
+        aliger_lusor_descendere(&a->lusor);
+        redde;
+    }
+    si (aliger_lusor_prope(&a->lusor, lusor))
+    {
+        (vacuum)aliger_lusor_ascendere(&a->lusor, lusor);
+        redde;
+    }
+    (vacuum)aliger_lusor_evocare(&a->lusor, lusor);
+}
+
+vacuum
+ambulator_aligerum_personae (
+    AmbulatorAliger* a,
+    constans Statua* persona,
+    constans chorda* tituli,
+                i32  generatio)
+{
+    si (   !a->positura || (persona == a->persona
+               && generatio == a->generatio))
+    {
+        redde;
+    }
+    a->persona    = persona;
+    a->generatio  = generatio;
+    (vacuum)sessor_posituram_personae(a->positura, persona, tituli);
+}
+
+b32
+ambulator_aliger_tenet (
+    constans AmbulatorAliger* a)
+{
+    redde a->lusor.vehitur;
+}
+
+vacuum
+ambulator_aligerum_purgare (
+    AmbulatorAliger* a,
+        MundusLusor* lusor)
+{
+    si (a->lusor.vehitur)
+    {
+        aliger_lusor_purgare(&a->lusor, lusor);
+    }
+}
+
+b32
+ambulator_aligerum_curare (
+              AmbulatorAliger* a,
+                  MundusLusor* lusor,
+    constans AligerLusorMores* mores,
+                          f32  secundae)
+{
+    b32 agitur;
+
+    si (!a->statua)
+    {
+        redde FALSUM;
+    }
+    a->lusor.mores  = *mores;
+    agitur          = aliger_lusor_curare(&a->lusor, lusor, secundae);
+    _sonos_curare(a, secundae);
+    aliger_statuam_gradui(a->statua, &a->lusor.machina, secundae);
+    redde agitur;
+}
+
+vacuum
+ambulator_aligerum_locare (
+    AmbulatorAliger* a,
+     StatuaLocatae* index)
+{
+    StatuaLocata l;
+
+    si (!a->statua || !a->lusor.adest)
+    {
+        redde;
+    }
+    aliger_statuam_locare(a->statua, &a->lusor.machina, a->lusor.libra,
+        &l);
+    (vacuum)statua_locatae_seriem_addere(index, &l, I);
+}
+
+vacuum
+ambulator_aligeri_personam (
+    AmbulatorAliger* a,
+                f32  facies,
+       StatuaLocata* locata)
+{
+    SessorSedes sedes;
+
+    si (!a->statua || !a->positura || !a->lusor.vehitur)
+    {
+        redde;
+    }
+    aliger_statuae_sedes(a->statua, &sedes);
+    sessor_posituram_locare(a->positura, &sedes, facies, locata);
+}

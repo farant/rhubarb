@@ -101,6 +101,9 @@
     <familia titulus="unda" utitur="mundus"
              descriptio="persona in unda terrae vehitur"
              moduli="unda_lusor unda_lusor_constitutio unda_pictura unda_positura"/>
+    <familia titulus="aliger" utitur="mundus"
+             descriptio="persona machina alata pedibus acta volat"
+             moduli="aliger aliger_constitutio aliger_lusor aliger_statua sessor_positura"/>
     <familia titulus="orbis" moduli="orbis orbis_alveus orbis_flumen orbis_taenia" utitur="fixus"
              descriptio="strata lata mundi generati (project-specs/orbis-spec.md): elevatio, terra et mare, altitudo lata"/>
     <familia titulus="terrenum"
@@ -274,7 +277,7 @@
              moduli="ambulator ambulator_antra ambulator_artes ambulator_asseclae ambulator_castella ambulator_castra ambulator_constitutio ambulator_corvi ambulator_silva
                      ambulator_defectus ambulator_electio ambulator_electio_scaena
                      ambulator_iussum ambulator_officina ambulator_servata
-                     ambulator_gigas ambulator_hypogeum ambulator_pugna ambulator_unda
+                     ambulator_gigas ambulator_hypogeum ambulator_pugna ambulator_unda ambulator_aliger
                      ambulator_pugna_pictura ambulator_pugna_sonus ambulator_praeda
                      ambulator_visor ambulator_visor_pictura
                      genitor_index genitor_tabella"
