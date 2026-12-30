@@ -137,3 +137,9 @@ thin walls, a door and two windows. It stands and falls by the same rules.
 Only straight lintels exist, so there is no setting for arches. The bond
 (half a stone's shift) stays inside: `MuriLocus.sub` is the only place
 that would have to know another one.
+
+Seen in pictures of that house: openings take away whole stones, so their
+sides are toothed by half a stone, as at the castle gate. In a wall of
+1.2 unit stones a door two units wide looks ragged, and the clear width
+can be one stone less than asked for. Straight sides need cut half stones
+at the opening (cells, support and model); not built.

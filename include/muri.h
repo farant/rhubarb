@@ -110,7 +110,9 @@ nomen structura {
 } MuriVertex;
 
 /* apertura in cursu recto: fenestra aut ostium. Limen superum
- * bibliotheca ipsa ponit */
+ * bibliotheca ipsa ponit. Lapides integri tolluntur, non secantur:
+ * latera dentata sunt, et spatium liberum usque ad cellulam unam
+ * angustius esse potest quam II * latitudo */
 nomen structura {
     s32 cursus;         /* index anguli unde cursus incipit */
     f64 s;              /* medium: distantia ab eo angulo */
