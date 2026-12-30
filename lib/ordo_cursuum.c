@@ -953,3 +953,92 @@ ordo_exitum_legere (
     *causa_out = _campum_legere(t, "causa", piscina);
     redde VERUM;
 }
+
+/* ---- ludus apertus ---- */
+
+OrdoLudus
+ordo_ludum_promovere (
+      constans OrdoLudus* prior,
+                     b32  apertus,
+                     b32  in_fronte,
+      constans character* programma,
+                     s64  nunc,
+                     s64  oblitus)
+{
+    OrdoLudus novus;
+          b32 oblitus_erat;
+          b32 lacuna;
+
+    memset(&novus, ZEPHYRUM, magnitudo(novus));
+    novus.visum      = nunc;
+    novus.programma  = "";
+    si (!apertus)
+    {
+        redde novus;
+    }
+    lacuna        = nunc < prior->visum
+        || nunc - prior->visum > ORDO_LUDUS_LACUNA_S;
+    oblitus_erat  = prior->apertus
+        && prior->visum - prior->fronte >= oblitus;
+    novus.apertus    = VERUM;
+    novus.programma  = programma;
+    novus.ab         = prior->apertus ? prior->ab : nunc;
+    novus.fronte     = (   in_fronte || !prior->apertus
+                        || (lacuna && !oblitus_erat))
+        ? nunc : prior->fronte;
+    redde novus;
+}
+
+b32
+ordo_ludus_tenet (
+    constans OrdoLudus* ludus,
+                   s64  nunc,
+                   s64  oblitus)
+{
+    redde ludus->apertus && nunc - ludus->fronte < oblitus;
+}
+
+vacuum
+ordo_ludum_legere (
+    constans character* sedes,
+             OrdoLudus* ludus,
+               Piscina* piscina)
+{
+    constans character* t = _plagulam_legere(
+        _iungere(sedes, "/ludus", "", piscina), piscina);
+
+    ludus->apertus    = _campum_legere(t, "apertus", piscina)[0] == '1';
+    ludus->ab         = _numerum_legere(
+        _campum_legere(t, "ab", piscina));
+    ludus->fronte     = _numerum_legere(
+        _campum_legere(t, "fronte", piscina));
+    ludus->visum      = _numerum_legere(
+        _campum_legere(t, "visum", piscina));
+    ludus->programma  = _campum_legere(t, "programma", piscina);
+}
+
+b32
+ordo_ludum_scribere (
+    constans character* sedes,
+    constans OrdoLudus* ludus,
+               Piscina* piscina)
+{
+    character* t = (character*)piscina_allocare(piscina,
+        strlen(ludus->programma) + CC);
+
+    sprintf(t, "apertus=%d\nab=%lld\nfronte=%lld\nvisum=%lld\n"
+        "programma=%s\n", (integer)ludus->apertus, ludus->ab,
+        ludus->fronte, ludus->visum,
+        _versum_facere(ludus->programma, piscina));
+    redde ordo_plagulam_scribere(
+        _iungere(sedes, "/ludus", "", piscina), t, piscina);
+}
+
+b32
+ordo_ludus_observatur (
+    constans character* sedes,
+               Piscina* piscina)
+{
+    redde filum_existit(
+        _iungere(sedes, "/ludus.observa", "", piscina));
+}
