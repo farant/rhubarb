@@ -1,6 +1,7 @@
 /* muri_statua.c - murum dirutum in statuam vertere: vide
  * muri_statua.h */
 #include "muri_statua.h"
+#include "muri_arcus.h"
 #include "fixus.h"
 #include "stereometria.h"
 #include <math.h>
@@ -305,7 +306,8 @@ muri_statua_materias_parare (
         {
             redde FALSUM;
         }
-        materiae->texturae = VERUM;
+        materiae->texturae  = VERUM;
+        materiae->lapides   = texturae->lapides;
     }
     per (genus = ZEPHYRUM; genus < MURI_STATUA_GENERA; genus++)
     {
@@ -397,6 +399,52 @@ muri_statua_materias_parare (
         materiae->cacumen = _materia(structor, rudis, mixtus, 0.95);
     }
     redde materiae->cacumen >= ZEPHYRUM;
+}
+
+b32
+muri_statua_cuneos_parare (
+              StatuaStructor* structor,
+        constans MuriColores* colores,
+        constans MuriMateria* texturae,
+                         f64  iunctura,
+          MuriStatuaMateriae* materiae)
+{
+    hic_manens constans f64 UMBRAE[III]  = { 0.88, 1.0, 1.1 };
+                        f64 angulus[III];
+                        s32 lapis = -I;
+                        s32 u;
+
+    si (   !structor || !materiae || !(iunctura >= 0.0)
+        || iunctura > 0.5 || !muri_statua_colores_valent(colores))
+    {
+        redde FALSUM;
+    }
+    _colorem_lapidis(colores, texturae, colores->angulus, angulus);
+    si (texturae)
+    {
+        statua_structor_texturas_alienas(structor, VERUM);
+        lapis = _exemplar(structor, &texturae->lapis);
+        statua_structor_texturas_alienas(structor, FALSUM);
+        si (   lapis < ZEPHYRUM || !statua_structor_materiam_proicere(
+                structor, lapis, MURI_MATERIA_LAPIDIS_TEGULA))
+        {
+            redde FALSUM;
+        }
+    }
+    per (u = ZEPHYRUM; u < III; u++)
+    {
+        materiae->cunei[u] = _materia(structor, lapis, angulus,
+            UMBRAE[u]);
+        si (materiae->cunei[u] < ZEPHYRUM)
+        {
+            redde FALSUM;
+        }
+    }
+    materiae->iuncturae     = _materia(structor, -I, angulus,
+        0.3);
+    materiae->iunctura      = iunctura;
+    materiae->cunei_parati  = materiae->iuncturae >= ZEPHYRUM;
+    redde materiae->cunei_parati;
 }
 
 b32
@@ -714,6 +762,27 @@ _in_via_tota (
         z + n_z * q * g->crassitudo);
 }
 
+/* stetne lapis in medio cellulae? Cum arcubus: lapis qui punctum
+ * medium re vera tenet, aut cuneus, aut nihil */
+interior b32
+_stat_procul (
+    constans Murus* m,
+               s32  h,
+               s32  k,
+               s32  d)
+{
+    s32 c;
+
+    si (!m->sectiones)
+    {
+        redde _solida(m, h, k, d);
+    }
+    c = muri_dominus(m, ((f64)k + 0.5) * m->passus,
+        ((f64)(m->basis + h) + 0.5) * m->ordo_altitudo, d);
+    redde c >= ZEPHYRUM && (m->status[c] == MURI_STANS
+        || m->status[c] == MURI_SEPULTA);
+}
+
 /* SPATIA stantia loci k: series cellularum continuarum [imum,
  * summum), ab imo. Spatium totum sub humo (sepultum) omittitur;
  * plura quam SPATIA_LONGINQUA in ultimum iunguntur. Redde: numerus */
@@ -737,7 +806,7 @@ _columnae_spatia (
 
         per (d = ZEPHYRUM; h < m->ordines && d < MURI_STRATA; d++)
         {
-            si (_solida(m, h, k, d))
+            si (_stat_procul(m, h, k, d))
             {
                 stat = VERUM;
                 frange;
@@ -854,8 +923,10 @@ muri_statua_murum_longinquum_addere (
         {
                 b32 pes = initia[q] <= p->humus + I;
                 f64 y0  = (f64)(m->basis + initia[q])
+                    * m->ordo_altitudo
                     - (pes ? MERSIO_LONGINQUA : 0.0);
-                f64 y1 = (f64)(m->basis + summa[q]);
+                f64 y1 = (f64)(m->basis + summa[q])
+                    * m->ordo_altitudo;
             Punctum o0 = _in_via_tota(m, s0, 0.0, y0);
             Punctum o1 = _in_via_tota(m, s1, 0.0, y0);
             Punctum i0 = _in_via_tota(m, s0, 1.0, y0);
@@ -905,7 +976,8 @@ _humus_patet (
     s32 gradus;
     s32 d;
 
-    per (gradus = ZEPHYRUM; gradus < III; gradus++)
+    per (gradus = ZEPHYRUM; (f64)gradus * m->ordo_altitudo < 3.0;
+         gradus++)
     {
         s32 h = m->locus[ZEPHYRUM][k].humus + gradus;
 
@@ -989,6 +1061,376 @@ _demissa (
     redde FALSUM;
 }
 
+
+/* ==================================================
+ * Lapides secti et cunei (muri_arcus.h)
+ * ================================================== */
+
+/* s et y in coordinatas texturae */
+nomen structura {
+    f64 u;
+    f64 u_s;
+    f64 v;
+    f64 v_y;
+} Tegula;
+
+/* lapis qui trans latus i partis iacet in strato d: stat ille et
+ * latus totum tegit? */
+interior b32
+_latus_tectum (
+       constans Murus* m,
+    constans MuriPars* p,
+                  s32  i,
+                  s32  d)
+{
+    s32 j    = (i + I) % p->vertices;
+    f64 d_s  = p->s[j] - p->s[i];
+    f64 d_y  = p->y[j] - p->y[i];
+    f64 l    = sqrt(d_s * d_s + d_y * d_y);
+    s32 c;
+    s32 locus;
+
+    si (p->latera[i] == MURI_LATUS_INTERNUM || l < 1e-6)
+    {
+        redde VERUM;
+    }
+    si (p->latera[i] == MURI_LATUS_APERTURAE)
+    {
+        redde FALSUM;
+    }
+    /* contra horologium: foras est (d_y, -d_s) */
+    c = muri_dominus(m, (p->s[i] + p->s[j]) * 0.5 + d_y / l * 0.01,
+        (p->y[i] + p->y[j]) * 0.5 - d_s / l * 0.01, d);
+    si (   c < ZEPHYRUM || (m->status[c] != MURI_STANS
+            && m->status[c] != MURI_SEPULTA))
+    {
+        redde FALSUM;
+    }
+    locus = c / MURI_STRATA;
+    si (locus >= m->ordines * m->loci)
+    {
+        redde VERUM;
+    }
+    redde !_demissa(m, locus / m->loci, locus % m->loci, d);
+}
+
+/* polygonum partis in facie strati, 'intro' unitates a facie */
+interior vacuum
+_faciem_partis (
+            StatuaStructor* s,
+                       s32  materia,
+            constans Murus* m,
+    constans MuriSegmentum* g,
+         constans MuriPars* p,
+           constans Tegula* tegula,
+                       s32  linea,
+                       f64  intro,
+                   Punctum  medium)
+{
+    Punctum puncta[MURI_PARS_VERTICES];
+        f32 tabula[VI];
+        s32 i;
+        s32 j;
+
+    per (i = ZEPHYRUM; i < p->vertices; i++)
+    {
+        puncta[i]    = _in_muro(m, g, p->s[i] - g->s0, linea, p->y[i]);
+        puncta[i].x  -= g->d_z * intro;
+        puncta[i].z  += g->d_x * intro;
+    }
+    per (i = I; i + I < p->vertices; i++)
+    {
+        si (tegula)
+        {
+            per (j = ZEPHYRUM; j < III; j++)
+            {
+                s32 q = j == ZEPHYRUM ? ZEPHYRUM : i + j - I;
+
+                tabula[j * II]      = (f32)(tegula->u
+                    + tegula->u_s * p->s[q]);
+                tabula[j * II + I]  = (f32)(tegula->v
+                    + tegula->v_y * p->y[q]);
+            }
+        }
+        statua_structor_triangulum(s, materia,
+            _vector(puncta[ZEPHYRUM]), _vector(puncta[i]),
+            _vector(puncta[i + I]), _vector(medium),
+            tegula ? tabula : NIHIL);
+    }
+}
+
+/* pars una: frons, tergum, latera quae patent */
+interior vacuum
+_partem_addere (
+                     StatuaStructor* s,
+        constans MuriStatuaMateriae* materiae,
+                     constans Murus* m,
+                  constans MuriPars* p,
+                                s32  d,
+                                b32  ante,
+                                b32  post,
+                                s32  materia,
+                                s32  rudis,
+                    constans Tegula* tegula,
+                                b32  cuneus,
+                    MuriStatuaSumma* summa)
+{
+    constans MuriSegmentum* g   = &m->via->segmenta[m->via->numerus
+        - I];
+                  MuriPars minor;
+                    Tegula altera;
+                   Punctum medium;
+                       f64 s_medium  = 0.0;
+                       f64 y_medium  = 0.0;
+                       f64 margo     = materiae->iunctura * 0.5;
+                       s32 i;
+                       s32 facies;
+
+    per (i = ZEPHYRUM; i < p->vertices; i++)
+    {
+        s_medium += p->s[i] / (f64)p->vertices;
+        y_medium += p->y[i] / (f64)p->vertices;
+    }
+    per (i = ZEPHYRUM; i < m->via->numerus; i++)
+    {
+        si (s_medium < m->via->segmenta[i].s1)
+        {
+            g = &m->via->segmenta[i];
+            frange;
+        }
+    }
+    medium = _in_muro(m, g, s_medium - g->s0, d, y_medium);
+    {
+        f64 intro = (_altum(g, d + I) - _altum(g, d)) * 0.5;
+
+        medium.x -= g->d_z * intro;
+        medium.z += g->d_x * intro;
+    }
+    altera.u    = 0.0;
+    altera.u_s  = 1.0 / MURI_MATERIA_TEGULA;
+    altera.v    = 0.0;
+    altera.v_y  = 1.0 / MURI_MATERIA_TEGULA;
+    si (!materiae->texturae)
+    {
+        tegula = NIHIL;
+    }
+    per (facies = ZEPHYRUM; facies < II; facies++)
+    {
+        s32 linea   = d + facies;
+        b32 extima  = facies ? d == II : d == ZEPHYRUM;
+        f64 intro   = facies ? -margo : margo;
+
+        si (facies ? !post : !ante)
+        {
+            perge;
+        }
+        si (   cuneus && extima && margo > 0.0
+            && muri_partem_contrahere(p, margo, &minor))
+        {
+            /* margo declivis calcem ostendit */
+            _faciem_partis(s, materia, m, g, &minor, tegula, linea, 0.0,
+                medium);
+            per (i = ZEPHYRUM; i < p->vertices; i++)
+            {
+                      s32 j = (i + I) % p->vertices;
+                  Punctum a = _in_muro(m, g, p->s[i] - g->s0, linea,
+                      p->y[i]);
+                  Punctum b = _in_muro(m, g, p->s[j] - g->s0, linea,
+                      p->y[j]);
+
+                a.x -= g->d_z * intro;
+                a.z += g->d_x * intro;
+                b.x -= g->d_z * intro;
+                b.z += g->d_x * intro;
+                _quadratum(s, materiae->iuncturae, a, b,
+                    _in_muro(m, g, minor.s[j] - g->s0, linea,
+                        minor.y[j]),
+                    _in_muro(m, g, minor.s[i] - g->s0, linea,
+                        minor.y[i]), medium, NIHIL);
+                summa->facies++;
+            }
+        }
+        alioquin
+        {
+            _faciem_partis(s, extima ? materia : rudis, m, g, p,
+                extima || !tegula ? tegula : &altera, linea, 0.0,
+                medium);
+        }
+        summa->facies++;
+    }
+    per (i = ZEPHYRUM; i < p->vertices; i++)
+    {
+        s32 j = (i + I) % p->vertices;
+        f32 tabula[VIII];
+        b32 minuta;
+        f64 longe;
+        f64 e0 = _altum(g, d) / MURI_MATERIA_TEGULA;
+        f64 e1 = _altum(g, d + I) / MURI_MATERIA_TEGULA;
+
+        si (_latus_tectum(m, p, i, d))
+        {
+            perge;
+        }
+        longe = sqrt((p->s[j] - p->s[i]) * (p->s[j] - p->s[i])
+            + (p->y[j] - p->y[i]) * (p->y[j] - p->y[i]))
+            / MURI_MATERIA_TEGULA;
+        minuta = materiae->lapides && !materiae->gressus && !cuneus;
+        si (minuta)
+        {
+            /* latus aperturae: lapis caesus, non caementa */
+            f64 u = 0.4 / (f64)materiae->lapides;
+            f64 v = 0.4 / (f64)MURI_MATERIA_ORDINES;
+
+            _coordinatae(tabula, u, v, u + longe * 0.1, v,
+                u + longe * 0.1, v + (e1 - e0) * 0.1, u,
+                v + (e1 - e0) * 0.1);
+        }
+        alioquin
+        {
+            _coordinatae(tabula, 0.0, e0, longe, e0, longe, e1, 0.0,
+                e1);
+        }
+        _quadratum(s, cuneus || minuta ? materia : rudis,
+            _in_muro(m, g, p->s[i] - g->s0, d, p->y[i]),
+            _in_muro(m, g, p->s[j] - g->s0, d, p->y[j]),
+            _in_muro(m, g, p->s[j] - g->s0, d + I, p->y[j]),
+            _in_muro(m, g, p->s[i] - g->s0, d + I, p->y[i]), medium,
+            materiae->texturae ? tabula : NIHIL);
+        summa->facies++;
+    }
+}
+
+/* cellula ordinis ad arcum aut ad finem rectum secta: summum eius
+ * planum manet etiam ubi fractum est */
+interior vacuum
+_sectum_addere (
+                     StatuaStructor* s,
+        constans MuriStatuaMateriae* materiae,
+                     constans Murus* m,
+                                s32  h,
+                                s32  k,
+                                s32  d,
+                    MuriStatuaSumma* summa)
+{
+      constans MuriSectio* q     = &m->sectiones[h * m->loci + k];
+                 MuriPars  partes[MURI_PARTES_MAXIMAE];
+                   Tegula  tegula;
+                      s32  c      = muri_cellula(m, h, k, d);
+                      s32  genus  = m->genera[c];
+                      f64  y0     = (f64)(m->basis + h)
+                          * m->ordo_altitudo;
+                      f64 latus  = MURI_MATERIA_TEGULA
+                          * m->ordo_altitudo;
+                      s32 umbra  = I
+                          + (s32)(_unitas(c, I, V) * 3.0);
+                      s32 n;
+                      s32 i;
+
+    n = muri_lapidis_partes(m, c, partes, MURI_PARTES_MAXIMAE);
+    si (materiae->gressus)
+    {
+        /* tabula gressus: summa sola quae patent */
+        si (_humus_patet(m, k))
+        {
+            redde;
+        }
+        per (i = ZEPHYRUM; i < n; i++)
+        {
+            s32 j;
+
+            per (j = ZEPHYRUM; j < partes[i].vertices; j++)
+            {
+                partes[i].latera[j] = (i8)(
+                    partes[i].latera[j] == MURI_LATUS_SUMMUM
+                    ? MURI_LATUS_SUMMUM : MURI_LATUS_INTERNUM);
+            }
+            _partem_addere(s, materiae, m, &partes[i], d, FALSUM,
+                FALSUM, materiae->rudera[ZEPHYRUM],
+                materiae->rudera[ZEPHYRUM], NIHIL, FALSUM, summa);
+        }
+        redde;
+    }
+    umbra = umbra > III ? III : umbra;
+    si (h - m->locus[h & I][k].humus < II)
+    {
+        umbra = ZEPHYRUM;
+    }
+    si (materiae->lapides)
+    {
+        /* lapis sectus lapis totus tegulae est: margines eius
+         * iuncturas habent */
+        tegula.u_s  = 1.0 / (q->s1 - q->s0) / (f64)materiae->lapides;
+        tegula.u    = ((f64)k + ((h & I) ? 0.5 : 0.0))
+            / (f64)materiae->lapides - tegula.u_s * q->s0;
+        tegula.v_y  = 1.0 / latus;
+        tegula.v    = (f64)h / (f64)MURI_MATERIA_ORDINES - y0 / latus;
+    }
+    alioquin
+    {
+        tegula.u    = tegula.v = 0.0;
+        tegula.u_s  = tegula.v_y = 1.0 / latus;
+    }
+    per (i = ZEPHYRUM; i < n; i++)
+    {
+        _partem_addere(s, materiae, m, &partes[i], d,
+            d == ZEPHYRUM || !_solida(m, h, k, d - I),
+            d == II || !_solida(m, h, k, d + I),
+            materiae->genera[genus][umbra],
+            materiae->rudia[genus][umbra], &tegula, FALSUM, summa);
+    }
+    summa->cellulae++;
+}
+
+interior vacuum
+_cuneum_addere (
+                     StatuaStructor* s,
+        constans MuriStatuaMateriae* materiae,
+                     constans Murus* m,
+                                s32  cuneus,
+                                s32  d,
+                    MuriStatuaSumma* summa)
+{
+    MuriPars partes[MURI_PARTES_MAXIMAE];
+      Tegula tegula;
+      Tegula minuta;
+         s32 frons  = materiae->genera[MURI_FACIES][II];
+         s32 c      = muri_cuneus(m, cuneus, d);
+         s32 tonus  = (s32)(_unitas(cuneus, XIII, V) * 3.0);
+         s32 lapis;
+         s32 rudis  = materiae->rudia[MURI_FACIES][II];
+         s32 n;
+         s32 i;
+
+    tonus = tonus > II ? II : tonus;
+    lapis = materiae->cunei_parati ? materiae->cunei[tonus]
+        : materiae->rudia[MURI_ANGULUS][I + tonus];
+    tegula.u = tegula.v = 0.0;
+    tegula.u_s = tegula.v_y = 1.0 / MURI_MATERIA_TEGULA;
+    n = muri_lapidis_partes(m, c, partes, MURI_PARTES_MAXIMAE);
+    per (i = ZEPHYRUM; i < n; i++)
+    {
+        b32 ante = d == ZEPHYRUM
+            || m->status[c - I] != MURI_STANS;
+        b32 post       = d == II || m->status[c + I] != MURI_STANS;
+        b32 caementum  = partes[i].residuum;
+
+        si (caementum && materiae->lapides)
+        {
+            /* e_x medio lapidis, sine iuncturis */
+            minuta.u_s  = minuta.v_y = 0.1 / MURI_MATERIA_TEGULA;
+            minuta.u    = 0.4 / (f64)materiae->lapides
+                - minuta.u_s * partes[i].s[ZEPHYRUM];
+            minuta.v    = 0.4 / (f64)MURI_MATERIA_ORDINES
+                - minuta.v_y * partes[i].y[ZEPHYRUM];
+        }
+        _partem_addere(s, materiae, m, &partes[i], d, ante, post,
+            caementum ? frons : lapis, caementum ? rudis : lapis,
+            caementum && materiae->lapides ? &minuta : &tegula,
+            !caementum, summa);
+    }
+    summa->cunei++;
+}
+
 interior vacuum
 _cellulam_addere (
                      StatuaStructor* s,
@@ -1005,8 +1447,9 @@ _cellulam_addere (
                        s32  c    = muri_cellula(m, h, k, d);
                        f64  s0   = ((f64)k + (par ? 0.5 : 0.0))
                            * m->passus;
-                       f64 s1 = s0 + m->passus;
-                       f64 y0 = (f64)(m->basis + h);
+                       f64 s1    = s0 + m->passus;
+                       f64 unus  = m->ordo_altitudo;
+                       f64 y0    = (f64)(m->basis + h) * unus;
                        s32 supra[II];
                        s32 sinister  = _ad(m, k - I);
                        s32 dexter    = _ad(m, k + I);
@@ -1031,6 +1474,11 @@ _cellulam_addere (
                        i32 ante_facies  = summa->facies;
                        b32 gressus      = materiae->gressus;
 
+    si (m->sectiones && m->sectiones[h * m->loci + k].mutata)
+    {
+        _sectum_addere(s, materiae, m, h, k, d, summa);
+        redde;
+    }
     supra[ZEPHYRUM]  = par ? k : sinister;
     supra[I]         = par ? dexter : k;
     summum_apertum   = h + I >= m->ordines || supra[ZEPHYRUM] < ZEPHYRUM
@@ -1108,7 +1556,8 @@ _cellulam_addere (
 
         tenet[q & I]  = tenetur;
         summa_y[q]    = (fracta && !tenetur)
-            ? y0 + 1.0 - 0.5 * _unitas(c, X + q, V) : y0 + 1.0;
+            ? y0 + unus - 0.5 * unus * _unitas(c, X + q, V)
+            : y0 + unus;
     }
     /* umbra: pes muri obscurior; alibi tres gradus per cellulam */
     umbra = I + (s32)(_unitas(c, I, V) * 3.0);
@@ -1240,21 +1689,35 @@ _cellulam_addere (
         f0 = (a - s0) / (s1 - s0);
         f1 = (b - s0) / (s1 - s0);
         summum_o0  = _in_muro(m, g, t0, d, _summum_ad(summa_y[ZEPHYRUM],
-            summa_y[I], y0 + 1.0, tenet[ZEPHYRUM], tenet[I], f0));
+            summa_y[I], y0 + unus, tenet[ZEPHYRUM], tenet[I], f0));
         summum_o1  = _in_muro(m, g, t1, d, _summum_ad(summa_y[ZEPHYRUM],
-            summa_y[I], y0 + 1.0, tenet[ZEPHYRUM], tenet[I], f1));
+            summa_y[I], y0 + unus, tenet[ZEPHYRUM], tenet[I], f1));
         summum_i0  = _in_muro(m, g, t0, d + I, _summum_ad(summa_y[II],
-            summa_y[III], y0 + 1.0, tenet[ZEPHYRUM], tenet[I], f0));
+            summa_y[III], y0 + unus, tenet[ZEPHYRUM], tenet[I], f0));
         summum_i1  = _in_muro(m, g, t1, d + I, _summum_ad(summa_y[II],
-            summa_y[III], y0 + 1.0, tenet[ZEPHYRUM], tenet[I], f1));
-        medium = _punctum((o0.x + o1.x + i0.x + i1.x) / 4.0, y0 + 0.4,
+            summa_y[III], y0 + unus, tenet[ZEPHYRUM], tenet[I], f1));
+        medium = _punctum((o0.x + o1.x + i0.x + i1.x) / 4.0, y0
+            + 0.4 * unus,
             (o0.z + o1.z + i0.z + i1.z) / 4.0);
         /* coordinatae texturae: u secundum viam, v altitudo, e
          * crassitudo; tegula MURI_MATERIA_TEGULA unitatum */
-        u0 = w / MURI_MATERIA_TEGULA * mensura;
-        u1 = (w + b - a) / MURI_MATERIA_TEGULA * mensura;
-        v0 = y0 / MURI_MATERIA_TEGULA * mensura;
-        v1 = (y0 + 1.0) / MURI_MATERIA_TEGULA * mensura;
+        si (materiae->lapides)
+        {
+            u0 = w / m->passus / (f64)materiae->lapides;
+            u1 = (w + b - a) / m->passus / (f64)materiae->lapides;
+            v0 = (f64)h / (f64)MURI_MATERIA_ORDINES;
+            v1 = (f64)(h + I) / (f64)MURI_MATERIA_ORDINES;
+        }
+        alioquin
+        {
+            /* ordo tegulae ordo muri est */
+            f64 latus = MURI_MATERIA_TEGULA * unus;
+
+            u0 = w / latus * mensura;
+            u1 = (w + b - a) / latus * mensura;
+            v0 = y0 / latus * mensura;
+            v1 = (y0 + unus) / latus * mensura;
+        }
         e0 = _altum(g, d) / MURI_MATERIA_TEGULA;
         e1 = _altum(g, d + I) / MURI_MATERIA_TEGULA;
         si (ante)
@@ -1396,6 +1859,8 @@ _rudera_addere (
     s32 k;
     s32 j;
     s32 i;
+    /* saxa soluta lapidibus muri paria */
+    f64 minuti = m->ordo_altitudo < 1.0 ? m->ordo_altitudo * 1.2 : 1.0;
 
     per (k = ZEPHYRUM; k < n; k++)
     {
@@ -1508,7 +1973,7 @@ _rudera_addere (
             }
             _saxum_addere(s, materia, _punctum(x - p->n_z * secundum, y,
                 z + p->n_x * secundum),
-                0.7 + 0.5 * _unitas(k, i, XLIV), r);
+                (0.7 + 0.5 * _unitas(k, i, XLIV)) * minuti, r);
             summa->saxa++;
         }
     }
@@ -1645,6 +2110,18 @@ muri_statua_murum_addere (
                     _cellulam_addere(structor, materiae, murus, h, k,
                         d, &numeri);
                 }
+            }
+        }
+    }
+    per (k = ZEPHYRUM; !materiae->gressus && k < murus->cunei_numerus;
+         k++)
+    {
+        per (d = ZEPHYRUM; d < MURI_STRATA; d++)
+        {
+            si (murus->status[muri_cuneus(murus, k, d)] == MURI_STANS)
+            {
+                _cuneum_addere(structor, materiae, murus, k, d,
+                    &numeri);
             }
         }
     }
