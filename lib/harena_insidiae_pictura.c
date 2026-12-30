@@ -1332,6 +1332,7 @@ _propositum_scribere (
         &picta_y))
     {
         picta_x -= (s32)strlen(textus) * III;
+        picta_y -= XII;                    /* caput lusoris pateat */
         si (   picta_x > ZEPHYRUM && picta_y > ZEPHYRUM && picta_y
             < (s32)s->tabula->altitudo - XX)
         {
@@ -1499,7 +1500,7 @@ harena_insidias_scribere (
 {
     constans HarenaInsidiae* h = p->h;
                   character  textus[LXIV];
-                      Fines  occupata[HARENA_INSIDIARUM_VOCES + II];
+                      Fines  occupata[HARENA_INSIDIARUM_VOCES + IV];
                         i32  numerus = ZEPHYRUM;
 
     si (s->tacet)
@@ -1522,6 +1523,16 @@ harena_insidias_scribere (
             occupata[ZEPHYRUM].ima     = currit ? LII : XXXII;
             numerus                    = I;
         }
+        /* copiae infra, latebra supra eas: ad imum usque et ultra, nam
+         * bullae creaturarum infra tabulam in eam retrahuntur */
+        occupata[numerus].laeva    = ZEPHYRUM;
+        occupata[numerus].dextra   = (s32)s->tabula->latitudo;
+        occupata[numerus].summa    = (s32)s->tabula->altitudo - XXVI;
+        occupata[numerus++].ima    = M * M;
+        occupata[numerus].laeva    = (s32)s->tabula->latitudo - CXL;
+        occupata[numerus].dextra   = (s32)s->tabula->latitudo;
+        occupata[numerus].summa    = (s32)s->tabula->altitudo - LXXIV;
+        occupata[numerus++].ima    = M * M;
         numerus += _propositum_scribere(p, pictura, visus, pictrix, s,
             &occupata[numerus]) ? I : ZEPHYRUM;
     }
