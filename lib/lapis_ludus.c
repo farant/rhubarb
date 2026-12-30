@@ -9,6 +9,7 @@
 #define SCINTILLAE_PRIMA      (-40.0f)    /* post nudationem */
 #define OTIUM_LONGUM          4.5f
 #define CASUUM_CELERITAS      110.0f  /* ictus per secundam */
+#define TOTA_FACIES           160.0f
 #define ICTUS_BREVIS          0.28f   /* secundae */
 #define ICTUS_PROPE           9.0f    /* unitates */
 #define EVANESCENDI_PASSUS    0.03f
@@ -365,6 +366,9 @@ _muscum_gradi (
         l->sors    = l->sors * 1664525u + 1013904223u;
         si (!lapis_faciei_tectum(l->facies, l->sors >> VIII, &x, &y))
         {
+            /* reliquiae tenues sub littera non maneant */
+            (vacuum)lapis_faciem_tergere(l->facies, 54.0f, 54.0f, 54.0f,
+                54.0f, TOTA_FACIES);
             _gradum_ponere(l, LAPIS_MONSTRATUR);
             _nuntiare(l, LAPIS_EVENTUS_NUDUS, 54.0f, 54.0f, 1.0f,
                 ZEPHYRUM);
