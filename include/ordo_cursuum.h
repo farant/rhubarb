@@ -69,7 +69,7 @@ nomen structura {
                                       * aedificationes ei cedunt
                                       * (ordo.sh -quies); programma
                                       * prius: FALSUM */
-                    b32  transit;    /* custos eius transitum novit;
+                    b32 transit;    /* custos eius transitum novit;
                                       * programma prius: FALSUM */
     constans character* petitum;    /* commissum cum petita est; "" =
                                       * ignotum */

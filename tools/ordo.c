@@ -800,7 +800,7 @@ _quis (
     {
         constans character* pondus  = v[k].mensura ? "gravis MENSURA"
                                     : v[k].gravis ? "gravis" : "levis";
-                       s64  silet   = ZEPHYRUM;
+                       s64 silet   = ZEPHYRUM;
 
         si (v[k].currit)
         {
@@ -884,7 +884,7 @@ _quies (
     {
             Piscina* g =
                 piscina_generare_dynamicum("ordo_quies", 65536);
-        OrdoTessera  t;
+        OrdoTessera t;
 
         si (!_mensuram_invenire(sedes, &t, g))
         {
