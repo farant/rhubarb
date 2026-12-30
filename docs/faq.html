@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2454 questions in 660 units · quomodo 1366 · cur 336 · quid 348 · possumne 403 · quando 1</p>
+<p class="nota">2460 questions in 664 units · quomodo 1370 · cur 337 · quid 349 · possumne 403 · quando 1</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -42,6 +42,7 @@
 <li><a href="#ambulator_castella">ambulator_castella</a> <span class="nota">3</span></li>
 <li><a href="#ambulator_constitutio">ambulator_constitutio</a> <span class="nota">3</span></li>
 <li><a href="#ambulator_defectus">ambulator_defectus</a> <span class="nota">3</span></li>
+<li><a href="#ambulator_dies">ambulator_dies</a> <span class="nota">2</span></li>
 <li><a href="#ambulator_gigas">ambulator_gigas</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_hypogeum">ambulator_hypogeum</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_iussum">ambulator_iussum</a> <span class="nota">4</span></li>
@@ -459,6 +460,8 @@
 <li><a href="#pictor_figurae">pictor_figurae</a> <span class="nota">3</span></li>
 <li><a href="#pictrix">pictrix</a> <span class="nota">16</span></li>
 <li><a href="#pictrix_ordo">pictrix_ordo</a> <span class="nota">6</span></li>
+<li><a href="#pictura_constitutio">pictura_constitutio</a> <span class="nota">2</span></li>
+<li><a href="#pictura_qualitas">pictura_qualitas</a> <span class="nota">1</span></li>
 <li><a href="#pinacotheca_visus">pinacotheca_visus</a> <span class="nota">3</span></li>
 <li><a href="#piscina">piscina</a> <span class="nota">5</span></li>
 <li><a href="#plastica">plastica</a> <span class="nota">4</span></li>
@@ -566,6 +569,7 @@
 <li><a href="#sputnik_syntaxis">sputnik_syntaxis</a> <span class="nota">2</span></li>
 <li><a href="#stamen">stamen</a> <span class="nota">1</span></li>
 <li><a href="#statua">statua</a> <span class="nota">4</span></li>
+<li><a href="#statua_copia">statua_copia</a> <span class="nota">1</span></li>
 <li><a href="#statua_glb">statua_glb</a> <span class="nota">3</span></li>
 <li><a href="#statua_glb_scriptor">statua_glb_scriptor</a> <span class="nota">2</span></li>
 <li><a href="#statua_iunctio">statua_iunctio</a> <span class="nota">2</span></li>
@@ -984,6 +988,15 @@
 <div class="responsum">Hidden, fixed step and windowless runs write none by default. Give the walker -defectus PATH; the folder must exist. -defectus - turns the log off in a normal run.<br><span class="nota">symbolum <code>ambulator_defectus_initiare</code></span></div></li>
 <li id="ambulator_defectus-3"><span class="status">quomodo</span>how do I log a new kind of limit?
 <div class="responsum">Add a value to AmbulatorDefectusGenus and its title in lib/ambulator_defectus.c. Call ambulator_defectum_videre every frame, also with zero left out, or the end is never seen. When it returns true, build the context text and call ambulator_defectum_scribere. For a counter that only grows use ambulator_defectus_summam_videre.<br><span class="nota">symbolum <code>ambulator_defectum_videre</code></span></div></li>
+</ol>
+
+<h2 id="ambulator_dies">ambulator_dies</h2>
+<p class="nota"><a href="../include/ambulator_dies.h"><code>include/ambulator_dies.h</code></a> · <a href="../lib/ambulator_dies.interrogationes.stml"><code>lib/ambulator_dies.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="ambulator_dies-1"><span class="status">quomodo</span>how do I change how long a day or a season lasts in the walker?
+<div class="responsum">Settings dies.secundae (seconds a whole day lasts, 1200) and dies.tempori (days in each season, 3). For one run, -dies N and -tempus-dies N win over them; -dies 0 stops the clock. Without -dies the clock only runs by itself when a person plays in endless ground.<br><span class="nota">symbolum <code>ambulator_dies_mores_ordinarii</code></span></div></li>
+<li id="ambulator_dies-2"><span class="status">cur</span>why does the walker ignore -hora or -tempus-anni?
+<div class="responsum">The saved character has its own time of day, season and day, and they win. The two options are the start for a character that has none yet. In play, t and T move the clock and X changes the season. Runs with -passus never read the saved day.<br><span class="nota">symbolum <code>ambulator_diem_legere</code></span></div></li>
 </ol>
 
 <h2 id="ambulator_gigas">ambulator_gigas</h2>
@@ -6209,6 +6222,22 @@
 <div class="responsum">Use pictrix_ordo_metam_fixam_declarare with a width and height. The colour and depth targets of one pass must have the same size. The pass callback reads the size of what it writes from PictrixTransitus.metae_latitudo and metae_altitudo.<br><span class="nota">symbolum <code>pictrix_ordo_metam_fixam_declarare</code> <code>PictrixTransitus</code> · via <a href="../lib/pictrix_ordo.worklog.md"><code>lib/pictrix_ordo.worklog.md</code></a></span></div></li>
 </ol>
 
+<h2 id="pictura_constitutio">pictura_constitutio</h2>
+<p class="nota"><a href="../include/pictura_constitutio.h"><code>include/pictura_constitutio.h</code></a> · <a href="../lib/pictura_constitutio.interrogationes.stml"><code>lib/pictura_constitutio.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="pictura_constitutio-1"><span class="status">quomodo</span>how do I turn on the simpler potato picture for a slow machine?
+<div class="responsum">It adds pictura.tuber to the settings table, off by default. In the walker the F3 key or left and right in the character list change it; in the dungeon program it is the first line of the Tab list.<br><span class="nota">symbolum <code>pictura_constitutio_instituere</code></span></div></li>
+<li id="pictura_constitutio-2"><span class="status">quid</span>which picture settings does the potato picture use?
+<div class="responsum">Half resolution, a 1024 shadow map with half the reach, textures of at most 128, no blur, no relief maps and the simple shader. The walker also draws terrain to 3 tiles and grass to 1.<br><span class="nota">symbolum <code>pictura_tuberis_qualitas</code></span></div></li>
+</ol>
+
+<h2 id="pictura_qualitas">pictura_qualitas</h2>
+<p class="nota"><a href="../include/pictura_qualitas.h"><code>include/pictura_qualitas.h</code></a> · <a href="../lib/pictura_qualitas.interrogationes.stml"><code>lib/pictura_qualitas.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="pictura_qualitas-1"><span class="status">quomodo</span>how do I try one rendering quality lever from the command line?
+<div class="responsum">It reads the text of the -qualitas option of the walker and the dungeon program, such as scala=0.5,umbrae=1024,simplex; every word left out keeps the full picture.<br><span class="nota">symbolum <code>pictura_qualitatem_legere</code></span></div></li>
+</ol>
+
 <h2 id="pinacotheca_visus">pinacotheca_visus</h2>
 <p class="nota"><a href="../include/pinacotheca_visus.h"><code>include/pinacotheca_visus.h</code></a> · <a href="../lib/pinacotheca_visus.interrogationes.stml"><code>lib/pinacotheca_visus.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -7480,6 +7509,13 @@
 <div class="responsum">statua_finire computes Statua.centrum and radius from the REST pose only (centre of the vertex box, largest distance from it); cycles do not grow the sphere. The renderer frames the model by that sphere, so a part that a cycle carries far away can leave the picture. A Statua without vertices gets centrum 0 and radius 0.<br><span class="nota">symbolum <code>statua_finire</code> <code>Statua</code> · via <a href="../lib/statua.c"><code>lib/statua.c</code></a></span></div></li>
 <li id="statua-4"><span class="status">possumne</span>can a Statua bend skinned meshes, or change after it is finished?
 <div class="responsum">No to both. Only nodes move (translation, rotation and scale through keys); vertices stay in their own mesh space, and there are no skins - statua_glb_legere refuses a GLB that has them. Everything lives in the caller's piscina as flat tables with indices, and once statua_finire has returned VERUM the Statua is not modified. If statua_finire returns FALSUM (an index out of range, a parent cycle, an index count not a multiple of III, keys not increasing, or the piscina failing) the Statua must not be used.<br><span class="nota">symbolum <code>Statua</code> <code>StatuaNodus</code> <code>statua_finire</code> <code>statua_glb_legere</code> · via <a href="../include/statua.h"><code>include/statua.h</code></a></span></div></li>
+</ol>
+
+<h2 id="statua_copia">statua_copia</h2>
+<p class="nota"><a href="../include/statua_copia.h"><code>include/statua_copia.h</code></a> · <a href="../lib/statua_copia.interrogationes.stml"><code>lib/statua_copia.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="statua_copia-1"><span class="status">quomodo</span>how do I keep a generated model without the generator's working memory?
+<div class="responsum">Build the model in a temporary piscina, copy it into the lasting one, destroy the temporary one. The copy is one allocation and equal to the byte. Name the pixels many models share and they are borrowed, not copied.<br><span class="nota">symbolum <code>statua_copiare</code></span></div></li>
 </ol>
 
 <h2 id="statua_glb">statua_glb</h2>
