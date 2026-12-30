@@ -1446,6 +1446,27 @@ _titulum_pingere (
         * 0.5f, y - a * 0.5f, l, a, color, FALSUM);
 }
 
+/* fundus obscurus sub titulo, medio in (x, y) */
+interior vacuum
+_taeniam_pingere (
+              Cursus* cursus,
+    constans Titulus* t,
+                 f32  x,
+                 f32  y,
+                 f32  scala,
+                 f32  vis)
+{
+    PictrixTextura nulla;
+               f32 c[IV];
+               f32 l = ((f32)t->latitudo + (f32)t->pixela) * scala;
+               f32 a = (f32)t->pixela * 1.55f * scala;
+
+    nulla.ansa = ZEPHYRUM;
+    _colorem(c, 0.07f, 0.06f, 0.05f, vis);
+    imagines_schirmi_rectangulum(&cursus->imagines, nulla, x - l * 0.5f,
+        y - a * 0.5f, l, a, c, FALSUM);
+}
+
 /* discus lucis mollis in facie, (x, y) et radius in unitatibus */
 interior vacuum
 _halonem_pingere (
@@ -1536,14 +1557,14 @@ _faciem_illustrare (
                     f32  pulsus = 0.5f + 0.5f * (f32)sin(
         (f64)cursus->mundi * 3.4);
                     f32  c[IV];
-                    f32  vis   = 0.04f + cursus->fulgor * 0.30f;
+                    f32  vis   = 0.10f + cursus->fulgor * 0.30f;
                     f32  x;
                     f32  y;
                     i32  k;
 
     si (l->gradus == LAPIS_DISCITUR)
     {
-        vis += 0.12f + 0.08f * pulsus;
+        vis += 0.06f + 0.08f * pulsus;
     }
     si (cursus->lux.ansa != ZEPHYRUM)
     {
@@ -1785,6 +1806,9 @@ _monita_pingere (
 
         scala = (f32)t->latitudo > 0.94f * (f32)latitudo
             ? 0.94f * (f32)latitudo / (f32)t->latitudo : 1.0f;
+        /* taenia obscura: litterae super saxum pallidum legantur */
+        _taeniam_pingere(cursus, t, (f32)latitudo * 0.5f, (f32)altitudo
+            * 0.045f, scala, 0.52f * _lenis(cursus->moniti_vis));
         _colorem(c, 0.98f, 0.95f, 0.86f, _lenis(cursus->moniti_vis));
         _titulum_pingere(cursus, t, (f32)latitudo * 0.5f, (f32)altitudo
             * 0.045f, scala, c);
@@ -1794,6 +1818,9 @@ _monita_pingere (
     {
         constans Titulus* t = &cursus->monita[MONITUM_CLAVES];
 
+        _taeniam_pingere(cursus, t, (f32)latitudo - (f32)t->latitudo
+            * 0.5f - (f32)altitudo * 0.015f, (f32)altitudo * 0.975f,
+            1.0f, 0.42f);
         _colorem(c, 0.98f, 0.96f, 0.90f, 0.92f);
         _titulum_pingere(cursus, t, (f32)latitudo - (f32)t->latitudo
             * 0.5f - (f32)altitudo * 0.015f, (f32)altitudo * 0.975f,
