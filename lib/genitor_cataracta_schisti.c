@@ -36,6 +36,7 @@
 /* craticula aquae */
 #define AQUAE_CELLA       0.25f
 #define AQUAE_ALTA        0.14f     /* pellicula super petram */
+#define FUNDI_ALTA        0.02f     /* petra sub stagno pedis */
 #define AQUAE_ULTRA       3.0f      /* ultra pedem in humo */
 #define AQUAE_CASUS       XII       /* cellae: aqua desuper venit */
 #define AQUAE_CURSUS      400
@@ -60,7 +61,7 @@ hic_manens constans GenitorParametrum PARAMETRA_CATARACTAE[PROPRIA] = {
     { "commissurae", "share of seams standing open",
         0.0f, 1.0f, 0.4f, 0.05f },
     { "aqua", "water: 0 = dry", 0.0f, 1.0f, 1.0f, 1.0f },
-    { "vestis", "surface: 0 = plain gray", 0.0f, 1.0f, 0.0f, 1.0f },
+    { "vestis", "surface: 0 = plain gray", 0.0f, 1.0f, 1.0f, 1.0f },
     { "cella", "mesh cell: 0 = 0.5 .. 3 = 0.18 units",
         0.0f, 3.0f, 2.0f, 1.0f }
 };
@@ -545,7 +546,9 @@ interior vacuum
 _stagnum_pingere (
     constans Cataracta* q,
         StatuaStructor* structor,
-                   s32  materia)
+                   s32  materia,
+                   f32  altitudo,
+                   f32  margo)
 {
                    f32 w = q->labra[q->gradus - I];
     StereometriaVector medium = stereometria_addere(
@@ -554,7 +557,7 @@ _stagnum_pingere (
     StereometriaVector prior = medium;
                    s32 k;
 
-    medium.y = AQUAE_ALTA;
+    medium.y = altitudo;
     per (k = ZEPHYRUM; k <= STAGNI_LATERA; k++)
     {
         StereometriaVector p;
@@ -564,9 +567,10 @@ _stagnum_pingere (
         mathematica_sinus_cosinus(DUO_PI * (f64)k
             / (f64)STAGNI_LATERA, &sinus, &cosinus);
         p = stereometria_addere(medium, stereometria_addere(
-            stereometria_scalare(q->moles.foras, (2.5f + AQUAE_ULTRA)
+            stereometria_scalare(q->moles.foras, (2.5f + AQUAE_ULTRA
+                + margo)
                 * (f32)cosinus), stereometria_scalare(
-                q->moles.secundum, (q->dimidia + 1.0f)
+                q->moles.secundum, (q->dimidia + 1.0f + margo)
                 * (f32)sinus)));
         si (k > ZEPHYRUM)
         {
@@ -588,12 +592,20 @@ _aquam_pingere (
         142.0f, FALSUM);
     s32 spuma  = statua_structor_materia(structor, 206.0f, 222.0f,
         228.0f, VERUM);
+    s32 fundus;
+    f32 color[III];
     s32 i;
     s32 j;
 
     (vacuum)statua_structor_materiam_polire(structor, lacus, 0.85f,
         0.0f);
-    _stagnum_pingere(q, structor, lacus);
+    (vacuum)statua_structor_materia_fluens(structor, lacus, VERUM);
+    (vacuum)statua_structor_materia_fluens(structor, spuma, VERUM);
+    schistus_color(q->familia, color);
+    fundus = statua_structor_materia(structor, color[ZEPHYRUM] * 0.62f,
+        color[I] * 0.62f, color[II] * 0.62f, FALSUM);
+    _stagnum_pingere(q, structor, fundus, FUNDI_ALTA, 0.35f);
+    _stagnum_pingere(q, structor, lacus, AQUAE_ALTA, 0.0f);
     per (i = ZEPHYRUM; i < c->longae - I; i++)
     {
         per (j = ZEPHYRUM; j < c->latae - I; j++)
@@ -604,6 +616,7 @@ _aquam_pingere (
                            s32 madidae = ZEPHYRUM;
                            s32 k;
                            s32 materia;
+                           f32 fluxus[IV][II];
 
             per (k = ZEPHYRUM; k < IV; k++)
             {
@@ -619,6 +632,10 @@ _aquam_pingere (
                     q->moles.secundum, c->origo_l + (f32)b
                     * AQUAE_CELLA));
                 p[k].y  = y;
+                fluxus[k][ZEPHYRUM]  = c->origo_l + (f32)b * AQUAE_CELLA;
+                /* via per casum quoque crescit */
+                fluxus[k][I] = c->origo_w + (f32)a * AQUAE_CELLA
+                    - y;
                 summa   = _maior(summa, y);
                 ima     = _minor(ima, y);
             }
@@ -637,9 +654,17 @@ _aquam_pingere (
                     p[ZEPHYRUM], stereometria_vector(
                     q->moles.foras.x * 0.01f, 1.0f,
                     q->moles.foras.z * 0.01f));
+                f32 coordinatae[VI];
+                i32 a;
 
+                per (a = ZEPHYRUM; a < II; a++)
+                {
+                    coordinatae[a]        = fluxus[ZEPHYRUM][a];
+                    coordinatae[II + a]   = fluxus[k][a];
+                    coordinatae[IV + a]   = fluxus[k + I][a];
+                }
                 statua_structor_triangulum(structor, materia,
-                    p[ZEPHYRUM], p[k], p[k + I], intus, NIHIL);
+                    p[ZEPHYRUM], p[k], p[k + I], intus, coordinatae);
             }
         }
     }

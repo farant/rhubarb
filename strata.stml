@@ -115,7 +115,7 @@
     <familia titulus="acies" moduli="acies_visus acies_visus_constitutio"
              descriptio="acies visus circa personam: quid acutum maneat"/>
     <familia titulus="arboretum" moduli="arboretum" utitur="genitor terrenum"/>
-    <familia titulus="aspergo" moduli="aspergo"/>
+    <familia titulus="aspergo" moduli="aspergo statua_fluentum"/>
     <familia titulus="aura" moduli="aura aura_constitutio aura_lux"/>
     <familia titulus="cadentia" moduli="cadentia cadentia_constitutio cadentia_viva"/>
     <familia titulus="diurnum" moduli="diurnum"/>

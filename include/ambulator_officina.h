@@ -97,6 +97,8 @@ nomen structura {
                      f32  reditus_x;      /* in solo generato */
                      f32  reditus_z;
                      b32  reditus_valet;
+                     i32  scaenarum;      /* structae adhuc: mutatur
+                                           * cum quaque scaena */
                      i32  scaenae_versio; /* tabellae, structa */
              MundusSolum  scaenae_solum;  /* locum tenet dum scaenae
                                            * mutantur */

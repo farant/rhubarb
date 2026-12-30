@@ -307,6 +307,7 @@ A character in a level.
 | Module | What it is for | Start with |
 |---|---|---|
 | `aspergo` | Mist and droplets at waterfalls. | `aspergo_curare(&a, x, z, ventus, ms)` |
+| `statua_fluentum` | Reads the flowing water of placed models as river water plus mist sources. | `statua_fluentum_legere(piscina, locatae, numerus)` |
 
 ### `pulvis`
 

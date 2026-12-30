@@ -78,3 +78,17 @@
   rock versus walk height under the body centre is off by more than 0.25
   units at 0.41 % of points on schist cliffs (granite 0.77 %) and 1.34 % on
   loose slabs (granite 1.35 %). The camera looked across a raised edge.
+
+## 2026-12-30: the waterfall's water is river water
+
+- A material can be flowing water (`StatuaMateria.fluens`). Its texture
+  coordinates are units: s across the stream, t along it. When the scene
+  has river ribbons the lit renderer skips such parts, and they never cast
+  a shadow. Without ribbons they keep their flat colour, so the dithered
+  view still shows water.
+- `statua_fluentum` turns those triangles into the river vertex layout and
+  finds the falls by joining steep triangles that lie close together.
+  Falls under 1.6 units give no mist, and mist is thinned
+  (`AspergoFons.raritas`), because a staircase of falls hid the rock.
+- The workshop hands this to the renderer with the flat sea plane far
+  below everything.
