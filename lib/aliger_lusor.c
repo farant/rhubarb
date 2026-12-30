@@ -197,6 +197,7 @@ aliger_lusor_vocare (
              AligerCampus  campus;
                     Terra  terra;
     constans MundusCorpus* c = &l->corpus;
+                      f32  visus;
 
     si (   u->vehitur || !l->positum || c->fertur
         || u->vocatio.modus != ALIGER_VOCATIO_QUIETA
@@ -205,10 +206,12 @@ aliger_lusor_vocare (
         redde FALSUM;
     }
     _campum_implere(u, l, &terra, &campus);
-    /* oculus post corpus: gyrus g ad (sin g, -cos g) spectat */
+    /* gyrus g ad (sin g, -cos g) spectat. Machina quo oculus spectat
+     * stat, non quo persona: ascendenti oculus non circumit */
+    visus = l->oculus_liber ? 180.0f - l->oculi_gyrus : c->facies;
     si (!aliger_vocationem_incipere(&u->vocatio, &u->machina, u->adest,
-        &campus, c->x, _libra_personae(&campus, c), c->z, c->facies,
-        l->oculus_liber ? -l->oculi_gyrus : c->facies + 180.0f))
+        &campus, c->x, _libra_personae(&campus, c), c->z, visus,
+        visus + 180.0f))
     {
         redde FALSUM;
     }
