@@ -19,71 +19,147 @@ hic_manens constans Exemplum EXEMPLA[] = {
     { "スキー", "su ki i" }, { "コーヒー", "ko o hi i" },
     { "ファンティウェディジェ", "fa n ti we di je" },
     { "ヴァクァツァデュフュイェ", "va kwa tsa dyu fyu ye" },
-    { "きって", "ki t te" }, { "まっちゃ", "ma t cha" },
-    { "ざっし", "za s shi" }, { "あっ", "a -" }, { "ー", "-" },
-    { "キャー", "kya a" }, { "ラッキー", "ra k ki i" },
-    { "かぁ", "ka a" }, { "んー", "n -" }, { "ゃ", "ya" },
+    { "きって", "ki tte" }, { "まっちゃ", "ma tcha" },
+    { "ざっし", "za sshi" }, { "あっ", "a _" }, { "ー", "_" },
+    { "キャー", "kya a" }, { "ラッキー", "ra kki i" },
+    { "かぁ", "ka a" }, { "んー", "n _" }, { "ゃ", "ya" },
     { "いぃ", "i i" }, { "カゃ", "ka ya" }, { "アナグマ", "a na gu ma" },
-    { "スライムテント", "su ra i mu te n to" }
+    { "スライムテント", "su ra i mu te n to" }, { "っっか", "_ kka" }
 };
+
+interior chorda
+_ch (
+    constans character* textus)
+{
+    chorda c;
+
+    c.datum    = (i8*)(memoriae_index)textus;
+    c.mensura  = (i32)strlen(textus);
+    redde c;
+}
+
+interior b32
+_conferre (
+    constans  Exemplum* e,
+    constans KanaScita* scita)
+{
+     character exitus[C];
+    KanaUnitas u;
+        chorda t     = _ch(e->textus);
+           i32 locus = ZEPHYRUM;
+
+    exitus[ZEPHYRUM] = '\0';
+    dum (kana_unitas(t, locus, scita, &u))
+    {
+        strcat(exitus, locus > ZEPHYRUM ? " " : "");
+        strcat(exitus, u.sonus[ZEPHYRUM] ? u.sonus : "_");
+        locus += u.mensura;
+    }
+    si (strcmp(exitus, e->soni) != ZEPHYRUM || locus != t.mensura)
+    {
+        imprimere("  %s: %s, non %s\n", e->textus, exitus, e->soni);
+        redde FALSUM;
+    }
+    redde VERUM;
+}
 
 interior vacuum
 _probare_sonos (
     CredoContextus* c)
 {
     i32 k;
-    i32 mali = ZEPHYRUM;
 
     (vacuum)c;
     per (k = ZEPHYRUM; k < (i32)(magnitudo(EXEMPLA)
         / magnitudo(EXEMPLA[ZEPHYRUM])); k++)
     {
-         character exitus[C];
-        KanaUnitas u;
-            chorda t;
-               i32 locus = ZEPHYRUM;
-
-        t.datum             = (i8*)(memoriae_index)EXEMPLA[k].textus;
-        t.mensura           = (i32)strlen(EXEMPLA[k].textus);
-        exitus[ZEPHYRUM]    = '\0';
-        dum (kana_unitas(t, locus, &u))
-        {
-            strcat(exitus, locus > ZEPHYRUM ? " " : "");
-            strcat(exitus, u.sonus);
-            locus += u.mensura;
-        }
-        si (strcmp(exitus, EXEMPLA[k].soni) != ZEPHYRUM
-            || locus != t.mensura)
-        {
-            imprimere("  %s: %s, non %s\n", EXEMPLA[k].textus, exitus,
-                EXEMPLA[k].soni);
-            mali++;
-        }
+        CREDO_VERUM(_conferre(&EXEMPLA[k], NIHIL));
     }
-    CREDO_AEQUALIS_I32(mali, ZEPHYRUM);
 }
 
-/* unitates omnes et paria omnia: soni pleni, indices diversi */
+/* signum litterae datae discere: unitas eius omnis */
 interior vacuum
-_probare_indices (
+_discere (
+             KanaScita* s,
+    constans character* textus)
+{
+    KanaUnitas u;
+
+    si (kana_unitas(_ch(textus), ZEPHYRUM, NIHIL, &u))
+    {
+        kana_discere(s, u.signa[u.signorum - I]);
+    }
+}
+
+interior vacuum
+_probare_scientiam (
     CredoContextus* c)
 {
-     KanaScita scita;
+     KanaScita s;
     KanaUnitas u;
-            i8 octeti[VI];
-        chorda t;
-           i32 a;
-           i32 b;
-           i32 mali     = ZEPHYRUM;
-           i32 diversae = ZEPHYRUM;
+      Exemplum e;
 
     (vacuum)c;
-    memset(&scita, ZEPHYRUM, magnitudo(scita));
+    memset(&s, ZEPHYRUM, magnitudo(s));
+    e.textus  = "きゃってが";
+    e.soni    = "_ _ _";
+    CREDO_VERUM(_conferre(&e, &s));
+    _discere(&s, "き");
+    _discere(&s, "て");
+    _discere(&s, "か");
+    e.soni = "ki te _";
+    CREDO_VERUM(_conferre(&e, &s));
+    CREDO_VERUM(kana_unitas(_ch(e.textus), VI, &s, &u));
+    CREDO_AEQUALIS_I32(u.initium, III);
+    CREDO_AEQUALIS_I32(u.sub, III);
+    CREDO_AEQUALIS_I32(u.mensura, VI);
+    /* puncta katakana hiragana non docent, nisi ambo discuntur */
+    kana_discere(&s, KANA_PER_SCRIPTURAM + KANA_PUNCTA);
+    CREDO_VERUM(_conferre(&e, &s));
+    kana_discere(&s, kana_signum_alterum(KANA_PER_SCRIPTURAM
+        + KANA_PUNCTA));
+    e.soni = "ki te ga";
+    CREDO_VERUM(_conferre(&e, &s));
+    _discere(&s, "ゃ");
+    _discere(&s, "っ");
+    e.soni = "kya tte ga";
+    CREDO_VERUM(_conferre(&e, &s));
+    CREDO_VERUM(kana_unitas(_ch(e.textus), VI, &s, &u));
+    CREDO_AEQUALIS_I32(u.initium, ZEPHYRUM);
+    CREDO_AEQUALIS_I32(u.sub, VI);
+    CREDO_AEQUALIS_S32(u.ignotum, -I);
+    /* ー: et ipsa et vocalis prior sciendae */
+    e.textus  = "スキー";
+    e.soni    = "_ _ _";
+    kana_discere(&s, KANA_PER_SCRIPTURAM + KANA_PRODUCTIO);
+    CREDO_VERUM(_conferre(&e, &s));
+    _discere(&s, "キ");
+    e.soni = "_ ki i";
+    CREDO_VERUM(_conferre(&e, &s));
+}
+
+/* paria omnia: ignotis nihil sonat; signis omnibus unitatis doctis
+ * sonus idem ac si omnia sciantur */
+interior vacuum
+_probare_paria (
+    CredoContextus* c)
+{
+        i8 octeti[VI];
+    chorda t;
+       i32 a;
+       i32 b;
+       i32 mali = ZEPHYRUM;
+
     t.datum = octeti;
     per (a = 0x3041u; a <= 0x30FCu; a++)
     {
         per (b = 0x3041u; b <= 0x30FCu; b++)
         {
+             KanaScita s;
+            KanaUnitas u;
+            KanaUnitas v;
+                   i32 k;
+
             octeti[ZEPHYRUM]  = 0xE3u;
             octeti[I]         = (i8)(0x80u | ((a >> VI) & 0x3Fu));
             octeti[II]        = (i8)(0x80u | (a & 0x3Fu));
@@ -91,35 +167,32 @@ _probare_indices (
             octeti[IV]        = (i8)(0x80u | ((b >> VI) & 0x3Fu));
             octeti[V]         = (i8)(0x80u | (b & 0x3Fu));
             t.mensura         = VI;
-            si (!kana_unitas(t, ZEPHYRUM, &u))
+            si (!kana_unitas(t, ZEPHYRUM, NIHIL, &u))
             {
                 perge;
             }
-            mali += u.index >= KANA_NUMERUS || strlen(u.sonus)
-                == ZEPHYRUM || strlen(u.sonus) >= KANA_SONUS_MAXIMUS
-                ? I : ZEPHYRUM;
-            si (!kana_scita(&scita, u.index))
+            memset(&s, ZEPHYRUM, magnitudo(s));
+            (vacuum)kana_unitas(t, ZEPHYRUM, &s, &v);
+            mali += v.sonus[ZEPHYRUM] || v.mensura != u.mensura
+                || v.ignotum != (s32)u.signa[ZEPHYRUM] ? I : ZEPHYRUM;
+            per (k = ZEPHYRUM; k < u.signorum; k++)
             {
-                kana_discere(&scita, u.index);
-                diversae++;
-                mali += kana_scita(&scita, u.index) ? ZEPHYRUM : I;
+                mali += u.signa[k] >= KANA_SIGNA ? I : ZEPHYRUM;
+                kana_discere(&s, u.signa[k]);
             }
+            (vacuum)kana_unitas(t, ZEPHYRUM, &s, &v);
+            mali += memcmp(&u, &v, magnitudo(u)) != ZEPHYRUM
+                || strlen(u.sonus) >= KANA_SONUS_MAXIMUS ? I : ZEPHYRUM;
         }
     }
-    imprimere("  unitates diversae: %u\n",
-        (insignatus integer)diversae);
+    (vacuum)c;
     CREDO_AEQUALIS_I32(mali, ZEPHYRUM);
-    /* ambae scripturae idem habent; ー in katakana sola */
-    CREDO_AEQUALIS_I32(diversae % II, I);
-    CREDO_FALSUM(kana_scita(&scita, KANA_NUMERUS));
-    kana_discere(&scita, KANA_NUMERUS);
-    t.mensura = ZEPHYRUM;
-    CREDO_FALSUM(kana_unitas(t, ZEPHYRUM, &u));
 }
 
 hic_manens constans CredoSectio SECTIONES[] = {
     { "soni", _probare_sonos, NIHIL, NIHIL, NIHIL, NIHIL },
-    { "indices", _probare_indices, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "scientia", _probare_scientiam, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "paria", _probare_paria, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

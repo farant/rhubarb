@@ -310,19 +310,115 @@ _probare_sinistrorsum (
         + d.loci[ZEPHYRUM].x <= (s32)CCC);
 }
 
+/* soni: discendo nihil movetur; in zona supra litteras nec inter se
+ * nec lectiones tangunt */
+interior vacuum
+_probare_sonos (
+    CredoContextus* c)
+{
+      KanaScita nulla;
+      KanaScita omnia;
+            i32 l;
+            i32 latitudo;
+            i32 k;
+            i32 motae    = ZEPHYRUM;
+            i32 tactae   = ZEPHYRUM;
+            i32 sonantes = ZEPHYRUM;
+         Dictum d;
+    DictumForma forma;
+
+    memset(&nulla, ZEPHYRUM, magnitudo(nulla));
+    memset(&omnia, 0xFF, magnitudo(omnia));
+    _omnia_invenire(VERUM);
+    per (l = ZEPHYRUM; l < tabula.linearum; l++)
+    {
+        per (latitudo = CC; latitudo < DCC; latitudo += XIII)
+        {
+            Dictum a;
+            Dictum b;
+               i32 j = ZEPHYRUM;
+
+            forma                 = _forma(latitudo);
+            forma.pixela_soni     = XIII;
+            forma.soni_lectionis  = (latitudo & I) != ZEPHYRUM;
+            forma.kana            = &nulla;
+            motae += dictum_componere(&a, tabula.lineae[l].textus,
+                tabula.verba, tabula.verborum, &forma, c->piscina)
+                ? ZEPHYRUM : I;
+            forma.kana = &omnia;
+            motae += dictum_componere(&b, tabula.lineae[l].textus,
+                tabula.verba, tabula.verborum, &forma, c->piscina)
+                ? ZEPHYRUM : I;
+            motae += a.latitudo != b.latitudo || a.altitudo
+                != b.altitudo || a.sonorum != b.sonorum ? I : ZEPHYRUM;
+            per (k = ZEPHYRUM; k < b.glypharum; k++)
+            {
+                constans DictumGlypha* g = &b.glyphae[k];
+                                  i32  n;
+
+                si (g->genus < DICTUM_SONUS)
+                {
+                    motae += j >= a.glypharum || memcmp(g,
+                        &a.glyphae[j], magnitudo(*g)) != ZEPHYRUM ? I
+                        : ZEPHYRUM;
+                    j++;
+                    perge;
+                }
+                /* glyphae zonae eiusdem se non tegunt */
+                sonantes++;
+                per (n = ZEPHYRUM; n < b.glypharum; n++)
+                {
+                    constans DictumGlypha* h = &b.glyphae[n];
+
+                    tactae += n != k && h->y == g->y && h->x >= g->x
+                        && h->x < g->x + III * P ? I : ZEPHYRUM;
+                }
+            }
+            motae += j != a.glypharum ? I : ZEPHYRUM;
+        }
+    }
+    CREDO_AEQUALIS_I32(motae, ZEPHYRUM);
+    CREDO_AEQUALIS_I32(tactae, ZEPHYRUM);
+    CREDO_VERUM(sonantes > M);
+
+    /* ここは{wa}: sonus notatus, in textu nudo nihil relinquit */
+    forma              = _forma(M);
+    forma.pixela_soni  = XIII;
+    forma.kana         = &omnia;
+    CREDO_VERUM(dictum_componere(&d, _ch("\xE3\x81\x93\xE3\x81\xAF"
+        "{wa}[a|\xE3\x81\xAF{wa}\xE3\x81\xAF]"), NIHIL, ZEPHYRUM,
+        &forma, c->piscina));
+    CREDO_AEQUALIS_I32(d.nudus.mensura, XII);
+    CREDO_AEQUALIS_I32(d.sonorum, IV);
+    CREDO_VERUM(chorda_aequalis(d.soni[I].sonus, _ch("wa")));
+    CREDO_VERUM(chorda_aequalis(d.soni[II].sonus, _ch("wa")));
+    CREDO_VERUM(chorda_aequalis(d.soni[III].sonus, _ch("ha")));
+    CREDO_AEQUALIS_S32(d.soni[I].x, XXXII);
+    /* は ignota: notatus quoque tacet */
+    forma.kana = &nulla;
+    CREDO_VERUM(dictum_componere(&d, _ch("\xE3\x81\xAF{wa}"), NIHIL,
+        ZEPHYRUM, &forma, c->piscina));
+    CREDO_AEQUALIS_I32(_numerare(&d, DICTUM_SONUS), ZEPHYRUM);
+    CREDO_VERUM(d.soni[ZEPHYRUM].ignotum >= ZEPHYRUM);
+    CREDO_FALSUM(dictum_componere(&d, _ch("a{b"), NIHIL, ZEPHYRUM,
+        &forma, c->piscina));
+}
+
 /* octeti fortuiti: nihil frangitur, glyphae intra fines */
 interior vacuum
 _probare_quodlibet (
     CredoContextus* c)
 {
     hic_manens constans character SIGNA[] =
-        "[]||[] a9\n\xE3\x81\x8B\xE3\x80\x82\xFF\x80\xD7\x90glans";
+        "[]||[]{} a9\n\xE3\x81\xA3\xE3\x82\x83\xE3\x81\x8B\xE3\x80\x82\xFF\x80\xD7\x90glans";
      Piscina* p     = piscina_generare_dynamicum("quodlibet", M * M);
          i32  sors  = 0x2545F491u;
          i32  n;
          i32  boni  = ZEPHYRUM;
          i32  mali  = ZEPHYRUM;
+   KanaScita  scita;
 
+    memset(&scita, 0xFF, magnitudo(scita));
     _omnia_invenire(VERUM);
     per (n = ZEPHYRUM; n < XX * M; n++)
     {
@@ -341,7 +437,10 @@ _probare_quodlibet (
             sors       ^= sors << V;
             textus[k]   = SIGNA[sors % (magnitudo(SIGNA) - I)];
         }
-        f.sinistrorsum = (n & I) != ZEPHYRUM;
+        f.sinistrorsum    = (n & I) != ZEPHYRUM;
+        f.kana            = &scita;
+        f.pixela_soni     = XIII;
+        f.soni_lectionis  = VERUM;
         piscina_vacare(p);
         si (dictum_componere(&d, t, tabula.verba, tabula.verborum, &f,
             p))
@@ -363,6 +462,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "lineae", _probare_lineas, NIHIL, NIHIL, NIHIL, NIHIL },
     { "sinistrorsum", _probare_sinistrorsum, NIHIL, NIHIL, NIHIL,
         NIHIL },
+    { "soni", _probare_sonos, NIHIL, NIHIL, NIHIL, NIHIL },
     { "quodlibet", _probare_quodlibet, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

@@ -1,13 +1,20 @@
-/* kana.h - hiragana et katakana: quae una vox sint et quomodo sonent
+/* kana.h - hiragana et katakana: quae una vox sint, quomodo sonent, et
+ * quid lusor eorum iam sciat
  *
- * UNITAS: littera una (か) aut littera cum parva sequente (きゃ, ファ),
- * quae VOX UNA est. Sonus scriptura Hepburn: ka, kya, fa.
+ * SIGNUM est quod seorsum discitur: littera nuda (か), parva (ゃ, っ),
+ * duo puncta (が = か cum punctis), circulus (ぱ), productio (ー).
+ * Hiragana et katakana signa DIVERSA habent, puncta quoque; vocans qui
+ * puncta utrisque communia vult ambo simul discit.
  *
- * Quod ex littera sola sciri potest hic est. Particulae は へ aliter
- * leguntur (wa, e): id scriptor dicti dicit, hic numquam conicitur.
+ * UNITAS est quod una voce legitur: littera cum parva sequente (きゃ) et
+ * cum っ antecedente (って). Fines unitatis a scientia non pendent; sonus
+ * pendet:
+ *   きゃ   ambo scita "kya" super totam; き sola "ki" super き
+ *   って   ambo scita "tte" super totam; て sola "te" super て
+ *   が     か et puncta scita "ga"; aliter nihil
  *
- * Hiragana et katakana eiusdem soni unitates DIVERSAE sunt: か scire
- * non est カ scire.
+ * Soni scriptura Hepburn. Particulae は へ aliter leguntur (wa, e): id
+ * scriptor dicti dicit, hic numquam conicitur.
  */
 
 #ifndef KANA_H
@@ -18,39 +25,56 @@
 #include "latina.h"
 #include "chorda.h"
 
-#define KANA_LITTERAE     88u    /* per scripturam, ab ぁ; ultima ー */
-#define KANA_PARVAE       10u    /* 0: nulla; ぁぃぅぇぉゃゅょゎ */
-#define KANA_NUMERUS      (II * KANA_LITTERAE * KANA_PARVAE)
-#define KANA_SONUS_MAXIMUS  V    /* octeti cum NUL */
+#define KANA_PER_SCRIPTURAM   96u
+#define KANA_SIGNA            (II * KANA_PER_SCRIPTURAM)
+/* intra scripturam: 0 .. 85 litterae ab ぁ ordine Unicode */
+#define KANA_PRODUCTIO        87u
+#define KANA_PUNCTA           90u
+#define KANA_CIRCULUS         91u
+#define KANA_UNITATIS_SIGNA   IV     /* っ, littera, puncta, parva */
+#define KANA_SONUS_MAXIMUS    V      /* octeti cum NUL */
 
+/* signa quae lusor didicit. Memset ZEPHYRUM: nulla. Indices stabiles
+ * sunt: servari possunt */
 nomen structura {
-          i32 index;             /* < KANA_NUMERUS; stabilis */
-          i32 mensura;           /* octeti */
-    character sonus[KANA_SONUS_MAXIMUS];
-} KanaUnitas;
-
-/* unitates quas lusor didicit. Memset ZEPHYRUM: nullae */
-nomen structura {
-    i32 partes[(KANA_NUMERUS + 31u) / 32u];
+    i32 partes[KANA_SIGNA / 32u];
 } KanaScita;
 
+nomen structura {
+          i32 mensura;           /* octeti unitatis totius */
+          i32 signa[KANA_UNITATIS_SIGNA];
+          i32 signorum;
+          s32 ignotum;           /* signum primum ignotum; -I nullum */
+    /* sonus sciti; "" si nihil sonat. Super octetos [initium,
+     * initium + sub) unitatis stat */
+    character sonus[KANA_SONUS_MAXIMUS];
+          i32 initium;
+          i32 sub;
+} KanaUnitas;
+
 /* Unitas quae octeto @locus incipit; FALSUM si ibi kana non est.
- * Contextus textus legitur: っ consonantem sequentem duplicat (sonus
- * eius ea est), ー vocalem priorem producit. */
+ * @scita NIHIL: omnia sciuntur. ー vocalem priorem repetit, ergo textus
+ * ante locum legitur. */
 b32
 kana_unitas (
-        chorda  textus,
-           i32  locus,
-    KanaUnitas* u);
+                chorda  textus,
+                   i32  locus,
+    constans KanaScita* scita,
+            KanaUnitas* u);
 
 b32
 kana_scita (
     constans KanaScita* s,
-                   i32  index);
+                   i32  signum);
 
 vacuum
 kana_discere (
     KanaScita* s,
-          i32  index);
+          i32  signum);
+
+/* signum idem alterius scripturae (か: カ) */
+i32
+kana_signum_alterum (
+    i32 signum);
 
 #endif /* KANA_H */

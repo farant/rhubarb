@@ -17,8 +17,9 @@
 #define ALTITUDO  720u
 #define PIXELA    (LATITUDO * ALTITUDO)
 
-/* pictura spectata et probata 2026-12-30 */
-#define DIGESTUM  0xFCFF713Fu
+/* picturae spectatae et probatae 2026-12-30 */
+#define DIGESTUM           0xFCFF713Fu
+#define DIGESTUM_SONORUM   0xDB3BBFBCu
 
 hic_manens             i32  pixela[PIXELA];
 hic_manens             i32  altera[PIXELA];
@@ -97,6 +98,7 @@ _probare_picturam (
     CredoContextus* c)
 {
             Loquela l;
+          KanaScita scita;
     TabulaPixelorum t = _tabula(pixela);
     TabulaPixelorum u = _tabula(altera);
                 i32 digestum;
@@ -151,6 +153,18 @@ _probare_picturam (
     }
     imprimere("  differentia maxima %u\n", (insignatus integer)maxima);
     CREDO_VERUM(maxima <= II);
+
+    /* soni super kana omnia */
+    memset(&scita, 0xFF, magnitudo(scita));
+    l.kana = &scita;
+    CREDO_VERUM(loquela_dicere(&l, dicta.lineae[III].textus,
+        dicta.verba, dicta.verborum, LATITUDO, ALTITUDO));
+    loquela_complere(&l);
+    t = _tabula(pixela);
+    loquela_pingere(&l, &t, 640, 400);
+    digestum = _digestum(pixela);
+    imprimere("  soni: %08X\n", (insignatus integer)digestum);
+    CREDO_AEQUALIS_I32(digestum, DIGESTUM_SONORUM);
     loquela_destruere(&l);
 }
 

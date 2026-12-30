@@ -25,3 +25,19 @@
   drawn one to one on both systems. It is uploaded whole each frame.
 - Missing for other scripts: shaping (Arabic, Indic, Hebrew points) and
   lines that mix directions. `sinistrorsum` mirrors a whole line only.
+
+## 2026-12-30: sounds over kana, and a choppy demonstration
+
+- Sounds stand in the furigana band. Furigana only ever stands over
+  kanji and sounds only over kana, so the two never meet and the line
+  needs no extra height. English stays alone below.
+- What a player learns is a sign (か, the dots, ゃ, っ, ー), what is read
+  is a unit (が, きゃ, って). Unit limits do not depend on what is known,
+  so nothing moves; only the sound and the part it stands over do.
+- Sounds over furigana (`soni_lectionis`) work but are about 8 pixels
+  high at 720 lines and every line grows, so they are off by default.
+- `mercator_loquens` handed `horologium_ludi_nunc / 1000` to the
+  animation as f32. That clock counts from the start of the computer:
+  after 3 days a float holds only steps of 1/32 s, after 12 days 1/8 s,
+  and the animation jumps although every frame is drawn. Count from the
+  start of the run. Pictures made with `-fixus` cannot show this.

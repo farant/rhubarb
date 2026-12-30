@@ -297,7 +297,8 @@ _simplicia_addere (
         memset(r, ZEPHYRUM, magnitudo(*r));
         r->initium   = locus;
         r->locus     = -I;
-        r->finis     = kana_unitas(o->d->nudus, locus, &unitas)
+        r->finis     = kana_unitas(o->d->nudus, locus, NIHIL,
+            &unitas)
             ? locus + unitas.mensura
             : (i32)(q - o->d->nudus.datum);
         locus        = r->finis;
@@ -399,7 +400,7 @@ _glyphas_ponere (
 }
 
 /* soni super kana partis [initium, finis) quae in x iacet, linea basis
- * litterarum y. Unitas extra partem exiens praetermittitur. */
+ * litterarum y. */
 interior vacuum
 _sonos_ponere (
       Opus* o,
@@ -427,6 +428,9 @@ _sonos_ponere (
     }
     supra = y - (s32)(_mensura(forma, genus) / ATRAMENTUM_PIXELUM
         * XXIII / XXV);
+    /* caudae g et y litteram infra ne tangant */
+    supra -= (s32)(_mensura(forma, g) / ATRAMENTUM_PIXELUM / VIII);
+    textus.mensura = finis;
     dum (locus < finis)
     {
         DictumSonus* s = &d->soni[d->sonorum];
@@ -435,20 +439,17 @@ _sonos_ponere (
                 s32  sinistra;
                 s32  dextra;
 
-        si (!kana_unitas(textus, locus, &u))
+        si (!kana_unitas(textus, locus, forma->kana, &u))
         {
             constans i8* q = textus.datum + locus;
 
-            (vacuum)utf8_decodere(&q, textus.datum + textus.mensura);
+            (vacuum)utf8_decodere(&q, textus.datum + finis);
             locus = (i32)(q - textus.datum);
             perge;
         }
         post = locus + u.mensura;
-        si (post > finis)
-        {
-            redde;
-        }
-        si (!lectio && o->mutati[post].mensura > ZEPHYRUM)
+        si (   !lectio && u.ignotum < ZEPHYRUM
+            && o->mutati[post].mensura > ZEPHYRUM)
         {
             s->sonus = o->mutati[post];
         }
@@ -460,13 +461,15 @@ _sonos_ponere (
             memcpy(s->sonus.datum, u.sonus,
                 (memoriae_index)s->sonus.mensura);
         }
-        sinistra      = x + _latitudo(forma, genus, _pars(textus,
-            initium, locus));
-        dextra        = x + _latitudo(forma, genus, _pars(textus,
-            initium, post));
+        sinistra = x + _latitudo(forma, genus, _pars(textus, initium,
+            locus));
+        dextra   = x + _latitudo(forma, genus, _pars(textus, initium,
+            post));
+        memcpy(s->signa, u.signa, magnitudo(s->signa));
+        s->signorum   = u.signorum;
+        s->ignotum    = u.ignotum;
         s->initium    = locus;
         s->mensura    = u.mensura;
-        s->index      = u.index;
         s->lectionis  = lectio;
         s->linea      = linea;
         s->x          = sinistra / P;
@@ -474,8 +477,13 @@ _sonos_ponere (
         s->y          = supra
             - (s32)(_mensura(forma, g) / ATRAMENTUM_PIXELUM);
         s->altitudo   = (i32)(y - s->y);
-        si (kana_scita(forma->kana, u.index))
+        si (s->sonus.mensura > ZEPHYRUM)
         {
+            /* super partem quae sonat: き in きゃ si ゃ ignota */
+            sinistra = x + _latitudo(forma, genus, _pars(textus,
+                initium, locus + u.initium));
+            dextra   = x + _latitudo(forma, genus, _pars(textus,
+                initium, locus + u.initium + u.sub));
             _glyphas_ponere(o, g, s->sonus, (sinistra + dextra
                 - _latitudo(forma, g, s->sonus)) / II, supra,
                 apparet > ZEPHYRUM ? apparet : post);

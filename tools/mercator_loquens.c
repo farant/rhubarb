@@ -67,6 +67,8 @@ nomen enumeratio {
     ACTIO_PERGE = ZEPHYRUM,
     ACTIO_RETRO,
     ACTIO_INVENI,
+    ACTIO_DISCE,
+    ACTIO_LECTIONES,
     ACTIO_OBLIVISCERE,
     ACTIO_EXI,
     ACTIONES
@@ -80,6 +82,9 @@ hic_manens constans Ligamen LIGAMINA[] = {
     { ACTIO_RETRO, LIGAMEN_BULLA, MODERAMEN_BULLA_DEXTRA },
     { ACTIO_INVENI, LIGAMEN_RUNA, 'f' },
     { ACTIO_INVENI, LIGAMEN_BULLA, MODERAMEN_BULLA_SINISTRA },
+    { ACTIO_DISCE, LIGAMEN_RUNA, 'k' },
+    { ACTIO_DISCE, LIGAMEN_BULLA, MODERAMEN_BULLA_UMERUS_DEXTER },
+    { ACTIO_LECTIONES, LIGAMEN_RUNA, 'g' },
     { ACTIO_OBLIVISCERE, LIGAMEN_RUNA, 'r' },
     { ACTIO_OBLIVISCERE, LIGAMEN_BULLA, MODERAMEN_BULLA_SUPERA },
     { ACTIO_EXI, LIGAMEN_RUNA, 'q' }
@@ -93,6 +98,7 @@ nomen structura {
     constans character* capturae;
     constans character* basis;
     constans character* nota;          /* id,id,... aut "all" */
+    constans character* kana;          /* litterae aut "all" */
                    i32  linea;         /* ab I */
                    i32  latitudo;
                    i32  altitudo;
@@ -100,6 +106,7 @@ nomen structura {
                    b32  occulta;
                    b32  fixus;
                    b32  mensura;
+                   b32  lectiones;     /* soni et super lectiones */
 } Optiones;
 
 /* partes quadri, ad -mensura */
@@ -137,6 +144,7 @@ nomen structura {
             Captura  captura;
         DictaTabula  dicta;
             Loquela  loquela;
+          KanaScita  kana;             /* signa quae lusor didicit */
     TabulaPixelorum* schirmus;
        FormaLocanda  solum;
        FormaLocanda  tentorium;
@@ -158,11 +166,14 @@ _usus (vacuum)
 {
     fprintf(stderr,
         "usage: mercator_loquens [-linea N] [-nota ID,ID|all]\n"
+        "                [-kana LETTERS|all] [-lectiones]\n"
         "                [-res DIR] [-magnitudo WxH] [-occulta]\n"
         "                [-fixus] [-quadra N] [-capturae A,B]\n"
         "                [-basis PATH] [-mensura]\n"
         "The merchant speaks Japanese; found words get English\n"
-        "below them. -nota starts with words already found.\n"
+        "below them, and learned kana get their sound above.\n"
+        "-nota and -kana start with some already known.\n"
+        "-lectiones puts sounds over the small readings too.\n"
         "-fixus gives the same frames twice. -mensura prints\n"
         "where the time of a frame went.\n");
     redde II;
@@ -186,7 +197,7 @@ _optionem_legere (
     structura {
         constans character*  titulus;
         constans character** locus;
-    } textus[IV];
+    } textus[V];
     integer latitudo;
     integer altitudo;
         i32 k;
@@ -199,7 +210,9 @@ _optionem_legere (
     textus[II].locus          = &o->capturae;
     textus[III].titulus       = "-basis";
     textus[III].locus         = &o->basis;
-    per (k = ZEPHYRUM; k < IV; k++)
+    textus[IV].titulus        = "-kana";
+    textus[IV].locus          = &o->kana;
+    per (k = ZEPHYRUM; k < V; k++)
     {
         si (strcmp(titulus, textus[k].titulus) == ZEPHYRUM)
         {
@@ -249,6 +262,10 @@ _optiones_legere (
         alioquin si (strcmp(argv[k], "-fixus") == ZEPHYRUM)
         {
             o->fixus = VERUM;
+        }
+        alioquin si (strcmp(argv[k], "-lectiones") == ZEPHYRUM)
+        {
+            o->lectiones = VERUM;
         }
         alioquin si (strcmp(argv[k], "-mensura") == ZEPHYRUM)
         {
@@ -316,6 +333,50 @@ _nota_legere (
     redde VERUM;
 }
 
+/* signum discere. Puncta et circulus in utraque scriptura eadem
+ * notae sunt: semel discuntur */
+interior vacuum
+_signum_discere (
+    Cursus* cursus,
+       i32  signum)
+{
+    i32 intra = signum % KANA_PER_SCRIPTURAM;
+
+    kana_discere(&cursus->kana, signum);
+    si (intra == KANA_PUNCTA || intra == KANA_CIRCULUS)
+    {
+        kana_discere(&cursus->kana, kana_signum_alterum(signum));
+    }
+}
+
+interior vacuum
+_kana_legere (
+                Cursus* cursus,
+    constans character* litterae)
+{
+        chorda t     = chorda_ex_literis(litterae, cursus->piscina);
+    KanaUnitas u;
+           i32 locus = ZEPHYRUM;
+           i32 k;
+
+    si (strcmp(litterae, "all") == ZEPHYRUM)
+    {
+        per (k = ZEPHYRUM; k < KANA_SIGNA; k++)
+        {
+            kana_discere(&cursus->kana, k);
+        }
+        redde;
+    }
+    dum (kana_unitas(t, locus, NIHIL, &u))
+    {
+        per (k = ZEPHYRUM; k < u.signorum; k++)
+        {
+            _signum_discere(cursus, u.signa[k]);
+        }
+        locus += u.mensura;
+    }
+}
+
 interior b32
 _dicta_parare (
                Cursus* cursus,
@@ -337,6 +398,12 @@ _dicta_parare (
     }
     cursus->linea       = (o->linea - I) % cursus->dicta.linearum;
     cursus->componenda  = VERUM;
+    cursus->loquela.kana            = &cursus->kana;
+    cursus->loquela.soni_lectionis  = o->lectiones;
+    si (o->kana)
+    {
+        _kana_legere(cursus, o->kana);
+    }
     redde !o->nota || _nota_legere(cursus, o->nota);
 }
 
@@ -357,6 +424,26 @@ _verbum_invenire (
         {
             cursus->dicta.verba[verbum].inventum  = VERUM;
             cursus->componenda                    = VERUM;
+            redde;
+        }
+    }
+}
+
+
+/* signum primum lineae nondum doctum */
+interior vacuum
+_signum_invenire (
+    Cursus* cursus)
+{
+    constans Dictum* d = &cursus->loquela.dictum;
+                i32  k;
+
+    per (k = ZEPHYRUM; cursus->loquela.patet && k < d->sonorum; k++)
+    {
+        si (d->soni[k].ignotum >= ZEPHYRUM)
+        {
+            _signum_discere(cursus, (i32)d->soni[k].ignotum);
+            cursus->componenda = VERUM;
             redde;
         }
     }
@@ -629,7 +716,8 @@ _claves_pingere (
     Cursus* cursus)
 {
     hic_manens constans character CLAVES[] = "Space next line    F find"
-        " a word    R forget all    Q quit";
+        " a word    K learn a letter    G sounds over readings    "
+        "R forget all    Q quit";
     hic_manens constans i32 UMBRA[DICTUM_GENERUM] = { 0x14181Cu, 0u,
         0u };
     hic_manens constans i32 LUX[DICTUM_GENERUM] = { 0xF4F1E6u, 0u, 0u };
@@ -642,6 +730,7 @@ _claves_pingere (
     f.pixela            = f.pixela < XIV ? XIV : f.pixela;
     f.pixela_lectionis  = I;
     f.pixela_glossae    = I;
+    f.kana              = NIHIL;
     f.latitudo          = t->latitudo;
     si (!dictum_componere(&d, chorda_ex_literis(CLAVES, cursus->quadri),
         NIHIL, ZEPHYRUM, &f, cursus->quadri))
@@ -827,8 +916,19 @@ _iussa_curare (
     {
         _verbum_invenire(cursus);
     }
+    si (ligamina_ictum(l, ACTIO_DISCE))
+    {
+        _signum_invenire(cursus);
+    }
+    si (ligamina_ictum(l, ACTIO_LECTIONES))
+    {
+        cursus->loquela.soni_lectionis =
+            !cursus->loquela.soni_lectionis;
+        cursus->componenda = VERUM;
+    }
     si (ligamina_ictum(l, ACTIO_OBLIVISCERE))
     {
+        memset(&cursus->kana, ZEPHYRUM, magnitudo(cursus->kana));
         per (k = ZEPHYRUM; k < cursus->dicta.verborum; k++)
         {
             cursus->dicta.verba[k].inventum = FALSUM;

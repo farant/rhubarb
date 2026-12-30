@@ -95,8 +95,10 @@ nomen structura {
 nomen structura {
        i32 initium;      /* in textu nudo, aut in lectione */
        i32 mensura;
-       i32 index;
-    chorda sonus;
+       i32 signa[KANA_UNITATIS_SIGNA];
+       i32 signorum;
+       s32 ignotum;      /* signum primum discendum; -I nullum */
+    chorda sonus;        /* qui apparet; vacuus si nullus */
        b32 lectionis;
        i32 linea;
        s32 x;            /* pixela, littera ipsa cum sono */
