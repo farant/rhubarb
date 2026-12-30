@@ -2221,3 +2221,31 @@ terrenum_apertura_tangit (
     redde a->x + radius > x0 && a->x - radius < x0 + latus
         && a->z + radius > z0 && a->z - radius < z0 + latus;
 }
+
+
+/* ==================================================
+ * Saxa
+ * ================================================== */
+
+#define SAXI_RADIUS_MINIMUS  0.45f
+#define SAXI_RADIUS_AUCTUS   1.6f
+
+/* sors eadem ac formae et gyri saxi (terrenum_tesserae.c) */
+f32
+terrenum_saxi_radius (
+    constans TerrenumRegio* regio,
+                       s32  cx,
+                       s32  c_z,
+                       f32  scala)
+{
+    i32 h = (i32)cx * 73856093u ^ (i32)c_z * 19349663u
+        ^ regio->semen * 83492791u;
+    f32 pars;
+
+    h ^= h >> XIII;
+    h *= 0x5bd1e995u;
+    h ^= h >> XV;
+    pars = (f32)((h >> XXIV) & 0xFFu) / 255.0f;
+    redde (SAXI_RADIUS_MINIMUS + SAXI_RADIUS_AUCTUS * pars * pars)
+        * scala;
+}

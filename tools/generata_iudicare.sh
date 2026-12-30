@@ -75,6 +75,7 @@ git ls-files -- $(cat "$T/viae") 2>/dev/null | sort -u > "$T/commissa"
 EXCLUSA='*/probationes/fixa/*	fixum: copia congelata (caput fontis sui fert)
 probationes/fixa/*	fixum: copia congelata (caput fontis sui fert)
 knotapel/*/demo-snapshot.c	demonstratio congelata (knotapel/archive.sh)
+lib/ductus_tabula.c	fons KanjiVG extra arborem (tools/ductus_generare.sh VIA_KANJIVG)
 docs/*.html	generator Pythonicus extra fabricam (docs/instrumenta/regenerare.sh) - parcum …PT44JPJA, signum post <!doctype visum 2026-10-15'
 _exclusa () {
     local via="$1" exemplar

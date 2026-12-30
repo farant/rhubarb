@@ -61,9 +61,16 @@
                      constitutio_rogatio constitutio_tabella ludus_servatus"/>
     <familia titulus="pictrix"
              moduli="pictrix pictrix_ordo pictrix_ordo_umbratores
-                     umbratores_conditi"/>
+                     umbratores_conditi imagines_schirmi
+                     imagines_schirmi_umbratores"/>
     <familia titulus="scaena ludi"
              moduli="proscaenium ligamina"/>
+    <familia titulus="lamina" moduli="lamina lamina_umbratores"
+             descriptio="rectangulum picturae quod in schirmo manet"/>
+    <familia titulus="textus"
+             descriptio="fons in lineamenta et pixela, linea composita cum lectione, glossa, sono; bulla loquentis"
+             moduli="fusura lineamenta atramentum glyphotheca runae_linea runae_linea_tabulae
+                     kana dictum dicta_tabula eruditio bulla loquela"/>
     <familia titulus="statua"
              moduli="statua statua_pictura statua_glb statua_glb_scriptor
                      statua_structor statua_mensura statua_iunctio statua_copia statua_locatae statua_pictrix
@@ -130,6 +137,10 @@
     <familia titulus="aura" moduli="aura aura_constitutio aura_lux"/>
     <familia titulus="cadentia" moduli="cadentia cadentia_constitutio cadentia_viva"/>
     <familia titulus="diurnum" moduli="diurnum"/>
+    <familia titulus="lapides_scripti" utitur="mercator_pictura sonus_loci personae_ludi genitor"
+             descriptio="lapis sub musco, littera in eo, quam lusor sequendo discit"
+             moduli="ductus ductus_tabula scalprum lapis_facies lapis_statua lapis_ludus
+                     tituli_schirmi lapis_natura lapis_scaena hortus hortus_pictura stelae_notae"/>
     <familia titulus="pugna"
              descriptio="certamen in plano: ictus, fuga, impressio, creaturae, undae; sine pictura"
              moduli="pugna pugna_mores pugna_constitutio pugna_automaton pugna_elementa pugna_solum
@@ -137,7 +148,7 @@
     <familia titulus="merces" utitur="pugna pedisequi"
              descriptio="nummi, taberna mercatoris, res emptae, praeda, asseclae qui sequuntur et pugnant; sine pictura"
              moduli="peculium praeda asseclae mercatura"/>
-    <familia titulus="possessiones" utitur="merces artes" moduli="possessiones"
+    <familia titulus="possessiones" utitur="merces artes lapides_scripti" moduli="possessiones"
              descriptio="quidquid lusor in omni parte ludi secum fert, et plagula eius"/>
     <familia titulus="iactus" moduli="iactus"
              descriptio="quid iactus faciat et quomodo modi eum mutent: numeri et regulae solae"/>
@@ -178,6 +189,9 @@
     <familia titulus="mercator_pictura"
              moduli="forma_locanda mercator_pictura merces_pictura asseclae_pictura asseclae_effectus praeda_pictura" utitur="merces pugna"
              descriptio="mercator, focus, cista: res pictae quas ludi plures locant"/>
+    <familia titulus="sermo_mercatoris" utitur="merces"
+             moduli="sermo_mercatoris"
+             descriptio="quid mercator quando dicat, lingua sua"/>
     <familia titulus="nidi" moduli="nidi"
              descriptio="ubi hostes mundi domi sint, ex semine"/>
     <familia titulus="plastica"
@@ -267,6 +281,8 @@
                       genitor_turris"/>
     <familia titulus="castra" moduli="castra"
              descriptio="ubi mercatores vagi tentoria ponant, ex semine"/>
+    <familia titulus="stelae" moduli="stelae"
+             descriptio="ubi in mundo lapides scripti stent, ex semine"/>
     <familia titulus="saltator"
              descriptio="ludus alter: saltus in plano, oculus lateralis; ambulatorem et compagem applicationum nescit"
              moduli="saltator_constitutio saltator_editio saltator_servata
@@ -311,6 +327,7 @@
     <familia titulus="ambulator"
              descriptio="genitor_index et genitor_tabella: indices picti, per figuram applicationum, soli ambulatori"
              moduli="ambulator ambulator_antra ambulator_artes ambulator_asseclae ambulator_castella ambulator_castra ambulator_constitutio ambulator_corvi ambulator_aves ambulator_dies ambulator_silva
+                     ambulator_stelae
                      ambulator_defectus ambulator_electio ambulator_electio_scaena
                      ambulator_iussum ambulator_officina ambulator_servata
                      ambulator_gigas ambulator_hypogeum ambulator_pugna ambulator_unda ambulator_aliger ambulator_vallis

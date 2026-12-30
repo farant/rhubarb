@@ -1903,7 +1903,49 @@ _sectio_species (
     }
 }
 
+/* magnitudo saxorum mundum servatum tenet: eadem octetim ac cum
+ * tesserae ipsae eam computabant */
+interior vacuum
+_sectio_saxa (
+    CredoContextus* c)
+{
+    TerrenumRegio regio  = terrenum_regio(VII, TERRENUM_PLAGA_PINETUM);
+              i32 aliena = ZEPHYRUM;
+              s32 cx;
+              s32 c_z;
+
+    (vacuum)c;
+    per (c_z = -200; c_z < 200; c_z++)
+    {
+        per (cx = -200; cx < 200; cx++)
+        {
+            i32 h = (i32)cx * 73856093u
+                ^ (i32)c_z * 19349663u
+                ^ regio.semen * 83492791u;
+            f32 scala = 0.5f + 0.0125f * (f32)(cx + 200);
+            f32 pars;
+            f32 radius;
+            f32 nova;
+
+            h ^= h >> XIII;
+            h *= 0x5bd1e995u;
+            h ^= h >> XV;
+            pars = (f32)((h >> XXIV) & 0xFFu) / 255.0f;
+            radius = (0.45f + 1.6f * pars * pars) * scala;
+            nova = terrenum_saxi_radius(&regio, cx, c_z, scala);
+            aliena += memcmp(&radius, &nova, magnitudo(nova))
+                != ZEPHYRUM ? I : ZEPHYRUM;
+        }
+    }
+    CREDO_AEQUALIS_I32(aliena, ZEPHYRUM);
+    CREDO_VERUM(fabs((f64)terrenum_saxi_radius(&regio, -562, -249, 2.3f)
+        - 3.87464166) < 0.00001);
+    CREDO_VERUM(fabs((f64)terrenum_saxi_radius(&regio, 49, 556, 1.5f)
+        - 0.734054208) < 0.00001);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
+    { "saxa", _sectio_saxa, NIHIL, NIHIL, NIHIL, NIHIL },
     { "species", _sectio_species, NIHIL, NIHIL, NIHIL, NIHIL },
     { "formulas plenas", _sectio_formulae_plenae, NIHIL, NIHIL, NIHIL,
       NIHIL },
