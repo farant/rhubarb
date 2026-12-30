@@ -4407,8 +4407,8 @@ _castra_parare (
     constans Optiones* optiones)
 {
        StatuaFructus  mercator = _statuam_gigantis_legere(cursus,
-        mercator_statuae_via());
- constans Castra* proxima;
+           mercator_statuae_via());
+    constans Castra* proxima;
 
     (vacuum)ambulator_castra_incipere(&cursus->castra, cursus->piscina,
         (i64)optiones->terrenum, mercator.statua);

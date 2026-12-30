@@ -113,7 +113,7 @@ under the words a player has found and sounds over the letters learned.
 | `bulla` | Draws the speech bubble and its tail. | `bulla_pingere(&b, pixels, w, h, piscina)` |
 | `glyphotheca` | Keeps drawn letters for reuse. | `glyphotheca_initiare(&g, piscina, n, bytes)` |
 | `runae_linea` | Where a line of any script may break (Unicode). | See `runae_linea.h` |
-| `runae_linea_tabulae` | Its tables. Generated. | |
+| `runae_linea_tabulae` | Its tables. Generated. | `RUNAE_LINEA_PRIMUS` |
 | `fusura` | Reads OpenType and TrueType fonts. | See `fusura.h` |
 | `lineamenta` | Outlines made of lines and curves. | See `lineamenta.h` |
 | `atramentum` | Fills outlines with exact coverage, the same bits on every computer. | `atramentum_pingere(&a, &outline, num, den, 0, piscina)` |
