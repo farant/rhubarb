@@ -310,12 +310,57 @@ _sectio_nota (
     _finire(w);
 }
 
+/* schistus: inclinatio in tabella vivit, et mundus ambo aperiuntur */
+interior vacuum
+_sectio_schistus (
+    CredoContextus* c)
+{
+                         Orbis* w = _orbem(c, "officina_schistus");
+    AmbulatorOfficinaPraecepta  p;
+                           f32  ante;
+                           s32  k;
+
+    CREDO_NECESSE (w != NIHIL);
+    memset(&p, ZEPHYRUM, magnitudo(p));
+    p.genitor  = "schistus";
+    p.mundus   = "inclinationes";
+    CREDO_NECESSE (ambulator_officina_parare(&w->o, &p));
+    CREDO_VERUM (w->o.scaena != NIHIL);
+    p.mundus = "schistus";
+    CREDO_NECESSE (ambulator_officina_parare(&w->o, &p));
+    CREDO_VERUM (w->o.scaena != NIHIL);
+
+    CREDO_GRADUS("inclinatio inter ordines primos est et rem mutat");
+    CREDO_VERUM (_clavem(w, EVENTUS_CODEX_TABULA));
+    CREDO_VERUM (w->o.tabella.aperta);
+    k = genitor_parametrum_invenire(w->o.tabella.genitor, "inclinatio");
+    CREDO_AEQUALIS_S32 (k, ZEPHYRUM);
+    ante = w->o.tabella.petitio.valores[ZEPHYRUM];
+    per (k = ZEPHYRUM; k < VI; k++)
+    {
+        (vacuum)_clavem(w, EVENTUS_CODEX_SAGITTA_DEXTRA);
+        si (w->o.tabella.petitio.valores[ZEPHYRUM] > ante)
+        {
+            frange;
+        }
+        (vacuum)_clavem(w, EVENTUS_CODEX_SAGITTA_DEORSUM);
+    }
+    CREDO_VERUM (w->o.tabella.petitio.valores[ZEPHYRUM] > ante);
+    w->dimissae = ZEPHYRUM;
+    CREDO_VERUM (ambulator_officina_curare(&w->o));
+    CREDO_VERUM (w->dimissae > ZEPHYRUM);
+    (vacuum)filum_delere(_status_via(c));
+    _finire(w);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "index", _sectio_index, _genitores_parare, NIHIL,
       NIHIL, NIHIL },
     { "mundus", _sectio_mundus, _genitores_parare, NIHIL,
       NIHIL, NIHIL },
     { "nota", _sectio_nota, _genitores_parare, NIHIL,
+      NIHIL, NIHIL },
+    { "schistus", _sectio_schistus, _genitores_parare, NIHIL,
       NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

@@ -1,4 +1,4 @@
 <mundus titulus="one schist outcrop: every setting is live, tilt first" latus="80" tumuli="0" semen="1" tempus="1">
-  <vacuum x="0" z="15" radius="3"/>
+  <vacuum x="-13" z="12" radius="3"/>
   <res genitor="schistus" x="0" z="-3" obstaculum="7" forma="1"/>
 </mundus>
