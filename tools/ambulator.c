@@ -3636,8 +3636,8 @@ _aligerum_curare (
     }
     ambulator_aligerum_personae(&cursus->aliger, m->persona,
         m->tituli_personae, m->generatio_statuarum);
-    si (cursus->aliger_vocandus && m->lusor.positum
-        && !cursus->saltus_pendet)
+    si (   cursus->aliger_vocandus && m->lusor.positum
+        && !cursus->saltus_pendet && !cursus->in_electione)
     {
         _aligerum_premere(cursus);
         cursus->aliger_vocandus =
@@ -6798,6 +6798,7 @@ _locum_curare (
     si (   _in_terra(cursus) && !mundus_latus_intus(m)
         && !cursus->in_electione && !cursus->in_hypogeo
         && !cursus->intrandum && !cursus->saltus_pendet
+        && !ambulator_aliger_tenet(&cursus->aliger)
         && (   c->status == MUNDUS_STATUS_QUIES
             || c->status == MUNDUS_STATUS_AMBULAT
             || c->status == MUNDUS_STATUS_CURRIT))
