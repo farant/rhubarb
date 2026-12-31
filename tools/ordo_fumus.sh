@@ -354,13 +354,16 @@ else
     for p in $(ps -ef | awk '/aedifica.sh sleep 60/ && !/awk/ {print $2}') $(ps | awk 'NR > 1 {print $1}' | while read -r q; do { tr "\\0" " " < "/proc/$q/cmdline"; } 2>/dev/null | grep -q "aedificatio/versio-[0-9]*/tools/aedifica.sh sleep 60" && echo "$q"; done); do kill -9 "$p" 2>/dev/null; done
     struere d true 2>/dev/null; credo $? "vocantibus occisis locus liber est"
     donec vacui; credo $? "nihil relictum"
-    struere b sleep 60 2>/dev/null & p1=$!; donec locus 'CURRIT .*arbor b'
 
     export ORDO_LUDUS_CLASSIS="fumus_aedificationis_$$" ORDO_LUDUS_PAUSA_S=1
     unset ORDO_LUDUS
     mkdir -p "$T/lg"
     ( cd "$RADIX" && source tools/windows/ambitus.sh && msvc_ambitum_capere "$T/lg/ambitus.txt" \
         && MSYS2_ARG_CONV_EXCL='*' cl /nologo /TC /W3 /fp:precise /D_CRT_SECURE_NO_WARNINGS /Iinclude "/Fo$(cygpath -m "$T/lg")/" "/Fe$(cygpath -m "$T/lg")/ludus.exe" tools/windows/ludus_fictus.c ) < /dev/null > "$T/lg/cl.txt" 2>&1
+    n1="$(ORDO_LUDUS=0 mittere e -levis "$T/lg/ludus.exe" "$ORDO_LUDUS_CLASSIS" 20)"; donec quis_habet "CURRIT    $n1"; sleep 1
+    struere b sleep 60 2>/dev/null & p1=$!; donec locus 'CURRIT .*arbor b'
+    struere c true 2> "$T/err5"; ! finitus "$n1" && ! grep -q ludus "$T/err5"; credo $? "fenestra probationis ex ordine ludus non est"
+    donec finitus "$n1"
     "$T/lg/ludus.exe" "$ORDO_LUDUS_CLASSIS" 120 & ludus=$!; sleep 1
     struere c true 2> "$T/err4" & p2=$!
     donec grep -q 'ludus apertus' "$T/err4"; credo $? "dum luditur altera exspectat"

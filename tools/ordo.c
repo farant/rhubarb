@@ -362,14 +362,46 @@ _ludus_tenet (
                         b32   in_fronte  = FALSUM;
                         i32   n          = ZEPHYRUM;
                         i32   k;
+        constans character*  altera     = getenv("ORDO_LUDUS_SEDES");
+                OrdoTessera* w          = NIHIL;
+                        i32  alterae    = ZEPHYRUM;
 
+        /* fenestra probationis ex ordine ALTERO (aedifica.sh: ordo
+         * probationum) ludus non est */
+        si (altera != NIHIL)
+        {
+            character* numeri = (character*)piscina_allocare(piscina,
+                strlen(altera) + XX);
+            FilumSera* porta  = NIHIL;
+
+            sprintf(numeri, "%s/numerus", altera);
+            si (filum_existit(numeri))
+            {
+                porta = _portam_intra(altera, PORTA_QUIETIS_MS, piscina);
+            }
+            si (porta != NIHIL)
+            {
+                w = ordo_vivas_legere(altera, ZEPHYRUM, &alterae,
+                    piscina);
+                filum_seram_liberare(porta);
+            }
+        }
         opera = (constans character**)piscina_allocare(piscina,
-            (memoriae_index)(numerus + I) * magnitudo(*opera));
+            (memoriae_index)(numerus + alterae + I)
+                * magnitudo(*opera));
         per (k = ZEPHYRUM; k < numerus; k++)
         {
             si (v[k].currit)
             {
                 opera[n++] = ordo_via(c->sedes, "opus", v[k].numerus,
+                    NIHIL, piscina);
+            }
+        }
+        per (k = ZEPHYRUM; k < alterae; k++)
+        {
+            si (w[k].currit)
+            {
+                opera[n++] = ordo_via(altera, "opus", w[k].numerus,
                     NIHIL, piscina);
             }
         }

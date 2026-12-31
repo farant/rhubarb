@@ -49,3 +49,8 @@ froze for moments. So: a second, separate line for builds only.
 - Two faults the gate (group XIII) caught: `env` takes `-u` only before the
   first `NAME=value`; and the inner step exported ORDO_BINARIUM again, so a
   test queue called from a build would have used the installed program.
+
+Same evening, seen in use: a drawing test from the test queue has a visible
+window, and the slots took it for a game (the "is it one of ours" question
+only knew the jobs of its own line). `ORDO_LUDUS_SEDES` names the other
+line; the windows of its running jobs no longer count.

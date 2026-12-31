@@ -71,10 +71,12 @@ if [ -n "${ORDO_INTUS:-}" ] || [ -n "${AEDIFICATIO_INTUS:-}" ]; then exec "$@"; 
 bash "$HIC/ordo.sh" -quies
 # mandatum ambitum vocantis habet: ordo verus et numerus operariorum
 # quos ordo intus ponit restituuntur
-ambitus=(env -u ORDO_INTUS -u ORDO_LUDUS -u ORDO_BINARIUM)
+ambitus=(env -u ORDO_INTUS -u ORDO_LUDUS -u ORDO_LUDUS_SEDES -u ORDO_BINARIUM)
 [ -n "${PROBATIONES_FILA:-}" ] || ambitus+=(-u PROBATIONES_FILA)
 # env: -u ante NOMEN=VALOR
 if [ -n "${ORDO_SEDES:-}" ]; then ambitus+=("ORDO_SEDES=$ORDO_SEDES"); else ambitus+=(-u ORDO_SEDES); fi
+# fenestra probationis ex ordine probationum ludus non est
+export ORDO_LUDUS_SEDES="$(cygpath -m "${ORDO_SEDES:-$HOME/.rhubarb/ordo}")"
 n="$(ORDO_LUDUS="${ORDO_LUDUS:-2}" in_loco -levis -tace -dimitte -scopus "$*" \
     "${ambitus[@]}" bash "$HIC/aedifica.sh" -intus $$ "$@")"
 case "$n" in
