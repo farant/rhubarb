@@ -99,7 +99,8 @@ proscaenium_notitiam_haurire (
     ModeramenNotitia* notitia)
 {
     redde moderamen_frons_haurire(&p->frons, &p->moderamen.anulus,
-        p->fons && p->fenestra && fenestra_habet_focus(p->fenestra),
+        p->ficta || (p->fons && p->fenestra
+            && fenestra_habet_focus(p->fenestra)),
         notitia);
 }
 

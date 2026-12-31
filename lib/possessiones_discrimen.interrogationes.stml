@@ -1,0 +1,12 @@
+<interrogationes unitas="possessiones_discrimen">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I see what differs between two saved characters?
+    <responsum symbolum="possessiones_discernere">Run
+      bin/servata_conferre A.volumen B.volumen. It prints every value
+      that differs, as name, value in A, value in B, and only reads the
+      files. Exit code 0 means the same, 1 different, 2 unreadable. In
+      code, call possessiones_discernere on two loaded
+      structs.</responsum>
+  </interrogatio>
+</interrogationes>

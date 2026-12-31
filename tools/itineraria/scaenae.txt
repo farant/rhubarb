@@ -1,0 +1,21 @@
+# scaenae.txt - SCAENAE CERTAE: ambulator passu fixo cum manu ficta
+# titulus | optiones ambulatoris | plagula in tools/itineraria | quadra
+# (quadra: quae capiantur, ut -capturae). Optiones communes vocans
+# addit: -passus 16 -occulta LxA -sonus 0 -moderamen 0 -editiones 0
+#
+# Cum -passus antra, castra, pedes, pannus, aves, pugna ... ordinarie
+# tacent: hic nominantur
+insula      | -insula 1 -hora 11 -pedes 1 -pannus 1               | ambulare.iter   | 60,200,400
+aves        | -insula 1 -hora 9 -aves 1 -corvi 1 -antra 1         | ambulare.iter   | 60,200,400
+charta      | -insula 1 -hora 11 -mappa 1                         | charta.iter     | 60,150,260
+rota        | -insula 1 -hora 11 -mappa 1                         | rota.iter       | 60,110,160
+castra-ita  | -insula 1 -hora 18 -dies 1200                       | castra_ita.iter | 60,150,400
+castra-non  | -insula 1 -hora 18 -dies 1200                       | castra_non.iter | 60,130,200
+antrum      | -insula 1 -hora 11 -antra 1                         | antrum.iter     | 60,250,420
+unda        | -insula 1 -hora 11                                  | unda.iter       | 60,200,400
+aliger      | -insula 1 -hora 11                                  | aliger.iter     | 60,700,1500
+pugna       | -insula 1 -hora 11 -pugna 1 -antra 1                | pugna.iter      | 60,200,400
+oppidum     | -terrenum 7 -vestita -tofus 100 -oppidum 1 -hora 11 -initium-x -5 -initium-z -138 -gyrus 90 | ambulare.iter | 60,200,400
+oppidum-nox | -terrenum 7 -vestita -tofus 100 -oppidum 1 -hora 21 -lumina-foris 3 -initium-x -5 -initium-z -138 -gyrus 90 | ambulare.iter | 60,200,400
+domus       | -terrenum 7 -vestita -tofus 100 -oppidum 1 -hora 10 -initium-x -61 -initium-z -131 -gyrus 108 | oppidum.iter | 60,400,600
+vicanus     | -terrenum 7 -vestita -tofus 100 -oppidum 1 -hora 11 -initium-x -5 -initium-z -138 -gyrus 90 | vicanus.iter | 30,100,180
