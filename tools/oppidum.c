@@ -1127,8 +1127,8 @@ _concursus (
      Piscina* piscina,
     Optiones* q)
 {
-    hic_manens i32 numeri[MATERIAE_XL][MATERIAE_XL][III];
-    hic_manens f64 areae[MATERIAE_XL][MATERIAE_XL][III];
+                hic_manens i32 numeri[MATERIAE_XL][MATERIAE_XL][III];
+                hic_manens f64 areae[MATERIAE_XL][MATERIAE_XL][III];
     hic_manens StatuaConcursus prima[MATERIAE_XL]
         [MATERIAE_XL][III];
     hic_manens s32 semina[MATERIAE_XL][MATERIAE_XL][III];

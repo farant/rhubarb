@@ -5277,11 +5277,11 @@ _sectio_velum (
     CREDO_AEQUALIS_I32(MEDIUM(&s), plena);
 
     CREDO_GRADUS("domus cedens: paries eius abest, paries vicini manet");
-    lux.velum[I]                      = 0.0f;
-    lux.velum[II]                     = -4.0f;
-    lux.velum[III]                    = 0.0f;
-    lux.cedentes[ZEPHYRUM].vis        = 1.0f;
-    lux.cedentes[ZEPHYRUM].planum[II] = -100.0f;
+    lux.velum[I]                       = 0.0f;
+    lux.velum[II]                      = -4.0f;
+    lux.velum[III]                     = 0.0f;
+    lux.cedentes[ZEPHYRUM].vis         = 1.0f;
+    lux.cedentes[ZEPHYRUM].planum[II]  = -100.0f;
     /* domus post planum: paries foras spectat */
     per (k = ZEPHYRUM; k < VIII; k++)
     {
@@ -5296,8 +5296,8 @@ _sectio_velum (
     }
     CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
     CREDO_AEQUALIS_I32(_summa(&s), summa);
-    lux.cedentes[ZEPHYRUM].vis        = 0.0f;
-    lux.velum[III]                    = 1.0f;
+    lux.cedentes[ZEPHYRUM].vis  = 0.0f;
+    lux.velum[III]              = 1.0f;
 
     CREDO_GRADUS("materia non cedens manet");
     lux.velum[I]   = 0.0f;
