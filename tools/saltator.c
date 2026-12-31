@@ -155,8 +155,8 @@ LudusServatusNotitia  loculi[SALTATOR_LOCULI];
                  b32  exeundum;
                  i32  progressus;    /* ProscaeniumServata: scriptio
                                       * ultima */
-                 b32  fractum;
-                 i32  quadra;
+                 b32 fractum;
+                 i32 quadra;
 } Cursus;
 
 

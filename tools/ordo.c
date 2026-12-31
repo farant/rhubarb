@@ -362,9 +362,9 @@ _ludus_tenet (
                         b32   in_fronte  = FALSUM;
                         i32   n          = ZEPHYRUM;
                         i32   k;
-        constans character*  altera     = getenv("ORDO_LUDUS_SEDES");
-                OrdoTessera* w          = NIHIL;
-                        i32  alterae    = ZEPHYRUM;
+         constans character*  altera   = getenv("ORDO_LUDUS_SEDES");
+                OrdoTessera*  w        = NIHIL;
+                        i32   alterae  = ZEPHYRUM;
 
         /* fenestra probationis ex ordine ALTERO (aedifica.sh: ordo
          * probationum) ludus non est */
@@ -377,7 +377,8 @@ _ludus_tenet (
             sprintf(numeri, "%s/numerus", altera);
             si (filum_existit(numeri))
             {
-                porta = _portam_intra(altera, PORTA_QUIETIS_MS, piscina);
+                porta = _portam_intra(altera, PORTA_QUIETIS_MS,
+                    piscina);
             }
             si (porta != NIHIL)
             {

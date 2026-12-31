@@ -2078,7 +2078,8 @@ _sectio_amissa (
     optiones.latitudo       = FENESTRA_LATA;
     optiones.altitudo       = FENESTRA_ALTA;
     optiones.amissio_ficta  = II;
-    s.fenestra              = fenestra_creare(c->piscina, &configuratio);
+    s.fenestra = fenestra_creare(c->piscina,
+        &configuratio);
     s.pictrix  = s.fenestra ? pictrix_creare(c->piscina, s.fenestra,
         &optiones) : NIHIL;
     CREDO_AEQUALIS_I32(pictrix_amissa(NIHIL), PICTRIX_AMISSIO_NULLA);
@@ -2102,10 +2103,12 @@ _sectio_amissa (
     CREDO_INAEQUALITAS_I32(copia.ansa, ZEPHYRUM);
     CREDO_VERUM(pictrix_quadrum_incipere(s.pictrix, COLOR_FUNDI));
     CREDO_VERUM(pictrix_praesentare(s.pictrix));
-    CREDO_AEQUALIS_I32(pictrix_amissa(s.pictrix), PICTRIX_AMISSIO_NULLA);
+    CREDO_AEQUALIS_I32(pictrix_amissa(s.pictrix),
+        PICTRIX_AMISSIO_NULLA);
     CREDO_VERUM(pictrix_quadrum_incipere(s.pictrix, COLOR_FUNDI));
     CREDO_FALSUM(pictrix_praesentare(s.pictrix));
-    CREDO_AEQUALIS_I32(pictrix_amissa(s.pictrix), PICTRIX_AMISSIO_FICTA);
+    CREDO_AEQUALIS_I32(pictrix_amissa(s.pictrix),
+        PICTRIX_AMISSIO_FICTA);
 
     CREDO_GRADUS("amissa manet: nihil pingitur, relegitur, renovatur");
     CREDO_FALSUM(pictrix_quadrum_incipere(s.pictrix, COLOR_FUNDI));
@@ -2114,7 +2117,8 @@ _sectio_amissa (
     CREDO_FALSUM(pictrix_copiam_renovare(s.pictrix, copia, octeti,
         magnitudo(octeti)));
     CREDO_FALSUM(pictrix_praesentare(s.pictrix));
-    CREDO_AEQUALIS_I32(pictrix_amissa(s.pictrix), PICTRIX_AMISSIO_FICTA);
+    CREDO_AEQUALIS_I32(pictrix_amissa(s.pictrix),
+        PICTRIX_AMISSIO_FICTA);
 
     CREDO_GRADUS("nihil creatur, error numeratur");
     errores = pictrix_errores(s.pictrix);

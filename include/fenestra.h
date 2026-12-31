@@ -662,7 +662,6 @@ fenestra_praesentare_pixela (
     TabulaPixelorum* tabula);
 
 
-
 /* ==================================================
  * Nuntius systematis
  * ================================================== */
