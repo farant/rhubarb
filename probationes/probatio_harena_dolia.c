@@ -7,7 +7,12 @@
 #include "piscina.h"
 #include "pugna.h"
 #include "pugna_mores.h"
+#include <math.h>
+#include <stdio.h>
 #include <string.h>
+
+/* spatia omnia sectionis 'volvitur', bita */
+#define BITORUM_DIGESTUM  0x2558C588u
 
 #define CAPSAE    XVI
 #define DOLIA     IV
@@ -265,10 +270,134 @@ _sectio_metae (
     CREDO_FALSUM(harena_dolia_tactus(a.dolia, ZEPHYRUM)->athleta);
 }
 
+/* spatium quod dolium a vi remotum percurrit; @iacet: axis z */
+interior f32
+_volutum (
+    Area* a,
+     f32  distantia,
+     b32  iacet,
+    s32*  status,
+    s32*  mora,
+    i32*  gradus)
+{
+    HarenaDolium* d = &a->series[I];
+             f32  x;
+             f32  z;
+
+    _aream_parare(a, 60.0f);
+    _dolium(a, -4.0f, 0.0f);
+    _dolium(a, -4.0f + distantia, 0.0f);
+    CREDO_VERUM(_struere(a));
+    si (iacet)
+    {
+        CorporaSitus s = corpora_situs_identitas();
+
+        /* quarta pars circuli circa x */
+        s.versio.x  = 0.70710678f;
+        s.versio.w  = 0.70710678f;
+        s.positio   = stereometria_vector(d->x, 0.501f, 0.0f);
+        harena_dolia_demittere(a->dolia, a->series, I);
+        CREDO_VERUM(harena_dolia_reponere(a->dolia, a->series, I,
+            a->capsae, &s));
+        (vacuum)_gradus(a, 3.5f, CC);
+    }
+    x = d->x;
+    z = d->z;
+    _accendere(&a->series[ZEPHYRUM]);
+    CREDO_AEQUALIS_I32(_gradus(a, 3.5f, I), I);
+    *status  = (s32)d->status;
+    *mora    = d->mora;
+    /* exstinguitur, ut volvatur donec quiescat */
+    d->status  = HARENA_DOLIUM_STAT;
+    d->mora    = ZEPHYRUM;
+    *gradus    = ZEPHYRUM;
+    per (; *gradus < M; )
+    {
+        f32 ante_x = d->x;
+        f32 ante_z = d->z;
+
+        (vacuum)_gradus(a, 3.5f, X);
+        *gradus += X;
+        si (   fabs((f64)(d->x - ante_x)) < 0.001
+            && fabs((f64)(d->z - ante_z)) < 0.001)
+        {
+            frange;
+        }
+    }
+    redde (f32)sqrt((f64)((d->x - x) * (d->x - x)
+        + (d->z - z) * (d->z - z)));
+}
+
+/* 'prius': eadem vis, dolium octo laterum et CVI chiliogrammatum */
+interior vacuum
+_sectio_volvitur (
+    CredoContextus* c)
+{
+    hic_manens constans f32 DISTANTIAE[III]  = { 2.0f, 2.8f, 3.5f };
+    hic_manens constans f32 STANS[III]       = { 2.11f, 1.41f, 1.22f };
+    hic_manens constans f32 IACENS[III]      = { 3.87f, 2.49f, 1.97f };
+                       Area a;
+                        i32 digestum = 2166136261u;
+                        i32 j;
+                        i32 k;
+
+    (vacuum)c;
+    CREDO_GRADUS("iacens bis et ultra longius quam prius volvitur, "
+        "stans longius; intra VI secundas quiescit");
+    per (j = ZEPHYRUM; j < II; j++)
+    {
+        per (k = ZEPHYRUM; k < III; k++)
+        {
+            f32 prius = j ? IACENS[k] : STANS[k];
+            f32 spatium;
+            i32 bita;
+            i32 gradus;
+            s32 status;
+            s32 mora;
+
+            spatium = _volutum(&a, DISTANTIAE[k], (b32)j, &status,
+                &mora, &gradus);
+            imprimere("%s ad %.1f m: prius %.2f m, nunc %.2f m, %.1f"
+                " s\n", j ? "iacens" : "stans", (f64)DISTANTIAE[k],
+                (f64)prius, (f64)spatium, (f64)gradus / 60.0);
+            CREDO_VERUM(spatium > prius * (j ? 2.0f : 1.1f));
+            CREDO_VERUM(gradus <= CCCLX);
+            memcpy(&bita, &spatium, magnitudo(bita));
+            digestum = (digestum ^ bita) * 16777619u;
+        }
+    }
+    si (digestum != BITORUM_DIGESTUM)
+    {
+        imprimere("bita: digestum 0x%08Xu\n", digestum);
+    }
+    CREDO_AEQUALIS_I32(digestum, BITORUM_DIGESTUM);
+
+    CREDO_GRADUS("contiguum cito explodit, longius tardius (interim"
+        " volvitur), remotum integrum manet");
+    {
+        s32 prope;
+        s32 longe;
+        s32 status;
+        i32 gradus;
+
+        (vacuum)_volutum(&a, 1.25f, FALSUM, &status, &prope, &gradus);
+        CREDO_AEQUALIS_S32(status, (s32)HARENA_DOLIUM_ARDET);
+        (vacuum)_volutum(&a, 2.1f, FALSUM, &status, &longe, &gradus);
+        CREDO_AEQUALIS_S32(status, (s32)HARENA_DOLIUM_ARDET);
+        imprimere("mora vicini: ad 1.25 m %d, ad 2.1 m %d gradus\n",
+            prope, longe);
+        CREDO_VERUM(prope >= XII && prope <= XXX);
+        CREDO_VERUM(longe >= XL && longe <= LXXX);
+        (vacuum)_volutum(&a, 3.9f, FALSUM, &status, &longe, &gradus);
+        CREDO_AEQUALIS_S32(status, (s32)HARENA_DOLIUM_STAT);
+    }
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "pulsum", _sectio_pulsum, _parare, _purgare, NIHIL, NIHIL },
     { "hiatus", _sectio_hiatus, _parare, _purgare, NIHIL, NIHIL },
     { "murus", _sectio_murus, _parare, _purgare, NIHIL, NIHIL },
+    { "volvitur", _sectio_volvitur, _parare, _purgare, NIHIL, NIHIL },
     { "metae", _sectio_metae, _parare, _purgare, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

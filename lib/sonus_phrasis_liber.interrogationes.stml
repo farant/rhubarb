@@ -1,0 +1,18 @@
+<interrogationes unitas="sonus_phrasis_liber">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I write a call as text?
+    <responsum symbolum="sonus_phrasis_librum_legere sonus_phrasis_libri_invenire sonus_phrasis_libri_phrasis" via="musica/voces_avium.stml">Put
+      vox elements in a voces sheet, as in musica/voces_avium.stml; the grammar
+      is in the header. Read it with sonus_phrasis_librum_legere, find a call
+      with sonus_phrasis_libri_invenire, and get the phrase of one variant with
+      sonus_phrasis_libri_phrasis.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I find a mistake in a sheet?
+    <responsum symbolum="SonusPhrasisVitium" via="probationes/probatio_sonus_phrasis.c">Pass
+      a SonusPhrasisVitium to sonus_phrasis_librum_legere: a rejected sheet
+      gives the line and the cause. bin/voces_audire prints the same.</responsum>
+  </interrogatio>
+</interrogationes>

@@ -19,6 +19,7 @@
 #define TENTORII_Z      (-1.2f)   /* a medio castrorum, retro */
 #define IMUM            (-1.0f)   /* corpora in clivum descendunt */
 #define EMPTURUS        12.0f     /* nummi in schirmo */
+#define CAPUT_Y         1.95f     /* mercatoris, super pilleum */
 #define SIGNI_LITTERA   VI
 #define SIGNI_LINEA     XII
 
@@ -420,6 +421,43 @@ ambulator_castra_gradui (
         * (x - m_x) + (z - m_z) * (z - m_z))), petitum,
         mercatura_venditae(&a->mercatura), a->mundi);
     redde VERUM;
+}
+
+vacuum
+ambulator_castra_sermo (
+    constans AmbulatorCastra* a,
+           constans Peculium* peculium,
+      constans PeculiumMores* mores,
+                 SermoStatus* status)
+{
+    constans Castra* c = a->valet && a->proxima != ZEPHYRUM
+        ? castra_proxima(&a->index, a->persona_x, a->persona_z)
+        : NIHIL;
+                f32 d_x;
+                f32 d_z;
+
+    memset(status, ZEPHYRUM, magnitudo(*status));
+    si (!c || c->semen != a->proxima)
+    {
+        redde;
+    }
+    _in_mundum(c, RES[RES_MERCATOR].x, RES[RES_MERCATOR].z,
+        &status->caput.x, &status->caput.z);
+    d_x = a->persona_x - status->caput.x;
+    d_z = a->persona_z - status->caput.z;
+    status->caput.y    = terrenum_altitudo(a->regio, status->caput.x,
+        status->caput.z) + CAPUT_Y;
+    status->locus      = c->semen;
+    status->distantia  = (f32)sqrt((f64)(d_x * d_x + d_z * d_z));
+    status->nummi      = peculium->nummi;
+    status->venditae   = mercatura_venditae(&a->mercatura);
+    si (a->mercatura.ad_mercem != MERCATURA_NULLA)
+    {
+        status->ad_mercem  = VERUM;
+        status->merx       = a->mercatura.taberna.merx[
+            a->mercatura.ad_mercem];
+        status->pretium    = mores->pretium[status->merx];
+    }
 }
 
 /* mensa et, si castra proxima sunt, merx eius nondum vendita */

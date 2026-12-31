@@ -79,3 +79,19 @@ minutes (0 to 1439), season (0 spring to 3 winter), days into it. No other
 line changed. Older builds keep the line without knowing it. A line that is
 damaged, out of range or of another version counts as none, like the place.
 A save from before step VI is copied to `*.ante-N` once, as always.
+
+## 2026-12-30: learned letters and words (`eruditio`, step VII)
+
+- Two text values per language: letters in the order they were found with
+  how often each was practised (`5:3,17`), and word ids. The sign numbers
+  of `kana.h` are part of the save from now on.
+- Step VI belongs to the hour and season of a character
+  (`claude/project-thread-om6otm`), which is not in this branch. When the
+  two are joined, keep VII and both fields.
+
+## 2026-12-30: steps VI, VII and VIII joined
+
+One save now holds the day (VI), letters and words (VII) and the carved
+stones (VIII). They are separate values, so a file of any earlier step,
+or of either branch alone, opens with everything it had; what it lacks
+starts empty. Test: section `iuncta`.

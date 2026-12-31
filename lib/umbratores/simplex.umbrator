@@ -137,6 +137,13 @@ pixelum f4 pixela (Vertex v)
     {
         n = -n;
     }
+    /* TRANSLUCIDA: facies tenuis (petalum) a tergo quoque lucem solis
+     * accipit, paulo debiliorem: normalis ad solem vertitur */
+    si (propria.varia.y > 0.1 && scalare(n, quadrum.lux.xyz) < 0.0)
+    {
+        n = -n;
+        albedo = albedo * 0.8;
+    }
     sursum = scalare(n, quadrum.sursum.xyz);
     si (propria.tabulae.z > 0.0)
     {

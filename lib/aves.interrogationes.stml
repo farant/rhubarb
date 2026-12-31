@@ -1,0 +1,12 @@
+<interrogationes unitas="aves">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I put small birds around the player that feed, sing and fly off when approached?
+    <responsum symbolum="aves_incipere aves_gradi aves_vocem_haurire" via="probationes/probatio_aves.c">aves_incipere
+      takes a seed. aves_gradi moves all birds each step from an AvesLocus:
+      where the player is and how fast, the hour, the season, how wet the
+      soil is, two callbacks (height, and how good a spot is from 0 to 1)
+      and an array of perches. Read a.aves[k] where vivit is set, and
+      drain aves_vocem_haurire for calls with their positions.</responsum>
+  </interrogatio>
+</interrogationes>

@@ -419,6 +419,15 @@ nomen structura {
        constans vacuum* udi_datum;
 } TerrenumTofiSoli;
 
+/* COLOR SAXI NUDI per locum (petra alia, color alius): 'rgb' colorem
+ * saxi regionis (sRGB 0 .. 255) tenet, vocatio eum mutat aut relinquit.
+ * PURA sit, datum non mutetur dum regio vivit */
+nomen vacuum (*TerrenumColorSaxi)(
+    constans vacuum* datum,
+                f32  x,
+                f32  z,
+                f32* rgb);
+
 /* species regioni addita, seminibus et parente iam inventis */
 nomen structura {
     constans TerrenumSpecies* species;
@@ -475,6 +484,9 @@ nomen structura {
     /* locus (TerrenumLoca) ubi gramen non crescit, ut in via trita:
      * index eius + I; 0: nullus */
                    i32 locus_nudus;
+    /* prope, procul, in horizonte idem; NIHIL: color formularum */
+     TerrenumColorSaxi  color_saxi;
+       constans vacuum* color_saxi_datum;
 } TerrenumRegio;
 
 enumeratio {
@@ -745,6 +757,15 @@ terrenum_faciei_altitudo (
     f32  v,
     f32* g_x,
     f32* g_z);
+
+/* radius in plano saxi quod in cella (cx, c_z) iacet; @scala: rei
+ * (TerrenumRes.scala). Parva saepius quam magna */
+f32
+terrenum_saxi_radius (
+    constans TerrenumRegio* regio,
+                       s32  cx,
+                       s32  c_z,
+                       f32  scala);
 
 /* res cellae (cx, c_z): cella quadratum TERRENUM_CELLA unitatum est,
  * angulo in (cx * CELLA, c_z * CELLA). VERUM si res ibi nascitur. */

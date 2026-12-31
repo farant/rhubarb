@@ -85,6 +85,9 @@
 <li><a href="#auris_relatio">auris_relatio</a> <span class="nota">2</span></li>
 <li><a href="#auscultatio">auscultatio</a> <span class="nota">3</span></li>
 <li><a href="#auscultator">auscultator</a> <span class="nota">6</span></li>
+<li><a href="#aves">aves</a> <span class="nota">1</span></li>
+<li><a href="#aves_rami">aves_rami</a> <span class="nota">1</span></li>
+<li><a href="#aves_voces">aves_voces</a> <span class="nota">2</span></li>
 <li><a href="#base64">base64</a> <span class="nota">3</span></li>
 <li><a href="#biblia">biblia</a> <span class="nota">3</span></li>
 <li><a href="#biblia_visus">biblia_visus</a> <span class="nota">3</span></li>
@@ -308,7 +311,7 @@
 <li><a href="#ianua">ianua</a> <span class="nota">3</span></li>
 <li><a href="#icones">icones</a> <span class="nota">4</span></li>
 <li><a href="#ictus">ictus</a> <span class="nota">1</span></li>
-<li><a href="#ignis">ignis</a> <span class="nota">3</span></li>
+<li><a href="#ignis">ignis</a> <span class="nota">4</span></li>
 <li><a href="#ignis_area">ignis_area</a> <span class="nota">1</span></li>
 <li><a href="#imago">imago</a> <span class="nota">6</span></li>
 <li><a href="#imago_collatio">imago_collatio</a> <span class="nota">4</span></li>
@@ -444,9 +447,10 @@
 <li><a href="#orbis">orbis</a> <span class="nota">11</span></li>
 <li><a href="#orbis_alveus">orbis_alveus</a> <span class="nota">2</span></li>
 <li><a href="#orbis_flumen">orbis_flumen</a> <span class="nota">3</span></li>
+<li><a href="#orbis_insula">orbis_insula</a> <span class="nota">2</span></li>
 <li><a href="#orbis_taenia">orbis_taenia</a> <span class="nota">2</span></li>
 <li><a href="#orbis_terrenum">orbis_terrenum</a> <span class="nota">3</span></li>
-<li><a href="#ordo_cursuum">ordo_cursuum</a> <span class="nota">2</span></li>
+<li><a href="#ordo_cursuum">ordo_cursuum</a> <span class="nota">4</span></li>
 <li><a href="#organum">organum</a> <span class="nota">8</span></li>
 <li><a href="#organum_montatio">organum_montatio</a> <span class="nota">7</span></li>
 <li><a href="#pagina">pagina</a> <span class="nota">3</span></li>
@@ -569,6 +573,8 @@
 <li><a href="#sonus_loci">sonus_loci</a> <span class="nota">8</span></li>
 <li><a href="#sonus_musicus">sonus_musicus</a> <span class="nota">2</span></li>
 <li><a href="#sonus_perpetuus">sonus_perpetuus</a> <span class="nota">1</span></li>
+<li><a href="#sonus_phrasis">sonus_phrasis</a> <span class="nota">3</span></li>
+<li><a href="#sonus_phrasis_liber">sonus_phrasis_liber</a> <span class="nota">2</span></li>
 <li><a href="#sonus_terrae">sonus_terrae</a> <span class="nota">3</span></li>
 <li><a href="#sonus_wav">sonus_wav</a> <span class="nota">4</span></li>
 <li><a href="#sors">sors</a> <span class="nota">6</span></li>
@@ -1457,6 +1463,29 @@
 <div class="responsum">Ask auscultator_tenens first: it returns the process id of a program that is alive and listening, or 0 if the file is missing or left over from a crash. The walker then runs without a port and says so. auscultator_creare itself always overwrites the file; on exit a program deletes the file only if it still holds its own port number.<br><span class="nota">symbolum <code>auscultator_tenens</code> <code>auscultator_destruere</code></span></div></li>
 <li id="auscultator-6"><span class="status">cur</span>can a long answer stall my frame?
 <div class="responsum">The answer is sent with a blocking send on the calling thread. A few kilobytes go straight into the local socket buffer; do not send large data this way. Write a file and answer with its path instead (the walker does this for pictures).<br><span class="nota">symbolum <code>auscultator_respondere</code></span></div></li>
+</ol>
+
+<h2 id="aves">aves</h2>
+<p class="nota"><a href="../include/aves.h"><code>include/aves.h</code></a> · <a href="../lib/aves.interrogationes.stml"><code>lib/aves.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="aves-1"><span class="status">quomodo</span>how do I put small birds around the player that feed, sing and fly off when approached?
+<div class="responsum">aves_incipere takes a seed. aves_gradi moves all birds each step from an AvesLocus: where the player is and how fast, the hour, the season, how wet the soil is, two callbacks (height, and how good a spot is from 0 to 1) and an array of perches. Read a.aves[k] where vivit is set, and drain aves_vocem_haurire for calls with their positions.<br><span class="nota">symbolum <code>aves_incipere</code> <code>aves_gradi</code> <code>aves_vocem_haurire</code> · via <a href="../probationes/probatio_aves.c"><code>probationes/probatio_aves.c</code></a></span></div></li>
+</ol>
+
+<h2 id="aves_rami">aves_rami</h2>
+<p class="nota"><a href="../include/aves_rami.h"><code>include/aves_rami.h</code></a> · <a href="../lib/aves_rami.interrogationes.stml"><code>lib/aves_rami.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="aves_rami-1"><span class="status">quomodo</span>how do I find branches in a tree model where a bird can sit?
+<div class="responsum">aves_ramos_metiri finds up to ten upward facing faces at the outer edge of the crown of one tree model. aves_ramos_colligere does it for all trees near a point and gives world positions; it measures at most one new model per call, so repeat while deest is set.<br><span class="nota">symbolum <code>aves_ramos_metiri</code> <code>aves_ramos_colligere</code> · via <a href="../probationes/probatio_aves.c"><code>probationes/probatio_aves.c</code></a></span></div></li>
+</ol>
+
+<h2 id="aves_voces">aves_voces</h2>
+<p class="nota"><a href="../include/aves_voces.h"><code>include/aves_voces.h</code></a> · <a href="../lib/aves_voces.interrogationes.stml"><code>lib/aves_voces.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="aves_voces-1"><span class="status">quomodo</span>how do I get a bird call without a sound file?
+<div class="responsum">Open the calls once with aves_voces_aperire, ask aves_vocis_longitudo for the number of samples of one call and variant, allocate that many f32, and let aves_vocem_reddere fill them. They are mono, at SONUS_FREQUENTIA, within -1 to 1.<br><span class="nota">symbolum <code>aves_voces_aperire</code> <code>aves_vocis_longitudo</code> <code>aves_vocem_reddere</code> · via <a href="../probationes/probatio_aves_voces.c"><code>probationes/probatio_aves_voces.c</code></a></span></div></li>
+<li id="aves_voces-2"><span class="status">quomodo</span>how do I change or add a bird call?
+<div class="responsum">Edit musica/voces_avium.stml and listen with bin/voces_audire. Then run tools/voces_avium_infigere.sh so that programs carry the new sheet. probatio_aves_voces keeps the robin and the jay exactly as Fran approved them, so it fails if those change.<br><span class="nota">via <a href="../musica/voces_avium.stml"><code>musica/voces_avium.stml</code></a></span></div></li>
 </ol>
 
 <h2 id="base64">base64</h2>
@@ -4223,6 +4252,8 @@
 <div class="responsum">Pass them as capsules (metae). The list of what was reached names each one with its strength from 0 to 1 and a direction; your game takes life and pushes them by its own rules.<br><span class="nota">symbolum <code>CorporaMeta</code> <code>ignes_gradi</code></span></div></li>
 <li id="ignis-3"><span class="status">cur</span>why does a row of barrels not go off all at once?
 <div class="responsum">A blast only shortens the fuse of its neighbours to mora_catenae steps, so the chain takes that long from one to the next. A larger number makes it slower.<br><span class="nota">symbolum <code>IgnisMores</code></span></div></li>
+<li id="ignis-4"><span class="status">quomodo</span>how do I make a barrel body that rolls well after a blast?
+<div class="responsum">ignis_dolium_ordinarium gives weight, friction and rolling resistance for a radius and height; change a field if you need to. ignis_dolium_struere makes the sixteen-sided solid and its material. Raise mores.limen so weakly hit barrels roll instead of catching fire.<br><span class="nota">symbolum <code>IgnisDolium</code> <code>ignis_dolium_ordinarium</code> <code>ignis_dolium_struere</code></span></div></li>
 </ol>
 
 <h2 id="ignis_area">ignis_area</h2>
@@ -5610,6 +5641,45 @@
 <div class="responsum">pes.mersio below the ground, half a course if 0. The ground is read along four lines through the thickness, so the uphill and the downhill face each have their own foot.<br><span class="nota">symbolum <code>muri_humus</code> <code>MuriPes</code> · via <a href="../lib/muri_pes.c"><code>lib/muri_pes.c</code></a></span></div></li>
 </ol>
 
+<h2 id="muri_anguli">muri_anguli</h2>
+<p class="nota"><a href="../include/muri_anguli.h"><code>include/muri_anguli.h</code></a> · <a href="../lib/muri_anguli.interrogationes.stml"><code>lib/muri_anguli.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="muri_anguli-1"><span class="status">quid</span>what does muri_anguli add to the wall kit?
+<div class="responsum">larger corner stones that alternate long and short from course to course, straight sides at doors and windows if asked, and a solid shape for every stone that meets its neighbour exactly at a corner of any angle. Off while angulares.longior is 0.<br><span class="nota">symbolum <code>muri_angulos_ponere</code> <code>MuriAngulares</code> · via <a href="../include/muri_anguli.h"><code>include/muri_anguli.h</code></a></span></div></li>
+<li id="muri_anguli-2"><span class="status">quomodo</span>how do I turn corner stones on?
+<div class="responsum">set MuriPraecepta.angulares: longior and brevior are the two lengths along the face, aperturae also squares the sides of doors and windows, trabs is how far a lintel rests on each side.<br><span class="nota">symbolum <code>MuriAngulares</code> <code>MuriPraecepta</code> · via <a href="../probationes/probatio_muri_anguli.c"><code>probationes/probatio_muri_anguli.c</code></a></span></div></li>
+<li id="muri_anguli-3"><span class="status">quomodo</span>how do I get a falling body for a stone at a corner?
+<div class="responsum">call muri_lapidis_partes, then muri_partis_solidum for each part and layer. Each result is convex; add them all to one body. A corner stone has a part on both sides of the corner. Leave a small contractio so that neighbours do not start in contact.<br><span class="nota">symbolum <code>muri_partis_solidum</code> <code>MuriSolidum</code> · via <a href="../probationes/probatio_muri_anguli.c"><code>probationes/probatio_muri_anguli.c</code></a></span></div></li>
+</ol>
+
+<h2 id="muri_arcus">muri_arcus</h2>
+<p class="nota"><a href="../include/muri_arcus.h"><code>include/muri_arcus.h</code></a> · <a href="../lib/muri_arcus.interrogationes.stml"><code>lib/muri_arcus.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="muri_arcus-1"><span class="status">quid</span>what does muri_arcus add to the wall kit?
+<div class="responsum">round arches of wedge stones with a keystone, and the true shape of every stone beside them. Without arches or fines_recti in the plan nothing here runs and walls are what they were.<br><span class="nota">symbolum <code>MuriArcus</code> <code>muri_lapidis_partes</code> · via <a href="../include/muri_arcus.h"><code>include/muri_arcus.h</code></a></span></div></li>
+<li id="muri_arcus-2"><span class="status">quomodo</span>how do I put a round arch over a door, gate or window?
+<div class="responsum">fill MuriConsilium.arcus instead of fenestrae: which run, how far along it, half width, first course (negative for a door), the course where the curve springs, and the depth of the ring. The number of wedges is chosen for you when cunei is 0. Keep one whole stone plus the ring between the opening and a corner.<br><span class="nota">symbolum <code>MuriArcus</code> <code>MuriConsilium</code> · via <a href="../probationes/probatio_muri_arcus.c"><code>probationes/probatio_muri_arcus.c</code></a></span></div></li>
+<li id="muri_arcus-3"><span class="status">quomodo</span>how do I span a lane between two houses?
+<div class="responsum">make an open wall as long as the lane, with one arch whose ring ends where the wall ends, and set fultus for the sides that a house carries. No jamb is built there. Clear fultus in Murus.arcus when the house goes, and call muri_sustinere: the arch falls.<br><span class="nota">symbolum <code>MuriArcus</code> · via <a href="../tools/muri_specimen.c"><code>tools/muri_specimen.c</code></a></span></div></li>
+<li id="muri_arcus-4"><span class="status">quomodo</span>how do I get the solid shape of a cut stone?
+<div class="responsum">muri_lapidis_partes gives convex outlines in the face of the wall; run each through the depth of its layer. The model draws the same outlines, so what falls is what stood. vorago_murus.c turns them into bodies.<br><span class="nota">symbolum <code>muri_lapidis_partes</code> <code>muri_partem_contrahere</code> · via <a href="../lib/vorago_murus.c"><code>lib/vorago_murus.c</code></a></span></div></li>
+<li id="muri_arcus-5"><span class="status">cur</span>why does taking one stone bring the whole arch down?
+<div class="responsum">a ring only stands closed. When a wedge, the keystone or a support is gone, only the lowest wedges within thirty degrees of a standing springing stay, as they would by friction, and the wall above the ring loses its bed.<br><span class="nota">symbolum <code>muri_sustinere</code> · via <a href="../lib/muri.c"><code>lib/muri.c</code></a></span></div></li>
+</ol>
+
+<h2 id="muri_pes">muri_pes</h2>
+<p class="nota"><a href="../include/muri_pes.h"><code>include/muri_pes.h</code></a> · <a href="../lib/muri_pes.interrogationes.stml"><code>lib/muri_pes.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="muri_pes-1"><span class="status">quid</span>what does muri_pes add to the wall kit?
+<div class="responsum">walls on a slope. Courses stay level, each stone begins where the ground meets it, and the foot stones are cut to the slope a little below the ground. Off while pes.sequitur is 0.<br><span class="nota">symbolum <code>MuriPes</code> <code>muri_pedem_ponere</code> · via <a href="../include/muri_pes.h"><code>include/muri_pes.h</code></a></span></div></li>
+<li id="muri_pes-2"><span class="status">quomodo</span>how do I put a house on a slope with one level top?
+<div class="responsum">set pes.sequitur and pes.libratus, and pes.y to the height of the floor: courses count from there on every side. Give enough ordines for the wall above that height; the courses below it are added down to the ground. Doors and windows count from the same height.<br><span class="nota">symbolum <code>MuriPes</code> <code>MuriPraecepta</code> · via <a href="../tools/muri_specimen.c"><code>tools/muri_specimen.c</code></a></span></div></li>
+<li id="muri_pes-3"><span class="status">quomodo</span>how steep may the ground be?
+<div class="responsum">tested up to 3.5 units of rise per unit. Give enough ordines for the wall to reach over its highest ground: at 3.5 a house of ten units needs about 70 courses.<br><span class="nota">symbolum <code>MuriPraecepta</code> · via <a href="../probationes/probatio_muri_pes.c"><code>probationes/probatio_muri_pes.c</code></a></span></div></li>
+<li id="muri_pes-4"><span class="status">quomodo</span>how deep does the wall go into the ground?
+<div class="responsum">pes.mersio below the ground, half a course if 0. The ground is read along four lines through the thickness, so the uphill and the downhill face each have their own foot.<br><span class="nota">symbolum <code>muri_humus</code> <code>MuriPes</code> · via <a href="../lib/muri_pes.c"><code>lib/muri_pes.c</code></a></span></div></li>
+</ol>
+
 <h2 id="musicxml">musicxml</h2>
 <p class="nota"><a href="../include/musicxml.h"><code>include/musicxml.h</code></a> · <a href="../lib/musicxml.interrogationes.stml"><code>lib/musicxml.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -5976,6 +6046,15 @@
 <div class="responsum">bin/orbis -imago out.png -semen 7 -latus 2048 -margo 0 -stratum flumina draws the map with rivers at their true width and falls of 2 units or more in white. -stratum decursus draws the side view of the river with the greatest descent; -ab and -spatium choose a stretch of it. For a close view keep the whole island computed with a large -margo.<br><span class="nota">symbolum <code>orbis_flumina_computare</code> · via <a href="../tools/orbis.c"><code>tools/orbis.c</code></a></span></div></li>
 </ol>
 
+<h2 id="orbis_insula">orbis_insula</h2>
+<p class="nota"><a href="../include/orbis_insula.h"><code>include/orbis_insula.h</code></a> · <a href="../lib/orbis_insula.interrogationes.stml"><code>lib/orbis_insula.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="orbis_insula-1"><span class="status">quomodo</span>how do I make an island with a volcano and tuff ravines?
+<div class="responsum">Set formula.insulae_latus (512 is the size it was drawn for, 256 the smallest), call orbis_insulam_creare, then point mundus.campus at insula-&gt;campus. Every later orbis call (water, soil, rivers) uses the island's land.<br><span class="nota">symbolum <code>orbis_insulam_creare</code> <code>OrbisInsula</code> <code>OrbisCampus</code> · via <a href="../include/orbis_insula.h"><code>include/orbis_insula.h</code></a></span></div></li>
+<li id="orbis_insula-2"><span class="status">quomodo</span>how do I find out which rock is at a point?
+<div class="responsum">orbis_insulae_saxum_in gives the rock. The schistus and tofus functions give the signed distance to the contact in world units, positive inside.<br><span class="nota">symbolum <code>orbis_insulae_saxum_in</code> <code>orbis_insulae_schistus_in</code> <code>orbis_insulae_tofus_in</code> · via <a href="../include/orbis_insula.h"><code>include/orbis_insula.h</code></a></span></div></li>
+</ol>
+
 <h2 id="orbis_taenia">orbis_taenia</h2>
 <p class="nota"><a href="../include/orbis_taenia.h"><code>include/orbis_taenia.h</code></a> · <a href="../lib/orbis_taenia.interrogationes.stml"><code>lib/orbis_taenia.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -6001,8 +6080,12 @@
 <ol class="quaestiones">
 <li id="ordo_cursuum-1"><span class="status">quomodo</span>how do I run tests without colliding with other sessions on this machine?
 <div class="responsum">Put tools/ordo.sh in front of the usual command: tools/ordo.sh ./compile_tests.sh sors. It waits its turn, passes output and exit code through, and the run goes on if your session or ssh connection ends; tools/ordo.sh -sequi N reads it again. tools/ordo.sh -quis says what runs and who waits.<br><span class="nota">symbolum <code>ordo_licet</code> · via <a href="../tools/ordo.sh"><code>tools/ordo.sh</code></a></span></div></li>
-<li id="ordo_cursuum-2"><span class="status">quomodo</span>how does the test queue decide what is heavy?
+<li id="ordo_cursuum-2"><span class="status">quomodo</span>how do I keep builds from disturbing a timing run?
+<div class="responsum">Mark the timing run: tools/ordo.sh -mensura COMMAND. It counts as heavy and -quis shows MENSURA. Before a build outside the queue call tools/ordo.sh -quies: it returns at once unless a marked run is running, and then waits for it, 600 seconds at most (or -quies S). It always exits 0, so tools/ordo.sh -quies &amp;&amp; BUILD goes on.<br><span class="nota">symbolum <code>ordo_vivas_legere</code> · via <a href="../tools/ordo.sh"><code>tools/ordo.sh</code></a></span></div></li>
+<li id="ordo_cursuum-3"><span class="status">quomodo</span>how does the test queue decide what is heavy?
 <div class="responsum">Only a known test runner with suite names that touch 1 to 20 suites is light. Everything else is heavy and runs alone. Say -levis or -gravis before the command to override. Machine load is never measured.<br><span class="nota">symbolum <code>ordo_pondus_derivare</code></span></div></li>
+<li id="ordo_cursuum-4"><span class="status">cur</span>why is the test queue waiting although nothing runs?
+<div class="responsum">If the queue watches for open games (Windows, off unless somebody switched it on), no new job starts while one of our games has a visible window that was in front during the last 15 minutes. tools/ordo.sh -quis names the program and says since when. Switch it on for everybody with touch ~/.rhubarb/ordo/ludus.observa, off by removing that file; ORDO_LUDUS=1 or 0 in front of the command decides for one job. Running jobs are never stopped, and hidden test windows do not count.<br><span class="nota">symbolum <code>ordo_ludus_tenet</code> · via <a href="../tools/ordo.sh"><code>tools/ordo.sh</code></a></span></div></li>
 </ol>
 
 <h2 id="organum">organum</h2>
@@ -7515,6 +7598,26 @@
 <ol class="quaestiones">
 <li id="sonus_perpetuus-1"><span class="status">quomodo</span>how do I make a sound that lasts while something moves, like wheels or an engine?
 <div class="responsum">Prepare it once with one or more SonitusParametra layers. Each step, say how loud it is with sonus_perpetuus_ponere; each frame, call sonus_perpetuus_curare. If the game stops saying so, for example in a pause, the sound falls silent by itself.<br><span class="nota">symbolum <code>sonus_perpetuus_parare</code> <code>sonus_perpetuus_ponere</code> <code>sonus_perpetuus_curare</code> · via <a href="../lib/harena_sonus.c"><code>lib/harena_sonus.c</code></a></span></div></li>
+</ol>
+
+<h2 id="sonus_phrasis">sonus_phrasis</h2>
+<p class="nota"><a href="../include/sonus_phrasis.h"><code>include/sonus_phrasis.h</code></a> · <a href="../lib/sonus_phrasis.interrogationes.stml"><code>lib/sonus_phrasis.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="sonus_phrasis-1"><span class="status">quomodo</span>how do I make an animal call or a knock from numbers?
+<div class="responsum">Prepare a SonusPhrasis with sonus_phrasim_parare. Add tones with sonus_phrasi_syllabam_addere and set their pitches in puncta, or knocks with sonus_phrasi_ictum_addere and one sonus_ictui_modum_addere for each pitch that rings. Then sonus_phrasim_reddere writes the samples.<br><span class="nota">symbolum <code>sonus_phrasim_parare</code> <code>sonus_phrasi_syllabam_addere</code> <code>sonus_phrasi_ictum_addere</code> <code>sonus_ictui_modum_addere</code> <code>sonus_phrasim_reddere</code> · via <a href="../probationes/probatio_sonus_phrasis.c"><code>probationes/probatio_sonus_phrasis.c</code></a></span></div></li>
+<li id="sonus_phrasis-2"><span class="status">quomodo</span>how do I let two notes sound at once?
+<div class="responsum">Add two syllables with the same start time; overlapping syllables are summed. Keep the sum of their vis at 1 or below, because the result is clamped to -1 to 1.<br><span class="nota">symbolum <code>sonus_phrasi_syllabam_addere</code></span></div></li>
+<li id="sonus_phrasis-3"><span class="status">quid</span>what is the difference between sonitus and sonus_phrasis?
+<div class="responsum">sonitus makes one short effect from twenty parameters, good for games in the old style. sonus_phrasis makes a series of syllables with chosen pitches and overtones, good for voices of creatures and for struck things.<br><span class="nota">symbolum <code>SonusPhrasis</code></span></div></li>
+</ol>
+
+<h2 id="sonus_phrasis_liber">sonus_phrasis_liber</h2>
+<p class="nota"><a href="../include/sonus_phrasis_liber.h"><code>include/sonus_phrasis_liber.h</code></a> · <a href="../lib/sonus_phrasis_liber.interrogationes.stml"><code>lib/sonus_phrasis_liber.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="sonus_phrasis_liber-1"><span class="status">quomodo</span>how do I write a call as text?
+<div class="responsum">Put vox elements in a voces sheet, as in musica/voces_avium.stml; the grammar is in the header. Read it with sonus_phrasis_librum_legere, find a call with sonus_phrasis_libri_invenire, and get the phrase of one variant with sonus_phrasis_libri_phrasis.<br><span class="nota">symbolum <code>sonus_phrasis_librum_legere</code> <code>sonus_phrasis_libri_invenire</code> <code>sonus_phrasis_libri_phrasis</code> · via <a href="../musica/voces_avium.stml"><code>musica/voces_avium.stml</code></a></span></div></li>
+<li id="sonus_phrasis_liber-2"><span class="status">quomodo</span>how do I find a mistake in a sheet?
+<div class="responsum">Pass a SonusPhrasisVitium to sonus_phrasis_librum_legere: a rejected sheet gives the line and the cause. bin/voces_audire prints the same.<br><span class="nota">symbolum <code>SonusPhrasisVitium</code> · via <a href="../probationes/probatio_sonus_phrasis.c"><code>probationes/probatio_sonus_phrasis.c</code></a></span></div></li>
 </ol>
 
 <h2 id="sonus_terrae">sonus_terrae</h2>

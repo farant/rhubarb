@@ -1,0 +1,4 @@
+<mundus titulus="half dome: one side cut off along a joint" latus="128" tumuli="0" semen="1" tempus="1">
+  <vacuum x="0" z="56" radius="4"/>
+  <res genitor="tholus_graniti" x="0" z="-8" obstaculum="8" forma="3"><par titulus="latitudo" valor="140"/><par titulus="altitudo" valor="110"/><par titulus="convexitas" valor="0.7"/><par titulus="abscissa" valor="0.65"/><par titulus="directio" valor="15"/><par titulus="elongatio" valor="1.2"/></res>
+</mundus>

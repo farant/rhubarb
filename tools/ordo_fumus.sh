@@ -17,14 +17,18 @@
 # VII.  vocans occisus (exspectans et currens): cursus pergit, -sequi
 #       effusionem et exitum reddit
 # VIII. -terminus 124, -exspecta 2, -tolle 143 cum prole; aliena arbor
-#       tollere non potest
+#       tollere non potest; -mensura gravis et signata, -quies illi soli
+#       cedit (limes, custos occisus, sedes absens aut fracta)
 # IX.   proles relicta post finem occiditur; cursus intra cursum statim
 # X.    -quis: currens, exspectans, silentium; finiti veteres delentur,
 #       vivi numquam; commissum petitum et coeptum
 # XI.   sera vetus (ubi python): tenens vetus novum tenet, gravis et
 #       levis novi veterem tenent, vetus intra novum statim currit
-# Greges V simul currunt (A I IX X, B II IV XI, C III, D V VI, E VII
-# VIII); argumentum unum gregem solum currit.
+# XII.  ludus apertus (Windows): fenestra visibilis cursus novos tenet,
+#       occulta aut cursus ipsius non; oblitus et ORDO_LUDUS=0
+#       solvunt; sine ludus.observa et ORDO_LUDUS non quaeritur
+# Greges VI simul currunt (A I IX X, B II IV XI, C III, D V VI, E VII
+# VIII, F XII); argumentum unum gregem solum currit.
 # Exitus 0 sanum | 1 FRACTUM.
 # <porta titulus="ordo"/>
 set -u
@@ -34,14 +38,14 @@ O="$RADIX/tools/ordo.sh"
 # greges simul, quisque in sede propria; sine argumento: omnes
 if [ $# -eq 0 ]; then
     A="$(mktemp -d)"; trap 'rm -rf "$A"' EXIT
-    for grex in A B C D E; do bash "$0" "$grex" > "$A/$grex" 2>&1 & done
+    for grex in A B C D E F; do bash "$0" "$grex" > "$A/$grex" 2>&1 & done
     wait
     cat "$A"/?
     n="$(cat "$A"/? | grep -c FRACTUM)"; ok="$(cat "$A"/? | grep -c '^  ok ')"
     finiti="$(grep -c '^GREX PERACTUS' "$A"/? | awk -F: '{s += $2} END {print s}')"
     echo
-    if [ "$n" -eq 0 ] && [ "$finiti" -eq 5 ]; then echo "fumus ordo: sanum ($ok)"; exit 0; fi
-    echo "fumus ordo: FRACTUM ($n fracta, $finiti greges ex 5 peracti)"; exit 1
+    if [ "$n" -eq 0 ] && [ "$finiti" -eq 6 ]; then echo "fumus ordo: sanum ($ok)"; exit 0; fi
+    echo "fumus ordo: FRACTUM ($n fracta, $finiti greges ex 6 peracti)"; exit 1
 fi
 grex () { [ "$GREX" = "$1" ]; }
 GREX="$1"
@@ -50,6 +54,8 @@ credo () { if [ "$1" -eq 0 ]; then echo "  ok   $2"; else echo "  FRACTUM $2"; f
 T="$(mktemp -d)"
 export ORDO_SEDES="$T/sedes ordinis" SERA_MACHINAE_VIA="$T/vetus.sera"
 unset ORDO_INTUS SERA_MACHINAE_TENTA PROBATIONES_FILA
+# homo fortasse nunc ludit: ceteri greges id non curant
+export ORDO_LUDUS=0
 trap 'rm -rf "$T"' EXIT
 case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) WINDOWS=1 ;; *) WINDOWS=0 ;; esac
 
@@ -200,6 +206,27 @@ n1="$(mittere a -gravis bash -c 'sleep 60 & sleep 60')"; donec quis_habet "CURRI
 in_arbore b -tolle "$n1" 2>/dev/null; [ $? -eq 2 ] && quis_habet "CURRIT    $n1"; credo $? "arbor aliena tollere non potest"
 in_arbore a -tolle "$n1" > /dev/null; "$O" -tace -sequi "$n1"; [ $? -eq 143 ]; credo $? "-tolle: 143"
 
+echo "VIII bis. -mensura et -quies"
+# quies: exitus, mora (s), effusio in $T/q
+quies () { local s=$SECONDS; "$O" -quies "$@" > "$T/q" 2>&1; echo "$? $((SECONDS - s))"; }
+brevis () { [ "${1% *}" -eq 0 ] && [ "${1#* }" -le "${2:-4}" ] && [ ! -s "$T/q" ]; }
+r="$(quies)"; brevis "$r"; credo $? "nihil currit: statim et tacite ($r)"
+r="$(ORDO_SEDES="$T/nusquam" quies)"; brevis "$r" && [ ! -e "$T/nusquam" ]; credo $? "sedes absens: statim, nec creatur"
+mkdir -p "$T/clausa/viva"; echo 'x' > "$T/clausa/viva/7"; [ $WINDOWS = 1 ] || chmod 000 "$T/clausa"
+r="$(ORDO_SEDES="$T/clausa" quies)"; brevis "$r"; credo $? "sedes fracta aut clausa: statim ($r)"
+chmod 700 "$T/clausa"
+"$O" -quies x 2>/dev/null; [ $? -eq 2 ]; credo $? "numerus fractus: 2"
+n1="$(mittere a -gravis sleep $((LONGA * 2)))"; n2="$(mittere b -mensura -levis -scopus tempora sleep $((LONGA + 4)))"
+donec quis_habet "CURRIT    $n1 gravis "; quis_habet "EXSPECTAT $n2 gravis MENSURA "; credo $? "-mensura semper gravis; -quis: $("$O" -quis | grep "$n2 " | cut -d'(' -f1)"
+r="$(quies)"; brevis "$r" && ! finitus "$n1"; credo $? "cursus sine signo currit, mensura exspectat: statim ($r)"
+donec quis_habet "CURRIT    $n2 gravis MENSURA "; r="$(quies && echo x > "$T/post")"
+[ "${r% *}" = 0 ] && finitus "$n2" && [ "$(wc -l < "$T/q")" -eq 1 ] && grep -q "mensura $n2 currit iam .*tempora.*ad summum 10m00s" "$T/q"; credo $? "mensura currente exspectat donec finitur (${r#* } s): $(cat "$T/q")"
+n1="$(mittere a -mensura sleep 60)"; donec quis_habet "CURRIT    $n1 "
+r="$("$O" -quies 2 2> "$T/q" && echo pergit)"; [ "$r" = pergit ] && ! finitus "$n1" && grep -q "mensura $n1 adhuc currit, sed limes exspectandi (2s)" "$T/q"; credo $? "limes: $(tail -1 "$T/q")"
+"$O" -quies > "$T/q2" 2>&1 & p1=$!; donec grep -q "mensura $n1 currit" "$T/q2"
+custodem_occidere "$n1"; s=$SECONDS; wait $p1; [ $? -eq 0 ] && [ $((SECONDS - s)) -lt 20 ] && [ "$(wc -l < "$T/q2")" -eq 1 ]; credo $? "mensura mortua (custos occisus) neminem tenet ($((SECONDS - s)) s)"
+s=$SECONDS; [ "$("$O" -tace -mensura bash -c '"$1" -quies && echo struitur' _ "$O" 2>&1)" = struitur ] && [ $((SECONDS - s)) -lt 30 ]; credo $? "mensura quae ipsa aedificat se non exspectat ($((SECONDS - s)) s)"
+
 fi; if grex A; then
 echo "IX. proles relicta, cursus intra cursum"
 "$O" bash -c 'sleep 60 & exit 3' 2> "$T/err"; [ $? -eq 3 ] && grep -q "relicti occisi" "$T/err"; credo $? "relicti nominantur, exitus manet"
@@ -242,6 +269,50 @@ else
     "$SM" -exspecta 5 true 2>/dev/null; credo $? "postea vetus libera"
     [ "$("$O" -tace "$SM" -exspecta 0 echo INTUS 2>&1)" = INTUS ]; credo $? "vetus intra novum statim currit"
     [ "$("$SM" "$O" -tace echo INTUS 2>&1)" = INTUS ]; credo $? "novus intra veterem statim currit"
+fi
+
+fi; if grex F; then
+echo "XII. ludus apertus"
+if [ $WINDOWS != 1 ]; then
+    n1="$(mittere a true)"; "$O" -tace -sequi "$n1"; [ $? -eq 0 ] && [ ! -e "$ORDO_SEDES/ludus" ]; credo $? "sine Windows: ludi non quaeruntur"
+else
+    # classis propria: ludus verus hominis hanc portam non tangit, nec
+    # fenestra ficta ordinem verum
+    export ORDO_LUDUS=1 ORDO_LUDUS_CLASSIS="fumus_ordinis_$$" ORDO_LUDUS_PAUSA_S=1
+    mkdir -p "$T/lf"
+    ( cd "$RADIX" && source tools/windows/ambitus.sh && msvc_ambitum_capere "$T/lf/ambitus.txt" \
+        && MSYS2_ARG_CONV_EXCL='*' cl /nologo /TC /W3 /fp:precise /D_CRT_SECURE_NO_WARNINGS /Iinclude "/Fo$(cygpath -m "$T/lf")/" "/Fe$(cygpath -m "$T/lf")/ludus.exe" tools/windows/ludus_fictus.c ) < /dev/null > "$T/lf/cl.txt" 2>&1
+    [ -x "$T/lf/ludus.exe" ]; credo $? "ludus fictus structus"
+    # exitus N intra S secundas?
+    intra () { local k=$((SECONDS + $2)); until finitus "$1"; do [ $SECONDS -ge $k ] && return 1; sleep 0.2; done; }
+    ludere () { "$T/lf/ludus.exe" "$ORDO_LUDUS_CLASSIS" "$@" & ludus=$!; sleep 1; }
+    desinere () { kill "$ludus" 2>/dev/null; wait "$ludus" 2>/dev/null; }
+
+    ludere 60 occulta; n1="$(mittere a true)"; intra "$n1" 15; credo $? "fenestra occulta: cursus incipit"; desinere
+
+    n1="$(mittere a -levis sleep 6)"; donec quis_habet "CURRIT    $n1"
+    ludere 120; n2="$(mittere b -levis true)"; n3="$(mittere c -gravis true)"
+    donec quis_habet "EXSPECTAT $n2 .*ludus apertus ab [0-9:]*: ludus.exe"; credo $? "cur exspectet: $("$O" -quis | grep "EXSPECTAT $n2" | cut -d'|' -f1)"
+    quis_habet "LUDUS     ludus.exe apertus ab"; credo $? "-quis ludum nominat"
+    intra "$n1" 20 && grep -q '^codex=0' "$ORDO_SEDES/cursus/$n1/exitus"; credo $? "cursus currens non interrumpitur"
+    sleep 4; ! finitus "$n2" && ! finitus "$n3"; credo $? "nihil novi incipit dum ludus apertus est"
+    n4="$(ORDO_LUDUS=0 mittere d -levis true)"; ORDO_LUDUS=0 intra "$n4" 1; [ $? -ne 0 ]; credo $? "ORDO_LUDUS=0: locum in ordine non rapit"
+    desinere; intra "$n3" 40 && intra "$n2" 5 && intra "$n4" 40; credo $? "ludo clauso ordo sponte pergit"
+    ! quis_habet LUDUS; credo $? "-quis tacet ludo clauso"
+
+    ludere 120
+    unset ORDO_LUDUS
+    n1="$(mittere a true)"; intra "$n1" 15; credo $? "ordinarie non observatur: cursus incipit"
+    : > "$ORDO_SEDES/ludus.observa"; n1="$(mittere a true)"; sleep 4; ! finitus "$n1"; credo $? "ludus.observa: exspectat"
+    n2="$(ORDO_LUDUS=0 mittere b true)"; rm "$ORDO_SEDES/ludus.observa"; intra "$n1" 15; credo $? "ea sublata exspectans incipit"
+    : > "$ORDO_SEDES/ludus.observa"; intra "$n2" 15; n1="$(ORDO_LUDUS=0 mittere a true)"; intra "$n1" 15; credo $? "ORDO_LUDUS=0 plagulae praestat"
+    rm "$ORDO_SEDES/ludus.observa"; export ORDO_LUDUS=1
+    n1="$(ORDO_LUDUS_OBLITUS_S=6 mittere a true)"; intra "$n1" 25; credo $? "ludus oblitus neminem tenet"
+    desinere; n1="$(mittere a true)"; intra "$n1" 15
+
+    n1="$(mittere a -levis "$T/lf/ludus.exe" "$ORDO_LUDUS_CLASSIS" 14)"; donec quis_habet "CURRIT    $n1"; sleep 2
+    n2="$(mittere b -levis true)"; intra "$n2" 9 && ! finitus "$n1"; credo $? "fenestra cursus ipsius ordinem non tenet"
+    donec finitus "$n1"
 fi
 
 fi

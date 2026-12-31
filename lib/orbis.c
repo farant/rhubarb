@@ -101,6 +101,18 @@ _moles (
     redde totum > ZEPHYRUM ? (s32)(summa / totum) : ZEPHYRUM;
 }
 
+s32
+orbis_moles (
+    s32 x,
+    s32 z,
+    s32 latus,
+    s32 octavae,
+    i32 semen)
+{
+    redde latus > ZEPHYRUM ? _moles(x, z, latus, octavae, semen)
+        : ZEPHYRUM;
+}
+
 /* nodus regionis (rx, r_z): locus in unitatibus mundi et vis
  * (0: non montanus .. FIXUS_UNUM) */
 interior s32
@@ -192,6 +204,7 @@ orbis_mundus (
     OrbisMundus m;
 
     m.semen                          = semen;
+    m.campus                         = NIHIL;
     m.formula.regio                  = CL;
     m.formula.iugi_latitudo          = LXVI;
     m.formula.montium_limen          = (FIXUS_UNUM * LIV) / C;
@@ -363,13 +376,24 @@ orbis_altitudo (
                      s32  cella_z)
 {
     constans OrbisFormula* f = &mundus->formula;
-                      s32  terra = orbis_terra(mundus, cella_x,
-                               cella_z);
-                      s32 elevatio;
-                      s32 colles;
-                      s32 solidum;
-                      s64 h;
+                      s32  terra;
+                      s32  elevatio;
+                      s32  colles;
+                      s32  solidum;
+                      s64  h;
 
+    si (mundus->campus)
+    {
+        constans OrbisCampus* campus  = mundus->campus;
+                         s32  c_x     = cella_x - campus->x0;
+                         s32  c_z     = cella_z - campus->z0;
+
+        redde c_x < ZEPHYRUM || c_z < ZEPHYRUM || c_x >= campus->latus
+            || c_z >= campus->latus
+            ? -f->maris_profundum * FIXUS_UNUM
+            : campus->altitudo[c_z * campus->latus + c_x];
+    }
+    terra = orbis_terra(mundus, cella_x, cella_z);
     si (terra < f->maris_limen)
     {
         /* fundus: a litore (0) ad mare altum lenis */
@@ -650,6 +674,30 @@ _lacus_numerare (
     a->lacuum = servati;
 }
 
+/* quam alte aqua in cella q fenestrae stare possit */
+interior s32
+_lacus_summum (
+    constans OrbisMundus* mundus,
+      constans OrbisAqua* a,
+                     s32  q)
+{
+    constans OrbisCampus* campus = mundus->campus;
+
+    si (campus && campus->summum)
+    {
+        s32 c_x = a->x0 + q % a->latus - campus->x0;
+        s32 c_z = a->z0 + q / a->latus - campus->z0;
+
+        si (   c_x >= ZEPHYRUM && c_z >= ZEPHYRUM
+            && c_x < campus->latus && c_z < campus->latus
+            && campus->summum[c_z * campus->latus + c_x] > ZEPHYRUM)
+        {
+            redde campus->summum[c_z * campus->latus + c_x];
+        }
+    }
+    redde mundus->formula.lacus_summum;
+}
+
 /* FAUCES: aqua nusquam plus quam 'lacus_summum' supra solum stat.
  * Ordine inverso (superiores primae) libra cuiusque cellae deprimitur
  * et deorsum fertur; solum viae quod supra eam eminet inciditur.
@@ -668,7 +716,7 @@ _fauces_incidere (
     {
         s32 q      = ordo[k];
         s32 summum = a->altitudo[q]
-            + mundus->formula.lacus_summum * FIXUS_UNUM;
+            + _lacus_summum(mundus, a, q) * FIXUS_UNUM;
 
         si (a->lacus[q] == ORBIS_MARE)
         {

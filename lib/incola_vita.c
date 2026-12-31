@@ -115,6 +115,51 @@ _variare (
     p->semen    = sors_proximum(s) % M + I;
 }
 
+/* quae vestis oppidani indici cedat: ordo ex semine */
+interior i32
+_vestitus (
+    constans Sors* radix,
+              s32  index)
+{
+     i32 vestitus[X];
+    Sors s = sors_derivare(radix, M);
+     i32 k;
+
+    per (k = ZEPHYRUM; k < X; k++)
+    {
+        vestitus[k] = k;
+    }
+    sors_miscere(&s, vestitus, X, (i32)magnitudo(vestitus[0]));
+    redde vestitus[(i32)index % X];
+}
+
+constans character*
+incola_vitae_ars (
+    i32 semen,
+    s32 index)
+{
+    hic_manens constans character* constans NOTI[] = { "raedarius",
+        "diarius", "vidua", "scriba", "olitrix", "agricola",
+        "sarcinatrix" };
+    IncolaePraescriptum p;
+                   Sors radix;
+
+    si (index < 0)
+    {
+        redde "corvus";
+    }
+    si (index < (s32)(magnitudo(NOTI) / magnitudo(NOTI[ZEPHYRUM])))
+    {
+        redde NOTI[index];
+    }
+    si (index % VI == IV && index % XII != IV)
+    {
+        redde "corvus";
+    }
+    sors_seminare(&radix, (i64)semen, 71);
+    redde incola_oppidanus(&p, _vestitus(&radix, index));
+}
+
 vacuum
 incola_vitae_praescriptum (
                     i32  semen,
@@ -124,16 +169,8 @@ incola_vitae_praescriptum (
 {
     Sors radix;
     Sors s;
-     i32 vestitus[X];
-     i32 k;
 
     sors_seminare(&radix, (i64)semen, 71);
-    per (k = ZEPHYRUM; k < X; k++)
-    {
-        vestitus[k] = k;
-    }
-    s = sors_derivare(&radix, M);
-    sors_miscere(&s, vestitus, X, (i32)magnitudo(vestitus[0]));
     s       = sors_derivare(&radix, (i64)index);
     *munus  = VITA_MUNUS_VAGUS;
     commutatio (index)
@@ -176,7 +213,7 @@ incola_vitae_praescriptum (
                 si (index % XII == IV)
                 {
                     /* corvus veste oppidani: vestes omnibus aptae */
-                    incola_oppidanus(p, vestitus[(i32)index % X]);
+                    incola_oppidanus(p, _vestitus(&radix, index));
                     p->genus    = INCOLAE_GENUS_CORVUS;
                     p->rostrum  = 1.18f;
                 }
@@ -187,7 +224,7 @@ incola_vitae_praescriptum (
             }
             alioquin
             {
-                incola_oppidanus(p, vestitus[(i32)index % X]);
+                incola_oppidanus(p, _vestitus(&radix, index));
             }
             frange;
     }

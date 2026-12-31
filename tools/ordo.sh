@@ -11,6 +11,14 @@
 #   ./tools/ordo.sh -sequi N    cursum N (iterum) sequi: effusio ab
 #                               initio, exitus eius
 #   ./tools/ordo.sh -tolle N    cursum N tollere, ex arbore sua solum
+#   ./tools/ordo.sh -quies [S]  ANTE AEDIFICATIONEM extra ordinem:
+#                               statim redit, nisi cursus -mensura nunc
+#                               currit; tum versum unum scribit et donec
+#                               finitur exspectat, ad summum S secundas
+#                               (ordinarie 600). Exitus 0 semper:
+#                               ./tools/ordo.sh -quies && ./struere.sh
+#                               Tesseram non capit; sedes absens aut
+#                               fracta neminem tenet.
 #
 # OPTIONES:
 #   -gravis | -levis   pondus declarare. Sine his: cursor probationum
@@ -18,6 +26,9 @@
 #                      Gravis solus currit; leves duo simul, numquam in
 #                      arbore una, numquam si suitam eandem tangunt quae
 #                      "/tmp/" manu scribit.
+#   -mensura           cursus TEMPORA metitur: semper gravis (etiam
+#                      cum -levis), -quis 'MENSURA' dicit,
+#                      aedificationes per -quies ei cedunt
 #   -terminus S        cursus post S secundas CURRENDI occiditur (124)
 #   -exspecta S        post S secundas exspectandi desistit: NIHIL
 #                      cucurrit, exitus 2 (sine hoc exspectat sine fine)
@@ -30,6 +41,16 @@
 # ~/.rhubarb/ordo/cursus/N/ (effusio.txt = stdout, erratum.txt = stderr,
 # exitus). Custos mortuus: arbor processuum cum eo moritur, ordo liber
 # est (exitus 137). Servantur C recentissimi.
+#
+# LUDUS APERTUS (Windows; ORDINARIE NON OBSERVATUR). Si observatur:
+# dum ludus noster fenestram VISIBILEM habet, cursus novus non incipit;
+# qui currit pergit; ludo clauso ordo sponte pergit. Ludus qui XV minutas
+# in fronte non fuit, ludus occultus (-occulta) et fenestra cursus ipsius
+# neminem tenent. Solum spectatur: focus, claves, nuntii nulli. -quis
+# dicit quid et ex quo teneat.
+# OBSERVARE:  touch ~/.rhubarb/ordo/ludus.observa   omnibus, statim
+#             (rm eiusdem desinit)
+#             ORDO_LUDUS=1 (aut 0) ./tools/ordo.sh ...   cursui uni
 #
 # stdin mandati VACUUS est. Processus qui post finem mandati supersunt
 # occiduntur. Cursus intra cursum statim currit (ORDO_INTUS).
@@ -54,12 +75,22 @@ via_nativa () {
     else printf '%s\n' "$1"; fi
 }
 
-# tools/ordo_struere.sh BINARIUM ponit
-source "$ORDO_RADIX/tools/ordo_struere.sh" || exit 2
-
 SEDES="${ORDO_SEDES:-$HOME/.rhubarb/ordo}"
 SEDES="$(via_nativa "$SEDES")"
 VETUS="${SERA_MACHINAE_VIA:-$HOME/.rhubarb/cursus_plenus.sera}"
+
+# -quies: quidquid hic deficit, aedificatio pergit. Intra cursum statim:
+# mensura quae ipsa aedificat se ipsam exspectaret.
+if [ "${1:-}" = -quies ]; then
+    case "${2-600}" in
+        ''|*[!0-9]*) echo "ordo: -quies numerum secundarum poscit" >&2; exit 2 ;;
+    esac
+    [ "${ORDO_INTUS:-}" = "$SEDES" ] && exit 0
+    [ -d "$SEDES/viva" ] || exit 0
+fi
+
+# tools/ordo_struere.sh BINARIUM ponit
+source "$ORDO_RADIX/tools/ordo_struere.sh" || { [ "${1:-}" = -quies ] && exit 0; exit 2; }
 
 # argumenta ad programma nativum intacta; ambitus quoque (ordo_intus.sh
 # valorem priorem restituit)
@@ -79,13 +110,16 @@ hic="$(via_nativa "$(pwd -P)")"
 case "${1:-}" in
     -quis)  programma -quis; exit $? ;;
     -sequi) programma -sequi "${2:?usus: -sequi N}"; exit $? ;;
+    -quies) programma -quies "${2-600}"; rc=$?
+            # solum interruptio ab homine aedificationem sistit
+            [ $rc -eq 130 ] || [ $rc -eq 143 ] || rc=0; exit $rc ;;
     -tolle) programma -tolle "${2:?usus: -tolle N}" "$hic"; exit $? ;;
 esac
 
 declare -a OPTIONES=()
 while [ $# -gt 0 ]; do
     case "$1" in
-        -gravis|-levis|-dimitte|-tace) OPTIONES+=("$1"); shift ;;
+        -gravis|-levis|-mensura|-dimitte|-tace) OPTIONES+=("$1"); shift ;;
         -terminus|-exspecta)
             case "${2:-}" in
                 ''|*[!0-9]*) echo "ordo: $1 numerum poscit" >&2; exit 2 ;;
@@ -99,7 +133,7 @@ while [ $# -gt 0 ]; do
         *)  break ;;
     esac
 done
-[ $# -gt 0 ] || { echo "usus: ordo.sh [OPTIONES] MANDATUM... | -quis | -sequi N | -tolle N" >&2; exit 2; }
+[ $# -gt 0 ] || { echo "usus: ordo.sh [OPTIONES] MANDATUM... | -quis | -quies [S] | -sequi N | -tolle N" >&2; exit 2; }
 
 # intra cursum (novum aut sub sera vetere): statim
 if [ "${ORDO_INTUS:-}" = "$SEDES" ] || [ "${SERA_MACHINAE_TENTA:-}" = "$VETUS" ]; then
