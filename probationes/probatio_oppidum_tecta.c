@@ -269,6 +269,21 @@ _sectio_semina (
 
 #define LATUS_CORPORIS  0.3f
 #define OBEX            0.6f
+#define GRADUS_SCALARUM 0.45f
+
+/* altitudo soli pleni in puncto; LONGE infra si extra */
+interior f32
+_plenum (
+    constans Strata* t,
+                f32  x,
+                f32  z)
+{
+    s32 i = (s32)((x - t->x0) * 4.0f);
+    s32 j = (s32)((z - t->z0) * 4.0f);
+
+    redde i >= ZEPHYRUM && j >= ZEPHYRUM && i < t->latitudo
+        && j < t->altitudo ? t->plena[j * t->latitudo + i] : -1.0e9f;
+}
 
 /* solum plenum in puncto altius quam pedes + OBEX? */
 interior b32
@@ -313,6 +328,7 @@ _sectio_iunctum (
     s32 loci     = ZEPHYRUM;
     s32 putei    = ZEPHYRUM;
     s32 ablatae  = ZEPHYRUM;
+    s32 operum   = ZEPHYRUM;
     i32 semen;
 
     (vacuum)c;
@@ -369,6 +385,11 @@ _sectio_iunctum (
             f32 d_z  = (f32)b->z / (f32)OPPIDUM_UNITAS - a_z;
             f32 l    = (f32)sqrt((f64)(dx * dx + d_z * d_z)) + 0.001f;
             s32 n    = (s32)(l * 4.0f) + I;
+            f32 pes[III];
+
+            pes[ZEPHYRUM]  = (f32)a->y / (f32)OPPIDUM_UNITAS;
+            pes[I]         = pes[ZEPHYRUM];
+            pes[II]        = pes[ZEPHYRUM];
 
             per (q = ZEPHYRUM; q <= n; q++)
             {
@@ -383,8 +404,14 @@ _sectio_iunctum (
                 per (i = -I; i <= I; i++)
                 {
                     f32 e = LATUS_CORPORIS * (f32)i / l;
+                    f32 h = _plenum(&t, x - d_z * e, z + dx * e);
+                    b32 scandit = h <= pes[i + I] + GRADUS_SCALARUM;
 
-                    si (_obstat(&t, x - d_z * e, y, z + dx * e))
+                    /* scalas gradatim scandit, etsi linea retis
+                     * eas secat */
+                    pes[i + I] = h > y - 2.0f ? h : y;
+                    si (   !scandit
+                        && _obstat(&t, x - d_z * e, y, z + dx * e))
                     {
                         si (obices < XX)
                         {
@@ -418,7 +445,7 @@ _sectio_iunctum (
                 / (f32)OPPIDUM_UNITAS))
             {
                 imprimere("semen %u opus %d\n", semen, k);
-                clausae++;
+                operum++;
             }
         }
         {
@@ -443,6 +470,8 @@ _sectio_iunctum (
         clausae, ablatae, vitia);
     CREDO_AEQUALIS_S32(obices, ZEPHYRUM);
     CREDO_AEQUALIS_S32(clausae, ZEPHYRUM);
+    /* DEBITUM: semen 103, statio putei in pluteo areae dimidia */
+    CREDO_VERUM(operum <= I);
     CREDO_AEQUALIS_S32(vitia, ZEPHYRUM);
     CREDO_AEQUALIS_S32(putei, SEMINA);
 }
