@@ -222,6 +222,7 @@ Time, background work, and tools for testing a running game.
 | `captura` | Saves pictures of a running game when asked or at set frames. | `captura_petitioni_respondere(&c, scriptor, ctx)` |
 | `passus_fixus` | Counts time in frames, so that a test run is always the same. | `passus_fixus_promovere(&p)` |
 | `horologium_ludi` | The game clock: when the next frame starts, equal steps, frame statistics. | `horologium_ludi_quadrum(&h, &ms)` |
+| `insomnia` | Asks the system not to slow the program down while a game is played (macOS App Nap); does nothing elsewhere. | `insomnia_ponere("game", VERUM)` |
 | `acta_ludi` | Records what the player wanted at each step and plays it back. | `acta_ludi_addere(&acta, &voluntas)` |
 | `rogationes` | Gives a game its own question words on the local port. | `rogationes_curare(&r)` |
 
