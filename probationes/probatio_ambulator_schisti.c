@@ -278,6 +278,60 @@ _nota (
     redde h;
 }
 
+/* color procul: prope schistus integer, longe saxum terrae, inter ea
+ * medius; rediens idem fit */
+interior vacuum
+_color_procul (
+      CredoContextus* c,
+    AmbulatorSchisti* s)
+{
+    constans AmbulatorSchistiLoculus* l = &s->procul[ZEPHYRUM];
+    constans AmbulatorSchistiLocus* q = &s->loca[ZEPHYRUM];
+    f32 prope;
+    f32 integer_color;
+    f32 medius;
+    f32 horizon[IV];
+
+    prope          = q->semilonga + AMBULATOR_SCHISTI_COLOR_PROPE;
+    integer_color  = l->materiae[ZEPHYRUM].color[ZEPHYRUM];
+    CREDO_AEQUALIS_I32(l->status, AMBULATOR_SCHISTI_PARATUS);
+    /* saxum terrae pallidius quam schistus */
+    CREDO_VERUM(s->saxum[ZEPHYRUM] > 1.0f
+        && s->saxum[ZEPHYRUM] < 40.0f);
+    ambulator_schisti_procul_curare(s, q->x, q->z, 9000.0f, NIHIL);
+    CREDO_VERUM(l->pictura.statua->materiae[ZEPHYRUM]
+        .color[ZEPHYRUM] == integer_color);
+    ambulator_schisti_procul_curare(s, q->x, q->z + prope + 200.0f,
+        9000.0f, NIHIL);
+    medius = l->pictura.statua->materiae[ZEPHYRUM].color[ZEPHYRUM];
+    ambulator_schisti_procul_curare(s, q->x, q->z + 2000.0f, 9000.0f,
+        NIHIL);
+    CREDO_VERUM(medius > integer_color && medius
+        < l->pictura.statua->materiae[ZEPHYRUM].color[ZEPHYRUM]);
+    CREDO_VERUM(fabs((f64)(l->pictura.statua->materiae[ZEPHYRUM]
+        .color[ZEPHYRUM] - integer_color * s->saxum[ZEPHYRUM]))
+        < 0.0001);
+    ambulator_schisti_procul_curare(s, q->x, q->z, 9000.0f, NIHIL);
+    CREDO_VERUM(l->pictura.statua->materiae[ZEPHYRUM]
+        .color[ZEPHYRUM] == integer_color);
+    /* tota extra terram longinquam: res horizontis; aliter non */
+    CREDO_VERUM(l->pictura.statua->materiae[ZEPHYRUM].longinqua);
+    horizon[ZEPHYRUM]  = q->x - 900.0f;
+    horizon[I]         = q->z - 900.0f;
+    horizon[II]        = q->x + 900.0f;
+    horizon[III]       = q->z + 900.0f;
+    ambulator_schisti_procul_curare(s, q->x, q->z, 9000.0f, horizon);
+    CREDO_FALSUM(l->pictura.statua->materiae[ZEPHYRUM].horizontis);
+    horizon[ZEPHYRUM] = q->x + 1.0f;
+    ambulator_schisti_procul_curare(s, q->x, q->z, 9000.0f, horizon);
+    CREDO_FALSUM(l->pictura.statua->materiae[ZEPHYRUM].horizontis);
+    horizon[ZEPHYRUM] = q->x + 200.0f;
+    ambulator_schisti_procul_curare(s, q->x, q->z, 9000.0f, horizon);
+    CREDO_VERUM(l->pictura.statua->materiae[ZEPHYRUM].horizontis);
+    CREDO_FALSUM(l->pictura.statua->materiae[ZEPHYRUM].longinqua);
+    ambulator_schisti_procul_curare(s, q->x, q->z, 9000.0f, NIHIL);
+}
+
 interior OpificisTessera
 _tessera_procul (
     constans AmbulatorSchisti* s)
@@ -346,7 +400,8 @@ _sectio_operarii (
         {
             StatuaLocata locatae[LOCA_PROBATA];
 
-            ambulator_schisti_procul_curare(&s, 100.0f, 0.0f, 9000.0f);
+            ambulator_schisti_procul_curare(&s, 100.0f, 0.0f, 9000.0f,
+                NIHIL);
             CREDO_VERUM(s.procul_pendentes
                 <= AMBULATOR_SCHISTI_PROCUL_OPERA);
             CREDO_AEQUALIS_I32(ambulator_schisti_procul_locare(&s,
@@ -356,7 +411,9 @@ _sectio_operarii (
         }
         CREDO_AEQUALIS_I32(s.procul_numerus, s.locorum);
         CREDO_VERUM(s.procul_triangula > ZEPHYRUM);
-        ambulator_schisti_procul_curare(&s, 100.0f, 90000.0f, 9000.0f);
+        _color_procul(c, &s);
+        ambulator_schisti_procul_curare(&s, 100.0f, 90000.0f, 9000.0f,
+            NIHIL);
         CREDO_AEQUALIS_I32(s.procul_numerus, ZEPHYRUM);
         CREDO_AEQUALIS_I32(testis.deletae, s.locorum);
         /* opera currentia abiciuntur */

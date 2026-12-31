@@ -167,6 +167,51 @@ _tabulas_eligere (
     }
 }
 
+/* tabulas SOLAS supra limitem tollere: una tabula in crista relicta,
+ * cuius frons infra eam nigra est, fenestra muri videtur. Sola
+ * vicinam non habet, ergo ordo ablationum nihil mutat */
+interior vacuum
+_solas_tollere (
+    SchistusMoles* m)
+{
+    s32 f;
+    s32 i;
+    s32 o;
+
+    si (!(m->solae_supra > 0.0f))
+    {
+        redde;
+    }
+    per (f = m->primus; f <= m->ultimus; f++)
+    {
+        per (i = m->iunctura; i < m->iunctura + m->iuncturae; i++)
+        {
+            per (o = m->ordo; o < m->ordo + m->ordines; o++)
+            {
+                f32 n[II];
+                f32 d[II];
+                f32 t[II];
+
+                si (   !_adest(m, f, i, o)
+                    || _adest(m, f, i - I, o) || _adest(m, f, i + I, o)
+                    || _adest(m, f, i, o - I) || _adest(m, f, i, o + I)
+                    || _adest(m, f + I, i, o))
+                {
+                    perge;
+                }
+                _fines(m, f, i, o, n, d, t);
+                si (_in_mundum(m, stereometria_vector(
+                    (t[ZEPHYRUM] + t[I]) * 0.5f,
+                    (n[ZEPHYRUM] + n[I]) * 0.5f,
+                    (d[ZEPHYRUM] + d[I]) * 0.5f)).y > m->solae_supra)
+                {
+                    m->adsunt[_clavis(m, f, i, o)] = ZEPHYRUM;
+                }
+            }
+        }
+    }
+}
+
 /* foramina claudere: tabula inter duo paria vicinarum oppositarum
  * excidere non potest; rima caeca manet, fenestra per murum numquam */
 interior vacuum
@@ -460,6 +505,7 @@ schistus_molem_sculpere (
         redde FALSUM;
     }
     _tabulas_eligere(m);
+    _solas_tollere(m);
     _foramina_claudere(m);
     per (f = m->primus; f <= m->ultimus; f++)
     {

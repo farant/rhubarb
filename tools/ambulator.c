@@ -6543,7 +6543,7 @@ _terrenum_curare (
         terrenum_vivum_longe_curare(&cursus->terra, x, z, nunc,
             cursus->transitus);
         ambulator_schisti_procul_curare(&cursus->schisti, x, z,
-            cursus->schisti_radius);
+            cursus->schisti_radius, cursus->terra.foramen_horizontis);
     }
     /* pictura circa focum (tormentum: medium iactus), gressus circa
      * personam */

@@ -8,6 +8,7 @@
 #include "genitores.h"
 #include "genitores_ordinarii.h"
 #include "schistus.h"
+#include "schistus_moles.h"
 #include "stereometria.h"
 #include <string.h>
 
@@ -99,6 +100,112 @@ _area_lateris (
     redde tota;
 }
 
+nomen structura {
+    StereometriaVector locus;
+                   s32 fasciculus;
+                   b32 inventus;
+                   b32 adest;
+} Sola;
+
+/* fasciculi omnes infra tabulam UNAM, quae in eis iacet */
+interior f32
+_humus_et_sola (
+       constans vacuum* contextus,
+    StereometriaVector  p,
+                   s32  fasciculus)
+{
+         constans Sola* q = (constans Sola*)contextus;
+    StereometriaVector  d = stereometria_subtrahere(p, q->locus);
+
+    redde fasciculus < q->fasciculus || (q->adest
+        && stereometria_productum(d, d) < 0.0001f) ? -9.0f : 9.0f;
+}
+
+/* locus unius tabulae: prima cuius medium satis altum est */
+interior f32
+_quaerere (
+       constans vacuum* contextus,
+    StereometriaVector  p,
+                   s32  fasciculus)
+{
+    Sola* q = *(Sola* constans*)contextus;
+
+    si (   !q->inventus && p.y > 7.0f && p.y < 9.0f && p.x > -3.0f
+        && p.x < 3.0f && p.z > -3.0f && p.z < 3.0f)
+    {
+        q->inventus    = VERUM;
+        q->locus       = p;
+        q->fasciculus  = fasciculus;
+    }
+    redde p.y < 4.0f ? -9.0f : 9.0f;
+}
+
+/* locus summus secundum normalem formae cuius tabulae solae supra
+ * @limes cadunt */
+interior f32
+_summum_sculpere (
+     SchistusCorpus  extra,
+    constans vacuum* contextus,
+                f32  limes)
+{
+                   f32  familia[SCHISTUS_PARAMETRA];
+        GenitorPetitio  p;
+         SchistusMoles  m;
+    StereometriaVector* anguli;
+               Piscina* piscina  = _piscina();
+                   f32  summum   = -1000.0f;
+                   i32  triangula;
+                   i32  k;
+
+    _parvum_petere(&p);
+    memcpy(familia, p.valores, magnitudo(familia));
+    memset(&m, ZEPHYRUM, magnitudo(m));
+    CREDO_NECESSE (schistus_petram_parare(familia, p.semen, &m.petra));
+    m.secundum = m.petra.campus.directio;
+    m.foras = stereometria_normalizare(stereometria_vector(
+        m.petra.campus.normalis.x, 0.0f, m.petra.campus.normalis.z));
+    m.fines[ZEPHYRUM]  = -12.0f;
+    m.fines[I]         = 12.0f;
+    m.longa            = 10.0f;
+    m.alta             = 14.0f;
+    m.transversa       = m.petra.campus.spatium * 1.3f;
+    m.cella            = 1.0f;
+    m.petra.longa      = 24.0f;
+    m.extra            = extra;
+    m.contextus        = contextus;
+    m.solae_supra      = limes;
+    CREDO_NECESSE (schistus_molem_sculpere(&m, piscina, &anguli,
+        &triangula));
+    per (k = ZEPHYRUM; k < triangula * III; k++)
+    {
+        summum = anguli[k].y > summum ? anguli[k].y : summum;
+    }
+    piscina_destruere(piscina);
+    redde summum;
+}
+
+/* tabula sola supra limitem cadit, infra eum et sine limite manet */
+interior vacuum
+_sectio_solae (
+    CredoContextus* c)
+{
+     Sola  sola;
+     Sola* index = &sola;
+      f32  humus;
+
+    memset(&sola, ZEPHYRUM, magnitudo(sola));
+    (vacuum)_summum_sculpere(_quaerere, &index, 0.0f);
+    CREDO_NECESSE (sola.inventus);
+    humus       = _summum_sculpere(_humus_et_sola, &sola, 0.0f);
+    sola.adest  = VERUM;
+    CREDO_VERUM (_summum_sculpere(_humus_et_sola, &sola, 0.0f)
+        > humus + 0.3f);
+    CREDO_VERUM (_summum_sculpere(_humus_et_sola, &sola,
+        sola.locus.y + 1.0f) > humus + 0.3f);
+    CREDO_VERUM (_summum_sculpere(_humus_et_sola, &sola,
+        sola.locus.y - 1.0f) < humus + 0.01f);
+}
+
 interior vacuum
 _sectio_index (
     CredoContextus* c)
@@ -174,6 +281,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "index", _sectio_index, NIHIL, NIHIL, NIHIL, NIHIL },
     { "latera", _sectio_latera, NIHIL, NIHIL, NIHIL, NIHIL },
     { "fines", _sectio_fines, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "solae", _sectio_solae, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

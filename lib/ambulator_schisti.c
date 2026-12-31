@@ -46,6 +46,7 @@ nomen structura {
                 Statua* statua;
     StereometriaMatrix* matrices;
          StatuaSphaera* sphaerae;
+         StatuaMateria* materiae;   /* procul: integrae */
 } Exitus;
 
 interior f32
@@ -368,16 +369,92 @@ _opus (
     {
         redde NIHIL;
     }
+    e->materiae = NIHIL;
+    si (i->procul)
+    {
+        memoriae_index m = (memoriae_index)e->statua->materiarum
+            * magnitudo(StatuaMateria);
+
+        e->materiae = (StatuaMateria*)piscina_allocare(piscina, m);
+        si (!e->materiae)
+        {
+            redde NIHIL;
+        }
+        memcpy(e->materiae, e->statua->materiae, m);
+    }
     statua_positura(e->statua, -I, 0.0f, e->matrices);
     (vacuum)statua_texere(e->statua, piscina);
     redde e;
 }
 
+/* sRGB (0 .. 255) in lucem, ut statua_structor */
+interior f64
+_lucem (
+    f64 v)
+{
+    redde pow(v / 255.0, 2.2);
+}
+
+/* color saxi terrae per colorem medium schisti: media omnium
+ * materiarum @statua ex texturis suis, contra saxum in loco primo */
+interior vacuum
+_saxum_mensurare (
+           AmbulatorSchisti* s,
+            constans Statua* statua,
+     constans TerrenumRegio* regio)
+{
+    TerrenumColores colores;
+                f64 summa[III];
+                f64 pondus = 0.0;
+                f64 lux[CCLVI];
+                i32 k;
+                i32 j;
+
+    summa[ZEPHYRUM] = summa[I] = summa[II] = 0.0;
+    per (k = ZEPHYRUM; k < CCLVI; k++)
+    {
+        lux[k] = _lucem((f64)k);
+    }
+    per (k = ZEPHYRUM; k < statua->materiarum; k++)
+    {
+        constans StatuaMateria* m = &statua->materiae[k];
+                constans Imago* t;
+                           i32  pixela;
+
+        si (   m->textura < ZEPHYRUM
+            || (i32)m->textura >= statua->texturarum)
+        {
+            perge;
+        }
+        t       = &statua->texturae[m->textura];
+        pixela  = t->latitudo * t->altitudo;
+        per (j = ZEPHYRUM; j < pixela; j++)
+        {
+            constans i8* p = t->pixela + j * IV;
+
+            summa[ZEPHYRUM] += lux[p[ZEPHYRUM]]
+                * (f64)m->color[ZEPHYRUM];
+            summa[I]   += lux[p[I]] * (f64)m->color[I];
+            summa[II]  += lux[p[II]] * (f64)m->color[II];
+        }
+        pondus += (f64)pixela;
+    }
+    terrenum_colores(regio, s->loca[ZEPHYRUM].x, s->loca[ZEPHYRUM].z,
+        &colores);
+    per (k = ZEPHYRUM; k < III; k++)
+    {
+        s->saxum[k] = summa[k] > 0.0
+            ? (f32)(_lucem((f64)colores.saxum[k]) * pondus / summa[k])
+            : 1.0f;
+    }
+}
+
 /* imagines schisti semel: forma minima gignitur, texturae servantur */
 interior b32
 _texturas_parare (
-    AmbulatorSchisti* s,
-             Piscina* piscina)
+          AmbulatorSchisti* s,
+    constans TerrenumRegio* regio,
+                   Piscina* piscina)
 {
     AmbulatorSchistiLocus  minima;
                    Statua* statua;
@@ -401,6 +478,7 @@ _texturas_parare (
     {
         s->texturae[k] = statua->texturae[k];
     }
+    _saxum_mensurare(s, statua, regio);
     redde VERUM;
 }
 
@@ -447,7 +525,8 @@ ambulator_schisti_incipere (
             s->locorum++;
         }
     }
-    si (s->locorum == ZEPHYRUM || !_texturas_parare(s, piscina))
+    si (   s->locorum == ZEPHYRUM || !_texturas_parare(s, regio,
+        piscina))
     {
         redde FALSUM;
     }
@@ -696,6 +775,7 @@ _loculum_metere (
     l->pictura.statua    = ((Exitus*)exitus)->statua;
     l->pictura.matrices  = ((Exitus*)exitus)->matrices;
     l->pictura.sphaerae  = ((Exitus*)exitus)->sphaerae;
+    l->materiae          = ((Exitus*)exitus)->materiae;
     l->pictura.locatio   = ambulator_schisti_locatio(
         &s->loca[l->locus]);
     l->status = AMBULATOR_SCHISTI_PARATUS;
@@ -945,12 +1025,66 @@ _procul_eligere (
     redde optimus;
 }
 
+/* vestigium totum extra quadratum terrae longinquae? */
+interior b32
+_in_horizonte (
+    constans AmbulatorSchistiLocus* q,
+                      constans f32* horizon)
+{
+    f32 latum;
+
+    si (!horizon || !(horizon[II] > horizon[ZEPHYRUM]))
+    {
+        redde FALSUM;
+    }
+    latum = q->semilonga + (q->sinistra > q->dextra ? q->sinistra
+        : q->dextra);
+    redde q->x + latum < horizon[ZEPHYRUM]
+        || q->x - latum > horizon[II]
+        || q->z + latum < horizon[I]
+        || q->z - latum > horizon[III];
+}
+
+/* color figurae procul in @distantia: prope schistus ipse, longe saxum
+ * terrae. Statua loculi propria est (piscina operis), ergo materiae
+ * eius hic scribi possunt; pictor eas quoque quadro legit */
+interior vacuum
+_colorem_ponere (
+           constans AmbulatorSchisti* s,
+    constans AmbulatorSchistiLoculus* l,
+                                 f32  distantia,
+                                 b32  horizontis)
+{
+    StatuaMateria* materiae = l->pictura.statua->materiae;
+              f32  t = (distantia - AMBULATOR_SCHISTI_COLOR_PROPE)
+                  / (AMBULATOR_SCHISTI_COLOR_LONGE
+                  - AMBULATOR_SCHISTI_COLOR_PROPE);
+    i32 k;
+    i32 j;
+
+    t = t < 0.0f ? 0.0f : t > 1.0f ? 1.0f : t;
+    per (k = ZEPHYRUM; k < l->pictura.statua->materiarum; k++)
+    {
+        per (j = ZEPHYRUM; j < III; j++)
+        {
+            materiae[k].color[j] = l->materiae[k].color[j]
+                * (1.0f + (s->saxum[j] - 1.0f) * t);
+        }
+        /* rimae imaginis procul non videntur: ne lucem minuant */
+        materiae[k].obscuratio = l->materiae[k].obscuratio
+            * (1.0f - t);
+        materiae[k].horizontis  = horizontis;
+        materiae[k].longinqua   = !horizontis;
+    }
+}
+
 vacuum
 ambulator_schisti_procul_curare (
     AmbulatorSchisti* s,
                  f32  x,
                  f32  z,
-                 f32  radius)
+                 f32  radius,
+        constans f32* horizon)
 {
     i32 k;
 
@@ -983,6 +1117,8 @@ ambulator_schisti_procul_curare (
         si (l->status == AMBULATOR_SCHISTI_PARATUS)
         {
             s->procul_numerus++;
+            _colorem_ponere(s, l, _spatium_loci(&s->loca[k], x, z),
+                _in_horizonte(&s->loca[k], horizon));
             s->procul_triangula += l->pictura.statua->indicum / III;
         }
     }

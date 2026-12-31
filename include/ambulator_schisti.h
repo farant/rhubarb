@@ -20,7 +20,12 @@
  * SIMPLICEM habet (eadem moles, cellae latae, sine foliis et ruina) in
  * pede eodem, materiis longinquis (StatuaMateria.longinqua): pictor eam
  * ultra foramen solam pingit, intra foramen formam plenam, et in ora
- * alteram in alteram mutat.
+ * alteram in alteram mutat. Terra longinqua rupes suas colore saxi
+ * pingit, multo pallidiore quam schistus prope visus est: color ergo
+ * figurae paulatim a schisto in saxum terrae transit, ne pinnae in
+ * colle remoto ut baculi nigri exstent. Ubi terra HORIZONTIS sub ea
+ * est, ipsa quoque res horizontis fit: aliter collis caliginem haberet,
+ * figura non.
  *
  * USUS:
  *   ambulator_schisti_incipere(&s, piscina, loca, n, &regio, cadunt,
@@ -29,7 +34,8 @@
  *   ambulator_schisti_omnia(&s, x, z);            ante tesseras primas
  *   quoque quadro: si (ambulator_schisti_curare(&s, x, z, quieta))
  *       opera denuo danda: s.picturae, s.gressus, s.numerus
- *   quoque quadro: ambulator_schisti_procul_curare(&s, x, z, radius)
+ *   quoque quadro: ambulator_schisti_procul_curare(&s, x, z, radius,
+ *       terra.foramen_horizontis)
  */
 #ifndef AMBULATOR_SCHISTI_H
 #define AMBULATOR_SCHISTI_H
@@ -58,6 +64,11 @@
 
 /* figurae procul simul in opere: pauca, ne terra propinqua esuriat */
 #define AMBULATOR_SCHISTI_PROCUL_OPERA  II
+
+/* ubi color figurae in saxum terrae transire incipit et ubi transiit
+ * (unitates a vestigio) */
+#define AMBULATOR_SCHISTI_COLOR_PROPE   240.0f
+#define AMBULATOR_SCHISTI_COLOR_LONGE   640.0f
 
 nomen structura {
     b32 valet;         /* FALSUM: hic nulla forma stat */
@@ -96,6 +107,7 @@ nomen structura {
         OpificisTessera  tessera;
                 Piscina* piscina;
            StatuaLocata  pictura;
+          StatuaMateria* materiae;  /* procul: colores integri */
 } AmbulatorSchistiLoculus;
 
 /* vocatur ante quam statua deletur (res machinae graphicae) */
@@ -112,6 +124,8 @@ nomen structura {
                          f32  radius;    /* tesserarum, unitates */
                        Imago  texturae[AMBULATOR_SCHISTI_TEXTURAE];
                          i32  texturarum;
+                         f32  saxum[III]; /* color saxi terrae per
+                                           * colorem schisti medium */
     AmbulatorSchistiDimissio  dimissio;
                       vacuum* contextus;
      AmbulatorSchistiLoculus  loculi[AMBULATOR_SCHISTI_LOCULI];
@@ -218,14 +232,18 @@ ambulator_schisti_curare (
                  f32  z,
                  b32  quieta);
 
-/* quoque quadro: figurae procul intra  struuntur, proxima
- * primum, et ultra radium et moram dimittuntur */
+/* quoque quadro: figurae procul intra @radius struuntur, proxima
+ * primum, ultra radium et moram dimittuntur; colores earum secundum
+ * distantiam ponuntur. @horizon: quadratum terrae longinquae (x0 z0 x1
+ * z1, TerrenumVivum.foramen_horizontis); figura tota extra id res
+ * horizontis est. NIHIL aut vacuum: horizon nullus */
 vacuum
 ambulator_schisti_procul_curare (
     AmbulatorSchisti* s,
                  f32  x,
                  f32  z,
-                 f32  radius);
+                 f32  radius,
+        constans f32* horizon);
 
 /* figurae procul paratae, indici scaenae. Redde: numerus scriptarum */
 i32

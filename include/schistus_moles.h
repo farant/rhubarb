@@ -53,10 +53,13 @@ nomen structura {
                    f32 alta;
                    f32 transversa;  /* spatium iuncturarum per
                                       * ascensum */
-                   f32  fractura;    /* 0 .. 1: ora inaequalis */
-                   f32  folia;       /* 0 .. 1: margines soluti */
-                   f32  commissurae; /* pars commissurarum aperta */
-                   f32  cella;       /* 0 .. 3 */
+                   f32 fractura;    /* 0 .. 1: ora inaequalis */
+                   f32 folia;       /* 0 .. 1: margines soluti */
+                   f32 commissurae; /* pars commissurarum aperta */
+                   f32 cella;       /* 0 .. 3 */
+                   f32 solae_supra; /* tabula SOLA (nulla vicina in
+                                      * fasciculo suo) altior quam
+                                      * hoc cadit; 0: nulla */
         SchistusCorpus  extra;
         SchistusSectio  sectio;      /* aut NIHIL: tabulae integrae */
        constans vacuum* contextus;
