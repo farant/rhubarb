@@ -23,6 +23,8 @@
  *                         propior quam LONGE est (I) aut "scaena"
  *                         mutata est. META: titulus loci aut "X Z"
  *   exspecta V OP N SEC   donec valor V ita est; OP: = ! < >
+ *   repete BULLA V OP N SEC  bulla quaque secunda premitur donec V ita
+ *                         est; si iam est, numquam
  *   proba V OP N          valor V nunc ita sit
  *   nota V                valorem in effusionem scribit
  *   imago TITULUS         imago quadri petitur

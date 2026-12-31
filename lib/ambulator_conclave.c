@@ -490,3 +490,14 @@ ambulator_conclave_gyrus (
 {
     redde a->lusor.oculi_gyrus;
 }
+
+vacuum
+ambulator_conclave_ianua (
+    constans AmbulatorConclave* a,
+                           f32* x,
+                           f32* z)
+{
+    /* paries ianuae in z 0 */
+    *x = (f32)a->conclave.petitio.ianua.x / UNITAS;
+    *z = 1.0f;
+}

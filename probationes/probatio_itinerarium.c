@@ -249,6 +249,24 @@ _sectio_ductus (
     CREDO_VERUM (itinerarium_fractae(it) == I);
     CREDO_VERUM (linea > C && linea % C == I);
 
+    CREDO_GRADUS ("repete: bulla quaque secunda donec conditio valet");
+    ludus     = _ludus(&l);
+    l.scaena  = "rota";
+    it = _legere(piscina, "repete B scaena = terra 9\n", &linea);
+    CREDO_NECESSE (it != NIHIL);
+    linea = ZEPHYRUM;
+    per (k = ZEPHYRUM; k < L * III; k++)
+    {
+        /* quadrum XVI ms aut XX: II secundae plus minusve */
+        linea += _quadrum(it, &ludus, &nunc).lectio.bullae == II
+            ? I : ZEPHYRUM;
+    }
+    CREDO_VERUM (linea > V && linea < L);
+    l.scaena = "terra";
+    CREDO_VERUM (_quadrum(it, &ludus, &nunc).lectio.bullae == ZEPHYRUM);
+    CREDO_VERUM (itinerarium_finitum(it));
+    CREDO_VERUM (itinerarium_fractae(it) == ZEPHYRUM);
+
     CREDO_GRADUS ("scaena mutata iter finit");
     ludus = _ludus(&l);
     it = _legere(piscina, "ambula 90 90 60\nproba scaena = hypogeum\n",

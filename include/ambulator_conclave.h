@@ -126,4 +126,11 @@ f32
 ambulator_conclave_gyrus (
     constans AmbulatorConclave* a);
 
+/* locus paulo extra limen, quo qui it exit */
+vacuum
+ambulator_conclave_ianua (
+    constans AmbulatorConclave* a,
+                           f32* x,
+                           f32* z);
+
 #endif /* AMBULATOR_CONCLAVE_H */

@@ -10145,6 +10145,9 @@ _valorem_itineri (
         || cursus->sermones.sermo.colloquium.vox))
         || (cursus->sermo.valet && cursus->sermo.linea != SERMO_NULLA)
         ? I : ZEPHYRUM);
+    NUMERUM_DARE("charta_licet", _charta_licet(cursus) ? I : ZEPHYRUM);
+    NUMERUM_DARE("velum", cursus->veli_status);
+    NUMERUM_DARE("nox_acta", cursus->pernox.pernox.status);
     NUMERUM_DARE("volat", ambulator_aliger_tenet(&cursus->aliger) ? I
         : ZEPHYRUM);
     NUMERUM_DARE("in_unda", ambulator_unda_tenet(&cursus->unda) ? I
@@ -10169,7 +10172,7 @@ _valorem_itineri (
 #define DOMUS_FORAS   3.0f
 #define DOMUS_INTRA   -1.0f
 
-/* ItinerariumLudus.locus: scala (hypogei); os antri et ianua domus
+/* ItinerariumLudus.locus: scala (hypogei), ianua (conclavis); os antri et ianua domus
  * proxima: "antrum_foras", "antrum_intra", "domus_foras",
  * "domus_intra"; "hostis", "mercator", "vicanus" proximi */
 interior b32
@@ -10197,6 +10200,15 @@ _locum_itineri (
         }
         h = &ambulator_hypogeum_descensus(cursus->hypogeum)->hypogeum;
         harena_hypogeum_medium(h, h->solum.scala, x, z);
+        redde VERUM;
+    }
+    si (strcmp(titulus, "ianua") == ZEPHYRUM)
+    {
+        si (!cursus->in_conclavi)
+        {
+            redde FALSUM;
+        }
+        ambulator_conclave_ianua(cursus->conclave, x, z);
         redde VERUM;
     }
     si (   strcmp(titulus, "antrum_foras") == ZEPHYRUM

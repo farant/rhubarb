@@ -19,8 +19,7 @@ proba scaena = terra
 
 statio camp until morning
 exspecta in_aere = 0 5
-preme sinistra
-exspecta scaena = rota 3
+repete sinistra scaena = rota 6
 0 1 0 0 0 0.4
 0 1 0 0 1 0.15
 exspecta scaena = quaestio 3
@@ -36,7 +35,7 @@ proba hora < 9
 imago 07_mane
 
 statio command wheel with the gamepad
-exspecta scaena = terra 5
+repete B scaena = terra 6
 preme sinistra
 exspecta scaena = rota 3
 0 0 0 0 0 0.5
@@ -45,12 +44,17 @@ preme B
 exspecta scaena = terra 3
 
 statio command wheel with the keyboard
+repete B scaena = terra 6
 clavis tabula
 exspecta scaena = rota 3
 clavis effugium
 exspecta scaena = terra 3
 
 statio map with the gamepad
+repete B scaena = terra 6
+nota velum
+nota nox_acta
+exspecta charta_licet = 1 20
 preme view
 exspecta scaena = charta 3
 0 0 0 0 0 4
@@ -59,6 +63,7 @@ preme B
 exspecta scaena = terra 3
 
 statio map with the keyboard
+repete B scaena = terra 6
 clavis m
 exspecta scaena = charta 3
 0 0 0 0 0 1
@@ -66,6 +71,7 @@ clavis m
 exspecta scaena = terra 3
 
 statio way to a dungeon door
+repete B scaena = terra 6
 salta 436 1575
 exspecta saltus = 0 60
 proba saltus_fractus = 0
@@ -104,7 +110,7 @@ exspecta scaena = terra 20
 imago 11_foras
 
 statio flying machine
-exspecta scaena = terra 5
+repete B scaena = terra 6
 preme dextra
 0 0 0 0 0 3
 preme A
@@ -116,6 +122,7 @@ statio save and back to the character list
 nota persona
 nota nummi
 nota dies
+repete B scaena = terra 6
 clavis effugium
 exspecta scaena = electio 10
 0 0 0 0 0 1

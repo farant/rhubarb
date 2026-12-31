@@ -8,6 +8,7 @@
 #define VERBA_MAXIMA       VIII
 #define LINEA_MAXIMA       CC
 #define PRESSIO_SECUNDAE   0.15    /* bulla aut clavis tenta */
+#define REPETITIO_SECUNDAE  1.0
 #define QUIES_SECUNDAE     0.25    /* et post eam soluta */
 #define LONGE_ORDINARIUM   1.0
 /* baculus plenus, ut in moderamen_fictum.c */
@@ -23,7 +24,8 @@ nomen enumeratio {
     GRADUS_PROBA,
     GRADUS_NOTA,
     GRADUS_IMAGO,
-    GRADUS_SALTA
+    GRADUS_SALTA,
+    GRADUS_REPETE
 } GradusGenus;
 
 nomen structura {
@@ -336,6 +338,14 @@ _gradum_legere (
     {
         g->genus = GRADUS_PROBA;
         redde n == IV && _condicionem(g, verba);
+    }
+    si (strcmp(v, "repete") == ZEPHYRUM)
+    {
+        /* bulla, deinde conditio ut in 'exspecta' */
+        g->genus = GRADUS_REPETE;
+        redde n == VI && _bullam(g, verba[I])
+            && _condicionem(g, verba + I) && _tempus(verba[V],
+                &g->secundae);
     }
     g->genus = strcmp(v, "nota") == ZEPHYRUM ? GRADUS_NOTA
         : GRADUS_IMAGO;
@@ -695,10 +705,16 @@ _agere (
         redde _ambulare(it, g, ludus, t, &iussum->lectio);
     casus GRADUS_EXSPECTA:
     casus GRADUS_PROBA:
+    casus GRADUS_REPETE:
         _valorem_rogare(ludus, g->titulus, valor);
         si (_valet(g, valor))
         {
             redde VERUM;
+        }
+        si (   g->genus == GRADUS_REPETE
+            && fmod(t, REPETITIO_SECUNDAE) < PRESSIO_SECUNDAE)
+        {
+            iussum->lectio = g->lectio;
         }
         si (g->genus == GRADUS_PROBA || t >= g->secundae)
         {

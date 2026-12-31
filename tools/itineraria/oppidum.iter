@@ -14,9 +14,10 @@ imago 31_conclave
 
 statio around the room and out again
 exspecta scaena = conclave 1
-ambula 0 -3 6 0.8
-0 0 0 0 0 0.5
-ambula 0 2 12
+0 1 0 0 0 0.6
+1 0 0 0 0 0.4
+0 0 0 0 0 0.3
+ambula ianua 12 0.1
 exspecta scaena = terra 15
 0 0 0 0 0 1
 imago 32_foras
