@@ -7,7 +7,10 @@
 #include "mundus.h"
 #include "mundus_solum.h"
 #include "oppidum.h"
+#include "oppidum_apparatus.h"
 #include "oppidum_clivus.h"
+#include "oppidum_munia.h"
+#include "oppidum_munia_statua.h"
 #include "oppidum_rete.h"
 #include "oppidum_statua.h"
 #include <math.h>
@@ -261,6 +264,191 @@ _sectio_semina (
 
 
 /* ==================================================
+ * Oppidum iunctum: munia, res cotidianae, viae vicanorum
+ * ================================================== */
+
+#define LATUS_CORPORIS  0.3f
+#define OBEX            0.6f
+
+/* solum plenum in puncto altius quam pedes + OBEX? */
+interior b32
+_obstat (
+    constans Strata* t,
+                f32  x,
+                f32  y,
+                f32  z)
+{
+    s32 i = (s32)((x - t->x0) * 4.0f);
+    s32 j = (s32)((z - t->z0) * 4.0f);
+
+    redde i >= ZEPHYRUM && j >= ZEPHYRUM && i < t->latitudo
+        && j < t->altitudo && t->plena[j * t->latitudo + i] > y + OBEX;
+}
+
+/* stans in re: plures cellae circa pedes altae (cella una in margine
+ * rei rotundatio est) */
+interior b32
+_stans_obstat (
+    constans Strata* t,
+                f32  x,
+                f32  y,
+                f32  z)
+{
+    redde _obstat(t, x - 0.125f, y, z - 0.125f) + _obstat(t, x + 0.125f,
+        y, z - 0.125f) + _obstat(t, x - 0.125f, y, z + 0.125f)
+        + _obstat(t, x + 0.125f, y, z + 0.125f) > II;
+}
+
+/* ut ludus: munia facies occupant, deinde statuae et rete vicanorum.
+ * Vicanus latus LATUS_CORPORIS in nulla re neque pariete ambulat; in
+ * statione nemo in re stat */
+interior vacuum
+_sectio_iunctum (
+    CredoContextus* c)
+{
+    s32 obices   = ZEPHYRUM;
+    s32 clausae  = ZEPHYRUM;
+    s32 passus   = ZEPHYRUM;
+    s32 vitia    = ZEPHYRUM;
+    s32 loci     = ZEPHYRUM;
+    s32 putei    = ZEPHYRUM;
+    s32 ablatae  = ZEPHYRUM;
+    i32 semen;
+
+    (vacuum)c;
+    per (semen = I; semen <= SEMINA; semen++)
+    {
+                   Piscina* piscina = piscina_generare_dynamicum(
+                       "iunctum", I << XXII);
+          OppidumPraecepta  praecepta = oppidum_praecepta_ordinaria();
+             OppidumClivus  clivus;
+     OppidumRetisIudicium  iudicium;
+               OppidumPars  partes[II];
+                   Oppidum* o;
+               OppidumRete* r;
+              OppidumMunia* m;
+                    Strata  t;
+                       s32  k;
+                       s32  q;
+
+        praecepta.semen  = semen;
+        clivus.semen     = semen;
+        o = oppidum_struere(piscina, &praecepta, oppidum_clivi_altitudo,
+            &clivus);
+        r = o ? oppidum_rete_nudum_struere(piscina, o) : NIHIL;
+        m = r ? oppidum_munia_struere(piscina, o, r,
+            oppidum_munia_formae()) : NIHIL;
+        si (m)
+        {
+            oppidum_munia_occupare(o, m);
+            r = oppidum_rete_struere(piscina, o);
+            ablatae += oppidum_munia_stationes_liberare(r, m);
+        }
+        si (   !m || !r || !_strata_parare(piscina, &t, o)
+            || !oppidum_munia_statuas_struere(piscina, m, NIHIL, NIHIL,
+                   &partes[ZEPHYRUM], &partes[I])
+            || !oppidum_rete_iudicare(piscina, o, r, &iudicium))
+        {
+            CREDO_VERUM(FALSUM);
+            piscina_destruere(piscina);
+            redde;
+        }
+        _statuam_signare(&t, partes[ZEPHYRUM].gressus, FALSUM);
+        vitia  += oppidum_munia_iudicare(o, r, m);
+        vitia  += iudicium.disiuncta + iudicium.in_muro;
+        loci   += m->munia->locorum;
+        per (k = ZEPHYRUM; k < r->iterum; k++)
+        {
+            constans OppidumRetisPunctum* a
+                = &r->puncta[r->itinera[k].a];
+            constans OppidumRetisPunctum* b
+                = &r->puncta[r->itinera[k].b];
+            f32 ax   = (f32)a->x / (f32)OPPIDUM_UNITAS;
+            f32 a_z  = (f32)a->z / (f32)OPPIDUM_UNITAS;
+            f32 dx   = (f32)b->x / (f32)OPPIDUM_UNITAS - ax;
+            f32 d_z  = (f32)b->z / (f32)OPPIDUM_UNITAS - a_z;
+            f32 l    = (f32)sqrt((f64)(dx * dx + d_z * d_z)) + 0.001f;
+            s32 n    = (s32)(l * 4.0f) + I;
+
+            per (q = ZEPHYRUM; q <= n; q++)
+            {
+                f32 u = (f32)q / (f32)n;
+                f32 y = ((f32)a->y + (f32)(b->y - a->y) * u)
+                    / (f32)OPPIDUM_UNITAS;
+                f32 x = ax + dx * u;
+                f32 z = a_z + d_z * u;
+                s32 i;
+
+                passus++;
+                per (i = -I; i <= I; i++)
+                {
+                    f32 e = LATUS_CORPORIS * (f32)i / l;
+
+                    si (_obstat(&t, x - d_z * e, y, z + dx * e))
+                    {
+                        si (obices < XX)
+                        {
+                            imprimere("semen %u iter %d: %g %g %g\n",
+                                semen, k, (duplex)x, (duplex)y,
+                                (duplex)z);
+                        }
+                        obices++;
+                        frange;
+                    }
+                }
+            }
+        }
+        per (k = ZEPHYRUM; k < r->stationum; k++)
+        {
+            si (_stans_obstat(&t, (f32)r->stationes[k].x
+                / (f32)OPPIDUM_UNITAS, (f32)r->stationes[k].y
+                / (f32)OPPIDUM_UNITAS, (f32)r->stationes[k].z
+                / (f32)OPPIDUM_UNITAS))
+            {
+                imprimere("semen %u statio %d genus %d\n", semen, k,
+                    r->stationes[k].genus);
+                clausae++;
+            }
+        }
+        per (k = ZEPHYRUM; k < m->stationum; k++)
+        {
+            si (_stans_obstat(&t, (f32)m->stationes[k].statio.x
+                / (f32)OPPIDUM_UNITAS, (f32)m->stationes[k].statio.y
+                / (f32)OPPIDUM_UNITAS, (f32)m->stationes[k].statio.z
+                / (f32)OPPIDUM_UNITAS))
+            {
+                imprimere("semen %u opus %d\n", semen, k);
+                clausae++;
+            }
+        }
+        {
+            /* puteus unus: aut munium aut apparatus */
+            ApparatusPositiones* p = oppidum_apparatum_struere(piscina,
+                o, r, NIHIL);
+
+            per (k = ZEPHYRUM; k < m->rerum; k++)
+            {
+                putei += m->res[k].positura.genus
+                    == MUNIA_PARS_CAPUT_PUTEI;
+            }
+            per (k = ZEPHYRUM; p && k < p->numerus; k++)
+            {
+                putei += p->res[k].usus == APPARATUS_PUTEUS;
+            }
+        }
+        piscina_destruere(piscina);
+    }
+    imprimere("iunctum: %d loci, %d putei; %d passus viarum, %d obices, "
+        "%d stationes clausae, %d ablatae, %d vitia\n", loci, putei, passus, obices,
+        clausae, ablatae, vitia);
+    CREDO_AEQUALIS_S32(obices, ZEPHYRUM);
+    CREDO_AEQUALIS_S32(clausae, ZEPHYRUM);
+    CREDO_AEQUALIS_S32(vitia, ZEPHYRUM);
+    CREDO_AEQUALIS_S32(putei, SEMINA);
+}
+
+
+/* ==================================================
  * Corpus: tectum parvum supra solum planum
  * ================================================== */
 
@@ -425,6 +613,7 @@ _sectio_descensus (
 
 hic_manens constans CredoSectio SECTIONES[] = {
     { "semina", _sectio_semina, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "iunctum", _sectio_iunctum, NIHIL, NIHIL, NIHIL, NIHIL },
     { "per_culmen", _sectio_per_culmen, NIHIL, NIHIL, NIHIL, NIHIL },
     { "sub_subgrunda", _sectio_sub_subgrunda, NIHIL, NIHIL, NIHIL,
         NIHIL },

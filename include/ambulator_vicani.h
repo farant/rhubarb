@@ -5,7 +5,7 @@
  * dies vicanorum denuo incipit.
  *
  * USUS:
- *   ambulator_vicanos_parare(&v, piscina, &locus, semen, XX);
+ *   ambulator_vicanos_parare(&v, piscina, &locus, munia, semen, XX);
  *   quoque quadro: ambulator_vicanos_gradui(&v, x, y, z, secundae);
  *   ambulator_vicanos_locare(&v, oculus, index);
  */
@@ -18,6 +18,7 @@
 #include "incola_vita.h"
 #include "incola_vita_pictura.h"
 #include "oppidum_locus.h"
+#include "oppidum_munia.h"
 #include "oppidum_rete.h"
 #include "piscina.h"
 #include "statua_locatae.h"
@@ -36,12 +37,14 @@ ambulator_vicorum_rete (
      constans OppidumRete* oppidi,
                  VitaRete* rete);
 
-/* FALSUM: rete aut memoria deest; vicani nulli */
+/* @munia: loca quorum partes in stationibus stare possunt, aut NIHIL.
+ * FALSUM: rete aut memoria deest; vicani nulli */
 b32
 ambulator_vicanos_parare (
           AmbulatorVicani* v,
                   Piscina* piscina,
     constans OppidumLocus* locus,
+    constans OppidumMunia* munia,
                       i32  semen,
                       s32  numerus);
 

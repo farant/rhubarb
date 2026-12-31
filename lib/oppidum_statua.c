@@ -1070,6 +1070,7 @@ interior vacuum
 _tectum (
               StatuaStructor* s,
               StatuaStructor* gressus,
+              constans Locus* fines,
                          s32  tegulae,
                          s32  paries,
               constans Locus* l,
@@ -1088,9 +1089,9 @@ _tectum (
     {
         a = _inter(l[ZEPHYRUM], l[III], 0.5f);
         b = _inter(l[I], l[II], 0.5f);
-        _planum_tecti(s, gressus, l, tegulae, a, b, l[II], l[III], culmen, cornix,
+        _planum_tecti(s, gressus, fines, tegulae, a, b, l[II], l[III], culmen, cornix,
             PROCEDENTIA, latera);
-        _planum_tecti(s, gressus, l, tegulae, b, a, l[ZEPHYRUM], l[I], culmen,
+        _planum_tecti(s, gressus, fines, tegulae, b, a, l[ZEPHYRUM], l[I], culmen,
             cornix, PROCEDENTIA, latera);
         _fastigium(s, paries, l[ZEPHYRUM], l[III], a, cornix, culmen,
             intus);
@@ -1100,9 +1101,9 @@ _tectum (
     {
         a = _inter(l[ZEPHYRUM], l[I], 0.5f);
         b = _inter(l[III], l[II], 0.5f);
-        _planum_tecti(s, gressus, l, tegulae, a, b, l[III], l[ZEPHYRUM], culmen,
+        _planum_tecti(s, gressus, fines, tegulae, a, b, l[III], l[ZEPHYRUM], culmen,
             cornix, latera, PROCEDENTIA);
-        _planum_tecti(s, gressus, l, tegulae, b, a, l[I], l[II], culmen, cornix,
+        _planum_tecti(s, gressus, fines, tegulae, b, a, l[I], l[II], culmen, cornix,
             latera, PROCEDENTIA);
         _fastigium(s, paries, l[ZEPHYRUM], l[I], a, cornix, culmen,
             intus);
@@ -1110,7 +1111,7 @@ _tectum (
     }
     alioquin
     {
-        _planum_tecti(s, gressus, l, tegulae, l[ZEPHYRUM], l[I], l[II], l[III],
+        _planum_tecti(s, gressus, fines, tegulae, l[ZEPHYRUM], l[I], l[II], l[III],
             culmen, cornix, PROCEDENTIA, latera);
         _quadrangulum(s, paries, _v(l[ZEPHYRUM], cornix), _v(l[I],
             cornix),
@@ -1492,7 +1493,7 @@ _domum (
         _prisma(p->pictura, paries, l, imum, summum);
     }
     _prisma(p->gressus, ZEPHYRUM, l, imum, summum);
-    _tectum(p->pictura, p->gressus, tegulae, paries, l, cornix, _f(a->fastigium),
+    _tectum(p->pictura, p->gressus, l, tegulae, paries, l, cornix, _f(a->fastigium),
         a->tectum, 0.12f);
     _faciem_pingere(p->oppidum, a, p->pictura, l[III], l[II], intus,
         FALSUM);
@@ -1540,7 +1541,8 @@ _sacellum (
     }
     _prisma(p->pictura, COLOR_TECTORIUM, l, imum, summum);
     _prisma(p->gressus, ZEPHYRUM, l, imum, summum);
-    _tectum(p->pictura, p->gressus, COLOR_TECTUM + I, COLOR_TECTORIUM, l,
+    _tectum(p->pictura, p->gressus, l, COLOR_TECTUM + I,
+        COLOR_TECTORIUM, l,
         _f(a->cornix), _f(a->fastigium), a->tectum, 0.35f);
     _ostium(p->pictura, COLOR_LIGNUM + II, l[III], l[II],
         _inter(l[ZEPHYRUM], l[II],
@@ -1576,7 +1578,8 @@ _ecclesiam (
         l[II], 0.5f), 0.5f);
     _prisma(p->pictura, COLOR_TECTORIUM, l, imum, summum);
     _prisma(p->gressus, ZEPHYRUM, l, imum, summum);
-    _tectum(p->pictura, p->gressus, COLOR_TECTUM + I, COLOR_TECTORIUM, l, cornix,
+    _tectum(p->pictura, p->gressus, l, COLOR_TECTUM + I,
+        COLOR_TECTORIUM, l, cornix,
         _f(a->fastigium), a->tectum, 0.1f);
 
     /* frons ad aream: ianua, oculus, campanile planum */
@@ -1625,7 +1628,8 @@ _ecclesiam (
                     trans, basis + 3.9f, basis + 4.6f, basis + 5.6f);
             }
         }
-        _tectum(p->pictura, p->gressus, COLOR_TECTUM + I, COLOR_TECTORIUM, b,
+        _tectum(p->pictura, p->gressus, b, COLOR_TECTUM + I,
+            COLOR_TECTORIUM, b,
             basis + 5.6f, 1.1f, OPPIDUM_TECTUM_TRANSVERSUM, 0.3f);
     }
     /* fenestrae longae in latere valli verso */
@@ -1963,7 +1967,9 @@ _arcum (
     intus = _inter(l[ZEPHYRUM], l[II], 0.5f);
     si (a->camera)
     {
-        _tectum(p->pictura, p->gressus, COLOR_TECTUM + I, COLOR_PARIES + II, l,
+        /* super viam: lamina sola, infra ambulatur */
+        _tectum(p->pictura, p->gressus, NIHIL, COLOR_TECTUM + I,
+            COLOR_PARIES + II, l,
             summum, 0.8f, OPPIDUM_TECTUM_TRANSVERSUM, 0.35f);
         _foramen(p->pictura, l[ZEPHYRUM], l[III], intus, 0.5f, 0.95f,
             summum - 2.3f, summum - 0.8f);

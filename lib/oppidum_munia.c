@@ -549,6 +549,71 @@ oppidum_munia_occupare (
     }
 }
 
+/* spatium a puncto ad vestigium partis (rectangulum obliquum) */
+interior s32
+_a_parte (
+    constans OppidumMuniaRes* e,
+                         s32  x,
+                         s32  z)
+{
+    s32 x_i  = x - e->x;
+    s32 z_i  = z - e->z;
+    s32 t    = (x_i * e->d_z - z_i * e->d_x) / MUNIA_DIRECTIO;
+    s32 d    = (x_i * e->d_x + z_i * e->d_z) / MUNIA_DIRECTIO;
+
+    t = (t < ZEPHYRUM ? -t : t) - e->positura.semi;
+    d = (d < ZEPHYRUM ? -d : d) - e->positura.profunditas / II;
+    redde _longitudo(t > ZEPHYRUM ? t : ZEPHYRUM, d > ZEPHYRUM ? d
+        : ZEPHYRUM);
+}
+
+s32
+oppidum_munia_stationes_liberare (
+             OppidumRete* rete,
+    constans OppidumMunia* m)
+{
+    s32 ablatae = ZEPHYRUM;
+    s32 k;
+
+    si (!rete || !m)
+    {
+        redde ZEPHYRUM;
+    }
+    per (k = rete->stationum - I; k >= ZEPHYRUM; k--)
+    {
+        constans OppidumRetisStatio* s = &rete->stationes[k];
+        s32 i;
+        s32 j;
+
+        per (i = ZEPHYRUM; i < m->rerum; i++)
+        {
+            si (   _stat(&m->res[i].positura)
+                && _a_parte(&m->res[i], s->x, s->z)
+                    < OPPIDUM_MUNIA_CORPUS)
+            {
+                frange;
+            }
+        }
+        si (i == m->rerum)
+        {
+            perge;
+        }
+        per (j = k; j + I < rete->stationum; j++)
+        {
+            rete->stationes[j] = rete->stationes[j + I];
+        }
+        rete->stationum--;
+        ablatae++;
+        per (j = ZEPHYRUM; j < rete->stationum; j++)
+        {
+            s32* par = &rete->stationes[j].par;
+
+            *par = *par == k ? -I : *par > k ? *par - I : *par;
+        }
+    }
+    redde ablatae;
+}
+
 s32
 oppidum_munia_iudicare (
          constans Oppidum* o,
