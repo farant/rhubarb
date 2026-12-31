@@ -114,3 +114,10 @@ springs of `petasi_apex` and `focale`; their joints sit elsewhere than in
 `heros.c`, which is fine because the cycles only turn those joints.
 Strips of the skirt are whole columns, painted by angle, so the edges are
 straight whatever the ring.
+
+The bow: when the arm went back to the cycle, `heros_sagittarius` blended
+the pole as a direction. For the rabbit (long sleeve swing, pole level)
+that crossed over the shoulder for one or two frames (153 and -159
+degrees; limits 150 and -125). Now the angle in the torso's terms is
+blended, as `sceletus` measures it. A wider margin in the search
+(POLUS_MAXIMUS 2.42) only made it choose a worse line.

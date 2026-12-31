@@ -60,6 +60,12 @@
 /* tempus (secundae) quo oculus post impedimentum sublatum foras
  * redit (constans lenitionis exponentialis) */
 #define MUNDUS_OCULI_REDITUS           0.35f
+/* ELATIO: ubi a tergo locus deest (domus in vico), oculus super corpus
+ * scandit: gradus quibus quaeritur, et tempus ascensus */
+#define MUNDUS_OCULI_ELATIONIS_GRADUS   4.0f
+#define MUNDUS_OCULI_ELATIONIS_ASCENSUS 0.12f
+/* sub lamina (tecto super viam) oculus tantum abest */
+#define MUNDUS_OCULI_SUB_LAMINA         0.3f
 
 nomen structura {
     f32 gyrus;        /* quo oculus spectat: 0 = ad -z, XC = ad +x */
@@ -68,6 +74,10 @@ nomen structura {
     f32 campus;       /* angulus verticalis totus (gradus) */
     f32 umerus;       /* scopus dextrorsum a corpore (unitates): oculus
                        * super umerum; muri eum ad corpus trahunt */
+    f32 elatio;       /* gradus additi lineae oculi, non visui petito;
+                       * 0 ordinarium (mundus_oculi_elatio) */
+    b32 lenitur;      /* vocans ipse elationem lenit: oculus numquam
+                       * per saltum levatur, sed prope manet */
 } MundusOculiSitus;
 
 /* situs ordinarius gyro dato */
@@ -94,7 +104,10 @@ mundus_oculi_gyrus_post (
  * bisectionem quaeritur, ne oculus gradatim saliat). Si id propius
  * quam MUNDUS_OCULI_DISTANTIA_MINIMA est, oculus ad distantiam
  * minimam manet et SUPRA superficiem tollitur; inclinatio tunc ad
- * scopum denuo dirigitur (ad MAXIMAM coacta).
+ * scopum denuo dirigitur (ad MAXIMAM coacta). Si inde corpus non
+ * videtur (domus, rupes alta interposita), oculus non tollitur sed
+ * super corpus scandit (mundus_oculi_elatio). Lamina (tegmen) lineam
+ * quoque impedit.
  *
  * NATANTIS scopus ad MUNDUS_OCULI_SUPRA_AQUAM supra aquam tollitur,
  * si humilior est: continue dum pedes a MUNDUS_VADO ad
@@ -162,6 +175,164 @@ mundus_oculi_distantiam_lenire (
     f32 praesens,
     f32 libera,
     f32 secundae);
+
+/*
+ * mundus_oculi_elatio - quot gradus oculus super corpus scandere debet
+ *
+ * 0 si a tergo saltem MUNDUS_OCULI_DISTANTIA_MINIMA libera est, aut si
+ * oculus supra impedimentum humile sublatus corpus videt. Aliter
+ * elatio minima cum qua tantum liberum est; si nulla sufficit, ea quae
+ * maximum dat. @situs: distantia PLENA; elatio eius neglegitur
+ */
+f32
+mundus_oculi_elatio (
+              constans Mundus* mundus,
+                          i32  sequens,
+                          f32  altitudo,
+    constans MundusOculiSitus* situs);
+
+/* elatio per tempus lenita: ascensus celer, descensus lentus */
+f32
+mundus_oculi_elationem_lenire (
+    f32 praesens,
+    f32 petita,
+    f32 secundae);
+
+/*
+ * OCULUS VICORUM - inter domus altas. Oculus nec propius nec
+ * praeruptius fines infra datos it; ubi linea libera deest, ultra
+ * domum aut super tectum eius stat (semper in aere libero), et quod
+ * interponitur pictor EXCIDIT (mundus_oculi_vici_tegitur). Locus eius
+ * in mundo servatur et celeritate finita movetur: tectum supra scandit,
+ * murum numquam intrat.
+ */
+/* ARCUS: via oculi circum personam (gyrus, altitudo in gradibus,
+ * distantia a scopo), cum via recta clausa est: supra tecta, circum,
+ * deorsum. Loci omnes ad personam relativi: cum ea moventur */
+#define MUNDUS_OCULI_ARCUS_PUNCTA      IV
+#define MUNDUS_OCULI_ARCUS_VERSIO      200.0f  /* gradus per s */
+
+nomen structura {
+    b32 valet;
+    s32 segmentum;
+    f32 pars;                                  /* segmenti emensa */
+    f32 gyri[MUNDUS_OCULI_ARCUS_PUNCTA];       /* non reducti */
+    f32 anguli[MUNDUS_OCULI_ARCUS_PUNCTA];
+    f32 distantiae[MUNDUS_OCULI_ARCUS_PUNCTA];
+} MundusOculiArcus;
+
+#define MUNDUS_OCULI_VICI_MINIMA       4.0f
+#define MUNDUS_OCULI_VICI_MAXIMA       11.0f
+#define MUNDUS_OCULI_VICI_INCLINATIO   46.0f
+#define MUNDUS_OCULI_VICI_CELERITAS    21.0f   /* unitates per s */
+#define MUNDUS_OCULI_VICI_SEQUELA      0.14f   /* secundae */
+
+/* electio prior: inclinatio addita et distantia manent nisi alia satis
+ * melior est (ne oculus inter duas pares titubet) */
+nomen structura {
+    f32 elatio;
+    f32 distantia;
+    b32 valet;
+} MundusOculiElectio;
+
+/*
+ * mundus_oculi_vici_petere - ubi oculus stare debeat
+ *
+ * @situs: distantia PLENA; elatio neglegitur
+ * @electio: prior; nova scribitur
+ * @petitus: locus in mundo, liber
+ * Redde: FALSUM si argumenta mala; VERUM etiam cum nullus locus intra
+ * fines liber est (tunc ut mundus_oculum_ponere)
+ */
+b32
+mundus_oculi_vici_petere (
+              constans Mundus* mundus,
+                          i32  sequens,
+                          f32  altitudo,
+    constans MundusOculiSitus* situs,
+           MundusOculiElectio* electio,
+           StereometriaVector* petitus);
+
+/* locum 'oculus' (liberum) versus 'petitum' per viam <= 'via' movere:
+ * per aerem liberum, super tecta; numquam in molem */
+vacuum
+mundus_oculi_vici_movere (
+    constans MundusSolum* solum,
+      StereometriaVector* oculus,
+      StereometriaVector  petitus,
+                     f32  via);
+
+/* gyrus quo oculus a tergo maxime liber est (secundum viam); inter
+ * pares propior ad situs->gyrum. Post ianuam exitam */
+f32
+mundus_oculi_gyrus_liber (
+              constans Mundus* mundus,
+                          i32  sequens,
+                          f32  altitudo,
+    constans MundusOculiSitus* situs);
+
+/* gyrus proximus ad situs->gyrum unde locus intra fines adest (murus
+ * altus a tergo); situs->gyrus ipse si nullus */
+f32
+mundus_oculi_vici_gyrus (
+              constans Mundus* mundus,
+                          i32  sequens,
+                          f32  altitudo,
+    constans MundusOculiSitus* situs);
+
+/* via recta ab @a ad @b patet (et @a et @b) */
+b32
+mundus_oculi_vici_patet (
+    constans MundusSolum* solum,
+      StereometriaVector  a,
+      StereometriaVector  b);
+
+/*
+ * mundus_oculi_arcum_struere - via circum personam a loco @locus ad
+ * @petitus, brevissima earum quae patent; loci unde persona videtur
+ * praeferuntur
+ *
+ * Redde: FALSUM si nulla patet (@arcus tum non valet)
+ */
+b32
+mundus_oculi_arcum_struere (
+        constans Mundus* mundus,
+                    i32  sequens,
+                    f32  altitudo,
+     StereometriaVector  locus,
+     StereometriaVector  petitus,
+       MundusOculiArcus* arcus);
+
+/* per arcum 'secundae' progredi. In fine arcus->valet cadit.
+ *
+ * Redde: FALSUM si locus proximus impeditus est (@locus manet) */
+b32
+mundus_oculi_arcum_sequi (
+        constans Mundus* mundus,
+                    i32  sequens,
+                    f32  altitudo,
+                    f32  secundae,
+       MundusOculiArcus* arcus,
+     StereometriaVector* locus);
+
+/* quanta pars lineae (0 .. 1) inter oculum et corpus in mole currit;
+ * lamina transita saltem 0.02 dat; 0: nihil interponitur */
+f32
+mundus_oculi_vici_tegitur (
+     constans MundusSolum* solum,
+       StereometriaVector  oculus,
+    constans MundusCorpus* corpus,
+                      f32  altitudo);
+
+/* oculus in loco dato ad corpus directus */
+b32
+mundus_oculum_vici_ponere (
+              constans Mundus* mundus,
+                          i32  sequens,
+                          f32  altitudo,
+    constans MundusOculiSitus* situs,
+           StereometriaVector  locus,
+                 StatuaOculus* oculus);
 
 /*
  * mundus_oculum_in_punctum - oculum ad punctum datum dirigere, sine

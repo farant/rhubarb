@@ -569,6 +569,10 @@ terrenum_longinqua_opifices_ponere (
         }
     }
     t->opifices = opifices;
+    si (opifices)
+    {
+        opifices_opus_nominare(opifices, _opus, "longinqua struere");
+    }
 }
 
 /* VERUM si mensurae (non colores) tabularum differunt */

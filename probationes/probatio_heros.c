@@ -331,8 +331,8 @@ _sectio_cunicula (
                   Statua* s = heros_cunicula(piscina_suitae);
     constans PersonaLudi* p = persona_ludi(personam_ludi_invenire(
         "rabbit"));
-                     i32  k;
-                     i32  j;
+                     i32 k;
+                     i32 j;
 
     (vacuum)ctx;
     CREDO_NON_NIHIL(s);

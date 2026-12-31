@@ -82,6 +82,15 @@ oppidum_munia_occupare (
                   Oppidum* o,
     constans OppidumMunia* m);
 
+/* stationes retis (exspectantium, colloquentium) quas pars loci stans
+ * tegit tollere; socius ablati solus manet.
+ *
+ * Redde: quot ablatae */
+s32
+oppidum_munia_stationes_liberare (
+              OppidumRete* rete,
+    constans OppidumMunia* m);
+
 /* res quae viam angustat aut parietem intrat, et statio operis sine
  * puncto aut in muro: summa, 0 esse debet */
 s32

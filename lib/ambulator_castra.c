@@ -498,6 +498,37 @@ _mensam_locare (
     }
 }
 
+i32
+ambulator_castra_foci (
+    constans AmbulatorCastra* a,
+                         f32  loci[][III],
+                         i32  maximum)
+{
+    i32 n = ZEPHYRUM;
+    i32 k;
+
+    si (!a || !a->valet || !a->regio || !loci)
+    {
+        redde ZEPHYRUM;
+    }
+    per (k = ZEPHYRUM; k < CASTRA_VICINA && n < maximum; k++)
+    {
+        constans Castra* c = &a->index.cellae[k].castra;
+
+        si (   !a->index.cellae[k].adsunt
+            || !_propinqua(c, a->persona_x, a->persona_z, MOVENTUR))
+        {
+            perge;
+        }
+        _in_mundum(c, RES[RES_FOCUS].x, RES[RES_FOCUS].z,
+            &loci[n][ZEPHYRUM], &loci[n][II]);
+        loci[n][I] = terrenum_altitudo(a->regio, loci[n][ZEPHYRUM],
+            loci[n][II]);
+        n++;
+    }
+    redde n;
+}
+
 vacuum
 ambulator_castra_locare (
     constans AmbulatorCastra* a,

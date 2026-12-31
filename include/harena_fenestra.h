@@ -44,6 +44,9 @@ nomen enumeratio {
     HARENA_ACTIO_PERSONA_I,      /* haec et sex sequentes: 1 .. 7 */
     HARENA_ACTIO_PERSONA_ULTIMA = HARENA_ACTIO_PERSONA_I
         + (integer)PERSONAE_LUDI - I,
+    HARENA_ACTIO_LUMEN = HARENA_ACTIO_PERSONA_ULTIMA + I,
+    HARENA_ACTIO_CLARITAS,       /* lucis: gradus proximus */
+    HARENA_ACTIO_ACUMEN,         /* picturae: gradus proximus */
     HARENA_ACTIONES
 } HarenaActio;
 

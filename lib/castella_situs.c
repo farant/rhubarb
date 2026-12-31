@@ -791,6 +791,21 @@ castella_situs_index_statuas_parare (
     redde VERUM;
 }
 
+vacuum
+castella_situs_index_commentarium_ponere (
+     CastellaSitusIndex* index,
+           Commentarius* commentarius,
+     constans character* titulus)
+{
+    si (index && index->opifices)
+    {
+        opifices_opus_nominare(index->opifices, _statuarum_opus,
+            "muros struere");
+        opifices_commentarium_ponere(index->opifices, commentarius,
+            titulus);
+    }
+}
+
 b32
 castella_situs_index_metere (
     CastellaSitusIndex* index)

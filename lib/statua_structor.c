@@ -332,6 +332,20 @@ statua_structor_materia_nivalis (
 }
 
 b32
+statua_structor_materia_cedens (
+    StatuaStructor* s,
+               s32  materia,
+               b32  cedens)
+{
+    si (!s || materia < ZEPHYRUM || materia >= (s32)s->materiarum)
+    {
+        redde FALSUM;
+    }
+    s->materiae[materia].cedens = cedens ? VERUM : FALSUM;
+    redde VERUM;
+}
+
+b32
 statua_structor_materia_ubique (
     StatuaStructor* s,
                s32  materia,

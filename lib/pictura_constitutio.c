@@ -11,7 +11,23 @@ hic_manens constans ConstitutioMos MORES[] = {
     { PICTURA_TUBERIS_VALOR, CONSTITUTIO_VERITAS,
       offsetof(PicturaMores, tuber),
       NIHIL, NIHIL, NIHIL,
-      "Potato is simpler, for slow machines; same game" }
+      "Potato is simpler, for slow machines; same game" },
+    { PICTURA_LUMINIS_VALOR, CONSTITUTIO_VERITAS,
+      offsetof(PicturaMores, lumen),
+      NIHIL, NIHIL, NIHIL,
+      "Rooms: lamps cast soft shadows, walls give light back" },
+    { PICTURA_CLARITATIS_VALOR, CONSTITUTIO_FRACTUS,
+      offsetof(PicturaMores, claritas),
+      "0", "1", "0.25",
+      "Rooms: 0 dark and warm corners, 1 bright everywhere" },
+    { PICTURA_ACUMINIS_VALOR, CONSTITUTIO_FRACTUS,
+      offsetof(PicturaMores, acumen),
+      "0.5", "1", "0.05",
+      "Dungeon light, very dense screens: 1 sharpest, less is faster" },
+    { PICTURA_NOCTIS_VALOR, CONSTITUTIO_NUMERUS,
+      offsetof(PicturaMores, nox),
+      "0", "3", "1",
+      "Night: 0 no lamps, 1 they glow, 2 light and shadow, 3 bounce" }
 };
 
 PicturaMores
@@ -19,7 +35,11 @@ pictura_mores_ordinarii (vacuum)
 {
     PicturaMores m;
 
-    m.tuber = FALSUM;
+    m.tuber     = FALSUM;
+    m.lumen     = VERUM;
+    m.claritas  = 0.25f;
+    m.acumen    = 0.85f;
+    m.nox       = ZEPHYRUM;
     redde m;
 }
 
@@ -38,7 +58,34 @@ pictura_tuberis_qualitas (vacuum)
     q.sine_acie         = VERUM;
     q.sine_tabulis      = VERUM;
     q.umbrator_simplex  = VERUM;
+    q.focorum_umbrae    = ZEPHYRUM;
     redde q;
+}
+
+s32
+pictura_noctis_gradus (
+    constans PicturaMores* mores,
+                      b32  tuber)
+{
+    redde tuber && mores->nox > I ? I : mores->nox;
+}
+
+f32
+pictura_acuminis_scala (
+    constans PicturaMores* mores,
+                      i32  latitudo,
+                      i32  altitudo)
+{
+    redde altitudo > ZEPHYRUM
+        && latitudo >= PICTURA_DENSA_PIXELA / altitudo
+        ? mores->acumen : 1.0f;
+}
+
+f32
+pictura_acumen_proximum (
+    f32 acumen)
+{
+    redde acumen > 0.86f ? 0.85f : acumen > 0.76f ? 0.75f : 1.0f;
 }
 
 b32

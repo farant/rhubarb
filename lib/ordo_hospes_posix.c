@@ -339,6 +339,15 @@ ordo_hospes_terminare (
     }
 }
 
+/* sine objecto operis tempus prolis nepotumque certum non est */
+s64
+ordo_hospes_labor (
+    OrdoProles* proles)
+{
+    (vacuum)proles;
+    redde -I;
+}
+
 i32
 ordo_hospes_claudere (
     OrdoProles* proles)

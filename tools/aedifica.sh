@@ -13,8 +13,11 @@
 #
 # LEX: duae simul, numquam duae in arbore una; dum ludus noster
 # fenestram visibilem habet, UNA (ludus XV minutas extra frontem neminem
-# tenet; inspectio quae deficit neminem tenet). Cursui MENSURAE ante
-# locum captum ceditur (ordo.sh -quies). Exspectans in stderr dicit quid
+# tenet; inspectio quae deficit neminem tenet). Cursui MENSURAE ceditur
+# DUM IN ORDINE STATUR, ad summum X minutas; intra locum ordo.sh -quies
+# statim redit. In mandato NIHIL EXSPECTA: locus otiosus alios tenet.
+# Aedificatio quae X minutas vix laborat aut nihil scribit monetur (-quis
+# et exspectantibus), numquam occiditur. Exspectans in stderr dicit quid
 # exspectet. Effusio et exitus mandati intacta; stdin vacuus. Vocans
 # interruptus (INT, TERM) aedificationem tollit; processus mortuus locum
 # statim reddit. Intra cursum probationum, intra aedificationem aliam et
@@ -49,6 +52,7 @@ if [ "${1:-}" = -institue ]; then
     echo "INSTITUTUM: $PORTA_AED -> $versio"; exit 0
 fi
 
+export ORDO_SILENTIUM_S="${ORDO_SILENTIUM_S:-600}"
 [ -x "$HIC/../ordo.exe" ] && export ORDO_BINARIUM="$HIC/../ordo.exe"
 in_loco () { ORDO_SEDES="$SEDES_AED/ordo" bash "$HIC/ordo.sh" "$@"; }
 [ "${1:-}" = -quis ] && { in_loco -quis | sed "s/: nihil novi incipit donec clauditur.*/: dum luditur una aedificatio simul/"; exit "${PIPESTATUS[0]}"; }
@@ -68,13 +72,15 @@ fi
 [ $# -gt 0 ] || { echo "usus: aedifica.sh MANDATUM... | -quis | -institue" >&2; exit 2; }
 if [ -n "${ORDO_INTUS:-}" ] || [ -n "${AEDIFICATIO_INTUS:-}" ]; then exec "$@"; fi
 
-bash "$HIC/ordo.sh" -quies
 # mandatum ambitum vocantis habet: ordo verus et numerus operariorum
 # quos ordo intus ponit restituuntur
-ambitus=(env -u ORDO_INTUS -u ORDO_LUDUS -u ORDO_LUDUS_SEDES -u ORDO_BINARIUM)
+ambitus=(env -u ORDO_INTUS -u ORDO_LUDUS -u ORDO_LUDUS_SEDES -u ORDO_QUIES_SEDES -u ORDO_SILENTIUM_S -u ORDO_BINARIUM)
 [ -n "${PROBATIONES_FILA:-}" ] || ambitus+=(-u PROBATIONES_FILA)
 # env: -u ante NOMEN=VALOR
 if [ -n "${ORDO_SEDES:-}" ]; then ambitus+=("ORDO_SEDES=$ORDO_SEDES"); else ambitus+=(-u ORDO_SEDES); fi
+# mensurae ceditur dum IN ORDINE statur, non in loco; et aedificatio quae
+# X minutas nihil scribit monetur (cursus probationum: XXX)
+export ORDO_QUIES_SEDES="$(cygpath -m "${ORDO_SEDES:-$HOME/.rhubarb/ordo}")"
 # fenestra probationis ex ordine probationum ludus non est
 export ORDO_LUDUS_SEDES="$(cygpath -m "${ORDO_SEDES:-$HOME/.rhubarb/ordo}")"
 n="$(ORDO_LUDUS="${ORDO_LUDUS:-2}" in_loco -levis -tace -dimitte -scopus "$*" \

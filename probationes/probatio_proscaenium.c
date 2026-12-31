@@ -1,6 +1,7 @@
 /* probatio_proscaenium.c - fenestra, pictrix, moderamen ludi */
 #include "latina.h"
 #include "fenestra.h"
+#include "insomnia.h"
 #include "piscina.h"
 #include "pictrix.h"
 #include "proscaenium.h"
@@ -178,11 +179,44 @@ _sectio_amissa (
     CREDO_AEQUALIS_I32(proscaenium_claudere(&p), ZEPHYRUM);
 }
 
+interior vacuum
+_sectio_vigilia (
+    CredoContextus* c)
+{
+            Proscaenium p;
+    ProscaeniumOptiones o;
+   FenestraConfiguratio f;
+
+    CREDO_GRADUS("occulta sola: visa schirmum non tenet");
+    memset(&p, ZEPHYRUM, magnitudo(p));
+    CREDO_FALSUM(proscaenium_vigilandum(&p));
+    p.occulta = VERUM;
+    CREDO_VERUM(proscaenium_vigilandum(&p));
+
+    CREDO_GRADUS("fenestra occulta: tenetur, clausa solvitur");
+    CREDO_FALSUM(insomnia_ponere(NIHIL, FALSUM));
+    _configurare(&f, &o);
+    memset(&p, ZEPHYRUM, magnitudo(p));
+    si (!proscaenium_fenestram_aperire(&p, c->piscina, &f))
+    {
+        redde;
+    }
+    CREDO_VERUM(p.occulta);
+#ifdef __APPLE__
+    CREDO_VERUM(insomnia_tenetur());
+#else
+    CREDO_FALSUM(insomnia_tenetur());
+#endif
+    (vacuum)proscaenium_claudere(&p);
+    CREDO_FALSUM(insomnia_tenetur());
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "vacuum", _sectio_vacuum, NIHIL, NIHIL, NIHIL, NIHIL },
     { "gradus", _sectio_gradus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "relicta", _sectio_relicta, NIHIL, NIHIL, NIHIL, NIHIL },
     { "amissa", _sectio_amissa, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "vigilia", _sectio_vigilia, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

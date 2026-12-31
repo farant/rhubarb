@@ -214,6 +214,8 @@ nomen structura {
     /* post oppidum_struere: nulla; vocans addit */
                   s32 occupatorum;
      OppidumOccupatum occupata[OPPIDUM_OCCUPATORUM_MAXIMUM];
+    /* chors ab alio in solo calcata (oppidum_munia.h): arbores cedunt */
+                  b32 calcatum;
     /* SOLUM: altitudines punctorum, ordo z primus; spatium ad opus
      * proximum (negativum intra opus) */
                   s32* altitudines;

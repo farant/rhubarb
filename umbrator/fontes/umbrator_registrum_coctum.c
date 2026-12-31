@@ -3,7 +3,7 @@
  * Registrum generum COCTUM grammaticae 'umbrator'. Fons:
  * umbrator/grammatica/umbrator.registrum.stml (materia/coquere.sh).
  * Series LOCORUM plana; quodque genus fenestram suam per loci_offset +
- * loci_numerus nominat. Genera XXXII, loci CI.
+ * loci_numerus nominat. Genera XXXIV, loci CIX.
  */
 
 #include "umbrator_registrum_coctum.h"
@@ -34,63 +34,69 @@ hic_manens constans MateriaTabLocus LOCI_COCTI[] = {
     { "membra", (s32)MATERIA_LOCUS_LISTA_NODUS },
     { "tok_clausura", (s32)MATERIA_LOCUS_TOKEN },
 
-    /* membrum (16..19) */
+    /* membrum (16..20) */
     { "tok_typus", (s32)MATERIA_LOCUS_TOKEN },
     { "tok_titulus", (s32)MATERIA_LOCUS_TOKEN },
+    { "series", (s32)MATERIA_LOCUS_NODUS },
     { "sensus", (s32)MATERIA_LOCUS_NODUS },
     { "tok_finis", (s32)MATERIA_LOCUS_TOKEN },
 
-    /* sensus (20..21) */
+    /* series (21..23) */
+    { "tok_apertura", (s32)MATERIA_LOCUS_TOKEN },
+    { "tok_numerus", (s32)MATERIA_LOCUS_TOKEN },
+    { "tok_clausura", (s32)MATERIA_LOCUS_TOKEN },
+
+    /* sensus (24..25) */
     { "tok_colon", (s32)MATERIA_LOCUS_TOKEN },
     { "tok_titulus", (s32)MATERIA_LOCUS_TOKEN },
 
-    /* res (22..26) */
+    /* res (26..30) */
     { "tok_typus", (s32)MATERIA_LOCUS_TOKEN },
     { "tok_titulus", (s32)MATERIA_LOCUS_TOKEN },
     { "tok_colon", (s32)MATERIA_LOCUS_TOKEN },
     { "tok_index", (s32)MATERIA_LOCUS_TOKEN },
     { "tok_finis", (s32)MATERIA_LOCUS_TOKEN },
 
-    /* functio (27..31) */
+    /* functio (31..35) */
     { "tok_gradus", (s32)MATERIA_LOCUS_TOKEN },
     { "tok_typus", (s32)MATERIA_LOCUS_TOKEN },
     { "tok_titulus", (s32)MATERIA_LOCUS_TOKEN },
     { "parametra", (s32)MATERIA_LOCUS_NODUS },
     { "corpus", (s32)MATERIA_LOCUS_NODUS },
 
-    /* parametra (32..34) */
+    /* parametra (36..38) */
     { "tok_apertura", (s32)MATERIA_LOCUS_TOKEN },
     { "liberi", (s32)MATERIA_LOCUS_LISTA_NODUS },
     { "tok_clausura", (s32)MATERIA_LOCUS_TOKEN },
 
-    /* parametrum (35..37) */
+    /* parametrum (39..41) */
     { "tok_typus", (s32)MATERIA_LOCUS_TOKEN },
     { "tok_titulus", (s32)MATERIA_LOCUS_TOKEN },
     { "sensus", (s32)MATERIA_LOCUS_NODUS },
 
-    /* comma (38..38) */
+    /* comma (42..42) */
     { "tok", (s32)MATERIA_LOCUS_TOKEN },
 
-    /* clausus (39..41) */
+    /* clausus (43..45) */
     { "tok_apertura", (s32)MATERIA_LOCUS_TOKEN },
     { "liberi", (s32)MATERIA_LOCUS_LISTA_NODUS },
     { "tok_clausura", (s32)MATERIA_LOCUS_TOKEN },
 
-    /* declaratio (42..45) */
+    /* declaratio (46..49) */
     { "tok_typus", (s32)MATERIA_LOCUS_TOKEN },
     { "tok_titulus", (s32)MATERIA_LOCUS_TOKEN },
     { "initium", (s32)MATERIA_LOCUS_NODUS },
     { "tok_finis", (s32)MATERIA_LOCUS_TOKEN },
 
-    /* initium (46..47) */
+    /* initium (50..51) */
     { "tok_signum", (s32)MATERIA_LOCUS_TOKEN },
     { "valor", (s32)MATERIA_LOCUS_NODUS },
 
-    /* sententia (48..49) */
+    /* sententia (52..53) */
     { "expressio", (s32)MATERIA_LOCUS_NODUS },
     { "tok_finis", (s32)MATERIA_LOCUS_TOKEN },
 
-    /* si (50..55) */
+    /* si (54..59) */
     { "tok_si", (s32)MATERIA_LOCUS_TOKEN },
     { "tok_apertura", (s32)MATERIA_LOCUS_TOKEN },
     { "conditio", (s32)MATERIA_LOCUS_NODUS },
@@ -98,11 +104,11 @@ hic_manens constans MateriaTabLocus LOCI_COCTI[] = {
     { "corpus", (s32)MATERIA_LOCUS_NODUS },
     { "alioquin", (s32)MATERIA_LOCUS_NODUS },
 
-    /* alioquin (56..57) */
+    /* alioquin (60..61) */
     { "tok_alioquin", (s32)MATERIA_LOCUS_TOKEN },
     { "corpus", (s32)MATERIA_LOCUS_NODUS },
 
-    /* per (58..66) */
+    /* per (62..70) */
     { "tok_per", (s32)MATERIA_LOCUS_TOKEN },
     { "tok_apertura", (s32)MATERIA_LOCUS_TOKEN },
     { "initium", (s32)MATERIA_LOCUS_NODUS },
@@ -113,66 +119,72 @@ hic_manens constans MateriaTabLocus LOCI_COCTI[] = {
     { "tok_clausura", (s32)MATERIA_LOCUS_TOKEN },
     { "corpus", (s32)MATERIA_LOCUS_NODUS },
 
-    /* redde (67..69) */
+    /* redde (71..73) */
     { "tok_redde", (s32)MATERIA_LOCUS_TOKEN },
     { "valor", (s32)MATERIA_LOCUS_NODUS },
     { "tok_finis", (s32)MATERIA_LOCUS_TOKEN },
 
-    /* excide (70..71) */
+    /* excide (74..75) */
     { "tok_excide", (s32)MATERIA_LOCUS_TOKEN },
     { "tok_finis", (s32)MATERIA_LOCUS_TOKEN },
 
-    /* assignatio (72..74) */
+    /* assignatio (76..78) */
     { "sinister", (s32)MATERIA_LOCUS_NODUS },
     { "tok_operator", (s32)MATERIA_LOCUS_TOKEN },
     { "dexter", (s32)MATERIA_LOCUS_NODUS },
 
-    /* ternarium (75..79) */
+    /* ternarium (79..83) */
     { "conditio", (s32)MATERIA_LOCUS_NODUS },
     { "tok_interrogatio", (s32)MATERIA_LOCUS_TOKEN },
     { "verum", (s32)MATERIA_LOCUS_NODUS },
     { "tok_colon", (s32)MATERIA_LOCUS_TOKEN },
     { "falsum", (s32)MATERIA_LOCUS_NODUS },
 
-    /* binarium (80..82) */
+    /* binarium (84..86) */
     { "sinister", (s32)MATERIA_LOCUS_NODUS },
     { "tok_operator", (s32)MATERIA_LOCUS_TOKEN },
     { "dexter", (s32)MATERIA_LOCUS_NODUS },
 
-    /* unarium (83..84) */
+    /* unarium (87..88) */
     { "tok_operator", (s32)MATERIA_LOCUS_TOKEN },
     { "operandus", (s32)MATERIA_LOCUS_NODUS },
 
-    /* postfixum (85..86) */
+    /* postfixum (89..90) */
     { "operandus", (s32)MATERIA_LOCUS_NODUS },
     { "tok_operator", (s32)MATERIA_LOCUS_TOKEN },
 
-    /* vocatio (87..88) */
+    /* vocatio (91..92) */
     { "functio", (s32)MATERIA_LOCUS_NODUS },
     { "argumenta", (s32)MATERIA_LOCUS_NODUS },
 
-    /* argumenta (89..91) */
+    /* argumenta (93..95) */
     { "tok_apertura", (s32)MATERIA_LOCUS_TOKEN },
     { "liberi", (s32)MATERIA_LOCUS_LISTA_NODUS },
     { "tok_clausura", (s32)MATERIA_LOCUS_TOKEN },
 
-    /* accessus (92..94) */
+    /* accessus (96..98) */
     { "operandus", (s32)MATERIA_LOCUS_NODUS },
     { "tok_punctum", (s32)MATERIA_LOCUS_TOKEN },
     { "tok_titulus", (s32)MATERIA_LOCUS_TOKEN },
 
-    /* grex (95..97) */
+    /* indicatio (99..102) */
+    { "operandus", (s32)MATERIA_LOCUS_NODUS },
+    { "tok_apertura", (s32)MATERIA_LOCUS_TOKEN },
+    { "index", (s32)MATERIA_LOCUS_NODUS },
+    { "tok_clausura", (s32)MATERIA_LOCUS_TOKEN },
+
+    /* grex (103..105) */
     { "tok_apertura", (s32)MATERIA_LOCUS_TOKEN },
     { "expressio", (s32)MATERIA_LOCUS_NODUS },
     { "tok_clausura", (s32)MATERIA_LOCUS_TOKEN },
 
-    /* titulus (98..98) */
+    /* titulus (106..106) */
     { "tok", (s32)MATERIA_LOCUS_TOKEN },
 
-    /* numerus (99..99) */
+    /* numerus (107..107) */
     { "tok", (s32)MATERIA_LOCUS_TOKEN },
 
-    /* malum (100..100) */
+    /* malum (108..108) */
     { "tokens", (s32)MATERIA_LOCUS_LISTA_TOKEN },
 };
 
@@ -182,34 +194,36 @@ hic_manens constans MateriaTabGenus GENERA_COCTA[] = {
     { "inclusio", (i32)2, (i32)2 },
     { "truncus", (i32)4, (i32)7 },
     { "structura", (i32)11, (i32)5 },
-    { "membrum", (i32)16, (i32)4 },
-    { "sensus", (i32)20, (i32)2 },
-    { "res", (i32)22, (i32)5 },
-    { "functio", (i32)27, (i32)5 },
-    { "parametra", (i32)32, (i32)3 },
-    { "parametrum", (i32)35, (i32)3 },
-    { "comma", (i32)38, (i32)1 },
-    { "clausus", (i32)39, (i32)3 },
-    { "declaratio", (i32)42, (i32)4 },
-    { "initium", (i32)46, (i32)2 },
-    { "sententia", (i32)48, (i32)2 },
-    { "si", (i32)50, (i32)6 },
-    { "alioquin", (i32)56, (i32)2 },
-    { "per", (i32)58, (i32)9 },
-    { "redde", (i32)67, (i32)3 },
-    { "excide", (i32)70, (i32)2 },
-    { "assignatio", (i32)72, (i32)3 },
-    { "ternarium", (i32)75, (i32)5 },
-    { "binarium", (i32)80, (i32)3 },
-    { "unarium", (i32)83, (i32)2 },
-    { "postfixum", (i32)85, (i32)2 },
-    { "vocatio", (i32)87, (i32)2 },
-    { "argumenta", (i32)89, (i32)3 },
-    { "accessus", (i32)92, (i32)3 },
-    { "grex", (i32)95, (i32)3 },
-    { "titulus", (i32)98, (i32)1 },
-    { "numerus", (i32)99, (i32)1 },
-    { "malum", (i32)100, (i32)1 },
+    { "membrum", (i32)16, (i32)5 },
+    { "series", (i32)21, (i32)3 },
+    { "sensus", (i32)24, (i32)2 },
+    { "res", (i32)26, (i32)5 },
+    { "functio", (i32)31, (i32)5 },
+    { "parametra", (i32)36, (i32)3 },
+    { "parametrum", (i32)39, (i32)3 },
+    { "comma", (i32)42, (i32)1 },
+    { "clausus", (i32)43, (i32)3 },
+    { "declaratio", (i32)46, (i32)4 },
+    { "initium", (i32)50, (i32)2 },
+    { "sententia", (i32)52, (i32)2 },
+    { "si", (i32)54, (i32)6 },
+    { "alioquin", (i32)60, (i32)2 },
+    { "per", (i32)62, (i32)9 },
+    { "redde", (i32)71, (i32)3 },
+    { "excide", (i32)74, (i32)2 },
+    { "assignatio", (i32)76, (i32)3 },
+    { "ternarium", (i32)79, (i32)5 },
+    { "binarium", (i32)84, (i32)3 },
+    { "unarium", (i32)87, (i32)2 },
+    { "postfixum", (i32)89, (i32)2 },
+    { "vocatio", (i32)91, (i32)2 },
+    { "argumenta", (i32)93, (i32)3 },
+    { "accessus", (i32)96, (i32)3 },
+    { "indicatio", (i32)99, (i32)4 },
+    { "grex", (i32)103, (i32)3 },
+    { "titulus", (i32)106, (i32)1 },
+    { "numerus", (i32)107, (i32)1 },
+    { "malum", (i32)108, (i32)1 },
 };
 
 constans MateriaRegistrumCoctum UMBRATOR_REGISTRUM = {
@@ -271,11 +285,21 @@ hic_manens constans MateriaTabDiagnosticum DIAGNOSTICA_COCTA[] = {
       (s32)MATERIA_GRAVITAS_ERRATUM,
       "membrum/tok_titulus",
       "nomen membri deest" },
-    { (s32)UMBRATOR_GENUS_MEMBRUM, (s32)3,
+    { (s32)UMBRATOR_GENUS_MEMBRUM, (s32)4,
       (s32)MATERIA_DIAGNOSTICUM_ABSENTIA,
       (s32)MATERIA_GRAVITAS_ERRATUM,
       "membrum/tok_finis",
       "';' deest" },
+    { (s32)UMBRATOR_GENUS_SERIES, (s32)1,
+      (s32)MATERIA_DIAGNOSTICUM_ABSENTIA,
+      (s32)MATERIA_GRAVITAS_ERRATUM,
+      "series/tok_numerus",
+      "longitudo seriei deest" },
+    { (s32)UMBRATOR_GENUS_SERIES, (s32)2,
+      (s32)MATERIA_DIAGNOSTICUM_ABSENTIA,
+      (s32)MATERIA_GRAVITAS_ERRATUM,
+      "series/tok_clausura",
+      "']' deest" },
     { (s32)UMBRATOR_GENUS_SENSUS, (s32)1,
       (s32)MATERIA_DIAGNOSTICUM_ABSENTIA,
       (s32)MATERIA_GRAVITAS_ERRATUM,
@@ -461,6 +485,16 @@ hic_manens constans MateriaTabDiagnosticum DIAGNOSTICA_COCTA[] = {
       (s32)MATERIA_GRAVITAS_ERRATUM,
       "accessus/tok_titulus",
       "nomen post '.' deest" },
+    { (s32)UMBRATOR_GENUS_INDICATIO, (s32)2,
+      (s32)MATERIA_DIAGNOSTICUM_ABSENTIA,
+      (s32)MATERIA_GRAVITAS_ERRATUM,
+      "indicatio/index",
+      "index intra '[ ]' deest" },
+    { (s32)UMBRATOR_GENUS_INDICATIO, (s32)3,
+      (s32)MATERIA_DIAGNOSTICUM_ABSENTIA,
+      (s32)MATERIA_GRAVITAS_ERRATUM,
+      "indicatio/tok_clausura",
+      "']' deest" },
     { (s32)UMBRATOR_GENUS_GREX, (s32)1,
       (s32)MATERIA_DIAGNOSTICUM_ABSENTIA,
       (s32)MATERIA_GRAVITAS_ERRATUM,

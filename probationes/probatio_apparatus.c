@@ -66,26 +66,28 @@ _vicum_parare (
     memset(v, ZEPHYRUM, magnitudo(*v));
     per (k = ZEPHYRUM; k < VIII; k++)
     {
-        ApparatusParies* w = &v->parietes[k];
-        s32 z0    = k < IV ? -X * U : IV * U;
-        s32 z1    = z0 + X * U;
-        s32 latus = k & III;
+        ApparatusParies* w      = &v->parietes[k];
+                    s32  z0     = k < IV ? -X * U : IV * U;
+                    s32  z1     = z0 + X * U;
+                    s32  latus  = k & III;
 
         w->x[ZEPHYRUM]  = latus == I ? VI * U : -VI * U;
         w->x[I]         = latus == III ? -VI * U : VI * U;
         w->z[ZEPHYRUM]  = latus == II ? z1 : z0;
         w->z[I]         = latus == ZEPHYRUM ? z0 : z1;
-        w->d_x          = latus == I ? DIRECTIO : latus == III ? -DIRECTIO : ZEPHYRUM;
-        w->d_z          = latus == II ? DIRECTIO : latus == ZEPHYRUM ? -DIRECTIO
+        w->d_x = latus == I ? DIRECTIO : latus
+            == III ? -DIRECTIO : ZEPHYRUM;
+        w->d_z          = latus == II ? DIRECTIO : latus
+            == ZEPHYRUM ? -DIRECTIO
             : ZEPHYRUM;
-        w->summum       = VIII * U;
-        w->subgrunda    = latus & I ? ZEPHYRUM : XXXVIII;
-        w->domus        = k / IV;
+        w->summum     = VIII * U;
+        w->subgrunda  = latus & I ? ZEPHYRUM : XXXVIII;
+        w->domus      = k / IV;
     }
     per (k = ZEPHYRUM; k < VI; k++)
     {
-        hic_manens constans s32 PARIETES[VI] = { 2, 4, 6, 2, 2, 6 };
-        ApparatusApertura* a = &v->aperturae[k];
+        hic_manens constans s32  PARIETES[VI]  = { 2, 4, 6, 2, 2, 6 };
+              ApparatusApertura* a             = &v->aperturae[k];
 
         a->paries    = PARIETES[k];
         a->x         = k == III ? -III * U : k == IV ? III * U
@@ -108,7 +110,7 @@ _vicum_parare (
     v->viae[ZEPHYRUM].b_z     = II * U;
     v->viae[ZEPHYRUM].libera  = LXXVII;
     v->viae[ZEPHYRUM].semi    = LXXVII;
-    v->locus.semen        = semen;
+    v->locus.semen            = semen;
     memcpy(v->locus.soles, SOLES, magnitudo(SOLES));
     v->locus.parietum     = VIII;
     v->locus.parietes     = v->parietes;
@@ -129,19 +131,19 @@ _numerare (
     Vicus* v,
       i32  usus)
 {
-    Piscina* piscina = piscina_generare_dynamicum("vicus", I << XX);
-    s32 numerus = ZEPHYRUM;
-    s32 vitia = ZEPHYRUM;
-    i32 semen;
-    s32 i;
+    Piscina* piscina  = piscina_generare_dynamicum("vicus", I << XX);
+        s32  numerus  = ZEPHYRUM;
+        s32  vitia    = ZEPHYRUM;
+        i32  semen;
+        s32  i;
 
     per (semen = I; semen <= SEMINA; semen++)
     {
         ApparatusPositiones* p;
 
-        v->domus[ZEPHYRUM].semen  = semen * II;
-        v->domus[I].semen         = semen * II + I;
-        v->locus.semen            = semen;
+        v->domus[ZEPHYRUM].semen = semen * II;
+        v->domus[I].semen = semen * II + I;
+        v->locus.semen = semen;
         p = apparatus_struere(piscina, &v->locus);
         vitia += !p || apparatus_iudicare(&v->locus, p) != ZEPHYRUM;
         per (i = ZEPHYRUM; p && i < p->numerus; i++)
@@ -158,8 +160,8 @@ _sectio_sol (
     CredoContextus* c)
 {
     Vicus v;
-    s32 horae[APPARATUS_SOLES];
-    s32 k;
+      s32 horae[APPARATUS_SOLES];
+      s32 k;
 
     (vacuum)c;
     _vicum_parare(&v, I);
@@ -174,14 +176,16 @@ _sectio_sol (
     CREDO_AEQUALIS_S32(apparatus_sol(&v.locus, ZEPHYRUM, U, -X * U,
         ZEPHYRUM, -DIRECTIO, horae), ZEPHYRUM);
     /* domus adversa meridie viam angustam obumbrat, donec tollitur */
-    (vacuum)apparatus_sol(&v.locus, ZEPHYRUM, U, ZEPHYRUM, ZEPHYRUM, DIRECTIO,
+    (vacuum)apparatus_sol(&v.locus, ZEPHYRUM, U, ZEPHYRUM, ZEPHYRUM,
+        DIRECTIO,
         horae);
     CREDO_AEQUALIS_S32(horae[I], ZEPHYRUM);
     v.locus.parietum = IV;
     CREDO_VERUM(apparatus_sol(&v.locus, ZEPHYRUM, U, ZEPHYRUM, ZEPHYRUM,
         DIRECTIO, horae) > DIRECTIO / III);
     /* oriens mane, occidens post meridiem */
-    CREDO_VERUM(apparatus_sol(&v.locus, VI * U, U, -V * U, DIRECTIO, ZEPHYRUM,
+    CREDO_VERUM(apparatus_sol(&v.locus, VI * U, U, -V * U, DIRECTIO,
+        ZEPHYRUM,
         horae) > ZEPHYRUM);
     CREDO_VERUM(horae[ZEPHYRUM] > ZEPHYRUM && horae[II] == ZEPHYRUM);
 }
@@ -191,7 +195,7 @@ _sectio_causae (
     CredoContextus* c)
 {
     Vicus v;
-    s32 k;
+      s32 k;
 
     (vacuum)c;
     _vicum_parare(&v, I);
@@ -227,8 +231,8 @@ _sectio_occupata (
        Vicus  v;
          i32  semen;
          s32  i;
-         s32  intus  = ZEPHYRUM;
-         s32  prius  = ZEPHYRUM;
+         s32  intus = ZEPHYRUM;
+         s32  prius = ZEPHYRUM;
 
     (vacuum)c;
     _vicum_parare(&v, I);
@@ -239,9 +243,9 @@ _sectio_occupata (
     {
         ApparatusPositiones* p;
 
-        v.locus.occupatorum = semen > SEMINA ? I : ZEPHYRUM;
-        v.domus[ZEPHYRUM].semen = (semen - I) % SEMINA;
-        p = apparatus_struere(piscina, &v.locus);
+        v.locus.occupatorum      = semen > SEMINA ? I : ZEPHYRUM;
+        v.domus[ZEPHYRUM].semen  = (semen - I) % SEMINA;
+        p                        = apparatus_struere(piscina, &v.locus);
         CREDO_NON_NIHIL(p);
         per (i = ZEPHYRUM; p && i < p->numerus; i++)
         {
@@ -287,15 +291,15 @@ _sectio_oppida (
     {
         Piscina* piscina = piscina_generare_dynamicum("oppida", I
             << XX);
-        OppidumPraecepta praecepta = oppidum_praecepta_ordinaria();
-        OppidumClivus clivus;
-        Oppidum* o;
-        OppidumRete* rete;
-        ApparatusLocus locus;
+           OppidumPraecepta  praecepta = oppidum_praecepta_ordinaria();
+              OppidumClivus  clivus;
+                    Oppidum* o;
+                OppidumRete* rete;
+             ApparatusLocus  locus;
         ApparatusPositiones* p;
         ApparatusPositiones* q;
-        character linea[APPARATUS_LINEA];
-        s32 k;
+                  character  linea[APPARATUS_LINEA];
+                        s32  k;
 
         praecepta.semen  = semen;
         clivus.semen     = semen;
@@ -337,7 +341,7 @@ _sectio_oppida (
             memset(&stilus, ZEPHYRUM, magnitudo(stilus));
             CREDO_AEQUALIS_S32(apparatus_pingere(&stilus, p->res,
                 p->numerus, s, NIHIL), ZEPHYRUM);
-            numerator.vocata = &vocata;
+            numerator.vocata                  = &vocata;
             stilus.datum                      = &numerator;
             stilus.responsa[APPARATUS_LIGNA]  = _ligna_sola;
             CREDO_AEQUALIS_S32(apparatus_pingere(&stilus, p->res,

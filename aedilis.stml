@@ -97,9 +97,15 @@
     <regula obiectum="clipboard_platform_macos">
       <vexillum! (>-framework Cocoa
     </regula>
+    <regula obiectum="insomnia_macos">
+      <vexillum! (>-framework Foundation
+    </regula>
     <regula obiectum="energia_macos">
       <vexillum! (>-framework IOKit
       <vexillum! (>-framework CoreFoundation
+    </regula>
+    <regula obiectum="insomnia_macos">
+      <vexillum! (>-framework Foundation
     </regula>
     <regula obiectum="auditus_macos">
       <vexillum! (>-framework AudioToolbox

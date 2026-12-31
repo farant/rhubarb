@@ -521,6 +521,13 @@ _expressio (
                 _chordam(s, t->valor);
             }
             frange;
+        casus UMBRATOR_GENUS_INDICATIO:
+            _expressio(s, _filius(n,
+                (i32)UMBRATOR_INDICATIO_OPERANDUS));
+            _lit(s, "[");
+            _expressio(s, _filius(n, (i32)UMBRATOR_INDICATIO_INDEX));
+            _lit(s, "]");
+            frange;
         casus UMBRATOR_GENUS_VOCATIO:
             _vocatio(s, n);
             frange;
@@ -691,6 +698,12 @@ _truncos (
             _typus_numeri(s, x->typus);
             _lit(s, " ");
             _chordam(s, x->titulus);
+            si (x->series > ZEPHYRUM)
+            {
+                _lit(s, "[");
+                _num(s, x->series);
+                _lit(s, "]");
+            }
             _lit(s, ";\n");
         }
         _lit(s, "};\ncbuffer ");
