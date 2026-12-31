@@ -14,4 +14,12 @@
       that they fill at most 60 percent of the hour. If even that would
       be too fast, one stroke is rung.</responsum>
   </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>can the Angelus run into the hour strokes?
+    <responsum symbolum="campana_horae_gradui">No. It starts three stroke
+      lengths after the last hour stroke, may run on into hours that are
+      silent, comes faster if the next ringing hour is near, and is left
+      out when even that does not fit.</responsum>
+  </interrogatio>
 </interrogationes>

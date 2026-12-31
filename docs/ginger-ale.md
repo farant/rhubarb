@@ -551,14 +551,12 @@ Models written as text: shapes, creatures with joints, and their motions.
 
 ### `campanae`
 
-Bells, computed as sums of fading tones: no recordings. A bell is a line in `musica/campanae.stml` (note or size, metal thickness, clapper hardness, unevenness, crack). Listen without compiling: `bin/campana_audire musica/campanae.stml -via x.wav oppidi:3`; add `-metire` to measure pitches and fade times in the result.
+Bells, computed as sums of fading tones: no recordings. A bell is a line in `musica/campanae.stml` (note or size, metal thickness, clapper hardness, unevenness, crack). Listen without compiling: `bin/campana_audire musica/campanae.stml -via x.wav oppidi:3`; add `-metire` to measure pitches and fade times in the result.  The sound itself is made by the general libraries `campana` and `campana_liber`.
 
 | Module | What it is for | Start with |
 |---|---|---|
-| `campana` | The sound of one struck bell, whole or one band of it, near or far. | `campana_ictum_addere(&bell, &strike, samples, n)` |
-| `campana_liber` | Bells written as text. | `campana_librum_legere(text, piscina, intern, &fault)` |
 | `campanae_infixum` | That sheet, built into the program. Generated: edit the sheet, then run `tools/campanae_infigere.sh`. | `campanae_infixum_textus(piscina)` |
-| `campana_horae` | When a town bell rings: strokes by the game's clock, faster when the day is short, and the Angelus if wanted. | `campana_horae_gradui(&h, &mores, hour, day_seconds, dt, strokes)` |
+| `campana_horae` | When a town bell rings: strokes by the game's clock, faster when the day is short, then after a pause the Angelus at six, noon and six (setting `campana.angelus`). | `campana_horae_gradui(&h, &mores, hour, day_seconds, dt, strokes)` |
 | `campana_statua` | The bell to look at: turned bronze under a wooden yoke, with its clapper. | `campana_statuam_struere(&c, piscina, 0.9f, 1.35f)` |
 
 ### `sonus_loci`

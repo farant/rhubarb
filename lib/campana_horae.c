@@ -7,9 +7,11 @@
 #define PASSUS_MINIMUS  0.75f
 #define SALTUS          0.25f    /* horae: plus uno gradu saltus est */
 #define PRECUM_ICTUS    XVIII
-#define PRECUM_PASSUS   1.15f
+#define PRECUM_PASSUS   1.6f
+#define PAUSA           3.0f     /* inter horam et preces, in passibus */
+#define PAUSA_ARTA      1.5f     /* si hora proxima mox pulsat */
 #define PRECUM_SILENTIA 6.0f     /* inter partes, in passibus */
-#define PRECUM_FINIS    0.95f    /* partis horae */
+#define PRECUM_FINIS    0.95f    /* partis spatii ante horam proximam */
 
 CampanaHoraeMores
 campana_horae_mores_ordinarii (vacuum)
@@ -21,7 +23,7 @@ campana_horae_mores_ordinarii (vacuum)
     m.ultima   = XXI;
     m.passus   = 2.4f;
     m.intervallum = III;
-    m.angelus  = FALSUM;
+    m.angelus  = VERUM;
     redde m;
 }
 
@@ -82,6 +84,46 @@ _silentium_precum (
     redde ordo == III || ordo == VI || ordo == IX;
 }
 
+interior b32
+_hora_precum (
+    constans CampanaHoraeMores* mores,
+                           s32  hora)
+{
+    redde mores->angelus && (hora == VI || hora == XII || hora == XVIII);
+}
+
+/* horae post @hora usque ad proximam in qua aliquid pulsatur */
+interior s32
+_horae_vacuae (
+    constans CampanaHoraeMores* mores,
+                           s32  hora)
+{
+    s32 k;
+
+    per (k = I; k < XXIV; k++)
+    {
+        s32 h = (hora + k) % XXIV;
+
+        si (_hora_pulsatur(mores, h) || _hora_precum(mores, h))
+        {
+            frange;
+        }
+    }
+    redde k;
+}
+
+/* passus precum post @initium; preces horam tacentem intrare possunt */
+interior f32
+_passus_precum (
+    f32 spatium,
+    f32 initium)
+{
+    f32 capit = (spatium * PRECUM_FINIS - initium)
+        / ((f32)(PRECUM_ICTUS - I) + PRECUM_SILENTIA);
+
+    redde capit > PRECUM_PASSUS ? PRECUM_PASSUS : capit;
+}
+
 interior vacuum
 _seriem_incipere (
                   CampanaHorae* h,
@@ -93,6 +135,10 @@ _seriem_incipere (
         ? campana_horae_numerus(hora) : ZEPHYRUM;
     f32 passus   = campana_horae_passus(mores, numerus, secundae_horae);
 
+    si (!numerus && !_hora_precum(mores, hora))
+    {
+        redde;    /* hora tacens: preces adhuc sonare possunt */
+    }
     memset(&h->preces, ZEPHYRUM, magnitudo(h->preces));
     si (!(passus > 0.0f))
     {
@@ -103,15 +149,20 @@ _seriem_incipere (
     h->horae.ordo     = ZEPHYRUM;
     h->horae.mora     = 0.0f;
     h->horae.passus   = passus;
-    si (mores->angelus && (hora == VI || hora == XII || hora == XVIII))
+    si (_hora_precum(mores, hora))
     {
-        f32 initium  = numerus ? passus * (f32)(numerus + I) : 0.0f;
-        f32 capit    = (secundae_horae * PRECUM_FINIS - initium)
-            / ((f32)(PRECUM_ICTUS - I) + PRECUM_SILENTIA);
+        f32 spatium  = secundae_horae * (f32)_horae_vacuae(mores, hora);
+        f32 ultimus  = numerus ? passus * (f32)(numerus - I) : 0.0f;
+        f32 initium  = numerus ? ultimus + passus * PAUSA : 0.0f;
+        f32 capit    = _passus_precum(spatium, initium);
 
-        capit = capit > PRECUM_PASSUS ? PRECUM_PASSUS : capit;
-        /* hora nimis brevis: preces omittuntur, non truncantur */
-        si (capit >= PASSUS_MINIMUS * 0.8f)
+        si (capit < 1.0f && numerus)
+        {
+            initium  = ultimus + passus * PAUSA_ARTA;
+            capit    = _passus_precum(spatium, initium);
+        }
+        /* spatium nimis breve: preces omittuntur, non truncantur */
+        si (capit >= PASSUS_MINIMUS)
         {
             h->preces.numerus  = PRECUM_ICTUS;
             h->preces.mora     = initium;

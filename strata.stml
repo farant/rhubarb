@@ -182,7 +182,7 @@
              descriptio="statuae ex textu STML (figurae, formae, motus)"
              moduli="plastica plastica_membrum plastica_motus plastica_textura"/>
     <familia titulus="pulvis" moduli="pulvis pulvis_mundus" utitur="mundus"/>
-    <familia titulus="campanae" moduli="campana_horae campana_statua campanae_infixum"
+    <familia titulus="campanae" moduli="campana_horae campana_statua campanae_infixum" utitur="mercator_pictura"
              descriptio="campana oppidi: quando pulset, qualis videatur, liber campanarum infixus"/>
     <familia titulus="sonus_loci" moduli="sonus_loci sonus_ambiens sonus_brevis sonus_musicus sonus_perpetuus"/>
     <familia titulus="sonus_terrae" moduli="sonus_terrae"

@@ -10,8 +10,10 @@
  *
  * SALTUS horae (clavis, somnus, persona alia) nihil pulsat.
  *
- * ANGELUS (ordinarie tacet): hora sexta mane, meridie, sexta vespere,
- * post ictus horae (aut solus, si hora ipsa tacet), campana minore: ter tres ictus, deinde novem.
+ * ANGELUS (si mores volunt; ordinarie volunt): hora sexta mane,
+ * meridie, sexta vespere, campana minore: ter tres ictus, deinde novem.
+ * Ictus horae praecedunt, deinde silentium; si horae proximae tacent,
+ * in eas pergit. Numquam cum ictibus horae concurrit.
  *
  * USUS:
  *   campana_horae_parare(&h);
@@ -64,7 +66,7 @@ nomen structura {
     CampanaSeries preces;
 } CampanaHorae;
 
-/* ab hora VI ad XXI tertia quaeque, 2.4 secundae, sine Angelo */
+/* ab hora VI ad XXI tertia quaeque, 2.4 secundae, cum Angelo */
 CampanaHoraeMores
 campana_horae_mores_ordinarii (vacuum);
 

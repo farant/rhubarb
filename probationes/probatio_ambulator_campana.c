@@ -17,14 +17,17 @@ nomen structura {
     i32 preces;
     f32 primus;           /* secundae post horam */
     f32 ultimus;
+    f32 precum_primus;
     f32 precum_ultimus;
+    f32 precum_passus;    /* minimus */
 } Relatio;
 
-/* a paulo ante @hora per horam integram */
+/* a paulo ante @hora per @horas, horam proximam exclusam */
 interior Relatio
-_horam_currere (
+_horas_currere (
     constans CampanaHoraeMores* mores,
                            s32  hora,
+                           s32  horae,
                            f32  secundae_diei)
 {
          CampanaHorae h;
@@ -34,23 +37,32 @@ _horam_currere (
                   f32 t     = -ante;
 
     memset(&r, ZEPHYRUM, magnitudo(r));
-    r.primus = -1.0f;
+    r.primus         = -1.0f;
+    r.precum_primus  = -1.0f;
+    r.precum_passus  = 100.0f;
     campana_horae_parare(&h);
-    dum (t < secundae_diei / 24.0f - ante * 2.0f)
+    dum (t < secundae_diei / 24.0f * (f32)horae - ante * 2.0f)
     {
         f32 nunc = (f32)hora + t * 24.0f / secundae_diei;
         i32 n;
         i32 k;
 
         nunc = nunc < 0.0f ? nunc + 24.0f : nunc;
+        nunc = nunc >= 24.0f ? nunc - 24.0f : nunc;
         n = campana_horae_gradui(&h, mores, nunc, secundae_diei,
             GRADUS_TEMPORIS, ictus);
         per (k = ZEPHYRUM; k < n; k++)
         {
             si (ictus[k].campana == CAMPANA_PRECUM)
             {
+                si (r.preces && t - r.precum_ultimus < r.precum_passus)
+                {
+                    r.precum_passus = t - r.precum_ultimus;
+                }
                 r.preces++;
-                r.precum_ultimus = t;
+                r.precum_primus   = r.precum_primus < 0.0f ? t
+                    : r.precum_primus;
+                r.precum_ultimus  = t;
             }
             alioquin
             {
@@ -62,6 +74,15 @@ _horam_currere (
         t += GRADUS_TEMPORIS;
     }
     redde r;
+}
+
+interior Relatio
+_horam_currere (
+    constans CampanaHoraeMores* mores,
+                           s32  hora,
+                           f32  secundae_diei)
+{
+    redde _horas_currere(mores, hora, I, secundae_diei);
 }
 
 interior vacuum
@@ -79,7 +100,8 @@ _sectio_horae (
         r = _horam_currere(&m, h, 1200.0f);
         CREDO_AEQUALIS_I32(r.ictus, h >= VI && h <= XXI && h % III
             == ZEPHYRUM ? campana_horae_numerus(h) : ZEPHYRUM);
-        CREDO_AEQUALIS_I32(r.preces, ZEPHYRUM);
+        CREDO_AEQUALIS_I32(r.preces > ZEPHYRUM, h == VI || h == XII
+            || h == XVIII);
     }
     CREDO_AEQUALIS_I32(campana_horae_numerus(ZEPHYRUM), XII);
     CREDO_AEQUALIS_I32(campana_horae_numerus(XII), XII);
@@ -118,20 +140,46 @@ _sectio_angelus (
 {
     CampanaHoraeMores m = campana_horae_mores_ordinarii();
               Relatio r;
+                  s32 h;
 
     (vacuum)c;
-    m.angelus = VERUM;
-    CREDO_GRADUS("ter tres et novem post ictus horae, ante proximam");
-    r = _horam_currere(&m, XII, 1200.0f);
+    CREDO_GRADUS("hora prima, silentium, deinde ter tres et novem");
+    per (h = VI; h <= XVIII; h += VI)
+    {
+        r = _horas_currere(&m, h, III, 1200.0f);
+        CREDO_AEQUALIS_I32(r.ictus, campana_horae_numerus(h));
+        CREDO_AEQUALIS_I32(r.preces, XVIII);
+        CREDO_VERUM(r.precum_primus > r.ultimus + 6.0f);
+        CREDO_VERUM(r.precum_primus < r.ultimus + 8.0f);
+        CREDO_VERUM(r.precum_passus > 1.5f && r.precum_passus < 1.7f);
+        CREDO_VERUM(r.precum_ultimus < 75.0f);
+    }
+    CREDO_AEQUALIS_I32(_horas_currere(&m, IX, III, 1200.0f).preces,
+        ZEPHYRUM);
+
+    CREDO_GRADUS("dies brevis: integrae, ante horam tertiam proximam");
+    r = _horas_currere(&m, XII, III, 480.0f);
     CREDO_AEQUALIS_I32(r.ictus, XII);
     CREDO_AEQUALIS_I32(r.preces, XVIII);
-    CREDO_VERUM(r.precum_ultimus > r.ultimus);
-    CREDO_VERUM(r.precum_ultimus < 50.0f);
-    CREDO_AEQUALIS_I32(_horam_currere(&m, VI, 1200.0f).preces, XVIII);
-    CREDO_AEQUALIS_I32(_horam_currere(&m, XVIII, 1200.0f).preces,
-        XVIII);
-    CREDO_AEQUALIS_I32(_horam_currere(&m, IX, 1200.0f).preces,
+    CREDO_VERUM(r.precum_primus > r.ultimus + 1.5f);
+
+    CREDO_GRADUS("quaeque hora pulsata: preces citius, non in proximam");
+    m.intervallum = I;
+    r = _horas_currere(&m, XII, I, 1200.0f);
+    CREDO_AEQUALIS_I32(r.ictus, XII);
+    CREDO_AEQUALIS_I32(r.preces, XVIII);
+    CREDO_VERUM(r.precum_primus > r.ultimus + 3.0f);
+    CREDO_VERUM(r.precum_ultimus < 48.0f);
+
+    CREDO_GRADUS("spatium nimis breve: omittuntur");
+    CREDO_AEQUALIS_I32(_horas_currere(&m, XII, I, 480.0f).preces,
         ZEPHYRUM);
+
+    CREDO_GRADUS("mores nolunt: tacet");
+    m.angelus = FALSUM;
+    CREDO_AEQUALIS_I32(_horas_currere(&m, XII, I, 1200.0f).preces,
+        ZEPHYRUM);
+    m.angelus = VERUM;
 
     CREDO_GRADUS("hora tacente preces solae");
     m.intervallum = V;

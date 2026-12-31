@@ -363,7 +363,7 @@ campana_aeris_pars (
     f32 frequentia,
     f32 distantia)
 {
-    f64 chilia     = (f64)frequentia / 1000.0;
+    f64 milia     = (f64)frequentia / 1000.0;
     f64 decibella;
 
     si (!(distantia > 0.0f) || !(frequentia > 0.0f))
@@ -372,7 +372,7 @@ campana_aeris_pars (
     }
     /* aer ipse et obstacula: circa 0.5 dB per C metra ad I kHz, V ad
      * V kHz */
-    decibella = 0.005 * pow(chilia, 1.45) * (f64)distantia;
+    decibella = 0.005 * pow(milia, 1.45) * (f64)distantia;
     redde (f32)pow(10.0, -decibella / 20.0);
 }
 
