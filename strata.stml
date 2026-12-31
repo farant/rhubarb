@@ -178,6 +178,8 @@
     <familia titulus="gigas_pictura" moduli="gigas_pictura gigas_sonus"
              utitur="pugna sonus_loci"
              descriptio="gigas pictus et sonans, quolibet loco"/>
+    <familia titulus="lampyrides" moduli="lampyrides"
+             descriptio="muscae lucentes vesperis aestivi, ex loco et tempore computatae"/>
     <familia titulus="corvi" moduli="corvi corvi_duces corvi_pictura"
              utitur="mercator_pictura"
              descriptio="aves quae supra locum gyrant et iuxta eum sedent, et forma earum"/>
@@ -322,7 +324,7 @@
              plagulae="tools/vorago.c tools/vorago_specimen.c"/>
     <familia titulus="ambulator"
              descriptio="genitor_index et genitor_tabella: indices picti, per figuram applicationum, soli ambulatori"
-             moduli="ambulator ambulator_antra ambulator_artes ambulator_asseclae ambulator_castella ambulator_castra ambulator_constitutio ambulator_corvi ambulator_dies ambulator_silva
+             moduli="ambulator ambulator_antra ambulator_artes ambulator_asseclae ambulator_castella ambulator_castra ambulator_constitutio ambulator_corvi ambulator_dies ambulator_lampyrides ambulator_silva
                      ambulator_sedes ambulator_stelae
                      ambulator_defectus ambulator_electio ambulator_electio_scaena
                      ambulator_iussum ambulator_mundi ambulator_officina ambulator_servata

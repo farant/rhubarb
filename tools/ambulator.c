@@ -198,6 +198,10 @@
  *                Sine optione: I, sed 0 cum -occulta aut -ficta (homo
  *                fortasse eodem moderamine alibi ludit). Cum -passus
  *                numquam legitur
+ * -lampyrides N  LAMPYRIDES (lampyrides.h) vesperis veris exeuntis et
+ *                aestatis super prata, ripas, margines silvarum: 0
+ *                (ordinarium, donec Franus eas viderit) nullae, I
+ *                adsunt; II probatio: prata semper in concentu micant
  * -cadentia N    RES CADENTES: I (ordinarium) nix hieme cadit et
  *                folia autumno ex arboribus latifoliis; in arca
  *                circa personam vivunt et eam sequuntur; 0 nullae.
@@ -415,6 +419,7 @@
 #include "ambulator_castra.h"
 #include "sermo_mercatoris.h"
 #include "ambulator_corvi.h"
+#include "ambulator_lampyrides.h"
 #include "ambulator_electio.h"
 #include "ambulator_electio_scaena.h"
 #include "ambulator_hypogeum.h"
@@ -612,6 +617,8 @@ nomen structura {
                    s64 aliger;      /* -aliger 1: volans incipit */
                    s64 corvi;       /* -corvi: 0 nulli; -I: I nisi
                                      * passus fixus */
+                   s64 lampyrides;  /* -lampyrides: 0 nullae, I, II
+                                     * semper in concentu */
                    s64 pugna;       /* -pugna: 0 nulla, I limaces;
                                       * -I: I nisi passus fixus */
                    s64 moderamen;   /* -moderamen: 0 verum non legitur;
@@ -971,6 +978,7 @@ nomen structura {
                   Eruditio eruditio_addita;
     /* CORVI SUPRA ORA (-corvi) */
            AmbulatorCorvi  corvi;
+      AmbulatorLampyrides  lampyrides;     /* -lampyrides */
              StatuaLocata  aliena[ALIENA_MAXIMA];
           constans Statua* alienorum_gressus[ALIENA_MAXIMA];
         AmbulatorHypogeum* hypogeum;
@@ -1056,6 +1064,7 @@ usum_imprimere (vacuum)
         " [-stelae 0|1]"
         " [-verba LIST|all] [-kana LIST|all]"
         " [-corvi 0|1] [-aliger 0|1]\n"
+        "                 [-lampyrides 0|1|2]\n"
         "                 [-moderamen 0|1]\n"
         "                 [-pulvis 0|1] [-cadentia 0|1]"
         " [-aura 0..4] [-nubes 0..100]\n"
@@ -4968,6 +4977,8 @@ _castella_curare (
     si (ambulator_castella_cellas_curare(&cursus->castella,
         cursus->tempus_anni, x, z, alter_x, alter_z, regiones, III))
     {
+        /* solum sub castello novo aliud est */
+        lampyrides_oblivisci(&cursus->lampyrides.lampyrides);
         imprimere("ambulator: castella: situs mutati (%ld ms)\n",
             (longus)(fenestra_tempus_ms() - ante));
         ambulator_castella_nuntiare(&cursus->castella);
@@ -6555,6 +6566,14 @@ _terrenum_notare (
             (insignatus integer)particulae_omissae(
                 cursus->aspergo.particulae));
     }
+    si (cursus->lampyrides.lampyrides.cellae)
+    {
+        imprimere("ambulator: lampyrides: adsunt %u, lucent %u, simul"
+            " ad summum %u\n",
+            (insignatus integer)cursus->lampyrides.lampyrides.adsunt,
+            (insignatus integer)cursus->lampyrides.lampyrides.lucentes,
+            (insignatus integer)cursus->lampyrides.maximae);
+    }
     si (cursus->corvi.valet)
     {
         imprimere("ambulator: corvi: greges %u\n", (insignatus integer)
@@ -6904,6 +6923,38 @@ _aquam_in_lucem (
     }
 }
 
+/* lampyrides vesperis aestivi: punctis lucentibus lux additur */
+interior vacuum
+_lampyrides_in_lucem (
+                   Cursus* cursus,
+    constans StatuaOculus* oculus,
+         StatuaPictrixLux* lux)
+{
+    constans MundusCorpus* q = _corpus_foris(cursus);
+         LampyridumCaelum  caelum;
+      LampyridumSpectator  spectator;
+             AuraEffectus  aura;
+
+    si (!cursus->horologium || !_in_terra(cursus) || !q)
+    {
+        redde;
+    }
+    aura = aura_effectus(cursus->aura_valet ? &cursus->aura : NIHIL);
+    caelum.hora         = cursus->hora;
+    caelum.tempus_anni  = (s32)cursus->tempus_anni;
+    caelum.pluvia       = aura.pluvia + aura.nix;
+    caelum.ventus       = aura.ventus;
+    spectator.x         = q->x;
+    spectator.y         = q->y;
+    spectator.z         = q->z;
+    spectator.oculus_x  = oculus->locus.x;
+    spectator.oculus_z  = oculus->locus.z;
+    ambulator_lampyrides_in_lucem(&cursus->lampyrides,
+        &cursus->regio_limacum, &caelum, &spectator,
+        (f64)(_nunc(cursus) - cursus->tempus.ludi_initium) / 1000.0,
+        lux);
+}
+
 /* lux quadri tota. Oculus quoque directionem lucis accipit */
 interior StatuaPictrixLux
 _lucem_quadri (
@@ -6933,6 +6984,7 @@ _lucem_quadri (
     _foramina_in_lucem(cursus, &lux);
     _aciem_in_lucem(cursus, oculus, &lux);
     _aquam_in_lucem(cursus, &lux);
+    _lampyrides_in_lucem(cursus, oculus, &lux);
     redde lux;
 }
 
@@ -8645,6 +8697,15 @@ _pictricem_parare (
         (vacuum)pulvis_initiare(&cursus->pulvis, cursus->piscina);
         (vacuum)aspergo_initiare(&cursus->aspergo, cursus->piscina);
     }
+    si (cursus->pro.sp && optiones->lampyrides > ZEPHYRUM)
+    {
+        (vacuum)ambulator_lampyrides_initiare(&cursus->lampyrides,
+            cursus->piscina);
+        si (optiones->lampyrides > I)
+        {
+            cursus->lampyrides.mores.concentus = 1.0f;
+        }
+    }
     si (cursus->pro.sp && optiones->cadentia > ZEPHYRUM)
     {
         (vacuum)cadentia_viva_initiare(&cursus->cadentia,
@@ -9498,6 +9559,12 @@ _gradum_facere (
         _stelas_agere(cursus, ms);
     }
     eventa = _corvos_curare(cursus, ms) || eventa;
+    si (_in_terra(cursus)
+        && cursus->lampyrides.lampyrides.adsunt > ZEPHYRUM)
+    {
+        ambulator_pingendum_ponere(&cursus->ambulator);
+        eventa = VERUM;
+    }
     victus = cursus->pugna.gigas.victus;
     eventa = _pugnam_curare(cursus, ms) || eventa;
     eventa = _victoriam_curare(cursus, victus, ms) || eventa;
@@ -9830,6 +9897,7 @@ _optiones_legere (
     optiones->stelae              = -I;
     optiones->stelarum_manus      = ZEPHYRUM;
     optiones->corvi               = -I;
+    optiones->lampyrides          = ZEPHYRUM;
     optiones->pugna               = -I;
     optiones->moderamen           = -I;
     optiones->pulvis              = I;
@@ -10215,6 +10283,11 @@ _optiones_legere (
         {
             bene = _numerum_legere(valor, ZEPHYRUM, I,
                 &optiones->aliger);
+        }
+        alioquin si (strcmp(argv[k], "-lampyrides") == ZEPHYRUM)
+        {
+            bene = _numerum_legere(valor, ZEPHYRUM, II,
+                &optiones->lampyrides);
         }
         alioquin si (strcmp(argv[k], "-corvi") == ZEPHYRUM)
         {
