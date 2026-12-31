@@ -470,8 +470,8 @@ _vectores (
     Piscina* piscina,
         i32  numerus)
 {
-    redde (StereometriaVector*)piscina_conari_allocare(piscina,
-        (memoriae_index)numerus * magnitudo(StereometriaVector));
+    redde (StereometriaVector*)piscina_conari_allocare_ordinatum(piscina,
+        (memoriae_index)numerus * magnitudo(StereometriaVector), VIII);
 }
 
 Pannus*
@@ -498,7 +498,8 @@ pannus_creare (
             redde NIHIL;
         }
     }
-    p = (Pannus*)piscina_conari_allocare(piscina, magnitudo(Pannus));
+    p = (Pannus*)piscina_conari_allocare_ordinatum(piscina,
+        magnitudo(Pannus), VIII);
     si (!p)
     {
         redde NIHIL;
@@ -520,14 +521,14 @@ pannus_creare (
     p->normales      = _vectores(piscina, numerus);
     p->metae         = _vectores(piscina, numerus);
     p->foras         = _vectores(piscina, numerus);
-    p->profunda      = (f32*)piscina_conari_allocare(piscina,
-        (memoriae_index)numerus * magnitudo(f32));
-    p->laxitates     = (f32*)piscina_conari_allocare(piscina,
+    p->profunda      = (f32*)piscina_conari_allocare_ordinatum(piscina,
+        (memoriae_index)numerus * magnitudo(f32), VIII);
+    p->laxitates     = (f32*)piscina_conari_allocare_ordinatum(piscina,
         (memoriae_index)numerus * (forma->membrorum + I)
-            * magnitudo(f32));
+            * magnitudo(f32), VIII);
     p->filorum_maximum = numerus * VI + sutilia;
-    p->fila          = (Filum*)piscina_conari_allocare(piscina,
-        (memoriae_index)p->filorum_maximum * magnitudo(Filum));
+    p->fila          = (Filum*)piscina_conari_allocare_ordinatum(piscina,
+        (memoriae_index)p->filorum_maximum * magnitudo(Filum), VIII);
     si (   !p->quies || !p->frontes || !p->loci || !p->priores
         || !p->velocitates || !p->normales || !p->metae || !p->foras
         || !p->profunda || !p->laxitates || !p->fila)
@@ -725,7 +726,8 @@ pannus_gradi (
                    i32 g;
                    i32 k;
 
-    si (!p || (p->forma.membrorum && !membra) || !(dt > 0.0f))
+    si (   !p || (p->forma.membrorum && !membra)
+        || (p->inceptus && !(dt > 0.0f)))
     {
         redde;
     }

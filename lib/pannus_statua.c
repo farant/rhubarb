@@ -380,7 +380,8 @@ _allocare (
            Piscina* piscina,
     memoriae_index  mensura)
 {
-    vacuum* m = piscina_conari_allocare(piscina, mensura);
+    vacuum* m = piscina_conari_allocare_ordinatum(piscina, mensura,
+        VIII);
 
     si (m)
     {
@@ -454,7 +455,7 @@ _statuam_excerpere (
             redde NIHIL;
         }
     }
-    nova = (i32*)piscina_conari_allocare(piscina,
+    nova = (i32*)_allocare(piscina,
         (memoriae_index)(s->verticum + I) * magnitudo(i32));
     si (!r || !nova || indicum == ZEPHYRUM)
     {
@@ -468,12 +469,15 @@ _statuam_excerpere (
         (memoriae_index)partium * magnitudo(StatuaPars));
     r->positiones   = (f32*)_allocare(piscina, (memoriae_index)indicum
         * III * magnitudo(f32));
+    /* normales quietis manent: pictor eas ex facie ipsa computat */
+    r->normales     = (f32*)_allocare(piscina, (memoriae_index)indicum
+        * III * magnitudo(f32));
     r->coordinatae  = (f32*)_allocare(piscina, (memoriae_index)indicum
         * II * magnitudo(f32));
     r->indices      = (i32*)_allocare(piscina, (memoriae_index)indicum
         * magnitudo(i32));
     si (   !r->nodi || !r->retia || !r->partes || !r->positiones
-        || !r->coordinatae || !r->indices)
+        || !r->normales || !r->coordinatae || !r->indices)
     {
         redde NIHIL;
     }
@@ -522,6 +526,8 @@ _statuam_excerpere (
                     locus[ZEPHYRUM]  = q.x;
                     locus[I]         = q.y;
                     locus[II]        = q.z;
+                    memcpy(r->normales + r->verticum * III,
+                        s->normales + v * III, III * magnitudo(f32));
                     memcpy(r->coordinatae + r->verticum * II,
                         s->coordinatae + v * II, II * magnitudo(f32));
                     plagae_verticum[r->verticum] = n;
@@ -718,7 +724,7 @@ pannus_statua_gradi (
                    f32 scala;
                    i32 k;
 
-    si (!p || !matrices || !locatio || !(dt > 0.0f))
+    si (!p || !matrices || !locatio)
     {
         redde;
     }

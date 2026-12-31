@@ -368,14 +368,19 @@ _sectio_prava (
     CredoContextus* ctx)
 {
     PannusForma f;
+         chorda tituli[HEROIS_ARTICULI];
 
     (vacuum)ctx;
     memset(&f, ZEPHYRUM, magnitudo(f));
+    memset(tituli, ZEPHYRUM, magnitudo(tituli));
     CREDO_NIHIL(pannus_creare(piscina_suitae, &f));
     CREDO_NIHIL(pannus_creare(piscina_suitae, NIHIL));
-    CREDO_GRADUS("vulpes laciniis caret");
-    CREDO_NIHIL(heros_pannus_creare(piscina_suitae,
+    CREDO_GRADUS("tunica vulpis idem patitur");
+    CREDO_NON_NIHIL(heros_pannus_creare(piscina_suitae,
         heros_vulpes(piscina_suitae), NIHIL));
+    CREDO_GRADUS("figura sine laciniis");
+    CREDO_NIHIL(heros_pannus_creare(piscina_suitae,
+        heros_vulpes(piscina_suitae), tituli));
 }
 
 hic_manens constans CredoSectio SECTIONES[] = {
