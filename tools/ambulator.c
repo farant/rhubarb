@@ -4057,6 +4057,11 @@ _pugnam_locare (
             &l))
         {
             _personam_undae_inclinare(cursus, &locatae[k], &l);
+            si (locatae[k].statua == cursus->ambulator.latus.persona)
+            {
+                ambulator_visor_personam(cursus->visoris_pictura,
+                    &cursus->visor, &a->pugna, a->pars, &l);
+            }
             (vacuum)statua_locatae_seriem_addere(cursus->pro.index, &l,
                 I);
         }

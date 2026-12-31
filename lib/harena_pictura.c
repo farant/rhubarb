@@ -171,6 +171,8 @@ HarenaOculusLateralis  oculus_lateralis;
                   b32  athletae_celantur;
                   b32  celati[PUGNA_ATHLETAE];
                   b32  spectra[PUGNA_ATHLETAE];
+           HerosArcus  arcus_athletarum[PUGNA_ATHLETAE];
+     HerosSagittarius  sagittarii[PUGNA_ATHLETAE];
                   f32  fauces[III];          /* x, z, radius */
 };
 
@@ -954,6 +956,27 @@ harena_picturam_locum_ponere (
 {
     p->locator          = locator;
     p->locatoris_datum  = datum;
+}
+
+vacuum
+harena_picturam_arcum_ponere (
+          HarenaPictura* p,
+                    i32  athleta,
+    constans HerosArcus* arcus)
+{
+    si (athleta < PUGNA_ATHLETAE)
+    {
+        p->arcus_athletarum[athleta] = *arcus;
+    }
+}
+
+b32
+harena_picturae_domestica (
+    constans HarenaPictura* p,
+                       i32  athleta)
+{
+    redde athleta < PUGNA_ATHLETAE && heros_figura_est(p->personae[
+        p->electae[athleta] % PERSONAE_LUDI].statua);
 }
 
 vacuum
@@ -1852,7 +1875,9 @@ _athletas_locare (
                PersonaeCyclus cyclus;
                           f32 tempus;
                           b32 alba;
+                 StatuaLocata locata;
 
+        memset(&locata, ZEPHYRUM, magnitudo(locata));
         _athletae_cyclum(p, persona, a, m, k, t, mundi, &cyclus,
             &tempus);
         _posituram_ponere(&p->athletae[k], persona->statua,
@@ -1868,14 +1893,23 @@ _athletas_locare (
         {
             perge;
         }
-        _locare(index, alba ? persona->alba : p->spectra[k]
-            ? persona->spectrum : persona->statua,
-            p->athletae[k].matrices, _locatio_elastica(_locatio(x, y, z,
+        locata.statua    = persona->statua;
+        locata.matrices  = p->athletae[k].matrices;
+        locata.locatio   = _locatio_elastica(_locatio(x, y, z,
             _inter(b->ante_x, a->ante_x, pars), _inter(b->ante_z,
-            a->ante_z, pars),
-            persona->scala, persona->pes), y, mores->elastica
-            * (p->elastica_prior[k] + (p->elastica[k]
-            - p->elastica_prior[k]) * pars)));
+            a->ante_z, pars), persona->scala, persona->pes), y,
+            mores->elastica * (p->elastica_prior[k] + (p->elastica[k]
+            - p->elastica_prior[k]) * pars));
+        si (a->actus != PUGNA_LIBER)
+        {
+            p->arcus_athletarum[k].intentus  = FALSUM;
+            p->arcus_athletarum[k].tendit    = FALSUM;
+        }
+        heros_sagittarium_locare(&p->sagittarii[k],
+            &p->arcus_athletarum[k], mundi, &locata);
+        _locare(index, alba ? persona->alba : p->spectra[k]
+            ? persona->spectrum : persona->statua, locata.matrices,
+            locata.locatio);
         si (mores->vestigium && a->actus == PUGNA_FERIT)
         {
             _arcum_locare(p, index, a, m, t, x, y, z);
@@ -2420,6 +2454,8 @@ harena_pictura_pingere (
 
     statua_locatae_vacare(index);
     memcpy(p->electae, personae_index, magnitudo(p->electae));
+    memset(p->arcus_athletarum, ZEPHYRUM,
+        magnitudo(p->arcus_athletarum));
     si (p->locator)
     {
         p->locator(p->locatoris_datum, index, mundi);

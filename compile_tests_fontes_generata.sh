@@ -379,6 +379,7 @@ declare -a SOURCE_FILES=(
     "lib/heros_motus.c"
     "lib/heros_plagula.c"
     "lib/heros_procyon.c"
+    "lib/heros_sagittarius.c"
     "lib/heros_vulpes.c"
     "lib/historia.c"
     "lib/hora_hybrida.c"
