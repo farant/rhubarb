@@ -357,12 +357,14 @@ _lacunam_claram_struere (
 }
 
 /* lacuna: limus solum sequitur, aqua LIBRATA est (infima ora orbis):
- * ubi solum supra eam surgit, ripa per se fit. In clivo nulla */
-interior vacuum
+ * ubi solum supra eam surgit, ripa per se fit. FALSUM si in clivo
+ * est: aqua ibi non stat */
+interior b32
 _lacunam_struere (
                  Collector* c,
     constans TerrenumRegio* regio,
         StereometriaVector  centrum,
+                       f32  magnitudo_eius,
                        s32  columna,
                        i32  semen)
 {
@@ -376,8 +378,8 @@ _lacunam_struere (
     per (k = ZEPHYRUM; k < LACUNA_LATERA; k++)
     {
         f64 a = -6.28318530718 * (f64)k / (f64)LACUNA_LATERA;
-        f32 r = 0.65f + 0.45f * _fortuna(columna, (s32)k, RIVUS_LOCI,
-            semen);
+        f32 r = magnitudo_eius * (0.65f + 0.45f * _fortuna(columna,
+            (s32)k, RIVUS_LOCI, semen));
 
         p[k].x  = centrum.x + r * (f32)cos(a);
         p[k].z  = centrum.z + r * (f32)sin(a);
@@ -392,7 +394,7 @@ _lacunam_struere (
     }
     si (summa - libra > LACUNAE_CLIVUS)
     {
-        redde;
+        redde FALSUM;
     }
     libra     += LACUNAE_ALTUM;
     medium    = centrum;
@@ -417,6 +419,7 @@ _lacunam_struere (
             0.0f), TERRENUM_UMOR_AQUA_OBSCURA);
     }
     c->exitus->lacunae++;
+    redde VERUM;
 }
 
 /* lineae musci: fascia angusta ad quamque rimam */
@@ -615,8 +618,13 @@ terrenum_umorem_struere (
                     lacunae[lacunarum++][I]       = j;
                     si (petrae->fontes_obscuri)
                     {
-                        _lacunam_struere(&c, regio, pes, columna,
-                            semen);
+                        /* clivus: dimidia adhuc convenire potest */
+                        si (!_lacunam_struere(&c, regio, pes, 1.0f,
+                                columna, semen))
+                        {
+                            (vacuum)_lacunam_struere(&c, regio, pes,
+                                0.5f, columna, semen);
+                        }
                     }
                     alioquin
                     {
