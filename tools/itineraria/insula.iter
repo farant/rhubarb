@@ -1,0 +1,122 @@
+# insula.iter - mundus novus ut homo eum intrat: index personarum, rota,
+# charta, castra, antrum, machina volans, exitus in indicem
+# (tools/ambulator_iter.sh; lingua: include/itinerarium.h)
+
+statio character list, new character
+exspecta scaena = electio 90
+0 0 0 0 0 2
+imago 01_index
+preme A
+exspecta scaena = terra 90
+exspecta quadra_quieta > 30 90
+0 0 0 0 0 1
+imago 02_initium
+
+statio walk with the gamepad
+0 1 0 0 0 1.5
+0 0 1 0 0 0.5
+proba scaena = terra
+
+statio command wheel with the gamepad
+preme sinistra
+exspecta scaena = rota 3
+0 0 0 0 0 0.5
+imago 03_rota
+preme B
+exspecta scaena = terra 3
+
+statio command wheel with the keyboard
+clavis tabula
+exspecta scaena = rota 3
+clavis effugium
+exspecta scaena = terra 3
+
+statio map with the gamepad
+preme view
+exspecta scaena = charta 3
+0 0 0 0 0 4
+imago 04_charta
+preme B
+exspecta scaena = terra 3
+
+statio map with the keyboard
+clavis m
+exspecta scaena = charta 3
+0 0 0 0 0 1
+clavis m
+exspecta scaena = terra 3
+
+statio camp until morning
+exspecta in_aere = 0 5
+preme sinistra
+exspecta scaena = rota 3
+0 1 0 0 0 0.4
+0 1 0 0 1 0.15
+exspecta scaena = quaestio 3
+0 0 0 0 0 0.5
+imago 05_quaestio
+preme A
+exspecta scaena = castra 5
+0 0 0 0 0 4
+imago 06_castra
+exspecta scaena = terra 60
+proba hora > 6.9
+proba hora < 9
+imago 07_mane
+
+statio way to a dungeon door
+salta 436 1575
+exspecta saltus = 0 60
+proba saltus_fractus = 0
+exspecta quadra_quieta > 30 90
+salta antrum_foras
+exspecta saltus = 0 60
+exspecta quadra_quieta > 30 90
+0 0 0 0 0 1
+imago 08_antrum
+
+statio through the dungeon door
+ambula antrum_intra 20
+exspecta scaena = hypogeum 20
+0 0 0 0 0 2
+proba solum = 1
+
+statio light in the dungeon
+exspecta scaena = hypogeum 1
+imago 09_hypogeum
+proba lumen_fontes > 0
+proba lumen_electi > 0
+
+statio look around the first floor
+exspecta scaena = hypogeum 1
+1 0 0 0 0 0.7
+0 1 0 0 0 0.7
+-1 0 0 0 0 0.7
+imago 10_solum
+proba corda > 0
+
+statio out of the dungeon
+exspecta scaena = hypogeum 1
+ambula scala 25 1.9
+preme A
+exspecta scaena = terra 20
+0 0 0 0 0 1
+imago 11_foras
+
+statio flying machine
+exspecta scaena = terra 5
+preme dextra
+0 0 0 0 0 3
+preme A
+exspecta volat = 1 5
+0 1 0 0 0 3
+imago 12_volat
+
+statio save and back to the character list
+clavis effugium
+exspecta scaena = electio 10
+0 0 0 0 0 1
+nota persona
+nota nummi
+nota dies_servatus
+imago 13_index

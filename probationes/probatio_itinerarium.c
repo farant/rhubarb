@@ -91,8 +91,8 @@ _legere (
      constans character* textus,
                     i32* linea)
 {
-    redde itinerarium_legere(piscina, chorda_ex_literis(textus, piscina),
-        linea);
+    redde itinerarium_legere(piscina,
+        chorda_ex_literis(textus, piscina), linea);
 }
 
 interior Piscina*

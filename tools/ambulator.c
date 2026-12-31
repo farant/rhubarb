@@ -7434,8 +7434,8 @@ _saltum_curare (
 /* via una eventus: fenestra, portus, itinerarium */
 interior vacuum
 _eventum_tractare (
-              Cursus* cursus,
-    constans Eventus* e);
+     Cursus* cursus,
+    Eventus* e);
 
 /* via eadem ac clavis ex fenestra */
 interior vacuum
@@ -7444,6 +7444,7 @@ _clavem_premere (
     character  clavis)
 {
     Eventus e;
+    Eventus soluta;
 
     memset(&e, ZEPHYRUM, magnitudo(e));
     e.genus                  = EVENTUS_CLAVIS_DEPRESSUS;
@@ -7456,10 +7457,11 @@ _clavem_premere (
             (s32)EVENTUS_CODEX_LITTERAE + (s32)(clavis - 'a'));
     }
     /* pressa et statim soluta */
+    soluta                    = e;
+    soluta.genus              = EVENTUS_CLAVIS_LIBERATUS;
+    soluta.datum.clavis.actio = EVENTUS_ACTIO_SOLUTA;
     _eventum_tractare(cursus, &e);
-    e.genus               = EVENTUS_CLAVIS_LIBERATUS;
-    e.datum.clavis.actio  = EVENTUS_ACTIO_SOLUTA;
-    _eventum_tractare(cursus, &e);
+    _eventum_tractare(cursus, &soluta);
 }
 
 /* tesserae circa metam per quadra struuntur (opera operariorum):
@@ -10991,8 +10993,8 @@ _scalam_aptare (
 
 interior vacuum
 _eventum_tractare (
-              Cursus* cursus,
-    constans Eventus* e)
+     Cursus* cursus,
+    Eventus* e)
 {
     si (e->genus == EVENTUS_CLAUDERE)
     {
