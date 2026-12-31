@@ -59,7 +59,7 @@ _sectio_tabula (
     CREDO_VERUM(pictura_acumen_proximum(0.85f) == 0.75f);
     CREDO_VERUM(pictura_acumen_proximum(0.75f) == 1.0f);
 
-    CREDO_GRADUS("nox: ordinarie lux redit; pictura simplex solum fulget");
+    CREDO_GRADUS("nox: ordinarie lux redit; simplex solum fulget");
     CREDO_AEQUALIS_S32(mores.nox, III);
     CREDO_VERUM(constitutio_ponere(tabula, CONSTITUTIO_MANUS, &a,
         PICTURA_NOCTIS_VALOR, constitutio_valor_numerus(ZEPHYRUM),
