@@ -269,6 +269,17 @@ _linearum (
         : ZEPHYRUM);
 }
 
+interior vacuum
+_mundum_vertere (
+    AmbulatorElectio* e,
+                 i32  gradus)
+{
+    si (e->mundorum > ZEPHYRUM)
+    {
+        e->mundus = (e->mundus + gradus) % e->mundorum;
+    }
+}
+
 interior AmbulatorElectioExitus
 _in_indice (
     AmbulatorElectio* e,
@@ -301,17 +312,16 @@ _in_indice (
                 && _lineam_eligere(e) == AMBULATOR_ELECTIO_INTRAT
                 ? AMBULATOR_ELECTIO_HORTUM_INTRAT
                 : AMBULATOR_ELECTIO_MANET;
-        casus ELECTIO_ACTIO_PRIOR:
-        casus ELECTIO_ACTIO_PROXIMA:
+        casus ELECTIO_ACTIO_PICTURA:
             redde e->pictura ? AMBULATOR_ELECTIO_PICTURAM_MUTAT
                 : AMBULATOR_ELECTIO_MANET;
+        casus ELECTIO_ACTIO_PROXIMA:
         casus ELECTIO_ACTIO_MUNDUS:
+            _mundum_vertere(e, I);
+            frange;
+        casus ELECTIO_ACTIO_PRIOR:
         casus ELECTIO_ACTIO_MUNDUS_PRIOR:
-            si (e->mundorum > ZEPHYRUM)
-            {
-                e->mundus = (e->mundus + (actio == ELECTIO_ACTIO_MUNDUS
-                    ? I : e->mundorum - I)) % e->mundorum;
-            }
+            _mundum_vertere(e, e->mundorum - I);
             frange;
         casus ELECTIO_ACTIO_REDIRE:
         casus ELECTIO_ACTIONES:
@@ -449,7 +459,8 @@ ambulator_electio_curare (
         { HARENA_ACTIO_ICTUS, ELECTIO_ACTIO_SEPONERE },
         { HARENA_ACTIO_PAUSA, ELECTIO_ACTIO_EXIRE },
         { HARENA_ACTIO_TELUM, ELECTIO_ACTIO_MUNDUS },
-        { HARENA_ACTIO_TELUM_PRIUS, ELECTIO_ACTIO_MUNDUS_PRIOR }
+        { HARENA_ACTIO_TELUM_PRIUS, ELECTIO_ACTIO_MUNDUS_PRIOR },
+        { HARENA_ACTIO_TABELLA, ELECTIO_ACTIO_PICTURA }
     };
     AmbulatorElectioExitus exitus    = AMBULATOR_ELECTIO_MANET;
               ElectioActio directio  = _directio(l);
@@ -667,12 +678,11 @@ _mundum_pingere (
     {
         redde;
     }
-    sprintf(linea, "%s  World: %.16s  %s", e->per_moderamen ? "LB"
-        : ",", e->mundi[e->mundus], e->per_moderamen ? "RB" : ".");
-    _medium(p, SCAENAE_MEDIUM, XVIII, CLARUS, linea);
+    sprintf(linea, "World: < %.16s >", e->mundi[e->mundus]);
+    _medium(p, SCAENAE_MEDIUM, VIII, CLARUS, linea);
 }
 
-/* summa scaena: qualitas picturae */
+/* sub mundo: qualitas picturae et bulla quae eam mutat */
 interior vacuum
 _qualitatem_pingere (
                     Penicillus* p,
@@ -684,8 +694,9 @@ _qualitatem_pingere (
     {
         redde;
     }
-    sprintf(linea, "Picture: < %.40s >", e->pictura);
-    _medium(p, SCAENAE_MEDIUM, VIII, CLARUS, linea);
+    sprintf(linea, "%s picture: %.24s", e->per_moderamen ? "View"
+        : "Tab", e->pictura);
+    _medium(p, SCAENAE_MEDIUM, XVIII, PALLIDUS, linea);
 }
 
 interior vacuum

@@ -31,6 +31,7 @@
 #define TRUNCI_VIS        9.0f      /* unitates per s in latus */
 #define LENITAS_CLIVI     12.0f
 #define OCULI_MORA        0.6f
+#define FRONDIUM_ORTUS    3.0f      /* recessus tertia parte plenae */
 /* oculus supra saxum tollitur */
 #define ELATIO_GRADUS     10.0f     /* passus quaerendi */
 #define ELATIO_PASSUS     V
@@ -153,6 +154,15 @@ unda_lusor_recessus (
 {
     redde 1.0f + (u->mores.oculi_recessus - 1.0f
         + FESTINATIONIS_RECESSUS * u->festinatio) * u->recessus;
+}
+
+f32
+unda_lusor_frondes (
+    constans UndaLusor* u)
+{
+    f32 vis = u->recessus * FRONDIUM_ORTUS;
+
+    redde vis < 0.01f ? 0.0f : vis < 1.0f ? vis : 1.0f;
 }
 
 
