@@ -218,6 +218,10 @@ nomen enumeratio {
     PICTRIX_PROFUNDITAS_PROBAT,     /* tegitur sed ipsa non tegit */
     PICTRIX_PROFUNDITAS_SCRIBIT,    /* SEMPER vincit et tegit: partem
                                      * metae purgat */
+    PICTRIX_PROFUNDITAS_PROBAT_AEQUAM,  /* aequa quoque vincit, non
+                                     * scribitur: res quarum
+                                     * profunditas praevia iam picta
+                                     * est (sola_profunditas) */
     PICTRIX_PROFUNDITATES
 } PictrixProfunditas;
 
@@ -273,6 +277,11 @@ nomen structura {
                                          * in transitu profunditatis
                                          * solius currit, ut per
                                          * alpha excidat */
+                    b32 sola_profunditas;  /* umbrator pixelorum
+                                         * NUMQUAM currit et color
+                                         * non mutatur: profunditas
+                                         * praevia in transitu qui
+                                         * colorem habet */
 } PictrixApparatusDescriptio;
 
 /* PICTIO (regula III): res una, in se plena. Nihil a pictione priore

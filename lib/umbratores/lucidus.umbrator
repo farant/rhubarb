@@ -415,7 +415,7 @@ pixelum f4 pixela (Vertex v)
     si (quadrum.foci_modus.x > 0.5)
     {
         lucidum += albedo * (quadrum.foci_modus.y > 0.5
-            ? foci_umbrosi(v.oculi, n, plana, pixeli)
+            ? foci_umbrosi(v.oculi, n, plana, pixeli, mundi)
             : foci_attingunt(v.oculi, n)) * obscuratio;
     }
     /* caligo horizontis: res procul ad colorem caeli eunt. Alpha

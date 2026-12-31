@@ -71,3 +71,33 @@ What made it affordable (Mac mini, 1600x900, hall: 28 -> 8 ms a frame):
 - 6 + 10 shadow samples a lamp instead of 10 + 16 (scene 10.5 -> 8.3 ms), and
   a pixel that is fully covered stops after the first 6. A sample count that
   depends on brightness was slower: the loop is no longer unrolled.
+
+## 2026-12-30: many lamps at 2880x1864, 40 % cheaper with the same picture
+
+The all-lamps version was slow at full MacBook size because the cost
+is per pixel. Mac mini, `-fixus`, 900 frames, mean ms before / after:
+hall 24.4 / 14.8, cellar 19.8 / 12.1, cave 22.2 / 13.5, fire fight
+18.4 / 11.3. What was found, in order of what it saved:
+
+- **A grid over the floor** (`_focos_cellare`, `foci_cellae`): up to
+  256 square cells in x and z, each with the indices of the lamps whose
+  radius touches it, filled on the processor every frame. Indices are
+  packed four to a float in base 33 (`index + 1`, 0 ends), because the
+  shader language has no integer bit operations and pictrix has no
+  dynamic textures. The arrays are LAST in the frame's constants, so
+  the shadow-face constants are uploaded without them. Read as
+  `floor((p + 0.5) / 33)`: a plain division may round just below.
+- **Shadow samples in halves**: the even samples of the same disc
+  first; the odd ones only when the lamp is bright here (0.3) and the
+  first half does not agree. Weaker than 0.006: no shadow test.
+- **Depth first** (`praevii`, `solidi`): `discard` in the lit shader
+  makes an Apple GPU shade surfaces that something nearer covers.
+  Things that cut nothing out this frame are drawn depth only first
+  (`sola_profunditas`), then lit with GREATER_EQUAL and no depth write.
+  Only with `foci_densi`; outdoors and houses take the old road.
+
+Dead end, do not repeat: a copy of the lit shader WITHOUT `discard` is
+1 ms faster still, but then edges become two-pixel stairs. The likely
+reason is that the GPU shares 2x2 blocks between triangles, and our
+flat normals come from screen derivatives of exactly those blocks.
+`[[early_fragment_tests]]` and `[[primitive_id]]` did not help.

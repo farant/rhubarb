@@ -40,6 +40,9 @@ nomen structura {
     f32 mundi_y[IV];
     f32 resultus_origo[IV];
     f32 resultus_numeri[IV];
+    f32 foci_reticulum[IV];
+    f32 foci_cellae[256][IV];
+    f32 foci_cellae_alterae[256][IV];
 } UmbratorCommunisQuadrum;
 
 /* sedes propria (b3) */

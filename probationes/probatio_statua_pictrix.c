@@ -3834,6 +3834,9 @@ interior vacuum
 _sectio_foci (
     CredoContextus* c)
 {
+         StatuaPictrixLux  prior;
+                      i32  rari[XII];
+                      i32  maximus;
                    Scaena  s;
                    Statua* humus   = _statuam_parare(c, I, Z_UNUM);
                    Statua* tegmen  = _statuam_parare(c, I, Z_UNUM);
@@ -3955,6 +3958,35 @@ _sectio_foci (
     CREDO_NECESSE(_lucem_pingere(&s, l, II, &o, &lux, &numeri));
     CREDO_AEQUALIS_I32(numeri.facies_focorum, ZEPHYRUM);
     CREDO_VERUM(_octetus(&s, LII, XLVIII) <= I);
+
+    CREDO_GRADUS("reticulum focorum: densi eadem lucent ac rari");
+    prior = lux;
+    per (k = ZEPHYRUM; k < VIII; k++)
+    {
+        lux.foci[k]                  = lux.foci[III];
+        lux.foci[k].locus[ZEPHYRUM]  = (f32)k * 0.7f - 2.4f;
+        lux.foci[k].locus[II]        += (f32)(k % III) * 0.6f;
+        lux.foci[k].radius           = 2.0f + (f32)(k % II);
+        lux.foci[k].lux[ZEPHYRUM]    = 1.0f + (f32)k * 0.2f;
+    }
+    lux.foci_numerus  = VIII;
+    lux.foci_densi    = FALSUM;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    per (k = ZEPHYRUM; k < XII; k++)
+    {
+        rari[k] = _octetus(&s, k * VIII + IV, XLVIII);
+    }
+    lux.foci_densi = VERUM;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    maximus = ZEPHYRUM;
+    per (k = ZEPHYRUM; k < XII; k++)
+    {
+        CREDO_VERUM(_prope(_octetus(&s, k * VIII + IV, XLVIII),
+            rari[k]));
+        maximus = rari[k] > maximus ? rari[k] : maximus;
+    }
+    CREDO_MAIOR_I32(maximus, XX);
+    lux = prior;
 
     CREDO_GRADUS("densi abeunt: atlas prior redit");
     lux.foci[ZEPHYRUM]  = lux.foci[III];
