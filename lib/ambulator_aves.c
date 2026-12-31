@@ -26,12 +26,21 @@
 #define VOX_PROPE          9.0f
 #define VOX_PROCUL         65.0f
 #define VOX_MINIMA         0.02f
+#define LACUS_PROPE        25.0f     /* gavia super aquam auditur */
+#define LACUS_PROCUL       240.0f
+#define AQUA_NULLA         (-100.0f)
+#define MARIS_LIBRA        0.05f     /* tam prope mari: mare est */
+#define MERSA_NON_PINGITUR 0.7f
 
 hic_manens constans character* constans VOCUM_TITULI[VOCUM_AVIUM] = {
     "avis_turdi_cantus", "avis_turdi_metus", "avis_garruli_clamor",
     "avis_garruli_campana", "avis_cardinalis_cantus",
     "avis_carduelis_volatus", "avis_pari_cantus", "avis_pari_vocatio",
-    "avis_lari_clamor", "avis_pici_tympanum", "avis_pici_vocatio"
+    "avis_lari_clamor", "avis_pici_tympanum", "avis_pici_vocatio",
+    "avis_gaviae_ululatus", "avis_gaviae_tremor",
+    "avis_gaviae_iubilus", "avis_gaviae_echo",
+    "avis_anatis_tetrinnitus", "avis_anatis_murmur",
+    "avis_ardeae_clamor", "avis_alcedinis_crepitus"
 };
 
 hic_manens constans ConstitutioMos MORES[] = {
@@ -63,6 +72,22 @@ hic_manens constans ConstitutioMos MORES[] = {
       offsetof(AmbulatorAvesMores, aves.pici),
       "0", "3", "1",
       "Woodpeckers on the tree trunks around you" },
+    { "aves.gaviae", CONSTITUTIO_NUMERUS,
+      offsetof(AmbulatorAvesMores, aves.gaviae),
+      "0", "4", "1",
+      "Loons on the lakes, not in winter" },
+    { "aves.anates", CONSTITUTIO_NUMERUS,
+      offsetof(AmbulatorAvesMores, aves.anates),
+      "0", "10", "1",
+      "Mallards in the flock on the lake, not in winter" },
+    { "aves.ardeae", CONSTITUTIO_NUMERUS,
+      offsetof(AmbulatorAvesMores, aves.ardeae),
+      "0", "3", "1",
+      "Great blue herons in the shallows, not in winter" },
+    { "aves.alcedines", CONSTITUTIO_NUMERUS,
+      offsetof(AmbulatorAvesMores, aves.alcedines),
+      "0", "3", "1",
+      "Kingfishers in trees by lakes and streams, not in winter" },
     { "aves.radius", CONSTITUTIO_FRACTUS,
       offsetof(AmbulatorAvesMores, aves.radius),
       "25", "80", "5",
@@ -284,6 +309,27 @@ _gramen (
     redde gramen_tegimen((constans TerrenumRegio*)contextus, x, z);
 }
 
+interior f32
+_lacus (
+    vacuum* contextus,
+       f32  x,
+       f32  z,
+       f32* libra)
+{
+    constans TerrenumRegio* regio = (constans TerrenumRegio*)contextus;
+                       f32  aqua  = terrenum_aqua_loci(regio, x, z);
+                       f32  altum;
+
+    si (   aqua < AQUA_NULLA
+        || fabs((f64)(aqua - regio->aqua)) < (f64)MARIS_LIBRA)
+    {
+        redde 0.0f;
+    }
+    altum   = aqua - terrenum_altitudo(regio, x, z);
+    *libra  = aqua;
+    redde altum > 0.0f ? altum : 0.0f;
+}
+
 interior vacuum
 _voces_sonare (
                   AmbulatorAves* a,
@@ -295,6 +341,8 @@ _voces_sonare (
     {
         f32 lucrum   = 0.0f;
         f32 positio  = 0.0f;
+        b32 gavia    = vox.genus >= VOX_GAVIAE_ULULATUS
+            && vox.genus <= VOX_GAVIAE_ECHO;
 
         a->vocum_ordo++;
         si (!a->ambiens || !(mores->vox > 0.0f))
@@ -302,8 +350,9 @@ _voces_sonare (
             perge;
         }
         sonus_loci_fontem_locare(vox.locus.x - a->persona.x,
-            vox.locus.z - a->persona.z, a->ante_x, a->ante_z, VOX_PROPE,
-            VOX_PROCUL, &lucrum, &positio);
+            vox.locus.z - a->persona.z, a->ante_x, a->ante_z,
+            gavia ? LACUS_PROPE : VOX_PROPE,
+            gavia ? LACUS_PROCUL : VOX_PROCUL, &lucrum, &positio);
         si (lucrum < VOX_MINIMA)
         {
             perge;
@@ -369,6 +418,7 @@ ambulator_aves_gradui (
     l.terra.bonitas    = _bonitas;
     l.terra.litus      = _litus;
     l.terra.gramen     = _gramen;
+    l.terra.lacus      = _lacus;
     l.rami             = a->rami.rami;
     l.ramorum          = a->rami.numerus;
     l.trunci           = a->rami.trunci;
@@ -411,6 +461,8 @@ ambulator_aves_locare (
         constans Avis* b = &a->aves.aves[k];
 
         si (   !b->vivit
+            || (b->sedes == AVIS_SUB_AQUA
+                && b->ad.y - b->y > MERSA_NON_PINGITUR)
             || stereometria_longitudo(stereometria_subtrahere(
                 stereometria_vector(b->x, b->y, b->z), oculus))
                 < OCULO_NIMIS_PROPE)
@@ -428,11 +480,13 @@ ambulator_aves_imprimere (
     constans AmbulatorAves* a)
 {
     hic_manens constans character* constans SEDES[] = {
-        "in humo", "in ramo", "volat", "in trunco"
+        "in humo", "in ramo", "volat", "in trunco", "in aqua",
+        "sub aqua"
     };
     hic_manens constans character* constans GENERA[] = {
         "turdus", "garrulus", "cardinalis", "carduelis", "parus",
-        "larus", "picus"
+        "larus", "picus", "gavia", "anas", "anas femina",
+        "ardea", "alcedo"
     };
     i32 k;
 

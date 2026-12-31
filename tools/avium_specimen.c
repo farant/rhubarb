@@ -6,6 +6,8 @@
  *           [-visa UNITATES] [-magnitudo LxA] [-basis VIA]
  *   sine -series: turdus et garrulus stantes, prope
  *   -novae:       cardinalis, carduelis, parus, larus, picus
+ *   -lacus:       gavia in aqua et volans
+ *   -aquaticae:   anates, ardea, alcedo
  *   -series:      positurae omnes, ordo unus vel plures per genus
  * Fenestra semper occulta est; exitus VIA.png.
  */
@@ -51,17 +53,20 @@ nomen structura {
                 duplex  visa;
                    b32  series;
                    b32  novae;
+                   b32  lacus;
+                   b32  aquaticae;
 } Optiones;
 
 interior integer
 _usus (vacuum)
 {
     fprintf(stderr,
-        "usage: avium_specimen [-series] [-novae] [-gyrus DEG]\n"
+        "usage: avium_specimen [-series] [-novae] [-lacus] [-aquaticae]\n"
+        "       [-gyrus DEG]\n"
         "       [-inclinatio DEG] [-visa UNITS]\n"
         "       [-magnitudo WxH] [-basis PATH]\n"
         "Draws the robin and the blue jay (-novae: the other five)\n"
-        "to PATH.png, with a hidden window.\n"
+        "to PATH.png (-lacus: the loon on water), hidden window.\n"
         "-series shows every pose of both.\n");
     redde II;
 }
@@ -96,6 +101,17 @@ _optiones_legere (
             o->novae = VERUM;
             perge;
         }
+        si (strcmp(argv[k], "-aquaticae") == ZEPHYRUM)
+        {
+            o->lacus      = VERUM;
+            o->aquaticae  = VERUM;
+            perge;
+        }
+        si (strcmp(argv[k], "-lacus") == ZEPHYRUM)
+        {
+            o->lacus = VERUM;
+            perge;
+        }
         si (!valor)
         {
             redde FALSUM;
@@ -124,19 +140,22 @@ _optiones_legere (
     }
     si (o->visa <= 0.0)
     {
-        o->visa = o->series ? 5.4 : o->novae ? 3.4 : 1.25;
+        o->visa = o->series ? 5.4 : o->lacus ? 5.6 : o->novae ? 3.4 : 1.25;
     }
     redde VERUM;
 }
 
 interior b32
 _locum_struere (
-    Cursus* cursus)
+    Cursus* cursus,
+       b32  lacus)
 {
     StatuaStructor* s = statua_structor_creare(cursus->piscina);
-               s32  m = statua_structor_materia(s, 108.0f, 128.0f,
-                   74.0f,
-                   FALSUM);
+               s32  m = lacus
+                   ? statua_structor_materia(s, 74.0f, 104.0f, 124.0f,
+                       FALSUM)
+                   : statua_structor_materia(s, 108.0f, 128.0f, 74.0f,
+                       FALSUM);
 
     statua_structor_capsa(s, m, stereometria_vector(0.0f, -1.0f, 0.0f),
         stereometria_vector(120.0f, 1.0f, 120.0f));
@@ -188,6 +207,56 @@ _scaenam_ponere (
 
     forma_locanda_addere(cursus->pro.index, &cursus->humus, 0.0f, 0.0f,
         0.0f, 0.0f);
+    si (o->aquaticae)
+    {
+        /* anates a sinistra, ardeae in medio, alcedines in palo */
+        _avem(cursus, AVIS_ANAS, AVIS_STANS, -2.55f, 0.0f, 1.0f, 60.0f,
+            FALSUM);
+        _avem(cursus, AVIS_ANAS_FEMINA, AVIS_STANS_SINISTRORSUM, -1.55f,
+            0.0f, 0.9f, 55.0f, FALSUM);
+        _avem(cursus, AVIS_ANAS, AVIS_PRONA, -2.5f, 0.0f, -0.6f, 70.0f,
+            FALSUM);
+        _avem(cursus, AVIS_ANAS_FEMINA, AVIS_CANTANS, -1.5f, 0.0f,
+            -0.6f, 75.0f, FALSUM);
+        _avem(cursus, AVIS_ANAS, I, -2.5f, 1.25f, -0.6f, 60.0f, FALSUM);
+        _avem(cursus, AVIS_ANAS_FEMINA, IV, -1.45f, 1.45f, -0.6f, 60.0f,
+            FALSUM);
+        _avem(cursus, AVIS_ARDEA, AVIS_STANS, -0.35f, 0.0f, 0.4f, 72.0f,
+            FALSUM);
+        _avem(cursus, AVIS_ARDEA, AVIS_PRONA, 0.65f, 0.0f, 0.4f, 72.0f,
+            FALSUM);
+        _avem(cursus, AVIS_ARDEA, I, 0.25f, 1.75f, -0.6f, 65.0f,
+            FALSUM);
+        forma_locanda_addere(cursus->pro.index, &cursus->ramus, 2.1f,
+            0.62f, 0.4f, 0.0f);
+        _avem(cursus, AVIS_ALCEDO, AVIS_STANS, 1.78f, 0.575f, 0.4f,
+            62.0f, FALSUM);
+        _avem(cursus, AVIS_ALCEDO, AVIS_CANTANS, 2.44f, 0.575f, 0.4f,
+            -50.0f, FALSUM);
+        _avem(cursus, AVIS_ALCEDO, II, 2.2f, 1.6f, 0.0f, 62.0f, FALSUM);
+        redde;
+    }
+    si (o->lacus)
+    {
+        /* in aqua: prope ordo unus, longius alter; supra volantes */
+        _avem(cursus, AVIS_GAVIA, AVIS_STANS, -1.75f, 0.0f, 0.9f, 62.0f,
+            FALSUM);
+        _avem(cursus, AVIS_GAVIA, AVIS_STANS_SINISTRORSUM, -0.35f, 0.0f,
+            0.9f, -50.0f, FALSUM);
+        _avem(cursus, AVIS_GAVIA, AVIS_CANTANS, 1.25f, 0.0f, 0.9f,
+            78.0f, FALSUM);
+        _avem(cursus, AVIS_GAVIA, AVIS_CURRENS_SINISTRO, -1.9f, 0.0f,
+            -1.3f, 40.0f, FALSUM);
+        _avem(cursus, AVIS_GAVIA, AVIS_TRAHENS, 0.0f, 0.0f, -1.3f,
+            70.0f, FALSUM);
+        _avem(cursus, AVIS_GAVIA, AVIS_PRONA, 1.75f, 0.0f, -1.3f, 74.0f,
+            FALSUM);
+        _avem(cursus, AVIS_GAVIA, I, -1.0f, 1.55f, -2.0f, 60.0f,
+            FALSUM);
+        _avem(cursus, AVIS_GAVIA, IV, 1.2f, 1.65f, -2.0f, 60.0f,
+            FALSUM);
+        redde;
+    }
     si (o->novae && !o->series)
     {
         hic_manens constans f32 LOCI[V] = { -0.95f, -0.42f, 0.0f, 0.55f,
@@ -216,7 +285,7 @@ _scaenam_ponere (
         redde;
     }
     per (genus = o->novae ? (i32)AVIS_CARDINALIS : ZEPHYRUM;
-        genus < (o->novae ? (i32)AVIUM_GENERA : (i32)AVIS_CARDINALIS);
+        genus < (o->novae ? (i32)AVIS_GAVIA : (i32)AVIS_CARDINALIS);
         genus++)
     {
         f32 z = o->novae ? ((f32)genus - 4.0f) * 2.0f
@@ -258,7 +327,7 @@ _pingere (
         (f32)o->inclinatio);
                    f32 distantia  = (f32)o->visa * 0.5f / (f32)tan(
                        (f64)(CAMPUS * 0.5f * PI / 180.0f));
-                   f32 medium     = o->series ? 0.75f
+                   f32 medium     = o->series || o->lacus ? 0.75f
                        : o->novae ? 0.50f : 0.30f;
           StatuaOculus oculus;
              character via[CCLVI];
@@ -349,7 +418,7 @@ principale (
     cursus->piscina = piscina;
     si (   _aperire(cursus, &o)
         && aves_picturam_struere(&cursus->aves, piscina)
-        && _locum_struere(cursus))
+        && _locum_struere(cursus, o.lacus))
     {
         per (genus = ZEPHYRUM; genus < (i32)AVIUM_GENERA; genus++)
         {

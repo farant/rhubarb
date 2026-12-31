@@ -183,4 +183,133 @@
     </iteratio>
   </vox>
 
+  <!-- GAVIA IMMER. ULULATUS: vox una longa, sursum fracta et iterum
+       cadens. TREMOR: risus in metu. IUBILUS maris: initium lentum
+       ascendens, deinde par notarum iteratum. ECHO: ululatus e longinquo
+       super lacum, cum repercussu suo -->
+
+  <vox titulus="gaviae_ululatus" semen="108" amplitudo="0.40">
+    <numerus titulus="f" est="610..680"/>
+    <syllaba mora="2.2..2.6" vis="0.80" impetus="0.16" cadens="0.30"
+        altitudo="f*0.93 f*1.02@0.22 f*1.48@0.27 f*1.56@0.42
+            f*1.54@0.68 f*1.16@0.75 f*1.10@0.88 f*1.02"
+        tremor="0.003" tremoris="5" harmonicae="1 0.18 0.06 0.02"/>
+  </vox>
+
+  <vox titulus="gaviae_tremor" semen="109" amplitudo="0.38">
+    <numerus titulus="f" est="960..1060"/>
+    <iteratio numerus="10" altitudo_ratio="1.004" vis_ratio="0.985">
+      <syllaba mora="0.088" vis="0.72" impetus="0.018"
+          altitudo="f f*1.30@0.45 f*1.02" harmonicae="1 0.26 0.10 0.03"/>
+      <silentium passus="0.079..0.083"/>
+    </iteratio>
+  </vox>
+
+  <vox titulus="gaviae_iubilus" semen="110" amplitudo="0.40">
+    <numerus titulus="f" est="700..760"/>
+    <syllaba mora="0.42" vis="0.42" impetus="0.08"
+        altitudo="f f*1.12@0.6 f*1.15" harmonicae="1 0.15 0.04"/>
+    <silentium passus="0.40"/>
+    <syllaba mora="0.55" vis="0.62" impetus="0.03"
+        altitudo="f*1.15 f*1.62@0.15 f*1.72@0.5 f*1.70"
+        harmonicae="1 0.20 0.07"/>
+    <silentium mora="0.03"/>
+    <iteratio numerus="4" vis_ratio="0.96">
+      <syllaba mora="0.24" vis="0.80" impetus="0.015"
+          altitudo="f*1.55 f*2.32@0.25 f*2.25@0.7 f*1.75"
+          harmonicae="1 0.28 0.12 0.04" raucitas="0.08"
+          raucitatis="48"/>
+      <silentium mora="0.012"/>
+      <syllaba mora="0.34" vis="0.74" impetus="0.015"
+          altitudo="f*1.45 f*2.02@0.2 f*1.98@0.75 f*1.40"
+          harmonicae="1 0.28 0.12 0.04" raucitas="0.08"
+          raucitatis="48"/>
+      <silentium mora="0.05"/>
+    </iteratio>
+  </vox>
+
+  <vox titulus="gaviae_echo" semen="111" amplitudo="0.13">
+    <numerus titulus="f" est="600..690"/>
+    <syllaba mora="2.35" vis="0.56" impetus="0.25" cadens="0.35"
+        altitudo="f*0.93 f*1.02@0.22 f*1.48@0.27 f*1.56@0.42
+            f*1.54@0.68 f*1.16@0.75 f*1.10@0.88 f*1.02"
+        harmonicae="1 0.03"/>
+    <silentium passus="0.43"/>
+    <syllaba mora="2.35" vis="0.22" impetus="0.25" cadens="0.35"
+        altitudo="f*0.93 f*1.02@0.22 f*1.48@0.27 f*1.56@0.42
+            f*1.54@0.68 f*1.16@0.75 f*1.10@0.88 f*1.02"
+        harmonicae="1 0.03"/>
+    <silentium passus="0.43"/>
+    <syllaba mora="2.35" vis="0.11" impetus="0.25" cadens="0.35"
+        altitudo="f*0.93 f*1.02@0.22 f*1.48@0.27 f*1.56@0.42
+            f*1.54@0.68 f*1.16@0.75 f*1.10@0.88 f*1.02"
+        harmonicae="1 0.03"/>
+    <silentium passus="0.43"/>
+    <syllaba mora="2.35" vis="0.06" impetus="0.25" cadens="0.35"
+        altitudo="f*0.93 f*1.02@0.22 f*1.48@0.27 f*1.56@0.42
+            f*1.54@0.68 f*1.16@0.75 f*1.10@0.88 f*1.02"
+        harmonicae="1 0.03"/>
+  </vox>
+
+  <!-- ANAS PLATYRHYNCHOS: femina tetrinnit, notis V vel VI cadentibus;
+       mas voce rauca et submissa. ARDEA HERODIAS: clamor unus, asper et
+       gravis. MEGACERYLE ALCYON: crepitaculum siccum -->
+
+  <vox titulus="anatis_tetrinnitus" semen="112" amplitudo="0.36">
+    <numerus titulus="f" est="265..300"/>
+    <syllaba mora="0.26" vis="0.80" impetus="0.02" cadens="0.08"
+        altitudo="f*0.92 f*1.12@0.25 f*0.88"
+        harmonicae="0.35 0.6 0.9 1 0.8 0.5 0.35 0.2" raucitas="0.22"
+        raucitatis="62" spiritus="0.05"/>
+    <syllaba simul="verum" mora="0.26" vis="0.24" impetus="0.02"
+        cadens="0.08" altitudo="f*8.74 f*10.64@0.25 f*8.36"
+        raucitas="0.5" raucitatis="140"/>
+    <syllaba simul="verum" mora="0.26" vis="0.16" impetus="0.02"
+        cadens="0.08" altitudo="f*10.58 f*12.88@0.25 f*10.12"
+        raucitas="0.5" raucitatis="140"/>
+    <silentium mora="0.08"/>
+    <iteratio numerus="5" vis_ratio="0.86" altitudo_ratio="0.975">
+      <syllaba mora="0.17" vis="0.76" impetus="0.015" cadens="0.05"
+          altitudo="f*0.94 f*1.08@0.25 f*0.84"
+          harmonicae="0.35 0.6 0.9 1 0.8 0.5 0.35 0.2" raucitas="0.24"
+          raucitatis="62" spiritus="0.05"/>
+      <syllaba simul="verum" mora="0.17" vis="0.24" impetus="0.015"
+          cadens="0.05" altitudo="f*8.93 f*10.26@0.25 f*7.98"
+          raucitas="0.5" raucitatis="140"/>
+      <syllaba simul="verum" mora="0.17" vis="0.16" impetus="0.015"
+          cadens="0.05" altitudo="f*10.81 f*12.42@0.25 f*9.66"
+          raucitas="0.5" raucitatis="140"/>
+      <silentium mora="0.075..0.095"/>
+    </iteratio>
+  </vox>
+
+  <vox titulus="anatis_murmur" semen="113" amplitudo="0.20">
+    <numerus titulus="f" est="185..210"/>
+    <iteratio numerus="2" vis_ratio="0.85">
+      <syllaba mora="0.19" vis="0.60" impetus="0.03" cadens="0.07"
+          altitudo="f*0.95 f*1.05@0.4 f*0.90"
+          harmonicae="0.3 0.6 1 0.9 0.6 0.35" raucitas="0.45"
+          raucitatis="74" spiritus="0.22"/>
+      <silentium mora="0.20..0.30"/>
+    </iteratio>
+  </vox>
+
+  <vox titulus="ardeae_clamor" semen="114" amplitudo="0.38">
+    <numerus titulus="f" est="150..175"/>
+    <syllaba mora="0.52" vis="0.85" impetus="0.02" cadens="0.18"
+        altitudo="f*1.10 f*1.25@0.12 f*1.08@0.6 f*0.80"
+        harmonicae="0.4 0.7 1 0.9 0.8 0.6 0.45 0.3" raucitas="0.60"
+        raucitatis="46" spiritus="0.30"/>
+  </vox>
+
+  <vox titulus="alcedinis_crepitus" semen="115" amplitudo="0.30">
+    <numerus titulus="f" est="2500..2750"/>
+    <iteratio numerus="26" vis_ratio="0.985" mora_ratio="1.006">
+      <syllaba mora="0.036" vis="0.75" impetus="0.004" cadens="0.014"
+          altitudo="f*0.90 f*1.12@0.3 f*0.86" harmonicae="1 0.3 0.12"
+          raucitas="0.35" raucitatis="190" spiritus="0.18"/>
+      <silentium passus="0.055..0.059"/>
+    </iteratio>
+  </vox>
+
 </voces>

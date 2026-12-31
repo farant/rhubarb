@@ -26,7 +26,9 @@
 #define EXEMPLA_AB      LXIV      /* ordo pixelorum ubi incipiunt */
 #define EXEMPLORUM      IV        /* per ordinem tabulae */
 #define PINNAE          V
+#define COLLI           VIII      /* partes colli longi */
 #define PASSUUM         11.0f     /* per secundam */
+#define ARDEAE_PASSUUM  2.0f
 #define SYLLABARUM      9.0f
 
 nomen enumeratio {
@@ -43,10 +45,19 @@ nomen enumeratio {
     P_INFRA,
     L_ALBUS, L_DORSUM, L_APEX, L_ROSTRUM, L_CRUS, L_INFRA,
     N_NIGER, N_ALA, N_CRISTA, N_ALBUS, N_ROSTRUM, N_ORBITA,
+    V_NIGER, V_CAPUT, V_ALBUS, V_ROSTRUM, V_ORBITA, V_CRUS, V_INFRA,
+    A_VIRIDIS, A_ALBUS, A_PECTUS, A_LATUS, A_DORSUM, A_NIGER, A_ROSTRUM,
+    A_CRUS, A_ALA, A_PINNA, A_SPECULUM, A_INFRA,
+    F_FUSCUS, F_OBSCURUS, F_MEDIUS, F_CAPUT, F_VERTEX, F_ROSTRUM,
+    E_DORSUM, E_COLLUM, E_ALBUS, E_NIGER, E_ROSTRUM, E_ORBITA, E_CRUS,
+    E_PINNA, E_INFRA,
+    K_DORSUM, K_ALBUS, K_ROSTRUM, K_PINNA, K_CRUS, K_INFRA,
     COLORES,
     EXEMPLUM_ALAE,       /* caeruleum, fasciae nigrae, apex albus */
     EXEMPLUM_CAUDAE,
-    EXEMPLUM_CARDUELIS   /* nigrum, fasciae II albae */
+    EXEMPLUM_CARDUELIS,  /* nigrum, fasciae II albae */
+    EXEMPLUM_GAVIAE,     /* nigrum, quadrata alba ordine */
+    EXEMPLUM_FEMINAE     /* fuscum, squamatum */
 } Color;
 
 hic_manens constans i8 RGB_COLORUM[COLORES][III] = {
@@ -72,7 +83,20 @@ hic_manens constans i8 RGB_COLORUM[COLORES][III] = {
     { 246, 246, 244 }, { 160, 170, 182 }, { 36, 36, 42 },
     { 240, 194, 54 }, { 226, 168, 160 }, { 222, 226, 232 },
     { 36, 34, 40 }, { 52, 49, 56 }, { 216, 36, 30 }, { 240, 238, 230 },
-    { 104, 106, 112 }, { 238, 206, 96 }
+    { 104, 106, 112 }, { 238, 206, 96 },
+    { 26, 28, 32 }, { 20, 34, 36 }, { 240, 240, 234 }, { 24, 24, 28 },
+    { 196, 30, 34 }, { 52, 52, 56 }, { 206, 208, 208 },
+    { 18, 96, 62 }, { 240, 240, 234 }, { 104, 56, 40 },
+    { 188, 186, 180 }, { 124, 112, 102 }, { 28, 28, 32 },
+    { 222, 198, 66 }, { 234, 124, 46 }, { 164, 158, 150 },
+    { 104, 94, 86 }, { 48, 72, 186 }, { 226, 224, 218 },
+    { 158, 122, 84 }, { 104, 78, 55 }, { 134, 102, 70 },
+    { 178, 148, 110 }, { 98, 74, 54 }, { 208, 124, 56 },
+    { 122, 136, 158 }, { 172, 164, 170 }, { 238, 238, 234 },
+    { 34, 36, 46 }, { 226, 178, 62 }, { 240, 212, 96 }, { 98, 90, 72 },
+    { 58, 64, 80 }, { 140, 148, 164 },
+    { 82, 118, 156 }, { 242, 242, 238 }, { 42, 44, 52 }, { 52, 62, 78 },
+    { 92, 70, 66 }, { 212, 214, 216 }
 };
 
 nomen structura {
@@ -125,6 +149,22 @@ nomen structura {
           b32 scandit;      /* in truncis haeret */
      Tinctura tinctura;
 } Species;
+
+#define ANATIS_CORPUS \
+    { { -0.330f, 0.040f, 0.030f, 0.034f }, \
+      { -0.240f, 0.100f, 0.076f, 0.014f }, \
+      { -0.110f, 0.142f, 0.118f, 0.000f }, \
+      { 0.030f, 0.156f, 0.132f, -0.006f }, \
+      { 0.140f, 0.142f, 0.126f, -0.002f }, \
+      { 0.230f, 0.110f, 0.106f, 0.006f }, \
+      { 0.300f, 0.078f, 0.080f, 0.014f }, \
+      { 0.360f, 0.034f, 0.036f, 0.018f } }, \
+    { { -0.112f, 0.046f, 0.050f, -0.012f }, \
+      { -0.062f, 0.084f, 0.088f, 0.000f }, \
+      { 0.000f, 0.092f, 0.098f, 0.008f }, \
+      { 0.055f, 0.074f, 0.076f, 0.000f }, \
+      { 0.095f, 0.048f, 0.046f, -0.008f }, \
+      { 0.116f, 0.034f, 0.026f, -0.014f } }
 
 hic_manens constans Species SPECIES[AVIUM_GENERA] = {
     { 0.52f,
@@ -277,8 +317,95 @@ hic_manens constans Species SPECIES[AVIUM_GENERA] = {
       { N_ROSTRUM, N_ORBITA, N_NIGER, N_ROSTRUM, N_CRISTA, N_CRISTA,
         N_NIGER, N_NIGER, COLOR_NULLUS, N_ALA, N_NIGER, N_ALBUS,
         P_ALA, COLOR_NULLUS, COLOR_NULLUS, COLOR_NULLUS,
-            COLOR_NULLUS } }
+            COLOR_NULLUS } },
+    /* gavia: humilis, lata; erectus et crus natanti nihil valent */
+    { 1.18f,
+      { { -0.330f, 0.034f, 0.022f, 0.012f },
+        { -0.240f, 0.092f, 0.060f, 0.000f },
+        { -0.110f, 0.142f, 0.098f, -0.006f },
+        { 0.030f, 0.158f, 0.114f, -0.010f },
+        { 0.140f, 0.146f, 0.112f, -0.006f },
+        { 0.230f, 0.114f, 0.100f, 0.002f },
+        { 0.300f, 0.080f, 0.078f, 0.010f },
+        { 0.360f, 0.034f, 0.034f, 0.016f } },
+      { { -0.120f, 0.050f, 0.052f, -0.012f },
+        { -0.066f, 0.080f, 0.080f, 0.000f },
+        { 0.000f, 0.088f, 0.090f, 0.006f },
+        { 0.060f, 0.072f, 0.074f, 0.000f },
+        { 0.108f, 0.046f, 0.050f, -0.006f },
+        { 0.130f, 0.030f, 0.034f, -0.010f } },
+      0.440f, 0.030f, 0.185f, 0.042f, 0.110f, 0.060f, 0.330f,
+      0.200f, 0.300f, 0.170f, 0.100f, 2.000f, 0.800f, 1.000f,
+      FALSUM, FALSUM,
+      { V_ROSTRUM, V_ORBITA, V_ALBUS, V_CRUS, COLOR_NULLUS,
+        COLOR_NULLUS, V_NIGER, V_ALBUS, COLOR_NULLUS, V_NIGER, V_NIGER,
+        V_ALBUS, V_INFRA, COLOR_NULLUS, COLOR_NULLUS, EXEMPLUM_GAVIAE,
+        EXEMPLUM_GAVIAE } },
+    /* anas mas et femina: corpus idem */
+    { 0.98f, ANATIS_CORPUS,
+      0.430f, 0.040f, 0.135f, 0.034f, 0.130f, 0.070f, 0.300f,
+      0.180f, 0.290f, 0.200f, 0.100f, 5.000f, 0.840f, 1.000f,
+      FALSUM, FALSUM,
+      { A_ROSTRUM, A_VIRIDIS, A_LATUS, A_CRUS, COLOR_NULLUS,
+        COLOR_NULLUS, A_ALBUS, A_ALBUS, COLOR_NULLUS, A_ALA, A_PINNA,
+        A_INFRA, A_INFRA, COLOR_NULLUS, A_SPECULUM, COLOR_NULLUS,
+        COLOR_NULLUS } },
+    { 0.92f, ANATIS_CORPUS,
+      0.430f, 0.040f, 0.135f, 0.034f, 0.130f, 0.070f, 0.300f,
+      0.180f, 0.290f, 0.200f, 0.100f, 5.000f, 0.820f, 1.000f,
+      FALSUM, FALSUM,
+      { F_ROSTRUM, F_VERTEX, F_FUSCUS, A_CRUS, COLOR_NULLUS,
+        COLOR_NULLUS, F_FUSCUS, F_CAPUT, COLOR_NULLUS, F_OBSCURUS,
+        F_OBSCURUS, A_INFRA, A_INFRA, COLOR_NULLUS, A_SPECULUM,
+        F_OBSCURUS, EXEMPLUM_FEMINAE } },
+    /* ardea: corpus gracile, crura et collum longa */
+    { 1.04f,
+      { { -0.330f, 0.028f, 0.026f, 0.010f },
+        { -0.240f, 0.070f, 0.068f, 0.000f },
+        { -0.110f, 0.104f, 0.108f, -0.006f },
+        { 0.030f, 0.116f, 0.126f, -0.010f },
+        { 0.140f, 0.106f, 0.116f, -0.006f },
+        { 0.230f, 0.080f, 0.086f, 0.002f },
+        { 0.300f, 0.052f, 0.056f, 0.008f },
+        { 0.360f, 0.024f, 0.026f, 0.012f } },
+      { { -0.120f, 0.034f, 0.036f, -0.006f },
+        { -0.066f, 0.058f, 0.060f, 0.000f },
+        { 0.000f, 0.066f, 0.066f, 0.004f },
+        { 0.060f, 0.054f, 0.054f, 0.000f },
+        { 0.108f, 0.036f, 0.038f, -0.004f },
+        { 0.130f, 0.026f, 0.028f, -0.006f } },
+      0.360f, 0.075f, 0.330f, 0.036f, 0.140f, 0.070f, 0.380f,
+      0.260f, 0.420f, 0.320f, 0.600f, 30.000f, 0.840f, 1.000f,
+      FALSUM, FALSUM,
+      { E_ROSTRUM, E_ORBITA, E_DORSUM, E_CRUS, COLOR_NULLUS,
+        COLOR_NULLUS, E_DORSUM, E_INFRA, COLOR_NULLUS, E_DORSUM,
+        E_PINNA, E_INFRA, E_PINNA, COLOR_NULLUS, COLOR_NULLUS,
+        COLOR_NULLUS, COLOR_NULLUS } },
+    /* alcedo: caput magnum, crista hirta, rostrum ut pugio */
+    { 0.62f,
+      { { -0.330f, 0.036f, 0.030f, 0.016f },
+        { -0.240f, 0.080f, 0.074f, 0.000f },
+        { -0.110f, 0.122f, 0.124f, -0.010f },
+        { 0.030f, 0.142f, 0.148f, -0.016f },
+        { 0.140f, 0.136f, 0.144f, -0.010f },
+        { 0.230f, 0.116f, 0.120f, 0.004f },
+        { 0.300f, 0.096f, 0.100f, 0.018f },
+        { 0.360f, 0.046f, 0.046f, 0.026f } },
+      { { -0.110f, 0.050f, 0.055f, -0.004f },
+        { -0.062f, 0.090f, 0.092f, 0.004f },
+        { 0.000f, 0.102f, 0.102f, 0.006f },
+        { 0.055f, 0.084f, 0.084f, 0.000f },
+        { 0.095f, 0.056f, 0.058f, -0.006f },
+        { 0.112f, 0.040f, 0.042f, -0.010f } },
+      0.325f, 0.052f, 0.225f, 0.044f, 0.250f, 0.074f, 0.260f,
+      0.160f, 0.280f, 0.270f, 0.200f, 48.000f, 1.300f, 0.850f,
+      FALSUM, FALSUM,
+      { K_ROSTRUM, K_DORSUM, K_ALBUS, K_CRUS, K_DORSUM, K_DORSUM,
+        K_PINNA, K_INFRA, COLOR_NULLUS, K_DORSUM, K_PINNA, K_INFRA,
+        K_INFRA, COLOR_NULLUS, K_ALBUS, COLOR_NULLUS, COLOR_NULLUS } }
 };
+
+#undef ANATIS_CORPUS
 
 /* corpus in mundo avis: medium, axis, dorsum versus */
 nomen structura {
@@ -339,6 +466,19 @@ _color_exempli (
         redde (x >= III && x < VIII) || (x >= XVI && x < XIX
             && y >= VIII) || (x >= XXVI && y % VIII < II)
             ? D_ALBUS : D_NIGER;
+    }
+    si (exemplum == III)
+    {
+        /* gavia: tegulae albae ordine; texella ter longior quam alta
+         * pingitur. Apex alae niger */
+        redde x < XXVI && x % IV < II && y % IX > II && y % IX < VII
+            ? V_ALBUS : V_NIGER;
+    }
+    si (exemplum == IV)
+    {
+        /* anas femina: margines pennarum pallidi */
+        redde (x + (y / VI) % II * III) % VI < II || y % VI == ZEPHYRUM
+            ? F_FUSCUS : F_OBSCURUS;
     }
     si (finis)
     {
@@ -603,6 +743,28 @@ _color_corporis_novi (
         casus AVIS_LARUS:
             redde gradus < 75.0f && circulus >= I && circulus < V
                 ? L_DORSUM : L_ALBUS;
+        casus AVIS_GAVIA:
+            si (circulus >= V)
+            {
+                redde gradus < 70.0f ? V_NIGER : V_ALBUS;
+            }
+            redde gradus < 100.0f ? V_NIGER : V_ALBUS;
+        casus AVIS_ANAS:
+            si (circulus >= V)
+            {
+                redde A_PECTUS;
+            }
+            redde circulus <= I ? A_NIGER : gradus < 60.0f ? A_DORSUM
+                : A_LATUS;
+        casus AVIS_ANAS_FEMINA:
+            redde (circulus + (i32)(gradus / 30.0f)) % II ? F_FUSCUS
+                : F_MEDIUS;
+        casus AVIS_ARDEA:
+            redde gradus < 120.0f ? E_DORSUM : E_COLLUM;
+        casus AVIS_ALCEDO:
+            /* torques albus, fascia caerulea in pectore */
+            redde circulus >= V ? K_ALBUS
+                : circulus == IV || gradus < 85.0f ? K_DORSUM : K_ALBUS;
         casus AVIS_PICUS:
             /* stria alba a gena per collum */
             redde circulus >= V && gradus > 60.0f && gradus < 125.0f
@@ -638,6 +800,18 @@ _color_capitis_novi (
             redde gradus > 125.0f ? P_NIGER : P_GENA;
         casus AVIS_LARUS:
             redde L_ALBUS;
+        casus AVIS_GAVIA:
+            redde V_CAPUT;
+        casus AVIS_ANAS:
+            redde A_VIRIDIS;
+        casus AVIS_ANAS_FEMINA:
+            redde gradus < 40.0f || (gradus > 60.0f && gradus < 90.0f
+                && circulus >= I) ? F_VERTEX : F_CAPUT;
+        casus AVIS_ARDEA:
+            /* supercilium nigrum in plumam exit */
+            redde gradus > 30.0f && gradus < 65.0f ? E_NIGER : E_ALBUS;
+        casus AVIS_ALCEDO:
+            redde gradus < 115.0f ? K_DORSUM : K_ALBUS;
         casus AVIS_PICUS:
             si (gradus < 60.0f)
             {
@@ -653,6 +827,40 @@ _color_capitis_novi (
             frange;
     }
     redde COLOR_NULLUS;
+}
+
+/* pars colli @k a pectore, latus @j */
+interior Color
+_color_colli (
+    AvisGenus genus,
+          i32 k,
+          i32 j,
+          f32 gradus)
+{
+    si (genus == AVIS_ANAS)
+    {
+        redde k < II ? A_PECTUS : k == II ? A_ALBUS : A_VIRIDIS;
+    }
+    si (genus == AVIS_ANAS_FEMINA)
+    {
+        redde k < III && (k + j) % II ? F_MEDIUS
+            : k < III ? F_FUSCUS : F_CAPUT;
+    }
+    si (genus == AVIS_ARDEA)
+    {
+        /* gula albis nigrisque striis */
+        redde gradus < 150.0f ? E_COLLUM
+            : k % III == I ? E_NIGER : E_ALBUS;
+    }
+    si (k < II)
+    {
+        redde gradus < 70.0f ? V_NIGER : V_ALBUS;
+    }
+    si (k == III && gradus > 40.0f && gradus < 140.0f)
+    {
+        redde j % II ? V_ALBUS : V_NIGER;
+    }
+    redde V_CAPUT;
 }
 
 /* @gradus: a dorso (0) ad ventrem (180) */
@@ -822,7 +1030,10 @@ _oculos (
         {
                          Color color   = orbis ? OCULUS
                              : f->species->tinctura.orbita;
-                           f32 radius  = orbis ? 0.021f : 0.030f;
+                           f32 radius  = !orbis ? 0.030f
+                               : f->genus == AVIS_GAVIA ? 0.014f
+                               : f->genus == AVIS_ARDEA ? 0.018f
+                                   : 0.021f;
                            f32 foras   = orbis ? 0.017f : 0.010f;
             StereometriaVector apex    = _ad(c, x + (f32)l * foras,
                 0.030f, 0.040f);
@@ -965,6 +1176,12 @@ _alas_complicatas (
                 r.latus   = 0.050f;
                 r.altum   = 0.035f;
                 r.sursum  = 0.040f;
+                si (aves_natat(f->genus))
+                {
+                    /* alae breves dorso adhaerent */
+                    r = _circulus_medius(f->species, -0.300f);
+                    r.sursum -= 0.014f;
+                }
             }
             per (j = ZEPHYRUM; j < IV; j++)
             {
@@ -986,7 +1203,8 @@ _alas_complicatas (
 
                 si (!t->exemplum)
                 {
-                    color = k == III && t->apex ? t->apex
+                    color = k == II && j == II && f->genus == AVIS_ANAS
+                        ? t->fascia : k == III && t->apex ? t->apex
                         : j == II || k == III ? t->pinna : t->ala;
                     _facies(f, color, p[k][j], p[k][j + I],
                         p[k + I][j + I], p[k + I][j], intus);
@@ -1095,7 +1313,10 @@ _alas (
             ALA(-0.03f, medium), c->sursum);
         _folium(f, tegmen, infra, ALA(b, frons + 0.035f),
             ALA(m, frons - 0.035f - retro * 0.4f),
-            ALA(m, medium - retro * 0.4f), ALA(b, medium + 0.02f),
+            /* a gavia inde: finis cum radicibus remigum congruit */
+            ALA(m, medium + (f->genus >= AVIS_GAVIA ? 0.055f : 0.0f)
+                - retro * 0.4f),
+            ALA(b, medium + (f->genus >= AVIS_GAVIA ? 0.0f : 0.02f)),
             c->sursum);
         _folium(f, pinna, pinnae_infra, ALA(-0.03f, medium),
             ALA(b, medium + 0.02f), ALA(b, tergum), ALA(-0.03f, tergum
@@ -1238,6 +1459,168 @@ _compages (
     redde c;
 }
 
+/* tubus per curvam a, b, c, d (Bezier); radii @imus .. @summus */
+interior vacuum
+_collum_ducere (
+                 Faber* f,
+     constans Compages* corpus,
+    StereometriaVector  a,
+    StereometriaVector  b,
+    StereometriaVector  c,
+    StereometriaVector  d,
+                   f32  imus,
+                   f32  summus)
+{
+    StereometriaVector p[COLLI + I][LATERA];
+    StereometriaVector medium[COLLI + I];
+                   i32 partes = f->genus == AVIS_ARDEA ? COLLI : VI;
+                   i32 k;
+                   i32 j;
+
+    per (k = ZEPHYRUM; k <= partes; k++)
+    {
+                       f32 t  = (f32)k / (f32)partes;
+                       f32 r = imus - (imus - summus)
+                           * (f32)sqrt((f64)t);
+        StereometriaVector m  = stereometria_miscere(b, c, t);
+        StereometriaVector ab = stereometria_miscere(
+            stereometria_miscere(a, b, t), m, t);
+        StereometriaVector bc = stereometria_miscere(m,
+            stereometria_miscere(c, d, t), t);
+        StereometriaVector tangens = stereometria_normalizare(
+            stereometria_subtrahere(bc, ab));
+        StereometriaVector sursum = stereometria_crux(tangens,
+            corpus->latus);
+
+        medium[k] = stereometria_miscere(ab, bc, t);
+        per (j = ZEPHYRUM; j < LATERA; j++)
+        {
+            f64 u = (f64)j * 2.0 * (f64)PI / (f64)LATERA;
+
+            p[k][j] = stereometria_addere(medium[k],
+                stereometria_addere(stereometria_scalare(corpus->latus,
+                    r * (f32)mathematica_sinus(u)),
+                    stereometria_scalare(sursum,
+                        r * (f32)mathematica_cosinus(u))));
+        }
+    }
+    per (k = ZEPHYRUM; k < partes; k++)
+    {
+        per (j = ZEPHYRUM; j < LATERA; j++)
+        {
+              i32 n       = (j + I) % LATERA;
+              f32 gradus  = ((f32)j + 0.5f) * 360.0f / (f32)LATERA;
+
+            gradus = gradus > 180.0f ? 360.0f - gradus : gradus;
+            _facies(f, _color_colli(f->genus, k, j, gradus), p[k][j],
+                p[k][n], p[k + I][n], p[k + I][j],
+                stereometria_miscere(medium[k], medium[k + I], 0.5f));
+        }
+    }
+}
+
+/* collum natantis, a pectore ad occiput arcu uno */
+interior vacuum
+_collum (
+                Faber* f,
+    constans Compages* corpus,
+    constans Compages* caput)
+{
+    StereometriaVector a = _ad(corpus, 0.0f, 0.004f, 0.235f);
+    StereometriaVector c = _ad(caput, 0.0f, -0.010f, -0.050f);
+    StereometriaVector b = _ad(corpus, 0.0f,
+        stereometria_productum(stereometria_subtrahere(c,
+            corpus->medium), corpus->sursum) * 0.45f, 0.400f);
+
+    _collum_ducere(f, corpus, a, stereometria_miscere(a, b, 0.6667f),
+        stereometria_miscere(c, b, 0.6667f), c, 0.098f, 0.052f);
+}
+
+/* rostrum anatis: planum, latum, in fine rotundum */
+interior StereometriaVector
+_rostrum_latum (
+                Faber* f,
+    constans Compages* c,
+                  f32  hiatus)
+{
+    hic_manens constans f32 SECTIONES[IV][III] = {
+        /* ante, semilatitudo, altitudo */
+        { 0.096f, 0.034f, 0.030f }, { 0.160f, 0.032f, 0.016f },
+        { 0.225f, 0.040f, 0.010f }, { 0.252f, 0.022f, 0.006f }
+    };
+    Color color  = f->species->tinctura.rostrum;
+      f32 sinus  = (f32)mathematica_sinus((f64)(hiatus * GRADUS));
+      s32 l;
+      i32 k;
+      i32 pars;
+
+    per (pars = ZEPHYRUM; pars < (hiatus > 0.0f ? II : I); pars++)
+    {
+        per (k = ZEPHYRUM; k < III; k++)
+        {
+            constans f32* s = SECTIONES[k];
+            constans f32* q = SECTIONES[k + I];
+                     f32  y_s  = -0.014f - (pars ? (s[ZEPHYRUM]
+                         - 0.09f) * sinus + 0.006f : 0.0f);
+                     f32  y_q  = -0.014f - (pars ? (q[ZEPHYRUM]
+                         - 0.09f) * sinus + 0.006f : 0.0f);
+                     f32  h_s  = pars ? 0.004f : s[II];
+                     f32  h_q  = pars ? 0.004f : q[II];
+            StereometriaVector intus = _ad(c, 0.0f, y_s,
+                (s[ZEPHYRUM] + q[ZEPHYRUM]) * 0.5f);
+
+            per (l = -I; l <= I; l += II)
+            {
+                f32 x = (f32)l;
+
+                _facies(f, color, _ad(c, 0.0f, y_s + h_s, s[ZEPHYRUM]),
+                    _ad(c, x * s[I], y_s, s[ZEPHYRUM]),
+                    _ad(c, x * q[I], y_q, q[ZEPHYRUM]),
+                    _ad(c, 0.0f, y_q + h_q, q[ZEPHYRUM]), intus);
+                _facies(f, pars ? OS_INTUS : color,
+                    _ad(c, 0.0f, y_s - 0.006f, s[ZEPHYRUM]),
+                    _ad(c, x * s[I], y_s, s[ZEPHYRUM]),
+                    _ad(c, x * q[I], y_q, q[ZEPHYRUM]),
+                    _ad(c, 0.0f, y_q - 0.006f, q[ZEPHYRUM]),
+                    stereometria_addere(intus,
+                        stereometria_scalare(c->sursum, 0.02f)));
+            }
+        }
+    }
+    redde _ad(c, 0.0f, -0.014f, SECTIONES[III][ZEPHYRUM]);
+}
+
+interior StereometriaVector
+_caput_struere (
+                Faber* f,
+    constans Compages* c,
+                  f32  hiatus,
+                  f32  crista)
+{
+    _fusum(f, c, f->species->caput, CAPITIS, VERUM);
+    _oculos(f, c);
+    si (f->species->tinctura.crista)
+    {
+        _cristam(f, c, crista);
+    }
+    si (f->genus == AVIS_ARDEA)
+    {
+        s32 l;
+
+        per (l = -I; l <= I; l += II)
+        {
+            _filum(f, E_NIGER, _ad(c, (f32)l * 0.040f, 0.040f, -0.050f),
+                _ad(c, (f32)l * 0.020f, 0.000f, -0.330f), 0.014f,
+                0.003f);
+        }
+    }
+    si (f->genus == AVIS_ANAS || f->genus == AVIS_ANAS_FEMINA)
+    {
+        redde _rostrum_latum(f, c, hiatus);
+    }
+    redde _rostrum(f, c, hiatus);
+}
+
 /* caput in fine colli. Redde: apex rostri */
 interior StereometriaVector
 _caput (
@@ -1255,13 +1638,216 @@ _caput (
     c.ante    = stereometria_scalare(c.ante, k);
     c.sursum  = stereometria_scalare(c.sursum, k);
     c.latus   = stereometria_scalare(c.latus, k);
-    _fusum(f, &c, f->species->caput, CAPITIS, VERUM);
-    _oculos(f, &c);
-    si (f->species->tinctura.crista)
+    si (aves_natat(f->genus))
     {
-        _cristam(f, &c, crista);
+        _collum(f, corpus, &c);
     }
-    redde _rostrum(f, &c, hiatus);
+    si (f->genus == AVIS_ARDEA)
+    {
+        /* volans: collum complicatum, crura retro */
+        s32 l;
+
+        _collum_ducere(f, corpus, _ad(corpus, 0.0f, 0.010f, 0.250f),
+            _ad(corpus, 0.0f, -0.150f, 0.480f),
+            _ad(corpus, 0.0f, -0.120f, 0.200f),
+            _ad(&c, 0.0f, -0.010f, -0.070f), 0.062f, 0.040f);
+        per (l = -I; l <= I; l += II)
+        {
+            _filum(f, E_CRUS, _ad(corpus, (f32)l * 0.035f, -0.030f,
+                -0.200f), _ad(corpus, (f32)l * 0.022f, 0.000f, -0.820f),
+                0.020f, 0.010f);
+        }
+    }
+    redde _caput_struere(f, &c, hiatus, crista);
+}
+
+/* in vado stans: crura longa, collum in S flexum. PRONA: rostrum in
+ * aqua; TRAHENS: collum ante extentum, insidiatur */
+interior StereometriaVector
+_vadantem (
+        Faber* f,
+    AvisForma  forma)
+{
+      constans Species* s       = f->species;
+                   f32  axis    = s->erectus;
+                   f32  passus  = 0.0f;
+                   f32  elatio  = -4.0f;
+                   f32  gyrus   = 0.0f;
+                   f32  hiatus  = 0.0f;
+                   f32  ante    = 0.330f;
+                   f32  sursum  = 0.500f;
+              Compages  c;
+              Compages  caput;
+    StereometriaVector  a;
+    StereometriaVector  d;
+
+    commutatio (forma)
+    {
+        casus AVIS_STANS_SINISTRORSUM:
+            gyrus = 50.0f;
+            frange;
+        casus AVIS_STANS_DEXTRORSUM:
+            gyrus = -50.0f;
+            frange;
+        casus AVIS_CURRENS_SINISTRO:
+            passus = 0.12f;
+            frange;
+        casus AVIS_CURRENS_DEXTRO:
+            passus  = -0.12f;
+            ante    = 0.370f;
+            frange;
+        casus AVIS_PRONA:
+            axis    = 2.0f;
+            elatio  = -58.0f;
+            ante    = 0.560f;
+            sursum  = -0.330f;
+            frange;
+        casus AVIS_TRAHENS:
+            axis    = 14.0f;
+            elatio  = -22.0f;
+            ante    = 0.600f;
+            sursum  = 0.200f;
+            frange;
+        casus AVIS_CANTANS:
+            elatio  = 16.0f;
+            hiatus  = 24.0f;
+            ante    = 0.300f;
+            sursum  = 0.560f;
+            frange;
+        casus AVIS_STANS:
+        casus AVIS_LABENS:
+        casus AVIS_HAERENS:
+        casus AVIS_TUNDENS:
+        casus AVIUM_FORMAE:
+        ordinarius:
+            frange;
+    }
+    c = _compages(stereometria_vector(0.0f, s->crus, 0.0f), axis, 0.0f);
+    _fusum(f, &c, s->corpus, CIRCULI, FALSUM);
+    _caudam(f, &c, -6.0f, 1.0f);
+    _alas_complicatas(f, &c);
+    _crura(f, &c, passus);
+    d      = stereometria_vector(0.0f, s->crus + sursum, ante);
+    caput  = _compages(d, elatio, gyrus);
+    caput.ante    = stereometria_scalare(caput.ante, s->capitis_scala);
+    caput.sursum  = stereometria_scalare(caput.sursum,
+        s->capitis_scala);
+    caput.latus   = stereometria_scalare(caput.latus, s->capitis_scala);
+    a = _ad(&c, 0.0f, 0.006f, 0.245f);
+    d = _ad(&caput, 0.0f, -0.012f, -0.060f);
+    si (forma == AVIS_PRONA || forma == AVIS_TRAHENS)
+    {
+        _collum_ducere(f, &c, a, _ad(&c, 0.0f, 0.060f, 0.420f),
+            stereometria_addere(d, stereometria_scalare(caput.ante,
+                -0.200f)), d, 0.070f, 0.040f);
+    }
+    alioquin
+    {
+        _collum_ducere(f, &c, a, stereometria_addere(a,
+            stereometria_vector(0.0f, 0.110f, 0.340f)),
+            stereometria_addere(d, stereometria_vector(0.0f, -0.260f,
+                -0.240f)), d, 0.070f, 0.040f);
+    }
+    redde _caput_struere(f, &caput, hiatus, 0.0f);
+}
+
+/* in aqua: origo in superficie, quod infra est aqua tegit */
+interior StereometriaVector
+_natantem (
+        Faber* f,
+    AvisForma  forma)
+{
+    constans Species* s       = f->species;
+                 f32  axis    = s->erectus;
+                 f32  altum   = 0.028f;
+                 f32  ante    = 0.375f;
+                 f32  sursum  = 0.215f;
+                 f32  elatio  = 2.0f;
+                 f32  gyrus   = 0.0f;
+                 f32  hiatus  = 0.0f;
+                 b32  alata   = FALSUM;
+                 b32  anas    = f->genus != AVIS_GAVIA;
+            Compages  c;
+            Compages  caput;
+
+    si (anas)
+    {
+        altum   = 0.045f;
+        ante    = 0.345f;
+        sursum  = 0.235f;
+    }
+    commutatio (forma)
+    {
+        casus AVIS_STANS_SINISTRORSUM:
+            gyrus = 62.0f;
+            frange;
+        casus AVIS_STANS_DEXTRORSUM:
+            gyrus = -62.0f;
+            frange;
+        casus AVIS_CURRENS_SINISTRO:
+        casus AVIS_CURRENS_DEXTRO:
+            /* e aqua surgit et alas quatit */
+            axis    = 52.0f;
+            altum   = 0.150f;
+            ante    = 0.450f;
+            sursum  = -0.020f;
+            elatio  = 14.0f;
+            alata   = VERUM;
+            frange;
+        casus AVIS_PRONA:
+            /* mergitur; anas caudam erigit et fundum rostro petit */
+            axis    = anas ? -66.0f : -30.0f;
+            altum   = anas ? 0.090f : -0.010f;
+            ante    = 0.440f;
+            sursum  = 0.020f;
+            elatio  = -48.0f;
+            frange;
+        casus AVIS_TRAHENS:
+            /* iubilus: collum super aquam extentum */
+            ante    = 0.520f;
+            sursum  = 0.050f;
+            elatio  = 7.0f;
+            hiatus  = 24.0f;
+            frange;
+        casus AVIS_CANTANS:
+            ante    = anas ? 0.360f : 0.440f;
+            sursum  = anas ? 0.250f : 0.190f;
+            elatio  = 9.0f;
+            hiatus  = 20.0f;
+            frange;
+        casus AVIS_STANS:
+        casus AVIS_LABENS:
+        casus AVIS_HAERENS:
+        casus AVIS_TUNDENS:
+        casus AVIUM_FORMAE:
+        ordinarius:
+            frange;
+    }
+    c = _compages(stereometria_vector(0.0f, altum, 0.0f), axis, 0.0f);
+    _fusum(f, &c, s->corpus, CIRCULI, FALSUM);
+    _caudam(f, &c, -2.0f, 1.0f);
+    si (alata)
+    {
+        si (forma == AVIS_CURRENS_SINISTRO)
+        {
+            _alas(f, &c, 34.0f, 44.0f, 0.0f);
+        }
+        alioquin
+        {
+            _alas(f, &c, -6.0f, -26.0f, 0.08f);
+        }
+    }
+    alioquin
+    {
+        _alas_complicatas(f, &c);
+    }
+    caput = _compages(_ad(&c, 0.0f, sursum, ante), elatio, gyrus);
+    caput.ante    = stereometria_scalare(caput.ante, s->capitis_scala);
+    caput.sursum  = stereometria_scalare(caput.sursum,
+        s->capitis_scala);
+    caput.latus   = stereometria_scalare(caput.latus, s->capitis_scala);
+    _collum(f, &c, &caput);
+    redde _caput_struere(f, &caput, hiatus, 0.0f);
 }
 
 /* phasis 0: alae summae; extremum post brachium venit, et manus in
@@ -1503,7 +2089,11 @@ aves_picturam_struere (
             apex = k < AVIS_ICTUS ? _volantem(&f, (s32)k)
                 : k == (i32)AVIS_LABENS ? _volantem(&f, -I)
                 : k >= (i32)AVIS_HAERENS ? _haerentem(&f,
-                    k == (i32)AVIS_TUNDENS) : _stantem(&f,
+                    k == (i32)AVIS_TUNDENS)
+                : aves_natat((AvisGenus)genus) ? _natantem(&f,
+                    (AvisForma)k)
+                : genus == (i32)AVIS_ARDEA ? _vadantem(&f,
+                    (AvisForma)k) : _stantem(&f,
                     (AvisForma)k);
             p->rostra[genus][k] = stereometria_scalare(apex, f.scala);
             si (!_finire(&f, piscina, &p->formae[genus][k],
@@ -1533,16 +2123,27 @@ aves_forma (
         redde (i32)(a->aetas * ictus) % II ? (i32)AVIS_TUNDENS
             : (i32)AVIS_HAERENS;
     }
+    si (   a->sedes == AVIS_IN_AQUA && a->actus == AVIS_CLAMAT)
+    {
+        redde (i32)AVIS_CANTANS;
+    }
     commutatio (a->actus)
     {
+        casus AVIS_IUBILAT:
+            redde (i32)AVIS_TRAHENS;
         casus AVIS_CURRIT:
-            redde (i32)(a->aetas * PASSUUM) % II
+            redde (i32)(a->aetas * (a->genus == AVIS_ARDEA
+                ? ARDEAE_PASSUUM : PASSUUM)) % II
                 ? (i32)AVIS_CURRENS_SINISTRO
                 : (i32)AVIS_CURRENS_DEXTRO;
         casus AVIS_PETIT:
             redde (i32)AVIS_PRONA;
         casus AVIS_TRAHIT:
-            /* vicibus trahit et recuperat */
+            /* vicibus trahit et recuperat; ardea immota insidiatur */
+            si (a->genus == AVIS_ARDEA)
+            {
+                redde (i32)AVIS_TRAHENS;
+            }
             redde (i32)(a->aetas * 3.0f) % III == II ? (i32)AVIS_PRONA
                 : (i32)AVIS_TRAHENS;
         casus AVIS_CLAMAT:

@@ -506,6 +506,332 @@ _sectio_litus_et_trunci (
         ZEPHYRUM);
 }
 
+/* lacus rotundus radii LACUS_RADIUS circa (0, LACUS_MEDIUS) */
+#define LACUS_MEDIUS  45.0f
+#define LACUS_RADIUS  38.0f
+#define LACUS_LIBRA   5.0f
+
+interior f32
+_lacus (
+    vacuum* contextus,
+       f32  x,
+       f32  z,
+       f32* libra)
+{
+    f32 r = (f32)sqrt((f64)(x * x + (z - LACUS_MEDIUS)
+        * (z - LACUS_MEDIUS)));
+
+    (vacuum)contextus;
+    *libra = LACUS_LIBRA;
+    redde r < LACUS_RADIUS ? (LACUS_RADIUS - r) * 0.4f : 0.0f;
+}
+
+interior f32
+_fundus (
+    vacuum* contextus,
+       f32  x,
+       f32  z)
+{
+    f32 r = (f32)sqrt((f64)(x * x + (z - LACUS_MEDIUS)
+        * (z - LACUS_MEDIUS)));
+
+    (vacuum)contextus;
+    redde LACUS_LIBRA + (r - LACUS_RADIUS) * 0.4f;
+}
+
+nomen structura {
+    b32 in_lacu;       /* numquam in terra natat aut emergit */
+    b32 continuae;
+    i32 mersae;        /* gradus sub aqua */
+    i32 volantes;
+    i32 voces[VOCUM_AVIUM];
+} Gaviae;
+
+interior Gaviae
+_gavias_currere (
+                  Aves* a,
+    constans AvesMores* m,
+    constans AvesLocus* l,
+                   i32  gradus)
+{
+     Gaviae g;
+       Aves prior;
+    AvisVox vox;
+        i32 n;
+        i32 k;
+
+    memset(&g, ZEPHYRUM, magnitudo(g));
+    g.in_lacu    = VERUM;
+    g.continuae  = VERUM;
+    per (n = ZEPHYRUM; n < gradus; n++)
+    {
+        prior = *a;
+        aves_gradi(a, m, l, TEMPUS);
+        per (k = ZEPHYRUM; k < AVIUM_MAXIMAE; k++)
+        {
+            constans Avis* b = &a->aves[k];
+            constans Avis* p = &prior.aves[k];
+                      f32  libra = 0.0f;
+
+            si (!b->vivit || b->genus != AVIS_GAVIA)
+            {
+                perge;
+            }
+            g.mersae    += b->sedes == AVIS_SUB_AQUA;
+            g.volantes  += b->sedes == AVIS_VOLAT;
+            g.in_lacu = g.in_lacu && (b->sedes == AVIS_VOLAT
+                || _lacus(NIHIL, b->x, b->z, &libra) > 0.0f);
+            si (p->vivit && b->aetas > p->aetas)
+            {
+                g.continuae = g.continuae
+                    && fabs((f64)(b->x - p->x)) < 0.4
+                    && fabs((f64)(b->y - p->y)) < 0.4
+                    && fabs((f64)(b->z - p->z)) < 0.4;
+            }
+        }
+        dum (aves_vocem_haurire(a, &vox))
+        {
+            g.voces[vox.genus]++;
+        }
+    }
+    redde g;
+}
+
+interior vacuum
+_sectio_lacus (
+    CredoContextus* c)
+{
+         Aves a;
+    AvesMores m = aves_mores_ordinarii();
+    AvesLocus l = _locus();
+       Gaviae g;
+          i32 meridie;
+          i32 k;
+          i32 mersae = ZEPHYRUM;
+
+    (vacuum)c;
+    l.terra.altitudo  = _fundus;
+    l.terra.lacus     = _lacus;
+    l.persona.y       = LACUS_LIBRA + 2.8f;
+    CREDO_GRADUS("nocte solae gaviae adsunt, in lacu, et ululant");
+    l.hora = 22.0f;
+    aves_incipere(&a, SEMEN);
+    g = _gavias_currere(&a, &m, &l, X * MINUTUM);
+    CREDO_AEQUALIS_I32(aves_numerus(&a, AVIS_GAVIA), m.gaviae);
+    CREDO_AEQUALIS_I32(aves_numerus(&a, AVIS_TURDUS), ZEPHYRUM);
+    CREDO_VERUM(g.in_lacu);
+    CREDO_VERUM(g.continuae);
+    CREDO_VERUM(g.mersae > MINUTUM);
+    CREDO_VERUM(g.voces[VOX_GAVIAE_ULULATUS] >= X);
+    CREDO_VERUM(g.voces[VOX_GAVIAE_ECHO] >= IV);
+    CREDO_VERUM(g.voces[VOX_GAVIAE_ECHO]
+        <= g.voces[VOX_GAVIAE_ULULATUS]);
+    CREDO_VERUM(g.voces[VOX_GAVIAE_IUBILUS] > ZEPHYRUM);
+    CREDO_GRADUS("meridie rarius");
+    l.hora = 12.0f;
+    aves_incipere(&a, SEMEN);
+    meridie  = g.voces[VOX_GAVIAE_ULULATUS];
+    g        = _gavias_currere(&a, &m, &l, X * MINUTUM);
+    CREDO_VERUM(g.voces[VOX_GAVIAE_ULULATUS] * III < meridie);
+    CREDO_AEQUALIS_I32(g.voces[VOX_GAVIAE_IUBILUS], ZEPHYRUM);
+    CREDO_GRADUS("persona prope: mergitur et longius emergit");
+    per (k = ZEPHYRUM; k < AVIUM_MAXIMAE; k++)
+    {
+        Avis* b = &a.aves[k];
+         f32  d;
+         i32  n;
+
+        si (   !b->vivit || b->genus != AVIS_GAVIA
+            || b->sedes != AVIS_IN_AQUA)
+        {
+            perge;
+        }
+        l.persona.x  = b->x + 5.0f;
+        l.persona.y  = LACUS_LIBRA;
+        l.persona.z  = b->z;
+        per (n = ZEPHYRUM; n < LX && b->sedes == AVIS_IN_AQUA; n++)
+        {
+            aves_gradi(&a, &m, &l, TEMPUS);
+        }
+        si (b->sedes != AVIS_SUB_AQUA)
+        {
+            /* in angusto avolat */
+            CREDO_VERUM(b->sedes == AVIS_VOLAT);
+            perge;
+        }
+        mersae++;
+        per (n = ZEPHYRUM; n < MINUTUM && b->sedes == AVIS_SUB_AQUA;
+            n++)
+        {
+            aves_gradi(&a, &m, &l, TEMPUS);
+        }
+        CREDO_VERUM(b->sedes == AVIS_IN_AQUA);
+        d = (f32)sqrt((f64)((b->x - l.persona.x) * (b->x - l.persona.x)
+            + (b->z - l.persona.z) * (b->z - l.persona.z)));
+        CREDO_VERUM(d > 10.0f);
+    }
+    CREDO_VERUM(mersae > ZEPHYRUM);
+    CREDO_GRADUS("hieme et sine lacu nullae");
+    CREDO_AEQUALIS_I32(aves_petitae(&m, AVIS_GAVIA, III, 22.0f),
+        ZEPHYRUM);
+    l            = _locus();
+    aves_incipere(&a, SEMEN);
+    (vacuum)_gavias_currere(&a, &m, &l, MINUTUM);
+    CREDO_AEQUALIS_I32(aves_numerus(&a, AVIS_GAVIA), ZEPHYRUM);
+}
+
+nomen structura {
+    b32 bene;            /* quaeque sede sua */
+    b32 continuae;
+    i32 actus[AVIUM_GENERA][AVIUM_ACTUS];
+    i32 volantes[AVIUM_GENERA];
+    i32 voces[VOCUM_AVIUM];
+    i32 desilit;         /* alcedo aquam tangit */
+    i32 simul;           /* plurimae anates simul volantes */
+} Aquaticae;
+
+interior Aquaticae
+_aquaticas_currere (
+                  Aves* a,
+    constans AvesMores* m,
+    constans AvesLocus* l,
+                   i32  gradus)
+{
+    Aquaticae t;
+         Aves prior;
+      AvisVox vox;
+          i32 n;
+          i32 k;
+
+    memset(&t, ZEPHYRUM, magnitudo(t));
+    t.bene       = VERUM;
+    t.continuae  = VERUM;
+    per (n = ZEPHYRUM; n < gradus; n++)
+    {
+        i32 volant = ZEPHYRUM;
+
+        prior = *a;
+        aves_gradi(a, m, l, TEMPUS);
+        per (k = ZEPHYRUM; k < AVIUM_MAXIMAE; k++)
+        {
+            constans Avis* b = &a->aves[k];
+            constans Avis* p = &prior.aves[k];
+                      f32  libra = 0.0f;
+                      f32  altum;
+
+            si (!b->vivit || b->genus <= AVIS_GAVIA)
+            {
+                perge;
+            }
+            altum = _lacus(NIHIL, b->x, b->z, &libra);
+            t.actus[b->genus][b->actus]++;
+            t.volantes[b->genus] += b->sedes == AVIS_VOLAT;
+            si (aves_natat(b->genus))
+            {
+                volant += b->sedes == AVIS_VOLAT;
+                t.bene = t.bene && (b->sedes == AVIS_VOLAT
+                    || (b->sedes == AVIS_IN_AQUA && altum > 0.0f));
+            }
+            si (b->genus == AVIS_ARDEA)
+            {
+                t.bene = t.bene && (b->sedes == AVIS_VOLAT
+                    || (b->sedes == AVIS_IN_HUMO && altum > 0.0f
+                        && altum < 0.6f));
+            }
+            si (b->genus == AVIS_ALCEDO)
+            {
+                t.bene = t.bene && (b->sedes == AVIS_VOLAT
+                    || b->sedes == AVIS_IN_RAMO);
+                t.desilit += p->vivit && p->morsus && !b->morsus;
+            }
+            si (p->vivit && b->aetas > p->aetas)
+            {
+                t.continuae = t.continuae
+                    && fabs((f64)(b->x - p->x)) < 0.5
+                    && fabs((f64)(b->y - p->y)) < 0.5
+                    && fabs((f64)(b->z - p->z)) < 0.5;
+            }
+        }
+        t.simul = volant > t.simul ? volant : t.simul;
+        dum (aves_vocem_haurire(a, &vox))
+        {
+            t.voces[vox.genus]++;
+        }
+    }
+    redde t;
+}
+
+/* anates, ardea, alcedo */
+interior vacuum
+_sectio_aquaticae (
+    CredoContextus* c)
+{
+         Aves a;
+    AvesMores m = aves_mores_ordinarii();
+    AvesLocus l = _locus();
+    Aquaticae t;
+          i32 k;
+
+    (vacuum)c;
+    l.terra.altitudo  = _fundus;
+    l.terra.lacus     = _lacus;
+    l.persona.y       = LACUS_LIBRA + 2.8f;
+    per (k = ZEPHYRUM; k < RAMORUM; k++)
+    {
+        rami[k].y = LACUS_LIBRA + 3.0f + 0.3f * (f32)(k % VI);
+    }
+    CREDO_GRADUS("interdiu adsunt, quaeque sede sua");
+    aves_incipere(&a, SEMEN);
+    t = _aquaticas_currere(&a, &m, &l, X * MINUTUM);
+    CREDO_AEQUALIS_I32(aves_numerus(&a, AVIS_ANAS)
+        + aves_numerus(&a, AVIS_ANAS_FEMINA), m.anates);
+    CREDO_AEQUALIS_I32(aves_numerus(&a, AVIS_ARDEA), m.ardeae);
+    CREDO_AEQUALIS_I32(aves_numerus(&a, AVIS_ALCEDO), m.alcedines);
+    CREDO_VERUM(t.bene);
+    CREDO_VERUM(t.continuae);
+    CREDO_GRADUS("anates caudas erigunt et tetrinniunt");
+    CREDO_VERUM(t.actus[AVIS_ANAS][AVIS_PETIT] > MINUTUM);
+    CREDO_VERUM(t.actus[AVIS_ANAS_FEMINA][AVIS_PETIT] > MINUTUM);
+    CREDO_VERUM(t.voces[VOX_ANATIS_TETRINNITUS] > II);
+    CREDO_VERUM(t.voces[VOX_ANATIS_MURMUR] > II);
+    CREDO_GRADUS("ardea plerumque immota stat, insidiatur, ferit");
+    CREDO_VERUM(t.actus[AVIS_ARDEA][AVIS_QUIESCIT]
+        > t.actus[AVIS_ARDEA][AVIS_CURRIT] * III);
+    CREDO_VERUM(t.actus[AVIS_ARDEA][AVIS_TRAHIT] > ZEPHYRUM);
+    CREDO_VERUM(t.actus[AVIS_ARDEA][AVIS_PETIT] > ZEPHYRUM);
+    CREDO_GRADUS("alcedo crepitat et in aquam desilit");
+    CREDO_VERUM(t.voces[VOX_ALCEDINIS_CREPITUS] > II);
+    CREDO_VERUM(t.desilit > II);
+    CREDO_GRADUS("persona prope anatem: omnes simul surgunt");
+    per (k = ZEPHYRUM; k < AVIUM_MAXIMAE; k++)
+    {
+        constans Avis* b = &a.aves[k];
+
+        si (b->vivit && b->genus == AVIS_ANAS
+            && b->sedes == AVIS_IN_AQUA)
+        {
+            l.persona.x  = b->x + 2.0f;
+            l.persona.y  = LACUS_LIBRA;
+            l.persona.z  = b->z;
+            frange;
+        }
+    }
+    t = _aquaticas_currere(&a, &m, &l, II * LX);
+    CREDO_VERUM(t.simul >= III);
+    CREDO_GRADUS("nocte, hieme, sine lacu nullae");
+    CREDO_AEQUALIS_I32(aves_petitae(&m, AVIS_ANAS, I, 23.0f), ZEPHYRUM);
+    CREDO_AEQUALIS_I32(aves_petitae(&m, AVIS_ARDEA, III, 12.0f),
+        ZEPHYRUM);
+    CREDO_AEQUALIS_I32(aves_petitae(&m, AVIS_ALCEDO, III, 12.0f),
+        ZEPHYRUM);
+    l = _locus();
+    aves_incipere(&a, SEMEN);
+    (vacuum)_aquaticas_currere(&a, &m, &l, MINUTUM);
+    CREDO_AEQUALIS_I32(aves_numerus(&a, AVIS_ANAS)
+        + aves_numerus(&a, AVIS_ARDEA) + aves_numerus(&a, AVIS_ALCEDO),
+        ZEPHYRUM);
+}
+
 /* fasciae: gramen altum et solum nudum alternant */
 interior f32
 _gramen (
@@ -743,6 +1069,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "rami", _sectio_rami, NIHIL, NIHIL, NIHIL, NIHIL },
     { "litus et trunci", _sectio_litus_et_trunci, NIHIL, NIHIL, NIHIL,
       NIHIL },
+    { "lacus", _sectio_lacus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "aquaticae", _sectio_aquaticae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "gramen", _sectio_gramen, NIHIL, NIHIL, NIHIL, NIHIL },
     { "voces", _sectio_voces, NIHIL, NIHIL, NIHIL, NIHIL },
     { "ambulator", _sectio_ambulator, NIHIL, NIHIL, NIHIL, NIHIL },

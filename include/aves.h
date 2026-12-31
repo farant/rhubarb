@@ -55,6 +55,11 @@ nomen enumeratio {
     AVIS_PARUS,               /* black-capped chickadee */
     AVIS_LARUS,               /* herring gull */
     AVIS_PICUS,               /* pileated woodpecker */
+    AVIS_GAVIA,               /* common loon: in lacu natat */
+    AVIS_ANAS,                /* mallard mas */
+    AVIS_ANAS_FEMINA,
+    AVIS_ARDEA,               /* great blue heron: in vado stat */
+    AVIS_ALCEDO,              /* belted kingfisher: ad rivos */
     AVIUM_GENERA
 } AvisGenus;
 
@@ -63,6 +68,8 @@ nomen enumeratio {
     AVIS_IN_RAMO,
     AVIS_VOLAT,
     AVIS_IN_TRUNCO,           /* frons ad lignum */
+    AVIS_IN_AQUA,             /* natat */
+    AVIS_SUB_AQUA,            /* mersa: alibi emergit */
     AVIUM_SEDES
 } AvisSedes;
 
@@ -74,6 +81,7 @@ nomen enumeratio {
     AVIS_TRAHIT,              /* vermem */
     AVIS_CLAMAT,
     AVIS_TUNDIT,              /* picus: tympanum */
+    AVIS_IUBILAT,             /* gavia: collo super aquam extento */
     AVIUM_ACTUS
 } AvisActus;
 
@@ -89,6 +97,14 @@ nomen enumeratio {
     VOX_LARI_CLAMOR,
     VOX_PICI_TYMPANUM,
     VOX_PICI_VOCATIO,
+    VOX_GAVIAE_ULULATUS,
+    VOX_GAVIAE_TREMOR,
+    VOX_GAVIAE_IUBILUS,
+    VOX_GAVIAE_ECHO,          /* responsum e longinquo */
+    VOX_ANATIS_TETRINNITUS,   /* femina */
+    VOX_ANATIS_MURMUR,        /* mas */
+    VOX_ARDEAE_CLAMOR,
+    VOX_ALCEDINIS_CREPITUS,
     VOCUM_AVIUM
 } AvisVoxGenus;
 
@@ -157,6 +173,10 @@ nomen structura {
     i32 pari;
     i32 lari;
     i32 pici;
+    i32 gaviae;           /* in lacu, non hieme */
+    i32 anates;           /* mares et feminae */
+    i32 ardeae;
+    i32 alcedines;
 } AvesMores;
 
 /* quid terra sit. bonitas: 0 aqua aut clivus arduus aut aedificium,
@@ -170,6 +190,9 @@ nomen structura {
     /* quantum gramen hic avem tegat: 0 nudum, I altum et densum. Aves
      * humi loca minus tecta eligunt. NIHIL: ubique nudum */
        f32 (*gramen)(vacuum* contextus, f32 x, f32 z);
+    /* profunditas aquae dulcis (mare non est), 0 ubi nulla; @libra:
+     * superficies eius. NIHIL: lacus nullus */
+       f32 (*lacus)(vacuum* contextus, f32 x, f32 z, f32* libra);
 } AvesTerra;
 
 nomen structura {
@@ -205,6 +228,9 @@ nomen structura {
     AvisVox voces[AVIUM_VOCES];
         i32 vocis_prima;
         i32 vocum;
+    /* ululatui respondetur */
+        f32 echo_mora;         /* 0: nihil exspectatur */
+  AvisLocus echo_locus;
 } Aves;
 
 AvesMores
@@ -230,6 +256,11 @@ aves_petitae (
              AvisGenus  genus,
                    i32  tempus_anni,
                    f32  hora);
+
+/* sedens in aqua natat: gavia, anates */
+b32
+aves_natat (
+    AvisGenus genus);
 
 i32
 aves_numerus (
