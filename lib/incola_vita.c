@@ -570,7 +570,7 @@ _operis_stationem (
         s32 coquit = _opus_quaerere(v, VITA_OPUS_COQUIT);
         s32 vendit = _opus_quaerere(v, VITA_OPUS_VENDIT);
 
-        si (coquit < 0 || (a->cyclus != incola_opus_cyclus(
+        si (   coquit < 0 || (a->cyclus != incola_opus_cyclus(
             INCOLAE_OPUS_VENDIT) && vendit >= 0))
         {
             redde vendit;
@@ -636,10 +636,21 @@ _proficisci (
         s32 statio = a->status == VITA_AMBULAT ? a->statio : -1;
 
         statio = statio >= 0 ? statio : _operis_stationem(v, index);
-        si (statio < 0)
+        si (statio < 0 && a->munus == VITA_MUNUS_PISTOR)
         {
             _stare(v, index, _inter(&v->sors, 2.0f, 5.0f));
             redde;
+        }
+        si (statio < 0)
+        {
+            /* locus occupatus: nemo ad ianuam exspectat, ne ianuae
+             * omnes redeuntibus claudantur. Vacuus mandatum omittit,
+             * onustus interea alio it */
+            statio = _stationem_eligere(v, index);
+            si (!a->res)
+            {
+                a->mandatum = VITA_MANDATUM_NULLUM;
+            }
         }
         _stationem_relinquere(v, index);
         a->statio = statio;
@@ -1093,8 +1104,8 @@ _operari (
 {
     VitaIncola* a = &v->incolae[index];
 
-    a->status  = VITA_OPERATUR;
-    a->socius  = -1;
+    a->status = VITA_OPERATUR;
+    a->socius = -1;
     commutatio (v->rete.stationes[a->statio].opus)
     {
         casus VITA_OPUS_HAURIT:
@@ -1138,7 +1149,9 @@ _pervenire (
             redde;
         }
     }
-    a->perfecta = a->statio >= 0;
+    a->perfecta = a->statio >= 0 && (a->gradus == VITA_GRADUS_AD_OPUS
+        ? v->rete.stationes[a->statio].opus != VITA_OPUS_NULLUM
+        : v->rete.stationes[a->statio].genus == VITA_STATIO_IANUA);
     si (a->statio >= 0 && v->rete.stationes[a->statio].opus)
     {
         _operari(v, index);

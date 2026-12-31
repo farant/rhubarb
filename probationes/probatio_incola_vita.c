@@ -222,12 +222,12 @@ _sectio_opera (
       VitaRete  rete;
     IncolaVita* v;
            s32  prior[INCOLARUM];
-           i32  aquae      = ZEPHYRUM;
-           i32  panes      = ZEPHYRUM;
-           i32  positae    = ZEPHYRUM;
-           i32  cocta      = ZEPHYRUM;
-           i32  vendita    = ZEPHYRUM;
-           i32  mala       = ZEPHYRUM;
+           i32  aquae    = ZEPHYRUM;
+           i32  panes    = ZEPHYRUM;
+           i32  positae  = ZEPHYRUM;
+           i32  cocta    = ZEPHYRUM;
+           i32  vendita  = ZEPHYRUM;
+           i32  mala     = ZEPHYRUM;
            s32  q;
            s32  k;
 
@@ -241,8 +241,8 @@ _sectio_opera (
         per (k = 0; k < v->incolarum; k++)
         {
             constans VitaIncola* a = &v->incolae[k];
-            s32 opus = a->statio >= 0
-                ? rete.stationes[a->statio].opus : 0;
+                            s32  opus = a->statio >= 0
+                                ? rete.stationes[a->statio].opus : 0;
 
             aquae    += prior[k] == (s32)INCOLAE_INSTRUMENTUM_SITULA
                 && a->res == (s32)INCOLAE_INSTRUMENTUM_SITULA_PLENA;
@@ -255,9 +255,9 @@ _sectio_opera (
                 != (s32)INCOLAE_INSTRUMENTUM_CORBIS_PLENA;
             si (a->status == VITA_OPERATUR)
             {
-                constans VitaStatio* s = &rete.stationes[a->statio];
-                f32 d_x = a->x - s->x;
-                f32 d_z = a->z - s->z;
+                constans VitaStatio* s    = &rete.stationes[a->statio];
+                                f32  d_x  = a->x - s->x;
+                                f32  d_z  = a->z - s->z;
 
                 mala += !opus || v->occupatae[a->statio] != k
                     || d_x * d_x + d_z * d_z > 0.01f;

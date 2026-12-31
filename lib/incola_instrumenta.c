@@ -43,9 +43,9 @@ _sors (
 interior vacuum
 _pingere (
               constans vacuum* ctx,
-                         i32  genus,
-    constans IncolaTexellum* t,
-                         i8* rgb)
+                          i32  genus,
+      constans IncolaTexellum* t,
+                           i8* rgb)
 {
     hic_manens constans f32 COLORES[][III] = {
         { 142.0f, 100.0f, 62.0f }, { 84.0f, 84.0f, 90.0f },
@@ -343,8 +343,8 @@ interior vacuum
 _funem (
     IncolaFabrica* f)
 {
-    StereometriaVector u  = _v(0.040f, 0.0f, 0.0f);
-    StereometriaVector v  = _v(0.0f, 0.0f, 0.040f);
+    StereometriaVector u = _v(0.040f, 0.0f, 0.0f);
+    StereometriaVector v = _v(0.0f, 0.0f, 0.040f);
           IncolaAnulus a[XIII];
                    i32 k;
 
@@ -362,9 +362,9 @@ _funem (
 
         a[k].centrum  = _mundi(0.02f + 0.13f * c, 0.025f, 0.33f + 0.11f
             * s);
-        a[k].u        = _v(0.05f * c, 0.0f, 0.05f * s);
-        a[k].v        = _v(0.0f, 0.05f, 0.0f);
-        a[k].dentes   = 0.0f;
+        a[k].u       = _v(0.05f * c, 0.0f, 0.05f * s);
+        a[k].v       = _v(0.0f, 0.05f, 0.0f);
+        a[k].dentes  = 0.0f;
     }
     _anulos(f, P_FUNIS, a, XIII, V);
 }
@@ -431,7 +431,7 @@ incola_instrumenta_creare (
 {
     IncolaInstrumenta* i = (IncolaInstrumenta*)
         piscina_allocare_ordinatum(piscina, magnitudo(*i), XVI);
-                  s32  k;
+                  s32 k;
 
     si (!i)
     {

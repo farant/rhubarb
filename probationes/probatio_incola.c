@@ -313,8 +313,8 @@ _sectio_opera (
     {
         IncolaePraescriptum  p;
          StereometriaMatrix  m[INCOLAE_ARTICULI];
-         constans      f32*  a = m[INCOLAE_MANUS_SINISTRA].e;
-         constans      f32*  b = m[INCOLAE_MANUS_DEXTRA].e;
+          constans      f32* a = m[INCOLAE_MANUS_SINISTRA].e;
+          constans      f32* b = m[INCOLAE_MANUS_DEXTRA].e;
                      Statua* s;
                         f32  summum  = 0.0f;
                         f32  imum    = 9.0f;
@@ -364,9 +364,9 @@ _sectio_opera (
         CREDO_VERUM(summum - imum > 0.35f);
     }
     CREDO_GRADUS("opus ignotum quies est");
-    CREDO_AEQUALIS_I32(incola_opus_cyclus(-I),
+    CREDO_AEQUALIS_S32(incola_opus_cyclus(-I),
         (s32)INCOLAE_CYCLUS_QUIES);
-    CREDO_AEQUALIS_I32(incola_opus_cyclus((s32)INCOLAE_OPERUM),
+    CREDO_AEQUALIS_S32(incola_opus_cyclus((s32)INCOLAE_OPERUM),
         (s32)INCOLAE_CYCLUS_QUIES);
 }
 

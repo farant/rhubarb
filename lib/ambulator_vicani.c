@@ -150,11 +150,11 @@ ambulator_vicorum_rete (
         q = &rete->stationes[rete->stationum++];
         oppidum_retis_locus(locus, p->statio.x, p->statio.y,
             p->statio.z, mundi);
-        q->x        = mundi[ZEPHYRUM];
-        q->y        = mundi[I];
-        q->z        = mundi[II];
-        q->d_x      = (f32)p->statio.d_x / (f32)MUNIA_DIRECTIO;
-        q->d_z      = (f32)p->statio.d_z / (f32)MUNIA_DIRECTIO;
+        q->x    = mundi[ZEPHYRUM];
+        q->y    = mundi[I];
+        q->z    = mundi[II];
+        q->d_x  = (f32)p->statio.d_x / (f32)MUNIA_DIRECTIO;
+        q->d_z  = (f32)p->statio.d_z / (f32)MUNIA_DIRECTIO;
         q->genus    = opus == VITA_OPUS_HAURIT ? VITA_STATIO_PUTEUS
             : VITA_STATIO_IANUA;
         q->punctum  = p->punctum;

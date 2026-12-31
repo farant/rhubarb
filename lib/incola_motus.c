@@ -934,8 +934,8 @@ _coquit (
     _gyrare(h, INCOLAE_CAUDA, 5.0f * u, 2.0f * v, 0.0f);
     _gyrare(h, INCOLAE_SACCUS, -6.0f * u, 0.0f, 0.0f);
     _gyrare(h, INCOLAE_STOLA_ANTERIOR, -8.0f * u, 0.0f, 0.0f);
-    y  = 0.90f + 0.12f * u + 0.006f * v;
-    z  = 0.04f + 0.32f * u;
+    y = 0.90f + 0.12f * u + 0.006f * v;
+    z = 0.04f + 0.32f * u;
     _manum_mundo_ducere(h, n, I, -0.20f, y, z, 0.0f);
     /* laeva per hastile labitur */
     _manum_mundo_ducere(h, n, ZEPHYRUM, -0.17f, y + 0.02f, z + 0.36f
@@ -986,8 +986,8 @@ _emit (
         { 0.4f, 0.0f }, { 2.4f, -4.0f }, { 3.5f, 16.0f },
         { 4.4f, 0.0f }
     };
-    f32 pronus = 9.0f * _ictus(t, 2.25f, 1.1f);
-    f32 spiritus = _sin(2.0f * t / n->duratio);
+    f32 pronus    = 9.0f * _ictus(t, 2.25f, 1.1f);
+    f32 spiritus  = _sin(2.0f * t / n->duratio);
 
     _gyrare(h, INCOLAE_CORPUS, pronus + 0.8f * spiritus, 0.0f, 0.0f);
     _gyrare(h, INCOLAE_CAPUT, PER_CLAVES(t, n, NUTUS, 0.0f) - 0.6f
@@ -1012,9 +1012,9 @@ _portat (
     f32 p = t / n->duratio;
 
     n->ambulans(n, t, h);
-    h->gyrus[INCOLAE_CORPUS][II]         += 5.0f;
-    h->gyrus[INCOLAE_CAPUT][II]          -= 4.0f;
-    h->gyrus[INCOLAE_BRACCHIUM_SINISTRUM][II] += 13.0f;
+    h->gyrus[INCOLAE_CORPUS][II]               += 5.0f;
+    h->gyrus[INCOLAE_CAPUT][II]                -= 4.0f;
+    h->gyrus[INCOLAE_BRACCHIUM_SINISTRUM][II]  += 13.0f;
     _onus_pendere(h, n, I, 0.030f * _cos(p - 0.1f));
 }
 
@@ -1380,10 +1380,10 @@ _naturam_legere (
     incola_mensurae(p, &m);
     memset(n, ZEPHYRUM, magnitudo(*n));
     _puncta_legere(n, statua, &m);
-    n->scala     = m.scala;
-    n->stans     = _corvus(p) ? _corvus_stans : _meles_stans;
-    n->loquens   = _corvus(p) ? _corvus_loquens : _meles_loquens;
-    n->ambulans  = _corvus(p) ? _corvus_ambulans : _meles_ambulans;
+    n->scala      = m.scala;
+    n->stans      = _corvus(p) ? _corvus_stans : _meles_stans;
+    n->loquens    = _corvus(p) ? _corvus_loquens : _meles_loquens;
+    n->ambulans   = _corvus(p) ? _corvus_ambulans : _meles_ambulans;
     n->umbella    = p->laeva == INCOLAE_RES_UMBELLA;
     n->mensoria   = (p->ornatus & INCOLAE_ORNATUS_MENSORIA) != ZEPHYRUM;
     n->bucinator  = (p->ornatus & INCOLAE_ORNATUS_BUCINA) != ZEPHYRUM;
@@ -1489,7 +1489,8 @@ incola_opera_addere (
     };
     /* 0: quanta gressus aut quies generis */
     hic_manens constans f32 DURATIONES[INCOLAE_OPERUM] = {
-        1.9f, 1.5f, 6.0f, -1.0f, INCOLAE_EMPTIO_DURATIO, 0.0f, -2.0f, 0.0f, -2.0f
+        1.9f, 1.5f, 6.0f, -1.0f, INCOLAE_EMPTIO_DURATIO, 0.0f, -2.0f,
+            0.0f, -2.0f
     };
              Natura  n;
        StatuaCyclus* cycli;

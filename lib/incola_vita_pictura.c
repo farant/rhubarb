@@ -116,7 +116,8 @@ incola_vitam_locare (
             stereometria_rotatio_y(a->angulus));
         (vacuum)statua_locatae_addere(index, &l);
         p->locatae++;
-        p->locatae += incola_instrumenta_locare(p->instrumenta, index, m,
+        p->locatae += incola_instrumenta_locare(p->instrumenta, index,
+            m,
             &l.locatio, a->cyclus - (s32)INCOLAE_CYCLUS_OPUS_PRIMUM,
             a->res, a->tempus);
     }

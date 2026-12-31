@@ -90,7 +90,8 @@ _sectio_oppida (
                 viae[k]   += (f32)fabs((f64)(a->x - x[k]));
                 plenae    += a->res != prior[k]
                     && (a->res == (s32)INCOLAE_INSTRUMENTUM_SITULA_PLENA
-                    || a->res == (s32)INCOLAE_INSTRUMENTUM_CORBIS_PLENA);
+                    || a->res
+                        == (s32)INCOLAE_INSTRUMENTUM_CORBIS_PLENA);
                 prior[k]  = a->res;
                 cocta     += a->munus == VITA_MUNUS_PISTOR && a->status
                     == VITA_OPERATUR;

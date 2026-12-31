@@ -837,12 +837,12 @@ _opera_pingere (
             0.0f, 0.0f, 0.0f);
         per (k = ZEPHYRUM; k < V; k++)
         {
-                     i32  j     = actus * V + k;
-            StatuaLocata  l;
-                     s32  opus  = OPERA[j][ZEPHYRUM];
-                     f32  x     = ((f32)k - 2.0f) * 1.8f;
-                     f32  z     = 0.0f;
-                     f32  g     = actus ? 0.5f : k == III ? 0.5f
+                     i32 j     = actus * V + k;
+            StatuaLocata l;
+                     s32 opus  = OPERA[j][ZEPHYRUM];
+                     f32 x     = ((f32)k - 2.0f) * 1.8f;
+                     f32 z     = 0.0f;
+                     f32 g     = actus ? 0.5f : k == III ? 0.5f
                          : 1.0f;
 
             si (!actus)
@@ -855,10 +855,10 @@ _opera_pingere (
             si (   opus == (s32)INCOLAE_OPUS_PORTAT
                 || opus == (s32)INCOLAE_OPUS_GERIT)
             {
-                g  = t * cita[j] / RADIUS_ORBIS + (f32)k;
-                x  += RADIUS_ORBIS * (f32)sin((f64)g);
-                z  = RADIUS_ORBIS * (f32)cos((f64)g);
-                g  += PI * 0.5f;
+                g = t * cita[j] / RADIUS_ORBIS + (f32)k;
+                x += RADIUS_ORBIS * (f32)sin((f64)g);
+                z = RADIUS_ORBIS * (f32)cos((f64)g);
+                g += PI * 0.5f;
             }
             statua_positura(statuae[j], incola_opus_cyclus(opus), t,
                 matrices[j]);
