@@ -591,6 +591,7 @@ declare -a SOURCE_FILES=(
     "lib/paginarium.c"
     "lib/paginatio.c"
     "lib/pannus.c"
+    "lib/pannus_lusoris.c"
     "lib/pannus_statua.c"
     "lib/partes_caverna.c"
     "lib/partes_cella.c"

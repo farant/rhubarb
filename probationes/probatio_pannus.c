@@ -118,7 +118,7 @@ _sectio_quies (
         pannus_gradi(p, s, NIHIL, _v(0.0f, 0.0f, 0.0f), QUADRUM);
     }
     CREDO_VERUM(_infra(_vagatio(p, s), 0.001f));
-    CREDO_GRADUS("inclinata: pannus ad verticalem vergit, summum haeret");
+    CREDO_GRADUS("inclinata: ad verticalem vergit, summum haeret");
     s = stereometria_rotatio_x(0.5f);
     pannus_quiescere(p);
     per (k = ZEPHYRUM; k < 240u; k++)
