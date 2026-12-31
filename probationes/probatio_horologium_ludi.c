@@ -4,6 +4,7 @@
 #include "latina.h"
 #include "credo.h"
 #include "horologium_ludi.h"
+#include <stdio.h>
 #include <string.h>
 
 /* horologium quod probatio ipsa movet */
@@ -99,6 +100,91 @@ _sectio_verum (
     CREDO_GRADUS("fons NIHIL: horologium platformae");
     horologium_ludi_initiare(&h, NIHIL, XVI, NIHIL);
     CREDO_VERUM(horologium_ludi_nunc(&h) >= h.initium);
+}
+
+/* quadra @numerus aguntur: opus 'laboris' ms, deinde schirmum (cyclus
+ * 'cycli' decimae ms; 0: non exspectat). Redde: ms summa; *brevia =
+ * quadra quae propius quam X ms priorem secuta sunt */
+interior s64
+_simulare (
+    HorologiumLudi* h,
+               i32  numerus,
+               s64  laboris,
+               s64  cycli,
+               i32* brevia)
+{
+    s64 initium = _hora;
+    s64 ms;
+    i32 k;
+
+    *brevia = ZEPHYRUM;
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        _hora += horologium_ludi_mora(h);
+        si (!horologium_ludi_quadrum(h, &ms))
+        {
+            redde -I;
+        }
+        *brevia += k > ZEPHYRUM && ms < X ? I : ZEPHYRUM;
+        _hora += laboris;
+        si (cycli > ZEPHYRUM)
+        {
+            s64 decimae = _hora * X;
+
+            decimae += (cycli - decimae % cycli) % cycli;
+            _hora = (decimae + IX) / X;
+        }
+    }
+    redde _hora - initium;
+}
+
+/* platformae et schirma: ordo morarum nihil mali facit */
+interior vacuum
+_sectio_schirma (
+    CredoContextus* c)
+{
+    HorologiumLudi h;
+               i32 brevia = ZEPHYRUM;
+               s64 summa;
+               s64 ms;
+
+    (vacuum)c;
+    _hora = 1000;
+    horologium_ludi_initiare(&h, NIHIL, XVI, _fons);
+
+    CREDO_GRADUS("schirmum LX: schirmum ipsum gradum dat");
+    horologium_ludi_incipere(&h, ZEPHYRUM);
+    summa = _simulare(&h, 600, V, 167, &brevia);
+    imprimere("    LX: 600 quadra %ld ms, brevia %u\n", (longus)summa,
+        brevia);
+    CREDO_VERUM(summa >= 9900 && summa <= 10150);
+    CREDO_AEQUALIS_I32(brevia, ZEPHYRUM);
+
+    CREDO_GRADUS("schirmum CXX: non celerius quam mora");
+    horologium_ludi_incipere(&h, ZEPHYRUM);
+    summa = _simulare(&h, 600, V, 83, &brevia);
+    imprimere("    CXX: 600 quadra %ld ms, brevia %u\n", (longus)summa,
+        brevia);
+    CREDO_VERUM(summa >= 9550 && summa <= 10150);
+
+    CREDO_GRADUS("quadra longa: nihil praeter ea, nulla turba");
+    horologium_ludi_incipere(&h, ZEPHYRUM);
+    summa = _simulare(&h, C, XXV, ZEPHYRUM, &brevia);
+    CREDO_VERUM(summa == 2500);
+    CREDO_AEQUALIS_I32(brevia, ZEPHYRUM);
+
+    CREDO_GRADUS("post ea quadrum unum ad summum propius venit");
+    summa = _simulare(&h, C, II, ZEPHYRUM, &brevia);
+    CREDO_VERUM(brevia <= I);
+    CREDO_VERUM(summa >= 1550 && summa <= 1600);
+
+    CREDO_GRADUS("machina dormivit: quadrum unum, deinde mora plena");
+    _hora += (s64)M * 3600;
+    CREDO_VERUM(horologium_ludi_mora(&h) == ZEPHYRUM);
+    CREDO_VERUM(horologium_ludi_quadrum(&h, &ms));
+    CREDO_VERUM(ms >= (s64)M * 3600);
+    CREDO_VERUM(horologium_ludi_mora(&h) == XVI);
+    CREDO_FALSUM(horologium_ludi_quadrum(&h, &ms));
 }
 
 interior vacuum
@@ -286,6 +372,8 @@ _sectio_tarda (
 
 hic_manens constans CredoSectio SECTIONES[] = {
     { "verum", _sectio_verum, _horam_reponere, NIHIL, NIHIL, NIHIL },
+    { "schirma", _sectio_schirma, _horam_reponere, NIHIL, NIHIL,
+        NIHIL },
     { "fixum", _sectio_fixum, _horam_reponere, NIHIL, NIHIL, NIHIL },
     { "fictum", _sectio_fictum, _horam_reponere, NIHIL, NIHIL, NIHIL },
     { "census", _sectio_census, _horam_reponere, NIHIL, NIHIL, NIHIL },
