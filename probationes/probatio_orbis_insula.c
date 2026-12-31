@@ -7,6 +7,7 @@
 #include "orbis_insula.h"
 #include "piscina.h"
 #include <stdio.h>
+#include <string.h>
 
 #define LATUS_INSULAE   DXII
 #define LATUS_FENESTRAE 576
@@ -206,6 +207,29 @@ _sectio_ordo (
     }
 }
 
+/* campi omnes octeto per octetum */
+interior b32
+_insulae_pares (
+    constans OrbisInsula* a,
+    constans OrbisInsula* b,
+                     s32  cellae)
+{
+    memoriae_index n = (memoriae_index)cellae * magnitudo(s32);
+
+    redde memcmp(a->altitudo, b->altitudo, n) == ZEPHYRUM
+        && memcmp(a->summum, b->summum, n) == ZEPHYRUM
+        && memcmp(a->granum, b->granum, n) == ZEPHYRUM
+        && memcmp(a->tofus, b->tofus, n) == ZEPHYRUM
+        && memcmp(a->tectum, b->tectum, n) == ZEPHYRUM
+        && memcmp(a->fauces, b->fauces, n) == ZEPHYRUM
+        && memcmp(a->costa, b->costa, n) == ZEPHYRUM
+        && memcmp(a->confinium_schisti, b->confinium_schisti, n)
+            == ZEPHYRUM
+        && memcmp(a->confinium_tofi, b->confinium_tofi, n) == ZEPHYRUM
+        && memcmp(a->saxum, b->saxum, (memoriae_index)cellae)
+            == ZEPHYRUM;
+}
+
 interior vacuum
 _sectio_constantia (
     CredoContextus* c)
@@ -233,6 +257,20 @@ _sectio_constantia (
     CREDO_VERUM(_digestum(a->tofus, PARVA * PARVA) == AUREUS_TOFI);
     CREDO_VERUM(_digestum(a->confinium_schisti, PARVA * PARVA)
         == AUREUS_SCHISTI);
+    CREDO_GRADUS("operarii quotlibet: insula ad bitum eadem");
+    {
+        hic_manens constans s32 OPERARII[V] = { 1, 2, 3, 7, -1 };
+                            i32 k;
+
+        per (k = ZEPHYRUM; k < V; k++)
+        {
+            OrbisInsula* e = orbis_insulam_ab_operariis_creare(
+                c->piscina, &m, PARVA, OPERARII[k]);
+
+            CREDO_NECESSE(e != NIHIL);
+            CREDO_VERUM(_insulae_pares(a, e, PARVA * PARVA));
+        }
+    }
     CREDO_GRADUS("argumenta mala: NIHIL");
     CREDO_NIHIL(orbis_insulam_creare(NIHIL, &m, PARVA));
     CREDO_NIHIL(orbis_insulam_creare(c->piscina, NIHIL, PARVA));
