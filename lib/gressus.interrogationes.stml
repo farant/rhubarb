@@ -9,7 +9,7 @@
       and its feet stay put.</responsum>
   </interrogatio>
 
-  <interrogatio genus="quando">
+  <interrogatio genus="quid">
     <quaestio! (>when does the walk turn into a run?
     <responsum symbolum="gressum_parare">By the Froude number, speed squared
       over gravity times leg length, as in animals: around 0.5. So short

@@ -25,13 +25,15 @@ the layers below it, never one above.
    everything. Each has only what it needs itself.
 
 Each header starts with its purpose and, for most modules, a block
-called `USUS` with a longer example. Four small programs show whole
+called `USUS` with a longer example. Five small programs show whole
 games without the walker:
 
 - `tools/iactator.c`: a character, its controls and camera, and throwing.
 - `tools/vulcanus.c`: terrain on its own height function, with its own lake
   and its own list of plants.
 - `tools/tempestas.c`: sky, weather, light and ambient sound.
+- `tools/scansor.c`: climbing a cliff and a house by holds found in the
+  shapes.
 - `probationes/probatio_statua_locatae.c`, section `pictura`: the
   smallest drawing of a scene.
 
@@ -347,8 +349,10 @@ Vines with leaves, flowers and berries that fill any shape and never overlap. Th
 | Module | What it is for | Start with |
 |---|---|---|
 | `pampinus` | The vines as lines only, one thing in each cell. | `pampinus_facere(piscina, rete, &mores)` |
-| `pampinus_charta` | Draws them in ink on a `charta`. | `pampinum_in_charta_ducere(c, pampinus, &mores, x, y)` |
+| `pampinus_charta` | Draws them in ink on a `charta`. On stone, `lapis_faciem_caelare` cuts the same lines. | `pampinum_in_charta_ducere(c, pampinus, &mores, x, y)` |
 | `pampinus_ora` | The border of a square sheet, made once and drawn into any window of it. | `pampinus_oram_facere(piscina, &mores, NIHIL)` |
+
+`tools/pampinus.c` makes three example pictures: `pampinus ora` (a border around a finished map), `pampinus littera` (the initial of Psalm 1) and `pampinus lapis` (a carved stone).
 
 ### `muri`
 
@@ -462,6 +466,7 @@ it full).
 | `lapis_facies` | The face of the stone as pixels: moss, grooves, glow. | `lapis_faciem_creare(piscina, semen)` |
 | `lapis_statua` | The stone as models in a scene, and which character unit is under the mouse. | `lapis_statuam_creare(&l, piscina, facies, semen)` |
 | `lapis_ludus` | The course of play: moss, watching, tracing, learned. Reports events for sound and sparks. | `lapis_ludum_incipere(&l, facies, runa)` |
+| `lapis_pampinus` | Vines carved around the letter, on a share of the letters; the same letter always has the same vines. The share is one number, `pars`; in the walker it is the setting `stelae.pampini`, 0.25 by default. The work for a new letter is spread over three frames. | `lapis_pampinum_ligare(&o, facies)`, `o.pars = 0.25f`, then `lapis_pampinum_curare(&o)` every frame |
 | `lapis_scaena` | One stone in play in a scene, at any place: light in the strokes, sparks, sounds, the rising syllable. | `lapis_scaenam_incipere(&s, runa, FALSUM, origo)` |
 | `lapis_natura` | Grass, trees, rocks and clods around the stones, and their light. | `natura_locare(index, &forma, x, y, z, angulus, scala)` |
 | `tituli_schirmi` | Smooth text labels over the picture, with a dark band behind them. | `titulum_schirmi_parare(&tituli, &t, "ka", px)` |
@@ -483,10 +488,11 @@ The player figures made by us, and the way their limbs bend.
 | Module | What it is for | Start with |
 |---|---|---|
 | `heros` | The joints of a player figure; takes off cap, pack or stick. | `heros_partes_celare(matrices, HEROS_PARS_SARCINA)` |
+| `heros_cunicula` | The rabbit seamstress. | `heros_cunicula(piscina)` |
 | `heros_formae` | Tubes, cloth, buttons and raised stars from which player figures are made. | `heros_lineas(f, articulus, genus, x, lineae, n, latera, 0.0f, NIHIL)` |
 | `heros_fungus` | The mushroom traveller. | `heros_fungus(piscina)` |
 | `heros_motus` | Every animation the walker and the dungeon ask for. | `heros_motus_addere(statua, piscina)` |
-| `heros_pannus` | The lower half of the raccoon's, fox's and mushroom's jacket as cloth: which joints and limb sizes. | `heros_pannus_creare(piscina, statua, tituli)` |
+| `heros_pannus` | The loose clothes of the player's figures as cloth (the raccoon's, fox's and mushroom's jacket, the rabbit's long skirt): which joints and limb sizes. | `heros_pannus_creare(piscina, statua, tituli)` |
 | `heros_plagula` | Hands our own figures to the games as if they were model files. | `heros_plagula("statuae/fox-remade.glb", piscina)` |
 | `heros_procyon` | The raccoon wizard. | `heros_procyon(piscina)` |
 | `heros_vulpes` | The fox tinkerer. | `heros_vulpes(piscina)` |
@@ -1107,6 +1113,17 @@ the platformer `saltator` and the platforming floors of the dungeon in
 | `saltator_acta` | Records and replays the player's input and the edits. | `saltator_acta_addere(acta, &voluntas)` |
 | `saltator_oculus` | The camera that follows from the side. | `saltator_oculus_gradi(&oculus, &mores, &lusor, sinister, dexter, dimidium, dt)` |
 
+### `scansio`
+
+Climbing with hands and feet on real places. `bin/scansor` shows it alone;
+in the walker it is the option `-scansio 1` (`ambulator_scansio`).
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `scansio` | A body that climbs, leaps, hangs and pulls itself up between holds. | `scansor_gradi(&s, &iussa, dt)` |
+| `scansio_ansae` | Finds ledges and sills to hold in any model. | `scansio_facies_struere(statua, liberae, piscina)` |
+| `scansor_figura` | Puts any of our characters on the climber, with sizes read from its own joints. | `scansor_figuram_legere(&f, statua, tituli, piscina)` |
+
 ### `superficies`
 
 | Module | What it is for | Start with |
@@ -1235,6 +1252,7 @@ The walker itself.
 | `ambulator_visor_pictura` | Draws those shots, their sparks, the crosshair, the ammunition and the held weapon. | `ambulator_visor_signum_pingere(&v, md, x, y, w, h)` |
 | `ambulator_aliger` | The flying machine in the walker: generated ground, the model, sounds. | `ambulator_aligerum_vocare(&a, &lusor)`, `ambulator_aligerum_agere(&a, &lusor)`, `ambulator_aligerum_curare(&a, &lusor, &mores, dt)` |
 | `ambulator_unda` | Earth surfing in the walker: ground kind, dust, sounds, slimes thrown aside, B to get off. | `ambulator_undam_curare(&a, &lusor, &q)` |
+| `ambulator_scansio` | The player climbs houses, castles and cliffs: jump, keep the button held, push towards the wall. | `ambulator_scansionem_curare(&s, &lusor, dt)`, `ambulator_scansionis_personam(&s, &lusor, ms, &l)` |
 | `ambulator_pedes` | The player's feet on the walker's ground, slopes and stairs; never changes how the player moves. | `ambulator_pedes_aptare(p, &corpus, solum, tituli, ms, &l)` |
 | `ambulator_vicani` | Puts villagers into the hill town of the walker (20 with -oppidum 1; -vicani 0 for none). | `ambulator_vicanos_parare(&v, piscina, &locus, munia, semen, 20)` |
 | `ambulator_vallis` | Makes the big granite shapes of the test valley, several at once, and places them. | `ambulator_vallem_gignere(&locus, -1, piscina, NIHIL, NIHIL)` |

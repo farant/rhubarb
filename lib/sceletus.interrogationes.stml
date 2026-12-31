@@ -16,7 +16,7 @@
       the smallest and largest value of every measure in degrees.</responsum>
   </interrogatio>
 
-  <interrogatio genus="quare">
+  <interrogatio genus="cur">
     <quaestio! (>why are the angles measured from joint positions and not read from the rotations of the nodes?
     <responsum symbolum="sceletus_habitum_metiri">A shin can be twisted
       about its own length without anyone seeing it, and every model

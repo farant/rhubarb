@@ -10,4 +10,15 @@
       pannus_lusoris_vestire.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I give a figure a long closed skirt of cloth?
+    <responsum symbolum="PannusStatuaForma heros_cunicula">As
+      heros_cunicula does: four panels of a quarter turn each on the
+      joints stola_ant, lacinia_sin, stola_post and lacinia_dex, with
+      common points at the seams, which the net sews together. Set
+      `humi` so that the hem rests on the ground when the figure
+      crouches, and keep `recessus` small so that the skirt stays
+      full. It does not need to collide with itself.</responsum>
+  </interrogatio>
+
 </interrogationes>

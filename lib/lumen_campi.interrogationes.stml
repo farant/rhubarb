@@ -10,7 +10,7 @@
       light alone and builds nothing.</responsum>
   </interrogatio>
 
-  <interrogatio genus="quare">
+  <interrogatio genus="cur">
     <quaestio! (>why are there two bounced light grids outdoors?
     <responsum symbolum="CALESCENTIA" via="lib/lumen_campi.c">The box
       travels with the player in steps of four units. The new box warms

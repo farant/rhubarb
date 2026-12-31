@@ -52,6 +52,9 @@
 #define MUNDUS_OCULI_SUPRA_AQUAM       1.0f
 /* propius scopo oculus non trahitur: tunc tollitur */
 #define MUNDUS_OCULI_DISTANTIA_MINIMA  2.0f
+/* corpus SCANDENS muro haeret: initium lineae usque ad hanc distantiam
+ * impeditum esse potest et neglegitur (saxum supra caput prominens) */
+#define MUNDUS_OCULI_SCANDENTIS        2.0f
 /* gradus quo linea a scopo ad oculum probatur (unitates) */
 #define MUNDUS_OCULI_GRADUS            0.25f
 /* bisectiones inter punctum liberum ultimum et impeditum primum:
@@ -118,6 +121,10 @@ mundus_oculi_gyrus_post (
  * est, et visus solus attollitur: scopus per imum picturae exit.
  * Visus continuus est et ad -MAXIMAM semper pervenit, etiam ubi
  * clivus oculum sustulit et deorsum direxit.
+ *
+ * SCANDENTIS (corpus.scandit) linea ab aere primo intra
+ * MUNDUS_OCULI_SCANDENTIS incipit: aliter saxum prominens oculum in
+ * corpus ipsum traheret.
  *
  * UMERUS: scopus tantum ad dextram oculi transfertur quantum liberum
  * est; 0 (ordinarium): in corpore ipso.

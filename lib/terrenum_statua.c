@@ -1126,6 +1126,8 @@ _statuam_struere (
             && k != ACERVUS_RUPES;
         m->translucida = k >= ACERVUS_FLOS_ALBUS
             && k <= ACERVUS_FLOS_CAULIS;
+        /* flores ex puteo cum solo et ex foco castrorum exciduntur */
+        m->perforabilis = m->translucida;
         si (k >= ACERVUS_LONGE)
         {
             constans TerrenumArborLonginqua* g
