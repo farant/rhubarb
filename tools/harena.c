@@ -1839,7 +1839,8 @@ _statum_scribere (
        constans PugnaAthleta* a      = &p->athletae[ZEPHYRUM];
                          i32  albus  = RGB(CCL, CCL, CCXL);
                    character  textus[C];
-                         b32  duo = p->athletarum > I;
+                         b32  duo = p->athletarum > I
+                             && !harena_descensus_commilito_adest(d);
 
     per (k = ZEPHYRUM; k < p->athletarum; k++)
     {
@@ -1910,7 +1911,8 @@ _statum_scribere (
     si (a->series > I && !cursus->tabella_patet)
     {
         sprintf(textus, "%u hits", a->series);
-        harena_scriptura_linea(s, duo ? XXVIII : XVIII, FALSUM,
+        harena_scriptura_linea(s, p->athletarum > I ? XXVIII : XVIII,
+            FALSUM,
             RGB(CCLV, CCXX, CXX), textus);
     }
     si (cursus->tabella_patet)
@@ -2307,6 +2309,7 @@ _pingere (
     Cursus* cursus,
        f32  pars)
 {
+            i32 personae[PUGNA_ATHLETAE];
             s64 initium = (s64)fenestra_tempus_ms();
             s64 capturae;
             s64 praesentatio;
@@ -2328,6 +2331,9 @@ _pingere (
     }
     pictrix_magnitudo(cursus->fenestra.pro.pictrix, &latitudo,
         &altitudo);
+    personae[ZEPHYRUM]  = cursus->persona[ZEPHYRUM];
+    personae[I]         = harena_descensus_persona(&cursus->descensus,
+        I, cursus->persona[I]);
     si (cursus->in_hypogeo)
     {
         harena_descensus_oculus(&cursus->descensus_pictura, pars);
@@ -2335,7 +2341,7 @@ _pingere (
     si (!harena_pictura_pingere(cursus->pictura,
         cursus->fenestra.pro.index, cursus->fenestra.pro.sp,
         &cursus->pugna, &cursus->prior, &cursus->mores, &visus,
-        cursus->persona, pars, latitudo, altitudo))
+        personae, pars, latitudo, altitudo))
     {
         cursus->fractum = VERUM;
     }
@@ -2641,7 +2647,8 @@ _descensum_agere (
             : 0.0f);
     si (!a_latere && !harena_descensus_oculo_alio(d))
     {
-        harena_recessum_curare(&cursus->recessus, &cursus->pugna);
+        harena_recessum_curare(&cursus->recessus, &cursus->pugna,
+            !harena_descensus_commilito_adest(d));
     }
     si (eventus == HARENA_DESCENSUS_FRACTUS)
     {
@@ -2807,8 +2814,10 @@ _gradum_agere (
         cursus->descensus.ictus.lusores[k].modi
             = cursus->artes.nodi[ARTES_ICTUS(k)];
         cursus->pugna.athletae[k].portata
-            = cursus->visus.portata[cursus->persona[k]];
+            = cursus->visus.portata[harena_descensus_persona(
+            &cursus->descensus, k, cursus->persona[k])];
     }
+    cursus->descensus.persona = cursus->persona[ZEPHYRUM];
     cursus->prior = cursus->pugna;
     si (cursus->in_hypogeo)
     {
@@ -2837,7 +2846,8 @@ _gradum_agere (
         gigantes_gradi(&cursus->gigantes, &cursus->pugna,
             &cursus->mores, _mores_gigantis(cursus), voluntates,
             PUGNA_DT);
-        harena_recessum_curare(&cursus->recessus, &cursus->pugna);
+        harena_recessum_curare(&cursus->recessus, &cursus->pugna,
+            VERUM);
     }
     alioquin si (cursus->in_insidiis)
     {
@@ -3539,6 +3549,8 @@ _ludere (
         {
             cursus->fractum = VERUM;
         }
+        cursus->descensus.persona    = cursus->persona[ZEPHYRUM];
+        cursus->descensus.personarum = PERSONAE_LUDI;
     }
     si (   !cursus->pictura || !cursus->scriptura || cursus->fractum)
     {
@@ -3628,6 +3640,19 @@ _ludere (
             cursus->insidiae.occisae, cursus->insidiae.optima,
             pugna_vivae(&cursus->pugna),
             harena_insidiae_signatura(&cursus->insidiae));
+    }
+    si (cursus->descensus.in_bello && cursus->descensus.bellum->altum)
+    {
+        constans HarenaBellum* b = cursus->descensus.bellum;
+
+        imprimere("harena: bellum altum %d duces victi %u missi %u"
+            " commilito %s genus %u artes %05x %05x %05x\n",
+            b->profunditas, b->victi, b->missi,
+            persona_ludi(b->commilito.persona)->titulus,
+            (i32)b->commilito.genus,
+            b->commilito.artes[COMMILITO_GLANS],
+            b->commilito.artes[COMMILITO_ARCUS],
+            b->commilito.artes[COMMILITO_ICTUS]);
     }
     si (cursus->pugna.athletarum > I)
     {

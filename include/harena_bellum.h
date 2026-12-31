@@ -9,8 +9,14 @@
  *   III. repagulum cadit, ad SCALAM in fine altero it.
  * Turris dormiens expergiscitur cum lusor adit.
  *
+ * BELLUM ALTUM (harena_bellum_altum_facere; sola infra primum): pro
+ * signo DUCES vincendi sunt, gigantes et truces minores qui singuli aut
+ * bini per tramites veniunt. Decimo victo repagulum cadit. Cum lusore
+ * uno COMMILITO pugnat (commilito.h), athleta I: persona alia, artes ex
+ * semine. Cursus perditur cum ambo iacent.
+ *
  * Instrumenta ludum nesciunt: trames.h, caterva.h, turres.h,
- * propositum.h. Hic: quomodo coeant.
+ * propositum.h, commilito.h. Hic: quomodo coeant.
  *
  * POTENTIAE lusoris (glandes, elementa, comites) modulos suos habent
  * qui HarenaHypogeum legunt: 'facies' eis solum sine cubiculis est.
@@ -26,16 +32,22 @@
 #include "latina.h"
 #include "caterva.h"
 #include "collisio.h"
+#include "commilito.h"
+#include "gigas.h"
+#include "gigas_mores.h"
 #include "harena_bellum_campus.h"
 #include "harena_hypogeum.h"
 #include "propositum.h"
 #include "pugna.h"
 #include "pugna_mores.h"
+#include "sors.h"
 #include "turres.h"
 
 #define HARENA_BELLI_CAPSAE   XXXII
 #define HARENA_BELLI_FINIS    XXX      /* gradus in scala */
 #define HARENA_BELLI_SECUNDAE 30.0f    /* signum defendendum */
+#define HARENA_BELLI_DUCES    II       /* simul in campo */
+#define HARENA_BELLI_VINCENDI X        /* duces, ut repagulum cadat */
 
 nomen structura {
                    s32 profunditas;
@@ -54,6 +66,22 @@ nomen structura {
                    f32 levatio;        /* secundae: socius levatur */
                    s32 nummi;          /* hic capti: vocans numerat et
                                         * coercet (flumen sine fine) */
+                   b32 altum;          /* duces, non signum */
+                 Gigas duces[HARENA_BELLI_DUCES];
+                   i32 ducum_tramites[HARENA_BELLI_DUCES];
+                   f32 ducum_spatia[HARENA_BELLI_DUCES];  /* a lusore
+                                        * primo */
+                   f32 cadavera[HARENA_BELLI_DUCES];  /* secundae */
+            GigasMores ducum_mores[II];               /* per GigasGenus */
+                   b32 truces_licent;
+                  Sors sors;
+                   f32 ducis_mora;     /* usque ad proximum */
+                   i32 missi;
+                   i32 victi;
+                   i32 victus;         /* hoc gradu: locus ducis + I */
+             Commilito commilito;
+                   b32 commilitonem_habet;  /* etiam si socius locum
+                                             * eius tenet */
          CollisioCapsa capsae[HARENA_BELLI_CAPSAE];
                    i32 capsarum;
                    i32 repaguli_capsa;
@@ -77,6 +105,47 @@ harena_bellum_incipere (
                     i64  semen,
                     s32  profunditas);
 
+/* infra primum solum belli */
+b32
+harena_bellum_altum_est (
+    s32 profunditas);
+
+/* post harena_bellum_incipere: duces pro signo. @truces NIHIL: gigantes
+ * lapidei soli */
+vacuum
+harena_bellum_altum_facere (
+           HarenaBellum* b,
+    constans GigasMores* lapidei,
+    constans GigasMores* truces);
+
+/* commilito athleta I fit, nisi iam duo sunt; persona non @vetita */
+vacuum
+harena_bellum_commilitonem_vocare (
+           HarenaBellum* b,
+                  Pugna* pugna,
+    constans PugnaMores* mores,
+                    i32  personarum,
+                    i32  vetita);
+
+/* quid commilito hoc gradu velit; ictus ducum vitat */
+vacuum
+harena_bellum_commilito_velle (
+      HarenaBellum* b,
+    constans Pugna* pugna,
+     PugnaVoluntas* voluntas,
+    IactusVoluntas* iactus);
+
+constans GigasMores*
+harena_bellum_ducis_mores (
+    constans HarenaBellum* b,
+                      i32  index);
+
+/* tam prope lusorem primum ut sonet et vita eius monstretur */
+b32
+harena_bellum_dux_auditur (
+    constans HarenaBellum* b,
+                      i32  index);
+
 /* gradus unus, pugna inclusa; missilia lusoris vocantis sunt */
 vacuum
 harena_bellum_gradi (
@@ -89,7 +158,8 @@ b32
 harena_bellum_peractum (
     constans HarenaBellum* b);
 
-/* post PUGNA_PERDITA: in castris, aut in area si signum peractum est */
+/* post PUGNA_PERDITA: in castris, aut in area si signum peractum est;
+ * duces qui stabant abeunt, victi numerantur */
 vacuum
 harena_bellum_resurgere (
            HarenaBellum* b,

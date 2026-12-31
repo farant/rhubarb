@@ -162,6 +162,7 @@ structura HarenaPictura {
                   f32  focus_x;
                   f32  focus_z;
                   f32  focus_pars;         /* 0: nullus */
+                  b32  primum_sequitur;
         HarenaLocator  locator;            /* NIHIL: conclave */
                vacuum* locatoris_datum;
     HarenaIlluminator  illuminator;
@@ -1106,13 +1107,14 @@ _metam_oculi (
     f32 medium_x  = 0.0f;
     f32 medium_z  = 0.0f;
     f32 altum     = 0.0f;
+    i32 numerus   = p->primum_sequitur ? I : pugna->athletarum;
     i32 k;
 
-    per (k = ZEPHYRUM; k < pugna->athletarum; k++)
+    per (k = ZEPHYRUM; k < numerus; k++)
     {
-        medium_x  += pugna->athletae[k].x / (f32)pugna->athletarum;
-        medium_z  += pugna->athletae[k].z / (f32)pugna->athletarum;
-        altum     += pugna->athletae[k].y / (f32)pugna->athletarum;
+        medium_x  += pugna->athletae[k].x / (f32)numerus;
+        medium_z  += pugna->athletae[k].z / (f32)numerus;
+        altum     += pugna->athletae[k].y / (f32)numerus;
     }
     si (altum > ALTITUDO_SPECTATA)
     {
@@ -1129,6 +1131,14 @@ _metam_oculi (
     *z = medium_z * mores->oculi_sequela;
     *x += (p->focus_x - *x) * p->focus_pars;
     *z += (p->focus_z - *z) * p->focus_pars;
+}
+
+vacuum
+harena_picturam_primum_sequi (
+    HarenaPictura* p,
+              b32  solum)
+{
+    p->primum_sequitur = solum;
 }
 
 vacuum
