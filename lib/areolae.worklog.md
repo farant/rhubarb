@@ -38,3 +38,13 @@ Written from the description on that page; no code was copied (the page names no
 - Carving one letter: 14 ms at first, 7 ms now (mini): cells 3.7, vines 0.8, grooves 2.6. It happens
   once per vine letter on the game thread. If the vines go on by default, split it over two frames.
 - A single loose petal is intended (`PAMPINUS_LAPSUM`): it fills a cell that no stem touches.
+
+## 2026-12-31: on by default, spread over frames
+
+Fran: about one letter in four to start with, perhaps more after seeing it in the game. The one number
+is `m.pampini` in `stelae_mores_ordinarii` (setting `stelae.pampini`, also in the settings page). The
+extra `additamenta/lapides_pampinei.stml` is gone.
+
+The first carving of a letter is now three calls of `lapis_pampinum_curare` (cells, vines, grooves), one
+per frame; the finished lines are kept, so a letter set again is carved at once (about 2.6 ms). The vines
+arrive under the moss, two frames after the letter.

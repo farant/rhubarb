@@ -321,24 +321,6 @@ Vines with leaves, flowers and berries that fill any shape and never overlap. Th
 | Module | What it is for | Start with |
 |---|---|---|
 | `pampinus` | The vines as lines only, one thing in each cell. | `pampinus_facere(piscina, rete, &mores)` |
-| `pampinus_charta` | Draws them in ink on a `charta`. | `pampinum_in_charta_ducere(c, pampinus, &mores, x, y)` |
-| `pampinus_ora` | The border of a square sheet, made once and drawn into any window of it. | `pampinus_oram_facere(piscina, &mores, NIHIL)` |
-
-### `areolae`
-
-Divides any outline, holes included, into evenly sized cells that share their borders. It draws nothing and does not know what the cells are for: vines use the borders for stems, and a village could use them for lanes and plots.
-
-| Module | What it is for | Start with |
-|---|---|---|
-| `areolae` | Evenly spread points, the cell around each point, and one net of corners and borders. Some cells can be made larger. | `areolae_ambitum_addere(forma, puncta, n, AREOLAE_ADDIT)`, then `areolae_facere(piscina, forma, &mores)` |
-
-### `pampinus`
-
-Vines with leaves, flowers and berries that fill any shape and never overlap. The method follows Lingdong Huang's description of [Non-overlapping floral patterns](https://www.media.mit.edu/projects/non-overlapping-floral-patterns/overview/) (MIT Media Lab); the code is our own.
-
-| Module | What it is for | Start with |
-|---|---|---|
-| `pampinus` | The vines as lines only, one thing in each cell. | `pampinus_facere(piscina, rete, &mores)` |
 | `pampinus_charta` | Draws them in ink on a `charta`. On stone, `lapis_faciem_caelare` cuts the same lines. | `pampinum_in_charta_ducere(c, pampinus, &mores, x, y)` |
 | `pampinus_ora` | The border of a square sheet, made once and drawn into any window of it. | `pampinus_oram_facere(piscina, &mores, NIHIL)` |
 
@@ -456,7 +438,7 @@ it full).
 | `lapis_facies` | The face of the stone as pixels: moss, grooves, glow. | `lapis_faciem_creare(piscina, semen)` |
 | `lapis_statua` | The stone as models in a scene, and which character unit is under the mouse. | `lapis_statuam_creare(&l, piscina, facies, semen)` |
 | `lapis_ludus` | The course of play: moss, watching, tracing, learned. Reports events for sound and sparks. | `lapis_ludum_incipere(&l, facies, runa)` |
-| `lapis_pampinus` | Vines carved around the letter, on a share of the letters; the same letter always has the same vines. Off until `pars` is above 0 (in the walker: the setting `stelae.pampini`). | `lapis_pampinum_ligare(&o, facies)`, then `o.pars = 0.25f` |
+| `lapis_pampinus` | Vines carved around the letter, on a share of the letters; the same letter always has the same vines. The share is one number, `pars`; in the walker it is the setting `stelae.pampini`, 0.25 by default. The work for a new letter is spread over three frames. | `lapis_pampinum_ligare(&o, facies)`, `o.pars = 0.25f`, then `lapis_pampinum_curare(&o)` every frame |
 | `lapis_scaena` | One stone in play in a scene, at any place: light in the strokes, sparks, sounds, the rising syllable. | `lapis_scaenam_incipere(&s, runa, FALSUM, origo)` |
 | `lapis_natura` | Grass, trees, rocks and clods around the stones, and their light. | `natura_locare(index, &forma, x, y, z, angulus, scala)` |
 | `tituli_schirmi` | Smooth text labels over the picture, with a dark band behind them. | `titulum_schirmi_parare(&tituli, &t, "ka", px)` |

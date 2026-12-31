@@ -264,7 +264,6 @@ ambulator_stelas_machinae_ligare (
     si (bona)
     {
         (vacuum)lapis_pampinum_ligare(&a->pampinus, a->lapis.facies);
-        a->pampinus.pars = a->index.mores.pampini;
     }
     a->pingitur = bona;
     si (!bona)
@@ -446,6 +445,10 @@ _facies_fabricare (
     }
     si (a->fabricanda < KANA_SIGNA)
     {
+        si (!lapis_pampinum_curare(&a->pampinus))
+        {
+            redde;
+        }
         si (lapis_faciem_renovare(a->lapis.facies, TEGULAE_PER_QUADRUM,
             mutatae) < TEGULAE_PER_QUADRUM)
         {
@@ -462,7 +465,6 @@ _facies_fabricare (
             && !a->facies[p->nota.signum].parata
             && _distantia(a, &p->stela) < FACIES_ANTE)
         {
-            a->pampinus.pars = a->index.mores.pampini;
             lapis_faciei_perficere(a->lapis.facies, ductus_invenire(
                 stelae_runa_signi(p->nota.signum)));
             a->fabricanda = p->nota.signum;
@@ -845,6 +847,7 @@ ambulator_stelae_agere (
     a->mundi      += secundae;
     a->persona_x  = x;
     a->persona_z  = z;
+    a->pampinus.pars = a->index.mores.pampini;
     si (a->modus == AMBULATOR_STELAE_QUIES)
     {
         _notas_renovare(a, notae);
@@ -864,6 +867,8 @@ ambulator_stelae_agere (
         }
         redde exitus;
     }
+    /* sub musco: antequam manus quidquam detegit */
+    (vacuum)lapis_pampinum_curare(&a->pampinus);
     si (a->modus == AMBULATOR_STELAE_LUDITUR)
     {
         LapisLudus* l = &a->lapis.ludus;

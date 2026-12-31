@@ -114,33 +114,29 @@ _pampinum_incidere (
     }
 }
 
-b32
-lapis_pampinum_caelare (
+/* areolae faciei extra tractus litterae */
+interior Areolae*
+_rete_facere (
                   Piscina* piscina,
-              LapisFacies* facies,
    constans DuctusLittera* littera,
                       i64  semen)
 {
     hic_manens constans f64 FACIES[VIII] = {
         1.5, 2.5, 107.5, 2.5, 107.5, 108.5, 1.5, 108.5
     };
-     AreolaeForma* forma = areolae_formam_creare(piscina);
-     AreolaeMores  mores;
-    PampinusMores  vitis;
-          Areolae* rete;
-         Pampinus* p;
-              f64  q[(PUNCTA_TRACTUS + VI) * IV];
-              i32  k;
+    AreolaeForma* forma = areolae_formam_creare(piscina);
+    AreolaeMores  mores;
+             f64  q[(PUNCTA_TRACTUS + VI) * IV];
+             i32  k;
 
-    si (   !forma || !areolae_ambitum_addere(forma, FACIES, IV,
+    si (!forma || !areolae_ambitum_addere(forma, FACIES, IV,
         AREOLAE_ADDIT))
     {
-        redde FALSUM;
+        redde NIHIL;
     }
     per (k = ZEPHYRUM; k < littera->numerus; k++)
     {
-        constans DuctusTractus* t = &ductus_tractus[littera->primus
-            + k];
+        constans DuctusTractus* t = &ductus_tractus[littera->primus + k];
 
         si (t->numerus <= PUNCTA_TRACTUS)
         {
@@ -148,21 +144,38 @@ lapis_pampinum_caelare (
 
             si (!areolae_ambitum_addere(forma, q, n, AREOLAE_TOLLIT))
             {
-                redde FALSUM;
+                redde NIHIL;
             }
         }
     }
     mores         = areolae_mores_ordinarii(semen, AREOLAE_FACIEI);
     mores.graves  = GRAVES;
-    rete          = areolae_facere(piscina, forma, &mores);
-    si (!rete)
-    {
-        redde FALSUM;
-    }
-    vitis              = pampinus_mores_ordinarii(semen + I);
-    vitis.crassitudo   = CRASSITUDO;
-    vitis.intervallum  = INTERVALLUM;
-    p                  = pampinus_facere(piscina, rete, &vitis);
+    redde areolae_facere(piscina, forma, &mores);
+}
+
+interior Pampinus*
+_vites_facere (
+             Piscina* piscina,
+    constans Areolae* rete,
+                 i64  semen)
+{
+    PampinusMores mores = pampinus_mores_ordinarii(semen + I);
+
+    mores.crassitudo   = CRASSITUDO;
+    mores.intervallum  = INTERVALLUM;
+    redde pampinus_facere(piscina, rete, &mores);
+}
+
+b32
+lapis_pampinum_caelare (
+                  Piscina* piscina,
+              LapisFacies* facies,
+   constans DuctusLittera* littera,
+                      i64  semen)
+{
+     Areolae* rete = _rete_facere(piscina, littera, semen);
+    Pampinus* p    = rete ? _vites_facere(piscina, rete, semen) : NIHIL;
+
     si (!p)
     {
         redde FALSUM;
@@ -182,21 +195,110 @@ lapis_pampinus_litterae (
     redde (b32)(sors_f64(&s) < (f64)pars);
 }
 
+/* lineae solae, sine opere quo factae sunt */
+interior Pampinus*
+_vites_transcribere (
+              Piscina* piscina,
+    constans Pampinus* p)
+{
+    Pampinus* q = (Pampinus*)piscina_allocare_ordinatum(piscina,
+        magnitudo(Pampinus), VIII);
+         i32  k;
+
+    si (!q)
+    {
+        redde NIHIL;
+    }
+    *q         = *p;
+    q->lineae  = (PampinusLinea*)piscina_allocare_ordinatum(piscina,
+        (p->numerus + I) * magnitudo(PampinusLinea), VIII);
+    si (!q->lineae)
+    {
+        redde NIHIL;
+    }
+    per (k = ZEPHYRUM; k < p->numerus; k++)
+    {
+        memoriae_index moles = p->lineae[k].numerus * II * magnitudo(f64);
+
+        q->lineae[k]         = p->lineae[k];
+        q->lineae[k].puncta  = (f64*)piscina_allocare_ordinatum(piscina,
+            moles + magnitudo(f64), VIII);
+        si (!q->lineae[k].puncta)
+        {
+            redde NIHIL;
+        }
+        memcpy(q->lineae[k].puncta, p->lineae[k].puncta, moles);
+    }
+    redde q;
+}
+
+/* locus litterae inter servatas; RUNAE: nullus */
+interior i32
+_locus (
+    i32 runa)
+{
+    redde runa < LAPIS_PAMPINUS_RUNA_PRIMA
+        || runa - LAPIS_PAMPINUS_RUNA_PRIMA >= LAPIS_PAMPINUS_RUNAE
+        ? LAPIS_PAMPINUS_RUNAE : runa - LAPIS_PAMPINUS_RUNA_PRIMA;
+}
+
+/* littera nova: opus prioris, si quid manet, relinquitur */
 interior vacuum
 _ornare (
                     vacuum* datum,
                LapisFacies* facies,
     constans DuctusLittera* littera)
 {
-    LapisPampinus* o = (LapisPampinus*)datum;
+    LapisPampinus* o     = (LapisPampinus*)datum;
+              i32  locus = _locus(littera->runa);
 
-    si (!lapis_pampinus_litterae(littera->runa, o->pars))
+    o->gradus = ZEPHYRUM;
+    si (locus == LAPIS_PAMPINUS_RUNAE
+        || !lapis_pampinus_litterae(littera->runa, o->pars))
     {
         redde;
     }
-    piscina_vacare(o->piscina);
-    (vacuum)lapis_pampinum_caelare(o->piscina, facies, littera,
-        (i64)littera->runa + SEMEN);
+    si (o->vites[locus])
+    {
+        _pampinum_incidere(facies, o->vites[locus]);
+        redde;
+    }
+    o->littera  = littera;
+    o->gradus   = I;
+}
+
+b32
+lapis_pampinum_curare (
+    LapisPampinus* o)
+{
+    i32 locus;
+    i64 semen;
+
+    si (o->gradus == ZEPHYRUM)
+    {
+        redde VERUM;
+    }
+    locus  = _locus(o->littera->runa);
+    semen  = (i64)o->littera->runa + SEMEN;
+    si (o->gradus == I)
+    {
+        piscina_vacare(o->piscina);
+        o->rete    = _rete_facere(o->piscina, o->littera, semen);
+        o->gradus  = o->rete ? II : ZEPHYRUM;
+    }
+    alioquin si (o->gradus == II)
+    {
+        Pampinus* p = _vites_facere(o->piscina, o->rete, semen);
+
+        o->vites[locus]  = p ? _vites_transcribere(o->servata, p) : NIHIL;
+        o->gradus        = o->vites[locus] ? III : ZEPHYRUM;
+    }
+    alioquin
+    {
+        _pampinum_incidere(o->facies, o->vites[locus]);
+        o->gradus = ZEPHYRUM;
+    }
+    redde o->gradus == ZEPHYRUM;
 }
 
 b32
@@ -205,10 +307,13 @@ lapis_pampinum_ligare (
       LapisFacies* facies)
 {
     memset(o, ZEPHYRUM, magnitudo(*o));
-    o->piscina = piscina_generare_dynamicum("lapis.pampinus",
+    o->piscina  = piscina_generare_dynamicum("lapis.pampinus",
         (memoriae_index)CCLVI * MXXIV);
-    si (!o->piscina)
+    o->servata  = piscina_generare_dynamicum("lapis.pampinus.servata",
+        (memoriae_index)LXIV * MXXIV);
+    si (!o->piscina || !o->servata)
     {
+        lapis_pampinum_solvere(o);
         redde FALSUM;
     }
     o->facies = facies;
@@ -220,10 +325,17 @@ vacuum
 lapis_pampinum_solvere (
     LapisPampinus* o)
 {
-    si (o->piscina)
+    si (o->facies)
     {
         lapis_faciei_ornamentum_ponere(o->facies, NIHIL, NIHIL);
-        piscina_destruere(o->piscina);
-        o->piscina = NIHIL;
     }
+    si (o->piscina)
+    {
+        piscina_destruere(o->piscina);
+    }
+    si (o->servata)
+    {
+        piscina_destruere(o->servata);
+    }
+    memset(o, ZEPHYRUM, magnitudo(*o));
 }

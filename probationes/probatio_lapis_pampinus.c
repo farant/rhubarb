@@ -60,6 +60,21 @@ _mutata (
     redde n;
 }
 
+/* gradus usque ad finem operis */
+interior i32
+_gradus_omnes (
+    LapisPampinus* o)
+{
+    i32 n = ZEPHYRUM;
+
+    dum (o->gradus != ZEPHYRUM && n < X)
+    {
+        (vacuum)lapis_pampinum_curare(o);
+        n++;
+    }
+    redde n;
+}
+
 interior vacuum
 _sectio_facies (
     CredoContextus* c)
@@ -94,6 +109,7 @@ constans DuctusLittera* l = ductus_invenire(0x3044u);
 
     o.pars = 1.0f;
     lapis_faciei_perficere(f, l);
+    CREDO_AEQUALIS_I32(_gradus_omnes(&o), III);
     caelata = _pixela(p, f);
     CREDO_VERUM(_mutata(nuda, caelata) > AREA / XX);
     CREDO_VERUM(_mutata(nuda, caelata) < AREA / II);
@@ -132,9 +148,13 @@ constans DuctusLittera* l = ductus_invenire(0x3044u);
     }
     CREDO_AEQUALIS_I32(prope, ZEPHYRUM);
 
-    /* littera incepta, muscus tersus: vites adsunt; eaedem semper */
+    /* littera alia relicta in medio opere: vestigium nullum; vites
+     * iam factae statim adsunt, eaedem semper */
     lapis_faciei_perficere(f, ductus_invenire(0x3042u));
+    CREDO_FALSUM(lapis_pampinum_curare(&o));
     lapis_faciei_perficere(f, l);
+    CREDO_AEQUALIS_I32(_gradus_omnes(&o), ZEPHYRUM);
+    CREDO_VERUM(lapis_pampinum_curare(&o));
     iterum = _pixela(p, f);
     CREDO_AEQUALIS_I32(_mutata(caelata, iterum), ZEPHYRUM);
     lapis_pampinum_solvere(&o);

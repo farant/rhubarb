@@ -440,7 +440,7 @@ probare_mores (vacuum)
     StelaeIndex index;
     StelaeMores mores = stelae_mores_ordinarii();
 
-    CREDO_VERUM(mores.pampini <= 0.0f);
+    CREDO_VERUM(mores.pampini > 0.2f && mores.pampini < 0.3f);
     stelarum_indicem_incipere(&index, VII);
     stelae_mores_ponere(&index, &mores);
     index.cellae[ZEPHYRUM].lecta = VERUM;
