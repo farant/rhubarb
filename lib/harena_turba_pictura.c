@@ -202,7 +202,8 @@ _lucentia_struere (
     HarenaTurbaPictura* p)
 {
     hic_manens constans f32 LUMINUM[LUMINUM_FORMAE][III] = {
-        { 110.0f, 214.0f, 255.0f }, { 122.0f, 255.0f, 150.0f },
+        /* purpura, non caerulea: a limacibus distat */
+        { 190.0f, 84.0f, 255.0f }, { 122.0f, 255.0f, 150.0f },
         { 255.0f, 206.0f, 92.0f }
     };
     hic_manens constans f32 UNDAE[II][III] = {
