@@ -23,6 +23,8 @@
 # Servata hominis numquam tanguntur: servatum novum in -fructus. Mundus
 # ex rhubarb-assets legitur ($RHUBARB_ASSETS, aut iuxta arborem).
 #
+# Dux Anglicus: docs/robot-tour.md
+#
 # Exitus: 0 omnia bene | 1 statio fracta | 2 usus aut ambulator non
 #         currit
 set -u
@@ -125,7 +127,12 @@ if [ "$SCAENAE" -eq 1 ]; then
         echo "$titulus:"
         read -r -a OPTIONES <<< "$optiones"
         read -r plagula <<< "$plagula"
-        OPTIONES=(-passus 16 -machina -liber "${OPTIONES[@]}")
+        quadra="${quadra// /}"
+        d="$FRUCTUS/$titulus"
+        # finis: iter ipsum; -quadra tantum ne captura ultima finiat
+        OPTIONES=(-passus 16 -machina -liber "${OPTIONES[@]}"
+            -capturae "$quadra" -capturae-via "$d/quadrum"
+            -quadra 30000 -signatura "$d/signatura.txt")
         ludere "$titulus" "tools/itineraria/$plagula"
     done < <(tr -d '\r' < tools/itineraria/scaenae.txt)
     ITINERA=()
