@@ -83,7 +83,7 @@
     <familia titulus="musica" moduli="concentus cantor carmen carmina_infixum cantus comitatus acordum"
              descriptio="carmen scriptum in voces mixturae legitur"/>
     <familia titulus="moderamen"
-             moduli="moderamen moderamen_fictum moderamen_fons
+             moduli="moderamen moderamen_fictum itinerarium moderamen_fons
                      moderamen_fons_forma moderamen_fons_xinput moderamen_instrumentum
                      moderamen_frons moderamen_intentum moderamen_introitus moderamen_lusor
                      moderamen_sedes moderamen_stml moderamen_zona"/>
@@ -93,7 +93,7 @@
     <familia titulus="collisio" moduli="collisio"
              descriptio="capsae mobiles inter capsas: geometria sola"/>
     <familia titulus="opera" moduli="opifices commentarius commentarius_graphum commentarius_lectio commentarius_onus commentarius_pagina stamen auscultator captura passus_fixus
-                     horologium_ludi acta_ludi rogationes insomnia"/>
+                     horologium_ludi acta_ludi rogationes insomnia signatura"/>
     <familia titulus="res" descriptio="ubi plagulae extra git sint, et index earum"
              moduli="bibliotheca_rerum bibliotheca_rerum_index"/>
   </stratum>
@@ -163,7 +163,7 @@
     <familia titulus="merces" utitur="pugna pedisequi"
              descriptio="nummi, taberna mercatoris, res emptae, praeda, asseclae qui sequuntur et pugnant; sine pictura"
              moduli="peculium praeda asseclae mercatura"/>
-    <familia titulus="possessiones" utitur="merces artes lapides_scripti charta" moduli="possessiones"
+    <familia titulus="possessiones" utitur="merces artes lapides_scripti charta" moduli="possessiones possessiones_discrimen"
              descriptio="quidquid lusor in omni parte ludi secum fert, et plagula eius"/>
     <familia titulus="iactus" moduli="iactus"
              descriptio="quid iactus faciat et quomodo modi eum mutent: numeri et regulae solae"/>
@@ -381,15 +381,16 @@
     <familia titulus="ambulator"
              descriptio="genitor_index et genitor_tabella: indices picti, per figuram applicationum, soli ambulatori"
              moduli="ambulator ambulator_lampyrides ambulator_antra ambulator_artes ambulator_asseclae ambulator_campana ambulator_castella ambulator_castra ambulator_conclave ambulator_constitutio ambulator_corvi ambulator_aves ambulator_dies ambulator_fumaria ambulator_lumina ambulator_silva
-                     ambulator_mundi ambulator_sedes ambulator_stelae
+                     ambulator_mundi ambulator_initium ambulator_sedes ambulator_stelae
                      ambulator_charta charta_insulae charta_visus charta_viva
                      ambulator_defectus ambulator_electio ambulator_electio_scaena
-                     ambulator_iussum ambulator_officina ambulator_rota ambulator_servata
+                     ambulator_iussum ambulator_officina ambulator_rota ambulator_servata ambulator_signatura
                      ambulator_gigas ambulator_hypogeum ambulator_pedes ambulator_pernox ambulator_pugna ambulator_scansio ambulator_unda ambulator_aliger ambulator_vallis ambulator_vicani ambulator_puteus ambulator_sermones
                      ambulator_pugna_pictura ambulator_pugna_sonus ambulator_praeda
                      ambulator_visor ambulator_visor_pictura
                      genitor_index genitor_tabella"
-             plagulae="tools/ambulator.c tools/charta.c"/>
+             plagulae="tools/ambulator.c tools/charta.c
+                       tools/servata_conferre.c"/>
     <familia titulus="mundi_vestigia"
              descriptio="friationes mundi generati, ut machinae comparentur"
              moduli="mundi_vestigia"

@@ -217,6 +217,8 @@ _in_creatione (
             frange;
         casus ELECTIO_ACTIO_SEPONERE:
         casus ELECTIO_ACTIO_HORTUS:
+        casus ELECTIO_ACTIO_MUNDUS:
+        casus ELECTIO_ACTIO_MUNDUS_PRIOR:
         casus ELECTIO_ACTIONES:
         ordinarius:
             frange;
@@ -302,6 +304,14 @@ _in_indice (
         casus ELECTIO_ACTIO_PROXIMA:
             redde e->pictura ? AMBULATOR_ELECTIO_PICTURAM_MUTAT
                 : AMBULATOR_ELECTIO_MANET;
+        casus ELECTIO_ACTIO_MUNDUS:
+        casus ELECTIO_ACTIO_MUNDUS_PRIOR:
+            si (e->mundorum > ZEPHYRUM)
+            {
+                e->mundus = (e->mundus + (actio == ELECTIO_ACTIO_MUNDUS
+                    ? I : e->mundorum - I)) % e->mundorum;
+            }
+            frange;
         casus ELECTIO_ACTIO_REDIRE:
         casus ELECTIO_ACTIONES:
         ordinarius:
@@ -436,7 +446,9 @@ ambulator_electio_curare (
         { HARENA_ACTIO_ITERUM, ELECTIO_ACTIO_ELIGERE },
         { HARENA_ACTIO_FUGA, ELECTIO_ACTIO_REDIRE },
         { HARENA_ACTIO_ICTUS, ELECTIO_ACTIO_SEPONERE },
-        { HARENA_ACTIO_PAUSA, ELECTIO_ACTIO_EXIRE }
+        { HARENA_ACTIO_PAUSA, ELECTIO_ACTIO_EXIRE },
+        { HARENA_ACTIO_TELUM, ELECTIO_ACTIO_MUNDUS },
+        { HARENA_ACTIO_TELUM_PRIUS, ELECTIO_ACTIO_MUNDUS_PRIOR }
     };
     AmbulatorElectioExitus exitus    = AMBULATOR_ELECTIO_MANET;
               ElectioActio directio  = _directio(l);
@@ -639,6 +651,23 @@ _spectatam_pingere (
     _medium(p, SCAENAE_MEDIUM, 146, CLARUS, textus);
 }
 
+/* sub qualitate picturae: mundus in quem persona ibit */
+interior vacuum
+_mundum_pingere (
+                    Penicillus* p,
+    constans AmbulatorElectio* e)
+{
+    character linea[LXXX];
+
+    si (e->mundorum <= I || e->modus != AMBULATOR_ELECTIO_INDEX)
+    {
+        redde;
+    }
+    sprintf(linea, "%s  World: %.16s  %s", e->per_moderamen ? "LB"
+        : ",", e->mundi[e->mundus], e->per_moderamen ? "RB" : ".");
+    _medium(p, SCAENAE_MEDIUM, XVIII, CLARUS, linea);
+}
+
 /* summa scaena: qualitas picturae */
 interior vacuum
 _qualitatem_pingere (
@@ -765,6 +794,7 @@ ambulator_electio_pingere (
         _indicem_pingere(&p, e);
         _spectatam_pingere(&p, e);
         _qualitatem_pingere(&p, e);
+        _mundum_pingere(&p, e);
     }
     _monita_pingere(&p, e);
 }

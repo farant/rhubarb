@@ -1,0 +1,23 @@
+# oppidum.iter - oppidum: in domum et foras (tools/ambulator_iter.sh)
+
+statio town stands
+exspecta scaena = terra 60
+0 0 0 0 0 4
+imago 30_oppidum
+
+statio into a house
+ambula domus_foras 30 1
+ambula domus_intra 15
+exspecta scaena = conclave 15
+0 0 0 0 0 1.5
+imago 31_conclave
+
+statio around the room and out again
+exspecta scaena = conclave 1
+0 1 0 0 0 0.6
+1 0 0 0 0 0.4
+0 0 0 0 0 0.3
+ambula ianua 12 0.1
+exspecta scaena = terra 15
+0 0 0 0 0 1
+imago 32_foras

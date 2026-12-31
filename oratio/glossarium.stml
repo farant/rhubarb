@@ -2507,7 +2507,7 @@
     <forma textus="prehensio" casus="nominativus" numerus="singularis" genus="femininum"/>
     <forma textus="prehensionis" casus="genitivus" numerus="singularis" genus="femininum"/>
     <forma textus="prehensionem" casus="accusativus" numerus="singularis" genus="femininum"/>
-    <forma textus="prehensione" casus="ablativus" numerus="singularis" genus="femininum"/>
+    <forma textus="prehensione" casus="ablativus" numerus="singularis" genus="femininum"/><forma textus="prehensiones"/>
   </vocabulum>
   <vocabulum lemma="prosilitio" lingua="latina" classis="substantivum" nota="Latina facta (a prosilire, ut 'saltus' a salire): saltus sursum corporis quod murum tenet (Anglice 'lunge'), mundus.h 2026-12-21">
     <forma textus="prosilitio" casus="nominativus" numerus="singularis" genus="femininum"/>
@@ -2880,4 +2880,19 @@
   </vocabulum>
   <vocabulum lemma="sph" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: sphaera partis; lumen_campi.c 2026-12-31"/>
   <vocabulum lemma="xl" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="numerus Romanus 40 in titulo MATERIAE_XL; tools/oppidum.c 2026-12-31"/>
+  <vocabulum lemma="scansor" lingua="latina" classis="substantivum" nota="qui scandit (scandere): corpus lusoris in rupe; include/scansio.h 2026-12-31">
+    <forma textus="scansor"/>
+  </vocabulum>
+  <vocabulum lemma="quivis" lingua="latina" classis="pronomen" nota="quivis, quaevis, quodvis: quaelibet ansa sufficit; lib/scansio.c 2026-12-31">
+    <forma textus="quaevis"/>
+  </vocabulum>
+  <vocabulum lemma="idem" lingua="latina" classis="pronomen" nota="idem, eadem, idem: ansa eadem post motum; lib/scansio.c 2026-12-31">
+    <forma textus="eandem"/>
+  </vocabulum>
+  <vocabulum lemma="haesio" lingua="latina" classis="substantivum" nota="actus haerendi: tempus via clausa; lib/scansio.c 2026-12-31">
+    <forma textus="haesio"/>
+  </vocabulum>
+  <vocabulum lemma="itinerarium" lingua="latina" classis="substantivum" nota="index viae cum stationibus (ut Itinerarium Antonini): iter quod machina per ludum facit; include/itinerarium.h 2026-12-31">
+    <forma textus="itinerarium"/><forma textus="itinerarii"/>
+  </vocabulum>
 </glossarium>
