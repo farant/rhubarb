@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2637 questions in 746 units · quomodo 1500 · cur 357 · quid 363 · possumne 417</p>
+<p class="nota">2643 questions in 751 units · quomodo 1505 · cur 357 · quid 364 · possumne 417</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -50,6 +50,7 @@
 <li><a href="#ambulator_iussum">ambulator_iussum</a> <span class="nota">4</span></li>
 <li><a href="#ambulator_mundi">ambulator_mundi</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_officina">ambulator_officina</a> <span class="nota">3</span></li>
+<li><a href="#ambulator_oppidum">ambulator_oppidum</a> <span class="nota">2</span></li>
 <li><a href="#ambulator_pedes">ambulator_pedes</a> <span class="nota">2</span></li>
 <li><a href="#ambulator_pugna">ambulator_pugna</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_pugna_pictura">ambulator_pugna_pictura</a> <span class="nota">1</span></li>
@@ -117,6 +118,7 @@
 <li><a href="#cantor">cantor</a> <span class="nota">4</span></li>
 <li><a href="#cantuale">cantuale</a> <span class="nota">3</span></li>
 <li><a href="#cantus">cantus</a> <span class="nota">3</span></li>
+<li><a href="#cantus_virgae">cantus_virgae</a> <span class="nota">1</span></li>
 <li><a href="#capitula">capitula</a> <span class="nota">3</span></li>
 <li><a href="#capsula">capsula</a> <span class="nota">8</span></li>
 <li><a href="#capsula_caudae">capsula_caudae</a> <span class="nota">3</span></li>
@@ -484,6 +486,10 @@
 <li><a href="#opifices">opifices</a> <span class="nota">5</span></li>
 <li><a href="#oppidum_caminus">oppidum_caminus</a> <span class="nota">1</span></li>
 <li><a href="#oppidum_locatio">oppidum_locatio</a> <span class="nota">1</span></li>
+<li><a href="#oppidum_ripa">oppidum_ripa</a> <span class="nota">1</span></li>
+<li><a href="#oppidum_situs">oppidum_situs</a> <span class="nota">1</span></li>
+<li><a href="#oppidum_specula">oppidum_specula</a> <span class="nota">1</span></li>
+<li><a href="#oppidum_substructio">oppidum_substructio</a> <span class="nota">1</span></li>
 <li><a href="#optiones_ludi">optiones_ludi</a> <span class="nota">5</span></li>
 <li><a href="#orbis">orbis</a> <span class="nota">11</span></li>
 <li><a href="#orbis_alveus">orbis_alveus</a> <span class="nota">2</span></li>
@@ -1138,6 +1144,15 @@
 <div class="responsum">Fill an AmbulatorOfficinaPraecepta with the generator's name, a seed and a season, and optionally the name of a recipe sheet.<br><span class="nota">symbolum <code>ambulator_officina_parare</code></span></div></li>
 <li id="ambulator_officina-3"><span class="status">quid</span>which keys does the workshop panel take away from the player?
 <div class="responsum">Tab always. While the panel or the menu is open also the arrows, Enter, Backspace, Escape and a few letters. The function returns VERUM for a key it used, and the player then stands still.<br><span class="nota">symbolum <code>ambulator_officina_clavis</code></span></div></li>
+</ol>
+
+<h2 id="ambulator_oppidum">ambulator_oppidum</h2>
+<p class="nota"><a href="../include/ambulator_oppidum.h"><code>include/ambulator_oppidum.h</code></a> · <a href="../lib/ambulator_oppidum.interrogationes.stml"><code>lib/ambulator_oppidum.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="ambulator_oppidum-1"><span class="status">quomodo</span>how does the town load as the player walks up, without a long frame?
+<div class="responsum">Call ambulator_oppidum_curare every frame with the player's place. Within INCIPIT of the town's edge a worker builds the textures and statues while a simple far town is still drawn; within PARATUM they have to be there, so it waits if they are not. When it returns VERUM, hand ambulator_oppidum_opera's statues to the terrain again.<br><span class="nota">symbolum <code>ambulator_oppidum_curare</code> <code>ambulator_oppidum_opera</code> <code>AMBULATOR_OPPIDUM_INCIPIT</code> <code>AMBULATOR_OPPIDUM_PARATUM</code> · via <a href="../include/ambulator_oppidum.h"><code>include/ambulator_oppidum.h</code></a></span></div></li>
+<li id="ambulator_oppidum-2"><span class="status">quid</span>what happens to the town's memory when the player walks away?
+<div class="responsum">Beyond ABEST the far town is drawn at once and the statues are only set aside, because terrain jobs may still read them. Call ambulator_oppidum_purgare when no terrain job runs: it frees them and calls the dimissio for each statue. The textures are kept, so the next visit is quick.<br><span class="nota">symbolum <code>ambulator_oppidum_purgare</code> <code>AMBULATOR_OPPIDUM_ABEST</code></span></div></li>
 </ol>
 
 <h2 id="ambulator_pedes">ambulator_pedes</h2>
@@ -1839,6 +1854,13 @@
 <div class="responsum">pulsus is musical time: CANTUS_PULSUS_QUARTAE (960) ticks per quarter note, divisible by 3, 5, 6 and 15 for tuplets. quadrum is a sample frame at SONUS_FREQUENTIA. The tempo map (CantusTempus segments) links them: cantus_quadrum_pulsus(tempora, numerus, pulsus) gives the frame of a tick, and cantus_pulsus_quadri gives the largest tick at or before a frame (use it for a play position). Each segment's start frame is derived by cantus_tempora_computare and rounding happens inside a segment, so a thousand sixteenths do not drift.<br><span class="nota">symbolum <code>CANTUS_PULSUS_QUARTAE</code> <code>cantus_quadrum_pulsus</code> <code>cantus_pulsus_quadri</code> <code>cantus_tempora_computare</code> <code>CantusTempus</code> · via <a href="../include/cantus.h"><code>include/cantus.h</code></a></span></div></li>
 <li id="cantus-3"><span class="status">quomodo</span>how do I turn a parsed tune into mixer commands?
 <div class="responsum">Fill a CantusForma (color for notes without @, resolutor NIHIL for the default sonitus_praeparatum lookup, tenere, grex, lucrum, prioritas, semen, momentum = start frame) and call cantus_iussa_parare(cantilena, forma, rector, iussa, vitium) with an iussa array of cantilena-&gt;numerus that you allocate. One SONITUM command per note; ALL seats are taken at once, and a note whose seat is not granted just stays silent. FALSUM means an unknown @ preset (vitium.offset is that note) and then no seat is taken. The function sends nothing: you pass the commands to the mixer. Portamento (/) is ignored here; long tunes are better played through cantor, which commands over time.<br><span class="nota">symbolum <code>cantus_iussa_parare</code> <code>CantusForma</code> <code>cantus_praeparatum_sonitus</code> · via <a href="../include/cantus.h"><code>include/cantus.h</code></a></span></div></li>
+</ol>
+
+<h2 id="cantus_virgae">cantus_virgae</h2>
+<p class="nota"><a href="../include/cantus_virgae.h"><code>include/cantus_virgae.h</code></a> · <a href="../lib/cantus_virgae.interrogationes.stml"><code>lib/cantus_virgae.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="cantus_virgae-1"><span class="status">quomodo</span>how do I let the player play or sing a tune with the stick, like a theremin?
+<div class="responsum">Prepare it once on the game's SonusAmbiens. Each step, call cantus_virgae_moderari with whether the button is held and the stick; each frame, call cantus_virgae_curare. The pitch glides and leans towards a five-note scale, so anything sounds pleasant. To draw the pitch without sound, move your own VirgaeManus with cantus_virgae_manum_movere.<br><span class="nota">symbolum <code>cantus_virgae_parare</code> <code>cantus_virgae_moderari</code> <code>cantus_virgae_curare</code> · via <a href="../lib/harena_sonus.c"><code>lib/harena_sonus.c</code></a></span></div></li>
 </ol>
 
 <h2 id="capitula">capitula</h2>
@@ -6378,19 +6400,8 @@
 <div class="responsum">Make an OppidumLocatio from the tower's point, the height that counts as zero, and one of 16 directions. The town generator never knows about the turn: give it oppidum_locatio_altitudo as its ground, draw its statues with oppidum_locatio_matrix, and turn the sun into the town's axes with oppidum_locatio_solem_in_oppidum before any props are planned. Points go there and back with oppidum_locatio_in_mundum and oppidum_locatio_in_oppidum: exact for the four quarter turns, at most 1/64 off for the others.<br><span class="nota">symbolum <code>oppidum_locatio</code> <code>oppidum_locatio_in_mundum</code> <code>oppidum_locatio_in_oppidum</code> <code>oppidum_locatio_matrix</code> <code>oppidum_locatio_solem_in_oppidum</code> <code>oppidum_locatio_altitudo</code> <code>OppidumLocatio</code> · via <a href="../include/oppidum_locatio.h"><code>include/oppidum_locatio.h</code></a></span></div></li>
 </ol>
 
-<h2 id="optiones_ludi">optiones_ludi</h2>
-<p class="nota"><a href="../include/optiones_ludi.h"><code>include/optiones_ludi.h</code></a> · <a href="../lib/optiones_ludi.interrogationes.stml"><code>lib/optiones_ludi.interrogationes.stml</code></a></p>
-<ol class="quaestiones">
-<li id="optiones_ludi-1"><span class="status">quomodo</span>how do I add a start option to a game?
-<div class="responsum">Add one line to the table of the part it belongs to: name, kind, offsetof, smallest, largest, default, argument name, help line. The reader, the default and the -usus help all come from that line. A new part is one more OptionesPars in the list the game gives to optiones_ludi_legere.<br><span class="nota">symbolum <code>OptioLudi</code> <code>optiones_ludi_legere</code> · via <a href="../probationes/probatio_optiones_ludi.c"><code>probationes/probatio_optiones_ludi.c</code></a></span></div></li>
-<li id="optiones_ludi-2"><span class="status">possumne</span>can I put remembered or shortened options in front of the typed ones?
-<div class="responsum">Yes. The words are read in order and a later word wins, so put them before the typed words and read the whole list once. Repeatable options (OPTIO_SERIES) add up instead.<br><span class="nota">symbolum <code>optiones_ludi_legere</code></span></div></li>
-<li id="optiones_ludi-3"><span class="status">cur</span>why are the numbers in the table written as text?
-<div class="responsum">So that one column serves whole numbers, fractions and window sizes, the help shows the default exactly as written, and NIHIL can mean &quot;no limit&quot; or &quot;keep what the struct holds&quot;. optiones_ludi_probare checks them.<br><span class="nota">symbolum <code>OptioLudi</code></span></div></li>
-<li id="optiones_ludi-4"><span class="status">possumne</span>can a limit in the table come from a constant?
-<div class="responsum">Yes, with OPTIONES_TEXTUS(NAME), if the constant is a bare number. A sum, a value in brackets or an enum name does not become a number that way, and optiones_ludi_probare refuses it. Write those as numbers and compare them with the constant in a suite.<br><span class="nota">symbolum <code>OPTIONES_TEXTUS</code> <code>optiones_ludi_probare</code></span></div></li>
-<li id="optiones_ludi-5"><span class="status">quomodo</span>how do I let a later word undo a switch that was remembered?
-<div class="responsum">Give the opposite word its own line with the kind OPTIO_NEGATIO and the offset of the same field. It writes FALSUM; the switch itself keeps the default.<br><span class="nota">symbolum <code>OPTIO_NEGATIO</code></span></div></li>
+</ol>
+
 </ol>
 
 <h2 id="orbis">orbis</h2>

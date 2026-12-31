@@ -1,0 +1,13 @@
+<interrogationes unitas="oppidum_specula">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I give a hill town a lookout over the valley?
+    <responsum symbolum="oppidum_speculam_ponere OppidumPraecepta" via="include/oppidum_specula.h">Set
+      praecepta.specula before oppidum_struere. One house of the lowest row
+      becomes a paved terrace with a low wall and a bench, where the most
+      river and far land can be seen. The house keeps its number, so no
+      other house, room or save changes. Without the flag the town is the
+      same as before.</responsum>
+  </interrogatio>
+
+</interrogationes>

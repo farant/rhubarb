@@ -337,6 +337,12 @@ nomen structura {
      * densius, viridius (calx ex caemento solum acidum dulcat); 0:
      * nulla */
                       f32 luxuria;
+    /* VERUM: forma semper stat (oppidum): index situum, qui formas suas
+     * mutat dum ambulatur, eam non tollit */
+                      b32 perpetua;
+    /* VERUM: intra spatium_rupis tofus quoque non vestitur (murus in
+     * rupe stat). FALSUM: tofus formam ignorat */
+                      b32 tofus_vetatur;
 } TerrenumForma;
 
 /* FUNDAMENTUM (orbis-spec, gradus IV): altitudo LATA quam hospes dat
@@ -731,6 +737,13 @@ terrenum_altitudo (
     constans TerrenumRegio* regio,
                        f32  x,
                        f32  z);
+
+/* formas perpetuas in initium seriei colligere, ceteras delere. Redde:
+ * numerus manentium */
+i32
+terrenum_formas_perpetuas_tenere (
+    TerrenumForma* formae,
+              i32  capacitas);
 
 /* altitudo NUDA: sine forma posita (qui formam ponit basim eius hinc
  * sumit) */

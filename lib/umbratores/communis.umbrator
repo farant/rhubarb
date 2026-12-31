@@ -105,7 +105,10 @@ truncus Propria : propria {
     f4 tabulae;         /* x vis tabulae normalium (0 = nulla),
                          * y obscuratio, z latus tegulae materiae
                          * proiectae (0 = non proiecta), w ratio
-                         * mixtionis mensurarum (0 = nulla) */
+                         * mixtionis mensurarum (0 = nulla). Si non
+                         * proiecta, w latus texturae coloris in
+                         * texellis quae e longinquo leniter
+                         * legitur (0 = semper pixelum proximum) */
     f4 tempestas;       /* x vis tempestatis materiae proiectae
                          * (0 = nulla): uv tum pondera sunt, x
                          * expositio, y stria; y: I materia NIVEM
@@ -324,6 +327,14 @@ f32 domibus_excisum (f3 oculi, f3 normalis, f2 mundi, f2 pixeli)
             quadrum.cedens_c_ii, quadrum.cedens_c_planum));
 }
 
+/* 1 si res PARVA oculo tam propinqua est ut picturam tegat: a 2.4
+ * unitatibus tremore pixelorum evanescit, intra 1.5 tota abest */
+f32 parvo_excisum (f3 oculi, f2 pixeli)
+{
+    redde satura((2.4 - mensura(oculi)) / 0.9)
+        > satura(tremor_pixeli(pixeli)) * 0.999 ? 1.0 : 0.0;
+}
+
 f32 velo_excisum (f3 oculi, f2 pixeli)
 {
     f32 quadratum = maximum(scalare(quadrum.velum.xyz,
@@ -365,4 +376,12 @@ f4 materia (Vertex v)
         excide;
     }
     redde c;
+}
+
+/* pondus lectionis lenis: 0 dum texellum pixelum implet, I ubi
+ * pixelum texellum unum aut plura tegit */
+f32 procul (f2 uv_x, f2 uv_y)
+{
+    redde satura(maximum(mensura(uv_x), mensura(uv_y))
+        * propria.tabulae.w * 2.0 - 1.0);
 }

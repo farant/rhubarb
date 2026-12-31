@@ -986,6 +986,13 @@ _stans_videat (
         e->caeci    += iudicium == I;
         e->mersi    += iudicium == II;
         e->tremuli  += maximus > 0.3f;
+        si (maximus > 0.3f)
+        {
+            imprimere("oculus tremit: semen %u ad %.2f %.2f %.2f gyrus "
+                "%d, motus %.2f\n", semen, (duplex)l->corpus.x,
+                (duplex)l->corpus.y, (duplex)l->corpus.z, g * 45,
+                (duplex)maximus);
+        }
         e->vetera   += l->oculi_elatio > 2.0f;
         si (iudicium && e->caeci + e->mersi < XX)
         {
@@ -1431,6 +1438,8 @@ nomen structura {
              StatuaOculus  o;
                       i32  sors;
                       b32  inaequale;
+    b32 quies;           /* murus IUXTA oculum solus: latera viae
+                          * procul stanti legitima sunt */
                       b32  primum;
               MotusCensus* census;
                       i32  semen;
@@ -1456,12 +1465,15 @@ _angulus_brevis (
 /* PICTURA: pars schirmae (0 .. 1) quam paries inter oculum et personam
  * tegit, domo cedente deducta quantum evanuit. Radii per schirmam
  * sparguntur; eadem geometria qua umbrator domos excidit */
+#define IUXTA_OCULUM  2.5f
+
 interior f32
 _pars_tecta (
            constans MundusLusor* l,
           constans StatuaOculus* o,
           constans OppidumLocus* locus,
-       constans OppidumCedentes* c)
+       constans OppidumCedentes* c,
+                            f32  longissime)
 {
     constans MundusSolum* solum = l->mundus.solum;
     f32 anguli[OPPIDUM_CEDENTES][VIII];
@@ -1486,6 +1498,7 @@ _pars_tecta (
 
     finis = (f32)sqrt((f64)(d_x * d_x + d_y * d_y + d_z * d_z))
         * 0.75f;
+    finis = finis > longissime ? longissime : finis;
     per (k = ZEPHYRUM; k < OPPIDUM_CEDENTES; k++)
     {
         adsunt[k] = oppidum_cedentem_describere(c, locus, k, anguli[k],
@@ -1602,7 +1615,8 @@ _motum_gradi (
     (vacuum)mundus_lusor_oculum_ponere(&m->l, &m->o);
     oppidum_cedentes_curare(&m->cedentes, m->locus, m->l.mundus.solum,
         m->o.locus, &m->l.corpus, m->l.forma.altitudo, secundae);
-    tecta         = _pars_tecta(&m->l, &m->o, m->locus, &m->cedentes);
+    tecta         = _pars_tecta(&m->l, &m->o, m->locus, &m->cedentes,
+        m->quies ? IUXTA_OCULUM : 1000.0f);
     crevit        = tecta - m->tecta;
     m->tecta      = tecta;
     q->sectiones  += (s32)(m->l.oculi_sectiones - sectiones);
@@ -2053,8 +2067,120 @@ _sectio_motus (
         itinera);
 }
 
+/* POST EXITUM: persona ex ianua egreditur et stat. Ubi oculus
+ * quiescit, quantum picturae paries tegit? (Franus et laptop: post
+ * domum IX angulus domus partem picturae et pileum tegebat) */
+#define QUIETIS_TECTA    0.12f
+
+interior vacuum
+_sectio_quies (
+    CredoContextus* c)
+{
+    MotusCensus census;
+            s32 loci    = ZEPHYRUM;
+            s32 tecti   = ZEPHYRUM;
+            f64 summa   = 0.0;
+            f32 maxima  = 0.0f;
+            i32 semen;
+
+    (vacuum)c;
+    memset(&census, ZEPHYRUM, magnitudo(census));
+    per (semen = I; semen <= OPPIDA_VISA; semen++)
+    {
+              Piscina* piscina = piscina_generare_dynamicum("quies",
+                  I << XXII);
+        OppidumPlenum plenum;
+          MotusCursus m;
+                  s32 k;
+
+        si (!_plenum_parare(piscina, semen, &plenum))
+        {
+            CREDO_VERUM(FALSUM);
+            piscina_destruere(piscina);
+            redde;
+        }
+        memset(&m, ZEPHYRUM, magnitudo(m));
+        mundus_lusor_initiare(&m.l, NIHIL);
+        m.semen                   = semen;
+        m.sors                    = semen;
+        m.census                  = &census;
+        m.quies                   = VERUM;
+        m.l.forma.altitudo        = ALTITUDO_LUSORIS;
+        m.l.corpus.radius         = MUNDUS_CORPORIS_RADIUS;
+        m.l.mundus.solum          = &plenum.solum;
+        m.l.mundus.corpora        = &m.l.corpus;
+        m.l.mundus.corporum       = I;
+        m.l.oculus_liber          = VERUM;
+        m.l.mores.oculus_vicorum  = VERUM;
+        m.locus                   = plenum.locus;
+        per (k = ZEPHYRUM; k < plenum.rete->ianuarum * III; k++)
+        {
+            constans OppidumRetisIanua* i =
+                &plenum.rete->ianuae[k / III];
+            f32 d_x = (f32)i->d_x / (f32)OPPIDUM_RETIS_DIRECTIO;
+            f32 d_z = (f32)i->d_z / (f32)OPPIDUM_RETIS_DIRECTIO;
+            f32 p[III];
+            f32 q[III];
+            s32 n;
+
+            oppidum_retis_locus(plenum.locus, i->x, i->y, i->z, p);
+            _retis_metam(&plenum, i->punctum, q);
+            /* ex ianua: gressus unus, tres, aut usque ad viam */
+            si (!_motum_locare(&m, p[ZEPHYRUM] + d_x * 0.8f, p[II]
+                + d_z * 0.8f, (f32)(atan2((f64)d_x, -(f64)d_z)
+                    * 57.29577951308232)))
+            {
+                perge;
+            }
+            si (k % III == II)
+            {
+                (vacuum)_ad_metam(&m, q[ZEPHYRUM], q[II], CC);
+            }
+            alioquin
+            {
+                f32 longa = k % III == ZEPHYRUM ? 1.6f : 3.0f;
+
+                (vacuum)_ad_metam(&m, p[ZEPHYRUM] + d_x * longa, p[II]
+                    + d_z * longa, XL);
+            }
+            m.l.manus_dextrorsum  = 0.0f;
+            m.l.manus_sursum      = 0.0f;
+            per (n = ZEPHYRUM; n < CCXL; n++)
+            {
+                _motum_gradi(&m, NIHIL);
+            }
+            loci++;
+            summa   += (f64)m.tecta;
+            maxima  = m.tecta > maxima ? m.tecta : maxima;
+            tecti   += m.tecta > QUIETIS_TECTA;
+            si (m.tecta > QUIETIS_TECTA)
+            {
+                imprimere("quies: TEGITUR semen %u ianua %d (%d) ad "
+                    "%.2f %.2f %.2f: %.2f; oculus %.1f %.1f %.1f gyrus "
+                    "%.0f incl %.0f vires %.2f %.2f %.2f\n", semen,
+                    k / III, k % III, (duplex)m.l.corpus.x,
+                    (duplex)m.l.corpus.y, (duplex)m.l.corpus.z,
+                    (duplex)m.tecta, (duplex)(m.o.locus.x
+                        - m.l.corpus.x), (duplex)(m.o.locus.y
+                        - m.l.corpus.y), (duplex)(m.o.locus.z
+                        - m.l.corpus.z), (duplex)m.o.gyrus,
+                    (duplex)m.o.inclinatio,
+                    (duplex)m.cedentes.vires[ZEPHYRUM],
+                    (duplex)m.cedentes.vires[I],
+                    (duplex)m.cedentes.vires[II]);
+            }
+        }
+        piscina_destruere(piscina);
+    }
+    imprimere("quies: %d loci, %d tecti ultra %.2f, media %.3f, maxima "
+        "%.2f\n", loci, tecti, (duplex)QUIETIS_TECTA,
+        summa / (f64)(loci ? loci : I), (duplex)maxima);
+    CREDO_VERUM(loci > C);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "motus", _sectio_motus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "quies", _sectio_quies, NIHIL, NIHIL, NIHIL, NIHIL },
     { "vicus", _sectio_vicus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "semina", _sectio_semina, NIHIL, NIHIL, NIHIL, NIHIL },
     { "iunctum", _sectio_iunctum, NIHIL, NIHIL, NIHIL, NIHIL },
