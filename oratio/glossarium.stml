@@ -2895,4 +2895,10 @@
   <vocabulum lemma="itinerarium" lingua="latina" classis="substantivum" nota="index viae cum stationibus (ut Itinerarium Antonini): iter quod machina per ludum facit; include/itinerarium.h 2026-12-31">
     <forma textus="itinerarium"/><forma textus="itinerarii"/>
   </vocabulum>
+  <vocabulum lemma="pipitus" lingua="latina" classis="substantivum" nota="vox pulli aut rapuli (a pipire); harena_furtum.c 2026-12-31">
+    <forma textus="pipitus"/>
+  </vocabulum>
+  <vocabulum lemma="pipire" lingua="latina" classis="verbum" nota="pipitum edere (Columella: pulli pipiunt); harena_furtum.c 2026-12-31">
+    <forma textus="pipire"/>
+  </vocabulum>
 </glossarium>
