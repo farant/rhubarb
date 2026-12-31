@@ -39,7 +39,7 @@ pictura_mores_ordinarii (vacuum)
     m.lumen     = VERUM;
     m.claritas  = 0.25f;
     m.acumen    = 0.85f;
-    m.nox       = ZEPHYRUM;
+    m.nox       = PICTURA_NOCTIS_SUMMA;
     redde m;
 }
 

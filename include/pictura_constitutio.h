@@ -14,9 +14,9 @@
  * antri pingitur ubi schirma densissimum est; scripturae plenae manent
  * (Franus, 2026-12-31: 0.85 gradus primus).
  *
- * NOX: "pictura.nox", oppidum et ignes noctu: 0 nihil (ordinarie, donec
- * Franus iubet), 1 fulgent, 2 illuminant et umbras iaciunt, 3 lux a
- * parietibus redit. Pictura simplex numquam ultra 1.
+ * NOX: "pictura.nox", oppidum et ignes noctu: 0 nihil, 1 fulgent, 2
+ * illuminant et umbras iaciunt, 3 lux a parietibus redit (ordinarie).
+ * Pictura simplex numquam ultra 1.
  *
  * USUS:
  *   mores = pictura_mores_ordinarii();

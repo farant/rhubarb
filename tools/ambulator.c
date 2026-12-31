@@ -118,7 +118,7 @@
  * -lumina-foris N OPPIDUM NOCTU ET FOCULUS (ambulator_lumina.h):
  *                0 nihil, 1 res fulgent, 2 lucem dant et umbras
  *                iaciunt, 3 lux a rebus redit. Sine optione
- *                "pictura.nox" tabulae communis valet (ordinarie 0)
+ *                "pictura.nox" tabulae communis valet (ordinarie 3)
  * -quadri-tempus 1 machina graphica quadrum TOTUM metitur, ab initio
  *                ad finem (tempora partium tum tacent; in Mac partes
  *                simul currunt, ergo summa earum falsa est); 2 et
@@ -11064,6 +11064,9 @@ _initiare (
     {
         redde FALSUM;
     }
+    /* lucernae nocturnae sub limine parantur, ne primum quadrum
+     * exspectet */
+    _lumina_eligere(cursus);
     /* mundus paratus: limen non iam monstratur */
     cursus->limen_fenestra = NIHIL;
     si (   !cursus->tempus.passus.activus
