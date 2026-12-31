@@ -905,7 +905,8 @@ nomen structura {
         AmbulatorSermones  sermones;       /* vicanorum */
          AmbulatorFumaria  fumaria;        /* camini oppidi */
           AmbulatorLumina  lumina;         /* -lumina-foris */
-          StatuaScintilla  lumina_scintillae[AMBULATOR_LUCERNAE_MAXIMAE];
+          StatuaScintilla  lumina_scintillae[AMBULATOR_LUCERNAE_MAXIMAE
+                          + AMBULATOR_FOCULI];
                       i32  lumina_scintillarum;
                       b32  foculus_ponendus;
                       s32  luminum_datum;   /* -lumina-foris; -I: tabula */
@@ -7859,6 +7860,9 @@ interior vacuum
 _lumina_locare (
     Cursus* cursus)
 {
+    f32 foculi[AMBULATOR_FOCULI][III];
+    i32 foculorum;
+
     _lumina_eligere(cursus);
     si (cursus->lumina.gradus == AMBULATOR_LUMINA_NULLA)
     {
@@ -7868,6 +7872,10 @@ _lumina_locare (
     {
         _foculum_ponere(cursus);
     }
+    foculorum = ambulator_castra_foci(&cursus->castra, foculi,
+        AMBULATOR_FOCULI);
+    ambulator_lumina_foculos_ponere(&cursus->lumina,
+        (constans f32 (*)[III])foculi, foculorum);
     ambulator_lumina_locare(&cursus->lumina, cursus->horologium
         ? diurnum_status(cursus->hora).elevatio : 1.0f,
         (s32)(cursus->hora * 60.0f), _secundae_ludi(cursus),
@@ -7907,7 +7915,7 @@ _lumina_accendere (
         lux);
     cursus->lumina_scintillarum = ambulator_lumina_scintillas(
         &cursus->lumina, caput, cursus->lumina_scintillae, ZEPHYRUM,
-        AMBULATOR_LUCERNAE_MAXIMAE);
+        AMBULATOR_LUCERNAE_MAXIMAE + AMBULATOR_FOCULI);
     si (cursus->lumina_scintillarum > ZEPHYRUM)
     {
         lux->scintillae    = cursus->lumina_scintillae;

@@ -304,10 +304,27 @@ ambulator_lumina_claudere (
 }
 
 interior vacuum
+_foculum_lucere (
+       LumenFons* f,
+    constans f32* locus)
+{
+    memcpy(f->locus, locus, magnitudo(f->locus));
+    f->locus[I]       += FLAMMAE_ALTUM;
+    f->lux[ZEPHYRUM]  = 7.0f;
+    f->lux[I]         = 3.1f;
+    f->lux[II]        = 0.85f;
+    f->radius         = FOCULI_RADIUS;
+    f->semidiametrum  = 0.2f;
+    f->genus          = FOCUS_IGNIS;
+    f->mobilis        = VERUM;
+}
+
+interior vacuum
 _fontes_renovare (
     AmbulatorLumina* a)
 {
-    LumenFons fontes[AMBULATOR_LUCERNAE_MAXIMAE + I];
+    LumenFons fontes[AMBULATOR_LUCERNAE_MAXIMAE + I
+              + AMBULATOR_FOCULI];
           i32 n = ZEPHYRUM;
           i32 k;
 
@@ -331,17 +348,11 @@ _fontes_renovare (
     }
     si (a->foculus_adest)
     {
-        memcpy(fontes[n].locus, a->foculus, magnitudo(
-            fontes[n].locus));
-        fontes[n].locus[I]       += FLAMMAE_ALTUM;
-        fontes[n].lux[ZEPHYRUM]  = 7.0f;
-        fontes[n].lux[I]         = 3.1f;
-        fontes[n].lux[II]        = 0.85f;
-        fontes[n].radius         = FOCULI_RADIUS;
-        fontes[n].semidiametrum  = 0.2f;
-        fontes[n].genus          = FOCUS_IGNIS;
-        fontes[n].mobilis        = VERUM;
-        n++;
+        _foculum_lucere(&fontes[n++], a->foculus);
+    }
+    per (k = ZEPHYRUM; k < a->foculorum; k++)
+    {
+        _foculum_lucere(&fontes[n++], a->foculi[k]);
     }
     (vacuum)lumen_campi_fontes_ponere(a->campi, fontes, n);
 }
@@ -499,6 +510,33 @@ ambulator_lumina_foculum_ponere (
 }
 
 vacuum
+ambulator_lumina_foculos_ponere (
+    AmbulatorLumina* a,
+       constans f32  loci[][III],
+                i32  numerus)
+{
+    si (!a || !a->campi || (numerus > ZEPHYRUM && !loci))
+    {
+        redde;
+    }
+    numerus = numerus < AMBULATOR_FOCULI ? numerus : AMBULATOR_FOCULI;
+    si (   numerus == a->foculorum
+        && (   numerus == ZEPHYRUM
+            || memcmp(a->foculi, loci, numerus
+                   * magnitudo(a->foculi[ZEPHYRUM])) == ZEPHYRUM))
+    {
+        redde;
+    }
+    si (numerus > ZEPHYRUM)
+    {
+        memcpy(a->foculi, loci, numerus
+            * magnitudo(a->foculi[ZEPHYRUM]));
+    }
+    a->foculorum = numerus;
+    _fontes_renovare(a);
+}
+
+vacuum
 ambulator_lumina_locare (
     AmbulatorLumina* a,
                 f32  elevatio,
@@ -599,6 +637,33 @@ ambulator_lumina_accendere (
     }
 }
 
+/* halo unus: prope tenuis, procul lucernam ipsam supplet */
+interior vacuum
+_halo_addere (
+    StatuaScintilla* q,
+       constans f32* caput,
+                f32  locus_x,
+                f32  locus_y,
+                f32  locus_z,
+                f32  vis)
+{
+    f32 x = locus_x - caput[ZEPHYRUM];
+    f32 z = locus_z - caput[II];
+    f32 t = ((f32)sqrt((f64)(x * x + z * z)) - HALO_AB)
+        / (HALO_AD - HALO_AB);
+
+    t = t < 0.0f ? 0.0f : t > 1.0f ? 1.0f : t;
+    vis *= HALO_PROPE + (HALO_PROCUL - HALO_PROPE) * t;
+    memset(q, ZEPHYRUM, magnitudo(*q));
+    q->x              = locus_x;
+    q->y              = locus_y;
+    q->z              = locus_z;
+    q->radius         = HALO_RADIUS;
+    q->lux[ZEPHYRUM]  = 2.6f * vis;
+    q->lux[I]         = 1.35f * vis;
+    q->lux[II]        = 0.45f * vis;
+}
+
 i32
 ambulator_lumina_scintillas (
     constans AmbulatorLumina* a,
@@ -616,31 +681,21 @@ ambulator_lumina_scintillas (
     per (k = ZEPHYRUM; k < a->lucernarum && numerus < maximum; k++)
     {
         constans AmbulatorLucerna* l = &a->lucernae[k];
-                              f32  x = l->locus[ZEPHYRUM]
-                                  - caput[ZEPHYRUM];
-                              f32  z = l->locus[II] - caput[II];
-                              f32  t = ((f32)sqrt((f64)(x * x + z * z))
-                                  - HALO_AB) / (HALO_AD - HALO_AB);
                               f32  vis = l->vis * lumen_campi_fontis_nox(
                                   a->nox, l->mora);
-                  StatuaScintilla* q = &series[numerus];
 
-        si (!(vis > 0.0f))
+        si (vis > 0.0f)
         {
-            perge;
+            _halo_addere(&series[numerus++], caput, l->locus[ZEPHYRUM],
+                l->locus[I] - (l->genus == OPPIDUM_LUMEN_LUCERNA
+                    ? 0.15f : 0.0f), l->locus[II], vis);
         }
-        t = t < 0.0f ? 0.0f : t > 1.0f ? 1.0f : t;
-        vis *= HALO_PROPE + (HALO_PROCUL - HALO_PROPE) * t;
-        memset(q, ZEPHYRUM, magnitudo(*q));
-        q->x              = l->locus[ZEPHYRUM];
-        q->y              = l->locus[I] - (l->genus
-            == OPPIDUM_LUMEN_LUCERNA ? 0.15f : 0.0f);
-        q->z              = l->locus[II];
-        q->radius         = HALO_RADIUS;
-        q->lux[ZEPHYRUM]  = 2.6f * vis;
-        q->lux[I]         = 1.35f * vis;
-        q->lux[II]        = 0.45f * vis;
-        numerus++;
+    }
+    per (k = ZEPHYRUM; k < a->foculorum && numerus < maximum
+        && a->nox > 0.0f; k++)
+    {
+        _halo_addere(&series[numerus++], caput, a->foculi[k][ZEPHYRUM],
+            a->foculi[k][I] + 0.45f, a->foculi[k][II], a->nox);
     }
     redde numerus;
 }

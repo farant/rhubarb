@@ -31,6 +31,7 @@
 
 #define AMBULATOR_LUCERNAE_MAXIMAE  OPPIDUM_LUMINA_MAXIMA
 #define AMBULATOR_FLAMMAE           IV
+#define AMBULATOR_FOCULI            IX   /* castrorum vicinorum */
 
 /* -lumina-foris */
 enumeratio {
@@ -65,6 +66,8 @@ AmbulatorLucerna  lucernae[AMBULATOR_LUCERNAE_MAXIMAE];
              i32  lucernarum;
              f32  foculus[III];
              b32  foculus_adest;
+             f32  foculi[AMBULATOR_FOCULI][III];  /* castrorum */
+             i32  foculorum;
              f32  nox;               /* quadri praesentis */
              f64  tempus;
 } AmbulatorLumina;
@@ -107,6 +110,15 @@ ambulator_lumina_foculum_ponere (
 
 /* @elevatio: sinus altitudinis solis; @minuta: diei; @tempus:
  * secundae */
+/* foci castrorum qui nunc ardent, omnes; alius eos pingit, hic lucent.
+ * Quoque quadro ante ambulator_lumina_locare: idem numerus eisdem locis
+ * nihil mutat */
+vacuum
+ambulator_lumina_foculos_ponere (
+    AmbulatorLumina* a,
+       constans f32  loci[][III],
+                i32  numerus);
+
 vacuum
 ambulator_lumina_locare (
     AmbulatorLumina* a,
