@@ -456,6 +456,7 @@
 #include "ambulator_unda.h"
 #include "ambulator_sermones.h"
 #include "ambulator_fumaria.h"
+#include "ambulator_puteus.h"
 #include "ambulator_vicani.h"
 #include "ambulator_aliger.h"
 #include "ambulator_visor.h"
@@ -877,6 +878,7 @@ nomen structura {
              OppidumMunia* oppidi_munia;   /* NIHIL: -munia 0 */
          AmbulatorCampana  campana;        /* in ecclesia oppidi */
           AmbulatorVicani  vicani;
+          AmbulatorPuteus  puteus;          /* situla et funes */
         AmbulatorSermones  sermones;       /* vicanorum */
          AmbulatorFumaria  fumaria;        /* camini oppidi */
                       b32  fumaria_accensa;  /* -fumaria */
@@ -3602,6 +3604,11 @@ _oppidum_parare (
                materia, rupes, &partes[numerus], &partes[numerus + I]))
     {
         numerus += partes[numerus + I].pictura ? II : I;
+    }
+    si (munia)
+    {
+        (vacuum)ambulator_puteum_parare(&cursus->puteus,
+            cursus->piscina, &cursus->oppidum, munia, materia, rupes);
     }
     opera    = (TerrenumTesseraeOpus*)piscina_allocare(cursus->piscina,
         (OPPIDUM_PARTES_MAXIMAE + II) * magnitudo(TerrenumTesseraeOpus));
@@ -7786,6 +7793,8 @@ _scaenam_implere (
         ambulator_campanam_locare(&cursus->campana, l);
         ambulator_vicanos_locare(&cursus->vicani, scaena->oculus.locus,
             l);
+        ambulator_puteum_locare(&cursus->puteus, scaena->oculus.locus,
+            l);
     }
     _partem_finire(cursus, PARS_PARTICULAE);
     seponenda = statua_locatae_spatium(l, I, &liberae);
@@ -10077,6 +10086,8 @@ _vicanos_curare (
     {
         redde FALSUM;
     }
+    ambulator_puteum_gradui(&cursus->puteus, cursus->vicani.vita,
+        (f32)ms / 1000.0f);
     ambulator_pingendum_ponere(&cursus->ambulator);
     redde VERUM;
 }
