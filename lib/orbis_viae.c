@@ -46,6 +46,7 @@ nomen structura {
     constans OrbisViarumMores* mores;
                           s32  punctorum;
                           s32  vetus;        /* pars viae iam stratae */
+                          b32  solae;        /* per vias structas solas */
                           s32  flexus[DIRECTIONES][DIRECTIONES];
                           s32* additus;      /* labor additus, millesimae */
                           s32* labor;
@@ -436,6 +437,10 @@ _diffundere (
                     : _laborem(p, a, x, z, d, clivus_viae);
                 labor = (s32)((s64)labor * p->vetus / 1000) + I;
             }
+            alioquin si (p->solae)
+            {
+                perge;
+            }
             alioquin
             {
                 labor = _laborem(p, a, x, z, d, clivus_viae);
@@ -732,8 +737,28 @@ _distantias_computare (
     }
 }
 
-/* @fines: maiores soli. @iumentis: iterum, clivo callis: trames per
- * montes ubi plaustrum multo longius circumit */
+/* quid iter a fine ad finem per vias iam structas iumento constet */
+interior s32
+_iter_iumenti (
+              Opus* p,
+    constans Nexus* n)
+{
+    s32 labor;
+
+    p->solae = VERUM;
+    _quaestionem_vacare(p);
+    _offerre(p, p->nodi[n->a], ZEPHYRUM, n->a, ZEPHYRUM);
+    _diffundere(p, _clivus_callis(p), p->nodi[n->b],
+        LABOR_INFINITUS - I);
+    labor     = p->labor[p->nodi[n->b]];
+    p->solae  = FALSUM;
+    redde labor;
+}
+
+/* @fines: maiores soli. @iumentis: iterum, viis plaustrorum iam
+ * structis, clivo callis: trames ubi iumentum per vias multo longius
+ * circumit. Iumentum cum iumento comparatur, non cum plaustro: aliter
+ * omnis clivus tramitem iuxta viam poscit */
 interior b32
 _nexus_eligere (
                           Opus* p,
@@ -805,8 +830,15 @@ _nexus_eligere (
     {
         s64 iter;
 
-        _distantias_computare(p, finium, e);
-        iter = (s64)e->spatium[oblati[k].a][oblati[k].b];
+        si (iumentis)
+        {
+            iter = (s64)_iter_iumenti(p, &oblati[k]);
+        }
+        alioquin
+        {
+            _distantias_computare(p, finium, e);
+            iter = (s64)e->spatium[oblati[k].a][oblati[k].b];
+        }
         si (   iter * 1000 > (s64)oblati[k].labor * (iumentis
             ? p->mores->circuitus_iumentis : p->mores->circuitus)
             && p->nexuum < NEXUS_MAXIMI)
@@ -885,6 +917,10 @@ _nexus_struere (
             {
                 optimus = k;
             }
+        }
+        si (optimus == NULLUS)
+        {
+            frange;
         }
         p->nexus[optimus].structus = VERUM;
         clivus = p->nexus[optimus].iumentis ? _clivus_callis(p)
@@ -1351,12 +1387,17 @@ orbis_vias_computare (
             }
         }
     }
-    si (   !_nexus_eligere(p, FALSUM, fines, finium, e)
-        || !_nexus_eligere(p, VERUM, fines, finium, e))
+    si (!_nexus_eligere(p, FALSUM, fines, finium, e))
     {
         redde NIHIL;
     }
     _usus_computare(p, fines, finium, e);
+    _nexus_struere(p);
+    p->vetus = 1000;
+    si (!_nexus_eligere(p, VERUM, fines, finium, e))
+    {
+        redde NIHIL;
+    }
     _nexus_struere(p);
     p->vetus   = mores->vetus_pars;
     v->nexuum  = p->nexuum;
