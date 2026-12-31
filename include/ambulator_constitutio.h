@@ -25,6 +25,7 @@
 #include "ambulator_castra.h"
 #include "ambulator_aves.h"
 #include "ambulator_stelae.h"
+#include "ambulator_campana.h"
 #include "ambulator_corvi.h"
 #include "ambulator_dies.h"
 #include "ambulator_gigas.h"
@@ -79,6 +80,7 @@ nomen structura {
                StelaeMores stelae;        /* lapides scripti */
        AmbulatorCorviMores corvi;         /* supra ora antrorum */
         AmbulatorAvesMores aves;          /* turdi et garruli */
+     AmbulatorCampanaMores campana;       /* oppidi */
         AmbulatorDiesMores dies;          /* quam cito currant */
        AmbulatorVisorMores visor;         /* telum sub caelo */
            AciesVisusMores acies;         /* quoque quadro lecti */

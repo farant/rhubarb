@@ -49,7 +49,7 @@
                      eventus eventus_cauda fasti mandatum"/>
     <familia titulus="soni"
              descriptio="sonitus et tibia a musica quoque adhibentur (cantor, carmen, tintinnabulum)"
-             moduli="sonus sonus_wav sonus_phrasis sonus_phrasis_liber sonitus sonoritas tibia"/>
+             moduli="sonus sonus_wav sonus_phrasis sonus_phrasis_liber campana campana_liber sonitus sonoritas tibia"/>
   </stratum>
 
   <stratum titulus="nucleus" conspectus="docs/ginger-ale.md"
@@ -117,6 +117,8 @@
     <familia titulus="muri" moduli="muri muri_anguli muri_arcus muri_aureum muri_materia muri_pes muri_statua"
              descriptio="murus lapideus per cellulas: ruina per aetates, statua, texturae; castellum nescit"
              utitur="fixus superficies textura_genita"/>
+    <familia titulus="munia" moduli="munia" utitur="fixus"
+             descriptio="munia locorum sine forma: quid locus poscat, det, ubi stet, quis quid ibi agat; nec oppidum nec statuas noscit"/>
     <familia titulus="orbis" moduli="orbis orbis_alveus orbis_flumen orbis_insula orbis_taenia" utitur="fixus"
              descriptio="strata lata mundi generati (project-specs/orbis-spec.md): elevatio, terra et mare, altitudo lata"/>
     <familia titulus="terrenum"
@@ -202,6 +204,8 @@
              descriptio="statuae ex textu STML (figurae, formae, motus)"
              moduli="plastica plastica_membrum plastica_motus plastica_textura"/>
     <familia titulus="pulvis" moduli="pulvis pulvis_mundus" utitur="mundus"/>
+    <familia titulus="campanae" moduli="campana_horae campana_statua campanae_infixum" utitur="mercator_pictura"
+             descriptio="campana oppidi: quando pulset, qualis videatur, liber campanarum infixus"/>
     <familia titulus="sonus_loci" moduli="sonus_loci sonus_ambiens sonus_brevis sonus_musicus sonus_perpetuus"/>
     <familia titulus="sonus_terrae" moduli="sonus_terrae"
              utitur="sonus_loci terrenum"/>
@@ -285,11 +289,13 @@
     <familia titulus="castella"
              moduli="castella castella_herbae castella_loca castella_situs castella_terra
                       genitor_turris"/>
+    <familia titulus="apparatus"
+             descriptio="regulae rerum cotidianarum (usus, locus, causa) sine formis; stilus formas dat"
+             moduli="apparatus apparatus_italicus"/>
     <familia titulus="oppidum"
              descriptio="oppidum in clivo: consilium ex semine et terra, statuae, texturae, iudicium, mundus probationis"
              moduli="oppidum oppidum_clivus oppidum_iudicium oppidum_locus
-                     oppidum_materia oppidum_rete oppidum_statua oppidum_supellex
-                     oppidum_supellex_statua"
+                     oppidum_materia oppidum_munia oppidum_munia_statua oppidum_rete oppidum_statua oppidum_facies oppidum_apparatus oppidum_campana"
              plagulae="tools/oppidum.c"/>
     <familia titulus="castra" moduli="castra"
              descriptio="ubi mercatores vagi tentoria ponant, ex semine"/>
@@ -338,7 +344,7 @@
              plagulae="tools/vorago.c tools/vorago_specimen.c"/>
     <familia titulus="ambulator"
              descriptio="genitor_index et genitor_tabella: indices picti, per figuram applicationum, soli ambulatori"
-             moduli="ambulator ambulator_antra ambulator_artes ambulator_asseclae ambulator_castella ambulator_castra ambulator_constitutio ambulator_corvi ambulator_aves ambulator_dies ambulator_silva
+             moduli="ambulator ambulator_antra ambulator_artes ambulator_asseclae ambulator_campana ambulator_castella ambulator_castra ambulator_constitutio ambulator_corvi ambulator_aves ambulator_dies ambulator_silva
                      ambulator_stelae
                      ambulator_defectus ambulator_electio ambulator_electio_scaena
                      ambulator_iussum ambulator_officina ambulator_servata

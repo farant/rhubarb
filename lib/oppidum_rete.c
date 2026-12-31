@@ -1,6 +1,6 @@
 /* oppidum_rete.c - vide oppidum_rete.h */
 #include "oppidum_rete.h"
-#include "oppidum_supellex.h"
+#include "oppidum_apparatus.h"
 #include "fixus.h"
 #include <string.h>
 
@@ -110,7 +110,8 @@ _a_quadrangulo (
 
         sinister  = sinister && c >= ZEPHYRUM;
         dexter    = dexter && c <= ZEPHYRUM;
-        optima    = _minor(optima, oppidum_a_segmento(x, z, q_x[k], q_z[k],
+        optima    = _minor(optima, oppidum_a_segmento(x, z, q_x[k],
+            q_z[k],
             q_x[j], q_z[j]));
     }
     redde sinister || dexter ? ZEPHYRUM : optima;
@@ -170,10 +171,10 @@ _a_capsa (
 
     per (k = I; k < numerus; k++)
     {
-        x0  = _minor(x0, q_x[k]);
-        x1  = _maior(x1, q_x[k]);
-        z0  = _minor(z0, q_z[k]);
-        z1  = _maior(z1, q_z[k]);
+        x0 = _minor(x0, q_x[k]);
+        x1 = _maior(x1, q_x[k]);
+        z0 = _minor(z0, q_z[k]);
+        z1 = _maior(z1, q_z[k]);
     }
     redde _maior(_maior(x0 - x, x - x1), _maior(z0 - z, z - z1));
 }
@@ -235,7 +236,8 @@ oppidum_obstaculum (
         {
             perge;
         }
-        optima = _minor(optima, _maior(ZEPHYRUM, oppidum_a_segmento(x, z,
+        optima = _minor(optima, _maior(ZEPHYRUM, oppidum_a_segmento(x,
+            z,
             m->x[ZEPHYRUM], m->z[ZEPHYRUM], m->x[I], m->z[I])
                 - m->crassitudo / II));
     }
@@ -1456,14 +1458,55 @@ oppidum_rete_nudum_struere (
 }
 
 
+/* res in solo et partes parietum ab aliis petitae */
+interior s32
+_res_obstat (
+                constans Oppidum* o,
+    constans ApparatusPositiones* p,
+                             s32  x,
+                             s32  z)
+{
+    s32 optima = apparatus_obstat(p, x, z);
+    s32 k;
+
+    per (k = ZEPHYRUM; k < o->occupatorum; k++)
+    {
+         constans OppidumOccupatum* e = &o->occupata[k];
+        constans OppidumAedificium* a;
+                               s32  i = e->superior ? ZEPHYRUM : III;
+                               s32  j = e->superior ? I : II;
+                               s32  d_x;
+                               s32  d_z;
+                               s32  l;
+
+        /* puteus: aedificium nullum, et obstaculum iam numeratum */
+        si (e->aedificium < ZEPHYRUM)
+        {
+            perge;
+        }
+        a    = &o->aedificia[e->aedificium];
+        d_x  = a->x[j] - a->x[i];
+        d_z  = a->z[j] - a->z[i];
+        l    = _maior(I, _longitudo(d_x, d_z));
+
+        optima = _minor(optima, _maior(ZEPHYRUM, oppidum_a_segmento(x,
+            z, a->x[i] + (s32)((s64)d_x * e->t0 / l), a->z[i]
+            + (s32)((s64)d_z * e->t0 / l), a->x[i] + (s32)((s64)d_x
+            * e->t1 / l), a->z[i] + (s32)((s64)d_z * e->t1 / l))
+            - e->profunditas));
+    }
+    redde optima;
+}
+
 OppidumRete*
 oppidum_rete_struere (
              Piscina* piscina,
     constans Oppidum* o)
 {
-        OppidumRete* r = oppidum_rete_nudum_struere(piscina, o);
-    OppidumSupellex* s = oppidum_supellectilem_struere(piscina, o, r);
-                s32  k;
+            OppidumRete* r = oppidum_rete_nudum_struere(piscina, o);
+    ApparatusPositiones* s = oppidum_apparatum_struere(piscina, o, r,
+        NIHIL);
+                s32 k;
 
     si (!r || !s)
     {
@@ -1474,7 +1517,7 @@ oppidum_rete_struere (
         OppidumRetisPunctum* q = &r->puncta[k];
 
         q->latitudo = _minor(q->latitudo, II
-            * oppidum_supellex_obstat(s, q->x, q->z));
+            * _res_obstat(o, s, q->x, q->z));
     }
     per (k = ZEPHYRUM; k < r->iterum; k++)
     {
@@ -1487,7 +1530,7 @@ oppidum_rete_struere (
         per (t = ZEPHYRUM; t <= n; t++)
         {
             e->latitudo = _minor(e->latitudo, II
-                * oppidum_supellex_obstat(s, a->x + (b->x - a->x) * t
+                * _res_obstat(o, s, a->x + (b->x - a->x) * t
                 / n, a->z + (b->z - a->z) * t / n));
         }
     }

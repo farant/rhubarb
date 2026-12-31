@@ -2775,7 +2775,16 @@
   <vocabulum lemma="plicatio" lingua="latina" classis="substantivum" nota="actus plicandi (Vitr.); incola.c 2026-12-30">
     <forma textus="plicatio" casus="nominativus" numerus="singularis" genus="femininum"/>
   </vocabulum>
+  <vocabulum lemma="subgrunda" lingua="latina" classis="substantivum" nota="pars tecti extra parietem prominens (Varro); oppidum_apparatus.c 2026-12-30">
+    <forma textus="subgrunda" casus="nominativus" numerus="singularis" genus="femininum"/>
+  </vocabulum>
   <vocabulum lemma="carrarius" lingua="latina" classis="adiectivum" nota="ad carros pertinens (Latinum medium): via carraria = via qua carri vehuntur (Anglice 'cart road'); oppidum_rete.h 2026-12-30">
     <forma textus="carraria" casus="nominativus" numerus="singularis" genus="femininum"/>
+  </vocabulum>
+  <vocabulum lemma="decibellum" lingua="latina" classis="substantivum" nota="Latine de Anglico decibel (dB); lib/campana.c 2026-12-30">
+    <forma textus="decibella" casus="nominativus" numerus="pluralis" genus="neutrum"/>
+  </vocabulum>
+  <vocabulum lemma="oscillatio" lingua="latina" classis="substantivum" nota="motus penduli (oscillare); lib/campana_statua.c 2026-12-30">
+    <forma textus="oscillatio" casus="nominativus" numerus="singularis" genus="femininum"/>
   </vocabulum>
 </glossarium>

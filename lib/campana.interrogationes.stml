@@ -1,0 +1,21 @@
+<interrogationes unitas="campana">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make the sound of a bell without a recording?
+    <responsum symbolum="campana_parare campana_ictum_addere" via="tools/campana_audire.c">Fill
+      a CampanaForma with partials (or read one from
+      musica/campanae.stml with campana_liber), set a note or a size in
+      CampanaMores, call campana_parare once, then
+      campana_ictum_addere for each strike. Strikes add up, so a bell
+      struck while it still rings sounds right.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make a bell sound far away?
+    <responsum symbolum="CampanaIctus campana_aeris_pars">Set distantia
+      in the strike: high partials lose more than low ones. Loudness is
+      yours to lower. To change the distance while it rings, render two
+      bands with frequentia_ab and frequentia_ad and set their gains
+      separately, as lib/ambulator_campana.c does.</responsum>
+  </interrogatio>
+</interrogationes>

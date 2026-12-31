@@ -1,5 +1,5 @@
-/* oppidum_supellex_statua.c - vide oppidum_supellex_statua.h */
-#include "oppidum_supellex_statua.h"
+/* apparatus_italicus.c - vide apparatus_italicus.h */
+#include "apparatus_italicus.h"
 #include "fixus.h"
 #include "stereometria.h"
 #include <math.h>
@@ -39,7 +39,7 @@ interior f32
 _f (
     s32 v)
 {
-    redde (f32)v / (f32)OPPIDUM_UNITAS;
+    redde (f32)v / (f32)APPARATUS_UNITAS;
 }
 
 /* 0 .. 1 */
@@ -67,11 +67,11 @@ interior vacuum
 _quadrangulum (
           constans Forma* f,
                      s32  color,
-    StereometriaVector a,
-    StereometriaVector b,
-    StereometriaVector c,
-    StereometriaVector d,
-    StereometriaVector intus)
+      StereometriaVector  a,
+      StereometriaVector  b,
+      StereometriaVector  c,
+      StereometriaVector  d,
+      StereometriaVector  intus)
 {
     statua_structor_triangulum(f->s, f->materia + color, a, b, c, intus,
         NIHIL);
@@ -154,7 +154,8 @@ _ollam (
 
         per (k = ZEPHYRUM; k < VI; k++)
         {
-            f32 angulus = DUO_PI * ((f32)k + _fors(f->semen, X + (i32)k))
+            f32 angulus = DUO_PI * ((f32)k + _fors(f->semen, X
+                + (i32)k))
                 / 6.0f;
             f32 r = coma * (k & I ? 0.85f : 0.5f);
 
@@ -221,6 +222,35 @@ _struem (
     }
 }
 
+/* folium pendens: rhombus fractus, mucro deorsum et foras */
+interior vacuum
+_folium (
+    constans Forma* f,
+               s32  color,
+               f32  t,
+               f32  y,
+               f32  d,
+               f32  r,
+               i32  sors)
+{
+    f32 volutus = 1.4f * (_fors(f->semen, sors) - 0.5f);
+    f32 c = (f32)cos(volutus);
+    f32 s = (f32)sin(volutus);
+    f32 ante = d + r * (0.25f + 0.5f * _fors(f->semen, sors + I));
+    StereometriaVector intus = _ad(f, t, y, d - 1.0f);
+    StereometriaVector supra = _ad(f, t - s * r * 0.8f, y + c * r
+        * 0.8f, d);
+    StereometriaVector infra = _ad(f, t + s * r * 1.2f, y - c * r
+        * 1.2f, ante);
+    StereometriaVector a = _ad(f, t - c * r, y - s * r, d + r * 0.12f);
+    StereometriaVector b = _ad(f, t + c * r, y + s * r, d + r * 0.12f);
+
+    statua_structor_triangulum(f->s, color, supra, a, infra, intus,
+        NIHIL);
+    statua_structor_triangulum(f->s, color, supra, infra, b, intus,
+        NIHIL);
+}
+
 interior vacuum
 _hederam (
     constans Forma* f,
@@ -228,7 +258,7 @@ _hederam (
                f32  radius,
                f32  altitudo)
 {
-    s32 n = (s32)(altitudo * 4.0f);
+    s32 n = (s32)(altitudo * 17.0f) + VIII;
     s32 k;
 
     statua_structor_tubus(f->s, f->materia + TINCTA_CORTEX, _ad(f, 0.0f,
@@ -236,19 +266,19 @@ _hederam (
         -radius), 0.03f, V, 0.0f, 1.0f, FALSUM);
     per (k = ZEPHYRUM; k < n; k++)
     {
-        i32 q = (i32)k * III + X;
+        i32 q = (i32)k * V + X;
         f32 y = altitudo * ((f32)k + 0.4f) / (f32)n;
         /* angusta ad pedem, lata in medio */
         f32 lata = semi * (0.35f + 1.1f * y / altitudo * (1.3f - y
             / altitudo));
-        f32 r = 0.26f + 0.2f * _fors(f->semen, q);
-        /* gleba plana axes mundi sequitur: tenuis in d si paries fere
-         * secundum x iacet, ut omnes domus */
-        statua_structor_gleba(f->s, f->materia + TINCTA_FOLIA + (s32)(
-            _fors(f->semen, q + I) * 2.99f), _ad(f, lata * (2.0f
-            * _fors(f->semen, q + II) - 1.0f), y, -radius * 0.4f),
-            stereometria_vector(r, r * 0.85f, 0.15f), 0.6f, f->semen
-            + q);
+        /* folia media densa, extrema rara */
+        f32 t = lata * (_fors(f->semen, q + II) + _fors(f->semen, q
+            + III) - 1.0f);
+
+        _folium(f, f->materia + TINCTA_FOLIA + (s32)(_fors(f->semen, q
+            + I) * 2.99f), t, y, -radius + 0.03f + 0.14f
+            * _fors(f->semen, q + IV), 0.15f + 0.12f * _fors(f->semen,
+            q), q + 5000u);
     }
 }
 
@@ -257,26 +287,37 @@ _cupressum (
     constans Forma* f,
                f32  altitudo)
 {
-    f32 r = altitudo * (0.1f + 0.03f * _fors(f->semen, I));
-    f32 inclinatio = 0.25f * (_fors(f->semen, II) - 0.5f);
-    f32 y0 = 0.45f;
+    hic_manens constans f32 PARTES[VII] = { 0.0f, 0.07f, 0.24f, 0.45f,
+        0.66f, 0.85f, 1.0f };
+    hic_manens constans f32 RADII[VII] = { 0.35f, 0.8f, 1.0f, 0.93f,
+        0.7f, 0.38f, 0.0f };
+    f32 r           = altitudo * (0.075f + 0.025f * _fors(f->semen, I));
+    f32 inclinatio  = 0.3f * (_fors(f->semen, II) - 0.5f);
+    f32 y0          = 0.35f;
     s32 k;
 
     statua_structor_tubus(f->s, f->materia + TINCTA_CORTEX, _ad(f, 0.0f,
         -0.6f, 0.0f), 0.17f, _ad(f, 0.0f, 0.9f, 0.0f), 0.14f, VI, 0.0f,
         1.0f, FALSUM);
-    per (k = ZEPHYRUM; k < IV; k++)
+    per (k = ZEPHYRUM; k < VI; k++)
     {
-        hic_manens constans f32 PARTES[V] = { 0.0f, 0.16f, 0.42f, 0.74f,
-            1.0f };
-        hic_manens constans f32 RADII[V] = { 0.45f, 1.0f, 0.92f, 0.52f,
-            0.0f };
-
         statua_structor_tubus(f->s, f->materia + TINCTA_CUPRESSUS,
             _ad(f, inclinatio * PARTES[k], y0 + (altitudo - y0)
             * PARTES[k], 0.0f), r * RADII[k], _ad(f, inclinatio
             * PARTES[k + I], y0 + (altitudo - y0) * PARTES[k + I],
-            0.0f), r * RADII[k + I], VII, 0.0f, 1.0f, FALSUM);
+            0.0f), r * RADII[k + I], IX, 0.0f, 1.0f, FALSUM);
+    }
+    /* rami qui e columna exstant */
+    per (k = ZEPHYRUM; k < VI; k++)
+    {
+        f32 pars     = 0.12f + 0.12f * (f32)k;
+        f32 angulus  = DUO_PI * _fors(f->semen, X + (i32)k);
+        f32 lata     = r * (1.0f - 0.75f * pars) * 0.72f;
+
+        statua_structor_gleba(f->s, f->materia + TINCTA_CUPRESSUS,
+            _ad(f, lata * (f32)cos(angulus), altitudo * pars, lata
+            * (f32)sin(angulus)), stereometria_vector(r * 0.42f, r
+            * 1.3f, r * 0.42f), 0.35f, f->semen + (i32)k);
     }
 }
 
@@ -289,14 +330,14 @@ _puteum (
 
     per (k = ZEPHYRUM; k < X; k++)
     {
-        f32 a = DUO_PI * (f32)k / 10.0f;
-        f32 b = DUO_PI * (f32)(k + I) / 10.0f;
-        f32 c_a = (f32)cos(a);
-        f32 s_a = (f32)sin(a);
-        f32 c_b = (f32)cos(b);
-        f32 s_b = (f32)sin(b);
-        f32 r = radius * 0.97f;
-        f32 i = radius * 0.68f;
+                       f32 a    = DUO_PI * (f32)k / 10.0f;
+                       f32 b    = DUO_PI * (f32)(k + I) / 10.0f;
+                       f32 c_a  = (f32)cos(a);
+                       f32 s_a  = (f32)sin(a);
+                       f32 c_b  = (f32)cos(b);
+                       f32 s_b  = (f32)sin(b);
+                       f32 r    = radius * 0.97f;
+                       f32 i    = radius * 0.68f;
         StereometriaVector medium = _ad(f, (c_a + c_b) * 0.41f * radius,
             0.3f, (s_a + s_b) * 0.41f * radius);
 
@@ -345,8 +386,8 @@ _in_fune (
 
 interior vacuum
 _lintea (
-         constans Forma* f,
-    constans OppidumRes* e)
+               constans Forma* f,
+    constans ApparatusPositio* e)
 {
     StereometriaVector a = f->pes;
     StereometriaVector b = stereometria_vector(_f(e->finis_x),
@@ -359,14 +400,15 @@ _lintea (
     per (k = ZEPHYRUM; k < VI; k++)
     {
         statua_structor_tubus(f->s, f->materia + TINCTA_FUNIS,
-            _in_fune(a, b, (f32)k / 6.0f), 0.018f, _in_fune(a, b, (f32)(k
+            _in_fune(a, b, (f32)k / 6.0f), 0.018f, _in_fune(a, b,
+            (f32)(k
             + I) / 6.0f), 0.018f, III, 0.0f, 1.0f, FALSUM);
     }
     per (k = ZEPHYRUM; k < X; k++)
     {
-        i32 q     = (i32)k * V + X;
-        f32 lata  = 0.45f + 0.6f * _fors(f->semen, q);
-        f32 longa = 0.6f + 0.75f * _fors(f->semen, q + I);
+        i32 q      = (i32)k * V + X;
+        f32 lata   = 0.45f + 0.6f * _fors(f->semen, q);
+        f32 longa  = 0.6f + 0.75f * _fors(f->semen, q + I);
         /* ventus lenis: imum paulum a fune declinat */
         f32 ventus = 0.12f * (_fors(f->semen, q + II) - 0.3f);
         s32 color = TINCTA_LINTEUM + (_fors(f->semen, q + III) < 0.55f
@@ -380,8 +422,8 @@ _lintea (
         {
             frange;
         }
-        p       = _in_fune(a, b, u / l);
-        r       = _in_fune(a, b, (u + lata) / l);
+        p = _in_fune(a, b, u / l);
+        r = _in_fune(a, b, (u + lata) / l);
         p_imum  = stereometria_vector(p.x + f->t_x * ventus, p.y
             - longa, p.z + f->t_z * ventus);
         r_imum  = stereometria_vector(r.x + f->t_x * ventus, r.y
@@ -392,9 +434,157 @@ _lintea (
     }
 }
 
-s32
-oppidum_supellectilis_colores (
-    StatuaStructor* s)
+/* flores et folia in cista ante fenestram */
+interior vacuum
+_labrum (
+    constans Forma* f,
+               f32  semi,
+               f32  radius)
+{
+    s32 testa  = TINCTA_TESTA + (_fors(f->semen, I) < 0.6f ? ZEPHYRUM
+        : I);
+    s32 flos   = TINCTA_FLOS + (s32)(_fors(f->semen, II) * 2.99f);
+    s32 k;
+
+    _capsa(f, testa, -semi, semi, -0.24f, 0.0f, -radius, radius);
+    _capsa(f, TINCTA_LAPIS, -semi - 0.04f, semi + 0.04f, -0.32f, -0.24f,
+        -radius, radius * 1.1f);
+    statua_structor_gleba(f->s, f->materia + TINCTA_FOLIA, _ad(f, 0.0f,
+        0.07f, 0.0f), stereometria_vector(semi, 0.17f, semi), 0.4f,
+        f->semen);
+    per (k = ZEPHYRUM; k < III; k++)
+    {
+        f32 t = semi * 0.62f * (f32)(k - I);
+        f32 y = 0.12f + 0.12f * _fors(f->semen, X + (i32)k);
+
+        _capsa(f, flos, t - 0.08f, t + 0.07f, y, y + 0.12f, 0.02f,
+            0.17f);
+    }
+}
+
+/* capparis: fasciculus e pariete pendens */
+interior vacuum
+_capparim (
+    constans Forma* f,
+               f32  semi)
+{
+    s32 k;
+
+    per (k = ZEPHYRUM; k < XVI; k++)
+    {
+        i32 q     = X + (i32)k * V;
+        f32 pars  = (f32)k / 16.0f;
+
+        /* e iunctura exit, deorsum pendet */
+        _folium(f, f->materia + TINCTA_FOLIA + (s32)(_fors(f->semen, q)
+            * 2.99f), semi * (1.0f - 0.5f * pars) * 1.5f
+            * (_fors(f->semen, q + I) - 0.5f), 0.7f - 0.75f * pars,
+            -0.1f + 0.18f * _fors(f->semen, q + II), 0.1f + 0.07f
+            * _fors(f->semen, q + III), q + 5000u);
+    }
+    statua_structor_gleba(f->s, f->materia + TINCTA_FLOS + II, _ad(f,
+        0.05f, 0.45f, 0.14f), stereometria_vector(0.07f, 0.07f, 0.06f),
+        0.3f, f->semen + 40u);
+}
+
+
+/* ==================================================
+ * Responsa
+ * ================================================== */
+
+interior Forma
+_formam_parare (
+              constans vacuum* datum,
+    constans ApparatusPositio* e,
+               StatuaStructor* s)
+{
+    Forma f;
+
+    f.s        = s;
+    f.materia  = ((constans ApparatusItalicus*)datum)->materia;
+    f.pes      = stereometria_vector(_f(e->x), _f(e->y), _f(e->z));
+    f.d_x      = (f32)e->d_x / (f32)APPARATUS_DIRECTIO;
+    f.d_z      = (f32)e->d_z / (f32)APPARATUS_DIRECTIO;
+    f.t_x      = -f.d_z;
+    f.t_z      = f.d_x;
+    f.semen    = e->semen;
+    redde f;
+}
+
+/* res in solo stans capsa obstat */
+interior vacuum
+_obstare (
+    constans ApparatusPositio* e,
+                        Forma  f,
+               StatuaStructor* gressus,
+                          f32  altitudo)
+{
+    si (gressus)
+    {
+        f.s        = gressus;
+        f.materia  = ZEPHYRUM;
+        _capsa(&f, ZEPHYRUM, -_f(e->semi), _f(e->semi), -0.3f, altitudo,
+            -_f(e->radius), _f(e->radius));
+    }
+}
+
+interior b32
+_respondere (
+              constans vacuum* datum,
+    constans ApparatusPositio* e,
+               StatuaStructor* pictura,
+               StatuaStructor* gressus)
+{
+    Forma f       = _formam_parare(datum, e, pictura);
+      f32 semi    = _f(e->semi);
+      f32 radius  = _f(e->radius);
+
+    commutatio (e->usus)
+    {
+        casus APPARATUS_LIGNA:
+            _struem(&f, semi, radius);
+            _obstare(e, f, gressus, 1.1f);
+            frange;
+        casus APPARATUS_SEDES:
+            _scamnum(&f, semi, radius, _f(e->altitudo));
+            _obstare(e, f, gressus, _f(e->altitudo));
+            frange;
+        casus APPARATUS_OLLA:
+            _ollam(&f, radius);
+            _obstare(e, f, gressus, 0.8f);
+            frange;
+        casus APPARATUS_LABRUM:
+            _labrum(&f, semi, radius);
+            frange;
+        casus APPARATUS_LINTEA:
+            /* lintea secundum viam a vento moventur */
+            _lintea(&f, e);
+            frange;
+        casus APPARATUS_HEDERA:
+            _hederam(&f, semi, radius, _f(e->altitudo));
+            frange;
+        casus APPARATUS_CAPPARIS:
+            _capparim(&f, semi);
+            frange;
+        casus APPARATUS_ARBOR:
+            _cupressum(&f, _f(e->altitudo));
+            _obstare(e, f, gressus, 3.0f);
+            frange;
+        casus APPARATUS_PUTEUS:
+            _puteum(&f, radius);
+            _obstare(e, f, gressus, 1.0f);
+            frange;
+        ordinarius:
+            redde FALSUM;
+    }
+    redde VERUM;
+}
+
+b32
+apparatus_italicum_instituere (
+       StatuaStructor* pictura,
+    ApparatusItalicus* datum,
+      ApparatusStilus* stilus)
 {
     hic_manens constans f32 COLORES[TINCTAE][III] = {
         { 186.0f, 104.0f, 66.0f }, { 204.0f, 132.0f, 90.0f },
@@ -407,89 +597,37 @@ oppidum_supellectilis_colores (
         { 126.0f, 94.0f, 64.0f },
         { 104.0f, 80.0f, 60.0f },
         { 208.0f, 172.0f, 122.0f },
-        { 52.0f, 78.0f, 50.0f },
+        { 62.0f, 92.0f, 58.0f },
         { 176.0f, 160.0f, 128.0f },
         { 46.0f, 66.0f, 74.0f },
         { 240.0f, 234.0f, 220.0f }, { 196.0f, 100.0f, 84.0f },
         { 126.0f, 154.0f, 178.0f }, { 224.0f, 190.0f, 112.0f }
     };
-    s32 prima = -I;
     s32 k;
 
+    si (!pictura || !datum || !stilus)
+    {
+        redde FALSUM;
+    }
     per (k = ZEPHYRUM; k < TINCTAE; k++)
     {
-        s32 m = statua_structor_materia(s, COLORES[k][ZEPHYRUM],
+        s32 m = statua_structor_materia(pictura, COLORES[k][ZEPHYRUM],
             COLORES[k][I], COLORES[k][II], k >= TINCTA_LINTEUM);
 
         si (m < ZEPHYRUM)
         {
-            redde -I;
+            redde FALSUM;
         }
-        prima = k == ZEPHYRUM ? m : prima;
-        (vacuum)statua_structor_materia_ubique(s, m, VERUM);
+        si (k == ZEPHYRUM)
+        {
+            datum->materia = m;
+        }
+        (vacuum)statua_structor_materia_ubique(pictura, m, VERUM);
     }
-    redde prima;
-}
-
-vacuum
-oppidum_rem_pingere (
-         StatuaStructor* pictura,
-                    s32  materia,
-         StatuaStructor* gressus,
-    constans OppidumRes* e)
-{
-    Forma f;
-      f32 semi;
-      f32 radius;
-
-    si (!pictura || !e || materia < ZEPHYRUM)
+    stilus->datum = datum;
+    per (k = ZEPHYRUM; k < APPARATUS_USUUM; k++)
     {
-        redde;
+        stilus->responsa[k] = _respondere;
     }
-    f.s        = pictura;
-    f.materia  = materia;
-    f.pes      = stereometria_vector(_f(e->x), _f(e->y), _f(e->z));
-    f.d_x      = (f32)e->d_x / (f32)OPPIDUM_RETIS_DIRECTIO;
-    f.d_z      = (f32)e->d_z / (f32)OPPIDUM_RETIS_DIRECTIO;
-    f.t_x      = -f.d_z;
-    f.t_z      = f.d_x;
-    f.semen    = e->semen;
-    semi       = _f(e->semi);
-    radius     = _f(e->radius);
-    commutatio (e->genus)
-    {
-        casus OPPIDUM_RES_OLLA:
-            _ollam(&f, radius);
-            frange;
-        casus OPPIDUM_RES_SCAMNUM:
-            _scamnum(&f, semi, radius, _f(e->altitudo));
-            frange;
-        casus OPPIDUM_RES_STRUES:
-            _struem(&f, semi, radius);
-            frange;
-        casus OPPIDUM_RES_HEDERA:
-            _hederam(&f, semi, radius, _f(e->altitudo));
-            frange;
-        casus OPPIDUM_RES_CUPRESSUS:
-            _cupressum(&f, _f(e->altitudo));
-            frange;
-        casus OPPIDUM_RES_PUTEUS:
-            _puteum(&f, radius);
-            frange;
-        ordinarius:
-            /* lintea secundum viam a vento moventur */
-            f.t_x  = f.d_x;
-            f.t_z  = f.d_z;
-            _lintea(&f, e);
-            frange;
-    }
-    si (   gressus && e->genus != OPPIDUM_RES_HEDERA && e->genus
-        != OPPIDUM_RES_LINTEA)
-    {
-        f.s        = gressus;
-        f.materia  = ZEPHYRUM;
-        _capsa(&f, ZEPHYRUM, -semi, semi, -0.3f, e->genus
-            == OPPIDUM_RES_CUPRESSUS ? 3.0f : _f(e->altitudo), -radius,
-            radius);
-    }
+    redde VERUM;
 }
