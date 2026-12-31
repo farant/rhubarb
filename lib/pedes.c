@@ -340,15 +340,16 @@ pedes_aptare (
 
     dt = _finire(dt, 0.0f, 0.1f);
     si (   s->nodi[SCELETUS_PES] < ZEPHYRUM
-        || s->nodi[SCELETUS_PES_DEXTER] < ZEPHYRUM || !(scala > 1.0e-6f)
+        || s->nodi[SCELETUS_PES_DEXTER] < ZEPHYRUM
+        || s->nodi[SCELETUS_CRUS] < ZEPHYRUM || !(scala > 1.0e-6f)
         || e[V] < 0.999f * scala)
     {
         p->notum = FALSUM;
         redde FALSUM;
     }
     /* figura iacens aut volutata pedibus non nititur */
-    in_solo = in_solo && matrices[s->nodi[SCELETUS_PELVIS]].e[XIII]
-        > PELVIS_IACENS * s->quies[s->nodi[SCELETUS_PELVIS]].e[XIII];
+    in_solo = in_solo && matrices[s->nodi[SCELETUS_CRUS]].e[XIII]
+        > PELVIS_IACENS * s->quies[s->nodi[SCELETUS_CRUS]].e[XIII];
     si (p->notum && dt > 0.0f)
     {
         v_x  = (e[XII] - p->x) / dt;
