@@ -34,9 +34,10 @@
 #define PLANTAE_AB_ORA    2.0f
 #define VIAE_ANGULUS      0.4     /* radiantes, utrimque */
 #define ACIES_COSINUS     0.76f
+#define ACIES_LENIS       0.35f   /* labra rotunda, tabulae quadratae */
 
 #define CRUSTAE        2.0f    /* paucae et crassae */
-#define CRASSITUDO     11.0f   /* pedes: crustae a longe legendae */
+#define CRASSITUDO     9.0f    /* pedes: crustae a longe legendae */
 #define CICATRICES     0.85f
 #define RUINA_THOLI    0.6f
 #define PISCINA_LABORIS ((memoriae_index)VIII * MXXIV * MXXIV)
@@ -376,7 +377,8 @@ ambulator_graniti_struere (
     statua = locus->regio ? genitor_tholum_in_solo(&petitio, &solum,
         labor) : genitor_gignere(genitor_tholus_graniti(), &petitio,
         labor);
-    (vacuum)statua_normales_lenire(statua, ACIES_COSINUS, labor);
+    (vacuum)statua_normales_lenire(statua, locus->regio ? ACIES_LENIS
+        : ACIES_COSINUS, labor);
     /* pixela communia: figura propria, imago semel in memoria */
     per (k = ZEPHYRUM; statua && texturae && k < texturarum
         && k < statua->texturarum && k < AMBULATOR_SCHISTI_TEXTURAE;

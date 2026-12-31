@@ -124,3 +124,14 @@ generators can go down to 80 ft.
   kept a pointer to a local of the walker and crashed for every dome not
   built at once; the suite now destroys the caller's region first.
 - Half domes keep their shape (shading smoother only).
+
+## Domes, third pass
+
+- Three breaks per whole dome, planned instead of drawn: all open at the
+  foot, never two of one height side by side, low ones beside the way up
+  (two high ones there looked like eye sockets). Shells are thin near
+  the top (a third of the thickness at the foot).
+- The mesh uses averaged corners (`lenitas`), so break lines are not
+  cut into teeth.
+- The dome at (2184, -1528) does not stand in the game: a castle is too
+  close and castles come first. Six whole domes are left on seed 1.

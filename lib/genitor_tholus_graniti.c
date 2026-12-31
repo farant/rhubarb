@@ -38,6 +38,8 @@
 #define DORSI_FINIS         1.2f     /* clivus ultra oram tholi */
 #define DORSI_CONVEXITAS    0.09f   /* trans dorsum: t * t * hoc */
 #define DORSI_MIXTURA       4.0f     /* transitus in tholum */
+#define CICATRICES_SOLI     III
+#define VIAE_SEMOTA         0.38f    /* radiantes utrimque a via */
 #define MARGO_ROTUNDUS      3.5f     /* crustae labrum detritum */
 
 #define SOLI_MIXTURA        20.0f    /* transitus tholi in solum */
@@ -369,6 +371,7 @@ _extra (
                 f32  h = _maior(0.0f, p.y) / q->alta;
                 f32  angulus;
                 f32  via;
+                f32  tenuitas = 1.0f;
                 i32  k;
 
     si (d > q->alta * 0.35f + 8.0f && !q->via && !q->solum)
@@ -385,6 +388,8 @@ _extra (
 
         h = _maior(0.0f, p.y - s) / _maior(q->alta * 0.25f, q->alta
             - s);
+        /* iuncturae laminarum prope cacumen tenues, ad pedem crassae */
+        tenuitas = 1.0f - 0.64f * _gradatio(0.15f, 0.7f, h);
     }
     /* rivuli: angusti, deorsum per latera ardua */
     si (q->rimae > 0.0f && r > 0.3f && via > 0.0f)
@@ -403,7 +408,7 @@ _extra (
                     3.5f, w * 2.0f, RIVUS_RIMARUM + I));
         }
     }
-    exitus = d + q->crustae[q->crustarum];
+    exitus = d + q->crustae[q->crustarum] * tenuitas;
     si (q->crustarum > ZEPHYRUM)
     {
         f32 m    = 1.0f / 13.0f;
@@ -411,7 +416,8 @@ _extra (
         per (k = ZEPHYRUM; k < q->crustarum; k++)
         {
             /* margo cuiusque crustae suus: anuli paralleli non sunt */
-            f32 ora = 0.17f * _strepitus(q, x * m, p.y * m
+            f32 ora = (q->solum ? 0.08f : 0.17f) * _strepitus(q, x * m,
+                p.y * m
                 + 9.5f * (f32)k, z * m, RIVUS_MARGINIS)
                 + 0.02f * _strepitus(q, x * m * 2.3f, p.y * m * 2.3f,
                     z * m * 2.3f, RIVUS_MARGINIS + I);
@@ -422,7 +428,8 @@ _extra (
             /* in insula labra rotundantur: acies tenuis in reticulo
              * dentes facit */
             exitus = _minor(exitus, q->solum ? -_unio(-(d
-                    + q->crustae[k]), -0.6f * intra, MARGO_ROTUNDUS)
+                    + q->crustae[k] * tenuitas), -0.6f * intra,
+                        MARGO_ROTUNDUS * tenuitas)
                 : _maior(d + q->crustae[k], intra));
         }
     }
@@ -662,6 +669,48 @@ _tholum_parare (
     }
 }
 
+/* in insula: cicatrices circum tholum dispositae, omnes ad pedem
+ * apertae. Vicinae numquam pariter altae; quae iuxta viam iacent
+ * humiles sunt, ne via inter duas cavernas ut inter oculos eat */
+interior vacuum
+_cicatrices_disponere (
+    Tholus* q)
+{
+    hic_manens constans f32 ALTAE[CICATRICES_SOLI] = {
+        0.3f, 0.78f, 0.5f
+    };
+    f32 via = (f32)mathematica_arcus_tangens((f64)(q->viae_z / q->b),
+        (f64)(q->viae_x / q->a));
+    f32 latus  = (2.0f * PI_VERUS - 2.0f * VIAE_SEMOTA)
+        / (f32)CICATRICES_SOLI;
+    b32 versa = granitum_moles_fortuna(q->semen, XC, ZEPHYRUM,
+        RIVUS_CICATRICUM) < 0.5f;
+    i32 k;
+
+    q->cicatricum = CICATRICES_SOLI;
+    per (k = ZEPHYRUM; k < CICATRICES_SOLI; k++)
+    {
+        Cicatrix* t = &q->cicatrices[k];
+             f32  f = granitum_moles_fortuna(q->semen, (s32)k, I,
+                 RIVUS_CICATRICUM);
+        f32 g = granitum_moles_fortuna(q->semen, (s32)k, II,
+            RIVUS_CICATRICUM);
+        i32 n     = versa ? CICATRICES_SOLI - I - k : k;
+        f32 alta  = ALTAE[n] + 0.1f * (g - 0.5f);
+
+        t->angulus = via + VIAE_SEMOTA + latus * ((f32)k + 0.42f + 0.16f
+            * f);
+        t->latitudo  = latus * (0.3f + 0.3f * alta);
+        t->medium    = 0.0f;
+        t->altitudo  = alta;
+        /* a via abstinet */
+        si (k == ZEPHYRUM || k == CICATRICES_SOLI - I)
+        {
+            t->latitudo = latus * 0.36f;
+        }
+    }
+}
+
 Statua*
 genitor_tholum_in_solo (
     constans GenitorPetitio* petitio,
@@ -682,7 +731,12 @@ genitor_tholum_in_solo (
     }
     _tholum_parare(&q, petitio);
     q.solum = solum;
+    si (solum && q.cicatricum)
+    {
+        _cicatrices_disponere(&q);
+    }
     memset(&m, ZEPHYRUM, magnitudo(m));
+    m.lenitas  = solum ? 1.0f : 0.0f;
     ultra        = q.a * 1.12f + 4.0f + (q.ruina > 0.0f
         ? q.alta * 0.12f + 8.0f : 0.0f);
     m.valores  = petitio->valores;

@@ -589,7 +589,9 @@ granitum_molem_struere (
             m->saxa(m->contextus, solidum);
         }
         (vacuum)solidum_purgare(solidum, 0.0f);
-        bene = solidum_reticulum_acutum(solidum, labor, 1.0f, &anguli,
+        bene = solidum_reticulum_acutum(solidum, labor, 1.0f
+            - m->lenitas,
+                &anguli,
                 &triangula)
             && triangula > ZEPHYRUM;
     }

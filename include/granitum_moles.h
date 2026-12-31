@@ -51,6 +51,9 @@ nomen structura {
                    b32 vestis;      /* FALSUM: color canus */
                    f32 expositio;   /* quam longe umbra petrae
                                       * quaeratur, unitates */
+                   f32 lenitas;     /* ZEPHYRUM: acies durae; I:
+                                      * vertices medii, labra lenia
+                                      * sine dentibus */
         GranitumCorpus  extra;
           GranitumSaxa  saxa;        /* aut NIHIL */
        constans vacuum* contextus;
