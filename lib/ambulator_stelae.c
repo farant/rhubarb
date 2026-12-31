@@ -85,7 +85,12 @@ hic_manens constans ConstitutioMos MORES[] = {
     { "stelae.castra", CONSTITUTIO_FRACTUS,
       offsetof(StelaeMores, castra),
       "0", "1", "0.05",
-      "How many merchant camps have a carved stone beside them" }
+      "How many merchant camps have a carved stone beside them" },
+    { "stelae.pampini", CONSTITUTIO_FRACTUS,
+      offsetof(StelaeMores, pampini),
+      "0", "1", "0.05",
+      "How many characters have vines carved around them (stones "
+      "already seen keep their look)" }
 };
 
 b32
@@ -255,6 +260,12 @@ ambulator_stelas_machinae_ligare (
     }
     bona = bona && lapis_ludum_incipere(&a->lapis.ludus,
         a->lapis.facies, 0x3059);
+    /* vites deficere licet: lapides sine eis stant */
+    si (bona)
+    {
+        (vacuum)lapis_pampinum_ligare(&a->pampinus, a->lapis.facies);
+        a->pampinus.pars = a->index.mores.pampini;
+    }
     a->pingitur = bona;
     si (!bona)
     {
@@ -274,6 +285,7 @@ ambulator_stelas_solvere (
     {
         redde;
     }
+    lapis_pampinum_solvere(&a->pampinus);
     lapis_scaenam_solvere(&a->lapis);
     si (a->imagines.pictrix)
     {
@@ -450,6 +462,7 @@ _facies_fabricare (
             && !a->facies[p->nota.signum].parata
             && _distantia(a, &p->stela) < FACIES_ANTE)
         {
+            a->pampinus.pars = a->index.mores.pampini;
             lapis_faciei_perficere(a->lapis.facies, ductus_invenire(
                 stelae_runa_signi(p->nota.signum)));
             a->fabricanda = p->nota.signum;
@@ -564,6 +577,7 @@ ambulator_stelam_aperire (
     a->ludenda     = *p;
     a->exercet     = p->nota.perfecta != ZEPHYRUM;
     a->fabricanda  = KANA_SIGNA;
+    a->pampinus.pars = a->index.mores.pampini;
     bene = a->exercet
         ? lapis_scaenam_ostendere(&a->lapis, runa, _origo(a))
         : lapis_scaenam_incipere(&a->lapis, runa, FALSUM, _origo(a));

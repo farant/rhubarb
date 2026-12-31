@@ -19,3 +19,12 @@ Written from the description on that page; no code was copied (the page names no
 - The map border: the finished map is moved to a larger sheet by the RATIO of its pixels to its
   own blank paper, so the paper stays one piece without a seam.
 - Same bits on every machine needs -ffp-contract=off on clang (tools/vexilla.sh has it).
+
+### In use (same day)
+
+- `lapis_pampinus`: vines on a share of the LETTERS, not of the stones. The game makes one small
+  picture per letter and shares it between all stones with that letter, so the letter decides.
+  The setting is `stelae.pampini` (0 = none, the default); `additamenta/lapides_pampinei.stml` sets a quarter.
+- The stone face asks for the ornament itself (`lapis_faciei_ornamentum_ponere`) whenever a new
+  letter is set, so vines are already there under the moss and appear while it is wiped off.
+- `pampinus_ora`: the border in coordinates of the whole sheet, to be drawn into any tile.

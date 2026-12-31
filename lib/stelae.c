@@ -690,8 +690,9 @@ stelae_mores_ordinarii (vacuum)
 {
     StelaeMores m;
 
-    m.pars    = 0.75f;
-    m.castra  = 1.0f;
+    m.pars     = 0.75f;
+    m.castra   = 1.0f;
+    m.pampini  = 0.0f;
     redde m;
 }
 

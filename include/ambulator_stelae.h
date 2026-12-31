@@ -34,6 +34,7 @@
 #include "imagines_schirmi.h"
 #include "imago.h"
 #include "kana.h"
+#include "lapis_pampinus.h"
 #include "lapis_scaena.h"
 #include "ligamina.h"
 #include "moderamen.h"
@@ -132,6 +133,7 @@ nomen structura {
         ImaginesSchirmi  imagines;
           TituliSchirmi  tituli;
             LapisScaena  lapis;
+          LapisPampinus  pampinus;     /* vites circa quasdam litteras */
          TitulusSchirmi  vox;
          TitulusSchirmi  verbum;
          TitulusSchirmi  anglice;

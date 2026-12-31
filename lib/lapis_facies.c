@@ -41,6 +41,10 @@ structura LapisFacies {
            i32  cellae[LAPIS_CELLARUM / XXXII];   /* tectae */
     /* fines sulci currentis, pixela */
            s32  fines[IV];
+        vacuum  (*ornare)(vacuum* datum,
+                     LapisFacies* f,
+          constans DuctusLittera* littera);
+        vacuum* ornandi_datum;
 };
 
 interior f32
@@ -785,8 +789,24 @@ lapis_faciei_litteram (
             ay = by;
         }
     }
+    si (littera && f->ornare)
+    {
+        f->ornare(f->ornandi_datum, f, littera);
+    }
     f->sordidae[ZEPHYRUM] = f->sordidae[I] = 0xFFFFFFFFu;
     _cellas_numerare(f, ZEPHYRUM, ZEPHYRUM, LATUS - I, LATUS - I);
+}
+
+vacuum
+lapis_faciei_ornamentum_ponere (
+    LapisFacies* f,
+         vacuum (*ornare)(vacuum* datum,
+                     LapisFacies* f,
+          constans DuctusLittera* littera),
+         vacuum* datum)
+{
+    f->ornare         = ornare;
+    f->ornandi_datum  = datum;
 }
 
 vacuum

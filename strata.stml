@@ -118,7 +118,7 @@
              descriptio="chartae manu ductae: atramentum, papyrus, signa montium et arborum; mundum nescit"/>
     <familia titulus="areolae" moduli="areolae"
              descriptio="locus quivis in partes fere aequas divisus, cum limitibus: nihil pingit"/>
-    <familia titulus="pampinus" moduli="pampinus pampinus_charta" utitur="areolae charta"
+    <familia titulus="pampinus" moduli="pampinus pampinus_charta pampinus_ora" utitur="areolae charta"
              descriptio="vites cum foliis et floribus in areolis: in charta, in saxo"/>
     <familia titulus="muri" moduli="muri muri_aureum muri_materia muri_statua"
              descriptio="murus lapideus per cellulas: ruina per aetates, statua, texturae; castellum nescit"
@@ -144,10 +144,10 @@
     <familia titulus="aura" moduli="aura aura_constitutio aura_lux"/>
     <familia titulus="cadentia" moduli="cadentia cadentia_constitutio cadentia_viva"/>
     <familia titulus="diurnum" moduli="diurnum"/>
-    <familia titulus="lapides_scripti" utitur="mercator_pictura sonus_loci personae_ludi genitor"
+    <familia titulus="lapides_scripti" utitur="mercator_pictura sonus_loci personae_ludi genitor pampinus"
              descriptio="lapis sub musco, littera in eo, quam lusor sequendo discit"
              moduli="ductus ductus_tabula scalprum lapis_facies lapis_statua lapis_ludus
-                     tituli_schirmi lapis_natura lapis_scaena hortus hortus_pictura stelae_notae"/>
+                     tituli_schirmi lapis_natura lapis_pampinus lapis_scaena hortus hortus_pictura stelae_notae"/>
     <familia titulus="pugna"
              descriptio="certamen in plano: ictus, fuga, impressio, creaturae, undae; sine pictura"
              moduli="pugna pugna_mores pugna_constitutio pugna_automaton pugna_elementa pugna_solum

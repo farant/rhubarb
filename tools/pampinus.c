@@ -25,11 +25,13 @@
 #include "imago_opus.h"
 #include "imago_png.h"
 #include "lapis_facies.h"
+#include "lapis_pampinus.h"
 #include "lapis_statua.h"
 #include "lineamenta.h"
 #include "mathematica.h"
 #include "pampinus.h"
 #include "pampinus_charta.h"
+#include "pampinus_ora.h"
 #include "piscina.h"
 #include "statua.h"
 #include "statua_pictura.h"
@@ -45,7 +47,6 @@
 
 #define ORA_MARGO         300       /* pixela circa chartam addita */
 #define ORA_LATITUDO      250.0
-#define ORA_AREOLA        76.0      /* latus medium areolae */
 #define ORA_INTRA         66        /* hinc charta prior manet */
 
 #define LITTERA_LATITUDO  2200
@@ -188,17 +189,13 @@ _oram_pingere (
                  Imago  papyrus;
                  Imago  nova;
                 Charta* c;
-          AreolaeForma* forma;
                Areolae* rete;
               Pampinus* p;
-          AreolaeMores  mores;
-         PampinusMores  mores_pampini;
+      PampinusOraMores  mores;
    PampinusChartaMores  mores_chartae;
-                   f64  q[VIII];
                    f64  latus;
                    f64  extra;
                    f64  intra;
-                   f64  area;
 
     si (!prior.pixela || prior.latitudo != prior.altitudo)
     {
@@ -214,27 +211,14 @@ _oram_pingere (
     papyrus  = charta_imaginem_facere(c, piscina);
     latus    = (f64)(prior.latitudo + II * ORA_MARGO);
     c        = charta_creare(piscina, (i32)latus, (i32)latus, semen_chartae);
-    forma    = areolae_formam_creare(piscina);
-    si (!papyrus.pixela || !c || !forma)
+    si (!papyrus.pixela || !c)
     {
         redde I;
     }
     intra  = (f64)(ORA_MARGO + ORA_INTRA) - 14.0;
     extra  = intra - ORA_LATITUDO;
-    _quadrum(q, extra, extra, latus - extra, latus - extra);
-    areolae_ambitum_addere(forma, q, IV, AREOLAE_ADDIT);
-    _quadrum(q, intra, intra, latus - intra, latus - intra);
-    areolae_ambitum_addere(forma, q, IV, AREOLAE_TOLLIT);
-    area = (latus - 2.0 * extra) * (latus - 2.0 * extra)
-        - (latus - 2.0 * intra) * (latus - 2.0 * intra);
-
-    mores          = areolae_mores_ordinarii(semen,
-        (i32)(area / (ORA_AREOLA * ORA_AREOLA)));
-    mores.graves   = 0.07;
-    rete           = areolae_facere(piscina, forma, &mores);
-    mores_pampini  = pampinus_mores_ordinarii(semen + I);
-    p              = rete ? pampinus_facere(piscina, rete, &mores_pampini)
-        : NIHIL;
+    mores  = pampinus_orae_mores(semen, latus, extra, intra);
+    p      = pampinus_oram_facere(piscina, &mores, &rete);
     si (!p)
     {
         redde I;
@@ -594,103 +578,6 @@ _litteram_pingere (
  * Lapis
  * ================================================== */
 
-/* tractus latus factus: latus sinistrum, finis rotundus, dextrum,
- * finis rotundus */
-interior i32
-_tractum_dilatare (
-    constans DuctusTractus* t,
-                       f64  radius,
-                       f64* q)
-{
-    i32 n = ZEPHYRUM;
-    i32 latus;
-    i32 k;
-    i32 j;
-
-    per (latus = ZEPHYRUM; latus < II; latus++)
-    {
-        f64 angulus = 0.0;
-        f32 x       = 0.0f;
-        f32 y       = 0.0f;
-
-        per (k = ZEPHYRUM; k < t->numerus; k++)
-        {
-            i32 hic    = latus ? t->numerus - I - k : k;
-            i32 ante   = latus ? hic + I : hic - I;
-            i32 post   = latus ? hic - I : hic + I;
-            f32 ax;
-            f32 ay;
-            f32 bx;
-            f32 by;
-            f64 s;
-            f64 c;
-
-            ductus_punctum(t, hic, &x, &y);
-            ductus_punctum(t, k ? ante : hic, &ax, &ay);
-            ductus_punctum(t, k + I < t->numerus ? post : hic, &bx, &by);
-            angulus = mathematica_arcus_tangens((f64)(by - ay),
-                (f64)(bx - ax));
-            mathematica_sinus_cosinus(angulus, &s, &c);
-            q[n * II]      = (f64)x + s * radius;
-            q[n * II + I]  = (f64)y - c * radius;
-            n++;
-        }
-        per (j = I; j < VI; j++)
-        {
-            f64 s;
-            f64 c;
-
-            mathematica_sinus_cosinus(angulus + (f64)j * 3.14159265358979
-                / 6.0, &s, &c);
-            q[n * II]      = (f64)x + s * radius;
-            q[n * II + I]  = (f64)y - c * radius;
-            n++;
-        }
-    }
-    redde n;
-}
-
-interior vacuum
-_pampinum_caelare (
-       LapisFacies* f,
-    constans Pampinus* p)
-{
-    i32 k;
-    i32 j;
-
-    per (k = ZEPHYRUM; k < p->numerus; k++)
-    {
-        constans PampinusLinea* l      = &p->lineae[k];
-                           i32  finis  = l->clausa ? l->numerus
-                               : l->numerus - I;
-
-        per (j = ZEPHYRUM; j < finis; j++)
-        {
-            i32 b       = (j + I) % l->numerus;
-            f32 radius  = 0.42f;
-            f32 alta    = 0.62f;
-
-            si (l->genus == PAMPINUS_CAULIS)
-            {
-                f64 t = (f64)j / (f64)l->numerus;
-
-                radius  = (f32)((l->prima + (l->ultima - l->prima) * t)
-                    * 0.5);
-                radius  = radius < 0.5f ? 0.5f : radius;
-                alta    = 1.0f;
-            }
-            alioquin si (l->genus == PAMPINUS_NERVUS)
-            {
-                radius  = 0.32f;
-                alta    = 0.45f;
-            }
-            lapis_faciem_caelare(f, (f32)l->puncta[j * II],
-                (f32)l->puncta[j * II + I], (f32)l->puncta[b * II],
-                (f32)l->puncta[b * II + I], radius, alta);
-        }
-    }
-}
-
 /* pictor processoris colores ut scriptos pingit (vide genitor.c) */
 interior vacuum
 _colores_reddere (
@@ -748,7 +635,6 @@ _lapidem_pingere (
                Piscina* piscina)
 {
      constans DuctusLittera* littera = ductus_invenire(LAPIS_RUNA);
-               AreolaeForma* forma   = areolae_formam_creare(piscina);
                 LapisFacies* f       = lapis_faciem_creare(piscina, VII);
                 LapisStatua* lapis   = (LapisStatua*)piscina_allocare(
                     piscina, magnitudo(LapisStatua));
@@ -757,47 +643,20 @@ _lapidem_pingere (
         StatuaScaenaPictura  pictura;
                StatuaOculus  oculus;
          StereometriaVector  axis;
-                    Areolae* rete;
-                   Pampinus* p;
-               AreolaeMores  mores;
-              PampinusMores  mores_pampini;
                       Imago  imago;
                       Imago  parva;
-                        f64  q[1024];
                         i32  mutatae[II];
                         i32  k;
-                        i32  n;
 
-    si (!littera || !forma || !f || !lapis || !locatae)
+    si (!littera || !f || !lapis || !locatae)
     {
         redde I;
     }
-    _quadrum(q, 1.5, 2.5, 107.5, 108.5);
-    areolae_ambitum_addere(forma, q, IV, AREOLAE_ADDIT);
-    per (k = ZEPHYRUM; k < littera->numerus; k++)
-    {
-        constans DuctusTractus* t = &ductus_tractus[littera->primus + k];
-
-        si (t->numerus <= 240)
-        {
-            n = _tractum_dilatare(t, 5.4, q);
-            areolae_ambitum_addere(forma, q, n, AREOLAE_TOLLIT);
-        }
-    }
-    mores                      = areolae_mores_ordinarii(semen, 92);
-    mores.graves               = 0.06;
-    rete                       = areolae_facere(piscina, forma, &mores);
-    mores_pampini              = pampinus_mores_ordinarii(semen + I);
-    mores_pampini.crassitudo   = 0.13;
-    mores_pampini.intervallum  = 0.09;
-    p = rete ? pampinus_facere(piscina, rete, &mores_pampini) : NIHIL;
-    si (!p)
-    {
-        redde I;
-    }
-    _nuntiare(rete, p);
     lapis_faciei_perficere(f, littera);
-    _pampinum_caelare(f, p);
+    si (!lapis_pampinum_caelare(piscina, f, littera, semen))
+    {
+        redde I;
+    }
     lapis_faciem_renovare(f, LAPIS_TEGULARUM, mutatae);
     si (!lapis_statuam_creare(lapis, piscina, f, VII))
     {
