@@ -1,0 +1,12 @@
+<interrogationes unitas="membrum_flexum">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I put a hand or a foot on an exact place?
+    <responsum symbolum="membrum_flectere membrum_os_locare">Call
+      membrum_flectere with the shoulder or hip, the place, the two bone
+      lengths and a direction for the elbow or knee. It returns the
+      joint and the end, and says whether the place was in reach. Then
+      place each bone model with membrum_os_locare.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -65,6 +65,31 @@ _ictus_locare (
     }
 }
 
+/* iactus et arcus; hos manus personarum postea sequuntur */
+interior vacuum
+_iactus_locare (
+    HarenaDescensusPictura* p,
+             StatuaLocatae* index,
+                       f32  mundi)
+{
+    constans HarenaIactus* iactus = &p->descensus->iactus;
+                      i32  k;
+
+    per (k = ZEPHYRUM; k < PUGNA_ATHLETAE; k++)
+    {
+                 HerosArcus  arcus;
+                        f32  scala  = 1.0f;
+            constans Statua* statua = harena_picturae_statua(p->pictura,
+                k, &scala);
+
+        harena_iactus_picturam_figurae(p->iactuum, k, statua, scala);
+        arcus = harena_iactus_arcum_invenire(p->iactuum, iactus, k,
+            mundi);
+        harena_picturam_arcum_ponere(p->pictura, k, &arcus);
+    }
+    harena_iactus_locare(p->iactuum, iactus, index, mundi);
+}
+
 /* solum et, si adest, gigas eius */
 interior vacuum
 _locare (
@@ -81,8 +106,7 @@ _locare (
     harena_fauces_locare(p->faucium, index);
     harena_merces_locare(p->mercium, &p->descensus->merces, h, index,
         mundi);
-    harena_iactus_locare(p->iactuum, &p->descensus->iactus, index,
-        mundi);
+    _iactus_locare(p, index, mundi);
     harena_elementa_locare(p->elementorum, &p->descensus->elementa, h,
         p->descensus->iactus.agitur ? &p->descensus->iactus.missilia
             : NIHIL, p->pugna, index, mundi,
@@ -92,6 +116,35 @@ _locare (
     {
         harena_gigas_locare(p->gigantis, index, mundi);
     }
+}
+
+interior vacuum
+_illuminare (
+                    vacuum* datum,
+    constans StatuaLocatae* index,
+                       f32  mundi,
+          StatuaPictrixLux* lux)
+{
+    HarenaDescensusPictura* p = (HarenaDescensusPictura*)datum;
+                       f32  locus[III];
+
+    si (!p->lumen || !p->pugna)
+    {
+        redde;
+    }
+    locus[ZEPHYRUM]  = p->pugna->athletae[ZEPHYRUM].x;
+    locus[I]         = p->pugna->athletae[ZEPHYRUM].y + 1.0f;
+    locus[II]        = p->pugna->athletae[ZEPHYRUM].z;
+    (vacuum)harena_lumen_accendere(p->lumen, p->hypogei,
+        &p->descensus->hypogeum, index, locus, mundi, lux);
+}
+
+vacuum
+harena_descensus_picturam_illuminare (
+    HarenaDescensusPictura* p,
+               HarenaLumen* lumen)
+{
+    p->lumen = lumen;
 }
 
 /* campus belli cum potentiis lusoris */
@@ -109,7 +162,7 @@ _bellum_locare (
 
     harena_bellum_locare(p->bellum, index, mundi, pars);
     harena_merces_locare(p->mercium, &d->merces, h, index, mundi);
-    harena_iactus_locare(p->iactuum, &d->iactus, index, mundi);
+    _iactus_locare(p, index, mundi);
     harena_elementa_locare(p->elementorum, &d->elementa, h,
         d->iactus.agitur ? &d->iactus.missilia : NIHIL, p->pugna, index,
         mundi, harena_iactus_pars(&d->iactus, mundi));
@@ -182,6 +235,7 @@ harena_descensus_picturam_locare (
     harena_picturam_libere(p->pictura, NIHIL, ZEPHYRUM);
     harena_picturam_fauces_ponere(p->pictura, 0.0f, 0.0f, 0.0f);
     harena_fauces_picturam_vacare(p->faucium, p->pictura);
+    harena_picturam_lucem_ponere(p->pictura, NIHIL, NIHIL);
     p->pugna = NIHIL;             /* loci prioris */
     si (!d->in_circo)
     {
@@ -255,6 +309,7 @@ harena_descensus_picturam_locare (
     }
     harena_saltus_picturam_dimittere(p->saltus, p->pictrix);
     harena_picturam_locum_ponere(p->pictura, _locare, p);
+    harena_picturam_lucem_ponere(p->pictura, _illuminare, p);
     harena_picturam_a_latere(p->pictura, NIHIL);
     harena_hypogeum_picturam_incipere(p->hypogei, &d->hypogeum);
     redde VERUM;

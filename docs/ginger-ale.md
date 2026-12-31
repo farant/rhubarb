@@ -133,6 +133,7 @@ under the words a player has found and sounds over the letters learned.
 | `statua_glb` | Reads a GLB model file. | `statua_glb_legere(octeti, piscina)` |
 | `statua_glb_scriptor` | Writes a model as a GLB file. | `statua_glb_scribere(statua, tituli, piscina)` |
 | `statua_structor` | Builds a model from triangles, boxes and other shapes in code. | `statua_structor_capsa(s, materia, imum, mensura)` |
+| `statua_concursus` | Finds places where two faces of a model lie almost on top of each other and would flicker. | `statua_concursus_quaerere(piscina, statuae, n, 0.03f, 0.05f, inventi, summum, &memoria)` |
 | `statua_mensura` | Measures a model, scales it to a height and finds an animation by name. | `statua_cyclum_invenire(statua, "run", NIHIL)` |
 | `statua_iunctio` | Joins several models into one. | `statua_coniungere(basis, addendae, n, piscina)` |
 | `statua_copia` | Copies a finished model into one compact block, so the memory its builder used can be freed. | `statua_copiare(statua, communia, n, piscina)` |
@@ -142,6 +143,20 @@ under the words a player has found and sounds over the letters learned.
 | `statua_pictrix` | Draws placed models with the graphics card: light, shadows, sky, fog, water. | `statua_pictrix_creare(piscina, pictrix, pictiones)` |
 | `statua_pictrix_umbratores` | The shader text for models. Generated. | `UMBRATOR_PLANUS_HLSL` |
 | `stereometria` | Vectors, rotations and matrices. | `stereometria_vector(x, y, z)` |
+
+### `lux`
+
+Lamps and the light that walls give back. All of it is off until a game asks for it. Pictures and timings without the game: `bin/lumen`.
+
+| Library | What it does | First call |
+| --- | --- | --- |
+| `focus_electio` | Many lamps, eight drawn: picks the nearest and strongest, fades the last one in and out, lets four of them cast soft shadows. Also the flicker of candles, torches and fires. | `focus_eligere(omnes, numerus, locus, maximum, electi, indices)` |
+| `lumen_campi` | Outdoor fires and lanterns at night: light, soft shadows and bounced light in a box that travels with the player without visible jumps. By day it does nothing. | `lumen_campi_accendere(l, series, serierum, locus, nox, tempus, &lux)` |
+| `statua_lucens` | Finds what glows in a model (flame, crystal, gem) and makes lamps of it, so nobody describes them twice. | `statua_lucens_legere(statua, fontes)` |
+| `lux_cellae` | Turns placed models into small coloured cells, for light rays. | `lux_cellas_struere(piscina, locatae, numerus, &arca)` |
+| `lux_memoria` | Bounced light worked out once per room; each frame only adds the lamps up at their present strength, so flicker costs almost nothing. | `lux_memoriam_creare(piscina, cellae, &reticulum, &petitio)` |
+| `lux_resultans` | Brings that light to the graphics card, or works it out there every frame with radiance cascades. | `lux_resultantem_currere(r, &petitio, &colores)` |
+| `lux_resultans_umbratores` | The shader text for it. Generated. | `UMBRATOR_RADII_HLSL` |
 
 ### `mathematica`
 
@@ -287,6 +302,53 @@ A character in a level.
 | `arborum_comae` | Turns tree models into soft bodies, measured from their own shape, so something flying brushes off the leaves. Low shrubs are ignored. | `arborum_comae_colligere(&c, locatae, n, x, z)`, `arborum_comae_tangere(&c, x, y, z, radius, &normalis, &altum)` |
 | `sessor_positura` | Seats any character on any vehicle: hips on the saddle, feet on the pedals, hands on the handlebar. | `sessor_posituram_locare(p, &sedes, facies, &locata)` |
 
+### `charta`
+
+Maps drawn by hand on old paper. Knows nothing about any world.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `charta_stilus` | Ink lines that tremble a little, washes, and the paper itself. A picture may be a window into a bigger sheet, so pieces join without a seam. | `charta_creare(piscina, latitudo, altitudo, semen)`, then `charta_fenestram_ponere(c, x0, y0, l, a)` for a piece |
+| `charta_signa` | The signs of the map: mountains, trees, rocks, castle, camp, cave, compass rose. | `charta_signum(c, CHARTA_SIGNUM_PICEA, x, y, altitudo, semen)` |
+| `charta_notitia` | What a traveller knows of a square map: unknown, seen from afar, visited, something found there. Packs into a save as one short line. | `charta_memoriam_condere(&m, &notitia, semen, insula)`, `charta_memoriam_reddere(&m, semen, insula, &notitia)` |
+
+### `conclave`
+
+The inside of a house as a small world of its own. The plan is plain data: the size of the house, its door and windows and its trade decide what stands where, where light comes from and how the camera looks. It knows no town and no style.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `conclave` | Lays out a room: things, lamps, steps, the spot where you enter. The same house always gets the same room. `conclave_iudicare` counts mistakes and must say 0. | `conclave_petitio_ordinaria(&p); conclave_disponere(&p, &c)` |
+| `conclave_visus` | How a room is seen and walked: the camera (its kind is part of the plan), the light for this hour, the walkable floor. | `conclave_oculum_ponere(&c, x, y, z, ratio, &oculus)` |
+| `conclave_lumen` | The light of a room: soft lamp shadows and light coming back from the walls, prepared on a worker thread; one brightness setting. | `conclave_lumen_accendere(l, &c, &status, ad, claritas, &lux)` |
+| `conclave_forma` | Small shapes that styles build furniture from. | `conclave_capsa(&f, color, t0, t1, y0, y1, d0, d1)` |
+
+### `munia`
+
+What the places of a village are for. A place is plain data: what it needs, what it gives, where it likes to stand, who works there and how, and which traces the work leaves. It knows no town and no shapes, so the same well or bakery can be dressed in any style.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `munia` | Picks the best spot for each place, lays out its parts, checks once that everything it needs comes from somewhere, and writes the daily errands. Places and supplies can be switched off while a game runs. | `munia_struere(piscina, &petitio)` |
+
+### `areolae`
+
+Divides any outline, holes included, into evenly sized cells that share their borders. It draws nothing and does not know what the cells are for: vines use the borders for stems, and a village could use them for lanes and plots.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `areolae` | Evenly spread points, the cell around each point, and one net of corners and borders. Some cells can be made larger. | `areolae_ambitum_addere(forma, puncta, n, AREOLAE_ADDIT)`, then `areolae_facere(piscina, forma, &mores)` |
+
+### `pampinus`
+
+Vines with leaves, flowers and berries that fill any shape and never overlap. The method follows Lingdong Huang's description of [Non-overlapping floral patterns](https://www.media.mit.edu/projects/non-overlapping-floral-patterns/overview/) (MIT Media Lab); the code is our own.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `pampinus` | The vines as lines only, one thing in each cell. | `pampinus_facere(piscina, rete, &mores)` |
+| `pampinus_charta` | Draws them in ink on a `charta`. | `pampinum_in_charta_ducere(c, pampinus, &mores, x, y)` |
+| `pampinus_ora` | The border of a square sheet, made once and drawn into any window of it. | `pampinus_oram_facere(piscina, &mores, NIHIL)` |
+
 ### `muri`
 
 Stone walls that fall into ruin. They know nothing of castles.
@@ -344,7 +406,7 @@ Stone walls that fall into ruin. They know nothing of castles.
 | Module | What it is for | Start with |
 |---|---|---|
 | `pictura_qualitas` | Reads one line of words into rendering quality: picture scale, shadow size, texture size and so on. For the tools' `-qualitas`. | `pictura_qualitatem_legere(textus, &qualitas)` |
-| `pictura_constitutio` | The "Potato" picture as one shared setting, off by default: a simpler picture for slow machines, same game. | `pictura_constitutio_instituere(tabula, &mores, &causa)` |
+| `pictura_constitutio` | Picture settings: rooms, dungeon sharpness, night lamps (`pictura.nox`), and the "Potato" picture as one shared setting, off by default: a simpler picture for slow machines, same game. | `pictura_constitutio_instituere(tabula, &mores, &causa)` |
 
 ### `gramen`
 
@@ -415,6 +477,76 @@ it full).
 |---|---|---|
 | `aspergo` | Mist and droplets at waterfalls. | `aspergo_curare(&a, x, z, ventus, ms)` |
 | `statua_fluentum` | Reads the flowing water of placed models as river water plus mist sources. | `statua_fluentum_legere(piscina, locatae, numerus)` |
+
+### `heros`
+
+The player figures made by us, and the way their limbs bend.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `heros` | The joints of a player figure; takes off cap, pack or stick. | `heros_partes_celare(matrices, HEROS_PARS_SARCINA)` |
+| `heros_formae` | Tubes, cloth, buttons and raised stars from which player figures are made. | `heros_lineas(f, articulus, genus, x, lineae, n, latera, 0.0f, NIHIL)` |
+| `heros_fungus` | The mushroom traveller. | `heros_fungus(piscina)` |
+| `heros_motus` | Every animation the walker and the dungeon ask for. | `heros_motus_addere(statua, piscina)` |
+| `heros_pannus` | The lower half of the raccoon's, fox's and mushroom's jacket as cloth: which joints and limb sizes. | `heros_pannus_creare(piscina, statua, tituli)` |
+| `heros_plagula` | Hands our own figures to the games as if they were model files. | `heros_plagula("statuae/fox-remade.glb", piscina)` |
+| `heros_procyon` | The raccoon wizard. | `heros_procyon(piscina)` |
+| `heros_vulpes` | The fox tinkerer. | `heros_vulpes(piscina)` |
+| `pannus_lusoris` | Lets the player's figure wear its cloth in a game, whichever figure it is now. | `pannus_lusoris_vestire(p, sp, tituli, ms, &l, &velum)` |
+| `membrum_flexum` | Bends an arm or a leg so that its end reaches a point. | `membrum_flectere(radix, meta, a, b, polus)` |
+
+### `fumarium`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `fumarium` | Smoke from chimneys: slow puffs that rise and go with the wind, stronger or weaker with the fire. | `fumarium_curare(&f, x, z, ventus, ms)` |
+
+### `incola`
+
+People for villages and farms, badgers and crows, built from one recipe of
+sizes, clothes and colours.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `incola` | Builds a villager from a recipe: townsman, clerk, widow and more. | `incola_struere(&p, piscina)` |
+| `incola_fabrica` | The rings, cloths and painted patches of which villagers are made. | `incola_fabrica_creare(piscina, pingere, res)` |
+| `incola_instrumenta` | What working villagers hold: bucket, basket, sack, peel, bread, rope. | `incola_instrumenta_creare(piscina)` |
+| `incola_motus` | Standing, talking, walking, and the coachman's horn. | `incola_motus_addere(statua, &p, piscina)` |
+| `incola_vita` | Where villagers go, when they stop, step aside and chat. Draws nothing. | `incola_vitam_creare(piscina, &rete, semen, 20)` |
+| `incola_vita_pictura` | Puts the villagers of `incola_vita` into the scene. | `incola_vitam_locare(pictura, index, x, z)` |
+
+### `motus`
+
+Watching and judging how two-legged figures move. `bin/motus_inspector FIGURE`
+lists what is broken in every animation; `-charta OUT.html` writes a page to
+watch it from all sides, `-tabula OUT.png` a picture sheet.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `sceletus` | Finds the joints of any two-legged model; angles, limits, soles, centre of weight. | `sceletus_legere(&s, statua, tituli, piscina)` |
+| `motus_acta` | Records a movement frame by frame and works out when each foot stands. | `motus_acta_ex_cyclo(&a, &s, 0, "walk", natura, piscina)` |
+| `motus_iudex` | Finds what is broken: backward knees, sliding feet, hands inside the body, jerks. | `motus_iudicare(&acta, vitia, 128)` |
+| `motus_charta` | One HTML page to scrub through the movements from all sides. | `motus_chartam_incipere(&c, &s, "fox", piscina)` |
+| `motus_tabula` | One picture of a movement: eight moments from the side and the front. | `motus_tabulam_pingere(&imago, &acta, vitia, numerus, piscina)` |
+| `pendula` | Tail, ears, bag and pan swing behind any posture. | `pendula_agere(&p, matrices, &locatio, ventus, dt)` |
+| `artus` | Hand to a point, feet onto uneven ground, head towards a target, weight over the feet, within the limits of the joints. | `artus_bracchium_tendere(&s, matrices, 0, meta, 1.0f)` |
+| `gressus` | Walking and running worked out from leg length and speed; the standing foot never slides. | `gressum_parare(&g, &s, 1.2f, NIHIL)` |
+| `pedes` | Feet follow slopes and stairs under any walking movement: soles tilt, knees bend, the hips follow softly. Looks only. | `pedes_aptare(&p, &s, matrices, &locatio, solum, ctx, in_solo, dt)` |
+
+### `sagittarius`
+
+A player figure draws the bow, fitted to its own body.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `heros_sagittarius` | A player figure draws the bow: hands follow handle and string, chest turns. | `heros_sagittarium_locare(&s, &arcus, mundi, &locata)` |
+| `heros_tractus` | Fits the bow to a figure: measures arms, chest and hat, then picks handle, draw length, chest turn and elbow. | `heros_tractum_metiri(&t, statua, scala)` |
+
+### `motus_figurae`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `motus_figurae` | The list of all figures built in code, so that each is checked. | `motus_figuram_struere(0, &figura, piscina)` |
 
 ### `pulvis`
 
@@ -626,6 +758,30 @@ The first of four parts of a tower defence map (with `caterva`, `turres` and
 | `praeda_pictura` | Dropped acorns as models that spin on the ground and fly to you, smooth between fight steps. | `praedae_picturam_struere(&p, piscina)`, then `praedam_locare` each frame |
 | `merces_pictura` | The wares as models (crystal, boots, feather, shoes, berry), with a rug and a small table to lie on. | `merces_picturam_struere(&p, piscina)`, then `mercem_locare` |
 
+### `rota_iussuum`
+
+A wheel of commands to choose from by pointing.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `rota_iussuum` | A wheel of rare commands: hold a button, point, let go; a short tap keeps it open. Knows names, icons and why something is not possible now, not what a command does. | `rota_addere(&r, "Camp", ICON, NIHIL, ACTIO)` for each command, `rota_aperire(&r)`, then `rota_solvere(&r)` when the button is let go |
+| `rota_iussuum_pictura` | Draws that wheel, its icons and the reason a command is refused, on a 320 x 180 sheet. | `rota_iussuum_pingere(&r, tabula, piscina, help)` |
+
+### `pernox`
+
+A night skipped at a campfire.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `pernox` | Skipping the night at a campfire: question, fade, night, fade, morning. Says exactly once when the world must move on. Numbers only. | `pernoctem_rogare(&v)`, then `pernox_promovere(&v, ms)` each frame |
+
+### `sermo`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `sermo_bulla` | A speech bubble over somebody's head: one line, typed out, fading at the end; several bubbles make room for each other. | `sermo_bullam_dicere(&b, textus, 0)`, then `sermo_bullam_pingere` after the scene |
+| `sermo_vicanorum` | Who in a village says what, and when: a greeting, lines by trade, place, weather and hour, and talks you overhear. Each people has its own language pack (`linguae/iaponica`, `linguae/latina`). | `sermo_vicanorum_linguam_addere(&s, LINGUA_LATINA, "linguae/latina", "latina.ttf", piscina)`, then `sermo_vicanorum_gradui` each frame |
+
 ### `sermo_mercatoris`
 
 What a merchant says and when, in his own language.
@@ -651,6 +807,16 @@ Models written as text: shapes, creatures with joints, and their motions.
 | `plastica_motus` | Poses and motions of a creature. | `plastica_figura_legere(textus, ZEPHYRUM, piscina)` |
 | `plastica_textura` | Small patterns painted on the surfaces. | `plastica_textura_generare(...)` |
 
+### `campanae`
+
+Bells, computed as sums of fading tones: no recordings. A bell is a line in `musica/campanae.stml` (note or size, metal thickness, clapper hardness, unevenness, crack). Listen without compiling: `bin/campana_audire musica/campanae.stml -via x.wav oppidi:3`; add `-metire` to measure pitches and fade times in the result.  The sound itself is made by the general libraries `campana` and `campana_liber`.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `campanae_infixum` | That sheet, built into the program. Generated: edit the sheet, then run `tools/campanae_infigere.sh`. | `campanae_infixum_textus(piscina)` |
+| `campana_horae` | When a town bell rings: strokes by the game's clock, faster when the day is short, then after a pause the Angelus at six, noon and six (setting `campana.angelus`). | `campana_horae_gradui(&h, &mores, hour, day_seconds, dt, strokes)` |
+| `campana_statua` | The bell to look at: turned bronze under a wooden yoke, with its clapper. | `campana_statuam_struere(&c, piscina, 0.9f, 1.35f)` |
+
 ### `sonus_loci`
 
 | Module | What it is for | Start with |
@@ -660,6 +826,7 @@ Models written as text: shapes, creatures with joints, and their motions.
 | `sonus_brevis` | Plays one short sound: a jump, a coin, a landing. | `sonus_brevis_sonare(&s, &nummus, 1.0f, 0.0f)` |
 | `sonus_musicus` | Plays a piece of music from the song book while the game runs, in a loop, and fades when the place changes. | `sonus_musicus_petere(&m, "fodina")` |
 | `sonus_perpetuus` | A sound that lasts as long as something happens, such as wheels on a rail. | `sonus_perpetuus_ponere(&p, 0.5f, 0.0f)` |
+| `sonus_ignis` | A burning fire you can hear: a low murmur without end and wood that crackles at random. Falls silent by itself when the game stops asking for it. | `sonus_ignis_ponere(&ignis, 0.8f, 0.0f)` |
 
 ### `sonus_terrae`
 
@@ -774,6 +941,15 @@ strict arithmetic, so the same inputs give the same race on every system.
 | `vehiculum` | One kart: springs, steering, drift, boost, walls, spinning out, karts bumping into each other. | `vehiculum_gradi(&v, &mores, &campus, &voluntas, dt)` |
 | `vehiculum_constitutio` | Its settings (`vehiculum.*`) for the settings panel. | `vehiculum_constitutio_instituere(tabula, &mores, &causa)` |
 | `curriculum` | A closed road from a few points: height, banking, walls or open edges, jumps, boost pads, and a driver that follows it. | `curriculum_struere(&via, puncta, numerus, piscina)`, `curriculum_campus(&via)` |
+
+### `pannus`
+
+Loose cloth on a figure: a coat's skirt, a cape. For looks only.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `pannus` | A net of points hung on threads: gravity, movement and wind move it, limbs push it out, it never tangles. | `pannus_gradi(p, sedes, membra, ventus, dt)` |
+| `pannus_statua` | Turns stiff parts of a model into such a cloth and draws the model's own surface on it. | `pannus_statua_creare(piscina, statua, &forma)` |
 
 ### `corpora`
 
@@ -960,6 +1136,52 @@ Ruined castles.
 | `castella_terra` | Sets a castle into generated ground. | `castella_terra_ponere(piscina, &praecepta, &regio, x, z)` |
 | `genitor_turris` | A generator for a single ruined tower. | `genitor_turris()` |
 
+### `apparatus`
+
+What stands around lived-in places and why: firewood by a door with a hearth, washing on the sunny side, a bench in the evening shade. The rules know no town and no shapes; a style draws the answers.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `apparatus` | The rules: from walls, doors, lanes and sun to placements with a reason. | `apparatus_struere(piscina, &locus)` |
+| `apparatus_italicus` | The Italian style: pots, benches, woodpiles, washing, ivy, capers, cypresses. | `apparatus_italicum_instituere(pictura, &datum, &stilus)` |
+
+### `oppidum`
+
+A small Italian hill town on a steep slope: a watchtower on top, rows of houses between lanes, and a closed row at the foot that is the town wall. Tuff walls, patches of old plaster, tiled roofs, stone lanes. Walk it with `bin/ambulator -oppidum 1`.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `oppidum` | Plans the town from a seed and the real ground: lanes, stairs, houses, church, gates. No shapes. | `oppidum_struere(piscina, &praecepta, altitudo, datum)` |
+| `oppidum_apparatus` | Describes the town as a plain place (walls, doors, lanes, sun) and asks the household rules (`apparatus`) what stands where. | `oppidum_apparatum_struere(piscina, oppidum, rete, NIHIL)` |
+| `oppidum_campana` | Where the bells hang: the two arches of the church front. | `oppidum_campanam_locare(oppidum, 0, &place)` |
+| `oppidum_caminus` | Where the chimney of a house stands, for the model and for its smoke. | `oppidum_caminum_locare(house, &place)` |
+| `oppidum_cedens` | Which houses fade while they stand between the camera and the player, and how far each has faded. | `oppidum_cedentes_curare(&c, &locus, &solum, camera, &body, height, seconds)` |
+| `oppidum_clivus` | The test hill: a steady slope above a tuff cliff and a stream. | `oppidum_clivi_altitudo(&clivus, x, z)` |
+| `oppidum_facies` | Where a house front has windows, so that walls, props and works agree. | `oppidum_fenestras_legere(oppidum, aedificium, superior, &facies)` |
+| `oppidum_lumina` | Where the town shines at night, as data: lanterns at gates, well, stairs, arches and square, the tavern lamp, forge and oven, and which windows are lit until when. | `oppidum_lumina_legere(oppidum, munia, lumina, maxima)` |
+| `oppidum_iudicium` | Counts faults in a plan: floating or buried houses, blocked lanes, doors nobody can reach. | `oppidum_iudicare(piscina, oppidum, &iudicium)` |
+| `oppidum_locatio` | Places a town in the world and turns it to one of 16 directions. The only spot where town axes and world axes meet: points, statues, sun and ground height. | `oppidum_locatio(x, z, libra, directio)` |
+| `oppidum_locus` | Puts the town and its hill into generated ground. | `oppidum_locum_ponere(piscina, &praecepta, semen, &regio, &locus)` |
+| `oppidum_materia` | Makes the town's textures: tuff courses, worn plaster, roof tiles, paving, wood. | `oppidum_materiam_generare(piscina, &petra, semen, &materia)` |
+| `oppidum_munia` | Puts the well, the bakery and the smithy (`munia`) into the town: which house fronts are fit, what must stay free, and where people stand to work. | `oppidum_munia_struere(piscina, oppidum, rete, oppidum_munia_formae())` |
+| `oppidum_munia_statua` | How those places look in this town: stone well, trough, brick oven, firewood, sacks, counter with awning and sign. On in the walker with -oppidum N; -munia 0 leaves them out. | `oppidum_munia_statuas_struere(piscina, munia, &materia, &rupes, &fixae, &vivae)` |
+| `oppidum_conclave` | Turns a house of the town into the request for its room: door, windows, oven and counter sit where they are seen from the street. In the walker: -conclavia 1. | `oppidum_conclavia_legere(oppidum, rete, munia, domus, maximae)` |
+| `oppidum_rete` | The walkways as a network: points, ways, doors and places to stand, for the people who live there. | `oppidum_rete_struere(piscina, oppidum)` |
+| `oppidum_statua` | Builds the shapes, and a simpler set to walk on. Roofs, eaves and gate tops are walked on as drawn. | `oppidum_statuas_struere(piscina, oppidum, &materia, &rupes, gradus, partes)` |
+| `tools/oppidum` | The program: draws the plan from above and checks many seeds. | `bin/oppidum pingere -o plan.png -semen 1` |
+
+### `conclave_italicum`
+
+How the rooms of the hill town look. Another town would bring its own style and keep `conclave` as it is.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `conclave_statua` | How rooms look in this town: plaster, terracotta floor, oven, table, shelves, bed; four color sets by house. | `conclave_statuas_struere(piscina, &c, &texturae, &statuae)` |
+| `conclave_supellex` | The furniture of homes, smithy and tavern: hearth, loom, bookshelves, forge, anvil, bar and more. conclave_statua calls it for each thing in the plan. | `conclave_supellectilem_struere(&f, r, tectum)` |
+| `conclave_tinctae` | The list of colors the two style files share. | `TINCTA_LIGNUM` |
+| `tools/conclave` | The program: pictures of a room without the game. Houses 0-5 are homes, 6 the smithy, 7 the tavern. | `bin/conclave -domus 6 -semen 1 -hora vesper -exitus smithy.png` |
+| `tools/lumen` | The program: the bakery with lamps, shadows and bounced light, as pictures, film frames or timings. | `bin/lumen -h` |
+
 ### `castra`
 
 | Module | What it is for | Start with |
@@ -980,10 +1202,16 @@ The walker itself.
 |---|---|---|
 | `ambulator` | The `$world` pane of the desktop app as a program of its own. | `ambulator_pulsare(&ambulator)` |
 | `ambulator_artes` | The skill tree in the open world: the world stands still under it; also shows the message about new skill points. | `ambulator_artes_aperire(&a, NIHIL, &notitia)`, then `ambulator_artes_agere(&a, &artes, ms)` |
+| `ambulator_pernox` | Camping in the open world: finds level ground for the fire and a free view for the camera, seats the character and the pets around it, asks "Do you want to camp?". | `ambulator_pernoctis_locum_quaerere(&a, solum, x, y, z, facies)`, then `ambulator_pernoctem_rogare(&a, per_moderamen)` |
+| `ambulator_rota` | The command wheel in the open world: D-pad left or Tab, sticks, mouse, arrows and number keys. The walker lists its commands in _iussa_rotae_ponere, one line each. | `ambulator_rotam_aperire(&a, per_moderamen)`, then `ambulator_rotam_agere(&a, ms)` each frame |
 | `ambulator_antra` | The cave entrances near the walking player, ready to draw, and the one the player stands in front of. | `ambulator_antra_propinquum(&a, x, y, z)` |
 | `ambulator_mundi` | The two islands a player can walk without naming a world, the old one and the new one, and the place where the character last stood on each. One line says which is the default. | `ambulator_mundus_datum(ambulator_mundus_petitus(insula))` |
 | `ambulator_sedes` | Which castles, camps and caves may stand on the new island: spread evenly, best sites first, never where a rock shape or mountain bowl belongs. | `ambulator_sedes_parare(&sedes, piscina, orbis, &mores, &regio)` before anything looks for a place |
 | `ambulator_viae` | The roads of the new island: where they go (towns, port, mines, castles), and putting them into the ground. | `ambulator_vias_parare(&viae, piscina, orbis, &regio, latus, VERUM)`, then `ambulator_vias_regioni_dare(&viae, &regio)` |
+| `ambulator_charta` | The filling-in map inside the walker, what each character has explored, and the time it costs the game thread. | `ambulator_chartam_curare(&a, piscina, opifices, &regio, orbis, x, z)` every frame |
+| `charta_insulae` | The inked map of the island in square pieces that join exactly: what goes where, what the traveller has seen, and one piece as a picture. | `charta_fundum_facere(piscina, &fons)`, then `charta_consilium_facere`, `charta_silvam_facere`, `charta_tesseram_facere` |
+| `charta_visus` | The map on screen: opens over the game, drag and zoom by gamepad, keyboard and mouse, an arrow where you stand. | `charta_visum_aperire(&v)`, `charta_visum_agere(&v, viva, ms)`, `charta_visum_pingere(&v, viva, latitudo, altitudo)` |
+| `charta_viva` | The same map filling in as you walk: all drawing in background jobs, one at a time, only the pieces that changed. | `charta_vivam_curare(v, x, z)` every frame |
 | `ambulator_servata` | The list of saved characters: one file each, in one folder, the first being the file the walker always had. Nothing is deleted; a removed one is renamed. | `ambulator_servata_legere(&s, prima)` |
 | `ambulator_electio` | The start menu: choose a saved character, create one (figure and name), put one away. Rules and text. | `ambulator_electio_aperire(&e, prima, NIHIL)`, then `ambulator_electio_curare(&e, &ligamina, tempus)` each step |
 | `ambulator_electio_scaena` | The picture behind the start menu: the chosen character at a campfire in the woods with its seedlings around it. | `ambulator_electio_scaenam_pingere(s, sp, index, &q)` |
@@ -991,7 +1219,9 @@ The walker itself.
 | `ambulator_asseclae` | The pets bought in the dungeon, following and fighting in the overworld: they wait ashore while you swim and leap back to you. | `ambulator_asseclas_gradui(&a, &peculium, &pugna, &mores, speed, licet, dt)` after each fight step |
 | `ambulator_praeda` | Acorns from beaten creatures in the overworld: a few from slimes, many from the rare golem, with amounts in the settings panel. | `ambulator_praedam_gradui(&a, &mores, &gigas, &pugna, dt)` after each fight step |
 | `ambulator_castra` | The merchant camps near the walking player: a tent of its own shape for each, the badger, fire and crate, three tables with wares to buy, and boxes that stop the walker. | `ambulator_castra_curare(&a, &regio, x, z)` each frame, then `ambulator_castra_locare(&a, index)` |
+| `ambulator_campana` | The town's two bells in the walker: strokes, sound that gets softer and duller with distance, swinging. Settings `campana.*`. | `ambulator_campanam_gradui(&a, &mores, &listener, hour, day_seconds, dt)` |
 | `ambulator_stelae` | The carved stones near the walking player: mossy or lit, solid, and the tracing game at one of them while the world stands still. | `ambulator_stelae_curare(&a, &regio, &castra, x, z)` and `ambulator_stelae_agere(&a, &notae, &eruditio, x, z, ms)` each frame |
+| `ambulator_conclave` | The room while the game runs: prepared in small steps as you come near, entered, walked, drawn and left. | `ambulator_conclave_parare(a, domus, &petitio, &texturae)` |
 | `ambulator_corvi` | A flock of crows over every dungeon entrance and nowhere else, up to 700 units away, so that an entrance is found by looking at the sky. | `ambulator_corvi_curare(&a, &regio, &antra.antra, x, z, puncta)`, `ambulator_corvi_gradui(&a, &mores, x, z, hora, secundae)`, then `ambulator_corvi_locare` |
 | `ambulator_lampyrides` | The fireflies of the walker's outdoors: finds meadows, banks and forest edges on generated ground. `-lampyrides 0` turns them off. | `ambulator_lampyrides_in_lucem(&a, &regio, &caelum, &spectator, tempus, &lux)` each frame |
 | `ambulator_aves` | Robins and blue jays around the walking player: feeds them the ground, the branches of the trees in the picture, the season, hour and rain, draws them and plays their calls from where they are. | `ambulator_aves_gradui(&a, &mores, &tempus, &regio, x, y, z, secundae)`, then `ambulator_aves_locare`; `ambulator_aves_arbores` with the trees of the frame |
@@ -1008,12 +1238,19 @@ The walker itself.
 | `ambulator_visor_pictura` | Draws those shots, their sparks, the crosshair, the ammunition and the held weapon. | `ambulator_visor_signum_pingere(&v, md, x, y, w, h)` |
 | `ambulator_aliger` | The flying machine in the walker: generated ground, the model, sounds. | `ambulator_aligerum_vocare(&a, &lusor)`, `ambulator_aligerum_agere(&a, &lusor)`, `ambulator_aligerum_curare(&a, &lusor, &mores, dt)` |
 | `ambulator_unda` | Earth surfing in the walker: ground kind, dust, sounds, slimes thrown aside, B to get off. | `ambulator_undam_curare(&a, &lusor, &q)` |
+| `ambulator_pedes` | The player's feet on the walker's ground, slopes and stairs; never changes how the player moves. | `ambulator_pedes_aptare(p, &corpus, solum, tituli, ms, &l)` |
+| `ambulator_vicani` | Puts villagers into the hill town of the walker (20 with -oppidum 1; -vicani 0 for none). | `ambulator_vicanos_parare(&v, piscina, &locus, munia, semen, 20)` |
 | `ambulator_vallis` | Makes the big granite shapes of the test valley, several at once, and places them. | `ambulator_vallem_gignere(&locus, -1, piscina, NIHIL, NIHIL)` |
+| `ambulator_sermones` | Lets the villagers of the walker speak: badgers Japanese, crows Latin. | `ambulator_sermones_parare(&a, vita, semen, argv[0], pictrix, piscina)` |
+| `ambulator_fumaria` | Which chimney of the hill town smokes at which hour: bakery before dawn, smithy while working, homes toward evening (-fumaria 0 for none). | `ambulator_fumaria_curare(&f, hora, x, z, ventus, ms)` |
+| `ambulator_puteus` | The town well's bucket and rope: down, filled and up again in time with the hands of the villager who draws water. | `ambulator_puteum_gradui(&p, vita, seconds)`, then `ambulator_puteum_locare(&p, eye, index)` |
+| `ambulator_lumina` | The hill town and the merchants' camps at night: lanterns, lit windows, forge and oven, and a halo for far lights. Off by default; setting pictura.nox or -lumina-foris 0 to 3. | `ambulator_lumina_locare(&a, elevatio, minuta, tempus, index)` |
 | `ambulator_pugna_pictura` | Draws the slimes, swings, sparks and hearts, and poses the character while it fights. | `ambulator_pugna_pictura_creare(piscina, limax)` |
 | `ambulator_pugna_sonus` | A sound for each combat event, through the walker's ambient sound. | `ambulator_pugna_sonum_gradui(&s, &ambiens, &pugna)` |
 | `genitor_index` | The menu of projects in that workshop. | `genitor_index_addere(&index, textus)` |
 | `genitor_tabella` | The panel of generator parameters in that workshop. | `genitor_tabella_initiare(&t, g, petitio)` |
 | `tools/ambulator` | The program: its options, loop and drawing. | `bin/ambulator -h` |
+| `tools/charta` | The program: draws the inked map of the island as a picture, whole or as known after a walk. | `bin/charta -imago map.png -iter 0,0,500,300` |
 
 ### `saltator`
 
@@ -1118,6 +1355,7 @@ down, so `-solum 7` is the battlefield.
 | `harena_insidiae` | The trap room: being unseen, placing pieces in lines, curious monsters, what a chain does to them and the wave at its end. | `harena_insidiae_gradi(&h, &pugna, &mores, voluntates, &struens)` in place of `pugna_gradi` |
 | `harena_insidiae_pictura` | Draws and sounds it: hall, pieces, fire on the wire, thought bubbles, supplies, the count. | `harena_insidiarum_picturam_gradui(p, pictura, &pugna)` |
 | `harena_lateris_formae` | Shapes that both kinds of side-scrolling floor use: lantern, stairs, tinted stone. | `harena_formam_lucernae(piscina, &forma, VERUM)` |
+| `harena_lumen` | Experiment, off by default: everything that glows in the dungeon really lights the room. | `harena_lumen_accendere(l, pictura, h, index, locus, mundi, &lux)` |
 | `harena_scriptura` | Writes over the picture: hearts, map, key, golem health, hints, the fade on the stairs. Knows no window. | `harena_scriptura_hypogeum(&s, &h, &pugna, &gigantis)` |
 | `harena_apparatus` | Loads every model the fight games need and builds their pictures, for any game that opens a fight room or dungeon. | `harena_apparatum_struere(&a, piscina, &library, sp, HARENA_LOCUS_HYPOGEUM)` |
 | `harena_descensus` | One visit to the dungeon: floors in order, falls, the way back out. Knows no window, so another game can run it. | `harena_descensus_gradi(&d, &pugna, &mores, voluntates, dimidium)` |

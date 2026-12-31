@@ -1,0 +1,16 @@
+/* ordo.umbrator - irradiantia per pi ex ordine primo sphaerico: o.x
+ * media lux ab omni parte, o.yzw media lux per directionem. Forma non
+ * linearis (Geomerics): numquam negativa; lux undique veniens et lux ex
+ * parte una ambae verae (linearis illam dimidiam dat). Includitur. */
+
+f32 ordinem_legere (f4 o, f3 n)
+{
+    f32 r = mensura(o.yzw);
+    f32 k = minimum(r / maximum(o.x, 0.00000001), 1.0);
+    f32 a = (1.0 - k) / (1.0 + k);
+    f32 u = satura(0.5 + 0.5 * scalare(o.yzw, n)
+        / maximum(r, 0.000000001));
+
+    redde maximum(o.x, 0.0) * (a + (1.0 - a) * (2.0 + 2.0 * k)
+        * potentia(maximum(u, 0.00001), 1.0 + 2.0 * k));
+}

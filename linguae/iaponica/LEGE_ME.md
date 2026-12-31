@@ -5,6 +5,9 @@
   `は{wa}` gives the kana before it a sound other than its usual one.
 - `mercator.tsv`: the same lines as the walking game uses them, in a
   fixed order; `@` is the price.
+- `vicani.tsv`: what villagers say. Five columns: who, where, when, marked
+  line, English meaning (format: `include/sermo_vicanorum.h`). Uses only
+  kana and the kanji already in the font.
 - `verba.tsv`: word id, English gloss.
 - `iaponica.otf`: Noto Sans JP (SIL Open Font License 1.1,
   `OFL-iaponica.txt`) cut to all kana, ASCII and the kanji of these lines

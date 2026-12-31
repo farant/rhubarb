@@ -1508,6 +1508,28 @@ terrenum_silva (
 }
 
 f32
+terrenum_nuditas (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z)
+{
+    f32 loca[TERRENUM_LOCI_MAXIMI];
+    i32 k;
+
+    si (   regio->locus_nudus == ZEPHYRUM || !regio->loca.pondera
+        || regio->locus_nudus > TERRENUM_LOCI_MAXIMI)
+    {
+        redde 0.0f;
+    }
+    per (k = ZEPHYRUM; k < TERRENUM_LOCI_MAXIMI; k++)
+    {
+        loca[k] = 0.0f;
+    }
+    regio->loca.pondera(regio->loca.datum, x, z, loca);
+    redde loca[regio->locus_nudus - I];
+}
+
+f32
 terrenum_saxetum (
     constans TerrenumRegio* regio,
                        f32  x,
@@ -1526,19 +1548,7 @@ terrenum_saxetum (
     /* in clivis, et sparsim in terra alta */
     v = _gradus_lenis(0.50f, 1.00f, c);
     v += 0.35f * _gradus_lenis(8.0f, 16.0f, h);
-    si (   regio->locus_nudus > ZEPHYRUM && regio->loca.pondera
-        && regio->locus_nudus <= TERRENUM_LOCI_MAXIMI)
-    {
-        f32 loca[TERRENUM_LOCI_MAXIMI];
-        i32 k;
-
-        per (k = ZEPHYRUM; k < TERRENUM_LOCI_MAXIMI; k++)
-        {
-            loca[k] = 0.0f;
-        }
-        regio->loca.pondera(regio->loca.datum, x, z, loca);
-        v += loca[regio->locus_nudus - I];
-    }
+    v += terrenum_nuditas(regio, x, z);
     redde v > 1.0f ? 1.0f : v;
 }
 

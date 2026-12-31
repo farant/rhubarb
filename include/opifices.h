@@ -74,6 +74,18 @@
  *                    variabilis communis scriptibilis, nullum malloc.
  *                    Forma et campus in ingressu COPIANTUR.
  *
+ *   charta_stilus, charta_signa, charta_insulae et quae legit:
+ *   orbis_terrenum, orbis_flumen, orbis_insulae_loca (lectio),
+ *   ambulator_sedes (lectio), castella_loca, castra, antrum
+ *                    2026-12-31: lectae; nulla variabilis communis
+ *                    scriptibilis, memoria ex piscina data, nulla
+ *                    impressio. CastellaLoca cuique operi SUA.
+ *
+ *   lux_cellae, lux_memoria (per conclave_lumen)
+ *                    2026-12-30: lectae; tabulae constantes solum,
+ *                    memoria ex piscina data, nulla impressio. Statuae
+ *                    et imagines earum LEGUNTUR solum.
+ *
  * NON licet sine opere: internamentum (tabula communis), filum et
  * lectiones (canalis), pictrix et quidquid machinam graphicam
  * tangit, assertiones credo (in filo domini, post messem),
