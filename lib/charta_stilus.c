@@ -492,7 +492,7 @@ charta_imaginem_facere (
     {
         per (x = ZEPHYRUM; x < (s32)c->latitudo; x++)
         {
-            memoriae_index  q  = (memoriae_index)y * c->latitudo + x;
+            memoriae_index  q  = (memoriae_index)y * c->latitudo + (memoriae_index)x;
                        f32  px = (f32)(x + c->x0);
                        f32  py = (f32)(y + c->y0);
                        f32  nubes

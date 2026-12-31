@@ -31,3 +31,27 @@
   at the picture's corner: a cut-out made with -cx/-c_z is NOT identical to the
   same part of a larger drawing. Tiles for the game need world-anchored grids.
 - Time at 9000 x 9000: about 240 s, of which 144 s counting trees and 50 s PNG.
+
+## 2026-12-31 Pieces that join, and the map that fills itself in
+
+- The island's content moved from `tools/charta.c` to `lib/charta_insulae.c`
+  (game layer); the tool only composes pieces now. Four pure stages: ground
+  (`ChartaFundus`), plan of one scale (`ChartaConsilium`), forest of a piece
+  (`ChartaSilva`), the piece itself.
+- No seams, because: a piece is a window into the whole sheet
+  (`charta_fenestram_ponere`) and all arithmetic stays in sheet coordinates;
+  a line's tremor comes from its own end points, no longer from the order of
+  drawing (so lines differ slightly from the first pictures); the blur of the
+  coast mask is a direct mean of three, since a RUNNING sum rounds differently
+  depending on where the row starts; coast distances are read with a margin of
+  160 pixels because the waves reach 130.
+- The plan reads 8-unit fields of the whole island instead of full-size ones.
+  That is where the time went before: whole island at 3072 pixels now takes
+  4 s island + 12 s ground (finding castles and caves) + 0.05 s plan + about
+  2.6 s for all 36 pieces on 7 workers (it was about 20 s of drawing).
+- `charta_viva`: ONE job at a time, nearest changed piece first; a piece is
+  redrawn only when a square of knowledge near it changed. The job draws in a
+  short-lived arena and hands over only the picture (1 MB), otherwise each
+  finished piece would keep about 8 MB alive.
+- `compile_tests_fontes_generare.sh` on Windows leaves the new files out of the
+  first list. Run it on a Mac.
