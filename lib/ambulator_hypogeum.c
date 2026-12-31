@@ -668,7 +668,8 @@ _scribere (
         harena_arbor_nuntiare(&h->liber, s);
         harena_arbor_experientiam_pingere(&h->experientia,
             &h->possessiones->artes,
-            "Press the right stick, or T, to use it", s);
+            "Press the right stick, or T, to use it",
+            h->descensus.in_bello || h->descensus.in_turba, s);
     }
 }
 

@@ -377,7 +377,8 @@ _sectio_victi (
 
         tabula_pixelorum_vacare(s.tabula, ZEPHYRUM);
         s.tacet = k == I;
-        harena_arbor_experientiam_pingere(&v, &artes, "Monitum", &s);
+        harena_arbor_experientiam_pingere(&v, &artes, "Monitum", FALSUM,
+            &s);
         quot[k] = ZEPHYRUM;
         per (x = ZEPHYRUM; x < HARENA_SCRIPTURAE_LATITUDO; x++)
         {
@@ -387,6 +388,22 @@ _sectio_victi (
     }
     CREDO_AEQUALIS_I32(quot[ZEPHYRUM], CII);
     CREDO_AEQUALIS_I32(quot[I], ZEPHYRUM);
+    /* infra: summum schirmi vacuum manet */
+    tabula_pixelorum_vacare(s.tabula, ZEPHYRUM);
+    s.tacet = FALSUM;
+    harena_arbor_experientiam_pingere(&v, &artes, "Monitum", VERUM,
+        &s);
+    quot[ZEPHYRUM]  = ZEPHYRUM;
+    quot[I]         = ZEPHYRUM;
+    per (k = ZEPHYRUM; k < HARENA_SCRIPTURAE_LATITUDO; k++)
+    {
+        quot[ZEPHYRUM] += tabula_pixelorum_obtinere_pixelum(s.tabula, k,
+            XV) != ZEPHYRUM ? I : ZEPHYRUM;
+        quot[I]        += tabula_pixelorum_obtinere_pixelum(s.tabula, k,
+            CLXXIII) != ZEPHYRUM ? I : ZEPHYRUM;
+    }
+    CREDO_AEQUALIS_I32(quot[ZEPHYRUM], ZEPHYRUM);
+    CREDO_AEQUALIS_I32(quot[I], CII);
 }
 
 /* sub caelo: clavis aut bulla quae aperuit adhuc tenta non claudit */

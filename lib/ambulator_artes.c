@@ -119,7 +119,7 @@ ambulator_artes_pingere (
     alioquin
     {
         harena_arbor_experientiam_pingere(&a->experientia, artes,
-            "Press the right stick, or U, to use it", &s);
+            "Press the right stick, or U, to use it", FALSUM, &s);
     }
     (vacuum)pictrix_tabulam_pingere(pictrix, a->scriptura, VERUM);
     piscina_reficere(a->piscina, nota);

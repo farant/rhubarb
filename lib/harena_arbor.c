@@ -11,6 +11,7 @@
 #define LINEA_LATITUDO    C          /* experientiae pixela */
 #define LINEA_ALTITUDO    III
 #define LINEA_Y           XIV
+#define LINEA_Y_INFRA     CLXXII
 #define CANDET            0.8f       /* secundae post gradum novum */
 
 vacuum
@@ -335,9 +336,12 @@ harena_arbor_experientiam_pingere (
     constans ExperientiaVisus* visus,
                constans Artes* artes,
            constans character* monitum,
+                          b32  infra,
               HarenaScriptura* s)
 {
     character textus[EXPERIENTIAE_TEXTUS];
+          i32 y      = infra ? LINEA_Y_INFRA : LINEA_Y;
+          i32 supra  = infra ? CXXXIX : XXVI;   /* nuntius */
           i32 x      = (HARENA_SCRIPTURAE_LATITUDO - LINEA_LATITUDO)
               / II;
           i32 aurum  = RGB(CCLV, CCXX, CXX);
@@ -354,23 +358,23 @@ harena_arbor_experientiam_pingere (
     pars    = visus->plenitudo - (f32)gradus;
     pars    = pars < 0.0f ? 0.0f : pars;
     sprintf(textus, "Level %d", gradus);
-    harena_scriptura_textum(s, x, LINEA_Y - X, aurum, textus);
+    harena_scriptura_textum(s, x, y - X, aurum, textus);
     sprintf(textus, "+%d XP", visus->additum);
     longitudo = (i32)strlen(textus) * VI;
-    harena_scriptura_textum(s, x + LINEA_LATITUDO - longitudo, LINEA_Y
+    harena_scriptura_textum(s, x + LINEA_LATITUDO - longitudo, y
         - X, RGB(CCL, CCL, CCXL), textus);
-    _campum(s, x - I, LINEA_Y - I, LINEA_LATITUDO + II, LINEA_ALTITUDO
+    _campum(s, x - I, y - I, LINEA_LATITUDO + II, LINEA_ALTITUDO
         + II, RGB(X, XIV, XX));
-    _campum(s, x, LINEA_Y, LINEA_LATITUDO, LINEA_ALTITUDO, RGB(LX,
+    _campum(s, x, y, LINEA_LATITUDO, LINEA_ALTITUDO, RGB(LX,
         LXXII, LXXXVI));
-    _campum(s, x, LINEA_Y, (i32)(pars * (f32)LINEA_LATITUDO + 0.5f),
+    _campum(s, x, y, (i32)(pars * (f32)LINEA_LATITUDO + 0.5f),
         LINEA_ALTITUDO, _lineae_color(visus));
     si (visus->nuntius <= 0.0f)
     {
         redde;
     }
     experientia_textus(visus, artes, textus);
-    harena_scriptura_linea(s, XXVI, VERUM, aurum, textus);
-    harena_scriptura_linea(s, XXXVII, VERUM, RGB(CCL, CCL, CCXL),
+    harena_scriptura_linea(s, supra, VERUM, aurum, textus);
+    harena_scriptura_linea(s, supra + XI, VERUM, RGB(CCL, CCL, CCXL),
         monitum);
 }

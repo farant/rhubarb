@@ -2114,7 +2114,8 @@ _statum_scribere (
     {
         harena_arbor_nuntiare(&cursus->liber, s);
         harena_arbor_experientiam_pingere(&cursus->experientia,
-            &cursus->artes, "Press the right stick, or T, to use it", s);
+            &cursus->artes, "Press the right stick, or T, to use it",
+            cursus->descensus.in_bello || cursus->descensus.in_turba, s);
     }
     si (a->series > I && !cursus->tabella_patet)
     {

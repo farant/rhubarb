@@ -98,12 +98,14 @@ harena_arbor_victos_curare (
                           f32  dt);
 
 /* linea experientiae cum gradu, dum movetur; gradu novo nuntius quoque.
- * @monitum: quomodo tabella aperiatur */
+ * @monitum: quomodo tabella aperiatur. @infra: in imo schirmi, ubi
+ * locus ipse summum tenet (turba, bellum) */
 vacuum
 harena_arbor_experientiam_pingere (
     constans ExperientiaVisus* visus,
                constans Artes* artes,
            constans character* monitum,
+                          b32  infra,
               HarenaScriptura* s);
 
 #endif /* HARENA_ARBOR_H */
