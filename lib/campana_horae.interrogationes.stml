@@ -1,0 +1,17 @@
+<interrogationes unitas="campana_horae">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I ring the hours by a game clock?
+    <responsum symbolum="campana_horae_gradui" via="lib/ambulator_campana.c">Call
+      campana_horae_gradui every frame with the hour and the length of a
+      day in seconds. It returns the strokes that fall now, at most one
+      for the hour and one for the prayers.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what if a game hour is too short for twelve strokes?
+    <responsum symbolum="campana_horae_passus">The strokes come faster so
+      that they fill at most 60 percent of the hour. If even that would
+      be too fast, one stroke is rung.</responsum>
+  </interrogatio>
+</interrogationes>
