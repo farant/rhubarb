@@ -11,6 +11,8 @@
 /* ARCA: XL x XX x XL unitates; cellae LXXX x XL x LXXX (256000, sub
  * LUX_CELLARUM_MAXIMUM). Gressus multiplum spatii explorantium est */
 #define CELLA          0.5f
+#define LUCERNAE_CAVEA 0.18f     /* cavea lucernae intra hoc stat,
+                                  * paries extra (0.2) */
 #define SPATIUM        1.0f
 #define GRESSUS        4.0f
 #define DIMIDIUM       20.0f
@@ -719,6 +721,7 @@ lumen_campi_accendere (
         redde FALSUM;
     }
     lux->foci_densi = VERUM;
+    lux->foci_prope = LUCERNAE_CAVEA;
     si (l->gradus < LUMEN_CAMPI_RESULTANS)
     {
         redde VERUM;

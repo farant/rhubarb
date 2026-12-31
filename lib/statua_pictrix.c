@@ -3238,6 +3238,7 @@ statua_pictrix_lux_ordinaria (vacuum)
         { { { 0.0f, 0.0f, 0.0f }, 0.0f, { 0.0f, 0.0f, 0.0f }, 0.0f } },
         ZEPHYRUM,                   /* foci: nulli */
         FALSUM,                     /* foci densi */
+        0.0f,                       /* foci: prope ordinarium */
         { ZEPHYRUM },               /* resultus: nullus */
         { 0.0f, 0.0f, 0.0f },
         0.0f,
@@ -3867,6 +3868,13 @@ _focos_locare (
     }
 }
 
+interior f32
+_foci_prope (
+    constans StatuaPictrixLux* lux)
+{
+    redde lux->foci_prope > 0.0f ? lux->foci_prope : FOCI_PROPE;
+}
+
 /* quae facies iterum pingendae sint. Redde: quot */
 interior i32
 _facies_petere (
@@ -3882,8 +3890,9 @@ _facies_petere (
     i32 petitorum  = ZEPHYRUM;
     i32 veteres    = ZEPHYRUM;
     i32 ordo       = sp->foci_cursus;
-    i32 initium   = _sigillare(2166136261u, lux->puteus,
-        magnitudo(lux->puteus));
+    i32 initium   = _sigillare(_sigillare(2166136261u, lux->puteus,
+        magnitudo(lux->puteus)), &lux->foci_prope,
+        magnitudo(lux->foci_prope));
     i32 k;
     i32 j;
     i32 i;
@@ -4155,7 +4164,7 @@ _umbras_focorum_parare (
     }
     truncus->foci_modus[I]    = (f32)sp->foci_latus;
     truncus->foci_modus[II]   = FOCI_TANGENS;
-    truncus->foci_modus[III]  = FOCI_PROPE;
+    truncus->foci_modus[III]  = _foci_prope(l);
     sp->focorum               = focorum;
     n->focorum                = focorum;
     si (petitorum == ZEPHYRUM)
@@ -4191,7 +4200,7 @@ _umbras_focorum_parare (
     }
     n->nimiae += summa.nimiae;
     proiectio = stereometria_perspectiva_inversa(
-        2.0f * (f32)atan((f64)FOCI_TANGENS), 1.0f, FOCI_PROPE);
+        2.0f * (f32)atan((f64)FOCI_TANGENS), 1.0f, _foci_prope(l));
     memset(&faciei, ZEPHYRUM, magnitudo(faciei));
     /* visus identitas: spatium oculi mundus ipse est */
     faciei.sursum[I] = 1.0f;

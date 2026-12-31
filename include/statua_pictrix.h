@@ -530,6 +530,9 @@ nomen structura {
      * maior est (circa CVIII MB): locis clausis, ubi lucernae multae
      * sunt. Si qualitas umbras focorum negat, nullus umbram iacit */
     b32 foci_densi;
+    /* quod foco propius est (secundum axem faciei) umbram non iacit:
+     * lucerna caveam suam non videt. ZEPHYRUM (ordinarius): 0.04 */
+    f32 foci_prope;
     /* LUX RESULTANS (vis ZEPHYRA, ordinaria: nulla, pictura eadem):
      * quod parietes et res reddunt, in reticulo explorantium intra
      * locum clausum. Luci caeli additur; qui eam dat caelum et humum
