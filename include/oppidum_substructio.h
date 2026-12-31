@@ -48,6 +48,7 @@ nomen structura {
     b32 arcus;
     s32 ortus;           /* arcus: unde curvatur; radius ad pilas */
     s32 radius;
+    b32 inferior;        /* arcus alter, summo ad zonam */
 } OppidumCampus;
 
 nomen structura {
@@ -55,6 +56,7 @@ nomen structura {
       OppidumPila pilae[OPPIDUM_SUBSTRUCTIONIS_PILAE];
               s32 camporum;
     OppidumCampus campi[OPPIDUM_SUBSTRUCTIONIS_CAMPI];
+              s32 zona;      /* summum ordinis inferioris, ubique idem */
 } OppidumSubstructio;
 
 enumeratio {

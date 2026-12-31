@@ -4,6 +4,9 @@
 #include "oppidum_materia.h"
 #include "stereometria.h"
 #include <string.h>
+#ifdef EXPLORATIO
+#include <stdio.h>
+#endif
 
 #define U            OPPIDUM_UNITAS
 #define PASSUS       (U * II)
@@ -100,7 +103,7 @@ _sursum (
 {
     s32 status = t->acervus[locus];
 
-    dum (locus > ZEPHYRUM && _prior(t, status, t->acervus[(locus - I)
+    dum (   locus > ZEPHYRUM && _prior(t, status, t->acervus[(locus - I)
                 / II]))
     {
         _in_acervo_ponere(t, locus, t->acervus[(locus - I) / II]);
@@ -130,7 +133,7 @@ _minimum_tollere (
         {
             frange;
         }
-        si (k + I < t->numerus && _prior(t, t->acervus[k + I],
+        si (   k + I < t->numerus && _prior(t, t->acervus[k + I],
                 t->acervus[k]))
         {
             k++;
@@ -186,12 +189,12 @@ _cellas_legere (
 
     per (c = ZEPHYRUM; c < CELLAE; c++)
     {
-        Cella* q     = &t->cellae[c];
-           s32 x     = t->x0 + c % LATUS * PASSUS;
-           s32 z     = t->z0 + c / LATUS * PASSUS;
-           s32 summum = -INFINITUM;
-           s32 vicina = OPPIDUM_RIPA_SICCA;
-           s32 k;
+         Cella* q       = &t->cellae[c];
+           s32  x       = t->x0 + c % LATUS * PASSUS;
+           s32  z       = t->z0 + c / LATUS * PASSUS;
+           s32  summum  = -INFINITUM;
+           s32  vicina  = OPPIDUM_RIPA_SICCA;
+           s32  k;
 
         q->solum = INFINITUM;
         per (k = ZEPHYRUM; k < IX; k++)
@@ -202,8 +205,8 @@ _cellas_legere (
 
             si (a != ZEPHYRUM && b != ZEPHYRUM)
             {
-                a  = a * V / VII;
-                b  = b * V / VII;
+                a = a * V / VII;
+                b = b * V / VII;
             }
             y         = oppidum_solum(t->o, x + a, z + b);
             summum    = _maior(summum, y);
@@ -259,7 +262,7 @@ _initia_ponere (
             }
             k = (v->y[i] + GRADUS_Y / II) / GRADUS_Y - t->cellae[z
                 * LATUS + x].basis;
-            si (k < ZEPHYRUM || k > II)
+            si (k < ZEPHYRUM || k >= LIBRAE - I)
             {
                 perge;
             }
@@ -289,16 +292,16 @@ _ab_statu (
 
     per (f = -FLEXUS; f <= FLEXUS; f++)
     {
-        s32 d       = (prior + f + DIRECTIONES) % DIRECTIONES;
-        s32 x       = cella % LATUS + D_X[d];
-        s32 z       = cella / LATUS + D_Z[d];
-        s32 quadrata = D_X[d] * D_X[d] + D_Z[d] * D_Z[d];
+        s32 d         = (prior + f + DIRECTIONES) % DIRECTIONES;
+        s32 x         = cella % LATUS + D_X[d];
+        s32 z         = cella / LATUS + D_Z[d];
+        s32 quadrata  = D_X[d] * D_X[d] + D_Z[d] * D_Z[d];
         /* longitudo in XVI partibus passus; casus summus in GRADIBUS */
         s32 longa   = quadrata == I ? XVI : quadrata == II ? 23 : 36;
         s32 casus_summus = quadrata == I ? II : quadrata == II ? III
             : V;
         constans Cella* q;
-        s32 k;
+                   s32  k;
 
         si (x < ZEPHYRUM || z < ZEPHYRUM || x >= LATUS || z >= LATUS)
         {
@@ -312,8 +315,8 @@ _ab_statu (
         /* saltus longus: cellae mediae quoque infra viam */
         si (quadrata > I)
         {
-            s32 h_x = D_X[d] / (quadrata == V ? II : I);
-            s32 h_z = D_Z[d] / (quadrata == V ? II : I);
+                       s32  h_x = D_X[d] / (quadrata == V ? II : I);
+                       s32  h_z = D_Z[d] / (quadrata == V ? II : I);
             constans Cella* i;
             constans Cella* j;
 
@@ -337,8 +340,8 @@ _ab_statu (
         }
         per (k = ZEPHYRUM; k < LIBRAE; k++)
         {
-            s32 cadit   = y - (q->basis + k);
-            s32 fulcrum = (q->basis + k) * GRADUS_Y - q->solum;
+            s32 cadit    = y - (q->basis + k);
+            s32 fulcrum  = (q->basis + k) * GRADUS_Y - q->solum;
 
             si (cadit < -casus_summus || cadit > casus_summus)
             {
@@ -361,7 +364,7 @@ _taeniam_implere (
          OppidumRipa* r)
 {
     OppidumTaenia* v = &r->via;
-              s32 i;
+              s32  i;
 
     per (i = ZEPHYRUM; i < v->puncta; i++)
     {
@@ -371,10 +374,10 @@ _taeniam_implere (
         s32 d_z  = z[j] - z[h];
         s32 l    = _maior(I, _longitudo(d_x, d_z));
 
-        v->a_x[i]     = x[i] + d_z * SEMI / l;
-        v->a_z[i]     = z[i] - d_x * SEMI / l;
-        v->b_x[i]     = x[i] - d_z * SEMI / l;
-        v->b_z[i]     = z[i] + d_x * SEMI / l;
+        v->a_x[i] = x[i] + d_z * SEMI / l;
+        v->a_z[i] = z[i] - d_x * SEMI / l;
+        v->b_x[i] = x[i] - d_z * SEMI / l;
+        v->b_z[i] = z[i] + d_x * SEMI / l;
         r->imum_a[i]  = _minor(v->y[i], oppidum_solum(o, v->a_x[i]
                 + (v->a_x[i] - x[i]) / II, v->a_z[i] + (v->a_z[i]
                     - z[i]) / II)) - PES_MERSUS;
@@ -417,8 +420,8 @@ _iter_legere (
     {
         s32 c = s / (LIBRAE * DIRECTIONES);
 
-        x[i]         = t->x0 + c % LATUS * PASSUS;
-        z[i]         = t->z0 + c / LATUS * PASSUS;
+        x[i] = t->x0 + c % LATUS * PASSUS;
+        z[i] = t->z0 + c / LATUS * PASSUS;
         r->via.y[i]  = (t->cellae[c].basis + s / DIRECTIONES % LIBRAE)
             * GRADUS_Y;
         i--;
@@ -434,10 +437,10 @@ oppidum_viam_ripae_ducere (
      constans vacuum* datum)
 {
     constans OppidumTaenia* v = NIHIL;
-              OppidumRipa* r;
-                     Iter  t;
-                      s32  k;
-                      s32  finis = -I;
+               OppidumRipa* r;
+                      Iter  t;
+                       s32  k;
+                       s32  finis = -I;
 
     si (!piscina || !o || !aqua)
     {
@@ -496,6 +499,14 @@ oppidum_viam_ripae_ducere (
         }
         _ab_statu(&t, s);
     }
+    #ifdef EXPLORATIO
+    { s32 i; s32 n[4]; n[0]=n[1]=n[2]=n[3]=0; per (i = 0; i < CELLAE; i++) { n[0] += t.cellae[i].libera; n[1] += t.cellae[i].ripa; }
+    per (i = 0; i < STATUS; i++) { n[2] += t.pretia[i] < INFINITUM; n[3] += t.pretia[i] == 0; }
+    printf("liberae %d ripae %d attacti %d initia %d; x0 %d z0 %d\n", n[0], n[1], n[2], n[3], t.x0 / U, t.z0 / U);
+    per (i = 0; i < CELLAE; i++) { s32 j; s32 a = 0; per (j = 0; j < LIBRAE * DIRECTIONES; j++) { a |= t.pretia[i * LIBRAE * DIRECTIONES + j] < INFINITUM; }
+      si (i % LATUS == 0) printf("\n%4d ", (t.z0 + i / LATUS * PASSUS) / U);
+      printf("%c", t.cellae[i].ripa ? (a ? 82 : 114) : a ? 42 : t.cellae[i].libera ? 46 : 35); } printf("\n"); }
+    #endif
     si (finis >= ZEPHYRUM)
     {
         _iter_legere(&t, finis, r);
@@ -585,9 +596,9 @@ oppidum_ripam_pingere (
     }
     per (i = ZEPHYRUM; i + I < r->via.puncta; i++)
     {
-        constans OppidumTaenia* v = &r->via;
-        f32 y0 = _f(v->y[i]);
-        f32 y1 = _f(v->y[i + I]);
+        constans OppidumTaenia* v  = &r->via;
+        f32 y0                     = _f(v->y[i]);
+        f32 y1                     = _f(v->y[i + I]);
         StereometriaVector a0 = stereometria_vector(_f(v->a_x[i]), y0,
             _f(v->a_z[i]));
         StereometriaVector a1 = stereometria_vector(_f(v->a_x[i + I]),
@@ -613,14 +624,14 @@ oppidum_ripam_pingere (
             f32 t1 = (f32)(k + I) / (f32)n;
             /* gradus: planum ad altitudinem partis inferioris, frons ad
              * finem superiorem */
-            f32 h0 = y0 + (y1 - y0) * t0;
-            f32 h1 = y0 + (y1 - y0) * t1;
-            f32 h  = h0 < h1 ? h0 : h1;
+            f32 h0  = y0 + (y1 - y0) * t0;
+            f32 h1  = y0 + (y1 - y0) * t1;
+            f32 h   = h0 < h1 ? h0 : h1;
 
             si (!ambulanda)
             {
-                f32 t   = h0 > h1 ? t0 : t1;
-                f32 h_s = h0 > h1 ? h0 : h1;
+                f32 t    = h0 > h1 ? t0 : t1;
+                f32 h_s  = h0 > h1 ? h0 : h1;
                 /* intus sub gradu superiore */
                 StereometriaVector q = _inter(m, m, 0.0f, h - 0.1f);
 
@@ -655,10 +666,11 @@ oppidum_ripam_pingere (
 
             _quadrangulum(s, materia_muri, q0, q1, p1, p0, longa, longa
                 + l, m);
-            si (  !ambulanda && (y0 - i0 > CASUS_PLUTEI + 1.0f || y1
+            si (   !ambulanda && (y0 - i0 > CASUS_PLUTEI + 1.0f || y1
                     - i1 > CASUS_PLUTEI + 1.0f))
             {
-                f32 w = PLUTEI_LATITUDO / 2.8f;
+                               f32 w   = PLUTEI_LATITUDO
+                                   / 2.8f;
                 StereometriaVector e0 = _inter(p0, o0, w, y0);
                 StereometriaVector e1 = _inter(p1, o1, w, y1);
                 StereometriaVector c = _inter(p0, e1, 0.5f, (y0 + y1)

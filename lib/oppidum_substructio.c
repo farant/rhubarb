@@ -14,7 +14,7 @@
 #define PILAE_PROMINENTIA (U * II / V)        /* pila a fronte */
 #define PILAE_SEMI        (U)
 #define CAMPI_LONGITUDO   (U * VII)
-#define CASUS_PENDENTIS   (U * III)
+#define CASUS_PENDENTIS   (U * VIII)
 #define CASUS_ANTE        (U * II)
 #define IUNCTURA          (U * III)
 #define MERSIO            (U * III / II)
@@ -22,6 +22,9 @@
 #define SUPER_ARCUM       (U * II)
 #define SUB_ARCU          (U * VI)
 #define ARCUS_PARTES      XII
+/* ordo arcuum inferior ubi murus altus est: tot infra summum infimum */
+#define ZONA_INFERIOR     (U * XVIII)
+#define ZONA_ALTITUDO     (U * XII)
 
 interior s32
 _minor (
@@ -162,29 +165,29 @@ _domum_fulcire (
                            s32  index,
             OppidumSubstructio* m)
 {
-    constans OppidumAedificium* a = &o->aedificia[index];
-                           s32 d_x = a->x[II] - a->x[III];
-                           s32 d_z = a->z[II] - a->z[III];
-                           s32 l   = _longitudo(d_x, d_z);
-                           s32 n_x;
-                           s32 n_z;
-                           s32 n;
-                           s32 k;
-                           s32 pila;
+    constans OppidumAedificium* a    = &o->aedificia[index];
+                           s32  d_x  = a->x[II] - a->x[III];
+                           s32  d_z  = a->z[II] - a->z[III];
+                           s32  l    = _longitudo(d_x, d_z);
+                           s32  n_x;
+                           s32  n_z;
+                           s32  n;
+                           s32  k;
+                           s32  pila;
 
     si (l < U * III)
     {
         redde;
     }
-    n_x  = -d_z * NORMA / l;
-    n_z  = d_x * NORMA / l;
+    n_x = -d_z * NORMA / l;
+    n_z = d_x * NORMA / l;
     /* foras: a pariete superiore */
     si (  (s64)n_x * (a->x[III] - a->x[ZEPHYRUM]) + (s64)n_z
             * (a->z[III] - a->z[ZEPHYRUM])
         < ZEPHYRUM)
     {
-        n_x  = -n_x;
-        n_z  = -n_z;
+        n_x = -n_x;
+        n_z = -n_z;
     }
     si (!_pendet(o, a, n_x, n_z))
     {
@@ -196,11 +199,12 @@ _domum_fulcire (
     per (k = I; k <= n && pila >= ZEPHYRUM; k++)
     {
         OppidumCampus* c;
-                  s32 b = _pilam_addere(m, a->x[III] + d_x * k / n,
-            a->z[III] + d_z * k / n, n_x, n_z, a->limen_inferum - U
-            * II);
+                  s32  b = _pilam_addere(m, a->x[III] + d_x * k / n,
+                      a->z[III] + d_z * k / n, n_x, n_z,
+                      a->limen_inferum - U
+                      * II);
 
-        si (b < ZEPHYRUM || m->camporum
+        si (   b < ZEPHYRUM || m->camporum
             >= OPPIDUM_SUBSTRUCTIONIS_CAMPI)
         {
             redde;
@@ -214,7 +218,8 @@ _domum_fulcire (
     }
 }
 
-interior vacuum
+/* Redde: pes altissimus */
+interior s32
 _campum_finire (
        constans Oppidum* o,
      OppidumSubstructio* m,
@@ -222,9 +227,9 @@ _campum_finire (
 {
     constans OppidumPila* a = &m->pilae[c->a];
     constans OppidumPila* b = &m->pilae[c->b];
-                     s32 l  = _longitudo(b->x - a->x, b->z - a->z);
-                     s32 altissimum = -ALTITUDO_SUMMA * II;
-                     s32 k;
+                     s32  l = _longitudo(b->x - a->x, b->z - a->z);
+                     s32  altissimum = -ALTITUDO_SUMMA * II;
+                     s32  k;
 
     c->imum = c->summum;
     per (k = ZEPHYRUM; k <= IV; k++)
@@ -240,6 +245,38 @@ _campum_finire (
     c->radius  = _maior(ZEPHYRUM, l / II - PILAE_SEMI);
     c->ortus   = c->summum - SUPER_ARCUM - c->radius;
     c->arcus   = c->radius >= U && c->ortus - altissimum >= SUB_ARCU;
+    redde altissimum;
+}
+
+/* zona infra summum infimum murorum altorum; ordo inferior ubi sub ea
+ * arcus capit */
+interior vacuum
+_zonam_ponere (
+    OppidumSubstructio* m,
+          constans s32* pedes)
+{
+    b32 adest = FALSUM;
+    s32 k;
+
+    per (k = ZEPHYRUM; k < m->camporum; k++)
+    {
+        constans OppidumCampus* c = &m->campi[k];
+
+        si (c->arcus && c->summum - pedes[k] >= ZONA_INFERIOR
+            + ZONA_ALTITUDO)
+        {
+            m->zona  = adest ? _minor(m->zona, c->summum) : c->summum;
+            adest    = VERUM;
+        }
+    }
+    m->zona -= ZONA_INFERIOR;
+    per (k = ZEPHYRUM; adest && k < m->camporum; k++)
+    {
+        OppidumCampus* c = &m->campi[k];
+
+        c->inferior = c->arcus && m->zona - SUPER_ARCUM - c->radius
+            - pedes[k] >= SUB_ARCU;
+    }
 }
 
 OppidumSubstructio*
@@ -247,8 +284,9 @@ oppidum_substruere (
              Piscina* piscina,
     constans Oppidum* o)
 {
+    s32 pedes[OPPIDUM_SUBSTRUCTIONIS_CAMPI];
     OppidumSubstructio* m;
-                   s32 k;
+                   s32  k;
 
     si (!piscina || !o)
     {
@@ -271,7 +309,7 @@ oppidum_substruere (
     per (k = ZEPHYRUM; k < m->pilarum; k++)
     {
         OppidumPila* p = &m->pilae[k];
-                s32 i;
+                s32  i;
 
         per (i = -I; i <= I; i++)
         {
@@ -283,8 +321,9 @@ oppidum_substruere (
     }
     per (k = ZEPHYRUM; k < m->camporum; k++)
     {
-        _campum_finire(o, m, &m->campi[k]);
+        pedes[k] = _campum_finire(o, m, &m->campi[k]);
     }
+    _zonam_ponere(m, pedes);
     redde m;
 }
 
@@ -344,8 +383,8 @@ _quadrangulum (
         c_i);
     per (k = ZEPHYRUM; k < II; k++)
     {
-        c_i[II + k]  = st[II][k];
-        c_i[IV + k]  = st[III][k];
+        c_i[II + k] = st[II][k];
+        c_i[IV + k] = st[III][k];
     }
     statua_structor_triangulum(p->s, p->materia, a.v, c.v, d.v, intus,
         c_i);
@@ -366,8 +405,8 @@ _in_campo (
             / (f32)NORMA;
         f32 n_z  = ((f32)a->n_z * (1.0f - t) + (f32)b->n_z * t)
             / (f32)NORMA;
-        f32 x   = _f(a->x) * (1.0f - t) + _f(b->x) * t;
-        f32 z   = _f(a->z) * (1.0f - t) + _f(b->z) * t;
+        f32 x = _f(a->x) * (1.0f - t) + _f(b->x) * t;
+        f32 z = _f(a->z) * (1.0f - t) + _f(b->z) * t;
 
     p.v = stereometria_vector(x + n_x * foras, y, z + n_z * foras);
     p.s = x * (f32)a->n_z / (f32)NORMA - z * (f32)a->n_x / (f32)NORMA;
@@ -384,6 +423,48 @@ _foras (
             facies));
 }
 
+/* punctum in facie campi c inter pilas a, b */
+#define P(t, y, f)  _in_campo(a, b, (t), (y), _foras(c->summum, (y), \
+        (f)))
+
+interior vacuum
+_arcum_pingere (
+          constans Penicillus* p,
+         constans OppidumPila* a,
+         constans OppidumPila* b,
+       constans OppidumCampus* c,
+                          f32  h,
+                          f32  y1,
+                          f32  t0,
+           StereometriaVector  intus)
+{
+    f32 r       = _f(c->radius);
+    s32 tergum  = OPPIDUM_SUBSTRUCTIO_TERGUM;
+    s32 frons   = OPPIDUM_SUBSTRUCTIO_FRONS;
+    s32 k;
+
+    /* super pilas ipsas */
+    _quadrangulum(p, P(0.0f, h, frons), P(t0, h, frons), P(t0, y1,
+            frons), P(0.0f, y1, frons), intus);
+    _quadrangulum(p, P(1.0f - t0, h, frons), P(1.0f, h, frons), P(1.0f,
+            y1, frons), P(1.0f - t0, y1, frons), intus);
+    per (k = ZEPHYRUM; k < ARCUS_PARTES; k++)
+    {
+        f64 w0 = 3.14159265 * (f64)k / (f64)ARCUS_PARTES;
+        f64 w1 = 3.14159265 * (f64)(k + I) / (f64)ARCUS_PARTES;
+        f32 u0 = 0.5f - (0.5f - t0) * (f32)cos(w0);
+        f32 u1 = 0.5f - (0.5f - t0) * (f32)cos(w1);
+        f32 h0 = h + r * (f32)sin(w0);
+        f32 h1 = h + r * (f32)sin(w1);
+
+        _quadrangulum(p, P(u0, h0, frons), P(u1, h1, frons), P(u1, y1,
+                frons), P(u0, y1, frons), intus);
+        /* intrados: a centro aversus */
+        _quadrangulum(p, P(u0, h0, tergum), P(u1, h1, tergum), P(u1, h1,
+                frons), P(u0, h0, frons), P(0.5f, y1 + 50.0f, frons).v);
+    }
+}
+
 interior vacuum
 _campum_pingere (
              constans Penicillus* p,
@@ -393,19 +474,18 @@ _campum_pingere (
     constans OppidumPila* a = &m->pilae[c->a];
     constans OppidumPila* b = &m->pilae[c->b];
        StereometriaVector intus;
-                      f32 y0     = _f(c->imum);
-                      f32 y1     = _f(c->summum);
+                      f32 y0 = _f(c->imum);
+                      f32 y1 = _f(c->summum);
                       f32 longa  = (f32)sqrt((f64)((_f(b->x) - _f(a->x))
-                * (_f(b->x) - _f(a->x)) + (_f(b->z) - _f(a->z))
-                * (_f(b->z) - _f(a->z))));
-                      f32 t0     = _f(PILAE_SEMI) / longa;
-                      s32 tergum = OPPIDUM_SUBSTRUCTIO_TERGUM;
-                      s32 frons  = OPPIDUM_SUBSTRUCTIO_FRONS;
+                          * (_f(b->x) - _f(a->x)) + (_f(b->z)
+                              - _f(a->z))
+                          * (_f(b->z) - _f(a->z))));
+                      f32 t0      = _f(PILAE_SEMI) / longa;
+                      s32 tergum  = OPPIDUM_SUBSTRUCTIO_TERGUM;
+                      s32 frons   = OPPIDUM_SUBSTRUCTIO_FRONS;
                       s32 k;
 
     intus = _in_campo(a, b, 0.5f, (y0 + y1) * 0.5f, -20.0f).v;
-#define P(t, y, f)  _in_campo(a, b, (t), (y), _foras(c->summum, (y), \
-        (f)))
     si (!c->arcus)
     {
         _quadrangulum(p, P(0.0f, y0, frons), P(1.0f, y0, frons), P(1.0f,
@@ -413,31 +493,20 @@ _campum_pingere (
     }
     alioquin
     {
-        f32 r = _f(c->radius);
         f32 h = _f(c->ortus);
 
         _quadrangulum(p, P(0.0f, y0, tergum), P(1.0f, y0, tergum),
             P(1.0f, y1, tergum), P(0.0f, y1, tergum), intus);
-        /* super pilas ipsas */
-        _quadrangulum(p, P(0.0f, h, frons), P(t0, h, frons), P(t0, y1,
-                frons), P(0.0f, y1, frons), intus);
-        _quadrangulum(p, P(1.0f - t0, h, frons), P(1.0f, h, frons),
-            P(1.0f, y1, frons), P(1.0f - t0, y1, frons), intus);
-        per (k = ZEPHYRUM; k < ARCUS_PARTES; k++)
+        _arcum_pingere(p, a, b, c, h, y1, t0, intus);
+        si (c->inferior)
         {
-            f64 w0 = 3.14159265 * (f64)k / (f64)ARCUS_PARTES;
-            f64 w1 = 3.14159265 * (f64)(k + I) / (f64)ARCUS_PARTES;
-            f32 u0 = 0.5f - (0.5f - t0) * (f32)cos(w0);
-            f32 u1 = 0.5f - (0.5f - t0) * (f32)cos(w1);
-            f32 h0 = h + r * (f32)sin(w0);
-            f32 h1 = h + r * (f32)sin(w1);
+            f32 z = _f(m->zona);
 
-            _quadrangulum(p, P(u0, h0, frons), P(u1, h1, frons), P(u1,
-                    y1, frons), P(u0, y1, frons), intus);
-            /* intrados: a centro aversus */
-            _quadrangulum(p, P(u0, h0, tergum), P(u1, h1, tergum), P(u1,
-                    h1, frons), P(u0, h0, frons), P(0.5f, y1 + 50.0f,
-                    frons).v);
+            _arcum_pingere(p, a, b, c, z - (y1 - h), z, t0, intus);
+            /* dorsum ordinis inferioris declive */
+            _quadrangulum(p, P(0.0f, z, frons), P(1.0f, z, frons),
+                P(1.0f, z + 1.0f, tergum), P(0.0f, z + 1.0f, tergum),
+                intus);
         }
     }
     /* corona: labrum sub limine domus, summo ad parietem inclinato */
@@ -477,14 +546,14 @@ _pilam_pingere (
      constans Penicillus* p,
     constans OppidumPila* a)
 {
-    f32 n_x      = (f32)a->n_x / (f32)NORMA;
-    f32 n_z      = (f32)a->n_z / (f32)NORMA;
-    f32 semi     = _f(PILAE_SEMI);
-    f32 y0       = _f(a->imum);
-    f32 y1       = _f(a->summum);
-    f32 e0       = _foras(a->summum, y0, OPPIDUM_SUBSTRUCTIO_PILA);
-    f32 e1       = _foras(a->summum, y1, OPPIDUM_SUBSTRUCTIO_PILA);
-    f32 secus    = _f(a->x) * n_z - _f(a->z) * n_x;
+    f32 n_x    = (f32)a->n_x / (f32)NORMA;
+    f32 n_z    = (f32)a->n_z / (f32)NORMA;
+    f32 semi   = _f(PILAE_SEMI);
+    f32 y0     = _f(a->imum);
+    f32 y1     = _f(a->summum);
+    f32 e0     = _foras(a->summum, y0, OPPIDUM_SUBSTRUCTIO_PILA);
+    f32 e1     = _foras(a->summum, y1, OPPIDUM_SUBSTRUCTIO_PILA);
+    f32 secus  = _f(a->x) * n_z - _f(a->z) * n_x;
     Punctum q[II][VI];
     StereometriaVector intus;
     s32 k;
