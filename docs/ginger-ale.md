@@ -731,6 +731,12 @@ The first of four parts of a tower defence map (with `caterva`, `turres` and
 |---|---|---|
 | `caterva` | An endless stream of enemies along lanes. They turn on a player who comes near, and can be lured to a point. | `caterva_gradi(&c, &mores, lanes, count, &pugna, &pugnae, dt)` before `pugna_gradi` |
 
+### `commilito`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `commilito` | An ally the computer plays, on any floor: who it is and its skill build come from a seed, and each step it says what it wants to do. | `commilito_incipere(&c, semen, personarum, vetita, COMMILITO_PUNCTA)`, then `commilito_velle` and `commilito_gradi` each step |
+
 ### `turres`
 
 | Module | What it is for | Start with |
@@ -1367,7 +1373,6 @@ down, so `-solum 7` is the battlefield.
 | `harena_vorago_campus` | Lays the table and furnishes the room (dining room or alchemist's lab) from a seed; the solid shape of every thing. | `harena_vorago_mensam_instruere(res, camera, semen)` |
 | `harena_vorago_pictura` | Draws it: cups, plates, potions, furniture, the shaft, and the camera that moves back from the table. | `harena_vorago_picturam_incipere(p, pictrix, &vorago)` |
 | `harena_bellum` | The rules of a battlefield floor: cross to the crystal, defend it, get to the stairs; deeper: beat ten bosses beside an ally. | `harena_bellum_incipere(&bellum, &pugna, &mores, semen, profunditas)` |
-| `commilito` | An ally the computer plays, on any floor: who it is and its skill build come from a seed, and each step it says what it wants to do. | `commilito_incipere(&c, semen, personarum, vetita, COMMILITO_PUNCTA)`, then `commilito_velle` and `commilito_gradi` each step |
 | `harena_bellum_campus` | Its map from a seed: lanes, ridges, towers. | `harena_bellum_campum_generare(semen, profunditas, &campus)` |
 | `harena_bellum_pictura` | Draws it: ground, towers and their shots, crystal, barrier, nests. | `harena_bellum_picturam_incipere(p, pictrix, &bellum)` |
 | `insidiae` | The chain machine alone: standing stones that topple, barrels, tripwires, and which of them sets off which. Exact rules, no physics, so the forecast is always what happens. | `insidiam_ponere(&i, INSIDIA_SAXUM, x, z, 1.0f, 0.0f)`, `insidiam_agere`, then `insidiae_gradi` each step |
