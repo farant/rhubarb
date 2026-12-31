@@ -1828,9 +1828,9 @@ harena_vorago_picturam_gradui (
     n->conclave = harena_vorago_persona(v);
     t = v->apertio < HARENA_VORAGO_APERTIO_GRADUS ? (f32)v->apertio
         / (f32)HARENA_VORAGO_APERTIO_GRADUS : 1.0f;
-    n->apertio = t * t * (3.0f - 2.0f * t);
-    n->oculus_x += (n->foramen.x - n->oculus_x) * SEQUELA * PUGNA_DT;
-    n->oculus_z += (n->foramen.z - n->oculus_z) * SEQUELA * PUGNA_DT;
+    n->apertio   = t * t * (3.0f - 2.0f * t);
+    n->oculus_x  += (n->foramen.x - n->oculus_x) * SEQUELA * PUGNA_DT;
+    n->oculus_z  += (n->foramen.z - n->oculus_z) * SEQUELA * PUGNA_DT;
     si (n->conclave != p->prior.conclave)
     {
         p->prior = *n;                /* sub tenebris transilit */
@@ -1960,8 +1960,8 @@ harena_vorago_oculus (
             t);
         ludi.inclinatio = _inter(IN_ATRIO.inclinatio,
             LUDENTIUM.inclinatio, t);
-        ludi.sequela = _inter(IN_ATRIO.sequela, LUDENTIUM.sequela, t);
-        a = &ludi;
+        ludi.sequela  = _inter(IN_ATRIO.sequela, LUDENTIUM.sequela, t);
+        a             = &ludi;
     }
     r        = basis == III ? 0.0f : r - (f32)basis;
     sequela  = _inter(a->sequela, b->sequela, r);
@@ -2079,7 +2079,8 @@ harena_vorago_heros_visus (
         *varietas = s->res[k].varietas;
         *locus = stereometria_multiplicare(_rei_locatio(p, ZEPHYRUM, k,
             HARENA_VORAGO_SCALA), stereometria_ex_trs(_v(0.0f,
-            HARENA_BASIS_ALTA, 0.0f), stereometria_quaternio_identitas(),
+            HARENA_BASIS_ALTA, 0.0f),
+            stereometria_quaternio_identitas(),
             _v(PERSONAE_PARS, PERSONAE_PARS, PERSONAE_PARS)));
         redde VERUM;
     }

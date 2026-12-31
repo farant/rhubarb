@@ -466,7 +466,7 @@ _sectio_castellum (
                    CorporaSitus  situs = corpora_situs(
                        r->vorago.mensa.mundus,
                        r->vorago.mensa.corpora[j]);
-             StereometriaVector  motus = stereometria_subtrahere(
+             StereometriaVector motus = stereometria_subtrahere(
                  situs.positio, stereometria_vector(q->x, q->y, q->z));
 
             heroes += q->genus == HARENA_RES_HEROS ? I : ZEPHYRUM;

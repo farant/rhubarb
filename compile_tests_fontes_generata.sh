@@ -413,6 +413,7 @@ declare -a SOURCE_FILES=(
     "lib/harena_iactus.c"
     "lib/harena_iactus_pictura.c"
     "lib/harena_insidiae.c"
+    "lib/harena_ludicrum.c"
     "lib/harena_machinae.c"
     "lib/harena_merces.c"
     "lib/harena_merces_scriptura.c"

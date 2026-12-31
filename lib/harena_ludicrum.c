@@ -105,8 +105,8 @@ _ponere (
     r->versio    = stereometria_quaternio_identitas();
     si (quartae)
     {
-        r->versio.y  = 0.70710678f;
-        r->versio.w  = 0.70710678f;
+        r->versio.y = 0.70710678f;
+        r->versio.w = 0.70710678f;
     }
     redde r;
 }
@@ -273,8 +273,8 @@ harena_ludicrum_instruere (
         alioquin si (r->genus != HARENA_RES_HOSTIS)
         {
             /* pars gyri fortuita; figurae spectatorem vident */
-            r->versio.y  = sors_f32(&f.sors) * 0.8f - 0.4f;
-            r->versio.w  = 1.0f;
+            r->versio.y = sors_f32(&f.sors) * 0.8f - 0.4f;
+            r->versio.w = 1.0f;
             r->versio    = stereometria_quaternio_normalizare(
                 r->versio);
         }

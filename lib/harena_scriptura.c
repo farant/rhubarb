@@ -893,8 +893,8 @@ harena_scriptura_vocem (
     summa  = summa < 18 ? 18 : summa > (s32)ALTITUDO - alta - cauda - 3
         ? (s32)ALTITUDO - alta - cauda - 3 : summa;
     /* ne numerum glandium tegat */
-    margo  = summa < 50 && summa + alta > 36 ? 32 : 3;
-    laeva  = x - lata / 2;
+    margo = summa < 50 && summa + alta > 36 ? 32 : 3;
+    laeva = x - lata / 2;
     laeva  = laeva > (s32)LATITUDO - lata - margo
         ? (s32)LATITUDO - lata - margo : laeva;
     laeva  = laeva < 3 ? 3 : laeva;

@@ -219,9 +219,9 @@ harena_vorago_incipere (
     }
     si (v->genus == HARENA_CAMERA_LUDI)
     {
-        v->in_atrio                         = VERUM;
-        v->mensa.fauces.z                   = HARENA_ATRII_FORAMEN_Z;
-        v->mensa.fauces.mores.incrementum   = INCREMENTUM_LUDI;
+        v->in_atrio                        = VERUM;
+        v->mensa.fauces.z                  = HARENA_ATRII_FORAMEN_Z;
+        v->mensa.fauces.mores.incrementum  = INCREMENTUM_LUDI;
     }
     harena_scaena_pugnam_parare(p, mores, HARENA_CAMERAE_LONGA * 2.0f,
         HARENA_CAMERAE_LATA * 2.0f, proprium);
@@ -236,8 +236,8 @@ vacuum
 harena_vorago_dimittere (
     HarenaVorago* v)
 {
-    SermonesMemoria memoria  = v->memoria;
-                b32 ludicra  = v->ludicra;
+    SermonesMemoria memoria = v->memoria;
+                b32 ludicra = v->ludicra;
 
     si (v->piscina)
     {
@@ -323,7 +323,7 @@ _atrium_plenum (
 
 /* qui ludunt ad mensam sedent dum foramen in ea est */
 interior vacuum
-_sessores_curare (
+_sedentes_curare (
     constans HarenaVorago* v,
                     Pugna* p)
 {
@@ -340,12 +340,12 @@ _sessores_curare (
              PugnaCreatura* c;
 
         si (   v->camera.creaturae[k] == PUGNA_NEMO
-            || r->z != HARENA_MENSAE_Z
+            || r->z                   != HARENA_MENSAE_Z
             || (r->x != HARENA_SEDIS_X && r->x != -HARENA_SEDIS_X))
         {
             perge;
         }
-        c = &p->creaturae[v->camera.creaturae[k]];
+        c           = &p->creaturae[v->camera.creaturae[k]];
         c->x        = r->x;
         c->y        = HARENA_SEDIS_ALTA;
         c->z        = r->z;
@@ -612,7 +612,7 @@ harena_vorago_gradi (
         harena_aula_ante(&v->aula, p);
     }
     pugna_gradi(p, mores, nullae, PUGNA_DT);
-    _sessores_curare(v, p);
+    _sedentes_curare(v, p);
     per (k = ZEPHYRUM; k < p->athletarum; k++)
     {
         p->athletae[k].prior_ictus   = voluntates[k].ictus;
@@ -759,5 +759,6 @@ harena_vorago_signatura (
     summa = harena_scaena_miscere(summa, &v->mensa);
     summa = harena_scaena_miscere(summa, &v->camera);
     summa = harena_scaena_miscere(summa, &v->aula.scaena);
-    redde (summa ^ v->gradus ^ (v->apertio << XX) ^ ((i32)v->phasis << XVI)) * 16777619u;
+    redde (summa ^ v->gradus ^ (v->apertio << XX) ^ ((i32)v->phasis
+        << XVI)) * 16777619u;
 }

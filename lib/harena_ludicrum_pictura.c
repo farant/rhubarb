@@ -61,10 +61,10 @@ _tignum_fingere (
         latum);
     per (k = ZEPHYRUM; k < III; k++)
     {
-        f32 l  = longum * (0.3f + sors_f32(&f->sors) * 0.4f);
-        f32 x  = (longum - 0.1f - l) * (sors_f32(&f->sors) - 0.5f);
-        f32 y  = altum * (0.24f + (f32)k * 0.26f);
-        f32 z  = latum * ((f32)k - 1.0f) * 0.3f;
+        f32 l = longum * (0.3f + sors_f32(&f->sors) * 0.4f);
+        f32 x = (longum - 0.1f - l) * (sors_f32(&f->sors) - 0.5f);
+        f32 y = altum * (0.24f + (f32)k * 0.26f);
+        f32 z = latum * ((f32)k - 1.0f) * 0.3f;
 
         si (k != I)
         {
@@ -106,10 +106,10 @@ _tectum_fingere (
                0.05f);
            PartesColor lignum  = partes_color(f, 216.0f, 168.0f, 106.0f,
                0.03f);
-    StereometriaVector intus   = _v(0.0f, 0.3f, 0.0f);
-                   f32 a       = 0.79f;
-                   f32 b       = 1.1f;
-                   f32 c       = 0.85f;
+    StereometriaVector intus  = _v(0.0f, 0.3f, 0.0f);
+                   f32 a      = 0.79f;
+                   f32 b      = 1.1f;
+                   f32 c      = 0.85f;
                    i32 k;
 
     per (k = ZEPHYRUM; k < II; k++)
@@ -149,8 +149,8 @@ _aleam_fingere (
         0.2f);
     per (k = ZEPHYRUM; k < V; k++)
     {
-        f32 x  = k == IV ? 0.0f : k & I ? 0.22f : -0.22f;
-        f32 y  = k == IV ? 0.0f : k & II ? 0.22f : -0.22f;
+        f32 x = k == IV ? 0.0f : k & I ? 0.22f : -0.22f;
+        f32 y = k == IV ? 0.0f : k & II ? 0.22f : -0.22f;
 
         partes_lapis(f, punctum, x, d + y - 0.07f, 0.0f, 0.14f, 0.14f,
             d * 2.0f + 0.02f);
@@ -188,7 +188,7 @@ _arborem_fingere (
 }
 
 interior vacuum
-_basem_fingere (
+_statuam_sustinere (
     PartesFaber* f,
             f32  rubrum,
             f32  viride,
@@ -218,12 +218,12 @@ _hostem_fingere (
         { 0.4f, 0.12f }, { 0.44f, 0.31f }, { 0.6f, 0.25f },
         { 0.76f, 0.08f }
     };
-    PartesColor oculus = partes_color(f, 40.0f, 32.0f, 40.0f, 0.0f);
+    PartesColor oculus  = partes_color(f, 40.0f, 32.0f, 40.0f, 0.0f);
             f32 facies  = 0.13f;
             f32 altus   = 0.28f;
             i32 k;
 
-    _basem_fingere(f, 168.0f, 56.0f, 48.0f);
+    _statuam_sustinere(f, 168.0f, 56.0f, 48.0f);
     si (varietas % VARII == ZEPHYRUM)
     {
         PartesColor limax = partes_color(f, 108.0f, 190.0f, 92.0f,
@@ -269,9 +269,9 @@ interior vacuum
 _ballistam_fingere (
     PartesFaber* f)
 {
-    PartesColor lignum  = partes_color(f, 168.0f, 114.0f, 66.0f, 0.07f);
-    PartesColor fuscum  = partes_color(f, 104.0f, 70.0f, 46.0f, 0.05f);
-    PartesColor rubrum  = partes_color(f, 176.0f, 58.0f, 48.0f, 0.03f);
+    PartesColor lignum = partes_color(f, 168.0f, 114.0f, 66.0f, 0.07f);
+    PartesColor fuscum = partes_color(f, 104.0f, 70.0f, 46.0f, 0.05f);
+    PartesColor rubrum = partes_color(f, 176.0f, 58.0f, 48.0f, 0.03f);
             i32 k;
 
     per (k = ZEPHYRUM; k < II; k++)
@@ -324,7 +324,7 @@ harena_ludicrum_fingere (
     }
     alioquin si (genus == HARENA_RES_HEROS)
     {
-        _basem_fingere(f, 56.0f, 96.0f, 168.0f);
+        _statuam_sustinere(f, 56.0f, 96.0f, 168.0f);
     }
     alioquin si (genus == HARENA_RES_HOSTIS)
     {
@@ -351,9 +351,9 @@ _quadrum_pingere (
             f32  lata,
             f32  longa)
 {
-                   f32 a     = lata * 0.5f;
-                   f32 c     = longa * 0.5f;
-    StereometriaVector infra = _v(x, y - 5.0f, z);
+                   f32 a      = lata * 0.5f;
+                   f32 c      = longa * 0.5f;
+    StereometriaVector infra  = _v(x, y - 5.0f, z);
 
     statua_structor_triangulum(f->s, materia, _v(x - a, y, z - c), _v(x
         + a, y, z - c), _v(x + a, y, z + c), infra, NIHIL);
@@ -366,8 +366,8 @@ harena_ludicri_tabulam_pingere (
     PartesFaber* f,
             f32  y)
 {
-    PartesColor clarum  = partes_color(f, 134.0f, 170.0f, 78.0f, 0.03f);
-    PartesColor fuscum  = partes_color(f, 96.0f, 136.0f, 62.0f, 0.03f);
+    PartesColor clarum = partes_color(f, 134.0f, 170.0f, 78.0f, 0.03f);
+    PartesColor fuscum = partes_color(f, 96.0f, 136.0f, 62.0f, 0.03f);
     PartesColor via     = partes_color(f, 196.0f, 168.0f, 118.0f,
         0.04f);
             f32 s       = HARENA_VORAGO_SCALA;
@@ -377,9 +377,9 @@ harena_ludicri_tabulam_pingere (
     /* ictus penicilli */
     per (k = ZEPHYRUM; k < MACULAE; k++)
     {
-        f32 x  = (sors_f32(&f->sors) * 2.0f - 1.0f) * 6.6f;
-        f32 z  = (sors_f32(&f->sors) * 2.0f - 1.0f) * 4.5f;
-        f32 l  = 0.16f + sors_f32(&f->sors) * 0.3f;
+        f32 x = (sors_f32(&f->sors) * 2.0f - 1.0f) * 6.6f;
+        f32 z = (sors_f32(&f->sors) * 2.0f - 1.0f) * 4.5f;
+        f32 l = 0.16f + sors_f32(&f->sors) * 0.3f;
 
         si (x > -0.9f && x < 0.9f && z > -1.0f)
         {
