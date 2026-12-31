@@ -227,6 +227,52 @@ ambulator_vicanos_gradui (
     redde FALSUM;
 }
 
+b32
+ambulator_vicanis_cedere (
+    constans AmbulatorVicani* v,
+        constans MundusSolum* solum,
+                MundusCorpus* corpus)
+{
+    b32 motum = FALSUM;
+    s32 k;
+
+    si (!v->vita || !solum || corpus->fertur || corpus->scandit)
+    {
+        redde FALSUM;
+    }
+    per (k = 0; k < v->vita->incolarum; k++)
+    {
+        constans VitaIncola* a = &v->vita->incolae[k];
+        f32 d_x  = corpus->x - a->x;
+        f32 d_z  = corpus->z - a->z;
+        f32 d    = d_x * d_x + d_z * d_z;
+        f32 y;
+
+        si (   d >= AMBULATOR_VICANI_SPATIUM * AMBULATOR_VICANI_SPATIUM
+            || d < 0.0001f || fabs((f64)(corpus->y - a->y)) > 1.5)
+        {
+            perge;
+        }
+        d    = AMBULATOR_VICANI_SPATIUM / (f32)sqrt((f64)d);
+        d_x  = a->x + d_x * d;
+        d_z  = a->z + d_z * d;
+        si (!mundus_solum_licet(solum, corpus->x, corpus->z, d_x, d_z,
+            corpus->radius))
+        {
+            perge;
+        }
+        corpus->x  = d_x;
+        corpus->z  = d_z;
+        si (!corpus->in_aere && mundus_solum_altitudo(solum, d_x, d_z,
+            &y))
+        {
+            corpus->y = y;
+        }
+        motum = VERUM;
+    }
+    redde motum;
+}
+
 vacuum
 ambulator_vicanos_locare (
        AmbulatorVicani* v,

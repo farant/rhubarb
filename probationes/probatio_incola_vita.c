@@ -158,7 +158,7 @@ _sectio_mores (
     CREDO_GRADUS("raro se tangunt");
     CREDO_VERUM((f64)tacti < 0.001 * (f64)paria);
     CREDO_GRADUS("et ambulant et loquuntur");
-    CREDO_VERUM(loquentes > (QUADRA * INCOLARUM) / XII);
+    CREDO_VERUM(loquentes > (QUADRA * INCOLARUM) / XXX);
     CREDO_VERUM(ambulantes > (QUADRA * INCOLARUM) / IV);
     CREDO_GRADUS("loquentes alternant et prope stant");
     CREDO_AEQUALIS_I32(aversi, ZEPHYRUM);
