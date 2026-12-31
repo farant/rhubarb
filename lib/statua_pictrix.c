@@ -98,11 +98,18 @@ nomen UmbratorAciesAcies       PropriaAciei;     /* b3: acies */
 #define FOCI_FACIERUM  VI
 #define FOCI_PROPE     0.04f
 #define FOCI_TANGENS   1.17f
-#define FOCI_TRUNCI    (STATUA_PICTRIX_FOCI_UMBRAE * FOCI_FACIERUM)
+#define FOCI_TRUNCI    (STATUA_PICTRIX_FOCI_MAXIMI * FOCI_FACIERUM)
+#define FOCI_LINEAE    XVI       /* foci unius columnae atlantis: ut
+                                  * foci_umbrosi.umbrator */
+#define FOCI_COPIA     IV        /* instantiae facierum: quoties
+                                  * pictionum_maximum */
+#define FOCI_MOROSAE   XII       /* facies veteres quae uno quadro
+                                  * renovantur, cum foci densi sunt */
 
 nomen structura {
     i32 sigillum;       /* omnium quae in faciem umbram iaciunt */
     b32 plena;
+    b32 viva;           /* hoc quadro focum habet */
 } FociFacies;
 
 /* res quae umbram iacit, ut facies de ea iudicet */
@@ -185,22 +192,32 @@ StatuaPictrixQualitas  qualitas;
                  /* umbrae focorum: res earum creantur cum primum
                   * focus umbrosus venit */
                  b32  foci_parati;
+                 i32  foci_capaces;  /* quot foci atlas capiat */
+                 i32  foci_latus;    /* faciei, pixela */
                  i32  focorum;       /* hoc quadro umbrosi */
         PictrixCopia  trunci_focorum[FOCI_TRUNCI];
         PictrixCopia  instantiae_focorum;
        PictrixPictio* pictiones_focorum;
              Propria* propria_focorum;
-                 i32  pictionum_focorum;
+                 /* FACIES QUAEQUE SUA SOLUM PINGIT: instantiae et
+                  * pictiones facierum continuae, et ubi quaeque
+                  * facies incipiat */
+             FociRes* sphaerae_focorum;    /* ut visae collectae */
+                 f32* matrices_facierum;
+       PictrixPictio* pictiones_facierum;
+                 i32  facies_prima[FOCI_TRUNCI];
+                 i32  facies_pictiones[FOCI_TRUNCI];
+                 i32  foci_cursus;         /* facies proxime renovanda */
                  /* UMBRAE MANENT: locus atlantis cuique foco datus, et
                   * ex quibus rebus facies eius picta sit */
-     PictrixApparatus  purgator;
-                 f32  foci_loci[STATUA_PICTRIX_FOCI_UMBRAE][IV];
-          FociFacies  foci_facies[FOCI_TRUNCI];
-                 b32  foci_petiti[FOCI_TRUNCI];  /* hoc quadro */
-                 i32  foci_petitorum;
-      PictrixTextura  resultus;
-                 b32  acies_adest;   /* lux eam petit */
-                 b32  acies_picta;   /* transitus hoc quadro pinxit:
+     PictrixApparatus purgator;
+                  f32 foci_loci[STATUA_PICTRIX_FOCI_MAXIMI][IV];
+           FociFacies foci_facies[FOCI_TRUNCI];
+                  b32 foci_petiti[FOCI_TRUNCI];  /* hoc quadro */
+                  i32 foci_petitorum;
+       PictrixTextura resultus;
+                  b32 acies_adest;   /* lux eam petit */
+                  b32 acies_picta;   /* transitus hoc quadro pinxit:
                                      * tonus metam hebetem legit */
 };
 
@@ -849,32 +866,33 @@ interior vacuum
 _transitus_focorum (
     constans PictrixTransitus* t)
 {
-    StatuaPictrix* sp = (StatuaPictrix*)t->contextus;
+     StatuaPictrix* sp = (StatuaPictrix*)t->contextus;
      PictrixPictio  purgatio;
-              i32  k;
-              i32  j;
+               i32  k;
 
     memset(&purgatio, ZEPHYRUM, magnitudo(purgatio));
     purgatio.apparatus  = sp->purgator;
     purgatio.numerus    = III;
     per (k = ZEPHYRUM; k < FOCI_TRUNCI; k++)
     {
+        i32 focus = k / FOCI_FACIERUM;
+
         si (!sp->foci_petiti[k])
         {
             perge;
         }
-        per (j = ZEPHYRUM; j < sp->pictionum_focorum; j++)
-        {
-            sp->pictiones_focorum[j].trunci[ZEPHYRUM]
-                = sp->trunci_focorum[k];
-        }
         pictrix_visum_ponere(t->pictrix,
-            (k % FOCI_FACIERUM) * STATUA_PICTRIX_FOCI_FACIES,
-            (k / FOCI_FACIERUM) * STATUA_PICTRIX_FOCI_FACIES,
-            STATUA_PICTRIX_FOCI_FACIES, STATUA_PICTRIX_FOCI_FACIES);
+            (focus / FOCI_LINEAE * FOCI_FACIERUM + k % FOCI_FACIERUM)
+                * sp->foci_latus,
+            focus % FOCI_LINEAE * sp->foci_latus,
+            sp->foci_latus, sp->foci_latus);
         (vacuum)pictrix_pingere(t->pictrix, &purgatio, I);
-        (vacuum)pictrix_pingere(t->pictrix, sp->pictiones_focorum,
-            sp->pictionum_focorum);
+        si (sp->facies_pictiones[k] > ZEPHYRUM)
+        {
+            (vacuum)pictrix_pingere(t->pictrix,
+                sp->pictiones_facierum + sp->facies_prima[k],
+                sp->facies_pictiones[k]);
+        }
     }
 }
 
@@ -958,7 +976,7 @@ _transitus_scaenae (
     /* tabula umbrarum: ansa eius ante cursum ordinis ignota est */
     per (k = ZEPHYRUM; k < sp->pictionum; k++)
     {
-        sp->pictiones[k].texturae[1]  = t->lectae[ZEPHYRUM];
+        sp->pictiones[k].texturae[1]   = t->lectae[ZEPHYRUM];
         sp->pictiones[k].texturae[IV]  = t->lectae[I];
         sp->pictiones[k].texturae[V]   = sp->resultus;
         sp->pictiones[k].captores[I]   = PICTRIX_CAPTOR_LINEARIS;
@@ -1271,11 +1289,11 @@ _ordinem_struere (
         redde FALSUM;
     }
     memset(&d, ZEPHYRUM, magnitudo(d));
-    d.titulus               = STATUA_PICTRIX_TRANSITUS_FOCORUM;
-    d.profunditas           = STATUA_PICTRIX_META_FOCORUM;
-    d.functio               = _transitus_focorum;
-    d.vacat                 = _foci_vacant;
-    d.contextus             = sp;
+    d.titulus      = STATUA_PICTRIX_TRANSITUS_FOCORUM;
+    d.profunditas  = STATUA_PICTRIX_META_FOCORUM;
+    d.functio      = _transitus_focorum;
+    d.vacat        = _foci_vacant;
+    d.contextus    = sp;
     si (!pictrix_ordo_transitum_addere(sp->ordo, &d))
     {
         redde FALSUM;
@@ -2038,7 +2056,7 @@ nomen structura {
                           /* umbrantium focorum: sphaerae eorum in
                            * mundo pro arca (ZEPHYRUM: arca) */
                           i32 focorum;
-                          f32 foci[STATUA_PICTRIX_FOCI_UMBRAE][IV];
+                          f32 foci[STATUA_PICTRIX_FOCI_MAXIMI][IV];
                           /* umbrantium sola: latera visus OCULI in
                            * spatio solis (normalis intus spectat,
                            * w distantia originis), vis venti, margo */
@@ -2560,6 +2578,16 @@ _colligere (
                           + CLAVIS_STATUAE_BITA))
                     | ((i32)inscriptio << CLAVIS_PARTIS_BITA) | index;
                 sp->visae[summa->partes].ordo = summa->partes;
+                si (c->focorum > ZEPHYRUM)
+                {
+                    FociRes* r = &sp->sphaerae_focorum[summa->partes];
+
+                    r->medium[ZEPHYRUM]  = centrum.x;
+                    r->medium[I]         = centrum.y;
+                    r->medium[II]        = centrum.z;
+                    r->radius            = !sphaera || (materia
+                        && materia->ventosa != 0.0f) ? -1.0f : radius;
+                }
                 memcpy(sp->matrices + summa->partes * XVI, m.e,
                     INSTANTIA_OCTETI);
                 summa->indicum += pars->indicum;
@@ -2586,7 +2614,9 @@ _colligere (
             cursus = k + I;
         }
     }
-    redde pictrix_copiam_renovare(sp->pictrix, c->instantiae,
+    /* facies focorum instantias suas ipsae mittunt */
+    redde c->focorum > ZEPHYRUM
+        || pictrix_copiam_renovare(sp->pictrix, c->instantiae,
         sp->matrices_ordinatae, summa->partes * INSTANTIA_OCTETI);
 }
 
@@ -2850,6 +2880,7 @@ statua_pictrix_lux_ordinaria (vacuum)
         { 0.0f, 0.0f, 0.0f },       /* puteus: nullus */
         { { { 0.0f, 0.0f, 0.0f }, 0.0f, { 0.0f, 0.0f, 0.0f }, 0.0f } },
         ZEPHYRUM,                   /* foci: nulli */
+        FALSUM,                     /* foci densi */
         { ZEPHYRUM },               /* resultus: nullus */
         { 0.0f, 0.0f, 0.0f },
         0.0f,
@@ -2872,51 +2903,32 @@ _puteum_ponere (
     truncus->puteus[II]        = l->puteus[I];
 }
 
-/* FOCI in truncum quadri: loci mundi in spatium oculi eunt. Truncus
- * eos singulos nominat (lingua umbratorum series non habet) */
+/* FOCI in truncum quadri: loci mundi in spatium oculi eunt */
 interior vacuum
 _focos_ponere (
                   TruncusQuadri* truncus,
       constans StatuaPictrixLux* l,
              StereometriaMatrix  visus)
 {
-    f32* loci[STATUA_PICTRIX_FOCI];
-    f32* luces[STATUA_PICTRIX_FOCI];
-    i32  k;
-    i32  j;
+    i32 k;
+    i32 j;
 
-    loci[ZEPHYRUM]   = truncus->focus_a;
-    loci[I]          = truncus->focus_b;
-    loci[II]         = truncus->focus_c;
-    loci[III]        = truncus->focus_d;
-    loci[IV]         = truncus->focus_e;
-    loci[V]          = truncus->focus_f;
-    loci[VI]         = truncus->focus_g;
-    loci[VII]        = truncus->focus_h;
-    luces[ZEPHYRUM]  = truncus->foci_lux_a;
-    luces[I]         = truncus->foci_lux_b;
-    luces[II]        = truncus->foci_lux_c;
-    luces[III]       = truncus->foci_lux_d;
-    luces[IV]        = truncus->foci_lux_e;
-    luces[V]         = truncus->foci_lux_f;
-    luces[VI]        = truncus->foci_lux_g;
-    luces[VII]       = truncus->foci_lux_h;
     per (k = ZEPHYRUM;
-         k < l->foci_numerus && k < STATUA_PICTRIX_FOCI; k++)
+         k < l->foci_numerus && k < STATUA_PICTRIX_FOCI_MAXIMI; k++)
     {
         constans StatuaPictrixFocus* focus = &l->foci[k];
-         StereometriaVector  locus;
+                 StereometriaVector  locus;
 
         locus = stereometria_punctum_transformare(visus,
             stereometria_vector(focus->locus[ZEPHYRUM],
                 focus->locus[I], focus->locus[II]), NIHIL);
-        loci[k][ZEPHYRUM]  = locus.x;
-        loci[k][I]         = locus.y;
-        loci[k][II]        = locus.z;
-        loci[k][III]       = focus->radius;
+        truncus->foci[k][ZEPHYRUM]  = locus.x;
+        truncus->foci[k][I]         = locus.y;
+        truncus->foci[k][II]        = locus.z;
+        truncus->foci[k][III]       = focus->radius;
         per (j = ZEPHYRUM; j < III; j++)
         {
-            luces[k][j] = focus->lux[j];
+            truncus->foci_lux[k][j] = focus->lux[j];
         }
     }
     truncus->foci_modus[ZEPHYRUM] = (f32)k;
@@ -3107,16 +3119,22 @@ _umbras_parare (
     redde VERUM;
 }
 
-/* copiae et series umbrarum focorum, semel. Redde: FALSUM si machina
- * aut memoria negat (tum foci sine umbris lucent) */
+/* copiae et series umbrarum focorum, semel; atlas denuo cum densi
+ * veniunt aut abeunt. Redde: FALSUM si machina aut memoria negat (tum
+ * foci sine umbris lucent) */
 interior b32
 _focos_struere (
-    StatuaPictrix* sp)
+    StatuaPictrix* sp,
+              b32  densi)
 {
-    memoriae_index n = (memoriae_index)sp->pictionum_maximum;
+    memoriae_index n        = (memoriae_index)sp->pictionum_maximum;
+               i32 capaces  = densi ? STATUA_PICTRIX_FOCI_MAXIMI
+                   : STATUA_PICTRIX_FOCI_UMBRAE;
+               i32 latus = densi ? STATUA_PICTRIX_FOCI_FACIES_DENSAE
+                   : STATUA_PICTRIX_FOCI_FACIES;
                i32 k;
 
-    si (sp->foci_parati)
+    si (sp->foci_parati && sp->foci_capaces == capaces)
     {
         redde VERUM;
     }
@@ -3127,8 +3145,17 @@ _focos_struere (
                 n * magnitudo(PictrixPictio), VIII);
         sp->propria_focorum = (Propria*)piscina_allocare_ordinatum(
             sp->piscina, n * magnitudo(Propria), VIII);
+        sp->sphaerae_focorum = (FociRes*)piscina_allocare_ordinatum(
+            sp->piscina, n * magnitudo(FociRes), VIII);
+        sp->matrices_facierum = (f32*)piscina_allocare_ordinatum(
+            sp->piscina, n * FOCI_COPIA * INSTANTIA_OCTETI, VIII);
+        sp->pictiones_facierum = (PictrixPictio*)
+            piscina_allocare_ordinatum(sp->piscina,
+                n * FOCI_COPIA * magnitudo(PictrixPictio), VIII);
     }
-    si (!sp->pictiones_focorum || !sp->propria_focorum)
+    si (   !sp->pictiones_focorum || !sp->propria_focorum
+        || !sp->sphaerae_focorum || !sp->matrices_facierum
+        || !sp->pictiones_facierum)
     {
         redde FALSUM;
     }
@@ -3136,13 +3163,14 @@ _focos_struere (
     {
         sp->instantiae_focorum = pictrix_copiam_creare(sp->pictrix,
             "statua: instantiae focorum", PICTRIX_COPIA_VERTICUM,
-            NIHIL, sp->pictionum_maximum * INSTANTIA_OCTETI, VERUM);
+            NIHIL, sp->pictionum_maximum * FOCI_COPIA
+                * INSTANTIA_OCTETI, VERUM);
     }
     si (sp->instantiae_focorum.ansa == ZEPHYRUM)
     {
         redde FALSUM;
     }
-    per (k = ZEPHYRUM; k < FOCI_TRUNCI; k++)
+    per (k = ZEPHYRUM; k < capaces * FOCI_FACIERUM; k++)
     {
         si (sp->trunci_focorum[k].ansa == ZEPHYRUM)
         {
@@ -3157,10 +3185,15 @@ _focos_struere (
     }
     sp->foci_parati = pictrix_ordo_metam_mensurare(sp->ordo,
         STATUA_PICTRIX_META_FOCORUM,
-        FOCI_FACIERUM * STATUA_PICTRIX_FOCI_FACIES,
-        STATUA_PICTRIX_FOCI_UMBRAE * STATUA_PICTRIX_FOCI_FACIES)
+        (capaces + FOCI_LINEAE - I) / FOCI_LINEAE * FOCI_FACIERUM
+            * latus,
+        (capaces < FOCI_LINEAE ? capaces : FOCI_LINEAE) * latus)
         && pictrix_ordo_metam_servare(sp->ordo,
                STATUA_PICTRIX_META_FOCORUM);
+    sp->foci_capaces  = capaces;
+    sp->foci_latus    = latus;
+    memset(sp->foci_loci, ZEPHYRUM, magnitudo(sp->foci_loci));
+    memset(sp->foci_facies, ZEPHYRUM, magnitudo(sp->foci_facies));
     redde sp->foci_parati;
 }
 
@@ -3170,8 +3203,8 @@ _sigillare (
     constans vacuum* data,
      memoriae_index  mensura)
 {
-    constans i32* v = (constans i32*)data;
-     memoriae_index k;
+       constans i32* v = (constans i32*)data;
+     memoriae_index  k;
 
     per (k = ZEPHYRUM; k < mensura / magnitudo(i32); k++)
     {
@@ -3185,7 +3218,7 @@ _sigillare (
 interior FociRes
 _foci_rem (
          constans StatuaLocata* l,
-    constans StatuaPictrixLux* lux)
+     constans StatuaPictrixLux* lux)
 {
                FociRes r;
     StereometriaMatrix m;
@@ -3223,8 +3256,8 @@ _foci_rem (
     }
     per (i = ZEPHYRUM; i < III; i++)
     {
-        minima[i]  = 0.0f;
-        maxima[i]  = 0.0f;
+        minima[i] = 0.0f;
+        maxima[i] = 0.0f;
     }
     per (nodus = ZEPHYRUM; nodus < l->statua->nodorum; nodus++)
     {
@@ -3296,7 +3329,7 @@ _in_facie (
     per (i = ZEPHYRUM; i < III; i++)
     {
         v[i]   = r->medium[i] - locus[i];
-        summa += v[i] * v[i];
+        summa  += v[i] * v[i];
     }
     s     = r->radius + locus[III];
     ante  = facies % II ? -v[axis] : v[axis];
@@ -3311,22 +3344,22 @@ _in_facie (
 interior vacuum
 _focos_locare (
     StatuaPictrix* sp,
-              f32  foci[STATUA_PICTRIX_FOCI_UMBRAE][IV],
+              f32  foci[STATUA_PICTRIX_FOCI_MAXIMI][IV],
               i32  focorum,
               i32* loci)
 {
-    b32 captus[STATUA_PICTRIX_FOCI_UMBRAE];
+    b32 captus[STATUA_PICTRIX_FOCI_MAXIMI];
     i32 k;
     i32 j;
 
     memset(captus, ZEPHYRUM, magnitudo(captus));
     per (k = ZEPHYRUM; k < focorum; k++)
     {
-        loci[k] = STATUA_PICTRIX_FOCI_UMBRAE;
-        per (j = ZEPHYRUM; j < STATUA_PICTRIX_FOCI_UMBRAE
-             && loci[k] == STATUA_PICTRIX_FOCI_UMBRAE; j++)
+        loci[k] = sp->foci_capaces;
+        per (j = ZEPHYRUM; j < sp->foci_capaces
+             && loci[k] == sp->foci_capaces; j++)
         {
-            si (!captus[j] && memcmp(sp->foci_loci[j], foci[k],
+            si (   !captus[j] && memcmp(sp->foci_loci[j], foci[k],
                 magnitudo(sp->foci_loci[j])) == ZEPHYRUM)
             {
                 captus[j]  = VERUM;
@@ -3336,8 +3369,8 @@ _focos_locare (
     }
     per (k = ZEPHYRUM; k < focorum; k++)
     {
-        per (j = ZEPHYRUM; j < STATUA_PICTRIX_FOCI_UMBRAE
-             && loci[k] == STATUA_PICTRIX_FOCI_UMBRAE; j++)
+        per (j = ZEPHYRUM; j < sp->foci_capaces
+             && loci[k] == sp->foci_capaces; j++)
         {
             si (!captus[j])
             {
@@ -3359,12 +3392,14 @@ _facies_petere (
         constans StatuaLocata* locatae,
                           i32  numerus,
     constans StatuaPictrixLux* lux,
-                          f32  foci[STATUA_PICTRIX_FOCI_UMBRAE][IV],
+                          f32  foci[STATUA_PICTRIX_FOCI_MAXIMI][IV],
                           i32  focorum,
                  constans i32* loci)
 {
     i32 sigilla[FOCI_TRUNCI];
-    i32 petitorum = ZEPHYRUM;
+    i32 petitorum  = ZEPHYRUM;
+    i32 veteres    = ZEPHYRUM;
+    i32 ordo       = sp->foci_cursus;
     i32 initium   = _sigillare(2166136261u, lux->puteus,
         magnitudo(lux->puteus));
     i32 k;
@@ -3386,6 +3421,14 @@ _facies_petere (
 
         per (j = ZEPHYRUM; j < focorum; j++)
         {
+            f32 u = r.medium[ZEPHYRUM] - foci[j][ZEPHYRUM];
+            f32 v = r.medium[II] - foci[j][II];
+            f32 s = r.radius + foci[j][III];
+
+            si (r.radius >= 0.0f && u * u + v * v >= s * s)
+            {
+                perge;
+            }
             per (i = ZEPHYRUM; i < FOCI_FACIERUM; i++)
             {
                 si (_in_facie(&r, foci[j], i))
@@ -3403,14 +3446,34 @@ _facies_petere (
                    i32  locus  = loci[j] * FOCI_FACIERUM + i;
             FociFacies* f      = &sp->foci_facies[locus];
 
-            si (!f->plena || f->sigillum != sigilla[locus])
+            si (   !f->plena
+                || (!lux->foci_densi && f->sigillum != sigilla[locus]))
             {
                 f->plena                = VERUM;
                 f->sigillum             = sigilla[locus];
                 sp->foci_petiti[locus]  = VERUM;
                 petitorum++;
             }
+            f->viva = VERUM;
         }
+    }
+    /* foci densi: facies ubi res movetur in orbem renovantur, paucae
+     * quoque quadro: umbra post quadrum unum aut alterum sequitur */
+    per (k = ZEPHYRUM; k < FOCI_TRUNCI; k++)
+    {
+               i32  locus  = (ordo + k) % FOCI_TRUNCI;
+        FociFacies* f      = &sp->foci_facies[locus];
+
+        si (   f->viva && f->sigillum != sigilla[locus]
+            && veteres < FOCI_MOROSAE)
+        {
+            f->sigillum             = sigilla[locus];
+            sp->foci_petiti[locus]  = VERUM;
+            sp->foci_cursus         = locus + I;
+            petitorum++;
+            veteres++;
+        }
+        f->viva = FALSUM;
     }
     redde petitorum;
 }
@@ -3457,6 +3520,68 @@ _visus_faciei (
     redde m;
 }
 
+/* facies unius: instantiae collectae quae pyramidem eius tangunt post
+ * priores ponuntur. Redde: FALSUM si copia plena est (facies tum manet
+ * vacua et quadro proximo iterum petitur) */
+interior b32
+_faciem_dividere (
+    StatuaPictrix* sp,
+              i32  collectae,
+     constans f32* focus,
+              i32  facies,
+              i32  locus,
+              i32* instantiarum,
+              i32* pictionum,
+              i32* indicum)
+{
+    i32 capacitas = sp->pictionum_maximum * FOCI_COPIA;
+    i32 k;
+    i32 j;
+
+    sp->facies_prima[locus]      = *pictionum;
+    sp->facies_pictiones[locus]  = ZEPHYRUM;
+    per (k = ZEPHYRUM; k < collectae; k++)
+    {
+        constans PictrixPictio* p = &sp->pictiones_focorum[k];
+                 PictrixPictio* q;
+                           i32  prima = *instantiarum;
+
+        per (j = p->instantia_prima;
+             j < p->instantia_prima + p->instantiarum; j++)
+        {
+            si (!_in_facie(&sp->sphaerae_focorum[sp->visae[j].ordo],
+                focus, facies))
+            {
+                perge;
+            }
+            si (*instantiarum >= capacitas)
+            {
+                sp->facies_pictiones[locus]   = ZEPHYRUM;
+                sp->foci_petiti[locus]        = FALSUM;
+                sp->foci_facies[locus].plena  = FALSUM;
+                redde FALSUM;
+            }
+            memcpy(sp->matrices_facierum + *instantiarum * XVI,
+                sp->matrices_ordinatae + j * XVI, INSTANTIA_OCTETI);
+            (*instantiarum)++;
+        }
+        si (*instantiarum == prima)
+        {
+            perge;
+        }
+        q                    = &sp->pictiones_facierum[*pictionum];
+        *q                   = *p;
+        q->trunci[ZEPHYRUM]  = sp->trunci_focorum[locus];
+        q->instantiae        = sp->instantiae_focorum;
+        q->instantia_prima   = prima;
+        q->instantiarum      = *instantiarum - prima;
+        *indicum             += q->numerus * q->instantiarum;
+        sp->facies_pictiones[locus]++;
+        (*pictionum)++;
+    }
+    redde VERUM;
+}
+
 /* UMBRAE FOCORUM: res intra sphaeras focorum semel in mundo
  * colliguntur et in facies omnes pinguntur. Foci in trunco signantur
  * (w lucis: locus + I + dimidia flamma). Sine foco umbroso nihil fit */
@@ -3475,36 +3600,34 @@ _umbras_focorum_parare (
     StereometriaMatrix identitas = stereometria_identitas();
     StereometriaMatrix proiectio;
     StereometriaMatrix m;
-                   f32* luces[STATUA_PICTRIX_FOCI];
-                   i32 electi[STATUA_PICTRIX_FOCI_UMBRAE];
-                   i32 loci[STATUA_PICTRIX_FOCI_UMBRAE];
-                   f32 foci[STATUA_PICTRIX_FOCI_UMBRAE][IV];
+                   i32 electi[STATUA_PICTRIX_FOCI_MAXIMI];
+                   i32 loci[STATUA_PICTRIX_FOCI_MAXIMI];
+                   f32 foci[STATUA_PICTRIX_FOCI_MAXIMI][IV];
                    i32 petitorum;
-                   i32 maximum = sp->qualitas.focorum_umbrae;
-                   i32 focorum = ZEPHYRUM;
+                   i32 maximum       = sp->qualitas.focorum_umbrae;
+                   i32 focorum       = ZEPHYRUM;
+                   i32 instantiarum  = ZEPHYRUM;
+                   i32 pictionum     = ZEPHYRUM;
+                   i32 indicum       = ZEPHYRUM;
                    i32 k;
                    i32 j;
 
-    sp->focorum            = ZEPHYRUM;
-    sp->foci_petitorum     = ZEPHYRUM;
-    sp->pictionum_focorum  = ZEPHYRUM;
+    sp->focorum         = ZEPHYRUM;
+    sp->foci_petitorum  = ZEPHYRUM;
     memset(sp->foci_petiti, ZEPHYRUM, magnitudo(sp->foci_petiti));
     maximum = maximum < STATUA_PICTRIX_FOCI_UMBRAE ? maximum
         : STATUA_PICTRIX_FOCI_UMBRAE;
+    si (l->foci_densi && maximum > ZEPHYRUM)
+    {
+        maximum = STATUA_PICTRIX_FOCI_MAXIMI;
+    }
     si (sp->qualitas.umbrator_simplex)
     {
         maximum = ZEPHYRUM;
     }
-    luces[ZEPHYRUM]  = truncus->foci_lux_a;
-    luces[I]         = truncus->foci_lux_b;
-    luces[II]        = truncus->foci_lux_c;
-    luces[III]       = truncus->foci_lux_d;
-    luces[IV]        = truncus->foci_lux_e;
-    luces[V]         = truncus->foci_lux_f;
-    luces[VI]        = truncus->foci_lux_g;
-    luces[VII]       = truncus->foci_lux_h;
     memset(&c, ZEPHYRUM, magnitudo(c));
-    per (k = ZEPHYRUM; k < l->foci_numerus && k < STATUA_PICTRIX_FOCI
+    per (k = ZEPHYRUM; k < l->foci_numerus
+        && k < STATUA_PICTRIX_FOCI_MAXIMI
          && focorum < maximum; k++)
     {
         constans StatuaPictrixFocus* focus = &l->foci[k];
@@ -3513,12 +3636,12 @@ _umbras_focorum_parare (
         {
             memcpy(foci[focorum], focus->locus,
                 magnitudo(focus->locus));
-            foci[focorum][III] = focus->radius;
-            electi[focorum] = k;
+            foci[focorum][III]  = focus->radius;
+            electi[focorum]     = k;
             focorum++;
         }
     }
-    si (focorum == ZEPHYRUM || !_focos_struere(sp))
+    si (focorum == ZEPHYRUM || !_focos_struere(sp, l->foci_densi))
     {
         redde VERUM;
     }
@@ -3529,10 +3652,10 @@ _umbras_focorum_parare (
     {
         f32 flamma = l->foci[electi[k]].semidiametrum;
 
-        luces[electi[k]][III] = (f32)(loci[k] + I)
+        truncus->foci_lux[electi[k]][III] = (f32)(loci[k] + I)
             + (flamma < 0.99f ? flamma : 0.99f);
     }
-    truncus->foci_modus[I]    = (f32)STATUA_PICTRIX_FOCI_FACIES;
+    truncus->foci_modus[I]    = (f32)sp->foci_latus;
     truncus->foci_modus[II]   = FOCI_TANGENS;
     truncus->foci_modus[III]  = FOCI_PROPE;
     sp->focorum               = focorum;
@@ -3595,12 +3718,24 @@ _umbras_focorum_parare (
                     magnitudo(sp->foci_facies));
                 redde FALSUM;
             }
+            si (!_faciem_dividere(sp, summa.coacervatae, foci[k], j,
+                loci[k] * FOCI_FACIERUM + j, &instantiarum, &pictionum,
+                &indicum))
+            {
+                petitorum--;
+            }
         }
     }
-    sp->foci_petitorum     = petitorum;
-    sp->pictionum_focorum  = summa.coacervatae;
-    n->facies_focorum      = petitorum;
-    n->trianguli_focorum   = summa.indicum / III * petitorum;
+    si (instantiarum > ZEPHYRUM && !pictrix_copiam_renovare(sp->pictrix,
+        sp->instantiae_focorum, sp->matrices_facierum,
+        instantiarum * INSTANTIA_OCTETI))
+    {
+        memset(sp->foci_facies, ZEPHYRUM, magnitudo(sp->foci_facies));
+        redde FALSUM;
+    }
+    sp->foci_petitorum    = petitorum;
+    n->facies_focorum     = petitorum;
+    n->trianguli_focorum  = indicum / III;
     redde VERUM;
 }
 

@@ -26,22 +26,8 @@ nomen structura {
     f32 ad_solem[IV];
     f32 sol[IV];
     f32 caelum[IV];
-    f32 focus_a[IV];
-    f32 focus_b[IV];
-    f32 focus_c[IV];
-    f32 focus_d[IV];
-    f32 focus_e[IV];
-    f32 focus_f[IV];
-    f32 focus_g[IV];
-    f32 focus_h[IV];
-    f32 lux_a[IV];
-    f32 lux_b[IV];
-    f32 lux_c[IV];
-    f32 lux_d[IV];
-    f32 lux_e[IV];
-    f32 lux_f[IV];
-    f32 lux_g[IV];
-    f32 lux_h[IV];
+    f32 foci[32][IV];
+    f32 luces[32][IV];
 } UmbratorCascadaeCascada;
 
 #define UMBRATOR_FACIES_VERTEX "vertices"

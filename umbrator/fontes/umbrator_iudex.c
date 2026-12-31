@@ -90,6 +90,11 @@ hic_manens constans CulpaTabula CULPAE[] = {
     { "accessus", "'.' hic non licet" },
     { "membrum-ignotum", "membrum ignotum" },
     { "permutatio", "permutatio prava (xyzw aut rgba)" },
+    { "series-longitudo", "longitudo seriei inter I et CCLVI sit" },
+    { "series-locus", "series in trunco solum licet" },
+    { "indicatio", "'[ ]' post seriem trunci solum licet" },
+    { "index-typus", "index i32 sit" },
+    { "index-extra", "index scriptus extra seriem" },
     { "vocatio-non-nominis", "vocatur quod nomen non est" },
     { "functio-ignota", "functio non declarata" },
     { "recursio", "functio se ipsam vocat" },
@@ -666,7 +671,15 @@ _est_sedes (
     i32 typus)
 {
     redde typus >= (i32)UMBRATOR_TYPUS_SEDES
-        && typus < (i32)UMBRATOR_TYPUS_STRUCTURA;
+        && typus < (i32)UMBRATOR_TYPUS_SEDES + UMBRATOR_SEDES_NUMERUS;
+}
+
+interior b32
+_est_series (
+    i32 typus)
+{
+    redde typus == (i32)UMBRATOR_TYPUS_SERIES_F4
+        || typus == (i32)UMBRATOR_TYPUS_SERIES_M4;
 }
 
 interior b32
@@ -725,7 +738,7 @@ _est_valor (
     constans MateriaNodus* n,
                       i32  typus)
 {
-    si (_est_res(typus) || _est_sedes(typus))
+    si (_est_res(typus) || _est_sedes(typus) || _est_series(typus))
     {
         _culpa_nodi(s, (i32)UMBRATOR_CULPA_NON_VALOR, n);
         redde (i32)UMBRATOR_TYPUS_NULLUS;
@@ -887,7 +900,15 @@ _accessus_typus (
         si (   truncus != NIHIL
             && _membrum_quaerere(truncus->membra, t->valor, &m))
         {
-            redde m.typus;
+            si (m.series == ZEPHYRUM)
+            {
+                redde m.typus;
+            }
+            redde m.typus == (i32)UMBRATOR_TYPUS_M4
+                ? (i32)UMBRATOR_TYPUS_SERIES_M4
+                : m.typus == (i32)UMBRATOR_TYPUS_F4
+                    ? (i32)UMBRATOR_TYPUS_SERIES_F4
+                    : (i32)UMBRATOR_TYPUS_NULLUS;
         }
         _culpa(s, (i32)UMBRATOR_CULPA_MEMBRUM_IGNOTUM, t);
         redde (i32)UMBRATOR_TYPUS_NULLUS;
@@ -917,6 +938,55 @@ _accessus_typus (
     _culpa(s, (i32)UMBRATOR_CULPA_ACCESSUS,
         _tok(n, (i32)UMBRATOR_ACCESSUS_TOK_PUNCTUM));
     redde (i32)UMBRATOR_TYPUS_NULLUS;
+}
+
+/* series[index]: elementum. Index scriptus hic iudicatur; computatum
+ * auctor intra seriem tenere debet */
+interior i32
+_indicatio_typus (
+                    Iudex* s,
+    constans MateriaNodus* n)
+{
+    constans MateriaNodus* o = _filius(n,
+        (i32)UMBRATOR_INDICATIO_OPERANDUS);
+    constans MateriaNodus* in = _filius(n,
+        (i32)UMBRATOR_INDICATIO_INDEX);
+                      i32 series = _typus(s, o);
+                      i32 index  = _valor(s, in);
+          UmbratorMembrum m;
+
+    si (!_est_series(series))
+    {
+        si (series != (i32)UMBRATOR_TYPUS_NULLUS)
+        {
+            _culpa(s, (i32)UMBRATOR_CULPA_INDICATIO, _tok(n,
+                (i32)UMBRATOR_INDICATIO_TOK_APERTURA));
+        }
+        redde (i32)UMBRATOR_TYPUS_NULLUS;
+    }
+    si (!_convenit(s, in, index, (i32)UMBRATOR_TYPUS_I32))
+    {
+        _culpa_nodi(s, (i32)UMBRATOR_CULPA_INDEX_TYPUS, in);
+    }
+    si (in != NIHIL && in->genus == (s32)UMBRATOR_GENUS_NUMERUS)
+    {
+        constans MateriaToken* t = _tok(in, (i32)UMBRATOR_LEXEMA_TOK);
+        constans MateriaNodus* sedes = _filius(o,
+            (i32)UMBRATOR_ACCESSUS_OPERANDUS);
+             UmbratorTruncus* truncus = _truncus_sedis(s,
+                 _typus(s, sedes) - (i32)UMBRATOR_TYPUS_SEDES);
+                       duplex v;
+
+        si (   truncus != NIHIL && _est(t, UMBRATOR_LEX_NUMERUS_INTEGER)
+            && _integer(t, &v) && _membrum_quaerere(truncus->membra,
+                _tok(o, (i32)UMBRATOR_ACCESSUS_TOK_TITULUS)->valor, &m)
+            && v >= (duplex)m.series)
+        {
+            _culpa(s, (i32)UMBRATOR_CULPA_INDEX_EXTRA, t);
+        }
+    }
+    redde series == (i32)UMBRATOR_TYPUS_SERIES_M4
+        ? (i32)UMBRATOR_TYPUS_M4 : (i32)UMBRATOR_TYPUS_F4;
 }
 
 nomen enumeratio {
@@ -1432,6 +1502,8 @@ _typus_crudus (
             redde _valor(s, _filius(n, (i32)UMBRATOR_GREX_EXPRESSIO));
         casus UMBRATOR_GENUS_ACCESSUS:
             redde _accessus_typus(s, n);
+        casus UMBRATOR_GENUS_INDICATIO:
+            redde _indicatio_typus(s, n);
         casus UMBRATOR_GENUS_VOCATIO:
             redde _vocatio_typus(s, n);
         casus UMBRATOR_GENUS_UNARIUM:
@@ -2011,6 +2083,35 @@ _sensus (
     redde (i32)UMBRATOR_SENSUS_NULLUS;
 }
 
+/* elementa seriei; ZEPHYRUM: series non est aut prava */
+interior i32
+_seriei_longitudo (
+                    Iudex* s,
+    constans MateriaNodus* n,
+                      b32  est_truncus)
+{
+    constans MateriaToken* t = _tok(n,
+        (i32)UMBRATOR_SERIES_TOK_NUMERUS);
+                   duplex  v;
+
+    si (n == NIHIL || t == NIHIL)
+    {
+        redde ZEPHYRUM;
+    }
+    si (!est_truncus)
+    {
+        _culpa_nodi(s, (i32)UMBRATOR_CULPA_SERIES_LOCUS, n);
+        redde ZEPHYRUM;
+    }
+    si (!_integer(t, &v) || v < 1.0
+        || v > (duplex)UMBRATOR_SERIES_MAXIMA)
+    {
+        _culpa(s, (i32)UMBRATOR_CULPA_SERIES_LONGITUDO, t);
+        redde I;
+    }
+    redde (i32)v;
+}
+
 /* membra trunci (est_truncus) aut structurae in Xar novum; positio
  * = index membri cum sensu 'positio' aut -I */
 interior Xar*
@@ -2041,6 +2142,7 @@ _membra (
               UmbratorMembrum* x;
                           i32  typus;
                           i32  sensus;
+                          i32  series;
 
         si (e == NIHIL || e->genus != (s32)UMBRATOR_GENUS_MEMBRUM)
         {
@@ -2086,6 +2188,8 @@ _membra (
         {
             perge;
         }
+        series = _seriei_longitudo(s, _filius(e,
+            (i32)UMBRATOR_MEMBRUM_SERIES), est_truncus);
         si (_membrum_quaerere(membra, tn->valor, NIHIL))
         {
             _culpa(s, (i32)UMBRATOR_CULPA_MEMBRUM_DUPLEX, tn);
@@ -2108,6 +2212,7 @@ _membra (
         x->titulus  = tn->valor;
         x->typus    = typus;
         x->sensus   = sensus;
+        x->series   = series;
         x->nodus    = e;
     }
     redde membra;
@@ -2442,6 +2547,7 @@ _functionem (
         p->typus    = typus;
         p->sensus  = _sensus(s,
             _filius(e, (i32)UMBRATOR_PARAMETRUM_SENSUS));
+        p->series  = ZEPHYRUM;
         p->nodus   = e;
         si (_titulus_liber(s, pp))
         {

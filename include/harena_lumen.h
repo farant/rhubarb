@@ -42,6 +42,8 @@ nomen structura {
     i32 explorantium;
     f32 cella;           /* latus: in aulis maius */
     i32 structurae;      /* quotiens cellae structae sint */
+    i32 mutationes;      /* lucernae in conspectu mutatae: vide
+                          * _mutationes_numerare */
 } HarenaLuminisNumeri;
 
 /* @opifices: NIHIL: opus in filo vocantis. Redde: NIHIL si argumentum

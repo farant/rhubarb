@@ -146,8 +146,8 @@ hic_manens constans character* constans TITULI[] = {
     "INCLUDERE", "TRUNCUS", "STRUCTURA", "VERTEX", "PIXELUM", "SI",
     "ALIOQUIN", "PER", "REDDE", "EXCIDE",
     "PARENTHESIS_APERTA", "PARENTHESIS_CLAUSA", "BRACCHIUM_APERTUM",
-    "BRACCHIUM_CLAUSUM", "COMMA", "SEMICOLON", "COLON", "PUNCTUM",
-    "INTERROGATIO",
+    "BRACCHIUM_CLAUSUM", "QUADRATUM_APERTUM", "QUADRATUM_CLAUSUM",
+    "COMMA", "SEMICOLON", "COLON", "PUNCTUM", "INTERROGATIO",
     "ASSIGNATIO", "PLUS_ASSIGNATIO", "MINUS_ASSIGNATIO",
     "STELLA_ASSIGNATIO", "SOLIDUS_ASSIGNATIO", "INCREMENTUM",
     "DECREMENTUM",
@@ -213,7 +213,7 @@ _lexicon_probare (
         CREDO_AEQUALIS_S32(t->genus, (s32)UMBRATOR_LEX_FINIS);
         fixa++;
     }
-    CREDO_AEQUALIS_I32(fixa, XLIII);
+    CREDO_AEQUALIS_I32(fixa, XLV);
 
     CREDO_GRADUS("munera: trivia et substantiva");
     CREDO_VERUM(materia_lexicon_trivium_est(&ratum,
@@ -360,6 +360,9 @@ hic_manens constans Exemplum EXEMPLA[] = {
         "PARENTHESIS_CLAUSA|)", "BRACCHIUM_APERTUM|{",
         "BRACCHIUM_CLAUSUM|}", "COMMA|,", "SEMICOLON|;", "COLON|:",
         "PUNCTUM|.", "INTERROGATIO|?", "FINIS|", NIHIL } },
+    { "quadrata", "a[1]", { "IDENTIFICATOR|a", "QUADRATUM_APERTUM|[",
+        "NUMERUS_INTEGER|1", "QUADRATUM_CLAUSUM|]", "FINIS|",
+        NIHIL } },
     { "assignationes", "= += -= *= /=", { "ASSIGNATIO|=", "SPATIUM| ",
         "PLUS_ASSIGNATIO|+=", "SPATIUM| ", "MINUS_ASSIGNATIO|-=",
         "SPATIUM| ", "STELLA_ASSIGNATIO|*=", "SPATIUM| ",
@@ -395,7 +398,7 @@ hic_manens constans Exemplum EXEMPLA[] = {
           "IDENTIFICATOR|b", "SPATIUM| ", "IGNOTUM|^", "SPATIUM| ",
           "IGNOTUM|~", "SPATIUM| ", "IGNOTUM|#", "SPATIUM| ",
           "IGNOTUM|@", "SPATIUM| ", "IGNOTUM|$", "SPATIUM| ",
-          "IGNOTUM|[", "SPATIUM| ", "IGNOTUM|]", "SPATIUM| ",
+          "QUADRATUM_APERTUM|[", "SPATIUM| ", "QUADRATUM_CLAUSUM|]", "SPATIUM| ",
           "IGNOTUM|'", "SPATIUM| ", "IGNOTUM|\\", "SPATIUM| ",
           "IGNOTUM|`", "FINIS|", NIHIL } },
     { "ignotum-utf8", "a\xC3\xA9" "b", { "IDENTIFICATOR|a",

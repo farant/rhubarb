@@ -72,6 +72,7 @@ pixelum f4 pixela (Vertex v)
     f3  locus;
     f3  lux = f3(0.0, 0.0, 0.0);
     f32 s;
+    i32 i;
 
     si (c.a < 0.5 || intra(q + n, numeri) < 0.5)
     {
@@ -83,19 +84,12 @@ pixelum f4 pixela (Vertex v)
     }
     locus = propria.cellae_origo.xyz
         + (q + 0.5 + n * 0.52) * propria.cellae_origo.w;
-    si (propria.cellae_numeri.w > 0.5)
+    per (i = 0; i < 32; i++)
     {
-        lux += ex_foco(propria.focus_a, propria.lux_a, locus, n);
-        lux += ex_foco(propria.focus_b, propria.lux_b, locus, n);
-        lux += ex_foco(propria.focus_c, propria.lux_c, locus, n);
-        lux += ex_foco(propria.focus_d, propria.lux_d, locus, n);
-    }
-    si (propria.cellae_numeri.w > 4.5)
-    {
-        lux += ex_foco(propria.focus_e, propria.lux_e, locus, n);
-        lux += ex_foco(propria.focus_f, propria.lux_f, locus, n);
-        lux += ex_foco(propria.focus_g, propria.lux_g, locus, n);
-        lux += ex_foco(propria.focus_h, propria.lux_h, locus, n);
+        si (f32(i) < propria.cellae_numeri.w)
+        {
+            lux += ex_foco(propria.foci[i], propria.luces[i], locus, n);
+        }
     }
     s = scalare(n, propria.ad_solem.xyz);
     si (s > 0.0

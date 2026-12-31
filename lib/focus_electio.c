@@ -53,11 +53,11 @@ _strepitus (
     i32 semen,
     f64 t)
 {
-    f64 basis = floor(t);
-    f32 f     = (f32)(t - basis);
-    i32 n     = (i32)fmod(basis, 1048576.0);
-    f32 a     = _nodus(semen, n);
-    f32 b     = _nodus(semen, n + I);
+    f64 basis  = floor(t);
+    f32 f      = (f32)(t - basis);
+    i32 n      = (i32)fmod(basis, 1048576.0);
+    f32 a      = _nodus(semen, n);
+    f32 b      = _nodus(semen, n + I);
 
     f = f * f * (3.0f - 2.0f * f);
     redde (a + (b - a) * f) * 2.0f - 1.0f;
@@ -82,8 +82,8 @@ _pondus (
 {
     f32 claritas = 0.3f * focus->lux[ZEPHYRUM] + 0.6f * focus->lux[I]
         + 0.1f * focus->lux[II];
-    f32 d = _quadratum_viae(focus, locus);
-    f32 finis = focus->radius * ULTRA_RADIOS;
+    f32 d      = _quadratum_viae(focus, locus);
+    f32 finis  = focus->radius * ULTRA_RADIOS;
     f32 q;
 
     si (   !(claritas > 0.0f) || !(focus->radius > 0.0f)
@@ -105,8 +105,8 @@ focus_eligere (
              StatuaPictrixFocus* electi,
                             i32* indices)
 {
-    f32 pondera[STATUA_PICTRIX_FOCI + I];
-    i32 loci[STATUA_PICTRIX_FOCI + I];
+    f32 pondera[STATUA_PICTRIX_FOCI_MAXIMI + I];
+    i32 loci[STATUA_PICTRIX_FOCI_MAXIMI + I];
     f32 proximum;
     i32 n = ZEPHYRUM;
     i32 k;
@@ -117,8 +117,8 @@ focus_eligere (
     {
         redde ZEPHYRUM;
     }
-    maximum = maximum < STATUA_PICTRIX_FOCI ? maximum
-        : STATUA_PICTRIX_FOCI;
+    maximum = maximum < STATUA_PICTRIX_FOCI_MAXIMI ? maximum
+        : STATUA_PICTRIX_FOCI_MAXIMI;
     /* ordinatio per insertionem: unus ultra maximum tenetur */
     per (k = ZEPHYRUM; k < numerus; k++)
     {
@@ -144,14 +144,14 @@ focus_eligere (
         pondera[j]  = pondus;
         loci[j]     = k;
     }
-    proximum = n > maximum ? pondera[maximum] : 0.0f;
-    n        = n > maximum ? maximum : n;
+    proximum  = n > maximum ? pondera[maximum] : 0.0f;
+    n         = n > maximum ? maximum : n;
     per (k = ZEPHYRUM; k < n; k++)
     {
         f32 quota = (pondera[k] - proximum) / (pondera[k] * ORA);
 
-        electi[k] = omnes[loci[k]];
-        quota     = quota < 1.0f ? quota : 1.0f;
+        electi[k]  = omnes[loci[k]];
+        quota      = quota < 1.0f ? quota : 1.0f;
         per (j = ZEPHYRUM; j < III; j++)
         {
             electi[k].lux[j] *= quota;

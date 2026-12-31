@@ -96,6 +96,8 @@
                                                   * plurimi */
 #define STATUA_PICTRIX_FOCI_FACIES         512u  /* latus faciei cubi,
                                                   * pixela */
+/* foci densi (StatuaPictrixLux.foci_densi): omnes umbrosi */
+#define STATUA_PICTRIX_FOCI_FACIES_DENSAE  384u
 
 nomen structura StatuaPictrix StatuaPictrix;
 
@@ -283,9 +285,10 @@ nomen structura {
     f32 candor;         /* 0 .. 1: quantum tegat */
 } StatuaVapor;
 
-/* foci plurimi unius picturae (lingua umbratorum series non habet:
- * truncus quadri eos singulos nominat) */
+/* quot foci pictura solita habeat, et quot omnino capiantur (series
+ * foci et foci_lux in communis.umbrator) */
 #define STATUA_PICTRIX_FOCI                VIII
+#define STATUA_PICTRIX_FOCI_MAXIMI         XXXII
 
 /* FOCUS: ignis aut lucerna in mundo */
 nomen structura {
@@ -468,9 +471,14 @@ nomen structura {
     /* FOCI: ignes et lucernae prope locum. Cum quadrato
      * distantiae cadunt et ad radium suum evanescunt. In via lucis
      * sola. Numerus ZEPHYRUS (ordinarius): nulli, pictura eadem;
-     * supra STATUA_PICTRIX_FOCI ceteri praetereuntur */
-    StatuaPictrixFocus foci[STATUA_PICTRIX_FOCI];
+     * supra STATUA_PICTRIX_FOCI_MAXIMI ceteri praetereuntur */
+    StatuaPictrixFocus foci[STATUA_PICTRIX_FOCI_MAXIMI];
     i32 foci_numerus;
+    /* FOCI DENSI: focus quisque cum semidiametro umbram iacit, non
+     * primi IV soli: nemo umbram suam perdit quia ordo mutatur. Atlas
+     * maior est (circa CVIII MB): locis clausis, ubi lucernae multae
+     * sunt. Si qualitas umbras focorum negat, nullus umbram iacit */
+    b32 foci_densi;
     /* LUX RESULTANS (vis ZEPHYRA, ordinaria: nulla, pictura eadem):
      * quod parietes et res reddunt, in reticulo explorantium intra
      * locum clausum. Luci caeli additur; qui eam dat caelum et humum

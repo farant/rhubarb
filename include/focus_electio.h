@@ -38,7 +38,7 @@ enumeratio {
  * focus_eligere
  *
  * @locus: xyz mundi quem lusor spectat (persona, non oculus)
- * @maximum: quot; supra STATUA_PICTRIX_FOCI cogitur
+ * @maximum: quot; supra STATUA_PICTRIX_FOCI_MAXIMI cogitur
  * @electi: exitus, maximum loci
  * @indices: unde quisque venerit; NIHIL licet
  *

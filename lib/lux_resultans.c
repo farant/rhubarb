@@ -536,8 +536,6 @@ lux_resultantem_currere (
       constans LuxColores* colores)
 {
          Truncus  t;
-             f32* foci[LUX_MEMORIAE_FOCI];
-             f32* luces[LUX_MEMORIAE_FOCI];
     constans i32* n;
              i32  k;
              b32  bene = VERUM;
@@ -546,28 +544,13 @@ lux_resultantem_currere (
     {
         redde FALSUM;
     }
-    t                = r->truncus;
-    foci[ZEPHYRUM]   = t.focus_a;
-    foci[I]          = t.focus_b;
-    foci[II]         = t.focus_c;
-    foci[III]        = t.focus_d;
-    foci[IV]         = t.focus_e;
-    foci[V]          = t.focus_f;
-    foci[VI]         = t.focus_g;
-    foci[VII]        = t.focus_h;
-    luces[ZEPHYRUM]  = t.lux_a;
-    luces[I]         = t.lux_b;
-    luces[II]        = t.lux_c;
-    luces[III]       = t.lux_d;
-    luces[IV]        = t.lux_e;
-    luces[V]         = t.lux_f;
-    luces[VI]        = t.lux_g;
-    luces[VII]       = t.lux_h;
-    per (k = ZEPHYRUM; k < petitio->focorum && k < LUX_MEMORIAE_FOCI;
+    t = r->truncus;
+    per (k = ZEPHYRUM; k < petitio->focorum && k < LUX_PETITIONIS_FOCI;
          k++)
     {
-        _tria(foci[k], petitio->foci[k].locus, petitio->foci[k].radius);
-        _tria(luces[k], colores->foci[k], 0.0f);
+        _tria(t.foci[k], petitio->foci[k].locus,
+            petitio->foci[k].radius);
+        _tria(t.luces[k], colores->foci[k], 0.0f);
     }
     t.cellae_numeri[III] = (f32)k;
     _tria(t.ad_solem, petitio->ad_solem, 0.0f);

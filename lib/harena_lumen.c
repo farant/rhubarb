@@ -24,6 +24,9 @@
 #define STATUAE        512u      /* potentia II */
 #define CANDIDATI      96
 #define CONIUNCTI      0.8f      /* fontes propiores unus sunt */
+#define PROCUL         20.0f     /* fontes a persona */
+#define ORA            3.0f
+#define CONSPECTUS     13.0f
 #define LUX_SUMMA      6.5f
 #define FLAMMA         0.12f
 #define INITIUM_CURSUS IV        /* lux nova statim plena */
@@ -54,8 +57,8 @@ nomen structura {
 
 structura HarenaLumen {
                  Piscina* propria;
-               Opifices* opifices;
-                Pictrix* pictrix;
+                Opifices* opifices;
+                 Pictrix* pictrix;
                 Opifices* nostri;
             LuxResultans* machina;
          OpificisTessera  opus;
@@ -73,6 +76,9 @@ structura HarenaLumen {
                      b32  accensum;
                      f32  claritas;
      HarenaLuminisNumeri  numeri;
+      StatuaPictrixFocus  priores[CANDIDATI];     /* quadri prioris */
+                     b32  priores_integri[CANDIDATI];
+                     i32  priorum;
 };
 
 
@@ -455,6 +461,7 @@ _colligere (
             StatuaPictrixFocus f;
                            f32 x;
                            f32 z;
+                           f32 via;
 
             si (!statua_lucens_focus(&s->fontes[j], &q[k], &f))
             {
@@ -462,9 +469,15 @@ _colligere (
             }
             x = f.locus[ZEPHYRUM] - locus[ZEPHYRUM];
             z = f.locus[II] - locus[II];
-            si (x * x + z * z > 400.0f)
+            si (x * x + z * z > PROCUL * PROCUL)
             {
                 perge;
+            }
+            /* procul, extra picturam, leniter accenditur */
+            via = (PROCUL - (f32)sqrt((f64)(x * x + z * z))) / ORA;
+            per (i = ZEPHYRUM; i < III && via < 1.0f; i++)
+            {
+                f.lux[i] *= via;
             }
             l->numeri.fontes++;
             per (i = ZEPHYRUM; i < n; i++)
@@ -506,6 +519,53 @@ _colligere (
     redde n;
 }
 
+/* lucerna in conspectu quae integra lucebat et iam non, aut contra:
+ * quod videtur ut umbrae salientes. ZEPHYRUM esse debet */
+interior vacuum
+_mutationes_numerare (
+                     HarenaLumen* l,
+     constans StatuaPictrixFocus* candidati,
+                             i32  numerus,
+     constans StatuaPictrixFocus* electi,
+                    constans i32* indices,
+                             i32  electorum,
+                    constans f32* locus)
+{
+    b32 integri[CANDIDATI];
+    i32 k;
+    i32 j;
+
+    memset(integri, ZEPHYRUM, magnitudo(integri));
+    per (k = ZEPHYRUM; k < electorum; k++)
+    {
+        integri[indices[k]] = electi[k].lux[I]
+            >= candidati[indices[k]].lux[I];
+    }
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        f32 x = candidati[k].locus[ZEPHYRUM] - locus[ZEPHYRUM];
+        f32 z = candidati[k].locus[II] - locus[II];
+
+        si (x * x + z * z >= CONSPECTUS * CONSPECTUS)
+        {
+            perge;
+        }
+        per (j = ZEPHYRUM; j < l->priorum; j++)
+        {
+            si (memcmp(l->priores[j].locus, candidati[k].locus,
+                magnitudo(candidati[k].locus)) == ZEPHYRUM)
+            {
+                l->numeri.mutationes += l->priores_integri[j]
+                    != integri[k] ? I : ZEPHYRUM;
+                frange;
+            }
+        }
+    }
+    memcpy(l->priores, candidati, numerus * magnitudo(*candidati));
+    memcpy(l->priores_integri, integri, magnitudo(integri));
+    l->priorum = numerus;
+}
+
 /* calida flamma est et micat; frigida (crystallus) quiescit. Focus
  * loco stat: umbrae rerum fixarum manent */
 interior vacuum
@@ -541,6 +601,8 @@ harena_lumen_accendere (
                  Locus praesens;
             LuxPetitio petitio;
             LuxColores colores;
+                   i32 indices[STATUA_PICTRIX_FOCI_MAXIMI];
+                   i32 numerus;
                    i32 k;
                    i32 cursus;
 
@@ -561,10 +623,13 @@ harena_lumen_accendere (
         _petere(l, pictura, h, &praesens);
         _curare(l);
     }
-    k = _colligere(l, index, locus, candidati);
-    lux->foci_numerus = focus_eligere(candidati, k, locus,
-        STATUA_PICTRIX_FOCI, lux->foci, NIHIL);
-    l->numeri.electi = lux->foci_numerus;
+    numerus = _colligere(l, index, locus, candidati);
+    lux->foci_numerus = focus_eligere(candidati, numerus, locus,
+        STATUA_PICTRIX_FOCI_MAXIMI, lux->foci, indices);
+    _mutationes_numerare(l, candidati, numerus, lux->foci, indices,
+        lux->foci_numerus, locus);
+    lux->foci_densi   = VERUM;
+    l->numeri.electi  = lux->foci_numerus;
     memset(&petitio, ZEPHYRUM, magnitudo(petitio));
     memset(&colores, ZEPHYRUM, magnitudo(colores));
     per (k = ZEPHYRUM; k < lux->foci_numerus; k++)

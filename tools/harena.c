@@ -259,6 +259,9 @@ HarenaInsidiarumPictura* insidiarum_pictura;
                     f32  recessus;       /* oculi, cum duo distant */
             Constitutio* tabula;
         ConstitutioActa* numeri;
+                    /* umbrae focorum omnium quadrorum */
+                    f64  facies_focorum;
+                    f64  trianguli_focorum;
                 Volumen* volumen;
      ConstitutioTabella  tabella;
          HarenaFenestra  fenestra;
@@ -2168,6 +2171,8 @@ _defectus_curare (
     {
         redde;
     }
+    cursus->facies_focorum     += (f64)n->facies_focorum;
+    cursus->trianguli_focorum  += (f64)n->trianguli_focorum;
     ambulator_defectus_quadrum(&cursus->defectus,
         (s64)fenestra_tempus_ms());
     _defectum_nuntiare(cursus, AMBULATOR_DEFECTUS_PICTIONES, "pieces",
@@ -3271,8 +3276,8 @@ _machinam_nuntiare (
     {
         constans PictrixOrdo* ordo  = statua_pictrix_ordo(
             cursus->fenestra.pro.sp);
-                 f64          summa = 0.0;
-                 i32          k;
+                 f64 summa = 0.0;
+                 i32 k;
 
         imprimere("harena: machina ms:");
         per (k = ZEPHYRUM; k < PICTRIX_HOROLOGIA; k++)
@@ -3502,9 +3507,11 @@ _ludere (
             cursus->lumen);
 
         imprimere("harena: lumen fontes %u electi %u cellae %u latus"
-            " %.2f explorantes %u structurae %u\n", n->fontes,
+            " %.2f explorantes %u structurae %u umbrae: facies %.0f"
+            " trianguli %.0f mutationes %u\n", n->fontes,
             n->electi, n->cellarum, (f64)n->cella, n->explorantium,
-            n->structurae);
+            n->structurae, cursus->facies_focorum,
+            cursus->trianguli_focorum, n->mutationes);
         harena_lumen_destruere(cursus->lumen);
         opifices_destruere(cursus->opifices);
     }

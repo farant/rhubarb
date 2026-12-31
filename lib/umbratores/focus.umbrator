@@ -2,8 +2,8 @@
  * umbris. Cum quadrato distantiae cadit et ad radium foci leniter
  * evanescit; facies paulum aversa adhuc aliquid accipit (flamma
  * punctum non est). Post communis.umbrator includitur
- * (lucidus.umbrator, simplex.umbrator). Lingua series non habet:
- * foci singuli nominantur. */
+ * (lucidus.umbrator, simplex.umbrator). Octo primi seorsum
+ * circumeuntur: pictura solita plures non habet. */
 
 f3 focus_attingit (f4 focus, f4 lux_foci, f3 locus, f3 n)
 {
@@ -18,29 +18,27 @@ f3 focus_attingit (f4 focus, f4 lux_foci, f3 locus, f3 n)
 
 f3 foci_attingunt (f3 locus, f3 n)
 {
-    f3 summa = f3(0.0, 0.0, 0.0);
+    f3  summa = f3(0.0, 0.0, 0.0);
+    i32 i;
 
-    si (quadrum.foci_modus.x > 0.5)
+    per (i = 0; i < 8; i++)
     {
-        summa += focus_attingit(quadrum.focus_a,
-            quadrum.foci_lux_a, locus, n);
-        summa += focus_attingit(quadrum.focus_b,
-            quadrum.foci_lux_b, locus, n);
-        summa += focus_attingit(quadrum.focus_c,
-            quadrum.foci_lux_c, locus, n);
-        summa += focus_attingit(quadrum.focus_d,
-            quadrum.foci_lux_d, locus, n);
+        si (f32(i) < quadrum.foci_modus.x)
+        {
+            summa += focus_attingit(quadrum.foci[i],
+                quadrum.foci_lux[i], locus, n);
+        }
     }
-    si (quadrum.foci_modus.x > 4.5)
+    si (quadrum.foci_modus.x > 8.5)
     {
-        summa += focus_attingit(quadrum.focus_e,
-            quadrum.foci_lux_e, locus, n);
-        summa += focus_attingit(quadrum.focus_f,
-            quadrum.foci_lux_f, locus, n);
-        summa += focus_attingit(quadrum.focus_g,
-            quadrum.foci_lux_g, locus, n);
-        summa += focus_attingit(quadrum.focus_h,
-            quadrum.foci_lux_h, locus, n);
+        per (i = 8; i < 32; i++)
+        {
+            si (f32(i) < quadrum.foci_modus.x)
+            {
+                summa += focus_attingit(quadrum.foci[i],
+                    quadrum.foci_lux[i], locus, n);
+            }
+        }
     }
     redde summa;
 }

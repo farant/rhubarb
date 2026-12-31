@@ -114,6 +114,11 @@ nomen enumeratio {
     UMBRATOR_CULPA_ACCESSUS,
     UMBRATOR_CULPA_MEMBRUM_IGNOTUM,
     UMBRATOR_CULPA_PERMUTATIO,
+    UMBRATOR_CULPA_SERIES_LONGITUDO,
+    UMBRATOR_CULPA_SERIES_LOCUS,
+    UMBRATOR_CULPA_INDICATIO,
+    UMBRATOR_CULPA_INDEX_TYPUS,
+    UMBRATOR_CULPA_INDEX_EXTRA,
 
     /* vocationes */
     UMBRATOR_CULPA_VOCATIO_NON_NOMINIS,
@@ -169,6 +174,8 @@ nomen structura {
                    chorda  titulus;
                       i32  typus;
                       i32  sensus;    /* UmbratorSensus */
+                      i32  series;    /* elementa; ZEPHYRUM: series
+                                       * non est. Typus elementi est */
     constans MateriaNodus* nodus;
 } UmbratorMembrum;
 

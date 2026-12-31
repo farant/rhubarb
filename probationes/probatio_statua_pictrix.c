@@ -3848,6 +3848,7 @@ _sectio_foci (
       StatuaPictrixNumeri  numeri;
                       i32  acuta;
                       i32  mollis;
+                      i32  k;
 
     si (!_scaenam(c, &s, C))
     {
@@ -3858,19 +3859,19 @@ _sectio_foci (
     CREDO_NECESSE(statua_finire(tegmen, c->piscina));
     CREDO_VERUM(statua_pictrix_parare(s.sp, humus));
     CREDO_VERUM(statua_pictrix_parare(s.sp, tegmen));
-    locationes[ZEPHYRUM]  = _supinum(4.0f, 0.0f, 0.0f);
-    locationes[I]         = _supinum(0.5f, 0.0f, 1.0f);
-    statuae[ZEPHYRUM]     = humus;
-    statuae[I]            = tegmen;
-    l              = _locatas(c, statuae, locationes, II, VERUM);
-    o              = _oculus(0.0f, 6.0f, 0.0f, 0.0f, 90.0f);
-    o.illuminatum  = VERUM;
-    o.lux          = stereometria_vector(0.0f, 1.0f, 0.0f);
-    lux            = _lux_nulla();
-    lux.foci_numerus                = I;
-    lux.foci[ZEPHYRUM].locus[ZEPHYRUM]  = 2.0f;
-    lux.foci[ZEPHYRUM].locus[I]     = 2.0f;
-    lux.foci[ZEPHYRUM].radius       = 14.0f;
+    locationes[ZEPHYRUM] = _supinum(4.0f, 0.0f, 0.0f);
+    locationes[I] = _supinum(0.5f, 0.0f, 1.0f);
+    statuae[ZEPHYRUM] = humus;
+    statuae[I] = tegmen;
+    l = _locatas(c, statuae, locationes, II, VERUM);
+    o = _oculus(0.0f, 6.0f, 0.0f, 0.0f, 90.0f);
+    o.illuminatum = VERUM;
+    o.lux = stereometria_vector(0.0f, 1.0f, 0.0f);
+    lux = _lux_nulla();
+    lux.foci_numerus = I;
+    lux.foci[ZEPHYRUM].locus[ZEPHYRUM] = 2.0f;
+    lux.foci[ZEPHYRUM].locus[I] = 2.0f;
+    lux.foci[ZEPHYRUM].radius = 14.0f;
     _tria(lux.foci[ZEPHYRUM].lux, 6.0f);
 
     CREDO_GRADUS("lucerna sine umbra (semidiametrum 0): post tegmen"
@@ -3902,16 +3903,16 @@ _sectio_foci (
     lux.foci[ZEPHYRUM].lux[ZEPHYRUM] = 6.0f;
 
     CREDO_GRADUS("res mota: facies eius solae, umbra cum ea it");
-    locationes[I] = _supinum(0.5f, 0.0f, 1.0f);
-    locationes[I].e[XIV] = 5.0f;
-    l = _locatas(c, statuae, locationes, II, VERUM);
+    locationes[I]         = _supinum(0.5f, 0.0f, 1.0f);
+    locationes[I].e[XIV]  = 5.0f;
+    l                     = _locatas(c, statuae, locationes, II, VERUM);
     CREDO_NECESSE(_lucem_pingere(&s, l, II, &o, &lux, &numeri));
     imprimere("    facies iterum pictae %u\n", numeri.facies_focorum);
     CREDO_MAIOR_I32(numeri.facies_focorum, ZEPHYRUM);
     CREDO_MINOR_I32(numeri.facies_focorum, V);
     CREDO_AEQUALIS_I32(_octetus(&s, LII, XLVIII), lucet);
-    locationes[I] = _supinum(0.5f, 0.0f, 1.0f);
-    l = _locatas(c, statuae, locationes, II, VERUM);
+    locationes[I]  = _supinum(0.5f, 0.0f, 1.0f);
+    l              = _locatas(c, statuae, locationes, II, VERUM);
     CREDO_NECESSE(_lucem_pingere(&s, l, II, &o, &lux, &numeri));
     CREDO_VERUM(_octetus(&s, LII, XLVIII) <= I);
 
@@ -3932,9 +3933,40 @@ _sectio_foci (
     imprimere("    ora acuta %u, mollis %u pixela\n", acuta, mollis);
     CREDO_MAIOR_I32(mollis, acuta);
 
+    CREDO_GRADUS("foci densi: vicesimus quoque umbram iacit, et ordo"
+        " mutatus nihil iterum pingit");
+    lux.foci[ZEPHYRUM].semidiametrum  = 0.02f;
+    lux.foci_densi                    = VERUM;
+    lux.foci_numerus                  = XX;
+    lux.foci[XIX]                     = lux.foci[ZEPHYRUM];
+    per (k = ZEPHYRUM; k < XIX; k++)
+    {
+        lux.foci[k]                  = lux.foci[XIX];
+        lux.foci[k].locus[ZEPHYRUM]  = 200.0f + (f32)k;
+        lux.foci[k].radius           = 1.0f;
+    }
+    CREDO_NECESSE(_lucem_pingere(&s, l, II, &o, &lux, &numeri));
+    CREDO_AEQUALIS_I32(numeri.focorum, XX);
+    CREDO_VERUM(_octetus(&s, LII, XLVIII) <= I);
+    CREDO_VERUM(_prope(_octetus(&s, CI, XLVIII), sub_lucerna));
+    lux.foci[III]                  = lux.foci[XIX];
+    lux.foci[XIX]                  = lux.foci[ZEPHYRUM];
+    lux.foci[XIX].locus[ZEPHYRUM]  = 203.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, II, &o, &lux, &numeri));
+    CREDO_AEQUALIS_I32(numeri.facies_focorum, ZEPHYRUM);
+    CREDO_VERUM(_octetus(&s, LII, XLVIII) <= I);
+
+    CREDO_GRADUS("densi abeunt: atlas prior redit");
+    lux.foci[ZEPHYRUM]  = lux.foci[III];
+    lux.foci_densi      = FALSUM;
+    lux.foci_numerus    = I;
+    CREDO_NECESSE(_lucem_pingere(&s, l, II, &o, &lux, &numeri));
+    CREDO_AEQUALIS_I32(numeri.focorum, I);
+    CREDO_VERUM(_octetus(&s, LII, XLVIII) <= I);
+
     CREDO_GRADUS("qualitas foci=0: nulla umbra, pictura prior");
-    qualitas = statua_pictrix_qualitas_ordinaria();
-    qualitas.focorum_umbrae = ZEPHYRUM;
+    qualitas                 = statua_pictrix_qualitas_ordinaria();
+    qualitas.focorum_umbrae  = ZEPHYRUM;
     statua_pictrix_qualitatem_ponere(s.sp, &qualitas);
     CREDO_NECESSE(_lucem_pingere(&s, l, II, &o, &lux, NIHIL));
     CREDO_AEQUALIS_I32(_octetus(&s, LII, XLVIII), lucet);

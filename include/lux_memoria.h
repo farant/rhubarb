@@ -32,7 +32,8 @@
 #include "lux_cellae.h"
 #include "piscina.h"
 
-#define LUX_MEMORIAE_FOCI       VIII
+#define LUX_MEMORIAE_FOCI       VIII     /* quos memoria capit */
+#define LUX_PETITIONIS_FOCI     XXXII    /* quos lux_resultans capit */
 #define LUX_PONDUS_SOLIDI       0.02f
 #define LUX_MEMORIAE_NUMERI     XII      /* f32 per explorantem */
 
@@ -48,7 +49,7 @@ nomen structura {
 } LuxFocus;
 
 nomen structura {
-    LuxFocus foci[LUX_MEMORIAE_FOCI];
+    LuxFocus foci[LUX_PETITIONIS_FOCI];
          i32 focorum;
          f32 ad_solem[III];     /* longitudinis unius; nullus: sine sole */
          i32 repercussiones;    /* ZEPHYRUM: III */
@@ -56,7 +57,7 @@ nomen structura {
 
 /* color praesens cuiusque fontis */
 nomen structura {
-    f32 foci[LUX_MEMORIAE_FOCI][III];
+    f32 foci[LUX_PETITIONIS_FOCI][III];
     f32 sol[III];
     f32 caelum[III];
 } LuxColores;

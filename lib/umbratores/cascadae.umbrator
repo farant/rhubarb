@@ -25,22 +25,8 @@ truncus Cascada : propria {
     f4 ad_solem;
     f4 sol;
     f4 caelum;
-    f4 focus_a;          /* xyz mundi, w radius */
-    f4 focus_b;
-    f4 focus_c;
-    f4 focus_d;
-    f4 focus_e;
-    f4 focus_f;
-    f4 focus_g;
-    f4 focus_h;
-    f4 lux_a;
-    f4 lux_b;
-    f4 lux_c;
-    f4 lux_d;
-    f4 lux_e;
-    f4 lux_f;
-    f4 lux_g;
-    f4 lux_h;
+    f4 foci[32];         /* xyz mundi, w radius */
+    f4 luces[32];
 }
 
 f4 cella (f3 q)

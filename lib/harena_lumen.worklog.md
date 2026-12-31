@@ -44,3 +44,30 @@ A second long frame (about 90 ms, once per run, only at 1920x1080 on the
 Alienware) belongs to the hidden test window: it starts a frame every 4 ms
 while the card needs 6 to 7, so frames pile up until the driver waits for all
 of them. With 15 ms between frames the longest is the first one (32 ms).
+
+## 2026-12-30 (evening): every lamp in view keeps light and shadow
+
+Fran played it: shadows and light "flicker" while walking. Cause, measured
+over 15 s in four rooms: `focus_eligere` ranked lamps by distance from the
+player each frame; only the first 4 got a shadow and the first 8 any light.
+Lamps within 9 units lost or gained their shadow 85 to 145 times.
+
+Now `StatuaPictrixLux.foci_densi` (dungeon only): 32 lamps, all with shadow,
+atlas 4608 x 6144 (12 faces x 16 rows, 384 pixels a face, about 108 MB).
+Other users keep 8 / 4 / 512. A room has 20 to 30 lamps within 20 units, so
+nothing in view competes for a place; lamps fade in between 20 and 17 units,
+outside the picture. `HarenaLuminisNumeri.mutationes` counts lamps within
+13 units that change state; bin/harena prints it at the end, and it must be 0
+(it is, in all four rooms over 900 frames). Same rule without a graphics card:
+section `ambulatio` of probatio_focus_electio.
+
+What made it affordable (Mac mini, 1600x900, hall: 28 -> 8 ms a frame):
+- each cube face draws only what touches its own pyramid
+  (`_faciem_dividere`); before, every face drew everything near any lamp
+  (13 -> 1.3 ms);
+- faces that only went stale because something moved are redrawn at most 12 a
+  frame, in turn (`FOCI_MOROSAE`), so a far moving shadow can lag a frame or
+  two; a new lamp's faces are always drawn at once;
+- 6 + 10 shadow samples a lamp instead of 10 + 16 (scene 10.5 -> 8.3 ms), and
+  a pixel that is fully covered stops after the first 6. A sample count that
+  depends on brightness was slower: the loop is no longer unrolled.

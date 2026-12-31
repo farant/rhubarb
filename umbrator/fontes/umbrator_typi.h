@@ -11,6 +11,8 @@
  *               implicita)
  *   SEDES + k   nomen sedis trunci (quadrum, transitus, materia,
  *               propria): valor non est, ante '.' solum licet
+ *   SERIES_x    series elementorum x in trunco: valor non est, ante
+ *               '[index]' solum licet; index i32
  *   STRUCTURA+k structura k-esima unitatis
  *
  * INSITAE: ordo unus per functionem - nomen, formae parametrorum,
@@ -42,12 +44,16 @@ nomen enumeratio {
     UMBRATOR_TYPUS_CAPTOR,
     UMBRATOR_TYPUS_LITTERA,
     UMBRATOR_TYPUS_SEDES,              /* + index sedis (0..3) */
+    UMBRATOR_TYPUS_SERIES_F4 = XX,     /* series trunci: ante '[' solum */
+    UMBRATOR_TYPUS_SERIES_M4,
     UMBRATOR_TYPUS_STRUCTURA = XXXII   /* + index structurae */
 } UmbratorTypus;
 
 #define UMBRATOR_SEDES_NUMERUS IV   /* quadrum transitus materia
                                      * propria (regula IV picturae) */
 #define UMBRATOR_RES_MAXIMAE   VIII   /* = PICTRIX_TEXTURAE_MAXIMAE */
+
+#define UMBRATOR_SERIES_MAXIMA 256u   /* elementa seriei trunci */
 
 /* formae parametri et fructus functionis insitae */
 nomen enumeratio {

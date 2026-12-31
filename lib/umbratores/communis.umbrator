@@ -58,28 +58,14 @@ truncus Quadrum : quadrum {
                          * materiae PERFORABILES intra id non
                          * pinguntur neque umbram iaciunt */
     f4 foci_modus;      /* FOCI (ignes, lucernae): x numerus eorum
-                         * (0: nulli, pictura eadem). Octo loci
+                         * (0: nulli, pictura eadem). Loci
                          * sequuntur: xyz in spatio OCULI, w radius
                          * ultra quem focus nihil illuminat; deinde
-                         * octo luces: rgb ad unitatem fere unam,
+                         * luces: rgb ad unitatem fere unam,
                          * w umbra (vide foci_umbrosi.umbrator);
                          * yzw modi: atlas umbrarum focorum */
-    f4 focus_a;
-    f4 focus_b;
-    f4 focus_c;
-    f4 focus_d;
-    f4 focus_e;
-    f4 focus_f;
-    f4 focus_g;
-    f4 focus_h;
-    f4 foci_lux_a;
-    f4 foci_lux_b;
-    f4 foci_lux_c;
-    f4 foci_lux_d;
-    f4 foci_lux_e;
-    f4 foci_lux_f;
-    f4 foci_lux_g;
-    f4 foci_lux_h;
+    f4 foci[32];
+    f4 foci_lux[32];
     f4 mundi_y;         /* y mundi puncti (ut mundi_x) */
     f4 resultus_origo;  /* LUX RESULTANS: xyz mundi explorantis primi,
                          * w spatium inter explorantes */
