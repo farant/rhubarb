@@ -1506,10 +1506,13 @@ hic_manens constans f32 COLOR_UMORIS[TERRENUM_UMOR_GENERA][IV] = {
     { 62.0f, 96.0f, 40.0f, 0.0f },
     { 128.0f, 134.0f, 140.0f, 0.75f },
     { 118.0f, 124.0f, 130.0f, 0.75f },
-    { 118.0f, 146.0f, 160.0f, 0.90f },
+    { 44.0f, 58.0f, 60.0f, 0.95f },
     { 104.0f, 146.0f, 66.0f, 0.10f },
     { 62.0f, 108.0f, 54.0f, 0.10f },
-    { 46.0f, 84.0f, 46.0f, 0.10f }
+    { 46.0f, 84.0f, 46.0f, 0.10f },
+    { 104.0f, 116.0f, 120.0f, 0.95f },
+    { 100.0f, 112.0f, 116.0f, 0.95f },
+    { 70.0f, 62.0f, 44.0f, 0.45f }
 };
 
 /* MUSCUS et AQUA (terrenum_umor.h) in statuam rupis. Mador materiam
@@ -1539,9 +1542,15 @@ _umorem_vestire (
                                 b32 madet = genus
                                     == TERRENUM_UMOR_MADOR_LAMINAE
                                     || genus
-                                    == TERRENUM_UMOR_MADOR_FRACTURAE;
+                                    == TERRENUM_UMOR_MADOR_FRACTURAE
+                                    || genus
+                                    == TERRENUM_UMOR_FILUM_LAMINAE
+                                    || genus
+                                    == TERRENUM_UMOR_FILUM_FRACTURAE;
                                  i8 petra = genus
                                      == TERRENUM_UMOR_MADOR_LAMINAE
+                                     || genus
+                                     == TERRENUM_UMOR_FILUM_LAMINAE
                                      ? TERRENUM_MOLES_LAMINA
                                      : TERRENUM_MOLES_FRACTURA;
                                 f32 coordinatae[VI];

@@ -34,3 +34,18 @@ _umorem_vestire did not need a second path.
   dry. All other faces are cut as before.
 - The suite's `tremor` section shakes a slab top by 0.02 and expects the
   same wet area. The old code fails it.
+
+## 2026-12-31 - spring water no longer light blue
+
+- The light-blue strips on schist cliffs were the springs: one opaque
+  bright colour on the thread and on the pool. Thin water has no colour
+  of its own, it makes the rock dark and shiny. The thread now repeats
+  the rock's own material, darker and glossier than the wet streak
+  around it (FILUM_LAMINAE, FILUM_FRACTURAE).
+- The pool lay 0.05 above the ground at every corner, so on a slope the
+  water sloped too, with a hard edge. Now it is level, 0.10 above the
+  lowest point of its rim: rising ground cuts it and makes the bank. It
+  is dark, smaller, and sits in a ring of wet earth (LIMUS) that
+  follows the ground.
+- Grass still grows through the pool: grass is built by another job
+  that does not know the pools.

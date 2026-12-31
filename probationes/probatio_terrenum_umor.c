@@ -114,6 +114,8 @@ _sectio_umor (
                        f32 musci[II]  = { 0.0f, 0.0f };
                        f32 aquae[II]  = { 0.0f, 0.0f };
                        b32 prope      = VERUM;
+                       b32 librata    = VERUM;
+                       i32 lacunae    = ZEPHYRUM;
                        i32 semen;
                        i32 k;
 
@@ -133,6 +135,14 @@ _sectio_umor (
             TERRENUM_UMOR_MUSCUS_OBSCURUS);
         aquae[ZEPHYRUM] += _area(&u, TERRENUM_UMOR_MADOR_LAMINAE,
             TERRENUM_UMOR_AQUA);
+        lacunae += u.lacunae;
+        per (k = ZEPHYRUM; k < u.triangula; k++)
+        {
+            constans StereometriaVector* t = u.anguli + k * III;
+
+            librata = librata && (u.genera[k] != TERRENUM_UMOR_AQUA
+                || (t[ZEPHYRUM].y == t[I].y && t[I].y == t[II].y));
+        }
         CREDO_VERUM (terrenum_umorem_struere(&regio, &petrae, &humida,
             piscina, &iterum));
         CREDO_VERUM (u.triangula == iterum.triangula
@@ -161,6 +171,10 @@ _sectio_umor (
     CREDO_VERUM (musci[ZEPHYRUM] > 2.0f * musci[I]);
     CREDO_VERUM (aquae[ZEPHYRUM] > 1.0f);
     CREDO_VERUM (aquae[I] == 0.0f);
+
+    CREDO_GRADUS("aqua lacunae librata est, etiam in clivo");
+    CREDO_VERUM (lacunae > ZEPHYRUM);
+    CREDO_VERUM (librata);
 
     CREDO_GRADUS("granitum nudum; argumenta prava");
     _murum_facere(&petrae, 1.0f, TERRENUM_MOLES_GRANITUM, piscina,
