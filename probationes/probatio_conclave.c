@@ -23,7 +23,7 @@
 /* quot loca ante res (mensam, furnum, lectum ...) persona ab ianua
  * attingere NON possit; ianua ipsa quoque numeratur */
 interior s32
-_inattingibilia (
+_non_attacta (
               Piscina* piscina,
     constans Conclave* c)
 {
@@ -152,7 +152,7 @@ _sectio_mensurae (
                 }
                 vitia   += conclave_iudicare(&q);
                 vitia   += memcmp(&q, &r, magnitudo(q)) ? I : ZEPHYRUM;
-                clausa  += _inattingibilia(piscina, &q);
+                clausa  += _non_attacta(piscina, &q);
                 numerus++;
                 piscina_vacare(piscina);
             }
@@ -212,7 +212,7 @@ _sectio_oppida (
                 perge;
             }
             vitia   += conclave_iudicare(&q);
-            clausa  += _inattingibilia(piscina, &q);
+            clausa  += _non_attacta(piscina, &q);
             /* furnus in latere eodem ac foris */
             alibi += (domus[k].petitio.furnus_x
                 > domus[k].petitio.ianua.x) == (q.latus > ZEPHYRUM)
