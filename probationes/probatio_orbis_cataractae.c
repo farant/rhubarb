@@ -100,6 +100,7 @@ _partem_conferre (
     f32 imum       = 1.0e9f;
     i32 k;
 
+    (vacuum)c;
     CREDO_NECESSE (s != NIHIL);
     per (k = ZEPHYRUM; k < s->verticum; k++)
     {
