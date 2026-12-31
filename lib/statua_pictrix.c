@@ -153,6 +153,8 @@ structura StatuaPictrix {
                  b32  puteus_apertus;   /* huius quadri */
                  b32  velum_adest;      /* item */
                  b32  solidis_utendum;
+                 b32  foramen_adest;    /* huius quadri */
+                 b32  herbae_tingunt;   /* item: colorant virides */
     PictrixApparatus  simplices[FACIES_NUMERUS];  /* cum primum
                                  * qualitas eos petit creantur */
      PictrixApparatus  umbrosi[FACIES_NUMERUS];
@@ -2393,7 +2395,10 @@ _pictionem_componere (
     alioquin si (   sp->solidis_utendum && c->apparatus == sp->lucidi
                  && propria->varia[0] <= 0.0f
                  && propria->color[3] >= 0.0f
+                 && !(sp->foramen_adest && (!materia
+                 || !materia->ubique || materia->longinqua))
                  && !(materia && (materia->horizontis
+                 || (materia->viridis && sp->herbae_tingunt)
                  || (materia->cedens && sp->velum_adest)
                  || materia->proiecta > 0.0f
                  || (materia->perforabilis && sp->puteus_apertus))))
@@ -4113,12 +4118,15 @@ statua_pictrix_scaenam_pingere (
         sp->herbis_foci = lux && lux->foci_densi
             && lux->foci_numerus > ZEPHYRUM && sp->pictrix
             && _herbas_focorum_parare(sp);
-        sp->solidis_utendum = lux && lux->foci_densi
+        sp->foramen_adest    = lux
+            && lux->foramen[II] > lux->foramen[ZEPHYRUM];
+        sp->herbae_tingunt   = lux && lux->herbae_vis > 0.0f;
+        sp->solidis_utendum  = lux && lux->foci_densi
             && lux->foci_numerus > ZEPHYRUM
-            && lux->foramen[II] <= lux->foramen[ZEPHYRUM]
-            /* umbrator antri partes terrae et caeli non habet */
+            /* umbrator antri partes terrae et caeli non habet:
+             * foramen et color herbae per materiam iudicantur
+             * (_pictionem_componere), nix et umor omnia tangunt */
             && lux->nix <= 0.0f && lux->umor <= 0.0f
-            && lux->herbae_vis <= 0.0f
             && sp->pictrix && _solidos_parare(sp);
     }
     si (   !_argumenta_valent(sp, locatae, numerus, oculus, latitudo,
