@@ -364,8 +364,11 @@ harena_scriptura_carrus (
 {
                        i32  color = RGB(CCLV, CCXX, CXX);
                  character  textus[C];
+                       f32  x       = carrus->corpora[ZEPHYRUM].x;
     constans HarenaSemitae* semitae = harena_carrus_semitae(
-        &carrus->campus, carrus->corpora[ZEPHYRUM].x);
+        &carrus->campus, x);
+    constans HarenaSemitarumPars* pars = semitae
+        ? harena_semitarum_pars(semitae, x) : NIHIL;
 
     sprintf(textus, "Floor %d", carrus->profunditas);
     tabula_pixelorum_pingere_chordam(s->tabula,
@@ -386,15 +389,26 @@ harena_scriptura_carrus (
         harena_scriptura_linea(s, L, VERUM, RGB(CCXL, C, C),
             "Your friend comes back at the next lantern");
     }
-    alioquin si (   semitae && carrus->corpora[ZEPHYRUM].x
-                 < semitae->ordines[ZEPHYRUM].x)
+    alioquin si (semitae && x < semitae->ordines[ZEPHYRUM].x)
     {
         harena_scriptura_linea(s, CL, VERUM, color,
             "Left and right change rails");
         harena_scriptura_linea(s, CLXI, VERUM, color,
             "Jump the rocks, hold down to duck, dodge the wagons");
     }
-    alioquin si (adventus < MONITI_GRADUS)
+    alioquin si (   pars && pars->genus == HARENA_SEMITAE_FRACTAE
+                 && x < pars->x_agendi)
+    {
+        harena_scriptura_linea(s, CLXI, VERUM, color,
+            "Broken tracks ahead: stay on the ones that go on");
+    }
+    alioquin si (   pars && pars->genus == HARENA_SEMITAE_DIVISAE
+                 && x < pars->x_agendi)
+    {
+        harena_scriptura_linea(s, CLXI, VERUM, color,
+            "Pick your way: more acorns, more trouble");
+    }
+    alioquin si (adventus < MONITI_GRADUS && !semitae)
     {
         harena_scriptura_linea(s, CL, VERUM, color,
             "Jump the gaps and the rocks");
