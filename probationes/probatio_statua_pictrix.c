@@ -2198,6 +2198,112 @@ _sectio_tabulae (
     _scaenam_claudere(&s);
 }
 
+/* COLOR E LONGINQUO LENIS: tessellae albae et nigrae, quarum plures in
+ * pixelum cadunt. Pixela proxima inter album et nigrum vacillant;
+ * leniter lecta grisea sunt. Prope pictura eadem */
+#define TESSELLARUM CCLVI
+
+interior i32
+_varietas (
+    constans Scaena* s)
+{
+    i32 minimus  = CCLVI;
+    i32 maximus  = ZEPHYRUM;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < XVI; k++)
+    {
+        i32 v = _octetus(s, LATA / II - VIII + k, ALTA / II + k % V);
+
+        minimus = v < minimus ? v : minimus;
+        maximus = v > maximus ? v : maximus;
+    }
+    redde maximus - minimus;
+}
+
+interior vacuum
+_sectio_procul (
+    CredoContextus* c)
+{
+              Scaena  s;
+              Statua* q = _statuam_parare(c, I, Z_UNUM);
+       StatuaMateria* m = &q->materiae[ZEPHYRUM];
+        StatuaLocata* l;
+    StatuaPictrixLux  lux;
+        StatuaOculus  o;
+                  i8* pixela;
+                 i32* proxima;
+                 i32  cruda;
+                 i32  mixta;
+                 i32  k;
+
+    si (!_scaenam(c, &s, C))
+    {
+        _sine_corpore(c);
+        redde;
+    }
+    pixela = (i8*)_locus(c, TESSELLARUM * TESSELLARUM * IV);
+    per (k = ZEPHYRUM; k < TESSELLARUM * TESSELLARUM; k++)
+    {
+        b32 alba = ((k % TESSELLARUM + k / TESSELLARUM) & I)
+            != ZEPHYRUM;
+
+        memset(pixela + k * IV, alba ? 255 : ZEPHYRUM, III);
+        pixela[k * IV + III] = 255;
+    }
+    q->texturae    = (Imago*)_locus(c, magnitudo(Imago));
+    q->texturarum  = I;
+    q->texturae[ZEPHYRUM].latitudo  = TESSELLARUM;
+    q->texturae[ZEPHYRUM].altitudo  = TESSELLARUM;
+    q->texturae[ZEPHYRUM].pixela    = pixela;
+    m->textura    = ZEPHYRUM;
+    m->repetit_s  = VERUM;
+    m->repetit_t  = VERUM;
+    CREDO_NECESSE(statua_finire(q, c->piscina));
+    l              = _locatas(c, &q, NIHIL, I, FALSUM);
+    o              = _oculus(0.0f, 0.0f, 3.1f, 0.0f, 0.0f);
+    o.illuminatum  = VERUM;
+    o.lux          = stereometria_vector(0.0f, 0.0f, 1.0f);
+    lux            = _lux_nulla();
+    _tria(lux.sol, 0.8f);
+
+    CREDO_GRADUS("e longinquo: pixela proxima vacillant, lenia non");
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    cruda = _varietas(&s);
+    statua_pictrix_dimittere(s.sp, q);
+    m->procul_lenis = VERUM;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    mixta = _varietas(&s);
+    imprimere("    varietas cruda %u, lenis %u\n", cruda, mixta);
+    CREDO_VERUM(cruda > C);
+    CREDO_VERUM(mixta < XXX);
+
+    /* texellum pixela multa implet */
+    CREDO_GRADUS("prope: pictura eadem");
+    o              = _oculus(0.0f, 0.0f, 0.04f, 0.0f, 0.0f);
+    o.prope        = 0.005f;
+    o.illuminatum  = VERUM;
+    o.lux          = stereometria_vector(0.0f, 0.0f, 1.0f);
+    proxima = (i32*)_locus(c, LATA * ALTA * magnitudo(i32));
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    per (k = ZEPHYRUM; k < LATA * ALTA; k++)
+    {
+        proxima[k] = _octetus(&s, k % LATA, k / LATA);
+    }
+    CREDO_VERUM(_varietas(&s) > C);
+    m->procul_lenis = FALSUM;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    cruda = ZEPHYRUM;
+    per (k = ZEPHYRUM; k < LATA * ALTA; k++)
+    {
+        cruda += proxima[k] != _octetus(&s, k % LATA, k / LATA)
+            ? I : ZEPHYRUM;
+    }
+    CREDO_AEQUALIS_I32(cruda, ZEPHYRUM);
+    statua_pictrix_dimittere(s.sp, q);
+    _scaenam_claudere(&s);
+}
+
 /* caelum, transitus exstincti, metae monstratae */
 /* lineam mediam visus legit: quot transitus inter pixela obscura
  * (infra 'imum') et clara (supra 'summum') sunt, et utrum pixelum
@@ -5622,6 +5728,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "lucis", _sectio_lucis, NIHIL, NIHIL, NIHIL, NIHIL },
     { "materia", _sectio_materia, NIHIL, NIHIL, NIHIL, NIHIL },
     { "tabulae", _sectio_tabulae, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "procul", _sectio_procul, NIHIL, NIHIL, NIHIL, NIHIL },
     { "proiecta", _sectio_proiecta, NIHIL, NIHIL, NIHIL, NIHIL },
     { "nix", _sectio_nix, NIHIL, NIHIL, NIHIL, NIHIL },
     { "umor", _sectio_umor, NIHIL, NIHIL, NIHIL, NIHIL },

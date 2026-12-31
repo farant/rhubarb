@@ -2589,7 +2589,8 @@ _texturam_ponere (
 
     si (   m < ZEPHYRUM
         || !statua_structor_tabulam_normalium(s, m, f->normales, f->vis)
-        || !statua_structor_tabulam_physicam(s, m, f->physica, 1.0f))
+        || !statua_structor_tabulam_physicam(s, m, f->physica, 1.0f)
+        || !statua_structor_materia_procul_lenis(s, m, VERUM))
     {
         redde -I;
     }

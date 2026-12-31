@@ -1830,7 +1830,8 @@ _texturas_tenere (
         {
             si (   statua->materiae[m].tabula_normalium == k + I
                 || statua->materiae[m].tabula_physica   == k + I
-                || (   statua->materiae[m].proiecta > 0.0f
+                || (   (statua->materiae[m].proiecta > 0.0f
+                        || statua->materiae[m].procul_lenis)
                     && statua->materiae[m].textura == (s32)k))
             {
                 tabula = VERUM;
@@ -2408,6 +2409,23 @@ nomen structura {
     i32 observati;      /* indices statuarum observatarum */
 } Summa;
 
+/* latus maius texturae in texellis, ut in pictrice est: qualitas
+ * eam minuere potuit (_pixela_minuere) */
+interior f32
+_latus_texturae (
+    constans StatuaPictrix* sp,
+            constans Imago* imago)
+{
+    i32 latus = imago->latitudo > imago->altitudo ? imago->latitudo
+        : imago->altitudo;
+    i32 finis = sp->qualitas.texturae_latus;
+
+    per (; finis > ZEPHYRUM && latus > finis; latus /= II)
+    {
+    }
+    redde (f32)latus;
+}
+
 /* partes eiusdem clavis in pictionem unam */
 interior vacuum
 _pictionem_componere (
@@ -2490,6 +2508,13 @@ _pictionem_componere (
             ? PICTRIX_CAPTOR_LINEARIS_REPETENS
             : PICTRIX_CAPTOR_LINEARIS;
         pictio->captores[3] = pictio->captores[2];
+        /* color e longinquo lenis: latus texturae in texellis
+         * (mensura texturae ipsius, post minutionem) */
+        si (materia->procul_lenis && materia->textura >= ZEPHYRUM)
+        {
+            propria->tabulae[3] = _latus_texturae(sp,
+                &s->texturae[materia->textura]);
+        }
         /* materia proiecta: latus tegulae; umbrator tum per locum
          * in statua legit, semper repetens */
         si (materia->proiecta > 0.0f)

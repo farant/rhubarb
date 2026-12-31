@@ -226,6 +226,14 @@ statua_structor_materia_cedens (
                s32  materia,
                b32  cedens);
 
+/* color texturae e longinquo leniter legitur (StatuaMateria
+ * .procul_lenis). Redde: ut statua_structor_materia_ubique */
+b32
+statua_structor_materia_procul_lenis (
+    StatuaStructor* s,
+               s32  materia,
+               b32  lenis);
+
 /*
  * statua_structor_materia_ubique - res quae etiam extra terram
  * propinquam pingitur (StatuaMateria.ubique): aves procul visae.

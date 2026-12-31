@@ -105,7 +105,10 @@ truncus Propria : propria {
     f4 tabulae;         /* x vis tabulae normalium (0 = nulla),
                          * y obscuratio, z latus tegulae materiae
                          * proiectae (0 = non proiecta), w ratio
-                         * mixtionis mensurarum (0 = nulla) */
+                         * mixtionis mensurarum (0 = nulla). Si non
+                         * proiecta, w latus texturae coloris in
+                         * texellis quae e longinquo leniter
+                         * legitur (0 = semper pixelum proximum) */
     f4 tempestas;       /* x vis tempestatis materiae proiectae
                          * (0 = nulla): uv tum pondera sunt, x
                          * expositio, y stria; y: I materia NIVEM
@@ -365,4 +368,12 @@ f4 materia (Vertex v)
         excide;
     }
     redde c;
+}
+
+/* pondus lectionis lenis: 0 dum texellum pixelum implet, I ubi
+ * pixelum texellum unum aut plura tegit */
+f32 procul (f2 uv_x, f2 uv_y)
+{
+    redde satura(maximum(mensura(uv_x), mensura(uv_y))
+        * propria.tabulae.w * 2.0 - 1.0);
 }
