@@ -85,7 +85,8 @@ nomen structura {
                  s64 tempus;
 } ChartaVisus;
 
-/* FALSUM: machina aut fons litterarum negat; charta non patebit */
+/* FALSUM: machina aut fons litterarum negat; charta non patebit.
+ * @pictrix NIHIL: moderatio sola, nihil pingitur (probationes) */
 b32
 charta_visum_ligare (
            ChartaVisus* v,

@@ -20,7 +20,8 @@
 /* infra hanc magnitudinem medium schirmi nihil dicit: qui propius it ad
  * viatorem it */
 #define MAGNITUDO_TOTIUS   1.6f
-#define ROTULAE_GRADUS     40.0f
+#define ROTULAE_GRADUS     16.0f  /* rota: quisque gradus */
+#define ROTULAE_PRAECISAE  70.0f  /* tabella tactilis: pixela */
 #define STRATORUM          II
 
 nomen enumeratio {
@@ -109,7 +110,7 @@ charta_visum_ligare (
     v->petita    = 1.0f;
     v->medium_x  = 0.5f;
     v->medium_y  = 0.5f;
-    si (!piscina || !pictrix || !fons)
+    si (!piscina || (pictrix && !fons))
     {
         redde FALSUM;
     }
@@ -125,6 +126,12 @@ charta_visum_ligare (
             redde FALSUM;
         }
         memset(v->tesserae[s], ZEPHYRUM, n);
+    }
+    si (!pictrix)
+    {
+        v->ligatus = ligamina_initiare(&v->ligamina, LIGAMINA, LIGAMINUM,
+            ACTIONES);
+        redde v->ligatus;
     }
     v->pictrix  = pictrix;
     v->quadri   = piscina_generare_dynamicum("charta_visus.quadri",
@@ -471,7 +478,9 @@ charta_visus_eventum (
             v->per_moderamen  = FALSUM;
             v->ad_viatorem    = FALSUM;
             _petere(v, (f32)exp((f64)_in_finibus((f32)
-                e->datum.rotula.dy / ROTULAE_GRADUS, -3.0f, 3.0f)
+                e->datum.rotula.dy / (e->datum.rotula.genus
+                    == EVENTUS_ROTULA_PRAECISA ? ROTULAE_PRAECISAE
+                    : ROTULAE_GRADUS), -3.0f, 3.0f)
                 * 0.22), (f32)e->datum.rotula.x,
                 (f32)e->datum.rotula.y);
             frange;
@@ -650,6 +659,11 @@ _tesseras_curare (
 {
     s32 onus = ONERIS_TESSERAE;
     s32 s;
+
+    si (!v->pictrix)
+    {
+        redde;
+    }
 
     per (s = v->propinqua ? I : ZEPHYRUM; s >= ZEPHYRUM; s--)
     {
@@ -888,7 +902,7 @@ charta_visum_pingere (
 
     v->latitudo = latitudo;
     v->altitudo = altitudo;
-    si (!v->ligatus || v->apertio <= 0.0f || altitudo < LXIV)
+    si (!v->pictrix || !v->ligatus || v->apertio <= 0.0f || altitudo < LXIV)
     {
         redde;
     }
