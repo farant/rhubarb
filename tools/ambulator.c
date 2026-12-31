@@ -1824,7 +1824,7 @@ _notitiam_artium (
  * ==================================================== */
 
 /* FALSUM: castra in rota non offeruntur, cetera manent */
-#define CASTRA_IN_ROTA  VERUM
+#define CASTRA_IN_ROTA  FALSUM
 
 nomen enumeratio {
     IUSSUM_CASTRA = ZEPHYRUM,
