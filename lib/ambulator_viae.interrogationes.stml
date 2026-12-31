@@ -1,0 +1,19 @@
+<interrogationes unitas="ambulator_viae">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get the island with its roads?
+    <responsum symbolum="ambulator_vias_parare ambulator_vias_regioni_dare" via="tools/viae.c">ambulator_vias_parare
+      picks the places (towns, port, mines, pasture, crater, castles)
+      and computes the roads between them;
+      ambulator_vias_regioni_dare then puts them into the ground of the
+      region. In the walker the option -viae 1 does both.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="ubi">
+    <quaestio! (>where do I add a town to the road network?
+    <responsum symbolum="AmbulatorViae" via="lib/ambulator_viae.c">In the
+      table OPPIDA: the middle of the town, its size, and if known the
+      points where the cart road and the footpath leave it.</responsum>
+  </interrogatio>
+
+</interrogationes>
