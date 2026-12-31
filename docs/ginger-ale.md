@@ -217,7 +217,7 @@ Time, background work, and tools for testing a running game.
 
 | Module | What it is for | Start with |
 |---|---|---|
-| `opifices` | Runs work on background threads, with no shared memory. | `opifices_mittere(o, opus, &ingressus, octeti, memoria)` |
+| `opifices` | Runs work on background threads, with no shared memory. The threads run one step below the game, so a busy computer does not hold up a frame; while the game waits for them they run at normal level. This is set on Windows only: macOS does it by itself, and a lower class there gave no clear gain (numbers in lib/opifices.worklog.md). | `opifices_mittere(o, opus, &ingressus, octeti, memoria)` |
 | `stamen` | Threads and locks, the same on every system. Used by `opifices`. | `stamen_incipere(functio, ctx)` |
 | `auscultator` | A local port on which a running game can be asked things. | `auscultator_creare(via_portus)` |
 | `captura` | Saves pictures of a running game when asked or at set frames. | `captura_petitioni_respondere(&c, scriptor, ctx)` |

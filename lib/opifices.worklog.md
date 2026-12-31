@@ -51,3 +51,40 @@ step 5.
 Not done: ground chunks through the queue; boulder set at startup
 through the queue (4.7 s for 8 forms, on the main thread); Mac run of
 the sanitizer gate; nothing was measured while walking.
+
+## 2026-12-31 - workers one step below the caller
+
+Fran noticed dropped frames on the new island. The flight recorder put
+about half of the lost time on the frame timer: the game's thread was
+ready but woke 10-30 ms late, with 6.7 of 7 workers busy. All threads
+had the same priority. The land has cores minus one workers and each
+of the two castle queues one, so up to 9 workers share 8 logical
+processors with the game.
+
+Same turning flight, hidden window, 8 logical processors, two
+alternating rounds, frames over 25 ms in 45 s:
+
+    as before                               177   95
+    timer throttling opt-out                151   94
+    high resolution waitable timer          133  103
+    active wait for the last 2 ms            92  117
+    workers THREAD_PRIORITY_BELOW_NORMAL     33   28
+
+Only the priority stands outside the spread between the rounds. The
+timer variants were dropped.
+
+A queue raises its workers while its owner sleeps in
+opifices_exspectare or opifices_destruere: loading must not get slower
+when other programs are busy. An owner that only polls says so with
+opifices_summittere(o, FALSUM).
+
+Mac: nothing changed (stamen_posix.c answers FALSUM). A plain pthread
+already runs below the main thread there. Measured on an M2, hidden,
+two alternating rounds, frames over 25 ms, flight and run:
+
+    as it is (no class)         49 34    22 21
+    QOS_CLASS_UTILITY           34 21    18 15
+    QOS_CLASS_USER_INITIATED   100 86    45 16
+
+Utility overlaps with today and may move work to the efficiency cores,
+so ground could appear later; not taken. Linux: not measured.

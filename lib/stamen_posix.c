@@ -81,6 +81,23 @@ stamen_iungere (
     free(s);
 }
 
+b32
+stamen_summittere (
+     Stamen* s,
+        b32  summissum)
+{
+    (vacuum)s;
+    (vacuum)summissum;
+    redde FALSUM;
+}
+
+b32
+stamen_summissum (
+    vacuum)
+{
+    redde FALSUM;
+}
+
 memoriae_index
 stamen_currens (
     vacuum)
