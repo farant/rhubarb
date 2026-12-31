@@ -1,0 +1,18 @@
+<interrogationes unitas="incola_instrumenta">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I put a bucket in a villager's hand?
+    <responsum symbolum="incola_instrumenta_locare incola_instrumenta_creare">Create
+      the things once with incola_instrumenta_creare. Each frame, after
+      statua_positura, call incola_instrumenta_locare with the villager's
+      matrices, its place, the kind of work and the thing.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why are the things not part of the villager's own figure?
+    <responsum symbolum="IncolaInstrumenta">One bucket serves everybody, and a
+      villager can put it down and come back without it. Things that belong to a
+      costume, such as an umbrella, stay in the recipe (incola.h).</responsum>
+  </interrogatio>
+
+</interrogationes>

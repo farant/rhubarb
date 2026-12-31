@@ -1,7 +1,7 @@
 /* statua_pictrix_umbratores.h - GENERATUM, NE MANU EDITES
  *
  * Ab bin/umbrator ex fontibus linguae umbratorum:
- * planus umbrosus purgator lucidus antrum simplex herbosus caelum nebula aqua flumen vapor acies tonus.
+ * planus umbrosus purgator lucidus antrum simplex herbosus herba_focorum caelum nebula aqua flumen vapor acies tonus.
  */
 
 #ifndef STATUA_PICTRIX_UMBRATORES_H
@@ -34,6 +34,7 @@ nomen structura {
     f32 foraminis_lati_ora[IV];
     f32 horizontis_caligo[IV];
     f32 puteus[IV];
+    f32 velum[IV];
     f32 foci_modus[IV];
     f32 foci[32][IV];
     f32 foci_lux[32][IV];
@@ -147,6 +148,21 @@ externus constans character* constans UMBRATOR_SIMPLEX_METAL;
 #define UMBRATOR_HERBOSUS_CAPTORES 1
 externus constans character* constans UMBRATOR_HERBOSUS_HLSL;
 externus constans character* constans UMBRATOR_HERBOSUS_METAL;
+
+/* ---- herba_focorum ---- */
+
+/* sedes quadrum (b0): UmbratorCommunisQuadrum (supra) */
+
+/* sedes propria (b3): UmbratorCommunisPropria (supra) */
+
+#define UMBRATOR_HERBA_FOCORUM_VERTEX "vertices"
+#define UMBRATOR_HERBA_FOCORUM_PIXELUM "pixela"
+/* larvae: bitus k = sedes k, textura indicis k, captor indicis k */
+#define UMBRATOR_HERBA_FOCORUM_TRUNCI 9
+#define UMBRATOR_HERBA_FOCORUM_TEXTURAE 51
+#define UMBRATOR_HERBA_FOCORUM_CAPTORES 3
+externus constans character* constans UMBRATOR_HERBA_FOCORUM_HLSL;
+externus constans character* constans UMBRATOR_HERBA_FOCORUM_METAL;
 
 /* ---- caelum ---- */
 

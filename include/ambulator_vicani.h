@@ -7,6 +7,7 @@
  * USUS:
  *   ambulator_vicanos_parare(&v, piscina, &locus, munia, semen, XX);
  *   quoque quadro: ambulator_vicanos_gradui(&v, x, y, z, secundae);
+ *   post gradum personae: ambulator_vicanis_cedere(&v, solum, corpus);
  *   ambulator_vicanos_locare(&v, oculus, index);
  */
 #ifndef AMBULATOR_VICANI_H
@@ -17,6 +18,7 @@
 #include "latina.h"
 #include "incola_vita.h"
 #include "incola_vita_pictura.h"
+#include "mundus.h"
 #include "oppidum_locus.h"
 #include "oppidum_munia.h"
 #include "oppidum_rete.h"
@@ -29,13 +31,27 @@ nomen structura {
        IncolaVitaPictura* pictura;
 } AmbulatorVicani;
 
-/* rete oppidi in unitates mundi vertere. FALSUM: memoria deficit */
+/* rete oppidi in unitates mundi vertere. @munia: puteus et pistrinum
+ * in quibus laborent; NIHIL licet. FALSUM: memoria deficit */
 b32
 ambulator_vicorum_rete (
                   Piscina* piscina,
     constans OppidumLocus* locus,
      constans OppidumRete* oppidi,
+    constans OppidumMunia* munia,
                  VitaRete* rete);
+
+/* propius persona nemini venit; minus quam spatium quod vicani ipsi
+ * servant, ne umquam ab eis pellatur */
+#define AMBULATOR_VICANI_SPATIUM 0.62f
+
+/* PERSONA vicanum non transit: post gradum suum extra eum ponitur, ergo
+ * circa eum labitur. Ubi solum id vetat manet ubi est. VERUM: mota est */
+b32
+ambulator_vicanis_cedere (
+    constans AmbulatorVicani* v,
+        constans MundusSolum* solum,
+                MundusCorpus* corpus);
 
 /* @munia: loca quorum partes in stationibus stare possunt, aut NIHIL.
  * FALSUM: rete aut memoria deest; vicani nulli */

@@ -82,6 +82,9 @@ nomen structura {
                          * infra limen est exciditur */
     b32 emissiva;       /* lucem neglegit */
     b32 bilateralis;    /* tergum quoque pingitur */
+    b32 translucida;    /* tenuis (petalum): facies a sole aversa per
+                         * lucem transmissam fere ut adversa lucet
+                         * (via lucis sola); emissiva praevalet */
     b32 nivalis;        /* NIVEM accipit: cum scaena nivem habet
                          * (StatuaPictrixLux.nix) facies sursum
                          * spectantes albescunt. Structor omnibus
@@ -184,6 +187,10 @@ nomen structura {
      * caelo legibile maneat). Perforabilem vincit; cum longinqua aut
      * horizontis non iungitur. In via lucis sola */
     b32 ubique;
+    /* RES CEDENS (domus): pixela eius inter oculum et VELUM scaenae
+     * (StatuaPictrixLux.velum: persona) non pinguntur; umbram totam
+     * servat. Sine velo pictura eadem. In via lucis sola */
+    b32 cedens;
     /* AQUA FLUENS (rivus, lapsus): umbram non iacit; ubi scaena
      * taenias fluminum habet (StatuaPictrixLux.fluminum_*), in via
      * lucis non pingitur: vocans eam ut flumen dat

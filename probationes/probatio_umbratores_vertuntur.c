@@ -50,7 +50,7 @@ interior vacuum
 _sectio_omnes (
     CredoContextus* c)
 {
-    Umbrator u[XVIII];
+    Umbrator u[XIX];
          i32 k;
          i32 n = ZEPHYRUM;
 
@@ -63,6 +63,7 @@ _sectio_omnes (
     ADDE("antrum", UMBRATOR_ANTRUM_HLSL);
     ADDE("simplex", UMBRATOR_SIMPLEX_HLSL);
     ADDE("herbosus", UMBRATOR_HERBOSUS_HLSL);
+    ADDE("herba_focorum", UMBRATOR_HERBA_FOCORUM_HLSL);
     ADDE("caelum", UMBRATOR_CAELUM_HLSL);
     ADDE("nebula", UMBRATOR_NEBULA_HLSL);
     ADDE("aqua", UMBRATOR_AQUA_HLSL);

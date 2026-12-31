@@ -28,8 +28,11 @@
 #include "orbis.h"
 #include "orbis_alveus.h"
 #include "orbis_flumen.h"
+#include "orbis_insula.h"
 #include "piscina.h"
 #include "terrenum.h"
+#include "terrenum_petra.h"
+#include "terrenum_tofus.h"
 
 nomen structura {
      constans OrbisAqua* aqua;
@@ -38,6 +41,9 @@ nomen structura {
                                    * regio tunc loca nulla habet */
   constans OrbisFlumina* flumina;
     constans OrbisAlvei* alvei;   /* flumina in solo: alvei, ripae */
+    /* insula ex ordine saxorum (orbis_insula.h): faucium parietes hic;
+     * NIHIL: altitudo ex formula mundi, ut initio */
+    constans OrbisInsula* insula;
 } OrbisTerrenum;
 
 /* fenestram 'latus' x 'latus' cellarum circa initium computare et
@@ -51,6 +57,27 @@ orbis_terrenum_parare (
                      s32   latus,
            TerrenumRegio*  regio,
       constans character** vitium);
+
+/* idem, sed altitudo ex INSULA quam semen mundi facit (orbis_insula.h);
+ * mundus->campus neglegitur. 'latus' non minor quam insulae_latus */
+OrbisTerrenum*
+orbis_terrenum_insulam_parare (
+                 Piscina*  piscina,
+    constans OrbisMundus*  mundus,
+                     s32   latus,
+           TerrenumRegio*  regio,
+      constans character** vitium);
+
+/* SAXA insulae: schistus et tofus ubi insula ea ponit, laminae schisti
+ * secundum iugum medium, a iugo ad meridiem cadentes; saxum nudum
+ * regionis colorem petrae suae habet, etiam procul. Redde: FALSUM
+ * (nihil mutatum) si insula deest */
+b32
+orbis_terrenum_saxa_dare (
+    constans OrbisTerrenum* o,
+            TerrenumPetrae* petrae,
+             TerrenumTofus* tofus,
+             TerrenumRegio* regio);
 
 /* superficies aquae in puncto: lacus, maris aut fluminis (quae
  * altior); infra -100: nulla. Eadem quam regio terreno dicit */

@@ -64,6 +64,10 @@ nomen structura {
     f32 oculi_inclinatio_maxima;
     f32 oculi_umerus;                  /* dextrorsum a persona; 0: post
                                         * eam */
+    b32 oculus_vicorum;                /* inter domus: oculus locum in
+                                        * mundo servat, et pictor quod
+                                        * tegit excidere debet
+                                        * (oculi_velum) */
 } MundusLusorMores;
 
 nomen structura {
@@ -95,6 +99,21 @@ nomen structura {
                  f32 oculi_distantia;  /* lenita: impedimentum statim
                                         * intro trahit, leniter foras
                                         * redit; 0 = nondum quaesita */
+                 f32 oculi_elatio;     /* lenita: super corpus ubi a
+                                        * tergo locus deest */
+    /* oculus vicorum */
+  StereometriaVector oculi_locus;      /* in mundo */
+  StereometriaVector oculi_corpus;     /* ubi corpus tum fuit */
+  MundusOculiElectio oculi_electio;
+                 b32 oculi_locatus;    /* FALSUM: statim ad petitum */
+                 f32 oculi_angustiae;  /* secundae sine loco intra
+                                        * fines, manu quiescente */
+                 b32 oculi_vertitur;   /* ipse ad viam se vertit */
+                 f32 oculi_versus;     /* gyrus quo tunc it */
+                 f32 oculi_haesit;     /* secundae sine profectu */
+                 f32 oculi_proximum;   /* ad petitum, minimum */
+                 f32 oculi_velum;      /* 0 .. 1: quantum inter oculum
+                                        * et personam excidendum sit */
 } MundusLusor;
 
 MundusLusorMores

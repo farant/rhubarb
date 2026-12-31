@@ -141,6 +141,9 @@ nomen structura {
     /* opera posita hospitis (muri castelli) */
              OpusPositum opera[TERRENUM_TESSERAE_OPERA_MAXIMA];
                      i32 operum;
+    /* primi ex his: FIXI (opera_ponere); ceteri mobiles
+     * (opera_mutare). Neutra pars alteram tollit */
+                     i32 operum_fixorum;
 } SoliMores;
 
 structura TerrenumTesserae {
@@ -587,11 +590,8 @@ _in_clivum (
 }
 
 /* SAXUM POSITUM: forma, gyrus et magnitudo ex cella rerum et semine
- * regionis (eadem semper eodem loco). Radius saxi in plano
- * SAXI_RADIUS_MINIMUS .. + SAXI_RADIUS_AUCTUS per scalam rei, parva
- * saepius quam magna; pars radii in humum mergitur. */
-#define SAXI_RADIUS_MINIMUS  0.45f
-#define SAXI_RADIUS_AUCTUS   1.6f
+ * regionis (eadem semper eodem loco); radius: terrenum_saxi_radius.
+ * Pars radii in humum mergitur. */
 #define SAXI_SEPULTURA       0.12f
 
 interior vacuum
@@ -607,7 +607,6 @@ _saxum_locare (
                           ^ (i32)c_z * 19349663u
                           ^ t->regio.semen * 83492791u;
                       f32 gyrus;
-                      f32 pars;
                       f32 radius;
                       f32 scala;
                       b32 in_schisto;
@@ -618,10 +617,8 @@ _saxum_locare (
     in_schisto  = t->tabularum > ZEPHYRUM && _schistus_adest(t, res);
     exitus->forma = in_schisto ? TERRENUM_TESSERAE_SAXA_MAXIMA
         + h % t->tabularum : h % t->formarum;
-    gyrus  = (f32)((h >> VIII) & 0xFFFFu) / 65536.0f * 6.2831853f;
-    pars   = (f32)((h >> XXIV) & 0xFFu) / 255.0f;
-    radius = (SAXI_RADIUS_MINIMUS + SAXI_RADIUS_AUCTUS * pars * pars)
-        * res->scala;
+    gyrus      = (f32)((h >> VIII) & 0xFFFFu) / 65536.0f * 6.2831853f;
+    radius     = terrenum_saxi_radius(&t->regio, cx, c_z, res->scala);
     scala      = radius / t->formae[exitus->forma].radius;
     rotatio.x  = 0.0f;
     rotatio.y  = (f32)sin((f64)(gyrus * 0.5f));
@@ -2348,8 +2345,8 @@ _fenestram_curare (
             }
         }
     }
-    t->fenestra_vetus = FALSUM;
-    t->solum.tegmina  = NIHIL;
+    t->fenestra_vetus  = FALSUM;
+    t->solum.tegmina   = NIHIL;
     si (t->mores.operum > ZEPHYRUM)
     {
         memoriae_index c;
@@ -2794,13 +2791,19 @@ terrenum_tesserae_opera_ponere (
         constans TerrenumTesseraeOpus* opera,
                                   i32  numerus)
 {
-    i32 k;
+    OpusPositum mobilia[TERRENUM_TESSERAE_OPERA_MAXIMA];
+            i32 mobilium;
+            i32 k;
 
     si (!t)
     {
         redde ZEPHYRUM;
     }
     _opera_exspectare(t);
+    /* pars mobilis post fixam novam redit */
+    mobilium = t->mores.operum - t->mores.operum_fixorum;
+    memcpy(mobilia, t->mores.opera + t->mores.operum_fixorum,
+        mobilium * magnitudo(OpusPositum));
     t->mores.operum = ZEPHYRUM;
     per (k = ZEPHYRUM; opera && k < numerus
         && t->mores.operum < TERRENUM_TESSERAE_OPERA_MAXIMA; k++)
@@ -2844,7 +2847,13 @@ terrenum_tesserae_opera_ponere (
         }
         t->mores.operum++;
     }
-    redde t->mores.operum;
+    t->mores.operum_fixorum = t->mores.operum;
+    per (k = ZEPHYRUM; k < mobilium
+        && t->mores.operum < TERRENUM_TESSERAE_OPERA_MAXIMA; k++)
+    {
+        t->mores.opera[t->mores.operum++] = mobilia[k];
+    }
+    redde t->mores.operum_fixorum;
 }
 
 i32
@@ -2860,7 +2869,7 @@ terrenum_tesserae_opera_mutare (
     {
         redde ZEPHYRUM;
     }
-    t->mores.operum = ZEPHYRUM;
+    t->mores.operum = t->mores.operum_fixorum;
     per (k = ZEPHYRUM; picturae && k < numerus
         && t->mores.operum < TERRENUM_TESSERAE_OPERA_MAXIMA; k++)
     {
@@ -2889,7 +2898,7 @@ terrenum_tesserae_opera_mutare (
         }
         t->mores.operum++;
     }
-    redde t->mores.operum;
+    redde t->mores.operum - t->mores.operum_fixorum;
 }
 
 i32

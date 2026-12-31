@@ -1,5 +1,6 @@
 /* oppidum_statua.c - vide oppidum_statua.h */
 #include "oppidum_statua.h"
+#include "oppidum_caminus.h"
 #include "oppidum_rete.h"
 #include "oppidum_apparatus.h"
 #include "oppidum_facies.h"
@@ -23,7 +24,6 @@
 
 #define RIVUS_COLORUM    61u
 #define RIVUS_FENESTRAE  67u
-#define RIVUS_CAMINI     71u
 #define RIVUS_TONI       73u
 #define RIVUS_VALVAE     79u
 #define RIVUS_RUPIS      83u
@@ -912,14 +912,14 @@ _tegmen_triangulum (
     {
         redde;
     }
-    medium = _inter(fines[ZEPHYRUM], fines[II], 0.5f);
+    medium       = _inter(fines[ZEPHYRUM], fines[II], 0.5f);
     p[ZEPHYRUM]  = a;
     p[I]         = b;
     p[II]        = c;
     per (k = ZEPHYRUM; k < IV && numerus > II; k++)
     {
-        Locus e  = fines[k];
-        Locus f  = fines[(k + I) & III];
+        Locus e    = fines[k];
+        Locus f    = fines[(k + I) & III];
           f32 n_x  = f.z - e.z;
           f32 n_z  = e.x - f.x;
 
@@ -1089,9 +1089,11 @@ _tectum (
     {
         a = _inter(l[ZEPHYRUM], l[III], 0.5f);
         b = _inter(l[I], l[II], 0.5f);
-        _planum_tecti(s, gressus, fines, tegulae, a, b, l[II], l[III], culmen, cornix,
+        _planum_tecti(s, gressus, fines, tegulae, a, b, l[II], l[III],
+            culmen, cornix,
             PROCEDENTIA, latera);
-        _planum_tecti(s, gressus, fines, tegulae, b, a, l[ZEPHYRUM], l[I], culmen,
+        _planum_tecti(s, gressus, fines, tegulae, b, a, l[ZEPHYRUM],
+            l[I], culmen,
             cornix, PROCEDENTIA, latera);
         _fastigium(s, paries, l[ZEPHYRUM], l[III], a, cornix, culmen,
             intus);
@@ -1101,9 +1103,11 @@ _tectum (
     {
         a = _inter(l[ZEPHYRUM], l[I], 0.5f);
         b = _inter(l[III], l[II], 0.5f);
-        _planum_tecti(s, gressus, fines, tegulae, a, b, l[III], l[ZEPHYRUM], culmen,
+        _planum_tecti(s, gressus, fines, tegulae, a, b, l[III],
+            l[ZEPHYRUM], culmen,
             cornix, latera, PROCEDENTIA);
-        _planum_tecti(s, gressus, fines, tegulae, b, a, l[I], l[II], culmen, cornix,
+        _planum_tecti(s, gressus, fines, tegulae, b, a, l[I], l[II],
+            culmen, cornix,
             latera, PROCEDENTIA);
         _fastigium(s, paries, l[ZEPHYRUM], l[I], a, cornix, culmen,
             intus);
@@ -1111,7 +1115,8 @@ _tectum (
     }
     alioquin
     {
-        _planum_tecti(s, gressus, fines, tegulae, l[ZEPHYRUM], l[I], l[II], l[III],
+        _planum_tecti(s, gressus, fines, tegulae, l[ZEPHYRUM], l[I],
+            l[II], l[III],
             culmen, cornix, PROCEDENTIA, latera);
         _quadrangulum(s, paries, _v(l[ZEPHYRUM], cornix), _v(l[I],
             cornix),
@@ -1453,8 +1458,9 @@ _domum (
       s32 paries = _parietem_eligere(p->oppidum, a);
       s32 tegulae = COLOR_TECTUM + (s32)(_fors(a->semen, RIVUS_COLORUM,
           II) * ((f32)TECTORUM_GRADUS - 0.01f));
-    Locus intus;
-      s32 k;
+             Locus intus;
+    OppidumCaminus c;
+               s32 k;
 
     _loca_legere(a->x, a->z, l);
     per (k = ZEPHYRUM; k < IV; k++)
@@ -1493,7 +1499,8 @@ _domum (
         _prisma(p->pictura, paries, l, imum, summum);
     }
     _prisma(p->gressus, ZEPHYRUM, l, imum, summum);
-    _tectum(p->pictura, p->gressus, l, tegulae, paries, l, cornix, _f(a->fastigium),
+    _tectum(p->pictura, p->gressus, l, tegulae, paries, l, cornix,
+        _f(a->fastigium),
         a->tectum, 0.12f);
     _faciem_pingere(p->oppidum, a, p->pictura, l[III], l[II], intus,
         FALSUM);
@@ -1503,22 +1510,23 @@ _domum (
     {
         _pedem_rupis(p, a, l, intus);
     }
-    si (a->caminus)
+    si (oppidum_caminum_locare(a, &c))
     {
-        /* caminus in declivi superiore */
-        Locus c = _inter(_inter(l[ZEPHYRUM], l[I], 0.25f + 0.5f
-            * _fors(a->semen, RIVUS_CAMINI, I)), intus, 0.45f);
-
-          f32 caput = cornix + _f(a->fastigium) + 1.5f;
         Locus q[IV];
 
         _trabs_loca(_locus(c.x - 0.45f, c.z), _locus(c.x + 0.45f, c.z),
             0.45f, q);
-        _prisma_planum(p->pictura, paries, q, cornix, caput);
+        _prisma_planum(p->pictura, paries, q, c.pes, c.caput);
         _trabs_loca(_locus(c.x - 0.6f, c.z), _locus(c.x + 0.6f, c.z),
             0.6f, q);
-        _prisma_planum(p->pictura, tegulae, q, caput, caput + 0.2f);
-        _prisma_planum(p->gressus, ZEPHYRUM, q, cornix, caput + 0.2f);
+        _prisma_planum(p->pictura, tegulae, q, c.caput,
+            c.caput + 0.2f);
+        /* lamina ultra caminum prominet: imum eius ab infra videtur */
+        _quadrangulum(p->pictura, tegulae, _v(q[ZEPHYRUM], c.caput),
+            _v(q[I], c.caput), _v(q[II], c.caput), _v(q[III], c.caput),
+            _v(_locus(c.x, c.z), c.caput + 0.1f));
+        _prisma_planum(p->gressus, ZEPHYRUM, q, c.pes,
+            c.caput + 0.2f);
     }
 }
 
@@ -2192,6 +2200,7 @@ _colores (
         }
         /* oppidum e longinquo quoque videtur */
         (vacuum)statua_structor_materia_ubique(s, m, VERUM);
+        (vacuum)statua_structor_materia_cedens(s, m, VERUM);
     }
     redde VERUM;
 }

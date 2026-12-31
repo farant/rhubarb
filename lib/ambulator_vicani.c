@@ -32,11 +32,47 @@ _stationis_genus (
     }
 }
 
+/* quid vicani in statione operis agant; VITA_OPUS_NULLUM: praeteritur
+ * (faber proprios motus nondum habet) */
+interior s32
+_opus (
+          constans OppidumMunia* munia,
+    constans OppidumMuniaStatio* s)
+{
+    s32 genus = munia->munia->loci[s->locus].genus;
+
+    si (s->punctum < 0)
+    {
+        redde VITA_OPUS_NULLUM;
+    }
+    si (genus == MUNIA_PUTEUS)
+    {
+        redde s->statio.actio == MUNIA_ACTIO_HAURIT ? VITA_OPUS_HAURIT
+            : VITA_OPUS_NULLUM;
+    }
+    si (genus != MUNIA_PISTRINUM)
+    {
+        redde VITA_OPUS_NULLUM;
+    }
+    commutatio (s->statio.actio)
+    {
+        casus MUNIA_ACTIO_COQUIT:
+            redde VITA_OPUS_COQUIT;
+        casus MUNIA_ACTIO_VENDIT:
+            redde VITA_OPUS_VENDIT;
+        casus MUNIA_ACTIO_EMIT:
+            redde VITA_OPUS_EMIT;
+        ordinarius:
+            redde VITA_OPUS_NULLUM;
+    }
+}
+
 b32
 ambulator_vicorum_rete (
                   Piscina* piscina,
     constans OppidumLocus* locus,
      constans OppidumRete* oppidi,
+    constans OppidumMunia* munia,
                  VitaRete* rete)
 {
     f32 mundi[III];
@@ -57,8 +93,8 @@ ambulator_vicorum_rete (
     rete->itinera    = (VitaIter*)piscina_allocare_ordinatum(piscina,
         (memoriae_index)(oppidi->iterum + 1) * magnitudo(VitaIter), IV);
     rete->stationes  = (VitaStatio*)piscina_allocare_ordinatum(piscina,
-        (memoriae_index)(oppidi->stationum + 1) * magnitudo(VitaStatio),
-        IV);
+        (memoriae_index)(oppidi->stationum + (munia ? munia->stationum
+            : 0) + 1) * magnitudo(VitaStatio), IV);
     si (!rete->puncta || !rete->itinera || !rete->stationes)
     {
         redde FALSUM;
@@ -99,6 +135,31 @@ ambulator_vicorum_rete (
         q->genus    = _stationis_genus(p->genus);
         q->punctum  = p->punctum;
         q->par      = p->par;
+        q->opus     = VITA_OPUS_NULLUM;
+    }
+    per (k = 0; munia && k < munia->stationum; k++)
+    {
+        constans OppidumMuniaStatio* p     = &munia->stationes[k];
+                                s32  opus  = _opus(munia, p);
+                         VitaStatio* q;
+
+        si (!opus)
+        {
+            perge;
+        }
+        q = &rete->stationes[rete->stationum++];
+        oppidum_retis_locus(locus, p->statio.x, p->statio.y,
+            p->statio.z, mundi);
+        q->x    = mundi[ZEPHYRUM];
+        q->y    = mundi[I];
+        q->z    = mundi[II];
+        q->d_x  = (f32)p->statio.d_x / (f32)MUNIA_DIRECTIO;
+        q->d_z  = (f32)p->statio.d_z / (f32)MUNIA_DIRECTIO;
+        q->genus    = opus == VITA_OPUS_HAURIT ? VITA_STATIO_PUTEUS
+            : VITA_STATIO_IANUA;
+        q->punctum  = p->punctum;
+        q->par      = -1;
+        q->opus     = opus;
     }
     redde VERUM;
 }
@@ -112,14 +173,15 @@ ambulator_vicanos_parare (
                       i32  semen,
                       s32  numerus)
 {
-    OppidumRete* oppidi;
+             OppidumRete* oppidi;
                 VitaRete  rete;
 
     memset(v, ZEPHYRUM, magnitudo(*v));
     oppidi = oppidum_rete_struere(piscina, locus->oppidum);
     (vacuum)oppidum_munia_stationes_liberare(oppidi, munia);
     si (   !oppidi
-        || !ambulator_vicorum_rete(piscina, locus, oppidi, &rete))
+        || !ambulator_vicorum_rete(piscina, locus, oppidi, munia,
+            &rete))
     {
         redde FALSUM;
     }
@@ -164,6 +226,52 @@ ambulator_vicanos_gradui (
         }
     }
     redde FALSUM;
+}
+
+b32
+ambulator_vicanis_cedere (
+    constans AmbulatorVicani* v,
+        constans MundusSolum* solum,
+                MundusCorpus* corpus)
+{
+    b32 motum = FALSUM;
+    s32 k;
+
+    si (!v->vita || !solum || corpus->fertur || corpus->scandit)
+    {
+        redde FALSUM;
+    }
+    per (k = 0; k < v->vita->incolarum; k++)
+    {
+        constans VitaIncola* a    = &v->vita->incolae[k];
+                        f32  d_x  = corpus->x - a->x;
+                        f32  d_z  = corpus->z - a->z;
+                        f32  d    = d_x * d_x + d_z * d_z;
+                        f32  y;
+
+        si (   d >= AMBULATOR_VICANI_SPATIUM * AMBULATOR_VICANI_SPATIUM
+            || d < 0.0001f || fabs((f64)(corpus->y - a->y)) > 1.5)
+        {
+            perge;
+        }
+        d    = AMBULATOR_VICANI_SPATIUM / (f32)sqrt((f64)d);
+        d_x  = a->x + d_x * d;
+        d_z  = a->z + d_z * d;
+        si (!mundus_solum_licet(solum, corpus->x, corpus->z, d_x, d_z,
+            corpus->radius))
+        {
+            perge;
+        }
+        corpus->x = d_x;
+        corpus->z = d_z;
+        si (!corpus->in_aere && mundus_solum_altitudo(solum, d_x, d_z,
+            &y))
+        {
+            corpus->y = y;
+        }
+        motum = VERUM;
+    }
+    redde motum;
 }
 
 vacuum

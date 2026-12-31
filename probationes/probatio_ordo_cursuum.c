@@ -9,6 +9,7 @@
 #include "credo.h"
 #include "filum.h"
 #include "ordo_cursuum.h"
+#include <stdio.h>
 #include <string.h>
 
 interior OrdoTessera
@@ -295,10 +296,12 @@ _sectio_tabula (
     t.petita    = MMXXVI;
     t.terminus  = LX;
     t.petitum   = "abc";
+    t.mensura   = VERUM;
     n           = ordo_tesseram_creare(sedes, &t, p);
     CREDO_AEQUALIS_I32 (n, I);
     CREDO_NECESSE (ordo_tesseram_legere(sedes, n, &lecta, p));
     CREDO_VERUM (lecta.gravis);
+    CREDO_VERUM (lecta.mensura);
     CREDO_AEQUALIS_S64 (lecta.petita, MMXXVI);
     CREDO_AEQUALIS_S64 (lecta.terminus, LX);
     CREDO_VERUM (strcmp(lecta.arbor, "/arbor cum spatio") == ZEPHYRUM);
@@ -373,6 +376,63 @@ _sectio_mora (
         == ZEPHYRUM);
 }
 
+interior vacuum
+_sectio_ludus (
+    CredoContextus* c)
+{
+                Piscina* p      = c->piscina;
+     constans character* sedes  = credo_area(c);
+              character* via;
+              OrdoLudus  l;
+              OrdoLudus  m;
+                    s64  t = 100000;
+                    s64  k;
+
+    CREDO_NECESSE_NON_NIHIL (sedes);
+    CREDO_NECESSE (ordo_sedem_parare(sedes, p));
+    /* plagula absens: nullus ludus */
+    ordo_ludum_legere(sedes, &l, p);
+    CREDO_FALSUM (l.apertus);
+    CREDO_FALSUM (ordo_ludus_tenet(&l, t, 900));
+    /* primum visus, etsi non in fronte, tenet */
+    l = ordo_ludum_promovere(&l, VERUM, FALSUM, "a.exe", t, 900);
+    CREDO_VERUM (ordo_ludus_tenet(&l, t, 900));
+    CREDO_VERUM (l.ab == t);
+    /* transitus per plagulam */
+    CREDO_VERUM (ordo_ludum_scribere(sedes, &l, p));
+    ordo_ludum_legere(sedes, &m, p);
+    CREDO_VERUM (m.apertus && m.ab == l.ab && m.fronte == l.fronte
+        && m.visum == l.visum);
+    CREDO_VERUM (strcmp(m.programma, "a.exe") == ZEPHYRUM);
+    /* retro manet: post 900 secundas neminem tenet, ab manet */
+    per (k = XV; k <= 900; k += XV)
+    {
+        CREDO_VERUM (ordo_ludus_tenet(&l, t + k - I, 900));
+        l = ordo_ludum_promovere(&l, VERUM, FALSUM, "a.exe", t + k,
+            900);
+    }
+    CREDO_FALSUM (ordo_ludus_tenet(&l, t + 900, 900));
+    CREDO_VERUM (l.ab == t);
+    /* oblitus post lacunam oblitus manet */
+    m = ordo_ludum_promovere(&l, VERUM, FALSUM, "a.exe", t + 5000, 900);
+    CREDO_FALSUM (ordo_ludus_tenet(&m, t + 5000, 900));
+    /* iterum in fronte: tenet */
+    m = ordo_ludum_promovere(&m, VERUM, VERUM, "a.exe", t + 5015, 900);
+    CREDO_VERUM (ordo_ludus_tenet(&m, t + 5015, 900));
+    /* nondum oblitus, deinde lacuna: ignoratur, ergo tenet */
+    m = ordo_ludum_promovere(&m, VERUM, FALSUM, "a.exe", t + 9000, 900);
+    CREDO_VERUM (ordo_ludus_tenet(&m, t + 9000, 900));
+    /* clausus */
+    m = ordo_ludum_promovere(&m, FALSUM, FALSUM, "", t + 9015, 900);
+    CREDO_FALSUM (ordo_ludus_tenet(&m, t + 9015, 900));
+    /* clavis */
+    CREDO_FALSUM (ordo_ludus_observatur(sedes, p));
+    via = (character*)piscina_allocare(p, strlen(sedes) + XXXII);
+    sprintf(via, "%s/ludus.observa", sedes);
+    CREDO_VERUM (ordo_plagulam_scribere(via, "", p));
+    CREDO_VERUM (ordo_ludus_observatur(sedes, p));
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "licet", _sectio_licet, NIHIL, NIHIL, NIHIL, NIHIL },
     { "transitus", _sectio_transitus, NIHIL, NIHIL, NIHIL, NIHIL },
@@ -383,6 +443,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "tabula", _sectio_tabula, NIHIL, NIHIL, NIHIL, NIHIL },
     { "putatio", _sectio_putatio, NIHIL, NIHIL, NIHIL, NIHIL },
     { "mora", _sectio_mora, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "ludus", _sectio_ludus, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

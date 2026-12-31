@@ -72,6 +72,7 @@
  * statuam) sequantur */
 #define STATUA_PICTRIX_STATUAE_MAXIMAE   4096
 #define STATUA_PICTRIX_TEXTURAE_MAXIMAE  4096
+#define STATUA_PICTRIX_FIDAE_MAXIMAE     32
 #define STATUA_PICTRIX_HOROLOGIUM        XV    /* locus horologii
                                                 * pictricis quem
                                                 * pingere occupat */
@@ -120,6 +121,8 @@ nomen structura {
     i32 trianguli_focorum;  /* in facies omnes pictorum */
     i32 facies_focorum;     /* facies hoc quadro iterum pictae: ubi
                              * nihil mutatum est umbra manet */
+    i32 trianguli_observati;    /* ex 'trianguli': statuarum quas
+                         * statua_pictrix_observare notavit */
 } StatuaPictrixNumeri;
 
 /* QUALITAS picturae: quantum operae et memoriae pictura poscat. Mundus
@@ -203,6 +206,27 @@ statua_pictrix_destruere (
  */
 b32
 statua_pictrix_parare (
+      StatuaPictrix* sp,
+    constans Statua* statua);
+
+/* imaginem notare quae, dum pictrix vivit, nec mutatur nec solvitur:
+ * statuae quae ea utuntur eam denuo non legunt (aliter quaeque
+ * paratio imagines totas legit, ut pares agnoscat). Redde: FALSUM si
+ * argumenta NIHIL aut notae plenae (STATUA_PICTRIX_FIDAE_MAXIMAE); tunc
+ * omnia ut ante, tardius */
+b32
+statua_pictrix_imagini_fidere (
+    StatuaPictrix* sp,
+   constans Imago* imago);
+
+/* statuam observare: trianguli eius oculo visi et machinae dati quoque
+ * quadro seorsum numerantur (trianguli_observati), ut probatio sciat
+ * rem vere PINGI, non solum positam esse. Redde: FALSUM si argumenta
+ * NIHIL aut loci pleni (STATUA_PICTRIX_OBSERVATAE_MAXIMAE) */
+#define STATUA_PICTRIX_OBSERVATAE_MAXIMAE LXIV
+
+b32
+statua_pictrix_observare (
       StatuaPictrix* sp,
     constans Statua* statua);
 
@@ -468,6 +492,11 @@ nomen structura {
      * neque umbram iaciunt; parietes putei statua ordinaria sunt.
      * Radius ZEPHYRUS (ordinarius): nullus, pictura eadem */
     f32 puteus[III];
+    /* VELUM: xyz scopus personae in mundo, vis 0 .. 1. Materiae
+     * CEDENTES (StatuaMateria.cedens) inter oculum et eum, in cono ad
+     * personam lato, non pinguntur. Vis ZEPHYRUS (ordinarius): nullum,
+     * pictura eadem */
+    f32 velum[IV];
     /* FOCI: ignes et lucernae prope locum. Cum quadrato
      * distantiae cadunt et ad radium suum evanescunt. In via lucis
      * sola. Numerus ZEPHYRUS (ordinarius): nulli, pictura eadem;

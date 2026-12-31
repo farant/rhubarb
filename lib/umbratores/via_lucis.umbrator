@@ -145,6 +145,7 @@ f4 via_lucis (Vertex v, f32 plena)
     f3  albedo = in_lucem(c.rgb) * propria.color.rgb;
     f3  n;
     f3  plana;
+    f3  lucens;
     f32 obscuratio;
     f32 m;
     f32 incidentia;
@@ -181,6 +182,15 @@ f4 via_lucis (Vertex v, f32 plena)
     f2  tabulae = sectus.xy / sectus.w;
     f2  pixeli = locus_pixeli(tabulae);
 
+    /* RES CEDENS: inter oculum et personam abest */
+    si (signa > 63.5)
+    {
+        si (plena > 0.5 && velo_excisum(v.oculi, pixeli) > 0.5)
+        {
+            excide;
+        }
+        signa = signa - 64.0;
+    }
     /* RES UBIQUE: foramen propinquum eam non tangit */
     si (signa > 31.5)
     {
@@ -394,7 +404,17 @@ f4 via_lucis (Vertex v, f32 plena)
         albedo = albedo * misce(1.0, 0.68, pondus);
         tp.g   = tp.g * misce(1.0, 0.3, pondus);
     }
-    incidentia = maximum(scalare(n, quadrum.lux.xyz), 0.0);
+    /* TRANSLUCIDA: facies tenuis (petalum) a tergo quoque lucem solis
+     * accipit, paulo debiliorem. Normalis lucis sola vertitur: quae ad
+     * oculum spectat (physica) manet */
+    lucens = n;
+    si (propria.varia.y > 0.1 && scalare(n, quadrum.lux.xyz) < 0.0)
+    {
+        lucens = -n;
+        plana  = -plana;
+        albedo = albedo * 0.8;
+    }
+    incidentia = maximum(scalare(lucens, quadrum.lux.xyz), 0.0);
     directa = quadrum.sol.rgb * incidentia;
     si (incidentia > 0.0)
     {
@@ -404,7 +424,7 @@ f4 via_lucis (Vertex v, f32 plena)
     }
     obscuratio = misce(1.0, tp.r, propria.tabulae.y);
     ambiens = misce(quadrum.humus.rgb, quadrum.caelum.rgb,
-        0.5 + 0.5 * scalare(n, quadrum.sursum.xyz)) * obscuratio;
+        0.5 + 0.5 * scalare(lucens, quadrum.sursum.xyz)) * obscuratio;
     si (quadrum.resultus_numeri.w > 0.0)
     {
         ambiens += resultus_attingit(v.oculi, n) * obscuratio;

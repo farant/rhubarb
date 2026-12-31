@@ -261,6 +261,34 @@ _triangulum_spargere (
     }
 }
 
+/* triangulum totum extra arcam? Foris tabulae oppidi multo maiores arca
+ * sunt: sic exempla eius numquam sumuntur */
+interior b32
+_extra_arcam (
+             constans LuxCellae* c,
+    constans StereometriaVector* v)
+{
+    constans f32* a      = &v[ZEPHYRUM].x;
+    constans f32* b      = &v[I].x;
+    constans f32* q      = &v[II].x;
+             f32  margo  = c->latus * PRESSIO;
+             i32  j;
+
+    per (j = ZEPHYRUM; j < III; j++)
+    {
+        f32 minimum = c->origo[j] - margo;
+        f32 maximum = c->origo[j] + c->latus * (f32)c->numeri[j]
+            + margo;
+
+        si (   (a[j] < minimum && b[j] < minimum && q[j] < minimum)
+            || (a[j] > maximum && b[j] > maximum && q[j] > maximum))
+        {
+            redde VERUM;
+        }
+    }
+    redde FALSUM;
+}
+
 interior b32
 _statuam_spargere (
                  Piscina* piscina,
@@ -329,6 +357,10 @@ _statuam_spargere (
                     v[k] = stereometria_punctum_transformare(m,
                         stereometria_vector(p[ZEPHYRUM], p[I], p[II]),
                         NIHIL);
+                }
+                si (_extra_arcam(c, v))
+                {
+                    perge;
                 }
                 _triangulum_spargere(c, areae, s,
                     &s->materiae[pars->materia],

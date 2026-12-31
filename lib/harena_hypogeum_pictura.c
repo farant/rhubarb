@@ -560,7 +560,7 @@ _res_struere (
     }
     _accendere(&p->amuletum, b);
 
-    /* dolium: octogonum ex capsis binis; alterum candet */
+    /* dolium: rotundum, ut volvatur; alterum candet */
     per (k = ZEPHYRUM; k < II; k++)
     {
         s32 gradus;
@@ -572,17 +572,16 @@ _res_struere (
         c = statua_structor_materia(s, 238.0f, 214.0f, 150.0f, FALSUM);
         per (gradus = ZEPHYRUM; gradus < V; gradus++)
         {
-            f32 l = gradus == II ? 0.94f : (gradus % II ? 0.92f
-                : 0.8f);
+            f32 r = gradus == II ? 0.47f : (gradus % II ? 0.49f
+                : 0.42f);
             s32 materia  = gradus % II ? b : a;
             f32 y        = (f32)gradus * 0.2f;
 
-            statua_structor_capsa(s, materia, _v(0.0f, y, 0.0f), _v(l,
-                0.2f, l * 0.5f));
-            statua_structor_capsa(s, materia, _v(0.0f, y, 0.0f), _v(l
-                * 0.5f, 0.2f, l));
-            statua_structor_capsa(s, materia, _v(0.0f, y, 0.0f), _v(l
-                * 0.8f, 0.2f, l * 0.8f));
+            /* bis, ut utrumque operculum claudatur */
+            statua_structor_tubus(s, materia, _v(0.0f, y, 0.0f), r,
+                _v(0.0f, y + 0.2f, 0.0f), r, XVI, 0.0f, 1.0f, VERUM);
+            statua_structor_tubus(s, materia, _v(0.0f, y + 0.2f, 0.0f),
+                r, _v(0.0f, y, 0.0f), r, XVI, 0.0f, 1.0f, VERUM);
         }
         statua_structor_capsa(s, c, _v(0.0f, 1.0f, 0.0f), _v(0.1f,
             0.26f, 0.1f));

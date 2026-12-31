@@ -316,4 +316,10 @@ constans StatuaPictrixNumeri*
 harena_picturae_numeri (
     constans HarenaPictura* pictura);
 
+/* oculus quadri ultimi picti: quae post scaenam super capita scribuntur.
+ * NIHIL si nihil pictum est aut oculi duo erant */
+constans StatuaOculus*
+harena_picturae_oculus (
+    constans HarenaPictura* pictura);
+
 #endif /* HARENA_PICTURA_H */

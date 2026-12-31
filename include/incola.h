@@ -221,6 +221,11 @@ vacuum
 incola_sarcinatrix (
     IncolaePraescriptum* p);
 
+/* meles pistor: cucupha et linteum cana, manicae collectae */
+vacuum
+incola_pistor (
+    IncolaePraescriptum* p);
+
 #define INCOLAE_OPPIDANI  X
 
 /* decem meles varii, exempla praescripti. Redde: titulus artis, NIHIL

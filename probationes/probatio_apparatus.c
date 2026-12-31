@@ -75,8 +75,10 @@ _vicum_parare (
         w->x[I]         = latus == III ? -VI * U : VI * U;
         w->z[ZEPHYRUM]  = latus == II ? z1 : z0;
         w->z[I]         = latus == ZEPHYRUM ? z0 : z1;
-        w->d_x          = latus == I ? DIRECTIO : latus == III ? -DIRECTIO : ZEPHYRUM;
-        w->d_z          = latus == II ? DIRECTIO : latus == ZEPHYRUM ? -DIRECTIO
+        w->d_x = latus == I ? DIRECTIO : latus
+            == III ? -DIRECTIO : ZEPHYRUM;
+        w->d_z          = latus == II ? DIRECTIO : latus
+            == ZEPHYRUM ? -DIRECTIO
             : ZEPHYRUM;
         w->summum     = VIII * U;
         w->subgrunda  = latus & I ? ZEPHYRUM : XXXVIII;
@@ -174,14 +176,16 @@ _sectio_sol (
     CREDO_AEQUALIS_S32(apparatus_sol(&v.locus, ZEPHYRUM, U, -X * U,
         ZEPHYRUM, -DIRECTIO, horae), ZEPHYRUM);
     /* domus adversa meridie viam angustam obumbrat, donec tollitur */
-    (vacuum)apparatus_sol(&v.locus, ZEPHYRUM, U, ZEPHYRUM, ZEPHYRUM, DIRECTIO,
+    (vacuum)apparatus_sol(&v.locus, ZEPHYRUM, U, ZEPHYRUM, ZEPHYRUM,
+        DIRECTIO,
         horae);
     CREDO_AEQUALIS_S32(horae[I], ZEPHYRUM);
     v.locus.parietum = IV;
     CREDO_VERUM(apparatus_sol(&v.locus, ZEPHYRUM, U, ZEPHYRUM, ZEPHYRUM,
         DIRECTIO, horae) > DIRECTIO / III);
     /* oriens mane, occidens post meridiem */
-    CREDO_VERUM(apparatus_sol(&v.locus, VI * U, U, -V * U, DIRECTIO, ZEPHYRUM,
+    CREDO_VERUM(apparatus_sol(&v.locus, VI * U, U, -V * U, DIRECTIO,
+        ZEPHYRUM,
         horae) > ZEPHYRUM);
     CREDO_VERUM(horae[ZEPHYRUM] > ZEPHYRUM && horae[II] == ZEPHYRUM);
 }
@@ -337,7 +341,7 @@ _sectio_oppida (
             memset(&stilus, ZEPHYRUM, magnitudo(stilus));
             CREDO_AEQUALIS_S32(apparatus_pingere(&stilus, p->res,
                 p->numerus, s, NIHIL), ZEPHYRUM);
-            numerator.vocata = &vocata;
+            numerator.vocata                  = &vocata;
             stilus.datum                      = &numerator;
             stilus.responsa[APPARATUS_LIGNA]  = _ligna_sola;
             CREDO_AEQUALIS_S32(apparatus_pingere(&stilus, p->res,

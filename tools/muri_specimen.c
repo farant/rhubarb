@@ -400,6 +400,11 @@ principale (
                     s32  imbrex;
                     s32  i;
 
+    si (provenientia_respondere(argc, argv,
+        &provenientia_muri_specimen))
+    {
+        redde ZEPHYRUM;
+    }
     per (i = I; i < argc; i++)
     {
         si (strcmp(argv[i], "-clavis") == ZEPHYRUM)

@@ -12,6 +12,7 @@
  *       VIA_0000.png ... ad pelliculam (ffmpeg -framerate 30)
  *   -scriba, -vidua, -diarius, -raedarius, -sarcinatrix: corvus, deinde meles eisdem vestibus
  *   -motus -corvus: item, corvi (et meles vidua)
+ *   -opera: novem opera cum rebus suis, quina per actum
  *   -caput: capita sola, prope
  *   -tabula: tabulae colorum quoque VIA_mercator.png, VIA_agricola.png
  * Fenestra semper occulta est; exitus VIA.png.
@@ -26,6 +27,7 @@
 #include "forma_locanda.h"
 #include "imago_png.h"
 #include "incola.h"
+#include "incola_instrumenta.h"
 #include "incola_motus.h"
 #include "incola_vita.h"
 #include "incola_vita_pictura.h"
@@ -69,6 +71,7 @@ nomen structura {
                    b32  diarius;
                    b32  raedarius;
                    b32  sarcinatrix;
+                   b32  opera;
 } Optiones;
 
 nomen structura {
@@ -85,7 +88,7 @@ interior integer
 _usus (vacuum)
 {
     fprintf(stderr,
-        "usage: incolae_specimen [-exemplar GLB] [-caput] [-decem] [-femina] [-corvus] [-scriba] [-vidua] [-diarius] [-raedarius] [-sarcinatrix] [-motus] [-vicus]"
+        "usage: incolae_specimen [-exemplar GLB] [-caput] [-decem] [-femina] [-corvus] [-scriba] [-vidua] [-diarius] [-raedarius] [-sarcinatrix] [-motus] [-opera] [-vicus]"
         " [-magnitudo WxH]\n"
         "                        [-basis PATH] [-tabula PATH]\n"
         "Draws the townsfolk from four sides to PATH.png, below the"
@@ -120,6 +123,11 @@ _optiones_legere (
         si (strcmp(argv[k], "-femina") == ZEPHYRUM)
         {
             o->femina = VERUM;
+            perge;
+        }
+        si (strcmp(argv[k], "-opera") == ZEPHYRUM)
+        {
+            o->opera = VERUM;
             perge;
         }
         si (strcmp(argv[k], "-vicus") == ZEPHYRUM)
@@ -677,6 +685,211 @@ _motus_pingere (
     redde bene;
 }
 
+/* capsae pro rebus loci: @medium et dimidia, in unitatibus mundi */
+interior vacuum
+_rem_loci (
+          StatuaStructor* s,
+                     s32  m,
+                     f32  x,
+                     f32  y,
+                     f32  z,
+                     f32  semi_x,
+                     f32  semi_y,
+                     f32  semi_z)
+{
+    statua_structor_capsa(s, m, stereometria_vector(x, y, z),
+        stereometria_vector(semi_x, semi_y, semi_z));
+}
+
+/* actus duo: haurit subigit coquit vendit emit; portat tenet gerit
+ * sustinet et iterum emit. Quisque X secundas */
+interior b32
+_opera_pingere (
+               Cursus* cursus,
+    constans Optiones* o)
+{
+    hic_manens constans s32 OPERA[X][II] = {
+        { INCOLAE_OPUS_HAURIT, INCOLAE_INSTRUMENTUM_SITULA },
+        { INCOLAE_OPUS_SUBIGIT, INCOLAE_INSTRUMENTUM_NULLUM },
+        { INCOLAE_OPUS_COQUIT, INCOLAE_INSTRUMENTUM_NULLUM },
+        { INCOLAE_OPUS_VENDIT, INCOLAE_INSTRUMENTUM_NULLUM },
+        { INCOLAE_OPUS_EMIT, INCOLAE_INSTRUMENTUM_CORBIS },
+        { INCOLAE_OPUS_PORTAT, INCOLAE_INSTRUMENTUM_SITULA_PLENA },
+        { INCOLAE_OPUS_TENET, INCOLAE_INSTRUMENTUM_CORBIS_PLENA },
+        { INCOLAE_OPUS_GERIT, INCOLAE_INSTRUMENTUM_SACCUS },
+        { INCOLAE_OPUS_SUSTINET, INCOLAE_INSTRUMENTUM_SACCUS },
+        { INCOLAE_OPUS_GERIT, INCOLAE_INSTRUMENTUM_FASCIS }
+    };
+                 Statua* statuae[X];
+           FormaLocanda  res[V];
+      IncolaInstrumenta* instrumenta;
+     StereometriaMatrix  matrices[X][INCOLAE_ARTICULI];
+                Piscina* piscina;
+           StatuaOculus  oculus;
+       StatuaPictrixLux  lux        = statua_pictrix_lux_ordinaria();
+     StereometriaVector  axis       = statua_oculi_axis(0.0f, 12.0f);
+                    f32  distantia  = 17.0f;
+                    f32  cita[X];
+              character  via[CCLVI];
+                    b32  bene = VERUM;
+                    i32  k;
+                    i32  q;
+
+    instrumenta = incola_instrumenta_creare(cursus->piscina);
+    si (!instrumenta)
+    {
+        redde FALSUM;
+    }
+    per (k = ZEPHYRUM; k < X; k++)
+    {
+        IncolaePraescriptum p;
+
+        si (k == I || k == II)
+        {
+            incola_pistor(&p);
+        }
+        alioquin si (k == III || k == VI)
+        {
+            incola_sarcinatrix(&p);
+        }
+        alioquin
+        {
+            (vacuum)incola_oppidanus(&p, k);
+            si (k % IV == I)
+            {
+                p.genus    = INCOLAE_GENUS_CORVUS;
+                p.rostrum  = 1.18f;
+            }
+        }
+        statuae[k] = incola_struere(&p, cursus->piscina);
+        si (   !statuae[k]
+            || !incola_motus_addere(statuae[k], &p, cursus->piscina)
+            || !incola_opera_addere(statuae[k], &p, cursus->piscina))
+        {
+            redde FALSUM;
+        }
+        cita[k] = incola_motus_celeritas(&p);
+    }
+    per (k = ZEPHYRUM; k < V; k++)
+    {
+        StatuaStructor* s = statua_structor_creare(cursus->piscina);
+                   s32  m = statua_structor_materia(s, 170.0f, 150.0f,
+                       124.0f, FALSUM);
+
+        si (k == ZEPHYRUM)
+        {
+            /* os putei cum trabe */
+            _rem_loci(s, m, 0.0f, 0.51f, 1.53f, 0.84f, 0.51f, 0.90f);
+            _rem_loci(s, m, 0.0f, 2.62f, 1.36f, 0.80f, 0.05f, 0.05f);
+            _rem_loci(s, m, 0.8f, 1.8f, 1.36f, 0.05f, 0.87f, 0.05f);
+            _rem_loci(s, m, -0.8f, 1.8f, 1.36f, 0.05f, 0.87f, 0.05f);
+        }
+        alioquin si (k == II)
+        {
+            _rem_loci(s, m, 0.0f, 0.48f, 1.0f, 0.6f, 0.48f, 0.30f);
+            _rem_loci(s, m, 0.0f, 1.75f, 1.0f, 0.6f, 0.12f, 0.30f);
+            _rem_loci(s, m, 0.55f, 1.3f, 1.0f, 0.05f, 0.35f, 0.30f);
+            _rem_loci(s, m, -0.55f, 1.3f, 1.0f, 0.05f, 0.35f, 0.30f);
+        }
+        alioquin si (k == III)
+        {
+            /* venditor ante mensam stat */
+            _rem_loci(s, m, 0.0f, 0.51f, -0.75f, 0.6f, 0.51f, 0.22f);
+        }
+        alioquin
+        {
+            _rem_loci(s, m, 0.0f, 0.99f, 0.58f, 0.6f, 0.03f, 0.26f);
+            _rem_loci(s, m, 0.0f, 0.48f, 0.75f, 0.5f, 0.48f, 0.04f);
+        }
+        si (!forma_locanda_finire(cursus->piscina, s, &res[k]))
+        {
+            redde FALSUM;
+        }
+    }
+    piscina = piscina_generare_dynamicum("incolae_opera", XVI << XX);
+    si (!piscina)
+    {
+        redde FALSUM;
+    }
+    memset(&oculus, ZEPHYRUM, magnitudo(oculus));
+    oculus.locus = stereometria_vector(0.0f, 1.05f - axis.y
+        * distantia, -axis.z * distantia);
+    oculus.inclinatio       = 12.0f;
+    oculus.campus           = CAMPUS;
+    oculus.prope            = 0.2f;
+    oculus.illuminatum      = VERUM;
+    oculus.lux              = stereometria_vector(-0.45f, 0.9f, 0.85f);
+    lux.nebulae_densitas    = 0.0f;
+    lux.umbrarum_distantia  = distantia + 6.0f;
+    per (q = ZEPHYRUM; bene && q < II * CCC; q++)
+    {
+        i32 actus  = q / CCC;
+        f32 t      = (f32)(q % CCC) / FREQUENTIA;
+
+        si (!pictrix_quadrum_incipere(cursus->pro.pictrix, RGB(CXX, CL,
+            CLXXX)))
+        {
+            bene = FALSUM;
+            frange;
+        }
+        statua_locatae_vacare(cursus->pro.index);
+        forma_locanda_addere(cursus->pro.index, &cursus->humus, 0.0f,
+            0.0f, 0.0f, 0.0f);
+        per (k = ZEPHYRUM; k < V; k++)
+        {
+                     i32 j     = actus * V + k;
+            StatuaLocata l;
+                     s32 opus  = OPERA[j][ZEPHYRUM];
+                     f32 x     = ((f32)k - 2.0f) * 1.8f;
+                     f32 z     = 0.0f;
+                     f32 g     = actus ? 0.5f : k == III ? 0.5f
+                         : 1.0f;
+
+            si (!actus)
+            {
+                x *= 1.05f;
+                forma_locanda_addere(cursus->pro.index, &res[k], x,
+                    0.0f, z, g);
+            }
+
+            si (   opus == (s32)INCOLAE_OPUS_PORTAT
+                || opus == (s32)INCOLAE_OPUS_GERIT)
+            {
+                g = t * cita[j] / RADIUS_ORBIS + (f32)k;
+                x += RADIUS_ORBIS * (f32)sin((f64)g);
+                z = RADIUS_ORBIS * (f32)cos((f64)g);
+                g += PI * 0.5f;
+            }
+            statua_positura(statuae[j], incola_opus_cyclus(opus), t,
+                matrices[j]);
+            memset(&l, ZEPHYRUM, magnitudo(l));
+            l.statua    = statuae[j];
+            l.matrices  = matrices[j];
+            l.locatio   = stereometria_multiplicare(
+                stereometria_translatio(stereometria_vector(x, 0.0f,
+                    z)), stereometria_rotatio_y(g));
+            (vacuum)statua_locatae_addere(cursus->pro.index, &l);
+            (vacuum)incola_instrumenta_locare(instrumenta,
+                cursus->pro.index, matrices[j], &l.locatio, opus,
+                OPERA[j][I], t);
+        }
+        bene = statua_locatae_parare(cursus->pro.index, cursus->pro.sp)
+            == ZEPHYRUM && statua_locatae_scaenam_pingere(
+                cursus->pro.index, cursus->pro.sp, &oculus, ZEPHYRUM,
+                ZEPHYRUM, o->latitudo, o->altitudo, &lux, NIHIL);
+        sprintf(via, "%.230s_%04u.png", o->basis, (insignatus integer)
+            q);
+        bene = bene && captura_quadrum_scribere(&cursus->captura,
+            cursus->pro.pictrix, piscina, via);
+        (vacuum)pictrix_praesentare(cursus->pro.pictrix);
+        piscina_vacare(piscina);
+        cursus->captura.relectum           = NIHIL;
+        cursus->captura.relecti_capacitas  = ZEPHYRUM;
+    }
+    piscina_destruere(piscina);
+    redde bene;
+}
+
 /* vicus fictus, supra spectatus: XX incolae, M CC quadra */
 interior b32
 _vicum_pingere (
@@ -814,6 +1027,10 @@ principale (
     alioquin si (o.vicus)
     {
         bene = _humum_struere(cursus) && _vicum_pingere(cursus, &o);
+    }
+    alioquin si (o.opera)
+    {
+        bene = _humum_struere(cursus) && _opera_pingere(cursus, &o);
     }
     alioquin si (_formas_parare(cursus, &o) && _humum_struere(cursus))
     {

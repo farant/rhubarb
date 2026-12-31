@@ -1,4 +1,5 @@
 #include "orbis_terrenum.h"
+#include "mathematica.h"
 
 /* unitates a ripa ubi solum subtile solum latum non mutat (ex toto
  * prope aquam, paulatim ultra) */
@@ -15,6 +16,10 @@ _fundamentum (
                        f32  solum = orbis_aquae_solum_in(o->aqua, x, z);
                  OrbisRipa  ripa;
 
+    si (o->insula)
+    {
+        solum = orbis_insulae_solum_in(o->insula, x, z, solum);
+    }
     si (!orbis_ripam_quaerere(o->alvei, x, z, &ripa))
     {
         redde solum;
@@ -150,8 +155,9 @@ orbis_terrenum_parare (
     }
     alioquin
     {
-        o->aqua   = aqua;
-        o->solum  = orbis_solum_computare(piscina, mundus, aqua);
+        o->insula  = NIHIL;
+        o->aqua    = aqua;
+        o->solum   = orbis_solum_computare(piscina, mundus, aqua);
         /* lacus libram suam habent: libra per locum terreno et
          * pictori */
         libra       = orbis_libram_computare(piscina, aqua, o->solum);
@@ -187,6 +193,178 @@ orbis_terrenum_parare (
     regio->fundamentum.libra        = regio->aqua;
     regio->aqua                     = 0.0f;
     redde o;
+}
+
+/* colores saxi et plagae: confinium leniter transitur */
+#define CONFINIUM_COLORIS  6.0f
+
+interior f32
+_pars_coloris (
+    f32 distantia)
+{
+    f32 t = 0.5f + 0.5f * distantia / CONFINIUM_COLORIS;
+
+    redde t < 0.0f ? 0.0f : t > 1.0f ? 1.0f : t;
+}
+
+/* in tofo tabulae supra fauces planae sunt, etsi cella eorum ardua:
+ * pratum siccum ferunt, non saxum nudum (parietes ipsi ex clivo
+ * saxum sunt) */
+interior vacuum
+_loca_insulae (
+    constans vacuum* datum,
+                f32  x,
+                f32  z,
+                f32* pondera)
+{
+    constans OrbisTerrenum* o = (constans OrbisTerrenum*)datum;
+                       f32  motum;
+
+    _loca(o->solum, x, z, pondera);
+    motum = pondera[ORBIS_PLAGA_RUPES]
+        * _pars_coloris(orbis_insulae_tofus_in(o->insula, x, z));
+    pondera[ORBIS_PLAGA_RUPES]   -= motum;
+    pondera[ORBIS_PLAGA_PRATUM]  += motum;
+}
+
+OrbisTerrenum*
+orbis_terrenum_insulam_parare (
+                 Piscina*  piscina,
+    constans OrbisMundus*  mundus,
+                     s32   latus,
+           TerrenumRegio*  regio,
+      constans character** vitium)
+{
+      OrbisMundus  meus;
+      OrbisInsula* insula;
+    OrbisTerrenum* o;
+
+    si (vitium)
+    {
+        *vitium = "insula computari non potest";
+    }
+    si (!piscina || !mundus || !regio)
+    {
+        redde NIHIL;
+    }
+    meus         = *mundus;
+    meus.campus  = NIHIL;
+    insula       = orbis_insulam_creare(piscina, &meus, latus);
+    si (!insula)
+    {
+        redde NIHIL;
+    }
+    meus.campus = &insula->campus;
+    o = orbis_terrenum_parare(piscina, &meus, latus, regio, vitium);
+    si (o)
+    {
+        o->insula            = insula;
+        regio->loca.pondera  = _loca_insulae;
+        regio->loca.datum    = o;
+    }
+    redde o;
+}
+
+interior f32
+_schisti_tabula (
+    constans vacuum* datum,
+                f32  x,
+                f32  z)
+{
+    redde orbis_insulae_schistus_in((constans OrbisInsula*)datum, x, z);
+}
+
+interior f32
+_tofi_tabula (
+    constans vacuum* datum,
+                f32  x,
+                f32  z)
+{
+    redde orbis_insulae_tofus_in((constans OrbisInsula*)datum, x, z);
+}
+
+/* colores saxi nudi (sRGB): ut rupes vestitae prope videntur */
+interior vacuum
+_color_saxi (
+    constans vacuum* datum,
+                f32  x,
+                f32  z,
+                f32* rgb)
+{
+    hic_manens constans f32  SCHISTUS[III] = { 118.0f, 122.0f, 117.0f };
+    hic_manens constans f32  TOFUS[III] = { 196.0f, 152.0f, 102.0f };
+       constans OrbisInsula* insula = (constans OrbisInsula*)datum;
+                        f32  t;
+                        f32  s;
+                        i32  k;
+
+    t = _pars_coloris(orbis_insulae_tofus_in(insula, x, z));
+    s = _pars_coloris(orbis_insulae_schistus_in(insula, x, z));
+    s = s < 1.0f - t ? s : 1.0f - t;
+    per (k = ZEPHYRUM; k < III; k++)
+    {
+        rgb[k] += (SCHISTUS[k] - rgb[k]) * s
+            + (TOFUS[k] - rgb[k]) * t;
+    }
+}
+
+#define GRADUS_IN_RADIANTE  57.29577951308232
+
+b32
+orbis_terrenum_saxa_dare (
+    constans OrbisTerrenum* o,
+            TerrenumPetrae* petrae,
+             TerrenumTofus* tofus,
+             TerrenumRegio* regio)
+{
+    constans OrbisInsula* insula   = o ? o->insula : NIHIL;
+                     f32  summa_x  = 0.0f;
+                     f32  summa_z  = 0.0f;
+                     s32  k;
+
+    si (!insula || !petrae || !tofus || !regio)
+    {
+        redde FALSUM;
+    }
+    petrae->tabula           = _schisti_tabula;
+    petrae->tabulae_datum    = insula;
+    tofus->tabula            = _tofi_tabula;
+    tofus->tabulae_datum     = insula;
+    petrae->aliena           = _tofi_tabula;
+    petrae->alienae_datum    = insula;
+    regio->color_saxi        = _color_saxi;
+    regio->color_saxi_datum  = insula;
+    /* parietes tofi angustiores sunt quam pixela procul */
+    regio->rupes_procul      = VERUM;
+    /* in ipso iugo cursus incertus est (distantia ab axe ibi minima):
+     * in utroque latere quaeritur */
+    per (k = -III; k <= III; k++)
+    {
+        constans OrbisInsulaPunctum* p =
+            &insula->forma.iugum[ORBIS_INSULAE_NODI / II];
+        f32 cella  = (f32)ORBIS_CELLA / (f32)ORBIS_INSULAE_MINUTA;
+        f32 c_x;
+        f32 c_z;
+
+        si (   k != ZEPHYRUM && orbis_insulae_cursus_in(insula,
+            (f32)p->x * cella, (f32)p->z * cella + (f32)k * 0.02f
+                * (f32)(insula->campus.latus * ORBIS_CELLA),
+            &c_x, &c_z))
+        {
+            summa_x += c_x;
+            summa_z += c_z;
+        }
+    }
+    si (summa_x * summa_x + summa_z * summa_z > 0.01f)
+    {
+        /* cursus (x, z), semper in orientem; lapsus ad dextram eius:
+         * (-z, x), ergo ad meridiem */
+        f32 g = (f32)(mathematica_arcus_tangens((f64)summa_x,
+            -(f64)summa_z) * GRADUS_IN_RADIANTE);
+
+        petrae->directio = g < 0.0f ? g + 360.0f : g;
+    }
+    redde VERUM;
 }
 
 /* quot cellae viciniae (7 x 7) cellae q eiusdem plagae sint; 0 si

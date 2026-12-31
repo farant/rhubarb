@@ -7,6 +7,7 @@
 #include "conclave_statua.h"
 #include "conclave_visus.h"
 #include "mundus.h"
+#include "mundus_lusor.h"
 #include "mundus_solum.h"
 #include "oppidum.h"
 #include "oppidum_clivus.h"
@@ -14,6 +15,8 @@
 #include "oppidum_munia.h"
 #include "oppidum_munia_statua.h"
 #include "oppidum_rete.h"
+#include "statua_concursus.h"
+#include <math.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -241,6 +244,89 @@ _sectio_domus (
     piscina_destruere(piscina);
 }
 
+#define MORA_EXITUS 300    /* quadra: V secundae */
+
+/* qui "deorsum" premit prope ianuam exit, etiam iuxta eam stans */
+interior vacuum
+_exire (
+              Piscina* piscina,
+    constans Conclave* c,
+                  s32* temptata,
+                  s32* haesit)
+{
+    MundusSolum* solum = conclave_solum_struere(piscina, c);
+            f32  ostium  = (f32)c->petitio.ianua.x / UNITAS;
+            s32  k;
+
+    /* extremi longius a pariete et a latere incipiunt */
+    per (k = -VII; solum && k <= VII; k++)
+    {
+        MundusLusor l;
+                f32 x = ostium + 0.45f * (f32)k;
+                f32 z = k < -III || k > III ? -2.4f : -1.1f;
+                s32 passus;
+
+        mundus_lusor_initiare(&l, NIHIL);
+        mundus_lusor_solum_ponere(&l, solum);
+        si (   !mundus_lusor_ponere(&l, x, z)
+            || fabs((f64)(l.corpus.x - x)) > 0.3
+            || fabs((f64)(l.corpus.z - z)) > 0.3)
+        {
+            perge;
+        }
+        l.oculus_liber  = VERUM;
+        l.oculi_gyrus   = conclave_gyrus(c);
+        per (passus = ZEPHYRUM; passus < MORA_EXITUS && !conclave_in_limine(c,
+            l.corpus.x, l.corpus.z); passus++)
+        {
+            l.manus_dextrorsum  = 0.0f;
+            l.manus_sursum      = -1.0f;
+            conclave_lusorem_ducere(c, &l);
+            mundus_lusor_gradi(&l, 1.0f / 60.0f);
+        }
+        (*temptata)++;
+        si (passus == MORA_EXITUS)
+        {
+            (*haesit)++;
+            imprimere("  haesit: ostium %.2f semi %.2f, ab %+.2f, locus"
+                " %.2f %.2f\n", (duplex)ostium,
+                (duplex)c->petitio.ianua.semi / 64.0,
+                0.45 * (duplex)k, (duplex)l.corpus.x,
+                (duplex)l.corpus.z);
+        }
+    }
+}
+
+/* qui exit baculo tento non statim redit; soluto baculo redit */
+interior s32
+_redire (
+    constans OppidumConclave* q)
+{
+    f32 p[III]  = { 10.0f, 2.0f, -7.0f };
+    f32 d_x     = (f32)q->d_x / (f32)OPPIDUM_RETIS_DIRECTIO;
+    f32 d_z     = (f32)q->d_z / (f32)OPPIDUM_RETIS_DIRECTIO;
+    f32 g       = oppidum_conclave_gyrus_foris(q) * 3.14159265f / 180.0f;
+    f32 c[III];
+    b32 tacet   = VERUM;
+    s32 vitia   = ZEPHYRUM;
+
+    c[ZEPHYRUM]  = p[ZEPHYRUM] + d_x * 0.7f;
+    c[I]         = p[I];
+    c[II]        = p[II] + d_z * 0.7f;
+    /* deorsum a domo ducit */
+    vitia += -(f32)sin((f64)g) * d_x + (f32)cos((f64)g) * d_z > 0.99f
+        ? ZEPHYRUM : I;
+    /* in domum tentus: non redit, nec post multa quadra */
+    vitia += oppidum_conclave_intratur(q, p, c, -d_x, -d_z, &tacet);
+    vitia += oppidum_conclave_intratur(q, p, c, -d_x, -d_z, &tacet);
+    /* solutus, deinde iterum in domum: redit */
+    vitia += oppidum_conclave_intratur(q, p, c, 0.0f, 0.0f, &tacet);
+    vitia += oppidum_conclave_intratur(q, p, c, -d_x, -d_z, &tacet)
+        ? ZEPHYRUM : I;
+    vitia += oppidum_conclave_intratur(q, p, c, d_x, d_z, &tacet);
+    redde vitia;
+}
+
 interior vacuum
 _sectio_oppida (
     CredoContextus* c)
@@ -249,6 +335,8 @@ _sectio_oppida (
     s32 vitia   = ZEPHYRUM;
     s32 clausa  = ZEPHYRUM;
     s32 alibi   = ZEPHYRUM;
+    s32 temptata = ZEPHYRUM;
+    s32 haesit   = ZEPHYRUM;
     i32 semen;
 
     (vacuum)c;
@@ -291,6 +379,8 @@ _sectio_oppida (
                 vitia++;
                 perge;
             }
+            vitia += _redire(&domus[k]);
+            _exire(piscina, &q, &temptata, &haesit);
             si (conclave_iudicare(&q) > ZEPHYRUM)
             {
                 imprimere("  oppidum %d: vitia %d, %d x %d ianua %d"
@@ -316,6 +406,10 @@ _sectio_oppida (
     CREDO_VERUM(domuum >= SEMINA);
     CREDO_AEQUALIS_S32(vitia, ZEPHYRUM);
     CREDO_AEQUALIS_S32(clausa, ZEPHYRUM);
+    imprimere("  exitus temptati %d, haeserunt %d\n", (integer)temptata,
+        (integer)haesit);
+    CREDO_MAIOR_S32(temptata, C);
+    CREDO_AEQUALIS_S32(haesit, ZEPHYRUM);
     CREDO_AEQUALIS_S32(alibi, ZEPHYRUM);
 }
 
@@ -357,12 +451,157 @@ _sectio_statuae (
     piscina_destruere(piscina);
 }
 
+#define CONCURSUS_DISTANTIA  0.003f
+#define CONCURSUS_AREA       0.002f
+#define CONCURSUS_CAPACITAS  4096
+#define CONCURSUS_SEMINA     III
+
+nomen structura {
+    s32 materiae[II];
+    s32 axis;
+    b32 positiva;
+} ConcursusVisus;
+
+/* facies conclavis quae in eodem plano contendunt (vacillant dum oculus
+ * movetur). Eadem materia, quae deorsum spectant et quae intra solidum
+ * latent, non videntur. Redde: numerus */
+interior s32
+_contendentes (
+              Piscina* piscina,
+    constans Conclave* q,
+                  s32  semen,
+                  s32  domus)
+{
+    hic_manens ConcursusVisus  visi[C];
+    hic_manens            s32  visorum = ZEPHYRUM;
+              ConclaveStatuae  statuae;
+              StatuaConcursus* c;
+             constans Statua* omnes[IV];
+                          b32  memoria;
+                          i32  n;
+                          i32  k;
+                          i32  statuarum = ZEPHYRUM;
+                          s32  numerus   = ZEPHYRUM;
+
+    si (!conclave_statuas_struere(piscina, q, NIHIL, &statuae))
+    {
+        redde I;
+    }
+    omnes[statuarum++] = statuae.fixa;
+    c = (StatuaConcursus*)piscina_allocare(piscina, CONCURSUS_CAPACITAS
+        * magnitudo(StatuaConcursus));
+    n = statua_concursus_quaerere(piscina, omnes, statuarum,
+        CONCURSUS_DISTANTIA, CONCURSUS_AREA, c, CONCURSUS_CAPACITAS,
+        &memoria);
+    si (!memoria || n > CONCURSUS_CAPACITAS)
+    {
+        redde I;
+    }
+    per (k = ZEPHYRUM; k < n; k++)
+    {
+        constans StatuaMateria* a = &statuae.fixa->materiae[
+            c[k].materiae[ZEPHYRUM]];
+        constans StatuaMateria* b = &statuae.fixa->materiae[
+            c[k].materiae[I]];
+                           s32  j;
+
+        si (   a == b
+            || (c[k].axis == I && !c[k].positiva) || c[k].tectus
+            || a->umbra_sola || b->umbra_sola)
+        {
+            perge;
+        }
+        numerus++;
+        per (j = ZEPHYRUM; j < visorum; j++)
+        {
+            si (   visi[j].materiae[ZEPHYRUM]
+                       == c[k].materiae[ZEPHYRUM]
+                && visi[j].materiae[I] == c[k].materiae[I]
+                && visi[j].axis == c[k].axis
+                && visi[j].positiva == c[k].positiva)
+            {
+                frange;
+            }
+        }
+        si (j < visorum || visorum >= C)
+        {
+            perge;
+        }
+        visi[visorum].materiae[ZEPHYRUM]  = c[k].materiae[ZEPHYRUM];
+        visi[visorum].materiae[I]         = c[k].materiae[I];
+        visi[visorum].axis                = c[k].axis;
+        visi[visorum].positiva            = c[k].positiva;
+        visorum++;
+        imprimere("  oppidum %d domus %d munus %d: materiae %d %d axis"
+            " %d%c ad %.2f %.2f %.2f area %.4f\n", (integer)semen,
+            (integer)domus, (integer)q->petitio.munus,
+            (integer)c[k].materiae[ZEPHYRUM],
+            (integer)c[k].materiae[I], (integer)c[k].axis,
+            c[k].positiva ? '+' : '-', (f64)c[k].locus.x,
+            (f64)c[k].locus.y, (f64)c[k].locus.z, (f64)c[k].area);
+    }
+    redde numerus;
+}
+
+interior vacuum
+_sectio_contendentes (
+    CredoContextus* c)
+{
+    s32 numerus  = ZEPHYRUM;
+    s32 domuum   = ZEPHYRUM;
+    i32 semen;
+
+    (vacuum)c;
+    per (semen = I; semen <= CONCURSUS_SEMINA; semen++)
+    {
+             Piscina* piscina = piscina_generare_dynamicum("conclave", I
+                 << XX);
+      OppidumPraecepta  praecepta = oppidum_praecepta_ordinaria();
+         OppidumClivus  clivus;
+               Oppidum* o;
+           OppidumRete* r;
+          OppidumMunia* m;
+       OppidumConclave  domus[OPPIDUM_AEDIFICIA_MAXIMA];
+                   s32  n;
+                   s32  k;
+
+        praecepta.semen  = semen;
+        clivus.semen     = semen;
+        o = oppidum_struere(piscina, &praecepta, oppidum_clivi_altitudo,
+            &clivus);
+        r = oppidum_rete_nudum_struere(piscina, o);
+        m = oppidum_munia_struere(piscina, o, r,
+            oppidum_munia_formae());
+        oppidum_munia_occupare(o, m);
+        n = oppidum_conclavia_legere(o, r, m, domus,
+            OPPIDUM_AEDIFICIA_MAXIMA);
+        per (k = ZEPHYRUM; k < n; k++)
+        {
+             Piscina* intra = piscina_generare_dynamicum("domus", I
+                 << XX);
+            Conclave  q;
+
+            numerus += conclave_disponere(&domus[k].petitio, &q)
+                ? _contendentes(intra, &q, (s32)semen, k) : I;
+            domuum++;
+            piscina_destruere(intra);
+        }
+        piscina_destruere(piscina);
+    }
+    imprimere("  domus %d, facies contendentes %d\n", (integer)domuum,
+        (integer)numerus);
+    CREDO_MAIOR_S32(domuum, XXX);
+    CREDO_AEQUALIS_S32(numerus, ZEPHYRUM);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "argumenta", _sectio_argumenta, NIHIL, NIHIL, NIHIL, NIHIL },
     { "mensurae", _sectio_mensurae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "domus", _sectio_domus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "oppida", _sectio_oppida, NIHIL, NIHIL, NIHIL, NIHIL },
     { "statuae", _sectio_statuae, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "contendentes", _sectio_contendentes, NIHIL, NIHIL, NIHIL,
+        NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

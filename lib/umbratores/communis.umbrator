@@ -57,6 +57,10 @@ truncus Quadrum : quadrum {
                          * centrum mundi, y radius (0: nullus);
                          * materiae PERFORABILES intra id non
                          * pinguntur neque umbram iaciunt */
+    f4 velum;           /* VELUM: xyz scopus personae in spatio OCULI,
+                         * w vis (0: nullum, pictura eadem). Materiae
+                         * CEDENTES (LXIV) inter oculum et eum
+                         * exciduntur; umbras servant */
     f4 foci_modus;      /* FOCI (ignes, lucernae): x numerus eorum
                          * (0: nulli, pictura eadem). Loci
                          * sequuntur: xyz in spatio OCULI, w radius
@@ -83,8 +87,8 @@ truncus Quadrum : quadrum {
 
 truncus Propria : propria {
     f4 color;
-    f4 varia;           /* x limen alpha, y emissiva, z nitor,
-                         * w metallum */
+    f4 varia;           /* x limen alpha, y I emissiva, 0.25
+                         * translucida, z nitor, w metallum */
     f4 involutio;
     f4 tabulae;         /* x vis tabulae normalium (0 = nulla),
                          * y obscuratio, z latus tegulae materiae
@@ -227,6 +231,29 @@ f32 foramine_excisum (f2 mundi, f2 pixeli, f32 longinqua)
         redde 0.0;
     }
     redde pondus > tremor ? 0.0 : 1.0;
+}
+
+/* VELUM: 1 si pixelum rei CEDENTIS inter oculum et personam iacet.
+ * Conus ab oculo ad scopum (radius ad scopum 3.4 unitates); ora eius
+ * tremore pixelorum evanescit. Quod infra genua personae iacet (humus,
+ * gradus) et quod post eam est manet */
+f32 velo_excisum (f3 oculi, f2 pixeli)
+{
+    f32 quadratum = maximum(scalare(quadrum.velum.xyz,
+        quadrum.velum.xyz), 0.0001);
+    f32 pars   = scalare(oculi, quadrum.velum.xyz) / quadratum;
+    f32 abest  = mensura(oculi - quadrum.velum.xyz * pars);
+    f32 pondus = satura((3.4 * pars - abest) / maximum(1.3 * pars,
+        0.0001)) * quadrum.velum.w;
+
+    si (   quadrum.velum.w <= 0.0 || pars <= 0.0 || pars > 0.93
+        || scalare(oculi - quadrum.velum.xyz, quadrum.sursum.xyz)
+            < -0.9)
+    {
+        redde 0.0;
+    }
+    redde pondus > satura(tremor_pixeli(pixeli)) * 0.999 ? 1.0
+        : 0.0;
 }
 
 /* VERUM (1) si locus mundi (x z) intra PUTEUM est. Margo durus:

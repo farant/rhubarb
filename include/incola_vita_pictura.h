@@ -15,6 +15,7 @@
 /* <aedilis corpus="lib/incola_vita_pictura.c"/> */
 
 #include "latina.h"
+#include "incola_instrumenta.h"
 #include "incola_vita.h"
 #include "piscina.h"
 #include "statua_locatae.h"
@@ -23,11 +24,14 @@
 #define INCOLA_VITAE_VISUS     95.0f    /* ultra: non pingitur */
 #define INCOLA_VITAE_PROPE     28.0f    /* ultra: positura quarto quoque
                                          * quadro */
+#define INCOLA_VITAE_AD_OCULUM  1.1f    /* propior oculo non pingitur:
+                                        * oculus intra corpus esset */
 
 nomen structura {
     constans IncolaVita* vita;
                  Statua* statuae[INCOLA_VITA_MAXIMI];
      StereometriaMatrix* matrices;    /* INCOLAE_ARTICULI cuique */
+      IncolaInstrumenta* instrumenta;
                     b32* paratae;     /* positura iam semel facta */
                     i32  quadrum;
                     i32  locatae;     /* quadro ultimo */

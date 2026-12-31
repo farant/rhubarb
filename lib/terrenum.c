@@ -1341,6 +1341,11 @@ terrenum_colores (
         _colores_addere(colores, &regio->minores[k].formula.colores,
             pondera[k + I]);
     }
+    si (regio->color_saxi)
+    {
+        regio->color_saxi(regio->color_saxi_datum, x, z,
+            colores->saxum);
+    }
 }
 
 
@@ -1419,6 +1424,28 @@ terrenum_silva (
 }
 
 f32
+terrenum_nuditas (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z)
+{
+    f32 loca[TERRENUM_LOCI_MAXIMI];
+    i32 k;
+
+    si (   regio->locus_nudus == ZEPHYRUM || !regio->loca.pondera
+        || regio->locus_nudus > TERRENUM_LOCI_MAXIMI)
+    {
+        redde 0.0f;
+    }
+    per (k = ZEPHYRUM; k < TERRENUM_LOCI_MAXIMI; k++)
+    {
+        loca[k] = 0.0f;
+    }
+    regio->loca.pondera(regio->loca.datum, x, z, loca);
+    redde loca[regio->locus_nudus - I];
+}
+
+f32
 terrenum_saxetum (
     constans TerrenumRegio* regio,
                        f32  x,
@@ -1437,19 +1464,7 @@ terrenum_saxetum (
     /* in clivis, et sparsim in terra alta */
     v = _gradus_lenis(0.50f, 1.00f, c);
     v += 0.35f * _gradus_lenis(8.0f, 16.0f, h);
-    si (   regio->locus_nudus > ZEPHYRUM && regio->loca.pondera
-        && regio->locus_nudus <= TERRENUM_LOCI_MAXIMI)
-    {
-        f32 loca[TERRENUM_LOCI_MAXIMI];
-        i32 k;
-
-        per (k = ZEPHYRUM; k < TERRENUM_LOCI_MAXIMI; k++)
-        {
-            loca[k] = 0.0f;
-        }
-        regio->loca.pondera(regio->loca.datum, x, z, loca);
-        v += loca[regio->locus_nudus - I];
-    }
+    v += terrenum_nuditas(regio, x, z);
     redde v > 1.0f ? 1.0f : v;
 }
 
@@ -2215,4 +2230,32 @@ terrenum_apertura_tangit (
 
     redde a->x + radius > x0 && a->x - radius < x0 + latus
         && a->z + radius > z0 && a->z - radius < z0 + latus;
+}
+
+
+/* ==================================================
+ * Saxa
+ * ================================================== */
+
+#define SAXI_RADIUS_MINIMUS  0.45f
+#define SAXI_RADIUS_AUCTUS   1.6f
+
+/* sors eadem ac formae et gyri saxi (terrenum_tesserae.c) */
+f32
+terrenum_saxi_radius (
+    constans TerrenumRegio* regio,
+                       s32  cx,
+                       s32  c_z,
+                       f32  scala)
+{
+    i32 h = (i32)cx * 73856093u ^ (i32)c_z * 19349663u
+        ^ regio->semen * 83492791u;
+    f32 pars;
+
+    h     ^= h >> XIII;
+    h     *= 0x5bd1e995u;
+    h     ^= h >> XV;
+    pars  = (f32)((h >> XXIV) & 0xFFu) / 255.0f;
+    redde (SAXI_RADIUS_MINIMUS + SAXI_RADIUS_AUCTUS * pars * pars)
+        * scala;
 }
