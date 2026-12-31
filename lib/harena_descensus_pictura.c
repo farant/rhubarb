@@ -1,6 +1,7 @@
 /* harena_descensus_pictura.c - vide harena_descensus_pictura.h */
 
 #include "harena_descensus_pictura.h"
+#include "harena_ludicrum.h"
 #include "harena_musica.h"
 #include "partes_forma.h"
 #include <math.h>
@@ -201,6 +202,41 @@ _gigas_praesens (
     redde h->gigantes.singuli;
 }
 
+/* in castello ligneo heroes sunt personae quas nemo elegit; stant ut
+ * pictae, tempus nullum */
+interior vacuum
+_heroes_locare (
+    HarenaDescensusPictura* p,
+             StatuaLocatae* index)
+{
+    i32 prima   = harena_picturae_persona(p->pictura, ZEPHYRUM);
+    i32 altera  = p->pugna && p->pugna->athletarum > I
+        ? harena_picturae_persona(p->pictura, I) : prima;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < HARENA_HEROES; k++)
+    {
+        StereometriaMatrix locus;
+                       i32 varietas;
+                       i32 persona;
+
+        si (!harena_vorago_heros_visus(p->vorago, k, &locus, &varietas))
+        {
+            perge;
+        }
+        per (persona = ZEPHYRUM; persona < PERSONAE_LUDI; persona++)
+        {
+            si (   persona != prima && persona != altera
+                && varietas-- == ZEPHYRUM)
+            {
+                harena_picturam_personam_locare(p->pictura, index, k,
+                    persona, &locus, 0.0f);
+                frange;
+            }
+        }
+    }
+}
+
 /* solum voraginis et gigas qui in id cadit */
 interior vacuum
 _voraginem_locare (
@@ -211,6 +247,7 @@ _voraginem_locare (
     HarenaDescensusPictura* p = (HarenaDescensusPictura*)datum;
 
     harena_vorago_locare(p->vorago, index, mundi);
+    _heroes_locare(p, index);
     si (p->gigas_pingitur)
     {
         harena_gigas_locare(p->gigantis, index, mundi);

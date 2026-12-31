@@ -11,7 +11,7 @@
  *              [-capturae A,B,C] [-basis VIA] [-rogationes 0|1|VIA]
  *              [-volume 0..100] [-hypogeum | -gigas |
  *              -truces 1..3] [-saltus]
- *              [-circus] [-vorago] [-alchemista] [-bellum]
+ *              [-circus] [-vorago] [-alchemista] [-ludicrum] [-bellum]
  *              [-duo] [-qualitas S] [-charta N]
  *   bin/harena -rogare VERBA   ludum currentem rogare aut mutare
  *
@@ -55,7 +55,9 @@
  * harena.circus.per; ipsa vehicula: vehiculum.*).
  * -vorago: item, sed lusor foramen est quod mensam, deinde cameram
  * et aulam gigantis devorat (lib/harena_vorago.c; numerus
- * harena.vorago.per). -alchemista: vorago in officina alchemistae
+ * harena.vorago.per). -alchemista: vorago in officina alchemistae.
+ * -ludicrum: vorago in castello ligneo (tertium quodque solum
+ * voraginis, sine hac optione numquam)
  * -bellum: item, sed campus belli: flumen hostium, turres sociae,
  * signum defendendum (lib/harena_bellum.c; numerus
  * harena.bellum.per).
@@ -198,6 +200,7 @@ nomen structura {
                    b32  circus;
                    b32  vorago;
                    b32  officina;
+                   b32  ludicra;
                    b32  bellum;
                    b32  gigas;
                    i32  trucum;         /* 0: gigas lapideus */
@@ -249,6 +252,7 @@ HarenaDescensusPictura  descensus_pictura;
                     b32  ab_circo;       /* item in circo */
                     b32  ab_furto;
                     b32  ab_voragine;    /* item foramine */
+                    b32  ludicra;        /* cum castellis ligneis */
                     b32  ab_bello;       /* item in campo belli */
                     b32  in_gigante;     /* pro conclavi */
                Gigantes  gigantes;
@@ -350,7 +354,7 @@ _usus (vacuum)
     fprintf(stderr,
         "              [-hypogeum [-duo] [-solum N]\n"
         "               [-cubiculum ROOM | -saltus | -carrus | -semitae"
-        " | -circus | -vorago | -alchemista | -bellum]\n"
+        " | -circus | -vorago | -alchemista | -ludicrum | -bellum]\n"
         "               [-fauces N (H: be a hole, N times a floor)]\n"
         "               [-glandes N] [-modi split,bounce,big,sprout,\n"
         "                frost,fire,electric,frost-barrels]\n"
@@ -591,6 +595,12 @@ _optiones_legere (
             o->hypogeum  = VERUM;
             o->vorago    = VERUM;
             o->officina  = VERUM;
+        }
+        alioquin si (strcmp(argv[k], "-ludicrum") == ZEPHYRUM)
+        {
+            o->hypogeum  = VERUM;
+            o->vorago    = VERUM;
+            o->ludicra   = VERUM;
         }
         alioquin si (strcmp(argv[k], "-gigas") == ZEPHYRUM)
         {
@@ -1245,6 +1255,7 @@ _pugnam_novam (
                 cursus->descensus.merces.peculium.formae[k]
                     = (AsseclaForma)(k % ASSECLAE_FORMAE);
             }
+            cursus->descensus.vorago->ludicra = cursus->ludicra;
             si (cursus->ab_bello)
             {
                 (vacuum)harena_descensus_in_bellum(&cursus->descensus,
@@ -1550,6 +1561,10 @@ _inscriptionem_incipere (
     {
         _personam_inscribere(cursus, I);
         _iussum_inscribere(cursus, "socius 1");
+    }
+    si (cursus->ludicra)
+    {
+        _iussum_inscribere(cursus, "ludicra 1");
     }
     si (cursus->ab_bello)
     {
@@ -2545,6 +2560,11 @@ _iussa_actorum (
         {
             cursus->ab_bello       = VERUM;
             cursus->saltus_primus  = profunditas;
+            perge;
+        }
+        si (strcmp(linea, "ludicra 1") == ZEPHYRUM)
+        {
+            cursus->ludicra = VERUM;
             perge;
         }
         si (   cursus->in_hypogeo && sscanf(linea, "vorago %d",
@@ -3578,6 +3598,7 @@ _ludere (
     cursus->ab_semitis   = o->semitae;
     cursus->ab_circo     = o->circus;
     cursus->ab_voragine  = o->vorago;
+    cursus->ludicra      = o->ludicra;
     cursus->ab_bello     = o->bellum;
     cursus->saltus_primus      = o->solum ? o->solum
         : o->bellum ? VII : o->circus ? VIII : o->officina ? X
