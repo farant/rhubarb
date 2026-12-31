@@ -18,3 +18,23 @@
   1.0 us for perches, 1.1 us for placing; worst single frame 0.43 ms. The
   ground is only asked when a bird chooses a place, starts a flight or runs.
 - Not done: birds do not know castle walls or camp tents; they may land there.
+
+## 2026-12-30 - cardinal, goldfinch, chickadee, gull, woodpecker
+
+- Fran chose "Add all five". What sets a genus apart sits in one table,
+  `NATURAE` in lib/aves.c (speed, wing beat, how close they let you come, how
+  far out they live, bounding flight, gliding). Each genus has its own
+  `_X_agere`; flight, fear and appearing are shared.
+- Gulls glide along the shore in arcs and never circle: circling still means
+  "dungeon here". Shore is the caller's callback `terra.litus`; the walker
+  calls low flat land shore when the sea is 16 or 42 units away in one of
+  eight directions. Lakes are not shore.
+- Gulls first lived 42-50 units away and nobody would have noticed them. Now
+  they look for a place within the normal ring, and only if there is no shore
+  in it, up to 1.8 times farther.
+- The woodpecker needs trunks, not perches: `aves_rami` collects near-vertical
+  faces that do not sway, 1.5 to 4.6 above the root. In pictures from the game
+  its tail must touch the bark, or it seems to float.
+- Goldfinches are absent in winter.
+- To photograph one bird: the walk with -passus is repeatable, so one hidden
+  run reports where the birds are and a second one looks there.
