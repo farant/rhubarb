@@ -272,7 +272,7 @@ _sectio_idem (
         (memoriae_index)capacitas * magnitudo(f32));
     CREDO_NECESSE(ante != NIHIL && post != NIHIL);
     CREDO_GRADUS("XL varietates cuiusque vocis: exempla eadem");
-    per (genus = ZEPHYRUM; genus < (i32)VOCUM_AVIUM; genus++)
+    per (genus = ZEPHYRUM; genus < (i32)VOX_CARDINALIS_CANTUS; genus++)
     {
         i32 diversa   = ZEPHYRUM;
         i32 sonantia  = ZEPHYRUM;

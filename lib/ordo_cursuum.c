@@ -245,6 +245,63 @@ ordo_silentium (
     redde nunc > ultimum ? nunc - ultimum : ZEPHYRUM;
 }
 
+s64
+ordo_otium (
+      constans character* sedes,
+    constans OrdoTessera* tessera,
+                     s64  nunc,
+                 Piscina* piscina)
+{
+    constans character* via;
+                   s64  ultimum;
+
+    via = ordo_via(sedes, "cursus", tessera->numerus, "labor",
+        piscina);
+    si (!tessera->currit || !filum_existit(via))
+    {
+        redde ZEPHYRUM;
+    }
+    ultimum = _numerum_legere(_plagulam_legere(via, piscina));
+    redde ultimum > ZEPHYRUM && nunc > ultimum ? nunc - ultimum
+                                               : ZEPHYRUM;
+}
+
+constans character*
+ordo_monitum (
+      constans character* sedes,
+    constans OrdoTessera* tessera,
+                     s64  nunc,
+                     s64  limes_silentii,
+                     s64  limes_otii,
+                 Piscina* piscina)
+{
+          s64 silet = ordo_silentium(sedes, tessera, nunc, piscina);
+          s64 otium = ordo_otium(sedes, tessera, nunc, piscina);
+          b32 notus;
+    character t[CXXVIII];
+
+    si (!tessera->currit)
+    {
+        redde "";
+    }
+    si (otium >= limes_otii)
+    {
+        sprintf(t, "vix laborat (%s): exspectat aut pendet, et locum"
+            " tenet", ordo_mora_scribere(otium, piscina));
+        redde _iungere(t, "", "", piscina);
+    }
+    si (silet < limes_silentii)
+    {
+        redde "";
+    }
+    notus = filum_existit(ordo_via(sedes, "cursus", tessera->numerus,
+        "labor", piscina));
+    sprintf(t, "diu silet (%s): %s", ordo_mora_scribere(silet, piscina),
+        notus ? "processor laborat, fortasse in circulo"
+              : "fortasse pendet");
+    redde _iungere(t, "", "", piscina);
+}
+
 constans character*
 ordo_mora_scribere (
         s64  secundae,

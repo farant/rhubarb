@@ -7,6 +7,9 @@
 # habet (HTML et JS virgulis simplicibus scribuntur): litterae C nihil
 # mutant.
 #
+# Sub FABRICA_SCRIPTURA exitus in scripturam iudicis scribitur, arbor
+# intacta.
+#
 # Usus: ./tools/commentarius_pagina_generare.sh            # scribit
 #       ./tools/commentarius_pagina_generare.sh -probare   # recens? 0/1
 set -u
@@ -48,5 +51,9 @@ if [ "$PROBARE" = 1 ]; then
     cmp -s "$NOVUM" "$EXITUS" || {
         echo "commentarius_pagina: $EXITUS vetus est" >&2; exit 1; }
     exit 0
+fi
+if [ -n "${FABRICA_SCRIPTURA:-}" ]; then
+    EXITUS="$FABRICA_SCRIPTURA/$EXITUS"
+    mkdir -p "$(dirname "$EXITUS")" || exit 2
 fi
 cp "$NOVUM" "$EXITUS"

@@ -183,8 +183,9 @@
  *                cum -passus 0) supra quodque os grex gyrat et e
  *                longinquo viam ad hypogeum monstrat; pauci in porta
  *                sedent, nocte omnes. Mores: corvi.*. 0 nulli.
- * -aves N        TURDI ET GARRULI: I (ordinarium; cum -passus 0) turdi
- *                in prato currunt, garruli in arboribus clamant.
+ * -aves N        AVES PARVAE: I (ordinarium; cum -passus 0) turdi et
+ *                cardueles in prato, garruli, cardinales, pari in
+ *                arboribus, lari ad mare, picus in truncis.
  *                Mores: aves.*. 0 nulli.
  * -pugna N       LIMACES ET CERTAMEN in terra infinita: I
  *                (ordinarium) limaces caeruleae in locis apertis
@@ -1004,7 +1005,7 @@ nomen structura {
     /* CORVI SUPRA ORA (-corvi) */
            AmbulatorCorvi  corvi;
       AmbulatorLampyrides  lampyrides;     /* -lampyrides */
-    /* TURDI ET GARRULI (-aves) */
+    /* AVES PARVAE (-aves) */
             AmbulatorAves  aves;
              StatuaLocata  aliena[ALIENA_MAXIMA];
           constans Statua* alienorum_gressus[ALIENA_MAXIMA];
@@ -6710,12 +6711,14 @@ _terrenum_notare (
     }
     si (cursus->aves.valet)
     {
-        imprimere("ambulator: aves: turdi %u, garruli %u, rami %u\n",
+        imprimere("ambulator: aves: turdi %u, garruli %u, rami %u,"
+            " trunci %u\n",
             (insignatus integer)aves_numerus(&cursus->aves.aves,
                 AVIS_TURDUS),
             (insignatus integer)aves_numerus(&cursus->aves.aves,
                 AVIS_GARRULUS),
-            (insignatus integer)cursus->aves.rami.numerus);
+            (insignatus integer)cursus->aves.rami.numerus,
+            (insignatus integer)cursus->aves.rami.truncorum);
         ambulator_aves_imprimere(&cursus->aves);
     }
     si (cursus->oves)
@@ -7348,10 +7351,14 @@ _scaenam_implere (
     {
         constans MundusLusor* lusor = &cursus->ambulator.latus.lusor;
 
-        unda_picturam_spectare(cursus->unda.pictura,
-            scaena->oculus.locus, stereometria_vector(lusor->corpus.x,
-                lusor->corpus.y + lusor->forma.altitudo * 0.5f,
-                lusor->corpus.z));
+        si (cursus->unda.pictura)
+        {
+            unda_picturam_spectare(cursus->unda.pictura,
+                scaena->oculus.locus, stereometria_vector(
+                    lusor->corpus.x, lusor->corpus.y
+                        + lusor->forma.altitudo * 0.5f,
+                    lusor->corpus.z));
+        }
         (vacuum)ambulator_undam_locare(&cursus->unda, l);
     }
     si (cursus->aliger_valet && _in_terra(cursus))
@@ -9142,7 +9149,7 @@ _corvos_curare (
     redde VERUM;
 }
 
-/* turdi et garruli circa personam */
+/* aves parvae circa personam */
 interior b32
 _aves_curare (
     Cursus* cursus,
