@@ -190,7 +190,8 @@ _domum_legere (
                 r->x,
                 r->z));
         }
-        /* mensae cauponae foris stant: fenestra venalis pistrini solius */
+        /* mensae cauponae foris stant: fenestra venalis solius
+         * pistrini */
         si (   r->positura.genus == MUNIA_PARS_MENSA
             && m->munia->loci[locus].genus == MUNIA_PISTRINUM)
         {

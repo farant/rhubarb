@@ -60,6 +60,12 @@
 /* tempus (secundae) quo oculus post impedimentum sublatum foras
  * redit (constans lenitionis exponentialis) */
 #define MUNDUS_OCULI_REDITUS           0.35f
+/* ELATIO: ubi a tergo locus deest (domus in vico), oculus super corpus
+ * scandit: gradus quibus quaeritur, et tempus ascensus */
+#define MUNDUS_OCULI_ELATIONIS_GRADUS   4.0f
+#define MUNDUS_OCULI_ELATIONIS_ASCENSUS 0.12f
+/* sub lamina (tecto super viam) oculus tantum abest */
+#define MUNDUS_OCULI_SUB_LAMINA         0.3f
 
 nomen structura {
     f32 gyrus;        /* quo oculus spectat: 0 = ad -z, XC = ad +x */
@@ -68,6 +74,10 @@ nomen structura {
     f32 campus;       /* angulus verticalis totus (gradus) */
     f32 umerus;       /* scopus dextrorsum a corpore (unitates): oculus
                        * super umerum; muri eum ad corpus trahunt */
+    f32 elatio;       /* gradus additi lineae oculi, non visui petito;
+                       * 0 ordinarium (mundus_oculi_elatio) */
+    b32 lenitur;      /* vocans ipse elationem lenit: oculus numquam
+                       * per saltum levatur, sed prope manet */
 } MundusOculiSitus;
 
 /* situs ordinarius gyro dato */
@@ -94,7 +104,10 @@ mundus_oculi_gyrus_post (
  * bisectionem quaeritur, ne oculus gradatim saliat). Si id propius
  * quam MUNDUS_OCULI_DISTANTIA_MINIMA est, oculus ad distantiam
  * minimam manet et SUPRA superficiem tollitur; inclinatio tunc ad
- * scopum denuo dirigitur (ad MAXIMAM coacta).
+ * scopum denuo dirigitur (ad MAXIMAM coacta). Si inde corpus non
+ * videtur (domus, rupes alta interposita), oculus non tollitur sed
+ * super corpus scandit (mundus_oculi_elatio). Lamina (tegmen) lineam
+ * quoque impedit.
  *
  * NATANTIS scopus ad MUNDUS_OCULI_SUPRA_AQUAM supra aquam tollitur,
  * si humilior est: continue dum pedes a MUNDUS_VADO ad
@@ -161,6 +174,28 @@ f32
 mundus_oculi_distantiam_lenire (
     f32 praesens,
     f32 libera,
+    f32 secundae);
+
+/*
+ * mundus_oculi_elatio - quot gradus oculus super corpus scandere debet
+ *
+ * 0 si a tergo saltem MUNDUS_OCULI_DISTANTIA_MINIMA libera est, aut si
+ * oculus supra impedimentum humile sublatus corpus videt. Aliter
+ * elatio minima cum qua tantum liberum est; si nulla sufficit, ea quae
+ * maximum dat. @situs: distantia PLENA; elatio eius neglegitur
+ */
+f32
+mundus_oculi_elatio (
+              constans Mundus* mundus,
+                          i32  sequens,
+                          f32  altitudo,
+    constans MundusOculiSitus* situs);
+
+/* elatio per tempus lenita: ascensus celer, descensus lentus */
+f32
+mundus_oculi_elationem_lenire (
+    f32 praesens,
+    f32 petita,
     f32 secundae);
 
 /*

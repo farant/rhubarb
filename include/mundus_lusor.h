@@ -95,6 +95,8 @@ nomen structura {
                  f32 oculi_distantia;  /* lenita: impedimentum statim
                                         * intro trahit, leniter foras
                                         * redit; 0 = nondum quaesita */
+                 f32 oculi_elatio;     /* lenita: super corpus ubi a
+                                        * tergo locus deest */
 } MundusLusor;
 
 MundusLusorMores

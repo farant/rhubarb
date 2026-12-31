@@ -149,7 +149,9 @@ mundus_lusor_oculum_ponere (
 {
     MundusOculiSitus situs = situm_ordinarium(l);
 
-    situs.inclinatio = l->oculi_inclinatio;
+    situs.inclinatio  = l->oculi_inclinatio;
+    situs.elatio      = l->oculi_elatio;
+    situs.lenitur     = VERUM;
     /* distantia lenita; sub minima mundus_oculum_ponere ipse oculum
      * supra superficiem tollit, ergo non infra eam traditur */
     si (   l->oculi_distantia > 0.0f
@@ -232,6 +234,10 @@ oculi_distantiam_curare (
                  f32 libera;
 
     situs.inclinatio  = l->oculi_inclinatio;
+    l->oculi_elatio   = mundus_oculi_elationem_lenire(l->oculi_elatio,
+        mundus_oculi_elatio(&l->mundus, ZEPHYRUM, l->forma.altitudo,
+        &situs), secundae);
+    situs.elatio      = l->oculi_elatio;
     libera            = mundus_oculi_distantia_libera(&l->mundus,
         ZEPHYRUM, l->forma.altitudo, &situs);
     si (!(libera > 0.0f))

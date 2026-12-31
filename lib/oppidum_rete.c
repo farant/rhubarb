@@ -745,8 +745,11 @@ _scalas_ponere (
                       Opus* p,
     constans OppidumTaenia* t)
 {
-    s32 n       = t->puncta - I;
-    s32 plana   = _absolutum(_medium_z(t, n) - _medium_z(t, ZEPHYRUM));
+    /* limen scalarum summarum gradus non est */
+    s32 limen  = t->series == ZEPHYRUM ? I : ZEPHYRUM;
+    s32 n      = t->puncta - I - limen;
+    s32 plana   = _absolutum(_medium_z(t, n + limen) - _medium_z(t,
+        limen));
     s32 partes  = fixus_coge(plana / PASSUS_VIAE, I, n);
     s32 primum  = ZEPHYRUM;
     s32 prior   = ZEPHYRUM;
@@ -755,7 +758,7 @@ _scalas_ponere (
     per (i = ZEPHYRUM; i <= partes; i++)
     {
         /* in medio gradu, ubi pes stat */
-        s32 j = (n - I) * i / partes;
+        s32 j = limen + (n - I) * i / partes;
         s32 q = _punctum(p, (_medium_x(t, j) + _medium_x(t, j + I))
             / II, t->y[j + I], (_medium_z(t, j) + _medium_z(t, j + I))
             / II, t->gradus);
@@ -771,8 +774,8 @@ _scalas_ponere (
 
             si (e)
             {
-                e->gradus_altitudo = _absolutum(t->y[n]
-                    - t->y[ZEPHYRUM]) / n;
+                e->gradus_altitudo = _absolutum(t->y[n + limen]
+                    - t->y[limen]) / n;
             }
         }
         prior = q;
@@ -1471,13 +1474,13 @@ _res_obstat (
 
     per (k = ZEPHYRUM; k < o->occupatorum; k++)
     {
-        constans OppidumOccupatum* e = &o->occupata[k];
+         constans OppidumOccupatum* e = &o->occupata[k];
         constans OppidumAedificium* a;
-        s32 i    = e->superior ? ZEPHYRUM : III;
-        s32 j    = e->superior ? I : II;
-        s32 d_x;
-        s32 d_z;
-        s32 l;
+                               s32  i = e->superior ? ZEPHYRUM : III;
+                               s32  j = e->superior ? I : II;
+                               s32  d_x;
+                               s32  d_z;
+                               s32  l;
 
         /* puteus areae nullum aedificium habet */
         si (e->aedificium < ZEPHYRUM)

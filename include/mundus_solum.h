@@ -115,6 +115,14 @@ mundus_solum_struere (
     constans Statua* locus,
             Piscina* piscina);
 
+/* tegmen super (x, z), etiam sine corpore noto. FALSUM: nullum */
+b32
+mundus_solum_lamina (
+    constans MundusSolum* s,
+                     f32  x,
+                     f32  z,
+                     f32* y);
+
 /* genus cellae in qua (x, z) iacet; extra tabulam NIHIL */
 MundusSoliGenus
 mundus_solum_genus (
