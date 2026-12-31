@@ -145,6 +145,8 @@ f4 via_lucis (Vertex v, f32 plena)
     f3  albedo = in_lucem(c.rgb) * propria.color.rgb;
     f3  n;
     f3  plana;
+    f3  lucens;
+    f3  solis;
     f32 obscuratio;
     f32 m;
     f32 incidentia;
@@ -394,12 +396,24 @@ f4 via_lucis (Vertex v, f32 plena)
         albedo = albedo * misce(1.0, 0.68, pondus);
         tp.g   = tp.g * misce(1.0, 0.3, pondus);
     }
-    incidentia = maximum(scalare(n, quadrum.lux.xyz), 0.0);
+    /* TRANSLUCIDA: facies tenuis (petalum) a tergo quoque lucem solis
+     * accipit, paulo debiliorem. Normalis lucis sola vertitur: quae ad
+     * oculum spectat (physica, lucernae) manet; facies plana lucernarum
+     * item manet */
+    lucens = n;
+    solis  = plana;
+    si (propria.varia.y > 0.1 && scalare(n, quadrum.lux.xyz) < 0.0)
+    {
+        lucens = -n;
+        solis  = -plana;
+        albedo = albedo * 0.8;
+    }
+    incidentia = maximum(scalare(lucens, quadrum.lux.xyz), 0.0);
     directa = quadrum.sol.rgb * incidentia;
     si (incidentia > 0.0)
     {
-        directa *= sol_attingit(v.oculi, plana,
-            maximum(scalare(plana, quadrum.lux.xyz), 0.0))
+        directa *= sol_attingit(v.oculi, solis,
+            maximum(scalare(solis, quadrum.lux.xyz), 0.0))
             * nubium_umbra(mundi);
     }
     obscuratio = misce(1.0, tp.r, propria.tabulae.y);

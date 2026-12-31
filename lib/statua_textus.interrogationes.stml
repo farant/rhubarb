@@ -1,0 +1,12 @@
+<interrogationes unitas="statua_textus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I keep a big new model from slowing down the frame that first shows it?
+    <responsum symbolum="statua_texere" via="include/statua_textus.h">Call
+      it as the last step of the worker job that builds the model. The
+      worker then joins equal vertices and computes the content key, and
+      the renderer only copies the result to the graphics card. The
+      picture stays the same to the byte.</responsum>
+  </interrogatio>
+
+</interrogationes>

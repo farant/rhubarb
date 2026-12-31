@@ -251,12 +251,46 @@ _sectio_cauda (
     CREDO_VERUM(quadrorum_cauda_medium(&cauda) == 3.0);
 }
 
+interior vacuum
+_sectio_tarda (
+    CredoContextus* c)
+{
+    QuadrorumTardi tardi;
+               s64 nunc = 5000;
+
+    (vacuum)c;
+    memset(&tardi, ZEPHYRUM, magnitudo(tardi));
+    CREDO_GRADUS("ante moram nihil numeratur");
+    quadrorum_tardos_addere(&tardi, nunc);
+    quadrorum_tardos_addere(&tardi, nunc + 400);
+    nunc += QUADRORUM_TARDORUM_MORA;
+    quadrorum_tardos_addere(&tardi, nunc);
+    CREDO_AEQUALIS_I32(tardi.fines, III);
+    CREDO_AEQUALIS_I32(tardi.quadra, ZEPHYRUM);
+    CREDO_GRADUS("limites ipsi nondum tardi sunt");
+    nunc += QUADRUM_TARDUM;
+    quadrorum_tardos_addere(&tardi, nunc);
+    CREDO_AEQUALIS_I32(tardi.tarda, ZEPHYRUM);
+    nunc += QUADRUM_TARDUM + I;
+    quadrorum_tardos_addere(&tardi, nunc);
+    nunc += QUADRUM_HAERENS;
+    quadrorum_tardos_addere(&tardi, nunc);
+    nunc += QUADRUM_HAERENS + I;
+    quadrorum_tardos_addere(&tardi, nunc);
+    CREDO_AEQUALIS_I32(tardi.quadra, IV);
+    CREDO_AEQUALIS_I32(tardi.tarda, III);
+    CREDO_AEQUALIS_I32(tardi.haerentia, I);
+    CREDO_VERUM(tardi.ms_maximum == QUADRUM_HAERENS + I);
+    quadrorum_tardos_addere(NIHIL, nunc);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "verum", _sectio_verum, _horam_reponere, NIHIL, NIHIL, NIHIL },
     { "fixum", _sectio_fixum, _horam_reponere, NIHIL, NIHIL, NIHIL },
     { "fictum", _sectio_fictum, _horam_reponere, NIHIL, NIHIL, NIHIL },
     { "census", _sectio_census, _horam_reponere, NIHIL, NIHIL, NIHIL },
     { "cauda", _sectio_cauda, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "tarda", _sectio_tarda, NIHIL, NIHIL, NIHIL, NIHIL },
     { "gradus aequi", _sectio_gradus_aequi, NIHIL, NIHIL, NIHIL,
         NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }

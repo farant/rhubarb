@@ -1,0 +1,4 @@
+<mundus titulus="bare granite dome with fallen shells" latus="128" tumuli="0" semen="1" tempus="1">
+  <vacuum x="0" z="56" radius="4"/>
+  <res genitor="tholus_graniti" x="0" z="-8" obstaculum="8" forma="11"><par titulus="latitudo" valor="150"/><par titulus="altitudo" valor="76"/><par titulus="elongatio" valor="1.2"/></res>
+</mundus>

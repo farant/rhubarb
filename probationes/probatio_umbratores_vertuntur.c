@@ -7,6 +7,8 @@
 #include "umbrator_systema_d3d.h"   /* ANTE latina.h */
 #include "latina.h"
 #include "credo.h"
+#include "imagines_schirmi_umbratores.h"
+#include "lamina_umbratores.h"
 #include "lux_resultans_umbratores.h"
 #include "pictrix_ordo_umbratores.h"
 #include "statua_pictrix_umbratores.h"
@@ -50,7 +52,7 @@ interior vacuum
 _sectio_omnes (
     CredoContextus* c)
 {
-    Umbrator u[XVIII];
+    Umbrator u[XX];
          i32 k;
          i32 n = ZEPHYRUM;
 
@@ -74,8 +76,10 @@ _sectio_omnes (
     ADDE("radii", UMBRATOR_RADII_HLSL);
     ADDE("summa", UMBRATOR_SUMMA_HLSL);
     ADDE("reticulum", UMBRATOR_RETICULUM_HLSL);
+    ADDE("imago_schirmi", UMBRATOR_IMAGO_SCHIRMI_HLSL);
+    ADDE("lamina", UMBRATOR_LAMINA_HLSL);
 #undef ADDE
-    CREDO_AEQUALIS_I32(n, XVIII);
+    CREDO_AEQUALIS_I32(n, XX);
     per (k = ZEPHYRUM; k < n; k++)
     {
         CREDO_GRADUS(u[k].titulus);

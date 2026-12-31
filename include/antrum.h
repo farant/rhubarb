@@ -90,6 +90,14 @@ antra_curare (
                        f32  x,
                        f32  z);
 
+/* quaestionem FINITAM cellae memoriae mandare, ut antra_curare eam
+ * legisset: sic cella per quadra multa examinari potest. VERUM: os
+ * patet */
+b32
+antra_responsum_ponere (
+                      Antra* a,
+    constans AntrumQuaestio* q);
+
 /* cellae vicinae omnes iam lectae */
 b32
 antra_quieta (

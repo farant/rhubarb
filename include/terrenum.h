@@ -419,6 +419,42 @@ nomen structura {
        constans vacuum* udi_datum;
 } TerrenumTofiSoli;
 
+/* COLOR SAXI NUDI per locum (petra alia, color alius): 'rgb' colorem
+ * saxi regionis (sRGB 0 .. 255) tenet, vocatio eum mutat aut relinquit.
+ * PURA sit, datum non mutetur dum regio vivit */
+nomen vacuum (*TerrenumColorSaxi)(
+    constans vacuum* datum,
+                f32  x,
+                f32  z,
+                f32* rgb);
+
+/* SEDES operum hominum (castella, castra, antra) et gigantum ex insula
+ * tota electae, ne quaeque cella suum sine vicinis poscat, et spatia
+ * aliis servata (ambulator_sedes.h). Vocationes PURAE sint, datum non
+ * mutetur dum regio vivit. NIHIL: cella quaeque licet, terra tota vacat */
+enumeratio {
+    TERRENUM_SEDES_CASTELLUM = 0,
+    TERRENUM_SEDES_CASTRA,
+    TERRENUM_SEDES_ANTRUM,
+    TERRENUM_SEDES_GIGAS,
+    TERRENUM_SEDIUM_GENERA
+};
+
+/* cella secundum latus generis sui (CASTELLA_SITUS_CELLA,
+ * CASTRA_CELLA, ANTRUM_CELLA, AMBULATOR_GIGANTIS_CELLA) */
+nomen b32 (*TerrenumSedesLicet)(
+    constans vacuum* datum,
+                i32  genus,
+                s32  cella_x,
+                s32  cella_z);
+
+nomen structura {
+       TerrenumSedesLicet licet;
+    /* spatium a proximo loco servato, infra 0 intra eum */
+    TerrenumFormaAltitudo  servatum;
+          constans vacuum* datum;
+} TerrenumOpera;
+
 /* species regioni addita, seminibus et parente iam inventis */
 nomen structura {
     constans TerrenumSpecies* species;
@@ -475,6 +511,10 @@ nomen structura {
     /* locus (TerrenumLoca) ubi gramen non crescit, ut in via trita:
      * index eius + I; 0: nullus */
                    i32 locus_nudus;
+    /* prope, procul, in horizonte idem; NIHIL: color formularum */
+        TerrenumColorSaxi  color_saxi;
+          constans vacuum* color_saxi_datum;
+            TerrenumOpera  opera;
 } TerrenumRegio;
 
 enumeratio {
@@ -570,6 +610,22 @@ terrenum_minorem_loci_addere (
     TerrenumRegio* regio,
               i32  genus,
               i32  locus);
+
+/* opus generis (TERRENUM_SEDES_*) in cella stare licet? */
+b32
+terrenum_sedes_licet (
+    constans TerrenumRegio* regio,
+                       i32  genus,
+                       s32  cella_x,
+                       s32  cella_z);
+
+/* circulus nulli loco servato incidit? */
+b32
+terrenum_sedes_vacat (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z,
+                       f32  radius);
 
 /* superficies aquae quae in puncto valet: regio.aqua, aut cum
  * fundamento quod libram loci dat (fundamentum.aqua) libra eius */
@@ -745,6 +801,15 @@ terrenum_faciei_altitudo (
     f32  v,
     f32* g_x,
     f32* g_z);
+
+/* radius in plano saxi quod in cella (cx, c_z) iacet; @scala: rei
+ * (TerrenumRes.scala). Parva saepius quam magna */
+f32
+terrenum_saxi_radius (
+    constans TerrenumRegio* regio,
+                       s32  cx,
+                       s32  c_z,
+                       f32  scala);
 
 /* res cellae (cx, c_z): cella quadratum TERRENUM_CELLA unitatum est,
  * angulo in (cx * CELLA, c_z * CELLA). VERUM si res ibi nascitur. */

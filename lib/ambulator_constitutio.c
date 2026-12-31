@@ -82,8 +82,10 @@ ambulator_constitutionem_creare (
     a->gigantes     = ambulator_gigantes_mores_ordinarii();
     a->praeda       = ambulator_praedae_mores_ordinarii();
     a->castra       = castra_mores_ordinarii();
+    a->stelae       = stelae_mores_ordinarii();
     a->corvi        = ambulator_corvi_mores_ordinarii();
     a->campana      = ambulator_campanae_mores_ordinarii();
+    a->aves         = ambulator_aves_mores_ordinarii();
     a->dies         = ambulator_dies_mores_ordinarii();
     a->visor        = ambulator_visor_mores_ordinarii();
     a->acies        = acies_visus_mores_ordinarii();
@@ -182,6 +184,13 @@ ambulator_constitutionem_creare (
             causa.textus);
         redde FALSUM;
     }
+    si (!ambulator_stelae_constitutio_instituere(a->tabula, &a->stelae,
+            &causa))
+    {
+        constitutio_vitium_addere(*vitia, piscina, "stelae",
+            causa.textus);
+        redde FALSUM;
+    }
     si (!ambulator_corvi_constitutio_instituere(a->tabula, &a->corvi,
             &causa))
     {
@@ -193,6 +202,13 @@ ambulator_constitutionem_creare (
         &a->campana, &causa))
     {
         constitutio_vitium_addere(*vitia, piscina, "campana",
+            causa.textus);
+        redde FALSUM;
+    }
+    si (!ambulator_aves_constitutio_instituere(a->tabula, &a->aves,
+            &causa))
+    {
+        constitutio_vitium_addere(*vitia, piscina, "aves",
             causa.textus);
         redde FALSUM;
     }

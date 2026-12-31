@@ -22,6 +22,7 @@
 #include "tofus.h"
 #include "piscina.h"
 #include "stereometria.h"
+#include "terrenum.h"
 
 nomen structura {
     i32 semen;
@@ -30,6 +31,11 @@ nomen structura {
     f32 spatium;   /* inter iuncturas rectas, pedes (3.3.2) */
     f32 ruina;     /* 0 .. 1: arena et moles ad pedem */
     i32 color;     /* TOFUS_COLOR_* (tofus.h): lacteus aut aureus */
+    /* TABULA tofi alibi facta: distantia signata in unitatibus, supra 0
+     * tofus. Pro formula TOTA valet (pars, unda neglegitur); NIHIL:
+     * formula. Leges eaedem ac TerrenumPetrae.tabula */
+    TerrenumFormaAltitudo  tabula;
+          constans vacuum* tabulae_datum;
 } TerrenumTofus;
 
 /* genera triangulorum */

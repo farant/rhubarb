@@ -20,11 +20,14 @@
 #include "pictrix.h"
 #include "statua_pictrix.h"
 #include "statua_pictrix_umbratores.h"
+#include "statua_textus.h"
 #include "credo.h"
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
 
+#define SORDES_OCTETUS  0xBE
+#define SORDES_MENSURA  ((memoriae_index)8388608)
 #define VIA_LAPIDIS     "probationes/fixa/statuae/lapis.glb"
 #define VIA_FUNGI       "probationes/fixa/statuae/fungus.glb"
 #define FENESTRA_LATA   320u
@@ -64,6 +67,28 @@ _locus (
     redde p;
 }
 
+/* piscina memoriam non purgat: ruinae priorum hic simulantur, ut
+ * tabula quam pictrix purgare oblita est in OMNI cursu cadat (olim
+ * in Windows semel ex multis: textura per indicem alienum soluta) */
+interior vacuum
+_piscinam_foedare (
+    Piscina* piscina)
+{
+    PiscinaNotatio nota    = piscina_notare(piscina);
+    memoriae_index residua =
+        piscina_reliqua_antequam_cresca_alvei(piscina);
+            vacuum* sordes;
+
+    si (residua > ZEPHYRUM)
+    {
+        sordes = piscina_allocare_ordinatum(piscina, residua, I);
+        memset(sordes, SORDES_OCTETUS, residua);
+    }
+    sordes = piscina_allocare_ordinatum(piscina, SORDES_MENSURA, I);
+    memset(sordes, SORDES_OCTETUS, SORDES_MENSURA);
+    piscina_reficere(piscina, nota);
+}
+
 /* FALSUM = pictrix hic corpus non habet */
 interior b32
 _scaenam (
@@ -86,6 +111,7 @@ _scaenam (
     optiones.mollis        = VERUM;
     optiones.vigil         = VERUM;
     optiones.sine_mora     = VERUM;
+    _piscinam_foedare(c->piscina);
     s->fenestra            = fenestra_creare(c->piscina, &configuratio);
     si (!s->fenestra)
     {
@@ -827,6 +853,7 @@ _sectio_praeparatio (
                  Statua* vacua  = (Statua*)_locus(c, magnitudo(Statua));
                  Statua* ambae[II];
                      i8  pixela[XVI];
+                     i8  alia[XVI];
            StatuaLocata* l;
     StatuaPictrixNumeri  numeri;
            StatuaOculus  o = _oculus(0.0f, 0.0f, 4.0f, 0.0f, 0.0f);
@@ -906,6 +933,34 @@ _sectio_praeparatio (
     CREDO_AEQUALIS_I32(pictrix_res_vivae(s.pictrix), basis);
     CREDO_AEQUALIS_I32(statua_pictrix_geometriae(s.sp), ZEPHYRUM);
     CREDO_AEQUALIS_I32(statua_pictrix_texturae(s.sp), ZEPHYRUM);
+
+    CREDO_GRADUS("textus ab operario factus: geometria eadem est");
+    CREDO_VERUM(statua_texere(b, c->piscina));
+    CREDO_VERUM(b->textus != NIHIL && a->textus == NIHIL);
+    CREDO_VERUM(statua_pictrix_parare(s.sp, a));
+    CREDO_VERUM(statua_pictrix_parare(s.sp, b));
+    CREDO_AEQUALIS_I32(statua_pictrix_geometriae(s.sp), I);
+    statua_pictrix_dimittere(s.sp, a);
+    l[ZEPHYRUM].statua = b;
+    CREDO_VERUM(_machina_pingere(&s, l, I, &o, &numeri));
+    CREDO_AEQUALIS_I32(numeri.pictae, II);
+    l[ZEPHYRUM].statua = a;
+    statua_pictrix_dimittere(s.sp, b);
+    CREDO_AEQUALIS_I32(pictrix_res_vivae(s.pictrix), basis);
+
+    CREDO_GRADUS("pixela dimissa et mutata: textura nova legitur");
+    CREDO_VERUM(statua_pictrix_parare(s.sp, a));
+    memcpy(alia, pixela, magnitudo(alia));
+    b->texturae[ZEPHYRUM].pixela  = alia;    /* idem alibi: communis */
+    b->texturae[I].pixela         = alia;
+    CREDO_VERUM(statua_pictrix_parare(s.sp, b));
+    CREDO_AEQUALIS_I32(statua_pictrix_texturae(s.sp), I);
+    statua_pictrix_dimittere(s.sp, a);
+    memset(pixela, C, magnitudo(pixela));
+    CREDO_VERUM(statua_pictrix_parare(s.sp, a));
+    CREDO_AEQUALIS_I32(statua_pictrix_texturae(s.sp), II);
+    statua_pictrix_omnes_dimittere(s.sp);
+    memset(pixela, 200, magnitudo(pixela));
 
     CREDO_GRADUS("omnes dimittere: statuae ipsae non leguntur");
     CREDO_VERUM(statua_pictrix_parare(s.sp, a));
