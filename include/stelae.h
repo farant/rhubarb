@@ -99,7 +99,8 @@ StelaeQuaesitio quaesitio;
 StelaeMores
 stelae_mores_ordinarii (vacuum);
 
-/* mores novi: cellae omnes denuo quaerendae. Iidem: nihil fit */
+/* mores novi: cellae omnes denuo quaerendae. Solis pampinis
+ * mutatis cellae manent */
 vacuum
 stelae_mores_ponere (
              StelaeIndex* index,

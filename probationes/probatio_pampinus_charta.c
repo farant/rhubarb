@@ -83,16 +83,31 @@ _sectio_fenestrae (
         {
             per (x = ZEPHYRUM; x < LATUS; x++)
             {
-                b32 atrum = tota->strata[k][y * LATUS + x] > ZEPHYRUM;
-
-                plena += (i32)atrum;
-                /* 322 / 4: hinc charta ipsa incipit */
-                in_medio += (i32)(atrum && x >= LXXX && y >= LXXX
-                    && x < LATUS - LXXX && y < LATUS - LXXX);
+                plena += (i32)(tota->strata[k][y * LATUS + x] > ZEPHYRUM);
             }
         }
     }
     CREDO_VERUM(plena > LATUS * XL);
+    /* mensurae verae: linea quaeque, cum crassitudine et stilo, ante
+     * quadrum chartae (322) manet. Stilus hic pro quadrante crassior est,
+     * ergo puncta, non pixela, iudicant */
+    per (k = ZEPHYRUM; k < p->numerus; k++)
+    {
+        constans PampinusLinea* l = &p->lineae[k];
+                           f64  r = (l->genus == PAMPINUS_CAULIS
+            ? (l->prima > l->ultima ? l->prima : l->ultima) * 0.5 : 0.0)
+            + 3.0;
+
+        per (r = 322.0 - r, x = ZEPHYRUM; x < l->numerus; x++)
+        {
+            f64 a = l->puncta[x * II];
+            f64 b = l->puncta[x * II + I];
+
+            in_medio += (i32)(a > r && b > r
+                && a < PAMPINUS_ORA_LATUS - r
+                && b < PAMPINUS_ORA_LATUS - r);
+        }
+    }
     CREDO_AEQUALIS_I32(in_medio, ZEPHYRUM);
     piscina_destruere(piscina);
 }

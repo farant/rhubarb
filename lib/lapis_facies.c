@@ -237,6 +237,7 @@ _sulcare (
     s32 c[IV];
     s32 x;
     s32 y;
+    s32 imum      = (s32)summum;
 
     si (!_capsa(ax, ay, bx, by, radius, LATUS, c))
     {
@@ -248,11 +249,17 @@ _sulcare (
 
         per (x = c[0]; x <= c[2]; x++)
         {
-            f32 qq = _quadratum((f32)x + 0.5f, (f32)y + 0.5f, ax, ay,
-                dx, dy, inversum);
+            f32 qq;
             f32 h;
             s32 v;
 
+            /* iam ad fundum: segmenta vicina se tegunt */
+            si ((s32)linea[x] >= imum)
+            {
+                perge;
+            }
+            qq = _quadratum((f32)x + 0.5f, (f32)y + 0.5f, ax, ay,
+                dx, dy, inversum);
             si (qq >= rr)
             {
                 perge;

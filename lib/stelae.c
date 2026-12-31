@@ -716,6 +716,8 @@ stelae_mores_ponere (
     si (   index->mores.pars   == mores->pars
         && index->mores.castra == mores->castra)
     {
+        /* loca eadem manent */
+        index->mores = *mores;
         redde;
     }
     stelarum_indicem_incipere(index, semen);
