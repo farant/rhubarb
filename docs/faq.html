@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2602 questions in 731 units · quomodo 1478 · cur 352 · quid 359 · possumne 413</p>
+<p class="nota">2606 questions in 732 units · quomodo 1480 · cur 352 · quid 361 · possumne 413</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -365,6 +365,7 @@
 <li><a href="#interpres_terminalis">interpres_terminalis</a> <span class="nota">3</span></li>
 <li><a href="#invitationes">invitationes</a> <span class="nota">3</span></li>
 <li><a href="#iter_directoria">iter_directoria</a> <span class="nota">9</span></li>
+<li><a href="#itinerarium">itinerarium</a> <span class="nota">4</span></li>
 <li><a href="#iussum">iussum</a> <span class="nota">3</span></li>
 <li><a href="#js_lexema">js_lexema</a> <span class="nota">3</span></li>
 <li><a href="#json">json</a> <span class="nota">12</span></li>
@@ -4896,6 +4897,19 @@
 <div class="responsum">It records what it reads in the lectiones log for fabrica: a 'D' line when a directory is enumerated, 'A' when it is missing, and 'X' from directorium_existit, so a build step's inputs include the directories it listed. Raw opendir is invisible to that log. The per-entry stat is not recorded; the 'D' line covers names, but a file that becomes a directory under the same name is a known gap.<br><span class="nota">symbolum <code>directorium_iterator_aperire</code> <code>directorium_existit</code> <code>lectiones_notare</code></span></div></li>
 <li id="iter_directoria-9"><span class="status">possumne</span>can I walk a very large tree in a small piscina?
 <div class="responsum">Only if the piscina can grow: nothing is released during the walk. Every entry's full path is built with via_iungere in the given piscina, and every directory visited allocates its iterator there too, so memory grows with the number of entries in the tree. For a huge tree, use a dedicated piscina and destroy it after the walk.<br><span class="nota">symbolum <code>directorium_ambulare</code> <code>via_iungere</code> <code>directorium_iterator_aperire</code></span></div></li>
+</ol>
+
+<h2 id="itinerarium">itinerarium</h2>
+<p class="nota"><a href="../include/itinerarium.h"><code>include/itinerarium.h</code></a> · <a href="../lib/itinerarium.interrogationes.stml"><code>lib/itinerarium.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="itinerarium-1"><span class="status">quomodo</span>how do I add a stop to the robot tour of the game?
+<div class="responsum">Open the tour file in tools/itineraria and add a line &quot;statio NAME&quot; where the stop belongs, then its steps below it, one per line. No code changes are needed. Run it with ./tools/ambulator_iter.sh.<br><span class="nota">symbolum <code>itinerarium_legere</code></span></div></li>
+<li id="itinerarium-2"><span class="status">quid</span>what steps can a tour stop contain?
+<div class="responsum">Six numbers hold the sticks and buttons for some seconds, as in moderamen_fictum. preme presses a button, clavis a key, ambula walks to a place, exspecta waits for a value, proba checks one, nota prints one, imago takes a picture, salta jumps to a place. The head of include/itinerarium.h gives the exact form of each.<br><span class="nota">symbolum <code>itinerarium_legere</code></span></div></li>
+<li id="itinerarium-3"><span class="status">quid</span>what happens to the rest of a tour when one stop fails?
+<div class="responsum">The remaining steps of that stop are skipped, a picture named fracta_N is asked for, the line and the cause are printed, and the tour goes on with the next stop. itinerarium_fractae gives the number of failed stops.<br><span class="nota">symbolum <code>itinerarium_fractae</code></span></div></li>
+<li id="itinerarium-4"><span class="status">quomodo</span>how do I let a tour check something new about my game?
+<div class="responsum">The tour knows nothing about the game. It asks for every value by name through the function valor of ItinerariumLudus, and for every named place through locus. Answer one more name there, and exspecta and proba can use it.<br><span class="nota">symbolum <code>ItinerariumLudus</code></span></div></li>
 </ol>
 
 <h2 id="iussum">iussum</h2>
