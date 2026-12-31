@@ -225,6 +225,11 @@ ambulator_circulos_curare (
     {
         a->ictus         = 1.0f;
         a->metae_puncta  = c->meta;
+        si (c->catena == I)
+        {
+            /* laus seriei prioris novam non tegat */
+            a->triumphus = 0.0f;
+        }
     }
     si (c->superavit)
     {
