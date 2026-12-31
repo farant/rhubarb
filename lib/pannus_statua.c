@@ -32,9 +32,9 @@ structura PannusStatua {
                    i32* sub_innixo;       /* puncta retis */
                    f32* altitudines;      /* eorum in quiete, supra
                                            * faciem innixi; >= 0 */
-                   i32  sub_innixo_numerus;
-    StereometriaVector  centrum;          /* in quiete */
-                   f32  radius;
+                   i32 sub_innixo_numerus;
+    StereometriaVector centrum;          /* in quiete */
+                   f32 radius;
 };
 
 /* sectio nodi plano y */
@@ -668,14 +668,14 @@ _supra_innixum (
 /* puncta retis quae in quiete sub innixo iacent */
 interior b32
 _innixum_parare (
-                       Piscina* piscina,
-                  PannusStatua* p,
+                          Piscina* piscina,
+                     PannusStatua* p,
       constans StereometriaVector* puncta,
                               i32  numerus,
       constans StereometriaMatrix* quies)
 {
     constans PannusStatuaInnixum* i = &p->forma.innixum;
-    i32 k;
+                             i32  k;
 
     si (i->limes <= 0.0f)
     {
@@ -781,7 +781,7 @@ pannus_statua_creare (
     p->pannus    = pannus_creare(piscina, &f);
     p->ligaturae = (Ligatura*)_allocare(piscina,
         (memoriae_index)p->statua->verticum * magnitudo(Ligatura));
-    si (!p->pannus || !p->ligaturae || !_innixum_parare(piscina, p,
+    si (   !p->pannus || !p->ligaturae || !_innixum_parare(piscina, p,
         puncta, plaga * forma->nodorum, quies))
     {
         redde NIHIL;
@@ -874,12 +874,12 @@ pannus_statua_innixum_ponere (
       constans StereometriaMatrix* locatio)
 {
     constans PannusStatuaInnixum* i;
-    constans StereometriaVector*  puncta;
-             StereometriaMatrix   m;
-             StereometriaMatrix   inversa;
-             StereometriaVector   d;
-                            f32   summa = 0.0f;
-                            i32   k;
+     constans StereometriaVector* puncta;
+              StereometriaMatrix  m;
+              StereometriaMatrix  inversa;
+              StereometriaVector  d;
+                             f32  summa = 0.0f;
+                             i32  k;
 
     si (!p || !matrices || !locatio || !p->sub_innixo_numerus)
     {
@@ -890,8 +890,8 @@ pannus_statua_innixum_ponere (
     m = stereometria_multiplicare(matrices[i->nodus],
         p->inversa_innixi);
     /* puncta ab origine panni: translatio magna antea demitur */
-    inversa = stereometria_multiplicare(*locatio, m);
-    d       = pannus_origo(p->pannus);
+    inversa          = stereometria_multiplicare(*locatio, m);
+    d                = pannus_origo(p->pannus);
     inversa.e[XII]   -= d.x;
     inversa.e[XIII]  -= d.y;
     inversa.e[XIV]   -= d.z;

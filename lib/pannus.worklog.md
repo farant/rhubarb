@@ -41,3 +41,26 @@ same byte for byte on the mini (cksum over 120 frames).
 Walker on the mini, 8 alternating runs: 444 frames without cloth, 436 with
 (-2%). Measure on/off in the order 0 1 1 0: a machine that warms up makes
 whichever comes first look different.
+
+## 2026-12-31 - the mushroom's jacket, tints, a satchel
+
+The mushroom's jacket was one shell on `corpus`; below y 1.77 it is now two
+flaps on lacinia_sin/_dex, meeting at the back where the net sews them. The
+last part of the satchel strap and the edge threads belong to the flaps.
+
+Trap: `pannus_statua` takes a flap's top and bottom from ALL its triangles.
+The edge thread stuck out below the hem, so the lowest cut held only the
+thread and the jacket hung in long tails. At rest it looked perfect (the
+binding is exact there), so the "stands still" test passed. Now a cut much
+narrower than the widest makes `pannus_statua_creare` return NIHIL.
+
+A node without a surface can still have an empty mesh (rete >= 0, no
+indices): ask `heros_nodus_pingitur`, not `rete`.
+
+The satchel rests on the cloth (PannusStatuaInnixum): net points that lie
+under it at rest push it out when they bulge. Tinted figures (white flash,
+ghost) share their geometry with the untinted one; `pannus_statua_tingere`
+only swaps the materials, so the cloth keeps moving through the flash.
+
+The stiff flaps of the mushroom do not swing on their own (heros_motus):
+that opened the back seam wherever the cloth is off.

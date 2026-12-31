@@ -18,6 +18,7 @@
 #include "statua_glb.h"
 #include "statua_pictura.h"
 #include "pictrix.h"
+#include "heros.h"
 #include "heros_fungus.h"
 #include "heros_procyon.h"
 #include "pannus_lusoris.h"

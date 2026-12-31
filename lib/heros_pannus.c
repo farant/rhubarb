@@ -110,15 +110,15 @@ heros_pannus_creare (
     constans Statua* statua,
     constans chorda* tituli)
 {
-    PannusStatuaMembrum membra[PANNUS_MEMBRA_MAXIMA];
-      PannusStatuaForma f;
+    PannusStatuaMembrum  membra[PANNUS_MEMBRA_MAXIMA];
+      PannusStatuaForma  f;
        constans Habitus* h;
-          HerosMensurae m;
-                    i32 pera;
-                    f32 s;
-                    i32 k;
-                    i32 j;
-                    i32 n = ZEPHYRUM;
+          HerosMensurae  m;
+                    i32  pera;
+                    f32  s;
+                    i32  k;
+                    i32  j;
+                    i32  n = ZEPHYRUM;
 
     si (!piscina || !statua)
     {
@@ -128,8 +128,8 @@ heros_pannus_creare (
     s = m.scala;
     memset(&f, ZEPHYRUM, magnitudo(f));
     /* solus fungus peram habet; ceteris nodus vacuus est */
-    pera = _nodus(statua, tituli, (i32)HEROIS_PERA);
-    h    = heros_nodus_pingitur(statua, pera) ? &FUNGUS : &PROCYON;
+    pera  = _nodus(statua, tituli, (i32)HEROIS_PERA);
+    h     = heros_nodus_pingitur(statua, pera) ? &FUNGUS : &PROCYON;
     si (h == &FUNGUS)
     {
         f.innixum = _pera(pera, s);
@@ -159,15 +159,15 @@ heros_pannus_creare (
         (i32)HEROIS_LACINIA_SINISTRA);
     f.nodi[I]         = _nodus(statua, tituli,
         (i32)HEROIS_LACINIA_DEXTRA);
-    f.nodorum    = II;
-    f.sedes      = _nodus(statua, tituli, (i32)HEROIS_CORPUS);
-    f.ordines    = ORDINES;
-    f.columnae   = COLUMNAE;
-    f.medium     = stereometria_vector(0.0f, 0.0f, -0.05f * s);
-    f.sutura     = SUTURA * s;
-    f.membra     = membra;
-    f.membrorum  = n;
-    f.mores      = pannus_mores_ordinarii();
+    f.nodorum         = II;
+    f.sedes           = _nodus(statua, tituli, (i32)HEROIS_CORPUS);
+    f.ordines         = ORDINES;
+    f.columnae        = COLUMNAE;
+    f.medium          = stereometria_vector(0.0f, 0.0f, -0.05f * s);
+    f.sutura          = SUTURA * s;
+    f.membra          = membra;
+    f.membrorum       = n;
+    f.mores           = pannus_mores_ordinarii();
     f.mores.vagatio   *= h->vagatio;
     f.mores.recessus  *= h->vagatio;
     /* nodus qui abest ibi agnoscitur */

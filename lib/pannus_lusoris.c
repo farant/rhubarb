@@ -9,13 +9,13 @@
 
 structura PannusLusoris {
                Piscina* piscina;     /* vestis unius; cum figura vacatur */
-         constans f32*  forma;       /* positiones figurae; NIHIL: nulla
+          constans f32* forma;       /* positiones figurae; NIHIL: nulla
                                       * adhuc iudicata. Figura tincta
                                       * formam cum sua communem habet */
-                   i32  nodorum;
+                    i32  nodorum;
            PannusStatua* vestis;     /* NIHIL: figura caret */
      StereometriaMatrix* matrices;
-                   s64  prius;
+                    s64  prius;
 };
 
 PannusLusoris*
@@ -81,7 +81,7 @@ _induere (
     pannus_lusoris_exuere(p, sp);
     p->forma    = figura->positiones;
     p->nodorum  = figura->nodorum;
-    p->vestis = heros_pannus_creare(p->piscina, figura, tituli);
+    p->vestis   = heros_pannus_creare(p->piscina, figura, tituli);
     p->matrices  = p->vestis
         ? (StereometriaMatrix*)piscina_conari_allocare_ordinatum(
             p->piscina, (memoriae_index)figura->nodorum
@@ -104,7 +104,7 @@ pannus_lusoris_vestire (
     {
         redde FALSUM;
     }
-    si (   p->forma != l->statua->positiones
+    si (   p->forma   != l->statua->positiones
         || p->nodorum != l->statua->nodorum)
     {
         _induere(p, sp, l->statua, tituli);
