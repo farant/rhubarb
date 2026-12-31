@@ -376,19 +376,19 @@ _lacunam_struere (
         f32 r = 0.65f + 0.45f * _fortuna(columna, (s32)k, RIVUS_LOCI,
             semen);
 
-        p[k].x = centrum.x + r * (f32)cos(a);
-        p[k].z = centrum.z + r * (f32)sin(a);
-        p[k].y = terrenum_altitudo(regio, p[k].x, p[k].z);
-        libra  = p[k].y < libra ? p[k].y : libra;
+        p[k].x  = centrum.x + r * (f32)cos(a);
+        p[k].z  = centrum.z + r * (f32)sin(a);
+        p[k].y  = terrenum_altitudo(regio, p[k].x, p[k].z);
+        libra   = p[k].y < libra ? p[k].y : libra;
 
-        r          *= LIMI_LATITUDO;
+        r           *= LIMI_LATITUDO;
         limus[k].x  = centrum.x + r * (f32)cos(a);
         limus[k].z  = centrum.z + r * (f32)sin(a);
         limus[k].y  = terrenum_altitudo(regio, limus[k].x, limus[k].z);
     }
     libra     += LACUNAE_ALTUM;
-    medium     = centrum;
-    medium.y   = terrenum_altitudo(regio, centrum.x, centrum.z);
+    medium    = centrum;
+    medium.y  = terrenum_altitudo(regio, centrum.x, centrum.z);
     per (k = ZEPHYRUM; k < LACUNA_LATERA; k++)
     {
                        i32 l = (k + I) % LACUNA_LATERA;
@@ -400,11 +400,11 @@ _lacunam_struere (
         t[I]         = limus[k];
         t[II]        = limus[l];
         _polygonum_addere(c, t, III, supra, TERRENUM_UMOR_LIMUS);
-        t[I]            = p[k];
-        t[II]           = p[l];
-        t[ZEPHYRUM].y   = libra;
-        t[I].y          = libra;
-        t[II].y         = libra;
+        t[I]           = p[k];
+        t[II]          = p[l];
+        t[ZEPHYRUM].y  = libra;
+        t[I].y         = libra;
+        t[II].y        = libra;
         _polygonum_addere(c, t, III, stereometria_vector(0.0f, 0.0f,
             0.0f), TERRENUM_UMOR_AQUA_OBSCURA);
     }
