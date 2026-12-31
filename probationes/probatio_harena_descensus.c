@@ -722,7 +722,9 @@ _sectio_turba_docet (
     }
     CREDO_VERUM(l->d.merces.victi[EXPERIENTIA_TURBA] > L);
     CREDO_AEQUALIS_I32(l->d.merces.victi[EXPERIENTIA_TURBA],
-        l->d.turba->victi);
+        l->d.turba->victi / V);
+    CREDO_AEQUALIS_I32(l->d.merces.victi[EXPERIENTIA_LIMAX]
+        + l->d.merces.victi[EXPERIENTIA_SPORA], ZEPHYRUM);
 }
 
 /* glans: copia, refectio, petitio, dolia; sine numeris eius nihil */

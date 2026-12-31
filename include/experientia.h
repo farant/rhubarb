@@ -45,7 +45,7 @@ nomen enumeratio {
     EXPERIENTIA_SPORA,
     EXPERIENTIA_GIGAS,
     EXPERIENTIA_TRUX,
-    EXPERIENTIA_TURBA,           /* unus e turba (harena_turba.h) */
+    EXPERIENTIA_TURBA,           /* quinque e turba (harena_turba.h) */
     EXPERIENTIAE_FONTES
 } ExperientiaFons;
 

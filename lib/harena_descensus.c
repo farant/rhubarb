@@ -13,6 +13,7 @@
 #define DUCUM_PER_PUNCTUM  V
 #define TURBAE_PRAEDAE 0.08f
 #define TURBAE_NUMMI  60
+#define TURBAE_PARS   V        /* tot e turba semel docent */
 
 
 /* ==================================================
@@ -733,7 +734,7 @@ _bellum_agere (
         praeda_spargere(&d->merces.praeda,
             pugna->creaturae[g->index].x, 0.0f,
             pugna->creaturae[g->index].z, DUCIS_NUMMI);
-        /* duces minores: punctum artium quinto cuique */
+        /* duces minores: quintus quisque ut dominus docet */
         si (b->victi % DUCUM_PER_PUNCTUM == ZEPHYRUM)
         {
             d->merces.victi[g->genus == GIGAS_TRUX ? EXPERIENTIA_TRUX
@@ -1150,9 +1151,9 @@ harena_descensus_gradi (
                               f32  dimidium)
 {
                       b32 turba = d->in_turba;
+                      i32 prius = turba ? d->turba->victi : ZEPHYRUM;
                       b32 docet = d->in_bello
                           || !harena_descensus_extra_hypogeum(d);
-                      i32 victi[EXPERIENTIAE_FONTES];
    HarenaDescensusEventus eventus = _locum_agere(d, pugna, mores,
        voluntates, dimidium);
 
@@ -1160,10 +1161,11 @@ harena_descensus_gradi (
      * docent */
     si (turba && eventus == HARENA_DESCENSUS_PERGIT)
     {
-        memset(victi, ZEPHYRUM, magnitudo(victi));
-        experientia_victos_numerare(pugna, victi);
-        d->merces.victi[EXPERIENTIA_TURBA] += victi[EXPERIENTIA_LIMAX]
-            + victi[EXPERIENTIA_SPORA];
+        si (d->turba->victi > prius)
+        {
+            d->merces.victi[EXPERIENTIA_TURBA] +=
+                d->turba->victi / TURBAE_PARS - prius / TURBAE_PARS;
+        }
     }
     alioquin si (docet && eventus == HARENA_DESCENSUS_PERGIT)
     {
