@@ -117,6 +117,7 @@ _sectio_umor (
                        b32 librata    = VERUM;
                        b32 prisca     = VERUM;
                        i32 lacunae    = ZEPHYRUM;
+                       i32 obscurae   = ZEPHYRUM;
                        i32 semen;
                        i32 k;
 
@@ -146,7 +147,8 @@ _sectio_umor (
         CREDO_VERUM (terrenum_umorem_struere(&regio, &petrae, &humida,
             piscina, &iterum));
         petrae.fontes_obscuri = FALSUM;
-        CREDO_AEQUALIS_I32 (iterum.lacunae, u.lacunae);
+        CREDO_VERUM (iterum.lacunae <= u.lacunae);
+        obscurae += iterum.lacunae;
         per (k = ZEPHYRUM; k < iterum.triangula; k++)
         {
             constans StereometriaVector* t = iterum.anguli + k * III;
@@ -187,6 +189,7 @@ _sectio_umor (
 
     CREDO_GRADUS("fontes obscuri iussi soli: aqua lacunae librata");
     CREDO_VERUM (lacunae > ZEPHYRUM);
+    CREDO_VERUM (obscurae > ZEPHYRUM);
     CREDO_VERUM (prisca);
     CREDO_VERUM (librata);
 

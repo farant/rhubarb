@@ -39,6 +39,8 @@
 #define LACUNAE_ALTUM   0.10f   /* aqua supra imum orae suae */
 #define LIMI_LATITUDO   1.45f   /* radius limi per radium lacunae */
 #define LIMI_ANTE       0.03f
+/* ora altius surgens: clivus est, aqua ibi non stat */
+#define LACUNAE_CLIVUS  0.7f
 
 nomen structura {
      Piscina* piscina;
@@ -355,7 +357,7 @@ _lacunam_claram_struere (
 }
 
 /* lacuna: limus solum sequitur, aqua LIBRATA est (infima ora orbis):
- * ubi solum supra eam surgit, ripa per se fit */
+ * ubi solum supra eam surgit, ripa per se fit. In clivo nulla */
 interior vacuum
 _lacunam_struere (
                  Collector* c,
@@ -367,7 +369,8 @@ _lacunam_struere (
     StereometriaVector p[LACUNA_LATERA];
     StereometriaVector limus[LACUNA_LATERA];
     StereometriaVector medium;
-                   f32 libra = 1.0e9f;
+                   f32 libra  = 1.0e9f;
+                   f32 summa  = -1.0e9f;
                    i32 k;
 
     per (k = ZEPHYRUM; k < LACUNA_LATERA; k++)
@@ -380,11 +383,16 @@ _lacunam_struere (
         p[k].z  = centrum.z + r * (f32)sin(a);
         p[k].y  = terrenum_altitudo(regio, p[k].x, p[k].z);
         libra   = p[k].y < libra ? p[k].y : libra;
+        summa   = p[k].y > summa ? p[k].y : summa;
 
         r           *= LIMI_LATITUDO;
         limus[k].x  = centrum.x + r * (f32)cos(a);
         limus[k].z  = centrum.z + r * (f32)sin(a);
         limus[k].y  = terrenum_altitudo(regio, limus[k].x, limus[k].z);
+    }
+    si (summa - libra > LACUNAE_CLIVUS)
+    {
+        redde;
     }
     libra     += LACUNAE_ALTUM;
     medium    = centrum;

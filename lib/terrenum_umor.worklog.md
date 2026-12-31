@@ -52,3 +52,7 @@ _umorem_vestire did not need a second path.
   keep the old springs triangle for triangle until Fran has seen both.
 - Grass still grows through the pool: grass is built by another job
   that does not know the pools.
+- Seen in the walker the same day: on steep ground the level water
+  disappears into the slope and only a brown patch of mud stays. No pool
+  now where the rim rises more than 0.7. The mud is greyer (it lies in
+  pale scree) and the thread less glossy (0.95 made it a white line).
