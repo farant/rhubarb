@@ -143,3 +143,11 @@ not set), and warnings are errors. Metal says nothing.
 D3DCompile and needs no graphics card. Run it on Windows after every
 shader change, before handing out a hash. (`probatio_umbrator_hlsl` only
 compiles copies in its fixture folder.)
+
+Checked afterwards (71ee07dcd). Alienware, 1920x1080, graphics time
+(`summa`) of the first dungeon version and this one: hall 8.4 / 4.2 ms,
+cellar 5.9 / 3.8, cave 6.2 / 3.8, fire 8.2 / 5.2. Bakery room in the
+walker, four alternating runs: 3.0 / 2.2 ms a frame. Outdoors identical
+bit for bit. MacBook, hall, 2880x1864, four alternating runs: 13.8 to
+19.3 ms at full sharpness, 10.6 to 15.0 at 85%. `scaena` rose with every
+run there: steady load or other programs, not settled.
