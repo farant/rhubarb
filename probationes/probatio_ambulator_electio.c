@@ -356,13 +356,16 @@ _sectio_pictura (
 
     CREDO_GRADUS("qualitas picturae: vocans nominat et mutat");
     E.modus = AMBULATOR_ELECTIO_INDEX;
-    CREDO_VERUM(_agere(ELECTIO_ACTIO_PROXIMA)
+    CREDO_VERUM(_agere(ELECTIO_ACTIO_PICTURA)
         == AMBULATOR_ELECTIO_MANET);
     E.pictura = "potato";
+    CREDO_VERUM(_agere(ELECTIO_ACTIO_PICTURA)
+        == AMBULATOR_ELECTIO_PICTURAM_MUTAT);
+    CREDO_GRADUS("sinistrorsum et dextrorsum picturam non tangunt");
     CREDO_VERUM(_agere(ELECTIO_ACTIO_PROXIMA)
-        == AMBULATOR_ELECTIO_PICTURAM_MUTAT);
+        == AMBULATOR_ELECTIO_MANET);
     CREDO_VERUM(_agere(ELECTIO_ACTIO_PRIOR)
-        == AMBULATOR_ELECTIO_PICTURAM_MUTAT);
+        == AMBULATOR_ELECTIO_MANET);
     CREDO_VERUM(ambulator_electio_aperire(&E, PRIMA, NIHIL));
     CREDO_NON_NIHIL(E.pictura);
 
@@ -378,8 +381,11 @@ _sectio_pictura (
     (vacuum)_agere(ELECTIO_ACTIO_MUNDUS_PRIOR);
     CREDO_AEQUALIS_I32(E.mundus, II);
     (vacuum)_agere(ELECTIO_ACTIO_MUNDUS);
-    (vacuum)_agere(ELECTIO_ACTIO_MUNDUS);
+    (vacuum)_agere(ELECTIO_ACTIO_PROXIMA);
     CREDO_AEQUALIS_I32(E.mundus, I);
+    (vacuum)_agere(ELECTIO_ACTIO_PRIOR);
+    CREDO_AEQUALIS_I32(E.mundus, ZEPHYRUM);
+    (vacuum)_agere(ELECTIO_ACTIO_PROXIMA);
     CREDO_VERUM(ambulator_electio_aperire(&E, PRIMA, NIHIL));
     CREDO_AEQUALIS_I32(E.mundus, I);
     E.modus = AMBULATOR_ELECTIO_CREATIO;
