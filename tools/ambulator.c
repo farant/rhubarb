@@ -413,6 +413,7 @@
 #include "ambulator_pugna_sonus.h"
 #include "gigas_pictura.h"
 #include "gigas_sonus.h"
+#include "heros_plagula.h"
 #include "personae_ludi.h"
 #include "ambulator_servata.h"
 #include "ambulator_silva.h"
@@ -3455,7 +3456,9 @@ _personam_pugnantem_legere (
             cursus->personae_portata = p->portata;
         }
     }
-    si (bibliotheca_rerum_invenire(&cursus->bibliotheca,
+    octeti = heros_plagula(propria, piscina);
+    si (octeti.mensura == ZEPHYRUM
+        && bibliotheca_rerum_invenire(&cursus->bibliotheca,
         PERSONAE_COLLECTIO, propria, NIHIL, via, (i32)magnitudo(via)))
     {
         octeti = filum_legere_totum(via, piscina);
@@ -3773,6 +3776,8 @@ _pugnam_parare (
                Cursus* cursus,
     constans Optiones* optiones)
 {
+    i32 k;
+
     si (!cursus->terra.tesserae || optiones->pugna == ZEPHYRUM)
     {
         redde;
@@ -3813,6 +3818,11 @@ _pugnam_parare (
     }
     mundus_latus_fontem_personae_ponere(&cursus->ambulator.latus,
         _personam_pugnantem_legere, cursus);
+    per (k = ZEPHYRUM; heros_plagulae_titulus(k); k++)
+    {
+        mundus_latus_personam_propriam_addere(&cursus->ambulator.latus,
+            heros_plagulae_titulus(k));
+    }
     mundus_latus_pictorem_superiorem_ponere(&cursus->ambulator.latus,
         _superiora_pingere, cursus);
     cursus->pugna_valet = VERUM;

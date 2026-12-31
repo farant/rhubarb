@@ -419,6 +419,7 @@ declare -a SOURCE_FILES=(
     "lib/importatio_visus.c"
     "lib/heros.c"
     "lib/heros_motus.c"
+    "lib/heros_plagula.c"
     "lib/heros_vulpes.c"
     "lib/incola.c"
     "lib/incola_fabrica.c"

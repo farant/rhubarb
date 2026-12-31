@@ -58,6 +58,7 @@ nomen enumeratio {
     HEROIS_LACINIA_SINISTRA,    /* tunicae infra cingulum */
     HEROIS_LACINIA_DEXTRA,
     HEROIS_FOCALE,              /* cuspides pendentes */
+    HEROIS_PATINA,              /* aerea, ex unco sarcinae a tergo */
     HEROIS_ARTICULI
 } HeroisArticulus;
 

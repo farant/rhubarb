@@ -3,9 +3,12 @@
 #include "credo.h"
 #include "heros.h"
 #include "heros_motus.h"
+#include "heros_plagula.h"
 #include "heros_vulpes.h"
 #include "incola.h"
 #include "mundus_forma.h"
+#include "personae_ludi.h"
+#include "statua_glb.h"
 #include <math.h>
 #include <string.h>
 
@@ -49,12 +52,14 @@ _distantia (
 }
 
 interior vacuum
-_sectio_ossa (vacuum)
+_sectio_ossa (
+    CredoContextus* ctx)
 {
            Statua* s = _vulpes();
     HerosMensurae  m;
               i32  k;
 
+    (vacuum)ctx;
     CREDO_GRADUS("ordo communis cum incolis");
     CREDO_AEQUALIS_S32((s32)HEROIS_CORPUS, (s32)INCOLAE_CORPUS);
     CREDO_AEQUALIS_S32((s32)HEROIS_CAPUT, (s32)INCOLAE_CAPUT);
@@ -83,7 +88,8 @@ _sectio_ossa (vacuum)
 
 /* titulos quos ludi petunt */
 interior vacuum
-_sectio_cycli (vacuum)
+_sectio_cycli (
+    CredoContextus* ctx)
 {
     hic_manens constans character* constans TITULI[] = {
         "idle", "walk", "run", "jump_takeoff", "fall", "jump_land",
@@ -97,6 +103,7 @@ _sectio_cycli (vacuum)
     MundusForma  f = mundus_forma(s, piscina_suitae);
             i32  k;
 
+    (vacuum)ctx;
     per (k = ZEPHYRUM; k < (i32)(magnitudo(TITULI)
         / magnitudo(TITULI[ZEPHYRUM])); k++)
     {
@@ -118,7 +125,8 @@ _sectio_cycli (vacuum)
 
 /* ossa numquam extenduntur; pes humum non penetrat; circulus clauditur */
 interior vacuum
-_sectio_motus (vacuum)
+_sectio_motus (
+    CredoContextus* ctx)
 {
     StereometriaMatrix quies[HEROIS_ARTICULI];
     StereometriaMatrix m[HEROIS_ARTICULI];
@@ -127,6 +135,7 @@ _sectio_motus (vacuum)
        i32  c;
        i32  k;
 
+    (vacuum)ctx;
     statua_positura(s, -I, 0.0f, quies);
     per (c = ZEPHYRUM; c < s->cyclorum; c++)
     {
@@ -175,11 +184,13 @@ _sectio_motus (vacuum)
 }
 
 interior vacuum
-_sectio_partes (vacuum)
+_sectio_partes (
+    CredoContextus* ctx)
 {
     StereometriaMatrix m[HEROIS_ARTICULI];
     Statua* s = _vulpes();
 
+    (vacuum)ctx;
     statua_positura(s, _cyclus(s, "walk"), 0.1f, m);
     CREDO_GRADUS("baculum in manu, non in sarcina");
     CREDO_VERUM(fabs((f64)m[HEROIS_BACULUM].e[V]) > 0.1);
@@ -191,8 +202,41 @@ _sectio_partes (vacuum)
     CREDO_GRADUS("sarcina demitur, corpus manet");
     heros_partes_celare(m, HEROS_PARS_SARCINA);
     CREDO_VERUM(fabs((f64)m[HEROIS_SARCINA].e[V]) < 0.001);
+    CREDO_VERUM(fabs((f64)m[HEROIS_PATINA].e[V]) < 0.001);
     CREDO_VERUM(fabs((f64)m[HEROIS_SACCUS].e[V]) < 0.001);
     CREDO_VERUM(fabs((f64)m[HEROIS_PILLEUS].e[V]) > 0.1);
+}
+
+interior vacuum
+_sectio_plagula (
+    CredoContextus* ctx)
+{
+    constans PersonaLudi* p = persona_ludi(personam_ludi_invenire(
+        "vulpes"));
+           StatuaFructus  f;
+                  chorda  octeti;
+                     i32  k;
+
+    (vacuum)ctx;
+    CREDO_NON_NIHIL(p);
+    CREDO_AEQUALIS_I32((i32)strcmp(p->statua, heros_plagulae_titulus(
+        ZEPHYRUM)), ZEPHYRUM);
+    octeti = heros_plagula(p->via, piscina_suitae);
+    CREDO_VERUM(octeti.mensura > ZEPHYRUM);
+    f = statua_glb_legere(octeti, piscina_suitae);
+    CREDO_VERUM(f.successus);
+    CREDO_GRADUS("ossa et cycli lectorem transeunt");
+    CREDO_AEQUALIS_I32(f.statua->nodorum, (i32)HEROIS_ARTICULI);
+    CREDO_AEQUALIS_I32(f.statua->cyclorum, _vulpes()->cyclorum);
+    per (k = ZEPHYRUM; k < f.statua->nodorum; k++)
+    {
+        CREDO_VERUM(chorda_aequalis_literis(f.tituli[k],
+            heros_articuli_titulus(k)));
+    }
+    CREDO_AEQUALIS_I32(f.momentorum, IV);
+    CREDO_GRADUS("exemplar emptum ex disco legitur");
+    CREDO_AEQUALIS_I32(heros_plagula("statuae/fox-tinkerer.glb",
+        piscina_suitae).mensura, ZEPHYRUM);
 }
 
 hic_manens constans CredoSectio SECTIONES[] = {
@@ -200,6 +244,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "cycli", _sectio_cycli, NIHIL, NIHIL, NIHIL, NIHIL },
     { "motus", _sectio_motus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "partes", _sectio_partes, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "plagula", _sectio_plagula, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

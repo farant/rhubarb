@@ -1682,6 +1682,66 @@ _sartaginem (
         0.012f, 0.10f, 0.022f);
 }
 
+/* a tergo: patina aerea rotunda ex unco libere pendens */
+interior vacuum
+_patinam (
+    IncolaFabrica* f)
+{
+    hic_manens constans f32 PROFILUM[VI][II] = {
+        /* radius, z a cardine: labrum crassum, medium convexum */
+        { 0.0f, 0.045f }, { 0.255f, 0.045f }, { 0.300f, 0.010f },
+        { 0.265f, -0.025f }, { 0.200f, -0.015f }, { 0.0f, -0.050f }
+    };
+    StereometriaVector locus = heros_articuli_locus(HEROIS_PATINA);
+    StereometriaVector uncus[IV];
+          IncolaAnulus a[VI];
+                   f32 radii[IV];
+                   i32 k;
+
+    per (k = ZEPHYRUM; k < VI; k++)
+    {
+        a[k].centrum = _v(locus.x, locus.y - 0.42f, locus.z
+            + PROFILUM[k][I]);
+        a[k].u       = _v(PROFILUM[k][ZEPHYRUM], 0.0f, 0.0f);
+        a[k].v       = _v(0.0f, PROFILUM[k][ZEPHYRUM], 0.0f);
+        a[k].dentes  = 0.0f;
+    }
+    incola_fabrica_anulos(f, HEROIS_PATINA, P_ORICHALCUM, a, VI, XVI,
+        -180.0f, 180.0f, NIHIL);
+    _capsam(f, HEROIS_PATINA, P_ORICHALCUM, locus.x, locus.y - 0.07f,
+        locus.z, 0.028f, 0.085f, 0.014f);
+    /* uncus ferreus in regula summa */
+    uncus[ZEPHYRUM]  = _v(0.0f, 2.70f, ARCA_POST);
+    uncus[I]         = _v(0.0f, 2.68f, locus.z - 0.03f);
+    uncus[II]        = _v(0.0f, 2.62f, locus.z - 0.04f);
+    uncus[III]       = _v(0.0f, 2.60f, locus.z + 0.01f);
+    per (k = ZEPHYRUM; k < IV; k++)
+    {
+        radii[k] = 0.016f;
+    }
+    _tubum(f, HEROIS_SARCINA, P_FERRUM, uncus, radii, IV, IV, NIHIL);
+}
+
+/* tabulae nudae a tergo inter regulas */
+interior vacuum
+_tabulas (
+    IncolaFabrica* f)
+{
+    hic_manens constans f32 TABULAE[IV][II] = {
+        /* y, z extra tabulatum */
+        { 1.945f, 0.012f }, { 2.145f, 0.020f }, { 2.350f, 0.010f },
+        { 2.555f, 0.018f }
+    };
+    i32 k;
+
+    per (k = ZEPHYRUM; k < IV; k++)
+    {
+        _capsam(f, HEROIS_SARCINA, P_LIGNUM, 0.0f, TABULAE[k][ZEPHYRUM],
+            ARCA_POST + 0.03f - TABULAE[k][I] * 0.5f, ARCA_X - 0.075f,
+            0.094f, 0.010f + TABULAE[k][I]);
+    }
+}
+
 interior vacuum
 _onera (
     IncolaFabrica* f)
@@ -1747,11 +1807,9 @@ _onera (
     radii[I]         = 0.030f;
     radii[II]        = 0.010f;
     _tubum(f, HEROIS_SARCINA, P_LIGNUM, virga, radii, III, V, NIHIL);
-    /* rete: acervus supra et bulga a tergo dependens */
+    /* rete: acervus supra */
     _globum(f, HEROIS_SARCINA, P_RETE, -0.12f, 2.84f, -0.88f, 0.40f,
         0.24f, 0.22f, XII, NIHIL);
-    _globum(f, HEROIS_SARCINA, P_RETE, 0.0f, 2.28f, -1.03f, 0.45f,
-        0.43f, 0.17f, XIV, NIHIL);
 }
 
 interior vacuum
@@ -1889,7 +1947,9 @@ heros_vulpes (
     _suspensa(f);
     _sartaginem(f, 2.36f, -0.62f, 0.150f);
     _sartaginem(f, 2.14f, -0.88f, 0.125f);
+    _tabulas(f);
     _onera(f);
+    _patinam(f);
     _lora(f);
     _saccum(f);
     _baculum(f, HEROIS_BACULUM, heros_articuli_locus(HEROIS_BACULUM),

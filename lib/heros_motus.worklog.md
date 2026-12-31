@@ -25,3 +25,15 @@ Riding: `sessor_posituram_locare` starts from the rest pose, not from the
 matrices it is given, so parts hidden with `heros_partes_celare` come back
 there. The rest pose has the stick on the pack, which suits riding. Whoever
 takes the pack off for good must hide it after that call.
+
+## 2026-12-30: the figure in the games
+
+- `heros_plagula` bakes the figure to GLB bytes in memory, so walker,
+  dungeon and character menu need no model file. The GLB writer refuses a
+  mesh without triangles; joints that a figure does not use (the fox has
+  no `mandibula`) therefore lose their mesh there (`_sine_vacuis`).
+- `INCOLA_ARTICULI_MAXIMI` was 32 and the brass pan was joint 33: the
+  factory then returns nothing at all. It is 40 now.
+- `mundus_latus_personam_propriam_addere`: a character the volume does not
+  list, but whose bytes the source gives.
+- The pan is a pendulum clamped to the outer side of the crate.

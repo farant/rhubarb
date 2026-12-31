@@ -31,6 +31,7 @@
 #include "proscaenium.h"
 #include "provenientia.h"
 #include "statua_glb.h"
+#include "heros_plagula.h"
 #include "statua_structor.h"
 #include <math.h>
 #include <stdio.h>
@@ -57,6 +58,7 @@ nomen structura {
     constans character* basis;
     constans character* tabula;
     constans character* cyclus;
+    constans character* scribendum;   /* plagula GLB */
     constans character* habitus;  /* unda aut sella; NIHIL: cyclus */
                    f32  tempus;
                    f32  gyrus;
@@ -87,7 +89,7 @@ _usus (vacuum)
         "usage: heros_specimen [-exemplar GLB] [-caput] [-cyclus NAME]"
         " [-tempus S]\n"
         "                      [-quadra N] [-gyrus DEG] [-tabula PATH]\n"
-        "                      [-ludus] [-mensura FRAMES] [-habitus unda|sella]\n"
+        "                      [-ludus] [-mensura FRAMES] [-habitus unda|sella] [-scribe GLB]\n"
         "                      [-magnitudo WxH] [-basis PATH]\n"
         "Draws the player figure from four sides to PATH.png, below the"
         " model in GLB.\n"
@@ -143,6 +145,10 @@ _optiones_legere (
         alioquin si (strcmp(argv[k], "-cyclus") == ZEPHYRUM)
         {
             o->cyclus = valor;
+        }
+        alioquin si (strcmp(argv[k], "-scribe") == ZEPHYRUM)
+        {
+            o->scribendum = valor;
         }
         alioquin si (strcmp(argv[k], "-habitus") == ZEPHYRUM)
         {
@@ -248,6 +254,20 @@ _tituli_heroici (
     redde t;
 }
 
+/* statua cum titulis et momentis ictuum: plagula quam ludi legunt */
+interior b32
+_glb_scribere (
+               Cursus* cursus,
+        constans Statua* statua,
+    constans character* via)
+{
+    chorda octeti = heros_plagulam_scribere(statua, cursus->piscina);
+
+    imprimere("heros_specimen: %s: %u octeti\n", via,
+        (insignatus integer)octeti.mensura);
+    redde octeti.mensura > ZEPHYRUM && filum_scribere(via, octeti);
+}
+
 interior b32
 _formas_parare (
                Cursus* cursus,
@@ -281,6 +301,12 @@ _formas_parare (
         redde FALSUM;
     }
     _referre("vulpes", statua);
+    si (o->scribendum && !_glb_scribere(cursus, statua, o->scribendum))
+    {
+        fprintf(stderr, "heros_specimen: cannot write %s\n",
+            o->scribendum);
+        redde FALSUM;
+    }
     per (k = ZEPHYRUM; k < II; k++)
     {
         si (!forma_locanda_facere(cursus->piscina, statua,

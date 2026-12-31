@@ -26,7 +26,7 @@
 
 #define INCOLA_ORDINES_MAXIMI    XVI
 #define INCOLA_COLUMNAE_MAXIMAE  XL
-#define INCOLA_ARTICULI_MAXIMI   XXXII
+#define INCOLA_ARTICULI_MAXIMI   XL
 #define INCOLA_DENSITAS          44.0f  /* texella per unitatem */
 
 nomen structura IncolaFabrica IncolaFabrica;

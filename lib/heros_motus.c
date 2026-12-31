@@ -1275,6 +1275,9 @@ hic_manens constans Pendulum PENDULA[] = {
         0.10f, 7.0f },
     { HEROIS_SACCUS, { 0.04f, -0.55f, 0.04f }, 60.0f, 4.0f, 0.75f, 0.35f,
         50.0f },
+    /* patina gravis ab unco libera: diu oscillat */
+    { HEROIS_PATINA, { 0.0f, -0.42f, -0.02f }, 75.0f, 2.2f, 0.75f, 0.10f,
+        38.0f },
     { HEROIS_LACINIA_SINISTRA, { 0.40f, -0.50f, 0.0f }, 120.0f, 11.0f,
         0.15f, 0.45f, 32.0f },
     { HEROIS_LACINIA_DEXTRA, { -0.40f, -0.50f, 0.0f }, 120.0f, 11.0f,
@@ -1303,6 +1306,20 @@ _arcus (
     limes *= GRADUS;
     redde stereometria_quaternio_ex_axe(axis, angulus > limes ? limes
         : angulus);
+}
+
+/* patina in tabulas arcae non intrat: a tergo eius semper manet */
+interior StereometriaVector
+_extra_arcam (
+       StereometriaVector b,
+    StereometriaQuaternio arca)
+{
+    StereometriaVector retro = stereometria_quaternio_vertere(arca,
+        stereometria_vector(0.0f, 0.0f, -1.0f));
+                   f32 a = stereometria_productum(b, retro);
+
+    redde a >= 0.0f ? b : stereometria_normalizare(
+        stereometria_subtrahere(b, stereometria_scalare(retro, a)));
 }
 
 interior vacuum
@@ -1362,6 +1379,11 @@ _pendulum_agere (
                 StereometriaVector b = stereometria_normalizare(
                     stereometria_subtrahere(locus, s->locus));
 
+                si (p->articulus == (i32)HEROIS_PATINA)
+                {
+                    b = _extra_arcam(b, o->sedes[k][HEROIS_SARCINA
+                        ].rotatio);
+                }
                 s->rotatio = stereometria_quaternio_multiplicare(
                     _arcus(a, b, p->limes), s->rotatio);
             }

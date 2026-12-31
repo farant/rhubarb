@@ -4,6 +4,7 @@
 #include "filum.h"
 #include "forma_locanda.h"
 #include "mercator_pictura.h"
+#include "heros_plagula.h"
 #include "personae_ludi.h"
 #include "statua_glb.h"
 #include "statua_mensura.h"
@@ -160,16 +161,21 @@ _figuram_parare (
     FiguraSpectata* g = &s->figurae[persona];
      StatuaFructus  fructus;
          character  via[BIBLIOTHECA_RERUM_VIA_MAXIMA];
+            chorda  octeti;
+               b32  domi;
 
     si (!g->temptata)
     {
         g->temptata = VERUM;
-        si (bibliotheca_rerum_invenire(&s->bibliotheca, COLLECTIO,
+        octeti  = heros_plagula(persona_ludi(persona)->via,
+            s->piscina);
+        domi    = octeti.mensura > ZEPHYRUM;
+        si (domi || bibliotheca_rerum_invenire(&s->bibliotheca, COLLECTIO,
             persona_ludi(persona)->via, NIHIL, via,
             (i32)magnitudo(via)))
         {
-            fructus = statua_glb_legere(filum_legere_totum(via,
-                s->piscina), s->piscina);
+            fructus = statua_glb_legere(domi ? octeti
+                : filum_legere_totum(via, s->piscina), s->piscina);
             si (   !fructus.successus
                 || !forma_locanda_vestire(s->piscina, fructus.statua,
                 PERSONAE_ALTITUDO, &g->forma))

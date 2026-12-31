@@ -19,7 +19,10 @@ hic_manens constans PersonaLudi PERSONAE[PERSONAE_LUDI] = {
     { "mushroom", "Mushroom man", "statuae/mushroom.glb", -0.3f,
       "mushroom" },
     { "aviator", "Child aviator", "statuae/child-aviator.glb", -0.6f,
-      "child-aviator" }
+      "child-aviator" },
+    /* domi facta (heros_vulpes.h); prior manet dum haec probatur */
+    { "vulpes", "Fox tinkerer, remade", "statuae/fox-remade.glb", 0.0f,
+      "fox-remade" }
 };
 
 constans PersonaLudi*

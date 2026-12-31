@@ -140,6 +140,7 @@ nomen TormentumLusorSolum MundusLatusSolumProcul;
 #define MUNDUS_LATUS_MORA_MOTUS        XXXIII
 #define MUNDUS_LATUS_MORA_QUIETIS      LXVI
 #define MUNDUS_LATUS_MORA_INSPECTIONIS M
+#define MUNDUS_LATUS_PROPRIAE          VIII
 
 /* mores oculi et tormenti: MundusLusorMores (mundus_lusor.h),
  * TormentumLusorMores (tormentum_lusor.h) */
@@ -222,6 +223,9 @@ nomen structura {
     /* mundus_latus_fontem_personae_ponere; NIHIL: volumen solum */
     chorda (*fons_personae)(vacuum*, chorda, Piscina*);
                   vacuum* fontis_personae_ctx;
+    /* personae quas fons sine volumine dat */
+      constans character* propriae[MUNDUS_LATUS_PROPRIAE];
+                     i32  propriarum;
     /* persona ducta: corpus, iussa, oculus (kinetica);
      * lusor.oculus_liber ex statu 'visus' ante usum scribitur */
              MundusLusor lusor;
@@ -540,6 +544,13 @@ mundus_latus_fontem_personae_ponere (
         MundusLatusMontatio* m,
     MundusLatusFonsPersonae  fons,
                      vacuum* ctx);
+
+/* Persona cuius octetos FONS dat etsi volumen eam non habet. Titulus
+ * diutius quam montatio vivat; ultra MUNDUS_LATUS_PROPRIAE nihil */
+vacuum
+mundus_latus_personam_propriam_addere (
+    MundusLatusMontatio* m,
+     constans character* titulus);
 
 vacuum
 mundus_latus_pictorem_superiorem_ponere (

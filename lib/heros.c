@@ -47,7 +47,8 @@ hic_manens constans Os OSSA[HEROIS_ARTICULI] = {
     { "baculum_sarcinae", HEROIS_SARCINA, { -0.60f, 2.20f, -0.88f } },
     { "lacinia_sin", HEROIS_CORPUS, { 0.12f, 1.76f, 0.0f } },
     { "lacinia_dex", HEROIS_CORPUS, { -0.12f, 1.76f, 0.0f } },
-    { "focale", HEROIS_CORPUS, { 0.0f, 2.42f, 0.40f } }
+    { "focale", HEROIS_CORPUS, { 0.0f, 2.42f, 0.40f } },
+    { "patina", HEROIS_SARCINA, { 0.0f, 2.63f, -1.10f } }
 };
 
 constans character*
@@ -113,6 +114,7 @@ heros_partes_celare (
     {
         _contrahere(&matrices[HEROIS_SARCINA]);
         _contrahere(&matrices[HEROIS_SACCUS]);
+        _contrahere(&matrices[HEROIS_PATINA]);
     }
     si (partes & HEROS_PARS_BACULUM)
     {
