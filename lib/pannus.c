@@ -193,18 +193,18 @@ _spatium (
         StereometriaVector  frons,
         StereometriaVector* exitus)
 {
-    StereometriaVector ab  = _plus(m->b, m->a, -1.0f);
-    StereometriaVector a_q = _plus(q, m->a, -1.0f);
-                   f32 l   = _productum(ab, ab);
+    StereometriaVector ab   = _plus(m->b, m->a, -1.0f);
+    StereometriaVector a_q  = _plus(q, m->a, -1.0f);
+                   f32 l    = _productum(ab, ab);
                    f32 t = l > MINIMUM ? _productum(a_q, ab)
                        / l : 0.0f;
                    f32 r;
                    f32 d;
                    f32 n;
 
-    t   = t < 0.0f ? 0.0f : t > 1.0f ? 1.0f : t;
-    r   = m->radius_a + (m->radius_b - m->radius_a) * t;
-    a_q = _plus(a_q, ab, -t);
+    t    = t < 0.0f ? 0.0f : t > 1.0f ? 1.0f : t;
+    r    = m->radius_a + (m->radius_b - m->radius_a) * t;
+    a_q  = _plus(a_q, ab, -t);
     /* ellipsis: x ad radium z reducitur */
     a_q.x    /= m->latus;
     frons.x  /= m->latus;
