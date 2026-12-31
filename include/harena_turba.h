@@ -98,7 +98,7 @@ nomen structura {
                   i32 oblatorum;
                   i32 electus;
                   i32 eligendi_gradus;
-                  i32 tenentur;         /* bullae iam pressae: tacent */
+                  b32 tenetur;          /* saltus iam pressus: tacet */
                   b32 baculus;          /* directio adhuc tenta */
            TurbaAucta aucta;
          HarenaFragor fragores[HARENA_TURBAE_FRAGORES];
@@ -180,15 +180,14 @@ harena_turba_post (
           constans i32* habiti,
                    i32  telum);
 
-/* gradus dum t->eligit: directio movet, ictus aut saltus aut iactus
- * eligit; quilibet lusor. Pugna stat */
+/* gradus dum t->eligit: sinistrorsum et dextrorsum in schirmo movet,
+ * saltus (A) solus eligit; quilibet lusor. Pugna stat */
 vacuum
 harena_turba_eligere (
               HarenaTurba* t,
                     Pugna* pugna,
       constans PugnaMores* mores,
-   constans PugnaVoluntas* voluntates,
-  constans IactusVoluntas* iactus);
+   constans PugnaVoluntas* voluntates);
 
 b32
 harena_turba_peractum (

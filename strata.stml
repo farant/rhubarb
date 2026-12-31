@@ -187,8 +187,10 @@
              descriptio="artes XXI ictuum comminus: tituli et numeri soli"/>
     <familia titulus="telum" utitur="iactus arcus" moduli="telum"
              descriptio="quod telum in manu est, quando mittat: copia, mora, arcus tensio"/>
-    <familia titulus="artes" utitur="iactus arcus ictus telum" moduli="artes artes_praemium artes_tabella"
+    <familia titulus="artes" utitur="iactus arcus ictus telum" moduli="artes artes_tabella"
              descriptio="arbores artium glandis, arcus, ictuum: puncta, series servatae, liber concursuum, tabella eius"/>
+    <familia titulus="experientia" utitur="artes pugna" moduli="experientia"
+             descriptio="quid victi doceant, quando gradus personae crescat, linea eius; sine pictura"/>
     <familia titulus="pugna_ictus" utitur="pugna iactus ictus" moduli="pugna_ictus"
              descriptio="quid artes ictuum in pugna faciant: falces, turbo, anulus, linea ignis; sine pictura"/>
     <familia titulus="missilia" utitur="pugna iactus" moduli="missilia"

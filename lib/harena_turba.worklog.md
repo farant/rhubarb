@@ -37,3 +37,13 @@ Decisions
   is silent but does not block the others. The robot, holding throw, used to
   hang there for ever.
 - Cost: rules 0.07 ms per step with 192 monsters on the mini.
+
+## 2026-12-31 - upgrade cards after Fran's first game
+
+- Left and right did nothing, up and down chose: the rule took `x - z` for
+  "right on the screen", but the camera makes it `x + z`. The first test fed
+  in the same wrong diagonal, so it was green. The test now goes through
+  `harena_directio_mundi`, as the real input does.
+- Only jump (A, Space) takes a card. Strike and throw are held in a fight, so
+  they took cards by accident.
+- The common lights are purple, like the bar: blue was lost among the slimes.

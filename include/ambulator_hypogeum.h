@@ -55,7 +55,7 @@ nomen structura {
       constans HarenaMercesMores* mercium;
       constans HarenaIactusMores* iactuum;
     constans HarenaElementaMores* elementorum;
-             constans ArtesMores* artium;
+       constans ExperientiaMores* artium;
 } AmbulatorHypogeumMores;
 
 /* @sonus: exitus ludi iam apertus, aut NIHIL (tacet). NIHIL: figurae

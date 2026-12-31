@@ -59,7 +59,7 @@ AmbulatorHypogeumMores  mores;         /* vocantis */
         Possessiones* possessiones;   /* vocantis */
          HarenaArbor  arbor;
          HarenaArtes  liber;
-       ArtesPraemium  praemium;
+    ExperientiaVisus  experientia;
                  b32  artes_mutatae;
      SermoMercatoris* sermo;          /* vocantis; NIHIL: tacet */
          HarenaLumen* lumen;          /* lux vera; NIHIL: nondum */
@@ -107,27 +107,27 @@ _mores (
     HarenaDescensusMores m;
 
     memset(&m, ZEPHYRUM, magnitudo(m));
-    m.pugnae       = h->mores.pugna;
-    m.incolarum    = h->mores.incolarum;
-    m.gigantis     = h->mores.gigantis;
-    m.truces       = h->mores.truces;
-    m.mercium      = h->mores.mercium;
-    m.iactus       = h->mores.iactuum;
-    m.elementa     = h->mores.elementorum;
-    m.fauces       = &h->faucium;
-    m.vehiculorum  = &h->vehiculorum;
-    m.saltus_per   = h->mores.visus->saltus_per;
-    m.carrus_per   = h->mores.visus->carrus_per;
-    m.vorago_per   = h->mores.visus->vorago_per;
-    m.bellum_per   = h->mores.visus->bellum_per;
-    m.circus_per   = h->mores.visus->circus_per;
-    m.furtum_per   = h->mores.visus->furtum_per;
+    m.pugnae = h->mores.pugna;
+    m.incolarum = h->mores.incolarum;
+    m.gigantis = h->mores.gigantis;
+    m.truces = h->mores.truces;
+    m.mercium = h->mores.mercium;
+    m.iactus = h->mores.iactuum;
+    m.elementa = h->mores.elementorum;
+    m.fauces = &h->faucium;
+    m.vehiculorum = &h->vehiculorum;
+    m.saltus_per = h->mores.visus->saltus_per;
+    m.carrus_per = h->mores.visus->carrus_per;
+    m.vorago_per = h->mores.visus->vorago_per;
+    m.bellum_per = h->mores.visus->bellum_per;
+    m.circus_per = h->mores.visus->circus_per;
+    m.furtum_per = h->mores.visus->furtum_per;
     m.ludicrum_per = h->mores.visus->ludicrum_per;
-    m.asseclae     = h->descensus.merces.peculium.res[PECULIUM_ASSECLA];
-    m.machinae     = h->mores.visus->machinae;
-    m.turba_per    = h->mores.visus->turba_per;
+    m.asseclae = h->descensus.merces.peculium.res[PECULIUM_ASSECLA];
+    m.machinae = h->mores.visus->machinae;
+    m.turba_per = h->mores.visus->turba_per;
     m.turba_puncta = h->mores.visus->turba_puncta;
-    m.puncta       = artes_impensa(&h->possessiones->artes, ZEPHYRUM);
+    m.puncta = artes_impensa(&h->possessiones->artes, ZEPHYRUM);
     redde m;
 }
 
@@ -176,20 +176,20 @@ ambulator_hypogeum_intrare (
     {
         redde FALSUM;
     }
-    h->praemium.restat            = 0.0f;
+    memset(&h->experientia, ZEPHYRUM, magnitudo(h->experientia));
     h->descensus.merces.peculium  = possessiones->peculium;
     harena_artes_incipere(&h->liber);
     h->arbor.patet                = FALSUM;
     h->persona[ZEPHYRUM]  = persona < PERSONAE_LUDI ? persona
         : ZEPHYRUM;
-    h->persona[I]      = h->persona[ZEPHYRUM];
+    h->persona[I]            = h->persona[ZEPHYRUM];
     h->descensus.persona     = h->persona[ZEPHYRUM];
     h->descensus.personarum  = PERSONAE_LUDI;
-    h->pausa           = FALSUM;
-    h->exitus_petitur  = FALSUM;
-    h->bulla_infera    = VERUM;      /* foris fortasse tenta */
-    h->bulla_exitus    = FALSUM;
-    h->recessus        = 0.0f;
+    h->pausa                 = FALSUM;
+    h->exitus_petitur        = FALSUM;
+    h->bulla_infera          = VERUM;      /* foris fortasse tenta */
+    h->bulla_exitus          = FALSUM;
+    h->recessus              = 0.0f;
     ligamina_liberare(&h->ligamina);
     /* baculus sinister foris undam terrae incipit */
     ligamina_bullam_tacere(&h->ligamina, HARENA_ACTIO_FAUCES);
@@ -425,9 +425,8 @@ _gradi (
         harena_artes_gradi(&h->liber, &h->possessiones->artes,
             &d->iactus.missilia, &d->elementa.leges);
     }
-    artes_praemium_promovere(&h->praemium, PUGNA_DT);
-    h->artes_mutatae = harena_arbor_victos_curare(&h->praemium,
-        &h->possessiones->artes, h->mores.artium, &d->merces)
+    h->artes_mutatae = harena_arbor_victos_curare(&h->experientia,
+        &h->possessiones->artes, h->mores.artium, &d->merces, PUGNA_DT)
         || h->artes_mutatae;
     si (   eventus == HARENA_DESCENSUS_LOCUS_NOVUS
         && !_picturam_novam(h))
@@ -511,8 +510,8 @@ ambulator_hypogeum_agere (
     {
         harena_arborem_teli_aperire(&h->arbor, &h->ligamina,
             &h->possessiones->artes, ZEPHYRUM);
-        h->praemium.restat  = 0.0f;
-        h->pausa            = FALSUM;
+        h->experientia.nuntius  = 0.0f;
+        h->pausa                = FALSUM;
         redde VERUM;
     }
     si (ligamina_ictum(&h->ligamina, HARENA_ACTIO_PAUSA))
@@ -667,8 +666,12 @@ _scribere (
     si (!h->pausa)
     {
         harena_arbor_nuntiare(&h->liber, s);
-        harena_arbor_praemium_nuntiare(&h->praemium,
-            "Press the right stick, or T, to use it", s);
+        harena_arbor_experientiam_pingere(&h->experientia,
+            &h->possessiones->artes,
+            "Press the right stick, or T, to use it",
+            h->descensus.in_bello ? HARENA_EXPERIENTIA_BELLI
+            : h->descensus.in_turba ? HARENA_EXPERIENTIA_TURBAE
+            : HARENA_EXPERIENTIA_SUMMA, s);
     }
 }
 
