@@ -114,6 +114,8 @@
              descriptio="persona machina alata pedibus acta volat"
              moduli="aliger aliger_constitutio aliger_lusor aliger_statua aliger_vocatio sessor_positura
                       arborum_comae"/>
+    <familia titulus="charta" moduli="charta_stilus charta_signa"
+             descriptio="chartae manu ductae: atramentum, papyrus, signa montium et arborum; mundum nescit"/>
     <familia titulus="muri" moduli="muri muri_aureum muri_materia muri_statua"
              descriptio="murus lapideus per cellulas: ruina per aetates, statua, texturae; castellum nescit"
              utitur="fixus superficies textura_genita"/>
@@ -324,13 +326,14 @@
              descriptio="genitor_index et genitor_tabella: indices picti, per figuram applicationum, soli ambulatori"
              moduli="ambulator ambulator_antra ambulator_artes ambulator_asseclae ambulator_castella ambulator_castra ambulator_constitutio ambulator_corvi ambulator_dies ambulator_silva
                      ambulator_sedes ambulator_stelae
+                     charta_insulae charta_viva
                      ambulator_defectus ambulator_electio ambulator_electio_scaena
                      ambulator_iussum ambulator_mundi ambulator_officina ambulator_servata
                      ambulator_gigas ambulator_hypogeum ambulator_pugna ambulator_unda ambulator_aliger
                      ambulator_pugna_pictura ambulator_pugna_sonus ambulator_praeda
                      ambulator_visor ambulator_visor_pictura
                      genitor_index genitor_tabella"
-             plagulae="tools/ambulator.c"/>
+             plagulae="tools/ambulator.c tools/charta.c"/>
     <familia titulus="mundi_vestigia"
              descriptio="friationes mundi generati, ut machinae comparentur"
              moduli="mundi_vestigia"

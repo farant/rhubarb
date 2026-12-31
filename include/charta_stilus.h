@@ -40,7 +40,14 @@ nomen structura {
           i32  latitudo;
           i32  altitudo;
           i32  semen;
-          i32  linearum;     /* quot ductae: quaeque suum tremorem habet */
+          /* FENESTRA: strata partem solam chartae maioris tenent, a
+           * puncto (x0, y0) eius. Omnes coordinatae sunt chartae totius,
+           * tremor et papyrus quoque: fenestrae vicinae ergo sine sutura
+           * iunguntur */
+          s32  x0;
+          s32  y0;
+          i32  tota_latitudo;
+          i32  tota_altitudo;
           f32  vis;          /* 0 .. 1: omne atramentum sequens dilutum;
                               * 1 ab initio */
            i8* strata[CHARTA_ATRAMENTA];   /* 0 vacuum .. 255 plenum */
@@ -64,6 +71,16 @@ charta_creare (
         i32  latitudo,
         i32  altitudo,
         i32  semen);
+
+/* chartam fenestram facere: strata tenent (x0, y0) chartae quae tota
+ * 'latitudo' x 'altitudo' est. Ante primam lineam vocetur */
+vacuum
+charta_fenestram_ponere (
+    Charta* c,
+       s32  x0,
+       s32  y0,
+       i32  latitudo,
+       i32  altitudo);
 
 /* stilus communis: levis tremor, fines paulum acuti */
 ChartaStilus

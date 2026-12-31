@@ -105,6 +105,8 @@ charta_creare (
     memset(c, ZEPHYRUM, magnitudo(*c));
     c->latitudo  = latitudo;
     c->altitudo  = altitudo;
+    c->tota_latitudo  = latitudo;
+    c->tota_altitudo  = altitudo;
     c->semen     = semen;
     c->vis       = 1.0f;
     per (k = ZEPHYRUM; k < CHARTA_ATRAMENTA; k++)
@@ -117,6 +119,20 @@ charta_creare (
         memset(c->strata[k], ZEPHYRUM, mensura);
     }
     redde c;
+}
+
+vacuum
+charta_fenestram_ponere (
+    Charta* c,
+       s32  x0,
+       s32  y0,
+       i32  latitudo,
+       i32  altitudo)
+{
+    c->x0             = x0;
+    c->y0             = y0;
+    c->tota_latitudo  = latitudo;
+    c->tota_altitudo  = altitudo;
 }
 
 ChartaStilus
@@ -148,6 +164,8 @@ charta_punctum (
     i8* p;
     i8  v;
 
+    x -= c->x0;
+    y -= c->y0;
     vis = (vis > 1.0f ? 1.0f : vis) * c->vis;
     si (   x < ZEPHYRUM || y < ZEPHYRUM || x >= (s32)c->latitudo
         || y >= (s32)c->altitudo || vis <= 0.0f)
@@ -186,6 +204,12 @@ _capsulam (
     s32 x;
     s32 y;
 
+    ax  = ax < c->x0 ? c->x0 : ax;
+    ay  = ay < c->y0 ? c->y0 : ay;
+    bx  = bx >= c->x0 + (s32)c->latitudo ? c->x0 + (s32)c->latitudo - I
+        : bx;
+    by  = by >= c->y0 + (s32)c->altitudo ? c->y0 + (s32)c->altitudo - I
+        : by;
     per (y = ay; y <= by; y++)
     {
         per (x = ax; x <= bx; x++)
@@ -206,6 +230,20 @@ _capsulam (
     }
 }
 
+/* semen lineae ex loco suo, non ex ordine ducendi */
+interior i32
+_semen_lineae (
+              i32  semen,
+    constans f32*  p,
+              s32  numerus)
+{
+    i32 h = _miscere(semen, (s32)(p[ZEPHYRUM] * 8.0f), (s32)(p[I]
+        * 8.0f));
+
+    redde _miscere(h, (s32)(p[numerus * II - II] * 8.0f),
+        (s32)(p[numerus * II - I] * 8.0f));
+}
+
 vacuum
 charta_ducere (
                 Charta* c,
@@ -213,7 +251,7 @@ charta_ducere (
           constans f32* puncta,
                    s32  numerus)
 {
-    i32 semen   = c->semen + ++c->linearum * 7919u;
+    i32 semen;
     f32 tota    = 0.0f;
     f32 via     = 0.0f;
     f32 prior_x = 0.0f;
@@ -222,6 +260,11 @@ charta_ducere (
     b32 prima   = VERUM;
     s32 k;
 
+    si (numerus < II)
+    {
+        redde;
+    }
+    semen = _semen_lineae(c->semen, puncta, numerus);
     per (k = I; k < numerus; k++)
     {
         f32 d_x = puncta[k * II] - puncta[k * II - II];
@@ -342,8 +385,9 @@ _polygonum (
              s32  n)
 {
     f32 xs[SECTIONES];
-    f32 imum    = (f32)c->altitudo;
-    f32 summum  = 0.0f;
+    f32 imum    = (f32)(c->y0 + (s32)c->altitudo);
+    f32 summum  = (f32)c->y0;
+    s32 dextra  = c->x0 + (s32)c->latitudo;
     s32 y;
     s32 k;
 
@@ -352,8 +396,8 @@ _polygonum (
         imum    = p[k * II + I] < imum ? p[k * II + I] : imum;
         summum  = p[k * II + I] > summum ? p[k * II + I] : summum;
     }
-    per (y = imum < 0.0f ? ZEPHYRUM : (s32)imum;
-        y <= (s32)summum && y < (s32)c->altitudo; y++)
+    per (y = imum < (f32)c->y0 ? c->y0 : (s32)imum;
+        y <= (s32)summum && y < c->y0 + (s32)c->altitudo; y++)
     {
         s32 m = _transitus(p, n, (f32)y + 0.5f, xs);
         f32 t = nulla_y > plena_y
@@ -363,8 +407,8 @@ _polygonum (
 
         per (k = ZEPHYRUM; k + I < m; k += II)
         {
-            s32 a = xs[k] < 0.0f ? ZEPHYRUM : (s32)xs[k];
-            s32 b = xs[k + I] > (f32)c->latitudo ? (s32)c->latitudo
+            s32 a = xs[k] < (f32)c->x0 ? c->x0 : (s32)xs[k];
+            s32 b = xs[k + I] > (f32)dextra ? dextra
                 : (s32)xs[k + I];
             s32 x;
 
@@ -374,8 +418,8 @@ _polygonum (
 
                 per (s = ZEPHYRUM; s < CHARTA_ATRAMENTA && b > a; s++)
                 {
-                    memset(c->strata[s] + (memoriae_index)y
-                        * c->latitudo + a, ZEPHYRUM,
+                    memset(c->strata[s] + (memoriae_index)(y - c->y0)
+                        * c->latitudo + (a - c->x0), ZEPHYRUM,
                         (memoriae_index)(b - a));
                 }
                 perge;
@@ -449,8 +493,8 @@ charta_imaginem_facere (
         per (x = ZEPHYRUM; x < (s32)c->latitudo; x++)
         {
             memoriae_index  q  = (memoriae_index)y * c->latitudo + x;
-                       f32  px = (f32)x;
-                       f32  py = (f32)y;
+                       f32  px = (f32)(x + c->x0);
+                       f32  py = (f32)(y + c->y0);
                        f32  nubes
                 = charta_strepitus(s, px / 520.0f, py / 520.0f) * 0.5f
                 + charta_strepitus(s + I, px / 170.0f, py / 170.0f)
@@ -466,15 +510,15 @@ charta_imaginem_facere (
                        f32  lux;
                        f32  rgb[III];
 
-            si ((f32)c->latitudo - px < ora)
+            si ((f32)c->tota_latitudo - px < ora)
             {
-                ora = (f32)c->latitudo - px;
+                ora = (f32)c->tota_latitudo - px;
             }
-            si ((f32)c->altitudo - py < ora)
+            si ((f32)c->tota_altitudo - py < ora)
             {
-                ora = (f32)c->altitudo - py;
+                ora = (f32)c->tota_altitudo - py;
             }
-            ora  = ora / ((f32)c->latitudo * 0.09f)
+            ora  = ora / ((f32)c->tota_latitudo * 0.09f)
                 + (nubes - 0.5f) * 1.1f;
             ora  = ora > 1.0f ? 0.0f : ora < 0.0f ? 1.0f
                 : (1.0f - ora) * (1.0f - ora);
