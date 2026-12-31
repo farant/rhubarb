@@ -780,13 +780,13 @@ interior b32
 _conspicitur (
     constans f32* summa,
              f32  ax,
-             f32  az,
+             f32  a_z,
              f32  oculus,
              s32  bx,
              s32  bz)
 {
     f32 d_x    = (f32)bx + 0.5f - ax;
-    f32 d_z    = (f32)bz + 0.5f - az;
+    f32 d_z    = (f32)bz + 0.5f - a_z;
     f32 longa  = (f32)sqrt((f64)(d_x * d_x + d_z * d_z));
     f32 meta   = summa[bz * NOTITIAE_LATUS + bx];
     s32 n      = (s32)longa;
@@ -800,7 +800,7 @@ _conspicitur (
     {
         f32 u = (f32)k / longa;
         s32 x = (s32)(ax + d_x * u);
-        s32 z = (s32)(az + d_z * u);
+        s32 z = (s32)(a_z + d_z * u);
 
         si (summa[z * NOTITIAE_LATUS + x] > oculus + (meta
             - oculus) * u)
@@ -887,24 +887,24 @@ charta_notitia_videre (
                       f32  z)
 {
     f32 ax      = (x - t->n_x0) / NOTITIAE_CELLA;
-    f32 az      = (z - t->n_z0) / NOTITIAE_CELLA;
+    f32 a_z     = (z - t->n_z0) / NOTITIAE_CELLA;
     f32 oculus  = _rete(t, t->solum, x, z) + 4.0f;
     b32 novum   = FALSUM;
     s32 r       = (s32)(NOTUM_PROCUL / NOTITIAE_CELLA) + I;
     s32 j;
     s32 k;
 
-    si (   ax < 1.0f || az < 1.0f || ax > (f32)(NOTITIAE_LATUS - II)
-        || az > (f32)(NOTITIAE_LATUS - II))
+    si (   ax < 1.0f || a_z < 1.0f || ax > (f32)(NOTITIAE_LATUS - II)
+        || a_z > (f32)(NOTITIAE_LATUS - II))
     {
         redde FALSUM;
     }
-    per (j = (s32)az - r; j <= (s32)az + r; j++)
+    per (j = (s32)a_z - r; j <= (s32)a_z + r; j++)
     {
         per (k = (s32)ax - r; k <= (s32)ax + r; k++)
         {
             f32  d_x = (f32)k + 0.5f - ax;
-            f32  d_z = (f32)j + 0.5f - az;
+            f32  d_z = (f32)j + 0.5f - a_z;
              i8* q;
 
             si (   j < ZEPHYRUM || k < ZEPHYRUM || j >= NOTITIAE_LATUS
@@ -920,7 +920,7 @@ charta_notitia_videre (
                 novum  = VERUM;
             }
             alioquin si (   *q == ZEPHYRUM
-                         && _conspicitur(t->summa, ax, az,
+                         && _conspicitur(t->summa, ax, a_z,
                          oculus, k, j))
             {
                 *q     = I;
