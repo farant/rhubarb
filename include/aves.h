@@ -167,6 +167,9 @@ nomen structura {
        f32 (*bonitas)(vacuum* contextus, f32 x, f32 z);
     /* I ubi litus maris est; NIHIL: mare nullum */
        f32 (*litus)(vacuum* contextus, f32 x, f32 z);
+    /* quantum gramen hic avem tegat: 0 nudum, I altum et densum. Aves
+     * humi loca minus tecta eligunt. NIHIL: ubique nudum */
+       f32 (*gramen)(vacuum* contextus, f32 x, f32 z);
 } AvesTerra;
 
 nomen structura {

@@ -2,6 +2,7 @@
 
 #include "ambulator_aves.h"
 #include "constitutio_mores.h"
+#include "gramen.h"
 #include "mathematica.h"
 #include "sonus_loci.h"
 #include <math.h>
@@ -266,6 +267,15 @@ _bonitas (
     redde 1.0f - SILVA_DENSA * terrenum_silva(regio, x, z);
 }
 
+interior f32
+_gramen (
+    vacuum* contextus,
+       f32  x,
+       f32  z)
+{
+    redde gramen_tegimen((constans TerrenumRegio*)contextus, x, z);
+}
+
 interior vacuum
 _voces_sonare (
                   AmbulatorAves* a,
@@ -350,6 +360,7 @@ ambulator_aves_gradui (
     l.terra.altitudo   = _altitudo;
     l.terra.bonitas    = _bonitas;
     l.terra.litus      = _litus;
+    l.terra.gramen     = _gramen;
     l.rami             = a->rami.rami;
     l.ramorum          = a->rami.numerus;
     l.trunci           = a->rami.trunci;
@@ -428,12 +439,14 @@ ambulator_aves_imprimere (
             perge;
         }
         imprimere("ambulator: aves: %s %s, gyrus %.0f, distantia %.1f,"
-            " supra personam %.1f\n",
+            " supra personam %.1f, gramen %.2f\n",
             GENERA[b->genus],
             SEDES[b->sedes],
             mathematica_arcus_tangens((f64)d_x, (f64)-d_z) * 57.29578
                 + (d_x < 0.0f ? 360.0 : 0.0),
             sqrt((f64)(d_x * d_x + d_z * d_z)),
-            (f64)(b->y - a->persona.y));
+            (f64)(b->y - a->persona.y),
+            a->regio && b->sedes == AVIS_IN_HUMO
+                ? (f64)gramen_tegimen(a->regio, b->x, b->z) : 0.0);
     }
 }

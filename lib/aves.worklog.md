@@ -38,3 +38,10 @@
 - Goldfinches are absent in winter.
 - To photograph one bird: the walk with -passus is repeatable, so one hidden
   run reports where the birds are and a second one looks there.
+- Birds in tall grass looked like confetti: they are drawn `ubique` (always
+  sharp) while the soft focus blurs the blades in front of them, which leaves
+  hard-edged holes. Mixing blurred foreground with the sharp bird in
+  acies.umbrator hardly helped (too few bird pixels in the disc), so that was
+  dropped. Instead `terra.gramen` tells how covered a place is and
+  `_humum_eligere` takes the first nearly bare one, or else the barest of its
+  ten tries.

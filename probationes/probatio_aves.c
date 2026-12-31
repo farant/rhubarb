@@ -505,6 +505,62 @@ _sectio_litus_et_trunci (
         ZEPHYRUM);
 }
 
+/* fasciae: gramen altum et solum nudum alternant */
+interior f32
+_gramen (
+    vacuum* contextus,
+       f32  x,
+       f32  z)
+{
+    (vacuum)contextus;
+    (vacuum)z;
+    redde ((s32)floor((f64)(x / 6.0f)) & I) ? 1.0f : 0.1f;
+}
+
+/* aves humi loca nuda praeferunt */
+interior vacuum
+_sectio_gramen (
+    CredoContextus* c)
+{
+         Aves a;
+    AvesMores m = aves_mores_ordinarii();
+    AvesLocus l = _locus();
+          i32 nudi   = ZEPHYRUM;
+          i32 tecti  = ZEPHYRUM;
+          i32 k;
+          i32 n;
+
+    (vacuum)c;
+    l.terra.gramen  = _gramen;
+    l.tempus_anni   = ZEPHYRUM;
+    aves_incipere(&a, SEMEN);
+    CREDO_GRADUS("duo minuta: plerique in solo nudo");
+    per (n = ZEPHYRUM; n < II * MINUTUM; n++)
+    {
+        (vacuum)_currere(&a, &m, &l, I);
+        per (k = ZEPHYRUM; k < AVIUM_MAXIMAE; k++)
+        {
+            constans Avis* b = &a.aves[k];
+
+            si (b->vivit && b->sedes == AVIS_IN_HUMO)
+            {
+                si (_gramen(NIHIL, b->x, b->z) < 0.5f)
+                {
+                    nudi++;
+                }
+                alioquin
+                {
+                    tecti++;
+                }
+            }
+        }
+    }
+    imprimere("    in solo nudo %u, in gramine alto %u\n",
+        (insignatus integer)nudi, (insignatus integer)tecti);
+    CREDO_VERUM(nudi + tecti > MINUTUM);
+    CREDO_VERUM(nudi > III * tecti);
+}
+
 interior vacuum
 _sectio_voces (
     CredoContextus* c)
@@ -635,6 +691,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "rami", _sectio_rami, NIHIL, NIHIL, NIHIL, NIHIL },
     { "litus et trunci", _sectio_litus_et_trunci, NIHIL, NIHIL, NIHIL,
       NIHIL },
+    { "gramen", _sectio_gramen, NIHIL, NIHIL, NIHIL, NIHIL },
     { "voces", _sectio_voces, NIHIL, NIHIL, NIHIL, NIHIL },
     { "ambulator", _sectio_ambulator, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }

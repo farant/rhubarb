@@ -77,10 +77,7 @@ pixelum f4 pixela (Vertex v)
         /* punctum valet si circulus eius huc pervenit; pondus 0:
          * media EXACTE manet (pixelum acutum non mutatur) */
         color   = lege_gradu(imago, proximus, q, 0.0);
-        /* res ubique acuta in alia non effluit; sed res hebes ANTE
-         * eam (gramen ante avem) cum ea miscetur, ne foramina
-         * acuta in ea relinquat */
-        c       = color.a > 1.5 ? (z > z0 ? c0 : 0.0) : c;
+        c       = color.a > 1.5 ? 0.0 : c;
         pondus  = coerce((c - r) / propria.visus.z, 0.0, 1.0);
         numerus += 1.0;
         media   += (color.rgb - media) * (pondus / numerus);

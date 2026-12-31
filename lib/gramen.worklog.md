@@ -128,3 +128,12 @@ unfilled IS caught.
 
 - Height above water was measured from the sea (`regio->aqua`), so
   grass grew on lake beds. It now uses `terrenum_aqua_loci`.
+
+## 2026-12-30 gramen_tegimen: how much grass hides a small thing
+
+- Patchiness (`_macula`) and blade height (`_vigor`) were private noise inside
+  the sowing loop, so nothing outside could know where grass is tall. Both are
+  now functions shared by the loop and by `gramen_tegimen`. The sown grass is
+  meant to be unchanged; the arithmetic order is the same.
+- First user: birds on the ground (lib/aves.c), which take the least covered
+  of the places they consider.

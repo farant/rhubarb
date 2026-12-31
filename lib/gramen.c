@@ -150,6 +150,63 @@ gramen_copia (
         terrenum_silva(regio, x, z));
 }
 
+/* maculae: hic densum, illic rarum */
+interior f32
+_macula (
+    f32 x,
+    f32 z,
+    i32 semen)
+{
+    redde 0.55f + 0.9f * _strepitus(x / UNDA_MACULAE, z / UNDA_MACULAE,
+        semen + VII);
+}
+
+/* quam altae laminae hic sint, ex copia (caesa ad I) */
+interior f32
+_vigor (
+    f32 x,
+    f32 z,
+    f32 copia,
+    f32 laeta,
+    i32 semen)
+{
+    redde (0.65f + 0.7f * _strepitus(x / UNDA_VIGORIS, z / UNDA_VIGORIS,
+        semen + XI))
+        * (0.5f + 0.5f * (copia > 1.0f ? 1.0f : copia))
+        * (1.0f + 0.9f * laeta);
+}
+
+f32
+gramen_tegimen (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z)
+{
+    f32 copia;
+    f32 laeta;
+    i32 semen;
+
+    si (!regio)
+    {
+        redde 0.0f;
+    }
+    copia = gramen_copia(regio, x, z, terrenum_altitudo(regio, x, z),
+        terrenum_clivus(regio, x, z));
+    si (copia <= 0.0f)
+    {
+        redde 0.0f;
+    }
+    semen   = (i32)regio->semen ^ SEMEN_LOCI;
+    copia  *= _macula(x, z, semen);
+    laeta   = terrenum_formae_luxuria(regio, x, z);
+    si (copia < laeta)
+    {
+        copia = laeta;
+    }
+    redde (copia > 1.0f ? 1.0f : copia)
+        * _vigor(x, z, copia, laeta, semen);
+}
+
 /* opus unum: bis percurritur (numerat, deinde scribit) */
 nomen structura {
     constans TerrenumRegio* regio;
@@ -328,9 +385,7 @@ _percurrere (
             {
                 perge;
             }
-            /* maculae: hic densum, illic rarum */
-            copia *= 0.55f + 0.9f * _strepitus(x / UNDA_MACULAE,
-                z / UNDA_MACULAE, semen + VII);
+            copia *= _macula(x, z, semen);
             /* fascia laeta ad pedem operis (castella-spec C24):
              * densius et altius */
             laeta = 0.0f;
@@ -354,11 +409,7 @@ _percurrere (
             {
                 perge;
             }
-            _caespitem(o, x, z, h,
-                (0.65f + 0.7f * _strepitus(x / UNDA_VIGORIS,
-                    z / UNDA_VIGORIS, semen + XI))
-                    * (0.5f + 0.5f * (copia > 1.0f ? 1.0f : copia))
-                    * (1.0f + 0.9f * laeta),
+            _caespitem(o, x, z, h, _vigor(x, z, copia, laeta, semen),
                 _miscere(sors, III, semen));
         }
     }

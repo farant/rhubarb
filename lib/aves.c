@@ -23,6 +23,7 @@
 #define SOLUM_ULLUM       0.1f      /* quam garrulus */
 #define TYMPANI_MORA      1.4f
 #define LARI_LONGE        1.8f      /* litus longinquum quaerunt */
+#define GRAMEN_LEVE       0.25f     /* hic avis satis videtur */
 #define LITORIS           (-0.5f)   /* bonitas negativa: litus */
 #define MARIS_ALTUM       6.0f      /* larus labens supra litus */
 #define GREGIS_RADIUS     11.0f
@@ -291,7 +292,8 @@ _idoneus (
 }
 
 /* locus in humo circa (x, z), inter @imum et @summum, in directione
- * @angulus +- @latus */
+ * @angulus +- @latus: primus ubi gramen leve est, aliter inter
+ * temptatos minime tectus (avis in gramine alto vix videtur) */
 interior b32
 _humum_eligere (
                   Aves* a,
@@ -305,10 +307,13 @@ _humum_eligere (
                    f32  summum,
              AvisLocus* locus)
 {
+    f32 optimum   = 0.0f;
+    b32 inventus  = FALSUM;
     i32 k;
 
     per (k = ZEPHYRUM; k < TEMPTATIONES; k++)
     {
+        f32 tegimen  = 0.0f;
         f32 u        = angulus + _inter(a, -latus, latus);
         f32 r        = _inter(a, imum, summum);
         f32 locus_x  = x + (f32)mathematica_sinus((f64)u) * r;
@@ -318,12 +323,29 @@ _humum_eligere (
         {
             perge;
         }
-        locus->x = locus_x;
-        locus->z = locus_z;
-        locus->y = _altitudo(l, locus_x, locus_z);
-        redde VERUM;
+        si (l->terra.gramen)
+        {
+            tegimen = l->terra.gramen(l->terra.contextus, locus_x,
+                locus_z);
+        }
+        si (inventus && tegimen >= optimum)
+        {
+            perge;
+        }
+        inventus  = VERUM;
+        optimum   = tegimen;
+        locus->x  = locus_x;
+        locus->z  = locus_z;
+        si (tegimen <= GRAMEN_LEVE)
+        {
+            frange;
+        }
     }
-    redde FALSUM;
+    si (inventus)
+    {
+        locus->y = _altitudo(l, locus->x, locus->z);
+    }
+    redde inventus;
 }
 
 /* an alia avis hunc ramum iam teneat aut petat */
