@@ -354,7 +354,8 @@ _sectio_aer (
         StatuaLocata q = l;
                  b32 mutata;
 
-        c.in_aere  = n >= X;
+        c.in_aere      = n >= X;
+        c.celeritas_y  = n >= X ? 5.0f : 0.0f;
         mutata     = ambulator_pedes_aptare(p, &c, &solum, NIHIL,
             (s64)n * XVI, &q);
         CREDO_VERUM(n >= X || mutata);
