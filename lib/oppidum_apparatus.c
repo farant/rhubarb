@@ -45,6 +45,12 @@ _spatium (
 {
     constans Oppidum* o = (constans Oppidum*)datum;
 
+    /* chors extra muros (oppidum_munia.h) et aditus eius calcati sunt:
+     * arbores ibi non stant */
+    si (oppidum_tritum(o, x, z) >= FIXUS_UNUM / VIII)
+    {
+        redde ZEPHYRUM;
+    }
     redde oppidum_in_scalis(o, x, z, XX) ? ZEPHYRUM
         : oppidum_obstaculum(o, x, z);
 }

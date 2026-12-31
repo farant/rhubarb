@@ -792,6 +792,7 @@ nomen structura {
                       b32  locus_tofi_valet;
              OppidumLocus  oppidum;        /* regio eum monstrat */
                       b32  oppidum_valet;
+             OppidumMunia* munia;          /* NIHIL: nulla (-munia) */
                       f32  rupis_tegula;    /* latus eius in unitatibus;
                                            * ZEPHYRUM nondum genita */
                     s64 iter;         /* centrum tesserarum orientem
@@ -3073,7 +3074,7 @@ _conos_parare (
         (longus)(fenestra_tempus_ms() - ante));
 }
 
-/* MUNIA oppidi (-munia 1): puteus et pistrinum. Loca oppido dantur
+/* MUNIA oppidi (-munia 1): puteus, officinae, chors. Loca oppido dantur
  * antequam statuae eius struuntur, ne supellex aut fenestrae ibi sint */
 interior OppidumMunia*
 _munia_parare (
@@ -3117,11 +3118,10 @@ _munia_parare (
 /* OPPIDUM in clivo (-oppidum): statuae eius opera fixa sunt, ut coni */
 interior vacuum
 _oppidum_parare (
-               Cursus* cursus,
-    constans Optiones* optiones)
+    Cursus* cursus)
 {
              OppidumPars  partes[OPPIDUM_PARTES_MAXIMAE + II];
-            OppidumMunia* munia      = NIHIL;
+            OppidumMunia* munia      = cursus->munia;
           OppidumMateria* materia;
   constans TexturaGenita* rupes      = NIHIL;
     TerrenumTesseraeOpus* opera;
@@ -3149,10 +3149,6 @@ _oppidum_parare (
     }
     imprimere("ambulator: oppidum: texturae %ld ms\n",
         (longus)(fenestra_tempus_ms() - ante));
-    si (optiones->munia)
-    {
-        munia = _munia_parare(cursus);
-    }
     numerus  = oppidum_statuas_struere(cursus->piscina,
         cursus->oppidum.oppidum, materia, rupes, OPPIDUM_GRADUUM,
         partes);
@@ -5448,6 +5444,11 @@ _terrenum_parare (
         {
             redde FALSUM;
         }
+        /* chors solum aequat: ergo ante tesseras primas */
+        si (optiones->munia)
+        {
+            cursus->munia = _munia_parare(cursus);
+        }
     }
 
     /* pictor lucis aquam ipse pingit (fundus videtur): tesserae
@@ -5519,7 +5520,7 @@ _terrenum_parare (
     _schistum_parare(cursus, optiones);
     _tofum_parare(cursus, optiones);
     _conos_parare(cursus);
-    _oppidum_parare(cursus, optiones);
+    _oppidum_parare(cursus);
     _limen_spirare(cursus);
     _saxa_parare(cursus);
     _limen_spirare(cursus);

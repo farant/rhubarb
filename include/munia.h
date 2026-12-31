@@ -60,6 +60,7 @@ enumeratio {
     MUNIA_RES_FERRAMENTA,      /* soleae, clavi, falces */
     MUNIA_RES_VINUM,
     MUNIA_RES_CENA,            /* cibus et potus in taberna */
+    MUNIA_RES_OVA,
     MUNIA_RERUM
 };
 
@@ -68,12 +69,15 @@ enumeratio {
     MUNIA_PISTRINUM,
     MUNIA_FERRARIA,            /* officina fabri */
     MUNIA_TABERNA,
+    MUNIA_CHORS,               /* rustici, extra portam */
     MUNIA_GENERUM
 };
 
 enumeratio {
     MUNIA_SEDES_LIBERA = 0,    /* in area, undique aditur */
-    MUNIA_SEDES_PARIES         /* facies domus ad viam */
+    MUNIA_SEDES_PARIES,        /* facies domus ad viam */
+    MUNIA_SEDES_CHORS          /* extra muros: origo angulus aversus
+                                * sinister, 'd' ad viam crescit */
 };
 
 /* distantiae sedis, partes unitatis; quo minor, eo propior */
@@ -108,6 +112,11 @@ enumeratio {
     MUNIA_PARS_MENSULA,        /* cum sellis duabus */
     MUNIA_PARS_POCULA,
     MUNIA_PARS_LUCERNA,        /* in pariete */
+    MUNIA_PARS_SAEPES,         /* circa chortem, ostio ad viam */
+    MUNIA_PARS_META,           /* faeni circa malum */
+    MUNIA_PARS_GALLINARIUM,
+    MUNIA_PARS_FIMUS,
+    MUNIA_PARS_CARRUS,
     MUNIA_PARTIUM
 };
 
@@ -123,6 +132,8 @@ enumeratio {
     MUNIA_ACTIO_TUNDIT,        /* in incude */
     MUNIA_ACTIO_MINISTRAT,     /* vinum e dolio promit */
     MUNIA_ACTIO_SEDET,         /* in sella: corpus muro propius */
+    MUNIA_ACTIO_PASCIT,        /* gallinas */
+    MUNIA_ACTIO_CUMULAT,       /* faenum */
     MUNIA_ACTIONUM
 };
 
@@ -134,7 +145,8 @@ enumeratio {
     MUNIA_INSTRUMENTUM_SACCUS,
     MUNIA_INSTRUMENTUM_FASCIS,     /* lignorum */
     MUNIA_INSTRUMENTUM_FORCEPS,
-    MUNIA_INSTRUMENTUM_MALLEUS
+    MUNIA_INSTRUMENTUM_MALLEUS,
+    MUNIA_INSTRUMENTUM_FURCA
 };
 
 /* quis agat */
@@ -144,7 +156,8 @@ enumeratio {
     MUNIA_MUNUS_PUER,              /* pistoris */
     MUNIA_MUNUS_VECTOR,            /* foris advenit */
     MUNIA_MUNUS_FABER,
-    MUNIA_MUNUS_CAUPO
+    MUNIA_MUNUS_CAUPO,
+    MUNIA_MUNUS_RUSTICUS
 };
 
 

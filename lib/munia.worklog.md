@@ -29,3 +29,13 @@ Barrels, one or two small tables with stools, jug and cups while it runs, a lant
 - `MuniaOpus.aversus` became `vultus` with three values: to the part, to the lane, along the wall to the middle of the part. The last one is for guests who face each other over the table.
 - Whoever sits is nearer the wall than a standing body allows, so `MUNIA_ACTIO_SEDET` is exempt from stepping aside and from the wall check.
 - 151 of 200 seeds have one: it is placed after bakery and smithy, and small towns run out of free fronts.
+
+## 2026-12-30 - farmyard
+
+First place outside the walls, so a third kind of site: `MUNIA_SEDES_CHORS`, a rectangle of 10 x 8 units with its front to the road. Its parts stand at fixed spots; the logic for walls is not used.
+
+- `oppidum_munia` looks along both sides of the gate road for ground that lies within 2.5, then up to 5 units of the road's height, flattest first. 184 of 200 seeds have a yard; the others are too steep.
+- `oppidum_munia_occupare` now also changes the ground: the yard is levelled to the road's height, blended back over 10 units, marked as trodden, and cleared of plants. The road itself is never touched (test `chors`).
+- That is why the walker works the places out before the first ground tiles are made, not when the town's models are built.
+- Roadside cypresses keep off trodden ground (`_spatium` in `oppidum_apparatus.c`).
+- With a farm, firewood for bakery and tavern comes from it and no longer from outside. Only the data changed for that.

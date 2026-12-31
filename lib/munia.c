@@ -156,12 +156,47 @@ hic_manens constans MuniaDescriptio DESCRIPTIONES[MUNIA_GENERUM] = {
                 MUNIA_INSTRUMENTUM_NULLUM, 2, 40, 0,
                 MUNIA_VULTUS_LATERI, 50 }
         }
+    },
+    {
+        /* extra portam: faenum et animalia intra muros non cadunt.
+         * Partes locis certis stant, in area 640 x 512 */
+        "farmyard", MUNIA_SEDES_CHORS,
+        I, { MUNIA_RES_AQUA, 0, 0, 0 },
+        II, { MUNIA_RES_OVA, MUNIA_RES_LIGNA, 0, 0 },
+        I, {
+            { MUNIA_A_PORTA, 60 * U, 1000 },
+            { 0, 0, 0 }, { 0, 0, 0 }, { 0, 0, 0 }
+        },
+        VII, {
+            { MUNIA_PARS_SAEPES, MEDIA, -I, 320, 256, VERUM, FALSUM,
+                1024 },
+            { MUNIA_PARS_META, MEDIA, -I, 130, 150, VERUM, FALSUM,
+                800 },
+            { MUNIA_PARS_GALLINARIUM, MEDIA, -I, 520, 90, VERUM, FALSUM,
+                1024 },
+            { MUNIA_PARS_ALVEUS, MEDIA, -I, 320, 60, FALSUM, FALSUM,
+                1024 },
+            { MUNIA_PARS_LIGNA, MEDIA, -I, 410, 24, FALSUM, FALSUM,
+                1024 },
+            { MUNIA_PARS_FIMUS, MEDIA, -I, 560, 290, FALSUM, FALSUM,
+                800 },
+            { MUNIA_PARS_CARRUS, MEDIA, -I, 130, 400, FALSUM, FALSUM,
+                1024 }
+        },
+        III, {
+            { MUNIA_MUNUS_RUSTICUS, MUNIA_ACTIO_PASCIT,
+                MUNIA_INSTRUMENTUM_CORBIS, 2, 0, 40, 0, 56 },
+            { MUNIA_MUNUS_RUSTICUS, MUNIA_ACTIO_CUMULAT,
+                MUNIA_INSTRUMENTUM_FURCA, 1, 40, 34, 0, 72 },
+            { MUNIA_MUNUS_VICINUS, MUNIA_ACTIO_EMIT,
+                MUNIA_INSTRUMENTUM_CORBIS, 2, -70, 70, 0, 56 }
+        }
     }
 };
 
 hic_manens constans character* constans TITULI_RERUM[MUNIA_RERUM] = {
     "water", "firewood", "flour", "bread", "ash", "charcoal", "iron",
-    "ironware", "wine", "meals"
+    "ironware", "wine", "meals", "eggs"
 };
 
 hic_manens constans character* constans TITULI_PARTIUM[MUNIA_PARTIUM] =
@@ -170,7 +205,8 @@ hic_manens constans character* constans TITULI_PARTIUM[MUNIA_PARTIUM] =
         "sign",
     "woodpile", "sacks", "ash heap", "soot", "damp ground", "smoke",
     "forge", "anvil", "quenching tub", "charcoal heap", "tools",
-    "barrels", "table with stools", "jug and cups", "lantern"
+    "barrels", "table with stools", "jug and cups", "lantern",
+    "fence", "haystack", "hen house", "dung heap", "cart"
 };
 
 /* quomodo quaeque res feratur */
@@ -192,7 +228,8 @@ hic_manens constans Vectura VECTURAE[MUNIA_RERUM] = {
     { MUNIA_INSTRUMENTUM_SACCUS, I, 510, I, MUNIA_ACTIO_EMIT },
     { MUNIA_INSTRUMENTUM_CORBIS, I, 600, V, MUNIA_ACTIO_EMIT },
     { MUNIA_INSTRUMENTUM_NULLUM, I, 540, I, MUNIA_ACTIO_EMIT },
-    { MUNIA_INSTRUMENTUM_NULLUM, I, 1080, III, MUNIA_ACTIO_SEDET }
+    { MUNIA_INSTRUMENTUM_NULLUM, I, 1080, III, MUNIA_ACTIO_SEDET },
+    { MUNIA_INSTRUMENTUM_CORBIS, I, 540, IV, MUNIA_ACTIO_EMIT }
 };
 
 constans MuniaDescriptio*
@@ -827,11 +864,11 @@ munia_struere (
     }
     si (petitio->domuum > ZEPHYRUM)
     {
-        hic_manens constans s32 DOMI[IV] = { MUNIA_RES_AQUA,
+        hic_manens constans s32 DOMI[V] = { MUNIA_RES_AQUA,
             MUNIA_RES_PANIS, MUNIA_RES_FERRAMENTA,
-            MUNIA_RES_CENA };
+            MUNIA_RES_CENA, MUNIA_RES_OVA };
 
-        per (i = ZEPHYRUM; i < IV; i++)
+        per (i = ZEPHYRUM; i < V; i++)
         {
             s32 fons = MUNIA_FORIS;
 

@@ -215,7 +215,7 @@ _sectio_copiae (
     CREDO_VERUM(m->aliunde[MUNIA_RES_FARINA]);
     CREDO_VERUM(m->aliunde[MUNIA_RES_LIGNA]);
     CREDO_FALSUM(m->aliunde[MUNIA_RES_AQUA]);
-    CREDO_AEQUALIS_S32(m->nexuum, VII);
+    CREDO_AEQUALIS_S32(m->nexuum, VIII);
     per (k = ZEPHYRUM; k < m->nexuum; k++)
     {
         CREDO_VERUM(m->nexus[k].fluit);

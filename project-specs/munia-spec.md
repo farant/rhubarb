@@ -29,8 +29,12 @@ through the gate. Single loaves are never counted.
 
     well    gives water
     bakery  needs flour, firewood, water     gives bread, ash
+    smithy  needs charcoal, iron, water      gives ironware
+    tavern  needs wine, bread, water, wood   gives meals
+    farm    needs water                      gives eggs, firewood
 
-In the hill town today flour and firewood come through the gate. In about one
+In the hill town today flour, charcoal, iron and wine come from outside, and
+firewood from the farm when there is one. In about one
 town in fifty no house front is long enough for the oven; there bread comes
 from outside too (4 of the first 200 seeds).
 
@@ -67,4 +71,4 @@ yet, and both ways stay open:
 
 ## Next
 
-Smithy, tavern, farmyard. Smoke from the chimney. Villagers doing the work.
+Smoke from the chimney. Villagers doing the work.
