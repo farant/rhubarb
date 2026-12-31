@@ -72,6 +72,7 @@
  * statuam) sequantur */
 #define STATUA_PICTRIX_STATUAE_MAXIMAE   4096
 #define STATUA_PICTRIX_TEXTURAE_MAXIMAE  4096
+#define STATUA_PICTRIX_FIDAE_MAXIMAE     32
 #define STATUA_PICTRIX_HOROLOGIUM        XV    /* locus horologii
                                                 * pictricis quem
                                                 * pingere occupat */
@@ -120,6 +121,8 @@ nomen structura {
     i32 trianguli_focorum;  /* in facies omnes pictorum */
     i32 facies_focorum;     /* facies hoc quadro iterum pictae: ubi
                              * nihil mutatum est umbra manet */
+    i32 trianguli_observati;    /* ex 'trianguli': statuarum quas
+                         * statua_pictrix_observare notavit */
 } StatuaPictrixNumeri;
 
 /* QUALITAS picturae: quantum operae et memoriae pictura poscat. Mundus
@@ -216,6 +219,27 @@ statua_pictrix_renovare (
       StatuaPictrix* sp,
     constans Statua* statua);
 
+/* imaginem notare quae, dum pictrix vivit, nec mutatur nec solvitur:
+ * statuae quae ea utuntur eam denuo non legunt (aliter quaeque
+ * paratio imagines totas legit, ut pares agnoscat). Redde: FALSUM si
+ * argumenta NIHIL aut notae plenae (STATUA_PICTRIX_FIDAE_MAXIMAE); tunc
+ * omnia ut ante, tardius */
+b32
+statua_pictrix_imagini_fidere (
+    StatuaPictrix* sp,
+   constans Imago* imago);
+
+/* statuam observare: trianguli eius oculo visi et machinae dati quoque
+ * quadro seorsum numerantur (trianguli_observati), ut probatio sciat
+ * rem vere PINGI, non solum positam esse. Redde: FALSUM si argumenta
+ * NIHIL aut loci pleni (STATUA_PICTRIX_OBSERVATAE_MAXIMAE) */
+#define STATUA_PICTRIX_OBSERVATAE_MAXIMAE LXIV
+
+b32
+statua_pictrix_observare (
+      StatuaPictrix* sp,
+    constans Statua* statua);
+
 /* Statuam dimittere: res quas nulla alia statua parata tenet
  * solvuntur. Non parata: nihil fit. */
 vacuum
@@ -299,6 +323,7 @@ nomen structura {
  * foci et foci_lux in communis.umbrator) */
 #define STATUA_PICTRIX_FOCI                VIII
 #define STATUA_PICTRIX_FOCI_MAXIMI         XXXII
+#define STATUA_PICTRIX_CEDENTES            III
 
 /* FOCUS: ignis aut lucerna in mundo */
 nomen structura {
@@ -311,6 +336,18 @@ nomen structura {
                          * StatuaPictrixQualitas.focorum_umbrae
                          * (focus_electio.h eligit) */
 } StatuaPictrixFocus;
+
+/* punctum lucens parvum (cicindela, favilla): lucem scaenae ADDIT,
+ * semper ad oculum versum */
+nomen structura {
+    f32 x;              /* mundus */
+    f32 y;
+    f32 z;
+    f32 radius;         /* corporis lucentis; nimbus sexies latior */
+    f32 lux[III];       /* color linearis, vis inclusa */
+    f32 ambitus;        /* res hinc propiores leniter illuminat, sine
+                         * umbra; 0: nullas (vilius procul) */
+} StatuaScintilla;
 
 /* Lux viae lucis: omnes colores LINEARES (non colores schirmi), vis
  * in eis inclusa; supra I licet. Directio solis ex oculo venit
@@ -478,6 +515,20 @@ nomen structura {
      * neque umbram iaciunt; parietes putei statua ordinaria sunt.
      * Radius ZEPHYRUS (ordinarius): nullus, pictura eadem */
     f32 puteus[III];
+    /* VELUM: xyz scopus personae in mundo, vis 0 .. 1. Materiae
+     * CEDENTES (StatuaMateria.cedens) inter oculum et eum, in cono ad
+     * personam lato, non pinguntur. Vis ZEPHYRUS (ordinarius): nullum,
+     * pictura eadem */
+    f32 velum[IV];
+    /* DOMUS CEDENTES: quod CEDENTIUM in quadrangulo (x z angulorum,
+     * circuitu positivo) supra planum (y = p[0] x + p[1] z + p[2])
+     * stat evanescit, vi 0 .. 1; umbram servat. Scopus veli semper
+     * ponendus est. Vis ZEPHYRUS (ordinarius): pictura eadem */
+    structura {
+        f32 anguli[VIII];
+        f32 planum[III];
+        f32 vis;
+    } cedentes[STATUA_PICTRIX_CEDENTES];
     /* FOCI: ignes et lucernae prope locum. Cum quadrato
      * distantiae cadunt et ad radium suum evanescunt. In via lucis
      * sola. Numerus ZEPHYRUS (ordinarius): nulli, pictura eadem;
@@ -489,6 +540,9 @@ nomen structura {
      * maior est (circa CVIII MB): locis clausis, ubi lucernae multae
      * sunt. Si qualitas umbras focorum negat, nullus umbram iacit */
     b32 foci_densi;
+    /* quod foco propius est (secundum axem faciei) umbram non iacit:
+     * lucerna caveam suam non videt. ZEPHYRUM (ordinarius): 0.04 */
+    f32 foci_prope;
     /* LUX RESULTANS (vis ZEPHYRA, ordinaria: nulla, pictura eadem):
      * quod parietes et res reddunt, in reticulo explorantium intra
      * locum clausum. Luci caeli additur; qui eam dat caelum et humum
@@ -499,9 +553,16 @@ nomen structura {
                f32 resultus_spatium;        /* inter explorantes */
                i32 resultus_numeri[III];    /* x y z, quisque II + */
                f32 resultus_vis;
+    /* SCINTILLAE (scintillarum 0: nullae): puncta lucentia, post
+     * nebulam addita, pictio una; ultra
+     * STATUA_PICTRIX_SCINTILLAE_MAXIMAE omittuntur. Series vocantis
+     * usque ad picturam vivat */
+    constans StatuaScintilla* scintillae;
+                         i32  scintillarum;
 } StatuaPictrixLux;
 
 #define STATUA_PICTRIX_VAPORES_MAXIMI      2048
+#define STATUA_PICTRIX_SCINTILLAE_MAXIMAE  1024
 
 /* octeti verticis taeniae */
 #define STATUA_PICTRIX_FLUMINUM_GRESSUS    XXVIII
@@ -509,6 +570,14 @@ nomen structura {
 /* dies serenus */
 StatuaPictrixLux
 statua_pictrix_lux_ordinaria (vacuum);
+
+/* quae foci densi (StatuaPictrixLux.foci_densi) cum primum lucent
+ * poscunt - apparatus et atlas - nunc creare, ne ludus tum haereat
+ * (partes secundae). Extra quadrum; iterum vocare nihil constat. Redde:
+ * FALSUM si machina aliquid negat */
+b32
+statua_pictrix_focos_praeparare (
+    StatuaPictrix* sp);
 
 /*
  * statua_pictrix_scaenam_pingere - locatas per VIAM LUCIS in

@@ -52,7 +52,7 @@ interior vacuum
 _sectio_omnes (
     CredoContextus* c)
 {
-    Umbrator u[XXI];
+    Umbrator u[XXIII];
          i32 k;
          i32 n = ZEPHYRUM;
 
@@ -66,11 +66,13 @@ _sectio_omnes (
     ADDE("antrum", UMBRATOR_ANTRUM_HLSL);
     ADDE("simplex", UMBRATOR_SIMPLEX_HLSL);
     ADDE("herbosus", UMBRATOR_HERBOSUS_HLSL);
+    ADDE("herba_focorum", UMBRATOR_HERBA_FOCORUM_HLSL);
     ADDE("caelum", UMBRATOR_CAELUM_HLSL);
     ADDE("nebula", UMBRATOR_NEBULA_HLSL);
     ADDE("aqua", UMBRATOR_AQUA_HLSL);
     ADDE("flumen", UMBRATOR_FLUMEN_HLSL);
     ADDE("vapor", UMBRATOR_VAPOR_HLSL);
+    ADDE("scintilla", UMBRATOR_SCINTILLA_HLSL);
     ADDE("acies", UMBRATOR_ACIES_HLSL);
     ADDE("tonus", UMBRATOR_TONUS_HLSL);
     ADDE("facies", UMBRATOR_FACIES_HLSL);
@@ -80,7 +82,7 @@ _sectio_omnes (
     ADDE("imago_schirmi", UMBRATOR_IMAGO_SCHIRMI_HLSL);
     ADDE("lamina", UMBRATOR_LAMINA_HLSL);
 #undef ADDE
-    CREDO_AEQUALIS_I32(n, XXI);
+    CREDO_AEQUALIS_I32(n, XXIII);
     per (k = ZEPHYRUM; k < n; k++)
     {
         CREDO_GRADUS(u[k].titulus);

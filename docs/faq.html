@@ -43,6 +43,7 @@
 <li><a href="#ambulator_constitutio">ambulator_constitutio</a> <span class="nota">3</span></li>
 <li><a href="#ambulator_defectus">ambulator_defectus</a> <span class="nota">3</span></li>
 <li><a href="#ambulator_dies">ambulator_dies</a> <span class="nota">2</span></li>
+<li><a href="#ambulator_fumaria">ambulator_fumaria</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_gigas">ambulator_gigas</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_hypogeum">ambulator_hypogeum</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_iussum">ambulator_iussum</a> <span class="nota">4</span></li>
@@ -240,6 +241,7 @@
 <li><a href="#fourier">fourier</a> <span class="nota">3</span></li>
 <li><a href="#fractio">fractio</a> <span class="nota">8</span></li>
 <li><a href="#friatio">friatio</a> <span class="nota">7</span></li>
+<li><a href="#fumarium">fumarium</a> <span class="nota">1</span></li>
 <li><a href="#functio">functio</a> <span class="nota">3</span></li>
 <li><a href="#gabc">gabc</a> <span class="nota">3</span></li>
 <li><a href="#gabc_carmen">gabc_carmen</a> <span class="nota">3</span></li>
@@ -465,6 +467,7 @@
 <li><a href="#nuntium_schema">nuntium_schema</a> <span class="nota">2</span></li>
 <li><a href="#oceanus">oceanus</a> <span class="nota">3</span></li>
 <li><a href="#opifices">opifices</a> <span class="nota">4</span></li>
+<li><a href="#oppidum_caminus">oppidum_caminus</a> <span class="nota">1</span></li>
 <li><a href="#orbis">orbis</a> <span class="nota">11</span></li>
 <li><a href="#orbis_alveus">orbis_alveus</a> <span class="nota">2</span></li>
 <li><a href="#orbis_flumen">orbis_flumen</a> <span class="nota">3</span></li>
@@ -1045,6 +1048,13 @@
 <div class="responsum">Settings dies.secundae (seconds a whole day lasts, 1200) and dies.tempori (days in each season, 3). For one run, -dies N and -tempus-dies N win over them; -dies 0 stops the clock. Without -dies the clock only runs by itself when a person plays in endless ground.<br><span class="nota">symbolum <code>ambulator_dies_mores_ordinarii</code></span></div></li>
 <li id="ambulator_dies-2"><span class="status">cur</span>why does the walker ignore -hora or -tempus-anni?
 <div class="responsum">The saved character has its own time of day, season and day, and they win. The two options are the start for a character that has none yet. In play, t and T move the clock and X changes the season. Runs with -passus never read the saved day.<br><span class="nota">symbolum <code>ambulator_diem_legere</code></span></div></li>
+</ol>
+
+<h2 id="ambulator_fumaria">ambulator_fumaria</h2>
+<p class="nota"><a href="../include/ambulator_fumaria.h"><code>include/ambulator_fumaria.h</code></a> · <a href="../lib/ambulator_fumaria.interrogationes.stml"><code>lib/ambulator_fumaria.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="ambulator_fumaria-1"><span class="status">quomodo</span>how do I change when the chimneys of the hill town smoke?
+<div class="responsum">The hours are in lib/munia.c: the table IGNES for bakery, smithy and tavern, munia_focus for homes. ambulator_fumaria only connects each chimney with its place. In the walker, -fumaria 0 turns all smoke off.<br><span class="nota">symbolum <code>ambulator_fumaria_curare</code> <code>munia_ignis</code> <code>munia_focus</code> · via <a href="../lib/munia.c"><code>lib/munia.c</code></a></span></div></li>
 </ol>
 
 <h2 id="ambulator_gigas">ambulator_gigas</h2>
@@ -3486,6 +3496,13 @@
 <div class="responsum">crc = crc32_initiare(); then crc = crc32_addere(crc, data, n) for each piece; finally crc32_finire(crc) inverts the bits. Feed addere the running value, never the finished one. crc32_calculare does it in one call. The polynomial is the IEEE one (0xEDB88320, reflected), as in ZIP, PNG and Ethernet.<br><span class="nota">symbolum <code>crc32_initiare</code> <code>crc32_addere</code> <code>crc32_finire</code> <code>crc32_calculare</code></span></div></li>
 <li id="friatio-7"><span class="status">quid</span>what type do the friatio functions return, signed or unsigned?
 <div class="responsum">Unsigned: i32 is unsigned in this house (s32 is the signed one), so the 32-bit results wrap with defined arithmetic and print with %u or 0x%08X. Digests are arrays of i8, which is unsigned char. The input bytes are hashed as unsigned too, so results do not depend on whether the platform's char is signed.<br><span class="nota">symbolum <code>friatio_fnv1a</code> <code>crc32_calculare</code> <code>sha256_friare</code></span></div></li>
+</ol>
+
+<h2 id="fumarium">fumarium</h2>
+<p class="nota"><a href="../include/fumarium.h"><code>include/fumarium.h</code></a> · <a href="../lib/fumarium.interrogationes.stml"><code>lib/fumarium.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="fumarium-1"><span class="status">quomodo</span>how do I make smoke come out of a chimney?
+<div class="responsum">Give one FumariumFons per chimney (its mouth in world units) to fumarium_fontes_ponere. Every frame set .vis to the strength of the fire (0 cold, 1 full), call fumarium_curare with the viewer's place, the wind and the elapsed time, then fumarium_vapores and hand its puffs to the renderer (StatuaPictrixLux.vapores).<br><span class="nota">symbolum <code>fumarium_initiare</code> <code>fumarium_fontes_ponere</code> <code>fumarium_curare</code> <code>fumarium_vapores</code> · via <a href="../lib/ambulator_fumaria.c"><code>lib/ambulator_fumaria.c</code></a></span></div></li>
 </ol>
 
 <h2 id="functio">functio</h2>
@@ -6169,6 +6186,13 @@
 <div class="responsum">opifices_creare(0, piscina) makes a queue with no threads: opifices_mittere runs the job before it returns. Assert that 0 workers and N workers give the same bytes. ./tools/fila_sanitare.sh SUITE.c builds a suite under the thread sanitizer on Mac and Linux and fails on any data race it sees.<br><span class="nota">symbolum <code>opifices_creare</code></span></div></li>
 <li id="opifices-4"><span class="status">quomodo</span>how do I cancel a job I no longer need?
 <div class="responsum">opifices_abicere(o, ticket). A job that has not started never runs; a running job finishes (or stops early if it polls opificis_abruptum on its context) and its result is thrown away. The ticket is unknown from then on.<br><span class="nota">symbolum <code>opifices_abicere</code> <code>opificis_abruptum</code></span></div></li>
+</ol>
+
+<h2 id="oppidum_caminus">oppidum_caminus</h2>
+<p class="nota"><a href="../include/oppidum_caminus.h"><code>include/oppidum_caminus.h</code></a> · <a href="../lib/oppidum_caminus.interrogationes.stml"><code>lib/oppidum_caminus.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="oppidum_caminus-1"><span class="status">quomodo</span>where does the chimney of a town house stand?
+<div class="responsum">oppidum_caminum_locare gives its middle, foot, top and the point where smoke leaves, in town units from the town's origin. It returns FALSUM for a house without a chimney. The town model draws the chimney from the same numbers.<br><span class="nota">symbolum <code>oppidum_caminum_locare</code> · via <a href="../lib/ambulator_fumaria.c"><code>lib/ambulator_fumaria.c</code></a></span></div></li>
 </ol>
 
 <h2 id="orbis">orbis</h2>

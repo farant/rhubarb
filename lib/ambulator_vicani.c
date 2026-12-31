@@ -173,7 +173,7 @@ ambulator_vicanos_parare (
                       i32  semen,
                       s32  numerus)
 {
-    OppidumRete* oppidi;
+             OppidumRete* oppidi;
                 VitaRete  rete;
 
     memset(v, ZEPHYRUM, magnitudo(*v));

@@ -179,6 +179,8 @@ HarenaOculusLateralis  oculus_lateralis;
      HerosSagittarius  sagittarii[PUGNA_ATHLETAE];
         PannusLusoris* panni[PUGNA_ATHLETAE];   /* NIHIL: rigidae */
                   f32  fauces[III];          /* x, z, radius */
+         StatuaOculus  oculus_pictus;        /* quadri ultimi */
+                  b32  oculus_notus;
 };
 
 
@@ -2566,6 +2568,8 @@ harena_pictura_pingere (
         _oculum_liberum(&p->oculi_liberi[ZEPHYRUM], qx, qy, &oculus,
             &lux);
     }
+    p->oculus_pictus  = oculus;
+    p->oculus_notus   = p->liberi <= I;
     fauces_lucem_ponere(&lux, p->fauces[ZEPHYRUM], p->fauces[I],
         p->fauces[II]);
     si (statua_locatae_parare(index, sp) != ZEPHYRUM)
@@ -2599,4 +2603,12 @@ harena_picturae_numeri (
     constans HarenaPictura* pictura)
 {
     redde pictura ? &pictura->numeri : NIHIL;
+}
+
+constans StatuaOculus*
+harena_picturae_oculus (
+    constans HarenaPictura* pictura)
+{
+    redde pictura && pictura->oculus_notus ? &pictura->oculus_pictus
+        : NIHIL;
 }

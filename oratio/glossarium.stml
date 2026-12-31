@@ -2700,6 +2700,7 @@
   </vocabulum>
   <vocabulum lemma="subgrunda" lingua="latina" classis="substantivum" nota="pars tecti extra parietem prominens (Varro); oppidum_apparatus.c 2026-12-30">
     <forma textus="subgrunda" casus="nominativus" numerus="singularis" genus="femininum"/>
+  </vocabulum>
   <vocabulum lemma="sceletus" lingua="latina" classis="substantivum" nota="ossa corporis coniuncta (Apul. sceletus, Graece skeletos); sceletus.c 2026-12-30">
     <forma textus="sceletus" casus="nominativus" numerus="singularis" genus="masculinum"/>
   </vocabulum>
@@ -2711,6 +2712,7 @@
   </vocabulum>
   <vocabulum lemma="oscillatio" lingua="latina" classis="substantivum" nota="motus penduli (oscillare); lib/campana_statua.c 2026-12-30">
     <forma textus="oscillatio" casus="nominativus" numerus="singularis" genus="femininum"/>
+  </vocabulum>
   <vocabulum lemma="procyon" lingua="latina" classis="substantivum" nota="Procyon lotor, bestia larvata (Linnaeus); heros_procyon.h 2026-12-30">
     <forma textus="procyon"/>
     <forma textus="procyonis"/>
@@ -2823,6 +2825,10 @@
   </vocabulum>
   <vocabulum lemma="perpendicularis" lingua="latina" classis="adiectivum" nota="ad perpendiculum directus (Latinum mensorum); membrum_flexum.c 2026-12-31">
     <forma textus="perpendicularis"/>
+  </vocabulum>
+  <vocabulum lemma="fumarium" lingua="latina" classis="substantivum" nota="exitus fumi in tecto (Colum., Mart.); fumarium.h 2026-12-31">
+    <forma textus="fumarium" casus="nominativus" numerus="singularis" genus="neutrum"/>
+    <forma textus="fumaria" casus="nominativus" numerus="pluralis" genus="neutrum"/>
   </vocabulum>
   <vocabulum lemma="aq" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: differentia punctorum a et q; pannus.c 2026-12-31"/>
   <vocabulum lemma="wa" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: pondus puncti a; pannus.c 2026-12-31"/>

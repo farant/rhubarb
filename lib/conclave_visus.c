@@ -14,6 +14,13 @@
 #define CAMPUS_PRIMUS     62.0f
 
 #define LIMEN_ALTUM       0.55f   /* ultra id exitur */
+/* ostium trahit eum qui foras tendit (conclave_ad_ostium) */
+#define PARIETIS_LATE     3.4f
+#define PARIETIS_PROPE    1.8f    /* etiam rebus ad parietem obstantibus */
+#define VERSUS_OSTIUM     0.15f   /* ei qui iam versus ostium it */
+#define OSTII_FORAS       0.5f    /* pars intenti foras versa */
+#define OSTII_MEDIUM      0.2f
+#define OSTII_ANTE        0.65f   /* corpus ante parietem stat */
 #define SOLI_MARGO        I         /* unitas extra parietes */
 
 interior f32
@@ -312,4 +319,58 @@ conclave_in_limine (
                   f32  z)
 {
     redde z > LIMEN_ALTUM && x > 0.0f && x < _f(c->petitio.latitudo);
+}
+
+b32
+conclave_ad_ostium (
+    constans Conclave* c,
+                  f32  x,
+                  f32  z,
+                  f32* i_x,
+                  f32* i_z)
+{
+    f32 magna  = (f32)sqrt((f64)(*i_x * *i_x + *i_z * *i_z));
+    f32 semi   = _f(c->petitio.ianua.semi);
+    f32 d_x    = _f(c->petitio.ianua.x) - x;
+    f32 d_z;
+    f32 longa;
+
+    /* extra latus ostii, longe a pariete, aut non foras: libera est */
+    si (   magna < 0.1f || z < -PARIETIS_PROPE || *i_z < magna * (*i_x
+               * d_x > 0.0f ? VERSUS_OSTIUM : OSTII_FORAS)
+        || (f32)fabs((f64)d_x) > semi + PARIETIS_LATE)
+    {
+        redde FALSUM;
+    }
+    /* primum ante ostium, deinde recta per id */
+    d_z = (f32)fabs((f64)d_x) > OSTII_MEDIUM ? -OSTII_ANTE - z
+        : LIMEN_ALTUM + 0.5f - z;
+    d_z    = z > -0.25f && d_z < 0.0f ? 0.0f : d_z;
+    longa  = (f32)sqrt((f64)(d_x * d_x + d_z * d_z));
+    si (longa < 0.001f)
+    {
+        redde FALSUM;
+    }
+    *i_x  = d_x / longa * magna;
+    *i_z  = d_z / longa * magna;
+    redde VERUM;
+}
+
+vacuum
+conclave_lusorem_ducere (
+    constans Conclave* c,
+          MundusLusor* l)
+{
+    f32 angulus = l->oculi_gyrus * STEREOMETRIA_PI / 180.0f;
+    f32 cosinus = (f32)cos((f64)angulus);
+    f32 sinus   = (f32)sin((f64)angulus);
+    f32 x;
+    f32 z;
+
+    si (   mundus_lusor_intentum(l, &x, &z)
+        && conclave_ad_ostium(c, l->corpus.x, l->corpus.z, &x, &z))
+    {
+        l->manus_dextrorsum  = x * cosinus + z * sinus;
+        l->manus_sursum      = x * sinus - z * cosinus;
+    }
 }

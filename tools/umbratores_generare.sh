@@ -71,11 +71,13 @@ generare () {
                 apertus="$FONTES/apertus.umbrator" \
                 simplex="$FONTES/simplex.umbrator" \
                 herbosus="$FONTES/herbosus.umbrator" \
+                herba_focorum="$FONTES/herba_focorum.umbrator" \
                 caelum="$FONTES/caelum.umbrator" \
                 nebula="$FONTES/nebula.umbrator" \
                 aqua="$FONTES/aqua.umbrator" \
                 flumen="$FONTES/flumen.umbrator" \
                 vapor="$FONTES/vapor.umbrator" \
+                scintilla="$FONTES/scintilla.umbrator" \
                 acies="$FONTES/acies.umbrator" \
                 tonus="$FONTES/tonus.umbrator" >/dev/null ;;
         lux_resultans_umbratores)

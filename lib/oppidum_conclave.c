@@ -2,9 +2,12 @@
 
 #include "oppidum_conclave.h"
 #include "oppidum_facies.h"
+#include <math.h>
 #include <string.h>
 
 #define MURUS             LXIV     /* crassitudo parietis domus */
+#define OSTII_TACTUS      0.85f    /* corpus ad limen */
+#define OSTII_LONGE       3.0f     /* hinc iterum intratur */
 #define FENESTRAE_SEMI    XXVII
 #define APERTURAE_SEMI    42       /* tabernae: 0.66 */
 #define APERTURAE_IMUM    65       /* 1.02 */
@@ -152,6 +155,11 @@ _domum_legere (
     {
         p->munus = CONCLAVE_FERRARIA;
     }
+    si (   locus                       >= ZEPHYRUM
+        && m->munia->loci[locus].genus == MUNIA_TABERNA)
+    {
+        p->munus = CONCLAVE_CAUPONA;
+    }
     si (locus < ZEPHYRUM)
     {
         p->munus      = CONCLAVE_DOMUS;
@@ -185,7 +193,10 @@ _domum_legere (
                 r->x,
                 r->z));
         }
-        si (r->positura.genus == MUNIA_PARS_MENSA)
+        /* mensae cauponae foris stant: fenestra venalis solius
+         * pistrini */
+        si (   r->positura.genus == MUNIA_PARS_MENSA
+            && m->munia->loci[locus].genus == MUNIA_PISTRINUM)
         {
             p->taberna.x       = INTUS(_t(e, a->x[sinister],
                 a->z[sinister], r->x,
@@ -239,7 +250,8 @@ oppidum_conclavia_legere (
     per (k = ZEPHYRUM; k < m->munia->locorum && numerus < maximae; k++)
     {
         si (   (m->munia->loci[k].genus == MUNIA_PISTRINUM
-                || m->munia->loci[k].genus == MUNIA_FERRARIA)
+                || m->munia->loci[k].genus == MUNIA_FERRARIA
+                || m->munia->loci[k].genus == MUNIA_TABERNA)
             && _domum_legere(o, rete, m, k, _sedes(m, k),
                    &domus[numerus]))
         {
@@ -256,4 +268,43 @@ oppidum_conclavia_legere (
         }
     }
     redde numerus;
+}
+
+b32
+oppidum_conclave_intratur (
+    constans OppidumConclave* q,
+                constans f32* p,
+                constans f32* corpus,
+                         f32  i_x,
+                         f32  i_z,
+                         b32* tacet)
+{
+    f32 d_x    = (f32)q->d_x / (f32)OPPIDUM_RETIS_DIRECTIO;
+    f32 d_z    = (f32)q->d_z / (f32)OPPIDUM_RETIS_DIRECTIO;
+    f32 x      = corpus[ZEPHYRUM] - p[ZEPHYRUM];
+    f32 y      = corpus[I] - p[I];
+    f32 z      = corpus[II] - p[II];
+    f32 foras  = x * d_x + z * d_z;
+    f32 latus  = x * d_z - z * d_x;
+    f32 semi   = (f32)q->petitio.ianua.semi / (f32)CONCLAVE_UNITAS;
+
+    si (*tacet)
+    {
+        *tacet = (i_x != 0.0f || i_z != 0.0f) && x * x + z * z
+            < OSTII_LONGE * OSTII_LONGE;
+        redde FALSUM;
+    }
+    redde foras <= OSTII_TACTUS && foras >= -0.5f && latus <= semi
+        && latus >= -semi && y <= 1.0f && y >= -1.0f
+        && i_x * d_x + i_z * d_z <= -0.35f;
+}
+
+f32
+oppidum_conclave_gyrus_foris (
+    constans OppidumConclave* q)
+{
+    f32 g = (f32)(atan2(-(f64)q->d_x, (f64)q->d_z) * 180.0
+        / 3.14159265358979);
+
+    redde g < 0.0f ? g + 360.0f : g;
 }

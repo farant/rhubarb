@@ -185,6 +185,16 @@ f4 via_lucis (Vertex v, f32 plena, f32 lumina)
     f2  tabulae = sectus.xy / sectus.w;
     f2  pixeli = locus_pixeli(tabulae);
 
+    /* RES CEDENS: inter oculum et personam abest */
+    si (signa > 63.5)
+    {
+        si (plena > 0.5 && velo_excisum(v.oculi, pixeli)
+            + domibus_excisum(v.oculi, mundi, pixeli) > 0.5)
+        {
+            excide;
+        }
+        signa = signa - 64.0;
+    }
     /* RES UBIQUE: foramen propinquum eam non tangit */
     si (signa > 31.5)
     {
