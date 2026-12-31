@@ -1,6 +1,7 @@
 /* probatio_proscaenium.c - fenestra, pictrix, moderamen ludi */
 #include "latina.h"
 #include "fenestra.h"
+#include "insomnia.h"
 #include "piscina.h"
 #include "pictrix.h"
 #include "proscaenium.h"
@@ -178,11 +179,55 @@ _sectio_amissa (
     CREDO_AEQUALIS_I32(proscaenium_claudere(&p), ZEPHYRUM);
 }
 
+interior vacuum
+_sectio_vigilia (
+    CredoContextus* c)
+{
+            Proscaenium p;
+    ProscaeniumOptiones o;
+   FenestraConfiguratio f;
+
+    CREDO_GRADUS("occulta semper vigilat, etiam in quiete");
+    CREDO_AEQUALIS_I32(proscaenii_vigilia(VERUM, VERUM, FALSUM,
+        ZEPHYRUM), INSOMNIA_LUDUS);
+    CREDO_AEQUALIS_I32(proscaenii_vigilia(VERUM, FALSUM, FALSUM,
+        PROSCAENII_TERGUM * II), INSOMNIA_LUDUS);
+    CREDO_GRADUS("visa: dum luditur schirmus accensus");
+    CREDO_AEQUALIS_I32(proscaenii_vigilia(FALSUM, VERUM, VERUM,
+        ZEPHYRUM), INSOMNIA_SPECTACULUM);
+    CREDO_AEQUALIS_I32(proscaenii_vigilia(FALSUM, VERUM, VERUM,
+        PROSCAENII_TERGUM - I), INSOMNIA_SPECTACULUM);
+    CREDO_GRADUS("in quiete, minuta, diu a tergo: dormire licet");
+    CREDO_AEQUALIS_I32(proscaenii_vigilia(FALSUM, FALSUM, VERUM,
+        ZEPHYRUM), INSOMNIA_NULLA);
+    CREDO_AEQUALIS_I32(proscaenii_vigilia(FALSUM, VERUM, FALSUM,
+        ZEPHYRUM), INSOMNIA_NULLA);
+    CREDO_AEQUALIS_I32(proscaenii_vigilia(FALSUM, VERUM, VERUM,
+        PROSCAENII_TERGUM), INSOMNIA_NULLA);
+
+    CREDO_GRADUS("sine fenestra nihil");
+    _configurare(&f, &o);
+    memset(&p, ZEPHYRUM, magnitudo(p));
+    CREDO_AEQUALIS_I32(proscaenium_vigilare(&p, "Probatio", VERUM, I),
+        INSOMNIA_NULLA);
+    si (!proscaenium_fenestram_aperire(&p, c->piscina, &f))
+    {
+        redde;
+    }
+    CREDO_GRADUS("fenestra occulta: tenetur, clausa solvitur");
+    CREDO_AEQUALIS_I32(proscaenium_vigilare(&p, "Probatio", FALSUM,
+        CM), INSOMNIA_LUDUS);
+    (vacuum)proscaenium_claudere(&p);
+    CREDO_AEQUALIS_I32(proscaenium_vigilare(&p, "Probatio", VERUM, M),
+        INSOMNIA_NULLA);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "vacuum", _sectio_vacuum, NIHIL, NIHIL, NIHIL, NIHIL },
     { "gradus", _sectio_gradus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "relicta", _sectio_relicta, NIHIL, NIHIL, NIHIL, NIHIL },
     { "amissa", _sectio_amissa, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "vigilia", _sectio_vigilia, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

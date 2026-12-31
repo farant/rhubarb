@@ -9764,6 +9764,8 @@ _vivere (
         {
             perge;
         }
+        (vacuum)proscaenium_vigilare(&cursus->pro, "Ambulator",
+            !cursus->in_electione, fenestra_tempus_ms());
         eventa = _gradum_facere(cursus, optiones, ms) || eventa;
         _quadrum(cursus, fenestra, eventa);
         quadrorum_caudam_addere(&cursus->cauda, fenestra_tempus_ms());
