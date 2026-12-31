@@ -139,7 +139,7 @@ harena_mores_ordinarii (vacuum)
     m.vorago_per        = VI;
     m.bellum_per        = VI;
     m.circus_per        = II;
-    m.turba_per         = IX;
+    m.turba_per         = ZEPHYRUM;   /* nondum: ordo solorum alibi statuitur */
     m.turba_puncta      = X;
     m.machinae          = LX;
     m.musica            = 0.7f;

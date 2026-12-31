@@ -1317,11 +1317,13 @@ stone golem and the rubble over the stairs; `-vorago` starts there, `-alchemista
 (`harena.bellum.per`), you cross a battlefield: an endless stream of enemies
 walks down three lanes, friendly towers shoot at them, and halfway you defend
 a crystal for 30 seconds before the way to the stairs opens; `-bellum` starts
-there. Once ten skill points are in use (`harena.turba.puncta`), floor 8 and
-every ninth floor after it (`harena.turba.per`) is a swarm: monsters stream in
-from every side of an open field for five minutes. The fallen leave lights,
+there. On a swarm floor monsters
+stream in from every side of an open field for five minutes. The fallen leave lights,
 and each full bar offers three powers that last for this floor; then a giant
-comes. `-turba` starts there. With `-gigas` you
+comes. `-turba` starts there; in an ordinary descent it does not
+turn up yet (`harena.turba.per` 0). With 9 it is floor 8 and every ninth floor
+after it, for a character with ten skill points in use
+(`harena.turba.puncta`). With `-gigas` you
 fight one huge mossy golem instead; it also waits in the boss hall on every
 third floor. A second player can join there too.
 

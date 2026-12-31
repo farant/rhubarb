@@ -25,3 +25,15 @@ Decisions
   `harena_descensus_locus`. Floor 8, then every ninth, so side-scroller,
   cart and race are replaced in turn. Needs `harena.turba.puncta` skill
   points in use.
+
+## 2026-12-31 - no floors of its own yet; first robot runs
+
+- `harena.turba.per` is 0: one floor plan for all the new level kinds is being
+  made elsewhere (Fran fixed the minecart to 5, 11 and 17, and "8, then every
+  ninth" hit 17). The rule and its condition (ten skill points in use) stay.
+- A strong build emptied the field, so missing monsters now come faster the
+  more of them are missing (`EMISSIO_DESUNT`).
+- In a choice each button counts by itself: one held since before the choice
+  is silent but does not block the others. The robot, holding throw, used to
+  hang there for ever.
+- Cost: rules 0.07 ms per step with 192 monsters on the mini.
