@@ -405,6 +405,12 @@ Stone walls that fall into ruin. They know nothing of castles.
 |---|---|---|
 | `viae_opera` | What a road needs where it meets water, and its milestones: stone arch bridges for carts, timber bridges for mule tracks, stepping stones at fords, a Roman column with its number. Each comes as a picture and a plain shape to walk on. | `viae_pontem_struere(piscina, &transitus, texturae, &opus)` |
 
+### `viatores`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `viatores` | Travelers on the roads as a timetable: who is where at which hour of the game year. Nothing is stepped or saved, so sleeping through the night moves them on. Draws nothing. | `v = viatores_creare(piscina, viae, longitudines, pondera, n, semen, 48)`, then `viatores_iter` and `viatores_locus` |
+
 ### `orbis_terrenum`
 
 | Module | What it is for | Start with |
@@ -1232,6 +1238,7 @@ The walker itself.
 | `ambulator_sedes` | Which castles, camps and caves may stand on the new island: spread evenly, best sites first, never where a rock shape or mountain bowl belongs. | `ambulator_sedes_parare(&sedes, piscina, orbis, &mores, &regio)` before anything looks for a place |
 | `ambulator_viae` | The roads of the new island: where they go (towns, port, mines, castles), and putting them into the ground. | `ambulator_vias_parare(&viae, piscina, orbis, &regio, latus, VERUM)`, then `ambulator_vias_regioni_dare(&viae, &regio)` |
 | `ambulator_viae_opera` | All bridges, fords and milestones of the island, built once; the ones near the player are handed to the ground tiles. A milestone's number is its true distance to the first town by cart road. | `ambulator_viae_opera_parare(&o, piscina, &viae, &regio, texturae)`, then `ambulator_viae_opera_curare(&o, x, z)` every frame |
+| `ambulator_viatores` | Gives the travelers near the player a villager's body: they keep right, stop for the player, rest beside the road at night. | `ambulator_viatores_parare(&v, piscina, &viae, semen, 48)`, each frame `ambulator_viatores_gradui` and `ambulator_viatores_locare` |
 | `ambulator_charta` | The filling-in map inside the walker, what each character has explored, and the time it costs the game thread. | `ambulator_chartam_curare(&a, piscina, opifices, &regio, orbis, x, z)` every frame |
 | `charta_insulae` | The inked map of the island in square pieces that join exactly: what goes where, what the traveller has seen, and one piece as a picture. | `charta_fundum_facere(piscina, &fons)`, then `charta_consilium_facere`, `charta_silvam_facere`, `charta_tesseram_facere` |
 | `charta_visus` | The map on screen: opens over the game, drag and zoom by gamepad, keyboard and mouse, an arrow where you stand. | `charta_visum_aperire(&v)`, `charta_visum_agere(&v, viva, ms)`, `charta_visum_pingere(&v, viva, latitudo, altitudo)` |

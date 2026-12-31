@@ -245,6 +245,8 @@
  *                cum -passus 0) viae inter oppida, portum, fodinas,
  *                castella in solo iacent, cum pontibus, vadis,
  *                miliariis; 0 nullae. Extra insulam nihil agit
+ * -viatores N    VIATORES in viis (viatores.h): quot; ordinarium XLVIII,
+ *                cum -passus 0. Sine viis nulli
  * -lampyrides N  LAMPYRIDES (lampyrides.h) vesperis veris exeuntis et
  *                aestatis super prata, ripas, margines silvarum: I
  *                (ordinarium; cum -passus 0) adsunt; 0 nullae;
@@ -488,6 +490,7 @@
 #include "ambulator_lampyrides.h"
 #include "ambulator_viae.h"
 #include "ambulator_viae_opera.h"
+#include "ambulator_viatores.h"
 #include "ambulator_electio.h"
 #include "ambulator_electio_scaena.h"
 #include "ambulator_hypogeum.h"
@@ -730,6 +733,7 @@ nomen structura {
                    s64 corvi;       /* -corvi: 0 nulli; -I: I nisi
                                      * passus fixus */
                    s64 viae;        /* -viae: 0 aut I; -I tacitum */
+                   s64 viatores;    /* -viatores: quot; -I tacitum */
                    s64 lampyrides;  /* -lampyrides: 0 nullae, I, II
                                      * semper in concentu */
                    s64 aves;        /* -aves: 0 nullae; -I: I nisi
@@ -1144,6 +1148,7 @@ nomen structura {
       AmbulatorLampyrides  lampyrides;     /* -lampyrides */
             AmbulatorViae  viae;           /* -viae */
        AmbulatorViaeOpera  viae_opera;
+        AmbulatorViatores  viatores;
     /* AVES PARVAE (-aves) */
             AmbulatorAves  aves;
              StatuaLocata  aliena[ALIENA_MAXIMA];
@@ -1279,6 +1284,7 @@ usum_imprimere (vacuum)
         "                 [-aliger 0|1] [-scansio 0|1]"
         " [-lampyrides 0|1|2]\n"
         "                 [-pannus 0|1] [-pedes 0|1] [-viae 0|1]\n"
+        "                 [-viatores NUMERUS]\n"
         "                 [-moderamen 0|1]\n"
         "                 [-pulvis 0|1] [-cadentia 0|1]"
         " [-aura 0..4] [-nubes 0..100]\n"
@@ -7099,6 +7105,41 @@ _corvos_parare (
     }
 }
 
+interior f32
+_hora_initii (
+    constans Optiones* optiones);
+
+/* post vias. Proximus initio nominatur: cursibus occultis */
+interior vacuum
+_viatores_parare (
+               Cursus* cursus,
+    constans Optiones* optiones)
+{
+    s64 ante  = fenestra_tempus_ms();
+    f32 x     = 0.0f;
+    f32 z     = 0.0f;
+    f32 d     = 0.0f;
+    i32 dies  = (i32)(optiones->tempus_dies < ZEPHYRUM
+        ? (s64)cursus->constitutio.dies.tempori
+        : optiones->tempus_dies);
+
+    si (!ambulator_viatores_parare(&cursus->viatores, cursus->piscina,
+        &cursus->viae, (i32)optiones->terrenum,
+        (s32)optiones->viatores))
+    {
+        fprintf(stderr, "ambulator: viatores desunt\n");
+        redde;
+    }
+    (vacuum)ambulator_viator_proximus(&cursus->viatores,
+        ambulator_viatorum_tempus((i32)optiones->tempus_anni, ZEPHYRUM,
+            dies, _hora_initii(optiones)), cursus->dies_secundae,
+        dies > ZEPHYRUM ? (s32)dies * IV : (s32)VIATORES_DIES_ANNI,
+        (f32)optiones->initium_x, (f32)optiones->initium_z, &x, &z, &d);
+    imprimere("viatores: %d, proximus %.1f %.1f (%.0f), %ld ms\n",
+        cursus->viatores.viatores->viatorum, (f64)x, (f64)z, (f64)d,
+        (longus)(fenestra_tempus_ms() - ante));
+}
+
 interior b32
 _terrenum_parare (
                Cursus* cursus,
@@ -7315,6 +7356,10 @@ _terrenum_parare (
             cursus->viae_opera.pontium, cursus->viae_opera.vadorum,
             cursus->viae_opera.miliariorum,
             (longus)(fenestra_tempus_ms() - ante));
+        si (optiones->viatores > ZEPHYRUM)
+        {
+            _viatores_parare(cursus, optiones);
+        }
     }
     cursus->pedes = optiones->pedes > ZEPHYRUM
         ? ambulator_pedes_creare(cursus->piscina) : NIHIL;
@@ -9107,6 +9152,8 @@ _scaenam_implere (
         ambulator_campanam_locare(&cursus->campana, l);
         ambulator_vicanos_locare(&cursus->vicani, scaena->oculus.locus,
             l);
+        ambulator_viatores_locare(&cursus->viatores,
+            scaena->oculus.locus, l);
         ambulator_aves_locare(&cursus->aves,
             &cursus->constitutio.aves, scaena->oculus.locus, l);
         ambulator_pernoctem_locare(&cursus->pernox,
@@ -11597,6 +11644,50 @@ _corvos_curare (
     redde VERUM;
 }
 
+/* tempus viatorum: annus ludi, ergo et dormientem sequitur */
+interior f32
+_viatorum_tempus (
+    constans Cursus* cursus)
+{
+    redde ambulator_viatorum_tempus(cursus->tempus_anni,
+        cursus->dies_acti, cursus->tempus_dies, cursus->hora);
+}
+
+interior s32
+_viatorum_annus (
+    constans Cursus* cursus)
+{
+    redde cursus->tempus_dies > ZEPHYRUM
+        ? (s32)cursus->tempus_dies * IV : (s32)VIATORES_DIES_ANNI;
+}
+
+interior f32
+_viatorum_dies (
+    constans Cursus* cursus)
+{
+    redde cursus->horologium ? cursus->dies_secundae : 0.0f;
+}
+
+interior b32
+_viatores_curare (
+    Cursus* cursus,
+       s64  ms)
+{
+    constans MundusCorpus* c = &cursus->ambulator.latus.lusor.corpus;
+
+    si (   !_in_terra(cursus)
+        || !ambulator_viatores_gradui(&cursus->viatores,
+               cursus->ambulator.latus.lusor.mundus.solum,
+               _viatorum_tempus(cursus), _viatorum_dies(cursus),
+               _viatorum_annus(cursus), c->x, c->y, c->z,
+               (f32)ms / 1000.0f))
+    {
+        redde FALSUM;
+    }
+    ambulator_pingendum_ponere(&cursus->ambulator);
+    redde VERUM;
+}
+
 interior b32
 _vicanos_curare (
     Cursus* cursus,
@@ -12521,6 +12612,7 @@ _gradum_facere (
         cursus->ambulator.latus.lusor.corpus.z, cursus->ventus, ms))
         || eventa;
     eventa = _vicanos_curare(cursus, ms) || eventa;
+    eventa = _viatores_curare(cursus, ms) || eventa;
     eventa = _sermones_curare(cursus, ms) || eventa;
     commentarius_finire(cursus->notae);
     commentarius_incipere(cursus->notae, "aves");
@@ -12555,6 +12647,9 @@ _gradum_facere (
     si (_in_terra(cursus))
     {
         (vacuum)ambulator_vicanis_cedere(&cursus->vicani,
+            cursus->ambulator.latus.lusor.mundus.solum,
+            &cursus->ambulator.latus.lusor.corpus);
+        (vacuum)ambulator_viatoribus_cedere(&cursus->viatores,
             cursus->ambulator.latus.lusor.mundus.solum,
             &cursus->ambulator.latus.lusor.corpus);
     }
@@ -12990,6 +13085,11 @@ _passum_iudicare (
     {
         optiones->viae = optiones->passus.activus ? ZEPHYRUM : I;
     }
+    si (optiones->viatores < ZEPHYRUM)
+    {
+        optiones->viatores = optiones->passus.activus ? ZEPHYRUM
+            : XLVIII;
+    }
     si (optiones->pannus < ZEPHYRUM)
     {
         optiones->pannus = optiones->passus.activus ? ZEPHYRUM : I;
@@ -13110,6 +13210,7 @@ _optiones_legere (
     optiones->pedes               = -I;
     optiones->pannus              = -I;
     optiones->viae                = -I;
+    optiones->viatores            = -I;
     optiones->stelae              = -I;
     optiones->stelarum_manus      = ZEPHYRUM;
     optiones->corvi               = -I;
@@ -13521,6 +13622,11 @@ _optiones_legere (
         {
             bene = _numerum_legere(valor, ZEPHYRUM, II,
                 &optiones->lampyrides);
+        }
+        alioquin si (strcmp(argv[k], "-viatores") == ZEPHYRUM)
+        {
+            bene = _numerum_legere(valor, ZEPHYRUM,
+                (s64)VIATORES_MAXIMI, &optiones->viatores);
         }
         alioquin si (strcmp(argv[k], "-viae") == ZEPHYRUM)
         {

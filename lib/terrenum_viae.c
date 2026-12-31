@@ -789,6 +789,50 @@ terrenum_vias_longitudo (
 }
 
 b32
+terrenum_vias_iter (
+    constans TerrenumVias* v,
+                      s32  index,
+                      f32  iter,
+                      f32* x,
+                      f32* z,
+                      f32* d_x,
+                      f32* d_z,
+                      f32* dimidium)
+{
+    f32 it = 0.0f;
+    s32 j;
+
+    si (   !v || index < ZEPHYRUM || index >= v->viarum || iter < 0.0f
+        || !x || !z || !d_x || !d_z || !dimidium)
+    {
+        redde FALSUM;
+    }
+    per (j = v->via_primum[index]; j < v->via_primum[index + I]; j++)
+    {
+        constans Segmentum* s = &v->segmenta[j];
+        f32 longitudo = (f32)sqrt((f64)(s->d_x * s->d_x + s->d_z
+            * s->d_z));
+
+        si (   longitudo > 0.0f && (it + longitudo >= iter
+            || (j == v->via_primum[index + I] - I
+                && iter < it + longitudo + 0.5f)))
+        {
+            f32 t = (iter - it) / longitudo;
+
+            t          = t > 1.0f ? 1.0f : t;
+            *x         = s->x + s->d_x * t;
+            *z         = s->z + s->d_z * t;
+            *d_x       = s->d_x / longitudo;
+            *d_z       = s->d_z / longitudo;
+            *dimidium  = FORMAE[s->genus].dimidium;
+            redde VERUM;
+        }
+        it += longitudo;
+    }
+    redde FALSUM;
+}
+
+b32
 terrenum_vias_punctum (
     constans TerrenumVias* v,
                       s32  index,
