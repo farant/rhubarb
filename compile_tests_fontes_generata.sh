@@ -507,6 +507,7 @@ declare -a SOURCE_FILES=(
     "lib/interpres_terminalis.c"
     "lib/invitationes.c"
     "lib/iter_directoria.c"
+    "lib/itinerarium.c"
     "lib/iussum.c"
     "lib/js_lexema.c"
     "lib/json.c"

@@ -63,8 +63,8 @@ structura Itinerarium {
 };
 
 nomen structura {
-    constans character* titulus;
-         ModeramenBulla bulla;
+     constans character* titulus;
+         ModeramenBulla  bulla;
 } BullaTitulus;
 
 hic_manens constans BullaTitulus BULLAE[] = {
@@ -87,9 +87,9 @@ hic_manens constans BullaTitulus BULLAE[] = {
 };
 
 nomen structura {
-    constans character* titulus;
-               clavis_t clavis;
-           EventusCodex codex;
+     constans character* titulus;
+               clavis_t  clavis;
+           EventusCodex  codex;
 } ClavisTitulus;
 
 hic_manens constans ClavisTitulus CLAVES[] = {
@@ -301,7 +301,7 @@ _gradum_legere (
         redde n > I && _transcribere(g->titulus,
             magnitudo(g->titulus), reliqua);
     }
-    si (   strcmp(v, "preme") == ZEPHYRUM
+    si (   strcmp(v, "preme")  == ZEPHYRUM
         || strcmp(v, "clavis") == ZEPHYRUM)
     {
         g->genus     = v[ZEPHYRUM] == 'p' ? GRADUS_PREME
@@ -324,8 +324,8 @@ _gradum_legere (
     }
     si (strcmp(v, "salta") == ZEPHYRUM)
     {
-        g->genus = GRADUS_SALTA;
-        k        = _metam(g, verba, n, I);
+        g->genus  = GRADUS_SALTA;
+        k         = _metam(g, verba, n, I);
         redde k > ZEPHYRUM && n == k + I;
     }
     si (strcmp(v, "exspecta") == ZEPHYRUM)
@@ -357,9 +357,9 @@ _gradum_legere (
 /* linea in verba secatur. Redde: numerum verborum */
 interior i32
 _verba_secare (
-             character* linea,
-             character* verba[],
-    constans character* integra,
+             character*  linea,
+             character*  verba[],
+    constans character*  integra,
     constans character** reliqua)
 {
     character* p = linea;
@@ -401,9 +401,9 @@ _lineam_capere (
           i32* k,
     character* linea)
 {
-    i32 n           = ZEPHYRUM;
-    b32 commentum   = FALSUM;
-    b32 bene        = VERUM;
+    i32 n          = ZEPHYRUM;
+    b32 commentum  = FALSUM;
+    b32 bene       = VERUM;
 
     per (; *k < (i32)textus.mensura && textus.datum[*k] != '\n'; (*k)++)
     {
@@ -470,7 +470,7 @@ itinerarium_legere (
                     Gradus* g     = it->gradus + it->numerus;
                        b32  bene  = _lineam_capere(textus, &k,
                            integra);
-                       i32  n;
+                       i32 n;
 
         linea++;
         strcpy(secta, integra);
@@ -544,7 +544,7 @@ _frangere (
 
 interior b32
 _valet (
-    constans Gradus* g,
+       constans Gradus* g,
     constans character* valor)
 {
     f64 a;
@@ -664,8 +664,8 @@ _agere (
 
     si (primum)
     {
-        it->coeptus  = VERUM;
-        it->initium  = nunc;
+        it->coeptus = VERUM;
+        it->initium = nunc;
         _valorem_rogare(ludus, "scaena", it->scaena);
     }
     t = (f64)(nunc - it->initium) / 1000.0;
@@ -686,9 +686,9 @@ _agere (
     casus GRADUS_CLAVIS:
         si (primum || (it->clavis_tenta && t >= g->secundae))
         {
-            iussum->clavis_adest  = VERUM;
-            iussum->clavis        = g->clavis;
-            iussum->clavis.tempus = nunc;
+            iussum->clavis_adest   = VERUM;
+            iussum->clavis         = g->clavis;
+            iussum->clavis.tempus  = nunc;
             iussum->clavis.genus  = primum ? EVENTUS_CLAVIS_DEPRESSUS
                 : EVENTUS_CLAVIS_LIBERATUS;
             iussum->clavis.datum.clavis.actio = primum
@@ -815,7 +815,7 @@ itinerarium_abrumpere (
         omissae += it->gradus[k].genus == GRADUS_STATIO ? I : ZEPHYRUM;
     }
     it->fractae += omissae;
-    it->finitum  = VERUM;
+    it->finitum = VERUM;
     imprimere("itinerarium: FINIS  %u bonae, %u fractae (%u non"
         " temptatae)\n", (insignatus integer)it->bonae,
         (insignatus integer)it->fractae, (insignatus integer)omissae);

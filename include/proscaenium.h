@@ -54,7 +54,7 @@ nomen structura {
                b32  occulta;     /* fenestra occulta: nemo adest */
                b32  ficta;       /* vocans: manus ficta notitias in
                                   * moderamen ducit; focus non rogatur */
-               i32  amissio;     /* PictrixAmissio, etiam postquam
+               i32 amissio;     /* PictrixAmissio, etiam postquam
                                   * pictrix soluta est */
 } Proscaenium;
 

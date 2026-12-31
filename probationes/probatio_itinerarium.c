@@ -12,11 +12,11 @@
 
 /* ludus fictus: persona in plano, paries ubi x > paries */
 nomen structura {
-    f32 x;
-    f32 z;
-    f32 paries;
+                   f32  x;
+                   f32  z;
+                   f32  paries;
     constans character* scaena;
-    s32 numerus;
+                   s32  numerus;
 } LudusFictus;
 
 interior b32
@@ -104,18 +104,18 @@ _piscina (vacuum)
 /* quadrum unum: persona II unitates per secundam it */
 interior ItinerariumIussum
 _quadrum (
-               Itinerarium* it,
+                  Itinerarium* it,
     constans ItinerariumLudus* ludus,
-                        s64* nunc)
+                          s64* nunc)
 {
-     LudusFictus* l = (LudusFictus*)ludus->datum;
-    ItinerariumIussum i;
+          LudusFictus* l = (LudusFictus*)ludus->datum;
+    ItinerariumIussum  i;
 
     *nunc += MS_QUADRI;
     itinerarium_gradi(it, ludus, *nunc, &i);
     l->z += (f32)i.lectio.sinister_x / 32000.0f * 0.04f;
     l->x += (f32)i.lectio.sinister_y / 32000.0f * 0.04f;
-    l->x  = l->x > l->paries ? l->paries : l->x;
+    l->x = l->x > l->paries ? l->paries : l->x;
     redde i;
 }
 
@@ -129,8 +129,8 @@ _sectio_lectionis (
         "exspecta numerus = 1", "exspecta numerus == 1 2",
         "proba numerus ? 1", "imago", "statio", "curre porta 3" };
              Piscina* piscina = _piscina();
-        i32  linea;
-        i32  k;
+                 i32  linea;
+                 i32  k;
 
     (vacuum)c;
     CREDO_NECESSE (piscina != NIHIL);
@@ -158,17 +158,17 @@ interior vacuum
 _sectio_manuum (
     CredoContextus* c)
 {
-             Piscina* piscina = _piscina();
-         LudusFictus  l;
-    ItinerariumLudus  ludus = _ludus(&l);
-    ItinerariumIussum i;
-         Itinerarium* it;
-                 s64  nunc    = 7000;
-                 i32  linea;
-                 i32  pressae = ZEPHYRUM;
-                 i32  solutae = ZEPHYRUM;
-                 i32  bullae  = ZEPHYRUM;
-                 i32  k;
+              Piscina* piscina = _piscina();
+          LudusFictus  l;
+     ItinerariumLudus  ludus = _ludus(&l);
+    ItinerariumIussum  i;
+          Itinerarium* it;
+                  s64  nunc    = 7000;
+                  i32  linea;
+                  i32  pressae  = ZEPHYRUM;
+                  i32  solutae  = ZEPHYRUM;
+                  i32  bullae   = ZEPHYRUM;
+                  i32  k;
 
     (vacuum)c;
     CREDO_NECESSE (piscina != NIHIL);
@@ -252,7 +252,7 @@ _sectio_ductus (
     CREDO_GRADUS ("repete: bulla quaque secunda donec conditio valet");
     ludus     = _ludus(&l);
     l.scaena  = "rota";
-    it = _legere(piscina, "repete B scaena = terra 9\n", &linea);
+    it        = _legere(piscina, "repete B scaena = terra 9\n", &linea);
     CREDO_NECESSE (it != NIHIL);
     linea = ZEPHYRUM;
     per (k = ZEPHYRUM; k < L * III; k++)
