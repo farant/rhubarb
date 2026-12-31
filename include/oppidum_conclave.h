@@ -24,7 +24,7 @@
  * OPPIDUM_RETIS_DIRECTIO. Axis x conclavis: (d_z, -d_x) */
 nomen structura {
                 s32 aedificium;
-                s32 locus;          /* in munia->loci */
+                s32 locus;          /* in munia->loci; -I: domus */
                 s32 x;
                 s32 y;
                 s32 z;
@@ -34,8 +34,8 @@ nomen structura {
 } OppidumConclave;
 
 /*
- * oppidum_conclavia_legere - domus quarum munus conclave habet (nunc:
- * pistrina), quae ianuam inferiorem habent
+ * oppidum_conclavia_legere - pistrina, deinde domus ceterae cum ianua
+ * (inferior potior). Taberna vini conclave nondum habet
  *
  * @domus: 'maximae' capit
  *

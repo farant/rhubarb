@@ -2,6 +2,8 @@
 
 #include "conclave_statua.h"
 #include "conclave_forma.h"
+#include "conclave_supellex.h"
+#include "conclave_tinctae.h"
 #include "statua_structor.h"
 #include <math.h>
 #include <string.h>
@@ -23,39 +25,6 @@ enumeratio {
     FONS_LIGNUM,
     FONS_TECTORIUM,
     FONTIUM
-};
-
-enumeratio {
-    TINCTA_CALX = 0,
-    TINCTA_CALX_INFERIOR,        /* zona inferior parietis */
-    TINCTA_LAPIS,
-    TINCTA_LAPIS_OBSCURUS,
-    TINCTA_LAPIS_CLARUS,
-    TINCTA_LATER,           /* IV */
-    TINCTA_LIGNUM = 9,
-    TINCTA_LIGNUM_VETUS,
-    TINCTA_CORTEX,
-    TINCTA_SECTUM,
-    TINCTA_FERRUM,
-    TINCTA_AES_RUBRUM,
-    TINCTA_FUNIS,
-    TINCTA_AQUA,
-    TINCTA_ATRUM,           /* facies sectae, cava */
-    TINCTA_FULIGO,
-    TINCTA_CINIS,
-    TINCTA_SACCUS,          /* II */
-    TINCTA_FARINA = 22,
-    TINCTA_PANIS,           /* III */
-    TINCTA_MASSA = 26,
-    TINCTA_LINUM,
-    TINCTA_LANA,            /* III: stragulum, tapete */
-    TINCTA_FICTILE = 31,
-    TINCTA_ALLIUM,
-    TINCTA_CERA,
-    TINCTA_FLAMMA,          /* III, emissivae */
-    TINCTA_CORPUS = 37,     /* Christi in cruce */
-    TINCTA_CORTEX_UMBRAE,   /* non videtur */
-    TINCTAE = 39
 };
 
 nomen structura {
@@ -200,9 +169,10 @@ _corpus (
                          b32 laevus     = c->latus < ZEPHYRUM;
              ConclaveForamen foramina[CONCLAVE_APERTURAE_MAXIMAE + II];
              ConclaveForamen q;
-                         s32 n         = ZEPHYRUM;
-                         f32 w         = CRASSITUDO;
-                         f32 summum    = obliquus ? PARIES_SECTUS : alta;
+                         s32 n = ZEPHYRUM;
+                         f32 w = CRASSITUDO;
+                         f32 summum =
+                             obliquus ? PARIES_SECTUS : alta;
                          f32 visus_0   = laevus ? -w : lata;
                          f32 visus_1   = laevus ? 0.0f : lata + w;
                          f32 sectus_0  = laevus ? lata : -w;
@@ -299,19 +269,23 @@ _corpus (
             f32 a = k ? foramina[k - I].t1 : 0.0f;
             f32 b = k < n ? foramina[k].t0 : lata;
 
-            conclave_capsa(f, TINCTA_ATRUM, a, b, PARIES_SECTUS, PARIES_SECTUS
+            conclave_capsa(f, TINCTA_ATRUM, a, b, PARIES_SECTUS,
+                PARIES_SECTUS
                 + FACIES_SECTA, 0.0f, w);
             si (k < n && foramina[k].y0 >= PARIES_SECTUS)
             {
                 conclave_capsa(f, TINCTA_ATRUM, foramina[k].t0,
-                    foramina[k].t1, PARIES_SECTUS, PARIES_SECTUS + FACIES_SECTA,
+                    foramina[k].t1, PARIES_SECTUS, PARIES_SECTUS
+                        + FACIES_SECTA,
                     0.0f, w);
             }
         }
-        conclave_capsa(f, TINCTA_ATRUM, sectus_0, sectus_1, PARIES_SECTUS,
+        conclave_capsa(f, TINCTA_ATRUM, sectus_0, sectus_1,
+            PARIES_SECTUS,
             PARIES_SECTUS + FACIES_SECTA, margo, w);
         conclave_capsa(f, TINCTA_ATRUM, sectus_0, sectus_1, suggestus
-            + PARIES_SECTUS, suggestus + PARIES_SECTUS + FACIES_SECTA, -longa,
+            + PARIES_SECTUS, suggestus + PARIES_SECTUS + FACIES_SECTA,
+            -longa,
             margo);
         /* CORTEX: parietes integri et tectum, soli soli noti */
         conclave_paries(f, TINCTA_CORTEX_UMBRAE, -w, lata + w, alta,
@@ -1045,6 +1019,7 @@ _rem (
             _corbis(f, alta);
             frange;
         ordinarius:
+            conclave_supellectilem_struere(f, r, tectum);
             frange;
     }
 }
@@ -1058,8 +1033,21 @@ _rem (
 interior s32
 _colores (
                 StatuaStructor* s,
-     constans ConclaveTexturae* t)
+     constans ConclaveTexturae* t,
+                           i32  semen)
 {
+    /* tectorium, zona, pavimentum, stragula: quaeque domus suum */
+    hic_manens constans f32 VARIA[IV][IV][III] = {
+        { { 236.0f, 218.0f, 186.0f }, { 196.0f, 160.0f, 122.0f },
+            { 1.0f, 1.0f, 1.0f }, { 148.0f, 50.0f, 44.0f } },
+        { { 226.0f, 226.0f, 216.0f }, { 150.0f, 164.0f, 158.0f },
+            { 0.98f, 1.12f, 1.2f }, { 60.0f, 96.0f, 84.0f } },
+        { { 240.0f, 208.0f, 160.0f }, { 178.0f, 116.0f, 84.0f },
+            { 1.06f, 1.08f, 1.0f }, { 66.0f, 82.0f, 128.0f } },
+        { { 238.0f, 214.0f, 200.0f }, { 166.0f, 122.0f, 116.0f },
+            { 0.92f, 0.9f, 0.92f }, { 176.0f, 122.0f, 52.0f } }
+    };
+    constans f32 (*varia)[III] = VARIA[semen % IV];
     hic_manens constans Tinctura TINCTURAE[TINCTAE] = {
         { FONS_TECTORIUM, { 236.0f, 218.0f, 186.0f } },
         { FONS_TECTORIUM, { 196.0f, 160.0f, 122.0f } },
@@ -1133,9 +1121,21 @@ _colores (
     }
     per (k = ZEPHYRUM; k < TINCTAE; k++)
     {
-        constans f32* c     = TINCTURAE[k].color;
-                 s32  fons  = fontes[TINCTURAE[k].fons];
-                 s32  m     = fons >= ZEPHYRUM
+        f32 c[III];
+        s32 j;
+        s32 fons = fontes[TINCTURAE[k].fons];
+        s32 m;
+
+        per (j = ZEPHYRUM; j < III; j++)
+        {
+            c[j] = k == TINCTA_CALX ? varia[ZEPHYRUM][j]
+                : k == TINCTA_CALX_INFERIOR ? varia[I][j]
+                : k >= TINCTA_LATER && k < TINCTA_LATER + IV
+                ? TINCTURAE[k].color[j] * varia[II][j]
+                : k == TINCTA_LANA ? varia[III][j]
+                : TINCTURAE[k].color[j];
+        }
+        m = fons >= ZEPHYRUM
                      ? statua_structor_materia_similis(s, fons,
                          c[ZEPHYRUM], c[I], c[II])
                      : statua_structor_materia(s, c[ZEPHYRUM], c[I],
@@ -1209,7 +1209,9 @@ conclave_statuas_struere (
     per (k = ZEPHYRUM; k < IV; k++)
     {
         s[k]      = statua_structor_creare(piscina);
-        prima[k]  = s[k] ? _colores(s[k], texturae ? texturae : &nullae)
+        prima[k]  = s[k] ? _colores(s[k], texturae ? texturae : &nullae,
+            c->petitio.munus == CONCLAVE_PISTRINUM ? ZEPHYRUM
+            : c->petitio.semen >> III)
             : -I;
         si (prima[k] < ZEPHYRUM)
         {
@@ -1231,6 +1233,14 @@ conclave_statuas_struere (
             f.s        = s[I];
             f.materia  = prima[I];
             _flammae(&f, _f(r->profunda));
+        }
+        si (   r->genus == CONCLAVE_FOCUS
+            || r->genus == CONCLAVE_FOCULUS
+            || r->genus == CONCLAVE_FORNAX)
+        {
+            f.s        = s[I];
+            f.materia  = prima[I];
+            conclave_focum_accendere(&f, r);
         }
     }
     per (k = ZEPHYRUM; k < c->lucum; k++)

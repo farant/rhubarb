@@ -8,7 +8,7 @@
  *
  * USUS:
  *   a = ambulator_conclave_creare(piscina, sp);
- *   prope ianuam:  ambulator_conclave_parare(a, clavis, &petitio, &tex);
+ *   prope ianuam: ambulator_conclave_parare(a, clavis, &petitio, &tex);
  *   ad ianuam:     ambulator_conclave_intrare(a, &forma);
  *   claves:        ambulator_conclave_clavis(a, &e);
  *   quoque quadro: si (!ambulator_conclave_agere(a, ms)) foras;
@@ -39,9 +39,10 @@ ambulator_conclave_creare (
           Piscina* piscina,
     StatuaPictrix* sp);
 
-/* @clavis: domus quaelibet (>= 0). Iam parata: nihil fit. Opus in quadra
+/* @clavis: domus quaelibet (>= 0). Parata: nihil fit. Opus in quadra
  * dividitur: quoque quadro iterum vocanda donec
- * ambulator_conclave_paratum == @clavis. Conclave prius solvitur. @texturae: imagines vivant quamdiu ludus.
+ * ambulator_conclave_paratum == @clavis. Conclave prius solvitur.
+ * @texturae: imagines vivant quamdiu ludus.
  * Redde: FALSUM si conclave fieri non potest; ianua tunc clausa est */
 b32
 ambulator_conclave_parare (

@@ -157,14 +157,15 @@ _sectio_mensurae (
                     vitia++;
                     perge;
                 }
-                si (conclave_iudicare(&q) > ZEPHYRUM && numerus % XVII == ZEPHYRUM)
+                si (   conclave_iudicare(&q) > ZEPHYRUM
+                    && numerus % XVII == ZEPHYRUM)
                 {
                     imprimere("  vitia %d: %d x %d ianua %d taberna %d\n",
                         (integer)conclave_iudicare(&q), (integer)lata,
                         (integer)longa, (integer)q.petitio.ianua.x,
                         (integer)q.petitio.taberna.x);
                 }
-            vitia   += conclave_iudicare(&q);
+            vitia       += conclave_iudicare(&q);
                 vitia   += memcmp(&q, &r, magnitudo(q)) ? I : ZEPHYRUM;
                 clausa  += _non_attacta(piscina, &q);
                 numerus++;
@@ -173,6 +174,68 @@ _sectio_mensurae (
         }
     }
     imprimere("  conclavia %d\n", (integer)numerus);
+    CREDO_AEQUALIS_S32(vitia, ZEPHYRUM);
+    CREDO_AEQUALIS_S32(clausa, ZEPHYRUM);
+    piscina_destruere(piscina);
+}
+
+interior vacuum
+_sectio_domus (
+    CredoContextus* c)
+{
+    Piscina* piscina  = piscina_generare_dynamicum("conclave", I << XX);
+        s32  numerus  = ZEPHYRUM;
+        s32  vitia    = ZEPHYRUM;
+        s32  clausa   = ZEPHYRUM;
+        s32  lata;
+        s32  longa;
+        s32  ianua;
+
+    (vacuum)c;
+    per (lata = 440; lata <= 720; lata += 56)
+    {
+        per (longa = 560; longa <= 720; longa += 48)
+        {
+            per (ianua = 40; ianua < lata; ianua += 32)
+            {
+                ConclavePetitio p;
+                       Conclave q;
+                            s32 v;
+
+                conclave_petitio_ordinaria(&p);
+                p.semen      = (i32)numerus * 7919u;
+                p.habitator  = numerus % CONCLAVE_HABITATORUM;
+                p.munus        = numerus % V == I ? CONCLAVE_FERRARIA
+                    : numerus % V == II ? CONCLAVE_CAUPONA
+                    : CONCLAVE_DOMUS;
+                p.focus        = (numerus & II) != ZEPHYRUM;
+                p.latitudo     = lata;
+                p.profunditas  = longa;
+                p.ianua.x      = ianua;
+                numerus++;
+                si (!conclave_disponere(&p, &q))
+                {
+                    vitia++;
+                    perge;
+                }
+                v = conclave_iudicare(&q);
+                si (v)
+                {
+                    imprimere("  domus vitia %d: munus %d %d, %d x %d,"
+                        " ianua %d, latus %d\n", (integer)v,
+                        (integer)p.munus,
+                        (integer)p.habitator,
+                        (integer)q.petitio.latitudo,
+                        (integer)q.petitio.profunditas,
+                        (integer)q.petitio.ianua.x, (integer)q.latus);
+                }
+                vitia   += v;
+                clausa  += _non_attacta(piscina, &q);
+                piscina_vacare(piscina);
+            }
+        }
+    }
+    imprimere("  domus %d\n", (integer)numerus);
     CREDO_AEQUALIS_S32(vitia, ZEPHYRUM);
     CREDO_AEQUALIS_S32(clausa, ZEPHYRUM);
     piscina_destruere(piscina);
@@ -198,8 +261,8 @@ _sectio_oppida (
                Oppidum* o;
            OppidumRete* r;
           OppidumMunia* m;
-       OppidumConclave  domus[VIII];
-       OppidumConclave  iterum[VIII];
+       OppidumConclave  domus[OPPIDUM_AEDIFICIA_MAXIMA];
+       OppidumConclave  iterum[OPPIDUM_AEDIFICIA_MAXIMA];
                    s32  n;
                    s32  k;
 
@@ -211,8 +274,10 @@ _sectio_oppida (
         m = oppidum_munia_struere(piscina, o, r,
             oppidum_munia_formae());
         oppidum_munia_occupare(o, m);
-        n       = oppidum_conclavia_legere(o, r, m, domus, VIII);
-        vitia   += n == oppidum_conclavia_legere(o, r, m, iterum, VIII)
+        n       = oppidum_conclavia_legere(o, r, m, domus,
+            OPPIDUM_AEDIFICIA_MAXIMA);
+        vitia   += n == oppidum_conclavia_legere(o, r, m, iterum,
+            OPPIDUM_AEDIFICIA_MAXIMA)
             && memcmp(domus, iterum, (memoriae_index)n
                 * magnitudo(domus[ZEPHYRUM]))
                     == ZEPHYRUM ? ZEPHYRUM : I;
@@ -239,13 +304,14 @@ _sectio_oppida (
             vitia   += conclave_iudicare(&q);
             clausa  += _non_attacta(piscina, &q);
             /* furnus in latere eodem ac foris */
-            alibi += (domus[k].petitio.furnus_x
-                > domus[k].petitio.ianua.x) == (q.latus > ZEPHYRUM)
-                ? ZEPHYRUM : I;
+            alibi += domus[k].petitio.munus == CONCLAVE_PISTRINUM
+                && (domus[k].petitio.furnus_x
+                    > domus[k].petitio.ianua.x) != (q.latus > ZEPHYRUM)
+                ? I : ZEPHYRUM;
         }
         piscina_destruere(piscina);
     }
-    imprimere("  oppida %d, pistrina %d, furnus latere alio %d\n",
+    imprimere("  oppida %d, domus %d, furnus latere alio %d\n",
         (integer)SEMINA, (integer)domuum, (integer)alibi);
     CREDO_VERUM(domuum >= SEMINA);
     CREDO_AEQUALIS_S32(vitia, ZEPHYRUM);
@@ -294,6 +360,7 @@ _sectio_statuae (
 hic_manens constans CredoSectio SECTIONES[] = {
     { "argumenta", _sectio_argumenta, NIHIL, NIHIL, NIHIL, NIHIL },
     { "mensurae", _sectio_mensurae, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "domus", _sectio_domus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "oppida", _sectio_oppida, NIHIL, NIHIL, NIHIL, NIHIL },
     { "statuae", _sectio_statuae, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }

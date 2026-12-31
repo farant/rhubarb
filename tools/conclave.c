@@ -39,6 +39,7 @@ nomen structura {
                integer  altitudo;
                integer  semen;
                integer  mensurae[III];
+               integer  domus;     /* -I pistrinum, aut habitator */
                    s32  hora;      /* 0 dies, I vesper, II nox */
                    b32  frigidus;
                    b32  speculum;
@@ -53,7 +54,7 @@ _usus (vacuum)
         "usage: conclave [-exitus FILE.png] [-magnitudo WxH]"
         " [-semen N]\n                [-hora dies|vesper|nox]"
         " [-frigidus] [-speculum]\n                [-mensurae W,D,DOOR]"
-        " [-persona X,Z]\n");
+        " [-persona X,Z] [-domus 0..7]\n");
     redde II;
 }
 
@@ -70,6 +71,7 @@ _optiones_legere (
     o->latitudo  = 1600;
     o->altitudo  = 900;
     o->semen     = I;
+    o->domus     = -I;
     per (k = I; k < argc; k++)
     {
         constans character* t     = argv[k];
@@ -104,6 +106,10 @@ _optiones_legere (
         alioquin si (strcmp(t, "-semen") == ZEPHYRUM)
         {
             o->semen = atoi(v);
+        }
+        alioquin si (strcmp(t, "-domus") == ZEPHYRUM)
+        {
+            o->domus = atoi(v);
         }
         alioquin si (strcmp(t, "-hora") == ZEPHYRUM)
         {
@@ -242,6 +248,14 @@ _pingere (
         p.latitudo     = (s32)o->mensurae[ZEPHYRUM];
         p.profunditas  = (s32)o->mensurae[I];
         p.ianua.x      = (s32)o->mensurae[II];
+    }
+    si (o->domus >= ZEPHYRUM)
+    {
+        p.munus      = o->domus == VI ? CONCLAVE_FERRARIA : o->domus
+            == VII
+            ? CONCLAVE_CAUPONA : CONCLAVE_DOMUS;
+        p.habitator  = (s32)(o->domus % VI);
+        p.focus      = o->semen & I;
     }
     si (o->speculum)
     {
