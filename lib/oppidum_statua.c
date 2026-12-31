@@ -1,4 +1,5 @@
 /* oppidum_statua.c - vide oppidum_statua.h */
+#include "oppidum_specula.h"
 #include "oppidum_statua.h"
 #include "oppidum_caminus.h"
 #include "oppidum_rete.h"
@@ -2387,6 +2388,94 @@ _taeniam (
     }
 }
 
+/* pavimentum in muro sustinente, corona muri humilis, scamnum */
+interior vacuum
+_speculam (
+                           Opus* p,
+     constans OppidumAedificium* a)
+{
+    constans OppidumSpecula* q = &p->oppidum->specula;
+         StereometriaVector v[IV];
+         StereometriaVector medium;
+                      Locus l[IV];
+                      Locus m[IV];
+                      Locus foras  = _locus((f32)q->d_x / 1024.0f,
+                          (f32)q->d_z / 1024.0f);
+                        f32 st[IV][II];
+                        f32 imum[IV];
+                        f32 summum[IV];
+                        f32 y = _f(a->cornix);
+                        f32 semi = _f(OPPIDUM_SCAMNI_SEMI);
+                        s32 k;
+
+    _loca_legere(a->x, a->z, l);
+    per (k = ZEPHYRUM; k < IV; k++)
+    {
+        imum[k]    = _f(a->pes[k]);
+        summum[k]  = _f(q->y[k]);
+    }
+    _latera(p->pictura, COLOR_MOENIA, l, imum, summum);
+    _prisma(p->gressus, ZEPHYRUM, l, imum, summum);
+    /* ad viam paulo sub pavimentum eius: nullus hiatus */
+    medium = _v(_inter(l[ZEPHYRUM], l[II], 0.5f), y - 9.0f);
+    per (k = ZEPHYRUM; k < IV; k++)
+    {
+        v[k] = _v(l[k], summum[k]);
+    }
+    _coordinatas_ponere(COLOR_AREA, v[ZEPHYRUM], v[I], v[II], v[III],
+        medium, st);
+    _pavire_textum(p, COLOR_AREA, v[ZEPHYRUM], v[I], v[II], v[III], st);
+    {
+        StereometriaVector e = _v(_inter(l[ZEPHYRUM], l[III], -0.12f),
+            summum[ZEPHYRUM] - 0.04f);
+        StereometriaVector f = _v(_inter(l[I], l[II], -0.12f), summum[I]
+            - 0.04f);
+        StereometriaVector g = _v(l[I], summum[I] - 0.04f);
+        StereometriaVector h = _v(l[ZEPHYRUM], summum[ZEPHYRUM] - 0.04f);
+
+        _quadrangulum(p->pictura, COLOR_AREA, e, f, g, h, medium);
+        _quadrangulum(p->gressus, ZEPHYRUM, e, f, g, h, medium);
+    }
+    /* corona plana muri humilis, utrimque paulo eminens */
+    {
+        f32 d     = _f(OPPIDUM_SPECULAE_CRASSITUDO) * 0.5f;
+        f32 alta  = y + _f(OPPIDUM_SPECULAE_PLUTEUS);
+
+        _trabs_loca(_locus(l[III].x - foras.x * d, l[III].z - foras.z
+            * d), _locus(l[II].x - foras.x * d, l[II].z - foras.z * d),
+            d + 0.07f, m);
+        _prisma_planum(p->pictura, COLOR_LAPIS, m, alta, alta + 0.14f);
+        _quadrangulum(p->pictura, COLOR_LAPIS, _v(m[ZEPHYRUM], alta),
+            _v(m[I], alta), _v(m[II], alta), _v(m[III], alta),
+            _v(_inter(m[ZEPHYRUM], m[II], 0.5f), alta + 0.1f));
+        _prisma_planum(p->gressus, ZEPHYRUM, m, alta, alta + 0.14f);
+    }
+    /* scamnum: tabula lapidea in pedibus duobus */
+    {
+        Locus a0    = _locus(_f(q->scamnum_x[ZEPHYRUM]),
+            _f(q->scamnum_z[ZEPHYRUM]));
+        Locus b0    = _locus(_f(q->scamnum_x[I]), _f(q->scamnum_z[I]));
+          f32 alta  = y + _f(OPPIDUM_SCAMNI_ALTITUDO);
+
+        _trabs_loca(a0, b0, semi, m);
+        _prisma_planum(p->pictura, COLOR_LAPIS, m, alta - 0.14f, alta);
+        _quadrangulum(p->pictura, COLOR_LAPIS, _v(m[ZEPHYRUM], alta
+                - 0.14f), _v(m[I], alta - 0.14f), _v(m[II], alta
+                - 0.14f), _v(m[III], alta - 0.14f), _v(_inter(m[
+                ZEPHYRUM], m[II], 0.5f), alta));
+        _prisma_planum(p->gressus, ZEPHYRUM, m, y - 0.3f, alta);
+        per (k = ZEPHYRUM; k < II; k++)
+        {
+            f32 t = k ? 0.74f : 0.1f;
+
+            _trabs_loca(_inter(a0, b0, t), _inter(a0, b0, t + 0.16f),
+                semi - 0.05f, m);
+            _prisma_planum(p->pictura, COLOR_LAPIS, m, y - 0.3f, alta
+                - 0.14f);
+        }
+    }
+}
+
 interior vacuum
 _murum (
                       Opus* p,
@@ -2944,6 +3033,9 @@ oppidum_statuas_struere (
                 frange;
             casus OPPIDUM_PORTA:
                 _portam(p, a);
+                frange;
+            casus OPPIDUM_SPECULA:
+                _speculam(p, a);
                 frange;
             ordinarius:
                 _turrim(p, a, a->genus == OPPIDUM_TURRIS);

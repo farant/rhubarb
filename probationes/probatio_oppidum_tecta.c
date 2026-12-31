@@ -1431,6 +1431,8 @@ nomen structura {
              StatuaOculus  o;
                       i32  sors;
                       b32  inaequale;
+    b32 quies;           /* murus IUXTA oculum solus: latera viae
+                          * procul stanti legitima sunt */
                       b32  primum;
               MotusCensus* census;
                       i32  semen;
@@ -1463,7 +1465,8 @@ _pars_tecta (
            constans MundusLusor* l,
           constans StatuaOculus* o,
           constans OppidumLocus* locus,
-       constans OppidumCedentes* c)
+       constans OppidumCedentes* c,
+                          f32  longissime)
 {
     constans MundusSolum* solum = l->mundus.solum;
     f32 anguli[OPPIDUM_CEDENTES][VIII];
@@ -1486,10 +1489,9 @@ _pars_tecta (
     s32 n;
     i32 k;
 
-    /* murus IUXTA oculum solus: latera viae procul legitima sunt */
     finis = (f32)sqrt((f64)(d_x * d_x + d_y * d_y + d_z * d_z))
         * 0.75f;
-    finis = finis > IUXTA_OCULUM ? IUXTA_OCULUM : finis;
+    finis = finis > longissime ? longissime : finis;
     per (k = ZEPHYRUM; k < OPPIDUM_CEDENTES; k++)
     {
         adsunt[k] = oppidum_cedentem_describere(c, locus, k, anguli[k],
@@ -1606,7 +1608,8 @@ _motum_gradi (
     (vacuum)mundus_lusor_oculum_ponere(&m->l, &m->o);
     oppidum_cedentes_curare(&m->cedentes, m->locus, m->l.mundus.solum,
         m->o.locus, &m->l.corpus, m->l.forma.altitudo, secundae);
-    tecta         = _pars_tecta(&m->l, &m->o, m->locus, &m->cedentes);
+    tecta         = _pars_tecta(&m->l, &m->o, m->locus, &m->cedentes,
+        m->quies ? IUXTA_OCULUM : 1000.0f);
     crevit        = tecta - m->tecta;
     m->tecta      = tecta;
     q->sectiones  += (s32)(m->l.oculi_sectiones - sectiones);
@@ -2094,6 +2097,7 @@ _sectio_quies (
         m.semen                   = semen;
         m.sors                    = semen;
         m.census                  = &census;
+        m.quies                   = VERUM;
         m.l.forma.altitudo        = ALTITUDO_LUSORIS;
         m.l.corpus.radius         = MUNDUS_CORPORIS_RADIUS;
         m.l.mundus.solum          = &plenum.solum;

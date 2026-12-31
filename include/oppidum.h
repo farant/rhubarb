@@ -82,6 +82,9 @@ nomen structura {
     s32 via_ultima;      /* LX .. OPPIDUM_VIA_ULTIMA */
     s32 via_ima;
     s32 via_cadit;       /* casus eius, partes millesimae: X .. CCC */
+    b32 specula;         /* hiatus ad vallem (oppidum_specula.h) */
+    /* aqua loci; NIHIL aut infra solum: nulla */
+    OppidumAltitudo aqua;
 } OppidumPraecepta;
 
 enumeratio {
@@ -90,7 +93,8 @@ enumeratio {
     OPPIDUM_TURRIS,
     OPPIDUM_PORTA,
     OPPIDUM_TURRICULA,   /* angulus moenium */
-    OPPIDUM_SACELLUM     /* in fine semitae */
+    OPPIDUM_SACELLUM,    /* in fine semitae */
+    OPPIDUM_SPECULA      /* domus omissa: cornix pavimentum est */
 };
 
 enumeratio {
@@ -204,6 +208,21 @@ nomen structura {
     s32 profunditas;
 } OppidumOccupatum;
 
+/* SPECULA (oppidum_specula.h): qui prospicit ad (x, z) stat */
+nomen structura {
+    b32 adest;
+    s32 aedificium;
+    s32 vicina[II];      /* domus a sinistra, a dextra */
+    s32 y[IV];           /* pavimentum ad angulos aedificii */
+    s32 x;
+    s32 z;
+    s32 d_x;             /* ad vallem, longitudo 1024 */
+    s32 d_z;
+    s32 scamnum_x[II];   /* linea media sedilis */
+    s32 scamnum_z[II];
+    s32 visus;
+} OppidumSpecula;
+
 nomen structura {
      OppidumPraecepta  praecepta;
                   s32  aedificiorum;
@@ -215,6 +234,7 @@ nomen structura {
                   s32  arcuum;
          OppidumArcus  arcus[OPPIDUM_ARCUS_MAXIMI];
           OppidumArea  area;
+       OppidumSpecula  specula;
     /* +I: porta inferior ad dextram (x crescens), -I ad sinistram */
                   s32 latus_portae;
                   s32 cellarum;

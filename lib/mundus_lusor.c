@@ -331,6 +331,16 @@ a_pariete_vertere (
         redde FALSUM;
     }
     l->oculi_parietum = -1.0f;
+    {
+        f32 x = l->corpus.x - l->prospectus_x;
+        f32 z = l->corpus.z - l->prospectus_z;
+
+        si (x * x + z * z < l->prospectus_radius * l->prospectus_radius)
+        {
+            l->oculi_versus = l->prospectus_gyrus;
+            redde VERUM;
+        }
+    }
     si (   !mundus_oculum_vici_ponere(&l->mundus, ZEPHYRUM,
                l->forma.altitudo, situs, l->oculi_locus, &o)
         || mundus_oculi_vici_parietes(l->mundus.solum, &o)

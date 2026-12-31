@@ -445,13 +445,16 @@ oppidum_in_terra_ponere (
                 TerrenumRegio* regio,
                  OppidumLocus* locus)
 {
-    TerrenumRegio* natura;
-    TerrenumForma* f;
+    OppidumPraecepta  cum_aqua;
+       TerrenumRegio* natura;
+       TerrenumForma* f;
 
     si (!piscina || !praecepta || !regio || !locus)
     {
         redde FALSUM;
     }
+    cum_aqua       = *praecepta;
+    cum_aqua.aqua  = _natura_aqua;
     memset(locus, ZEPHYRUM, magnitudo(*locus));
     f       = _formam_vacuam(regio);
     natura  = (TerrenumRegio*)piscina_allocare(piscina,
@@ -465,7 +468,7 @@ oppidum_in_terra_ponere (
     /* ut in probatione: finis viae (via_ima) supra aquam numeratur */
     locus->libra    = regio->aqua;
     locus->locatio  = oppidum_locatio(x, z, ZEPHYRUM, directio);
-    locus->oppidum  = oppidum_struere(piscina, praecepta,
+    locus->oppidum  = oppidum_struere(piscina, &cum_aqua,
         _natura_altitudo, locus);
     si (!locus->oppidum)
     {

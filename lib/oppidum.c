@@ -1,4 +1,5 @@
 /* oppidum.c - vide oppidum.h */
+#include "oppidum_specula.h"
 #include "oppidum.h"
 #include "fixus.h"
 #include <string.h>
@@ -2208,6 +2209,8 @@ oppidum_praecepta_ordinaria (
     q.via_ultima    = OPPIDUM_VIA_ULTIMA;
     q.via_ima       = V;
     q.via_cadit     = CXC;
+    q.specula       = FALSUM;
+    q.aqua          = NIHIL;
     redde q;
 }
 
@@ -2289,10 +2292,12 @@ oppidum_struere (
     _pluteos_ponere(p);
     _arcus_ponere(p);
     _cellas_ponere(p);
+    (vacuum)oppidum_speculam_ponere(o);
     si (!_solum_incidere(p))
     {
         redde NIHIL;
     }
+    oppidum_speculam_incidere(o);
     _pedes_ponere(o);
     redde o;
 }

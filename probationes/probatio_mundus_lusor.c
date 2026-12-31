@@ -156,6 +156,25 @@ _sectio_oculus (
     CREDO_FALSUM(mundus_lusor_vertit(&t->l));
     t->l.oculus_liber = VERUM;
 
+    CREDO_GRADUS("prospectus: qui in circulo stat ad gyrum vertitur");
+    t->l.versio_sursum         = 0.0f;
+    t->l.oculi_inclinatio      = 20.0f;
+    t->l.mores.oculus_vicorum  = VERUM;
+    t->l.prospectus_x          = 20.0f;
+    t->l.prospectus_z          = 21.0f;
+    t->l.prospectus_radius     = 2.0f;
+    t->l.prospectus_gyrus      = 123.0f;
+    t->l.oculi_parietum        = 0.0f;
+    _gradi(t, CCC);
+    CREDO_F32_PROXIMUS(t->l.oculi_gyrus, 123.0f, 0.01f);
+    t->l.oculi_gyrus     = 60.0f;
+    t->l.oculi_parietum  = 0.0f;
+    t->l.prospectus_x    = 30.0f;
+    _gradi(t, CCC);
+    CREDO_F32_PROXIMUS(t->l.oculi_gyrus, 60.0f, 0.01f);
+    t->l.prospectus_radius     = 0.0f;
+    t->l.mores.oculus_vicorum  = FALSUM;
+
     CREDO_GRADUS("distantia et campus ex moribus");
     t->l.versio_sursum     = 0.0f;
     t->l.oculi_gyrus       = 0.0f;

@@ -1,4 +1,5 @@
 /* oppidum_rete.c - vide oppidum_rete.h */
+#include "oppidum_specula.h"
 #include "oppidum_rete.h"
 #include "oppidum_apparatus.h"
 #include "fixus.h"
@@ -205,7 +206,8 @@ oppidum_obstaculum (
     {
         constans OppidumAedificium* a = &o->aedificia[k];
 
-        si (_a_capsa(x, z, a->x, a->z, IV) >= optima)
+        si (   a->genus == OPPIDUM_SPECULA
+            || _a_capsa(x, z, a->x, a->z, IV) >= optima)
         {
             perge;
         }
@@ -226,6 +228,15 @@ oppidum_obstaculum (
         {
             optima = _minor(optima, _a_quadrangulo(x, z, a->x, a->z));
         }
+    }
+    si (o->specula.adest)
+    {
+        constans OppidumSpecula* q = &o->specula;
+
+        optima = _minor(optima, _maior(ZEPHYRUM, oppidum_a_segmento(x,
+            z, q->scamnum_x[ZEPHYRUM], q->scamnum_z[ZEPHYRUM],
+            q->scamnum_x[I], q->scamnum_z[I])
+            - OPPIDUM_SCAMNI_SEMI));
     }
     per (k = ZEPHYRUM; k < o->murorum; k++)
     {
@@ -1101,6 +1112,33 @@ _ianuas_ponere (
     }
 }
 
+/* a via in speculam: punctum prope murum ad dextram scamni */
+interior s32
+_speculam_iungere (
+    Opus* p)
+{
+        constans OppidumSpecula* q = &p->o->specula;
+    constans OppidumAedificium* a;
+                           s32  secus;
+                           s32  x;
+                           s32  z;
+                           s32  via;
+                           s32  n;
+
+    si (!q->adest)
+    {
+        redde -I;
+    }
+    a      = &p->o->aedificia[q->aedificium];
+    secus  = _longitudo(a->x[II] - a->x[III], a->z[II] - a->z[III])
+        / IV;
+    x    = q->x + (s32)((s64)q->d_z * secus / 1024);
+    z    = q->z - (s32)((s64)q->d_x * secus / 1024);
+    via  = _in_serie(p, p->o->praecepta.viae - I, x);
+    n    = _punctum(p, x, a->cornix, z, p->r->puncta[via].gradus);
+    redde _iter(p, via, n, OPPIDUM_ITER_AREA, III * U) ? n : -I;
+}
+
 interior vacuum
 _stationes_ponere (
     Opus* p)
@@ -1219,6 +1257,21 @@ _stationes_ponere (
                 frange;
             }
         }
+    }
+    /* ad murum speculae: tres, vallem spectantes */
+    per (n = -I; o->specula.adest && n <= I; n++)
+    {
+        constans OppidumSpecula* q = &o->specula;
+        constans OppidumAedificium* a = &o->aedificia[q->aedificium];
+        s32 secus = _longitudo(a->x[II] - a->x[III], a->z[II]
+            - a->z[III]) * III * n / X;
+        s32 ante  = U * V / IV - OPPIDUM_SPECULAE_CRASSITUDO - CORPUS
+            - IV;
+
+        (vacuum)_stationem(p, OPPIDUM_STATIO_SPECULA,
+            q->x + (q->d_z * secus + q->d_x * ante) / 1024, a->cornix,
+            q->z + (q->d_z * ante - q->d_x * secus) / 1024, q->d_x,
+            q->d_z, CORPUS);
     }
     /* specula: plutei ad vallem */
     per (k = ZEPHYRUM; k < o->murorum; k++)
@@ -1454,6 +1507,7 @@ oppidum_rete_nudum_struere (
     {
         _aream_ponere(&p);
     }
+    (vacuum)_speculam_iungere(&p);
     _ianuas_ponere(&p);
     _stationes_ponere(&p);
     _vicinos_ponere(p.r);

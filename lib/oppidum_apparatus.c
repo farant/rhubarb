@@ -167,7 +167,8 @@ oppidum_locum_describere (
                         s32  p = INITIA[i];
                         s32  q = FINES[i];
 
-            _parietem_scribere(w, a->x[p], a->z[p], a->x[q], a->z[q], i
+            _parietem_scribere(w, a->x[p], a->z[p], a->x[q], a->z[q],
+                a->genus == OPPIDUM_SPECULA ? a->cornix : i
                 == II ? a->limen_inferum : a->limen_superum, a->cornix,
                 m_x, m_z, habitata ? k : -I);
             si (   (i & I) == ZEPHYRUM && a->tectum

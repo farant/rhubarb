@@ -146,7 +146,8 @@ _pendet (
     s32 n_z;
     s32 k;
 
-    si (a->genus != OPPIDUM_DOMUS || !_normalis(a, &n_x, &n_z))
+    si (   (a->genus != OPPIDUM_DOMUS && a->genus != OPPIDUM_SPECULA)
+        || !_normalis(a, &n_x, &n_z))
     {
         redde FALSUM;
     }
@@ -341,7 +342,8 @@ oppidum_substruere (
         /* domus sola in rupe inter duas pendentes: murus continuatur */
         si (   _pendet(o, &o->aedificia[k])
             || (k > ZEPHYRUM && k + I < o->aedificiorum
-                && o->aedificia[k].genus == OPPIDUM_DOMUS
+                && (o->aedificia[k].genus == OPPIDUM_DOMUS
+                    || o->aedificia[k].genus == OPPIDUM_SPECULA)
                 && _pendet(o, &o->aedificia[k - I])
                 && _pendet(o, &o->aedificia[k + I])))
         {
