@@ -42,6 +42,9 @@ nomen structura {
            StatuaLocata  picturae[ANTRA_VICINA];
         constans Statua* gressus[ANTRA_VICINA];
                     i32  numerus;
+    /* cella quae nunc per quadra examinatur */
+                    b32 quaeritur;
+         AntrumQuaestio quaestio;
 } AmbulatorAntra;
 
 /* FALSUM: memoria deest, ora nulla */

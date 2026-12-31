@@ -82,6 +82,9 @@ nomen structura {
                          * infra limen est exciditur */
     b32 emissiva;       /* lucem neglegit */
     b32 bilateralis;    /* tergum quoque pingitur */
+    b32 translucida;    /* tenuis (petalum): facies a sole aversa per
+                         * lucem transmissam fere ut adversa lucet
+                         * (via lucis sola); emissiva praevalet */
     b32 nivalis;        /* NIVEM accipit: cum scaena nivem habet
                          * (StatuaPictrixLux.nix) facies sursum
                          * spectantes albescunt. Structor omnibus
@@ -187,6 +190,11 @@ nomen structura {
      * Coordinatae verticum UNITATES sunt: s trans cursum, t via
      * secundum cursum */
     b32 fluens;
+    /* TEGMEN (tabula gressus operum, terrenum_tesserae.h): lamina
+     * tenuis (subgrunda, arcus, corona turris). Corpus cuius pedes
+     * supra sunt in ea stat; quod infra est sub ea ambulat. In
+     * pictura nihil valet */
+    b32 tegmen;
 } StatuaMateria;
 
 
@@ -234,6 +242,10 @@ nomen structura {
                                        * II alta); FALSUM: mensura
                                        * ignota, mundus statuam ad
                                        * altitudinem suam aptat */
+   structura StatuaTextus* textus;     /* geometria pictrici parata
+                                       * (statua_texere), NIHIL si
+                                       * nondum: pictrix eam ipsa
+                                       * parat */
 } Statua;
 
 /*

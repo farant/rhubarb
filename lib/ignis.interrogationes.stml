@@ -24,4 +24,13 @@
       one to the next. A larger number makes it slower.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make a barrel body that rolls well after a blast?
+    <responsum symbolum="IgnisDolium ignis_dolium_ordinarium ignis_dolium_struere">ignis_dolium_ordinarium gives weight, friction and
+      rolling resistance for a radius and height; change a field if you
+      need to. ignis_dolium_struere makes the sixteen-sided solid and its
+      material. Raise mores.limen so weakly hit barrels roll instead of
+      catching fire.</responsum>
+  </interrogatio>
+
 </interrogationes>

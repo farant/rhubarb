@@ -24,6 +24,7 @@
  * UMBRATORES HLSL hic manu scripti (gradus VI consilii linguam unam
  * afferet). */
 #include "statua_pictrix.h"
+#include "statua_textus.h"
 #include "statua_pictrix_umbratores.h"
 #include "stereometria.h"
 #include "chorda.h"
@@ -57,15 +58,21 @@ nomen structura {
           Clavis clavis;
     PictrixCopia vertices;
     PictrixCopia indices;       /* indices statuae, deinde iidem per
-                                 * loca sola (vide _coniungere) */
+                                 * loca sola (statua_textus.h) */
              i32 umbrarum;      /* index primus partis alterius */
              i32 tenentes;      /* 0: locus liber */
+             b32 mutabilis;     /* unius statuae, vertices ordine eius;
+                                 * clavis vacua (nulli aequalis) */
 } Geometria;
 
 nomen structura {
-            Clavis clavis;
-    PictrixTextura textura;
-               i32 tenentes;
+            Clavis  clavis;
+    PictrixTextura  textura;
+               i32  tenentes;
+       constans i8* fons;       /* pixela statuae inscriptae: qui eadem
+                                 * monstrat, contentum non relegit.
+                                 * NIHIL: ignota */
+               s32 fontis_locus;  /* inscriptio cuius pixela sunt */
 } TexturaParata;
 
 nomen structura {
@@ -178,34 +185,6 @@ StatuaPictrixQualitas  qualitas;
  * Claves
  * ================================================== */
 
-/* Duae friationes simul, verbum (IV octeti) per gradum: contenta
- * magna sunt (pixela, vertices) et quaeque statua nova ea legit, etiam
- * tincta. Rotatio octetos summos deorsum fert, ne signa versa inter se
- * tollantur. Claves in memoria sola vivunt: ordo octetorum machinae
- * nihil refert. @datum: ad IV octetos ordinatum */
-interior vacuum
-_verba_miscere (
-    constans vacuum* datum,
-                i32  verborum,
-                i32* friatio_a,
-                i32* friatio_b)
-{
-    constans i32* v = (constans i32*)datum;
-             i32  a = *friatio_a;
-             i32  b = *friatio_b;
-             i32  k;
-
-    per (k = ZEPHYRUM; k < verborum; k++)
-    {
-        a = (a ^ v[k]) * 0x9E3779B1u;
-        a = (a << XIII) | (a >> XIX);
-        b = (b + v[k]) * 0x85EBCA77u;
-        b ^= b >> XV;
-    }
-    *friatio_a = a;
-    *friatio_b = b;
-}
-
 interior b32
 _claves_aequales (
     constans Clavis* a,
@@ -222,13 +201,15 @@ _clavis_geometriae (
 {
     Clavis c;
 
-    c.friatio_a = I;
-    c.friatio_b = II;
-    _verba_miscere(s->positiones, s->verticum * III, &c.friatio_a,
-        &c.friatio_b);
-    _verba_miscere(s->coordinatae, s->verticum * II, &c.friatio_a,
-        &c.friatio_b);
-    _verba_miscere(s->indices, s->indicum, &c.friatio_a, &c.friatio_b);
+    si (s->textus)
+    {
+        c.friatio_a = s->textus->friatio_a;
+        c.friatio_b = s->textus->friatio_b;
+    }
+    alioquin
+    {
+        statua_geometriam_friare(s, &c.friatio_a, &c.friatio_b);
+    }
     c.mensura_a = s->verticum;
     c.mensura_b = s->indicum;
     redde c;
@@ -242,7 +223,8 @@ _clavis_texturae (
 
     c.friatio_a = I;
     c.friatio_b = II;
-    _verba_miscere(imago->pixela, imago->latitudo * imago->altitudo,
+    statua_verba_miscere(imago->pixela,
+        imago->latitudo * imago->altitudo,
         &c.friatio_a, &c.friatio_b);
     c.mensura_a = imago->latitudo;
     c.mensura_b = imago->altitudo;
@@ -445,7 +427,8 @@ interior s32
 _texturam_tenere (
     StatuaPictrix* sp,
     constans Imago* imago,
-               b32  gradus)
+               b32  gradus,
+               s32  locus)
 {
     constans i32* pixela;
              i32  latitudo = imago->latitudo;
@@ -458,6 +441,20 @@ _texturam_tenere (
         || imago->altitudo == ZEPHYRUM)
     {
         redde SINE_INDICE;
+    }
+    /* statua inscripta vivit et non mutatur: pixela quae ea monstrat
+     * iterum legenda non sunt */
+    per (k = ZEPHYRUM; k < STATUA_PICTRIX_TEXTURAE_MAXIMAE
+        && k < (s32)sp->texturarum_summa; k++)
+    {
+        si (   sp->texturae[k].tenentes > ZEPHYRUM
+            && sp->texturae[k].fons             == imago->pixela
+            && sp->texturae[k].clavis.mensura_a == latitudo
+            && sp->texturae[k].clavis.mensura_b == altitudo)
+        {
+            sp->texturae[k].tenentes++;
+            redde k;
+        }
     }
     clavis = _clavis_texturae(imago);
     per (k = ZEPHYRUM; k < STATUA_PICTRIX_TEXTURAE_MAXIMAE
@@ -474,6 +471,11 @@ _texturam_tenere (
         si (_claves_aequales(&sp->texturae[k].clavis, &clavis))
         {
             sp->texturae[k].tenentes++;
+            si (!sp->texturae[k].fons)
+            {
+                sp->texturae[k].fons          = imago->pixela;
+                sp->texturae[k].fontis_locus  = locus;
+            }
             redde k;
         }
     }
@@ -504,140 +506,15 @@ _texturam_tenere (
     {
         redde SINE_INDICE;
     }
-    sp->texturae[liber].clavis    = clavis;
-    sp->texturae[liber].tenentes  = I;
+    sp->texturae[liber].clavis        = clavis;
+    sp->texturae[liber].tenentes      = I;
+    sp->texturae[liber].fons          = imago->pixela;
+    sp->texturae[liber].fontis_locus  = locus;
     si ((i32)liber >= sp->texturarum_summa)
     {
         sp->texturarum_summa = (i32)liber + I;
     }
     redde liber;
-}
-
-interior b32
-_octeti_aequales (
-    constans f32* a,
-    constans f32* b,
-             i32  numeri)
-{
-    redde memcmp(a, b, (memoriae_index)numeri * magnitudo(f32)) == 0;
-}
-
-/* CONIUNCTIO: vertex qui in statua pluries stat semel scribitur, ut
- * machina eum semel vertat. Triangula, ordo eorum et numeri omnes
- * manent, ergo pictura eadem est (octeti comparantur, non valores).
- * 'indices' bis indicum capit: primum statua ipsa, deinde eadem per
- * LOCA SOLA (vertex primus eiusdem loci, quaelibet uv): tabulae
- * umbrarum, quae uv non legit, multo pauciores vertices sufficiunt.
- * Redde numerum verticum scriptorum; ZEPHYRUM si memoria deest */
-interior i32
-_coniungere (
-             Piscina* piscina,
-     constans Statua* s,
-                 f32* vertices,
-                 i32* indices)
-{
-    memoriae_index  situlae = LXIV;
-               i32* prima;      /* per situlam: vertex + I */
-               i32* sequens;    /* catena eiusdem loci: vertex + I */
-               i32* nova;       /* per verticem statuae: novus + I */
-               i32  scripti = ZEPHYRUM;
-               i32  k;
-
-    dum (situlae < (memoriae_index)s->verticum * II)
-    {
-        situlae *= II;
-    }
-    prima = (i32*)piscina_conari_allocare(piscina,
-        situlae * magnitudo(i32));
-    sequens = (i32*)piscina_conari_allocare(piscina,
-        (memoriae_index)s->verticum * magnitudo(i32));
-    nova = (i32*)piscina_conari_allocare(piscina,
-        (memoriae_index)s->verticum * magnitudo(i32));
-    si (!prima || !sequens || !nova)
-    {
-        redde ZEPHYRUM;
-    }
-    memset(prima, ZEPHYRUM, situlae * magnitudo(i32));
-    memset(nova, ZEPHYRUM,
-        (memoriae_index)s->verticum * magnitudo(i32));
-    per (k = ZEPHYRUM; k < s->indicum; k++)
-    {
-                   i32  v            = s->indices[k];
-          constans f32* locus        = s->positiones + v * III;
-          constans f32* coordinatae  = s->coordinatae + v * II;
-        memoriae_index  situla;
-                   i32  numeri[III];
-                   i32  friatio;
-                   i32  caput;
-                   i32  j;
-
-        si (nova[v])
-        {
-            indices[k] = nova[v] - I;
-            perge;
-        }
-        memcpy(numeri, locus, magnitudo(numeri));
-        friatio  = numeri[ZEPHYRUM] * 0x9E3779B1u;
-        friatio  = (friatio ^ (friatio >> XV) ^ numeri[I])
-            * 0x85EBCA77u;
-        friatio  = (friatio ^ (friatio >> XIII) ^ numeri[II])
-            * 0xC2B2AE3Du;
-        friatio  ^= friatio >> XVI;
-        situla   = (memoriae_index)friatio & (situlae - I);
-        /* locus: situlae vicinae donec idem aut vacua */
-        dum (   prima[situla]
-             && !_octeti_aequales(vertices + (prima[situla] - I) * V,
-                    locus, III))
-        {
-            situla = (situla + I) & (situlae - I);
-        }
-        caput = prima[situla];
-        per (j = caput; j; j = sequens[j - I])
-        {
-            si (_octeti_aequales(vertices + (j - I) * V + III,
-                coordinatae, II))
-            {
-                frange;
-            }
-        }
-        si (!j)
-        {
-            memcpy(vertices + scripti * V, locus,
-                III * magnitudo(f32));
-            memcpy(vertices + scripti * V + III, coordinatae,
-                II * magnitudo(f32));
-            scripti++;
-            j                     = scripti;
-            sequens[scripti - I]  = ZEPHYRUM;
-            si (caput)
-            {
-                /* post caput: caput vertex loci primus manet */
-                sequens[scripti - I]  = sequens[caput - I];
-                sequens[caput - I]    = scripti;
-            }
-            alioquin
-            {
-                prima[situla] = scripti;
-            }
-        }
-        nova[v]     = j;
-        indices[k]  = j - I;
-    }
-    /* loca sola: caput catenae per verticem novum ('nova' iterum) */
-    per (k = ZEPHYRUM; (memoriae_index)k < situlae; k++)
-    {
-        i32 j;
-
-        per (j = prima[k]; j; j = sequens[j - I])
-        {
-            nova[j - I] = prima[k];
-        }
-    }
-    per (k = ZEPHYRUM; k < s->indicum; k++)
-    {
-        indices[s->indicum + k] = nova[indices[k]] - I;
-    }
-    redde scripti;
 }
 
 /* geometria statuae: inventa aut creata; SINE_INDICE si negata */
@@ -646,13 +523,11 @@ _geometriam_tenere (
       StatuaPictrix* sp,
     constans Statua* s)
 {
-            Clavis  clavis = _clavis_geometriae(s);
-    PiscinaNotatio  nota;
-               f32* vertices;
-               i32* indices;
-               s32  liber  = SINE_INDICE;
-               s32  k;
-               i32  verticum;
+            Clavis clavis = _clavis_geometriae(s);
+    PiscinaNotatio nota;
+      StatuaTextus textus;
+               s32 liber  = SINE_INDICE;
+               s32 k;
 
     per (k = ZEPHYRUM; k < STATUA_PICTRIX_STATUAE_MAXIMAE
         && k <= (s32)sp->geometriarum_summa; k++)
@@ -675,26 +550,24 @@ _geometriam_tenere (
     {
         redde SINE_INDICE;
     }
-    /* vertices intexti in memoria temporaria: machina eos copiat,
-     * deinde memoria redditur (aliter quaeque statua parata piscinam
-     * pictricis in perpetuum auget) */
-    nota     = piscina_notare(sp->piscina);
-    vertices = (f32*)piscina_allocare_ordinatum(sp->piscina,
-        (memoriae_index)s->verticum * VERTEX_OCTETI, VIII);
-    indices = (i32*)piscina_allocare_ordinatum(sp->piscina,
-        (memoriae_index)s->indicum * II * magnitudo(i32), VIII);
-    verticum = vertices && indices
-        ? _coniungere(sp->piscina, s, vertices, indices) : ZEPHYRUM;
-    si (verticum == ZEPHYRUM)
+    /* textus ab operario factus, aut hic in memoria temporaria:
+     * machina eum copiat, deinde memoria redditur (aliter quaeque
+     * statua parata piscinam pictricis in perpetuum auget) */
+    nota = piscina_notare(sp->piscina);
+    si (s->textus)
+    {
+        textus = *s->textus;
+    }
+    alioquin si (!statua_textum_struere(s, sp->piscina, &textus))
     {
         piscina_reficere(sp->piscina, nota);
         redde SINE_INDICE;
     }
     sp->geometriae[liber].vertices = pictrix_copiam_creare(sp->pictrix,
-        "statua: vertices", PICTRIX_COPIA_VERTICUM, vertices,
-        verticum * VERTEX_OCTETI, FALSUM);
+        "statua: vertices", PICTRIX_COPIA_VERTICUM, textus.vertices,
+        textus.verticum * VERTEX_OCTETI, FALSUM);
     sp->geometriae[liber].indices = pictrix_copiam_creare(sp->pictrix,
-        "statua: indices", PICTRIX_COPIA_INDICUM, indices,
+        "statua: indices", PICTRIX_COPIA_INDICUM, textus.indices,
         s->indicum * II * (i32)magnitudo(i32), FALSUM);
     sp->geometriae[liber].umbrarum = s->indicum;
     piscina_reficere(sp->piscina, nota);
@@ -1487,7 +1360,7 @@ _texturas_tenere (
             }
         }
         in->texturae[k] = _texturam_tenere(sp, &statua->texturae[k],
-            tabula);
+            tabula, (s32)(in - sp->inscriptiones));
         bene = in->texturae[k] >= ZEPHYRUM;
     }
     redde bene;
@@ -1636,6 +1509,113 @@ statua_pictrix_parare (
     redde VERUM;
 }
 
+/* geometria propria statuae cuius loca mutantur: vertices ordine suo,
+ * indices bis (secundi umbris, ut in _geometriam_tenere) */
+interior s32
+_geometriam_mutabilem (
+      StatuaPictrix* sp,
+    constans Statua* s)
+{
+    PiscinaNotatio  nota = piscina_notare(sp->piscina);
+         Geometria* g;
+               i32* indices;
+               s32  k = ZEPHYRUM;
+
+    dum (   k < STATUA_PICTRIX_STATUAE_MAXIMAE
+         && sp->geometriae[k].tenentes > ZEPHYRUM)
+    {
+        k++;
+    }
+    indices = (i32*)piscina_allocare_ordinatum(sp->piscina,
+        (memoriae_index)s->indicum * II * magnitudo(i32), VIII);
+    si (k == STATUA_PICTRIX_STATUAE_MAXIMAE || !indices)
+    {
+        piscina_reficere(sp->piscina, nota);
+        redde SINE_INDICE;
+    }
+    memcpy(indices, s->indices, (memoriae_index)s->indicum
+        * magnitudo(i32));
+    memcpy(indices + s->indicum, s->indices, (memoriae_index)s->indicum
+        * magnitudo(i32));
+    g = &sp->geometriae[k];
+    memset(g, ZEPHYRUM, magnitudo(*g));
+    g->vertices = pictrix_copiam_creare(sp->pictrix,
+        "statua: vertices mutabiles", PICTRIX_COPIA_VERTICUM, NIHIL,
+        s->verticum * VERTEX_OCTETI, VERUM);
+    g->indices = pictrix_copiam_creare(sp->pictrix, "statua: indices",
+        PICTRIX_COPIA_INDICUM, indices, s->indicum * II
+        * (i32)magnitudo(i32), FALSUM);
+    piscina_reficere(sp->piscina, nota);
+    si (g->vertices.ansa == ZEPHYRUM || g->indices.ansa == ZEPHYRUM)
+    {
+        pictrix_copiam_solvere(sp->pictrix, g->vertices);
+        pictrix_copiam_solvere(sp->pictrix, g->indices);
+        memset(g, ZEPHYRUM, magnitudo(*g));
+        redde SINE_INDICE;
+    }
+    g->umbrarum   = s->indicum;
+    g->mutabilis  = VERUM;
+    g->tenentes   = I;
+    si ((i32)k >= sp->geometriarum_summa)
+    {
+        sp->geometriarum_summa = (i32)k + I;
+    }
+    redde k;
+}
+
+b32
+statua_pictrix_renovare (
+      StatuaPictrix* sp,
+    constans Statua* statua)
+{
+        Inscriptio* in;
+    PiscinaNotatio  nota;
+               f32* vertices;
+               s32  g;
+               i32  k;
+               b32  bene;
+
+    si (   !statua || statua->verticum == ZEPHYRUM
+        || statua->indicum == ZEPHYRUM
+        || !statua_pictrix_parare(sp, statua))
+    {
+        redde FALSUM;
+    }
+    in    = &sp->inscriptiones[_inscriptionem_quaerere(sp, statua)];
+    g     = in->geometria;
+    nota  = piscina_notare(sp->piscina);
+    vertices  = (f32*)piscina_allocare_ordinatum(sp->piscina,
+        (memoriae_index)statua->verticum * VERTEX_OCTETI, VIII);
+    si (!vertices)
+    {
+        piscina_reficere(sp->piscina, nota);
+        redde FALSUM;
+    }
+    per (k = ZEPHYRUM; k < statua->verticum; k++)
+    {
+        memcpy(vertices + k * V, statua->positiones + k * III, III
+            * magnitudo(f32));
+        memcpy(vertices + k * V + III, statua->coordinatae + k * II, II
+            * magnitudo(f32));
+    }
+    si (!sp->geometriae[g].mutabilis)
+    {
+        g = _geometriam_mutabilem(sp, statua);
+    }
+    bene = g >= ZEPHYRUM && pictrix_copiam_renovare(sp->pictrix,
+        sp->geometriae[g].vertices, vertices, statua->verticum
+        * VERTEX_OCTETI);
+    piscina_reficere(sp->piscina, nota);
+    si (g != in->geometria)
+    {
+        /* nova vacua numquam pingitur */
+        _geometriam_dimittere(sp, bene ? in->geometria : g);
+        in->geometria = bene ? g : in->geometria;
+    }
+    in->sphaeratae = FALSUM;
+    redde bene;
+}
+
 vacuum
 statua_pictrix_dimittere (
       StatuaPictrix* sp,
@@ -1658,7 +1638,14 @@ statua_pictrix_dimittere (
     _geometriam_dimittere(sp, in->geometria);
     per (k = ZEPHYRUM; k < in->texturarum; k++)
     {
-        _texturam_dimittere(sp, in->texturae[k]);
+        s32 t = in->texturae[k];
+
+        si (   t >= ZEPHYRUM && sp->texturae[t].fons
+            && sp->texturae[t].fontis_locus == locus)
+        {
+            sp->texturae[t].fons = NIHIL;   /* pixela mori possunt */
+        }
+        _texturam_dimittere(sp, t);
     }
     /* quod allocatum est loco manet: paratio proxima eo utitur */
     _inscriptionem_solvere(sp, locus);
@@ -1984,6 +1971,10 @@ _pictionem_componere (
         si (materia->emissiva)
         {
             propria->varia[1] = 1.0f;
+        }
+        alioquin si (materia->translucida)
+        {
+            propria->varia[1] = 0.25f;
         }
         propria->involutio[0] = materia->repetit_s ? 1.0f : 0.0f;
         propria->involutio[1] = materia->repetit_t ? 1.0f : 0.0f;

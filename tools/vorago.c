@@ -1471,7 +1471,8 @@ _quadra_restant (
     constans Optiones* o)
 {
     cursus->quadra++;
-    redde o->quadra == ZEPHYRUM || cursus->quadra < o->quadra;
+    redde (o->quadra == ZEPHYRUM || cursus->quadra < o->quadra)
+        && !proscaenium_machina_amissa(&cursus->fenestra.pro);
 }
 
 /* quadrum quodque gradus unus; nihil exspectatur */
@@ -1691,6 +1692,12 @@ _ludere (
         constitutio_destruere(cursus->tempora.tabula);
     }
     (vacuum)proscaenium_claudere(&cursus->fenestra.pro);
+    /* tempora optima cum victoria servata sunt; ludus medius perit */
+    si (proscaenium_amissionem_nuntiare(&cursus->fenestra.pro,
+        "Vorago", PROSCAENIUM_SERVATA_NULLA))
+    {
+        redde I;
+    }
     redde cursus->fractum ? I : ZEPHYRUM;
 }
 

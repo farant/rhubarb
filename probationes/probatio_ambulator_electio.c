@@ -163,6 +163,57 @@ _sectio_vetus (
         == AMBULATOR_ELECTIO_INTRAT);
 }
 
+/* servata ante figuras nostras ("fox") et ex tempore quo ambae in
+ * indice erant ("vulpes"): eadem figura nostra, cetera intacta */
+interior vacuum
+_sectio_successio (
+    CredoContextus* c)
+{
+    hic_manens constans character* constans PARES[III][II] = {
+        { "fox", "vulpes" }, { "raccoon", "procyon" },
+        { "mushroom", "fungus" }
+    };
+     PossessionesConspectus  visum;
+               Possessiones  p;
+        LudusServatusStatus  status;
+       PossessionesServatae* s;
+                        i32  k;
+                        i32  j;
+
+    per (k = ZEPHYRUM; k < III; k++)
+    {
+        constans PersonaLudi* q = persona_ludi(personam_ludi_invenire(
+            PARES[k][ZEPHYRUM]));
+
+        CREDO_NON_NIHIL(q);
+        CREDO_NON_NIHIL(strstr(q->statua, "-remade"));
+        per (j = ZEPHYRUM; j < II; j++)
+        {
+            (vacuum)_vetus_scribere(c);
+            s = possessiones_aperire(PRIMA, c->piscina, &p, &status);
+            CREDO_NON_NIHIL(s);
+            possessiones_nominare(&p, PARES[k][j], "Hazel");
+            p.locus.notus  = VERUM;
+            p.locus.x      = 12345;
+            p.locus.z      = -678;
+            CREDO_VERUM(possessiones_servare(s, &p, M));
+            possessiones_claudere(s);
+            CREDO_VERUM(ambulator_electio_aperire(&E, PRIMA, NIHIL));
+            CREDO_VERUM(_agere(ELECTIO_ACTIO_ELIGERE)
+                == AMBULATOR_ELECTIO_INTRAT);
+            possessiones_inspicere(PRIMA, &visum);
+            CREDO_VERUM(persona_ludi(personam_ludi_invenire(
+                visum.p.persona)) == q);
+            CREDO_VERUM(strcmp(visum.p.titulus, "Hazel") == ZEPHYRUM);
+            CREDO_AEQUALIS_S32(visum.p.peculium.nummi, CCXXXIV);
+            CREDO_AEQUALIS_S32(visum.p.peculium.res[PECULIUM_ASSECLA],
+                II);
+            CREDO_AEQUALIS_S32(visum.p.locus.x, 12345);
+            CREDO_AEQUALIS_S32(visum.p.locus.z, -678);
+        }
+    }
+}
+
 interior vacuum
 _sectio_seponere (
     CredoContextus* c)
@@ -262,6 +313,21 @@ _sectio_claves (
     CREDO_VERUM(filum_existit(PRIMA));
     CREDO_VERUM(ambulator_electio_curare(&E, l, C)
         == AMBULATOR_ELECTIO_MANET);
+
+    CREDO_GRADUS("G in indice hortum lapidum aperit, mundum non");
+    _clavem(l, ' ', FALSUM);
+    CREDO_VERUM(ambulator_electio_aperire(&E, PRIMA, NIHIL));
+    _clavem(l, 'g', VERUM);
+    CREDO_VERUM(ambulator_electio_curare(&E, l, C)
+        == AMBULATOR_ELECTIO_HORTUM_INTRAT);
+    CREDO_VERUM(strcmp(E.via, PRIMA) == ZEPHYRUM);
+
+    CREDO_GRADUS("persona nova hortum nondum habet");
+    _clavem(l, 'g', FALSUM);
+    CREDO_VERUM(ambulator_electio_aperire(&E, PRIMA, NIHIL));
+    (vacuum)_agere(ELECTIO_ACTIO_DEORSUM);
+    CREDO_VERUM(_agere(ELECTIO_ACTIO_HORTUS)
+        == AMBULATOR_ELECTIO_MANET);
 }
 
 interior vacuum
@@ -304,6 +370,8 @@ _sectio_pictura (
 hic_manens constans CredoSectio SECTIONES[] = {
     { "creatio", _sectio_creatio, _locum_parare, NIHIL, NIHIL, NIHIL },
     { "vetus", _sectio_vetus, _locum_parare, NIHIL, NIHIL, NIHIL },
+    { "successio", _sectio_successio, _locum_parare, NIHIL, NIHIL,
+        NIHIL },
     { "seponere", _sectio_seponere, _locum_parare, NIHIL, NIHIL,
         NIHIL },
     { "claves", _sectio_claves, _locum_parare, NIHIL, NIHIL, NIHIL },

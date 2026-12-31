@@ -1,5 +1,6 @@
 #include "orbis_terrenum.h"
 #include "mathematica.h"
+#include "orbis_insulae_loca.h"
 
 /* unitates a ripa ubi solum subtile solum latum non mutat (ex toto
  * prope aquam, paulatim ultra) */
@@ -155,9 +156,11 @@ orbis_terrenum_parare (
     }
     alioquin
     {
-        o->insula  = NIHIL;
-        o->aqua    = aqua;
-        o->solum   = orbis_solum_computare(piscina, mundus, aqua);
+        o->insula   = NIHIL;
+        o->loca     = NIHIL;
+        o->locorum  = ZEPHYRUM;
+        o->aqua     = aqua;
+        o->solum    = orbis_solum_computare(piscina, mundus, aqua);
         /* lacus libram suam habent: libra per locum terreno et
          * pictori */
         libra       = orbis_libram_computare(piscina, aqua, o->solum);
@@ -238,6 +241,10 @@ orbis_terrenum_insulam_parare (
       OrbisMundus  meus;
       OrbisInsula* insula;
     OrbisTerrenum* o;
+        OrbisAqua* aqua;
+ OrbisInsulaLocus* loca;
+              s32  n;
+              s32  s;
 
     si (vitium)
     {
@@ -249,16 +256,40 @@ orbis_terrenum_insulam_parare (
     }
     meus         = *mundus;
     meus.campus  = NIHIL;
-    insula       = orbis_insulam_creare(piscina, &meus, latus);
+    insula       = orbis_insulam_ab_operariis_creare(piscina, &meus,
+        latus, -I);
     si (!insula)
     {
         redde NIHIL;
     }
+    loca = (OrbisInsulaLocus*)piscina_allocare(piscina,
+        magnitudo(OrbisInsulaLocus) * ORBIS_INSULAE_LOCA_MAXIMA * II);
+    si (!loca)
+    {
+        redde NIHIL;
+    }
     meus.campus = &insula->campus;
+    /* sinus montis: terra cavatur, deinde aqua denuo computatur */
+    aqua = orbis_aquam_computare(piscina, &meus, -latus / II,
+        -latus / II, latus);
+    si (!aqua)
+    {
+        redde NIHIL;
+    }
+    n = orbis_insulae_loca_circorum(insula, aqua, loca,
+        ORBIS_INSULAE_LOCA_MAXIMA);
+    orbis_insulae_circos_fodere(insula, loca, n);
     o = orbis_terrenum_parare(piscina, &meus, latus, regio, vitium);
     si (o)
     {
+        /* circi primi manent; schisti post eos */
+        n = orbis_insulae_loca_graniti(insula, o->aqua, loca, n,
+            ORBIS_INSULAE_LOCA_MAXIMA);
+        s = orbis_insulae_loca_schisti(insula, o->aqua, loca + n,
+            ORBIS_INSULAE_LOCA_MAXIMA);
         o->insula            = insula;
+        o->loca              = loca;
+        o->locorum           = n + s;
         regio->loca.pondera  = _loca_insulae;
         regio->loca.datum    = o;
     }

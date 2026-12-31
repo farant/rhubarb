@@ -63,6 +63,28 @@ _sectio_verum (
     CREDO_VERUM(ms == 250);
     CREDO_VERUM(horologium_ludi_nunc(&h) == _hora);
 
+    CREDO_GRADUS("sero expergefactum: serum non accumulatur");
+    {
+        s64 initium;
+        i32 k;
+
+        horologium_ludi_incipere(&h, ZEPHYRUM);
+        CREDO_VERUM(horologium_ludi_quadrum(&h, &ms));
+        initium = _hora;
+        per (k = ZEPHYRUM; k < C; k++)
+        {
+            /* platforma III ms sero redit */
+            _hora += horologium_ludi_mora(&h) + III;
+            CREDO_VERUM(horologium_ludi_quadrum(&h, &ms));
+        }
+        CREDO_VERUM(_hora - initium == C * XVI + III);
+
+        CREDO_GRADUS("mora una serum: ordo de novo, nihil recuperatur");
+        _hora += horologium_ludi_mora(&h) + XVI;
+        CREDO_VERUM(horologium_ludi_quadrum(&h, &ms));
+        CREDO_VERUM(horologium_ludi_mora(&h) == XVI);
+    }
+
     CREDO_GRADUS("sine secundis numquam finitur");
     _hora += 100000000;
     CREDO_FALSUM(horologium_ludi_finitum(&h));
@@ -229,12 +251,46 @@ _sectio_cauda (
     CREDO_VERUM(quadrorum_cauda_medium(&cauda) == 3.0);
 }
 
+interior vacuum
+_sectio_tarda (
+    CredoContextus* c)
+{
+    QuadrorumTardi tardi;
+               s64 nunc = 5000;
+
+    (vacuum)c;
+    memset(&tardi, ZEPHYRUM, magnitudo(tardi));
+    CREDO_GRADUS("ante moram nihil numeratur");
+    quadrorum_tardos_addere(&tardi, nunc);
+    quadrorum_tardos_addere(&tardi, nunc + 400);
+    nunc += QUADRORUM_TARDORUM_MORA;
+    quadrorum_tardos_addere(&tardi, nunc);
+    CREDO_AEQUALIS_I32(tardi.fines, III);
+    CREDO_AEQUALIS_I32(tardi.quadra, ZEPHYRUM);
+    CREDO_GRADUS("limites ipsi nondum tardi sunt");
+    nunc += QUADRUM_TARDUM;
+    quadrorum_tardos_addere(&tardi, nunc);
+    CREDO_AEQUALIS_I32(tardi.tarda, ZEPHYRUM);
+    nunc += QUADRUM_TARDUM + I;
+    quadrorum_tardos_addere(&tardi, nunc);
+    nunc += QUADRUM_HAERENS;
+    quadrorum_tardos_addere(&tardi, nunc);
+    nunc += QUADRUM_HAERENS + I;
+    quadrorum_tardos_addere(&tardi, nunc);
+    CREDO_AEQUALIS_I32(tardi.quadra, IV);
+    CREDO_AEQUALIS_I32(tardi.tarda, III);
+    CREDO_AEQUALIS_I32(tardi.haerentia, I);
+    CREDO_VERUM(tardi.ms_maximum == QUADRUM_HAERENS + I);
+    quadrorum_tardos_addere(NIHIL, nunc);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "verum", _sectio_verum, _horam_reponere, NIHIL, NIHIL, NIHIL },
     { "fixum", _sectio_fixum, _horam_reponere, NIHIL, NIHIL, NIHIL },
     { "fictum", _sectio_fictum, _horam_reponere, NIHIL, NIHIL, NIHIL },
     { "census", _sectio_census, _horam_reponere, NIHIL, NIHIL, NIHIL },
     { "cauda", _sectio_cauda, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "tarda", _sectio_tarda, NIHIL, NIHIL, NIHIL, NIHIL },
     { "gradus aequi", _sectio_gradus_aequi, NIHIL, NIHIL, NIHIL,
         NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }

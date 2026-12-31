@@ -79,7 +79,18 @@ ambulator_gigantes_constitutio_instituere (
     AmbulatorGigantesMores* mores,
           ConstitutioCausa* causa);
 
-/* planus, siccus, apertus, rupibus vicinis, sine castello */
+/* latus cellae nidorum gigantum: una sedes per cellam */
+#define AMBULATOR_GIGANTIS_CELLA  64.0f
+
+/* quot directiones rupem prope habeant, si locus gigantem fert (planus,
+ * siccus, apertus, sine castello); ZEPHYRUM: non fert */
+i32
+ambulator_gigantis_locum_aestimare (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z);
+
+/* locus gigantem fert, et cella eius licet (terrenum_sedes_licet) */
 b32
 ambulator_gigantis_locus_aptus (
     constans TerrenumRegio* regio,

@@ -23,6 +23,8 @@
 #define PICTURA_TUBERIS_VALOR    "pictura.tuber"
 /* terra infinita: tesserae pictae et herbosae in quamque partem */
 #define PICTURA_TUBERIS_RADIUS   III
+/* moles rupium simul in opere: quaeque memoriam suam tenet */
+#define PICTURA_TUBERIS_MOLES    I
 #define PICTURA_TUBERIS_GRAMEN   I
 
 nomen structura {

@@ -1,0 +1,11 @@
+<interrogationes unitas="heros_fungus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I build the mushroom traveller?
+    <responsum symbolum="heros_fungus heros_motus_vestiti_addere">Call heros_fungus with
+      an arena, then heros_motus_vestiti_addere on the result with
+      HEROIS_FUNGI_VESTIS, so that the hands clear the jacket. Cap and satchel
+      come off with heros_partes_celare.</responsum>
+  </interrogatio>
+
+</interrogationes>

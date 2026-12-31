@@ -11,6 +11,7 @@
 #include "opifices.h"
 #include "piscina.h"
 #include "stereometria.h"
+#include <math.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -311,10 +312,104 @@ _sectio_bita (
     CREDO_AEQUALIS_I32 (digestum, BITORUM_DIGESTUM);
 }
 
+/* dolium areae: vi pulsum (@distantia), aut lente a persona (0) */
+interior f32
+_dolium_pellere (
+    f32 distantia,
+    b32 iacet)
+{
+            Theatrum t;
+         IgnisDolium dolium = ignis_dolium_ordinarium(0.3f, 0.9f);
+     CorporaConvexum solidum;
+      CorporaMateria materia;
+        CorporaForma forma;
+        CorporaSitus situs = corpora_situs_identitas();
+    CorporaManubrium m;
+    CorporaManubrium persona;
+                 f32 x;
+                 f32 z;
+                 i32 k;
+
+    _aperire(&t);
+    CREDO_VERUM (ignis_dolium_struere(&dolium, &solidum, &materia));
+    forma          = corpora_forma_convexum(&solidum);
+    situs.positio  = _v(distantia, iacet ? 0.301f : 0.45f, 0.0f);
+    si (iacet)
+    {
+        situs.versio.x = 0.70710678f;
+        situs.versio.w = 0.70710678f;
+    }
+    m = corpora_addere(t.mundus, CORPORA_MOBILE, &situs);
+    CREDO_VERUM (corpora_formam_addere(t.mundus, m, &forma, NIHIL,
+        &materia) >= ZEPHYRUM);
+    per (k = ZEPHYRUM; k < CC; k++)
+    {
+        corpora_gradi(t.mundus, NIHIL);
+    }
+    situs  = corpora_situs(t.mundus, m);
+    x      = situs.positio.x;
+    z      = situs.positio.z;
+    si (distantia > 0.0f)
+    {
+        CorporaVis vis = corpora_vis_ordinaria(_v(0.0f, 0.45f, 0.0f),
+            3.2f, 420.0f);
+
+        vis.margo             = 0.25f;
+        vis.sursum            = 0.35f;
+        vis.celeritas_maxima  = 9.0f;
+        (vacuum)corpora_vim_effundere(t.mundus, &vis, NIHIL, ZEPHYRUM,
+            NIHIL, ZEPHYRUM);
+    }
+    alioquin
+    {
+        persona = _capsam(&t, CORPORA_DUCTUM, _v(-1.0f, 0.9f, 0.0f),
+            _v(0.25f, 0.8f, 0.25f));
+        per (k = ZEPHYRUM; k < XXX; k++)
+        {
+            corpora_velocitatem_ponere(t.mundus, persona, _v(k < XV
+                ? 4.0f : 0.0f, 0.0f, 0.0f), _v(0.0f, 0.0f, 0.0f));
+            corpora_gradi(t.mundus, NIHIL);
+        }
+    }
+    per (k = ZEPHYRUM; k < CD; k++)
+    {
+        corpora_gradi(t.mundus, NIHIL);
+    }
+    CREDO_VERUM (corpora_quiescit(t.mundus, m));
+    situs = corpora_situs(t.mundus, m);
+    piscina_destruere(t.piscina);
+    redde (f32)sqrt((f64)((situs.positio.x - x) * (situs.positio.x - x)
+        + (situs.positio.z - z) * (situs.positio.z - z)));
+}
+
+/* 'prius': dolium octo laterum, sine resistentia volutationis */
+interior vacuum
+_sectio_volvitur (
+    CredoContextus* contextus)
+{
+    f32 iacens_prope  = _dolium_pellere(2.8f, VERUM);
+    f32 iacens_longe  = _dolium_pellere(3.3f, VERUM);
+    f32 stans_prope   = _dolium_pellere(2.8f, FALSUM);
+    f32 stans_longe   = _dolium_pellere(3.3f, FALSUM);
+    f32 lente         = _dolium_pellere(0.0f, VERUM);
+
+    (vacuum)contextus;
+    imprimere("\n    iacens ad 2.8: 7.10 -> %.2f, ad 3.3: 3.80 -> %.2f"
+        "; stans 2.80 -> %.2f, 1.83 -> %.2f; lente pulsum %.2f\n",
+        (f64)iacens_prope, (f64)iacens_longe, (f64)stans_prope,
+        (f64)stans_longe, (f64)lente);
+    CREDO_VERUM (iacens_prope > 14.2f && iacens_prope < 22.0f);
+    CREDO_VERUM (iacens_longe > 7.6f);
+    CREDO_VERUM (stans_prope > 5.6f);
+    CREDO_VERUM (stans_longe > 3.6f);
+    CREDO_VERUM (lente > 0.5f && lente < 6.0f);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "mora", _sectio_mora, NIHIL, NIHIL, NIHIL, NIHIL },
     { "catena", _sectio_catena, NIHIL, NIHIL, NIHIL, NIHIL },
     { "murus", _sectio_murus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "volvitur", _sectio_volvitur, NIHIL, NIHIL, NIHIL, NIHIL },
     { "bita", _sectio_bita, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

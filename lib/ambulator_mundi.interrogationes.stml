@@ -1,0 +1,13 @@
+<interrogationes unitas="ambulator_mundi">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I change which island the walker starts on, or ask for the old one?
+    <responsum symbolum="AMBULATOR_MUNDUS_ORDINARIUS ambulator_mundus_petitus ambulator_mundus_datum ambulator_mundi_locus" via="include/ambulator_mundi.h">The
+      line AMBULATOR_MUNDUS_ORDINARIUS names the island used when no
+      option is given. The walker's option -insula 0 always picks the
+      old island and -insula 1 the new one. Each island keeps its own
+      place in the save; a world named by seed and size neither reads
+      nor writes a place.</responsum>
+  </interrogatio>
+
+</interrogationes>

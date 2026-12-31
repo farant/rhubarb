@@ -1,0 +1,26 @@
+<interrogationes unitas="sonus_phrasis">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make an animal call or a knock from numbers?
+    <responsum symbolum="sonus_phrasim_parare sonus_phrasi_syllabam_addere sonus_phrasi_ictum_addere sonus_ictui_modum_addere sonus_phrasim_reddere" via="probationes/probatio_sonus_phrasis.c">Prepare
+      a SonusPhrasis with sonus_phrasim_parare. Add tones with
+      sonus_phrasi_syllabam_addere and set their pitches in puncta, or knocks
+      with sonus_phrasi_ictum_addere and one sonus_ictui_modum_addere for each
+      pitch that rings. Then sonus_phrasim_reddere writes the samples.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I let two notes sound at once?
+    <responsum symbolum="sonus_phrasi_syllabam_addere">Add two syllables with the
+      same start time; overlapping syllables are summed. Keep the sum of their
+      vis at 1 or below, because the result is clamped to -1 to 1.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what is the difference between sonitus and sonus_phrasis?
+    <responsum symbolum="SonusPhrasis">sonitus makes one short effect from twenty
+      parameters, good for games in the old style. sonus_phrasis makes a series
+      of syllables with chosen pitches and overtones, good for voices of
+      creatures and for struck things.</responsum>
+  </interrogatio>
+</interrogationes>

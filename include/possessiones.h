@@ -26,10 +26,12 @@
 /* <aedilis corpus="lib/possessiones.c"/> */
 
 #include "artes.h"
+#include "eruditio.h"
 #include "latina.h"
 #include "ludus_servatus.h"
 #include "peculium.h"
 #include "piscina.h"
+#include "stelae_notae.h"
 
 #define POSSESSIONES_PERSONA_MENSURA  XLVIII  /* cum fine */
 #define POSSESSIONES_TITULUS_MENSURA  XXXII
@@ -40,15 +42,17 @@
  * I: arcus (possessiones.arcus); II: persona et titulus; III: ictus
  * (ramo solo, ante iunctionem); IV: locus; V: ictus
  * (possessiones.ictus) iuncti: plagula IV sine ictu esse potest; VI:
- * tempus */
-#define POSSESSIONES_GRADUS  VI
+ * tempus; VII: eruditio; VIII: lapides scripti mundi
+ * (possessiones.stelae); IX: locus in insula nova
+ * (possessiones.locus_insulae) */
+#define POSSESSIONES_GRADUS  IX
 
 /* ubi lusor in mundo ultimum stetit. Centesimae et gradus integri: idem
  * locus eandem lineam dat */
 nomen structura {
     s32 notus;       /* ZEPHYRUM: nullus, cetera nihil valent */
     s32 terrenum;    /* semen mundi */
-    s32 orbis;       /* latus insulae */
+    s32 orbis;       /* latus insulae (stelae_orbis_clavis) */
     s32 x;           /* centesimae */
     s32 z;
     s32 gyrus;       /* oculi, gradus 0..359 */
@@ -77,6 +81,10 @@ nomen structura {
                             * vacuum licet */
     PossessionesLocus locus;
    PossessionesTempus tempus;
+             Eruditio eruditio;    /* litterae et verba linguarum */
+          StelaeNotae stelae;      /* quae littera in quo lapide */
+    PossessionesLocus locus_insulae;   /* in insula nova; locus: in
+                            * vetere (ambulator_mundi.h) */
 } Possessiones;
 
 nomen structura PossessionesServatae PossessionesServatae;   /* opacum */

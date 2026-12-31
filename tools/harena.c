@@ -203,11 +203,13 @@ nomen structura {
     constans character* modi;          /* iactus */
     constans character* qualitas;      /* pictura_qualitas.h */
                    i32  charta;        /* graphica; 0: ordinaria */
-                   i32  artes;         /* vexilla; 0: nullae */
-                   i32  arcus;         /* idem, arcus */
-                   b32  cum_arcu;      /* arcus in manu */
-                   i32  ictus;         /* idem, ictuum */
-                   i32  pagina;        /* tabellae artium patentis */
+                   i32  pannus;        /* 0: laxa nisi -fixus; I laxa;
+                                        * II rigida */
+                   i32 artes;         /* vexilla; 0: nullae */
+                   i32 arcus;         /* idem, arcus */
+                   b32 cum_arcu;      /* arcus in manu */
+                   i32 ictus;         /* idem, ictuum */
+                   i32 pagina;        /* tabellae artium patentis */
 } Optiones;
 
 nomen structura {
@@ -331,9 +333,10 @@ _usus (vacuum)
     fprintf(stderr,
         "              [-gigas [-duo]] [-truces 1..3 [-duo]]"
         " [-insidiae]\n"
+        "              [-pannus 0|1: stiff or loose jackets; loose unless"
+        " -fixus]\n"
         "       harena -rogare WORDS\n"
-        "characters: fox rabbit golem raccoon giraffe mushroom"
-        " aviator\n");
+        "characters: fox rabbit golem raccoon giraffe mushroom aviator\n");
     redde II;
 }
 
@@ -407,6 +410,11 @@ _numerus_optionis (
     {
         o->quadra = (i32)a;
         redde a > ZEPHYRUM;
+    }
+    si (strcmp(titulus, "-pannus") == ZEPHYRUM)
+    {
+        o->pannus = a ? I : II;
+        redde a == ZEPHYRUM || a == I;
     }
     si (strcmp(titulus, "-charta") == ZEPHYRUM)
     {
@@ -751,6 +759,21 @@ _artes_inscribere (
     _iussum_inscribere(cursus, linea);
 }
 
+/* plagula nova iuxta perficitur, deinde nominatur: interitus in medio
+ * veterem integram relinquit */
+interior b32
+_plagulam_substituere (
+    constans character* via,
+    constans character* textus,
+               Piscina* piscina)
+{
+    character nova[C];
+
+    sprintf(nova, "%.80s.nova", via);
+    redde filum_scribere(nova, chorda_ex_literis(textus, piscina))
+        && filum_movere(nova, via);
+}
+
 interior vacuum
 _artes_servare (
     Cursus* cursus)
@@ -766,12 +789,9 @@ _artes_servare (
     artes_scribere(&cursus->artes, linea);
     artes_arcum_scribere(&cursus->artes, arcus);
     artes_ictus_scribere(&cursus->artes, ictus);
-    si (   !filum_scribere(ARTIUM_VIA, chorda_ex_literis(linea,
-        cursus->piscina))
-        || !filum_scribere(ARCUS_VIA, chorda_ex_literis(arcus,
-        cursus->piscina))
-        || !filum_scribere(ICTUS_VIA, chorda_ex_literis(ictus,
-        cursus->piscina)))
+    si (   !_plagulam_substituere(ARTIUM_VIA, linea, cursus->piscina)
+        || !_plagulam_substituere(ARCUS_VIA, arcus, cursus->piscina)
+        || !_plagulam_substituere(ICTUS_VIA, ictus, cursus->piscina))
     {
         fprintf(stderr, "harena: cannot write %s\n", ARTIUM_VIA);
         cursus->artes_manent = FALSUM;
@@ -3141,7 +3161,8 @@ _ansa_fixa (
         quadrorum_caudam_addere(&cursus->cauda,
             (s64)fenestra_tempus_ms());
         cursus->quadra++;
-        si (o->quadra > ZEPHYRUM && cursus->quadra >= o->quadra)
+        si (   (o->quadra > ZEPHYRUM && cursus->quadra >= o->quadra)
+            || proscaenium_machina_amissa(&cursus->fenestra.pro))
         {
             frange;
         }
@@ -3194,7 +3215,8 @@ _ansa_vera (
         _pingere(cursus, stat ? 1.0f : gradus_aequi_pars(&aequi));
         rogationes_curare(&cursus->rogationes);
         cursus->quadra++;
-        si (o->quadra > ZEPHYRUM && cursus->quadra >= o->quadra)
+        si (   (o->quadra > ZEPHYRUM && cursus->quadra >= o->quadra)
+            || proscaenium_machina_amissa(&cursus->fenestra.pro))
         {
             frange;
         }
@@ -3296,6 +3318,11 @@ _ludere (
         cursus->fractum = VERUM;
     }
     cursus->pictura            = apparatus.pictura;
+    si (   cursus->pictura
+        && (o->pannus == I || (!o->pannus && !o->fixus)))
+    {
+        harena_picturam_vestire(cursus->pictura);
+    }
     cursus->gigantis_pictura   = apparatus.gigantis;
     cursus->descensus_pictura  = apparatus.descensus;
     si (cursus->in_insidiis)
@@ -3417,7 +3444,14 @@ _ludere (
         imprimere("harena: lusores II vita %d\n",
             cursus->pugna.athletae[I].vita);
     }
+    harena_picturam_exuere(cursus->pictura, cursus->fenestra.pro.sp);
     (vacuum)proscaenium_claudere(&cursus->fenestra.pro);
+    /* artes in mutatione ipsa servatae sunt; descensus non servatur */
+    si (proscaenium_amissionem_nuntiare(&cursus->fenestra.pro,
+        "Harena", PROSCAENIUM_SERVATA_NULLA))
+    {
+        redde I;
+    }
     redde cursus->fractum ? I : ZEPHYRUM;
 }
 

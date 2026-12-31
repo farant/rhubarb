@@ -11,11 +11,35 @@
   </interrogatio>
 
   <interrogatio genus="quomodo">
+    <quaestio! (>how do I keep builds from disturbing a timing run?
+    <responsum symbolum="ordo_vivas_legere" via="tools/ordo.sh">Mark the
+      timing run: tools/ordo.sh -mensura COMMAND. It counts as heavy and
+      -quis shows MENSURA. Before a build outside the queue call
+      tools/ordo.sh -quies: it returns at once unless a marked run is
+      running, and then waits for it, 600 seconds at most (or -quies S).
+      It always exits 0, so tools/ordo.sh -quies &amp;&amp; BUILD goes
+      on.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
     <quaestio! (>how does the test queue decide what is heavy?
     <responsum symbolum="ordo_pondus_derivare">Only a known test runner
       with suite names that touch 1 to 20 suites is light. Everything
       else is heavy and runs alone. Say -levis or -gravis before the
       command to override. Machine load is never measured.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why is the test queue waiting although nothing runs?
+    <responsum symbolum="ordo_ludus_tenet" via="tools/ordo.sh">If the queue
+      watches for open games (Windows, off unless somebody switched it
+      on), no new job starts while one of our games has a visible window
+      that was in front during the last 15 minutes. tools/ordo.sh -quis
+      names the program and says since when. Switch it on for everybody
+      with touch ~/.rhubarb/ordo/ludus.observa, off by removing that
+      file; ORDO_LUDUS=1 or 0 in front of the command decides for one
+      job. Running jobs are never stopped, and hidden test windows do
+      not count.</responsum>
   </interrogatio>
 
 </interrogationes>

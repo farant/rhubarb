@@ -9,6 +9,7 @@
 #define TRANSITUS_INTUS  0.35f     /* a limine foras: corpus portae fundum
                                    * ad 0 tangit, hic iam nigro proximum */
 #define TRANSITUS_LATUS  1.3f      /* inter postes */
+#define PUNCTA_QUADRI    VIII      /* cellae examinandae per quadrum */
 
 b32
 ambulator_antra_incipere (
@@ -125,6 +126,43 @@ ambulator_antra_omnia (
     (vacuum)_colligere(a);
 }
 
+/* idem per gradus: cella pars parva quadro quoque examinatur, ne unum
+ * quadrum totam ferat. Responsum idem est ac _cellam_curare */
+interior vacuum
+_cellam_gradui (
+            AmbulatorAntra* a,
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z)
+{
+    s32 c_x;
+    s32 c_z;
+
+    si (!antra_cellam_petere(&a->antra, x, z, &c_x, &c_z))
+    {
+        a->quaeritur = FALSUM;
+        redde;
+    }
+    regio = castella_loca_cellae(a->sedes, regio, ANTRUM_CELLA, c_x,
+        c_z);
+    si (!regio)
+    {
+        redde;               /* castellum unum lectum est: satis */
+    }
+    si (   !a->quaeritur || a->quaestio.cella_x != c_x
+        || a->quaestio.cella_z != c_z)
+    {
+        antrum_quaestionem_incipere(&a->quaestio, a->antra.semen,
+            a->antra.pars, c_x, c_z);
+        a->quaeritur = VERUM;
+    }
+    si (antrum_quaestionem_gradui(&a->quaestio, regio, PUNCTA_QUADRI))
+    {
+        (vacuum)antra_responsum_ponere(&a->antra, &a->quaestio);
+        a->quaeritur = FALSUM;
+    }
+}
+
 b32
 ambulator_antra_curare (
             AmbulatorAntra* a,
@@ -136,7 +174,7 @@ ambulator_antra_curare (
     {
         redde FALSUM;
     }
-    _cellam_curare(a, regio, x, z);
+    _cellam_gradui(a, regio, x, z);
     redde _colligere(a);
 }
 

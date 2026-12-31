@@ -54,6 +54,9 @@ nomen structura {
                     s64 initium;       /* verum, ms creationis */
                     s64 ludi_initium;  /* tempus ludi eo momento */
                     s64 prius;         /* quadri ultimi */
+                    s64 debitum;       /* quadri proximi: ordo morarum
+                                        * manet etsi platforma sero
+                                        * expergefacit */
                     s64 finis;         /* 0: sine fine */
 } HorologiumLudi;
 
@@ -104,7 +107,10 @@ horologium_ludi_mora (
     constans HorologiumLudi* h);
 
 /* Quadrum incipit? VERUM: @transacta = ms ludi ab ultimo, et
- * horologium promotum est. FALSUM (nihil mutatum) si nondum tempus */
+ * horologium promotum est. FALSUM (nihil mutatum) si nondum tempus.
+ * Quadrum minus quam mora una serum proximum tanto propius habet:
+ * numerus quadrorum per secundam manet. Mora una aut amplius serum:
+ * ordo de novo incipit, nihil recuperatur */
 b32
 horologium_ludi_quadrum (
     HorologiumLudi* h,
@@ -189,5 +195,28 @@ quadrorum_caudam_addere (
 f64
 quadrorum_cauda_medium (
     constans QuadrorumCauda* cauda);
+
+/* TARDA: quot quadra homo haerentia sentit, intervallis inter fines
+ * quadrorum. Quae ante QUADRORUM_TARDORUM_MORA ms a fine primo cadunt
+ * non numerantur (mundus adhuc struitur). Nullata: vacua */
+#define QUADRORUM_TARDORUM_MORA  20000
+#define QUADRUM_TARDUM           25      /* ms */
+#define QUADRUM_HAERENS          50
+
+nomen structura {
+    s64 initium;
+    s64 prius;
+    s64 ms_maximum;
+    i32 fines;                        /* omnes, etiam ante moram */
+    i32 quadra;                       /* post moram */
+    i32 tarda;                        /* supra QUADRUM_TARDUM */
+    i32 haerentia;                    /* supra QUADRUM_HAERENS */
+} QuadrorumTardi;
+
+/* quadrum unum finitum esse @nunc (ms) */
+vacuum
+quadrorum_tardos_addere (
+    QuadrorumTardi* tardi,
+               s64  nunc);
 
 #endif /* HOROLOGIUM_LUDI_H */

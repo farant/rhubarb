@@ -11,6 +11,10 @@
  * rectus utroque fine planus est: ordo impar a dimidio lapide incipit
  * et in dimidium desinit.
  *
+ * PORTA ROTUNDA (arcus, muri_arcus.h): cunei et lapides ad eos secti
+ * suam quisque formam solidam habent; clave aut pede amisso cadunt.
+ * Fines muri tum recti sunt: lapis primus ordinis imparis longior.
+ *
  * CERTITUDO: loci lapidum hic sine <math.h> (praeter radicem) fiunt;
  * ordines et sustentatio ex muri.h veniunt.
  *
@@ -56,6 +60,8 @@ nomen structura {
                  i32 pinnae;        /* ordines insuper */
                  f32 porta;         /* latitudo tota; 0: nulla */
                  i32 portae_ordines;
+                 b32 arcus;         /* porta muri recti rotunda:
+                                     * cunei super portae_ordines */
                  b32 fenestrae;     /* turris */
                  b32 fasciae;
     VoragoLapisGenus lapis;
