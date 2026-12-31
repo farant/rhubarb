@@ -150,8 +150,8 @@ _gradi (
     MundusLusor* u = &l->lusor;
             f32  dx;
             f32  dz;
-            f32  sx;
-            f32  sz;
+            f32  s_x;
+            f32  s_z;
 
     /* bases baculi ex lusore ipso */
     u->manus_dextrorsum  = 1.0f;
@@ -159,9 +159,9 @@ _gradi (
     (vacuum)mundus_lusor_intentum(u, &dx, &dz);
     u->manus_dextrorsum  = 0.0f;
     u->manus_sursum      = 1.0f;
-    (vacuum)mundus_lusor_intentum(u, &sx, &sz);
+    (vacuum)mundus_lusor_intentum(u, &s_x, &s_z);
     u->manus_dextrorsum  = x * dx + z * dz;
-    u->manus_sursum      = x * sx + z * sz;
+    u->manus_sursum      = x * s_x + z * s_z;
     si (bulla && !u->saltus_manus)
     {
         u->corpus.salire_vult = VERUM;

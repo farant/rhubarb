@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2599 questions in 728 units · quomodo 1474 · cur 352 · quid 359 · possumne 413 · quando 1</p>
+<p class="nota">2602 questions in 731 units · quomodo 1478 · cur 352 · quid 359 · possumne 413</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -56,6 +56,7 @@
 <li><a href="#ambulator_puteus">ambulator_puteus</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_scansio">ambulator_scansio</a> <span class="nota">3</span></li>
 <li><a href="#ambulator_sedes">ambulator_sedes</a> <span class="nota">1</span></li>
+<li><a href="#ambulator_signatura">ambulator_signatura</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_vicani">ambulator_vicani</a> <span class="nota">2</span></li>
 <li><a href="#ambulator_visor">ambulator_visor</a> <span class="nota">2</span></li>
 <li><a href="#ambulator_visor_pictura">ambulator_visor_pictura</a> <span class="nota">1</span></li>
@@ -526,6 +527,7 @@
 <li><a href="#plist">plist</a> <span class="nota">3</span></li>
 <li><a href="#polynomium">polynomium</a> <span class="nota">11</span></li>
 <li><a href="#portae">portae</a> <span class="nota">2</span></li>
+<li><a href="#possessiones_discrimen">possessiones_discrimen</a> <span class="nota">1</span></li>
 <li><a href="#praeconium">praeconium</a> <span class="nota">6</span></li>
 <li><a href="#praeconium_cantus">praeconium_cantus</a> <span class="nota">2</span></li>
 <li><a href="#praeda">praeda</a> <span class="nota">1</span></li>
@@ -604,6 +606,7 @@
 <li><a href="#servitium">servitium</a> <span class="nota">2</span></li>
 <li><a href="#sigillum">sigillum</a> <span class="nota">7</span></li>
 <li><a href="#sigillum_instrumentum">sigillum_instrumentum</a> <span class="nota">3</span></li>
+<li><a href="#signatura">signatura</a> <span class="nota">1</span></li>
 <li><a href="#signatura_aws">signatura_aws</a> <span class="nota">3</span></li>
 <li><a href="#silex">silex</a> <span class="nota">12</span></li>
 <li><a href="#similitudo">similitudo</a> <span class="nota">6</span></li>
@@ -1155,7 +1158,7 @@
 <h2 id="ambulator_scansio">ambulator_scansio</h2>
 <p class="nota"><a href="../include/ambulator_scansio.h"><code>include/ambulator_scansio.h</code></a> · <a href="../lib/ambulator_scansio.interrogationes.stml"><code>lib/ambulator_scansio.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
-<li id="ambulator_scansio-1"><span class="status">quando</span>when does the player grab a wall in the walker?
+<li id="ambulator_scansio-1"><span class="status">quomodo</span>how does the player grab a wall in the walker?
 <div class="responsum">Only in the air and no longer rising, while the jump button is still held, the stick points at the wall, and a hold is above the shoulders. Walking, running, walking off an edge and short jumps never grab. After letting go the button must be pressed again. The walker needs the option -scansio 1.<br><span class="nota">symbolum <code>ambulator_scansionem_curare</code></span></div></li>
 <li id="ambulator_scansio-2"><span class="status">possumne</span>must I mark the places that can be climbed?
 <div class="responsum">No. The pictured triangles round the player are copied and their edges are read as holds. Rock and ground can be held anywhere, buildings only at their edges. Plants and other works without a walking surface are left out.<br><span class="nota">symbolum <code>ambulator_scansionem_curare</code></span></div></li>
@@ -1168,6 +1171,13 @@
 <ol class="quaestiones">
 <li id="ambulator_sedes-1"><span class="status">quomodo</span>how do I change how many castles, camps and caves the new island has?
 <div class="responsum">Change the smallest distances in ambulator_sedes_mores_ordinarii: one number for each kind, in world units. The best sites are taken first, then every other site far enough from those already taken, so all regions keep some. Places listed there as held are always kept, and the spots reserved for granite and schist shapes stay free. The old island is not touched.<br><span class="nota">symbolum <code>ambulator_sedes_mores_ordinarii</code> <code>ambulator_sedes_parare</code> <code>AmbulatorSedesMores</code> · via <a href="../include/ambulator_sedes.h"><code>include/ambulator_sedes.h</code></a></span></div></li>
+</ol>
+
+<h2 id="ambulator_signatura">ambulator_signatura</h2>
+<p class="nota"><a href="../include/ambulator_signatura.h"><code>include/ambulator_signatura.h</code></a> · <a href="../lib/ambulator_signatura.interrogationes.stml"><code>lib/ambulator_signatura.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="ambulator_signatura-1"><span class="status">quomodo</span>how do I compare two walker runs without looking at pictures?
+<div class="responsum">Run both with the same options plus -passus 0 -signatura FILE, then diff the files. Each line holds hashes for the player, the time of day, the creatures and the possessions, and a sum over every step so far. A running walker answers the same line to -rogare signatura. Dust, leaves, fireflies, sound, companions and camps are not covered.<br><span class="nota">symbolum <code>ambulator_signaturam_addere</code></span></div></li>
 </ol>
 
 <h2 id="ambulator_vicani">ambulator_vicani</h2>
@@ -6938,6 +6948,13 @@
 <div class="responsum">Put an STML comment in the shell runner, e.g. a line starting with # followed by &lt;porta titulus=&quot;credo&quot; tegit=&quot;tools/credo_*.py&quot;/&gt;; a gate a person runs by hand uses manu with a causa instead of titulus. The titulus must be a key of the PORTAE registry that names this same script. Optional attributes: tegit, currit, instrumentum, legit (path patterns or programs), genus (praeiudicium or the default probatio), gradus (fusio or the default commissio) and translatio=&quot;numquam&quot;. The vocabulary is closed: any other attribute or value is a refusal. Refusal returns NIHIL and lists EVERY cause, one line each as via:linea: ...; a registry key without an annotated runner is also refused. Only paths git knows are listed, so a new untracked runner is not seen.<br><span class="nota">symbolum <code>portae_declaratas_legere</code> <code>PortaDeclarata</code> <code>PortaeRecusatio</code> · via <a href="../include/portae.h"><code>include/portae.h</code></a></span></div></li>
 </ol>
 
+<h2 id="possessiones_discrimen">possessiones_discrimen</h2>
+<p class="nota"><a href="../include/possessiones_discrimen.h"><code>include/possessiones_discrimen.h</code></a> · <a href="../lib/possessiones_discrimen.interrogationes.stml"><code>lib/possessiones_discrimen.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="possessiones_discrimen-1"><span class="status">quomodo</span>how do I see what differs between two saved characters?
+<div class="responsum">Run bin/servata_conferre A.volumen B.volumen. It prints every value that differs, as name, value in A, value in B, and only reads the files. Exit code 0 means the same, 1 different, 2 unreadable. In code, call possessiones_discernere on two loaded structs.<br><span class="nota">symbolum <code>possessiones_discernere</code></span></div></li>
+</ol>
+
 <h2 id="praeconium">praeconium</h2>
 <p class="nota"><a href="../include/praeconium.h"><code>include/praeconium.h</code></a> · <a href="../lib/praeconium.interrogationes.stml"><code>lib/praeconium.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -7828,6 +7845,13 @@
 <div class="responsum">The other files are still hashed and printed; the bad one gets a line 'sigillum: PATH: reason' in the nuntius (message) chorda, and the return is SIGILLUM_INSTRUMENTUM_NON (1), like shasum. A path that contains a backslash or a newline is refused the same way, because shasum writes such paths differently and the line would be ambiguous. An unknown flag (anything starting with '-' that is not -256, -1, -5 or -nudum, before the first file) returns SIGILLUM_INSTRUMENTUM_USUS (2) at once and writes neither output.<br><span class="nota">symbolum <code>sigillum_instrumentum_exsequi</code> <code>SIGILLUM_INSTRUMENTUM_NON</code> <code>SIGILLUM_INSTRUMENTUM_USUS</code> · via <a href="../lib/sigillum_instrumentum.c"><code>lib/sigillum_instrumentum.c</code></a></span></div></li>
 <li id="sigillum_instrumentum-3"><span class="status">quomodo</span>how do I test the tool without touching the disk?
 <div class="responsum">sigillum_instrumentum_exsequi(numerus, verba, fluxus, &amp;exitus, &amp;nuntius, piscina) takes the reading as a SigillumFluxus callback: given a path (NIHIL means standard input), the receiver function and its context, it hands the file over in pieces and returns FALSUM with a reason if it cannot read. Pass your own fluxus that serves bytes from memory. verba are the arguments after 'sigillum' (no program name). Both exitus and nuntius are built in the piscina and live as long as it does. Pieces exist because the real files can be hundreds of MB.<br><span class="nota">symbolum <code>sigillum_instrumentum_exsequi</code> <code>SigillumFluxus</code> <code>SigillumReceptor</code> · via <a href="../probationes/probatio_sigillum_instrumentum.c"><code>probationes/probatio_sigillum_instrumentum.c</code></a></span></div></li>
+</ol>
+
+<h2 id="signatura">signatura</h2>
+<p class="nota"><a href="../include/signatura.h"><code>include/signatura.h</code></a> · <a href="../lib/signatura.interrogationes.stml"><code>lib/signatura.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="signatura-1"><span class="status">quomodo</span>how do I check that a refactor did not change how a game plays?
+<div class="responsum">Hash the game's state once per fixed step and compare two runs. Split the state into named parts (signatura_incipere); signatura_scribere prints one line with a hash for each part and a sum over all steps. The first line that differs tells you when, the part tells you what.<br><span class="nota">symbolum <code>signatura_addere</code></span></div></li>
 </ol>
 
 <h2 id="signatura_aws">signatura_aws</h2>
