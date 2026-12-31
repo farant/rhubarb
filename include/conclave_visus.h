@@ -28,7 +28,7 @@
  * limen (ianua ipsa) gressibile est: qui eo pervenit exit */
 MundusSolum*
 conclave_solum_struere (
-             Piscina* piscina,
+              Piscina* piscina,
     constans Conclave* c);
 
 /* @x, @y, @z: persona (pedes). Oculus OBLIQUUS conclave totum capit et

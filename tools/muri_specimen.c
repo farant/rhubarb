@@ -6,9 +6,17 @@
  *
  * Usus: muri_specimen [-o VIA] [-aetas N] [-gyrus G] [-inclinatio G]
  *                     [-propius F] [-clavis] [-planus]
+ *                     [-anguli] [-clivus N] [-tectum] [-clausa]
+ *                     [-murus N] [-nudus]
  *   -aetas N   ruina, 0 .. XVI
  *   -clavis    clavis portae tollitur: quod ea tenuit cadit
+ *   -anguli    lapides angulares, et fenestrae limine recto
+ *   -clivus N  humus ascendit N centesimas per unitatem (muri_pes.h)
  *   -planus    colores plani sine texturis
+ *   -tectum    tectum planum super domos
+ *   -clausa    domus quas nemo intrat (MuriStatuaClausura)
+ *   -murus N   murus N solus (0, 2 domus; I arcus viae)
+ *   -nudus     sine solo: triangula muri sola numerantur
  *
  * In Windows: ./tools/windows/instrumentum_struere.sh muri_specimen */
 /* <aedilis obiectum="build/fabrica/provenientia/muri_specimen.c"/> */
@@ -44,16 +52,45 @@ hic_manens constans MuriColores TOFUS = {
     { 0.68, 0.66, 0.46 }, { 0.38, 0.68 }, 0.40, 0.75, FALSUM
 };
 
+/* datum: f64, quantum per unitatem ascendat; undis lenibus */
 interior f64
 _humus (
     vacuum* datum,
        f64  x,
        f64  z)
 {
-    (vacuum)datum;
-    (vacuum)x;
-    (vacuum)z;
-    redde 0.0;
+    f64 k = datum ? *(constans f64*)datum : 0.0;
+
+    redde k * (0.9 * z + 0.43 * x + 0.9 * sin(x * 0.7) * cos(z * 0.5));
+}
+
+/* domus in clivo: summum aequum, porta ad humum suum */
+interior vacuum
+_in_clivum (
+    MuriConsilium* c,
+    MuriPraecepta* p,
+           vacuum* datum,
+              b32  porta)
+{
+    f64 x = c->vertices[ZEPHYRUM].x + c->vertices[I].x;
+    f64 z = c->vertices[ZEPHYRUM].z;
+    s32 gradus;
+
+    p->pes.sequitur  = VERUM;
+    p->pes.libratus  = VERUM;
+    p->pes.y         = _humus(datum, x * 0.5, z + (porta ? 4.5 : 0.5));
+    gradus = (s32)floor((_humus(datum, x * 0.5, z) - p->pes.y)
+        / p->ordo_altitudo);
+    si (porta && c->arcus_numerus == III)
+    {
+        c->arcus[ZEPHYRUM].imum   += gradus;
+        c->arcus[ZEPHYRUM].ortus  += gradus;
+    }
+    si (porta && c->fenestrae_numerus > ZEPHYRUM)
+    {
+        c->fenestrae[ZEPHYRUM].imum    += gradus;
+        c->fenestrae[ZEPHYRUM].summum  += gradus;
+    }
 }
 
 interior MuriPraecepta
@@ -136,19 +173,90 @@ _transitus (
     a->fultus[ZEPHYRUM]      = a->fultus[I] = VERUM;
 }
 
+/* solum: craticula unitatum duarum */
+interior vacuum
+_solum_addere (
+    StatuaStructor* s,
+               s32  materia,
+            vacuum* datum)
+{
+    StereometriaVector p[IV];
+                   s32 i;
+                   s32 j;
+                   s32 q;
+
+    per (i = -XX; i < XXX; i++)
+    {
+        per (j = -XX; j < XX + V; j++)
+        {
+            per (q = ZEPHYRUM; q < IV; q++)
+            {
+                f64 x = (f64)(i + (q & I)) * 2.0;
+                f64 z = (f64)(j + (q >> I)) * 2.0;
+
+                p[q] = stereometria_vector((f32)x, (f32)_humus(datum, x,
+                    z), (f32)z);
+            }
+            statua_structor_triangulum(s, materia, p[ZEPHYRUM], p[I],
+                p[III], stereometria_vector(p[ZEPHYRUM].x,
+                    p[ZEPHYRUM].y - 99.0f, p[ZEPHYRUM].z), NIHIL);
+            statua_structor_triangulum(s, materia, p[ZEPHYRUM], p[III],
+                p[II], stereometria_vector(p[ZEPHYRUM].x,
+                    p[ZEPHYRUM].y - 99.0f, p[ZEPHYRUM].z), NIHIL);
+        }
+    }
+}
+
+/* tectum planum, ultra muros eminens: summa et interiora tegit */
+interior vacuum
+_tectum_addere (
+            StatuaStructor* s,
+                       s32  materia,
+    constans MuriConsilium* c,
+                       f64  y)
+{
+         StereometriaVector p[VIII];
+    hic_manens constans s32 QUADRATA[VI][IV] = {
+        { 0, 1, 3, 2 }, { 4, 5, 7, 6 }, { 0, 1, 5, 4 },
+        { 2, 3, 7, 6 }, { 0, 2, 6, 4 }, { 1, 3, 7, 5 }
+    };
+                   f32 x0 = (f32)c->vertices[ZEPHYRUM].x - 0.4f;
+                   f32 x1 = (f32)c->vertices[I].x + 0.4f;
+                   f32 z0 = (f32)c->vertices[ZEPHYRUM].z - 0.4f;
+                   f32 z1 = (f32)c->vertices[II].z + 0.4f;
+    StereometriaVector medium = stereometria_vector((x0 + x1) * 0.5f,
+        (f32)y + 0.15f, (z0 + z1) * 0.5f);
+    s32 i;
+
+    per (i = ZEPHYRUM; i < VIII; i++)
+    {
+        p[i] = stereometria_vector(i & I ? x1 : x0,
+            (f32)y + (i & IV ? 0.3f : 0.0f), i & II ? z1 : z0);
+    }
+    per (i = ZEPHYRUM; i < VI; i++)
+    {
+        statua_structor_triangulum(s, materia, p[QUADRATA[i][ZEPHYRUM]],
+            p[QUADRATA[i][I]], p[QUADRATA[i][II]], medium, NIHIL);
+        statua_structor_triangulum(s, materia, p[QUADRATA[i][ZEPHYRUM]],
+            p[QUADRATA[i][II]], p[QUADRATA[i][III]], medium, NIHIL);
+    }
+}
+
 interior b32
 _addere (
                   StatuaStructor* s,
      constans MuriStatuaMateriae* materiae,
           constans MuriConsilium* consilium,
           constans MuriPraecepta* praecepta,
+                          vacuum* clivus,
                              s32  aetas,
                              b32  clavis,
+                             s32  imbrex,
                  MuriStatuaSumma* summa,
                          Piscina* piscina)
 {
     Murus* m = muri_struere(piscina, consilium, praecepta, _humus,
-        NIHIL);
+        clivus);
       s32 t;
 
     si (!m || !muri_incipere(m))
@@ -172,8 +280,13 @@ _addere (
         printf("clavis sublata: %u lapides ceciderunt\n",
             muri_sustinere(m));
     }
+    si (imbrex >= ZEPHYRUM)
+    {
+        _tectum_addere(s, imbrex, consilium, (f64)(m->basis
+            + m->locus[ZEPHYRUM][ZEPHYRUM].summum) * m->ordo_altitudo);
+    }
     redde muri_statua_murum_addere(piscina, s, materiae, m,
-        aetas > ZEPHYRUM ? LV : ZEPHYRUM, 0.0, _humus, NIHIL, summa);
+        aetas > ZEPHYRUM ? LV : ZEPHYRUM, 0.0, _humus, clivus, summa);
 }
 
 interior vacuum
@@ -268,6 +381,12 @@ principale (
                     f32  propius     = 1.0f;
                     b32  clavis      = FALSUM;
                     b32  planus      = FALSUM;
+                    b32  anguli      = FALSUM;
+                    b32  clausa      = FALSUM;
+                    b32  tectum      = FALSUM;
+                    b32  nudus       = FALSUM;
+                    s32  solus       = -I;
+                    f64  clivus      = 0.0;
                 Piscina* piscina;
          StatuaStructor* s;
             MuriMateria* tegulae;
@@ -278,6 +397,7 @@ principale (
           MuriPraecepta  p = _praecepta();
                  Statua* statua;
                     s32  humus;
+                    s32  imbrex;
                     s32  i;
 
     per (i = I; i < argc; i++)
@@ -285,6 +405,27 @@ principale (
         si (strcmp(argv[i], "-clavis") == ZEPHYRUM)
         {
             clavis = VERUM;
+        }
+        alioquin si (strcmp(argv[i], "-anguli") == ZEPHYRUM)
+        {
+            anguli = VERUM;
+        }
+        alioquin si (strcmp(argv[i], "-clausa") == ZEPHYRUM)
+        {
+            clausa = VERUM;
+        }
+        alioquin si (strcmp(argv[i], "-tectum") == ZEPHYRUM)
+        {
+            tectum = VERUM;
+        }
+        alioquin si (strcmp(argv[i], "-nudus") == ZEPHYRUM)
+        {
+            nudus = VERUM;
+        }
+        alioquin si (   i + I < argc
+                     && strcmp(argv[i], "-murus") == ZEPHYRUM)
+        {
+            solus = (s32)atoi(argv[++i]);
         }
         alioquin si (strcmp(argv[i], "-planus") == ZEPHYRUM)
         {
@@ -310,15 +451,22 @@ principale (
             inclinatio = (f32)atof(argv[++i]);
         }
         alioquin si (   i + I < argc
+                     && strcmp(argv[i], "-clivus") == ZEPHYRUM)
+        {
+            clivus = atof(argv[++i]) / 100.0;
+        }
+        alioquin si (   i + I < argc
                      && strcmp(argv[i], "-propius") == ZEPHYRUM)
         {
             propius = (f32)atof(argv[++i]);
         }
         alioquin
         {
-            fprintf(stderr, "usus: muri_specimen [-o VIA] [-aetas N] "
-                "[-gyrus G] [-inclinatio G] [-propius F] [-clavis] "
-                "[-planus]\n");
+            fprintf(stderr,
+                "usus: muri_specimen [-anguli] [-clivus N] [-o VIA] "
+                "[-aetas N] [-gyrus G] [-inclinatio G] [-propius F] "
+                "[-clavis] [-planus] [-clausa] [-tectum] [-nudus] "
+                "[-murus N]\n");
             redde II;
         }
     }
@@ -345,21 +493,28 @@ principale (
         redde I;
     }
     humus = statua_structor_materia(s, 128.0f, 140.0f, 98.0f, VERUM);
-    statua_structor_triangulum(s, humus,
-        stereometria_vector(-40.0f, 0.0f, -40.0f),
-        stereometria_vector(60.0f, 0.0f, -40.0f),
-        stereometria_vector(60.0f, 0.0f, 50.0f),
-        stereometria_vector(0.0f, -9.0f, 0.0f), NIHIL);
-    statua_structor_triangulum(s, humus,
-        stereometria_vector(-40.0f, 0.0f, -40.0f),
-        stereometria_vector(60.0f, 0.0f, 50.0f),
-        stereometria_vector(-40.0f, 0.0f, 50.0f),
-        stereometria_vector(0.0f, -9.0f, 0.0f), NIHIL);
+    si (!nudus)
+    {
+        _solum_addere(s, humus, &clivus);
+    }
+    si (clausa)
+    {
+        materiae.clausura.strata  = II;
+        materiae.clausura.tecta   = tectum;
+        materiae.clausura.iuncta  = VERUM;
+        materiae.clausura.tabula  = statua_structor_materia(s, 34.0f,
+            27.0f, 22.0f, VERUM);
+    }
+    imbrex = statua_structor_materia(s, 150.0f, 84.0f, 58.0f, VERUM);
     memset(&numeri, ZEPHYRUM, magnitudo(numeri));
     per (i = ZEPHYRUM; i < III; i++)
     {
         MuriPraecepta q = p;
 
+        si (solus >= ZEPHYRUM && solus != i)
+        {
+            perge;
+        }
         si (i == I)
         {
             _transitus(c, 10.0, 4.0);
@@ -370,8 +525,35 @@ principale (
         alioquin
         {
             _domus(c, i ? 14.0 : -3.0, i == ZEPHYRUM);
+            si (anguli)
+            {
+                q.angulares.longior    = 1.5;
+                q.angulares.brevior    = 0.75;
+                q.angulares.aperturae  = VERUM;
+            }
+            si (anguli && i)
+            {
+                /* limina recta: ostium et fenestrae */
+                c->arcus_numerus                 = ZEPHYRUM;
+                c->fenestrae_numerus             = III;
+                c->fenestrae[ZEPHYRUM].s         = 6.5;
+                c->fenestrae[ZEPHYRUM].latitudo  = 0.75;
+                c->fenestrae[ZEPHYRUM].imum      = -I;
+                c->fenestrae[ZEPHYRUM].summum    = V;
+                c->fenestrae[I].s                = 3.0;
+                c->fenestrae[I].latitudo         = 0.45;
+                c->fenestrae[I].imum             = XIV;
+                c->fenestrae[I].summum           = XVI;
+                c->fenestrae[II]                 = c->fenestrae[I];
+                c->fenestrae[II].s               = 10.0;
+            }
         }
-        si (!_addere(s, &materiae, c, &q, aetas, clavis && !i, &numeri,
+        si (clivus > 0.0)
+        {
+            _in_clivum(c, &q, &clivus, i != I);
+        }
+        si (!_addere(s, &materiae, c, &q, &clivus, aetas,
+            clavis && !i, tectum && i != I ? imbrex : -I, &numeri,
             piscina))
         {
             fprintf(stderr, "muri_specimen: murus %d fractus\n", i);

@@ -54,9 +54,9 @@ structura AmbulatorConclave {
                Ligamina  ligamina;
                     b32  solutus;    /* baculus post introitum semel
                                       * quievit aut persona iam ivit */
-                    f32  automaton;
-                    f32  tempus;
-    StatuaPictrixNumeri  numeri;
+                    f32 automaton;
+                    f32 tempus;
+    StatuaPictrixNumeri numeri;
 };
 
 AmbulatorConclave*
@@ -76,7 +76,8 @@ ambulator_conclave_creare (
     a->clavis   = -I;
     a->coepta   = -I;
     a->piscina  = piscina_generare_dynamicum("conclave", M * M);
-    a->quadri   = piscina_generare_dynamicum("conclave quadri", M * LXIV);
+    a->quadri = piscina_generare_dynamicum("conclave quadri",
+        M * LXIV);
     si (   !a->piscina || !a->quadri
         || !ligamina_initiare(&a->ligamina, LIGAMINA, LIGAMINUM,
                ACTIONUM))
@@ -184,8 +185,8 @@ ambulator_conclave_intrare (
     {
         redde FALSUM;
     }
-    a->lusor.forma          = *forma;
-    a->lusor.oculus_liber   = VERUM;
+    a->lusor.forma         = *forma;
+    a->lusor.oculus_liber  = VERUM;
     a->lusor.oculi_gyrus    = a->conclave.petitio.oculus
         == CONCLAVE_OCULUS_PRIMUS ? 0.0f : conclave_gyrus(&a->conclave);
     a->lusor.oculi_inclinatio  = 0.0f;
@@ -231,8 +232,8 @@ ambulator_conclave_agere (
                   f32 dextrorsum;
                   f32 sursum;
 
-    restat      = restat > 0.25f ? 0.25f : restat;
-    a->tempus   += restat;
+    restat     = restat > 0.25f ? 0.25f : restat;
+    a->tempus  += restat;
     dextrorsum  = ligamina_axis(&a->ligamina, ACTIO_SINISTRORSUM,
         ACTIO_DEXTRORSUM, b.dextrorsum);
     sursum      = ligamina_axis(&a->ligamina, ACTIO_DEORSUM,
@@ -286,7 +287,8 @@ _locare (
     memset(&l, ZEPHYRUM, magnitudo(l));
     l.statua    = statua;
     l.matrices  = matrices;
-    l.locatio   = stereometria_translatio(stereometria_vector(0.0f, 0.0f,
+    l.locatio   = stereometria_translatio(stereometria_vector(0.0f,
+        0.0f,
         0.0f));
     redde statua_locatae_addere(index, &l);
 }
@@ -299,12 +301,12 @@ ambulator_conclave_pingere (
     constans ConclaveStatus* status,
          StereometriaVector  ad_lucem)
 {
-        StatuaOculus  oculus;
-    StatuaPictrixLux  lux;
-        StatuaLocata  persona;
-                 i32  latitudo;
-                 i32  altitudo;
-                 b32  bene;
+        StatuaOculus oculus;
+    StatuaPictrixLux lux;
+        StatuaLocata persona;
+                 i32 latitudo;
+                 i32 altitudo;
+                 b32 bene;
 
     pictrix_magnitudo(pictrix, &latitudo, &altitudo);
     si (latitudo == ZEPHYRUM || altitudo == ZEPHYRUM)
@@ -339,7 +341,8 @@ ambulator_conclave_pingere (
         bene = statua_locatae_addere(index, &persona) && bene;
     }
     (vacuum)statua_locatae_parare(index, a->sp);
-    redde statua_locatae_scaenam_pingere(index, a->sp, &oculus, ZEPHYRUM,
+    redde statua_locatae_scaenam_pingere(index, a->sp, &oculus,
+        ZEPHYRUM,
         ZEPHYRUM, latitudo, altitudo, &lux, &a->numeri) && bene;
 }
 

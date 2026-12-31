@@ -42,7 +42,7 @@ _ianua (
         constans OppidumRetisIanua* q = &rete->ianuae[k];
 
         si (   q->aedificium == aedificium && q->x == situs->x
-            && q->z == situs->z)
+            && q->z          == situs->z)
         {
             redde q;
         }
@@ -72,8 +72,8 @@ _domum_legere (
 {
                OppidumIanuaSitus  situs;
                  OppidumFenestra  fenestrae[OPPIDUM_FENESTRAE_MAXIMAE];
-    constans OppidumAedificium* a;
-    constans OppidumRetisIanua* q;
+      constans OppidumAedificium* a;
+      constans OppidumRetisIanua* q;
                  ConclavePetitio* p = &e->petitio;
                              s32  longitudo;
                              s32  intus;
@@ -87,8 +87,8 @@ _domum_legere (
     {
         redde FALSUM;
     }
-    a  = &o->aedificia[e->aedificium];
-    q  = _ianua(o, rete, e->aedificium, &situs);
+    a = &o->aedificia[e->aedificium];
+    q = _ianua(o, rete, e->aedificium, &situs);
     si (!q)
     {
         redde FALSUM;
@@ -99,19 +99,19 @@ _domum_legere (
     e->d_x  = q->d_x;
     e->d_z  = q->d_z;
     conclave_petitio_ordinaria(p);
-    longitudo       = _t(e, a->x[III], a->z[III], a->x[II], a->z[II]);
-    intus           = longitudo - II * MURUS;
-    p->semen        = a->semen;
+    longitudo  = _t(e, a->x[III], a->z[III], a->x[II], a->z[II]);
+    intus      = longitudo - II * MURUS;
+    p->semen   = a->semen;
     p->latitudo     = intus < CONCLAVE_LATITUDO_MINIMA
         ? CONCLAVE_LATITUDO_MINIMA : intus > CONCLAVE_LATITUDO_MAXIMA
         ? CONCLAVE_LATITUDO_MAXIMA : intus;
     p->profunditas  = _profunditas(e, a) - II * MURUS;
 /* domus angustior aut latior quam conclave: loca proportione servantur */
 #define INTUS(t) (((t) - MURUS) * p->latitudo / intus)
-    p->ianua.x      = INTUS(_t(e, a->x[III], a->z[III], q->x, q->z));
-    p->ianua.semi   = q->latitudo / II;
-    p->ianua.imum   = ZEPHYRUM;
-    p->ianua.summum = q->altitudo;
+    p->ianua.x       = INTUS(_t(e, a->x[III], a->z[III], q->x, q->z));
+    p->ianua.semi    = q->latitudo / II;
+    p->ianua.imum    = ZEPHYRUM;
+    p->ianua.summum  = q->altitudo;
     p->furnus_x      = -I;
     p->taberna.semi  = ZEPHYRUM;
     per (k = ZEPHYRUM; k < m->rerum; k++)
@@ -136,8 +136,8 @@ _domum_legere (
             p->taberna.summum  = APERTURAE_SUMMUM;
         }
     }
-    n = oppidum_fenestras_legere(o, a, FALSUM, fenestrae);
-    p->fenestrarum = ZEPHYRUM;
+    n               = oppidum_fenestras_legere(o, a, FALSUM, fenestrae);
+    p->fenestrarum  = ZEPHYRUM;
     per (k = ZEPHYRUM; k < n
         && p->fenestrarum < CONCLAVE_APERTURAE_MAXIMAE; k++)
     {

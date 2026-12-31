@@ -29,9 +29,9 @@ conclave_forma (
         ? -1.0f : 0.0f;
     f.d_z      = (gyrus & III) == ZEPHYRUM ? 1.0f : (gyrus & III) == II
         ? -1.0f : 0.0f;
-    f.t_x      = f.d_z;
-    f.t_z      = -f.d_x;
-    f.semen    = semen;
+    f.t_x    = f.d_z;
+    f.t_z    = -f.d_x;
+    f.semen  = semen;
     redde f;
 }
 

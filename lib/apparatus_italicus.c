@@ -67,11 +67,11 @@ interior vacuum
 _quadrangulum (
           constans Forma* f,
                      s32  color,
-    StereometriaVector a,
-    StereometriaVector b,
-    StereometriaVector c,
-    StereometriaVector d,
-    StereometriaVector intus)
+      StereometriaVector  a,
+      StereometriaVector  b,
+      StereometriaVector  c,
+      StereometriaVector  d,
+      StereometriaVector  intus)
 {
     statua_structor_triangulum(f->s, f->materia + color, a, b, c, intus,
         NIHIL);
@@ -154,7 +154,8 @@ _ollam (
 
         per (k = ZEPHYRUM; k < VI; k++)
         {
-            f32 angulus = DUO_PI * ((f32)k + _fors(f->semen, X + (i32)k))
+            f32 angulus = DUO_PI * ((f32)k + _fors(f->semen, X
+                + (i32)k))
                 / 6.0f;
             f32 r = coma * (k & I ? 0.85f : 0.5f);
 
@@ -233,8 +234,8 @@ _folium (
                i32  sors)
 {
     f32 volutus = 1.4f * (_fors(f->semen, sors) - 0.5f);
-    f32 c  = (f32)cos(volutus);
-    f32 s  = (f32)sin(volutus);
+    f32 c = (f32)cos(volutus);
+    f32 s = (f32)sin(volutus);
     f32 ante = d + r * (0.25f + 0.5f * _fors(f->semen, sors + I));
     StereometriaVector intus = _ad(f, t, y, d - 1.0f);
     StereometriaVector supra = _ad(f, t - s * r * 0.8f, y + c * r
@@ -290,9 +291,9 @@ _cupressum (
         0.66f, 0.85f, 1.0f };
     hic_manens constans f32 RADII[VII] = { 0.35f, 0.8f, 1.0f, 0.93f,
         0.7f, 0.38f, 0.0f };
-    f32 r = altitudo * (0.075f + 0.025f * _fors(f->semen, I));
-    f32 inclinatio = 0.3f * (_fors(f->semen, II) - 0.5f);
-    f32 y0 = 0.35f;
+    f32 r           = altitudo * (0.075f + 0.025f * _fors(f->semen, I));
+    f32 inclinatio  = 0.3f * (_fors(f->semen, II) - 0.5f);
+    f32 y0          = 0.35f;
     s32 k;
 
     statua_structor_tubus(f->s, f->materia + TINCTA_CORTEX, _ad(f, 0.0f,
@@ -329,14 +330,14 @@ _puteum (
 
     per (k = ZEPHYRUM; k < X; k++)
     {
-        f32 a = DUO_PI * (f32)k / 10.0f;
-        f32 b = DUO_PI * (f32)(k + I) / 10.0f;
-        f32 c_a = (f32)cos(a);
-        f32 s_a = (f32)sin(a);
-        f32 c_b = (f32)cos(b);
-        f32 s_b = (f32)sin(b);
-        f32 r = radius * 0.97f;
-        f32 i = radius * 0.68f;
+                       f32 a    = DUO_PI * (f32)k / 10.0f;
+                       f32 b    = DUO_PI * (f32)(k + I) / 10.0f;
+                       f32 c_a  = (f32)cos(a);
+                       f32 s_a  = (f32)sin(a);
+                       f32 c_b  = (f32)cos(b);
+                       f32 s_b  = (f32)sin(b);
+                       f32 r    = radius * 0.97f;
+                       f32 i    = radius * 0.68f;
         StereometriaVector medium = _ad(f, (c_a + c_b) * 0.41f * radius,
             0.3f, (s_a + s_b) * 0.41f * radius);
 
@@ -385,7 +386,7 @@ _in_fune (
 
 interior vacuum
 _lintea (
-         constans Forma* f,
+               constans Forma* f,
     constans ApparatusPositio* e)
 {
     StereometriaVector a = f->pes;
@@ -399,14 +400,15 @@ _lintea (
     per (k = ZEPHYRUM; k < VI; k++)
     {
         statua_structor_tubus(f->s, f->materia + TINCTA_FUNIS,
-            _in_fune(a, b, (f32)k / 6.0f), 0.018f, _in_fune(a, b, (f32)(k
+            _in_fune(a, b, (f32)k / 6.0f), 0.018f, _in_fune(a, b,
+            (f32)(k
             + I) / 6.0f), 0.018f, III, 0.0f, 1.0f, FALSUM);
     }
     per (k = ZEPHYRUM; k < X; k++)
     {
-        i32 q     = (i32)k * V + X;
-        f32 lata  = 0.45f + 0.6f * _fors(f->semen, q);
-        f32 longa = 0.6f + 0.75f * _fors(f->semen, q + I);
+        i32 q      = (i32)k * V + X;
+        f32 lata   = 0.45f + 0.6f * _fors(f->semen, q);
+        f32 longa  = 0.6f + 0.75f * _fors(f->semen, q + I);
         /* ventus lenis: imum paulum a fune declinat */
         f32 ventus = 0.12f * (_fors(f->semen, q + II) - 0.3f);
         s32 color = TINCTA_LINTEUM + (_fors(f->semen, q + III) < 0.55f
@@ -420,8 +422,8 @@ _lintea (
         {
             frange;
         }
-        p       = _in_fune(a, b, u / l);
-        r       = _in_fune(a, b, (u + lata) / l);
+        p = _in_fune(a, b, u / l);
+        r = _in_fune(a, b, (u + lata) / l);
         p_imum  = stereometria_vector(p.x + f->t_x * ventus, p.y
             - longa, p.z + f->t_z * ventus);
         r_imum  = stereometria_vector(r.x + f->t_x * ventus, r.y
@@ -470,8 +472,8 @@ _capparim (
 
     per (k = ZEPHYRUM; k < XVI; k++)
     {
-        i32 q = X + (i32)k * V;
-        f32 pars = (f32)k / 16.0f;
+        i32 q     = X + (i32)k * V;
+        f32 pars  = (f32)k / 16.0f;
 
         /* e iunctura exit, deorsum pendet */
         _folium(f, f->materia + TINCTA_FOLIA + (s32)(_fors(f->semen, q)

@@ -25,7 +25,7 @@ _f (
 
 MundusSolum*
 conclave_solum_struere (
-             Piscina* piscina,
+              Piscina* piscina,
     constans Conclave* c)
 {
     MundusSolum* s;
@@ -46,10 +46,11 @@ conclave_solum_struere (
         redde NIHIL;
     }
     memset(s, ZEPHYRUM, magnitudo(*s));
-    x0           = -SOLI_MARGO * CONCLAVE_UNITAS;
-    z0           = -c->petitio.profunditas - SOLI_MARGO * CONCLAVE_UNITAS;
-    s->origo_x   = _f(x0);
-    s->origo_z   = _f(z0);
+    x0 = -SOLI_MARGO * CONCLAVE_UNITAS;
+    z0 = -c->petitio.profunditas
+        - SOLI_MARGO * CONCLAVE_UNITAS;
+    s->origo_x = _f(x0);
+    s->origo_z = _f(z0);
     s->latitudo  = (i32)((c->petitio.latitudo + II * SOLI_MARGO
         * CONCLAVE_UNITAS + u - I) / u);
     s->altitudo  = (i32)((II * CONCLAVE_UNITAS - z0) / u);
@@ -80,8 +81,8 @@ conclave_solum_struere (
                 per (k = ZEPHYRUM; k < c->rerum; k++)
                 {
                     constans ConclaveRes* r = &c->res[k];
-                    s32 a;
-                    s32 b;
+                                     s32  a;
+                                     s32  b;
 
                     conclave_vestigium(r, &a, &b);
                     si (   r->solida && x > r->x - a && x < r->x + a
@@ -93,7 +94,8 @@ conclave_solum_struere (
                 }
             }
             alioquin si (   z >= ZEPHYRUM
-                         && x > c->petitio.ianua.x - c->petitio.ianua.semi
+                         && x > c->petitio.ianua.x
+                             - c->petitio.ianua.semi
                          && x < c->petitio.ianua.x
                              + c->petitio.ianua.semi)
             {
@@ -147,12 +149,12 @@ conclave_oculum_ponere (
         oculus->prope   = 0.05f;
         redde;
     }
-    oculus->gyrus       = conclave_gyrus(c);
-    oculus->inclinatio  = INCLINATIO;
-    oculus->campus      = CAMPUS;
-    oculus->prope       = 0.5f;
-    axis     = statua_oculi_axis(oculus->gyrus, oculus->inclinatio);
-    tangens  = (f32)tan((f64)(CAMPUS * STEREOMETRIA_PI / 360.0f));
+    oculus->gyrus = conclave_gyrus(c);
+    oculus->inclinatio = INCLINATIO;
+    oculus->campus = CAMPUS;
+    oculus->prope = 0.5f;
+    axis = statua_oculi_axis(oculus->gyrus, oculus->inclinatio);
+    tangens = (f32)tan((f64)(CAMPUS * STEREOMETRIA_PI / 360.0f));
     scopus   = stereometria_vector(lata * 0.5f, alta * 0.4f, -longa
         * 0.5f);
     /* conclave totum: scopus in medium picturae corrigitur, deinde
@@ -196,8 +198,8 @@ conclave_oculum_ponere (
                 : minimum[ZEPHYRUM];
             maximum[ZEPHYRUM] = p.x > maximum[ZEPHYRUM] ? p.x
                 : maximum[ZEPHYRUM];
-            minimum[I]  = p.y < minimum[I] ? p.y : minimum[I];
-            maximum[I]  = p.y > maximum[I] ? p.y : maximum[I];
+            minimum[I] = p.y < minimum[I] ? p.y : minimum[I];
+            maximum[I] = p.y > maximum[I] ? p.y : maximum[I];
             {
                 f32 a = (f32)fabs((f64)p.x) / (tangens * ratio) * MARGO
                     + p.z;
@@ -256,7 +258,7 @@ conclave_lux (
         l.nebula[k]   = 0.0f;
         l.discus[k]   = 0.0f;
     }
-    l.humus[ZEPHYRUM] += 0.02f;
+    l.humus[ZEPHYRUM]     += 0.02f;
     l.nebulae_densitas    = 0.0f;
     l.stellae             = 0.0f;
     l.astrum[I]           = 1.0f;
@@ -297,8 +299,8 @@ conclave_lux (
                 f->lux[j] = (f32)q->color[j] / 1000.0f * micat;
             }
         }
-        claritas = f->lux[ZEPHYRUM] + f->lux[I] + f->lux[II];
-        l.foci_numerus += claritas > 0.02f ? I : ZEPHYRUM;
+        claritas        = f->lux[ZEPHYRUM] + f->lux[I] + f->lux[II];
+        l.foci_numerus  += claritas > 0.02f ? I : ZEPHYRUM;
     }
     redde l;
 }

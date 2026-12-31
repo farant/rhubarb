@@ -191,6 +191,11 @@ nomen structura {
      * Coordinatae verticum UNITATES sunt: s trans cursum, t via
      * secundum cursum */
     b32 fluens;
+    /* TEGMEN (tabula gressus operum, terrenum_tesserae.h): lamina
+     * tenuis (subgrunda, arcus, corona turris). Corpus cuius pedes
+     * supra sunt in ea stat; quod infra est sub ea ambulat. In
+     * pictura nihil valet */
+    b32 tegmen;
 } StatuaMateria;
 
 

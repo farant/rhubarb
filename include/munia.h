@@ -55,12 +55,16 @@ enumeratio {
     MUNIA_RES_FARINA,
     MUNIA_RES_PANIS,
     MUNIA_RES_CINIS,
+    MUNIA_RES_CARBO,
+    MUNIA_RES_FERRUM,
+    MUNIA_RES_FERRAMENTA,      /* soleae, clavi, falces */
     MUNIA_RERUM
 };
 
 enumeratio {
     MUNIA_PUTEUS = 0,
     MUNIA_PISTRINUM,
+    MUNIA_FERRARIA,            /* officina fabri */
     MUNIA_GENERUM
 };
 
@@ -92,6 +96,11 @@ enumeratio {
     MUNIA_PARS_FULIGO,         /* in pariete */
     MUNIA_PARS_HUMOR,          /* in pavimento */
     MUNIA_PARS_FUMUS,
+    MUNIA_PARS_FORNAX,         /* fabri, sub fumario */
+    MUNIA_PARS_INCUS,
+    MUNIA_PARS_LACUS,          /* ubi ferrum tinguitur */
+    MUNIA_PARS_CARBONES,
+    MUNIA_PARS_ARMA,           /* instrumenta et venalia in pariete */
     MUNIA_PARTIUM
 };
 
@@ -103,6 +112,8 @@ enumeratio {
     MUNIA_ACTIO_VENDIT,
     MUNIA_ACTIO_EMIT,
     MUNIA_ACTIO_PORTAT,
+    MUNIA_ACTIO_CALEFACIT,     /* ferrum in igne */
+    MUNIA_ACTIO_TUNDIT,        /* in incude */
     MUNIA_ACTIONUM
 };
 
@@ -112,7 +123,9 @@ enumeratio {
     MUNIA_INSTRUMENTUM_PALA,       /* pistoris, longa */
     MUNIA_INSTRUMENTUM_CORBIS,
     MUNIA_INSTRUMENTUM_SACCUS,
-    MUNIA_INSTRUMENTUM_FASCIS      /* lignorum */
+    MUNIA_INSTRUMENTUM_FASCIS,     /* lignorum */
+    MUNIA_INSTRUMENTUM_FORCEPS,
+    MUNIA_INSTRUMENTUM_MALLEUS
 };
 
 /* quis agat */
@@ -120,7 +133,8 @@ enumeratio {
     MUNIA_MUNUS_VICINUS = 0,
     MUNIA_MUNUS_PISTOR,
     MUNIA_MUNUS_PUER,              /* pistoris */
-    MUNIA_MUNUS_VECTOR             /* foris advenit */
+    MUNIA_MUNUS_VECTOR,            /* foris advenit */
+    MUNIA_MUNUS_FABER
 };
 
 

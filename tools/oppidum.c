@@ -964,11 +964,11 @@ _rete (
     s32 summa      = ZEPHYRUM;
     s32 stationes[VI];
     s32 res[APPARATUS_USUUM];
-    s32 obstantes = ZEPHYRUM;
-    s32 angusta   = ZEPHYRUM;
-    s32 malae     = ZEPHYRUM;
-    s32 mensurae  = ZEPHYRUM;
-    f64 pessima   = 0.0;
+    s32 obstantes  = ZEPHYRUM;
+    s32 angusta    = ZEPHYRUM;
+    s32 malae      = ZEPHYRUM;
+    s32 mensurae   = ZEPHYRUM;
+    f64 pessima    = 0.0;
     s32 k;
     s32 i;
 
@@ -1030,7 +1030,7 @@ _rete (
             stationes[r->stationes[i].genus]++;
         }
         {
-            ApparatusLocus locus;
+                 ApparatusLocus  locus;
             ApparatusPositiones* t = oppidum_apparatum_struere(piscina,
                 o, oppidum_rete_nudum_struere(piscina, o), &locus);
 
