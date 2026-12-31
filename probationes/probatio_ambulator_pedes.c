@@ -324,6 +324,20 @@ _sectio_procyon (
     }
 }
 
+interior vacuum
+_sectio_fungus (
+    CredoContextus* ctx)
+{
+    Statua* s = _figura("statuae/mushroom-remade.glb");
+       i32  f;
+
+    (vacuum)ctx;
+    per (f = ZEPHYRUM; f <= (i32)SOLUM_SCALAE; f++)
+    {
+        _probare(s, (SoliForma)f);
+    }
+}
+
 /* in aere positura cycli intacta manet; sine solo nihil */
 interior vacuum
 _sectio_aer (
@@ -376,6 +390,7 @@ _sectio_aer (
 hic_manens constans CredoSectio SECTIONES[] = {
     { "vulpes", _sectio_vulpes, NIHIL, NIHIL, NIHIL, NIHIL },
     { "procyon", _sectio_procyon, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "fungus", _sectio_fungus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "aer", _sectio_aer, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
