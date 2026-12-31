@@ -207,15 +207,15 @@ interior vacuum
 _probare_usum (
     CredoContextus* c)
 {
-                Loquela  l;
-        TabulaPixelorum  t = _tabula(pixela);
+                 Loquela  l;
+         TabulaPixelorum  t = _tabula(pixela);
     constans DictumLocus* q;
-                    i32  k;
-                    s32  x;
-                    s32  y;
-                    i32  latitudo;
-                    i32  altitudo;
-                    i32  mali = ZEPHYRUM;
+                     i32  k;
+                     s32  x;
+                     s32  y;
+                     i32  latitudo;
+                     i32  altitudo;
+                     i32  mali = ZEPHYRUM;
 
     CREDO_VERUM(loquela_initiare(&l, fons, c->piscina));
     CREDO_VERUM(loquela_dicere(&l, dicta.lineae[ZEPHYRUM].textus,
@@ -263,8 +263,8 @@ _probare_usum (
         dicta.verborum, CLX, XC));
     CREDO_AEQUALIS_I32((i32)l.tempus, ZEPHYRUM);
     loquela_complere(&l);
-    t.latitudo  = CLX;
-    t.altitudo  = XC;
+    t.latitudo = CLX;
+    t.altitudo = XC;
     loquela_pingere(&l, &t, LXXX, XL);
     loquela_claudere(&l);
     CREDO_VERUM(loquela_mutata(&l, LXXX, XL));

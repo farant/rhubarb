@@ -16,6 +16,7 @@
 #define PERGIT        2200         /* de eadem merce */
 #define SILENTIUM     6000         /* inter consilia */
 
+
 /* ==================================================
  * Initium et finis
  * ================================================== */
@@ -136,8 +137,8 @@ _textum_scribere (
            i32  n = ZEPHYRUM;
            i32  k;
 
-    s->textus_currens ^= I;
-    t                 = s->textus[s->textus_currens];
+    s->textus_currens  ^= I;
+    t                  = s->textus[s->textus_currens];
     per (k = ZEPHYRUM; k < fons.mensura
         && n + XVI < SERMONIS_LITTERAE; k++)
     {
@@ -158,7 +159,7 @@ _dicere (
     SermoMercatoris* s,
          SermoLinea  linea)
 {
-    si (linea == s->linea && (linea != SERMO_PRETIUM
+    si (   linea == s->linea && (linea != SERMO_PRETIUM
         || s->status.pretium == s->pretium))
     {
         redde;
@@ -178,8 +179,8 @@ interior SermoLinea
 _de_merce (
     constans SermoMercatoris* s)
 {
-    constans SermoStatus* q      = &s->status;
-                     b32  pauper = q->nummi < q->pretium;
+    constans SermoStatus* q       = &s->status;
+                     b32  pauper  = q->nummi < q->pretium;
 
     /* calcei laudantur, deinde pretium, deinde pauperi consilium */
     commutatio (s->linea)
@@ -227,8 +228,8 @@ sermo_mercatoris_gradui (
      constans SermoStatus* status,
                       i32  ms)
 {
-    b32 idem     = status->locus == s->status.locus;
-    b32 vendidit = idem && status->venditae > s->status.venditae;
+    b32 idem      = status->locus == s->status.locus;
+    b32 vendidit  = idem && status->venditae > s->status.venditae;
     b32 mutata   = !idem || status->ad_mercem != s->status.ad_mercem
         || (status->ad_mercem && status->merx != s->status.merx);
 
@@ -320,8 +321,8 @@ sermo_in_schirmum (
     }
     scala  = 0.5f * (f32)altitudo / ((f32)tan((f64)(oculus->campus
         * 0.5f * PI / 180.0f)) * -p.z);
-    *x     = (s32)floor((f64)(0.5f * (f32)latitudo + p.x * scala));
-    *y     = (s32)floor((f64)(0.5f * (f32)altitudo - p.y * scala));
+    *x = (s32)floor((f64)(0.5f * (f32)latitudo + p.x * scala));
+    *y = (s32)floor((f64)(0.5f * (f32)altitudo - p.y * scala));
     redde VERUM;
 }
 
@@ -347,8 +348,8 @@ sermo_bullam_locare (
     s32* x,
     s32* y)
 {
-    *x  = _coercere(caput_x - os_x, (s32)latitudo - (s32)lata);
-    *y  = _coercere(caput_y - os_y, (s32)altitudo - (s32)alta);
+    *x = _coercere(caput_x - os_x, (s32)latitudo - (s32)lata);
+    *y = _coercere(caput_y - os_y, (s32)altitudo - (s32)alta);
 }
 
 /* linea in tabulam suam componitur: litterae spatium suum circa se
@@ -460,11 +461,11 @@ sermo_sarcinam_invenire (
     constans character* programma,
                Piscina* piscina)
 {
-    hic_manens constans character* constans MEDIA[] = { "", "../" };
-    memoriae_index directorium = ZEPHYRUM;
-    memoriae_index mensura;
+    hic_manens constans character* constans MEDIA[]  = { "", "../" };
+    memoriae_index  directorium                      = ZEPHYRUM;
+    memoriae_index  mensura;
          character* via;
-               i32 k;
+               i32  k;
 
     per (k = ZEPHYRUM; programma && programma[k]; k++)
     {

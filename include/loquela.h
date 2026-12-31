@@ -53,13 +53,13 @@ nomen structura {
             s32  dictum_y;
     /* vocans ponit post initiare; ante loquela_dicere mutet */
  constans KanaScita* kana;          /* soni super kana; NIHIL nulli */
-            b32  soni_lectionis;
-            i32  altitudo;          /* schirmi lineae compositae */
-            i64  tempus;            /* ms ex quo linea incepit */
-            b32  patet;
+                b32  soni_lectionis;
+                i32  altitudo;          /* schirmi lineae compositae */
+                i64  tempus;            /* ms ex quo linea incepit */
+                b32  patet;
             /* pictura ultima, ad loquela_mutata */
-            b32  picta;
-            i32  picti;             /* octeti tum dicti */
+            b32 picta;
+            i32 picti;             /* octeti tum dicti */
 } Loquela;
 
 /* FALSUM: fons legi non potest aut memoria deest. @fons: octeti

@@ -65,3 +65,17 @@ position. Reason and symptom in `lib/mundus.worklog.md` ("the wall
 was bumpy"). Test: four more lines in section "radius". The real
 level's pinned counts did not change (the reachability walk there
 already stood on cell centres).
+
+## 2026-12-30 - second thin layer (tegmina)
+
+The table holds one height per cell. Eaves, lane arches, gate tops and
+tower crowns need two: walk below, stand above. `tegmina` is an optional
+second height per cell. Without a known body the table answers as before;
+`mundus_gradi` makes a light copy with the body's feet
+(`mundus_solum_corporis`), and a plate that is not higher than feet +
+limit counts as ground. Rising bodies get limit 0, so nobody is pulled up
+through an eave. Works mark plate triangles with `StatuaMateria.tegmen`;
+the town gives the drawn tile triangles themselves
+(`_tegmen` in lib/oppidum_statua.c), once as a plate and once clipped to
+the walls as full ground. Tables without plates behave bit for bit as
+before.

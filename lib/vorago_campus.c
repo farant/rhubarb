@@ -30,7 +30,7 @@ hic_manens constans character* constans LICITA_OCULI[] = {
 hic_manens constans character* constans LICITA_MURI[] = {
     "x", "z", "x_finis", "z_finis", "radius", "crassitudo",
     "altitudo", "passus", "ordines", "pinnae", "porta",
-    "portae_ordines", "fenestrae", "fasciae", "lapis",
+    "portae_ordines", "arcus", "fenestrae", "fasciae", "lapis",
     "incrementum", NIHIL
 };
 /* ordine VoragoLapisGenus */
@@ -435,6 +435,7 @@ _praecepta_muri_legere (
             &p->incrementum)
         || !_integer_legere(l, nodus, "portae_ordines", 20.0f,
             &p->portae_ordines)
+        || !_veritatem_legere(l, nodus, "arcus", &p->arcus)
         || !_veritatem_legere(l, nodus, "fenestrae", &p->fenestrae)
         || !_veritatem_legere(l, nodus, "fasciae", &p->fasciae))
     {

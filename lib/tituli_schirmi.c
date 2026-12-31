@@ -69,8 +69,8 @@ titulum_schirmi_parare (
                 i32  k;
                 i32  margo = pixela / VI + II;
 
-    si (t->textura.ansa != ZEPHYRUM && t->textus == textus
-        && t->pixela == pixela)
+    si (   t->textura.ansa != ZEPHYRUM && t->textus == textus
+        && t->pixela       == pixela)
     {
         redde VERUM;
     }
@@ -92,8 +92,8 @@ titulum_schirmi_parare (
     {
         redde FALSUM;
     }
-    t->latitudo  = d.latitudo + margo * II;
-    t->altitudo  = d.altitudo + margo * II;
+    t->latitudo = d.latitudo + margo * II;
+    t->altitudo = d.altitudo + margo * II;
     tabula       = (i32*)piscina_allocare_ordinatum(ts->quadri,
         (memoriae_index)t->latitudo * t->altitudo * magnitudo(i32),
         VIII);
@@ -111,8 +111,8 @@ titulum_schirmi_parare (
         d.nudus.mensura);
     t->textura  = imagines_schirmi_imaginem(ts->imagines,
         "titulus", t->latitudo, t->altitudo, tabula);
-    t->textus   = textus;
-    t->pixela   = pixela;
+    t->textus = textus;
+    t->pixela = pixela;
     redde t->textura.ansa != ZEPHYRUM;
 }
 

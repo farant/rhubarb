@@ -28,8 +28,8 @@ _littera (
        i32* scriptura,
        i32* mensura)
 {
-    constans i8* q     = textus.datum + locus;
-    constans i8* finis = textus.datum + textus.mensura;
+    constans i8* q      = textus.datum + locus;
+    constans i8* finis  = textus.datum + textus.mensura;
             s32  runa;
 
     si (locus >= textus.mensura)
@@ -44,7 +44,7 @@ _littera (
         redde (s32)KANA_PRODUCTIO;
     }
     *scriptura  = runa >= KATAKANA_PRIMA ? I : ZEPHYRUM;
-    runa       -= *scriptura ? KATAKANA_PRIMA : HIRAGANA_PRIMA;
+    runa        -= *scriptura ? KATAKANA_PRIMA : HIRAGANA_PRIMA;
     redde runa >= ZEPHYRUM && runa < (s32)SYLLABARUM ? runa : -I;
 }
 
@@ -76,15 +76,15 @@ _coniungere (
           i32  parva,
     character* sonus)
 {
-    hic_manens constans character VOCALES[] = "aiueoauoa";
-      constans character* s = SONI[littera];
-                     i32  n = (i32)strlen(s);
-               character  v = n > ZEPHYRUM ? s[n - I] : '\0';
-               character  ultima;
-                     i32  k = ZEPHYRUM;
+    hic_manens constans character  VOCALES[] = "aiueoauoa";
+               constans character* s = SONI[littera];
+                              i32  n = (i32)strlen(s);
+                        character  v = n > ZEPHYRUM ? s[n - I] : '\0';
+                        character  ultima;
+                              i32  k = ZEPHYRUM;
 
     /* parva ipsa non coit; ん nec っ quoque */
-    si (   n == ZEPHYRUM || _parva(littera) != ZEPHYRUM || v == 'n'
+    si (   n     == ZEPHYRUM || _parva(littera) != ZEPHYRUM || v == 'n'
         || parva == ZEPHYRUM)
     {
         redde FALSUM;
@@ -131,13 +131,13 @@ _coniungere (
                 sonus[k++] = 'y';        /* ひゃ: hya */
             }
         }
-        alioquin si (n == II && v == 'u' && (sonus[ZEPHYRUM] == 'k'
-            || sonus[ZEPHYRUM] == 'g'))
+        alioquin si (   n == II && v == 'u' && (sonus[ZEPHYRUM] == 'k'
+                     || sonus[ZEPHYRUM] == 'g'))
         {
             sonus[k++] = 'w';            /* クァ, グァ */
         }
-        alioquin si (parva == IX || (v != 'u' && v != 'e' && v != 'o'
-            && !(v == 'i' && ultima == 'e')))
+        alioquin si (   parva == IX || (v != 'u' && v != 'e' && v != 'o'
+                     && !(v == 'i' && ultima == 'e')))
         {
             redde FALSUM;
         }
@@ -289,15 +289,15 @@ kana_unitas (
             &sequentis);
         _signum_addere(u, scita, series + GEMINATIO);
         si (   sequens < ZEPHYRUM || altera != scriptura
-            || sequens == (s32)KANA_PRODUCTIO
+            || sequens                 == (s32)KANA_PRODUCTIO
             || SONI[sequens][ZEPHYRUM] == '\0'
             || strchr("aiueon", SONI[sequens][ZEPHYRUM]))
         {
             redde VERUM;               /* sola: nihil sonat */
         }
-        geminatio    = mensura;
-        littera      = sequens;
-        mensura      = sequentis;
+        geminatio   = mensura;
+        littera     = sequens;
+        mensura     = sequentis;
         u->mensura  += mensura;
     }
     nuda = _nudare((i32)littera, &notae);
@@ -340,7 +340,7 @@ kana_unitas (
         memmove(u->sonus + I, u->sonus, strlen(u->sonus) + I);
         u->sonus[ZEPHYRUM]  = c == 'c' ? 't' : c;
         u->initium          = ZEPHYRUM;
-        u->sub             += geminatio;
+        u->sub              += geminatio;
     }
     redde VERUM;
 }
@@ -382,7 +382,7 @@ kana_textum_discere (
            i32 locus = ZEPHYRUM;
            i32 k;
 
-    si (textus.mensura == III && memcmp(textus.datum, "all", III)
+    si (   textus.mensura == III && memcmp(textus.datum, "all", III)
         == ZEPHYRUM)
     {
         per (k = ZEPHYRUM; k < KANA_SIGNA; k++)

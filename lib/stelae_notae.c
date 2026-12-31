@@ -62,7 +62,8 @@ hic_manens constans StelaeVerbum VERBA[] = {
     { 0x3078, STELAE_AD_CASTELLUM, "へい", "murus", "wall" },
     { 0x308C, STELAE_AD_CASTELLUM, "れんが", "later", "brick" },
     { 0x3057, STELAE_AD_CASTELLUM, "しろ", "castellum", "castle" },
-    { 0x308D, STELAE_AD_CASTELLUM, "ろうそく", "candela", "candle" },
+    { 0x308D, STELAE_AD_CASTELLUM, "ろうそく", "candela",
+        "candle" },
     { 0x3059, STELAE_AD_ANTRUM, "すいしょう", "crystallus",
         "crystal" },
     { 0x3042, STELAE_AD_ANTRUM, "あな", "foramen", "hole" },
@@ -184,10 +185,10 @@ _ex_ordine (
     constans StelaeNotae* n,
        constans Eruditio* e,
              StelaeLocus  locus,
-     constans character*  ordo)
+      constans character* ordo)
 {
-    i32 prima   = ERUDITIO_NULLUM;
-    i32 visae   = ZEPHYRUM;
+    i32 prima = ERUDITIO_NULLUM;
+    i32 visae = ZEPHYRUM;
     i32 k;
 
     per (k = ZEPHYRUM; k < LITTERARUM_SCRIPTURAE
@@ -205,7 +206,7 @@ _ex_ordine (
         visae++;
         prima   = prima == ERUDITIO_NULLUM ? signum : prima;
         verbum  = stelae_verbum(runa);
-        si (   locus != STELAE_AD_CASTRA && verbum
+        si (   locus         != STELAE_AD_CASTRA && verbum
             && verbum->locus == locus)
         {
             redde signum;
@@ -239,8 +240,8 @@ _minime_exercita (
         }
         si (n < minimum)
         {
-            minimum  = n;
-            optimum  = signum;
+            minimum = n;
+            optimum = signum;
         }
     }
     redde optimum;
@@ -256,8 +257,8 @@ stelae_signum_eligere (
     constans character* secundus  = ORDO_KATAKANA;
                    i32  sumptae   = eruditio_signa_numerare(e,
                        LINGUA_IAPONICA);
-                   i32  signum;
-                   i32  k;
+                   i32 signum;
+                   i32 k;
 
     per (k = ZEPHYRUM; k < n->numerus; k++)
     {
@@ -289,7 +290,7 @@ stelae_signum_eligere (
 interior vacuum
 _addere (
              StelaeNotae* n,
-    constans StelaeNota*  nota)
+     constans StelaeNota* nota)
 {
     si (n->numerus >= STELAE_NOTARUM)
     {
@@ -398,8 +399,8 @@ _numerum_legere (
         && textus.datum[*locus] == (i8)'-';
     i32 primus;
 
-    *locus  += minus ? I : ZEPHYRUM;
-    primus   = *locus;
+    *locus += minus ? I : ZEPHYRUM;
+    primus = *locus;
     dum (   *locus < textus.mensura && textus.datum[*locus] >= (i8)'0'
          && textus.datum[*locus] <= (i8)'9'
          && *locus - primus < NUMERUS_LITTERAE)
@@ -407,7 +408,7 @@ _numerum_legere (
         v = v * X + (s64)(textus.datum[*locus] - (i8)'0');
         (*locus)++;
     }
-    si (   *locus == primus || *locus >= textus.mensura
+    si (   *locus               == primus || *locus >= textus.mensura
         || textus.datum[*locus] != finis || v > 2147483647)
     {
         redde FALSUM;
@@ -455,7 +456,7 @@ stelae_notas_legere (
         nota.id.castrorum  = (i32)v[IV];
         nota.signum        = (i32)v[V];
         nota.perfecta      = (i32)v[VI];
-        si (   nota.id.castrorum <= I && nota.perfecta <= I
+        si (   nota.id.castrorum              <= I && nota.perfecta <= I
             && stelae_runa_signi(nota.signum) != ZEPHYRUM
             && !stelae_nota(n, &nota.id))
         {

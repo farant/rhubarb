@@ -12,7 +12,7 @@ imagines_schirmi_initiare (
     ImaginesSchirmi* im,
             Pictrix* pictrix)
 {
-    hic_manens constans i32 ALBUM[I] = { 0xFFFFFFFFu };
+       hic_manens constans i32 ALBUM[I] = { 0xFFFFFFFFu };
     PictrixApparatusDescriptio d;
 
     memset(im, ZEPHYRUM, magnitudo(*im));
@@ -106,8 +106,8 @@ _pingere (
     {
         propria->color[k] *= propria->color[III];
     }
-    p.apparatus           = im->apparatus[addita ? I : ZEPHYRUM];
-    p.numerus             = VI;
+    p.apparatus  = im->apparatus[addita ? I : ZEPHYRUM];
+    p.numerus    = VI;
     p.texturae[ZEPHYRUM]  = textura.ansa != ZEPHYRUM ? textura
         : im->alba;
     p.captores[ZEPHYRUM]  = PICTRIX_CAPTOR_LINEARIS;
@@ -124,7 +124,7 @@ imagines_schirmi_rectangulum (
                 f32  y,
                 f32  latitudo,
                 f32  altitudo,
-      constans f32* color,
+       constans f32* color,
                 b32  addita)
 {
     UmbratorImagoschirmiPropria p;
@@ -154,7 +154,7 @@ imagines_schirmi_in_mundo (
              StereometriaMatrix m   = statua_oculi_matrix(oculus);
              StereometriaVector v;
                             f32 fy  = (f32)(1.0
-        / tan((f64)oculus->campus * PI_DIMIDIUM_GRADUS));
+                                / tan((f64)oculus->campus * PI_DIMIDIUM_GRADUS));
                             f32 fx  = fy * im->altitudo / im->latitudo;
 
     /* spatium machinae in loco lineare est: tres vectores sufficiunt.
@@ -167,10 +167,10 @@ imagines_schirmi_in_mundo (
     p.angulus[III]       = -v.z;
     v                    = stereometria_directionem_transformare(m,
         dexter);
-    p.dexter[ZEPHYRUM]   = v.x * fx;
-    p.dexter[I]          = v.y * fy;
-    p.dexter[II]         = v.z * -0.5f;
-    p.dexter[III]        = -v.z;
+    p.dexter[ZEPHYRUM]  = v.x * fx;
+    p.dexter[I]         = v.y * fy;
+    p.dexter[II]        = v.z * -0.5f;
+    p.dexter[III]       = -v.z;
     v                    = stereometria_directionem_transformare(m,
         deorsum);
     p.deorsum[ZEPHYRUM]  = v.x * fx;

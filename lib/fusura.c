@@ -248,12 +248,12 @@ _cmap_eligere (
     }
     per (k = ZEPHYRUM; k < numerus; k++)
     {
-        constans i8* linea        = t.datum + IV + k * VIII;
-                 i32 systema      = _b16(linea);
-                 i32 codificatio  = _b16(linea + II);
-                 i32 initium      = _b32(linea + IV);
-                 i32 forma;
-        FusuraTabula sub;
+         constans i8* linea        = t.datum + IV + k * VIII;
+                 i32  systema      = _b16(linea);
+                 i32  codificatio  = _b16(linea + II);
+                 i32  initium      = _b32(linea + IV);
+                 i32  forma;
+        FusuraTabula  sub;
 
         /* Unicode: systema 0; aut Windows (III) cum codificatione I
          * (planum primum) aut X (totum) */
@@ -280,16 +280,16 @@ _glypha_ex_quarta (
     FusuraTabula t,
              i32 runa)
 {
-             i32 numerus = _b16(t.datum + VI) / II;
-             i32 infima  = ZEPHYRUM;
-             i32 summa   = numerus;
-    constans i8* fines   = t.datum + XIV;
-    constans i8* initia  = fines + numerus * II + II;
-    constans i8* deltae  = initia + numerus * II;
-    constans i8* saltus  = deltae + numerus * II;
-             i32 initium;
-             i32 locus;
-             i32 glypha;
+             i32  numerus  = _b16(t.datum + VI) / II;
+             i32  infima   = ZEPHYRUM;
+             i32  summa    = numerus;
+     constans i8* fines    = t.datum + XIV;
+     constans i8* initia   = fines + numerus * II + II;
+     constans i8* deltae   = initia + numerus * II;
+     constans i8* saltus   = deltae + numerus * II;
+             i32  initium;
+             i32  locus;
+             i32  glypha;
 
     si (runa > 0xFFFFu)
     {
@@ -337,13 +337,13 @@ _glypha_ex_duodecima (
     FusuraTabula t,
              i32 runa)
 {
-    i32 infima = ZEPHYRUM;
-    i32 summa  = _b32(t.datum + XII);
+    i32 infima  = ZEPHYRUM;
+    i32 summa   = _b32(t.datum + XII);
 
     dum (infima < summa)
     {
-                 i32 media = infima + (summa - infima) / II;
-        constans i8* grex  = t.datum + XVI + media * XII;
+                 i32  media  = infima + (summa - infima) / II;
+         constans i8* grex   = t.datum + XVI + media * XII;
 
         si (runa < _b32(grex))
         {
@@ -454,9 +454,9 @@ _positio (
     constans FusuraIndexCff* ix,
                         i32  ordo)
 {
-    constans i8* p = ix->octeti.datum + III + ordo * ix->latus;
-             i32 v = ZEPHYRUM;
-             i32 k;
+     constans i8* p = ix->octeti.datum + III + ordo * ix->latus;
+             i32  v = ZEPHYRUM;
+             i32  k;
 
     per (k = ZEPHYRUM; k < ix->latus; k++)
     {
@@ -500,8 +500,8 @@ _dictum_quaerere (
              s32* operandi)
 {
     s32 acervus[OPERANDI_MAXIMI];
-    i32 numerus = ZEPHYRUM;
-    i32 k       = ZEPHYRUM;
+    i32 numerus  = ZEPHYRUM;
+    i32 k        = ZEPHYRUM;
 
     dum (k < t.mensura)
     {
@@ -531,12 +531,12 @@ _dictum_quaerere (
         }
         si (b == XXVIII && t.mensura - k >= II)
         {
-            v  = _s16(t.datum + k);
+            v = _s16(t.datum + k);
             k += II;
         }
         alioquin si (b == XXIX && t.mensura - k >= IV)
         {
-            v  = (s32)_b32(t.datum + k);
+            v = (s32)_b32(t.datum + k);
             k += IV;
         }
         alioquin si (b == XXX)

@@ -662,4 +662,17 @@ fenestra_praesentare_pixela (
     TabulaPixelorum* tabula);
 
 
+/* ==================================================
+ * Nuntius systematis
+ * ================================================== */
+
+/* Nuntium systematis monstrare et exspectare donec homo eum claudit.
+ * Fenestram nostram non poscit: post fenestra_destruere licet. Textus
+ * ASCII, lineae per '\n'. In cursu occulto vocandum non est (nemo
+ * eum clauderet). */
+vacuum
+fenestra_nuntium_monstrare (
+    constans character* titulus,
+    constans character* textus);
+
 #endif /* FENESTRA_H */

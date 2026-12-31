@@ -54,7 +54,7 @@ hic_manens constans ConstitutioMos MORES[] = {
       "Reach of the giraffe, added to the strike" },
     { "harena.portata.fungi", CONSTITUTIO_FRACTUS,
       PORTATA(V), "-1.5", "1.5", "0.05",
-      "Reach of the mushroom man, added to the strike" },
+      "Reach of the mushroom, added to the strike" },
     { "harena.portata.aviatoris", CONSTITUTIO_FRACTUS,
       PORTATA(VI), "-1.5", "1.5", "0.05",
       "Reach of the aviator, added to the strike" },

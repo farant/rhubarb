@@ -40,25 +40,36 @@ structura SessorPositura {
    StereometriaMatrix  matrices[SESSOR_NODI];
 };
 
-hic_manens constans character* BRACHIA[II][III] = {
-    { "upper_arm_l", "arm_l", "wing_l" },
-    { "upper_arm_r", "arm_r", "wing_r" }
+/* tituli GLB emptorum, deinde figurarum domus (heros.h) */
+hic_manens constans character* BRACHIA[II][IV] = {
+    { "upper_arm_l", "arm_l", "wing_l",
+        "bracchium_sin" },
+    { "upper_arm_r", "arm_r", "wing_r",
+        "bracchium_dex" }
 };
-hic_manens constans character* BRACHIA_INFERIORA[II] = {
-    "forearm_l", "forearm_r"
+hic_manens constans character* BRACHIA_INFERIORA[II][II] = {
+    { "forearm_l", "antebracchium_sin" },
+    { "forearm_r", "antebracchium_dex" }
 };
-hic_manens constans character* MANUS[II][II] = {
-    { "hand_l", "paw_l" }, { "hand_r", "paw_r" }
+hic_manens constans character* MANUS[II][III] = {
+    { "hand_l", "paw_l", "manus_sin" },
+    { "hand_r", "paw_r", "manus_dex" }
 };
-hic_manens constans character* FEMORA[II][II] = {
-    { "thigh_l", "leg_l" }, { "thigh_r", "leg_r" }
+hic_manens constans character* FEMORA[II][III] = {
+    { "thigh_l", "leg_l", "crus_sin" },
+    { "thigh_r", "leg_r", "crus_dex" }
 };
-hic_manens constans character* TIBIAE[II] = { "shin_l", "shin_r" };
-hic_manens constans character* PEDES[II][II] = {
-    { "foot_l", "boot_l" }, { "foot_r", "boot_r" }
+hic_manens constans character* TIBIAE[II][II] = {
+    { "shin_l", "tibia_sin" }, { "shin_r", "tibia_dex" }
 };
-hic_manens constans character* TRUNCI[] = { "torso", "chest", "body" };
-hic_manens constans character* CAPITA[] = { "head", "neck" };
+hic_manens constans character* PEDES[II][III] = {
+    { "foot_l", "boot_l", "pes_sin" },
+    { "foot_r", "boot_r", "pes_dex" }
+};
+hic_manens constans character* TRUNCI[] = {
+    "torso", "chest", "body", "corpus"
+};
+hic_manens constans character* CAPITA[] = { "head", "neck", "caput" };
 
 
 /* ==================================================
@@ -253,14 +264,14 @@ sessor_posituram_personae (
         redde ZEPHYRUM;
     }
     statua_positura(statua, -I, 0.0f, p->quies);
-    p->truncus  = _invenire(statua, tituli, TRUNCI, III);
-    p->caput    = _invenire(statua, tituli, CAPITA, II);
+    p->truncus  = _invenire(statua, tituli, TRUNCI, IV);
+    p->caput    = _invenire(statua, tituli, CAPITA, III);
     per (k = ZEPHYRUM; k < II; k++)
     {
         _artum_addere(p,
-            _invenire(statua, tituli, FEMORA[k], II),
-            _invenire(statua, tituli, &TIBIAE[k], I),
-            _invenire(statua, tituli, PEDES[k], II), VERUM);
+            _invenire(statua, tituli, FEMORA[k], III),
+            _invenire(statua, tituli, TIBIAE[k], II),
+            _invenire(statua, tituli, PEDES[k], III), VERUM);
     }
     crura = p->numerus;
     si (crura == ZEPHYRUM)
@@ -271,9 +282,9 @@ sessor_posituram_personae (
     per (k = ZEPHYRUM; k < II; k++)
     {
         _artum_addere(p,
-            _invenire(statua, tituli, BRACHIA[k], III),
-            _invenire(statua, tituli, &BRACHIA_INFERIORA[k], I),
-            _invenire(statua, tituli, MANUS[k], II), FALSUM);
+            _invenire(statua, tituli, BRACHIA[k], IV),
+            _invenire(statua, tituli, BRACHIA_INFERIORA[k], II),
+            _invenire(statua, tituli, MANUS[k], III), FALSUM);
     }
     redde p->numerus;
 }

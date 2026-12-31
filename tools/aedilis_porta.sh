@@ -193,17 +193,28 @@ for o in $(sed -n 's/^compilare "[^"]*" "\([^"]*\)".*/\1/p' "$VR/struere.sh"); d
 done
 vr_n=$(grep -c '^compilare "' "$VR/struere.sh")
 vr1=$(bash "$VR/struere.sh" 2>&1 | grep -c '\[obiectum\]')
+# aequalitas (secunda eadem): recompilat, ergo fons mutatus statim post
+# compilationem numquam cum obiecto vetere nectitur. Fons solum (CAPITA
+# vacua, ne caput recentius causa sit): obiectum tempus fontis accipit
+vr_f="$(sed -n 's/^compilare "\([^"]*\)" "\([^"]*\)".*/\1 \2/p' "$VR/struere.sh" | head -1)"
+touch -r "${vr_f% *}" "$VR/obiecta/${vr_f#* }"
+sed 's|^CAPITA=.*|CAPITA=""|' "$VR/struere.sh" > "$VR/sine_capitibus.sh"
+vr3=$(bash "$VR/sine_capitibus.sh" 2>&1 | grep -c '\[obiectum\]')
 touch "$VR/recens.h"
 # sine 'sed -i': BSD argumentum poscit, GNU non
 sed -e "s|^CAPITA=\"|CAPITA=\"$VR/absens.h |" \
     -e "/^CAPITA=/s|\"\$| $VR/recens.h\"|" "$VR/struere.sh" \
     > "$VR/struere.sh.novum" && mv "$VR/struere.sh.novum" "$VR/struere.sh"
 vr2=$(bash "$VR/struere.sh" 2>&1 | grep -c '\[obiectum\]')
+# caput et obiecta temporis eiusdem: omnia
+touch -r "$VR/recens.h" "$VR"/obiecta/*
+vr4=$(bash "$VR/struere.sh" 2>&1 | grep -c '\[obiectum\]')
 rm -rf "$VR"
-if [ "$vr_n" -gt 0 ] && [ "$vr1" = 0 ] && [ "$vr2" = "$vr_n" ]; then
-    echo "bona: caput recentissimum (recens 0/$vr_n; caput tactum $vr2/$vr_n)"
+if [ "$vr_n" -gt 0 ] && [ "$vr1" = 0 ] && [ "$vr2" = "$vr_n" ] \
+    && [ "$vr3" = 1 ] && [ "$vr4" = "$vr_n" ]; then
+    echo "bona: caput recentissimum (recens 0/$vr_n; caput tactum $vr2/$vr_n; aequalitas fontis $vr3, capitis $vr4/$vr_n)"
 else
-    echo "FRACTA (caput recentissimum): recens $vr1 (0), caput tactum $vr2 ($vr_n)"
+    echo "FRACTA (caput recentissimum): recens $vr1 (0), caput tactum $vr2 ($vr_n), aequalitas fontis $vr3 (1), capitis $vr4 ($vr_n)"
     fracta="$fracta caput_recentissimum"
 fi
 

@@ -94,7 +94,7 @@ _locum_quaerere (
     {
         GlyphothecaLocus* l = &g->loci[k & (g->locorum - I)];
 
-        si (!l->fons || (l->fons == f && l->glypha == glypha
+        si (   !l->fons || (l->fons == f && l->glypha == glypha
             && l->mensura == mensura && l->fractio == fractio))
         {
             redde l;
@@ -118,7 +118,7 @@ glyphotheca_petere (
                  s32  integrum;
 
     /* ad quartam proximam; pavimentum etiam negativis */
-    calamus  += (s32)GRADUS_FRACTIONIS / II;
+    calamus   += (s32)GRADUS_FRACTIONIS / II;
     integrum  = calamus / (s32)ATRAMENTUM_PIXELUM;
     si (integrum * (s32)ATRAMENTUM_PIXELUM > calamus)
     {
@@ -126,8 +126,8 @@ glyphotheca_petere (
     }
     fractio = (i32)(calamus - integrum * (s32)ATRAMENTUM_PIXELUM)
         / GRADUS_FRACTIONIS;
-    *x      = integrum;
-    l       = _locum_quaerere(g, f, glypha, mensura, fractio);
+    *x  = integrum;
+    l   = _locum_quaerere(g, f, glypha, mensura, fractio);
     si (l->fons)
     {
         redde &l->picta;
@@ -162,7 +162,7 @@ glyphotheca_petere (
     l->mensura  = mensura;
     l->fractio  = fractio;
     l->picta    = a;
-    g->octeti  += octeti;
+    g->octeti   += octeti;
     g->plena++;
     g->pictae++;
     redde &l->picta;
