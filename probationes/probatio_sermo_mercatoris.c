@@ -192,6 +192,9 @@ _sectio_discere (
     sermo_mercatoris_gradui(&s, &q, C);
     CREDO_VERUM(s.linea == SERMO_NULLA);
     CREDO_NECESSE(sermo_mercatoris_incipere(&s, SARCINA, c->piscina));
+    CREDO_GRADUS("linea quae iam dicitur statim explicatur");
+    _agere(&s, &q, C);
+    CREDO_VERUM(s.bulla.patet && !s.bulla.componenda);
     eruditio_incipere(&e);
     CREDO_VERUM(eruditio_verbum_discere(&e, LINGUA_IAPONICA,
         chorda_ex_literis("glans", c->piscina)));
