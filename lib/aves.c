@@ -2412,13 +2412,19 @@ _locum_nascendi_eligere (
         redde grex->sedes_nota
             ? _aquam_eligere(a, l, NIHIL, grex->sedes.x, grex->sedes.z,
                 0.0f, PI, 0.5f, 7.0f, 8.0f, ad)
+            /* prope ripam personae, si licet */
             : _aquam_eligere(a, l, NIHIL, l->persona.x, l->persona.z,
-                0.0f, PI, prope * 0.5f, procul, 12.0f, ad);
+                0.0f, PI, prope * 0.3f, procul * 0.55f, 12.0f, ad)
+                || _aquam_eligere(a, l, NIHIL, l->persona.x,
+                    l->persona.z, 0.0f, PI, prope * 0.5f, procul, 12.0f,
+                    ad);
     }
     si (genus == AVIS_ARDEA)
     {
         redde _vadum_eligere(a, l, l->persona.x, l->persona.z, 0.0f, PI,
-            prope * 0.6f, procul, 14.0f, ad);
+                prope * 0.3f, procul * 0.55f, 14.0f, ad)
+            || _vadum_eligere(a, l, l->persona.x, l->persona.z, 0.0f,
+                PI, prope * 0.6f, procul, 14.0f, ad);
     }
     si (genus == AVIS_ALCEDO)
     {
