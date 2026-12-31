@@ -69,3 +69,12 @@ counter is not documented, so it is measured once at the start (1 ms).
 other programs, 46 on the graphics card, 10 on collecting cliffs ("rupes
 metere"), 3 on the rest. The recorder itself: 18 microseconds per frame
 on average, 2.8 ms at most (before: 21 and 12, in the walk 17.8 at most).
+
+## 2026-12-31 bin/commentarius did not answer -provenientia
+
+The action in aedificatio.stml promises `provenientia="relatio"`, but the
+tool's main never called `provenientia_respondere`. The tool built and
+worked; only a fresh clone showed it: `clone_praeparare` stops at the first
+broken action and leaves out everything behind it (44 targets here, and with
+them five gates). muri_specimen had the same fault earlier. For a new tool:
+the plagula comment, the include, the externus line and the call, all four.

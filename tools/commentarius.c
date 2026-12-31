@@ -23,6 +23,8 @@
  * Exitus: 0 bene, 1 plagula deest aut legi non potest, 2 usus pravus,
  *         3 limes superatus
  */
+/* plagula provenientiae (fabrica T7): '-provenientia' respondetur */
+/* <aedilis obiectum="build/fabrica/provenientia/commentarius.c"/> */
 #include "latina.h"
 #include "piscina.h"
 #include "filum.h"
@@ -30,6 +32,7 @@
 #include "commentarius.h"
 #include "commentarius_lectio.h"
 #include "commentarius_pagina.h"
+#include "provenientia.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -39,6 +42,8 @@
 #define PESSIMA         XII
 #define PARTES_GRAVES   XVI
 #define VIAE_MAXIMAE    XL
+
+externus constans ProvenientiaRelatio provenientia_commentarius;
 
 interior integer
 _usus (vacuum)
@@ -521,6 +526,12 @@ principale (
                integer  codex    = ZEPHYRUM;
                integer  k        = I;
 
+    si (provenientia_respondere((s32)argc, argv,
+        &provenientia_commentarius))
+    {
+        piscina_destruere(piscina);
+        redde ZEPHYRUM;
+    }
     viae[ZEPHYRUM] = NIHIL;
     si (   argc > I && (   strcmp(argv[I], "index") == ZEPHYRUM
                      || strcmp(argv[I], "tempora") == ZEPHYRUM
