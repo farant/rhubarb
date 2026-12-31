@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2587 questions in 723 units · quomodo 1466 · cur 346 · quid 356 · possumne 411 · quando 3 · quare 5</p>
+<p class="nota">2589 questions in 724 units · quomodo 1468 · cur 346 · quid 356 · possumne 411 · quando 3 · quare 5</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -46,6 +46,7 @@
 <li><a href="#ambulator_fumaria">ambulator_fumaria</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_gigas">ambulator_gigas</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_hypogeum">ambulator_hypogeum</a> <span class="nota">1</span></li>
+<li><a href="#ambulator_initium">ambulator_initium</a> <span class="nota">2</span></li>
 <li><a href="#ambulator_iussum">ambulator_iussum</a> <span class="nota">4</span></li>
 <li><a href="#ambulator_mundi">ambulator_mundi</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_officina">ambulator_officina</a> <span class="nota">3</span></li>
@@ -1077,6 +1078,15 @@
 <ol class="quaestiones">
 <li id="ambulator_hypogeum-1"><span class="status">quomodo</span>how does the walker go into a dungeon and come back?
 <div class="responsum">ambulator_hypogeum_creare loads the models once, at the first entrance. ambulator_hypogeum_intrare starts the dungeon of a seed. While it runs, send it keys and gamepad notices, call ambulator_hypogeum_agere each frame and draw with ambulator_hypogeum_pingere instead of the world. When agere returns FALSUM the player is outside again; acorns and pets are kept for the next visit.<br><span class="nota">symbolum <code>ambulator_hypogeum_creare</code> <code>ambulator_hypogeum_intrare</code> <code>ambulator_hypogeum_agere</code> <code>ambulator_hypogeum_pingere</code> · via <a href="../tools/ambulator.c"><code>tools/ambulator.c</code></a></span></div></li>
+</ol>
+
+<h2 id="ambulator_initium">ambulator_initium</h2>
+<p class="nota"><a href="../include/ambulator_initium.h"><code>include/ambulator_initium.h</code></a> · <a href="../lib/ambulator_initium.interrogationes.stml"><code>lib/ambulator_initium.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="ambulator_initium-1"><span class="status">quomodo</span>how do I start the walker without typing its options every time?
+<div class="responsum">Run it once with the options you want and -memora added: it stores them and exits. From then on bin/ambulator alone uses them, in this folder only. Options you type win over remembered ones, and hidden, timed or scripted runs never read them. -memora alone forgets everything.<br><span class="nota">symbolum <code>ambulator_initium_memorare</code> <code>ambulator_initii_verba</code> <code>ambulator_initium_dilatare</code> <code>AMBULATOR_INITII_VALOR</code> · via <a href="../include/ambulator_initium.h"><code>include/ambulator_initium.h</code></a></span></div></li>
+<li id="ambulator_initium-2"><span class="status">quomodo</span>how do I add a world to the walker's start menu, or remove one?
+<div class="responsum">Each world is one line in the table MUNDI of lib/ambulator_initium.c: its name and the ordinary options that open it. Add or delete the line.<br><span class="nota">symbolum <code>AmbulatorInitiiMundus</code> <code>ambulator_initii_mundus</code> <code>ambulator_initii_mundorum</code> · via <a href="../include/ambulator_initium.h"><code>include/ambulator_initium.h</code></a></span></div></li>
 </ol>
 
 <h2 id="ambulator_iussum">ambulator_iussum</h2>
