@@ -2895,6 +2895,9 @@
   <vocabulum lemma="itinerarium" lingua="latina" classis="substantivum" nota="index viae cum stationibus (ut Itinerarium Antonini): iter quod machina per ludum facit; include/itinerarium.h 2026-12-31">
     <forma textus="itinerarium"/><forma textus="itinerarii"/>
   </vocabulum>
+  <vocabulum lemma="aspersorium" lingua="latina" classis="substantivum" nota="instrumentum quod aquam spargit (ab aspergere); harena_furtum.h 2026-12-31">
+    <forma textus="aspersorium"/>
+  </vocabulum>
   <vocabulum lemma="pipitus" lingua="latina" classis="substantivum" nota="vox pulli aut rapuli (a pipire); harena_furtum.c 2026-12-31">
     <forma textus="pipitus"/>
   </vocabulum>

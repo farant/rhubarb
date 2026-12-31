@@ -399,6 +399,96 @@ _sectio_vorago (
     CREDO_VERUM(l->p.athletae[ZEPHYRUM].y > -1.0f);
 }
 
+/* furtum: solo XIV primum, bestiolam habenti, uni lusori; vita et
+ * auctus manent, glandes corvi in peculium eunt, solum XV sequitur */
+interior vacuum
+_sectio_furtum (
+    CredoContextus* c)
+{
+             Ludus* l      = _ludum_parare(IV);
+    HarenaViaticum  v;
+               b32  furatus  = FALSUM;
+               s32  ante     = ZEPHYRUM;
+               s32  vita     = ZEPHYRUM;
+               s32  k;
+
+    (vacuum)c;
+    l->mores.furtum_per  = XVIII;
+    l->mores.carrus_per  = II;
+    l->mores.asseclae    = I;
+    per (k = I; k < XL; k++)
+    {
+        CREDO_VERUM((harena_descensus_locus(&l->mores, k)
+            == HARENA_DESCENSUS_FURTUM)
+            == (k == XIV || k == XXXII));
+        CREDO_VERUM((harena_descensus_locus(&l->mores, k)
+            == HARENA_DESCENSUS_CARRUS) == (k % VI == V));
+    }
+    l->mores.asseclae = ZEPHYRUM;
+    CREDO_VERUM(harena_descensus_locus(&l->mores, XIV)
+        != HARENA_DESCENSUS_FURTUM);
+    l->mores.asseclae    = II;
+    l->mores.furtum_per  = ZEPHYRUM;
+    CREDO_VERUM(harena_descensus_locus(&l->mores, XIV)
+        != HARENA_DESCENSUS_FURTUM);
+    l->mores.furtum_per  = XVIII;
+
+    harena_hypogeum_viaticum(&l->d.hypogeum, &l->p, &v);
+    v.profunditas = XIII;
+    CREDO_VERUM(harena_descensus_ex_viatico(&l->d, &l->p, &l->mores, IV,
+        &v));
+    l->d.merces.peculium.res[PECULIUM_ASSECLA]  = II;
+    l->d.merces.peculium.formae[ZEPHYRUM]       = ASSECLA_FLOS;
+    l->d.merces.peculium.formae[I]              = ASSECLA_FLOS;
+    per (k = ZEPHYRUM; k < (s32)GRADUS_MAXIMI
+        && harena_descensus_profunditas(&l->d) < XV; k++)
+    {
+        si (_gradus(l, harena_descensus_automaton(&l->d, &l->p,
+            ZEPHYRUM)) == HARENA_DESCENSUS_FRACTUS)
+        {
+            frange;
+        }
+        si (l->d.in_furto && !furatus)
+        {
+            furatus  = VERUM;
+            ante     = l->d.merces.peculium.nummi;
+            vita     = l->p.athletae[ZEPHYRUM].vita;
+            CREDO_AEQUALIS_S32(harena_descensus_profunditas(&l->d),
+                (s32)XIV);
+            CREDO_AEQUALIS_I32((i32)l->d.furtum->forma,
+                (i32)ASSECLA_FLOS);
+            CREDO_VERUM(harena_descensus_extra_hypogeum(&l->d));
+            CREDO_FALSUM(harena_descensus_oculo_alio(&l->d));
+        }
+    }
+    CREDO_VERUM(furatus);
+    CREDO_FALSUM(l->d.in_furto);
+    CREDO_AEQUALIS_S32(harena_descensus_profunditas(&l->d), (s32)XV);
+    CREDO_VERUM(l->d.merces.peculium.nummi >= ante
+        + (s32)(FURTI_RES * FURTI_PRAEMIUM));
+    CREDO_VERUM(l->p.athletae[ZEPHYRUM].vita >= vita);
+    CREDO_FALSUM(l->p.athletae[ZEPHYRUM].alienus);
+    CREDO_AEQUALIS_I32((i32)l->p.exitus, (i32)PUGNA_PUGNATUR);
+
+    /* socius in furto exspectat, solo proximo adest */
+    CREDO_VERUM(harena_descensus_in_furtum(&l->d, &l->p, &l->mores,
+        XXXII));
+    CREDO_VERUM(l->d.in_furto);
+    harena_descensus_socium_ponere(&l->d, &l->p, &l->mores, VERUM);
+    CREDO_AEQUALIS_I32(l->p.athletarum, I);
+    l->p.exitus         = PUGNA_VICTA;
+    l->d.furtum->finis  = FURTI_FINIS;
+    CREDO_AEQUALIS_I32((i32)_gradus(l, _versus(0.0f, 0.0f)),
+        (i32)HARENA_DESCENSUS_LOCUS_NOVUS);
+    CREDO_FALSUM(l->d.in_furto);
+    CREDO_AEQUALIS_I32(l->p.athletarum, II);
+    CREDO_MAIOR_I32((i32)l->p.athletae[I].vita, ZEPHYRUM);
+
+    /* duo ludunt: solum XIV quod sine furto esset */
+    (vacuum)harena_descensus_in_furtum(&l->d, &l->p, &l->mores, XIV);
+    CREDO_FALSUM(l->d.in_furto);
+}
+
 /* quis locus in quoque solo sit, cum mores ordinarii OMNES valent:
  * carrus semper post voraginem venit, quae scalam hypogei non habet */
 interior vacuum
@@ -786,6 +876,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "iactus", _sectio_iactus, _parare, _purgare, NIHIL, NIHIL },
     { "carrus", _sectio_carrus, _parare, _purgare, NIHIL, NIHIL },
     { "circus", _sectio_circus, _parare, _purgare, NIHIL, NIHIL },
+    { "furtum", _sectio_furtum, _parare, _purgare, NIHIL, NIHIL },
     { "vorago", _sectio_vorago, _parare, _purgare, NIHIL, NIHIL },
     { "ordo", _sectio_ordo, _parare, _purgare, NIHIL, NIHIL },
     { "bellum", _sectio_bellum, _parare, _purgare, NIHIL, NIHIL },

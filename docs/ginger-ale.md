@@ -848,6 +848,7 @@ Bells, computed as sums of fading tones: no recordings. A bell is a line in `mus
 |---|---|---|
 | `sonus_loci` | How loud each background sound should be, from season, hour and place. | `sonus_loci_promovere(&s, &locus, dt)` |
 | `sonus_ambiens` | Plays the background sounds, and calls placed in the world. | `sonus_ambiens_curare(&s, tempus_anni, hora, ms, legere, ctx)` |
+| `cantus_virgae` | A theremin for one stick: the pitch glides and leans towards a five-note scale. | `cantus_virgae_moderari(&a, held, x, y)` |
 | `sonus_brevis` | Plays one short sound: a jump, a coin, a landing. | `sonus_brevis_sonare(&s, &nummus, 1.0f, 0.0f)` |
 | `sonus_musicus` | Plays a piece of music from the song book while the game runs, in a loop, and fades when the place changes. | `sonus_musicus_petere(&m, "fodina")` |
 | `sonus_perpetuus` | A sound that lasts as long as something happens, such as wheels on a rail. | `sonus_perpetuus_ponere(&p, 0.5f, 0.0f)` |
@@ -1368,8 +1369,16 @@ to the rug, or drop it (strike again). Monsters only chase you when they see you
 with a thing: whoever catches you carries it back home, and nothing else is
 lost. Among the turnips in a garden bed you are just another turnip while you sit
 still, and nobody looks under a table. A squeak (jump) lures them. With all three
-things on the rug the crow pushes its bookshelf aside. Yellow dots on the ground
-show how far a monster sees.
+things on the rug the crow pushes its bookshelf aside. A sprinkler, a kettle or a
+music box (two of them in every room) can be turned on with a strike: the nearest
+monster with nothing better to do has to walk over and turn it off again. Hold
+dash to sing (up and down bends the note): every monster in the room slowly drifts
+over, harmless and dreamy, for as long as you sing and four seconds longer.
+
+Once you own a seedling, the dungeon can have this level too: with the
+setting `harena.furtum.per` 18 it takes floors 14, 32 and 50 (0, the default: none;
+one player only). You are one of your own seedlings there, and the crow pays ten
+acorns for every thing. `-furtum` alone always starts the level by itself.
 
 Trolls guard the hoist from floor 6: one on floor 6, two on 9, three on 12 and below
 (`harena_hypogeum_trucum`). `-truces 1`, `-truces 2` and `-truces 3` start in a room with

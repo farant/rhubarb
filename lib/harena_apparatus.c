@@ -148,6 +148,9 @@ harena_apparatum_struere (
         (vacuum)harena_merces_comitem_vestire(a->descensus.mercium,
             piscina, (AsseclaForma)k,
             statuae[COMITUM_STATUAE + k].statua);
+        (vacuum)harena_furti_picturam_vestire(a->descensus.furtum,
+            piscina, (AsseclaForma)k,
+            statuae[COMITUM_STATUAE + k].statua);
     }
     (vacuum)harena_merces_mercatorem_vestire(a->descensus.mercium,
         piscina, statuae[MERCATORIS_STATUA].statua);

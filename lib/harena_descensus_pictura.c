@@ -36,10 +36,11 @@ harena_descensus_picturam_creare (
     p->vorago       = harena_vorago_pictura_creare(piscina);
     p->circus       = harena_circus_pictura_creare(piscina);
     p->bellum       = harena_bellum_pictura_creare(piscina);
+    p->furtum       = harena_furti_pictura_creare(piscina, NIHIL);
     redde pictura && gigantis && p->hypogei && p->mercium && p->saltus
         && p->carrus && p->vorago && p->bellum && p->iactuum
         && p->elementorum && p->ictuum && p->faucium && p->circus
-        && p->machinarum;
+        && p->machinarum && p->furtum;
 }
 
 /* quota pars gradus proximi tempore @mundi transierit */
@@ -256,7 +257,8 @@ _voraginem_locare (
 b32
 harena_descensus_picturam_locare (
       HarenaDescensusPictura* p,
-    constans HarenaDescensus* d)
+    constans HarenaDescensus* d,
+              constans Pugna* pugna)
 {
     i32 k;
 
@@ -274,6 +276,7 @@ harena_descensus_picturam_locare (
     harena_fauces_picturam_vacare(p->faucium, p->pictura);
     harena_picturam_lucem_ponere(p->pictura, NIHIL, NIHIL);
     p->pugna = NIHIL;             /* loci prioris */
+    harena_furti_picturam_dimittere(p->furtum, p->pictura);
     si (!d->in_circo)
     {
         harena_circus_picturam_dimittere(p->circus, p->pictrix);
@@ -306,6 +309,15 @@ harena_descensus_picturam_locare (
         redde VERUM;
     }
     harena_vorago_picturam_dimittere(p->vorago, p->pictrix);
+    si (d->in_furto)
+    {
+        harena_saltus_picturam_dimittere(p->saltus, p->pictrix);
+        harena_carrus_picturam_dimittere(p->carrus, p->pictrix);
+        harena_picturam_a_latere(p->pictura, NIHIL);
+        harena_furti_picturam_incipere(p->furtum, p->pictura, d->furtum,
+            pugna, (i32)(d->semen % (i64)M));
+        redde VERUM;
+    }
     si (d->in_circo)
     {
         harena_saltus_picturam_dimittere(p->saltus, p->pictrix);
@@ -386,6 +398,11 @@ harena_descensus_picturam_gradui (
     i32 k;
 
     p->pugna = pugna;
+    si (p->descensus->in_furto)
+    {
+        harena_furti_picturam_gradui(p->furtum, p->pictura, pugna);
+        redde;
+    }
     si (p->descensus->in_saltu)
     {
         harena_saltus_picturam_gradui(p->saltus);
@@ -486,6 +503,15 @@ harena_descensus_sonare (
         harena_musica_transitus(d));
     si (d->in_saltu)
     {
+        redde;
+    }
+    si (d->in_furto)
+    {
+        harena_furtum_sonare(d->furtum, sonus);
+        si (d->merces.capti > ZEPHYRUM)
+        {
+            harena_sonum_rei(sonus, HARENA_SONUS_NUMMUS);
+        }
         redde;
     }
     si (d->in_carro || d->in_circo)

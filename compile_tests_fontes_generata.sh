@@ -150,6 +150,7 @@ declare -a SOURCE_FILES=(
     "lib/cantuale.c"
     "lib/cantuale_infixum.c"
     "lib/cantus.c"
+    "lib/cantus_virgae.c"
     "lib/capitula.c"
     "lib/capsula.c"
     "lib/capsula_caudae.c"

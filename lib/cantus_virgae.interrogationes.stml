@@ -1,0 +1,13 @@
+<interrogationes unitas="cantus_virgae">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I let the player play or sing a tune with the stick, like a theremin?
+    <responsum symbolum="cantus_virgae_parare cantus_virgae_moderari cantus_virgae_curare" via="lib/harena_sonus.c">Prepare
+      it once on the game's SonusAmbiens. Each step, call
+      cantus_virgae_moderari with whether the button is held and the
+      stick; each frame, call cantus_virgae_curare. The pitch glides and
+      leans towards a five-note scale, so anything sounds pleasant. To
+      draw the pitch without sound, move your own VirgaeManus with
+      cantus_virgae_manum_movere.</responsum>
+  </interrogatio>
+</interrogationes>
