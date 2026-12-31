@@ -26,6 +26,14 @@ heros_motus_addere (
      Statua* statua,
     Piscina* piscina);
 
+/* idem veste ampla: manus demissae extra vestem manent, cuius dimidia
+ * latitudo ad coxas latus_vestis est (unitates fabricae; 0 = nulla) */
+b32
+heros_motus_vestiti_addere (
+     Statua* statua,
+        f32  latus_vestis,
+    Piscina* piscina);
+
 /* momentum ictus cycli, secundae; -1 = nullum */
 f32
 heros_motus_ictus (

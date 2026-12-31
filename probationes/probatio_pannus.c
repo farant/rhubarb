@@ -1,0 +1,407 @@
+/* probatio_pannus.c - pannus, partes statuae in pannum versae, tunica
+ * procyonis: quies, membra, saltus, motus */
+
+#include "credo.h"
+#include "heros.h"
+#include "heros_motus.h"
+#include "heros_pannus.h"
+#include "heros_plagula.h"
+#include "heros_procyon.h"
+#include "heros_vulpes.h"
+#include "pannus.h"
+#include "statua_glb.h"
+#include <math.h>
+#include <stdio.h>
+#include <string.h>
+
+#define ORDINES    VI
+#define COLUMNAE   VIII
+#define PUNCTA     (ORDINES * COLUMNAE)
+#define QUADRUM    (1.0f / 60.0f)
+
+hic_manens Piscina* piscina_suitae;
+
+/* numerus infra (supra) limitem; fractus scribitur */
+interior b32
+_infra (
+    f32 numerus,
+    f32 limes)
+{
+    si (!(numerus < limes))
+    {
+        imprimere("  %.5f non infra %.5f\n", (duplex)numerus,
+            (duplex)limes);
+        redde FALSUM;
+    }
+    redde VERUM;
+}
+
+interior StereometriaVector
+_v (
+    f32 x,
+    f32 y,
+    f32 z)
+{
+    redde stereometria_vector(x, y, z);
+}
+
+/* velum planum: x -0.5 .. 0.5, y 1 .. 0, z 0; foras +z */
+interior Pannus*
+_velum (
+    constans PannusMembrum* membra,
+                       i32  membrorum)
+{
+    StereometriaVector puncta[PUNCTA];
+           PannusForma f;
+                   i32 k;
+
+    per (k = ZEPHYRUM; k < PUNCTA; k++)
+    {
+        puncta[k] = _v((f32)(k % COLUMNAE) / (f32)(COLUMNAE - I) - 0.5f,
+            1.0f - (f32)(k / COLUMNAE) / (f32)(ORDINES - I), 0.0f);
+    }
+    memset(&f, ZEPHYRUM, magnitudo(f));
+    f.puncta     = puncta;
+    f.plagae     = I;
+    f.ordines    = ORDINES;
+    f.columnae   = COLUMNAE;
+    f.medium     = _v(0.0f, 0.0f, -0.5f);
+    f.membra     = membra;
+    f.membrorum  = membrorum;
+    f.mores      = pannus_mores_ordinarii();
+    redde pannus_creare(piscina_suitae, &f);
+}
+
+/* distantia maxima puncti a loco quietis in sede */
+interior f32
+_vagatio (
+                constans Pannus* p,
+             StereometriaMatrix  sedes)
+{
+    f32 maxima = 0.0f;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < pannus_punctorum(p); k++)
+    {
+        StereometriaVector q = _v((f32)(k % COLUMNAE) / (f32)(COLUMNAE
+            - I) - 0.5f, 1.0f - (f32)(k / COLUMNAE) / (f32)(ORDINES
+            - I), 0.0f);
+        f32 d = stereometria_longitudo(stereometria_subtrahere(
+            stereometria_addere(pannus_puncta(p)[k], pannus_origo(p)),
+            stereometria_punctum_transformare(sedes, q, NIHIL)));
+
+        /* numerus non finitus quoque deprehenditur */
+        si (!(d <= maxima))
+        {
+            maxima = d;
+        }
+    }
+    redde maxima;
+}
+
+interior vacuum
+_sectio_quies (
+    CredoContextus* ctx)
+{
+              Pannus* p = _velum(NIHIL, ZEPHYRUM);
+  StereometriaMatrix  s = stereometria_multiplicare(
+      stereometria_translatio(_v(300.0f, 20.0f, -700.0f)),
+      stereometria_rotatio_y(1.1f));
+                 i32 k;
+
+    (vacuum)ctx;
+    CREDO_NON_NIHIL(p);
+    CREDO_GRADUS("figura recta stat: rete non movetur");
+    per (k = ZEPHYRUM; k < 600u; k++)
+    {
+        pannus_gradi(p, s, NIHIL, _v(0.0f, 0.0f, 0.0f), QUADRUM);
+    }
+    CREDO_VERUM(_infra(_vagatio(p, s), 0.001f));
+    CREDO_GRADUS("inclinata: pannus ad verticalem vergit, summum haeret");
+    s = stereometria_rotatio_x(0.5f);
+    pannus_quiescere(p);
+    per (k = ZEPHYRUM; k < 240u; k++)
+    {
+        pannus_gradi(p, s, NIHIL, _v(0.0f, 0.0f, 0.0f), QUADRUM);
+    }
+    CREDO_VERUM(_infra(0.05f, _vagatio(p, s)));
+    CREDO_VERUM(_infra((f32)fabs((f64)(pannus_puncta(p)[ZEPHYRUM].z
+        - 1.0f * (f32)sin(0.5))), 0.001f));
+    CREDO_GRADUS("ventus pannum movet, sine vento redit");
+    s = stereometria_identitas();
+    pannus_quiescere(p);
+    per (k = ZEPHYRUM; k < 120u; k++)
+    {
+        pannus_gradi(p, s, NIHIL, _v(0.0f, 0.0f, 8.0f), QUADRUM);
+    }
+    CREDO_VERUM(_infra(0.05f, pannus_puncta(p)[PUNCTA - I].z));
+    per (k = ZEPHYRUM; k < 600u; k++)
+    {
+        pannus_gradi(p, s, NIHIL, _v(0.0f, 0.0f, 0.0f), QUADRUM);
+    }
+    CREDO_VERUM(_infra(_vagatio(p, s), 0.01f));
+}
+
+interior vacuum
+_sectio_membrum (
+    CredoContextus* ctx)
+{
+         PannusMembrum  m;
+                Pannus* p;
+                   i32  k;
+                   f32  pessima = 0.0f;
+
+    (vacuum)ctx;
+    m.a         = _v(-0.6f, 0.4f, -0.30f);
+    m.b         = _v(0.6f, 0.4f, -0.30f);
+    m.radius_a  = 0.2f;
+    m.radius_b  = 0.2f;
+    m.latus     = 1.0f;
+    p           = _velum(&m, I);
+    CREDO_NON_NIHIL(p);
+    CREDO_GRADUS("membrum velum impellit neque transit");
+    per (k = ZEPHYRUM; k < 180u; k++)
+    {
+        /* prorsum usque ad 0.40, ergo 0.30 ultra planum velo */
+                       f32 z = (f32)(k < 60u ? k : 60u) / 60.0f * 0.40f;
+        StereometriaMatrix t = stereometria_translatio(_v(0.0f, 0.0f,
+            z));
+        f32 d;
+
+        pannus_gradi(p, stereometria_identitas(), &t, _v(0.0f, 0.0f,
+            0.0f), QUADRUM);
+        d        = pannus_penetratio(p, &t);
+        pessima  = d > pessima ? d : pessima;
+    }
+    CREDO_VERUM(_infra(pessima, 0.005f));
+    CREDO_VERUM(_infra(0.25f, pannus_puncta(p)[III * COLUMNAE
+        + III].z));
+    CREDO_GRADUS("retractum: velum ad quietem redit");
+    per (k = ZEPHYRUM; k < 600u; k++)
+    {
+        StereometriaMatrix t = stereometria_identitas();
+
+        pannus_gradi(p, stereometria_identitas(), &t, _v(0.0f, 0.0f,
+            0.0f), QUADRUM);
+    }
+    CREDO_VERUM(_infra(_vagatio(p, stereometria_identitas()), 0.01f));
+}
+
+interior vacuum
+_sectio_saltus (
+    CredoContextus* ctx)
+{
+                Pannus* p        = _velum(NIHIL, ZEPHYRUM);
+                Pannus* q        = _velum(NIHIL, ZEPHYRUM);
+    StereometriaVector  locus    = _v(0.0f, 0.0f, 0.0f);
+                   f32  pessima  = 0.0f;
+                   f32  dt[V];
+                   i32  k;
+
+    (vacuum)ctx;
+    dt[ZEPHYRUM]  = 0.004f;
+    dt[I]         = QUADRUM;
+    dt[II]        = 0.05f;
+    dt[III]       = 0.4f;
+    dt[IV]        = 0.0f;
+    CREDO_NON_NIHIL(p);
+    CREDO_NON_NIHIL(q);
+    CREDO_GRADUS("impetus, translatio, quadra inaequalia: intra fines");
+    per (k = ZEPHYRUM; k < 2000u; k++)
+    {
+        StereometriaMatrix s;
+                       f32 t = dt[k * VII % XI % V];
+                       f32 v;
+
+        locus.x += (k % 40u < XX ? 25.0f : -25.0f) * t;
+        locus.y += (k % 90u < XLV ? 9.0f : -9.0f) * t;
+        si (k % 250u == 249u)
+        {
+            locus.z += 4000.0f;
+        }
+        s = stereometria_multiplicare(stereometria_translatio(locus),
+            stereometria_multiplicare(stereometria_rotatio_y((f32)k
+                * 0.35f), stereometria_rotatio_x((f32)(k % 70u)
+                * 0.1f)));
+        pannus_gradi(p, s, NIHIL, _v(3.0f, 0.0f, -6.0f), t);
+        pannus_gradi(q, s, NIHIL, _v(3.0f, 0.0f, -6.0f), t);
+        v = t > 0.0f ? _vagatio(p, s) : 0.0f;
+        si (!(v <= pessima))
+        {
+            pessima = v;
+        }
+    }
+    CREDO_VERUM(_infra(pessima, pannus_mores_ordinarii().vagatio
+        + 0.01f));
+    CREDO_GRADUS("idem cursus, idem pannus");
+    CREDO_AEQUALIS_S32((s32)memcmp(pannus_puncta(p), pannus_puncta(q),
+        PUNCTA * magnitudo(StereometriaVector)), ZEPHYRUM);
+}
+
+interior s32
+_cyclus (
+       constans Statua* s,
+    constans character* titulus)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < s->cyclorum; k++)
+    {
+        si (chorda_aequalis_literis(s->cycli[k].titulus, titulus))
+        {
+            redde (s32)k;
+        }
+    }
+    redde -I;
+}
+
+/* distantia maxima verticum panni a statua rigida in quiete */
+interior f32
+_a_rigida (
+         constans Statua* s,
+    constans StatuaLocata* l)
+{
+    StereometriaMatrix quies[HEROIS_ARTICULI];
+                   f32 maxima  = 0.0f;
+                   i32 n       = ZEPHYRUM;
+                   i32 j;
+                   i32 k;
+                   i32 i;
+
+    statua_positura(s, -1, 0.0f, quies);
+    per (j = (i32)HEROIS_LACINIA_SINISTRA; j <= (i32)
+        HEROIS_LACINIA_DEXTRA; j++)
+    {
+        constans StatuaRete* r = &s->retia[s->nodi[j].rete];
+
+        per (k = r->pars_prima; k < r->pars_prima + r->partium; k++)
+        {
+            per (i = ZEPHYRUM; i < s->partes[k].indicum; i++, n++)
+            {
+                constans f32* a = s->positiones + III * s->indices[
+                    s->partes[k].index_primus + i];
+                constans f32* b = l->statua->positiones + III
+                    * l->statua->indices[n];
+                f32 d = stereometria_longitudo(stereometria_subtrahere(
+                    stereometria_punctum_transformare(quies[j],
+                        _v(a[ZEPHYRUM], a[I], a[II]), NIHIL),
+                    stereometria_punctum_transformare(l->locatio,
+                        _v(b[ZEPHYRUM], b[I], b[II]), NIHIL)));
+
+                si (!(d <= maxima))
+                {
+                    maxima = d;
+                }
+            }
+        }
+    }
+    CREDO_AEQUALIS_I32(n, l->statua->indicum);
+    redde maxima;
+}
+
+interior vacuum
+_sectio_procyon (
+    CredoContextus* ctx)
+{
+    hic_manens constans character* constans CYCLI[] = { "idle", "walk",
+        "run", "jump_takeoff", "fall", "attack_1" };
+     StereometriaMatrix  matrices[HEROIS_ARTICULI];
+     StereometriaMatrix  locatio  = stereometria_identitas();
+                 Statua* s        = heros_procyon(piscina_suitae);
+           PannusStatua* p;
+           StatuaLocata  l;
+                    i32  c;
+                    i32  k;
+
+    (vacuum)ctx;
+    CREDO_NON_NIHIL(s);
+    CREDO_VERUM(heros_motus_vestiti_addere(s, HEROIS_PROCYONIS_VESTIS,
+        piscina_suitae));
+    p = heros_pannus_creare(piscina_suitae, s, NIHIL);
+    CREDO_NON_NIHIL(p);
+    CREDO_GRADUS("stans: forma eadem quam faber fecit");
+    statua_positura(s, -1, 0.0f, matrices);
+    per (k = ZEPHYRUM; k < 120u; k++)
+    {
+        pannus_statua_gradi(p, matrices, &locatio, _v(0.0f, 0.0f, 0.0f),
+            QUADRUM);
+    }
+    pannus_statua_locare(p, &l);
+    CREDO_VERUM(_infra(_a_rigida(s, &l), 0.003f));
+    per (c = ZEPHYRUM; c < (i32)(magnitudo(CYCLI)
+        / magnitudo(CYCLI[ZEPHYRUM])); c++)
+    {
+        f32 pessima  = 0.0f;
+        s32 cyclus   = _cyclus(s, CYCLI[c]);
+
+        CREDO_GRADUS(CYCLI[c]);
+        CREDO_VERUM(cyclus >= 0);
+        pannus_statua_quiescere(p);
+        per (k = ZEPHYRUM; k < 240u; k++)
+        {
+            f32 d;
+
+            statua_positura(s, cyclus, (f32)k * QUADRUM, matrices);
+            pannus_statua_gradi(p, matrices, &locatio, _v(0.0f, 0.0f,
+                0.0f), QUADRUM);
+            d        = pannus_statua_penetratio(p);
+            pessima  = d > pessima ? d : pessima;
+        }
+        imprimere("  %s: penetratio maxima %.4f\n", CYCLI[c],
+            (duplex)pessima);
+        CREDO_VERUM(_infra(pessima, 0.05f));
+    }
+    CREDO_GRADUS("partes rigidae celantur");
+    pannus_statua_celare(p, matrices);
+    CREDO_VERUM(matrices[HEROIS_LACINIA_DEXTRA].e[V] == 0.0f);
+    CREDO_GRADUS("ex plagula: tituli nodos dant");
+    {
+        StatuaFructus f = statua_glb_legere(heros_plagulam_scribere(s,
+            piscina_suitae), piscina_suitae);
+
+        CREDO_VERUM(f.successus);
+        CREDO_NON_NIHIL(heros_pannus_creare(piscina_suitae, f.statua,
+            f.tituli));
+    }
+}
+
+interior vacuum
+_sectio_prava (
+    CredoContextus* ctx)
+{
+    PannusForma f;
+         chorda tituli[HEROIS_ARTICULI];
+
+    (vacuum)ctx;
+    memset(&f, ZEPHYRUM, magnitudo(f));
+    memset(tituli, ZEPHYRUM, magnitudo(tituli));
+    CREDO_NIHIL(pannus_creare(piscina_suitae, &f));
+    CREDO_NIHIL(pannus_creare(piscina_suitae, NIHIL));
+    CREDO_GRADUS("tunica vulpis idem patitur");
+    CREDO_NON_NIHIL(heros_pannus_creare(piscina_suitae,
+        heros_vulpes(piscina_suitae), NIHIL));
+    CREDO_GRADUS("figura sine laciniis");
+    CREDO_NIHIL(heros_pannus_creare(piscina_suitae,
+        heros_vulpes(piscina_suitae), tituli));
+}
+
+hic_manens constans CredoSectio SECTIONES[] = {
+    { "quies", _sectio_quies, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "membrum", _sectio_membrum, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "saltus", _sectio_saltus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "procyon", _sectio_procyon, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "prava", _sectio_prava, NIHIL, NIHIL, NIHIL, NIHIL },
+    { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
+};
+
+s32
+principale (vacuum)
+{
+    s32 exitus;
+
+    piscina_suitae  = piscina_generare_dynamicum("probatio_pannus",
+        I << XXII);
+    exitus          = credo_suitam_currere("pannus", SECTIONES);
+    piscina_destruere(piscina_suitae);
+    redde exitus;
+}

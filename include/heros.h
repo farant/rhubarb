@@ -59,6 +59,10 @@ nomen enumeratio {
     HEROIS_LACINIA_DEXTRA,
     HEROIS_FOCALE,              /* cuspides pendentes */
     HEROIS_PATINA,              /* aerea, ex unco sarcinae a tergo */
+    HEROIS_PERSPICILLA,
+    HEROIS_PETASI_APEX,         /* cuspis petasi, nutat */
+    HEROIS_SCINTILLA,           /* cuspis virgae: scala 0, nisi cum
+                                 * magus ferit; lux hic nasci potest */
     HEROIS_ARTICULI
 } HeroisArticulus;
 
@@ -66,6 +70,10 @@ nomen enumeratio {
 #define HEROS_PARS_PILLEUS  I
 #define HEROS_PARS_SARCINA  II     /* cum sacco et baculo alligato */
 #define HEROS_PARS_BACULUM  IV     /* et in manu et in sarcina */
+#define HEROS_PARS_PERSPICILLA  VIII
+
+/* a manu ad cuspidem virgae magicae */
+#define HEROIS_VIRGAE_LONGITUDO  0.62f
 
 /* loca figurae stantis in unitatibus fabricae (pedes in y 0, latus
  * sinistrum +x) et scala quae ea in Statuam ducit */

@@ -171,4 +171,12 @@
       past STATUA_PICTRIX_VAPORES_MAXIMI are left out.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I draw a model whose vertices move, like cloth?
+    <responsum symbolum="statua_pictrix_renovare">Change its positiones
+      and call statua_pictrix_renovare once per frame before drawing.
+      The number of vertices and the indices must stay the same. The
+      model then gets its own buffer, shared with no other.</responsum>
+  </interrogatio>
+
 </interrogationes>

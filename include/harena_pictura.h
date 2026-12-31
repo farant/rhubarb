@@ -16,6 +16,7 @@
 /* <aedilis corpus="lib/harena_pictura.c"/> */
 
 #include "latina.h"
+#include "heros_sagittarius.h"
 #include "chorda.h"
 #include "harena_mores.h"
 #include "personae_ludi.h"
@@ -76,6 +77,20 @@ harena_picturam_locum_ponere (
     HarenaPictura* pictura,
     HarenaLocator  locator,
            vacuum* datum);
+
+/* ex HarenaLocator, quadro quoque: manus figurae domi factae arcum
+ * sequuntur. Sine vocatione: habitus nullus */
+vacuum
+harena_picturam_arcum_ponere (
+          HarenaPictura* pictura,
+                    i32  athleta,
+    constans HerosArcus* arcus);
+
+/* persona @athletae hoc quadro ossa heros.h habet */
+b32
+harena_picturae_domestica (
+    constans HarenaPictura* pictura,
+                       i32  athleta);
 
 /* oculus a latere, plano z obversus: x dextrorsum, y sursum */
 nomen structura {

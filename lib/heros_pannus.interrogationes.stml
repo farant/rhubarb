@@ -1,0 +1,13 @@
+<interrogationes unitas="heros_pannus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I give the raccoon's jacket real cloth?
+    <responsum symbolum="heros_pannus_creare">Call heros_pannus_creare
+      with the figure and its joint titles (NIHIL for a figure straight
+      from heros_procyon), then use it as pannus_statua.h says. NIHIL
+      comes back for a figure without the joints lacinia_sin and
+      lacinia_dex. For the player's figure in a game use
+      pannus_lusoris_vestire.</responsum>
+  </interrogatio>
+
+</interrogationes>

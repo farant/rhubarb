@@ -161,6 +161,8 @@
  *                cum -passus 0) mercator vagus hic illic tentorium
  *                suum ponit - sub castello, ante os antri, in ripa
  *                lacus, in prato - et accedentem salutat. 0 nulla.
+ * -pannus N      TUNICA LAXA personae (pannus.h): I (ordinarium; 0 sub
+ *                passu fixo) ima pars movetur et crura vitat; 0 rigida
  * -corvi N       CORVI SUPRA ORA ANTRORUM: I (ordinarium ubi -antra;
  *                cum -passus 0) supra quodque os grex gyrat et e
  *                longinquo viam ad hypogeum monstrat; pauci in porta
@@ -414,6 +416,7 @@
 #include "gigas_pictura.h"
 #include "gigas_sonus.h"
 #include "heros_plagula.h"
+#include "pannus_lusoris.h"
 #include "personae_ludi.h"
 #include "ambulator_servata.h"
 #include "ambulator_silva.h"
@@ -596,6 +599,8 @@ nomen structura {
                    s64 castra;      /* -castra: 0 nulla; -I: I nisi
                                      * passus fixus */
                    s64 aliger;      /* -aliger 1: volans incipit */
+                   s64 pannus;      /* -pannus: 0 tunica rigida; -I: I
+                                     * nisi passus fixus */
                    s64 corvi;       /* -corvi: 0 nulli; -I: I nisi
                                      * passus fixus */
                    s64 pugna;       /* -pugna: 0 nulla, I limaces;
@@ -995,6 +1000,7 @@ nomen structura {
      * pressus; B quoque finit */
                       b32 undae_valet;
             AmbulatorUnda unda;
+           PannusLusoris* pannus;     /* NIHIL: -pannus 0 */
     /* MACHINA VOLANS (ambulator_aliger.h): crux dextra aut G eam
      * vocat; A aut E ascendit, B aut E in solo descendit. aliger_vocandus: -aliger 1, persona ab
      * initio vehitur */
@@ -1024,7 +1030,7 @@ usum_imprimere (vacuum)
         "                 [-operarii N] [-oves N] [-acies N]"
         " [-acies-vis N]\n"
         "                 [-pugna 0|1] [-castra 0|1]"
-        " [-corvi 0|1] [-aliger 0|1]\n"
+        " [-corvi 0|1] [-aliger 0|1] [-pannus 0|1]\n"
         "                 [-moderamen 0|1]\n"
         "                 [-pulvis 0|1] [-cadentia 0|1]"
         " [-aura 0..4] [-nubes 0..100]\n"
@@ -3458,6 +3464,7 @@ _personam_pugnantem_legere (
     }
     octeti = heros_plagula(propria, piscina);
     si (octeti.mensura == ZEPHYRUM
+        && cursus->pugna_valet
         && bibliotheca_rerum_invenire(&cursus->bibliotheca,
         PERSONAE_COLLECTIO, propria, NIHIL, via, (i32)magnitudo(via)))
     {
@@ -3776,8 +3783,6 @@ _pugnam_parare (
                Cursus* cursus,
     constans Optiones* optiones)
 {
-    i32 k;
-
     si (!cursus->terra.tesserae || optiones->pugna == ZEPHYRUM)
     {
         redde;
@@ -3816,6 +3821,19 @@ _pugnam_parare (
             &cursus->sonus);
         cursus->pugnae_sonant = VERUM;
     }
+    mundus_latus_pictorem_superiorem_ponere(&cursus->ambulator.latus,
+        _superiora_pingere, cursus);
+    cursus->pugna_valet = VERUM;
+}
+
+/* personae domi factae omni initio eligi possunt, etiam sine certamine
+ * et sine terra genita; pugna_valet iam constat */
+interior vacuum
+_personas_parare (
+    Cursus* cursus)
+{
+    i32 k;
+
     mundus_latus_fontem_personae_ponere(&cursus->ambulator.latus,
         _personam_pugnantem_legere, cursus);
     per (k = ZEPHYRUM; heros_plagulae_titulus(k); k++)
@@ -3823,9 +3841,6 @@ _pugnam_parare (
         mundus_latus_personam_propriam_addere(&cursus->ambulator.latus,
             heros_plagulae_titulus(k));
     }
-    mundus_latus_pictorem_superiorem_ponere(&cursus->ambulator.latus,
-        _superiora_pingere, cursus);
-    cursus->pugna_valet = VERUM;
 }
 
 /* persona pugnare potest: in solo aut in aere, non in muro, aqua,
@@ -4028,6 +4043,27 @@ _personam_undae_inclinare (
     }
 }
 
+/* figura in indicem; persona, in posituram ultimam iam flexa, cum
+ * tunica laxa */
+interior vacuum
+_corpus_locare (
+                   Cursus* cursus,
+    constans StatuaLocata* origo,
+             StatuaLocata* l)
+{
+    StatuaLocata velum;
+
+    si (   cursus->pannus
+        && origo->statua == cursus->ambulator.latus.persona
+        && pannus_lusoris_vestire(cursus->pannus, cursus->pro.sp,
+            cursus->ambulator.latus.tituli_personae, _nunc(cursus), l,
+            &velum))
+    {
+        (vacuum)statua_locatae_addere(cursus->pro.index, &velum);
+    }
+    (vacuum)statua_locatae_seriem_addere(cursus->pro.index, l, I);
+}
+
 /* corpora lateris (persona secundum pugnam), deinde limaces et cetera */
 interior vacuum
 _pugnam_locare (
@@ -4048,8 +4084,12 @@ _pugnam_locare (
             &l))
         {
             _personam_undae_inclinare(cursus, &locatae[k], &l);
-            (vacuum)statua_locatae_seriem_addere(cursus->pro.index, &l,
-                I);
+            si (locatae[k].statua == cursus->ambulator.latus.persona)
+            {
+                ambulator_visor_personam(cursus->visoris_pictura,
+                    &cursus->visor, &a->pugna, a->pars, &l);
+            }
+            _corpus_locare(cursus, &locatae[k], &l);
         }
         alioquin
         {
@@ -5604,6 +5644,8 @@ _terrenum_parare (
         cursus->tempus_anni);
     _oves_parare(cursus, optiones, &regio);
     cursus->regio_limacum = regio;
+    cursus->pannus = optiones->pannus > ZEPHYRUM
+        ? pannus_lusoris_creare(cursus->piscina) : NIHIL;
     (vacuum)ambulator_undam_initiare(&cursus->unda, cursus->piscina,
         &cursus->regio_limacum);
     cursus->undae_valet = VERUM;
@@ -7030,7 +7072,7 @@ _scaenam_implere (
 
             _personam_undae_inclinare(cursus, &scaena->locatae[k],
                 &corpus);
-            (vacuum)statua_locatae_seriem_addere(l, &corpus, I);
+            _corpus_locare(cursus, &scaena->locatae[k], &corpus);
         }
     }
     _partem_finire(cursus, PARS_PERSONA);
@@ -7407,6 +7449,7 @@ _scaenam_pingere (
     {
         statua_pictrix_omnes_dimittere(cursus->pro.sp);
         cursus->generatio = scaena.generatio;
+        pannus_lusoris_exuere(cursus->pannus, cursus->pro.sp);
         _pugnae_personam_ponere(cursus);
         mutata = VERUM;
     }
@@ -8359,6 +8402,7 @@ _mundum_parare (
     mundus_latus_pictorem_superiorem_ponere(&cursus->ambulator.latus,
         _superiora_pingere, cursus);
     _pugnam_parare(cursus, optiones);
+    _personas_parare(cursus);
     si (optiones->genitor && !_officinam_aperire(cursus, optiones))
     {
         fprintf(stderr, "ambulator: scaena probationis parari non"
@@ -9212,6 +9256,7 @@ _vivere (
     }
     rogationes_claudere(&cursus->rogationes);
     _finire(cursus, optiones);
+    pannus_lusoris_destruere(cursus->pannus, cursus->pro.sp);
     (vacuum)proscaenium_claudere(&cursus->pro);
     redde VERUM;
 }
@@ -9284,6 +9329,10 @@ _passum_iudicare (
     si (optiones->castra < ZEPHYRUM)
     {
         optiones->castra = optiones->passus.activus ? ZEPHYRUM : I;
+    }
+    si (optiones->pannus < ZEPHYRUM)
+    {
+        optiones->pannus = optiones->passus.activus ? ZEPHYRUM : I;
     }
     si (optiones->corvi < ZEPHYRUM)
     {
@@ -9376,6 +9425,7 @@ _optiones_legere (
     optiones->oves                = I;
     optiones->antra               = -I;
     optiones->castra              = -I;
+    optiones->pannus              = -I;
     optiones->corvi               = -I;
     optiones->pugna               = -I;
     optiones->moderamen           = -I;
@@ -9752,6 +9802,11 @@ _optiones_legere (
         {
             bene = _numerum_legere(valor, ZEPHYRUM, I,
                 &optiones->aliger);
+        }
+        alioquin si (strcmp(argv[k], "-pannus") == ZEPHYRUM)
+        {
+            bene = _numerum_legere(valor, ZEPHYRUM, I,
+                &optiones->pannus);
         }
         alioquin si (strcmp(argv[k], "-corvi") == ZEPHYRUM)
         {

@@ -44,6 +44,16 @@ ambulator_visor_corpus (
     f32 distantia,
     f32 via);
 
+/* ante ambulator_visor_locare, si @locata persona lusoris est: manus
+ * figurae domi factae arcum sequuntur */
+vacuum
+ambulator_visor_personam (
+      AmbulatorVisorPictura* p,
+    constans AmbulatorVisor* v,
+             constans Pugna* pugna,
+                        f32  pars,
+               StatuaLocata* locata);
+
 /* omnia in indicem. @oculus: locus eius; @pars 0 .. 1 inter gradus */
 vacuum
 ambulator_visor_locare (
