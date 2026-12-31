@@ -116,7 +116,10 @@ preme dextra
 0 0 0 0 0 3
 preme A
 exspecta volat = 1 5
-0 1 0 0 0 3
+nota locus_y
+0 1 0 0 0 1.5
+0 -0.7 0 0 1 2.5
+nota locus_y
 imago 12_volat
 
 statio save and back to the character list

@@ -1,6 +1,9 @@
-# pugna.iter - scaena: limax proxima petitur et feritur
+# pugna.iter - scaena: limax proxima petitur et feritur. Ante os antri:
+# in loco initii limaces nullae habitant
 statio find a slime and fight
-exspecta hostes = 1 20
+salta 436 1575
+exspecta saltus = 0 60
+exspecta hostes = 1 30
 ambula hostis 30 2.5
 preme X
 0 0 0 0 0 0.2
@@ -8,6 +11,6 @@ preme X
 0 0 0 0 0 0.2
 preme X
 0 0 0 0 0 0.5
-ambula hostis 6 2
+ambula hostis 10 2.5
 preme X
 0 0 0 0 0 1
