@@ -530,7 +530,7 @@ _sectio_bellum_altum (
     v.profunditas = XII;
     CREDO_VERUM(harena_descensus_ex_viatico(&l->d, &l->p, &l->mores, IV,
         &v));
-    CREDO_VERUM(harena_descensus_bellum_incipere(&l->d, &l->p,
+    CREDO_VERUM(harena_descensus_in_bellum(&l->d, &l->p,
         &l->mores, (s32)XIII));
     CREDO_VERUM(l->d.bellum->altum);
     CREDO_VERUM(harena_descensus_commilito_adest(&l->d));
