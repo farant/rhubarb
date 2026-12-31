@@ -108,3 +108,9 @@ good in stills, but the shin came through in a run: only net POINTS are
 pushed out, and at the hem they were 0.32 apart, more than a leg is
 wide. `pannus_penetratio` measures points too and does not see that;
 look at the film. The rule: point distance below the thinnest limb.
+
+Riding (`heros_specimen -pannus -habitus sella`) is the hardest pose:
+with the stiff skirt both shins come through the front from the knee
+down; the cloth lies over them and only the feet look out. No seated
+shape of the panel is needed. Cost on the Alienware: 696 us per step for
+the skirt, 315 for the raccoon's jacket.

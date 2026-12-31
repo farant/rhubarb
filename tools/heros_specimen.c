@@ -12,7 +12,7 @@
  *   -pannus: in pellicula figura rigida (sinistra) et eadem cum tunica
  *       laxa (heros_pannus.h, dextra); figurae vere currunt (-cursus
  *       UNITATES per secundam), oculus sequitur. -cyclus saltus: cursus,
- *       saltus, descensus. Cum -habitus unda: in unda
+ *       saltus, descensus. Cum -habitus unda aut sella: in unda, in sella
  * Fenestra semper occulta est.
  */
 
@@ -775,6 +775,8 @@ _pelliculam_panni (
     Piscina* piscina = piscina_generare_dynamicum("heros_quadra",
         XVI << XX);
       UndaPositura* unda = NIHIL;
+    SessorPositura* sessor = NIHIL;
+       SessorSedes  sedes;
          UndaLusor  u;
                f32  angulus    = o->gyrus * PI / 180.0f;
                f32  dt         = 1.0f / (FREQUENTIA * (f32)MINUTAE);
@@ -795,7 +797,15 @@ _pelliculam_panni (
             " jacket\n");
     }
     memset(&u, ZEPHYRUM, magnitudo(u));
-    si (bene && o->habitus)
+    si (bene && o->habitus && strcmp(o->habitus, "sella") == ZEPHYRUM)
+    {
+        sessor = sessor_posituram_creare(cursus->piscina);
+        _sedes_ponere(&sedes, -1.05f, angulus);
+        (vacuum)sessor_posituram_personae(sessor, cursus->formae[
+            cursus->heros].statua, cursus->tituli[cursus->heros]);
+        celeritas = celeritas > 0.0f ? celeritas : 12.0f;
+    }
+    alioquin si (bene && o->habitus)
     {
         unda = unda_positura_creare(cursus->piscina);
         (vacuum)unda_posituram_personae(unda, cursus->formae[
@@ -834,6 +844,11 @@ _pelliculam_panni (
             u.tempus     += dt;
             (vacuum)unda_posituram_gradui(unda, &u, dt);
             unda_posituram_locare(unda, &u, &l);
+        }
+        si (sessor)
+        {
+            sessor_posituram_locare(sessor, &sedes, angulus * 180.0f
+                / PI, 1.0f, &l);
         }
         /* via vera: in ea pannus sentit quod oculus sequens celat */
         verum         = l.locatio;
