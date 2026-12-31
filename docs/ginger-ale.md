@@ -1316,17 +1316,24 @@ ducked under (hold down, or the dodge button), and wagons have to be steered
 around. Then it swings back. `-semitae` starts right before such a stretch.
 Every
 second one that is left is a kart race of three laps against five of the other
-characters (`harena.circus.per`; floors 8, 20 and 32, `-circus`): A drives, X
-brakes, B or a trigger hops and drifts, and a long drift gives a boost. On floor 4, and
-then every few floors (`harena.vorago.per`), you are a hole instead: you
+characters (`harena.circus.per`, `-circus`): A drives, X
+brakes, B or a trigger hops and drifts, and a long drift gives a boost. On some
+floors (`harena.vorago.per`) you are a hole instead: you
 swallow the things on a table, then the whole room, then a hall with a
-stone golem and the rubble over the stairs; `-vorago` starts there, `-alchemista` in the alchemist's lab with two trolls (every second hole floor), `-ludicrum` in the courtyard of a wooden toy castle that two monsters have set up on their table (every third hole floor, only with this option). On floor 7, and then every few floors
-(`harena.bellum.per`), you cross a battlefield: an endless stream of enemies
+stone golem and the rubble over the stairs; `-vorago` starts there, `-alchemista` in the alchemist's lab with two trolls (floors 7 to 10, 19 to 22 and so on), `-ludicrum` in the courtyard of a wooden toy castle that two monsters have set up on their table (`harena.ludicrum.per`; it takes turns with the other holes). From floor 7 on, some floors
+(`harena.bellum.per`) are a warzone: you cross a battlefield: an endless stream of enemies
 walks down three lanes, friendly towers shoot at them, and halfway you defend
 a crystal for 30 seconds before the way to the stairs opens; `-bellum` starts
 there. With `-gigas` you
 fight one huge mossy golem instead; it also waits in the boss hall on every
 third floor. A second player can join there too.
+
+Which floor is which: floor 1 and every third floor (the bosses) are ordinary
+ones, and minecarts are on floors 5, 11, 17 and so on. All other floors are drawn
+with the seed (`harena_ordo`): never the same kind twice in a row, and a kind you
+have not met for a while becomes more likely. Another `-semen` gives another
+order. With one or two seedlings in your purse the stealing level comes on floor
+2 or 4. A `per` setting of 0 removes a kind.
 
 With `-insidiae` you start in a trap room, for one player: vanish (F, or Y
 on a gamepad), place standing stones, barrels and tripwires (L or a trigger;
