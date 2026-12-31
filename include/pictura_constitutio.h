@@ -6,6 +6,10 @@
  * Ordinarie FALSUM: pictura plena. Qualitas ipsa hic uno loco stat, ut
  * ambulator et harena eandem monstrent.
  *
+ * LUMEN CONCLAVIUM quoque hic eligitur (conclave_lumen.h):
+ * "pictura.lumen" et una scala "pictura.claritas". Ordinarie anguli
+ * obscuriores et calidi (Franus, 2026-12-30).
+ *
  * USUS:
  *   mores = pictura_mores_ordinarii();
  *   pictura_constitutio_instituere(tabula, &mores, &causa);
@@ -21,12 +25,17 @@
 #include "statua_pictrix.h"
 
 #define PICTURA_TUBERIS_VALOR    "pictura.tuber"
+#define PICTURA_LUMINIS_VALOR    "pictura.lumen"
+#define PICTURA_CLARITATIS_VALOR "pictura.claritas"
+#define PICTURA_CLARITATIS_GRADUS 0.25f
 /* terra infinita: tesserae pictae et herbosae in quamque partem */
 #define PICTURA_TUBERIS_RADIUS   III
 #define PICTURA_TUBERIS_GRAMEN   I
 
 nomen structura {
     b32 tuber;
+    b32 lumen;       /* conclavia: umbrae lucernarum et lux reflexa */
+    f32 claritas;    /* conclavia: 0 obscura et calida .. I clara */
 } PicturaMores;
 
 PicturaMores

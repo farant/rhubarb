@@ -11,6 +11,7 @@
 includere "communis.umbrator"
 includere "vertices.umbrator"
 includere "focus.umbrator"
+includere "resultus.umbrator"
 
 captor lenis : 2;
 
@@ -188,6 +189,10 @@ pixelum f4 pixela (Vertex v)
     lucidum = albedo * (directa
         + misce(quadrum.humus.rgb, quadrum.caelum.rgb,
             0.5 + 0.5 * sursum));
+    si (quadrum.resultus_numeri.w > 0.0)
+    {
+        lucidum += albedo * resultus_attingit(v.oculi, n);
+    }
     si (quadrum.foci_modus.x > 0.5)
     {
         lucidum += albedo * foci_attingunt(v.oculi, n);

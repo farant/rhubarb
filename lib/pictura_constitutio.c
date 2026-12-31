@@ -11,7 +11,15 @@ hic_manens constans ConstitutioMos MORES[] = {
     { PICTURA_TUBERIS_VALOR, CONSTITUTIO_VERITAS,
       offsetof(PicturaMores, tuber),
       NIHIL, NIHIL, NIHIL,
-      "Potato is simpler, for slow machines; same game" }
+      "Potato is simpler, for slow machines; same game" },
+    { PICTURA_LUMINIS_VALOR, CONSTITUTIO_VERITAS,
+      offsetof(PicturaMores, lumen),
+      NIHIL, NIHIL, NIHIL,
+      "Rooms: lamps cast soft shadows, walls give light back" },
+    { PICTURA_CLARITATIS_VALOR, CONSTITUTIO_FRACTUS,
+      offsetof(PicturaMores, claritas),
+      "0", "1", "0.25",
+      "Rooms: 0 dark and warm corners, 1 bright everywhere" }
 };
 
 PicturaMores
@@ -19,7 +27,9 @@ pictura_mores_ordinarii (vacuum)
 {
     PicturaMores m;
 
-    m.tuber = FALSUM;
+    m.tuber     = FALSUM;
+    m.lumen     = VERUM;
+    m.claritas  = 0.25f;
     redde m;
 }
 

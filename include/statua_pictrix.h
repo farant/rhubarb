@@ -116,6 +116,8 @@ nomen structura {
                          * umbra_minima) */
     i32 focorum;        /* foci qui umbras iecerunt */
     i32 trianguli_focorum;  /* in facies omnes pictorum */
+    i32 facies_focorum;     /* facies hoc quadro iterum pictae: ubi
+                             * nihil mutatum est umbra manet */
 } StatuaPictrixNumeri;
 
 /* QUALITAS picturae: quantum operae et memoriae pictura poscat. Mundus

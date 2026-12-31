@@ -50,6 +50,7 @@ hic_manens constans Casus CASUS[] = {
     { "lib/umbratores/cascadae_radii.umbrator", "vertices", "pixela" },
     { "lib/umbratores/cascadae_summa.umbrator", "vertices", "pixela" },
     { "lib/umbratores/reticulum.umbrator", "vertices", "pixela" },
+    { "lib/umbratores/purgator.umbrator", "vertices", "pixela" },
     { "lib/umbratores/communis.umbrator", NIHIL, NIHIL },
     { "lib/umbratores/triangulum.umbrator", NIHIL, NIHIL },
     { "probationes/fixa/pictrix/basis.umbrator", "vertices", "pixela" },

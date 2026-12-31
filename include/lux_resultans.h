@@ -46,10 +46,25 @@ vacuum
 lux_resultantem_destruere (
     LuxResultans* r);
 
+/* machina graphica periit: ansae deponuntur, non solvuntur. @r iterum
+ * creandus est */
+vacuum
+lux_resultantem_oblivisci (
+    LuxResultans* r);
+
 /* locus novus (aut ianua mutata): cellae in machinam eunt, metae
  * creantur. Lux prior obliviscitur */
 b32
 lux_resultantis_locum_ponere (
+              LuxResultans* r,
+        constans LuxCellae* cellae,
+     constans LuxReticulum* reticulum);
+
+/* idem locus, cellae mutatae (ianua mota): lux prior manet et in novam
+ * per quadra pauca transit. Redde: FALSUM si mensurae non eaedem sunt
+ * (tum lux_resultantis_locum_ponere) */
+b32
+lux_resultantis_cellas_mutare (
               LuxResultans* r,
         constans LuxCellae* cellae,
      constans LuxReticulum* reticulum);

@@ -29,6 +29,18 @@ _sectio_tabula (
         &causa));
     (vacuum)constitutio_ligata_scribere(tabula, FALSUM);
     CREDO_VERUM(mores.tuber);
+
+    CREDO_GRADUS("conclavia: lumen, et claritas intra fines");
+    CREDO_VERUM(mores.lumen);
+    CREDO_VERUM(mores.claritas == 0.25f);
+    CREDO_VERUM(constitutio_ponere(tabula, CONSTITUTIO_MANUS, &a,
+        PICTURA_CLARITATIS_VALOR, constitutio_valor_fractus(0.75f),
+        &causa));
+    (vacuum)constitutio_ligata_scribere(tabula, FALSUM);
+    CREDO_VERUM(mores.claritas == 0.75f);
+    CREDO_FALSUM(constitutio_ponere(tabula, CONSTITUTIO_MANUS, &a,
+        PICTURA_CLARITATIS_VALOR, constitutio_valor_fractus(1.5f),
+        &causa));
     constitutio_destruere(tabula);
 }
 

@@ -16,7 +16,7 @@
  *               medium; cum -orbis finis per insulam it, 50 per
  *               medium, meridies calida]
  *              [-locus-tofi vallis|lingua|mons|cava|coni]
- *              [-oppidum SEMEN [-munia 0|1 [-conclavia 0..3]] [-vicani NUMERUS]:
+ *              [-oppidum SEMEN [-munia 0|1 [-conclavia 0..4]] [-vicani NUMERUS]:
  *               oppidum Italicum; ordinarie cum puteo, pistrino,
  *               fabro (munia 1) et vicanis XX]
  *              [-operarii N] [-oves N] [-acies N] [-acies-vis N]
@@ -94,6 +94,13 @@
  *                communis (1200); in cursibus sine homine 0
  * -qualitas S    pictura simplicior (include/pictura_qualitas.h), ut
  *                "scala=0.5,umbrae=1024,simplex"; mundus idem manet
+ * -lumen N       LUX CONCLAVIUM (conclave_lumen.h): 0 vetus; 1 .. 5
+ *                umbrae lucernarum et lux reflexa, ab obscura et calida
+ *                ad claram. Hunc cursum solum tenet. Sine optione valet
+ *                quod homo elegit: clavis F7 (vetus aut nova) et F8
+ *                (gradus claritatis), "pictura.lumen" et
+ *                "pictura.claritas" tabulae communis; ordinarie nova,
+ *                gradus II
  * -tuber S       PICTURA SIMPLEX ("potato"): S est series quadrorum
  *                ("0", "100,200") in quibus vertitur, ut clavis F3.
  *                Sine optione valet quod homo elegit: clavis F3
@@ -572,7 +579,8 @@ nomen structura {
                    s64  munia;      /* 1: puteus et pistrinum in eo */
                    s64  conclavia;  /* 1: domus intrantur; 2: persona
                                      * ipsa intrat et exit; 3: omnes
-                                     * domus ordine (probationes) */
+                                     * domus ordine (probationes); 4:
+                                     * persona statim in pistrinum it */
                    s64  vicani;     /* -vicani: quot in oppido */
                    /* fila operaria molibus rupium: -1 = quot nuclei
                     * minus unus; 0 = nulla (moles in quadro ipso) */
@@ -585,6 +593,7 @@ nomen structura {
     constans character* ficta;      /* -ficta: series aut NIHIL */
     constans character* qualitas;   /* pictura_qualitas.h; NIHIL */
     constans character* tuber;      /* -tuber; NIHIL */
+                   s64  lumen;      /* -lumen; -I: ex tabula */
                    s64  charta;     /* graphica; 0: ordinaria */
     constans character* umbratores; /* -umbratores: directorium */
                    s64  castellum;   /* -castellum: semen; -I nullum */
@@ -872,6 +881,7 @@ nomen structura {
     /* PICTURA SIMPLEX (pictura_constitutio.h; clavis F3, index
      * personarum, -tuber) */
                     b32  tuber;           /* nunc valet */
+                    s32  luminis_datum;   /* -lumen; -I: ex tabula */
                     b32  qualitas_data;   /* -qualitas vincit */
                     i32  picturae_radius; /* -radius */
     constans character*  tuberis_series;  /* -tuber */
@@ -1046,8 +1056,8 @@ usum_imprimere (vacuum)
         "                 [-initium-x X] [-initium-z Z] [-vestita]\n"
         "                 [-schistus 0..100] [-tofus 0..100] [-calor 0..100]\n"
         "                 [-locus-tofi vallis|lingua|mons|cava|coni]\n"
-        "                 [-oppidum SEMEN [-munia 0|1 [-conclavia 0..3]]"
-        " [-vicani NUMERUS]]\n"
+        "                 [-oppidum SEMEN [-munia 0|1 [-conclavia 0..4]]"
+        " [-lumen 0..5] [-vicani NUMERUS]]\n"
         "                 [-operarii N] [-oves N] [-acies N]"
         " [-acies-vis N]\n"
         "                 [-pugna 0|1] [-castra 0|1]"
@@ -2109,12 +2119,83 @@ _tuber_vertere (
         : "pictura: plena");
 }
 
+/* lux conclavium: via (CONCLAVE_LUMEN_*) et claritas quae nunc valent */
+interior s32
+_lumen_electum (
+    Cursus* cursus,
+       f32* claritas)
+{
+    constans PicturaMores* m = &cursus->constitutio.pictura;
+                      b32  lumen = m->lumen;
+
+    *claritas = m->claritas;
+    si (cursus->luminis_datum >= ZEPHYRUM)
+    {
+        lumen      = cursus->luminis_datum > ZEPHYRUM;
+        *claritas  = lumen ? (f32)(cursus->luminis_datum - I)
+            * PICTURA_CLARITATIS_GRADUS : m->claritas;
+    }
+    redde !lumen ? CONCLAVE_LUMEN_NULLUM : cursus->tuber
+        ? CONCLAVE_LUMEN_MEMORIA : CONCLAVE_LUMEN_CASCADAE;
+}
+
+/* claves F7 (vetus aut nova) et F8 (gradus claritatis, in orbem):
+ * editiones hominis, quae manent */
+interior vacuum
+_lumen_vertere (
+    Cursus* cursus,
+       b32  gradus)
+{
+    ConstitutioAuctor auctor;
+     ConstitutioCausa causa;
+            character nuntius[CXXVIII];
+                  f32 claritas;
+                  b32 lumen = _lumen_electum(cursus, &claritas)
+                      != CONCLAVE_LUMEN_NULLUM;
+
+    si (gradus && lumen)
+    {
+        claritas = claritas > 0.99f ? 0.0f : claritas
+            + PICTURA_CLARITATIS_GRADUS;
+        claritas = claritas > 1.0f ? 1.0f : claritas;
+    }
+    lumen                = gradus || !lumen;
+    auctor.auctor        = chorda_ex_literis("homo", cursus->piscina);
+    auctor.additamentum  = chorda_ex_literis("", cursus->piscina);
+    auctor.tempus        = (s64)hora_hybrida_physica();
+    si (   !constitutio_ponere(cursus->constitutio.tabula,
+               CONSTITUTIO_MANUS, &auctor, PICTURA_LUMINIS_VALOR,
+               constitutio_valor_veritas(lumen), &causa)
+        || !constitutio_ponere(cursus->constitutio.tabula,
+               CONSTITUTIO_MANUS, &auctor, PICTURA_CLARITATIS_VALOR,
+               constitutio_valor_fractus(claritas), &causa))
+    {
+        _notare(cursus, causa.textus);
+        redde;
+    }
+    cursus->luminis_datum = -I;
+    sprintf(nuntius, "conclavia: lumen %s, claritas %.2f",
+        lumen ? "novum" : "vetus", (f64)claritas);
+    _notare(cursus, nuntius);
+}
+
 /* ubique valet: in mundo, in hypogeis, in indice personarum */
 interior b32
 _clavem_picturae (
               Cursus* cursus,
     constans Eventus* e)
 {
+    si (   e->genus == EVENTUS_CLAVIS_DEPRESSUS && cursus->in_conclavi
+        && ((i32)e->datum.clavis.clavis == (i32)CLAVIS_F7
+               || (i32)e->datum.clavis.clavis == (i32)CLAVIS_F8))
+    {
+        si (e->datum.clavis.actio != EVENTUS_ACTIO_ITERATA)
+        {
+            _lumen_vertere(cursus, (i32)e->datum.clavis.clavis
+                == (i32)CLAVIS_F8);
+        }
+        redde VERUM;
+    }
     si (   e->genus != EVENTUS_CLAVIS_DEPRESSUS
         || (i32)e->datum.clavis.clavis != (i32)CLAVIS_F3)
     {
@@ -7667,8 +7748,11 @@ _conclave_pingere (
                              / (f32)OPPIDUM_RETIS_DIRECTIO;
                          f32  d_z = (f32)q->d_z
                              / (f32)OPPIDUM_RETIS_DIRECTIO;
+                         f32  claritas;
+                         s32  via = _lumen_electum(cursus, &claritas);
                          b32  bene;
 
+    ambulator_conclave_lumen_ponere(cursus->conclave, via, claritas);
     memset(&s, ZEPHYRUM, magnitudo(s));
     s.foris = statua_pictrix_lux_ordinaria();
     si (cursus->horologium)
@@ -8281,8 +8365,9 @@ _ostium_curare (
             proximum  = k;
         }
     }
-    si (   cursus->conclavium_modus == III && cursus->census.quadra > LX
-        && (s32)cursus->conclavis_introitus < cursus->conclaviorum)
+    si (   cursus->conclavium_modus >= III && cursus->census.quadra > LX
+        && (s32)cursus->conclavis_introitus < (cursus->conclavium_modus
+               == IV ? I : cursus->conclaviorum))
     {
         proximum = (s32)cursus->conclavis_introitus;
     }
@@ -8293,7 +8378,8 @@ _ostium_curare (
     si (!cursus->conclave)
     {
         cursus->conclave = ambulator_conclave_creare(cursus->piscina,
-            cursus->pro.sp);
+            cursus->pro.sp, cursus->pro.pictrix,
+            cursus->terra.opifices);
         si (!cursus->conclave)
         {
             cursus->conclaviorum = ZEPHYRUM;
@@ -8303,7 +8389,11 @@ _ostium_curare (
     si (ambulator_conclave_paratum(cursus->conclave) != proximum)
     {
         s64 ante = fenestra_tempus_ms();
+        f32 claritas;
+        s32 via = _lumen_electum(cursus, &claritas);
 
+        ambulator_conclave_lumen_ponere(cursus->conclave, via,
+            claritas);
         si (!ambulator_conclave_parare(cursus->conclave, proximum,
             &cursus->conclavia[proximum].petitio,
             &cursus->conclavis_texturae))
@@ -8320,11 +8410,13 @@ _ostium_curare (
     }
     si (   cursus->conclavium_modus >= II && cursus->census.quadra > LX
         && (s32)cursus->conclavis_introitus < (cursus->conclavium_modus == II
-               ? III : cursus->conclaviorum))
+               ? III : cursus->conclavium_modus == IV ? I
+               : cursus->conclaviorum))
     {
         _ante_ianuam_ponere(cursus, proximum);
         ambulator_conclave_automaton_ponere(cursus->conclave,
-            cursus->conclavium_modus == II ? 4.0f : 0.5f);
+            cursus->conclavium_modus == II ? 4.0f
+            : cursus->conclavium_modus == IV ? 0.0f : 0.5f);
         _ostium_tangere(cursus, proximum);
         redde VERUM;
     }
@@ -8669,6 +8761,7 @@ _mores_ponere (
     cursus->umbrarum_radius  = (f32)optiones->umbrae;
     cursus->picturae_radius  = (i32)optiones->radius;
     cursus->tuberis_series   = optiones->tuber;
+    cursus->luminis_datum    = (s32)optiones->lumen;
     cursus->qualitas_data    = optiones->qualitas != NIHIL;
     /* ab initio: mundus plenus numquam struitur */
     cursus->tuber            = _tuber_electum(cursus);
@@ -9851,6 +9944,7 @@ _optiones_legere (
     optiones->vicani              = XX;
     optiones->tempus              = I;
     optiones->hora                = -I;
+    optiones->lumen               = -I;
     optiones->dies                = -I;
     optiones->gyrus               = -I;
     optiones->inclinatio          = INCLINATIO_NULLA;
@@ -10375,8 +10469,13 @@ _optiones_legere (
         }
         alioquin si (strcmp(argv[k], "-conclavia") == ZEPHYRUM)
         {
-            bene = _numerum_legere(valor, ZEPHYRUM, III,
+            bene = _numerum_legere(valor, ZEPHYRUM, IV,
                 &optiones->conclavia);
+        }
+        alioquin si (strcmp(argv[k], "-lumen") == ZEPHYRUM)
+        {
+            bene = _numerum_legere(valor, ZEPHYRUM, V,
+                &optiones->lumen);
         }
         alioquin si (strcmp(argv[k], "-tofus") == ZEPHYRUM)
         {

@@ -71,7 +71,7 @@ lux_resultantem_creare (
     hic_manens constans f32 ANGULI[VIII] = {
         0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f
     };
-    hic_manens constans i32 INDICES[VI] = { 0, 1, 2, 2, 1, 3 };
+       hic_manens constans i32  INDICES[VI] = { 0, 1, 2, 2, 1, 3 };
                   LuxResultans* r;
     PictrixApparatusDescriptio  d;
 
@@ -86,8 +86,8 @@ lux_resultantem_creare (
         redde NIHIL;
     }
     memset(r, ZEPHYRUM, magnitudo(*r));
-    r->piscina  = piscina;
-    r->pictrix  = pictrix;
+    r->piscina = piscina;
+    r->pictrix = pictrix;
     r->facies   = _apparatum(pictrix, "lux resultans: facies",
         UMBRATOR_FACIES_HLSL, UMBRATOR_FACIES_METAL);
     r->radii    = _apparatum(pictrix, "lux resultans: radii",
@@ -95,21 +95,21 @@ lux_resultantem_creare (
     r->summa    = _apparatum(pictrix, "lux resultans: summa",
         UMBRATOR_SUMMA_HLSL, UMBRATOR_SUMMA_METAL);
     memset(&d, ZEPHYRUM, magnitudo(d));
-    d.titulus                     = "lux resultans: reticulum";
-    d.fons_hlsl                   = UMBRATOR_RETICULUM_HLSL;
-    d.fons_metal                  = UMBRATOR_RETICULUM_METAL;
-    d.attributa[ZEPHYRUM].forma   = PICTRIX_FORMA_F32_II;
-    d.attributa[I].forma          = PICTRIX_FORMA_F32_II;
-    d.attributa[I].instantiae     = VERUM;
-    d.attributa[II].forma         = PICTRIX_FORMA_F32_IV;
-    d.attributa[II].offset        = VIII;
-    d.attributa[II].instantiae    = VERUM;
-    d.attributorum                = III;
-    d.gressus                     = VIII;
-    d.gressus_instantiae          = NUMERI_PER_TEXELLUM * IV;
-    d.mixtio                      = PICTRIX_MIXTIO_NULLA;
-    d.facies                      = PICTRIX_FACIES_AMBAE;
-    r->reticulum  = pictrix_apparatum_creare(pictrix, &d);
+    d.titulus = "lux resultans: reticulum";
+    d.fons_hlsl = UMBRATOR_RETICULUM_HLSL;
+    d.fons_metal = UMBRATOR_RETICULUM_METAL;
+    d.attributa[ZEPHYRUM].forma = PICTRIX_FORMA_F32_II;
+    d.attributa[I].forma = PICTRIX_FORMA_F32_II;
+    d.attributa[I].instantiae = VERUM;
+    d.attributa[II].forma = PICTRIX_FORMA_F32_IV;
+    d.attributa[II].offset = VIII;
+    d.attributa[II].instantiae = VERUM;
+    d.attributorum = III;
+    d.gressus = VIII;
+    d.gressus_instantiae = NUMERI_PER_TEXELLUM * IV;
+    d.mixtio = PICTRIX_MIXTIO_NULLA;
+    d.facies = PICTRIX_FACIES_AMBAE;
+    r->reticulum = pictrix_apparatum_creare(pictrix, &d);
     r->anguli     = pictrix_copiam_creare(pictrix,
         "lux resultans: anguli", PICTRIX_COPIA_VERTICUM, ANGULI,
         (i32)magnitudo(ANGULI), FALSUM);
@@ -190,6 +190,16 @@ lux_resultantem_destruere (
     r->pictrix = NIHIL;
 }
 
+vacuum
+lux_resultantem_oblivisci (
+    LuxResultans* r)
+{
+    si (r)
+    {
+        memset(r, ZEPHYRUM, magnitudo(*r));
+    }
+}
+
 interior vacuum
 _tria (
              f32* scopus,
@@ -229,14 +239,15 @@ _cellas_mittere (
           LuxResultans* r,
     constans LuxCellae* c)
 {
-     i32  omnes = c->numeri[ZEPHYRUM] * c->numeri[I] * c->numeri[II];
+     i32 omnes = c->numeri[ZEPHYRUM] * c->numeri[I] * c->numeri[II];
     /* intra locum solum: piscina propria ne crescat */
     Piscina* p = piscina_generare_dynamicum("lux resultans: cellae",
         omnes * IV + 4096u);
-     i32* pixela = p ? (i32*)piscina_allocare_ordinatum(p, omnes * IV, IV)
+     i32* pixela = p ? (i32*)piscina_allocare_ordinatum(p, omnes * IV,
+         IV)
          : NIHIL;
-     i32  k;
-     i32  j;
+     i32 k;
+     i32 j;
 
     si (pixela)
     {
@@ -271,13 +282,13 @@ _proximos_mittere (
        constans LuxCellae* c,
     constans LuxReticulum* reticulum)
 {
-    constans i32* n = reticulum->numeri;
-             i32  omnes = n[ZEPHYRUM] * n[I] * n[II];
+    constans i32* n      = reticulum->numeri;
+             i32  omnes  = n[ZEPHYRUM] * n[I] * n[II];
          Piscina* p = piscina_generare_dynamicum(
              "lux resultans: proximi", omnes * IV + 4096u);
              i32* pixela = p ? (i32*)piscina_allocare_ordinatum(p,
                  omnes * IV, IV) : NIHIL;
-             i32  k;
+             i32 k;
 
     si (pixela && n[ZEPHYRUM] < 256u && n[I] < 256u && n[II] < 256u)
     {
@@ -392,17 +403,54 @@ lux_resultantis_locum_ponere (
 }
 
 b32
+lux_resultantis_cellas_mutare (
+              LuxResultans* r,
+        constans LuxCellae* cellae,
+     constans LuxReticulum* reticulum)
+{
+    PictrixTextura cellae_priores;
+    PictrixTextura proximi_priores;
+               b32 bene;
+               i32 k;
+
+    si (   !r || !r->pictrix || !cellae || !reticulum || !r->exitus.ansa
+        || memcmp(&r->reticula[ZEPHYRUM], reticulum,
+               magnitudo(*reticulum)) != ZEPHYRUM
+        || r->truncus.cellae_origo[III] != cellae->latus)
+    {
+        redde FALSUM;
+    }
+    per (k = ZEPHYRUM; k < III; k++)
+    {
+        si (   r->truncus.cellae_origo[k]  != cellae->origo[k]
+            || r->truncus.cellae_numeri[k] != (f32)cellae->numeri[k])
+        {
+            redde FALSUM;
+        }
+    }
+    cellae_priores   = r->cellae;
+    proximi_priores  = r->proximi;
+    r->cellae        = _nulla_textura();
+    r->proximi       = _nulla_textura();
+    bene = _cellas_mittere(r, cellae)
+        && _proximos_mittere(r, cellae, reticulum);
+    _texturam_solvere(r, &cellae_priores);
+    _texturam_solvere(r, &proximi_priores);
+    redde bene;
+}
+
+b32
 lux_resultantem_mittere (
     LuxResultans* r,
     constans f32* numeri)
 {
-    UmbratorReticulumReticulum propria;
-                PictrixPictio  pictio;
-                constans i32*  n;
-                         i32   explorantes;
-                         i32   k;
-                         i32   j;
-                         f32*  p;
+    UmbratorReticulumReticulum  propria;
+                 PictrixPictio  pictio;
+                  constans i32* n;
+                           i32  explorantes;
+                           i32  k;
+                           i32  j;
+                           f32* p;
 
     si (!r || !r->exitus.ansa || !numeri)
     {
@@ -420,11 +468,11 @@ lux_resultantem_mittere (
         {
             p[ZEPHYRUM]  = (f32)(k % (n[ZEPHYRUM] * n[I]));
             p[I]         = (f32)(k / (n[ZEPHYRUM] * n[I]) + j * n[II]);
-            p[II]   = j < III ? a * q[j * IV] : a;
-            p[III]  = j < III ? a * q[j * IV + I] : 0.0f;
-            p[IV]   = j < III ? a * q[j * IV + II] : 0.0f;
-            p[V]    = j < III ? a * q[j * IV + III] : 0.0f;
-            p += NUMERI_PER_TEXELLUM;
+            p[II]        = j < III ? a * q[j * IV] : a;
+            p[III]       = j < III ? a * q[j * IV + I] : 0.0f;
+            p[IV]        = j < III ? a * q[j * IV + II] : 0.0f;
+            p[V]         = j < III ? a * q[j * IV + III] : 0.0f;
+            p            += NUMERI_PER_TEXELLUM;
         }
     }
     si (   !pictrix_copiam_renovare(r->pictrix, r->texella, r->numeri,
@@ -487,12 +535,12 @@ lux_resultantem_currere (
       constans LuxPetitio* petitio,
       constans LuxColores* colores)
 {
-     Truncus  t;
-         f32* foci[LUX_MEMORIAE_FOCI];
-         f32* luces[LUX_MEMORIAE_FOCI];
+         Truncus  t;
+             f32* foci[LUX_MEMORIAE_FOCI];
+             f32* luces[LUX_MEMORIAE_FOCI];
     constans i32* n;
-         i32  k;
-         b32  bene = VERUM;
+             i32  k;
+             b32  bene = VERUM;
 
     si (!r || !r->exitus.ansa || !petitio || !colores)
     {

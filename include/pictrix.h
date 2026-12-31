@@ -216,6 +216,8 @@ nomen enumeratio {
     PICTRIX_PROFUNDITAS_NULLA = ZEPHYRUM,
     PICTRIX_PROFUNDITAS_PROBAT_SCRIBIT,
     PICTRIX_PROFUNDITAS_PROBAT,     /* tegitur sed ipsa non tegit */
+    PICTRIX_PROFUNDITAS_SCRIBIT,    /* SEMPER vincit et tegit: partem
+                                     * metae purgat */
     PICTRIX_PROFUNDITATES
 } PictrixProfunditas;
 

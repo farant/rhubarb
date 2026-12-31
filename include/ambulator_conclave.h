@@ -21,10 +21,12 @@
 
 #include "latina.h"
 #include "conclave.h"
+#include "conclave_lumen.h"
 #include "conclave_statua.h"
 #include "conclave_visus.h"
 #include "eventus.h"
 #include "moderamen.h"
+#include "opifices.h"
 #include "mundus_forma.h"
 #include "pictrix.h"
 #include "piscina.h"
@@ -37,7 +39,23 @@ nomen structura AmbulatorConclave AmbulatorConclave;
 AmbulatorConclave*
 ambulator_conclave_creare (
           Piscina* piscina,
-    StatuaPictrix* sp);
+    StatuaPictrix* sp,
+          Pictrix* pictrix,
+         Opifices* opifices);
+
+/* quomodo conclave illuminetur (conclave_lumen.h); quoque quadro mutari
+ * potest, etiam intus. @via: CONCLAVE_LUMEN_*; NULLUM (initio): lux
+ * vetus sine umbris lucernarum */
+vacuum
+ambulator_conclave_lumen_ponere (
+    AmbulatorConclave* a,
+                  s32  via,
+                  f32  claritas);
+
+/* machina graphica periit: ansae luminis deponuntur */
+vacuum
+ambulator_conclave_oblivisci (
+    AmbulatorConclave* a);
 
 /* @clavis: domus quaelibet (>= 0). Parata: nihil fit. Opus in quadra
  * dividitur: quoque quadro iterum vocanda donec

@@ -700,8 +700,10 @@ _profunditatem_creare (
     descriptio.DepthEnable     = locus != PICTRIX_PROFUNDITAS_NULLA;
     descriptio.DepthWriteMask  =
         locus == PICTRIX_PROFUNDITAS_PROBAT_SCRIBIT
+            || locus == PICTRIX_PROFUNDITAS_SCRIBIT
         ? D3D11_DEPTH_WRITE_MASK_ALL : D3D11_DEPTH_WRITE_MASK_ZERO;
-    descriptio.DepthFunc       = D3D11_COMPARISON_GREATER;
+    descriptio.DepthFunc       = locus == PICTRIX_PROFUNDITAS_SCRIBIT
+        ? D3D11_COMPARISON_ALWAYS : D3D11_COMPARISON_GREATER;
     redde SUCCEEDED(ID3D11Device_CreateDepthStencilState(p->machina,
         &descriptio, &p->profunditates[locus])) ? VERUM : FALSUM;
 }
@@ -883,7 +885,18 @@ _res_creare (
         (memoriae_index)TEXTURAE_MAXIMAE * magnitudo(Textura), VIII);
     p->apparatus = (Apparatus*)piscina_allocare_ordinatum(p->piscina,
         (memoriae_index)APPARATUS_MAXIMI * magnitudo(Apparatus), VIII);
-    redde p->copiae && p->texturae && p->apparatus
+    si (!p->copiae || !p->texturae || !p->apparatus)
+    {
+        redde FALSUM;
+    }
+    /* piscina iterum adhibita pura non est */
+    memset(p->copiae, ZEPHYRUM,
+        (memoriae_index)COPIAE_MAXIMAE * magnitudo(Copia));
+    memset(p->texturae, ZEPHYRUM,
+        (memoriae_index)TEXTURAE_MAXIMAE * magnitudo(Textura));
+    memset(p->apparatus, ZEPHYRUM,
+        (memoriae_index)APPARATUS_MAXIMI * magnitudo(Apparatus));
+    redde VERUM
         && ansae_initiare(&p->ansae_copiarum, p->piscina,
             COPIAE_MAXIMAE)
         && ansae_initiare(&p->ansae_texturarum, p->piscina,

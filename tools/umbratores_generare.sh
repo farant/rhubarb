@@ -62,6 +62,7 @@ generare () {
             "$BIN" generare -caput "$2/$1.h" -corpus "$3/$1.c" \
                 planus="$FONTES/planus.umbrator" \
                 umbrosus="$FONTES/umbrosus.umbrator" \
+                purgator="$FONTES/purgator.umbrator" \
                 lucidus="$FONTES/lucidus.umbrator" \
                 simplex="$FONTES/simplex.umbrator" \
                 herbosus="$FONTES/herbosus.umbrator" \

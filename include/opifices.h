@@ -59,6 +59,11 @@
  *                    datam, nulla impressio. Imagines et statuae in
  *                    ingressu LEGUNTUR solum.
  *
+ *   lux_cellae, lux_memoria (per conclave_lumen)
+ *                    2026-12-30: lectae; tabulae constantes solum,
+ *                    memoria ex piscina data, nulla impressio. Statuae
+ *                    et imagines earum LEGUNTUR solum.
+ *
  * NON licet sine opere: internamentum (tabula communis), filum et
  * lectiones (canalis), pictrix et quidquid machinam graphicam
  * tangit, assertiones credo (in filo domini, post messem),

@@ -663,9 +663,11 @@ _profunditatem_creare (
         [[MTLDepthStencilDescriptor alloc] init];
 
     [d setDepthCompareFunction:locus == PICTRIX_PROFUNDITAS_NULLA
+        || locus == PICTRIX_PROFUNDITAS_SCRIBIT
         ? MTLCompareFunctionAlways : MTLCompareFunctionGreater];
     [d setDepthWriteEnabled:
-        locus == PICTRIX_PROFUNDITAS_PROBAT_SCRIBIT];
+        locus == PICTRIX_PROFUNDITAS_PROBAT_SCRIBIT
+        || locus == PICTRIX_PROFUNDITAS_SCRIBIT];
     p->profunditates[locus] =
         [p->machina newDepthStencilStateWithDescriptor:d];
     [d release];

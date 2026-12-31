@@ -54,15 +54,23 @@ structura AmbulatorConclave {
                Ligamina  ligamina;
                     b32  solutus;    /* baculus post introitum semel
                                       * quievit aut persona iam ivit */
-                    f32 automaton;
-                    f32 tempus;
-    StatuaPictrixNumeri numeri;
+                    f32  automaton;
+                    f32  tempus;
+          ConclaveLumen* lumen;      /* NIHIL: machina negavit */
+                    s32  via;        /* CONCLAVE_LUMEN_*, petita */
+                    f32  claritas;
+                    s32  via_facta;  /* petitio ultima huius conclavis */
+           StatuaLocata  fixae[II];  /* ex quibus cellae fiunt */
+     StereometriaVector  ad_lucem;   /* quadri ultimi */
+    StatuaPictrixNumeri  numeri;
 };
 
 AmbulatorConclave*
 ambulator_conclave_creare (
           Piscina* piscina,
-    StatuaPictrix* sp)
+    StatuaPictrix* sp,
+          Pictrix* pictrix,
+         Opifices* opifices)
 {
     AmbulatorConclave* a = (AmbulatorConclave*)
         piscina_allocare_ordinatum(piscina, magnitudo(*a), VIII);
@@ -72,10 +80,13 @@ ambulator_conclave_creare (
         redde NIHIL;
     }
     memset(a, ZEPHYRUM, magnitudo(*a));
-    a->sp       = sp;
-    a->clavis   = -I;
-    a->coepta   = -I;
-    a->piscina  = piscina_generare_dynamicum("conclave", M * M);
+    a->sp        = sp;
+    a->clavis    = -I;
+    a->coepta    = -I;
+    a->claritas  = CONCLAVE_LUMINIS_CLARITAS;
+    a->ad_lucem  = stereometria_vector(-0.45f, 0.95f, 0.8f);
+    a->lumen     = conclave_lumen_creare(piscina, pictrix, opifices);
+    a->piscina   = piscina_generare_dynamicum("conclave", M * M);
     a->quadri = piscina_generare_dynamicum("conclave quadri",
         M * LXIV);
     si (   !a->piscina || !a->quadri
@@ -85,6 +96,70 @@ ambulator_conclave_creare (
         redde NIHIL;
     }
     redde a;
+}
+
+vacuum
+ambulator_conclave_lumen_ponere (
+    AmbulatorConclave* a,
+                  s32  via,
+                  f32  claritas)
+{
+    a->via       = a->lumen ? via : CONCLAVE_LUMEN_NULLUM;
+    a->claritas  = claritas;
+}
+
+vacuum
+ambulator_conclave_oblivisci (
+    AmbulatorConclave* a)
+{
+    conclave_lumen_oblivisci(a->lumen);
+    a->via_facta = CONCLAVE_LUMEN_NULLUM;
+}
+
+/* lux conclavis petitur si via mutata est, et opus finitum metitur.
+ * Redde: VERUM si nihil exspectatur */
+interior b32
+_lumen_curare (
+    AmbulatorConclave* a)
+{
+    b32 quietum = conclave_lumen_curare(a->lumen);
+
+    si (   quietum && a->via != CONCLAVE_LUMEN_NULLUM
+        && a->via != a->via_facta && a->fixae[ZEPHYRUM].matrices)
+    {
+        /* semel: quod fieri non potuit non iteratur */
+        a->via_facta = a->via;
+        redde !conclave_lumen_petere(a->lumen, &a->conclave, a->fixae,
+            a->fixae[I].matrices ? II : I, a->ad_lucem, a->via)
+            || conclave_lumen_curare(a->lumen);
+    }
+    redde quietum;
+}
+
+/* statua stans in origine conclavis, memoria conclavis */
+interior StatuaLocata
+_fixam_locare (
+             Piscina* piscina,
+     constans Statua* statua)
+{
+          StatuaLocata  l;
+    StereometriaMatrix* matrices;
+
+    memset(&l, ZEPHYRUM, magnitudo(l));
+    si (statua)
+    {
+        matrices = (StereometriaMatrix*)piscina_allocare_ordinatum(
+            piscina, statua->nodorum * magnitudo(StereometriaMatrix),
+            VIII);
+        si (matrices)
+        {
+            statua_positura(statua, -I, 0.0f, matrices);
+        }
+        l.statua    = statua;
+        l.locatio   = stereometria_identitas();
+        l.matrices  = matrices;
+    }
+    redde l;
 }
 
 interior vacuum
@@ -114,10 +189,12 @@ _solvere (
         }
     }
     memset(&a->statuae, ZEPHYRUM, magnitudo(a->statuae));
-    a->solum   = NIHIL;
-    a->clavis  = -I;
-    a->coepta  = -I;
-    a->latae   = ZEPHYRUM;
+    memset(a->fixae, ZEPHYRUM, magnitudo(a->fixae));
+    a->via_facta  = CONCLAVE_LUMEN_NULLUM;
+    a->solum      = NIHIL;
+    a->clavis     = -I;
+    a->coepta     = -I;
+    a->latae      = ZEPHYRUM;
     piscina_vacare(a->piscina);
 }
 
@@ -136,6 +213,11 @@ ambulator_conclave_parare (
     }
     si (a->coepta == clavis)
     {
+        si (a->latae == IV)
+        {
+            a->clavis = _lumen_curare(a) ? clavis : -I;
+            redde VERUM;
+        }
         _statuas(a, s);
         si (s[a->latae] && !statua_pictrix_parare(a->sp, s[a->latae]))
         {
@@ -143,8 +225,12 @@ ambulator_conclave_parare (
             redde FALSUM;
         }
         a->latae++;
-        a->clavis = a->latae == IV ? clavis : -I;
+        a->clavis = a->latae == IV && _lumen_curare(a) ? clavis : -I;
         redde VERUM;
+    }
+    si (!conclave_lumen_solvere(a->lumen))
+    {
+        redde VERUM;    /* opus statuas priores adhuc legit */
     }
     _solvere(a);
     si (   !conclave_disponere(petitio, &a->conclave)
@@ -158,7 +244,10 @@ ambulator_conclave_parare (
     {
         redde FALSUM;
     }
-    a->coepta = clavis;
+    a->fixae[ZEPHYRUM]  = _fixam_locare(a->piscina, a->statuae.fixa);
+    a->fixae[I]         = _fixam_locare(a->piscina,
+        a->statuae.perpetua);
+    a->coepta           = clavis;
     redde VERUM;
 }
 
@@ -341,6 +430,13 @@ ambulator_conclave_pingere (
         bene = statua_locatae_addere(index, &persona) && bene;
     }
     (vacuum)statua_locatae_parare(index, a->sp);
+    a->ad_lucem = ad_lucem;
+    (vacuum)_lumen_curare(a);
+    si (a->via != CONCLAVE_LUMEN_NULLUM)
+    {
+        (vacuum)conclave_lumen_accendere(a->lumen, &a->conclave, status,
+            ad_lucem, a->claritas, &lux);
+    }
     redde statua_locatae_scaenam_pingere(index, a->sp, &oculus,
         ZEPHYRUM,
         ZEPHYRUM, latitudo, altitudo, &lux, &a->numeri) && bene;
