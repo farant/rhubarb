@@ -99,6 +99,9 @@ ambulator_oppidum_initiare (
  *
  * Exspectat solum si punctum intra PARATUM est et partes desunt.
  *
+ * @opifices: NIHIL ante operarios (aut sine eis): intra PARATUM partes
+ * in vocatu ipso fiunt, ne tesserae primae sine oppido struantur
+ *
  * Redde: VERUM si picturae mutatae sunt (vocans eas iterum tradat)
  */
 b32

@@ -234,11 +234,9 @@ ambulator_oppidum_distantia (
     redde d > 0.0f ? d : 0.0f;
 }
 
-/* opus proximum: texturae si desunt, deinde partes */
-interior vacuum
-_mittere (
-    AmbulatorOppidum* a,
-            Opifices* opifices)
+interior Ingressus
+_ingressus (
+    constans AmbulatorOppidum* a)
 {
     Ingressus i;
 
@@ -247,8 +245,69 @@ _mittere (
     i.munia    = a->munia;
     i.rupes    = a->rupes;
     i.materia  = a->materia;
-    a->tessera = opifices_mittere(opifices, a->materia_parata
-        ? _partes_facere : _materiam_facere, &i, magnitudo(i), ALVEUS);
+    redde i;
+}
+
+/* opus proximum: texturae si desunt, deinde partes */
+interior OpificisOpus
+_opus_proximum (
+    constans AmbulatorOppidum* a)
+{
+    redde a->materia_parata ? _partes_facere : _materiam_facere;
+}
+
+interior vacuum
+_mittere (
+    AmbulatorOppidum* a,
+            Opifices* opifices)
+{
+    Ingressus i = _ingressus(a);
+
+    a->tessera = opifices_mittere(opifices, _opus_proximum(a), &i,
+        magnitudo(i), ALVEUS);
+}
+
+interior vacuum
+_accipere (
+    AmbulatorOppidum* a,
+              vacuum* exitus,
+             Piscina* piscina)
+{
+    si (!exitus)
+    {
+        si (piscina)
+        {
+            piscina_destruere(piscina);
+        }
+        a->defecit = VERUM;
+        redde;
+    }
+    si (!a->materia_parata)
+    {
+        *a->materia        = *(OppidumMateria*)exitus;
+        a->materiae        = piscina;
+        a->materia_parata  = VERUM;
+        redde;
+    }
+    a->partes   = (AmbulatorOppidumPartes*)exitus;
+    a->piscina  = piscina;
+    a->accessus++;
+}
+
+/* in vocatu ipso: tesserae primae ante operarios struuntur */
+interior vacuum
+_statim_facere (
+    AmbulatorOppidum* a)
+{
+    dum (!a->partes && !a->defecit)
+    {
+        Ingressus i       = _ingressus(a);
+        Piscina* piscina  = piscina_generare_dynamicum("oppidi opus",
+            ALVEUS);
+
+        _accipere(a, piscina ? _opus_proximum(a)(&i, piscina, NIHIL)
+            : NIHIL, piscina);
+    }
 }
 
 /* Redde: VERUM si opus messum est */
@@ -265,25 +324,7 @@ _metere (
         redde FALSUM;
     }
     a->tessera = ZEPHYRUM;
-    si (!exitus)
-    {
-        si (piscina)
-        {
-            piscina_destruere(piscina);
-        }
-        a->defecit = VERUM;
-        redde VERUM;
-    }
-    si (!a->materia_parata)
-    {
-        *a->materia        = *(OppidumMateria*)exitus;
-        a->materiae        = piscina;
-        a->materia_parata  = VERUM;
-        redde VERUM;
-    }
-    a->partes   = (AmbulatorOppidumPartes*)exitus;
-    a->piscina  = piscina;
-    a->accessus++;
+    _accipere(a, exitus, piscina);
     redde VERUM;
 }
 
@@ -297,14 +338,14 @@ ambulator_oppidum_curare (
     b32 aderat = ambulator_oppidum_adest(a);
     f32 d;
 
-    si (!a || !a->locus || !opifices)
+    si (!a || !a->locus)
     {
         redde FALSUM;
     }
     d = ambulator_oppidum_distantia(a, x, z);
     si (d > AMBULATOR_OPPIDUM_ABEST)
     {
-        si (a->tessera)
+        si (a->tessera && opifices)
         {
             /* longe iam est: opus nemini servit */
             opifices_abicere(opifices, a->tessera);
@@ -320,6 +361,14 @@ ambulator_oppidum_curare (
     si (d < AMBULATOR_OPPIDUM_INCIPIT && a->relictum)
     {
         a->relictum = FALSUM;      /* redit antequam purgatae sunt */
+    }
+    si (!opifices)
+    {
+        si (d < AMBULATOR_OPPIDUM_PARATUM)
+        {
+            _statim_facere(a);
+        }
+        redde ambulator_oppidum_adest(a) != aderat;
     }
     si (d < AMBULATOR_OPPIDUM_INCIPIT && !a->partes && !a->defecit
         && !a->tessera)

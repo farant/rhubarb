@@ -187,7 +187,8 @@ _sectio_purum (
             c->piscina));
         CREDO_NECESSE(ambulator_oppidum_initiare(&a[k], c->piscina,
             &m->locus, m->munia, NIHIL, NIHIL, NIHIL));
-        CREDO_NECESSE(ambulator_oppidum_curare(&a[k], o[k], a[k].x,
+        CREDO_NECESSE(ambulator_oppidum_curare(&a[k],
+            k == ZEPHYRUM ? NIHIL : o[k], a[k].x,
             a[k].z));
         n[k] = ambulator_oppidum_opera(&a[k], l[k], g[k],
             AMBULATOR_OPPIDUM_PARTES);
