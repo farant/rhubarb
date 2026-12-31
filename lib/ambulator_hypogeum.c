@@ -165,15 +165,17 @@ ambulator_hypogeum_intrare (
 {
     HarenaDescensusMores descensus;
 
-    h->mores   = *mores;
-    descensus  = _mores(h);
+    h->mores                      = *mores;
+    /* ante _mores: puncta et asseclae ex eis leguntur */
+    h->possessiones               = possessiones;
+    h->descensus.merces.peculium  = possessiones->peculium;
+    descensus                     = _mores(h);
     si (!harena_descensus_incipere(&h->descensus, &h->pugna, &descensus,
         semen, I))
     {
         redde FALSUM;
     }
     h->praemium.restat            = 0.0f;
-    h->possessiones               = possessiones;
     h->descensus.merces.peculium  = possessiones->peculium;
     harena_artes_incipere(&h->liber);
     h->arbor.patet                = FALSUM;
