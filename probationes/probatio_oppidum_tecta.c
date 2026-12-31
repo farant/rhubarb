@@ -986,6 +986,13 @@ _stans_videat (
         e->caeci    += iudicium == I;
         e->mersi    += iudicium == II;
         e->tremuli  += maximus > 0.3f;
+        si (maximus > 0.3f)
+        {
+            imprimere("oculus tremit: semen %u ad %.2f %.2f %.2f gyrus "
+                "%d, motus %.2f\n", semen, (duplex)l->corpus.x,
+                (duplex)l->corpus.y, (duplex)l->corpus.z, g * 45,
+                (duplex)maximus);
+        }
         e->vetera   += l->oculi_elatio > 2.0f;
         si (iudicium && e->caeci + e->mersi < XX)
         {

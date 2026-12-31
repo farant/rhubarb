@@ -182,8 +182,8 @@ _sectio_accessus (
     CREDO_GRADUS("longe partes paulatim parantur: interim longinquum");
     CREDO_VERUM(ambulator_oppidum_curare(a, o, procul, a->z));
     ambulator_oppidum_purgare(a);
-    a->praeparatio   = _lente_parare;
-    m->parandae  = III;
+    a->praeparatio  = _lente_parare;
+    m->parandae     = III;
     per (k = ZEPHYRUM; !a->partes && !a->defecit; k++)
     {
         (vacuum)ambulator_oppidum_curare(a, o, medium, a->z);

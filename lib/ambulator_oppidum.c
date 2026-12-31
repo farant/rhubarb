@@ -338,7 +338,8 @@ _aperire (
     si (a->partes && !a->apertum && !a->relictum)
     {
         a->apertum = distantia < AMBULATOR_OPPIDUM_PARATUM
-            || !a->praeparatio || a->praeparatio(a->contextus, a->partes);
+            || !a->praeparatio
+            || a->praeparatio(a->contextus, a->partes);
     }
 }
 

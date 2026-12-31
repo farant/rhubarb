@@ -439,13 +439,12 @@ _super_muros (
     constans MundusSolum* solum,
       StereometriaVector  p)
 {
-    StereometriaVector alta;
-                   f32 elatio  = 0.0f;
-                   f32 y       = 0.0f;
-                   s32 imus_x;
-                   s32 imus_z;
-                   s32 i;
-                   s32 j;
+    f32 elatio  = 0.0f;
+    f32 y       = 0.0f;
+    s32 imus_x;
+    s32 imus_z;
+    s32 i;
+    s32 j;
 
     si (!solum)
     {
@@ -492,10 +491,14 @@ _super_muros (
     {
         redde 0.0f;
     }
-    /* sub tecto non tollitur */
-    alta    = p;
-    alta.y  += elatio;
-    redde _impeditum(solum, alta, &y) ? 0.0f : elatio;
+    /* sub tecto eo usque tantum quo libere spectat */
+    si (   mundus_solum_lamina(solum, p.x, p.z, &y) && p.y < y
+        && p.y + elatio > y - MUNDUS_OCULI_SUB_LAMINA)
+    {
+        elatio  = y - MUNDUS_OCULI_SUB_LAMINA - p.y;
+        elatio  = elatio > 0.0f ? elatio : 0.0f;
+    }
+    redde elatio;
 }
 
 b32
