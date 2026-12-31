@@ -2851,4 +2851,27 @@
   <vocabulum lemma="fasciatus" lingua="latina" classis="adiectivum" nota="fascia cinctus (a fasciare): linea cum ora obscura; rota_iussuum_pictura.c 2026-12-31">
     <forma textus="fasciatam"/>
   </vocabulum>
+  <vocabulum lemma="indicatio" lingua="latina" classis="substantivum" nota="index inter uncos: a[i]; umbrator_iudex.c 2026-12-31"/>
+  <vocabulum lemma="cascada" lingua="latina" classis="substantivum" nota="vox domus: gradus umbrae solis, propior subtilior (anglice cascade); conclave_lumen.h 2026-12-31">
+    <forma textus="cascadae"/>
+    <forma textus="cascadas"/>
+  </vocabulum>
+  <vocabulum lemma="proximus" lingua="latina" classis="adiectivum" nota="maxime propinquus; lumen_campi.c 2026-12-31">
+    <forma textus="proximae"/>
+  </vocabulum>
+  <vocabulum lemma="intimus" lingua="latina" classis="adiectivum" nota="maxime interior; lux_cellae.c 2026-12-31">
+    <forma textus="intimum"/>
+  </vocabulum>
+  <vocabulum lemma="impeditio" lingua="latina" classis="substantivum" nota="quod visum oculi impedit; mundus_lusor.c 2026-12-31"/>
+  <vocabulum lemma="celatio" lingua="latina" classis="substantivum" nota="actus celandi: persona post parietem; mundus_oculi_situs.c 2026-12-31">
+    <forma textus="celationis"/>
+  </vocabulum>
+  <vocabulum lemma="praedictio" lingua="latina" classis="substantivum" nota="locus oculi ante computatus; oppidum_cedens.c 2026-12-31">
+    <forma textus="praedictiones"/>
+  </vocabulum>
+  <vocabulum lemma="purgator" lingua="latina" classis="substantivum" nota="qui purgat: umbrator tabulam vacuans; statua_pictrix.c 2026-12-31">
+    <forma textus="purgatorem"/>
+  </vocabulum>
+  <vocabulum lemma="sph" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: sphaera partis; lumen_campi.c 2026-12-31"/>
+  <vocabulum lemma="xl" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="numerus Romanus 40 in titulo MATERIAE_XL; tools/oppidum.c 2026-12-31"/>
 </glossarium>
