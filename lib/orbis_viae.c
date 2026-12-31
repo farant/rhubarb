@@ -439,9 +439,9 @@ _diffundere (
             alioquin
             {
                 labor = _laborem(p, a, x, z, d, clivus_viae);
-                /* in viam veterem redire constat, ne trames iuxta eam
-                 * repat */
-                si (   labor >= ZEPHYRUM && p->iuncta[a] == ZEPHYRUM
+                /* in viam veterem redire constat, etiam ab ea ipsa: ne trames
+                 * iuxta eam repat neve angulos eius secet */
+                si (labor >= ZEPHYRUM
                     && p->iuncta[a + GRADUS_Z[d] * p->terra->latus
                         + GRADUS_X[d]] != ZEPHYRUM)
                 {
