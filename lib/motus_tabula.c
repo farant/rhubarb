@@ -48,14 +48,14 @@ _punctum (
 interior vacuum
 _linea (
           Cella* c,
-            f32  xa,
-            f32  ya,
-            f32  xb,
-            f32  yb,
+            f32  x0,
+            f32  y0,
+            f32  x1,
+            f32  y1,
     constans i8* color)
 {
-    f32 dx  = xb > xa ? xb - xa : xa - xb;
-    f32 dy  = yb > ya ? yb - ya : ya - yb;
+    f32 dx  = x1 > x0 ? x1 - x0 : x0 - x1;
+    f32 dy  = y1 > y0 ? y1 - y0 : y0 - y1;
     i32 n   = (i32)(dx > dy ? dx : dy) + I;
     i32 k;
 
@@ -63,8 +63,8 @@ _linea (
     per (k = ZEPHYRUM; k <= n; k++)
     {
         f32 u = (f32)k / (f32)n;
-        s32 x = (s32)(xa + (xb - xa) * u);
-        s32 y = (s32)(ya + (yb - ya) * u);
+        s32 x = (s32)(x0 + (x1 - x0) * u);
+        s32 y = (s32)(y0 + (y1 - y0) * u);
 
         _punctum(c, x, y, color);
         _punctum(c, x + I, y, color);

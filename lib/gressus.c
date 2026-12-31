@@ -6,7 +6,7 @@
 
 #define GRADUS          (STEREOMETRIA_PI / 180.0f)
 #define GRAVITAS        9.81f
-#define FROUDE_CURSUS   0.5f     /* hic animalia currere incipiunt */
+#define IMPETUS_CURSUS  0.5f     /* hic animalia currere incipiunt */
 #define CRUS_TENSUM     0.985f   /* genu numquam omnino rectum */
 #define CALX_GRADUS     -20.0f   /* planta cum calx tangit */
 #define DIGITI_GRADUS   42.0f    /* planta cum digiti solum linquunt */
@@ -158,8 +158,9 @@ _pes (
         altum *= _miscere(sinus * sinus, sinus, g->cursus);
     }
     {
-        f32 calx  = _talus_circa(g->tali[l], g->calces[l], p.gradus).y;
-        f32 digitus   = _talus_circa(g->tali[l], g->digiti[l], p.gradus).y;
+        f32 calx = _talus_circa(g->tali[l], g->calces[l], p.gradus).y;
+        f32 digitus = _talus_circa(g->tali[l], g->digiti[l],
+            p.gradus).y;
 
         p.talus.y = altum + (calx > digitus ? calx : digitus);
     }
@@ -255,10 +256,10 @@ gressum_parare (
                                 &s->quies[s->nodi[SCELETUS_PES
                                     + l]]))));
     }
-    impetus        = celeritas * celeritas / (GRAVITAS * g->crus);
+    impetus       = celeritas * celeritas / (GRAVITAS * g->crus);
     g->celeritas  = celeritas;
-    g->cursus     = _lenis((impetus - 0.6f * FROUDE_CURSUS) / (1.4f
-        * FROUDE_CURSUS));
+    g->cursus     = _lenis((impetus - 0.6f * IMPETUS_CURSUS) / (1.4f
+        * IMPETUS_CURSUS));
     /* Alexander: passus duo / crus = 2.3 Fr^0.3 */
     g->duratio = g->mos.passus * 2.3f * g->crus * (f32)exp(0.3 * log(
         (f64)impetus)) / celeritas;

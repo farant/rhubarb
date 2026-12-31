@@ -285,8 +285,10 @@ _calcem_tollere (
                       i32 k;
 
         sceletus_habitum_metiri(s, matrices, &h);
-        excessus = f->minimum - h.mensurae[latus][SCELETUS_PES_INCLINATIO];
-        si (!h.valet[latus][SCELETUS_PES_INCLINATIO] || excessus <= 0.0f)
+        excessus = f->minimum
+            - h.mensurae[latus][SCELETUS_PES_INCLINATIO];
+        si (   !h.valet[latus][SCELETUS_PES_INCLINATIO]
+            || excessus <= 0.0f)
         {
             redde;
         }
@@ -300,8 +302,8 @@ _calcem_tollere (
                 * GRADUS));
         per (k = ZEPHYRUM; k < s->solearum[latus]; k++)
         {
-            post  = sceletus_soleam_locare(s, matrices, latus, k);
-            imum  = k == ZEPHYRUM || post.y < imum ? post.y : imum;
+            post = sceletus_soleam_locare(s, matrices, latus, k);
+            imum = k == ZEPHYRUM || post.y < imum ? post.y : imum;
         }
         talus.y += h.imum[latus] - imum;
         (vacuum)artus_crus_ponere(s, matrices, latus, talus, 1.0f);
