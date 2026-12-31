@@ -1,0 +1,32 @@
+<interrogationes unitas="muri_anguli">
+
+  <interrogatio genus="quid">
+    <quaestio! (>what does muri_anguli add to the wall kit?
+    <responsum symbolum="muri_angulos_ponere MuriAngulares" via="include/muri_anguli.h">larger
+      corner stones that alternate long and short from course to
+      course, straight sides at doors and windows if asked, and a
+      solid shape for every stone that meets its neighbour exactly
+      at a corner of any angle. Off while angulares.longior is
+      0.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I turn corner stones on?
+    <responsum symbolum="MuriAngulares MuriPraecepta" via="probationes/probatio_muri_anguli.c">set
+      MuriPraecepta.angulares: longior and brevior are the two
+      lengths along the face, aperturae also squares the sides of
+      doors and windows, trabs is how far a lintel rests on each
+      side.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get a falling body for a stone at a corner?
+    <responsum symbolum="muri_partis_solidum MuriSolidum" via="probationes/probatio_muri_anguli.c">call
+      muri_lapidis_partes, then muri_partis_solidum for each part
+      and layer. Each result is convex; add them all to one body. A
+      corner stone has a part on both sides of the corner. Leave a
+      small contractio so that neighbours do not start in
+      contact.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -211,6 +211,7 @@ ordo_hospes_incipere (
     constans character* constans* argumenta,
              constans character*  via_effusionis,
              constans character*  via_errati,
+             constans character*  opus,
                          Piscina* piscina)
 {
     OrdoProles* p;
@@ -220,6 +221,7 @@ ordo_hospes_incipere (
        integer  er;
      character  c = 'i';
 
+    (vacuum)opus;
     p = (OrdoProles*)piscina_allocare(piscina,
         (memoriae_index)magnitudo(OrdoProles));
     memset(p, ZEPHYRUM, magnitudo(*p));
@@ -335,6 +337,15 @@ ordo_hospes_terminare (
     {
         (vacuum)_sessionem_signare(proles->pid, SIGTERM);
     }
+}
+
+/* sine objecto operis tempus prolis nepotumque certum non est */
+s64
+ordo_hospes_labor (
+    OrdoProles* proles)
+{
+    (vacuum)proles;
+    redde -I;
 }
 
 i32
@@ -458,4 +469,20 @@ ordo_hospes_scribere (
         factum += (i32)n;
     }
     redde VERUM;
+}
+
+b32
+ordo_hospes_ludum_quaerere (
+             constans character*  classis,
+    constans character* constans* opera,
+                             b32* apertus_out,
+                             b32* in_fronte_out,
+                       character* programma_out)
+{
+    (vacuum)classis;
+    (vacuum)opera;
+    (vacuum)apertus_out;
+    (vacuum)in_fronte_out;
+    (vacuum)programma_out;
+    redde FALSUM;
 }

@@ -87,17 +87,17 @@ hortus_incipere (
                     perge;
                 }
                 n++;
-                l->runa       = TABULA[o][c] + s * KATAKANA;
-                l->signum     = hortus_signum_runae(l->runa);
+                l->runa    = TABULA[o][c] + s * KATAKANA;
+                l->signum  = hortus_signum_runae(l->runa);
                 /* a semita foras: A utrimque semitae proxima, ergo
                  * quae primae discuntur statim videntur */
                 l->x          = HORTUS_SEMITA
                     + HORTUS_GRADUS_X * (f32)c;
-                l->x          = s == ZEPHYRUM ? -l->x : l->x;
-                l->z          = -HORTUS_GRADUS_Z * (f32)o;
+                l->x = s == ZEPHYRUM ? -l->x : l->x;
+                l->z = -HORTUS_GRADUS_Z * (f32)o;
                 /* non ordo militum: quisque paulum e loco */
-                l->x         += PALATIO_X * _palatio(l->runa, I);
-                l->z         += PALATIO_Z * _palatio(l->runa, II);
+                l->x += PALATIO_X * _palatio(l->runa, I);
+                l->z += PALATIO_Z * _palatio(l->runa, II);
                 l->notus      = eruditio_signum_notum(e,
                     LINGUA_IAPONICA, l->signum);
                 l->exercitia  = eruditio_signi_exercitia(e,
@@ -131,11 +131,11 @@ _exprimere (
 
     per (k = ZEPHYRUM; k < HORTUS_LAPIDUM; k++)
     {
-        constans HortusLapis* l  = &h->lapides[k];
-                         f32  dx = h->x - l->x;
-                         f32  dz = h->z - l->z;
-                         f32  px = SAXI_X - (dx < 0.0f ? -dx : dx);
-                         f32  pz = SAXI_Z - (dz < 0.0f ? -dz : dz);
+        constans HortusLapis* l   = &h->lapides[k];
+                         f32  dx  = h->x - l->x;
+                         f32  dz  = h->z - l->z;
+                         f32  px  = SAXI_X - (dx < 0.0f ? -dx : dx);
+                         f32  pz  = SAXI_Z - (dz < 0.0f ? -dz : dz);
 
         si (!l->notus || px <= 0.0f || pz <= 0.0f)
         {
@@ -162,10 +162,10 @@ _proximum_invenire (
     h->proximus = HORTUS_NULLUS;
     per (k = ZEPHYRUM; k < HORTUS_LAPIDUM; k++)
     {
-        constans HortusLapis* l  = &h->lapides[k];
-                         f32  dx = h->x - l->x;
-                         f32  dz = h->z - l->z;
-                         f32  d  = dx * dx + dz * dz;
+        constans HortusLapis* l   = &h->lapides[k];
+                         f32  dx  = h->x - l->x;
+                         f32  dz  = h->z - l->z;
+                         f32  d   = dx * dx + dz * dz;
 
         si (   l->notus && dx > -PROPE_X && dx < PROPE_X && dz > 0.0f
             && dz < PROPE_Z && d < minimum)
@@ -192,8 +192,8 @@ hortus_petere (
         x = h->lapides[lapis].x;
         z = h->lapides[lapis].z + STATIO_Z;
     }
-    h->petitus_x  = _cogere(x, -HORTUS_LATUS, HORTUS_LATUS);
-    h->petitus_z  = _cogere(z, HORTUS_FINIS_Z, HORTUS_INITIUM_Z);
+    h->petitus_x = _cogere(x, -HORTUS_LATUS, HORTUS_LATUS);
+    h->petitus_z = _cogere(z, HORTUS_FINIS_Z, HORTUS_INITIUM_Z);
 }
 
 /* pars segmenti in intervallo [-m, m] axis unius: *a, *b coguntur.
@@ -265,14 +265,14 @@ _petitum_sequi (
        f32* z,
        f32  secundae)
 {
-    f32 mx = h->petitus_x;
-    f32 mz = h->petitus_z;
-    f32 dx = mx - h->x;
-    f32 dz = mz - h->z;
-    f32 d  = (f32)sqrt((f64)(dx * dx + dz * dz));
+    f32 mx  = h->petitus_x;
+    f32 mz  = h->petitus_z;
+    f32 dx  = mx - h->x;
+    f32 dz  = mz - h->z;
+    f32 d   = (f32)sqrt((f64)(dx * dx + dz * dz));
 
-    *x         = 0.0f;
-    *z         = 0.0f;
+    *x = 0.0f;
+    *z = 0.0f;
     h->haeret  = h->vx * h->vx + h->vz * h->vz < 0.25f
         ? h->haeret + secundae : 0.0f;
     si (d < 0.14f || h->haeret > HAERERE)
@@ -282,20 +282,20 @@ _petitum_sequi (
     }
     si (!_libera(h, mx, mz))
     {
-        f32 ora    = h->x + mx > 0.0f ? ORAE_X : -ORAE_X;
-        f32 per_se = (f32)fabs((f64)h->x) + (f32)fabs((f64)mx);
+        f32 ora     = h->x + mx > 0.0f ? ORAE_X : -ORAE_X;
+        f32 per_se  = (f32)fabs((f64)h->x) + (f32)fabs((f64)mx);
         f32 circa  = (f32)fabs((f64)(ora - h->x))
             + (f32)fabs((f64)(ora - mx));
         f32 via    = per_se < circa ? 0.0f : ora;
 
-        f32 medium = HORTUS_GRADUS_Z * (0.5f - (f32)_spatium(mz));
-        b32 idem   = _spatium(h->z) == _spatium(mz);
+        f32 medium  = HORTUS_GRADUS_Z * (0.5f - (f32)_spatium(mz));
+        b32 idem    = _spatium(h->z) == _spatium(mz);
 
         /* per medium spatium metae ad columnam eius */
         mz = medium;
         si (!_libera(h, mx, mz))
         {
-            si (!idem && (f32)fabs((f64)(h->x - via))
+            si (   !idem && (f32)fabs((f64)(h->x - via))
                 > SEMITAE_SEMILATUS)
             {
                 /* in medio spatii sui ad viam */
@@ -309,8 +309,8 @@ _petitum_sequi (
         }
         d = 1.0e3f;
     }
-    dx  = mx - h->x;
-    dz  = mz - h->z;
+    dx = mx - h->x;
+    dz = mz - h->z;
     {
         f32 l = (f32)sqrt((f64)(dx * dx + dz * dz)) + 0.0001f;
         f32 v = d < 1.0f ? 0.3f + 0.7f * d : 1.0f;
@@ -328,14 +328,14 @@ hortus_gradi (
        f32  z,
        f32  secundae)
 {
-    f32 l = (f32)sqrt((f64)(x * x + z * z));
-    f32 k = 1.0f - (f32)exp((f64)(secundae * -ACCELERATIO));
-    b32 pervenit = FALSUM;
+    f32 l         = (f32)sqrt((f64)(x * x + z * z));
+    f32 k         = 1.0f - (f32)exp((f64)(secundae * -ACCELERATIO));
+    b32 pervenit  = FALSUM;
 
     si (h->modus == HORTUS_EXERCET)
     {
-        h->vx  = 0.0f;
-        h->vz  = 0.0f;
+        h->vx = 0.0f;
+        h->vz = 0.0f;
         redde FALSUM;
     }
     si (l > 0.2f)
@@ -366,15 +366,15 @@ hortus_gradi (
     _proximum_invenire(h);
     si (h->vx * h->vx + h->vz * h->vz > 0.1f)
     {
-        f32 meta = (f32)atan2((f64)h->vx, (f64)h->vz);
-        f32 d    = meta - h->angulus;
+        f32 meta  = (f32)atan2((f64)h->vx, (f64)h->vz);
+        f32 d     = meta - h->angulus;
 
         d            -= 6.2831853f * (f32)floor((f64)(d / 6.2831853f
             + 0.5f));
         h->angulus   += d * (1.0f - (f32)exp((f64)(secundae
             * -12.0f)));
     }
-    si (pervenit && h->petitus != HORTUS_NULLUS
+    si (   pervenit && h->petitus != HORTUS_NULLUS
         && h->proximus == h->petitus)
     {
         h->petitus = HORTUS_NULLUS;
@@ -393,16 +393,16 @@ hortus_lapidem_tangere (
                 f32  dy,
                 f32  dz)
 {
-    f32 minimum = 1.0e9f;
-    i32 tactus  = HORTUS_NULLUS;
+    f32 minimum  = 1.0e9f;
+    i32 tactus   = HORTUS_NULLUS;
     i32 k;
 
     per (k = ZEPHYRUM; dz < -0.0001f && k < HORTUS_LAPIDUM; k++)
     {
-        constans HortusLapis* l   = &h->lapides[k];
-                         f32  via = (l->z + 0.2f - oz) / dz;
-                         f32  x   = ox + dx * via - l->x;
-                         f32  y   = oy + dy * via;
+        constans HortusLapis* l    = &h->lapides[k];
+                         f32  via  = (l->z + 0.2f - oz) / dz;
+                         f32  x    = ox + dx * via - l->x;
+                         f32  y    = oy + dy * via;
 
         si (   l->notus && via > 0.0f && via < minimum
             && x > -SAXI_SEMILATUS && x < SAXI_SEMILATUS && y > 0.0f
@@ -480,6 +480,6 @@ hortus_florem (
         *x = (0.88f + 0.34f * a) * (k % III == ZEPHYRUM ? -1.0f : 1.0f);
         *z = -0.25f + 0.85f * b;
     }
-    *scala  = (k % III == II ? 0.72f : 1.0f) * (0.85f + 0.4f * c);
-    *color  = (l->runa + k / V) % V;
+    *scala = (k % III == II ? 0.72f : 1.0f) * (0.85f + 0.4f * c);
+    *color = (l->runa + k / V) % V;
 }

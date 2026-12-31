@@ -22,7 +22,7 @@ _lineam_capere (
     }
     linea->datum    = plagula.datum + *locus;
     linea->mensura  = k - *locus;
-    si (linea->mensura > ZEPHYRUM && linea->datum[linea->mensura - I]
+    si (   linea->mensura > ZEPHYRUM && linea->datum[linea->mensura - I]
         == '\r')
     {
         linea->mensura--;
@@ -92,13 +92,13 @@ dicta_tabulam_legere (
             i32* mala,
         Piscina* piscina)
 {
-    i32 maximum  = _lineas_numerare(verba);
-    i32 linearum = _lineas_numerare(dicta);
+    i32 maximum   = _lineas_numerare(verba);
+    i32 linearum  = _lineas_numerare(dicta);
     i32 k;
 
     memset(t, ZEPHYRUM, magnitudo(*t));
-    *mala      = ZEPHYRUM;
-    maximum    = linearum > maximum ? linearum : maximum;
+    *mala    = ZEPHYRUM;
+    maximum  = linearum > maximum ? linearum : maximum;
     t->lineae  = (DictaLinea*)piscina_allocare(piscina,
         (memoriae_index)maximum * magnitudo(DictaLinea));
     t->verba   = (DictumVerbum*)piscina_allocare(piscina,

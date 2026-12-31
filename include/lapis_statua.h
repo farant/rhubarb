@@ -49,7 +49,7 @@ lapis_saxum_struere (
  * Pixela a vocante, per vitam formae maneant */
 b32
 lapis_faciem_parvam_struere (
-          Piscina* piscina,
+           Piscina* piscina,
     constans Imago* imago,
       FormaLocanda* forma);
 

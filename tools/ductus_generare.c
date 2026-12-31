@@ -36,12 +36,12 @@ hic_manens constans i32 HIRAGANA[] = {
     ((i32)(magnitudo(HIRAGANA) / magnitudo(HIRAGANA[ZEPHYRUM])))
 
 nomen structura {
-    f64 minuta[MINUTA_MAXIMA][II];
-    i32 minutorum;
-    s32 puncta[PUNCTA_MAXIMA][II];
-    i32 punctorum;
+              f64 minuta[MINUTA_MAXIMA][II];
+              i32 minutorum;
+              s32 puncta[PUNCTA_MAXIMA][II];
+              i32 punctorum;
     DuctusTractus tractus[TRACTUS_MAXIMI];
-    i32 tractuum;
+              i32 tractuum;
 } Officina;
 
 hic_manens Officina o;
@@ -118,9 +118,9 @@ _viam_legere (
 {
           f64 v[VI];
           f64 c[VIII];
-          f64 x     = 0.0;
-          f64 y     = 0.0;
-    character iussum = '\0';
+          f64 x       = 0.0;
+          f64 y       = 0.0;
+    character iussum  = '\0';
 
     o.minutorum = ZEPHYRUM;
     per (;;)
@@ -194,9 +194,9 @@ _centesimae (
 interior b32
 _tractum_addere (vacuum)
 {
-    DuctusTractus* t      = &o.tractus[o.tractuum];
-              f64  longitudo = 0.0;
-              f64  acta      = 0.0;
+    DuctusTractus* t          = &o.tractus[o.tractuum];
+              f64  longitudo  = 0.0;
+              f64  acta       = 0.0;
               i32  partes;
               i32  k;
               i32  j         = I;
@@ -259,8 +259,8 @@ _litteram_legere (
                Piscina* piscina)
 {
      character  via[M];
-    character* textus;
-    character* p;
+     character* textus;
+     character* p;
         chorda  c;
 
     si (strlen(directorium) > D)
@@ -290,7 +290,7 @@ _litteram_legere (
             redde FALSUM;
         }
         p      += IV;
-        finis   = strchr(p, '"');
+        finis  = strchr(p, '"');
         si (!finis)
         {
             redde FALSUM;

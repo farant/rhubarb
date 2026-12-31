@@ -107,12 +107,14 @@ _data (
         {
             constans DuctusTractus* t = &ductus_tractus[l->primus + j];
                                f32  passus =
-                scalprum_tractus_longitudo(l, j) / (f32)(t->numerus - I);
-                               f32  ax;
-                               f32  ay;
-                               f32  bx;
-                               f32  by;
-                               i32  i;
+                                   scalprum_tractus_longitudo(l, j)
+                                       / (f32)(t->numerus
+                                   - I);
+                               f32 ax;
+                               f32 ay;
+                               f32 bx;
+                               f32 by;
+                               i32 i;
 
             ductus_punctum(t, ZEPHYRUM, &ax, &ay);
             per (i = I; i < t->numerus; i++)
@@ -140,9 +142,9 @@ interior vacuum
 _liber (
     CredoContextus* ctx)
 {
-    i32 optimae   = ZEPHYRUM;
-    i32 mediae    = ZEPHYRUM;
-    i32 trementes = ZEPHYRUM;
+    i32 optimae    = ZEPHYRUM;
+    i32 mediae     = ZEPHYRUM;
+    i32 trementes  = ZEPHYRUM;
     i32 k;
 
     (vacuum)ctx;
@@ -151,12 +153,12 @@ _liber (
         constans DuctusLittera* l = &ductus_litterae[k];
 
         si (   _litteram_ducere(l, 0.0f, 0.0f, FALSUM) == l->numerus
-            && scalprum_notae(&s) == III)
+            && scalprum_notae(&s)                      == III)
         {
             optimae++;
         }
         si (   _litteram_ducere(l, 5.6f, 5.6f, FALSUM) == l->numerus
-            && scalprum_notae(&s) >= I)
+            && scalprum_notae(&s)                      >= I)
         {
             mediae++;
         }
@@ -284,8 +286,8 @@ interior vacuum
 _directus (
     CredoContextus* ctx)
 {
-    i32 perfectae = ZEPHYRUM;
-    i32 aequales  = ZEPHYRUM;
+    i32 perfectae  = ZEPHYRUM;
+    i32 aequales   = ZEPHYRUM;
     i32 k;
 
     /* baculus octo directionum solarum (crux): directio vera ad XLV
@@ -319,9 +321,9 @@ _directus (
                 dy = by - ay;
                 d  = (dx < 0.0f ? -dx : dx) > (dy < 0.0f ? -dy : dy)
                     ? (dx < 0.0f ? -dx : dx) : (dy < 0.0f ? -dy : dy);
-                d  = d > 0.0f ? d : 1.0f;
-                dx /= d;
-                dy /= d;
+                d   = d > 0.0f ? d : 1.0f;
+                dx  /= d;
+                dy  /= d;
                 si (crux == I)
                 {
                     dx = dx > 0.41f ? 1.0f : dx < -0.41f ? -1.0f : 0.0f;
@@ -335,8 +337,8 @@ _directus (
                 notae = scalprum_notae(&s);
             }
         }
-        perfectae += scalprum_finitum(&s) ? I : ZEPHYRUM;
-        aequales  += notae == III ? I : ZEPHYRUM;
+        perfectae  += scalprum_finitum(&s) ? I : ZEPHYRUM;
+        aequales   += notae == III ? I : ZEPHYRUM;
     }
     CREDO_AEQUALIS_I32(perfectae, ductus_litterarum);
     CREDO_AEQUALIS_I32(aequales, ductus_litterarum);

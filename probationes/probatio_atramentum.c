@@ -175,12 +175,12 @@ _lineas_facere (
                     f64  scala,
                   Linea* lineae)
 {
-    constans LineamentaPunctum* p       = l->puncta;
-                           i32  numerus = ZEPHYRUM;
-                           f64  ix      = 0.0;
-                           f64  iy      = 0.0;
-                           f64  x       = 0.0;
-                           f64  y       = 0.0;
+    constans LineamentaPunctum* p        = l->puncta;
+                           i32  numerus  = ZEPHYRUM;
+                           f64  ix       = 0.0;
+                           f64  iy       = 0.0;
+                           f64  x        = 0.0;
+                           f64  y        = 0.0;
                            i32  k;
                            i32  j;
 
@@ -195,10 +195,10 @@ _lineas_facere (
 
         si (iussum == LINEAMENTA_MOTUS)
         {
-            lineae[numerus].xa = x;
-            lineae[numerus].y_a = y;
-            lineae[numerus].xb = ix;
-            lineae[numerus].y_b = iy;
+            lineae[numerus].xa   = x;
+            lineae[numerus].y_a  = y;
+            lineae[numerus].xb   = ix;
+            lineae[numerus].y_b  = iy;
             numerus++;
             si (k == l->iussa_numerus)
             {
@@ -223,12 +223,12 @@ _lineas_facere (
         {
             f64 t = (f64)j / (f64)SEGMENTA;
 
-            lineae[numerus].xa = x;
-            lineae[numerus].y_a = y;
-            x                  = _bezier(px, gradus, t);
-            y                  = _bezier(py, gradus, t);
-            lineae[numerus].xb = x;
-            lineae[numerus].y_b = y;
+            lineae[numerus].xa   = x;
+            lineae[numerus].y_a  = y;
+            x                    = _bezier(px, gradus, t);
+            y                    = _bezier(py, gradus, t);
+            lineae[numerus].xb   = x;
+            lineae[numerus].y_b  = y;
             numerus++;
         }
     }
@@ -267,7 +267,8 @@ _versum_lente (
             {
                 perge;
             }
-            x = n->xa + (y - n->y_a) * (n->xb - n->xa) / (n->y_b - n->y_a);
+            x = n->xa + (y - n->y_a) * (n->xb - n->xa) / (n->y_b
+                - n->y_a);
             /* exemplum primum cuius centrum dextra lineae est */
             x      = (x - (f64)x_picturae) * (f64)EXEMPLA + 0.5;
             locus  = x < 0.0 ? ZEPHYRUM : (s32)x;
@@ -300,11 +301,11 @@ constans character* titulus,
     Lineamenta  l;
          Linea* lineae = (Linea*)piscina_allocare(c->piscina,
              LINEAE_MAXIMAE * magnitudo(Linea));
-           s32  summae[CCLVI];
-           s32  pessimum = ZEPHYRUM;
-           s64  errores  = ZEPHYRUM;
-           s64  numerata = ZEPHYRUM;
-           i32  g;
+           s32 summae[CCLVI];
+           s32 pessimum  = ZEPHYRUM;
+           s64 errores   = ZEPHYRUM;
+           s64 numerata  = ZEPHYRUM;
+           i32 g;
 
     sprintf(via, "%s/%s", DIRECTORIUM, titulus);
     octeti = filum_legere_totum(via, c->piscina);
@@ -336,8 +337,8 @@ constans character* titulus,
                 s32 d = (s32)a.tectura[y * a.latitudo + x]
                     - (summae[x] * CCLV + CXXVIII) / CCLVI;
 
-                d          = d < ZEPHYRUM ? -d : d;
-                pessimum   = d > pessimum ? d : pessimum;
+                d         = d < ZEPHYRUM ? -d : d;
+                pessimum  = d > pessimum ? d : pessimum;
                 errores   += d;
                 numerata  += summae[x] > ZEPHYRUM ? I : ZEPHYRUM;
             }
@@ -390,7 +391,7 @@ _probare_paginam (
     CredoContextus* c)
 {
                   Imago  imago;
-    constans character* causa = NIHIL;
+     constans character* causa = NIHIL;
                     i32  digestum;
 
     CREDO_VERUM(pagina_exemplaris_pingere(DIRECTORIUM, &imago, &causa,

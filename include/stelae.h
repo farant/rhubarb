@@ -48,25 +48,27 @@ StelaeLocus locus;
 nomen structura {
     f32 pars;              /* quot cellae (0 .. 1) lapidem temptent */
     f32 castra;            /* quot castra (0 .. 1) lapidem habeant */
+    f32 pampini;           /* quot litterae (0 .. 1) vites caelatas
+                            * habeant (lapis_pampinus.h) */
 } StelaeMores;
 
 /* quaestio cellae unius per gradus */
 nomen structura {
-      Sors sors;
-       i64 mundi_semen;
-       s32 cella_x;
-       s32 cella_z;
-       f32 imum_x;
-       f32 imum_z;
-       i32 gradus;
+       Sors sors;
+        i64 mundi_semen;
+        s32 cella_x;
+        s32 cella_z;
+        f32 imum_x;
+        f32 imum_z;
+        i32 gradus;
 StelaeLocus ordo[STELAE_LOCI];
-       b32 castra_adsunt;
-    Castra castra;
-       b32 arx;
-       f32 arx_x;
-       f32 arx_z;
-       f32 arx_spatium;
-     Stela stela;
+        b32 castra_adsunt;
+     Castra castra;
+        b32 arx;
+        f32 arx_x;
+        f32 arx_z;
+        f32 arx_spatium;
+      Stela stela;
 } StelaeQuaesitio;
 
 nomen enumeratio {
@@ -97,7 +99,8 @@ StelaeQuaesitio quaesitio;
 StelaeMores
 stelae_mores_ordinarii (vacuum);
 
-/* mores novi: cellae omnes denuo quaerendae. Iidem: nihil fit */
+/* mores novi: cellae omnes denuo quaerendae. Solis pampinis
+ * mutatis cellae manent */
 vacuum
 stelae_mores_ponere (
              StelaeIndex* index,
@@ -113,7 +116,7 @@ stelarum_indicem_incipere (
  * lapides alii ac prius adsunt */
 b32
 stelarum_indicem_curare (
-              StelaeIndex* index,
+               StelaeIndex* index,
     constans TerrenumRegio* regio,
       constans CastraIndex* castra,
                        f32  x,

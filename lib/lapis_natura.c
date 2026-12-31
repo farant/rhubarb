@@ -21,9 +21,9 @@ natura_fors (
 
 f32
 natura_inter (
-    i32* status,
-     f32 minimum,
-     f32 maximum)
+     i32* status,
+     f32  minimum,
+     f32  maximum)
 {
     redde minimum + (maximum - minimum) * natura_fors(status);
 }
@@ -35,25 +35,25 @@ _herbam_struere (
         Piscina* piscina,
             i32  index)
 {
-    StatuaStructor* s      = statua_structor_creare(piscina);
-               i32  status = index * 977u + V;
+    StatuaStructor* s       = statua_structor_creare(piscina);
+               i32  status  = index * 977u + V;
                s32  viride = statua_structor_materia(s, 96.0f + 14.0f
-        * (f32)index, 126.0f, 54.0f, VERUM);
-               s32  obscurum = statua_structor_materia(s, 74.0f, 104.0f,
-        44.0f, VERUM);
-               i32  k;
+                   * (f32)index, 126.0f, 54.0f, VERUM);
+               s32 obscurum = statua_structor_materia(s, 74.0f, 104.0f,
+                   44.0f, VERUM);
+               i32 k;
 
     (vacuum)statua_structor_materiam_ventilare(s, viride, 1.0f, 0.6f);
     (vacuum)statua_structor_materiam_ventilare(s, obscurum, 1.0f, 0.6f);
     per (k = ZEPHYRUM; k < XVI; k++)
     {
-        f32 a  = natura_inter(&status, 0.0f, 2.0f * PI);
-        f32 r  = natura_inter(&status, 0.01f, 0.09f);
-        f32 h  = natura_inter(&status, 0.14f, 0.32f);
-        f32 l  = 0.016f;
-        f32 cx = (f32)cos((f64)a);
-        f32 cz = (f32)sin((f64)a);
-        f32 e  = r + h * natura_inter(&status, 0.15f, 0.55f);
+        f32 a   = natura_inter(&status, 0.0f, 2.0f * PI);
+        f32 r   = natura_inter(&status, 0.01f, 0.09f);
+        f32 h   = natura_inter(&status, 0.14f, 0.32f);
+        f32 l   = 0.016f;
+        f32 cx  = (f32)cos((f64)a);
+        f32 cz  = (f32)sin((f64)a);
+        f32 e   = r + h * natura_inter(&status, 0.15f, 0.55f);
 
         statua_structor_triangulum(s, k % III == ZEPHYRUM ? obscurum
             : viride,
@@ -80,7 +80,7 @@ natura_glebam_struere (
 {
     StatuaStructor* s = statua_structor_creare(piscina);
                s32  m = statua_structor_materia(s, rubrum, viride,
-        caeruleum, FALSUM);
+                   caeruleum, FALSUM);
 
     statua_structor_gleba(s, m, stereometria_vector(0.0f, 0.0f, 0.0f),
         stereometria_vector(1.0f, planities, 0.9f), 0.4f, semen);
@@ -96,11 +96,11 @@ natura_glebam_struere (
 
 interior b32
 _arborem_gignere (
-             Piscina* piscina,
+              Piscina* piscina,
      constans Genitor* genitor,
-                 i32  semen,
-                 f32  aetas,
-        FormaLocanda* forma)
+                  i32  semen,
+                  f32  aetas,
+         FormaLocanda* forma)
 {
     GenitorPetitio petitio;
 
@@ -183,27 +183,27 @@ natura_lux (
     StatuaPictrixLux l = statua_pictrix_lux_ordinaria();
 
     /* sol vespertinus humilis, silva caligine tepida */
-    l.sol[ZEPHYRUM]        = 2.75f;
-    l.sol[I]               = 2.20f;
-    l.sol[II]              = 1.55f;
-    l.caelum[ZEPHYRUM]     = 0.30f;
-    l.caelum[I]            = 0.36f;
-    l.caelum[II]           = 0.50f;
-    l.zenith[ZEPHYRUM]     = 0.20f;
-    l.zenith[I]            = 0.33f;
-    l.zenith[II]           = 0.56f;
-    l.horizon[ZEPHYRUM]    = 0.92f;
-    l.horizon[I]           = 0.74f;
-    l.horizon[II]          = 0.52f;
-    l.nebula[ZEPHYRUM]     = 0.80f;
-    l.nebula[I]            = 0.68f;
-    l.nebula[II]           = 0.50f;
-    l.nebulae_densitas     = 0.022f;
-    l.nebulae_casus        = 0.10f;
-    l.umbrarum_distantia   = 20.0f;
-    l.tempus               = mundi;
-    l.ventus[ZEPHYRUM]     = 0.05f;
-    l.ventus[I]            = 0.03f;
-    l.marginum_umbra       = 0.35f;
+    l.sol[ZEPHYRUM]       = 2.75f;
+    l.sol[I]              = 2.20f;
+    l.sol[II]             = 1.55f;
+    l.caelum[ZEPHYRUM]    = 0.30f;
+    l.caelum[I]           = 0.36f;
+    l.caelum[II]          = 0.50f;
+    l.zenith[ZEPHYRUM]    = 0.20f;
+    l.zenith[I]           = 0.33f;
+    l.zenith[II]          = 0.56f;
+    l.horizon[ZEPHYRUM]   = 0.92f;
+    l.horizon[I]          = 0.74f;
+    l.horizon[II]         = 0.52f;
+    l.nebula[ZEPHYRUM]    = 0.80f;
+    l.nebula[I]           = 0.68f;
+    l.nebula[II]          = 0.50f;
+    l.nebulae_densitas    = 0.022f;
+    l.nebulae_casus       = 0.10f;
+    l.umbrarum_distantia  = 20.0f;
+    l.tempus              = mundi;
+    l.ventus[ZEPHYRUM]    = 0.05f;
+    l.ventus[I]           = 0.03f;
+    l.marginum_umbra      = 0.35f;
     redde l;
 }

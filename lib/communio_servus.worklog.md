@@ -177,3 +177,14 @@ A restore brings them back as of the SNAPSHOT used, not as of the
 last segment. A device registered after that snapshot is unknown to
 the restored server and must be registered again. See the arca
 worklog, plan 2 T9.
+
+## 2026-12-31: waits by the clock, not by rounds
+
+The suite failed once on Windows on 2026-12-29 and then passed 4 of 4; its
+output is lost, so the cause is not proven. Two steps could fail exactly so
+on a busy machine: a long poll with `mora=1` had to be STILL OPEN after 50
+rounds of `reactor_poll(10 ms)`, or after a whole second request. Rounds do
+not measure time: an event ends one early, a loaded machine stretches it.
+Now `pulsare_donec` waits up to 30 s of real time and the step asks how long
+the answer took (at least 0.9 s of 1, 1.9 s of 2). A poll that was woken too
+early, or by its own act, is still caught.

@@ -2250,8 +2250,11 @@ aedilis_scriptum_scribere_ad (
          * contra omne obiectum '-nt' (~1 M probationes per portam
          * aedilis). 'caput quodlibet recentius obiecto' <=> 'caput
          * recentissimum recentius obiecto'; caput absens numquam
-         * recentissimum fit nisi omnia absunt (tum '-nt' FALSUM, ut
-         * olim). */
+         * recentissimum fit nisi omnia absunt (tum obiectum
+         * recentius est, ut olim).
+         * AEQUALITAS RECOMPILAT: bash 3.2 (macOS) '-nt' secundis
+         * integris metitur; fons aut caput eadem secunda mutatum qua
+         * obiectum natum est olim obiectum vetus servabat. */
         chorda_aedificator_appendere_literis(s,
             "_recens=\"\"\n"
             "for c in $CAPITA; do\n"
@@ -2263,9 +2266,9 @@ aedilis_scriptum_scribere_ad (
             "vetustum () {\n"
             "    obj=\"$1\"; fons=\"$2\"\n"
             "    [ ! -f \"$obj\" ] && return 0\n"
-            "    [ \"$fons\" -nt \"$obj\" ] && return 0\n"
-            "    [ -n \"$_recens\" ] && [ \"$_recens\" -nt \"$obj\" ]"
-            " && return 0\n"
+            "    [ \"$obj\" -nt \"$fons\" ] || return 0\n"
+            "    [ -z \"$_recens\" ] ||"
+            " [ \"$obj\" -nt \"$_recens\" ] || return 0\n"
             "    return 1\n"
             "}\n\n");
     }
@@ -2307,11 +2310,11 @@ aedilis_scriptum_scribere_ad (
         chorda_aedificator_appendere_literis(s,
             "if [ ! -f \"$OBIECTA_DIR/");
         chorda_aedificator_appendere_chorda(s, obiecti);
-        chorda_aedificator_appendere_literis(s, "\" ] || [ \"");
-        chorda_aedificator_appendere_chorda(s, vendor->fons);
         chorda_aedificator_appendere_literis(s,
-            "\" -nt \"$OBIECTA_DIR/");
+            "\" ] || ! [ \"$OBIECTA_DIR/");
         chorda_aedificator_appendere_chorda(s, obiecti);
+        chorda_aedificator_appendere_literis(s, "\" -nt \"");
+        chorda_aedificator_appendere_chorda(s, vendor->fons);
         chorda_aedificator_appendere_literis(s,
             "\" ]; then\n    echo \"  [vendicatum] ");
         chorda_aedificator_appendere_chorda(s, vendor->fons);

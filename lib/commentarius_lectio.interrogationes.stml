@@ -1,0 +1,14 @@
+<interrogationes unitas="commentarius_lectio">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I read a slow-frame recording from code?
+    <responsum symbolum="commentarius_legere commentarius_spatia_legere commentarius_novissimum" via="tools/commentarius.c">commentarius_legere(via,
+      piscina) returns the causes (worst first), every slow frame with
+      its culprits and the totals. commentarius_spatia_legere gives the
+      marks of all threads between two moments. commentarius_novissimum
+      finds the newest file of a folder. A recording of a game that
+      crashed has no summary (finita is false); the rest is
+      there.</responsum>
+  </interrogatio>
+
+</interrogationes>

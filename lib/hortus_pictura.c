@@ -193,38 +193,38 @@ structura HortusPictura {
       TitulusSchirmi  numerus;
            character  textus_numeri[XXXII];
     /* oculus */
-        StatuaOculus  oculus;
-                 b32  oculus_notus;
-  StereometriaVector  visus;           /* lusor, mollitus */
-                 f32  prope;           /* 0 ambulat .. 1 ante faciem */
-                 f32  prope_celeritas;
-                 f32  retro;           /* 1: littera perfecta */
-                 f32  retro_celeritas;
-                 i32  spectatus;       /* lapis oculi prope */
+        StatuaOculus oculus;
+                 b32 oculus_notus;
+  StereometriaVector visus;           /* lusor, mollitus */
+                 f32 prope;           /* 0 ambulat .. 1 ante faciem */
+                 f32 prope_celeritas;
+                 f32 retro;           /* 1: littera perfecta */
+                 f32 retro_celeritas;
+                 i32 spectatus;       /* lapis oculi prope */
     /* exercitium */
-                 b32  ductus;          /* tractus evolaverunt */
-                 b32  perfectum;
-                 b32  mutatum;
-                 i32  flos_lapis;      /* flos novus; NULLUS */
-                 f32  flos_tempus;     /* negativum: nondum */
+                 b32 ductus;          /* tractus evolaverunt */
+                 b32 perfectum;
+                 b32 mutatum;
+                 i32 flos_lapis;      /* flos novus; NULLUS */
+                 f32 flos_tempus;     /* negativum: nondum */
     /* tempus */
-                 f32  mundi;
-                 f32  cursus;          /* cycli figurae */
-                 f32  gradus_soni;
-                 f32  velum;
-                 b32  exit;
-                 b32  intrat;          /* monitum primum */
+                 f32 mundi;
+                 f32 cursus;          /* cycli figurae */
+                 f32 gradus_soni;
+                 f32 velum;
+                 b32 exit;
+                 b32 intrat;          /* monitum primum */
     /* manus */
-                 i32  latitudo;        /* fenestrae */
-                 i32  altitudo;
-                 s32  mus_x;
-                 s32  mus_y;
-                 b32  baculo;
-                 b32  automaton;
-                 f32  automati_mora;
-                 i32  automati_lapis;
-                 i32  monitum;
-                 f32  moniti_vis;
+                 i32 latitudo;        /* fenestrae */
+                 i32 altitudo;
+                 s32 mus_x;
+                 s32 mus_y;
+                 b32 baculo;
+                 b32 automaton;
+                 f32 automati_mora;
+                 i32 automati_lapis;
+                 i32 monitum;
+                 f32 moniti_vis;
 };
 
 interior StereometriaVector
@@ -283,9 +283,9 @@ _altitudo_soli (
     f32 x,
     f32 z)
 {
-    f32 dx = (f32)fabs((f64)x) - PLANI_X;
-    f32 dz = (f32)fabs((f64)(z - SOLI_MEDIUM_Z)) - PLANI_Z;
-    f32 d  = dx > dz ? dx : dz;
+    f32 dx  = (f32)fabs((f64)x) - PLANI_X;
+    f32 dz  = (f32)fabs((f64)(z - SOLI_MEDIUM_Z)) - PLANI_Z;
+    f32 d   = dx > dz ? dx : dz;
 
     si (d <= 0.0f)
     {
@@ -313,8 +313,8 @@ interior b32
 _solum_struere (
     HortusPictura* p)
 {
-        StatuaStructor* s     = statua_structor_creare(p->piscina);
-    StereometriaVector  infra = _v(0.0f, -1000.0f, 0.0f);
+        StatuaStructor* s      = statua_structor_creare(p->piscina);
+    StereometriaVector  infra  = _v(0.0f, -1000.0f, 0.0f);
                    s32  herbae[III];
                    i32  x;
                    i32  z;
@@ -355,14 +355,15 @@ _florem_struere (
         { 214.0f, 124.0f, 172.0f } };
         StatuaStructor* s = statua_structor_creare(p->piscina);
                    s32  viride = statua_structor_materia(s, 88.0f,
-        124.0f, 50.0f, VERUM);
-                   s32  petalum = statua_structor_materia(s,
-        COLORES[k][ZEPHYRUM], COLORES[k][I], COLORES[k][II], VERUM);
-                   s32  medium = statua_structor_materia(s, 244.0f,
-        206.0f, 96.0f, FALSUM);
-    StereometriaVector  o = _v(0.0f, 0.0f, 0.0f);
-                   f32  y = 0.30f;
-                   i32  j;
+                       124.0f, 50.0f, VERUM);
+                   s32 petalum = statua_structor_materia(s,
+                       COLORES[k][ZEPHYRUM], COLORES[k][I],
+                       COLORES[k][II], VERUM);
+                   s32 medium = statua_structor_materia(s, 244.0f,
+                       206.0f, 96.0f, FALSUM);
+    StereometriaVector o = _v(0.0f, 0.0f, 0.0f);
+                   f32 y = 0.30f;
+                   i32 j;
 
     (vacuum)statua_structor_materiam_ventilare(s, viride, 1.0f, 0.5f);
     (vacuum)statua_structor_materiam_ventilare(s, petalum, 1.0f, 0.5f);
@@ -388,11 +389,11 @@ _florem_struere (
     /* corolla ad oculum (+z) et sursum spectat */
     per (j = ZEPHYRUM; j < V; j++)
     {
-        f32 a = (f32)j * 2.0f * PI / 5.0f + 0.3f;
-        f32 b = 0.42f;
-        f32 r = 0.082f;
+                       f32 a = (f32)j * 2.0f * PI / 5.0f + 0.3f;
+                       f32 b = 0.42f;
+                       f32 r = 0.082f;
         StereometriaVector q[III];
-        i32 n;
+                       i32 n;
 
         q[ZEPHYRUM]  = _v(r * (f32)cos((f64)(a - b)), r
             * (f32)sin((f64)(a - b)), 0.0f);
@@ -542,8 +543,8 @@ hortus_picturam_creare (
 {
     HortusPictura* p = (HortusPictura*)piscina_allocare_ordinatum(
         piscina, magnitudo(*p), VIII);
-              i32  k;
-              b32  bona;
+              i32 k;
+              b32 bona;
 
     si (!p)
     {
@@ -556,8 +557,8 @@ hortus_picturam_creare (
     p->sp       = sp;
     si (bibliotheca)
     {
-        p->bibliotheca  = *bibliotheca;
-        p->cum_figuris  = VERUM;
+        p->bibliotheca = *bibliotheca;
+        p->cum_figuris = VERUM;
     }
     bona = p->quadri != NIHIL
         && ligamina_initiare(&p->ligamina, LIGAMINA, LIGAMINUM,
@@ -742,8 +743,8 @@ hortum_intrare (
          Eruditio* eruditio,
               i32  persona)
 {
-    p->eruditio         = eruditio;
-    p->persona          = persona;
+    p->eruditio  = eruditio;
+    p->persona   = persona;
     hortus_incipere(&p->hortus, eruditio);
     ligamina_liberare(&p->ligamina);
     p->visus            = _v(p->hortus.x, 0.0f, p->hortus.z);
@@ -866,8 +867,8 @@ _solum_tangere (
     {
         redde;
     }
-    m   = statua_oculi_matrix(&p->oculus);
-    t   = (f32)tan((f64)(p->oculus.campus * 0.5f * PI / 180.0f));
+    m = statua_oculi_matrix(&p->oculus);
+    t = (f32)tan((f64)(p->oculus.campus * 0.5f * PI / 180.0f));
     ex  = ((f32)p->mus_x * 2.0f - (f32)p->latitudo) / (f32)p->altitudo
         * t;
     ey  = (1.0f - (f32)p->mus_y * 2.0f / (f32)p->altitudo) * t;
@@ -1047,12 +1048,12 @@ _iussa_curare (
                Hortus* h = &p->hortus;
     ModeramenIntentum  b = ligamina_baculus(l);
                   f32  x = ligamina_axis(l, ACTIO_SINISTRORSUM,
-        ACTIO_DEXTRORSUM, b.dextrorsum);
-                  f32  y = ligamina_axis(l, ACTIO_SURSUM, ACTIO_DEORSUM,
-        -b.sursum);
-                  b32  age    = ligamina_ictum(l, ACTIO_AGE);
-                  b32  iterum = ligamina_ictum(l, ACTIO_ITERUM);
-                  b32  redi   = ligamina_ictum(l, ACTIO_REDI);
+                      ACTIO_DEXTRORSUM, b.dextrorsum);
+                  f32 y = ligamina_axis(l, ACTIO_SURSUM, ACTIO_DEORSUM,
+                      -b.sursum);
+                  b32 age     = ligamina_ictum(l, ACTIO_AGE);
+                  b32 iterum  = ligamina_ictum(l, ACTIO_ITERUM);
+                  b32 redi    = ligamina_ictum(l, ACTIO_REDI);
 
     si (b.dextrorsum * b.dextrorsum + b.sursum * b.sursum > 0.0625f)
     {
@@ -1112,7 +1113,7 @@ hortum_agere (
         : secundae;
     p->latitudo  = latitudo;
     p->altitudo  = altitudo;
-    p->mundi    += secundae;
+    p->mundi     += secundae;
     piscina_vacare(p->quadri);
     si (p->parandae > ZEPHYRUM)
     {
@@ -1201,7 +1202,7 @@ _oculus (
                        i32  altitudo)
 {
                    f32 ratio = altitudo > ZEPHYRUM ? (f32)latitudo
-        / (f32)altitudo : 1.0f;
+                       / (f32)altitudo : 1.0f;
     StereometriaVector locus = _v(p->visus.x * 0.94f, 4.7f, p->visus.z
         + 7.6f);
     StereometriaVector meta  = _v(p->visus.x, 1.15f, p->visus.z - 1.6f);
@@ -1223,9 +1224,9 @@ _oculus (
             p->prope);
     }
     memset(&o, ZEPHYRUM, magnitudo(o));
-    o.locus        = locus;
-    d              = stereometria_subtrahere(meta, locus);
-    o.gyrus        = (f32)atan2((f64)d.x, (f64)-d.z) * 180.0f / PI;
+    o.locus  = locus;
+    d        = stereometria_subtrahere(meta, locus);
+    o.gyrus  = (f32)atan2((f64)d.x, (f64)-d.z) * 180.0f / PI;
     o.inclinatio   = (f32)atan2((f64)-d.y, sqrt((f64)(d.x * d.x + d.z
         * d.z))) * 180.0f / PI;
     o.campus       = OCULI_CAMPUS;
@@ -1257,7 +1258,7 @@ _lapides_locare (
     {
         constans HortusLapis* l = &p->hortus.lapides[k];
                          i32  florum = l->exercitia < HORTUS_FLORUM
-            ? l->exercitia : HORTUS_FLORUM;
+                             ? l->exercitia : HORTUS_FLORUM;
 
         si (!l->notus)
         {
@@ -1299,7 +1300,7 @@ _lapides_locare (
             i32 color;
 
             hortus_florem(l, j, &x, &z, &color, &s);
-            si (j + I == florum && k == p->flos_lapis
+            si (   j + I        == florum && k == p->flos_lapis
                 && l->exercitia <= HORTUS_FLORUM)
             {
                 /* flos novus: paulum ultra magnitudinem, deinde ad
@@ -1313,8 +1314,9 @@ _lapides_locare (
                 s *= t < 0.6f ? 1.18f * _lenis(t / 0.6f) : 1.18f - 0.18f
                     * _lenis((t - 0.6f) / 0.4f);
             }
-            alioquin si (j + I == florum && k == p->spectatus
-                && p->hortus.modus == HORTUS_EXERCET && p->perfectum)
+            alioquin si (   j + I == florum && k == p->spectatus
+                         && p->hortus.modus == HORTUS_EXERCET
+                         && p->perfectum)
             {
                 perge;               /* post reditum crescet */
             }
@@ -1368,12 +1370,12 @@ _naturam_locare (
     {
         per (x = -HERBARUM_LATUS / II; x <= HERBARUM_LATUS / II; x++)
         {
-            s32 i  = cx + x;
-            s32 j  = cz + z;
-            f32 px = ((f32)i + _sors(i, j, I)) * HERBARUM_CELLA;
-            f32 pz = ((f32)j + _sors(i, j, II)) * HERBARUM_CELLA;
-            f32 dx = px - p->visus.x;
-            f32 dz = pz - p->visus.z + 3.0f;
+            s32 i   = cx + x;
+            s32 j   = cz + z;
+            f32 px  = ((f32)i + _sors(i, j, I)) * HERBARUM_CELLA;
+            f32 pz  = ((f32)j + _sors(i, j, II)) * HERBARUM_CELLA;
+            f32 dx  = px - p->visus.x;
+            f32 dz  = pz - p->visus.z + 3.0f;
             f32 d  = (f32)sqrt((f64)(dx * dx + dz * dz))
                 / (HERBARUM_CELLA * (f32)HERBARUM_LATUS * 0.5f);
             f32 s  = 0.6f + 0.7f * _sors(i, j, III);
@@ -1399,13 +1401,13 @@ _personam_locare (
     HortusPictura* p,
     StatuaLocatae* index)
 {
-    FiguraLusoris* g = _figura(p);
+       FiguraLusoris* g = _figura(p);
      constans Hortus* h = &p->hortus;
                  f32  c = (f32)sqrt((f64)(h->vx * h->vx + h->vz
-        * h->vz)) / 3.0f;
-                 f32  x = h->x;
-                 f32  z = h->z;
-                 f32  a = h->angulus;
+                     * h->vz)) / 3.0f;
+                 f32 x = h->x;
+                 f32 z = h->z;
+                 f32 a = h->angulus;
 
     si (!g)
     {
@@ -1414,7 +1416,7 @@ _personam_locare (
     si (p->spectatus != HORTUS_NULLUS && p->prope > 0.002f)
     {
         StereometriaVector l = _locus_lapidis(p, p->spectatus);
-        f32 t = _lenis(p->prope * 1.6f);
+                       f32 t = _lenis(p->prope * 1.6f);
 
         f32 ratio  = p->altitudo > ZEPHYRUM ? (f32)p->latitudo
             / (f32)p->altitudo : 1.6f;
@@ -1449,12 +1451,12 @@ _vocem_proximi_pingere (
               i32  latitudo,
               i32  altitudo)
 {
-    i32 k = p->hortus.proximus;
-    f32 c[IV];
-    f32 x;
-    f32 y;
-    f32 longe;
-    f32 vis = 1.0f - _lenis(p->prope * 3.0f);
+                   i32 k = p->hortus.proximus;
+                   f32 c[IV];
+                   f32 x;
+                   f32 y;
+                   f32 longe;
+                   f32 vis = 1.0f - _lenis(p->prope * 3.0f);
     StereometriaVector l;
 
     si (k == HORTUS_NULLUS || vis <= 0.01f)
@@ -1490,7 +1492,7 @@ _lumen_pingere (
     f32 longe;
     f32 r;
 
-    si (_figura(p) || !statua_oculus_proicere(&p->oculus, latitudo,
+    si (   _figura(p) || !statua_oculus_proicere(&p->oculus, latitudo,
         altitudo, _v(p->hortus.x, 1.0f + 0.08f * (f32)sin((f64)(p->mundi
         * 2.6f)), p->hortus.z), &x, &y, &longe))
     {
@@ -1509,10 +1511,10 @@ _monita_pingere (
               i32  latitudo,
               i32  altitudo)
 {
-    constans LapisLudus* l       = &p->lapis.ludus;
-                    b32  exercet = p->hortus.modus == HORTUS_EXERCET;
-                    i32  petitum = (i32)p->monitum;
-                    f32  meta    = 0.0f;
+    constans LapisLudus* l        = &p->lapis.ludus;
+                    b32  exercet  = p->hortus.modus == HORTUS_EXERCET;
+                    i32  petitum  = (i32)p->monitum;
+                    f32  meta     = 0.0f;
                     f32  c[IV];
          TitulusSchirmi* t;
                     i32  claves;
@@ -1551,8 +1553,8 @@ _monita_pingere (
             p->monitum = petitum;
         }
     }
-    p->moniti_vis += (meta - p->moniti_vis) * 0.16f;
-    t = &p->monita[p->monitum];
+    p->moniti_vis  += (meta - p->moniti_vis) * 0.16f;
+    t              = &p->monita[p->monitum];
     si (titulum_schirmi_parare(&p->tituli, t,
         TEXTUS_MONITORUM[p->monitum], altitudo / XXVI))
     {
@@ -1583,7 +1585,7 @@ _monita_pingere (
         titulum_schirmi_pingere(&p->tituli, t, x, (f32)altitudo
             * 0.975f, 1.0f, c);
     }
-    si (!exercet && titulum_schirmi_parare(&p->tituli, &p->numerus,
+    si (   !exercet && titulum_schirmi_parare(&p->tituli, &p->numerus,
         p->textus_numeri, altitudo / XXXVI))
     {
         f32 x = (f32)p->numerus.latitudo * 0.5f + (f32)altitudo

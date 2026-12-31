@@ -46,12 +46,15 @@ ordo_hospes_medius (
     constans character* argumentum);
 
 /* Cursum incipere; stdin vacuus. argumenta: viae et verba sine
- * virgulis duplicibus. NIHIL si defecit. */
+ * virgulis duplicibus. opus: nomen quo custodes ceteri arborem cursus
+ * agnoscunt (ordo_hospes_ludum_quaerere; POSIX neglegit). NIHIL si
+ * defecit. */
 OrdoProles*
 ordo_hospes_incipere (
     constans character* constans* argumenta,
              constans character*  via_effusionis,
              constans character*  via_errati,
+             constans character*  opus,
                          Piscina* piscina);
 
 /* VERUM cum finivit; *codex_out exitus (signo occisus: 128 + signum) */
@@ -59,6 +62,12 @@ b32
 ordo_hospes_finitum (
     OrdoProles* proles,
            i32* codex_out);
+
+/* Tempus processoris quod arbor cursus adhuc consumpsit (finiti
+ * inclusi), in millesimis secundae; -I si ignotum (POSIX semper). */
+s64
+ordo_hospes_labor (
+    OrdoProles* proles);
 
 /* Arborem monere (POSIX: SIGTERM) aut, si vi, occidere. Windows
  * monitum non habet: semper vi. */
@@ -105,5 +114,23 @@ ordo_hospes_scribere (
                integer  flumen,
     constans character* capsa,
                    i32  numerus);
+
+/* classis fenestrarum domus (lib/fenestra_windows.c) */
+#define ORDO_LUDORUM_CLASSIS "rhubarb_fenestra"
+
+/* programma, NUL incluso */
+#define ORDO_PROGRAMMA_MAXIMUM LXIV
+
+/* Estne fenestra VISIBILIS classis datae, cuius processus in nullo
+ * operum (nomina, NIHIL-terminata) currit? Solum spectat: nullus
+ * nuntius fenestrae mittitur, focus non mutatur. In filo proprio, ad
+ * II secundas. FALSUM = inspectio defecit aut (POSIX) non est. */
+b32
+ordo_hospes_ludum_quaerere (
+             constans character*  classis,
+    constans character* constans* opera,
+                             b32* apertus_out,
+                             b32* in_fronte_out,
+                       character* programma_out);
 
 #endif /* ORDO_HOSPES_H */
