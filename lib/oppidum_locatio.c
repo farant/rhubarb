@@ -22,9 +22,9 @@ oppidum_locatio (
 {
     OppidumLocatio l;
 
-    l.x         = x;
-    l.z         = z;
-    l.libra     = libra;
+    l.x      = x;
+    l.z      = z;
+    l.libra  = libra;
     l.directio  = (directio % OPPIDUM_LOCATIO_DIRECTIONES
         + OPPIDUM_LOCATIO_DIRECTIONES) % OPPIDUM_LOCATIO_DIRECTIONES;
     redde l;
@@ -49,8 +49,8 @@ _vertere (
     s32* exitus_x,
     s32* exitus_z)
 {
-    *exitus_x  = _rotundare((s64)x * cosinus + (s64)z * sinus);
-    *exitus_z  = _rotundare((s64)z * cosinus - (s64)x * sinus);
+    *exitus_x = _rotundare((s64)x * cosinus + (s64)z * sinus);
+    *exitus_z = _rotundare((s64)z * cosinus - (s64)x * sinus);
 }
 
 vacuum
@@ -82,8 +82,8 @@ oppidum_locatio_in_mundum (
     constans OppidumLocatio* l,
                         s32  x,
                         s32  z,
-                       s32*  mundi_x,
-                       s32*  mundi_z)
+                        s32* mundi_x,
+                        s32* mundi_z)
 {
     oppidum_locatio_vectorem_in_mundum(l, x, z, mundi_x, mundi_z);
     *mundi_x += l->x * U;
@@ -95,8 +95,8 @@ oppidum_locatio_in_oppidum (
     constans OppidumLocatio* l,
                         s32  mundi_x,
                         s32  mundi_z,
-                       s32*  x,
-                       s32*  z)
+                        s32* x,
+                        s32* z)
 {
     oppidum_locatio_vectorem_in_oppidum(l, mundi_x - l->x * U, mundi_z
         - l->z * U, x, z);

@@ -575,6 +575,7 @@ declare -a SOURCE_FILES=(
     "lib/nuntium_schema_generare.c"
     "lib/oceanus.c"
     "lib/opifices.c"
+    "lib/oppidum_locatio.c"
     "lib/oppidum_situs.c"
     "lib/orbis.c"
     "lib/orbis_alveus.c"

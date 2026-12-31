@@ -74,8 +74,8 @@ oppidum_locatio_in_mundum (
     constans OppidumLocatio* l,
                         s32  x,
                         s32  z,
-                       s32*  mundi_x,
-                       s32*  mundi_z);
+                        s32* mundi_x,
+                        s32* mundi_z);
 
 /* punctum mundi (partes) in oppido (partes) */
 vacuum
@@ -83,8 +83,8 @@ oppidum_locatio_in_oppidum (
     constans OppidumLocatio* l,
                         s32  mundi_x,
                         s32  mundi_z,
-                       s32*  x,
-                       s32*  z);
+                        s32* x,
+                        s32* z);
 
 /* vectores: sine loco turris, longitudo eadem */
 vacuum
@@ -92,16 +92,16 @@ oppidum_locatio_vectorem_in_mundum (
     constans OppidumLocatio* l,
                         s32  x,
                         s32  z,
-                       s32*  mundi_x,
-                       s32*  mundi_z);
+                        s32* mundi_x,
+                        s32* mundi_z);
 
 vacuum
 oppidum_locatio_vectorem_in_oppidum (
     constans OppidumLocatio* l,
                         s32  mundi_x,
                         s32  mundi_z,
-                       s32*  x,
-                       s32*  z);
+                        s32* x,
+                        s32* z);
 
 /* idem in unitatibus fluitantibus, picturis et corporibus; altitudo
  * libram accipit */

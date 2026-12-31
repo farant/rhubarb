@@ -75,8 +75,8 @@ _sectio_quadrantes (
     (vacuum)c;
     per (k = ZEPHYRUM; k < IV; k++)
     {
-        constans s32*  q      = QUADRANTES[k];
-        OppidumLocatio l      = oppidum_locatio(292, 1436, ZEPHYRUM,
+          constans s32* q      = QUADRANTES[k];
+        OppidumLocatio  l      = oppidum_locatio(292, 1436, ZEPHYRUM,
             q[ZEPHYRUM]);
                    s32 fracta = ZEPHYRUM;
                    s32 a;
@@ -109,11 +109,11 @@ _sectio_retro (
     (vacuum)c;
     per (d = ZEPHYRUM; d < OPPIDUM_LOCATIO_DIRECTIONES; d++)
     {
-        OppidumLocatio l         = oppidum_locatio(-1203, 877, 6400, d);
-                   s32 limes     = d % IV == ZEPHYRUM ? ZEPHYRUM : I;
-                   s32 maximum   = ZEPHYRUM;
+        OppidumLocatio l = oppidum_locatio(-1203, 877, 6400, d);
+                   s32 limes = d % IV == ZEPHYRUM ? ZEPHYRUM : I;
+                   s32 maximum = ZEPHYRUM;
                    s32 longissima = ZEPHYRUM;
-                   s32 impar     = ZEPHYRUM;
+                   s32 impar = ZEPHYRUM;
                    s32 x;
                    s32 z;
                    s32 s_x;
@@ -178,7 +178,8 @@ _sectio_matrix (
         StereometriaMatrix m = oppidum_locatio_matrix(&l);
         StereometriaVector v = stereometria_vector(37.5f, 4.0f, 91.25f);
         StereometriaVector a = oppidum_locatio_punctum_in_mundum(&l, v);
-        StereometriaVector b = stereometria_punctum_transformare(m, v);
+        StereometriaVector b = stereometria_punctum_transformare(m, v,
+            NIHIL);
         StereometriaVector r = oppidum_locatio_punctum_in_oppidum(&l,
             a);
         StereometriaVector s = oppidum_locatio_solem_in_oppidum(&l,
