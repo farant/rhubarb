@@ -30,14 +30,14 @@ _quadrum (
 {
     f64 q[VIII];
 
-    q[0]  = m;
-    q[1]  = m;
-    q[2]  = latus - m;
-    q[3]  = m;
-    q[4]  = latus - m;
-    q[5]  = latus - m;
-    q[6]  = m;
-    q[7]  = latus - m;
+    q[0] = m;
+    q[1] = m;
+    q[2] = latus - m;
+    q[3] = m;
+    q[4] = latus - m;
+    q[5] = latus - m;
+    q[6] = m;
+    q[7] = latus - m;
     redde areolae_ambitum_addere(forma, q, IV, genus);
 }
 
@@ -54,7 +54,7 @@ pampinus_oram_facere (
               f64  extra = mores->latus - 2.0 * mores->extra;
               f64  intra = mores->latus - 2.0 * mores->intra;
 
-    si (mores->extra >= mores->intra || intra <= 0.0
+    si (   mores->extra  >= mores->intra || intra <= 0.0
         || mores->areola <= 0.0)
     {
         redde NIHIL;

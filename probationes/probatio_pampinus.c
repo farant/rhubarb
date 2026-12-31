@@ -31,9 +31,9 @@ _exemplar_facere (
     hic_manens constans f64 INTRA[VIII] = {
         200.0, 150.0, 400.0, 150.0, 400.0, 250.0, 200.0, 250.0
     };
-     AreolaeForma* f     = areolae_formam_creare(piscina);
-     AreolaeMores  mores = areolae_mores_ordinarii(semen, AREOLARUM);
-    PampinusMores  vitis = pampinus_mores_ordinarii(semen);
+     AreolaeForma* f      = areolae_formam_creare(piscina);
+     AreolaeMores  mores  = areolae_mores_ordinarii(semen, AREOLARUM);
+    PampinusMores  vitis  = pampinus_mores_ordinarii(semen);
 
     mores.graves = 0.08;
     si (   !f || !areolae_ambitum_addere(f, EXTRA, IV, AREOLAE_ADDIT)
@@ -62,7 +62,7 @@ _digestum (
         per (j = ZEPHYRUM; j < l->numerus * II; j++)
         {
             insignatus character b[VIII];
-                            i32  q;
+                             i32 q;
 
             memcpy(b, &l->puncta[j], VIII);
             per (q = ZEPHYRUM; q < VIII; q++)
@@ -76,16 +76,16 @@ _digestum (
 
 interior f64
 _distantia (
-    f64 x,
-    f64 y,
+             f64  x,
+             f64  y,
     constans f64* s)
 {
-    f64 ex = s[2] - s[0];
-    f64 ey = s[3] - s[1];
-    f64 q  = ex * ex + ey * ey;
-    f64 t  = q > 0.0 ? ((x - s[0]) * ex + (y - s[1]) * ey) / q : 0.0;
+    f64 ex  = s[2] - s[0];
+    f64 ey  = s[3] - s[1];
+    f64 q   = ex * ex + ey * ey;
+    f64 t   = q > 0.0 ? ((x - s[0]) * ex + (y - s[1]) * ey) / q : 0.0;
 
-    t  = t < 0.0 ? 0.0 : t > 1.0 ? 1.0 : t;
+    t = t < 0.0 ? 0.0 : t > 1.0 ? 1.0 : t;
     x -= s[0] + ex * t;
     y -= s[1] + ey * t;
     redde sqrt(x * x + y * y);
@@ -109,15 +109,15 @@ _in_areola (
         AreolaePunctum b = areolae_angulus(r, areola, k + I);
                    f64 s[IV];
 
-        s[0]  = a.x;
-        s[1]  = a.y;
-        s[2]  = b.x;
-        s[3]  = b.y;
+        s[0] = a.x;
+        s[1] = a.y;
+        s[2] = b.x;
+        s[3] = b.y;
         si (_distantia(x, y, s) < 0.01)
         {
             redde VERUM;
         }
-        si ((a.y > y) != (b.y > y)
+        si (   (a.y > y) != (b.y > y)
             && x < a.x + (b.x - a.x) * (y - a.y) / (b.y - a.y))
         {
             intra = !intra;
@@ -132,7 +132,7 @@ _sectio_numeri (
 {
      Piscina* p = piscina_generare_dynamicum("probatio_pampinus",
          (memoriae_index)MXXIV * MXXIV);
-    Exemplar  e;
+    Exemplar e;
 
     (vacuum)c;
     CREDO_NECESSE(p != NIHIL);
@@ -159,8 +159,8 @@ _sectio_nihil_tegit (
 {
      Piscina* p = piscina_generare_dynamicum("probatio_pampinus_tegit",
          (memoriae_index)MXXIV * MXXIV);
-    Exemplar  e;
-         i64  semen;
+    Exemplar e;
+         i64 semen;
 
     (vacuum)c;
     CREDO_NECESSE(p != NIHIL);
@@ -220,9 +220,9 @@ _sectio_semen (
 {
      Piscina* p = piscina_generare_dynamicum("probatio_pampinus_semen",
          (memoriae_index)MXXIV * MXXIV);
-    Exemplar  a;
-    Exemplar  b;
-    Exemplar  d;
+    Exemplar a;
+    Exemplar b;
+    Exemplar d;
 
     (vacuum)c;
     CREDO_NECESSE(p != NIHIL);

@@ -30,15 +30,15 @@ _tractum_dilatare (
 
     per (latus = ZEPHYRUM; latus < II; latus++)
     {
-        f64 angulus = 0.0;
-        f32 x       = 0.0f;
-        f32 y       = 0.0f;
+        f64 angulus  = 0.0;
+        f32 x        = 0.0f;
+        f32 y        = 0.0f;
 
         per (k = ZEPHYRUM; k < t->numerus; k++)
         {
-            i32 hic    = latus ? t->numerus - I - k : k;
-            i32 ante   = latus ? hic + I : hic - I;
-            i32 post   = latus ? hic - I : hic + I;
+            i32 hic   = latus ? t->numerus - I - k : k;
+            i32 ante  = latus ? hic + I : hic - I;
+            i32 post  = latus ? hic - I : hic + I;
             f32 ax;
             f32 ay;
             f32 bx;
@@ -48,7 +48,8 @@ _tractum_dilatare (
 
             ductus_punctum(t, hic, &x, &y);
             ductus_punctum(t, k ? ante : hic, &ax, &ay);
-            ductus_punctum(t, k + I < t->numerus ? post : hic, &bx, &by);
+            ductus_punctum(t, k + I < t->numerus ? post : hic, &bx,
+                &by);
             angulus = mathematica_arcus_tangens((f64)(by - ay),
                 (f64)(bx - ax));
             mathematica_sinus_cosinus(angulus, &s, &c);
@@ -61,7 +62,8 @@ _tractum_dilatare (
             f64 s;
             f64 c;
 
-            mathematica_sinus_cosinus(angulus + (f64)j * 3.14159265358979
+            mathematica_sinus_cosinus(angulus
+                + (f64)j * 3.14159265358979
                 / 6.0, &s, &c);
             q[n * II]      = (f64)x + s * radius;
             q[n * II + I]  = (f64)y - c * radius;
@@ -73,7 +75,7 @@ _tractum_dilatare (
 
 interior vacuum
 _pampinum_incidere (
-       LapisFacies* f,
+          LapisFacies* f,
     constans Pampinus* p)
 {
     i32 k;
@@ -130,14 +132,15 @@ lapis_pampinum_caelare (
               f64  q[(PUNCTA_TRACTUS + VI) * IV];
               i32  k;
 
-    si (!forma || !areolae_ambitum_addere(forma, FACIES, IV,
+    si (   !forma || !areolae_ambitum_addere(forma, FACIES, IV,
         AREOLAE_ADDIT))
     {
         redde FALSUM;
     }
     per (k = ZEPHYRUM; k < littera->numerus; k++)
     {
-        constans DuctusTractus* t = &ductus_tractus[littera->primus + k];
+        constans DuctusTractus* t = &ductus_tractus[littera->primus
+            + k];
 
         si (t->numerus <= PUNCTA_TRACTUS)
         {
@@ -181,8 +184,8 @@ lapis_pampinus_litterae (
 
 interior vacuum
 _ornare (
-                   vacuum* datum,
-              LapisFacies* facies,
+                    vacuum* datum,
+               LapisFacies* facies,
     constans DuctusLittera* littera)
 {
     LapisPampinus* o = (LapisPampinus*)datum;

@@ -45,13 +45,13 @@ nomen structura {
                      i32  capacitas;
                   Caulis* caules;
                      i32  caulium;
-                    s32*  sedes;       /* per angulum: caulis aut -1 */
-                    i32*  ordo;        /* per angulum: index in caule */
-                    b32*  occupata;    /* per areolam */
-                    i32*  primus;      /* vicini anguli: initia */
-                    i32*  vicini;      /* limites */
-                    s32*  limes_caulis;    /* per limitem */
-                    i32*  limes_ordo;
+                     s32* sedes;       /* per angulum: caulis aut -1 */
+                     i32* ordo;        /* per angulum: index in caule */
+                     b32* occupata;    /* per areolam */
+                     i32* primus;      /* vicini anguli: initia */
+                     i32* vicini;      /* limites */
+                     s32* limes_caulis;    /* per limitem */
+                     i32* limes_ordo;
                     Sors  sors;
                      f64  spatium;
                      b32  bene;
@@ -116,8 +116,8 @@ _lineam (
             memcpy(novae, o->p->lineae, o->p->numerus
                 * magnitudo(PampinusLinea));
         }
-        o->p->lineae  = novae;
-        o->capacitas  = capacitas;
+        o->p->lineae = novae;
+        o->capacitas = capacitas;
     }
     l          = &o->p->lineae[o->p->numerus];
     memset(l, ZEPHYRUM, magnitudo(*l));
@@ -218,11 +218,11 @@ _pergere (
               f64  dy,
               f64  inclinatio,
               f64  maximus,
-             i32*  limes)
+              i32* limes)
 {
-    AreolaePunctum p       = o->rete->anguli[a].locus;
-               s32 optimus = -I;
-               f64 minimus = 0.0;
+    AreolaePunctum p        = o->rete->anguli[a].locus;
+               s32 optimus  = -I;
+               f64 minimus  = 0.0;
                i32 k;
 
     per (k = o->primus[a]; k < o->primus[a + I]; k++)
@@ -271,10 +271,11 @@ _gravem_quaerere (
 
         per (j = ZEPHYRUM; j < II; j++)
         {
-                        s32  c = j == ZEPHYRUM ? l->sinistra : l->dextra;
+                        s32 c = j
+                            == ZEPHYRUM ? l->sinistra : l->dextra;
             constans Areola* r = &o->rete->areolae[c];
 
-            si (r->gravis && !o->occupata[c] && fabs(_flexus(dx, dy,
+            si (   r->gravis && !o->occupata[c] && fabs(_flexus(dx, dy,
                 r->centrum.x - p.x, r->centrum.y - p.y)) < 1.1)
             {
                 redde c;
@@ -292,9 +293,9 @@ _ultimam_quaerere (
               f64  dx,
               f64  dy)
 {
-    AreolaePunctum p       = o->rete->anguli[a].locus;
-               s32 optima  = -I;
-               f64 maximum = 0.0;
+    AreolaePunctum p        = o->rete->anguli[a].locus;
+               s32 optima   = -I;
+               f64 maximum  = 0.0;
                i32 k;
                i32 j;
 
@@ -304,14 +305,16 @@ _ultimam_quaerere (
 
         per (j = ZEPHYRUM; j < II; j++)
         {
-                        s32  c = j == ZEPHYRUM ? l->sinistra : l->dextra;
+                        s32 c = j
+                            == ZEPHYRUM ? l->sinistra : l->dextra;
             constans Areola* r = &o->rete->areolae[c];
-                        f64  f = fabs(_flexus(dx, dy, r->centrum.x - p.x,
-                r->centrum.y - p.y));
-                        f64  v = r->area / (o->spatium * o->spatium)
-                + (r->gravis ? 2.0 : 0.0) - f * 0.8;
+                        f64  f = fabs(_flexus(dx, dy, r->centrum.x
+                            - p.x,
+                            r->centrum.y - p.y));
+                        f64 v = r->area / (o->spatium * o->spatium)
+                            + (r->gravis ? 2.0 : 0.0) - f * 0.8;
 
-            si (!o->occupata[c] && f < o->mores->flexus_maximus
+            si (   !o->occupata[c] && f < o->mores->flexus_maximus
                 && (optima < ZEPHYRUM || v > maximum))
             {
                 optima   = c;
@@ -333,25 +336,25 @@ _caulem_ducere (
        f64  maximus,
        s32  parens)
 {
-          i32  hic_index = o->caulium;
-       Caulis* c         = &o->caules[hic_index];
-         i32*  via       = (i32*)_allocare(o, (o->rete->angulorum + I)
-        * magnitudo(i32));
-          b32  gravis    = FALSUM;
+          i32  hic_index  = o->caulium;
+       Caulis* c          = &o->caules[hic_index];
+          i32* via       = (i32*)_allocare(o, (o->rete->angulorum + I)
+              * magnitudo(i32));
+          b32 gravis    = FALSUM;
 
     si (!via)
     {
         redde;
     }
-    c->anguli    = via;
-    c->numerus   = I;
-    c->parens    = parens;
-    c->flos      = -I;
-    c->signum    = sors_casu(&o->sors, I, II) ? 1.0 : -1.0;
+    c->anguli   = via;
+    c->numerus  = I;
+    c->parens   = parens;
+    c->flos     = -I;
+    c->signum   = sors_casu(&o->sors, I, II) ? 1.0 : -1.0;
     c->gradus    = parens < ZEPHYRUM ? ZEPHYRUM
         : o->caules[parens].gradus + I;
-    c->locus     = parens < ZEPHYRUM ? ZEPHYRUM : o->ordo[a];
-    via[0]       = a;
+    c->locus  = parens < ZEPHYRUM ? ZEPHYRUM : o->ordo[a];
+    via[0]    = a;
     si (parens < ZEPHYRUM)
     {
         o->sedes[a]  = (s32)hic_index;
@@ -361,7 +364,8 @@ _caulem_ducere (
     {
                    i32 limes = ZEPHYRUM;
                    s32 b     = _pergere(o, a, dx, dy, c->numerus > I
-            ? o->mores->inclinatio * c->signum : 0.0, maximus, &limes);
+                       ? o->mores->inclinatio * c->signum : 0.0,
+                       maximus, &limes);
         AreolaePunctum p     = o->rete->anguli[a].locus;
         AreolaePunctum q;
 
@@ -406,16 +410,16 @@ _directio (
       constans Opus* o,
     constans Caulis* c,
                 i32  k,
-               f64*  dx,
-               f64*  dy)
+                f64* dx,
+                f64* dy)
 {
     AreolaePunctum p = o->rete->anguli[c->anguli[k > ZEPHYRUM ? k - I
         : k]].locus;
     AreolaePunctum q = o->rete->anguli[c->anguli[k + I < c->numerus
         ? k + I : k]].locus;
 
-    *dx  = q.x - p.x;
-    *dy  = q.y - p.y;
+    *dx = q.x - p.x;
+    *dy = q.y - p.y;
 }
 
 /* ramus ex caulibus factis, vetustissimo primo: trunci ramosi fiunt.
@@ -478,7 +482,7 @@ _silvam_facere (
                    i32  a = (initium + k) % r->angulorum;
                    i32  inspecti;
                    i32  ante;
-constans AreolaeLimes* l;
+ constans AreolaeLimes* l;
                    i32  b;
 
         si (o->sedes[a] >= ZEPHYRUM || o->primus[a] == o->primus[a + I])
@@ -487,10 +491,11 @@ constans AreolaeLimes* l;
         }
         l = &r->limites[o->vicini[o->primus[a] + sors_intra(&o->sors,
             o->primus[a + I] - o->primus[a])]];
-        b = l->a == a ? l->b : l->a;
+        b         = l->a == a ? l->b : l->a;
         ante      = o->caulium;
         inspecti  = o->caulium;
-        _caulem_ducere(o, a, r->anguli[b].locus.x - r->anguli[a].locus.x,
+        _caulem_ducere(o, a, r->anguli[b].locus.x
+            - r->anguli[a].locus.x,
             r->anguli[b].locus.y - r->anguli[a].locus.y,
             o->mores->flexus_maximus, -I);
         si (o->caulium == ante)
@@ -539,8 +544,8 @@ _medium (
     AreolaePunctum a,
     AreolaePunctum b)
 {
-    a.x  = (a.x + b.x) * 0.5;
-    a.y  = (a.y + b.y) * 0.5;
+    a.x = (a.x + b.x) * 0.5;
+    a.y = (a.y + b.y) * 0.5;
     redde a;
 }
 
@@ -578,7 +583,8 @@ _curvam_facere (
     {
         constans Caulis* p     = &o->caules[c->parens];
                     b32  medius = c->locus > ZEPHYRUM
-            && (c->locus + I < p->numerus || p->flos >= ZEPHYRUM);
+                        && (c->locus + I < p->numerus
+                        || p->flos >= ZEPHYRUM);
 
         si (medius)
         {
@@ -588,14 +594,14 @@ _curvam_facere (
                 ? o->rete->anguli[p->anguli[c->locus + I]].locus
                 : o->rete->areolae[p->flos].centrum;
 
-            hic_punctum.x  = (ante.x + 6.0 * n[0].x + post.x) * 0.125;
-            hic_punctum.y  = (ante.y + 6.0 * n[0].y + post.y) * 0.125;
+            hic_punctum.x = (ante.x + 6.0 * n[0].x + post.x) * 0.125;
+            hic_punctum.y = (ante.y + 6.0 * n[0].y + post.y) * 0.125;
         }
     }
-    c->puncta[0]   = hic_punctum.x;
-    c->puncta[1]   = hic_punctum.y;
-    c->punctorum   = I;
-    c->liberum     = ZEPHYRUM;
+    c->puncta[0]  = hic_punctum.x;
+    c->puncta[1]  = hic_punctum.y;
+    c->punctorum  = I;
+    c->liberum    = ZEPHYRUM;
     {
         AreolaePunctum a = hic_punctum;
 
@@ -718,18 +724,18 @@ _saepire (
 
     s->numerus      = ZEPHYRUM;
     s->intervallum  = o->spatium * o->mores->intervallum;
-    x0 = x1 = r->centrum.x;
-    y0 = y1 = r->centrum.y;
+    x0              = x1 = r->centrum.x;
+    y0              = y1 = r->centrum.y;
     per (k = ZEPHYRUM; k < r->angulorum; k++)
     {
         AreolaePunctum p = areolae_angulus(o->rete, areola, k);
         AreolaePunctum q = areolae_angulus(o->rete, areola, k + I);
 
         _obicem(s, p.x, p.y, q.x, q.y, 0.0);
-        x0  = p.x < x0 ? p.x : x0;
-        y0  = p.y < y0 ? p.y : y0;
-        x1  = p.x > x1 ? p.x : x1;
-        y1  = p.y > y1 ? p.y : y1;
+        x0 = p.x < x0 ? p.x : x0;
+        y0 = p.y < y0 ? p.y : y0;
+        x1 = p.x > x1 ? p.x : x1;
+        y1 = p.y > y1 ? p.y : y1;
     }
     x0 -= margo;
     y0 -= margo;
@@ -739,7 +745,7 @@ _saepire (
     {
         constans Caulis* c     = &o->caules[k];
                     i32  finis = c->flos == (s32)areola ? c->liberum
-            : c->punctorum - I;
+                        : c->punctorum - I;
 
         per (j = ZEPHYRUM; j < finis; j++)
         {
@@ -770,12 +776,12 @@ _patet (
 
     per (k = ZEPHYRUM; k < s->numerus; k++)
     {
-        constans Obex* o     = &s->obices[k];
-                  f64  a     = dx * (o->ay - y) - dy * (o->ax - x);
-                  f64  b     = dx * (o->by - y) - dy * (o->bx - x);
-                  f64  ex    = o->bx - o->ax;
-                  f64  ey    = o->by - o->ay;
-                  f64  longa = sqrt(ex * ex + ey * ey);
+        constans Obex* o      = &s->obices[k];
+                  f64  a      = dx * (o->ay - y) - dy * (o->ax - x);
+                  f64  b      = dx * (o->by - y) - dy * (o->bx - x);
+                  f64  ex     = o->bx - o->ax;
+                  f64  ey     = o->by - o->ay;
+                  f64  longa  = sqrt(ex * ex + ey * ey);
                   f64  t;
                   f64  sinus;
 
@@ -783,17 +789,17 @@ _patet (
         {
             perge;
         }
-        t  = a / (a - b);
-        t  = (o->ax + ex * t - x) * dx + (o->ay + ey * t - y) * dy;
+        t = a / (a - b);
+        t = (o->ax + ex * t - x) * dx + (o->ay + ey * t - y) * dy;
         si (t < 0.0)
         {
             perge;
         }
         /* obliquus obex crassior videtur */
-        sinus  = fabs(dx * ey - dy * ex) / longa;
-        sinus  = sinus < 0.35 ? 0.35 : sinus;
-        t     -= (o->semis + s->intervallum) / sinus;
-        minimum = t < minimum ? t : minimum;
+        sinus    = fabs(dx * ey - dy * ex) / longa;
+        sinus    = sinus < 0.35 ? 0.35 : sinus;
+        t        -= (o->semis + s->intervallum) / sinus;
+        minimum  = t < minimum ? t : minimum;
     }
     redde minimum < 0.0 ? 0.0 : minimum;
 }
@@ -816,7 +822,8 @@ _sector_patet (
         f64 cosinus;
         f64 t;
 
-        mathematica_sinus_cosinus(angulus + semis * (f64)k * 0.5, &sinus,
+        mathematica_sinus_cosinus(angulus + semis * (f64)k * 0.5,
+            &sinus,
             &cosinus);
         t        = _patet(s, x, y, cosinus, sinus);
         minimum  = t < minimum ? t : minimum;
@@ -836,15 +843,15 @@ _florem_scribere (
       constans Saeptum* s,
                    i32  areola)
 {
-    AreolaePunctum c       = o->rete->areolae[areola].centrum;
-               i32 petala  = o->mores->petala;
-               f64 initium;
-               f64 semis;
-               f64 cor;
-               f64 longa[PETALA_MAXIMA];
-               f64 media   = 0.0;
-               i32 k;
-    PampinusLinea* l;
+    AreolaePunctum  c       = o->rete->areolae[areola].centrum;
+               i32  petala  = o->mores->petala;
+               f64  initium;
+               f64  semis;
+               f64  cor;
+               f64  longa[PETALA_MAXIMA];
+               f64  media   = 0.0;
+               i32  k;
+     PampinusLinea* l;
 
     petala   = petala < III ? III : petala > PETALA_MAXIMA
         ? PETALA_MAXIMA : petala;
@@ -936,7 +943,7 @@ _acinum_scribere (
 {
     PampinusLinea* l = _lineam(o, PAMPINUS_ACINUS, PUNCTA_CORDIS,
         (s32)areola);
-              i32  k;
+              i32 k;
 
     per (k = ZEPHYRUM; l && k < PUNCTA_CORDIS; k++)
     {
@@ -960,17 +967,17 @@ _racemum_scribere (
                  f64  dy)
 {
     hic_manens constans i32 VERSUS[IV] = { III, IV, III, II };
-    AreolaePunctum c      = o->rete->areolae[areola].centrum;
-               f64 longa  = sqrt(dx * dx + dy * dy);
-               f64 angulus;
-               f64 patens = 1.0e300;
-               f64 radius;
-               i32 k;
-               i32 j;
+             AreolaePunctum c = o->rete->areolae[areola].centrum;
+                        f64 longa = sqrt(dx * dx + dy * dy);
+                        f64 angulus;
+                        f64 patens = 1.0e300;
+                        f64 radius;
+                        i32 k;
+                        i32 j;
 
     dx       /= longa;
     dy       /= longa;
-    angulus   = 0.0;
+    angulus  = 0.0;
     per (k = ZEPHYRUM; k < XII; k++)
     {
         f64 r = _sector_patet(s, c.x, c.y, angulus + (f64)k * PI / 6.0,
@@ -1005,9 +1012,9 @@ _pedem_quaerere (
     AreolaePunctum* apex,
     AreolaePunctum* cursus)
 {
-    constans Areola* r       = &o->rete->areolae[areola];
-                f64  maximum = 0.0;
-                b32  inventus = FALSUM;
+    constans Areola* r         = &o->rete->areolae[areola];
+                f64  maximum   = 0.0;
+                b32  inventus  = FALSUM;
                 i32  k;
                 i32  j;
 
@@ -1019,14 +1026,14 @@ _pedem_quaerere (
 
         per (q = o->primus[a]; q < o->primus[a + I]; q++)
         {
-                             i32  limes = o->vicini[q];
-            constans AreolaeLimes* l    = &o->rete->limites[limes];
+                              i32  limes  = o->vicini[q];
+            constans AreolaeLimes* l      = &o->rete->limites[limes];
                   constans Caulis* c;
-                  AreolaePunctum  m;
-                  AreolaePunctum  prior;
-                  AreolaePunctum  proximus;
+                   AreolaePunctum  m;
+                   AreolaePunctum  prior;
+                   AreolaePunctum  proximus;
 
-            si ((l->a == a ? l->b : l->a) != b
+            si (   (l->a == a ? l->b : l->a) != b
                 || o->limes_caulis[limes] < ZEPHYRUM)
             {
                 perge;
@@ -1041,7 +1048,7 @@ _pedem_quaerere (
             {
                 AreolaePunctum p = areolae_angulus(o->rete, areola, j);
                            f64 d = (p.x - m.x) * (p.x - m.x)
-                    + (p.y - m.y) * (p.y - m.y);
+                               + (p.y - m.y) * (p.y - m.y);
 
                 si (d > maximum)
                 {
@@ -1070,14 +1077,14 @@ _pediculum_scribere (
 {
     PampinusLinea* l     = _lineam(o, PAMPINUS_PEDICULUS, IX,
         (s32)areola);
-              f64  longa = sqrt(cursus.x * cursus.x + cursus.y
-        * cursus.y);
-              f64  dx    = x - pes.x;
-              f64  dy    = y - pes.y;
-              f64  via   = sqrt(dx * dx + dy * dy) * 0.45;
-              f64  mx;
-              f64  my;
-              i32  k;
+              f64 longa = sqrt(cursus.x * cursus.x + cursus.y
+                  * cursus.y);
+              f64 dx   = x - pes.x;
+              f64 dy   = y - pes.y;
+              f64 via  = sqrt(dx * dx + dy * dy) * 0.45;
+              f64 mx;
+              f64 my;
+              i32 k;
 
     si (!l || longa <= 0.0)
     {
@@ -1108,9 +1115,9 @@ _lobus (
         * (t - 0.34) / 0.66 * 0.35 - (t - 0.34) / 0.66 * 0.65);
     f64 s     = t * 3.2;
 
-    s  = s - floor(s);
-    s  = s < 0.62 ? s / 0.62 : (1.0 - s) / 0.38;
-    s  = s * s * (3.0 - 2.0 * s);
+    s = s - floor(s);
+    s = s < 0.62 ? s / 0.62 : (1.0 - s) / 0.38;
+    s = s * s * (3.0 - 2.0 * s);
     redde moles * (0.58 + 0.42 * s);
 }
 
@@ -1124,10 +1131,10 @@ _folium_scribere (
       AreolaePunctum  cursus)
 {
     AreolaePunctum  c     = o->rete->areolae[areola].centrum;
-    PampinusLinea*  l;
-               f64  dx    = apex.x * 0.45 + c.x * 0.55 - pes.x;
-               f64  dy    = apex.y * 0.45 + c.y * 0.55 - pes.y;
-               f64  longa = sqrt(dx * dx + dy * dy);
+     PampinusLinea* l;
+               f64  dx     = apex.x * 0.45 + c.x * 0.55 - pes.x;
+               f64  dy     = apex.y * 0.45 + c.y * 0.55 - pes.y;
+               f64  longa  = sqrt(dx * dx + dy * dy);
                f64  initium;
                f64  totum;
                f64  curvatura;
@@ -1140,12 +1147,13 @@ _folium_scribere (
     {
         redde;
     }
-    dx       /= longa;
-    dy       /= longa;
+    dx /= longa;
+    dy /= longa;
     /* ultra caulem ipsum incipimus */
     initium   = o->spatium * (o->mores->crassitudo * 0.5
         + o->mores->intervallum + 0.09);
-    totum     = _patet(s, pes.x + dx * initium, pes.y + dy * initium, dx,
+    totum     = _patet(s, pes.x + dx * initium, pes.y + dy * initium,
+        dx,
         dy) * 0.97;
     si (totum < o->spatium * 0.12)
     {
@@ -1155,12 +1163,12 @@ _folium_scribere (
         * totum * 0.07;
     per (k = ZEPHYRUM; k <= PARTES_FOLII; k++)
     {
-        f64 t     = (f64)k / (f64)PARTES_FOLII;
-        f64 b     = curvatura * 4.0 * t * (1.0 - t);
-        f64 plena = _lobus(t) * totum * 0.46;
+        f64 t      = (f64)k / (f64)PARTES_FOLII;
+        f64 b      = curvatura * 4.0 * t * (1.0 - t);
+        f64 plena  = _lobus(t) * totum * 0.46;
 
-        axis[k].x  = pes.x + dx * (initium + totum * t) - dy * b;
-        axis[k].y  = pes.y + dy * (initium + totum * t) + dx * b;
+        axis[k].x = pes.x + dx * (initium + totum * t) - dy * b;
+        axis[k].y = pes.y + dy * (initium + totum * t) + dx * b;
         per (j = ZEPHYRUM; j < II; j++)
         {
             f64 signum = j == ZEPHYRUM ? 1.0 : -1.0;
@@ -1172,7 +1180,8 @@ _folium_scribere (
     }
     _pediculum_scribere(o, areola, pes, cursus, axis[0].x + dx * totum
         * 0.05, axis[0].y + dy * totum * 0.05);
-    l = _lineam(o, PAMPINUS_FOLIUM, PARTES_FOLII * II + II, (s32)areola);
+    l = _lineam(o, PAMPINUS_FOLIUM, PARTES_FOLII * II + II,
+        (s32)areola);
     si (!l)
     {
         redde;
@@ -1200,9 +1209,9 @@ _folium_scribere (
     {
         per (j = ZEPHYRUM; j < II; j++)
         {
-            f64 signum = j == ZEPHYRUM ? 1.0 : -1.0;
-            i32 f      = k + III;
-            f64 w      = latus[j][f] * 0.72 * signum;
+            f64 signum  = j == ZEPHYRUM ? 1.0 : -1.0;
+            i32 f       = k + III;
+            f64 w       = latus[j][f] * 0.72 * signum;
 
             l = _lineam(o, PAMPINUS_NERVUS, II, (s32)areola);
             si (l)
@@ -1224,17 +1233,18 @@ _lapsum_scribere (
     constans Saeptum* s,
                  i32  areola)
 {
-    AreolaePunctum c      = o->rete->areolae[areola].centrum;
-               f64 patens = 1.0e300;
-               f64 axis   = sors_f64(&o->sors) * II * PI;
-               f64 sinus;
-               f64 cosinus;
-               i32 k;
-    PampinusLinea* l;
+    AreolaePunctum  c       = o->rete->areolae[areola].centrum;
+               f64  patens  = 1.0e300;
+               f64  axis    = sors_f64(&o->sors) * II * PI;
+               f64  sinus;
+               f64  cosinus;
+               i32  k;
+     PampinusLinea* l;
 
     per (k = ZEPHYRUM; k < XII; k++)
     {
-        f64 r = _sector_patet(s, c.x, c.y, (f64)k * PI / 6.0, PI / 12.0);
+        f64 r = _sector_patet(s, c.x, c.y, (f64)k * PI / 6.0, PI
+            / 12.0);
 
         patens = r < patens ? r : patens;
     }
@@ -1299,7 +1309,7 @@ _res_scribere (
         }
         alioquin si (r->areolae[k].gravis)
         {
-            si (caulis_floris[k] == ZEPHYRUM && _pedem_quaerere(o, k,
+            si (   caulis_floris[k] == ZEPHYRUM && _pedem_quaerere(o, k,
                 &pes, &apex, &cursus))
             {
                 _pediculum_scribere(o, k, pes, cursus,
@@ -1332,11 +1342,11 @@ pampinus_facere (
         redde NIHIL;
     }
     memset(&o, ZEPHYRUM, magnitudo(o));
-    o.piscina       = piscina;
-    o.rete          = rete;
-    o.mores         = mores;
-    o.spatium       = rete->spatium;
-    o.bene          = VERUM;
+    o.piscina  = piscina;
+    o.rete     = rete;
+    o.mores    = mores;
+    o.spatium  = rete->spatium;
+    o.bene     = VERUM;
     sors_seminare(&o.sors, mores->semen, I);
     o.p             = (Pampinus*)_allocare(&o, magnitudo(Pampinus));
     o.caules        = (Caulis*)_allocare(&o, (rete->angulorum + I)

@@ -28,3 +28,13 @@ Written from the description on that page; no code was copied (the page names no
 - The stone face asks for the ornament itself (`lapis_faciei_ornamentum_ponere`) whenever a new
   letter is set, so vines are already there under the moss and appear while it is wiped off.
 - `pampinus_ora`: the border in coordinates of the whole sheet, to be drawn into any tile.
+
+### Findings while bringing it into use
+
+- `stelae_mores_ponere` returned early when `pars` and `castra` were unchanged, so a new setting never
+  arrived. Only the pictures from the game showed it. Now covered by `probare_mores`.
+- Stems bend up to 17 units past the inner edge at a corner of the border (16 seeds), hence
+  `PAMPINUS_ORA_INTRA` 298 under a frame at 322.
+- Carving one letter: 14 ms at first, 7 ms now (mini): cells 3.7, vines 0.8, grooves 2.6. It happens
+  once per vine letter on the game thread. If the vines go on by default, split it over two frames.
+- A single loose petal is intended (`PAMPINUS_LAPSUM`): it fills a cell that no stem touches.

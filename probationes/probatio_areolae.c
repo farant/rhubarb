@@ -14,9 +14,9 @@
 
 interior Areolae*
 _anulum_facere (
-         Piscina* piscina,
-             i64  semen,
-             f64  graves,
+         Piscina*  piscina,
+             i64   semen,
+             f64   graves,
     AreolaeForma** forma)
 {
     hic_manens constans f64 EXTRA[VIII] = {
@@ -25,8 +25,8 @@ _anulum_facere (
     hic_manens constans f64 INTRA[VIII] = {
         120.0, 90.0, 280.0, 90.0, 280.0, 210.0, 120.0, 210.0
     };
-    AreolaeForma* f     = areolae_formam_creare(piscina);
-    AreolaeMores  mores = areolae_mores_ordinarii(semen, 150);
+    AreolaeForma* f      = areolae_formam_creare(piscina);
+    AreolaeMores  mores  = areolae_mores_ordinarii(semen, 150);
 
     mores.graves = graves;
     si (   !f || !areolae_ambitum_addere(f, EXTRA, IV, AREOLAE_ADDIT)
@@ -159,9 +159,9 @@ _sectio_graves (
     Piscina* p = piscina_generare_dynamicum("probatio_areolae_graves",
         (memoriae_index)MXXIV * MXXIV);
     Areolae* r;
-        f64  graves  = 0.0;
-        f64  leves   = 0.0;
-        i32  gravium = ZEPHYRUM;
+        f64  graves   = 0.0;
+        f64  leves    = 0.0;
+        i32  gravium  = ZEPHYRUM;
         i32  k;
 
     (vacuum)c;
@@ -190,11 +190,12 @@ interior vacuum
 _sectio_vacua (
     CredoContextus* c)
 {
-         Piscina* p = piscina_generare_dynamicum("probatio_areolae_vacua",
+         Piscina* p =
+             piscina_generare_dynamicum("probatio_areolae_vacua",
              (memoriae_index)MXXIV * LXIV);
     AreolaeForma* f;
-    AreolaeMores  mores = areolae_mores_ordinarii(I, XX);
-             f64  duo[IV] = { 0.0, 0.0, 1.0, 1.0 };
+    AreolaeMores  mores    = areolae_mores_ordinarii(I, XX);
+             f64  duo[IV]  = { 0.0, 0.0, 1.0, 1.0 };
 
     (vacuum)c;
     CREDO_NECESSE(p != NIHIL);

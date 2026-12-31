@@ -72,8 +72,8 @@ interior Contorni _contorni;
 interior integer
 _scribere (
           constans Imago* imago,
-    constans character* via,
-               Piscina* piscina)
+      constans character* via,
+                 Piscina* piscina)
 {
     si (!imago_png_scribere(imago, via, piscina).successus)
     {
@@ -88,7 +88,7 @@ _scribere (
 
 interior vacuum
 _nuntiare (
-    constans Areolae* rete,
+     constans Areolae* rete,
     constans Pampinus* p)
 {
     imprimere("pampinus: areolae %u, caules %u, flores %u, racemi %u, "
@@ -160,10 +160,12 @@ _transferre (
     {
         per (x = ORA_INTRA; x + ORA_INTRA < prior->latitudo; x++)
         {
-            memoriae_index  q = ((memoriae_index)y * prior->latitudo + x)
+            memoriae_index q = ((memoriae_index)y * prior->latitudo
+                + x)
                 * IV;
-                       i8* d = nova->pixela + ((memoriae_index)(y + ORA_MARGO)
-                * nova->latitudo + x + ORA_MARGO) * IV;
+                       i8* d = nova->pixela + ((memoriae_index)(y
+                           + ORA_MARGO)
+                           * nova->latitudo + x + ORA_MARGO) * IV;
 
             per (k = ZEPHYRUM; k < III; k++)
             {
@@ -185,7 +187,8 @@ _oram_pingere (
                    i64  semen,
                Piscina* piscina)
 {
-                 Imago  prior = imago_caricare_ex_file(fons, piscina).imago;
+                 Imago prior = imago_caricare_ex_file(fons,
+                     piscina).imago;
                  Imago  papyrus;
                  Imago  nova;
                 Charta* c;
@@ -210,7 +213,8 @@ _oram_pingere (
     }
     papyrus  = charta_imaginem_facere(c, piscina);
     latus    = (f64)(prior.latitudo + II * ORA_MARGO);
-    c        = charta_creare(piscina, (i32)latus, (i32)latus, semen_chartae);
+    c = charta_creare(piscina, (i32)latus, (i32)latus,
+        semen_chartae);
     si (!papyrus.pixela || !c)
     {
         redde I;
@@ -282,7 +286,8 @@ _glypham_frangere (
                 {
                     redde FALSUM;
                 }
-                _contorni.primi[_contorni.contorni++] = _contorni.numerus;
+                _contorni.primi[_contorni.contorni++] =
+                    _contorni.numerus;
                 x  = ox + (f64)a->x * u;
                 y  = oy - (f64)a->y * u;
                 _punctum_contorni(x, y);
@@ -310,9 +315,9 @@ _glypham_frangere (
                         s * s * x + 2.0 * s * t * mx + t * t * bx,
                         s * s * y + 2.0 * s * t * my + t * t * by);
                 }
-                x   = bx;
-                y   = by;
-                i  += II;
+                x = bx;
+                y = by;
+                i += II;
                 frange;
             }
             casus LINEAMENTA_CUBICA:
@@ -333,7 +338,7 @@ _mensura_contorni (
     i32 a = _contorni.primi[k];
     i32 b = _contorni.primi[k + I];
 
-    si (b > a + I
+    si (   b > a + I
         && fabs(_contorni.puncta[a * II]
             - _contorni.puncta[(b - I) * II]) < 1.0e-6
         && fabs(_contorni.puncta[a * II + I]
@@ -381,22 +386,23 @@ _verba_scribere (
                  Charta* c,
              Lineamenta* l,
         constans Fusura* f,
-    constans character* verba,
-                   i32  atramentum,
-                   f64  scala,
-                   f64  x,
-                   f64  y)
+     constans character* verba,
+                    i32  atramentum,
+                    f64  scala,
+                    f64  x,
+                    f64  y)
 {
     per (; *verba; verba++)
     {
         i32 g = fusura_glypha(f, (s32)(insignatus character)*verba);
 
-        si (lineamenta_glyphae(l, f, g) && l->iussa_numerus
+        si (   lineamenta_glyphae(l, f, g) && l->iussa_numerus
             && _glypham_frangere(l, scala, x, y))
         {
             s32 n = _polygonum_facere(_polygonum_litterae);
 
-            charta_implere(c, atramentum, 0.93f, _polygonum_litterae, n);
+            charta_implere(c, atramentum, 0.93f, _polygonum_litterae,
+                n);
         }
         x += (f64)fusura_progressus(f, g) * scala;
     }
@@ -416,9 +422,9 @@ _litteram_pingere (
         "non stetit, et in cathedra",
         "pestilentiae non sedit"
     };
-                 Fusura  fons;
-             Lineamenta  l;
-                 chorda  octeti = filum_legere_totum(FONS_LITTERARUM,
+                 Fusura fons;
+             Lineamenta l;
+                 chorda octeti = filum_legere_totum(FONS_LITTERARUM,
                      piscina);
                  Charta* c;
            AreolaeForma* forma;
@@ -442,7 +448,7 @@ _litteram_pingere (
                     i32  k;
                     s32  n;
 
-    si (!octeti.mensura || fusura_aperire(&fons, octeti.datum,
+    si (   !octeti.mensura || fusura_aperire(&fons, octeti.datum,
         (i32)octeti.mensura, ZEPHYRUM) != FUSURA_BONA)
     {
         fprintf(stderr, "pampinus: fons deest: %s\n", FONS_LITTERARUM);
@@ -463,10 +469,10 @@ _litteram_pingere (
         f64 x = _contorni.puncta[k * II];
         f64 y = _contorni.puncta[k * II + I];
 
-        minx  = x < minx ? x : minx;
-        maxx  = x > maxx ? x : maxx;
-        miny  = y < miny ? y : miny;
-        maxy  = y > maxy ? y : maxy;
+        minx = x < minx ? x : minx;
+        maxx = x > maxx ? x : maxx;
+        miny = y < miny ? y : miny;
+        maxy = y > maxy ? y : maxy;
     }
     scala = latus * 0.74 / (maxy - miny);
     si (!_glypham_frangere(&l, scala,
@@ -480,8 +486,8 @@ _litteram_pingere (
     _quadrum(q, x0, y0, x0 + latus, y0 + latus);
     areolae_ambitum_addere(forma, q, IV, AREOLAE_ADDIT);
     {
-        f64 orbis = 0.0;
-        i32 m     = _mensura_contorni(ZEPHYRUM);
+        f64 orbis  = 0.0;
+        i32 m      = _mensura_contorni(ZEPHYRUM);
 
         /* contornus primus exterior est: eum tollimus, ceteri secundum
          * eum aut contra */
@@ -500,12 +506,13 @@ _litteram_pingere (
                 orbis > 0.0 ? AREOLAE_INVERSUS : AREOLAE_UT_EST);
         }
     }
-    mores          = areolae_mores_ordinarii(semen, 125);
-    mores.graves   = 0.08;
-    rete           = areolae_facere(piscina, forma, &mores);
-    mores_pampini  = pampinus_mores_ordinarii(semen + I);
-    mores_pampini.crassitudo = 0.13;
-    p              = rete ? pampinus_facere(piscina, rete, &mores_pampini)
+    mores                     = areolae_mores_ordinarii(semen, 125);
+    mores.graves              = 0.08;
+    rete                      = areolae_facere(piscina, forma, &mores);
+    mores_pampini             = pampinus_mores_ordinarii(semen + I);
+    mores_pampini.crassitudo  = 0.13;
+    p              = rete ? pampinus_facere(piscina, rete,
+        &mores_pampini)
         : NIHIL;
     si (!p)
     {
@@ -518,10 +525,10 @@ _litteram_pingere (
         fundus[k] = (f32)q[k];
     }
     charta_implere(c, CHARTA_CAERULEUM, 0.80f, fundus, IV);
-    mores_chartae           = pampinus_chartae_mores();
-    mores_chartae.stilus    = 3.0f;
-    mores_chartae.lavatio   = 0.22f;
-    mores_chartae.color     = 0.80f;
+    mores_chartae          = pampinus_chartae_mores();
+    mores_chartae.stilus   = 3.0f;
+    mores_chartae.lavatio  = 0.22f;
+    mores_chartae.color    = 0.80f;
     pampinum_in_charta_ducere(c, p, &mores_chartae, 0.0f, 0.0f);
 
     n = _polygonum_facere(_polygonum_litterae);
@@ -545,7 +552,8 @@ _litteram_pingere (
         }
         charta_ducere(c, &s, _polygonum_litterae, (s32)m + I);
     }
-    _regulam(c, CHARTA_FUSCUM, 5.0f, (f32)x0, (f32)y0, (f32)(x0 + latus),
+    _regulam(c, CHARTA_FUSCUM, 5.0f, (f32)x0, (f32)y0, (f32)(x0
+        + latus),
         (f32)(y0 + latus));
     _regulam(c, CHARTA_RUBRUM, 3.0f, (f32)x0 - 14.0f, (f32)y0 - 14.0f,
         (f32)(x0 + latus) + 14.0f, (f32)(y0 + latus) + 14.0f);
@@ -557,7 +565,8 @@ _litteram_pingere (
 
         corpus = corpus * 2048.0 / (f64)fons.unitates;
         _verba_scribere(c, &l, &fons, VERSUS[k],
-            k ? CHARTA_FUSCUM : CHARTA_RUBRUM, corpus, x0 + latus + 62.0,
+            k ? CHARTA_FUSCUM : CHARTA_RUBRUM, corpus, x0 + latus
+                + 62.0,
             y0 + 190.0 + (f64)k * 175.0 + (k ? 30.0 : 0.0));
     }
     imago = charta_imaginem_facere(c, piscina);
@@ -611,8 +620,10 @@ _humum_struere (
         f64 sb;
         f64 cb;
 
-        mathematica_sinus_cosinus((f64)k * 0.2617993877991494, &sa, &ca);
-        mathematica_sinus_cosinus((f64)(k + I) * 0.2617993877991494, &sb,
+        mathematica_sinus_cosinus((f64)k * 0.2617993877991494, &sa,
+            &ca);
+        mathematica_sinus_cosinus((f64)(k + I) * 0.2617993877991494,
+            &sb,
             &cb);
         statua_structor_triangulum(s, m,
             stereometria_vector(0.0f, 0.0f, 0.0f),
@@ -630,18 +641,20 @@ _lapidem_pingere (
                Piscina* piscina)
 {
      constans DuctusLittera* littera = ductus_invenire(LAPIS_RUNA);
-                LapisFacies* f       = lapis_faciem_creare(piscina, VII);
+                LapisFacies* f = lapis_faciem_creare(piscina,
+                    VII);
                 LapisStatua* lapis   = (LapisStatua*)piscina_allocare(
                     piscina, magnitudo(LapisStatua));
                StatuaLocata* locatae = (StatuaLocata*)piscina_allocare(
-                   piscina, (LAPIS_TEGULARUM + II) * magnitudo(StatuaLocata));
-        StatuaScaenaPictura  pictura;
-               StatuaOculus  oculus;
-         StereometriaVector  axis;
-                      Imago  imago;
-                      Imago  parva;
-                        i32  mutatae[II];
-                        i32  k;
+                   piscina, (LAPIS_TEGULARUM
+                       + II) * magnitudo(StatuaLocata));
+        StatuaScaenaPictura pictura;
+               StatuaOculus oculus;
+         StereometriaVector axis;
+                      Imago imago;
+                      Imago parva;
+                        i32 mutatae[II];
+                        i32 k;
 
     si (!littera || !f || !lapis || !locatae)
     {
@@ -670,7 +683,7 @@ _lapidem_pingere (
         _colores_reddere(lapis->tegulae[k].statua);
     }
     {
-        Statua*             humus = _humum_struere(piscina);
+                    Statua* humus = _humum_struere(piscina);
         StereometriaMatrix* m     = humus ? (StereometriaMatrix*)
             piscina_allocare(piscina, (memoriae_index)humus->nodorum
                 * magnitudo(StereometriaMatrix)) : NIHIL;
@@ -723,7 +736,8 @@ _lapidem_pingere (
     imago.pixela    = pictura.rgba;
     imago.latitudo  = pictura.latitudo;
     imago.altitudo  = pictura.altitudo;
-    parva = imago_scalare(&imago, 1200, 1400, IMAGO_SCALA_AREA, piscina);
+    parva = imago_scalare(&imago, 1200, 1400, IMAGO_SCALA_AREA,
+        piscina);
     si (!parva.pixela)
     {
         redde I;
@@ -733,11 +747,12 @@ _lapidem_pingere (
 
 integer
 principale (
-      integer  argc,
+      integer   argc,
     character** argv)
 {
-    Piscina* piscina = piscina_generare_dynamicum("pampinus", 64u << 20);
-    integer  exitus  = II;
+    Piscina* piscina = piscina_generare_dynamicum("pampinus", 64u
+        << 20);
+    integer exitus = II;
 
     si (!piscina)
     {
@@ -746,18 +761,21 @@ principale (
     si (argc >= V && !strcmp(argv[I], "ora"))
     {
         exitus = _oram_pingere(argv[II], (i32)strtoul(argv[III], NIHIL,
-            X), argv[IV], argc > V ? (i64)strtoul(argv[V], NIHIL, X) : I,
+            X), argv[IV], argc > V ? (i64)strtoul(argv[V], NIHIL,
+            X) : I,
             piscina);
     }
     alioquin si (argc >= III && !strcmp(argv[I], "littera"))
     {
         exitus = _litteram_pingere(argv[II],
-            argc > III ? (i64)strtoul(argv[III], NIHIL, X) : I, piscina);
+            argc > III ? (i64)strtoul(argv[III], NIHIL, X) : I,
+            piscina);
     }
     alioquin si (argc >= III && !strcmp(argv[I], "lapis"))
     {
         exitus = _lapidem_pingere(argv[II],
-            argc > III ? (i64)strtoul(argv[III], NIHIL, X) : I, piscina);
+            argc > III ? (i64)strtoul(argv[III], NIHIL, X) : I,
+            piscina);
     }
     alioquin
     {

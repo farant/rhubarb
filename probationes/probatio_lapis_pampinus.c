@@ -23,10 +23,10 @@ _pixela (
         Piscina* piscina,
     LapisFacies* f)
 {
-    i8* p = (i8*)piscina_allocare(piscina, AREA * IV);
-    i32 mutatae[II];
-    i32 k;
-    i32 y;
+     i8* p = (i8*)piscina_allocare(piscina, AREA * IV);
+    i32  mutatae[II];
+    i32  k;
+    i32  y;
 
     (vacuum)lapis_faciem_renovare(f, LAPIS_TEGULARUM, mutatae);
     per (k = ZEPHYRUM; p && k < LAPIS_TEGULARUM; k++)
@@ -66,16 +66,16 @@ _sectio_facies (
 {
           Piscina* p = piscina_generare_dynamicum("lapis_pampinus",
               (memoriae_index)XXXII * MXXIV * MXXIV);
-      LapisFacies* f = lapis_faciem_creare(p, VII);
+           LapisFacies* f = lapis_faciem_creare(p, VII);
 constans DuctusLittera* l = ductus_invenire(0x3044u);
-     LapisPampinus o;
-              i8*  nuda;
-              i8*  eadem;
-              i8*  caelata;
-              i8*  iterum;
-              i32* lux;
-              i32  k;
-              i32  prope = ZEPHYRUM;
+         LapisPampinus  o;
+                    i8* nuda;
+                    i8* eadem;
+                    i8* caelata;
+                    i8* iterum;
+                   i32* lux;
+                   i32  k;
+                   i32  prope = ZEPHYRUM;
 
     (vacuum)c;
     CREDO_NECESSE(p && f && l);
@@ -123,7 +123,8 @@ constans DuctusLittera* l = ductus_invenire(0x3044u);
                         * (s32)LAPIS_LATUS
                         + (s32)(x * LAPIS_SCALA + LAPIS_ORIGO_X) + b;
 
-                    prope += a * a + b * b < 900 && memcmp(nuda + q * IV,
+                    prope += a * a + b * b < 900
+                        && memcmp(nuda + q * IV,
                         caelata + q * IV, III) != ZEPHYRUM;
                 }
             }
@@ -154,9 +155,9 @@ _sectio_litterae (
              (memoriae_index)MXXIV * MXXIV);
      LapisFacies* f = lapis_faciem_creare(p, VII);
              i32  runa;
-             i32  omnes   = ZEPHYRUM;
-             i32  electae = ZEPHYRUM;
-             i32  fractae = ZEPHYRUM;
+             i32  omnes    = ZEPHYRUM;
+             i32  electae  = ZEPHYRUM;
+             i32  fractae  = ZEPHYRUM;
          clock_t  initium;
 
     (vacuum)c;
@@ -179,7 +180,8 @@ _sectio_litterae (
     }
     printf("lapis_pampinus: litterae %u, electae %u, ms per litteram "
         "%.2f\n", (insignatus integer)omnes,
-        (insignatus integer)electae, 1000.0 * (duplex)(clock() - initium)
+        (insignatus integer)electae, 1000.0 * (duplex)(clock()
+            - initium)
         / (duplex)CLOCKS_PER_SEC / (duplex)omnes);
     CREDO_VERUM(omnes > XL);
     CREDO_AEQUALIS_I32(fractae, ZEPHYRUM);
