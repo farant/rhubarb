@@ -500,7 +500,8 @@ _tesseram_mittere (
         }
         l             = &t->loci[y * t->latus + x];
         p->silvae[j]  = l->silva;
-        si (l->silva || !charta_tessera_silvosa(t->consilium, &v->notitia,
+        si (   l->silva
+            || !charta_tessera_silvosa(t->consilium, &v->notitia,
             x, y))
         {
             perge;

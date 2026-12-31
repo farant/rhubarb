@@ -735,7 +735,7 @@ charta_visum_agere (
             _visibiles(v, I, ZEPHYRUM, f);
         }
         alioquin si (v->notus && charta_vivae_locus(viva, v->viator_x,
-            v->viator_z, &u, &w))
+                     v->viator_z, &u, &w))
         {
             /* quod plerumque proximum spectabitur: circa viatorem */
             f[ZEPHYRUM]  = (s32)(u * (f32)_tesserarum(I)) - PRAEVISA_X;

@@ -238,8 +238,8 @@ _secare (
         {
             f64 t = a / (a - b);
 
-            nova.puncta[nova.numerus].x  = p.x + (q.x - p.x) * t;
-            nova.puncta[nova.numerus].y  = p.y + (q.y - p.y) * t;
+            nova.puncta[nova.numerus].x = p.x + (q.x - p.x) * t;
+            nova.puncta[nova.numerus].y = p.y + (q.y - p.y) * t;
             /* exiens: latus novum incipit; intrans: latus vetus */
             nova.signa[nova.numerus++]   = a <= 0.0 ? signum
                 : cella->signa[k];
@@ -306,11 +306,11 @@ _cellam_dividere (
     radius = _radius_quadratus(cella, s->locus.x, s->locus.y);
     per (j = ZEPHYRUM; j < o->numerus && cella->numerus >= III; j++)
     {
-        constans Sedes* t  = &o->sedes[j];
-                   f64  dx = t->locus.x - s->locus.x;
-                   f64  dy = t->locus.y - s->locus.y;
-                   f64  qq = dx * dx + dy * dy;
-                   f64  h  = (qq + s->pondus - t->pondus) * 0.5;
+        constans Sedes* t   = &o->sedes[j];
+                   f64  dx  = t->locus.x - s->locus.x;
+                   f64  dy  = t->locus.y - s->locus.y;
+                   f64  qq  = dx * dx + dy * dy;
+                   f64  h   = (qq + s->pondus - t->pondus) * 0.5;
 
         /* planum ultra angulum remotissimum: nihil secat */
         si (j == i || qq <= 0.0 || (h > 0.0 && h * h >= radius * qq))
@@ -334,20 +334,20 @@ _lineam_attingit (
                f64  y,
                f64* distantia)
 {
-    f64 t0  = 0.0;
-    f64 t1  = 1.0;
-    f64 dx  = l->b.x - l->a.x;
-    f64 dy  = l->b.y - l->a.y;
+    f64 t0 = 0.0;
+    f64 t1 = 1.0;
+    f64 dx = l->b.x - l->a.x;
+    f64 dy = l->b.y - l->a.y;
     f64 t;
     i32 k;
 
     per (k = ZEPHYRUM; k < cella->numerus; k++)
     {
-        AreolaePunctum p  = cella->puncta[k];
-        AreolaePunctum q  = cella->puncta[(k + I) % cella->numerus];
-                   f64 ex = q.x - p.x;
-                   f64 ey = q.y - p.y;
-                   f64 el = sqrt(ex * ex + ey * ey);
+        AreolaePunctum p   = cella->puncta[k];
+        AreolaePunctum q   = cella->puncta[(k + I) % cella->numerus];
+                   f64 ex  = q.x - p.x;
+                   f64 ey  = q.y - p.y;
+                   f64 el  = sqrt(ex * ex + ey * ey);
                    f64 a;
                    f64 b;
 
@@ -356,8 +356,8 @@ _lineam_attingit (
             perge;
         }
         /* cella orbe positivo: intus a sinistra, ultra parvum */
-        a  = (ex * (l->a.y - p.y) - ey * (l->a.x - p.x)) / el - parvum;
-        b  = (ex * (l->b.y - p.y) - ey * (l->b.x - p.x)) / el - parvum;
+        a = (ex * (l->a.y - p.y) - ey * (l->a.x - p.x)) / el - parvum;
+        b = (ex * (l->b.y - p.y) - ey * (l->b.x - p.x)) / el - parvum;
         si (a <= 0.0 && b <= 0.0)
         {
             redde FALSUM;
@@ -377,10 +377,10 @@ _lineam_attingit (
     {
         redde FALSUM;
     }
-    t   = ((x - l->a.x) * dx + (y - l->a.y) * dy) / (dx * dx + dy * dy);
-    t   = t < t0 ? t0 : t > t1 ? t1 : t;
-    dx  = l->a.x + dx * t - x;
-    dy  = l->a.y + dy * t - y;
+    t = ((x - l->a.x) * dx + (y - l->a.y) * dy) / (dx * dx + dy * dy);
+    t = t < t0 ? t0 : t > t1 ? t1 : t;
+    dx = l->a.x + dx * t - x;
+    dy = l->a.y + dy * t - y;
     *distantia = dx * dx + dy * dy;
     redde VERUM;
 }
@@ -400,17 +400,17 @@ _ora_secare (
     per (gradus = ZEPHYRUM; gradus < SECTIONES_ORAE
         && cella->numerus >= III; gradus++)
     {
-        constans Linea* proxima = NIHIL;
-                   f64  minima  = 0.0;
-                   f64  radius  = _radius_quadratus(cella, x, y);
+        constans Linea* proxima  = NIHIL;
+                   f64  minima   = 0.0;
+                   f64  radius   = _radius_quadratus(cella, x, y);
                    i32  k;
 
         per (k = ZEPHYRUM; k < o->orae; k++)
         {
-            constans Linea* l  = &o->ora[k];
-                       f64  mx = (l->a.x + l->b.x) * 0.5 - x;
-                       f64  my = (l->a.y + l->b.y) * 0.5 - y;
-                       f64  r  = o->spatium / PARTES_SPATII;
+            constans Linea* l   = &o->ora[k];
+                       f64  mx  = (l->a.x + l->b.x) * 0.5 - x;
+                       f64  my  = (l->a.y + l->b.y) * 0.5 - y;
+                       f64  r   = o->spatium / PARTES_SPATII;
                        f64  d;
 
             /* linea longius quam angulus remotissimus: (a + b)^2 <=
@@ -436,7 +436,8 @@ _ora_secare (
             f64 nx = proxima->b.y - proxima->a.y;
             f64 ny = proxima->a.x - proxima->b.x;
 
-            _secare(cella, nx, ny, nx * proxima->a.x + ny * proxima->a.y,
+            _secare(cella, nx, ny, nx * proxima->a.x
+                + ny * proxima->a.y,
                 AREOLAE_EXTRA);
         }
     }
@@ -450,30 +451,30 @@ _centrum (
              AreolaePunctum* centrum,
                         f64* area)
 {
-    f64 summa = 0.0;
-    f64 sx    = 0.0;
-    f64 sy    = 0.0;
+    f64 summa  = 0.0;
+    f64 sx     = 0.0;
+    f64 sy     = 0.0;
     i32 k;
 
     per (k = I; k + I < n; k++)
     {
-        f64 ax = p[k].x - p[0].x;
-        f64 ay = p[k].y - p[0].y;
-        f64 bx = p[k + I].x - p[0].x;
-        f64 by = p[k + I].y - p[0].y;
-        f64 a  = ax * by - bx * ay;
+        f64 ax  = p[k].x - p[0].x;
+        f64 ay  = p[k].y - p[0].y;
+        f64 bx  = p[k + I].x - p[0].x;
+        f64 by  = p[k + I].y - p[0].y;
+        f64 a   = ax * by - bx * ay;
 
-        summa += a;
-        sx    += (ax + bx) * a;
-        sy    += (ay + by) * a;
+        summa  += a;
+        sx     += (ax + bx) * a;
+        sy     += (ay + by) * a;
     }
     *area = summa * 0.5;
     si (summa <= 0.0)
     {
         redde FALSUM;
     }
-    centrum->x  = p[0].x + sx / (3.0 * summa);
-    centrum->y  = p[0].y + sy / (3.0 * summa);
+    centrum->x = p[0].x + sx / (3.0 * summa);
+    centrum->y = p[0].y + sy / (3.0 * summa);
     redde VERUM;
 }
 
@@ -519,8 +520,8 @@ _fascias_facere (
     constans AreolaeForma* forma,
                      Opus* o)
 {
-    f64 altitudo = o->summum.y - o->imum.y;
-    i32 summa    = ZEPHYRUM;
+    f64 altitudo  = o->summum.y - o->imum.y;
+    i32 summa     = ZEPHYRUM;
     i32 k;
     i32 f;
 
@@ -542,11 +543,12 @@ _fascias_facere (
     /* fines, deinde retro implentur donec initia fiant */
     per (f = ZEPHYRUM; f < FASCIAE; f++)
     {
-        summa         += o->fasciae[f];
+        summa          += o->fasciae[f];
         o->fasciae[f]  = summa;
     }
     o->fasciae[FASCIAE]  = summa;
-    o->in_fasciis        = (Linea*)piscina_allocare_ordinatum(o->piscina,
+    o->in_fasciis        =
+        (Linea*)piscina_allocare_ordinatum(o->piscina,
         (summa + I) * magnitudo(Linea), VIII);
     si (!o->in_fasciis)
     {
@@ -583,9 +585,9 @@ interior f64
 _area_aestimata (
     constans Opus* o)
 {
-    f64 dx    = (o->summum.x - o->imum.x) / (f64)CRATIS;
-    f64 dy    = (o->summum.y - o->imum.y) / (f64)CRATIS;
-    i32 intus = ZEPHYRUM;
+    f64 dx     = (o->summum.x - o->imum.x) / (f64)CRATIS;
+    f64 dy     = (o->summum.y - o->imum.y) / (f64)CRATIS;
+    i32 intus  = ZEPHYRUM;
     i32 x;
     i32 y;
 
@@ -607,9 +609,9 @@ _oram_facere (
     constans AreolaeForma* forma,
                      Opus* o)
 {
-    f64 pars   = o->spatium / PARTES_SPATII;
-    f64 parvum = o->spatium * 1.0e-4;
-    i32 capax  = ZEPHYRUM;
+    f64 pars    = o->spatium / PARTES_SPATII;
+    f64 parvum  = o->spatium * 1.0e-4;
+    i32 capax   = ZEPHYRUM;
     i32 k;
 
     per (k = ZEPHYRUM; k < forma->numerus; k++)
@@ -628,11 +630,11 @@ _oram_facere (
     }
     per (k = ZEPHYRUM; k < forma->numerus; k++)
     {
-        constans Linea* l     = &forma->lineae[k];
-                   f64  dx    = l->b.x - l->a.x;
-                   f64  dy    = l->b.y - l->a.y;
-                   f64  longa = sqrt(dx * dx + dy * dy);
-                   i32  n     = (i32)(longa / pars) + I;
+        constans Linea* l      = &forma->lineae[k];
+                   f64  dx     = l->b.x - l->a.x;
+                   f64  dy     = l->b.y - l->a.y;
+                   f64  longa  = sqrt(dx * dx + dy * dy);
+                   i32  n      = (i32)(longa / pars) + I;
                    i32  j;
 
         per (j = ZEPHYRUM; j < n; j++)
@@ -648,10 +650,10 @@ _oram_facere (
             {
                 Linea* e = &o->ora[o->orae++];
 
-                e->a.x  = l->a.x + dx * (f64)j / (f64)n;
-                e->a.y  = l->a.y + dy * (f64)j / (f64)n;
-                e->b.x  = l->a.x + dx * (f64)(j + I) / (f64)n;
-                e->b.y  = l->a.y + dy * (f64)(j + I) / (f64)n;
+                e->a.x = l->a.x + dx * (f64)j / (f64)n;
+                e->a.y = l->a.y + dy * (f64)j / (f64)n;
+                e->b.x = l->a.x + dx * (f64)(j + I) / (f64)n;
+                e->b.y = l->a.y + dy * (f64)(j + I) / (f64)n;
             }
         }
     }
@@ -661,15 +663,15 @@ _oram_facere (
 interior b32
 _punctum_sortiri (
       constans Opus* o,
-              Sors* sors,
-    AreolaePunctum* p)
+               Sors* sors,
+     AreolaePunctum* p)
 {
     i32 k;
 
     per (k = ZEPHYRUM; k < TENTAMINA * TENTAMINA; k++)
     {
-        p->x  = o->imum.x + (o->summum.x - o->imum.x) * sors_f64(sors);
-        p->y  = o->imum.y + (o->summum.y - o->imum.y) * sors_f64(sors);
+        p->x = o->imum.x + (o->summum.x - o->imum.x) * sors_f64(sors);
+        p->y = o->imum.y + (o->summum.y - o->imum.y) * sors_f64(sors);
         si (_intra(o, p->x, p->y))
         {
             redde VERUM;
@@ -693,10 +695,10 @@ _spargere (
     /* gravia prima: spatium suum capiunt dum locus vacat */
     per (k = ZEPHYRUM; k < mores->numerus; k++)
     {
-        Sedes  optima;
-          f64  optimum = 0.0;
-          b32  inventa = FALSUM;
-          i32  c;
+        Sedes optima;
+          f64 optimum = 0.0;
+          b32 inventa = FALSUM;
+          i32 c;
 
         memset(&optima, ZEPHYRUM, magnitudo(optima));
         per (c = ZEPHYRUM; c < mores->candidata || c == ZEPHYRUM; c++)
@@ -720,13 +722,13 @@ _spargere (
             }
             si (!inventa || minimum > optimum)
             {
-                inventa        = VERUM;
-                optimum        = minimum;
-                optima.locus   = p;
+                inventa       = VERUM;
+                optimum       = minimum;
+                optima.locus  = p;
             }
         }
-        optima.gravis  = k < graves;
-        optima.pondus  = optima.gravis ? amplius * amplius : 0.0;
+        optima.gravis = k < graves;
+        optima.pondus = optima.gravis ? amplius * amplius : 0.0;
         o->sedes[o->numerus++] = optima;
     }
     redde VERUM;
@@ -739,8 +741,8 @@ _puncta_laxare (
 {
     AreolaePunctum* nova = (AreolaePunctum*)piscina_allocare_ordinatum(
         o->piscina, o->numerus * magnitudo(AreolaePunctum), VIII);
-             Cella  cella;
-               i32  k;
+             Cella cella;
+               i32 k;
 
     si (!nova)
     {
@@ -833,11 +835,11 @@ _crudos_facere (
      Opus* o,
     Crudi* c)
 {
-     Cella  cella;
-    Cella** omnes;
-       i32  summa = ZEPHYRUM;
-       i32  k;
-       i32  j;
+     Cella   cella;
+     Cella** omnes;
+       i32   summa = ZEPHYRUM;
+       i32   k;
+       i32   j;
 
     omnes      = (Cella**)piscina_allocare_ordinatum(o->piscina,
         o->numerus * magnitudo(Cella*), VIII);
@@ -850,7 +852,8 @@ _crudos_facere (
     per (k = ZEPHYRUM; k < o->numerus; k++)
     {
         _cellam_dividere(o, k, &cella);
-        _ora_secare(o, o->sedes[k].locus.x, o->sedes[k].locus.y, &cella);
+        _ora_secare(o, o->sedes[k].locus.x, o->sedes[k].locus.y,
+            &cella);
         cella.numerus  = cella.numerus < III ? ZEPHYRUM : cella.numerus;
         omnes[k]       = (Cella*)piscina_allocare_ordinatum(o->piscina,
             magnitudo(Cella), VIII);
@@ -860,7 +863,7 @@ _crudos_facere (
         }
         *omnes[k]     = cella;
         c->primus[k]  = summa;
-        summa        += cella.numerus;
+        summa         += cella.numerus;
     }
     c->primus[o->numerus]  = summa;
     c->numerus             = summa;
@@ -931,8 +934,8 @@ _latera_iungere (
             }
             si (!inventum)
             {
-                c->in_ora[_radicem(c, q)]                       = VERUM;
-                c->in_ora[_radicem(c, _sequentem(c, k, q))]     = VERUM;
+                c->in_ora[_radicem(c, q)]                    = VERUM;
+                c->in_ora[_radicem(c, _sequentem(c, k, q))]  = VERUM;
             }
         }
     }
@@ -951,10 +954,10 @@ _brevia_contrahere (
     {
         per (q = c->primus[k]; q < c->primus[k + I]; q++)
         {
-            i32 a  = _radicem(c, q);
-            i32 b  = _radicem(c, _sequentem(c, k, q));
-            f64 dx = c->loci[a].x - c->loci[b].x;
-            f64 dy = c->loci[a].y - c->loci[b].y;
+            i32 a   = _radicem(c, q);
+            i32 b   = _radicem(c, _sequentem(c, k, q));
+            f64 dx  = c->loci[a].x - c->loci[b].x;
+            f64 dy  = c->loci[a].y - c->loci[b].y;
 
             si (a != b && dx * dx + dy * dy < minimus * minimus)
             {
@@ -972,9 +975,9 @@ _ambitus_scribere (
 {
     s32* novi = (s32*)piscina_allocare_ordinatum(o->piscina,
         (c->numerus + I) * magnitudo(s32), VIII);
-    i32  scripti = ZEPHYRUM;
-    i32  k;
-    i32  q;
+    i32 scripti = ZEPHYRUM;
+    i32 k;
+    i32 q;
 
     rete->areolae  = (Areola*)piscina_allocare_ordinatum(o->piscina,
         (o->numerus + I) * magnitudo(Areola), VIII);
@@ -1004,13 +1007,13 @@ _ambitus_scribere (
         {
             i32 r = _radicem(c, q);
 
-            si (a->angulorum == ZEPHYRUM
+            si (   a->angulorum                              == ZEPHYRUM
                 || rete->ambitus[scripti + a->angulorum - I] != r)
             {
                 rete->ambitus[scripti + a->angulorum++] = r;
             }
         }
-        dum (a->angulorum > I && rete->ambitus[scripti]
+        dum (   a->angulorum > I && rete->ambitus[scripti]
             == rete->ambitus[scripti + a->angulorum - I])
         {
             a->angulorum--;
@@ -1034,8 +1037,8 @@ _ambitus_scribere (
             si (novi[r] < ZEPHYRUM)
             {
                 novi[r] = (s32)rete->angulorum;
-                rete->anguli[rete->angulorum].locus   = c->loci[r];
-                rete->anguli[rete->angulorum].in_ora  = c->in_ora[r];
+                rete->anguli[rete->angulorum].locus = c->loci[r];
+                rete->anguli[rete->angulorum].in_ora = c->in_ora[r];
                 rete->angulorum++;
             }
             rete->ambitus[scripti + j] = (i32)novi[r];
@@ -1053,14 +1056,14 @@ _limites_scribere (
     Piscina* piscina,
     Areolae* rete)
 {
-    i32  summa = rete->areolae[rete->numerus - I].primus
+    i32 summa = rete->areolae[rete->numerus - I].primus
         + rete->areolae[rete->numerus - I].angulorum;
     s32* caput = (s32*)piscina_allocare_ordinatum(piscina,
         rete->angulorum * magnitudo(s32), VIII);
     s32* catena = (s32*)piscina_allocare_ordinatum(piscina, summa
         * magnitudo(s32), VIII);
-    i32  k;
-    i32  j;
+    i32 k;
+    i32 j;
 
     rete->limites = (AreolaeLimes*)piscina_allocare_ordinatum(piscina,
         summa * magnitudo(AreolaeLimes), VIII);
@@ -1084,7 +1087,7 @@ _limites_scribere (
             i32 minor  = p < q ? p : q;
             s32 l      = caput[minor];
 
-            dum (l >= ZEPHYRUM && !(rete->limites[l].a == q
+            dum (   l >= ZEPHYRUM && !(rete->limites[l].a == q
                 && rete->limites[l].b == p
                 && rete->limites[l].dextra == AREOLAE_EXTRA))
             {
@@ -1095,11 +1098,11 @@ _limites_scribere (
                 rete->limites[l].dextra = (s32)k;
                 perge;
             }
-            rete->limites[rete->limitum].a         = p;
-            rete->limites[rete->limitum].b         = q;
-            rete->limites[rete->limitum].sinistra  = (s32)k;
-            rete->limites[rete->limitum].dextra    = AREOLAE_EXTRA;
-            catena[rete->limitum]                  = caput[minor];
+            rete->limites[rete->limitum].a = p;
+            rete->limites[rete->limitum].b = q;
+            rete->limites[rete->limitum].sinistra = (s32)k;
+            rete->limites[rete->limitum].dextra = AREOLAE_EXTRA;
+            catena[rete->limitum] = caput[minor];
             caput[minor] = (s32)rete->limitum++;
         }
     }
@@ -1120,11 +1123,11 @@ _limites_scribere (
 interior f64
 _apertura (
     constans Areolae* rete,
-    constans Areola* a)
+     constans Areola* a)
 {
-    f64 minima = 1.0e300;
-    f64 cx     = 0.0;
-    f64 cy     = 0.0;
+    f64 minima  = 1.0e300;
+    f64 cx      = 0.0;
+    f64 cy      = 0.0;
     i32 j;
 
     per (j = ZEPHYRUM; j < a->angulorum; j++)
@@ -1159,13 +1162,13 @@ _angulos_laxare (
      Areolae* rete,
          i32  gradus)
 {
-     Opus anguli = *o;
-    Cella cella;
-      i32 g;
-      i32 k;
-      i32 j;
-     i32* tangunt;     /* per angulum: areolae, initia */
-     i32* index;
+     Opus  anguli = *o;
+    Cella  cella;
+      i32  g;
+      i32  k;
+      i32  j;
+      i32* tangunt;     /* per angulum: areolae, initia */
+      i32* index;
 
     anguli.numerus  = rete->angulorum;
     anguli.sedes    = (Sedes*)piscina_allocare_ordinatum(o->piscina,
@@ -1210,15 +1213,15 @@ _angulos_laxare (
             AreolaePunctum prior = rete->anguli[k].locus;
             AreolaePunctum medium;
                        f64 area;
-                       f64 ante  = 1.0e300;
-                       f64 post  = 1.0e300;
+                       f64 ante = 1.0e300;
+                       f64 post = 1.0e300;
 
             si (rete->anguli[k].in_ora)
             {
                 perge;
             }
             _cellam_dividere(&anguli, k, &cella);
-            si (cella.numerus < III || !_centrum(cella.puncta,
+            si (   cella.numerus < III || !_centrum(cella.puncta,
                 cella.numerus, &medium, &area))
             {
                 perge;
@@ -1229,8 +1232,8 @@ _angulos_laxare (
 
                 ante = a < ante ? a : ante;
             }
-            rete->anguli[k].locus.x  = (prior.x + medium.x) * 0.5;
-            rete->anguli[k].locus.y  = (prior.y + medium.y) * 0.5;
+            rete->anguli[k].locus.x = (prior.x + medium.x) * 0.5;
+            rete->anguli[k].locus.y = (prior.y + medium.y) * 0.5;
             per (j = tangunt[k]; j < tangunt[k + I]; j++)
             {
                 f64 a = _apertura(rete, &rete->areolae[index[j]]);
@@ -1255,9 +1258,9 @@ _areas_computare (
 
     per (k = ZEPHYRUM; k < rete->numerus; k++)
     {
-               Areola* a = &rete->areolae[k];
-        AreolaePunctum p[ANGULI_MAXIMI];
-                   i32 j;
+                Areola* a = &rete->areolae[k];
+        AreolaePunctum  p[ANGULI_MAXIMI];
+                   i32  j;
 
         per (j = ZEPHYRUM; j < a->angulorum; j++)
         {
@@ -1292,7 +1295,7 @@ areolae_facere (
         f64  area;
         i32  k;
 
-    si (!forma || !mores || forma->numerus == ZEPHYRUM
+    si (   !forma || !mores || forma->numerus == ZEPHYRUM
         || mores->numerus == ZEPHYRUM)
     {
         redde NIHIL;

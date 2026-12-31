@@ -124,8 +124,8 @@ ambulator_chartam_claudere (
     }
     charta_vivae_numeri(a->viva, &n);
     imprimere("ambulator: charta insulae: %s, silvae %u, tesserae"
-        " pictae %u, debitae %u, fractae %u; filum ludi: quadra %u, medium"
-        " %.4f ms, maximum %.3f ms, supra 0.5 ms %u\n",
+        " pictae %u, debitae %u, fractae %u; filum ludi: quadra %u,"
+        " medium %.4f ms, maximum %.3f ms, supra 0.5 ms %u\n",
         n.parata ? "parata" : "nondum parata",
         (insignatus integer)n.silvarum,
         (insignatus integer)n.tesserarum,

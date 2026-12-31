@@ -28,3 +28,20 @@
 - Default: on where a person plays, off in hidden, timed or fixed step runs
   (`-mappa 1` asks for it). Without workers the 12 s of ground reading would
   stand on the game thread.
+
+## 2026-12-31 — found by looking at the running game
+
+- **Blank pieces.** Only pieces whose explored squares had *changed* were
+  owed, so paper without any known land was never drawn and stayed flat.
+  A new stratum now owes every piece (`_omnes_debere`).
+- **Slow filling.** A piece waited for the forests of its nine neighbours,
+  also where nobody has been. `charta_tessera_silvosa` says when a forest
+  can matter (trees are only drawn on SEEN land); otherwise the slot stays
+  NIHIL and the picture is the same. The whole sheet comes before the
+  closer drawing.
+- **Lost at a restart.** The save is opened before the terrain, so the
+  first `_chartam_reddere` had no island key and did nothing; and the save
+  is closed after the map is destroyed. Now the record is read again once
+  the island is known, and kept in `prima` when the drawing goes away.
+- The vine border (`pampinus_ora`) is made once per consilium with the
+  sheet's seed, so every gradus has the same plant.

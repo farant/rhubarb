@@ -86,9 +86,10 @@ _apertam_ducere (
                              f32  x,
                              f32  y)
 {
-             f32  p[PUNCTA_MAXIMA * II];
-    ChartaStilus  s = charta_stilus(CHARTA_FUSCUM, mores->stilus * 0.8f);
-             i32  k;
+             f32 p[PUNCTA_MAXIMA * II];
+    ChartaStilus s = charta_stilus(CHARTA_FUSCUM,
+        mores->stilus * 0.8f);
+             i32 k;
 
     si (l->numerus < II || l->numerus > PUNCTA_MAXIMA)
     {
@@ -140,13 +141,14 @@ _caulem_ducere (
             f32 r = (f32)(l->prima + (l->ultima - l->prima) * (f64)q
                 / (f64)(n - I)) * mores->scala * 0.5f;
 
-            _punctum(l, q > ZEPHYRUM ? q - I : q, mores->scala, x, y, a);
+            _punctum(l, q > ZEPHYRUM ? q - I : q, mores->scala, x, y,
+                a);
             _punctum(l, q + I < n ? q + I : q, mores->scala, x, y, b);
             _punctum(l, q, mores->scala, x, y, h);
-            dx     = b[ZEPHYRUM] - a[ZEPHYRUM];
-            dy     = b[I] - a[I];
-            longa  = (f32)sqrt((f64)(dx * dx + dy * dy));
-            longa  = longa > 0.0f ? r / longa : 0.0f;
+            dx                    = b[ZEPHYRUM] - a[ZEPHYRUM];
+            dy                    = b[I] - a[I];
+            longa                 = (f32)sqrt((f64)(dx * dx + dy * dy));
+            longa                 = longa > 0.0f ? r / longa : 0.0f;
             sinistra[k * II]      = h[ZEPHYRUM] - dy * longa;
             sinistra[k * II + I]  = h[I] + dx * longa;
             dextra[k * II]        = h[ZEPHYRUM] + dy * longa;
@@ -155,24 +157,25 @@ _caulem_ducere (
             {
                 f32 quadra[VIII];
 
-                quadra[0]  = ante[0];
-                quadra[1]  = ante[1];
-                quadra[2]  = sinistra[k * II];
-                quadra[3]  = sinistra[k * II + I];
-                quadra[4]  = dextra[k * II];
-                quadra[5]  = dextra[k * II + I];
-                quadra[6]  = ante[2];
-                quadra[7]  = ante[3];
+                quadra[0] = ante[0];
+                quadra[1] = ante[1];
+                quadra[2] = sinistra[k * II];
+                quadra[3] = sinistra[k * II + I];
+                quadra[4] = dextra[k * II];
+                quadra[5] = dextra[k * II + I];
+                quadra[6] = ante[2];
+                quadra[7] = ante[3];
                 charta_tegere(c, quadra, IV);
             }
-            ante[0]  = sinistra[k * II];
-            ante[1]  = sinistra[k * II + I];
-            ante[2]  = dextra[k * II];
-            ante[3]  = dextra[k * II + I];
+            ante[0] = sinistra[k * II];
+            ante[1] = sinistra[k * II + I];
+            ante[2] = dextra[k * II];
+            ante[3] = dextra[k * II + I];
         }
         si (!corpus)
         {
-            ChartaStilus s = charta_stilus(CHARTA_FUSCUM, mores->stilus);
+            ChartaStilus s = charta_stilus(CHARTA_FUSCUM,
+                mores->stilus);
 
             _stilum_aequare(&s, 0.35f);
             charta_ducere(c, &s, sinistra, (s32)m);
@@ -191,9 +194,9 @@ _clausam_ducere (
                              f32  x,
                              f32  y)
 {
-             f32  p[PUNCTA_MAXIMA * II + II];
-    ChartaStilus  s = charta_stilus(CHARTA_FUSCUM, mores->stilus);
-             i32  k;
+             f32 p[PUNCTA_MAXIMA * II + II];
+    ChartaStilus s = charta_stilus(CHARTA_FUSCUM, mores->stilus);
+             i32 k;
 
     si (l->numerus < III || l->numerus > PUNCTA_MAXIMA)
     {
@@ -244,7 +247,7 @@ pampinum_in_charta_ducere (
      * vacuantur, ut commissurae apertae maneant */
     per (k = ZEPHYRUM; k < p->numerus; k++)
     {
-        si (p->lineae[k].genus == PAMPINUS_CAULIS
+        si (   p->lineae[k].genus == PAMPINUS_CAULIS
             && !_extra_fenestram(c, &p->lineae[k], mores, x, y))
         {
             _caulem_ducere(c, &p->lineae[k], mores, x, y, FALSUM);
@@ -252,7 +255,7 @@ pampinum_in_charta_ducere (
     }
     per (k = ZEPHYRUM; k < p->numerus; k++)
     {
-        si (p->lineae[k].genus == PAMPINUS_CAULIS
+        si (   p->lineae[k].genus == PAMPINUS_CAULIS
             && !_extra_fenestram(c, &p->lineae[k], mores, x, y))
         {
             PampinusLinea l = p->lineae[k];
@@ -266,7 +269,7 @@ pampinum_in_charta_ducere (
     {
         constans PampinusLinea* l = &p->lineae[k];
 
-        si (l->genus != PAMPINUS_CAULIS
+        si (   l->genus != PAMPINUS_CAULIS
             && _extra_fenestram(c, l, mores, x, y))
         {
             perge;
@@ -311,8 +314,10 @@ pampinus_oram_ducere (
     f32 extra = (f32)ora->extra;
 
     pampinum_in_charta_ducere(c, p, mores, 0.0f, 0.0f);
-    _regulam(c, mores->stilus * 5.0f / 2.4f, (extra - 8.0f) * mores->scala,
+    _regulam(c, mores->stilus * 5.0f / 2.4f, (extra
+        - 8.0f) * mores->scala,
         latus);
-    _regulam(c, mores->stilus * 2.0f / 2.4f, (extra - 18.0f) * mores->scala,
+    _regulam(c, mores->stilus * 2.0f / 2.4f, (extra
+        - 18.0f) * mores->scala,
         latus);
 }

@@ -98,7 +98,7 @@ nomen structura {
                i32  limitum;
                i32* ambitus; /* indices angulorum, areola post areolam,
                               * omnes orbe eodem */
-               f64  spatium; /* radix areae mediae */
+               f64 spatium; /* radix areae mediae */
 } Areolae;
 
 /* NIHIL si memoria deest */

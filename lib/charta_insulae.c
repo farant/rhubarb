@@ -89,8 +89,8 @@ structura ChartaTabula {
    constans OrbisTerrenum* orbis;
                       s32  semen;
                       i32  semen_chartae;
-    PampinusOraMores  limbus;       /* vites extra quadrum */
-            Pampinus* pampinus;     /* NIHIL: limbus nullus */
+         PampinusOraMores  limbus;       /* vites extra quadrum */
+                 Pampinus* pampinus;     /* NIHIL: limbus nullus */
                       s32  latus_insulae;
     /* prospectus */
                       f32 x0;          /* unitates anguli */
@@ -2522,9 +2522,9 @@ interior vacuum
 _marginem_ducere (
     Tabula* t)
 {
-    f32 n    = (f32)t->pixela;
-    f32 ora  = (f32)CHARTA_ORA * t->gradus;
-    s32 g;
+                    f32 n    = (f32)t->pixela;
+                    f32 ora  = (f32)CHARTA_ORA * t->gradus;
+                    s32 g;
     PampinusChartaMores m = pampinus_chartae_mores();
 
     per (g = ZEPHYRUM; g < III; g++)

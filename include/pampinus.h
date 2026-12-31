@@ -41,13 +41,13 @@ nomen enumeratio {
 } PampinusGenus;
 
 nomen structura {
-    PampinusGenus genus;
-              b32 clausa;    /* finis ad initium redit */
-              f64 prima;     /* crassitudo in initio ... */
-              f64 ultima;    /* ... et in fine */
-             f64* puncta;    /* x, y alterna */
-              i32 numerus;
-              s32 areola;    /* cuius res sit; caulis: AREOLAE_EXTRA */
+    PampinusGenus  genus;
+              b32  clausa;    /* finis ad initium redit */
+              f64  prima;     /* crassitudo in initio ... */
+              f64  ultima;    /* ... et in fine */
+              f64* puncta;    /* x, y alterna */
+              i32  numerus;
+              s32  areola;    /* cuius res sit; caulis: AREOLAE_EXTRA */
 } PampinusLinea;
 
 nomen structura {
