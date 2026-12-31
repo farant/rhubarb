@@ -16,6 +16,7 @@
 /* locus: unitates; persona II alta est */
 #define FOCI_DISTANTIA    1.75f
 #define FOCI_RADIUS       0.6f
+#define FOCI_AREA         0.7f      /* sine herba */
 #define FOCI_GRADUS       0.35f     /* quantum supra aut infra pedes */
 #define PARTES_FOCI       VIII
 #define OCULI_LONGE       5.4f /* a medio inter focum et personam*/
@@ -587,4 +588,17 @@ ambulator_pernoctem_pingere (
     _quaestionem_pingere(a);
     (vacuum)pictrix_tabulam_pingere(pictrix, a->tabula, VERUM);
     piscina_reficere(a->piscina, nota);
+}
+
+vacuum
+ambulator_pernoctis_lucem (
+     constans AmbulatorPernox* a,
+             StatuaPictrixLux* lux)
+{
+    si (ambulator_pernox_sedet(a))
+    {
+        lux->puteus[ZEPHYRUM]  = a->foci_locus.x;
+        lux->puteus[I]         = a->foci_locus.z;
+        lux->puteus[II]        = FOCI_AREA;
+    }
 }

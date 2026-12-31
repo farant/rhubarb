@@ -734,6 +734,7 @@ Models written as text: shapes, creatures with joints, and their motions.
 | `sonus_brevis` | Plays one short sound: a jump, a coin, a landing. | `sonus_brevis_sonare(&s, &nummus, 1.0f, 0.0f)` |
 | `sonus_musicus` | Plays a piece of music from the song book while the game runs, in a loop, and fades when the place changes. | `sonus_musicus_petere(&m, "fodina")` |
 | `sonus_perpetuus` | A sound that lasts as long as something happens, such as wheels on a rail. | `sonus_perpetuus_ponere(&p, 0.5f, 0.0f)` |
+| `sonus_ignis` | A burning fire you can hear: a low murmur without end and wood that crackles at random. Falls silent by itself when the game stops asking for it. | `sonus_ignis_ponere(&ignis, 0.8f, 0.0f)` |
 
 ### `sonus_terrae`
 

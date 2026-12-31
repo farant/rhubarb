@@ -449,6 +449,7 @@
 #include "ambulator_pugna.h"
 #include "ambulator_pugna_pictura.h"
 #include "ambulator_pugna_sonus.h"
+#include "sonus_ignis.h"
 #include "ambulator_rota.h"
 #include "ambulator_sedes.h"
 #include "gigas_pictura.h"
@@ -991,6 +992,7 @@ nomen structura {
                        b32  adductus_bulla;
                        b32  adductus_clavis;
       AmbulatorPugnaSonus  pugnae_soni;
+               SonusIgnis  ignis_sonus;     /* focus castrorum */
                       b32  pugnae_sonant;
              GigasPictura* gigantis_pictura;
                GigasSonus  gigantis_soni;
@@ -3262,6 +3264,8 @@ _sonum_parare (
     sonus_terrae_initiare(&cursus->sonus_terrae, regio);
     (vacuum)sonus_ambiens_initiare(&cursus->sonus, &forma,
         cursus->piscina);
+    (vacuum)sonus_ignis_parare(&cursus->ignis_sonus, &cursus->sonus,
+        forma.semen);
     (vacuum)sonus_ambiens_aperire(&cursus->sonus);
 }
 
@@ -3310,6 +3314,7 @@ _sonum_curare (
                              i32  n;
                              i32  k;
 
+    sonus_ignis_curare(&cursus->ignis_sonus, ms);
     si (   !sonus_ambiens_curare(&cursus->sonus, cursus->tempus_anni,
                cursus->hora, ms, _sonum_locum_legere, cursus)
         || cursus->in_hypogeo)
@@ -8372,6 +8377,7 @@ _scaenam_pingere (
         ambulator_stelae_oculum_ponere(&cursus->stelae, &scaena.oculus,
             latitudo, altitudo);
         ambulator_stelae_lucem_ponere(&cursus->stelae, &lux);
+        ambulator_pernoctis_lucem(&cursus->pernox, &lux);
         si (statua_locatae_scaenam_pingere(cursus->pro.index,
             cursus->pro.sp, &scaena.oculus, x, y, latitudo, altitudo,
             &lux,
@@ -10343,6 +10349,8 @@ _pernoctem_curare (
         si (ambulator_pernox_sedet(v))
         {
             cursus->hora = v->pernox.hora;     /* soni noctis */
+            sonus_ignis_ponere(&cursus->ignis_sonus,
+                1.0f - v->pernox.velum, 0.0f);
         }
         _mundum_stantem_curare(cursus, ms);
         cursus->hora = hora;

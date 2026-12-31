@@ -34,6 +34,7 @@
 #include "piscina.h"
 #include "statua.h"
 #include "statua_locatae.h"
+#include "statua_pictrix.h"
 #include "statua_pictura.h"
 #include "tabula_pixelorum.h"
 #include "pernox.h"
@@ -133,6 +134,12 @@ vacuum
 ambulator_pernoctis_oculum (
      constans AmbulatorPernox* a,
                  StatuaOculus* oculus);
+
+/* herbam et flores ex foco excidere; persona ad focum non est: nihil */
+vacuum
+ambulator_pernoctis_lucem (
+     constans AmbulatorPernox* a,
+             StatuaPictrixLux* lux);
 
 /* quaestio sola; velum (a.pernox.velum) vocans suo pingit, quia
  * tabula parva schirmum totum non semper tegit */
