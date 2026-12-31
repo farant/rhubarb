@@ -2040,10 +2040,12 @@ _statum_scribere (
                 ? "The troll falls!" : "The golem falls!")
             : cursus->in_furto ? "Away with the loot!"
             : "Room cleared!");
-        harena_scriptura_linea(s, LXV, VERUM, albus,
-            cursus->in_insidiis ? "Strike for the next round"
-            : cursus->in_furto ? "Strike for the next level"
-            : "Strike to play again");
+        si (!cursus->in_furto)
+        {
+            harena_scriptura_linea(s, LXV, VERUM, albus,
+                cursus->in_insidiis ? "Strike for the next round"
+                : "Strike to play again");
+        }
         si (cursus->in_insidiis)
         {
             sprintf(textus, "Longest chain so far: %u",
@@ -2978,7 +2980,13 @@ _gradum_agere (
             cursus->victoriae++;
         }
         cursus->finis_gradus++;
-        si (   !cursus->acta_dantur && !cursus->automaton
+        si (   cursus->in_furto && !cursus->acta_dantur
+            && cursus->finis_gradus > II * FINIS_GRADUS)
+        {
+            _incipere(cursus);          /* transitus ipse ducit */
+        }
+        alioquin si (   !cursus->in_furto && !cursus->acta_dantur
+            && !cursus->automaton
             && cursus->finis_gradus > FINIS_GRADUS
             && ((voluntates[ZEPHYRUM].ictus
             && !cursus->prior.athletae[ZEPHYRUM].prior_ictus)

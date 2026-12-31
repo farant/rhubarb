@@ -857,8 +857,8 @@ _visum_locare (
 constans PugnaCreatura* c,
                    b32  iratus)
 {
-    f32 semis  = (f32)acos((f64)FURTI_VISUS_ANGULUS);
-    f32 medius       = (f32)atan2((f64)c->ante_x, (f64)c->ante_z);
+    f32 semis   = (f32)acos((f64)FURTI_VISUS_ANGULUS);
+    f32 medius  = (f32)atan2((f64)c->ante_x, (f64)c->ante_z);
     i32 k;
 
     per (k = ZEPHYRUM; k < RADII; k++)
