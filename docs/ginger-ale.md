@@ -1026,6 +1026,15 @@ Ruined castles.
 | `castella_terra` | Sets a castle into generated ground. | `castella_terra_ponere(piscina, &praecepta, &regio, x, z)` |
 | `genitor_turris` | A generator for a single ruined tower. | `genitor_turris()` |
 
+### `apparatus`
+
+What stands around lived-in places and why: firewood by a door with a hearth, washing on the sunny side, a bench in the evening shade. The rules know no town and no shapes; a style draws the answers.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `apparatus` | The rules: from walls, doors, lanes and sun to placements with a reason. | `apparatus_struere(piscina, &locus)` |
+| `apparatus_italicus` | The Italian style: pots, benches, woodpiles, washing, ivy, capers, cypresses. | `apparatus_italicum_instituere(pictura, &datum, &stilus)` |
+
 ### `oppidum`
 
 A small Italian hill town on a steep slope: a watchtower on top, rows of houses between lanes, and a closed row at the foot that is the town wall. Tuff walls, patches of old plaster, tiled roofs, stone lanes. Walk it with `bin/ambulator -oppidum 1`.
@@ -1040,6 +1049,8 @@ A small Italian hill town on a steep slope: a watchtower on top, rows of houses 
 | `oppidum_munia` | Puts the well and the bakery (`munia`) into the town: which house fronts are fit, what must stay free, and where people stand to work. | `oppidum_munia_struere(piscina, oppidum, rete, oppidum_munia_formae())` |
 | `oppidum_munia_statua` | How those places look in this town: stone well, trough, brick oven, firewood, sacks, counter with awning and sign. In the walker: `-munia 1`. | `oppidum_munia_statuas_struere(piscina, munia, &materia, &rupes, &fixae, &vivae)` |
 | `oppidum_rete` | The walkways as a network: points, ways, doors and places to stand, for the people who live there. | `oppidum_rete_struere(piscina, oppidum)` |
+| `oppidum_apparatus` | Describes the town as a plain place (walls, doors, lanes, sun) and asks the household rules (`apparatus`) what stands where. | `oppidum_apparatum_struere(piscina, oppidum, rete, NIHIL)` |
+| `oppidum_facies` | Where a house front has windows, so that walls, props and works agree. | `oppidum_fenestras_legere(oppidum, aedificium, superior, &facies)` |
 | `oppidum_statua` | Builds the shapes, and a simpler set to walk on. | `oppidum_statuas_struere(piscina, oppidum, &materia, &rupes, gradus, partes)` |
 | `tools/oppidum` | The program: draws the plan from above and checks many seeds. | `bin/oppidum pingere -o plan.png -semen 1` |
 

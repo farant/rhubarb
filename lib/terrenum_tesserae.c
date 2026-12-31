@@ -2559,8 +2559,8 @@ _fenestram_curare (
             }
         }
     }
-    t->fenestra_vetus = FALSUM;
-    t->solum.tegmina  = NIHIL;
+    t->fenestra_vetus  = FALSUM;
+    t->solum.tegmina   = NIHIL;
     si (t->mores.operum > ZEPHYRUM)
     {
         memoriae_index c;

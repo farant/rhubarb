@@ -128,7 +128,7 @@ ambulator_pedes_aptare (
                       s64  ms,
              StatuaLocata* l)
 {
-    MundusSolum sentitum;
+    MundusSolum sensum;
             s64 mora;
             b32 in_solo;
 
@@ -158,11 +158,11 @@ ambulator_pedes_aptare (
             || corpus->status == MUNDUS_STATUS_CADIT)
         && (!corpus->in_aere || (!p->saltavit
             && corpus->tempus_aeris < GRADUS_CADENS));
-    sentitum = mundus_solum_corporis(solum, corpus->y, TEGMEN_SUPRA);
+    sensum = mundus_solum_corporis(solum, corpus->y, TEGMEN_SUPRA);
     memcpy(p->matrices, l->matrices, (memoriae_index)l->statua->nodorum
         * magnitudo(StereometriaMatrix));
     si (!pedes_aptare(&p->pedes, &p->sceletus, p->matrices, &l->locatio,
-        _solum_legere, &sentitum, in_solo, (f32)mora / 1000.0f))
+        _solum_legere, &sensum, in_solo, (f32)mora / 1000.0f))
     {
         redde FALSUM;
     }

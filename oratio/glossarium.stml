@@ -2798,4 +2798,32 @@
   <vocabulum lemma="dya" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: coordinata aut differentia puncti per axem; atramentum.c, lapis_facies.c, hortus.c 2026-12-30"/>
   <vocabulum lemma="dyb" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: coordinata aut differentia puncti per axem; atramentum.c, lapis_facies.c, hortus.c 2026-12-30"/>
   <vocabulum lemma="dyc" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: coordinata aut differentia puncti per axem; atramentum.c, lapis_facies.c, hortus.c 2026-12-30"/>
+  <vocabulum lemma="subgrunda" lingua="latina" classis="substantivum" nota="pars tecti extra parietem prominens (Varro); oppidum_apparatus.c 2026-12-30">
+    <forma textus="subgrunda" casus="nominativus" numerus="singularis" genus="femininum"/>
+  </vocabulum>
+  <vocabulum lemma="sarcinatrix" lingua="latina" classis="substantivum" nota="mulier vestes sarciens (Plaut.); incola.h 2026-12-31">
+    <forma textus="sarcinatrix"/>
+    <forma textus="sarcinatricis"/>
+  </vocabulum>
+  <vocabulum lemma="mitella" lingua="latina" classis="substantivum" nota="fascia capitis parva (Cic.); incola.h 2026-12-31">
+    <forma textus="mitella"/>
+    <forma textus="mitellam"/>
+  </vocabulum>
+  <vocabulum lemma="mensorius" lingua="latina" classis="adiectivum" nota="ad mensuram pertinens (Latinum recentius): taenia mensoria; incola.h 2026-12-31">
+    <forma textus="mensoria"/>
+    <forma textus="mensoriae"/>
+    <forma textus="mensoriam"/>
+  </vocabulum>
+  <vocabulum lemma="tunicula" lingua="latina" classis="substantivum" nota="tunica parva (Plaut., Varro); incola.h 2026-12-31">
+    <forma textus="tunicula"/>
+  </vocabulum>
+  <vocabulum lemma="oscillatio" lingua="latina" classis="substantivum" nota="motus huc illuc (Petr.); incola_motus.c 2026-12-31">
+    <forma textus="oscillatio"/>
+  </vocabulum>
+  <vocabulum lemma="perpendicularis" lingua="latina" classis="adiectivum" nota="ad perpendiculum directus (Latinum mensorum); membrum_flexum.c 2026-12-31">
+    <forma textus="perpendicularis"/>
+  </vocabulum>
+  <vocabulum lemma="aq" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: differentia punctorum a et q; pannus.c 2026-12-31"/>
+  <vocabulum lemma="wa" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: pondus puncti a; pannus.c 2026-12-31"/>
+  <vocabulum lemma="wb" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: pondus puncti b; pannus.c 2026-12-31"/>
 </glossarium>
