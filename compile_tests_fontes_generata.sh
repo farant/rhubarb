@@ -152,6 +152,7 @@ declare -a SOURCE_FILES=(
     "lib/cellae.c"
     "lib/censura.c"
     "lib/charta_insulae.c"
+    "lib/charta_notitia.c"
     "lib/charta_signa.c"
     "lib/charta_stilus.c"
     "lib/charta_viva.c"

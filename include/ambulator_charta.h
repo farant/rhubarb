@@ -33,10 +33,10 @@ nomen structura {
            f32  z;
            b32  defecit;
     /* tempus FILI LUDI in charta curanda */
-           i32  quadra;
-           f64  ms_summa;
-           f64  ms_maximum;
-           i32  tarda;         /* quadra supra ms dimidium */
+           i32 quadra;
+           f64 ms_summa;
+           f64 ms_maximum;
+           i32 tarda;         /* quadra supra ms dimidium */
 } AmbulatorCharta;
 
 vacuum

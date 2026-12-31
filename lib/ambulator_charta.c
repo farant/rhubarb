@@ -46,10 +46,10 @@ ambulator_chartam_curare (
         ChartaFons fons;
 
         memset(&fons, ZEPHYRUM, magnitudo(fons));
-        fons.regio  = regio;
-        fons.orbis  = orbis;
-        fons.semen  = a->semen;
-        fons.latus  = a->latus;
+        fons.regio = regio;
+        fons.orbis = orbis;
+        fons.semen = a->semen;
+        fons.latus = a->latus;
         a->viva     = charta_vivam_creare(piscina, opifices, &fons,
             a->gradus);
         si (!a->viva)
@@ -73,7 +73,7 @@ ambulator_chartam_curare (
         / fenestra_tempus_obtinere_frequentiam();
     a->quadra++;
     a->ms_summa    += ms;
-    a->ms_maximum   = ms > a->ms_maximum ? ms : a->ms_maximum;
+    a->ms_maximum  = ms > a->ms_maximum ? ms : a->ms_maximum;
     a->tarda       += ms > 0.5;
     redde nova;
 }
@@ -121,8 +121,8 @@ ambulator_chartam_claudere (
         redde;
     }
     charta_vivae_numeri(a->viva, &n);
-    imprimere("ambulator: charta insulae: %s, silvae %u, tesserae pictae"
-        " %u, debitae %u, fractae %u; filum ludi: quadra %u, medium"
+    imprimere("ambulator: charta insulae: %s, silvae %u, tesserae"
+        " pictae %u, debitae %u, fractae %u; filum ludi: quadra %u, medium"
         " %.4f ms, maximum %.3f ms, supra 0.5 ms %u\n",
         n.parata ? "parata" : "nondum parata",
         (insignatus integer)n.silvarum,

@@ -53,10 +53,10 @@ charta_notitiam_vacare (
 
 vacuum
 charta_memoriam_condere (
-          ChartaMemoria* m,
+             ChartaMemoria* m,
     constans ChartaNotitia* notitia,
-                    s32  terrenum,
-                    s32  orbis);
+                       s32  terrenum,
+                       s32  orbis);
 
 /* FALSUM (et @notitia vacua): nihil servatum, aut mundi alterius */
 b32

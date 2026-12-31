@@ -84,16 +84,16 @@ structura ChartaViva {
                       b32  fundus_fit;
                       b32  fractum;      /* fundus aut consilium
                                           * defecit: nihil porro */
-                      b32  aperta;       /* fenestra petitur */
-                      i32  pulsus;
-                  Stratum  strata[STRATA_CHARTAE];
-            ChartaNotitia  notitia;
-           PensumTesserae  pensum;       /* extra acervum */
-                      f32  via[VIA_PRIOR * II];
-                      s32  viae;
-                      f32  x;
-                      f32  z;
-         ChartaVivaNumeri  numeri;
+                      b32 aperta;       /* fenestra petitur */
+                      i32 pulsus;
+                  Stratum strata[STRATA_CHARTAE];
+            ChartaNotitia notitia;
+           PensumTesserae pensum;       /* extra acervum */
+                      f32 via[VIA_PRIOR * II];
+                      s32 viae;
+                      f32 x;
+                      f32 z;
+         ChartaVivaNumeri numeri;
 };
 
 
@@ -114,8 +114,8 @@ _opus_fundi (
                        Piscina* piscina,
     constans OpificisContextus* contextus)
 {
-    constans PensumFundi* p    = (constans PensumFundi*)ingressus;
-              ChartaFons  fons = p->fons;
+    constans PensumFundi* p     = (constans PensumFundi*)ingressus;
+              ChartaFons  fons  = p->fons;
 
     fons.regio     = &p->regio;
     fons.abruptum  = _abruptum;
@@ -170,7 +170,7 @@ _opus_tesserae (
                         "charta_viva: tessera", PISCINA_OPERIS);
                       Imago* i = (Imago*)piscina_allocare(piscina,
                           magnitudo(Imago));
-                      Imago  picta;
+                      Imago picta;
 
     (vacuum)contextus;
     si (!q)
@@ -214,11 +214,11 @@ _debitas_notare (
         {
             Locus* l = &t->loci[k];
 
-            si (!l->debita && charta_tessera_mutata(t->consilium,
+            si (   !l->debita && charta_tessera_mutata(t->consilium,
                 &t->prior, &v->notitia, k % t->latus, k / t->latus))
             {
-                l->debita         = VERUM;
-                v->numeri.debitae += s == ZEPHYRUM ? I : ZEPHYRUM;
+                l->debita          = VERUM;
+                v->numeri.debitae  += s == ZEPHYRUM ? I : ZEPHYRUM;
             }
         }
         si (t->consilium)
@@ -234,17 +234,17 @@ _notitiam_curare (
            f32  x,
            f32  z)
 {
-    f32 d_x   = x - v->x;
-    f32 d_z   = z - v->z;
-    b32 novum = FALSUM;
+    f32 d_x    = x - v->x;
+    f32 d_z    = z - v->z;
+    b32 novum  = FALSUM;
     s32 n;
     s32 k;
 
     si (d_x * d_x + d_z * d_z >= PASSUS_NOTITIAE * PASSUS_NOTITIAE)
     {
-        v->x  = x;
-        v->z  = z;
-        v->viae += v->viae < VIA_PRIOR;
+        v->x                       = x;
+        v->z                       = z;
+        v->viae                    += v->viae < VIA_PRIOR;
         v->via[v->viae * II - II]  = x;
         v->via[v->viae * II - I]   = z;
     }
@@ -290,11 +290,11 @@ _opus_metere (
     ChartaViva* v,
           Opus* o)
 {
-        vacuum* exitus  = NIHIL;
-       Piscina* piscina = NIHIL;
-       Stratum* t       = &v->strata[o->stratum];
-         Locus* l       = &t->loci[o->index];
-    OperisGenus genus   = o->genus;
+         vacuum* exitus   = NIHIL;
+        Piscina* piscina  = NIHIL;
+        Stratum* t        = &v->strata[o->stratum];
+          Locus* l        = &t->loci[o->index];
+    OperisGenus  genus    = o->genus;
 
     si (genus == OPERIS_NULLUM || !opifices_metere(v->opifices, o->opus,
         &exitus, &piscina))
@@ -386,12 +386,12 @@ _proximam (
     constans ChartaViva* v,
                     s32  s)
 {
-    constans Stratum* t = &v->strata[s];
-    f32 optima = 1.0e30f;
-    s32 index  = -I;
-    f32 px;
-    f32 py;
-    s32 k;
+    constans Stratum* t       = &v->strata[s];
+                 f32  optima  = 1.0e30f;
+                 s32  index   = -I;
+                 f32  px;
+                 f32  py;
+                 s32  k;
 
     si (s == ZEPHYRUM)
     {
@@ -410,11 +410,13 @@ _proximam (
     }
     per (k = ZEPHYRUM; k < t->latus * t->latus; k++)
     {
-        f32 d_x = ((f32)(k % t->latus) + 0.5f) * (f32)CHARTA_TESSERA - px;
-        f32 d_y = ((f32)(k / t->latus) + 0.5f) * (f32)CHARTA_TESSERA - py;
-        f32 d   = d_x * d_x + d_y * d_y;
+        f32 d_x = ((f32)(k % t->latus) + 0.5f) * (f32)CHARTA_TESSERA
+            - px;
+        f32 d_y = ((f32)(k / t->latus) + 0.5f) * (f32)CHARTA_TESSERA
+            - py;
+        f32 d = d_x * d_x + d_y * d_y;
 
-        si (t->loci[k].debita && !t->loci[k].fit && d < optima
+        si (   t->loci[k].debita && !t->loci[k].fit && d < optima
             && (s == ZEPHYRUM || _in_finibus(t, k)))
         {
             optima  = d;
@@ -453,10 +455,10 @@ _tesseram_mittere (
           Opus* o,
            s32  s)
 {
-           Stratum* t     = &v->strata[s];
-    PensumTesserae* p     = &v->pensum;
-               b32  deest = FALSUM;
-               s32  index = _proximam(v, s);
+           Stratum* t      = &v->strata[s];
+    PensumTesserae* p      = &v->pensum;
+               b32  deest  = FALSUM;
+               s32  index  = _proximam(v, s);
                s32  j;
 
     si (index < ZEPHYRUM)
@@ -473,7 +475,7 @@ _tesseram_mittere (
         Locus* l;
 
         p->silvae[j] = NIHIL;
-        si (x < ZEPHYRUM || y < ZEPHYRUM || x >= t->latus
+        si (   x < ZEPHYRUM || y < ZEPHYRUM || x >= t->latus
             || y >= t->latus)
         {
             perge;
@@ -483,8 +485,8 @@ _tesseram_mittere (
         deest         = deest || !l->silva;
         si (!l->silva && !l->silva_fit)
         {
-            p->tx  = x;
-            p->ty  = y;
+            p->tx = x;
+            p->ty = y;
             l->silva_fit = _opus_ponere(v, o, OPERIS_SILVA, s, y
                 * t->latus + x, opifices_mittere(v->opifices,
                 _opus_silvae, p, magnitudo(*p), PISCINA_SILVAE));
@@ -504,7 +506,7 @@ _tesseram_mittere (
     }
     t->loci[index].fit     = VERUM;
     t->loci[index].debita  = FALSUM;
-    v->numeri.debitae     -= s == ZEPHYRUM ? I : ZEPHYRUM;
+    v->numeri.debitae      -= s == ZEPHYRUM ? I : ZEPHYRUM;
     redde VERUM;
 }
 
@@ -533,8 +535,8 @@ _mittere (
         {
             PensumConsilii c;
 
-            c.fundus          = v->fundus;
-            c.gradus          = t->gradus;
+            c.fundus = v->fundus;
+            c.gradus = t->gradus;
             t->consilium_fit  = _opus_ponere(v, o, OPERIS_CONSILIUM, s,
                 ZEPHYRUM, opifices_mittere(v->opifices, _opus_consilii,
                 &c, magnitudo(c), PISCINA_CONSILII));
@@ -563,7 +565,8 @@ _propiores_dimittere (
 
         per (k = ZEPHYRUM; k < t->latus * t->latus; k++)
         {
-            si (t->loci[k].imago && !_in_finibus(t, k) && (vetus < ZEPHYRUM
+            si (   t->loci[k].imago && !_in_finibus(t, k)
+                && (vetus < ZEPHYRUM
                 || t->loci[k].usus < t->loci[vetus].usus))
             {
                 vetus = k;
@@ -596,7 +599,8 @@ charta_vivam_creare (
     ChartaViva* v;
            s32  s;
 
-    si (   !piscina || !opifices || !fons || !fons->regio || !fons->orbis
+    si (   !piscina || !opifices || !fons || !fons->regio
+        || !fons->orbis
         || gradus < I || gradus > (s32)CHARTA_GRADUS_MAXIMUS)
     {
         redde NIHIL;
@@ -795,7 +799,7 @@ charta_vivae_tessera (
                     s32  ty,
                     i32* aetas)
 {
-    s32 n = charta_vivae_latus(v, stratum);
+               s32  n = charta_vivae_latus(v, stratum);
     constans Locus* l;
 
     si (tx < ZEPHYRUM || ty < ZEPHYRUM || tx >= n || ty >= n)
@@ -859,8 +863,8 @@ charta_vivae_locus (
         redde FALSUM;
     }
     charta_consilii_locus(t->consilium, x, z, u, w);
-    *u  /= (f32)(t->latus * CHARTA_TESSERA);
-    *w  /= (f32)(t->latus * CHARTA_TESSERA);
+    *u /= (f32)(t->latus * CHARTA_TESSERA);
+    *w /= (f32)(t->latus * CHARTA_TESSERA);
     redde VERUM;
 }
 

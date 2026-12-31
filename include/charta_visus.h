@@ -61,28 +61,28 @@ nomen structura {
       PictrixTextura  viator[CHARTA_VISUS_PLAGAE];
                  b32  viatoris[CHARTA_VISUS_PLAGAE];
     /* visus: medium in partibus lateris, scala I = charta tota */
-                 f32  medium_x;
-                 f32  medium_y;
-                 f32  scala;
-                 f32  petita;
-                 f32  ancora_x;        /* pixela: quod ibi est manet */
-                 f32  ancora_y;
-                 b32  propinqua;       /* stratum propius petitur */
-                 f32  propinquitas;    /* 0 .. 1 */
+                 f32 medium_x;
+                 f32 medium_y;
+                 f32 scala;
+                 f32 petita;
+                 f32 ancora_x;        /* pixela: quod ibi est manet */
+                 f32 ancora_y;
+                 b32 propinqua;       /* stratum propius petitur */
+                 f32 propinquitas;    /* 0 .. 1 */
     /* mus */
-                 b32  trahitur;
-                 s32  mus_x;
-                 s32  mus_y;
-                 b32  per_moderamen;
+                 b32 trahitur;
+                 s32 mus_x;
+                 s32 mus_y;
+                 b32 per_moderamen;
     /* viator */
-                 b32  notus;
-                 f32  viator_x;        /* mundi */
-                 f32  viator_z;
-                 f32  gyrus;
-                 b32  ad_viatorem;     /* medium lente eo it */
-                 i32  latitudo;
-                 i32  altitudo;
-                 s64  tempus;
+                 b32 notus;
+                 f32 viator_x;        /* mundi */
+                 f32 viator_z;
+                 f32 gyrus;
+                 b32 ad_viatorem;     /* medium lente eo it */
+                 i32 latitudo;
+                 i32 altitudo;
+                 s64 tempus;
 } ChartaVisus;
 
 /* FALSUM: machina aut fons litterarum negat; charta non patebit */
@@ -114,7 +114,7 @@ charta_visus_eventum (
 vacuum
 charta_visus_notitia (
                    ChartaVisus* v,
-    constans ModeramenNotitia* notitia);
+     constans ModeramenNotitia* notitia);
 
 /* ubi viator stet et quo spectet (gradus; 0: septentriones) */
 vacuum

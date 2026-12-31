@@ -102,10 +102,10 @@ charta_visum_ligare (
     b32 bona;
 
     memset(v, ZEPHYRUM, magnitudo(*v));
-    v->scala  = 1.0f;
-    v->petita     = 1.0f;
-    v->medium_x   = 0.5f;
-    v->medium_y   = 0.5f;
+    v->scala     = 1.0f;
+    v->petita    = 1.0f;
+    v->medium_x  = 0.5f;
+    v->medium_y  = 0.5f;
     si (!piscina || !pictrix || !fons)
     {
         redde FALSUM;
@@ -132,7 +132,8 @@ charta_visum_ligare (
     }
     bona = ligamina_initiare(&v->ligamina, LIGAMINA, LIGAMINUM,
             ACTIONES)
-        && tituli_schirmi_initiare(&v->tituli, piscina, v->quadri, fons);
+        && tituli_schirmi_initiare(&v->tituli, piscina, v->quadri,
+        fons);
     si (bona)
     {
         bona = imagines_schirmi_initiare(&v->imagines, pictrix);
@@ -251,10 +252,10 @@ _tesseram_ferre (
                    i32  aetas)
 {
     /* i32: pixela machinae ad fines suos ordinata */
-    f32 apparitio = t->parata ? t->apparitio : 0.0f;
-    s32 n         = CHARTA_TESSERA;
+    f32  apparitio  = t->parata ? t->apparitio : 0.0f;
+    s32  n          = CHARTA_TESSERA;
     i32* fons;
-    s32 k;
+    s32  k;
 
     piscina_vacare(v->quadri);
     fons = (i32*)piscina_allocare(v->quadri, (memoriae_index)(n * n)
@@ -307,7 +308,7 @@ _in_cuspide (
         constans f32* a = P[k];
         constans f32* b = P[(k + I) % IV];
 
-        si ((a[I] > y) != (b[I] > y) && x < a[ZEPHYRUM] + (y - a[I])
+        si (   (a[I] > y) != (b[I] > y) && x < a[ZEPHYRUM] + (y - a[I])
             / (b[I] - a[I]) * (b[ZEPHYRUM] - a[ZEPHYRUM]))
         {
             intus = !intus;
@@ -323,11 +324,11 @@ _signum_parare (
 {
      f64 angulus = 6.283185307179586 * (f64)plaga
          / (f64)CHARTA_VISUS_PLAGAE;
-     f32 c       = (f32)cos(angulus);
-     f32 s       = (f32)sin(angulus);
-    i32* pixela;
-     s32 k;
-     s32 j;
+     f32  c = (f32)cos(angulus);
+     f32  s = (f32)sin(angulus);
+     i32* pixela;
+     s32  k;
+     s32  j;
 
     si (v->viatoris[plaga])
     {
@@ -341,10 +342,10 @@ _signum_parare (
     }
     per (k = ZEPHYRUM; k < VIATORIS_LATUS * VIATORIS_LATUS; k++)
     {
-        s32 ora   = ZEPHYRUM;
-        s32 intus = ZEPHYRUM;
-        i8* p     = (i8*)&pixela[k];
-        f32 u;
+        s32  ora    = ZEPHYRUM;
+        s32  intus  = ZEPHYRUM;
+         i8* p      = (i8*)&pixela[k];
+        f32  u;
 
         per (j = ZEPHYRUM; j < XVI; j++)
         {
@@ -386,9 +387,9 @@ charta_visum_aperire (
     ligamina_liberare(&v->ligamina);
     ligamina_bullam_tacere(&v->ligamina, ACTIO_CLAUDE);
     ligamina_bullam_tacere(&v->ligamina, ACTIO_AD_ME);
-    v->patet          = VERUM;
-    v->trahitur       = FALSUM;
-    v->ad_viatorem    = FALSUM;
+    v->patet        = VERUM;
+    v->trahitur     = FALSUM;
+    v->ad_viatorem  = FALSUM;
     redde VERUM;
 }
 
@@ -414,8 +415,8 @@ _petere (
 {
     v->petita    = _in_finibus(v->petita * ratio, 1.0f,
         MAGNITUDO_MAXIMA);
-    v->ancora_x  = x;
-    v->ancora_y  = y;
+    v->ancora_x = x;
+    v->ancora_y = y;
 }
 
 vacuum
@@ -459,8 +460,8 @@ charta_visus_eventum (
                     / _latus(v);
                 v->medium_y -= (f32)(e->datum.mus.y - v->mus_y)
                     / _latus(v);
-                v->mus_x     = e->datum.mus.x;
-                v->mus_y     = e->datum.mus.y;
+                v->mus_x = e->datum.mus.x;
+                v->mus_y = e->datum.mus.y;
             }
             frange;
         casus EVENTUS_MUS_ROTULA:
@@ -479,13 +480,13 @@ charta_visus_eventum (
 vacuum
 charta_visus_notitia (
                    ChartaVisus* v,
-    constans ModeramenNotitia* notitia)
+     constans ModeramenNotitia* notitia)
 {
     si (!v->patet)
     {
         redde;
     }
-    si (   notitia->genus         == MODERAMEN_NOTITIA_MUTATA
+    si (   notitia->genus == MODERAMEN_NOTITIA_MUTATA
         && (notitia->lectio.bullae != ZEPHYRUM
             || notitia->lectio.sinister_x != ZEPHYRUM
             || notitia->lectio.sinister_y != ZEPHYRUM))
@@ -555,8 +556,8 @@ _moderari (
         /* semper eadem pars metae per secundam */
         f32 passus = (f32)v->altitudo * 0.9f * dt / l;
 
-        v->medium_x    += dextrorsum * passus;
-        v->medium_y    -= sursum * passus;
+        v->medium_x     += dextrorsum * passus;
+        v->medium_y     -= sursum * passus;
         v->ad_viatorem  = FALSUM;
     }
     si (magis != 0.0f)
@@ -573,7 +574,7 @@ _moderari (
                 (f32)v->altitudo * 0.5f);
         }
     }
-    si (v->ad_viatorem && v->notus && charta_vivae_locus(viva,
+    si (   v->ad_viatorem && v->notus && charta_vivae_locus(viva,
         v->viator_x, v->viator_z, &u, &w))
     {
         f32 t = 1.0f - (f32)exp(-(f64)dt * 7.0);
@@ -605,7 +606,7 @@ _magnitudinem_movere (
     {
         v->scala = v->petita;
     }
-    post          = _latus(v);
+    post         = _latus(v);
     v->medium_x  += a_x / ante - a_x / post;
     v->medium_y  += a_y / ante - a_y / post;
 }
@@ -638,7 +639,7 @@ _visibiles (
 /* tesserae paratae in machinam, paucae; dimissae solvuntur */
 interior vacuum
 _tesseras_curare (
-           ChartaVisus* v,
+            ChartaVisus* v,
     constans ChartaViva* viva,
                     f32  dt)
 {
@@ -654,8 +655,8 @@ _tesseras_curare (
         _visibiles(v, s, ZEPHYRUM, f);
         per (k = ZEPHYRUM; k < n * n; k++)
         {
-            ChartaVisusTessera* t     = &v->tesserae[s][k];
-                           i32  aetas = ZEPHYRUM;
+            ChartaVisusTessera* t      = &v->tesserae[s][k];
+                           i32  aetas  = ZEPHYRUM;
                 constans Imago* imago = charta_vivae_tessera(viva, s,
                     k % n, k / n, &aetas);
 
@@ -759,18 +760,18 @@ _stratum_pingere (
             s32  s,
             f32  vis)
 {
-    f32 l  = _latus(v);
-    s32 n  = _tesserarum(s);
-    f32 x0 = (f32)v->latitudo * 0.5f - v->medium_x * l;
-    f32 y0 = (f32)v->altitudo * 0.5f - v->medium_y * l;
-    f32 d  = l / (f32)n;
-    s32 m  = ZEPHYRUM;
+    f32 l   = _latus(v);
+    s32 n   = _tesserarum(s);
+    f32 x0  = (f32)v->latitudo * 0.5f - v->medium_x * l;
+    f32 y0  = (f32)v->altitudo * 0.5f - v->medium_y * l;
+    f32 d   = l / (f32)n;
+    s32 m   = ZEPHYRUM;
     s32 f[IV];
     s32 x;
     s32 y;
 
-    dum (m + I < CHARTA_VISUS_SUBTILITATES
-        && (f32)(CHARTA_TESSERA >> m) > d * 1.8f)
+    dum (   m + I < CHARTA_VISUS_SUBTILITATES
+         && (f32)(CHARTA_TESSERA >> m) > d * 1.8f)
     {
         m++;
     }
@@ -782,9 +783,9 @@ _stratum_pingere (
             constans ChartaVisusTessera* t = &v->tesserae[s][y * n + x];
                                     f32  a = (f32)floor((f64)(x0
                                         + (f32)x * d) + 0.5);
-                                    f32  b = (f32)floor((f64)(y0
+                                    f32 b = (f32)floor((f64)(y0
                                         + (f32)y * d) + 0.5);
-                                    f32  c[IV];
+                                    f32 c[IV];
 
             si (!t->parata)
             {
@@ -805,9 +806,9 @@ _viatorem_pingere (
      constans ChartaViva* viva,
                      f32  vis)
 {
-    f32 l     = _latus(v);
-    f32 g     = v->gyrus / 360.0f * (f32)CHARTA_VISUS_PLAGAE + 0.5f;
-    s32 plaga = (s32)floor((f64)g) % CHARTA_VISUS_PLAGAE;
+    f32 l      = _latus(v);
+    f32 g      = v->gyrus / 360.0f * (f32)CHARTA_VISUS_PLAGAE + 0.5f;
+    s32 plaga  = (s32)floor((f64)g) % CHARTA_VISUS_PLAGAE;
     /* lente spirat, ut oculus eum inveniat */
     f32 a     = (f32)v->altitudo * (0.040f + 0.004f
         * (f32)sin((f64)v->tempus * 0.004));
@@ -825,7 +826,8 @@ _viatorem_pingere (
     _colorem(c, 1.0f, 1.0f, 1.0f, vis);
     imagines_schirmi_rectangulum(&v->imagines, v->viator[plaga],
         (f32)v->latitudo * 0.5f + (u - v->medium_x) * l - a * 0.5f,
-        (f32)v->altitudo * 0.5f + (w - v->medium_y) * l - a * 0.5f, a, a,
+        (f32)v->altitudo * 0.5f + (w - v->medium_y) * l - a * 0.5f, a,
+        a,
         c, FALSUM);
 }
 
@@ -868,8 +870,8 @@ charta_visum_pingere (
                  f32 l;
                  f32 c[IV];
 
-    v->latitudo  = latitudo;
-    v->altitudo  = altitudo;
+    v->latitudo = latitudo;
+    v->altitudo = altitudo;
     si (!v->ligatus || v->apertio <= 0.0f || altitudo < LXIV)
     {
         redde;

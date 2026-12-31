@@ -79,7 +79,7 @@ charta_memoriam_scribere (
         i32 n = I;
 
         dum (   k + n < CHARTA_NOTITIAE_QUADRATA
-            && ((((i32)m->bini[(k + n) / IV] >> (II * ((k + n) % IV)))
+             && ((((i32)m->bini[(k + n) / IV] >> (II * ((k + n) % IV)))
                 & III) == v))
         {
             n++;
@@ -89,7 +89,7 @@ charta_memoriam_scribere (
             p += sprintf(p, "%u", (insignatus integer)n);
         }
         *p++  = (character)('a' + (integer)v);
-        k    += n;
+        k     += n;
     }
     *p = '\0';
 }
@@ -101,10 +101,10 @@ charta_memoriam_legere (
 {
     character caput[CAPUT];
       integer n[III];
-          i32 initium   = ZEPHYRUM;
-          i32 spatia    = ZEPHYRUM;
-          i32 quadratum = ZEPHYRUM;
-          i32 iteratio  = ZEPHYRUM;
+          i32 initium    = ZEPHYRUM;
+          i32 spatia     = ZEPHYRUM;
+          i32 quadratum  = ZEPHYRUM;
+          i32 iteratio   = ZEPHYRUM;
           i32 k;
 
     memset(m, ZEPHYRUM, magnitudo(*m));
@@ -126,7 +126,7 @@ charta_memoriam_legere (
         i32 c = (i32)linea.datum[k];
         i32 finis;
 
-        si (c >= (i32)'0' && c <= (i32)'9'
+        si (   c        >= (i32)'0' && c <= (i32)'9'
             && iteratio <= CHARTA_NOTITIAE_QUADRATA)
         {
             iteratio = iteratio * X + c - (i32)'0';
