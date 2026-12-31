@@ -8685,10 +8685,10 @@ _scaenam_pingere (
         _oculum_attollere(cursus, &scaena.oculus);
         _ad_gigantem_suspicere(cursus, &scaena.oculus);
         _oculum_quatere(cursus, &scaena.oculus);
-        _statuas_parare(cursus, &scaena.oculus, latitudo, altitudo,
-            lux.umbrarum_distantia);
         ambulator_stelae_oculum_ponere(&cursus->stelae, &scaena.oculus,
             latitudo, altitudo);
+        _statuas_parare(cursus, &scaena.oculus, latitudo, altitudo,
+            lux.umbrarum_distantia);
         ambulator_stelae_lucem_ponere(&cursus->stelae, &lux);
         ambulator_pernoctis_lucem(&cursus->pernox, &lux);
         commentarius_incipere(cursus->notae, "scaenam pingere");
@@ -8707,9 +8707,9 @@ _scaenam_pingere (
             altitudo);
         redde;
     }
-    _statuas_parare(cursus, &scaena.oculus, latitudo, altitudo, 0.0f);
     ambulator_stelae_oculum_ponere(&cursus->stelae, &scaena.oculus,
         latitudo, altitudo);
+    _statuas_parare(cursus, &scaena.oculus, latitudo, altitudo, 0.0f);
     pictrix_visum_ponere(cursus->pro.pictrix, x, y, latitudo, altitudo);
     si (statua_locatae_pingere(cursus->pro.index, cursus->pro.sp,
         &scaena.oculus, latitudo, altitudo, &cursus->numeri))
