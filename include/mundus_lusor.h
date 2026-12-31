@@ -109,6 +109,8 @@ nomen structura {
                  b32 oculi_locatus;    /* FALSUM: statim ad petitum */
                  f32 oculi_angustiae;  /* secundae sine loco intra
                                         * fines, manu quiescente */
+    f32 oculi_parietum;   /* quamdiu stat; -1: iam iudicatum */
+    b32 oculi_lente;
                  b32 oculi_vertitur;   /* ipse ad viam se vertit */
                  f32 oculi_versus;     /* gyrus quo tunc it */
                  f32 oculi_visus_gyrus;       /* ut pingitur */

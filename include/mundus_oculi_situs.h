@@ -280,6 +280,20 @@ mundus_oculi_vici_gyrus (
                           f32  altitudo,
     constans MundusOculiSitus* situs);
 
+/* quota pars schirmae (0 .. 1) pariete IUXTA oculum tegatur */
+f32
+mundus_oculi_vici_parietes (
+     constans MundusSolum* solum,
+    constans StatuaOculus* oculus);
+
+/* ut mundus_oculi_vici_gyrus, sed et parietes iuxta oculum vitat */
+f32
+mundus_oculi_vici_gyrus_patens (
+              constans Mundus* mundus,
+                          i32  sequens,
+                          f32  altitudo,
+    constans MundusOculiSitus* situs);
+
 /* via recta ab @a ad @b patet (et @a et @b) */
 b32
 mundus_oculi_vici_patet (

@@ -551,88 +551,6 @@ _locum_aestimare (
     redde optimum;
 }
 
-/* A PARIETE DISCEDERE: oculus parieti ad latus adhaerens partem magnam
- * picturae pariete implet, etsi linea ad personam libera est. Ergo ad
- * latus patens cedit, numquam ultra medium viae; persona in medio manet
- * (mundus_oculum_vici_ponere) */
-#define LATUS_LIBERUM   1.4f
-#define LATERIS_GRADUS  0.1f
-
-interior f32
-_latus_liberum (
-     constans MundusSolum* solum,
-       StereometriaVector  p,
-                      f32  r_x,
-                      f32  r_z)
-{
-    f32 d;
-    f32 y = 0.0f;
-
-    per (d = LATERIS_GRADUS; d < LATUS_LIBERUM * 2.0f; d
-        += LATERIS_GRADUS)
-    {
-        si (_impeditum(solum, stereometria_vector(p.x + r_x * d, p.y,
-            p.z + r_z * d), &y))
-        {
-            redde d - LATERIS_GRADUS;
-        }
-    }
-    redde LATUS_LIBERUM * 2.0f;
-}
-
-interior StereometriaVector
-_a_pariete_discedere (
-     constans MundusSolum* solum,
-    constans MundusCorpus* corpus,
-                      f32  altitudo,
-       StereometriaVector  axis,
-       StereometriaVector  locus)
-{
-    f32 longa = (f32)sqrt((f64)(axis.x * axis.x + axis.z * axis.z));
-    f32 y     = 0.0f;
-    f32 dextra;
-    f32 sinistra;
-    f32 minor;
-    f32 cedit;
-    f32 tectus;
-    f32 r_x;
-    f32 r_z;
-    s32 k;
-
-    si (longa < 0.05f || _impeditum(solum, locus, &y))
-    {
-        redde locus;
-    }
-    r_x       = -axis.z / longa;
-    r_z       = axis.x / longa;
-    dextra    = _latus_liberum(solum, locus, r_x, r_z);
-    sinistra  = _latus_liberum(solum, locus, -r_x, -r_z);
-    minor     = dextra < sinistra ? dextra : sinistra;
-    si (minor >= LATUS_LIBERUM)
-    {
-        redde locus;
-    }
-    cedit = (dextra + sinistra) * 0.5f - minor;
-    cedit = cedit > LATUS_LIBERUM - minor ? LATUS_LIBERUM - minor
-        : cedit;
-    cedit   = dextra < sinistra ? -cedit : cedit;
-    tectus  = mundus_oculi_vici_tegitur(solum, locus, corpus, altitudo);
-    per (k = ZEPHYRUM; k < III; k++)
-    {
-        StereometriaVector p = stereometria_vector(locus.x + r_x
-            * cedit, locus.y, locus.z + r_z * cedit);
-
-        si (   !_impeditum(solum, p, &y)
-            && mundus_oculi_vici_tegitur(solum, p, corpus, altitudo)
-                <= tectus + 0.001f)
-        {
-            redde p;
-        }
-        cedit *= 0.5f;
-    }
-    redde locus;
-}
-
 b32
 mundus_oculi_vici_petere (
               constans Mundus* mundus,
@@ -705,10 +623,8 @@ mundus_oculi_vici_petere (
     q.elatio = optima.elatio;
     _lineam_parare(mundus->solum, &mundus->corpora[sequens], altitudo,
         &q, &scopus, &axis);
-    *petitus = _a_pariete_discedere(mundus->solum,
-        &mundus->corpora[sequens], altitudo, axis,
-        stereometria_subtrahere(scopus, stereometria_scalare(axis,
-            optima.distantia)));
+    *petitus  = stereometria_subtrahere(scopus,
+        stereometria_scalare(axis, optima.distantia));
     redde VERUM;
 }
 
@@ -1083,17 +999,76 @@ mundus_oculi_arcum_sequi (
 #define GYRI_VICI            XLVIII
 #define PRETIUM_DECLINATIONIS 0.02f
 #define PRETIUM_CELATIONIS    3.0f
+#define PRETIUM_PARIETUM      3.0f
+#define PARIETUM_COLUMNAE     VIII
+#define PARIETUM_LINEAE       V
+#define PARIETUM_GRADUS       0.35f
+#define PARIETUM_FINIS        2.6f
 
 f32
-mundus_oculi_vici_gyrus (
+mundus_oculi_vici_parietes (
+     constans MundusSolum* solum,
+    constans StatuaOculus* oculus)
+{
+    f32 g;
+    f32 i;
+    f32 semi;
+    s32 tecta = ZEPHYRUM;
+    s32 a;
+    s32 b;
+
+    si (!solum || !oculus)
+    {
+        redde 0.0f;
+    }
+    g     = oculus->gyrus * STEREOMETRIA_PI / 180.0f;
+    i     = oculus->inclinatio * STEREOMETRIA_PI / 180.0f;
+    semi  = (f32)tan((f64)(oculus->campus * STEREOMETRIA_PI / 360.0f));
+    per (a = ZEPHYRUM; a < PARIETUM_COLUMNAE; a++)
+    {
+        per (b = ZEPHYRUM; b < PARIETUM_LINEAE; b++)
+        {
+            f32 u = (((f32)a + 0.5f) / (f32)PARIETUM_COLUMNAE * 2.0f
+                - 1.0f) * semi * 16.0f / 9.0f;
+            f32 v = (((f32)b + 0.5f) / (f32)PARIETUM_LINEAE * 2.0f
+                - 1.0f) * semi;
+            f32 ante = (f32)cos((f64)i) + v * (f32)sin((f64)i);
+            f32 r_x = (f32)sin((f64)g) * ante + (f32)cos((f64)g) * u;
+            f32 r_y = v * (f32)cos((f64)i) - (f32)sin((f64)i);
+            f32 r_z = -(f32)cos((f64)g) * ante + (f32)sin((f64)g) * u;
+            f32 t;
+
+            per (t = PARIETUM_GRADUS; t < PARIETUM_FINIS; t
+                += PARIETUM_GRADUS)
+            {
+                f32 y = 0.0f;
+
+                si (mundus_solum_summum(solum, oculus->locus.x + r_x
+                        * t, oculus->locus.z + r_z * t, &y)
+                    && oculus->locus.y + r_y * t < y)
+                {
+                    tecta++;
+                    frange;
+                }
+            }
+        }
+    }
+    redde (f32)tecta / (f32)(PARIETUM_COLUMNAE * PARIETUM_LINEAE);
+}
+
+interior f32
+_gyrum_quaerere (
               constans Mundus* mundus,
                           i32  sequens,
                           f32  altitudo,
-    constans MundusOculiSitus* situs)
+    constans MundusOculiSitus* situs,
+                          b32  patens)
 {
+
       MundusOculiSitus q;
     MundusOculiElectio electio;
     StereometriaVector petitus;
+          StatuaOculus oculus;
                    f32 optimus;
                    f32 minimum = 1000.0f;
                    s32 k;
@@ -1125,6 +1100,13 @@ mundus_oculi_vici_gyrus (
             + mundus_oculi_vici_tegitur(mundus->solum, petitus,
                 &mundus->corpora[sequens], altitudo)
                 * PRETIUM_CELATIONIS;
+        si (   patens && pretium < minimum
+            && mundus_oculum_vici_ponere(mundus, sequens, altitudo, &q,
+                   petitus, &oculus))
+        {
+            pretium += PRETIUM_PARIETUM * mundus_oculi_vici_parietes(
+                mundus->solum, &oculus);
+        }
         si (pretium < minimum)
         {
             minimum = pretium;
@@ -1132,6 +1114,26 @@ mundus_oculi_vici_gyrus (
         }
     }
     redde optimus;
+}
+
+f32
+mundus_oculi_vici_gyrus (
+              constans Mundus* mundus,
+                          i32  sequens,
+                          f32  altitudo,
+    constans MundusOculiSitus* situs)
+{
+    redde _gyrum_quaerere(mundus, sequens, altitudo, situs, FALSUM);
+}
+
+f32
+mundus_oculi_vici_gyrus_patens (
+              constans Mundus* mundus,
+                          i32  sequens,
+                          f32  altitudo,
+    constans MundusOculiSitus* situs)
+{
+    redde _gyrum_quaerere(mundus, sequens, altitudo, situs, VERUM);
 }
 
 #define GYRI_PETITI     XXXII
