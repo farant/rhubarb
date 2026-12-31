@@ -242,11 +242,11 @@ ambulator_vicanis_cedere (
     }
     per (k = 0; k < v->vita->incolarum; k++)
     {
-        constans VitaIncola* a = &v->vita->incolae[k];
-        f32 d_x  = corpus->x - a->x;
-        f32 d_z  = corpus->z - a->z;
-        f32 d    = d_x * d_x + d_z * d_z;
-        f32 y;
+        constans VitaIncola* a    = &v->vita->incolae[k];
+                        f32  d_x  = corpus->x - a->x;
+                        f32  d_z  = corpus->z - a->z;
+                        f32  d    = d_x * d_x + d_z * d_z;
+                        f32  y;
 
         si (   d >= AMBULATOR_VICANI_SPATIUM * AMBULATOR_VICANI_SPATIUM
             || d < 0.0001f || fabs((f64)(corpus->y - a->y)) > 1.5)
@@ -261,8 +261,8 @@ ambulator_vicanis_cedere (
         {
             perge;
         }
-        corpus->x  = d_x;
-        corpus->z  = d_z;
+        corpus->x = d_x;
+        corpus->z = d_z;
         si (!corpus->in_aere && mundus_solum_altitudo(solum, d_x, d_z,
             &y))
         {

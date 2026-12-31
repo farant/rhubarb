@@ -130,6 +130,7 @@ _sectio_oppida (
     }
 }
 
+
 /* ==================================================
  * TREMOR: quotiens ambulans intra dimidiam secundam huc et illuc
  * flectatur. Solum loca et anguli picti mensurantur, non causae.
@@ -211,8 +212,8 @@ _condicio (
                        s32  index,
     constans VitaSpectator* persona)
 {
-    constans VitaIncola* a        = &v->incolae[index];
-                    s32  propinqui = 0;
+    constans VitaIncola* a          = &v->incolae[index];
+                    s32  propinqui  = 0;
                     s32  j;
 
     si (   persona->adest && (persona->x - a->x) * (persona->x - a->x)
@@ -290,9 +291,9 @@ _tremorem_metiri (
     }
     alioquin
     {
-        t->via_signum    = t->frons_signum = 0;
-        t->via_tempus    = t->frons_tempus = 0.0f;
-        t->cyclus_tempus = 9.0f;
+        t->via_signum     = t->frons_signum = 0;
+        t->via_tempus     = t->frons_tempus = 0.0f;
+        t->cyclus_tempus  = 9.0f;
     }
     t->x          = a->x;
     t->z          = a->z;
@@ -358,7 +359,8 @@ _oppidum_parare (
     }
     oppidum_munia_occupare(locus->oppidum, munia);
     oppidi = oppidum_rete_struere(piscina, locus->oppidum);
-    redde oppidi && ambulator_vicorum_rete(piscina, locus, oppidi, munia,
+    redde oppidi
+        && ambulator_vicorum_rete(piscina, locus, oppidi, munia,
         rete);
 }
 
@@ -382,9 +384,9 @@ _sectio_tremor (
            IncolaVita* v;
               Piscina* piscina = piscina_generare_dynamicum("tremor",
                   M * M);
-        VitaSpectator  persona;
-          TremorPrior  prior[INCOLARUM];
-                  s32  q;
+        VitaSpectator persona;
+          TremorPrior prior[INCOLARUM];
+                  s32 q;
 
         CREDO_NECESSE(piscina != NIHIL);
         CREDO_NECESSE(_oppidum_parare(piscina, semen, &rete));
@@ -409,7 +411,8 @@ _sectio_tremor (
                 ambulantes += v->incolae[k].status == VITA_AMBULAT
                     ? 1.0f / 60.0f : 0.0f;
 
-                _tremorem_metiri(&v->incolae[k], &prior[k], 1.0f / 60.0f,
+                _tremorem_metiri(&v->incolae[k], &prior[k], 1.0f
+                    / 60.0f,
                     &omnes[genus]);
                 omnes[genus].tacti += _tangitur(v, k) ? 1.0f / 60.0f
                     : 0.0f;
@@ -462,11 +465,11 @@ _sectio_cedere (
     solum = (MundusSolum*)piscina_allocare_ordinatum(c->piscina,
         magnitudo(MundusSolum), VIII);
     memset(solum, ZEPHYRUM, magnitudo(*solum));
-    solum->latitudo     = XL;
-    solum->altitudo     = XL;
-    solum->origo_x      = -5.0f;
-    solum->origo_z      = -5.0f;
-    solum->genera       = (i8*)piscina_allocare(c->piscina, XL * XL);
+    solum->latitudo  = XL;
+    solum->altitudo  = XL;
+    solum->origo_x   = -5.0f;
+    solum->origo_z   = -5.0f;
+    solum->genera    = (i8*)piscina_allocare(c->piscina, XL * XL);
     solum->altitudines  = (f32*)piscina_allocare_ordinatum(c->piscina,
         XL * XL * magnitudo(f32), IV);
     memset(solum->genera, (integer)MUNDUS_SOLUM_GRESSIBILE, XL * XL);

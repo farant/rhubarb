@@ -14,3 +14,11 @@
 - Held things are separate shared statues, one draw each. They hang on a hand matrix; dough and rope hang on the villager's feet.
 - Errands: door (takes bucket or basket), work place, door (puts it down). Things only appear and vanish at doors. A person in the way keeps the same target, so an errand survives a detour.
 - Only villagers with empty hands work; the others never bake the extra movements, which saves memory.
+
+## 2026-12-30 jitter
+
+- Seen by Fran in the town: villagers jittered near others. Measured with 20 villagers in ten towns (`probatio_ambulator_vicani`, section tremor): path zigzags per minute alone 0.2, one other within 3 units 196, crowd 584, player in the way 852.
+- Cause: the sidestep target was judged from the walker's own current offset and own facing. Once far enough aside the obstacle no longer counted, the walker drifted back to the habitual side, and it counted again, almost every step. Proof: with only the sideways part off, 860 fell to 2; with only the speed part off it stayed at 868.
+- Cure: obstacles are measured from the middle of the lane, so the walker's own movement cannot change the decision; the chosen offset is remembered and changing it costs; speed and sideways speed change gradually; facing follows the intention, not the last tiny displacement. Now 0.01, 3.7, 3.4 and 3.9 per minute.
+- Two walkers allowed to pass through each other kept walking inside one another when both went the same way. The permission now ends then, and of two side by side the higher index falls back.
+- The player slides around villagers (`ambulator_vicanis_cedere`), at 0.62 units, less than the 0.72 villagers keep themselves, so a standing player is never pushed.

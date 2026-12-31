@@ -308,14 +308,14 @@ _viam_ponere (
     {
         redde FALSUM;
     }
-    a->viae        = 0;
-    a->locus       = 0;
-    a->progressus  = 0.0f;
-    a->latus       = 0.0f;
-    a->latus_velox = 0.0f;
-    a->petitum     = 0.0f;
-    a->transit     = -1;
-    a->integra     = VERUM;
+    a->viae         = 0;
+    a->locus        = 0;
+    a->progressus   = 0.0f;
+    a->latus        = 0.0f;
+    a->latus_velox  = 0.0f;
+    a->petitum      = 0.0f;
+    a->transit      = -1;
+    a->integra      = VERUM;
     _locum_addere(a, a->x, a->y, a->z, 0.35f, -1);
     dum (p >= 0)
     {
@@ -988,12 +988,12 @@ _cavere (
                     f32  spatium  = _spatium(a);
                     f32  media[VITANDI_MAXIMI];
                     f32  longe[VITANDI_MAXIMI];
-                    f32  artissima = INFINITUM;
-                    f32  mos       = *latus;
+                    f32  artissima  = INFINITUM;
+                    f32  mos        = *latus;
                     f32  t_x;
                     f32  t_z;
-                    s32  numerus = 0;
-                    s32  propinqui = 0;
+                    s32  numerus    = 0;
+                    s32  propinqui  = 0;
                     s32  j;
 
     *impedit = -1;
@@ -1038,8 +1038,8 @@ _cavere (
         }
         si (numerus < VITANDI_MAXIMI)
         {
-            media[numerus]  = l + a->latus;
-            longe[numerus]  = f;
+            media[numerus] = l + a->latus;
+            longe[numerus] = f;
             numerus++;
         }
         si (f < 0.05f || j == a->transit)
@@ -1397,7 +1397,7 @@ _ambulare (
         a->angulus = _angulus(a->angulus + _cogere(g * 7.0f, -VERTIGO,
             VERTIGO) * dt);
     }
-    d = _distantia(a, x, z);
+    d          = _distantia(a, x, z);
     d          = (f32)sqrt((f64)(d * d + (y - a->y) * (y - a->y)));
     a->tempus  += d * a->cadentia;
     a->x       = x;
