@@ -36,6 +36,8 @@ nomen structura {
     s32 ludicrum_per;        /* cum voragine alternat */
     s32 circus_per;          /* ex solis a latere quae carrus relinquit
                               * (harena_circus_solum_est) */
+    s32 turba_per;           /* harena_ordo: ab octavo solo */
+    s32 turba_puncta;        /* puncta artium impensa, minimum */
     s32 machinae;            /* centesimae ostiorum cum valvis */
     f32 musica;              /* 0: nulla; I ordinaria */
     s32 carri_illisus;       /* I .. III, harena_sonum_illisus_eligere */

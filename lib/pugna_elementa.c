@@ -19,6 +19,7 @@
 #define SALTUS_CATENAE IV
 #define CAELUM        5.0f     /* unde fulmen cadit */
 #define FRIGET        0.18f    /* onus: iam videtur */
+#define SIGNATAE      LXIV     /* ultra has vacuae non signantur */
 
 hic_manens constans PugnaElementumForma FORMAE[PUGNA_ELEMENTA_GENERA] =
     {
@@ -972,7 +973,7 @@ _ignem_curare (
     b->ardens_x  = c->x;
     b->ardens_y  = c->solum;
     b->ardens_z  = c->z;
-    b->ardor    -= dt;
+    b->ardor     -= dt;
     si (b->ardor <= 0.0f)
     {
         b->ardor  = 0.0f;
@@ -1062,7 +1063,7 @@ pugna_elementa_gradi (
         PugnaElementaCorpus* b = &e->corpora[k];
 
         /* ardens partita est: proles in ignem nascitur */
-        si (b->ardor > 0.0f && (!pugna->creaturae[k].adest
+        si (   b->ardor > 0.0f && (!pugna->creaturae[k].adest
             || pugna->creaturae[k].id != b->id))
         {
             b->ardor = 0.0f;
@@ -1174,6 +1175,10 @@ pugna_elementa_signatura (
 
     per (k = ZEPHYRUM; k < PUGNA_CREATURAE; k++)
     {
+        si (k >= SIGNATAE && !e->corpora[k].id)
+        {
+            perge;
+        }
         per (j = ZEPHYRUM; j < PUGNA_ELEMENTA_GENERA; j++)
         {
             _miscere(&summa, e->corpora[k].onus[j]);

@@ -538,7 +538,10 @@ _sectio_ordo (
         l->mores.bellum_per   = visus.bellum_per;
         l->mores.furtum_per   = visus.furtum_per;
         l->mores.ludicrum_per = visus.ludicrum_per;
+        l->mores.turba_per    = visus.turba_per;
+        l->mores.turba_puncta = visus.turba_puncta;
         l->mores.asseclae     = (s32)(semen % IV);
+        l->mores.puncta       = semen % II ? XX : ZEPHYRUM;
         per (k = ZEPHYRUM; k < CD
             && harena_descensus_profunditas(&l->d) < XIX; k++)
         {
@@ -565,6 +568,8 @@ _sectio_ordo (
                 == (locus == HARENA_DESCENSUS_BELLUM));
             CREDO_VERUM(l->d.in_furto
                 == (locus == HARENA_DESCENSUS_FURTUM));
+            CREDO_VERUM(l->d.in_turba
+                == (locus == HARENA_DESCENSUS_TURBA));
             CREDO_VERUM(l->d.in_voragine || l->d.in_furto
                 || !l->p.athletae[ZEPHYRUM].alienus);
             /* finis cuiusque loci cogitur */
@@ -575,6 +580,7 @@ _sectio_ordo (
             l->d.bellum->finis      = CD;
             l->d.circus->finis      = CD;
             l->d.furtum->finis      = CD;
+            l->d.turba->finis       = CD;
             si (!harena_descensus_extra_hypogeum(&l->d))
             {
                 l->d.hypogeum.transitus = I;

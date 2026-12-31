@@ -36,6 +36,7 @@
 #include "harena_merces.h"
 #include "harena_ordo.h"
 #include "harena_saltus.h"
+#include "harena_turba.h"
 #include "harena_vorago.h"
 #include "piscina.h"
 #include "pugna.h"
@@ -67,6 +68,9 @@ nomen structura {
                            s32  ludicrum_per;
                            s32  asseclae;     /* quot lusor habeat: sine
                                                * eis furtum abest */
+                           s32 turba_per;
+                           s32 turba_puncta; /* minimum */
+                           s32 puncta;       /* lusoris primi impensa */
                            s32 machinae;     /* harena.machinae */
 } HarenaDescensusMores;
 
@@ -101,6 +105,8 @@ nomen structura {
       HarenaCircus* circus;
                b32  in_circo;       /* item; oculus post vehiculum */
         HarenaOrdoSolorum  ordo;           /* quae sola iam fuerint */
+       HarenaTurba* turba;
+               b32  in_turba;       /* item, ut in_bello */
       HarenaFurtum* furtum;
                b32  in_furto;       /* item; oculus obliquus, lusor ipse
                                      * assecla sua est */
@@ -208,6 +214,14 @@ harena_descensus_locus (
 /* idem in campo belli (harena_bellum.h) */
 b32
 harena_descensus_in_bellum (
+                  HarenaDescensus* d,
+                            Pugna* pugna,
+    constans HarenaDescensusMores* mores,
+                              s32  profunditas);
+
+/* idem in campo turbae (harena_turba.h) */
+b32
+harena_descensus_in_turbam (
                   HarenaDescensus* d,
                             Pugna* pugna,
     constans HarenaDescensusMores* mores,

@@ -293,7 +293,7 @@
 <li><a href="#harena_saltus">harena_saltus</a> <span class="nota">3</span></li>
 <li><a href="#harena_saltus_campus">harena_saltus_campus</a> <span class="nota">1</span></li>
 <li><a href="#harena_saltus_pictura">harena_saltus_pictura</a> <span class="nota">1</span></li>
-<li><a href="#harena_semitae">harena_semitae</a> <span class="nota">1</span></li>
+<li><a href="#harena_semitae">harena_semitae</a> <span class="nota">2</span></li>
 <li><a href="#harena_vorago">harena_vorago</a> <span class="nota">2</span></li>
 <li><a href="#harena_vorago_aula">harena_vorago_aula</a> <span class="nota">1</span></li>
 <li><a href="#harena_vorago_campus">harena_vorago_campus</a> <span class="nota">3</span></li>
@@ -4041,6 +4041,8 @@
 <ol class="quaestiones">
 <li id="harena_semitae-1"><span class="status">quomodo</span>how do I make a stretch with three rails, seen from behind?
 <div class="responsum">Call harena_semitas_generare with a place, a speed and a difficulty. It fills in the obstacles, one written path through them, and the acorns on that path. harena_semitarum_conversio then says how far the camera has turned, harena_semitarum_apertura how far apart the rails are.<br><span class="nota">symbolum <code>harena_semitas_generare</code> · via <a href="../lib/harena_semitae.c"><code>lib/harena_semitae.c</code></a></span></div></li>
+<li id="harena_semitae-2"><span class="status">quomodo</span>how do I draw something on a bent or parted stretch?
+<div class="responsum">The rules count along a straight way: x along it, z = rail number times HARENA_SEMITAE_LATITUDO. Give both to harena_semitarum_locus and it says where that is in the world, which way the rail heads there and how much it leans. Only pictures and the place of the player ask it, the rules never do.<br><span class="nota">symbolum <code>harena_semitarum_locus</code> · via <a href="../lib/harena_semitae.c"><code>lib/harena_semitae.c</code></a></span></div></li>
 </ol>
 
 <h2 id="harena_vorago">harena_vorago</h2>

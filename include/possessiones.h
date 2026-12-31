@@ -27,6 +27,7 @@
 
 #include "artes.h"
 #include "charta_notitia.h"
+#include "circuli_nota.h"
 #include "eruditio.h"
 #include "latina.h"
 #include "ludus_servatus.h"
@@ -46,8 +47,9 @@
  * tempus; VII: eruditio; VIII: lapides scripti mundi
  * (possessiones.stelae); IX: locus in insula nova
  * (possessiones.locus_insulae); X: quid in charta notum sit
- * (possessiones.charta, possessiones.charta_insulae) */
-#define POSSESSIONES_GRADUS  X
+ * (possessiones.charta, possessiones.charta_insulae); XI: optima in circulis undae
+ * (possessiones.circuli) */
+#define POSSESSIONES_GRADUS  XI
 
 /* ubi lusor in mundo ultimum stetit. Centesimae et gradus integri: idem
  * locus eandem lineam dat */
@@ -89,6 +91,7 @@ nomen structura {
                             * vetere (ambulator_mundi.h) */
         ChartaMemoria charta;          /* quid in insula vetere notum */
         ChartaMemoria charta_insulae;  /* et in nova */
+          CirculiNota circuli;         /* optima in circulis undae */
 } Possessiones;
 
 nomen structura PossessionesServatae PossessionesServatae;   /* opacum */

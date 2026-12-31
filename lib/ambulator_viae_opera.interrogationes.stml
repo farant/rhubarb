@@ -1,0 +1,11 @@
+<interrogationes unitas="ambulator_viae_opera">
+
+  <interrogatio genus="quid">
+    <quaestio! (>what does the number on a milestone mean?
+    <responsum symbolum="AMBULATOR_MILIARIUM ambulator_viae_opera_parare">The
+      distance to the first town along the shortest cart road, in steps
+      of AMBULATOR_MILIARIUM units. A stone that would stand on a
+      bridge or in water moves a few units along the road.</responsum>
+  </interrogatio>
+
+</interrogationes>

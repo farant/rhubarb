@@ -125,6 +125,9 @@ _mores (
     m.ludicrum_per = h->mores.visus->ludicrum_per;
     m.asseclae     = h->descensus.merces.peculium.res[PECULIUM_ASSECLA];
     m.machinae     = h->mores.visus->machinae;
+    m.turba_per    = h->mores.visus->turba_per;
+    m.turba_puncta = h->mores.visus->turba_puncta;
+    m.puncta       = artes_impensa(&h->possessiones->artes, ZEPHYRUM);
     redde m;
 }
 
@@ -562,6 +565,8 @@ _scribere (
     }
     harena_scriptura_tenebrae(s, d->in_bello
         ? harena_scripturae_vis_belli(d->bellum, d->adventus)
+        : d->in_turba
+        ? harena_scripturae_vis_turbae(d->turba, d->adventus)
         : d->in_voragine
         ? harena_scripturae_vis_voraginis(d->vorago, d->adventus)
         : d->in_carro
@@ -585,6 +590,11 @@ _scribere (
     alioquin si (d->in_bello)
     {
         harena_scriptura_bellum(s, d->bellum, &h->pugna, &d->merces,
+            h->mores.mercium, d->adventus);
+    }
+    alioquin si (d->in_turba)
+    {
+        harena_scriptura_turba(s, d->turba, &h->pugna, &d->merces,
             h->mores.mercium, d->adventus);
     }
     alioquin si (d->in_voragine)
