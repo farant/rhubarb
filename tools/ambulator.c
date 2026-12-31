@@ -484,6 +484,7 @@
 #include "ambulator_corvi.h"
 #include "ambulator_lampyrides.h"
 #include "ambulator_viae.h"
+#include "ambulator_viae_opera.h"
 #include "ambulator_electio.h"
 #include "ambulator_electio_scaena.h"
 #include "ambulator_hypogeum.h"
@@ -573,7 +574,7 @@
 #define FENESTRA_ALTITUDO    540
 /* partes (pictiones) per quadrum summum: locus circa MDC habet */
 #define ALIENA_MAXIMA  (ANTRA_VICINA + CASTRA_VICINA \
-    + AMBULATOR_STELAE_MAXIMAE)
+    + AMBULATOR_STELAE_MAXIMAE + AMBULATOR_VIAE_OPERA_PROPE)
 #define HOSTIS_PROPE   9.0f     /* tum bulla ferit, lapis exspectat */
 #define PICTIONES_MAXIMAE    16384
 #define HOROLOGIUM_TABULAE   ZEPHYRUM
@@ -1135,6 +1136,7 @@ nomen structura {
            AmbulatorCorvi  corvi;
       AmbulatorLampyrides  lampyrides;     /* -lampyrides */
             AmbulatorViae  viae;           /* -viae */
+       AmbulatorViaeOpera  viae_opera;
     /* AVES PARVAE (-aves) */
             AmbulatorAves  aves;
              StatuaLocata  aliena[ALIENA_MAXIMA];
@@ -6713,6 +6715,11 @@ _aliena_tradere (
         cursus->aliena[n]             = cursus->stelae.picturae[k];
         cursus->alienorum_gressus[n]  = cursus->stelae.gressus[k];
     }
+    per (k = ZEPHYRUM; k < cursus->viae_opera.numerus; k++, n++)
+    {
+        cursus->aliena[n]             = cursus->viae_opera.picturae[k];
+        cursus->alienorum_gressus[n]  = cursus->viae_opera.gressus[k];
+    }
     ambulator_castella_aliena_ponere(&cursus->castella, cursus->aliena,
         cursus->alienorum_gressus, n);
     ambulator_castella_opera_dare(&cursus->castella,
@@ -7140,6 +7147,25 @@ _terrenum_parare (
         cursus->tempus_anni);
     _oves_parare(cursus, optiones, &regio);
     cursus->regio_limacum = regio;
+    si (cursus->viae.solum)
+    {
+        /* ante tesseras primas: pontes ambulantur */
+        s64 ante = fenestra_tempus_ms();
+
+        si (!ambulator_viae_opera_parare(&cursus->viae_opera,
+            cursus->piscina, &cursus->viae, &cursus->regio_limacum,
+            cursus->castella.texturae))
+        {
+            fprintf(stderr, "ambulator: opera viarum desunt\n");
+        }
+        (vacuum)ambulator_viae_opera_curare(&cursus->viae_opera,
+            (f32)optiones->initium_x, (f32)optiones->initium_z);
+        _aliena_tradere(cursus);
+        printf("viae: pontes %u, vada %u, miliaria %u, %ld ms\n",
+            cursus->viae_opera.pontium, cursus->viae_opera.vadorum,
+            cursus->viae_opera.miliariorum,
+            (longus)(fenestra_tempus_ms() - ante));
+    }
     cursus->pedes = optiones->pedes > ZEPHYRUM
         ? ambulator_pedes_creare(cursus->piscina) : NIHIL;
     cursus->pannus = optiones->pannus > ZEPHYRUM
@@ -7898,6 +7924,8 @@ _terrenum_curare (
             || aliena;
         commentarius_finire(cursus->notae);
     }
+    aliena = ambulator_viae_opera_curare(&cursus->viae_opera, gressus_x,
+        gressus_z) || aliena;
     commentarius_incipere(cursus->notae, "quaerere: nidi corvorum");
     (vacuum)ambulator_corvi_curare(&cursus->corvi,
         &cursus->regio_limacum, &cursus->antra.antra, gressus_x,

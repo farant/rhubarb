@@ -437,8 +437,12 @@ _transitus_imprimere (
 
             per (n = ZEPHYRUM; n < v->transituum; n++)
             {
-                si (v->transitus[n].x == p->x
-                    && v->transitus[n].z == p->z)
+                s32 d_x = v->transitus[n].x - p->x;
+                s32 d_z = v->transitus[n].z - p->z;
+
+                /* linea lenita est: punctum proximum, non idem */
+                si (   d_x * d_x + d_z * d_z < IV * IV
+                        * ORBIS_VIARUM_UNITAS * ORBIS_VIARUM_UNITAS)
                 {
                     frange;
                 }

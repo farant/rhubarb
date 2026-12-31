@@ -1,6 +1,7 @@
 /* terrenum_viae.c - vide terrenum_viae.h */
 #include "terrenum_viae.h"
 #include <math.h>
+#include <string.h>
 
 #define CELLA            XVI
 #define STATIO           4.0f      /* unitates inter stationes, circiter */
@@ -8,6 +9,15 @@
 #define AGGER_SUMMUS     1.6f
 #define ITERATIONES      LXIV
 #define TRANSITUS_ORA    0.3f      /* via supra aquam vicinam */
+#define PARTES_STATIONIS IV        /* solum ad aquam: per I fere */
+#define HIATUS           10.0f     /* insula brevior: pons unus */
+#define RIPA_ARDUA       0.5f      /* clivus quo ripa adhuc cadit */
+#define RIPA_LONGISSIMA  14.0f
+#define VADUM_ALTUM      0.6f      /* altius et longius: pons */
+#define VADUM_LONGUM     7.5f
+#define FAUCES           4.0f      /* ripa humilior supra aquam */
+#define PONS_SUPRA_AQUAM 1.1f
+#define PONTIS_CLIVUS    0.40f
 
 /* per genus (ORBIS_VIA_*) */
 nomen structura {
@@ -35,6 +45,9 @@ nomen structura {
     f32 pondus;
     f32 d_pondus;
     s32 genus;
+    b32 pons;                      /* solum et color viam nesciunt */
+    b32 caput_pontis;              /* ante hoc segmentum pons est */
+    b32 finis_pontis;              /* post hoc */
 } Segmentum;
 
 structura TerrenumVias {
@@ -48,6 +61,8 @@ structura TerrenumVias {
           s32* via_primum;         /* segmentum primum viae, + I */
           f32* solum;              /* ante vias, per segmentum (caput) */
           s32  viarum;
+TerrenumViaeTransitus* transitus;
+          s32  transituum;
 };
 
 nomen structura {
@@ -57,6 +72,7 @@ nomen structura {
     f32 y;
     f32 pondus;
     b32 fixa;
+    b32 pons;                      /* a statione hac ad proximam */
 } Statio;
 
 
@@ -92,6 +108,7 @@ _stationem_ponere (
     s->z       = z;
     s->solum   = _altitudo_lata(regio, x, z, forma->dimidium);
     s->fixa    = FALSUM;
+    s->pons    = FALSUM;
     s->pondus  = forma->pondus;
     /* vadum aut pons: ripa et alveus manent, via super aquam it */
     si (aqua > s->solum - TRANSITUS_ORA)
@@ -167,6 +184,240 @@ _libram_lenire (
 
 
 /* ==================================================
+ * Transitus
+ * ================================================== */
+
+/* solum et aqua in puncto minuto: k = statio * PARTES_STATIONIS + pars */
+interior f32
+_solum_minutum (
+    constans TerrenumRegio* regio,
+           constans Statio* s,
+                       s32  k,
+                       f32* aqua)
+{
+    constans Statio* a = &s[k / PARTES_STATIONIS];
+                f32  t = (f32)(k % PARTES_STATIONIS)
+                    / (f32)PARTES_STATIONIS;
+                f32  x = a->x;
+                f32  z = a->z;
+
+    si (t > 0.0f)
+    {
+        x  += (a[I].x - a->x) * t;
+        z  += (a[I].z - a->z) * t;
+    }
+    si (aqua)
+    {
+        *aqua = terrenum_aqua_loci(regio, x, z);
+        si (*aqua <= TERRENUM_VIAE_SINE_AQUA)
+        {
+            /* plerumque: aqua procul est, solum legere non opus */
+            redde 0.0f;
+        }
+    }
+    redde terrenum_altitudo_nuda(regio, x, z);
+}
+
+/* a puncto madido @k secundum @gradum: labrum ripae, ubi solum tam
+ * cito surgere desinit */
+interior s32
+_labrum (
+    constans TerrenumRegio* regio,
+           constans Statio* s,
+                       s32  k,
+                       s32  gradus,
+                       s32  ultimum,
+                       f32  passus,
+                       f32* altitudo)
+{
+    f32 h  = _solum_minutum(regio, s, k, NIHIL);
+    f32 it = 0.0f;
+
+    dum (k != ultimum && it < RIPA_LONGISSIMA)
+    {
+        f32 sequens = _solum_minutum(regio, s, k + gradus, NIHIL);
+
+        si (it > 0.0f && sequens - h < RIPA_ARDUA * passus)
+        {
+            frange;
+        }
+        k   += gradus;
+        it  += passus;
+        h   = sequens;
+    }
+    *altitudo = h;
+    redde k;
+}
+
+interior vacuum
+_pontem_ponere (
+                   Statio* s,
+                      s32  a,
+                      s32  b,
+                      s32  n,
+                      f32  pondus,
+    TerrenumViaeTransitus* t)
+{
+    f32 imum = t->aqua + PONS_SUPRA_AQUAM;
+    f32 longitudo;
+    s32 k;
+
+    /* ripae: humilis aggeratur, nisi in bivio est (ibi libra communis
+     * viarum est) */
+    si (a > ZEPHYRUM)
+    {
+        s[a].y       = s[a].y < imum ? imum : s[a].y;
+        s[a].fixa    = VERUM;
+        s[a].pondus  = pondus;
+    }
+    si (b < n - I)
+    {
+        s[b].y       = s[b].y < imum ? imum : s[b].y;
+        s[b].fixa    = VERUM;
+        s[b].pondus  = pondus;
+    }
+    t->x0      = s[a].x;
+    t->z0      = s[a].z;
+    t->y0      = s[a].y;
+    t->x1      = s[b].x;
+    t->z1      = s[b].z;
+    t->y1      = s[b].y;
+    longitudo  = (f32)(b - a);
+    per (k = a; k < b; k++)
+    {
+        s[k].pons = VERUM;
+        si (k > a)
+        {
+            s[k].fixa    = VERUM;
+            s[k].pondus  = 0.0f;
+            s[k].y       = t->y0 + (t->y1 - t->y0) * (f32)(k - a)
+                / longitudo;
+            s[k].solum   = s[k].y;
+        }
+    }
+}
+
+/* transitus viae unius invenire et stationes ad pontes parare */
+interior vacuum
+_transitus_quaerere (
+    constans TerrenumRegio* regio,
+              TerrenumVias* v,
+                    Statio* s,
+                       s32  n,
+            constans Forma* forma,
+                       i32  genus,
+                       s32  via)
+{
+    s32 ultimum = (n - I) * PARTES_STATIONIS;
+    s32 k       = ZEPHYRUM;
+
+    dum (k <= ultimum && v->transituum < TERRENUM_VIAE_TRANSITUS_MAXIMI)
+    {
+        TerrenumViaeTransitus t;
+                          f32 aqua;
+                          f32 h       = _solum_minutum(regio, s, k,
+                              &aqua);
+                          f32 h_a;
+                          f32 h_b;
+                          f32 passus;
+                          f32 d_x;
+                          f32 d_z;
+                          s32 a;
+                          s32 b;
+                          s32 siccum  = ZEPHYRUM;
+                          s32 madida  = ZEPHYRUM;
+                          s32 j;
+
+        si (aqua <= h || aqua <= TERRENUM_VIAE_SINE_AQUA)
+        {
+            k++;
+            perge;
+        }
+        j       = k / PARTES_STATIONIS;
+        j       = j > n - II ? n - II : j;
+        d_x     = s[j + I].x - s[j].x;
+        d_z     = s[j + I].z - s[j].z;
+        passus  = (f32)sqrt((f64)(d_x * d_x + d_z * d_z))
+            / (f32)PARTES_STATIONIS;
+        passus  = passus < 0.05f ? 0.05f : passus;
+        memset(&t, ZEPHYRUM, magnitudo(t));
+        t.aqua       = aqua;
+        t.imum       = h;
+        t.genus      = ORBIS_TRANSITUS_VADUM;
+        t.via_genus  = genus;
+        t.via        = via;
+        t.dimidium   = forma->dimidium;
+        a            = k;
+        b            = k;
+        per (; k <= ultimum && (f32)siccum * passus <= HIATUS; k++)
+        {
+            h = _solum_minutum(regio, s, k, &aqua);
+            si (aqua > h && aqua > TERRENUM_VIAE_SINE_AQUA)
+            {
+                b       = k;
+                siccum  = ZEPHYRUM;
+                madida++;
+                t.aqua  = aqua > t.aqua ? aqua : t.aqua;
+                t.imum  = h < t.imum ? h : t.imum;
+            }
+            alioquin
+            {
+                siccum++;
+            }
+        }
+        t.madida = (f32)madida * passus;
+        a = _labrum(regio, s, a, -I, ZEPHYRUM, passus, &h_a);
+        b = _labrum(regio, s, b, I, ultimum, passus, &h_b);
+        si (   genus != (i32)ORBIS_VIA_SEMITA
+            && (   (t.aqua - t.imum > VADUM_ALTUM
+                    && t.madida > VADUM_LONGUM)
+                || (h_a < h_b ? h_a : h_b) - t.aqua > FAUCES))
+        {
+            t.genus = ORBIS_TRANSITUS_PONS;
+            /* ripa multo altior: caput pontis in ea descendit */
+            dum ((f32)(b - a) * passus > IV * passus * PARTES_STATIONIS)
+            {
+                f32 licet = (f32)(b - a) * passus * PONTIS_CLIVUS;
+
+                si (h_a - h_b > licet)
+                {
+                    a++;
+                    h_a = _solum_minutum(regio, s, a, NIHIL);
+                }
+                alioquin si (h_b - h_a > licet)
+                {
+                    b--;
+                    h_b = _solum_minutum(regio, s, b, NIHIL);
+                }
+                alioquin
+                {
+                    frange;
+                }
+            }
+        }
+        a  = a / PARTES_STATIONIS;
+        b  = (b + PARTES_STATIONIS - I) / PARTES_STATIONIS;
+        b  = b > n - I ? n - I : b;
+        si (t.genus == ORBIS_TRANSITUS_PONS)
+        {
+            _pontem_ponere(s, a, b, n, forma->pondus, &t);
+        }
+        alioquin
+        {
+            t.x0  = s[a].x;
+            t.z0  = s[a].z;
+            t.y0  = s[a].y;
+            t.x1  = s[b].x;
+            t.z1  = s[b].z;
+            t.y1  = s[b].y;
+        }
+        v->transitus[v->transituum++] = t;
+        k = b * PARTES_STATIONIS > k ? b * PARTES_STATIONIS : k;
+    }
+}
+
+
+/* ==================================================
  * Index
  * ================================================== */
 
@@ -219,6 +470,10 @@ _indicem_struere (
             s32 x;
             s32 z;
 
+            si (s->pons)
+            {
+                perge;
+            }
             per (z = z_a; z <= z_b; z++)
             {
                 per (x = x_a; x <= x_b; x++)
@@ -321,7 +576,12 @@ terrenum_vias_parare (
         (memoriae_index)(o->viarum + I) * magnitudo(s32), VIII);
     stationes = (Statio*)piscina_allocare_ordinatum(piscina,
         (memoriae_index)(longissima + I) * magnitudo(Statio), VIII);
-    si (!v->segmenta || !v->solum || !v->via_primum || !stationes)
+        v->transituum = ZEPHYRUM;
+    v->transitus = (TerrenumViaeTransitus*)piscina_allocare_ordinatum(
+        piscina, TERRENUM_VIAE_TRANSITUS_MAXIMI
+        * magnitudo(TerrenumViaeTransitus), VIII);
+    si (!v->segmenta || !v->solum || !v->via_primum || !stationes
+        || !v->transitus)
     {
         redde NIHIL;
     }
@@ -368,6 +628,7 @@ terrenum_vias_parare (
                 s->fixa  = VERUM;
             }
         }
+        _transitus_quaerere(regio, v, stationes, n, forma, w->genus, k);
         _libram_lenire(stationes, n, forma->clivus);
         per (i = ZEPHYRUM; i + I < n; i++)
         {
@@ -385,6 +646,9 @@ terrenum_vias_parare (
             s->pondus = a->pondus;
             s->d_pondus = a[I].pondus - a->pondus;
             s->genus = (s32)w->genus;
+            s->pons = a->pons;
+            s->caput_pontis = i > ZEPHYRUM && a[-I].pons;
+            s->finis_pontis = a[I].pons;
             q = s->d_x * s->d_x + s->d_z * s->d_z;
             s->inversum = q > 1.0e-6f ? 1.0f / q : 0.0f;
         }
@@ -429,6 +693,12 @@ terrenum_vias_quaerere (
         f32 t = (p_x * s->d_x + p_z * s->d_z) * s->inversum;
         f32 d;
 
+        /* ante caput pontis via desinit: in faucibus nihil fit */
+        si (   (s->caput_pontis && t < 0.0f)
+            || (s->finis_pontis && t > 1.0f))
+        {
+            perge;
+        }
         t    = t < 0.0f ? 0.0f : t > 1.0f ? 1.0f : t;
         p_x  -= s->d_x * t;
         p_z  -= s->d_z * t;
@@ -481,4 +751,77 @@ terrenum_vias_mensurare (
         }
     }
     redde VERUM;
+}
+
+constans TerrenumViaeTransitus*
+terrenum_vias_transitus (
+    constans TerrenumVias* v,
+                      s32* numerus)
+{
+    si (numerus)
+    {
+        *numerus = v ? v->transituum : ZEPHYRUM;
+    }
+    redde v && v->transituum > ZEPHYRUM ? v->transitus : NIHIL;
+}
+
+f32
+terrenum_vias_longitudo (
+    constans TerrenumVias* v,
+                      s32  index)
+{
+    f32 summa = 0.0f;
+    s32 j;
+
+    si (!v || index < ZEPHYRUM || index >= v->viarum)
+    {
+        redde 0.0f;
+    }
+    per (j = v->via_primum[index]; j < v->via_primum[index + I]; j++)
+    {
+        constans Segmentum* s = &v->segmenta[j];
+
+        summa += (f32)sqrt((f64)(s->d_x * s->d_x + s->d_z * s->d_z));
+    }
+    redde summa;
+}
+
+b32
+terrenum_vias_punctum (
+    constans TerrenumVias* v,
+                      s32  index,
+                      f32  iter,
+                      f32* x,
+                      f32* z,
+                      f32* d_x,
+                      f32* d_z)
+{
+    f32 it = 0.0f;
+    s32 j;
+
+    si (   !v || index < ZEPHYRUM || index >= v->viarum || iter < 0.0f
+        || !x || !z || !d_x || !d_z)
+    {
+        redde FALSUM;
+    }
+    per (j = v->via_primum[index]; j < v->via_primum[index + I]; j++)
+    {
+        constans Segmentum* s = &v->segmenta[j];
+        f32 longitudo = (f32)sqrt((f64)(s->d_x * s->d_x + s->d_z
+            * s->d_z));
+
+        si (it + longitudo >= iter && longitudo > 0.0f)
+        {
+            f32 t = (iter - it) / longitudo;
+
+            *x    = s->x + s->d_x * t;
+            *z    = s->z + s->d_z * t;
+            *d_x  = s->d_x / longitudo;
+            *d_z  = s->d_z / longitudo;
+            redde !s->pons && !s->caput_pontis && !s->finis_pontis
+                && s->pondus > 0.0f && s->pondus + s->d_pondus > 0.0f;
+        }
+        it += longitudo;
+    }
+    redde FALSUM;
 }

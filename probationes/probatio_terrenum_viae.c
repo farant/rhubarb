@@ -338,6 +338,115 @@ _sectio_aqua (
     CREDO_AEQUALIS_S32(impleta, ZEPHYRUM);
 }
 
+/* amnis latus X circa x = 80, II infra ripas, I altus */
+interior f32
+_cum_amne (
+    constans vacuum* datum,
+                f32  x,
+                f32  z)
+{
+    redde x > 75.0f && x < 85.0f ? _clivus(datum, x, z) - 2.0f
+        : _clivus(datum, x, z);
+}
+
+interior f32
+_aqua_amnis (
+    constans vacuum* datum,
+                f32  x,
+                f32  z)
+{
+    redde x > 75.0f && x < 85.0f ? _clivus(datum, x, z) - 1.0f
+        : -1000.0f;
+}
+
+/* rivus latus IV, vix altus */
+interior f32
+_cum_rivulo (
+    constans vacuum* datum,
+                f32  x,
+                f32  z)
+{
+    redde x > 78.0f && x < 82.0f ? _clivus(datum, x, z) - 0.6f
+        : _clivus(datum, x, z);
+}
+
+interior f32
+_aqua_rivuli (
+    constans vacuum* datum,
+                f32  x,
+                f32  z)
+{
+    redde x > 78.0f && x < 82.0f ? _clivus(datum, x, z) - 0.3f
+        : -1000.0f;
+}
+
+interior vacuum
+_sectio_pons (
+    CredoContextus* c)
+{
+                     TerrenumRegio  nuda   = _regio(_cum_amne,
+                         _aqua_amnis);
+                     TerrenumRegio  regio  = nuda;
+                 TerrenumViaeLocus  locus;
+                      TerrenumVias* v;
+    constans TerrenumViaeTransitus* t;
+                              Rete  r;
+                               f32  x;
+                               f32  z;
+                               f32  d_x;
+                               f32  d_z;
+                               s32  n;
+
+    v = _dare(c, &regio, &r);
+    t = terrenum_vias_transitus(v, &n);
+    CREDO_AEQUALIS_S32(n, II);
+    CREDO_NECESSE(t != NIHIL);
+    CREDO_AEQUALIS_I32(t->genus, (i32)ORBIS_TRANSITUS_PONS);
+    CREDO_GRADUS("caput et finis in ripa sicca, pons supra aquam");
+    CREDO_VERUM(t->x0 <= 75.0f && t->x1 >= 85.0f);
+    CREDO_VERUM(t->x0 > 60.0f && t->x1 < 100.0f);
+    CREDO_VERUM(t->y0 > t->aqua + 1.0f && t->y1 > t->aqua + 1.0f);
+    CREDO_VERUM(t->imum < t->aqua);
+    CREDO_GRADUS("sub ponte via nec solum nec locum habet");
+    x = (t->x0 + t->x1) * 0.5f;
+    z = (t->z0 + t->z1) * 0.5f;
+    CREDO_FALSUM(terrenum_vias_quaerere(v, x, z, &locus)
+        && locus.spatium < 0.0f);
+    CREDO_VERUM(fabs((f64)(terrenum_altitudo_nuda(&regio, x, z)
+        - terrenum_altitudo_nuda(&nuda, x, z))) < 0.001);
+    CREDO_GRADUS("in capite pontis solum ad libram pontis est");
+    CREDO_VERUM(fabs((f64)(terrenum_altitudo_nuda(&regio, t->x0, t->z0)
+        - t->y0)) < 0.3);
+    CREDO_GRADUS("lapis in ponte non ponitur, in via ponitur");
+    x = t->x0 + 6.0f - 20.0f;
+    CREDO_FALSUM(terrenum_vias_punctum(v, ZEPHYRUM, x, &x, &z, &d_x,
+        &d_z));
+    CREDO_VERUM(terrenum_vias_punctum(v, ZEPHYRUM, 20.0f, &x, &z, &d_x,
+        &d_z));
+    CREDO_VERUM(fabs((f64)(d_x * d_x + d_z * d_z - 1.0f)) < 0.001);
+    CREDO_VERUM(terrenum_vias_longitudo(v, ZEPHYRUM) > 80.0f);
+}
+
+interior vacuum
+_sectio_vadum (
+    CredoContextus* c)
+{
+                     TerrenumRegio  regio = _regio(_cum_rivulo,
+                         _aqua_rivuli);
+    constans TerrenumViaeTransitus* t;
+                              Rete  r;
+                               s32  n;
+
+    t = terrenum_vias_transitus(_dare(c, &regio, &r), &n);
+    CREDO_AEQUALIS_S32(n, II);
+    CREDO_NECESSE(t != NIHIL);
+    CREDO_AEQUALIS_I32(t->genus, (i32)ORBIS_TRANSITUS_VADUM);
+    CREDO_GRADUS("sine aqua transitus nullus");
+    regio = _regio(_clivus, NIHIL);
+    CREDO_NIHIL(terrenum_vias_transitus(_dare(c, &regio, &r), &n));
+    CREDO_AEQUALIS_S32(n, ZEPHYRUM);
+}
+
 interior vacuum
 _sectio_prava (
     CredoContextus* c)
@@ -363,6 +472,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "vacua", _sectio_vacua, NIHIL, NIHIL, NIHIL, NIHIL },
     { "gramen", _sectio_gramen, NIHIL, NIHIL, NIHIL, NIHIL },
     { "aqua", _sectio_aqua, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "pons", _sectio_pons, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "vadum", _sectio_vadum, NIHIL, NIHIL, NIHIL, NIHIL },
     { "prava", _sectio_prava, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
