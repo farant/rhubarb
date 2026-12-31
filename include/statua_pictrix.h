@@ -270,6 +270,18 @@ nomen structura {
     f32 candor;         /* 0 .. 1: quantum tegat */
 } StatuaVapor;
 
+/* punctum lucens parvum (cicindela, favilla): lucem scaenae ADDIT,
+ * semper ad oculum versum */
+nomen structura {
+    f32 x;              /* mundus */
+    f32 y;
+    f32 z;
+    f32 radius;         /* corporis lucentis; nimbus sexies latior */
+    f32 lux[III];       /* color linearis, vis inclusa */
+    f32 ambitus;        /* res hinc propiores leniter illuminat, sine
+                         * umbra; 0: nullas (vilius procul) */
+} StatuaScintilla;
+
 /* Lux viae lucis: omnes colores LINEARES (non colores schirmi), vis
  * in eis inclusa; supra I licet. Directio solis ex oculo venit
  * (StatuaOculus.lux), ut in via plana. */
@@ -436,9 +448,16 @@ nomen structura {
      * neque umbram iaciunt; parietes putei statua ordinaria sunt.
      * Radius ZEPHYRUS (ordinarius): nullus, pictura eadem */
     f32 puteus[III];
+    /* SCINTILLAE (scintillarum 0: nullae): puncta lucentia, post
+     * nebulam addita, pictio una; ultra
+     * STATUA_PICTRIX_SCINTILLAE_MAXIMAE omittuntur. Series vocantis
+     * usque ad picturam vivat */
+    constans StatuaScintilla* scintillae;
+                         i32  scintillarum;
 } StatuaPictrixLux;
 
 #define STATUA_PICTRIX_VAPORES_MAXIMI      2048
+#define STATUA_PICTRIX_SCINTILLAE_MAXIMAE  1024
 
 /* octeti verticis taeniae */
 #define STATUA_PICTRIX_FLUMINUM_GRESSUS    XXVIII

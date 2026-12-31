@@ -465,6 +465,7 @@ declare -a SOURCE_FILES=(
     "lib/kana.c"
     "lib/lamina.c"
     "lib/lamina_umbratores.c"
+    "lib/lampyrides.c"
     "lib/lapifex_generare.c"
     "lib/lapifex_lexere.c"
     "lib/lapifex_parsere.c"

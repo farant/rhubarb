@@ -542,6 +542,12 @@ new modifier needs no new code. `missilia` makes the thrown things fly.
 |---|---|---|
 | `missilia` | Thrown and shot things in a fight: flight in an arc or in a straight line, hits, bounces between enemies and off walls, little turrets, and where a throw would land. | `missilia_iacere(&m, &throw, player, x, y, z, ground, dx, dz)`, then `missilia_gradi` after `pugna_gradi` |
 
+### `lampyrides`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `lampyrides` | Fireflies on warm evenings: three kinds, each with its own flash, computed from place and time without storing any of them. The caller says where grass, damp ground and forest edges are. | `lampyrides_locare(&l, &mores, &caelum, &spectator, tempus, &terra, scintillae, capacitas)` each frame, into `StatuaPictrixLux.scintillae` |
+
 ### `corvi`
 
 | Module | What it is for | Start with |
@@ -983,6 +989,7 @@ The walker itself.
 | `ambulator_castra` | The merchant camps near the walking player: a tent of its own shape for each, the badger, fire and crate, three tables with wares to buy, and boxes that stop the walker. | `ambulator_castra_curare(&a, &regio, x, z)` each frame, then `ambulator_castra_locare(&a, index)` |
 | `ambulator_stelae` | The carved stones near the walking player: mossy or lit, solid, and the tracing game at one of them while the world stands still. | `ambulator_stelae_curare(&a, &regio, &castra, x, z)` and `ambulator_stelae_agere(&a, &notae, &eruditio, x, z, ms)` each frame |
 | `ambulator_corvi` | A flock of crows over every dungeon entrance and nowhere else, up to 700 units away, so that an entrance is found by looking at the sky. | `ambulator_corvi_curare(&a, &regio, &antra.antra, x, z, puncta)`, `ambulator_corvi_gradui(&a, &mores, x, z, hora, secundae)`, then `ambulator_corvi_locare` |
+| `ambulator_lampyrides` | The fireflies of the walker's outdoors: finds meadows, banks and forest edges on generated ground. `-lampyrides 0` turns them off. | `ambulator_lampyrides_in_lucem(&a, &regio, &caelum, &spectator, tempus, &lux)` each frame |
 | `ambulator_aves` | Robins and blue jays around the walking player: feeds them the ground, the branches of the trees in the picture, the season, hour and rain, draws them and plays their calls from where they are. | `ambulator_aves_gradui(&a, &mores, &tempus, &regio, x, y, z, secundae)`, then `ambulator_aves_locare`; `ambulator_aves_arbores` with the trees of the frame |
 | `ambulator_dies` | The time of day, season and day that each saved character keeps, and how fast days go by. | `ambulator_diem_scribere(&p.tempus, &dies)`, `ambulator_diem_legere(&p.tempus, &dies)` |
 | `ambulator_hypogeum` | The whole dungeon game inside the walker: give it keys and time, draw it instead of the world, until it says the player is outside again. | `ambulator_hypogeum_intrare(h, os->semen, player)` |
