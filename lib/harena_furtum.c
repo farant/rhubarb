@@ -45,9 +45,9 @@
 #define CANTU_CAPTI_MAX  2.2f
 #define CANTUS_CRESCIT   D             /* gradus ad summam */
 #define CANTUS_PROPE     1.9f
-#define PRIMUM           XI           /* solum primum */
+#define PRIMUM           XIV          /* solum primum */
 #define CUSTODIS_SOLA    III          /* sola gigantis: numquam */
-#define ITERATIO         IX           /* sola inter furta */
+#define ITERATIO         XVIII        /* sola inter furta */
 
 nomen enumeratio {
     VOX_DUBITAT = ZEPHYRUM,            /* aliquid vidit aut audivit */

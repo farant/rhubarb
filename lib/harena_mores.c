@@ -136,7 +136,7 @@ harena_mores_ordinarii (vacuum)
     m.vorago_per        = VI;
     m.bellum_per        = VI;
     m.circus_per        = II;
-    m.furtum_per        = IX;
+    m.furtum_per        = ZEPHYRUM;
     m.machinae          = LX;
     m.musica            = 0.7f;
     m.carri_illisus     = I;

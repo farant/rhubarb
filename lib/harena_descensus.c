@@ -197,7 +197,10 @@ harena_descensus_locus (
                               s32  profunditas)
 {
     si (   mores->asseclae > ZEPHYRUM
-        && harena_furti_solum_est(mores->furtum_per, profunditas))
+        && harena_furti_solum_est(mores->furtum_per, profunditas)
+        /* carri ubique suos locos tenent */
+        && !harena_carrus_solum_est(mores->saltus_per,
+            mores->carrus_per, profunditas))
     {
         redde HARENA_DESCENSUS_FURTUM;
     }

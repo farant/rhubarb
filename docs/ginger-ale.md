@@ -1341,10 +1341,10 @@ monster with nothing better to do has to walk over and turn it off again. Hold
 dash to sing (up and down bends the note): every monster in the room slowly drifts
 over, harmless and dreamy, for as long as you sing and four seconds longer.
 
-Once you own a seedling, the dungeon has this level too, on floors 11, 20 and 29
-(`harena.furtum.per`; one player only). You are one of your own seedlings there,
-and the crow pays ten acorns for every thing. `-hypogeum -solum 11 -asseclae 3
--formae` starts there.
+Once you own a seedling, the dungeon can have this level too: with the
+setting `harena.furtum.per` 18 it takes floors 14, 32 and 50 (0, the default: none;
+one player only). You are one of your own seedlings there, and the crow pays ten
+acorns for every thing. `-furtum` alone always starts the level by itself.
 
 Trolls guard the hoist from floor 6: one on floor 6, two on 9, three on 12 and below
 (`harena_hypogeum_trucum`). `-truces 1`, `-truces 2` and `-truces 3` start in a room with

@@ -52,3 +52,10 @@ Fran's idea: an Untitled Goose Game level where you play the turnip pet.
   name aetherophonum was taken: that is the theremin pane of vicus.
 - Self-play sings 400 steps every minute it still has a thing to steal; it sings
   next to the thing it wants, which is silly, so some seeds take longer.
+
+- Floors moved from 11, 20, 29 to 14, 32, 50 (`harena.furtum.per` 18): Fran fixed
+  the minecarts to 5, 11, 17 and the test now asks for them. By the defaults 2 and
+  14 are the only early floors with neither cart, race, hole, war nor boss.
+- Then the default became 0 (no floor): one thread plans the floors of all new level
+  kinds (rhubarb-nuntii.md). Whoever places it asks for one player and
+  `mores.asseclae > 0`, then calls harena_descensus_in_furtum.
