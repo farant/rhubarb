@@ -1021,6 +1021,7 @@ A small Italian hill town on a steep slope: a watchtower on top, rows of houses 
 | `oppidum_clivus` | The test hill: a steady slope above a tuff cliff and a stream. | `oppidum_clivi_altitudo(&clivus, x, z)` |
 | `oppidum_facies` | Where a house front has windows, so that walls, props and works agree. | `oppidum_fenestras_legere(oppidum, aedificium, superior, &facies)` |
 | `oppidum_iudicium` | Counts faults in a plan: floating or buried houses, blocked lanes, doors nobody can reach. | `oppidum_iudicare(piscina, oppidum, &iudicium)` |
+| `oppidum_locatio` | Places a town in the world and turns it to one of 16 directions. The only spot where town axes and world axes meet: points, statues, sun and ground height. | `oppidum_locatio(x, z, libra, directio)` |
 | `oppidum_locus` | Puts the town and its hill into generated ground. | `oppidum_locum_ponere(piscina, &praecepta, semen, &regio, &locus)` |
 | `oppidum_materia` | Makes the town's textures: tuff courses, worn plaster, roof tiles, paving, wood. | `oppidum_materiam_generare(piscina, &petra, semen, &materia)` |
 | `oppidum_munia` | Puts the well, the bakery and the smithy (`munia`) into the town: which house fronts are fit, what must stay free, and where people stand to work. | `oppidum_munia_struere(piscina, oppidum, rete, oppidum_munia_formae())` |

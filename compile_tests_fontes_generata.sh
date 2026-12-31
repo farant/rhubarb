@@ -605,6 +605,7 @@ declare -a SOURCE_FILES=(
     "lib/oppidum_conclave.c"
     "lib/oppidum_facies.c"
     "lib/oppidum_iudicium.c"
+    "lib/oppidum_locatio.c"
     "lib/oppidum_locus.c"
     "lib/oppidum_materia.c"
     "lib/oppidum_munia.c"

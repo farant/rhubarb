@@ -33,9 +33,9 @@ _mundi (
 /* domus cuius punctum mundi est, subgrundis computatis; -I nulla */
 interior s32
 _domus_puncti (
-    constans Oppidum* o,
-                 f32  x,
-                 f32  z)
+    constans OppidumLocus* locus,
+                      f32  x,
+                      f32  z)
 {
     hic_manens constans f32 GRADUS[V][II] = { { 0.0f, 0.0f },
         { 1.2f, 0.0f }, { -1.2f, 0.0f }, { 0.0f, 1.2f },
@@ -44,10 +44,11 @@ _domus_puncti (
 
     per (k = ZEPHYRUM; k < V; k++)
     {
-        s32 index = oppidum_in_aedificio(o, (s32)((x + GRADUS[k][
-            ZEPHYRUM] - OPPIDUM_LOCUS_X) * (f32)OPPIDUM_UNITAS),
-            (s32)((z + GRADUS[k][I] - OPPIDUM_LOCUS_Z)
-                * (f32)OPPIDUM_UNITAS));
+        StereometriaVector p = oppidum_loci_in_oppidum(locus,
+            stereometria_vector(x + GRADUS[k][ZEPHYRUM], 0.0f, z
+                + GRADUS[k][I]));
+        s32 index = oppidum_in_aedificio(locus->oppidum, (s32)(p.x
+            * (f32)OPPIDUM_UNITAS), (s32)(p.z * (f32)OPPIDUM_UNITAS));
 
         si (index >= ZEPHYRUM)
         {
@@ -103,7 +104,7 @@ _ad_finem (
 interior vacuum
 _propinquas_signare (
           OppidumCedentes* c,
-         constans Oppidum* o,
+    constans OppidumLocus* locus,
      constans MundusSolum* solum,
        StereometriaVector  oculus,
        StereometriaVector  d,
@@ -153,7 +154,7 @@ _propinquas_signare (
                 {
                     perge;
                 }
-                index = _domus_puncti(o, x, z);
+                index = _domus_puncti(locus, x, z);
                 per (k = ZEPHYRUM; k < visae && indices[k] != index;
                     k++)
                 {
@@ -234,7 +235,7 @@ _motum_notare (
 
 vacuum
 oppidum_cedentes_curare (
-         OppidumCedentes*  c,
+          OppidumCedentes* c,
     constans OppidumLocus* locus,
      constans MundusSolum* solum,
        StereometriaVector  oculus,
@@ -242,12 +243,13 @@ oppidum_cedentes_curare (
                       f32  altitudo,
                       f32  secundae)
 {
-    b32 petita[OPPIDUM_CEDENTES];
-    b32 ceterum = FALSUM;
-    s32 propria;
-    s32 linea;
-    s32 gradus;
-    i32 k;
+                   b32 petita[OPPIDUM_CEDENTES];
+                   b32 ceterum = FALSUM;
+                   s32 propria;
+                   s32 linea;
+                   s32 gradus;
+    StereometriaVector p;
+                   i32 k;
 
     si (!c || !locus || !locus->oppidum || !solum || !corpus)
     {
@@ -257,9 +259,10 @@ oppidum_cedentes_curare (
     {
         petita[k] = FALSUM;
     }
-    propria = oppidum_in_aedificio(locus->oppidum, (s32)((corpus->x
-        - OPPIDUM_LOCUS_X) * (f32)OPPIDUM_UNITAS), (s32)((corpus->z
-        - OPPIDUM_LOCUS_Z) * (f32)OPPIDUM_UNITAS));
+    p = oppidum_loci_in_oppidum(locus, stereometria_vector(corpus->x,
+        corpus->y, corpus->z));
+    propria = oppidum_in_aedificio(locus->oppidum, (s32)(p.x
+        * (f32)OPPIDUM_UNITAS), (s32)(p.z * (f32)OPPIDUM_UNITAS));
     _motum_notare(c, oculus, corpus, secundae);
     /* nunc (lineae tres), deinde praedictiones (una) */
     per (gradus = -I; gradus <= I + PRAEDICTIONES; gradus++)
@@ -301,7 +304,7 @@ oppidum_cedentes_curare (
                 perge;
             }
             prior = alt;
-            index = _domus_puncti(locus->oppidum, x, z);
+            index = _domus_puncti(locus, x, z);
             si (index >= ZEPHYRUM && index != propria)
             {
                 _domum_signare(c, petita, index);
@@ -312,7 +315,7 @@ oppidum_cedentes_curare (
             }
         }
     }
-    _propinquas_signare(c, locus->oppidum, solum, oculus,
+    _propinquas_signare(c, locus, solum, oculus,
         stereometria_vector(corpus->x - oculus.x, corpus->y + altitudo
             * MUNDUS_OCULI_SCOPUS - oculus.y, corpus->z - oculus.z),
         propria, petita);
@@ -353,8 +356,11 @@ oppidum_cedentem_describere (
     a = &locus->oppidum->aedificia[c->indices[k]];
     per (n = ZEPHYRUM; n < IV; n++)
     {
-        x[n] = _mundi(a->x[n], OPPIDUM_LOCUS_X);
-        z[n] = _mundi(a->z[n], OPPIDUM_LOCUS_Z);
+        f32 p[III];
+
+        oppidum_retis_locus(locus, a->x[n], ZEPHYRUM, a->z[n], p);
+        x[n] = p[ZEPHYRUM];
+        z[n] = p[II];
     }
     /* ab via superiore ad inferiorem; a sinistro ad dextrum */
     via_x    = (x[II] + x[III] - x[ZEPHYRUM] - x[I]) * 0.5f;

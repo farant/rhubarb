@@ -96,10 +96,6 @@ oppidum_locum_describere (
     constans OppidumRete* rete,
           ApparatusLocus* exitus)
 {
-    /* soles horae IX, XII, XV (diurnum.h): oriens +x, meridies +z */
-    hic_manens constans s32 SOLES[APPARATUS_SOLES][III] = {
-        { 724, 593, 415 }, { 0, 839, 587 }, { -724, 593, 415 }
-    };
       ApparatusParies* parietes;
     ApparatusApertura* aperturae;
        ApparatusDomus* domus;
@@ -139,7 +135,7 @@ oppidum_locum_describere (
         redde FALSUM;
     }
     memset(exitus, ZEPHYRUM, magnitudo(*exitus));
-    memcpy(exitus->soles, SOLES, magnitudo(SOLES));
+    memcpy(exitus->soles, o->soles, magnitudo(exitus->soles));
     exitus->semen      = o->praecepta.semen;
     exitus->datum      = o;
     exitus->solum      = _solum;

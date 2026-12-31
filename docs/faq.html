@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2499 questions in 679 units · quomodo 1398 · cur 340 · quid 354 · possumne 407</p>
+<p class="nota">2518 questions in 687 units · quomodo 1414 · cur 342 · quid 355 · possumne 407</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -330,8 +330,9 @@
 <li><a href="#imago_typus">imago_typus</a> <span class="nota">2</span></li>
 <li><a href="#imperium">imperium</a> <span class="nota">3</span></li>
 <li><a href="#incola">incola</a> <span class="nota">3</span></li>
-<li><a href="#incola_motus">incola_motus</a> <span class="nota">2</span></li>
-<li><a href="#incola_vita">incola_vita</a> <span class="nota">3</span></li>
+<li><a href="#incola_instrumenta">incola_instrumenta</a> <span class="nota">2</span></li>
+<li><a href="#incola_motus">incola_motus</a> <span class="nota">3</span></li>
+<li><a href="#incola_vita">incola_vita</a> <span class="nota">4</span></li>
 <li><a href="#incola_vita_pictura">incola_vita_pictura</a> <span class="nota">1</span></li>
 <li><a href="#indagatio">indagatio</a> <span class="nota">3</span></li>
 <li><a href="#indagatio_genera">indagatio_genera</a> <span class="nota">2</span></li>
@@ -447,6 +448,7 @@
 <li><a href="#oceanus">oceanus</a> <span class="nota">3</span></li>
 <li><a href="#opifices">opifices</a> <span class="nota">4</span></li>
 <li><a href="#oppidum_caminus">oppidum_caminus</a> <span class="nota">1</span></li>
+<li><a href="#oppidum_locatio">oppidum_locatio</a> <span class="nota">1</span></li>
 <li><a href="#orbis">orbis</a> <span class="nota">11</span></li>
 <li><a href="#orbis_alveus">orbis_alveus</a> <span class="nota">2</span></li>
 <li><a href="#orbis_flumen">orbis_flumen</a> <span class="nota">3</span></li>
@@ -4471,6 +4473,15 @@
 <div class="responsum">The first set, INCOLAE_VESTIS_*, is full. Add new garments to INCOLAE_ORNATUS_*, kept in the ornatus field.<br><span class="nota">symbolum <code>INCOLAE_ORNATUS_PETASUS</code></span></div></li>
 </ol>
 
+<h2 id="incola_instrumenta">incola_instrumenta</h2>
+<p class="nota"><a href="../include/incola_instrumenta.h"><code>include/incola_instrumenta.h</code></a> · <a href="../lib/incola_instrumenta.interrogationes.stml"><code>lib/incola_instrumenta.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="incola_instrumenta-1"><span class="status">quomodo</span>how do I put a bucket in a villager's hand?
+<div class="responsum">Create the things once with incola_instrumenta_creare. Each frame, after statua_positura, call incola_instrumenta_locare with the villager's matrices, its place, the kind of work and the thing.<br><span class="nota">symbolum <code>incola_instrumenta_locare</code> <code>incola_instrumenta_creare</code></span></div></li>
+<li id="incola_instrumenta-2"><span class="status">cur</span>why are the things not part of the villager's own figure?
+<div class="responsum">One bucket serves everybody, and a villager can put it down and come back without it. Things that belong to a costume, such as an umbrella, stay in the recipe (incola.h).<br><span class="nota">symbolum <code>IncolaInstrumenta</code></span></div></li>
+</ol>
+
 <h2 id="incola_motus">incola_motus</h2>
 <p class="nota"><a href="../include/incola_motus.h"><code>include/incola_motus.h</code></a> · <a href="../lib/incola_motus.interrogationes.stml"><code>lib/incola_motus.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -4478,6 +4489,8 @@
 <div class="responsum">Call incola_motus_addere once on the Statua from incola_struere, with the same recipe. Then pose it with statua_positura and an index from IncolaeCyclus.<br><span class="nota">symbolum <code>incola_motus_addere</code> <code>IncolaeCyclus</code></span></div></li>
 <li id="incola_motus-2"><span class="status">quomodo</span>how fast must a walking villager move so the feet do not slide?
 <div class="responsum">Move it forward at incola_motus_celeritas, in statue units per second. If you scale the statue, scale the speed with it.<br><span class="nota">symbolum <code>incola_motus_celeritas</code></span></div></li>
+<li id="incola_motus-3"><span class="status">quomodo</span>how do I make a villager work: draw water, knead, bake, sell, carry?
+<div class="responsum">After incola_motus_addere call incola_opera_addere once. Then pose the villager with the index from incola_opus_cyclus and draw what it holds with incola_instrumenta_locare. Hands go to heights of the world, so short and tall villagers use the same table.<br><span class="nota">symbolum <code>incola_opera_addere</code> <code>incola_opus_cyclus</code> <code>IncolaeOpus</code></span></div></li>
 </ol>
 
 <h2 id="incola_vita">incola_vita</h2>
@@ -4489,6 +4502,8 @@
 <div class="responsum">Give two standing places each other's index in par. Whoever arrives second starts the talk. People who meet on a wide way also stop sometimes.<br><span class="nota">symbolum <code>VitaStatio</code></span></div></li>
 <li id="incola_vita-3"><span class="status">possumne</span>can I test village life without a window?
 <div class="responsum">Yes. incola_vita draws nothing, and incola_vitae_exemplar gives a small made-up village.<br><span class="nota">symbolum <code>incola_vitae_exemplar</code></span></div></li>
+<li id="incola_vita-4"><span class="status">quomodo</span>how do villagers get to work at a well or a bakery?
+<div class="responsum">Give a standing place an opus. The baker goes between VITA_OPUS_COQUIT and VITA_OPUS_VENDIT; villagers with empty hands fetch water at VITA_OPUS_HAURIT and bread at VITA_OPUS_EMIT, and carry it to a door.<br><span class="nota">symbolum <code>VitaStatio</code> <code>VITA_OPUS_HAURIT</code></span></div></li>
 </ol>
 
 <h2 id="incola_vita_pictura">incola_vita_pictura</h2>
@@ -5658,45 +5673,6 @@
 <div class="responsum">pes.mersio below the ground, half a course if 0. The ground is read along four lines through the thickness, so the uphill and the downhill face each have their own foot.<br><span class="nota">symbolum <code>muri_humus</code> <code>MuriPes</code> · via <a href="../lib/muri_pes.c"><code>lib/muri_pes.c</code></a></span></div></li>
 </ol>
 
-<h2 id="muri_anguli">muri_anguli</h2>
-<p class="nota"><a href="../include/muri_anguli.h"><code>include/muri_anguli.h</code></a> · <a href="../lib/muri_anguli.interrogationes.stml"><code>lib/muri_anguli.interrogationes.stml</code></a></p>
-<ol class="quaestiones">
-<li id="muri_anguli-1"><span class="status">quid</span>what does muri_anguli add to the wall kit?
-<div class="responsum">larger corner stones that alternate long and short from course to course, straight sides at doors and windows if asked, and a solid shape for every stone that meets its neighbour exactly at a corner of any angle. Off while angulares.longior is 0.<br><span class="nota">symbolum <code>muri_angulos_ponere</code> <code>MuriAngulares</code> · via <a href="../include/muri_anguli.h"><code>include/muri_anguli.h</code></a></span></div></li>
-<li id="muri_anguli-2"><span class="status">quomodo</span>how do I turn corner stones on?
-<div class="responsum">set MuriPraecepta.angulares: longior and brevior are the two lengths along the face, aperturae also squares the sides of doors and windows, trabs is how far a lintel rests on each side.<br><span class="nota">symbolum <code>MuriAngulares</code> <code>MuriPraecepta</code> · via <a href="../probationes/probatio_muri_anguli.c"><code>probationes/probatio_muri_anguli.c</code></a></span></div></li>
-<li id="muri_anguli-3"><span class="status">quomodo</span>how do I get a falling body for a stone at a corner?
-<div class="responsum">call muri_lapidis_partes, then muri_partis_solidum for each part and layer. Each result is convex; add them all to one body. A corner stone has a part on both sides of the corner. Leave a small contractio so that neighbours do not start in contact.<br><span class="nota">symbolum <code>muri_partis_solidum</code> <code>MuriSolidum</code> · via <a href="../probationes/probatio_muri_anguli.c"><code>probationes/probatio_muri_anguli.c</code></a></span></div></li>
-</ol>
-
-<h2 id="muri_arcus">muri_arcus</h2>
-<p class="nota"><a href="../include/muri_arcus.h"><code>include/muri_arcus.h</code></a> · <a href="../lib/muri_arcus.interrogationes.stml"><code>lib/muri_arcus.interrogationes.stml</code></a></p>
-<ol class="quaestiones">
-<li id="muri_arcus-1"><span class="status">quid</span>what does muri_arcus add to the wall kit?
-<div class="responsum">round arches of wedge stones with a keystone, and the true shape of every stone beside them. Without arches or fines_recti in the plan nothing here runs and walls are what they were.<br><span class="nota">symbolum <code>MuriArcus</code> <code>muri_lapidis_partes</code> · via <a href="../include/muri_arcus.h"><code>include/muri_arcus.h</code></a></span></div></li>
-<li id="muri_arcus-2"><span class="status">quomodo</span>how do I put a round arch over a door, gate or window?
-<div class="responsum">fill MuriConsilium.arcus instead of fenestrae: which run, how far along it, half width, first course (negative for a door), the course where the curve springs, and the depth of the ring. The number of wedges is chosen for you when cunei is 0. Keep one whole stone plus the ring between the opening and a corner.<br><span class="nota">symbolum <code>MuriArcus</code> <code>MuriConsilium</code> · via <a href="../probationes/probatio_muri_arcus.c"><code>probationes/probatio_muri_arcus.c</code></a></span></div></li>
-<li id="muri_arcus-3"><span class="status">quomodo</span>how do I span a lane between two houses?
-<div class="responsum">make an open wall as long as the lane, with one arch whose ring ends where the wall ends, and set fultus for the sides that a house carries. No jamb is built there. Clear fultus in Murus.arcus when the house goes, and call muri_sustinere: the arch falls.<br><span class="nota">symbolum <code>MuriArcus</code> · via <a href="../tools/muri_specimen.c"><code>tools/muri_specimen.c</code></a></span></div></li>
-<li id="muri_arcus-4"><span class="status">quomodo</span>how do I get the solid shape of a cut stone?
-<div class="responsum">muri_lapidis_partes gives convex outlines in the face of the wall; run each through the depth of its layer. The model draws the same outlines, so what falls is what stood. vorago_murus.c turns them into bodies.<br><span class="nota">symbolum <code>muri_lapidis_partes</code> <code>muri_partem_contrahere</code> · via <a href="../lib/vorago_murus.c"><code>lib/vorago_murus.c</code></a></span></div></li>
-<li id="muri_arcus-5"><span class="status">cur</span>why does taking one stone bring the whole arch down?
-<div class="responsum">a ring only stands closed. When a wedge, the keystone or a support is gone, only the lowest wedges within thirty degrees of a standing springing stay, as they would by friction, and the wall above the ring loses its bed.<br><span class="nota">symbolum <code>muri_sustinere</code> · via <a href="../lib/muri.c"><code>lib/muri.c</code></a></span></div></li>
-</ol>
-
-<h2 id="muri_pes">muri_pes</h2>
-<p class="nota"><a href="../include/muri_pes.h"><code>include/muri_pes.h</code></a> · <a href="../lib/muri_pes.interrogationes.stml"><code>lib/muri_pes.interrogationes.stml</code></a></p>
-<ol class="quaestiones">
-<li id="muri_pes-1"><span class="status">quid</span>what does muri_pes add to the wall kit?
-<div class="responsum">walls on a slope. Courses stay level, each stone begins where the ground meets it, and the foot stones are cut to the slope a little below the ground. Off while pes.sequitur is 0.<br><span class="nota">symbolum <code>MuriPes</code> <code>muri_pedem_ponere</code> · via <a href="../include/muri_pes.h"><code>include/muri_pes.h</code></a></span></div></li>
-<li id="muri_pes-2"><span class="status">quomodo</span>how do I put a house on a slope with one level top?
-<div class="responsum">set pes.sequitur and pes.libratus, and pes.y to the height of the floor: courses count from there on every side. Give enough ordines for the wall above that height; the courses below it are added down to the ground. Doors and windows count from the same height.<br><span class="nota">symbolum <code>MuriPes</code> <code>MuriPraecepta</code> · via <a href="../tools/muri_specimen.c"><code>tools/muri_specimen.c</code></a></span></div></li>
-<li id="muri_pes-3"><span class="status">quomodo</span>how steep may the ground be?
-<div class="responsum">tested up to 3.5 units of rise per unit. Give enough ordines for the wall to reach over its highest ground: at 3.5 a house of ten units needs about 70 courses.<br><span class="nota">symbolum <code>MuriPraecepta</code> · via <a href="../probationes/probatio_muri_pes.c"><code>probationes/probatio_muri_pes.c</code></a></span></div></li>
-<li id="muri_pes-4"><span class="status">quomodo</span>how deep does the wall go into the ground?
-<div class="responsum">pes.mersio below the ground, half a course if 0. The ground is read along four lines through the thickness, so the uphill and the downhill face each have their own foot.<br><span class="nota">symbolum <code>muri_humus</code> <code>MuriPes</code> · via <a href="../lib/muri_pes.c"><code>lib/muri_pes.c</code></a></span></div></li>
-</ol>
-
 <h2 id="musicxml">musicxml</h2>
 <p class="nota"><a href="../include/musicxml.h"><code>include/musicxml.h</code></a> · <a href="../lib/musicxml.interrogationes.stml"><code>lib/musicxml.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -6021,6 +5997,13 @@
 <ol class="quaestiones">
 <li id="oppidum_caminus-1"><span class="status">quomodo</span>where does the chimney of a town house stand?
 <div class="responsum">oppidum_caminum_locare gives its middle, foot, top and the point where smoke leaves, in town units from the town's origin. It returns FALSUM for a house without a chimney. The town model draws the chimney from the same numbers.<br><span class="nota">symbolum <code>oppidum_caminum_locare</code> · via <a href="../lib/ambulator_fumaria.c"><code>lib/ambulator_fumaria.c</code></a></span></div></li>
+</ol>
+
+<h2 id="oppidum_locatio">oppidum_locatio</h2>
+<p class="nota"><a href="../include/oppidum_locatio.h"><code>include/oppidum_locatio.h</code></a> · <a href="../lib/oppidum_locatio.interrogationes.stml"><code>lib/oppidum_locatio.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="oppidum_locatio-1"><span class="status">quomodo</span>how do I place a town on the island and turn it to face any way?
+<div class="responsum">Make an OppidumLocatio from the tower's point, the height that counts as zero, and one of 16 directions. The town generator never knows about the turn: give it oppidum_locatio_altitudo as its ground, draw its statues with oppidum_locatio_matrix, and turn the sun into the town's axes with oppidum_locatio_solem_in_oppidum before any props are planned. Points go there and back with oppidum_locatio_in_mundum and oppidum_locatio_in_oppidum: exact for the four quarter turns, at most 1/64 off for the others.<br><span class="nota">symbolum <code>oppidum_locatio</code> <code>oppidum_locatio_in_mundum</code> <code>oppidum_locatio_in_oppidum</code> <code>oppidum_locatio_matrix</code> <code>oppidum_locatio_solem_in_oppidum</code> <code>oppidum_locatio_altitudo</code> <code>OppidumLocatio</code> · via <a href="../include/oppidum_locatio.h"><code>include/oppidum_locatio.h</code></a></span></div></li>
 </ol>
 
 <h2 id="orbis">orbis</h2>

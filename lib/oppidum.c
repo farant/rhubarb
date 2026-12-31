@@ -694,10 +694,10 @@ _scalas_ponere (
     }
     si (limen)
     {
-        t->a_x[ZEPHYRUM]  = x_a;
-        t->b_x[ZEPHYRUM]  = x_b;
-        t->a_z[ZEPHYRUM]  = a_z - LIMEN_SCALARUM;
-        t->b_z[ZEPHYRUM]  = t->a_z[ZEPHYRUM];
+        t->a_x[ZEPHYRUM] = x_a;
+        t->b_x[ZEPHYRUM] = x_b;
+        t->a_z[ZEPHYRUM] = a_z - LIMEN_SCALARUM;
+        t->b_z[ZEPHYRUM] = t->a_z[ZEPHYRUM];
         /* paulum supra solum, ne ambo in eodem plano fulgeant */
         t->y[I]         = summum + U / XII;
         t->y[ZEPHYRUM]  = t->y[I];
@@ -2149,6 +2149,10 @@ oppidum_struere (
               OppidumAltitudo  altitudo,
               constans vacuum* datum)
 {
+    /* horae IX, XII, XV (diurnum.h): oriens +x, meridies +z */
+    hic_manens constans s32 SOLES[OPPIDUM_SOLES][III] = {
+        { 724, 593, 415 }, { 0, 839, 587 }, { -724, 593, 415 }
+    };
            Oppidum* o;
               Opus* p;
     memoriae_index  n = (memoriae_index)(OPPIDUM_SOLI_LATITUDO
@@ -2176,6 +2180,7 @@ oppidum_struere (
     }
     memset(o, ZEPHYRUM, magnitudo(*o));
     memset(p, ZEPHYRUM, magnitudo(*p));
+    memcpy(o->soles, SOLES, magnitudo(SOLES));
     o->praecepta  = *praecepta;
     o->altitudo   = altitudo;
     o->datum      = datum;

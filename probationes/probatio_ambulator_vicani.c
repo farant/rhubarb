@@ -53,6 +53,8 @@ _sectio_oppida (
         CREDO_NECESSE(locus != NIHIL);
         memset(locus, ZEPHYRUM, magnitudo(*locus));
         locus->clivus.semen  = semen;
+        locus->locatio       = oppidum_locatio((s32)OPPIDUM_LOCUS_X,
+            (s32)OPPIDUM_LOCUS_Z, ZEPHYRUM, ZEPHYRUM);
         o = oppidum_struere(piscina, &praecepta, oppidum_clivi_altitudo,
             &locus->clivus);
         CREDO_NECESSE(o != NIHIL);
@@ -407,6 +409,8 @@ _oppidum_parare (
     praecepta.semen = semen;
     memset(locus, ZEPHYRUM, magnitudo(*locus));
     locus->clivus.semen  = semen;
+    locus->locatio       = oppidum_locatio((s32)OPPIDUM_LOCUS_X,
+        (s32)OPPIDUM_LOCUS_Z, ZEPHYRUM, ZEPHYRUM);
     locus->oppidum       = oppidum_struere(piscina, &praecepta,
         oppidum_clivi_altitudo, &locus->clivus);
     si (!locus->oppidum)

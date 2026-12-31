@@ -686,6 +686,8 @@ _plenum_parare (
     memset(s->locus, ZEPHYRUM, magnitudo(*s->locus));
     praecepta.semen         = semen;
     s->locus->clivus.semen  = semen;
+    s->locus->locatio       = oppidum_locatio((s32)OPPIDUM_LOCUS_X,
+        (s32)OPPIDUM_LOCUS_Z, ZEPHYRUM, ZEPHYRUM);
     s->locus->oppidum       = oppidum_struere(piscina, &praecepta,
         oppidum_clivi_altitudo, &s->locus->clivus);
     s->rete = oppidum_rete_nudum_struere(piscina, s->locus->oppidum);
