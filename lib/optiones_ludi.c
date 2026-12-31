@@ -21,21 +21,53 @@ _queri (
     redde FALSUM;
 }
 
-/* totus textus numerus sit; NIHIL et vacuus recusantur */
+/* totus textus numerus integer sit; NIHIL et vacuus recusantur. Manu
+ * lectus, quia strtol longum reddit, qui in Windows XXXII bitorum
+ * est: numerum nimium ibi tacite ad finem suum contraheret */
+interior b32
+_longum_legere (
+    constans character* textus,
+                   s64* valor)
+{
+    s64 maximus   = (s64)(~(i64)ZEPHYRUM >> I);
+    s64 n         = ZEPHYRUM;
+    b32 negativus;
+
+    si (!textus)
+    {
+        redde FALSUM;
+    }
+    negativus = *textus == '-';
+    si (*textus == '-' || *textus == '+')
+    {
+        textus++;
+    }
+    si (!*textus)
+    {
+        redde FALSUM;
+    }
+    per (; *textus; textus++)
+    {
+        s64 cifra = (s64)(*textus - '0');
+
+        si (cifra < 0 || cifra > 9 || n > (maximus - cifra) / 10)
+        {
+            redde FALSUM;
+        }
+        n = n * 10 + cifra;
+    }
+    *valor = negativus ? -n : n;
+    redde VERUM;
+}
+
 interior b32
 _numerum_legere (
     constans character* textus,
                    s32* valor)
 {
-    character* finis;
-       longus  n;
+    s64 n;
 
-    si (!textus || !textus[ZEPHYRUM])
-    {
-        redde FALSUM;
-    }
-    n = strtol(textus, &finis, X);
-    si (*finis || n > 2147483647L || n < -2147483647L)
+    si (!_longum_legere(textus, &n) || n > 2147483647 || n < -2147483647)
     {
         redde FALSUM;
     }
@@ -59,9 +91,24 @@ _fractum_legere (
     redde !*finis && *valor > -1.0e30 && *valor < 1.0e30;
 }
 
-/* fines absentes nihil cohibent */
+/* fines absentes nihil cohibent; numeri integri sine f64 iudicantur,
+ * qui ultra LIII bitos rotundat */
 interior b32
-_intra_fines (
+_longus_intra_fines (
+    constans OptioLudi* o,
+                   s64  valor)
+{
+    s64 finis;
+
+    si (_longum_legere(o->minimum, &finis) && valor < finis)
+    {
+        redde FALSUM;
+    }
+    redde !(_longum_legere(o->maximum, &finis) && valor > finis);
+}
+
+interior b32
+_fractus_intra_fines (
     constans OptioLudi* o,
                    f64  valor)
 {
@@ -72,6 +119,42 @@ _intra_fines (
         redde FALSUM;
     }
     redde !(_fractum_legere(o->maximum, &finis) && valor > finis);
+}
+
+/* finis qui legi non potest tacite nihil cohiberet: hic recusatur */
+interior b32
+_fines_sani (
+    constans OptioLudi* o)
+{
+    s64 n;
+    f64 f;
+
+    commutatio (o->genus)
+    {
+        casus OPTIO_NUMERUS:
+        casus OPTIO_LONGUS:
+        casus OPTIO_MAGNITUDO:
+            si (o->maximum && !_longum_legere(o->maximum, &n))
+            {
+                redde FALSUM;
+            }
+            redde !o->minimum || (_longum_legere(o->minimum, &n)
+                && _longus_intra_fines(o, n));
+        casus OPTIO_FRACTUS:
+            si (o->maximum && !_fractum_legere(o->maximum, &f))
+            {
+                redde FALSUM;
+            }
+            redde !o->minimum || (_fractum_legere(o->minimum, &f)
+                && _fractus_intra_fines(o, f));
+        casus OPTIO_VEXILLUM:
+        casus OPTIO_NEGATIO:
+        casus OPTIO_VERITAS:
+        casus OPTIO_TEXTUS:
+        casus OPTIO_SERIES:
+        ordinarius:
+            redde !o->minimum && !o->maximum;
+    }
 }
 
 interior b32
@@ -92,8 +175,8 @@ _magnitudinem_legere (
     memcpy(prius, textus, (memoriae_index)(x - textus));
     prius[x - textus] = '\0';
     si (   !_numerum_legere(prius, &a) || !_numerum_legere(x + I, &b)
-        || a <= 0 || b <= 0 || !_intra_fines(o, (f64)a)
-        || !_intra_fines(o, (f64)b))
+        || a <= 0 || b <= 0 || !_longus_intra_fines(o, (s64)a)
+        || !_longus_intra_fines(o, (s64)b))
     {
         redde FALSUM;
     }
@@ -111,6 +194,7 @@ _valorem_ponere (
 {
     i8* locus = sedes ? (i8*)sedes + o->locus : NIHIL;
     s32 n;
+    s64 m;
     f64 f;
     i32 latera[II];
 
@@ -127,8 +211,8 @@ _valorem_ponere (
             }
             redde VERUM;
         casus OPTIO_NUMERUS:
-            si (!_numerum_legere(textus, &n) || !_intra_fines(o,
-                (f64)n))
+            si (!_numerum_legere(textus, &n) || !_longus_intra_fines(o,
+                (s64)n))
             {
                 redde FALSUM;
             }
@@ -137,8 +221,19 @@ _valorem_ponere (
                 *(s32*)(vacuum*)locus = n;
             }
             redde VERUM;
+        casus OPTIO_LONGUS:
+            si (!_longum_legere(textus, &m) || !_longus_intra_fines(o,
+                m))
+            {
+                redde FALSUM;
+            }
+            si (locus)
+            {
+                *(s64*)(vacuum*)locus = m;
+            }
+            redde VERUM;
         casus OPTIO_FRACTUS:
-            si (!_fractum_legere(textus, &f) || !_intra_fines(o, f))
+            si (!_fractum_legere(textus, &f) || !_fractus_intra_fines(o, f))
             {
                 redde FALSUM;
             }
@@ -176,6 +271,7 @@ _valorem_ponere (
             }
             redde VERUM;
         casus OPTIO_VEXILLUM:
+        casus OPTIO_NEGATIO:
         ordinarius:
             redde FALSUM;
     }
@@ -234,6 +330,12 @@ optiones_ludi_probare (
             {
                 redde _queri(causa, o->titulus, "declared twice, in",
                     partes[p].titulus);
+            }
+            si (!_fines_sani(o))
+            {
+                redde _queri(causa, o->titulus,
+                    "the limits cannot be read or do not fit its kind",
+                    NIHIL);
             }
             si (   o->praestitutum && (o->genus == OPTIO_SERIES
                 || !_valorem_ponere(o, o->praestitutum, NIHIL)))
@@ -337,10 +439,10 @@ optiones_ludi_legere (
         {
             redde _queri(causa, argv[k], "no such option", NIHIL);
         }
-        si (o->genus == OPTIO_VEXILLUM)
+        si (o->genus == OPTIO_VEXILLUM || o->genus == OPTIO_NEGATIO)
         {
             *(b32*)(vacuum*)((i8*)partes[pars].sedes + o->locus)
-                = VERUM;
+                = o->genus == OPTIO_VEXILLUM;
             perge;
         }
         si (k + I >= argc)

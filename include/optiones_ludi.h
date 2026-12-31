@@ -11,6 +11,10 @@
  * structura iam est manet (vocans implevit). Vexilla semper FALSUM
  * incipiunt.
  *
+ * FINES ET PRAESTITUTA E CONSTANTIBUS: OPTIONES_TEXTUS(GREX_MAXIMUS)
+ * textum numeri reddit. Constans litterae numeri nudae sint: summam,
+ * uncos aut enumerationem optiones_ludi_probare recusat.
+ *
  * VERBUM POSTERIUS VINCIT. Qui verba servata aut brevia expandit ea
  * ANTE verba hominis ponit et semel legit.
  *
@@ -45,11 +49,15 @@ nomen enumeratio {
     OPTIO_VERITAS,              /* b32; valor 0 aut 1 */
     OPTIO_NUMERUS,              /* s32; i32 quoque si minimum positivum
                                  * est */
+    OPTIO_LONGUS,               /* s64, fines quoque */
     OPTIO_FRACTUS,              /* f32 */
     OPTIO_TEXTUS,               /* constans character*, ex argv */
     OPTIO_MAGNITUDO,            /* i32[II]: "1280x720"; fines utrique
                                  * lateri */
-    OPTIO_SERIES                /* OptionumSeries: iterari licet */
+    OPTIO_SERIES,               /* OptionumSeries: iterari licet */
+    OPTIO_NEGATIO               /* b32; sine valore: adest, FALSUM.
+                                 * Campus alterius optionis est, quae
+                                 * praestitutum ponit */
 } OptioGenus;
 
 nomen structura {
@@ -85,9 +93,14 @@ nomen structura {
 #define OPTIONES_NUMERUS(tabula) \
     ((i32)(magnitudo(tabula) / magnitudo((tabula)[ZEPHYRUM])))
 
+/* constans macro ut textus, prius expansa: XVI fit "16" */
+#define OPTIONES_TEXTUS(numerus)       OPTIONES_TEXTUS_NUDUS(numerus)
+#define OPTIONES_TEXTUS_NUDUS(numerus) #numerus
+
 /* tabulae ipsae sanae: tituli '-' incipiunt et semel declarantur
- * trans partes omnes, praestituta fines servant. Ludus hoc in
- * probatione vocet; legere idem poscit */
+ * trans partes omnes, fines legi possunt et ordinati sunt,
+ * praestituta eos servant. Ludus hoc in probatione vocet; legere
+ * idem poscit */
 b32
 optiones_ludi_probare (
     constans OptionesPars* partes,

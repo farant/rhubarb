@@ -25,4 +25,21 @@
       exactly as written, and NIHIL can mean "no limit" or "keep what
       the struct holds". optiones_ludi_probare checks them.</responsum>
   </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can a limit in the table come from a constant?
+    <responsum symbolum="OPTIONES_TEXTUS optiones_ludi_probare">Yes, with
+      OPTIONES_TEXTUS(NAME), if the constant is a bare number. A sum, a
+      value in brackets or an enum name does not become a number that
+      way, and optiones_ludi_probare refuses it. Write those as numbers
+      and compare them with the constant in a suite.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I let a later word undo a switch that was remembered?
+    <responsum symbolum="OPTIO_NEGATIO">Give the opposite word its own line
+      with the kind OPTIO_NEGATIO and the offset of the same field. It
+      writes FALSUM; the switch itself keeps the default.</responsum>
+  </interrogatio>
 </interrogationes>
+

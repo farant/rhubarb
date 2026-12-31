@@ -16,13 +16,20 @@ nomen structura {
                    i32  latera[II];
         OptionumSeries  additamenta;
                    s32  manens;
+                   s64  semen;
+                   s64  grex;
 } Mores;
+
+#define GREX_MAXIMUS XVI
+#define GREX_SUMMA   (XVI + I)
 
 hic_manens constans OptioLudi FENESTRAE[] = {
     { "-occulta", OPTIO_VEXILLUM, offsetof(Mores, occulta), NIHIL,
       NIHIL, NIHIL, NIHIL, "keep the window hidden" },
     { "-magnitudo", OPTIO_MAGNITUDO, offsetof(Mores, latera), "90",
-      "7680", "1280x720", "WxH", "window size" }
+      "7680", "1280x720", "WxH", "window size" },
+    { "-visibilis", OPTIO_NEGATIO, offsetof(Mores, occulta), NIHIL,
+      NIHIL, NIHIL, NIHIL, "show the window after all" }
 };
 hic_manens constans OptioLudi LUDI[] = {
     { "-pluit", OPTIO_VERITAS, offsetof(Mores, pluit), NIHIL, NIHIL,
@@ -36,7 +43,11 @@ hic_manens constans OptioLudi LUDI[] = {
     { "-additamentum", OPTIO_SERIES, offsetof(Mores, additamenta),
       NIHIL, NIHIL, NIHIL, "FILE", "a plugin; may be repeated" },
     { "-manens", OPTIO_NUMERUS, offsetof(Mores, manens), NIHIL, NIHIL,
-      NIHIL, "N", "keeps what the caller stored" }
+      NIHIL, "N", "keeps what the caller stored" },
+    { "-semen", OPTIO_LONGUS, offsetof(Mores, semen), NIHIL, NIHIL,
+      "9007199254740993", "N", "seed of the world" },
+    { "-grex", OPTIO_LONGUS, offsetof(Mores, grex), "0",
+      OPTIONES_TEXTUS(GREX_MAXIMUS), "4", "N", "size of the flock" }
 };
 
 interior vacuum
@@ -96,6 +107,9 @@ _sectio_praestituta (
     CREDO_AEQUALIS_I32(mores.latera[ZEPHYRUM], 1280u);
     CREDO_AEQUALIS_I32(mores.latera[I], 720u);
     CREDO_AEQUALIS_I32(mores.additamenta.numerus, ZEPHYRUM);
+    CREDO_GRADUS("longus ultra LIII bitos integer manet");
+    CREDO_VERUM(mores.semen == (s64)9007199 * 1000000000 + 254740993);
+    CREDO_VERUM(mores.grex == 4);
     CREDO_GRADUS("sine praestituto manet quod vocans posuit");
     CREDO_AEQUALIS_S32(mores.manens, 7);
 }
@@ -123,6 +137,18 @@ _sectio_lectio (
     CREDO_VERUM(strcmp(mores.additamenta.valores[I], "q") == ZEPHYRUM);
     CREDO_AEQUALIS_S32(mores.manens, -4);
 
+    CREDO_GRADUS("longi, et finis e constante");
+    CREDO_VERUM(_legere("-semen -9223372036854775807 -grex 16", &mores,
+        &causa));
+    CREDO_VERUM(mores.semen == -(s64)(~(i64)ZEPHYRUM >> I));
+    CREDO_VERUM(mores.grex == XVI);
+
+    CREDO_GRADUS("negatio vexillum prius tollit, posterius non");
+    CREDO_VERUM(_legere("-occulta -visibilis", &mores, &causa));
+    CREDO_FALSUM(mores.occulta);
+    CREDO_VERUM(_legere("-visibilis -occulta", &mores, &causa));
+    CREDO_VERUM(mores.occulta);
+
     CREDO_GRADUS("verbum posterius vincit");
     CREDO_VERUM(_legere("-oves 3 -oves 5", &mores, &causa));
     CREDO_AEQUALIS_S32(mores.oves, 5);
@@ -137,7 +163,9 @@ _sectio_recusata (
         "-pluit 2", "-hora 24.5", "-hora nan", "-hora inf",
         "-magnitudo 640", "-magnitudo 640x", "-magnitudo 8000x720",
         "-magnitudo 99999999999999999999x100", "-oves 99999999999",
-        "oves 3"
+        "oves 3", "-oves 2147483648", "-oves 4294967297",
+        "-semen 9223372036854775808", "-semen -", "-semen 1.5",
+        "-grex 17", "-grex -1"
     };
             Mores mores;
     OptionesCausa causa;
@@ -168,6 +196,20 @@ _sectio_tabulae (
     hic_manens constans OptioLudi EXTRA[] = {
         { "-oves", OPTIO_NUMERUS, ZEPHYRUM, "0", "9", "10", "N", "x" }
     };
+    hic_manens constans OptioLudi PRAVAE[] = {
+        { "-a", OPTIO_LONGUS, ZEPHYRUM, "0",
+          OPTIONES_TEXTUS(GREX_SUMMA), NIHIL, "N", "x" },
+        { "-a", OPTIO_NUMERUS, ZEPHYRUM, "GREX", NIHIL, NIHIL, "N",
+          "x" },
+        { "-a", OPTIO_NUMERUS, ZEPHYRUM, "9", "0", NIHIL, "N", "x" },
+        { "-a", OPTIO_FRACTUS, ZEPHYRUM, "0", "1x", NIHIL, "H", "x" },
+        { "-a", OPTIO_TEXTUS, ZEPHYRUM, "0", NIHIL, NIHIL, "T", "x" }
+    };
+    hic_manens constans OptioLudi NEGATA[] = {
+        { "-a", OPTIO_NEGATIO, ZEPHYRUM, NIHIL, NIHIL, "1", NIHIL,
+          "x" }
+    };
+    i32 k;
      OptionesPars partes[III];
             Mores mores;
     OptionesCausa causa;
@@ -184,6 +226,16 @@ _sectio_tabulae (
     CREDO_GRADUS("praestitutum extra fines");
     CREDO_FALSUM(optiones_ludi_probare(partes + II, I, &causa));
     CREDO_VERUM(strstr(causa.textus, "default") != NIHIL);
+    CREDO_GRADUS("negatio praestitutum non habet");
+    partes[II].tabula = NEGATA;
+    CREDO_FALSUM(optiones_ludi_probare(partes + II, I, &causa));
+    CREDO_GRADUS("fines qui legi non possunt aut inversi sunt");
+    per (k = ZEPHYRUM; k < OPTIONES_NUMERUS(PRAVAE); k++)
+    {
+        partes[II].tabula = PRAVAE + k;
+        CREDO_FALSUM(optiones_ludi_probare(partes + II, I, &causa));
+        CREDO_VERUM(strstr(causa.textus, "limits") != NIHIL);
+    }
 }
 
 interior vacuum
