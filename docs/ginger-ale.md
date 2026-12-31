@@ -289,6 +289,25 @@ Maps drawn by hand on old paper. Knows nothing about any world.
 | `charta_stilus` | Ink lines that tremble a little, washes, and the paper itself. A picture may be a window into a bigger sheet, so pieces join without a seam. | `charta_creare(piscina, latitudo, altitudo, semen)`, then `charta_fenestram_ponere(c, x0, y0, l, a)` for a piece |
 | `charta_signa` | The signs of the map: mountains, trees, rocks, castle, camp, cave, compass rose. | `charta_signum(c, CHARTA_SIGNUM_PICEA, x, y, altitudo, semen)` |
 
+### `areolae`
+
+Divides any outline, holes included, into evenly sized cells that share their borders. It draws nothing and does not know what the cells are for: vines use the borders for stems, and a village could use them for lanes and plots.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `areolae` | Evenly spread points, the cell around each point, and one net of corners and borders. Some cells can be made larger. | `areolae_ambitum_addere(forma, puncta, n, AREOLAE_ADDIT)`, then `areolae_facere(piscina, forma, &mores)` |
+
+### `pampinus`
+
+Vines with leaves, flowers and berries that fill any shape and never overlap. The method follows Lingdong Huang's description of [Non-overlapping floral patterns](https://www.media.mit.edu/projects/non-overlapping-floral-patterns/overview/) (MIT Media Lab); the code is our own.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `pampinus` | The vines as lines only, one thing in each cell. | `pampinus_facere(piscina, rete, &mores)` |
+| `pampinus_charta` | Draws them in ink on a `charta`. On stone, `lapis_faciem_caelare` cuts the same lines. | `pampinum_in_charta_ducere(c, pampinus, &mores, x, y)` |
+
+`tools/pampinus.c` makes three example pictures: `pampinus ora` (a border around a finished map), `pampinus littera` (the initial of Psalm 1) and `pampinus lapis` (a carved stone).
+
 ### `muri`
 
 Stone walls that fall into ruin. They know nothing of castles.

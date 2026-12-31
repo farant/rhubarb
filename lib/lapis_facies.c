@@ -18,6 +18,9 @@
 #define LUCIS_RADIUS     17.0f    /* pixela imaginis lucis */
 #define LUCIS_SCALA      ((f32)LAPIS_LUCIS_LATUS / (f32)LATUS)
 
+/* infra hoc sulcus firmus pallido non impletur (_tegulam_pingere) */
+#define CAELATI_SUMMUM   95.0f
+
 #define MUSCI_LIMEN      64       /* infra: saxum nudum */
 #define ANGULI_RADIUS    90
 #define ORAE_LATITUDO    16       /* recessus faciei */
@@ -220,7 +223,8 @@ _sulcare (
     f32  ay,
     f32  bx,
     f32  by,
-    f32  radius)
+    f32  radius,
+    f32  summum)
 {
     f32 dx        = bx - ax;
     f32 dy        = by - ay;
@@ -251,7 +255,7 @@ _sulcare (
             }
             h = (1.0f - _radix(qq) / radius) * 1.35f;
             h = h > 1.0f ? 1.0f : h;
-            v = (s32)(h * (2.0f - h) * 255.0f);
+            v = (s32)(h * (2.0f - h) * summum);
             si (v > (s32)linea[x])
             {
                 linea[x] = (i8)v;
@@ -278,12 +282,38 @@ lapis_faciem_incidere (
     {
         redde;
     }
-    _sulcare(f->currens, ax, ay, bx, by, SULCI_RADIUS);
+    _sulcare(f->currens, ax, ay, bx, by, SULCI_RADIUS, 255.0f);
     _sordidare(f, c[0], c[1], c[2], c[3]);
     f->fines[0] = c[0] < f->fines[0] ? c[0] : f->fines[0];
     f->fines[1] = c[1] < f->fines[1] ? c[1] : f->fines[1];
     f->fines[2] = c[2] > f->fines[2] ? c[2] : f->fines[2];
     f->fines[3] = c[3] > f->fines[3] ? c[3] : f->fines[3];
+}
+
+vacuum
+lapis_faciem_caelare (
+    LapisFacies* f,
+            f32  ax,
+            f32  ay,
+            f32  bx,
+            f32  by,
+            f32  radius,
+            f32  profunditas)
+{
+    s32 c[IV];
+
+    ax      = ax * LAPIS_SCALA + LAPIS_ORIGO_X;
+    ay      = ay * LAPIS_SCALA + LAPIS_ORIGO_Y;
+    bx      = bx * LAPIS_SCALA + LAPIS_ORIGO_X;
+    by      = by * LAPIS_SCALA + LAPIS_ORIGO_Y;
+    radius *= LAPIS_SCALA;
+    si (!_capsa(ax, ay, bx, by, radius, LATUS, c))
+    {
+        redde;
+    }
+    _sulcare(f->firmus, ax, ay, bx, by, radius, profunditas
+        * CAELATI_SUMMUM);
+    _sordidare(f, c[0], c[1], c[2], c[3]);
 }
 
 interior vacuum
@@ -421,7 +451,7 @@ lapis_faciei_notas (
         f32 cx = x + NOTAE_SPATIUM * (f32)k;
 
         _sulcare(f->firmus, cx, NOTAE_Y - 6.0f, cx, NOTAE_Y + 6.0f,
-            NOTAE_RADIUS);
+            NOTAE_RADIUS, 255.0f);
     }
     si (notae > ZEPHYRUM)
     {
@@ -749,7 +779,8 @@ lapis_faciei_litteram (
             _sulcare(f->adumbratio, ax * LAPIS_SCALA + LAPIS_ORIGO_X,
                 ay * LAPIS_SCALA + LAPIS_ORIGO_Y,
                 bx * LAPIS_SCALA + LAPIS_ORIGO_X,
-                by * LAPIS_SCALA + LAPIS_ORIGO_Y, UMBRAE_RADIUS);
+                by * LAPIS_SCALA + LAPIS_ORIGO_Y, UMBRAE_RADIUS,
+                255.0f);
             ax = bx;
             ay = by;
         }

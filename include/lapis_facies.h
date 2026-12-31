@@ -89,6 +89,20 @@ lapis_faciem_incidere (
             f32  bx,
             f32  by);
 
+/* Ornamentum vetus circa litteram: sulcus tenuis et humilis, sine
+ * pallido et sine luce. @radius unitatum, @profunditas 0 .. 1. Post
+ * lapis_faciei_litteram et lapis_faciei_perficere vocandum: illae
+ * sulcos omnes tollunt */
+vacuum
+lapis_faciem_caelare (
+    LapisFacies* f,
+            f32  ax,
+            f32  ay,
+            f32  bx,
+            f32  by,
+            f32  radius,
+            f32  profunditas);
+
 /* sulcus currens evanescit: profunditas per partem CCLVI-esimam
  * minuitur; ZEPHYRUM delet */
 vacuum
