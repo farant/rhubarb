@@ -24,6 +24,7 @@
 #include "filum.h"
 #include "forma_locanda.h"
 #include "harena_iactus_pictura.h"
+#include "heros_fungus.h"
 #include "heros_procyon.h"
 #include "heros_sagittarius.h"
 #include "heros_vulpes.h"
@@ -66,7 +67,7 @@ nomen structura {
     constans character* basis;
     constans character* tabula;
     constans character* cyclus;
-    constans character* figura;       /* vulpes, procyon */
+    constans character* figura;       /* vulpes, procyon, fungus */
     constans character* scribendum;   /* plagula GLB */
     constans character* habitus;  /* unda, sella, arcus; NIHIL: cyclus */
                    f32  tempus;
@@ -101,7 +102,7 @@ _usus (vacuum)
         "usage: heros_specimen [-exemplar GLB] [-caput] [-cyclus NAME]"
         " [-tempus S]\n"
         "                      [-quadra N] [-gyrus DEG] [-tabula PATH]\n"
-        "                      [-ludus] [-mensura FRAMES] [-habitus unda|sella|arcus] [-scribe GLB] [-figura vulpes|procyon]\n"
+        "                      [-ludus] [-mensura FRAMES] [-habitus unda|sella|arcus] [-scribe GLB] [-figura vulpes|procyon|fungus]\n"
         "                      [-magnitudo WxH] [-basis PATH]"
         " [-pannus] [-cursus SPEED]\n"
         "Draws the player figure from four sides to PATH.png, below the"
@@ -324,10 +325,14 @@ _formas_parare (
     }
     cursus->heros  = cursus->formarum;
     statua         = strcmp(o->figura, "procyon") == ZEPHYRUM
-        ? heros_procyon(cursus->piscina) : heros_vulpes(cursus->piscina);
+        ? heros_procyon(cursus->piscina)
+        : strcmp(o->figura, "fungus") == ZEPHYRUM
+        ? heros_fungus(cursus->piscina) : heros_vulpes(cursus->piscina);
     si (   !statua || !heros_motus_vestiti_addere(statua,
         strcmp(o->figura, "procyon") == ZEPHYRUM
-        ? HEROIS_PROCYONIS_VESTIS : 0.0f, cursus->piscina))
+        ? HEROIS_PROCYONIS_VESTIS
+        : strcmp(o->figura, "fungus") == ZEPHYRUM ? HEROIS_FUNGI_VESTIS
+        : 0.0f, cursus->piscina))
     {
         fprintf(stderr, "heros_specimen: cannot build the figure\n");
         redde FALSUM;

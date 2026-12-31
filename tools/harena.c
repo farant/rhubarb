@@ -333,7 +333,7 @@ _usus (vacuum)
         " [-insidiae]\n"
         "       harena -rogare WORDS\n"
         "characters: fox rabbit golem raccoon giraffe mushroom vulpes procyon"
-        " aviator\n");
+        " fungus aviator\n");
     redde II;
 }
 

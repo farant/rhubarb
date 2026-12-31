@@ -1317,6 +1317,8 @@ hic_manens constans Pendulum PENDULA[] = {
         0.15f, 0.45f, 32.0f },
     { HEROIS_LACINIA_DEXTRA, { -0.40f, -0.50f, 0.0f }, 120.0f, 11.0f,
         0.15f, 0.45f, 32.0f },
+    { HEROIS_PERA, { 0.08f, -0.26f, 0.0f }, 130.0f, 7.0f, 0.60f, 0.15f,
+        16.0f },
     { HEROIS_FOCALE, { 0.0f, -0.45f, 0.02f }, 110.0f, 8.0f, 0.55f,
         0.55f,
         60.0f },
