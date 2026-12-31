@@ -102,6 +102,9 @@ jacket:
   limb end, whichever is lower, so legs hanging over a ledge do not lift
   the skirt.
 
-5 columns per panel instead of 9: a column on every second ridge, the
-pleats between ride along as offsets. 150 us per step instead of 270
-on the mini, pleats look crisper, and the crouch is fuller.
+Columns: 9 per panel, one on every ridge and valley of the pleats. 5
+(every second ridge, 150 us instead of 270 on the mini) looked just as
+good in stills, but the shin came through in a run: only net POINTS are
+pushed out, and at the hem they were 0.32 apart, more than a leg is
+wide. `pannus_penetratio` measures points too and does not see that;
+look at the film. The rule: point distance below the thinnest limb.

@@ -95,12 +95,12 @@ hic_manens constans Habitus FUNGUS = {
     { HEROIS_PERA, { 0.767f, 1.215f, 0.02f }, { 1.0f, 0.13f, 0.0f },
         0.20f, 0.32f, 0.25f }
 };
-/* columnae in iugis tantum: rugae inter eas cum reti feruntur. Recessus
+/* columnae in ipsis rugis: inter rariores tibia exiret. Recessus
  * parvus: stola plena manet. Cauda rotunda in ea sedet */
 hic_manens constans Habitus CUNICULA = {
     MOLES_CUNICULAE, NUMERUS(MOLES_CUNICULAE),
     { HEROIS_STOLA_ANTERIOR, HEROIS_LACINIA_SINISTRA,
-        HEROIS_STOLA_POSTERIOR, HEROIS_LACINIA_DEXTRA }, IV, IX, V,
+        HEROIS_STOLA_POSTERIOR, HEROIS_LACINIA_DEXTRA }, IV, IX, IX,
     -0.04f, 1.0f, 0.50f, VERUM,
     { HEROIS_CAUDA, { 0.0f, 1.64f, -0.47f }, { 0.0f, 0.0f, -1.0f },
         0.16f, 0.17f, 0.20f }
