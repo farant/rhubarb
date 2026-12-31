@@ -4233,6 +4233,118 @@ _sectio_foci (
     _scaenam_claudere(&s);
 }
 
+/* FOCI OTIOSI: facies non iterum pingitur ob rem quae umbram non iacit,
+ * ob ventum alibi, aut dum focus extra visum est. Scaena ut in
+ * _sectio_foci */
+interior vacuum
+_sectio_foci_otiosi (
+    CredoContextus* c)
+{
+                 Scaena  s;
+                 Statua* statuae[III];
+                 Statua* nova;
+     StereometriaMatrix  locationes[III];
+           StatuaLocata* l;
+       StatuaPictrixLux  lux;
+           StatuaOculus  o;
+           StatuaOculus  aversus;
+    StatuaPictrixNumeri  numeri;
+                    i32  lucet;
+                    i32  k;
+
+    si (!_scaenam(c, &s, C))
+    {
+        _sine_corpore(c);
+        redde;
+    }
+    per (k = ZEPHYRUM; k < III; k++)
+    {
+        statuae[k] = _statuam_parare(c, I, Z_UNUM);
+        CREDO_NECESSE(statua_finire(statuae[k], c->piscina));
+        CREDO_VERUM(statua_pictrix_parare(s.sp, statuae[k]));
+    }
+    locationes[ZEPHYRUM] = _supinum(4.0f, 0.0f, 0.0f);
+    locationes[I] = _supinum(0.5f, 0.0f, 1.0f);
+    locationes[II] = _supinum(0.2f, 3.0f, 1.0f);
+    l = _locatas(c, statuae, locationes, III, VERUM);
+    o = _oculus(0.0f, 6.0f, 0.0f, 0.0f, 90.0f);
+    o.illuminatum = VERUM;
+    o.lux = stereometria_vector(0.0f, 1.0f, 0.0f);
+    aversus = o;
+    aversus.locus.y = 40.0f;
+    aversus.inclinatio = -89.0f;
+    lux = _lux_nulla();
+    lux.foci_densi = VERUM;
+    lux.foci_numerus = I;
+    lux.foci[ZEPHYRUM].locus[ZEPHYRUM] = 2.0f;
+    lux.foci[ZEPHYRUM].locus[I] = 2.0f;
+    lux.foci[ZEPHYRUM].radius = 7.0f;
+    lux.foci[ZEPHYRUM].semidiametrum = 0.02f;
+    _tria(lux.foci[ZEPHYRUM].lux, 6.0f);
+    statuae[II]->materiae[ZEPHYRUM].sine_umbra = VERUM;
+    CREDO_NECESSE(_lucem_pingere(&s, l, III, &o, &lux, &numeri));
+    CREDO_AEQUALIS_I32(numeri.facies_focorum, VI);
+    CREDO_VERUM(_octetus(&s, LII, XLVIII) <= I);
+
+    CREDO_GRADUS("res sine umbra mota: nihil iterum pingitur");
+    locationes[II]  = _supinum(0.2f, 3.0f, 1.2f);
+    l               = _locatas(c, statuae, locationes, III, VERUM);
+    CREDO_NECESSE(_lucem_pingere(&s, l, III, &o, &lux, &numeri));
+    CREDO_AEQUALIS_I32(numeri.facies_focorum, ZEPHYRUM);
+
+    CREDO_GRADUS("eadem umbram iaciens: facies eius pingitur");
+    statuae[II]->materiae[ZEPHYRUM].sine_umbra = FALSUM;
+    locationes[II] = _supinum(0.2f, 3.0f, 1.0f);
+    l = _locatas(c, statuae, locationes, III, VERUM);
+    CREDO_NECESSE(_lucem_pingere(&s, l, III, &o, &lux, &numeri));
+    CREDO_MAIOR_I32(numeri.facies_focorum, ZEPHYRUM);
+
+    CREDO_GRADUS("ventus prope rem flexam: facies eius solae; procul:"
+        " nulla");
+    statuae[II]->materiae[ZEPHYRUM].ventosa  = 1.0f;
+    lux.ventus[ZEPHYRUM]                     = 0.2f;
+    lux.tempus                               = 1.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, III, &o, &lux, &numeri));
+    lux.tempus = 1.5f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, III, &o, &lux, &numeri));
+    imprimere("    facies prope ventum %u\n", numeri.facies_focorum);
+    CREDO_MAIOR_I32(numeri.facies_focorum, ZEPHYRUM);
+    CREDO_MINOR_I32(numeri.facies_focorum, V);
+    locationes[II]  = _supinum(0.2f, 30.0f, 1.0f);
+    l               = _locatas(c, statuae, locationes, III, VERUM);
+    CREDO_NECESSE(_lucem_pingere(&s, l, III, &o, &lux, &numeri));
+    lux.tempus = 2.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, III, &o, &lux, &numeri));
+    CREDO_AEQUALIS_I32(numeri.facies_focorum, ZEPHYRUM);
+
+    CREDO_GRADUS("statua nova alibi parata: umbrae manent; renovata"
+        " prope: facies eius pinguntur");
+    nova = _statuam_parare(c, I, Z_UNUM);
+    CREDO_NECESSE(statua_finire(nova, c->piscina));
+    CREDO_VERUM(statua_pictrix_parare(s.sp, nova));
+    CREDO_NECESSE(_lucem_pingere(&s, l, III, &o, &lux, &numeri));
+    CREDO_AEQUALIS_I32(numeri.facies_focorum, ZEPHYRUM);
+    CREDO_VERUM(statua_pictrix_renovare(s.sp, statuae[I]));
+    CREDO_NECESSE(_lucem_pingere(&s, l, III, &o, &lux, &numeri));
+    CREDO_MAIOR_I32(numeri.facies_focorum, ZEPHYRUM);
+    CREDO_MINOR_I32(numeri.facies_focorum, V);
+
+    CREDO_GRADUS("focus extra visum: exspectat; rediens statim recte"
+        " umbrat");
+    locationes[I] = _supinum(0.5f, 0.0f, 1.0f);
+    locationes[I].e[XIV] = 5.0f;
+    l = _locatas(c, statuae, locationes, III, VERUM);
+    CREDO_NECESSE(_lucem_pingere(&s, l, III, &aversus, &lux, &numeri));
+    CREDO_AEQUALIS_I32(numeri.focorum, I);
+    CREDO_AEQUALIS_I32(numeri.facies_focorum, ZEPHYRUM);
+    CREDO_NECESSE(_lucem_pingere(&s, l, III, &o, &lux, &numeri));
+    CREDO_MAIOR_I32(numeri.facies_focorum, ZEPHYRUM);
+    lucet = _octetus(&s, LII, XLVIII);
+    imprimere("    ubi umbra fuit nunc %u\n", lucet);
+    CREDO_MAIOR_I32(lucet, XX);
+    _scaenam_claudere(&s);
+}
+
 interior i32
 _quoties (
     constans character* textus,
@@ -5642,6 +5754,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "flumina", _sectio_flumina, NIHIL, NIHIL, NIHIL, NIHIL },
     { "vapores", _sectio_vapores, NIHIL, NIHIL, NIHIL, NIHIL },
     { "foci", _sectio_foci, NIHIL, NIHIL, "gravis", NIHIL },
+    { "foci otiosi", _sectio_foci_otiosi, NIHIL, NIHIL, NIHIL, NIHIL },
     { "scintillae", _sectio_scintillae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "qualitas", _sectio_qualitas, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }

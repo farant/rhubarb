@@ -4,6 +4,7 @@
 
 #include "ambulator_constitutio.h"
 #include "acies_visus_constitutio.h"
+#include "ambulator_initium.h"
 #include "aura_constitutio.h"
 #include "cadentia_constitutio.h"
 #include "circuli_undae_constitutio.h"
@@ -252,6 +253,12 @@ ambulator_constitutionem_creare (
     si (!artes_mores_instituere(a->tabula, &a->artes, &causa))
     {
         constitutio_vitium_addere(*vitia, piscina, "artes",
+            causa.textus);
+        redde FALSUM;
+    }
+    si (!ambulator_initium_instituere(a->tabula, &causa))
+    {
+        constitutio_vitium_addere(*vitia, piscina, "initium",
             causa.textus);
         redde FALSUM;
     }

@@ -9,6 +9,7 @@
 /* <aedilis corpus="lib/harena_sonus.c"/> */
 
 #include "latina.h"
+#include "cantus_virgae.h"
 #include "bibliotheca_rerum.h"
 #include "gigas.h"
 #include "gigas_sonus.h"
@@ -72,6 +73,7 @@ nomen structura {
                  i32 illisus_electus;
          SonusBrevis scala[HARENA_SONUS_SCALAE];
         SonusMusicus musica;
+        CantusVirgae cantus;
 } HarenaSonus;
 
 /* @res: radix bibliothecae aut NIHIL. @volumen 0 .. 1. Structura suo
@@ -129,6 +131,15 @@ harena_sonum_rotarum (
             i32  lusor,
             f32  x,
             f32  vis);
+
+/* quoque gradu dum locus cantum admittit: lusor virga cantat
+ * (cantus_virgae.h). Qui dicere desinit, tacet */
+vacuum
+harena_sonum_cantus (
+    HarenaSonus* s,
+            b32  sonat,
+            f32  dextrorsum,
+            f32  sursum);
 
 /* I .. III: quo sono carrus in ferrum recidat, ex moribus
  * (HarenaMores.carri_illisus); alius in proximum finem coercetur */

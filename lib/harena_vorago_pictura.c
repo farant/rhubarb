@@ -3,6 +3,7 @@
 #include "harena_vorago_pictura.h"
 #include "fauces_pictura.h"
 #include "harena_lateris_formae.h"
+#include "harena_ludicrum_pictura.h"
 #include "partes_faber.h"
 #include "partes_hypogei.h"
 #include "stereometria.h"
@@ -16,6 +17,7 @@
 #define PORTAE_ALTAE    3.6f      /* quantum demergantur */
 #define PLICAE          0.09f     /* lintei */
 #define SEQUELA         4.0f      /* oculus foramen sequitur */
+#define PERSONAE_PARS   0.6f      /* persona 1.6 m ad figuram */
 #define ULTIMUM_VISUM   (-9.0f)   /* radii infra: tenebrae */
 
 /* oculus: mensa, camera */
@@ -37,6 +39,12 @@ hic_manens constans Conspectus CONSPECTUS[IV] = {
     { 0.4f, -0.6f, 9.0f, 48.0f, 0.0f }
 };
 
+/* ludus: atrium castelli e propinquo, deinde mensa cum ludentibus */
+hic_manens constans Conspectus IN_ATRIO = { HARENA_MENSAE_ALTA + 0.1f,
+    HARENA_MENSAE_Z + 0.1f, 1.2f, 56.0f, 0.6f };
+hic_manens constans Conspectus LUDENTIUM = { HARENA_MENSAE_ALTA,
+    HARENA_MENSAE_Z + 0.1f, 5.0f, 48.0f, 0.2f };
+
 hic_manens constans FaucesStratum LAPIS[] = {
     { 0.0f, 120.0f, 132.0f, 140.0f }, { 0.08f, 88.0f, 100.0f, 110.0f },
     { 0.4f, 66.0f, 78.0f, 90.0f }, { 0.8f, 48.0f, 58.0f, 70.0f },
@@ -48,6 +56,12 @@ hic_manens constans FaucesStratum LINTEUM[] = {
     { 0.0f, 226.0f, 206.0f, 172.0f }, { 0.07f, 150.0f, 98.0f, 58.0f },
     { 0.4f, 112.0f, 70.0f, 42.0f }, { 0.9f, 70.0f, 43.0f, 30.0f },
     { 1.6f, 38.0f, 24.0f, 20.0f }, { 2.6f, 14.0f, 10.0f, 11.0f },
+    { 3.8f, 3.0f, 2.0f, 4.0f }, { 8.0f, 0.0f, 0.0f, 0.0f }
+};
+hic_manens constans FaucesStratum GRAMEN[] = {
+    { 0.0f, 92.0f, 124.0f, 60.0f }, { 0.05f, 206.0f, 156.0f, 98.0f },
+    { 0.4f, 150.0f, 104.0f, 62.0f }, { 0.9f, 88.0f, 58.0f, 38.0f },
+    { 1.6f, 44.0f, 29.0f, 22.0f }, { 2.6f, 15.0f, 11.0f, 11.0f },
     { 3.8f, 3.0f, 2.0f, 4.0f }, { 8.0f, 0.0f, 0.0f, 0.0f }
 };
 
@@ -158,6 +172,7 @@ nomen structura {
     StereometriaVector foramen;
                    f32 radius;
                    f32 recessus;       /* 0 mensa, 1 camera, 2 aula */
+                   f32 apertio;        /* ludus: 0 atrium, 1 mensa */
                    b32 conclave;       /* scalae: oculus transilit */
                    f32 oculus_x;
                    f32 oculus_z;
@@ -1261,15 +1276,22 @@ _vasarium_fingere (
 interior Statua*
 _mensam_fingere (
     PartesFaber* f,
-            b32  officina)
+            b32  officina,
+            b32  ludus)
 {
-            PartesColor album = officina
+            PartesColor album = ludus
+                ? partes_color(f, 114.0f, 152.0f, 70.0f, 0.015f)
+                : officina
                 ? partes_color(f, 92.0f, 70.0f, 124.0f, 0.02f)
                 : partes_color(f, 236.0f, 222.0f, 192.0f, 0.015f);
-            PartesColor rubrum = officina
+            PartesColor rubrum = ludus
+                ? partes_color(f, 222.0f, 206.0f, 160.0f, 0.02f)
+                : officina
                 ? partes_color(f, 226.0f, 178.0f, 82.0f, 0.03f)
                 : partes_color(f, 176.0f, 60.0f, 54.0f, 0.03f);
-            PartesColor latus = officina
+            PartesColor latus = ludus
+                ? partes_color(f, 124.0f, 60.0f, 54.0f, 0.04f)
+                : officina
                 ? partes_color(f, 80.0f, 60.0f, 110.0f, 0.03f)
                 : partes_color(f, 224.0f, 206.0f, 174.0f, 0.03f);
                     f32 a = HARENA_MENSAE_LONGA;
@@ -1303,7 +1325,8 @@ _mensam_fingere (
                 1.0f };
                            f32 u = ZONAE[j];
                            f32 w = ZONAE[j + I];
-                           s32 m = j == I ? rubrum.prima : album.prima;
+                           s32 m = j == I ? rubrum.prima
+                               : j && ludus ? latus.prima : album.prima;
             StereometriaVector i_i = _v(p[k].x * u, h, p[k].z * u);
             StereometriaVector i_e = _v(p[k].x * w, h, p[k].z * w);
             StereometriaVector n_i = _v(q.x * u, h, q.z * u);
@@ -1353,6 +1376,10 @@ _mensam_fingere (
                     NIHIL);
             }
         }
+    }
+    si (ludus)
+    {
+        harena_ludicri_tabulam_pingere(f, h);
     }
     redde partes_finire(f);
 }
@@ -1462,7 +1489,8 @@ _rem_fingere (
             frange;
         casus HARENA_RES_MENSA:
             redde _mensam_fingere(&f, camera
-                == HARENA_CAMERA_OFFICINAE);
+                == HARENA_CAMERA_OFFICINAE, camera
+                == HARENA_CAMERA_LUDI);
         casus HARENA_RES_COLUMNA:
             _columnam_fingere(&f);
             frange;
@@ -1474,6 +1502,22 @@ _rem_fingere (
             frange;
         casus HARENA_RES_RUDERA:
             _rudera_fingere(&f);
+            frange;
+        casus HARENA_RES_LATER:
+        casus HARENA_RES_CUBUS:
+        casus HARENA_RES_PINNA:
+        casus HARENA_RES_TRABS:
+        casus HARENA_RES_CONUS:
+        casus HARENA_RES_TECTUM:
+        casus HARENA_RES_ALEA:
+        casus HARENA_RES_ARBOR:
+        casus HARENA_RES_HEROS:
+        casus HARENA_RES_HOSTIS:
+        casus HARENA_RES_BALLISTA:
+            si (!harena_ludicrum_fingere(&f, genus, varietas))
+            {
+                redde NIHIL;
+            }
             frange;
         casus HARENA_RES_FORMAE:
         casus HARENA_RES_SPORA:
@@ -1673,8 +1717,9 @@ _locum_struere (
         _v(0.13f, 0.2f, 0.13f), 0.15f, I);
     redde _formare(p->piscina, partes_finire(&f), &p->lucerna)
         && _formare(p->piscina, fauces_puteum_struere(p->piscina,
-        LINTEUM, (i32)(magnitudo(LINTEUM)
-        / magnitudo(LINTEUM[ZEPHYRUM]))), &p->putei[ZEPHYRUM])
+        p->v->genus == HARENA_CAMERA_LUDI ? GRAMEN : LINTEUM,
+        (i32)(magnitudo(LINTEUM) / magnitudo(LINTEUM[ZEPHYRUM]))),
+        &p->putei[ZEPHYRUM])
         && _formare(p->piscina, fauces_puteum_struere(p->piscina, LAPIS,
         (i32)(magnitudo(LAPIS) / magnitudo(LAPIS[ZEPHYRUM]))),
         &p->putei[I]);
@@ -1781,8 +1826,11 @@ harena_vorago_picturam_gradui (
         + (v->phasis < HARENA_VORAGO_CAMERA ? 0.0f
         : v->phasis < HARENA_VORAGO_AULA ? 1.0f : 2.0f);
     n->conclave = harena_vorago_persona(v);
-    n->oculus_x += (n->foramen.x - n->oculus_x) * SEQUELA * PUGNA_DT;
-    n->oculus_z += (n->foramen.z - n->oculus_z) * SEQUELA * PUGNA_DT;
+    t = v->apertio < HARENA_VORAGO_APERTIO_GRADUS ? (f32)v->apertio
+        / (f32)HARENA_VORAGO_APERTIO_GRADUS : 1.0f;
+    n->apertio   = t * t * (3.0f - 2.0f * t);
+    n->oculus_x  += (n->foramen.x - n->oculus_x) * SEQUELA * PUGNA_DT;
+    n->oculus_z  += (n->foramen.z - n->oculus_z) * SEQUELA * PUGNA_DT;
     si (n->conclave != p->prior.conclave)
     {
         p->prior = *n;                /* sub tenebris transilit */
@@ -1895,12 +1943,26 @@ harena_vorago_oculus (
                         : r >= 1.0f ? I : ZEPHYRUM;
     constans Conspectus* a = &CONSPECTUS[basis];
     constans Conspectus* b = basis == III ? a : a + I;
+             Conspectus  ludi;
                     f32  sequela;
                     f32  x = _inter(p->prior.oculus_x, p->nunc.oculus_x,
                         pars);
                     f32 z = _inter(p->prior.oculus_z, p->nunc.oculus_z,
                         pars);
 
+    si (basis == ZEPHYRUM && p->v->genus == HARENA_CAMERA_LUDI)
+    {
+        f32 t = _inter(p->prior.apertio, p->nunc.apertio, pars);
+
+        ludi.y = _inter(IN_ATRIO.y, LUDENTIUM.y, t);
+        ludi.z = _inter(IN_ATRIO.z, LUDENTIUM.z, t);
+        ludi.distantia = _inter(IN_ATRIO.distantia, LUDENTIUM.distantia,
+            t);
+        ludi.inclinatio = _inter(IN_ATRIO.inclinatio,
+            LUDENTIUM.inclinatio, t);
+        ludi.sequela  = _inter(IN_ATRIO.sequela, LUDENTIUM.sequela, t);
+        a             = &ludi;
+    }
     r        = basis == III ? 0.0f : r - (f32)basis;
     sequela  = _inter(a->sequela, b->sequela, r);
     p->pars  = pars;
@@ -1972,6 +2034,59 @@ _locare (
     (vacuum)statua_locatae_addere(index, &l);
 }
 
+interior StereometriaMatrix
+_rei_locatio (
+    constans HarenaVoragoPictura* p,
+                             i32  s,
+                             i32  k,
+                             f32  scala)
+{
+    constans CorporaSitus* nunc   = &p->nunc.situs[s][k];
+    constans CorporaSitus* prior  = p->prior.adest[s][k]
+        ? &p->prior.situs[s][k] : nunc;
+
+    redde stereometria_ex_trs(stereometria_miscere(prior->positio,
+        nunc->positio, p->pars), stereometria_quaternio_slerp(
+        prior->versio, nunc->versio, p->pars), _v(scala, scala, scala));
+}
+
+b32
+harena_vorago_heros_visus (
+    constans HarenaVoragoPictura* p,
+                             i32  index,
+              StereometriaMatrix* locus,
+                             i32* varietas)
+{
+    constans HarenaVoragoScaena* s = &p->v->mensa;
+                            i32  k;
+
+    si (p->v->phasis > HARENA_VORAGO_TRANSITUS)
+    {
+        redde FALSUM;
+    }
+    per (k = ZEPHYRUM; k < s->numerus; k++)
+    {
+        si (s->res[k].genus != HARENA_RES_HEROS || index-- > ZEPHYRUM)
+        {
+            perge;
+        }
+        si (   !p->nunc.adest[ZEPHYRUM][k]
+            || p->nunc.situs[ZEPHYRUM][k].positio.y
+            < HARENA_MENSAE_ALTA + ULTIMUM_VISUM * p->nunc.radius)
+        {
+            redde FALSUM;
+        }
+        *varietas = s->res[k].varietas;
+        *locus = stereometria_multiplicare(_rei_locatio(p, ZEPHYRUM, k,
+            HARENA_VORAGO_SCALA), stereometria_ex_trs(_v(0.0f,
+            HARENA_BASIS_ALTA, 0.0f),
+            stereometria_quaternio_identitas(),
+            _v(PERSONAE_PARS, PERSONAE_PARS, PERSONAE_PARS)));
+        redde VERUM;
+    }
+    redde FALSUM;
+}
+
 interior vacuum
 _res_locare (
              HarenaVoragoPictura* p,
@@ -1986,8 +2101,6 @@ _res_locare (
     {
            constans HarenaRes* r     = &scaena->res[k];
         constans CorporaSitus* nunc  = &p->nunc.situs[s][k];
-        constans CorporaSitus* prior = p->prior.adest[s][k]
-            ? &p->prior.situs[s][k] : nunc;
          constans HarenaForma* forma;
 
         si (   !p->nunc.adest[s][k] || r->genus >= HARENA_RES_FORMAE
@@ -2002,10 +2115,7 @@ _res_locare (
         {
             forma = &p->mensa_aperta;
         }
-        _locare(index, forma, stereometria_ex_trs(
-            stereometria_miscere(prior->positio, nunc->positio,
-            p->pars), stereometria_quaternio_slerp(prior->versio,
-            nunc->versio, p->pars), _v(scala, scala, scala)));
+        _locare(index, forma, _rei_locatio(p, s, k, scala));
     }
 }
 

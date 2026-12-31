@@ -63,6 +63,17 @@ harena_formam_locare (
                      f32  z,
                      f32  angulus);
 
+/* in via flexa. @directio: positiva ad +z; @devexitas: latus +z
+ * deprimitur; @clivus: sursum. Anguli; clivus primus fit */
+vacuum
+harena_formam_vertere (
+           StatuaLocatae* index,
+    constans HarenaForma* forma,
+      StereometriaVector  locus,
+                     f32  directio,
+                     f32  devexitas,
+                     f32  clivus);
+
 /* circa axem z (in plano picturae) versam ponere */
 vacuum
 harena_formam_inclinare (

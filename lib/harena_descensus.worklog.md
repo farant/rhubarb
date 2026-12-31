@@ -41,3 +41,16 @@ signatures of four robot runs of 9000 steps were identical.
 - Joined with the warzone (floors 7, 13): `harena_descensus_locus` says which
   kind a floor is, `_locum_proprium_incipere` starts it, and "ordo" covers the
   warzone and the side-scroller right after it (8, 14).
+
+## 2026-12-31 - the floor plan is a table and a draw
+
+- Six kinds of floor claimed the same numbers. `harena_ordo` now decides:
+  bosses and minecarts are fixed, every other floor ("vicis") is drawn with
+  the seed. New kinds: one line in its TABULA, one in `_mores_ordinis`.
+- `d->ordo` remembers what was really played. The draw could be made from
+  the seed alone, but a player who finds the first seedling on floor 9 would
+  then get a different past, and the same kind could come twice in a row.
+- Starting on floor N (`-solum N`) fills in floors 2 to N-1 as if played.
+- Old recordings of whole descents meet other floors now.
+- A kind whose interval is 0 never comes: TURBA and BELLUM_ALTUM are in the
+  table but nobody gives them an interval yet.

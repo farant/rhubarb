@@ -25,6 +25,8 @@
 #include "harena_bellum.h"
 #include "harena_carrus.h"
 #include "harena_circus.h"
+#include "harena_furtum.h"
+#include "harena_turba.h"
 #include "harena_vorago.h"
 #include "harena_vorago_voces.h"
 #include "harena_hypogeum.h"
@@ -111,6 +113,11 @@ harena_scripturae_vis_circi (
     constans HarenaCircus* circus,
                       i32  adventus);
 
+i32
+harena_scripturae_vis_furti (
+    constans HarenaFurtum* furtum,
+                      i32  adventus);
+
 /* solum voraginis; @merces NIHIL licet */
 vacuum
 harena_scriptura_vorago (
@@ -144,6 +151,22 @@ i32
 harena_scripturae_vis_belli (
     constans HarenaBellum* bellum,
                       i32  adventus);
+
+/* solum turbae: horologium, linea luminum, victi, chartae auctuum,
+ * gigas; @merces NIHIL licet */
+vacuum
+harena_scriptura_turba (
+               HarenaScriptura* s,
+          constans HarenaTurba* turba,
+                constans Pugna* p,
+         constans HarenaMerces* merces,
+    constans HarenaMercesMores* mercium,
+                           i32  adventus);
+
+i32
+harena_scripturae_vis_turbae (
+    constans HarenaTurba* turba,
+                     i32  adventus);
 
 i32
 harena_scripturae_vis_voraginis (
