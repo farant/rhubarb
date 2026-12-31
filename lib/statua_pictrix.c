@@ -48,6 +48,11 @@
 #define FACIES_AMBAE      II
 #define FACIES_NUMERUS    III
 
+/* frondes cedentes: quod sphaera sua hinc abest certe non tangitur
+ * (fronde_excisum in communis.umbrator; ventus incluso) */
+#define FRONDIUM_PROPE    7.5f      /* ab oculo */
+#define FRONDIUM_LATUS    4.5f      /* a linea ad personam */
+
 nomen structura {
     i32 friatio_a;
     i32 friatio_b;
@@ -166,6 +171,8 @@ structura StatuaPictrix {
                  i32  praeviarum;
                  b32  solidi_negati;
                  b32  velum_adest;      /* item */
+                 b32  frondes_adsunt;   /* item */
+  StereometriaVector  frondium_scopus;  /* persona in mundo */
                  b32  solidis_utendum;
                  b32  foramen_adest;    /* huius quadri */
                  b32  herbae_tingunt;   /* item: colorant virides */
@@ -262,7 +269,7 @@ StatuaPictrixQualitas  qualitas;
      PictrixApparatus purgator;
                   f32 foci_loci[STATUA_PICTRIX_FOCI_MAXIMI][IV];
            FociFacies foci_facies[FOCI_TRUNCI];
-                 b32  foci_visi[STATUA_PICTRIX_FOCI_MAXIMI];
+                  b32 foci_visi[STATUA_PICTRIX_FOCI_MAXIMI];
                                           /* quadro priore */
                   b32 foci_petiti[FOCI_TRUNCI];  /* hoc quadro */
                   i32 foci_petitorum;
@@ -2279,13 +2286,15 @@ _speculat (
 }
 
 /* clavis ordinationis et pictionis: facies (II bita), inscriptio
- * statuae (CLAVIS_STATUAE_BITA), pars (CLAVIS_PARTIS_BITA). Partes
+ * statuae (CLAVIS_STATUAE_BITA), frons cedens (I bitum), pars
+ * (CLAVIS_PARTIS_BITA). Partes
  * eiusdem clavis eandem geometriam, materiam et apparatum habent:
  * una pictio fiunt. Bita statuae
  * STATUA_PICTRIX_STATUAE_MAXIMAE capere debent: limes auctus sine
  * his bitis inscriptionem FALSAM legit (ruina, 2026-12-22) */
-#define CLAVIS_PARTIS_BITA    XVIII
-#define CLAVIS_PARS_MAXIMA    0x3FFFFu
+#define CLAVIS_PARTIS_BITA    XVIII     /* cum bito frondis */
+#define CLAVIS_FRONS          0x20000u
+#define CLAVIS_PARS_MAXIMA    0x1FFFFu
 #define CLAVIS_STATUAE_BITA   XII
 #define CLAVIS_STATUA_MAXIMA  0xFFFu
 
@@ -2399,6 +2408,8 @@ nomen structura {
                                             * infra omittitur; 0
                                             * nihil */
            StereometriaVector oculus;      /* in spatio 'visus' */
+                          b32 frondes;     /* partes proximae notantur */
+           StereometriaVector scopus;      /* persona, item */
 } Collectio;
 
 nomen structura {
@@ -2445,6 +2456,8 @@ _pictionem_componere (
                    Propria* propria  = &c->propria[locus];
              PictrixPictio* pictio   = &c->pictiones[locus];
                        b32  praevia  = FALSUM;
+                       b32  frons    = (clavis & CLAVIS_FRONS)
+                           != ZEPHYRUM;
 
     memset(propria, ZEPHYRUM, magnitudo(*propria));
     memset(pictio, ZEPHYRUM, magnitudo(*pictio));
@@ -2465,7 +2478,8 @@ _pictionem_componere (
             + (_perforatur(c, materia) && !materia->ubique ? 16.0f
                 : 0.0f)
             + (materia->ubique ? 32.0f : 0.0f)
-            + (materia->cedens ? 64.0f : 0.0f);
+            + (materia->cedens ? 64.0f : 0.0f)
+            + (frons ? 128.0f : 0.0f);
         propria->tempestas[2]  = materia->ventosa;
         propria->tempestas[3]  = materia->tremula;
         propria->varia[3]      = materia->metallum;
@@ -2527,13 +2541,15 @@ _pictionem_componere (
         propria->tabulae[2]  = materia->herbosa;
     }
     /* res cedens dum velum adest: umbrator apertus velum non habet */
-    alioquin si (   materia && materia->cedens && sp->velum_adest
+    alioquin si (   (frons || (materia && materia->cedens
+                         && sp->velum_adest))
                  && c->apparatus == sp->lucidi)
     {
         pictio->apparatus = sp->lucerni[facies];
     }
     /* res quae hoc quadro nihil excidit: profunditas eius praevia */
     alioquin si (   sp->solidis_utendum && c->apparatus == sp->lucerni
+                 && !frons
                  && propria->varia[0] <= 0.0f
                  && propria->color[3] >= 0.0f
                  && !(sp->foramen_adest && (!materia
@@ -2637,6 +2653,42 @@ _venti_motus (
     alta = alta > 0.0f ? alta : 0.0f;
     redde ventus * ((f32)fabs((f64)materia->ventosa) * 1.6f
         * alta * alta + (f32)fabs((f64)materia->tremula) * 0.6f);
+}
+
+/* num pars ventosa frondibus cedentibus notanda sit: sphaera eius
+ * (NIHIL: ignota) oculum aut lineam ad personam prope tangit. Ceterae
+ * umbratorem celeriorem servant */
+interior b32
+_frons_cedit (
+         constans Collectio* c,
+     constans StatuaMateria* materia,
+     constans StatuaSphaera* sphaera,
+         StereometriaVector  p,
+                        f32  r)
+{
+    f32 longitudo;
+    f32 pars;
+
+    si (   !c->frondes || !materia || !(materia->ventosa > 0.0f)
+        || materia->herbosa > 0.0f)
+    {
+        redde FALSUM;
+    }
+    si (   !sphaera
+        || stereometria_productum(p, p) < (r + FRONDIUM_PROPE)
+            * (r + FRONDIUM_PROPE))
+    {
+        redde VERUM;
+    }
+    longitudo = stereometria_productum(c->scopus, c->scopus);
+    pars = longitudo > 0.0f ? stereometria_productum(p, c->scopus)
+        / longitudo : 0.0f;
+    pars  = pars < 0.0f ? 0.0f : pars > 1.0f ? 1.0f : pars;
+    p.x   -= c->scopus.x * pars;
+    p.y   -= c->scopus.y * pars;
+    p.z   -= c->scopus.z * pars;
+    redde stereometria_productum(p, p) < (r + FRONDIUM_LATUS)
+        * (r + FRONDIUM_LATUS);
 }
 
 /* sphaera partis tota extra arcam lucis iacet */
@@ -2965,7 +3017,9 @@ _colligere (
                 sp->visae[summa->partes].clavis =
                       (facies << (CLAVIS_PARTIS_BITA
                           + CLAVIS_STATUAE_BITA))
-                    | ((i32)inscriptio << CLAVIS_PARTIS_BITA) | index;
+                    | ((i32)inscriptio << CLAVIS_PARTIS_BITA) | index
+                    | (_frons_cedit(c, materia, sphaera, centrum,
+                        radius) ? CLAVIS_FRONS : ZEPHYRUM);
                 sp->visae[summa->partes].ordo = summa->partes;
                 si (c->focorum > ZEPHYRUM)
                 {
@@ -3056,6 +3110,12 @@ _pictiones_parare (
     c.visus        = statua_oculi_matrix(oculus);
     c.cribrum      = statua_cribrum(oculus, latitudo, altitudo);
     c.illuminatum  = oculus->illuminatum;
+    c.frondes      = lucida && sp->frondes_adsunt;
+    si (c.frondes)
+    {
+        c.scopus = stereometria_punctum_transformare(c.visus,
+            sp->frondium_scopus, NIHIL);
+    }
     proiectio = stereometria_perspectiva_inversa(
         oculus->campus * STEREOMETRIA_PI / 180.0f,
         (f32)latitudo / (f32)altitudo, oculus->prope);
@@ -3280,6 +3340,7 @@ statua_pictrix_lux_ordinaria (vacuum)
         ZEPHYRUM,
         { 0.0f, 0.0f, 0.0f },       /* puteus: nullus */
         { 0.0f, 0.0f, 0.0f, 0.0f }, /* velum: nullum */
+        { 0.0f, 0.0f, 0.0f, 0.0f }, /* frondes: nullae */
         { { { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f },
             { 0.0f, 0.0f, 0.0f }, 0.0f } }, /* cedentes: nullae */
         { { { 0.0f, 0.0f, 0.0f }, 0.0f, { 0.0f, 0.0f, 0.0f }, 0.0f } },
@@ -3407,6 +3468,17 @@ _velum_ponere (
     StereometriaVector p;
                    f32 w = 1.0f;
 
+    si (l->frondes[III] > 0.0f)
+    {
+        p = stereometria_punctum_transformare(visus,
+            stereometria_vector(l->frondes[ZEPHYRUM], l->frondes[I],
+                l->frondes[II]), &w);
+        truncus->frondes[ZEPHYRUM]  = p.x;
+        truncus->frondes[I]         = p.y;
+        truncus->frondes[II]        = p.z;
+        truncus->frondes[III]       = l->frondes[III] < 1.0f
+            ? l->frondes[III] : 1.0f;
+    }
     si (   !(l->velum[III] > 0.0f) && !(l->cedentes[ZEPHYRUM].vis
                > 0.0f)
         && !(l->cedentes[I].vis > 0.0f) && !(l->cedentes[II].vis
@@ -4414,6 +4486,13 @@ statua_pictrix_scaenam_pingere (
         sp->perforans     = lux && lux->puteus[II] > 0.0f;
         sp->lucernis_utendum = lux && (lux->foci_numerus > ZEPHYRUM
             || lux->resultus_vis > 0.0f);
+        sp->frondes_adsunt = lux && lux->frondes[III] > 0.0f;
+        si (sp->frondes_adsunt)
+        {
+            sp->frondium_scopus = stereometria_vector(
+                lux->frondes[ZEPHYRUM], lux->frondes[I],
+                lux->frondes[II]);
+        }
         sp->velum_adest = lux && (lux->velum[III] > 0.0f
             || lux->cedentes[ZEPHYRUM].vis > 0.0f
             || lux->cedentes[I].vis > 0.0f

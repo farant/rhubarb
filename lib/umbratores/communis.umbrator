@@ -73,6 +73,10 @@ truncus Quadrum : quadrum {
     f4 cedens_c_i;
     f4 cedens_c_ii;
     f4 cedens_c_planum;
+    f4 frondes;         /* FRONDES cedentes: xyz scopus personae in
+                         * spatio OCULI, w vis (0: nullae, pictura
+                         * eadem). Partes signo CXXVIII notatae inter
+                         * oculum et eum, et iuxta oculum, exciduntur */
     f4 foci_modus;      /* FOCI (ignes, lucernae): x numerus eorum
                          * (0: nulli, pictura eadem). Loci
                          * sequuntur: xyz in spatio OCULI, w radius
@@ -322,6 +326,23 @@ f32 domibus_excisum (f3 oculi, f3 normalis, f2 mundi, f2 pixeli)
             quadrum.cedens_b_ii, quadrum.cedens_b_planum)),
         domo_excisum(mundi, n, altum, tremor, quadrum.cedens_c_i,
             quadrum.cedens_c_ii, quadrum.cedens_c_planum));
+}
+
+/* FRONDES: ut velum, sed etiam quod oculo proximum est quoquoversus
+ * abest: oculus in coma ipsa stare potest. Mensurae cum
+ * FRONDIUM_PROPE et FRONDIUM_LATUS (statua_pictrix.c) congruant */
+f32 fronde_excisum (f3 oculi, f2 pixeli)
+{
+    f32 quadratum = maximum(scalare(quadrum.frondes.xyz,
+        quadrum.frondes.xyz), 0.0001);
+    f32 pars  = scalare(oculi, quadrum.frondes.xyz) / quadratum;
+    f32 abest = mensura(oculi - quadrum.frondes.xyz * pars);
+    f32 via   = pars > 0.0 && pars < 0.95
+        ? satura((1.5 + 2.0 * pars - abest) / 1.2) : 0.0;
+    f32 prope = satura((6.5 - mensura(oculi)) / 2.5);
+
+    redde maximum(via, prope) * quadrum.frondes.w
+        > satura(tremor_pixeli(pixeli)) * 0.999 ? 1.0 : 0.0;
 }
 
 f32 velo_excisum (f3 oculi, f2 pixeli)

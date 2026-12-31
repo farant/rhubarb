@@ -521,6 +521,12 @@ nomen structura {
      * personam lato, non pinguntur. Vis ZEPHYRUS (ordinarius): nullum,
      * pictura eadem */
     f32 velum[IV];
+    /* FRONDES: xyz scopus personae in mundo, vis 0 .. 1. Quod arborum
+     * et fruticum (StatuaMateria.ventosa, non herbosa) inter oculum et
+     * eum aut iuxta ipsum oculum est tremore pixelorum evanescit;
+     * umbram servat. Oculo celeri, qui per comas ferri potest. Vis
+     * ZEPHYRUS (ordinarius): pictura eadem */
+    f32 frondes[IV];
     /* DOMUS CEDENTES: quod CEDENTIUM in quadrangulo (x z angulorum,
      * circuitu positivo) supra planum (y = p[0] x + p[1] z + p[2])
      * stat evanescit, vi 0 .. 1; umbram servat. Scopus veli semper

@@ -5420,6 +5420,70 @@ _sectio_velum (
     _scaenam_claudere(&s);
 }
 
+/* FRONDES: res ventosa inter oculum et personam aut iuxta oculum
+ * abest, cetera manent */
+interior vacuum
+_sectio_frondes (
+    CredoContextus* c)
+{
+                 Scaena  s;
+                 Statua* q = _statuam_parare(c, I, Z_UNUM);
+          StatuaMateria* m = &q->materiae[ZEPHYRUM];
+           StatuaLocata* l;
+       StatuaPictrixLux  lux;
+           StatuaOculus  o;
+                    i32  plena;
+                    i32  vacua;
+                    i32  summa;
+
+    si (!_scaenam(c, &s, C))
+    {
+        _sine_corpore(c);
+        redde;
+    }
+    _colorare(q, ZEPHYRUM, 0.3f, 0.6f, 0.1f);
+    CREDO_NECESSE(statua_finire(q, c->piscina));
+    CREDO_VERUM(statua_pictrix_parare(s.sp, q));
+    /* planum z = 0, oculus ad z = 10, persona post planum ad z = -4 */
+    l              = _locatas(c, &q, NIHIL, I, FALSUM);
+    o              = _oculus(0.0f, 0.0f, 10.0f, 0.0f, 0.0f);
+    o.illuminatum  = VERUM;
+    o.lux          = stereometria_vector(0.0f, 0.0f, 1.0f);
+    lux            = _lux_nulla();
+    _tria(lux.sol, 1.0f);
+    m->ventosa     = 1.0f;
+
+    CREDO_GRADUS("frondes nullae: res ventosa tota pingitur");
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    plena = MEDIUM(&s);
+    summa = _summa(&s);
+
+    CREDO_GRADUS("quod ante personam est cedit");
+    lux.frondes[II]   = -4.0f;
+    lux.frondes[III]  = 1.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    vacua = MEDIUM(&s);
+    CREDO_VERUM(vacua >= plena + XL || plena >= vacua + XL);
+
+    CREDO_GRADUS("persona ante planum: nihil cedit");
+    lux.frondes[II] = 3.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(_summa(&s), summa);
+
+    CREDO_GRADUS("persona eadem, oculus proximus: cedit");
+    lux.frondes[II]  = 1.0f;
+    o.locus.z        = 3.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(MEDIUM(&s), vacua);
+
+    CREDO_GRADUS("res non ventosa manet, etiam cedens");
+    m->ventosa  = 0.0f;
+    m->cedens   = VERUM;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(MEDIUM(&s), plena);
+    _scaenam_claudere(&s);
+}
+
 /* VAPORES: globuli molles post aquam picti */
 interior vacuum
 _sectio_vapores (
@@ -5743,6 +5807,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "foramen", _sectio_foramen, NIHIL, NIHIL, NIHIL, NIHIL },
     { "puteus", _sectio_puteus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "velum", _sectio_velum, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "frondes", _sectio_frondes, NIHIL, NIHIL, NIHIL, NIHIL },
     { "gramen", _sectio_gramen, NIHIL, NIHIL, NIHIL, NIHIL },
     { "ventus", _sectio_ventus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "transitus", _sectio_transitus, NIHIL, NIHIL, NIHIL, NIHIL },
