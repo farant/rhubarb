@@ -86,10 +86,10 @@ _sectio_concursus (
     memset(licet, ZEPHYRUM, magnitudo(licet));
 
     CREDO_GRADUS("ictus solus plene sonat, statim iteratus tacet");
-    CREDO_AEQUALIS_F32(sonus_concursus_lucrum(&turba, &licet[ZEPHYRUM],
-        t, 1.0f), 1.0f);
-    CREDO_AEQUALIS_F32(sonus_concursus_lucrum(&turba, &licet[ZEPHYRUM],
-        t + secunda / C, 1.0f), 0.0f);
+    CREDO_VERUM(sonus_concursus_lucrum(&turba, &licet[ZEPHYRUM],
+        t, 1.0f) == 1.0f);
+    CREDO_VERUM(sonus_concursus_lucrum(&turba, &licet[ZEPHYRUM],
+        t + secunda / C, 1.0f) == 0.0f);
 
     CREDO_GRADUS("alius sonus eodem tempore sonat, sed lenior");
     prior = sonus_concursus_lucrum(&turba, &licet[I], t, 1.0f);
@@ -109,8 +109,8 @@ _sectio_concursus (
         1.0f) > 0.99f);
 
     CREDO_GRADUS("horologium denuo incipit: non tacet");
-    CREDO_AEQUALIS_F32(sonus_concursus_lucrum(&turba, &licet[ZEPHYRUM],
-        ZEPHYRUM, 1.0f), 1.0f);
+    CREDO_VERUM(sonus_concursus_lucrum(&turba, &licet[ZEPHYRUM],
+        ZEPHYRUM, 1.0f) == 1.0f);
 }
 
 hic_manens constans CredoSectio SECTIONES[] = {
