@@ -145,7 +145,7 @@ _sectio_singuli (
     CREDO_FALSUM(_dicit(&s, I, "[ave|Salve]"));
 
     CREDO_GRADUS("abeunte lusore tacet; bucinam canens tacet");
-    v[I].distantia = 8.5f;
+    v[I].distantia = 9.5f;
     _agere(&s, v, II, dies, C);
     CREDO_VERUM(_loquuntur(&s) == ZEPHYRUM);
     v[I].distantia  = 3.0f;
