@@ -264,6 +264,14 @@ _absolutum (
 }
 
 interior s32
+_maior (
+    s32 a,
+    s32 b)
+{
+    redde a > b ? a : b;
+}
+
+interior s32
 _minor (
     s32 a,
     s32 b)
@@ -951,4 +959,148 @@ munia_mandatum_instat (
         }
     }
     redde FALSUM;
+}
+
+
+/* ==================================================
+ * Horae
+ * ================================================== */
+
+nomen structura {
+    s32 ab;
+    s32 ad;
+    s32 vis;          /* ignis; laboris: nihil refert */
+} Spatium;
+
+#define SPATIA_DIEI       II
+#define HORA(h, m)        ((h) * 60 + (m))
+/* minuta quibus ignis crescit, et post finem decrescit */
+#define IGNIS_ORTUS       20
+#define IGNIS_OCCASUS     40
+
+#define RIVUS_FOCI        97u
+
+hic_manens constans Spatium LABORES[MUNIA_GENERUM][SPATIA_DIEI] = {
+    { { HORA(6, 0), HORA(20, 0), 0 }, { 0, 0, 0 } },      /* puteus */
+    { { HORA(4, 0), HORA(13, 0), 0 }, { 0, 0, 0 } },      /* pistrinum */
+    { { HORA(7, 0), HORA(12, 0), 0 },
+        { HORA(13, 30), HORA(18, 0), 0 } },               /* ferraria */
+    { { HORA(10, 30), HORA(14, 30), 0 },
+        { HORA(17, 0), HORA(23, 0), 0 } },                /* taberna */
+    { { HORA(6, 0), HORA(19, 0), 0 }, { 0, 0, 0 } }       /* chors */
+};
+
+/* pistor ante lucem accendit, ut mane panis adsit */
+hic_manens constans Spatium IGNES[MUNIA_GENERUM][SPATIA_DIEI] = {
+    { { 0, 0, 0 }, { 0, 0, 0 } },
+    { { HORA(3, 0), HORA(9, 30), 1024 }, { 0, 0, 0 } },
+    { { HORA(7, 0), HORA(12, 0), 1024 },
+        { HORA(13, 30), HORA(18, 0), 1024 } },
+    { { HORA(10, 30), HORA(14, 0), 700 },
+        { HORA(17, 0), HORA(22, 0), 900 } },
+    { { 0, 0, 0 }, { 0, 0, 0 } }
+};
+
+interior s32
+_minuta (
+    s32 hora)
+{
+    hora %= DIEI_MINUTA;
+    redde hora < ZEPHYRUM ? hora + DIEI_MINUTA : hora;
+}
+
+interior s32
+_ardor (
+    s32 ab,
+    s32 ad,
+    s32 vis,
+    s32 hora)
+{
+    si (vis <= ZEPHYRUM || hora < ab || hora >= ad + IGNIS_OCCASUS)
+    {
+        redde ZEPHYRUM;
+    }
+    si (hora >= ad)
+    {
+        redde vis * (ad + IGNIS_OCCASUS - hora) / IGNIS_OCCASUS;
+    }
+    redde hora - ab < IGNIS_ORTUS ? vis * (hora - ab + I) / IGNIS_ORTUS
+        : vis;
+}
+
+b32
+munia_laborat (
+    s32 genus,
+    s32 hora)
+{
+    s32 k;
+
+    si (genus < ZEPHYRUM || genus >= MUNIA_GENERUM)
+    {
+        redde FALSUM;
+    }
+    hora = _minuta(hora);
+    per (k = ZEPHYRUM; k < SPATIA_DIEI; k++)
+    {
+        si (hora >= LABORES[genus][k].ab && hora < LABORES[genus][k].ad)
+        {
+            redde VERUM;
+        }
+    }
+    redde FALSUM;
+}
+
+b32
+munia_ignem_habet (
+    s32 genus)
+{
+    redde genus >= ZEPHYRUM && genus < MUNIA_GENERUM
+        && IGNES[genus][ZEPHYRUM].vis > ZEPHYRUM;
+}
+
+s32
+munia_ignis (
+    constans MuniaLocus* locus,
+                    s32  hora)
+{
+    s32 vis = ZEPHYRUM;
+    s32 k;
+
+    si (!locus || !locus->viget || !munia_ignem_habet(locus->genus))
+    {
+        redde ZEPHYRUM;
+    }
+    hora = _minuta(hora);
+    per (k = ZEPHYRUM; k < SPATIA_DIEI; k++)
+    {
+        constans Spatium* q = &IGNES[locus->genus][k];
+
+        vis = _maior(vis, _ardor(q->ab, q->ad, q->vis, hora));
+    }
+    redde vis;
+}
+
+s32
+munia_focus (
+    i32 semen,
+    s32 hora)
+{
+    s32 vesper = HORA(16, 30) + _sors(semen, RIVUS_FOCI, ZEPHYRUM,
+        120);
+    s32 meridies  = HORA(11, 0) + _sors(semen, RIVUS_FOCI, I, 60);
+    s32 mane      = HORA(5, 45) + _sors(semen, RIVUS_FOCI, II, 60);
+    s32 vis;
+
+    hora  = _minuta(hora);
+    vis   = _ardor(vesper, vesper + 150 + _sors(semen, RIVUS_FOCI, III,
+        90), 700 + _sors(semen, RIVUS_FOCI, IV, 324), hora);
+    si (_sors(semen, RIVUS_FOCI, V, C) < 45)
+    {
+        vis = _maior(vis, _ardor(meridies, meridies + 75, 500, hora));
+    }
+    si (_sors(semen, RIVUS_FOCI, VI, C) < 30)
+    {
+        vis = _maior(vis, _ardor(mane, mane + 50, 400, hora));
+    }
+    redde vis;
 }

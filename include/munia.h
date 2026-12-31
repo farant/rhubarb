@@ -415,4 +415,34 @@ munia_mandatum_instat (
                        s32  ab_hora,
                        s32  ad_horam);
 
+
+/* ==================================================
+ * Horae: minuta diei (extra 0 .. 1439: dies alius)
+ * ================================================== */
+
+/* an genus hac hora laboret aut pateat. Puteus et chors: tota luce */
+b32
+munia_laborat (
+    s32 genus,
+    s32 hora);
+
+/* an genus ignem poscat qui per caminum fumat */
+b32
+munia_ignem_habet (
+    s32 genus);
+
+/* vis ignis loci hac hora, 0 .. MUNIA_VIS: paulatim crescit, lentius
+ * decrescit. Locus qui non viget: 0 */
+s32
+munia_ignis (
+    constans MuniaLocus* locus,
+                    s32  hora);
+
+/* idem de foco domus: vespere omnes, meridie et mane quaedam; quaeque
+ * horas suas ex semine habet */
+s32
+munia_focus (
+    i32 semen,
+    s32 hora);
+
 #endif /* MUNIA_H */

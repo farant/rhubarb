@@ -2707,4 +2707,8 @@
   <vocabulum lemma="oscillatio" lingua="latina" classis="substantivum" nota="motus penduli (oscillare); lib/campana_statua.c 2026-12-30">
     <forma textus="oscillatio" casus="nominativus" numerus="singularis" genus="femininum"/>
   </vocabulum>
+  <vocabulum lemma="fumarium" lingua="latina" classis="substantivum" nota="exitus fumi in tecto (Colum., Mart.); fumarium.h 2026-12-31">
+    <forma textus="fumarium" casus="nominativus" numerus="singularis" genus="neutrum"/>
+    <forma textus="fumaria" casus="nominativus" numerus="pluralis" genus="neutrum"/>
+  </vocabulum>
 </glossarium>

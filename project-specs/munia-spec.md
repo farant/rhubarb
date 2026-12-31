@@ -71,4 +71,18 @@ yet, and both ways stay open:
 
 ## Next
 
-Smoke from the chimney. Villagers doing the work.
+Villagers doing the work.
+
+## Hours and smoke
+
+| Place | Works | Fire |
+|---|---|---|
+| bakery | 4:00 to 13:00 | 3:00 to 9:30 |
+| smithy | 7:00 to 12:00, 13:30 to 18:00 | the same |
+| tavern | 10:30 to 14:30, 17:00 to 23:00 | 10:30 to 14:00, 17:00 to 22:00 |
+| well, farm | daylight | none |
+| homes | | everyone toward evening, starting between 16:30 and 18:30 for 2.5 to 4 hours; about half also at noon, a third at dawn |
+
+`munia_laborat(genus, minute)`, `munia_ignis(place, minute)` and
+`munia_focus(seed, minute)` answer this. A place that has stopped has no fire,
+so its chimney goes cold too.

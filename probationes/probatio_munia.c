@@ -422,7 +422,64 @@ _sectio_idem_semen (
     piscina_destruere(piscina);
 }
 
+/* horae: quis quando ardeat */
+interior vacuum
+_sectio_horae (
+    CredoContextus* c)
+{
+    MuniaLocus l;
+           s32 mane    = ZEPHYRUM;
+           s32 vesper  = ZEPHYRUM;
+           s32 nox     = ZEPHYRUM;
+           s32 saltus  = ZEPHYRUM;
+           i32 k;
+           s32 h;
+
+    (vacuum)c;
+    memset(&l, ZEPHYRUM, magnitudo(l));
+    l.viget = VERUM;
+    l.genus = MUNIA_PISTRINUM;
+    CREDO_AEQUALIS_S32 (munia_ignis(&l, 5 * 60), MUNIA_VIS);
+    CREDO_AEQUALIS_S32 (munia_ignis(&l, 15 * 60), ZEPHYRUM);
+    CREDO_AEQUALIS_S32 (munia_ignis(&l, 29 * 60), MUNIA_VIS);
+    l.viget = FALSUM;
+    CREDO_AEQUALIS_S32 (munia_ignis(&l, 5 * 60), ZEPHYRUM);
+    l.viget = VERUM;
+    l.genus = MUNIA_FERRARIA;
+    CREDO_AEQUALIS_S32 (munia_ignis(&l, 10 * 60), MUNIA_VIS);
+    CREDO_AEQUALIS_S32 (munia_ignis(&l, 21 * 60), ZEPHYRUM);
+    CREDO_VERUM (munia_laborat(MUNIA_FERRARIA, 10 * 60));
+    CREDO_FALSUM (munia_laborat(MUNIA_FERRARIA, 13 * 60));
+    l.genus = MUNIA_PUTEUS;
+    CREDO_AEQUALIS_S32 (munia_ignis(&l, 10 * 60), ZEPHYRUM);
+    CREDO_FALSUM (munia_ignem_habet(MUNIA_CHORS));
+    CREDO_FALSUM (munia_ignem_habet(MUNIA_GENERUM));
+    CREDO_FALSUM (munia_laborat(-I, ZEPHYRUM));
+    per (k = ZEPHYRUM; k < C; k++)
+    {
+        s32 prior = munia_focus(k, -I);
+
+        mane    += munia_focus(k, 9 * 60) > ZEPHYRUM;
+        vesper  += munia_focus(k, 19 * 60) > ZEPHYRUM;
+        nox     += munia_focus(k, 2 * 60) > ZEPHYRUM;
+        per (h = ZEPHYRUM; h < 1440; h++)
+        {
+            s32 vis = munia_focus(k, h);
+
+            saltus += vis < ZEPHYRUM || vis > MUNIA_VIS
+                || vis - prior > 60 || prior - vis > 60;
+            prior = vis;
+        }
+    }
+    CREDO_AEQUALIS_S32 (mane, ZEPHYRUM);
+    CREDO_AEQUALIS_S32 (nox, ZEPHYRUM);
+    CREDO_AEQUALIS_S32 (vesper, C);
+    /* numquam subito */
+    CREDO_AEQUALIS_S32 (saltus, ZEPHYRUM);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
+    { "horae", _sectio_horae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "argumenta", _sectio_argumenta, NIHIL, NIHIL, NIHIL, NIHIL },
     { "descriptiones", _sectio_descriptiones, NIHIL, NIHIL, NIHIL,
         NIHIL },

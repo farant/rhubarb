@@ -5,6 +5,7 @@
 #include "credo.h"
 #include "oppidum.h"
 #include "oppidum_clivus.h"
+#include "oppidum_caminus.h"
 #include "oppidum_munia.h"
 #include "oppidum_munia_statua.h"
 #include "oppidum_rete.h"
@@ -122,6 +123,15 @@ _sectio_semina (
             }
             oppidum_munia_occupare(o, m);
             CREDO_VERUM(o->occupatorum >= (l ? III : I));
+            si (l)
+            {
+                OppidumCaminus fumarium;
+
+                /* pistrinum semper caminum habet, supra tectum */
+                CREDO_VERUM(oppidum_caminum_locare(
+                    &o->aedificia[m->aedificia[l->sedes]], &fumarium));
+                CREDO_VERUM(fumarium.os > fumarium.pes);
+            }
         }
         piscina_reficere(piscina, ante);
     }

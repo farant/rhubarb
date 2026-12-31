@@ -721,6 +721,14 @@ oppidum_munia_occupare (
             _chortem_aequare(o, s);
             o->calcatum = VERUM;
         }
+        /* officinae ignis per caminum domus suae exit */
+        alioquin si (   m->aedificia[m->munia->loci[k].sedes]
+                     >= ZEPHYRUM
+                     && munia_ignem_habet(m->munia->loci[k].genus))
+        {
+            o->aedificia[m->aedificia[m->munia->loci[k].sedes]].caminus
+                = VERUM;
+        }
     }
     o->occupatorum = ZEPHYRUM;
     per (k = ZEPHYRUM; k < m->rerum
@@ -767,7 +775,7 @@ _a_parte (
 
 s32
 oppidum_munia_stationes_liberare (
-             OppidumRete* rete,
+              OppidumRete* rete,
     constans OppidumMunia* m)
 {
     s32 ablatae = ZEPHYRUM;
@@ -780,8 +788,8 @@ oppidum_munia_stationes_liberare (
     per (k = rete->stationum - I; k >= ZEPHYRUM; k--)
     {
         constans OppidumRetisStatio* s = &rete->stationes[k];
-        s32 i;
-        s32 j;
+                                s32  i;
+                                s32  j;
 
         per (i = ZEPHYRUM; i < m->rerum; i++)
         {
