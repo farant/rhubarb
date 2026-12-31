@@ -28,11 +28,12 @@ _ianua (
               constans Oppidum* o,
           constans OppidumRete* rete,
                            s32  aedificium,
+                           b32  superior,
              OppidumIanuaSitus* situs)
 {
     s32 k;
 
-    si (!oppidum_ianuam_locare(o, &o->aedificia[aedificium], FALSUM,
+    si (!oppidum_ianuam_locare(o, &o->aedificia[aedificium], superior,
         situs))
     {
         redde NIHIL;
@@ -59,7 +60,9 @@ _profunditas (
     s32 x = (a->x[ZEPHYRUM] + a->x[I] - a->x[II] - a->x[III]) / II;
     s32 z = (a->z[ZEPHYRUM] + a->z[I] - a->z[II] - a->z[III]) / II;
 
-    redde -(x * e->d_x + z * e->d_z) / OPPIDUM_RETIS_DIRECTIO;
+    s32 q = (x * e->d_x + z * e->d_z) / OPPIDUM_RETIS_DIRECTIO;
+
+    redde q < ZEPHYRUM ? -q : q;
 }
 
 /* aedificium loci, aut -I */
@@ -105,6 +108,9 @@ _domum_legere (
       constans OppidumAedificium* a;
       constans OppidumRetisIanua* q;
                  ConclavePetitio* p = &e->petitio;
+                             b32  superior;
+                             s32  sinister;
+                             s32  dexter;
                              s32  longitudo;
                              s32  intus;
                              s32  n;
@@ -118,7 +124,16 @@ _domum_legere (
         redde FALSUM;
     }
     a = &o->aedificia[e->aedificium];
-    q = _ianua(o, rete, e->aedificium, &situs);
+    /* ianua ad viam inferiorem potior; aliter tergum domus est facies */
+    superior  = FALSUM;
+    q         = _ianua(o, rete, e->aedificium, superior, &situs);
+    si (!q && locus < ZEPHYRUM)
+    {
+        superior  = VERUM;
+        q         = _ianua(o, rete, e->aedificium, superior, &situs);
+    }
+    sinister  = superior ? I : III;
+    dexter    = superior ? ZEPHYRUM : II;
     si (!q)
     {
         redde FALSUM;
@@ -129,7 +144,7 @@ _domum_legere (
     e->d_x  = q->d_x;
     e->d_z  = q->d_z;
     conclave_petitio_ordinaria(p);
-    longitudo  = _t(e, a->x[III], a->z[III], a->x[II], a->z[II]);
+    longitudo  = _t(e, a->x[sinister], a->z[sinister], a->x[dexter], a->z[dexter]);
     intus      = longitudo - II * MURUS;
     p->semen   = a->semen;
     si (locus < ZEPHYRUM)
@@ -144,7 +159,7 @@ _domum_legere (
     p->profunditas  = _profunditas(e, a) - II * MURUS;
 /* domus angustior aut latior quam conclave: loca proportione servantur */
 #define INTUS(t) (((t) - MURUS) * p->latitudo / intus)
-    p->ianua.x       = INTUS(_t(e, a->x[III], a->z[III], q->x, q->z));
+    p->ianua.x       = INTUS(_t(e, a->x[sinister], a->z[sinister], q->x, q->z));
     p->ianua.semi    = q->latitudo / II;
     p->ianua.imum    = ZEPHYRUM;
     p->ianua.summum  = q->altitudo;
@@ -160,26 +175,26 @@ _domum_legere (
         }
         si (r->positura.genus == MUNIA_PARS_FURNUS)
         {
-            p->furnus_x = INTUS(_t(e, a->x[III], a->z[III], r->x,
+            p->furnus_x = INTUS(_t(e, a->x[sinister], a->z[sinister], r->x,
                 r->z));
         }
         si (r->positura.genus == MUNIA_PARS_MENSA)
         {
-            p->taberna.x       = INTUS(_t(e, a->x[III], a->z[III], r->x,
+            p->taberna.x       = INTUS(_t(e, a->x[sinister], a->z[sinister], r->x,
                 r->z));
             p->taberna.semi    = APERTURAE_SEMI;
             p->taberna.imum    = APERTURAE_IMUM;
             p->taberna.summum  = APERTURAE_SUMMUM;
         }
     }
-    n               = oppidum_fenestras_legere(o, a, FALSUM, fenestrae);
+    n               = oppidum_fenestras_legere(o, a, superior, fenestrae);
     p->fenestrarum  = ZEPHYRUM;
     per (k = ZEPHYRUM; k < n
         && p->fenestrarum < CONCLAVE_APERTURAE_MAXIMAE; k++)
     {
         ConclaveApertura* f = &p->fenestrae[p->fenestrarum];
 
-        f->x       = INTUS(_t(e, a->x[III], a->z[III], fenestrae[k].x,
+        f->x       = INTUS(_t(e, a->x[sinister], a->z[sinister], fenestrae[k].x,
             fenestrae[k].z));
         f->semi    = FENESTRAE_SEMI;
         f->imum    = fenestrae[k].imum - e->y;

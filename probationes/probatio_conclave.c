@@ -302,8 +302,8 @@ _sectio_oppida (
             /* furnus in latere eodem ac foris */
             alibi += domus[k].locus >= ZEPHYRUM
                 && (domus[k].petitio.furnus_x
-                > domus[k].petitio.ianua.x) == (q.latus > ZEPHYRUM)
-                ? ZEPHYRUM : I;
+                    > domus[k].petitio.ianua.x) != (q.latus > ZEPHYRUM)
+                ? I : ZEPHYRUM;
         }
         piscina_destruere(piscina);
     }

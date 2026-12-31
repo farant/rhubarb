@@ -34,8 +34,8 @@ nomen structura {
 } OppidumConclave;
 
 /*
- * oppidum_conclavia_legere - pistrina, deinde domus ceterae, quae ianuam
- * inferiorem habent. Officinae aliae conclave nondum habent
+ * oppidum_conclavia_legere - pistrina, deinde domus ceterae, quae ianuam habent
+ * (inferior potior). Officinae aliae conclave nondum habent
  *
  * @domus: 'maximae' capit
  *
