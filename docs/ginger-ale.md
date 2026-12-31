@@ -366,9 +366,11 @@ The player figures made by us, and the way their limbs bend.
 | `heros` | The joints of a player figure; takes off cap, pack or stick. | `heros_partes_celare(matrices, HEROS_PARS_SARCINA)` |
 | `heros_formae` | Tubes, cloth, buttons and raised stars from which player figures are made. | `heros_lineas(f, articulus, genus, x, lineae, n, latera, 0.0f, NIHIL)` |
 | `heros_motus` | Every animation the walker and the dungeon ask for. | `heros_motus_addere(statua, piscina)` |
+| `heros_pannus` | The skirt of the raccoon's jacket as cloth: which joints and limb sizes. | `heros_pannus_creare(piscina, statua, tituli)` |
 | `heros_plagula` | Hands our own figures to the games as if they were model files. | `heros_plagula("statuae/fox-remade.glb", piscina)` |
 | `heros_procyon` | The raccoon wizard. | `heros_procyon(piscina)` |
 | `heros_vulpes` | The fox tinkerer. | `heros_vulpes(piscina)` |
+| `pannus_lusoris` | Lets the player's figure wear its cloth in a game, whichever figure it is now. | `pannus_lusoris_vestire(p, sp, tituli, ms, &l, &velum)` |
 | `membrum_flexum` | Bends an arm or a leg so that its end reaches a point. | `membrum_flectere(radix, meta, a, b, polus)` |
 
 ### `incola`
@@ -703,6 +705,15 @@ strict arithmetic, so the same inputs give the same race on every system.
 | `vehiculum` | One kart: springs, steering, drift, boost, walls, spinning out, karts bumping into each other. | `vehiculum_gradi(&v, &mores, &campus, &voluntas, dt)` |
 | `vehiculum_constitutio` | Its settings (`vehiculum.*`) for the settings panel. | `vehiculum_constitutio_instituere(tabula, &mores, &causa)` |
 | `curriculum` | A closed road from a few points: height, banking, walls or open edges, jumps, boost pads, and a driver that follows it. | `curriculum_struere(&via, puncta, numerus, piscina)`, `curriculum_campus(&via)` |
+
+### `pannus`
+
+Loose cloth on a figure: a coat's skirt, a cape. For looks only.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `pannus` | A net of points hung on threads: gravity, movement and wind move it, limbs push it out, it never tangles. | `pannus_gradi(p, sedes, membra, ventus, dt)` |
+| `pannus_statua` | Turns stiff parts of a model into such a cloth and draws the model's own surface on it. | `pannus_statua_creare(piscina, statua, &forma)` |
 
 ### `corpora`
 

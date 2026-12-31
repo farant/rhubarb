@@ -1,0 +1,14 @@
+<interrogationes unitas="pannus_statua">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I turn a stiff coat of a model into cloth?
+    <responsum symbolum="pannus_statua_creare pannus_statua_gradi pannus_statua_celare pannus_statua_locare">Name
+      the nodes of the coat, the joint it hangs from and the limbs in
+      PannusStatuaForma. Each frame, after the final pose: call
+      pannus_statua_gradi, then pannus_statua_celare to hide the stiff
+      parts, then pannus_statua_locare for the cloth as a model of its
+      own, and statua_pictrix_renovare to send it to the card. Every
+      figure needs its own cloth.</responsum>
+  </interrogatio>
+
+</interrogationes>
