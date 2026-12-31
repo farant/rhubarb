@@ -76,7 +76,7 @@ _v (
 }
 
 interior f32
-_lineariter (
+_inter (
     f32 a,
     f32 b,
     f32 t)
@@ -457,12 +457,12 @@ heros_tractus_gradum (
 {
     tensio          = tensio < 0.0f ? 0.0f : tensio > 1.0f ? 1.0f
         : tensio;
-    gradus->ante    = _lineariter(t->ante[ZEPHYRUM], t->ante[I],
+    gradus->ante    = _inter(t->ante[ZEPHYRUM], t->ante[I],
         tensio);
     gradus->nervus  = HEROS_ARCUS_NERVUS * t->arcus - t->via * tensio;
-    gradus->versio  = _lineariter(t->versio[ZEPHYRUM], t->versio[I],
+    gradus->versio  = _inter(t->versio[ZEPHYRUM], t->versio[I],
         tensio);
-    gradus->inclinatio = _lineariter(t->inclinatio[ZEPHYRUM],
+    gradus->inclinatio = _inter(t->inclinatio[ZEPHYRUM],
         t->inclinatio[I], tensio);
 }
 

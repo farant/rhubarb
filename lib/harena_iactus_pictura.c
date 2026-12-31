@@ -625,8 +625,8 @@ harena_iactus_picturam_figurae (
     per (k = ZEPHYRUM; k < PUGNA_ATHLETAE; k++)
     {
         /* socius eandem figuram iam gerit */
-        si (k != lusor && p->mensae[k] == statua
-            && p->scalae[k] == scala)
+        si (   p->mensae[k] == statua && p->scalae[k] == scala
+            && k != lusor)
         {
             p->tractus[lusor]  = p->tractus[k];
             p->mensae[lusor]   = statua;
