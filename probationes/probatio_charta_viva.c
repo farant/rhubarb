@@ -17,7 +17,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#define INSULA_LATUS  CXXVIII
+#define INSULA_LATUS  CCLVI
 #define SEMEN         XXI
 #define LINEA         (CHARTA_TESSERA * IV)
 #define VIAE_PUNCTA   XXIV
@@ -44,7 +44,7 @@ _insulam_parare (
     i->mundus.formula.insulae_latus = INSULA_LATUS;
     i->regio   = ambulator_regio(SEMEN, TERRENUM_PLAGA_PINETUM);
     i->orbis   = orbis_terrenum_insulam_parare(piscina, &i->mundus,
-        INSULA_LATUS + XVI, &i->regio, &vitium);
+        INSULA_LATUS + XXXII, &i->regio, &vitium);
     si (!i->orbis)
     {
         printf("insula: %s\n", vitium ? vitium : "deest");
@@ -70,8 +70,8 @@ _viae_punctum (
 {
     f32 u = (f32)k / (f32)(VIAE_PUNCTA - I);
 
-    *x  = -700.0f + 1000.0f * u;
-    *z  = 500.0f - 900.0f * u * u;
+    *x  = -1300.0f + 2000.0f * u;
+    *z  = 900.0f - 1700.0f * u * u;
 }
 
 interior vacuum
