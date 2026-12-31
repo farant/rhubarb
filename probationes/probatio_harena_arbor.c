@@ -363,6 +363,7 @@ _sectio_victi (
         0.02f));
     CREDO_AEQUALIS_S32(artes.merita, II);
     CREDO_AEQUALIS_S32(artes.experientia, IV);
+    CREDO_VERUM(_merces.emit);
 
     CREDO_GRADUS("linea pingitur dum restat, sub tabella tacet");
     memset(&s, ZEPHYRUM, magnitudo(s));

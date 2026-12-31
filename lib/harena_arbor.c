@@ -287,7 +287,13 @@ harena_arbor_victos_curare (
                  HarenaMerces* merces,
                           f32  dt)
 {
-    redde experientia_curare(visus, artes, mores, merces->victi, dt);
+    s32 prior       = experientia_gradus(artes);
+    b32 servandae   = experientia_curare(visus, artes, mores,
+        merces->victi, dt);
+
+    /* gradus novus auditur, ut res empta */
+    merces->emit = merces->emit || experientia_gradus(artes) > prior;
+    redde servandae;
 }
 
 interior vacuum

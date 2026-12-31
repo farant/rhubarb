@@ -11449,7 +11449,8 @@ _victoriam_curare (
        b32  victus_prior,
        s64  ms)
 {
-    b32 patebat = cursus->artium.experientia.restat > 0.0f;
+    b32 patebat  = cursus->artium.experientia.restat > 0.0f;
+    s32 prior    = experientia_gradus(&cursus->possessiones.artes);
 
     si (cursus->pugna.gigas.victus && !victus_prior)
     {
@@ -11460,6 +11461,12 @@ _victoriam_curare (
         (f32)ms / 1000.0f))
     {
         _possessiones_condere(cursus);
+    }
+    si (   cursus->pugnae_sonant
+        && experientia_gradus(&cursus->possessiones.artes) > prior)
+    {
+        ambulator_pugna_nummum_sonare(&cursus->pugnae_soni,
+            &cursus->sonus);
     }
     si (patebat || cursus->artium.experientia.restat > 0.0f)
     {
