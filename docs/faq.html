@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2505 questions in 681 units · quomodo 1404 · cur 341 · quid 352 · possumne 407 · quare 1</p>
+<p class="nota">2506 questions in 682 units · quomodo 1405 · cur 341 · quid 352 · possumne 407 · quare 1</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -289,6 +289,7 @@
 <li><a href="#heros_motus">heros_motus</a> <span class="nota">2</span></li>
 <li><a href="#heros_plagula">heros_plagula</a> <span class="nota">2</span></li>
 <li><a href="#heros_procyon">heros_procyon</a> <span class="nota">2</span></li>
+<li><a href="#heros_sagittarius">heros_sagittarius</a> <span class="nota">1</span></li>
 <li><a href="#heros_vulpes">heros_vulpes</a> <span class="nota">1</span></li>
 <li><a href="#historia">historia</a> <span class="nota">11</span></li>
 <li><a href="#hora_hybrida">hora_hybrida</a> <span class="nota">3</span></li>
@@ -3942,6 +3943,13 @@
 <div class="responsum">Call heros_procyon with an arena, then heros_motus_vestiti_addere on the result. Hat, goggles and wand come off with heros_partes_celare.<br><span class="nota">symbolum <code>heros_procyon</code> <code>heros_motus_vestiti_addere</code></span></div></li>
 <li id="heros_procyon-2"><span class="status">quomodo</span>where is the tip of the wand, for a light?
 <div class="responsum">At the origin of the joint HEROIS_SCINTILLA in heros.h. Its size is zero except around a strike, so its scale also says how bright the light should be.<br><span class="nota">symbolum <code>heros_procyon</code></span></div></li>
+</ol>
+
+<h2 id="heros_sagittarius">heros_sagittarius</h2>
+<p class="nota"><a href="../include/heros_sagittarius.h"><code>include/heros_sagittarius.h</code></a> · <a href="../lib/heros_sagittarius.interrogationes.stml"><code>lib/heros_sagittarius.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="heros_sagittarius-1"><span class="status">quomodo</span>how do a player figure's hands follow the bow?
+<div class="responsum">Fill a HerosArcus each frame with the handle, the string and the aim (harena_iactus_arcum_invenire does it), then call heros_sagittarium_locare after the cycle is posed. Only figures with the bones of heros.h are bent.<br><span class="nota">symbolum <code>heros_sagittarium_locare</code></span></div></li>
 </ol>
 
 <h2 id="heros_vulpes">heros_vulpes</h2>

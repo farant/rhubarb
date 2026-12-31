@@ -6,8 +6,8 @@
 #include <string.h>
 
 #define GRADUS        (STEREOMETRIA_PI / 180.0f)
-#define VERSIO        38.0f     /* gradus trunci, arcu pleno */
-#define VERSIO_PRIMA  0.55f     /* pars eius arcu laxo */
+#define VERSIO        46.0f     /* gradus trunci, arcu pleno */
+#define VERSIO_PRIMA  0.80f     /* pars eius arcu laxo */
 #define ORIENS        16.0f     /* celeritates lenitatum, per s */
 #define OCCIDENS      7.0f
 #define MANET         0.22f     /* s: habitus post emissionem */
@@ -71,8 +71,8 @@ _revocare (
         m->e[VI]);
     StereometriaVector c  = stereometria_vector(m->e[VIII], m->e[IX],
         m->e[X]);
-    StereometriaVector bc = stereometria_crux(b, c);
-                   f32 d  = stereometria_productum(a, bc);
+    StereometriaVector bc  = stereometria_crux(b, c);
+                   f32 d   = stereometria_productum(a, bc);
 
     si (d > -0.0000001f && d < 0.0000001f)
     {
@@ -159,10 +159,10 @@ _bracchium_ducere (
                    f32  palma)
 {
     s32 superior = (s32)HEROIS_BRACCHIUM_SINISTRUM + (s32)(II * latus);
-    s32 manus    = (s32)HEROIS_MANUS_SINISTRA + (s32)latus;
-    StereometriaVector umerus   = _locus(&m[superior]);
-    StereometriaVector cubitus  = _locus(&m[superior + I]);
-    StereometriaVector carpus   = _locus(&m[manus]);
+    s32 manus = (s32)HEROIS_MANUS_SINISTRA + (s32)latus;
+    StereometriaVector umerus = _locus(&m[superior]);
+    StereometriaVector cubitus = _locus(&m[superior + I]);
+    StereometriaVector carpus = _locus(&m[manus]);
     StereometriaVector meta = stereometria_subtrahere(pugnus,
         stereometria_scalare(ante, palma * scala));
     StereometriaVector digiti;
@@ -206,8 +206,8 @@ _tempus_agere (
     dt        = dt < 0.0f || dt > 0.1f ? 0.0f : dt;
     s->manet  = arcus->tendit ? 0.0f : s->tendebat ? MANET
         : s->manet > dt ? s->manet - dt : 0.0f;
-    s->tendebat  = arcus->tendit;
-    s->tractus   = arcus->tendit ? _ad_unum(arcus->tensio) : s->tractus;
+    s->tendebat = arcus->tendit;
+    s->tractus = arcus->tendit ? _ad_unum(arcus->tensio) : s->tractus;
     agit = arcus->intentus && (arcus->tendit || s->manet > 0.0f);
     lenitas    = 1.0f - (f32)exp(-(f64)(dt * (agit ? ORIENS
         : OCCIDENS)));
@@ -258,8 +258,8 @@ heros_sagittarium_locare (
         /* arcu pleno manus paulum tremit */
         tremor    = arcus->tensio >= 1.0f ? TREMOR * mensurae.scala
             : 0.0f;
-        nervus.y  += tremor * (f32)sin((f64)(mundi * 43.0f));
-        nervus.x  += tremor * (f32)sin((f64)(mundi * 31.0f));
+        nervus.y += tremor * (f32)sin((f64)(mundi * 43.0f));
+        nervus.x += tremor * (f32)sin((f64)(mundi * 31.0f));
     }
     alioquin
     {

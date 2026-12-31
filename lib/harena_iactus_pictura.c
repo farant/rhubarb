@@ -28,8 +28,8 @@
 #define NERVI_Z        (-0.14f)    /* nervus laxus */
 #define NERVI_Y        0.68f
 #define NERVI_TRACTUS  0.42f
-#define ARCUS_DEXTER   0.2f        /* figurae domi factae: addita */
-#define ARCUS_LONGE    0.13f       /* bracchium sinistrum extenditur */
+#define ARCUS_DEXTER   0.16f       /* figurae domi factae: addita */
+#define ARCUS_LONGE    0.04f       /* bracchium sinistrum extenditur */
 #define ARCUS_SUPRA    0.12f
 #define TRACTUS_LONGE  0.12f
 
@@ -577,15 +577,15 @@ _arcum_invenire (
         f32 dextra  = ARCUS_DEXTER * pars_d;
         f32 ante    = ARCUS_ANTE + ARCUS_LONGE * pars_d;
 
-        locus->x  += ad_x * ante - ad_z * dextra;
-        locus->y  += ARCUS_SUPRA * pars_d;
-        locus->z  += ad_z * ante + ad_x * dextra;
+        locus->x += ad_x * ante - ad_z * dextra;
+        locus->y += ARCUS_SUPRA * pars_d;
+        locus->z += ad_z * ante + ad_x * dextra;
         *z_nervi  = NERVI_Z - (NERVI_TRACTUS + TRACTUS_LONGE * pars_d)
             * l->manus.tensio;
         redde VERUM;
     }
-    locus->x  -= ad_x * 0.3f;
-    locus->z  -= ad_z * 0.3f;
+    locus->x -= ad_x * 0.3f;
+    locus->z -= ad_z * 0.3f;
     *gyrus    = stereometria_quaternio_multiplicare(*gyrus,
         stereometria_quaternio_multiplicare(
         stereometria_quaternio_ex_axe(_v(0.0f, 0.0f, 1.0f), 0.6f),
@@ -613,9 +613,9 @@ harena_iactus_arcum_invenire (
                              i32  lusor,
                              f32  mundi)
 {
-                  HerosArcus  a;
-       StereometriaQuaternio  gyrus;
-                         f32  z_nervi;
+                    HerosArcus  a;
+         StereometriaQuaternio  gyrus;
+                           f32  z_nervi;
     constans HarenaIactusLusor* l;
 
     memset(&a, ZEPHYRUM, magnitudo(a));
@@ -666,9 +666,9 @@ _arcum_locare (
     }
     (vacuum)_arcum_invenire(l, domestica, pars, &locus, &gyrus,
         &z_nervi);
-    x  = locus.x;
-    y  = locus.y;
-    z  = locus.z;
+    x = locus.x;
+    y = locus.y;
+    z = locus.z;
     _locare(index, &p->arcus, _v(x, y, z), gyrus, _v(1.0f, 1.0f, 1.0f));
     tractus = stereometria_quaternio_vertere(gyrus, _v(0.0f, 0.0f,
         z_nervi));

@@ -180,7 +180,7 @@ ambulator_visor_personam (
                         f32  pars,
                StatuaLocata* locata)
 {
-    f32 mundi = ((f32)pugna->passus - 1.0f + pars) * PUGNA_DT;
+           f32 mundi = ((f32)pugna->passus - 1.0f + pars) * PUGNA_DT;
     HerosArcus arcus;
 
     harena_iactus_picturam_figurae(p->iactus, ZEPHYRUM,

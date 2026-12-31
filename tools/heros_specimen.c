@@ -453,12 +453,12 @@ _arcum_addere (
     }
     memset(s, ZEPHYRUM, magnitudo(*s));
     memset(i, ZEPHYRUM, magnitudo(*i));
-    q                = &i->lusores[ZEPHYRUM];
-    i->agitur        = VERUM;
-    q->gerit         = VERUM;
-    q->manus.telum   = TELUM_ARCUS;
-    q->spectat_x     = (f32)sin((f64)angulus);
-    q->spectat_z     = (f32)cos((f64)angulus);
+    q                             = &i->lusores[ZEPHYRUM];
+    i->agitur                     = VERUM;
+    q->gerit                      = VERUM;
+    q->manus.telum                = TELUM_ARCUS;
+    q->spectat_x                  = (f32)sin((f64)angulus);
+    q->spectat_z                  = (f32)cos((f64)angulus);
     q->locus[ZEPHYRUM][ZEPHYRUM]  = x;
     q->locus[I][ZEPHYRUM]         = x;
     harena_iactus_picturam_figurae(p, ZEPHYRUM,

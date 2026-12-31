@@ -284,7 +284,8 @@ _pugnus (
     constans StereometriaMatrix* m,
                             f32  longitudo)
 {
-    redde stereometria_punctum_transformare(m, stereometria_vector(0.0f,
+    redde stereometria_punctum_transformare(*m,
+        stereometria_vector(0.0f,
         -longitudo, 0.0f), NIHIL);
 }
 
@@ -295,12 +296,12 @@ _sectio_sagittarius (
                 Statua* s = _vulpes();
       HerosSagittarius* h = (HerosSagittarius*)piscina_allocare(
           piscina_suitae, magnitudo(HerosSagittarius));
-    StereometriaMatrix  m[HEROIS_ARTICULI];
-          StatuaLocata  l;
-            HerosArcus  a;
-         HerosMensurae  q;
-                   f32  tarde;
-                   i32  k;
+    StereometriaMatrix m[HEROIS_ARTICULI];
+          StatuaLocata l;
+            HerosArcus a;
+         HerosMensurae q;
+                   f32 tarde;
+                   i32 k;
 
     (vacuum)ctx;
     heros_mensurae(&q);
@@ -311,9 +312,9 @@ _sectio_sagittarius (
     l.statua    = s;
     l.locatio   = stereometria_translatio(stereometria_vector(3.0f,
         1.0f, -2.0f));
-    a.ante      = stereometria_vector(0.0f, 0.0f, 1.0f);
-    a.manubrium = stereometria_vector(2.8f, 2.1f, -1.45f);
-    a.nervus    = stereometria_vector(2.8f, 2.1f, -2.1f);
+    a.ante       = stereometria_vector(0.0f, 0.0f, 1.0f);
+    a.manubrium  = stereometria_vector(2.84f, 2.1f, -1.54f);
+    a.nervus     = stereometria_vector(2.84f, 2.1f, -2.22f);
     CREDO_VERUM(heros_figura_est(s));
     CREDO_FALSUM(heros_figura_est(NIHIL));
     CREDO_GRADUS("sine arcu cyclus manet");
@@ -348,8 +349,8 @@ _sectio_sagittarius (
         &m[HEROIS_PES_DEXTER]) < 0.0001f);
     tarde = h->tractus;
     CREDO_GRADUS("post emissionem ad cyclum redit");
-    a.tendit  = FALSUM;
-    a.tensio  = 0.0f;
+    a.tendit = FALSUM;
+    a.tensio = 0.0f;
     per (k = 61u; k <= 180u; k++)
     {
         l.matrices = m;
@@ -357,8 +358,8 @@ _sectio_sagittarius (
     }
     CREDO_VERUM(l.matrices == m);
     CREDO_GRADUS("iactus celer: tractus brevis");
-    a.tendit  = VERUM;
-    a.tensio  = 0.1f;
+    a.tendit = VERUM;
+    a.tensio = 0.1f;
     heros_sagittarium_locare(h, &a, 3.02f, &l);
     CREDO_VERUM(h->tractus < tarde * 0.2f);
 }
