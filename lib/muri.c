@@ -1,6 +1,7 @@
 /* muri.c - murus ut cellulae et ruina eius: vide muri.h */
 #include "muri.h"
 #include "muri_arcus.h"
+#include "muri_pes.h"
 #include "fixus.h"
 #include <math.h>
 #include <string.h>
@@ -408,7 +409,13 @@ muri_sustinere (
                             bene = FALSUM;
                         }
                     }
-                    si (!bene && m->genera[c] == MURI_LIMEN_SUPERUM)
+                    si (   m->sectiones
+                        && m->sectiones[h * m->loci + k].trabs)
+                    {
+                        bene = a && b;
+                    }
+                    alioquin si (   !bene
+                                 && m->genera[c] == MURI_LIMEN_SUPERUM)
                     {
                         bene = _limen_superum_fultum(m, h, k, d);
                     }
@@ -1351,6 +1358,40 @@ _segmentum_ad (
     redde via->numerus - I;
 }
 
+/* humus infima sub loco, per totam crassitudinem */
+interior f64
+_humus_infima (
+              MuriAltitudo  altitudo,
+                    vacuum* datum,
+    constans MuriSegmentum* g,
+                       f64  s,
+                       f64  dimidium)
+{
+    f64 infima = 1e9;
+    s32 i;
+    s32 j;
+
+    per (i = -II; i <= II; i++)
+    {
+        f64 t = s + (f64)i * 0.5 * dimidium;
+        f64 x;
+        f64 z;
+        f64 n_x;
+        f64 n_z;
+
+        t = t < 0.0 ? 0.0 : (t > g->longitudo ? g->longitudo : t);
+        muri_in_via(g, t, &x, &z, &n_x, &n_z);
+        per (j = ZEPHYRUM; j <= IV; j++)
+        {
+            f64 q = g->crassitudo * (f64)j * 0.25;
+            f64 y = altitudo(datum, x + n_x * q, z + n_z * q);
+
+            infima = y < infima ? y : infima;
+        }
+    }
+    redde infima;
+}
+
 /* loci ordinum parium et imparium: situs, humus, summum */
 interior s32
 _locos_ponere (
@@ -1393,6 +1434,11 @@ _locos_ponere (
             l->y          = altitudo(datum,
                 l->x + l->n_x * g->crassitudo / 2.0,
                 l->z + l->n_z * g->crassitudo / 2.0);
+            si (praecepta->pes.sequitur)
+            {
+                l->y = _humus_infima(altitudo, datum, g, s - g->s0,
+                    passus * 0.5);
+            }
             l->turris     = g->turris;
             si (l->y < infimum)
             {
@@ -1401,6 +1447,10 @@ _locos_ponere (
         }
     }
     *basis = (s32)floor(infimum / unus) - I;
+    si (praecepta->pes.sequitur)
+    {
+        *basis -= (s32)ceil(praecepta->pes.mersio / unus) + I;
+    }
 
     /* cursus et turris quaeque summo aequo: media humi sub ea */
     per (k = ZEPHYRUM; k < via->greges; k++)
@@ -1430,6 +1480,11 @@ _locos_ponere (
                                      m / unus - (f64)*basis);
                                  s32 summum;
 
+            si (praecepta->pes.libratus)
+            {
+                cursus = (s32)_rotundare(praecepta->pes.y / unus
+                    - (f64)*basis);
+            }
             l->humus = (s32)floor(l->y / unus - (f64)*basis);
             si (l->humus < ZEPHYRUM)
             {
@@ -1438,12 +1493,16 @@ _locos_ponere (
             summum = cursus + praecepta->ordines
                 + ((g->turris && !consilium->rotundum)
                     ? praecepta->turris_ordines : ZEPHYRUM);
-            si (summum < l->humus + IV)
+            si (summum < l->humus + IV && !praecepta->pes.libratus)
             {
                 summum = l->humus + IV;
             }
             l->summum       = summum + praecepta->pinnae;
             l->ordo_cursus  = cursus;
+            si (l->summum < I)
+            {
+                l->summum = I;      /* totus sub humo */
+            }
             si (l->summum > ordines)
             {
                 ordines = l->summum;
@@ -1548,7 +1607,10 @@ _cellulas_ponere (
                     }
                 }
                 /* fenestrae in fronte turrium, ostium turris solae */
-                per (o = ZEPHYRUM; o < g->foramina_numerus; o++)
+                per (o = ZEPHYRUM; o < g->foramina_numerus
+                     && !(praecepta->angulares.longior > 0.0
+                         && praecepta->angulares.aperturae
+                         && !g->turris && !g->arcus); o++)
                 {
                     constans MuriForamen* foramen = &g->foramina[o];
                     f64 distantia = fabs(l->s - g->s0 - foramen->s);
@@ -1610,8 +1672,24 @@ _arcus_ponere (
         m->robur[c]   = fixus_duc(praecepta->lapis.angulus, 39322
             + fixus_duc(52429, _fors((i32)c, I, rivus)));
     }
-    redde muri_arcus_ponere(piscina, m, consilium,
-        praecepta->fines_recti);
+    si (!muri_arcus_ponere(piscina, m, consilium, praecepta))
+    {
+        redde FALSUM;
+    }
+    per (c = ZEPHYRUM; c < muri_cuneus(m, ZEPHYRUM, ZEPHYRUM); c++)
+    {
+        constans MuriSectio* q = &m->sectiones[c / MURI_STRATA];
+
+        si (q->angularis && (q->trabs || c % MURI_STRATA != I))
+        {
+            m->genera[c]  =
+                q->trabs ? MURI_LIMEN_SUPERUM : MURI_ANGULUS;
+            m->robur[c]   = fixus_duc(q->trabs ? praecepta->lapis.limen
+                : praecepta->lapis.angulus, 39322
+                + fixus_duc(52429, _fors((i32)c, I, rivus)));
+        }
+    }
+    redde VERUM;
 }
 
 Murus*
@@ -1722,8 +1800,15 @@ muri_struere (
         }
     }
     _cellulas_ponere(m, praecepta);
+    si (   praecepta->pes.sequitur
+        && !muri_humum_legere(piscina, m, praecepta, altitudo, datum))
+    {
+        redde NIHIL;
+    }
     si (   (consilium->arcus_numerus > ZEPHYRUM
-               || praecepta->fines_recti)
+               || praecepta->fines_recti
+               || praecepta->angulares.longior > 0.0
+               || praecepta->pes.sequitur)
         && !_arcus_ponere(piscina, m, consilium, praecepta))
     {
         redde NIHIL;

@@ -24,8 +24,8 @@ _solum (
                 s32  z)
 {
     constans Oppidum* o = (constans Oppidum*)datum;
-    s32 y;
-    s32 k;
+                 s32  y;
+                 s32  k;
 
     per (k = ZEPHYRUM; k < o->praecepta.viae; k++)
     {
@@ -57,16 +57,16 @@ _spatium (
 
 interior vacuum
 _parietem_scribere (
-              ApparatusParies* w,
-                           s32 x0,
-                           s32 z0,
-                           s32 x1,
-                           s32 z1,
-                           s32 y,
-                           s32 summum,
-                           s32 intus_x,
-                           s32 intus_z,
-                           s32 domus)
+               ApparatusParies* w,
+                           s32  x0,
+                           s32  z0,
+                           s32  x1,
+                           s32  z1,
+                           s32  y,
+                           s32  summum,
+                           s32  intus_x,
+                           s32  intus_z,
+                           s32  domus)
 {
     s32 l = _maior(I, (s32)fixus_radix((i64)((s64)(x1 - x0) * (x1 - x0)
         + (s64)(z1 - z0) * (z1 - z0))));
@@ -81,8 +81,8 @@ _parietem_scribere (
     si (   (s64)w->d_x * (intus_x - x0) + (s64)w->d_z * (intus_z - z0)
         > ZEPHYRUM)
     {
-        w->d_x  = -w->d_x;
-        w->d_z  = -w->d_z;
+        w->d_x = -w->d_x;
+        w->d_z = -w->d_z;
     }
     w->summum     = summum;
     w->subgrunda  = ZEPHYRUM;
@@ -155,8 +155,8 @@ oppidum_locum_describere (
         /* facies inferior ab angulo III legitur, ut ianuae eius */
         hic_manens constans s32 INITIA[IV]  = { 0, 1, 3, 3 };
         hic_manens constans s32 FINES[IV]   = { 1, 2, 2, 0 };
-        constans OppidumAedificium* a = &o->aedificia[k];
-        b32 habitata = a->genus == OPPIDUM_DOMUS;
+        constans OppidumAedificium* a       = &o->aedificia[k];
+        b32 habitata                        = a->genus == OPPIDUM_DOMUS;
         s32 m_x = (a->x[ZEPHYRUM] + a->x[I] + a->x[II] + a->x[III])
             / IV;
         s32 m_z = (a->z[ZEPHYRUM] + a->z[I] + a->z[II] + a->z[III])
@@ -168,8 +168,8 @@ oppidum_locum_describere (
         per (i = ZEPHYRUM; i < IV; i++)
         {
             ApparatusParies* w = &parietes[k * IV + i];
-            s32 p = INITIA[i];
-            s32 q = FINES[i];
+                        s32  p = INITIA[i];
+                        s32  q = FINES[i];
 
             _parietem_scribere(w, a->x[p], a->z[p], a->x[q], a->z[q], i
                 == II ? a->limen_inferum : a->limen_superum, a->cornix,
@@ -197,16 +197,17 @@ oppidum_locum_describere (
     per (k = ZEPHYRUM; k < rete->ianuarum; k++)
     {
         constans OppidumRetisIanua* e = &rete->ianuae[k];
-        ApparatusApertura* a = &aperturae[aperturarum];
-        ApparatusVia* v;
+                 ApparatusApertura* a =
+                     &aperturae[aperturarum];
+                      ApparatusVia* v;
 
         si (e->punctum >= ZEPHYRUM)
         {
-            v        = &viae[exitus->viarum++];
-            v->a_x   = e->x;
-            v->a_z   = e->z;
-            v->b_x   = rete->puncta[e->punctum].x;
-            v->b_z   = rete->puncta[e->punctum].z;
+            v           = &viae[exitus->viarum++];
+            v->a_x      = e->x;
+            v->a_z      = e->z;
+            v->b_x      = rete->puncta[e->punctum].x;
+            v->b_z      = rete->puncta[e->punctum].z;
             v->libera   = v->semi = LIMES_CORPORIS;
             v->rustica  = FALSUM;
         }
@@ -244,13 +245,14 @@ oppidum_locum_describere (
     per (k = ZEPHYRUM; k < rete->iterum; k++)
     {
         constans OppidumRetisIter* e = &rete->itinera[k];
-        ApparatusVia* v = &viae[exitus->viarum++];
+                     ApparatusVia* v =
+                         &viae[exitus->viarum++];
 
-        v->a_x      = rete->puncta[e->a].x;
-        v->a_z      = rete->puncta[e->a].z;
-        v->b_x      = rete->puncta[e->b].x;
-        v->b_z      = rete->puncta[e->b].z;
-        v->semi     = e->latitudo / II;
+        v->a_x   = rete->puncta[e->a].x;
+        v->a_z   = rete->puncta[e->a].z;
+        v->b_x   = rete->puncta[e->b].x;
+        v->b_z   = rete->puncta[e->b].z;
+        v->semi  = e->latitudo / II;
         /* scalae et portae totae liberae manent */
         v->libera   = e->genus == OPPIDUM_ITER_SCALAE || e->genus
             == OPPIDUM_ITER_PORTA ? _maior(OPPIDUM_VIA_LIBERA, v->semi)
@@ -261,14 +263,15 @@ oppidum_locum_describere (
     per (k = ZEPHYRUM; k < rete->stationum; k++)
     {
         constans OppidumRetisStatio* e = &rete->stationes[k];
-        ApparatusVia* v = &viae[exitus->viarum++];
+                       ApparatusVia* v =
+                           &viae[exitus->viarum++];
 
-        v->a_x      = e->x;
-        v->a_z      = e->z;
-        v->b_x      = rete->puncta[e->punctum].x;
-        v->b_z      = rete->puncta[e->punctum].z;
-        v->libera   = v->semi = LIMES_CORPORIS;
-        v->rustica  = FALSUM;
+        v->a_x             = e->x;
+        v->a_z             = e->z;
+        v->b_x             = rete->puncta[e->punctum].x;
+        v->b_z             = rete->puncta[e->punctum].z;
+        v->libera          = v->semi = LIMES_CORPORIS;
+        v->rustica         = FALSUM;
         circuli[k].x       = e->x;
         circuli[k].z       = e->z;
         circuli[k].radius  = e->radius;
