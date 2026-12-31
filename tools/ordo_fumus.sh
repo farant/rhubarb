@@ -27,8 +27,11 @@
 # XII.  ludus apertus (Windows): fenestra visibilis cursus novos tenet,
 #       occulta aut cursus ipsius non; oblitus et ORDO_LUDUS=0
 #       solvunt; sine ludus.observa et ORDO_LUDUS non quaeritur
-# Greges VI simul currunt (A I IX X, B II IV XI, C III, D V VI, E VII
-# VIII, F XII); argumentum unum gregem solum currit.
+# XIII. loci aedificationum (tools/aedifica.sh; Windows): duo simul, tertius
+#       exspectat et dicit quid; unus dum luditur; vocans occisus locum
+#       reddit; exitus et effusio intacta; exemplar institutum
+# Greges VII simul currunt (A I IX X, B II IV XI, C III, D V VI, E VII
+# VIII, F XII, G XIII); argumentum unum gregem solum currit.
 # Exitus 0 sanum | 1 FRACTUM.
 # <porta titulus="ordo"/>
 set -u
@@ -38,14 +41,14 @@ O="$RADIX/tools/ordo.sh"
 # greges simul, quisque in sede propria; sine argumento: omnes
 if [ $# -eq 0 ]; then
     A="$(mktemp -d)"; trap 'rm -rf "$A"' EXIT
-    for grex in A B C D E F; do bash "$0" "$grex" > "$A/$grex" 2>&1 & done
+    for grex in A B C D E F G; do bash "$0" "$grex" > "$A/$grex" 2>&1 & done
     wait
     cat "$A"/?
     n="$(cat "$A"/? | grep -c FRACTUM)"; ok="$(cat "$A"/? | grep -c '^  ok ')"
     finiti="$(grep -c '^GREX PERACTUS' "$A"/? | awk -F: '{s += $2} END {print s}')"
     echo
-    if [ "$n" -eq 0 ] && [ "$finiti" -eq 6 ]; then echo "fumus ordo: sanum ($ok)"; exit 0; fi
-    echo "fumus ordo: FRACTUM ($n fracta, $finiti greges ex 6 peracti)"; exit 1
+    if [ "$n" -eq 0 ] && [ "$finiti" -eq 7 ]; then echo "fumus ordo: sanum ($ok)"; exit 0; fi
+    echo "fumus ordo: FRACTUM ($n fracta, $finiti greges ex 7 peracti)"; exit 1
 fi
 grex () { [ "$GREX" = "$1" ]; }
 GREX="$1"
@@ -313,6 +316,60 @@ else
     n1="$(mittere a -levis "$T/lf/ludus.exe" "$ORDO_LUDUS_CLASSIS" 14)"; donec quis_habet "CURRIT    $n1"; sleep 2
     n2="$(mittere b -levis true)"; intra "$n2" 9 && ! finitus "$n1"; credo $? "fenestra cursus ipsius ordinem non tenet"
     donec finitus "$n1"
+fi
+
+fi; if grex G; then
+echo "XIII. loci aedificationum"
+A="$RADIX/tools/aedifica.sh"
+if [ $WINDOWS != 1 ]; then
+    out="$(bash "$A" bash -c 'echo out; exit 7')"; [ $? -eq 7 ] && [ "$out" = out ]; credo $? "extra Windows: mandatum statim currit"
+else
+    # exemplar institutum, non fontes: arbor vetus illud solum videt
+    export AEDIFICATIO_SEDES="$T/aedificatio"
+    bash "$A" -institue "$T/aedifica.sh" > /dev/null; credo $? "institutum"
+    bash "$A" -institue "$T/aedifica.sh" > /dev/null && [ "$(ls -d "$AEDIFICATIO_SEDES"/versio-* | wc -l)" -eq 1 ]; credo $? "iterum institutum: exemplar idem"
+    A="$T/aedifica.sh"
+    struere () { ( cd "$T/arbor $1" && shift && exec bash "$A" "$@" ); }
+    locus () { bash "$A" -quis | grep -q -- "$1"; }
+    vacui () { ! locus '^[CE]'; }
+
+    out="$(struere a bash -c 'echo out; echo err >&2; exit 7' 2> "$T/err")"; rc=$?
+    [ $rc -eq 7 ] && [ "$out" = out ] && grep -qx err "$T/err"; credo $? "exitus 7, stdout, stderr"
+    printf '%s\0' 'a b' '/tmp/x' '' "q\"u'o" '*' > "$T/exspectata"
+    struere a bash -c 'printf "%s\0" "$@"' _ 'a b' '/tmp/x' '' "q\"u'o" '*' 2>/dev/null | cmp -s - "$T/exspectata"; credo $? "argumenta octetim paria"
+    [ "$(struere a bash -c 'echo "${ORDO_SEDES-}|${ORDO_INTUS-}|${ORDO_BINARIUM-}|${PROBATIONES_FILA-}"' 2>/dev/null)" = "$ORDO_SEDES|||" ]; credo $? "ordo probationum ex aedificatione idem"
+    [ "$(struere a bash "$A" echo INTUS 2>/dev/null)" = INTUS ]; credo $? "aedificatio intra aedificationem statim"
+    [ "$("$O" -tace bash "$A" echo INTUS 2>&1)" = INTUS ]; credo $? "intra cursum probationum statim"
+
+    n1="$(mittere a -gravis sleep 20)"; donec quis_habet "CURRIT    $n1"
+    struere b sleep 12 2>/dev/null & p1=$!; struere c sleep 12 2>/dev/null & p2=$!
+    donec locus 'CURRIT .*arbor b' && donec locus 'CURRIT .*arbor c' && ! finitus "$n1"; credo $? "duae simul, dum cursus gravis probationum currit"
+    struere d true 2> "$T/err3" & p3=$!
+    donec grep -q 'exspectat - currit' "$T/err3"; credo $? "tertia dicit quid exspectet: $(grep -m1 exspectat "$T/err3")"
+    wait $p1; wait $p2; wait $p3; credo $? "deinde currit"
+    donec finitus "$n1"
+
+    struere b sleep 60 2>/dev/null & struere c sleep 60 2>/dev/null & donec locus 'CURRIT .*arbor b'; donec locus 'CURRIT .*arbor c'
+    # vocans vi occisus: aedificatio perit, locus liber
+    for p in $(ps -ef | awk '/aedifica.sh sleep 60/ && !/awk/ {print $2}') $(ps | awk 'NR > 1 {print $1}' | while read -r q; do { tr "\\0" " " < "/proc/$q/cmdline"; } 2>/dev/null | grep -q "aedificatio/versio-[0-9]*/tools/aedifica.sh sleep 60" && echo "$q"; done); do kill -9 "$p" 2>/dev/null; done
+    struere d true 2>/dev/null; credo $? "vocantibus occisis locus liber est"
+    donec vacui; credo $? "nihil relictum"
+    struere b sleep 60 2>/dev/null & p1=$!; donec locus 'CURRIT .*arbor b'
+
+    export ORDO_LUDUS_CLASSIS="fumus_aedificationis_$$" ORDO_LUDUS_PAUSA_S=1
+    unset ORDO_LUDUS
+    mkdir -p "$T/lg"
+    ( cd "$RADIX" && source tools/windows/ambitus.sh && msvc_ambitum_capere "$T/lg/ambitus.txt" \
+        && MSYS2_ARG_CONV_EXCL='*' cl /nologo /TC /W3 /fp:precise /D_CRT_SECURE_NO_WARNINGS /Iinclude "/Fo$(cygpath -m "$T/lg")/" "/Fe$(cygpath -m "$T/lg")/ludus.exe" tools/windows/ludus_fictus.c ) < /dev/null > "$T/lg/cl.txt" 2>&1
+    "$T/lg/ludus.exe" "$ORDO_LUDUS_CLASSIS" 120 & ludus=$!; sleep 1
+    struere c true 2> "$T/err4" & p2=$!
+    donec grep -q 'ludus apertus' "$T/err4"; credo $? "dum luditur altera exspectat"
+    p="$(ps | awk 'NR > 1 {print $1}' | while read -r q; do { tr "\\0" " " < "/proc/$q/cmdline"; } 2>/dev/null | grep -q "versio-[0-9]*/tools/aedifica.sh sleep 60" && echo "$q"; done)"
+    kill -TERM $p 2>/dev/null; wait $p1; credo "$([ $? -eq 143 ]; echo $?)" "vocans TERM: 143"
+    wait $p2; credo $? "dum luditur una currit"
+    kill "$ludus" 2>/dev/null; wait "$ludus" 2>/dev/null
+    donec vacui; credo $? "loci vacui"
+    AEDIFICATIO_SEDES=/dev/null/x bash "$A" echo SINE 2>/dev/null | grep -qx SINE; credo $? "ordo locorum fractus neminem tenet"
 fi
 
 fi

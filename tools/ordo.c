@@ -438,6 +438,17 @@ _admitti (
     }
     ludus = numerus > ZEPHYRUM
         && _ludus_tenet(c, v, numerus, licet, causa, piscina);
+    si (ludus && _ex_ambitu("ORDO_LUDUS", ZEPHYRUM) == ORDO_LUDUS_UNUS)
+    {
+        i32 k;
+
+        /* aedificationes (tools/aedifica.sh): dum luditur una currit */
+        ludus = FALSUM;
+        per (k = ZEPHYRUM; k < numerus; k++)
+        {
+            ludus = ludus || v[k].currit;
+        }
+    }
     si (licet && !ludus && ordo_cedit(v, numerus, ego))
     {
         si (c->cedit == ZEPHYRUM)

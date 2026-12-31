@@ -93,6 +93,10 @@ nomen structura {
  * ORDO_LUDUS_OBLITUS_S in fronte non fuit, neminem tenet. */
 #define ORDO_LUDUS_OBLITUS_S 900
 
+/* ORDO_LUDUS=II: ludus apertus non omnes tenet, sed unum solum simul
+ * currere sinit (tools/aedifica.sh) */
+#define ORDO_LUDUS_UNUS II
+
 /* secundae inter duas inspectiones */
 #define ORDO_LUDUS_PAUSA_S  XV
 

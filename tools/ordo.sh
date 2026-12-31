@@ -51,6 +51,7 @@
 # OBSERVARE:  touch ~/.rhubarb/ordo/ludus.observa   omnibus, statim
 #             (rm eiusdem desinit)
 #             ORDO_LUDUS=1 (aut 0) ./tools/ordo.sh ...   cursui uni
+#             ORDO_LUDUS=2: dum luditur unus cursus simul (aedifica.sh)
 #
 # stdin mandati VACUUS est. Processus qui post finem mandati supersunt
 # occiduntur. Cursus intra cursum statim currit (ORDO_INTUS).
@@ -89,8 +90,11 @@ if [ "${1:-}" = -quies ]; then
     [ -d "$SEDES/viva" ] || exit 0
 fi
 
+# exemplar institutum (tools/aedifica.sh) binarium suum nominat; aliter
 # tools/ordo_struere.sh BINARIUM ponit
-source "$ORDO_RADIX/tools/ordo_struere.sh" || { [ "${1:-}" = -quies ] && exit 0; exit 2; }
+if [ -n "${ORDO_BINARIUM:-}" ]; then BINARIUM="$ORDO_BINARIUM"
+else source "$ORDO_RADIX/tools/ordo_struere.sh" || { [ "${1:-}" = -quies ] && exit 0; exit 2; }
+fi
 
 # argumenta ad programma nativum intacta; ambitus quoque (ordo_intus.sh
 # valorem priorem restituit)

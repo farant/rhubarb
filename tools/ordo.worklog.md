@@ -23,3 +23,29 @@ and a build can ask first.
   lock.
 - Not covered: a build that is already going when a timing run starts, and
   copies older than this, which refuse `-quies` with exit 2.
+
+## 2026-12-30: build slots (tools/aedifica.sh)
+
+Builds left the test queue today (Fran: they need not wait in line). Within
+hours seven or eight walker builds ran at once and the game Fran was playing
+froze for moments. So: a second, separate line for builds only.
+
+- Same program, second home: `~/.rhubarb/aedificatio/ordo`. Every build is a
+  LIGHT job there, so the existing rules give "two at once, never two in one
+  tree", slots freed by the kernel when the holder dies, and the printed
+  reason for waiting. Nothing new had to be locked.
+- One new rule in the program: `ORDO_LUDUS=2`. A visible game does not stop
+  everything (as 1 does), it only lets nothing start NEXT TO a running job.
+- Builds never wait for tests. The one exception existed before: a running
+  `-mensura` job (`ordo.sh -quies`), and only before the slot is taken.
+- The caller is watched (`tail --pid`): a stopped session does not leave a
+  build behind that holds a slot. The queue itself does the opposite on
+  purpose, a test run outlives its caller.
+- Do not put a TEST run inside a slot: it would hold the slot while waiting
+  in the test queue. Allowed technically, so the header says it.
+- Installed copy: `-institue` makes `versio-<digest>` and then renames one
+  small file, `~/.rhubarb/aedifica.sh`. Older versions stay, a waiting build
+  keeps the scripts it started with (bash reads a script while running it).
+- Two faults the gate (group XIII) caught: `env` takes `-u` only before the
+  first `NAME=value`; and the inner step exported ORDO_BINARIUM again, so a
+  test queue called from a build would have used the installed program.
