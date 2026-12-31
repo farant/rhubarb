@@ -446,7 +446,7 @@ _diffundere (
                 labor = _laborem(p, a, x, z, d, clivus_viae);
                 /* in viam veterem redire constat, etiam ab ea ipsa: ne trames
                  * iuxta eam repat neve angulos eius secet */
-                si (labor >= ZEPHYRUM
+                si (   labor >= ZEPHYRUM
                     && p->iuncta[a + GRADUS_Z[d] * p->terra->latus
                         + GRADUS_X[d]] != ZEPHYRUM)
                 {
@@ -1284,8 +1284,8 @@ orbis_viarum_mores_ordinarii (
     m.rupes               = 1000;
     m.rupis_labor         = XXX;
     m.vetus_pars          = 400;
-    m.vetus_iumentis     = 700;
-    m.introitus_labor    = C;
+    m.vetus_iumentis      = 700;
+    m.introitus_labor     = C;
     m.flexus_labor        = XXX;
     m.vadum_latissimum    = VI;
     m.vadi_labor          = XXV;
