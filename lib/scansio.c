@@ -847,7 +847,8 @@ _metam_quaerere (
                Scansor* s,
          constans Axes* a,
     StereometriaVector  via,
-                   f32  minimum)
+                   f32  minimum,
+                   f32  altitudo)
 {
     constans ScansioAnsa* ansae;
                      i32  indices[ANSAE_SALTUS];
@@ -860,9 +861,10 @@ _metam_quaerere (
 
     si (s->status == SCANSOR_STAT)
     {
-        /* manus stantis pendent; ad saltum tolluntur */
-        manus = ADDERE(s->pectus, ADDERE(PER(a->sursum, QUIES[ZEPHYRUM][
-            I]), PER(a->foras, -0.2f)));
+        /* manus stantis pendent; ad saltum tolluntur (@altitudo
+         * supra pectus) */
+        manus = ADDERE(s->pectus, ADDERE(PER(a->sursum, altitudo),
+            PER(a->foras, -0.2f)));
     }
     ansae    = scansio_ansae(s->facies, NIHIL);
     numerus  = scansio_ansas_quaerere(s->facies, manus, SALTUS_MAXIMUS,
@@ -1520,8 +1522,8 @@ _viam_invenire (
         redde VERUM;
     }
     /* via recta; deinde ansa quaevis quae eodem fere ducat */
-    si (_metam_quaerere(s, a, via, 0.80f) || _metam_quaerere(s, a, via,
-        0.35f))
+    si (   _metam_quaerere(s, a, via, 0.80f, 0.0f)
+        || _metam_quaerere(s, a, via, 0.35f, 0.0f))
     {
         _statum_mutare(s, SCANSOR_COLLIGIT);
         redde VERUM;
@@ -1625,8 +1627,11 @@ scansor_gradi (
                 s->meta       = ADDERE(s->pectus, ADDERE(PER(a.foras,
                     -DISTANTIA_MURI), PER(a.sursum, 0.55f)));
                 s->meta_foras = s->foras;
-                si (   _metam_quaerere(s, &a, a.sursum, 0.72f)
-                    || _metam_quaerere(s, &a, a.sursum, 0.35f))
+                si (   _metam_quaerere(s, &a, a.sursum, 0.72f,
+                       QUIES[ZEPHYRUM][I])
+                    || _metam_quaerere(s, &a, a.sursum, 0.72f, -0.4f)
+                    || _metam_quaerere(s, &a, a.sursum, 0.35f,
+                       QUIES[ZEPHYRUM][I]))
                 {
                     _statum_mutare(s, SCANSOR_COLLIGIT);
                 }
@@ -1683,7 +1688,7 @@ scansor_gradi (
     alioquin
     {
         si (   iussa->salit && _metam_quaerere(s, &a, tendit ? via
-            : a.sursum, 0.72f))
+            : a.sursum, 0.72f, 0.0f))
         {
             _statum_mutare(s, SCANSOR_COLLIGIT);
             redde;

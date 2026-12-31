@@ -1,7 +1,7 @@
 /* scansio_iudicare.c - parietes sine via ascensus in formis genitis
  * quaerere (scansio.h) et sumptum metiri
  *
- * Usus: scansio_iudicare [-libera] [-spatium U] [-parietes N]
+ * Usus: scansio_iudicare [-libera] [-solum] [-spatium U] [-parietes N]
  *                        [-vestigium X Z]
  *                        FORMA.glb ...
  *
@@ -12,6 +12,7 @@
  *   -libera    saxum: ubique prehendi potest
  *   -spatium   inter loca probata (ordinarium II unitates)
  *   -parietes  quot pessimi nominentur (ordinarium XII)
+ *   -solum       forma proxima sola ubique prehensibilis est
  *   -optimi N   N ascensus altissimi qui summum attigerunt, ut scansor
  *              -initium eos legit
  *   -vestigium X Z  ascensus ab hoc loco (ut supra nominato) per
@@ -505,6 +506,7 @@ principale (
                   f32  spatium    = 2.0f;
                   b32  libera     = FALSUM;
                   b32  vestigium  = FALSUM;
+                  b32  solum      = FALSUM;
                   i32  optimi     = ZEPHYRUM;
                   f32  v_x        = 0.0f;
                   f32  v_z        = 0.0f;
@@ -539,6 +541,10 @@ principale (
             v_x        = (f32)atof(argv[++a]);
             v_z        = (f32)atof(argv[++a]);
         }
+        alioquin si (strcmp(argv[a], "-solum") == ZEPHYRUM)
+        {
+            solum = VERUM;
+        }
         alioquin si (   strcmp(argv[a], "-optimi") == ZEPHYRUM && a + I
                      < argc)
         {
@@ -572,10 +578,11 @@ principale (
                 fructus.statua->materiarum + I) * magnitudo(b32));
             per (k = ZEPHYRUM; k <= fructus.statua->materiarum; k++)
             {
-                l[k] = libera;
+                l[k] = libera || solum;
             }
-            statuae[formae] = fructus.statua;
-            liberae[formae] = l;
+            statuae[formae]  = fructus.statua;
+            liberae[formae]  = l;
+            solum            = FALSUM;
             formae++;
             _fines_addere(fructus.statua, fines, piscina);
         }
