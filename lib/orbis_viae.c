@@ -439,6 +439,17 @@ _diffundere (
             alioquin
             {
                 labor = _laborem(p, a, x, z, d, clivus_viae);
+                /* viam intrare aut relinquere constat, ne trames iuxta
+                 * eam saepius exeat et redeat */
+                si (labor >= ZEPHYRUM)
+                {
+                    s32 b = a + GRADUS_Z[d] * p->terra->latus
+                        + GRADUS_X[d];
+
+                    labor += ((p->iuncta[a] != ZEPHYRUM)
+                        + (p->iuncta[b] != ZEPHYRUM))
+                        * p->mores->flexus_labor * LABORIS_UNITAS / II;
+                }
             }
             si (labor >= ZEPHYRUM)
             {
