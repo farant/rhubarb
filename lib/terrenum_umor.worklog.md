@@ -47,5 +47,8 @@ _umorem_vestire did not need a second path.
   lowest point of its rim: rising ground cuts it and makes the bank. It
   is dark, smaller, and sits in a ring of wet earth (LIMUS) that
   follows the ground.
+- All of this only with `petrae.fontes_obscuri`, which only the new
+  island sets (orbis_terrenum_saxa_dare). The test worlds with schist
+  keep the old springs triangle for triangle until Fran has seen both.
 - Grass still grows through the pool: grass is built by another job
   that does not know the pools.

@@ -115,6 +115,7 @@ _sectio_umor (
                        f32 aquae[II]  = { 0.0f, 0.0f };
                        b32 prope      = VERUM;
                        b32 librata    = VERUM;
+                       b32 prisca     = VERUM;
                        i32 lacunae    = ZEPHYRUM;
                        i32 semen;
                        i32 k;
@@ -138,9 +139,21 @@ _sectio_umor (
         lacunae += u.lacunae;
         per (k = ZEPHYRUM; k < u.triangula; k++)
         {
-            constans StereometriaVector* t = u.anguli + k * III;
+            prisca = prisca
+                && u.genera[k] < TERRENUM_UMOR_FILUM_LAMINAE;
+        }
+        petrae.fontes_obscuri = VERUM;
+        CREDO_VERUM (terrenum_umorem_struere(&regio, &petrae, &humida,
+            piscina, &iterum));
+        petrae.fontes_obscuri = FALSUM;
+        CREDO_AEQUALIS_I32 (iterum.lacunae, u.lacunae);
+        per (k = ZEPHYRUM; k < iterum.triangula; k++)
+        {
+            constans StereometriaVector* t = iterum.anguli + k * III;
 
-            librata = librata && (u.genera[k] != TERRENUM_UMOR_AQUA
+            prisca  = prisca && iterum.genera[k] != TERRENUM_UMOR_AQUA;
+            librata = librata
+                && (iterum.genera[k] != TERRENUM_UMOR_AQUA_OBSCURA
                 || (t[ZEPHYRUM].y == t[I].y && t[I].y == t[II].y));
         }
         CREDO_VERUM (terrenum_umorem_struere(&regio, &petrae, &humida,
@@ -172,8 +185,9 @@ _sectio_umor (
     CREDO_VERUM (aquae[ZEPHYRUM] > 1.0f);
     CREDO_VERUM (aquae[I] == 0.0f);
 
-    CREDO_GRADUS("aqua lacunae librata est, etiam in clivo");
+    CREDO_GRADUS("fontes obscuri iussi soli: aqua lacunae librata");
     CREDO_VERUM (lacunae > ZEPHYRUM);
+    CREDO_VERUM (prisca);
     CREDO_VERUM (librata);
 
     CREDO_GRADUS("granitum nudum; argumenta prava");

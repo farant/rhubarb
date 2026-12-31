@@ -34,6 +34,7 @@
 
 #define ANGULI_MAXIMI   X
 #define LACUNAE_MAXIMAE VIII
+#define LACUNA_CLARA_LATERA  IX
 #define LACUNA_LATERA   XII
 #define LACUNAE_ALTUM   0.10f   /* aqua supra imum orae suae */
 #define LIMI_LATITUDO   1.45f   /* radius limi per radium lacunae */
@@ -314,6 +315,45 @@ _vittam_struere (
         ante), genus);
 }
 
+/* lacuna: orbis inaequalis super solum, aqua solum sequitur (mundi
+ * probationis; insula lacunam obscuram habet) */
+interior vacuum
+_lacunam_claram_struere (
+                 Collector* c,
+    constans TerrenumRegio* regio,
+        StereometriaVector  centrum,
+                       s32  columna,
+                       i32  semen)
+{
+    StereometriaVector p[LACUNA_CLARA_LATERA];
+    StereometriaVector medium;
+                   i32 k;
+
+    per (k = ZEPHYRUM; k < LACUNA_CLARA_LATERA; k++)
+    {
+        f64 a = -6.28318530718 * (f64)k / (f64)LACUNA_CLARA_LATERA;
+        f32 r = 0.75f + 0.7f * _fortuna(columna, (s32)k, RIVUS_LOCI,
+            semen);
+
+        p[k].x = centrum.x + r * (f32)cos(a);
+        p[k].z = centrum.z + r * (f32)sin(a);
+        p[k].y = terrenum_altitudo(regio, p[k].x, p[k].z) + 0.05f;
+    }
+    medium    = centrum;
+    medium.y  = terrenum_altitudo(regio, centrum.x, centrum.z) + 0.05f;
+    per (k = ZEPHYRUM; k < LACUNA_CLARA_LATERA; k++)
+    {
+        StereometriaVector t[III];
+
+        t[ZEPHYRUM]  = medium;
+        t[I]         = p[k];
+        t[II]        = p[(k + I) % LACUNA_CLARA_LATERA];
+        _polygonum_addere(c, t, III, stereometria_vector(0.0f, 0.0f,
+            0.0f), TERRENUM_UMOR_AQUA);
+    }
+    c->exitus->lacunae++;
+}
+
 /* lacuna: limus solum sequitur, aqua LIBRATA est (infima ora orbis):
  * ubi solum supra eam surgit, ripa per se fit */
 interior vacuum
@@ -366,7 +406,7 @@ _lacunam_struere (
         t[I].y          = libra;
         t[II].y         = libra;
         _polygonum_addere(c, t, III, stereometria_vector(0.0f, 0.0f,
-            0.0f), TERRENUM_UMOR_AQUA);
+            0.0f), TERRENUM_UMOR_AQUA_OBSCURA);
     }
     c->exitus->lacunae++;
 }
@@ -540,7 +580,9 @@ terrenum_umorem_struere (
             {
                 _vittam_struere(&c, &iuncturae, &e, t, n,
                     0.14f * e.semilatus, AQUA_ANTE, rima > ZEPHYRUM,
-                    (i8)(genus == TERRENUM_MOLES_LAMINA
+                    (i8)(!petrae->fontes_obscuri
+                        ? TERRENUM_UMOR_AQUA
+                        : genus == TERRENUM_MOLES_LAMINA
                         ? TERRENUM_UMOR_FILUM_LAMINAE
                         : TERRENUM_UMOR_FILUM_FRACTURAE));
             }
@@ -563,7 +605,16 @@ terrenum_umorem_struere (
                 {
                     lacunae[lacunarum][ZEPHYRUM]  = columna;
                     lacunae[lacunarum++][I]       = j;
-                    _lacunam_struere(&c, regio, pes, columna, semen);
+                    si (petrae->fontes_obscuri)
+                    {
+                        _lacunam_struere(&c, regio, pes, columna,
+                            semen);
+                    }
+                    alioquin
+                    {
+                        _lacunam_claram_struere(&c, regio, pes,
+                            columna, semen);
+                    }
                 }
             }
         }
