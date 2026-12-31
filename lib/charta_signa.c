@@ -193,6 +193,14 @@ charta_montem (
     }
     cx  = ora[cacumen * II];
     cy  = ora[cacumen * II + I];
+    si (mons->tenuis)
+    {
+        stilus                 = charta_stilus(CHARTA_FUSCUM, 2.3f);
+        stilus.acumen_primum   = 0.1f;
+        stilus.acumen_ultimum  = 0.1f;
+        charta_ducere(c, &stilus, ora, CHARTA_PROFILI_PUNCTA);
+        redde;
+    }
     charta_tegere(c, ora, CHARTA_PROFILI_PUNCTA);
 
     /* DORSUM: a cacumine deorsum serpit, lucem ab umbra dividit */

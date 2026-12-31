@@ -15,3 +15,19 @@
 - Not done: tests, the entries in strata.stml and docs/ginger-ale.md, the house
   formatter and the lint gates (this was committed on Windows).
 - The hill town is not on the map: it has no place on the island yet.
+
+## 2026-12-31 Half-explored map and the closer drawing
+
+- `charta -iter X,Z,...` draws only what a traveller knows. A 136 x 136 grid of
+  64-unit squares holds 0 unknown, 1 glimpsed, 2 visited. Glimpsed is a real
+  line-of-sight test over the highest ground of each square. The land is masked
+  by that grid only; found castles, camps and caves come from the distance to
+  the path (in the game: one bit each). The walk in the picture is made up.
+- The choice and place of every sign do not depend on what is known, so the map
+  never rearranges itself as it fills in. A sign is drawn whole or not at all.
+- Closer drawings (`-pixela 9000`): pen widths stay, signs grow with the 0.6th
+  power of the scale, wide rivers get two banks, every tree sign stands on a
+  real tree. Sign choice depends on the scale, and the noise and tree grid start
+  at the picture's corner: a cut-out made with -cx/-c_z is NOT identical to the
+  same part of a larger drawing. Tiles for the game need world-anchored grids.
+- Time at 9000 x 9000: about 240 s, of which 144 s counting trees and 50 s PNG.

@@ -41,6 +41,8 @@ nomen structura {
           i32  altitudo;
           i32  semen;
           i32  linearum;     /* quot ductae: quaeque suum tremorem habet */
+          f32  vis;          /* 0 .. 1: omne atramentum sequens dilutum;
+                              * 1 ab initio */
            i8* strata[CHARTA_ATRAMENTA];   /* 0 vacuum .. 255 plenum */
 } Charta;
 

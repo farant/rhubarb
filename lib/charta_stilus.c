@@ -106,6 +106,7 @@ charta_creare (
     c->latitudo  = latitudo;
     c->altitudo  = altitudo;
     c->semen     = semen;
+    c->vis       = 1.0f;
     per (k = ZEPHYRUM; k < CHARTA_ATRAMENTA; k++)
     {
         c->strata[k] = (i8*)piscina_allocare(piscina, mensura);
@@ -147,6 +148,7 @@ charta_punctum (
     i8* p;
     i8  v;
 
+    vis = (vis > 1.0f ? 1.0f : vis) * c->vis;
     si (   x < ZEPHYRUM || y < ZEPHYRUM || x >= (s32)c->latitudo
         || y >= (s32)c->altitudo || vis <= 0.0f)
     {

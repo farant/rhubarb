@@ -34,6 +34,7 @@ nomen structura {
     f32 profilum[CHARTA_PROFILI_PUNCTA];   /* 0 .. 1 */
     f32 asperitas;   /* 0 collis lenis .. 1 rupes fracta */
     i32 semen;
+    b32 tenuis;      /* ora sola: mons procul conspectus */
 } ChartaMons;
 
 enumeratio {
