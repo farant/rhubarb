@@ -8657,7 +8657,15 @@ _lumina_locare (
         _foculum_ponere(cursus);
     }
     foculorum = ambulator_castra_foci(&cursus->castra, foculi,
-        AMBULATOR_FOCULI);
+        AMBULATOR_FOCULI - I);
+    /* castra lusoris ipsius */
+    si (ambulator_pernox_sedet(&cursus->pernox))
+    {
+        foculi[foculorum][ZEPHYRUM]  = cursus->pernox.foci_locus.x;
+        foculi[foculorum][I]         = cursus->pernox.foci_locus.y;
+        foculi[foculorum][II]        = cursus->pernox.foci_locus.z;
+        foculorum++;
+    }
     ambulator_lumina_foculos_ponere(&cursus->lumina,
         (constans f32 (*)[III])foculi, foculorum);
     ambulator_lumina_locare(&cursus->lumina, cursus->horologium
