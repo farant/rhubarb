@@ -67,7 +67,33 @@ nomen structura {
      * si superficies eius petra est quam corpus scandere potest
      * (mundus_solum_murus). Qui tabulam struit ea implet */
      i8* scandibilia;
+    /* TEGMINA (NIHIL = nulla): lamina altera super cellam (subgrunda,
+     * arcus): y eius, aut MUNDUS_TEGMEN_NULLUM. Sine corpore noto
+     * tabula ut sine tegminibus respondet. mundus_gradi copiam
+     * tabulae cum PEDIBUS corporis format: tegmen quod non altius
+     * est quam pedes + limen solum eius est, aliud praeteritur */
+    f32* tegmina;
+     b32 pedes_noti;
+    f32  pedes;
+    f32  limen;
 } MundusSolum;
+
+#define MUNDUS_TEGMEN_NULLUM   -1.0e9f
+/* limen corporis cadentis: subgrunda paulo supra pedes non tollit */
+#define MUNDUS_TEGMINIS_LIMEN  0.15f
+
+/*
+ * mundus_solum_corporis - tabula ut corpus pedibus in altitudine y eam
+ * sentit (copia levis: tabulae ipsae communes)
+ *
+ * @limen: quanto altius quam pedes tegmen adhuc solum est
+ *         (in solo MUNDUS_ASCENSUS_MAXIMUS)
+ */
+MundusSolum
+mundus_solum_corporis (
+    constans MundusSolum* s,
+                     f32  y,
+                     f32  limen);
 
 /* aqua minus profunda quam hoc VADUM est: qui tabulam cum fundis
  * implet cellam talem GRESSIBILEM facit, altitudine fundi */
