@@ -26,7 +26,8 @@ _fundamentum (
         redde solum;
     }
     redde orbis_alvei_solum(&ripa, solum,
-        orbis_librae_in(o->libra, x, z));
+        orbis_librae_in(o->libra, x, z))
+        - orbis_cataractae_depressio(o->cataractae, x, z, ripa.ripa);
 }
 
 /* LIBRA AQUAE LOCI (gradus IV d): lacus libram suam habet */
@@ -159,6 +160,7 @@ orbis_terrenum_parare (
         o->insula   = NIHIL;
         o->loca     = NIHIL;
         o->locorum  = ZEPHYRUM;
+        o->cataractae = NIHIL;
         o->aqua     = aqua;
         o->solum    = orbis_solum_computare(piscina, mundus, aqua);
         /* lacus libram suam habent: libra per locum terreno et
@@ -290,6 +292,8 @@ orbis_terrenum_insulam_parare (
         o->insula            = insula;
         o->loca              = loca;
         o->locorum           = n + s;
+        o->cataractae        = orbis_cataractas_eligere(piscina,
+            o->flumina, loca + n, s);
         regio->loca.pondera  = _loca_insulae;
         regio->loca.datum    = o;
     }

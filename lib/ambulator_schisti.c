@@ -33,6 +33,7 @@
 #define PUNCTA_LONGA   VIII    /* dimidium lateris exploratum */
 #define PUNCTA_LATA    V
 #define TEMPTAMINA     VII
+#define SUTURAE_LONGA  2.5f    /* pars sequens sub priore incipit */
 #define PISCINA_OPERIS ((memoriae_index)MXXIV * MXXIV)
 
 nomen structura {
@@ -223,6 +224,190 @@ ambulator_schisti_locum_ponere (
     redde FALSUM;
 }
 
+/* pars cataractae ab @initium ad @finis; labra ultra @sutura. FALSUM si
+ * memoria deficit */
+interior b32
+_partem_ponere (
+     constans OrbisCataracta* c,
+      constans TerrenumRegio* regio,
+                         f32  sutura,
+                         f32  initium,
+                         f32  finis,
+                         b32  pergit,
+                     Piscina* piscina,
+       AmbulatorSchistiLocus* q)
+{
+    CataractaeFlumen* r = (CataractaeFlumen*)piscina_allocare_ordinatum(
+        piscina, magnitudo(CataractaeFlumen), VIII);
+    f32* solum;
+    f32  prior = 0.0f;
+    s32  i;
+    s32  j;
+    s32  k;
+
+    si (!r)
+    {
+        redde FALSUM;
+    }
+    memset(r, ZEPHYRUM, magnitudo(*r));
+    r->cursus_x   = c->cursus_x;
+    r->cursus_z   = c->cursus_z;
+    r->initium    = initium;
+    r->finis      = finis;
+    r->sutura     = sutura;
+    r->pergit     = pergit;
+    r->sectiones  = (s32)(finis - initium) + II;
+    per (k = ZEPHYRUM; k < c->numerus
+        && r->puncta < CATARACTAE_PUNCTA_MAXIMA; k++)
+    {
+        constans OrbisFluminisPunctum* p = &c->puncta[k];
+        f32 w;
+        f32 l;
+
+        orbis_cataractae_axes(c, (f32)p->x / (f32)ORBIS_FLUMINIS_UNITAS,
+            (f32)p->z / (f32)ORBIS_FLUMINIS_UNITAS, &w, &l);
+        r->via[r->puncta]       = w;
+        r->medium[r->puncta]    = l;
+        r->dimidium[r->puncta]  = (f32)p->latitudo / (f32)FIXUS_UNUM
+            * 0.5f;
+        r->aqua[r->puncta]      = (f32)p->libra / (f32)FIXUS_UNUM
+            - q->pes;
+        si (   p->lapsus > ZEPHYRUM && k + I < c->numerus && w > sutura
+            && w <= finis && r->gradus < CATARACTAE_GRADUS_MAXIMI)
+        {
+            r->labra[r->gradus]  = w;
+            r->altae[r->gradus]  = r->aqua[r->puncta];
+            r->gradus++;
+            prior = (f32)c->puncta[k + I].libra / (f32)FIXUS_UNUM
+                - q->pes;
+            r->altae[r->gradus] = prior;
+        }
+        r->puncta++;
+    }
+    solum = (f32*)piscina_allocare_ordinatum(piscina,
+        (memoriae_index)r->sectiones * CATARACTAE_LATERA
+            * magnitudo(f32), VIII);
+    si (!solum || r->gradus < I)
+    {
+        redde FALSUM;
+    }
+    per (i = ZEPHYRUM; i < r->sectiones; i++)
+    {
+        per (j = ZEPHYRUM; j < CATARACTAE_LATERA; j++)
+        {
+            f32 w = initium + (f32)i;
+            f32 l = (f32)(j - CATARACTAE_SEMILATA);
+
+            solum[i * CATARACTAE_LATERA + j] = terrenum_altitudo(regio,
+                c->x + c->cursus_x * w - c->cursus_z * l,
+                c->z + c->cursus_z * w + c->cursus_x * l) - q->pes;
+        }
+    }
+    r->solum      = solum;
+    q->flumen     = r;
+    q->semilonga  = (finis - initium) * 0.5f;
+    q->longitudo  = finis - initium;
+    q->x = c->x + c->cursus_x * (initium + finis) * 0.5f;
+    q->z = c->z + c->cursus_z * (initium + finis) * 0.5f;
+    q->solum      = q->pes + solum[(r->sectiones / II)
+        * CATARACTAE_LATERA + CATARACTAE_SEMILATA];
+    redde VERUM;
+}
+
+i32
+ambulator_schisti_cataractam_ponere (
+     constans OrbisCataracta* c,
+      constans TerrenumRegio* regio,
+                         f32  cadunt,
+                         f32  inclinatio,
+                     Piscina* piscina,
+       AmbulatorSchistiLocus* exitus)
+{
+    AmbulatorSchistiLocus forma;
+                      f32 lata;
+                      f32 initium  = 0.0f;
+                      f32 sutura   = 0.0f;
+                      f32 imum     = 1.0e9f;
+                      f32 summum   = -1.0e9f;
+                      i32 partes   = ZEPHYRUM;
+                      s32 i;
+                      s32 k;
+
+    si (!c || !regio || !piscina || !exitus)
+    {
+        redde ZEPHYRUM;
+    }
+    lata = c->dimidium + CATARACTAE_RIPA;
+    lata = lata < (f32)CATARACTAE_SEMILATA ? lata
+        : (f32)CATARACTAE_SEMILATA;
+    per (i = ZEPHYRUM; (f32)i <= c->longa; i++)
+    {
+        per (k = -CATARACTAE_SEMILATA; k <= CATARACTAE_SEMILATA; k++)
+        {
+            f32 h = terrenum_altitudo(regio,
+                c->x + c->cursus_x * (f32)i - c->cursus_z * (f32)k,
+                c->z + c->cursus_z * (f32)i + c->cursus_x * (f32)k);
+
+            imum    = h < imum ? h : imum;
+            summum  = h > summum ? h : summum;
+        }
+    }
+    memset(&forma, ZEPHYRUM, magnitudo(forma));
+    forma.genus       = ORBIS_LOCUS_CATARACTA;
+    forma.semen       = c->semen;
+    forma.cursus_x    = c->cursus_x;
+    forma.cursus_z    = c->cursus_z;
+    forma.inclinatio  = inclinatio;
+    forma.cadunt      = cadunt;
+    forma.pes         = imum - SEPULTUM;
+    forma.altitudo    = summum - forma.pes;
+    forma.origo_x     = c->x;
+    forma.origo_z     = c->z;
+    forma.sinistra    = -lata;
+    forma.dextra      = lata;
+    dum (partes < AMBULATOR_SCHISTI_PARTES)
+    {
+        f32 finis   = c->longa;
+        b32 pergit  = VERUM;
+
+        /* labrum ultimum quod adhuc in partem cadit partem finit */
+        per (k = ZEPHYRUM; c->longa - initium > AMBULATOR_SCHISTI_PARS
+            && partes + I < AMBULATOR_SCHISTI_PARTES
+            && k + I < c->numerus; k++)
+        {
+            f32 w;
+            f32 l;
+
+            orbis_cataractae_axes(c,
+                (f32)c->puncta[k].x / (f32)ORBIS_FLUMINIS_UNITAS,
+                (f32)c->puncta[k].z / (f32)ORBIS_FLUMINIS_UNITAS, &w,
+                &l);
+            si (   c->puncta[k].lapsus > ZEPHYRUM && w > sutura + 1.0f
+                && (pergit || w <= initium + AMBULATOR_SCHISTI_PARS))
+            {
+                finis   = w;
+                pergit  = FALSUM;
+            }
+        }
+        exitus[partes] = forma;
+        /* post labrum ultimum ora nulla: forma ibi abrupta est */
+        si (!_partem_ponere(c, regio, sutura, initium, finis, pergit,
+                piscina, &exitus[partes]))
+        {
+            redde ZEPHYRUM;
+        }
+        exitus[partes].valet = VERUM;
+        partes++;
+        si (pergit)
+        {
+            redde partes;
+        }
+        sutura   = finis - 0.6f;
+        initium  = finis - SUTURAE_LONGA;
+    }
+    redde ZEPHYRUM;
+}
+
 interior vacuum
 _valorem_ponere (
       constans Genitor* g,
@@ -254,16 +439,21 @@ _struere (
     {
         redde NIHIL;
     }
-    g = locus->genus == ORBIS_LOCUS_IUGUM ? genitor_iugum_schisti()
+    g = locus->flumen ? genitor_cataracta_schisti()
+        : locus->genus == ORBIS_LOCUS_IUGUM ? genitor_iugum_schisti()
         : genitor_pinnae_schisti();
     genitor_petitio_ordinaria(g, &petitio);
     petitio.semen = locus->semen;
-    _valorem_ponere(g, &petitio, "directio", 0.0f);
+    _valorem_ponere(g, &petitio, "directio", locus->flumen
+        ? locus->cadunt : 0.0f);
     _valorem_ponere(g, &petitio, "inclinatio", locus->inclinatio);
-    _valorem_ponere(g, &petitio, "longitudo",
-        locus->longitudo * SCHISTUS_PEDES_PER_UNITATEM);
-    _valorem_ponere(g, &petitio, "altitudo",
-        locus->altitudo * SCHISTUS_PEDES_PER_UNITATEM);
+    si (!locus->flumen)
+    {
+        _valorem_ponere(g, &petitio, "longitudo",
+            locus->longitudo * SCHISTUS_PEDES_PER_UNITATEM);
+        _valorem_ponere(g, &petitio, "altitudo",
+            locus->altitudo * SCHISTUS_PEDES_PER_UNITATEM);
+    }
     si (locus->genus == ORBIS_LOCUS_PINNAE)
     {
         _valorem_ponere(g, &petitio, "numerus", (f32)locus->pinnae);
@@ -271,7 +461,10 @@ _struere (
     si (procul)
     {
         _valorem_ponere(g, &petitio, "folia", 0.0f);
-        _valorem_ponere(g, &petitio, "ruina", 0.0f);
+        si (!locus->flumen)
+        {
+            _valorem_ponere(g, &petitio, "ruina", 0.0f);
+        }
         _valorem_ponere(g, &petitio, "cella", 0.0f);
     }
     labor = piscina_generare_dynamicum("ambulator_schisti labor",
@@ -280,7 +473,9 @@ _struere (
     {
         redde NIHIL;
     }
-    statua = genitor_gignere(g, &petitio, labor);
+    statua = locus->flumen ? genitor_cataracta_schisti_in_flumine(
+        &petitio, locus->flumen, labor)
+        : genitor_gignere(g, &petitio, labor);
     /* pixela communia: figura eadem, imago semel in memoria */
     per (k = ZEPHYRUM; statua && texturae && k < texturarum
         && k < statua->texturarum && k < AMBULATOR_SCHISTI_TEXTURAE;
@@ -332,6 +527,11 @@ ambulator_schisti_locatio (
                           (f64)-locus->cursus_z);
     StereometriaQuaternio rotatio;
 
+    si (locus->flumen)
+    {
+        redde stereometria_translatio(stereometria_vector(
+            locus->origo_x, locus->pes, locus->origo_z));
+    }
     rotatio.x = 0.0f;
     rotatio.y = (f32)sin(angulus * 0.5);
     rotatio.z = 0.0f;
@@ -488,6 +688,7 @@ ambulator_schisti_incipere (
                       Piscina* piscina,
     constans OrbisInsulaLocus* loca,
                           s32  locorum,
+     constans OrbisCataractae* cataractae,
        constans TerrenumRegio* regio,
                           f32  cadunt,
                           f32  inclinatio,
@@ -496,6 +697,9 @@ ambulator_schisti_incipere (
      AmbulatorSchistiDimissio  dimissio,
                        vacuum* contextus)
 {
+    i32 capacitas = (i32)(locorum > ZEPHYRUM ? locorum : ZEPHYRUM)
+        + (cataractae ? (i32)cataractae->numerus
+            * AMBULATOR_SCHISTI_PARTES : ZEPHYRUM);
     s32 k;
 
     si (!s)
@@ -508,15 +712,15 @@ ambulator_schisti_incipere (
         redde FALSUM;
     }
     s->loca = (AmbulatorSchistiLocus*)piscina_allocare(piscina,
-        (memoriae_index)locorum * magnitudo(AmbulatorSchistiLocus));
+        (memoriae_index)capacitas * magnitudo(AmbulatorSchistiLocus));
     s->procul = (AmbulatorSchistiLoculus*)piscina_allocare(piscina,
-        (memoriae_index)locorum * magnitudo(AmbulatorSchistiLoculus));
+        (memoriae_index)capacitas * magnitudo(AmbulatorSchistiLoculus));
     si (!s->loca || !s->procul)
     {
         redde FALSUM;
     }
     memset(s->procul, ZEPHYRUM,
-        (memoriae_index)locorum * magnitudo(AmbulatorSchistiLoculus));
+        (memoriae_index)capacitas * magnitudo(AmbulatorSchistiLoculus));
     per (k = ZEPHYRUM; k < locorum; k++)
     {
         si (ambulator_schisti_locum_ponere(&loca[k], regio, cadunt,
@@ -524,6 +728,12 @@ ambulator_schisti_incipere (
         {
             s->locorum++;
         }
+    }
+    per (k = ZEPHYRUM; cataractae && k < cataractae->numerus; k++)
+    {
+        s->locorum += ambulator_schisti_cataractam_ponere(
+            &cataractae->cataractae[k], regio, cadunt, inclinatio,
+            piscina, &s->loca[s->locorum]);
     }
     si (   s->locorum == ZEPHYRUM || !_texturas_parare(s, regio,
         piscina))

@@ -44,7 +44,9 @@
 
 #include "latina.h"
 #include "castella_loca.h"
+#include "genitor_cataracta_schisti.h"
 #include "opifices.h"
+#include "orbis_cataractae.h"
 #include "orbis_insulae_loca.h"
 #include "piscina.h"
 #include "statua.h"
@@ -70,10 +72,15 @@
 #define AMBULATOR_SCHISTI_COLOR_PROPE   240.0f
 #define AMBULATOR_SCHISTI_COLOR_LONGE   640.0f
 
+/* cataracta in partes tam longas secatur (unitates): cellae minutae
+ * manent, et quaeque pars in operario suo fit */
+#define AMBULATOR_SCHISTI_PARS          32.0f
+#define AMBULATOR_SCHISTI_PARTES        VI
+
 nomen structura {
     b32 valet;         /* FALSUM: hic nulla forma stat */
     b32 probatus;      /* castella vicina iam nota sunt */
-    i32 genus;         /* ORBIS_LOCUS_PINNAE aut ORBIS_LOCUS_IUGUM */
+    i32 genus;         /* ORBIS_LOCUS_PINNAE, _IUGUM, _CATARACTA */
     i32 semen;
     f32 x;
     f32 z;
@@ -91,6 +98,12 @@ nomen structura {
     f32 semilonga;
     f32 sinistra;
     f32 dextra;
+    /* cataracta sola: statua axes MUNDI habet, origo eius (origo_x, pes,
+     * origo_z) communis partibus omnibus */
+    f32 origo_x;
+    f32 origo_z;
+    f32 cadunt;        /* gradus */
+    constans CataractaeFlumen* flumen;
 } AmbulatorSchistiLocus;
 
 enumeratio {
@@ -158,6 +171,24 @@ ambulator_schisti_locum_ponere (
                           f32  inclinatio,
         AmbulatorSchistiLocus* exitus);
 
+/*
+ * ambulator_schisti_cataractam_ponere - flumen per petram gradatam
+ *
+ * Petra flumen sequitur, non contra: labra ubi aqua iam cadit, fundus
+ * paulum sub aqua, ripae ex solo exstantes. @exitus:
+ * AMBULATOR_SCHISTI_PARTES loca; flumina eorum in @piscina.
+ *
+ * Redde: numerus partium, 0 si memoria deficit
+ */
+i32
+ambulator_schisti_cataractam_ponere (
+     constans OrbisCataracta* cataracta,
+      constans TerrenumRegio* regio,
+                         f32  cadunt,
+                         f32  inclinatio,
+                     Piscina* piscina,
+       AmbulatorSchistiLocus* exitus);
+
 /* statua loci, in piscinam; pes ad y 0, cursus ad -z. @texturae:
  * pixela quibus propria succedunt (NIHIL: propria manent) */
 Statua*
@@ -180,7 +211,7 @@ StereometriaMatrix
 ambulator_schisti_locatio (
     constans AmbulatorSchistiLocus* locus);
 
-/* @radius: tesserae pictae a persona, unitates. @operarii: ut
+/* @cataractae: aut NIHIL. @radius: tesserae pictae a persona, unitates. @operarii: ut
  * opifices_creare. FALSUM: memoria deest aut locus nullus */
 b32
 ambulator_schisti_incipere (
@@ -188,6 +219,7 @@ ambulator_schisti_incipere (
                       Piscina* piscina,
     constans OrbisInsulaLocus* loca,
                           s32  locorum,
+     constans OrbisCataractae* cataractae,
        constans TerrenumRegio* regio,
                           f32  cadunt,
                           f32  inclinatio,

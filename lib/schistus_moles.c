@@ -481,6 +481,40 @@ _commissuras_aperire (
     }
 }
 
+/* alveus: aqua petram super se limavit, sub se numquam cava est */
+interior vacuum
+_limare (
+    constans SchistusMoles* m,
+                   Solidum* solidum)
+{
+    s32 i;
+    s32 j;
+    s32 k;
+
+    per (k = ZEPHYRUM; k < solidum->longa; k++)
+    {
+        per (j = ZEPHYRUM; j < solidum->alta; j++)
+        {
+            per (i = ZEPHYRUM; i < solidum->lata; i++)
+            {
+                f32* v = &solidum->valores[(k * solidum->alta + j)
+                    * solidum->lata + i];
+                StereometriaVector p = _in_mundum(m, solidum_locus(
+                    solidum, i, j, k));
+                f32 imum;
+                f32 summum;
+
+                si (   p.y < 0.0f
+                    || !m->lima(m->contextus, p, &imum, &summum))
+                {
+                    perge;
+                }
+                *v = _maior(_minor(*v, p.y - imum), p.y - summum);
+            }
+        }
+    }
+}
+
 b32
 schistus_molem_sculpere (
          SchistusMoles*  m,
@@ -522,6 +556,10 @@ schistus_molem_sculpere (
     }
     _commissuras_aperire(m, solidum, solidum_duplicare(solidum,
         labor));
+    si (m->lima)
+    {
+        _limare(m, solidum);
+    }
     /* tabulae quae nihil tenet cadunt */
     (vacuum)solidum_purgare_ad_planum(solidum, stereometria_vector(
         m->petra.campus.sinus, m->petra.campus.cosinus, 0.0f), 0.0f);

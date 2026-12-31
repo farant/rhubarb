@@ -370,7 +370,7 @@ _sectio_operarii (
 
         testis.deletae = ZEPHYRUM;
         CREDO_VERUM(ambulator_schisti_incipere(&s, c->piscina, loca,
-            LOCA_PROBATA, &regio, CADUNT, INCLINATIO, 300.0f,
+            LOCA_PROBATA, NIHIL, &regio, CADUNT, INCLINATIO, 300.0f,
             OPERARII[k], _dimissa, &testis));
         ambulator_schisti_omnia(&s, 100.0f, 0.0f);
         CREDO_VERUM(s.numerus <= AMBULATOR_SCHISTI_VICINAE);
@@ -444,7 +444,7 @@ _sectio_nudum (
     testis.deletae = ZEPHYRUM;
     _loca_parare(loca, VI, 90.0f);
     s = (AmbulatorSchisti*)piscina_allocare(c->piscina, magnitudo(*s));
-    CREDO_VERUM(ambulator_schisti_incipere(s, c->piscina, loca, VI,
+    CREDO_VERUM(ambulator_schisti_incipere(s, c->piscina, loca, VI, NIHIL,
         &regio, CADUNT, INCLINATIO, 100.0f, ZEPHYRUM, _dimissa,
         &testis));
     nuda = regio;

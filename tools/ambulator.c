@@ -4909,7 +4909,8 @@ _schisti_parare (
                  s64  ante = fenestra_tempus_ms();
 
     si (ambulator_schisti_incipere(&cursus->schisti, cursus->piscina,
-            cursus->orbis->loca, cursus->orbis->locorum, regio,
+            cursus->orbis->loca, cursus->orbis->locorum,
+            cursus->orbis->cataractae, regio,
             cursus->petrae.directio,
             cursus->petrae.inclinatio,
             (f32)_radium_tuberis(cursus, cursus->picturae_radius,
