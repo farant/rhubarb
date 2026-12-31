@@ -72,10 +72,10 @@ nomen structura {
      * tabula ut sine tegminibus respondet. mundus_gradi copiam
      * tabulae cum PEDIBUS corporis format: tegmen quod non altius
      * est quam pedes + limen solum eius est, aliud praeteritur */
-    f32* tegmina;
-     b32 pedes_noti;
-    f32  pedes;
-    f32  limen;
+     f32* tegmina;
+     b32  pedes_noti;
+     f32  pedes;
+     f32  limen;
 } MundusSolum;
 
 #define MUNDUS_TEGMEN_NULLUM   -1.0e9f

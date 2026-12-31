@@ -274,7 +274,8 @@ oppidum_locum_describere (
     per (k = ZEPHYRUM; k < o->occupatorum; k++)
     {
         constans OppidumOccupatum* e = &o->occupata[k];
-        ApparatusOccupatum* q = &occupata[exitus->occupatorum];
+               ApparatusOccupatum* q =
+                   &occupata[exitus->occupatorum];
 
         si (e->aedificium < ZEPHYRUM)
         {

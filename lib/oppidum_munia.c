@@ -569,7 +569,7 @@ _a_parte (
 
 s32
 oppidum_munia_stationes_liberare (
-             OppidumRete* rete,
+              OppidumRete* rete,
     constans OppidumMunia* m)
 {
     s32 ablatae = ZEPHYRUM;
@@ -582,8 +582,8 @@ oppidum_munia_stationes_liberare (
     per (k = rete->stationum - I; k >= ZEPHYRUM; k--)
     {
         constans OppidumRetisStatio* s = &rete->stationes[k];
-        s32 i;
-        s32 j;
+                                s32  i;
+                                s32  j;
 
         per (i = ZEPHYRUM; i < m->rerum; i++)
         {

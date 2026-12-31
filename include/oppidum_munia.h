@@ -88,7 +88,7 @@ oppidum_munia_occupare (
  * Redde: quot ablatae */
 s32
 oppidum_munia_stationes_liberare (
-             OppidumRete* rete,
+              OppidumRete* rete,
     constans OppidumMunia* m);
 
 /* res quae viam angustat aut parietem intrat, et statio operis sine

@@ -48,8 +48,10 @@ _signare (
 {
     f32 area = (b[ZEPHYRUM] - a[ZEPHYRUM]) * (c[II] - a[II])
         - (c[ZEPHYRUM] - a[ZEPHYRUM]) * (b[II] - a[II]);
-    f32 minimum_x = (f32)fmin(fmin(a[ZEPHYRUM], b[ZEPHYRUM]), c[ZEPHYRUM]);
-    f32 maximum_x = (f32)fmax(fmax(a[ZEPHYRUM], b[ZEPHYRUM]), c[ZEPHYRUM]);
+    f32 minimum_x = (f32)fmin(fmin(a[ZEPHYRUM], b[ZEPHYRUM]),
+        c[ZEPHYRUM]);
+    f32 maximum_x = (f32)fmax(fmax(a[ZEPHYRUM], b[ZEPHYRUM]),
+        c[ZEPHYRUM]);
     f32 minimum_z = (f32)fmin(fmin(a[II], b[II]), c[II]);
     f32 maximum_z = (f32)fmax(fmax(a[II], b[II]), c[II]);
     s32 i;
@@ -110,8 +112,8 @@ _statuam_signare (
     per (n = ZEPHYRUM; n < s->partium; n++)
     {
         constans StatuaPars* p = &s->partes[n];
-        b32 tegmen = p->materia >= ZEPHYRUM
-            && s->materiae[p->materia].tegmen;
+                        b32  tegmen = p->materia >= ZEPHYRUM
+                            && s->materiae[p->materia].tegmen;
 
         per (k = p->index_primus; k + II < p->index_primus + p->indicum;
             k += III)
@@ -175,12 +177,12 @@ interior vacuum
 _sectio_semina (
     CredoContextus* c)
 {
-    s32 cellae  = ZEPHYRUM;
-    s32 malae   = ZEPHYRUM;
-    s32 humiles = ZEPHYRUM;
-    s32 puncta  = ZEPHYRUM;
-    f32 pessima = 0.0f;
-    f32 minima  = 99.0f;
+    s32 cellae   = ZEPHYRUM;
+    s32 malae    = ZEPHYRUM;
+    s32 humiles  = ZEPHYRUM;
+    s32 puncta   = ZEPHYRUM;
+    f32 pessima  = 0.0f;
+    f32 minima   = 99.0f;
     i32 semen;
 
     (vacuum)c;
@@ -216,9 +218,9 @@ _sectio_semina (
                 perge;
             }
             cellae++;
-            stat  = t.plena[k] > t.lamina[k] ? t.plena[k] : t.lamina[k];
-            d     = stat - t.picta[k];
-            d     = d < 0.0f ? -d : d;
+            stat = t.plena[k] > t.lamina[k] ? t.plena[k] : t.lamina[k];
+            d = stat - t.picta[k];
+            d = d < 0.0f ? -d : d;
             malae += d > TOLERANTIA;
             si (d > pessima)
             {
@@ -239,7 +241,7 @@ _sectio_semina (
                 - t.z0) * 4.0f);
             f32 l;
 
-            si (i < ZEPHYRUM || j < ZEPHYRUM || i >= t.latitudo
+            si (   i < ZEPHYRUM || j < ZEPHYRUM || i >= t.latitudo
                 || j >= t.altitudo)
             {
                 perge;
@@ -338,7 +340,7 @@ _sectio_iunctum (
                        "iunctum", I << XXII);
           OppidumPraecepta  praecepta = oppidum_praecepta_ordinaria();
              OppidumClivus  clivus;
-     OppidumRetisIudicium  iudicium;
+      OppidumRetisIudicium  iudicium;
                OppidumPars  partes[II];
                    Oppidum* o;
                OppidumRete* r;
@@ -357,8 +359,8 @@ _sectio_iunctum (
         si (m)
         {
             oppidum_munia_occupare(o, m);
-            r = oppidum_rete_struere(piscina, o);
-            ablatae += oppidum_munia_stationes_liberare(r, m);
+            r        = oppidum_rete_struere(piscina, o);
+            ablatae  += oppidum_munia_stationes_liberare(r, m);
         }
         si (   !m || !r || !_strata_parare(piscina, &t, o)
             || !oppidum_munia_statuas_struere(piscina, m, NIHIL, NIHIL,
@@ -379,9 +381,9 @@ _sectio_iunctum (
                 = &r->puncta[r->itinera[k].a];
             constans OppidumRetisPunctum* b
                 = &r->puncta[r->itinera[k].b];
-            f32 ax   = (f32)a->x / (f32)OPPIDUM_UNITAS;
+            f32 x_a  = (f32)a->x / (f32)OPPIDUM_UNITAS;
             f32 a_z  = (f32)a->z / (f32)OPPIDUM_UNITAS;
-            f32 dx   = (f32)b->x / (f32)OPPIDUM_UNITAS - ax;
+            f32 dx   = (f32)b->x / (f32)OPPIDUM_UNITAS - x_a;
             f32 d_z  = (f32)b->z / (f32)OPPIDUM_UNITAS - a_z;
             f32 l    = (f32)sqrt((f64)(dx * dx + d_z * d_z)) + 0.001f;
             s32 n    = (s32)(l * 4.0f) + I;
@@ -396,7 +398,7 @@ _sectio_iunctum (
                 f32 u = (f32)q / (f32)n;
                 f32 y = ((f32)a->y + (f32)(b->y - a->y) * u)
                     / (f32)OPPIDUM_UNITAS;
-                f32 x = ax + dx * u;
+                f32 x = x_a + dx * u;
                 f32 z = a_z + d_z * u;
                 s32 i;
 
@@ -466,7 +468,8 @@ _sectio_iunctum (
         piscina_destruere(piscina);
     }
     imprimere("iunctum: %d loci, %d putei; %d passus viarum, %d obices, "
-        "%d stationes clausae, %d ablatae, %d vitia\n", loci, putei, passus, obices,
+        "%d stationes clausae, %d ablatae, %d vitia\n", loci, putei,
+        passus, obices,
         clausae, ablatae, vitia);
     CREDO_AEQUALIS_S32(obices, ZEPHYRUM);
     CREDO_AEQUALIS_S32(clausae, ZEPHYRUM);
@@ -563,8 +566,8 @@ _sectio_per_culmen (
 {
     Locellus l;
          s32 k;
-         f32 maxima = 0.0f;
-         b32 in_subgrunda = FALSUM;
+         f32 maxima        = 0.0f;
+         b32 in_subgrunda  = FALSUM;
 
     (vacuum)c;
     _locellum_parare(&l, 5.0f, 8.0f);
@@ -577,10 +580,10 @@ _sectio_per_culmen (
         {
             frange;
         }
-        d       = l.corpus.y - _tegula(l.corpus.x);
-        d       = d < 0.0f ? -d : d;
-        maxima  = d > maxima ? d : maxima;
-        in_subgrunda = in_subgrunda || l.corpus.x > 12.3f;
+        d             = l.corpus.y - _tegula(l.corpus.x);
+        d             = d < 0.0f ? -d : d;
+        maxima        = d > maxima ? d : maxima;
+        in_subgrunda  = in_subgrunda || l.corpus.x > 12.3f;
     }
     CREDO_VERUM(maxima < 0.13f);
     CREDO_VERUM(in_subgrunda);
@@ -621,8 +624,8 @@ _sectio_descensus (
     CredoContextus* c)
 {
     hic_manens constans f32 LOCA[] = { 5.1f, 8.0f, 12.4f, 3.6f };
-    Locellus l;
-         s32 k;
+                   Locellus l;
+                        s32 k;
 
     (vacuum)c;
     per (k = ZEPHYRUM; k < IV; k++)

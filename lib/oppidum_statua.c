@@ -912,14 +912,14 @@ _tegmen_triangulum (
     {
         redde;
     }
-    medium = _inter(fines[ZEPHYRUM], fines[II], 0.5f);
+    medium       = _inter(fines[ZEPHYRUM], fines[II], 0.5f);
     p[ZEPHYRUM]  = a;
     p[I]         = b;
     p[II]        = c;
     per (k = ZEPHYRUM; k < IV && numerus > II; k++)
     {
-        Locus e  = fines[k];
-        Locus f  = fines[(k + I) & III];
+        Locus e    = fines[k];
+        Locus f    = fines[(k + I) & III];
           f32 n_x  = f.z - e.z;
           f32 n_z  = e.x - f.x;
 
@@ -1089,9 +1089,11 @@ _tectum (
     {
         a = _inter(l[ZEPHYRUM], l[III], 0.5f);
         b = _inter(l[I], l[II], 0.5f);
-        _planum_tecti(s, gressus, fines, tegulae, a, b, l[II], l[III], culmen, cornix,
+        _planum_tecti(s, gressus, fines, tegulae, a, b, l[II], l[III],
+            culmen, cornix,
             PROCEDENTIA, latera);
-        _planum_tecti(s, gressus, fines, tegulae, b, a, l[ZEPHYRUM], l[I], culmen,
+        _planum_tecti(s, gressus, fines, tegulae, b, a, l[ZEPHYRUM],
+            l[I], culmen,
             cornix, PROCEDENTIA, latera);
         _fastigium(s, paries, l[ZEPHYRUM], l[III], a, cornix, culmen,
             intus);
@@ -1101,9 +1103,11 @@ _tectum (
     {
         a = _inter(l[ZEPHYRUM], l[I], 0.5f);
         b = _inter(l[III], l[II], 0.5f);
-        _planum_tecti(s, gressus, fines, tegulae, a, b, l[III], l[ZEPHYRUM], culmen,
+        _planum_tecti(s, gressus, fines, tegulae, a, b, l[III],
+            l[ZEPHYRUM], culmen,
             cornix, latera, PROCEDENTIA);
-        _planum_tecti(s, gressus, fines, tegulae, b, a, l[I], l[II], culmen, cornix,
+        _planum_tecti(s, gressus, fines, tegulae, b, a, l[I], l[II],
+            culmen, cornix,
             latera, PROCEDENTIA);
         _fastigium(s, paries, l[ZEPHYRUM], l[I], a, cornix, culmen,
             intus);
@@ -1111,7 +1115,8 @@ _tectum (
     }
     alioquin
     {
-        _planum_tecti(s, gressus, fines, tegulae, l[ZEPHYRUM], l[I], l[II], l[III],
+        _planum_tecti(s, gressus, fines, tegulae, l[ZEPHYRUM], l[I],
+            l[II], l[III],
             culmen, cornix, PROCEDENTIA, latera);
         _quadrangulum(s, paries, _v(l[ZEPHYRUM], cornix), _v(l[I],
             cornix),
@@ -1493,7 +1498,8 @@ _domum (
         _prisma(p->pictura, paries, l, imum, summum);
     }
     _prisma(p->gressus, ZEPHYRUM, l, imum, summum);
-    _tectum(p->pictura, p->gressus, l, tegulae, paries, l, cornix, _f(a->fastigium),
+    _tectum(p->pictura, p->gressus, l, tegulae, paries, l, cornix,
+        _f(a->fastigium),
         a->tectum, 0.12f);
     _faciem_pingere(p->oppidum, a, p->pictura, l[III], l[II], intus,
         FALSUM);
