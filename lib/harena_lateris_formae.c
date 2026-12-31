@@ -75,9 +75,9 @@ harena_forma_lapis (
 /* postis cum lucerna; accensa: flamma ipsa lucet */
 b32
 harena_formam_lucernae (
-    Piscina* piscina,
+          Piscina* piscina,
       HarenaForma* forma,
-        b32  accensa)
+              b32  accensa)
 {
     StatuaStructor* s = statua_structor_creare(piscina);
                s32  ferrum = statua_structor_materia(s, 82.0f, 90.0f,
@@ -103,7 +103,8 @@ harena_formam_lucernae (
         0.62f, 0.06f));
     statua_structor_gleba(s, flamma, _v(0.0f, 2.06f, 0.0f), _v(r, r,
         r), 0.12f, III);
-    redde harena_formam_finire(piscina, s, forma, accensa ? flamma : -I);
+    redde harena_formam_finire(piscina, s, forma,
+        accensa ? flamma : -I);
 }
 
 /* ostium cum gradibus deorsum: finis soli */
@@ -112,7 +113,8 @@ harena_formam_scalae (
     StatuaStructor* s,
                i32  pallium)
 {
-    s32 lapis   = harena_forma_lapis(s, pallium, 128.0f, 140.0f, 158.0f, 1.0f);
+    s32 lapis   = harena_forma_lapis(s, pallium, 128.0f, 140.0f, 158.0f,
+        1.0f);
     s32 tenebra = statua_structor_materia(s, 10.0f, 14.0f, 20.0f,
         FALSUM);
     s32 filum   = statua_structor_materia(s, 96.0f, 214.0f, 226.0f,
@@ -143,12 +145,12 @@ harena_formam_scalae (
 
 vacuum
 harena_formam_locare (
-     StatuaLocatae* index,
+           StatuaLocatae* index,
     constans HarenaForma* forma,
-               f32  x,
-               f32  y,
-               f32  z,
-               f32  angulus)
+                     f32  x,
+                     f32  y,
+                     f32  z,
+                     f32  angulus)
 {
     StatuaLocata l;
 
@@ -181,5 +183,44 @@ harena_formam_inclinare (
     l.matrices  = forma->matrices;
     l.locatio   = stereometria_ex_trs(_v(x, y, z), q, _v(1.0f, 1.0f,
         1.0f));
+    (vacuum)statua_locatae_addere(index, &l);
+}
+
+interior StereometriaQuaternio
+_quaternio (
+    f32 x,
+    f32 y,
+    f32 z,
+    f32 angulus)
+{
+    StereometriaQuaternio q;
+                      f32 s = (f32)sin((f64)(angulus * 0.5f));
+
+    q.x = x * s;
+    q.y = y * s;
+    q.z = z * s;
+    q.w = (f32)cos((f64)(angulus * 0.5f));
+    redde q;
+}
+
+vacuum
+harena_formam_vertere (
+           StatuaLocatae* index,
+    constans HarenaForma* forma,
+      StereometriaVector  locus,
+                     f32  directio,
+                     f32  devexitas,
+                     f32  clivus)
+{
+    StatuaLocata l;
+
+    memset(&l, ZEPHYRUM, magnitudo(l));
+    l.statua    = forma->statua;
+    l.matrices  = forma->matrices;
+    l.locatio   = stereometria_ex_trs(locus,
+        stereometria_quaternio_multiplicare(_quaternio(0.0f, 1.0f, 0.0f,
+            -directio), stereometria_quaternio_multiplicare(_quaternio(
+            1.0f, 0.0f, 0.0f, devexitas), _quaternio(0.0f, 0.0f, 1.0f,
+            clivus))), _v(1.0f, 1.0f, 1.0f));
     (vacuum)statua_locatae_addere(index, &l);
 }

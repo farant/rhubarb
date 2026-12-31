@@ -15,4 +15,13 @@
       lib/harena_vorago_campus.c, its guards to harena_aula_incipere, and
       let harena_vorago_camerae_genus choose it.</responsum>
   </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I change the toy castle on the monsters' table?
+    <responsum symbolum="harena_ludicrum_instruere" via="lib/harena_ludicrum.c">The figures, trees and dice are one row
+      each in the table LOCI in lib/harena_ludicrum.c; walls, towers, gate
+      and keep are built from loose blocks by _murum_ponere,
+      _turrim_ponere, _frontem_ponere and _arcem_ponere. Blocks must
+      stand still by themselves: probatio_harena_vorago checks it.</responsum>
+  </interrogatio>
 </interrogationes>

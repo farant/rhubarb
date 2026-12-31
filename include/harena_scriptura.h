@@ -25,6 +25,7 @@
 #include "harena_bellum.h"
 #include "harena_carrus.h"
 #include "harena_circus.h"
+#include "harena_furtum.h"
 #include "harena_turba.h"
 #include "harena_vorago.h"
 #include "harena_vorago_voces.h"
@@ -110,6 +111,11 @@ harena_scriptura_circus (
 i32
 harena_scripturae_vis_circi (
     constans HarenaCircus* circus,
+                      i32  adventus);
+
+i32
+harena_scripturae_vis_furti (
+    constans HarenaFurtum* furtum,
                       i32  adventus);
 
 /* solum voraginis; @merces NIHIL licet */

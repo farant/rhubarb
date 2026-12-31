@@ -63,6 +63,10 @@ harena_musica_carmen (
             : d->turba->phasis == HARENA_TURBA_GIGAS ? _custodis(FALSUM)
             : NIHIL;
     }
+    si (d->in_furto)
+    {
+        redde d->furtum->phasis != FURTUM_PATET ? "vorago" : NIHIL;
+    }
     si (d->in_saltu)
     {
         redde "saltus";
@@ -105,6 +109,7 @@ harena_musica_transitus (
     peractum = d->in_voragine ? !_voratur(d)
         : d->in_circo ? d->circus->finis != ZEPHYRUM
         : d->in_turba ? d->turba->phasis == HARENA_TURBA_SCALA
+        : d->in_furto ? d->furtum->phasis == FURTUM_PATET
         : !harena_descensus_extra_hypogeum(d)
             && d->hypogeum.gigas_victus;
     redde peractum ? HARENA_MUSICAE_TRANSITUS_VICTIS
