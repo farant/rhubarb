@@ -2841,20 +2841,22 @@ _sectio_transitus (
     o.illuminatum  = VERUM;
     o.lux          = stereometria_vector(0.0f, 0.0f, -1.0f);
 
-    CREDO_GRADUS("ordo: septem transitus, quattuor metae, nomina");
+    CREDO_GRADUS("ordo: octo transitus, quinque metae, nomina");
     CREDO_NIHIL(statua_pictrix_ordo(NIHIL));
     CREDO_NECESSE_NON_NIHIL(ordo);
-    CREDO_AEQUALIS_I32(pictrix_ordo_transitus(ordo), VII);
-    CREDO_AEQUALIS_I32(pictrix_ordo_metae(ordo), IV);
+    CREDO_AEQUALIS_I32(pictrix_ordo_transitus(ordo), VIII);
+    CREDO_AEQUALIS_I32(pictrix_ordo_metae(ordo), V);
     CREDO_VERUM(strcmp(pictrix_ordo_transitus_titulus(ordo, ZEPHYRUM),
         STATUA_PICTRIX_TRANSITUS_UMBRARUM) == ZEPHYRUM);
-    CREDO_VERUM(strcmp(pictrix_ordo_transitus_titulus(ordo, III),
-        STATUA_PICTRIX_TRANSITUS_AQUAE) == ZEPHYRUM);
+    CREDO_VERUM(strcmp(pictrix_ordo_transitus_titulus(ordo, I),
+        STATUA_PICTRIX_TRANSITUS_FOCORUM) == ZEPHYRUM);
     CREDO_VERUM(strcmp(pictrix_ordo_transitus_titulus(ordo, IV),
-        STATUA_PICTRIX_TRANSITUS_NEBULAE) == ZEPHYRUM);
+        STATUA_PICTRIX_TRANSITUS_AQUAE) == ZEPHYRUM);
     CREDO_VERUM(strcmp(pictrix_ordo_transitus_titulus(ordo, V),
-        STATUA_PICTRIX_TRANSITUS_ACIEI) == ZEPHYRUM);
+        STATUA_PICTRIX_TRANSITUS_NEBULAE) == ZEPHYRUM);
     CREDO_VERUM(strcmp(pictrix_ordo_transitus_titulus(ordo, VI),
+        STATUA_PICTRIX_TRANSITUS_ACIEI) == ZEPHYRUM);
+    CREDO_VERUM(strcmp(pictrix_ordo_transitus_titulus(ordo, VII),
         STATUA_PICTRIX_TRANSITUS_TONI) == ZEPHYRUM);
     CREDO_VERUM(pictrix_ordo_transitus_activus(ordo,
         STATUA_PICTRIX_TRANSITUS_CAELI));
@@ -3358,12 +3360,13 @@ _sectio_transitus (
         CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
     }
     CREDO_VERUM(pictrix_ordo_transitus_ms(ordo, ZEPHYRUM) >= 0.0);
-    CREDO_VERUM(pictrix_ordo_transitus_ms(ordo, I) >= 0.0);
     CREDO_VERUM(pictrix_ordo_transitus_ms(ordo, II) >= 0.0);
-    /* sine aqua, nebula, acie: vacant, ergo tempus nullum */
-    CREDO_VERUM(pictrix_ordo_transitus_ms(ordo, III) < 0.0);
+    CREDO_VERUM(pictrix_ordo_transitus_ms(ordo, III) >= 0.0);
+    /* sine focis, aqua, nebula, acie: vacant, ergo tempus nullum */
+    CREDO_VERUM(pictrix_ordo_transitus_ms(ordo, I) < 0.0);
     CREDO_VERUM(pictrix_ordo_transitus_ms(ordo, IV) < 0.0);
     CREDO_VERUM(pictrix_ordo_transitus_ms(ordo, V) < 0.0);
+    CREDO_VERUM(pictrix_ordo_transitus_ms(ordo, VI) < 0.0);
     _scaenam_claudere(&s);
 }
 
@@ -3803,6 +3806,101 @@ _sectio_umbrae (
     CREDO_AEQUALIS_I32(numeri.pictiones, I);
     CREDO_AEQUALIS_I32(numeri.umbrantes, I);
     CREDO_AEQUALIS_I32(numeri.nimiae, II);
+    _scaenam_claudere(&s);
+}
+
+/* pixela lineae mediae quorum octetus inter fines iacet */
+interior i32
+_intermedia (
+    Scaena* s,
+       i32  minimum,
+       i32  maximum)
+{
+    i32 numerus = ZEPHYRUM;
+    i32 x;
+
+    per (x = XX; x < LXXX; x++)
+    {
+        i32 o = _octetus(s, x, XLVIII);
+
+        numerus += (o > minimum && o < maximum) ? I : ZEPHYRUM;
+    }
+    redde numerus;
+}
+
+/* UMBRAE FOCORUM: lucerna in (2, 2, 0), tegmen in (0, 1, 0): umbra in
+ * humo circa x = -2, ubi et sol in _sectio_umbrae eam ponit */
+interior vacuum
+_sectio_foci (
+    CredoContextus* c)
+{
+                   Scaena  s;
+                   Statua* humus   = _statuam_parare(c, I, Z_UNUM);
+                   Statua* tegmen  = _statuam_parare(c, I, Z_UNUM);
+                   Statua* statuae[II];
+       StereometriaMatrix  locationes[II];
+             StatuaLocata* l;
+         StatuaPictrixLux  lux;
+    StatuaPictrixQualitas  qualitas;
+             StatuaOculus  o;
+                      i32  lucet;
+                      i32  sub_lucerna;
+                      i32  acuta;
+                      i32  mollis;
+
+    si (!_scaenam(c, &s, C))
+    {
+        _sine_corpore(c);
+        redde;
+    }
+    CREDO_NECESSE(statua_finire(humus, c->piscina));
+    CREDO_NECESSE(statua_finire(tegmen, c->piscina));
+    CREDO_VERUM(statua_pictrix_parare(s.sp, humus));
+    CREDO_VERUM(statua_pictrix_parare(s.sp, tegmen));
+    locationes[ZEPHYRUM]  = _supinum(4.0f, 0.0f, 0.0f);
+    locationes[I]         = _supinum(0.5f, 0.0f, 1.0f);
+    statuae[ZEPHYRUM]     = humus;
+    statuae[I]            = tegmen;
+    l              = _locatas(c, statuae, locationes, II, VERUM);
+    o              = _oculus(0.0f, 6.0f, 0.0f, 0.0f, 90.0f);
+    o.illuminatum  = VERUM;
+    o.lux          = stereometria_vector(0.0f, 1.0f, 0.0f);
+    lux            = _lux_nulla();
+    lux.foci_numerus                = I;
+    lux.foci[ZEPHYRUM].locus[ZEPHYRUM]  = 2.0f;
+    lux.foci[ZEPHYRUM].locus[I]     = 2.0f;
+    lux.foci[ZEPHYRUM].radius       = 14.0f;
+    _tria(lux.foci[ZEPHYRUM].lux, 6.0f);
+
+    CREDO_GRADUS("lucerna sine umbra (semidiametrum 0): post tegmen"
+        " lucet");
+    CREDO_NECESSE(_lucem_pingere(&s, l, II, &o, &lux, NIHIL));
+    lucet        = _octetus(&s, LII, XLVIII);
+    sub_lucerna  = _octetus(&s, CI, XLVIII);
+    imprimere("    post tegmen %u, sub lucerna %u\n", lucet,
+        sub_lucerna);
+    CREDO_MAIOR_I32(lucet, XX);
+
+    CREDO_GRADUS("cum umbra: post tegmen nigrum, sub lucerna idem");
+    lux.foci[ZEPHYRUM].semidiametrum = 0.02f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, II, &o, &lux, NIHIL));
+    acuta = _intermedia(&s, II, lucet * III / IV);
+    CREDO_VERUM(_octetus(&s, LII, XLVIII) <= I);
+    CREDO_VERUM(_prope(_octetus(&s, CI, XLVIII), sub_lucerna));
+
+    CREDO_GRADUS("flamma latior: ora umbrae mollior");
+    lux.foci[ZEPHYRUM].semidiametrum = 0.3f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, II, &o, &lux, NIHIL));
+    mollis = _intermedia(&s, II, lucet * III / IV);
+    imprimere("    ora acuta %u, mollis %u pixela\n", acuta, mollis);
+    CREDO_MAIOR_I32(mollis, acuta);
+
+    CREDO_GRADUS("qualitas foci=0: nulla umbra, pictura prior");
+    qualitas = statua_pictrix_qualitas_ordinaria();
+    qualitas.focorum_umbrae = ZEPHYRUM;
+    statua_pictrix_qualitatem_ponere(s.sp, &qualitas);
+    CREDO_NECESSE(_lucem_pingere(&s, l, II, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(_octetus(&s, LII, XLVIII), lucet);
     _scaenam_claudere(&s);
 }
 
@@ -4929,7 +5027,7 @@ _sectio_qualitas (
     pictrix_memoria(s.pictrix, &plena);
     CREDO_AEQUALIS_I32(n.trianguli, II);
     CREDO_AEQUALIS_I32(n.parvae, ZEPHYRUM);
-    CREDO_AEQUALIS_I32(plena.metae, 4096u * 4096u * IV
+    CREDO_AEQUALIS_I32(plena.metae, 4096u * 4096u * IV + IV
         + LATA * ALTA * (VIII + VIII + IV));
 
     CREDO_GRADUS("scala, umbrae, acies: metae minores");
@@ -4941,7 +5039,7 @@ _sectio_qualitas (
     CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, &n));
     CREDO_VERUM(_prope(MEDIUM(&s), medium));
     pictrix_memoria(s.pictrix, &parca);
-    CREDO_AEQUALIS_I32(parca.metae, 256u * 256u * IV + VIII
+    CREDO_AEQUALIS_I32(parca.metae, 256u * 256u * IV + VIII + IV
         + LATA * ALTA / IV * (VIII + IV));
     CREDO_AEQUALIS_I32(parca.vertices, plena.vertices);
 
@@ -5032,6 +5130,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "aqua", _sectio_aqua, NIHIL, NIHIL, NIHIL, NIHIL },
     { "flumina", _sectio_flumina, NIHIL, NIHIL, NIHIL, NIHIL },
     { "vapores", _sectio_vapores, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "foci", _sectio_foci, NIHIL, NIHIL, NIHIL, NIHIL },
     { "qualitas", _sectio_qualitas, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
