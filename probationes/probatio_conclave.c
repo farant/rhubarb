@@ -146,13 +146,34 @@ _sectio_mensurae (
                 p.taberna.semi =
                     numerus & I ? p.taberna.semi : ZEPHYRUM;
                 p.taberna.x = lata - ianua;
+                si (   p.taberna.x > ianua - 110 && p.taberna.x < ianua
+                    + 110)
+                {
+                    p.taberna.semi = ZEPHYRUM;
+                }
                 si (   !conclave_disponere(&p, &q)
                     || !conclave_disponere(&p, &r))
                 {
                     vitia++;
                     perge;
                 }
-                vitia   += conclave_iudicare(&q);
+                si (conclave_iudicare(&q) > ZEPHYRUM && numerus % XVII == ZEPHYRUM)
+                {
+                    imprimere("  vitia %d: %d x %d ianua %d taberna %d\n",
+                        (integer)conclave_iudicare(&q), (integer)lata,
+                        (integer)longa, (integer)q.petitio.ianua.x,
+                        (integer)q.petitio.taberna.x);
+                }
+                si (conclave_iudicare(&q) > ZEPHYRUM)
+            {
+                imprimere("  oppidum %d: vitia %d, %d x %d ianua %d taberna %d\n",
+                    (integer)semen, (integer)conclave_iudicare(&q),
+                    (integer)q.petitio.latitudo,
+                    (integer)q.petitio.profunditas,
+                    (integer)q.petitio.ianua.x,
+                    (integer)q.petitio.taberna.x);
+            }
+            vitia   += conclave_iudicare(&q);
                 vitia   += memcmp(&q, &r, magnitudo(q)) ? I : ZEPHYRUM;
                 clausa  += _non_attacta(piscina, &q);
                 numerus++;
