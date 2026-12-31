@@ -1798,6 +1798,9 @@ _notitiam_artium (
  * ROTA IUSSUUM et CASTRA (ambulator_rota.h, ambulator_pernox.h)
  * ==================================================== */
 
+/* FALSUM: castra in rota non offeruntur, cetera manent */
+#define CASTRA_IN_ROTA  VERUM
+
 nomen enumeratio {
     IUSSUM_CASTRA = ZEPHYRUM,
     IUSSUM_ALIGER,
@@ -2047,8 +2050,11 @@ _iussa_rotae_ponere (
                     b32 in_unda   = ambulator_unda_tenet(&cursus->unda);
 
     rota_vacare(r);
-    (vacuum)rota_addere(r, "Camp", ICON_CASTRORUM,
-        _castrorum_negatio(cursus), IUSSUM_CASTRA);
+    si (CASTRA_IN_ROTA)
+    {
+        (vacuum)rota_addere(r, "Camp", ICON_CASTRORUM,
+            _castrorum_negatio(cursus), IUSSUM_CASTRA);
+    }
     (vacuum)rota_addere(r, "Map", ICON_CHARTAE,
         _charta_licet(cursus) ? NIHIL : "No map of this place",
         IUSSUM_CHARTA);
