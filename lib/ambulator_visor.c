@@ -529,6 +529,7 @@ _manum_ostendere (
         memcpy(l->locus[ZEPHYRUM], l->locus[I], magnitudo(l->locus[I]));
     }
     l->manus      = v->manus;
+    l->vultus     = v->vultus;         /* arcus post iactum in manu manet */
     l->gerit      = v->agitur;
     l->stat       = FALSUM;            /* copia in schirmo est */
     l->spectat_x  = a->ante_x;

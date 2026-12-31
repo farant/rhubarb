@@ -24,7 +24,7 @@
   <stratum titulus="systema"
            descriptio="bibliothecae generales rhubarb: nihil de machina ludorum sciunt">
     <familia titulus="fundamentum"
-             moduli="latina piscina chorda chorda_aedificator xar tabula_dispersa
+             moduli="latina piscina chorda base64 chorda_aedificator xar tabula_dispersa
                      internamentum utf8 via friatio fortuita sors selectio ansae
                      circulus atomus memoria_custodita"/>
     <familia titulus="hospes" descriptio="capita systematum operativorum"
@@ -243,6 +243,8 @@
     <familia titulus="vehiculum"
              descriptio="vehiculum quattuor elateribus nitens et curriculum clausum: motus, lapsus, dux; certamen ipsum ignorat"
              moduli="curriculum vehiculum vehiculum_constitutio"/>
+    <familia titulus="pannus" moduli="pannus pannus_statua"
+             descriptio="vestis laxa: rete punctorum quod motum sequitur et membra vitat"/>
     <familia titulus="corpora"
              descriptio="corpora rigida: formae et moles, arbor capsarum, tactus, mundus"
              moduli="corpora corpora_articuli corpora_articuli_exacti
@@ -272,7 +274,15 @@
              descriptio="consilium soli subterranei: cubicula, porta, clavis, incolae"/>
     <familia titulus="personae_ludi" moduli="personae_ludi"
              descriptio="athletae qui eligi possunt: titulus, statua, portata"/>
-    <familia titulus="incola" moduli="incola incola_fabrica incola_motus incola_vita incola_vita_pictura"
+    <familia titulus="heros" moduli="heros heros_motus heros_formae heros_fungus heros_plagula heros_procyon heros_vulpes heros_pannus pannus_lusoris membrum_flexum" utitur="incola pannus"
+             descriptio="figurae lusorum domi factae: ossa, corpus, motus"/>
+    <familia titulus="motus" utitur="heros" moduli="sceletus motus_acta motus_iudex motus_charta motus_tabula pendula artus gressus pedes"
+             descriptio="motus figurarum inspecti: ossa cum finibus, acta, iudex, charta"/>
+    <familia titulus="sagittarius" utitur="heros motus" moduli="heros_sagittarius heros_tractus"
+             descriptio="figura arcum tendit: habitus, et tractus ex corpore eius mensus"/>
+    <familia titulus="motus_figurae" utitur="heros incola" moduli="motus_figurae"
+             descriptio="omnes figurae domi factae, ut motus earum iudicentur"/>
+    <familia titulus="incola" moduli="incola incola_fabrica incola_instrumenta incola_motus incola_vita incola_vita_pictura"
              descriptio="incolae ex praescripto: corpus, vestes, res, motus communes"/>
     <familia titulus="partes_hypogei"
              descriptio="partes modulares loci subterranei: muri, sola, suggestus, res; themata caverna, cella, cisterna"
@@ -352,7 +362,7 @@
                      ambulator_mundi ambulator_sedes ambulator_stelae
                      ambulator_defectus ambulator_electio ambulator_electio_scaena
                      ambulator_iussum ambulator_officina ambulator_servata
-                     ambulator_gigas ambulator_hypogeum ambulator_pugna ambulator_unda ambulator_vicani ambulator_aliger ambulator_vallis
+                     ambulator_gigas ambulator_hypogeum ambulator_pedes ambulator_pugna ambulator_unda ambulator_aliger ambulator_vallis ambulator_vicani
                      ambulator_pugna_pictura ambulator_pugna_sonus ambulator_praeda
                      ambulator_visor ambulator_visor_pictura
                      genitor_index genitor_tabella"

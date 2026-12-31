@@ -1,0 +1,10 @@
+<interrogationes unitas="heros_vulpes">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I build the fox tinkerer?
+    <responsum symbolum="heros_vulpes heros_motus_addere">Call heros_vulpes with
+      an arena, then heros_motus_addere on the result. No model file is
+      read.</responsum>
+  </interrogatio>
+
+</interrogationes>

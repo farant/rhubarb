@@ -6,7 +6,7 @@
 
 #define TABULAE_LATUS        DXII
 #define TABULAE_ALTITUDO     MXXIV    /* summa; quanta opus est servatur */
-#define TRIANGULA_MAXIMA     8192u
+#define TRIANGULA_MAXIMA     12288u
 #define MARGO                II
 #define GRADUS               (STEREOMETRIA_PI / 180.0f)
 
@@ -80,7 +80,7 @@ incola_fabrica_articulus (
     Articulus* a;
 
     si (   f->articulorum >= INCOLA_ARTICULI_MAXIMI
-        || parens         >= (s32)f->articulorum)
+        || parens         >= (s32)INCOLA_ARTICULI_MAXIMI)
     {
         f->fracta = VERUM;
         redde ZEPHYRUM;
@@ -641,6 +641,13 @@ incola_fabrica_finire (
     si (f->fracta || !f->triangulorum)
     {
         redde NIHIL;
+    }
+    per (k = ZEPHYRUM; k < f->articulorum; k++)
+    {
+        si (f->articuli[k].parens >= (s32)f->articulorum)
+        {
+            redde NIHIL;
+        }
     }
     s = (Statua*)_vacuatum(p, magnitudo(*s));
     si (!s)

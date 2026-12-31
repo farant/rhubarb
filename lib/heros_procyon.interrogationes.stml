@@ -1,0 +1,17 @@
+<interrogationes unitas="heros_procyon">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I build the raccoon wizard?
+    <responsum symbolum="heros_procyon heros_motus_vestiti_addere">Call heros_procyon with
+      an arena, then heros_motus_vestiti_addere on the result. Hat, goggles and wand
+      come off with heros_partes_celare.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>where is the tip of the wand, for a light?
+    <responsum symbolum="heros_procyon">At the origin of the joint HEROIS_SCINTILLA
+      in heros.h. Its size is zero except around a strike, so its scale also
+      says how bright the light should be.</responsum>
+  </interrogatio>
+
+</interrogationes>

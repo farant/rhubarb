@@ -4,22 +4,35 @@
 #include <string.h>
 
 /* portata: telum vulpis et cuniculae 1.6 attingit, ceterorum manus aut
- * tela 1.0 ad 1.4 */
+ * tela 1.0 ad 1.4. Vulpes, procyon, fungus domi facti sunt
+ * (heros_plagula.h) */
 hic_manens constans PersonaLudi PERSONAE[PERSONAE_LUDI] = {
-    { "fox", "Fox tinkerer", "statuae/fox-tinkerer.glb", 0.0f,
-      "fox-tinkerer" },
+    { "fox", "Fox tinkerer", "statuae/fox-remade.glb", 0.0f,
+      "fox-remade" },
     { "rabbit", "Rabbit seamstress", "statuae/rabbit-seamstress.glb",
       0.0f, "rabbit-seamstress" },
     { "golem", "Stone golem", "statuae/stone-golem.glb", -0.4f,
       "stone-golem" },
-    { "raccoon", "Raccoon wizard", "statuae/raccoon-wizard.glb",
-      -0.3f, "raccoon-wizard" },
+    { "raccoon", "Raccoon wizard", "statuae/raccoon-remade.glb",
+      -0.3f, "raccoon-remade" },
     { "giraffe", "Dragon giraffe", "statuae/dragon-giraffe.glb",
       -0.2f, "dragon-giraffe" },
-    { "mushroom", "Mushroom man", "statuae/mushroom.glb", -0.3f,
-      "mushroom" },
+    { "mushroom", "Mushroom man", "statuae/mushroom-remade.glb", -0.3f,
+      "mushroom-remade" },
     { "aviator", "Child aviator", "statuae/child-aviator.glb", -0.6f,
       "child-aviator" }
+};
+
+nomen structura {
+    constans character* prior;
+    constans character* titulus;
+} TitulusPrior;
+
+/* tituli quibus figurae nostrae ante successionem servatae sunt */
+hic_manens constans TitulusPrior PRIORES[III] = {
+    { "vulpes", "fox" },
+    { "procyon", "raccoon" },
+    { "fungus", "mushroom" }
 };
 
 constans PersonaLudi*
@@ -35,6 +48,14 @@ personam_ludi_invenire (
 {
     i32 k;
 
+    per (k = ZEPHYRUM; k < III; k++)
+    {
+        si (strcmp(PRIORES[k].prior, titulus) == ZEPHYRUM)
+        {
+            titulus = PRIORES[k].titulus;
+            frange;
+        }
+    }
     per (k = ZEPHYRUM; k < PERSONAE_LUDI; k++)
     {
         si (strcmp(PERSONAE[k].titulus, titulus) == ZEPHYRUM)

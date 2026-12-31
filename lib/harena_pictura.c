@@ -4,6 +4,7 @@
 #include "fauces_pictura.h"
 #include "harena_conclave.h"
 #include "particulae.h"
+#include "pannus_lusoris.h"
 #include "plastica_motus.h"
 #include "sors.h"
 #include "statua_mensura.h"
@@ -79,6 +80,7 @@ nomen structura {
                 f32  pes;
                 s32  cycli[CYCLI];
                 f32  ictus[III];           /* momenta in cyclis */
+    constans chorda* tituli;               /* nodorum */
 } Persona;
 
 nomen enumeratio {
@@ -173,6 +175,9 @@ HarenaOculusLateralis  oculus_lateralis;
                   b32  athletae_celantur;
                   b32  celati[PUGNA_ATHLETAE];
                   b32  spectra[PUGNA_ATHLETAE];
+           HerosArcus  arcus_athletarum[PUGNA_ATHLETAE];
+     HerosSagittarius  sagittarii[PUGNA_ATHLETAE];
+        PannusLusoris* panni[PUGNA_ATHLETAE];   /* NIHIL: rigidae */
                   f32  fauces[III];          /* x, z, radius */
 };
 
@@ -600,6 +605,7 @@ _personam_parare (
        StereometriaMatrix* matrices;
                       i32  k;
 
+    persona->tituli = fructus->statua ? fructus->tituli : NIHIL;
     persona->statua = fructus->statua ? fructus->statua
         : _formam_primam(p->piscina);
     si (!persona->statua)
@@ -966,6 +972,35 @@ harena_picturam_lucem_ponere (
 {
     p->illuminator          = illuminator;
     p->illuminatoris_datum  = datum;
+}
+
+vacuum
+harena_picturam_arcum_ponere (
+          HarenaPictura* p,
+                    i32  athleta,
+    constans HerosArcus* arcus)
+{
+    si (athleta < PUGNA_ATHLETAE)
+    {
+        p->arcus_athletarum[athleta] = *arcus;
+    }
+}
+
+constans Statua*
+harena_picturae_statua (
+    constans HarenaPictura* p,
+                       i32  athleta,
+                       f32* scala)
+{
+    constans Persona* persona;
+
+    si (athleta >= PUGNA_ATHLETAE)
+    {
+        redde NIHIL;
+    }
+    persona  = &p->personae[p->electae[athleta] % PERSONAE_LUDI];
+    *scala   = persona->scala;
+    redde persona->statua;
 }
 
 vacuum
@@ -1838,6 +1873,7 @@ interior vacuum
 _athletas_locare (
           HarenaPictura* p,
           StatuaLocatae* index,
+          StatuaPictrix* sp,
          constans Pugna* pugna,
          constans Pugna* prior,
     constans PugnaMores* m,
@@ -1864,7 +1900,10 @@ _athletas_locare (
                PersonaeCyclus cyclus;
                           f32 tempus;
                           b32 alba;
+                 StatuaLocata locata;
+                 StatuaLocata velum;
 
+        memset(&locata, ZEPHYRUM, magnitudo(locata));
         _athletae_cyclum(p, persona, a, m, k, t, mundi, &cyclus,
             &tempus);
         _posituram_ponere(&p->athletae[k], persona->statua,
@@ -1880,14 +1919,31 @@ _athletas_locare (
         {
             perge;
         }
-        _locare(index, alba ? persona->alba : p->spectra[k]
-            ? persona->spectrum : persona->statua,
-            p->athletae[k].matrices, _locatio_elastica(_locatio(x, y, z,
+        locata.statua    = persona->statua;
+        locata.matrices  = p->athletae[k].matrices;
+        locata.locatio   = _locatio_elastica(_locatio(x, y, z,
             _inter(b->ante_x, a->ante_x, pars), _inter(b->ante_z,
-            a->ante_z, pars),
-            persona->scala, persona->pes), y, mores->elastica
-            * (p->elastica_prior[k] + (p->elastica[k]
-            - p->elastica_prior[k]) * pars)));
+            a->ante_z, pars), persona->scala, persona->pes), y,
+            mores->elastica * (p->elastica_prior[k] + (p->elastica[k]
+            - p->elastica_prior[k]) * pars));
+        si (a->actus != PUGNA_LIBER)
+        {
+            p->arcus_athletarum[k].intentus  = FALSUM;
+            p->arcus_athletarum[k].tendit    = FALSUM;
+        }
+        heros_sagittarium_locare(&p->sagittarii[k],
+            &p->arcus_athletarum[k], mundi, &locata);
+        /* post omnes flexus; vestis colores tinctae (alba, spectrum)
+         * sumit */
+        locata.statua = alba ? persona->alba : p->spectra[k]
+            ? persona->spectrum : persona->statua;
+        si (   p->panni[k] && persona->tituli
+            && pannus_lusoris_vestire(p->panni[k], sp, persona->tituli,
+                (s64)((f64)mundi * 1000.0), &locata, &velum))
+        {
+            (vacuum)statua_locatae_addere(index, &velum);
+        }
+        _locare(index, locata.statua, locata.matrices, locata.locatio);
         si (mores->vestigium && a->actus == PUGNA_FERIT)
         {
             _arcum_locare(p, index, a, m, t, x, y, z);
@@ -2400,6 +2456,35 @@ harena_picturae_proiectum (
     redde VERUM;
 }
 
+vacuum
+harena_picturam_vestire (
+    HarenaPictura* p)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < PUGNA_ATHLETAE; k++)
+    {
+        si (!p->panni[k])
+        {
+            p->panni[k] = pannus_lusoris_creare(p->piscina);
+        }
+    }
+}
+
+vacuum
+harena_picturam_exuere (
+    HarenaPictura* p,
+    StatuaPictrix* sp)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; p && k < PUGNA_ATHLETAE; k++)
+    {
+        pannus_lusoris_destruere(p->panni[k], sp);
+        p->panni[k] = NIHIL;
+    }
+}
+
 b32
 harena_pictura_pingere (
           HarenaPictura* p,
@@ -2432,6 +2517,8 @@ harena_pictura_pingere (
 
     statua_locatae_vacare(index);
     memcpy(p->electae, personae_index, magnitudo(p->electae));
+    memset(p->arcus_athletarum, ZEPHYRUM,
+        magnitudo(p->arcus_athletarum));
     si (p->locator)
     {
         p->locator(p->locatoris_datum, index, mundi);
@@ -2443,7 +2530,7 @@ harena_pictura_pingere (
     }
     si (!p->athletae_celantur)
     {
-        _athletas_locare(p, index, pugna, prior, pugnae, mores,
+        _athletas_locare(p, index, sp, pugna, prior, pugnae, mores,
             personae_index, pars, mundi);
     }
     _creaturas_locare(p, index, pugna, prior, pugnae, mores, pars,

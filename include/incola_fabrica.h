@@ -26,7 +26,7 @@
 
 #define INCOLA_ORDINES_MAXIMI    XVI
 #define INCOLA_COLUMNAE_MAXIMAE  XL
-#define INCOLA_ARTICULI_MAXIMI   XXXII
+#define INCOLA_ARTICULI_MAXIMI   XL
 #define INCOLA_DENSITAS          44.0f  /* texella per unitatem */
 
 nomen structura IncolaFabrica IncolaFabrica;
@@ -81,7 +81,8 @@ incola_fabrica_creare (
         IncolaPictor  pictor,
      constans vacuum* ctx);
 
-/* @parens: -I radix. @locus: cardo in spatio figurae. Redde: index */
+/* @parens: -I radix; articulus posterior licet (tibia post pedem
+ * numerata). @locus: cardo in spatio figurae. Redde: index */
 s32
 incola_fabrica_articulus (
              IncolaFabrica* f,

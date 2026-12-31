@@ -209,7 +209,9 @@ nomen structura {
     constans character* qualitas;      /* pictura_qualitas.h */
                    s32  lumen;         /* 0: solitum; 1 .. 5: verum,
                                         * claritate crescente */
-                   i32 charta;        /* graphica; 0: ordinaria */
+                   i32  charta;        /* graphica; 0: ordinaria */
+                   i32  pannus;        /* 0: laxa nisi -fixus; I laxa;
+                                        * II rigida */
                    i32 artes;         /* vexilla; 0: nullae */
                    i32 arcus;         /* idem, arcus */
                    b32 cum_arcu;      /* arcus in manu */
@@ -348,9 +350,10 @@ _usus (vacuum)
     fprintf(stderr,
         "              [-gigas [-duo]] [-truces 1..3 [-duo]]"
         " [-insidiae]\n"
+        "              [-pannus 0|1: stiff or loose jackets; loose unless"
+        " -fixus]\n"
         "       harena -rogare WORDS\n"
-        "characters: fox rabbit golem raccoon giraffe mushroom"
-        " aviator\n");
+        "characters: fox rabbit golem raccoon giraffe mushroom aviator\n");
     redde II;
 }
 
@@ -424,6 +427,11 @@ _numerus_optionis (
     {
         o->quadra = (i32)a;
         redde a > ZEPHYRUM;
+    }
+    si (strcmp(titulus, "-pannus") == ZEPHYRUM)
+    {
+        o->pannus = a ? I : II;
+        redde a == ZEPHYRUM || a == I;
     }
     si (strcmp(titulus, "-charta") == ZEPHYRUM)
     {
@@ -3476,6 +3484,11 @@ _ludere (
         cursus->fractum = VERUM;
     }
     cursus->pictura            = apparatus.pictura;
+    si (   cursus->pictura
+        && (o->pannus == I || (!o->pannus && !o->fixus)))
+    {
+        harena_picturam_vestire(cursus->pictura);
+    }
     cursus->gigantis_pictura   = apparatus.gigantis;
     cursus->descensus_pictura  = apparatus.descensus;
     si (o->lumen > ZEPHYRUM && cursus->in_hypogeo)
@@ -3627,6 +3640,7 @@ _ludere (
         harena_lumen_destruere(cursus->lumen);
         opifices_destruere(cursus->opifices);
     }
+    harena_picturam_exuere(cursus->pictura, cursus->fenestra.pro.sp);
     (vacuum)proscaenium_claudere(&cursus->fenestra.pro);
     /* artes in mutatione ipsa servatae sunt; descensus non servatur */
     si (proscaenium_amissionem_nuntiare(&cursus->fenestra.pro,

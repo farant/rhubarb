@@ -65,6 +65,31 @@ _ictus_locare (
     }
 }
 
+/* iactus et arcus; hos manus personarum postea sequuntur */
+interior vacuum
+_iactus_locare (
+    HarenaDescensusPictura* p,
+             StatuaLocatae* index,
+                       f32  mundi)
+{
+    constans HarenaIactus* iactus = &p->descensus->iactus;
+                      i32  k;
+
+    per (k = ZEPHYRUM; k < PUGNA_ATHLETAE; k++)
+    {
+                 HerosArcus  arcus;
+                        f32  scala  = 1.0f;
+            constans Statua* statua = harena_picturae_statua(p->pictura,
+                k, &scala);
+
+        harena_iactus_picturam_figurae(p->iactuum, k, statua, scala);
+        arcus = harena_iactus_arcum_invenire(p->iactuum, iactus, k,
+            mundi);
+        harena_picturam_arcum_ponere(p->pictura, k, &arcus);
+    }
+    harena_iactus_locare(p->iactuum, iactus, index, mundi);
+}
+
 /* solum et, si adest, gigas eius */
 interior vacuum
 _locare (
@@ -81,8 +106,7 @@ _locare (
     harena_fauces_locare(p->faucium, index);
     harena_merces_locare(p->mercium, &p->descensus->merces, h, index,
         mundi);
-    harena_iactus_locare(p->iactuum, &p->descensus->iactus, index,
-        mundi);
+    _iactus_locare(p, index, mundi);
     harena_elementa_locare(p->elementorum, &p->descensus->elementa, h,
         p->descensus->iactus.agitur ? &p->descensus->iactus.missilia
             : NIHIL, p->pugna, index, mundi,
@@ -138,7 +162,7 @@ _bellum_locare (
 
     harena_bellum_locare(p->bellum, index, mundi, pars);
     harena_merces_locare(p->mercium, &d->merces, h, index, mundi);
-    harena_iactus_locare(p->iactuum, &d->iactus, index, mundi);
+    _iactus_locare(p, index, mundi);
     harena_elementa_locare(p->elementorum, &d->elementa, h,
         d->iactus.agitur ? &d->iactus.missilia : NIHIL, p->pugna, index,
         mundi, harena_iactus_pars(&d->iactus, mundi));

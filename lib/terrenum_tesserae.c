@@ -491,9 +491,8 @@ _triangulum_proicere (
                 {
                     q->tegmina[c] = y;
                 }
-                perge;
             }
-            si (puncta)
+            alioquin si (puncta)
             {
                 _punctum_addere(puncta, c, y);
             }
@@ -506,12 +505,21 @@ _triangulum_proicere (
 }
 
 interior vacuum
+_triangulum_signare (
+                        Tessera* q,
+    constans StereometriaVector* a,
+                            b32  tegmen)
+{
+    _triangulum_proicere((f32)q->tx * TERRENUM_TESSERAE_LATUS,
+        (f32)q->t_z * TERRENUM_TESSERAE_LATUS, q, NIHIL, a, tegmen);
+}
+
+interior vacuum
 _triangulum_in_gressum (
                         Tessera* q,
     constans StereometriaVector* a)
 {
-    _triangulum_proicere((f32)q->tx * TERRENUM_TESSERAE_LATUS,
-        (f32)q->t_z * TERRENUM_TESSERAE_LATUS, q, NIHIL, a, FALSUM);
+    _triangulum_signare(q, a, FALSUM);
 }
 
 /* ARBOR POSITA: forma ex aetate (formae ordine aetatis), gyrus et
@@ -2551,8 +2559,8 @@ _fenestram_curare (
             }
         }
     }
-    t->fenestra_vetus = FALSUM;
-    t->solum.tegmina  = NIHIL;
+    t->fenestra_vetus  = FALSUM;
+    t->solum.tegmina   = NIHIL;
     si (t->mores.operum > ZEPHYRUM)
     {
         memoriae_index c;

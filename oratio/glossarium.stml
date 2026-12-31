@@ -1,6 +1,7 @@
 <glossarium versio="1" nota="glossarium domus: fons primus quaesitionis (oratio-spec par. IV); canon oratio/grammatica/glossarium.canon; iudicium bin/canon_examen oratio/glossarium.stml">
 
-  <!-- ================= LATINA ==========       Formae explicitae cum accidentibus universalibus (spec par. V):
+  <!-- ================= LATINA =================
+       Formae explicitae cum accidentibus universalibus (spec par. V):
        persona I II III, numerus singularis/pluralis, tempus, modus, vox.
        Formae plicatae ut in tabula WORDS (minusculae, u/v, i/j) quaeruntur. -->
 
@@ -2699,6 +2700,8 @@
   </vocabulum>
   <vocabulum lemma="subgrunda" lingua="latina" classis="substantivum" nota="pars tecti extra parietem prominens (Varro); oppidum_apparatus.c 2026-12-30">
     <forma textus="subgrunda" casus="nominativus" numerus="singularis" genus="femininum"/>
+  <vocabulum lemma="sceletus" lingua="latina" classis="substantivum" nota="ossa corporis coniuncta (Apul. sceletus, Graece skeletos); sceletus.c 2026-12-30">
+    <forma textus="sceletus" casus="nominativus" numerus="singularis" genus="masculinum"/>
   </vocabulum>
   <vocabulum lemma="carrarius" lingua="latina" classis="adiectivum" nota="ad carros pertinens (Latinum medium): via carraria = via qua carri vehuntur (Anglice 'cart road'); oppidum_rete.h 2026-12-30">
     <forma textus="carraria" casus="nominativus" numerus="singularis" genus="femininum"/>
@@ -2708,6 +2711,21 @@
   </vocabulum>
   <vocabulum lemma="oscillatio" lingua="latina" classis="substantivum" nota="motus penduli (oscillare); lib/campana_statua.c 2026-12-30">
     <forma textus="oscillatio" casus="nominativus" numerus="singularis" genus="femininum"/>
+  <vocabulum lemma="procyon" lingua="latina" classis="substantivum" nota="Procyon lotor, bestia larvata (Linnaeus); heros_procyon.h 2026-12-30">
+    <forma textus="procyon"/>
+    <forma textus="procyonis"/>
+  </vocabulum>
+  <vocabulum lemma="torsus" lingua="latina" classis="substantivum" nota="truncus corporis (Latinum recens); heros_procyon.c 2026-12-30">
+    <forma textus="torsus"/>
+  </vocabulum>
+  <vocabulum lemma="vibrissa" lingua="latina" classis="substantivum" nota="pilus narium aut rostri (Fest. vibrissae); heros_procyon.c 2026-12-30">
+    <forma textus="vibrissa"/>
+  </vocabulum>
+  <vocabulum lemma="tessello" lingua="latina" classis="verbum" nota="tessellis distinguo (cf. Suet. tessellatus); heros_vulpes.c 2026-12-30">
+    <forma textus="tessellare"/>
+  </vocabulum>
+  <vocabulum lemma="carpus" lingua="latina" classis="substantivum" nota="iunctura manus (Cels.); heros.h 2026-12-30">
+    <forma textus="carpus"/>
   </vocabulum>
   <vocabulum lemma="elongatio" lingua="latina" classis="substantivum" nota="quanto longior quam latior res est (Latina media; geologice: moles graniti); genitor_tholus_graniti.c 2026-12-30">
     <forma textus="elongatio" casus="nominativus" numerus="singularis" genus="femininum"/>
@@ -2787,4 +2805,26 @@
   <vocabulum lemma="dya" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: coordinata aut differentia puncti per axem; atramentum.c, lapis_facies.c, hortus.c 2026-12-30"/>
   <vocabulum lemma="dyb" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: coordinata aut differentia puncti per axem; atramentum.c, lapis_facies.c, hortus.c 2026-12-30"/>
   <vocabulum lemma="dyc" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: coordinata aut differentia puncti per axem; atramentum.c, lapis_facies.c, hortus.c 2026-12-30"/>
+  <vocabulum lemma="sarcinatrix" lingua="latina" classis="substantivum" nota="mulier vestes sarciens (Plaut.); incola.h 2026-12-31">
+    <forma textus="sarcinatrix"/>
+    <forma textus="sarcinatricis"/>
+  </vocabulum>
+  <vocabulum lemma="mitella" lingua="latina" classis="substantivum" nota="fascia capitis parva (Cic.); incola.h 2026-12-31">
+    <forma textus="mitella"/>
+    <forma textus="mitellam"/>
+  </vocabulum>
+  <vocabulum lemma="mensorius" lingua="latina" classis="adiectivum" nota="ad mensuram pertinens (Latinum recentius): taenia mensoria; incola.h 2026-12-31">
+    <forma textus="mensoria"/>
+    <forma textus="mensoriae"/>
+    <forma textus="mensoriam"/>
+  </vocabulum>
+  <vocabulum lemma="tunicula" lingua="latina" classis="substantivum" nota="tunica parva (Plaut., Varro); incola.h 2026-12-31">
+    <forma textus="tunicula"/>
+  </vocabulum>
+  <vocabulum lemma="perpendicularis" lingua="latina" classis="adiectivum" nota="ad perpendiculum directus (Latinum mensorum); membrum_flexum.c 2026-12-31">
+    <forma textus="perpendicularis"/>
+  </vocabulum>
+  <vocabulum lemma="aq" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: differentia punctorum a et q; pannus.c 2026-12-31"/>
+  <vocabulum lemma="wa" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: pondus puncti a; pannus.c 2026-12-31"/>
+  <vocabulum lemma="wb" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: pondus puncti b; pannus.c 2026-12-31"/>
 </glossarium>
