@@ -801,6 +801,46 @@ _punctum_aestimare (
     redde optimus->pretium;
 }
 
+interior b32
+_nimis_prope (
+    constans OppidumSitus* loca,
+                      s32  numerus,
+                      s32  spatium,
+                      s32  x,
+                      s32  z)
+{
+    s32 k;
+
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        s64 a = loca[k].x - x;
+        s64 b = loca[k].z - z;
+
+        si (a * a + b * b < (s64)spatium * spatium)
+        {
+            redde VERUM;
+        }
+    }
+    redde FALSUM;
+}
+
+/* pretium intra cellam crescit: ordo igitur hic servatur */
+interior vacuum
+_inserere (
+             OppidumSitus* loca,
+                      s32  numerus,
+    constans OppidumSitus* novus)
+{
+    s32 k = numerus;
+
+    dum (k > ZEPHYRUM && loca[k - I].pretium < novus->pretium)
+    {
+        loca[k] = loca[k - I];
+        k--;
+    }
+    loca[k] = *novus;
+}
+
 s32
 oppidum_situs_quaerere (
                         Piscina* piscina,
@@ -868,14 +908,16 @@ oppidum_situs_quaerere (
         per (j = ZEPHYRUM; j < XXV; j++)
         {
             OppidumSitus hic;
+            s32 x = medium_x + (j % V - II) * IV;
+            s32 z = medium_z + (j / V - II) * IV;
 
-            si (_punctum_aestimare(&q, medium_x + (j % V - II) * IV,
-                medium_z + (j / V - II) * IV, &hic) > optimus.pretium)
+            si (   !_nimis_prope(loca, numerus, mores->spatium, x, z)
+                && _punctum_aestimare(&q, x, z, &hic) > optimus.pretium)
             {
                 optimus = hic;
             }
         }
-        loca[numerus++] = optimus;
+        _inserere(loca, numerus++, &optimus);
         per (k = ZEPHYRUM; k < cellae; k++)
         {
             s64 a = q.x0 + k % q.latus * ORBIS_CELLA + ORBIS_CELLA / II

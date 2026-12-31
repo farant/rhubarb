@@ -1,10 +1,13 @@
 /* oppidum_situs.c - ubi oppida in insula nova stare possint: quaerere,
  * enumerare, in charta signare (oppidum_situs.h)
  *
- * Usus: oppidum_situs [-numerus N] [-spatium U] [-charta VIA -imago VIA]
+ * Usus: oppidum_situs [-numerus N] [-spatium U] [-tantum N,N]
+ *                     [-charta VIA -imago VIA]
  *
  *   -numerus  quot loca (ordinarie XII, summum XXVI)
  *   -spatium  unitates inter ea (ordinarie moribus)
+ *   -tantum   numeri tabulae qui soli in charta signantur ("1,4,8"),
+ *             denuo ab I numerati
  *   -charta   imago insulae totius (tools/charta.c, prospectus ordinarius)
  *             in qua loca numeris signantur; -imago exitus eius
  *
@@ -48,6 +51,7 @@
 nomen structura {
     constans character* charta;
     constans character* imago;
+    constans character* tantum;
                    s32  numerus;
                    s32  spatium;
 } Optiones;
@@ -237,7 +241,7 @@ _enumerare (
     s32 k;
     s32 v;
 
-    printf(" n      x      z  dir pretium  casus rupes fossio  aqua mare");
+    printf(" n      x      z  dir pretium descen rupes fossio  aqua mare");
     per (v = ZEPHYRUM; v < (s32)OPPIDUM_VIRTUTES; v++)
     {
         printf(" %6s", oppidum_situs_virtutis_titulus(v));
@@ -425,6 +429,35 @@ _chartam_signare (
     redde imago_png_scribere_rgb(&m, t->o.imago, t->piscina).successus;
 }
 
+/* ex locis solum ea quorum numeri in indice sunt; FALSUM si index
+ * pravus */
+interior b32
+_seligere (
+    Opus* t)
+{
+    constans character* c        = t->o.tantum;
+                   s32  servata  = ZEPHYRUM;
+          OppidumSitus  electa[SITUUM_MAXIMUM];
+
+    dum (*c)
+    {
+        character* finis;
+           longus  n = strtol(c, &finis, X);
+
+        si (   finis == c || n < I || n > (longus)t->locorum
+            || servata == SITUUM_MAXIMUM)
+        {
+            redde FALSUM;
+        }
+        electa[servata++]  = t->loca[n - I];
+        c                  = *finis == ',' ? finis + I : finis;
+    }
+    memcpy(t->loca, electa, (memoriae_index)servata
+        * magnitudo(OppidumSitus));
+    t->locorum = servata;
+    redde servata > ZEPHYRUM;
+}
+
 interior b32
 _optiones_legere (
       integer   argc,
@@ -444,6 +477,10 @@ _optiones_legere (
         alioquin si (strcmp(argv[k], "-spatium") == ZEPHYRUM)
         {
             o->spatium = (s32)atoi(argv[k + I]);
+        }
+        alioquin si (strcmp(argv[k], "-tantum") == ZEPHYRUM)
+        {
+            o->tantum = argv[k + I];
         }
         alioquin si (strcmp(argv[k], "-charta") == ZEPHYRUM)
         {
@@ -476,7 +513,7 @@ principale (
     si (!_optiones_legere(argc, argv, &t.o))
     {
         fprintf(stderr, "usus: oppidum_situs [-numerus N] [-spatium U]"
-            " [-charta VIA -imago VIA]\n");
+            " [-tantum N,N] [-charta VIA -imago VIA]\n");
         redde II;
     }
     t.piscina = piscina_generare_dynamicum("oppidum_situs",
@@ -499,6 +536,11 @@ principale (
     fprintf(stderr, "quaestio: %ld ms\n", (longus)((f64)(clock() - hora)
         * 1000.0 / (f64)CLOCKS_PER_SEC));
     _enumerare(&t);
+    si (t.o.tantum && !_seligere(&t))
+    {
+        fprintf(stderr, "oppidum_situs: -tantum pravum\n");
+        redde II;
+    }
     si (t.o.charta && !_chartam_signare(&t))
     {
         redde I;

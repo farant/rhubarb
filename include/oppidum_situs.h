@@ -26,6 +26,10 @@
  * eadem in omni machina. Nec castella nec oppidum.h noscit: vocans dat
  * quae loca teneantur, et accipit punctum turris et directionem.
  *
+ * VIA hic ex tabula lata iudicatur. Num oppidum ipsum stet et ambulari
+ * possit, generator eius dicit (oppidum_iudicium.h): locus nondum
+ * probatus est dum is non iudicavit.
+ *
  * USUS:
  *   mores = oppidum_situs_mores_ordinarii();
  *   terra.orbis    = orbis;                  (orbis_terrenum.h)
