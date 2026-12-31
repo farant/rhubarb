@@ -256,12 +256,21 @@ _membra_vitare (
         r  *= r * s2;
         per (n = p->forma.columnae; n < p->punctorum; n++)
         {
-            StereometriaVector d = _plus(p->loci[n], medium, -1.0f);
-            StereometriaVector q;
-            StereometriaVector exitus;
-                           f32 s;
+            constans StereometriaVector* l = &p->loci[n];
+                                    f32  dx =
+                                        l->x - medium.x;
+                                    f32 dy =
+                                        l->y - medium.y;
+                                    f32 dz =
+                                        l->z - medium.z;
+                     StereometriaVector d;
+                     StereometriaVector q;
+                     StereometriaVector exitus;
+                                    f32 s;
 
-            si (p->profunda[n] <= 0.0f || _productum(d, d) > r)
+            /* scalares: cribrum frequentissimum (vide worklog) */
+            si (   dx * dx + dy * dy + dz * dz > r || p->profunda[n]
+                <= 0.0f)
             {
                 perge;
             }
@@ -620,19 +629,31 @@ _fila_tendere (
 
     per (k = ZEPHYRUM; k < p->filorum; k++)
     {
-         constans Filum* f = &p->fila[k];
-     StereometriaVector  d = _plus(p->loci[f->b], p->loci[f->a], -1.0f);
-                    f32  l = _longitudo(d);
-                    f32  c;
+         constans Filum* f   = &p->fila[k];
+     StereometriaVector* a   = &p->loci[f->a];
+     StereometriaVector* b   = &p->loci[f->b];
+                    f32  dx  = b->x - a->x;
+                    f32  dy  = b->y - a->y;
+                    f32  dz  = b->z - a->z;
+                    f32  l = (f32)sqrt((f64)(dx * dx + dy * dy + dz
+                        * dz));
+                    f32 c;
+                    f32 s;
 
         si (l < MINIMUM)
         {
             perge;
         }
-        c              = (l - f->longitudo * p->scala) / l;
-        c              *= c < 0.0f ? f->compressio : 1.0f;
-        p->loci[f->a]  = _plus(p->loci[f->a], d, c * f->pondus_a);
-        p->loci[f->b]  = _plus(p->loci[f->b], d, -c * f->pondus_b);
+        c     = (l - f->longitudo * p->scala) / l;
+        c     *= c < 0.0f ? f->compressio : 1.0f;
+        s     = c * f->pondus_a;
+        a->x  += dx * s;
+        a->y  += dy * s;
+        a->z  += dz * s;
+        s     = -c * f->pondus_b;
+        b->x  += dx * s;
+        b->y  += dy * s;
+        b->z  += dz * s;
     }
 }
 

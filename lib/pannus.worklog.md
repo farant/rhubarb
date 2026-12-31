@@ -29,3 +29,15 @@ they were.
 
 Cost on the mini (M-series, -O2): about 0.17 ms per call at 60 calls a
 second, 140 points and the whole jacket surface.
+
+## 2026-12-31 - cost, and MSVC with small structs
+
+Alienware (MSVC /O2 /fp:precise): 0.61 ms per call, 3.5 times the mini.
+MSVC passes and returns our three-float StereometriaVector through memory.
+Writing the three hottest loops with plain f32 (limb sieve, threads, vertex
+cell) brought it to 0.37 ms; clang gained nothing. The film frames are the
+same byte for byte on the mini (cksum over 120 frames).
+
+Walker on the mini, 8 alternating runs: 444 frames without cloth, 436 with
+(-2%). Measure on/off in the order 0 1 1 0: a machine that warms up makes
+whichever comes first look different.

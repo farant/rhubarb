@@ -205,11 +205,11 @@ nomen structura {
                    i32  charta;        /* graphica; 0: ordinaria */
                    i32  pannus;        /* 0: laxa nisi -fixus; I laxa;
                                         * II rigida */
-                   i32  artes;         /* vexilla; 0: nullae */
-                   i32  arcus;         /* idem, arcus */
-                   b32  cum_arcu;      /* arcus in manu */
-                   i32  ictus;         /* idem, ictuum */
-                   i32  pagina;        /* tabellae artium patentis */
+                   i32 artes;         /* vexilla; 0: nullae */
+                   i32 arcus;         /* idem, arcus */
+                   b32 cum_arcu;      /* arcus in manu */
+                   i32 ictus;         /* idem, ictuum */
+                   i32 pagina;        /* tabellae artium patentis */
 } Optiones;
 
 nomen structura {
@@ -3305,7 +3305,8 @@ _ludere (
         cursus->fractum = VERUM;
     }
     cursus->pictura            = apparatus.pictura;
-    si (cursus->pictura && (o->pannus == I || (!o->pannus && !o->fixus)))
+    si (   cursus->pictura
+        && (o->pannus == I || (!o->pannus && !o->fixus)))
     {
         harena_picturam_vestire(cursus->pictura);
     }
