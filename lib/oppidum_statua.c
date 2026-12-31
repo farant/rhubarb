@@ -1,5 +1,6 @@
 /* oppidum_statua.c - vide oppidum_statua.h */
 #include "oppidum_statua.h"
+#include "oppidum_caminus.h"
 #include "oppidum_rete.h"
 #include "oppidum_apparatus.h"
 #include "oppidum_facies.h"
@@ -23,7 +24,6 @@
 
 #define RIVUS_COLORUM    61u
 #define RIVUS_FENESTRAE  67u
-#define RIVUS_CAMINI     71u
 #define RIVUS_TONI       73u
 #define RIVUS_VALVAE     79u
 #define RIVUS_RUPIS      83u
@@ -1458,8 +1458,9 @@ _domum (
       s32 paries = _parietem_eligere(p->oppidum, a);
       s32 tegulae = COLOR_TECTUM + (s32)(_fors(a->semen, RIVUS_COLORUM,
           II) * ((f32)TECTORUM_GRADUS - 0.01f));
-    Locus intus;
-      s32 k;
+             Locus intus;
+    OppidumCaminus c;
+               s32 k;
 
     _loca_legere(a->x, a->z, l);
     per (k = ZEPHYRUM; k < IV; k++)
@@ -1509,22 +1510,23 @@ _domum (
     {
         _pedem_rupis(p, a, l, intus);
     }
-    si (a->caminus)
+    si (oppidum_caminum_locare(a, &c))
     {
-        /* caminus in declivi superiore */
-        Locus c = _inter(_inter(l[ZEPHYRUM], l[I], 0.25f + 0.5f
-            * _fors(a->semen, RIVUS_CAMINI, I)), intus, 0.45f);
-
-          f32 caput = cornix + _f(a->fastigium) + 1.5f;
         Locus q[IV];
 
         _trabs_loca(_locus(c.x - 0.45f, c.z), _locus(c.x + 0.45f, c.z),
             0.45f, q);
-        _prisma_planum(p->pictura, paries, q, cornix, caput);
+        _prisma_planum(p->pictura, paries, q, c.pes, c.caput);
         _trabs_loca(_locus(c.x - 0.6f, c.z), _locus(c.x + 0.6f, c.z),
             0.6f, q);
-        _prisma_planum(p->pictura, tegulae, q, caput, caput + 0.2f);
-        _prisma_planum(p->gressus, ZEPHYRUM, q, cornix, caput + 0.2f);
+        _prisma_planum(p->pictura, tegulae, q, c.caput,
+            c.caput + 0.2f);
+        /* lamina ultra caminum prominet: imum eius ab infra videtur */
+        _quadrangulum(p->pictura, tegulae, _v(q[ZEPHYRUM], c.caput),
+            _v(q[I], c.caput), _v(q[II], c.caput), _v(q[III], c.caput),
+            _v(_locus(c.x, c.z), c.caput + 0.1f));
+        _prisma_planum(p->gressus, ZEPHYRUM, q, c.pes,
+            c.caput + 0.2f);
     }
 }
 

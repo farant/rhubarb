@@ -6,6 +6,13 @@
 #define U              OPPIDUM_UNITAS
 #define LONGINQUUM     (1000 * U)
 #define VIA_LIBERA     LXXVII      /* semilatitudo: duo praetereunt */
+#define PLUTEI_SEMI          23      /* 0.35 */
+#define CHORTES              IV
+#define CHORTIS_LONGITUDO    640
+#define CHORTIS_PROFUNDITAS  512
+#define CHORTIS_CLIVUS       320     /* soli a via, maxime */
+#define CHORTIS_MARGO        640     /* ubi solum in clivum redit */
+#define CHORTIS_TRITUM       (FIXUS_UNUM / VIII)
 #define PASSUS_FACIEI  XVI
 #define SUB_ARCU       (U * XIX / V)
 #define PARIETES       IV          /* sedes liberae: directiones */
@@ -216,6 +223,127 @@ _faciem_legere (
 }
 
 
+/* an chors ibi stet: solum paene planum, nihil in eo, nemo ibi stans */
+interior b32
+_chortem_probare (
+         constans Oppidum* o,
+     constans OppidumRete* r,
+      constans MuniaSedes* s,
+                      s32  clivus)
+{
+    s32 t;
+    s32 d;
+    s32 k;
+
+    per (t = -U; t <= CHORTIS_LONGITUDO + U; t += U)
+    {
+        per (d = -U; d <= CHORTIS_PROFUNDITAS; d += U)
+        {
+            s32 x;
+            s32 y;
+            s32 z;
+
+            munia_ad_mundum(s, t, d, &x, &z);
+            si (   x <= (OPPIDUM_SOLI_SINISTRA + II) * U
+                || x >= (OPPIDUM_SOLI_SINISTRA + OPPIDUM_SOLI_LATITUDO
+                       - III) * U
+                || z <= (OPPIDUM_SOLI_SUMMUM + II) * U
+                || z >= (OPPIDUM_SOLI_SUMMUM + OPPIDUM_SOLI_LONGITUDO
+                       - III) * U
+                || oppidum_tritum(o, x, z) >= CHORTIS_TRITUM
+                || oppidum_obstaculum(o, x, z) < II * U)
+            {
+                redde FALSUM;
+            }
+            y = oppidum_solum(o, x, z);
+            si (_absolutum(y - s->y) > clivus)
+            {
+                redde FALSUM;
+            }
+            per (k = ZEPHYRUM; k < r->stationum; k++)
+            {
+                si (_longitudo(r->stationes[k].x - x, r->stationes[k].z
+                    - z) < r->stationes[k].radius + U / II)
+                {
+                    redde FALSUM;
+                }
+            }
+        }
+    }
+    redde VERUM;
+}
+
+/* sedes chortium iuxta viam portae inferioris, solo eius altitudinis;
+ * planissimae praeferuntur */
+interior vacuum
+_chortes_legere (
+        constans Oppidum* o,
+    constans OppidumRete* r,
+            OppidumMunia* m)
+{
+    s32 numerus = ZEPHYRUM;
+    s32 k;
+    s32 n;
+    s32 latus;
+    s32 clivus;
+
+    per (clivus = CHORTIS_CLIVUS / II; clivus <= CHORTIS_CLIVUS
+         && numerus == ZEPHYRUM; clivus += CHORTIS_CLIVUS / VI) per (k =
+                                                                    ZEPHYRUM; k
+                                                                        < o->taeniarum; k++)
+                                                                {
+        constans OppidumTaenia* t = &o->taeniae[k];
+
+        per (n = IV; t->genus == OPPIDUM_VIA_PORTAE && n < t->puncta
+             - II; n++)
+        {
+            per (latus = -I; latus <= I && numerus < CHORTES; latus
+                 += II)
+            {
+                MuniaSedes* s    = &m->sedes[m->sedium];
+                       s32  d_x  = latus * (t->a_x[n] - t->b_x[n]);
+                       s32  d_z  = latus * (t->a_z[n] - t->b_z[n]);
+                       s32  l    = _maior(I, _longitudo(d_x, d_z));
+                       s32  x    = latus > ZEPHYRUM ? t->b_x[n]
+                           : t->a_x[n];
+                       s32 z    = latus > ZEPHYRUM ? t->b_z[n]
+                           : t->a_z[n];
+                       s32 i;
+
+                memset(s, ZEPHYRUM, magnitudo(*s));
+                s->genus        = MUNIA_SEDES_CHORS;
+                s->d_x          = d_x * MUNIA_DIRECTIO / l;
+                s->d_z          = d_z * MUNIA_DIRECTIO / l;
+                s->longitudo    = CHORTIS_LONGITUDO;
+                s->profunditas  = CHORTIS_PROFUNDITAS;
+                s->altitudo     = LONGINQUUM;
+                s->y            = t->y[n];
+                per (i = I; i <= V; i++)
+                {
+                    s32 angulus_x;
+                    s32 angulus_z;
+
+                    s->x = x;
+                    s->z = z;
+                    munia_ad_mundum(s, -CHORTIS_LONGITUDO / II,
+                        -CHORTIS_PROFUNDITAS - i * U, &angulus_x,
+                        &angulus_z);
+                    s->x = angulus_x;
+                    s->z = angulus_z;
+                    si (_chortem_probare(o, r, s, clivus))
+                    {
+                        _distantias_implere(o, r, s, x, z);
+                        m->aedificia[m->sedium++] = -I;
+                        numerus++;
+                        frange;
+                    }
+                }
+            }
+        }
+                                                                }
+}
+
+
 /* ==================================================
  * Partes et stationes
  * ================================================== */
@@ -231,7 +359,12 @@ _stat (
         || p->genus == MUNIA_PARS_LIGNA || p->genus
                == MUNIA_PARS_SACCI || p->genus == MUNIA_PARS_FORNAX
         || p->genus == MUNIA_PARS_INCUS || p->genus == MUNIA_PARS_LACUS
-        || p->genus == MUNIA_PARS_CARBONES;
+        || p->genus == MUNIA_PARS_CARBONES
+        || p->genus == MUNIA_PARS_DOLIA || p->genus
+               == MUNIA_PARS_MENSULA
+        || p->genus == MUNIA_PARS_META || p->genus
+               == MUNIA_PARS_GALLINARIUM || p->genus == MUNIA_PARS_FIMUS
+        || p->genus == MUNIA_PARS_CARRUS;
 }
 
 /* an pars libere in area stet: viis, muris, colloquentibus cedit */
@@ -345,6 +478,35 @@ _altitudo (
     redde y;
 }
 
+/* spatium circa stantem: ab aedificiis et a muris humilibus areae */
+interior s32
+_vacuum_circa (
+    constans Oppidum* o,
+                 s32  x,
+                 s32  z)
+{
+    s32 optima = oppidum_obstaculum(o, x, z);
+    s32 k;
+
+    per (k = ZEPHYRUM; k < o->murorum; k++)
+    {
+        constans OppidumMurus* m = &o->muri[k];
+
+        optima = _minor(optima, _maior(ZEPHYRUM, oppidum_a_segmento(x,
+            z, m->x[ZEPHYRUM], m->z[ZEPHYRUM], m->x[I], m->z[I])
+                - m->crassitudo / II));
+    }
+    /* pluteus areae ad vallem (oppidum_statua.c) */
+    si (o->area.adest)
+    {
+        optima = _minor(optima, _maior(ZEPHYRUM, oppidum_a_segmento(x,
+            z, o->area.x[III], o->area.z[III] - PLUTEI_SEMI,
+            o->area.x[II], o->area.z[II] - PLUTEI_SEMI)
+                - PLUTEI_SEMI));
+    }
+    redde optima;
+}
+
 /* angulus vicinus statione premit: homo secundum parietem paulum cedit,
  * quam minime */
 interior vacuum
@@ -353,15 +515,22 @@ _a_muro_cedere (
     constans MuniaSedes* s,
             MuniaStatio* q)
 {
+    s32 finis = s->genus == MUNIA_SEDES_LIBERA ? LXI : XII;
     s32 k;
 
-    per (k = ZEPHYRUM; k <= XII; k++)
+    per (k = ZEPHYRUM; k <= finis; k++)
     {
-        s32 gressus  = (k + I) / II * IV * (k & I ? I : -I);
-        s32 x        = q->x + s->d_z * gressus / MUNIA_DIRECTIO;
-        s32 z        = q->z - s->d_x * gressus / MUNIA_DIRECTIO;
+        /* in area etiam ante et retro, et longius */
+        s32 n        = k <= XII ? k : k - XII;
+        s32 gressus  = (n + I) / II * IV * (n & I ? I : -I);
+        s32 t        = k <= XII ? gressus : ZEPHYRUM;
+        s32 d        = gressus - t;
+        s32 x        = q->x + (s->d_z * t + s->d_x * d)
+            / MUNIA_DIRECTIO;
+        s32 z        = q->z + (s->d_z * d - s->d_x * t)
+            / MUNIA_DIRECTIO;
 
-        si (oppidum_obstaculum(o, x, z) >= OPPIDUM_MUNIA_CORPUS)
+        si (_vacuum_circa(o, x, z) >= OPPIDUM_MUNIA_CORPUS)
         {
             q->x = x;
             q->z = z;
@@ -409,7 +578,10 @@ _locum_transferre (
                MuniaStatio* q       = &l->stationes[k];
                        s32  minima  = LONGINQUUM;
 
-        _a_muro_cedere(o, &m->sedes[l->sedes], q);
+        si (q->actio != MUNIA_ACTIO_SEDET)
+        {
+            _a_muro_cedere(o, &m->sedes[l->sedes], q);
+        }
         q->y        = _altitudo(o, m, l->sedes, q->x, q->z);
         e->locus    = locus;
         e->pars     = -I;
@@ -456,9 +628,10 @@ oppidum_munia_struere (
     }
     memset(m, ZEPHYRUM, magnitudo(*m));
     m->sedes = (MuniaSedes*)piscina_conari_allocare(piscina,
-        (OPPIDUM_AEDIFICIA_MAXIMA + I) * magnitudo(MuniaSedes));
+        (OPPIDUM_AEDIFICIA_MAXIMA + I
+            + CHORTES) * magnitudo(MuniaSedes));
     m->aedificia = (s32*)piscina_conari_allocare(piscina,
-        (OPPIDUM_AEDIFICIA_MAXIMA + I) * magnitudo(s32));
+        (OPPIDUM_AEDIFICIA_MAXIMA + I + CHORTES) * magnitudo(s32));
     m->res = (OppidumMuniaRes*)piscina_conari_allocare(piscina,
         MUNIA_LOCI_MAXIMI * MUNIA_PARTES_MAXIMAE
         * magnitudo(OppidumMuniaRes));
@@ -482,6 +655,7 @@ oppidum_munia_struere (
             m->aedificia[m->sedium++] = k;
         }
     }
+    _chortes_legere(o, rete, m);
     per (k = ZEPHYRUM; k < rete->ianuarum; k++)
     {
         si (   m->domuum < OPPIDUM_MUNIA_DOMUS_MAXIMAE
@@ -500,6 +674,8 @@ oppidum_munia_struere (
     p.copia[MUNIA_PUTEUS]     = o->area.adest ? I : ZEPHYRUM;
     p.copia[MUNIA_PISTRINUM]  = I;
     p.copia[MUNIA_FERRARIA]   = I;
+    p.copia[MUNIA_TABERNA]    = I;
+    p.copia[MUNIA_CHORS]      = I;
     p.domuum                  = m->domuum;
     m->munia                  = munia_struere(piscina, &p);
     si (!m->munia)
@@ -513,6 +689,55 @@ oppidum_munia_struere (
     redde m;
 }
 
+/* solum chortis planum et calcatum; plantae absunt */
+interior vacuum
+_chortem_aequare (
+                Oppidum* o,
+    constans MuniaSedes* s)
+{
+    s32 i;
+    s32 k;
+
+    per (k = ZEPHYRUM; k < OPPIDUM_SOLI_LONGITUDO; k++)
+    {
+        per (i = ZEPHYRUM; i < OPPIDUM_SOLI_LATITUDO; i++)
+        {
+            s32 x = (i + OPPIDUM_SOLI_SINISTRA) * U - s->x;
+            s32 z = (k + OPPIDUM_SOLI_SUMMUM) * U - s->z;
+            s32 t = (x * s->d_z - z * s->d_x) / MUNIA_DIRECTIO;
+            s32 d = (x * s->d_x + z * s->d_z) / MUNIA_DIRECTIO;
+            s32 a  = _maior(_maior(-t, t - s->longitudo), _maior(-d, d
+                - s->profunditas));
+            s32 q  = k * OPPIDUM_SOLI_LATITUDO + i;
+
+            si (a >= CHORTIS_MARGO)
+            {
+                perge;
+            }
+            si (o->trita[q] < CHORTIS_TRITUM)
+            {
+                b32 aditus = d > ZEPHYRUM && d <= s->profunditas + V
+                    * U && _absolutum(t - s->longitudo / II) <= U * III
+                    / II;
+
+                a = _maior(a, ZEPHYRUM);
+                o->altitudines[q] = s->y + (o->altitudines[q] - s->y)
+                    * a / CHORTIS_MARGO;
+                si (a > ZEPHYRUM && a <= U)
+                {
+                    o->trita[q] = _maior(o->trita[q], FIXUS_UNUM / IV);
+                }
+                si (a == ZEPHYRUM || aditus)
+                {
+                    o->trita[q] = FIXUS_UNUM * III / IV;
+                    /* neque plantae neque petra (oppidum.c) */
+                    o->spatia[q] = _minor(o->spatia[q], -XL * U);
+                }
+            }
+        }
+    }
+}
+
 vacuum
 oppidum_munia_occupare (
                   Oppidum* o,
@@ -523,6 +748,24 @@ oppidum_munia_occupare (
     si (!o || !m)
     {
         redde;
+    }
+    per (k = ZEPHYRUM; k < m->munia->locorum; k++)
+    {
+        constans MuniaSedes* s = &m->sedes[m->munia->loci[k].sedes];
+
+        si (s->genus == MUNIA_SEDES_CHORS)
+        {
+            _chortem_aequare(o, s);
+            o->calcatum = VERUM;
+        }
+        /* officinae ignis per caminum domus suae exit */
+        alioquin si (   m->aedificia[m->munia->loci[k].sedes]
+                     >= ZEPHYRUM
+                     && munia_ignem_habet(m->munia->loci[k].genus))
+        {
+            o->aedificia[m->aedificia[m->munia->loci[k].sedes]].caminus
+                = VERUM;
+        }
     }
     o->occupatorum = ZEPHYRUM;
     per (k = ZEPHYRUM; k < m->rerum
@@ -647,8 +890,8 @@ oppidum_munia_iudicare (
         constans MuniaStatio* e = &m->stationes[k].statio;
 
         vitia += m->stationes[k].punctum < ZEPHYRUM;
-        vitia += oppidum_obstaculum(o, e->x, e->z)
-            < OPPIDUM_MUNIA_CORPUS - II;
+        vitia += e->actio != MUNIA_ACTIO_SEDET && _vacuum_circa(o,
+            e->x, e->z) < OPPIDUM_MUNIA_CORPUS - II;
         vitia += oppidum_in_scalis(o, e->x, e->z, OPPIDUM_MUNIA_CORPUS
             / II);
     }

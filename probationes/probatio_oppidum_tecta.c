@@ -330,7 +330,6 @@ _sectio_iunctum (
     s32 loci     = ZEPHYRUM;
     s32 putei    = ZEPHYRUM;
     s32 ablatae  = ZEPHYRUM;
-    s32 operum   = ZEPHYRUM;
     i32 semen;
 
     (vacuum)c;
@@ -441,13 +440,19 @@ _sectio_iunctum (
         }
         per (k = ZEPHYRUM; k < m->stationum; k++)
         {
+            /* sedens in sella est, quae in mole mensulae numeratur */
+            si (m->stationes[k].statio.actio == MUNIA_ACTIO_SEDET)
+            {
+                perge;
+            }
             si (_stans_obstat(&t, (f32)m->stationes[k].statio.x
                 / (f32)OPPIDUM_UNITAS, (f32)m->stationes[k].statio.y
                 / (f32)OPPIDUM_UNITAS, (f32)m->stationes[k].statio.z
                 / (f32)OPPIDUM_UNITAS))
             {
-                imprimere("semen %u opus %d\n", semen, k);
-                operum++;
+                imprimere("semen %u opus %d actio %d\n", semen, k,
+                    m->stationes[k].statio.actio);
+                clausae++;
             }
         }
         {
@@ -473,8 +478,6 @@ _sectio_iunctum (
         clausae, ablatae, vitia);
     CREDO_AEQUALIS_S32(obices, ZEPHYRUM);
     CREDO_AEQUALIS_S32(clausae, ZEPHYRUM);
-    /* DEBITUM: semen 103, statio putei in pluteo areae dimidia */
-    CREDO_VERUM(operum <= I);
     CREDO_AEQUALIS_S32(vitia, ZEPHYRUM);
     CREDO_AEQUALIS_S32(putei, SEMINA);
 }

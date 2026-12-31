@@ -152,6 +152,11 @@ _domum_legere (
     {
         p->munus = CONCLAVE_FERRARIA;
     }
+    si (   locus                       >= ZEPHYRUM
+        && m->munia->loci[locus].genus == MUNIA_TABERNA)
+    {
+        p->munus = CONCLAVE_CAUPONA;
+    }
     si (locus < ZEPHYRUM)
     {
         p->munus      = CONCLAVE_DOMUS;
@@ -185,7 +190,9 @@ _domum_legere (
                 r->x,
                 r->z));
         }
-        si (r->positura.genus == MUNIA_PARS_MENSA)
+        /* mensae cauponae foris stant: fenestra venalis pistrini solius */
+        si (   r->positura.genus == MUNIA_PARS_MENSA
+            && m->munia->loci[locus].genus == MUNIA_PISTRINUM)
         {
             p->taberna.x       = INTUS(_t(e, a->x[sinister],
                 a->z[sinister], r->x,
@@ -239,7 +246,8 @@ oppidum_conclavia_legere (
     per (k = ZEPHYRUM; k < m->munia->locorum && numerus < maximae; k++)
     {
         si (   (m->munia->loci[k].genus == MUNIA_PISTRINUM
-                || m->munia->loci[k].genus == MUNIA_FERRARIA)
+                || m->munia->loci[k].genus == MUNIA_FERRARIA
+                || m->munia->loci[k].genus == MUNIA_TABERNA)
             && _domum_legere(o, rete, m, k, _sedes(m, k),
                    &domus[numerus]))
         {

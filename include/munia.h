@@ -58,6 +58,9 @@ enumeratio {
     MUNIA_RES_CARBO,
     MUNIA_RES_FERRUM,
     MUNIA_RES_FERRAMENTA,      /* soleae, clavi, falces */
+    MUNIA_RES_VINUM,
+    MUNIA_RES_CENA,            /* cibus et potus in taberna */
+    MUNIA_RES_OVA,
     MUNIA_RERUM
 };
 
@@ -65,12 +68,16 @@ enumeratio {
     MUNIA_PUTEUS = 0,
     MUNIA_PISTRINUM,
     MUNIA_FERRARIA,            /* officina fabri */
+    MUNIA_TABERNA,
+    MUNIA_CHORS,               /* rustici, extra portam */
     MUNIA_GENERUM
 };
 
 enumeratio {
     MUNIA_SEDES_LIBERA = 0,    /* in area, undique aditur */
-    MUNIA_SEDES_PARIES         /* facies domus ad viam */
+    MUNIA_SEDES_PARIES,        /* facies domus ad viam */
+    MUNIA_SEDES_CHORS          /* extra muros: origo angulus aversus
+                                * sinister, 'd' ad viam crescit */
 };
 
 /* distantiae sedis, partes unitatis; quo minor, eo propior */
@@ -101,6 +108,15 @@ enumeratio {
     MUNIA_PARS_LACUS,          /* ubi ferrum tinguitur */
     MUNIA_PARS_CARBONES,
     MUNIA_PARS_ARMA,           /* instrumenta et venalia in pariete */
+    MUNIA_PARS_DOLIA,          /* vini, in lignis iacentia */
+    MUNIA_PARS_MENSULA,        /* cum sellis duabus */
+    MUNIA_PARS_POCULA,
+    MUNIA_PARS_LUCERNA,        /* in pariete */
+    MUNIA_PARS_SAEPES,         /* circa chortem, ostio ad viam */
+    MUNIA_PARS_META,           /* faeni circa malum */
+    MUNIA_PARS_GALLINARIUM,
+    MUNIA_PARS_FIMUS,
+    MUNIA_PARS_CARRUS,
     MUNIA_PARTIUM
 };
 
@@ -114,6 +130,10 @@ enumeratio {
     MUNIA_ACTIO_PORTAT,
     MUNIA_ACTIO_CALEFACIT,     /* ferrum in igne */
     MUNIA_ACTIO_TUNDIT,        /* in incude */
+    MUNIA_ACTIO_MINISTRAT,     /* vinum e dolio promit */
+    MUNIA_ACTIO_SEDET,         /* in sella: corpus muro propius */
+    MUNIA_ACTIO_PASCIT,        /* gallinas */
+    MUNIA_ACTIO_CUMULAT,       /* faenum */
     MUNIA_ACTIONUM
 };
 
@@ -125,7 +145,8 @@ enumeratio {
     MUNIA_INSTRUMENTUM_SACCUS,
     MUNIA_INSTRUMENTUM_FASCIS,     /* lignorum */
     MUNIA_INSTRUMENTUM_FORCEPS,
-    MUNIA_INSTRUMENTUM_MALLEUS
+    MUNIA_INSTRUMENTUM_MALLEUS,
+    MUNIA_INSTRUMENTUM_FURCA
 };
 
 /* quis agat */
@@ -134,7 +155,9 @@ enumeratio {
     MUNIA_MUNUS_PISTOR,
     MUNIA_MUNUS_PUER,              /* pistoris */
     MUNIA_MUNUS_VECTOR,            /* foris advenit */
-    MUNIA_MUNUS_FABER
+    MUNIA_MUNUS_FABER,
+    MUNIA_MUNUS_CAUPO,
+    MUNIA_MUNUS_RUSTICUS
 };
 
 
@@ -159,6 +182,12 @@ nomen structura {
     s32 vis;           /* ordinaria; semen eam paulum mutat */
 } MuniaPars;
 
+enumeratio {
+    MUNIA_VULTUS_PARTI = 0,
+    MUNIA_VULTUS_VIAE,         /* iuxta partem, tergo ad parietem */
+    MUNIA_VULTUS_LATERI        /* iuxta partem, ad medium eius */
+};
+
 /* ante partem 'pars', a cuius ora 'd' distat */
 nomen structura {
     s32 munus;
@@ -167,7 +196,7 @@ nomen structura {
     s32 pars;
     s32 t;
     s32 d;
-    b32 aversus;       /* tergum parti, vultus viae */
+    s32 vultus;        /* MUNIA_VULTUS_* */
     s32 manus;         /* altitudo manuum operantium */
 } MuniaOpus;
 
@@ -385,5 +414,35 @@ munia_mandatum_instat (
     constans MuniaMandatum* mandatum,
                        s32  ab_hora,
                        s32  ad_horam);
+
+
+/* ==================================================
+ * Horae: minuta diei (extra 0 .. 1439: dies alius)
+ * ================================================== */
+
+/* an genus hac hora laboret aut pateat. Puteus et chors: tota luce */
+b32
+munia_laborat (
+    s32 genus,
+    s32 hora);
+
+/* an genus ignem poscat qui per caminum fumat */
+b32
+munia_ignem_habet (
+    s32 genus);
+
+/* vis ignis loci hac hora, 0 .. MUNIA_VIS: paulatim crescit, lentius
+ * decrescit. Locus qui non viget: 0 */
+s32
+munia_ignis (
+    constans MuniaLocus* locus,
+                    s32  hora);
+
+/* idem de foco domus: vespere omnes, meridie et mane quaedam; quaeque
+ * horas suas ex semine habet */
+s32
+munia_focus (
+    i32 semen,
+    s32 hora);
 
 #endif /* MUNIA_H */
