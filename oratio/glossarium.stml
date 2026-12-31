@@ -2774,6 +2774,7 @@
   </vocabulum>
   <vocabulum lemma="plicatio" lingua="latina" classis="substantivum" nota="actus plicandi (Vitr.); incola.c 2026-12-30">
     <forma textus="plicatio" casus="nominativus" numerus="singularis" genus="femininum"/>
+  </vocabulum>
   <vocabulum lemma="carrarius" lingua="latina" classis="adiectivum" nota="ad carros pertinens (Latinum medium): via carraria = via qua carri vehuntur (Anglice 'cart road'); oppidum_rete.h 2026-12-30">
     <forma textus="carraria" casus="nominativus" numerus="singularis" genus="femininum"/>
   </vocabulum>

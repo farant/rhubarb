@@ -621,6 +621,13 @@ The first of four parts of a tower defence map (with `caterva`, `turres` and
 | `praeda_pictura` | Dropped acorns as models that spin on the ground and fly to you, smooth between fight steps. | `praedae_picturam_struere(&p, piscina)`, then `praedam_locare` each frame |
 | `merces_pictura` | The wares as models (crystal, boots, feather, shoes, berry), with a rug and a small table to lie on. | `merces_picturam_struere(&p, piscina)`, then `mercem_locare` |
 
+### `sermo`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `sermo_bulla` | A speech bubble over somebody's head: one line, typed out, fading at the end; several bubbles make room for each other. | `sermo_bullam_dicere(&b, textus, 0)`, then `sermo_bullam_pingere` after the scene |
+| `sermo_vicanorum` | Who in a village says what, and when: a greeting, lines by trade, place, weather and hour, and talks you overhear. Each people has its own language pack (`linguae/iaponica`, `linguae/latina`). | `sermo_vicanorum_linguam_addere(&s, LINGUA_LATINA, "linguae/latina", "latina.ttf", piscina)`, then `sermo_vicanorum_gradui` each frame |
+
 ### `sermo_mercatoris`
 
 What a merchant says and when, in his own language.
@@ -1015,6 +1022,7 @@ The walker itself.
 | `ambulator_aliger` | The flying machine in the walker: generated ground, the model, sounds. | `ambulator_aligerum_vocare(&a, &lusor)`, `ambulator_aligerum_agere(&a, &lusor)`, `ambulator_aligerum_curare(&a, &lusor, &mores, dt)` |
 | `ambulator_unda` | Earth surfing in the walker: ground kind, dust, sounds, slimes thrown aside, B to get off. | `ambulator_undam_curare(&a, &lusor, &q)` |
 | `ambulator_vallis` | Makes the big granite shapes of the test valley, several at once, and places them. | `ambulator_vallem_gignere(&locus, -1, piscina, NIHIL, NIHIL)` |
+| `ambulator_sermones` | Lets the villagers of the walker speak: badgers Japanese, crows Latin. | `ambulator_sermones_parare(&a, vita, semen, argv[0], pictrix, piscina)` |
 | `ambulator_vicani` | Puts villagers into the hill town of the walker (`-vicani 20` with `-oppidum 1`). | `ambulator_vicanos_parare(&v, piscina, &locus, semen, 20)` |
 | `ambulator_pugna_pictura` | Draws the slimes, swings, sparks and hearts, and poses the character while it fights. | `ambulator_pugna_pictura_creare(piscina, limax)` |
 | `ambulator_pugna_sonus` | A sound for each combat event, through the walker's ambient sound. | `ambulator_pugna_sonum_gradui(&s, &ambiens, &pugna)` |

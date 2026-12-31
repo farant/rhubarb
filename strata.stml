@@ -190,7 +190,10 @@
     <familia titulus="mercator_pictura"
              moduli="forma_locanda mercator_pictura merces_pictura asseclae_pictura asseclae_effectus praeda_pictura" utitur="merces pugna"
              descriptio="mercator, focus, cista: res pictae quas ludi plures locant"/>
-    <familia titulus="sermo_mercatoris" utitur="merces"
+    <familia titulus="sermo"
+             moduli="sermo_bulla sermo_vicanorum"
+             descriptio="bullae loquentium super capita, et quid vicani quando dicant, gens quaeque lingua sua"/>
+    <familia titulus="sermo_mercatoris" utitur="merces sermo"
              moduli="sermo_mercatoris"
              descriptio="quid mercator quando dicat, lingua sua"/>
     <familia titulus="nidi" moduli="nidi"
@@ -339,7 +342,7 @@
                      ambulator_stelae
                      ambulator_defectus ambulator_electio ambulator_electio_scaena
                      ambulator_iussum ambulator_officina ambulator_servata
-                     ambulator_gigas ambulator_hypogeum ambulator_pugna ambulator_unda ambulator_vicani ambulator_aliger ambulator_vallis
+                     ambulator_gigas ambulator_hypogeum ambulator_pugna ambulator_unda ambulator_vicani ambulator_sermones ambulator_aliger ambulator_vallis
                      ambulator_pugna_pictura ambulator_pugna_sonus ambulator_praeda
                      ambulator_visor ambulator_visor_pictura
                      genitor_index genitor_tabella"
