@@ -435,6 +435,22 @@ harena_scripturae_vis_circi (
         ? CCLV - adventus * CCLV / ADVENTUS_GRADUS : ZEPHYRUM;
 }
 
+i32
+harena_scripturae_vis_furti (
+    constans HarenaFurtum* furtum,
+                      i32  adventus)
+{
+    i32 vis;
+
+    si (furtum->finis + XL > FURTI_FINIS)
+    {
+        vis = (furtum->finis + XL - FURTI_FINIS) * CCLV / XL;
+        redde vis > CCLV ? CCLV : vis;
+    }
+    redde adventus < ADVENTUS_GRADUS
+        ? CCLV - adventus * CCLV / ADVENTUS_GRADUS : ZEPHYRUM;
+}
+
 /* textus magnus in medio, cum umbra */
 interior vacuum
 _magnum_pingere (
