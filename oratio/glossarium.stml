@@ -2609,6 +2609,8 @@
     <forma textus="contorsio" casus="nominativus" numerus="singularis" genus="femininum"/>
   </vocabulum>
   <vocabulum lemma="raucitas" lingua="latina" classis="substantivum" nota="raucitas, -atis f.: strepitus in voce animalis (gracula, larus); sonus_phrasis 2026-12-30"><forma textus="raucitas"/><forma textus="raucitatis"/></vocabulum>
+  <vocabulum lemma="gavia" lingua="latina" classis="substantivum" nota="gavia, -ae f. (Plinius, avis marina; genus Linnaei): hic gavia immer (loon); lib/aves 2026-12-31"><forma textus="gavia"/><forma textus="gaviae"/><forma textus="gavias"/></vocabulum>
+  <vocabulum lemma="tetrinnitus" lingua="latina" classis="substantivum" nota="tetrinnitus, -us m. (a tetrinnire, vox anatis in carmine de Philomela): clamor anatis; lib/aves 2026-12-31"><forma textus="tetrinnitus"/></vocabulum>
   <vocabulum lemma="parus" lingua="latina" classis="substantivum" nota="parus, -i m. (carmen de Philomela; genus Linnaei): avicula parva, hic parus atricapillus (chickadee); lib/aves 2026-12-30"><forma textus="parus"/><forma textus="pari"/></vocabulum>
   <vocabulum lemma="rediit" lingua="latina" classis="substantivum" nota="perfectum verbi redire: vehiculum in viam repositum; harena_circus.h 2026-12-29">
     <forma textus="rediit"/>

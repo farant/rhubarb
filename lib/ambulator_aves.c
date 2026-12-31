@@ -316,8 +316,8 @@ _lacus (
        f32  z,
        f32* libra)
 {
-    constans TerrenumRegio* regio = (constans TerrenumRegio*)contextus;
-                       f32  aqua  = terrenum_aqua_loci(regio, x, z);
+    constans TerrenumRegio* regio  = (constans TerrenumRegio*)contextus;
+                       f32  aqua   = terrenum_aqua_loci(regio, x, z);
                        f32  altum;
 
     si (   aqua < AQUA_NULLA

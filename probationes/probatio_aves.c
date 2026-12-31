@@ -569,9 +569,9 @@ _gavias_currere (
         aves_gradi(a, m, l, TEMPUS);
         per (k = ZEPHYRUM; k < AVIUM_MAXIMAE; k++)
         {
-            constans Avis* b = &a->aves[k];
-            constans Avis* p = &prior.aves[k];
-                      f32  libra = 0.0f;
+            constans Avis* b      = &a->aves[k];
+            constans Avis* p      = &prior.aves[k];
+                      f32  libra  = 0.0f;
 
             si (!b->vivit || b->genus != AVIS_GAVIA)
             {
@@ -641,14 +641,19 @@ _sectio_lacus (
          f32  d;
          i32  n;
 
+        per (n = ZEPHYRUM; n < MINUTUM && b->vivit
+            && b->genus == AVIS_GAVIA && b->sedes == AVIS_SUB_AQUA; n++)
+        {
+            aves_gradi(&a, &m, &l, TEMPUS);
+        }
         si (   !b->vivit || b->genus != AVIS_GAVIA
             || b->sedes != AVIS_IN_AQUA)
         {
             perge;
         }
-        l.persona.x  = b->x + 5.0f;
-        l.persona.y  = LACUS_LIBRA;
-        l.persona.z  = b->z;
+        l.persona.x = b->x + 5.0f;
+        l.persona.y = LACUS_LIBRA;
+        l.persona.z = b->z;
         per (n = ZEPHYRUM; n < LX && b->sedes == AVIS_IN_AQUA; n++)
         {
             aves_gradi(&a, &m, &l, TEMPUS);
@@ -714,9 +719,9 @@ _aquaticas_currere (
         aves_gradi(a, m, l, TEMPUS);
         per (k = ZEPHYRUM; k < AVIUM_MAXIMAE; k++)
         {
-            constans Avis* b = &a->aves[k];
-            constans Avis* p = &prior.aves[k];
-                      f32  libra = 0.0f;
+            constans Avis* b      = &a->aves[k];
+            constans Avis* p      = &prior.aves[k];
+                      f32  libra  = 0.0f;
                       f32  altum;
 
             si (!b->vivit || b->genus <= AVIS_GAVIA)
@@ -789,6 +794,19 @@ _sectio_aquaticae (
     CREDO_AEQUALIS_I32(aves_numerus(&a, AVIS_ALCEDO), m.alcedines);
     CREDO_VERUM(t.bene);
     CREDO_VERUM(t.continuae);
+    CREDO_GRADUS("anates gregem servant");
+    per (k = ZEPHYRUM; k < AVIUM_MAXIMAE; k++)
+    {
+        constans Avis* b = &a.aves[k];
+
+        si (b->vivit && aves_natat(b->genus) && b->genus != AVIS_GAVIA)
+        {
+            CREDO_VERUM(fabs((f64)(b->x
+                - a.greges[AVIS_ANAS].sedes.x)) < 16.0);
+            CREDO_VERUM(fabs((f64)(b->z
+                - a.greges[AVIS_ANAS].sedes.z)) < 16.0);
+        }
+    }
     CREDO_GRADUS("anates caudas erigunt et tetrinniunt");
     CREDO_VERUM(t.actus[AVIS_ANAS][AVIS_PETIT] > MINUTUM);
     CREDO_VERUM(t.actus[AVIS_ANAS_FEMINA][AVIS_PETIT] > MINUTUM);
@@ -807,12 +825,12 @@ _sectio_aquaticae (
     {
         constans Avis* b = &a.aves[k];
 
-        si (b->vivit && b->genus == AVIS_ANAS
+        si (   b->vivit && b->genus == AVIS_ANAS
             && b->sedes == AVIS_IN_AQUA)
         {
-            l.persona.x  = b->x + 2.0f;
-            l.persona.y  = LACUS_LIBRA;
-            l.persona.z  = b->z;
+            l.persona.x = b->x + 2.0f;
+            l.persona.y = LACUS_LIBRA;
+            l.persona.z = b->z;
             frange;
         }
     }

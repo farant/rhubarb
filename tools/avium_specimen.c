@@ -61,8 +61,8 @@ interior integer
 _usus (vacuum)
 {
     fprintf(stderr,
-        "usage: avium_specimen [-series] [-novae] [-lacus] [-aquaticae]\n"
-        "       [-gyrus DEG]\n"
+        "usage: avium_specimen [-series] [-novae] [-lacus]\n"
+        "       [-aquaticae] [-gyrus DEG]\n"
         "       [-inclinatio DEG] [-visa UNITS]\n"
         "       [-magnitudo WxH] [-basis PATH]\n"
         "Draws the robin and the blue jay (-novae: the other five)\n"
@@ -140,7 +140,8 @@ _optiones_legere (
     }
     si (o->visa <= 0.0)
     {
-        o->visa = o->series ? 5.4 : o->lacus ? 5.6 : o->novae ? 3.4 : 1.25;
+        o->visa =
+            o->series ? 5.4 : o->lacus ? 5.6 : o->novae ? 3.4 : 1.25;
     }
     redde VERUM;
 }

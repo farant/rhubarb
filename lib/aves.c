@@ -246,7 +246,8 @@ _gregalis (
     AvisGenus genus)
 {
     redde genus == AVIS_GARRULUS || genus == AVIS_PARUS
-        || genus == AVIS_CARDUELIS;
+        || genus == AVIS_CARDUELIS || genus == AVIS_ANAS
+        || genus == AVIS_ANAS_FEMINA;
 }
 
 interior f32
@@ -276,9 +277,9 @@ _vocem_ponere (
     {
         redde;
     }
-    v           = &a->voces[(a->vocis_prima + a->vocum) % AVIUM_VOCES];
-    v->genus    = genus;
-    v->locus    = locus;
+    v         = &a->voces[(a->vocis_prima + a->vocum) % AVIUM_VOCES];
+    v->genus  = genus;
+    v->locus  = locus;
     a->vocum++;
 }
 
@@ -553,8 +554,8 @@ _vadum (
                    f32  x,
                    f32  z)
 {
-    f32 libra  = 0.0f;
-    f32 altum  = _lacus(l, x, z, &libra);
+    f32 libra = 0.0f;
+    f32 altum = _lacus(l, x, z, &libra);
 
     redde altum > VADUM_IMUM && altum < VADUM_SUMMUM;
 }
@@ -598,9 +599,9 @@ _vadum_eligere (
                 {
                     frange;
                 }
-                locus->x  = p_x;
-                locus->y  = _altitudo(l, p_x, p_z);
-                locus->z  = p_z;
+                locus->x = p_x;
+                locus->y = _altitudo(l, p_x, p_z);
+                locus->z = p_z;
                 redde VERUM;
             }
             d_x = _altitudo(l, p_x + 1.0f, p_z)
@@ -729,7 +730,7 @@ _ramum_aquae_eligere (
     {
         constans AvisLocus* r = &l->rami[sors_intra(&a->sors,
             l->ramorum)];
-                       f32  d = _planum(r->x - x, r->z - z);
+                       f32 d = _planum(r->x - x, r->z - z);
 
         si (   d >= imum && d <= summum
             && _planum(r->x - l->persona.x, r->z - l->persona.z)
@@ -1162,17 +1163,17 @@ _mergi (
          Avis* avis,
     AvisLocus  ad)
 {
-    avis->ab.x     = avis->x;
-    avis->ab.y     = ad.y;
-    avis->ab.z     = avis->z;
-    avis->ad       = ad;
+    avis->ab.x  = avis->x;
+    avis->ab.y  = ad.y;
+    avis->ab.z  = avis->z;
+    avis->ad    = ad;
     avis->via      = 1.5f + _planum(ad.x - avis->x, ad.z - avis->z)
         / MERSAE_CELERITAS;
-    avis->emensa   = 0.0f;
-    avis->sedes    = AVIS_SUB_AQUA;
-    avis->actus    = AVIS_PETIT;
-    avis->caput    = ZEPHYRUM;
-    avis->pavor    = 0.0f;
+    avis->emensa  = 0.0f;
+    avis->sedes   = AVIS_SUB_AQUA;
+    avis->actus   = AVIS_PETIT;
+    avis->caput   = ZEPHYRUM;
+    avis->pavor   = 0.0f;
     avis->angulus  = (f32)mathematica_arcus_tangens(
         (f64)(ad.x - avis->x), (f64)(ad.z - avis->z));
 }
@@ -1220,7 +1221,7 @@ _novi_fugere (
         {
             Avis* socia = &a->aves[k];
 
-            si (   socia == avis || !socia->vivit
+            si (   socia        == avis || !socia->vivit
                 || (socia->genus != AVIS_ANAS
                     && socia->genus != AVIS_ANAS_FEMINA)
                 || socia->sedes != AVIS_IN_AQUA)
@@ -1867,8 +1868,8 @@ _sub_aqua_ire (
     f32 t;
     f32 infra;
 
-    avis->emensa += dt;
-    restat = avis->via - avis->emensa;
+    avis->emensa  += dt;
+    restat        = avis->via - avis->emensa;
     si (restat <= 0.0f)
     {
         avis->x      = avis->ad.x;
@@ -1883,10 +1884,10 @@ _sub_aqua_ire (
     t = _cogere((avis->emensa - 0.4f) / (avis->via - 0.8f), 0.0f, 1.0f);
     infra = _cogere((avis->emensa < restat ? avis->emensa : restat)
         / 0.6f, 0.0f, 1.0f);
-    avis->x  = avis->ab.x + (avis->ad.x - avis->ab.x) * t;
-    avis->z  = avis->ab.z + (avis->ad.z - avis->ab.z) * t;
-    avis->y  = avis->ad.y - infra * MERSAE_ALTUM;
-    avis->actus = avis->emensa < restat ? AVIS_PETIT : AVIS_QUIESCIT;
+    avis->x      = avis->ab.x + (avis->ad.x - avis->ab.x) * t;
+    avis->z      = avis->ab.z + (avis->ad.z - avis->ab.z) * t;
+    avis->y      = avis->ad.y - infra * MERSAE_ALTUM;
+    avis->actus  = avis->emensa < restat ? AVIS_PETIT : AVIS_QUIESCIT;
 }
 
 interior vacuum
@@ -1901,8 +1902,8 @@ _ululare (
     {
         redde;
     }
-    u                = _inter(a, -PI, PI);
-    a->echo_mora     = _inter(a, 3.4f, 6.5f);
+    u             = _inter(a, -PI, PI);
+    a->echo_mora  = _inter(a, 3.4f, 6.5f);
     a->echo_locus.x  = avis->x
         + (f32)mathematica_sinus((f64)u) * ECHO_LONGE;
     a->echo_locus.y  = avis->y;
@@ -1955,7 +1956,7 @@ _gavia_agere (
     }
     _quiescere(a, avis, 1.5f, 4.0f);
     /* nova via: ad.x, ad.z petitur donec alia eligatur */
-    si (_aquam_eligere(a, l, avis, avis->x, avis->z, avis->angulus,
+    si (   _aquam_eligere(a, l, avis, avis->x, avis->z, avis->angulus,
         1.6f, 5.0f, 14.0f, 9.0f, &ad)
         || _aquam_eligere(a, l, avis, avis->x, avis->z, 0.0f, PI, 3.0f,
             12.0f, 0.0f, &ad))
@@ -1971,13 +1972,13 @@ _anas_agere (
     constans AvesLocus* l,
                   Avis* avis)
 {
-    constans AvesGrex* grex   = &a->greges[AVIS_ANAS];
-                  b32  femina = avis->genus == AVIS_ANAS_FEMINA;
-                  f32  x      = avis->x;
-                  f32  z      = avis->z;
+    constans AvesGrex* grex    = &a->greges[AVIS_ANAS];
+                  b32  femina  = avis->genus == AVIS_ANAS_FEMINA;
+                  f32  x       = avis->x;
+                  f32  z       = avis->z;
             AvisLocus  ad;
 
-    si (avis->actus == AVIS_QUIESCIT && !l->tempestas
+    si (   avis->actus == AVIS_QUIESCIT && !l->tempestas
         && _accidit(a, femina ? 0.045f : 0.04f))
     {
         _clamare(a, avis, femina ? VOX_ANATIS_TETRINNITUS
@@ -2115,10 +2116,10 @@ _natare (
                   Avis* avis,
                    f32  dt)
 {
-    f32 d_x     = avis->ad.x - avis->x;
-    f32 d_z     = avis->ad.z - avis->z;
-    f32 d       = _planum(d_x, d_z);
-    f32 libra   = 0.0f;
+    f32 d_x    = avis->ad.x - avis->x;
+    f32 d_z    = avis->ad.z - avis->z;
+    f32 d      = _planum(d_x, d_z);
+    f32 libra  = 0.0f;
     f32 passus  = NATURAE[avis->genus].cursus * dt
         * _cogere(d * 0.7f, 0.0f, 1.0f);
     f32 flexus;
@@ -2171,7 +2172,8 @@ _sedere (
             AvisLocus ad;
 
             avis->iter_mora -= dt;
-            si (   avis->iter_mora <= 0.0f && _aquam_eligere(a, l, NIHIL,
+            si (   avis->iter_mora <= 0.0f
+                && _aquam_eligere(a, l, NIHIL,
                 a->greges[AVIS_ANAS].sedes.x,
                 a->greges[AVIS_ANAS].sedes.z, 0.0f, PI, 1.0f, 7.0f,
                 6.0f, &ad))

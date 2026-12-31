@@ -1179,8 +1179,8 @@ _alas_complicatas (
                 si (aves_natat(f->genus))
                 {
                     /* alae breves dorso adhaerent */
-                    r = _circulus_medius(f->species, -0.300f);
-                    r.sursum -= 0.014f;
+                    r         = _circulus_medius(f->species, -0.300f);
+                    r.sursum  -= 0.014f;
                 }
             }
             per (j = ZEPHYRUM; j < IV; j++)
@@ -1548,8 +1548,8 @@ _rostrum_latum (
         { 0.096f, 0.034f, 0.030f }, { 0.160f, 0.032f, 0.016f },
         { 0.225f, 0.040f, 0.010f }, { 0.252f, 0.022f, 0.006f }
     };
-    Color color  = f->species->tinctura.rostrum;
-      f32 sinus  = (f32)mathematica_sinus((f64)(hiatus * GRADUS));
+    Color color = f->species->tinctura.rostrum;
+      f32 sinus = (f32)mathematica_sinus((f64)(hiatus * GRADUS));
       s32 l;
       i32 k;
       i32 pars;
@@ -1562,10 +1562,10 @@ _rostrum_latum (
             constans f32* q = SECTIONES[k + I];
                      f32  y_s  = -0.014f - (pars ? (s[ZEPHYRUM]
                          - 0.09f) * sinus + 0.006f : 0.0f);
-                     f32  y_q  = -0.014f - (pars ? (q[ZEPHYRUM]
+                     f32 y_q  = -0.014f - (pars ? (q[ZEPHYRUM]
                          - 0.09f) * sinus + 0.006f : 0.0f);
-                     f32  h_s  = pars ? 0.004f : s[II];
-                     f32  h_q  = pars ? 0.004f : q[II];
+                           f32 h_s = pars ? 0.004f : s[II];
+                           f32 h_q = pars ? 0.004f : q[II];
             StereometriaVector intus = _ad(c, 0.0f, y_s,
                 (s[ZEPHYRUM] + q[ZEPHYRUM]) * 0.5f);
 
@@ -1727,14 +1727,14 @@ _vadantem (
     _caudam(f, &c, -6.0f, 1.0f);
     _alas_complicatas(f, &c);
     _crura(f, &c, passus);
-    d      = stereometria_vector(0.0f, s->crus + sursum, ante);
-    caput  = _compages(d, elatio, gyrus);
-    caput.ante    = stereometria_scalare(caput.ante, s->capitis_scala);
+    d           = stereometria_vector(0.0f, s->crus + sursum, ante);
+    caput       = _compages(d, elatio, gyrus);
+    caput.ante  = stereometria_scalare(caput.ante, s->capitis_scala);
     caput.sursum  = stereometria_scalare(caput.sursum,
         s->capitis_scala);
-    caput.latus   = stereometria_scalare(caput.latus, s->capitis_scala);
-    a = _ad(&c, 0.0f, 0.006f, 0.245f);
-    d = _ad(&caput, 0.0f, -0.012f, -0.060f);
+    caput.latus  = stereometria_scalare(caput.latus, s->capitis_scala);
+    a            = _ad(&c, 0.0f, 0.006f, 0.245f);
+    d            = _ad(&caput, 0.0f, -0.012f, -0.060f);
     si (forma == AVIS_PRONA || forma == AVIS_TRAHENS)
     {
         _collum_ducere(f, &c, a, _ad(&c, 0.0f, 0.060f, 0.420f),
@@ -1841,8 +1841,8 @@ _natantem (
     {
         _alas_complicatas(f, &c);
     }
-    caput = _compages(_ad(&c, 0.0f, sursum, ante), elatio, gyrus);
-    caput.ante    = stereometria_scalare(caput.ante, s->capitis_scala);
+    caput       = _compages(_ad(&c, 0.0f, sursum, ante), elatio, gyrus);
+    caput.ante  = stereometria_scalare(caput.ante, s->capitis_scala);
     caput.sursum  = stereometria_scalare(caput.sursum,
         s->capitis_scala);
     caput.latus   = stereometria_scalare(caput.latus, s->capitis_scala);
