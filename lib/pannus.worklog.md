@@ -64,3 +64,53 @@ only swaps the materials, so the cloth keeps moving through the flash.
 
 The stiff flaps of the mushroom do not swing on their own (heros_motus):
 that opened the back seam wherever the cloth is off.
+
+## 2026-12-31 - a closed long skirt: does it need self-collision?
+
+Asked for the rabbit seamstress. Plain skirt, no figure: four quarter
+panels of 9 x 8 points (288), waist y 2.05 to hem y 0.29 in the heroes'
+units, sewn at the seams, seven limbs (hips, thighs, shins, feet).
+All 26 movements of the fox plus a half turn in 8 frames every half
+second, standing and running; 180 frames each, 5040 in all. Counted:
+frames in which any two triangles of the skirt cross.
+
+| mores                                   | frames crossing |
+|-----------------------------------------|-----------------|
+| ordinary (vagatio 0.36, recessus 0.16)  | 1               |
+| vagatio 0.60, recessus 0.30             | 419             |
+| 0.60, 0.45, rigor 25, aer 2.5           | 666             |
+| practically free (3.0, 3.0, rigor 8)    | 1695            |
+
+So: no self-collision. `vagatio` and `recessus` do the petticoat's work,
+and neighbouring columns stay in order by themselves. About 187 us per
+step on the mini, for any of the four. Still to solve with the real
+figure: run and quick turn let a limb in by up to 0.03, and up to 20
+cells of 504 turn their face inward for a moment in a quick turn (a fold,
+not a crossing).
+
+## 2026-12-31 - the rabbit's skirt
+
+Four nodes of the figure (stola_ant, lacinia_sin, stola_post,
+lacinia_dex) become one closed net; 9 rows. Two things differ from a
+jacket:
+
+- `recessus` halved. With the ordinary value a run pressed the front
+  flat on the knees and pulled the sides in: a tube, not a skirt.
+- A floor (`humi`, `pannus_solum_ponere`). In a crouch the waist drops
+  and the hem went under the ground; now it lies on it and the cloth
+  above bulges out. The floor is the figure's own place or its lowest
+  limb end, whichever is lower, so legs hanging over a ledge do not lift
+  the skirt.
+
+Columns: 9 per panel, one on every ridge and valley of the pleats. 5
+(every second ridge, 150 us instead of 270 on the mini) looked just as
+good in stills, but the shin came through in a run: only net POINTS are
+pushed out, and at the hem they were 0.32 apart, more than a leg is
+wide. `pannus_penetratio` measures points too and does not see that;
+look at the film. The rule: point distance below the thinnest limb.
+
+Riding (`heros_specimen -pannus -habitus sella`) is the hardest pose:
+with the stiff skirt both shins come through the front from the knee
+down; the cloth lies over them and only the feet look out. No seated
+shape of the panel is needed. Cost on the Alienware: 696 us per step for
+the skirt, 315 for the raccoon's jacket.

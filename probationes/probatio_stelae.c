@@ -435,6 +435,26 @@ probare_verba (
     CREDO_AEQUALIS_I32(numerus, XLIV);
 }
 
+/* vites litteras tangunt, non loca: cellae lectae manent */
+interior vacuum
+probare_mores (vacuum)
+{
+    StelaeIndex index;
+    StelaeMores mores = stelae_mores_ordinarii();
+
+    CREDO_VERUM(mores.pampini > 0.2f && mores.pampini < 0.3f);
+    stelarum_indicem_incipere(&index, VII);
+    stelae_mores_ponere(&index, &mores);
+    index.cellae[ZEPHYRUM].lecta  = VERUM;
+    mores.pampini                 = 1.0f;
+    stelae_mores_ponere(&index, &mores);
+    CREDO_VERUM(index.mores.pampini >= 1.0f);
+    CREDO_VERUM(index.cellae[ZEPHYRUM].lecta);
+    mores.pars = 0.5f;
+    stelae_mores_ponere(&index, &mores);
+    CREDO_FALSUM(index.cellae[ZEPHYRUM].lecta);
+}
+
 /* oppidum in clivo: lapis nec in viis eius nec in domibus stat, sed in
  * agris circa id stare potest */
 interior vacuum
@@ -503,6 +523,7 @@ principale (
     credo_aperire(piscina);
     probare_loca();
     probare_index();
+    probare_mores();
     probare_electio();
     probare_reservata();
     probare_plena();

@@ -695,8 +695,9 @@ stelae_mores_ordinarii (vacuum)
 {
     StelaeMores m;
 
-    m.pars    = 0.75f;
-    m.castra  = 1.0f;
+    m.pars     = 0.75f;
+    m.castra   = 1.0f;
+    m.pampini  = 0.25f;
     redde m;
 }
 
@@ -720,6 +721,8 @@ stelae_mores_ponere (
     si (   index->mores.pars   == mores->pars
         && index->mores.castra == mores->castra)
     {
+        /* loca eadem manent */
+        index->mores = *mores;
         redde;
     }
     stelarum_indicem_incipere(index, semen);

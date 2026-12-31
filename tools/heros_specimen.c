@@ -12,7 +12,7 @@
  *   -pannus: in pellicula figura rigida (sinistra) et eadem cum tunica
  *       laxa (heros_pannus.h, dextra); figurae vere currunt (-cursus
  *       UNITATES per secundam), oculus sequitur. -cyclus saltus: cursus,
- *       saltus, descensus. Cum -habitus unda: in unda
+ *       saltus, descensus. Cum -habitus unda aut sella: in unda, in sella
  * Fenestra semper occulta est.
  */
 
@@ -24,6 +24,7 @@
 #include "filum.h"
 #include "forma_locanda.h"
 #include "harena_iactus_pictura.h"
+#include "heros_cunicula.h"
 #include "heros_fungus.h"
 #include "heros_procyon.h"
 #include "heros_sagittarius.h"
@@ -102,7 +103,9 @@ _usus (vacuum)
         "usage: heros_specimen [-exemplar GLB] [-caput] [-cyclus NAME]"
         " [-tempus S]\n"
         "                      [-quadra N] [-gyrus DEG] [-tabula PATH]\n"
-        "                      [-ludus] [-mensura FRAMES] [-habitus unda|sella|arcus] [-scribe GLB] [-figura vulpes|procyon|fungus]\n"
+        "                      [-ludus] [-mensura FRAMES] [-habitus unda|sella|arcus]\n"
+        "                      [-scribe GLB]"
+        " [-figura vulpes|procyon|fungus|cunicula]\n"
         "                      [-magnitudo WxH] [-basis PATH]"
         " [-pannus] [-cursus SPEED]\n"
         "Draws the player figure from four sides to PATH.png, below the"
@@ -327,11 +330,15 @@ _formas_parare (
     statua         = strcmp(o->figura, "procyon") == ZEPHYRUM
         ? heros_procyon(cursus->piscina)
         : strcmp(o->figura, "fungus") == ZEPHYRUM
-        ? heros_fungus(cursus->piscina) : heros_vulpes(cursus->piscina);
+        ? heros_fungus(cursus->piscina)
+        : strcmp(o->figura, "cunicula") == ZEPHYRUM
+        ? heros_cunicula(cursus->piscina) : heros_vulpes(cursus->piscina);
     si (   !statua || !heros_motus_vestiti_addere(statua,
         strcmp(o->figura, "procyon") == ZEPHYRUM
         ? HEROIS_PROCYONIS_VESTIS
         : strcmp(o->figura, "fungus") == ZEPHYRUM ? HEROIS_FUNGI_VESTIS
+        : strcmp(o->figura, "cunicula") == ZEPHYRUM
+        ? HEROIS_CUNICULAE_VESTIS
         : 0.0f, cursus->piscina))
     {
         fprintf(stderr, "heros_specimen: cannot build the figure\n");
@@ -539,7 +546,8 @@ _arcum_addere (
     harena_iactus_locare(p, i, cursus->pro.index, 1.0f);
 }
 
-/* persona quam lib/heros_sagittarius, lib/unda_positura aut lib/sessor_positura flectit */
+/* persona quam heros_sagittarius, unda_positura aut sessor_positura
+ * flectit */
 interior vacuum
 _habitum_addere (
                Cursus* cursus,
@@ -610,7 +618,7 @@ _ordinem_pingere (
     per (k = ZEPHYRUM; k < COLUMNAE; k++)
     {
         f32 x = ((f32)k - 2.0f) * passus;
-        /* perspectiva: oculus ex medio spectat, figura contra gyratur */
+        /* perspectiva: oculus ex medio, figura contra gyratur */
         f32 g = (f32)atan2((f64)-x, (f64)distantia);
 
         g += (GYRI[k] + o->gyrus) * PI / 180.0f;
@@ -766,7 +774,9 @@ _pelliculam_panni (
 {
     Piscina* piscina = piscina_generare_dynamicum("heros_quadra",
         XVI << XX);
-      UndaPositura* unda = NIHIL;
+      UndaPositura* unda    = NIHIL;
+    SessorPositura* sessor  = NIHIL;
+       SessorSedes  sedes;
          UndaLusor  u;
                f32  angulus    = o->gyrus * PI / 180.0f;
                f32  dt         = 1.0f / (FREQUENTIA * (f32)MINUTAE);
@@ -787,7 +797,15 @@ _pelliculam_panni (
             " jacket\n");
     }
     memset(&u, ZEPHYRUM, magnitudo(u));
-    si (bene && o->habitus)
+    si (bene && o->habitus && strcmp(o->habitus, "sella") == ZEPHYRUM)
+    {
+        sessor = sessor_posituram_creare(cursus->piscina);
+        _sedes_ponere(&sedes, -1.05f, angulus);
+        (vacuum)sessor_posituram_personae(sessor, cursus->formae[
+            cursus->heros].statua, cursus->tituli[cursus->heros]);
+        celeritas = celeritas > 0.0f ? celeritas : 12.0f;
+    }
+    alioquin si (bene && o->habitus)
     {
         unda = unda_positura_creare(cursus->piscina);
         (vacuum)unda_posituram_personae(unda, cursus->formae[
@@ -826,6 +844,11 @@ _pelliculam_panni (
             u.tempus     += dt;
             (vacuum)unda_posituram_gradui(unda, &u, dt);
             unda_posituram_locare(unda, &u, &l);
+        }
+        si (sessor)
+        {
+            sessor_posituram_locare(sessor, &sedes, angulus * 180.0f
+                / PI, 1.0f, &l);
         }
         /* via vera: in ea pannus sentit quod oculus sequens celat */
         verum         = l.locatio;

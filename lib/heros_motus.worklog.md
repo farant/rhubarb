@@ -103,3 +103,21 @@ takes the pack off for good must hide it after that call.
   takes the title that is replaced: our figure stands in its place in the list
   and a stored "persona" with the old title gives ours. Vicus' own `$world`
   pane adds no figures, so there the volume is shown as it is.
+
+## 2026-12-31 - the rabbit seamstress
+
+`heros_cunicula`, from Fran's two pictures. A full skirt counts as "closed"
+like the mushroom's jacket: the flaps do not swing on their own, or the
+seams open. The rule looks at `stola_ant`. Without cloth a knee comes
+through the front when she runs. Headband ends and tape end use the
+springs of `petasi_apex` and `focale`; their joints sit elsewhere than in
+`heros.c`, which is fine because the cycles only turn those joints.
+Strips of the skirt are whole columns, painted by angle, so the edges are
+straight whatever the ring.
+
+The bow: when the arm went back to the cycle, `heros_sagittarius` blended
+the pole as a direction. For the rabbit (long sleeve swing, pole level)
+that crossed over the shoulder for one or two frames (153 and -159
+degrees; limits 150 and -125). Now the angle in the torso's terms is
+blended, as `sceletus` measures it. A wider margin in the search
+(POLUS_MAXIMUS 2.42) only made it choose a worse line.

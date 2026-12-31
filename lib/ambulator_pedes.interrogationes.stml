@@ -1,6 +1,6 @@
 <interrogationes unitas="ambulator_pedes">
 
-  <interrogatio genus="quando">
+  <interrogatio genus="quid">
     <quaestio! (>when do the player's feet follow the ground in the walker?
     <responsum symbolum="ambulator_pedes_aptare">While the player stands, walks,
       runs or has just landed, and also during the short drop from one
