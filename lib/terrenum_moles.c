@@ -1698,6 +1698,45 @@ _schistum_vestire (
 }
 
 
+/* ubi formae tofum vetant. Redde: NIHIL si nusquam */
+interior constans f32*
+_tofum_vetare (
+    constans Campus* c,
+            Piscina* labor)
+{
+    f32* vetita = NIHIL;
+    s32  puncta = c->n * c->n;
+    s32  k;
+
+    per (k = ZEPHYRUM; k < puncta; k++)
+    {
+                           f32  p_x = (f32)(c->origo_x + k % c->n);
+                           f32  p_z = (f32)(c->origo_z + k / c->n);
+        constans TerrenumForma* posita = terrenum_forma_loci(c->regio,
+            p_x, p_z, NIHIL);
+
+        si (   !posita || !posita->tofus_vetatur || !posita->spatium
+            || !(posita->spatium(posita->datum, p_x - posita->x,
+                p_z - posita->z) < posita->spatium_rupis))
+        {
+            perge;
+        }
+        si (!vetita)
+        {
+            vetita = (f32*)piscina_allocare(labor,
+                (memoriae_index)puncta * magnitudo(f32));
+            si (!vetita)
+            {
+                redde NIHIL;
+            }
+            memset(vetita, ZEPHYRUM, (memoriae_index)puncta
+                * magnitudo(f32));
+        }
+        vetita[k] = 1.0f;
+    }
+    redde vetita;
+}
+
 /* tofus tesserae: triangula post cetera adduntur */
 interior b32
 _tofum_vestire (
@@ -1722,6 +1761,7 @@ _tofum_vestire (
     campus.n            = c->n;
     campus.origo_x      = c->origo_x;
     campus.origo_z      = c->origo_z;
+    campus.vetita       = _tofum_vetare(c, labor);
     si (!terrenum_tofum_struere(f->tofus, &campus, x0, z0, latus,
         f->aperturae, f->aperturarum, labor, labor, &tofi))
     {

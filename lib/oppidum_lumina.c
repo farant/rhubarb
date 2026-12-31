@@ -132,7 +132,8 @@ _in_aedificio (
 
     per (k = ZEPHYRUM; k < o->aedificiorum; k++)
     {
-        si (_in_vestigio(o->aedificia[k].x, o->aedificia[k].z, x, z,
+        si (   o->aedificia[k].genus != OPPIDUM_SPECULA
+            && _in_vestigio(o->aedificia[k].x, o->aedificia[k].z, x, z,
             margo))
         {
             redde VERUM;
@@ -334,6 +335,45 @@ _prope_ponere (
     redde FALSUM;
 }
 
+/* in latere domus vicinae quod in speculam spectat, prope viam: et
+ * viam et scamnum illuminat */
+interior vacuum
+_speculam_legere (
+    Opus* w)
+{
+    constans OppidumSpecula* q = &w->o->specula;
+                        s32  j;
+
+    per (j = ZEPHYRUM; q->adest && j < II; j++)
+    {
+        constans OppidumAedificium* a = &w->o->aedificia[q->aedificium];
+                               s32  i = j ? I : ZEPHYRUM;
+                               s32  n = j ? II : III;
+                            Facies  f;
+
+        memset(&f, ZEPHYRUM, magnitudo(f));
+        f.x          = a->x[i];
+        f.z          = a->z[i];
+        f.superior   = VERUM;
+        f.limen      = a->cornix;
+        f.longitudo  = _radix(a->x[n] - a->x[i], a->z[n] - a->z[i]);
+        si (f.longitudo < U)
+        {
+            perge;
+        }
+        f.t_x = (a->x[n] - a->x[i]) * PLENUM / f.longitudo;
+        f.t_z = (a->z[n] - a->z[i]) * PLENUM / f.longitudo;
+        /* in speculam */
+        f.d_x = j ? -f.t_z : f.t_z;
+        f.d_z = j ? f.t_x : -f.t_x;
+        si (_lucernam_ponere(w, &w->o->aedificia[q->vicina[j]], &f,
+                f.longitudo / III, INTER_PUBLICAS))
+        {
+            redde;
+        }
+    }
+}
+
 /* loca quae omnium sunt: portae, puteus, ecclesia, scalarum capita,
  * arcus */
 interior vacuum
@@ -423,6 +463,7 @@ oppidum_lumina_legere (
     w.maxima   = maxima;
     _munia_legere(&w, m);
     _publica_legere(&w, m);
+    _speculam_legere(&w);
     /* ianuae domuum: solum ubi via longe obscura manet */
     per (k = ZEPHYRUM; k < o->aedificiorum; k++)
     {

@@ -706,7 +706,7 @@ _mensa (
     per (k = -I; k <= I; k += II)
     {
         _tubus(f, TINCTA_FERRUM, 0.88f * (f32)k, 2.3f, 0.02f, 0.016f,
-            0.88f * (f32)k, 2.45f, 0.81f, 0.016f, V, FALSUM);
+            0.88f * (f32)k, 2.43f, 0.79f, 0.016f, V, FALSUM);
     }
 }
 
@@ -878,8 +878,10 @@ _ligna (
 
             _tubus(f, TINCTA_CORTEX, t, y, 0.01f, r, t, y, d, r, VII,
                 FALSUM);
-            _tubus(f, TINCTA_SECTUM, t, y, d - 0.02f, r * 0.97f, t, y, d
-                + 0.004f, r * 0.93f, VII, VERUM);
+            /* sectum a cortice ipso incipit: nec rima nec facies
+             * fere eadem, quae procul vacillent */
+            _tubus(f, TINCTA_SECTUM, t, y, d, r, t, y, d + 0.018f, r
+                * 0.86f, VII, VERUM);
         }
     }
     per (k = -I; k <= I; k += II)
@@ -1707,6 +1709,7 @@ _colores (
         prima = k == ZEPHYRUM ? m : prima;
         (vacuum)statua_structor_materia_ubique(s, m, VERUM);
         (vacuum)statua_structor_materia_cedens(s, m, VERUM);
+        (vacuum)statua_structor_materia_parva(s, m, VERUM);
         si (k == TINCTA_AQUA || k == TINCTA_HUMOR)
         {
             (vacuum)statua_structor_materiam_polire(s, m, 0.85f, 0.0f);

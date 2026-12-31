@@ -1121,7 +1121,8 @@ castella_situs_index_formas (
     {
         redde ZEPHYRUM;
     }
-    memset(regio->formae, ZEPHYRUM, magnitudo(regio->formae));
+    numerus = (s32)terrenum_formas_perpetuas_tenere(regio->formae,
+        TERRENUM_FORMAE_MAXIMAE);
     per (k = ZEPHYRUM; index && k < CASTELLA_SITUS_LOCI
         && numerus < TERRENUM_FORMAE_MAXIMAE; k++)
     {

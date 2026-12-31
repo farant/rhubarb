@@ -35,6 +35,7 @@ _campus (
     c.n            = LATUS_CAMPI;
     c.origo_x      = -XVI;
     c.origo_z      = -XVI;
+    c.vetita       = NIHIL;
     redde c;
 }
 
@@ -235,6 +236,26 @@ _sectio_nihil (
     CREDO_VERUM (terrenum_tofum_struere(&tofus, &campus, 0.0f, 0.0f,
         32.0f, NIHIL, ZEPHYRUM, piscina, piscina, &r));
     CREDO_AEQUALIS_I32 (r.triangula, ZEPHYRUM);
+
+    /* murus in tota rupe stat: petra nusquam vestitur; eadem rupes sine
+     * eo vestita est */
+    campus = _campus(ALTUM);
+    CREDO_VERUM (terrenum_tofum_struere(&tofus, &campus, 0.0f, 0.0f,
+        32.0f, NIHIL, ZEPHYRUM, piscina, piscina, &r));
+    CREDO_MAIOR_I32 (r.triangula, C);
+    {
+        hic_manens f32 VETITA[LATUS_CAMPI * LATUS_CAMPI];
+                   i32 k;
+
+        per (k = ZEPHYRUM; k < LATUS_CAMPI * LATUS_CAMPI; k++)
+        {
+            VETITA[k] = 1.0f;
+        }
+        campus.vetita = VETITA;
+        CREDO_VERUM (terrenum_tofum_struere(&tofus, &campus, 0.0f, 0.0f,
+            32.0f, NIHIL, ZEPHYRUM, piscina, piscina, &r));
+        CREDO_AEQUALIS_I32 (r.triangula, ZEPHYRUM);
+    }
     piscina_destruere(piscina);
 }
 

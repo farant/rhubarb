@@ -551,6 +551,72 @@ _tecta (
     redde numerus;
 }
 
+/* murus humilis iuxta oculum (lorica scalarum): oculus super eum
+ * tollitur, sine saltu dum accedit; muri altiores nihil mutant */
+interior f32
+_iuxta_murum (
+    CredoContextus* c,
+               f32  altitudo,
+               f32* maximus)
+{
+    LociFictiQuadratum  q[TEGULAE + I];
+                Mundus  m;
+          MundusCorpus  corpus;
+      MundusOculiSitus  s = mundus_oculi_situs(180.0f);
+          StatuaOculus  o;
+                Statua* locus;
+                   f32  prior = -1.0f;
+                   i32  k;
+
+    per (k = ZEPHYRUM; k < TEGULAE; k++)
+    {
+        q[k] = loci_ficti_quadratum((f32)(k % IV) * 10.0f,
+            (f32)(k % IV) * 10.0f + 10.0f, (f32)(k / IV) * 10.0f,
+            (f32)(k / IV) * 10.0f + 10.0f, 0.0f, 0.0f,
+            LOCI_FICTI_GRESSIBILE);
+    }
+    q[TEGULAE] = loci_ficti_quadratum(20.5f, 21.0f, 2.0f, 28.0f,
+        altitudo, altitudo, STATUA_SIGNUM_SOLIDUM);
+    locus = loci_ficti_statua(c, q, TEGULAE + I);
+    memset(&m, ZEPHYRUM, magnitudo(m));
+    memset(&corpus, ZEPHYRUM, magnitudo(corpus));
+    m.solum     = mundus_solum_struere(locus, c->piscina);
+    m.corpora   = &corpus;
+    m.corporum  = I;
+    CREDO_NECESSE (m.solum != NIHIL);
+    corpus.radius = MUNDUS_CORPORIS_RADIUS;
+    CREDO_VERUM (mundus_corpus_ponere(&m, &corpus, 18.5f, 20.0f));
+    *maximus = 0.0f;
+    per (k = ZEPHYRUM; k <= CLXXX; k++)
+    {
+        corpus.x = 18.5f + (f32)k * 0.01f;
+        CREDO_VERUM (mundus_oculum_ponere(&m, ZEPHYRUM, 2.0f, &s, &o));
+        _scopus_in_medio(c, &o, corpus.x, 1.5f, 20.0f);
+        si (   prior >= 0.0f && (f32)fabs((f64)(o.locus.y - prior))
+            > *maximus)
+        {
+            *maximus = (f32)fabs((f64)(o.locus.y - prior));
+        }
+        prior = o.locus.y;
+    }
+    redde prior;
+}
+
+interior vacuum
+_sectio_muri (
+    CredoContextus* c)
+{
+    f32 libera   = 1.5f + 7.0f * 0.309017f;
+    f32 maximus  = 0.0f;
+
+    CREDO_F32_PROXIMUS (_iuxta_murum(c, 2.0f, &maximus), libera,
+        0.001f);
+    CREDO_VERUM (_iuxta_murum(c, 4.0f, &maximus) > 4.1f);
+    CREDO_VERUM (maximus < 0.05f);
+    CREDO_F32_PROXIMUS (_iuxta_murum(c, 6.0f, &maximus), libera,
+        0.001f);
+}
+
 interior vacuum
 _sectio_quadrum (
     CredoContextus* c)
@@ -752,6 +818,7 @@ _sectio_quadrum (
 hic_manens constans CredoSectio SECTIONES[] = {
     { "situs", _sectio_situs, NIHIL, NIHIL, NIHIL, NIHIL },
     { "ponere", _sectio_ponere, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "muri", _sectio_muri, NIHIL, NIHIL, NIHIL, NIHIL },
     { "natans", _sectio_natans, NIHIL, NIHIL, NIHIL, NIHIL },
     { "quadrum", _sectio_quadrum, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }

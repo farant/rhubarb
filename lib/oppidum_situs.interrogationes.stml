@@ -1,0 +1,19 @@
+<interrogationes unitas="oppidum_situs">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I find where a hill town could stand on the island?
+    <responsum symbolum="oppidum_situs_quaerere oppidum_situs_mores_ordinarii oppidum_situs_directio OppidumSitus" via="include/oppidum_situs.h">Call
+      oppidum_situs_quaerere with the island, a function that gives the
+      ground's height, and circles that are already taken (castles,
+      camps, caves). Each place has the tower's point, the direction in
+      which the town goes down the slope, and nine scores from 0 to
+      1000 that say why it was chosen: slope, even ground, a knob for
+      the tower, a spur, a cliff foot, tuff, water, a way up for carts,
+      and fields or fish. The best place comes first. The spacing and
+      the weights are in OppidumSitusMores. The tool
+      tools/oppidum_situs.c prints the table and marks the places on a
+      map. The scores look only at the ground: let the town generator
+      judge a place before you build there.</responsum>
+  </interrogatio>
+
+</interrogationes>
