@@ -7,6 +7,7 @@
 #include "pampinus_charta.h"
 #include "pampinus_ora.h"
 #include "piscina.h"
+#include <stdio.h>
 #include <string.h>
 
 #define LATUS    896u        /* pars quarta gradus I */
@@ -47,7 +48,6 @@ _sectio_fenestrae (
               Charta* tota;
                  i32  diversa  = ZEPHYRUM;
                  i32  plena    = ZEPHYRUM;
-                 i32  in_medio = ZEPHYRUM;
                  i32  x;
                  i32  y;
                  i32  k;
@@ -88,32 +88,60 @@ _sectio_fenestrae (
         }
     }
     CREDO_VERUM(plena > LATUS * XL);
-    /* mensurae verae: linea quaeque, cum crassitudine et stilo, ante
-     * quadrum chartae (322) manet. Stilus hic pro quadrante crassior est,
-     * ergo puncta, non pixela, iudicant */
-    per (k = ZEPHYRUM; k < p->numerus; k++)
+    piscina_destruere(piscina);
+}
+
+/* vites, cum crassitudine sua, regulam chartae (322) non attingunt:
+ * caulis circa angulum interiorem paulum ultra limbum curvatur */
+interior vacuum
+_sectio_quadrum (
+    CredoContextus* ctx)
+{
+    Piscina* piscina = piscina_generare_dynamicum("pampinus_quadrum",
+        (memoriae_index)IV * MXXIV * MXXIV);
+        f64  summa = 0.0;
+        i64  semen;
+        i32  k;
+        i32  j;
+
+    (vacuum)ctx;
+    per (semen = I; semen <= XVI; semen++)
     {
-        constans PampinusLinea* l = &p->lineae[k];
-                           f64  r = (l->genus == PAMPINUS_CAULIS
-            ? (l->prima > l->ultima ? l->prima : l->ultima) * 0.5 : 0.0)
-            + 3.0;
+        PampinusOraMores  ora = pampinus_orae_mores(semen,
+            PAMPINUS_ORA_LATUS, PAMPINUS_ORA_EXTRA, PAMPINUS_ORA_INTRA);
+                Pampinus* p = pampinus_oram_facere(piscina, &ora, NIHIL);
 
-        per (r = 322.0 - r, x = ZEPHYRUM; x < l->numerus; x++)
+        CREDO_NECESSE(p != NIHIL);
+        per (k = ZEPHYRUM; k < p->numerus; k++)
         {
-            f64 a = l->puncta[x * II];
-            f64 b = l->puncta[x * II + I];
+            constans PampinusLinea* l = &p->lineae[k];
+                               f64  r = l->genus != PAMPINUS_CAULIS ? 0.0
+                : (l->prima > l->ultima ? l->prima : l->ultima) * 0.5;
 
-            in_medio += (i32)(a > r && b > r
-                && a < PAMPINUS_ORA_LATUS - r
-                && b < PAMPINUS_ORA_LATUS - r);
+            per (j = ZEPHYRUM; j < l->numerus; j++)
+            {
+                f64 a = l->puncta[j * II];
+                f64 b = l->puncta[j * II + I];
+
+                a      = a < PAMPINUS_ORA_LATUS - a ? a
+                    : PAMPINUS_ORA_LATUS - a;
+                b      = b < PAMPINUS_ORA_LATUS - b ? b
+                    : PAMPINUS_ORA_LATUS - b;
+                a      = (a < b ? a : b) + r;
+                summa  = a > summa ? a : summa;
+            }
         }
+        piscina_vacare(piscina);
     }
-    CREDO_AEQUALIS_I32(in_medio, ZEPHYRUM);
+    printf("pampinus_charta: interius ad %.1f (limbus %.1f, regula 322)\n",
+        summa, PAMPINUS_ORA_INTRA);
+    CREDO_VERUM(summa < 317.0);
     piscina_destruere(piscina);
 }
 
 hic_manens constans CredoSectio SECTIONES[] = {
     { "fenestrae", _sectio_fenestrae, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "quadrum", _sectio_quadrum, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 
