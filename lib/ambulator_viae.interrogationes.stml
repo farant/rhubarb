@@ -6,7 +6,8 @@
       picks the places (towns, port, mines, pasture, crater, castles)
       and computes the roads between them;
       ambulator_vias_regioni_dare then puts them into the ground of the
-      region. In the walker the option -viae 1 does both.</responsum>
+      region. The walker does both on the new
+      island; -viae 0 turns roads off.</responsum>
   </interrogatio>
 
   <interrogatio genus="quomodo">

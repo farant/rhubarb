@@ -241,9 +241,10 @@
  *                Sine optione: I, sed 0 cum -occulta aut -ficta (homo
  *                fortasse eodem moderamine alibi ludit). Cum -passus
  *                numquam legitur
- * -viae N        VIAE (ambulator_viae.h) in insula nova: I viae inter
- *                oppida, portum, fodinas, castella in solo iacent; 0
- *                (ordinarium) nullae
+ * -viae N        VIAE (ambulator_viae.h) in insula nova: I (ordinarium;
+ *                cum -passus 0) viae inter oppida, portum, fodinas,
+ *                castella in solo iacent, cum pontibus, vadis,
+ *                miliariis; 0 nullae. Extra insulam nihil agit
  * -lampyrides N  LAMPYRIDES (lampyrides.h) vesperis veris exeuntis et
  *                aestatis super prata, ripas, margines silvarum: I
  *                (ordinarium; cum -passus 0) adsunt; 0 nullae;
@@ -728,7 +729,7 @@ nomen structura {
                                      * nisi passus fixus */
                    s64 corvi;       /* -corvi: 0 nulli; -I: I nisi
                                      * passus fixus */
-                   s64 viae;        /* -viae: 0 aut I */
+                   s64 viae;        /* -viae: 0 aut I; -I tacitum */
                    s64 lampyrides;  /* -lampyrides: 0 nullae, I, II
                                      * semper in concentu */
                    s64 aves;        /* -aves: 0 nullae; -I: I nisi
@@ -7212,7 +7213,7 @@ _terrenum_parare (
             cursus->piscina, cursus->orbis, &mores, &regio);
     }
     /* post sedes (castella fines sunt), ante quam solum struitur */
-    si (optiones->viae > ZEPHYRUM && cursus->orbis)
+    si (optiones->viae > ZEPHYRUM && cursus->orbis && cursus->orbis->insula)
     {
         character condita[CXXVIII];
 
@@ -12985,6 +12986,10 @@ _passum_iudicare (
     {
         optiones->pedes = optiones->passus.activus ? ZEPHYRUM : I;
     }
+    si (optiones->viae < ZEPHYRUM)
+    {
+        optiones->viae = optiones->passus.activus ? ZEPHYRUM : I;
+    }
     si (optiones->pannus < ZEPHYRUM)
     {
         optiones->pannus = optiones->passus.activus ? ZEPHYRUM : I;
@@ -13104,6 +13109,7 @@ _optiones_legere (
     optiones->castra              = -I;
     optiones->pedes               = -I;
     optiones->pannus              = -I;
+    optiones->viae                = -I;
     optiones->stelae              = -I;
     optiones->stelarum_manus      = ZEPHYRUM;
     optiones->corvi               = -I;
