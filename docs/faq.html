@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2507 questions in 683 units · quomodo 1406 · cur 341 · quid 352 · possumne 407 · quare 1</p>
+<p class="nota">2514 questions in 687 units · quomodo 1412 · cur 342 · quid 352 · possumne 407 · quare 1</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -288,6 +288,7 @@
 <li><a href="#heros_formae">heros_formae</a> <span class="nota">1</span></li>
 <li><a href="#heros_fungus">heros_fungus</a> <span class="nota">1</span></li>
 <li><a href="#heros_motus">heros_motus</a> <span class="nota">2</span></li>
+<li><a href="#heros_pannus">heros_pannus</a> <span class="nota">1</span></li>
 <li><a href="#heros_plagula">heros_plagula</a> <span class="nota">2</span></li>
 <li><a href="#heros_procyon">heros_procyon</a> <span class="nota">2</span></li>
 <li><a href="#heros_sagittarius">heros_sagittarius</a> <span class="nota">1</span></li>
@@ -459,6 +460,9 @@
 <li><a href="#pagina">pagina</a> <span class="nota">3</span></li>
 <li><a href="#paginarium">paginarium</a> <span class="nota">2</span></li>
 <li><a href="#paginatio">paginatio</a> <span class="nota">3</span></li>
+<li><a href="#pannus">pannus</a> <span class="nota">3</span></li>
+<li><a href="#pannus_lusoris">pannus_lusoris</a> <span class="nota">1</span></li>
+<li><a href="#pannus_statua">pannus_statua</a> <span class="nota">1</span></li>
 <li><a href="#partes_hypogei">partes_hypogei</a> <span class="nota">3</span></li>
 <li><a href="#particulae">particulae</a> <span class="nota">6</span></li>
 <li><a href="#partitio">partitio</a> <span class="nota">3</span></li>
@@ -593,7 +597,7 @@
 <li><a href="#statua_iunctio">statua_iunctio</a> <span class="nota">2</span></li>
 <li><a href="#statua_locatae">statua_locatae</a> <span class="nota">3</span></li>
 <li><a href="#statua_mensura">statua_mensura</a> <span class="nota">2</span></li>
-<li><a href="#statua_pictrix">statua_pictrix</a> <span class="nota">15</span></li>
+<li><a href="#statua_pictrix">statua_pictrix</a> <span class="nota">16</span></li>
 <li><a href="#statua_pictura">statua_pictura</a> <span class="nota">5</span></li>
 <li><a href="#statua_structor">statua_structor</a> <span class="nota">3</span></li>
 <li><a href="#statuae">statuae</a> <span class="nota">3</span></li>
@@ -3935,6 +3939,13 @@
 <div class="responsum">They follow the body as pendulums, worked out while the cycles are written. Change the body's movement and they follow by themselves.<br><span class="nota">symbolum <code>heros_motus_addere</code></span></div></li>
 </ol>
 
+<h2 id="heros_pannus">heros_pannus</h2>
+<p class="nota"><a href="../include/heros_pannus.h"><code>include/heros_pannus.h</code></a> · <a href="../lib/heros_pannus.interrogationes.stml"><code>lib/heros_pannus.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="heros_pannus-1"><span class="status">quomodo</span>how do I give the raccoon's jacket real cloth?
+<div class="responsum">Call heros_pannus_creare with the figure and its joint titles (NIHIL for a figure straight from heros_procyon), then use it as pannus_statua.h says. NIHIL comes back for a figure without the joints lacinia_sin and lacinia_dex. For the player's figure in a game use pannus_lusoris_vestire.<br><span class="nota">symbolum <code>heros_pannus_creare</code></span></div></li>
+</ol>
+
 <h2 id="heros_plagula">heros_plagula</h2>
 <p class="nota"><a href="../include/heros_plagula.h"><code>include/heros_plagula.h</code></a> · <a href="../lib/heros_plagula.interrogationes.stml"><code>lib/heros_plagula.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -6140,6 +6151,31 @@
 <div class="responsum">paginatio is the numbering SCHEME of a printed book's pages (the i, ii ... then 1, 2 ... series). The name pagina was already taken by the 2D text editor widget (include/pagina.h), which has nothing to do with book pages. The record machinery (gesta.c) checks page fields with this type, so an invalid page never enters the store from the app or from MCP.<br><span class="nota">symbolum <code>Paginatio</code> · via <a href="../include/paginatio.h"><code>include/paginatio.h</code></a></span></div></li>
 </ol>
 
+<h2 id="pannus">pannus</h2>
+<p class="nota"><a href="../include/pannus.h"><code>include/pannus.h</code></a> · <a href="../lib/pannus.interrogationes.stml"><code>lib/pannus.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="pannus-1"><span class="status">quomodo</span>how do I make cloth that swings and stays out of the body?
+<div class="responsum">Give pannus_creare the points of the cloth at rest (rows from the top, the top row is fixed) and the limbs as tapered capsules. Each frame call pannus_gradi with the matrix of the body, one matrix per limb, the wind and the time. Read the points with pannus_puncta; they are relative to pannus_origo.<br><span class="nota">symbolum <code>pannus_creare</code> <code>pannus_gradi</code> <code>PannusForma</code> <code>PannusMembrum</code></span></div></li>
+<li id="pannus-2"><span class="status">cur</span>why does the cloth not sag when the figure stands still?
+<div class="responsum">The rest shape already includes its weight. Gravity only acts when the body leans, so a standing figure looks exactly as it was modelled.<br><span class="nota">symbolum <code>PannusMores</code></span></div></li>
+<li id="pannus-3"><span class="status">quomodo</span>what do I do with cloth after a teleport?
+<div class="responsum">A jump of the figure faster than about 90 units per second resets the cloth by itself. For a shorter one call pannus_quiescere: the next step starts from the rest shape.<br><span class="nota">symbolum <code>pannus_quiescere</code></span></div></li>
+</ol>
+
+<h2 id="pannus_lusoris">pannus_lusoris</h2>
+<p class="nota"><a href="../include/pannus_lusoris.h"><code>include/pannus_lusoris.h</code></a> · <a href="../lib/pannus_lusoris.interrogationes.stml"><code>lib/pannus_lusoris.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="pannus_lusoris-1"><span class="status">quomodo</span>how does the player's figure wear cloth in a game?
+<div class="responsum">When the figure is in its final pose, call pannus_lusoris_vestire with its StatuaLocata. If it returns VERUM, add the second StatuaLocata to the scene as well. Call pannus_lusoris_exuere when the figure's model has been freed. It never changes the game.<br><span class="nota">symbolum <code>pannus_lusoris_vestire</code> <code>pannus_lusoris_exuere</code></span></div></li>
+</ol>
+
+<h2 id="pannus_statua">pannus_statua</h2>
+<p class="nota"><a href="../include/pannus_statua.h"><code>include/pannus_statua.h</code></a> · <a href="../lib/pannus_statua.interrogationes.stml"><code>lib/pannus_statua.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="pannus_statua-1"><span class="status">quomodo</span>how do I turn a stiff coat of a model into cloth?
+<div class="responsum">Name the nodes of the coat, the joint it hangs from and the limbs in PannusStatuaForma. Each frame, after the final pose: call pannus_statua_gradi, then pannus_statua_celare to hide the stiff parts, then pannus_statua_locare for the cloth as a model of its own, and statua_pictrix_renovare to send it to the card. Every figure needs its own cloth.<br><span class="nota">symbolum <code>pannus_statua_creare</code> <code>pannus_statua_gradi</code> <code>pannus_statua_celare</code> <code>pannus_statua_locare</code></span></div></li>
+</ol>
+
 <h2 id="partes_hypogei">partes_hypogei</h2>
 <p class="nota"><a href="../include/partes_hypogei.h"><code>include/partes_hypogei.h</code></a> · <a href="../lib/partes_hypogei.interrogationes.stml"><code>lib/partes_hypogei.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -7795,6 +7831,8 @@
 <div class="responsum">Flat water has one level per cell. For a river give a mesh in the fluminum_ members of StatuaPictrixLux: seven floats per vertex (place, position across, path along, half width, whitewater 0 to 1). orbis_taenia.h makes it from river lines.<br><span class="nota">symbolum <code>StatuaPictrixLux</code> <code>STATUA_PICTRIX_FLUMINUM_GRESSUS</code> · via <a href="../lib/umbratores/flumen.umbrator"><code>lib/umbratores/flumen.umbrator</code></a></span></div></li>
 <li id="statua_pictrix-15"><span class="status">quomodo</span>how do I draw see-through mist or spray?
 <div class="responsum">Fill an array of StatuaVapor (place, radius, how much it covers) and set vapores and vaporum in StatuaPictrixLux. They are soft round puffs that face the camera, drawn after the water and only when lux.aqua is on. The renderer copies them while it draws; those past STATUA_PICTRIX_VAPORES_MAXIMI are left out.<br><span class="nota">symbolum <code>StatuaPictrixLux</code> <code>StatuaVapor</code> <code>STATUA_PICTRIX_VAPORES_MAXIMI</code> · via <a href="../lib/umbratores/vapor.umbrator"><code>lib/umbratores/vapor.umbrator</code></a></span></div></li>
+<li id="statua_pictrix-16"><span class="status">quomodo</span>how do I draw a model whose vertices move, like cloth?
+<div class="responsum">Change its positiones and call statua_pictrix_renovare once per frame before drawing. The number of vertices and the indices must stay the same. The model then gets its own buffer, shared with no other.<br><span class="nota">symbolum <code>statua_pictrix_renovare</code></span></div></li>
 </ol>
 
 <h2 id="statua_pictura">statua_pictura</h2>
