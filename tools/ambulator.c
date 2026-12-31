@@ -116,7 +116,8 @@
  *                "pictura.nox" tabulae communis valet (ordinarie 0)
  * -quadri-tempus 1 machina graphica quadrum TOTUM metitur, ab initio
  *                ad finem (tempora partium tum tacent; in Mac partes
- *                simul currunt, ergo summa earum falsa est)
+ *                simul currunt, ergo summa earum falsa est); 2 et
+ *                quadra singula scribit
  * -foculus 1     cum -lumina-foris: foculus ante initium ardet
  * -tuber S       PICTURA SIMPLEX ("potato"): S est series quadrorum
  *                ("0", "100,200") in quibus vertitur, ut clavis F3.
@@ -911,6 +912,7 @@ nomen structura {
                       b32  quadri_tempus;
                       f32* quadri_ms;      /* QUADRI_TEMPORA */
                       i32  quadri_numerus;
+                      b32  quadri_singuli;  /* -quadri-tempus 2 */
                       i32  quadri_lecta;
                       i32  operum_fixorum;  /* post PARS_ARBORES et
                                             * oves: quae a tesseris */
@@ -7811,6 +7813,10 @@ _lumina_parare (
         fprintf(stderr, "ambulator: lumina foris parari non possunt\n");
         redde;
     }
+    si (gradus > AMBULATOR_LUMINA_RES)
+    {
+        (vacuum)statua_pictrix_focos_praeparare(cursus->pro.sp);
+    }
     si (cursus->oppidum_valet)
     {
         (vacuum)ambulator_lumina_oppidum_ponere(&cursus->lumina,
@@ -8826,6 +8832,11 @@ _quadri_tempus_notare (
     per (k = ZEPHYRUM; k < n; k++)
     {
         summa += (duplex)cursus->quadri_ms[k];
+    }
+    per (k = ZEPHYRUM; cursus->quadri_singuli && k < n; k++)
+    {
+        imprimere("quadrum %u %.2f\n", (insignatus integer)k,
+            (duplex)cursus->quadri_ms[k]);
     }
     qsort(cursus->quadri_ms, n, magnitudo(f32), _tempora_conferre);
     imprimere("ambulator: quadrum totum: quadra %u, medium %.3f ms,"
@@ -10074,6 +10085,7 @@ _pictricem_parare (
         }
     }
     cursus->quadri_tempus  = optiones->quadri_tempus > ZEPHYRUM;
+    cursus->quadri_singuli  = optiones->quadri_tempus > I;
     cursus->quadri_ms      = cursus->quadri_tempus
         ? (f32*)piscina_allocare_ordinatum(cursus->piscina,
               QUADRI_TEMPORA * magnitudo(f32), IV) : NIHIL;
@@ -11966,7 +11978,7 @@ _optiones_legere (
         }
         alioquin si (strcmp(argv[k], "-quadri-tempus") == ZEPHYRUM)
         {
-            bene = _numerum_legere(valor, ZEPHYRUM, I,
+            bene = _numerum_legere(valor, ZEPHYRUM, II,
                 &optiones->quadri_tempus);
         }
         alioquin si (strcmp(argv[k], "-foculus") == ZEPHYRUM)

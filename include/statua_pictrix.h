@@ -558,6 +558,14 @@ nomen structura {
 StatuaPictrixLux
 statua_pictrix_lux_ordinaria (vacuum);
 
+/* quae foci densi (StatuaPictrixLux.foci_densi) cum primum lucent
+ * poscunt - apparatus et atlas - nunc creare, ne ludus tum haereat
+ * (partes secundae). Extra quadrum; iterum vocare nihil constat. Redde:
+ * FALSUM si machina aliquid negat */
+b32
+statua_pictrix_focos_praeparare (
+    StatuaPictrix* sp);
+
 /*
  * statua_pictrix_scaenam_pingere - locatas per VIAM LUCIS in
  * rectangulum fenestrae pingere (inter pictrix_quadrum_incipere et

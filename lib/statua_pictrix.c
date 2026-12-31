@@ -4002,6 +4002,22 @@ _visus_faciei (
     redde m;
 }
 
+b32
+statua_pictrix_focos_praeparare (
+    StatuaPictrix* sp)
+{
+    b32 herbae;
+    b32 solidi;
+
+    si (!sp)
+    {
+        redde FALSUM;
+    }
+    herbae  = _herbas_focorum_parare(sp);
+    solidi  = _solidos_parare(sp);
+    redde _focos_struere(sp, VERUM) && herbae && solidi;
+}
+
 /* facies unius: instantiae collectae quae pyramidem eius tangunt post
  * priores ponuntur. Redde: FALSUM si copia plena est (facies tum manet
  * vacua et quadro proximo iterum petitur) */
