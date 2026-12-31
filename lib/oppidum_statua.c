@@ -30,7 +30,7 @@
 #define ANGULARIS_ALTITUDO 0.84f
 #define ANGULARIS_LONGUS   0.95f
 #define ANGULARIS_BREVIS   0.55f
-#define ANGULARIS_ANTE     0.07f
+#define ANGULARIS_ANTE     0.035f
 #define ARCUS_PARTES     VIII
 
 #define RIVUS_COLORUM    61u
@@ -96,7 +96,7 @@ hic_manens constans f32 MENSURAE[COLORUM][II] = {
     { 5.0f, 5.0f },
     { 8.0f, 5.6f },     /* moenia: lapides maiores */
     { 1.0f, 1.0f },
-    { 1.0f, 1.0f },
+    { RUPIS_TEGULA, RUPIS_TEGULA },
     { 4.0f, 4.0f },
     { OPPIDUM_LIGNI_TEGULA, OPPIDUM_LIGNI_TEGULA },
     { OPPIDUM_LIGNI_TEGULA, OPPIDUM_LIGNI_TEGULA },
@@ -2487,6 +2487,28 @@ _taeniam (
 }
 
 /* pavimentum in muro sustinente, corona muri humilis, scamnum */
+/* ubi recta per a, b rectam per c, d secat; parallelae: c */
+interior Locus
+_concursus (
+    Locus a,
+    Locus b,
+    Locus c,
+    Locus d)
+{
+    f32 u_x    = b.x - a.x;
+    f32 u_z    = b.z - a.z;
+    f32 w_x    = d.x - c.x;
+    f32 w_z    = d.z - c.z;
+    f32 versa  = u_x * w_z - u_z * w_x;
+    f32 longa  = _longitudo(a, b) * _longitudo(c, d);
+
+    si (fabs((f64)versa) < 0.1 * (f64)longa || !(longa > 0.0f))
+    {
+        redde c;
+    }
+    redde _inter(a, b, ((c.x - a.x) * w_z - (c.z - a.z) * w_x) / versa);
+}
+
 interior vacuum
 _speculam (
                            Opus* p,
@@ -2497,6 +2519,8 @@ _speculam (
          StereometriaVector medium;
                       Locus l[IV];
                       Locus m[IV];
+                      Locus priores[IV];
+                      Locus coronae[III][IV];
                         f32 st[IV][II];
                         f32 imum[IV];
                         f32 summum[IV];
@@ -2537,7 +2561,6 @@ _speculam (
     per (k = ZEPHYRUM; k < III; k++)
     {
           f32 d     = _f(OPPIDUM_SPECULAE_CRASSITUDO) * 0.5f;
-          f32 alta  = y + _f(OPPIDUM_SPECULAE_PLUTEUS);
         Locus a0    = k == ZEPHYRUM ? _locus(_f(q->angulus_x[ZEPHYRUM]),
             _f(q->angulus_z[ZEPHYRUM])) : l[IV - k];
         Locus b0    = k == II ? _locus(_f(q->angulus_x[I]),
@@ -2546,15 +2569,28 @@ _speculam (
           f32 n_x   = longa > 0.001f ? (b0.z - a0.z) / longa * d : 0.0f;
           f32 n_z   = longa > 0.001f ? -(b0.x - a0.x) / longa * d
               : 0.0f;
-          f32 brevior = longa > 1.0f ? (d * 2.0f + 0.07f) / longa
-              : 0.0f;
 
         a0 = _locus(a0.x + n_x, a0.z + n_z);
         b0 = _locus(b0.x + n_x, b0.z + n_z);
-        /* latera ante coronam frontis desinunt */
-        _trabs_loca(k == II ? _inter(a0, b0, brevior) : a0, k
-            == ZEPHYRUM ? _inter(a0, b0, 1.0f - brevior) : b0, d
-            + 0.07f, m);
+        _trabs_loca(a0, b0, d + 0.07f, m);
+        /* coronae in angulis oblique iunguntur, sine gradu */
+        si (k > ZEPHYRUM)
+        {
+            m[ZEPHYRUM]  = _concursus(priores[ZEPHYRUM], priores[I],
+                m[ZEPHYRUM], m[I]);
+            m[III]       = _concursus(priores[III], priores[II], m[III],
+                m[II]);
+            coronae[k - I][I]   = m[ZEPHYRUM];
+            coronae[k - I][II]  = m[III];
+        }
+        memcpy(priores, m, magnitudo(priores));
+        memcpy(coronae[k], m, magnitudo(coronae[k]));
+    }
+    per (k = ZEPHYRUM; k < III; k++)
+    {
+        f32 alta = y + _f(OPPIDUM_SPECULAE_PLUTEUS);
+
+        memcpy(m, coronae[k], magnitudo(m));
         _prisma_planum(p->pictura, COLOR_LAPIS, m, alta, alta + 0.14f);
         _quadrangulum(p->pictura, COLOR_LAPIS, _v(m[ZEPHYRUM], alta),
             _v(m[I], alta), _v(m[II], alta), _v(m[III], alta),
@@ -2819,7 +2855,7 @@ hic_manens constans Tinctura TINCTURAE[COLORUM] = {
     { FONS_VIA, { 212.0f, 178.0f, 134.0f } },
     { FONS_MOENIA, { 210.0f, 154.0f, 94.0f } },
     { FONS_NULLUS, { 34.0f, 26.0f, 20.0f } },
-    { FONS_NULLUS, { 206.0f, 176.0f, 132.0f } },
+    { FONS_RUPES, { 246.0f, 200.0f, 142.0f } },
     { FONS_RUPES, { 214.0f, 158.0f, 96.0f } },
     { FONS_LIGNUM, { 84.0f, 112.0f, 78.0f } },
     { FONS_LIGNUM, { 116.0f, 138.0f, 142.0f } },
