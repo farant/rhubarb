@@ -1880,7 +1880,7 @@ _statum_scribere (
                    character  textus[C];
                          b32  duo = p->athletarum > I;
 
-    per (k = ZEPHYRUM; k < p->athletarum; k++)
+    per (k = ZEPHYRUM; !cursus->in_furto && k < p->athletarum; k++)
     {
         harena_scriptura_vita(s, k, p->athletae[k].vita,
             cursus->in_hypogeo ? harena_descensus_vita(d, &mores)
@@ -1963,7 +1963,7 @@ _statum_scribere (
     {
         redde;
     }
-    si (   cursus->persona_quadra > ZEPHYRUM
+    si (   !cursus->in_furto && cursus->persona_quadra > ZEPHYRUM
         && !cursus->descensus.in_voragine)     /* nemo videtur */
     {
         cursus->persona_quadra--;
@@ -1983,6 +1983,7 @@ _statum_scribere (
             "P goes on   R starts again   Tab numbers   Q quits");
         harena_scriptura_linea(s, LXXXVI, VERUM, albus,
             cursus->in_insidiis ? "Character: 1 to 7"
+            : cursus->in_furto ? "You are the turnip"
             : "Character: 1 to 7, or F for the next one");
         si (cursus->in_insidiis)
         {
@@ -3342,7 +3343,10 @@ _iussa_curare (
         cursus->pausa = !cursus->pausa;
     }
     _socium_curare(cursus);
-    _personam_eligere(cursus);
+    si (!cursus->in_furto)              /* rapulum est */
+    {
+        _personam_eligere(cursus);
+    }
     si (   ligamina_ictum(&f->ligamina, HARENA_ACTIO_ITERUM)
         && !cursus->acta_dantur)
     {

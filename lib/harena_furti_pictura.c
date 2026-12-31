@@ -350,8 +350,8 @@ _supellectilem_struere (
         s = statua_structor_creare(p->piscina);
         a = statua_structor_materia(s, 255.0f, k ? 92.0f : 236.0f, k
             ? 70.0f : 170.0f, FALSUM);
-        statua_structor_capsa(s, a, _v(0.0f, 0.03f, 0.0f), _v(0.13f,
-            0.02f, 0.13f));
+        statua_structor_capsa(s, a, _v(0.0f, 0.03f, 0.0f), _v(0.18f,
+            0.02f, 0.18f));
         si (!harena_formam_finire(p->piscina, s, k ? &p->punctum_irae
             : &p->punctum, a))
         {
