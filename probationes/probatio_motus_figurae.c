@@ -94,10 +94,10 @@ _figuram_probare (
 {
         Piscina* p = piscina_generare_dynamicum("motus_figura", I
             << XXII);
-    MotusFigura  figura;
-       Sceletus  s;
-            i32  nova = ZEPHYRUM;
-            i32  c;
+    MotusFigura figura;
+       Sceletus s;
+            i32 nova = ZEPHYRUM;
+            i32 c;
 
     CREDO_VERUM(motus_figuram_struere(index, &figura, p));
     CREDO_VERUM(sceletus_legere(&s, figura.statua, figura.tituli, p));
@@ -118,8 +118,8 @@ _figuram_probare (
         n = motus_iudicare(&a, vitia, VITIA);
         per (k = ZEPHYRUM; k < n; k++)
         {
-            character clavis[CLX];
-            character alveus[CCLVI];
+            character  clavis[CLX];
+            character  alveus[CCLVI];
               Debitum* d;
 
             snprintf(clavis, magnitudo(clavis), "%s\t%s\t%s\t%s",
@@ -127,7 +127,7 @@ _figuram_probare (
                 motus_vitii_genus(vitia[k].genus), motus_vitii_quid(
                     &vitia[k], alveus, CCLVI));
             d = _debitum(clavis);
-            si (!d || (f32)fabs((f64)vitia[k].valor) > d->valor
+            si (   !d || (f32)fabs((f64)vitia[k].valor) > d->valor
                 + LAXAMENTUM)
             {
                 nova++;

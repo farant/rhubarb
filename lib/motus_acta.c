@@ -5,8 +5,8 @@
 #include <string.h>
 
 #define TACTUS_ALTITUDO  0.012f   /* pars altitudinis figurae */
-#define LAPSUS_ALTITUDO  0.007f   /* altius pes iam volat: non labitur */
-#define IACET_ALTITUDO   0.55f    /* pelvis infra partem quietis: iacet */
+#define LAPSUS_ALTITUDO  0.007f   /* altius pes iam volat */
+#define IACET_ALTITUDO   0.55f    /* pelvis infra: figura iacet */
 #define CURSUS_MINIMUS   0.4f     /* pes stans cum solo saltem ita it */
 #define PUNCTUM_IUXTA    0.006f   /* puncta quae una tangunt */
 
@@ -148,17 +148,17 @@ _plantam_sequi (
     constans StereometriaMatrix* m = motus_acta_quadrum(a, k);
     constans StereometriaMatrix* p = motus_acta_quadrum(a, k + I
         < a->quadra ? k + I : k);
-                    MotusTactus* t = &a->tactus[k];
-                            f32  finis = PUNCTUM_IUXTA * s->altitudo;
-                            f32  imum = a->habitus[k].imum[latus];
+                    MotusTactus* t      = &a->tactus[k];
+                            f32  finis  = PUNCTUM_IUXTA * s->altitudo;
+                            f32  imum   = a->habitus[k].imum[latus];
                             f32  imum_p = a->habitus[k + I < a->quadra
                                 ? k + I : k].imum[latus];
-             StereometriaVector  v = stereometria_vector(0.0f, 0.0f,
+             StereometriaVector v = stereometria_vector(0.0f, 0.0f,
                  0.0f);
-             StereometriaVector  l = v;
-                            f32  n = 0.0f;
-                            f32  j = 0.0f;
-                            i32  q;
+             StereometriaVector l = v;
+                            f32 n = 0.0f;
+                            f32 j = 0.0f;
+                            i32 q;
 
     per (q = ZEPHYRUM; q < s->solearum[latus]; q++)
     {
@@ -169,12 +169,12 @@ _plantam_sequi (
         {
             perge;
         }
-        l  = stereometria_addere(l, x);
+        l = stereometria_addere(l, x);
         n += 1.0f;
-        y  = sceletus_soleam_locare(s, p, latus, q);
+        y = sceletus_soleam_locare(s, p, latus, q);
         si (y.y <= imum_p + finis)
         {
-            v  = stereometria_addere(v, stereometria_subtrahere(y, x));
+            v = stereometria_addere(v, stereometria_subtrahere(y, x));
             j += 1.0f;
         }
     }
@@ -284,8 +284,8 @@ motus_acta_finire (
     MotusActa* a,
       Piscina* piscina)
 {
-    constans Sceletus* s = a->sceletus;
-                  f32  finis = TACTUS_ALTITUDO * s->altitudo;
+    constans Sceletus* s      = a->sceletus;
+                  f32  finis  = TACTUS_ALTITUDO * s->altitudo;
                   f32* x;
                   f32* z;
                   i32  k;
@@ -331,7 +331,8 @@ motus_acta_finire (
 
         per (k = I; k < a->quadra; k++)
         {
-            si (   !a->tactus[k].tangit[l] || !a->tactus[k - I].tangit[l]
+            si (   !a->tactus[k].tangit[l]
+                || !a->tactus[k - I].tangit[l]
                 || a->habitus[k].imum[l] > LAPSUS_ALTITUDO * s->altitudo
                 || _iacet(a, k))
             {
@@ -357,7 +358,7 @@ motus_acta_ex_cyclo (
                 Piscina* piscina)
 {
         constans Statua* statua = sceletus->statua;
-    StereometriaMatrix*  m;
+     StereometriaMatrix* m;
                     f32  duratio;
                     i32  gradus;
                     i32  k;
@@ -366,9 +367,9 @@ motus_acta_ex_cyclo (
     {
         redde FALSUM;
     }
-    duratio = statua->cycli[cyclus].duratio;
-    gradus  = (i32)(duratio * MOTUS_FREQUENTIA + 0.5f);
-    gradus  = gradus ? gradus : I;
+    duratio  = statua->cycli[cyclus].duratio;
+    gradus   = (i32)(duratio * MOTUS_FREQUENTIA + 0.5f);
+    gradus   = gradus ? gradus : I;
     m = (StereometriaMatrix*)piscina_conari_allocare(piscina,
         (memoriae_index)statua->nodorum
             * magnitudo(StereometriaMatrix));

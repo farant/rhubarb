@@ -7,11 +7,11 @@
 
 #define GRADUS          (180.0f / STEREOMETRIA_PI)
 #define MINIMUM         0.00001f
-#define FLEXIO_CERTA    15.0f    /* infra: medium nusquam spectat */
-#define CONVERSIO       -0.80f   /* membrum fere sursum: polus incertus */
+#define FLEXIO_CERTA    15.0f    /* infra: polus nullus */
+#define CONVERSIO       -0.80f   /* fere sursum: polus incertus */
 #define TITULI          VI
 #define DIRECTIONES     XVI
-#define PLANTA          0.08f    /* pars altitudinis in cruribus sine pede */
+#define PLANTA          0.08f    /* pars altitudinis, pede absente */
 
 nomen structura {
     constans character* tituli[TITULI];   /* primus: domus */
@@ -315,9 +315,9 @@ nomen structura {
 interior vacuum
 _ponderare (
                  vacuum* datum,
-    StereometriaVector   a,
-    StereometriaVector   b,
-    StereometriaVector   c)
+     StereometriaVector  a,
+     StereometriaVector  b,
+     StereometriaVector  c)
 {
     Pondus* p = (Pondus*)datum;
        f64  area = 0.5 * (f64)stereometria_longitudo(stereometria_crux(
@@ -341,9 +341,9 @@ nomen structura {
 interior vacuum
 _extrema_augere (
                  vacuum* datum,
-    StereometriaVector   a,
-    StereometriaVector   b,
-    StereometriaVector   c)
+     StereometriaVector  a,
+     StereometriaVector  b,
+     StereometriaVector  c)
 {
                Extrema* e = (Extrema*)datum;
     StereometriaVector  p[III];
@@ -373,16 +373,16 @@ _extrema_augere (
     }
 }
 
-/* puncta extrema plantae: XVI directiones circum, humiles et altiores */
+/* puncta extrema plantae: XVI directiones, humiles et altiores */
 interior vacuum
 _plantam_legere (
     Sceletus* s,
          i32  latus)
 {
-    Extrema  e;
-        s32  planta = s->nodi[SCELETUS_PES + latus];
-        i32  k;
-        i32  n = ZEPHYRUM;
+    Extrema e;
+        s32 planta = s->nodi[SCELETUS_PES + latus];
+        i32 k;
+        i32 n = ZEPHYRUM;
 
     memset(&e, ZEPHYRUM, magnitudo(e));
     e.tectum = 1.0e9f;
@@ -448,9 +448,9 @@ nomen structura {
 interior vacuum
 _radio_ferire (
                  vacuum* datum,
-    StereometriaVector   a,
-    StereometriaVector   b,
-    StereometriaVector   c)
+     StereometriaVector  a,
+     StereometriaVector  b,
+     StereometriaVector  c)
 {
                 Radius* r = (Radius*)datum;
     StereometriaVector  u;
@@ -464,29 +464,29 @@ _radio_ferire (
 
     si (r->mensurat)
     {
-        f32 minimum  = a.y < b.y ? a.y : b.y;
-        f32 maximum  = a.y > b.y ? a.y : b.y;
+        f32 minimum = a.y < b.y ? a.y : b.y;
+        f32 maximum = a.y > b.y ? a.y : b.y;
 
-        minimum          = c.y < minimum ? c.y : minimum;
-        maximum          = c.y > maximum ? c.y : maximum;
-        r->t->imum       = minimum < r->t->imum ? minimum : r->t->imum;
+        minimum     = c.y < minimum ? c.y : minimum;
+        maximum     = c.y > maximum ? c.y : maximum;
+        r->t->imum  = minimum < r->t->imum ? minimum : r->t->imum;
         r->t->summum     = maximum > r->t->summum ? maximum
             : r->t->summum;
         r->t->adest      = VERUM;
         redde;
     }
-    u  = stereometria_subtrahere(b, a);
-    v  = stereometria_subtrahere(c, a);
-    h  = stereometria_crux(r->directio, v);
-    d  = stereometria_productum(u, h);
+    u = stereometria_subtrahere(b, a);
+    v = stereometria_subtrahere(c, a);
+    h = stereometria_crux(r->directio, v);
+    d = stereometria_productum(u, h);
     si (fabs((f64)d) < 1.0e-12)
     {
         redde;
     }
-    o  = stereometria_subtrahere(r->origo, a);
-    s  = stereometria_productum(o, h) / d;
-    q  = stereometria_crux(o, u);
-    t  = stereometria_productum(r->directio, q) / d;
+    o = stereometria_subtrahere(r->origo, a);
+    s = stereometria_productum(o, h) / d;
+    q = stereometria_crux(o, u);
+    t = stereometria_productum(r->directio, q) / d;
     si (s < 0.0f || t < 0.0f || s + t > 1.0f)
     {
         redde;
@@ -553,11 +553,11 @@ _tonnam_legere (
     r.mensurat = FALSUM;
     per (f = ZEPHYRUM; f < SCELETUS_FASCIAE; f++)
     {
-        per (k = ZEPHYRUM; k < SCELETUS_SECTORES; k++)
+        per (k = ZEPHYRUM; k < SCELETUS_CUNEI; k++)
         {
             /* 0.013: ne radius per ipsos vertices eat */
             f64 g = 2.0 * (f64)STEREOMETRIA_PI * ((f64)k + 0.013)
-                / (f64)SCELETUS_SECTORES;
+                / (f64)SCELETUS_CUNEI;
 
             r.origo = stereometria_vector(t->medium.x, t->imum
                 + (t->summum - t->imum) * ((f32)f + 0.5f)
@@ -587,8 +587,8 @@ sceletus_legere (
     {
         redde FALSUM;
     }
-    s->statua  = statua;
-    s->tituli  = tituli;
+    s->statua = statua;
+    s->tituli = tituli;
     s->quies   = (StereometriaMatrix*)piscina_conari_allocare(piscina,
         (memoriae_index)statua->nodorum
             * magnitudo(StereometriaMatrix));
@@ -695,9 +695,9 @@ _axes (
 {
     Axes a;
 
-    a.z  = _dirigere(&m[s->nodi[os]], s->frontes[os]);
-    a.y  = _dirigere(&m[s->nodi[os]], s->sursa[os]);
-    a.x  = stereometria_crux(a.y, a.z);
+    a.z = _dirigere(&m[s->nodi[os]], s->frontes[os]);
+    a.y = _dirigere(&m[s->nodi[os]], s->sursa[os]);
+    a.x = stereometria_crux(a.y, a.z);
     redde a;
 }
 
@@ -721,8 +721,8 @@ _polum_metiri (
     {
         redde FALSUM;
     }
-    nullus   = _conversum(pendens, membrum, nullus);
-    foras    = _conversum(pendens, membrum, foras);
+    nullus  = _conversum(pendens, membrum, nullus);
+    foras   = _conversum(pendens, membrum, foras);
     *gradus  = _arcus(stereometria_productum(spectat, foras),
         stereometria_productum(spectat, nullus));
     redde VERUM;
@@ -733,7 +733,7 @@ interior vacuum
 _medium_metiri (
          SceletusHabitus* h,
            constans Axes* parens,
-    StereometriaVector    nullus,
+      StereometriaVector  nullus,
                      i32  latus,
                      i32  a,
                      i32  b,
@@ -778,9 +778,9 @@ _crus_metiri (
                             i32  latus,
                 SceletusHabitus* h)
 {
-                   i32 crus      = (i32)SCELETUS_CRUS + latus;
-                   i32 tibia     = (i32)SCELETUS_TIBIA + latus;
-                   i32 pes       = (i32)SCELETUS_PES + latus;
+                   i32 crus   = (i32)SCELETUS_CRUS + latus;
+                   i32 tibia  = (i32)SCELETUS_TIBIA + latus;
+                   i32 pes    = (i32)SCELETUS_PES + latus;
     StereometriaVector d;
     StereometriaVector digiti;
                    f32 g;
@@ -818,9 +818,9 @@ _crus_metiri (
     {
         redde;
     }
-    digiti = _axes(s, m, pes).z;
-    g      = stereometria_productum(digiti, d);
-    g      = g > 1.0f ? 1.0f : g < -1.0f ? -1.0f : g;
+    digiti  = _axes(s, m, pes).z;
+    g       = stereometria_productum(digiti, d);
+    g       = g > 1.0f ? 1.0f : g < -1.0f ? -1.0f : g;
     _ponere(h, latus, SCELETUS_PES_INCLINATIO, (f32)asin((f64)g)
         * GRADUS);
     /* gyrus contra crus totum: genu flexum pedem non vertit, sed
@@ -882,9 +882,9 @@ sceletus_habitum_metiri (
     }
     per (l = ZEPHYRUM; l < SCELETUS_LATERA; l++)
     {
-        si (   s->nodi[SCELETUS_BRACCHIUM + l] >= ZEPHYRUM
+        si (   s->nodi[SCELETUS_BRACCHIUM + l]     >= ZEPHYRUM
             && s->nodi[SCELETUS_ANTEBRACCHIUM + l] >= ZEPHYRUM
-            && s->nodi[SCELETUS_MANUS + l] >= ZEPHYRUM)
+            && s->nodi[SCELETUS_MANUS + l]         >= ZEPHYRUM)
         {
             _medium_metiri(h, &corpus, stereometria_scalare(corpus.z,
                 -1.0f), l, (i32)SCELETUS_BRACCHIUM + l,
@@ -912,7 +912,7 @@ sceletus_habitum_metiri (
         {
             perge;
         }
-        v       = _ex_nodo(&matrices[k], s->media[k]);
+        v      = _ex_nodo(&matrices[k], s->media[k]);
         massa  += p;
         x      += p * (f64)v.x;
         y      += p * (f64)v.y;
@@ -941,14 +941,14 @@ sceletus_intra (
 {
     constans SceletusTonna* t = os == (i32)SCELETUS_CAPUT ? &s->caput
         : &s->corpus;
-                       s32  nodus = s->nodi[os == (i32)SCELETUS_CAPUT
+                       s32 nodus = s->nodi[os == (i32)SCELETUS_CAPUT
                            ? (i32)SCELETUS_CAPUT : (i32)SCELETUS_CORPUS];
-                       f32  r;
-                       f32  g;
-                       f32  d;
-                       f32  pars;
-                       i32  f;
-                       i32  k;
+                       f32 r;
+                       f32 g;
+                       f32 d;
+                       f32 pars;
+                       i32 f;
+                       i32 k;
 
     si (!t->adest || nodus < ZEPHYRUM)
     {
@@ -959,19 +959,19 @@ sceletus_intra (
     {
         redde -1.0f;
     }
-    p.x -= t->medium.x;
-    p.z -= t->medium.z;
+    p.x  -= t->medium.x;
+    p.z  -= t->medium.z;
     r    = (f32)sqrt((f64)(p.x * p.x + p.z * p.z));
     g    = (f32)(atan2((f64)p.x, (f64)p.z) / (2.0
         * (f64)STEREOMETRIA_PI));
-    g    = (g < 0.0f ? g + 1.0f : g) * (f32)SCELETUS_SECTORES;
-    k    = (i32)g % SCELETUS_SECTORES;
-    pars = g - (f32)(i32)g;
+    g     = (g < 0.0f ? g + 1.0f : g) * (f32)SCELETUS_CUNEI;
+    k     = (i32)g % SCELETUS_CUNEI;
+    pars  = g - (f32)(i32)g;
     f    = (i32)((p.y - t->imum) / (t->summum - t->imum)
         * (f32)SCELETUS_FASCIAE);
     f    = f >= SCELETUS_FASCIAE ? SCELETUS_FASCIAE - I : f;
     d    = t->radii[f][k] * (1.0f - pars) + t->radii[f][(k + I)
-        % SCELETUS_SECTORES] * pars - r;
+        % SCELETUS_CUNEI] * pars - r;
     /* prope summum aut imum exitus brevior est */
     d    = d > p.y - t->imum ? p.y - t->imum : d;
     redde d > t->summum - p.y ? t->summum - p.y : d;
@@ -1021,7 +1021,7 @@ sceletus_iuncturam_dare (
     {
         *ab = s->nodi[SCELETUS_CORPUS];
     }
-    si (*ad < ZEPHYRUM && (   (   q >= (i32)SCELETUS_ANTEBRACCHIUM
+    si (   *ad < ZEPHYRUM && (   (   q >= (i32)SCELETUS_ANTEBRACCHIUM
         && q < (i32)SCELETUS_MANUS) || (   q >= (i32)SCELETUS_TIBIA
             && q < (i32)SCELETUS_PES)))
     {
@@ -1033,9 +1033,9 @@ sceletus_iuncturam_dare (
 vacuum
 sceletus_partem_movere (
         constans Statua* statua,
-    StereometriaMatrix*  matrices,
-                   s32   nodus,
-    StereometriaMatrix   m)
+     StereometriaMatrix* matrices,
+                    s32  nodus,
+     StereometriaMatrix  m)
 {
     i32 k;
 

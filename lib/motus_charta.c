@@ -10,12 +10,12 @@
 #define PLENUM        32767.0f
 #define ABEST         (-32767 - I)
 #define NUMERI        XII        /* per nodum: axes III, locus */
-#define DENSUS        2.0f       /* motus longior: quadrum alterum quodque */
+#define DENSUS        2.0f       /* longior: quadrum alterum */
 
 interior vacuum
 _textus (
             MotusCharta* c,
-    constans character*  t)
+     constans character* t)
 {
     c->fracta = !chorda_aedificator_appendere_literis(c->a, t)
         || c->fracta;
@@ -47,7 +47,7 @@ _octeti (
 interior vacuum
 _literae (
             MotusCharta* c,
-    constans character*  t)
+     constans character* t)
 {
     _textus(c, "\"");
     c->fracta = !chorda_aedificator_appendere_literis_evasus_json(c->a,
@@ -66,11 +66,11 @@ _quantum (
     redde (s16)(q < 0.0f ? q - 0.5f : q + 0.5f);
 }
 
-/* reticula: triangula sine indicibus, ut pagina ea sine labore pingat */
+/* reticula: triangula sine indicibus, facilia paginae */
 interior vacuum
 _partem_scribere (
               MotusCharta* c,
-    constans StatuaPars*   pars,
+      constans StatuaPars* pars,
                       i32  nodus,
                       b32  prima)
 {
@@ -225,19 +225,19 @@ _sceletum_scribere (
     prima = VERUM;
     per (k = ZEPHYRUM; k < SCELETUS_LATERA; k++)
     {
-        s32 n = s->nodi[SCELETUS_PES + k];
-        StereometriaVector f;
-        constans f32* q;
-        f32 l;
+                       s32  n = s->nodi[SCELETUS_PES + k];
+        StereometriaVector  f;
+              constans f32* q;
+                       f32  l;
 
         si (n < ZEPHYRUM)
         {
             perge;
         }
-        q  = s->quies[n].e;
-        f  = s->frontes[SCELETUS_PES + k];
-        l  = q[ZEPHYRUM] * q[ZEPHYRUM] + q[I] * q[I] + q[II] * q[II];
-        l  = l > 0.0f ? 0.1f * s->altitudo / l : 0.0f;
+        q = s->quies[n].e;
+        f = s->frontes[SCELETUS_PES + k];
+        l = q[ZEPHYRUM] * q[ZEPHYRUM] + q[I] * q[I] + q[II] * q[II];
+        l = l > 0.0f ? 0.1f * s->altitudo / l : 0.0f;
         snprintf(t, magnitudo(t), "%s[%d,%u,%.6g,%.6g,%.6g]", prima
             ? "" : ",", c->index[n], k, (f64)(f.x * l), (f64)(f.y * l),
             (f64)(f.z * l));
@@ -331,16 +331,16 @@ motus_chartae_addere (
     constans Sceletus* s = c->sceletus;
                   i32  gradus = acta->intervallum * (f32)(acta->quadra
                       - I) > DENSUS ? II : I;
-                  i32  quadra = (acta->quadra - I) / gradus + I;
-       memoriae_index  per_quadrum = (memoriae_index)c->nodorum
+                  i32 quadra = (acta->quadra - I) / gradus + I;
+       memoriae_index per_quadrum = (memoriae_index)c->nodorum
            * NUMERI;
               Piscina* p = piscina_generare_dynamicum("charta_motus",
                   (memoriae_index)quadra * (per_quadrum + C) * II + M);
                   s16* matrices;
                   s16* mensurae;
                   s16* pondera;
-                  f32  rotationes = 0.0f;
-                  f32  loci = s->altitudo;
+                  f32  rotationes  = 0.0f;
+                  f32  loci        = s->altitudo;
             character  t[CCCLXXXIV];
                   i32  q;
                   i32  n;
@@ -391,8 +391,8 @@ motus_chartae_addere (
         constans StereometriaMatrix* m = motus_acta_quadrum(acta, q
             * gradus);
         constans SceletusHabitus* h = &acta->habitus[q * gradus];
-        constans MotusTactus* tactus = &acta->tactus[q * gradus];
-        s16* w = pondera + (memoriae_index)q * IX;
+            constans MotusTactus* tactus = &acta->tactus[q * gradus];
+                             s16* w = pondera + (memoriae_index)q * IX;
 
         per (n = ZEPHYRUM; n < s->statua->nodorum; n++)
         {

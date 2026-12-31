@@ -7,6 +7,7 @@
 #include "heros_vulpes.h"
 #include "sceletus.h"
 #include <math.h>
+#include <stdio.h>
 #include <string.h>
 
 hic_manens           Piscina* piscina_suitae;
@@ -80,6 +81,12 @@ _sana (vacuum)
 
             si (h.valet[l][k])
             {
+                si (   h.mensurae[l][k] < f->minimum - 0.5f
+                    || h.mensurae[l][k] > f->maximum + 0.5f)
+                {
+                    imprimere("  %s, latus %d: %.1f\n", f->titulus,
+                        (integer)l, (f64)h.mensurae[l][k]);
+                }
                 CREDO_VERUM(h.mensurae[l][k] >= f->minimum - 0.5f);
                 CREDO_VERUM(h.mensurae[l][k] <= f->maximum + 0.5f);
             }
@@ -128,7 +135,8 @@ _sectio_bracchium (
     _sana();
     CREDO_GRADUS("meta in ipso umero: cubitus non frangitur");
     _parare();
-    m = stereometria_addere(u, stereometria_vector(0.0f, -0.02f, 0.01f));
+    m = stereometria_addere(u, stereometria_vector(0.0f, -0.02f,
+        0.01f));
     CREDO_FALSUM(artus_bracchium_tendere(&sceletus, matrices, ZEPHYRUM,
         m, 1.0f));
     _sana();
@@ -154,11 +162,11 @@ interior vacuum
 _sectio_crura (
     CredoContextus* ctx)
 {
-      SceletusHabitus h;
+       SceletusHabitus h;
     StereometriaVector m;
-                  f32 altitudines[II];
-                  f32 quies;
-                  i32 k;
+                   f32 altitudines[II];
+                   f32 quies;
+                   i32 k;
 
     (vacuum)ctx;
     CREDO_GRADUS("pes elatus: talus attingit, planta aequa");

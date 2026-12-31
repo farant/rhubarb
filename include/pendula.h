@@ -44,15 +44,15 @@ nomen structura {
      constans Statua* statua;
        PendulumRatio  rationes[PENDULA_MAXIMA];  /* parentes ante
                                                   * liberos */
-                 i32  numerus;
-  StereometriaVector  frontes[PENDULA_MAXIMA];  /* +z in spatio nodi */
-  StereometriaVector  pendentes[PENDULA_MAXIMA]; /* brachium quietis in
+                 i32 numerus;
+  StereometriaVector frontes[PENDULA_MAXIMA];  /* +z in spatio nodi */
+  StereometriaVector pendentes[PENDULA_MAXIMA]; /* brachium quietis in
                                                   * spatio figurae */
     /* status, in mundo */
-  StereometriaVector  loci[PENDULA_MAXIMA];
-  StereometriaVector  velocitates[PENDULA_MAXIMA];
-  StereometriaVector  metae[PENDULA_MAXIMA];    /* quadri prioris */
-                 b32  incepta;
+  StereometriaVector loci[PENDULA_MAXIMA];
+  StereometriaVector velocitates[PENDULA_MAXIMA];
+  StereometriaVector metae[PENDULA_MAXIMA];    /* quadri prioris */
+                 b32 incepta;
 } Pendula;
 
 /* partes laxae ex titulis: cauda, auris, sarcina, saccus, patina,
@@ -73,9 +73,9 @@ pendula_initiare (
                        i32  numerus,
                    Piscina* piscina);
 
-/* @matrices: statua->nodorum, mutantur. @locatio: figura -> mundus, ut
- * itus figurae ipse partes trahat; NIHIL: matrices iam in mundo. @ventus:
- * vis in mundo, unitates per secundam^2 */
+/* @matrices: mutantur. @locatio: figura -> mundus, ut
+ * itus figurae ipse partes trahat; NIHIL: matrices iam in mundo. @ventus
+ * vis in mundo: unitates per secundam^2 */
 vacuum
 pendula_agere (
                         Pendula* p,

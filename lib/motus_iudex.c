@@ -35,7 +35,7 @@ _seriem_incipere (
     j->apertum = -I;
 }
 
-/* quadrum @k vitium habet; quadrum sequens sine hoc: _seriem_claudere */
+/* quadrum @k vitium habet; sequens sine hoc: _seriem_claudere */
 interior vacuum
 _notare (
     Iudicium* j,
@@ -146,9 +146,9 @@ _ossa_iudicare (
     {
         per (l = ZEPHYRUM; l < SCELETUS_LATERA; l++)
         {
-             i32 a = PARIA[p][ZEPHYRUM] + l;
-             i32 b = PARIA[p][I] + l;
-             f32 r;
+                     i32  a = PARIA[p][ZEPHYRUM] + l;
+                     i32  b = PARIA[p][I] + l;
+                     f32  r;
             constans f32* x;
             constans f32* y;
 
@@ -247,9 +247,9 @@ _membrum_intra (
     b32 cubitus = s->nodi[SCELETUS_ANTEBRACCHIUM + l] >= ZEPHYRUM;
     StereometriaVector a = h->loci[(cubitus
         ? (i32)SCELETUS_ANTEBRACCHIUM : (i32)SCELETUS_BRACCHIUM) + l];
-    StereometriaVector b = h->loci[(i32)SCELETUS_MANUS + l];
-    f32 summum = -1.0e9f;
-    f32 pars;
+    StereometriaVector b       = h->loci[(i32)SCELETUS_MANUS + l];
+                   f32 summum  = -1.0e9f;
+                   f32 pars;
 
     per (pars = cubitus ? 0.5f : 0.7f; pars < 1.2f; pars += 0.25f)
     {
@@ -262,7 +262,7 @@ _membrum_intra (
 }
 
 interior vacuum
-_perforationes_iudicare (
+_penetrationes_iudicare (
     Iudicium* j)
 {
     constans Sceletus* s = j->acta->sceletus;
@@ -315,7 +315,8 @@ _velocitas (
                   i32  k)
 {
     redde _centesima(j, stereometria_longitudo(stereometria_subtrahere(
-        j->acta->habitus[k + I].loci[os], j->acta->habitus[k].loci[os])))
+        j->acta->habitus[k + I].loci[os],
+        j->acta->habitus[k].loci[os])))
         / j->acta->intervallum;
 }
 
@@ -360,9 +361,9 @@ interior vacuum
 _hiatum_iudicare (
     Iudicium* j)
 {
-    constans MotusActa* a = j->acta;
-                   f32  summum = 0.0f;
-                   i32  pars = ZEPHYRUM;
+    constans MotusActa* a       = j->acta;
+                   f32  summum  = 0.0f;
+                   i32  pars    = ZEPHYRUM;
                    i32  os;
 
     si (!(a->natura & MOTUS_CIRCULUS) || a->quadra < II)
@@ -406,7 +407,7 @@ motus_iudicare (
     _fines_iudicare(&j);
     _ossa_iudicare(&j);
     _pedes_iudicare(&j);
-    _perforationes_iudicare(&j);
+    _penetrationes_iudicare(&j);
     _saltus_iudicare(&j);
     _hiatum_iudicare(&j);
     redde j.numerus;

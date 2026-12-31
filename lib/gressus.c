@@ -89,15 +89,15 @@ _stans (
     Pes p;
     f32 via = g->celeritas * g->onus * g->duratio;
     /* cursor totam plantam ponit */
-    f32 ictus  = CALX_GRADUS * (1.0f - 0.7f * g->cursus);
-    f32 calx   = ictus * (1.0f - _lenis(u / 0.2f));
-    f32 digiti = DIGITI_GRADUS * _lenis((u - 0.55f) / 0.45f);
+    f32 ictus   = CALX_GRADUS * (1.0f - 0.7f * g->cursus);
+    f32 calx    = ictus * (1.0f - _lenis(u / 0.2f));
+    f32 digiti  = DIGITI_GRADUS * _lenis((u - 0.55f) / 0.45f);
 
     p.gradus  = u < 0.4f ? calx : digiti;
     p.talus   = _talus_circa(g->tali[l], p.gradus < 0.0f
         ? g->calces[l] : g->digiti[l], p.gradus);
-    p.talus.z += via * (0.5f - u);
-    p.stat    = VERUM;
+    p.talus.z  += via * (0.5f - u);
+    p.stat     = VERUM;
     redde p;
 }
 
@@ -135,17 +135,18 @@ _pes (
     {
         redde _stans(g, l, phasis / g->onus);
     }
-    u = (phasis - g->onus) / (1.0f - g->onus);
-    a = _stans(g, l, 1.0f);
-    b = _stans(g, l, 0.0f);
-    v = -g->celeritas * g->duratio * (1.0f - g->onus);
-    p.stat     = FALSUM;
+    u       = (phasis - g->onus) / (1.0f - g->onus);
+    a       = _stans(g, l, 1.0f);
+    b       = _stans(g, l, 0.0f);
+    v       = -g->celeritas * g->duratio * (1.0f - g->onus);
+    p.stat  = FALSUM;
     p.gradus   = u < 0.5f ? _miscere(a.gradus, _miscere(8.0f, 35.0f,
         g->cursus), _lenis(u * 2.0f)) : _miscere(_miscere(8.0f, 35.0f,
             g->cursus), b.gradus, _lenis(u * 2.0f - 1.0f));
     p.talus.x  = g->tali[l].x;
     /* initium celerius quam solum: pes a tergo trahitur */
-    p.talus.z  = _hermite(a.talus.z, v * _miscere(0.6f, 1.0f, g->cursus),
+    p.talus.z  = _hermite(a.talus.z, v * _miscere(0.6f, 1.0f,
+        g->cursus),
         b.talus.z, v * _miscere(0.6f, 1.0f, g->cursus), u);
     /* altitudo ex imo plantae: solum numquam secatur */
     altum = g->mos.altitudo * g->crus * _miscere(0.045f, 0.22f,
@@ -157,10 +158,10 @@ _pes (
         altum *= _miscere(sinus * sinus, sinus, g->cursus);
     }
     {
-        f32 calx = _talus_circa(g->tali[l], g->calces[l], p.gradus).y;
-        f32 dig  = _talus_circa(g->tali[l], g->digiti[l], p.gradus).y;
+        f32 calx  = _talus_circa(g->tali[l], g->calces[l], p.gradus).y;
+        f32 digitus   = _talus_circa(g->tali[l], g->digiti[l], p.gradus).y;
 
-        p.talus.y = altum + (calx > dig ? calx : dig);
+        p.talus.y = altum + (calx > digitus ? calx : digitus);
     }
     redde p;
 }
@@ -195,7 +196,7 @@ gressum_parare (
                     f32  celeritas,
     constans GressusMos* mos)
 {
-    f32 froude;
+    f32 impetus;
     i32 l;
     i32 k;
 
@@ -231,7 +232,8 @@ gressum_parare (
         g->digiti[l]  = g->calces[l];
         per (k = I; k < s->solearum[l]; k++)
         {
-            StereometriaVector p = sceletus_soleam_locare(s, s->quies, l,
+            StereometriaVector p = sceletus_soleam_locare(s, s->quies,
+                l,
                 k);
 
             g->calces[l] = p.z < g->calces[l].z ? p : g->calces[l];
@@ -240,8 +242,8 @@ gressum_parare (
         /* planta plana putatur, in solo */
         g->tali[l].y    -= g->calces[l].y < g->digiti[l].y
             ? g->calces[l].y : g->digiti[l].y;
-        g->calces[l].y   = 0.0f;
-        g->digiti[l].y   = 0.0f;
+        g->calces[l].y = 0.0f;
+        g->digiti[l].y = 0.0f;
         /* ultimi digiti molliter flectuntur: cardo paulo retro */
         g->digiti[l].z  -= 0.15f * (g->digiti[l].z - g->calces[l].z);
         g->crus += 0.5f * (stereometria_longitudo(
@@ -253,15 +255,15 @@ gressum_parare (
                                 &s->quies[s->nodi[SCELETUS_PES
                                     + l]]))));
     }
-    froude        = celeritas * celeritas / (GRAVITAS * g->crus);
+    impetus        = celeritas * celeritas / (GRAVITAS * g->crus);
     g->celeritas  = celeritas;
-    g->cursus     = _lenis((froude - 0.6f * FROUDE_CURSUS) / (1.4f
+    g->cursus     = _lenis((impetus - 0.6f * FROUDE_CURSUS) / (1.4f
         * FROUDE_CURSUS));
     /* Alexander: passus duo / crus = 2.3 Fr^0.3 */
     g->duratio = g->mos.passus * 2.3f * g->crus * (f32)exp(0.3 * log(
-        (f64)froude)) / celeritas;
+        (f64)impetus)) / celeritas;
     g->onus = _miscere(0.62f, 0.36f, g->cursus);
-    /* crus stans non ultra vires extenditur: cursor velox diutius volat */
+    /* crus stans non ultra vires extenditur: velox diutius volat */
     si (celeritas * g->duratio * g->onus > VIA_ONERIS * g->crus)
     {
         g->onus = VIA_ONERIS * g->crus / (celeritas * g->duratio);
@@ -300,28 +302,29 @@ gressum_ponere (
     constans Sceletus* s = g->sceletus;
                   f32  sinus = (f32)sin((f64)(2.0f * STEREOMETRIA_PI
                       * (phasis - g->onus * 0.5f)));
-                  f32  onus = _latus_onerum(g, phasis);
-                  f32  inclinatio = g->mos.inclinatio * _miscere(3.0f,
+                  f32 onus = _latus_onerum(g, phasis);
+                  f32 inclinatio = g->mos.inclinatio * _miscere(3.0f,
                       13.0f, g->cursus);
-                  f32  gyrus = g->mos.bracchia * _miscere(6.0f, 10.0f,
+                  f32 gyrus = g->mos.bracchia * _miscere(6.0f, 10.0f,
                       g->cursus) * -sinus;
-                  f32  bracchium = g->mos.bracchia * _miscere(20.0f,
+                  f32 bracchium = g->mos.bracchia * _miscere(20.0f,
                       42.0f, g->cursus);
-                  f32  y = _undulatio(g, phasis) - g->demissio;
-                  f32  x = g->mos.nutatio * g->crus * _miscere(0.03f,
+                  f32 y = _undulatio(g, phasis) - g->demissio;
+                  f32 x = g->mos.nutatio * g->crus * _miscere(0.03f,
                       0.01f, g->cursus) * onus;
-                  i32  l;
-                  i32  k;
+                  i32 l;
+                  i32 k;
 
     per (k = ZEPHYRUM; k < s->statua->nodorum; k++)
     {
-        matrices[k].e[XII]  += x;
-        matrices[k].e[XIII] += y;
+        matrices[k].e[XII]   += x;
+        matrices[k].e[XIII]  += y;
     }
     /* corpus: ante inclinatur, umeri contra crura vertuntur */
     artus_os_vertere(s, matrices, SCELETUS_CORPUS,
         stereometria_quaternio_multiplicare(
-            stereometria_quaternio_ex_axe(stereometria_vector(0.0f, 1.0f,
+            stereometria_quaternio_ex_axe(stereometria_vector(0.0f,
+            1.0f,
                 0.0f), gyrus * GRADUS), _circa_x(inclinatio)));
     si (s->nodi[SCELETUS_CAPUT] >= ZEPHYRUM)
     {
@@ -333,8 +336,8 @@ gressum_ponere (
     }
     per (l = ZEPHYRUM; l < SCELETUS_LATERA; l++)
     {
-        i32 os = (i32)SCELETUS_BRACCHIUM + l;
-        f32 q  = l ? -sinus : sinus;
+        i32 os  = (i32)SCELETUS_BRACCHIUM + l;
+        f32 q   = l ? -sinus : sinus;
         Pes p;
 
         si (s->nodi[os] >= ZEPHYRUM)

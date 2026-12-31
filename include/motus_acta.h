@@ -11,9 +11,9 @@
  * discedit. Sic nemo dicere debet quam cito figura ambulet.
  *
  * USUS:
- *   motus_acta_ex_cyclo(&a, &sceletus, cyclus, titulus, natura, piscina)
+ *   motus_acta_ex_cyclo(&a, &sceletus, cyclus, titulus, natura, p)
  * aut quadratim:
- *   motus_acta_parare(&a, &sceletus, "climb", natura, 1/60, CCC, piscina);
+ *   motus_acta_parare(&a, &sceletus, "climb", natura, 1/60, CCC, p);
  *   motus_acta_addere(&a, matrices);    quoque quadro
  *   motus_acta_finire(&a, piscina);
  */
@@ -57,7 +57,7 @@ nomen structura {
             StereometriaMatrix* matrices;       /* quadra * nodorum */
                SceletusHabitus* habitus;        /* quadra */
                    MotusTactus* tactus;         /* quadra */
-            StereometriaVector  solum;          /* velocitas soli; y 0 */
+            StereometriaVector  solum;          /* soli; y 0 */
 } MotusActa;
 
 /* natura ex titulo: "walk" circulus in terra, "climb" circulus sine

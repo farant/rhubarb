@@ -22,8 +22,8 @@ _figura (
          Statua* v = heros_vulpes(piscina_suitae);
          chorda* t = (chorda*)piscina_allocare(piscina_suitae,
              (memoriae_index)HEROIS_ARTICULI * magnitudo(chorda));
-            f32  crus;
-            i32  k;
+            f32 crus;
+            i32 k;
 
     CREDO_NON_NIHIL(v);
     per (k = ZEPHYRUM; k < (i32)HEROIS_ARTICULI; k++)
@@ -59,11 +59,11 @@ _iudicare (
     constans Sceletus* s,
                   f32  celeritas)
 {
-               Gressus g;
-             MotusActa a;
-           MotusVitium vitia[LXIV];
-             character alveus[CCLVI];
-    StereometriaMatrix m[HEROIS_ARTICULI];
+               Gressus  g;
+             MotusActa  a;
+           MotusVitium  vitia[LXIV];
+             character  alveus[CCLVI];
+    StereometriaMatrix  m[HEROIS_ARTICULI];
                Piscina* p = piscina_generare_dynamicum("gressus", I
                    << XX);
                    i32 n;

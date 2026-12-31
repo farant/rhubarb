@@ -1,7 +1,7 @@
 /* tools/motus_inspector.c - MOTUS INSPICERE: quid in motibus figurae
  * fractum sit, et charta in qua homo eos ab omni latere spectat
  *
- * Usus: vide _usus. Exitus: 0 sine vitiis | 1 vitia | 2 usus, plagula */
+ * Usus: vide _usus. Exitus: 0 sine vitiis | 1 vitia, 2 usus */
 
 #include "latina.h"
 #include "chorda.h"
@@ -39,7 +39,7 @@ nomen structura {
 interior integer
 _usus (vacuum)
 {
-             i32  k;
+                   i32  k;
     constans character* t;
 
     fprintf(stderr,
@@ -48,12 +48,12 @@ _usus (vacuum)
         "                                 [-tabula OUT.png]\n"
         "Checks every animation of a two-legged figure.\n"
         "  -cyclus NAME  only animations whose name contains NAME\n"
-        "  -gressus V    instead: the walk or run that gressus.h makes at\n"
+        "  -gressus V    instead: the walk or run of gressus.h at\n"
         "                V units per second\n"
         "  -tsv          figure, animation, kind, part, value\n"
         "  -charta OUT   one HTML page to watch the figure from all"
         " sides\n"
-        "  -tabula OUT   PNG, two rows per animation (left side, front),\n"
+        "  -tabula OUT   PNG, two rows per animation: side, front,\n"
         "                time runs to the right; red frame: a finding\n"
         "  -quadra       feet and legs at every frame, as text\n"
         "figures:");
@@ -85,22 +85,22 @@ _optiones_legere (
             o->quadratim = VERUM;
         }
         alioquin si (   strcmp(argv[k], "-cyclus") == ZEPHYRUM && k + I
-            < argc)
+                     < argc)
         {
             o->cyclus = argv[++k];
         }
         alioquin si (   strcmp(argv[k], "-gressus") == ZEPHYRUM && k
-            + I < argc)
+                     + I < argc)
         {
             o->gressus = (f32)atof(argv[++k]);
         }
         alioquin si (   strcmp(argv[k], "-tabula") == ZEPHYRUM && k + I
-            < argc)
+                     < argc)
         {
             o->tabula = argv[++k];
         }
         alioquin si (   strcmp(argv[k], "-charta") == ZEPHYRUM && k + I
-            < argc)
+                     < argc)
         {
             o->charta = argv[++k];
         }
@@ -133,7 +133,7 @@ _figuram_legere (
         }
     }
     {
-              chorda octeti = filum_legere_totum(titulus, piscina);
+               chorda octeti = filum_legere_totum(titulus, piscina);
         StatuaFructus f;
 
         si (octeti.mensura == ZEPHYRUM)
@@ -164,7 +164,7 @@ _quadra_scribere (
     i32 k;
     i32 l;
 
-    printf("  time | left foot: height slide  speed x,z | knee | right foot\n");
+    printf("  time | left: height slide  speed x,z | knee | right\n");
     per (k = ZEPHYRUM; k < a->quadra; k++)
     {
         printf("  %.3f", (f64)(a->intervallum * (f32)k));
@@ -189,8 +189,8 @@ _gressum_scribere (
                  f32  celeritas,
              Piscina* piscina)
 {
-    Gressus g;
-    Pendula laxa;
+               Gressus  g;
+               Pendula  laxa;
     StereometriaMatrix* m = (StereometriaMatrix*)piscina_allocare(
         piscina, (memoriae_index)s->statua->nodorum
             * magnitudo(StereometriaMatrix));
@@ -254,15 +254,15 @@ principale (
       integer   argc,
     character** argv)
 {
-       Optiones o;
-       Piscina* piscina;
-    MotusFigura figura;
-       Sceletus sceletus;
-    MotusCharta charta;
-          Imago tabula;
-            i32 tabulae = ZEPHYRUM;
-            i32 summa = ZEPHYRUM;
-            i32 c;
+       Optiones  o;
+        Piscina* piscina;
+    MotusFigura  figura;
+       Sceletus  sceletus;
+    MotusCharta  charta;
+          Imago  tabula;
+            i32  tabulae  = ZEPHYRUM;
+            i32  summa    = ZEPHYRUM;
+            i32  c;
 
     si (!_optiones_legere(&o, argc, argv))
     {
@@ -290,7 +290,7 @@ principale (
             (memoriae_index)tabula.latitudo * TABULAE_MOTUS
                 * MOTUS_TABULAE_ORDINES * MOTUS_TABULAE_ALTITUDO * IV);
     }
-    si (o.charta && !motus_chartam_incipere(&charta, &sceletus,
+    si (   o.charta && !motus_chartam_incipere(&charta, &sceletus,
         o.figura, piscina))
     {
         fprintf(stderr, "motus_inspector: out of memory\n");
@@ -330,7 +330,7 @@ principale (
             perge;
         }
         opus = piscina_generare_dynamicum("motus", M * M);
-        si (!opus || !(o.gressus > 0.0f ? _gressum_scribere(&acta,
+        si (   !opus || !(o.gressus > 0.0f ? _gressum_scribere(&acta,
             &sceletus, o.gressus, opus) : motus_acta_ex_cyclo(&acta,
             &sceletus, (s32)c, titulus, motus_naturam_coniicere(
             figura.statua->cycli[c].titulus), opus)))
@@ -340,7 +340,7 @@ principale (
             redde II;
         }
         n      = motus_iudicare(&acta, vitia, VITIA_MAXIMA);
-        summa += n;
+        summa  += n;
         si (!o.tabellae)
         {
             printf("%-22s %5.2f s  ground %5.2f  %s\n", titulus,
@@ -377,7 +377,7 @@ principale (
         }
         piscina_destruere(opus);
     }
-    si (o.tabula && (tabulae == ZEPHYRUM || !imago_png_scribere(
+    si (   o.tabula && (tabulae == ZEPHYRUM || !imago_png_scribere(
         &tabula, o.tabula, piscina).successus))
     {
         fprintf(stderr, "motus_inspector: cannot write %s\n", o.tabula);
@@ -393,7 +393,7 @@ principale (
         chorda pagina = motus_chartam_finire(&charta,
             filum_legere_totum(EXEMPLAR, piscina));
 
-        si (pagina.mensura == ZEPHYRUM || !filum_scribere(o.charta,
+        si (   pagina.mensura == ZEPHYRUM || !filum_scribere(o.charta,
             pagina))
         {
             fprintf(stderr, "motus_inspector: cannot write %s (template"

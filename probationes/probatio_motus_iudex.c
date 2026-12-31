@@ -53,10 +53,10 @@ _movere (
                    i32 os,
     StereometriaMatrix m)
 {
-    constans Statua* s = sceletus.statua;
+       constans Statua* s = sceletus.statua;
     StereometriaMatrix* q = acta.matrices + (memoriae_index)k
         * s->nodorum;
-                   i32  n;
+                   i32 n;
 
     per (n = ZEPHYRUM; n < s->nodorum; n++)
     {

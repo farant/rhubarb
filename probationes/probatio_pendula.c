@@ -18,7 +18,7 @@ hic_manens StereometriaMatrix matrices[HEROIS_ARTICULI];
 interior vacuum
 _parare (vacuum)
 {
-     i32 k;
+       i32  k;
     Statua* s;
     chorda* t;
 
@@ -53,7 +53,8 @@ _agere (
     StereometriaVector p = sceletus.media[nodus];
 
     memcpy(matrices, sceletus.quies, magnitudo(matrices));
-    pendula_agere(&pendula, matrices, &l, stereometria_vector(0.0f, 0.0f,
+    pendula_agere(&pendula, matrices, &l, stereometria_vector(0.0f,
+        0.0f,
         0.0f), dt);
     redde stereometria_longitudo(stereometria_subtrahere(
         stereometria_punctum_transformare(matrices[nodus], p, NIHIL),
@@ -120,8 +121,8 @@ interior vacuum
 _sectio_tempus (
     CredoContextus* ctx)
 {
-    f32 celeriter = 0.0f;
-    f32 tarde = 0.0f;
+    f32 celeriter  = 0.0f;
+    f32 tarde      = 0.0f;
     i32 k;
 
     (vacuum)ctx;

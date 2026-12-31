@@ -49,7 +49,8 @@ _mos (
     {
         memoriae_index l = strlen(MORES[k].titulus);
 
-        si ((memoriae_index)titulus.mensura >= l && memcmp(titulus.datum,
+        si (   (memoriae_index)titulus.mensura >= l
+            && memcmp(titulus.datum,
             MORES[k].titulus, l) == ZEPHYRUM)
         {
             redde &MORES[k];
@@ -89,10 +90,10 @@ _brachium (
     constans StereometriaMatrix* e = &s->quies[nodus];
              StereometriaVector  g = stereometria_vector(0.0f, 0.0f,
                  0.0f);
-             StereometriaVector  axes[III];
-                            f32  pondus = 0.0f;
-                            f32  l[III];
-                            i32  k;
+             StereometriaVector axes[III];
+                            f32 pondus = 0.0f;
+                            f32 l[III];
+                            i32 k;
 
     per (k = ZEPHYRUM; k < s->statua->nodorum; k++)
     {
@@ -125,7 +126,8 @@ _brachium (
         }
     }
     *exitus = stereometria_vector(stereometria_productum(g,
-        axes[ZEPHYRUM]) / l[ZEPHYRUM], stereometria_productum(g, axes[I])
+        axes[ZEPHYRUM]) / l[ZEPHYRUM], stereometria_productum(g,
+        axes[I])
             / l[I], stereometria_productum(g, axes[II]) / l[II]);
     redde VERUM;
 }
@@ -185,9 +187,9 @@ pendula_ex_sceleto (
 
     per (k = ZEPHYRUM; k < s->nodorum && n < PENDULA_MAXIMA; k++)
     {
-                       i32  nodus = s->ordo[k];
-      constans PendulumMos* mos = _mos(sceletus->tituli[nodus]);
-                       s32  q = s->nodi[nodus].parens;
+                       i32  nodus  = s->ordo[k];
+      constans PendulumMos* mos    = _mos(sceletus->tituli[nodus]);
+                       s32  q      = s->nodi[nodus].parens;
 
         si (!mos)
         {
@@ -198,7 +200,7 @@ pendula_ex_sceleto (
         {
             q = s->nodi[q].parens;
         }
-        si (q >= ZEPHYRUM || !_brachium(sceletus, (s32)nodus,
+        si (   q >= ZEPHYRUM || !_brachium(sceletus, (s32)nodus,
             &r[n].brachium))
         {
             perge;
@@ -247,7 +249,8 @@ _partem_vertere (
 {
     StereometriaVector c = _cardo(&matrices[nodus]);
     StereometriaMatrix r = stereometria_ex_trs(stereometria_subtrahere(
-        c, stereometria_quaternio_vertere(q, c)), q, stereometria_vector(
+        c, stereometria_quaternio_vertere(q, c)), q,
+        stereometria_vector(
             1.0f, 1.0f, 1.0f));
 
     sceletus_partem_movere(p->statua, matrices, nodus, r);
@@ -297,14 +300,14 @@ pendula_agere (
         constans PendulumRatio* r = &p->rationes[k];
             StereometriaMatrix  m = locatio ? stereometria_multiplicare(
                 *locatio, matrices[r->nodus]) : matrices[r->nodus];
-            StereometriaVector  cardo = _cardo(&m);
-            StereometriaVector  brachium =
+            StereometriaVector cardo = _cardo(&m);
+            StereometriaVector brachium =
                 stereometria_directionem_transformare(m, r->brachium);
-                           f32  l = stereometria_longitudo(brachium);
-            StereometriaVector  meta;
-            StereometriaVector  a;
-            StereometriaVector  b;
-                           i32  j;
+                           f32 l = stereometria_longitudo(brachium);
+            StereometriaVector meta;
+            StereometriaVector a;
+            StereometriaVector b;
+                           i32 j;
 
         si (l <= 0.0f)
         {
@@ -312,7 +315,8 @@ pendula_agere (
         }
         meta = stereometria_normalizare(stereometria_miscere(brachium,
             stereometria_scalare(_pendens(p, k, &m), l), r->gravitas));
-        meta = stereometria_addere(cardo, stereometria_scalare(meta, l));
+        meta = stereometria_addere(cardo, stereometria_scalare(meta,
+            l));
         si (!p->incepta)
         {
             p->loci[k]         = meta;
@@ -336,7 +340,7 @@ pendula_agere (
         }
         p->metae[k]  = meta;
         a            = stereometria_normalizare(brachium);
-        b = stereometria_subtrahere(p->loci[k], cardo);
+        b            = stereometria_subtrahere(p->loci[k], cardo);
         si (stereometria_longitudo(b) < 0.05f * l)
         {
             perge;
@@ -344,7 +348,7 @@ pendula_agere (
         b = stereometria_normalizare(b);
         si (locatio)
         {
-            /* in spatium figurae: transposita, longitudo nihil refert */
+            /* transposita: longitudo non refert */
             constans f32* e = locatio->e;
 
             a = stereometria_normalizare(stereometria_vector(a.x

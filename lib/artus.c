@@ -6,8 +6,8 @@
 
 #define GRADUS          (STEREOMETRIA_PI / 180.0f)
 #define MINIMUM         0.00001f
-#define FLEXIO_CERTA    0.05f    /* pars longitudinis: polus notus */
-#define PLANTA_MAXIMA   35.0f    /* gradus: quantum planta clivo cedat */
+#define FLEXIO_CERTA    0.05f    /* pars ossis: polus notus */
+#define PLANTA_MAXIMA   35.0f    /* gradus: planta clivo cedit */
 
 interior StereometriaVector
 _locus (
@@ -32,10 +32,10 @@ _arcus (
     StereometriaVector b,
                    f32 limes)
 {
-    StereometriaVector axis = stereometria_crux(a, b);
-                   f32 sinus = stereometria_longitudo(axis);
-                   f32 cosinus = stereometria_productum(a, b);
-                   f32 angulus = (f32)atan2((f64)sinus, (f64)cosinus);
+    StereometriaVector axis     = stereometria_crux(a, b);
+                   f32 sinus    = stereometria_longitudo(axis);
+                   f32 cosinus  = stereometria_productum(a, b);
+                   f32 angulus  = (f32)atan2((f64)sinus, (f64)cosinus);
 
     si (sinus < MINIMUM && cosinus < 0.0f)
     {
@@ -99,8 +99,8 @@ _metam_finire (
                    f32 b,
                    f32 flexio)
 {
-    StereometriaVector via = stereometria_subtrahere(meta, radix);
-                   f32 d = stereometria_longitudo(via);
+    StereometriaVector via  = stereometria_subtrahere(meta, radix);
+                   f32 d    = stereometria_longitudo(via);
                    f32 q = a * a + b * b + 2.0f * a * b
                        * (f32)cos((f64)(flexio * GRADUS));
                    f32 minima = q > 0.0f ? (f32)sqrt((f64)q) : 0.0f;
@@ -169,8 +169,8 @@ _membrum_ponere (
     {
         b32 satis = f.attingit;
 
-        f = membrum_flectere(radix, meta, l, k, polus);
-        f.attingit = f.attingit && satis;
+        f           = membrum_flectere(radix, meta, l, k, polus);
+        f.attingit  = f.attingit && satis;
     }
     _dirigere(s, m, a, b, f.medium);
     _dirigere(s, m, b, c, f.finis);
@@ -218,8 +218,8 @@ _gyrum_reddere (
                             i32  os,
              StereometriaMatrix  prior)
 {
-    StereometriaVector t;
-    StereometriaVector scala;
+       StereometriaVector t;
+       StereometriaVector scala;
     StereometriaQuaternio a;
     StereometriaQuaternio b;
 
@@ -252,13 +252,60 @@ artus_crus_ponere (
     prior  = matrices[s->nodi[c]];
     ante   = _axis(s, matrices, s->nodi[SCELETUS_PELVIS] >= ZEPHYRUM
         ? (i32)SCELETUS_PELVIS : (i32)SCELETUS_CORPUS, s->frontes);
-    ante   = s->formae & SCELETUS_GENU_RETRO ? stereometria_scalare(ante,
+    ante   =
+        s->formae & SCELETUS_GENU_RETRO ? stereometria_scalare(ante,
         -1.0f) : ante;
     attingit = _membrum_ponere(s, matrices, a, (i32)SCELETUS_TIBIA
         + latus, c, ante, sceletus_fines(SCELETUS_GENU_FLEXIO)->maximum,
         meta, pondus > 1.0f ? 1.0f : pondus);
     _gyrum_reddere(s, matrices, c, prior);
     redde attingit;
+}
+
+/* gradus altus: talus ultra finem flecteretur, itaque calx tollitur et
+ * digiti in solo manent */
+interior vacuum
+_calcem_tollere (
+    constans Sceletus* s,
+   StereometriaMatrix* matrices,
+                  i32  latus)
+{
+    constans SceletusFines* f = sceletus_fines(SCELETUS_PES_INCLINATIO);
+                       i32  os = (i32)SCELETUS_PES + latus;
+                       i32  ambitus;
+
+    per (ambitus = ZEPHYRUM; ambitus < III; ambitus++)
+    {
+          SceletusHabitus h;
+       StereometriaVector post;
+       StereometriaVector talus;
+       StereometriaVector lateralis;
+                      f32 excessus;
+                      f32 imum;
+                      i32 k;
+
+        sceletus_habitum_metiri(s, matrices, &h);
+        excessus = f->minimum - h.mensurae[latus][SCELETUS_PES_INCLINATIO];
+        si (!h.valet[latus][SCELETUS_PES_INCLINATIO] || excessus <= 0.0f)
+        {
+            redde;
+        }
+        lateralis = stereometria_normalizare(stereometria_crux(_axis(s,
+            matrices, os, s->sursa), _axis(s, matrices, os,
+                s->frontes)));
+        imum   = 0.0f;
+        talus  = _locus(&matrices[s->nodi[os]]);
+        artus_os_vertere(s, matrices, os, stereometria_quaternio_ex_axe(
+            lateralis, (excessus + 1.0f)
+                * GRADUS));
+        per (k = ZEPHYRUM; k < s->solearum[latus]; k++)
+        {
+            post  = sceletus_soleam_locare(s, matrices, latus, k);
+            imum  = k == ZEPHYRUM || post.y < imum ? post.y : imum;
+        }
+        talus.y += h.imum[latus] - imum;
+        (vacuum)artus_crus_ponere(s, matrices, latus, talus, 1.0f);
+    }
 }
 
 vacuum
@@ -270,7 +317,8 @@ artus_solo_aptare (
                              f32  pondus)
 {
     StereometriaVector metae[SCELETUS_LATERA];
-                   f32 descensus = altitudines[ZEPHYRUM] < altitudines[I]
+                   f32 descensus = altitudines[ZEPHYRUM]
+                       < altitudines[I]
                        ? altitudines[ZEPHYRUM] : altitudines[I];
                    i32 k;
 
@@ -279,8 +327,8 @@ artus_solo_aptare (
     {
         si (s->nodi[SCELETUS_PES + k] >= ZEPHYRUM)
         {
-            metae[k] = _locus(&matrices[s->nodi[SCELETUS_PES + k]]);
-            metae[k].y += altitudines[k] * pondus;
+            metae[k]    = _locus(&matrices[s->nodi[SCELETUS_PES + k]]);
+            metae[k].y  += altitudines[k] * pondus;
         }
     }
     per (k = ZEPHYRUM; k < s->statua->nodorum; k++)
@@ -298,12 +346,14 @@ artus_solo_aptare (
         (vacuum)artus_crus_ponere(s, matrices, k, metae[k], 1.0f);
         si (normales)
         {
-            artus_os_vertere(s, matrices, os, stereometria_quaternio_slerp(
+            artus_os_vertere(s, matrices, os,
+                stereometria_quaternio_slerp(
                 stereometria_quaternio_identitas(), _arcus(
                     stereometria_vector(0.0f, 1.0f, 0.0f),
                     stereometria_normalizare(normales[k]), PLANTA_MAXIMA
                         * GRADUS), pondus));
         }
+        _calcem_tollere(s, matrices, k);
     }
 }
 
@@ -346,7 +396,8 @@ artus_spectare (
         stereometria_scalare(stereometria_addere(stereometria_scalare(x,
             (f32)sin((f64)g)), stereometria_scalare(z, (f32)cos(
                 (f64)g))), (f32)cos((f64)n)));
-    artus_os_vertere(s, matrices, SCELETUS_CAPUT, stereometria_quaternio_slerp(
+    artus_os_vertere(s, matrices, SCELETUS_CAPUT,
+        stereometria_quaternio_slerp(
         stereometria_quaternio_identitas(), _arcus(_axis(s, matrices,
             SCELETUS_CAPUT, s->frontes), d, STEREOMETRIA_PI), _finire(
                 pondus, 0.0f, 1.0f)));

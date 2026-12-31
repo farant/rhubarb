@@ -25,9 +25,9 @@ hic_manens constans i8 CINEREUS[III] = { CL, CLV, CLV };
 
 interior vacuum
 _punctum (
-         Cella* c,
-           s32  x,
-           s32  y,
+          Cella* c,
+            s32  x,
+            s32  y,
     constans i8* color)
 {
     i8* p;
@@ -48,23 +48,23 @@ _punctum (
 interior vacuum
 _linea (
           Cella* c,
-            f32  ax,
-            f32  ay,
-            f32  bx,
-            f32  by,
+            f32  xa,
+            f32  ya,
+            f32  xb,
+            f32  yb,
     constans i8* color)
 {
-    f32 dx = bx > ax ? bx - ax : ax - bx;
-    f32 dy = by > ay ? by - ay : ay - by;
-    i32 n  = (i32)(dx > dy ? dx : dy) + I;
+    f32 dx  = xb > xa ? xb - xa : xa - xb;
+    f32 dy  = yb > ya ? yb - ya : ya - yb;
+    i32 n   = (i32)(dx > dy ? dx : dy) + I;
     i32 k;
 
     n = n > M ? M : n;
     per (k = ZEPHYRUM; k <= n; k++)
     {
         f32 u = (f32)k / (f32)n;
-        s32 x = (s32)(ax + (bx - ax) * u);
-        s32 y = (s32)(ay + (by - ay) * u);
+        s32 x = (s32)(xa + (xb - xa) * u);
+        s32 y = (s32)(ya + (yb - ya) * u);
 
         _punctum(c, x, y, color);
         _punctum(c, x + I, y, color);
@@ -101,15 +101,15 @@ _cellam_pingere (
                           Cella* c,
              constans MotusActa* acta,
                             i32  quadrum,
-    constans StatuaScaenaVisus*  visus,
+     constans StatuaScaenaVisus* visus,
                         Piscina* piscina)
 {
-              constans Sceletus* s = acta->sceletus;
-    constans StereometriaMatrix* m = motus_acta_quadrum(acta, quadrum);
-                    StatuaLocata l;
-             StatuaScaenaPictura p;
-                             i32 y;
-                             i32 k;
+               constans Sceletus* s = acta->sceletus;
+     constans StereometriaMatrix* m = motus_acta_quadrum(acta, quadrum);
+                    StatuaLocata  l;
+             StatuaScaenaPictura  p;
+                             i32  y;
+                             i32  k;
 
     l.statua    = s->statua;
     l.matrices  = m;
@@ -187,8 +187,8 @@ motus_tabulam_pingere (
                   i32 k;
                   i32 v;
 
-    c.latitudo  = MOTUS_TABULAE_COLUMNAE * MOTUS_TABULAE_LATITUDO;
-    c.altitudo  = MOTUS_TABULAE_ORDINES * MOTUS_TABULAE_ALTITUDO;
+    c.latitudo = MOTUS_TABULAE_COLUMNAE * MOTUS_TABULAE_LATITUDO;
+    c.altitudo = MOTUS_TABULAE_ORDINES * MOTUS_TABULAE_ALTITUDO;
     c.pixela    = (i8*)piscina_conari_allocare(piscina,
         (memoriae_index)c.latitudo * c.altitudo * IV);
     si (!c.pixela)
@@ -208,9 +208,9 @@ motus_tabulam_pingere (
         visus.gyrus = ordo ? 0.0f : -90.0f;
         per (k = ZEPHYRUM; k < MOTUS_TABULAE_COLUMNAE; k++)
         {
-            i32      q    = _quadrum(acta, k);
+                i32  q = _quadrum(acta, k);
             Piscina* opus = piscina_generare_dynamicum("tabula", M * M);
-            b32      rubet = FALSUM;
+                b32  rubet = FALSUM;
 
             si (!opus)
             {

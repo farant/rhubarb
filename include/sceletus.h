@@ -73,7 +73,7 @@ nomen enumeratio {
                                   * deorsum */
     SCELETUS_CAPUT_GYRUS,        /* contra corpus; lateris unius */
     SCELETUS_CAPUT_NUTUS,        /* + deorsum */
-    SCELETUS_TRUNCUS_FLEXIO,     /* contra pelvim, in quamlibet partem */
+    SCELETUS_TRUNCUS_FLEXIO,     /* contra pelvim, quoquo */
     SCELETI_MENSURAE
 } SceletusMensura;
 
@@ -87,18 +87,18 @@ nomen structura {
 #define SCELETUS_LATERA       II
 #define SCELETUS_SOLEAE       XXXII  /* puncta plantae maxima */
 #define SCELETUS_FASCIAE      XVI
-#define SCELETUS_SECTORES     XVI
+#define SCELETUS_CUNEI        XVI
 
 #define SCELETUS_GENU_RETRO   I      /* avis: 'genu' talus est */
 
 /* corpus aut caput ut tonna: per altitudinem et circuitum radius
  * superficiei, in spatio quietis ab origine ossis */
 nomen structura {
-    b32 adest;
-    f32 imum;
-    f32 summum;
+                   b32 adest;
+                   f32 imum;
+                   f32 summum;
     StereometriaVector medium;       /* axis; y neglegitur */
-    f32 radii[SCELETUS_FASCIAE][SCELETUS_SECTORES];
+                   f32 radii[SCELETUS_FASCIAE][SCELETUS_CUNEI];
 } SceletusTonna;
 
 nomen structura {
@@ -106,19 +106,19 @@ nomen structura {
                       chorda* tituli;
                          s32  nodi[SCELETI_OSSA];   /* -1: deest */
                          i32  formae;     /* SCELETUS_GENU_RETRO */
-                         f32  altitudo;   /* quietis, unitates figurae */
+                         f32  altitudo;   /* quietis */
           StereometriaMatrix* quies;      /* nodorum */
     /* axes canonici in spatio ossis: frons (+z), sursum (+y) */
-          StereometriaVector  frontes[SCELETI_OSSA];
-          StereometriaVector  sursa[SCELETI_OSSA];
+          StereometriaVector frontes[SCELETI_OSSA];
+          StereometriaVector sursa[SCELETI_OSSA];
     /* puncta extrema plantae in spatio ossis plantae */
-                         s32  plantae[SCELETUS_LATERA];
-          StereometriaVector  soleae[SCELETUS_LATERA][SCELETUS_SOLEAE];
-                         i32  solearum[SCELETUS_LATERA];
-                         b32  pes_aversus[SCELETUS_LATERA];  /* forma
+                         s32 plantae[SCELETUS_LATERA];
+          StereometriaVector soleae[SCELETUS_LATERA][SCELETUS_SOLEAE];
+                         i32 solearum[SCELETUS_LATERA];
+                         b32 pes_aversus[SCELETUS_LATERA];  /* forma
                                       * pedis retro spectat */
-               SceletusTonna  corpus;
-               SceletusTonna  caput;
+               SceletusTonna corpus;
+               SceletusTonna caput;
     /* pondus nodi: area superficiei et medium eius, in spatio nodi */
                          f32* pondera;
           StereometriaVector* media;
@@ -190,9 +190,9 @@ sceletus_intra (
 vacuum
 sceletus_partem_movere (
         constans Statua* statua,
-    StereometriaMatrix*  matrices,
-                   s32   nodus,
-    StereometriaMatrix   m);
+     StereometriaMatrix* matrices,
+                    s32  nodus,
+     StereometriaMatrix  m);
 
 /* paria articulorum quae linea iungantur, ad pingendum */
 #define SCELETUS_IUNCTURAE  XIV
