@@ -257,16 +257,19 @@ _membra_vitare (
         per (n = p->forma.columnae; n < p->punctorum; n++)
         {
             constans StereometriaVector* l = &p->loci[n];
-            f32 dx = l->x - medium.x;
-            f32 dy = l->y - medium.y;
-            f32 dz = l->z - medium.z;
-            StereometriaVector d;
-            StereometriaVector q;
-            StereometriaVector exitus;
-                           f32 s;
+                                    f32  dx =
+                                        l->x - medium.x;
+                                    f32 dy =
+                                        l->y - medium.y;
+                                    f32 dz =
+                                        l->z - medium.z;
+                     StereometriaVector d;
+                     StereometriaVector q;
+                     StereometriaVector exitus;
+                                    f32 s;
 
             /* scalares: cribrum frequentissimum (vide worklog) */
-            si (dx * dx + dy * dy + dz * dz > r || p->profunda[n]
+            si (   dx * dx + dy * dy + dz * dz > r || p->profunda[n]
                 <= 0.0f)
             {
                 perge;
@@ -626,16 +629,16 @@ _fila_tendere (
 
     per (k = ZEPHYRUM; k < p->filorum; k++)
     {
-         constans Filum* f = &p->fila[k];
-     StereometriaVector* a = &p->loci[f->a];
-     StereometriaVector* b = &p->loci[f->b];
-                    f32  dx = b->x - a->x;
-                    f32  dy = b->y - a->y;
-                    f32  dz = b->z - a->z;
+         constans Filum* f   = &p->fila[k];
+     StereometriaVector* a   = &p->loci[f->a];
+     StereometriaVector* b   = &p->loci[f->b];
+                    f32  dx  = b->x - a->x;
+                    f32  dy  = b->y - a->y;
+                    f32  dz  = b->z - a->z;
                     f32  l = (f32)sqrt((f64)(dx * dx + dy * dy + dz
                         * dz));
-                    f32  c;
-                    f32  s;
+                    f32 c;
+                    f32 s;
 
         si (l < MINIMUM)
         {

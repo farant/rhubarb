@@ -314,14 +314,14 @@ _cella (
     c.normalis.z  = na[0].z * u0 + na[I].z * u1 + nb[0].z * u2
         + nb[I].z * u3;
     _directionem_ponere(&c.normalis);
-    c.tangens.x  = (a[I].x - a[0].x) * w + (b[I].x - b[0].x) * l->v;
-    c.tangens.y  = (a[I].y - a[0].y) * w + (b[I].y - b[0].y) * l->v;
-    c.tangens.z  = (a[I].z - a[0].z) * w + (b[I].z - b[0].z) * l->v;
+    c.tangens.x = (a[I].x - a[0].x) * w + (b[I].x - b[0].x) * l->v;
+    c.tangens.y = (a[I].y - a[0].y) * w + (b[I].y - b[0].y) * l->v;
+    c.tangens.z = (a[I].z - a[0].z) * w + (b[I].z - b[0].z) * l->v;
     d = c.tangens.x * c.normalis.x + c.tangens.y * c.normalis.y
         + c.tangens.z * c.normalis.z;
-    c.tangens.x  -= c.normalis.x * d;
-    c.tangens.y  -= c.normalis.y * d;
-    c.tangens.z  -= c.normalis.z * d;
+    c.tangens.x -= c.normalis.x * d;
+    c.tangens.y -= c.normalis.y * d;
+    c.tangens.z -= c.normalis.z * d;
     _directionem_ponere(&c.tangens);
     c.transversa.x = c.normalis.y * c.tangens.z - c.normalis.z
         * c.tangens.y;
