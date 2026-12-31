@@ -19,6 +19,22 @@ _partes (
     redde (s32)floor((f64)v * (f64)OPPIDUM_UNITAS + 0.5);
 }
 
+/* punctum mundi in partibus oppidi */
+interior vacuum
+_punctum (
+    constans OppidumLocus* l,
+                      f32  x,
+                      f32  z,
+                      s32* p_x,
+                      s32* p_z)
+{
+    StereometriaVector v = oppidum_locatio_punctum_in_oppidum(
+        &l->locatio, stereometria_vector(x, 0.0f, z));
+
+    *p_x = _partes(v.x);
+    *p_z = _partes(v.z);
+}
+
 interior f32
 _fundamentum (
     constans vacuum* datum,
@@ -26,10 +42,12 @@ _fundamentum (
                 f32  z)
 {
     constans OppidumLocus* l = (constans OppidumLocus*)datum;
+                      s32  p_x;
+                      s32  p_z;
 
-    redde l->libra + (f32)oppidum_clivi_altitudo(&l->clivus,
-        _partes(x - OPPIDUM_LOCUS_X), _partes(z - OPPIDUM_LOCUS_Z))
-            / (f32)OPPIDUM_UNITAS;
+    _punctum(l, x, z, &p_x, &p_z);
+    redde l->libra + (f32)oppidum_clivi_altitudo(&l->clivus, p_x, p_z)
+        / (f32)OPPIDUM_UNITAS;
 }
 
 interior f32
@@ -53,15 +71,20 @@ _loca (
                 f32* pondera)
 {
     constans OppidumLocus* l = (constans OppidumLocus*)datum;
-    s32 p_x = _partes(x - OPPIDUM_LOCUS_X);
-    s32 p_z = _partes(z - OPPIDUM_LOCUS_Z);
-    s32 d = oppidum_clivi_descensus(&l->clivus, p_x, p_z);
-    s32 latus = p_x < ZEPHYRUM ? -p_x : p_x;
-    s32 agri   = fixus_duc(fixus_gradatio(-XL * OPPIDUM_UNITAS, -XXV
+                      s32  p_x;
+                      s32  p_z;
+                      s32  d;
+                      s32  latus;
+                      s32  agri;
+                      f32  tritum;
+
+    _punctum(l, x, z, &p_x, &p_z);
+    d      = oppidum_clivi_descensus(&l->clivus, p_x, p_z);
+    latus  = p_x < ZEPHYRUM ? -p_x : p_x;
+    agri   = fixus_duc(fixus_gradatio(-XL * OPPIDUM_UNITAS, -XXV
         * OPPIDUM_UNITAS, d), FIXUS_UNUM - fixus_gradatio(170
             * OPPIDUM_UNITAS, 200 * OPPIDUM_UNITAS, latus));
-
-    f32 tritum = (f32)oppidum_tritum(l->oppidum, p_x, p_z)
+    tritum = (f32)oppidum_tritum(l->oppidum, p_x, p_z)
         / (f32)FIXUS_UNUM;
 
     pondera[LOCUS_AGRI] = (f32)agri / (f32)FIXUS_UNUM * (1.0f
@@ -69,7 +92,23 @@ _loca (
     pondera[LOCUS_VIAE] = tritum;
 }
 
-/* forma posita: puncta a centro eius */
+/* forma posita: punctum a centro eius (axes mundi) in oppido. Vector
+ * vertitur, turris loco vacat */
+interior vacuum
+_punctum_formae (
+    constans OppidumLocus* l,
+                      f32  x,
+                      f32  z,
+                      s32* p_x,
+                      s32* p_z)
+{
+    StereometriaVector v = oppidum_locatio_solem_in_oppidum(
+        &l->locatio, stereometria_vector(x, 0.0f, z));
+
+    *p_x = _partes(v.x);
+    *p_z = _partes(v.z + MEDIUM_Z);
+}
+
 interior f32
 _formae_altitudo (
     constans vacuum* datum,
@@ -78,8 +117,12 @@ _formae_altitudo (
 {
     constans OppidumLocus* l = (constans OppidumLocus*)datum;
 
-    redde (f32)oppidum_solum(l->oppidum, _partes(x), _partes(z
-        + MEDIUM_Z)) / (f32)OPPIDUM_UNITAS;
+    s32 p_x;
+    s32 p_z;
+
+    _punctum_formae(l, x, z, &p_x, &p_z);
+    redde (f32)oppidum_solum(l->oppidum, p_x, p_z)
+        / (f32)OPPIDUM_UNITAS;
 }
 
 interior f32
@@ -90,8 +133,35 @@ _formae_spatium (
 {
     constans OppidumLocus* l = (constans OppidumLocus*)datum;
 
-    redde (f32)oppidum_spatium(l->oppidum, _partes(x), _partes(z
-        + MEDIUM_Z)) / (f32)OPPIDUM_UNITAS;
+    s32 p_x;
+    s32 p_z;
+
+    _punctum_formae(l, x, z, &p_x, &p_z);
+    redde (f32)oppidum_spatium(l->oppidum, p_x, p_z)
+        / (f32)OPPIDUM_UNITAS;
+}
+
+/* solum servatum: res hospitis (lapides scripti) a muris procul et extra
+ * vias. A_MURIS radio vocantis accedit */
+#define A_MURIS      0.4f
+#define VIA_SUMMA    0.25f
+
+interior f32
+_servatum (
+    constans vacuum* datum,
+                f32  x,
+                f32  z)
+{
+    f32 loca[TERRENUM_LOCI_MAXIMI];
+    i32 k;
+
+    per (k = ZEPHYRUM; k < TERRENUM_LOCI_MAXIMI; k++)
+    {
+        loca[k] = 0.0f;
+    }
+    _loca(datum, x, z, loca);
+    redde loca[LOCUS_VIAE] > VIA_SUMMA ? 0.0f
+        : _formae_spatium(datum, x, z) - A_MURIS;
 }
 
 b32
@@ -99,6 +169,7 @@ oppidum_locum_ponere (
                       Piscina* piscina,
     constans OppidumPraecepta* praecepta,
                           i32  semen_collis,
+                          s32  directio,
                 TerrenumRegio* regio,
                  OppidumLocus* locus)
 {
@@ -106,6 +177,7 @@ oppidum_locum_ponere (
     hic_manens constans f32  VIA[III]    = { 206.0f, 176.0f, 134.0f };
             TerrenumColores* c;
               TerrenumForma* f = NIHIL;
+         StereometriaVector  centrum;
                         i32  k;
 
     si (!piscina || !praecepta || !regio || !locus)
@@ -118,12 +190,24 @@ oppidum_locum_ponere (
     }
     locus->clivus.semen  = semen_collis;
     locus->libra         = regio->aqua;
+    locus->locatio       = oppidum_locatio((s32)OPPIDUM_LOCUS_X,
+        (s32)OPPIDUM_LOCUS_Z, ZEPHYRUM, directio);
     locus->oppidum       = oppidum_struere(piscina, praecepta,
         oppidum_clivi_altitudo, &locus->clivus);
     si (!f || !locus->oppidum)
     {
         redde FALSUM;
     }
+    /* sol mundi in axes oppidi, antequam res ponuntur */
+    per (k = ZEPHYRUM; k < OPPIDUM_SOLES; k++)
+    {
+        s32* sol = locus->oppidum->soles[k];
+
+        oppidum_locatio_vectorem_in_oppidum(&locus->locatio,
+            sol[ZEPHYRUM], sol[II], &sol[ZEPHYRUM], &sol[II]);
+    }
+    centrum = oppidum_locatio_punctum_in_mundum(&locus->locatio,
+        stereometria_vector(0.0f, 0.0f, MEDIUM_Z));
 
     /* ut loca tofi (terrenum_tofi_loca.c) */
     regio->minorum_numerus          = ZEPHYRUM;
@@ -143,6 +227,11 @@ oppidum_locum_ponere (
     {
         redde FALSUM;
     }
+    si (!regio->opera.servatum)
+    {
+        regio->opera.servatum  = _servatum;
+        regio->opera.datum     = locus;
+    }
     regio->rupes_procul = VERUM;
     memcpy(regio->formula.colores.saxum, SAXUM, magnitudo(SAXUM));
     memcpy(regio->minores[ZEPHYRUM].formula.colores.saxum, SAXUM,
@@ -159,8 +248,8 @@ oppidum_locum_ponere (
     f->altitudo          = _formae_altitudo;
     f->spatium           = _formae_spatium;
     f->datum             = locus;
-    f->x                 = OPPIDUM_LOCUS_X;
-    f->z                 = OPPIDUM_LOCUS_Z + MEDIUM_Z;
+    f->x                 = centrum.x;
+    f->z                 = centrum.z;
     f->radius            = RADIUS;
     f->margo             = MARGO;
     f->basis             = regio->aqua;
@@ -179,9 +268,56 @@ oppidum_loci_solum (
                       f32  x,
                       f32  z)
 {
-    redde locus->libra + (f32)oppidum_solum(locus->oppidum, _partes(x
-        - OPPIDUM_LOCUS_X), _partes(z - OPPIDUM_LOCUS_Z))
-            / (f32)OPPIDUM_UNITAS;
+    s32 p_x;
+    s32 p_z;
+
+    _punctum(locus, x, z, &p_x, &p_z);
+    redde locus->libra + (f32)oppidum_solum(locus->oppidum, p_x, p_z)
+        / (f32)OPPIDUM_UNITAS;
+}
+
+StereometriaVector
+oppidum_loci_in_mundum (
+    constans OppidumLocus* locus,
+       StereometriaVector  punctum)
+{
+    StereometriaVector v = oppidum_locatio_punctum_in_mundum(
+        &locus->locatio, punctum);
+
+    v.y = punctum.y + locus->libra;
+    redde v;
+}
+
+StereometriaVector
+oppidum_loci_in_oppidum (
+    constans OppidumLocus* locus,
+       StereometriaVector  punctum)
+{
+    StereometriaVector v = oppidum_locatio_punctum_in_oppidum(
+        &locus->locatio, punctum);
+
+    v.y = punctum.y - locus->libra;
+    redde v;
+}
+
+vacuum
+oppidum_loci_directionem (
+    constans OppidumLocus* locus,
+                      s32* d_x,
+                      s32* d_z)
+{
+    oppidum_locatio_vectorem_in_mundum(&locus->locatio, *d_x, *d_z, d_x,
+        d_z);
+}
+
+StereometriaMatrix
+oppidum_loci_matrix (
+    constans OppidumLocus* locus)
+{
+    StereometriaMatrix m = oppidum_locatio_matrix(&locus->locatio);
+
+    m.e[XIII] = locus->libra;
+    redde m;
 }
 
 vacuum
@@ -194,10 +330,12 @@ oppidum_retis_locus (
 {
     si (locus && mundi)
     {
-        mundi[ZEPHYRUM]  = (f32)x / (f32)OPPIDUM_UNITAS
-            + OPPIDUM_LOCUS_X;
-        mundi[I]         = (f32)y / (f32)OPPIDUM_UNITAS + locus->libra;
-        mundi[II]        = (f32)z / (f32)OPPIDUM_UNITAS
-            + OPPIDUM_LOCUS_Z;
+        StereometriaVector v = oppidum_loci_in_mundum(locus,
+            stereometria_vector((f32)x / (f32)OPPIDUM_UNITAS, (f32)y
+                / (f32)OPPIDUM_UNITAS, (f32)z / (f32)OPPIDUM_UNITAS));
+
+        mundi[ZEPHYRUM]  = v.x;
+        mundi[I]         = v.y;
+        mundi[II]        = v.z;
     }
 }

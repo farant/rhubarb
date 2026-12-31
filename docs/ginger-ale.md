@@ -237,6 +237,7 @@ Time, background work, and tools for testing a running game.
 | `captura` | Saves pictures of a running game when asked or at set frames. | `captura_petitioni_respondere(&c, scriptor, ctx)` |
 | `passus_fixus` | Counts time in frames, so that a test run is always the same. | `passus_fixus_promovere(&p)` |
 | `horologium_ludi` | The game clock: when the next frame starts, equal steps, frame statistics. | `horologium_ludi_quadrum(&h, &ms)` |
+| `insomnia` | Asks the system not to slow the program down while a game is played (macOS App Nap); does nothing elsewhere. | `insomnia_ponere("game", VERUM)` |
 | `acta_ludi` | Records what the player wanted at each step and plays it back. | `acta_ludi_addere(&acta, &voluntas)` |
 | `rogationes` | Gives a game its own question words on the local port. | `rogationes_curare(&r)` |
 
@@ -455,6 +456,12 @@ The player figures made by us, and the way their limbs bend.
 | `heros_vulpes` | The fox tinkerer. | `heros_vulpes(piscina)` |
 | `pannus_lusoris` | Lets the player's figure wear its cloth in a game, whichever figure it is now. | `pannus_lusoris_vestire(p, sp, tituli, ms, &l, &velum)` |
 | `membrum_flexum` | Bends an arm or a leg so that its end reaches a point. | `membrum_flectere(radix, meta, a, b, polus)` |
+
+### `fumarium`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `fumarium` | Smoke from chimneys: slow puffs that rise and go with the wind, stronger or weaker with the fire. | `fumarium_curare(&f, x, z, ventus, ms)` |
 
 ### `incola`
 
@@ -706,6 +713,13 @@ The first of four parts of a tower defence map (with `caterva`, `turres` and
 | `mercator_pictura` | The merchant badger, the campfire and the crate, for any game: he greets, looks at the player and nods. | `mercator_picturam_struere(&p, piscina)`, then `mercator_actum_gradui` and `mercator_locare` |
 | `praeda_pictura` | Dropped acorns as models that spin on the ground and fly to you, smooth between fight steps. | `praedae_picturam_struere(&p, piscina)`, then `praedam_locare` each frame |
 | `merces_pictura` | The wares as models (crystal, boots, feather, shoes, berry), with a rug and a small table to lie on. | `merces_picturam_struere(&p, piscina)`, then `mercem_locare` |
+
+### `sermo`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `sermo_bulla` | A speech bubble over somebody's head: one line, typed out, fading at the end; several bubbles make room for each other. | `sermo_bullam_dicere(&b, textus, 0)`, then `sermo_bullam_pingere` after the scene |
+| `sermo_vicanorum` | Who in a village says what, and when: a greeting, lines by trade, place, weather and hour, and talks you overhear. Each people has its own language pack (`linguae/iaponica`, `linguae/latina`). | `sermo_vicanorum_linguam_addere(&s, LINGUA_LATINA, "linguae/latina", "latina.ttf", piscina)`, then `sermo_vicanorum_gradui` each frame |
 
 ### `sermo_mercatoris`
 
@@ -1076,18 +1090,17 @@ A small Italian hill town on a steep slope: a watchtower on top, rows of houses 
 | Module | What it is for | Start with |
 |---|---|---|
 | `oppidum` | Plans the town from a seed and the real ground: lanes, stairs, houses, church, gates. No shapes. | `oppidum_struere(piscina, &praecepta, altitudo, datum)` |
-| `oppidum_apparatus` | Describes the town as a plain place (walls, doors, lanes, sun) and asks the household rules (`apparatus`) what stands where. | `oppidum_apparatum_struere(piscina, oppidum, rete, NIHIL)` |
 | `oppidum_campana` | Where the bells hang: the two arches of the church front. | `oppidum_campanam_locare(oppidum, 0, &place)` |
+| `oppidum_caminus` | Where the chimney of a house stands, for the model and for its smoke. | `oppidum_caminum_locare(house, &place)` |
+| `oppidum_cedens` | Which houses fade while they stand between the camera and the player, and how far each has faded. | `oppidum_cedentes_curare(&c, &locus, &solum, camera, &body, height, seconds)` |
 | `oppidum_clivus` | The test hill: a steady slope above a tuff cliff and a stream. | `oppidum_clivi_altitudo(&clivus, x, z)` |
-| `oppidum_facies` | Where a house front has windows, so that walls, props and works agree. | `oppidum_fenestras_legere(oppidum, aedificium, superior, &facies)` |
 | `oppidum_iudicium` | Counts faults in a plan: floating or buried houses, blocked lanes, doors nobody can reach. | `oppidum_iudicare(piscina, oppidum, &iudicium)` |
+| `oppidum_locatio` | Places a town in the world and turns it to one of 16 directions. The only spot where town axes and world axes meet: points, statues, sun and ground height. | `oppidum_locatio(x, z, libra, directio)` |
 | `oppidum_locus` | Puts the town and its hill into generated ground. | `oppidum_locum_ponere(piscina, &praecepta, semen, &regio, &locus)` |
 | `oppidum_materia` | Makes the town's textures: tuff courses, worn plaster, roof tiles, paving, wood. | `oppidum_materiam_generare(piscina, &petra, semen, &materia)` |
 | `oppidum_munia` | Puts the well, the bakery and the smithy (`munia`) into the town: which house fronts are fit, what must stay free, and where people stand to work. | `oppidum_munia_struere(piscina, oppidum, rete, oppidum_munia_formae())` |
 | `oppidum_munia_statua` | How those places look in this town: stone well, trough, brick oven, firewood, sacks, counter with awning and sign. On in the walker with `-oppidum N`; `-munia 0` leaves them out. | `oppidum_munia_statuas_struere(piscina, munia, &materia, &rupes, &fixae, &vivae)` |
 | `oppidum_conclave` | Turns a house of the town into the request for its room: door, windows, oven and counter sit where they are seen from the street. In the walker: `-conclavia 1`. | `oppidum_conclavia_legere(oppidum, rete, munia, domus, maximae)` |
-| `conclave_statua` | How rooms look in this town: plaster, terracotta floor, oven, table, shelves, bed; four color sets by house. Pictures without the game: `bin/conclave -domus 0..7` (0-5 homes, 6 smithy, 7 tavern). | `conclave_statuas_struere(piscina, &c, &texturae, &statuae)` |
-| `conclave_supellex` | The furniture of homes, smithy and tavern: hearth, loom, bookshelves, forge, anvil, bar and more. `conclave_statua` calls it for each thing in the plan. | `conclave_supellectilem_struere(&f, r, tectum)` |
 | `tools/lumen` | The program: the bakery with lamps, shadows and bounced light, as pictures, film frames or timings. | `bin/lumen -h` |
 | `ambulator_conclave` | The room while the game runs: prepared in small steps as you come near, entered, walked, drawn and left. | `ambulator_conclave_parare(a, domus, &petitio, &texturae)` |
 | `oppidum_rete` | The walkways as a network: points, ways, doors and places to stand, for the people who live there. | `oppidum_rete_struere(piscina, oppidum)` |
@@ -1095,6 +1108,17 @@ A small Italian hill town on a steep slope: a watchtower on top, rows of houses 
 | `oppidum_facies` | Where a house front has windows, so that walls, props and works agree. | `oppidum_fenestras_legere(oppidum, aedificium, superior, &facies)` |
 | `oppidum_statua` | Builds the shapes, and a simpler set to walk on. Roofs, eaves and gate tops are walked on as drawn. | `oppidum_statuas_struere(piscina, oppidum, &materia, &rupes, gradus, partes)` |
 | `tools/oppidum` | The program: draws the plan from above and checks many seeds. | `bin/oppidum pingere -o plan.png -semen 1` |
+
+### `conclave_italicum`
+
+How the rooms of the hill town look. Another town would bring its own style and keep `conclave` as it is.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `conclave_statua` | How rooms look in this town: plaster, terracotta floor, oven, table, shelves, bed; four color sets by house. | `conclave_statuas_struere(piscina, &c, &texturae, &statuae)` |
+| `conclave_supellex` | The furniture of homes, smithy and tavern: hearth, loom, bookshelves, forge, anvil, bar and more. conclave_statua calls it for each thing in the plan. | `conclave_supellectilem_struere(&f, r, tectum)` |
+| `conclave_tinctae` | The list of colors the two style files share. | `TINCTA_LIGNUM` |
+| `tools/conclave` | The program: pictures of a room without the game. Houses 0-5 are homes, 6 the smithy, 7 the tavern. | `bin/conclave -domus 6 -semen 1 -hora vesper -exitus smithy.png` |
 
 ### `castra`
 
@@ -1146,6 +1170,9 @@ The walker itself.
 | `ambulator_pedes` | The player's feet on the walker's ground, slopes and stairs; never changes how the player moves. | `ambulator_pedes_aptare(p, &corpus, solum, tituli, ms, &l)` |
 | `ambulator_vicani` | Puts villagers into the hill town of the walker (20 with `-oppidum 1`; `-vicani 0` for none). | `ambulator_vicanos_parare(&v, piscina, &locus, munia, semen, 20)` |
 | `ambulator_vallis` | Makes the big granite shapes of the test valley, several at once, and places them. | `ambulator_vallem_gignere(&locus, -1, piscina, NIHIL, NIHIL)` |
+| `ambulator_sermones` | Lets the villagers of the walker speak: badgers Japanese, crows Latin. | `ambulator_sermones_parare(&a, vita, semen, argv[0], pictrix, piscina)` |
+| `ambulator_fumaria` | Which chimney of the hill town smokes at which hour: bakery before dawn, smithy while working, homes toward evening (-fumaria 0 for none). | `ambulator_fumaria_curare(&f, hora, x, z, ventus, ms)` |
+| `ambulator_puteus` | The town well's bucket and rope: down, filled and up again in time with the hands of the villager who draws water. | `ambulator_puteum_gradui(&p, vita, seconds)`, then `ambulator_puteum_locare(&p, eye, index)` |
 | `ambulator_pugna_pictura` | Draws the slimes, swings, sparks and hearts, and poses the character while it fights. | `ambulator_pugna_pictura_creare(piscina, limax)` |
 | `ambulator_pugna_sonus` | A sound for each combat event, through the walker's ambient sound. | `ambulator_pugna_sonum_gradui(&s, &ambiens, &pugna)` |
 | `genitor_index` | The menu of projects in that workshop. | `genitor_index_addere(&index, textus)` |

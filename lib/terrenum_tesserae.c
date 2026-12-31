@@ -144,6 +144,9 @@ nomen structura {
     /* opera posita hospitis (muri castelli) */
              OpusPositum opera[TERRENUM_TESSERAE_OPERA_MAXIMA];
                      i32 operum;
+    /* primi ex his: FIXI (opera_ponere); ceteri mobiles
+     * (opera_mutare). Neutra pars alteram tollit */
+                     i32 operum_fixorum;
 } SoliMores;
 
 structura TerrenumTesserae {
@@ -3016,13 +3019,19 @@ terrenum_tesserae_opera_ponere (
         constans TerrenumTesseraeOpus* opera,
                                   i32  numerus)
 {
-    i32 k;
+    OpusPositum mobilia[TERRENUM_TESSERAE_OPERA_MAXIMA];
+            i32 mobilium;
+            i32 k;
 
     si (!t)
     {
         redde ZEPHYRUM;
     }
     _opera_exspectare(t);
+    /* pars mobilis post fixam novam redit */
+    mobilium = t->mores.operum - t->mores.operum_fixorum;
+    memcpy(mobilia, t->mores.opera + t->mores.operum_fixorum,
+        mobilium * magnitudo(OpusPositum));
     t->mores.operum = ZEPHYRUM;
     per (k = ZEPHYRUM; opera && k < numerus
         && t->mores.operum < TERRENUM_TESSERAE_OPERA_MAXIMA; k++)
@@ -3066,7 +3075,13 @@ terrenum_tesserae_opera_ponere (
         }
         t->mores.operum++;
     }
-    redde t->mores.operum;
+    t->mores.operum_fixorum = t->mores.operum;
+    per (k = ZEPHYRUM; k < mobilium
+        && t->mores.operum < TERRENUM_TESSERAE_OPERA_MAXIMA; k++)
+    {
+        t->mores.opera[t->mores.operum++] = mobilia[k];
+    }
+    redde t->mores.operum_fixorum;
 }
 
 i32
@@ -3082,7 +3097,7 @@ terrenum_tesserae_opera_mutare (
     {
         redde ZEPHYRUM;
     }
-    t->mores.operum = ZEPHYRUM;
+    t->mores.operum = t->mores.operum_fixorum;
     per (k = ZEPHYRUM; picturae && k < numerus
         && t->mores.operum < TERRENUM_TESSERAE_OPERA_MAXIMA; k++)
     {
@@ -3111,7 +3126,7 @@ terrenum_tesserae_opera_mutare (
         }
         t->mores.operum++;
     }
-    redde t->mores.operum;
+    redde t->mores.operum - t->mores.operum_fixorum;
 }
 
 i32

@@ -93,7 +93,7 @@
     <familia titulus="collisio" moduli="collisio"
              descriptio="capsae mobiles inter capsas: geometria sola"/>
     <familia titulus="opera" moduli="opifices stamen auscultator captura passus_fixus
-                     horologium_ludi acta_ludi rogationes"/>
+                     horologium_ludi acta_ludi rogationes insomnia"/>
     <familia titulus="res" descriptio="ubi plagulae extra git sint, et index earum"
              moduli="bibliotheca_rerum bibliotheca_rerum_index"/>
   </stratum>
@@ -121,7 +121,7 @@
              utitur="fixus superficies textura_genita"/>
     <familia titulus="munia" moduli="munia" utitur="fixus"
              descriptio="munia locorum sine forma: quid locus poscat, det, ubi stet, quis quid ibi agat; nec oppidum nec statuas noscit"/>
-    <familia titulus="conclave" moduli="conclave conclave_forma conclave_lumen conclave_visus" utitur="mundus textura_genita"
+    <familia titulus="conclave" moduli="conclave conclave_forma conclave_lumen conclave_visus" utitur="mundus fixus textura_genita"
              descriptio="domus intus ut mundus parvus: consilium ex mensuris et munere, oculus, lux, gressus; nec oppidum nec stilum noscit"/>
     <familia titulus="orbis" moduli="orbis orbis_alveus orbis_flumen orbis_insula orbis_insulae_loca orbis_taenia" utitur="fixus"
              descriptio="strata lata mundi generati (project-specs/orbis-spec.md): elevatio, terra et mare, altitudo lata"/>
@@ -141,6 +141,8 @@
              descriptio="acies visus circa personam: quid acutum maneat"/>
     <familia titulus="arboretum" moduli="arboretum" utitur="genitor terrenum"/>
     <familia titulus="aspergo" moduli="aspergo statua_fluentum"/>
+    <familia titulus="fumarium" moduli="fumarium"
+             descriptio="fumus e fumariis: fontes cum vi ignis, nebulae cum vento"/>
     <familia titulus="aura" moduli="aura aura_constitutio aura_lux"/>
     <familia titulus="cadentia" moduli="cadentia cadentia_constitutio cadentia_viva"/>
     <familia titulus="diurnum" moduli="diurnum"/>
@@ -196,7 +198,10 @@
     <familia titulus="mercator_pictura"
              moduli="forma_locanda mercator_pictura merces_pictura asseclae_pictura asseclae_effectus praeda_pictura" utitur="merces pugna"
              descriptio="mercator, focus, cista: res pictae quas ludi plures locant"/>
-    <familia titulus="sermo_mercatoris" utitur="merces"
+    <familia titulus="sermo"
+             moduli="sermo_bulla sermo_vicanorum"
+             descriptio="bullae loquentium super capita, et quid vicani quando dicant, gens quaeque lingua sua"/>
+    <familia titulus="sermo_mercatoris" utitur="merces sermo"
              moduli="sermo_mercatoris"
              descriptio="quid mercator quando dicat, lingua sua"/>
     <familia titulus="nidi" moduli="nidi"
@@ -305,8 +310,8 @@
              moduli="apparatus apparatus_italicus"/>
     <familia titulus="oppidum"
              descriptio="oppidum in clivo: consilium ex semine et terra, statuae, texturae, iudicium, mundus probationis"
-             moduli="oppidum oppidum_clivus oppidum_iudicium oppidum_locus
-                     oppidum_materia oppidum_munia oppidum_munia_statua oppidum_rete oppidum_statua oppidum_facies oppidum_apparatus oppidum_campana oppidum_conclave"
+             moduli="oppidum oppidum_clivus oppidum_iudicium oppidum_locatio oppidum_locus
+                     oppidum_materia oppidum_munia oppidum_munia_statua oppidum_rete oppidum_statua oppidum_facies oppidum_apparatus oppidum_campana oppidum_conclave oppidum_caminus oppidum_cedens"
              plagulae="tools/oppidum.c"/>
     <familia titulus="conclave_italicum" moduli="conclave_statua conclave_supellex conclave_tinctae"
              descriptio="stilus conclavium oppidi Italici"
@@ -358,11 +363,11 @@
              plagulae="tools/vorago.c tools/vorago_specimen.c"/>
     <familia titulus="ambulator"
              descriptio="genitor_index et genitor_tabella: indices picti, per figuram applicationum, soli ambulatori"
-             moduli="ambulator ambulator_antra ambulator_artes ambulator_asseclae ambulator_campana ambulator_castella ambulator_castra ambulator_conclave ambulator_constitutio ambulator_corvi ambulator_aves ambulator_dies ambulator_silva
+             moduli="ambulator ambulator_antra ambulator_artes ambulator_asseclae ambulator_campana ambulator_castella ambulator_castra ambulator_conclave ambulator_constitutio ambulator_corvi ambulator_aves ambulator_dies ambulator_fumaria ambulator_silva
                      ambulator_mundi ambulator_sedes ambulator_stelae
                      ambulator_defectus ambulator_electio ambulator_electio_scaena
                      ambulator_iussum ambulator_officina ambulator_servata
-                     ambulator_gigas ambulator_hypogeum ambulator_pedes ambulator_pugna ambulator_unda ambulator_aliger ambulator_vallis ambulator_vicani
+                     ambulator_gigas ambulator_hypogeum ambulator_pedes ambulator_pugna ambulator_unda ambulator_aliger ambulator_vallis ambulator_vicani ambulator_puteus ambulator_sermones
                      ambulator_pugna_pictura ambulator_pugna_sonus ambulator_praeda
                      ambulator_visor ambulator_visor_pictura
                      genitor_index genitor_tabella"

@@ -115,6 +115,51 @@ _variare (
     p->semen    = sors_proximum(s) % M + I;
 }
 
+/* quae vestis oppidani indici cedat: ordo ex semine */
+interior i32
+_vestitus (
+    constans Sors* radix,
+              s32  index)
+{
+     i32 vestitus[X];
+    Sors s = sors_derivare(radix, M);
+     i32 k;
+
+    per (k = ZEPHYRUM; k < X; k++)
+    {
+        vestitus[k] = k;
+    }
+    sors_miscere(&s, vestitus, X, (i32)magnitudo(vestitus[0]));
+    redde vestitus[(i32)index % X];
+}
+
+constans character*
+incola_vitae_ars (
+    i32 semen,
+    s32 index)
+{
+    hic_manens constans character* constans NOTI[] = { "raedarius",
+        "diarius", "vidua", "scriba", "olitrix", "agricola",
+        "sarcinatrix" };
+    IncolaePraescriptum p;
+                   Sors radix;
+
+    si (index < 0)
+    {
+        redde "corvus";
+    }
+    si (index < (s32)(magnitudo(NOTI) / magnitudo(NOTI[ZEPHYRUM])))
+    {
+        redde NOTI[index];
+    }
+    si (index % VI == IV && index % XII != IV)
+    {
+        redde "corvus";
+    }
+    sors_seminare(&radix, (i64)semen, 71);
+    redde incola_oppidanus(&p, _vestitus(&radix, index));
+}
+
 vacuum
 incola_vitae_praescriptum (
                     i32  semen,
@@ -124,16 +169,8 @@ incola_vitae_praescriptum (
 {
     Sors radix;
     Sors s;
-     i32 vestitus[X];
-     i32 k;
 
     sors_seminare(&radix, (i64)semen, 71);
-    per (k = ZEPHYRUM; k < X; k++)
-    {
-        vestitus[k] = k;
-    }
-    s = sors_derivare(&radix, M);
-    sors_miscere(&s, vestitus, X, (i32)magnitudo(vestitus[0]));
     s       = sors_derivare(&radix, (i64)index);
     *munus  = VITA_MUNUS_VAGUS;
     commutatio (index)
@@ -176,7 +213,7 @@ incola_vitae_praescriptum (
                 si (index % XII == IV)
                 {
                     /* corvus veste oppidani: vestes omnibus aptae */
-                    incola_oppidanus(p, vestitus[(i32)index % X]);
+                    incola_oppidanus(p, _vestitus(&radix, index));
                     p->genus    = INCOLAE_GENUS_CORVUS;
                     p->rostrum  = 1.18f;
                 }
@@ -187,7 +224,7 @@ incola_vitae_praescriptum (
             }
             alioquin
             {
-                incola_oppidanus(p, vestitus[(i32)index % X]);
+                incola_oppidanus(p, _vestitus(&radix, index));
             }
             frange;
     }
@@ -1313,6 +1350,35 @@ _vitare (
     v->clausum  = -1;
 }
 
+/* situla putei demittitur (cyclus manuum retro currit), impletur,
+ * trahitur. Tempus cycli ex mora sola pendet, ergo situla semper eo
+ * redit unde venit */
+#define HAUSTUS_CYCLI     3.0f
+#define HAUSTUS_DEMISSIO  1.7f    /* quanto celerius quam trahitur */
+#define HAUSTUS_MERSIO    0.8f    /* secundae sub aqua */
+#define HAUSTUS_TRACTUS   (HAUSTUS_CYCLI * INCOLAE_FUNIS_DURATIO)
+#define HAUSTUS_DURATIO   (HAUSTUS_TRACTUS / HAUSTUS_DEMISSIO \
+    + HAUSTUS_MERSIO + HAUSTUS_TRACTUS)
+
+interior vacuum
+_haurire (
+    VitaIncola* a)
+{
+    f32 t = HAUSTUS_DURATIO - a->mora;
+
+    si (t < HAUSTUS_TRACTUS / HAUSTUS_DEMISSIO)
+    {
+        a->tempus = HAUSTUS_TRACTUS - t * HAUSTUS_DEMISSIO;
+    }
+    alioquin
+    {
+        a->tempus = _cogere(HAUSTUS_TRACTUS - a->mora, 0.0f,
+            HAUSTUS_TRACTUS);
+    }
+    a->funis = incola_funis_tractus(HAUSTUS_TRACTUS)
+        - incola_funis_tractus(a->tempus);
+}
+
 interior vacuum
 _operari (
     IncolaVita* v,
@@ -1325,8 +1391,9 @@ _operari (
     commutatio (v->rete.stationes[a->statio].opus)
     {
         casus VITA_OPUS_HAURIT:
-            a->mora = _inter(&v->sors, 9.0f, 14.0f);
+            a->mora = HAUSTUS_DURATIO;
             _cyclum_mutare(a, incola_opus_cyclus(INCOLAE_OPUS_HAURIT));
+            _haurire(a);
             frange;
         casus VITA_OPUS_COQUIT:
             a->mora = 6.0f * (f32)(II + sors_intra(&v->sors, III));
@@ -1583,9 +1650,15 @@ _in_statione (
 {
     VitaIncola* a = &v->incolae[index];
 
-    a->mora -= dt;
+    a->mora   -= dt;
+    a->funis  = 0.0f;
     si (a->mora > 0.0f)
     {
+        si (   a->status                         == VITA_OPERATUR
+            && v->rete.stationes[a->statio].opus == VITA_OPUS_HAURIT)
+        {
+            _haurire(a);
+        }
         redde;
     }
     si (a->status == VITA_OPERATUR && a->mandatum)

@@ -19,6 +19,7 @@
  *       -semen N       semen oppidi et collis (ordinarium I)
  *       -collis N      semen collis solius
  *       -latitudo N  -longitudo N  -viae N  -turris N  -suburbium N
+ *       -via-ultima N (ubi via carraria desinat, x a turri)
  *       -gradus N      solum quae ad gradum N aedificata sunt (0 .. III)
  *       -scala N       pixela per unitatem mundi (ordinarium VI)
  */
@@ -463,6 +464,10 @@ _optiones_legere (
         alioquin si (strcmp(n, "-suburbium") == ZEPHYRUM)
         {
             q->praecepta.suburbium = v;
+        }
+        alioquin si (strcmp(n, "-via-ultima") == ZEPHYRUM)
+        {
+            q->praecepta.via_ultima = v;
         }
         alioquin si (strcmp(n, "-semina") == ZEPHYRUM && v > ZEPHYRUM)
         {

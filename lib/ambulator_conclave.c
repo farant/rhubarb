@@ -54,6 +54,9 @@ structura AmbulatorConclave {
                Ligamina  ligamina;
                     b32  solutus;    /* baculus post introitum semel
                                       * quievit aut persona iam ivit */
+                    b32 limen_tacet; /* intratum baculo foras tento: exitus
+                                      * clausus donec quiescat aut intro
+                                      * eatur */
                     f32  automaton;
                     f32  tempus;
           ConclaveLumen* lumen;      /* NIHIL: machina negavit */
@@ -281,6 +284,7 @@ ambulator_conclave_intrare (
     a->lusor.oculi_inclinatio  = 0.0f;
     a->lusor.corpus.facies     = 180.0f;      /* ad -z: in conclave */
     a->solutus                 = FALSUM;
+    a->limen_tacet             = VERUM;
     a->tempus                  = 0.0f;
     ligamina_liberare(&a->ligamina);
     ligamina_bullam_tacere(&a->ligamina, ACTIO_EXI);
@@ -341,10 +345,33 @@ ambulator_conclave_agere (
         && sursum == 0.0f);
     a->lusor.manus_dextrorsum  = a->solutus ? dextrorsum : 0.0f;
     a->lusor.manus_sursum      = a->solutus ? sursum : 0.0f;
+    si (a->limen_tacet)
+    {
+        f32 x;
+        f32 z;
+
+        /* baculus ipse, etiam dum 'solutus' eum tacet */
+        a->limen_tacet = (dextrorsum != 0.0f || sursum != 0.0f)
+            && a->lusor.corpus.z > -2.2f;
+        si (   a->limen_tacet
+            && mundus_lusor_intentum(&a->lusor, &x, &z) && z > 0.0f)
+        {
+            a->lusor.manus_dextrorsum  = 0.0f;
+            a->lusor.manus_sursum      = 0.0f;
+        }
+    }
+    dextrorsum  = a->lusor.manus_dextrorsum;
+    sursum      = a->lusor.manus_sursum;
     dum (restat > 0.0f)
     {
         f32 dt = restat > GRADUS_MAXIMUS ? GRADUS_MAXIMUS : restat;
 
+        a->lusor.manus_dextrorsum  = dextrorsum;
+        a->lusor.manus_sursum      = sursum;
+        si (a->conclave.petitio.oculus != CONCLAVE_OCULUS_PRIMUS)
+        {
+            conclave_lusorem_ducere(&a->conclave, &a->lusor);
+        }
         mundus_lusor_gradi(&a->lusor, dt);
         restat -= dt;
     }

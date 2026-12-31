@@ -55,6 +55,12 @@ nomen structura {
     i32 mensura_b;
 } Clavis;
 
+/* imago immutabilis cuius clavis iam nota est */
+nomen structura {
+    constans vacuum* pixela;
+             Clavis  clavis;
+} ImagoFida;
+
 nomen structura {
           Clavis clavis;
     PictrixCopia vertices;
@@ -172,6 +178,10 @@ StatuaPictrixQualitas  qualitas;
          PictrixCopia  instantiae_umbrarum;
             Geometria  geometriae[STATUA_PICTRIX_STATUAE_MAXIMAE];
         TexturaParata  texturae[STATUA_PICTRIX_TEXTURAE_MAXIMAE];
+            ImagoFida  fidae[STATUA_PICTRIX_FIDAE_MAXIMAE];
+                  i32  fidarum;
+      constans Statua* observatae[STATUA_PICTRIX_OBSERVATAE_MAXIMAE];
+                  i32  observatarum;
            Inscriptio  inscriptiones[STATUA_PICTRIX_STATUAE_MAXIMAE];
                  /* inscriptiones per statuam: caput catenae cuiusque
                   * situlae et proxima in catena (index + I; ZEPHYRUM:
@@ -295,6 +305,78 @@ _clavis_texturae (
     c.mensura_a = imago->latitudo;
     c.mensura_b = imago->altitudo;
     redde c;
+}
+
+interior Clavis
+_clavis_nota (
+    constans StatuaPictrix* sp,
+            constans Imago* imago)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < sp->fidarum; k++)
+    {
+        si (   sp->fidae[k].pixela == (constans vacuum*)imago->pixela
+            && sp->fidae[k].clavis.mensura_a == imago->latitudo
+            && sp->fidae[k].clavis.mensura_b == imago->altitudo)
+        {
+            redde sp->fidae[k].clavis;
+        }
+    }
+    redde _clavis_texturae(imago);
+}
+
+b32
+statua_pictrix_imagini_fidere (
+    StatuaPictrix* sp,
+   constans Imago* imago)
+{
+    Clavis clavis;
+
+    si (!sp || !imago || !imago->pixela)
+    {
+        redde FALSUM;
+    }
+    clavis = _clavis_nota(sp, imago);
+    si (sp->fidarum >= STATUA_PICTRIX_FIDAE_MAXIMAE)
+    {
+        redde FALSUM;
+    }
+    sp->fidae[sp->fidarum].pixela = (constans vacuum*)imago->pixela;
+    sp->fidae[sp->fidarum].clavis = clavis;
+    sp->fidarum++;
+    redde VERUM;
+}
+
+b32
+statua_pictrix_observare (
+      StatuaPictrix* sp,
+    constans Statua* statua)
+{
+    si (   !sp || !statua
+        || sp->observatarum >= STATUA_PICTRIX_OBSERVATAE_MAXIMAE)
+    {
+        redde FALSUM;
+    }
+    sp->observatae[sp->observatarum++] = statua;
+    redde VERUM;
+}
+
+interior b32
+_observatur (
+    constans StatuaPictrix* sp,
+           constans Statua* statua)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < sp->observatarum; k++)
+    {
+        si (sp->observatae[k] == statua)
+        {
+            redde VERUM;
+        }
+    }
+    redde FALSUM;
 }
 
 
@@ -522,7 +604,7 @@ _texturam_tenere (
             redde k;
         }
     }
-    clavis = _clavis_texturae(imago);
+    clavis = _clavis_nota(sp, imago);
     per (k = ZEPHYRUM; k < STATUA_PICTRIX_TEXTURAE_MAXIMAE
         && k <= (s32)sp->texturarum_summa; k++)
     {
@@ -2150,6 +2232,7 @@ nomen structura {
     i32 nimiae;
     i32 parvae;
     i32 indicum;
+    i32 observati;      /* indices statuarum observatarum */
 } Summa;
 
 /* partes eiusdem clavis in pictionem unam */
@@ -2193,7 +2276,8 @@ _pictionem_componere (
             + (materia->horizontis ? 8.0f : 0.0f)
             + (materia->perforabilis && !materia->ubique ? 16.0f
                 : 0.0f)
-            + (materia->ubique ? 32.0f : 0.0f);
+            + (materia->ubique ? 32.0f : 0.0f)
+            + (materia->cedens ? 64.0f : 0.0f);
         propria->tempestas[2]  = materia->ventosa;
         propria->tempestas[3]  = materia->tremula;
         propria->varia[3]      = materia->metallum;
@@ -2549,6 +2633,7 @@ _colligere (
                          i32  nodus;
                          i32  j;
                          i32  cursus;
+                         b32  observata;
 
     memset(summa, ZEPHYRUM, magnitudo(*summa));
     per (k = ZEPHYRUM; k < numerus; k++)
@@ -2565,6 +2650,7 @@ _colligere (
         {
             perge;
         }
+        observata = _observatur(sp, s);
         basis = stereometria_multiplicare(c->visus, locata->locatio);
         si (_nimis_parva(c, locata, basis))
         {
@@ -2688,6 +2774,10 @@ _colligere (
                 memcpy(sp->matrices + summa->partes * XVI, m.e,
                     INSTANTIA_OCTETI);
                 summa->indicum += pars->indicum;
+                si (observata)
+                {
+                    summa->observati += pars->indicum;
+                }
                 summa->partes++;
             }
         }
@@ -2771,14 +2861,15 @@ _pictiones_parare (
     {
         redde FALSUM;
     }
-    n->pictiones    = summa.partes;
-    n->coacervatae  = summa.coacervatae;
-    n->praeteritae  = summa.praeteritae;
-    n->imparatae    = summa.imparatae;
-    n->nimiae       = summa.nimiae;
-    n->trianguli    = summa.indicum / III;
-    n->parvae       = summa.parvae;
-    sp->pictionum   = summa.coacervatae;
+    n->pictiones            = summa.partes;
+    n->coacervatae          = summa.coacervatae;
+    n->praeteritae          = summa.praeteritae;
+    n->imparatae            = summa.imparatae;
+    n->nimiae               = summa.nimiae;
+    n->trianguli            = summa.indicum / III;
+    n->parvae               = summa.parvae;
+    n->trianguli_observati  = summa.observati / III;
+    sp->pictionum           = summa.coacervatae;
     redde VERUM;
 }
 
@@ -2976,6 +3067,9 @@ statua_pictrix_lux_ordinaria (vacuum)
         NIHIL,                      /* vapores: nulli */
         ZEPHYRUM,
         { 0.0f, 0.0f, 0.0f },       /* puteus: nullus */
+        { 0.0f, 0.0f, 0.0f, 0.0f }, /* velum: nullum */
+        { { { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f },
+            { 0.0f, 0.0f, 0.0f }, 0.0f } }, /* cedentes: nullae */
         { { { 0.0f, 0.0f, 0.0f }, 0.0f, { 0.0f, 0.0f, 0.0f }, 0.0f } },
         ZEPHYRUM,                   /* foci: nulli */
         FALSUM,                     /* foci densi */
@@ -2999,6 +3093,61 @@ _puteum_ponere (
     truncus->puteus[I]         = l->puteus[II] > 0.0f
         ? l->puteus[II] : 0.0f;
     truncus->puteus[II]        = l->puteus[I];
+}
+
+/* domus cedens in truncum: plana ab altitudine scopi numerantur */
+interior vacuum
+_cedentem_ponere (
+      constans StatuaPictrixLux* l,
+                            i32  k,
+                            f32* prima,
+                            f32* altera,
+                            f32* planum)
+{
+    i32 n;
+
+    per (n = ZEPHYRUM; n < IV; n++)
+    {
+        prima[n]   = l->cedentes[k].anguli[n];
+        altera[n]  = l->cedentes[k].anguli[n + IV];
+    }
+    planum[ZEPHYRUM]  = l->cedentes[k].planum[ZEPHYRUM];
+    planum[I]         = l->cedentes[k].planum[I];
+    planum[II]        = l->cedentes[k].planum[II] - l->velum[I];
+    planum[III]       = l->cedentes[k].vis < 1.0f
+        ? l->cedentes[k].vis : 1.0f;
+}
+
+/* VELUM in truncum quadri: scopus in spatium oculi */
+interior vacuum
+_velum_ponere (
+                  TruncusQuadri* truncus,
+      constans StatuaPictrixLux* l,
+             StereometriaMatrix  visus)
+{
+    StereometriaVector p;
+                   f32 w = 1.0f;
+
+    si (   !(l->velum[III] > 0.0f) && !(l->cedentes[ZEPHYRUM].vis
+               > 0.0f)
+        && !(l->cedentes[I].vis > 0.0f) && !(l->cedentes[II].vis
+               > 0.0f))
+    {
+        redde;
+    }
+    _cedentem_ponere(l, ZEPHYRUM, truncus->cedens_a_i,
+        truncus->cedens_a_ii, truncus->cedens_a_planum);
+    _cedentem_ponere(l, I, truncus->cedens_b_i, truncus->cedens_b_ii,
+        truncus->cedens_b_planum);
+    _cedentem_ponere(l, II, truncus->cedens_c_i, truncus->cedens_c_ii,
+        truncus->cedens_c_planum);
+    p = stereometria_punctum_transformare(visus, stereometria_vector(
+        l->velum[ZEPHYRUM], l->velum[I], l->velum[II]), &w);
+    truncus->velum[ZEPHYRUM]  = p.x;
+    truncus->velum[I]         = p.y;
+    truncus->velum[II]        = p.z;
+    truncus->velum[III]       = l->velum[III] < 1.0f ? l->velum[III]
+        : 1.0f;
 }
 
 /* FOCI DENSI per cellas soli: pixelum quodque eos solos quaerit qui
@@ -3994,6 +4143,7 @@ statua_pictrix_scaenam_pingere (
     _umbras_nubium_ponere(&truncus, &l, sol);
     _ventum_ponere(&truncus, &l, visus, inversa);
     _puteum_ponere(&truncus, &l);
+    _velum_ponere(&truncus, &l, visus);
     _focos_ponere(&truncus, &l, visus);
     _resultum_ponere(sp, &truncus, &l);
     si (!_umbras_focorum_parare(sp, locatae, numerus, &l, &truncus, &n))

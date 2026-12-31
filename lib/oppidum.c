@@ -28,6 +28,7 @@
 #define ORA              (U * III / II)
 /* pavimentum sub domos tantum procedit */
 #define SUB_DOMO         (U * IV / V)
+#define LIMEN_SCALARUM   (U * II)
 
 #define DOMUS_MINIMA     (U * XI / II)     /* locus angustior vacat */
 #define SCALAE_LATITUDO  (U * XI / IV)
@@ -670,8 +671,13 @@ _scalas_ponere (
     s32 imum    = _ad(p->inferior[r].y, (x_i0 + x_i1) / II);
     s32 a_z     = _ad(p->superior[r].z, (x_a + x_b) / II) + SUB_DOMO;
     s32 b_z     = _ad(p->inferior[r].z, (x_i0 + x_i1) / II) + U / IV;
+    /* scalae summae nullam viam supra se habent: LIMEN planum ante
+     * gradum primum, aliter solum ibi depressum fovea est ex qua gradus
+     * altior est quam pes scandit */
+    s32 limen   = r == ZEPHYRUM ? I : ZEPHYRUM;
     s32 n       = fixus_coge((summum - imum) * V / (II * U), II,
-        OPPIDUM_TAENIAE_PUNCTA - I);
+        OPPIDUM_TAENIAE_PUNCTA - I
+        - limen);
     s32 i;
 
     si (!t)
@@ -680,13 +686,23 @@ _scalas_ponere (
     }
     per (i = ZEPHYRUM; i <= n; i++)
     {
-        t->a_x[i]  = x_a + (x_i0 - x_a) * i / n;
-        t->b_x[i]  = x_b + (x_i1 - x_b) * i / n;
-        t->a_z[i]  = a_z + (b_z - a_z) * i / n;
-        t->b_z[i]  = t->a_z[i];
-        t->y[i]    = summum + (imum - summum) * i / n;
+        t->a_x[i + limen]  = x_a + (x_i0 - x_a) * i / n;
+        t->b_x[i + limen]  = x_b + (x_i1 - x_b) * i / n;
+        t->a_z[i + limen]  = a_z + (b_z - a_z) * i / n;
+        t->b_z[i + limen]  = t->a_z[i + limen];
+        t->y[i + limen]    = summum + (imum - summum) * i / n;
     }
-    t->puncta = n + I;
+    si (limen)
+    {
+        t->a_x[ZEPHYRUM] = x_a;
+        t->b_x[ZEPHYRUM] = x_b;
+        t->a_z[ZEPHYRUM] = a_z - LIMEN_SCALARUM;
+        t->b_z[ZEPHYRUM] = t->a_z[ZEPHYRUM];
+        /* paulum supra solum, ne ambo in eodem plano fulgeant */
+        t->y[I]         = summum + U / XII;
+        t->y[ZEPHYRUM]  = t->y[I];
+    }
+    t->puncta = n + limen + I;
     t->strata = t->puncta;
     /* pluteus pedem scalarum non angustat */
     _occupare(p, I, r - I, x_a - U, x_b + U);
@@ -1191,8 +1207,9 @@ _foras_ducere (
         s32 y;
 
         x[n] = x[n - I] + latus * II * U;
-        si (_absolutum(x[n]) > 168 * U)
+        si (_absolutum(x[n]) > o->praecepta.via_ultima * U)
         {
+            attactum = o->praecepta.via_ultima < OPPIDUM_VIA_ULTIMA;
             frange;
         }
         y = y0 - (s32)((s64)via * cadit / 1000);
@@ -1200,7 +1217,7 @@ _foras_ducere (
         d = z[n] - z[n - I];
         via += (s32)fixus_radix((i64)((s64)d * d + (s64)IV * U * U));
         t->y[n] = y;
-        si (cadit > ZEPHYRUM && y < U * V)
+        si (cadit > ZEPHYRUM && y < U * o->praecepta.via_ima)
         {
             attactum = VERUM;
             n++;
@@ -1789,14 +1806,16 @@ _punctum_incidere (
             s32 q_x[IV];
             s32 q_z[IV];
             s32 pars;
+            /* limen solum non deprimit */
+            s32 j = t->series == ZEPHYRUM ? I : ZEPHYRUM;
 
             i              = t->puncta - I;
-            q_x[ZEPHYRUM]  = t->a_x[ZEPHYRUM];
-            q_x[I]         = t->b_x[ZEPHYRUM];
+            q_x[ZEPHYRUM]  = t->a_x[j];
+            q_x[I]         = t->b_x[j];
             q_x[II]        = t->b_x[i];
             q_x[III]       = t->a_x[i];
-            q_z[ZEPHYRUM]  = t->a_z[ZEPHYRUM];
-            q_z[I]         = t->b_z[ZEPHYRUM];
+            q_z[ZEPHYRUM]  = t->a_z[j];
+            q_z[I]         = t->b_z[j];
             q_z[II]        = t->b_z[i];
             q_z[III]       = t->a_z[i];
             si (_intra(q_x, q_z, x, z, ORA))
@@ -1804,7 +1823,7 @@ _punctum_incidere (
                 pars = fixus_coge((s32)((s64)(z - q_z[ZEPHYRUM])
                     * FIXUS_UNUM / (q_z[II] - q_z[ZEPHYRUM])), ZEPHYRUM,
                         FIXUS_UNUM);
-                h = _minor(h, fixus_misce(t->y[ZEPHYRUM], t->y[i], pars)
+                h = _minor(h, fixus_misce(t->y[j], t->y[i], pars)
                     - DEPRESSIO - U * IV / V);
             }
             si (_intra(q_x, q_z, x, z, ZEPHYRUM))
@@ -2121,6 +2140,8 @@ oppidum_praecepta_ordinaria (
     q.frons_maxima  = X;
     q.turris        = XXX;
     q.suburbium     = III;
+    q.via_ultima    = OPPIDUM_VIA_ULTIMA;
+    q.via_ima       = V;
     redde q;
 }
 
@@ -2131,6 +2152,10 @@ oppidum_struere (
               OppidumAltitudo  altitudo,
               constans vacuum* datum)
 {
+    /* horae IX, XII, XV (diurnum.h): oriens +x, meridies +z */
+    hic_manens constans s32 SOLES[OPPIDUM_SOLES][III] = {
+        { 724, 593, 415 }, { 0, 839, 587 }, { -724, 593, 415 }
+    };
            Oppidum* o;
               Opus* p;
     memoriae_index  n = (memoriae_index)(OPPIDUM_SOLI_LATITUDO
@@ -2146,7 +2171,10 @@ oppidum_struere (
         || praecepta->frons_maxima > XVI
         || praecepta->turris < XX || praecepta->turris > L
         || praecepta->suburbium < ZEPHYRUM
-        || praecepta->suburbium > III)
+        || praecepta->suburbium > III
+        || praecepta->via_ultima < LX
+        || praecepta->via_ultima > OPPIDUM_VIA_ULTIMA
+        || praecepta->via_ima < -C || praecepta->via_ima > L)
     {
         redde NIHIL;
     }
@@ -2158,6 +2186,7 @@ oppidum_struere (
     }
     memset(o, ZEPHYRUM, magnitudo(*o));
     memset(p, ZEPHYRUM, magnitudo(*p));
+    memcpy(o->soles, SOLES, magnitudo(SOLES));
     o->praecepta  = *praecepta;
     o->altitudo   = altitudo;
     o->datum      = datum;

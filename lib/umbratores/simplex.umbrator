@@ -94,6 +94,15 @@ pixelum f4 pixela (Vertex v)
     f3  lucidum;
 
     /* signa et foramina: ut in lucidus.umbrator */
+    si (signa > 63.5)
+    {
+        si (velo_excisum(v.oculi, pixeli)
+            + domibus_excisum(v.oculi, mundi, pixeli) > 0.5)
+        {
+            excide;
+        }
+        signa = signa - 64.0;
+    }
     si (signa > 31.5)
     {
         ubique = 1.0;

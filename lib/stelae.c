@@ -33,6 +33,8 @@
                                       * possit, aut umbra faciem
                                       * premat */
 #define SILVA_SUMMA        0.55f
+#define AB_OPERE           1.5f      /* pes a muris formae positae */
+#define VIA_SUMMA          0.25f     /* in via trita lapis non stat */
 #define A_CASTRIS          17.0f
 #define A_CASTELLO         5.0f
 #define A_CASTELLO_SUMMUM  46.0f
@@ -201,6 +203,7 @@ stelae_locus_aptus (
 
             si (   altum - medium > FRONS_SURSUM
                 || medium - altum > FRONS_DEORSUM
+                || terrenum_formae_spatium(regio, p_x, z + t) < 0.0f
                 || !_siccum(regio, p_x, z + t, altum))
             {
                 redde FALSUM;

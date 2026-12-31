@@ -18,6 +18,7 @@
 #define CRASSITUDO        0.4f
 #define FACIES_SECTA      0.03f
 #define SOLUM_CRASSUM     0.5f
+#define PES_PARIETUM      -0.02f     /* ubi crepido soli desinit */
 
 enumeratio {
     FONS_NULLUS = 0,
@@ -94,8 +95,8 @@ _zonam (
                        f32  y1,
                        f32  d)
 {
-    conclave_capsa(f, TINCTA_CALX_INFERIOR, t0, t1, y0, y1, d, d
-        + 0.02f);
+    conclave_capsa(f, TINCTA_CALX_INFERIOR, t0, t1, y0 + 0.14f, y1, d,
+        d + 0.02f);
     conclave_capsa(f, TINCTA_LAPIS, t0, t1, y0, y0 + 0.14f, d, d
         + 0.05f);
 }
@@ -112,11 +113,12 @@ _ianuam (
     s32 k;
 
     /* limen lapideum extra parietem prominet: exitus legitur */
-    conclave_capsa(f, TINCTA_LAPIS_CLARUS, x - semi - 0.12f, x + semi
-        + 0.12f, -0.3f, 0.03f, -0.1f, CRASSITUDO + 0.5f);
+    conclave_capsa(f, TINCTA_LAPIS_CLARUS, x - semi - 0.16f, x + semi
+        + 0.16f, -0.3f, 0.03f, -0.1f, CRASSITUDO + 0.5f);
     per (k = -I; k <= I; k += II)
     {
-        f32 t = x + (f32)k * (semi + 0.07f);
+        /* postis ultra finem parietis in vanum prominet */
+        f32 t = x + (f32)k * (semi + 0.05f);
 
         conclave_capsa(f, TINCTA_LIGNUM_VETUS, t - 0.07f, t + 0.07f,
             0.0f, alta < summum ? alta : summum + 0.1f, -0.05f,
@@ -203,7 +205,7 @@ _corpus (
     }
     /* solum, cum crassitudine: in nigro pendet */
     conclave_capsa(f, TINCTA_LAPIS_OBSCURUS, -w, lata + w,
-        -SOLUM_CRASSUM, -0.02f, -longa - w, w);
+        -SOLUM_CRASSUM, PES_PARIETUM, -longa - w, w);
     _lateres(f, 0.0f, lata, margo, 0.0f, 0.0f, ZEPHYRUM);
     /* suggestus: rupes, tabulato ligneo */
     conclave_capsa(f, TINCTA_LAPIS_OBSCURUS, 0.0f, lata, 0.0f, suggestus
@@ -232,9 +234,9 @@ _corpus (
             + 0.03f, y - 0.05f, y, margo, z + 0.04f);
     }
     /* parietes: fundus et lateralis visus integri */
-    conclave_capsa(f, TINCTA_CALX, -w, lata + w, -0.3f, alta, -longa
-        - w, -longa);
-    conclave_capsa(f, TINCTA_CALX, visus_0, visus_1, -0.3f, alta,
+    conclave_capsa(f, TINCTA_CALX, -w, lata + w, PES_PARIETUM, alta,
+        -longa - w, -longa);
+    conclave_capsa(f, TINCTA_CALX, visus_0, visus_1, PES_PARIETUM, alta,
         -longa, w);
     conclave_capsa(f, TINCTA_ATRUM, -w, lata + w, alta, alta
         + FACIES_SECTA, -longa - w, -longa);
@@ -365,9 +367,10 @@ _furnus (
             prof), conclave_ad(f, t1, y1, prof), conclave_ad(f, t1,
             summum, prof), conclave_ad(f, t0, summum, prof), intus);
         /* camera intus */
-        conclave_quadrangulum(f, TINCTA_FULIGO, conclave_ad(f, t0, y0,
-            prof), conclave_ad(f, t1, y1, prof), conclave_ad(f, t1, y1,
-            -prof + 0.4f), conclave_ad(f, t0, y0, -prof + 0.4f),
+        conclave_quadrangulum(f, TINCTA_FULIGO, conclave_ad(f, t0
+            * 0.98f, y0, prof), conclave_ad(f, t1 * 0.98f, y1, prof),
+            conclave_ad(f, t1 * 0.98f, y1, -prof + 0.4f), conclave_ad(f,
+            t0 * 0.98f, y0, -prof + 0.4f),
             conclave_ad(f, (t0 + t1) * 0.6f, y0 + 3.0f, 0.0f));
         /* cunei lateris */
         conclave_quadrangulum(f, c, conclave_ad(f, -os * (f32)cos((f64)
@@ -388,10 +391,10 @@ _furnus (
             imposta - 0.01f, prof, prof + 0.05f);
         /* genae cavi */
         conclave_quadrangulum(f, TINCTA_FULIGO, conclave_ad(f, (f32)k
-            * os * 0.995f, focus, prof), conclave_ad(f, (f32)k * os
-            * 0.995f, imposta, prof), conclave_ad(f, (f32)k * os
-            * 0.995f, imposta, -prof + 0.4f), conclave_ad(f, (f32)k * os
-            * 0.995f, focus, -prof + 0.4f), conclave_ad(f, (f32)k
+            * os * 0.98f, focus, prof), conclave_ad(f, (f32)k * os
+            * 0.98f, imposta, prof), conclave_ad(f, (f32)k * os
+            * 0.98f, imposta, -prof + 0.4f), conclave_ad(f, (f32)k * os
+            * 0.98f, focus, -prof + 0.4f), conclave_ad(f, (f32)k
             * 3.0f, 1.0f, 0.0f));
     }
     /* fuligo supra os */
@@ -562,13 +565,14 @@ _alveus (
 {
     f32 a = alta - 0.3f;
 
-    _crura(f, TINCTA_LIGNUM_VETUS, semi - 0.1f, prof - 0.03f, a, 0.05f);
+    _crura(f, TINCTA_LIGNUM_VETUS, semi - 0.1f, prof - 0.03f, a - 0.04f,
+        0.05f);
     conclave_capsa(f, TINCTA_LIGNUM, -semi, semi, a - 0.04f, a, -prof,
         prof);
-    conclave_capsa(f, TINCTA_LIGNUM, -semi, semi, a, alta, -prof, -prof
-        + 0.05f);
-    conclave_capsa(f, TINCTA_LIGNUM, -semi, semi, a, alta, prof - 0.05f,
-        prof);
+    conclave_capsa(f, TINCTA_LIGNUM, -semi + 0.05f, semi - 0.05f, a,
+        alta, -prof, -prof + 0.05f);
+    conclave_capsa(f, TINCTA_LIGNUM, -semi + 0.05f, semi - 0.05f, a,
+        alta, prof - 0.05f, prof);
     conclave_capsa(f, TINCTA_LIGNUM_VETUS, -semi, -semi + 0.05f, a,
         alta, -prof, prof);
     conclave_capsa(f, TINCTA_LIGNUM_VETUS, semi - 0.05f, semi, a, alta,
@@ -629,7 +633,7 @@ _plutei (
         f32 y = 0.22f + (alta - 0.3f) * (f32)k / 3.0f;
         s32 n = (s32)(semi * 2.0f / 0.3f);
 
-        conclave_capsa(f, TINCTA_LIGNUM, -semi + 0.03f, semi - 0.03f, y,
+        conclave_capsa(f, TINCTA_LIGNUM, -semi + 0.06f, semi - 0.06f, y,
             y + 0.045f, -prof, prof + 0.02f);
         per (j = ZEPHYRUM; j < n; j++)
         {
@@ -759,9 +763,9 @@ _lectus (
     conclave_capsa(f, TINCTA_LIGNUM_VETUS, -semi, semi, 0.0f, 0.6f, prof
         - 0.07f, prof);
     conclave_capsa(f, TINCTA_LIGNUM, -semi, -semi + 0.05f, 0.18f, 0.36f,
-        -prof, prof);
+        -prof + 0.08f, prof - 0.07f);
     conclave_capsa(f, TINCTA_LIGNUM, semi - 0.05f, semi, 0.18f, 0.36f,
-        -prof, prof);
+        -prof + 0.08f, prof - 0.07f);
     conclave_truncus(f, TINCTA_LINUM, -semi + 0.05f, semi - 0.05f,
         0.28f, 0.52f, -prof + 0.08f, prof - 0.08f, 0.04f);
     conclave_gleba(f, TINCTA_LINUM, 0.0f, 0.58f, -prof + 0.34f, semi
@@ -769,9 +773,10 @@ _lectus (
     /* stragulum virgatum, ora pendente */
     per (k = ZEPHYRUM; k < VII; k++)
     {
-        f32 a = -prof + 0.72f + (2.0f * prof - 0.8f) * (f32)k / 7.0f;
-        f32 b = -prof + 0.72f + (2.0f * prof - 0.8f) * (f32)(k + I)
-            / 7.0f;
+        /* finis in tabula pedum latet */
+        f32 longa  = 2.0f * prof - 0.77f;
+        f32 a      = -prof + 0.72f + longa * (f32)k / 7.0f;
+        f32 b      = -prof + 0.72f + longa * (f32)(k + I) / 7.0f;
 
         conclave_truncus(f, TINCTA_LANA + (k % III == I ? I : k == V
             ? II : ZEPHYRUM), -semi - 0.02f, semi + 0.02f, 0.26f, 0.57f,
@@ -923,9 +928,9 @@ _tapete (
     conclave_capsa(f, TINCTA_LANA, -semi, semi, 0.0f, 0.02f, -prof,
         prof);
     conclave_capsa(f, TINCTA_LANA + I, -semi + 0.1f, semi - 0.1f, 0.0f,
-        0.024f, -prof + 0.08f, prof - 0.08f);
+        0.028f, -prof + 0.08f, prof - 0.08f);
     conclave_capsa(f, TINCTA_LANA + II, -semi + 0.22f, semi - 0.22f,
-        0.0f, 0.028f, -prof + 0.18f, prof - 0.18f);
+        0.0f, 0.036f, -prof + 0.18f, prof - 0.18f);
 }
 
 interior vacuum
@@ -1209,7 +1214,10 @@ conclave_statuas_struere (
     per (k = ZEPHYRUM; k < IV; k++)
     {
         s[k]      = statua_structor_creare(piscina);
-        prima[k]  = s[k] ? _colores(s[k], texturae ? texturae : &nullae,
+        /* flammae imaginibus carent: quaeque imago tenta totam legi
+         * cogit (statua_pictrix), ergo sola statua fixa eas habet */
+        prima[k]  = s[k] ? _colores(s[k], texturae && k == ZEPHYRUM
+            ? texturae : &nullae,
             c->petitio.munus == CONCLAVE_PISTRINUM ? ZEPHYRUM
             : c->petitio.semen >> III)
             : -I;

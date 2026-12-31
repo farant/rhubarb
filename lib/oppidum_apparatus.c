@@ -45,6 +45,12 @@ _spatium (
 {
     constans Oppidum* o = (constans Oppidum*)datum;
 
+    /* chors extra muros (oppidum_munia.h) et aditus eius calcati sunt:
+     * arbores ibi non stant */
+    si (o->calcatum && oppidum_tritum(o, x, z) >= FIXUS_UNUM / VIII)
+    {
+        redde ZEPHYRUM;
+    }
     redde oppidum_in_scalis(o, x, z, XX) ? ZEPHYRUM
         : oppidum_obstaculum(o, x, z);
 }
@@ -90,10 +96,6 @@ oppidum_locum_describere (
     constans OppidumRete* rete,
           ApparatusLocus* exitus)
 {
-    /* soles horae IX, XII, XV (diurnum.h): oriens +x, meridies +z */
-    hic_manens constans s32 SOLES[APPARATUS_SOLES][III] = {
-        { 724, 593, 415 }, { 0, 839, 587 }, { -724, 593, 415 }
-    };
       ApparatusParies* parietes;
     ApparatusApertura* aperturae;
        ApparatusDomus* domus;
@@ -133,7 +135,7 @@ oppidum_locum_describere (
         redde FALSUM;
     }
     memset(exitus, ZEPHYRUM, magnitudo(*exitus));
-    memcpy(exitus->soles, SOLES, magnitudo(SOLES));
+    memcpy(exitus->soles, o->soles, magnitudo(exitus->soles));
     exitus->semen      = o->praecepta.semen;
     exitus->datum      = o;
     exitus->solum      = _solum;
@@ -274,7 +276,8 @@ oppidum_locum_describere (
     per (k = ZEPHYRUM; k < o->occupatorum; k++)
     {
         constans OppidumOccupatum* e = &o->occupata[k];
-        ApparatusOccupatum* q = &occupata[exitus->occupatorum];
+               ApparatusOccupatum* q =
+                   &occupata[exitus->occupatorum];
 
         si (e->aedificium < ZEPHYRUM)
         {
