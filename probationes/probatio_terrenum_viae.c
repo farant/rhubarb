@@ -4,6 +4,7 @@
 #include "latina.h"
 #include "credo.h"
 #include <stdio.h>
+#include "gramen.h"
 #include "terrenum.h"
 #include "terrenum_viae.h"
 #include <math.h>
@@ -258,6 +259,61 @@ _sectio_vacua (
     CREDO_VERUM(picta > L);
 }
 
+/* caespites tesserae ipsius (non solum gramen_copia): in via strata
+ * nulli, extra eam ut ante */
+interior s32
+_caespites_in_via (
+    constans TerrenumRegio* regio,
+    constans TerrenumRegio* cum_via,
+                       s32* omnes)
+{
+    hic_manens i8 PIXELA[XVI];
+     GramenMores mores    = gramen_mores_ordinarii();
+         Piscina* piscina = piscina_generare_dynamicum("gramen", 1 << 20);
+         Statua* s;
+           Imago solum;
+             i32 k;
+             s32 n = ZEPHYRUM;
+
+    memset(&solum, ZEPHYRUM, magnitudo(solum));
+    solum.latitudo  = II;
+    solum.altitudo  = II;
+    solum.pixela    = PIXELA;
+    s = gramen_tesseram_struere(regio, 64.0f, 32.0f, 32.0f, 1.0f, &mores,
+        &solum, piscina, NIHIL);
+    *omnes = s ? (s32)s->verticum : ZEPHYRUM;
+    per (k = ZEPHYRUM; s && k < s->verticum; k++)
+    {
+        n += terrenum_viae_spatium(cum_via, s->positiones[k * III],
+            s->positiones[k * III + II]) < -0.7f;
+    }
+    piscina_destruere(piscina);
+    redde n;
+}
+
+interior vacuum
+_sectio_gramen (
+    CredoContextus* c)
+{
+    TerrenumRegio nuda   = _regio(_clivus, NIHIL);
+    TerrenumRegio regio  = nuda;
+             Rete r;
+              s32 ante;
+              s32 post;
+              s32 omnes_ante;
+              s32 omnes_post;
+
+    (vacuum)_dare(c, &regio, &r);
+    ante = _caespites_in_via(&nuda, &regio, &omnes_ante);
+    post = _caespites_in_via(&regio, &regio, &omnes_post);
+    imprimere("  vertices graminis in via: %d, manent %d; omnes %d, %d\n",
+        (integer)ante, (integer)post, (integer)omnes_ante,
+        (integer)omnes_post);
+    CREDO_VERUM(ante > C);
+    CREDO_VERUM(post * XX < ante);
+    CREDO_VERUM(omnes_post * II > omnes_ante);
+}
+
 interior vacuum
 _sectio_aqua (
     CredoContextus* c)
@@ -305,6 +361,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "modus", _sectio_modus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "bivium", _sectio_bivium, NIHIL, NIHIL, NIHIL, NIHIL },
     { "vacua", _sectio_vacua, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "gramen", _sectio_gramen, NIHIL, NIHIL, NIHIL, NIHIL },
     { "aqua", _sectio_aqua, NIHIL, NIHIL, NIHIL, NIHIL },
     { "prava", _sectio_prava, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
