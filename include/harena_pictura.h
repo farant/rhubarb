@@ -294,6 +294,19 @@ harena_picturae_punctum (
                        f32* x,
                        f32* z);
 
+/* athletae vestes laxas gerant (pannus_lusoris.h): sola pictura. Sine
+ * hac vocatione rigidae manent */
+vacuum
+harena_picturam_vestire (
+    HarenaPictura* pictura);
+
+/* vestes laxas reddit; post harena_picturam_vestire, ante finem
+ * pictricis. @pictura NIHIL licet */
+vacuum
+harena_picturam_exuere (
+    HarenaPictura* pictura,
+    StatuaPictrix* sp);
+
 /* scaenam totam pingere, inter pictrix_quadrum_incipere et
  * praesentare. @prior: status gradus prioris; @pars 0 .. 1 inter
  * eos. @personae_index: index personae cuiusque athletae */
