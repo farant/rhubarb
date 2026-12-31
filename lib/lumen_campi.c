@@ -24,7 +24,9 @@
 
 /* lucerna procul: hinc evanescit, illinc nulla est */
 #define CONSPECTUS     90.0f
-#define EVANESCIT      65.0f
+#define EVANESCIT      0.72f     /* pars conspectus */
+/* crepusculum: quanto post primam ultima incipiat */
+#define MORA_CREPUSCULI 0.8f
 /* quantum per arcam reddat, secundum distantiam a persona */
 #define REDDIT_TOTA    9.0f
 #define REDDIT_NULLA   17.0f
@@ -51,6 +53,7 @@ structura LumenCampi {
                      i32  gradus;
                LumenFons  fontes[LUMEN_CAMPI_FONTES];
                      i32  fontium;
+                     f32  vires[LUMEN_CAMPI_FONTES];
             LuxResultans* machinae[II];
                      i32  praesens;         /* machina quae pingitur */
                      b32  parata;           /* praesens valet */
@@ -132,6 +135,8 @@ lumen_campi_fontes_ponere (
      constans LumenFons* fontes,
                     i32  numerus)
 {
+    i32 k;
+
     si (!l || (numerus > ZEPHYRUM && !fontes))
     {
         redde ZEPHYRUM;
@@ -139,7 +144,23 @@ lumen_campi_fontes_ponere (
     l->fontium = numerus < LUMEN_CAMPI_FONTES ? numerus
         : LUMEN_CAMPI_FONTES;
     memcpy(l->fontes, fontes, l->fontium * magnitudo(*fontes));
+    per (k = ZEPHYRUM; k < l->fontium; k++)
+    {
+        l->vires[k] = 1.0f;
+    }
     redde l->fontium;
+}
+
+vacuum
+lumen_campi_vim_ponere (
+    LumenCampi* l,
+           i32  fons,
+           f32  vis)
+{
+    si (l && fons < l->fontium)
+    {
+        l->vires[fons] = vis;
+    }
 }
 
 vacuum
@@ -188,6 +209,16 @@ lumen_campi_nox (
     f32 elevatio)
 {
     redde _cadere(elevatio, SOL_PLENA, SOL_ACCENDIT);
+}
+
+f32
+lumen_campi_fontis_nox (
+    f32 nox,
+    f32 mora)
+{
+    f32 t = nox * (1.0f + MORA_CREPUSCULI) - mora * MORA_CREPUSCULI;
+
+    redde t < 0.0f ? 0.0f : t > 1.0f ? 1.0f : t;
 }
 
 
@@ -507,6 +538,40 @@ _via (
     redde (f32)sqrt((f64)(x * x + y * y + z * z));
 }
 
+/* CONSPECTUS: ubi primus qui iam non capitur stat, aut ante. Cum
+ * distantiis leniter mutatur; ergo quisque iam nullus est cum
+ * excluditur. Fontes qui non ardent quoque numerantur, ne accensio
+ * unius ceteros moveat */
+interior f32
+_conspectus (
+    constans f32* viae,
+             i32  numerus)
+{
+    f32 proximae[STATUA_PICTRIX_FOCI_MAXIMI + I];
+    i32 n = ZEPHYRUM;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        i32 j;
+
+        si (viae[k] >= CONSPECTUS || (n > STATUA_PICTRIX_FOCI_MAXIMI
+            && viae[k] >= proximae[STATUA_PICTRIX_FOCI_MAXIMI]))
+        {
+            perge;
+        }
+        j  = n > STATUA_PICTRIX_FOCI_MAXIMI ? STATUA_PICTRIX_FOCI_MAXIMI
+            : n++;
+        per (; j > ZEPHYRUM && proximae[j - I] > viae[k]; j--)
+        {
+            proximae[j] = proximae[j - I];
+        }
+        proximae[j] = viae[k];
+    }
+    redde n > STATUA_PICTRIX_FOCI_MAXIMI
+        ? proximae[STATUA_PICTRIX_FOCI_MAXIMI] : CONSPECTUS;
+}
+
 /* fontes in focos, ordine fixo. @viae: distantia cuiusque a persona */
 interior i32
 _accendere (
@@ -517,19 +582,29 @@ _accendere (
        StatuaPictrixFocus* foci,
                       f32* viae)
 {
+    f32 omnes[LUMEN_CAMPI_FONTES];
+    f32 conspectus;
     i32 n = ZEPHYRUM;
     i32 k;
     i32 j;
 
     per (k = ZEPHYRUM; k < l->fontium; k++)
     {
+        omnes[k] = _via(l->fontes[k].locus, locus);
+    }
+    conspectus = _conspectus(omnes, l->fontium);
+
+    per (k = ZEPHYRUM; k < l->fontium; k++)
+    {
         constans LumenFons* q = &l->fontes[k];
-                       f32  via = _via(q->locus, locus);
-                       f32  vis = nox * _cadere(via, EVANESCIT,
-                           CONSPECTUS);
+                       f32  via = omnes[k];
+                       f32  vis = l->vires[k]
+                           * lumen_campi_fontis_nox(nox, q->mora)
+                           * _cadere(via, conspectus * EVANESCIT,
+                               conspectus);
         StatuaPictrixFocus* f   = &foci[n];
 
-        si (!(vis > 0.0f))
+        si (!(vis > 0.0f) || n >= STATUA_PICTRIX_FOCI_MAXIMI)
         {
             perge;
         }
@@ -627,7 +702,7 @@ lumen_campi_accendere (
                      f64  tempus,
         StatuaPictrixLux* lux)
 {
-    f32 viae[LUMEN_CAMPI_FONTES];
+    f32 viae[STATUA_PICTRIX_FOCI_MAXIMI];
     b32 prope = FALSUM;
     i32 k;
 

@@ -38,7 +38,10 @@
 #include "statua_pictrix.h"
 #include "statua_pictura.h"
 
-#define LUMEN_CAMPI_FONTES  STATUA_PICTRIX_FOCI_MAXIMI
+/* quot capiantur. Simul ardent non plures quam
+ * STATUA_PICTRIX_FOCI_MAXIMI, personae proximi: ubi densi sunt,
+ * conspectus tam brevis fit ut qui excluditur iam ante evanuerit */
+#define LUMEN_CAMPI_FONTES  CXXVIII
 
 /* quid pingatur: quisque gradus priorem includit */
 enumeratio {
@@ -56,6 +59,7 @@ nomen structura {
     /* locus cum flamma tremit: umbrae currunt, sed facies VI quoque
      * quadro iterum pinguntur */
     b32 mobilis;
+    f32 mora;             /* crepusculo: ZEPHYRUM primus, I ultimus */
 } LumenFons;
 
 /* pars indicis scaenae quae STAT (solum, saxa, domus) */
@@ -96,6 +100,14 @@ lumen_campi_fontes_ponere (
      constans LumenFons* fontes,
                     i32  numerus);
 
+/* quantum fons ardeat (ignis officinae): 0 .. I. Initio I, etiam post
+ * lumen_campi_fontes_ponere */
+vacuum
+lumen_campi_vim_ponere (
+    LumenCampi* l,
+           i32  fons,
+           f32  vis);
+
 vacuum
 lumen_campi_gradum_ponere (
     LumenCampi* l,
@@ -106,6 +118,12 @@ lumen_campi_gradum_ponere (
 f32
 lumen_campi_nox (
     f32 elevatio);
+
+/* eadem fontis unius: serius accenditur, mane prius exstinguitur */
+f32
+lumen_campi_fontis_nox (
+    f32 nox,
+    f32 mora);
 
 /* @series: tantum quod stat et a lumen_campi_statuam_dimittere
  * nuntiatur antequam moritur. @locus: persona, caput (xyz).

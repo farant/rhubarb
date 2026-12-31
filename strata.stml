@@ -301,7 +301,7 @@
     <familia titulus="oppidum"
              descriptio="oppidum in clivo: consilium ex semine et terra, statuae, texturae, iudicium, mundus probationis"
              moduli="oppidum oppidum_clivus oppidum_iudicium oppidum_locus
-                     oppidum_materia oppidum_munia oppidum_munia_statua oppidum_rete oppidum_statua oppidum_facies oppidum_apparatus oppidum_campana oppidum_conclave oppidum_caminus oppidum_cedens"
+                     oppidum_materia oppidum_munia oppidum_munia_statua oppidum_rete oppidum_statua oppidum_facies oppidum_lumina oppidum_apparatus oppidum_campana oppidum_conclave oppidum_caminus oppidum_cedens"
              plagulae="tools/oppidum.c"/>
     <familia titulus="conclave_italicum" moduli="conclave_statua conclave_supellex conclave_tinctae"
              descriptio="stilus conclavium oppidi Italici"

@@ -1,18 +1,18 @@
-/* ambulator_lumina.h - LUCERNAE VICI ET FOCULUS in ludo ambulatoris
+/* ambulator_lumina.h - OPPIDUM NOCTU ET FOCULUS in ludo ambulatoris
  * (-lumina-foris): res quae videntur, et fontes quos lumen_campi.h
  * accendit
  *
- * EXPERIMENTUM: nisi iussum est nihil creatur. Vicus unus lucernas
- * habet - is ubi plurimae ianuae domuum prope sunt; foculus unus in
- * solo aperto ardet.
+ * Nisi iussum est nihil creatur. Loca lucernarum, ignes officinarum et
+ * fenestrae lucentes ex oppidum_lumina.h; foculus unus in solo aperto.
  *
  * USUS:
  *   ambulator_lumina_parare(&a, piscina, pictrix, opifices, gradus);
- *   ambulator_lumina_vicum_ponere(&a, &locus, ianuae, numerus);
+ *   ambulator_lumina_oppidum_ponere(&a, piscina, &locus, munia);
  *   ambulator_lumina_foculum_ponere(&a, x, y, z);
  *   quoque quadro:
- *     ambulator_lumina_locare(&a, elevatio, tempus, index);
+ *     ambulator_lumina_locare(&a, elevatio, minuta, tempus, index);
  *     ambulator_lumina_accendere(&a, series, serierum, caput, &lux);
+ *     n = ambulator_lumina_scintillas(&a, caput, scintillae, n, MAX);
  */
 #ifndef AMBULATOR_LUMINA_H
 #define AMBULATOR_LUMINA_H
@@ -22,13 +22,14 @@
 #include "latina.h"
 #include "forma_locanda.h"
 #include "lumen_campi.h"
-#include "oppidum_conclave.h"
 #include "oppidum_locus.h"
+#include "oppidum_lumina.h"
+#include "oppidum_munia.h"
 #include "piscina.h"
 #include "statua_locatae.h"
 #include "statua_pictrix.h"
 
-#define AMBULATOR_LUCERNAE_MAXIMAE  VIII
+#define AMBULATOR_LUCERNAE_MAXIMAE  OPPIDUM_LUMINA_MAXIMA
 #define AMBULATOR_FLAMMAE           IV
 
 /* -lumina-foris */
@@ -42,14 +43,24 @@ enumeratio {
 nomen structura {
     f32 locus[III];      /* flamma */
     f32 angulus;         /* a pariete foras */
+    s32 genus;           /* OPPIDUM_LUMEN_* */
+    s32 sedes;           /* ignis: index loci munium */
+    f32 mora;            /* crepusculo */
+    f32 vis;             /* ignis: hac hora */
 } AmbulatorLucerna;
 
 nomen structura {
              i32  gradus;
       LumenCampi* campi;
     FormaLocanda  lucerna[II];       /* exstincta, accensa */
+    FormaLocanda  vitrum;            /* lucernae tabernae */
+    FormaLocanda  vitra[OPPIDUM_VITRORUM_GREGES];
+             b32  vitra_adsunt[OPPIDUM_VITRORUM_GREGES];
+             s32  vitrorum;
     FormaLocanda  focus;             /* lapides et ligna */
     FormaLocanda  flammae[AMBULATOR_FLAMMAE];
+    FormaLocanda  flammulae[AMBULATOR_FLAMMAE];  /* furni, fornacis */
+ constans OppidumMunia* munia;
 AmbulatorLucerna  lucernae[AMBULATOR_LUCERNAE_MAXIMAE];
              i32  lucernarum;
              f32  foculus[III];
@@ -72,13 +83,14 @@ vacuum
 ambulator_lumina_claudere (
     AmbulatorLumina* a);
 
-/* Redde: quot lucernae positae sint */
+/* lucernae, ignes et fenestrae oppidi. @munia: NIHIL licet; vivat
+ * quamdiu @a. Redde: quot fontes positi sint */
 i32
-ambulator_lumina_vicum_ponere (
-             AmbulatorLumina* a,
-       constans OppidumLocus* locus,
-    constans OppidumConclave* ianuae,
-                         s32  ianuarum);
+ambulator_lumina_oppidum_ponere (
+          AmbulatorLumina* a,
+                  Piscina* piscina,
+    constans OppidumLocus* locus,
+    constans OppidumMunia* munia);
 
 vacuum
 ambulator_lumina_foculum_ponere (
@@ -87,11 +99,13 @@ ambulator_lumina_foculum_ponere (
                 f32  y,
                 f32  z);
 
-/* @elevatio: sinus altitudinis solis; @tempus: secundae */
+/* @elevatio: sinus altitudinis solis; @minuta: diei; @tempus:
+ * secundae */
 vacuum
 ambulator_lumina_locare (
     AmbulatorLumina* a,
                 f32  elevatio,
+                s32  minuta,
                 f64  tempus,
       StatuaLocatae* index);
 
@@ -103,5 +117,15 @@ ambulator_lumina_accendere (
                      i32  serierum,
             constans f32* caput,
         StatuaPictrixLux* lux);
+
+/* halones lucernarum post alias scintillas addere; post
+ * ambulator_lumina_locare. Redde: numerus novus */
+i32
+ambulator_lumina_scintillas (
+    constans AmbulatorLumina* a,
+                constans f32* caput,
+             StatuaScintilla* series,
+                         i32  numerus,
+                         i32  maximum);
 
 #endif /* AMBULATOR_LUMINA_H */

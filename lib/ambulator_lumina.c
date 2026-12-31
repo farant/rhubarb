@@ -1,23 +1,31 @@
 /* ambulator_lumina.c - vide ambulator_lumina.h */
 
 #include "ambulator_lumina.h"
+#include "fixus.h"
 #include "focus_electio.h"
 #include "statua_structor.h"
 #include "stereometria.h"
 #include <math.h>
 #include <string.h>
 
-/* lucerna a limine: ad latus, foras, sursum */
-#define LATUS          1.0f
-#define FORAS          0.42f
-#define SURSUM         2.35f
-#define VICUS_RADIUS   26.0f     /* ianuae eiusdem vici */
-#define LUCERNAE_INTER 3.0f      /* propiores una sunt */
+#define FORAS          ((f32)OPPIDUM_LUCERNAE_FORAS \
+    / (f32)OPPIDUM_UNITAS)
+#define VITRUM_LATUM   0.85f
+#define VITRUM_ANTE    0.085f    /* ante tabulam foraminis */
 #define LUCERNAE_RADIUS 11.0f
 #define FOCULI_RADIUS  17.0f
 #define FLAMMAE_ALTUM  0.75f     /* medium lucis foculi */
 #define FLAMMAE_PER_SECUNDAM 9.0
 #define ARDET          0.05f
+#define IGNIS_RADIUS   9.0f      /* furni et fornacis */
+#define IGNIS_SCALA    0.34f     /* flammae foculi in ore furni */
+#define ORIS_ALTUM     0.3f      /* focus oris infra medium lucis */
+/* HALO: prope tenuis, procul lucernam ipsam supplet */
+#define HALO_RADIUS    0.15f
+#define HALO_PROPE     0.22f
+#define HALO_PROCUL    1.5f
+#define HALO_AB        18.0f
+#define HALO_AD        75.0f
 
 interior s32
 _color (
@@ -57,6 +65,26 @@ _gleba (
         stereometria_vector(latum, altum, latum), 0.0f, I);
 }
 
+/* lux propria, sine umbra; et procul pingitur, ut domus ipsae
+ * (StatuaMateria.ubique), et cum eis oculo cedit */
+interior vacuum
+_materias_parare (
+    FormaLocanda* forma,
+             b32  emissiva)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < forma->statua->materiarum; k++)
+    {
+        StatuaMateria* m = &forma->statua->materiae[k];
+
+        m->sine_umbra  = VERUM;
+        m->ubique      = VERUM;
+        m->cedens      = VERUM;
+        m->emissiva    = emissiva;
+    }
+}
+
 /* Origo: medium vitri; paries ad -z. Ferrum umbram non iacit: lux in
  * ipsa lucerna stat, et virgae eius vicum totum umbris secarent */
 interior b32
@@ -68,7 +96,6 @@ _lucernam_struere (
     StatuaStructor* s       = statua_structor_creare(piscina);
                s32  ferrum;
                s32  vitrum;
-               i32  k;
 
     si (!s)
     {
@@ -90,11 +117,30 @@ _lucernam_struere (
     {
         redde FALSUM;
     }
-    per (k = ZEPHYRUM; k < forma->statua->materiarum; k++)
-    {
-        forma->statua->materiae[k].sine_umbra = VERUM;
-    }
+    _materias_parare(forma, FALSUM);
     forma->statua->materiae[vitrum].emissiva = accensa;
+    redde VERUM;
+}
+
+/* vitrum ardens supra lucernam quam taberna ipsa habet */
+interior b32
+_vitrum_struere (
+         Piscina* piscina,
+    FormaLocanda* forma)
+{
+    StatuaStructor* s = statua_structor_creare(piscina);
+
+    si (!s)
+    {
+        redde FALSUM;
+    }
+    _capsa(s, _color(s, 255.0f, 196.0f, 104.0f), 0.0f, 0.0f, 0.13f,
+        0.216f, 0.13f);
+    si (!forma_locanda_finire(piscina, s, forma))
+    {
+        redde FALSUM;
+    }
+    _materias_parare(forma, VERUM);
     redde VERUM;
 }
 
@@ -186,11 +232,7 @@ _flammam_struere (
     {
         redde FALSUM;
     }
-    per (k = ZEPHYRUM; k < forma->statua->materiarum; k++)
-    {
-        forma->statua->materiae[k].emissiva    = VERUM;
-        forma->statua->materiae[k].sine_umbra  = VERUM;
-    }
+    _materias_parare(forma, VERUM);
     redde VERUM;
 }
 
@@ -218,10 +260,13 @@ ambulator_lumina_parare (
     bene = a->campi != NIHIL
         && _lucernam_struere(piscina, FALSUM, &a->lucerna[ZEPHYRUM])
         && _lucernam_struere(piscina, VERUM, &a->lucerna[I])
+        && _vitrum_struere(piscina, &a->vitrum)
         && _focum_struere(piscina, a);
     per (k = ZEPHYRUM; k < AMBULATOR_FLAMMAE && bene; k++)
     {
         bene = _flammam_struere(piscina, k, &a->flammae[k]);
+        a->flammulae[k]        = a->flammae[k];
+        a->flammulae[k].scala  = IGNIS_SCALA;
     }
     si (!bene)
     {
@@ -257,14 +302,20 @@ _fontes_renovare (
     memset(fontes, ZEPHYRUM, magnitudo(fontes));
     per (k = ZEPHYRUM; k < a->lucernarum; k++, n++)
     {
-        memcpy(fontes[n].locus, a->lucernae[k].locus,
-            magnitudo(fontes[n].locus));
-        fontes[n].lux[ZEPHYRUM]  = 2.6f;
-        fontes[n].lux[I]         = 1.45f;
-        fontes[n].lux[II]        = 0.55f;
-        fontes[n].radius         = LUCERNAE_RADIUS;
-        fontes[n].semidiametrum  = 0.07f;
-        fontes[n].genus          = FOCUS_CANDELA;
+        constans AmbulatorLucerna* l = &a->lucernae[k];
+                              b32  ignis = l->genus
+                                  == OPPIDUM_LUMEN_FURNUS
+                                  || l->genus == OPPIDUM_LUMEN_FORNAX;
+
+        memcpy(fontes[n].locus, l->locus, magnitudo(fontes[n].locus));
+        fontes[n].lux[ZEPHYRUM]  = ignis ? 3.4f : 2.6f;
+        fontes[n].lux[I]         = ignis ? 1.35f : 1.45f;
+        fontes[n].lux[II]        = ignis ? 0.35f : 0.55f;
+        fontes[n].radius         = ignis ? IGNIS_RADIUS
+            : LUCERNAE_RADIUS;
+        fontes[n].semidiametrum  = ignis ? 0.16f : 0.07f;
+        fontes[n].genus          = ignis ? FOCUS_IGNIS : FOCUS_CANDELA;
+        fontes[n].mora           = l->mora;
     }
     si (a->foculus_adest)
     {
@@ -283,91 +334,136 @@ _fontes_renovare (
     (vacuum)lumen_campi_fontes_ponere(a->campi, fontes, n);
 }
 
-interior f32
-_quadratum (
-    constans f32* a,
-    constans f32* b)
+/* VITRA: grex quisque statua una totius oppidi, in mundo ipso structa.
+ * Quattuor partes: inter eas foramen atrum ut crux fenestrae manet */
+interior b32
+_vitra_struere (
+          AmbulatorLumina* a,
+                  Piscina* piscina,
+    constans OppidumLocus* locus)
 {
-    f32 x = a[ZEPHYRUM] - b[ZEPHYRUM];
-    f32 y = a[I] - b[I];
-    f32 z = a[II] - b[II];
+     OppidumVitrum* vitra = (OppidumVitrum*)piscina_allocare(piscina,
+         OPPIDUM_VITRA_MAXIMA * magnitudo(OppidumVitrum));
+    StatuaStructor* s[OPPIDUM_VITRORUM_GREGES];
+               s32  materiae[OPPIDUM_VITRORUM_GREGES];
+               s32  numerus;
+               s32  k;
 
-    redde x * x + y * y + z * z;
-}
+    si (!vitra)
+    {
+        redde FALSUM;
+    }
+    per (k = ZEPHYRUM; k < OPPIDUM_VITRORUM_GREGES; k++)
+    {
+        s[k] = statua_structor_creare(piscina);
+        si (!s[k])
+        {
+            redde FALSUM;
+        }
+        /* candela rubrior, lucerna clarior */
+        materiae[k] = _color(s[k], 255.0f, 158.0f + 9.0f * (f32)(k
+            % V), 66.0f + 10.0f * (f32)(k % V));
+    }
+    numerus = oppidum_vitra_legere(locus->oppidum, vitra,
+        OPPIDUM_VITRA_MAXIMA);
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        constans OppidumVitrum* v = &vitra[k];
+                           f32  p[III];
+                           f32  ante[III];
+                           f32  n_x;
+                           f32  n_z;
+                           f32  altum = (f32)v->altitudo
+                               / (f32)OPPIDUM_UNITAS;
+                           i32  j;
 
-interior vacuum
-_ianuam_legere (
-       constans OppidumLocus* locus,
-    constans OppidumConclave* q,
-                         f32* p)
-{
-    oppidum_retis_locus(locus, q->x, q->y, q->z, p);
+        oppidum_retis_locus(locus, v->x, v->imum, v->z, p);
+        oppidum_retis_locus(locus, v->x + v->d_x, v->imum, v->z
+            + v->d_z, ante);
+        n_x  = (ante[ZEPHYRUM] - p[ZEPHYRUM]) * (f32)OPPIDUM_UNITAS
+            / (f32)OPPIDUM_LUMINIS_DIRECTIO;
+        n_z  = (ante[II] - p[II]) * (f32)OPPIDUM_UNITAS
+            / (f32)OPPIDUM_LUMINIS_DIRECTIO;
+        per (j = ZEPHYRUM; j < IV; j++)
+        {
+                           f32 t0 = j & I ? 0.03f : 0.05f - 0.5f
+                               * VITRUM_LATUM;
+                           f32 t1 = j & I ? 0.5f * VITRUM_LATUM - 0.05f
+                               : -0.03f;
+                           f32 y0 = p[I] + (j & II ? altum * 0.55f
+                               + 0.03f : 0.05f);
+                           f32 y1 = p[I] + (j & II ? altum - 0.05f
+                               : altum * 0.55f - 0.03f);
+                           f32 x  = p[ZEPHYRUM] + n_x * VITRUM_ANTE;
+                           f32 z  = p[II] + n_z * VITRUM_ANTE;
+            StereometriaVector q[IV];
+            StereometriaVector intus = stereometria_vector(x - n_x,
+                (y0 + y1) * 0.5f, z - n_z);
+
+            q[ZEPHYRUM]  = stereometria_vector(x + n_z * t0, y0, z - n_x
+                * t0);
+            q[I]         = stereometria_vector(x + n_z * t1, y0, z - n_x
+                * t1);
+            q[II]        = stereometria_vector(x + n_z * t1, y1, z - n_x
+                * t1);
+            q[III]       = stereometria_vector(x + n_z * t0, y1, z - n_x
+                * t0);
+            statua_structor_triangulum(s[v->grex], materiae[v->grex],
+                q[ZEPHYRUM], q[I], q[II], intus, NIHIL);
+            statua_structor_triangulum(s[v->grex], materiae[v->grex],
+                q[ZEPHYRUM], q[II], q[III], intus, NIHIL);
+        }
+    }
+    a->vitrorum = numerus;
+    per (k = ZEPHYRUM; k < OPPIDUM_VITRORUM_GREGES; k++)
+    {
+        a->vitra_adsunt[k] = statua_structor_triangula(s[k]) > ZEPHYRUM
+            && forma_locanda_finire(piscina, s[k], &a->vitra[k]);
+        si (a->vitra_adsunt[k])
+        {
+            _materias_parare(&a->vitra[k], VERUM);
+        }
+    }
+    redde VERUM;
 }
 
 i32
-ambulator_lumina_vicum_ponere (
-             AmbulatorLumina* a,
-       constans OppidumLocus* locus,
-    constans OppidumConclave* ianuae,
-                         s32  ianuarum)
+ambulator_lumina_oppidum_ponere (
+          AmbulatorLumina* a,
+                  Piscina* piscina,
+    constans OppidumLocus* locus,
+    constans OppidumMunia* munia)
 {
-    s32 optima   = -I;
-    s32 plurimae = ZEPHYRUM;
-    f32 medium[III];
-    f32 p[III];
-    s32 k;
-    s32 j;
+    OppidumLumen lumina[OPPIDUM_LUMINA_MAXIMA];
+             s32 numerus;
+             s32 k;
 
-    si (!a || !a->campi || !locus || !ianuae || ianuarum <= ZEPHYRUM)
+    si (!a || !a->campi || !piscina || !locus || !locus->oppidum)
     {
         redde ZEPHYRUM;
     }
-    per (k = ZEPHYRUM; k < ianuarum; k++)
+    a->munia  = munia;
+    numerus   = oppidum_lumina_legere(locus->oppidum, munia, lumina,
+        OPPIDUM_LUMINA_MAXIMA);
+    per (k = ZEPHYRUM; k < numerus; k++)
     {
-        s32 n = ZEPHYRUM;
+        constans OppidumLumen* q = &lumina[k];
+             AmbulatorLucerna* l = &a->lucernae[k];
+                          f32  foras[III];
 
-        _ianuam_legere(locus, &ianuae[k], medium);
-        per (j = ZEPHYRUM; j < ianuarum; j++)
-        {
-            _ianuam_legere(locus, &ianuae[j], p);
-            n += _quadratum(p, medium) < VICUS_RADIUS * VICUS_RADIUS
-                ? I : ZEPHYRUM;
-        }
-        si (n > plurimae)
-        {
-            plurimae  = n;
-            optima    = k;
-        }
+        oppidum_retis_locus(locus, q->x, q->y, q->z, l->locus);
+        oppidum_retis_locus(locus, q->x + q->d_x, q->y, q->z + q->d_z,
+            foras);
+        l->angulus  = (f32)atan2((f64)(foras[ZEPHYRUM]
+            - l->locus[ZEPHYRUM]), (f64)(foras[II] - l->locus[II]));
+        l->genus    = q->genus;
+        l->sedes    = q->locus;
+        l->vis      = 1.0f;
+        l->mora     = (f32)fixus_fortuitum((i32)k, 7u,
+            locus->oppidum->praecepta.semen) / (f32)FIXUS_UNUM;
     }
-    a->lucernarum = ZEPHYRUM;
-    _ianuam_legere(locus, &ianuae[optima], medium);
-    per (k = ZEPHYRUM; k < ianuarum
-        && a->lucernarum < AMBULATOR_LUCERNAE_MAXIMAE; k++)
-    {
-        AmbulatorLucerna* l = &a->lucernae[a->lucernarum];
-                     f32  x = (f32)ianuae[k].d_x
-                         / (f32)OPPIDUM_RETIS_DIRECTIO;
-                     f32  z = (f32)ianuae[k].d_z
-                         / (f32)OPPIDUM_RETIS_DIRECTIO;
-                     b32  prope = FALSUM;
-                     i32  i;
-
-        _ianuam_legere(locus, &ianuae[k], p);
-        si (_quadratum(p, medium) >= VICUS_RADIUS * VICUS_RADIUS)
-        {
-            perge;
-        }
-        l->locus[ZEPHYRUM]  = p[ZEPHYRUM] + z * LATUS + x * FORAS;
-        l->locus[I]         = p[I] + SURSUM;
-        l->locus[II]        = p[II] - x * LATUS + z * FORAS;
-        l->angulus          = (f32)atan2((f64)x, (f64)z);
-        per (i = ZEPHYRUM; i < a->lucernarum; i++)
-        {
-            prope = prope || _quadratum(a->lucernae[i].locus, l->locus)
-                < LUCERNAE_INTER * LUCERNAE_INTER;
-        }
-        a->lucernarum += prope ? ZEPHYRUM : I;
-    }
+    a->lucernarum = (i32)numerus;
+    (vacuum)_vitra_struere(a, piscina, locus);
     _fontes_renovare(a);
     redde a->lucernarum;
 }
@@ -394,9 +490,12 @@ vacuum
 ambulator_lumina_locare (
     AmbulatorLumina* a,
                 f32  elevatio,
+                s32  minuta,
                 f64  tempus,
       StatuaLocatae* index)
 {
+    i32 forma = (i32)fmod(tempus * FLAMMAE_PER_SECUNDAM,
+        (f64)AMBULATOR_FLAMMAE);
     i32 ardet;
     i32 k;
 
@@ -409,10 +508,56 @@ ambulator_lumina_locare (
     ardet      = a->nox > ARDET ? I : ZEPHYRUM;
     per (k = ZEPHYRUM; k < a->lucernarum; k++)
     {
-        constans AmbulatorLucerna* l = &a->lucernae[k];
+        AmbulatorLucerna* l = &a->lucernae[k];
+                     i32  accensa = lumen_campi_fontis_nox(a->nox,
+                         l->mora) > ARDET ? I : ZEPHYRUM;
 
-        forma_locanda_addere(index, &a->lucerna[ardet],
-            l->locus[ZEPHYRUM], l->locus[I], l->locus[II], l->angulus);
+        commutatio (l->genus)
+        {
+            casus OPPIDUM_LUMEN_TABERNAE:
+                si (accensa)
+                {
+                    forma_locanda_addere(index, &a->vitrum,
+                        l->locus[ZEPHYRUM], l->locus[I], l->locus[II],
+                        l->angulus);
+                }
+                frange;
+            casus OPPIDUM_LUMEN_FURNUS:
+            casus OPPIDUM_LUMEN_FORNAX:
+                /* ut fumus eius: et interdiu flamma in ore est */
+                l->vis = (f32)munia_ignis(
+                    &a->munia->munia->loci[l->sedes], minuta)
+                    / (f32)MUNIA_VIS;
+                lumen_campi_vim_ponere(a->campi, k, l->vis);
+                si (l->vis > ARDET)
+                {
+                    f32 x = (f32)sin((f64)l->angulus);
+                    f32 z = (f32)cos((f64)l->angulus);
+
+                    forma_locanda_addere(index, &a->flammulae[(forma
+                        + k) % AMBULATOR_FLAMMAE], l->locus[ZEPHYRUM]
+                        - x * 0.35f, l->locus[I] - ORIS_ALTUM,
+                        l->locus[II] - z * 0.35f, l->angulus);
+                }
+                frange;
+            ordinarius:
+                forma_locanda_addere(index, &a->lucerna[accensa],
+                    l->locus[ZEPHYRUM], l->locus[I], l->locus[II],
+                    l->angulus);
+                frange;
+        }
+    }
+    per (k = ZEPHYRUM; k < OPPIDUM_VITRORUM_GREGES; k++)
+    {
+        si (   a->vitra_adsunt[k]
+            && oppidum_vitrum_lucet((s32)k, minuta)
+            && lumen_campi_fontis_nox(a->nox,
+                   (f32)oppidum_vitrorum_mora((s32)k)
+                       / (f32)FIXUS_UNUM) > ARDET)
+        {
+            forma_locanda_addere(index, &a->vitra[k], 0.0f, 0.0f, 0.0f,
+                0.0f);
+        }
     }
     si (a->foculus_adest)
     {
@@ -420,9 +565,6 @@ ambulator_lumina_locare (
             a->foculus[I], a->foculus[II], 0.0f);
         si (ardet)
         {
-            i32 forma = (i32)fmod(tempus * FLAMMAE_PER_SECUNDAM,
-                (f64)AMBULATOR_FLAMMAE);
-
             forma_locanda_addere(index, &a->flammae[forma],
                 a->foculus[ZEPHYRUM], a->foculus[I], a->foculus[II],
                 (f32)fmod(tempus * 1.7, 6.2831853));
@@ -443,4 +585,50 @@ ambulator_lumina_accendere (
         (vacuum)lumen_campi_accendere(a->campi, series, serierum, caput,
             a->nox, a->tempus, lux);
     }
+}
+
+i32
+ambulator_lumina_scintillas (
+    constans AmbulatorLumina* a,
+                constans f32* caput,
+             StatuaScintilla* series,
+                         i32  numerus,
+                         i32  maximum)
+{
+    i32 k;
+
+    si (!a || !a->campi || !caput || !series)
+    {
+        redde numerus;
+    }
+    per (k = ZEPHYRUM; k < a->lucernarum && numerus < maximum; k++)
+    {
+        constans AmbulatorLucerna* l = &a->lucernae[k];
+                              f32  x = l->locus[ZEPHYRUM]
+                                  - caput[ZEPHYRUM];
+                              f32  z = l->locus[II] - caput[II];
+                              f32  t = ((f32)sqrt((f64)(x * x + z * z))
+                                  - HALO_AB) / (HALO_AD - HALO_AB);
+                              f32  vis = l->vis * lumen_campi_fontis_nox(
+                                  a->nox, l->mora);
+                  StatuaScintilla* q = &series[numerus];
+
+        si (!(vis > 0.0f))
+        {
+            perge;
+        }
+        t = t < 0.0f ? 0.0f : t > 1.0f ? 1.0f : t;
+        vis *= HALO_PROPE + (HALO_PROCUL - HALO_PROPE) * t;
+        memset(q, ZEPHYRUM, magnitudo(*q));
+        q->x              = l->locus[ZEPHYRUM];
+        q->y              = l->locus[I] - (l->genus
+            == OPPIDUM_LUMEN_LUCERNA ? 0.15f : 0.0f);
+        q->z              = l->locus[II];
+        q->radius         = HALO_RADIUS;
+        q->lux[ZEPHYRUM]  = 2.6f * vis;
+        q->lux[I]         = 1.35f * vis;
+        q->lux[II]        = 0.45f * vis;
+        numerus++;
+    }
+    redde numerus;
 }

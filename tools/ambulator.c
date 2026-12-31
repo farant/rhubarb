@@ -903,6 +903,8 @@ nomen structura {
         AmbulatorSermones  sermones;       /* vicanorum */
          AmbulatorFumaria  fumaria;        /* camini oppidi */
           AmbulatorLumina  lumina;         /* -lumina-foris */
+          StatuaScintilla  lumina_scintillae[AMBULATOR_LUCERNAE_MAXIMAE];
+                      i32  lumina_scintillarum;
                       b32  foculus_ponendus;
                       b32  quadri_tempus;
                       f32* quadri_ms;      /* QUADRI_TEMPORA */
@@ -7806,7 +7808,7 @@ _lumina_locare (
     }
     ambulator_lumina_locare(&cursus->lumina, cursus->horologium
         ? diurnum_status(cursus->hora).elevatio : 1.0f,
-        _secundae_ludi(cursus), cursus->pro.index);
+        (s32)(cursus->hora * 60.0f), _secundae_ludi(cursus), cursus->pro.index);
 }
 
 /* quod stat in cellas venit: solum, rupes, saxa, arbores, opera quae
@@ -7840,6 +7842,14 @@ _lumina_accendere (
     caput[II]        = l->corpus.z;
     ambulator_lumina_accendere(&cursus->lumina, series, III, caput,
         lux);
+    cursus->lumina_scintillarum = ambulator_lumina_scintillas(
+        &cursus->lumina, caput, cursus->lumina_scintillae, ZEPHYRUM,
+        AMBULATOR_LUCERNAE_MAXIMAE);
+    si (cursus->lumina_scintillarum > ZEPHYRUM)
+    {
+        lux->scintillae    = cursus->lumina_scintillae;
+        lux->scintillarum  = cursus->lumina_scintillarum;
+    }
     si (cursus->tempus.passus.activus)
     {
         /* pictura a celeritate filorum non pendet */
@@ -9941,17 +9951,17 @@ _lumina_parare (
         redde;
     }
     cursus->foculus_ponendus = optiones->foculus > ZEPHYRUM;
-    si (cursus->conclaviorum > ZEPHYRUM)
+    si (cursus->oppidum_valet)
     {
-        (vacuum)ambulator_lumina_vicum_ponere(&cursus->lumina,
-            &cursus->oppidum, cursus->conclavia, cursus->conclaviorum);
+        (vacuum)ambulator_lumina_oppidum_ponere(&cursus->lumina,
+            cursus->piscina, &cursus->oppidum, cursus->oppidi_munia);
     }
     per (k = ZEPHYRUM; k < cursus->lumina.lucernarum; k++)
     {
         constans AmbulatorLucerna* l = &cursus->lumina.lucernae[k];
 
-        imprimere("ambulator: lucerna %u: %.2f %.2f %.2f\n",
-            (insignatus integer)k, (duplex)l->locus[ZEPHYRUM],
+        imprimere("ambulator: lucerna %u: genus %d, %.2f %.2f %.2f\n",
+            (insignatus integer)k, (integer)l->genus, (duplex)l->locus[ZEPHYRUM],
             (duplex)l->locus[I], (duplex)l->locus[II]);
     }
 }
