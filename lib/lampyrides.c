@@ -247,7 +247,7 @@ _cellam_quaerere (
     laetum                             = 0.0f;
     per (k = ZEPHYRUM; k < LAMPYRIDUM_GENERA; k++)
     {
-        cella->copia[k] *= 0.25f + 0.75f * _gradus_lenis(0.25f, 0.75f,
+        cella->copia[k] *= 0.40f + 0.60f * _gradus_lenis(0.25f, 0.75f,
             _macula(x, z, CVII + k));
         laetum += cella->copia[k];
     }
@@ -383,7 +383,7 @@ _addere (
     }
     per (k = ZEPHYRUM; k < III; k++)
     {
-        s->lux[k] = 9.0f * vis * o->mores->claritas * color[k];
+        s->lux[k] = 7.0f * vis * o->mores->claritas * color[k];
     }
 }
 

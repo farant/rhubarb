@@ -59,7 +59,7 @@ ambulator_lampyridum_locus (
     f32 d_z    = (terrenum_altitudo(regio, x, z + CLIVI_PASSUS) - y)
         / CLIVI_PASSUS;
     f32 clivus  = (d_x < 0.0f ? -d_x : d_x) + (d_z < 0.0f ? -d_z : d_z);
-    f32 planum  = 1.0f - _gradus_lenis(0.45f, 1.0f, clivus);
+    f32 planum  = 1.0f - _gradus_lenis(0.6f, 1.3f, clivus);
     f32 calor   = 1.0f - _gradus_lenis(FRIGUS_INITIUM, FRIGUS_FINIS, y);
     f32 silva;
     f32 infima;
