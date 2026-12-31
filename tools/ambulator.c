@@ -9051,6 +9051,17 @@ _lucem_quadri (
     _foramina_in_lucem(cursus, &lux);
     _aciem_in_lucem(cursus, oculus, &lux);
     _aquam_in_lucem(cursus, &lux);
+    si (cursus->undae_valet && _in_terra(cursus))
+    {
+        constans MundusLusor* l = &cursus->ambulator.latus.lusor;
+
+        /* oculus undae per comas arborum celeriter fertur */
+        lux.frondes[ZEPHYRUM]  = l->corpus.x;
+        lux.frondes[I]         = l->corpus.y + l->forma.altitudo
+            * MUNDUS_OCULI_SCOPUS;
+        lux.frondes[II]        = l->corpus.z;
+        lux.frondes[III]       = unda_lusor_frondes(&cursus->unda.lusor);
+    }
     si (cursus->ambulator.latus.lusor.oculi_locatus)
     {
         constans MundusLusor* l = &cursus->ambulator.latus.lusor;
