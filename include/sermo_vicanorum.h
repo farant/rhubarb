@@ -84,6 +84,7 @@ nomen structura {
                    s32  socius;      /* cum quo loquitur; -I nullus */
                    b32  dicit;       /* gestus: nunc ipse loquitur */
                    b32  tacet;       /* bucina in ore */
+                   b32  latet;       /* paries inter eum et lusorem */
 } SermoVicanus;
 
 nomen enumeratio {

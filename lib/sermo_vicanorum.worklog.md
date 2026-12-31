@@ -17,7 +17,18 @@
   clothes from `_vestitus`. probatio_ambulator_sermones compares them.
 - The distances are in world units and were chosen by eye in the hill town:
   6 to be spoken to, 9 to lose the voice.
-- Known: a bubble is drawn over walls, so a villager just behind a wall can
-  be read through it. The camera inside a wall shows only bubbles.
+- (Bubbles through walls: cured the same evening, see below.)
 - Known: nothing in the game calls `eruditio_verbum_discere` yet except the
   option `-verba`, so the English glosses do not appear in normal play.
+
+## 2026-12-30 (evening): no speech through walls
+
+- `ambulator_sermonum_conspectus` walks the straight line between the two
+  heads (2.6 above the feet) over the height table of the ground
+  (`mundus_solum_summum`), the same table that keeps the camera out of walls.
+  A well or a parapet does not hide anybody; a house does.
+- The table holds one height for each cell, so the room under an arch counts
+  as open (the arch is a separate layer, `tegmina`).
+- Hidden for 600 ms: the villager falls silent and the bubble fades. Shown
+  again: at once. Somebody who comes from afar counts as hidden until seen.
+- A talk needs both speakers in sight.

@@ -553,7 +553,8 @@ _potest_alloqui (
       constans SermoVicanus* v,
                         f32  finis)
 {
-    redde v->distantia < finis && v->socius < ZEPHYRUM && !v->tacet;
+    redde v->distantia < finis && v->socius < ZEPHYRUM && !v->tacet
+        && !v->latet;
 }
 
 interior vacuum
@@ -624,7 +625,8 @@ _bini (
 {
     redde a >= ZEPHYRUM && b >= ZEPHYRUM && a < (s32)numerus
         && b < (s32)numerus && a != b && vicani[a].socius == b
-        && vicani[b].socius == a;
+        && vicani[b].socius == a && !vicani[a].latet
+        && !vicani[b].latet;
 }
 
 interior f32

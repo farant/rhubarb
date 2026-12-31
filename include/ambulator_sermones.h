@@ -8,7 +8,7 @@
  *   ambulator_sermones_parare(&a, vita, semen, argv[0], pictrix,
  *       piscina);
  *   tempora = ambulator_sermonum_tempora(hora, pluvia, serenum, hiems);
- *   quoque quadro: ambulator_sermones_gradui(&a, vita, x, y, z,
+ *   quoque quadro: ambulator_sermones_gradui(&a, vita, solum, x, y, z,
  *       &eruditio, tempora, mercator_loquitur, ms);
  *   post scaenam: ambulator_sermones_pingere(&a, &oculus, x, y,
  *       latitudo, altitudo, &areae);
@@ -23,6 +23,7 @@
 #include "latina.h"
 #include "eruditio.h"
 #include "incola_vita.h"
+#include "mundus_solum.h"
 #include "pictrix.h"
 #include "piscina.h"
 #include "sermo_bulla.h"
@@ -34,6 +35,7 @@ nomen structura {
     SermoVicanorum sermo;
       SermoVicanus vicani[INCOLA_VITA_MAXIMI];
                f32 capita[INCOLA_VITA_MAXIMI];   /* supra pedes */
+               i32 occultus[INCOLA_VITA_MAXIMI]; /* ms post parietem */
                i32 numerus;
 } AmbulatorSermones;
 
@@ -57,12 +59,27 @@ ambulator_sermonum_tempora (
     b32 serenum,
     b32 hiems);
 
-/* (x, y, z): pedes personae. @vita NIHIL: persona procul ab oppido est,
+/* linea recta inter capita, pedibus in (x, y, z) et (x_ii, y_ii, z_ii),
+ * supra summa cellarum transit? @solum NIHIL: nihil obstat */
+b32
+ambulator_sermonum_conspectus (
+    constans MundusSolum* solum,
+                     f32  x,
+                     f32  y,
+                     f32  z,
+                     f32  x_ii,
+                     f32  y_ii,
+                     f32  z_ii);
+
+/* (x, y, z): pedes personae. @solum: parietes; qui post parietem est
+ * post momentum tacet (columna praeteriens sermonem non abrumpit), et
+ * nemo inde incipit. NIHIL licet. @vita NIHIL: persona procul ab oppido est,
  * omnes tacent. VERUM: bulla patet, pictura mutatur */
 b32
 ambulator_sermones_gradui (
       AmbulatorSermones* a,
     constans IncolaVita* vita,
+   constans MundusSolum* solum,
                     f32  x,
                     f32  y,
                     f32  z,

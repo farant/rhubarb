@@ -7,6 +7,10 @@
 
 #define STATURA      3.65f      /* a pedibus ad verticem, ut in Statua */
 #define SUPRA_CAPUT  0.35f      /* petasus */
+#define OCULI        2.6f       /* linea conspectus supra pedes */
+#define GRADUS_LINEAE  0.25f
+#define CONSPICITUR  14.0f      /* ultra: nemo loquitur, nihil quaeritur */
+#define OCCULTUS_MORA  600      /* ms */
 #define MANE         5.0f       /* horae */
 #define DIES         10.0f
 #define NOX          19.0f
@@ -64,6 +68,7 @@ ambulator_sermones_parare (
         a->vicani[k].ars     = incola_vitae_ars(semen, k);
         a->vicani[k].lingua  = p->genus == INCOLAE_GENUS_CORVUS
             ? LINGUA_LATINA : LINGUA_IAPONICA;
+        a->occultus[k] = OCCULTUS_MORA;
         a->capita[k]         = STATURA * m.scala + SUPRA_CAPUT;
     }
     a->numerus  = (i32)k;
@@ -119,9 +124,69 @@ _locus (
 }
 
 b32
+ambulator_sermonum_conspectus (
+    constans MundusSolum* solum,
+                     f32  x,
+                     f32  y,
+                     f32  z,
+                     f32  x_ii,
+                     f32  y_ii,
+                     f32  z_ii)
+{
+    f32 d_x      = x_ii - x;
+    f32 d_y      = y_ii - y;
+    f32 d_z      = z_ii - z;
+    f32 longa    = (f32)sqrt((f64)(d_x * d_x + d_z * d_z));
+    f32 summum   = 0.0f;
+    f32 d;
+    f32 t;
+
+    si (!solum)
+    {
+        redde VERUM;
+    }
+    per (d = GRADUS_LINEAE; d < longa; d += GRADUS_LINEAE)
+    {
+        t = d / longa;
+        si (   mundus_solum_summum(solum, x + d_x * t, z + d_z * t,
+                &summum)
+            && summum > y + d_y * t + OCULI)
+        {
+            redde FALSUM;
+        }
+    }
+    redde VERUM;
+}
+
+/* quamdiu vicanus post parietem sit; qui e longinquo venit post
+ * parietem habetur donec conspiciatur */
+interior i32
+_occultum_computare (
+                    i32  occultus,
+   constans MundusSolum* solum,
+    constans VitaIncola* i,
+                    f32  distantia,
+                    f32  x,
+                    f32  y,
+                    f32  z,
+                    i32  ms)
+{
+    si (distantia > CONSPICITUR)
+    {
+        redde OCCULTUS_MORA;
+    }
+    si (ambulator_sermonum_conspectus(solum, x, y, z, i->x, i->y, i->z))
+    {
+        redde ZEPHYRUM;
+    }
+    redde occultus + ms < OCCULTUS_MORA ? occultus + ms : OCCULTUS_MORA;
+}
+
+b32
 ambulator_sermones_gradui (
       AmbulatorSermones* a,
     constans IncolaVita* vita,
+   constans MundusSolum* solum,
                     f32  x,
                     f32  y,
                     f32  z,
@@ -151,6 +216,9 @@ ambulator_sermones_gradui (
         /* gradus supra aut infra: longius est quam videtur */
         v->distantia  = (f32)sqrt((f64)(d_x * d_x + 2.0f * d_y * d_y
             + d_z * d_z));
+        a->occultus[k] = _occultum_computare(a->occultus[k], solum, i,
+            v->distantia, x, y, z, ms);
+        v->latet   = a->occultus[k] >= OCCULTUS_MORA;
         v->socius  = i->status == VITA_LOQUITUR ? i->socius : -I;
         v->dicit   = i->dicit;
         v->tacet   = i->status == VITA_CANIT;

@@ -9348,7 +9348,8 @@ _sermones_curare (
     }
     eruditio_unire(&e, &cursus->eruditio_addita);
     si (!ambulator_sermones_gradui(&cursus->sermones,
-        _in_terra(cursus) ? cursus->vicani.vita : NIHIL, c->x, c->y,
+        _in_terra(cursus) ? cursus->vicani.vita : NIHIL,
+        terrenum_tesserae_solum(cursus->terra.tesserae), c->x, c->y,
         c->z, &e, ambulator_sermonum_tempora(cursus->horologium
         ? cursus->hora : -1.0f, pluvia > PLUVIA_SERMONIS, serenum,
         cursus->tempus_anni == III), cursus->sermo.linea != SERMO_NULLA
