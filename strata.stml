@@ -70,8 +70,7 @@
                      statua_iunctio statua_copia statua_locatae
                      statua_pictrix statua_pictrix_umbratores stereometria"/>
     <familia titulus="lux" moduli="focus_electio lux_cellae lux_memoria lux_resultans lux_resultans_umbratores"
-             descriptio="lucernae umbris mollibus et flamma; lux a parietibus reddita, duabus viis"
-             plagulae="tools/lumen.c"/>
+             descriptio="lucernae umbris mollibus et flamma; lux a parietibus reddita, duabus viis"/>
     <familia titulus="particulae" moduli="particulae"/>
     <familia titulus="auditus" moduli="mixtura auditus"/>
     <familia titulus="musica" moduli="concentus cantor carmen carmina_infixum cantus comitatus acordum"
@@ -282,7 +281,7 @@
              plagulae="tools/oppidum.c"/>
     <familia titulus="conclave_italicum" moduli="conclave_statua"
              descriptio="stilus conclavium oppidi Italici" utitur="conclave"
-             plagulae="tools/conclave.c"/>
+             plagulae="tools/conclave.c tools/lumen.c"/>
     <familia titulus="castra" moduli="castra"
              descriptio="ubi mercatores vagi tentoria ponant, ex semine"/>
     <familia titulus="saltator"

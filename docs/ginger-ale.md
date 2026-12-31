@@ -108,6 +108,7 @@ What a game opens at the start, and its controls.
 | `statua_locatae` | The list of everything to draw this frame. | `statua_locatae_addere(l, &locata)` |
 | `statua_pictrix` | Draws placed models with the graphics card: light, shadows, sky, fog, water. | `statua_pictrix_creare(piscina, pictrix, pictiones)` |
 | `statua_pictrix_umbratores` | The shader text for models. Generated. | `UMBRATOR_PLANUS_HLSL` |
+| `stereometria` | Vectors, rotations and matrices. | `stereometria_vector(x, y, z)` |
 
 ### `lux`
 
@@ -120,7 +121,6 @@ Lamps and the light that walls give back. All of it is off until a game asks for
 | `lux_memoria` | Bounced light worked out once per room; each frame only adds the lamps up at their present strength, so flicker costs almost nothing. | `lux_memoriam_creare(piscina, cellae, &reticulum, &petitio)` |
 | `lux_resultans` | Brings that light to the graphics card, or works it out there every frame with radiance cascades. | `lux_resultantem_currere(r, &petitio, &colores)` |
 | `lux_resultans_umbratores` | The shader text for it. Generated. | `UMBRATOR_RADII_HLSL` |
-| `stereometria` | Vectors, rotations and matrices. | `stereometria_vector(x, y, z)` |
 
 ### `mathematica`
 
@@ -928,6 +928,7 @@ A small Italian hill town on a steep slope: a watchtower on top, rows of houses 
 | `oppidum_munia_statua` | How those places look in this town: stone well, trough, brick oven, firewood, sacks, counter with awning and sign. On in the walker with `-oppidum N`; `-munia 0` leaves them out. | `oppidum_munia_statuas_struere(piscina, munia, &materia, &rupes, &fixae, &vivae)` |
 | `oppidum_conclave` | Turns a house of the town into the request for its room: door, windows, oven and counter sit where they are seen from the street. In the walker: `-conclavia 1`. | `oppidum_conclavia_legere(oppidum, rete, munia, domus, maximae)` |
 | `conclave_statua` | How rooms look in this town: plaster, terracotta floor, oven, table, shelves, bed. Pictures without the game: `bin/conclave`. | `conclave_statuas_struere(piscina, &c, &texturae, &statuae)` |
+| `tools/lumen` | The program: the bakery with lamps, shadows and bounced light, as pictures, film frames or timings. | `bin/lumen -h` |
 | `ambulator_conclave` | The room while the game runs: prepared in small steps as you come near, entered, walked, drawn and left. | `ambulator_conclave_parare(a, domus, &petitio, &texturae)` |
 | `oppidum_rete` | The walkways as a network: points, ways, doors and places to stand, for the people who live there. | `oppidum_rete_struere(piscina, oppidum)` |
 | `oppidum_statua` | Builds the shapes, and a simpler set to walk on. Roofs, eaves and gate tops are walked on as drawn. | `oppidum_statuas_struere(piscina, oppidum, &materia, &rupes, gradus, partes)` |
