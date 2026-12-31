@@ -9,4 +9,12 @@
       and an array of perches. Read a.aves[k] where vivit is set, and
       drain aves_vocem_haurire for calls with their positions.</responsum>
   </interrogatio>
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get gulls at the sea and a woodpecker on a trunk?
+    <responsum symbolum="aves_gradi aves_ramos_colligere" via="lib/ambulator_aves.c">Gulls
+      appear only where the callback terra.litus of the AvesLocus says
+      shore (above 0.5); without it there are none. Woodpeckers need
+      trunci and truncorum, which aves_ramos_colligere fills in
+      r.trunci and r.truncorum together with the perches.</responsum>
+  </interrogatio>
 </interrogationes>
