@@ -2,7 +2,8 @@
  * asseclae.h) et tres res a monstris furatur
  *
  * CORVUS in angulo suo tapetum habet, tribus locis picturas trium
- * rerum. Rapulum quamque invenit, per solum trahit, in tapeto relinquit.
+ * rerum. Rapulum quamque invenit, per solum trahit, in tapeto
+ * relinquit.
  * Omnibus redditis corvus armarium pellit: transitus patet.
  *
  * CUSTODES domi laborant, deinde circumeunt. Rapulum VACUUM spectant
@@ -14,6 +15,9 @@
  *
  * PIPITUS custodes ad locum suum vocat, et a rebus suis abducit.
  *
+ * MACHINAE (aspersorium, cacabus, capsa musica): ictu accenduntur,
+ * custos proximus vacuus venire debet et eam sistere.
+ *
  * Campus ex mappa litterarum (harena_furti_campus.h). Pugna ipsa non
  * agitur: hic motus omnium fit, sola + - * / et radice.
  *
@@ -22,6 +26,9 @@
  *   quoque gradu: harena_furtum_gradi(&f, &pugna, &voluntas);
  *       ictus: rem capere aut relinquere; saltus: pipire
  *   finis: pugna.exitus == PUGNA_VICTA
+ *
+ * In descensu: harena_furtum_in_descensum_incipere, donec
+ * harena_furtum_peractum (harena_descensus.h).
  */
 #ifndef HARENA_FURTUM_H
 #define HARENA_FURTUM_H
@@ -29,6 +36,7 @@
 /* <aedilis corpus="lib/harena_furtum.c"/> */
 
 #include "latina.h"
+#include "asseclae.h"
 #include "harena_furti_campus.h"
 #include "harena_vorago_voces.h"
 #include "pugna.h"
@@ -37,7 +45,11 @@
 
 #define FURTI_CUSTODES   IV
 #define FURTI_VOCES      VI
-#define FURTI_VISUS          7.0f        /* custodis, unitates */
+#define FURTI_MACHINAE   II
+#define FURTI_SISTENDI   CL           /* gradus dum custos sistit */
+#define FURTI_FINIS      XC           /* gradus post transitum */
+#define FURTI_PRAEMIUM   X            /* glandes cuique rei */
+#define FURTI_VISUS          3.5f        /* custodis, unitates */
 #define FURTI_VISUS_ANGULUS  0.35f       /* cosinus anguli dimidii */
 #define FURTI_VOX_CORVI  FURTI_CUSTODES    /* HarenaVox.loquens */
 
@@ -72,9 +84,28 @@ nomen structura {
 } FurtiRes;
 
 nomen enumeratio {
+    FURTI_ASPERSORIUM = ZEPHYRUM,
+    FURTI_CACABUS,
+    FURTI_MUSICA,
+    FURTI_MACHINARUM_GENERA
+} FurtiMachinaGenus;
+
+nomen structura {
+    FurtiMachinaGenus genus;
+                  b32 agit;      /* accensa: donec custos sistat */
+                  f32 x;
+                  f32 z;
+                  i32 gradus;    /* in statu */
+                  i32 quiescit;  /* gradus ante usum novum */
+                  i32 usus;      /* quotiens accensa */
+} FurtiMachina;
+
+nomen enumeratio {
     CUSTOS_LABORAT = ZEPHYRUM,   /* domi, rem suam spectat */
     CUSTOS_IT,
     CUSTOS_MORATUR,              /* in itinere, circumspicit */
+    CUSTOS_ADVOCATUR,            /* ad machinam accensam it */
+    CUSTOS_SISTIT,
     CUSTOS_QUAERIT,              /* "?": ad sonum aut locum it */
     CUSTOS_EXCLAMAT,             /* "!": ante cursum */
     CUSTOS_PETIT,
@@ -94,6 +125,7 @@ nomen structura {
              b32 videt;          /* rapulum, hoc gradu */
              i32 caecus;         /* gradus ex quo non vidit */
              s32 onus;           /* res quam portat aut petit; -I */
+             i32 machina;        /* dum advocatur et sistit */
              b32 queritur;       /* rem suam abesse iam scit */
              i32 silet;          /* gradus ante vocem levem */
              f32 meta_x;
@@ -125,6 +157,8 @@ nomen structura {
     s32 relicta;
     s32 reddita;
     s32 domum;                   /* custos rem reposuit */
+    s32 accensa;                 /* index machinae aut -I */
+    s32 sistitur;
     b32 pipiit;
     b32 negatum;
     b32 tactum;
@@ -139,10 +173,16 @@ nomen structura {
       FurtiCampus campus;
              Sors sors;
               i32 circuitus;     /* ab I */
+     AsseclaForma forma;         /* rapuli et raporum: sola facies;
+                                  * vocans post initium ponit */
+              s32 profunditas;   /* solum hypogei; ZEPHYRUM: ludus
+                                  * suus */
+              i32 finis;         /* gradus post exitum */
       FurtiPhasis phasis;
               i32 gradus;        /* in phasi */
               i32 passus;        /* ab initio */
          FurtiRes res[FURTI_RES];
+     FurtiMachina machinae[FURTI_MACHINAE];
       FurtiCustos custodes[FURTI_CUSTODES];
       FurtiCorvus corvus;
               f32 armarium;      /* 0 clausum .. 1 patet */
@@ -184,6 +224,26 @@ harena_furtum_gradi (
        constans PugnaMores* mores,
     constans PugnaVoluntas* voluntas);
 
+/* solumne furti sit: unum ex @per_sola a primo suo */
+b32
+harena_furti_solum_est (
+    s32 per_sola,
+    s32 profunditas);
+
+/* solum hypogei: vita et potentiae lusoris manent */
+vacuum
+harena_furtum_in_descensum_incipere (
+           HarenaFurtum* f,
+                  Pugna* pugna,
+    constans PugnaMores* mores,
+                    i64  semen,
+                    s32  profunditas,
+           AsseclaForma  forma);
+
+b32
+harena_furtum_peractum (
+    constans HarenaFurtum* f);
+
 i32
 harena_furti_redditae (
     constans HarenaFurtum* f);
@@ -193,6 +253,17 @@ s32
 harena_furti_proxima (
     constans HarenaFurtum* f,
            constans Pugna* pugna);
+
+/* index machinae quam ictus nunc accenderet; -I, etiam si res
+ * propior est */
+s32
+harena_furti_machina_proxima (
+    constans HarenaFurtum* f,
+           constans Pugna* pugna);
+
+constans character*
+harena_furti_machinae_titulus (
+    FurtiMachinaGenus genus);
 
 /* Anglice, ut lusori monstretur: "ladle" */
 constans character*

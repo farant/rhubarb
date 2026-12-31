@@ -19,3 +19,21 @@ Fran's idea: an Untitled Goose Game level where you play the turnip pet.
   section: every seed must finish.
 - Tables: turnip passes under, guards walk around, and under one it is hidden
   even while moving (not while dragging).
+
+## 2026-12-31 After Fran's first try; the dungeon floor
+
+- Fran: very good; sight half as wide, no dots on the floor, something like
+  sprinklers that a monster has to come and turn off. Aim: not frustrating for
+  small children, a sandbox first, harder scenarios later. FURTI_VISUS is 3.5.
+- Machines (FurtiMachina): sprinkler, kettle, music box. Two per level, kind and
+  place from the seed. The nearest idle guard is called; if it is diverted (it
+  sees a thief) the machine calls again, so none stays on forever. After use it
+  rests 4 seconds. A new kind = one enum line, one title, two shapes in
+  _machinas_struere, and its spray and sound in the picture module.
+- SEDES (places) are chosen far from the things, else the lure would bring the
+  guard to what it guards. The test checks that every place is free and reachable.
+- A machine cell blocks bodies but not sight.
+- Dungeon floor (harena_furtum_in_descensum_incipere): pugna_incipere clears the
+  athlete, so the old one is kept and only its place and state are changed;
+  hearts and amulets survive. Two players get the ordinary floor; a second
+  player who joins during the level appears on the next floor.

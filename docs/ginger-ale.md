@@ -1334,8 +1334,14 @@ to the rug, or drop it (strike again). Monsters only chase you when they see you
 with a thing: whoever catches you carries it back home, and nothing else is
 lost. Among the turnips in a garden bed you are just another turnip while you sit
 still, and nobody looks under a table. A squeak (jump) lures them. With all three
-things on the rug the crow pushes its bookshelf aside. Yellow dots on the ground
-show how far a monster sees.
+things on the rug the crow pushes its bookshelf aside. A sprinkler, a kettle or a
+music box (two of them in every room) can be turned on with a strike: the nearest
+monster with nothing better to do has to walk over and turn it off again.
+
+Once you own a seedling, the dungeon has this level too, on floors 11, 20 and 29
+(`harena.furtum.per`; one player only). You are one of your own seedlings there,
+and the crow pays ten acorns for every thing. `-hypogeum -solum 11 -asseclae 3
+-formae` starts there.
 
 Trolls guard the hoist from floor 6: one on floor 6, two on 9, three on 12 and below
 (`harena_hypogeum_trucum`). `-truces 1`, `-truces 2` and `-truces 3` start in a room with

@@ -2880,6 +2880,9 @@
   </vocabulum>
   <vocabulum lemma="sph" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: sphaera partis; lumen_campi.c 2026-12-31"/>
   <vocabulum lemma="xl" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="numerus Romanus 40 in titulo MATERIAE_XL; tools/oppidum.c 2026-12-31"/>
+  <vocabulum lemma="aspersorium" lingua="latina" classis="substantivum" nota="instrumentum quod aquam spargit (ab aspergere); harena_furtum.h 2026-12-31">
+    <forma textus="aspersorium"/>
+  </vocabulum>
   <vocabulum lemma="pipitus" lingua="latina" classis="substantivum" nota="vox pulli aut rapuli (a pipire); harena_furtum.c 2026-12-31">
     <forma textus="pipitus"/>
   </vocabulum>

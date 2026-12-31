@@ -78,6 +78,12 @@ ITINERA[FURTI_MAPPAE][FURTI_RES + I][FURTI_LOCI][II] = {
     }
 };
 
+/* columna, ordo: procul a rebus, ne custos ad eas vocetur */
+hic_manens constans i32 SEDES[FURTI_MAPPAE][FURTI_SEDES][II] = {
+    { { 5, 5 }, { 24, 5 }, { 15, 12 }, { 2, 16 }, { 27, 14 } },
+    { { 5, 4 }, { 26, 5 }, { 14, 11 }, { 14, 19 }, { 21, 8 } }
+};
+
 
 /* ==================================================
  * Cellae
@@ -186,7 +192,8 @@ furti_campus_impedit (
         redde VERUM;
     }
     littera = c->cellae[ordo][columna];
-    si (littera == '#' || littera == 'b' || littera == 'S')
+    si (   littera == '#' || littera == 'b' || littera == 'S'
+        || littera == 'm')
     {
         redde VERUM;
     }
@@ -255,6 +262,23 @@ furti_campum_facere (
                 - columna : columna, (s32)ITINERA[mappa][k][j][I]);
         }
     }
+    per (k = ZEPHYRUM; k < FURTI_SEDES; k++)
+    {
+        columna = (s32)SEDES[mappa][k][ZEPHYRUM];
+        c->sedes[k] = _medium(inversus ? FURTI_COLUMNAE - 1 - columna
+            : columna, (s32)SEDES[mappa][k][I]);
+    }
+}
+
+FurtiPunctum
+furti_machinam_ponere (
+    FurtiCampus* c,
+            i32  sedes)
+{
+    FurtiPunctum p = c->sedes[sedes % FURTI_SEDES];
+
+    c->cellae[_ordo(p.z)][_columna(p.x)] = 'm';
+    redde p;
 }
 
 
@@ -277,10 +301,13 @@ furti_campus_videt (
 
     per (k = 1; k < partes; k++)
     {
-        f32 t = (f32)k / (f32)partes;
+        f32 t        = (f32)k / (f32)partes;
+        s32 columna  = _columna(x + d_x * t);
+        s32 ordo     = _ordo(z + d_z * t);
 
-        si (furti_campus_impedit(c, _columna(x + d_x * t), _ordo(z + d_z
-            * t), FALSUM))
+        si (   furti_campus_impedit(c, columna, ordo, FALSUM)
+            && (!_intra(columna, ordo)
+            || c->cellae[ordo][columna] != 'm'))
         {
             redde FALSUM;
         }

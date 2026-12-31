@@ -95,6 +95,11 @@ hic_manens constans ConstitutioMos MORES[] = {
       offsetof(HarenaMores, circus_per),
       "0", "9", "1",
       "Dungeon: one kart race in this many side-scrollers (0: none)" },
+    { "harena.furtum.per", CONSTITUTIO_NUMERUS,
+      offsetof(HarenaMores, furtum_per),
+      "0", "30", "1",
+      "Dungeon: one stealing floor in this many, from floor 11, once you"
+      " own a seedling (0: none)" },
     { "harena.machinae", CONSTITUTIO_NUMERUS,
       offsetof(HarenaMores, machinae),
       "0", "100", "5",
@@ -131,6 +136,7 @@ harena_mores_ordinarii (vacuum)
     m.vorago_per        = VI;
     m.bellum_per        = VI;
     m.circus_per        = II;
+    m.furtum_per        = IX;
     m.machinae          = LX;
     m.musica            = 0.7f;
     m.carri_illisus     = I;
