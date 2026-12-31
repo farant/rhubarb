@@ -39,15 +39,17 @@
 /* <aedilis corpus="lib/charta_insulae.c"/> */
 
 #include "latina.h"
+#include "charta_notitia.h"
 #include "imago.h"
 #include "orbis_terrenum.h"
 #include "piscina.h"
 #include "terrenum.h"
 
 #define CHARTA_TESSERA           512    /* pixela per latus */
-#define CHARTA_TESSERAE_LATUS    VI     /* tesserae per latus, gradu I */
+#define CHARTA_TESSERAE_LATUS    VII    /* tesserae per latus, gradu I */
+#define CHARTA_ORA               256    /* pixela extra marginem ductum,
+                                         * per gradum: ornamento */
 #define CHARTA_GRADUS_MAXIMUS    IV
-#define CHARTA_NOTITIAE_LATUS    136    /* quadrata per latus insulae */
 #define CHARTA_OPERA_MAXIMA      DC
 #define CHARTA_VICINIA           IX     /* silvae circa tesseram */
 
@@ -65,13 +67,6 @@ nomen structura {
 nomen structura ChartaTabula ChartaFundus;
 nomen structura ChartaTabula ChartaConsilium;
 nomen structura ChartaSilva ChartaSilva;
-
-/* 0 ignotum, 1 procul conspectum, 2 visum; opera: 1 inventum.
- * Structura plana: transcribitur in ingressum operis */
-nomen structura {
-    i8 quadrata[CHARTA_NOTITIAE_LATUS * CHARTA_NOTITIAE_LATUS];
-    i8 inventa[CHARTA_OPERA_MAXIMA];
-} ChartaNotitia;
 
 /* NIHIL si memoria deest. Tardus (castella et antra quaeruntur) */
 ChartaFundus*
@@ -143,10 +138,6 @@ charta_fenestram_facere (
 constans ChartaSilva* constans* silvae,
                            s32  px,
                            s32  py);
-
-vacuum
-charta_notitiam_vacare (
-    ChartaNotitia* notitia);
 
 /* viator in (x, z) stat: vicinia visa, longinqua conspecta si terra
  * radium non secat, opera proxima inventa. Redde: aliquid novum */

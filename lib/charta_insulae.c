@@ -16,7 +16,10 @@
 #include <string.h>
 
 #define RETIS_PASSUS     8.0f      /* unitates inter puncta camporum */
-#define MARGO_MARIS      0.085f    /* pars chartae circa insulam */
+/* pars chartae circa insulam: in margine ducto 0.085, extra CHARTA_ORA */
+#define CHARTAE_LATUS    (CHARTA_TESSERAE_LATUS * CHARTA_TESSERA)
+#define MARGO_MARIS      ((0.085f * (f32)(CHARTAE_LATUS - II * CHARTA_ORA) \
+                          + (f32)CHARTA_ORA) / (f32)CHARTAE_LATUS)
 #define TESSERA          IV        /* pixela: larva locorum tenentium */
 #define MONTES_MAXIMI    4000
 #define RUPES_MAXIMAE    6000
@@ -125,7 +128,6 @@ structura ChartaTabula {
     /* tessera */
                    Charta* charta;
              constans  i8* notitia;
-             constans  i8* inventa;
 };
 
 structura ChartaSilva {
@@ -852,11 +854,19 @@ _notum (
     redde s < 0.0f ? 0.0f : s > 1.0f ? 1.0f : s;
 }
 
-vacuum
-charta_notitiam_vacare (
-    ChartaNotitia* notitia)
+interior s32
+_quadratum_operis (
+    constans Tabula* t,
+      constans Opus* o)
 {
-    memset(notitia, ZEPHYRUM, magnitudo(*notitia));
+    s32 k = (s32)((o->x - t->n_x0) / NOTITIAE_CELLA);
+    s32 j = (s32)((o->z - t->n_z0) / NOTITIAE_CELLA);
+
+    k  = k < ZEPHYRUM ? ZEPHYRUM : k >= NOTITIAE_LATUS ? NOTITIAE_LATUS - I
+        : k;
+    j  = j < ZEPHYRUM ? ZEPHYRUM : j >= NOTITIAE_LATUS ? NOTITIAE_LATUS - I
+        : j;
+    redde j * NOTITIAE_LATUS + k;
 }
 
 b32
@@ -914,10 +924,12 @@ charta_notitia_videre (
         f32 d   = t->opera[k].signum == CHARTA_SIGNUM_ANTRUM
             ? ANTRUM_NOTUM : OPUS_NOTUM;
 
-        si (!notitia->inventa[k] && d_x * d_x + d_z * d_z < d * d)
+        si (d_x * d_x + d_z * d_z < d * d)
         {
-            notitia->inventa[k]  = I;
-            novum                = VERUM;
+            i8* q = &notitia->quadrata[_quadratum_operis(t, &t->opera[k])];
+
+            novum  = novum || *q != CHARTA_INVENTUM;
+            *q     = CHARTA_INVENTUM;
         }
     }
     redde novum;
@@ -957,7 +969,6 @@ charta_tessera_mutata (
 {
     s32 f[IV];
     s32 j;
-    s32 k;
 
     _quadrata_tesserae(t, tx, ty, f);
     per (j = f[I]; j <= f[III]; j++)
@@ -965,18 +976,6 @@ charta_tessera_mutata (
         si (memcmp(vetus->quadrata + j * NOTITIAE_LATUS + f[ZEPHYRUM],
             nova->quadrata + j * NOTITIAE_LATUS + f[ZEPHYRUM],
             (memoriae_index)(f[II] - f[ZEPHYRUM] + I)) != ZEPHYRUM)
-        {
-            redde VERUM;
-        }
-    }
-    per (k = ZEPHYRUM; k < t->operum; k++)
-    {
-        s32 qx = (s32)((t->opera[k].x - t->n_x0) / NOTITIAE_CELLA);
-        s32 qz = (s32)((t->opera[k].z - t->n_z0) / NOTITIAE_CELLA);
-
-        si (   vetus->inventa[k] != nova->inventa[k]
-            && qx >= f[ZEPHYRUM] && qx <= f[II] && qz >= f[I]
-            && qz <= f[III])
         {
             redde VERUM;
         }
@@ -2447,7 +2446,8 @@ _opera_ducere (
                       f32  py;
 
             si (   o->signum != signum
-                || (t->inventa && !t->inventa[k]))
+                || (t->notitia && t->notitia[_quadratum_operis(t, o)]
+                       != CHARTA_INVENTUM))
             {
                 perge;
             }
@@ -2468,11 +2468,12 @@ _marginem_ducere (
     Tabula* t)
 {
     f32 n = (f32)t->pixela;
+    f32 ora = (f32)CHARTA_ORA * t->gradus;
     s32 g;
 
     per (g = ZEPHYRUM; g < III; g++)
     {
-        f32 a = n * (g == ZEPHYRUM ? 0.022f : g == I ? 0.0275f : 0.0315f);
+        f32 a = ora + (n - ora * 2.0f) * (g == ZEPHYRUM ? 0.022f : g == I ? 0.0275f : 0.0315f);
         f32 b = n - a;
         ChartaStilus s = charta_stilus(CHARTA_FUSCUM, g == I ? 5.0f
             : 2.0f);
@@ -2500,6 +2501,8 @@ constans ChartaSilva* constans* silvae,
       Tabula* t;
     Ducendum* ducenda;
          f32* campi[II];
+         f32  ora;
+         f32  intra;
          s32  summa;
          s32  n;
          s32  k;
@@ -2524,7 +2527,6 @@ constans ChartaSilva* constans* silvae,
     *t          = *consilium;
     t->piscina  = piscina;
     t->notitia  = notitia ? notitia->quadrata : NIHIL;
-    t->inventa  = notitia ? notitia->inventa : NIHIL;
     t->charta   = charta_creare(piscina, CHARTA_TESSERA, CHARTA_TESSERA,
         t->semen_chartae);
     si (!t->charta)
@@ -2562,8 +2564,10 @@ constans ChartaSilva* constans* silvae,
         _opera_ducere(t);
     }
     _marginem_ducere(t);
-    charta_rosam(t->charta, (f32)t->pixela * 0.115f,
-        (f32)t->pixela * 0.150f, (f32)t->pixela * 0.052f);
+    ora = (f32)CHARTA_ORA * t->gradus;
+    intra = (f32)t->pixela - ora * 2.0f;
+    charta_rosam(t->charta, ora + intra * 0.115f, ora + intra * 0.150f,
+        intra * 0.052f);
     redde charta_imaginem_facere(t->charta, piscina);
 }
 

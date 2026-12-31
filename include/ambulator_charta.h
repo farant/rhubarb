@@ -2,10 +2,11 @@
  * persona ambulat (charta_viva.h), et tempus fili ludi mensuratur
  *
  * USUS:
- *   ambulator_chartam_parare(&a, gradus, semen, latus);    gradus 0: nulla
+ *   ambulator_chartam_parare(&a, gradus, semen, latus, clavis);
+ *                                            gradus 0: nulla
  *   quoque quadro in terra infinita:
  *     ambulator_chartam_curare(&a, piscina, opifices, &regio, orbis,
- *         x, z);
+ *         x, z, adest);
  *   ambulator_chartam_claudere(&a);               ANTE opifices
  */
 #ifndef AMBULATOR_CHARTA_H
@@ -22,9 +23,14 @@
 
 nomen structura {
     ChartaViva* viva;          /* aut NIHIL */
+ ChartaNotitia  prima;         /* servata, donec viva nascitur */
            s32  gradus;        /* 0: nulla charta */
            s32  semen;         /* mundi */
            s32  latus;         /* insulae, cellae */
+           s32  clavis;        /* stelae_orbis_clavis: in servato */
+           b32  locus_notus;   /* x, z: ubi persona sub caelo fuit */
+           f32  x;
+           f32  z;
            b32  defecit;
     /* tempus FILI LUDI in charta curanda */
            i32  quadra;
@@ -38,10 +44,12 @@ ambulator_chartam_parare (
     AmbulatorCharta* a,
                 s32  gradus,
                 s32  semen,
-                s32  latus);
+                s32  latus,
+                s32  clavis);
 
 /* charta primo vocatu nascitur. @regio: transcribitur (tunc solum);
- * sine opificibus aut insula nihil fit. Redde: tessera nova */
+ * sine opificibus aut insula nihil fit. @adest FALSUM: persona sub caelo
+ * huius insulae nunc non stat; opera promoventur, nihil noscitur. Redde: tessera nova */
 b32
 ambulator_chartam_curare (
            AmbulatorCharta* a,
@@ -50,7 +58,25 @@ ambulator_chartam_curare (
     constans TerrenumRegio* regio,
     constans OrbisTerrenum* orbis,
                        f32  x,
-                       f32  z);
+                       f32  z,
+                       b32  adest);
+
+/* charta huic mundo est (etsi nondum parata) */
+b32
+ambulator_charta_potest (
+    constans AmbulatorCharta* a);
+
+/* quid persona noverit: e servato (vacuum aut alterius mundi: nihil) */
+vacuum
+ambulator_chartam_reddere (
+           AmbulatorCharta* a,
+    constans ChartaMemoria* m);
+
+/* et in servatum. Charta nondum nata: @m intactum manet */
+vacuum
+ambulator_chartam_condere (
+    constans AmbulatorCharta* a,
+               ChartaMemoria* m);
 
 /* numeros imprimit et omnia solvit; bis vocari licet */
 vacuum
