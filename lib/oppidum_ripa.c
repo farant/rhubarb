@@ -1,5 +1,6 @@
 /* oppidum_ripa.c - vide oppidum_ripa.h */
 #include "oppidum_ripa.h"
+#include <math.h>
 #include "fixus.h"
 #include "oppidum_materia.h"
 #include "stereometria.h"
@@ -880,9 +881,11 @@ _latus_pingere (
         /* pes foras: pars octava altitudinis */
         StereometriaVector q0 = _inter(p0, o0, -(y0 - i0) / 22.4f, i0);
         StereometriaVector q1 = _inter(p1, o1, -(y1 - i1) / 22.4f, i1);
-        /* longitudo lateris ipsius: in flexu lapides non premuntur */
-        f32 l = _f(_longitudo(p_x[i + I] - p_x[i], p_z[i + I]
-            - p_z[i]));
+        /* longitudo lateris ipsius, media inter summum et pedem: in
+         * flexu interiore summum fere punctum est, pes latus */
+        f32 l = ((f32)sqrt((f64)((p1.x - p0.x) * (p1.x - p0.x) + (p1.z
+            - p0.z) * (p1.z - p0.z))) + (f32)sqrt((f64)((q1.x - q0.x)
+            * (q1.x - q0.x) + (q1.z - q0.z) * (q1.z - q0.z)))) * 0.5f;
 
         _quadrangulum(s, materia, q0, q1, p1, p0, longa, longa + l, m);
         si (pluteus[i])
