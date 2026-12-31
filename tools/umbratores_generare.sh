@@ -76,6 +76,7 @@ generare () {
                 aqua="$FONTES/aqua.umbrator" \
                 flumen="$FONTES/flumen.umbrator" \
                 vapor="$FONTES/vapor.umbrator" \
+                scintilla="$FONTES/scintilla.umbrator" \
                 acies="$FONTES/acies.umbrator" \
                 tonus="$FONTES/tonus.umbrator" >/dev/null ;;
         lux_resultans_umbratores)

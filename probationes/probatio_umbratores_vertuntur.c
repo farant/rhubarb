@@ -69,6 +69,7 @@ _sectio_omnes (
     ADDE("aqua", UMBRATOR_AQUA_HLSL);
     ADDE("flumen", UMBRATOR_FLUMEN_HLSL);
     ADDE("vapor", UMBRATOR_VAPOR_HLSL);
+    ADDE("scintilla", UMBRATOR_SCINTILLA_HLSL);
     ADDE("acies", UMBRATOR_ACIES_HLSL);
     ADDE("tonus", UMBRATOR_TONUS_HLSL);
     ADDE("facies", UMBRATOR_FACIES_HLSL);
@@ -76,7 +77,7 @@ _sectio_omnes (
     ADDE("summa", UMBRATOR_SUMMA_HLSL);
     ADDE("reticulum", UMBRATOR_RETICULUM_HLSL);
 #undef ADDE
-    CREDO_AEQUALIS_I32(n, XIX);
+    CREDO_AEQUALIS_I32(n, XX);
     per (k = ZEPHYRUM; k < n; k++)
     {
         CREDO_GRADUS(u[k].titulus);
