@@ -23,6 +23,7 @@
 #define PARTES_MAXIMAE  400
 #define PLANA_PARTIS    IX
 #define PARTES_COLUMNAE III
+#define SOLI_ORA        9.0f   /* fragmenta ultra columnas */
 #define PI_VERUS        3.14159265f
 
 #define RIVUS_LOCI      1097u
@@ -49,8 +50,8 @@ hic_manens constans GenitorParametrum PARAMETRA_ACUUM[PROPRIA] = {
         0.0f, 1.0f, 0.5f, 0.05f },
     { "ruina", "broken rock at the foot", 0.0f, 1.0f, 0.5f, 0.05f },
     { "vestis", "surface: 0 = plain gray", 0.0f, 1.0f, 1.0f, 1.0f },
-    { "cella", "mesh cell: 0 coarse .. 3 fine",
-        0.0f, 3.0f, 2.0f, 1.0f }
+    { "cella", "mesh cell: 0 coarse .. 3 fine, 4 for far away",
+        0.0f, 4.0f, 2.0f, 1.0f }
 };
 
 /* solidum convexum: pars columnae */
@@ -63,17 +64,18 @@ nomen structura {
 } Pars;
 
 nomen structura {
-     i32 semen;
-     f32 alta;
-     f32 fractura;
-     f32 ruina;
-     f32 a;            /* semiaxes acervi */
-     f32 b;
-     f32 s;
-     f32 c;
-     f32 columna;
-     i32 partium;
-    Pars partes[PARTES_MAXIMAE];
+                       i32  semen;
+                       f32  alta;
+                       f32  fractura;
+                       f32  ruina;
+                       f32  a;            /* semiaxes acervi */
+                       f32  b;
+                       f32  s;
+                       f32  c;
+                       f32  columna;
+                       i32  partium;
+                      Pars  partes[PARTES_MAXIMAE];
+    constans GranitumSolum* solum;   /* aut NIHIL */
 } Acus;
 
 interior f32
@@ -90,6 +92,14 @@ _maior (
     f32 b)
 {
     redde a > b ? a : b;
+}
+
+interior f32
+_coarctare (
+    f32 a,
+    f32 finis)
+{
+    redde _maior(-finis, _minor(finis, a));
 }
 
 interior f32
@@ -149,15 +159,21 @@ _columnam_addere (
         s32 c = clavis * IV + k;
         f32 tenuitas = 1.0f - 0.27f * (f32)(PARTES_COLUMNAE - I - k)
             * (0.7f + 0.6f * q->fractura);
-        f32 h = alta * (k == ZEPHYRUM ? 1.0f : k == I ? 0.66f + 0.22f
+        f32 h = alta * (k == ZEPHYRUM ? 1.0f : k == I ? 0.72f + 0.2f
             * _fortuna(q, c, V, RIVUS_FORMAE) : 0.36f + 0.3f
                 * _fortuna(q, c, V, RIVUS_FORMAE));
-         f32  a    = semi_a * tenuitas;
-         f32  b    = semi_b * tenuitas;
-         f32  m_a  = motus_a * (semi_a - a) * 1.7f;
-         f32  m_b  = motus_b * (semi_b - b) * 1.7f;
-         f32  p_x  = x + q->c * m_a - q->s * m_b;
-         f32  p_z  = z + q->s * m_a + q->c * m_b;
+         f32 a    = semi_a * tenuitas;
+         f32 b    = semi_b * tenuitas;
+         f32 m_a  = motus_a * (semi_a - a) * 1.7f;
+         f32 m_b  = motus_b * (semi_b - b) * 1.7f;
+         /* apex intra columnam manet: ultra latus obtruncaretur */
+         f32 finis_nutus = 0.35f * (1.0f - acumen) * _minor(a, b);
+         f32 apex_x = _coarctare(a * 0.3f * motus_b + nutus_x * h,
+             finis_nutus);
+         f32 apex_z = _coarctare(b * 0.3f * motus_a + nutus_z * h,
+             finis_nutus);
+         f32  p_x = x + q->c * m_a - q->s * m_b;
+         f32  p_z = z + q->s * m_a + q->c * m_b;
         Pars* t;
          s32  n;
 
@@ -175,8 +191,9 @@ _columnam_addere (
             /* latus paulum versum et introrsum inclinatum */
             f32 obliquum = 0.3f * (_fortuna(q, c, VI + n, RIVUS_FORMAE)
                 - 0.5f);
-            f32 surgit = 0.015f + acumen * (semi / alta) * (0.25f
-                + 0.75f * _fortuna(q, c, X + n, RIVUS_FORMAE));
+            /* ad summum 0.6 latitudinis: apex numquam absciditur */
+            f32 surgit = semi / alta * (0.12f + 0.8f * acumen * (0.25f
+                + 0.75f * _fortuna(q, c, X + n, RIVUS_FORMAE)));
 
             t->plana[n] = _planum(d_x - obliquum * d_z, surgit, d_z
                 + obliquum * d_x, p_x + d_x * semi, 0.0f, p_z + d_z
@@ -195,7 +212,8 @@ _columnam_addere (
             f32 r = (0.88f + 0.35f * w) * (f32)sqrt((f64)(a * a + b
                 * b)) * 0.8f;
 
-            t->plana[n] = _planum(d_x, 0.03f + acumen * r / alta * 0.7f,
+            t->plana[n] = _planum(d_x, r / alta * (0.15f + 0.7f
+                * acumen),
                 d_z, p_x + d_x * r, 0.0f, p_z + d_z * r);
         }
         /* cacumen: tria plana ardua versus apicem non medium */
@@ -203,14 +221,14 @@ _columnam_addere (
         {
             f32 g = 2.0f * PI_VERUS * ((f32)(n - VI) + 0.8f
                 * _fortuna(q, c, XX + n, RIVUS_FORMAE)) / 3.0f;
-            f32 ardua = k == ZEPHYRUM ? 0.25f + (1.0f - acumen) * 0.5f
-                + 0.35f * _fortuna(q, c, XXIV + n, RIVUS_FORMAE)
+            f32 ardua = k == ZEPHYRUM ? 0.16f + (1.0f - acumen) * 0.4f
+                + 0.25f * _fortuna(q, c, XXIV + n, RIVUS_FORMAE)
                 : 0.5f + 0.8f * _fortuna(q, c, XXIV + n, RIVUS_FORMAE);
 
             t->plana[n] = _planum((f32)mathematica_cosinus((f64)g),
-                ardua, (f32)mathematica_sinus((f64)g), p_x + a * 0.3f
-                    * motus_b + nutus_x * h, h, p_z + b * 0.3f * motus_a
-                    + nutus_z * h);
+                ardua, (f32)mathematica_sinus((f64)g), p_x + apex_x, h,
+                p_z
+                    + apex_z);
         }
         t->x = p_x;
         t->z = p_z;
@@ -294,6 +312,24 @@ _extra (
         optimum = _minor(optimum, d);
     }
     optimum -= cutis;
+    si (q->solum)
+    {
+        f32 u = (p.x * q->c + p.z * q->s) / q->a;
+        f32 w = (p.z * q->c - p.x * q->s) / q->b;
+        f32 r = (f32)sqrt((f64)(u * u + w * w));
+        f32 h = granitum_moles_solum_datum(q->solum, p.x, p.z);
+        f32 s = 0.5f * granitum_moles_strepitus(stereometria_vector(
+            p.x / 9.0f, 0.5f, p.z / 9.0f), RIVUS_CUTIS + II
+                + q->semen);
+        /* cumulus fragmentorum inter columnas; ad oram et prope pedem
+         * formae sub terram desinit */
+        f32 cumulus = 5.0f * q->ruina * _minor(1.0f, (1.0f - r)
+            * 3.0f + s) - 1.0f - 7.0f * _maior(0.0f, _minor(1.0f,
+                (8.0f - h) / 7.0f));
+
+        redde _minor(optimum, _maior((p.y - h - cumulus) * 0.6f,
+            (r - 1.05f) * q->b));
+    }
     si (q->ruina > 0.0f)
     {
         optimum = _minor(optimum, _acervus(q, p));
@@ -310,6 +346,24 @@ _saxa (
               f32  maximum  = _minor(q->columna * 0.26f, 4.5f);
               s32  k;
 
+    si (q->solum)
+    {
+        per (k = ZEPHYRUM; k < (s32)(q->ruina * 260.0f); k++)
+        {
+            f32 g = 2.0f * PI_VERUS * _fortuna(q, k, I, RIVUS_SAXORUM);
+            f32 r = 0.45f + 0.6f * _fortuna(q, k, II, RIVUS_SAXORUM);
+            f32 f = _fortuna(q, k, III, RIVUS_SAXORUM);
+            f32 m = _maior(solidum->gradus * 1.3f, maximum * (0.3f
+                + 0.9f * f * f * f));
+
+            granitum_moles_lapidem_in_solo(solidum, q->solum,
+                q->a * r * (f32)mathematica_cosinus((f64)g),
+                q->b * r * (f32)mathematica_sinus((f64)g),
+                stereometria_vector(m * 1.3f, m * 0.7f, m),
+                q->semen * XXXI + (i32)k);
+        }
+        redde;
+    }
     granitum_moles_ruinam(solidum, (s32)(q->ruina * 50.0f), maximum,
         q->b * 0.2f + 2.0f, 0.0f, 2.0f * PI_VERUS, q->semen
             + RIVUS_SAXORUM);
@@ -341,7 +395,8 @@ _saxa (
 interior vacuum
 _acus_parare (
                        Acus* q,
-    constans GenitorPetitio* petitio)
+    constans GenitorPetitio* petitio,
+     constans GranitumSolum* solum)
 {
     constans f32* v          = petitio->valores;
              f32  spatium    = granitum_unitates(v[PAR_COLUMNA]);
@@ -358,6 +413,7 @@ _acus_parare (
 
     memset(q, ZEPHYRUM, magnitudo(*q));
     q->semen     = petitio->semen;
+    q->solum     = solum;
     q->alta      = granitum_unitates(v[PAR_ALTITUDO]);
     q->fractura  = v[PAR_FRACTURA];
     q->ruina     = v[PAR_RUINA];
@@ -370,8 +426,13 @@ _acus_parare (
     corpus_a  = corpus_b * v[PAR_ELONGATIO];
     q->a      = corpus_a + q->alta * 0.14f * q->ruina;
     q->b      = corpus_b + q->alta * 0.14f * q->ruina;
-    n         = (s32)(corpus_a / spatium_a) + I;
-    m         = (s32)(corpus_b / spatium_b) + I;
+    si (solum)
+    {
+        q->a = corpus_a + SOLI_ORA;
+        q->b = corpus_b + SOLI_ORA;
+    }
+    n = (s32)(corpus_a / spatium_a) + I;
+    m = (s32)(corpus_b / spatium_b) + I;
     per (j = -m; j <= m; j++)
     {
         per (i = -n; i <= n; i++)
@@ -400,21 +461,37 @@ _acus_parare (
             }
             alta = summa ? q->alta : q->alta * (0.96f - 0.62f * r)
                 * (0.5f + 0.5f * fortuna);
+            si (solum && !summa)
+            {
+                /* a solo suo, non a pede formae sepulto */
+                f32 h = _maior(0.0f, granitum_moles_solum_datum(solum,
+                    a, b));
+
+                alta = h + (q->alta - h) * (1.0f - 0.5f * r) * (0.55f
+                    + 0.45f * fortuna);
+            }
+            /* summa columna crassior: apex tenuis inter puncta craticulae
+             * caderet */
             _columnam_addere(q, v, clavis, q->c * a - q->s * b,
-                q->s * a + q->c * b, spatium_a * (0.5f + 0.13f
-                    * _fortuna(q, clavis, V, RIVUS_LOCI)), spatium_b
+                q->s * a + q->c * b, (summa ? 1.35f : 1.0f)
+                    * spatium_a * (0.5f + 0.13f
+                    * _fortuna(q, clavis, V, RIVUS_LOCI)),
+                    (summa ? 1.35f : 1.0f) * spatium_b
                         * (0.52f + 0.13f * _fortuna(q, clavis, VI,
                             RIVUS_LOCI)), alta);
         }
     }
 }
 
-interior Statua*
-_gignere (
+Statua*
+genitor_acus_in_solo (
     constans GenitorPetitio* petitio,
+     constans GranitumSolum* solum,
                     Piscina* piscina)
 {
-    hic_manens constans f32  CELLAE[IV] = { 1.0f, 0.7f, 0.5f, 0.35f };
+    hic_manens constans f32 CELLAE[V] = {
+        1.0f, 0.7f, 0.5f, 0.35f, 4.0f
+    };
              StatuaStructor* structor = statua_structor_creare(piscina);
                        Acus* q = (Acus*)piscina_allocare(piscina,
                            magnitudo(Acus));
@@ -427,7 +504,7 @@ _gignere (
     {
         redde NIHIL;
     }
-    _acus_parare(q, petitio);
+    _acus_parare(q, petitio, solum);
     memset(&m, ZEPHYRUM, magnitudo(m));
     margo        = q->columna * 0.8f + 5.0f + q->alta * 0.06f
         * q->ruina + q->b * 0.2f;
@@ -450,6 +527,14 @@ _gignere (
     m.contextus  = q;
     redde granitum_molem_struere(&m, structor)
         ? statua_structor_finire(structor) : NIHIL;
+}
+
+interior Statua*
+_gignere (
+    constans GenitorPetitio* petitio,
+                    Piscina* piscina)
+{
+    redde genitor_acus_in_solo(petitio, NIHIL, piscina);
 }
 
 constans Genitor*

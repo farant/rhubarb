@@ -298,6 +298,61 @@ granitum_moles_ruinam (
     }
 }
 
+f32
+granitum_moles_solum_datum (
+    constans GranitumSolum* s,
+                       f32  x,
+                       f32  z)
+{
+    f32 gradus  = 2.0f * s->dimidium / (f32)(s->latus - I);
+    f32 u       = _maior(0.0f, _minor((f32)(s->latus - I) - 0.001f,
+        (x + s->dimidium) / gradus));
+    f32 w       = _maior(0.0f, _minor((f32)(s->latus - I) - 0.001f,
+        (z + s->dimidium) / gradus));
+    s32 i            = (s32)u;
+    s32 j            = (s32)w;
+    constans f32* p  = s->altitudines + j * s->latus + i;
+    f32 imum    = _minor(_minor(p[ZEPHYRUM], p[I]), _minor(p[s->latus],
+        p[s->latus + I]));
+    f32 summum  = _maior(_maior(p[ZEPHYRUM], p[I]), _maior(p[s->latus],
+        p[s->latus + I]));
+
+    u -= (f32)i;
+    w -= (f32)j;
+    redde (p[ZEPHYRUM] * (1.0f - u) + p[I] * u) * (1.0f - w)
+        + (p[s->latus] * (1.0f - u) + p[s->latus + I] * u) * w
+        - 0.35f * (summum - imum);
+}
+
+vacuum
+granitum_moles_lapidem_in_solo (
+                   Solidum* solidum,
+    constans GranitumSolum* solum,
+                       f32  x,
+                       f32  z,
+        StereometriaVector  semiaxes,
+                       i32  semen)
+{
+    f32 y = granitum_moles_solum_datum(solum, x, z);
+    f32 r = 0.84f * semiaxes.x;
+    i32 n;
+
+    per (n = ZEPHYRUM; n < VIII; n++)
+    {
+        f64 a = (f64)n * 0.7853981633974483;
+
+        y = _minor(y, granitum_moles_solum_datum(solum, x + r
+            * (f32)mathematica_cosinus(a), z + r
+            * (f32)mathematica_sinus(a)));
+    }
+    si (y < semiaxes.x * 0.67f + 1.0f)
+    {
+        redde;
+    }
+    granitum_moles_lapidem(solidum, stereometria_vector(x, y
+        + semiaxes.y * 0.24f, z), semiaxes, semen);
+}
+
 /* normalis superficiei in loco: declivitas campi (extra spectat) */
 interior StereometriaVector
 _normalis_campi (

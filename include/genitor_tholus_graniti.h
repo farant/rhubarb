@@ -25,14 +25,7 @@
 /* <aedilis corpus="lib/genitor_tholus_graniti.c"/> */
 
 #include "genitor.h"
-
-/* altitudines soli supra pedem, UNITATES, in axibus genitoris ante
- * directionem: quadratum medio pedis, ordines secundum x, linea per z */
-nomen structura {
-    constans f32* altitudines;   /* latus * latus */
-             s32  latus;
-             f32  dimidium;      /* a medio ad marginem */
-} TholiSolum;
+#include "granitum_moles.h"
 
 constans Genitor*
 genitor_tholus_graniti (vacuum);
@@ -40,15 +33,15 @@ genitor_tholus_graniti (vacuum);
 /* idem in solo dato;  NIHIL: ut genitor ipse */
 Statua*
 genitor_tholum_in_solo (
-    constans GenitorPetitio* petitio,
-        constans TholiSolum* solum,
-                    Piscina* piscina);
+       constans GenitorPetitio* petitio,
+        constans GranitumSolum* solum,
+                       Piscina* piscina);
 
 /* probationi: an omnis fractura tholi in solo ad pedem pateat (rima
  * clausa ut oculus appareret); @numerus: quot fracturae */
 b32
 genitor_tholi_fracturae_apertae (
     constans GenitorPetitio* petitio,
-                       i32* numerus);
+                        i32* numerus);
 
 #endif /* GENITOR_THOLUS_GRANITI_H */

@@ -118,7 +118,7 @@ nomen structura {
          f32 directio_s;
          f32 directio_c;
          i32 semen;
-    constans TholiSolum* solum;  /* aut NIHIL */
+    constans GranitumSolum* solum;  /* aut NIHIL */
 } Tholus;
 
 interior f32
@@ -329,34 +329,6 @@ _a_via (
         RIVUS_MARGINIS + II);
 }
 
-/* altitudo soli supra pedem, inter puncta lenis; in clivo praerupto
- * inferior, ne inter puncta solum verum superet */
-interior f32
-_solum (
-    constans TholiSolum* s,
-                    f32  x,
-                    f32  z)
-{
-    f32 gradus  = 2.0f * s->dimidium / (f32)(s->latus - I);
-    f32 u       = _maior(0.0f, _minor((f32)(s->latus - I) - 0.001f,
-        (x + s->dimidium) / gradus));
-    f32 w       = _maior(0.0f, _minor((f32)(s->latus - I) - 0.001f,
-        (z + s->dimidium) / gradus));
-    s32 i            = (s32)u;
-    s32 j            = (s32)w;
-    constans f32* p  = s->altitudines + j * s->latus + i;
-    f32 imum    = _minor(_minor(p[ZEPHYRUM], p[I]), _minor(p[s->latus],
-        p[s->latus + I]));
-    f32 summum  = _maior(_maior(p[ZEPHYRUM], p[I]), _maior(p[s->latus],
-        p[s->latus + I]));
-
-    u -= (f32)i;
-    w -= (f32)j;
-    redde (p[ZEPHYRUM] * (1.0f - u) + p[I] * u) * (1.0f - w)
-        + (p[s->latus] * (1.0f - u) + p[s->latus + I] * u) * w
-        - 0.35f * (summum - imum);
-}
-
 interior f32
 _extra (
        constans vacuum* contextus,
@@ -384,7 +356,8 @@ _extra (
     si (q->solum)
     {
         /* cicatrices supra solum verum metiuntur, non in sepulta */
-        f32 s = _maior(0.0f, _solum(q->solum, x, z));
+        f32 s = _maior(0.0f, granitum_moles_solum_datum(q->solum, x,
+            z));
 
         h = _maior(0.0f, p.y - s) / _maior(q->alta * 0.25f, q->alta
             - s);
@@ -472,7 +445,7 @@ _extra (
     }
     si (q->solum)
     {
-        f32 alta = _solum(q->solum, x, z);
+        f32 alta = granitum_moles_solum_datum(q->solum, x, z);
         /* prope pedem formae solum evanescit: ibi petra sola est */
         f32 g = (p.y - alta + SOLI_FUNDUS + 7.0f * (1.0f
             - _gradatio(1.0f, 8.0f, alta))) * 0.6f;
@@ -524,7 +497,8 @@ _saxa (
             f32 z = q->b * s * t;
             f32 r;
 
-            si (_integrum(q, x, _solum(q->solum, x, z), z, &r) < m
+            si (_integrum(q, x, granitum_moles_solum_datum(q->solum, x,
+                z), z, &r) < m
                     * 0.8f)
             {
                 frange;
@@ -533,31 +507,14 @@ _saxa (
         {
             f32 r = 1.0f / (f32)sqrt((f64)(c * c / (q->a * q->a)
                 + s * s / (q->b * q->b)));
-            f32 g_x  = q->a * c * t + c * 14.0f * longe * longe;
-            f32 g_z  = q->b * s * t + s * 14.0f * longe * longe;
-            f32 y    = _solum(q->solum, g_x, g_z);
-            i32 n;
-
-            /* in solo infimo sub se iacet: ora ad vallem non pendet */
-            per (n = ZEPHYRUM; n < VIII; n++)
-            {
-                f64 e = (f64)n * 0.7853981633974483;
-
-                y = _minor(y, _solum(q->solum, g_x + 1.25f * m
-                    * (f32)mathematica_cosinus(e), g_z + 1.25f * m
-                    * (f32)mathematica_sinus(e)));
-            }
-
-            /* via libera manet; quod craticulam excedit omittitur */
-            si (   t < 0.31f || r <= 0.0f || y < m + 1.0f
+            f32 g_x = q->a * c * t + c * 14.0f * longe * longe;
+            f32 g_z = q->b * s * t + s * 14.0f * longe * longe;
+            si (   t < 0.31f || r <= 0.0f
                 || _a_via(q, g_x, g_z) < m + 5.0f)
             {
                 perge;
             }
-            granitum_moles_lapidem(solidum, stereometria_vector(
-                g_x * q->directio_c - g_z * q->directio_s, y
-                    + m * 0.12f,
-                g_z * q->directio_c + g_x * q->directio_s),
+            granitum_moles_lapidem_in_solo(solidum, q->solum, g_x, g_z,
                 stereometria_vector(m * 1.5f, m * 0.5f, m * 1.1f),
                 q->semen * XXIX + k);
         }
@@ -714,7 +671,7 @@ _cicatrices_disponere (
 b32
 genitor_tholi_fracturae_apertae (
     constans GenitorPetitio* petitio,
-                       i32*  numerus)
+                        i32* numerus)
 {
     Tholus q;
        i32 k;
@@ -750,7 +707,7 @@ genitor_tholi_fracturae_apertae (
 Statua*
 genitor_tholum_in_solo (
     constans GenitorPetitio* petitio,
-        constans TholiSolum* solum,
+        constans GranitumSolum* solum,
                     Piscina* piscina)
 {
     hic_manens constans f32 CELLAE[V] = {

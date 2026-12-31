@@ -176,6 +176,8 @@ _formam_scrutari (
         / III), (f64)summum, (f64)(q->pes + q->altitudo), (f64)imum,
         (f64)q->pes, (insignatus integer)extra,
         (insignatus integer)rimae);
+    imprimere("     summum %.1f ex %.1f\n", (f64)(summum - q->pes),
+        (f64)q->altitudo);
     CREDO_VERUM (fabs((f64)(summum - q->pes - q->altitudo))
         < (f64)(q->altitudo * 0.12f));
     CREDO_VERUM (imum < q->pes + 0.2f);
@@ -204,7 +206,8 @@ _sectio_loca (
                               f32  imum = 1000.0f;
 
         si (   l->genus != ORBIS_LOCUS_THOLUS
-            && l->genus != ORBIS_LOCUS_DIMIDIUS)
+            && l->genus != ORBIS_LOCUS_DIMIDIUS
+            && l->genus != ORBIS_LOCUS_ACUS)
         {
             CREDO_FALSUM (ambulator_graniti_locum_ponere(l,
                 &insula.regio, &q));
@@ -269,7 +272,8 @@ _sectio_ascensus (
 {
               Insula insula;
     AmbulatorGraniti g;
-                 i32 dorsa = ZEPHYRUM;
+                 i32 dorsa       = ZEPHYRUM;
+                 i32 scandendae  = ZEPHYRUM;
                  s32 k;
 
     _insulam_parare(&insula, c);
@@ -287,24 +291,33 @@ _sectio_ascensus (
                       Piscina* labor;
                           i32  ad_cacumen = ZEPHYRUM;
                           i32  i;
+                          b32  acus;
 
         si (!ambulator_graniti_locum_ponere(&insula.orbis->loca[k],
                 &insula.regio, &q))
         {
             perge;
         }
-        labor = piscina_generare_dynamicum("tholus",
+        labor = piscina_generare_dynamicum("forma graniti",
             (memoriae_index)XVI * MXXIV * MXXIV);
         CREDO_NECESSE (labor != NIHIL);
         CREDO_VERUM (ambulator_graniti_solum_dare(&q, &insula.regio,
             labor));
         s = ambulator_graniti_struere(&q, NIHIL, ZEPHYRUM, FALSUM,
             labor);
-        t = terrenum_tesserae_creare(&insula.regio, I, I, labor);
-        CREDO_NECESSE (s != NIHIL && t != NIHIL);
+        CREDO_NECESSE (s != NIHIL);
         imprimere("  genus %u (%.0f %.0f):\n",
             (insignatus integer)q.genus, (f64)q.x, (f64)q.z);
         _formam_scrutari(c, &insula.regio, &q, s, FALSUM);
+        acus = q.genus == ORBIS_LOCUS_ACUS;
+        si (acus)
+        {
+            piscina_destruere(labor);
+            perge;
+        }
+        scandendae++;
+        t = terrenum_tesserae_creare(&insula.regio, I, I, labor);
+        CREDO_NECESSE (t != NIHIL);
         opus.pictura = s;
         opus.gressus = s;
         opus.locatio = ambulator_schisti_locatio(&q);
@@ -348,8 +361,8 @@ _sectio_ascensus (
     /* semper latus patet, nisi mons ipse praeceps viam claudit */
     imprimere("  dorsa ad cacumen: %u ex %u\n",
         (insignatus integer)dorsa,
-        (insignatus integer)g.formae.locorum);
-    CREDO_VERUM (dorsa * X >= g.formae.locorum * IX);
+        (insignatus integer)scandendae);
+    CREDO_VERUM (dorsa * X >= scandendae * IX);
     CREDO_VERUM (g.formae.locorum > X);
     ambulator_schisti_finire(&g.formae);
     piscina_destruere(insula.piscina);
@@ -375,7 +388,7 @@ _sectio_opera (
     per (k = ZEPHYRUM; k < III; k++)
     {
         loca[k].genus      = k == I ? ORBIS_LOCUS_DIMIDIUS
-            : ORBIS_LOCUS_THOLUS;
+            : k == II ? ORBIS_LOCUS_ACUS : ORBIS_LOCUS_THOLUS;
         loca[k].x          = (f32)k * 150.0f;
         loca[k].cursus_x   = 1.0f;
         loca[k].longitudo  = 60.0f;
@@ -424,9 +437,9 @@ _sectio_fracturarum (
     CredoContextus* c)
 {
     constans Genitor* g = genitor_tholus_graniti();
-     GenitorPetitio petitio;
-                i32 numerus;
-                i32 semen;
+      GenitorPetitio  petitio;
+                 i32  numerus;
+                 i32  semen;
 
     (vacuum)c;
     per (semen = I; semen <= XL; semen++)

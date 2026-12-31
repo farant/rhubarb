@@ -139,3 +139,14 @@ generators can go down to 80 ft.
   cut into teeth.
 - The dome at (2184, -1528) does not stand in the game: a castle is too
   close and castles come first. Six whole domes are left on seed 1.
+
+## Spires, first version (2026-12-31)
+
+- Same way in as the domes: ground table, worker, far figure, collision
+  from the near shape. Six groups with seed 1, 93 to 170 units high.
+- The tip of a column stays inside its own sides (lean and side slope are
+  shares of the column's width). Fixed slopes per height had cut off up
+  to a third of the tall ones; the suite compares the wanted and the
+  built top.
+- The highest column is thicker, or its tip falls between grid points.
+- Not climbable by design; the test asks only for a closed foot.
