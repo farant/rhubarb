@@ -74,7 +74,7 @@ artus_spectare (
                      f32  pondus);
 
 /* STARE: pelvis eo movetur ubi medium ponderis supra pedes stantes est,
- * pedes loco manent, corpus si opus est descendit. Pes stat qui humilior
+ * pedes loco manent, corpus si opus est descendit. Pes stat qui imus
  * est aut paene; crus elatum onus addit, sustinet nihil. Post ceteras
  * mutationes vocandum, ante pendula. VERUM: pondus pedes premit */
 b32

@@ -276,7 +276,8 @@ _sceletum_scribere (
             _textus(c, k ? ",null" : "null");
             perge;
         }
-        snprintf(t, magnitudo(t), "%s[%d,%.5g,%.5g,%.5g,%.5g,%.5g,%.5g]",
+        snprintf(t, magnitudo(t),
+            "%s[%d,%.5g,%.5g,%.5g,%.5g,%.5g,%.5g]",
             k ? "," : "", c->index[s->nodi[k]], (f64)f.x, (f64)f.y,
             (f64)f.z, (f64)u.x, (f64)u.y, (f64)u.z);
         _textus(c, t);

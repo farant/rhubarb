@@ -8,7 +8,7 @@
 #define MINIMUM         0.00001f
 #define FLEXIO_CERTA    0.05f    /* pars ossis: polus notus */
 #define PLANTA_MAXIMA   35.0f    /* gradus: planta clivo cedit */
-#define PES_STANS       0.02f    /* pars altitudinis: pes paene in solo */
+#define PES_STANS       0.02f    /* altitudinis: pes paene in solo */
 #define CRUS_TENSUM     0.995f
 
 interior StereometriaVector
@@ -426,8 +426,8 @@ _in_plantis (
     {
         StereometriaVector d = stereometria_subtrahere(p, q);
         StereometriaVector v;
-                       i32 optimus = ZEPHYRUM;
-                       f32 summa = -1.0e9f;
+                       i32 optimus  = ZEPHYRUM;
+                       f32 summa    = -1.0e9f;
                        f32 longum;
                        f32 u;
 
@@ -464,8 +464,8 @@ artus_libram_tenere (
        SceletusHabitus h;
     StereometriaVector puncta[SCELETUS_LATERA * SCELETUS_SOLEAE];
     StereometriaVector tali[SCELETUS_LATERA];
-    StereometriaVector medium = stereometria_vector(0.0f, 0.0f, 0.0f);
-                   i32 numerus = ZEPHYRUM;
+    StereometriaVector medium   = stereometria_vector(0.0f, 0.0f, 0.0f);
+                   i32 numerus  = ZEPHYRUM;
                    i32 ambitus;
                    i32 l;
                    i32 k;
@@ -488,7 +488,8 @@ artus_libram_tenere (
         }
         per (k = ZEPHYRUM; k < s->solearum[l]; k++)
         {
-            puncta[numerus]  = sceletus_soleam_locare(s, matrices, l, k);
+            puncta[numerus]  = sceletus_soleam_locare(s, matrices, l,
+                k);
             medium           = stereometria_addere(medium,
                 puncta[numerus]);
             numerus++;
@@ -531,8 +532,8 @@ artus_libram_tenere (
             {
                 perge;
             }
-            coxa    = _locus(&matrices[s->nodi[SCELETUS_CRUS + l]]);
-            genu    = _locus(&matrices[s->nodi[SCELETUS_TIBIA + l]]);
+            coxa = _locus(&matrices[s->nodi[SCELETUS_CRUS + l]]);
+            genu = _locus(&matrices[s->nodi[SCELETUS_TIBIA + l]]);
             longum  = CRUS_TENSUM * (stereometria_longitudo(
                 stereometria_subtrahere(genu, coxa))
                     + stereometria_longitudo(stereometria_subtrahere(
