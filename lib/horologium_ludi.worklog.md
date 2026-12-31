@@ -21,3 +21,13 @@ totals of `_quadrum` were spread over the walker; they are one clock now.
   graphics-card light uses it and `-fumus` has no graphics card.
 
 GPU pass timings stayed in the walker: which passes exist is its affair.
+
+## 2026-12-31 - late wake-ups no longer add up
+
+On the Mac the walker ran at about 51 frames per second no matter how
+little was drawn (19.5 ms per frame at a quarter of the pixels too).
+`nextEventMatchingMask` wakes about 3 ms after the asked time, and the
+next frame counted its 16 ms from that late moment. `debitum` keeps the
+schedule: a frame less than one delay late leaves the next one due at its
+old time; one delay or more late restarts the schedule. The reported
+`transacta` is still the true time since the last frame.
