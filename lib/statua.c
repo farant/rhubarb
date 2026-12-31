@@ -622,6 +622,10 @@ statua_finire (
      Statua* statua,
     Piscina* piscina)
 {
+    si (statua)
+    {
+        statua->textus = NIHIL;      /* geometria nova: vetus fallit */
+    }
     redde statua && piscina && _sana(statua)
         && _ordinem_computare(statua, piscina)
         && _sphaeram_computare(statua, piscina);

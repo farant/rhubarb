@@ -152,7 +152,8 @@ _antra_adire (
     i32 k;
 
     ambulator_antra_omnia(a, regio, ab_x, ab_z);
-    per (k = ZEPHYRUM; k < CC; k++)
+    /* per gradus quaeritur: satis quadrorum ut omnia legantur */
+    per (k = ZEPHYRUM; k < MM * II; k++)
     {
         f32 t = k < L ? (f32)k / 50.0f : 1.0f;
 

@@ -20,6 +20,7 @@
 #include "pictrix.h"
 #include "statua_pictrix.h"
 #include "statua_pictrix_umbratores.h"
+#include "statua_textus.h"
 #include "credo.h"
 #include <math.h>
 #include <stdio.h>
@@ -852,6 +853,7 @@ _sectio_praeparatio (
                  Statua* vacua  = (Statua*)_locus(c, magnitudo(Statua));
                  Statua* ambae[II];
                      i8  pixela[XVI];
+                     i8  alia[XVI];
            StatuaLocata* l;
     StatuaPictrixNumeri  numeri;
            StatuaOculus  o = _oculus(0.0f, 0.0f, 4.0f, 0.0f, 0.0f);
@@ -931,6 +933,34 @@ _sectio_praeparatio (
     CREDO_AEQUALIS_I32(pictrix_res_vivae(s.pictrix), basis);
     CREDO_AEQUALIS_I32(statua_pictrix_geometriae(s.sp), ZEPHYRUM);
     CREDO_AEQUALIS_I32(statua_pictrix_texturae(s.sp), ZEPHYRUM);
+
+    CREDO_GRADUS("textus ab operario factus: geometria eadem est");
+    CREDO_VERUM(statua_texere(b, c->piscina));
+    CREDO_VERUM(b->textus != NIHIL && a->textus == NIHIL);
+    CREDO_VERUM(statua_pictrix_parare(s.sp, a));
+    CREDO_VERUM(statua_pictrix_parare(s.sp, b));
+    CREDO_AEQUALIS_I32(statua_pictrix_geometriae(s.sp), I);
+    statua_pictrix_dimittere(s.sp, a);
+    l[ZEPHYRUM].statua = b;
+    CREDO_VERUM(_machina_pingere(&s, l, I, &o, &numeri));
+    CREDO_AEQUALIS_I32(numeri.pictae, II);
+    l[ZEPHYRUM].statua = a;
+    statua_pictrix_dimittere(s.sp, b);
+    CREDO_AEQUALIS_I32(pictrix_res_vivae(s.pictrix), basis);
+
+    CREDO_GRADUS("pixela dimissa et mutata: textura nova legitur");
+    CREDO_VERUM(statua_pictrix_parare(s.sp, a));
+    memcpy(alia, pixela, magnitudo(alia));
+    b->texturae[ZEPHYRUM].pixela  = alia;    /* idem alibi: communis */
+    b->texturae[I].pixela         = alia;
+    CREDO_VERUM(statua_pictrix_parare(s.sp, b));
+    CREDO_AEQUALIS_I32(statua_pictrix_texturae(s.sp), I);
+    statua_pictrix_dimittere(s.sp, a);
+    memset(pixela, C, magnitudo(pixela));
+    CREDO_VERUM(statua_pictrix_parare(s.sp, a));
+    CREDO_AEQUALIS_I32(statua_pictrix_texturae(s.sp), II);
+    statua_pictrix_omnes_dimittere(s.sp);
+    memset(pixela, 200, magnitudo(pixela));
 
     CREDO_GRADUS("omnes dimittere: statuae ipsae non leguntur");
     CREDO_VERUM(statua_pictrix_parare(s.sp, a));

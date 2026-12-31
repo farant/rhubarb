@@ -363,6 +363,21 @@ antra_curare (
 }
 
 b32
+antra_responsum_ponere (
+                      Antra* a,
+    constans AntrumQuaestio* q)
+{
+    AntrumCella* c = &a->cellae[_locus(q->cella_x, q->cella_z)];
+
+    c->cella_x  = q->cella_x;
+    c->cella_z  = q->cella_z;
+    c->lecta    = VERUM;
+    c->patet    = q->patet;
+    c->os       = q->os;
+    redde c->patet;
+}
+
+b32
 antra_quieta (
     constans Antra* a)
 {

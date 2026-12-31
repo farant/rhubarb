@@ -930,6 +930,7 @@ _vestigium (
       Piscina* piscina,
           i32  petra,
           s32  modus,
+          i32  limes,
     Vestigium* v)
 {
              TerrenumRegio r = ambulator_regio(VII,
@@ -971,6 +972,7 @@ _vestigium (
             redde;
         }
         terrenum_tesserae_opifices_ponere(t, o);
+        terrenum_tesserae_molium_limitem_ponere(t, limes);
     }
     terrenum_tesserae_vestitum_ponere(t, VERUM);
     (vacuum)terrenum_tesserae_curare(t, -35.0f, -70.0f, IX);
@@ -1055,14 +1057,14 @@ _sectio_opifices (
     CREDO_NECESSE (piscina != NIHIL);
 
     CREDO_GRADUS("sine ordine: vestigium");
-    _vestigium(piscina, PETRA_GRANITUM, ZEPHYRUM, &sine);
+    _vestigium(piscina, PETRA_GRANITUM, ZEPHYRUM, ZEPHYRUM, &sine);
     CREDO_VERUM (sine.parata);
     CREDO_VERUM (sine.vestitae >= III);
     CREDO_VERUM (sine.verticum > C);
     CREDO_AEQUALIS_I32 (sine.pendentes_maximae, ZEPHYRUM);
 
     CREDO_GRADUS("ordo sine filis: idem ad octetum");
-    _vestigium(piscina, PETRA_GRANITUM, I, &in_vocatu);
+    _vestigium(piscina, PETRA_GRANITUM, I, ZEPHYRUM, &in_vocatu);
     CREDO_VERUM (in_vocatu.parata);
     CREDO_AEQUALIS_I32 (in_vocatu.vestitae, sine.vestitae);
     CREDO_AEQUALIS_I32 (in_vocatu.verticum, sine.verticum);
@@ -1071,7 +1073,7 @@ _sectio_opifices (
     CREDO_AEQUALIS_I32 (in_vocatu.nota_soli, sine.nota_soli);
 
     CREDO_GRADUS("operarius unus: idem ad octetum");
-    _vestigium(piscina, PETRA_GRANITUM, II, &unus);
+    _vestigium(piscina, PETRA_GRANITUM, II, ZEPHYRUM, &unus);
     CREDO_VERUM (unus.parata);
     CREDO_AEQUALIS_I32 (unus.vestitae, sine.vestitae);
     CREDO_AEQUALIS_I32 (unus.verticum, sine.verticum);
@@ -1081,7 +1083,7 @@ _sectio_opifices (
     CREDO_AEQUALIS_I32 (unus.pendentes_maximae, I);
 
     CREDO_GRADUS("tres operarii: idem ad octetum, tria simul");
-    _vestigium(piscina, PETRA_GRANITUM, IV, &tres);
+    _vestigium(piscina, PETRA_GRANITUM, IV, ZEPHYRUM, &tres);
     CREDO_VERUM (tres.parata);
     CREDO_AEQUALIS_I32 (tres.vestitae, sine.vestitae);
     CREDO_AEQUALIS_I32 (tres.verticum, sine.verticum);
@@ -1090,17 +1092,26 @@ _sectio_opifices (
     CREDO_AEQUALIS_I32 (tres.nota_soli, sine.nota_soli);
     CREDO_AEQUALIS_I32 (tres.pendentes_maximae, III);
 
+    CREDO_GRADUS("limes: tres operarii, moles una simul, idem");
+    _vestigium(piscina, PETRA_GRANITUM, IV, I, &tres);
+    CREDO_VERUM (tres.parata);
+    CREDO_AEQUALIS_I32 (tres.pendentes_maximae, I);
+    CREDO_AEQUALIS_I32 (tres.vestitae, sine.vestitae);
+    CREDO_AEQUALIS_I32 (tres.nota_molium, sine.nota_molium);
+    CREDO_AEQUALIS_I32 (tres.nota_soli, sine.nota_soli);
+    terrenum_tesserae_molium_limitem_ponere(NIHIL, I);
+
     CREDO_GRADUS("schistus et tofus: idem ad octetum in filis");
     per (k = PETRA_SCHISTUS; k < PETRAE_MUNDI; k++)
     {
-        _vestigium(piscina, k, ZEPHYRUM, &petrae_sine);
+        _vestigium(piscina, k, ZEPHYRUM, ZEPHYRUM, &petrae_sine);
         CREDO_VERUM (petrae_sine.parata);
         CREDO_VERUM (petrae_sine.vestitae >= I);
         CREDO_VERUM (petrae_sine.nota_molium != sine.nota_molium);
-        _vestigium(piscina, k, II, &unus);
+        _vestigium(piscina, k, II, ZEPHYRUM, &unus);
         CREDO_AEQUALIS_I32 (unus.nota_molium, petrae_sine.nota_molium);
         CREDO_AEQUALIS_I32 (unus.nota_soli, petrae_sine.nota_soli);
-        _vestigium(piscina, k, IV, &tres);
+        _vestigium(piscina, k, IV, ZEPHYRUM, &tres);
         CREDO_AEQUALIS_I32 (tres.vestitae, petrae_sine.vestitae);
         CREDO_AEQUALIS_I32 (tres.nota_molium, petrae_sine.nota_molium);
         CREDO_AEQUALIS_I32 (tres.nota_soli, petrae_sine.nota_soli);
