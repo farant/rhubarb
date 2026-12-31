@@ -3027,3 +3027,45 @@ oppidum_statuas_struere (
     }
     redde numerus;
 }
+
+b32
+oppidum_rupis_statuas_struere (
+                        Piscina* piscina,
+      constans OppidumSubstructio* murus,
+             constans OppidumRipa* ripa,
+          constans OppidumMateria* materia,
+           constans TexturaGenita* rupes,
+                      OppidumPars* pars)
+{
+    StatuaStructor* pictura;
+    StatuaStructor* gressus;
+
+    si (!piscina || !murus || !ripa || !pars)
+    {
+        redde FALSUM;
+    }
+    memset(pars, ZEPHYRUM, magnitudo(*pars));
+    pictura = statua_structor_creare(piscina);
+    gressus = statua_structor_creare(piscina);
+    si (   !pictura || !gressus || !_colores(pictura, materia, rupes)
+        || !_colores(gressus, NIHIL, NIHIL))
+    {
+        redde FALSUM;
+    }
+    oppidum_substructionem_pingere(pictura, FONTIUM + COLOR_MOENIA,
+        murus);
+    oppidum_substructionem_pingere(gressus, FONTIUM + COLOR_MOENIA,
+        murus);
+    oppidum_ripam_pingere(pictura, FONTIUM + COLOR_SCALAE, FONTIUM
+        + COLOR_MOENIA, ripa, FALSUM);
+    oppidum_ripam_pingere(gressus, FONTIUM + COLOR_SCALAE, FONTIUM
+        + COLOR_MOENIA, ripa, VERUM);
+    pars->triangula = statua_structor_triangula(pictura);
+    si (pars->triangula == ZEPHYRUM)
+    {
+        redde FALSUM;
+    }
+    pars->pictura  = statua_structor_finire(pictura);
+    pars->gressus  = statua_structor_finire(gressus);
+    redde pars->pictura && pars->gressus;
+}

@@ -2260,6 +2260,7 @@ _sectio_procul (
     m->repetit_s  = VERUM;
     m->repetit_t  = VERUM;
     CREDO_NECESSE(statua_finire(q, c->piscina));
+    CREDO_VERUM(statua_pictrix_parare(s.sp, q));
     l              = _locatas(c, &q, NIHIL, I, FALSUM);
     o              = _oculus(0.0f, 0.0f, 3.1f, 0.0f, 0.0f);
     o.illuminatum  = VERUM;
@@ -2272,6 +2273,7 @@ _sectio_procul (
     cruda = _varietas(&s);
     statua_pictrix_dimittere(s.sp, q);
     m->procul_lenis = VERUM;
+    CREDO_VERUM(statua_pictrix_parare(s.sp, q));
     CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
     mixta = _varietas(&s);
     imprimere("    varietas cruda %u, lenis %u\n", cruda, mixta);

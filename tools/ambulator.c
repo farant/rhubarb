@@ -651,6 +651,9 @@ nomen structura {
                    i32  locus_tofi; /* TERRENUM_TOFI_*; LOCORUM: non */
                    s64  oppidum;    /* -oppidum: semen; 0: nullum */
                    s64  oppidi_directio;    /* 0 .. 15; 0: +z */
+                   s64  oppidi_sedes;   /* 1: in ora rupis insulae
+                                    * (ambulator_sedes), non in
+                                    * mundo probationis */
                    s64  munia;      /* 1: puteus et pistrinum in eo */
                    s64  oculus_vici; /* 0: oculus vetus in vicis */
                    s64  conclavia;  /* 1: domus intrantur; 2: persona
@@ -917,7 +920,7 @@ nomen structura {
              OppidumLocus  oppidum;        /* regio eum monstrat */
           OppidumCedentes  cedentes;       /* domus ante personam */
                       b32  oppidum_valet;
-          constans Statua* oppidi_picturae[OPPIDUM_PARTES_MAXIMAE + II];
+          constans Statua* oppidi_picturae[OPPIDUM_PARTES_MAXIMAE + III];
                       i32  oppidi_picturarum;
                       i32  domus_quadra;   /* quadra foris picta */
                       i32  domus_nullae;   /* ex his: nulla domus */
@@ -3714,7 +3717,7 @@ _oppidum_parare (
               Cursus* cursus,
     constans Optiones* optiones)
 {
-             OppidumPars  partes[OPPIDUM_PARTES_MAXIMAE + II];
+             OppidumPars  partes[OPPIDUM_PARTES_MAXIMAE + III];
             OppidumMunia* munia      = cursus->oppidi_munia;
           OppidumMateria* materia;
   constans TexturaGenita* rupes      = NIHIL;
@@ -3753,13 +3756,21 @@ _oppidum_parare (
     {
         numerus += partes[numerus + I].pictura ? II : I;
     }
+    /* extra insulam nulla (oppidum_locus.h) */
+    si (   cursus->oppidum.substructio
+        && oppidum_rupis_statuas_struere(cursus->piscina,
+               cursus->oppidum.substructio, cursus->oppidum.ripa,
+               materia, rupes, &partes[numerus]))
+    {
+        numerus++;
+    }
     si (munia)
     {
         (vacuum)ambulator_puteum_parare(&cursus->puteus,
             cursus->piscina, &cursus->oppidum, munia, materia, rupes);
     }
     opera    = (TerrenumTesseraeOpus*)piscina_allocare(cursus->piscina,
-        (OPPIDUM_PARTES_MAXIMAE + II) * magnitudo(TerrenumTesseraeOpus));
+        (OPPIDUM_PARTES_MAXIMAE + III) * magnitudo(TerrenumTesseraeOpus));
     per (k = ZEPHYRUM; k < numerus; k++)
     {
         opera[k].pictura  = partes[k].pictura;
@@ -6377,6 +6388,55 @@ _corvos_parare (
     }
 }
 
+/* -oppidum: consilium et solum eius, antequam terra vivit. Sine
+ * -oppidi-sedes mundus probationis; aliter locus oppidi primi in
+ * insula (ambulator_sedes), postquam regio tota parata est */
+interior b32
+_oppidum_locare (
+               Cursus* cursus,
+    constans Optiones* optiones,
+        TerrenumRegio* regio)
+{
+    OppidumPraecepta praecepta = oppidum_praecepta_ordinaria();
+
+    praecepta.semen = (i32)optiones->oppidum;
+    si (optiones->oppidi_sedes)
+    {
+        constans AmbulatorSedesOppidum* sedes = cursus->sedes.oppida;
+                                   s64  ante  = fenestra_tempus_ms();
+
+        si (   cursus->sedes.oppidorum == ZEPHYRUM
+            || !oppidum_in_terra_ponere(cursus->piscina, &praecepta,
+                   sedes->x, sedes->z, sedes->directio, regio,
+                   &cursus->oppidum))
+        {
+            fprintf(stderr, "ambulator: -oppidi-sedes: hic mundus"
+                " locum oppidi non habet\n");
+            redde FALSUM;
+        }
+        imprimere("ambulator: oppidum in insula: turris %d %d ad %.0f, "
+            "directio %d; campi muri %d, scalae ad ripam %s, %ld ms\n",
+            (integer)sedes->x, (integer)sedes->z,
+            (duplex)cursus->oppidum.libra, (integer)sedes->directio,
+            (integer)cursus->oppidum.substructio->camporum,
+            cursus->oppidum.ripa->adest ? "adsunt" : "desunt",
+            (longus)(fenestra_tempus_ms() - ante));
+    }
+    alioquin si (!oppidum_locum_ponere(cursus->piscina, &praecepta,
+        praecepta.semen, (s32)optiones->oppidi_directio, regio,
+        &cursus->oppidum))
+    {
+        redde FALSUM;
+    }
+    /* chors solum aequat: ergo ante tesseras primas */
+    si (optiones->munia)
+    {
+        cursus->oppidi_munia = _munia_parare(cursus);
+    }
+    cursus->fumaria_accensa = optiones->fumaria != ZEPHYRUM;
+    redde VERUM;
+}
+
 interior b32
 _terrenum_parare (
                Cursus* cursus,
@@ -6401,25 +6461,12 @@ _terrenum_parare (
     {
         redde FALSUM;
     }
-    cursus->oppidum_valet = optiones->oppidum > ZEPHYRUM;
-    cursus->oculus_vetus  = optiones->oculus_vici == ZEPHYRUM;
-    si (cursus->oppidum_valet)
+    cursus->oppidum_valet  = optiones->oppidum > ZEPHYRUM;
+    cursus->oculus_vetus   = optiones->oculus_vici == ZEPHYRUM;
+    si (   cursus->oppidum_valet && !optiones->oppidi_sedes
+        && !_oppidum_locare(cursus, optiones, &regio))
     {
-        OppidumPraecepta praecepta = oppidum_praecepta_ordinaria();
-
-        praecepta.semen = (i32)optiones->oppidum;
-        si (!oppidum_locum_ponere(cursus->piscina, &praecepta,
-            praecepta.semen, (s32)optiones->oppidi_directio, &regio,
-            &cursus->oppidum))
-        {
-            redde FALSUM;
-        }
-        /* chors solum aequat: ergo ante tesseras primas */
-        si (optiones->munia)
-        {
-            cursus->oppidi_munia = _munia_parare(cursus);
-        }
-        cursus->fumaria_accensa = optiones->fumaria != ZEPHYRUM;
+        redde FALSUM;
     }
 
     cursus->locus_graniti_valet = optiones->locus_graniti
@@ -6479,16 +6526,26 @@ _terrenum_parare (
         }
     }
     cursus->aquae_altitudo        = regio.aqua;
-    cursus->pulveris_regio        = regio;
-    cursus->pulveris_regio_valet  = VERUM;
     /* antequam quidquam cellas quaerit; sine insula nihil agitur */
     {
         AmbulatorSedesMores mores = ambulator_sedes_mores_ordinarii(
             (s32)optiones->terrenum, (s32)optiones->orbis);
 
+        /* sine oppido terra eius nemini negatur */
+        si (!optiones->oppidi_sedes)
+        {
+            mores.oppidorum = ZEPHYRUM;
+        }
         (vacuum)ambulator_sedes_parare(&cursus->sedes,
             cursus->piscina, cursus->orbis, &mores, &regio);
+        si (   cursus->oppidum_valet && optiones->oppidi_sedes
+            && !_oppidum_locare(cursus, optiones, &regio))
+        {
+            redde FALSUM;
+        }
     }
+    cursus->pulveris_regio        = regio;
+    cursus->pulveris_regio_valet  = VERUM;
     _castella_parare(cursus, optiones, &regio);
 
     si (!terrenum_vivum_parare(&cursus->terra, &regio,
@@ -11789,9 +11846,12 @@ _passum_iudicare (
     /* oppidum: idem, et castella alia in clivo eius non stent */
     si (optiones->oppidum > ZEPHYRUM)
     {
-        optiones->antra     = ZEPHYRUM;
-        optiones->castra    = ZEPHYRUM;
-        optiones->castella  = ZEPHYRUM;
+        si (!optiones->oppidi_sedes)
+        {
+            optiones->antra     = ZEPHYRUM;
+            optiones->castra    = ZEPHYRUM;
+            optiones->castella  = ZEPHYRUM;
+        }
         /* moles et domus eandem tabulam operum implerent */
         si (optiones->locus_graniti)
         {
@@ -12535,6 +12595,11 @@ _optiones_legere (
         {
             bene = _numerum_legere(valor, ZEPHYRUM, XV,
                 &optiones->oppidi_directio);
+        }
+        alioquin si (strcmp(argv[k], "-oppidi-sedes") == ZEPHYRUM)
+        {
+            bene = _numerum_legere(valor, ZEPHYRUM, I,
+                &optiones->oppidi_sedes);
         }
         alioquin si (strcmp(argv[k], "-oculus-vici") == ZEPHYRUM)
         {

@@ -19,6 +19,8 @@
 #include "oppidum.h"
 #include "oppidum_clivus.h"
 #include "oppidum_locatio.h"
+#include "oppidum_ripa.h"
+#include "oppidum_substructio.h"
 #include "piscina.h"
 #include "stereometria.h"
 #include "terrenum.h"
@@ -33,6 +35,10 @@ nomen structura {
                f32  libra;     /* aqua regionis: 0 consilii */
     OppidumLocatio  locatio;   /* sine libra (0): aqua non semper in
                                 * partes integras cadit */
+    /* in TERRA VERA (oppidum_in_terra_ponere); NIHIL in probatione */
+    constans TerrenumRegio* natura;       /* regio sine oppido */
+       OppidumSubstructio* substructio;
+              OppidumRipa* ripa;
 } OppidumLocus;
 
 /*
@@ -49,6 +55,27 @@ oppidum_locum_ponere (
                       Piscina* piscina,
     constans OppidumPraecepta* praecepta,
                           i32  semen_collis,
+                          s32  directio,
+                TerrenumRegio* regio,
+                 OppidumLocus* locus);
+
+/*
+ * oppidum_in_terra_ponere - oppidum in terra quae iam est: rupes,
+ * flumen, silva manent; solum inciditur tantum ubi viae et domus stant.
+ * Murus sustinens et scalae ad ripam simul quaeruntur.
+ *
+ * @x, @z: turris in mundo, unitates integrae
+ * @regio: PERFECTA (petrae, aqua, sedes): altitudo eius nuda legitur
+ *         et transcribitur, deinde forma ei additur
+ *
+ * Redde: ut oppidum_locum_ponere
+ */
+b32
+oppidum_in_terra_ponere (
+                      Piscina* piscina,
+    constans OppidumPraecepta* praecepta,
+                          s32  x,
+                          s32  z,
                           s32  directio,
                 TerrenumRegio* regio,
                  OppidumLocus* locus);
