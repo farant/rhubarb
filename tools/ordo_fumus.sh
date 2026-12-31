@@ -355,6 +355,26 @@ else
     struere d true 2>/dev/null; credo $? "vocantibus occisis locus liber est"
     donec vacui; credo $? "nihil relictum"
 
+    # mensurae ceditur in ordine, non in loco
+    n1="$(mittere a -mensura sleep 25)"; donec quis_habet "CURRIT    $n1"
+    struere b true 2> "$T/err6" & p1=$!
+    donec locus "EXSPECTAT .*mensura $n1 currit.*arbor b" && ! locus '^CURRIT'; credo $? "mensura currit: aedificatio in ordine manet, locus vacuus"
+    AEDIFICATIO_INTUS=1 "$O" -quies 2> "$T/q"; [ $? -eq 0 ] && [ ! -s "$T/q" ] && ! finitus "$n1"; credo $? "-quies intra locum: statim"
+    wait $p1; [ $? -eq 0 ] && finitus "$n1"; credo $? "mensura finita: currit"
+    n1="$(mittere a -mensura sleep 25)"; donec quis_habet "CURRIT    $n1"
+    ORDO_QUIES_S=3 struere b true 2> /dev/null; [ $? -eq 0 ] && ! finitus "$n1"; credo $? "limes cessionis: aedificatio pergit"
+    donec finitus "$n1"
+
+    # quid moneatur: otium (etiam cum identidem rogatur), circulus, opus sanum
+    export ORDO_LABOR_FENESTRA_S=2 ORDO_OTIUM_S=6
+    struere b sleep 22 2>/dev/null & p1=$!
+    ORDO_SILENTIUM_S=6 struere c bash -c 's=$SECONDS; while [ $((SECONDS - s)) -lt 22 ]; do :; done' 2>/dev/null & p2=$!
+    donec locus 'MONITUM.*vix laborat.*arbor b'; credo $? "otium monetur: $(bash "$A" -quis | grep -m1 'vix laborat')"
+    ORDO_SILENTIUM_S=6 bash "$A" -quis > "$T/q"; grep -q 'MONITUM.*processor laborat.*arbor c' "$T/q"; credo $? "circulus tacitus monetur: $(grep -m1 'processor laborat' "$T/q")"
+    ! locus 'MONITUM.*arbor c'; credo $? "laborans infra limitem silentii: sine monito"
+    wait $p1 && wait $p2; credo $? "monitus nihil occidit"
+    unset ORDO_LABOR_FENESTRA_S ORDO_OTIUM_S
+
     export ORDO_LUDUS_CLASSIS="fumus_aedificationis_$$" ORDO_LUDUS_PAUSA_S=1
     unset ORDO_LUDUS
     mkdir -p "$T/lg"

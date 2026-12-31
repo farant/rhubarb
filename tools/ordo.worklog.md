@@ -54,3 +54,28 @@ Same evening, seen in use: a drawing test from the test queue has a visible
 window, and the slots took it for a game (the "is it one of ours" question
 only knew the jobs of its own line). `ORDO_LUDUS_SEDES` names the other
 line; the windows of its running jobs no longer count.
+
+## 2026-12-31: a slot held by nobody working
+
+The build line stood still for 25 minutes in the night with two jobs in it:
+one build script polled every 5 s for a moment without timing runs, inside
+its slot; the other was a cl.exe that computed at full load without end
+(windows.h after latina.h). Changes:
+
+- A build yields to a timing run WHILE IN LINE, not before the line. The old
+  way (`ordo.sh -quies`, then the ticket) had a hole: a timing run that began
+  while the build stood in line was not seen. `ORDO_QUIES_SEDES` names the
+  test line, at most `ORDO_QUIES_S` (600) in all, as before.
+- `ordo.sh -quies` inside a slot returns at once (`AEDIFICATIO_INTUS`).
+- MONITUM in `-quis` and for those waiting, in three cases. Nothing is ever
+  killed. Processor time of the whole job is asked from the job object once
+  per minute; less than 20 % of one core counts as not working. Not zero: the
+  polling script (bash, ordo -quis, tasklist every 5 s) uses about 10 %.
+- "No processor time" alone would have missed the endless compiler, so a
+  build that writes nothing for 10 minutes is shown too, with "processor
+  laborat, fortasse in circulo". Test runs keep their 30 minutes.
+- POSIX has no job object: `ordo_hospes_labor` gives -1, only silence counts.
+- A starved but healthy build can get the notice on a full machine. That is
+  why it is only a notice.
+- The seven groups of the gate, run together next to a full test run, fail in
+  many timing checks (13 on this day); one by one they pass.
