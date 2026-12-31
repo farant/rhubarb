@@ -163,3 +163,20 @@ run there: steady load or other programs, not settled.
   `_triangulum_proicere`, does both.
 - `-oppidum` with `-locus-graniti` is refused: both fill the same table
   of fixed works.
+
+### The outdoor shader carries no lamps
+
+Measured on the mini on the new island (1920x1080, alternating runs
+against 7202f6daa): the general shader with lamps and bounced light in
+it cost 6.9-7.2 ms a frame instead of 6.3-6.6, with neither in use. So
+`apertus.umbrator` paints whatever has no lamp in `StatuaPictrixLux`, and
+`lucidus` only comes in when `foci_numerus` or `resultus_vis` is set.
+Times are level again and the island and town pictures are bit-identical
+to 7202f6daa. The three extra pipelines are made at the start, so a
+first lamp doesn't cause a hitch.
+
+A comparison with `-electio 1` hidden shows only the character menu. Use
+`-terrenum 1 -orbis 512 -insula 1 -calor 50 -vestita -machina -liber
+-initium-x 174 -initium-z 1735 -gyrus 330` for the island a player gets.
+It caught a real merge slip: petals took the sky light with the
+unturned normal.

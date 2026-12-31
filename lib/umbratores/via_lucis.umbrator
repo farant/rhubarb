@@ -1,5 +1,6 @@
 /* via_lucis.umbrator - via lucis (radices: lucidus.umbrator omnia
- * habet, antrum.umbrator sine terra et caelo): color texturae in lucem linearem
+ * habet, apertus.umbrator sine lucernis, antrum.umbrator sine terra et
+ * caelo): color texturae in lucem linearem
  * versus (pixelum proximum legitur, ergo conversio in umbratore
  * exacta est); sol secundum cosinum, caelum et humus secundum
  * normalem.
@@ -134,8 +135,9 @@ f3 physica (f3 albedo, f3 n, f3 ad_oculum, f32 incidentia,
  * proiectam, herbas, nivem, umorem, res horizontis, foramen, puteum -
  * numquam habet, et compilator eas tollit. Pars etiam quae numquam
  * currit registra occupat et pixelum quodque tardat
- * (harena_lumen.worklog.md) */
-f4 via_lucis (Vertex v, f32 plena)
+ * (harena_lumen.worklog.md). @lumina item constans: 0 sine lucernis et
+ * sine luce reddita */
+f4 via_lucis (Vertex v, f32 plena, f32 lumina)
 {
     f4  tn = lege(tabula_normalium, lenis, v.uv);
     f4  tp = lege(tabula_physica, lenis, v.uv);
@@ -418,8 +420,8 @@ f4 via_lucis (Vertex v, f32 plena)
     }
     obscuratio = misce(1.0, tp.r, propria.tabulae.y);
     ambiens = misce(quadrum.humus.rgb, quadrum.caelum.rgb,
-        0.5 + 0.5 * scalare(n, quadrum.sursum.xyz)) * obscuratio;
-    si (quadrum.resultus_numeri.w > 0.0)
+        0.5 + 0.5 * scalare(lucens, quadrum.sursum.xyz)) * obscuratio;
+    si (lumina > 0.5 && quadrum.resultus_numeri.w > 0.0)
     {
         ambiens += resultus_attingit(v.oculi, n) * obscuratio;
     }
@@ -432,7 +434,8 @@ f4 via_lucis (Vertex v, f32 plena)
         lucidum = physica(albedo, n, norma(-v.oculi), incidentia,
             directa, ambiens, tp.rgb, obscuratio);
     }
-    si (plena <= 0.5 || quadrum.foci_modus.x > 0.5)
+    si (lumina > 0.5
+        && (plena <= 0.5 || quadrum.foci_modus.x > 0.5))
     {
         lucidum += albedo * (plena <= 0.5 || quadrum.foci_modus.y > 0.5
             ? foci_umbrosi(v.oculi, n, plana, pixeli, mundi, plena)

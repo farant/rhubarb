@@ -141,7 +141,10 @@ structura StatuaPictrix {
                  b32  sine_tabulis;  /* pictionis lucis currentis */
              Piscina* piscina;
     PictrixApparatus  plani[FACIES_NUMERUS];
-    PictrixApparatus  lucidi[FACIES_NUMERUS];
+    PictrixApparatus  lucidi[FACIES_NUMERUS];    /* sine lucernis */
+    PictrixApparatus  lucerni[FACIES_NUMERUS];   /* cum lucernis aut
+                                 * luce a parietibus reddita */
+                 b32  lucernis_utendum;          /* hoc quadro */
     /* PROFUNDITAS PRAEVIA: res quae nihil excidunt primum sine colore
      * pinguntur (praevii), deinde ut lucidi (solidi); ita focis
      * densis pixela sola quae videntur illuminantur. Cum primum
@@ -1277,7 +1280,7 @@ statua_pictrix_creare (
     Pictrix* pictrix,
         i32  pictionum_maximum)
 {
-    hic_manens constans character* constans TITULI[IV][FACIES_NUMERUS]
+    hic_manens constans character* constans TITULI[V][FACIES_NUMERUS]
         = {
         { "statua: anterior", "statua: posterior",
           "statua: bilateralis" },
@@ -1286,7 +1289,10 @@ statua_pictrix_creare (
         { "statua umbrae: anterior", "statua umbrae: posterior",
           "statua umbrae: bilateralis" },
         { "statua graminis: anterior", "statua graminis: posterior",
-          "statua graminis: bilateralis" }
+          "statua graminis: bilateralis" },
+        { "statua lucernarum: anterior",
+          "statua lucernarum: posterior",
+          "statua lucernarum: bilateralis" }
     };
     hic_manens constans i32 FACIES[FACIES_NUMERUS] = {
         PICTRIX_FACIES_ANTERIOR, PICTRIX_FACIES_POSTERIOR,
@@ -1338,6 +1344,10 @@ statua_pictrix_creare (
             UMBRATOR_PLANUS_METAL,
             FACIES[k], FALSUM);
         sp->lucidi[k] = _apparatum(sp, TITULI[I][k],
+            UMBRATOR_APERTUS_HLSL,
+            UMBRATOR_APERTUS_METAL,
+            FACIES[k], FALSUM);
+        sp->lucerni[k] = _apparatum(sp, TITULI[IV][k],
             UMBRATOR_LUCIDUS_HLSL,
             UMBRATOR_LUCIDUS_METAL,
             FACIES[k], FALSUM);
@@ -1352,6 +1362,7 @@ statua_pictrix_creare (
         bene = bene && sp->plani[k].ansa != ZEPHYRUM
             && sp->herbosi[k].ansa != ZEPHYRUM
             && sp->lucidi[k].ansa != ZEPHYRUM
+            && sp->lucerni[k].ansa != ZEPHYRUM
             && sp->umbrosi[k].ansa != ZEPHYRUM;
     }
     sp->purgator  = _purgatorem_struere(sp);
@@ -1430,6 +1441,7 @@ statua_pictrix_destruere (
     {
         pictrix_apparatum_solvere(sp->pictrix, sp->plani[k]);
         pictrix_apparatum_solvere(sp->pictrix, sp->lucidi[k]);
+        pictrix_apparatum_solvere(sp->pictrix, sp->lucerni[k]);
         si (sp->simplices[k].ansa != ZEPHYRUM)
         {
             pictrix_apparatum_solvere(sp->pictrix, sp->simplices[k]);
@@ -1512,7 +1524,7 @@ _simplices_parare (
     redde VERUM;
 }
 
-/* FALSUM si machina negat (lucidi tum omnia pingunt) */
+/* FALSUM si machina negat (lucerni tum omnia pingunt) */
 interior b32
 _solidos_parare (
     StatuaPictrix* sp)
@@ -2254,7 +2266,7 @@ _pictionem_componere (
         propria->tabulae[2]  = materia->herbosa;
     }
     /* res quae hoc quadro nihil excidit: profunditas eius praevia */
-    alioquin si (   sp->solidis_utendum && c->apparatus == sp->lucidi
+    alioquin si (   sp->solidis_utendum && c->apparatus == sp->lucerni
                  && propria->varia[0] <= 0.0f
                  && propria->color[3] >= 0.0f
                  && !(materia && (materia->horizontis
@@ -2748,7 +2760,8 @@ _pictiones_parare (
     c.instantiae  = sp->instantiae;
     c.truncus     = sp->truncus;
     c.apparatus    = !lucida ? sp->plani
-        : sp->qualitas.umbrator_simplex ? sp->simplices : sp->lucidi;
+        : sp->qualitas.umbrator_simplex ? sp->simplices
+        : sp->lucernis_utendum ? sp->lucerni : sp->lucidi;
     c.minima       = lucida ? _limen_parvarum(oculus,
         sp->qualitas.res_minima) : 0.0f;
     c.visus        = statua_oculi_matrix(oculus);
@@ -3941,6 +3954,8 @@ statua_pictrix_scaenam_pingere (
         sp->fluentia      = lux && lux->aqua > 0.0f
             && lux->fluminum_indicum > ZEPHYRUM;
         sp->puteus_apertus = lux && lux->puteus[II] > 0.0f;
+        sp->lucernis_utendum = lux && (lux->foci_numerus > ZEPHYRUM
+            || lux->resultus_vis > 0.0f);
         sp->solidis_utendum = lux && lux->foci_densi
             && lux->foci_numerus > ZEPHYRUM
             && lux->foramen[II] <= lux->foramen[ZEPHYRUM]

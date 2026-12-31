@@ -1038,10 +1038,10 @@ _sectio_praeparatio (
     ambae[ZEPHYRUM]  = a;
     ambae[I]         = b;
     basis            = pictrix_res_vivae(s.pictrix);
-    /* duodecim apparatus statuarum, caelum, aqua, flumen, nebula, tonus,
+    /* quindecim apparatus statuarum, caelum, aqua, flumen, nebula, tonus,
      * acies, purgator faciei, monstrator ordinis, duo trunci et duae copiae
      * instantiarum; metae nondum creatae */
-    CREDO_AEQUALIS_I32(basis, XXVII);
+    CREDO_AEQUALIS_I32(basis, XXX);
 
     CREDO_GRADUS("imparata: non pingitur, numeratur, error non est");
     l = _locatas(c, ambae, NIHIL, II, FALSUM);

@@ -4,5 +4,5 @@ includere "via_lucis.umbrator"
 
 pixelum f4 pixela (Vertex v)
 {
-    redde via_lucis(v, 1.0);
+    redde via_lucis(v, 1.0, 1.0);
 }
