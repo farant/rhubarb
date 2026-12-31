@@ -443,8 +443,8 @@ ambulator_castra_sermo (
     }
     _in_mundum(c, RES[RES_MERCATOR].x, RES[RES_MERCATOR].z,
         &status->caput.x, &status->caput.z);
-    d_x                = a->persona_x - status->caput.x;
-    d_z                = a->persona_z - status->caput.z;
+    d_x = a->persona_x - status->caput.x;
+    d_z = a->persona_z - status->caput.z;
     status->caput.y    = terrenum_altitudo(a->regio, status->caput.x,
         status->caput.z) + CAPUT_Y;
     status->locus      = c->semen;

@@ -108,12 +108,12 @@ interior vacuum
 _sulci (
     CredoContextus* ctx)
 {
-    LapisFacies* f = lapis_faciem_creare(piscina, IX);
-            i32  nudus;
-            i32  incisus;
-            b32  mutata;
-            i32  summa = ZEPHYRUM;
-            i32  k;
+     LapisFacies* f = lapis_faciem_creare(piscina, IX);
+             i32  nudus;
+             i32  incisus;
+             b32  mutata;
+             i32  summa = ZEPHYRUM;
+             i32  k;
     constans i32* lux;
 
     (vacuum)ctx;
@@ -219,7 +219,7 @@ interior vacuum
 _statua (
     CredoContextus* ctx)
 {
-    LapisStatua l;
+    LapisStatua  l;
     LapisFacies* f = lapis_faciem_creare(piscina, II);
             i32  k;
             b32  aliena = VERUM;

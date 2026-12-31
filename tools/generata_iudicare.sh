@@ -130,6 +130,11 @@ while IFS='	' read -r via verdictum causa; do
         [ "$verdictum" = "FORTASSE" ] && incerta=$((incerta + 1))
     fi
 done < "$T/verdicta.tsv"
+# exclusa sine fonte: digestum saltem
+if ! causa="$(./tools/ductus_generare.sh -probare)"; then
+    echo "  $causa"
+    malae=$((malae + 1))
+fi
 malae=$((malae + negatae))
 non_commissa=$(( $(wc -l < "$T/verdicta.tsv") - iudicata ))
 

@@ -1,0 +1,50 @@
+<interrogationes unitas="muri_arcus">
+
+  <interrogatio genus="quid">
+    <quaestio! (>what does muri_arcus add to the wall kit?
+    <responsum symbolum="MuriArcus muri_lapidis_partes" via="include/muri_arcus.h">round
+      arches of wedge stones with a keystone, and the true shape of
+      every stone beside them. Without arches or fines_recti in the
+      plan nothing here runs and walls are what they were.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I put a round arch over a door, gate or window?
+    <responsum symbolum="MuriArcus MuriConsilium" via="probationes/probatio_muri_arcus.c">fill
+      MuriConsilium.arcus instead of fenestrae: which run, how far
+      along it, half width, first course (negative for a door), the
+      course where the curve springs, and the depth of the ring. The
+      number of wedges is chosen for you when cunei is 0. Keep one
+      whole stone plus the ring between the opening and a
+      corner.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I span a lane between two houses?
+    <responsum symbolum="MuriArcus" via="tools/muri_specimen.c">make
+      an open wall as long as the lane, with one arch whose ring ends
+      where the wall ends, and set fultus for the sides that a house
+      carries. No jamb is built there. Clear fultus in Murus.arcus
+      when the house goes, and call muri_sustinere: the arch
+      falls.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get the solid shape of a cut stone?
+    <responsum symbolum="muri_lapidis_partes muri_partem_contrahere" via="lib/vorago_murus.c">muri_lapidis_partes
+      gives convex outlines in the face of the wall; run each through
+      the depth of its layer. The model draws the same outlines, so
+      what falls is what stood. vorago_murus.c turns them into
+      bodies.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does taking one stone bring the whole arch down?
+    <responsum symbolum="muri_sustinere" via="lib/muri.c">a ring only
+      stands closed. When a wedge, the keystone or a support is gone,
+      only the lowest wedges within thirty degrees of a standing
+      springing stay, as they would by friction, and the wall above
+      the ring loses its bed.</responsum>
+  </interrogatio>
+
+</interrogationes>

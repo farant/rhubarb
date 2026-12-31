@@ -63,13 +63,13 @@ interior vacuum
 _probare_mensuras (
     CredoContextus* c)
 {
-    Piscina* piscina = c->piscina;
-    memoriae_index k;
+           Piscina* piscina = c->piscina;
+    memoriae_index  k;
 
     per (k = ZEPHYRUM; k < FONTES_NUMERUS; k++)
     {
-        constans CasusFontis* e      = &FONTES[k];
-                      chorda  octeti = _legere(e->via, piscina);
+        constans CasusFontis* e       = &FONTES[k];
+                      chorda  octeti  = _legere(e->via, piscina);
                       Fusura  f;
                          i32  glypha;
 
@@ -95,9 +95,9 @@ interior vacuum
 _probare_lineamenta (
     CredoContextus* c)
 {
-    Piscina* piscina = c->piscina;
-    memoriae_index k;
-        Lineamenta l;
+           Piscina* piscina = c->piscina;
+    memoriae_index  k;
+        Lineamenta  l;
 
     lineamenta_initiare(&l, piscina);
     per (k = ZEPHYRUM; k < FONTES_NUMERUS; k++)
@@ -168,19 +168,19 @@ interior vacuum
 _probare_corruptas (
     CredoContextus* c)
 {
-    Piscina* piscina = c->piscina;
-    memoriae_index k;
-               i32 semen = 20261230u;
-        Lineamenta l;
+           Piscina* piscina = c->piscina;
+    memoriae_index  k;
+               i32  semen = 20261230u;
+        Lineamenta  l;
 
     lineamenta_initiare(&l, piscina);
     CREDO_VERUM(fusura_aperire((Fusura*)piscina_allocare(piscina,
         magnitudo(Fusura)), NIHIL, ZEPHYRUM, ZEPHYRUM) != FUSURA_BONA);
     per (k = ZEPHYRUM; k < FONTES_NUMERUS; k++)
     {
-        chorda octeti = _legere(FONTES[k].via, piscina);
-           i8* copia  = (i8*)piscina_allocare(piscina,
-               (memoriae_index)octeti.mensura + I);
+        chorda  octeti = _legere(FONTES[k].via, piscina);
+            i8* copia  = (i8*)piscina_allocare(piscina,
+                (memoriae_index)octeti.mensura + I);
            i32 m;
 
         per (m = ZEPHYRUM; m < MUTATIONES; m++)

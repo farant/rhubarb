@@ -118,10 +118,71 @@ _sectio_relicta (
     CREDO_AEQUALIS_I32(proscaenium_claudere(&p), I);
 }
 
+interior vacuum
+_sectio_amissa (
+    CredoContextus* c)
+{
+            Proscaenium p;
+    ProscaeniumOptiones o;
+   FenestraConfiguratio f;
+              character textus[M];
+              character curtus[X];
+
+    _configurare(&f, &o);
+    memset(&p, ZEPHYRUM, magnitudo(p));
+    CREDO_GRADUS("nihil amissum: nihil nuntiatur");
+    CREDO_FALSUM(proscaenium_machina_amissa(&p));
+    CREDO_FALSUM(proscaenium_amissionem_nuntiare(&p, "Probatio",
+        PROSCAENIUM_SERVATA_BENE));
+
+    CREDO_GRADUS("textus verum de servatis dicit");
+    (vacuum)proscaenium_amissionis_textus(PICTRIX_AMISSIO_SUBLATA,
+        PROSCAENIUM_SERVATA_BENE, textus, magnitudo(textus));
+    CREDO_VERUM(strstr(textus, "progress is saved") != NIHIL);
+    CREDO_VERUM(strstr(textus, "driver was restarted") != NIHIL);
+    (vacuum)proscaenium_amissionis_textus(PICTRIX_AMISSIO_IGNOTA,
+        PROSCAENIUM_SERVATA_FRACTA, textus, magnitudo(textus));
+    CREDO_VERUM(strstr(textus, "could not be saved") != NIHIL);
+    CREDO_VERUM(strstr(textus, "progress is saved") == NIHIL);
+    (vacuum)proscaenium_amissionis_textus(PICTRIX_AMISSIO_IGNOTA,
+        PROSCAENIUM_SERVATA_NULLA, textus, magnitudo(textus));
+    CREDO_VERUM(strstr(textus, "save") == NIHIL);
+    CREDO_AEQUALIS_I32(proscaenium_amissionis_textus(
+        PICTRIX_AMISSIO_FICTA, PROSCAENIUM_SERVATA_NULLA, curtus,
+        magnitudo(curtus)), IX);
+    CREDO_AEQUALIS_I32((i32)strlen(curtus), IX);
+
+    o.pictrix.amissio_ficta = I;
+    si (   !proscaenium_fenestram_aperire(&p, c->piscina, &f)
+        || !proscaenium_pictricem_aperire(&p, c->piscina, &o))
+    {
+        CREDO_AEQUALIS_I32(proscaenium_claudere(&p), ZEPHYRUM);
+        redde;
+    }
+    CREDO_GRADUS("amissio post quadrum videtur, et clausis omnibus"
+        " manet; fenestra occulta: nemo exspectatur");
+    CREDO_FALSUM(proscaenium_machina_amissa(&p));
+    CREDO_VERUM(pictrix_quadrum_incipere(p.pictrix, ZEPHYRUM));
+    CREDO_FALSUM(pictrix_praesentare(p.pictrix));
+    CREDO_VERUM(proscaenium_machina_amissa(&p));
+    CREDO_AEQUALIS_I32(proscaenium_claudere(&p), ZEPHYRUM);
+    CREDO_VERUM(proscaenium_machina_amissa(&p));
+    CREDO_VERUM(p.occulta);
+    CREDO_VERUM(proscaenium_amissionem_nuntiare(&p, "Probatio",
+        PROSCAENIUM_SERVATA_NULLA));
+
+    CREDO_GRADUS("fenestra nova: amissio vetus oblita");
+    o.pictrix.amissio_ficta = ZEPHYRUM;
+    CREDO_VERUM(proscaenium_fenestram_aperire(&p, c->piscina, &f));
+    CREDO_FALSUM(proscaenium_machina_amissa(&p));
+    CREDO_AEQUALIS_I32(proscaenium_claudere(&p), ZEPHYRUM);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "vacuum", _sectio_vacuum, NIHIL, NIHIL, NIHIL, NIHIL },
     { "gradus", _sectio_gradus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "relicta", _sectio_relicta, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "amissa", _sectio_amissa, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

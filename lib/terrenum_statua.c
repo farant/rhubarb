@@ -316,8 +316,8 @@ _punctum_corollae (
                     f32 radius,
                     f32 supra)
 {
-    f32 a  = radius * (f32)cos((f64)angulus);
-    f32 b  = radius * (f32)sin((f64)angulus);
+    f32 a = radius * (f32)cos((f64)angulus);
+    f32 b = radius * (f32)sin((f64)angulus);
     /* axis (sin t cos g, cos t, sin t sin g): sin t ex eo */
     f32 st = axis[ZEPHYRUM] * cos_g + axis[II] * sin_g;
 
@@ -340,12 +340,12 @@ _flos (
 {
     constans FlosForma* f = &FLORES[color];
     /* gyrus ex loco: flores vicini non eodem spectant */
-                   f64 sors   = (f64)x * 0.737 + (f64)z * 1.319;
-                   f32 gyrus  = 6.2831853f * (f32)(sors - floor(sors));
-                   f32 cos_g  = (f32)cos((f64)gyrus);
-                   f32 sin_g  = (f32)sin((f64)gyrus);
-                   f32 sin_t  = (f32)sin((f64)f->inclinatio);
-                   f32 passus = 6.2831853f / (f32)f->petala;
+                   f64 sors    = (f64)x * 0.737 + (f64)z * 1.319;
+                   f32 gyrus   = 6.2831853f * (f32)(sors - floor(sors));
+                   f32 cos_g   = (f32)cos((f64)gyrus);
+                   f32 sin_g   = (f32)sin((f64)gyrus);
+                   f32 sin_t   = (f32)sin((f64)f->inclinatio);
+                   f32 passus  = 6.2831853f / (f32)f->petala;
                    f32 axis[III];
     StereometriaVector medium;
     StereometriaVector infra;
@@ -362,10 +362,10 @@ _flos (
     per (k = ZEPHYRUM; k < II; k++)
     {
         /* k = 0: secundum inclinationem; k = 1: transversum */
-        f32 dx  = k == ZEPHYRUM ? cos_g : -sin_g;
-        f32 d_z = k == ZEPHYRUM ? sin_g : cos_g;
-        f32 l   = 0.026f * m;
-        f32 q   = k == ZEPHYRUM ? 1.0f : -1.0f;
+        f32 dx   = k == ZEPHYRUM ? cos_g : -sin_g;
+        f32 d_z  = k == ZEPHYRUM ? sin_g : cos_g;
+        f32 l    = 0.026f * m;
+        f32 q    = k == ZEPHYRUM ? 1.0f : -1.0f;
 
         _triangulum(s, ACERVUS_FLOS_CAULIS,
             _punctum(medium.x - l * dx, medium.y, medium.z - l * d_z),

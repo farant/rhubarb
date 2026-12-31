@@ -77,6 +77,7 @@ The graphics card.
 | Module | What it is for | Start with |
 |---|---|---|
 | `pictrix` | Draws in a window with the graphics card (Metal or Direct3D 11). | `pictrix_creare(piscina, fenestra, &optiones)` |
+| `pictrix_notae` | What the graphics layer tells the flight recorder: uploads, shader compiling, waiting for the display, times of the passes. | `pictrix_commentarium_ponere(pictrix, commentarius)` |
 | `pictrix_ordo` | Runs the drawing passes of a frame in order and creates the targets between them. | `pictrix_ordo_creare(piscina, pictrix, horologium)` |
 | `pictrix_ordo_umbratores` | The shader text of the passes. Generated. | `UMBRATOR_MONSTRATOR_HLSL` |
 | `umbratores_conditi` | Keeps compiled shaders on disk, so that later starts are quick. | `umbratores_conditi_legere(sedes, partes, n, piscina, &codex)` |
@@ -218,6 +219,11 @@ Time, background work, and tools for testing a running game.
 | Module | What it is for | Start with |
 |---|---|---|
 | `opifices` | Runs work on background threads, with no shared memory. | `opifices_mittere(o, opus, &ingressus, octeti, memoria)` |
+| `commentarius` | The flight recorder: notes how long every part of every frame takes, on every thread and on the graphics card, and saves the seconds around a slow frame. | `commentarius_creare(&optiones, piscina)`, then `commentarius_quadrum(c)` once per frame |
+| `commentarius_graphum` | Draws the last frames as a small graph over the game, slow ones red, with the last cause. | `commentarius_graphum_pingere(c, tabula)` |
+| `commentarius_lectio` | Reads those files: causes, slow frames, what ran in one frame. Used by bin/commentarius. | `commentarius_legere(via, piscina)` |
+| `commentarius_onus` | Tells the recorder how busy the computer is, and how much of that is other programs. Asks on a background thread. | `commentarius_onus_curare(&onus, commentarius, opifices)` |
+| `commentarius_pagina` | The timeline page of bin/commentarius pagina. Generated. | `COMMENTARII_PAGINA` |
 | `stamen` | Threads and locks, the same on every system. Used by `opifices`. | `stamen_incipere(functio, ctx)` |
 | `auscultator` | A local port on which a running game can be asked things. | `auscultator_creare(via_portus)` |
 | `captura` | Saves pictures of a running game when asked or at set frames. | `captura_petitioni_respondere(&c, scriptor, ctx)` |
@@ -287,7 +293,10 @@ Stone walls that fall into ruin. They know nothing of castles.
 | Module | What it is for | Start with |
 |---|---|---|
 | `muri` | One wall, stone by stone, and how it falls down over the ages. | `muri_struere(piscina, &consilium, &praecepta, altitudo, datum)` |
-| `muri_statua` | Turns a ruined wall into a model. | `muri_statua_murum_longinquum_addere(s, materia, murus, &facies)` |
+| `muri_arcus` | Round arches of wedge stones over doors, windows and lanes, and the exact shape of every cut stone. Off unless the plan asks for them. | fill `MuriConsilium.arcus`; `muri_lapidis_partes(murus, cellula, partes, maximum)` |
+| `muri_anguli` | Corner stones that alternate long and short, straight sides at doors and windows, and a solid shape per stone. Off unless asked for. | set `MuriPraecepta.angulares`; `muri_partis_solidum(murus, &pars, stratum, contractio, &solidum)` |
+| `muri_pes` | Walls on a slope: level courses, foot stones cut to the ground on each side of the wall, one level top if asked. Off unless asked for. | set `MuriPraecepta.pes`; `muri_humus(murus, linea, s)` |
+| `muri_statua` | Turns a ruined wall into a model. A house nobody enters can leave out what is never seen (`MuriStatuaMateriae.clausura`): about a quarter of the triangles. | `muri_statua_murum_longinquum_addere(s, materia, murus, &facies)` |
 | `muri_materia` | The stone and brick textures. | `muri_materia_generare(piscina, petra, tegula, semen, &materia)` |
 | `muri_aureum` | Reads the reference walls that the tests compare with. | `muri_aureum_legere(piscina, via, &aureum)` |
 
@@ -314,6 +323,7 @@ Stone walls that fall into ruin. They know nothing of castles.
 | `terrenum_statua` | A piece of ground as a model. | `terrenum_statuam_struere(&regio, x0, z0, latus, passus, piscina)` |
 | `terrenum_tesserae` | Endless ground: builds tiles near a point and drops distant ones. | `terrenum_tesserae_creare(&regio, pictura, gressus, piscina)` |
 | `terrenum_tofi_loca` | Test lands that tuff makes: a ravine, a spur, a slab hill with springs, a sunken road. | `terrenum_tofi_locum_ponere(TERRENUM_TOFI_VALLIS, &regio, &locus)` |
+| `terrenum_graniti_locus` | A test valley with the big granite shapes at full size. | `terrenum_graniti_locum_ponere(&regio, &locus)` |
 | `terrenum_tofi_solum` | Lets tuff decide what grows: dry tops, damp ravine floors. | `terrenum_tofi_regioni_dare(&tofus, &regio)` |
 | `terrenum_tofus` | Tuff on steep ground: level hard and soft beds, fallen blocks, sand at the foot. | `terrenum_tofum_struere(&tofus, &campus, x0, z0, latus, labor, piscina, &exitus)` |
 | `terrenum_umor` | Moss in the gaps of schist cliffs, wet streaks, and small springs. | `terrenum_umorem_struere(&regio, &petrae, &moles, piscina, &umor)` |
@@ -545,6 +555,27 @@ new modifier needs no new code. `missilia` makes the thrown things fly.
 | `corvi_duces` | Three crows that come from behind the player, pass low overhead and fly ahead to a place, so that the way there is seen without looking up. | `corvi_duces_evocare(&d, semen, x, z, solum, &meta)`, then `corvi_duces_gradi(&d, &mores, dt, sola, x, y, z)` while `d.numerus` |
 | `corvi_pictura` | The crow itself, built in code: twelve wing poses, gliding, sitting, pecking. Drawn at any distance and never blurred. | `corvi_picturam_struere(&p, piscina)`, then `corvi_picturam_locare(&p, &avis, scala, index)` |
 
+### `aves`
+
+Small birds that live around the player and nowhere else: they appear out of
+sight, go about their business, fly off when somebody runs up and settle
+again. They never circle; circling belongs to the crows and means a dungeon.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `aves` | Robins that run, stop, peck, pull worms (more after rain) and sing at dawn and dusk, and one party of blue jays that moves from tree to tree and buries acorns. Knows no ground: the caller gives height, how good a spot is, and the perches. | `aves_incipere(&a, semen)`, then `aves_gradi(&a, &mores, &locus, dt)` each step |
+| `aves_pictura` | Both birds, built in code: eight wing poses, gliding, standing, running, pecking, tugging, singing. One draw per bird. | `aves_picturam_struere(&p, piscina)`, then `aves_picturam_locare(&p, genus, aves_forma(&avis), aves_locatio(...), glans, index)` |
+| `aves_rami` | Where a bird can sit in a tree, found from the tree model itself, so it works for every species. | `aves_ramos_colligere(&r, trees, n, x, z, radius)`, then `r.rami`, `r.numerus` |
+| `aves_voces` | Their songs and calls, from the sheet `musica/voces_avium.stml`; four variants of each. The sheet also holds a cardinal, goldfinch, chickadee, gull and woodpecker, which no bird in the world uses yet. | `aves_voces_aperire(&v, piscina)`, then `aves_vocem_reddere(&v, VOX_TURDI_CANTUS, 0, samples, capacity)` |
+| `voces_avium_infixum` | That sheet, built into the program. Generated: edit the sheet, then run `tools/voces_avium_infigere.sh`. | `voces_avium_infixum_textus(piscina)` |
+
+To write a new call, edit the sheet and listen with
+`bin/voces_audire musica/voces_avium.stml -vox NAME -via x.wav`; nothing has to
+be compiled. Two general libraries of the `systema` layer read the sheet and
+make the sound; they serve any creature or knock, not only birds. The header
+of `sonus_phrasis` explains syllables, breath, two voices and struck wood, the
+header of `sonus_phrasis_liber` the text format.
+
 ### `trames`
 
 The first of four parts of a tower defence map (with `caterva`, `turres` and
@@ -649,8 +680,10 @@ Models made by code from a few parameters, a seed and a season.
 | `genitores` | The list of generators that one game has. | `genitores_addere(&index, g)` |
 | `genitores_ordinarii` | Adds all the generators below to that list. | `genitores_ordinarios_addere(&index)` |
 | `genitor_acer` | Sugar maples. | `genitor_acer()` |
+| `genitor_acus_graniti` | A cluster of granite spires standing over broken rock. | `genitor_acus_graniti()` |
 | `genitor_betula` | White birches, yellow birches, and birches growing on rock. | `genitor_betula()` |
 | `genitor_cautes` | A granite outcrop carved as one solid mass. | `genitor_cautes()` |
+| `genitor_circus_graniti` | A steep granite mountain bowl, open on one side, with a small lake. | `genitor_circus_graniti()` |
 | `genitor_conifera` | Red spruces, white pines, and balsam firs (upright or wind-stunted). | `genitor_picea()` |
 | `genitor_conus_tofi` | A tuff cone or pillar, bare and pointed or under a hard cap. | `genitor_conus_tofi()` |
 | `genitor_culmus` | Dune grass and cattails. | `genitor_ammophila()` |
@@ -674,8 +707,10 @@ Models made by code from a few parameters, a seed and a season.
 | `genitor_scaena` | A small test place with generated things standing in it. | `genitor_scaena_struere(&descriptio, piscina)` |
 | `genitor_scaena_plagula` | Reads such a test place from a file. | `genitor_scaena_plagula_legere(&index, textus, piscina, quaesitor, ctx, &plagula)` |
 | `genitor_schistus` | A schist outcrop: thin sheets that all tilt one way. | `genitor_schistus()` |
+| `genitor_strues_graniti` | A tor: weathered granite blocks stacked in piles. | `genitor_strues_graniti()` |
 | `genitor_scopulus` | Granite outcrops made of separate blocks. | `genitor_scopulus()` |
 | `genitor_tentorium` | Tents in five shapes: ridge, cone, pavilion, market stall, hooped; varied by seed. | `genitor_tentorium_variare(semen, -1, &petitio)` |
+| `genitor_tholus_graniti` | A bare granite dome with peeling shells; whole, cut in half, or shaped by ice. | `genitor_tholus_graniti()` |
 
 ### `granitum`
 
@@ -684,6 +719,7 @@ Models made by code from a few parameters, a seed and a season.
 | `granitum` | The parameters that all granite things share. | `granitum_unitates(pedes)` |
 | `granitum_campus` | The mineral grains inside the rock, at any point in space. | `granitum_campus_parare(valores, semen, texellum, strata, &campus)` |
 | `granitum_iuncturae` | Where the rock is cracked into blocks. | `granitum_iuncturae_parare(valores, semen, &iuncturae)` |
+| `granitum_moles` | Turns a shape given as a function into a granite mass with fallen blocks round it. | `granitum_molem_struere(&moles, structor)` |
 | `granitum_superficies` | A granite texture for flat surfaces. | `granitum_superficies_generare(&petitio, piscina, &textura)` |
 
 ### `schistus`
@@ -829,6 +865,11 @@ reached into damage by its own rules.
 W A S D walk, F lights the nearest barrel, E lifts and throws, R starts
 again. `-dux` plays a script, `-mensura` runs it without a window.
 
+A neighbour close to a blast catches fire; one farther off is thrown,
+and a barrel on its side then rolls for three to five seconds.
+`ignis_dolium_struere` makes such a barrel; its weight, friction and
+rolling resistance are plain numbers in `IgnisDolium`.
+
 ### `fixus`
 
 | Module | What it is for | Start with |
@@ -948,6 +989,7 @@ The walker itself.
 | `ambulator_stelae` | The carved stones near the walking player: mossy or lit, solid, and the tracing game at one of them while the world stands still. | `ambulator_stelae_curare(&a, &regio, &castra, x, z)` and `ambulator_stelae_agere(&a, &notae, &eruditio, x, z, ms)` each frame |
 | `ambulator_corvi` | A flock of crows over every dungeon entrance and nowhere else, up to 700 units away, so that an entrance is found by looking at the sky. | `ambulator_corvi_curare(&a, &regio, &antra.antra, x, z, puncta)`, `ambulator_corvi_gradui(&a, &mores, x, z, hora, secundae)`, then `ambulator_corvi_locare` |
 | `ambulator_lampyrides` | The fireflies of the walker's outdoors: finds meadows, banks and forest edges on generated ground. `-lampyrides 0` turns them off. | `ambulator_lampyrides_in_lucem(&a, &regio, &caelum, &spectator, tempus, &lux)` each frame |
+| `ambulator_aves` | Robins and blue jays around the walking player: feeds them the ground, the branches of the trees in the picture, the season, hour and rain, draws them and plays their calls from where they are. | `ambulator_aves_gradui(&a, &mores, &tempus, &regio, x, y, z, secundae)`, then `ambulator_aves_locare`; `ambulator_aves_arbores` with the trees of the frame |
 | `ambulator_dies` | The time of day, season and day that each saved character keeps, and how fast days go by. | `ambulator_diem_scribere(&p.tempus, &dies)`, `ambulator_diem_legere(&p.tempus, &dies)` |
 | `ambulator_hypogeum` | The whole dungeon game inside the walker: give it keys and time, draw it instead of the world, until it says the player is outside again. | `ambulator_hypogeum_intrare(h, os->semen, player)` |
 | `ambulator_constitutio` | The walker's settings table, with its plugins and edits. | `ambulator_constitutionem_creare(&a, &optiones, piscina, &vitia)` |
@@ -961,6 +1003,7 @@ The walker itself.
 | `ambulator_visor_pictura` | Draws those shots, their sparks, the crosshair, the ammunition and the held weapon. | `ambulator_visor_signum_pingere(&v, md, x, y, w, h)` |
 | `ambulator_aliger` | The flying machine in the walker: generated ground, the model, sounds. | `ambulator_aligerum_vocare(&a, &lusor)`, `ambulator_aligerum_agere(&a, &lusor)`, `ambulator_aligerum_curare(&a, &lusor, &mores, dt)` |
 | `ambulator_unda` | Earth surfing in the walker: ground kind, dust, sounds, slimes thrown aside, B to get off. | `ambulator_undam_curare(&a, &lusor, &q)` |
+| `ambulator_vallis` | Makes the big granite shapes of the test valley, several at once, and places them. | `ambulator_vallem_gignere(&locus, -1, piscina, NIHIL, NIHIL)` |
 | `ambulator_pugna_pictura` | Draws the slimes, swings, sparks and hearts, and poses the character while it fights. | `ambulator_pugna_pictura_creare(piscina, limax)` |
 | `ambulator_pugna_sonus` | A sound for each combat event, through the walker's ambient sound. | `ambulator_pugna_sonum_gradui(&s, &ambiens, &pugna)` |
 | `genitor_index` | The menu of projects in that workshop. | `genitor_index_addere(&index, textus)` |
@@ -1138,3 +1181,19 @@ Its sounds are made by the code; there are no sound files.
 |---|---|---|
 | `mundi_vestigia` | Hashes of the parts of a generated world, to compare two machines. | `mundi_vestigia_computare("terra", &auditor)` |
 | `tools/mundi_vestigia` | The program: prints the hashes, one line for each part. | `bin/mundi_vestigia -sectio castella` |
+
+## Credits and licences
+
+Material by other people that lies in this repository and that these
+modules use. Files in the separate asset library have their own list
+(`bibliotheca_rerum_index`).
+
+| What | Where | From | Licence |
+|---|---|---|---|
+| Stroke data for hiragana and katakana | `lib/ductus_tabula.c` | KanjiVG, (C) 2009-2011 Ulrich Apel, <http://kanjivg.tagaini.net>; adapted: curves turned into evenly spaced points | Creative Commons Attribution-Share Alike 3.0, <http://creativecommons.org/licenses/by-sa/3.0/>. That file stays under this licence, and a program that uses it has to name the author (`DUCTUS_AUCTOR`). |
+| Japanese font for the walker | `linguae/iaponica/iaponica.otf` | Noto Sans JP, (C) 2014-2021 Adobe, cut to the characters in use | SIL Open Font License 1.1, `linguae/iaponica/OFL-iaponica.txt` |
+| Fonts for the tests | `probationes/fixa/fusura` | Cardo and Noto, listed in `LEGE_ME.md` there | SIL Open Font License 1.1, texts beside the fonts |
+
+`lib/ductus_tabula.c` can't be generated again from this repository,
+because the KanjiVG files aren't in it. `./tools/ductus_generare.sh
+-probare` checks its SHA-256, so that a change by hand shows.

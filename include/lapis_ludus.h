@@ -74,35 +74,35 @@ nomen structura {
 /* campi legi possunt; per functiones solas mutantur (eventuum a
  * vocante vacatur) */
 nomen structura {
-              LapisFacies* facies;
+               LapisFacies* facies;
     constans DuctusLittera* littera;
-                 Scalprum  scalprum;
-              LapisGradus  gradus;
-                      f32  tempus;       /* in gradu currente */
+                  Scalprum  scalprum;
+               LapisGradus  gradus;
+                       f32  tempus;       /* in gradu currente */
     /* scintilla monstrans */
-                      b32  scintilla;
-                      i32  scintillae_tractus;
-                      f32  scintillae_via;
-                      f32  otium;        /* secundae sine manu */
+                      b32 scintilla;
+                      i32 scintillae_tractus;
+                      f32 scintillae_via;
+                      f32 otium;        /* secundae sine manu */
     /* initium tractus proximi pulset: 1 post pressum longinquum */
-                      f32  admonitio;
+                      f32 admonitio;
     /* tergens */
-                      b32  tersit;       /* indicator iam visus */
-                      f32  manus_x;
-                      f32  manus_y;
-                      f32  baculi_x;
-                      f32  baculi_y;
-                      b32  baculo;       /* manus ultima baculus */
-                      f32  cadendum;     /* musci sponte cadentis */
-                      i32  sors;
+                      b32 tersit;       /* indicator iam visus */
+                      f32 manus_x;
+                      f32 manus_y;
+                      f32 baculi_x;
+                      f32 baculi_y;
+                      b32 baculo;       /* manus ultima baculus */
+                      f32 cadendum;     /* musci sponte cadentis */
+                      i32 sors;
     /* incidens */
-                      b32  suspensa;     /* ictu brevi incepta */
-                      f32  pressa;       /* secundae a pressione */
-                      i32  picta;        /* incisa in facie */
-                      f32  evanescit;    /* 1 .. 0; 0: nihil */
-                      f32  mora;         /* evanescentis */
-             LapisEventus  eventus[LAPIS_EVENTUS_MAXIMI];
-                      i32  eventuum;
+                      b32 suspensa;     /* ictu brevi incepta */
+                      f32 pressa;       /* secundae a pressione */
+                      i32 picta;        /* incisa in facie */
+                      f32 evanescit;    /* 1 .. 0; 0: nihil */
+                      f32 mora;         /* evanescentis */
+             LapisEventus eventus[LAPIS_EVENTUS_MAXIMI];
+                      i32 eventuum;
 } LapisLudus;
 
 /* FALSUM: runa ductus non habet (ductus.h) */

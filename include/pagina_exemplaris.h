@@ -27,9 +27,9 @@
  * defuerit. */
 b32
 pagina_exemplaris_pingere (
-     constans character* directorium,
-                  Imago* imago,
-    constans character** causa,
-                Piscina* piscina);
+     constans character*  directorium,
+                  Imago*  imago,
+     constans character** causa,
+                Piscina*  piscina);
 
 #endif /* PAGINA_EXEMPLARIS_H */

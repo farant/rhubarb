@@ -347,10 +347,10 @@ _dicta_parare (
             SEDES_TEXTUUM " (run from the repository root)\n");
         redde FALSUM;
     }
-    cursus->linea       = (o->linea - I) % cursus->dicta.linearum;
-    cursus->componenda  = VERUM;
-    cursus->loquela.kana            = &cursus->kana;
-    cursus->loquela.soni_lectionis  = o->lectiones;
+    cursus->linea = (o->linea - I) % cursus->dicta.linearum;
+    cursus->componenda = VERUM;
+    cursus->loquela.kana = &cursus->kana;
+    cursus->loquela.soni_lectionis = o->lectiones;
     si (o->kana)
     {
         kana_textum_discere(&cursus->kana, chorda_ex_literis(o->kana,
@@ -380,7 +380,6 @@ _verbum_invenire (
         }
     }
 }
-
 
 /* signum primum lineae nondum doctum */
 interior vacuum
@@ -430,12 +429,12 @@ _quadrum_notare (
     m->nota = fenestra_tempus_ms();
     si (m->quadrum_prius > ZEPHYRUM)
     {
-        intervallum     = m->nota - m->quadrum_prius;
+        intervallum    = m->nota - m->quadrum_prius;
         m->intervalla  += intervallum;
         m->maximum      = intervallum > m->maximum ? intervallum
             : m->maximum;
-        m->tarda        += intervallum > MORA_NOTABILIS ? I : ZEPHYRUM;
-        m->passus_motus += mundi != m->mundi ? I : ZEPHYRUM;
+        m->tarda         += intervallum > MORA_NOTABILIS ? I : ZEPHYRUM;
+        m->passus_motus  += mundi != m->mundi ? I : ZEPHYRUM;
         m->numerus++;
     }
     m->quadrum_prius  = m->nota;
@@ -448,9 +447,9 @@ _mensuras_scribere (
 {
     constans Mensurae* m      = &cursus->mensurae;
                   f64  n      = m->numerus > ZEPHYRUM
-        ? (f64)m->numerus : 1.0;
-                  i32  latitudo;
-                  i32  altitudo;
+                      ? (f64)m->numerus : 1.0;
+                  i32 latitudo;
+                  i32 altitudo;
 
     pictrix_magnitudo(cursus->pro.pictrix, &latitudo, &altitudo);
     imprimere("mensura: %ux%u, %u frames\n"
@@ -476,7 +475,7 @@ _machinam_notare (
     PictrixOrdo* ordo = statua_pictrix_ordo(cursus->pro.sp);
             f64  ms   = pictrix_horologium_ms(cursus->pro.pictrix,
                 HOROLOGIUM_TABULAE);
-            i32  k;
+            i32 k;
 
     cursus->mensurae.machinae_tabulae += ms > 0.0 ? ms : 0.0;
     per (k = ZEPHYRUM; ordo && k < PICTRIX_ORDO_TRANSITUS_MAXIMI; k++)
@@ -512,9 +511,9 @@ _solum_struere (
         StatuaStructor* s     = statua_structor_creare(cursus->piscina);
     StereometriaVector  infra = stereometria_vector(0.0f, -1000.0f,
         0.0f);
-                   s32  herbae[II];
-                   i32  a;
-                   i32  k;
+                   s32 herbae[II];
+                   i32 a;
+                   i32 k;
 
     herbae[ZEPHYRUM]  = statua_structor_materia(s, 92.0f, 132.0f, 62.0f,
         FALSUM);
@@ -624,13 +623,13 @@ _in_schirmum (
                       s32* x,
                       s32* y)
 {
-    f32 angulus = o->inclinatio * PI / 180.0f;
-    f32 c       = (f32)cos((f64)angulus);
-    f32 s       = (f32)sin((f64)angulus);
-    f32 dx      = punctum.x - o->locus.x;
-    f32 dy      = punctum.y - o->locus.y;
-    f32 dz      = punctum.z - o->locus.z;
-    f32 longe   = -(dy * s + dz * c);
+    f32 angulus  = o->inclinatio * PI / 180.0f;
+    f32 c        = (f32)cos((f64)angulus);
+    f32 s        = (f32)sin((f64)angulus);
+    f32 dx       = punctum.x - o->locus.x;
+    f32 dy       = punctum.y - o->locus.y;
+    f32 dz       = punctum.z - o->locus.z;
+    f32 longe    = -(dy * s + dz * c);
     f32 scala   = 0.5f * (f32)altitudo / ((f32)tan((f64)(o->campus
         * 0.5f * PI / 180.0f)) * longe);
 
@@ -744,7 +743,7 @@ _colloquium_pingere (
             lamina_vacare(&cursus->bulla);
         }
         alioquin si (!lamina_renovare(&cursus->bulla, cursus->schirmus,
-            sinistra, summa, lata, alta, cursus->quadri))
+                     sinistra, summa, lata, alta, cursus->quadri))
         {
             cursus->fractum = VERUM;
         }
@@ -791,10 +790,10 @@ interior vacuum
 _pingere (
     Cursus* cursus)
 {
-       StatuaLocatae* index  = cursus->pro.index;
-    StatuaPictrixLux  lux    = statua_pictrix_lux_ordinaria();
-        StatuaOculus  oculus = _oculus();
-                 f32  mundi  = _mundi(cursus);
+       StatuaLocatae* index   = cursus->pro.index;
+    StatuaPictrixLux  lux     = statua_pictrix_lux_ordinaria();
+        StatuaOculus  oculus  = _oculus();
+                 f32  mundi   = _mundi(cursus);
                  i32  latitudo;
                  i32  altitudo;
 

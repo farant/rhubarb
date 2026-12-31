@@ -146,12 +146,12 @@ nomen structura {
 } Optiones;
 
 nomen structura {
-    character littera[IV];             /* UTF-8 */
-    character sonus[KANA_SONUS_MAXIMUS];
-          i32 runa;
+     character littera[IV];             /* UTF-8 */
+     character sonus[KANA_SONUS_MAXIMUS];
+           i32 runa;
 TitulusSchirmi titulus_litterae;
 TitulusSchirmi titulus_soni;
-          b32 collecta;                /* in ordine infra stat */
+           b32 collecta;                /* in ordine infra stat */
 } Collecta;
 
 nomen enumeratio {
@@ -198,61 +198,61 @@ nomen structura {
 } Mensurae;
 
 nomen structura {
-            Piscina* piscina;
-            Piscina* quadri;
-        Proscaenium  pro;
-           Ligamina  ligamina;
-     HorologiumLudi  tempus;
-            Captura  captura;
-    ImaginesSchirmi  imagines;
-      TituliSchirmi  tituli;
-        LapisNatura  natura;
-        LapisScaena  lapis;
-         LapisManus  manus;
-    BibliothecaRerum bibliotheca;
-       SonusAmbiens  sonus;
-       FormaLocanda  solum;
+             Piscina* piscina;
+             Piscina* quadri;
+         Proscaenium  pro;
+            Ligamina  ligamina;
+      HorologiumLudi  tempus;
+             Captura  captura;
+     ImaginesSchirmi  imagines;
+       TituliSchirmi  tituli;
+         LapisNatura  natura;
+         LapisScaena  lapis;
+          LapisManus  manus;
+    BibliothecaRerum  bibliotheca;
+        SonusAmbiens  sonus;
+        FormaLocanda  solum;
     /* hortus lapidum inventorum, cum primum intratur creatus */
-      HortusPictura* hortus;
-                b32  sonat;
-                b32  ipse;
-                b32  in_horto;
-                b32  hortus_petitur;   /* sub velo intratur */
-                i32  persona;
-       Possessiones  possessiones;
+       HortusPictura* hortus;
+                 b32  sonat;
+                 b32  ipse;
+                 b32  in_horto;
+                 b32  hortus_petitur;   /* sub velo intratur */
+                 i32  persona;
+        Possessiones  possessiones;
 PossessionesServatae* servatae;
-     TitulusSchirmi  monita[MONITA];
-           Collecta  collectae[COLLECTAE_MAXIMAE];
-                i32  collectarum;      /* quarum ductus dati sunt */
-                i32  currens;          /* index in collectis */
-                i32  proxima;          /* post velum */
-                i32  runae[COLLECTAE_MAXIMAE];
-                i32  runarum;
-       StatuaOculus  oculus;
-                f32  prope;            /* 0 procul .. 1 ante faciem */
-                f32  prope_celeritas;
-                f32  retro;            /* 1: littera discta */
-                f32  retro_celeritas;
-                f32  mundi;
-                f32  velum;
-                b32  velatur;
+      TitulusSchirmi  monita[MONITA];
+            Collecta  collectae[COLLECTAE_MAXIMAE];
+                 i32  collectarum;      /* quarum ductus dati sunt */
+                 i32  currens;          /* index in collectis */
+                 i32  proxima;          /* post velum */
+                 i32  runae[COLLECTAE_MAXIMAE];
+                 i32  runarum;
+        StatuaOculus  oculus;
+                 f32  prope;            /* 0 procul .. 1 ante faciem */
+                 f32  prope_celeritas;
+                 f32  retro;            /* 1: littera discta */
+                 f32  retro_celeritas;
+                 f32  mundi;
+                 f32  velum;
+                 b32  velatur;
     /* indicator, pixela fenestrae */
-                s32  mus_x;
-                s32  mus_y;
-                b32  mus_visus;
-                b32  mus_motus;
-                b32  mus_pressus;
-                b32  mus_solutus;
-                b32  baculo;           /* moderamen ultimum adhibitum */
-                f32  baculi_x;
-                f32  baculi_y;
-                b32  tenet;
-                f32  moniti_vis;
-                i32  monitum;
-                i32  quadra;
-                b32  acies;
-                b32  fractum;
-           Mensurae  mensurae;
+                s32 mus_x;
+                s32 mus_y;
+                b32 mus_visus;
+                b32 mus_motus;
+                b32 mus_pressus;
+                b32 mus_solutus;
+                b32 baculo;           /* moderamen ultimum adhibitum */
+                f32 baculi_x;
+                f32 baculi_y;
+                b32 tenet;
+                f32 moniti_vis;
+                i32 monitum;
+                i32 quadra;
+                b32 acies;
+                b32 fractum;
+           Mensurae mensurae;
 } Cursus;
 
 
@@ -420,8 +420,8 @@ _runam_legere (
 {
     constans i8* q = (constans i8*)textus;
 
-    si ((q[ZEPHYRUM] & 0xF0u) != 0xE0u || (q[I] & 0xC0u) != 0x80u
-        || (q[II] & 0xC0u) != 0x80u)
+    si (   (q[ZEPHYRUM] & 0xF0u) != 0xE0u || (q[I] & 0xC0u) != 0x80u
+        || (q[II] & 0xC0u)       != 0x80u)
     {
         redde ZEPHYRUM;
     }
@@ -472,7 +472,7 @@ _litteras_eligere (
             redde FALSUM;
         }
         cursus->runae[cursus->runarum++]  = runa;
-        t                                += III;
+        t                                 += III;
     }
     redde cursus->runarum > ZEPHYRUM;
 }
@@ -510,9 +510,9 @@ _solum_struere (
         StatuaStructor* s     = statua_structor_creare(cursus->piscina);
     StereometriaVector  infra = stereometria_vector(0.0f, -1000.0f,
         0.0f);
-                   s32  herbae[III];
-                   i32  a;
-                   i32  k;
+                   s32 herbae[III];
+                   i32 a;
+                   i32 k;
 
     herbae[ZEPHYRUM]  = statua_structor_materia(s, 88.0f, 108.0f, 52.0f,
         FALSUM);
@@ -809,8 +809,8 @@ _velare (
 {
     si (!cursus->velatur)
     {
-        cursus->velatur  = VERUM;
-        cursus->proxima  = proxima;
+        cursus->velatur = VERUM;
+        cursus->proxima = proxima;
     }
 }
 
@@ -819,15 +819,15 @@ _gradi (
     Cursus* cursus,
        f32  secundae)
 {
-    LapisLudus* l        = &cursus->lapis.ludus;
-           b32  discitur = l->gradus == LAPIS_DISCITUR;
+    LapisLudus* l         = &cursus->lapis.ludus;
+           b32  discitur  = l->gradus == LAPIS_DISCITUR;
            i32  gradus;
            i32  k;
 
     /* passus parvi: elastra et particulae in quadro tardo stabiles */
     /* statim cum didicta est, non cum volatus finitur: claudenti
      * quoque manet */
-    si (discitur && eruditio_signum_discere(
+    si (   discitur && eruditio_signum_discere(
         &cursus->possessiones.eruditio, LINGUA_IAPONICA,
         hortus_signum_runae(cursus->collectae[cursus->currens].runa)))
     {
@@ -844,7 +844,7 @@ _gradi (
             && l->tempus > 0.35f ? 1.0f : 0.0f, 2.6f, t);
     }
     lapis_scaenam_gradi(&cursus->lapis, secundae);
-    si (discitur && !cursus->collectae[cursus->currens].collecta
+    si (   discitur && !cursus->collectae[cursus->currens].collecta
         && l->tempus > VOLATUS_MORA + VOLATUS_TEMPUS)
     {
         cursus->collectae[cursus->currens].collecta = VERUM;
@@ -872,7 +872,7 @@ _gradi (
     alioquin si (cursus->velum > 0.0f)
     {
         cursus->velum -= secundae * VELI_CELERITAS * 0.6f;
-        cursus->velum  = cursus->velum < 0.0f ? 0.0f : cursus->velum;
+        cursus->velum = cursus->velum < 0.0f ? 0.0f : cursus->velum;
     }
 }
 
@@ -891,10 +891,10 @@ _oculus (
         : 1.0f;
     f32 longe   = lapis_scaenae_distantia(OCULI_CAMPUS, ratio,
         PARS_FACIEI);
-    Visus        procul;
-    Visus        prope;
-    Visus        retro;
-    StatuaOculus o;
+                 Visus procul;
+                 Visus prope;
+                 Visus retro;
+          StatuaOculus o;
     StereometriaVector meta;
     StereometriaVector d;
     /* spiritus lenis dum procul est */
@@ -912,8 +912,8 @@ _oculus (
         prope.locus, cursus->prope), retro.locus, cursus->retro);
     meta    = stereometria_miscere(stereometria_miscere(procul.meta,
         prope.meta, cursus->prope), retro.meta, cursus->retro);
-    d              = stereometria_subtrahere(meta, o.locus);
-    o.gyrus        = (f32)atan2((f64)d.x, (f64)-d.z) * 180.0f / PI;
+    d        = stereometria_subtrahere(meta, o.locus);
+    o.gyrus  = (f32)atan2((f64)d.x, (f64)-d.z) * 180.0f / PI;
     o.inclinatio   = (f32)atan2((f64)-d.y, sqrt((f64)(d.x * d.x + d.z
         * d.z))) * 180.0f / PI;
     o.campus       = OCULI_CAMPUS;
@@ -931,10 +931,10 @@ _lux (
     StereometriaVector d = stereometria_subtrahere(cursus->oculus.locus,
         stereometria_vector(0.0f, LAPIS_FACIEI_Y, LAPIS_FACIEI_Z));
 
-    l.acies_radius      = cursus->acies ? 0.0065f : 0.0f;
-    l.acies_distantia   = stereometria_longitudo(d);
-    l.acies_zona        = 0.9f;
-    l.acies_transitus   = 5.0f;
+    l.acies_radius     = cursus->acies ? 0.0065f : 0.0f;
+    l.acies_distantia  = stereometria_longitudo(d);
+    l.acies_zona       = 0.9f;
+    l.acies_transitus  = 5.0f;
     redde l;
 }
 
@@ -994,8 +994,8 @@ _collectas_pingere (
                     f32  c[IV];
                     f32  x;
                     f32  y;
-                    i32  ordinis = ZEPHYRUM;
-                    i32  latentes = ZEPHYRUM;
+                    i32  ordinis   = ZEPHYRUM;
+                    i32  latentes  = ZEPHYRUM;
                     i32  k;
 
     /* ordo plenus: priores abeunt */
@@ -1010,9 +1010,10 @@ _collectas_pingere (
     {
         Collecta* e    = &cursus->collectae[k];
              b32  volat = !e->collecta && k == cursus->currens
-            && l->gradus == LAPIS_DISCITUR && l->tempus > VOLATUS_MORA;
-             f32  t = 1.0f;
-             f32  scala = 1.0f;
+                 && l->gradus == LAPIS_DISCITUR
+                 && l->tempus > VOLATUS_MORA;
+             f32 t      = 1.0f;
+             f32 scala  = 1.0f;
 
         si (!e->collecta && !volat)
         {
@@ -1163,7 +1164,7 @@ _partem_notare (
     s64 nunc = fenestra_tempus_ms();
 
     cursus->mensurae.partes[pars]  += nunc - cursus->mensurae.nota;
-    cursus->mensurae.nota           = nunc;
+    cursus->mensurae.nota          = nunc;
 }
 
 interior vacuum
@@ -1192,8 +1193,8 @@ _machinam_notare (
 {
     PictrixOrdo* ordo = statua_pictrix_ordo(cursus->pro.sp);
             f64  ms   = pictrix_horologium_ms(cursus->pro.pictrix,
-        HOROLOGIUM_LITTERARUM);
-            i32  k;
+                HOROLOGIUM_LITTERARUM);
+            i32 k;
 
     cursus->mensurae.machinae_litterarum += ms > 0.0 ? ms : 0.0;
     per (k = ZEPHYRUM; ordo && k < PICTRIX_ORDO_TRANSITUS_MAXIMI; k++)
@@ -1210,9 +1211,9 @@ _mensuras_scribere (
 {
     constans Mensurae* m = &cursus->mensurae;
                   f64  n = m->numerus > ZEPHYRUM ? (f64)m->numerus
-        : 1.0;
-                  i32  latitudo;
-                  i32  altitudo;
+                      : 1.0;
+                  i32 latitudo;
+                  i32 altitudo;
 
     pictrix_magnitudo(cursus->pro.pictrix, &latitudo, &altitudo);
     imprimere("mensura: %ux%u, %u frames\n"
@@ -1347,7 +1348,7 @@ _pingere (
 
 interior vacuum
 _murem_accipere (
-             Cursus* cursus,
+              Cursus* cursus,
     constans Eventus* e)
 {
     si (   e->genus != EVENTUS_MUS_MOTUS
@@ -1360,12 +1361,12 @@ _murem_accipere (
     cursus->mus_y      = e->datum.mus.y;
     cursus->mus_visus  = VERUM;
     cursus->baculo     = FALSUM;
-    si (e->genus == EVENTUS_MUS_DEPRESSUS && e->datum.mus.botton
+    si (   e->genus == EVENTUS_MUS_DEPRESSUS && e->datum.mus.botton
         == MUS_SINISTER)
     {
         cursus->mus_pressus = VERUM;
     }
-    si (e->genus == EVENTUS_MUS_LIBERATUS && e->datum.mus.botton
+    si (   e->genus == EVENTUS_MUS_LIBERATUS && e->datum.mus.botton
         == MUS_SINISTER)
     {
         cursus->mus_solutus = VERUM;
@@ -1383,9 +1384,9 @@ _murem_ludo_dare (
     i32 latitudo;
     i32 altitudo;
 
-    cursus->mus_pressus  = FALSUM;
-    cursus->mus_solutus  = FALSUM;
-    si (pressus && cursus->lapis.ludus.gradus == LAPIS_DISCITUR
+    cursus->mus_pressus = FALSUM;
+    cursus->mus_solutus = FALSUM;
+    si (   pressus && cursus->lapis.ludus.gradus == LAPIS_DISCITUR
         && cursus->lapis.ludus.tempus > 1.2f)
     {
         _velare(cursus, _lapis_novus(cursus, cursus->currens));

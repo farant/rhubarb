@@ -2608,6 +2608,7 @@
   <vocabulum lemma="contorsio" lingua="latina" classis="substantivum" nota="actio contorquendi: vehiculum ictu se vertit; harena_circus.c 2026-12-29">
     <forma textus="contorsio" casus="nominativus" numerus="singularis" genus="femininum"/>
   </vocabulum>
+  <vocabulum lemma="raucitas" lingua="latina" classis="substantivum" nota="raucitas, -atis f.: strepitus in voce animalis (gracula, larus); sonus_phrasis 2026-12-30"><forma textus="raucitas"/><forma textus="raucitatis"/></vocabulum>
   <vocabulum lemma="rediit" lingua="latina" classis="substantivum" nota="perfectum verbi redire: vehiculum in viam repositum; harena_circus.h 2026-12-29">
     <forma textus="rediit"/>
   </vocabulum>
@@ -2653,6 +2654,13 @@
   </vocabulum>
   <vocabulum lemma="semilatus" lingua="latina" classis="substantivum" nota="dimidia latitudo (compositum domus: semi + latus); terrenum_umor.c 2026-12-30">
     <forma textus="semilatus" casus="nominativus" numerus="singularis" genus="neutrum"/>
+  </vocabulum>
+  <vocabulum lemma="elongatio" lingua="latina" classis="substantivum" nota="quanto longior quam latior res est (Latina media; geologice: moles graniti); genitor_tholus_graniti.c 2026-12-30">
+    <forma textus="elongatio" casus="nominativus" numerus="singularis" genus="femininum"/>
+  </vocabulum>
+  <vocabulum lemma="semiaxis" lingua="latina" classis="substantivum" nota="dimidius axis ellipsoidis (compositum: semi + axis, Latina mathematicorum); granitum_moles.c 2026-12-30">
+    <forma textus="semiaxis" casus="nominativus" numerus="singularis" genus="masculinum"/>
+    <forma textus="semiaxes" casus="nominativus" numerus="pluralis" genus="masculinum"/>
   </vocabulum>
   <vocabulum lemma="glyphotheca" lingua="latina" classis="substantivum" nota="repositorium glypharum pictarum (compositum domus ex Graeco); glyphotheca.h 2026-12-30">
     <forma textus="glyphotheca" casus="nominativus" numerus="singularis" genus="femininum"/>

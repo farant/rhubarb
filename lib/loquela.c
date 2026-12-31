@@ -75,9 +75,9 @@ loquela_dicere (
         l->tempus = ZEPHYRUM;
     }
     memset(&forma, ZEPHYRUM, magnitudo(forma));
-    forma.fons              = &l->fons;
-    forma.fons_glossae      = &l->fons;
-    forma.pixela            = altitudo / SCHIRMI_LINEAE;
+    forma.fons          = &l->fons;
+    forma.fons_glossae  = &l->fons;
+    forma.pixela        = altitudo / SCHIRMI_LINEAE;
     forma.pixela            = forma.pixela < LITTERA_MINIMA
         ? LITTERA_MINIMA : forma.pixela;
     forma.pixela_lectionis  = forma.pixela * XI / XXV;
@@ -126,11 +126,11 @@ interior i32
 _dicti (
     constans Loquela* l)
 {
-              chorda  nudus = l->dictum.nudus;
-        constans i8* q      = nudus.datum;
-        constans i8* finis  = nudus.datum + nudus.mensura;
+              chorda  nudus  = l->dictum.nudus;
+         constans i8* q      = nudus.datum;
+         constans i8* finis  = nudus.datum + nudus.mensura;
                  i64  runae = l->tempus * LOQUELAE_RUNAE_PER_SECUNDAM
-        / M;
+                     / M;
 
     si (runae >= nudus.mensura)
     {
@@ -187,12 +187,12 @@ loquela_pingere (
                 s32  os_x,
                 s32  os_y)
 {
-    Bulla* b       = &l->bulla;
-      s32  em      = (s32)l->dictum.forma.pixela;
-      s32  margo   = em / II;
-      s32  cauda   = em * II / III;
-      s32  intus_x = em * III / IV;
-      s32  intus_y = em * II / V;
+    Bulla* b        = &l->bulla;
+      s32  em       = (s32)l->dictum.forma.pixela;
+      s32  margo    = em / II;
+      s32  cauda    = em * II / III;
+      s32  intus_x  = em * III / IV;
+      s32  intus_y  = em * II / V;
 
     l->picta = VERUM;
     si (!l->patet)
@@ -239,13 +239,13 @@ loquela_area (
     {
         redde FALSUM;
     }
-    *x         = b->cauda_x < b->x ? b->cauda_x : b->x;
-    *y         = b->cauda_y < b->y ? b->cauda_y : b->y;
-    dextra     = b->cauda_x > dextra ? b->cauda_x : dextra;
-    imum       = b->cauda_y > imum ? b->cauda_y : imum;
+    *x      = b->cauda_x < b->x ? b->cauda_x : b->x;
+    *y      = b->cauda_y < b->y ? b->cauda_y : b->y;
+    dextra  = b->cauda_x > dextra ? b->cauda_x : dextra;
+    imum    = b->cauda_y > imum ? b->cauda_y : imum;
     /* I: margo litterarum lenitarum */
-    *x        -= I;
-    *y        -= I;
+    *x         -= I;
+    *y         -= I;
     *latitudo  = (i32)(dextra + I - *x);
     *altitudo  = (i32)(imum + I - *y);
     redde VERUM;
