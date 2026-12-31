@@ -103,7 +103,9 @@ _usus (vacuum)
         "usage: heros_specimen [-exemplar GLB] [-caput] [-cyclus NAME]"
         " [-tempus S]\n"
         "                      [-quadra N] [-gyrus DEG] [-tabula PATH]\n"
-        "                      [-ludus] [-mensura FRAMES] [-habitus unda|sella|arcus] [-scribe GLB] [-figura vulpes|procyon|fungus]\n"
+        "                      [-ludus] [-mensura FRAMES] [-habitus unda|sella|arcus]\n"
+        "                      [-scribe GLB]"
+        " [-figura vulpes|procyon|fungus|cunicula]\n"
         "                      [-magnitudo WxH] [-basis PATH]"
         " [-pannus] [-cursus SPEED]\n"
         "Draws the player figure from four sides to PATH.png, below the"
@@ -544,7 +546,8 @@ _arcum_addere (
     harena_iactus_locare(p, i, cursus->pro.index, 1.0f);
 }
 
-/* persona quam lib/heros_sagittarius, lib/unda_positura aut lib/sessor_positura flectit */
+/* persona quam heros_sagittarius, unda_positura aut sessor_positura
+ * flectit */
 interior vacuum
 _habitum_addere (
                Cursus* cursus,
@@ -615,7 +618,7 @@ _ordinem_pingere (
     per (k = ZEPHYRUM; k < COLUMNAE; k++)
     {
         f32 x = ((f32)k - 2.0f) * passus;
-        /* perspectiva: oculus ex medio spectat, figura contra gyratur */
+        /* perspectiva: oculus ex medio, figura contra gyratur */
         f32 g = (f32)atan2((f64)-x, (f64)distantia);
 
         g += (GYRI[k] + o->gyrus) * PI / 180.0f;

@@ -247,8 +247,8 @@ _bracchium_ducere (
     StereometriaVector carpus = _locus(&m[manus]);
     StereometriaVector meta = stereometria_subtrahere(pugnus,
         stereometria_scalare(ante, palma * scala));
-    StereometriaVector finis;
     StereometriaVector digiti;
+    StereometriaVector finis;
     MembrumFlexum flexum;
     f32 a = stereometria_longitudo(stereometria_subtrahere(cubitus,
         umerus));
