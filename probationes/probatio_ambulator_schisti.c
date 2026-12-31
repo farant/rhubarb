@@ -286,11 +286,11 @@ _color_procul (
     AmbulatorSchisti* s)
 {
     constans AmbulatorSchistiLoculus* l = &s->procul[ZEPHYRUM];
-    constans AmbulatorSchistiLocus* q = &s->loca[ZEPHYRUM];
-    f32 prope;
-    f32 integer_color;
-    f32 medius;
-    f32 horizon[IV];
+      constans AmbulatorSchistiLocus* q = &s->loca[ZEPHYRUM];
+                                 f32  prope;
+                                 f32  integer_color;
+                                 f32  medius;
+                                 f32  horizon[IV];
 
     prope          = q->semilonga + AMBULATOR_SCHISTI_COLOR_PROPE;
     integer_color  = l->materiae[ZEPHYRUM].color[ZEPHYRUM];

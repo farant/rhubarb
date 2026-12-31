@@ -200,14 +200,15 @@ _tabulam_facere (
         (memoriae_index)moles->triangula);
     per (k = ZEPHYRUM; k < moles->triangula * III; k++)
     {
-        hic_manens constans i32 LATERE[VI] = { 0, 1, 1, 0, 1, 0 };
-        hic_manens constans i32 ALTE[VI] = { 0, 0, 1, 0, 1, 1 };
-        i32 cella = k / VI;
-        s32 d;
-        s32 a;
+        hic_manens constans i32 LATERE[VI]  = { 0, 1, 1, 0, 1, 0 };
+        hic_manens constans i32 ALTE[VI]    = { 0, 0, 1, 0, 1, 1 };
+                            i32 cella       = k
+                                / VI;
+                            s32 d;
+                            s32 a;
 
-        d                 = (s32)(cella % LATUS_MURI + LATERE[k % VI]);
-        a                 = (s32)(cella / LATUS_MURI + ALTE[k % VI]);
+        d = (s32)(cella % LATUS_MURI + LATERE[k % VI]);
+        a = (s32)(cella / LATUS_MURI + ALTE[k % VI]);
         moles->anguli[k] = stereometria_addere(stereometria_scalare(
             iuncturae->normales[ZEPHYRUM], CELLA_MURI * (f32)d),
             stereometria_addere(stereometria_scalare(
