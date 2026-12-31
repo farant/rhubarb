@@ -1135,7 +1135,7 @@ _speculam_iungere (
     x    = q->x + (s32)((s64)q->d_z * secus / 1024);
     z    = q->z - (s32)((s64)q->d_x * secus / 1024);
     via  = _in_serie(p, p->o->praecepta.viae - I, x);
-    n    = _punctum(p, x, a->cornix, z, p->r->puncta[via].gradus);
+    n    = _punctum(p, x, a->cornix, z, (i32)p->r->puncta[via].gradus);
     redde _iter(p, via, n, OPPIDUM_ITER_AREA, III * U) ? n : -I;
 }
 
