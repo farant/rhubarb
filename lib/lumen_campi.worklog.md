@@ -65,3 +65,8 @@ only for measuring):
   without lamps; leave them out.
 - A lamp inside its lantern needs `lux.foci_prope`: otherwise the cage
   shades everything and only bounced light is left.
+- The first lamp used to cost one frame of 658 to 745 ms (pipelines and
+  the shadow atlas were created then). `statua_pictrix_focos_praeparare`
+  makes them while loading. A fixed-step run (-passus) with bounced
+  light still shows a long frame at dusk: there the walker WAITS for the
+  job that fills the cells, which real play does not.
