@@ -80,7 +80,7 @@ _lucem (
         { 550, 240, 100, 40 },
         { 0, 0, 0, 0 }
     };
-    ConclaveLux* l;
+     ConclaveLux* l;
              s32  k;
 
     si (c->lucum < CONCLAVE_LUCES_MAXIMAE)
@@ -106,20 +106,20 @@ interior vacuum
 _pistrinum (
     Conclave* c)
 {
-    constans ConclavePetitio* p     = &c->petitio;
-                         s32  lata  = p->latitudo;
-                         s32  latus = c->latus;
+    constans ConclavePetitio* p      = &c->petitio;
+                         s32  lata   = p->latitudo;
+                         s32  latus  = c->latus;
     /* x parietis visi et secti; a pariete viso 'intro' crescit */
-                         s32  visus  = latus < ZEPHYRUM ? ZEPHYRUM
+                         s32 visus  = latus < ZEPHYRUM ? ZEPHYRUM
                              : lata;
-                         s32  sectus = lata - visus;
-                         s32  intro  = -latus;
-                         s32  ad     = latus < ZEPHYRUM ? I : III;
-                         s32  contra = IV - ad;
-                         s32  fundus = -p->profunditas;
-                         s32  y      = c->suggestus_y;
-                         s32  medium;
-                         s32  z;
+                         s32 sectus  = lata - visus;
+                         s32 intro   = -latus;
+                         s32 ad      = latus < ZEPHYRUM ? I : III;
+                         s32 contra  = IV - ad;
+                         s32 fundus  = -p->profunditas;
+                         s32 y       = c->suggestus_y;
+                         s32 medium;
+                         s32 z;
 
     _rem(c, CONCLAVE_FURNUS, visus + intro * 76, ZEPHYRUM, -88, ad, 80,
         72, 170, VERUM);
@@ -136,8 +136,8 @@ _pistrinum (
         XII, 170, FALSUM);
 
     /* mensa in medio, paulum ad parietem sectum */
-    medium = lata / II + intro * (XX + _fors(c, I, XVI));
-    z      = -230 - _fors(c, II, XX);
+    medium  = lata / II + intro * (XX + _fors(c, I, XVI));
+    z       = -230 - _fors(c, II, XX);
     _rem(c, CONCLAVE_MENSA, medium, ZEPHYRUM, z, ZEPHYRUM, 76, 34, 60,
         VERUM);
     _lucem(c, CONCLAVE_LUX_LUCERNA, medium + intro * 56, 86, z, 400);
@@ -186,24 +186,24 @@ conclave_petitio_ordinaria (
     ConclavePetitio* p)
 {
     memset(p, ZEPHYRUM, magnitudo(*p));
-    p->semen                  = I;
-    p->munus                  = CONCLAVE_PISTRINUM;
-    p->latitudo               = 544;
-    p->profunditas            = 608;
-    p->altitudo               = 256;
-    p->ianua.x                = 262;
-    p->ianua.semi             = 48;
-    p->ianua.summum           = 168;
-    p->fenestrarum            = I;
+    p->semen                       = I;
+    p->munus                       = CONCLAVE_PISTRINUM;
+    p->latitudo                    = 544;
+    p->profunditas                 = 608;
+    p->altitudo                    = 256;
+    p->ianua.x                     = 262;
+    p->ianua.semi                  = 48;
+    p->ianua.summum                = 168;
+    p->fenestrarum                 = I;
     p->fenestrae[ZEPHYRUM].x       = 150;
     p->fenestrae[ZEPHYRUM].semi    = 27;
     p->fenestrae[ZEPHYRUM].imum    = 148;
     p->fenestrae[ZEPHYRUM].summum  = 226;
-    p->furnus_x               = 80;
-    p->taberna.x              = 408;
-    p->taberna.semi           = 42;
-    p->taberna.imum           = 65;
-    p->taberna.summum         = 146;
+    p->furnus_x                    = 80;
+    p->taberna.x                   = 408;
+    p->taberna.semi                = 42;
+    p->taberna.imum                = 65;
+    p->taberna.summum              = 146;
 }
 
 b32
@@ -255,8 +255,8 @@ conclave_disponere (
         - SCALAE_SEMI - VIII : SCALAE_SEMI + VIII;
     exitus->scalae_z     = exitus->suggestus_z + (exitus->graduum - I)
         * GRADUS_LATITUDO;
-    exitus->introitus_x  = p->ianua.x;
-    exitus->introitus_z  = -XL;
+    exitus->introitus_x = p->ianua.x;
+    exitus->introitus_z = -XL;
     _pistrinum(exitus);
     per (k = ZEPHYRUM; k < p->fenestrarum; k++)
     {
@@ -335,8 +335,8 @@ conclave_iudicare (
     per (k = ZEPHYRUM; k < c->rerum; k++)
     {
         constans ConclaveRes* r = &c->res[k];
-        s32 a;
-        s32 b;
+                         s32  a;
+                         s32  b;
 
         si (!r->solida)
         {
@@ -344,7 +344,8 @@ conclave_iudicare (
         }
         conclave_vestigium(r, &a, &b);
         si (   r->x - a < ZEPHYRUM || r->x + a > c->petitio.latitudo
-            || r->z + b > ZEPHYRUM || r->z - b < -c->petitio.profunditas)
+            || r->z + b > ZEPHYRUM
+            || r->z - b < -c->petitio.profunditas)
         {
             vitia++;
         }
@@ -368,11 +369,11 @@ conclave_iudicare (
         per (j = k + I; j < c->rerum; j++)
         {
             constans ConclaveRes* q = &c->res[j];
-            s32 u;
-            s32 v;
+                             s32  u;
+                             s32  v;
 
             conclave_vestigium(q, &u, &v);
-            si (q->solida && _secant(r->x, r->z, a, b, q->x, q->z, u,
+            si (   q->solida && _secant(r->x, r->z, a, b, q->x, q->z, u,
                 v))
             {
                 vitia++;

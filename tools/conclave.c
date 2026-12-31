@@ -49,7 +49,8 @@ nomen structura {
 interior integer
 _usus (vacuum)
 {
-    fprintf(stderr, "usage: conclave [-exitus FILE.png] [-magnitudo WxH]"
+    fprintf(stderr,
+        "usage: conclave [-exitus FILE.png] [-magnitudo WxH]"
         " [-semen N]\n                [-hora dies|vesper|nox]"
         " [-frigidus] [-speculum]\n                [-mensurae W,D,DOOR]"
         " [-persona X,Z]\n");
@@ -71,9 +72,9 @@ _optiones_legere (
     o->semen     = I;
     per (k = I; k < argc; k++)
     {
-        constans character* t = argv[k];
-        constans character* v = k + I < argc ? argv[k + I] : NIHIL;
-                       b32  sola = VERUM;
+        constans character* t     = argv[k];
+        constans character* v     = k + I < argc ? argv[k + I] : NIHIL;
+                       b32  sola  = VERUM;
 
         si (strcmp(t, "-frigidus") == ZEPHYRUM)
         {
@@ -147,7 +148,7 @@ _locare (
                  f32  z)
 {
     StereometriaMatrix* matrices;
-    StatuaLocata l;
+          StatuaLocata  l;
 
     si (!statua)
     {
@@ -244,10 +245,11 @@ _pingere (
     }
     si (o->speculum)
     {
-        p.ianua.x                 = p.latitudo - p.ianua.x;
-        p.furnus_x                = p.latitudo - p.furnus_x;
-        p.taberna.x               = p.latitudo - p.taberna.x;
-        p.fenestrae[ZEPHYRUM].x   = p.latitudo - p.fenestrae[ZEPHYRUM].x;
+        p.ianua.x    = p.latitudo - p.ianua.x;
+        p.furnus_x   = p.latitudo - p.furnus_x;
+        p.taberna.x  = p.latitudo - p.taberna.x;
+        p.fenestrae[ZEPHYRUM].x  = p.latitudo
+            - p.fenestrae[ZEPHYRUM].x;
     }
     materia = (OppidumMateria*)piscina_allocare(piscina,
         magnitudo(*materia));
@@ -269,8 +271,8 @@ _pingere (
     }
     tempora[I]  = fenestra_tempus_ms();
     memset(&oculus, ZEPHYRUM, magnitudo(oculus));
-    status      = _status(o, &oculus);
-    lux         = conclave_lux(&c, &status);
+    status  = _status(o, &oculus);
+    lux     = conclave_lux(&c, &status);
     statua_locatae_vacare(pro->index);
     _locare(piscina, pro->index, statuae.fixa, 0.0f, 0.0f, 0.0f);
     _locare(piscina, pro->index, statuae.perpetua, 0.0f, 0.0f, 0.0f);
@@ -280,7 +282,8 @@ _pingere (
     }
     si (conclave_lucernae_ardent(&status))
     {
-        _locare(piscina, pro->index, statuae.lucernae, 0.0f, 0.0f, 0.0f);
+        _locare(piscina, pro->index, statuae.lucernae, 0.0f, 0.0f,
+            0.0f);
     }
     si (o->persona)
     {
@@ -340,7 +343,8 @@ principale (
      ProscaeniumOptiones  optiones;
                      b32  bene;
 
-    si (provenientia_respondere((s32)argc, argv, &provenientia_conclave))
+    si (provenientia_respondere((s32)argc, argv,
+        &provenientia_conclave))
     {
         redde ZEPHYRUM;
     }

@@ -68,7 +68,7 @@ ambulator_conclave_clavis (
 
 vacuum
 ambulator_conclave_notitia (
-           AmbulatorConclave* a,
+            AmbulatorConclave* a,
     constans ModeramenNotitia* notitia);
 
 /* sine lusore: persona ad ianuam it post @secundas (probationes); 0:
