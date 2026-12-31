@@ -71,9 +71,9 @@ _nigrum (
  * imae pallida; stria nigra a fronte in dorsum rostri */
 interior vacuum
 _faciem_pingere (
-                       i32  genus,
+                        i32  genus,
     constans IncolaTexellum* t,
-                        i8* rgb)
+                         i8* rgb)
 {
     StereometriaVector q       = t->locus;
                    f32 tremor  = ((f32)heros_sors(t->x, t->y / III,
@@ -105,7 +105,8 @@ _faciem_pingere (
         _canum(rgb, q.y < 2.62f ? lux * 0.86f : lux);
         redde;
     }
-    si (y > imum && y < 2.965f && a < 0.50f + tremor && (a > 0.07f || y > 2.86f))
+    si (   y > imum && y < 2.965f && a < 0.50f + tremor
+        && (a > 0.07f || y > 2.86f))
     {
         _nigrum(rgb, lux);
         redde;
@@ -138,7 +139,7 @@ _faciem_pingere (
 interior vacuum
 _laenam_pingere (
     constans IncolaTexellum* t,
-                        i8* rgb)
+                         i8* rgb)
 {
     i32 k    = heros_sors((t->x + t->y) / IV, (t->y - t->x) / III, V);
     f32 lux  = heros_granum(t->x, t->y, VII);
@@ -160,7 +161,7 @@ _laenam_pingere (
 interior vacuum
 _vitrum_pingere (
     constans IncolaTexellum* t,
-                        i8* rgb)
+                         i8* rgb)
 {
     /* speculum caeli: supra caeruleum, infra viride; nitor obliquus */
     f32 x = _modulus(t->locus.x) - 0.185f;
@@ -187,10 +188,10 @@ _pingere (
      constans IncolaTexellum* t,
                           i8* rgb)
 {
-    s32 x      = t->x;
-    s32 y      = t->y;
-    f32 lux    = heros_granum(x, y, genus);
-    f32 pili   = heros_pili(x, y, genus);
+    s32 x     = t->x;
+    s32 y     = t->y;
+    f32 lux   = heros_granum(x, y, genus);
+    f32 pili  = heros_pili(x, y, genus);
 
     (vacuum)ctx;
     commutatio (genus)
@@ -205,7 +206,7 @@ _pingere (
                 / III && x < I && x > -IV ? 2.6f : 1.0f);
             redde;
         casus P_OCULUS:
-            si ((x == -I || x == ZEPHYRUM) && y == t->altitudo / II
+            si (   (x == -I || x == ZEPHYRUM) && y == t->altitudo / II
                 - II)
             {
                 heros_tingere(rgb, 250.0f, 246.0f, 238.0f, 1.0f);
@@ -511,7 +512,7 @@ _perspicilla (
 
     per (j = ZEPHYRUM; j < II; j++)
     {
-        f32 s = j ? -1.0f : 1.0f;
+                       f32 s = j ? -1.0f : 1.0f;
         StereometriaVector w = stereometria_normalizare(_v(s * 0.20f,
             0.0f, 1.0f));
         StereometriaVector medium = _v(s * 0.185f, 2.865f, 0.475f);
@@ -663,9 +664,9 @@ _petasum (
         vitta[k] = stereometria_productum(conus[ZEPHYRUM].u,
             conus[ZEPHYRUM].u) > 0.0f ? conus[k < II ? I : ZEPHYRUM]
             : conus[I];
-        vitta[k].u.x  += e;
-        vitta[k].v.z  += e;
-        vitta[k].centrum.y += k < II ? 0.0f : 0.03f;
+        vitta[k].u.x        += e;
+        vitta[k].v.z        += e;
+        vitta[k].centrum.y  += k < II ? 0.0f : 0.03f;
     }
     incola_fabrica_anulos(f, HEROIS_PILLEUS, P_VITTA, vitta, IV, XVI,
         -180.0f, 180.0f, NIHIL);
@@ -867,7 +868,7 @@ _laenam (
     {
         s32 articulus = (s32)(j ? HEROIS_LACINIA_DEXTRA
             : HEROIS_LACINIA_SINISTRA);
-        f32 s = j ? -1.0f : 1.0f;
+                       f32 s = j ? -1.0f : 1.0f;
         StereometriaVector via[IV];
 
         heros_pannum(f, articulus, P_LAENA, P_LAENA_INTUS, LACINIA, V,
@@ -898,7 +899,7 @@ _laenam (
                     * GRADUS)));
         }
         {
-            f32 radii[V];
+                           f32 radii[V];
             StereometriaVector ima[V];
 
             per (k = ZEPHYRUM; k < V; k++)
@@ -1132,9 +1133,9 @@ _caudam (
 
     per (k = ZEPHYRUM; k < IX; k++)
     {
-        constans f32* ab = CAUDA[k ? k - I : k];
-        constans f32* ad = CAUDA[k + I < IX ? k + I : k];
-        StereometriaVector t = stereometria_normalizare(_v(0.0f,
+              constans f32* ab = CAUDA[k ? k - I : k];
+              constans f32* ad = CAUDA[k + I < IX ? k + I : k];
+        StereometriaVector  t = stereometria_normalizare(_v(0.0f,
             ad[ZEPHYRUM] - ab[ZEPHYRUM], ad[I] - ab[I]));
         f32 r = CAUDA[k][II];
 
@@ -1162,8 +1163,8 @@ _virgam (
         { 0.40f, 0.018f }, { HEROIS_VIRGAE_LONGITUDO, 0.013f },
         { HEROIS_VIRGAE_LONGITUDO + 0.005f, 0.0f }
     };
-    StereometriaVector o  = heros_articuli_locus(HEROIS_BACULUM);
-    StereometriaVector c  = heros_articuli_locus(HEROIS_SCINTILLA);
+    StereometriaVector o = heros_articuli_locus(HEROIS_BACULUM);
+    StereometriaVector c = heros_articuli_locus(HEROIS_SCINTILLA);
     StereometriaVector via[VI];
                    f32 radii[VI];
                    i32 k;
@@ -1180,8 +1181,8 @@ _virgam (
     /* stella coruscans: fusi tres decussati */
     per (k = ZEPHYRUM; k < III; k++)
     {
-        IncolaAnulus a[III];
-                 f32 l = k == ZEPHYRUM ? 0.40f : 0.32f;
+              IncolaAnulus a[III];
+                       f32 l = k == ZEPHYRUM ? 0.40f : 0.32f;
         StereometriaVector w = k == ZEPHYRUM ? _v(0.0f, 1.0f, 0.0f)
             : k == I ? _v(1.0f, 0.0f, 0.0f) : _v(0.0f, 0.0f, 1.0f);
         StereometriaVector u = k == ZEPHYRUM ? _v(1.0f, 0.0f, 0.0f)

@@ -223,8 +223,8 @@ _referre (
      constans character* titulus,
         constans Statua* s)
 {
-    i32 texella   = ZEPHYRUM;
-    i32 pictiones = ZEPHYRUM;
+    i32 texella    = ZEPHYRUM;
+    i32 pictiones  = ZEPHYRUM;
     i32 k;
 
     per (k = ZEPHYRUM; k < s->texturarum; k++)
@@ -252,7 +252,7 @@ _tituli_heroici (
 {
     chorda* t = (chorda*)piscina_allocare(piscina, HEROIS_ARTICULI
         * magnitudo(chorda));
-       i32  k;
+       i32 k;
 
     per (k = ZEPHYRUM; t && k < (i32)HEROIS_ARTICULI; k++)
     {
@@ -264,9 +264,9 @@ _tituli_heroici (
 /* statua cum titulis et momentis ictuum: plagula quam ludi legunt */
 interior b32
 _glb_scribere (
-               Cursus* cursus,
+                 Cursus* cursus,
         constans Statua* statua,
-    constans character* via)
+     constans character* via)
 {
     chorda octeti = heros_plagulam_scribere(statua, cursus->piscina);
 
@@ -297,13 +297,13 @@ _formas_parare (
             redde FALSUM;
         }
         _referre("exemplar", fructus.statua);
-        cursus->tituli[ZEPHYRUM] = fructus.tituli;
-        cursus->formarum = I;
+        cursus->tituli[ZEPHYRUM]  = fructus.tituli;
+        cursus->formarum          = I;
     }
     cursus->heros  = cursus->formarum;
     statua         = strcmp(o->figura, "procyon") == ZEPHYRUM
         ? heros_procyon(cursus->piscina) : heros_vulpes(cursus->piscina);
-    si (!statua || !heros_motus_vestiti_addere(statua,
+    si (   !statua || !heros_motus_vestiti_addere(statua,
         strcmp(o->figura, "procyon") == ZEPHYRUM
         ? HEROIS_PROCYONIS_VESTIS : 0.0f, cursus->piscina))
     {
@@ -377,13 +377,13 @@ _spectare (
     memset(&oculus, ZEPHYRUM, magnitudo(oculus));
     oculus.locus = stereometria_vector(-axis.x * distantia,
         medium - axis.y * distantia, -axis.z * distantia);
-    oculus.inclinatio       = inclinatio;
+    oculus.inclinatio = inclinatio;
     oculus.campus = distantia == LUDI_DISTANTIA ? LUDI_CAMPUS : CAMPUS;
-    oculus.prope            = 0.2f;
-    oculus.illuminatum      = VERUM;
-    oculus.lux              = stereometria_vector(-0.45f, 0.9f, 0.85f);
-    lux.nebulae_densitas    = 0.0f;
-    lux.umbrarum_distantia  = distantia + 6.0f;
+    oculus.prope = 0.2f;
+    oculus.illuminatum = VERUM;
+    oculus.lux = stereometria_vector(-0.45f, 0.9f, 0.85f);
+    lux.nebulae_densitas = 0.0f;
+    lux.umbrarum_distantia = distantia + 6.0f;
     redde statua_locatae_parare(cursus->pro.index, cursus->pro.sp)
         == ZEPHYRUM && statua_locatae_scaenam_pingere(cursus->pro.index,
             cursus->pro.sp, &oculus, ZEPHYRUM, y, latum, altum, &lux,
@@ -418,7 +418,8 @@ _sedes_ponere (
         f32 l = k ? -1.0f : 1.0f;
 
         s->pedes[k] = stereometria_punctum_transformare(s->vehiculum,
-            stereometria_vector(l * 0.17f, k ? 0.42f : 0.22f, 0.30f), NIHIL);
+            stereometria_vector(l * 0.17f, k ? 0.42f : 0.22f, 0.30f),
+            NIHIL);
         s->manus[k] = stereometria_punctum_transformare(s->vehiculum,
             stereometria_vector(l * 0.24f, 1.15f, 0.45f), NIHIL);
     }
@@ -434,8 +435,8 @@ _habitum_addere (
                   f32  angulus)
 {
     constans FormaLocanda* f = &cursus->formae[ordo];
-    StatuaLocata l;
-             i32 k;
+             StatuaLocata  l;
+                      i32  k;
 
     memset(&l, ZEPHYRUM, magnitudo(l));
     l.statua    = f->statua;
@@ -479,9 +480,9 @@ _ordinem_pingere (
 {
     hic_manens constans f32 GYRI[COLUMNAE] = { 0.0f, 40.0f, 90.0f,
         180.0f, 270.0f };
-    i32 altum      = o->altitudo / cursus->formarum;
-    f32 visa       = o->caput ? 1.05f : 2.45f;
-    f32 distantia  = _distantia(visa);
+    i32 altum = o->altitudo / cursus->formarum;
+    f32 visa = o->caput ? 1.05f : 2.45f;
+    f32 distantia = _distantia(visa);
     f32 passus = visa * (f32)o->latitudo / (f32)altum / (f32)COLUMNAE;
     i32 k;
 
@@ -511,8 +512,8 @@ _ordinem_pingere (
 
 interior b32
 _scribere (
-              Cursus* cursus,
-             Piscina* piscina,
+                Cursus* cursus,
+               Piscina* piscina,
     constans character* via)
 {
     b32 bene = captura_quadrum_scribere(&cursus->captura,
@@ -729,7 +730,8 @@ principale (
     }
     alioquin si (_formas_parare(cursus, &o) && _humum_struere(cursus))
     {
-        bene = o.mensura ? _mensurare(cursus, &o) : o.quadra ? _pelliculam_pingere(cursus, &o)
+        bene = o.mensura ? _mensurare(cursus,
+            &o) : o.quadra ? _pelliculam_pingere(cursus, &o)
             : _plagulam_pingere(cursus, &o);
     }
     (vacuum)proscaenium_claudere(&cursus->pro);

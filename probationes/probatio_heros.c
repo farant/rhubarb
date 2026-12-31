@@ -28,7 +28,7 @@ _vulpes (vacuum)
 interior s32
 _cyclus (
           constans Statua* s,
-    constans character* titulus)
+       constans character* titulus)
 {
     i32 k;
 
@@ -129,20 +129,20 @@ interior vacuum
 _sectio_motus (
     CredoContextus* ctx)
 {
-    StereometriaMatrix quies[HEROIS_ARTICULI];
-    StereometriaMatrix m[HEROIS_ARTICULI];
-    StereometriaMatrix initium[HEROIS_ARTICULI];
-    Statua* s = _vulpes();
-       i32  c;
-       i32  k;
+    StereometriaMatrix  quies[HEROIS_ARTICULI];
+    StereometriaMatrix  m[HEROIS_ARTICULI];
+    StereometriaMatrix  initium[HEROIS_ARTICULI];
+                Statua* s = _vulpes();
+                   i32  c;
+                   i32  k;
 
     (vacuum)ctx;
     statua_positura(s, -I, 0.0f, quies);
     per (c = ZEPHYRUM; c < s->cyclorum; c++)
     {
-        f32 error = 0.0f;
-        f32 saltus = 0.0f;
-        f32 imum = 9.0f;
+        f32 error   = 0.0f;
+        f32 saltus  = 0.0f;
+        f32 imum    = 9.0f;
 
         per (k = ZEPHYRUM; k < XXX; k++)
         {
@@ -188,8 +188,8 @@ interior vacuum
 _sectio_partes (
     CredoContextus* ctx)
 {
-    StereometriaMatrix m[HEROIS_ARTICULI];
-    Statua* s = _vulpes();
+    StereometriaMatrix  m[HEROIS_ARTICULI];
+                Statua* s = _vulpes();
 
     (vacuum)ctx;
     statua_positura(s, _cyclus(s, "walk"), 0.1f, m);
@@ -214,9 +214,9 @@ _sectio_plagula (
 {
     constans PersonaLudi* p = persona_ludi(personam_ludi_invenire(
         "vulpes"));
-           StatuaFructus  f;
-                  chorda  octeti;
-                     i32  k;
+           StatuaFructus f;
+                  chorda octeti;
+                     i32 k;
 
     (vacuum)ctx;
     CREDO_NON_NIHIL(p);
@@ -244,9 +244,9 @@ interior vacuum
 _sectio_procyon (
     CredoContextus* ctx)
 {
-    StereometriaMatrix m[HEROIS_ARTICULI];
+    StereometriaMatrix  m[HEROIS_ARTICULI];
                 Statua* s = heros_procyon(piscina_suitae);
-                   s32 ictus;
+                   s32  ictus;
 
     (vacuum)ctx;
     CREDO_NON_NIHIL(s);

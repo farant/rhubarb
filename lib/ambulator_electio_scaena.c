@@ -170,7 +170,8 @@ _figuram_parare (
         octeti  = heros_plagula(persona_ludi(persona)->via,
             s->piscina);
         domi    = octeti.mensura > ZEPHYRUM;
-        si (domi || bibliotheca_rerum_invenire(&s->bibliotheca, COLLECTIO,
+        si (   domi
+            || bibliotheca_rerum_invenire(&s->bibliotheca, COLLECTIO,
             persona_ludi(persona)->via, NIHIL, via,
             (i32)magnitudo(via)))
         {

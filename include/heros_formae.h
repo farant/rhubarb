@@ -73,15 +73,15 @@ heros_anulus (
 /* anuli horizontales a lineis, totus ambitus */
 vacuum
 heros_lineas (
-     IncolaFabrica* f,
-               s32  articulus,
-               i32  genus,
-               f32  x,
+          IncolaFabrica* f,
+                    s32  articulus,
+                    i32  genus,
+                    f32  x,
     constans HerosLinea* l,
-               i32  numerus,
-               i32  latera,
-               f32  dentes,
-       IncolaRegio* regio);
+                    i32  numerus,
+                    i32  latera,
+                    f32  dentes,
+            IncolaRegio* regio);
 
 /* tubus per puncta; radii singulorum */
 vacuum
@@ -136,30 +136,30 @@ heros_bullam (
  * inter angulos suos currunt, ergo ora libere secantur */
 vacuum
 heros_pannum (
-     IncolaFabrica* f,
-               s32  articulus,
-               i32  genus,
-               i32  genus_intus,
+          IncolaFabrica* f,
+                    s32  articulus,
+                    i32  genus,
+                    i32  genus_intus,
     constans HerosPlaga* p,
-               i32  numerus,
-               i32  latera,
-               f32  crassitudo,
-               b32  speculum);
+                    i32  numerus,
+                    i32  latera,
+                    f32  crassitudo,
+                    b32  speculum);
 
 /* Stella quinque cuspidum in superficie anulorum exstans: @t locus
  * inter anulos (1.5 = medius inter I et II), @gradus circa eos (0
  * frons), @versio gradus quibus vertitur. Curvaturam sequitur */
 vacuum
 heros_stellam (
-           IncolaFabrica* f,
-                     s32  articulus,
-                     i32  genus,
+            IncolaFabrica* f,
+                      s32  articulus,
+                      i32  genus,
     constans IncolaAnulus* anuli,
-                     i32  numerus,
-                     f32  t,
-                     f32  gradus,
-                     f32  radius,
-                     f32  versio,
-             IncolaRegio* regio);
+                      i32  numerus,
+                      f32  t,
+                      f32  gradus,
+                      f32  radius,
+                      f32  versio,
+              IncolaRegio* regio);
 
 #endif /* HEROS_FORMAE_H */

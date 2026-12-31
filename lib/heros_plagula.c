@@ -72,7 +72,7 @@ _sine_vacuis (
         copia->nodi[k].rete = -I;
         si (partium > prima)
         {
-            copia->nodi[k].rete          = (s32)retium;
+            copia->nodi[k].rete              = (s32)retium;
             copia->retia[retium].pars_prima  = prima;
             copia->retia[retium].partium     = partium - prima;
             retium++;
@@ -95,12 +95,12 @@ heros_plagulam_scribere (
     constans Statua* statua,
             Piscina* piscina)
 {
-            Statua plena;
-    StatuaMomentum momenta[MOMENTA_MAXIMA];
-            chorda octeti;
+            Statua  plena;
+    StatuaMomentum  momenta[MOMENTA_MAXIMA];
+            chorda  octeti;
             chorda* tituli;
-               i32 n = ZEPHYRUM;
-               i32 k;
+               i32  n = ZEPHYRUM;
+               i32  k;
 
     memset(&octeti, ZEPHYRUM, magnitudo(octeti));
     tituli = (chorda*)piscina_allocare(piscina,
@@ -155,7 +155,7 @@ heros_plagula (
             redde octeti;
         }
         statua = FIGURAE[k].struere(opus);
-        si (statua && heros_motus_vestiti_addere(statua,
+        si (   statua && heros_motus_vestiti_addere(statua,
             FIGURAE[k].latus_vestis, opus))
         {
             octeti = chorda_transcribere(heros_plagulam_scribere(statua,

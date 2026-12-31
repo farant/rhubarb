@@ -99,15 +99,15 @@ heros_anulus (
 /* anuli horizontales a lineis, totus ambitus */
 vacuum
 heros_lineas (
-     IncolaFabrica* f,
-               s32  articulus,
-               i32  genus,
-               f32  x,
+          IncolaFabrica* f,
+                    s32  articulus,
+                    i32  genus,
+                    f32  x,
     constans HerosLinea* l,
-               i32  numerus,
-               i32  latera,
-               f32  dentes,
-       IncolaRegio* regio)
+                    i32  numerus,
+                    i32  latera,
+                    f32  dentes,
+            IncolaRegio* regio)
 {
     IncolaAnulus a[INCOLA_ORDINES_MAXIMI];
              i32 k;
@@ -263,17 +263,17 @@ heros_pannum (
                    i32 k;
                    i32 l;
 
-    extra.ordines   = numerus;
-    extra.columnae  = latera + I;
-    intus.ordines   = numerus;
-    intus.columnae  = latera + I;
+    extra.ordines = numerus;
+    extra.columnae = latera + I;
+    intus.ordines = numerus;
+    intus.columnae = latera + I;
     g = (p[numerus / II].ab + p[numerus / II].ad) * 0.5f * GRADUS;
     medium = _v((speculum ? -ULTRA : ULTRA) * (f32)sin((f64)g),
         p[numerus / II].y, ULTRA * (f32)cos((f64)g));
     per (o = ZEPHYRUM; o < numerus; o++)
     {
-        extra.centra[o]  = _v(0.0f, p[o].y, p[o].z);
-        intus.centra[o]  = medium;
+        extra.centra[o] = _v(0.0f, p[o].y, p[o].z);
+        intus.centra[o] = medium;
         per (k = ZEPHYRUM; k <= latera; k++)
         {
             f32 a = (p[o].ab + (p[o].ad - p[o].ab) * (f32)k
@@ -342,11 +342,11 @@ _in_anulis (
                       f32  t,
                       f32  gradus)
 {
-    f32 s  = (f32)sin((f64)(gradus * GRADUS));
-    f32 c  = (f32)cos((f64)(gradus * GRADUS));
-    i32 k  = t > 0.0f ? (i32)t : ZEPHYRUM;
+                   f32 s = (f32)sin((f64)(gradus * GRADUS));
+                   f32 c = (f32)cos((f64)(gradus * GRADUS));
+                   i32 k = t > 0.0f ? (i32)t : ZEPHYRUM;
     StereometriaVector p[II];
-    i32 j;
+                   i32 j;
 
     si (k + II > numerus)
     {
