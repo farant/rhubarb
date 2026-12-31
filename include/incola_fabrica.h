@@ -81,7 +81,8 @@ incola_fabrica_creare (
         IncolaPictor  pictor,
      constans vacuum* ctx);
 
-/* @parens: -I radix. @locus: cardo in spatio figurae. Redde: index */
+/* @parens: -I radix; articulus posterior licet (tibia post pedem
+ * numerata). @locus: cardo in spatio figurae. Redde: index */
 s32
 incola_fabrica_articulus (
              IncolaFabrica* f,

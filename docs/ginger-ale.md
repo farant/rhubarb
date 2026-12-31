@@ -357,6 +357,17 @@ Stone walls that fall into ruin. They know nothing of castles.
 | `aspergo` | Mist and droplets at waterfalls. | `aspergo_curare(&a, x, z, ventus, ms)` |
 | `statua_fluentum` | Reads the flowing water of placed models as river water plus mist sources. | `statua_fluentum_legere(piscina, locatae, numerus)` |
 
+### `heros`
+
+The player figures made by us, and the way their limbs bend.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `heros` | The joints of a player figure; takes off cap, pack or stick. | `heros_partes_celare(matrices, HEROS_PARS_SARCINA)` |
+| `heros_motus` | Every animation the walker and the dungeon ask for. | `heros_motus_addere(statua, piscina)` |
+| `heros_vulpes` | The fox tinkerer. | `heros_vulpes(piscina)` |
+| `membrum_flexum` | Bends an arm or a leg so that its end reaches a point. | `membrum_flectere(radix, meta, a, b, polus)` |
+
 ### `incola`
 
 People for villages and farms, badgers and crows, built from one recipe of

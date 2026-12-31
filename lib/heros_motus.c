@@ -1,0 +1,1636 @@
+/* heros_motus.c - vide heros_motus.h
+ *
+ * Cyclus = tabula NOTARUM: "hoc tempore pars haec hunc valorem habet".
+ * Pars quaeque notas suas habet, ergo manus aliter ac pelvis numerari
+ * possunt. Pars sine nota quietem tenet. Inter notas curva levis.
+ * Gressus et cursus ex legibus computantur (pes stans aequabiliter
+ * retro currit).
+ *
+ * Deinde quoque clave: radix, truncus, caput; bracchia et crura per
+ * membrum_flexum ad metas; ultimo PENDULA, punctum quodque elastro ad
+ * locum suum tractum, per cyclum totum simulatum. */
+
+#include "heros_motus.h"
+#include "heros.h"
+#include "membrum_flexum.h"
+#include <math.h>
+#include <string.h>
+
+#define GRADUS       (STEREOMETRIA_PI / 180.0f)
+#define FREQUENTIA   30.0f
+#define CLAVES       CXXVIII    /* maximae per cyclum */
+#define MINUTIAE     VI         /* gradus simulationis per clavem */
+#define COXARUM_Y    1.20f
+#define PROPRIETATES III
+
+nomen enumeratio {
+    PARS_PELVIS = ZEPHYRUM,   /* x y z: a loco quietis */
+    PARS_VOLUTIO,             /* gradus x y z totius corporis */
+    PARS_TRUNCUS,             /* gradus */
+    PARS_CAPUT,               /* gradus */
+    PARS_MANUS_S,             /* carpus in spatio trunci; gradus manus */
+    PARS_MANUS_D,
+    PARS_PES_S,               /* talus; gradus (+: digiti deorsum) */
+    PARS_PES_D,
+    PARS_BACULUM,             /* vector, modus (vide infra) */
+    PARS_VENTUS,              /* vis in pendula */
+    PARTES
+} Pars;
+
+/* modi baculi */
+#define BACULUM_SARCINAE  0.0f
+#define BACULUM_DIRECTIO  1.0f   /* vector = quo cuspis spectet */
+#define BACULUM_FIXUM     2.0f   /* vector = locus cuspidis */
+
+nomen structura {
+    f32 v[PARTES][IV];
+} Habitus;
+
+nomen structura {
+    f32 tempus;
+    i32 pars;
+    f32 v[IV];
+} Nota;
+
+nomen vacuum (*Lex)(
+        f32  pars_cycli,
+    Habitus* h);
+
+nomen structura {
+    constans character* titulus;
+                   f32  duratio;
+                   b32  circulus;
+                   b32  pedes_corporis;  /* pedes cum corpore vertuntur */
+                   b32  speculum;        /* sinistra pro dextra */
+                   f32  ictus;           /* -1 = nullus */
+         constans Nota* notae;
+                   Lex  lex;
+} Cursus;
+
+/* locus et rotatio in spatio figurae */
+nomen structura {
+       StereometriaVector locus;
+    StereometriaQuaternio rotatio;
+} Sedes;
+
+nomen structura {
+    f32 tempora[CLAVES];
+     Habitus habitus[CLAVES];
+       Sedes sedes[CLAVES][HEROIS_ARTICULI];
+         f32 scalae[CLAVES][HEROIS_ARTICULI];
+         i32 clavium;
+} Officina;
+
+hic_manens constans f32 QUIES[PARTES][IV] = {
+    { 0.0f, 0.0f, 0.0f, 0.0f },
+    { 0.0f, 0.0f, 0.0f, 0.0f },
+    { 0.0f, 0.0f, 0.0f, 0.0f },
+    { 0.0f, 0.0f, 0.0f, 0.0f },
+    { 0.56f, 1.62f, 0.12f, -8.0f },
+    { -0.56f, 1.62f, 0.12f, -8.0f },
+    { 0.25f, 0.18f, 0.0f, 0.0f },
+    { -0.25f, 0.18f, 0.0f, 0.0f },
+    { 0.0f, -1.0f, 0.0f, BACULUM_SARCINAE },
+    { 0.0f, 0.0f, 0.0f, 0.0f }
+};
+
+#define FINIS  { -1.0f, PARTES, { 0.0f, 0.0f, 0.0f, 0.0f } }
+
+
+/* ==================================================
+ * Notae
+ * ================================================== */
+
+/* stat baculo nixus; alio alioque spectat */
+hic_manens constans Nota NOTAE_QUIES[] = {
+    { 0.0f, PARS_PELVIS, { -0.025f, -0.015f, 0.0f, 0.0f } },
+    { 1.6f, PARS_PELVIS, { -0.040f, -0.032f, 0.0f, 0.0f } },
+    { 0.0f, PARS_VOLUTIO, { 0.0f, 5.0f, -1.5f, 0.0f } },
+    { 0.0f, PARS_TRUNCUS, { 1.0f, -2.0f, 1.5f, 0.0f } },
+    { 1.6f, PARS_TRUNCUS, { 3.0f, -3.0f, 2.0f, 0.0f } },
+    { 0.0f, PARS_CAPUT, { -1.0f, 0.0f, -4.0f, 0.0f } },
+    { 0.9f, PARS_CAPUT, { -2.0f, 14.0f, -5.0f, 0.0f } },
+    { 1.5f, PARS_CAPUT, { -2.0f, 14.0f, -5.0f, 0.0f } },
+    { 2.3f, PARS_CAPUT, { 1.0f, -10.0f, 3.0f, 0.0f } },
+    { 2.8f, PARS_CAPUT, { 1.0f, -8.0f, 2.0f, 0.0f } },
+    { 0.0f, PARS_MANUS_S, { 0.52f, 1.70f, 0.20f, -10.0f } },
+    { 1.6f, PARS_MANUS_S, { 0.53f, 1.69f, 0.19f, -10.0f } },
+    { 0.0f, PARS_MANUS_D, { -0.62f, 1.72f, 0.26f, 20.0f } },
+    { 0.0f, PARS_PES_S, { 0.27f, 0.18f, -0.03f, 0.0f } },
+    { 0.0f, PARS_PES_D, { -0.27f, 0.18f, 0.08f, 0.0f } },
+    { 0.0f, PARS_BACULUM, { -0.70f, 0.0f, 0.42f, BACULUM_FIXUM } },
+    FINIS
+};
+
+hic_manens constans Nota NOTAE_ASCENSUS[] = {
+    { 0.0f, PARS_PELVIS, { 0.0f, -0.24f, -0.05f, 0.0f } },
+    { 0.12f, PARS_PELVIS, { 0.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.0f, PARS_VOLUTIO, { 18.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.14f, PARS_VOLUTIO, { -4.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.42f, PARS_VOLUTIO, { 4.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.0f, PARS_CAPUT, { -12.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.2f, PARS_CAPUT, { -16.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.0f, PARS_MANUS_S, { 0.60f, 1.66f, -0.34f, 0.0f } },
+    { 0.16f, PARS_MANUS_S, { 0.62f, 2.62f, 0.38f, 0.0f } },
+    { 0.42f, PARS_MANUS_S, { 0.86f, 2.34f, 0.26f, 0.0f } },
+    { 0.0f, PARS_MANUS_D, { -0.60f, 1.66f, -0.34f, 0.0f } },
+    { 0.16f, PARS_MANUS_D, { -0.62f, 2.42f, 0.42f, 0.0f } },
+    { 0.42f, PARS_MANUS_D, { -0.84f, 2.20f, 0.28f, 0.0f } },
+    { 0.0f, PARS_PES_S, { 0.26f, 0.18f, 0.0f, 0.0f } },
+    { 0.12f, PARS_PES_S, { 0.24f, 0.20f, -0.10f, 40.0f } },
+    { 0.42f, PARS_PES_S, { 0.24f, 0.44f, -0.26f, 48.0f } },
+    { 0.0f, PARS_PES_D, { -0.26f, 0.18f, 0.0f, 0.0f } },
+    { 0.12f, PARS_PES_D, { -0.24f, 0.26f, -0.02f, 36.0f } },
+    { 0.42f, PARS_PES_D, { -0.24f, 0.62f, 0.20f, 18.0f } },
+    { 0.0f, PARS_BACULUM, { -0.35f, -0.45f, -0.85f, BACULUM_DIRECTIO } },
+    { 0.0f, PARS_VENTUS, { 0.0f, -9.0f, 0.0f, 0.0f } },
+    FINIS
+};
+
+hic_manens constans Nota NOTAE_CASUS[] = {
+    { 0.0f, PARS_VOLUTIO, { 6.0f, 0.0f, -2.0f, 0.0f } },
+    { 0.4f, PARS_VOLUTIO, { 6.0f, 0.0f, 2.0f, 0.0f } },
+    { 0.0f, PARS_CAPUT, { 14.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.0f, PARS_MANUS_S, { 0.98f, 2.66f, 0.10f, 0.0f } },
+    { 0.4f, PARS_MANUS_S, { 1.04f, 2.48f, 0.18f, 0.0f } },
+    { 0.0f, PARS_MANUS_D, { -1.04f, 2.48f, 0.18f, 0.0f } },
+    { 0.4f, PARS_MANUS_D, { -0.98f, 2.66f, 0.10f, 0.0f } },
+    { 0.0f, PARS_PES_S, { 0.30f, 0.40f, 0.16f, 14.0f } },
+    { 0.4f, PARS_PES_S, { 0.30f, 0.34f, -0.02f, 26.0f } },
+    { 0.0f, PARS_PES_D, { -0.30f, 0.32f, -0.22f, 34.0f } },
+    { 0.4f, PARS_PES_D, { -0.30f, 0.40f, -0.06f, 22.0f } },
+    { 0.0f, PARS_BACULUM, { -0.55f, -0.45f, -0.60f, BACULUM_DIRECTIO } },
+    { 0.0f, PARS_VENTUS, { 0.0f, 22.0f, 0.0f, 0.0f } },
+    FINIS
+};
+
+hic_manens constans Nota NOTAE_DESCENSUS[] = {
+    { 0.0f, PARS_PELVIS, { 0.0f, -0.06f, 0.0f, 0.0f } },
+    { 0.10f, PARS_PELVIS, { 0.0f, -0.34f, -0.08f, 0.0f } },
+    { 0.36f, PARS_PELVIS, { 0.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.5f, PARS_PELVIS, { -0.02f, -0.015f, 0.0f, 0.0f } },
+    { 0.0f, PARS_VOLUTIO, { 4.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.12f, PARS_VOLUTIO, { 26.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.5f, PARS_VOLUTIO, { 0.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.12f, PARS_CAPUT, { -16.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.5f, PARS_CAPUT, { 0.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.0f, PARS_MANUS_S, { 0.90f, 2.30f, 0.20f, 0.0f } },
+    { 0.14f, PARS_MANUS_S, { 0.74f, 1.70f, 0.26f, 0.0f } },
+    { 0.5f, PARS_MANUS_S, { 0.52f, 1.70f, 0.20f, -10.0f } },
+    { 0.0f, PARS_MANUS_D, { -0.90f, 2.30f, 0.20f, 0.0f } },
+    { 0.14f, PARS_MANUS_D, { -0.74f, 1.84f, 0.32f, 0.0f } },
+    { 0.5f, PARS_MANUS_D, { -0.62f, 1.72f, 0.26f, 20.0f } },
+    { 0.0f, PARS_PES_S, { 0.28f, 0.18f, 0.02f, 0.0f } },
+    { 0.0f, PARS_PES_D, { -0.28f, 0.18f, 0.02f, 0.0f } },
+    { 0.0f, PARS_BACULUM, { -0.60f, -0.70f, -0.20f, BACULUM_DIRECTIO } },
+    { 0.5f, PARS_BACULUM, { -0.05f, -1.0f, 0.10f, BACULUM_DIRECTIO } },
+    FINIS
+};
+
+/* pilus in aere: genua ad pectus */
+hic_manens constans Nota NOTAE_VOLUTIO[] = {
+    { 0.0f, PARS_PELVIS, { 0.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.36f, PARS_PELVIS, { 0.0f, 0.16f, 0.0f, 0.0f } },
+    { 0.75f, PARS_PELVIS, { 0.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.0f, PARS_VOLUTIO, { -8.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.12f, PARS_VOLUTIO, { 42.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.54f, PARS_VOLUTIO, { 312.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.75f, PARS_VOLUTIO, { 366.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.0f, PARS_TRUNCUS, { 0.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.18f, PARS_TRUNCUS, { 26.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.52f, PARS_TRUNCUS, { 24.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.75f, PARS_TRUNCUS, { 0.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.0f, PARS_CAPUT, { 0.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.2f, PARS_CAPUT, { 26.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.52f, PARS_CAPUT, { 20.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.75f, PARS_CAPUT, { 0.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.0f, PARS_MANUS_S, { 0.80f, 2.50f, 0.28f, 0.0f } },
+    { 0.18f, PARS_MANUS_S, { 0.46f, 1.84f, 0.62f, 0.0f } },
+    { 0.52f, PARS_MANUS_S, { 0.46f, 1.84f, 0.62f, 0.0f } },
+    { 0.75f, PARS_MANUS_S, { 0.92f, 2.40f, 0.18f, 0.0f } },
+    { 0.0f, PARS_MANUS_D, { -0.80f, 2.50f, 0.28f, 0.0f } },
+    { 0.18f, PARS_MANUS_D, { -0.46f, 1.84f, 0.62f, 0.0f } },
+    { 0.52f, PARS_MANUS_D, { -0.46f, 1.84f, 0.62f, 0.0f } },
+    { 0.75f, PARS_MANUS_D, { -0.92f, 2.40f, 0.18f, 0.0f } },
+    { 0.0f, PARS_PES_S, { 0.24f, 0.40f, 0.0f, 20.0f } },
+    { 0.18f, PARS_PES_S, { 0.22f, 0.98f, 0.32f, 30.0f } },
+    { 0.52f, PARS_PES_S, { 0.22f, 0.98f, 0.32f, 30.0f } },
+    { 0.75f, PARS_PES_S, { 0.28f, 0.34f, 0.06f, 18.0f } },
+    { 0.0f, PARS_PES_D, { -0.24f, 0.40f, 0.0f, 20.0f } },
+    { 0.18f, PARS_PES_D, { -0.22f, 0.98f, 0.32f, 30.0f } },
+    { 0.52f, PARS_PES_D, { -0.22f, 0.98f, 0.32f, 30.0f } },
+    { 0.75f, PARS_PES_D, { -0.28f, 0.34f, -0.10f, 24.0f } },
+    FINIS
+};
+
+hic_manens constans Nota NOTAE_FLUITAT[] = {
+    { 0.0f, PARS_PELVIS, { 0.0f, -0.03f, 0.0f, 0.0f } },
+    { 0.6f, PARS_PELVIS, { 0.0f, 0.04f, 0.0f, 0.0f } },
+    { 0.0f, PARS_VOLUTIO, { 8.0f, -4.0f, 0.0f, 0.0f } },
+    { 0.6f, PARS_VOLUTIO, { 8.0f, 4.0f, 0.0f, 0.0f } },
+    { 0.0f, PARS_CAPUT, { -10.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.0f, PARS_MANUS_S, { 1.00f, 2.16f, 0.16f, 0.0f } },
+    { 0.3f, PARS_MANUS_S, { 0.80f, 2.04f, 0.46f, 0.0f } },
+    { 0.6f, PARS_MANUS_S, { 0.52f, 2.10f, 0.58f, 0.0f } },
+    { 0.9f, PARS_MANUS_S, { 0.80f, 2.20f, 0.44f, 0.0f } },
+    { 0.0f, PARS_MANUS_D, { -1.00f, 2.16f, 0.16f, 0.0f } },
+    { 0.3f, PARS_MANUS_D, { -0.80f, 2.04f, 0.46f, 0.0f } },
+    { 0.6f, PARS_MANUS_D, { -0.52f, 2.10f, 0.58f, 0.0f } },
+    { 0.9f, PARS_MANUS_D, { -0.80f, 2.20f, 0.44f, 0.0f } },
+    { 0.0f, PARS_PES_S, { 0.30f, 0.42f, 0.22f, 20.0f } },
+    { 0.3f, PARS_PES_S, { 0.46f, 0.30f, 0.0f, 20.0f } },
+    { 0.6f, PARS_PES_S, { 0.28f, 0.28f, -0.24f, 40.0f } },
+    { 0.9f, PARS_PES_S, { 0.20f, 0.52f, -0.04f, 30.0f } },
+    { 0.0f, PARS_PES_D, { -0.28f, 0.28f, -0.24f, 40.0f } },
+    { 0.3f, PARS_PES_D, { -0.20f, 0.52f, -0.04f, 30.0f } },
+    { 0.6f, PARS_PES_D, { -0.30f, 0.42f, 0.22f, 20.0f } },
+    { 0.9f, PARS_PES_D, { -0.46f, 0.30f, 0.0f, 20.0f } },
+    { 0.0f, PARS_VENTUS, { 0.0f, 10.0f, 0.0f, 0.0f } },
+    FINIS
+};
+
+/* ranarum more; corpus pronum, caput extra aquam */
+hic_manens constans Nota NOTAE_NATAT[] = {
+    { 0.0f, PARS_PELVIS, { 0.0f, 0.10f, 0.0f, 0.0f } },
+    { 0.6f, PARS_PELVIS, { 0.0f, 0.18f, 0.0f, 0.0f } },
+    { 0.0f, PARS_VOLUTIO, { 80.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.45f, PARS_VOLUTIO, { 66.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.8f, PARS_VOLUTIO, { 78.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.0f, PARS_CAPUT, { -46.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.45f, PARS_CAPUT, { -58.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.8f, PARS_CAPUT, { -48.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.0f, PARS_MANUS_S, { 0.24f, 3.12f, 0.16f, 0.0f } },
+    { 0.25f, PARS_MANUS_S, { 0.86f, 2.92f, 0.20f, 0.0f } },
+    { 0.45f, PARS_MANUS_S, { 0.94f, 2.22f, 0.32f, 0.0f } },
+    { 0.65f, PARS_MANUS_S, { 0.30f, 2.12f, 0.46f, 0.0f } },
+    { 0.9f, PARS_MANUS_S, { 0.20f, 2.86f, 0.40f, 0.0f } },
+    { 0.0f, PARS_MANUS_D, { -0.24f, 3.12f, 0.16f, 0.0f } },
+    { 0.25f, PARS_MANUS_D, { -0.86f, 2.92f, 0.20f, 0.0f } },
+    { 0.45f, PARS_MANUS_D, { -0.94f, 2.22f, 0.32f, 0.0f } },
+    { 0.65f, PARS_MANUS_D, { -0.30f, 2.12f, 0.46f, 0.0f } },
+    { 0.9f, PARS_MANUS_D, { -0.20f, 2.86f, 0.40f, 0.0f } },
+    { 0.0f, PARS_PES_S, { 0.18f, 0.22f, -0.10f, 60.0f } },
+    { 0.4f, PARS_PES_S, { 0.22f, 0.24f, -0.10f, 60.0f } },
+    { 0.65f, PARS_PES_S, { 0.32f, 0.72f, -0.10f, 30.0f } },
+    { 0.85f, PARS_PES_S, { 0.68f, 0.46f, -0.10f, 10.0f } },
+    { 1.0f, PARS_PES_S, { 0.40f, 0.24f, -0.10f, 50.0f } },
+    { 0.0f, PARS_PES_D, { -0.18f, 0.22f, -0.10f, 60.0f } },
+    { 0.4f, PARS_PES_D, { -0.22f, 0.24f, -0.10f, 60.0f } },
+    { 0.65f, PARS_PES_D, { -0.32f, 0.72f, -0.10f, 30.0f } },
+    { 0.85f, PARS_PES_D, { -0.68f, 0.46f, -0.10f, 10.0f } },
+    { 1.0f, PARS_PES_D, { -0.40f, 0.24f, -0.10f, 50.0f } },
+    { 0.0f, PARS_VENTUS, { 0.0f, 4.0f, -18.0f, 0.0f } },
+    FINIS
+};
+
+hic_manens constans Nota NOTAE_FUGA[] = {
+    { 0.0f, PARS_PELVIS, { 0.0f, -0.10f, -0.06f, 0.0f } },
+    { 0.10f, PARS_PELVIS, { 0.0f, 0.02f, 0.10f, 0.0f } },
+    { 0.0f, PARS_VOLUTIO, { 12.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.10f, PARS_VOLUTIO, { 48.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.36f, PARS_VOLUTIO, { 40.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.5f, PARS_VOLUTIO, { 18.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.0f, PARS_CAPUT, { -8.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.10f, PARS_CAPUT, { -34.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.5f, PARS_CAPUT, { -12.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.0f, PARS_MANUS_S, { 0.56f, 2.00f, 0.50f, 0.0f } },
+    { 0.12f, PARS_MANUS_S, { 0.76f, 1.74f, -0.44f, 0.0f } },
+    { 0.5f, PARS_MANUS_S, { 0.74f, 1.72f, -0.20f, 0.0f } },
+    { 0.0f, PARS_MANUS_D, { -0.56f, 2.00f, 0.50f, 0.0f } },
+    { 0.12f, PARS_MANUS_D, { -0.76f, 1.74f, -0.44f, 0.0f } },
+    { 0.5f, PARS_MANUS_D, { -0.74f, 1.72f, -0.20f, 0.0f } },
+    { 0.0f, PARS_PES_S, { 0.24f, 0.20f, 0.20f, 0.0f } },
+    { 0.12f, PARS_PES_S, { 0.22f, 0.42f, -0.52f, 70.0f } },
+    { 0.5f, PARS_PES_S, { 0.24f, 0.36f, -0.20f, 40.0f } },
+    { 0.0f, PARS_PES_D, { -0.24f, 0.20f, -0.20f, 20.0f } },
+    { 0.12f, PARS_PES_D, { -0.22f, 0.62f, -0.30f, 62.0f } },
+    { 0.5f, PARS_PES_D, { -0.24f, 0.46f, 0.14f, 12.0f } },
+    { 0.0f, PARS_BACULUM, { -0.15f, -0.20f, -1.0f, BACULUM_DIRECTIO } },
+    { 0.0f, PARS_VENTUS, { 0.0f, 0.0f, -34.0f, 0.0f } },
+    FINIS
+};
+
+
+/* SCANSIO: murus in z 0.60 circiter; manus supra, plantae in muro */
+hic_manens constans Nota NOTAE_PENDET[] = {
+    { 0.0f, PARS_PELVIS, { 0.0f, 0.0f, 0.02f, 0.0f } },
+    { 1.2f, PARS_PELVIS, { 0.0f, -0.035f, 0.0f, 0.0f } },
+    { 0.0f, PARS_VOLUTIO, { -4.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.0f, PARS_CAPUT, { -14.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.7f, PARS_CAPUT, { -12.0f, 16.0f, 0.0f, 0.0f } },
+    { 1.7f, PARS_CAPUT, { -20.0f, -14.0f, 0.0f, 0.0f } },
+    { 0.0f, PARS_MANUS_S, { 0.52f, 2.96f, 0.46f, -20.0f } },
+    { 1.2f, PARS_MANUS_S, { 0.52f, 2.99f, 0.47f, -20.0f } },
+    { 0.0f, PARS_MANUS_D, { -0.52f, 2.96f, 0.46f, -20.0f } },
+    { 1.2f, PARS_MANUS_D, { -0.52f, 2.99f, 0.47f, -20.0f } },
+    { 0.0f, PARS_PES_S, { 0.34f, 0.62f, 0.38f, -46.0f } },
+    { 0.0f, PARS_PES_D, { -0.32f, 0.44f, 0.36f, -46.0f } },
+    FINIS
+};
+
+hic_manens constans Nota NOTAE_PREHENDIT[] = {
+    { 0.0f, PARS_PELVIS, { 0.0f, -0.06f, -0.14f, 0.0f } },
+    { 0.2f, PARS_PELVIS, { 0.0f, -0.10f, 0.08f, 0.0f } },
+    { 0.5f, PARS_PELVIS, { 0.0f, 0.0f, 0.02f, 0.0f } },
+    { 0.0f, PARS_VOLUTIO, { 14.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.2f, PARS_VOLUTIO, { -12.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.5f, PARS_VOLUTIO, { -4.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.0f, PARS_CAPUT, { -20.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.5f, PARS_CAPUT, { -14.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.0f, PARS_MANUS_S, { 0.50f, 2.60f, 0.56f, 0.0f } },
+    { 0.14f, PARS_MANUS_S, { 0.52f, 2.98f, 0.46f, -20.0f } },
+    { 0.0f, PARS_MANUS_D, { -0.50f, 2.60f, 0.56f, 0.0f } },
+    { 0.14f, PARS_MANUS_D, { -0.52f, 2.98f, 0.46f, -20.0f } },
+    { 0.0f, PARS_PES_S, { 0.28f, 0.30f, -0.10f, 20.0f } },
+    { 0.24f, PARS_PES_S, { 0.34f, 0.62f, 0.38f, -46.0f } },
+    { 0.0f, PARS_PES_D, { -0.28f, 0.26f, -0.18f, 26.0f } },
+    { 0.3f, PARS_PES_D, { -0.32f, 0.44f, 0.36f, -46.0f } },
+    FINIS
+};
+
+hic_manens constans Nota NOTAE_SCANDIT[] = {
+    { 0.0f, PARS_PELVIS, { 0.05f, 0.0f, 0.04f, 0.0f } },
+    { 0.25f, PARS_PELVIS, { 0.0f, 0.05f, 0.02f, 0.0f } },
+    { 0.5f, PARS_PELVIS, { -0.05f, 0.0f, 0.04f, 0.0f } },
+    { 0.75f, PARS_PELVIS, { 0.0f, 0.05f, 0.02f, 0.0f } },
+    { 0.0f, PARS_VOLUTIO, { -2.0f, 8.0f, -6.0f, 0.0f } },
+    { 0.5f, PARS_VOLUTIO, { -2.0f, -8.0f, 6.0f, 0.0f } },
+    { 0.0f, PARS_CAPUT, { -20.0f, 8.0f, 0.0f, 0.0f } },
+    { 0.5f, PARS_CAPUT, { -20.0f, -8.0f, 0.0f, 0.0f } },
+    /* manus: ansam tenet et cum muro descendit, deinde rapitur */
+    { 0.0f, PARS_MANUS_S, { 0.52f, 3.04f, 0.40f, -20.0f } },
+    { 0.6f, PARS_MANUS_S, { 0.42f, 2.38f, 0.50f, -30.0f } },
+    { 0.8f, PARS_MANUS_S, { 0.46f, 2.72f, 0.30f, 0.0f } },
+    { 0.0f, PARS_MANUS_D, { -0.42f, 2.48f, 0.49f, -30.0f } },
+    { 0.1f, PARS_MANUS_D, { -0.42f, 2.38f, 0.50f, -30.0f } },
+    { 0.3f, PARS_MANUS_D, { -0.46f, 2.72f, 0.30f, 0.0f } },
+    { 0.5f, PARS_MANUS_D, { -0.52f, 3.04f, 0.40f, -20.0f } },
+    { 0.0f, PARS_PES_S, { 0.32f, 0.44f, 0.36f, -40.0f } },
+    { 0.1f, PARS_PES_S, { 0.32f, 0.34f, 0.35f, -36.0f } },
+    { 0.3f, PARS_PES_S, { 0.38f, 0.74f, 0.20f, -10.0f } },
+    { 0.5f, PARS_PES_S, { 0.34f, 1.00f, 0.38f, -50.0f } },
+    { 0.0f, PARS_PES_D, { -0.34f, 1.00f, 0.38f, -50.0f } },
+    { 0.6f, PARS_PES_D, { -0.32f, 0.34f, 0.35f, -36.0f } },
+    { 0.8f, PARS_PES_D, { -0.38f, 0.74f, 0.20f, -10.0f } },
+    FINIS
+};
+
+/* ad sinistram (+x); dextra per speculum */
+hic_manens constans Nota NOTAE_REPIT[] = {
+    { 0.0f, PARS_PELVIS, { -0.08f, 0.0f, 0.02f, 0.0f } },
+    { 0.45f, PARS_PELVIS, { 0.08f, -0.03f, 0.02f, 0.0f } },
+    { 0.0f, PARS_VOLUTIO, { -4.0f, 0.0f, 3.0f, 0.0f } },
+    { 0.45f, PARS_VOLUTIO, { -4.0f, 0.0f, -5.0f, 0.0f } },
+    { 0.0f, PARS_CAPUT, { -10.0f, 32.0f, 0.0f, 0.0f } },
+    { 0.0f, PARS_MANUS_S, { 0.34f, 2.96f, 0.44f, -20.0f } },
+    { 0.2f, PARS_MANUS_S, { 0.56f, 2.88f, 0.34f, 0.0f } },
+    { 0.4f, PARS_MANUS_S, { 0.66f, 2.92f, 0.44f, -20.0f } },
+    { 0.0f, PARS_MANUS_D, { -0.52f, 2.96f, 0.44f, -20.0f } },
+    { 0.45f, PARS_MANUS_D, { -0.62f, 2.92f, 0.44f, -20.0f } },
+    { 0.65f, PARS_MANUS_D, { -0.48f, 2.86f, 0.34f, 0.0f } },
+    { 0.0f, PARS_PES_S, { 0.26f, 0.52f, 0.36f, -46.0f } },
+    { 0.2f, PARS_PES_S, { 0.44f, 0.66f, 0.26f, -30.0f } },
+    { 0.4f, PARS_PES_S, { 0.56f, 0.52f, 0.36f, -46.0f } },
+    { 0.0f, PARS_PES_D, { -0.24f, 0.46f, 0.36f, -46.0f } },
+    { 0.45f, PARS_PES_D, { -0.50f, 0.46f, 0.36f, -46.0f } },
+    { 0.65f, PARS_PES_D, { -0.36f, 0.60f, 0.26f, -30.0f } },
+    FINIS
+};
+
+hic_manens constans Nota NOTAE_PROSILIT[] = {
+    { 0.0f, PARS_PELVIS, { 0.0f, 0.0f, 0.02f, 0.0f } },
+    { 0.16f, PARS_PELVIS, { 0.0f, -0.20f, -0.04f, 0.0f } },
+    { 0.34f, PARS_PELVIS, { 0.0f, 0.10f, 0.04f, 0.0f } },
+    { 0.67f, PARS_PELVIS, { 0.0f, 0.0f, 0.02f, 0.0f } },
+    { 0.0f, PARS_VOLUTIO, { -4.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.0f, PARS_CAPUT, { -22.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.34f, PARS_CAPUT, { -30.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.67f, PARS_CAPUT, { -14.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.0f, PARS_MANUS_S, { 0.52f, 2.96f, 0.46f, -20.0f } },
+    { 0.18f, PARS_MANUS_S, { 0.42f, 2.86f, 0.52f, -20.0f } },
+    { 0.38f, PARS_MANUS_S, { 0.32f, 3.14f, 0.18f, 0.0f } },
+    { 0.67f, PARS_MANUS_S, { 0.52f, 2.96f, 0.46f, -20.0f } },
+    { 0.0f, PARS_MANUS_D, { -0.52f, 2.96f, 0.46f, -20.0f } },
+    { 0.18f, PARS_MANUS_D, { -0.42f, 2.86f, 0.52f, -20.0f } },
+    { 0.38f, PARS_MANUS_D, { -0.32f, 3.14f, 0.18f, 0.0f } },
+    { 0.67f, PARS_MANUS_D, { -0.52f, 2.96f, 0.46f, -20.0f } },
+    { 0.0f, PARS_PES_S, { 0.34f, 0.62f, 0.38f, -46.0f } },
+    { 0.18f, PARS_PES_S, { 0.34f, 0.62f, 0.38f, -40.0f } },
+    { 0.36f, PARS_PES_S, { 0.26f, 0.22f, 0.06f, 40.0f } },
+    { 0.67f, PARS_PES_S, { 0.34f, 0.62f, 0.38f, -46.0f } },
+    { 0.0f, PARS_PES_D, { -0.32f, 0.44f, 0.36f, -46.0f } },
+    { 0.18f, PARS_PES_D, { -0.32f, 0.44f, 0.36f, -40.0f } },
+    { 0.36f, PARS_PES_D, { -0.26f, 0.24f, -0.10f, 50.0f } },
+    { 0.67f, PARS_PES_D, { -0.32f, 0.44f, 0.36f, -46.0f } },
+    { 0.0f, PARS_VENTUS, { 0.0f, -10.0f, 0.0f, 0.0f } },
+    FINIS
+};
+
+/* mundus corpus sursum et super oram fert; hic membra sola */
+hic_manens constans Nota NOTAE_EMERGIT[] = {
+    { 0.0f, PARS_PELVIS, { 0.0f, 0.0f, 0.02f, 0.0f } },
+    { 0.55f, PARS_PELVIS, { 0.0f, 0.0f, 0.10f, 0.0f } },
+    { 0.85f, PARS_PELVIS, { 0.0f, -0.34f, 0.0f, 0.0f } },
+    { 1.3f, PARS_PELVIS, { -0.02f, -0.015f, 0.0f, 0.0f } },
+    { 0.0f, PARS_VOLUTIO, { -4.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.5f, PARS_VOLUTIO, { 34.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.85f, PARS_VOLUTIO, { 34.0f, 0.0f, 0.0f, 0.0f } },
+    { 1.3f, PARS_VOLUTIO, { 0.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.0f, PARS_CAPUT, { -16.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.8f, PARS_CAPUT, { -20.0f, 0.0f, 0.0f, 0.0f } },
+    { 1.3f, PARS_CAPUT, { 0.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.0f, PARS_MANUS_S, { 0.52f, 2.96f, 0.46f, -20.0f } },
+    { 0.3f, PARS_MANUS_S, { 0.44f, 2.30f, 0.54f, -60.0f } },
+    { 0.6f, PARS_MANUS_S, { 0.50f, 1.66f, 0.24f, -50.0f } },
+    { 0.9f, PARS_MANUS_S, { 0.56f, 1.66f, 0.34f, -20.0f } },
+    { 1.3f, PARS_MANUS_S, { 0.52f, 1.70f, 0.20f, -10.0f } },
+    { 0.0f, PARS_MANUS_D, { -0.52f, 2.96f, 0.46f, -20.0f } },
+    { 0.3f, PARS_MANUS_D, { -0.44f, 2.30f, 0.54f, -60.0f } },
+    { 0.6f, PARS_MANUS_D, { -0.50f, 1.66f, 0.24f, -50.0f } },
+    { 0.9f, PARS_MANUS_D, { -0.56f, 1.66f, 0.34f, -20.0f } },
+    { 1.3f, PARS_MANUS_D, { -0.58f, 1.70f, 0.20f, -8.0f } },
+    { 0.0f, PARS_PES_S, { 0.34f, 0.62f, 0.38f, -46.0f } },
+    { 0.4f, PARS_PES_S, { 0.28f, 0.34f, -0.10f, 30.0f } },
+    { 0.7f, PARS_PES_S, { 0.30f, 0.62f, 0.30f, 0.0f } },
+    { 0.9f, PARS_PES_S, { 0.27f, 0.18f, 0.20f, 0.0f } },
+    { 1.3f, PARS_PES_S, { 0.27f, 0.18f, 0.0f, 0.0f } },
+    { 0.0f, PARS_PES_D, { -0.32f, 0.44f, 0.36f, -46.0f } },
+    { 0.4f, PARS_PES_D, { -0.28f, 0.28f, -0.20f, 40.0f } },
+    { 0.8f, PARS_PES_D, { -0.28f, 0.24f, -0.34f, 46.0f } },
+    { 1.1f, PARS_PES_D, { -0.27f, 0.24f, -0.10f, 10.0f } },
+    { 1.3f, PARS_PES_D, { -0.27f, 0.18f, 0.04f, 0.0f } },
+    FINIS
+};
+
+
+/* PUGNA: baculum telum est */
+
+/* a dextra ad sinistram, per frontem */
+hic_manens constans Nota NOTAE_ICTUS_PRIMUS[] = {
+    { 0.0f, PARS_PELVIS, { -0.03f, -0.06f, -0.04f, 0.0f } },
+    { 0.20f, PARS_PELVIS, { 0.03f, -0.10f, 0.12f, 0.0f } },
+    { 0.5f, PARS_PELVIS, { 0.0f, -0.03f, 0.0f, 0.0f } },
+    { 0.0f, PARS_VOLUTIO, { 2.0f, -20.0f, 0.0f, 0.0f } },
+    { 0.12f, PARS_VOLUTIO, { 4.0f, -26.0f, 0.0f, 0.0f } },
+    { 0.24f, PARS_VOLUTIO, { 8.0f, 26.0f, 0.0f, 0.0f } },
+    { 0.5f, PARS_VOLUTIO, { 2.0f, 6.0f, 0.0f, 0.0f } },
+    { 0.0f, PARS_TRUNCUS, { 0.0f, -14.0f, 0.0f, 0.0f } },
+    { 0.12f, PARS_TRUNCUS, { 0.0f, -22.0f, 0.0f, 0.0f } },
+    { 0.24f, PARS_TRUNCUS, { 8.0f, 26.0f, 0.0f, 0.0f } },
+    { 0.5f, PARS_TRUNCUS, { 2.0f, 4.0f, 0.0f, 0.0f } },
+    { 0.0f, PARS_CAPUT, { 0.0f, 28.0f, 0.0f, 0.0f } },
+    { 0.24f, PARS_CAPUT, { -8.0f, -40.0f, 0.0f, 0.0f } },
+    { 0.5f, PARS_CAPUT, { 0.0f, -6.0f, 0.0f, 0.0f } },
+    { 0.0f, PARS_MANUS_D, { -0.88f, 2.24f, 0.14f, 0.0f } },
+    { 0.12f, PARS_MANUS_D, { -0.92f, 2.34f, -0.10f, 0.0f } },
+    { 0.20f, PARS_MANUS_D, { -0.50f, 2.10f, 0.72f, 0.0f } },
+    { 0.27f, PARS_MANUS_D, { 0.12f, 2.02f, 0.58f, 0.0f } },
+    { 0.5f, PARS_MANUS_D, { -0.46f, 1.80f, 0.44f, 0.0f } },
+    { 0.0f, PARS_MANUS_S, { 0.60f, 1.90f, 0.40f, 0.0f } },
+    { 0.24f, PARS_MANUS_S, { 0.76f, 1.80f, -0.30f, 0.0f } },
+    { 0.5f, PARS_MANUS_S, { 0.56f, 1.70f, 0.18f, 0.0f } },
+    { 0.0f, PARS_PES_S, { 0.30f, 0.18f, 0.16f, 0.0f } },
+    { 0.0f, PARS_PES_D, { -0.30f, 0.18f, -0.18f, 12.0f } },
+    { 0.12f, PARS_PES_D, { -0.30f, 0.20f, -0.20f, 20.0f } },
+    { 0.22f, PARS_PES_D, { -0.30f, 0.18f, 0.20f, 0.0f } },
+    { 0.5f, PARS_PES_D, { -0.27f, 0.18f, 0.08f, 0.0f } },
+    { 0.0f, PARS_BACULUM, { -0.8f, 0.3f, -0.5f, BACULUM_DIRECTIO } },
+    { 0.12f, PARS_BACULUM, { -0.7f, 0.3f, -0.8f, BACULUM_DIRECTIO } },
+    { 0.17f, PARS_BACULUM, { -1.0f, 0.05f, 0.3f, BACULUM_DIRECTIO } },
+    { 0.22f, PARS_BACULUM, { 0.0f, -0.05f, 1.0f, BACULUM_DIRECTIO } },
+    { 0.28f, PARS_BACULUM, { 0.95f, -0.1f, 0.2f, BACULUM_DIRECTIO } },
+    { 0.36f, PARS_BACULUM, { 0.8f, 0.1f, -0.3f, BACULUM_DIRECTIO } },
+    { 0.5f, PARS_BACULUM, { 0.2f, -0.6f, 0.7f, BACULUM_DIRECTIO } },
+    FINIS
+};
+
+/* retro: a sinistra ad dextram, paulum sursum */
+hic_manens constans Nota NOTAE_ICTUS_ALTER[] = {
+    { 0.0f, PARS_PELVIS, { 0.03f, -0.08f, 0.02f, 0.0f } },
+    { 0.22f, PARS_PELVIS, { -0.03f, -0.08f, 0.12f, 0.0f } },
+    { 0.5f, PARS_PELVIS, { 0.0f, -0.03f, 0.0f, 0.0f } },
+    { 0.0f, PARS_VOLUTIO, { 6.0f, 24.0f, 0.0f, 0.0f } },
+    { 0.12f, PARS_VOLUTIO, { 8.0f, 30.0f, 0.0f, 0.0f } },
+    { 0.24f, PARS_VOLUTIO, { 4.0f, -26.0f, 0.0f, 0.0f } },
+    { 0.5f, PARS_VOLUTIO, { 2.0f, -6.0f, 0.0f, 0.0f } },
+    { 0.0f, PARS_TRUNCUS, { 6.0f, 20.0f, 0.0f, 0.0f } },
+    { 0.12f, PARS_TRUNCUS, { 8.0f, 26.0f, 0.0f, 0.0f } },
+    { 0.24f, PARS_TRUNCUS, { 0.0f, -22.0f, 0.0f, 0.0f } },
+    { 0.5f, PARS_TRUNCUS, { 2.0f, -4.0f, 0.0f, 0.0f } },
+    { 0.0f, PARS_CAPUT, { -6.0f, -38.0f, 0.0f, 0.0f } },
+    { 0.24f, PARS_CAPUT, { -4.0f, 34.0f, 0.0f, 0.0f } },
+    { 0.5f, PARS_CAPUT, { 0.0f, 6.0f, 0.0f, 0.0f } },
+    { 0.0f, PARS_MANUS_D, { 0.14f, 2.04f, 0.56f, 0.0f } },
+    { 0.12f, PARS_MANUS_D, { 0.20f, 2.00f, 0.50f, 0.0f } },
+    { 0.21f, PARS_MANUS_D, { -0.42f, 2.20f, 0.76f, 0.0f } },
+    { 0.28f, PARS_MANUS_D, { -0.98f, 2.50f, 0.28f, 0.0f } },
+    { 0.5f, PARS_MANUS_D, { -0.66f, 1.86f, 0.40f, 0.0f } },
+    { 0.0f, PARS_MANUS_S, { 0.74f, 1.80f, -0.24f, 0.0f } },
+    { 0.24f, PARS_MANUS_S, { 0.60f, 1.90f, 0.44f, 0.0f } },
+    { 0.5f, PARS_MANUS_S, { 0.56f, 1.70f, 0.18f, 0.0f } },
+    { 0.0f, PARS_PES_S, { 0.30f, 0.18f, -0.14f, 8.0f } },
+    { 0.12f, PARS_PES_S, { 0.30f, 0.20f, -0.16f, 18.0f } },
+    { 0.22f, PARS_PES_S, { 0.30f, 0.18f, 0.24f, 0.0f } },
+    { 0.5f, PARS_PES_S, { 0.27f, 0.18f, 0.04f, 0.0f } },
+    { 0.0f, PARS_PES_D, { -0.29f, 0.18f, 0.18f, 0.0f } },
+    { 0.5f, PARS_PES_D, { -0.27f, 0.18f, 0.08f, 0.0f } },
+    { 0.0f, PARS_BACULUM, { 0.9f, -0.1f, -0.2f, BACULUM_DIRECTIO } },
+    { 0.12f, PARS_BACULUM, { 0.8f, -0.1f, -0.6f, BACULUM_DIRECTIO } },
+    { 0.17f, PARS_BACULUM, { 0.9f, -0.1f, 0.4f, BACULUM_DIRECTIO } },
+    { 0.22f, PARS_BACULUM, { 0.0f, 0.0f, 1.0f, BACULUM_DIRECTIO } },
+    { 0.28f, PARS_BACULUM, { -0.95f, 0.3f, 0.2f, BACULUM_DIRECTIO } },
+    { 0.38f, PARS_BACULUM, { -0.8f, 0.4f, -0.4f, BACULUM_DIRECTIO } },
+    { 0.5f, PARS_BACULUM, { -0.4f, -0.6f, 0.5f, BACULUM_DIRECTIO } },
+    FINIS
+};
+
+/* ambabus manibus desuper */
+hic_manens constans Nota NOTAE_ICTUS_TERTIUS[] = {
+    { 0.0f, PARS_PELVIS, { 0.0f, -0.06f, 0.0f, 0.0f } },
+    { 0.20f, PARS_PELVIS, { 0.0f, 0.05f, -0.06f, 0.0f } },
+    { 0.36f, PARS_PELVIS, { 0.0f, -0.26f, 0.16f, 0.0f } },
+    { 0.50f, PARS_PELVIS, { 0.0f, -0.26f, 0.16f, 0.0f } },
+    { 0.75f, PARS_PELVIS, { 0.0f, -0.02f, 0.0f, 0.0f } },
+    { 0.0f, PARS_VOLUTIO, { 0.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.20f, PARS_VOLUTIO, { -14.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.36f, PARS_VOLUTIO, { 26.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.50f, PARS_VOLUTIO, { 24.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.75f, PARS_VOLUTIO, { 0.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.20f, PARS_TRUNCUS, { -14.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.36f, PARS_TRUNCUS, { 20.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.50f, PARS_TRUNCUS, { 18.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.75f, PARS_TRUNCUS, { 0.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.20f, PARS_CAPUT, { 10.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.36f, PARS_CAPUT, { -26.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.75f, PARS_CAPUT, { 0.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.0f, PARS_MANUS_D, { -0.40f, 2.10f, 0.52f, 0.0f } },
+    { 0.20f, PARS_MANUS_D, { -0.22f, 3.12f, 0.10f, 0.0f } },
+    { 0.27f, PARS_MANUS_D, { -0.18f, 3.00f, 0.44f, 0.0f } },
+    { 0.36f, PARS_MANUS_D, { -0.14f, 1.94f, 0.66f, 0.0f } },
+    { 0.50f, PARS_MANUS_D, { -0.14f, 1.92f, 0.66f, 0.0f } },
+    { 0.75f, PARS_MANUS_D, { -0.62f, 1.76f, 0.32f, 0.0f } },
+    { 0.0f, PARS_MANUS_S, { 0.40f, 2.10f, 0.52f, 0.0f } },
+    { 0.20f, PARS_MANUS_S, { 0.14f, 3.06f, 0.02f, 0.0f } },
+    { 0.27f, PARS_MANUS_S, { 0.12f, 2.98f, 0.40f, 0.0f } },
+    { 0.36f, PARS_MANUS_S, { 0.10f, 1.98f, 0.60f, 0.0f } },
+    { 0.50f, PARS_MANUS_S, { 0.10f, 1.96f, 0.60f, 0.0f } },
+    { 0.75f, PARS_MANUS_S, { 0.54f, 1.70f, 0.18f, 0.0f } },
+    { 0.0f, PARS_PES_S, { 0.28f, 0.18f, 0.0f, 0.0f } },
+    { 0.20f, PARS_PES_S, { 0.29f, 0.34f, 0.18f, -12.0f } },
+    { 0.32f, PARS_PES_S, { 0.30f, 0.18f, 0.38f, 0.0f } },
+    { 0.50f, PARS_PES_S, { 0.30f, 0.18f, 0.38f, 0.0f } },
+    { 0.75f, PARS_PES_S, { 0.27f, 0.18f, 0.0f, 0.0f } },
+    { 0.0f, PARS_PES_D, { -0.29f, 0.18f, -0.10f, 0.0f } },
+    { 0.36f, PARS_PES_D, { -0.29f, 0.22f, -0.22f, 26.0f } },
+    { 0.75f, PARS_PES_D, { -0.27f, 0.18f, 0.06f, 0.0f } },
+    { 0.0f, PARS_BACULUM, { 0.1f, 0.5f, 0.8f, BACULUM_DIRECTIO } },
+    { 0.20f, PARS_BACULUM, { 0.0f, 0.35f, -1.0f, BACULUM_DIRECTIO } },
+    { 0.27f, PARS_BACULUM, { 0.0f, 1.0f, 0.2f, BACULUM_DIRECTIO } },
+    { 0.36f, PARS_BACULUM, { 0.0f, -0.42f, 1.0f, BACULUM_DIRECTIO } },
+    { 0.50f, PARS_BACULUM, { 0.0f, -0.42f, 1.0f, BACULUM_DIRECTIO } },
+    { 0.75f, PARS_BACULUM, { -0.1f, -0.9f, 0.3f, BACULUM_DIRECTIO } },
+    FINIS
+};
+
+/* genua contracta, baculum ambabus manibus deorsum */
+hic_manens constans Nota NOTAE_IMPRESSIO_PARAT[] = {
+    { 0.0f, PARS_VOLUTIO, { 0.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.16f, PARS_VOLUTIO, { -10.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.16f, PARS_CAPUT, { 18.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.0f, PARS_MANUS_D, { -0.70f, 2.30f, 0.40f, 0.0f } },
+    { 0.16f, PARS_MANUS_D, { -0.14f, 3.06f, 0.24f, 0.0f } },
+    { 0.0f, PARS_MANUS_S, { 0.70f, 2.30f, 0.40f, 0.0f } },
+    { 0.16f, PARS_MANUS_S, { 0.14f, 2.94f, 0.26f, 0.0f } },
+    { 0.0f, PARS_PES_S, { 0.28f, 0.40f, 0.0f, 20.0f } },
+    { 0.16f, PARS_PES_S, { 0.30f, 0.80f, 0.14f, 20.0f } },
+    { 0.0f, PARS_PES_D, { -0.28f, 0.40f, 0.0f, 20.0f } },
+    { 0.16f, PARS_PES_D, { -0.30f, 0.80f, 0.06f, 20.0f } },
+    { 0.0f, PARS_BACULUM, { 0.0f, 0.0f, 1.0f, BACULUM_DIRECTIO } },
+    { 0.16f, PARS_BACULUM, { 0.0f, -1.0f, 0.12f, BACULUM_DIRECTIO } },
+    { 0.0f, PARS_VENTUS, { 0.0f, -8.0f, 0.0f, 0.0f } },
+    FINIS
+};
+
+hic_manens constans Nota NOTAE_IMPRESSIO_CADIT[] = {
+    { 0.0f, PARS_VOLUTIO, { -4.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.0f, PARS_CAPUT, { 22.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.0f, PARS_MANUS_D, { -0.12f, 2.24f, 0.62f, 0.0f } },
+    { 0.0f, PARS_MANUS_S, { 0.12f, 2.40f, 0.60f, 0.0f } },
+    { 0.0f, PARS_PES_S, { 0.32f, 0.74f, -0.06f, 40.0f } },
+    { 0.0f, PARS_PES_D, { -0.32f, 0.68f, -0.12f, 44.0f } },
+    { 0.0f, PARS_BACULUM, { 0.0f, -1.0f, 0.08f, BACULUM_DIRECTIO } },
+    { 0.0f, PARS_VENTUS, { 0.0f, 40.0f, 0.0f, 0.0f } },
+    FINIS
+};
+
+hic_manens constans Nota NOTAE_IMPRESSIO_FERIT[] = {
+    { 0.0f, PARS_PELVIS, { 0.0f, -0.44f, -0.04f, 0.0f } },
+    { 0.20f, PARS_PELVIS, { 0.0f, -0.40f, -0.04f, 0.0f } },
+    { 0.45f, PARS_PELVIS, { 0.0f, -0.03f, 0.0f, 0.0f } },
+    { 0.0f, PARS_VOLUTIO, { 24.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.20f, PARS_VOLUTIO, { 20.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.45f, PARS_VOLUTIO, { 0.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.0f, PARS_CAPUT, { -4.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.0f, PARS_MANUS_D, { -0.12f, 2.02f, 0.62f, 0.0f } },
+    { 0.20f, PARS_MANUS_D, { -0.12f, 2.02f, 0.62f, 0.0f } },
+    { 0.45f, PARS_MANUS_D, { -0.62f, 1.74f, 0.28f, 0.0f } },
+    { 0.0f, PARS_MANUS_S, { 0.12f, 2.16f, 0.62f, 0.0f } },
+    { 0.20f, PARS_MANUS_S, { 0.12f, 2.16f, 0.62f, 0.0f } },
+    { 0.45f, PARS_MANUS_S, { 0.54f, 1.70f, 0.18f, 0.0f } },
+    { 0.0f, PARS_PES_S, { 0.42f, 0.18f, 0.06f, 0.0f } },
+    { 0.24f, PARS_PES_S, { 0.42f, 0.18f, 0.06f, 0.0f } },
+    { 0.45f, PARS_PES_S, { 0.28f, 0.18f, 0.0f, 0.0f } },
+    { 0.0f, PARS_PES_D, { -0.42f, 0.18f, -0.04f, 0.0f } },
+    { 0.24f, PARS_PES_D, { -0.42f, 0.18f, -0.04f, 0.0f } },
+    { 0.45f, PARS_PES_D, { -0.28f, 0.18f, 0.04f, 0.0f } },
+    { 0.0f, PARS_BACULUM, { 0.0f, -0.8f, 0.60f, BACULUM_DIRECTIO } },
+    { 0.20f, PARS_BACULUM, { 0.0f, -0.8f, 0.60f, BACULUM_DIRECTIO } },
+    { 0.45f, PARS_BACULUM, { -0.1f, -1.0f, 0.2f, BACULUM_DIRECTIO } },
+    FINIS
+};
+
+hic_manens constans Nota NOTAE_LAESUS[] = {
+    { 0.0f, PARS_PELVIS, { 0.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.08f, PARS_PELVIS, { 0.0f, -0.10f, -0.16f, 0.0f } },
+    { 0.32f, PARS_PELVIS, { 0.0f, -0.02f, 0.0f, 0.0f } },
+    { 0.0f, PARS_VOLUTIO, { 0.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.08f, PARS_VOLUTIO, { -18.0f, 12.0f, 0.0f, 0.0f } },
+    { 0.32f, PARS_VOLUTIO, { 0.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.08f, PARS_TRUNCUS, { 22.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.32f, PARS_TRUNCUS, { 2.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.08f, PARS_CAPUT, { -20.0f, -10.0f, 8.0f, 0.0f } },
+    { 0.32f, PARS_CAPUT, { 0.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.0f, PARS_MANUS_S, { 0.56f, 1.70f, 0.20f, 0.0f } },
+    { 0.08f, PARS_MANUS_S, { 0.86f, 2.16f, 0.40f, 0.0f } },
+    { 0.32f, PARS_MANUS_S, { 0.54f, 1.70f, 0.18f, 0.0f } },
+    { 0.0f, PARS_MANUS_D, { -0.62f, 1.74f, 0.26f, 0.0f } },
+    { 0.08f, PARS_MANUS_D, { -0.88f, 2.14f, 0.38f, 0.0f } },
+    { 0.32f, PARS_MANUS_D, { -0.62f, 1.74f, 0.26f, 0.0f } },
+    { 0.0f, PARS_PES_S, { 0.27f, 0.18f, 0.12f, 0.0f } },
+    { 0.0f, PARS_PES_D, { -0.28f, 0.18f, -0.02f, 0.0f } },
+    { 0.10f, PARS_PES_D, { -0.28f, 0.20f, -0.28f, 14.0f } },
+    { 0.32f, PARS_PES_D, { -0.27f, 0.18f, 0.0f, 0.0f } },
+    { 0.0f, PARS_BACULUM, { -0.2f, -0.9f, 0.3f, BACULUM_DIRECTIO } },
+    { 0.08f, PARS_BACULUM, { -0.7f, -0.2f, 0.7f, BACULUM_DIRECTIO } },
+    { 0.32f, PARS_BACULUM, { -0.1f, -1.0f, 0.2f, BACULUM_DIRECTIO } },
+    FINIS
+};
+
+/* in latus dextrum, ne sarcina humum penetret: in genua, deinde prona
+ * paene iacet */
+hic_manens constans Nota NOTAE_IACET[] = {
+    { 0.0f, PARS_PELVIS, { 0.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.28f, PARS_PELVIS, { 0.0f, -0.52f, 0.0f, 0.0f } },
+    { 0.58f, PARS_PELVIS, { 0.0f, -0.84f, 0.10f, 0.0f } },
+    { 0.68f, PARS_PELVIS, { 0.0f, -0.80f, 0.10f, 0.0f } },
+    { 0.80f, PARS_PELVIS, { 0.0f, -0.84f, 0.10f, 0.0f } },
+    { 0.0f, PARS_VOLUTIO, { -8.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.28f, PARS_VOLUTIO, { 16.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.58f, PARS_VOLUTIO, { 84.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.80f, PARS_VOLUTIO, { 82.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.28f, PARS_CAPUT, { 24.0f, 0.0f, 10.0f, 0.0f } },
+    { 0.58f, PARS_CAPUT, { -10.0f, 40.0f, 0.0f, 0.0f } },
+    { 0.80f, PARS_CAPUT, { -8.0f, 46.0f, 0.0f, 0.0f } },
+    { 0.0f, PARS_MANUS_S, { 0.70f, 1.90f, 0.30f, 0.0f } },
+    { 0.28f, PARS_MANUS_S, { 0.52f, 1.90f, 0.56f, 0.0f } },
+    { 0.58f, PARS_MANUS_S, { 0.84f, 2.86f, 0.22f, 0.0f } },
+    { 0.0f, PARS_MANUS_D, { -0.70f, 1.90f, 0.30f, 0.0f } },
+    { 0.28f, PARS_MANUS_D, { -0.52f, 1.90f, 0.56f, 0.0f } },
+    { 0.58f, PARS_MANUS_D, { -0.90f, 2.60f, 0.24f, 0.0f } },
+    { 0.0f, PARS_PES_S, { 0.27f, 0.18f, 0.0f, 0.0f } },
+    { 0.28f, PARS_PES_S, { 0.27f, 0.20f, -0.44f, 60.0f } },
+    { 0.58f, PARS_PES_S, { 0.30f, 0.18f, -0.90f, 84.0f } },
+    { 0.0f, PARS_PES_D, { -0.27f, 0.18f, 0.0f, 0.0f } },
+    { 0.28f, PARS_PES_D, { -0.27f, 0.20f, -0.44f, 60.0f } },
+    { 0.58f, PARS_PES_D, { -0.34f, 0.18f, -0.84f, 84.0f } },
+    FINIS
+};
+
+hic_manens constans Nota NOTAE_SURGIT[] = {
+    { 0.0f, PARS_PELVIS, { 0.0f, -0.84f, 0.10f, 0.0f } },
+    { 0.30f, PARS_PELVIS, { 0.0f, -0.58f, -0.02f, 0.0f } },
+    { 0.52f, PARS_PELVIS, { 0.0f, -0.36f, 0.0f, 0.0f } },
+    { 0.80f, PARS_PELVIS, { -0.02f, -0.015f, 0.0f, 0.0f } },
+    { 0.0f, PARS_VOLUTIO, { 82.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.30f, PARS_VOLUTIO, { 40.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.52f, PARS_VOLUTIO, { 26.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.80f, PARS_VOLUTIO, { 0.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.0f, PARS_CAPUT, { -8.0f, 46.0f, 0.0f, 0.0f } },
+    { 0.30f, PARS_CAPUT, { -24.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.80f, PARS_CAPUT, { 0.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.0f, PARS_MANUS_S, { 0.84f, 2.86f, 0.22f, 0.0f } },
+    { 0.26f, PARS_MANUS_S, { 0.50f, 2.10f, 0.66f, 0.0f } },
+    { 0.80f, PARS_MANUS_S, { 0.52f, 1.70f, 0.20f, -10.0f } },
+    { 0.0f, PARS_MANUS_D, { -0.90f, 2.60f, 0.24f, 0.0f } },
+    { 0.26f, PARS_MANUS_D, { -0.50f, 2.10f, 0.66f, 0.0f } },
+    { 0.80f, PARS_MANUS_D, { -0.58f, 1.70f, 0.20f, -8.0f } },
+    { 0.0f, PARS_PES_S, { 0.30f, 0.18f, -0.90f, 84.0f } },
+    { 0.30f, PARS_PES_S, { 0.27f, 0.30f, 0.06f, 10.0f } },
+    { 0.44f, PARS_PES_S, { 0.27f, 0.18f, 0.22f, 0.0f } },
+    { 0.80f, PARS_PES_S, { 0.27f, 0.18f, 0.0f, 0.0f } },
+    { 0.0f, PARS_PES_D, { -0.34f, 0.18f, -0.84f, 84.0f } },
+    { 0.36f, PARS_PES_D, { -0.28f, 0.20f, -0.46f, 56.0f } },
+    { 0.66f, PARS_PES_D, { -0.27f, 0.26f, -0.10f, 10.0f } },
+    { 0.80f, PARS_PES_D, { -0.27f, 0.18f, 0.04f, 0.0f } },
+    FINIS
+};
+
+
+/* ==================================================
+ * Leges gressus
+ * ================================================== */
+
+interior vacuum
+_dare (
+    Habitus* h,
+        i32  pars,
+        f32  x,
+        f32  y,
+        f32  z,
+        f32  w)
+{
+    h->v[pars][ZEPHYRUM]  = x;
+    h->v[pars][I]         = y;
+    h->v[pars][II]        = z;
+    h->v[pars][III]       = w;
+}
+
+interior f32
+_cos (
+    f32 pars)
+{
+    redde (f32)cos((f64)(pars * 2.0f * STEREOMETRIA_PI));
+}
+
+interior f32
+_sin (
+    f32 pars)
+{
+    redde (f32)sin((f64)(pars * 2.0f * STEREOMETRIA_PI));
+}
+
+interior f32
+_lenis (
+    f32 u)
+{
+    redde u * u * (3.0f - 2.0f * u);
+}
+
+/* @phasis: 0 = pes terram tangit; ante @status stat */
+interior vacuum
+_pedem_movere (
+    Habitus* h,
+        i32  pars,
+        f32  phasis,
+        f32  status,
+        f32  passus,
+        f32  altum,
+        f32  x)
+{
+    f32 u;
+
+    phasis -= (f32)floor((f64)phasis);
+    si (phasis < status)
+    {
+        /* calx, planta, digiti: talus ultimo surgit */
+        u = phasis / status;
+        _dare(h, pars, x, 0.18f + (u > 0.65f ? (u - 0.65f) * 0.22f
+            : 0.0f), passus * (1.0f - 2.0f * u), u < 0.18f ? -14.0f
+                + u * 14.0f / 0.18f : u > 0.65f ? (u - 0.65f) * 80.0f
+                    : 0.0f);
+        redde;
+    }
+    u = (phasis - status) / (1.0f - status);
+    _dare(h, pars, x * (1.0f - 0.12f * _sin(u * 0.5f)), 0.18f + 0.077f
+        * (1.0f - u) + altum * _sin((f32)pow((f64)u, 0.8) * 0.5f),
+        passus * (2.0f * _lenis(u) - 1.0f), 28.0f + 26.0f * _sin(u
+            * 0.5f) - 42.0f * u);
+}
+
+interior vacuum
+_gressus (
+        f32  phasis,
+    Habitus* h)
+{
+    f32 c = _cos(phasis);
+    f32 baculum = phasis;
+    f32 u;
+
+    _dare(h, PARS_PELVIS, 0.035f * _sin(phasis - 0.02f), -0.075f
+        + 0.030f * (1.0f - _cos(2.0f * phasis)), 0.0f, 0.0f);
+    _dare(h, PARS_VOLUTIO, 4.0f, -7.0f * c, 2.0f * _sin(phasis), 0.0f);
+    _dare(h, PARS_TRUNCUS, 2.0f, 13.0f * c, -2.0f * _sin(phasis), 0.0f);
+    _dare(h, PARS_CAPUT, -5.0f + 1.5f * _cos(2.0f * phasis), -6.0f * c,
+        1.0f * _sin(phasis), 0.0f);
+    _pedem_movere(h, PARS_PES_S, phasis, 0.56f, 0.40f, 0.17f, 0.20f);
+    _pedem_movere(h, PARS_PES_D, phasis + 0.5f, 0.56f, 0.40f, 0.17f,
+        -0.20f);
+    _dare(h, PARS_MANUS_S, 0.60f, 1.68f + 0.05f * c * c, 0.10f - 0.36f
+        * c, -8.0f - 8.0f * c);
+    _dare(h, PARS_MANUS_D, -0.64f, 1.74f + 0.05f * c, 0.30f + 0.17f * c,
+        16.0f);
+    /* baculum cum pede sinistro ponitur */
+    u = baculum < 0.56f ? 0.62f - 0.80f * baculum / 0.56f : -0.18f
+        + 0.80f * _lenis((baculum - 0.56f) / 0.44f);
+    _dare(h, PARS_BACULUM, -0.72f, baculum < 0.56f ? 0.0f : 0.20f
+        * _sin((baculum - 0.56f) / 0.88f), u, BACULUM_FIXUM);
+    _dare(h, PARS_VENTUS, 0.0f, 0.0f, -5.0f, 0.0f);
+}
+
+interior vacuum
+_cursus (
+        f32  phasis,
+    Habitus* h)
+{
+    f32 c = _cos(phasis - 0.02f);
+
+    _dare(h, PARS_PELVIS, 0.02f * _sin(phasis), -0.085f + 0.075f
+        * _cos(2.0f * (phasis - 0.43f)), 0.0f, 0.0f);
+    _dare(h, PARS_VOLUTIO, 15.0f, -10.0f * c, 2.0f * _sin(phasis),
+        0.0f);
+    _dare(h, PARS_TRUNCUS, 4.0f + 2.0f * _cos(2.0f * phasis), 19.0f * c,
+        -2.0f * _sin(phasis), 0.0f);
+    _dare(h, PARS_CAPUT, -16.0f, -9.0f * c, 0.0f, 0.0f);
+    _pedem_movere(h, PARS_PES_S, phasis, 0.36f, 0.50f, 0.42f, 0.16f);
+    _pedem_movere(h, PARS_PES_D, phasis + 0.5f, 0.36f, 0.50f, 0.42f,
+        -0.16f);
+    _dare(h, PARS_MANUS_S, 0.56f, 1.88f - 0.12f * c, 0.16f - 0.44f * c,
+        0.0f);
+    _dare(h, PARS_MANUS_D, -0.58f, 1.86f + 0.08f * c, 0.16f + 0.34f * c,
+        0.0f);
+    _dare(h, PARS_BACULUM, -0.20f, -0.42f - 0.10f * c, -0.9f,
+        BACULUM_DIRECTIO);
+    _dare(h, PARS_VENTUS, 0.0f, 2.0f, -20.0f, 0.0f);
+}
+
+
+/* ==================================================
+ * Cycli
+ * ================================================== */
+
+hic_manens constans Cursus CYCLI[] = {
+    { "idle", 3.2f, VERUM, FALSUM, FALSUM, -1.0f, NOTAE_QUIES, NIHIL },
+    { "walk", 0.64f, VERUM, FALSUM, FALSUM, -1.0f, NIHIL, _gressus },
+    { "run", 0.50f, VERUM, FALSUM, FALSUM, -1.0f, NIHIL, _cursus },
+    { "jump_takeoff", 0.42f, FALSUM, FALSUM, FALSUM, -1.0f,
+        NOTAE_ASCENSUS, NIHIL },
+    { "fall", 0.80f, VERUM, FALSUM, FALSUM, -1.0f, NOTAE_CASUS, NIHIL },
+    { "jump_land", 0.50f, FALSUM, FALSUM, FALSUM, -1.0f,
+        NOTAE_DESCENSUS, NIHIL },
+    { "somersault", 0.75f, FALSUM, VERUM, FALSUM, -1.0f, NOTAE_VOLUTIO,
+        NIHIL },
+    { "tread_water", 1.20f, VERUM, VERUM, FALSUM, -1.0f, NOTAE_FLUITAT,
+        NIHIL },
+    { "breaststroke", 1.20f, VERUM, VERUM, FALSUM, -1.0f, NOTAE_NATAT,
+        NIHIL },
+    { "air_dash", 0.50f, FALSUM, FALSUM, FALSUM, -1.0f, NOTAE_FUGA,
+        NIHIL },
+    { "wall_hang", 2.40f, VERUM, FALSUM, FALSUM, -1.0f, NOTAE_PENDET,
+        NIHIL },
+    { "wall_grab", 0.50f, FALSUM, FALSUM, FALSUM, -1.0f,
+        NOTAE_PREHENDIT, NIHIL },
+    { "climb", 1.00f, VERUM, FALSUM, FALSUM, -1.0f, NOTAE_SCANDIT,
+        NIHIL },
+    { "wall_shuffle_left", 0.90f, VERUM, FALSUM, FALSUM, -1.0f,
+        NOTAE_REPIT, NIHIL },
+    { "wall_shuffle_right", 0.90f, VERUM, FALSUM, VERUM, -1.0f,
+        NOTAE_REPIT, NIHIL },
+    { "wall_lunge_up", 0.67f, FALSUM, FALSUM, FALSUM, -1.0f,
+        NOTAE_PROSILIT, NIHIL },
+    { "ledge_climb", 1.30f, FALSUM, FALSUM, FALSUM, -1.0f,
+        NOTAE_EMERGIT, NIHIL },
+    { "attack_1", 0.50f, FALSUM, FALSUM, FALSUM, 0.22f,
+        NOTAE_ICTUS_PRIMUS, NIHIL },
+    { "attack_2", 0.50f, FALSUM, FALSUM, FALSUM, 0.22f,
+        NOTAE_ICTUS_ALTER, NIHIL },
+    { "attack_3", 0.75f, FALSUM, FALSUM, FALSUM, 0.36f,
+        NOTAE_ICTUS_TERTIUS, NIHIL },
+    { "stomp_windup", 0.16f, FALSUM, FALSUM, FALSUM, -1.0f,
+        NOTAE_IMPRESSIO_PARAT, NIHIL },
+    { "stomp_drop", 0.12f, VERUM, FALSUM, FALSUM, -1.0f,
+        NOTAE_IMPRESSIO_CADIT, NIHIL },
+    { "stomp_hit", 0.45f, FALSUM, FALSUM, FALSUM, 0.0f,
+        NOTAE_IMPRESSIO_FERIT, NIHIL },
+    { "hurt", 0.32f, FALSUM, FALSUM, FALSUM, -1.0f, NOTAE_LAESUS,
+        NIHIL },
+    { "down", 0.80f, FALSUM, FALSUM, FALSUM, -1.0f, NOTAE_IACET,
+        NIHIL },
+    { "get_up", 0.80f, FALSUM, FALSUM, FALSUM, -1.0f, NOTAE_SURGIT,
+        NIHIL }
+};
+
+#define CYCLORUM  ((i32)(magnitudo(CYCLI) / magnitudo(CYCLI[0])))
+
+/* valor partis ad tempus: curva cubica per notas, tangentes ex vicinis */
+interior vacuum
+_notas_legere (
+    constans Cursus* c,
+                i32  pars,
+                f32  t,
+                f32* v)
+{
+    constans Nota* n[IV];
+              f32  tempora[IV];
+              f32  h;
+              f32  u;
+              i32  primus  = CLAVES;
+              i32  ultimus = CLAVES;
+              i32  ante    = CLAVES;
+              i32  post    = CLAVES;
+              i32  k;
+              i32  j;
+
+    per (k = ZEPHYRUM; c->notae[k].tempus >= 0.0f; k++)
+    {
+        si (c->notae[k].pars != pars)
+        {
+            perge;
+        }
+        si (primus == CLAVES)
+        {
+            primus = k;
+        }
+        ultimus = k;
+        si (c->notae[k].tempus <= t)
+        {
+            ante = k;
+        }
+        alioquin si (post == CLAVES)
+        {
+            post = k;
+        }
+    }
+    si (primus == CLAVES)
+    {
+        memcpy(v, QUIES[pars], magnitudo(f32) * IV);
+        redde;
+    }
+    si (   primus == ultimus
+        || (!c->circulus && (ante == CLAVES || post == CLAVES)))
+    {
+        memcpy(v, c->notae[ante == CLAVES ? primus : ante].v,
+            magnitudo(f32) * IV);
+        redde;
+    }
+    /* circuitus: ultima ante primam, primam post ultimam */
+    tempora[I]   = ante == CLAVES ? -c->duratio : 0.0f;
+    ante         = ante == CLAVES ? ultimus : ante;
+    tempora[I]   += c->notae[ante].tempus;
+    tempora[II]  = post == CLAVES ? c->duratio : 0.0f;
+    post         = post == CLAVES ? primus : post;
+    tempora[II]  += c->notae[post].tempus;
+    n[I]         = &c->notae[ante];
+    n[II]        = &c->notae[post];
+    /* vicini ulteriores: notae partis eiusdem contiguae sunt */
+    si (ante > primus)
+    {
+        n[ZEPHYRUM]        = n[I] - I;
+        tempora[ZEPHYRUM]  = tempora[I] - (n[I]->tempus
+            - n[ZEPHYRUM]->tempus);
+    }
+    alioquin
+    {
+        n[ZEPHYRUM]        = c->circulus ? &c->notae[ultimus] : n[I];
+        tempora[ZEPHYRUM]  = c->circulus ? tempora[I] - n[I]->tempus
+            - c->duratio + n[ZEPHYRUM]->tempus : tempora[I];
+    }
+    si (post < ultimus)
+    {
+        n[III]        = n[II] + I;
+        tempora[III]  = tempora[II] + (n[III]->tempus - n[II]->tempus);
+    }
+    alioquin
+    {
+        n[III]        = c->circulus ? &c->notae[primus] : n[II];
+        tempora[III]  = c->circulus ? tempora[II] - n[II]->tempus
+            + c->duratio + n[III]->tempus : tempora[II];
+    }
+    h  = tempora[II] - tempora[I];
+    u  = h > 0.0f ? (t - tempora[I]) / h : 0.0f;
+    per (j = ZEPHYRUM; j < IV; j++)
+    {
+        f32 a  = n[I]->v[j];
+        f32 b  = n[II]->v[j];
+        f32 ma = 0.0f;
+        f32 mb = 0.0f;
+
+        /* extremum aut finis: tangens nulla, ne curva ultra currat */
+        si (   (b - a) * (a - n[ZEPHYRUM]->v[j]) > 0.0f && tempora[II]
+            > tempora[ZEPHYRUM])
+        {
+            ma = (b - n[ZEPHYRUM]->v[j]) / (tempora[II]
+                - tempora[ZEPHYRUM]) * h;
+        }
+        si (   (b - a) * (n[III]->v[j] - b) > 0.0f && tempora[III]
+            > tempora[I])
+        {
+            mb = (n[III]->v[j] - a) / (tempora[III] - tempora[I]) * h;
+        }
+        v[j] = a * (1.0f + 2.0f * u) * (1.0f - u) * (1.0f - u) + b * u
+            * u * (3.0f - 2.0f * u) + ma * u * (1.0f - u) * (1.0f - u)
+                - mb * u * u * (1.0f - u);
+    }
+}
+
+interior vacuum
+_speculari (
+    Habitus* h)
+{
+    f32 alter[IV];
+    i32 k;
+
+    memcpy(alter, h->v[PARS_MANUS_S], magnitudo(alter));
+    memcpy(h->v[PARS_MANUS_S], h->v[PARS_MANUS_D], magnitudo(alter));
+    memcpy(h->v[PARS_MANUS_D], alter, magnitudo(alter));
+    memcpy(alter, h->v[PARS_PES_S], magnitudo(alter));
+    memcpy(h->v[PARS_PES_S], h->v[PARS_PES_D], magnitudo(alter));
+    memcpy(h->v[PARS_PES_D], alter, magnitudo(alter));
+    per (k = ZEPHYRUM; k < PARTES; k++)
+    {
+        si (   k == (i32)PARS_VOLUTIO || k == (i32)PARS_TRUNCUS
+            || k == (i32)PARS_CAPUT)
+        {
+            h->v[k][I]   = -h->v[k][I];
+            h->v[k][II]  = -h->v[k][II];
+        }
+        alioquin
+        {
+            h->v[k][ZEPHYRUM] = -h->v[k][ZEPHYRUM];
+        }
+    }
+}
+
+
+/* ==================================================
+ * Ossa
+ * ================================================== */
+
+interior StereometriaVector
+_v (
+    constans f32* v)
+{
+    redde stereometria_vector(v[ZEPHYRUM], v[I], v[II]);
+}
+
+/* gradus: y, deinde x, deinde z in axibus propriis */
+interior StereometriaQuaternio
+_gyrus (
+    constans f32* g)
+{
+    redde stereometria_quaternio_multiplicare(
+        stereometria_quaternio_ex_axe(stereometria_vector(0.0f, 1.0f,
+            0.0f), g[I] * GRADUS),
+        stereometria_quaternio_multiplicare(
+            stereometria_quaternio_ex_axe(stereometria_vector(1.0f,
+                0.0f, 0.0f), g[ZEPHYRUM] * GRADUS),
+            stereometria_quaternio_ex_axe(stereometria_vector(0.0f,
+                0.0f, 1.0f), g[II] * GRADUS)));
+}
+
+/* sedes liberi si os eius contra parentem quiescit */
+interior Sedes
+_ex_parente (
+    constans Sedes* sedes,
+               i32  articulus)
+{
+    constans Sedes* p = &sedes[heros_articuli_parens(articulus)];
+             Sedes  s;
+
+    s.rotatio  = p->rotatio;
+    s.locus    = stereometria_addere(p->locus,
+        stereometria_quaternio_vertere(p->rotatio,
+            stereometria_subtrahere(heros_articuli_locus(articulus),
+                heros_articuli_locus((i32)heros_articuli_parens(
+                    articulus)))));
+    redde s;
+}
+
+interior StereometriaQuaternio
+_rotatio_ossis (
+    StereometriaVector ab,
+    StereometriaVector ad,
+    StereometriaVector frons)
+{
+       StereometriaVector t;
+       StereometriaVector s;
+    StereometriaQuaternio q;
+
+    stereometria_in_trs(membrum_os_locare(ab, ad, frons), &t, &q, &s);
+    redde q;
+}
+
+/* membrum: @primus os superius, @medius inferius, @finis carpus aut
+ * talus */
+interior vacuum
+_membrum_ponere (
+                 Sedes* sedes,
+                   i32  primus,
+                   i32  medius,
+                   i32  finis,
+    StereometriaVector  meta,
+    StereometriaVector  polus,
+                   f32  signum)
+{
+    StereometriaVector frons;
+         MembrumFlexum m;
+                   f32 a = heros_articuli_locus(primus).y
+                       - heros_articuli_locus(medius).y;
+                   f32 b = heros_articuli_locus(medius).y
+                       - heros_articuli_locus(finis).y;
+
+    sedes[primus] = _ex_parente(sedes, primus);
+    m = membrum_flectere(sedes[primus].locus, meta, a, b, polus);
+    frons                  = stereometria_scalare(polus, signum);
+    sedes[primus].rotatio  = _rotatio_ossis(m.radix, m.medium, frons);
+    sedes[medius].locus    = m.medium;
+    sedes[medius].rotatio  = _rotatio_ossis(m.medium, m.finis, frons);
+    sedes[finis].locus     = m.finis;
+    sedes[finis].rotatio   = sedes[medius].rotatio;
+}
+
+interior vacuum
+_corpus_ponere (
+    constans Cursus* c,
+           Officina* o,
+                i32  clavis)
+{
+               constans Habitus* h     = &o->habitus[clavis];
+                          Sedes* s     = o->sedes[clavis];
+             StereometriaVector  coxae = stereometria_vector(0.0f,
+                 COXARUM_Y, 0.0f);
+          StereometriaQuaternio  q     = _gyrus(h->v[PARS_VOLUTIO]);
+    constans f32* b = h->v[PARS_BACULUM];
+    i32 k;
+
+    s[HEROIS_RADIX].rotatio  = q;
+    s[HEROIS_RADIX].locus    = stereometria_addere(_v(
+        h->v[PARS_PELVIS]), stereometria_subtrahere(coxae,
+            stereometria_quaternio_vertere(q, coxae)));
+    per (k = I; k < (i32)HEROIS_CRUS_SINISTRUM; k++)
+    {
+        si (   k >= (i32)HEROIS_BRACCHIUM_SINISTRUM
+            && k <= (i32)HEROIS_ANTEBRACCHIUM_DEXTRUM)
+        {
+            perge;
+        }
+        s[k] = _ex_parente(s, k);
+        si (k == (i32)HEROIS_CORPUS)
+        {
+            s[k].rotatio = stereometria_quaternio_multiplicare(q,
+                _gyrus(h->v[PARS_TRUNCUS]));
+        }
+        si (k == (i32)HEROIS_CAPUT)
+        {
+            s[k].rotatio = stereometria_quaternio_multiplicare(
+                s[k].rotatio, _gyrus(h->v[PARS_CAPUT]));
+        }
+    }
+    per (k = ZEPHYRUM; k < II; k++)
+    {
+        constans f32* m     = h->v[PARS_MANUS_S + k];
+        constans f32* p     = h->v[PARS_PES_S + k];
+                 f32  signum = k ? -1.0f : 1.0f;
+                 i32  manus = (i32)HEROIS_MANUS_SINISTRA + k;
+                 i32  pes   = (i32)HEROIS_PES_SINISTER + k;
+          StereometriaVector meta;
+          StereometriaVector polus;
+        constans Sedes* corpus = &s[HEROIS_CORPUS];
+        f32 gyrus[III];
+
+        /* cubitus retro et deorsum; manu elata extra et deorsum */
+        f32 elata = (m[I] - 2.1f) / 0.8f;
+
+        elata  = elata < 0.0f ? 0.0f : elata > 1.0f ? 1.0f : elata;
+        meta   = stereometria_addere(corpus->locus,
+            stereometria_quaternio_vertere(corpus->rotatio,
+                stereometria_subtrahere(_v(m), heros_articuli_locus(
+                    HEROIS_CORPUS))));
+        polus = stereometria_quaternio_vertere(corpus->rotatio,
+            stereometria_vector(signum * (0.35f + 0.60f * elata), -0.30f
+                - 0.40f * elata, -1.0f + 0.85f * elata));
+        _membrum_ponere(s, (i32)HEROIS_BRACCHIUM_SINISTRUM + II * k,
+            (i32)HEROIS_ANTEBRACCHIUM_SINISTRUM + II * k, manus, meta,
+            polus, -1.0f);
+        gyrus[ZEPHYRUM]  = m[III];
+        gyrus[I]         = 0.0f;
+        gyrus[II]        = 0.0f;
+        s[manus].rotatio = stereometria_quaternio_multiplicare(
+            s[manus].rotatio, _gyrus(gyrus));
+
+        meta = _v(p);
+        si (c->pedes_corporis)
+        {
+            meta = stereometria_addere(s[HEROIS_RADIX].locus,
+                stereometria_quaternio_vertere(q, meta));
+        }
+        polus = stereometria_quaternio_vertere(q, stereometria_vector(
+            signum * 0.12f, 0.15f, 1.0f));
+        _membrum_ponere(s, (i32)HEROIS_CRUS_SINISTRUM + k,
+            (i32)HEROIS_TIBIA_SINISTRA + k, pes, meta, polus, 1.0f);
+        gyrus[ZEPHYRUM]  = p[III];
+        gyrus[I]         = signum * 7.0f + (c->pedes_corporis ? 0.0f
+            : h->v[PARS_VOLUTIO][I] * 0.35f);
+        s[pes].rotatio   = c->pedes_corporis
+            ? stereometria_quaternio_multiplicare(q, _gyrus(gyrus))
+            : _gyrus(gyrus);
+    }
+    s[HEROIS_STOLA_ANTERIOR]   = _ex_parente(s, HEROIS_STOLA_ANTERIOR);
+    s[HEROIS_STOLA_POSTERIOR]  = _ex_parente(s, HEROIS_STOLA_POSTERIOR);
+    s[HEROIS_MANDIBULA]        = _ex_parente(s, HEROIS_MANDIBULA);
+    s[HEROIS_BACULUM]          = _ex_parente(s, HEROIS_BACULUM);
+    si (b[III] > 0.5f)
+    {
+        StereometriaVector ad = b[III] > 1.5f ? _v(b)
+            : stereometria_addere(s[HEROIS_BACULUM].locus, _v(b));
+
+        s[HEROIS_BACULUM].rotatio = _rotatio_ossis(
+            s[HEROIS_BACULUM].locus, ad, stereometria_vector(0.3f, 0.4f,
+                1.0f));
+    }
+}
+
+
+/* ==================================================
+ * Pendula
+ * ================================================== */
+
+nomen structura {
+                   i32 articulus;
+    StereometriaVector brachium;    /* a cardine ad pondus, quies */
+                   f32 rigor;       /* elastrum, per secundam^2 */
+                   f32 mora;        /* per secundam */
+                   f32 gravitas;    /* 0 corpus sequitur, 1 semper
+                                     * deorsum pendet */
+                   f32 ventus;
+                   f32 limes;       /* gradus */
+} Pendulum;
+
+/* parentes ante liberos */
+hic_manens constans Pendulum PENDULA[] = {
+    { HEROIS_CAUDA, { 0.0f, -0.50f, -0.27f }, 90.0f, 9.0f, 0.35f, 1.0f,
+        70.0f },
+    { HEROIS_CAUDA_APEX, { 0.0f, -0.53f, 0.05f }, 70.0f, 7.0f, 0.10f,
+        1.0f, 50.0f },
+    { HEROIS_SARCINA, { 0.0f, -0.60f, -0.36f }, 420.0f, 16.0f, 0.03f,
+        0.10f, 7.0f },
+    { HEROIS_SACCUS, { 0.04f, -0.55f, 0.04f }, 60.0f, 4.0f, 0.75f, 0.35f,
+        50.0f },
+    { HEROIS_LACINIA_SINISTRA, { 0.40f, -0.50f, 0.0f }, 120.0f, 11.0f,
+        0.15f, 0.45f, 32.0f },
+    { HEROIS_LACINIA_DEXTRA, { -0.40f, -0.50f, 0.0f }, 120.0f, 11.0f,
+        0.15f, 0.45f, 32.0f },
+    { HEROIS_FOCALE, { 0.0f, -0.45f, 0.02f }, 110.0f, 8.0f, 0.55f, 0.55f,
+        60.0f },
+    { HEROIS_AURIS_SINISTRA, { 0.12f, 0.46f, 0.0f }, 500.0f, 20.0f,
+        0.0f, 0.45f, 22.0f },
+    { HEROIS_AURIS_DEXTRA, { -0.12f, 0.46f, 0.0f }, 500.0f, 20.0f,
+        0.0f, 0.45f, 22.0f },
+    { HEROIS_PILLEUS, { 0.0f, 0.35f, 0.0f }, 900.0f, 26.0f, 0.0f, 0.10f,
+        5.0f }
+};
+
+/* rotatio brevissima ab @a ad @b (normales), non ultra @limitem */
+interior StereometriaQuaternio
+_arcus (
+    StereometriaVector a,
+    StereometriaVector b,
+                   f32 limes)
+{
+    StereometriaVector axis     = stereometria_crux(a, b);
+                   f32 angulus  = (f32)atan2((f64)stereometria_longitudo(
+                       axis), (f64)stereometria_productum(a, b));
+
+    limes *= GRADUS;
+    redde stereometria_quaternio_ex_axe(axis, angulus > limes ? limes
+        : angulus);
+}
+
+interior vacuum
+_pendulum_agere (
+      constans Cursus* c,
+             Officina* o,
+    constans Pendulum* p)
+{
+    StereometriaVector metae[CLAVES];
+    StereometriaVector locus;
+    StereometriaVector velocitas = stereometria_vector(0.0f, 0.0f, 0.0f);
+                   f32 longitudo = stereometria_longitudo(p->brachium);
+                   f32 dt = c->duratio / (f32)((o->clavium - I)
+                       * MINUTIAE);
+                   i32 circuitus  = c->circulus ? (i32)(4.0f / c->duratio)
+                       + II : II;
+                   i32 r;
+                   i32 k;
+                   i32 j;
+                   b32 lacinia = p->articulus
+                       == (i32)HEROIS_LACINIA_SINISTRA
+                       || p->articulus == (i32)HEROIS_LACINIA_DEXTRA;
+
+    per (k = ZEPHYRUM; k < o->clavium; k++)
+    {
+                     Sedes  s = _ex_parente(o->sedes[k], p->articulus);
+        StereometriaVector  d;
+
+        si (lacinia)
+        {
+            /* femur elatum pannum secum tollit */
+            constans Sedes* femur = &o->sedes[k][
+                HEROIS_CRUS_SINISTRUM + (p->articulus
+                    == (i32)HEROIS_LACINIA_DEXTRA ? I : ZEPHYRUM)];
+
+            s.rotatio = stereometria_quaternio_slerp(s.rotatio,
+                femur->rotatio, 0.30f);
+        }
+        d = stereometria_miscere(stereometria_quaternio_vertere(
+            s.rotatio, p->brachium), p->brachium, p->gravitas);
+        o->sedes[k][p->articulus] = s;
+        metae[k] = stereometria_addere(s.locus, stereometria_scalare(
+            stereometria_normalizare(d), longitudo));
+    }
+    locus = metae[ZEPHYRUM];
+    per (r = ZEPHYRUM; r < circuitus; r++)
+    {
+        per (k = ZEPHYRUM; k < o->clavium; k++)
+        {
+            Sedes* s = &o->sedes[k][p->articulus];
+
+            si (r + I == circuitus)
+            {
+                StereometriaVector a = stereometria_normalizare(
+                    stereometria_quaternio_vertere(s->rotatio,
+                        p->brachium));
+                StereometriaVector b = stereometria_normalizare(
+                    stereometria_subtrahere(locus, s->locus));
+
+                s->rotatio = stereometria_quaternio_multiplicare(
+                    _arcus(a, b, p->limes), s->rotatio);
+            }
+            si (k + I == o->clavium)
+            {
+                frange;
+            }
+            per (j = ZEPHYRUM; j < MINUTIAE; j++)
+            {
+                f32 u = (f32)(j + I) / (f32)MINUTIAE;
+                /* actus semel currens: prius in prima clave quiescit */
+                StereometriaVector meta = !c->circulus && r == ZEPHYRUM
+                    ? metae[ZEPHYRUM] : stereometria_miscere(metae[k],
+                        metae[k + I], u);
+                StereometriaVector vis = stereometria_scalare(
+                    stereometria_subtrahere(meta, locus), p->rigor);
+
+                vis = stereometria_addere(vis, stereometria_scalare(
+                    _v(o->habitus[k].v[PARS_VENTUS]), p->ventus));
+                vis = stereometria_subtrahere(vis,
+                    stereometria_scalare(velocitas, p->mora));
+                velocitas = stereometria_addere(velocitas,
+                    stereometria_scalare(vis, dt));
+                locus = stereometria_addere(locus,
+                    stereometria_scalare(velocitas, dt));
+            }
+        }
+    }
+}
+
+
+/* ==================================================
+ * Coctio
+ * ================================================== */
+
+interior b32
+_canalem_scribere (
+            StatuaCyclus* cyclus,
+       constans Officina* o,
+                     f32* tempora,
+                     i32  articulus,
+        StatuaProprietas  proprietas,
+                     f32  scala,
+                 Piscina* piscina)
+{
+    i32 n = proprietas == STATUA_ROTATIO ? IV : III;
+    s32 parens = heros_articuli_parens(articulus);
+    StatuaCanalis* canalis = &cyclus->canales[cyclus->canalium];
+    i32 k;
+
+    canalis->nodus       = (s32)articulus;
+    canalis->proprietas  = proprietas;
+    canalis->gradatim    = FALSUM;
+    canalis->clavium     = o->clavium;
+    canalis->tempora     = tempora;
+    canalis->valores = (f32*)piscina_allocare_ordinatum(piscina,
+        (memoriae_index)(o->clavium * n) * magnitudo(f32), IV);
+    si (!canalis->valores)
+    {
+        redde FALSUM;
+    }
+    per (k = ZEPHYRUM; k < o->clavium; k++)
+    {
+           constans Sedes* s = &o->sedes[k][articulus];
+                      f32* v = canalis->valores + k * n;
+        StereometriaVector t = s->locus;
+
+        si (proprietas == STATUA_ROTATIO)
+        {
+            StereometriaQuaternio q = s->rotatio;
+
+            si (parens >= ZEPHYRUM)
+            {
+                q = stereometria_quaternio_multiplicare(
+                    stereometria_quaternio_coniugare(o->sedes[k][
+                        parens].rotatio), q);
+            }
+            q              = stereometria_quaternio_normalizare(q);
+            v[ZEPHYRUM]    = q.x;
+            v[I]           = q.y;
+            v[II]          = q.z;
+            v[III]         = q.w;
+            perge;
+        }
+        si (proprietas == STATUA_SCALA)
+        {
+            v[ZEPHYRUM]  = o->scalae[k][articulus];
+            v[I]         = v[ZEPHYRUM];
+            v[II]        = v[ZEPHYRUM];
+            si (   articulus == (i32)HEROIS_OCULUS_SINISTER || articulus
+                == (i32)HEROIS_OCULUS_DEXTER)
+            {
+                v[ZEPHYRUM]  = 1.0f;
+                v[II]        = 1.0f;
+            }
+            perge;
+        }
+        v[ZEPHYRUM]  = t.x * scala;
+        v[I]         = t.y * scala;
+        v[II]        = t.z * scala;
+    }
+    cyclus->canalium++;
+    redde VERUM;
+}
+
+/* nictus: bis in quiete, semel in ceteris longis */
+interior f32
+_palpebra (
+    f32 t,
+    f32 duratio)
+{
+    f32 a = (f32)fabs((f64)(t - 0.62f));
+    f32 b = (f32)fabs((f64)(t - 2.45f));
+
+    si (duratio < 1.0f)
+    {
+        redde 1.0f;
+    }
+    redde a < 0.05f || b < 0.05f ? 0.12f : 1.0f;
+}
+
+interior b32
+_cyclum_coquere (
+         StatuaCyclus* cyclus,
+      constans Cursus* c,
+             Officina* o,
+                  f32  scala,
+              Piscina* piscina)
+{
+    f32* tempora;
+    i32  k;
+    i32  j;
+
+    o->clavium = (i32)(c->duratio * FREQUENTIA + 0.5f) + I;
+    o->clavium = o->clavium < VI ? VI : o->clavium > CLAVES ? CLAVES
+        : o->clavium;
+    tempora = (f32*)piscina_allocare_ordinatum(piscina,
+        (memoriae_index)o->clavium * magnitudo(f32), IV);
+    cyclus->canales = (StatuaCanalis*)piscina_allocare_ordinatum(
+        piscina, (memoriae_index)(HEROIS_ARTICULI + VI)
+            * magnitudo(StatuaCanalis), VIII);
+    si (!tempora || !cyclus->canales)
+    {
+        redde FALSUM;
+    }
+    cyclus->titulus   = chorda_ex_literis(c->titulus, piscina);
+    cyclus->duratio   = c->duratio;
+    cyclus->canalium  = ZEPHYRUM;
+    per (k = ZEPHYRUM; k < o->clavium; k++)
+    {
+        Habitus* h = &o->habitus[k];
+            f32  t = c->duratio * (f32)k / (f32)(o->clavium - I);
+            b32  manu;
+
+        tempora[k] = t;
+        /* circulus: clavis ultima prima est */
+        si (c->circulus && k + I == o->clavium)
+        {
+            t = 0.0f;
+        }
+        memcpy(h->v, QUIES, magnitudo(QUIES));
+        si (c->lex)
+        {
+            c->lex(t / c->duratio, h);
+        }
+        alioquin
+        {
+            per (j = ZEPHYRUM; j < PARTES; j++)
+            {
+                _notas_legere(c, j, t, h->v[j]);
+            }
+        }
+        si (c->speculum)
+        {
+            _speculari(h);
+        }
+        manu = h->v[PARS_BACULUM][III] > 0.5f;
+        per (j = ZEPHYRUM; j < (i32)HEROIS_ARTICULI; j++)
+        {
+            o->scalae[k][j] = 1.0f;
+        }
+        o->scalae[k][HEROIS_BACULUM]            = manu ? 1.0f : 0.0f;
+        o->scalae[k][HEROIS_BACULUM_SARCINAE]   = manu ? 0.0f : 1.0f;
+        o->scalae[k][HEROIS_OCULUS_SINISTER]    = _palpebra(tempora[k],
+            c->duratio);
+        o->scalae[k][HEROIS_OCULUS_DEXTER] =
+            o->scalae[k][HEROIS_OCULUS_SINISTER];
+        _corpus_ponere(c, o, k);
+    }
+    per (j = ZEPHYRUM; j < (i32)(magnitudo(PENDULA)
+        / magnitudo(PENDULA[ZEPHYRUM])); j++)
+    {
+        _pendulum_agere(c, o, &PENDULA[j]);
+    }
+    per (k = ZEPHYRUM; k < o->clavium; k++)
+    {
+        o->sedes[k][HEROIS_BACULUM_SARCINAE] = _ex_parente(o->sedes[k],
+            HEROIS_BACULUM_SARCINAE);
+    }
+    per (j = ZEPHYRUM; j < (i32)HEROIS_ARTICULI; j++)
+    {
+        si (!_canalem_scribere(cyclus, o, tempora, j, STATUA_ROTATIO,
+            scala, piscina))
+        {
+            redde FALSUM;
+        }
+    }
+    redde _canalem_scribere(cyclus, o, tempora, HEROIS_RADIX,
+            STATUA_TRANSLATIO, scala, piscina)
+        && _canalem_scribere(cyclus, o, tempora, HEROIS_BACULUM,
+            STATUA_SCALA, scala, piscina)
+        && _canalem_scribere(cyclus, o, tempora,
+            HEROIS_BACULUM_SARCINAE, STATUA_SCALA, scala, piscina)
+        && _canalem_scribere(cyclus, o, tempora, HEROIS_OCULUS_SINISTER,
+            STATUA_SCALA, scala, piscina)
+        && _canalem_scribere(cyclus, o, tempora, HEROIS_OCULUS_DEXTER,
+            STATUA_SCALA, scala, piscina);
+}
+
+
+/* ==================================================
+ * Exposita
+ * ================================================== */
+
+b32
+heros_motus_addere (
+     Statua* statua,
+    Piscina* piscina)
+{
+     HerosMensurae m;
+          Officina* o;
+           Piscina* opus;
+               b32  bene;
+               i32  k;
+
+    si (!statua || statua->nodorum != (i32)HEROIS_ARTICULI)
+    {
+        redde FALSUM;
+    }
+    heros_mensurae(&m);
+    statua->cycli = (StatuaCyclus*)piscina_allocare_ordinatum(piscina,
+        (memoriae_index)CYCLORUM * magnitudo(StatuaCyclus), VIII);
+    opus = piscina_generare_dynamicum("heros_motus", I << XX);
+    si (!statua->cycli || !opus)
+    {
+        redde FALSUM;
+    }
+    o     = (Officina*)piscina_allocare_ordinatum(opus,
+        magnitudo(Officina), VIII);
+    bene  = o != NIHIL;
+    per (k = ZEPHYRUM; bene && k < CYCLORUM; k++)
+    {
+        bene = _cyclum_coquere(&statua->cycli[k], &CYCLI[k], o, m.scala,
+            piscina);
+    }
+    statua->cyclorum = bene ? CYCLORUM : ZEPHYRUM;
+    piscina_destruere(opus);
+    redde bene && statua_finire(statua, piscina);
+}
+
+f32
+heros_motus_ictus (
+    constans Statua* statua,
+                s32  cyclus)
+{
+    si (   !statua || cyclus < ZEPHYRUM || (i32)cyclus >= CYCLORUM
+        || (i32)cyclus >= statua->cyclorum)
+    {
+        redde -1.0f;
+    }
+    redde CYCLI[cyclus].ictus;
+}

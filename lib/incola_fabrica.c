@@ -80,7 +80,7 @@ incola_fabrica_articulus (
     Articulus* a;
 
     si (   f->articulorum >= INCOLA_ARTICULI_MAXIMI
-        || parens         >= (s32)f->articulorum)
+        || parens         >= (s32)INCOLA_ARTICULI_MAXIMI)
     {
         f->fracta = VERUM;
         redde ZEPHYRUM;
@@ -641,6 +641,13 @@ incola_fabrica_finire (
     si (f->fracta || !f->triangulorum)
     {
         redde NIHIL;
+    }
+    per (k = ZEPHYRUM; k < f->articulorum; k++)
+    {
+        si (f->articuli[k].parens >= (s32)f->articulorum)
+        {
+            redde NIHIL;
+        }
     }
     s = (Statua*)_vacuatum(p, magnitudo(*s));
     si (!s)

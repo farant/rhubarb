@@ -1,0 +1,125 @@
+/* heros.c - vide heros.h */
+
+#include "heros.h"
+#include <string.h>
+
+#define SCALA_MUNDI  0.5525f    /* 3.62 -> 2.00 */
+
+nomen structura {
+    constans character* titulus;
+                   s32  parens;
+    StereometriaVector  locus;
+} Os;
+
+hic_manens constans Os OSSA[HEROIS_ARTICULI] = {
+    { "radix", -1, { 0.0f, 0.0f, 0.0f } },
+    { "corpus", HEROIS_RADIX, { 0.0f, 1.22f, 0.0f } },
+    { "caput", HEROIS_CORPUS, { 0.0f, 2.52f, -0.02f } },
+    { "pilleus", HEROIS_CAPUT, { 0.0f, 3.06f, 0.04f } },
+    { "oculus_sin", HEROIS_CAPUT, { 0.205f, 2.915f, 0.435f } },
+    { "oculus_dex", HEROIS_CAPUT, { -0.205f, 2.915f, 0.435f } },
+    { "auris_sin", HEROIS_CAPUT, { 0.34f, 3.14f, 0.0f } },
+    { "auris_dex", HEROIS_CAPUT, { -0.34f, 3.14f, 0.0f } },
+    { "bracchium_sin", HEROIS_CORPUS, { 0.42f, 2.36f, 0.0f } },
+    { "antebracchium_sin", HEROIS_BRACCHIUM_SINISTRUM,
+        { 0.42f, 1.90f, 0.0f } },
+    { "bracchium_dex", HEROIS_CORPUS, { -0.42f, 2.36f, 0.0f } },
+    { "antebracchium_dex", HEROIS_BRACCHIUM_DEXTRUM,
+        { -0.42f, 1.90f, 0.0f } },
+    { "crus_sin", HEROIS_RADIX, { 0.225f, 1.20f, 0.0f } },
+    { "crus_dex", HEROIS_RADIX, { -0.225f, 1.20f, 0.0f } },
+    { "cauda", HEROIS_CORPUS, { 0.0f, 1.64f, -0.31f } },
+    { "manus_sin", HEROIS_ANTEBRACCHIUM_SINISTRUM,
+        { 0.42f, 1.53f, 0.0f } },
+    { "manus_dex", HEROIS_ANTEBRACCHIUM_DEXTRUM,
+        { -0.42f, 1.53f, 0.0f } },
+    { "stola_ant", HEROIS_CORPUS, { 0.0f, 1.76f, 0.0f } },
+    { "stola_post", HEROIS_CORPUS, { 0.0f, 1.76f, 0.0f } },
+    { "mandibula", HEROIS_CAPUT, { 0.0f, 2.74f, 0.36f } },
+    { "saccus", HEROIS_SARCINA, { 0.46f, 1.80f, -0.66f } },
+    { "pes_sin", HEROIS_TIBIA_SINISTRA, { 0.225f, 0.18f, 0.0f } },
+    { "pes_dex", HEROIS_TIBIA_DEXTRA, { -0.225f, 0.18f, 0.0f } },
+    { "tibia_sin", HEROIS_CRUS_SINISTRUM, { 0.225f, 0.70f, 0.0f } },
+    { "tibia_dex", HEROIS_CRUS_DEXTRUM, { -0.225f, 0.70f, 0.0f } },
+    { "cauda_apex", HEROIS_CAUDA, { 0.0f, 1.14f, -0.58f } },
+    { "sarcina", HEROIS_CORPUS, { 0.0f, 2.45f, -0.34f } },
+    { "baculum", HEROIS_MANUS_DEXTRA, { -0.42f, 1.42f, 0.0f } },
+    { "baculum_sarcinae", HEROIS_SARCINA, { -0.60f, 2.20f, -0.88f } },
+    { "lacinia_sin", HEROIS_CORPUS, { 0.12f, 1.76f, 0.0f } },
+    { "lacinia_dex", HEROIS_CORPUS, { -0.12f, 1.76f, 0.0f } },
+    { "focale", HEROIS_CORPUS, { 0.0f, 2.42f, 0.40f } }
+};
+
+constans character*
+heros_articuli_titulus (
+    i32 articulus)
+{
+    redde articulus < (i32)HEROIS_ARTICULI ? OSSA[articulus].titulus
+        : NIHIL;
+}
+
+s32
+heros_articuli_parens (
+    i32 articulus)
+{
+    redde articulus < (i32)HEROIS_ARTICULI ? OSSA[articulus].parens
+        : -1;
+}
+
+StereometriaVector
+heros_articuli_locus (
+    i32 articulus)
+{
+    redde articulus < (i32)HEROIS_ARTICULI ? OSSA[articulus].locus
+        : stereometria_vector(0.0f, 0.0f, 0.0f);
+}
+
+vacuum
+heros_mensurae (
+    HerosMensurae* m)
+{
+    m->scala    = SCALA_MUNDI;
+    m->coxa     = OSSA[HEROIS_CRUS_SINISTRUM].locus;
+    m->genu     = OSSA[HEROIS_TIBIA_SINISTRA].locus;
+    m->talus    = OSSA[HEROIS_PES_SINISTER].locus;
+    m->umerus   = OSSA[HEROIS_BRACCHIUM_SINISTRUM].locus;
+    m->cubitus  = OSSA[HEROIS_ANTEBRACCHIUM_SINISTRUM].locus;
+    m->carpus   = OSSA[HEROIS_MANUS_SINISTRA].locus;
+    m->pugnus   = m->carpus.y - OSSA[HEROIS_BACULUM].locus.y;
+}
+
+interior vacuum
+_contrahere (
+    StereometriaMatrix* m)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < XII; k++)
+    {
+        m->e[k] = 0.0f;
+    }
+}
+
+vacuum
+heros_partes_celare (
+    StereometriaMatrix* matrices,
+                   i32  partes)
+{
+    si (partes & HEROS_PARS_PILLEUS)
+    {
+        _contrahere(&matrices[HEROIS_PILLEUS]);
+    }
+    si (partes & HEROS_PARS_SARCINA)
+    {
+        _contrahere(&matrices[HEROIS_SARCINA]);
+        _contrahere(&matrices[HEROIS_SACCUS]);
+    }
+    si (partes & HEROS_PARS_BACULUM)
+    {
+        _contrahere(&matrices[HEROIS_BACULUM]);
+    }
+    si (partes & (HEROS_PARS_SARCINA | HEROS_PARS_BACULUM))
+    {
+        _contrahere(&matrices[HEROIS_BACULUM_SARCINAE]);
+    }
+}

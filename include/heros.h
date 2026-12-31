@@ -1,0 +1,106 @@
+/* heros.h - HEROES: figurae lusorum, a nobis structae
+ *
+ * Ossa eadem ac incolarum (incola.h: tituli, ordo, sedes), et insuper
+ * GENUA: tibia ex cardine genus pendet, pes ex tibia. Os quodque a
+ * cardine suo secundum -y iacet, +z frons est, quies recta. Ergo motus
+ * unus, et scansor unus, omnibus convenit.
+ *
+ * Sarcina, baculum, pilleus partes sunt quae DEMI possunt: post
+ * posituram quamlibet (cycli, scansoris, sessoris) celantur.
+ *
+ * USUS:
+ *   statua = heros_vulpes(piscina);
+ *   heros_motus_addere(statua, piscina);              (heros_motus.h)
+ *   statua_positura(statua, cyclus, tempus, matrices);
+ *   heros_partes_celare(matrices, HEROS_PARS_SARCINA);
+ */
+#ifndef HEROS_H
+#define HEROS_H
+
+/* <aedilis corpus="lib/heros.c"/> */
+
+#include "latina.h"
+#include "piscina.h"
+#include "statua.h"
+#include "stereometria.h"
+
+/* usque ad HEROIS_PES_DEXTER idem ordo ac IncolaeArticulus */
+nomen enumeratio {
+    HEROIS_RADIX = ZEPHYRUM,
+    HEROIS_CORPUS,
+    HEROIS_CAPUT,
+    HEROIS_PILLEUS,
+    HEROIS_OCULUS_SINISTER,
+    HEROIS_OCULUS_DEXTER,
+    HEROIS_AURIS_SINISTRA,
+    HEROIS_AURIS_DEXTRA,
+    HEROIS_BRACCHIUM_SINISTRUM,
+    HEROIS_ANTEBRACCHIUM_SINISTRUM,
+    HEROIS_BRACCHIUM_DEXTRUM,
+    HEROIS_ANTEBRACCHIUM_DEXTRUM,
+    HEROIS_CRUS_SINISTRUM,      /* femur, cardo in coxa */
+    HEROIS_CRUS_DEXTRUM,
+    HEROIS_CAUDA,
+    HEROIS_MANUS_SINISTRA,      /* cardo in carpo */
+    HEROIS_MANUS_DEXTRA,
+    HEROIS_STOLA_ANTERIOR,      /* vacua */
+    HEROIS_STOLA_POSTERIOR,     /* vacua */
+    HEROIS_MANDIBULA,           /* vacua */
+    HEROIS_SACCUS,              /* ex sarcina pendet */
+    HEROIS_PES_SINISTER,        /* cardo in talo */
+    HEROIS_PES_DEXTER,
+    HEROIS_TIBIA_SINISTRA,      /* cardo in genu */
+    HEROIS_TIBIA_DEXTRA,
+    HEROIS_CAUDA_APEX,
+    HEROIS_SARCINA,
+    HEROIS_BACULUM,             /* in manu dextra */
+    HEROIS_BACULUM_SARCINAE,    /* idem, sarcinae alligatum */
+    HEROIS_LACINIA_SINISTRA,    /* tunicae infra cingulum */
+    HEROIS_LACINIA_DEXTRA,
+    HEROIS_FOCALE,              /* cuspides pendentes */
+    HEROIS_ARTICULI
+} HeroisArticulus;
+
+/* partes demendae */
+#define HEROS_PARS_PILLEUS  I
+#define HEROS_PARS_SARCINA  II     /* cum sacco et baculo alligato */
+#define HEROS_PARS_BACULUM  IV     /* et in manu et in sarcina */
+
+/* loca figurae stantis in unitatibus fabricae (pedes in y 0, latus
+ * sinistrum +x) et scala quae ea in Statuam ducit */
+nomen structura {
+                   f32 scala;
+    StereometriaVector coxa;
+    StereometriaVector genu;
+    StereometriaVector talus;
+    StereometriaVector umerus;
+    StereometriaVector cubitus;
+    StereometriaVector carpus;
+                   f32 pugnus;    /* a carpo ad medium pugni */
+} HerosMensurae;
+
+vacuum
+heros_mensurae (
+    HerosMensurae* m);
+
+/* NIHIL extra fines */
+constans character*
+heros_articuli_titulus (
+    i32 articulus);
+
+s32
+heros_articuli_parens (
+    i32 articulus);
+
+/* cardo in figura stante, unitates fabricae */
+StereometriaVector
+heros_articuli_locus (
+    i32 articulus);
+
+/* @partes: HEROS_PARS_*; matrices earum in punctum contrahuntur */
+vacuum
+heros_partes_celare (
+    StereometriaMatrix* matrices,
+                   i32  partes);
+
+#endif /* HEROS_H */

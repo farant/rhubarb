@@ -1,0 +1,19 @@
+<interrogationes unitas="heros">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I hide the pack, the stick or the cap of a player figure?
+    <responsum symbolum="heros_partes_celare">Pose the figure with
+      statua_positura, then call heros_partes_celare on the same matrices with
+      HEROS_PARS_SARCINA, HEROS_PARS_BACULUM or HEROS_PARS_PILLEUS. The head
+      has complete fur under the cap.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>which joint is which, and how long are the limbs?
+    <responsum symbolum="HeroisArticulus heros_mensurae heros_articuli_titulus">
+      HeroisArticulus lists the joints; the first ones have the numbers of the
+      villagers' joints. heros_mensurae gives hip, knee, ankle, shoulder,
+      elbow and wrist of the standing figure.</responsum>
+  </interrogatio>
+
+</interrogationes>

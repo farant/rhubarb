@@ -247,6 +247,8 @@
              descriptio="consilium soli subterranei: cubicula, porta, clavis, incolae"/>
     <familia titulus="personae_ludi" moduli="personae_ludi"
              descriptio="athletae qui eligi possunt: titulus, statua, portata"/>
+    <familia titulus="heros" moduli="heros heros_motus heros_vulpes membrum_flexum"
+             descriptio="figurae lusorum domi factae: ossa, corpus, motus"/>
     <familia titulus="incola" moduli="incola incola_fabrica incola_instrumenta incola_motus incola_vita incola_vita_pictura"
              descriptio="incolae ex praescripto: corpus, vestes, res, motus communes"/>
     <familia titulus="partes_hypogei"

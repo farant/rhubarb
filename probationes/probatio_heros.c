@@ -1,0 +1,216 @@
+/* probatio_heros.c - heroes: ossa, cycli, gressus, partes */
+
+#include "credo.h"
+#include "heros.h"
+#include "heros_motus.h"
+#include "heros_vulpes.h"
+#include "incola.h"
+#include "mundus_forma.h"
+#include <math.h>
+#include <string.h>
+
+hic_manens Piscina* piscina_suitae;
+
+interior Statua*
+_vulpes (vacuum)
+{
+    Statua* s = heros_vulpes(piscina_suitae);
+
+    CREDO_NON_NIHIL(s);
+    CREDO_VERUM(heros_motus_addere(s, piscina_suitae));
+    redde s;
+}
+
+interior s32
+_cyclus (
+          constans Statua* s,
+    constans character* titulus)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < s->cyclorum; k++)
+    {
+        si (chorda_aequalis_literis(s->cycli[k].titulus, titulus))
+        {
+            redde (s32)k;
+        }
+    }
+    redde -I;
+}
+
+interior f32
+_distantia (
+    constans StereometriaMatrix* a,
+    constans StereometriaMatrix* b)
+{
+    redde stereometria_longitudo(stereometria_subtrahere(
+        stereometria_vector(a->e[XII], a->e[XIII], a->e[XIV]),
+        stereometria_vector(b->e[XII], b->e[XIII], b->e[XIV])));
+}
+
+interior vacuum
+_sectio_ossa (vacuum)
+{
+           Statua* s = _vulpes();
+    HerosMensurae  m;
+              i32  k;
+
+    CREDO_GRADUS("ordo communis cum incolis");
+    CREDO_AEQUALIS_S32((s32)HEROIS_CORPUS, (s32)INCOLAE_CORPUS);
+    CREDO_AEQUALIS_S32((s32)HEROIS_CAPUT, (s32)INCOLAE_CAPUT);
+    CREDO_AEQUALIS_S32((s32)HEROIS_BRACCHIUM_SINISTRUM,
+        (s32)INCOLAE_BRACCHIUM_SINISTRUM);
+    CREDO_AEQUALIS_S32((s32)HEROIS_ANTEBRACCHIUM_DEXTRUM,
+        (s32)INCOLAE_ANTEBRACCHIUM_DEXTRUM);
+    CREDO_AEQUALIS_S32((s32)HEROIS_CRUS_SINISTRUM,
+        (s32)INCOLAE_CRUS_SINISTRUM);
+    CREDO_AEQUALIS_S32((s32)HEROIS_CAUDA, (s32)INCOLAE_CAUDA);
+    CREDO_AEQUALIS_S32((s32)HEROIS_MANUS_DEXTRA,
+        (s32)INCOLAE_MANUS_DEXTRA);
+    CREDO_AEQUALIS_S32((s32)HEROIS_PES_DEXTER, (s32)INCOLAE_PES_DEXTER);
+    CREDO_GRADUS("genera et altitudo");
+    CREDO_AEQUALIS_I32(s->nodorum, (i32)HEROIS_ARTICULI);
+    CREDO_VERUM(s->unitates_mundi);
+    heros_mensurae(&m);
+    CREDO_VERUM(m.genu.y < m.coxa.y && m.talus.y < m.genu.y);
+    per (k = ZEPHYRUM; k < (i32)HEROIS_ARTICULI; k++)
+    {
+        CREDO_NON_NIHIL(heros_articuli_titulus(k));
+        CREDO_AEQUALIS_S32(s->nodi[k].parens, heros_articuli_parens(k));
+    }
+    CREDO_NIHIL(heros_articuli_titulus(HEROIS_ARTICULI));
+}
+
+/* titulos quos ludi petunt */
+interior vacuum
+_sectio_cycli (vacuum)
+{
+    hic_manens constans character* constans TITULI[] = {
+        "idle", "walk", "run", "jump_takeoff", "fall", "jump_land",
+        "somersault", "tread_water", "breaststroke", "air_dash",
+        "wall_hang", "wall_grab", "climb", "wall_shuffle_left",
+        "wall_shuffle_right", "wall_lunge_up", "ledge_climb",
+        "attack_1", "attack_2", "attack_3", "stomp_windup",
+        "stomp_drop", "stomp_hit", "hurt", "down", "get_up"
+    };
+         Statua* s = _vulpes();
+    MundusForma  f = mundus_forma(s, piscina_suitae);
+            i32  k;
+
+    per (k = ZEPHYRUM; k < (i32)(magnitudo(TITULI)
+        / magnitudo(TITULI[ZEPHYRUM])); k++)
+    {
+        CREDO_VERUM(_cyclus(s, TITULI[k]) >= ZEPHYRUM);
+    }
+    CREDO_GRADUS("mundus quemque suo loco invenit");
+    CREDO_AEQUALIS_S32(f.cyclus_ambulandi, _cyclus(s, "walk"));
+    CREDO_AEQUALIS_S32(f.cyclus_scandendi, _cyclus(s, "climb"));
+    CREDO_AEQUALIS_S32(f.cyclus_emersionis, _cyclus(s, "ledge_climb"));
+    CREDO_AEQUALIS_S32(f.cyclus_prosilitionis, _cyclus(s,
+        "wall_lunge_up"));
+    CREDO_AEQUALIS_S32(f.cyclus_ictus, _cyclus(s, "air_dash"));
+    CREDO_VERUM(f.altitudo > 1.9f && f.altitudo < 2.2f);
+    CREDO_GRADUS("momenta ictuum");
+    CREDO_VERUM(heros_motus_ictus(s, _cyclus(s, "attack_1")) > 0.1f);
+    CREDO_VERUM(heros_motus_ictus(s, _cyclus(s, "walk")) < 0.0f);
+    CREDO_VERUM(heros_motus_ictus(s, -I) < 0.0f);
+}
+
+/* ossa numquam extenduntur; pes humum non penetrat; circulus clauditur */
+interior vacuum
+_sectio_motus (vacuum)
+{
+    StereometriaMatrix quies[HEROIS_ARTICULI];
+    StereometriaMatrix m[HEROIS_ARTICULI];
+    StereometriaMatrix initium[HEROIS_ARTICULI];
+    Statua* s = _vulpes();
+       i32  c;
+       i32  k;
+
+    statua_positura(s, -I, 0.0f, quies);
+    per (c = ZEPHYRUM; c < s->cyclorum; c++)
+    {
+        f32 error = 0.0f;
+        f32 saltus = 0.0f;
+        f32 imum = 9.0f;
+
+        per (k = ZEPHYRUM; k < XXX; k++)
+        {
+            f32 d;
+            i32 l;
+
+            statua_positura(s, (s32)c, s->cycli[c].duratio * (f32)k
+                / 30.0f, m);
+            si (!k)
+            {
+                memcpy(initium, m, magnitudo(m));
+            }
+            per (l = ZEPHYRUM; l < II; l++)
+            {
+                d = (f32)fabs((f64)(_distantia(
+                    &m[HEROIS_CRUS_SINISTRUM + l],
+                    &m[HEROIS_PES_SINISTER + l]) - 0.0f));
+                error = d > error ? d : error;
+                imum = m[HEROIS_PES_SINISTER + l].e[XIII] < imum
+                    ? m[HEROIS_PES_SINISTER + l].e[XIII] : imum;
+            }
+        }
+        statua_positura(s, (s32)c, s->cycli[c].duratio * 0.9999f, m);
+        per (k = ZEPHYRUM; k < (i32)HEROIS_ARTICULI; k++)
+        {
+            f32 d = _distantia(&m[k], &initium[k]);
+
+            saltus = d > saltus ? d : saltus;
+        }
+        /* crus totum numquam longius quam in quiete */
+        CREDO_VERUM(error <= _distantia(&quies[HEROIS_CRUS_SINISTRUM],
+            &quies[HEROIS_PES_SINISTER]) + 0.002f);
+        CREDO_VERUM(imum > 0.06f);
+        si (   (s32)c == _cyclus(s, "walk") || (s32)c == _cyclus(s,
+            "run") || (s32)c == _cyclus(s, "idle"))
+        {
+            CREDO_VERUM(saltus < 0.03f);
+        }
+    }
+}
+
+interior vacuum
+_sectio_partes (vacuum)
+{
+    StereometriaMatrix m[HEROIS_ARTICULI];
+    Statua* s = _vulpes();
+
+    statua_positura(s, _cyclus(s, "walk"), 0.1f, m);
+    CREDO_GRADUS("baculum in manu, non in sarcina");
+    CREDO_VERUM(fabs((f64)m[HEROIS_BACULUM].e[V]) > 0.1);
+    CREDO_VERUM(fabs((f64)m[HEROIS_BACULUM_SARCINAE].e[V]) < 0.001);
+    statua_positura(s, _cyclus(s, "climb"), 0.1f, m);
+    CREDO_GRADUS("scandens baculum in sarcina habet");
+    CREDO_VERUM(fabs((f64)m[HEROIS_BACULUM].e[V]) < 0.001);
+    CREDO_VERUM(fabs((f64)m[HEROIS_BACULUM_SARCINAE].e[V]) > 0.1);
+    CREDO_GRADUS("sarcina demitur, corpus manet");
+    heros_partes_celare(m, HEROS_PARS_SARCINA);
+    CREDO_VERUM(fabs((f64)m[HEROIS_SARCINA].e[V]) < 0.001);
+    CREDO_VERUM(fabs((f64)m[HEROIS_SACCUS].e[V]) < 0.001);
+    CREDO_VERUM(fabs((f64)m[HEROIS_PILLEUS].e[V]) > 0.1);
+}
+
+hic_manens constans CredoSectio SECTIONES[] = {
+    { "ossa", _sectio_ossa, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "cycli", _sectio_cycli, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "motus", _sectio_motus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "partes", _sectio_partes, NIHIL, NIHIL, NIHIL, NIHIL },
+    { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
+};
+
+s32
+principale (vacuum)
+{
+    s32 exitus;
+
+    piscina_suitae  = piscina_generare_dynamicum("probatio_heros",
+        I << XXII);
+    exitus          = credo_suitam_currere("heros", SECTIONES);
+    piscina_destruere(piscina_suitae);
+    redde exitus;
+}

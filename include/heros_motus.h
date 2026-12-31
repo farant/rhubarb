@@ -1,0 +1,35 @@
+/* heros_motus.h - motus heroum: cycli omnes quos ludi petunt
+ *
+ * Habitus ex PAUCIS scribuntur: pelvis, truncus, caput, manus et pedes
+ * ut METAE. Cubitus et genua ex metis computantur (membrum_flexum.h).
+ * Cauda, sarcina, saccus, laciniae, focale, aures non scribuntur: ut
+ * pendula post corpus trahuntur.
+ *
+ * USUS:
+ *   heros_motus_addere(statua, piscina);
+ *   ... statua_positura(statua, heros_cyclus(...), tempus, matrices);
+ */
+#ifndef HEROS_MOTUS_H
+#define HEROS_MOTUS_H
+
+/* <aedilis corpus="lib/heros_motus.c"/> */
+
+#include "latina.h"
+#include "piscina.h"
+#include "statua.h"
+
+/* cyclos in statuam (heros.h) scribit, cum titulis quos mundus_forma,
+ * harena_pictura, ambulator_pugna_pictura quaerunt. FALSUM: memoria
+ * deest */
+b32
+heros_motus_addere (
+     Statua* statua,
+    Piscina* piscina);
+
+/* momentum ictus cycli, secundae; -1 = nullum */
+f32
+heros_motus_ictus (
+    constans Statua* statua,
+                s32  cyclus);
+
+#endif /* HEROS_MOTUS_H */
