@@ -22,6 +22,7 @@
  *               -orbis N, N >= 256: insula ex ordine saxorum
  *               (orbis_insula.h), schistus et tofus ubi ea ponit;
  *               mundo nominato sine ea 0]
+ *              [-locus-graniti 1]
  *              [-operarii N] [-oves N] [-acies N] [-acies-vis N]
  *              [-pulvis 0|1]
  *              [-pugna 0|1]
@@ -390,9 +391,11 @@
 #include "genitor_schistus.h"
 #include "tofus.h"
 #include "tofus_superficies.h"
+#include "terrenum_graniti_locus.h"
 #include "terrenum_tofi_loca.h"
 #include "terrenum_tofi_solum.h"
 #include "genitor_turris.h"
+#include "ambulator_vallis.h"
 #include "genitores.h"
 #include "genitores_ordinarii.h"
 #include "genitor_acer.h"
@@ -576,6 +579,7 @@ nomen structura {
                    s64  tofus;      /* idem */
                    i32  locus_tofi; /* TERRENUM_TOFI_*; LOCORUM: non */
                    s64  insula;     /* I: orbis ex ordine saxorum */
+                   b32  locus_graniti;
                    /* fila operaria molibus rupium: -1 = quot nuclei
                     * minus unus; 0 = nulla (moles in quadro ipso) */
                    s64 operarii;
@@ -813,6 +817,9 @@ nomen structura {
                     Imago  tofi_nudum;     /* dura iam tincta */
         TerrenumTofiLocus  locus_tofi;     /* regio eum monstrat */
                       b32  locus_tofi_valet;
+     TerrenumGranitiLocus  locus_graniti;  /* regio eum monstrat */
+                      b32  locus_graniti_valet;
+          AmbulatorVallis* vallis;    /* NIHIL: nulla */
                       f32  rupis_tegula;    /* latus eius in unitatibus;
                                            * ZEPHYRUM nondum genita */
                     s64 iter;         /* centrum tesserarum orientem
@@ -1054,6 +1061,7 @@ usum_imprimere (vacuum)
         "                 [-schistus 0..100] [-tofus 0..100] [-calor 0..100]\n"
         "                 [-locus-tofi vallis|lingua|mons|cava|coni]\n"
         "                 [-orbis N] [-insula 0|1]\n"
+        "                 [-locus-graniti 1]\n"
         "                 [-operarii N] [-oves N] [-acies N]"
         " [-acies-vis N]\n"
         "                 [-pugna 0|1] [-castra 0|1]"
@@ -3220,6 +3228,44 @@ _conos_parare (
         opera, posita);
     imprimere("ambulator: coni tofi: %u, %ld ms\n",
         (insignatus integer)posita,
+        (longus)(fenestra_tempus_ms() - ante));
+}
+
+interior vacuum
+_limen_spirare (
+    Cursus* cursus);
+
+interior vacuum
+_vallis_spirat (
+    vacuum* datum)
+{
+    _limen_spirare((Cursus*)datum);
+}
+
+/* MOLES graniti (-locus-graniti): opera fixa ante tesseras, ut coni
+ * tofi */
+interior vacuum
+_graniti_moles_parare (
+               Cursus* cursus,
+    constans Optiones* optiones)
+{
+    s64 ante = fenestra_tempus_ms();
+
+    si (!cursus->locus_graniti_valet)
+    {
+        redde;
+    }
+    cursus->vallis = ambulator_vallem_gignere(&cursus->locus_graniti,
+        (s32)optiones->operarii, cursus->piscina, _vallis_spirat,
+        cursus);
+    si (!cursus->vallis)
+    {
+        redde;
+    }
+    (vacuum)terrenum_tesserae_opera_ponere(cursus->terra.tesserae,
+        cursus->vallis->opera, cursus->vallis->posita);
+    imprimere("ambulator: moles graniti: %u, %ld ms\n",
+        (insignatus integer)cursus->vallis->posita,
         (longus)(fenestra_tempus_ms() - ante));
 }
 
@@ -5681,6 +5727,15 @@ _terrenum_parare (
         redde FALSUM;
     }
 
+    cursus->locus_graniti_valet = optiones->locus_graniti
+        && !cursus->locus_tofi_valet;
+    si (   cursus->locus_graniti_valet
+        && !terrenum_graniti_locum_ponere(&regio,
+               &cursus->locus_graniti))
+    {
+        redde FALSUM;
+    }
+
     /* pictor lucis aquam ipse pingit (fundus videtur): tesserae
      * planum aquae non ferunt. Pictor planus ergo lacus siccos
      * monstrat */
@@ -5777,6 +5832,7 @@ _terrenum_parare (
     _schistum_parare(cursus, optiones);
     _tofum_parare(cursus, optiones);
     _conos_parare(cursus);
+    _graniti_moles_parare(cursus, optiones);
     _limen_spirare(cursus);
     _saxa_parare(cursus);
     _limen_spirare(cursus);
@@ -9797,7 +9853,13 @@ _passum_iudicare (
 
     /* coni tofi opera tesserarum sola tenent (_conos_parare): portae
      * antrorum et castra ea tollerent */
-    si (optiones->locus_tofi == TERRENUM_TOFI_CONI)
+    /* castella etiam opera tenent: sedes eorum moles tollerent */
+    si (optiones->locus_graniti)
+    {
+        optiones->castella = ZEPHYRUM;
+    }
+    si (   optiones->locus_tofi == TERRENUM_TOFI_CONI
+        || optiones->locus_graniti)
     {
         optiones->antra   = ZEPHYRUM;
         optiones->castra  = ZEPHYRUM;
@@ -10446,6 +10508,13 @@ _optiones_legere (
             optiones->locus_tofi = terrenum_tofi_locus_ex_titulo(valor);
             bene = optiones->locus_tofi < TERRENUM_TOFI_LOCORUM;
         }
+        alioquin si (strcmp(argv[k], "-locus-graniti") == ZEPHYRUM)
+        {
+            s64 locus = ZEPHYRUM;
+
+            bene = _numerum_legere(valor, ZEPHYRUM, I, &locus);
+            optiones->locus_graniti = locus > ZEPHYRUM;
+        }
         alioquin si (strcmp(argv[k], "-tofus") == ZEPHYRUM)
         {
             bene = _numerum_legere(valor, ZEPHYRUM, C,
@@ -11066,6 +11135,7 @@ principale (
                 optiones.orbis, optiones.insula > ZEPHYRUM);
         bene = _currere(cursus, &optiones);
         _servatum_claudere(cursus);
+        ambulator_vallem_destruere(cursus->vallis);
     }
     ambulator_constitutionem_destruere(&cursus->constitutio);
     piscina_destruere(piscina);

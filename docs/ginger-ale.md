@@ -314,6 +314,7 @@ Stone walls that fall into ruin. They know nothing of castles.
 | `terrenum_statua` | A piece of ground as a model. | `terrenum_statuam_struere(&regio, x0, z0, latus, passus, piscina)` |
 | `terrenum_tesserae` | Endless ground: builds tiles near a point and drops distant ones. | `terrenum_tesserae_creare(&regio, pictura, gressus, piscina)` |
 | `terrenum_tofi_loca` | Test lands that tuff makes: a ravine, a spur, a slab hill with springs, a sunken road. | `terrenum_tofi_locum_ponere(TERRENUM_TOFI_VALLIS, &regio, &locus)` |
+| `terrenum_graniti_locus` | A test valley with the big granite shapes at full size. | `terrenum_graniti_locum_ponere(&regio, &locus)` |
 | `terrenum_tofi_solum` | Lets tuff decide what grows: dry tops, damp ravine floors. | `terrenum_tofi_regioni_dare(&tofus, &regio)` |
 | `terrenum_tofus` | Tuff on steep ground: level hard and soft beds, fallen blocks, sand at the foot. | `terrenum_tofum_struere(&tofus, &campus, x0, z0, latus, labor, piscina, &exitus)` |
 | `terrenum_umor` | Moss in the gaps of schist cliffs, wet streaks, and small springs. | `terrenum_umorem_struere(&regio, &petrae, &moles, piscina, &umor)` |
@@ -643,8 +644,10 @@ Models made by code from a few parameters, a seed and a season.
 | `genitores` | The list of generators that one game has. | `genitores_addere(&index, g)` |
 | `genitores_ordinarii` | Adds all the generators below to that list. | `genitores_ordinarios_addere(&index)` |
 | `genitor_acer` | Sugar maples. | `genitor_acer()` |
+| `genitor_acus_graniti` | A cluster of granite spires standing over broken rock. | `genitor_acus_graniti()` |
 | `genitor_betula` | White birches, yellow birches, and birches growing on rock. | `genitor_betula()` |
 | `genitor_cautes` | A granite outcrop carved as one solid mass. | `genitor_cautes()` |
+| `genitor_circus_graniti` | A steep granite mountain bowl, open on one side, with a small lake. | `genitor_circus_graniti()` |
 | `genitor_conifera` | Red spruces, white pines, and balsam firs (upright or wind-stunted). | `genitor_picea()` |
 | `genitor_conus_tofi` | A tuff cone or pillar, bare and pointed or under a hard cap. | `genitor_conus_tofi()` |
 | `genitor_culmus` | Dune grass and cattails. | `genitor_ammophila()` |
@@ -668,8 +671,10 @@ Models made by code from a few parameters, a seed and a season.
 | `genitor_scaena` | A small test place with generated things standing in it. | `genitor_scaena_struere(&descriptio, piscina)` |
 | `genitor_scaena_plagula` | Reads such a test place from a file. | `genitor_scaena_plagula_legere(&index, textus, piscina, quaesitor, ctx, &plagula)` |
 | `genitor_schistus` | A schist outcrop: thin sheets that all tilt one way. | `genitor_schistus()` |
+| `genitor_strues_graniti` | A tor: weathered granite blocks stacked in piles. | `genitor_strues_graniti()` |
 | `genitor_scopulus` | Granite outcrops made of separate blocks. | `genitor_scopulus()` |
 | `genitor_tentorium` | Tents in five shapes: ridge, cone, pavilion, market stall, hooped; varied by seed. | `genitor_tentorium_variare(semen, -1, &petitio)` |
+| `genitor_tholus_graniti` | A bare granite dome with peeling shells; whole, cut in half, or shaped by ice. | `genitor_tholus_graniti()` |
 
 ### `granitum`
 
@@ -678,6 +683,7 @@ Models made by code from a few parameters, a seed and a season.
 | `granitum` | The parameters that all granite things share. | `granitum_unitates(pedes)` |
 | `granitum_campus` | The mineral grains inside the rock, at any point in space. | `granitum_campus_parare(valores, semen, texellum, strata, &campus)` |
 | `granitum_iuncturae` | Where the rock is cracked into blocks. | `granitum_iuncturae_parare(valores, semen, &iuncturae)` |
+| `granitum_moles` | Turns a shape given as a function into a granite mass with fallen blocks round it. | `granitum_molem_struere(&moles, structor)` |
 | `granitum_superficies` | A granite texture for flat surfaces. | `granitum_superficies_generare(&petitio, piscina, &textura)` |
 
 ### `schistus`
@@ -955,6 +961,7 @@ The walker itself.
 | `ambulator_visor_pictura` | Draws those shots, their sparks, the crosshair, the ammunition and the held weapon. | `ambulator_visor_signum_pingere(&v, md, x, y, w, h)` |
 | `ambulator_aliger` | The flying machine in the walker: generated ground, the model, sounds. | `ambulator_aligerum_vocare(&a, &lusor)`, `ambulator_aligerum_agere(&a, &lusor)`, `ambulator_aligerum_curare(&a, &lusor, &mores, dt)` |
 | `ambulator_unda` | Earth surfing in the walker: ground kind, dust, sounds, slimes thrown aside, B to get off. | `ambulator_undam_curare(&a, &lusor, &q)` |
+| `ambulator_vallis` | Makes the big granite shapes of the test valley, several at once, and places them. | `ambulator_vallem_gignere(&locus, -1, piscina, NIHIL, NIHIL)` |
 | `ambulator_pugna_pictura` | Draws the slimes, swings, sparks and hearts, and poses the character while it fights. | `ambulator_pugna_pictura_creare(piscina, limax)` |
 | `ambulator_pugna_sonus` | A sound for each combat event, through the walker's ambient sound. | `ambulator_pugna_sonum_gradui(&s, &ambiens, &pugna)` |
 | `genitor_index` | The menu of projects in that workshop. | `genitor_index_addere(&index, textus)` |

@@ -2725,4 +2725,11 @@
   <vocabulum lemma="dya" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: coordinata aut differentia puncti per axem; atramentum.c, lapis_facies.c, hortus.c 2026-12-30"/>
   <vocabulum lemma="dyb" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: coordinata aut differentia puncti per axem; atramentum.c, lapis_facies.c, hortus.c 2026-12-30"/>
   <vocabulum lemma="dyc" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: coordinata aut differentia puncti per axem; atramentum.c, lapis_facies.c, hortus.c 2026-12-30"/>
+  <vocabulum lemma="elongatio" lingua="latina" classis="substantivum" nota="quanto longior quam latior res est (Latina media; geologice: moles graniti); genitor_tholus_graniti.c 2026-12-30">
+    <forma textus="elongatio" casus="nominativus" numerus="singularis" genus="femininum"/>
+  </vocabulum>
+  <vocabulum lemma="semiaxis" lingua="latina" classis="substantivum" nota="dimidius axis ellipsoidis (compositum: semi + axis, Latina mathematicorum); granitum_moles.c 2026-12-30">
+    <forma textus="semiaxis" casus="nominativus" numerus="singularis" genus="masculinum"/>
+    <forma textus="semiaxes" casus="nominativus" numerus="pluralis" genus="masculinum"/>
+  </vocabulum>
 </glossarium>
