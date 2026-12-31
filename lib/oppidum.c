@@ -298,7 +298,7 @@ _vias_ducere (
                 p->media[k - I].z[i] + passus - III * U,
                 p->media[k - I].z[i] + passus + IV * U);
         }
-        /* via infima ora rupis non accedit: ordo domorum inter eas stat */
+        /* via infima ora rupis non accedit: ordo domorum interest */
         per (i = ZEPHYRUM; k == p->viae - I && i < SPECIMINA; i++)
         {
             si (_absolutum(i - DIMIDIUM) <= LXXII)
@@ -1927,7 +1927,7 @@ _punctum_incidere (
         si (optima < semi + XVI * U)
         {
             /* strepitus: LXIV cellae per tegulam, ergo cellae IV et XVI
-             * unitatum. orae inaequales; medium pedibus et rotis cavatum */
+             * unitatum. orae inaequales; medium pedibus rotisque cavum */
             fors  = fixus_strepitus(x * IV, z * IV, LXIV, p->semen
                 + RIVUS_VIAE_TRITAE);
             y    -= fossa + U / V - fixus_duc(U / V, fixus_gradatio(
@@ -2161,7 +2161,7 @@ _pedes_ponere (
             }
             a->pes[i] = minimum - U * III / II;
         }
-        /* latera: solum inter frontem et tergum demissius esse potest */
+        /* latera: solum inter frontem et tergum demissius sit */
         minimum = ZEPHYRUM;
         per (i = ZEPHYRUM; i < II; i++)
         {
