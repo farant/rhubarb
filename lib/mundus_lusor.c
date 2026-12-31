@@ -294,6 +294,8 @@ oculi_distantiam_curare (
 #define OCULI_NIMIS_PROPE  2.6f    /* nec arcus patet: sectio */
 /* desuper spectans (sinus LII graduum) haeret: post hoc sectio */
 #define OCULI_ARCUUM_FINIS  2.0f     /* s: arcus frustra renascuntur */
+#define OCULI_VICINUS       3.5f     /* unitates: visus fere idem */
+#define OCULI_VICINI_MORA   3.0f
 #define OCULI_PRAECEPS      0.79f
 #define OCULI_PRAECEPS_MORA 1.2f
 #define VESTIGII_GRADUS    0.7f
@@ -481,6 +483,13 @@ arcum_curare (
     distantia = stereometria_longitudo(stereometria_subtrahere(
         l->oculi_locus, stereometria_vector(l->corpus.x, l->corpus.y
         + l->forma.altitudo * MUNDUS_OCULI_SCOPUS, l->corpus.z)));
+    /* locus novus prope vetus: sectio nihil prodesset, oculus manet */
+    si (   stereometria_longitudo(stereometria_subtrahere(petitus,
+               l->oculi_locus)) < OCULI_VICINUS
+        && l->oculi_impedita < OCULI_VICINI_MORA)
+    {
+        redde FALSUM;
+    }
     si (   distantia < OCULI_NIMIS_PROPE
         || (l->oculi_impedita > OCULI_HAESITATIO
             && (distantia > OCULI_REMOTUS

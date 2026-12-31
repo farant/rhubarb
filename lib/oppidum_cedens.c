@@ -5,8 +5,18 @@
 #include <math.h>
 
 #define PUNCTA_LINEAE     XLVIII
-#define SUBGRUNDA_VIAE    1.3f     /* ante facies ad vias */
-#define SUBGRUNDA_LATERIS 0.12f    /* ad vicinum: paries eius manet */
+#define SUBGRUNDA_VIAE    2.0f     /* ante facies: tectum officinae */
+#define SUBGRUNDA_LATERIS 0.25f    /* taeniae; ultra: paries vicini */
+/* PARIES PROPINQUUS: radii per schirmam; domus quae prope oculum partem
+ * magnam tegit cedit etsi personam ipsam non celat */
+#define RADII_LATITUDO    IX
+#define RADII_ALTITUDO    V
+#define RADII_GRADUS      0.3f
+#define RADII_LONGITUDO   3.0f
+#define SEMI_CAMPUS       0.5f     /* tangens; schirma XVI ad IX */
+#define PARS_CEDENDI      0.34f    /* incipit */
+#define PARS_MANENDI      0.2f     /* iam cedens pergit */
+#define DOMUS_VISAE       VIII
 #define SUPRA_SOLUM       0.25f
 #define PRAEDICTIONES     III
 #define PRAEDICTIO        0.13f    /* secundae inter praedictiones */
@@ -86,6 +96,101 @@ _ad_finem (
     vis += crescit ? secundae / OPPIDUM_CEDENTIS_ORTUS
         : -secundae / OPPIDUM_CEDENTIS_REDITUS;
     redde vis < 0.0f ? 0.0f : vis > 1.0f ? 1.0f : vis;
+}
+
+/* domus propinquas quae magnam schirmae partem tegunt petere. Oculus ad
+ * scopum (d) spectat */
+interior vacuum
+_propinquas_signare (
+          OppidumCedentes* c,
+         constans Oppidum* o,
+     constans MundusSolum* solum,
+       StereometriaVector  oculus,
+       StereometriaVector  d,
+                      s32  propria,
+                      b32* petita)
+{
+    s32 indices[DOMUS_VISAE];
+    s32 numeri[DOMUS_VISAE];
+    s32 visae = ZEPHYRUM;
+    f32 plana = (f32)sqrt((f64)(d.x * d.x + d.z * d.z)) + 0.001f;
+    f32 longa = (f32)sqrt((f64)(plana * plana + d.y * d.y));
+    f32 finis = longa * 0.7f < RADII_LONGITUDO ? longa * 0.7f
+        : RADII_LONGITUDO;
+    s32 a;
+    s32 b;
+    s32 n;
+    s32 k;
+
+    d.x /= longa;
+    d.y /= longa;
+    d.z /= longa;
+    per (a = ZEPHYRUM; a < RADII_LATITUDO; a++)
+    {
+        per (b = ZEPHYRUM; b < RADII_ALTITUDO; b++)
+        {
+            f32 u = (((f32)a + 0.5f) / (f32)RADII_LATITUDO * 2.0f
+                - 1.0f) * SEMI_CAMPUS * 16.0f / 9.0f;
+            f32 v = (((f32)b + 0.5f) / (f32)RADII_ALTITUDO * 2.0f
+                - 1.0f) * SEMI_CAMPUS;
+            /* dextrorsum (-z, 0, x) / plana; sursum ex utroque */
+            f32 h_x = d.x * longa / plana;
+            f32 h_z = d.z * longa / plana;
+            f32 r_x = d.x - h_z * u - h_x * d.y * v;
+            f32 r_y = d.y + plana / longa * v;
+            f32 r_z = d.z + h_x * u - h_z * d.y * v;
+
+            per (n = I; (f32)n * RADII_GRADUS < finis; n++)
+            {
+                f32 t = (f32)n * RADII_GRADUS;
+                f32 x = oculus.x + r_x * t;
+                f32 z = oculus.z + r_z * t;
+                f32 y = 0.0f;
+                s32 index;
+
+                si (   !mundus_solum_summum(solum, x, z, &y)
+                    || oculus.y + r_y * t >= y)
+                {
+                    perge;
+                }
+                index = _domus_puncti(o, x, z);
+                per (k = ZEPHYRUM; k < visae && indices[k] != index;
+                    k++)
+                {
+                }
+                si (   index >= ZEPHYRUM && index != propria
+                    && k < DOMUS_VISAE)
+                {
+                    si (k == visae)
+                    {
+                        indices[k]  = index;
+                        numeri[k]   = ZEPHYRUM;
+                        visae++;
+                    }
+                    numeri[k]++;
+                }
+                frange;
+            }
+        }
+    }
+    per (k = ZEPHYRUM; k < visae; k++)
+    {
+        f32 limen = PARS_CEDENDI;
+        i32 i;
+
+        per (i = ZEPHYRUM; i < OPPIDUM_CEDENTES; i++)
+        {
+            si (c->vires[i] > 0.0f && c->indices[i] == indices[k])
+            {
+                limen = PARS_MANENDI;
+            }
+        }
+        si ((f32)numeri[k] > limen * (f32)(RADII_LATITUDO
+            * RADII_ALTITUDO))
+        {
+            _domum_signare(c, petita, indices[k]);
+        }
+    }
 }
 
 /* motum oculi et personae notare; sectio motum delet */
@@ -207,6 +312,10 @@ oppidum_cedentes_curare (
             }
         }
     }
+    _propinquas_signare(c, locus->oppidum, solum, oculus,
+        stereometria_vector(corpus->x - oculus.x, corpus->y + altitudo
+            * MUNDUS_OCULI_SCOPUS - oculus.y, corpus->z - oculus.z),
+        propria, petita);
     per (k = ZEPHYRUM; k < OPPIDUM_CEDENTES; k++)
     {
         c->vires[k] = _ad_finem(c->vires[k], petita[k], secundae);

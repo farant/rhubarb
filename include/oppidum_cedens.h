@@ -29,7 +29,7 @@
 nomen structura {
     s32 indices[OPPIDUM_CEDENTES];   /* in aedificiis; vis 0: vacat */
     f32 vires[OPPIDUM_CEDENTES];     /* 0 .. 1 */
-    f32 ceterum;                     /* 0 .. 1: quod non domus est (arcus,
+    f32 ceterum;                   /* 0 .. 1: quod non domus est (arcus,
                                       * murus) tegit: foramen */
     f32 motus[VI];                   /* unitates per s: oculi (xyz),
                                       * personae (xyz), lenita */

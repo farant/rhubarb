@@ -1,5 +1,5 @@
-/* insomnia_windows.c - suggestus qui programmata non sopit (vide
- * insomnia.h). Windows ludum occultum sic non tardat; variant aedilis. */
+/* insomnia_windows.c - vide insomnia.h. Windows ludum occultum sic non
+ * tardat: nihil agendum. Variantem aedilis eligit */
 
 #include "insomnia.h"
 
