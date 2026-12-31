@@ -72,3 +72,14 @@ Rows of small stones (old scaffold holes) every 2.2 up / 2.6 along give
 more than cornerstones and cost less: towns 1 to 3 go 25/27/16% -> 74/75/68%
 of outside walls topped, triangles x1.5. Judge `-solum`: only the next
 model is rock. The town thread puts the stones in.
+
+## 2026-12-30: ScansorCorpus, scansor_figura
+
+Body sizes left the #defines: `Scansor.corpus` (ScansorCorpus), kept by
+scansor_ponere, reset by scansor_initiare. `scansor_figura` fills it from
+a Statua's joints and meshes. The remade fox has arms of 0.52 against
+0.88 of the stand-in, and climbs house, cliff and alley without tuning.
+Short arms pull the chest nearer to the wall (`distantia`).
+Tail, bag, ears are rigid while climbing. `scansor -figura GLB`.
+Trap: after planting a fault, touch the restored source, or the old
+object file stays and the suite reports the plant.

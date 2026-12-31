@@ -8,6 +8,8 @@
 #include "piscina.h"
 #include "scansio.h"
 #include "scansio_ansae.h"
+#include "scansor_figura.h"
+#include "statua.h"
 #include "statua_structor.h"
 
 #include <math.h>
@@ -183,9 +185,9 @@ _plantae_locus (
     constans ScansorPes* pes = &p->pedes[k - SCANSOR_PES_SINISTER];
 
     redde stereometria_addere(p->membra[k].finis, stereometria_addere(
-        stereometria_scalare(pes->via, SCANSOR_PES * (1.0f - 0.7f
+        stereometria_scalare(pes->via, s->corpus.pes * (1.0f - 0.7f
         * s->membra[k].planus)), stereometria_scalare(pes->sursum,
-        -SCANSOR_TALUS)));
+        -s->corpus.talus)));
 }
 
 /* in OMNI statu: digiti ante, genua ante */
@@ -530,6 +532,127 @@ _sectio_lapsus (
     CREDO_VERUM(s.pectus.y > 1.5f);
 }
 
+/* figura brevibus membris, ossibus tantum (sine retibus), caudata:
+ * mensurae ex cardinibus, eadem figura domum scandit, ossa haerent */
+interior vacuum
+_sectio_figura (
+    CredoContextus* c)
+{
+    nomen structura {
+        constans character* titulus;
+                       s32  parens;
+        StereometriaVector  cardo;
+    } Os;
+    hic_manens constans Os OSSA[] = {
+        { "corpus", -1, { 0.0f, 0.7f, 0.0f } },
+        { "caput", 0, { 0.0f, 1.4f, 0.0f } },
+        { "bracchium_sin", 0, { 0.23f, 1.3f, 0.0f } },
+        { "bracchium_dex", 0, { -0.23f, 1.3f, 0.0f } },
+        { "antebracchium_sin", 2, { 0.23f, 1.05f, 0.0f } },
+        { "antebracchium_dex", 3, { -0.23f, 1.05f, 0.0f } },
+        { "manus_sin", 4, { 0.23f, 0.79f, 0.0f } },
+        { "manus_dex", 5, { -0.23f, 0.79f, 0.0f } },
+        { "crus_sin", 0, { 0.12f, 0.66f, 0.0f } },
+        { "crus_dex", 0, { -0.12f, 0.66f, 0.0f } },
+        { "tibia_sin", 8, { 0.12f, 0.38f, 0.0f } },
+        { "tibia_dex", 9, { -0.12f, 0.38f, 0.0f } },
+        { "pes_sin", 10, { 0.12f, 0.10f, 0.0f } },
+        { "pes_dex", 11, { -0.12f, 0.10f, 0.0f } },
+        { "cauda", 0, { 0.0f, 0.9f, -0.2f } }
+    };
+    hic_manens constans f32  TRABES[] = { 2.0f, 3.9f };
+                        i32  n = (i32)(magnitudo(OSSA) / magnitudo(Os));
+                     Statua* statua = (Statua*)piscina_allocare(
+                         c->piscina, magnitudo(Statua));
+                    chorda tituli[XVI];
+        StereometriaMatrix matrices[XVI];
+             ScansorFigura figura;
+           ScansorPositura p;
+                   Scansor s;
+                   Mensura m;
+                       i32 k;
+
+    memset(statua, ZEPHYRUM, magnitudo(*statua));
+    statua->nodi = (StatuaNodus*)piscina_allocare(c->piscina, n
+        * magnitudo(StatuaNodus));
+    statua->nodorum = n;
+    per (k = ZEPHYRUM; k < n; k++)
+    {
+        StatuaNodus* nodus = &statua->nodi[k];
+
+        memset(nodus, ZEPHYRUM, magnitudo(*nodus));
+        nodus->parens   = OSSA[k].parens;
+        nodus->rete     = -I;
+        nodus->rotatio  = stereometria_quaternio_identitas();
+        nodus->scala    = VECTOR(1.0f, 1.0f, 1.0f);
+        nodus->translatio   = OSSA[k].parens < ZEPHYRUM ? OSSA[k].cardo
+            : stereometria_subtrahere(OSSA[k].cardo,
+            OSSA[OSSA[k].parens].cardo);
+        tituli[k] = chorda_ex_literis(OSSA[k].titulus, c->piscina);
+    }
+    CREDO_VERUM(statua_finire(statua, c->piscina));
+
+    CREDO_GRADUS("mensurae ex ossibus; sine genu recusatur");
+    CREDO_VERUM(scansor_figuram_legere(&figura, statua, tituli,
+        c->piscina));
+    CREDO_VERUM(fabs((f64)(figura.corpus.bracchium - 0.25f)) < 0.001);
+    CREDO_VERUM(fabs((f64)(figura.corpus.tibia - 0.28f)) < 0.001);
+    CREDO_VERUM(fabs((f64)(figura.corpus.radices[I][ZEPHYRUM] - 0.23f))
+        < 0.001);
+    CREDO_VERUM(figura.corpus.statura < 1.3f);
+    {
+        ScansorFigura alia;
+               chorda genu = tituli[X];
+
+        tituli[X] = tituli[ZEPHYRUM];
+        CREDO_FALSUM(scansor_figuram_legere(&alia, statua, tituli,
+            c->piscina));
+        tituli[X] = genu;
+    }
+
+    CREDO_GRADUS("bracchiis brevibus eandem domum scandit");
+    _mensuram_vacare(&m);
+    scansor_initiare(&s, _parietem_struere(c, 5.4f, FALSUM, TRABES,
+        II));
+    s.corpus = figura.corpus;
+    scansor_ponere(&s, VECTOR(0.0f, 1.3f, 0.7f), VECTOR(0.0f, 0.0f,
+        1.0f));
+    CREDO_VERUM(s.corpus.bracchium < 0.3f);
+    per (k = ZEPHYRUM; k < 1200u; k++)
+    {
+        StereometriaVector o = VECTOR(0.0f, 0.0f, 0.0f);
+
+        _agere(&s, &m, 0.0f, 1.0f, FALSUM, I);
+        si (k % XL != ZEPHYRUM)
+        {
+            perge;
+        }
+        scansor_positura(&s, &p);
+        scansor_figuram_ponere(&figura, &p, matrices);
+        /* cardines nodorum in cardinibus positurae */
+        si (   _distantia(stereometria_punctum_transformare(
+                   matrices[XII], o, NIHIL), p.membra[II].finis)
+               > 0.001f
+            || _distantia(stereometria_punctum_transformare(
+                   matrices[V], o, NIHIL), p.membra[I].medium)
+               > 0.001f
+            || stereometria_productum(
+                   stereometria_directionem_transformare(matrices[XII],
+                   VECTOR(0.0f, 0.0f, 1.0f)), p.pedes[ZEPHYRUM].via)
+               < 0.999f)
+        {
+            frange;
+        }
+    }
+    CREDO_AEQUALIS_I32(k, 1200u);
+    CREDO_AEQUALIS_I32((i32)s.status, (i32)SCANSOR_STAT);
+    CREDO_VERUM(s.pectus.y > 6.3f);
+    CREDO_VERUM(m.lapsus == 0.0f);
+    CREDO_VERUM(m.defectus < 0.02f);
+    CREDO_VERUM(m.digiti > 0.3f);
+    CREDO_VERUM(m.genua > -0.03f);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "membrum", _sectio_membrum, NIHIL, NIHIL, NIHIL, NIHIL },
     { "ansae", _sectio_ansae, NIHIL, NIHIL, NIHIL, NIHIL },
@@ -538,6 +661,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "cursus", _sectio_cursus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "subgrunda", _sectio_subgrunda, NIHIL, NIHIL, NIHIL, NIHIL },
     { "lapsus", _sectio_lapsus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "figura", _sectio_figura, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

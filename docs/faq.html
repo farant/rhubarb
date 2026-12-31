@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2473 questions in 669 units · quomodo 1381 · cur 339 · quid 349 · possumne 404</p>
+<p class="nota">2474 questions in 670 units · quomodo 1382 · cur 339 · quid 349 · possumne 404</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -534,6 +534,7 @@
 <li><a href="#scaena_titulus">scaena_titulus</a> <span class="nota">1</span></li>
 <li><a href="#scansio">scansio</a> <span class="nota">2</span></li>
 <li><a href="#scansio_ansae">scansio_ansae</a> <span class="nota">2</span></li>
+<li><a href="#scansor_figura">scansor_figura</a> <span class="nota">1</span></li>
 <li><a href="#scriba_actiones">scriba_actiones</a> <span class="nota">2</span></li>
 <li><a href="#scriba_applicatio">scriba_applicatio</a> <span class="nota">8</span></li>
 <li><a href="#scriba_documentum">scriba_documentum</a> <span class="nota">8</span></li>
@@ -7041,6 +7042,13 @@
 <div class="responsum">Give the finished Statua to scansio_facies_struere. It marks every nearly level edge that sticks out and has room for fingers above it. scansio_ansas_quaerere lists the holds near a point. Nothing is placed by hand.<br><span class="nota">symbolum <code>scansio_facies_struere</code> <code>scansio_ansae</code> <code>scansio_ansas_quaerere</code></span></div></li>
 <li id="scansio_ansae-2"><span class="status">quomodo</span>how do I make rock climbable everywhere but a plaster wall only by its ledges?
 <div class="responsum">Pass one flag per material in liberae. On a material marked VERUM the hands may grip the plain surface. On others only holds count.<br><span class="nota">symbolum <code>scansio_facies_struere</code></span></div></li>
+</ol>
+
+<h2 id="scansor_figura">scansor_figura</h2>
+<p class="nota"><a href="../include/scansor_figura.h"><code>include/scansor_figura.h</code></a> · <a href="../lib/scansor_figura.interrogationes.stml"><code>lib/scansor_figura.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="scansor_figura-1"><span class="status">quomodo</span>how do I make a character of ours climb?
+<div class="responsum">Read the Statua once with scansor_figuram_legere: it finds the joints by title and measures arms, legs, fists and soles itself. Copy its corpus into the Scansor after scansor_initiare, and every frame call scansor_positura and then scansor_figuram_ponere, which fills one world matrix per node.<br><span class="nota">symbolum <code>scansor_figuram_legere</code> <code>scansor_figuram_ponere</code> <code>scansor_positura</code></span></div></li>
 </ol>
 
 <h2 id="scriba_actiones">scriba_actiones</h2>

@@ -24,6 +24,7 @@
 #include "proscaenium.h"
 #include "provenientia.h"
 #include "scansio.h"
+#include "scansor_figura.h"
 #include "statua_glb.h"
 #include "statua_structor.h"
 #include <math.h>
@@ -154,6 +155,7 @@ nomen structura {
     constans character* formae[FORMAE_MAXIMAE];
                    i32  formarum;
                    f32  latus;         /* oculus: gradus a latere */
+    constans character* figura;        /* GLB; NIHIL = figura vicaria */
                    f32  initium[V];    /* X Y Z pectoris, facies X Z */
 } Optiones;
 
@@ -178,6 +180,9 @@ nomen structura {
    StereometriaVector  initii_foras;
                 Forma  notae;          /* ansae monstratae */
                 Forma  partes[PARTES];
+        ScansorFigura  figura;         /* si statua non NIHIL */
+                Forma  figurae_forma;
+                  b32* figurae_celata;   /* nodi qui non pinguntur */
         ScansioFacies* facies;
               Scansor  scansor;
          ScansorIussa  iussa;
@@ -217,6 +222,7 @@ _usus (vacuum)
         "               [-basis PATH]\n"
         "               [-forma MODEL.glb ... -initium X,Y,Z,FX,FZ\n"
         "               [-libera]] [-latus DEGREES]\n"
+        "               [-figura MODEL.glb]\n"
         "Climbing on a rough cliff and on a house wall. Hands and\n"
         "feet hold real places found in the shapes.\n"
         "-domus starts at the house, -fabula plays a set climb,\n"
@@ -269,6 +275,11 @@ _optiones_legere (
             o->cursus  = VERUM;
             o->domus   = VERUM;
             o->fabula  = VERUM;
+        }
+        alioquin si (strcmp(t, "-figura") == ZEPHYRUM && *v)
+        {
+            o->figura = v;
+            k++;
         }
         alioquin si (strcmp(t, "-latus") == ZEPHYRUM && atoi(v))
         {
@@ -625,6 +636,51 @@ _formas_onerare (
     redde cursus->facies != NIHIL;
 }
 
+/* figura domus loco vicariae; baculum in manu dextra non fertur */
+interior b32
+_figuram_onerare (
+                Cursus* cursus,
+    constans character* via)
+{
+    StatuaFructus fructus = statua_glb_legere(filum_legere_totum(via,
+        cursus->piscina), cursus->piscina);
+            Forma* forma = &cursus->figurae_forma;
+              i32  n;
+
+    si (   !fructus.successus
+        || !scansor_figuram_legere(&cursus->figura, fructus.statua,
+            fructus.tituli, cursus->piscina))
+    {
+        fprintf(stderr, "scansor: %s ? (no such joints)\n", via);
+        redde FALSUM;
+    }
+    forma->statua           = fructus.statua;
+    forma->matrices         = (StereometriaMatrix*)
+        piscina_allocare_ordinatum(cursus->piscina, (memoriae_index)
+        forma->statua->nodorum * magnitudo(StereometriaMatrix), VIII);
+    cursus->figurae_celata  = (b32*)piscina_allocare(cursus->piscina,
+        (memoriae_index)forma->statua->nodorum * magnitudo(b32));
+    si (!forma->matrices || !cursus->figurae_celata)
+    {
+        redde FALSUM;
+    }
+    per (n = ZEPHYRUM; n < forma->statua->nodorum; n++)
+    {
+        s32 m = (s32)n;
+
+        cursus->figurae_celata[n] = FALSUM;
+        dum (m >= ZEPHYRUM)
+        {
+            si (chorda_aequalis_literis(fructus.tituli[m], "baculum"))
+            {
+                cursus->figurae_celata[n] = VERUM;
+            }
+            m = forma->statua->nodi[m].parens;
+        }
+    }
+    redde VERUM;
+}
+
 interior b32
 _scaenam_struere (
     Cursus* cursus,
@@ -653,6 +709,10 @@ _scaenam_struere (
     per (k = ZEPHYRUM; k < III; k++)
     {
         liberae[saxa[k]] = VERUM;
+    }
+    si (o->figura && !_figuram_onerare(cursus, o->figura))
+    {
+        redde FALSUM;
     }
     si (o->formarum > ZEPHYRUM)
     {
@@ -724,6 +784,7 @@ _partes_struere (
     per (k = ZEPHYRUM; k < PARTES; k++)
     {
         StatuaStructor* s = statua_structor_creare(cursus->piscina);
+        ScansorCorpus corpus;
         s32 pilus = statua_structor_materia(s, 96.0f, 92.0f, 96.0f,
             FALSUM);
         s32 corium = statua_structor_materia(s, 116.0f, 74.0f, 40.0f,
@@ -739,6 +800,7 @@ _partes_struere (
         s32 bracae = statua_structor_materia(s, 66.0f, 82.0f, 118.0f,
             FALSUM);
 
+        scansor_corpus_ordinarium(&corpus);
         commutatio (k)
         {
             casus PARS_TRUNCUS:
@@ -770,11 +832,11 @@ _partes_struere (
                     -0.04f), VECTOR(0.08f, 0.09f, 0.05f), 0.0f, I);
                 frange;
             casus PARS_BRACCHIUM:
-                _os_struere(s, camisia, SCANSOR_BRACCHIUM, 0.115f,
+                _os_struere(s, camisia, corpus.bracchium, 0.115f,
                     0.095f);
                 frange;
             casus PARS_ANTEBRACCHIUM:
-                _os_struere(s, pilus, SCANSOR_BRACCHIUM, 0.092f,
+                _os_struere(s, pilus, corpus.bracchium, 0.092f,
                     0.068f);
                 frange;
             casus PARS_MANUS:
@@ -782,10 +844,10 @@ _partes_struere (
                     0.05f), VECTOR(0.095f, 0.055f, 0.11f), 0.0f, I);
                 frange;
             casus PARS_FEMUR:
-                _os_struere(s, bracae, SCANSOR_CRUS, 0.135f, 0.105f);
+                _os_struere(s, bracae, corpus.femur, 0.135f, 0.105f);
                 frange;
             casus PARS_TIBIA:
-                _os_struere(s, bracae, SCANSOR_CRUS, 0.104f, 0.075f);
+                _os_struere(s, bracae, corpus.femur, 0.104f, 0.075f);
                 frange;
             ordinarius:
                 /* origo talus; calx fusca post, digiti clari ante */
@@ -813,6 +875,10 @@ _incipere (
     Cursus* cursus)
 {
     scansor_initiare(&cursus->scansor, cursus->facies);
+    si (cursus->figura.statua)
+    {
+        cursus->scansor.corpus = cursus->figura.corpus;
+    }
     scansor_ponere(&cursus->scansor, cursus->domus ? VECTOR(
         cursus->cursus ? 7.4f : 2.6f, 1.3f, 0.75f) : VECTOR(-6.6f, 1.3f,
         1.1f), VECTOR(0.0f, 0.0f, 1.0f));
@@ -854,7 +920,8 @@ _fabulam_agere (
     /* in summo lusor quiescit */
     cursus->iussa.dextrorsum  = f[k].dextrorsum;
     cursus->iussa.sursum      = cursus->scansor.status == SCANSOR_STAT
-        && cursus->scansor.pectus.y > 5.0f ? 0.0f : f[k].sursum;
+        && cursus->scansor.pectus.y > (cursus->domus ? 5.0f : 9.0f)
+        ? 0.0f : f[k].sursum;
     si ((s32)k != cursus->fabulae_versus)
     {
         cursus->iussa.salit     = f[k].salit;
@@ -1095,6 +1162,22 @@ _corpus_addere (
     StereometriaVector caelum = VECTOR(0.0f, 1.0f, 0.0f);
 
     scansor_positura(&cursus->scansor, &p);
+    si (cursus->figura.statua)
+    {
+        Forma* forma = &cursus->figurae_forma;
+
+        scansor_figuram_ponere(&cursus->figura, &p, forma->matrices);
+        per (k = ZEPHYRUM; k < forma->statua->nodorum; k++)
+        {
+            si (cursus->figurae_celata[k])
+            {
+                memset(forma->matrices[k].e, ZEPHYRUM, XII * magnitudo(
+                    f32));
+            }
+        }
+        _formam_addere(cursus, forma, stereometria_identitas());
+        redde;
+    }
     _formam_addere(cursus, &cursus->partes[PARS_TRUNCUS],
         _locatio(p.pectus, p.sursum, p.frons));
     /* caput: +z quo spectat, y quam proxime sursum */

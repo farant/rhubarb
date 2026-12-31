@@ -253,7 +253,7 @@
                      saltator_mores saltator_oculus saltator_via"/>
     <familia titulus="scansio" utitur="corpora"
              descriptio="scansio: ansae ex formis lectae, membra flexa, corpus inter ea pendens"
-             moduli="membrum_flexum scansio scansio_ansae"/>
+             moduli="membrum_flexum scansio scansio_ansae scansor_figura"/>
     <familia titulus="superficies" moduli="superficies"
              utitur="fixus textura_genita"/>
     <familia titulus="textura_genita" moduli="textura_genita" utitur="fixus"/>

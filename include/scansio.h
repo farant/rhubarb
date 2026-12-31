@@ -34,12 +34,24 @@
 #include "scansio_ansae.h"
 #include "stereometria.h"
 
-/* mensurae corporis II unitates alti (unitates mundi) */
-#define SCANSOR_BRACCHIUM    0.44f     /* os unum; duo in membro */
-#define SCANSOR_CRUS         0.42f
-#define SCANSOR_PES          0.22f     /* a talo ad digitos */
-#define SCANSOR_TALUS        0.07f     /* talus supra plantam */
-#define SCANSOR_STATURA      1.30f     /* pectus supra pedes stantis */
+/* mensurae corporis in unitatibus mundi; figura II fere alta. Ex ossibus
+ * figurae cuiusvis: scansor_figura.h */
+nomen structura {
+    f32 statura;           /* pectus supra humum stantis */
+    f32 distantia;         /* pectus a muro */
+    f32 bracchium;
+    f32 antebracchium;     /* usque ad medium pugni */
+    f32 femur;
+    f32 tibia;             /* usque ad talum */
+    f32 pes;               /* a talo ad digitos */
+    f32 talus;             /* supra plantam */
+    f32 radices[IV][II];   /* umeri, coxae a pectore: dextrorsum,
+                            * secundum spinam */
+    f32 quies[IV][II];     /* membra quieta a pectore */
+    f32 passus[II];        /* manus, pedis: ultra quietem */
+    f32 pedes_infra;       /* propius manus pes non ascendit */
+    f32 pendens;           /* pectus infra manus solis manibus */
+} ScansorCorpus;
 
 nomen enumeratio {
     SCANSOR_MANUS_SINISTRA = ZEPHYRUM,
@@ -86,6 +98,7 @@ nomen structura {
 
 nomen structura {
     constans ScansioFacies* facies;
+             ScansorCorpus  corpus;
              ScansorStatus  status;
         StereometriaVector  pectus;
         StereometriaVector  velocitas;
@@ -133,6 +146,13 @@ nomen structura {
             ScansorPes pedes[II];    /* finis cruris est TALUS */
 } ScansorPositura;
 
+/* figura vicaria, II unitates alta */
+vacuum
+scansor_corpus_ordinarium (
+    ScansorCorpus* c);
+
+/* corpus ordinarium accipit; aliud post eam in s->corpus ponitur et
+ * manet */
 vacuum
 scansor_initiare (
                    Scansor* s,

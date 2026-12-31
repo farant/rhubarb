@@ -830,6 +830,7 @@ Climbing with hands and feet on real places. Not used by the walker yet;
 | `membrum_flexum` | Bends a two-part limb so that its end reaches a point, and places the bones. | `membrum_flectere(radix, meta, a, b, polus)` |
 | `scansio` | A body that climbs, leaps, hangs and pulls itself up between holds. | `scansor_gradi(&s, &iussa, dt)` |
 | `scansio_ansae` | Finds ledges and sills to hold in any model. | `scansio_facies_struere(statua, liberae, piscina)` |
+| `scansor_figura` | Puts any of our characters on the climber, with sizes read from its own joints. | `scansor_figuram_legere(&f, statua, tituli, piscina)` |
 
 ### `superficies`
 
