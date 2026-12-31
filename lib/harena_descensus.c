@@ -104,6 +104,7 @@ harena_descensus_incipere (
                               i64  semen,
                               i32  athletarum)
 {
+    harena_ordo_incipere(&d->ordo, semen);
     d->semen        = semen;
     d->in_bello     = FALSUM;
     d->in_saltu     = FALSUM;
@@ -182,29 +183,42 @@ harena_descensus_extra_hypogeum (
     redde harena_descensus_oculo_alio(d) || d->in_bello;
 }
 
+/* genus cuius intervalla[] hic non ponitur numquam sua sponte venit */
+interior HarenaOrdoMores
+_mores_ordinis (
+    constans HarenaDescensusMores* mores,
+                              i32  athletarum)
+{
+    HarenaOrdoMores m;
+                s32 carri = mores->carrus_per;
+
+    memset(&m, ZEPHYRUM, magnitudo(m));
+    m.saltus_per  = mores->saltus_per;
+    m.carrus_per  = carri;
+    m.athletarum  = athletarum;
+    /* solis a latere carri partem suam demunt */
+    m.intervalla[HARENA_DESCENSUS_SALTUS]  = carri > I
+        ? mores->saltus_per * carri / (carri - I)
+        : carri == I ? ZEPHYRUM : mores->saltus_per;
+    m.intervalla[HARENA_DESCENSUS_CIRCUS]  = mores->vehiculorum
+        ? mores->saltus_per * mores->circus_per : ZEPHYRUM;
+    m.intervalla[HARENA_DESCENSUS_VORAGO]  = mores->vorago_per;
+    m.intervalla[HARENA_DESCENSUS_BELLUM]  = mores->bellum_per;
+    redde m;
+}
+
 HarenaDescensusLocus
 harena_descensus_locus (
     constans HarenaDescensusMores* mores,
+                              i64  semen,
+                              i32  athletarum,
                               s32  profunditas)
 {
-    si (harena_saltus_solum_est(mores->saltus_per, profunditas))
-    {
-        si (   mores->vehiculorum && harena_circus_solum_est(
-            mores->saltus_per, mores->carrus_per, mores->circus_per,
-            profunditas))
-        {
-            redde HARENA_DESCENSUS_CIRCUS;
-        }
-        redde harena_carrus_solum_est(mores->saltus_per,
-            mores->carrus_per, profunditas)
-            ? HARENA_DESCENSUS_CARRUS : HARENA_DESCENSUS_SALTUS;
-    }
-    si (harena_vorago_solum_est(mores->vorago_per, profunditas))
-    {
-        redde HARENA_DESCENSUS_VORAGO;
-    }
-    redde harena_bellum_solum_est(mores->bellum_per, profunditas)
-        ? HARENA_DESCENSUS_BELLUM : HARENA_DESCENSUS_HYPOGEUM;
+    HarenaOrdoMores m = _mores_ordinis(mores, athletarum);
+         HarenaOrdo o;
+
+    harena_ordo_incipere(&o, semen);
+    redde harena_ordo_locus(&o, &m, profunditas);
 }
 
 interior PugnaMores
@@ -345,9 +359,12 @@ _locum_proprium_incipere (
     constans HarenaDescensusMores* mores,
                               s32  profunditas)
 {
-    HarenaDescensusLocus locus = harena_descensus_locus(mores,
+         HarenaOrdoMores m      = _mores_ordinis(mores,
+             pugna->athletarum);
+    HarenaDescensusLocus locus  = harena_ordo_locus(&d->ordo, &m,
         profunditas);
 
+    harena_ordo_notare(&d->ordo, &m, profunditas, locus);
     redde locus != HARENA_DESCENSUS_HYPOGEUM
         && (_pro_hypogeo_incipere(d, pugna, mores, profunditas, locus)
         || ((locus == HARENA_DESCENSUS_CARRUS

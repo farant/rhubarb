@@ -33,6 +33,7 @@
 #include "harena_iactus.h"
 #include "harena_machinae.h"
 #include "harena_merces.h"
+#include "harena_ordo.h"
 #include "harena_saltus.h"
 #include "harena_vorago.h"
 #include "piscina.h"
@@ -64,16 +65,6 @@ nomen structura {
                            s32  machinae;     /* harena.machinae */
 } HarenaDescensusMores;
 
-/* qualia sola descensus habeat */
-nomen enumeratio {
-    HARENA_DESCENSUS_HYPOGEUM = ZEPHYRUM,
-    HARENA_DESCENSUS_SALTUS,
-    HARENA_DESCENSUS_CARRUS,
-    HARENA_DESCENSUS_VORAGO,
-    HARENA_DESCENSUS_BELLUM,
-    HARENA_DESCENSUS_CIRCUS
-} HarenaDescensusLocus;
-
 nomen enumeratio {
     HARENA_DESCENSUS_PERGIT = ZEPHYRUM,
     HARENA_DESCENSUS_LOCUS_NOVUS,         /* pugna et locus alia sunt */
@@ -104,6 +95,7 @@ nomen structura {
                                      * hypogeo, potentiae lusoris manent */
       HarenaCircus* circus;
                b32  in_circo;       /* item; oculus post vehiculum */
+        HarenaOrdo  ordo;          /* quae sola iam fuerint */
                i64  semen;
                i32  adventus;       /* gradus in loco novo */
                i32  post_casum;        /* gradus post casum */
@@ -179,10 +171,13 @@ harena_descensus_in_circum (
     constans HarenaDescensusMores* mores,
                               s32  profunditas);
 
-/* quale solum  sit cum ex superiore descenditur */
+/* quale solum sit cum ex superiore descenditur (harena_ordo.h), quasi
+ * lusor idem a primo venisset */
 HarenaDescensusLocus
 harena_descensus_locus (
     constans HarenaDescensusMores* mores,
+                              i64  semen,
+                              i32  athletarum,
                               s32  profunditas);
 
 /* idem in campo belli (harena_bellum.h) */

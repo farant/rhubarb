@@ -1365,7 +1365,8 @@ _solum_proprium_ponere (
 {
     HarenaDescensusMores mores = _mores_descensus(cursus);
 
-    commutatio (harena_descensus_locus(&mores, cursus->saltus_primus))
+    commutatio (harena_descensus_locus(&mores, (i64)cursus->semen,
+        cursus->athletarum, cursus->saltus_primus))
     {
         casus HARENA_DESCENSUS_SALTUS:
             cursus->ab_saltu = VERUM;
