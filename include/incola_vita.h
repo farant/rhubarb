@@ -202,6 +202,13 @@ incola_vitae_praescriptum (
     IncolaePraescriptum* p,
                     s32* munus);
 
+/* ars eiusdem: "raedarius", "pistor" ...; "corvus" sine arte.
+ * Tituli oppidanorum: incola_oppidanus */
+constans character*
+incola_vitae_ars (
+    i32 semen,
+    s32 index);
+
 /* primus, numerus, vicini, longitudines, latitudines itinerum ex
  * punctis et finibus itinerum computare; @r->vicini locum II * iterum
  * habeat */

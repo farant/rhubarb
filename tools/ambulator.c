@@ -439,6 +439,7 @@
 #include "ambulator_silva.h"
 #include "ambulator_stelae.h"
 #include "ambulator_unda.h"
+#include "ambulator_sermones.h"
 #include "ambulator_vicani.h"
 #include "ambulator_aliger.h"
 #include "ambulator_visor.h"
@@ -836,6 +837,7 @@ nomen structura {
              OppidumLocus  oppidum;        /* regio eum monstrat */
                       b32  oppidum_valet;
           AmbulatorVicani  vicani;
+        AmbulatorSermones  sermones;       /* vicanorum */
                       f32  rupis_tegula;    /* latus eius in unitatibus;
                                            * ZEPHYRUM nondum genita */
                     s64 iter;         /* centrum tesserarum orientem
@@ -5684,6 +5686,42 @@ _sermonem_parare (
     _eruditionem_addere(cursus, optiones);
 }
 
+/* sarcina absens: gens eius tacet. -verba, -kana et hic valent */
+interior vacuum
+_sermones_vicanorum_parare (
+               Cursus* cursus,
+    constans Optiones* optiones)
+{
+    i32 k;
+    i32 j;
+
+    si (!ambulator_sermones_parare(&cursus->sermones,
+        cursus->vicani.vita, (i32)optiones->oppidum,
+        optiones->programma, cursus->pro.pictrix, cursus->piscina))
+    {
+        fprintf(stderr, "ambulator: vicani tacent (linguae)\n");
+        redde;
+    }
+    per (k = ZEPHYRUM; optiones->verba
+        && k < cursus->sermones.sermo.linguarum; k++)
+    {
+        SermoLinguae* l = &cursus->sermones.sermo.linguae[k];
+              chorda  malum;
+
+        /* verbum linguae alterius hic ignotum est: tacetur */
+        (vacuum)dicta_verba_discere(&l->dicta, optiones->verba, &malum);
+        per (j = ZEPHYRUM; j < l->dicta.verborum; j++)
+        {
+            si (l->dicta.verba[j].inventum)
+            {
+                (vacuum)eruditio_verbum_discere(
+                    &cursus->eruditio_addita, l->lingua,
+                    l->dicta.verba[j].id);
+            }
+        }
+    }
+}
+
 interior vacuum
 _castra_parare (
                Cursus* cursus,
@@ -7755,6 +7793,25 @@ _defectus_curare (
     }
 }
 
+/* bullae loquentium; nulla alteram tegit, mercator primus */
+interior vacuum
+_sermones_pingere (
+                   Cursus* cursus,
+    constans StatuaOculus* oculus,
+                      i32  x,
+                      i32  y,
+                      i32  latitudo,
+                      i32  altitudo)
+{
+    SermoAreae areae;
+
+    areae.numerus = ZEPHYRUM;
+    sermo_mercatoris_pingere(&cursus->sermo, oculus, x, y, latitudo,
+        altitudo, &areae);
+    ambulator_sermones_pingere(&cursus->sermones, oculus, x, y,
+        latitudo, altitudo, &areae);
+}
+
 /* super scaenam: lux litterarum, voces, monita */
 interior vacuum
 _lapides_pingere (
@@ -7830,8 +7887,8 @@ _scaenam_pingere (
             cursus->quadra_machinae++;
         }
         _defectus_curare(cursus, mutata);
-        sermo_mercatoris_pingere(&cursus->sermo, &scaena.oculus, x, y,
-            latitudo, altitudo, NIHIL);
+        _sermones_pingere(cursus, &scaena.oculus, x, y, latitudo,
+            altitudo);
         _lapides_pingere(cursus, &scaena.oculus, x, y, latitudo,
             altitudo);
         redde;
@@ -7845,8 +7902,7 @@ _scaenam_pingere (
         cursus->quadra_machinae++;
     }
     _defectus_curare(cursus, mutata);
-    sermo_mercatoris_pingere(&cursus->sermo, &scaena.oculus, x, y,
-        latitudo, altitudo, NIHIL);
+    _sermones_pingere(cursus, &scaena.oculus, x, y, latitudo, altitudo);
     _lapides_pingere(cursus, &scaena.oculus, x, y, latitudo, altitudo);
 }
 
@@ -8855,6 +8911,10 @@ _pictricem_parare (
     {
         _sermonem_parare(cursus, optiones);
     }
+    si (cursus->vicani.vita && cursus->pro.pictrix)
+    {
+        _sermones_vicanorum_parare(cursus, optiones);
+    }
     si (   cursus->stelae.valet && cursus->pro.pictrix
         && cursus->litterae
         && !ambulator_stelas_machinae_ligare(&cursus->stelae,
@@ -9126,6 +9186,37 @@ _aves_curare (
                &cursus->constitutio.aves, &tempus,
                &cursus->regio_limacum, c->x, c->y, c->z,
                (f32)ms / 1000.0f))
+    {
+        redde FALSUM;
+    }
+    ambulator_pingendum_ponere(&cursus->ambulator);
+    redde VERUM;
+}
+
+/* quid vicani circa personam dicant */
+interior b32
+_sermones_curare (
+    Cursus* cursus,
+       s64  ms)
+{
+    constans MundusCorpus* c = &cursus->ambulator.latus.lusor.corpus;
+                 Eruditio  e = cursus->possessiones.eruditio;
+                      f32  pluvia  = cursus->aura_valet
+                          ? aura_effectus(&cursus->aura).pluvia : 0.0f;
+                      b32  serenum = cursus->aura_valet
+                          && cursus->aura.genus == AURA_SERENA;
+
+    si (!cursus->sermones.valet)
+    {
+        redde FALSUM;
+    }
+    eruditio_unire(&e, &cursus->eruditio_addita);
+    si (!ambulator_sermones_gradui(&cursus->sermones,
+        _in_terra(cursus) ? cursus->vicani.vita : NIHIL, c->x, c->y,
+        c->z, &e, ambulator_sermonum_tempora(cursus->horologium
+        ? cursus->hora : -1.0f, pluvia > PLUVIA_SERMONIS, serenum,
+        cursus->tempus_anni == III), cursus->sermo.linea != SERMO_NULLA
+        && cursus->sermo.valet, (i32)ms))
     {
         redde FALSUM;
     }
@@ -9730,6 +9821,7 @@ _gradum_facere (
     eventa = _corvos_curare(cursus, ms) || eventa;
     eventa = _aves_curare(cursus, ms) || eventa;
     eventa = _vicanos_curare(cursus, ms) || eventa;
+    eventa = _sermones_curare(cursus, ms) || eventa;
     victus = cursus->pugna.gigas.victus;
     eventa = _pugnam_curare(cursus, ms) || eventa;
     eventa = _victoriam_curare(cursus, victus, ms) || eventa;
@@ -9779,6 +9871,7 @@ _finire (
         _terrenum_notare(cursus);
         _libras_solvere(cursus);
         sermo_mercatoris_claudere(&cursus->sermo);
+        ambulator_sermones_claudere(&cursus->sermones);
         ambulator_stelas_solvere(&cursus->stelae);
         si (cursus->hortus)
         {
