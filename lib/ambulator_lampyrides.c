@@ -2,8 +2,8 @@
 
 #include "ambulator_lampyrides.h"
 
-#include <string.h>
 #include "gramen.h"
+#include <string.h>
 
 /* passus quo clivus et vicinia quaeruntur */
 #define CLIVI_PASSUS    2.0f
