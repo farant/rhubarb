@@ -35,3 +35,13 @@ With 5 XP for a small enemy, 100 for a boss, and 60 + 40 (n - 1) from level n to
 n + 1, those 12 floors give about 2450 XP. Totals: level 5 = 480,
 level 10 = 1980, level 20 = 7980, level 30 = 17980. At level 20 a troll is an
 eighth of a level, at level 37 (the highest of Fran's characters) a fifteenth.
+
+## 2026-12-31: swarm floors
+
+Measured with the computer player (seed 3, floor 10): one swarm is about
+5000 monsters in 400 seconds, 1775 of them in the first 200. One XP each
+would be six levels at level 18, so every FIFTH monster gives 1
+(`TURBAE_PARS` in harena_descensus.c, `artes.experientia.turba`): about
+1000 XP a swarm. The count is the swarm's own `turba->victi`, not the
+death events: 14 of 5041 deaths had no event of their own in the step.
+In the deeper warzone every fifth small boss counts as a boss.

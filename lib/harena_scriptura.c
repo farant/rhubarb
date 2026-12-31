@@ -1,6 +1,7 @@
 /* harena_scriptura.c - vide harena_scriptura.h */
 
 #include "harena_scriptura.h"
+#include "personae_ludi.h"
 #include "chorda.h"
 #include "harena_merces_scriptura.h"
 #include <math.h>
@@ -14,6 +15,8 @@
 #define LINEARUM_SPATIUM VIII
 #define MONITI_GRADUS    240u
 #define LINEA_SIGNI      LXXX     /* vitae signi pixela */
+#define LINEAE_LITTERAE  50u      /* linea artium commilitonis */
+#define COMMILITONIS_GRADUS CDLXXX  /* quamdiu artes eius legantur */
 /* loquens tot pixelis extra schirmum adhuc iuxta oram auditur */
 #define EXTRA            70
 /* in solo novo tenebrae recedunt */
@@ -671,6 +674,153 @@ _partem_pingere (
     }
 }
 
+/* artes commilitonis in lineas divisae, in medio ab @y */
+interior vacuum
+_artes_commilitonis (
+         HarenaScriptura* s,
+      constans Commilito* c,
+                     i32  y)
+{
+    constans character* tituli[COMMILITO_TITULI];
+        CommilitoGenus  genera[COMMILITO_TITULI];
+             character  linea[C];
+                   i32  numerus = commilito_artes_enumerare(c, tituli,
+                       genera);
+                   i32  k;
+
+    linea[ZEPHYRUM] = '\0';
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        b32 novum = k == ZEPHYRUM || genera[k] != genera[k - I];
+
+        /* arma quaeque lineam suam habent; longa dividitur */
+        si (linea[ZEPHYRUM] && (novum || strlen(linea)
+            + strlen(tituli[k]) + II > LINEAE_LITTERAE))
+        {
+            harena_scriptura_linea(s, y, VERUM, RGB(CCL, CCL, CCXL),
+                linea);
+            linea[ZEPHYRUM]  = '\0';
+            y                += XI;
+        }
+        si (novum)
+        {
+            sprintf(linea, "%s:", commilito_generis_titulus(genera[k]));
+        }
+        si (linea[ZEPHYRUM])
+        {
+            strcat(linea, " ");
+        }
+        strcat(linea, tituli[k]);
+        si (k + I < numerus && genera[k + I] == genera[k])
+        {
+            strcat(linea, ",");
+        }
+    }
+    harena_scriptura_linea(s, y, VERUM, RGB(CCL, CCL, CCXL), linea);
+}
+
+/* VERUM: aliquid de commilitone in linea media scriptum est */
+interior b32
+_commilitonem_scribere (
+               HarenaScriptura* s,
+         constans HarenaBellum* b,
+                constans Pugna* p,
+                           i32  adventus)
+{
+      constans Commilito* c       = &b->commilito;
+     constans character*  titulus = persona_ludi(c->persona)
+         ? persona_ludi(c->persona)->monstrandus : "";
+               character  textus[C];
+
+    si (adventus < COMMILITONIS_GRADUS)
+    {
+        sprintf(textus, "%s fights beside you", titulus);
+        harena_scriptura_linea(s, CXVIII, VERUM, RGB(CXXX, CXC, CCLV),
+            textus);
+        _artes_commilitonis(s, c, CXXX);
+    }
+    si (p->athletae[ZEPHYRUM].actus == PUGNA_IACET)
+    {
+        sprintf(textus, "%s is coming to help you up", titulus);
+        harena_scriptura_linea(s, L, VERUM, RGB(CCXL, C, C), textus);
+        redde VERUM;
+    }
+    si (p->athletae[I].actus == PUGNA_IACET)
+    {
+        f32 restat = COMMILITO_SURGIT - c->iacet;
+
+        sprintf(textus, "%s is down for %d s. Stand close to help",
+            titulus, (integer)ceil((f64)(restat > 0.0f ? restat
+            : 0.0f)));
+        harena_scriptura_linea(s, L, VERUM, RGB(CXXX, CXC, CCLV),
+            textus);
+        redde VERUM;
+    }
+    redde FALSUM;
+}
+
+/* duces: quot victi, et vita eorum qui prope sunt */
+interior vacuum
+_duces_scribere (
+          HarenaScriptura* s,
+    constans HarenaBellum* b,
+           constans Pugna* p,
+                      i32  adventus)
+{
+    character textus[C];
+          b32 apertus  = FALSUM;
+          i32 visi     = ZEPHYRUM;
+          i32 x;
+          i32 k;
+
+    /* supra lineas praemiorum, quae ab XXII incipiunt */
+    si (b->patet)
+    {
+        si (b->patet_tempus < 5.0f)
+        {
+            harena_scriptura_linea(s, VI, VERUM, RGB(CCLV, CCXX,
+                CXX), "The barrier is down. Get to the stairs!");
+        }
+    }
+    alioquin
+    {
+        sprintf(textus, "Bosses beaten  %u of %u", b->victi,
+            HARENA_BELLI_VINCENDI);
+        harena_scriptura_linea(s, VI, VERUM, RGB(CCLV, CCXX, CXX),
+            adventus < COMMILITONIS_GRADUS
+            ? "Beat 10 bosses to drop the barrier" : textus);
+        si (adventus >= COMMILITONIS_GRADUS)
+        {
+            _partem_pingere(s, XVI, (f32)b->victi
+                / (f32)HARENA_BELLI_VINCENDI, RGB(CCLV, CLXXX, LXXX));
+        }
+    }
+    per (k = ZEPHYRUM; k < HARENA_BELLI_DUCES; k++)
+    {
+        visi += harena_bellum_dux_auditur(b, k) ? I : ZEPHYRUM;
+    }
+    x = (LATITUDO + LINEARUM_SPATIUM - visi * (LINEAE_PLURIUM
+        + LINEARUM_SPATIUM)) / II;
+    per (k = ZEPHYRUM; k < HARENA_BELLI_DUCES; k++)
+    {
+        si (!harena_bellum_dux_auditur(b, k))
+        {
+            s->vitae_visae[k] = b->duces[k].vita;
+            perge;
+        }
+        apertus = apertus || gigas_apertus(&b->duces[k]);
+        _vitam_gigantis_pingere(s, &b->duces[k], p,
+            harena_bellum_ducis_mores(b, k), &s->vitae_visae[k], x,
+            ALTITUDO - XII, LINEAE_PLURIUM);
+        x += LINEAE_PLURIUM + LINEARUM_SPATIUM;
+    }
+    si (apertus)
+    {
+        harena_scriptura_linea(s, ALTITUDO - XXIII, VERUM, RGB(CCLV,
+            CCXX, CXX), "Worn out: strike!");
+    }
+}
+
 vacuum
 harena_scriptura_bellum (
                HarenaScriptura* s,
@@ -697,7 +847,11 @@ harena_scriptura_bellum (
     {
         redde;
     }
-    si (signum->phasis == PROPOSITUM_DEFENDITUR)
+    si (bellum->altum)
+    {
+        _duces_scribere(s, bellum, p, adventus);
+    }
+    alioquin si (signum->phasis == PROPOSITUM_DEFENDITUR)
     {
         sprintf(textus, signum->desertum
             ? "Go back to the crystal!  %d" : "Defend the crystal  %d",
@@ -724,6 +878,11 @@ harena_scriptura_bellum (
     {
         harena_scriptura_linea(s, L, VERUM, color, "Helping up...");
     }
+    alioquin si (   bellum->commilito.adest
+                 && _commilitonem_scribere(s, bellum, p, adventus))
+    {
+        redde;
+    }
     alioquin si (   p->athletarum > I
                  && (p->athletae[ZEPHYRUM].actus == PUGNA_IACET
                  || p->athletae[I].actus == PUGNA_IACET))
@@ -731,7 +890,7 @@ harena_scriptura_bellum (
         harena_scriptura_linea(s, L, VERUM, RGB(CCXL, C, C),
             "Stand beside your friend to help them up");
     }
-    alioquin si (adventus < MONITI_GRADUS * II)
+    alioquin si (!bellum->altum && adventus < MONITI_GRADUS * II)
     {
         harena_scriptura_linea(s, CL, VERUM, color,
             "Cross the battlefield to the crystal");

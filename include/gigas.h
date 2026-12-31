@@ -178,6 +178,11 @@ nomen structura {
              f32 altum;                /* pedes supra solum */
              b32 cedit;                /* vocans vetat: alius nunc
                                         * oppugnat */
+             b32 ducitur;              /* vocans quoque gradu ponit: ad
+                                        * (dux_x, dux_z) it, neminem
+                                        * petit */
+             f32 dux_x;
+             f32 dux_z;
 } Gigas;
 
 /* conclave novum: athletae ab una parte, gigas dormiens ab altera */

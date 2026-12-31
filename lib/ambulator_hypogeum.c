@@ -183,6 +183,8 @@ ambulator_hypogeum_intrare (
     h->persona[ZEPHYRUM]  = persona < PERSONAE_LUDI ? persona
         : ZEPHYRUM;
     h->persona[I]      = h->persona[ZEPHYRUM];
+    h->descensus.persona     = h->persona[ZEPHYRUM];
+    h->descensus.personarum  = PERSONAE_LUDI;
     h->pausa           = FALSUM;
     h->exitus_petitur  = FALSUM;
     h->bulla_infera    = VERUM;      /* foris fortasse tenta */
@@ -404,6 +406,8 @@ _gradi (
         && ligamina_ictum(&h->ligamina, HARENA_ACTIO_FAUCES);
     h->pugna.athletae[ZEPHYRUM].portata
         = h->mores.visus->portata[h->persona[ZEPHYRUM]];
+    h->pugna.athletae[I].portata = h->mores.visus->portata[
+        harena_descensus_persona(d, I, h->persona[I])];
     d->exitus_petitur  = h->exitus_petitur;
     h->exitus_petitur  = FALSUM;
     h->prior           = h->pugna;
@@ -416,7 +420,8 @@ _gradi (
     }
     si (!a_latere && !harena_descensus_oculo_alio(d))
     {
-        harena_recessum_curare(&h->recessus, &h->pugna);
+        harena_recessum_curare(&h->recessus, &h->pugna,
+            !harena_descensus_commilito_adest(d));
         harena_artes_gradi(&h->liber, &h->possessiones->artes,
             &d->iactus.missilia, &d->elementa.leges);
     }
@@ -584,6 +589,11 @@ _scribere (
             h->pugna.athletae[ZEPHYRUM].vita,
             harena_descensus_vita(d, &mores), VI);
     }
+    si (harena_descensus_commilito_adest(d))
+    {
+        harena_scriptura_vita(s, I, h->pugna.athletae[I].vita,
+            harena_descensus_vita(d, &mores), XVI);
+    }
     si (d->in_saltu)
     {
         harena_scriptura_saltus(s, d->saltus, &h->pugna, d->adventus);
@@ -710,12 +720,16 @@ ambulator_hypogeum_pingere (
                    &h->aequi);
                i32 latitudo;
                i32 altitudo;
+               i32 personae[PUGNA_ATHLETAE];
                b32 bene;
 
     pictrix_magnitudo(pictrix, &latitudo, &altitudo);
+    personae[ZEPHYRUM]  = h->persona[ZEPHYRUM];
+    personae[I]         = harena_descensus_persona(&h->descensus, I,
+        h->persona[I]);
     harena_descensus_oculus(&h->apparatus.descensus, pars);
     bene = harena_pictura_pingere(h->apparatus.pictura, index, h->sp,
-        &h->pugna, &h->prior, h->mores.pugna, &visus, h->persona, pars,
+        &h->pugna, &h->prior, h->mores.pugna, &visus, personae, pars,
         latitudo, altitudo);
     si (   h->sermo && !h->pausa && !h->arbor.patet
         && harena_picturae_oculus(h->apparatus.pictura))

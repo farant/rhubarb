@@ -119,7 +119,23 @@ nomen structura {
                                      * consumitur */
                b32 ad_exitum;      /* lusor ad scalam sursum stat et eam
                                      * spectat: monendus */
+               i32 persona;        /* lusoris primi: vocans ponit;
+                                     * commilito alia est */
+               i32 personarum;     /* ex quot eligatur; 0: commilito
+                                     * nullus venit */
 } HarenaDescensus;
+
+/* VERUM: athleta I commilito est (bellum altum), non lusor */
+b32
+harena_descensus_commilito_adest (
+    constans HarenaDescensus* d);
+
+/* persona athletae @k: commilitonis, aut @solita quam vocans tenet */
+i32
+harena_descensus_persona (
+    constans HarenaDescensus* d,
+                         i32  k,
+                         i32  solita);
 
 /* semen loci: in mundo uno quisque locus hypogeum suum habet */
 i64
@@ -214,6 +230,14 @@ harena_descensus_locus (
 /* idem in campo belli (harena_bellum.h) */
 b32
 harena_descensus_in_bellum (
+                  HarenaDescensus* d,
+                            Pugna* pugna,
+    constans HarenaDescensusMores* mores,
+                              s32  profunditas);
+
+/* idem cum commilitone et decem ducibus; postulat mores.gigantis */
+b32
+harena_descensus_in_bellum_altum (
                   HarenaDescensus* d,
                             Pugna* pugna,
     constans HarenaDescensusMores* mores,

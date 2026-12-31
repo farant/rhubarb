@@ -28,3 +28,20 @@
 - `-solum N` used to build an ordinary floor even where walking down gives a
   jump, minecart, hole or battlefield floor. `harena_descensus_locus` is now the
   one place that decides, for both. `-cubiculum` still means an ordinary floor.
+
+## 2026-12-31 - deeper battlefield: ally and ten bosses
+
+- Asked for by Fran. The deeper battlefield (locus `BELLUM_ALTUM` in `harena_ordo`) calls `harena_bellum_altum_facere`: the
+  crystal is not defended, ten bosses must fall. A plain battlefield runs the old path and
+  draws nothing from the new `Sors`.
+- Only ONE stone golem at a time: `harena_gigas_pictura` holds one picture of
+  it, but one troll picture per slot. The second boss is always a troll then.
+- A boss is a `Gigas` that is led (`ducitur`, `dux_x`, `dux_z`) along a lane
+  until an athlete is near. East of the barrier it is always led, because the
+  player cannot reach it there.
+- The ally is athlete 1, so everything that reads `athletarum` sees two. What
+  must know the difference asks `harena_descensus_commilito_adest`: the camera,
+  the zoom, the HUD, the stairs. `_commilitonem_dimittere` puts `athletarum`
+  back to one before the walk down.
+- `commilito` knows nothing of this floor or of bosses; dodging boss attacks is
+  added around it in `harena_bellum_commilito_velle`.

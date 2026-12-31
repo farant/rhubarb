@@ -565,7 +565,10 @@ _sectio_ordo (
             CREDO_VERUM(l->d.in_circo
                 == (locus == HARENA_DESCENSUS_CIRCUS));
             CREDO_VERUM(l->d.in_bello
-                == (locus == HARENA_DESCENSUS_BELLUM));
+                == (locus == HARENA_DESCENSUS_BELLUM
+                || locus == HARENA_DESCENSUS_BELLUM_ALTUM));
+            CREDO_VERUM(!l->d.in_bello || l->d.bellum->altum
+                == (locus == HARENA_DESCENSUS_BELLUM_ALTUM));
             CREDO_VERUM(l->d.in_furto
                 == (locus == HARENA_DESCENSUS_FURTUM));
             CREDO_VERUM(l->d.in_turba
@@ -636,6 +639,68 @@ _sectio_bellum (
     CREDO_VERUM(harena_descensus_extra_hypogeum(&l->d));
 }
 
+/* solum XIII: commilito adest, decem duces, deinde lusor infra solus */
+interior vacuum
+_sectio_bellum_altum (
+    CredoContextus* c)
+{
+                 Ludus* l        = _ludum_parare(IV);
+     HarenaIactusMores  iactuum  = harena_iactus_mores_ordinarii();
+            GigasMores  lapidei  = gigas_mores_ordinarii();
+            GigasMores  truces   = trux_mores_ordinarii();
+        HarenaViaticum  v;
+                   i32  maxima   = ZEPHYRUM;
+                   i32  k;
+                   i32  j;
+
+    (vacuum)c;
+    l->mores.bellum_per = VI;
+    l->mores.iactus     = &iactuum;
+    l->mores.gigantis   = &lapidei;
+    l->mores.truces     = &truces;
+    l->d.persona        = II;
+    l->d.personarum     = VII;
+    harena_hypogeum_viaticum(&l->d.hypogeum, &l->p, &v);
+    v.profunditas = XII;
+    CREDO_VERUM(harena_descensus_ex_viatico(&l->d, &l->p, &l->mores, IV,
+        &v));
+    CREDO_VERUM(harena_descensus_in_bellum_altum(&l->d, &l->p,
+        &l->mores, (s32)XIII));
+    CREDO_VERUM(l->d.bellum->altum);
+    CREDO_VERUM(harena_descensus_commilito_adest(&l->d));
+    CREDO_AEQUALIS_I32(l->p.athletarum, II);
+    CREDO_VERUM(harena_descensus_persona(&l->d, I, II) != II);
+    CREDO_AEQUALIS_I32(harena_descensus_persona(&l->d, ZEPHYRUM, II),
+        II);
+    per (k = ZEPHYRUM; k < GRADUS_MAXIMI
+        && harena_descensus_profunditas(&l->d) < XIV; k++)
+    {
+        l->p.athletae[ZEPHYRUM].vita = C;
+        per (j = ZEPHYRUM; l->d.in_bello && j < HARENA_BELLI_DUCES; j++)
+        {
+            Gigas* g = &l->d.bellum->duces[j];
+
+            g->vita -= g->adest && !g->ducitur && g->vita > I
+                && k % X == ZEPHYRUM ? (s32)I : (s32)ZEPHYRUM;
+        }
+        maxima = pugna_vivae(&l->p) > maxima ? pugna_vivae(&l->p)
+            : maxima;
+        si (_gradus(l, harena_descensus_automaton(&l->d, &l->p,
+            ZEPHYRUM)) == HARENA_DESCENSUS_FRACTUS)
+        {
+            frange;
+        }
+    }
+    printf("\n  bellum altum: gradus %u, victi %u, vivae %u\n", k,
+        l->d.bellum->victi, maxima);
+    CREDO_AEQUALIS_S32(harena_descensus_profunditas(&l->d), (s32)XIV);
+    CREDO_AEQUALIS_I32(l->d.bellum->victi, HARENA_BELLI_VINCENDI);
+    CREDO_VERUM(maxima < PUGNA_CREATURAE);
+    CREDO_AEQUALIS_I32(l->p.athletarum, I);
+    CREDO_FALSUM(harena_descensus_commilito_adest(&l->d));
+    CREDO_AEQUALIS_I32(l->d.iactus.modi[I], ZEPHYRUM);
+}
+
 /* turba: casus quisque semel, et fonte suo, docet */
 interior vacuum
 _sectio_turba_docet (
@@ -646,20 +711,13 @@ _sectio_turba_docet (
 
     (vacuum)c;
     CREDO_VERUM(harena_descensus_in_turbam(&l->d, &l->p, &l->mores, X));
-    per (k = ZEPHYRUM; k < GRADUS_MAXIMI && l->d.in_turba; k++)
+    per (k = ZEPHYRUM; k < XX * CD && l->d.in_turba; k++)
     {
         l->p.athletae[ZEPHYRUM].vita = C;
         si (_gradus(l, harena_descensus_automaton(&l->d, &l->p,
             ZEPHYRUM)) == HARENA_DESCENSUS_FRACTUS)
         {
             frange;
-        }
-        si (k % MMM == ZEPHYRUM)
-        {
-            imprimere("MENSURA %u victi %u turba %u gigantes %u\n", k,
-                l->d.turba->victi,
-                l->d.merces.victi[EXPERIENTIA_TURBA],
-                l->d.merces.victi[EXPERIENTIA_GIGAS]);
         }
     }
     CREDO_VERUM(l->d.merces.victi[EXPERIENTIA_TURBA] > L);
@@ -954,6 +1012,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "bellum", _sectio_bellum, _parare, _purgare, NIHIL, NIHIL },
     { "turba docet", _sectio_turba_docet, _parare, _purgare, NIHIL,
       NIHIL },
+    { "bellum_altum", _sectio_bellum_altum, _parare, _purgare, NIHIL,
+        NIHIL },
     { "cursus", _sectio_cursus, _parare, _purgare, NIHIL, NIHIL },
     { "exitus", _sectio_exitus, _parare, _purgare, NIHIL, NIHIL },
     { "casus", _sectio_casus, _parare, _purgare, NIHIL, NIHIL },
