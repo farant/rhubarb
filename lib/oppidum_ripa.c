@@ -498,15 +498,63 @@ _taeniam_implere (
     }
 }
 
+/* locus in via carraria cui scalae iunguntur: punctum medii proximum,
+ * inde ad scalas usque prope marginem. Cellae scalarum extra viam
+ * incipiunt; sine hoc rima inter eas et viam patet, quae in rupe alta
+ * est. FALSUM: via nimis longe est */
+interior b32
+_limen_viae (
+    constans OppidumTaenia* v,
+                       s32* x,
+                       s32* z,
+                       s32* y)
+{
+    s32 optimum  = A_VIA * XII;
+    s32 p_x      = *x;
+    s32 p_z      = *z;
+    b32 inventum = FALSUM;
+    s32 i;
+
+    per (i = ZEPHYRUM; i + I < v->puncta; i++)
+    {
+        s32 m_x  = (v->a_x[i] + v->b_x[i]) / II;
+        s32 m_z  = (v->a_z[i] + v->b_z[i]) / II;
+        s32 d_x  = (v->a_x[i + I] + v->b_x[i + I]) / II - m_x;
+        s32 d_z  = (v->a_z[i + I] + v->b_z[i + I]) / II - m_z;
+        s32 qq   = _maior(I, d_x * d_x + d_z * d_z);
+        s32 t    = _maior(ZEPHYRUM, _minor(qq, (p_x - m_x) * d_x + (p_z
+            - m_z) * d_z));
+        s32 c_x  = m_x + (s32)((s64)d_x * t / qq);
+        s32 c_z  = m_z + (s32)((s64)d_z * t / qq);
+        s32 l    = _longitudo(p_x - c_x, p_z - c_z);
+        s32 semi = _longitudo(v->b_x[i] - v->a_x[i], v->b_z[i]
+            - v->a_z[i]) / II;
+
+        si (l >= optimum || l <= semi)
+        {
+            perge;
+        }
+        optimum   = l;
+        inventum  = VERUM;
+        *x  = c_x + (p_x - c_x) * _maior(ZEPHYRUM, semi - U) / l;
+        *z  = c_z + (p_z - c_z) * _maior(ZEPHYRUM, semi - U) / l;
+        /* paulo supra pavimentum viae, ne facies eaedem micent */
+        *y  = v->y[i] + (s32)((s64)(v->y[i + I] - v->y[i]) * t / qq)
+            + II;
+    }
+    redde inventum;
+}
+
 interior vacuum
 _iter_legere (
-           Iter* t,
-            s32  finis,
-    OppidumRipa* r)
+                      Iter* t,
+    constans OppidumTaenia* carraria,
+                       s32  finis,
+               OppidumRipa* r)
 {
     s32 x[OPPIDUM_TAENIAE_PUNCTA];
     s32 z[OPPIDUM_TAENIAE_PUNCTA];
-    s32 n = ZEPHYRUM;
+    s32 n = I;       /* limen viae */
     s32 s;
     s32 i;
 
@@ -514,7 +562,7 @@ _iter_legere (
     {
         n++;
     }
-    si (n < II || n > OPPIDUM_TAENIAE_PUNCTA)
+    si (n < III || n > OPPIDUM_TAENIAE_PUNCTA)
     {
         redde;
     }
@@ -534,6 +582,22 @@ _iter_legere (
         r->via.y[i]  = (t->cellae[c].basis + s / DIRECTIONES % LIBRAE)
             * GRADUS_Y;
         i--;
+    }
+    x[ZEPHYRUM]  = x[I];
+    z[ZEPHYRUM]  = z[I];
+    si (!_limen_viae(carraria, &x[ZEPHYRUM], &z[ZEPHYRUM],
+        &r->via.y[ZEPHYRUM]))
+    {
+        s32 k;
+
+        per (k = I; k < n; k++)
+        {
+            x[k - I]          = x[k];
+            z[k - I]          = z[k];
+            r->via.y[k - I]   = r->via.y[k];
+        }
+        r->via.puncta  = n - I;
+        r->via.strata  = n - I;
     }
     _taeniam_implere(t->o, x, z, r);
 }
@@ -583,7 +647,7 @@ _quaerere (
         si (   t->cellae[s / (LIBRAE * DIRECTIONES)].ripa
             && s / DIRECTIONES % LIBRAE == ZEPHYRUM)
         {
-            _iter_legere(t, s, r);
+            _iter_legere(t, v, s, r);
             frange;
         }
         _ab_statu(t, s);

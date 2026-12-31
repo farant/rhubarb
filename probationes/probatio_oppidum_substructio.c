@@ -162,6 +162,9 @@ _sectio_ripa (
     CREDO_GRADUS("a margine viae carrariae");
     {
         s32 optimum = U * 1000;
+        s32 initium_x = (v->a_x[ZEPHYRUM] + v->b_x[ZEPHYRUM]) / II;
+        s32 initium_z = (v->a_z[ZEPHYRUM] + v->b_z[ZEPHYRUM]) / II;
+        s32 altitudo = ZEPHYRUM;
         s32 i;
 
         per (k = ZEPHYRUM; k < o->taeniarum; k++)
@@ -171,15 +174,22 @@ _sectio_ripa (
             per (i = ZEPHYRUM; w->genus == OPPIDUM_VIA_PORTAE && i
                 < w->puncta; i++)
             {
-                s32 d_x = v->a_x[ZEPHYRUM] - w->a_x[i];
-                s32 d_z = v->a_z[ZEPHYRUM] - w->a_z[i];
+                s32 d_x  = initium_x - (w->a_x[i] + w->b_x[i]) / II;
+                s32 d_z  = initium_z - (w->a_z[i] + w->b_z[i]) / II;
                 s32 d   = (d_x < ZEPHYRUM ? -d_x : d_x) + (d_z
                     < ZEPHYRUM ? -d_z : d_z);
 
+                /* in ipsa via, ad altitudinem eius: nulla rima */
+                si (d < optimum)
+                {
+                    altitudo = w->y[i];
+                }
                 optimum = d < optimum ? d : optimum;
             }
         }
-        CREDO_MINOR_S32(optimum, U * XII);
+        CREDO_MINOR_S32(optimum, U * VII);
+        CREDO_MAIOR_S32(v->y[ZEPHYRUM], altitudo - U);
+        CREDO_MINOR_S32(v->y[ZEPHYRUM], altitudo + U);
     }
     CREDO_GRADUS("nusquam sub terra, nusquam nimis ardua");
     per (k = ZEPHYRUM; k <= finis; k++)

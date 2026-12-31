@@ -38,6 +38,7 @@
 #define RIVUS_TONI       73u
 #define RIVUS_VALVAE     79u
 #define RIVUS_RUPIS      83u
+#define RIVUS_ORNATUS    89u
 
 enumeratio {
     COLOR_PARIES    = 0,      /* opus nudum: VI gradus, a fusco ad
@@ -1042,6 +1043,7 @@ _taeniam_ducere (
               constans Oppidum* o,
     constans OppidumAedificium* a,
                 StatuaStructor* s,
+                           s32  materia,
                          Locus  p,
                          Locus  q,
                            b32  facies,
@@ -1103,7 +1105,7 @@ _taeniam_ducere (
         }
         si (!intus)
         {
-            _projecturam(s, COLOR_LAPIS, p, q, _centrum(a), t, finis, y
+            _projecturam(s, materia, p, q, _centrum(a), t, finis, y
                 - 0.14f, y, 0.13f, FACIES_OMNES);
             t = finis;
         }
@@ -1111,11 +1113,36 @@ _taeniam_ducere (
 }
 
 /* taeniae lapideae: ad solum cuiusque tabulati et sub fenestris */
+/* taenia tabulatum signat: domus pauperum nullam habet, meliores unam
+ * aut duas. Ecclesia et turris suas pingunt */
+interior s32
+_taeniarum_copia (
+    constans OppidumAedificium* a)
+{
+    f32 fors = _fors(a->semen, RIVUS_ORNATUS, I);
+
+    redde fors < 0.45f ? ZEPHYRUM : fors < 0.8f ? I : II;
+}
+
+/* lapis marginum: in pariete lapideo lapis eiusdem fere coloris, in
+ * tectorio pallidus */
+interior s32
+_marginem_eligere (
+    s32 paries)
+{
+    si (paries < COLOR_PARIES || paries >= COLOR_TECTORIUM)
+    {
+        redde COLOR_LAPIS;
+    }
+    redde paries + I < COLOR_TECTORIUM ? paries + I : paries - I;
+}
+
 interior vacuum
 _taenias_pingere (
               constans Oppidum* o,
     constans OppidumAedificium* a,
                 StatuaStructor* s,
+                           s32  materia,
                          Locus  p,
                          Locus  q,
                            b32  habet_ianuam,
@@ -1124,23 +1151,88 @@ _taenias_pingere (
 {
     f32 limen  = _f(superior ? a->limen_superum : a->limen_inferum);
     s32 tab    = (s32)((cornix - limen + 0.8f) / TABULATUM);
+    s32 summae = _taeniarum_copia(a);
+    s32 ductae = ZEPHYRUM;
     s32 k;
 
     tab = tab < I ? I : tab;
-    per (k = ZEPHYRUM; k < tab * II; k++)
+    per (k = I; k < tab && ductae < summae; k++)
     {
-        f32 y = limen + (cornix - limen) * (f32)(k / II) / (f32)tab
-            + ((k & I) ? 1.42f : 0.0f);
+        f32 y = limen + (cornix - limen) * (f32)k / (f32)tab;
 
-        si (   k == ZEPHYRUM
-            || _vicino_tectus(o, (s32)(a - o->aedificia), p, q, 0.0f,
+        si (_vicino_tectus(o, (s32)(a - o->aedificia), p, q, 0.0f,
                    1.0f, y))
         {
             perge;
         }
-        _taeniam_ducere(o, a, s, p, q, habet_ianuam, superior, limen,
+        _taeniam_ducere(o, a, s, materia, p, q, habet_ianuam, superior, limen,
             y);
+        ductae++;
     }
+}
+
+/* quo pertineat paries columbariorum */
+enumeratio {
+    FACIES_CAECA = 0,        /* latus: nec ianua nec fenestra */
+    FACIES_INFERIOR,
+    FACIES_SUPERIOR
+};
+
+/* lapis prominens ad @via a sinistro angulo et altitudinem @y fenestram,
+ * ianuam aut tabernam tangeret? */
+interior b32
+_apertura_tangit (
+              constans Oppidum* o,
+    constans OppidumAedificium* a,
+                           b32  superior,
+                           f32  d,
+                           f32  via,
+                           f32  y)
+{
+      OppidumFenestra fenestrae[OPPIDUM_FENESTRAE_MAXIMAE];
+    OppidumIanuaSitus situs;
+                  f32 limen = _f(superior ? a->limen_superum
+                      : a->limen_inferum);
+                  s32 n = oppidum_fenestras_legere(o, a, superior,
+                      fenestrae);
+                  s32 k;
+
+    per (k = ZEPHYRUM; k < n; k++)
+    {
+        f32 medium = (f32)fenestrae[k].pars * d / (f32)FIXUS_UNUM;
+        f32 imum   = _f(fenestrae[k].imum);
+
+        si (   via > medium - 1.15f && via < medium + 1.15f && y > imum
+                - 0.25f && y < imum + _f(fenestrae[k].altitudo)
+                + 0.55f)
+        {
+            redde VERUM;
+        }
+    }
+    si (oppidum_ianuam_locare(o, a, superior, &situs))
+    {
+        f32 medium = (f32)situs.pars * d / (f32)FIXUS_UNUM;
+
+        si (via > medium - 1.3f && via < medium + 1.3f && y > limen
+            - 0.3f && y < limen + 3.7f)
+        {
+            redde VERUM;
+        }
+    }
+    per (k = ZEPHYRUM; k < o->occupatorum; k++)
+    {
+        constans OppidumOccupatum* e = &o->occupata[k];
+
+        si (   e->aedificium >= ZEPHYRUM
+            && &o->aedificia[e->aedificium] == a
+            && !e->superior == !superior
+            && via > _f(e->t0) - 0.3f && via < _f(e->t1) + 0.3f
+            && y < limen + _f(e->altitudo) + 0.35f)
+        {
+            redde VERUM;
+        }
+    }
+    redde FALSUM;
 }
 
 /* columbaria: lapides breves prominentes, ordinibus alternis (reliquiae
@@ -1151,6 +1243,7 @@ _columbaria_pingere (
                  s32  propria,
       StatuaStructor* s,
                  s32  materia,
+                 s32  facies,
                Locus  a,
                Locus  b,
                  f32  y0,
@@ -1181,7 +1274,10 @@ _columbaria_pingere (
 
             si (   _f(oppidum_solum(o, (s32)(q.x * (f32)OPPIDUM_UNITAS),
                     (s32)(q.z * (f32)OPPIDUM_UNITAS))) > y - 0.9f
-                || _vicino_tectus(o, propria, a, b, t, t, y))
+                || _vicino_tectus(o, propria, a, b, t, t, y)
+                || (facies != FACIES_CAECA
+                       && _apertura_tangit(o, &o->aedificia[propria],
+                              facies == FACIES_SUPERIOR, d, t * d, y)))
             {
                 perge;
             }
@@ -1225,6 +1321,7 @@ _angulares_pingere (
     constans Oppidum* o,
                  s32  propria,
       StatuaStructor* s,
+                 s32  materia,
       constans Locus* l,
                  s32  angulus,
                  f32  y0,
@@ -1278,10 +1375,10 @@ _angulares_pingere (
         {
             perge;
         }
-        _projecturam(s, COLOR_LAPIS, a, b, intus, -ANGULARIS_ANTE / d_b,
+        _projecturam(s, materia, a, b, intus, -ANGULARIS_ANTE / d_b,
             longus_b / d_b, imum + 0.03f, imum + altum - 0.03f,
             ANGULARIS_ANTE, facies);
-        _projecturam(s, COLOR_LAPIS, a, c, intus, -ANGULARIS_ANTE / d_c,
+        _projecturam(s, materia, a, c, intus, -ANGULARIS_ANTE / d_c,
             longus_c / d_c, imum + 0.03f, imum + altum - 0.03f,
             ANGULARIS_ANTE, facies);
     }
@@ -1293,6 +1390,7 @@ _faciem_pingere (
               constans Oppidum* o,
     constans OppidumAedificium* a,
                 StatuaStructor* s,
+                           s32  materia,
                          Locus  p,
                          Locus  q,
                          Locus  intus,
@@ -1317,7 +1415,7 @@ _faciem_pingere (
         {
             f32 t = (f32)situs.pars / (f32)FIXUS_UNUM;
 
-            _projecturam(s, COLOR_LAPIS, p, q, intus, t - 1.0f / d, t
+            _projecturam(s, materia, p, q, intus, t - 1.0f / d, t
                 + 1.0f / d, limen + 3.1f, limen + 3.3f, 0.2f,
                 FACIES_OMNES);
         }
@@ -1329,10 +1427,10 @@ _faciem_pingere (
         f32 summum  = imum + _f(fenestrae[k].altitudo);
 
         _foramen(s, p, q, intus, t, 0.85f, imum, summum);
-        _projecturam(s, COLOR_LAPIS, p, q, intus, t - 0.65f / d, t
+        _projecturam(s, materia, p, q, intus, t - 0.65f / d, t
             + 0.65f / d, imum - 0.16f, imum - 0.02f, 0.17f,
             FACIES_OMNES);
-        _projecturam(s, COLOR_LAPIS, p, q, intus, t - 0.65f / d, t
+        _projecturam(s, materia, p, q, intus, t - 0.65f / d, t
             + 0.65f / d, summum + 0.12f, summum + 0.26f, 0.13f,
             FACIES_OMNES);
         si (fenestrae[k].valvae)
@@ -1908,6 +2006,7 @@ _domum (
       f32 summum[IV];
       f32 cornix = _f(a->cornix);
       s32 paries = _parietem_eligere(p->oppidum, a);
+      s32 margo  = _marginem_eligere(paries);
       s32 tegulae = COLOR_TECTUM + (s32)(_fors(a->semen, RIVUS_COLORUM,
           II) * ((f32)TECTORUM_GRADUS - 0.01f));
              Locus intus;
@@ -1954,15 +2053,15 @@ _domum (
     _tectum(p->pictura, p->gressus, l, tegulae, paries, l, cornix,
         _f(a->fastigium),
         a->tectum, 0.12f);
-    _faciem_pingere(p->oppidum, a, p->pictura, l[III], l[II], intus,
+    _faciem_pingere(p->oppidum, a, p->pictura, margo, l[III], l[II], intus,
         FALSUM);
-    _taenias_pingere(p->oppidum, a, p->pictura, l[III], l[II], VERUM,
+    _taenias_pingere(p->oppidum, a, p->pictura, margo, l[III], l[II], VERUM,
         FALSUM, cornix);
-    _taenias_pingere(p->oppidum, a, p->pictura, l[ZEPHYRUM], l[I],
+    _taenias_pingere(p->oppidum, a, p->pictura, margo, l[ZEPHYRUM], l[I],
         VERUM, VERUM, cornix);
-    _taenias_pingere(p->oppidum, a, p->pictura, l[I], l[II], FALSUM,
+    _taenias_pingere(p->oppidum, a, p->pictura, margo, l[I], l[II], FALSUM,
         FALSUM, cornix);
-    _taenias_pingere(p->oppidum, a, p->pictura, l[ZEPHYRUM], l[III],
+    _taenias_pingere(p->oppidum, a, p->pictura, margo, l[ZEPHYRUM], l[III],
         FALSUM, FALSUM, cornix);
     {
         s32 index  = (s32)(a - p->oppidum->aedificia);
@@ -1974,20 +2073,19 @@ _domum (
         }
         per (k = ZEPHYRUM; k < IV; k++)
         {
-            _angulares_pingere(p->oppidum, index, p->pictura, l, k, pes,
+            _angulares_pingere(p->oppidum, index, p->pictura, margo, l, k, pes,
                 cornix - 0.1f);
         }
-        _columbaria_pingere(p->oppidum, index, p->pictura, COLOR_LAPIS,
+        _columbaria_pingere(p->oppidum, index, p->pictura, margo, FACIES_CAECA,
             l[I], l[II], pes, cornix);
-        _columbaria_pingere(p->oppidum, index, p->pictura, COLOR_LAPIS,
+        _columbaria_pingere(p->oppidum, index, p->pictura, margo, FACIES_CAECA,
             l[ZEPHYRUM], l[III], pes, cornix);
-        _columbaria_pingere(p->oppidum, index, p->pictura, COLOR_LAPIS,
-            l[III],
-            l[II], pes, _f(a->limen_inferum) + 0.9f);
-        _columbaria_pingere(p->oppidum, index, p->pictura, COLOR_LAPIS,
-            l[ZEPHYRUM], l[I], pes, _f(a->limen_superum) + 0.9f);
+        _columbaria_pingere(p->oppidum, index, p->pictura, margo,
+            FACIES_INFERIOR, l[III], l[II], pes, cornix);
+        _columbaria_pingere(p->oppidum, index, p->pictura, margo,
+            FACIES_SUPERIOR, l[ZEPHYRUM], l[I], pes, cornix);
     }
-    _faciem_pingere(p->oppidum, a, p->pictura, l[ZEPHYRUM], l[I], intus,
+    _faciem_pingere(p->oppidum, a, p->pictura, margo, l[ZEPHYRUM], l[I], intus,
         VERUM);
     si (a->series == p->oppidum->praecepta.viae)
     {
@@ -2163,7 +2261,7 @@ _turrim (
     per (k = ZEPHYRUM; k < IV; k++)
     {
             _columbaria_pingere(p->oppidum, -I, p->pictura,
-                COLOR_MOENIA,
+                COLOR_MOENIA, FACIES_CAECA,
                 l[k], l[(k + I) & III], imum[k], cornix - cinctus
                     - foras * 1.6f);
     }
@@ -2507,9 +2605,9 @@ _murum (
     _prisma_planum(p->gressus, ZEPHYRUM, l, imum, summum);
     si (summum - imum > 3.0f)
     {
-        _columbaria_pingere(p->oppidum, -I, p->pictura, COLOR_MOENIA,
+        _columbaria_pingere(p->oppidum, -I, p->pictura, COLOR_MOENIA, FACIES_CAECA,
             l[ZEPHYRUM], l[I], imum, summum);
-        _columbaria_pingere(p->oppidum, -I, p->pictura, COLOR_MOENIA,
+        _columbaria_pingere(p->oppidum, -I, p->pictura, COLOR_MOENIA, FACIES_CAECA,
             l[III], l[II], imum, summum);
     }
     si (m->genus == OPPIDUM_MOENIA)
