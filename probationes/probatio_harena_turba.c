@@ -5,10 +5,7 @@
 #include "artes.h"
 #include "credo.h"
 #include "gigas_mores.h"
-#include "harena_bellum.h"
-#include "harena_saltus.h"
 #include "harena_turba.h"
-#include "harena_vorago.h"
 #include "piscina.h"
 #include "pugna.h"
 #include <stdio.h>
@@ -71,12 +68,12 @@ _perficere (
                i32  athletarum,
                f32  secundae)
 {
-    Res* r       = _parare(c, semen, athletarum, secundae);
-    i32 casuum   = ZEPHYRUM;
-    i32 summae   = ZEPHYRUM;
-    i32 gigantum = ZEPHYRUM;
-    i32 n;
-    i32 k;
+    Res* r         = _parare(c, semen, athletarum, secundae);
+    i32  casuum    = ZEPHYRUM;
+    i32  summae    = ZEPHYRUM;
+    i32  gigantum  = ZEPHYRUM;
+    i32  n;
+    i32  k;
 
     per (n = ZEPHYRUM; n < GRADUS_MAXIMI
         && !harena_turba_peractum(&r->turba); n++)
@@ -88,7 +85,7 @@ _perficere (
             r->v[k] = harena_turba_automaton(&r->turba, &r->pugna, k);
         }
         _gradus(r);
-        gigantum += r->turba.gigas_victus;
+        gigantum += r->turba.gigas_victus ? I : ZEPHYRUM;
         si (r->pugna.exitus == PUGNA_PERDITA)
         {
             harena_turba_resurgere(&r->turba, &r->pugna, &r->mores);
@@ -133,10 +130,10 @@ interior vacuum
 _sectio_copia (
     CredoContextus* c)
 {
-    Res* r     = _parare(c, IV, I, HARENA_TURBAE_SECUNDAE);
-    i32 prior  = ZEPHYRUM;
-    i32 k;
-    i32 n;
+    Res* r      = _parare(c, IV, I, HARENA_TURBAE_SECUNDAE);
+    i32  prior  = ZEPHYRUM;
+    i32  k;
+    i32  n;
 
     per (k = ZEPHYRUM; k < HARENA_TURBAE_GRADUS; k++)
     {
@@ -162,13 +159,13 @@ interior vacuum
 _sectio_electio (
     CredoContextus* c)
 {
-    Res* r = _parare(c, V, I, HARENA_TURBAE_SECUNDAE);
-    i32 passus;
-    i32 k;
-    TurbaAuctus dextra;
+            Res* r = _parare(c, V, I, HARENA_TURBAE_SECUNDAE);
+            i32  passus;
+            i32  k;
+    TurbaAuctus  dextra;
 
-    r->turba.lucis = r->turba.opus;
-    r->v[ZEPHYRUM].ictus = VERUM;
+    r->turba.lucis        = r->turba.opus;
+    r->v[ZEPHYRUM].ictus  = VERUM;
     _gradus(r);
     CREDO_VERUM(r->turba.eligit);
     CREDO_VERUM(r->turba.impleta);
@@ -191,8 +188,8 @@ _sectio_electio (
         _gradus(r);
     }
     CREDO_AEQUALIS_I32(r->turba.electus, II);
-    dextra = r->turba.oblati[II];
-    r->iactus[ZEPHYRUM].iacit = VERUM;
+    dextra                     = r->turba.oblati[II];
+    r->iactus[ZEPHYRUM].iacit  = VERUM;
     _gradus(r);
     CREDO_FALSUM(r->turba.eligit);
     CREDO_VERUM(r->turba.electum);
@@ -206,13 +203,13 @@ interior vacuum
 _sectio_auctus (
     CredoContextus* c)
 {
-    TurbaAucta t;
+     TurbaAucta t;
     TurbaAuctus oblati[TURBA_AUCTUS_OBLATI];
-    i32 habiti[TURBA_AUCTUS_NODORUM];
-    Sors sors;
-    i32 n;
-    i32 k;
-    i32 numerus = I;
+            i32 habiti[TURBA_AUCTUS_NODORUM];
+           Sors sors;
+            i32 n;
+            i32 k;
+            i32 numerus = I;
 
     (vacuum)c;
     memset(habiti, ZEPHYRUM, magnitudo(habiti));
@@ -282,17 +279,15 @@ _sectio_frequentia (
     s32 quot = ZEPHYRUM;
 
     (vacuum)c;
-    CREDO_VERUM(harena_turba_solum_est(VI, X, X, V));
-    CREDO_VERUM(harena_turba_solum_est(VI, X, X, XI));
-    CREDO_FALSUM(harena_turba_solum_est(VI, X, IX, XI));
+    CREDO_VERUM(harena_turba_solum_est(IX, X, X, VIII));
+    CREDO_VERUM(harena_turba_solum_est(IX, X, X, XVII));
+    CREDO_FALSUM(harena_turba_solum_est(IX, X, IX, XVII));
     per (p = I; p <= LX; p++)
     {
-        b32 est = harena_turba_solum_est(VI, X, X, p);
+        b32 est = harena_turba_solum_est(IX, X, X, p);
 
         CREDO_FALSUM(harena_turba_solum_est(ZEPHYRUM, X, X, p));
-        CREDO_FALSUM(est && (harena_saltus_solum_est(III, p)
-            || harena_vorago_solum_est(VI, p)
-            || harena_bellum_solum_est(VI, p) || p % III == ZEPHYRUM));
+        CREDO_FALSUM(est && p % III == ZEPHYRUM);
         quot += (s32)est;
     }
     CREDO_VERUM(quot >= V);

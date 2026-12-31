@@ -973,7 +973,7 @@ _ignem_curare (
     b->ardens_x  = c->x;
     b->ardens_y  = c->solum;
     b->ardens_z  = c->z;
-    b->ardor    -= dt;
+    b->ardor     -= dt;
     si (b->ardor <= 0.0f)
     {
         b->ardor  = 0.0f;
@@ -1063,7 +1063,7 @@ pugna_elementa_gradi (
         PugnaElementaCorpus* b = &e->corpora[k];
 
         /* ardens partita est: proles in ignem nascitur */
-        si (b->ardor > 0.0f && (!pugna->creaturae[k].adest
+        si (   b->ardor > 0.0f && (!pugna->creaturae[k].adest
             || pugna->creaturae[k].id != b->id))
         {
             b->ardor = 0.0f;

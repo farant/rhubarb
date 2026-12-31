@@ -571,11 +571,11 @@ _finem_curare (
     }
     si (_habet(l->modi, ICTUS_ANULUS))
     {
-        l->anulus                  = VERUM;
-        l->anuli_tempus            = 0.0f;
-        l->anulus_x                = a->x;
-        l->anulus_y                = a->y;
-        l->anulus_z                = a->z;
+        l->anulus        = VERUM;
+        l->anuli_tempus  = 0.0f;
+        l->anulus_x      = a->x;
+        l->anulus_y      = a->y;
+        l->anulus_z      = a->z;
         memset(l->anulo_tactae, ZEPHYRUM, magnitudo(l->anulo_tactae));
         _nuntiare(i, PUGNA_ICTUS_EVENTUS_ANULUS, lusor, a->x, a->y,
             a->z);

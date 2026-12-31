@@ -107,21 +107,24 @@ _mores (
     HarenaDescensusMores m;
 
     memset(&m, ZEPHYRUM, magnitudo(m));
-    m.pugnae       = h->mores.pugna;
-    m.incolarum    = h->mores.incolarum;
-    m.gigantis     = h->mores.gigantis;
-    m.truces       = h->mores.truces;
-    m.mercium      = h->mores.mercium;
-    m.iactus       = h->mores.iactuum;
-    m.elementa     = h->mores.elementorum;
-    m.fauces       = &h->faucium;
-    m.vehiculorum  = &h->vehiculorum;
-    m.saltus_per   = h->mores.visus->saltus_per;
-    m.carrus_per   = h->mores.visus->carrus_per;
-    m.vorago_per   = h->mores.visus->vorago_per;
-    m.bellum_per   = h->mores.visus->bellum_per;
-    m.circus_per   = h->mores.visus->circus_per;
-    m.machinae     = h->mores.visus->machinae;
+    m.pugnae        = h->mores.pugna;
+    m.incolarum     = h->mores.incolarum;
+    m.gigantis      = h->mores.gigantis;
+    m.truces        = h->mores.truces;
+    m.mercium       = h->mores.mercium;
+    m.iactus        = h->mores.iactuum;
+    m.elementa      = h->mores.elementorum;
+    m.fauces        = &h->faucium;
+    m.vehiculorum   = &h->vehiculorum;
+    m.saltus_per    = h->mores.visus->saltus_per;
+    m.carrus_per    = h->mores.visus->carrus_per;
+    m.vorago_per    = h->mores.visus->vorago_per;
+    m.bellum_per    = h->mores.visus->bellum_per;
+    m.circus_per    = h->mores.visus->circus_per;
+    m.machinae      = h->mores.visus->machinae;
+    m.turba_per     = h->mores.visus->turba_per;
+    m.turba_puncta  = h->mores.visus->turba_puncta;
+    m.puncta        = artes_impensa(&h->possessiones->artes, ZEPHYRUM);
     redde m;
 }
 
@@ -558,6 +561,8 @@ _scribere (
     }
     harena_scriptura_tenebrae(s, d->in_bello
         ? harena_scripturae_vis_belli(d->bellum, d->adventus)
+        : d->in_turba
+        ? harena_scripturae_vis_turbae(d->turba, d->adventus)
         : d->in_voragine
         ? harena_scripturae_vis_voraginis(d->vorago, d->adventus)
         : d->in_carro
@@ -576,6 +581,11 @@ _scribere (
     alioquin si (d->in_bello)
     {
         harena_scriptura_bellum(s, d->bellum, &h->pugna, &d->merces,
+            h->mores.mercium, d->adventus);
+    }
+    alioquin si (d->in_turba)
+    {
+        harena_scriptura_turba(s, d->turba, &h->pugna, &d->merces,
             h->mores.mercium, d->adventus);
     }
     alioquin si (d->in_voragine)

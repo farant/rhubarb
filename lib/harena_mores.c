@@ -91,6 +91,14 @@ hic_manens constans ConstitutioMos MORES[] = {
       offsetof(HarenaMores, bellum_per),
       "0", "9", "1",
       "Dungeon: one war floor in this many, from floor 7 (0: none)" },
+    { "harena.turba.per", CONSTITUTIO_NUMERUS,
+      offsetof(HarenaMores, turba_per),
+      "0", "30", "1",
+      "Dungeon: one swarm floor in this many, from floor 8 (0: none)" },
+    { "harena.turba.puncta", CONSTITUTIO_NUMERUS,
+      offsetof(HarenaMores, turba_puncta),
+      "0", "60", "1",
+      "Dungeon: swarm floors come once this many skill points are used" },
     { "harena.circus.per", CONSTITUTIO_NUMERUS,
       offsetof(HarenaMores, circus_per),
       "0", "9", "1",
@@ -131,6 +139,8 @@ harena_mores_ordinarii (vacuum)
     m.vorago_per        = VI;
     m.bellum_per        = VI;
     m.circus_per        = II;
+    m.turba_per         = IX;
+    m.turba_puncta      = X;
     m.machinae          = LX;
     m.musica            = 0.7f;
     m.carri_illisus     = I;

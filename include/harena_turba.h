@@ -129,9 +129,10 @@ nomen structura {
        HarenaHypogeum facies;           /* potentiis lusoris */
 } HarenaTurba;
 
-/* ex solis solitis: primum V, inde quodque @per_sola, ubi @puncta
- * impensa @minimum attingunt. Ubi profunditas per III dividitur (gigas)
- * numquam. @per_sola ZEPHYRUM: nullum */
+/* primum VIII, inde quodque @per_sola, ubi @puncta impensa @minimum
+ * attingunt. Alia sola propria vincit: omnis profunditas iam alicuius
+ * est. Ubi per III dividitur (gigas) numquam. @per_sola ZEPHYRUM:
+ * nullum */
 b32
 harena_turba_solum_est (
     s32 per_sola,
@@ -154,6 +155,11 @@ i32
 harena_turba_copia (
     constans HarenaTurba* t,
                      i32  athletarum);
+
+/* unde lumina ad lusorem volent */
+f32
+harena_turba_trahit (
+    constans HarenaTurba* t);
 
 /* pugna inclusa; missilia lusoris vocantis sunt */
 vacuum

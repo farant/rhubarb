@@ -4,7 +4,7 @@
 #include <math.h>
 #include <string.h>
 
-#define PRIMUM             V
+#define PRIMUM             VIII
 #define GIGANTIS           III
 #define SERIES             91u
 #define MURI_ALTUM         30.0f
@@ -172,28 +172,28 @@ _terra_movere (
        f32  motus_y,
        f32  motus_z)
 {
-    constans HarenaTurba* t      = (constans HarenaTurba*)contextus;
-                     f32  limes  = HARENA_TURBAE_LATUS - radius;
-                     f32  novum_x = _cogere(*x + motus_x, limes);
-                     f32  novum_z = _cogere(*z + motus_z, limes);
+    constans HarenaTurba* t        = (constans HarenaTurba*)contextus;
+                     f32  limes    = HARENA_TURBAE_LATUS - radius;
+                     f32  novum_x  = _cogere(*x + motus_x, limes);
+                     f32  novum_z  = _cogere(*z + motus_z, limes);
                      f32  spatium = radius + PROPE
                          + HARENA_RUPIS_TURBAE_LATUS * 0.5f;
-           CollisioCapsa  prope[HARENA_TURBAE_CAPSAE + I];
-          CollisioCorpus  corpus;
-        CollisioEffectus  effectus;
-                     f32  motus[COLLISIO_AXES];
-                     i32  numerus = ZEPHYRUM;
-                     i32  k;
+           CollisioCapsa prope[HARENA_TURBAE_CAPSAE + I];
+          CollisioCorpus corpus;
+        CollisioEffectus effectus;
+                     f32 motus[COLLISIO_AXES];
+                     i32 numerus = ZEPHYRUM;
+                     i32 k;
 
     (vacuum)athleta;
     per (k = ZEPHYRUM; k < t->capsarum; k++)
     {
-        f32 medium_x = t->rupes[k].x;
-        f32 medium_z = t->rupes[k].z;
-        f32 minus_x  = *x < novum_x ? *x : novum_x;
-        f32 maius_x  = *x < novum_x ? novum_x : *x;
-        f32 minus_z  = *z < novum_z ? *z : novum_z;
-        f32 maius_z  = *z < novum_z ? novum_z : *z;
+        f32 medium_x  = t->rupes[k].x;
+        f32 medium_z  = t->rupes[k].z;
+        f32 minus_x   = *x < novum_x ? *x : novum_x;
+        f32 maius_x   = *x < novum_x ? novum_x : *x;
+        f32 minus_z   = *z < novum_z ? *z : novum_z;
+        f32 maius_z   = *z < novum_z ? novum_z : *z;
 
         si (   maius_x > medium_x - spatium
             && minus_x < medium_x + spatium
@@ -205,9 +205,9 @@ _terra_movere (
     }
     si (numerus == ZEPHYRUM)
     {
-        *x  = novum_x;
-        *z  = novum_z;
-        *y  += motus_y;
+        *x = novum_x;
+        *z = novum_z;
+        *y += motus_y;
         si (*y <= 0.0f)
         {
             *y = 0.0f;
@@ -304,8 +304,8 @@ interior i32
 _incrementum (
     constans HarenaTurba* t)
 {
-    f32 pars = t->secundae > 0.0f ? t->tempus / t->secundae : 1.0f;
-    i32 k    = (i32)(pars * (f32)HARENA_TURBAE_GRADUS);
+    f32 pars  = t->secundae > 0.0f ? t->tempus / t->secundae : 1.0f;
+    i32 k     = (i32)(pars * (f32)HARENA_TURBAE_GRADUS);
 
     redde k < HARENA_TURBAE_GRADUS ? k : HARENA_TURBAE_GRADUS - I;
 }
@@ -390,8 +390,8 @@ harena_turba_incipere (
                    i64  semen,
                    s32  profunditas)
 {
-    i32 athletarum = pugna->athletarum;
-    i64 suum       = semen * XXXI + (i64)(i32)profunditas;
+    i32 athletarum  = pugna->athletarum;
+    i64 suum        = semen * XXXI + (i64)(i32)profunditas;
     s32 vita[PUGNA_ATHLETAE];
     i32 k;
 
@@ -474,20 +474,20 @@ _locum_anuli (
     {
         constans PugnaAthleta* a = &p->athletae[sors_intra(&t->sors,
             p->athletarum)];
-        f32 d_x       = _inter(&t->sors, -1.0f, 1.0f);
-        f32 d_z       = _inter(&t->sors, -1.0f, 1.0f);
-        f32 l         = (f32)sqrt((f64)_quadratum(d_x, d_z));
-        f32 r         = ANULUS + ANULI_CRASSITUDO * sors_f32(&t->sors);
-        f32 minimum   = ANULUS - 1.0f;
-        f32 quadratum = 0.0f;
+        f32 d_x        = _inter(&t->sors, -1.0f, 1.0f);
+        f32 d_z        = _inter(&t->sors, -1.0f, 1.0f);
+        f32 l          = (f32)sqrt((f64)_quadratum(d_x, d_z));
+        f32 r          = ANULUS + ANULI_CRASSITUDO * sors_f32(&t->sors);
+        f32 minimum    = ANULUS - 1.0f;
+        f32 quadratum  = 0.0f;
         b32 licet;
 
         si (l < 0.2f || l > 1.0f)
         {
             perge;
         }
-        *x     = a->x + d_x / l * r;
-        *z     = a->z + d_z / l * r;
+        *x = a->x + d_x / l * r;
+        *z = a->z + d_z / l * r;
         licet  = *x < HARENA_TURBAE_LATUS - MARGO
             && *x > MARGO - HARENA_TURBAE_LATUS
             && *z < HARENA_TURBAE_LATUS - MARGO
@@ -536,9 +536,9 @@ _turbam_mittere (
                  Pugna* p,
    constans PugnaMores* m)
 {
-    i32 altum   = _incrementum(t);
-    i32 copia   = harena_turba_copia(t, p->athletarum);
-    i32 vivae   = pugna_vivae(p);
+    i32 altum = _incrementum(t);
+    i32 copia = harena_turba_copia(t, p->athletarum);
+    i32 vivae = pugna_vivae(p);
 
     si (t->phasis == HARENA_TURBA_DURAT)
     {
@@ -589,8 +589,8 @@ _relictas_revocare (
 
     per (k = ZEPHYRUM; k < PUGNA_CREATURAE; k++)
     {
-        PugnaCreatura* c         = &p->creaturae[k];
-                  f32  quadratum = 0.0f;
+        PugnaCreatura* c          = &p->creaturae[k];
+                  f32  quadratum  = 0.0f;
                   f32  x;
                   f32  z;
 
@@ -743,9 +743,9 @@ _versus_medium (
     constans PugnaAthleta* a = &p->athletae[
         p->athletae[ZEPHYRUM].actus == PUGNA_IACET && p->athletarum > I
         ? I : ZEPHYRUM];
-    f32 l   = (f32)sqrt((f64)_quadratum(a->x, a->z));
-    f32 d_x = l > 1.0f ? -a->x / l : 1.0f;
-    f32 d_z = l > 1.0f ? -a->z / l : 0.0f;
+    f32 l    = (f32)sqrt((f64)_quadratum(a->x, a->z));
+    f32 d_x  = l > 1.0f ? -a->x / l : 1.0f;
+    f32 d_z  = l > 1.0f ? -a->z / l : 0.0f;
 
     *x = a->x + d_x * distantia;
     *z = a->z + d_z * distantia;
@@ -769,8 +769,8 @@ _scalam_aperire (
 
         si (_quadratum(x, z) < 3.2f * 3.2f)
         {
-            t->scala_x  = t->rupes[k].x + (x < 0.0f ? -3.2f : 3.2f);
-            t->scala_z  = t->rupes[k].z + (z < 0.0f ? -1.0f : 1.0f);
+            t->scala_x = t->rupes[k].x + (x < 0.0f ? -3.2f : 3.2f);
+            t->scala_z = t->rupes[k].z + (z < 0.0f ? -1.0f : 1.0f);
         }
     }
     per (k = ZEPHYRUM; k < PUGNA_CREATURAE; k++)
@@ -946,20 +946,27 @@ _victos_numerare (
     }
 }
 
+f32
+harena_turba_trahit (
+    constans HarenaTurba* t)
+{
+    redde LUMEN_TRAHIT + MAGNETIS_GRADUS
+        * (f32)t->aucta.gradus[TURBA_AUCTUS_MAGNES];
+}
+
 interior vacuum
 _lumina_colligere (
        HarenaTurba* t,
     constans Pugna* p)
 {
-    f32 trahit = LUMEN_TRAHIT + MAGNETIS_GRADUS
-        * (f32)t->aucta.gradus[TURBA_AUCTUS_MAGNES];
-    b32 omnia  = t->phasis == HARENA_TURBA_SCALA;
-    i32 k      = ZEPHYRUM;
+    f32 trahit  = harena_turba_trahit(t);
+    b32 omnia   = t->phasis == HARENA_TURBA_SCALA;
+    i32 k       = ZEPHYRUM;
 
     dum (k < t->luminum)
     {
-        HarenaLumenTurbae* l         = &t->lumina[k];
-                      f32  quadratum = 0.0f;
+        HarenaLumenTurbae* l          = &t->lumina[k];
+                      f32  quadratum  = 0.0f;
                       i32  index;
 
         l->prior_x  = l->x;
@@ -979,16 +986,16 @@ _lumina_colligere (
         }
         si (l->trahitur > 0.0f || omnia || quadratum < trahit * trahit)
         {
-            constans PugnaAthleta* a = &p->athletae[index];
-            f32 distantia = (f32)sqrt((f64)quadratum);
+            constans PugnaAthleta* a  = &p->athletae[index];
+            f32 distantia             = (f32)sqrt((f64)quadratum);
             f32 iter;
 
             l->trahitur  += PUGNA_DT;
             iter         = (LUMINIS_CELERITAS + LUMINIS_ACCELERAT
                 * l->trahitur) * PUGNA_DT;
-            iter         = iter < distantia ? iter : distantia;
-            l->x         += (a->x - l->x) / distantia * iter;
-            l->z         += (a->z - l->z) / distantia * iter;
+            iter = iter < distantia ? iter : distantia;
+            l->x += (a->x - l->x) / distantia * iter;
+            l->z += (a->z - l->z) / distantia * iter;
         }
         k++;
     }
@@ -1009,8 +1016,8 @@ _offerre (
     {
         laesus = laesus || p->athletae[k].vita < plena;
     }
-    t->lucis            -= t->opus;
-    t->opus             += OPERIS_GRADUS;
+    t->lucis  -= t->opus;
+    t->opus   += OPERIS_GRADUS;
     t->impletiones++;
     t->impleta          = VERUM;
     t->oblatorum        = turba_auctus_offerre(&t->aucta, habiti, telum,
@@ -1023,8 +1030,8 @@ _offerre (
     /* pictori: lumina stant */
     per (k = ZEPHYRUM; k < t->luminum; k++)
     {
-        t->lumina[k].prior_x  = t->lumina[k].x;
-        t->lumina[k].prior_z  = t->lumina[k].z;
+        t->lumina[k].prior_x = t->lumina[k].x;
+        t->lumina[k].prior_z = t->lumina[k].z;
     }
 }
 
@@ -1038,7 +1045,7 @@ harena_turba_post (
 {
     _victos_numerare(t, pugna);
     _lumina_colligere(t, pugna);
-    si (   t->lucis >= t->opus && t->phasis != HARENA_TURBA_SCALA
+    si (   t->lucis      >= t->opus && t->phasis != HARENA_TURBA_SCALA
         && pugna->exitus == PUGNA_PUGNATUR)
     {
         _offerre(t, pugna, mores->vita, habiti, telum);
@@ -1095,15 +1102,15 @@ harena_turba_eligere (
    constans PugnaVoluntas* voluntates,
   constans IactusVoluntas* iactus)
 {
-    f32 directio  = 0.0f;
-    b32 premitur  = FALSUM;
+    f32 directio = 0.0f;
+    b32 premitur = FALSUM;
     i32 k;
 
-    t->captae       = ZEPHYRUM;
-    t->impleta      = FALSUM;
-    t->displosorum  = ZEPHYRUM;
-    t->gigas_venit  = FALSUM;
-    t->gigas_victus = FALSUM;
+    t->captae        = ZEPHYRUM;
+    t->impleta       = FALSUM;
+    t->displosorum   = ZEPHYRUM;
+    t->gigas_venit   = FALSUM;
+    t->gigas_victus  = FALSUM;
     t->eligendi_gradus++;
     per (k = ZEPHYRUM; k < pugna->athletarum; k++)
     {
@@ -1172,8 +1179,8 @@ harena_turba_socium_ponere (
    constans PugnaMores* mores,
                    b32  adest)
 {
-    constans PugnaAthleta* primus = &pugna->athletae[ZEPHYRUM];
-             PugnaAthleta* a      = &pugna->athletae[I];
+    constans PugnaAthleta* primus  = &pugna->athletae[ZEPHYRUM];
+             PugnaAthleta* a       = &pugna->athletae[I];
 
     si (adest == (pugna->athletarum > I))
     {
@@ -1221,10 +1228,10 @@ harena_turba_automaton (
 {
     constans PugnaAthleta* a = &pugna->athletae[athleta];
             PugnaVoluntas  v;
-                      f32  proximum = RELICTA * RELICTA;
-                      f32  hostis   = RELICTA * RELICTA;
-                      f32  x = -a->x;
-                      f32  z = -a->z;
+                      f32  proximum  = RELICTA * RELICTA;
+                      f32  hostis    = RELICTA * RELICTA;
+                      f32  x         = -a->x;
+                      f32  z         = -a->z;
                       f32  l;
                       i32  k;
 
@@ -1268,8 +1275,8 @@ harena_turba_automaton (
     }
     si (t->phasis == HARENA_TURBA_SCALA)
     {
-        x  = t->scala_x - a->x;
-        z  = t->scala_z - a->z;
+        x = t->scala_x - a->x;
+        z = t->scala_z - a->z;
     }
     l = (f32)sqrt((f64)_quadratum(x, z));
     si (l > 0.3f)
@@ -1291,19 +1298,19 @@ i32
 harena_turba_signatura (
     constans HarenaTurba* t)
 {
-    f32 tempus = t->tempus + 0.0f;
-    i32 summa  = 2166136261u;
+    f32 tempus  = t->tempus + 0.0f;
+    i32 summa   = 2166136261u;
     i32 bita;
     i32 k;
 
     memcpy(&bita, &tempus, magnitudo(bita));
-    summa  = (summa ^ bita) * 16777619u;
-    summa  = (summa ^ t->victi) * 16777619u;
-    summa  = (summa ^ t->luminum) * 16777619u;
-    summa  = (summa ^ t->lucis) * 16777619u;
-    summa  = (summa ^ t->impletiones) * 16777619u;
-    summa  = (summa ^ (i32)t->phasis) * 16777619u;
-    summa  = (summa ^ t->finis) * 16777619u;
+    summa = (summa ^ bita) * 16777619u;
+    summa = (summa ^ t->victi) * 16777619u;
+    summa = (summa ^ t->luminum) * 16777619u;
+    summa = (summa ^ t->lucis) * 16777619u;
+    summa = (summa ^ t->impletiones) * 16777619u;
+    summa = (summa ^ (i32)t->phasis) * 16777619u;
+    summa = (summa ^ t->finis) * 16777619u;
     per (k = ZEPHYRUM; k < (i32)TURBA_AUCTUUM; k++)
     {
         summa = (summa ^ t->aucta.gradus[k]) * 16777619u;

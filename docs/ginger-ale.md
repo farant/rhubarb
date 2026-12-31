@@ -1317,7 +1317,11 @@ stone golem and the rubble over the stairs; `-vorago` starts there, `-alchemista
 (`harena.bellum.per`), you cross a battlefield: an endless stream of enemies
 walks down three lanes, friendly towers shoot at them, and halfway you defend
 a crystal for 30 seconds before the way to the stairs opens; `-bellum` starts
-there. With `-gigas` you
+there. Once ten skill points are in use (`harena.turba.puncta`), floor 8 and
+every ninth floor after it (`harena.turba.per`) is a swarm: monsters stream in
+from every side of an open field for five minutes. The fallen leave lights,
+and each full bar offers three powers that last for this floor; then a giant
+comes. `-turba` starts there. With `-gigas` you
 fight one huge mossy golem instead; it also waits in the boss hall on every
 third floor. A second player can join there too.
 
@@ -1365,6 +1369,9 @@ down, so `-solum 7` is the battlefield.
 | `harena_bellum` | The rules of a battlefield floor: cross to the crystal, defend it, get to the stairs. | `harena_bellum_incipere(&bellum, &pugna, &mores, semen, profunditas)` |
 | `harena_bellum_campus` | Its map from a seed: lanes, ridges, towers. | `harena_bellum_campum_generare(semen, profunditas, &campus)` |
 | `harena_bellum_pictura` | Draws it: ground, towers and their shots, crystal, barrier, nests. | `harena_bellum_picturam_incipere(p, pictrix, &bellum)` |
+| `harena_turba` | The rules of a swarm floor: hold out five minutes, collect lights, beat the giant. | `harena_turba_gradi(&turba, &pugna, &mores, voluntates)` |
+| `harena_turba_pictura` | Draws it: the field, the lights, the blasts, the stairs. | `harena_turba_picturam_incipere(p, pictrix, &turba)` |
+| `turba_auctus` | Which three power-ups a full bar offers, and which are already taken. | `turba_auctus_offerre(&aucta, habiti, telum, laesus, &sors, oblati)` |
 | `insidiae` | The chain machine alone: standing stones that topple, barrels, tripwires, and which of them sets off which. Exact rules, no physics, so the forecast is always what happens. | `insidiam_ponere(&i, INSIDIA_SAXUM, x, z, 1.0f, 0.0f)`, `insidiam_agere`, then `insidiae_gradi` each step |
 | `harena_insidiae` | The trap room: being unseen, placing pieces in lines, curious monsters, what a chain does to them and the wave at its end. | `harena_insidiae_gradi(&h, &pugna, &mores, voluntates, &struens)` in place of `pugna_gradi` |
 | `harena_insidiae_pictura` | Draws and sounds it: hall, pieces, fire on the wire, thought bubbles, supplies, the count. | `harena_insidiarum_picturam_gradui(p, pictura, &pugna)` |
