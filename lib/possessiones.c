@@ -32,6 +32,7 @@
 #define STELARUM_TITULUS "possessiones.stelae"
 #define CHARTAE_TITULUS  "possessiones.charta"
 #define CHARTAE_INSULAE_TITULUS "possessiones.charta_insulae"
+#define CIRCULORUM_TITULUS "possessiones.circuli"
 #define EXEMPLARIA_MAXIMA  CXXVIII
 #define SCHEDA           LXIV
 #define VIA_MENSURA      (LUDUS_SERVATUS_VIA_MAXIMA + XXXII)
@@ -77,6 +78,8 @@ hic_manens constans ConstitutioDeclaratio VALORES[] = {
         "What the player has seen of the island"),
     VALOR_TEXTUS(CHARTAE_INSULAE_TITULUS, "32767",
         "What the player has seen of the new island"),
+    VALOR_TEXTUS(CIRCULORUM_TITULUS, "47",
+        "Best score in the surfing rings"),
     VALOR_NUMERUS(EXPERIENTIAE_TITULUS,
         "Experience collected towards the next level"),
     VALOR_NUMERUS(GRADUS_TITULUS, "Which additions this save has seen")
@@ -391,6 +394,8 @@ _legere (
         CHARTAE_TITULUS));
     (vacuum)charta_memoriam_legere(&p->charta_insulae, _textus(s,
         CHARTAE_INSULAE_TITULUS));
+    (vacuum)circuli_notam_legere(&p->circuli, _textus(s,
+        CIRCULORUM_TITULUS));
     artes      = _textus(s, ARTES_TITULUS);
     arcus      = _textus(s, ARCUS_TITULUS);
     ictus      = _textus(s, ICTUS_TITULUS);
@@ -673,6 +678,7 @@ possessiones_servare (
               character* stelae;
               character* chartae[II];
               character  hora[LOCI_MENSURA];
+              character  circuli[CIRCULI_NOTAE_LITTERAE];
               character  summa[CXXVIII];
                     b32  factum;
                     i32  k;
@@ -745,6 +751,9 @@ possessiones_servare (
     charta_memoriam_scribere(&p->charta_insulae, chartae[I]);
     constitutio_grex_ponere(grex, CHARTAE_INSULAE_TITULUS,
         constitutio_valor_crudus(_ch(chartae[I])));
+    circuli_notam_scribere(&p->circuli, circuli);
+    constitutio_grex_ponere(grex, CIRCULORUM_TITULUS,
+        constitutio_valor_crudus(_ch(circuli)));
     si (!possessiones_artes_ignotae(s))
     {
         artes_arcum_scribere(&p->artes, arcus);

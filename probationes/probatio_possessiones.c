@@ -135,6 +135,8 @@ _implere (
     p->tempus.minuta           = 1439;
     p->tempus.anni             = III;
     p->tempus.dies             = II;
+    p->circuli.puncta          = 12340;
+    p->circuli.catena          = LVII;
     _eruditionem_implere(&p->eruditio);
     _chartas_implere(p);
     _stelas_implere(p);
