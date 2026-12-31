@@ -119,7 +119,7 @@
              utitur="fixus superficies textura_genita"/>
     <familia titulus="munia" moduli="munia" utitur="fixus"
              descriptio="munia locorum sine forma: quid locus poscat, det, ubi stet, quis quid ibi agat; nec oppidum nec statuas noscit"/>
-    <familia titulus="conclave" moduli="conclave conclave_forma conclave_visus" utitur="mundus textura_genita"
+    <familia titulus="conclave" moduli="conclave conclave_forma conclave_visus" utitur="mundus fixus"
              descriptio="domus intus ut mundus parvus: consilium ex mensuris et munere, oculus, lux, gressus; nec oppidum nec stilum noscit"/>
     <familia titulus="orbis" moduli="orbis orbis_alveus orbis_flumen orbis_insula orbis_taenia" utitur="fixus"
              descriptio="strata lata mundi generati (project-specs/orbis-spec.md): elevatio, terra et mare, altitudo lata"/>
@@ -302,7 +302,7 @@
                      oppidum_materia oppidum_munia oppidum_munia_statua oppidum_rete oppidum_statua oppidum_facies oppidum_apparatus oppidum_campana oppidum_conclave oppidum_caminus"
              plagulae="tools/oppidum.c"/>
     <familia titulus="conclave_italicum" moduli="conclave_statua conclave_supellex conclave_tinctae"
-             descriptio="stilus conclavium oppidi Italici" utitur="conclave"
+             descriptio="stilus conclavium oppidi Italici"
              plagulae="tools/conclave.c"/>
     <familia titulus="castra" moduli="castra"
              descriptio="ubi mercatores vagi tentoria ponant, ex semine"/>
