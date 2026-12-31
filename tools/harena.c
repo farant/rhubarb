@@ -68,6 +68,8 @@
  *
  * -insidiae: aula latior; lusor evanescit, saxa, dolia, funes ponit et
  * catena una omnes hostes tollit (lib/harena_insidiae.c)
+ * -furtum: lusor rapulum est et corvo tres res a monstris furatur
+ * (lib/harena_furtum.c)
  *
  * NUMERI certaminis dum luditur mutantur: in tabella (Tab) aut per
  *   bin/harena -rogare "pone pugna.limax.vita 6"
@@ -104,6 +106,8 @@
 #include "gigantes.h"
 #include "gigas.h"
 #include "harena_gigas_pictura.h"
+#include "harena_furti_pictura.h"
+#include "harena_furtum.h"
 #include "harena_insidiae.h"
 #include "harena_insidiae_pictura.h"
 #include "harena_descensus.h"
@@ -168,6 +172,7 @@ hic_manens constans TabellaInscriptio INSCRIPTIONES[] = {
 #define HYPOGEI_PROSPECTUS    1.2f
 #define GIGANTIS_PROSPECTUS   1.4f
 #define INSIDIARUM_PROSPECTUS 1.35f
+#define FURTI_PROSPECTUS      1.05f
 #define CATENAE_RECESSUS      0.75f      /* catena tota videtur */
 
 nomen structura {
@@ -201,6 +206,7 @@ nomen structura {
                    b32  gigas;
                    i32  trucum;         /* 0: gigas lapideus */
                    b32  insidiae;
+                   b32  furtum;
                    b32  duo;
                    s32  solum;          /* profunditas initii */
                    s32  glandes;
@@ -257,6 +263,9 @@ HarenaDescensusPictura  descensus_pictura;
                     b32  in_insidiis;    /* pro conclavi */
          HarenaInsidiae  insidiae;
 HarenaInsidiarumPictura* insidiarum_pictura;
+                    b32  in_furto;       /* lusor rapulum est */
+           HarenaFurtum  furtum;
+     HarenaFurtiPictura* furti_pictura;
                     i32  genera_petita;  /* genus in manu: tot gradus
                                           * adhuc promovendum */
         HarenaScriptura  scriptor;
@@ -356,7 +365,7 @@ _usus (vacuum)
         " [-lumen 0..5 (0 old, else real light; F7 F8 F9)]]\n");
     fprintf(stderr,
         "              [-gigas [-duo]] [-truces 1..3 [-duo]]"
-        " [-insidiae]\n"
+        " [-insidiae] [-furtum]\n"
         "              [-pannus 0|1: stiff or loose jackets; loose unless"
         " -fixus]\n"
         "       harena -rogare WORDS\n"
@@ -613,6 +622,10 @@ _optiones_legere (
         {
             o->insidiae = VERUM;
         }
+        alioquin si (strcmp(argv[k], "-furtum") == ZEPHYRUM)
+        {
+            o->furtum = VERUM;
+        }
         alioquin si (strcmp(argv[k], "-duo") == ZEPHYRUM)
         {
             o->duo = VERUM;
@@ -641,6 +654,13 @@ _optiones_legere (
     {
         fprintf(stderr, "harena: -gigas, -truces or -hypogeum, not"
             " two of them\n");
+        redde FALSUM;
+    }
+    si (   o->furtum && (o->insidiae || o->gigas || o->hypogeum
+        || o->duo))
+    {
+        fprintf(stderr, "harena: -furtum stands alone, for one"
+            " player\n");
         redde FALSUM;
     }
     si (o->insidiae && (o->gigas || o->hypogeum || o->duo))
@@ -686,6 +706,7 @@ _tabulam_parare (
     cursus->trucum          = o->trucum;
     cursus->in_gigante      = o->gigas;
     cursus->in_insidiis     = o->insidiae;
+    cursus->in_furto        = o->furtum;
     cursus->mercium         = harena_merces_mores_ordinarii();
     cursus->iactuum         = harena_iactus_mores_ordinarii();
     cursus->faucium         = harena_fauces_mores_ordinarii();
@@ -1073,6 +1094,11 @@ _visus (
         v.oculi_altitudo  *= INSIDIARUM_PROSPECTUS * (1.0f
             + CATENAE_RECESSUS * cursus->insidiae.prospectus);
     }
+    si (cursus->in_furto)
+    {
+        v.oculi_sequela   = 1.0f;
+        v.oculi_altitudo  *= FURTI_PROSPECTUS;
+    }
     redde v;
 }
 
@@ -1140,6 +1166,11 @@ _picturam_novam (
         harena_insidiarum_picturam_incipere(cursus->insidiarum_pictura,
             cursus->pictura);
     }
+    si (cursus->in_furto)
+    {
+        harena_furti_picturam_incipere(cursus->furti_pictura,
+            cursus->pictura, &cursus->pugna, cursus->semen);
+    }
     harena_picturam_incipere(cursus->pictura, &cursus->pugna, &visus);
     si (   cursus->in_hypogeo && !cursus->fractum
         && !harena_descensus_picturam_locare(&cursus->descensus_pictura,
@@ -1170,6 +1201,14 @@ _pugnam_novam (
             : cursus->insidiae.circuitus
             + (cursus->pugna.exitus == PUGNA_VICTA ? I : ZEPHYRUM);
         harena_insidiae_incipere(&cursus->insidiae, &cursus->pugna,
+            &cursus->mores, (i64)cursus->semen, k);
+    }
+    alioquin si (cursus->in_furto)
+    {
+        k = cursus->inscribitur || cursus->acta_dantur
+            || !cursus->furtum.circuitus ? I : cursus->furtum.circuitus
+            + (cursus->pugna.exitus == PUGNA_VICTA ? I : ZEPHYRUM);
+        harena_furtum_incipere(&cursus->furtum, &cursus->pugna,
             &cursus->mores, (i64)cursus->semen, k);
     }
     alioquin si (!cursus->in_hypogeo)
@@ -1877,7 +1916,7 @@ _statum_scribere (
                    character  textus[C];
                          b32  duo = p->athletarum > I;
 
-    per (k = ZEPHYRUM; k < p->athletarum; k++)
+    per (k = ZEPHYRUM; !cursus->in_furto && k < p->athletarum; k++)
     {
         harena_scriptura_vita(s, k, p->athletae[k].vita,
             cursus->in_hypogeo ? harena_descensus_vita(d, &mores)
@@ -1930,6 +1969,13 @@ _statum_scribere (
             cursus->pictura, &visus, p, cursus->fenestra.pro.pictrix,
             s);
     }
+    alioquin si (cursus->in_furto)
+    {
+        HarenaMores visus = _visus(cursus);
+
+        harena_furtum_scribere(cursus->furti_pictura, cursus->pictura,
+            &visus, p, cursus->fenestra.pro.pictrix, s);
+    }
     alioquin si (p->unda > ZEPHYRUM)
     {
         sprintf(textus, "Wave %u of %d", p->unda, cursus->mores.undae);
@@ -1958,7 +2004,7 @@ _statum_scribere (
     {
         redde;
     }
-    si (   cursus->persona_quadra > ZEPHYRUM
+    si (   !cursus->in_furto && cursus->persona_quadra > ZEPHYRUM
         && !cursus->descensus.in_voragine)     /* nemo videtur */
     {
         cursus->persona_quadra--;
@@ -1978,6 +2024,7 @@ _statum_scribere (
             "P goes on   R starts again   Tab numbers   Q quits");
         harena_scriptura_linea(s, LXXXVI, VERUM, albus,
             cursus->in_insidiis ? "Character: 1 to 7"
+            : cursus->in_furto ? "You are the turnip"
             : "Character: 1 to 7, or F for the next one");
         si (cursus->in_insidiis)
         {
@@ -1987,6 +2034,15 @@ _statum_scribere (
                 "Gamepad: Y vanish, trigger place, RB next piece");
             harena_scriptura_linea(s, CXXV, VERUM, albus,
                 "Strike a piece or a detonator to set it off");
+        }
+        si (cursus->in_furto)
+        {
+            harena_scriptura_linea(s, CIII, VERUM, albus,
+                "Take or let go: strike   Squeak: jump");
+            harena_scriptura_linea(s, CXIV, VERUM, albus,
+                "Hide: sit still among the turnips,");
+            harena_scriptura_linea(s, CXXV, VERUM, albus,
+                "or slip under a table");
         }
         si (cursus->in_hypogeo)
         {
@@ -2023,10 +2079,14 @@ _statum_scribere (
             cursus->in_gigante ? (cursus->trucum > I
                 ? "The last troll falls!" : cursus->trucum
                 ? "The troll falls!" : "The golem falls!")
+            : cursus->in_furto ? "Away with the loot!"
             : "Room cleared!");
-        harena_scriptura_linea(s, LXV, VERUM, albus,
-            cursus->in_insidiis ? "Strike for the next round"
-            : "Strike to play again");
+        si (!cursus->in_furto)
+        {
+            harena_scriptura_linea(s, LXV, VERUM, albus,
+                cursus->in_insidiis ? "Strike for the next round"
+                : "Strike to play again");
+        }
         si (cursus->in_insidiis)
         {
             sprintf(textus, "Longest chain so far: %u",
@@ -2068,6 +2128,15 @@ _statum_scribere (
                 "Vanish: F   Place: L, hold and walk for a line");
             harena_scriptura_linea(s, CXLVI, VERUM, albus,
                 "Next piece: E   Strike: J   Move: arrows, WASD");
+            redde;
+        }
+        si (cursus->in_furto)
+        {
+            harena_scriptura_linea(s, CXXXV, VERUM,
+                RGB(CCLV, CCXX, CXX),
+                "Bring the crow the three things on its rug");
+            harena_scriptura_linea(s, CXLVI, VERUM, albus,
+                "Take: J   Squeak: Space   Move: arrows, WASD");
             redde;
         }
         si (cursus->in_hypogeo)
@@ -2821,6 +2890,11 @@ _gradum_agere (
             &cursus->descensus.iactus.voluntates[ZEPHYRUM],
             &petitiones[ZEPHYRUM]);
     }
+    alioquin si (cursus->automaton && cursus->in_furto)
+    {
+        voluntates[ZEPHYRUM] = harena_acta_voluntas(
+            harena_furtum_automaton(&cursus->furtum, &cursus->pugna));
+    }
     alioquin
     {
         per (k = ZEPHYRUM; k < cursus->athletarum; k++)
@@ -2894,6 +2968,11 @@ _gradum_agere (
         _insidias_agere(cursus, voluntates, petitiones[ZEPHYRUM]);
         visus = _visus(cursus);
     }
+    alioquin si (cursus->in_furto)
+    {
+        harena_furtum_gradi(&cursus->furtum, &cursus->pugna,
+            &cursus->mores, &voluntates[ZEPHYRUM]);
+    }
     alioquin
     {
         pugna_gradi(&cursus->pugna, &cursus->mores, voluntates,
@@ -2917,6 +2996,12 @@ _gradum_agere (
         harena_insidiarum_picturam_gradui(cursus->insidiarum_pictura,
             cursus->pictura, &cursus->pugna);
         harena_insidias_sonare(&cursus->insidiae, &cursus->sonus);
+    }
+    si (cursus->in_furto)
+    {
+        harena_furti_picturam_gradui(cursus->furti_pictura,
+            cursus->pictura, &cursus->pugna);
+        harena_furtum_sonare(&cursus->furtum, &cursus->sonus);
     }
     si (cursus->in_gigante)
     {
@@ -2945,7 +3030,13 @@ _gradum_agere (
             cursus->victoriae++;
         }
         cursus->finis_gradus++;
-        si (   !cursus->acta_dantur && !cursus->automaton
+        si (   cursus->in_furto && !cursus->acta_dantur
+            && cursus->finis_gradus > II * FINIS_GRADUS)
+        {
+            _incipere(cursus);          /* transitus ipse ducit */
+        }
+        alioquin si (   !cursus->in_furto && !cursus->acta_dantur
+            && !cursus->automaton
             && cursus->finis_gradus > FINIS_GRADUS
             && ((voluntates[ZEPHYRUM].ictus
             && !cursus->prior.athletae[ZEPHYRUM].prior_ictus)
@@ -3310,7 +3401,10 @@ _iussa_curare (
         cursus->pausa = !cursus->pausa;
     }
     _socium_curare(cursus);
-    _personam_eligere(cursus);
+    si (!cursus->in_furto)              /* rapulum est */
+    {
+        _personam_eligere(cursus);
+    }
     si (   ligamina_ictum(&f->ligamina, HARENA_ACTIO_ITERUM)
         && !cursus->acta_dantur)
     {
@@ -3573,6 +3667,13 @@ _ludere (
         cursus->fractum = cursus->fractum
             || !cursus->insidiarum_pictura;
     }
+    si (cursus->in_furto)
+    {
+        cursus->furti_pictura  = harena_furti_pictura_creare(
+            cursus->piscina, &bibliotheca, &cursus->furtum);
+        cursus->fractum        = cursus->fractum
+            || !cursus->furti_pictura;
+    }
     cursus->scriptura = tabula_pixelorum_creare_nuda(cursus->piscina,
         HARENA_SCRIPTURAE_LATITUDO, HARENA_SCRIPTURAE_ALTITUDO);
     cursus->inscribitur = o->inscribe && harena_acta_creare(
@@ -3681,6 +3782,14 @@ _ludere (
             cursus->insidiae.occisae, cursus->insidiae.optima,
             pugna_vivae(&cursus->pugna),
             harena_insidiae_signatura(&cursus->insidiae));
+    }
+    si (cursus->in_furto)
+    {
+        imprimere("harena: furtum circuitus %u redditae %u tacta %u"
+            " passus %u signatura %08x\n", cursus->furtum.circuitus,
+            harena_furti_redditae(&cursus->furtum),
+            cursus->furtum.tacta, cursus->furtum.passus,
+            harena_furti_signatura(&cursus->furtum, &cursus->pugna));
     }
     si (cursus->pugna.athletarum > I)
     {
