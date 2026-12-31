@@ -10523,7 +10523,12 @@ _iussum_rotae_perficere (
         _arborem_aperire(cursus, NIHIL, NIHIL);
         frange;
     casus IUSSUM_CHARTA:
-        (vacuum)_chartam_aperire(cursus);
+        si (_chartam_aperire(cursus))
+        {
+            /* index clavium statim is quo rota aperta est */
+            cursus->chartae_visus.per_moderamen
+                = cursus->rota.per_moderamen;
+        }
         frange;
     casus IUSSUM_INDEX:
         memset(&e, ZEPHYRUM, magnitudo(e));

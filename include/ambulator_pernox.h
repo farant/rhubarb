@@ -65,6 +65,8 @@ nomen structura {
                     b32 baculus_tentus;
                     i32 bullae;
                     b32 confirmata;
+                    b32 mus_visus;    /* cursor latet: motus valet */
+                    s32 mus_x;
 } AmbulatorPernox;
 
 b32

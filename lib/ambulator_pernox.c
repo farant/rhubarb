@@ -28,6 +28,7 @@
 #define ASSECLAE_GRADUS   1.2f      /* solum eius ab illo personae */
 
 #define BACULI_LIMEN      16000
+#define MURIS_VIA         30       /* pixela: responsum alterum */
 
 /* tabella */
 #define TABELLAE_LATUS    176
@@ -261,6 +262,7 @@ ambulator_pernoctem_rogare (
     a->bullae          = ~(i32)ZEPHYRUM;
     a->baculus_tentus  = VERUM;
     a->confirmata      = FALSUM;
+    a->mus_visus       = FALSUM;
     a->statua          = NIHIL;
 }
 
@@ -309,6 +311,35 @@ _redire (
     }
 }
 
+/* mus: motus ad latus responsum eligit, pressio confirmat */
+interior vacuum
+_murem_accipere (
+     AmbulatorPernox* a,
+    constans Eventus* e)
+{
+    s32 via;
+
+    si (e->genus == EVENTUS_MUS_DEPRESSUS)
+    {
+        a->per_moderamen = FALSUM;
+        _agere(a);
+        redde;
+    }
+    si (!a->mus_visus)
+    {
+        a->mus_visus  = VERUM;
+        a->mus_x      = e->datum.mus.x;
+        redde;
+    }
+    via = e->datum.mus.x - a->mus_x;
+    si (via > MURIS_VIA || via < -MURIS_VIA)
+    {
+        a->per_moderamen  = FALSUM;
+        a->mus_x          = e->datum.mus.x;
+        pernoctem_eligere(&a->pernox, via < ZEPHYRUM);
+    }
+}
+
 vacuum
 ambulator_pernoctem_clavis (
      AmbulatorPernox* a,
@@ -317,6 +348,12 @@ ambulator_pernoctem_clavis (
     s32 clavis;
     s32 runa;
 
+    si (ambulator_pernox_tenet(a) && (e->genus == EVENTUS_MUS_MOTUS
+        || e->genus == EVENTUS_MUS_DEPRESSUS))
+    {
+        _murem_accipere(a, e);
+        redde;
+    }
     si (   !ambulator_pernox_tenet(a)
         || e->genus              != EVENTUS_CLAVIS_DEPRESSUS
         || e->datum.clavis.actio == EVENTUS_ACTIO_ITERATA)
