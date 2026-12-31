@@ -10,11 +10,12 @@
 #define SURSUM_MAXIMUM  0.65f   /* altius: murus est, non solum */
 #define DEORSUM_MAXIMUM 0.75f   /* humilius: praecipitium est */
 #define SALTUS_MINIMUS  0.02f
-#define PELVIS_SURSUM   0.10f
+#define PELVIS_SURSUM   0.30f   /* in scalis descendens */
 #define PELVIS_DEORSUM  0.60f
 #define LONGE           2.0f    /* quadro uno: figura alio translata */
 #define PROSPECTUS      0.08f   /* secundae */
-#define ELATUS          0.03f   /* pes a solo */
+#define PES_NIMIUS      40.0f   /* sic non it sed transfertur */
+#define PES_CELER       1.5f    /* pes qui sic it volat */
 #define ELATUS_TOTUS    0.25f
 
 /* celeritates per secundam */
@@ -22,6 +23,7 @@
 #define PES_DESCENDIT   18.0f
 #define PLANTA_VERTITUR 16.0f
 #define PELVIS_SEQUITUR 11.0f
+#define CLIVI_BASIS     0.75f   /* ante et post: clivus medius */
 #define PONDUS_ORITUR   10.0f
 #define PONDUS_OCCIDIT  25.0f
 
@@ -197,8 +199,7 @@ _pedem_explorare (
             PedesSolum  solum,
                 vacuum* ctx,
                    f32  planities,
-                   f32  antecessus_x,
-                   f32  antecessus_z,
+                   f32  dt,
     StereometriaVector* normalis)
 {
     f32 lenis = planities;
@@ -209,6 +210,8 @@ _pedem_explorare (
     f32 g_z = 0.0f;
     f32 y;
     f32 trans;
+    f32 a_x = 0.0f;
+    f32 a_z = 0.0f;
     i32 k;
 
     q->scalae  = _scalas_iudicare(solum, ctx, v->x, v->z, v->d_x,
@@ -236,17 +239,25 @@ _pedem_explorare (
     }
     si (q->scalae > 0.0f)
     {
-        /* calx, medium, digiti; elatus etiam quo mox veniet */
-        per (k = ZEPHYRUM; k < (i32)(v->elatio > ELATUS ? IV : III); k++)
+        /* calx, medium, digiti; volans etiam quo mox veniet */
+        si (dt > 0.0f)
         {
-            f32 l = k == ZEPHYRUM ? v->calx * 0.8f
-                : k == I ? (v->calx + v->digiti) * 0.5f
-                : v->digiti * 0.8f;
-            f32 t = k == III ? 1.0f : 0.0f;
+            a_x  = (v->x - q->x) / dt;
+            a_z  = (v->z - q->z) / dt;
+            y    = (f32)sqrt((f64)(a_x * a_x + a_z * a_z));
+            y    = y < PES_CELER || y > PES_NIMIUS ? 0.0f : PROSPECTUS;
+            a_x  *= y;
+            a_z  *= y;
+        }
+        per (k = ZEPHYRUM; k < V; k++)
+        {
+            f32 l = k == ZEPHYRUM ? v->calx
+                : k == I ? (v->calx + v->digiti) * 0.5f : v->digiti;
+            f32 t = k < III ? 0.0f : ((f32)k - 2.0f) * 0.5f;
 
-            si (_solum_pedi(solum, ctx, v->x + v->d_x * l + antecessus_x
-                * t, v->z + v->d_z * l + antecessus_z * t, VERUM,
-                planities, &y) && y > summa)
+            si (_solum_pedi(solum, ctx, v->x + v->d_x * l + a_x * t,
+                v->z + v->d_z * l + a_z * t, VERUM, planities, &y)
+                && y > summa)
             {
                 summa = y;
             }
@@ -372,8 +383,8 @@ pedes_aptare (
                        f32  tactus;
 
         _vestigium_legere(s, matrices, locatio, scala, k, &v);
-        _pedem_explorare(q, &v, solum, ctx, e[XIII], v_x * PROSPECTUS,
-            v_z * PROSPECTUS, &n);
+        _pedem_explorare(q, &v, solum, ctx, e[XIII], nova ? 0.0f
+            : dt, &n);
         si (nova)
         {
             q->error     = 0.0f;
@@ -404,17 +415,27 @@ pedes_aptare (
     summum  = altitudines[ZEPHYRUM] < altitudines[I] ? altitudines[I]
         : altitudines[ZEPHYRUM];
     meta    = e[XIII] + imum + (summum - imum) * PELVIS_MOTA * mota;
-    /* in clivo pelvis cum figura ascendit, in scalis post eam */
+    /* pelvis clivo MEDIO fertur: per scalas aequabiliter, non per
+     * gradus */
     si (!nova)
     {
-        f32 scalae = p->pes[ZEPHYRUM].scalae > p->pes[I].scalae
-            ? p->pes[ZEPHYRUM].scalae : p->pes[I].scalae;
+        f32 longa = (f32)sqrt((f64)(v_x * v_x + v_z * v_z));
+        f32 a;
+        f32 b;
 
-        p->pelvis += v_x * dt
-            * (1.0f - scalae) * 0.5f * (-p->pes[ZEPHYRUM].normalis.x
-                - p->pes[I].normalis.x) + v_z * dt * (1.0f - scalae)
-            * 0.5f * (-p->pes[ZEPHYRUM].normalis.z
-                - p->pes[I].normalis.z);
+        si (longa > 0.3f)
+        {
+            f32 x = v_x / longa * CLIVI_BASIS;
+            f32 z = v_z / longa * CLIVI_BASIS;
+
+            si (   solum(ctx, e[XII] + x, e[XIV] + z, FALSUM, &a)
+                && solum(ctx, e[XII] - x, e[XIV] - z, FALSUM, &b)
+                && (f32)fabs((f64)(a - b)) < 3.0f * CLIVI_BASIS)
+            {
+                p->pelvis += (a - b) / (2.0f * CLIVI_BASIS) * longa
+                    * dt;
+            }
+        }
     }
     p->pelvis = nova ? meta : p->pelvis + (meta - p->pelvis)
         * _pars(PELVIS_SEQUITUR, dt);
