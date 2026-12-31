@@ -1,7 +1,7 @@
 /* statua_pictrix_umbratores.h - GENERATUM, NE MANU EDITES
  *
  * Ab bin/umbrator ex fontibus linguae umbratorum:
- * planus umbrosus purgator lucidus antrum simplex herbosus caelum nebula aqua flumen vapor acies tonus.
+ * planus umbrosus purgator lucidus antrum apertus simplex herbosus herba_focorum caelum nebula aqua flumen vapor scintilla acies tonus.
  */
 
 #ifndef STATUA_PICTRIX_UMBRATORES_H
@@ -128,6 +128,21 @@ externus constans character* constans UMBRATOR_LUCIDUS_METAL;
 externus constans character* constans UMBRATOR_ANTRUM_HLSL;
 externus constans character* constans UMBRATOR_ANTRUM_METAL;
 
+/* ---- apertus ---- */
+
+/* sedes quadrum (b0): UmbratorCommunisQuadrum (supra) */
+
+/* sedes propria (b3): UmbratorCommunisPropria (supra) */
+
+#define UMBRATOR_APERTUS_VERTEX "vertices"
+#define UMBRATOR_APERTUS_PIXELUM "pixela"
+/* larvae: bitus k = sedes k, textura indicis k, captor indicis k */
+#define UMBRATOR_APERTUS_TRUNCI 9
+#define UMBRATOR_APERTUS_TEXTURAE 63
+#define UMBRATOR_APERTUS_CAPTORES 7
+externus constans character* constans UMBRATOR_APERTUS_HLSL;
+externus constans character* constans UMBRATOR_APERTUS_METAL;
+
 /* ---- simplex ---- */
 
 /* sedes quadrum (b0): UmbratorCommunisQuadrum (supra) */
@@ -157,6 +172,21 @@ externus constans character* constans UMBRATOR_SIMPLEX_METAL;
 #define UMBRATOR_HERBOSUS_CAPTORES 1
 externus constans character* constans UMBRATOR_HERBOSUS_HLSL;
 externus constans character* constans UMBRATOR_HERBOSUS_METAL;
+
+/* ---- herba_focorum ---- */
+
+/* sedes quadrum (b0): UmbratorCommunisQuadrum (supra) */
+
+/* sedes propria (b3): UmbratorCommunisPropria (supra) */
+
+#define UMBRATOR_HERBA_FOCORUM_VERTEX "vertices"
+#define UMBRATOR_HERBA_FOCORUM_PIXELUM "pixela"
+/* larvae: bitus k = sedes k, textura indicis k, captor indicis k */
+#define UMBRATOR_HERBA_FOCORUM_TRUNCI 9
+#define UMBRATOR_HERBA_FOCORUM_TEXTURAE 51
+#define UMBRATOR_HERBA_FOCORUM_CAPTORES 3
+externus constans character* constans UMBRATOR_HERBA_FOCORUM_HLSL;
+externus constans character* constans UMBRATOR_HERBA_FOCORUM_METAL;
 
 /* ---- caelum ---- */
 
@@ -263,6 +293,19 @@ externus constans character* constans UMBRATOR_FLUMEN_METAL;
 #define UMBRATOR_VAPOR_CAPTORES 1
 externus constans character* constans UMBRATOR_VAPOR_HLSL;
 externus constans character* constans UMBRATOR_VAPOR_METAL;
+
+/* ---- scintilla ---- */
+
+/* sedes propria (b3): UmbratorUndaeAqua (supra) */
+
+#define UMBRATOR_SCINTILLA_VERTEX "vertices"
+#define UMBRATOR_SCINTILLA_PIXELUM "pixela"
+/* larvae: bitus k = sedes k, textura indicis k, captor indicis k */
+#define UMBRATOR_SCINTILLA_TRUNCI 8
+#define UMBRATOR_SCINTILLA_TEXTURAE 1
+#define UMBRATOR_SCINTILLA_CAPTORES 1
+externus constans character* constans UMBRATOR_SCINTILLA_HLSL;
+externus constans character* constans UMBRATOR_SCINTILLA_METAL;
 
 /* ---- acies ---- */
 

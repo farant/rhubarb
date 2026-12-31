@@ -1482,7 +1482,7 @@ _res_obstat (
                                s32  d_z;
                                s32  l;
 
-        /* puteus: aedificium nullum, et obstaculum iam numeratum */
+        /* puteus areae nullum aedificium habet */
         si (e->aedificium < ZEPHYRUM)
         {
             perge;

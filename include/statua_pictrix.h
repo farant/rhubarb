@@ -337,6 +337,18 @@ nomen structura {
                          * (focus_electio.h eligit) */
 } StatuaPictrixFocus;
 
+/* punctum lucens parvum (cicindela, favilla): lucem scaenae ADDIT,
+ * semper ad oculum versum */
+nomen structura {
+    f32 x;              /* mundus */
+    f32 y;
+    f32 z;
+    f32 radius;         /* corporis lucentis; nimbus sexies latior */
+    f32 lux[III];       /* color linearis, vis inclusa */
+    f32 ambitus;        /* res hinc propiores leniter illuminat, sine
+                         * umbra; 0: nullas (vilius procul) */
+} StatuaScintilla;
+
 /* Lux viae lucis: omnes colores LINEARES (non colores schirmi), vis
  * in eis inclusa; supra I licet. Directio solis ex oculo venit
  * (StatuaOculus.lux), ut in via plana. */
@@ -528,6 +540,9 @@ nomen structura {
      * maior est (circa CVIII MB): locis clausis, ubi lucernae multae
      * sunt. Si qualitas umbras focorum negat, nullus umbram iacit */
     b32 foci_densi;
+    /* quod foco propius est (secundum axem faciei) umbram non iacit:
+     * lucerna caveam suam non videt. ZEPHYRUM (ordinarius): 0.04 */
+    f32 foci_prope;
     /* LUX RESULTANS (vis ZEPHYRA, ordinaria: nulla, pictura eadem):
      * quod parietes et res reddunt, in reticulo explorantium intra
      * locum clausum. Luci caeli additur; qui eam dat caelum et humum
@@ -538,9 +553,16 @@ nomen structura {
                f32 resultus_spatium;        /* inter explorantes */
                i32 resultus_numeri[III];    /* x y z, quisque II + */
                f32 resultus_vis;
+    /* SCINTILLAE (scintillarum 0: nullae): puncta lucentia, post
+     * nebulam addita, pictio una; ultra
+     * STATUA_PICTRIX_SCINTILLAE_MAXIMAE omittuntur. Series vocantis
+     * usque ad picturam vivat */
+    constans StatuaScintilla* scintillae;
+                         i32  scintillarum;
 } StatuaPictrixLux;
 
 #define STATUA_PICTRIX_VAPORES_MAXIMI      2048
+#define STATUA_PICTRIX_SCINTILLAE_MAXIMAE  1024
 
 /* octeti verticis taeniae */
 #define STATUA_PICTRIX_FLUMINUM_GRESSUS    XXVIII
@@ -548,6 +570,14 @@ nomen structura {
 /* dies serenus */
 StatuaPictrixLux
 statua_pictrix_lux_ordinaria (vacuum);
+
+/* quae foci densi (StatuaPictrixLux.foci_densi) cum primum lucent
+ * poscunt - apparatus et atlas - nunc creare, ne ludus tum haereat
+ * (partes secundae). Extra quadrum; iterum vocare nihil constat. Redde:
+ * FALSUM si machina aliquid negat */
+b32
+statua_pictrix_focos_praeparare (
+    StatuaPictrix* sp);
 
 /*
  * statua_pictrix_scaenam_pingere - locatas per VIAM LUCIS in

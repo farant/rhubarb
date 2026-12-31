@@ -54,9 +54,6 @@ structura AmbulatorConclave {
                Ligamina  ligamina;
                     b32  solutus;    /* baculus post introitum semel
                                       * quievit aut persona iam ivit */
-                    b32 limen_tacet; /* intratum baculo foras tento: exitus
-                                      * clausus donec quiescat aut intro
-                                      * eatur */
                     f32  automaton;
                     f32  tempus;
           ConclaveLumen* lumen;      /* NIHIL: machina negavit */
@@ -66,6 +63,9 @@ structura AmbulatorConclave {
            StatuaLocata  fixae[II];  /* ex quibus cellae fiunt */
      StereometriaVector  ad_lucem;   /* quadri ultimi */
     StatuaPictrixNumeri  numeri;
+                    b32  limen_tacet; /* intratum baculo foras tento: exitus
+                                      * clausus donec quiescat aut intro
+                                      * eatur */
 };
 
 AmbulatorConclave*

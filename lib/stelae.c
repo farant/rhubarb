@@ -178,7 +178,9 @@ stelae_locus_aptus (
 
     si (   !_siccum(regio, x, z, medium)
         || terrenum_silva(regio, x, z) > SILVA_SUMMA
-        || !terrenum_sedes_vacat(regio, x, z, PEDIS_RADIUS))
+        || !terrenum_sedes_vacat(regio, x, z, PEDIS_RADIUS)
+        || terrenum_formae_spatium(regio, x, z) < AB_OPERE
+        || terrenum_nuditas(regio, x, z) > VIA_SUMMA)
     {
         redde FALSUM;
     }

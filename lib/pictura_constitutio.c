@@ -23,7 +23,11 @@ hic_manens constans ConstitutioMos MORES[] = {
     { PICTURA_ACUMINIS_VALOR, CONSTITUTIO_FRACTUS,
       offsetof(PicturaMores, acumen),
       "0.5", "1", "0.05",
-      "Dungeon light, very dense screens: 1 sharpest, less is faster" }
+      "Dungeon light, very dense screens: 1 sharpest, less is faster" },
+    { PICTURA_NOCTIS_VALOR, CONSTITUTIO_NUMERUS,
+      offsetof(PicturaMores, nox),
+      "0", "3", "1",
+      "Night: 0 no lamps, 1 they glow, 2 light and shadow, 3 bounce" }
 };
 
 PicturaMores
@@ -35,6 +39,7 @@ pictura_mores_ordinarii (vacuum)
     m.lumen     = VERUM;
     m.claritas  = 0.25f;
     m.acumen    = 0.85f;
+    m.nox       = ZEPHYRUM;
     redde m;
 }
 
@@ -55,6 +60,14 @@ pictura_tuberis_qualitas (vacuum)
     q.umbrator_simplex  = VERUM;
     q.focorum_umbrae    = ZEPHYRUM;
     redde q;
+}
+
+s32
+pictura_noctis_gradus (
+    constans PicturaMores* mores,
+                      b32  tuber)
+{
+    redde tuber && mores->nox > I ? I : mores->nox;
 }
 
 f32

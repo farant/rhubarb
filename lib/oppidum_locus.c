@@ -141,29 +141,6 @@ _formae_spatium (
         / (f32)OPPIDUM_UNITAS;
 }
 
-/* solum servatum: res hospitis (lapides scripti) a muris procul et extra
- * vias. A_MURIS radio vocantis accedit */
-#define A_MURIS      0.4f
-#define VIA_SUMMA    0.25f
-
-interior f32
-_servatum (
-    constans vacuum* datum,
-                f32  x,
-                f32  z)
-{
-    f32 loca[TERRENUM_LOCI_MAXIMI];
-    i32 k;
-
-    per (k = ZEPHYRUM; k < TERRENUM_LOCI_MAXIMI; k++)
-    {
-        loca[k] = 0.0f;
-    }
-    _loca(datum, x, z, loca);
-    redde loca[LOCUS_VIAE] > VIA_SUMMA ? 0.0f
-        : _formae_spatium(datum, x, z) - A_MURIS;
-}
-
 b32
 oppidum_locum_ponere (
                       Piscina* piscina,
@@ -226,11 +203,6 @@ oppidum_locum_ponere (
                LOCUS_VIAE))
     {
         redde FALSUM;
-    }
-    si (!regio->opera.servatum)
-    {
-        regio->opera.servatum  = _servatum;
-        regio->opera.datum     = locus;
     }
     regio->rupes_procul = VERUM;
     memcpy(regio->formula.colores.saxum, SAXUM, magnitudo(SAXUM));

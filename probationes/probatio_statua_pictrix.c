@@ -1038,10 +1038,10 @@ _sectio_praeparatio (
     ambae[ZEPHYRUM]  = a;
     ambae[I]         = b;
     basis            = pictrix_res_vivae(s.pictrix);
-    /* duodecim apparatus statuarum, caelum, aqua, flumen, nebula, tonus,
+    /* quindecim apparatus statuarum, caelum, aqua, flumen, nebula, tonus,
      * acies, purgator faciei, monstrator ordinis, duo trunci et duae copiae
-     * instantiarum; metae nondum creatae */
-    CREDO_AEQUALIS_I32(basis, XXVII);
+     * instantiarum, scintilla cum copia sua; metae nondum creatae */
+    CREDO_AEQUALIS_I32(basis, XXXII);
 
     CREDO_GRADUS("imparata: non pingitur, numeratur, error non est");
     l = _locatas(c, ambae, NIHIL, II, FALSUM);
@@ -5366,6 +5366,88 @@ _sectio_vapores (
     _scaenam_claudere(&s);
 }
 
+/* SCINTILLAE: puncta lucentia scaenae addita */
+interior vacuum
+_sectio_scintillae (
+    CredoContextus* c)
+{
+                 Scaena  s;
+                 Statua* q = _statuam_parare(c, I, Z_UNUM);
+           StatuaLocata* l;
+     StereometriaMatrix  locatio;
+       StatuaPictrixLux  lux;
+           StatuaOculus  o;
+        StatuaScintilla* v;
+                    i32  sine;
+                    i32  margo;
+                    i32  plenus;
+                    i32  k;
+
+    si (!_scaenam(c, &s, C))
+    {
+        _sine_corpore(c);
+        redde;
+    }
+    v = (StatuaScintilla*)piscina_allocare(c->piscina,
+        (memoriae_index)(STATUA_PICTRIX_SCINTILLAE_MAXIMAE + X)
+            * magnitudo(StatuaScintilla));
+    per (k = ZEPHYRUM; k < STATUA_PICTRIX_SCINTILLAE_MAXIMAE + X; k++)
+    {
+        v[k].x        = 0.0f;
+        v[k].y        = 1.0f;
+        v[k].z        = 0.0f;
+        v[k].radius   = 0.3f;
+        v[k].ambitus  = 0.0f;
+        _tria(v[k].lux, 0.0f);
+    }
+    _tria(v[ZEPHYRUM].lux, 1.0f);
+    CREDO_NECESSE(statua_finire(q, c->piscina));
+    CREDO_VERUM(statua_pictrix_parare(s.sp, q));
+    locatio        = _supinum(40.0f, 0.0f, -1.0f);
+    l              = _locatas(c, &q, &locatio, I, FALSUM);
+    o              = _oculus(0.0f, 6.0f, 0.0f, 0.0f, 90.0f);
+    o.illuminatum  = VERUM;
+    /* solum obscurum: lux directa a tergo eius */
+    o.lux  = stereometria_vector(0.0f, -1.0f, 0.0f);
+    lux    = _lux_nulla();
+    _tria(lux.caelum, 0.05f);
+    _tria(lux.sol, 1.0f);
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    sine   = MEDIUM(&s);
+    margo  = ANGULUS(&s);
+
+    CREDO_GRADUS("una: medium clarum, angulus intactus");
+    lux.scintillae    = v;
+    lux.scintillarum  = I;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    plenus = MEDIUM(&s);
+    imprimere("    sine %u, in scintilla %u\n", sine, plenus);
+    CREDO_VERUM(plenus > sine + XL);
+    CREDO_AEQUALIS_I32(ANGULUS(&s), margo);
+
+    CREDO_GRADUS("res propior eam tegit");
+    v[ZEPHYRUM].y = -3.0f;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(MEDIUM(&s), sine);
+    v[ZEPHYRUM].y = 1.0f;
+
+    CREDO_GRADUS("nulla: pictura prior redit");
+    lux.scintillarum = ZEPHYRUM;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(MEDIUM(&s), sine);
+
+    CREDO_GRADUS("ultra maximum: primae manent, ultimae omittuntur");
+    lux.scintillarum = STATUA_PICTRIX_SCINTILLAE_MAXIMAE + X;
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(MEDIUM(&s), plenus);
+    _tria(v[ZEPHYRUM].lux, 0.0f);
+    _tria(v[STATUA_PICTRIX_SCINTILLAE_MAXIMAE + I].lux, 1.0f);
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(MEDIUM(&s), sine);
+
+    _scaenam_claudere(&s);
+}
+
 /* QUALITAS: ordinaria picturam non mutat; quaeque pars facit quod
  * dicit; ordinaria iterum posita picturam priorem ad octetum reddit */
 interior vacuum
@@ -5522,6 +5604,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "flumina", _sectio_flumina, NIHIL, NIHIL, NIHIL, NIHIL },
     { "vapores", _sectio_vapores, NIHIL, NIHIL, NIHIL, NIHIL },
     { "foci", _sectio_foci, NIHIL, NIHIL, "gravis", NIHIL },
+    { "scintillae", _sectio_scintillae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "qualitas", _sectio_qualitas, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
