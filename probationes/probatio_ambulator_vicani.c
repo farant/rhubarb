@@ -432,6 +432,16 @@ _oppidum_parare (
         rete);
 }
 
+/* directio personae errantis, ut in initio */
+interior vacuum
+_tremorem_parare (
+    CredoContextus* c)
+{
+    (vacuum)c;
+    hic_x = 0.0f;
+    hic_z = 1.0f;
+}
+
 interior vacuum
 _sectio_tremor (
     CredoContextus* c)
@@ -674,7 +684,7 @@ _sectio_puteus (
 
 hic_manens constans CredoSectio SECTIONES[] = {
     { "oppida", _sectio_oppida, NIHIL, NIHIL, NIHIL, NIHIL },
-    { "tremor", _sectio_tremor, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "tremor", _sectio_tremor, _tremorem_parare, NIHIL, NIHIL, NIHIL },
     { "puteus", _sectio_puteus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "cedere", _sectio_cedere, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }

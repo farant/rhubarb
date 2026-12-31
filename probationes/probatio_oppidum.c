@@ -67,8 +67,8 @@ _sectio_via_ultima (
     per (n = ZEPHYRUM; n < III; n++)
     {
          Oppidum* o;
-             s32 k;
-             s32 inventae = ZEPHYRUM;
+             s32  k;
+             s32  inventae = ZEPHYRUM;
 
         q.via_ultima = FINES[n];
         o = oppidum_struere(piscina, &q, oppidum_clivi_altitudo,
@@ -77,7 +77,7 @@ _sectio_via_ultima (
         per (k = ZEPHYRUM; k < o->taeniarum; k++)
         {
             constans OppidumTaenia* t = &o->taeniae[k];
-            s32 x;
+                               s32  x;
 
             si (t->genus != OPPIDUM_VIA_PORTAE)
             {

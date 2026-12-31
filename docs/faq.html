@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2518 questions in 687 units · quomodo 1414 · cur 342 · quid 355 · possumne 407</p>
+<p class="nota">2519 questions in 688 units · quomodo 1415 · cur 342 · quid 355 · possumne 407</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -51,6 +51,7 @@
 <li><a href="#ambulator_pugna">ambulator_pugna</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_pugna_pictura">ambulator_pugna_pictura</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_pugna_sonus">ambulator_pugna_sonus</a> <span class="nota">1</span></li>
+<li><a href="#ambulator_puteus">ambulator_puteus</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_vicani">ambulator_vicani</a> <span class="nota">2</span></li>
 <li><a href="#ambulator_visor">ambulator_visor</a> <span class="nota">2</span></li>
 <li><a href="#ambulator_visor_pictura">ambulator_visor_pictura</a> <span class="nota">1</span></li>
@@ -1086,6 +1087,13 @@
 <ol class="quaestiones">
 <li id="ambulator_pugna_sonus-1"><span class="status">quomodo</span>how do combat events make a sound in the walker?
 <div class="responsum">ambulator_pugna_sonum_parare builds the short sounds for an ambient sound that is already started; ambulator_pugna_sonum_gradui after each fight step plays one per kind of event, quieter with distance.<br><span class="nota">symbolum <code>ambulator_pugna_sonum_parare</code> <code>ambulator_pugna_sonum_gradui</code> · via <a href="../tools/ambulator.c"><code>tools/ambulator.c</code></a></span></div></li>
+</ol>
+
+<h2 id="ambulator_puteus">ambulator_puteus</h2>
+<p class="nota"><a href="../include/ambulator_puteus.h"><code>include/ambulator_puteus.h</code></a> · <a href="../lib/ambulator_puteus.interrogationes.stml"><code>lib/ambulator_puteus.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="ambulator_puteus-1"><span class="status">quomodo</span>how does the well's bucket know where to be?
+<div class="responsum">It follows VitaIncola.funis of the villager who draws water, which comes from the curve of the hands themselves (incola_funis_tractus). When nobody holds the rope, the bucket goes back up by itself.<br><span class="nota">symbolum <code>ambulator_puteum_gradui</code></span></div></li>
 </ol>
 
 <h2 id="ambulator_vicani">ambulator_vicani</h2>
