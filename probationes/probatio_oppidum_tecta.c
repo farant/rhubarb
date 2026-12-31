@@ -10,6 +10,7 @@
 #include "mundus_solum.h"
 #include "oppidum.h"
 #include "oppidum_apparatus.h"
+#include "oppidum_cedens.h"
 #include "oppidum_clivus.h"
 #include "oppidum_munia.h"
 #include "oppidum_munia_statua.h"
@@ -1117,6 +1118,7 @@ _sectio_oculus (
     CREDO_VERUM(e.longissime < 0.5f);
 }
 
+
 /* ==================================================
  * Oculus vicorum: ab omni ianua nec nimis prope nec nimis praeruptus
  * ================================================== */
@@ -1138,9 +1140,9 @@ nomen structura {
 
 interior vacuum
 _vicum_metiri (
-           MundusLusor* l,
+              MundusLusor* l,
     constans StatuaOculus* o,
-            VicusCensus* v)
+              VicusCensus* v)
 {
     f32 x      = o->locus.x - l->corpus.x;
     f32 y      = o->locus.y - l->corpus.y - l->forma.altitudo
@@ -1151,23 +1153,23 @@ _vicum_metiri (
         * 57.29577951308232);
 
     v->loci++;
-    v->propiores        += longa < 3.8f;
-    v->praerupti        += angulus > 48.0f;
+    v->propiores += longa < 3.8f;
+    v->praerupti += angulus > 48.0f;
     v->propissimus      = longa < v->propissimus ? longa
         : v->propissimus;
     v->praeruptissimus  = angulus > v->praeruptissimus ? angulus
         : v->praeruptissimus;
-    v->summa_distantiae += longa;
-    v->summa_anguli     += angulus;
-    v->mersi            += _oculum_iudicare(l, o) == II;
-    v->tecti            += l->oculi_velum > 0.0f;
+    v->summa_distantiae  += longa;
+    v->summa_anguli      += angulus;
+    v->mersi             += _oculum_iudicare(l, o) == II;
+    v->tecti             += l->oculi_velum > 0.0f;
     v->celati           += _oculum_iudicare(l, o) == I
         && l->oculi_velum < 1.0f;
 }
 
 interior vacuum
 _vicum_scribere (
-    constans character* titulus,
+       constans character* titulus,
      constans VicusCensus* v)
 {
     f32 n = (f32)(v->loci ? v->loci : I);
@@ -1194,8 +1196,8 @@ _sectio_vicus (
 
     (vacuum)c;
     memset(&foris, ZEPHYRUM, magnitudo(foris));
-    foris.propissimus = 1000.0f;
-    stans = ambulans = vertens = foris;
+    foris.propissimus  = 1000.0f;
+    stans              = ambulans = vertens = foris;
     per (semen = I; semen <= OPPIDA_VISA; semen++)
     {
               Piscina* piscina = piscina_generare_dynamicum("vicus",
@@ -1215,22 +1217,22 @@ _sectio_vicus (
             redde;
         }
         mundus_lusor_initiare(&l, NIHIL);
-        l.forma.altitudo       = ALTITUDO_LUSORIS;
-        l.corpus.radius        = MUNDUS_CORPORIS_RADIUS;
-        l.mundus.solum         = &plenum.solum;
-        l.mundus.corpora       = &l.corpus;
-        l.mundus.corporum      = I;
-        l.oculus_liber         = VERUM;
-        l.mores.oculus_vicorum = VERUM;
+        l.forma.altitudo        = ALTITUDO_LUSORIS;
+        l.corpus.radius         = MUNDUS_CORPORIS_RADIUS;
+        l.mundus.solum          = &plenum.solum;
+        l.mundus.corpora        = &l.corpus;
+        l.mundus.corporum       = I;
+        l.oculus_liber          = VERUM;
+        l.mores.oculus_vicorum  = VERUM;
         per (k = ZEPHYRUM; k < plenum.rete->ianuarum; k++)
         {
             constans OppidumRetisIanua* q = &plenum.rete->ianuae[k];
                       MundusOculiSitus  situs;
                                    f32  d_x = (f32)q->d_x
                                        / (f32)OPPIDUM_RETIS_DIRECTIO;
-                                   f32  d_z = (f32)q->d_z
+                                   f32 d_z = (f32)q->d_z
                                        / (f32)OPPIDUM_RETIS_DIRECTIO;
-                                   f32  a[III];
+                                   f32 a[III];
 
             oppidum_retis_locus(plenum.locus, q->x, q->y, q->z, a);
             si (   !mundus_corpus_ponere(&l.mundus, &l.corpus,
@@ -1275,7 +1277,7 @@ _sectio_vicus (
                 mundus_lusor_oculum_curare(&l, 1.0f / 60.0f);
                 (vacuum)mundus_lusor_oculum_ponere(&l, &o);
                 _vicum_metiri(&l, &o, &vertens);
-                motus            = _oculi_motus(&o, &p, 0.0f, 0.0f);
+                motus           = _oculi_motus(&o, &p, 0.0f, 0.0f);
                 vertens.saltus  += motus > 0.6f;
                 vertens.maximus  = motus > vertens.maximus ? motus
                     : vertens.maximus;
@@ -1307,9 +1309,9 @@ _sectio_vicus (
             per (g = ZEPHYRUM; g < GYRI; g++)
             {
                 f32 u;
-                f32 prior_x = 0.0f;
-                f32 prior_z = 0.0f;
-                b32 prima   = VERUM;
+                f32 prior_x  = 0.0f;
+                f32 prior_z  = 0.0f;
+                b32 prima    = VERUM;
 
                 l.oculi_gyrus    = 45.0f * (f32)g;
                 l.oculi_locatus  = FALSUM;
@@ -1353,6 +1355,7 @@ _sectio_vicus (
     CREDO_AEQUALIS_S32(stans.praerupti, ZEPHYRUM);
 }
 
+
 /* ==================================================
  * Motus oculi: a quadro ad quadrum. Persona metas MUNDI petit (non
  * baculum fixum), ergo eo pervenit quocumque oculus spectet
@@ -1362,6 +1365,14 @@ _sectio_vicus (
 #define MOTUS_VERSIONIS      260.0f   /* gradus per s */
 #define MOTUS_METAE          0.6f
 #define MOTUS_PROPIOR        2.5f
+#define PICTURAE_LATITUDO    XII
+#define PICTURAE_ALTITUDO    VII
+#define PICTURAE_GRADUS      0.3f
+/* paries schirmam tegens: quantum parti schirmae in LX parte secundae
+ * addi licet */
+#define PICTURAE_SALTUS      0.2f
+#define PICTURAE_RARI        XV
+#define PICTURAE_MAXIMUM     0.4f
 
 nomen enumeratio {
     ITINERUM_VIAE = ZEPHYRUM,
@@ -1385,19 +1396,28 @@ nomen structura {
     s32 propiores;
     f32 propissimus;    /* a scopo */
     f32 propissimi[III];
+    s32 insilientes;    /* paries uno quadro schirmam implet */
+    f32 insiliens;      /* maximus, pars schirmae */
+    f32 insilientis[III];
+    f64 tecta;          /* summa partium */
 } MotusCensus;
 
 nomen structura {
-        MundusLusor  l;
-       StatuaOculus  o;
-                i32  sors;
-                b32  inaequale;
-                b32  primum;
-        MotusCensus* census;
-                i32  semen;
-                s32  prolata;
-                s32  sectae;
-                s32  genus;
+              MundusLusor  l;
+             StatuaOculus  o;
+                      i32  sors;
+                      b32  inaequale;
+                      b32  primum;
+              MotusCensus* census;
+                      i32  semen;
+                      s32  prolata;
+                      s32  sectae;
+                      s32  genus;
+    constans OppidumLocus* locus;
+          OppidumCedentes  cedentes;
+                      f32  tecta;      /* quadri prioris */
+                      s32  picta;
+                      s32  itinera;
 } MotusCursus;
 
 interior f32
@@ -1409,26 +1429,129 @@ _angulus_brevis (
     redde d < 0.0f ? -d : d;
 }
 
+/* PICTURA: pars schirmae (0 .. 1) quam paries inter oculum et personam
+ * tegit, domo cedente deducta quantum evanuit. Radii per schirmam
+ * sparguntur; eadem geometria qua umbrator domos excidit */
+interior f32
+_pars_tecta (
+           constans MundusLusor* l,
+          constans StatuaOculus* o,
+          constans OppidumLocus* locus,
+       constans OppidumCedentes* c)
+{
+    constans MundusSolum* solum = l->mundus.solum;
+    f32 anguli[OPPIDUM_CEDENTES][VIII];
+    f32 plana[OPPIDUM_CEDENTES][III];
+    b32 adsunt[OPPIDUM_CEDENTES];
+    f32 g     = o->gyrus * STEREOMETRIA_PI / 180.0f;
+    f32 i     = o->inclinatio * STEREOMETRIA_PI / 180.0f;
+    f32 s_g   = (f32)sin((f64)g);
+    f32 c_g   = (f32)cos((f64)g);
+    f32 s_i   = (f32)sin((f64)i);
+    f32 c_i   = (f32)cos((f64)i);
+    f32 semi  = (f32)tan((f64)(o->campus * STEREOMETRIA_PI / 360.0f));
+    f32 d_x   = l->corpus.x - o->locus.x;
+    f32 d_y   = l->corpus.y - o->locus.y;
+    f32 d_z   = l->corpus.z - o->locus.z;
+    f32 finis  = (f32)sqrt((f64)(d_x * d_x + d_y * d_y + d_z * d_z))
+        * 0.75f;
+    f32 summa  = 0.0f;
+    s32 a;
+    s32 b;
+    s32 n;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < OPPIDUM_CEDENTES; k++)
+    {
+        adsunt[k] = oppidum_cedentem_describere(c, locus, k, anguli[k],
+            plana[k]);
+    }
+    per (a = ZEPHYRUM; a < PICTURAE_LATITUDO; a++)
+    {
+        per (b = ZEPHYRUM; b < PICTURAE_ALTITUDO; b++)
+        {
+            f32 u = (((f32)a + 0.5f) / (f32)PICTURAE_LATITUDO * 2.0f
+                - 1.0f) * semi * 16.0f / 9.0f;
+            f32 v = (((f32)b + 0.5f) / (f32)PICTURAE_ALTITUDO * 2.0f
+                - 1.0f) * semi;
+            /* ante, dextrorsum, sursum; inclinatio deorsum */
+            f32 ante   = c_i + v * s_i;
+            f32 r_x    = s_g * ante + c_g * u;
+            f32 r_z    = -c_g * ante + s_g * u;
+            f32 r_y    = v * c_i - s_i;
+            f32 prior  = o->locus.y;
+            f32 tegit  = 0.0f;
+
+            per (n = I; (f32)n * PICTURAE_GRADUS < finis
+                && tegit < 0.999f; n++)
+            {
+                f32 t      = (f32)n * PICTURAE_GRADUS;
+                f32 x      = o->locus.x + r_x * t;
+                f32 y      = o->locus.y + r_y * t;
+                f32 z      = o->locus.z + r_z * t;
+                f32 h      = 0.0f;
+                f32 manet  = 1.0f;
+
+                si (   !(mundus_solum_summum(solum, x, z, &h)
+                           && y < h)
+                    && !(mundus_solum_lamina(solum, x, z, &h)
+                        && (prior < h) != (y < h)))
+                {
+                    prior = y;
+                    perge;
+                }
+                prior = y;
+                per (k = ZEPHYRUM; k < OPPIDUM_CEDENTES; k++)
+                {
+                    b32 intus = adsunt[k] && y > plana[k][ZEPHYRUM] * x
+                        + plana[k][I] * z + plana[k][II];
+                    s32 m;
+
+                    per (m = ZEPHYRUM; intus && m < IV; m++)
+                    {
+                        constans f32* p = &anguli[k][m * II];
+                        constans f32* q = &anguli[k][((m + I) & III)
+                            * II];
+
+                        intus = (q[ZEPHYRUM] - p[ZEPHYRUM]) * (z - p[I])
+                            - (q[I] - p[I]) * (x - p[ZEPHYRUM])
+                            >= 0.0f;
+                    }
+                    si (intus)
+                    {
+                        manet = 1.0f - c->vires[k];
+                    }
+                }
+                tegit = manet > tegit ? manet : tegit;
+            }
+            summa += tegit;
+        }
+    }
+    redde summa / (f32)(PICTURAE_LATITUDO * PICTURAE_ALTITUDO);
+}
+
 /* quadrum unum; meta NIHIL: baculus ut est */
 interior vacuum
 _motum_gradi (
       MotusCursus* m,
      constans f32* meta)
 {
-    MotusCensus* q = m->census;
-    StatuaOculus p = m->o;
-             f32 x  = m->l.corpus.x;
-             f32 y  = m->l.corpus.y;
-             f32 z  = m->l.corpus.z;
-             f32 secundae  = 1.0f / 60.0f;
-             i32 sectiones = m->l.oculi_sectiones;
-             i32 arcus     = m->l.oculi_arcuum;
-             s32 iudicium;
-             f32 celeritas;
-             f32 versio;
-             f32 d_x;
-             f32 d_y;
-             f32 d_z;
+     MotusCensus* q          = m->census;
+    StatuaOculus  p          = m->o;
+             f32  x          = m->l.corpus.x;
+             f32  y          = m->l.corpus.y;
+             f32  z          = m->l.corpus.z;
+             f32  secundae   = 1.0f / 60.0f;
+             i32  sectiones  = m->l.oculi_sectiones;
+             i32  arcus      = m->l.oculi_arcuum;
+             s32  iudicium;
+             f32  celeritas;
+             f32  versio;
+             f32  tecta;
+             f32  crevit;
+             f32  d_x;
+             f32  d_y;
+             f32  d_z;
 
     si (m->inaequale)
     {
@@ -1438,20 +1561,25 @@ _motum_gradi (
     }
     si (meta)
     {
-        f32 a     = m->l.oculi_gyrus * STEREOMETRIA_PI / 180.0f;
-        f32 cosinus = (f32)cos((f64)a);
-        f32 sinus   = (f32)sin((f64)a);
+        f32 a        = m->l.oculi_gyrus * STEREOMETRIA_PI / 180.0f;
+        f32 cosinus  = (f32)cos((f64)a);
+        f32 sinus    = (f32)sin((f64)a);
         f32 longa;
 
-        d_x    = meta[ZEPHYRUM] - x;
-        d_z    = meta[I] - z;
-        longa  = (f32)sqrt((f64)(d_x * d_x + d_z * d_z)) + 0.001f;
+        d_x = meta[ZEPHYRUM] - x;
+        d_z = meta[I] - z;
+        longa = (f32)sqrt((f64)(d_x * d_x + d_z * d_z)) + 0.001f;
         m->l.manus_dextrorsum = (d_x * cosinus + d_z * sinus) / longa;
-        m->l.manus_sursum     = (d_x * sinus - d_z * cosinus) / longa;
+        m->l.manus_sursum = (d_x * sinus - d_z * cosinus) / longa;
     }
     mundus_lusor_gradi(&m->l, secundae);
     mundus_lusor_oculum_curare(&m->l, secundae);
     (vacuum)mundus_lusor_oculum_ponere(&m->l, &m->o);
+    oppidum_cedentes_curare(&m->cedentes, m->locus, m->l.mundus.solum,
+        m->o.locus, &m->l.corpus, m->l.forma.altitudo, secundae);
+    tecta         = _pars_tecta(&m->l, &m->o, m->locus, &m->cedentes);
+    crevit        = tecta - m->tecta;
+    m->tecta      = tecta;
     q->sectiones  += (s32)(m->l.oculi_sectiones - sectiones);
     q->arcus      += (s32)(m->l.oculi_arcuum - arcus);
     si (m->l.oculi_sectiones != sectiones && m->sectae < X)
@@ -1474,15 +1602,15 @@ _motum_gradi (
         m->primum = FALSUM;
         redde;
     }
-    d_x        = m->o.locus.x - p.locus.x - (m->l.corpus.x - x);
-    d_y        = m->o.locus.y - p.locus.y - (m->l.corpus.y - y);
-    d_z        = m->o.locus.z - p.locus.z - (m->l.corpus.z - z);
+    d_x = m->o.locus.x - p.locus.x - (m->l.corpus.x - x);
+    d_y = m->o.locus.y - p.locus.y - (m->l.corpus.y - y);
+    d_z = m->o.locus.z - p.locus.z - (m->l.corpus.z - z);
     celeritas  = (f32)sqrt((f64)(d_x * d_x + d_y * d_y + d_z * d_z))
         / secundae;
     /* persona cadit, oculus supra tectum manet: motus personae est */
-    d_x        = m->o.locus.x - p.locus.x;
-    d_y        = m->o.locus.y - p.locus.y;
-    d_z        = m->o.locus.z - p.locus.z;
+    d_x = m->o.locus.x - p.locus.x;
+    d_y = m->o.locus.y - p.locus.y;
+    d_z = m->o.locus.z - p.locus.z;
     versio     = (f32)sqrt((f64)(d_x * d_x + d_y * d_y + d_z * d_z))
         / secundae;
     celeritas  = versio < celeritas ? versio : celeritas;
@@ -1491,18 +1619,44 @@ _motum_gradi (
     versio     = (f32)sqrt((f64)(d_x * d_x + d_y * d_y)) / secundae;
     iudicium   = _oculum_iudicare(&m->l, &m->o);
     q->quadra++;
+    q->tecta        += (f64)tecta;
+    crevit          /= secundae * 60.0f > 1.0f ? secundae * 60.0f
+        : 1.0f;
+    q->insilientes  += crevit > PICTURAE_SALTUS;
+    si (crevit > PICTURAE_SALTUS && m->picta < VI)
+    {
+        m->picta++;
+        imprimere("motus: PARIES semen %u ad %.2f %.2f %.2f genus %d: "
+            "%.2f + %.2f; oculus %.1f %.1f %.1f gyrus %.0f incl %.0f "
+            "vires %.2f %.2f %.2f\n", m->semen, (duplex)x, (duplex)y,
+            (duplex)z, m->genus, (duplex)(tecta - crevit),
+            (duplex)crevit, (duplex)(m->o.locus.x - m->l.corpus.x),
+            (duplex)(m->o.locus.y - m->l.corpus.y),
+            (duplex)(m->o.locus.z - m->l.corpus.z),
+            (duplex)m->o.gyrus, (duplex)m->o.inclinatio,
+            (duplex)m->cedentes.vires[ZEPHYRUM],
+            (duplex)m->cedentes.vires[I],
+            (duplex)m->cedentes.vires[II]);
+    }
+    si (crevit > q->insiliens)
+    {
+        q->insiliens              = crevit;
+        q->insilientis[ZEPHYRUM]  = x;
+        q->insilientis[I]         = z;
+        q->insilientis[II]        = (f32)m->semen;
+    }
     d_x        = m->o.locus.x - m->l.corpus.x;
     d_y        = m->o.locus.y - m->l.corpus.y - m->l.forma.altitudo
         * MUNDUS_OCULI_SCOPUS;
-    d_z        = m->o.locus.z - m->l.corpus.z;
-    d_x        = (f32)sqrt((f64)(d_x * d_x + d_y * d_y + d_z * d_z));
+    d_z           = m->o.locus.z - m->l.corpus.z;
+    d_x           = (f32)sqrt((f64)(d_x * d_x + d_y * d_y + d_z * d_z));
     q->propiores  += d_x < MOTUS_PROPIOR;
     si (q->quadra == I || d_x < q->propissimus)
     {
-        q->propissimus            = d_x;
-        q->propissimi[ZEPHYRUM]   = x;
-        q->propissimi[I]          = z;
-        q->propissimi[II]         = (f32)m->semen;
+        q->propissimus           = d_x;
+        q->propissimi[ZEPHYRUM]  = x;
+        q->propissimi[I]         = z;
+        q->propissimi[II]        = (f32)m->semen;
     }
     q->saltus     += celeritas > MOTUS_CELERITATIS;
     q->torsiones  += versio > MOTUS_VERSIONIS;
@@ -1540,11 +1694,11 @@ _motum_gradi (
     q->torta = versio > q->torta ? versio : q->torta;
     si (celeritas > q->celerrima)
     {
-        q->celerrima          = celeritas;
-        q->locus[ZEPHYRUM]    = x;
-        q->locus[I]           = z;
-        q->locus[II]          = m->l.oculi_gyrus;
-        q->locus[III]         = (f32)m->semen;
+        q->celerrima        = celeritas;
+        q->locus[ZEPHYRUM]  = x;
+        q->locus[I]         = z;
+        q->locus[II]        = m->l.oculi_gyrus;
+        q->locus[III]       = (f32)m->semen;
     }
 }
 
@@ -1582,12 +1736,12 @@ _motum_locare (
             f32  z,
             f32  gyrus)
 {
-    m->l.oculi_gyrus     = gyrus < 0.0f ? gyrus + 360.0f : gyrus;
-    m->l.oculi_locatus   = FALSUM;
-    m->l.oculi_elatio    = 0.0f;
-    m->primum            = VERUM;
-    m->l.manus_dextrorsum = 0.0f;
-    m->l.manus_sursum     = 0.0f;
+    m->l.oculi_gyrus       = gyrus < 0.0f ? gyrus + 360.0f : gyrus;
+    m->l.oculi_locatus     = FALSUM;
+    m->l.oculi_elatio      = 0.0f;
+    m->primum              = VERUM;
+    m->l.manus_dextrorsum  = 0.0f;
+    m->l.manus_sursum      = 0.0f;
     redde mundus_corpus_ponere(&m->l.mundus, &m->l.corpus, x, z);
 }
 
@@ -1638,24 +1792,46 @@ _motus_viarum (
 
     /* itinera omnia utroque sensu: minime trita praeferuntur */
     memset(vices, ZEPHYRUM, (memoriae_index)(r->iterum * II));
+    /* itinera quae extra solum probationis exeunt praetereuntur */
+    per (k = ZEPHYRUM; k < r->iterum; k++)
+    {
+        f32 y;
+        f32 b[III];
+
+        _retis_metam(plenum, r->itinera[k].a, p);
+        _retis_metam(plenum, r->itinera[k].b, b);
+        si (   !mundus_solum_summum(&plenum->solum, p[ZEPHYRUM], p[II],
+                   &y)
+            || !mundus_solum_summum(&plenum->solum, b[ZEPHYRUM], b[II],
+                   &y))
+        {
+            vices[k * II]      = I;
+            vices[k * II + I]  = I;
+        }
+        alioquin
+        {
+            m->itinera += II;
+        }
+    }
     _retis_metam(plenum, hic, p);
     (vacuum)_motum_locare(m, p[ZEPHYRUM], p[II], 90.0f);
     per (restat = r->iterum * VIII; restat > ZEPHYRUM; restat--)
     {
-        constans OppidumRetisPunctum* v = &r->puncta[hic];
-                                 s32  optimum = -I;
-                                 s32  minimum = CXXVII;
+        constans OppidumRetisPunctum* v        = &r->puncta[hic];
+                                 s32  optimum  = -I;
+                                 s32  minimum  = CXXVII;
                                  s32  illic;
 
         per (k = ZEPHYRUM; k < v->numerus; k++)
         {
-            s32 i     = r->vicini[v->primus + k];
-            s32 sensus = i * II + (r->itinera[i].a == hic ? ZEPHYRUM : I);
+            s32 i = r->vicini[v->primus + k];
+            s32 sensus = i * II + (r->itinera[i].a
+                == hic ? ZEPHYRUM : I);
 
             si ((s32)vices[sensus] < minimum)
             {
-                minimum  = (s32)vices[sensus];
-                optimum  = sensus;
+                minimum = (s32)vices[sensus];
+                optimum = sensus;
             }
         }
         si (optimum < ZEPHYRUM || minimum > ZEPHYRUM)
@@ -1684,6 +1860,14 @@ _motus_viarum (
         si (!_ad_metam(m, p[ZEPHYRUM], p[II], CD))
         {
             (*haesit)++;
+            si (*haesit <= XVI)
+            {
+                imprimere("motus: HAERET semen %u iter %d ad %.2f %.2f "
+                    "%.2f, meta %.2f %.2f %.2f\n", m->semen,
+                    optimum / II, (duplex)m->l.corpus.x,
+                    (duplex)m->l.corpus.y, (duplex)m->l.corpus.z,
+                    (duplex)p[ZEPHYRUM], (duplex)p[I], (duplex)p[II]);
+            }
             (vacuum)_motum_locare(m, p[ZEPHYRUM], p[II],
                 m->l.oculi_gyrus);
         }
@@ -1703,7 +1887,8 @@ _sectio_motus (
     hic_manens constans f32 DOMUS[] = { 0.0f, 0.0f, 5.0f, -1.0f, 0.0f,
         2.5f, 0.0f, 0.0f, 2.0f, 0.0f, -1.0f, 5.0f };
     MotusCensus census[II][ITINERUM_GENERA];
-            s32 haesit = ZEPHYRUM;
+            s32 haesit   = ZEPHYRUM;
+            s32 itinera  = ZEPHYRUM;
             i32 semen;
             s32 modus;
             s32 g;
@@ -1714,8 +1899,8 @@ _sectio_motus (
     {
               Piscina* piscina = piscina_generare_dynamicum("motus",
                   I << XXII);
-        OppidumPlenum plenum;
-          MotusCursus m;
+        OppidumPlenum  plenum;
+          MotusCursus  m;
                    s8* vices;
 
         si (!_plenum_parare(piscina, semen, &plenum))
@@ -1728,15 +1913,16 @@ _sectio_motus (
             (memoriae_index)(plenum.rete->iterum * II + I));
         memset(&m, ZEPHYRUM, magnitudo(m));
         mundus_lusor_initiare(&m.l, NIHIL);
-        m.semen                  = semen;
-        m.sors                   = semen;
-        m.l.forma.altitudo       = ALTITUDO_LUSORIS;
-        m.l.corpus.radius        = MUNDUS_CORPORIS_RADIUS;
-        m.l.mundus.solum         = &plenum.solum;
-        m.l.mundus.corpora       = &m.l.corpus;
-        m.l.mundus.corporum      = I;
-        m.l.oculus_liber         = VERUM;
-        m.l.mores.oculus_vicorum = VERUM;
+        m.semen                   = semen;
+        m.sors                    = semen;
+        m.l.forma.altitudo        = ALTITUDO_LUSORIS;
+        m.l.corpus.radius         = MUNDUS_CORPORIS_RADIUS;
+        m.l.mundus.solum          = &plenum.solum;
+        m.l.mundus.corpora        = &m.l.corpus;
+        m.l.mundus.corporum       = I;
+        m.l.oculus_liber          = VERUM;
+        m.l.mores.oculus_vicorum  = VERUM;
+        m.locus                   = plenum.locus;
         per (modus = ZEPHYRUM; modus < II; modus++)
         {
             f32 p[III];
@@ -1745,11 +1931,11 @@ _sectio_motus (
 
             m.inaequale  = modus == I;
             m.census     = &census[modus][ITINERUM_VIAE];
-            m.genus = (s32)ITINERUM_VIAE;
+            m.genus      = (s32)ITINERUM_VIAE;
             _motus_viarum(&m, &plenum, vices, &haesit);
             /* e ianuis et in ianuas */
-            m.census = &census[modus][ITINERUM_IANUAE];
-            m.genus = (s32)ITINERUM_IANUAE;
+            m.census  = &census[modus][ITINERUM_IANUAE];
+            m.genus   = (s32)ITINERUM_IANUAE;
             per (k = ZEPHYRUM; k < plenum.rete->ianuarum; k++)
             {
                 constans OppidumRetisIanua* i =
@@ -1771,8 +1957,8 @@ _sectio_motus (
                 (vacuum)_ad_metam(&m, p[ZEPHYRUM], p[II], CC);
             }
             /* e tectis in viam proximam, et sub tecto quietus */
-            m.census = &census[modus][ITINERUM_TECTA];
-            m.genus = (s32)ITINERUM_TECTA;
+            m.census  = &census[modus][ITINERUM_TECTA];
+            m.genus   = (s32)ITINERUM_TECTA;
             per (k = ZEPHYRUM; k < plenum.rete->ianuarum; k++)
             {
                 constans OppidumRetisIanua* i =
@@ -1791,8 +1977,8 @@ _sectio_motus (
             }
             si (semen == I)
             {
-                m.census = &census[modus][ITINERUM_BACULI];
-            m.genus = (s32)ITINERUM_BACULI;
+                m.census  = &census[modus][ITINERUM_BACULI];
+            m.genus       = (s32)ITINERUM_BACULI;
                 (vacuum)_motum_locare(&m, -34.0f, -117.0f, 95.0f);
                 _baculos_agere(&m, VIA, II);
                 (vacuum)_motum_locare(&m, 0.0f, -160.0f, 0.0f);
@@ -1801,6 +1987,7 @@ _sectio_motus (
                 _baculos_agere(&m, DOMUS, IV);
             }
         }
+        itinera += m.itinera;
         piscina_destruere(piscina);
     }
     per (modus = ZEPHYRUM; modus < II; modus++)
@@ -1822,12 +2009,23 @@ _sectio_motus (
                 q->propiores, (duplex)q->propissimus,
                 (duplex)q->propissimi[ZEPHYRUM],
                 (duplex)q->propissimi[I], (duplex)q->propissimi[II]);
+            imprimere("motus pictura %s: paries tegit %.3f; %d "
+                "insiliunt, summa %.2f ad %.1f %.1f semen %.0f\n",
+                TITULI[g], q->tecta / (f64)(q->quadra ? q->quadra : I),
+                q->insilientes, (duplex)q->insiliens,
+                (duplex)q->insilientis[ZEPHYRUM],
+                (duplex)q->insilientis[I],
+                (duplex)q->insilientis[II]);
+            /* angulum proxime praeterire licet, sed raro nec multum */
+            CREDO_VERUM(q->insilientes <= PICTURAE_RARI);
+            CREDO_VERUM(q->insiliens < PICTURAE_MAXIMUM);
             CREDO_AEQUALIS_S32(q->saltus, ZEPHYRUM);
             CREDO_AEQUALIS_S32(q->torsiones, ZEPHYRUM);
             CREDO_AEQUALIS_S32(q->mersi, ZEPHYRUM);
         }
     }
-    imprimere("motus: %d itinera non perfecta\n", haesit);
+    imprimere("motus: %d itinera non perfecta ex %d\n", haesit,
+        itinera);
 }
 
 hic_manens constans CredoSectio SECTIONES[] = {

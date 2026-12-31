@@ -8,6 +8,9 @@
 #define SUBGRUNDA_VIAE    1.3f     /* ante facies ad vias */
 #define SUBGRUNDA_LATERIS 0.12f    /* ad vicinum: paries eius manet */
 #define SUPRA_SOLUM       0.25f
+#define PRAEDICTIONES     III
+#define PRAEDICTIO        0.13f    /* secundae inter praedictiones */
+#define MOTUS_MAXIMUS     40.0f    /* ultra: sectio, non motus */
 
 interior f32
 _mundi (
@@ -85,6 +88,45 @@ _ad_finem (
     redde vis < 0.0f ? 0.0f : vis > 1.0f ? 1.0f : vis;
 }
 
+/* motum oculi et personae notare; sectio motum delet */
+interior vacuum
+_motum_notare (
+          OppidumCedentes* c,
+       StereometriaVector  oculus,
+    constans MundusCorpus* corpus,
+                      f32  secundae)
+{
+    f32 loci[VI];
+    f32 pondus = secundae / 0.08f;
+    b32 sectio = !c->notus;
+    i32 k;
+
+    loci[ZEPHYRUM]  = oculus.x;
+    loci[I]         = oculus.y;
+    loci[II]        = oculus.z;
+    loci[III]       = corpus->x;
+    loci[IV]        = corpus->y;
+    loci[V]         = corpus->z;
+    si (!(secundae > 0.0f))
+    {
+        redde;
+    }
+    pondus = pondus > 1.0f ? 1.0f : pondus;
+    per (k = ZEPHYRUM; k < VI; k++)
+    {
+        f32 v = (loci[k] - c->priora[k]) / secundae;
+
+        sectio = sectio || v > MOTUS_MAXIMUS || v < -MOTUS_MAXIMUS;
+    }
+    per (k = ZEPHYRUM; k < VI; k++)
+    {
+        c->motus[k] = sectio ? 0.0f : c->motus[k] + ((loci[k]
+            - c->priora[k]) / secundae - c->motus[k]) * pondus;
+        c->priora[k] = loci[k];
+    }
+    c->notus = VERUM;
+}
+
 vacuum
 oppidum_cedentes_curare (
          OppidumCedentes*  c,
@@ -99,9 +141,7 @@ oppidum_cedentes_curare (
     b32 ceterum = FALSUM;
     s32 propria;
     s32 linea;
-    f32 d_x;
-    f32 d_z;
-    f32 longa;
+    s32 gradus;
     i32 k;
 
     si (!c || !locus || !locus->oppidum || !solum || !corpus)
@@ -115,23 +155,37 @@ oppidum_cedentes_curare (
     propria = oppidum_in_aedificio(locus->oppidum, (s32)((corpus->x
         - OPPIDUM_LOCUS_X) * (f32)OPPIDUM_UNITAS), (s32)((corpus->z
         - OPPIDUM_LOCUS_Z) * (f32)OPPIDUM_UNITAS));
-    d_x    = corpus->x - oculus.x;
-    d_z    = corpus->z - oculus.z;
-    longa  = (f32)sqrt((f64)(d_x * d_x + d_z * d_z)) + 0.001f;
-    per (linea = -I; linea <= I; linea++)
+    _motum_notare(c, oculus, corpus, secundae);
+    /* nunc (lineae tres), deinde praedictiones (una) */
+    per (gradus = -I; gradus <= I + PRAEDICTIONES; gradus++)
     {
-        f32 meta_x = corpus->x - d_z / longa * 0.3f * (f32)linea;
-        f32 meta_z = corpus->z + d_x / longa * 0.3f * (f32)linea;
-        f32 meta_y = corpus->y + altitudo * MUNDUS_OCULI_SCOPUS;
-        f32 prior  = oculus.y;
+        f32 mox    = gradus > I ? (f32)(gradus - I) * PRAEDICTIO : 0.0f;
+        f32 o_x    = oculus.x + c->motus[ZEPHYRUM] * mox;
+        f32 o_y    = oculus.y + c->motus[I] * mox;
+        f32 o_z    = oculus.z + c->motus[II] * mox;
+        f32 c_x    = corpus->x + c->motus[III] * mox;
+        f32 c_z    = corpus->z + c->motus[V] * mox;
+        f32 d_x    = c_x - o_x;
+        f32 d_z    = c_z - o_z;
+        f32 longa  = (f32)sqrt((f64)(d_x * d_x + d_z * d_z)) + 0.001f;
+        f32 meta_x;
+        f32 meta_y;
+        f32 meta_z;
+        f32 prior = o_y;
+
+        linea   = gradus > I ? ZEPHYRUM : gradus;
+        meta_x  = c_x - d_z / longa * 0.3f * (f32)linea;
+        meta_z  = c_z + d_x / longa * 0.3f * (f32)linea;
+        meta_y  = corpus->y + c->motus[IV] * mox + altitudo
+            * MUNDUS_OCULI_SCOPUS;
 
         per (k = ZEPHYRUM; k < PUNCTA_LINEAE; k++)
         {
-            f32 u   = (f32)k / (f32)PUNCTA_LINEAE;
-            f32 x   = oculus.x + (meta_x - oculus.x) * u;
-            f32 z   = oculus.z + (meta_z - oculus.z) * u;
-            f32 alt = oculus.y + (meta_y - oculus.y) * u;
-            f32 y   = 0.0f;
+            f32 u    = (f32)k / (f32)PUNCTA_LINEAE;
+            f32 x    = o_x + (meta_x - o_x) * u;
+            f32 z    = o_z + (meta_z - o_z) * u;
+            f32 alt  = o_y + (meta_y - o_y) * u;
+            f32 y    = 0.0f;
             s32 index;
 
             si (   !(mundus_solum_summum(solum, x, z, &y) && alt < y)
@@ -141,13 +195,13 @@ oppidum_cedentes_curare (
                 prior = alt;
                 perge;
             }
-            prior  = alt;
-            index  = _domus_puncti(locus->oppidum, x, z);
+            prior = alt;
+            index = _domus_puncti(locus->oppidum, x, z);
             si (index >= ZEPHYRUM && index != propria)
             {
                 _domum_signare(c, petita, index);
             }
-            alioquin
+            alioquin si (gradus <= I)
             {
                 ceterum = VERUM;
             }
@@ -169,18 +223,18 @@ oppidum_cedentem_describere (
                          f32* planum)
 {
     constans OppidumAedificium* a;
-    f32 x[IV];
-    f32 z[IV];
-    f32 via_x;
-    f32 via_z;
-    f32 latus_x;
-    f32 latus_z;
-    f32 longa;
-    f32 summum;
-    f32 imum;
-    f32 clivus;
-    f32 area = 0.0f;
-    s32 n;
+                           f32  x[IV];
+                           f32  z[IV];
+                           f32  via_x;
+                           f32  via_z;
+                           f32  latus_x;
+                           f32  latus_z;
+                           f32  longa;
+                           f32  summum;
+                           f32  imum;
+                           f32  clivus;
+                           f32  area = 0.0f;
+                           s32  n;
 
     si (   !c || !locus || !locus->oppidum || !anguli || !planum
         || k >= OPPIDUM_CEDENTES || !(c->vires[k] > 0.0f))
@@ -203,8 +257,8 @@ oppidum_cedentem_describere (
     latus_z  = z[I] + z[II] - z[ZEPHYRUM] - z[III];
     summum   = (f32)sqrt((f64)(latus_x * latus_x + latus_z * latus_z))
         + 0.001f;
-    latus_x  /= summum;
-    latus_z  /= summum;
+    latus_x /= summum;
+    latus_z /= summum;
     per (n = ZEPHYRUM; n < IV; n++)
     {
         f32 v = n < II ? -SUBGRUNDA_VIAE : SUBGRUNDA_VIAE;
@@ -233,9 +287,9 @@ oppidum_cedentem_describere (
         anguli[III]  = anguli[VII];
         anguli[VII]  = t;
     }
-    summum  = _mundi(a->limen_superum, locus->libra);
-    imum    = _mundi(a->limen_inferum, locus->libra);
-    clivus  = (imum - summum) / longa;
+    summum            = _mundi(a->limen_superum, locus->libra);
+    imum              = _mundi(a->limen_inferum, locus->libra);
+    clivus            = (imum - summum) / longa;
     planum[ZEPHYRUM]  = via_x * clivus;
     planum[I]         = via_z * clivus;
     planum[II]        = summum + SUPRA_SOLUM - clivus * ((x[ZEPHYRUM]

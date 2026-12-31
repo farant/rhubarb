@@ -482,6 +482,7 @@ mundus_oculum_ponere (
     redde VERUM;
 }
 
+
 /* ==================================================
  * Oculus vicorum
  * ================================================== */
@@ -531,7 +532,8 @@ _locum_aestimare (
         optimum     = _pretium_loci(q->elatio, libera, q->distantia,
             FALSUM);
     }
-    _lineam_parare(mundus->solum, &mundus->corpora[sequens], altitudo, q,
+    _lineam_parare(mundus->solum, &mundus->corpora[sequens], altitudo,
+        q,
         &scopus, &axis);
     per (d = minima; d <= MUNDUS_OCULI_VICI_MAXIMA; d
         += VICI_DISTANTIAE_GRADUS)
@@ -542,8 +544,8 @@ _locum_aestimare (
             && !_impeditum(mundus->solum, stereometria_subtrahere(
                    scopus, stereometria_scalare(axis, d)), &y))
         {
-            optimum    = pretium;
-            *distantia = d;
+            optimum     = pretium;
+            *distantia  = d;
         }
     }
     redde optimum;
@@ -617,8 +619,8 @@ mundus_oculi_vici_petere (
         *petitus = o.locus;
         redde VERUM;
     }
-    *electio  = optima;
-    q.elatio  = optima.elatio;
+    *electio = optima;
+    q.elatio = optima.elatio;
     _lineam_parare(mundus->solum, &mundus->corpora[sequens], altitudo,
         &q, &scopus, &axis);
     *petitus  = stereometria_subtrahere(scopus,
@@ -672,7 +674,7 @@ mundus_oculi_vici_movere (
     }
     /* murus: sursum */
     p    = *oculus;
-    p.y += via;
+    p.y  += via;
     si (!_impeditum(solum, p, &y))
     {
         *oculus = p;
@@ -697,8 +699,8 @@ mundus_oculi_vici_patet (
       StereometriaVector  a,
       StereometriaVector  b)
 {
-    StereometriaVector delta = stereometria_subtrahere(b, a);
-                   f32 y     = 0.0f;
+    StereometriaVector delta  = stereometria_subtrahere(b, a);
+                   f32 y      = 0.0f;
                    s32 n = (s32)(stereometria_longitudo(delta)
                        / PATENTIS_GRADUS) + I;
                    s32 k;
@@ -735,9 +737,9 @@ _arcus_punctum (
                    f32 angulus,
                    f32 distantia)
 {
-    f64 g      = (f64)gyrus * (f64)STEREOMETRIA_PI / 180.0;
-    f64 a      = (f64)angulus * (f64)STEREOMETRIA_PI / 180.0;
-    f32 planum = distantia * (f32)cos(a);
+    f64 g       = (f64)gyrus * (f64)STEREOMETRIA_PI / 180.0;
+    f64 a       = (f64)angulus * (f64)STEREOMETRIA_PI / 180.0;
+    f32 planum  = distantia * (f32)cos(a);
 
     redde stereometria_vector(centrum.x - planum * (f32)sin(g),
         centrum.y + distantia * (f32)sin(a), centrum.z + planum
@@ -752,10 +754,10 @@ _arcus_legere (
                    f32* angulus,
                    f32* distantia)
 {
-    f32 x      = locus.x - centrum.x;
-    f32 y      = locus.y - centrum.y;
-    f32 z      = locus.z - centrum.z;
-    f64 planum = sqrt((f64)(x * x + z * z));
+    f32 x       = locus.x - centrum.x;
+    f32 y       = locus.y - centrum.y;
+    f32 z       = locus.z - centrum.z;
+    f64 planum  = sqrt((f64)(x * x + z * z));
 
     *gyrus      = (f32)(atan2(-(f64)x, (f64)z) * 180.0
         / (f64)STEREOMETRIA_PI);
@@ -777,9 +779,9 @@ _arcus_mora (
     constans MundusOculiArcus* a,
                           s32  k)
 {
-    f32 g         = _absolutum(a->gyri[k + I] - a->gyri[k]);
-    f32 e         = _absolutum(a->anguli[k + I] - a->anguli[k]);
-    f32 d         = _absolutum(a->distantiae[k + I] - a->distantiae[k]);
+    f32 g = _absolutum(a->gyri[k + I] - a->gyri[k]);
+    f32 e = _absolutum(a->anguli[k + I] - a->anguli[k]);
+    f32 d = _absolutum(a->distantiae[k + I] - a->distantiae[k]);
     f32 maxima    = a->distantiae[k] > a->distantiae[k + I]
         ? a->distantiae[k] : a->distantiae[k + I];
     f32 versio    = (f32)sqrt((f64)(g * g + e * e))
@@ -788,8 +790,8 @@ _arcus_mora (
         : a->anguli[k + I];
     f32 planum    = maxima * (f32)cos((f64)(minimus
         * STEREOMETRIA_PI / 180.0f));
-    f32 circuli   = planum * g * STEREOMETRIA_PI / 180.0f;
-    f32 altitudinis = maxima * e * STEREOMETRIA_PI / 180.0f;
+    f32 circuli      = planum * g * STEREOMETRIA_PI / 180.0f;
+    f32 altitudinis  = maxima * e * STEREOMETRIA_PI / 180.0f;
     f32 via       = (f32)sqrt((f64)(circuli * circuli + altitudinis
         * altitudinis + d * d)) / MUNDUS_OCULI_VICI_CELERITAS;
 
@@ -799,7 +801,7 @@ _arcus_mora (
 interior StereometriaVector
 _arcus_locus (
                StereometriaVector  centrum,
-    constans MundusOculiArcus*     a,
+        constans MundusOculiArcus* a,
                               s32  k,
                               f32  u)
 {
@@ -823,15 +825,15 @@ _arcum_aestimare (
     constans MundusOculiArcus* a,
                           f32  optimum)
 {
-    f32 summa = 0.0f;
-    f32 y     = 0.0f;
+    f32 summa  = 0.0f;
+    f32 y      = 0.0f;
     s32 k;
     s32 i;
 
     per (k = ZEPHYRUM; k + I < MUNDUS_OCULI_ARCUS_PUNCTA; k++)
     {
-        f32 mora = _arcus_mora(a, k);
-        s32 n    = (s32)(mora / ARCUS_GRADUS_SECUNDAE) + I;
+        f32 mora  = _arcus_mora(a, k);
+        s32 n     = (s32)(mora / ARCUS_GRADUS_SECUNDAE) + I;
 
         summa += mora;
         si (optimum >= 0.0f && summa >= optimum)
@@ -873,19 +875,19 @@ mundus_oculi_arcum_struere (
         68.0f };
     hic_manens constans f32 DISTANTIAE[] = { 0.0f, 4.0f, 7.0f, 11.0f,
         16.0f };
-    MundusOculiArcus a;
+      MundusOculiArcus a;
     StereometriaVector centrum;
-    f32 optimum = -1.0f;
-    f32 g0;
-    f32 g1;
-    f32 e0;
-    f32 e1;
-    f32 d0;
-    f32 d1;
-    f32 delta;
-    i32 i;
-    i32 j;
-    i32 k;
+                   f32 optimum = -1.0f;
+                   f32 g0;
+                   f32 g1;
+                   f32 e0;
+                   f32 e1;
+                   f32 d0;
+                   f32 d1;
+                   f32 delta;
+                   i32 i;
+                   i32 j;
+                   i32 k;
 
     si (!arcus)
     {
@@ -900,9 +902,9 @@ mundus_oculi_arcum_struere (
     centrum = _arcus_centrum(mundus, sequens, altitudo);
     _arcus_legere(centrum, locus, &g0, &e0, &d0);
     _arcus_legere(centrum, petitus, &g1, &e1, &d1);
-    delta  = g1 - g0;
-    delta  -= delta > 180.0f ? 360.0f : 0.0f;
-    delta  += delta < -180.0f ? 360.0f : 0.0f;
+    delta = g1 - g0;
+    delta -= delta > 180.0f ? 360.0f : 0.0f;
+    delta += delta < -180.0f ? 360.0f : 0.0f;
     per (k = ZEPHYRUM; k < II; k++)
     {
         /* brevior circuitus, deinde longior */
@@ -915,26 +917,26 @@ mundus_oculi_arcum_struere (
             per (j = ZEPHYRUM; j < magnitudo(DISTANTIAE)
                 / magnitudo(DISTANTIAE[0]); j++)
             {
-                f32 medius    = i ? ANGULI[i] : e0 > e1 ? e0 : e1;
-                f32 distantia = j ? DISTANTIAE[j] : d0 > d1 ? d0 : d1;
+                f32 medius     = i ? ANGULI[i] : e0 > e1 ? e0 : e1;
+                f32 distantia  = j ? DISTANTIAE[j] : d0 > d1 ? d0 : d1;
                 f32 pretium;
 
                 medius = medius > 68.0f ? 68.0f : medius;
-                a.gyri[ZEPHYRUM]        = g0;
-                a.gyri[I]               = g0;
-                a.gyri[II]              = g0 + versus;
-                a.gyri[III]             = g0 + versus;
-                a.anguli[ZEPHYRUM]      = e0;
-                a.anguli[I]             = medius;
-                a.anguli[II]            = medius;
-                a.anguli[III]           = e1;
-                a.distantiae[ZEPHYRUM]  = d0;
-                a.distantiae[I]         = distantia;
-                a.distantiae[II]        = distantia;
-                a.distantiae[III]       = d1;
+                a.gyri[ZEPHYRUM] = g0;
+                a.gyri[I] = g0;
+                a.gyri[II] = g0 + versus;
+                a.gyri[III] = g0 + versus;
+                a.anguli[ZEPHYRUM] = e0;
+                a.anguli[I] = medius;
+                a.anguli[II] = medius;
+                a.anguli[III] = e1;
+                a.distantiae[ZEPHYRUM] = d0;
+                a.distantiae[I] = distantia;
+                a.distantiae[II] = distantia;
+                a.distantiae[III] = d1;
                 pretium = _arcum_aestimare(mundus, sequens, altitudo,
                     centrum, &a, optimum);
-                si (pretium >= 0.0f && (optimum < 0.0f
+                si (   pretium >= 0.0f && (optimum < 0.0f
                     || pretium < optimum))
                 {
                     optimum       = pretium;
@@ -966,8 +968,8 @@ mundus_oculi_arcum_sequi (
     centrum = _arcus_centrum(mundus, sequens, altitudo);
     dum (secundae > 0.0f)
     {
-        f32 mora   = _arcus_mora(arcus, arcus->segmentum);
-        f32 restat = (1.0f - arcus->pars) * mora;
+        f32 mora    = _arcus_mora(arcus, arcus->segmentum);
+        f32 restat  = (1.0f - arcus->pars) * mora;
 
         si (secundae < restat)
         {
@@ -1024,8 +1026,8 @@ mundus_oculi_vici_gyrus (
         f32 pretium;
 
         memset(&electio, ZEPHYRUM, magnitudo(electio));
-        q.gyrus  = situs->gyrus + versus;
-        q.gyrus  = q.gyrus >= 360.0f ? q.gyrus - 360.0f : q.gyrus;
+        q.gyrus = situs->gyrus + versus;
+        q.gyrus = q.gyrus >= 360.0f ? q.gyrus - 360.0f : q.gyrus;
         si (   !mundus_oculi_vici_petere(mundus, sequens, altitudo, &q,
                    &electio, &petitus)
             || !electio.valet)
@@ -1041,8 +1043,8 @@ mundus_oculi_vici_gyrus (
                 * PRETIUM_CELATIONIS;
         si (pretium < minimum)
         {
-            minimum  = pretium;
-            optimus  = q.gyrus;
+            minimum = pretium;
+            optimus = q.gyrus;
         }
     }
     redde optimus;
@@ -1059,8 +1061,8 @@ mundus_oculi_gyrus_liber (
     constans MundusOculiSitus* situs)
 {
     MundusOculiSitus q;
-                 f32 optimus = 0.0f;
-                 f32 summa   = -1000.0f;
+                 f32 optimus  = 0.0f;
+                 f32 summa    = -1000.0f;
                  s32 k;
 
     si (!mundus || !situs)
@@ -1075,8 +1077,8 @@ mundus_oculi_gyrus_liber (
         f32 versus = 360.0f / (f32)GYRI_PETITI * (f32)k;
         f32 bonum;
 
-        q.gyrus  = situs->gyrus + versus;
-        q.gyrus  = q.gyrus >= 360.0f ? q.gyrus - 360.0f : q.gyrus;
+        q.gyrus = situs->gyrus + versus;
+        q.gyrus = q.gyrus >= 360.0f ? q.gyrus - 360.0f : q.gyrus;
         bonum    = mundus_oculi_distantia_libera(mundus, sequens,
             altitudo, &q) - PRETIUM_VERSUS * (versus > 180.0f ? 360.0f
             - versus : versus);
@@ -1096,10 +1098,10 @@ mundus_oculi_vici_tegitur (
     constans MundusCorpus* corpus,
                       f32  altitudo)
 {
-    f32 d_x    = corpus->x - oculus.x;
-    f32 d_z    = corpus->z - oculus.z;
-    f32 longa  = (f32)sqrt((f64)(d_x * d_x + d_z * d_z));
-    f32 maxima = 0.0f;
+    f32 d_x     = corpus->x - oculus.x;
+    f32 d_z     = corpus->z - oculus.z;
+    f32 longa   = (f32)sqrt((f64)(d_x * d_x + d_z * d_z));
+    f32 maxima  = 0.0f;
     s32 linea;
     i32 k;
 
@@ -1158,9 +1160,9 @@ mundus_oculum_vici_ponere (
     }
     _lineam_parare(mundus->solum, &mundus->corpora[sequens], altitudo,
         situs, &scopus, &axis);
-    d_x         = scopus.x - locus.x;
-    d_z         = scopus.z - locus.z;
-    planum      = (f32)sqrt((f64)(d_x * d_x + d_z * d_z));
+    d_x     = scopus.x - locus.x;
+    d_z     = scopus.z - locus.z;
+    planum  = (f32)sqrt((f64)(d_x * d_x + d_z * d_z));
     inclinatio  = (f32)(atan2((f64)(locus.y - scopus.y), (f64)planum)
         * 180.0 / (f64)STEREOMETRIA_PI);
     si (inclinatio > MUNDUS_OCULI_INCLINATIO_MAXIMA)

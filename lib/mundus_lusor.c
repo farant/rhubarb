@@ -163,8 +163,8 @@ mundus_lusor_oculum_ponere (
         oculus->inclinatio  = l->oculi_visus_inclinatio;
         redde VERUM;
     }
-    situs.elatio      = l->oculi_elatio;
-    situs.lenitur     = VERUM;
+    situs.elatio   = l->oculi_elatio;
+    situs.lenitur  = VERUM;
     /* distantia lenita; sub minima mundus_oculum_ponere ipse oculum
      * supra superficiem tollit, ergo non infra eam traditur */
     si (   l->oculi_distantia > 0.0f
@@ -299,10 +299,10 @@ oculi_distantiam_curare (
  * viam proximam vertitur */
 interior vacuum
 ad_viam_vertere (
-                 MundusLusor* l,
+                  MundusLusor* l,
     constans MundusOculiSitus* situs,
-          StereometriaVector  petitus,
-                         f32  secundae)
+           StereometriaVector  petitus,
+                          f32  secundae)
 {
     f32 delta;
     f32 gradus = OCULI_VERSIO * secundae;
@@ -506,7 +506,7 @@ vestigium_ponere (
 interior b32
 vestigium_petere (
     constans MundusLusor* l,
-     StereometriaVector* petitus)
+      StereometriaVector* petitus)
 {
     StereometriaVector corpus = stereometria_vector(l->corpus.x,
         l->corpus.y + l->forma.altitudo * MUNDUS_OCULI_SCOPUS,
@@ -577,14 +577,14 @@ visum_curare (
     {
         redde;
     }
-    gyri    = o.gyrus - l->oculi_visus_gyrus;
-    gyri    -= gyri > 180.0f ? 360.0f : 0.0f;
-    gyri    += gyri < -180.0f ? 360.0f : 0.0f;
-    anguli  = o.inclinatio - l->oculi_visus_inclinatio;
-    longa   = (f32)sqrt((f64)(gyri * gyri + anguli * anguli));
-    pars    = OCULI_VISUS_SUMMUS * secundae;
-    pars    = statim || longa <= pars ? 1.0f : pars / longa;
-    l->oculi_visus_gyrus       += gyri * pars;
+    gyri = o.gyrus - l->oculi_visus_gyrus;
+    gyri -= gyri > 180.0f ? 360.0f : 0.0f;
+    gyri += gyri < -180.0f ? 360.0f : 0.0f;
+    anguli = o.inclinatio - l->oculi_visus_inclinatio;
+    longa = (f32)sqrt((f64)(gyri * gyri + anguli * anguli));
+    pars = OCULI_VISUS_SUMMUS * secundae;
+    pars = statim || longa <= pars ? 1.0f : pars / longa;
+    l->oculi_visus_gyrus += gyri * pars;
     l->oculi_visus_gyrus       += l->oculi_visus_gyrus < 0.0f ? 360.0f
         : 0.0f;
     l->oculi_visus_gyrus       -= l->oculi_visus_gyrus >= 360.0f
@@ -623,7 +623,7 @@ oculum_vicorum_curare (
         l->oculi_locatus      = FALSUM;
         l->oculi_vestigiorum  = ZEPHYRUM;
         l->oculi_vertitur     = FALSUM;
-        l->oculi_angustiae  = 0.0f;
+        l->oculi_angustiae    = 0.0f;
         si (!l->mores.oculus_vicorum)
         {
             redde;
@@ -665,8 +665,8 @@ oculum_vicorum_curare (
         {
             redde;
         }
-        l->oculi_locatus = VERUM;
-        petitus = o.locus;
+        l->oculi_locatus  = VERUM;
+        petitus           = o.locus;
     }
     statim    = !l->oculi_locatus;
     secandum  = caliginem_curare(l, secundae);
@@ -690,8 +690,8 @@ oculum_vicorum_curare (
                 * 0.5f ? OCULI_IMPEDITIO * 0.5f : l->oculi_impedita;
         }
         /* cum persona motus est; deinde lenite ad petitum */
-        delta   = stereometria_subtrahere(petitus, l->oculi_locus);
-        longa   = stereometria_longitudo(delta);
+        delta = stereometria_subtrahere(petitus, l->oculi_locus);
+        longa = stereometria_longitudo(delta);
         gradus  = longa * (1.0f - (f32)exp(-(f64)restat
             / (f64)MUNDUS_OCULI_VICI_SEQUELA));
         gradus  = gradus > MUNDUS_OCULI_VICI_CELERITAS * restat

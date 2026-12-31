@@ -491,7 +491,7 @@ nomen structura {
      * sola. Numerus ZEPHYRUS (ordinarius): nulli, pictura eadem;
      * supra STATUA_PICTRIX_FOCI ceteri praetereuntur */
     StatuaPictrixFocus foci[STATUA_PICTRIX_FOCI];
-    i32 foci_numerus;
+                   i32 foci_numerus;
 } StatuaPictrixLux;
 
 #define STATUA_PICTRIX_VAPORES_MAXIMI      2048

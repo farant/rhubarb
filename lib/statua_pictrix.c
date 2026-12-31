@@ -133,9 +133,9 @@ StatuaPictrixQualitas  qualitas;
             Geometria  geometriae[STATUA_PICTRIX_STATUAE_MAXIMAE];
         TexturaParata  texturae[STATUA_PICTRIX_TEXTURAE_MAXIMAE];
             ImagoFida  fidae[STATUA_PICTRIX_FIDAE_MAXIMAE];
-                 i32  fidarum;
+                  i32  fidarum;
       constans Statua* observatae[STATUA_PICTRIX_OBSERVATAE_MAXIMAE];
-                 i32  observatarum;
+                  i32  observatarum;
            Inscriptio  inscriptiones[STATUA_PICTRIX_STATUAE_MAXIMAE];
                  /* inscriptiones per statuam: caput catenae cuiusque
                   * situlae et proxima in catena (index + I; ZEPHYRUM:
@@ -294,8 +294,8 @@ statua_pictrix_imagini_fidere (
     {
         redde FALSUM;
     }
-    sp->fidae[sp->fidarum].pixela  = (constans vacuum*)imago->pixela;
-    sp->fidae[sp->fidarum].clavis  = clavis;
+    sp->fidae[sp->fidarum].pixela = (constans vacuum*)imago->pixela;
+    sp->fidae[sp->fidarum].clavis = clavis;
     sp->fidarum++;
     redde VERUM;
 }
@@ -2395,7 +2395,7 @@ _colligere (
         {
             perge;
         }
-        observata  = _observatur(sp, s);
+        observata = _observatur(sp, s);
         basis = stereometria_multiplicare(c->visus, locata->locatio);
         si (_nimis_parva(c, locata, basis))
         {
@@ -2593,15 +2593,15 @@ _pictiones_parare (
     {
         redde FALSUM;
     }
-    n->pictiones    = summa.partes;
-    n->coacervatae  = summa.coacervatae;
-    n->praeteritae  = summa.praeteritae;
-    n->imparatae    = summa.imparatae;
-    n->nimiae       = summa.nimiae;
-    n->trianguli    = summa.indicum / III;
-    n->parvae       = summa.parvae;
-    n->trianguli_observati = summa.observati / III;
-    sp->pictionum   = summa.coacervatae;
+    n->pictiones            = summa.partes;
+    n->coacervatae          = summa.coacervatae;
+    n->praeteritae          = summa.praeteritae;
+    n->imparatae            = summa.imparatae;
+    n->nimiae               = summa.nimiae;
+    n->trianguli            = summa.indicum / III;
+    n->parvae               = summa.parvae;
+    n->trianguli_observati  = summa.observati / III;
+    sp->pictionum           = summa.coacervatae;
     redde VERUM;
 }
 
@@ -2905,7 +2905,7 @@ _focos_ponere (
          k < l->foci_numerus && k < STATUA_PICTRIX_FOCI; k++)
     {
         constans StatuaPictrixFocus* focus = &l->foci[k];
-         StereometriaVector  locus;
+                 StereometriaVector  locus;
 
         locus = stereometria_punctum_transformare(visus,
             stereometria_vector(focus->locus[ZEPHYRUM],

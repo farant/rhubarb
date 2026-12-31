@@ -31,12 +31,18 @@ nomen structura {
     f32 vires[OPPIDUM_CEDENTES];     /* 0 .. 1 */
     f32 ceterum;                     /* 0 .. 1: quod non domus est (arcus,
                                       * murus) tegit: foramen */
+    f32 motus[VI];                   /* unitates per s: oculi (xyz),
+                                      * personae (xyz), lenita */
+    f32 priora[VI];                  /* loci quadri prioris */
+    b32 notus;                       /* priora valent */
 } OppidumCedentes;
 
-/* @oculus, @corpus in mundo. Domus cui persona insistit numquam cedit */
+/* @oculus, @corpus in mundo. Domus cui persona insistit numquam cedit.
+ * Etiam domus quae mox teget (motu oculi praedicto) iam evanescere
+ * incipit: ubi in conspectum venit, iam abest */
 vacuum
 oppidum_cedentes_curare (
-         OppidumCedentes*  c,
+          OppidumCedentes* c,
     constans OppidumLocus* locus,
      constans MundusSolum* solum,
        StereometriaVector  oculus,
