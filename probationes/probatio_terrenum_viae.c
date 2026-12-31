@@ -3,6 +3,7 @@
 
 #include "latina.h"
 #include "credo.h"
+#include <stdio.h>
 #include "terrenum.h"
 #include "terrenum_viae.h"
 #include <math.h>
