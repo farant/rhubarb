@@ -281,7 +281,7 @@ else
     export ORDO_LUDUS=1 ORDO_LUDUS_CLASSIS="fumus_ordinis_$$" ORDO_LUDUS_PAUSA_S=1
     mkdir -p "$T/lf"
     ( cd "$RADIX" && source tools/windows/ambitus.sh && msvc_ambitum_capere "$T/lf/ambitus.txt" \
-        && MSYS2_ARG_CONV_EXCL='*' cl /nologo /TC /W3 /D_CRT_SECURE_NO_WARNINGS /Iinclude "/Fo$(cygpath -m "$T/lf")/" "/Fe$(cygpath -m "$T/lf")/ludus.exe" tools/windows/ludus_fictus.c ) < /dev/null > "$T/lf/cl.txt" 2>&1
+        && MSYS2_ARG_CONV_EXCL='*' cl /nologo /TC /W3 /fp:precise /D_CRT_SECURE_NO_WARNINGS /Iinclude "/Fo$(cygpath -m "$T/lf")/" "/Fe$(cygpath -m "$T/lf")/ludus.exe" tools/windows/ludus_fictus.c ) < /dev/null > "$T/lf/cl.txt" 2>&1
     [ -x "$T/lf/ludus.exe" ]; credo $? "ludus fictus structus"
     # exitus N intra S secundas?
     intra () { local k=$((SECONDS + $2)); until finitus "$1"; do [ $SECONDS -ge $k ] && return 1; sleep 0.2; done; }
