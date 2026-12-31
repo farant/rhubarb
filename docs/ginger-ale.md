@@ -570,6 +570,16 @@ Models written as text: shapes, creatures with joints, and their motions.
 | `plastica_motus` | Poses and motions of a creature. | `plastica_figura_legere(textus, ZEPHYRUM, piscina)` |
 | `plastica_textura` | Small patterns painted on the surfaces. | `plastica_textura_generare(...)` |
 
+### `campanae`
+
+Bells, computed as sums of fading tones: no recordings. A bell is a line in `musica/campanae.stml` (note or size, metal thickness, clapper hardness, unevenness, crack). Listen without compiling: `bin/campana_audire musica/campanae.stml -via x.wav oppidi:3`; add `-metire` to measure pitches and fade times in the result.  The sound itself is made by the general libraries `campana` and `campana_liber`.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `campanae_infixum` | That sheet, built into the program. Generated: edit the sheet, then run `tools/campanae_infigere.sh`. | `campanae_infixum_textus(piscina)` |
+| `campana_horae` | When a town bell rings: strokes by the game's clock, faster when the day is short, then after a pause the Angelus at six, noon and six (setting `campana.angelus`). | `campana_horae_gradui(&h, &mores, hour, day_seconds, dt, strokes)` |
+| `campana_statua` | The bell to look at: turned bronze under a wooden yoke, with its clapper. | `campana_statuam_struere(&c, piscina, 0.9f, 1.35f)` |
+
 ### `sonus_loci`
 
 | Module | What it is for | Start with |
@@ -886,6 +896,7 @@ A small Italian hill town on a steep slope: a watchtower on top, rows of houses 
 |---|---|---|
 | `oppidum` | Plans the town from a seed and the real ground: lanes, stairs, houses, church, gates. No shapes. | `oppidum_struere(piscina, &praecepta, altitudo, datum)` |
 | `oppidum_apparatus` | Describes the town as a plain place (walls, doors, lanes, sun) and asks the household rules (`apparatus`) what stands where. | `oppidum_apparatum_struere(piscina, oppidum, rete, NIHIL)` |
+| `oppidum_campana` | Where the bells hang: the two arches of the church front. | `oppidum_campanam_locare(oppidum, 0, &place)` |
 | `oppidum_clivus` | The test hill: a steady slope above a tuff cliff and a stream. | `oppidum_clivi_altitudo(&clivus, x, z)` |
 | `oppidum_facies` | Where a house front has windows, so that walls, props and works agree. | `oppidum_fenestras_legere(oppidum, aedificium, superior, &facies)` |
 | `oppidum_iudicium` | Counts faults in a plan: floating or buried houses, blocked lanes, doors nobody can reach. | `oppidum_iudicare(piscina, oppidum, &iudicium)` |
@@ -919,6 +930,7 @@ The walker itself.
 | `ambulator_asseclae` | The pets bought in the dungeon, following and fighting in the overworld: they wait ashore while you swim and leap back to you. | `ambulator_asseclas_gradui(&a, &peculium, &pugna, &mores, speed, licet, dt)` after each fight step |
 | `ambulator_praeda` | Acorns from beaten creatures in the overworld: a few from slimes, many from the rare golem, with amounts in the settings panel. | `ambulator_praedam_gradui(&a, &mores, &gigas, &pugna, dt)` after each fight step |
 | `ambulator_castra` | The merchant camps near the walking player: a tent of its own shape for each, the badger, fire and crate, three tables with wares to buy, and boxes that stop the walker. | `ambulator_castra_curare(&a, &regio, x, z)` each frame, then `ambulator_castra_locare(&a, index)` |
+| `ambulator_campana` | The town's two bells in the walker: strokes, sound that gets softer and duller with distance, swinging. Settings `campana.*`. | `ambulator_campanam_gradui(&a, &mores, &listener, hour, day_seconds, dt)` |
 | `ambulator_corvi` | A flock of crows over every dungeon entrance and nowhere else, up to 700 units away, so that an entrance is found by looking at the sky. | `ambulator_corvi_curare(&a, &regio, &antra.antra, x, z, puncta)`, `ambulator_corvi_gradui(&a, &mores, x, z, hora, secundae)`, then `ambulator_corvi_locare` |
 | `ambulator_dies` | The time of day, season and day that each saved character keeps, and how fast days go by. | `ambulator_diem_scribere(&p.tempus, &dies)`, `ambulator_diem_legere(&p.tempus, &dies)` |
 | `ambulator_hypogeum` | The whole dungeon game inside the walker: give it keys and time, draw it instead of the world, until it says the player is outside again. | `ambulator_hypogeum_intrare(h, os->semen, player)` |

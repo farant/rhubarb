@@ -1472,12 +1472,22 @@ _res_obstat (
     per (k = ZEPHYRUM; k < o->occupatorum; k++)
     {
          constans OppidumOccupatum* e = &o->occupata[k];
-        constans OppidumAedificium* a = &o->aedificia[e->aedificium];
+        constans OppidumAedificium* a;
                                s32  i = e->superior ? ZEPHYRUM : III;
                                s32  j = e->superior ? I : II;
-                               s32  d_x = a->x[j] - a->x[i];
-                               s32  d_z = a->z[j] - a->z[i];
-                               s32  l = _maior(I, _longitudo(d_x, d_z));
+                               s32  d_x;
+                               s32  d_z;
+                               s32  l;
+
+        /* puteus: aedificium nullum, et obstaculum iam numeratum */
+        si (e->aedificium < ZEPHYRUM)
+        {
+            perge;
+        }
+        a    = &o->aedificia[e->aedificium];
+        d_x  = a->x[j] - a->x[i];
+        d_z  = a->z[j] - a->z[i];
+        l    = _maior(I, _longitudo(d_x, d_z));
 
         optima = _minor(optima, _maior(ZEPHYRUM, oppidum_a_segmento(x,
             z, a->x[i] + (s32)((s64)d_x * e->t0 / l), a->z[i]
