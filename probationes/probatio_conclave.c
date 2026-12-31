@@ -254,7 +254,7 @@ _exire (
                   s32* temptata,
                   s32* haesit)
 {
-    MundusSolum* solum = conclave_solum_struere(piscina, c);
+    MundusSolum* solum   = conclave_solum_struere(piscina, c);
             f32  ostium  = (f32)c->petitio.ianua.x / UNITAS;
             s32  k;
 
@@ -276,7 +276,8 @@ _exire (
         }
         l.oculus_liber  = VERUM;
         l.oculi_gyrus   = conclave_gyrus(c);
-        per (passus = ZEPHYRUM; passus < MORA_EXITUS && !conclave_in_limine(c,
+        per (passus = ZEPHYRUM; passus < MORA_EXITUS
+            && !conclave_in_limine(c,
             l.corpus.x, l.corpus.z); passus++)
         {
             l.manus_dextrorsum  = 0.0f;
@@ -305,10 +306,11 @@ _redire (
     f32 p[III]  = { 10.0f, 2.0f, -7.0f };
     f32 d_x     = (f32)q->d_x / (f32)OPPIDUM_RETIS_DIRECTIO;
     f32 d_z     = (f32)q->d_z / (f32)OPPIDUM_RETIS_DIRECTIO;
-    f32 g       = oppidum_conclave_gyrus_foris(q) * 3.14159265f / 180.0f;
+    f32 g = oppidum_conclave_gyrus_foris(q) * 3.14159265f
+        / 180.0f;
     f32 c[III];
-    b32 tacet   = VERUM;
-    s32 vitia   = ZEPHYRUM;
+    b32 tacet = VERUM;
+    s32 vitia = ZEPHYRUM;
 
     c[ZEPHYRUM]  = p[ZEPHYRUM] + d_x * 0.7f;
     c[I]         = p[I];
@@ -331,12 +333,12 @@ interior vacuum
 _sectio_oppida (
     CredoContextus* c)
 {
-    s32 domuum  = ZEPHYRUM;
-    s32 vitia   = ZEPHYRUM;
-    s32 clausa  = ZEPHYRUM;
-    s32 alibi   = ZEPHYRUM;
-    s32 temptata = ZEPHYRUM;
-    s32 haesit   = ZEPHYRUM;
+    s32 domuum    = ZEPHYRUM;
+    s32 vitia     = ZEPHYRUM;
+    s32 clausa    = ZEPHYRUM;
+    s32 alibi     = ZEPHYRUM;
+    s32 temptata  = ZEPHYRUM;
+    s32 haesit    = ZEPHYRUM;
     i32 semen;
 
     (vacuum)c;
@@ -476,12 +478,12 @@ _contendentes (
     hic_manens            s32  visorum = ZEPHYRUM;
               ConclaveStatuae  statuae;
               StatuaConcursus* c;
-             constans Statua* omnes[IV];
+              constans Statua* omnes[IV];
                           b32  memoria;
                           i32  n;
                           i32  k;
-                          i32  statuarum = ZEPHYRUM;
-                          s32  numerus   = ZEPHYRUM;
+                          i32  statuarum  = ZEPHYRUM;
+                          s32  numerus    = ZEPHYRUM;
 
     si (!conclave_statuas_struere(piscina, q, NIHIL, &statuae))
     {
@@ -503,7 +505,7 @@ _contendentes (
             c[k].materiae[ZEPHYRUM]];
         constans StatuaMateria* b = &statuae.fixa->materiae[
             c[k].materiae[I]];
-                           s32  j;
+                           s32 j;
 
         si (   a == b
             || (c[k].axis == I && !c[k].positiva) || c[k].tectus
@@ -517,8 +519,8 @@ _contendentes (
             si (   visi[j].materiae[ZEPHYRUM]
                        == c[k].materiae[ZEPHYRUM]
                 && visi[j].materiae[I] == c[k].materiae[I]
-                && visi[j].axis == c[k].axis
-                && visi[j].positiva == c[k].positiva)
+                && visi[j].axis        == c[k].axis
+                && visi[j].positiva    == c[k].positiva)
             {
                 frange;
             }
@@ -579,7 +581,7 @@ _sectio_contendentes (
         {
              Piscina* intra = piscina_generare_dynamicum("domus", I
                  << XX);
-            Conclave  q;
+            Conclave q;
 
             numerus += conclave_disponere(&domus[k].petitio, &q)
                 ? _contendentes(intra, &q, (s32)semen, k) : I;

@@ -198,7 +198,9 @@ _sectio_persona (
 
             proxima    = d < proxima ? d : proxima;
             transitus  += d < 1.6f ? (i32)I : (i32)ZEPHYRUM;
-            intra      += d < 0.6f ? (i32)I : (i32)ZEPHYRUM;
+            /* ante eam consistere licet: in ludo ipsa cedit
+             * (ambulator_vicanis_cedere) */
+            intra      += d < 0.5f ? (i32)I : (i32)ZEPHYRUM;
             maximum = d < 4.0f && (f32)fabs((f64)a->caput) > maximum
                 ? (f32)fabs((f64)a->caput) : maximum;
         }

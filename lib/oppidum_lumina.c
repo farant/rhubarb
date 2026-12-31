@@ -29,17 +29,17 @@
 
 /* facies domus: ab angulo sinistro, foras directa */
 nomen structura {
-    s32 x;
-    s32 z;
-    s32 t_x;         /* secundum parietem, PLENUM */
-    s32 t_z;
-    s32 d_x;
-    s32 d_z;
-    s32 longitudo;
-    s32 limen;
-    b32 superior;
+                s32 x;
+                s32 z;
+                s32 t_x;         /* secundum parietem, PLENUM */
+                s32 t_z;
+                s32 d_x;
+                s32 d_z;
+                s32 longitudo;
+                s32 limen;
+                b32 superior;
     OppidumFenestra fenestrae[OPPIDUM_FENESTRAE_MAXIMAE];
-    s32 fenestrarum;
+                s32 fenestrarum;
 } Facies;
 
 nomen structura {
@@ -86,8 +86,8 @@ _faciem_legere (
     m_z     = (a->z[ZEPHYRUM] + a->z[I] + a->z[II] + a->z[III]) / IV;
     si ((s64)(m_x - f->x) * f->d_x + (s64)(m_z - f->z) * f->d_z > 0)
     {
-        f->d_x  = -f->d_x;
-        f->d_z  = -f->d_z;
+        f->d_x = -f->d_x;
+        f->d_z = -f->d_z;
     }
     f->fenestrarum = oppidum_fenestras_legere(o, a, superior,
         f->fenestrae);
@@ -150,8 +150,8 @@ _lucernam_ponere (
                            s32  t,
                            s32  inter)
 {
-    OppidumLumen  l;
-             s32  k;
+    OppidumLumen l;
+             s32 k;
 
     l.genus  = OPPIDUM_LUMEN_LUCERNA;
     l.locus  = -I;
@@ -273,10 +273,10 @@ _prope_ponere (
     per (vices = ZEPHYRUM; vices < IV; vices++)
     {
         Facies optima;
-           s32 domus   = -I;
-           s32 latus   = ZEPHYRUM;
-           s32 proxima = PROPE;
-           s32 medium  = ZEPHYRUM;
+           s32 domus    = -I;
+           s32 latus    = ZEPHYRUM;
+           s32 proxima  = PROPE;
+           s32 medium   = ZEPHYRUM;
 
         per (k = ZEPHYRUM; k < w->o->aedificiorum; k++)
         {
@@ -295,8 +295,10 @@ _prope_ponere (
                 {
                     perge;
                 }
-                t     = ((x - f.x) * f.t_x + (z - f.z) * f.t_z) / PLENUM;
-                ante  = ((x - f.x) * f.d_x + (z - f.z) * f.d_z) / PLENUM;
+                t = ((x - f.x) * f.t_x + (z - f.z) * f.t_z)
+                    / PLENUM;
+                ante = ((x - f.x) * f.d_x + (z - f.z) * f.d_z)
+                    / PLENUM;
                 t     = t < U / II ? U / II : t > f.longitudo - U / II
                     ? f.longitudo - U / II : t;
                 via   = _radix(x - f.x - t * f.t_x / PLENUM, z - f.z - t

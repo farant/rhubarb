@@ -31,3 +31,5 @@ Later the same evening, after Fran named walls, corners and the player:
 - Facing looks 1.3 units ahead along the path. The sideways habit is a constant (0.65); narrow places clamp only the position, so the changing width of a lane no longer moves the target.
 - A path starts already on the habitual side (its first point has no width), so nobody swerves when leaving a door. Speed is corrected for the longer outside of a bend.
 - While the player moves faster than 1.2 a villager keeps its side and stands until the player is past.
+
+2026-12-31, drawing water: the hands' cycle now runs backwards while the bucket goes down, waits under water, then runs forwards. The time inside the cycle depends only on the time left (`mora`), so the bucket always ends exactly where it began. `funis` is the rope pulled out, from `incola_funis_tractus`, the same curve that moves the hands. `ambulator_puteus` draws it. A trip to the well now always takes 9.9 s (was 9 to 14).

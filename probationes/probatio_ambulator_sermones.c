@@ -64,14 +64,14 @@ _sectio_vicus (
              Eruditio  e;
         VitaSpectator  spectator;
                   i32  linguae[II];
-                  i32  maxima    = ZEPHYRUM;
-                  b32  aliena    = FALSUM;
+                  i32  maxima = ZEPHYRUM;
+                  b32  aliena = FALSUM;
                   i32  t;
                   i32  k;
                   i32  j;
 
-    linguae[ZEPHYRUM] = ZEPHYRUM;
-    linguae[I]        = ZEPHYRUM;
+    linguae[ZEPHYRUM]  = ZEPHYRUM;
+    linguae[I]         = ZEPHYRUM;
     CREDO_NECESSE(incola_vitae_exemplar(c->piscina, &rete));
     v = incola_vitam_creare(c->piscina, &rete, SEMEN, NUMERUS);
     CREDO_NECESSE(v != NIHIL);
@@ -124,9 +124,11 @@ _sectio_vicus (
     CREDO_VERUM(maxima >= I && maxima <= II);
 
     CREDO_GRADUS("procul ab oppido: omnes tacent");
-    (vacuum)ambulator_sermones_gradui(a, NIHIL, NIHIL, 0.0f, 0.0f, 0.0f, &e,
+    (vacuum)ambulator_sermones_gradui(a, NIHIL, NIHIL, 0.0f, 0.0f, 0.0f,
+        &e,
         SERMO_TEMPUS_DIES, FALSUM, QUADRUM);
-    CREDO_FALSUM(ambulator_sermones_gradui(a, NIHIL, NIHIL, 0.0f, 0.0f, 0.0f,
+    CREDO_FALSUM(ambulator_sermones_gradui(a, NIHIL, NIHIL, 0.0f, 0.0f,
+        0.0f,
         &e, SERMO_TEMPUS_DIES, FALSUM, M));
     ambulator_sermones_claudere(a);
 }
@@ -143,10 +145,10 @@ _murum_ponere (
 
     per (z = ZEPHYRUM; z < LATUS; z++)
     {
-        s->genera[z * LATUS + XX]          = MUNDUS_SOLUM_SOLIDUM;
-        s->genera[z * LATUS + XXI]         = MUNDUS_SOLUM_SOLIDUM;
-        s->altitudines[z * LATUS + XX]     = altitudo;
-        s->altitudines[z * LATUS + XXI]    = altitudo;
+        s->genera[z * LATUS + XX]        = MUNDUS_SOLUM_SOLIDUM;
+        s->genera[z * LATUS + XXI]       = MUNDUS_SOLUM_SOLIDUM;
+        s->altitudines[z * LATUS + XX]   = altitudo;
+        s->altitudines[z * LATUS + XXI]  = altitudo;
     }
 }
 
@@ -197,15 +199,15 @@ _sectio_post_parietem (
     AmbulatorSermones* a =
         (AmbulatorSermones*)piscina_allocare_ordinatum(
         c->piscina, magnitudo(AmbulatorSermones), VIII);
-     hic_manens  i8 genera[LATUS * LATUS];
-     hic_manens f32 altitudines[LATUS * LATUS];
-          VitaRete  rete;
-        IncolaVita* v;
-          Eruditio  e;
-       MundusSolum  s;
-        VitaIncola* i;
-               i32  k;
-               b32  patet = FALSUM;
+     hic_manens  i8  genera[LATUS * LATUS];
+     hic_manens f32  altitudines[LATUS * LATUS];
+           VitaRete  rete;
+         IncolaVita* v;
+           Eruditio  e;
+        MundusSolum  s;
+         VitaIncola* i;
+                i32  k;
+                b32  patet = FALSUM;
 
     CREDO_NECESSE(incola_vitae_exemplar(c->piscina, &rete));
     v = incola_vitam_creare(c->piscina, &rete, SEMEN, NUMERUS);
@@ -258,7 +260,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "tempora", _sectio_tempora, NIHIL, NIHIL, NIHIL, NIHIL },
     { "vicus", _sectio_vicus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "conspectus", _sectio_conspectus, NIHIL, NIHIL, NIHIL, NIHIL },
-    { "post_parietem", _sectio_post_parietem, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "post_parietem", _sectio_post_parietem, NIHIL, NIHIL, NIHIL,
+        NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

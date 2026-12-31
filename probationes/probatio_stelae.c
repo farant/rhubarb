@@ -451,17 +451,17 @@ probare_oppidum (
     {
                  Piscina* piscina = piscina_generare_dynamicum(
                      "stelae_oppidi", 1048576);
-           TerrenumRegio  regio   = ambulator_regio(VII,
+           TerrenumRegio regio   = ambulator_regio(VII,
                TERRENUM_PLAGA_PINETUM);
-        OppidumPraecepta  praecepta = oppidum_praecepta_ordinaria();
-            OppidumLocus  locus;
-                     s32  i;
-                     s32  j;
+        OppidumPraecepta praecepta = oppidum_praecepta_ordinaria();
+            OppidumLocus locus;
+                     s32 i;
+                     s32 j;
 
         memset(&locus, ZEPHYRUM, magnitudo(locus));
         praecepta.semen = semen;
         CREDO_VERUM (oppidum_locum_ponere(piscina, &praecepta, semen,
-            &regio, &locus));
+            ZEPHYRUM, &regio, &locus));
         per (j = -XXX; j <= CCXL; j += III)
         {
             per (i = -CCXL; i <= CCXL; i += III)

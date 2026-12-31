@@ -35,6 +35,9 @@
 #define TABULATUM        (U * XXI / V)     /* altitudo tabulati */
 #define VIA_ARCUS        (U * V)           /* via libera sub arcu */
 #define SPATIUM_MAGNUM   (1000 * U)
+/* sacellum: quantum solum a limine recedere possit, ut firmum sit. In
+ * clivo solito ad 3.6 recedit (semina CXX), super rupem ad 30 */
+#define OPPIDUM_SACELLI_CASUS  (U * V)
 
 nomen structura {
     s32 z[SPECIMINA];
@@ -295,7 +298,7 @@ _vias_ducere (
                 p->media[k - I].z[i] + passus - III * U,
                 p->media[k - I].z[i] + passus + IV * U);
         }
-        /* via infima ora rupis non accedit: ordo domorum inter eas stat */
+        /* via infima ora rupis non accedit: ordo domorum interest */
         per (i = ZEPHYRUM; k == p->viae - I && i < SPECIMINA; i++)
         {
             si (_absolutum(i - DIMIDIUM) <= LXXII)
@@ -694,10 +697,10 @@ _scalas_ponere (
     }
     si (limen)
     {
-        t->a_x[ZEPHYRUM]  = x_a;
-        t->b_x[ZEPHYRUM]  = x_b;
-        t->a_z[ZEPHYRUM]  = a_z - LIMEN_SCALARUM;
-        t->b_z[ZEPHYRUM]  = t->a_z[ZEPHYRUM];
+        t->a_x[ZEPHYRUM] = x_a;
+        t->b_x[ZEPHYRUM] = x_b;
+        t->a_z[ZEPHYRUM] = a_z - LIMEN_SCALARUM;
+        t->b_z[ZEPHYRUM] = t->a_z[ZEPHYRUM];
         /* paulum supra solum, ne ambo in eodem plano fulgeant */
         t->y[I]         = summum + U / XII;
         t->y[ZEPHYRUM]  = t->y[I];
@@ -1207,8 +1210,9 @@ _foras_ducere (
         s32 y;
 
         x[n] = x[n - I] + latus * II * U;
-        si (_absolutum(x[n]) > 168 * U)
+        si (_absolutum(x[n]) > o->praecepta.via_ultima * U)
         {
+            attactum = o->praecepta.via_ultima < OPPIDUM_VIA_ULTIMA;
             frange;
         }
         y = y0 - (s32)((s64)via * cadit / 1000);
@@ -1216,7 +1220,7 @@ _foras_ducere (
         d = z[n] - z[n - I];
         via += (s32)fixus_radix((i64)((s64)d * d + (s64)IV * U * U));
         t->y[n] = y;
-        si (cadit > ZEPHYRUM && y < U * V)
+        si (cadit > ZEPHYRUM && y < U * o->praecepta.via_ima)
         {
             attactum = VERUM;
             n++;
@@ -1376,20 +1380,82 @@ _suburbium_ponere (
     }
 }
 
-/* sacellum in fine semitae: frons viam spectat */
+/* anguli sacelli post punctum @n semitae */
+interior vacuum
+_sacelli_angulos (
+      constans OppidumTaenia* t,
+                         s32  n,
+           OppidumAedificium* a)
+{
+    s32 x;
+    s32 z;
+    s32 d_x;
+    s32 d_z;
+    s32 l;
+
+    x    = (t->a_x[n] + t->b_x[n]) / II;
+    z    = (t->a_z[n] + t->b_z[n]) / II;
+    d_x  = x - (t->a_x[n - III] + t->b_x[n - III]) / II;
+    d_z  = z - (t->a_z[n - III] + t->b_z[n - III]) / II;
+    l    = _maior(I, (s32)fixus_radix((i64)((s64)d_x * d_x + (s64)d_z
+        * d_z)));
+    x += d_x * U / l;
+    z += d_z * U / l;
+    /* anguli ordine ceterorum: III et II in fronte */
+    a->x[III]       = x + d_z * II * U / l;
+    a->z[III]       = z - d_x * II * U / l;
+    a->x[II]        = x - d_z * II * U / l;
+    a->z[II]        = z + d_x * II * U / l;
+    a->x[ZEPHYRUM]  = a->x[III] + d_x * V * U / l;
+    a->z[ZEPHYRUM]  = a->z[III] + d_z * V * U / l;
+    a->x[I]         = a->x[II] + d_x * V * U / l;
+    a->z[I]         = a->z[II] + d_z * V * U / l;
+}
+
+/* quantum solum nativum sub sacello a limine @y recedat: infra
+ * pendet, supra collis intrat (ter minus nocet) */
+interior s32
+_sacelli_vitium (
+              constans Oppidum* o,
+    constans OppidumAedificium* a,
+                           s32  y)
+{
+    s32 vitium = ZEPHYRUM;
+    s32 i;
+    s32 j;
+
+    per (j = ZEPHYRUM; j <= IV; j++)
+    {
+        per (i = ZEPHYRUM; i <= IV; i++)
+        {
+            s32 a_x = a->x[III] + (a->x[II] - a->x[III]) * i / IV;
+            s32 a_z = a->z[III] + (a->z[II] - a->z[III]) * i / IV;
+            s32 b_x = a->x[ZEPHYRUM]
+                + (a->x[I] - a->x[ZEPHYRUM]) * i / IV;
+            s32 b_z = a->z[ZEPHYRUM]
+                + (a->z[I] - a->z[ZEPHYRUM]) * i / IV;
+            s32 s   = o->altitudo(o->datum, a_x + (b_x - a_x) * j / IV,
+                a_z + (b_z - a_z) * j / IV) - y;
+
+            vitium = _maior(vitium, s < ZEPHYRUM ? -s : s / III);
+        }
+    }
+    redde vitium;
+}
+
+/* sacellum in fine semitae: frons viam spectat. Si ibi rupes cadit,
+ * semita brevior fit usque ad solum quod sacellum ferat; si nusquam,
+ * ubi minime pendet */
 interior vacuum
 _sacellum_ponere (
-                      Opus* p,
-    constans OppidumTaenia* t)
+             Opus* p,
+    OppidumTaenia* t)
 {
-              Oppidum* o = p->o;
+              Oppidum* o        = p->o;
     OppidumAedificium* a;
-                  s32  n    = t->puncta - I;
-                  s32  x;
-                  s32  z;
-                  s32  d_x;
-                  s32  d_z;
-                  s32  l;
+                  s32  n        = t->puncta - I;
+                  s32  optimum  = SPATIUM_MAGNUM;
+                  s32  i;
                   s32  k;
 
     si (n < VI)
@@ -1401,23 +1467,20 @@ _sacellum_ponere (
     {
         redde;
     }
-    x    = (t->a_x[n] + t->b_x[n]) / II;
-    z    = (t->a_z[n] + t->b_z[n]) / II;
-    d_x  = x - (t->a_x[n - III] + t->b_x[n - III]) / II;
-    d_z  = z - (t->a_z[n - III] + t->b_z[n - III]) / II;
-    l    = _maior(I, (s32)fixus_radix((i64)((s64)d_x * d_x + (s64)d_z
-        * d_z)));
-    x += d_x * U / l;
-    z += d_z * U / l;
-    /* anguli ordine ceterorum: III et II in fronte */
-    a->x[III]         = x + d_z * II * U / l;
-    a->z[III]         = z - d_x * II * U / l;
-    a->x[II]          = x - d_z * II * U / l;
-    a->z[II]          = z + d_x * II * U / l;
-    a->x[ZEPHYRUM]    = a->x[III] + d_x * V * U / l;
-    a->z[ZEPHYRUM]    = a->z[III] + d_z * V * U / l;
-    a->x[I]           = a->x[II] + d_x * V * U / l;
-    a->z[I]           = a->z[II] + d_z * V * U / l;
+    per (i = n; i >= VI && optimum > OPPIDUM_SACELLI_CASUS; i--)
+    {
+        s32 vitium;
+
+        _sacelli_angulos(t, i, a);
+        vitium = _sacelli_vitium(o, a, t->y[i]);
+        si (vitium < optimum)
+        {
+            optimum  = vitium;
+            n        = i;
+        }
+    }
+    _sacelli_angulos(t, n, a);
+    t->puncta         = n + I;
     a->limen_inferum  = t->y[n];
     a->limen_superum  = t->y[n];
     a->cornix         = t->y[n] + U * XXIII / V;
@@ -1864,7 +1927,7 @@ _punctum_incidere (
         si (optima < semi + XVI * U)
         {
             /* strepitus: LXIV cellae per tegulam, ergo cellae IV et XVI
-             * unitatum. orae inaequales; medium pedibus et rotis cavatum */
+             * unitatum. orae inaequales; medium pedibus rotisque cavum */
             fors  = fixus_strepitus(x * IV, z * IV, LXIV, p->semen
                 + RIVUS_VIAE_TRITAE);
             y    -= fossa + U / V - fixus_duc(U / V, fixus_gradatio(
@@ -2098,7 +2161,7 @@ _pedes_ponere (
             }
             a->pes[i] = minimum - U * III / II;
         }
-        /* latera: solum inter frontem et tergum demissius esse potest */
+        /* latera: solum inter frontem et tergum demissius sit */
         minimum = ZEPHYRUM;
         per (i = ZEPHYRUM; i < II; i++)
         {
@@ -2139,6 +2202,8 @@ oppidum_praecepta_ordinaria (
     q.frons_maxima  = X;
     q.turris        = XXX;
     q.suburbium     = III;
+    q.via_ultima    = OPPIDUM_VIA_ULTIMA;
+    q.via_ima       = V;
     redde q;
 }
 
@@ -2149,6 +2214,10 @@ oppidum_struere (
               OppidumAltitudo  altitudo,
               constans vacuum* datum)
 {
+    /* horae IX, XII, XV (diurnum.h): oriens +x, meridies +z */
+    hic_manens constans s32 SOLES[OPPIDUM_SOLES][III] = {
+        { 724, 593, 415 }, { 0, 839, 587 }, { -724, 593, 415 }
+    };
            Oppidum* o;
               Opus* p;
     memoriae_index  n = (memoriae_index)(OPPIDUM_SOLI_LATITUDO
@@ -2164,7 +2233,10 @@ oppidum_struere (
         || praecepta->frons_maxima > XVI
         || praecepta->turris < XX || praecepta->turris > L
         || praecepta->suburbium < ZEPHYRUM
-        || praecepta->suburbium > III)
+        || praecepta->suburbium > III
+        || praecepta->via_ultima < LX
+        || praecepta->via_ultima > OPPIDUM_VIA_ULTIMA
+        || praecepta->via_ima < -C || praecepta->via_ima > L)
     {
         redde NIHIL;
     }
@@ -2176,6 +2248,7 @@ oppidum_struere (
     }
     memset(o, ZEPHYRUM, magnitudo(*o));
     memset(p, ZEPHYRUM, magnitudo(*p));
+    memcpy(o->soles, SOLES, magnitudo(SOLES));
     o->praecepta  = *praecepta;
     o->altitudo   = altitudo;
     o->datum      = datum;

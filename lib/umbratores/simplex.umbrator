@@ -97,7 +97,7 @@ pixelum f4 pixela (Vertex v)
     si (signa > 63.5)
     {
         si (velo_excisum(v.oculi, pixeli)
-            + domibus_excisum(v.oculi, mundi, pixeli) > 0.5)
+            + domibus_excisum(v.oculi, n, mundi, pixeli) > 0.5)
         {
             excide;
         }
