@@ -235,30 +235,39 @@ _allocare_tarde (
         {
             Alveus* alveus_novum;
 
-            /* Generare alveum novum */
+            /* Generare alveum novum: alveus n-tus n bases capit, ne
+             * piscina magna alveos innumeros habeat (reficere omnes
+             * percurrit) */
+            memoriae_index numerus = piscina_numerus_alveorum(piscina)
+                + I;
             memoriae_index capacitas_nova =
                 piscina->mensura_alvei_initia
-                    > MEMORIAE_INDEX_MAXIMUS / II
+                    > MEMORIAE_INDEX_MAXIMUS / numerus
                 ? piscina->mensura_alvei_initia
-                : piscina->mensura_alvei_initia * II;
+                : piscina->mensura_alvei_initia * numerus;
 
-            /* Petitio maior quam duplum: alveus ad mensuram petitionis
+            /* Petitio maior: alveus ad mensuram petitionis
              * (+ basis), BASIS INTACTA. Olim basis ad hanc mensuram
              * ratchetabatur et numquam decrescebat: lib/stml.c alvei
              * 1, 2, 3, 6, 9, 18, 27, 54 MB, ultimo 54 MB VII tenente -
-             * XXXIX% otiosum (RP §6, 2026-09-02). */
-            si (necessaria > capacitas_nova)
+             * XXXIX% otiosum (RP §6, 2026-09-02).
+             * Alveus novus VACUUS est: petitio sola capienda, non
+             * 'necessaria', quae offset alvei PLENI continet: olim
+             * crescebant alvei hoc casu, sed post allocationem magnam
+             * etiam minima alveum aeque magnum petebat (2026-12-31:
+             * statua III MB, alveus sequens III MB otiosus). */
+            si (mensura > capacitas_nova)
             {
-                /* necessaria + basis circumiret: petitio numquam
+                /* mensura + basis circumiret: petitio numquam
                  * satisfieri potest - refutatur ANTE malloc (olim
                  * alveus minimus et gyrus sine fine; sub ASan malloc
                  * immanis abortat) */
-                si (   necessaria > MEMORIAE_INDEX_MAXIMUS
-                                    - piscina->mensura_alvei_initia)
+                si (   mensura > MEMORIAE_INDEX_MAXIMUS
+                                 - piscina->mensura_alvei_initia)
                 {
                     redde _exundatio(piscina, mensura, fatalis);
                 }
-                capacitas_nova = necessaria
+                capacitas_nova = mensura
                     + piscina->mensura_alvei_initia;
             }
 
@@ -277,8 +286,8 @@ _allocare_tarde (
             piscina->nunc->sequens  = alveus_novum;
             piscina->nunc           = alveus_novum;
 
-            /* alveus novus vacuus: capacitas >= necessaria prior >=
-             * ordinatio - I + mensura, ergo sedes semper computatur */
+            /* alveus novus vacuus: sedes prima 0 est, capacitas >=
+             * mensura, ergo sedes semper computatur et capit */
             (vacuum)_sedem_computare(piscina->nunc->offset, ordinatio,
                 mensura, &ordinatus_offset, &necessaria);
 
