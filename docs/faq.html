@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2587 questions in 723 units · quomodo 1466 · cur 346 · quid 356 · possumne 411 · quando 3 · quare 5</p>
+<p class="nota">2595 questions in 727 units · quomodo 1471 · cur 346 · quid 356 · possumne 413 · quando 4 · quare 5</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -54,6 +54,7 @@
 <li><a href="#ambulator_pugna_pictura">ambulator_pugna_pictura</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_pugna_sonus">ambulator_pugna_sonus</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_puteus">ambulator_puteus</a> <span class="nota">1</span></li>
+<li><a href="#ambulator_scansio">ambulator_scansio</a> <span class="nota">3</span></li>
 <li><a href="#ambulator_sedes">ambulator_sedes</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_vicani">ambulator_vicani</a> <span class="nota">2</span></li>
 <li><a href="#ambulator_visor">ambulator_visor</a> <span class="nota">2</span></li>
@@ -1148,6 +1149,17 @@
 <ol class="quaestiones">
 <li id="ambulator_puteus-1"><span class="status">quomodo</span>how does the well's bucket know where to be?
 <div class="responsum">It follows VitaIncola.funis of the villager who draws water, which comes from the curve of the hands themselves (incola_funis_tractus). When nobody holds the rope, the bucket goes back up by itself.<br><span class="nota">symbolum <code>ambulator_puteum_gradui</code></span></div></li>
+</ol>
+
+<h2 id="ambulator_scansio">ambulator_scansio</h2>
+<p class="nota"><a href="../include/ambulator_scansio.h"><code>include/ambulator_scansio.h</code></a> · <a href="../lib/ambulator_scansio.interrogationes.stml"><code>lib/ambulator_scansio.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="ambulator_scansio-1"><span class="status">quando</span>when does the player grab a wall in the walker?
+<div class="responsum">Only in the air and no longer rising, while the jump button is still held, the stick points at the wall, and a hold is above the shoulders. Walking, running, walking off an edge and short jumps never grab. After letting go the button must be pressed again. The walker needs the option -scansio 1.<br><span class="nota">symbolum <code>ambulator_scansionem_curare</code></span></div></li>
+<li id="ambulator_scansio-2"><span class="status">possumne</span>must I mark the places that can be climbed?
+<div class="responsum">No. The pictured triangles round the player are copied and their edges are read as holds. Rock and ground can be held anywhere, buildings only at their edges. Plants and other works without a walking surface are left out.<br><span class="nota">symbolum <code>ambulator_scansionem_curare</code></span></div></li>
+<li id="ambulator_scansio-3"><span class="status">quomodo</span>how is the climbing figure drawn with its cloth and feet?
+<div class="responsum">Call ambulator_scansionis_personam after the other poses and before ambulator_pedes_aptare and pannus_lusoris_vestire. It replaces the matrices in the figure's own space, so the cloth follows as in every other pose.<br><span class="nota">symbolum <code>ambulator_scansionis_personam</code></span></div></li>
 </ol>
 
 <h2 id="ambulator_sedes">ambulator_sedes</h2>
