@@ -394,6 +394,7 @@
 #include "opifices.h"
 #include "commentarius.h"
 #include "commentarius_graphum.h"
+#include "commentarius_onus.h"
 #include "grex.h"
 #include "particulae.h"
 #include "ambulator_antra.h"
@@ -1000,6 +1001,7 @@ nomen structura {
                                               * donec solvuntur */
     /* commentarius quadrorum: NIHIL sine -commentarius */
                Commentarius* commentarius;
+           CommentariusOnus  onus;
                         b32  graphum;      /* clavis F5, -graphum */
            CommentariiLinea* notae;
 } Cursus;
@@ -9203,6 +9205,8 @@ _vivere (
             perge;
         }
         commentarius_quadrum(cursus->commentarius);
+        commentarius_onus_curare(&cursus->onus, cursus->commentarius,
+            cursus->terra.opifices);
         _locum_commentari(cursus);
         commentarius_incipere(cursus->notae, "gradus");
         eventa = _gradum_facere(cursus, optiones, ms) || eventa;

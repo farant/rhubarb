@@ -158,6 +158,7 @@ declare -a SOURCE_FILES=(
     "lib/commentarius.c"
     "lib/commentarius_graphum.c"
     "lib/commentarius_lectio.c"
+    "lib/commentarius_onus.c"
     "lib/commentarius_pagina.c"
     "lib/communio.c"
     "lib/communio_applicatio.c"

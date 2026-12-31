@@ -57,6 +57,7 @@
 #define COMMENTARIUS_H
 
 #include "latina.h"
+#include "onus_machinae.h"
 #include "piscina.h"
 
 #define COMMENTARII_TITULI_MAXIMI   CCLVI
@@ -167,6 +168,13 @@ commentarius_quadrum (
 i32
 commentarius_quadri_numerus (
     constans Commentarius* c);
+
+/* onus machinae ab alio lectum (commentarius_onus.h): commentarius ipse
+ * systema non interrogat. Primum basis est, sequentia comparantur */
+vacuum
+commentarius_onus_dare (
+             Commentarius* c,
+    constans OnusMachinae* onus);
 
 /* transitus unus in charta graphica. Initium et finis in horologio
  * CHARTAE (nanosecundae, initium arbitrarium); submissio in horologio

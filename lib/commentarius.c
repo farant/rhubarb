@@ -29,7 +29,6 @@
 #include "fenestra_tempus.h"
 #include "filum.h"
 #include "iter_directoria.h"
-#include "onus_machinae.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -54,7 +53,6 @@
 #define SECUNDAE_ANTE       1.0
 #define SECUNDAE_POST       0.5
 #define SECUNDAE_CAPTURAE   10.0
-#define SECUNDAE_ONERIS     0.25
 #define MS_SUPRA_TYPICUM    5.0
 #define MS_CHARTAE_TARDA    1.3      /* pars solitae */
 #define OCTETI_MULTI        (MXXIV * MXXIV)
@@ -189,7 +187,6 @@ structura Commentarius {
                            i32 tardorum_cauda;
     /* onus machinae */
                   OnusMachinae onus;
-                           i64 onus_pulsus;
                            b32 onus_notum;
                            i32 alienum;
                            i32 proprium;
@@ -712,8 +709,6 @@ commentarius_creare (
     {
         (vacuum)_titulum_addere(c, NOMINA_PROPRIA[k]);
     }
-    c->onus_notum   = onus_machinae_legere(&c->onus);
-    c->onus_pulsus  = c->origo;
     _evacuare(c);
     redde c;
 }
@@ -1385,24 +1380,29 @@ _capturam_curare (
     _evacuare(c);
 }
 
-interior vacuum
-_onus_curare (
-    Commentarius* c,
-             i64  nunc)
+vacuum
+commentarius_onus_dare (
+             Commentarius* c,
+    constans OnusMachinae* lectum)
 {
     OnusMachinae onus;
              i64 totum;
              i64 occupatum;
              i64 proprium;
 
-    si (   !c->onus_notum
-        || nunc - c->onus_pulsus
-           < _pulsus_ex_secundis(c, SECUNDAE_ONERIS))
+    si (!c || !lectum)
     {
         redde;
     }
-    c->onus_pulsus = nunc;
-    si (!onus_machinae_legere(&onus) || onus.totum <= c->onus.totum)
+    onus = *lectum;
+    si (!c->onus_notum)
+    {
+        c->onus        = onus;
+        c->onus_notum  = VERUM;
+        redde;
+    }
+    /* systema numeros non semper renovavit */
+    si (onus.totum <= c->onus.totum)
     {
         redde;
     }
@@ -1443,7 +1443,6 @@ commentarius_quadrum (
     c->quadri_index    = linea->caput;
     _notare(linea, EVENTUM_QUADRUM, NIHIL, (s32)c->quadrum);
     commentarius_incipere(linea, "commentarius ipse");
-    _onus_curare(c, nunc);
     _tarda_curare(c, FALSUM);
     _capturam_curare(c, nunc);
     commentarius_finire(linea);

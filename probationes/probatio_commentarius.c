@@ -8,6 +8,7 @@
 #include "credo.h"
 #include "commentarius.h"
 #include "commentarius_graphum.h"
+#include "commentarius_onus.h"
 #include "delineare_mandata.h"
 #include "opifices.h"
 #include "onus_machinae.h"
@@ -367,6 +368,34 @@ _sectio_finium (
         CREDO_VERUM (b.totum > a.totum);
         CREDO_VERUM (b.occupatum >= a.occupatum);
         CREDO_VERUM (b.proprium > a.proprium);
+    }
+
+    CREDO_GRADUS("onus per operarium lectum in commentarium venit");
+    {
+        CommentariusOnus  onus;
+                Opifices* o  = opifices_creare(I, piscina);
+                     b32  venit = FALSUM;
+
+        memset(&onus, ZEPHYRUM, magnitudo(onus));
+        c = _creare(piscina, SEDES);
+        commentarius_onus_curare(&onus, c, NIHIL);
+        CREDO_VERUM (onus.tessera == ZEPHYRUM);
+        /* Darwin iterum: usque ad quinque fere secundas */
+        per (k = ZEPHYRUM; k < CL && !venit; k++)
+        {
+            commentarius_quadrum(c);
+            commentarius_onus_curare(&onus, c, o);
+            _laborare(33.0);
+            si (k % X == IX)
+            {
+                (vacuum)commentarius_effundere(c, "onus");
+                venit = _continet(_plagulam_legere(c, piscina),
+                    "onus proprium");
+            }
+        }
+        CREDO_VERUM (venit);
+        opifices_destruere(o);
+        commentarius_claudere(c);
     }
     piscina_destruere(piscina);
 }

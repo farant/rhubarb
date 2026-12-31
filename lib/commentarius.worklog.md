@@ -42,3 +42,12 @@ not carry:
 - Unmarked time stays "non notatum" also when other programs load the
   computer. The suite failed on a busy PC because the load was blamed;
   the load is a column of its own.
+
+### The recorder caught itself (first PC recording, 2026-12-30)
+
+One of five slow frames was blamed on "commentarius ipse", 17.8 ms.
+Not the disk: 398 frames without a load reading took 1.1 ms at most.
+The 29 captured frames with one took 1.6 ms on average, 17.8 at most:
+GetSystemTimes / GetProcessTimes can block on a busy PC. The question
+is now asked on a worker (commentarius_onus.c), one job at a time, four
+times a second; the recorder itself never asks the system.
