@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2492 questions in 674 units · quomodo 1395 · cur 341 · quid 353 · possumne 403</p>
+<p class="nota">2496 questions in 677 units · quomodo 1399 · cur 341 · quid 353 · possumne 403</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -407,7 +407,7 @@
 <li><a href="#mundus_ostia">mundus_ostia</a> <span class="nota">4</span></li>
 <li><a href="#mundus_pictura">mundus_pictura</a> <span class="nota">5</span></li>
 <li><a href="#mundus_solum">mundus_solum</a> <span class="nota">8</span></li>
-<li><a href="#muri">muri</a> <span class="nota">7</span></li>
+<li><a href="#muri">muri</a> <span class="nota">8</span></li>
 <li><a href="#muri_anguli">muri_anguli</a> <span class="nota">3</span></li>
 <li><a href="#muri_arcus">muri_arcus</a> <span class="nota">5</span></li>
 <li><a href="#muri_pes">muri_pes</a> <span class="nota">4</span></li>
@@ -5533,6 +5533,8 @@
 <div class="responsum">give the MuriConsilium corners without a radius and fill fenestrae: which run, how far from its first corner, first and last course, half width. A door is a window whose first course is negative. Lintels are laid for you. In MuriPraecepta set pinnae to 0 and fasciae to FALSUM for a plain top. The section &quot;domus&quot; of the test does exactly this.<br><span class="nota">symbolum <code>muri_struere</code> <code>MuriFenestra</code> <code>MuriPraecepta</code> · via <a href="../probationes/probatio_muri.c"><code>probationes/probatio_muri.c</code></a></span></div></li>
 <li id="muri-7"><span class="status">quomodo</span>how do I use a stone that is not granite, sandstone or limestone?
 <div class="responsum">write a MuriLapis (length of a piece, strength of face, core, corner, band and lintel) into MuriPraecepta.lapis, and a MuriColores for the model; muri_statua_colores gives a ready one to start from. Mixtures of 0 switch moss and lichen off. Castles carry the colours in CastellaTerraPraecepta.colores.<br><span class="nota">symbolum <code>MuriLapis</code> <code>MuriColores</code> <code>muri_statua_colores</code> · via <a href="../include/muri_statua.h"><code>include/muri_statua.h</code></a></span></div></li>
+<li id="muri-8"><span class="status">quomodo</span>how do I draw a house nobody enters with fewer triangles?
+<div class="responsum">set MuriStatuaMateriae.clausura: strata II, iuncta, tecta if you put a roof on it, and tabula to a dark material. About a quarter of the triangles remain, and doors and windows are dark recesses. When a stone falls, build the model again: a damaged wall is always drawn in full.<br><span class="nota">symbolum <code>MuriStatuaClausura</code> <code>MuriStatuaMateriae</code> · via <a href="../include/muri_statua.h"><code>include/muri_statua.h</code></a></span></div></li>
 </ol>
 
 <h2 id="muri_anguli">muri_anguli</h2>
