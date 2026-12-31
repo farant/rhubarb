@@ -208,7 +208,7 @@ _sectio_statuae (
         CREDO_VERUM (summa > prior);
         prior = summa;
     }
-    CREDO_VERUM (prior < 40000);
+    CREDO_VERUM (prior < 80000);   /* cum taeniis lapideis */
     CREDO_AEQUALIS_I32 (oppidum_statuas_struere(piscina, NIHIL,
         NIHIL, NIHIL, OPPIDUM_GRADUUM, partes), ZEPHYRUM);
     piscina_destruere(piscina);

@@ -13,7 +13,7 @@
 
 #include "latina.h"
 
-/* @causa: quid systema monstret (ASCII); Redde: insomnia nunc tenetur */
+/* @causa: quid systema monstret (ASCII). Redde: insomnia tenetur */
 b32
 insomnia_ponere (
     constans character* causa,
