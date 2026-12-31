@@ -59,7 +59,7 @@ AmbulatorHypogeumMores  mores;         /* vocantis */
         Possessiones* possessiones;   /* vocantis */
          HarenaArbor  arbor;
          HarenaArtes  liber;
-       ArtesPraemium  praemium;
+    ExperientiaVisus  experientia;
                  b32  artes_mutatae;
      SermoMercatoris* sermo;          /* vocantis; NIHIL: tacet */
          HarenaLumen* lumen;          /* lux vera; NIHIL: nondum */
@@ -166,7 +166,7 @@ ambulator_hypogeum_intrare (
     {
         redde FALSUM;
     }
-    h->praemium.restat            = 0.0f;
+    memset(&h->experientia, ZEPHYRUM, magnitudo(h->experientia));
     h->possessiones               = possessiones;
     h->descensus.merces.peculium  = possessiones->peculium;
     harena_artes_incipere(&h->liber);
@@ -411,9 +411,8 @@ _gradi (
         harena_artes_gradi(&h->liber, &h->possessiones->artes,
             &d->iactus.missilia, &d->elementa.leges);
     }
-    artes_praemium_promovere(&h->praemium, PUGNA_DT);
-    h->artes_mutatae = harena_arbor_victos_curare(&h->praemium,
-        &h->possessiones->artes, h->mores.artium, &d->merces)
+    h->artes_mutatae = harena_arbor_victos_curare(&h->experientia,
+        &h->possessiones->artes, h->mores.artium, &d->merces, PUGNA_DT)
         || h->artes_mutatae;
     si (   eventus == HARENA_DESCENSUS_LOCUS_NOVUS
         && !_picturam_novam(h))
@@ -497,8 +496,8 @@ ambulator_hypogeum_agere (
     {
         harena_arborem_teli_aperire(&h->arbor, &h->ligamina,
             &h->possessiones->artes, ZEPHYRUM);
-        h->praemium.restat  = 0.0f;
-        h->pausa            = FALSUM;
+        h->experientia.nuntius  = 0.0f;
+        h->pausa                = FALSUM;
         redde VERUM;
     }
     si (ligamina_ictum(&h->ligamina, HARENA_ACTIO_PAUSA))
@@ -636,7 +635,8 @@ _scribere (
     si (!h->pausa)
     {
         harena_arbor_nuntiare(&h->liber, s);
-        harena_arbor_praemium_nuntiare(&h->praemium,
+        harena_arbor_experientiam_pingere(&h->experientia,
+            &h->possessiones->artes,
             "Press the right stick, or T, to use it", s);
     }
 }

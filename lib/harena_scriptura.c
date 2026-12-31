@@ -20,6 +20,21 @@
 #define ADVENTUS_GRADUS  XXX
 
 vacuum
+harena_scriptura_textum (
+        HarenaScriptura* s,
+                    i32  x,
+                    i32  y,
+                    i32  color,
+     constans character* textus)
+{
+    chorda c = chorda_ex_literis(textus, s->piscina);
+
+    tabula_pixelorum_pingere_chordam(s->tabula, x + I, y + I, c,
+        RGB(X, XIV, XX));
+    tabula_pixelorum_pingere_chordam(s->tabula, x, y, c, color);
+}
+
+vacuum
 harena_scriptura_linea (
         HarenaScriptura* s,
                     i32  y,
@@ -27,13 +42,10 @@ harena_scriptura_linea (
                     i32  color,
     constans character* textus)
 {
-    i32 longitudo  = (i32)strlen(textus) * VI;
-    i32 x          = medium ? (LATITUDO - longitudo) / II : VI;
- chorda c          = chorda_ex_literis(textus, s->piscina);
+    i32 longitudo = (i32)strlen(textus) * VI;
 
-    tabula_pixelorum_pingere_chordam(s->tabula, x + I, y + I, c,
-        RGB(X, XIV, XX));
-    tabula_pixelorum_pingere_chordam(s->tabula, x, y, c, color);
+    harena_scriptura_textum(s, medium ? (LATITUDO - longitudo) / II
+        : VI, y, color, textus);
 }
 
 /* cor septem pixelorum */

@@ -31,7 +31,7 @@
 #include "ambulator_gigas.h"
 #include "ambulator_praeda.h"
 #include "ambulator_visor.h"
-#include "artes_praemium.h"
+#include "experientia.h"
 #include "aura.h"
 #include "cadentia.h"
 #include "grex.h"
@@ -85,7 +85,7 @@ nomen structura {
        AmbulatorVisorMores visor;         /* telum sub caelo */
            AciesVisusMores acies;         /* quoque quadro lecti */
               PicturaMores pictura;        /* pictura simplex */
-                ArtesMores artes;         /* item, etiam in antris */
+          ExperientiaMores artes;         /* item, etiam in antris */
     /* hypogea: 'pugna', 'gigantis' et 'artes' supra eadem sunt */
                HarenaMores visus;
              HypogeumMores incolarum;

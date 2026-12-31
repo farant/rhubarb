@@ -88,7 +88,6 @@
 #include "constitutio_acta.h"
 #include "ambulator_defectus.h"
 #include "artes.h"
-#include "artes_praemium.h"
 #include "constitutio_tabella.h"
 #include "delineare_mandata.h"
 #include "filum.h"
@@ -141,6 +140,7 @@ externus constans ProvenientiaRelatio provenientia_harena;
 #define ARTIUM_VIA            "build/harena/artes.txt"
 #define ARCUS_VIA             "build/harena/arcus.txt"
 #define ICTUS_VIA             "build/harena/ictus.txt"
+#define EXPERIENTIAE_VIA      "build/harena/experientia.txt"
 #define DEFECTUUM_VIA         "build/harena/defectus.acta"
 #define PERSONAE_QUADRA       CL
 #define GRADUS_PER_SECUNDAM   LX
@@ -304,8 +304,8 @@ HarenaInsidiarumPictura* insidiarum_pictura;
                   Artes  artes;
             HarenaArtes  liber;
             HarenaArbor  arbor;
-             ArtesMores  artium;
-          ArtesPraemium  praemium;
+       ExperientiaMores  artium;
+       ExperientiaVisus  experientia;
                     b32  artes_manent;  /* in lima servantur */
                     b32  artes_omnes;   /* puncta omnia: -artes, acta */
       HarenaIactusMores  iactuum;
@@ -681,7 +681,7 @@ _tabulam_parare (
     cursus->faucium         = harena_fauces_mores_ordinarii();
     vehiculi_mores_ordinarii(&cursus->vehiculorum);
     cursus->elementorum   = harena_elementa_mores_ordinarii();
-    cursus->artium        = artes_mores_ordinarii();
+    cursus->artium        = experientia_mores_ordinarii();
     cursus->glandes       = o->glandes;
     cursus->asseclae      = o->asseclae;
     cursus->usus_faucium  = o->fauces;
@@ -691,7 +691,7 @@ _tabulam_parare (
         /* prima: ordine declarationis in tabella stant */
         || !pictura_constitutio_instituere(cursus->tabula,
             &cursus->picturae, &causa)
-        || !artes_mores_instituere(cursus->tabula, &cursus->artium,
+        || !experientia_mores_instituere(cursus->tabula, &cursus->artium,
             &causa)
         || !harena_iactus_mores_instituere(cursus->tabula,
             &cursus->iactuum, &causa)
@@ -806,6 +806,7 @@ _artes_servare (
     character linea[ARTES_LINEA_MAXIMA];
     character arcus[ARTES_LINEA_MAXIMA];
     character ictus[ARTES_LINEA_MAXIMA];
+    character experientia[XXXII];
 
     si (!cursus->artes_manent)
     {
@@ -814,9 +815,12 @@ _artes_servare (
     artes_scribere(&cursus->artes, linea);
     artes_arcum_scribere(&cursus->artes, arcus);
     artes_ictus_scribere(&cursus->artes, ictus);
+    sprintf(experientia, "%d", (integer)cursus->artes.experientia);
     si (   !_plagulam_substituere(ARTIUM_VIA, linea, cursus->piscina)
         || !_plagulam_substituere(ARCUS_VIA, arcus, cursus->piscina)
-        || !_plagulam_substituere(ICTUS_VIA, ictus, cursus->piscina))
+        || !_plagulam_substituere(ICTUS_VIA, ictus, cursus->piscina)
+        || !_plagulam_substituere(EXPERIENTIAE_VIA, experientia,
+            cursus->piscina))
     {
         fprintf(stderr, "harena: cannot write %s\n", ARTIUM_VIA);
         cursus->artes_manent = FALSUM;
@@ -889,6 +893,14 @@ _artes_aperire (
                 " are not saved in this run\n", ICTUS_VIA);
             cursus->artes_manent = FALSUM;
         }
+    }
+    si (cursus->artes_manent && filum_existit(EXPERIENTIAE_VIA))
+    {
+        integer numerus = atoi(chorda_ut_cstr(filum_legere_totum(
+            EXPERIENTIAE_VIA, cursus->piscina), cursus->piscina));
+
+        cursus->artes.experientia = numerus > ZEPHYRUM ? (s32)numerus
+            : ZEPHYRUM;
     }
     si (artes_conciliare(&cursus->artes))
     {
@@ -1904,8 +1916,8 @@ _statum_scribere (
     si (cursus->in_hypogeo)
     {
         harena_arbor_nuntiare(&cursus->liber, s);
-        harena_arbor_praemium_nuntiare(&cursus->praemium,
-            "Press the right stick, or T, to use it", s);
+        harena_arbor_experientiam_pingere(&cursus->experientia,
+            &cursus->artes, "Press the right stick, or T, to use it", s);
     }
     si (a->series > I && !cursus->tabella_patet)
     {
@@ -2823,10 +2835,9 @@ _gradum_agere (
                 &cursus->descensus.iactus.missilia,
                 &cursus->descensus.elementa.leges);
         }
-        artes_praemium_promovere(&cursus->praemium, PUGNA_DT);
-        si (   harena_arbor_victos_curare(&cursus->praemium,
+        si (   harena_arbor_victos_curare(&cursus->experientia,
                 &cursus->artes, &cursus->artium,
-                &cursus->descensus.merces)
+                &cursus->descensus.merces, PUGNA_DT)
             || cursus->artes.inventa != inventa)
         {
             _artes_servare(cursus);
@@ -3000,8 +3011,8 @@ _arborem_aperire (
         ? &cursus->fenestra.secunda : &cursus->fenestra.ligamina,
         &cursus->artes,
         lusor);
-    cursus->praemium.restat  = 0.0f;
-    cursus->pausa            = FALSUM;
+    cursus->experientia.nuntius  = 0.0f;
+    cursus->pausa                = FALSUM;
 }
 
 /* tabella artium: claves lusoris qui eam aperuit */

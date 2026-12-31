@@ -18,7 +18,7 @@
 
 #include "latina.h"
 #include "artes.h"
-#include "artes_praemium.h"
+#include "experientia.h"
 #include "artes_tabella.h"
 #include "harena_merces.h"
 #include "harena_artes.h"
@@ -87,21 +87,23 @@ harena_arbor_nuntiare (
     constans HarenaArtes* liber,
          HarenaScriptura* s);
 
-/* quos lusores hoc gradu vicerunt (@merces.victi): puncta pro eis
- * dantur et victi numerantur. VERUM: @artes servandae sunt */
+/* lucrum hoc gradu collectum (@merces.victi) dare et lineam promovere.
+ * VERUM: @artes servandae sunt (gradus crevit aut linea finita est) */
 b32
 harena_arbor_victos_curare (
-          ArtesPraemium* p,
-                  Artes* artes,
-    constans ArtesMores* mores,
-           HarenaMerces* merces);
+             ExperientiaVisus* visus,
+                        Artes* artes,
+    constans ExperientiaMores* mores,
+                 HarenaMerces* merces,
+                          f32  dt);
 
-/* puncta modo data, dum nova sunt; @monitum: quomodo tabella
- * aperiatur */
+/* linea experientiae cum gradu, dum movetur; gradu novo nuntius quoque.
+ * @monitum: quomodo tabella aperiatur */
 vacuum
-harena_arbor_praemium_nuntiare (
-    constans ArtesPraemium* p,
-        constans character* monitum,
-           HarenaScriptura* s);
+harena_arbor_experientiam_pingere (
+    constans ExperientiaVisus* visus,
+               constans Artes* artes,
+           constans character* monitum,
+              HarenaScriptura* s);
 
 #endif /* HARENA_ARBOR_H */

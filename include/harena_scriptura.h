@@ -57,6 +57,15 @@ harena_scriptura_linea (
                     i32  color,
      constans character* textus);
 
+/* textus cum umbra ubicumque */
+vacuum
+harena_scriptura_textum (
+        HarenaScriptura* s,
+                    i32  x,
+                    i32  y,
+                    i32  color,
+     constans character* textus);
+
 /* corda lusoris; @plena: quot plenus habeat */
 vacuum
 harena_scriptura_vita (

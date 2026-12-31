@@ -39,8 +39,8 @@ ambulator_artes_aperire (
     }
     gradus_aequi_initiare(&a->aequi, GRADUS_PER_SECUNDAM,
         GRADUS_PER_QUADRUM);
-    a->mutatae          = FALSUM;
-    a->praemium.restat  = 0.0f;
+    a->mutatae              = FALSUM;
+    a->experientia.nuntius  = 0.0f;
     /* quae iam tenentur ictus non sunt */
     harena_arborem_aperire(&a->arbor, &a->ligamina, ZEPHYRUM);
 }
@@ -82,6 +82,17 @@ ambulator_artes_agere (
     redde a->mutatae && !a->arbor.patet;
 }
 
+b32
+ambulator_artes_victos_curare (
+               AmbulatorArtes* a,
+                        Artes* artes,
+    constans ExperientiaMores* mores,
+                          f32  dt)
+{
+    redde experientia_curare(&a->experientia, artes, mores, a->victi,
+        dt);
+}
+
 vacuum
 ambulator_artes_pingere (
     AmbulatorArtes* a,
@@ -92,7 +103,7 @@ ambulator_artes_pingere (
      PiscinaNotatio nota;
 
     si (   !a->scriptura || (!a->arbor.patet
-        && a->praemium.restat <= 0.0f))
+        && a->experientia.restat <= 0.0f))
     {
         redde;
     }
@@ -107,7 +118,7 @@ ambulator_artes_pingere (
     }
     alioquin
     {
-        harena_arbor_praemium_nuntiare(&a->praemium,
+        harena_arbor_experientiam_pingere(&a->experientia, artes,
             "Press the right stick, or U, to use it", &s);
     }
     (vacuum)pictrix_tabulam_pingere(pictrix, a->scriptura, VERUM);

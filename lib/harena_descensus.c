@@ -725,8 +725,8 @@ _hypogeum_agere (
     redde HARENA_DESCENSUS_LOCUS_NOVUS;
 }
 
-HarenaDescensusEventus
-harena_descensus_gradi (
+interior HarenaDescensusEventus
+_locum_agere (
                   HarenaDescensus* d,
                             Pugna* pugna,
     constans HarenaDescensusMores* mores,
@@ -766,6 +766,28 @@ harena_descensus_gradi (
     redde d->in_saltu
         ? _saltum_agere(d, pugna, mores, voluntates, dimidium, petitur)
         : _hypogeum_agere(d, pugna, mores, voluntates, petitur);
+}
+
+HarenaDescensusEventus
+harena_descensus_gradi (
+                  HarenaDescensus* d,
+                            Pugna* pugna,
+    constans HarenaDescensusMores* mores,
+           constans PugnaVoluntas* voluntates,
+                              f32  dimidium)
+{
+                      b32 docet = d->in_bello
+                          || !harena_descensus_extra_hypogeum(d);
+   HarenaDescensusEventus eventus = _locum_agere(d, pugna, mores,
+       voluntates, dimidium);
+
+    /* post damna omnia. In circo et saltu limaces redeunt: nihil
+     * docent */
+    si (docet && eventus == HARENA_DESCENSUS_PERGIT)
+    {
+        experientia_victos_numerare(pugna, d->merces.victi);
+    }
+    redde eventus;
 }
 
 vacuum

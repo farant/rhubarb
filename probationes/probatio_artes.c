@@ -4,9 +4,7 @@
 #include "latina.h"
 #include "credo.h"
 #include "artes.h"
-#include "artes_praemium.h"
 #include "artes_tabella.h"
-#include "constitutio.h"
 #include "harena_artes.h"
 #include <stdio.h>
 #include <string.h>
@@ -87,47 +85,6 @@ _sectio_arbor (
     (vacuum)artes_initium_ponere(&a, (s32)ARTES_PUNCTA_SUMMA);
     CREDO_AEQUALIS_S32(artes_puncta(&a), (s32)ARTES_PUNCTA_SUMMA);
     CREDO_FALSUM(artes_punctum_addere(&a));
-}
-
-interior vacuum
-_sectio_praemium (
-    CredoContextus* c)
-{
-    ArtesPraemium  p;
-       ArtesMores  m = artes_mores_ordinarii();
-            Artes  a;
-      Constitutio* tabula = constitutio_creare(c->piscina);
- ConstitutioCausa  causa;
-        character  textus[ARTES_PRAEMII_TEXTUS];
-
-    CREDO_GRADUS("mores in tabulam veniunt");
-    CREDO_NECESSE(tabula != NIHIL);
-    CREDO_VERUM(artes_mores_instituere(tabula, &m, &causa));
-    CREDO_AEQUALIS_S32(m.initium, (s32)ARTES_PUNCTA);
-
-    CREDO_GRADUS("gigas punctum dat; nuntius id dicit et finitur");
-    memset(&p, ZEPHYRUM, magnitudo(p));
-    artes_incipere(&a);
-    CREDO_VERUM(artes_praemium_dare(&p, &a, &m, ARTES_VICTUS_GIGAS));
-    CREDO_AEQUALIS_S32(artes_puncta(&a), (s32)ARTES_PUNCTA + I);
-    artes_praemii_textus(&p, textus);
-    CREDO_AEQUALIS_I32((i32)strcmp(textus,
-        "The golem fell: 1 new skill point!"), ZEPHYRUM);
-    CREDO_VERUM(artes_praemium_dare(&p, &a, &m, ARTES_VICTUS_GIGAS));
-    artes_praemii_textus(&p, textus);
-    CREDO_AEQUALIS_I32((i32)strcmp(textus,
-        "The golem fell: 2 new skill points!"), ZEPHYRUM);
-    artes_praemium_promovere(&p, 100.0f);
-    CREDO_VERUM(p.restat == 0.0f);
-
-    CREDO_GRADUS("numerus morum valet; ultra arborem nihil datur");
-    m.victi[ARTES_VICTUS_GIGAS] = III;
-    CREDO_VERUM(artes_praemium_dare(&p, &a, &m, ARTES_VICTUS_GIGAS));
-    CREDO_AEQUALIS_S32(p.puncta, III);
-    a.merita = (s32)ARTES_PUNCTA_SUMMA - (s32)ARTES_PUNCTA - I;
-    CREDO_VERUM(artes_praemium_dare(&p, &a, &m, ARTES_VICTUS_GIGAS));
-    CREDO_FALSUM(artes_praemium_dare(&p, &a, &m, ARTES_VICTUS_GIGAS));
-    CREDO_AEQUALIS_S32(artes_puncta(&a), (s32)ARTES_PUNCTA_SUMMA);
 }
 
 /* lineae artium, arcus, ictuum, ut in plagula iacent */
@@ -551,7 +508,6 @@ _sectio_liber (
 
 hic_manens constans CredoSectio SECTIONES[] = {
     { "arbor", _sectio_arbor, NIHIL, NIHIL, NIHIL, NIHIL },
-    { "praemium", _sectio_praemium, NIHIL, NIHIL, NIHIL, NIHIL },
     { "servatae", _sectio_servatae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "arcus", _sectio_arcus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "ictus", _sectio_ictus, NIHIL, NIHIL, NIHIL, NIHIL },

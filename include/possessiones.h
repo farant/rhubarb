@@ -46,8 +46,10 @@
  * tempus; VII: eruditio; VIII: lapides scripti mundi
  * (possessiones.stelae); IX: locus in insula nova
  * (possessiones.locus_insulae); X: quid in charta notum sit
- * (possessiones.charta, possessiones.charta_insulae) */
-#define POSSESSIONES_GRADUS  X
+ * (possessiones.charta, possessiones.charta_insulae); XII: experientia
+ * in gradum proximum (possessiones.experientia; gradus ipse in
+ * possessiones.artes est) */
+#define POSSESSIONES_GRADUS  XII
 
 /* ubi lusor in mundo ultimum stetit. Centesimae et gradus integri: idem
  * locus eandem lineam dat */
