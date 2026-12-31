@@ -307,7 +307,8 @@ _aedificia_iudicare (
                     / XVI;
 
                 pendet   = pendet || pes > h;
-                sepulta  = sepulta || h > a->cornix - U * II;
+                sepulta  = sepulta || h > a->cornix - (a->genus
+                    == OPPIDUM_SPECULA ? -U : U * II);
             }
         }
         e->pendentes  += pendet ? I : ZEPHYRUM;
@@ -451,6 +452,13 @@ oppidum_iudicare (
         si (o->aedificia[k].genus == OPPIDUM_PORTA)
         {
             _portam(&p, &o->aedificia[k]);
+        }
+        alioquin si (o->aedificia[k].genus == OPPIDUM_SPECULA)
+        {
+            _quadrangulum(&p, o->aedificia[k].x, o->aedificia[k].z,
+                ZEPHYRUM, o->aedificia[k].cornix,
+                o->aedificia[k].cornix,
+                FALSUM);
         }
         alioquin
         {

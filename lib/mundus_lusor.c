@@ -277,6 +277,9 @@ oculi_distantiam_curare (
  * longiorem (aliter persona per foramen in tecto spectaretur) */
 #define OCULI_PARS_CELATA 0.3f
 #define OCULI_MORA_CELATI 0.5f
+#define OCULI_VERSIO_LENTA 70.0f   /* a pariete */
+#define OCULI_MORA_PARIETUM 0.8f
+#define OCULI_PARS_PARIETUM 0.2f
 #define OCULI_VERSIO      140.0f   /* gradus per s */
 /* oculus qui tam diu ad petitum non accedit (inter turres haeret) eo
  * per sectionem transit */
@@ -301,6 +304,58 @@ oculi_distantiam_curare (
 #define VESTIGII_GRADUS    0.7f
 #define VESTIGII_PROXIMUM  2.5f    /* propius personam non itur */
 
+/* persona stat, et paries iuxta oculum partem magnam picturae implet:
+ * gyrus semel ad latus patens vertitur. Iterum post gressum tantum, ne
+ * oculus inter duos parietes vagetur. Redde: VERUM si nunc vertendum */
+interior b32
+a_pariete_vertere (
+                  MundusLusor* l,
+    constans MundusOculiSitus* situs,
+                          f32  secundae)
+{
+    StatuaOculus o;
+             f32 delta;
+
+    si (l->manus_dextrorsum != 0.0f || l->manus_sursum != 0.0f)
+    {
+        l->oculi_parietum = 0.0f;
+        redde FALSUM;
+    }
+    si (l->oculi_parietum < 0.0f || !l->oculi_locatus)
+    {
+        redde FALSUM;
+    }
+    l->oculi_parietum += secundae;
+    si (l->oculi_parietum < OCULI_MORA_PARIETUM)
+    {
+        redde FALSUM;
+    }
+    l->oculi_parietum   = -1.0f;
+    l->oculi_prospicit  = FALSUM;
+    {
+        f32 x = l->corpus.x - l->prospectus_x;
+        f32 z = l->corpus.z - l->prospectus_z;
+
+        si (x * x + z * z < l->prospectus_radius * l->prospectus_radius)
+        {
+            l->oculi_versus     = l->prospectus_gyrus;
+            l->oculi_prospicit  = VERUM;
+            redde VERUM;
+        }
+    }
+    si (   !mundus_oculum_vici_ponere(&l->mundus, ZEPHYRUM,
+               l->forma.altitudo, situs, l->oculi_locus, &o)
+        || mundus_oculi_vici_parietes(l->mundus.solum, &o)
+            < OCULI_PARS_PARIETUM)
+    {
+        redde FALSUM;
+    }
+    l->oculi_versus = mundus_oculi_vici_gyrus_patens(&l->mundus,
+        ZEPHYRUM, l->forma.altitudo, situs);
+    delta = l->oculi_versus - l->oculi_gyrus;
+    redde delta > 1.0f || delta < -1.0f;
+}
+
 /* nullus locus intra fines a tergo: gyrus ipse, manu quiescente, ad
  * viam proximam vertitur */
 interior vacuum
@@ -318,10 +373,24 @@ ad_viam_vertere (
     {
         l->oculi_vertitur   = FALSUM;
         l->oculi_angustiae  = 0.0f;
+        /* manus lusoris vincit */
+        l->oculi_parietum   = -1.0f;
         redde;
+    }
+    /* gressu incepto versio lenta desinit */
+    si (   l->oculi_vertitur && l->oculi_lente
+        && (l->manus_dextrorsum != 0.0f || l->manus_sursum != 0.0f))
+    {
+        l->oculi_vertitur = FALSUM;
+    }
+    si (!l->oculi_vertitur && a_pariete_vertere(l, situs, secundae))
+    {
+        l->oculi_vertitur  = VERUM;
+        l->oculi_lente     = VERUM;
     }
     si (!l->oculi_vertitur)
     {
+        l->oculi_lente = FALSUM;
         celatur = l->oculi_electio.valet && mundus_oculi_vici_tegitur(
             l->mundus.solum, petitus, &l->corpus, l->forma.altitudo)
             > OCULI_PARS_CELATA;
@@ -337,9 +406,18 @@ ad_viam_vertere (
         l->oculi_versus     = mundus_oculi_vici_gyrus(&l->mundus,
             ZEPHYRUM, l->forma.altitudo, situs);
     }
-    delta = l->oculi_versus - l->oculi_gyrus;
-    delta -= delta > 180.0f ? 360.0f : 0.0f;
-    delta += delta < -180.0f ? 360.0f : 0.0f;
+    gradus  = l->oculi_lente ? OCULI_VERSIO_LENTA * secundae : gradus;
+    delta   = l->oculi_versus - l->oculi_gyrus;
+    delta   -= delta > 180.0f ? 360.0f : 0.0f;
+    delta   += delta < -180.0f ? 360.0f : 0.0f;
+    si (l->oculi_prospicit && l->oculi_lente)
+    {
+        f32 restat  = delta < 0.0f ? -delta : delta;
+        f32 pars    = restat > gradus ? gradus / restat : 1.0f;
+
+        l->oculi_inclinatio += (l->prospectus_inclinatio
+            - l->oculi_inclinatio) * pars;
+    }
     si (delta > gradus || delta < -gradus)
     {
         l->oculi_gyrus += delta > 0.0f ? gradus : -gradus;

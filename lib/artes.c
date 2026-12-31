@@ -202,19 +202,27 @@ artes_sumptus (
 }
 
 s32
-artes_residua (
+artes_impensa (
     constans Artes* a,
                i32  lusor)
 {
-    s32 residua = artes_puncta(a);
+    s32 summa = ZEPHYRUM;
     i32 k;
 
     per (k = lusor % ARTES_LUSORES; k < ARTES_ARBORES; k +=
         ARTES_LUSORES)
     {
-        residua -= artes_sumptus(a->nodi[k]);
+        summa += artes_sumptus(a->nodi[k]);
     }
-    redde residua;
+    redde summa;
+}
+
+s32
+artes_residua (
+    constans Artes* a,
+               i32  lusor)
+{
+    redde artes_puncta(a) - artes_impensa(a, lusor);
 }
 
 b32

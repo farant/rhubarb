@@ -1,0 +1,20 @@
+<interrogationes unitas="harena_ordo">
+
+  <interrogatio genus="quid">
+    <quaestio! (>which kind of level comes on which dungeon floor?
+    <responsum symbolum="harena_ordo_locus" via="lib/harena_ordo.c">Floor 1 and every third floor (boss) are ordinary
+      ones, minecarts are on 5, 11, 17 and so on. Every other floor is
+      drawn with the seed from the kinds that this depth and this player
+      allow, never the same family twice in a row; a kind not seen for
+      long becomes more likely.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I add a new kind of dungeon level?
+    <responsum symbolum="harena_ordo_locus" via="lib/harena_ordo.c">Add a value to HarenaDescensusLocus, a line to
+      TABULA in lib/harena_ordo.c (family, first floor, which kind must
+      come before it) and, in _mores_ordinis of lib/harena_descensus.c,
+      about how many floors lie between two of them. Start the level in
+      _pro_hypogeo_incipere there.</responsum>
+  </interrogatio>
+</interrogationes>

@@ -14,6 +14,11 @@
  * MUNDI: mensa, camera, aula suum quaeque mundum corporum habent;
  * mensae res quater maiores computantur (harena_vorago_campus.h).
  *
+ * LUDUS (HARENA_CAMERA_LUDI): in mensa castellum ligneum stat, quo
+ * bestiae duae ludunt (harena_ludicrum.h). Foramen in atrio nascitur et
+ * intra muros manet donec atrium vacuum est; tum muri patent, oculus
+ * recedit. Interea bestiae sedent et tacent.
+ *
  * CREATURAE pugnae ipsius sunt: vagantur, foramen fugiunt; cum solum
  * eis deest, corpora fiunt et cadunt. Neminem oppugnant.
  *
@@ -40,6 +45,7 @@
 
 #define HARENA_VORAGO_TRANSITUS_GRADUS  108u
 #define HARENA_VORAGO_FINIS_GRADUS      80u
+#define HARENA_VORAGO_APERTIO_GRADUS    170u    /* ex atrio */
 
 nomen enumeratio {
     HARENA_VORAGO_MENSA = ZEPHYRUM,
@@ -69,6 +75,10 @@ nomen structura {
       HarenaVoragoAula  aula;
      HarenaVoragoVoces  voces;           /* quid creaturae dicant */
        SermonesMemoria  memoria;         /* sola omnia superat */
+                   b32  ludicra;         /* vocans ante initium ponit:
+                                          * in castello ligneo */
+                   b32  in_atrio;        /* foramen intra muros manet */
+                   i32  apertio;         /* gradus ex atrio aperto */
     HarenaVoragoPhasis  phasis;
                    i32  gradus;          /* in phasi */
                    i32  ieiunium;        /* gradus ex re devorata */
@@ -87,10 +97,12 @@ harena_vorago_solum_est (
     s32 per_sola,
     s32 profunditas);
 
-/* convivium et officina alternant: IV, XVI ... et X, XXII */
+/* convivium et officina alternant, sena sola quaeque: II, IV, XIII ..
+ * et VII, VIII, X ..; @ludicra: ludus, ubicumque est */
 HarenaCameraGenus
 harena_vorago_camerae_genus (
-    s32 profunditas);
+    s32 profunditas,
+    b32 ludicra);
 
 /* solum novum; athletae vitam et res servant. Prior status huius
  * structurae dimittitur (nullata primum esse debet). FALSUM: memoria

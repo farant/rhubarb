@@ -17,6 +17,8 @@
 #include "latina.h"
 #include "oppidum.h"
 #include "oppidum_materia.h"
+#include "oppidum_ripa.h"
+#include "oppidum_substructio.h"
 #include "piscina.h"
 #include "statua.h"
 
@@ -73,5 +75,46 @@ Statua*
 oppidum_solum_statua (
              Piscina* piscina,
     constans Oppidum* o);
+
+/*
+ * oppidum_rupis_statuas_struere - murus sustinens et scalae ad ripam,
+ * statua una in axibus oppidi, texturis moenium et scalarum. Extra
+ * numerum OPPIDUM_PARTES_MAXIMAE
+ *
+ * Redde: FALSUM si argumentum NIHIL, nec murus nec scalae sunt, aut
+ *        memoria deficit
+ */
+b32
+oppidum_rupis_statuas_struere (
+                      Piscina* piscina,
+             constans Oppidum* o,
+  constans OppidumSubstructio* murus,
+         constans OppidumRipa* ripa,
+      constans OppidumMateria* materia,
+       constans TexturaGenita* rupes,
+                  OppidumPars* pars);
+
+/* color medius fontis texturae @fons (ordo materiarum primarum), quo
+ * oppidum longinquum tingitur, partes ex I. FALSUM extra fines */
+b32
+oppidum_statua_fons_medius (
+    s32  fons,
+    f32* color);
+
+/*
+ * oppidum_longinquam_struere - oppidum e LONGINQUO: corpora domuum,
+ * tecta, moenia et murus sustinens in statua una, coloribus mediis
+ * texturarum, sine texturis. Pingitur dum partes verae absunt; non
+ * calcatur
+ *
+ * @murus: aut NIHIL
+ *
+ * Redde: NIHIL si argumentum NIHIL aut memoria deficit
+ */
+Statua*
+oppidum_longinquam_struere (
+                      Piscina* piscina,
+             constans Oppidum* o,
+  constans OppidumSubstructio* murus);
 
 #endif /* OPPIDUM_STATUA_H */

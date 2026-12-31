@@ -13,6 +13,7 @@
 #define SOLI_VARII        VIII
 #define FOCUS             0.35f
 #define FOCUS_SURGENTIS   0.48f         /* dum surgit rugitve */
+#define VAGI_PROPE        15.0f         /* ultra: solum non quatit */
 
 structura HarenaGigasPictura {
                Piscina* piscina;
@@ -22,6 +23,8 @@ structura HarenaGigasPictura {
           GigasPictura* truces[GIGANTES_MAXIMI];
                    b32  sine_conclavi;
                    i32  passus;
+                   i32  vagi[GIGANTES_MAXIMI];  /* id creaturae quae
+                                                 * per locum pingitur */
 };
 
 
@@ -341,6 +344,7 @@ _omnes_dimittere (
     per (k = ZEPHYRUM; k < GIGANTES_MAXIMI; k++)
     {
         gigas_picturam_dimittere(p->truces[k]);
+        p->vagi[k] = ZEPHYRUM;
     }
 }
 
@@ -477,6 +481,67 @@ harena_gigas_picturam_gradui (
     }
     p->passus = pugna->passus;
     _focum_ponere(pictura, g, numerus, pugna);
+}
+
+vacuum
+harena_gigas_picturam_vagorum_gradui (
+                HarenaGigasPictura*  p,
+                     HarenaPictura*  pictura,
+                    constans Gigas*  g,
+                               i32   numerus,
+                    constans Pugna*  pugna,
+    constans GigasMores* constans*   mores,
+              constans HarenaMores*  visus)
+{
+    b32 lapideus = FALSUM;
+    i32 j;
+    i32 k;
+
+    numerus = numerus > GIGANTES_MAXIMI ? GIGANTES_MAXIMI : numerus;
+    /* loci vacati primum: lapideus novus figuram prioris capit */
+    per (j = ZEPHYRUM; j < numerus; j++)
+    {
+        lapideus = lapideus || (g[j].adest
+            && g[j].genus == GIGAS_LAPIDEUS);
+        si (!g[j].adest || g[j].genus != GIGAS_TRUX)
+        {
+            gigas_picturam_dimittere(p->truces[j]);
+        }
+    }
+    si (!lapideus)
+    {
+        gigas_picturam_dimittere(p->gigas);
+    }
+    per (j = ZEPHYRUM; j < numerus; j++)
+    {
+        GigasPictura* gp = _pictura_singuli(p, &g[j], j);
+                 i32  id = pugna->creaturae[g[j].index].id;
+                 f32  x  = pugna->creaturae[g[j].index].x
+                     - pugna->athletae[ZEPHYRUM].x;
+                 f32  z  = pugna->creaturae[g[j].index].z
+                     - pugna->athletae[ZEPHYRUM].z;
+
+        si (!g[j].adest)
+        {
+            p->vagi[j] = ZEPHYRUM;
+            perge;
+        }
+        si (p->vagi[j] != id)
+        {
+            gigas_picturam_incipere(gp, &g[j], pugna);
+            p->vagi[j] = id;
+        }
+        gigas_picturam_gradui(gp, &g[j], pugna, mores[j]);
+        gigas_picturae_monitus_ponere(gp, visus->candor,
+            visus->admonitio);
+        per (k = ZEPHYRUM; k < g[j].eventuum
+            && x * x + z * z < VAGI_PROPE * VAGI_PROPE; k++)
+        {
+            _eventum_ornare(pictura, mores[j], &g[j].eventus[k]);
+        }
+    }
+    p->passus = pugna->passus;
+    harena_picturae_focum_ponere(pictura, 0.0f, 0.0f, 0.0f);
 }
 
 vacuum

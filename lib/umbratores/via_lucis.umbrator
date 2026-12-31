@@ -185,6 +185,22 @@ f4 via_lucis (Vertex v, f32 plena, f32 lumina)
     f2  tabulae = sectus.xy / sectus.w;
     f2  pixeli = locus_pixeli(tabulae);
 
+    /* COLOR E LONGINQUO LENIS (materia non proiecta) */
+    si (propria.tabulae.w > 0.0 && propria.tabulae.z <= 0.0)
+    {
+        albedo = misce(albedo, in_lucem(lege_derivatis(imago, lenis,
+            v.uv, f4(d1, d2)).rgb) * propria.color.rgb, procul(d1, d2));
+    }
+    /* RES PARVA prope oculum abest (item) */
+    si (signa > 127.5)
+    {
+        si (   plena > 0.5 && lumina > 0.5
+            && parvo_excisum(v.oculi, pixeli) > 0.5)
+        {
+            excide;
+        }
+        signa = signa - 128.0;
+    }
     /* RES CEDENS: inter oculum et personam abest. Apertus partem non
      * habet: statua_pictrix.c rem cedentem tum lucido dat */
     si (signa > 63.5)

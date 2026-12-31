@@ -1,7 +1,7 @@
 <interrogationes unitas="ambulator_scansio">
 
-  <interrogatio genus="quando">
-    <quaestio! (>when does the player grab a wall in the walker?
+  <interrogatio genus="quomodo">
+    <quaestio! (>how does the player grab a wall in the walker?
     <responsum symbolum="ambulator_scansionem_curare">Only in the air and no longer
       rising, while the jump button is still held, the stick points at the
       wall, and a hold is above the shoulders. Walking, running, walking

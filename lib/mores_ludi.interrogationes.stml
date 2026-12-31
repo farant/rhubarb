@@ -1,0 +1,17 @@
+<interrogationes unitas="mores_ludi">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I add a setting the player can change in the menu?
+    <responsum symbolum="mores_ludi_aperire mores_ludi_lineas_addere" via="probationes/probatio_mores_ludi.c">Add
+      one ConstitutioMos line to the game's table: name, kind,
+      offsetof, smallest, largest, step, label. The menu line, the
+      limits and remembering it all follow from that line.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why are my changed settings not remembered in a test?
+    <responsum symbolum="mores_ludi_aperire">An empty path means settings live
+      for this run only. Games pass one unless a person is
+      playing.</responsum>
+  </interrogatio>
+</interrogationes>

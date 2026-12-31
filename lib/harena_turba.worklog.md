@@ -1,0 +1,39 @@
+# harena_turba
+
+## 2026-12-31 - swarm floor, first playable
+
+Fran: "an interesting kind of level that would maybe start showing up as
+your build gets stronger too would be kind of 'vampire survivor' type
+levels". Modelled on `harena_bellum`: own floor kind, same camera, all the
+player's powers.
+
+Decisions
+- Creatures are real `Pugna` creatures (limit raised 64 to 256), so every
+  skill already works on them. Weak ones never split (scale under 0.9); the
+  tough one (scale 1.9) does.
+- `_terra_movere` skips `collisio_movere` when no rock is near: the field
+  is flat, so walls and ground are plain clamps.
+- A choice freezes the world inside the step: no `pugna_gradi`, and
+  `harena_descensus` clears every event list, or the picture and the sound
+  would replay the last step's events sixty times a second.
+- Chosen skills live in `turba.aucta.modi` and are OR-ed into the modes at
+  the top of `harena_descensus_gradi`. Saved skills are never touched.
+- Creatures left more than 21 units behind come back on the spawn ring with
+  a NEW id, otherwise the picture drags them across the field.
+- Every floor from 2 on already belongs to some kind (side-scroller, hole,
+  war, giant), so the swarm floor has to replace one: it goes first in
+  `harena_descensus_locus`. Floor 8, then every ninth, so side-scroller,
+  cart and race are replaced in turn. Needs `harena.turba.puncta` skill
+  points in use.
+
+## 2026-12-31 - no floors of its own yet; first robot runs
+
+- `harena.turba.per` is 0: one floor plan for all the new level kinds is being
+  made elsewhere (Fran fixed the minecart to 5, 11 and 17, and "8, then every
+  ninth" hit 17). The rule and its condition (ten skill points in use) stay.
+- A strong build emptied the field, so missing monsters now come faster the
+  more of them are missing (`EMISSIO_DESUNT`).
+- In a choice each button counts by itself: one held since before the choice
+  is silent but does not block the others. The robot, holding throw, used to
+  hang there for ever.
+- Cost: rules 0.07 ms per step with 192 monsters on the mini.

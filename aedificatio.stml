@@ -337,6 +337,21 @@
     <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
     <exitus via="bin/mundi_vestigia" provenientia="relatio"/>
   </actio>
+  <!-- servata_conferre (tools/servata_conferre.c): duo servata
+       ambulatoris conferre -->
+  <actio titulus="servata_conferre" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/servata_conferre_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/servata_conferre"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/servata_conferre/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/servata_conferre_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/servata_conferre" provenientia="relatio"/>
+  </actio>
   <!-- genitor (include/genitor.h): res genitas (betula) pingere et
        enumerare -->
   <actio titulus="genitor" genus="institutio">
@@ -497,6 +512,22 @@
     <ingressus genus="fasciculus" via="tools/scansio_iudicare_struere.sh"/>
     <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
     <exitus via="bin/scansio_iudicare" provenientia="relatio"/>
+  </actio>
+
+  <!-- tiro: ludus exemplaris, ex quo ludi novi transcribuntur
+       (tools/ludum_novum.sh) -->
+  <actio titulus="tiro" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/tiro_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/tiro"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/tiro/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/tiro_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/tiro" provenientia="relatio"/>
   </actio>
   <!-- mercator_loquens: mercator Iaponice loquitur, verba inventa
        glossam habent (loquela, dictum) -->

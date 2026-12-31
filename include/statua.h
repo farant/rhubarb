@@ -128,6 +128,12 @@ nomen structura {
      * utrimque repetuntur; coordinatae texturae reticuli
      * neglegantur. Pictor punctatus (statua_pictura) id neglegit */
     f32 proiecta;
+    /* COLOR E LONGINQUO LENIS: textura coloris materiae non proiectae
+     * prope pixelum proximum dat (ut semper), sed ubi texellum
+     * pixelo minus fit leniter et cum gradibus legitur, ne puncta
+     * parva (pori lapidum) vacillent dum oculus movetur. In via
+     * lucis et simplici; pictor punctatus id neglegit */
+    b32 procul_lenis;
     /* MIXTIO MENSURARUM materiae proiectae: ZEPHYRUM = nulla.
      * Aliter ratio (maior uno) lectionis alterius, maioris, eiusdem
      * texturae coloris; strepitu lento in statua cum prima miscetur
@@ -191,6 +197,10 @@ nomen structura {
      * (StatuaPictrixLux.velum: persona) non pinguntur; umbram totam
      * servat. Sine velo pictura eadem. In via lucis sola */
     b32 cedens;
+    /* RES PARVA (lucerna, signum, velum tabernae): ubi oculo propior est
+     * quam scaena iubet (StatuaPictrixLux.parvis_cedendum), evanescit; umbram
+     * servat. Sine iussu pictura eadem */
+    b32 parva;
     /* AQUA FLUENS (rivus, lapsus): umbram non iacit; ubi scaena
      * taenias fluminum habet (StatuaPictrixLux.fluminum_*), in via
      * lucis non pingitur: vocans eam ut flumen dat
