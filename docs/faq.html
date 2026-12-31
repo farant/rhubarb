@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2563 questions in 709 units · quomodo 1448 · cur 344 · quid 354 · possumne 411 · quando 2 · quare 4</p>
+<p class="nota">2565 questions in 710 units · quomodo 1449 · cur 345 · quid 354 · possumne 411 · quando 2 · quare 4</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -293,6 +293,7 @@
 <li><a href="#harmonia">harmonia</a> <span class="nota">3</span></li>
 <li><a href="#herbarium">herbarium</a> <span class="nota">3</span></li>
 <li><a href="#heros">heros</a> <span class="nota">2</span></li>
+<li><a href="#heros_cunicula">heros_cunicula</a> <span class="nota">2</span></li>
 <li><a href="#heros_formae">heros_formae</a> <span class="nota">1</span></li>
 <li><a href="#heros_fungus">heros_fungus</a> <span class="nota">1</span></li>
 <li><a href="#heros_motus">heros_motus</a> <span class="nota">2</span></li>
@@ -4006,6 +4007,15 @@
 <div class="responsum">Pose the figure with statua_positura, then call heros_partes_celare on the same matrices with HEROS_PARS_SARCINA, HEROS_PARS_BACULUM or HEROS_PARS_PILLEUS. The head has complete fur under the cap.<br><span class="nota">symbolum <code>heros_partes_celare</code></span></div></li>
 <li id="heros-2"><span class="status">quomodo</span>which joint is which, and how long are the limbs?
 <div class="responsum">HeroisArticulus lists the joints; the first ones have the numbers of the villagers' joints. heros_mensurae gives hip, knee, ankle, shoulder, elbow and wrist of the standing figure.<br><span class="nota">symbolum <code>HeroisArticulus</code> <code>heros_mensurae</code> <code>heros_articuli_titulus</code></span></div></li>
+</ol>
+
+<h2 id="heros_cunicula">heros_cunicula</h2>
+<p class="nota"><a href="../include/heros_cunicula.h"><code>include/heros_cunicula.h</code></a> · <a href="../lib/heros_cunicula.interrogationes.stml"><code>lib/heros_cunicula.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="heros_cunicula-1"><span class="status">quomodo</span>how do I build the rabbit seamstress?
+<div class="responsum">Call heros_cunicula with an arena, then heros_motus_vestiti_addere on the result with HEROIS_CUNICULAE_VESTIS, so that the hands clear the skirt. The headband comes off with heros_partes_celare.<br><span class="nota">symbolum <code>heros_cunicula</code> <code>heros_motus_vestiti_addere</code></span></div></li>
+<li id="heros_cunicula-2"><span class="status">cur</span>why is the rabbit's skirt made of four separate panels?
+<div class="responsum">So that the cloth code can sew them into one net: stola_ant, lacinia_sin, stola_post and lacinia_dex each cover a quarter and share the points at the seams. Rings are even and the first and last are full width.<br><span class="nota">symbolum <code>heros_cunicula</code></span></div></li>
 </ol>
 
 <h2 id="heros_formae">heros_formae</h2>

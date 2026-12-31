@@ -2826,4 +2826,12 @@
   <vocabulum lemma="aq" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: differentia punctorum a et q; pannus.c 2026-12-31"/>
   <vocabulum lemma="wa" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: pondus puncti a; pannus.c 2026-12-31"/>
   <vocabulum lemma="wb" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: pondus puncti b; pannus.c 2026-12-31"/>
+  <vocabulum lemma="cunicula" lingua="latina" classis="substantivum" nota="cuniculus femina (Latinum recentius); heros_cunicula.h 2026-12-31">
+    <forma textus="cunicula"/>
+    <forma textus="cuniculae"/>
+    <forma textus="cuniculam"/>
+  </vocabulum>
+  <vocabulum lemma="maeander" lingua="latina" classis="substantivum" nota="ornamentum flexuosum (Verg. Aen. V); heros_cunicula.c 2026-12-31">
+    <forma textus="maeander"/>
+  </vocabulum>
 </glossarium>
