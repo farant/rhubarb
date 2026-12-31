@@ -91,7 +91,7 @@
     <familia titulus="collisio" moduli="collisio"
              descriptio="capsae mobiles inter capsas: geometria sola"/>
     <familia titulus="opera" moduli="opifices commentarius commentarius_graphum commentarius_lectio commentarius_onus commentarius_pagina stamen auscultator captura passus_fixus
-                     horologium_ludi acta_ludi rogationes"/>
+                     horologium_ludi acta_ludi rogationes insomnia"/>
     <familia titulus="res" descriptio="ubi plagulae extra git sint, et index earum"
              moduli="bibliotheca_rerum bibliotheca_rerum_index"/>
   </stratum>

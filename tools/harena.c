@@ -3204,6 +3204,8 @@ _ansa_vera (
             }
         }
         harena_sonum_curare(&cursus->sonus, ms);
+        (vacuum)proscaenium_vigilare(&cursus->fenestra.pro, "Harena",
+            !stat, (s64)fenestra_tempus_ms());
         _pingere(cursus, stat ? 1.0f : gradus_aequi_pars(&aequi));
         rogationes_curare(&cursus->rogationes);
         cursus->quadra++;

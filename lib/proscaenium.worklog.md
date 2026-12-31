@@ -40,3 +40,23 @@ their loop, save, close everything, and only then call
   `PROSCAENIUM_AMISSIO=N` (pretended loss after N frames).
 - Volume saves were already one transaction. The arena's three text
   files were not: they are now written beside and renamed.
+
+## 2026-12-31 - macOS slowed hidden runs down: `proscaenium_vigilare`
+
+- A hidden walker in the town on the MacBook ran at 62 to 64 frames a second
+  for 25 s and then at 4 to 10 until the end (both of two runs of 60 s). With an
+  `NSProcessInfo` activity held it stayed at 62 to 63 (both of two runs).
+  Without the town four runs stayed at 62 to 63 either way; why only the town
+  was slowed is not known. The mini never showed it.
+- So every hidden run now holds the activity from opening the window to
+  closing it (INSOMNIA_LUDUS). `PROSCAENIUM_SOPOR=1` in the environment turns
+  that off, to compare with older measurements.
+- Visible window: held with the display kept on, but only while somebody
+  plays. Paused or minimized: let go at once. Behind other windows: after 60 s.
+  Apple's pages do not say whether gamepad input counts as use of the
+  computer, so the display is asked for explicitly.
+- Known limit: a visible game left alone without a pause keeps the display on.
+- Checked on the mini: with the display kept on, `pmset -g assertions` lists
+  the process twice (system and display sleep), and nothing one second after
+  `kill -9`. The hidden-run level is not listed there: it stops App Nap, not
+  sleep. The proof for it is the MacBook's frame count.
