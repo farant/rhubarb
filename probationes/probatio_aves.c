@@ -602,8 +602,8 @@ _sectio_gramen (
             si (   b->vivit && b->genus == AVIS_LARUS
                 && b->sedes == AVIS_IN_HUMO)
             {
-                nudi  += b->x <= LITUS_AB + 2.0f;
-                tecti += b->x > LITUS_AB + 2.0f;
+                nudi   += b->x <= LITUS_AB + 2.0f;
+                tecti  += b->x > LITUS_AB + 2.0f;
             }
         }
     }

@@ -308,9 +308,11 @@ _ad_aquam_descendere (
     per (k = ZEPHYRUM; k < DESCENSUS_GRADUS && tegimen > GRAMEN_LEVE;
         k++)
     {
-        f32 d_x  = _altitudo(l, x + 1.0f, z) - _altitudo(l, x - 1.0f, z);
-        f32 d_z  = _altitudo(l, x, z + 1.0f) - _altitudo(l, x, z - 1.0f);
-        f32 r    = (f32)sqrt((f64)(d_x * d_x + d_z * d_z));
+        f32 d_x = _altitudo(l, x + 1.0f, z) - _altitudo(l, x - 1.0f,
+            z);
+        f32 d_z = _altitudo(l, x, z + 1.0f) - _altitudo(l, x, z
+            - 1.0f);
+        f32 r = (f32)sqrt((f64)(d_x * d_x + d_z * d_z));
         f32 hic_gramen;
 
         si (r < 0.001f)
