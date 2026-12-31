@@ -629,8 +629,9 @@ _arborem (
     {
         _capsam(p, t, artes, k);
     }
-    sprintf(textus, "%d of %d points left, shared by all trees",
-        artes_residua(artes, t->lusor), artes_puncta(artes));
+    sprintf(textus, "Level %d: %d of %d points left for all trees",
+        artes->merita + I, artes_residua(artes, t->lusor),
+        artes_puncta(artes));
     _medium(p, LATITUDO / II, XLIX - XXXVI + VI, AURUM, textus);
     /* "Split: three acorns at once": titulus et quid faciat */
     sprintf(descriptio, "%.90s", t->pagina == ARTES_PAGINA_ICTUS
@@ -651,7 +652,7 @@ _arborem (
             quid = "Jump: give it back";
             frange;
         casus ARTES_PAUPER:
-            quid = "Too few points: beat a boss, or give one back";
+            quid = "Too few points: level up, or give one back";
             frange;
         casus ARTES_CLAUSA:
             quid = "Take the one below it first";

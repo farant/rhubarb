@@ -118,6 +118,8 @@ _artes (
 
     _numerus(c, "artes.initium", (s64)a->initium, (s64)b->initium);
     _numerus(c, "artes.merita", (s64)a->merita, (s64)b->merita);
+    _numerus(c, "artes.experientia", (s64)a->experientia,
+        (s64)b->experientia);
     _numerus(c, "artes.inventa", (s64)a->inventa, (s64)b->inventa);
     _numerus(c, "artes.redditae", (s64)a->redditae, (s64)b->redditae);
     per (k = ZEPHYRUM; k < (i32)ARTES_ARBORES; k++)
