@@ -2,8 +2,7 @@
 
 statio town stands
 exspecta scaena = terra 60
-exspecta quadra_quieta > 30 120
-0 0 0 0 0 2
+0 0 0 0 0 4
 imago 30_oppidum
 
 statio into a house

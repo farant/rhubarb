@@ -7,9 +7,9 @@ exspecta scaena = electio 90
 imago 20_index
 preme A
 exspecta scaena = terra 90
-exspecta quadra_quieta > 30 90
-0 0 0 0 0 1
+
+0 0 0 0 0 4
 imago 21_reditus
 proba persona = $persona
 proba nummi = $nummi
-proba dies_servatus = $dies_servatus
+proba dies = $dies
