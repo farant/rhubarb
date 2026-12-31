@@ -132,9 +132,36 @@ _suturam_scrutari (
             constans Imago* q = &partes[(y >= MEDIA ? II : ZEPHYRUM) + k];
                        s32  v = (y + MEDIA) % CHARTA_TESSERA;
 
-            discrepant += memcmp(media.pixela + (y * CHARTA_TESSERA
-                + k * MEDIA) * IV, q->pixela + (v * CHARTA_TESSERA
-                + (I - k) * MEDIA) * IV, MEDIA * IV) != ZEPHYRUM;
+            s32 x;
+            s32 prima = -I;
+            s32 ultima = -I;
+            s32 maxima = ZEPHYRUM;
+
+            per (x = ZEPHYRUM; x < MEDIA * IV; x++)
+            {
+                s32 a = (s32)media.pixela[(y * CHARTA_TESSERA + k
+                    * MEDIA) * IV + x];
+                s32 b = (s32)q->pixela[(v * CHARTA_TESSERA + (I - k)
+                    * MEDIA) * IV + x];
+
+                si (a != b)
+                {
+                    prima   = prima < ZEPHYRUM ? x / IV : prima;
+                    ultima  = x / IV;
+                    maxima  = a - b > maxima ? a - b : b - a > maxima
+                        ? b - a : maxima;
+                }
+            }
+            si (prima >= ZEPHYRUM)
+            {
+                /* locus differentiae in charta tota: causam ostendit */
+                discrepant++;
+                printf("sutura %d,%d: versus %d, a %d ad %d, maxima"
+                    " %d\n", tx, ty, ty * CHARTA_TESSERA + MEDIA + y,
+                    tx * CHARTA_TESSERA + MEDIA + k * MEDIA + prima,
+                    tx * CHARTA_TESSERA + MEDIA + k * MEDIA + ultima,
+                    maxima);
+            }
         }
     }
     piscina_destruere(p);

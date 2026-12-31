@@ -1369,7 +1369,17 @@ _ducenda_conferre (
     {
         redde p->y < q->y ? -I : I;
     }
-    redde p->x < q->x ? -I : p->x > q->x ? I : ZEPHYRUM;
+    si (p->x != q->x)
+    {
+        redde p->x < q->x ? -I : I;
+    }
+    /* eadem arbor a duobus locis electa: altius signum primum, ut idem
+     * ubique maneat */
+    si (p->altitudo != q->altitudo)
+    {
+        redde p->altitudo > q->altitudo ? -I : I;
+    }
+    redde p->semen < q->semen ? -I : p->semen > q->semen ? I : ZEPHYRUM;
 }
 
 interior vacuum
@@ -2539,6 +2549,13 @@ constans ChartaSilva* constans* silvae,
             _ducenda_conferre);
         per (k = ZEPHYRUM; k < n; k++)
         {
+            /* duo loci reticuli eandem arborem eligere possunt: semel
+             * ducitur, et semper altior, ne tesserae discrepent */
+            si (   k > ZEPHYRUM && ducenda[k].x == ducenda[k - I].x
+                && ducenda[k].y == ducenda[k - I].y)
+            {
+                perge;
+            }
             _signum_ducere(t, &ducenda[k]);
         }
         t->charta->vis = 1.0f;
