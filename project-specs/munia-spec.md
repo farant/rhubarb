@@ -38,12 +38,24 @@ from outside too (4 of the first 200 seeds).
 house, is something somebody carries, with a start, an end, a tool and an
 hour. The villagers read them.
 
-## Open question for Fran
+## Change during play
 
-Can the player change the flow? If the bridge is out, does the bakery stop,
-the counter empty and the smoke go away? The logic can already do it while a
-game runs (`munia_accendere` for a place, `munia_aliunde` for a good from
-outside, `munia_pars_apparet` for what is then seen). No game uses it yet.
+Fran, 2026-12-30: very likely the flow will change during play at some point;
+whether that is "physics" or discrete logic is not decided. So nothing uses it
+yet, and both ways stay open:
+
+- **State is a value, and anybody may set it.** A place is on or off
+  (`munia_accendere`), a good comes from outside or not (`munia_aliunde`).
+  `munia` never asks who set it: a rule, a quest, or a bridge that really fell.
+- **Everything else follows from it.** Whether a place works, whether a link
+  flows, which errands are due and which parts are seen (`munia_pars_apparet`)
+  are computed from the state and are never set by hand.
+- **Routes get the same form when they come.** A route (bridge, gate, lane) is
+  open or shut, and a link flows only if its route is open. Not built: today
+  "from outside" is one switch for each good.
+- **Saving.** The plan comes from the seed again, so a save needs only the
+  switches: one for each place, one for each good, later one for each route.
+  Not built.
 
 ## Rules a style must keep
 
