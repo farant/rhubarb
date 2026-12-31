@@ -171,12 +171,9 @@ structura StatuaPictrix {
                  i32  praeviarum;
                  b32  solidi_negati;
                  b32  velum_adest;      /* item */
-<<<<<<< HEAD
                  b32  frondes_adsunt;   /* item */
   StereometriaVector  frondium_scopus;  /* persona in mundo */
-=======
                  b32  parvis_cedendum;  /* item */
->>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
                  b32  solidis_utendum;
                  b32  foramen_adest;    /* huius quadri */
                  b32  herbae_tingunt;   /* item: colorant virides */
@@ -2508,7 +2505,7 @@ nomen structura {
                                             * infra omittitur; 0
                                             * nihil */
            StereometriaVector oculus;      /* in spatio 'visus' */
-                          b32 frondes;     /* partes proximae notantur */
+                          b32 frondes;     /* proximae notantur */
            StereometriaVector scopus;      /* persona, item */
 } Collectio;
 
@@ -2596,11 +2593,8 @@ _pictionem_componere (
                 : 0.0f)
             + (materia->ubique ? 32.0f : 0.0f)
             + (materia->cedens ? 64.0f : 0.0f)
-<<<<<<< HEAD
-            + (frons ? 128.0f : 0.0f);
-=======
-            + (materia->parva && sp->parvis_cedendum ? 128.0f : 0.0f);
->>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
+            + (materia->parva && sp->parvis_cedendum ? 128.0f : 0.0f)
+            + (frons ? 256.0f : 0.0f);
         propria->tempestas[2]  = materia->ventosa;
         propria->tempestas[3]  = materia->tremula;
         propria->varia[3]      = materia->metallum;
@@ -2669,14 +2663,9 @@ _pictionem_componere (
         propria->tabulae[2]  = materia->herbosa;
     }
     /* res cedens dum velum adest: umbrator apertus velum non habet */
-<<<<<<< HEAD
-    alioquin si (   (frons || (materia && materia->cedens
-                         && sp->velum_adest))
-=======
-    alioquin si (   materia
+    alioquin si (   (frons || (materia
                  && (   (materia->cedens && sp->velum_adest)
-                     || (materia->parva && sp->parvis_cedendum))
->>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
+                     || (materia->parva && sp->parvis_cedendum))))
                  && c->apparatus == sp->lucidi)
     {
         pictio->apparatus = sp->lucerni[facies];
@@ -4622,7 +4611,6 @@ statua_pictrix_scaenam_pingere (
         sp->perforans     = lux && lux->puteus[II] > 0.0f;
         sp->lucernis_utendum = lux && (lux->foci_numerus > ZEPHYRUM
             || lux->resultus_vis > 0.0f);
-<<<<<<< HEAD
         sp->frondes_adsunt = lux && lux->frondes[III] > 0.0f;
         si (sp->frondes_adsunt)
         {
@@ -4630,9 +4618,7 @@ statua_pictrix_scaenam_pingere (
                 lux->frondes[ZEPHYRUM], lux->frondes[I],
                 lux->frondes[II]);
         }
-=======
         sp->parvis_cedendum = lux && lux->parvis_cedendum;
->>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
         sp->velum_adest = lux && (lux->velum[III] > 0.0f
             || lux->cedentes[ZEPHYRUM].vis > 0.0f
             || lux->cedentes[I].vis > 0.0f
