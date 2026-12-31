@@ -1,0 +1,108 @@
+/* cascadae_facies.umbrator - transitus I: quid quaeque facies cellae
+ * plenae REDDAT. Lux directa focorum et solis (umbris per cellas) et
+ * lux resultans quadri PRIORIS: sic repercussiones sine fine
+ * accumulantur. Meta: columna x + y * nx, linea z + facies * nz. */
+
+includere "cascadae.umbrator"
+
+textura2 resultus        : 1;
+captor   resultus_captor : 1;
+
+f3 ex_foco (f4 focus, f4 lux, f3 locus, f3 n)
+{
+    f3  ad = focus.xyz - locus;
+    f32 d  = scalare(ad, ad);
+    f32 q  = satura(1.0 - d / maximum(focus.w * focus.w, 0.0001));
+    f32 c  = scalare(ad, n);
+    f32 via = radix(d + 0.0001);
+    f32 prope = 1.8 * propria.cellae_origo.w;
+
+    si (q <= 0.0 || c <= 0.0)
+    {
+        redde f3(0.0, 0.0, 0.0);
+    }
+    si (via > prope
+        && radium_iacere(locus, ad / via, via - prope).w > 0.5)
+    {
+        redde f3(0.0, 0.0, 0.0);
+    }
+    redde lux.rgb * (q * q / (0.35 + d) * (c / via * 0.85 + 0.15));
+}
+
+f3 prior (f3 locus, f3 n)
+{
+    f3  numeri = propria.intima_numeri.xyz;
+    f3  g = coerce((locus - propria.intima_origo.xyz)
+        / propria.intima_origo.w + n * 0.5, f3(0.0, 0.0, 0.0),
+        numeri - 1.0);
+    f32 y = minimum(pavimentum(g.y), numeri.y - 2.0);
+    f2  m = f2(1.0 / (numeri.x * numeri.y), 1.0 / (numeri.z * 3.0));
+    f2  a = f2(g.x + 0.5 + y * numeri.x, g.z + 0.5) * m;
+    f2  b = f2(a.x + numeri.x * m.x, a.y);
+    f2  canalis = f2(0.0, numeri.z * m.y);
+    f4  t = f4(1.0, n);
+    f32 f = g.y - y;
+    f32 r = scalare(t, misce(lege_gradu(resultus, resultus_captor, a,
+        0.0), lege_gradu(resultus, resultus_captor, b, 0.0), f));
+    f32 v = scalare(t, misce(lege_gradu(resultus, resultus_captor,
+        a + canalis, 0.0), lege_gradu(resultus, resultus_captor,
+        b + canalis, 0.0), f));
+    f32 c = scalare(t, misce(lege_gradu(resultus, resultus_captor,
+        a + canalis * 2.0, 0.0), lege_gradu(resultus, resultus_captor,
+        b + canalis * 2.0, 0.0), f));
+
+    redde maximum(f3(r, v, c), 0.0) * propria.intima_numeri.w;
+}
+
+pixelum f4 pixela (Vertex v)
+{
+    f2  t = pavimentum(v.uv * propria.meta.xy);
+    f3  numeri = propria.cellae_numeri.xyz;
+    f32 facies = pavimentum(t.y / numeri.z);
+    f3  q = f3(t.x - numeri.x * pavimentum(t.x / numeri.x),
+        pavimentum(t.x / numeri.x), t.y - facies * numeri.z);
+    f4  c = cella(q);
+    f32 axis = pavimentum(facies * 0.5);
+    f32 signum = 1.0 - 2.0 * (facies - axis * 2.0);
+    f3  n = axis < 0.5 ? f3(signum, 0.0, 0.0)
+        : (axis < 1.5 ? f3(0.0, signum, 0.0) : f3(0.0, 0.0, signum));
+    f3  locus;
+    f3  lux = f3(0.0, 0.0, 0.0);
+    f32 s;
+
+    si (c.a < 0.5 || intra(q + n, numeri) < 0.5)
+    {
+        redde f4(0.0, 0.0, 0.0, 0.0);
+    }
+    si (cella(q + n).a > 0.5)
+    {
+        redde f4(0.0, 0.0, 0.0, 0.0);
+    }
+    locus = propria.cellae_origo.xyz
+        + (q + 0.5 + n * 0.52) * propria.cellae_origo.w;
+    si (propria.cellae_numeri.w > 0.5)
+    {
+        lux += ex_foco(propria.focus_a, propria.lux_a, locus, n);
+        lux += ex_foco(propria.focus_b, propria.lux_b, locus, n);
+        lux += ex_foco(propria.focus_c, propria.lux_c, locus, n);
+        lux += ex_foco(propria.focus_d, propria.lux_d, locus, n);
+    }
+    si (propria.cellae_numeri.w > 4.5)
+    {
+        lux += ex_foco(propria.focus_e, propria.lux_e, locus, n);
+        lux += ex_foco(propria.focus_f, propria.lux_f, locus, n);
+        lux += ex_foco(propria.focus_g, propria.lux_g, locus, n);
+        lux += ex_foco(propria.focus_h, propria.lux_h, locus, n);
+    }
+    s = scalare(n, propria.ad_solem.xyz);
+    si (s > 0.0
+        && propria.sol.r + propria.sol.g + propria.sol.b > 0.0)
+    {
+        si (radium_iacere(locus, propria.ad_solem.xyz, 1000.0).w
+            < -0.5)
+        {
+            lux += propria.sol.rgb * s;
+        }
+    }
+    redde f4(c.rgb * (lux + prior(locus, n)), 1.0);
+}

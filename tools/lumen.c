@@ -13,6 +13,9 @@
 #include "delineare_mandata.h"
 #include "fenestra.h"
 #include "focus_electio.h"
+#include "lux_cellae.h"
+#include "lux_memoria.h"
+#include "lux_resultans.h"
 #include "oppidum_materia.h"
 #include "piscina.h"
 #include "proscaenium.h"
@@ -24,8 +27,18 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 externus constans ProvenientiaRelatio provenientia_lumen;
+
+enumeratio {
+    RESULTUS_NULLUS = 0,
+    RESULTUS_MEMORIA,
+    RESULTUS_CASCADAE
+};
+
+#define CELLA    0.2f
+#define SPATIUM  0.5f
 
 nomen structura {
     constans character* exitus;
@@ -43,6 +56,9 @@ nomen structura {
               fluitans  tempus;
                integer  quadra;    /* pelliculae; I: imago */
                    b32  mensura;   /* tempora sola */
+                   s32  resultus;  /* RESULTUS_* */
+                   b32  clausa;    /* ianua clausa */
+                   b32  sola;      /* lux resultans sola videtur */
 } Optiones;
 
 interior integer
@@ -54,7 +70,8 @@ _usus (vacuum)
         " [-persona X,Z]\n             [-umbrae] [-taeda]"
         " [-tempus SECONDS]\n             [-quadra N]  frames at 30 per"
         " second, FILE_0000.png on\n             [-mensura]   GPU times"
-        " only, no file\n");
+        " only, no file\n             [-resultus nullus|memoria|cascadae]"
+        " [-clausa] [-sola]\n");
     redde II;
 }
 
@@ -95,6 +112,14 @@ _optiones_legere (
         {
             o->taeda = VERUM;
         }
+        alioquin si (strcmp(t, "-clausa") == ZEPHYRUM)
+        {
+            o->clausa = VERUM;
+        }
+        alioquin si (strcmp(t, "-sola") == ZEPHYRUM)
+        {
+            o->sola = VERUM;
+        }
         alioquin si (strcmp(t, "-mensura") == ZEPHYRUM)
         {
             o->mensura = VERUM;
@@ -119,6 +144,12 @@ _optiones_legere (
         alioquin si (strcmp(t, "-quadra") == ZEPHYRUM && atoi(v) > 0)
         {
             o->quadra = atoi(v);
+        }
+        alioquin si (strcmp(t, "-resultus") == ZEPHYRUM)
+        {
+            o->resultus = strcmp(v, "memoria") == ZEPHYRUM
+                ? RESULTUS_MEMORIA : strcmp(v, "cascadae") == ZEPHYRUM
+                ? RESULTUS_CASCADAE : RESULTUS_NULLUS;
         }
         alioquin si (strcmp(t, "-tempus") == ZEPHYRUM)
         {
@@ -189,6 +220,27 @@ _locare (
     l.matrices  = matrices;
     l.locatio   = stereometria_translatio(stereometria_vector(x, y, z));
     (vacuum)statua_locatae_addere(index, &l);
+}
+
+interior StatuaLocata
+_locare_iterum (
+             Piscina* piscina,
+     constans Statua* statua)
+{
+    StereometriaMatrix* matrices;
+          StatuaLocata  l;
+
+    memset(&l, ZEPHYRUM, magnitudo(l));
+    l.statua  = statua;
+    matrices  = (StereometriaMatrix*)piscina_allocare_ordinatum(piscina,
+        statua->nodorum * magnitudo(StereometriaMatrix), VIII);
+    si (matrices)
+    {
+        statua_positura(statua, -I, 0.0f, matrices);
+    }
+    l.matrices  = matrices;
+    l.locatio   = stereometria_identitas();
+    redde l;
 }
 
 /* mensura humana, dum persona vera deest */
@@ -304,6 +356,219 @@ _taedam_addere (
     focus_micare(f, FOCUS_TAEDA, 31u, tempus);
 }
 
+/* quod lux resultans per quadra tenet */
+nomen structura {
+    LuxResultans* machina;
+      LuxMemoria* memoria;
+             f32* numeri;
+      LuxPetitio  petitio;
+      LuxColores  colores;
+             f64  computandi;    /* secundae: memoria quoque quadro */
+} Resultus;
+
+/* fenestrae falsae abeunt: caelum per radios ipsum intrat */
+interior vacuum
+_fenestras_omittere (
+    constans Conclave* c,
+     StatuaPictrixLux* lux)
+{
+    i32 n = ZEPHYRUM;
+    i32 k;
+    s32 j;
+
+    per (k = ZEPHYRUM; k < lux->foci_numerus; k++)
+    {
+        b32 fenestra = FALSUM;
+
+        per (j = ZEPHYRUM; j < c->lucum; j++)
+        {
+            constans ConclaveLux* q = &c->luces[j];
+
+            fenestra = fenestra
+                || (q->genus == CONCLAVE_LUX_FENESTRAE
+                && lux->foci[k].locus[ZEPHYRUM]
+                    == (f32)q->x / (f32)CONCLAVE_UNITAS
+                && lux->foci[k].locus[II]
+                    == (f32)q->z / (f32)CONCLAVE_UNITAS);
+        }
+        si (!fenestra)
+        {
+            lux->foci[n++] = lux->foci[k];
+        }
+    }
+    lux->foci_numerus = n;
+}
+
+interior vacuum
+_petitionem_implere (
+             constans Optiones* o,
+         constans StatuaOculus* oculus,
+      constans StatuaPictrixLux* lux,
+                constans f32* caelum,
+                      Resultus* r)
+{
+    StereometriaVector sol = stereometria_normalizare(oculus->lux);
+                   i32 k;
+
+    memset(&r->petitio, ZEPHYRUM, magnitudo(r->petitio));
+    memset(&r->colores, ZEPHYRUM, magnitudo(r->colores));
+    (vacuum)o;
+    r->petitio.focorum = lux->foci_numerus;
+    per (k = ZEPHYRUM; k < lux->foci_numerus; k++)
+    {
+        memcpy(r->petitio.foci[k].locus, lux->foci[k].locus,
+            magnitudo(lux->foci[k].locus));
+        r->petitio.foci[k].radius = lux->foci[k].radius;
+        memcpy(r->colores.foci[k], lux->foci[k].lux,
+            magnitudo(lux->foci[k].lux));
+    }
+    r->petitio.ad_solem[ZEPHYRUM]  = sol.x;
+    r->petitio.ad_solem[I]         = sol.y;
+    r->petitio.ad_solem[II]        = sol.z;
+    memcpy(r->colores.sol, lux->sol, magnitudo(lux->sol));
+    memcpy(r->colores.caelum, caelum, magnitudo(r->colores.caelum));
+}
+
+/* cellae ex rebus iam locatis; memoria ex eis */
+interior b32
+_resultum_parare (
+                       Piscina* piscina,
+                       Pictrix* pictrix,
+             constans Conclave* c,
+             constans Optiones* o,
+        constans StatuaLocata* locatae,
+                           i32  numerus,
+                      Resultus* r)
+{
+         LuxArca  arca;
+       LuxCellae* cellae;
+    LuxReticulum  reticulum;
+             f32  minimum[III];
+             f32  maximum[III];
+         clock_t  t[IV];
+             i32  k;
+
+    minimum[ZEPHYRUM]  = 0.0f;
+    minimum[I]         = 0.0f;
+    minimum[II]        = -(f32)c->petitio.profunditas
+        / (f32)CONCLAVE_UNITAS;
+    maximum[ZEPHYRUM]  = (f32)c->petitio.latitudo / (f32)CONCLAVE_UNITAS;
+    maximum[I]         = (f32)c->petitio.altitudo / (f32)CONCLAVE_UNITAS;
+    maximum[II]        = 0.0f;
+    per (k = ZEPHYRUM; k < III; k++)
+    {
+        arca.minimum[k] = minimum[k] - 2.0f * CELLA;
+        arca.maximum[k] = maximum[k] + 2.0f * CELLA;
+    }
+    arca.latus = CELLA;
+    arca.intimum[ZEPHYRUM]  = (f32)c->introitus_x / (f32)CONCLAVE_UNITAS;
+    arca.intimum[I]         = 1.5f;
+    arca.intimum[II]        = (f32)c->introitus_z / (f32)CONCLAVE_UNITAS;
+    lux_reticulum_ponere(minimum, maximum, SPATIUM, &reticulum);
+    t[ZEPHYRUM] = clock();
+    cellae = lux_cellas_struere(piscina, locatae, numerus, &arca);
+    t[I] = clock();
+    r->machina = lux_resultantem_creare(piscina, pictrix);
+    si (   !cellae || !r->machina
+        || !lux_resultantis_locum_ponere(r->machina, cellae, &reticulum))
+    {
+        fprintf(stderr, "lumen: %s\n", cellae
+            ? pictrix_error_ultimus(pictrix) : "cellae fractae");
+        redde FALSUM;
+    }
+    t[II] = clock();
+    si (o->resultus == RESULTUS_MEMORIA)
+    {
+        r->memoria = lux_memoriam_creare(piscina, cellae, &reticulum,
+            &r->petitio);
+        r->numeri = r->memoria ? (f32*)piscina_allocare_ordinatum(
+            piscina, lux_memoriae_explorantes(r->memoria)
+                * LUX_MEMORIAE_NUMERI * magnitudo(f32), VIII) : NIHIL;
+        si (!r->numeri)
+        {
+            redde FALSUM;
+        }
+    }
+    t[III] = clock();
+    imprimere("  cellae %ux%ux%u, plenae %u, %ld ms; machina %ld ms;"
+        " memoria %ld ms (explorantes %u, facies %u)\n",
+        (insignatus integer)cellae->numeri[ZEPHYRUM],
+        (insignatus integer)cellae->numeri[I],
+        (insignatus integer)cellae->numeri[II],
+        (insignatus integer)cellae->plenarum,
+        (longus)((t[I] - t[ZEPHYRUM]) * M / CLOCKS_PER_SEC),
+        (longus)((t[II] - t[I]) * M / CLOCKS_PER_SEC),
+        (longus)((t[III] - t[II]) * M / CLOCKS_PER_SEC),
+        (insignatus integer)lux_memoriae_explorantes(r->memoria),
+        (insignatus integer)lux_memoriae_facies(r->memoria));
+    redde VERUM;
+}
+
+/* intra quadrum, ante scaenam */
+interior b32
+_resultum_currere (
+          Pictrix* pictrix,
+constans Optiones* o,
+         Resultus* r,
+ StatuaPictrixLux* lux)
+{
+        b32 bene;
+        i32 k;
+    clock_t t = clock();
+
+    pictrix_horologium_incipere(pictrix, ZEPHYRUM);
+    si (o->resultus == RESULTUS_MEMORIA)
+    {
+        si (o->taeda)
+        {
+            (vacuum)lux_memoriam_focum_renovare(r->memoria, ZEPHYRUM,
+                &r->petitio.foci[ZEPHYRUM], I);
+        }
+        lux_memoriam_summare(r->memoria, &r->colores, r->numeri);
+        bene = lux_resultantem_mittere(r->machina, r->numeri);
+    }
+    alioquin
+    {
+        bene = lux_resultantem_currere(r->machina, &r->petitio,
+            &r->colores);
+    }
+    pictrix_horologium_finire(pictrix, ZEPHYRUM);
+    r->computandi += (f64)(clock() - t) / (f64)CLOCKS_PER_SEC;
+    lux_resultantem_tradere(r->machina, 1.0f, lux);
+    per (k = ZEPHYRUM; k < III; k++)
+    {
+        lux->caelum[k]  = 0.0f;
+        lux->humus[k]   = 0.0f;
+        si (o->sola)
+        {
+            lux->sol[k] = 0.0f;
+        }
+    }
+    si (o->sola)
+    {
+        lux->foci_numerus = ZEPHYRUM;
+    }
+    redde bene;
+}
+
+/* valva ianuae clausae */
+interior Statua*
+_valva (
+              Piscina* piscina,
+    constans Conclave* c)
+{
+    StatuaStructor* s = statua_structor_creare(piscina);
+               s32  m = statua_structor_materia(s, 92.0f, 58.0f, 34.0f,
+                   FALSUM);
+               f32  u = (f32)CONCLAVE_UNITAS;
+
+    statua_structor_capsa(s, m, stereometria_vector(
+        (f32)c->petitio.ianua.x / u, 0.0f, 0.2f),
+        stereometria_vector((f32)c->petitio.ianua.semi * 2.0f / u,
+            (f32)c->petitio.ianua.summum / u, 0.3f));
+    redde statua_structor_finire(s);
+}
+
 interior b32
 _pingere (
              Piscina* piscina,
@@ -330,6 +595,8 @@ _pingere (
                    i32  lecta = ZEPHYRUM;
                   f64  tempus;
              character  via[512];
+              Resultus  resultus;
+          StatuaLocata  fixae[III];
            PictrixOrdo* ordo;
 
     conclave_petitio_ordinaria(&p);
@@ -372,6 +639,16 @@ _pingere (
     statua_locatae_vacare(pro->index);
     _locare(piscina, pro->index, statuae.fixa, 0.0f, 0.0f, 0.0f);
     _locare(piscina, pro->index, statuae.perpetua, 0.0f, 0.0f, 0.0f);
+    fixae[ZEPHYRUM]  = _locare_iterum(piscina, statuae.fixa);
+    fixae[I]         = _locare_iterum(piscina, statuae.perpetua);
+    si (o->clausa)
+    {
+        Statua* valva = _valva(piscina, &c);
+
+        _locare(piscina, pro->index, valva, 0.0f, 0.0f, 0.0f);
+        fixae[II] = _locare_iterum(piscina, valva);
+    }
+    memset(&resultus, ZEPHYRUM, magnitudo(resultus));
     si (status.viget)
     {
         _locare(piscina, pro->index, statuae.ignis, 0.0f, 0.0f, 0.0f);
@@ -408,9 +685,27 @@ _pingere (
         {
             _taedam_addere(&c, o, tempus, &lux);
         }
+        si (o->resultus != RESULTUS_NULLUS)
+        {
+            _fenestras_omittere(&c, &lux);
+        }
         _focos_animare(&c, o, tempus, &lux);
+        si (o->resultus != RESULTUS_NULLUS)
+        {
+            _petitionem_implere(o, &oculus, &lux, status.foris.caelum,
+                &resultus);
+            si (   k == ZEPHYRUM
+                && !_resultum_parare(piscina, pro->pictrix, &c, o,
+                       fixae, II + (o->clausa ? I : ZEPHYRUM), &resultus))
+            {
+                redde FALSUM;
+            }
+        }
         si (   !pictrix_quadrum_incipere(pro->pictrix, RGB(ZEPHYRUM,
                    ZEPHYRUM, ZEPHYRUM))
+            || (o->resultus != RESULTUS_NULLUS
+                   && !_resultum_currere(pro->pictrix, o, &resultus,
+                          &lux))
             || !statua_locatae_scaenam_pingere(pro->index, pro->sp,
                    &oculus, ZEPHYRUM, ZEPHYRUM, (i32)o->latitudo,
                    (i32)o->altitudo, &lux, &numeri))
@@ -456,6 +751,15 @@ _pingere (
                 pictrix_ordo_transitus_titulus(ordo, j),
                 summae[j] / (f64)lecta);
             summa += summae[j] / (f64)lecta;
+        }
+        si (o->resultus != RESULTUS_NULLUS)
+        {
+            f64 ms = pictrix_horologium_ms(pro->pictrix, ZEPHYRUM);
+
+            imprimere("  %-16s %7.3f ms, in filo ludi %7.3f ms\n",
+                "resultus", ms, resultus.computandi * 1000.0
+                    / (f64)quadra);
+            summa += ms;
         }
         imprimere("  %-16s %7.3f ms, focorum %u, trianguli %u\n",
             "summa", summa, (insignatus integer)numeri.focorum,

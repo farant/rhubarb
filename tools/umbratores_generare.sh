@@ -3,11 +3,12 @@
 #
 # Ex lib/umbratores/*.umbrator per tools/umbrator.c (aedilis struit;
 # project-specs/umbrator-spec.md VI) structurae C truncorum, nomina
-# introituum, larvae rerum et textus HLSL, in quattuor paria plagularum
+# introituum, larvae rerum et textus HLSL, in quinque paria plagularum
 # (include/T.h, lib/T.c):
 #
 #   statua_pictrix_umbratores    umbratores scaenae
 #   pictrix_ordo_umbratores      monstrator metarum
+#   lux_resultans_umbratores     lux resultans in locis clausis
 #   pictrix_specimen_umbratores  statua speciminis
 #   pictrix_probatio_umbratores  umbratores probationum machinae
 #                                (ex probationes/fixa/pictrix)
@@ -24,7 +25,8 @@ RADIX_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$RADIX_DIR"
 
 PARIA="statua_pictrix_umbratores pictrix_ordo_umbratores
-pictrix_specimen_umbratores pictrix_probatio_umbratores"
+pictrix_specimen_umbratores pictrix_probatio_umbratores
+lux_resultans_umbratores"
 FONTES="lib/umbratores"
 FIXA="probationes/fixa/pictrix"
 PROBARE=0
@@ -70,6 +72,12 @@ generare () {
                 vapor="$FONTES/vapor.umbrator" \
                 acies="$FONTES/acies.umbrator" \
                 tonus="$FONTES/tonus.umbrator" >/dev/null ;;
+        lux_resultans_umbratores)
+            "$BIN" generare -caput "$2/$1.h" -corpus "$3/$1.c" \
+                facies="$FONTES/cascadae_facies.umbrator" \
+                radii="$FONTES/cascadae_radii.umbrator" \
+                summa="$FONTES/cascadae_summa.umbrator" \
+                reticulum="$FONTES/reticulum.umbrator" >/dev/null ;;
         pictrix_ordo_umbratores)
             "$BIN" generare -caput "$2/$1.h" -corpus "$3/$1.c" \
                 monstrator="$FONTES/monstrator.umbrator" >/dev/null ;;

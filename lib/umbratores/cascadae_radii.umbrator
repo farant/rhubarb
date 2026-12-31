@@ -1,0 +1,88 @@
+/* cascadae_radii.umbrator - transitus II: cascada una. Quisque
+ * explorans tegulam directionum (octaedrum) habet; texellum radium
+ * intervalli sui iacit. Ictus: lux faciei. Foras: caelum. Liber: quod
+ * cascada superior eadem directione (IV directiones eius, medium) ex
+ * VIII explorantibus vicinis videt; qui in solido stant omittuntur.
+ *
+ * Meta: columna (x + y * nx) * s + a, linea z * s + b. */
+
+includere "cascadae.umbrator"
+
+textura2 facies          : 1;
+textura2 superior        : 2;
+captor   superior_captor : 2;
+
+f4 superiorem_legere (f3 q, f2 directio)
+{
+    f32 s = propria.numeri.w * 2.0;
+    f3  locus = propria.superior_origo.xyz
+        + q * propria.superior_origo.w;
+    f2  t = (f2(q.x + q.y * propria.superior_numeri.x, q.z) * s
+        + directio * 2.0 + 1.0) / propria.meta.zw;
+
+    redde f4(lege_gradu(superior, superior_captor, t, 0.0).rgb, 1.0)
+        * (solidus(locus) > 0.5 ? 0.0001 : 1.0);
+}
+
+f3 ex_superiore (f3 locus, f2 directio)
+{
+    f3 fin = propria.superior_numeri.xyz - 1.0;
+    f3 g = coerce((locus - propria.superior_origo.xyz)
+        / propria.superior_origo.w, f3(0.0, 0.0, 0.0), fin);
+    f3 a = minimum(pavimentum(g), fin - 1.0);
+    f3 f = g - a;
+    f4 summa = f4(0.0, 0.0, 0.0, 0.0);
+
+    summa += superiorem_legere(a, directio)
+        * ((1.0 - f.x) * (1.0 - f.y) * (1.0 - f.z));
+    summa += superiorem_legere(a + f3(1.0, 0.0, 0.0), directio)
+        * (f.x * (1.0 - f.y) * (1.0 - f.z));
+    summa += superiorem_legere(a + f3(0.0, 1.0, 0.0), directio)
+        * ((1.0 - f.x) * f.y * (1.0 - f.z));
+    summa += superiorem_legere(a + f3(1.0, 1.0, 0.0), directio)
+        * (f.x * f.y * (1.0 - f.z));
+    summa += superiorem_legere(a + f3(0.0, 0.0, 1.0), directio)
+        * ((1.0 - f.x) * (1.0 - f.y) * f.z);
+    summa += superiorem_legere(a + f3(1.0, 0.0, 1.0), directio)
+        * (f.x * (1.0 - f.y) * f.z);
+    summa += superiorem_legere(a + f3(0.0, 1.0, 1.0), directio)
+        * ((1.0 - f.x) * f.y * f.z);
+    summa += superiorem_legere(a + f3(1.0, 1.0, 1.0), directio)
+        * (f.x * f.y * f.z);
+    redde summa.rgb / maximum(summa.w, 0.000001);
+}
+
+pixelum f4 pixela (Vertex v)
+{
+    f2  t = pavimentum(v.uv * propria.meta.xy);
+    f32 s = propria.numeri.w;
+    f2  tegula = pavimentum(t / s);
+    f2  directio = t - tegula * s;
+    f32 y = pavimentum(tegula.x / propria.numeri.x);
+    f3  q = f3(tegula.x - y * propria.numeri.x, y, tegula.y);
+    f3  locus = propria.origo.xyz + q * propria.origo.w;
+    f3  d = norma(octaedrum((directio + 0.5) / s * 2.0 - 1.0));
+    f4  ictus;
+
+    si (solidus(locus) > 0.5)
+    {
+        redde f4(0.0, 0.0, 0.0, 0.0);
+    }
+    ictus = radium_iacere(locus + d * propria.intervallum.x, d,
+        propria.intervallum.y - propria.intervallum.x);
+    si (ictus.w < -0.5)
+    {
+        redde f4(propria.caelum.rgb, 1.0);
+    }
+    si (ictus.w > 0.5)
+    {
+        redde f4(onera(facies, i2(ictus.x
+            + ictus.y * propria.cellae_numeri.x, ictus.z
+            + (ictus.w - 1.0) * propria.cellae_numeri.z)).rgb, 1.0);
+    }
+    si (propria.intervallum.z < 0.5)
+    {
+        redde f4(0.0, 0.0, 0.0, 1.0);
+    }
+    redde f4(ex_superiore(locus, directio), 1.0);
+}

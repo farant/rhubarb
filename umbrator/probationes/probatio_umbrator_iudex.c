@@ -707,7 +707,7 @@ hic_manens constans Prava PRAVAE[] = {
         SENSUS_NON_LICET, ": positio"),
     PLENA("f4 r : 0;", RES_TYPUS, "f4"),
     PLENA("Vertex r : 1;", RES_TYPUS, "Vertex"),
-    PLENA("textura2 r : 4;", RES_INDEX, "4"),
+    PLENA("textura2 r : 8;", RES_INDEX, "8"),
     PLENA(
         "captor r : 99999999999;", RES_INDEX, "99999999999"),
     PLENA("textura2 r : 0;", RES_INDEX_OCCUPATUS, "0"),
