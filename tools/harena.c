@@ -98,6 +98,7 @@
 #include "harena_artes.h"
 #include "harena_conclave.h"
 #include "harena_fenestra.h"
+#include "harena_lumen.h"
 #include "gigantes.h"
 #include "gigas.h"
 #include "harena_gigas_pictura.h"
@@ -115,6 +116,7 @@
 #include "horologium_ludi.h"
 #include "hypogeum_constitutio.h"
 #include "lectiones.h"
+#include "opifices.h"
 #include "pictura_constitutio.h"
 #include "pictura_qualitas.h"
 #include "piscina.h"
@@ -202,12 +204,14 @@ nomen structura {
     constans character* cubiculum;     /* ubi incipiendum; NIHIL */
     constans character* modi;          /* iactus */
     constans character* qualitas;      /* pictura_qualitas.h */
-                   i32  charta;        /* graphica; 0: ordinaria */
-                   i32  artes;         /* vexilla; 0: nullae */
-                   i32  arcus;         /* idem, arcus */
-                   b32  cum_arcu;      /* arcus in manu */
-                   i32  ictus;         /* idem, ictuum */
-                   i32  pagina;        /* tabellae artium patentis */
+                   s32  lumen;         /* 0: solitum; 1 .. 5: verum,
+                                        * claritate crescente */
+                   i32 charta;        /* graphica; 0: ordinaria */
+                   i32 artes;         /* vexilla; 0: nullae */
+                   i32 arcus;         /* idem, arcus */
+                   b32 cum_arcu;      /* arcus in manu */
+                   i32 ictus;         /* idem, ictuum */
+                   i32 pagina;        /* tabellae artium patentis */
 } Optiones;
 
 nomen structura {
@@ -263,6 +267,8 @@ HarenaInsidiarumPictura* insidiarum_pictura;
                     i32  omissae_dictae;
                     i32  omissae_priores;  /* summa quadri prioris */
           HarenaPictura* pictura;
+            HarenaLumen* lumen;          /* NIHIL: sine -lumen */
+               Opifices* opifices;
             HarenaSonus  sonus;
                ActaLudi  acta;
                     b32  acta_dantur;
@@ -327,7 +333,8 @@ _usus (vacuum)
         "                frost,fire,electric,frost-barrels]\n"
         "               [-artes SKILLS] [-arcus SKILLS]\n"
         "               [-ictus SKILLS] [-pagina 1|2|3|4|5]\n"
-        "               [-asseclae N [-formae]]]\n");
+        "               [-asseclae N [-formae]]"
+        " [-lumen 0..5 (real light, F7 F8)]]\n");
     fprintf(stderr,
         "              [-gigas [-duo]] [-truces 1..3 [-duo]]"
         " [-insidiae]\n"
@@ -433,6 +440,11 @@ _numerus_optionis (
     {
         o->ictus = (i32)a;
         redde a > ZEPHYRUM;
+    }
+    si (strcmp(titulus, "-lumen") == ZEPHYRUM)
+    {
+        o->lumen = (s32)a;
+        redde a >= ZEPHYRUM && a <= V;
     }
     si (strcmp(titulus, "-pagina") == ZEPHYRUM)
     {
@@ -2203,6 +2215,11 @@ _pingere (
     HarenaMores visus = _visus(cursus);
 
     _picturam_curare(cursus);
+    si (cursus->lumen)
+    {
+        harena_lumen_mores_ponere(cursus->lumen, cursus->picturae.lumen,
+            cursus->picturae.claritas);
+    }
     si (!pictrix_quadrum_incipere(cursus->fenestra.pro.pictrix,
         RGB(X, XVI, XX)))
     {
@@ -3061,6 +3078,15 @@ _iussa_curare (
         _arborem_curare(cursus);
         redde VERUM;
     }
+    si (ligamina_ictum(&f->ligamina, HARENA_ACTIO_LUMEN))
+    {
+        cursus->picturae.lumen = !cursus->picturae.lumen;
+    }
+    si (ligamina_ictum(&f->ligamina, HARENA_ACTIO_CLARITAS))
+    {
+        cursus->picturae.claritas = cursus->picturae.claritas > 0.99f
+            ? 0.0f : cursus->picturae.claritas + 0.25f;
+    }
     si (ligamina_ictum(&f->ligamina, HARENA_ACTIO_ARBOR))
     {
         cursus->tabella_patet = FALSUM;
@@ -3298,6 +3324,22 @@ _ludere (
     cursus->pictura            = apparatus.pictura;
     cursus->gigantis_pictura   = apparatus.gigantis;
     cursus->descensus_pictura  = apparatus.descensus;
+    si (o->lumen > ZEPHYRUM && cursus->in_hypogeo)
+    {
+        /* certo cursu opera statim finiuntur: pictura eadem semper */
+        cursus->opifices = o->fixus ? NIHIL : opifices_creare(I,
+            cursus->piscina);
+        cursus->lumen = harena_lumen_creare(cursus->piscina,
+            cursus->fenestra.pro.pictrix, cursus->opifices);
+        cursus->picturae.lumen     = VERUM;
+        cursus->picturae.claritas  = (f32)(o->lumen - I) * 0.25f;
+        harena_descensus_picturam_illuminare(&cursus->descensus_pictura,
+            cursus->lumen);
+        si (!cursus->lumen)
+        {
+            fprintf(stderr, "harena: no real light on this card\n");
+        }
+    }
     si (cursus->in_insidiis)
     {
         cursus->insidiarum_pictura = harena_insidiarum_pictura_creare(
@@ -3416,6 +3458,18 @@ _ludere (
     {
         imprimere("harena: lusores II vita %d\n",
             cursus->pugna.athletae[I].vita);
+    }
+    si (cursus->lumen)
+    {
+        constans HarenaLuminisNumeri* n = harena_lumen_numeri(
+            cursus->lumen);
+
+        imprimere("harena: lumen fontes %u electi %u cellae %u latus"
+            " %.2f explorantes %u structurae %u\n", n->fontes,
+            n->electi, n->cellarum, (f64)n->cella, n->explorantium,
+            n->structurae);
+        harena_lumen_destruere(cursus->lumen);
+        opifices_destruere(cursus->opifices);
     }
     (vacuum)proscaenium_claudere(&cursus->fenestra.pro);
     redde cursus->fractum ? I : ZEPHYRUM;

@@ -117,6 +117,7 @@ Lamps and the light that walls give back. All of it is off until a game asks for
 | Library | What it does | First call |
 | --- | --- | --- |
 | `focus_electio` | Many lamps, eight drawn: picks the nearest and strongest, fades the last one in and out, lets four of them cast soft shadows. Also the flicker of candles, torches and fires. | `focus_eligere(omnes, numerus, locus, maximum, electi, indices)` |
+| `statua_lucens` | Finds what glows in a model (flame, crystal, gem) and makes lamps of it, so nobody describes them twice. | `statua_lucens_legere(statua, fontes)` |
 | `lux_cellae` | Turns placed models into small coloured cells, for light rays. | `lux_cellas_struere(piscina, locatae, numerus, &arca)` |
 | `lux_memoria` | Bounced light worked out once per room; each frame only adds the lamps up at their present strength, so flicker costs almost nothing. | `lux_memoriam_creare(piscina, cellae, &reticulum, &petitio)` |
 | `lux_resultans` | Brings that light to the graphics card, or works it out there every frame with radiance cascades. | `lux_resultantem_currere(r, &petitio, &colores)` |
@@ -268,6 +269,7 @@ The inside of a house as a small world of its own. The plan is plain data: the s
 |---|---|---|
 | `conclave` | Lays out a room: things, lamps, steps, the spot where you enter. The same house always gets the same room. `conclave_iudicare` counts mistakes and must say 0. | `conclave_petitio_ordinaria(&p); conclave_disponere(&p, &c)` |
 | `conclave_visus` | How a room is seen and walked: the camera (its kind is part of the plan), the light for this hour, the walkable floor. | `conclave_oculum_ponere(&c, x, y, z, ratio, &oculus)` |
+| `conclave_lumen` | The light of a room: soft lamp shadows and light coming back from the walls, prepared on a worker thread; one brightness setting. | `conclave_lumen_accendere(l, &c, &status, ad, claritas, &lux)` |
 | `conclave_forma` | Small shapes that styles build furniture from. | `conclave_capsa(&f, color, t0, t1, y0, y1, d0, d1)` |
 
 ### `munia`
@@ -1082,6 +1084,7 @@ down, so `-solum 7` is the battlefield.
 | `harena_insidiae` | The trap room: being unseen, placing pieces in lines, curious monsters, what a chain does to them and the wave at its end. | `harena_insidiae_gradi(&h, &pugna, &mores, voluntates, &struens)` in place of `pugna_gradi` |
 | `harena_insidiae_pictura` | Draws and sounds it: hall, pieces, fire on the wire, thought bubbles, supplies, the count. | `harena_insidiarum_picturam_gradui(p, pictura, &pugna)` |
 | `harena_lateris_formae` | Shapes that both kinds of side-scrolling floor use: lantern, stairs, tinted stone. | `harena_formam_lucernae(piscina, &forma, VERUM)` |
+| `harena_lumen` | Experiment, off by default: everything that glows in the dungeon really lights the room. | `harena_lumen_accendere(l, pictura, h, index, locus, mundi, &lux)` |
 | `harena_scriptura` | Writes over the picture: hearts, map, key, golem health, hints, the fade on the stairs. Knows no window. | `harena_scriptura_hypogeum(&s, &h, &pugna, &gigantis)` |
 | `harena_apparatus` | Loads every model the fight games need and builds their pictures, for any game that opens a fight room or dungeon. | `harena_apparatum_struere(&a, piscina, &library, sp, HARENA_LOCUS_HYPOGEUM)` |
 | `harena_descensus` | One visit to the dungeon: floors in order, falls, the way back out. Knows no window, so another game can run it. | `harena_descensus_gradi(&d, &pugna, &mores, voluntates, dimidium)` |

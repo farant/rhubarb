@@ -94,6 +94,35 @@ _locare (
     }
 }
 
+interior vacuum
+_illuminare (
+                    vacuum* datum,
+    constans StatuaLocatae* index,
+                       f32  mundi,
+          StatuaPictrixLux* lux)
+{
+    HarenaDescensusPictura* p = (HarenaDescensusPictura*)datum;
+                       f32  locus[III];
+
+    si (!p->lumen || !p->pugna)
+    {
+        redde;
+    }
+    locus[ZEPHYRUM]  = p->pugna->athletae[ZEPHYRUM].x;
+    locus[I]         = p->pugna->athletae[ZEPHYRUM].y + 1.0f;
+    locus[II]        = p->pugna->athletae[ZEPHYRUM].z;
+    (vacuum)harena_lumen_accendere(p->lumen, p->hypogei,
+        &p->descensus->hypogeum, index, locus, mundi, lux);
+}
+
+vacuum
+harena_descensus_picturam_illuminare (
+    HarenaDescensusPictura* p,
+               HarenaLumen* lumen)
+{
+    p->lumen = lumen;
+}
+
 /* campus belli cum potentiis lusoris */
 interior vacuum
 _bellum_locare (
@@ -182,6 +211,7 @@ harena_descensus_picturam_locare (
     harena_picturam_libere(p->pictura, NIHIL, ZEPHYRUM);
     harena_picturam_fauces_ponere(p->pictura, 0.0f, 0.0f, 0.0f);
     harena_fauces_picturam_vacare(p->faucium, p->pictura);
+    harena_picturam_lucem_ponere(p->pictura, NIHIL, NIHIL);
     p->pugna = NIHIL;             /* loci prioris */
     si (!d->in_circo)
     {
@@ -255,6 +285,7 @@ harena_descensus_picturam_locare (
     }
     harena_saltus_picturam_dimittere(p->saltus, p->pictrix);
     harena_picturam_locum_ponere(p->pictura, _locare, p);
+    harena_picturam_lucem_ponere(p->pictura, _illuminare, p);
     harena_picturam_a_latere(p->pictura, NIHIL);
     harena_hypogeum_picturam_incipere(p->hypogei, &d->hypogeum);
     redde VERUM;

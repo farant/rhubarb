@@ -122,6 +122,7 @@ structura HarenaHypogeumPictura {
                         i32  anulus_proximus;
     constans HarenaHypogeum* h;
                         f32  demissi[HARENA_HYPOGEUM_MURI];
+                        b32  sine_doliis;
                         f32  axis_x;        /* signum: ab oculo */
                         f32  axis_z;
 };
@@ -1552,6 +1553,24 @@ harena_hypogeum_locare (
                 mundi * 1.8f);
         }
     }
-    _dolia_locare(p, index, mundi);
+    si (!p->sine_doliis)
+    {
+        _dolia_locare(p, index, mundi);
+    }
     _muros_locare(p, index);
+}
+
+vacuum
+harena_hypogeum_fixa_locare (
+    HarenaHypogeumPictura* p,
+            StatuaLocatae* index)
+{
+    f32 demissi[HARENA_HYPOGEUM_MURI];
+
+    memcpy(demissi, p->demissi, magnitudo(demissi));
+    memset(p->demissi, ZEPHYRUM, magnitudo(p->demissi));
+    p->sine_doliis = VERUM;
+    harena_hypogeum_locare(p, index, 0.0f);
+    p->sine_doliis = FALSUM;
+    memcpy(p->demissi, demissi, magnitudo(demissi));
 }

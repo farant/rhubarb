@@ -77,6 +77,20 @@ harena_picturam_locum_ponere (
     HarenaLocator  locator,
            vacuum* datum);
 
+/* lux scaenae ultimo mutanda, cum index iam plenus est (harena_lumen.h);
+ * NIHIL (initio): lux solita */
+nomen vacuum (*HarenaIlluminator) (
+                    vacuum* datum,
+    constans StatuaLocatae* index,
+                       f32  mundi,
+          StatuaPictrixLux* lux);
+
+vacuum
+harena_picturam_lucem_ponere (
+        HarenaPictura* pictura,
+    HarenaIlluminator  illuminator,
+               vacuum* datum);
+
 /* oculus a latere, plano z obversus: x dextrorsum, y sursum */
 nomen structura {
     f32 x;               /* medium picturae */

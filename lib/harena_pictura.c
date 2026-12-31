@@ -162,6 +162,8 @@ structura HarenaPictura {
                   f32  focus_pars;         /* 0: nullus */
         HarenaLocator  locator;            /* NIHIL: conclave */
                vacuum* locatoris_datum;
+    HarenaIlluminator  illuminator;
+               vacuum* illuminatoris_datum;
                   b32  a_latere;
 HarenaOculusLateralis  oculus_lateralis;
                   i32  liberi;
@@ -954,6 +956,16 @@ harena_picturam_locum_ponere (
 {
     p->locator          = locator;
     p->locatoris_datum  = datum;
+}
+
+vacuum
+harena_picturam_lucem_ponere (
+        HarenaPictura* p,
+    HarenaIlluminator  illuminator,
+               vacuum* datum)
+{
+    p->illuminator          = illuminator;
+    p->illuminatoris_datum  = datum;
 }
 
 vacuum
@@ -2472,6 +2484,10 @@ harena_pictura_pingere (
     si (statua_locatae_parare(index, sp) != ZEPHYRUM)
     {
         redde FALSUM;
+    }
+    si (p->illuminator)
+    {
+        p->illuminator(p->illuminatoris_datum, index, mundi, &lux);
     }
     statua_locatae_sphaeras_supplere(index, sp);
     si (p->liberi > I)
