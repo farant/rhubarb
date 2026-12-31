@@ -35,6 +35,9 @@
 #define TEMPTAMINA     VII
 #define SUTURAE_LONGA  2.5f    /* pars sequens sub priore incipit */
 #define PISCINA_OPERIS ((memoriae_index)MXXIV * MXXIV)
+/* exitus MANET quamdiu forma adest: statua una allocatione venit, et
+ * alveus magnus circa eam otiosus esset */
+#define PISCINA_EXITUS ((memoriae_index)XXXII * MXXIV)
 
 nomen structura {
     AmbulatorSchistiLocus locus;
@@ -954,7 +957,7 @@ _opus_mittere (
     ingressus.procul      = procul;
     memcpy(ingressus.texturae, s->texturae, magnitudo(s->texturae));
     l->tessera = opifices_mittere(s->opifices, _opus, &ingressus,
-        magnitudo(ingressus), PISCINA_OPERIS);
+        magnitudo(ingressus), PISCINA_EXITUS);
     si (!l->tessera)
     {
         redde FALSUM;
