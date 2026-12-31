@@ -50,7 +50,7 @@ interior vacuum
 _sectio_omnes (
     CredoContextus* c)
 {
-    Umbrator u[XIX];
+    Umbrator u[XX];
          i32 k;
          i32 n = ZEPHYRUM;
 
