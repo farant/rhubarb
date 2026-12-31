@@ -4860,6 +4860,25 @@ incola_subuculatus (
 }
 
 vacuum
+incola_pistor (
+    IncolaePraescriptum* p)
+{
+    incola_ordinarius(p);
+    p->statura  = 1.02f;
+    p->ambitus  = 1.14f;
+    p->semen    = CLXIII;
+    p->camisia  = INCOLAE_CAMISIA_STRIATA;
+    p->vestes   = INCOLAE_VESTIS_FEMORALIA | INCOLAE_VESTIS_LINTEUM
+        | INCOLAE_VESTIS_CUCUPHA | INCOLAE_VESTIS_FASCIOLAE;
+    _tingere(p, INCOLAE_CAMISIAE_CAMPUS, 222u, 208u, 184u);
+    _tingere(p, INCOLAE_CAMISIAE_VIRGAE, 132u, 146u, 164u);
+    _tingere(p, INCOLAE_LINTEI, 236u, 230u, 214u);
+    _tingere(p, INCOLAE_BRACARUM, 112u, 96u, 80u);
+    _tingere(p, INCOLAE_PILLEI, 238u, 232u, 218u);
+    _tingere(p, INCOLAE_VITTAE, 214u, 206u, 190u);
+}
+
+vacuum
 incola_corvus (
     IncolaePraescriptum* p,
                     b32  vestitus)

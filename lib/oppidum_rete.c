@@ -1471,15 +1471,15 @@ _res_obstat (
 
     per (k = ZEPHYRUM; k < o->occupatorum; k++)
     {
-         constans OppidumOccupatum* e = &o->occupata[k];
+        constans OppidumOccupatum* e = &o->occupata[k];
         constans OppidumAedificium* a;
-                               s32  i = e->superior ? ZEPHYRUM : III;
-                               s32  j = e->superior ? I : II;
-                               s32  d_x;
-                               s32  d_z;
-                               s32  l;
+        s32 i    = e->superior ? ZEPHYRUM : III;
+        s32 j    = e->superior ? I : II;
+        s32 d_x;
+        s32 d_z;
+        s32 l;
 
-        /* puteus: aedificium nullum, et obstaculum iam numeratum */
+        /* puteus areae nullum aedificium habet */
         si (e->aedificium < ZEPHYRUM)
         {
             perge;

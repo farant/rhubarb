@@ -3191,8 +3191,8 @@ _oppidum_parare (
         (longus)(fenestra_tempus_ms() - ante));
     si (optiones->munia)
     {
-        munia = _munia_parare(cursus);
-        cursus->oppidi_munia = munia;
+        munia                 = _munia_parare(cursus);
+        cursus->oppidi_munia  = munia;
     }
     numerus  = oppidum_statuas_struere(cursus->piscina,
         cursus->oppidum.oppidum, materia, rupes, OPPIDUM_GRADUUM,
@@ -3239,8 +3239,8 @@ _vicanos_parare (
         redde;
     }
     si (!ambulator_vicanos_parare(&cursus->vicani, cursus->piscina,
-        &cursus->oppidum, cursus->oppidi_munia,
-        (i32)optiones->oppidum, (s32)optiones->vicani))
+        &cursus->oppidum, cursus->oppidi_munia, (i32)optiones->oppidum,
+        (s32)optiones->vicani))
     {
         imprimere("ambulator: vicani: nulli\n");
         redde;
@@ -9144,6 +9144,12 @@ _gradum_facere (
     eventa = _undam_curare(cursus, ms) || eventa;
     eventa = _aligerum_curare(cursus, ms) || eventa;
     _personam_promovere(cursus);
+    si (_in_terra(cursus))
+    {
+        (vacuum)ambulator_vicanis_cedere(&cursus->vicani,
+            cursus->ambulator.latus.lusor.mundus.solum,
+            &cursus->ambulator.latus.lusor.corpus);
+    }
     _locum_curare(cursus);
     _diem_curare(cursus);
     eventa = _os_curare(cursus) || eventa;

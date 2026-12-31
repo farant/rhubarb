@@ -425,6 +425,7 @@ declare -a SOURCE_FILES=(
     "lib/importatio_visus.c"
     "lib/incola.c"
     "lib/incola_fabrica.c"
+    "lib/incola_instrumenta.c"
     "lib/incola_motus.c"
     "lib/incola_vita.c"
     "lib/incola_vita_pictura.c"

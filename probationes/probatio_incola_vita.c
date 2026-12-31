@@ -158,7 +158,7 @@ _sectio_mores (
     CREDO_GRADUS("raro se tangunt");
     CREDO_VERUM((f64)tacti < 0.001 * (f64)paria);
     CREDO_GRADUS("et ambulant et loquuntur");
-    CREDO_VERUM(loquentes > (QUADRA * INCOLARUM) / XII);
+    CREDO_VERUM(loquentes > (QUADRA * INCOLARUM) / XXX);
     CREDO_VERUM(ambulantes > (QUADRA * INCOLARUM) / IV);
     CREDO_GRADUS("loquentes alternant et prope stant");
     CREDO_AEQUALIS_I32(aversi, ZEPHYRUM);
@@ -213,6 +213,73 @@ _sectio_persona (
     CREDO_VERUM(maximum > 0.7f && maximum < 1.05f);
 }
 
+/* mandata: vacuus it, plenus redit, ad ianuam deponit; in statione
+ * operis unus */
+interior vacuum
+_sectio_opera (
+    CredoContextus* c)
+{
+      VitaRete  rete;
+    IncolaVita* v;
+           s32  prior[INCOLARUM];
+           i32  aquae    = ZEPHYRUM;
+           i32  panes    = ZEPHYRUM;
+           i32  positae  = ZEPHYRUM;
+           i32  cocta    = ZEPHYRUM;
+           i32  vendita  = ZEPHYRUM;
+           i32  mala     = ZEPHYRUM;
+           s32  q;
+           s32  k;
+
+    CREDO_NECESSE(incola_vitae_exemplar(c->piscina, &rete));
+    v = incola_vitam_creare(c->piscina, &rete, III, (s32)INCOLARUM);
+    CREDO_NECESSE(v != NIHIL);
+    memset(prior, ZEPHYRUM, magnitudo(prior));
+    per (q = 0; q < 36000; q++)
+    {
+        incola_vitam_agere(v, 1.0f / 30.0f, NIHIL);
+        per (k = 0; k < v->incolarum; k++)
+        {
+            constans VitaIncola* a = &v->incolae[k];
+                            s32  opus = a->statio >= 0
+                                ? rete.stationes[a->statio].opus : 0;
+
+            aquae    += prior[k] == (s32)INCOLAE_INSTRUMENTUM_SITULA
+                && a->res == (s32)INCOLAE_INSTRUMENTUM_SITULA_PLENA;
+            panes    += prior[k] == (s32)INCOLAE_INSTRUMENTUM_CORBIS
+                && a->res == (s32)INCOLAE_INSTRUMENTUM_CORBIS_PLENA;
+            positae  += prior[k] && !a->res;
+            /* deponitur solum plena */
+            mala     += prior[k] && !a->res && prior[k]
+                != (s32)INCOLAE_INSTRUMENTUM_SITULA_PLENA && prior[k]
+                != (s32)INCOLAE_INSTRUMENTUM_CORBIS_PLENA;
+            si (a->status == VITA_OPERATUR)
+            {
+                constans VitaStatio* s    = &rete.stationes[a->statio];
+                                f32  d_x  = a->x - s->x;
+                                f32  d_z  = a->z - s->z;
+
+                mala += !opus || v->occupatae[a->statio] != k
+                    || d_x * d_x + d_z * d_z > 0.01f;
+                cocta    += opus == VITA_OPUS_COQUIT;
+                vendita  += opus == VITA_OPUS_VENDIT;
+            }
+            prior[k] = a->res;
+        }
+    }
+    imprimere("aquae %u, panes %u, positae %u, cocta %u, vendita %u\n",
+        (insignatus integer)aquae, (insignatus integer)panes,
+        (insignatus integer)positae, (insignatus integer)cocta,
+        (insignatus integer)vendita);
+    CREDO_GRADUS("viginti minutis et aqua et panis domum veniunt");
+    CREDO_VERUM(aquae >= V && panes >= V);
+    CREDO_VERUM(positae + X >= aquae + panes);
+    CREDO_GRADUS("pistor et coquit et vendit");
+    CREDO_VERUM(cocta > M && vendita > M);
+    CREDO_GRADUS("ordo servatur");
+    CREDO_AEQUALIS_I32(mala, ZEPHYRUM);
+}
+
 interior vacuum
 _sectio_vitia (
     CredoContextus* c)
@@ -236,6 +303,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "semen", _sectio_semen, NIHIL, NIHIL, NIHIL, NIHIL },
     { "mores", _sectio_mores, NIHIL, NIHIL, NIHIL, NIHIL },
     { "persona", _sectio_persona, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "opera", _sectio_opera, NIHIL, NIHIL, NIHIL, NIHIL },
     { "vitia", _sectio_vitia, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

@@ -15,6 +15,7 @@
 /* <aedilis corpus="lib/incola_vita_pictura.c"/> */
 
 #include "latina.h"
+#include "incola_instrumenta.h"
 #include "incola_vita.h"
 #include "piscina.h"
 #include "statua_locatae.h"
@@ -30,6 +31,7 @@ nomen structura {
     constans IncolaVita* vita;
                  Statua* statuae[INCOLA_VITA_MAXIMI];
      StereometriaMatrix* matrices;    /* INCOLAE_ARTICULI cuique */
+      IncolaInstrumenta* instrumenta;
                     b32* paratae;     /* positura iam semel facta */
                     i32  quadrum;
                     i32  locatae;     /* quadro ultimo */
