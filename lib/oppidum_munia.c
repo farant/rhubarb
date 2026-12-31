@@ -6,6 +6,7 @@
 #define U              OPPIDUM_UNITAS
 #define LONGINQUUM     (1000 * U)
 #define VIA_LIBERA     LXXVII      /* semilatitudo: duo praetereunt */
+#define PLUTEI_SEMI          23      /* 0.35 */
 #define CHORTES              IV
 #define CHORTIS_LONGITUDO    640
 #define CHORTIS_PROFUNDITAS  512
@@ -477,6 +478,35 @@ _altitudo (
     redde y;
 }
 
+/* spatium circa stantem: ab aedificiis et a muris humilibus areae */
+interior s32
+_vacuum_circa (
+    constans Oppidum* o,
+                 s32  x,
+                 s32  z)
+{
+    s32 optima = oppidum_obstaculum(o, x, z);
+    s32 k;
+
+    per (k = ZEPHYRUM; k < o->murorum; k++)
+    {
+        constans OppidumMurus* m = &o->muri[k];
+
+        optima = _minor(optima, _maior(ZEPHYRUM, oppidum_a_segmento(x,
+            z, m->x[ZEPHYRUM], m->z[ZEPHYRUM], m->x[I], m->z[I])
+                - m->crassitudo / II));
+    }
+    /* pluteus areae ad vallem (oppidum_statua.c) */
+    si (o->area.adest)
+    {
+        optima = _minor(optima, _maior(ZEPHYRUM, oppidum_a_segmento(x,
+            z, o->area.x[III], o->area.z[III] - PLUTEI_SEMI,
+            o->area.x[II], o->area.z[II] - PLUTEI_SEMI)
+                - PLUTEI_SEMI));
+    }
+    redde optima;
+}
+
 /* angulus vicinus statione premit: homo secundum parietem paulum cedit,
  * quam minime */
 interior vacuum
@@ -485,15 +515,22 @@ _a_muro_cedere (
     constans MuniaSedes* s,
             MuniaStatio* q)
 {
+    s32 finis = s->genus == MUNIA_SEDES_LIBERA ? LXI : XII;
     s32 k;
 
-    per (k = ZEPHYRUM; k <= XII; k++)
+    per (k = ZEPHYRUM; k <= finis; k++)
     {
-        s32 gressus  = (k + I) / II * IV * (k & I ? I : -I);
-        s32 x        = q->x + s->d_z * gressus / MUNIA_DIRECTIO;
-        s32 z        = q->z - s->d_x * gressus / MUNIA_DIRECTIO;
+        /* in area etiam ante et retro, et longius */
+        s32 n        = k <= XII ? k : k - XII;
+        s32 gressus  = (n + I) / II * IV * (n & I ? I : -I);
+        s32 t        = k <= XII ? gressus : ZEPHYRUM;
+        s32 d        = gressus - t;
+        s32 x        = q->x + (s->d_z * t + s->d_x * d)
+            / MUNIA_DIRECTIO;
+        s32 z        = q->z + (s->d_z * d - s->d_x * t)
+            / MUNIA_DIRECTIO;
 
-        si (oppidum_obstaculum(o, x, z) >= OPPIDUM_MUNIA_CORPUS)
+        si (_vacuum_circa(o, x, z) >= OPPIDUM_MUNIA_CORPUS)
         {
             q->x = x;
             q->z = z;
@@ -853,7 +890,7 @@ oppidum_munia_iudicare (
         constans MuniaStatio* e = &m->stationes[k].statio;
 
         vitia += m->stationes[k].punctum < ZEPHYRUM;
-        vitia += e->actio != MUNIA_ACTIO_SEDET && oppidum_obstaculum(o,
+        vitia += e->actio != MUNIA_ACTIO_SEDET && _vacuum_circa(o,
             e->x, e->z) < OPPIDUM_MUNIA_CORPUS - II;
         vitia += oppidum_in_scalis(o, e->x, e->z, OPPIDUM_MUNIA_CORPUS
             / II);

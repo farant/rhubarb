@@ -412,12 +412,18 @@ _sectio_iunctum (
         }
         per (k = ZEPHYRUM; k < m->stationum; k++)
         {
+            /* sedens in sella est, quae in mole mensulae numeratur */
+            si (m->stationes[k].statio.actio == MUNIA_ACTIO_SEDET)
+            {
+                perge;
+            }
             si (_stans_obstat(&t, (f32)m->stationes[k].statio.x
                 / (f32)OPPIDUM_UNITAS, (f32)m->stationes[k].statio.y
                 / (f32)OPPIDUM_UNITAS, (f32)m->stationes[k].statio.z
                 / (f32)OPPIDUM_UNITAS))
             {
-                imprimere("semen %u opus %d\n", semen, k);
+                imprimere("semen %u opus %d actio %d\n", semen, k,
+                    m->stationes[k].statio.actio);
                 clausae++;
             }
         }

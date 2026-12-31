@@ -39,3 +39,7 @@ First place outside the walls, so a third kind of site: `MUNIA_SEDES_CHORS`, a r
 - That is why the walker works the places out before the first ground tiles are made, not when the town's models are built.
 - Roadside cypresses keep off trodden ground (`_spatium` in `oppidum_apparatus.c`), but only when `Oppidum.calcatum` is set: without a farmyard the town must keep all its trees (its prop suite counted 1839 checks instead of 1891 before that).
 - With a farm, firewood for bakery and tavern comes from it and no longer from outside. Only the data changed for that.
+
+## 2026-12-31 - people at the well and the square's parapet
+
+The town's test over 200 seeds (`probatio_oppidum_tecta`, section `iunctum`) found a work spot inside the parapet of the square (seed 103). `oppidum_obstaculum` knows houses only. `_vacuum_circa` adds the low walls and the parapet, for placing and for judging. In the square a person may now also step back from the edge, up to 1.5 units. Seated guests are exempt in that test: they sit on the stool, which counts as part of the table's solid.
