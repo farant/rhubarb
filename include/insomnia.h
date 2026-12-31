@@ -1,22 +1,29 @@
-/* insomnia.h - INSOMNIA: systema rogatur ne programma sopiat dum ludus
- * agitur. macOS programma fenestrae occultae aut tectae post secundas
- * paucas tardat (App Nap: horologia coniuncta); insomnia hoc vetat
- * (lib/insomnia_macos.m). Ceteri: nihil agit (lib/insomnia_posix.c) -
- * variantes aedilis (macos posix).
+/* insomnia.h - INSOMNIA: systema rogatur ne programma OCCULTUM tardet.
+ * macOS programma sine fenestra visa post secundas paucas tardare
+ * potest (App Nap: horologia coniuncta): mensurae occultae falsae
+ * fiunt. Ceteri nihil agunt (lib/insomnia_posix.c) - variantes aedilis
+ * (macos posix windows).
  *
- * USUS: dum luditur insomnia_ponere("ludus", VERUM); in quiete et in
- * fine insomnia_ponere(NIHIL, FALSUM). Saepe vocari licet: status idem
- * nihil mutat. Vigilia una est per programma */
+ * proscaenium_fenestram_aperire eam pro cursibus occultis solis tenet,
+ * proscaenium_claudere solvit. Ambulator ipse quoque
+ * vocat, dum luditur. Machina et schirmus
+ * dormire possunt. Vigilia una est per programma; cum processu cadit,
+ * etiam post ruinam */
 
 #ifndef INSOMNIA_H
 #define INSOMNIA_H
 
 #include "latina.h"
 
-/* @causa: quid systema monstret (ASCII). Redde: insomnia tenetur */
+/* @causa: quid systema monstret (ASCII). Saepe vocari licet. Redde:
+ * insomnia tenetur */
 b32
 insomnia_ponere (
     constans character* causa,
-                   b32  tenenda);
+                   b32  teneatur);
+
+b32
+insomnia_tenetur (
+    vacuum);
 
 #endif /* INSOMNIA_H */

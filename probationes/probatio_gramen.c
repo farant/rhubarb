@@ -380,6 +380,38 @@ _sectio_copia (
     CREDO_VERUM (gramen_copia(&r, px, p_z, r.aqua + 5.0f,
         TERRENUM_RUPIS_CLIVUS) == 0.0f);
 
+    CREDO_GRADUS ("tegimen: maculae nudae et altae, in aqua nihil");
+    {
+        f32 minimum  = 9.0f;
+        f32 maximum  = 0.0f;
+        b32 siccum   = VERUM;
+
+        CREDO_VERUM (gramen_tegimen(NIHIL, 0.0f, 0.0f) == 0.0f);
+        per (t_z = -XX; t_z <= XX; t_z++)
+        {
+            per (tx = -XX; tx <= XX; tx++)
+            {
+                f32 x = px + (f32)tx * 3.0f;
+                f32 z = p_z + (f32)t_z * 3.0f;
+                f32 v = gramen_tegimen(&r, x, z);
+                f32 h = terrenum_altitudo(&r, x, z);
+
+                si (h < terrenum_aqua_loci(&r, x, z) + 0.3f)
+                {
+                    siccum = siccum && v == 0.0f;
+                    perge;
+                }
+                minimum = v < minimum ? v : minimum;
+                maximum = v > maximum ? v : maximum;
+            }
+        }
+        imprimere("    tegimen %.2f .. %.2f\n", (f64)minimum,
+            (f64)maximum);
+        CREDO_VERUM (siccum);
+        CREDO_VERUM (minimum >= 0.0f && minimum < 0.4f);
+        CREDO_VERUM (maximum > 0.7f && maximum < 2.6f);
+    }
+
     CREDO_GRADUS ("larvae: sub silva rarius, in saxeto nihil");
     {
         f32 silva    = 0.0f;

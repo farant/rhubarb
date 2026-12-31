@@ -24,6 +24,7 @@
 #include "piscina.h"
 #include "fenestra.h"
 #include "tabula_pixelorum.h"
+#include "commentarius.h"
 
 nomen structura Pictrix Pictrix;
 
@@ -532,6 +533,27 @@ f64
 pictrix_horologium_ms (
     constans Pictrix* pictrix,
                  i32  locus);
+
+/* quo titulo locus in commentario notetur (copiatur) */
+vacuum
+pictrix_horologium_nominare (
+               Pictrix* pictrix,
+                   i32  locus,
+    constans character* titulus);
+
+/* COMMENTARIUS (commentarius.h): missa, umbratores versi, exspectatio
+ * schirmi et tempora transituum ibi notantur. Ponatur ante quadrum
+ * primum; commentarius pictricem superet. */
+vacuum
+pictrix_commentarium_ponere (
+         Pictrix* pictrix,
+    Commentarius* commentarius);
+
+/* linea fili domini, ut quod super pictricem stat (statua_pictrix.h)
+ * partes suas notet. NIHIL sine commentario */
+CommentariiLinea*
+pictrix_commentarii_linea (
+    constans Pictrix* pictrix);
 
 /* Umbratores quos compilator re vera vertit (non ex condito lecti);
  * ad initium lentum explicandum et probandum */

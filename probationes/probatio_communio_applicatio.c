@@ -1701,6 +1701,9 @@ _sectio_claudere_in_modis (
     CREDO_GRADUS("ITERUM claudit: FINIS intra, nihil post");
     ca = claudendam_parare(&o, &fa, va, &a, COMMUNIO_TACTUS_ITERUM);
     CREDO_NECESSE_NON_NIHIL(ca);
+    /* res ANTE horam advenire debet: CC ms in machina onerata non
+     * sufficiunt, et ULTIMUS pro ITERUM venit (ruptum 2026-12-31) */
+    communio_applicatio_tactus_moram_ponere(ca, V * M);
     tangere("ficta.res", ignota, FALSUM);
     CREDO_AEQUALIS_I32(fa.tactus, II);
     CREDO_NECESSE(actum(vb, "p"));

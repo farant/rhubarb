@@ -125,14 +125,14 @@ _simulare (
         {
             redde -I;
         }
-        *brevia += k > ZEPHYRUM && ms < X ? I : ZEPHYRUM;
-        _hora += laboris;
+        *brevia  += k > ZEPHYRUM && ms < X ? I : ZEPHYRUM;
+        _hora    += laboris;
         si (cycli > ZEPHYRUM)
         {
             s64 decimae = _hora * X;
 
-            decimae += (cycli - decimae % cycli) % cycli;
-            _hora = (decimae + IX) / X;
+            decimae  += (cycli - decimae % cycli) % cycli;
+            _hora    = (decimae + IX) / X;
         }
     }
     redde _hora - initium;
