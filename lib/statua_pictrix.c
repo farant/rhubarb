@@ -171,8 +171,12 @@ structura StatuaPictrix {
                  i32  praeviarum;
                  b32  solidi_negati;
                  b32  velum_adest;      /* item */
+<<<<<<< HEAD
                  b32  frondes_adsunt;   /* item */
   StereometriaVector  frondium_scopus;  /* persona in mundo */
+=======
+                 b32  parvis_cedendum;  /* item */
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
                  b32  solidis_utendum;
                  b32  foramen_adest;    /* huius quadri */
                  b32  herbae_tingunt;   /* item: colorant virides */
@@ -202,7 +206,10 @@ StatuaPictrixQualitas  qualitas;
                   i32  fidarum;
       constans Statua* observatae[STATUA_PICTRIX_OBSERVATAE_MAXIMAE];
                   i32  observatarum;
-           Inscriptio  inscriptiones[STATUA_PICTRIX_STATUAE_MAXIMAE];
+    /* texturae ante statuas suas traditae (-_texturam_praesumere) */
+                  s32 praesumptae[STATUA_PICTRIX_PRAESUMPTAE_MAXIMAE];
+                  i32 praesumptarum;
+           Inscriptio inscriptiones[STATUA_PICTRIX_STATUAE_MAXIMAE];
                  i32  paratarum;    /* numerus ultimus datus */
                  /* inscriptiones per statuam: caput catenae cuiusque
                   * situlae et proxima in catena (index + I; ZEPHYRUM:
@@ -388,6 +395,23 @@ statua_pictrix_observare (
     }
     sp->observatae[sp->observatarum++] = statua;
     redde VERUM;
+}
+
+vacuum
+statua_pictrix_neglegere (
+      StatuaPictrix* sp,
+    constans Statua* statua)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; sp && k < sp->observatarum; k++)
+    {
+        si (sp->observatae[k] == statua)
+        {
+            sp->observatae[k] = sp->observatae[--sp->observatarum];
+            redde;
+        }
+    }
 }
 
 interior b32
@@ -1821,6 +1845,30 @@ _solidos_parare (
 }
 
 /* texturae statuae inscriptae; quae defit SINE_INDICE est */
+/* tabula (relevum, asperitas) leniter legitur: gradus minores accipit;
+ * textura coloris pixelum proximum, nisi materiae proiectae est
+ * (leniter et ea legitur) */
+interior b32
+_textura_lenis (
+    constans Statua* statua,
+                i32  index)
+{
+    i32 m;
+
+    per (m = ZEPHYRUM; m < statua->materiarum; m++)
+    {
+        si (   statua->materiae[m].tabula_normalium == index + I
+            || statua->materiae[m].tabula_physica   == index + I
+            || (   (statua->materiae[m].proiecta > 0.0f
+                    || statua->materiae[m].procul_lenis)
+                && statua->materiae[m].textura == (s32)index))
+        {
+            redde VERUM;
+        }
+    }
+    redde FALSUM;
+}
+
 interior b32
 _texturas_tenere (
       StatuaPictrix* sp,
@@ -1832,24 +1880,8 @@ _texturas_tenere (
 
     per (k = ZEPHYRUM; bene && k < statua->texturarum; k++)
     {
-        /* tabula (relevum, asperitas) leniter legitur: gradus
-         * minores accipit; textura coloris pixelum proximum, nisi
-         * materiae proiectae est (leniter et ea legitur) */
-        b32 tabula = FALSUM;
-        i32 m;
-
-        per (m = ZEPHYRUM; m < statua->materiarum; m++)
-        {
-            si (   statua->materiae[m].tabula_normalium == k + I
-                || statua->materiae[m].tabula_physica   == k + I
-                || (   statua->materiae[m].proiecta > 0.0f
-                    && statua->materiae[m].textura == (s32)k))
-            {
-                tabula = VERUM;
-            }
-        }
         in->texturae[k] = _texturam_tenere(sp, &statua->texturae[k],
-            tabula, (s32)(in - sp->inscriptiones));
+            _textura_lenis(statua, k), (s32)(in - sp->inscriptiones));
         bene = in->texturae[k] >= ZEPHYRUM;
     }
     redde bene;
@@ -1997,6 +2029,73 @@ statua_pictrix_parare (
         redde FALSUM;
     }
     redde VERUM;
+}
+
+b32
+statua_pictrix_texturam_praesumere (
+     StatuaPictrix* sp,
+    constans Statua* statua)
+{
+    i32 k;
+
+    si (!sp || !sp->pictrix || !statua)
+    {
+        redde FALSUM;
+    }
+    per (k = ZEPHYRUM; k < statua->texturarum; k++)
+    {
+        constans Imago* imago = &statua->texturae[k];
+                   b32  adest = !imago->pixela;
+                   i32  j;
+                   s32  index;
+
+        per (j = ZEPHYRUM; !adest && j < sp->texturarum_summa; j++)
+        {
+            adest = sp->texturae[j].tenentes > ZEPHYRUM
+                && sp->texturae[j].fons == imago->pixela
+                && sp->texturae[j].clavis.mensura_a == imago->latitudo
+                && sp->texturae[j].clavis.mensura_b == imago->altitudo;
+        }
+        si (adest)
+        {
+            perge;
+        }
+        si (sp->praesumptarum >= STATUA_PICTRIX_PRAESUMPTAE_MAXIMAE)
+        {
+            redde FALSUM;
+        }
+        index = _texturam_tenere(sp, imago, _textura_lenis(statua, k),
+            SINE_INDICE);
+        si (index < ZEPHYRUM)
+        {
+            redde FALSUM;
+        }
+        sp->praesumptae[sp->praesumptarum++] = index;
+        redde VERUM;
+    }
+    redde FALSUM;
+}
+
+vacuum
+statua_pictrix_praesumptas_dimittere (
+    StatuaPictrix* sp)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; sp && k < sp->praesumptarum; k++)
+    {
+        s32 t = sp->praesumptae[k];
+
+        si (sp->texturae[t].fontis_locus == SINE_INDICE)
+        {
+            sp->texturae[t].fons = NIHIL;    /* pixela mori possunt */
+        }
+        _texturam_dimittere(sp, t);
+    }
+    si (sp)
+    {
+        sp->praesumptarum = ZEPHYRUM;
+    }
 }
 
 /* geometria propria statuae cuius loca mutantur: vertices ordine suo,
@@ -2152,6 +2251,7 @@ statua_pictrix_omnes_dimittere (
 {
     s32 k;
 
+    statua_pictrix_praesumptas_dimittere(sp);
     per (k = ZEPHYRUM; sp && sp->pictrix
         && k < STATUA_PICTRIX_STATUAE_MAXIMAE; k++)
     {
@@ -2423,6 +2523,23 @@ nomen structura {
     i32 observati;      /* indices statuarum observatarum */
 } Summa;
 
+/* latus maius texturae in texellis, ut in pictrice est: qualitas
+ * eam minuere potuit (_pixela_minuere) */
+interior f32
+_latus_texturae (
+    constans StatuaPictrix* sp,
+            constans Imago* imago)
+{
+    i32 latus = imago->latitudo > imago->altitudo ? imago->latitudo
+        : imago->altitudo;
+    i32 finis = sp->qualitas.texturae_latus;
+
+    per (; finis > ZEPHYRUM && latus > finis; latus /= II)
+    {
+    }
+    redde (f32)latus;
+}
+
 /* partes eiusdem clavis in pictionem unam */
 /* puteo aperto herba et plantae molles cum solo exciduntur (focus
  * castrorum in prato); clauso solum quod vocans dixit */
@@ -2479,7 +2596,11 @@ _pictionem_componere (
                 : 0.0f)
             + (materia->ubique ? 32.0f : 0.0f)
             + (materia->cedens ? 64.0f : 0.0f)
+<<<<<<< HEAD
             + (frons ? 128.0f : 0.0f);
+=======
+            + (materia->parva && sp->parvis_cedendum ? 128.0f : 0.0f);
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
         propria->tempestas[2]  = materia->ventosa;
         propria->tempestas[3]  = materia->tremula;
         propria->varia[3]      = materia->metallum;
@@ -2519,6 +2640,13 @@ _pictionem_componere (
             ? PICTRIX_CAPTOR_LINEARIS_REPETENS
             : PICTRIX_CAPTOR_LINEARIS;
         pictio->captores[3] = pictio->captores[2];
+        /* color e longinquo lenis: latus texturae in texellis
+         * (mensura texturae ipsius, post minutionem) */
+        si (materia->procul_lenis && materia->textura >= ZEPHYRUM)
+        {
+            propria->tabulae[3] = _latus_texturae(sp,
+                &s->texturae[materia->textura]);
+        }
         /* materia proiecta: latus tegulae; umbrator tum per locum
          * in statua legit, semper repetens */
         si (materia->proiecta > 0.0f)
@@ -2541,8 +2669,14 @@ _pictionem_componere (
         propria->tabulae[2]  = materia->herbosa;
     }
     /* res cedens dum velum adest: umbrator apertus velum non habet */
+<<<<<<< HEAD
     alioquin si (   (frons || (materia && materia->cedens
                          && sp->velum_adest))
+=======
+    alioquin si (   materia
+                 && (   (materia->cedens && sp->velum_adest)
+                     || (materia->parva && sp->parvis_cedendum))
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
                  && c->apparatus == sp->lucidi)
     {
         pictio->apparatus = sp->lucerni[facies];
@@ -2557,6 +2691,7 @@ _pictionem_componere (
                  && !(materia && (materia->horizontis
                  || (materia->viridis && sp->herbae_tingunt)
                  || (materia->cedens && sp->velum_adest)
+                 || (materia->parva && sp->parvis_cedendum)
                  || materia->proiecta > 0.0f
                  || (c->perforans && _perforatur(c, materia)))))
     {
@@ -3343,6 +3478,7 @@ statua_pictrix_lux_ordinaria (vacuum)
         { 0.0f, 0.0f, 0.0f, 0.0f }, /* frondes: nullae */
         { { { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f },
             { 0.0f, 0.0f, 0.0f }, 0.0f } }, /* cedentes: nullae */
+        FALSUM,                     /* parvis non ceditur */
         { { { 0.0f, 0.0f, 0.0f }, 0.0f, { 0.0f, 0.0f, 0.0f }, 0.0f } },
         ZEPHYRUM,                   /* foci: nulli */
         FALSUM,                     /* foci densi */
@@ -4486,6 +4622,7 @@ statua_pictrix_scaenam_pingere (
         sp->perforans     = lux && lux->puteus[II] > 0.0f;
         sp->lucernis_utendum = lux && (lux->foci_numerus > ZEPHYRUM
             || lux->resultus_vis > 0.0f);
+<<<<<<< HEAD
         sp->frondes_adsunt = lux && lux->frondes[III] > 0.0f;
         si (sp->frondes_adsunt)
         {
@@ -4493,6 +4630,9 @@ statua_pictrix_scaenam_pingere (
                 lux->frondes[ZEPHYRUM], lux->frondes[I],
                 lux->frondes[II]);
         }
+=======
+        sp->parvis_cedendum = lux && lux->parvis_cedendum;
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
         sp->velum_adest = lux && (lux->velum[III] > 0.0f
             || lux->cedentes[ZEPHYRUM].vis > 0.0f
             || lux->cedentes[I].vis > 0.0f

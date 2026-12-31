@@ -2,7 +2,7 @@
 #include "latina.h"
 #include "ambulator_artes.h"
 #include "artes.h"
-#include "artes_praemium.h"
+#include "experientia.h"
 #include "eventus.h"
 #include "harena_arbor.h"
 #include "harena_fenestra.h"
@@ -11,6 +11,7 @@
 #include "ligamina.h"
 #include "moderamen.h"
 #include "credo.h"
+#include "delineare_mandata.h"
 #include <string.h>
 
 /* pressa et soluta inter duos gradus */
@@ -340,21 +341,69 @@ interior vacuum
 _sectio_victi (
     CredoContextus* c)
 {
-          ArtesPraemium p;
-             ArtesMores m = artes_mores_ordinarii();
-                  Artes artes;
+     ExperientiaVisus v;
+     ExperientiaMores m = experientia_mores_ordinarii();
+                Artes artes;
+      HarenaScriptura s;
+                  i32 k;
+                  i32 quot[II];
 
-    (vacuum)c;
-    memset(&p, ZEPHYRUM, magnitudo(p));
+    memset(&v, ZEPHYRUM, magnitudo(v));
     harena_merces_incipere(&_merces, ZEPHYRUM, I);
     artes_incipere(&artes);
-    CREDO_FALSUM(harena_arbor_victos_curare(&p, &artes, &m,
-        &_merces));
-    _merces.victi[ARTES_VICTUS_GIGAS] = II;
-    CREDO_VERUM(harena_arbor_victos_curare(&p, &artes, &m, &_merces));
-    CREDO_FALSUM(harena_arbor_victos_curare(&p, &artes, &m,
-        &_merces));
+    m.primus                     = X;
+    m.crescit                    = ZEPHYRUM;
+    m.fontes[EXPERIENTIA_GIGAS]  = XII;
+    CREDO_FALSUM(harena_arbor_victos_curare(&v, &artes, &m, &_merces,
+        0.02f));
+    _merces.victi[EXPERIENTIA_GIGAS] = II;
+    CREDO_VERUM(harena_arbor_victos_curare(&v, &artes, &m, &_merces,
+        0.02f));
+    CREDO_FALSUM(harena_arbor_victos_curare(&v, &artes, &m, &_merces,
+        0.02f));
     CREDO_AEQUALIS_S32(artes.merita, II);
+    CREDO_AEQUALIS_S32(artes.experientia, IV);
+    CREDO_VERUM(_merces.emit);
+
+    CREDO_GRADUS("linea pingitur dum restat, sub tabella tacet");
+    memset(&s, ZEPHYRUM, magnitudo(s));
+    s.piscina  = c->piscina;
+    s.tabula   = tabula_pixelorum_creare_nuda(c->piscina,
+        HARENA_SCRIPTURAE_LATITUDO, HARENA_SCRIPTURAE_ALTITUDO);
+    CREDO_NECESSE(s.tabula != NIHIL);
+    per (k = ZEPHYRUM; k < II; k++)
+    {
+        i32 x;
+
+        tabula_pixelorum_vacare(s.tabula, ZEPHYRUM);
+        s.tacet = k == I;
+        harena_arbor_experientiam_pingere(&v, &artes, "Monitum",
+            HARENA_EXPERIENTIA_SUMMA, &s);
+        quot[k] = ZEPHYRUM;
+        per (x = ZEPHYRUM; x < HARENA_SCRIPTURAE_LATITUDO; x++)
+        {
+            quot[k] += tabula_pixelorum_obtinere_pixelum(s.tabula, x,
+                XV) != ZEPHYRUM ? I : ZEPHYRUM;
+        }
+    }
+    CREDO_AEQUALIS_I32(quot[ZEPHYRUM], CII);
+    CREDO_AEQUALIS_I32(quot[I], ZEPHYRUM);
+    /* infra: summum schirmi vacuum manet */
+    tabula_pixelorum_vacare(s.tabula, ZEPHYRUM);
+    s.tacet = FALSUM;
+    harena_arbor_experientiam_pingere(&v, &artes, "Monitum",
+        HARENA_EXPERIENTIA_TURBAE, &s);
+    quot[ZEPHYRUM]  = ZEPHYRUM;
+    quot[I]         = ZEPHYRUM;
+    per (k = ZEPHYRUM; k < HARENA_SCRIPTURAE_LATITUDO; k++)
+    {
+        quot[ZEPHYRUM] += tabula_pixelorum_obtinere_pixelum(s.tabula, k,
+            XV) != ZEPHYRUM ? I : ZEPHYRUM;
+        quot[I]        += tabula_pixelorum_obtinere_pixelum(s.tabula, k,
+            CLXXIII) != ZEPHYRUM ? I : ZEPHYRUM;
+    }
+    CREDO_AEQUALIS_I32(quot[ZEPHYRUM], ZEPHYRUM);
+    CREDO_AEQUALIS_I32(quot[I], CII);
 }
 
 /* sub caelo: clavis aut bulla quae aperuit adhuc tenta non claudit */

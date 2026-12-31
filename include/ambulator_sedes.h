@@ -15,6 +15,9 @@
  * insulae, orbis_insulae_loca.h) nihil horum stat, ne quid moveatur cum
  * formae veniunt.
  *
+ * OPPIDA: locus oppidi electus (mores.oppida) servatus est
+ * eodem modo: castella, castra, antra, gigantes, stelae extra stant.
+ *
  * Numeri omnes in ambulator_sedes_mores_ordinarii. In mundo sine insula nihil
  * agitur, et regio eadem manet.
  *
@@ -33,6 +36,11 @@
 #include "terrenum.h"
 
 #define AMBULATOR_SEDES_TENENDAE  IV
+#define AMBULATOR_SEDES_OPPIDA    IV
+/* terra oppidi, unitates mundi a turri: ut craticula soli in oppidum.h */
+#define AMBULATOR_SEDES_OPPIDI_SEMI_LATITUDO  176
+#define AMBULATOR_SEDES_OPPIDI_SUPRA     XLVIII
+#define AMBULATOR_SEDES_OPPIDI_INFRA     144
 
 /* locus cuius cella semper licet, prope initium ludi */
 nomen structura {
@@ -41,11 +49,21 @@ nomen structura {
     f32 z;
 } AmbulatorSedesTenenda;
 
+/* locus oppidi: turris, et quo oppidum descendit
+ * (oppidum_situs_directio) */
+nomen structura {
+    s32 x;
+    s32 z;
+    s32 directio;
+} AmbulatorSedesOppidum;
+
 nomen structura {
     /* unitates inter puncta cellarum; propiores non ambae licent */
                       f32 distantia[TERRENUM_SEDIUM_GENERA];
                       i32 tenendarum;
     AmbulatorSedesTenenda tenendae[AMBULATOR_SEDES_TENENDAE];
+                      i32 oppidorum;
+    AmbulatorSedesOppidum oppida[AMBULATOR_SEDES_OPPIDA];
 } AmbulatorSedesMores;
 
 /* cellae generis unius: quadratum circa initium mundi */
@@ -59,6 +77,8 @@ nomen structura {
 /* vivat quamdiu regio et transcripta */
 nomen structura {
        AmbulatorSedesGenus  genera[TERRENUM_SEDIUM_GENERA];
+                       i32  oppidorum;
+     AmbulatorSedesOppidum  oppida[AMBULATOR_SEDES_OPPIDA];
     constans OrbisTerrenum* orbis;
 } AmbulatorSedes;
 

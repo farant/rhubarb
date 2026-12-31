@@ -442,6 +442,13 @@ Stone walls that fall into ruin. They know nothing of castles.
 |---|---|---|
 | `orbis_terrenum` | Lets the coarse world shape the generated ground: height, lakes, rivers and biomes. Also gives an island its climate: warm south coast, cool north and mountains. `orbis_terrenum_insulam_parare` takes the shape from `orbis_insula` instead, and `orbis_terrenum_saxa_dare` then puts schist and tuff where that island has them. | `orbis_terrenum_parare(piscina, &mundus, latus, &regio, &vitium)` |
 
+### `oppidum_situs`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `oppidum_locatio` | Places a town in the world and turns it to one of 16 directions. The only spot where town axes and world axes meet: points, statues, sun and ground height. | `oppidum_locatio(x, z, libra, directio)` |
+| `oppidum_situs` | Where hill towns could stand on a generated island: finds places, scores each one (slope, tower knob, cliff, tuff, water, road, fields) and gives the direction the town goes down. The town generator still has to judge the place. | `oppidum_situs_quaerere(piscina, &terra, &mores, tenentur, numerus, loca, capacitas)` |
+
 ### `pictura_qualitas`
 
 | Module | What it is for | Start with |
@@ -701,8 +708,19 @@ a player who spent more than the pool holds gets every point back, once.
 | Module | What it is for | Start with |
 |---|---|---|
 | `artes` | Points to spend, seven branches of three skills, free respec, eight saved builds with names, a notebook of synergies, and all of it as one line of text. | `artes_incipere(&a)`, `artes_mutare(&a, player, IACTUS_FRIGIDA)`, then `iactus.modi[player] = a.nodi[player]` |
-| `artes_praemium` | Skill points for beating a boss, how many points there are at the start, and the message about them. The numbers are settings: `artes.puncta.initium`, `artes.puncta.gigas`. | `artes_praemium_dare(&p, &artes, &mores, ARTES_VICTUS_GIGAS)` |
 | `artes_tabella` | The screen for it: five pages (acorn, bow, melee, builds, notebook) drawn into a 320 x 180 pixel table, worked with four directions and a few buttons. | `artes_tabella_agere(&t, &a, ARTES_ACTIO_ELIGERE)`, `artes_tabella_pingere(&t, &a, pixels, piscina)` |
+
+### `experientia`
+
+The character's level. Everything beaten gives experience points (XP), and
+each level gives one skill point for the shared pool of `artes`. Any part of a
+game needs two calls: `experientia_dare` to award XP and `experientia_gradus`
+to ask the level. The level is not stored by itself: it is the number of points
+earned plus one, so an old save has the level its points deserve.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `experientia` | What each monster gives, how much each level needs, the state of the XP bar. One table, all of it settings: `artes.experientia.*` for the monsters, `artes.gradus.primus` and `artes.gradus.crescit` for the curve. | `experientia_dare(&visus, &artes, &mores, EXPERIENTIA_LIMAX, 1)`, `experientia_gradus(&artes)`; after a fight step `experientia_victos_numerare(&pugna, victi)` and `experientia_curare(&visus, &artes, &mores, victi, dt)` |
 
 ### `iactus`
 
@@ -1230,7 +1248,6 @@ A small Italian hill town on a steep slope: a watchtower on top, rows of houses 
 | `oppidum_facies` | Where a house front has windows, so that walls, props and works agree. | `oppidum_fenestras_legere(oppidum, aedificium, superior, &facies)` |
 | `oppidum_lumina` | Where the town shines at night, as data: lanterns at gates, well, stairs, arches and square, the tavern lamp, forge and oven, and which windows are lit until when. | `oppidum_lumina_legere(oppidum, munia, lumina, maxima)` |
 | `oppidum_iudicium` | Counts faults in a plan: floating or buried houses, blocked lanes, doors nobody can reach. | `oppidum_iudicare(piscina, oppidum, &iudicium)` |
-| `oppidum_locatio` | Places a town in the world and turns it to one of 16 directions. The only spot where town axes and world axes meet: points, statues, sun and ground height. | `oppidum_locatio(x, z, libra, directio)` |
 | `oppidum_locus` | Puts the town and its hill into generated ground. | `oppidum_locum_ponere(piscina, &praecepta, semen, &regio, &locus)` |
 | `oppidum_materia` | Makes the town's textures: tuff courses, worn plaster, roof tiles, paving, wood. | `oppidum_materiam_generare(piscina, &petra, semen, &materia)` |
 | `oppidum_munia` | Puts the well, the bakery and the smithy (`munia`) into the town: which house fronts are fit, what must stay free, and where people stand to work. | `oppidum_munia_struere(piscina, oppidum, rete, oppidum_munia_formae())` |
@@ -1238,6 +1255,9 @@ A small Italian hill town on a steep slope: a watchtower on top, rows of houses 
 | `oppidum_conclave` | Turns a house of the town into the request for its room: door, windows, oven and counter sit where they are seen from the street. In the walker: -conclavia 1. | `oppidum_conclavia_legere(oppidum, rete, munia, domus, maximae)` |
 | `oppidum_rete` | The walkways as a network: points, ways, doors and places to stand, for the people who live there. | `oppidum_rete_struere(piscina, oppidum)` |
 | `oppidum_statua` | Builds the shapes, and a simpler set to walk on. Roofs, eaves and gate tops are walked on as drawn. | `oppidum_statuas_struere(piscina, oppidum, &materia, &rupes, gradus, partes)` |
+| `oppidum_ripa` | Finds and draws the stepped way from the lower gate over the cliff to the water. | `oppidum_viam_ripae_ducere(piscina, oppidum, murus, aqua, datum)` |
+| `oppidum_specula` | The lookout: one house of the lowest row becomes a terrace with a low wall and a bench, where the view over the river is best. Only for towns that ask for it. | `praecepta.specula = VERUM`, then `oppidum_struere` |
+| `oppidum_substructio` | The supporting wall with piers and arches where the lowest houses stand over a cliff. | `oppidum_substruere(piscina, oppidum)` |
 | `tools/oppidum` | The program: draws the plan from above and checks many seeds. | `bin/oppidum pingere -o plan.png -semen 1` |
 
 ### `conclave_italicum`
@@ -1319,6 +1339,7 @@ The walker itself.
 | `ambulator_sermones` | Lets the villagers of the walker speak: badgers Japanese, crows Latin. | `ambulator_sermones_parare(&a, vita, semen, argv[0], pictrix, piscina)` |
 | `ambulator_fumaria` | Which chimney of the hill town smokes at which hour: bakery before dawn, smithy while working, homes toward evening (-fumaria 0 for none). | `ambulator_fumaria_curare(&f, hora, x, z, ventus, ms)` |
 | `ambulator_puteus` | The town well's bucket and rope: down, filled and up again in time with the hands of the villager who draws water. | `ambulator_puteum_gradui(&p, vita, seconds)`, then `ambulator_puteum_locare(&p, eye, index)` |
+| `ambulator_oppidum` | Loads the town as the player walks up and gives its memory back afterwards; from afar a simple town without textures. | `ambulator_oppidum_curare(&a, workers, x, z)` each frame, then `ambulator_oppidum_opera` |
 | `ambulator_lumina` | The hill town and the merchants' camps at night: lanterns, lit windows, forge and oven, and a halo for far lights. On by default (3); setting pictura.nox or -lumina-foris: 0 off, 1 glow, 2 light and shadow, 3 bounced light. The Potato picture never goes above 1. | `ambulator_lumina_locare(&a, elevatio, minuta, tempus, index)` |
 | `ambulator_pugna_pictura` | Draws the slimes, swings, sparks and hearts, and poses the character while it fights. | `ambulator_pugna_pictura_creare(piscina, limax)` |
 | `ambulator_pugna_sonus` | A sound for each combat event, through the walker's ambient sound. | `ambulator_pugna_sonum_gradui(&s, &ambiens, &pugna)` |
@@ -1503,7 +1524,7 @@ down, so `-solum 7` is the battlefield.
 | `harena_merces_pictura` | Draws the camp, the merchant, wares, acorns and pets, all built from code. | `harena_merces_locare(mp, &merces, &h, index, mundi)` |
 | `harena_merces_scriptura` | Writes the acorn count, dash charges, prices and messages. | `harena_merces_scribere(&merces, &mores, &pugna, tabula, piscina, VERUM)` |
 | `harena_artes` | Watches the fight for combinations of skills and elements and writes new ones into the notebook of `artes`. | after each step: `harena_artes_gradi(&h, &artes, &d->iactus.missilia, &d->elementa.leges)` |
-| `harena_arbor` | Works the skill tree screen with the dungeon's keys and left stick, and writes the "New in your notebook" message. Used by the dungeon game and by the walker's caves. | `harena_arborem_aperire(&a, &ligamina, player)`, then every step `harena_arborem_curare(&a, &ligamina, &artes)`; after a fight step `harena_arbor_victos_curare(&p, &artes, &mores, &merces)` |
+| `harena_arbor` | Works the skill tree screen with the dungeon's keys and left stick, and writes the "New in your notebook" message. Also draws the XP bar and the level-up message. Used by the dungeon game and by the walker's caves. | `harena_arborem_aperire(&a, &ligamina, player)`, then every step `harena_arborem_curare(&a, &ligamina, &artes)`; after a fight step `harena_arbor_victos_curare(&visus, &artes, &mores, &merces, dt)` |
 | `harena_iactus` | Joins the thrown acorn to the dungeon: throws in hand that come back one by one, the nearest enemy when nobody aims, barrels, the switches as settings. | put `d->iactus.voluntates[k]` (with `telum`), `modi[k]` and `arci[k]` before `harena_descensus_gradi` |
 | `harena_elementa` | Joins the elements to the dungeon; with the setting `elementa.dolia` every barrel is a frost barrel, and a thrown acorn with `iactus.frigida`, `iactus.ignea` or `iactus.fulgens` brings its element to whoever it hits and to the floor. | `harena_elementa_gradi` last, after everything that hurts |
 | `harena_elementa_pictura` | Draws frozen enemies' crystals, ice and fire on the floor, flames on burning enemies, lightning, what an acorn or sprout carries, and frosted barrels; throws shards, plays the sounds. It reads only the state of `pugna_elementa`, so frost from any source looks the same. | `harena_elementa_locare(p, &elementa, hypogeum, missilia, pugna, index, mundi, pars)` |

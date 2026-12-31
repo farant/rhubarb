@@ -109,7 +109,17 @@ nomen structura {
                  b32 oculi_locatus;    /* FALSUM: statim ad petitum */
                  f32 oculi_angustiae;  /* secundae sine loco intra
                                         * fines, manu quiescente */
+    f32 oculi_parietum;   /* quamdiu stat; -1: iam iudicatum */
+    b32 oculi_lente;
                  b32 oculi_vertitur;   /* ipse ad viam se vertit */
+    /* PROSPECTUS (vocans ponit; radius 0: nullus): qui in circulo stat,
+     * manu quiescente, oculum lente ad gyrum eius versum habet */
+                 f32 prospectus_x;
+                 f32 prospectus_z;
+                 f32 prospectus_radius;
+                 f32 prospectus_gyrus;
+                 f32 prospectus_inclinatio;
+                 b32 oculi_prospicit;    /* ad prospectum vertitur */
                  f32 oculi_versus;     /* gyrus quo tunc it */
                  f32 oculi_visus_gyrus;       /* ut pingitur */
                  f32 oculi_visus_inclinatio;

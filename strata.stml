@@ -151,6 +151,9 @@
     <familia titulus="orbis_terrenum" moduli="orbis_terrenum"
              descriptio="mundus latus terram generatam regit"
              utitur="orbis terrenum"/>
+    <familia titulus="oppidum_situs" moduli="oppidum_locatio oppidum_situs"
+             descriptio="ubi oppida in insula generata stent, et quo versa: loca quaerere, oppidum in mundo ponere"
+             utitur="fixus orbis_terrenum"/>
     <familia titulus="gramen" moduli="gramen" utitur="terrenum"/>
     <familia titulus="pictura_qualitas" moduli="pictura_qualitas pictura_constitutio"
              descriptio="quantum operae pictura poscat: optio lineae et pictura simplex tabulae communis"/>
@@ -184,8 +187,10 @@
              descriptio="artes XXI ictuum comminus: tituli et numeri soli"/>
     <familia titulus="telum" utitur="iactus arcus" moduli="telum"
              descriptio="quod telum in manu est, quando mittat: copia, mora, arcus tensio"/>
-    <familia titulus="artes" utitur="iactus arcus ictus telum" moduli="artes artes_praemium artes_tabella"
+    <familia titulus="artes" utitur="iactus arcus ictus telum" moduli="artes artes_tabella"
              descriptio="arbores artium glandis, arcus, ictuum: puncta, series servatae, liber concursuum, tabella eius"/>
+    <familia titulus="experientia" utitur="artes pugna" moduli="experientia"
+             descriptio="quid victi doceant, quando gradus personae crescat, linea eius; sine pictura"/>
     <familia titulus="pugna_ictus" utitur="pugna iactus ictus" moduli="pugna_ictus"
              descriptio="quid artes ictuum in pugna faciant: falces, turbo, anulus, linea ignis; sine pictura"/>
     <familia titulus="missilia" utitur="pugna iactus" moduli="missilia"
@@ -340,8 +345,8 @@
              moduli="apparatus apparatus_italicus"/>
     <familia titulus="oppidum"
              descriptio="oppidum in clivo: consilium ex semine et terra, statuae, texturae, iudicium, mundus probationis"
-             moduli="oppidum oppidum_clivus oppidum_iudicium oppidum_locatio oppidum_locus
-                     oppidum_materia oppidum_munia oppidum_munia_statua oppidum_rete oppidum_statua oppidum_facies oppidum_lumina oppidum_apparatus oppidum_campana oppidum_conclave oppidum_caminus oppidum_cedens"
+             moduli="oppidum oppidum_clivus oppidum_iudicium oppidum_locus
+                     oppidum_materia oppidum_munia oppidum_munia_statua oppidum_rete oppidum_statua oppidum_facies oppidum_lumina oppidum_apparatus oppidum_campana oppidum_conclave oppidum_caminus oppidum_cedens oppidum_ripa oppidum_specula oppidum_substructio"
              plagulae="tools/oppidum.c"/>
     <familia titulus="conclave_italicum" moduli="conclave_statua conclave_supellex conclave_tinctae"
              descriptio="stilus conclavium oppidi Italici"
@@ -406,7 +411,7 @@
                      ambulator_charta charta_insulae charta_visus charta_viva
                      ambulator_defectus ambulator_electio ambulator_electio_scaena
                      ambulator_iussum ambulator_officina ambulator_rota ambulator_servata ambulator_signatura
-                     ambulator_gigas ambulator_hypogeum ambulator_pedes ambulator_pernox ambulator_pugna ambulator_scansio ambulator_unda ambulator_circuli ambulator_aliger ambulator_vallis ambulator_vicani ambulator_puteus ambulator_sermones
+                     ambulator_gigas ambulator_hypogeum ambulator_pedes ambulator_pernox ambulator_pugna ambulator_scansio ambulator_unda ambulator_circuli ambulator_aliger ambulator_vallis ambulator_vicani ambulator_puteus ambulator_oppidum ambulator_sermones
                      ambulator_pugna_pictura ambulator_pugna_sonus ambulator_praeda
                      ambulator_visor ambulator_visor_pictura
                      genitor_index genitor_tabella"

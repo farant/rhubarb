@@ -54,6 +54,9 @@ nomen structura {
              s32  n;
              s32  origo_x;
              s32  origo_z;
+    /* n x n: I ubi petra abest (murus ibi stat), 0 ubi licet; NIHIL:
+     * ubique licet */
+    constans f32* vetita;
 } TerrenumTofiCampus;
 
 nomen structura {

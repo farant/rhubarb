@@ -81,6 +81,7 @@ _materias_parare (
         m->sine_umbra  = VERUM;
         m->ubique      = VERUM;
         m->cedens      = VERUM;
+        m->parva       = VERUM;
         m->emissiva    = emissiva;
     }
 }
@@ -210,16 +211,16 @@ _flammam_struere (
     {
         redde FALSUM;
     }
-    rubra  = _color(s, 255.0f, 122.0f, 36.0f);
-    flava  = _color(s, 255.0f, 214.0f, 110.0f);
+    rubra = _color(s, 255.0f, 122.0f, 36.0f);
+    flava = _color(s, 255.0f, 214.0f, 110.0f);
     per (k = ZEPHYRUM; k < VI; k++)
     {
         f32 t     = (f32)k * 1.0471976f + (f32)index * 0.7f;
         f32 altum = 0.62f + 0.36f * (f32)sin((f64)(k * 5u + index
             * 11u));
-        f32 r     = k == ZEPHYRUM ? 0.0f : 0.17f;
-        f32 x     = r * (f32)cos((f64)t);
-        f32 z     = r * (f32)sin((f64)t);
+        f32 r = k == ZEPHYRUM ? 0.0f : 0.17f;
+        f32 x = r * (f32)cos((f64)t);
+        f32 z = r * (f32)sin((f64)t);
 
         statua_structor_tubus(s, rubra, stereometria_vector(x, 0.12f,
             z), k == ZEPHYRUM ? 0.24f : 0.15f, stereometria_vector(x
@@ -265,8 +266,8 @@ ambulator_lumina_parare (
     per (k = ZEPHYRUM; k < AMBULATOR_FLAMMAE && bene; k++)
     {
         bene = _flammam_struere(piscina, k, &a->flammae[k]);
-        a->flammulae[k]        = a->flammae[k];
-        a->flammulae[k].scala  = IGNIS_SCALA;
+        a->flammulae[k] = a->flammae[k];
+        a->flammulae[k].scala = IGNIS_SCALA;
     }
     si (!bene)
     {
@@ -398,7 +399,7 @@ _vitra_struere (
                            f32  n_z;
                            f32  altum = (f32)v->altitudo
                                / (f32)OPPIDUM_UNITAS;
-                           i32  j;
+                           i32 j;
 
         oppidum_retis_locus(locus, v->x, v->imum, v->z, p);
         oppidum_retis_locus(locus, v->x + v->d_x, v->imum, v->z
@@ -417,8 +418,8 @@ _vitra_struere (
                                + 0.03f : 0.05f);
                            f32 y1 = p[I] + (j & II ? altum - 0.05f
                                : altum * 0.55f - 0.03f);
-                           f32 x  = p[ZEPHYRUM] + n_x * VITRUM_ANTE;
-                           f32 z  = p[II] + n_z * VITRUM_ANTE;
+                           f32 x = p[ZEPHYRUM] + n_x * VITRUM_ANTE;
+                           f32 z = p[II] + n_z * VITRUM_ANTE;
             StereometriaVector q[IV];
             StereometriaVector intus = stereometria_vector(x - n_x,
                 (y0 + y1) * 0.5f, z - n_z);
@@ -479,9 +480,9 @@ ambulator_lumina_oppidum_ponere (
             foras);
         l->angulus  = (f32)atan2((f64)(foras[ZEPHYRUM]
             - l->locus[ZEPHYRUM]), (f64)(foras[II] - l->locus[II]));
-        l->genus    = q->genus;
-        l->sedes    = q->locus;
-        l->vis      = 1.0f;
+        l->genus  = q->genus;
+        l->sedes  = q->locus;
+        l->vis    = 1.0f;
         l->mora     = (f32)fixus_fortuitum((i32)k, 7u,
             locus->oppidum->praecepta.semen) / (f32)FIXUS_UNUM;
     }
@@ -652,8 +653,8 @@ _halo_addere (
     f32 t = ((f32)sqrt((f64)(x * x + z * z)) - HALO_AB)
         / (HALO_AD - HALO_AB);
 
-    t = t < 0.0f ? 0.0f : t > 1.0f ? 1.0f : t;
-    vis *= HALO_PROPE + (HALO_PROCUL - HALO_PROPE) * t;
+    t    = t < 0.0f ? 0.0f : t > 1.0f ? 1.0f : t;
+    vis  *= HALO_PROPE + (HALO_PROCUL - HALO_PROPE) * t;
     memset(q, ZEPHYRUM, magnitudo(*q));
     q->x              = locus_x;
     q->y              = locus_y;
@@ -681,7 +682,8 @@ ambulator_lumina_scintillas (
     per (k = ZEPHYRUM; k < a->lucernarum && numerus < maximum; k++)
     {
         constans AmbulatorLucerna* l = &a->lucernae[k];
-                              f32  vis = l->vis * lumen_campi_fontis_nox(
+                              f32  vis =
+                                  l->vis * lumen_campi_fontis_nox(
                                   a->nox, l->mora);
 
         si (vis > 0.0f)

@@ -23,20 +23,32 @@
 #define ADVENTUS_GRADUS  XXX
 
 vacuum
+harena_scriptura_textum (
+        HarenaScriptura* s,
+                    i32  x,
+                    i32  y,
+                    i32  color,
+     constans character* textus)
+{
+    chorda c = chorda_ex_literis(textus, s->piscina);
+
+    tabula_pixelorum_pingere_chordam(s->tabula, x + I, y + I, c,
+        RGB(X, XIV, XX));
+    tabula_pixelorum_pingere_chordam(s->tabula, x, y, c, color);
+}
+
+vacuum
 harena_scriptura_linea (
         HarenaScriptura* s,
                     i32  y,
                     b32  medium,
                     i32  color,
-    constans character* textus)
+     constans character* textus)
 {
-    i32 longitudo  = (i32)strlen(textus) * VI;
-    i32 x          = medium ? (LATITUDO - longitudo) / II : VI;
- chorda c          = chorda_ex_literis(textus, s->piscina);
+    i32 longitudo = (i32)strlen(textus) * VI;
 
-    tabula_pixelorum_pingere_chordam(s->tabula, x + I, y + I, c,
-        RGB(X, XIV, XX));
-    tabula_pixelorum_pingere_chordam(s->tabula, x, y, c, color);
+    harena_scriptura_textum(s, medium ? (LATITUDO - longitudo) / II
+        : VI, y, color, textus);
 }
 
 /* cor septem pixelorum */
@@ -674,7 +686,7 @@ _artes_commilitonis (
              character  linea[C];
                    i32  numerus = commilito_artes_enumerare(c, tituli,
                        genera);
-                   i32  k;
+                   i32 k;
 
     linea[ZEPHYRUM] = '\0';
     per (k = ZEPHYRUM; k < numerus; k++)
@@ -682,7 +694,7 @@ _artes_commilitonis (
         b32 novum = k == ZEPHYRUM || genera[k] != genera[k - I];
 
         /* arma quaeque lineam suam habent; longa dividitur */
-        si (linea[ZEPHYRUM] && (novum || strlen(linea)
+        si (   linea[ZEPHYRUM] && (novum || strlen(linea)
             + strlen(tituli[k]) + II > LINEAE_LITTERAE))
         {
             harena_scriptura_linea(s, y, VERUM, RGB(CCL, CCL, CCXL),
@@ -716,9 +728,9 @@ _commilitonem_scribere (
                            i32  adventus)
 {
       constans Commilito* c       = &b->commilito;
-     constans character*  titulus = persona_ludi(c->persona)
-         ? persona_ludi(c->persona)->monstrandus : "";
-               character  textus[C];
+      constans character* titulus = persona_ludi(c->persona)
+          ? persona_ludi(c->persona)->monstrandus : "";
+               character textus[C];
 
     si (adventus < COMMILITONIS_GRADUS)
     {
@@ -1475,7 +1487,7 @@ _auctus_pingere (
             + k * (CHARTAE_LATITUDO + CHARTAE_INTER), k == t->electus);
     }
     harena_scriptura_linea(s, CXXXVI, VERUM, RGB(CCL, CCL, CCXL),
-        "Left or right, then strike or jump");
+        "Left or right, then A or Space");
 }
 
 vacuum
@@ -1535,7 +1547,7 @@ harena_scriptura_turba (
     si (turba->phasis != HARENA_TURBA_SCALA)
     {
         _partem_pingere(s, XXIV, (f32)turba->lucis / (f32)turba->opus,
-            RGB(CX, CCXIV, CCLV));
+            RGB(CXC, LXXXIV, CCLV));
     }
     si (turba->eligit)
     {

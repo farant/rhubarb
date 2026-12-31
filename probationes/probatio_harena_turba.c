@@ -5,6 +5,7 @@
 #include "artes.h"
 #include "credo.h"
 #include "gigas_mores.h"
+#include "harena_pictura.h"
 #include "harena_turba.h"
 #include "piscina.h"
 #include "pugna.h"
@@ -51,8 +52,7 @@ _gradus (
 {
     si (r->turba.eligit)
     {
-        harena_turba_eligere(&r->turba, &r->pugna, &r->mores, r->v,
-            r->iactus);
+        harena_turba_eligere(&r->turba, &r->pugna, &r->mores, r->v);
         redde;
     }
     harena_turba_gradi(&r->turba, &r->pugna, &r->mores, r->v);
@@ -154,6 +154,23 @@ _sectio_copia (
     printf("  simul vivae %u ex %u\n", pugna_vivae(&r->pugna), prior);
 }
 
+/* quod lusor in schirmo petit, ut tools/harena.c in mundum vertit */
+interior vacuum
+_baculum_tenere (
+    Res* r,
+    f32  dextrorsum,
+    f32  sursum)
+{
+    i32 k;
+
+    harena_directio_mundi(dextrorsum, sursum, &r->v[ZEPHYRUM].x,
+        &r->v[ZEPHYRUM].z);
+    per (k = ZEPHYRUM; k < XX; k++)
+    {
+        _gradus(r);
+    }
+}
+
 /* linea plena pugnam sistit; electio nodum dat et lineam auget */
 interior vacuum
 _sectio_electio (
@@ -180,24 +197,36 @@ _sectio_electio (
     CREDO_VERUM(r->turba.eligit);
     r->v[ZEPHYRUM].ictus = FALSUM;
     _gradus(r);
-    /* dextrorsum semel, quamvis teneatur */
-    r->v[ZEPHYRUM].x = 0.7f;
-    r->v[ZEPHYRUM].z = -0.7f;
-    per (k = ZEPHYRUM; k < XX; k++)
-    {
-        _gradus(r);
-    }
+    /* baculus aut clavis per viam ludi ipsius: dextrorsum semel, quamvis
+     * teneatur; sursum et deorsum nihil */
+    _baculum_tenere(r, 1.0f, 0.0f);
+    CREDO_AEQUALIS_I32(r->turba.electus, II);
+    _baculum_tenere(r, 0.0f, 0.0f);
+    _baculum_tenere(r, 0.0f, 1.0f);
+    _baculum_tenere(r, 0.0f, -1.0f);
+    CREDO_AEQUALIS_I32(r->turba.electus, II);
+    _baculum_tenere(r, -1.0f, 0.0f);
+    CREDO_AEQUALIS_I32(r->turba.electus, I);
+    _baculum_tenere(r, 0.0f, 0.0f);
+    _baculum_tenere(r, 0.6f, 0.0f);
     CREDO_AEQUALIS_I32(r->turba.electus, II);
     dextra                     = r->turba.oblati[II];
+    /* ictus et iactus nihil eligunt, saltus solus */
+    r->v[ZEPHYRUM].ictus       = VERUM;
     r->iactus[ZEPHYRUM].iacit  = VERUM;
+    _gradus(r);
+    CREDO_VERUM(r->turba.eligit);
+    r->v[ZEPHYRUM].ictus   = FALSUM;
+    r->v[ZEPHYRUM].saltus  = VERUM;
     _gradus(r);
     CREDO_FALSUM(r->turba.eligit);
     CREDO_VERUM(r->turba.electum);
     CREDO_AEQUALIS_I32(r->turba.aucta.gradus[dextra.genus], I);
     CREDO_AEQUALIS_I32(r->pugna.passus, passus);
     CREDO_VERUM(r->turba.opus > VIII);
-    /* bulla perpetuo pressa ceteras non impedit */
-    r->turba.lucis = r->turba.opus;
+    /* bulla iacendi perpetuo pressa saltum non impedit */
+    r->v[ZEPHYRUM].saltus  = FALSUM;
+    r->turba.lucis         = r->turba.opus;
     dum (!r->turba.eligit)
     {
         _gradus(r);
@@ -207,7 +236,7 @@ _sectio_electio (
         _gradus(r);
     }
     CREDO_VERUM(r->turba.eligit);
-    r->v[ZEPHYRUM].ictus = VERUM;
+    r->v[ZEPHYRUM].saltus = VERUM;
     _gradus(r);
     CREDO_FALSUM(r->turba.eligit);
 }

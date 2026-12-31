@@ -78,6 +78,8 @@ pixelum f4 pixela (Vertex v)
     f3  pondera = absolutum(crux(situs_y, situs_x));
     f2  uv = situs.xz;
     f4  d = f4(situs_x.xz, situs_y.xz);
+    f2  uv_x = derivata_x(v.uv);
+    f2  uv_y = derivata_y(v.uv);
     f32 m = mensura(n);
     f32 signa = propria.tempestas.y;
     f32 caligo = 0.0;
@@ -93,10 +95,20 @@ pixelum f4 pixela (Vertex v)
     f3  directa;
     f3  lucidum;
 
+    /* color e longinquo lenis: ut in via_lucis.umbrator */
+    si (propria.tabulae.w > 0.0 && propria.tabulae.z <= 0.0)
+    {
+        albedo = misce(albedo, in_lucem(lege_derivatis(imago, lenis,
+            v.uv, f4(uv_x, uv_y)).rgb), procul(uv_x, uv_y));
+    }
     /* signa et foramina: ut in lucidus.umbrator */
     si (signa > 127.5)
     {
+<<<<<<< HEAD
         si (fronde_excisum(v.oculi, pixeli) > 0.5)
+=======
+        si (parvo_excisum(v.oculi, pixeli) > 0.5)
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
         {
             excide;
         }

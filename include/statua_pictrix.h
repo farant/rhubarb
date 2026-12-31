@@ -209,6 +209,25 @@ statua_pictrix_parare (
       StatuaPictrix* sp,
     constans Statua* statua);
 
+/* UNAM texturam statuae, quae in machina nondum est, ante statuam
+ * tradere et tenere: qui multas texturas simul accipit quadrum tardat.
+ * Quoque quadro semel vocetur; deinde statua_pictrix_parare solam
+ * geometriam fert. Redde: VERUM si aliquid traditum est; FALSUM si nihil
+ * restat (aut machina negat: tum parare ipsum iudicat).
+ *
+ * Pixela vivant donec praesumptae dimittuntur */
+#define STATUA_PICTRIX_PRAESUMPTAE_MAXIMAE LXIV
+
+b32
+statua_pictrix_texturam_praesumere (
+      StatuaPictrix* sp,
+    constans Statua* statua);
+
+/* praesumptas omnes relinquere: manent quas statuae paratae tenent */
+vacuum
+statua_pictrix_praesumptas_dimittere (
+    StatuaPictrix* sp);
+
 /* Loca verticum mutata (pannus.h) in machinam ferre: positiones et
  * coordinatae statuae iterum leguntur; numerus verticum et indices
  * iidem maneant. Semel per quadrum, ante pictionem. Statua non parata
@@ -237,6 +256,12 @@ statua_pictrix_imagini_fidere (
 
 b32
 statua_pictrix_observare (
+      StatuaPictrix* sp,
+    constans Statua* statua);
+
+/* non iam observare (statua mox moritur) */
+vacuum
+statua_pictrix_neglegere (
       StatuaPictrix* sp,
     constans Statua* statua);
 
@@ -536,6 +561,9 @@ nomen structura {
         f32 planum[III];
         f32 vis;
     } cedentes[STATUA_PICTRIX_CEDENTES];
+    /* RES PARVAE (StatuaMateria.parva) intra II unitates fere ab oculo
+     * evanescunt. FALSUM (ordinarius): pictura eadem */
+    b32 parvis_cedendum;
     /* FOCI: ignes et lucernae prope locum. Cum quadrato
      * distantiae cadunt et ad radium suum evanescunt. In via lucis
      * sola. Numerus ZEPHYRUS (ordinarius): nulli, pictura eadem;

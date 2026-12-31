@@ -69,7 +69,11 @@ constans character* constans UMBRATOR_PLANUS_HLSL =
     "    float2 uv : TEXCOORD1;\n"
     "    float3 situs : TEXCOORD2;\n"
     "};\n"
+<<<<<<< HEAD
     "#line 137 \"communis.umbrator\"\n"
+=======
+    "#line 136 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float involvere(float u, float repetit, float speculat)\n"
     "{\n"
     "    float bis = u - 2.0 * floor(u * 0.5);\n"
@@ -84,7 +88,11 @@ constans character* constans UMBRATOR_PLANUS_HLSL =
     "    }\n"
     "    return u - floor(u);\n"
     "}\n"
+<<<<<<< HEAD
     "#line 156 \"communis.umbrator\"\n"
+=======
+    "#line 155 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float3 herba_temporis(float3 c)\n"
     "{\n"
     "    float claritas = dot(c, float3(0.2126, 0.7152, 0.0722));"
@@ -97,10 +105,17 @@ constans character* constans UMBRATOR_PLANUS_HLSL =
     "adrum.herbae.w);\n"
     "\n"
     "}\n"
+<<<<<<< HEAD
     "#line 168 \"communis.umbrator\"\n"
     "float tremor_pixeli(float2 p)\n"
     "{\n"
     "#line 174\n"
+=======
+    "#line 167 \"communis.umbrator\"\n"
+    "float tremor_pixeli(float2 p)\n"
+    "{\n"
+    "#line 173\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "    float x0 = p.x - 2.0 * floor(p.x * 0.5);\n"
     "    float y0 = p.y - 2.0 * floor(p.y * 0.5);\n"
     "    float2 q = float2(floor(p.x * 0.5), floor(p.y * 0.5));\n"
@@ -111,7 +126,11 @@ constans character* constans UMBRATOR_PLANUS_HLSL =
     "\n"
     "    return (4.0 * a + b + 0.5) / 16.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 190 \"communis.umbrator\"\n"
+=======
+    "#line 189 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float2 locus_pixeli(float2 tabulae)\n"
     "{\n"
     "    return float2(floor((tabulae.x * 0.5 + 0.5) * quadrum.ta"
@@ -119,23 +138,39 @@ constans character* constans UMBRATOR_PLANUS_HLSL =
     "\n"
     "\n"
     "}\n"
+<<<<<<< HEAD
     "#line 199 \"communis.umbrator\"\n"
+=======
+    "#line 198 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float foraminis_pondus(float2 mundi)\n"
     "{\n"
     "    float intus = min(min(mundi.x - quadrum.foramen.x, quadr"
     "um.foramen.z - mundi.x), min(mundi.y - quadrum.foramen.y, qu"
     "adrum.foramen.w - mundi.y));\n"
+<<<<<<< HEAD
     "#line 207\n"
     "    return saturate(intus / max(quadrum.venti_unda.w, 0.0001"
     "));\n"
     "}\n"
     "#line 212 \"communis.umbrator\"\n"
+=======
+    "#line 206\n"
+    "    return saturate(intus / max(quadrum.venti_unda.w, 0.0001"
+    "));\n"
+    "}\n"
+    "#line 211 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float foramine_lato_excisum(float2 mundi, float2 pixeli)\n"
     "{\n"
     "    float intus = min(min(mundi.x - quadrum.foramen_latum.x,"
     " quadrum.foramen_latum.z - mundi.x), min(mundi.y - quadrum.f"
     "oramen_latum.y, quadrum.foramen_latum.w - mundi.y));\n"
+<<<<<<< HEAD
     "#line 219\n"
+=======
+    "#line 218\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "    float pondus = saturate(intus / max(quadrum.foraminis_la"
     "ti_ora.x, 0.0001));\n"
     "\n"
@@ -147,7 +182,11 @@ constans character* constans UMBRATOR_PLANUS_HLSL =
     "    }\n"
     "    return pondus > tremor ? 1.0 : 0.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 232 \"communis.umbrator\"\n"
+=======
+    "#line 231 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float foramine_excisum(float2 mundi, float2 pixeli, float lo"
     "nginqua)\n"
     "{\n"
@@ -169,13 +208,21 @@ constans character* constans UMBRATOR_PLANUS_HLSL =
     "    }\n"
     "    return pondus > tremor ? 0.0 : 1.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 256 \"communis.umbrator\"\n"
+=======
+    "#line 255 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float a_latere(float2 p, float2 a, float2 b)\n"
     "{\n"
     "    return (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - "
     "a.x);\n"
     "}\n"
+<<<<<<< HEAD
     "#line 264 \"communis.umbrator\"\n"
+=======
+    "#line 263 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float paries_vicini(float2 m, float2 n, float2 a, float2 b)\n"
     "{\n"
     "    float2 e = b - a;\n"
@@ -191,7 +238,11 @@ constans character* constans UMBRATOR_PLANUS_HLSL =
     "    }\n"
     "    return 0.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 283 \"communis.umbrator\"\n"
+=======
+    "#line 282 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float domo_excisum(float2 m, float2 n, float altum, float tr"
     "emor, float4 prima, float4 altera, float4 planum)\n"
     "\n"
@@ -202,13 +253,21 @@ constans character* constans UMBRATOR_PLANUS_HLSL =
     "ltera.xy, altera.zw) < 0.0 || a_latere(m, altera.zw, prima.x"
     "y) < 0.0 || paries_vicini(m, n, prima.zw, altera.xy) > 0.5 |"
     "| paries_vicini(m, n, altera.zw, prima.xy) > 0.5)\n"
+<<<<<<< HEAD
     "#line 294\n"
+=======
+    "#line 293\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "    {\n"
     "        return 0.0;\n"
     "    }\n"
     "    return 1.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 303 \"communis.umbrator\"\n"
+=======
+    "#line 302 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float domibus_excisum(float3 oculi, float3 normalis, float2 "
     "mundi, float2 pixeli)\n"
     "{\n"
@@ -239,6 +298,7 @@ constans character* constans UMBRATOR_PLANUS_HLSL =
     ", quadrum.cedens_b_ii, quadrum.cedens_b_planum)), domo_excis"
     "um(mundi, n, altum, tremor, quadrum.cedens_c_i, quadrum.cede"
     "ns_c_ii, quadrum.cedens_c_planum));\n"
+<<<<<<< HEAD
     "#line 329\n"
     "}\n"
     "#line 334 \"communis.umbrator\"\n"
@@ -261,6 +321,18 @@ constans character* constans UMBRATOR_PLANUS_HLSL =
     "\n"
     "}\n"
     "#line 348 \"communis.umbrator\"\n"
+=======
+    "#line 328\n"
+    "}\n"
+    "#line 332 \"communis.umbrator\"\n"
+    "float parvo_excisum(float3 oculi, float2 pixeli)\n"
+    "{\n"
+    "    return saturate((2.4 - length(oculi)) / 0.9) > saturate("
+    "tremor_pixeli(pixeli)) * 0.999 ? 1.0 : 0.0;\n"
+    "\n"
+    "}\n"
+    "#line 338 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float velo_excisum(float3 oculi, float2 pixeli)\n"
     "{\n"
     "    float quadratum = max(dot(quadrum.velum.xyz, quadrum.vel"
@@ -284,7 +356,11 @@ constans character* constans UMBRATOR_PLANUS_HLSL =
     "? 1.0 : 0.0;\n"
     "\n"
     "}\n"
+<<<<<<< HEAD
     "#line 369 \"communis.umbrator\"\n"
+=======
+    "#line 359 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float puteo_excisum(float2 mundi)\n"
     "{\n"
     "    float2 d = mundi - float2(quadrum.puteus.x, quadrum.pute"
@@ -294,7 +370,11 @@ constans character* constans UMBRATOR_PLANUS_HLSL =
     " 1.0 : 0.0;\n"
     "\n"
     "}\n"
+<<<<<<< HEAD
     "#line 377 \"communis.umbrator\"\n"
+=======
+    "#line 367 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float4 materia(Vertex v)\n"
     "{\n"
     "    float2 uv = float2(involvere(v.uv.x, propria.involutio.x"
@@ -309,6 +389,13 @@ constans character* constans UMBRATOR_PLANUS_HLSL =
     "        discard;\n"
     "    }\n"
     "    return c;\n"
+    "}\n"
+    "#line 383 \"communis.umbrator\"\n"
+    "float procul(float2 uv_x, float2 uv_y)\n"
+    "{\n"
+    "    return saturate(max(length(uv_x), length(uv_y)) * propri"
+    "a.tabulae.w * 2.0 - 1.0);\n"
+    "\n"
     "}\n"
     "#line 14 \"vertices.umbrator\"\n"
     "Vertex vertices(float3 locus : ATTR0, float2 uv : ATTR1, flo"
@@ -442,7 +529,11 @@ constans character* constans UMBRATOR_PLANUS_METAL =
     "    float2 uv;\n"
     "    float3 situs;\n"
     "};\n"
+<<<<<<< HEAD
     "#line 137 \"communis.umbrator\"\n"
+=======
+    "#line 136 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float involvere(float u, float repetit, float specula"
     "t)\n"
     "{\n"
@@ -458,7 +549,11 @@ constans character* constans UMBRATOR_PLANUS_METAL =
     "    }\n"
     "    return u - floor(u);\n"
     "}\n"
+<<<<<<< HEAD
     "#line 156 \"communis.umbrator\"\n"
+=======
+    "#line 155 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float3 herba_temporis(float3 c, constant Quadrum& qua"
     "drum)\n"
     "{\n"
@@ -472,10 +567,17 @@ constans character* constans UMBRATOR_PLANUS_METAL =
     "drum.herbae.w);\n"
     "\n"
     "}\n"
+<<<<<<< HEAD
     "#line 168 \"communis.umbrator\"\n"
     "static float tremor_pixeli(float2 p)\n"
     "{\n"
     "#line 174\n"
+=======
+    "#line 167 \"communis.umbrator\"\n"
+    "static float tremor_pixeli(float2 p)\n"
+    "{\n"
+    "#line 173\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "    float x0 = p.x - 2.0 * floor(p.x * 0.5);\n"
     "    float y0 = p.y - 2.0 * floor(p.y * 0.5);\n"
     "    float2 q = float2(floor(p.x * 0.5), floor(p.y * 0.5));\n"
@@ -486,7 +588,11 @@ constans character* constans UMBRATOR_PLANUS_METAL =
     "\n"
     "    return (4.0 * a + b + 0.5) / 16.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 190 \"communis.umbrator\"\n"
+=======
+    "#line 189 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float2 locus_pixeli(float2 tabulae, constant Quadrum&"
     " quadrum)\n"
     "{\n"
@@ -495,25 +601,41 @@ constans character* constans UMBRATOR_PLANUS_METAL =
     "\n"
     "\n"
     "}\n"
+<<<<<<< HEAD
     "#line 199 \"communis.umbrator\"\n"
+=======
+    "#line 198 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float foraminis_pondus(float2 mundi, constant Quadrum"
     "& quadrum)\n"
     "{\n"
     "    float intus = min(min(mundi.x - quadrum.foramen.x, quadr"
     "um.foramen.z - mundi.x), min(mundi.y - quadrum.foramen.y, qu"
     "adrum.foramen.w - mundi.y));\n"
+<<<<<<< HEAD
     "#line 207\n"
     "    return saturate(intus / max(quadrum.venti_unda.w, 0.0001"
     "));\n"
     "}\n"
     "#line 212 \"communis.umbrator\"\n"
+=======
+    "#line 206\n"
+    "    return saturate(intus / max(quadrum.venti_unda.w, 0.0001"
+    "));\n"
+    "}\n"
+    "#line 211 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float foramine_lato_excisum(float2 mundi, float2 pixe"
     "li, constant Quadrum& quadrum)\n"
     "{\n"
     "    float intus = min(min(mundi.x - quadrum.foramen_latum.x,"
     " quadrum.foramen_latum.z - mundi.x), min(mundi.y - quadrum.f"
     "oramen_latum.y, quadrum.foramen_latum.w - mundi.y));\n"
+<<<<<<< HEAD
     "#line 219\n"
+=======
+    "#line 218\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "    float pondus = saturate(intus / max(quadrum.foraminis_la"
     "ti_ora.x, 0.0001));\n"
     "\n"
@@ -525,7 +647,11 @@ constans character* constans UMBRATOR_PLANUS_METAL =
     "    }\n"
     "    return pondus > tremor ? 1.0 : 0.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 232 \"communis.umbrator\"\n"
+=======
+    "#line 231 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float foramine_excisum(float2 mundi, float2 pixeli, f"
     "loat longinqua, constant Quadrum& quadrum)\n"
     "{\n"
@@ -547,13 +673,21 @@ constans character* constans UMBRATOR_PLANUS_METAL =
     "    }\n"
     "    return pondus > tremor ? 0.0 : 1.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 256 \"communis.umbrator\"\n"
+=======
+    "#line 255 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float a_latere(float2 p, float2 a, float2 b)\n"
     "{\n"
     "    return (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - "
     "a.x);\n"
     "}\n"
+<<<<<<< HEAD
     "#line 264 \"communis.umbrator\"\n"
+=======
+    "#line 263 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float paries_vicini(float2 m, float2 n, float2 a, flo"
     "at2 b)\n"
     "{\n"
@@ -570,7 +704,11 @@ constans character* constans UMBRATOR_PLANUS_METAL =
     "    }\n"
     "    return 0.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 283 \"communis.umbrator\"\n"
+=======
+    "#line 282 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float domo_excisum(float2 m, float2 n, float altum, f"
     "loat tremor, float4 prima, float4 altera, float4 planum)\n"
     "\n"
@@ -581,13 +719,21 @@ constans character* constans UMBRATOR_PLANUS_METAL =
     "ltera.xy, altera.zw) < 0.0 || a_latere(m, altera.zw, prima.x"
     "y) < 0.0 || paries_vicini(m, n, prima.zw, altera.xy) > 0.5 |"
     "| paries_vicini(m, n, altera.zw, prima.xy) > 0.5)\n"
+<<<<<<< HEAD
     "#line 294\n"
+=======
+    "#line 293\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "    {\n"
     "        return 0.0;\n"
     "    }\n"
     "    return 1.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 303 \"communis.umbrator\"\n"
+=======
+    "#line 302 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float domibus_excisum(float3 oculi, float3 normalis, "
     "float2 mundi, float2 pixeli, constant Quadrum& quadrum)\n"
     "{\n"
@@ -618,6 +764,7 @@ constans character* constans UMBRATOR_PLANUS_METAL =
     ", quadrum.cedens_b_ii, quadrum.cedens_b_planum)), domo_excis"
     "um(mundi, n, altum, tremor, quadrum.cedens_c_i, quadrum.cede"
     "ns_c_ii, quadrum.cedens_c_planum));\n"
+<<<<<<< HEAD
     "#line 329\n"
     "}\n"
     "#line 334 \"communis.umbrator\"\n"
@@ -641,6 +788,18 @@ constans character* constans UMBRATOR_PLANUS_METAL =
     "\n"
     "}\n"
     "#line 348 \"communis.umbrator\"\n"
+=======
+    "#line 328\n"
+    "}\n"
+    "#line 332 \"communis.umbrator\"\n"
+    "static float parvo_excisum(float3 oculi, float2 pixeli)\n"
+    "{\n"
+    "    return saturate((2.4 - length(oculi)) / 0.9) > saturate("
+    "tremor_pixeli(pixeli)) * 0.999 ? 1.0 : 0.0;\n"
+    "\n"
+    "}\n"
+    "#line 338 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float velo_excisum(float3 oculi, float2 pixeli, const"
     "ant Quadrum& quadrum)\n"
     "{\n"
@@ -665,7 +824,11 @@ constans character* constans UMBRATOR_PLANUS_METAL =
     "? 1.0 : 0.0;\n"
     "\n"
     "}\n"
+<<<<<<< HEAD
     "#line 369 \"communis.umbrator\"\n"
+=======
+    "#line 359 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float puteo_excisum(float2 mundi, constant Quadrum& q"
     "uadrum)\n"
     "{\n"
@@ -676,7 +839,11 @@ constans character* constans UMBRATOR_PLANUS_METAL =
     " 1.0 : 0.0;\n"
     "\n"
     "}\n"
+<<<<<<< HEAD
     "#line 377 \"communis.umbrator\"\n"
+=======
+    "#line 367 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float4 materia(Vertex v, constant Propria& propria, t"
     "exture2d<float> imago, sampler proximus)\n"
     "{\n"
@@ -692,6 +859,14 @@ constans character* constans UMBRATOR_PLANUS_METAL =
     "        { discard_fragment(); return float4(0); }\n"
     "    }\n"
     "    return c;\n"
+    "}\n"
+    "#line 383 \"communis.umbrator\"\n"
+    "static float procul(float2 uv_x, float2 uv_y, constant Propr"
+    "ia& propria)\n"
+    "{\n"
+    "    return saturate(max(length(uv_x), length(uv_y)) * propri"
+    "a.tabulae.w * 2.0 - 1.0);\n"
+    "\n"
     "}\n"
     "struct umbrator_ingressus_vertices {\n"
     "    float3 locus [[attribute(0)]];\n"
@@ -841,7 +1016,11 @@ constans character* constans UMBRATOR_UMBROSUS_HLSL =
     "    float2 uv : TEXCOORD1;\n"
     "    float3 situs : TEXCOORD2;\n"
     "};\n"
+<<<<<<< HEAD
     "#line 137 \"communis.umbrator\"\n"
+=======
+    "#line 136 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float involvere(float u, float repetit, float speculat)\n"
     "{\n"
     "    float bis = u - 2.0 * floor(u * 0.5);\n"
@@ -856,7 +1035,11 @@ constans character* constans UMBRATOR_UMBROSUS_HLSL =
     "    }\n"
     "    return u - floor(u);\n"
     "}\n"
+<<<<<<< HEAD
     "#line 156 \"communis.umbrator\"\n"
+=======
+    "#line 155 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float3 herba_temporis(float3 c)\n"
     "{\n"
     "    float claritas = dot(c, float3(0.2126, 0.7152, 0.0722));"
@@ -869,10 +1052,17 @@ constans character* constans UMBRATOR_UMBROSUS_HLSL =
     "adrum.herbae.w);\n"
     "\n"
     "}\n"
+<<<<<<< HEAD
     "#line 168 \"communis.umbrator\"\n"
     "float tremor_pixeli(float2 p)\n"
     "{\n"
     "#line 174\n"
+=======
+    "#line 167 \"communis.umbrator\"\n"
+    "float tremor_pixeli(float2 p)\n"
+    "{\n"
+    "#line 173\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "    float x0 = p.x - 2.0 * floor(p.x * 0.5);\n"
     "    float y0 = p.y - 2.0 * floor(p.y * 0.5);\n"
     "    float2 q = float2(floor(p.x * 0.5), floor(p.y * 0.5));\n"
@@ -883,7 +1073,11 @@ constans character* constans UMBRATOR_UMBROSUS_HLSL =
     "\n"
     "    return (4.0 * a + b + 0.5) / 16.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 190 \"communis.umbrator\"\n"
+=======
+    "#line 189 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float2 locus_pixeli(float2 tabulae)\n"
     "{\n"
     "    return float2(floor((tabulae.x * 0.5 + 0.5) * quadrum.ta"
@@ -891,23 +1085,39 @@ constans character* constans UMBRATOR_UMBROSUS_HLSL =
     "\n"
     "\n"
     "}\n"
+<<<<<<< HEAD
     "#line 199 \"communis.umbrator\"\n"
+=======
+    "#line 198 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float foraminis_pondus(float2 mundi)\n"
     "{\n"
     "    float intus = min(min(mundi.x - quadrum.foramen.x, quadr"
     "um.foramen.z - mundi.x), min(mundi.y - quadrum.foramen.y, qu"
     "adrum.foramen.w - mundi.y));\n"
+<<<<<<< HEAD
     "#line 207\n"
     "    return saturate(intus / max(quadrum.venti_unda.w, 0.0001"
     "));\n"
     "}\n"
     "#line 212 \"communis.umbrator\"\n"
+=======
+    "#line 206\n"
+    "    return saturate(intus / max(quadrum.venti_unda.w, 0.0001"
+    "));\n"
+    "}\n"
+    "#line 211 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float foramine_lato_excisum(float2 mundi, float2 pixeli)\n"
     "{\n"
     "    float intus = min(min(mundi.x - quadrum.foramen_latum.x,"
     " quadrum.foramen_latum.z - mundi.x), min(mundi.y - quadrum.f"
     "oramen_latum.y, quadrum.foramen_latum.w - mundi.y));\n"
+<<<<<<< HEAD
     "#line 219\n"
+=======
+    "#line 218\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "    float pondus = saturate(intus / max(quadrum.foraminis_la"
     "ti_ora.x, 0.0001));\n"
     "\n"
@@ -919,7 +1129,11 @@ constans character* constans UMBRATOR_UMBROSUS_HLSL =
     "    }\n"
     "    return pondus > tremor ? 1.0 : 0.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 232 \"communis.umbrator\"\n"
+=======
+    "#line 231 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float foramine_excisum(float2 mundi, float2 pixeli, float lo"
     "nginqua)\n"
     "{\n"
@@ -941,13 +1155,21 @@ constans character* constans UMBRATOR_UMBROSUS_HLSL =
     "    }\n"
     "    return pondus > tremor ? 0.0 : 1.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 256 \"communis.umbrator\"\n"
+=======
+    "#line 255 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float a_latere(float2 p, float2 a, float2 b)\n"
     "{\n"
     "    return (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - "
     "a.x);\n"
     "}\n"
+<<<<<<< HEAD
     "#line 264 \"communis.umbrator\"\n"
+=======
+    "#line 263 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float paries_vicini(float2 m, float2 n, float2 a, float2 b)\n"
     "{\n"
     "    float2 e = b - a;\n"
@@ -963,7 +1185,11 @@ constans character* constans UMBRATOR_UMBROSUS_HLSL =
     "    }\n"
     "    return 0.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 283 \"communis.umbrator\"\n"
+=======
+    "#line 282 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float domo_excisum(float2 m, float2 n, float altum, float tr"
     "emor, float4 prima, float4 altera, float4 planum)\n"
     "\n"
@@ -974,13 +1200,21 @@ constans character* constans UMBRATOR_UMBROSUS_HLSL =
     "ltera.xy, altera.zw) < 0.0 || a_latere(m, altera.zw, prima.x"
     "y) < 0.0 || paries_vicini(m, n, prima.zw, altera.xy) > 0.5 |"
     "| paries_vicini(m, n, altera.zw, prima.xy) > 0.5)\n"
+<<<<<<< HEAD
     "#line 294\n"
+=======
+    "#line 293\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "    {\n"
     "        return 0.0;\n"
     "    }\n"
     "    return 1.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 303 \"communis.umbrator\"\n"
+=======
+    "#line 302 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float domibus_excisum(float3 oculi, float3 normalis, float2 "
     "mundi, float2 pixeli)\n"
     "{\n"
@@ -1011,6 +1245,7 @@ constans character* constans UMBRATOR_UMBROSUS_HLSL =
     ", quadrum.cedens_b_ii, quadrum.cedens_b_planum)), domo_excis"
     "um(mundi, n, altum, tremor, quadrum.cedens_c_i, quadrum.cede"
     "ns_c_ii, quadrum.cedens_c_planum));\n"
+<<<<<<< HEAD
     "#line 329\n"
     "}\n"
     "#line 334 \"communis.umbrator\"\n"
@@ -1033,6 +1268,18 @@ constans character* constans UMBRATOR_UMBROSUS_HLSL =
     "\n"
     "}\n"
     "#line 348 \"communis.umbrator\"\n"
+=======
+    "#line 328\n"
+    "}\n"
+    "#line 332 \"communis.umbrator\"\n"
+    "float parvo_excisum(float3 oculi, float2 pixeli)\n"
+    "{\n"
+    "    return saturate((2.4 - length(oculi)) / 0.9) > saturate("
+    "tremor_pixeli(pixeli)) * 0.999 ? 1.0 : 0.0;\n"
+    "\n"
+    "}\n"
+    "#line 338 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float velo_excisum(float3 oculi, float2 pixeli)\n"
     "{\n"
     "    float quadratum = max(dot(quadrum.velum.xyz, quadrum.vel"
@@ -1056,7 +1303,11 @@ constans character* constans UMBRATOR_UMBROSUS_HLSL =
     "? 1.0 : 0.0;\n"
     "\n"
     "}\n"
+<<<<<<< HEAD
     "#line 369 \"communis.umbrator\"\n"
+=======
+    "#line 359 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float puteo_excisum(float2 mundi)\n"
     "{\n"
     "    float2 d = mundi - float2(quadrum.puteus.x, quadrum.pute"
@@ -1066,7 +1317,11 @@ constans character* constans UMBRATOR_UMBROSUS_HLSL =
     " 1.0 : 0.0;\n"
     "\n"
     "}\n"
+<<<<<<< HEAD
     "#line 377 \"communis.umbrator\"\n"
+=======
+    "#line 367 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float4 materia(Vertex v)\n"
     "{\n"
     "    float2 uv = float2(involvere(v.uv.x, propria.involutio.x"
@@ -1081,6 +1336,13 @@ constans character* constans UMBRATOR_UMBROSUS_HLSL =
     "        discard;\n"
     "    }\n"
     "    return c;\n"
+    "}\n"
+    "#line 383 \"communis.umbrator\"\n"
+    "float procul(float2 uv_x, float2 uv_y)\n"
+    "{\n"
+    "    return saturate(max(length(uv_x), length(uv_y)) * propri"
+    "a.tabulae.w * 2.0 - 1.0);\n"
+    "\n"
     "}\n"
     "#line 14 \"vertices.umbrator\"\n"
     "Vertex vertices(float3 locus : ATTR0, float2 uv : ATTR1, flo"
@@ -1212,7 +1474,11 @@ constans character* constans UMBRATOR_UMBROSUS_METAL =
     "    float2 uv;\n"
     "    float3 situs;\n"
     "};\n"
+<<<<<<< HEAD
     "#line 137 \"communis.umbrator\"\n"
+=======
+    "#line 136 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float involvere(float u, float repetit, float specula"
     "t)\n"
     "{\n"
@@ -1228,7 +1494,11 @@ constans character* constans UMBRATOR_UMBROSUS_METAL =
     "    }\n"
     "    return u - floor(u);\n"
     "}\n"
+<<<<<<< HEAD
     "#line 156 \"communis.umbrator\"\n"
+=======
+    "#line 155 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float3 herba_temporis(float3 c, constant Quadrum& qua"
     "drum)\n"
     "{\n"
@@ -1242,10 +1512,17 @@ constans character* constans UMBRATOR_UMBROSUS_METAL =
     "drum.herbae.w);\n"
     "\n"
     "}\n"
+<<<<<<< HEAD
     "#line 168 \"communis.umbrator\"\n"
     "static float tremor_pixeli(float2 p)\n"
     "{\n"
     "#line 174\n"
+=======
+    "#line 167 \"communis.umbrator\"\n"
+    "static float tremor_pixeli(float2 p)\n"
+    "{\n"
+    "#line 173\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "    float x0 = p.x - 2.0 * floor(p.x * 0.5);\n"
     "    float y0 = p.y - 2.0 * floor(p.y * 0.5);\n"
     "    float2 q = float2(floor(p.x * 0.5), floor(p.y * 0.5));\n"
@@ -1256,7 +1533,11 @@ constans character* constans UMBRATOR_UMBROSUS_METAL =
     "\n"
     "    return (4.0 * a + b + 0.5) / 16.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 190 \"communis.umbrator\"\n"
+=======
+    "#line 189 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float2 locus_pixeli(float2 tabulae, constant Quadrum&"
     " quadrum)\n"
     "{\n"
@@ -1265,25 +1546,41 @@ constans character* constans UMBRATOR_UMBROSUS_METAL =
     "\n"
     "\n"
     "}\n"
+<<<<<<< HEAD
     "#line 199 \"communis.umbrator\"\n"
+=======
+    "#line 198 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float foraminis_pondus(float2 mundi, constant Quadrum"
     "& quadrum)\n"
     "{\n"
     "    float intus = min(min(mundi.x - quadrum.foramen.x, quadr"
     "um.foramen.z - mundi.x), min(mundi.y - quadrum.foramen.y, qu"
     "adrum.foramen.w - mundi.y));\n"
+<<<<<<< HEAD
     "#line 207\n"
     "    return saturate(intus / max(quadrum.venti_unda.w, 0.0001"
     "));\n"
     "}\n"
     "#line 212 \"communis.umbrator\"\n"
+=======
+    "#line 206\n"
+    "    return saturate(intus / max(quadrum.venti_unda.w, 0.0001"
+    "));\n"
+    "}\n"
+    "#line 211 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float foramine_lato_excisum(float2 mundi, float2 pixe"
     "li, constant Quadrum& quadrum)\n"
     "{\n"
     "    float intus = min(min(mundi.x - quadrum.foramen_latum.x,"
     " quadrum.foramen_latum.z - mundi.x), min(mundi.y - quadrum.f"
     "oramen_latum.y, quadrum.foramen_latum.w - mundi.y));\n"
+<<<<<<< HEAD
     "#line 219\n"
+=======
+    "#line 218\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "    float pondus = saturate(intus / max(quadrum.foraminis_la"
     "ti_ora.x, 0.0001));\n"
     "\n"
@@ -1295,7 +1592,11 @@ constans character* constans UMBRATOR_UMBROSUS_METAL =
     "    }\n"
     "    return pondus > tremor ? 1.0 : 0.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 232 \"communis.umbrator\"\n"
+=======
+    "#line 231 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float foramine_excisum(float2 mundi, float2 pixeli, f"
     "loat longinqua, constant Quadrum& quadrum)\n"
     "{\n"
@@ -1317,13 +1618,21 @@ constans character* constans UMBRATOR_UMBROSUS_METAL =
     "    }\n"
     "    return pondus > tremor ? 0.0 : 1.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 256 \"communis.umbrator\"\n"
+=======
+    "#line 255 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float a_latere(float2 p, float2 a, float2 b)\n"
     "{\n"
     "    return (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - "
     "a.x);\n"
     "}\n"
+<<<<<<< HEAD
     "#line 264 \"communis.umbrator\"\n"
+=======
+    "#line 263 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float paries_vicini(float2 m, float2 n, float2 a, flo"
     "at2 b)\n"
     "{\n"
@@ -1340,7 +1649,11 @@ constans character* constans UMBRATOR_UMBROSUS_METAL =
     "    }\n"
     "    return 0.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 283 \"communis.umbrator\"\n"
+=======
+    "#line 282 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float domo_excisum(float2 m, float2 n, float altum, f"
     "loat tremor, float4 prima, float4 altera, float4 planum)\n"
     "\n"
@@ -1351,13 +1664,21 @@ constans character* constans UMBRATOR_UMBROSUS_METAL =
     "ltera.xy, altera.zw) < 0.0 || a_latere(m, altera.zw, prima.x"
     "y) < 0.0 || paries_vicini(m, n, prima.zw, altera.xy) > 0.5 |"
     "| paries_vicini(m, n, altera.zw, prima.xy) > 0.5)\n"
+<<<<<<< HEAD
     "#line 294\n"
+=======
+    "#line 293\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "    {\n"
     "        return 0.0;\n"
     "    }\n"
     "    return 1.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 303 \"communis.umbrator\"\n"
+=======
+    "#line 302 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float domibus_excisum(float3 oculi, float3 normalis, "
     "float2 mundi, float2 pixeli, constant Quadrum& quadrum)\n"
     "{\n"
@@ -1388,6 +1709,7 @@ constans character* constans UMBRATOR_UMBROSUS_METAL =
     ", quadrum.cedens_b_ii, quadrum.cedens_b_planum)), domo_excis"
     "um(mundi, n, altum, tremor, quadrum.cedens_c_i, quadrum.cede"
     "ns_c_ii, quadrum.cedens_c_planum));\n"
+<<<<<<< HEAD
     "#line 329\n"
     "}\n"
     "#line 334 \"communis.umbrator\"\n"
@@ -1411,6 +1733,18 @@ constans character* constans UMBRATOR_UMBROSUS_METAL =
     "\n"
     "}\n"
     "#line 348 \"communis.umbrator\"\n"
+=======
+    "#line 328\n"
+    "}\n"
+    "#line 332 \"communis.umbrator\"\n"
+    "static float parvo_excisum(float3 oculi, float2 pixeli)\n"
+    "{\n"
+    "    return saturate((2.4 - length(oculi)) / 0.9) > saturate("
+    "tremor_pixeli(pixeli)) * 0.999 ? 1.0 : 0.0;\n"
+    "\n"
+    "}\n"
+    "#line 338 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float velo_excisum(float3 oculi, float2 pixeli, const"
     "ant Quadrum& quadrum)\n"
     "{\n"
@@ -1435,7 +1769,11 @@ constans character* constans UMBRATOR_UMBROSUS_METAL =
     "? 1.0 : 0.0;\n"
     "\n"
     "}\n"
+<<<<<<< HEAD
     "#line 369 \"communis.umbrator\"\n"
+=======
+    "#line 359 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float puteo_excisum(float2 mundi, constant Quadrum& q"
     "uadrum)\n"
     "{\n"
@@ -1446,7 +1784,11 @@ constans character* constans UMBRATOR_UMBROSUS_METAL =
     " 1.0 : 0.0;\n"
     "\n"
     "}\n"
+<<<<<<< HEAD
     "#line 377 \"communis.umbrator\"\n"
+=======
+    "#line 367 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float4 materia(Vertex v, constant Propria& propria, t"
     "exture2d<float> imago, sampler proximus)\n"
     "{\n"
@@ -1462,6 +1804,14 @@ constans character* constans UMBRATOR_UMBROSUS_METAL =
     "        { discard_fragment(); return float4(0); }\n"
     "    }\n"
     "    return c;\n"
+    "}\n"
+    "#line 383 \"communis.umbrator\"\n"
+    "static float procul(float2 uv_x, float2 uv_y, constant Propr"
+    "ia& propria)\n"
+    "{\n"
+    "    return saturate(max(length(uv_x), length(uv_y)) * propri"
+    "a.tabulae.w * 2.0 - 1.0);\n"
+    "\n"
     "}\n"
     "struct umbrator_ingressus_vertices {\n"
     "    float3 locus [[attribute(0)]];\n"
@@ -1667,7 +2017,11 @@ constans character* constans UMBRATOR_LUCIDUS_HLSL =
     "    float2 uv : TEXCOORD1;\n"
     "    float3 situs : TEXCOORD2;\n"
     "};\n"
+<<<<<<< HEAD
     "#line 137 \"communis.umbrator\"\n"
+=======
+    "#line 136 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float involvere(float u, float repetit, float speculat)\n"
     "{\n"
     "    float bis = u - 2.0 * floor(u * 0.5);\n"
@@ -1682,7 +2036,11 @@ constans character* constans UMBRATOR_LUCIDUS_HLSL =
     "    }\n"
     "    return u - floor(u);\n"
     "}\n"
+<<<<<<< HEAD
     "#line 156 \"communis.umbrator\"\n"
+=======
+    "#line 155 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float3 herba_temporis(float3 c)\n"
     "{\n"
     "    float claritas = dot(c, float3(0.2126, 0.7152, 0.0722));"
@@ -1695,10 +2053,17 @@ constans character* constans UMBRATOR_LUCIDUS_HLSL =
     "adrum.herbae.w);\n"
     "\n"
     "}\n"
+<<<<<<< HEAD
     "#line 168 \"communis.umbrator\"\n"
     "float tremor_pixeli(float2 p)\n"
     "{\n"
     "#line 174\n"
+=======
+    "#line 167 \"communis.umbrator\"\n"
+    "float tremor_pixeli(float2 p)\n"
+    "{\n"
+    "#line 173\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "    float x0 = p.x - 2.0 * floor(p.x * 0.5);\n"
     "    float y0 = p.y - 2.0 * floor(p.y * 0.5);\n"
     "    float2 q = float2(floor(p.x * 0.5), floor(p.y * 0.5));\n"
@@ -1709,7 +2074,11 @@ constans character* constans UMBRATOR_LUCIDUS_HLSL =
     "\n"
     "    return (4.0 * a + b + 0.5) / 16.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 190 \"communis.umbrator\"\n"
+=======
+    "#line 189 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float2 locus_pixeli(float2 tabulae)\n"
     "{\n"
     "    return float2(floor((tabulae.x * 0.5 + 0.5) * quadrum.ta"
@@ -1717,23 +2086,39 @@ constans character* constans UMBRATOR_LUCIDUS_HLSL =
     "\n"
     "\n"
     "}\n"
+<<<<<<< HEAD
     "#line 199 \"communis.umbrator\"\n"
+=======
+    "#line 198 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float foraminis_pondus(float2 mundi)\n"
     "{\n"
     "    float intus = min(min(mundi.x - quadrum.foramen.x, quadr"
     "um.foramen.z - mundi.x), min(mundi.y - quadrum.foramen.y, qu"
     "adrum.foramen.w - mundi.y));\n"
+<<<<<<< HEAD
     "#line 207\n"
     "    return saturate(intus / max(quadrum.venti_unda.w, 0.0001"
     "));\n"
     "}\n"
     "#line 212 \"communis.umbrator\"\n"
+=======
+    "#line 206\n"
+    "    return saturate(intus / max(quadrum.venti_unda.w, 0.0001"
+    "));\n"
+    "}\n"
+    "#line 211 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float foramine_lato_excisum(float2 mundi, float2 pixeli)\n"
     "{\n"
     "    float intus = min(min(mundi.x - quadrum.foramen_latum.x,"
     " quadrum.foramen_latum.z - mundi.x), min(mundi.y - quadrum.f"
     "oramen_latum.y, quadrum.foramen_latum.w - mundi.y));\n"
+<<<<<<< HEAD
     "#line 219\n"
+=======
+    "#line 218\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "    float pondus = saturate(intus / max(quadrum.foraminis_la"
     "ti_ora.x, 0.0001));\n"
     "\n"
@@ -1745,7 +2130,11 @@ constans character* constans UMBRATOR_LUCIDUS_HLSL =
     "    }\n"
     "    return pondus > tremor ? 1.0 : 0.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 232 \"communis.umbrator\"\n"
+=======
+    "#line 231 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float foramine_excisum(float2 mundi, float2 pixeli, float lo"
     "nginqua)\n"
     "{\n"
@@ -1767,13 +2156,21 @@ constans character* constans UMBRATOR_LUCIDUS_HLSL =
     "    }\n"
     "    return pondus > tremor ? 0.0 : 1.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 256 \"communis.umbrator\"\n"
+=======
+    "#line 255 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float a_latere(float2 p, float2 a, float2 b)\n"
     "{\n"
     "    return (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - "
     "a.x);\n"
     "}\n"
+<<<<<<< HEAD
     "#line 264 \"communis.umbrator\"\n"
+=======
+    "#line 263 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float paries_vicini(float2 m, float2 n, float2 a, float2 b)\n"
     "{\n"
     "    float2 e = b - a;\n"
@@ -1789,7 +2186,11 @@ constans character* constans UMBRATOR_LUCIDUS_HLSL =
     "    }\n"
     "    return 0.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 283 \"communis.umbrator\"\n"
+=======
+    "#line 282 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float domo_excisum(float2 m, float2 n, float altum, float tr"
     "emor, float4 prima, float4 altera, float4 planum)\n"
     "\n"
@@ -1800,13 +2201,21 @@ constans character* constans UMBRATOR_LUCIDUS_HLSL =
     "ltera.xy, altera.zw) < 0.0 || a_latere(m, altera.zw, prima.x"
     "y) < 0.0 || paries_vicini(m, n, prima.zw, altera.xy) > 0.5 |"
     "| paries_vicini(m, n, altera.zw, prima.xy) > 0.5)\n"
+<<<<<<< HEAD
     "#line 294\n"
+=======
+    "#line 293\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "    {\n"
     "        return 0.0;\n"
     "    }\n"
     "    return 1.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 303 \"communis.umbrator\"\n"
+=======
+    "#line 302 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float domibus_excisum(float3 oculi, float3 normalis, float2 "
     "mundi, float2 pixeli)\n"
     "{\n"
@@ -1837,6 +2246,7 @@ constans character* constans UMBRATOR_LUCIDUS_HLSL =
     ", quadrum.cedens_b_ii, quadrum.cedens_b_planum)), domo_excis"
     "um(mundi, n, altum, tremor, quadrum.cedens_c_i, quadrum.cede"
     "ns_c_ii, quadrum.cedens_c_planum));\n"
+<<<<<<< HEAD
     "#line 329\n"
     "}\n"
     "#line 334 \"communis.umbrator\"\n"
@@ -1859,6 +2269,18 @@ constans character* constans UMBRATOR_LUCIDUS_HLSL =
     "\n"
     "}\n"
     "#line 348 \"communis.umbrator\"\n"
+=======
+    "#line 328\n"
+    "}\n"
+    "#line 332 \"communis.umbrator\"\n"
+    "float parvo_excisum(float3 oculi, float2 pixeli)\n"
+    "{\n"
+    "    return saturate((2.4 - length(oculi)) / 0.9) > saturate("
+    "tremor_pixeli(pixeli)) * 0.999 ? 1.0 : 0.0;\n"
+    "\n"
+    "}\n"
+    "#line 338 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float velo_excisum(float3 oculi, float2 pixeli)\n"
     "{\n"
     "    float quadratum = max(dot(quadrum.velum.xyz, quadrum.vel"
@@ -1882,7 +2304,11 @@ constans character* constans UMBRATOR_LUCIDUS_HLSL =
     "? 1.0 : 0.0;\n"
     "\n"
     "}\n"
+<<<<<<< HEAD
     "#line 369 \"communis.umbrator\"\n"
+=======
+    "#line 359 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float puteo_excisum(float2 mundi)\n"
     "{\n"
     "    float2 d = mundi - float2(quadrum.puteus.x, quadrum.pute"
@@ -1892,7 +2318,11 @@ constans character* constans UMBRATOR_LUCIDUS_HLSL =
     " 1.0 : 0.0;\n"
     "\n"
     "}\n"
+<<<<<<< HEAD
     "#line 377 \"communis.umbrator\"\n"
+=======
+    "#line 367 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float4 materia(Vertex v)\n"
     "{\n"
     "    float2 uv = float2(involvere(v.uv.x, propria.involutio.x"
@@ -1907,6 +2337,13 @@ constans character* constans UMBRATOR_LUCIDUS_HLSL =
     "        discard;\n"
     "    }\n"
     "    return c;\n"
+    "}\n"
+    "#line 383 \"communis.umbrator\"\n"
+    "float procul(float2 uv_x, float2 uv_y)\n"
+    "{\n"
+    "    return saturate(max(length(uv_x), length(uv_y)) * propri"
+    "a.tabulae.w * 2.0 - 1.0);\n"
+    "\n"
     "}\n"
     "#line 14 \"vertices.umbrator\"\n"
     "Vertex vertices(float3 locus : ATTR0, float2 uv : ATTR1, flo"
@@ -2620,10 +3057,26 @@ constans character* constans UMBRATOR_LUCIDUS_HLSL =
     "    float2 pixeli = locus_pixeli(tabulae);\n"
     "\n"
     "\n"
+<<<<<<< HEAD
     "    if (signa > 127.5)\n"
     "    {\n"
     "        if (plena > 0.5 && lumina > 0.5 && fronde_excisum(v."
     "oculi, pixeli) > 0.5)\n"
+=======
+    "    if (propria.tabulae.w > 0.0 && propria.tabulae.z <= 0.0)"
+    "\n"
+    "    {\n"
+    "        albedo = lerp(albedo, in_lucem(imago.SampleGrad(leni"
+    "s, v.uv, (float4(d1, d2)).xy, (float4(d1, d2)).zw).rgb) * pr"
+    "opria.color.rgb, procul(d1, d2));\n"
+    "\n"
+    "    }\n"
+    "\n"
+    "    if (signa > 127.5)\n"
+    "    {\n"
+    "        if (plena > 0.5 && lumina > 0.5 && parvo_excisum(v.o"
+    "culi, pixeli) > 0.5)\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "\n"
     "        {\n"
     "            discard;\n"
@@ -2705,7 +3158,11 @@ constans character* constans UMBRATOR_LUCIDUS_HLSL =
     "    plana = n;\n"
     "    if (plena > 0.5 && propria.tabulae.z > 0.0)\n"
     "    {\n"
+<<<<<<< HEAD
     "#line 272\n"
+=======
+    "#line 278\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "        pondera = cross(situs_y, situs_x);\n"
     "        pondera = pondera * pondera / max(dot(pondera, ponde"
     "ra), 0.000000000001);\n"
@@ -2783,7 +3240,11 @@ constans character* constans UMBRATOR_LUCIDUS_HLSL =
     "        }\n"
     "        if (propria.tabulae.w > 0.0)\n"
     "        {\n"
+<<<<<<< HEAD
     "#line 333\n"
+=======
+    "#line 339\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "            ratio = propria.tabulae.w;\n"
     "            maximus = max(pondera.x, max(pondera.y, pondera."
     "z));\n"
@@ -2821,7 +3282,11 @@ constans character* constans UMBRATOR_LUCIDUS_HLSL =
     "        }\n"
     "        if (propria.tempestas.x > 0.0)\n"
     "        {\n"
+<<<<<<< HEAD
     "#line 367\n"
+=======
+    "#line 373\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "            sursum = dot(plana, quadrum.sursum.xyz);\n"
     "            albedo = albedo * lerp(1.0, lerp(0.4, 1.0, satur"
     "ate(v.uv.x * 1.6)), propria.tempestas.x);\n"
@@ -2831,7 +3296,11 @@ constans character* constans UMBRATOR_LUCIDUS_HLSL =
     "* 5.3)) - 0.5) + 0.7 * (strepitus(float3(v.situs.x * 13.0, v"
     ".situs.y * 0.9, v.situs.z * 13.0)) - 0.5)) * 2.5) * saturate"
     "(1.0 - sursum * 1.6) * propria.tempestas.x;\n"
+<<<<<<< HEAD
     "#line 377\n"
+=======
+    "#line 383\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "            albedo = lerp(albedo, albedo * float3(0.22, 0.2,"
     " 0.18), pondus * 0.85);\n"
     "\n"
@@ -2859,7 +3328,11 @@ constans character* constans UMBRATOR_LUCIDUS_HLSL =
     " * floor(signa * 0.5) > 0.5)\n"
     "\n"
     "    {\n"
+<<<<<<< HEAD
     "#line 402\n"
+=======
+    "#line 408\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "        sursum = dot(plana, quadrum.sursum.xyz);\n"
     "        pondus = saturate((sursum - lerp(1.2, 0.3, quadrum.c"
     "aelum.w) + 0.4 * (strepitus(v.situs * 0.7 + float3(2.3, 9.1,"
@@ -2887,7 +3360,11 @@ constans character* constans UMBRATOR_LUCIDUS_HLSL =
     "        albedo = albedo * lerp(1.0, 0.68, pondus);\n"
     "        tp.g = tp.g * lerp(1.0, 0.3, pondus);\n"
     "    }\n"
+<<<<<<< HEAD
     "#line 428\n"
+=======
+    "#line 434\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "    lucens = n;\n"
     "    solis = plana;\n"
     "    if (propria.varia.y > 0.1 && dot(n, quadrum.lux.xyz) < 0"
@@ -3009,7 +3486,11 @@ constans character* constans UMBRATOR_LUCIDUS_METAL =
     "    float2 uv;\n"
     "    float3 situs;\n"
     "};\n"
+<<<<<<< HEAD
     "#line 137 \"communis.umbrator\"\n"
+=======
+    "#line 136 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float involvere(float u, float repetit, float specula"
     "t)\n"
     "{\n"
@@ -3025,7 +3506,11 @@ constans character* constans UMBRATOR_LUCIDUS_METAL =
     "    }\n"
     "    return u - floor(u);\n"
     "}\n"
+<<<<<<< HEAD
     "#line 156 \"communis.umbrator\"\n"
+=======
+    "#line 155 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float3 herba_temporis(float3 c, constant Quadrum& qua"
     "drum)\n"
     "{\n"
@@ -3039,10 +3524,17 @@ constans character* constans UMBRATOR_LUCIDUS_METAL =
     "drum.herbae.w);\n"
     "\n"
     "}\n"
+<<<<<<< HEAD
     "#line 168 \"communis.umbrator\"\n"
     "static float tremor_pixeli(float2 p)\n"
     "{\n"
     "#line 174\n"
+=======
+    "#line 167 \"communis.umbrator\"\n"
+    "static float tremor_pixeli(float2 p)\n"
+    "{\n"
+    "#line 173\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "    float x0 = p.x - 2.0 * floor(p.x * 0.5);\n"
     "    float y0 = p.y - 2.0 * floor(p.y * 0.5);\n"
     "    float2 q = float2(floor(p.x * 0.5), floor(p.y * 0.5));\n"
@@ -3053,7 +3545,11 @@ constans character* constans UMBRATOR_LUCIDUS_METAL =
     "\n"
     "    return (4.0 * a + b + 0.5) / 16.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 190 \"communis.umbrator\"\n"
+=======
+    "#line 189 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float2 locus_pixeli(float2 tabulae, constant Quadrum&"
     " quadrum)\n"
     "{\n"
@@ -3062,25 +3558,41 @@ constans character* constans UMBRATOR_LUCIDUS_METAL =
     "\n"
     "\n"
     "}\n"
+<<<<<<< HEAD
     "#line 199 \"communis.umbrator\"\n"
+=======
+    "#line 198 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float foraminis_pondus(float2 mundi, constant Quadrum"
     "& quadrum)\n"
     "{\n"
     "    float intus = min(min(mundi.x - quadrum.foramen.x, quadr"
     "um.foramen.z - mundi.x), min(mundi.y - quadrum.foramen.y, qu"
     "adrum.foramen.w - mundi.y));\n"
+<<<<<<< HEAD
     "#line 207\n"
     "    return saturate(intus / max(quadrum.venti_unda.w, 0.0001"
     "));\n"
     "}\n"
     "#line 212 \"communis.umbrator\"\n"
+=======
+    "#line 206\n"
+    "    return saturate(intus / max(quadrum.venti_unda.w, 0.0001"
+    "));\n"
+    "}\n"
+    "#line 211 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float foramine_lato_excisum(float2 mundi, float2 pixe"
     "li, constant Quadrum& quadrum)\n"
     "{\n"
     "    float intus = min(min(mundi.x - quadrum.foramen_latum.x,"
     " quadrum.foramen_latum.z - mundi.x), min(mundi.y - quadrum.f"
     "oramen_latum.y, quadrum.foramen_latum.w - mundi.y));\n"
+<<<<<<< HEAD
     "#line 219\n"
+=======
+    "#line 218\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "    float pondus = saturate(intus / max(quadrum.foraminis_la"
     "ti_ora.x, 0.0001));\n"
     "\n"
@@ -3092,7 +3604,11 @@ constans character* constans UMBRATOR_LUCIDUS_METAL =
     "    }\n"
     "    return pondus > tremor ? 1.0 : 0.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 232 \"communis.umbrator\"\n"
+=======
+    "#line 231 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float foramine_excisum(float2 mundi, float2 pixeli, f"
     "loat longinqua, constant Quadrum& quadrum)\n"
     "{\n"
@@ -3114,13 +3630,21 @@ constans character* constans UMBRATOR_LUCIDUS_METAL =
     "    }\n"
     "    return pondus > tremor ? 0.0 : 1.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 256 \"communis.umbrator\"\n"
+=======
+    "#line 255 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float a_latere(float2 p, float2 a, float2 b)\n"
     "{\n"
     "    return (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - "
     "a.x);\n"
     "}\n"
+<<<<<<< HEAD
     "#line 264 \"communis.umbrator\"\n"
+=======
+    "#line 263 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float paries_vicini(float2 m, float2 n, float2 a, flo"
     "at2 b)\n"
     "{\n"
@@ -3137,7 +3661,11 @@ constans character* constans UMBRATOR_LUCIDUS_METAL =
     "    }\n"
     "    return 0.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 283 \"communis.umbrator\"\n"
+=======
+    "#line 282 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float domo_excisum(float2 m, float2 n, float altum, f"
     "loat tremor, float4 prima, float4 altera, float4 planum)\n"
     "\n"
@@ -3148,13 +3676,21 @@ constans character* constans UMBRATOR_LUCIDUS_METAL =
     "ltera.xy, altera.zw) < 0.0 || a_latere(m, altera.zw, prima.x"
     "y) < 0.0 || paries_vicini(m, n, prima.zw, altera.xy) > 0.5 |"
     "| paries_vicini(m, n, altera.zw, prima.xy) > 0.5)\n"
+<<<<<<< HEAD
     "#line 294\n"
+=======
+    "#line 293\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "    {\n"
     "        return 0.0;\n"
     "    }\n"
     "    return 1.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 303 \"communis.umbrator\"\n"
+=======
+    "#line 302 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float domibus_excisum(float3 oculi, float3 normalis, "
     "float2 mundi, float2 pixeli, constant Quadrum& quadrum)\n"
     "{\n"
@@ -3185,6 +3721,7 @@ constans character* constans UMBRATOR_LUCIDUS_METAL =
     ", quadrum.cedens_b_ii, quadrum.cedens_b_planum)), domo_excis"
     "um(mundi, n, altum, tremor, quadrum.cedens_c_i, quadrum.cede"
     "ns_c_ii, quadrum.cedens_c_planum));\n"
+<<<<<<< HEAD
     "#line 329\n"
     "}\n"
     "#line 334 \"communis.umbrator\"\n"
@@ -3208,6 +3745,18 @@ constans character* constans UMBRATOR_LUCIDUS_METAL =
     "\n"
     "}\n"
     "#line 348 \"communis.umbrator\"\n"
+=======
+    "#line 328\n"
+    "}\n"
+    "#line 332 \"communis.umbrator\"\n"
+    "static float parvo_excisum(float3 oculi, float2 pixeli)\n"
+    "{\n"
+    "    return saturate((2.4 - length(oculi)) / 0.9) > saturate("
+    "tremor_pixeli(pixeli)) * 0.999 ? 1.0 : 0.0;\n"
+    "\n"
+    "}\n"
+    "#line 338 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float velo_excisum(float3 oculi, float2 pixeli, const"
     "ant Quadrum& quadrum)\n"
     "{\n"
@@ -3232,7 +3781,11 @@ constans character* constans UMBRATOR_LUCIDUS_METAL =
     "? 1.0 : 0.0;\n"
     "\n"
     "}\n"
+<<<<<<< HEAD
     "#line 369 \"communis.umbrator\"\n"
+=======
+    "#line 359 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float puteo_excisum(float2 mundi, constant Quadrum& q"
     "uadrum)\n"
     "{\n"
@@ -3243,7 +3796,11 @@ constans character* constans UMBRATOR_LUCIDUS_METAL =
     " 1.0 : 0.0;\n"
     "\n"
     "}\n"
+<<<<<<< HEAD
     "#line 377 \"communis.umbrator\"\n"
+=======
+    "#line 367 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float4 materia(Vertex v, constant Propria& propria, t"
     "exture2d<float> imago, sampler proximus)\n"
     "{\n"
@@ -3259,6 +3816,14 @@ constans character* constans UMBRATOR_LUCIDUS_METAL =
     "        { discard_fragment(); return float4(0); }\n"
     "    }\n"
     "    return c;\n"
+    "}\n"
+    "#line 383 \"communis.umbrator\"\n"
+    "static float procul(float2 uv_x, float2 uv_y, constant Propr"
+    "ia& propria)\n"
+    "{\n"
+    "    return saturate(max(length(uv_x), length(uv_y)) * propri"
+    "a.tabulae.w * 2.0 - 1.0);\n"
+    "\n"
     "}\n"
     "struct umbrator_ingressus_vertices {\n"
     "    float3 locus [[attribute(0)]];\n"
@@ -4001,10 +4566,26 @@ constans character* constans UMBRATOR_LUCIDUS_METAL =
     "    float2 pixeli = locus_pixeli(tabulae, quadrum);\n"
     "\n"
     "\n"
+<<<<<<< HEAD
     "    if (signa > 127.5)\n"
     "    {\n"
     "        if (plena > 0.5 && lumina > 0.5 && fronde_excisum(v."
     "oculi, pixeli, quadrum) > 0.5)\n"
+=======
+    "    if (propria.tabulae.w > 0.0 && propria.tabulae.z <= 0.0)"
+    "\n"
+    "    {\n"
+    "        albedo = mix(albedo, in_lucem(imago.sample(lenis, v."
+    "uv, gradient2d((float4(d1, d2)).xy, (float4(d1, d2)).zw)).rg"
+    "b) * propria.color.rgb, procul(d1, d2, propria));\n"
+    "\n"
+    "    }\n"
+    "\n"
+    "    if (signa > 127.5)\n"
+    "    {\n"
+    "        if (plena > 0.5 && lumina > 0.5 && parvo_excisum(v.o"
+    "culi, pixeli) > 0.5)\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "\n"
     "        {\n"
     "            { discard_fragment(); return float4(0); }\n"
@@ -4087,7 +4668,11 @@ constans character* constans UMBRATOR_LUCIDUS_METAL =
     "    plana = n;\n"
     "    if (plena > 0.5 && propria.tabulae.z > 0.0)\n"
     "    {\n"
+<<<<<<< HEAD
     "#line 272\n"
+=======
+    "#line 278\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "        pondera = cross(situs_y, situs_x);\n"
     "        pondera = pondera * pondera / max(dot(pondera, ponde"
     "ra), 0.000000000001);\n"
@@ -4165,7 +4750,11 @@ constans character* constans UMBRATOR_LUCIDUS_METAL =
     "        }\n"
     "        if (propria.tabulae.w > 0.0)\n"
     "        {\n"
+<<<<<<< HEAD
     "#line 333\n"
+=======
+    "#line 339\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "            ratio = propria.tabulae.w;\n"
     "            maximus = max(pondera.x, max(pondera.y, pondera."
     "z));\n"
@@ -4203,7 +4792,11 @@ constans character* constans UMBRATOR_LUCIDUS_METAL =
     "        }\n"
     "        if (propria.tempestas.x > 0.0)\n"
     "        {\n"
+<<<<<<< HEAD
     "#line 367\n"
+=======
+    "#line 373\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "            sursum = dot(plana, quadrum.sursum.xyz);\n"
     "            albedo = albedo * mix(1.0, mix(0.4, 1.0, saturat"
     "e(v.uv.x * 1.6)), propria.tempestas.x);\n"
@@ -4213,7 +4806,11 @@ constans character* constans UMBRATOR_LUCIDUS_METAL =
     "* 5.3)) - 0.5) + 0.7 * (strepitus(float3(v.situs.x * 13.0, v"
     ".situs.y * 0.9, v.situs.z * 13.0)) - 0.5)) * 2.5) * saturate"
     "(1.0 - sursum * 1.6) * propria.tempestas.x;\n"
+<<<<<<< HEAD
     "#line 377\n"
+=======
+    "#line 383\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "            albedo = mix(albedo, albedo * float3(0.22, 0.2, "
     "0.18), pondus * 0.85);\n"
     "\n"
@@ -4242,7 +4839,11 @@ constans character* constans UMBRATOR_LUCIDUS_METAL =
     " * floor(signa * 0.5) > 0.5)\n"
     "\n"
     "    {\n"
+<<<<<<< HEAD
     "#line 402\n"
+=======
+    "#line 408\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "        sursum = dot(plana, quadrum.sursum.xyz);\n"
     "        pondus = saturate((sursum - mix(1.2, 0.3, quadrum.ca"
     "elum.w) + 0.4 * (strepitus(v.situs * 0.7 + float3(2.3, 9.1, "
@@ -4270,7 +4871,11 @@ constans character* constans UMBRATOR_LUCIDUS_METAL =
     "        albedo = albedo * mix(1.0, 0.68, pondus);\n"
     "        tp.g = tp.g * mix(1.0, 0.3, pondus);\n"
     "    }\n"
+<<<<<<< HEAD
     "#line 428\n"
+=======
+    "#line 434\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "    lucens = n;\n"
     "    solis = plana;\n"
     "    if (propria.varia.y > 0.1 && dot(n, quadrum.lux.xyz) < 0"
@@ -4414,7 +5019,11 @@ constans character* constans UMBRATOR_ANTRUM_HLSL =
     "    float2 uv : TEXCOORD1;\n"
     "    float3 situs : TEXCOORD2;\n"
     "};\n"
+<<<<<<< HEAD
     "#line 137 \"communis.umbrator\"\n"
+=======
+    "#line 136 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float involvere(float u, float repetit, float speculat)\n"
     "{\n"
     "    float bis = u - 2.0 * floor(u * 0.5);\n"
@@ -4429,7 +5038,11 @@ constans character* constans UMBRATOR_ANTRUM_HLSL =
     "    }\n"
     "    return u - floor(u);\n"
     "}\n"
+<<<<<<< HEAD
     "#line 156 \"communis.umbrator\"\n"
+=======
+    "#line 155 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float3 herba_temporis(float3 c)\n"
     "{\n"
     "    float claritas = dot(c, float3(0.2126, 0.7152, 0.0722));"
@@ -4442,10 +5055,17 @@ constans character* constans UMBRATOR_ANTRUM_HLSL =
     "adrum.herbae.w);\n"
     "\n"
     "}\n"
+<<<<<<< HEAD
     "#line 168 \"communis.umbrator\"\n"
     "float tremor_pixeli(float2 p)\n"
     "{\n"
     "#line 174\n"
+=======
+    "#line 167 \"communis.umbrator\"\n"
+    "float tremor_pixeli(float2 p)\n"
+    "{\n"
+    "#line 173\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "    float x0 = p.x - 2.0 * floor(p.x * 0.5);\n"
     "    float y0 = p.y - 2.0 * floor(p.y * 0.5);\n"
     "    float2 q = float2(floor(p.x * 0.5), floor(p.y * 0.5));\n"
@@ -4456,7 +5076,11 @@ constans character* constans UMBRATOR_ANTRUM_HLSL =
     "\n"
     "    return (4.0 * a + b + 0.5) / 16.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 190 \"communis.umbrator\"\n"
+=======
+    "#line 189 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float2 locus_pixeli(float2 tabulae)\n"
     "{\n"
     "    return float2(floor((tabulae.x * 0.5 + 0.5) * quadrum.ta"
@@ -4464,23 +5088,39 @@ constans character* constans UMBRATOR_ANTRUM_HLSL =
     "\n"
     "\n"
     "}\n"
+<<<<<<< HEAD
     "#line 199 \"communis.umbrator\"\n"
+=======
+    "#line 198 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float foraminis_pondus(float2 mundi)\n"
     "{\n"
     "    float intus = min(min(mundi.x - quadrum.foramen.x, quadr"
     "um.foramen.z - mundi.x), min(mundi.y - quadrum.foramen.y, qu"
     "adrum.foramen.w - mundi.y));\n"
+<<<<<<< HEAD
     "#line 207\n"
     "    return saturate(intus / max(quadrum.venti_unda.w, 0.0001"
     "));\n"
     "}\n"
     "#line 212 \"communis.umbrator\"\n"
+=======
+    "#line 206\n"
+    "    return saturate(intus / max(quadrum.venti_unda.w, 0.0001"
+    "));\n"
+    "}\n"
+    "#line 211 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float foramine_lato_excisum(float2 mundi, float2 pixeli)\n"
     "{\n"
     "    float intus = min(min(mundi.x - quadrum.foramen_latum.x,"
     " quadrum.foramen_latum.z - mundi.x), min(mundi.y - quadrum.f"
     "oramen_latum.y, quadrum.foramen_latum.w - mundi.y));\n"
+<<<<<<< HEAD
     "#line 219\n"
+=======
+    "#line 218\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "    float pondus = saturate(intus / max(quadrum.foraminis_la"
     "ti_ora.x, 0.0001));\n"
     "\n"
@@ -4492,7 +5132,11 @@ constans character* constans UMBRATOR_ANTRUM_HLSL =
     "    }\n"
     "    return pondus > tremor ? 1.0 : 0.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 232 \"communis.umbrator\"\n"
+=======
+    "#line 231 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float foramine_excisum(float2 mundi, float2 pixeli, float lo"
     "nginqua)\n"
     "{\n"
@@ -4514,13 +5158,21 @@ constans character* constans UMBRATOR_ANTRUM_HLSL =
     "    }\n"
     "    return pondus > tremor ? 0.0 : 1.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 256 \"communis.umbrator\"\n"
+=======
+    "#line 255 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float a_latere(float2 p, float2 a, float2 b)\n"
     "{\n"
     "    return (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - "
     "a.x);\n"
     "}\n"
+<<<<<<< HEAD
     "#line 264 \"communis.umbrator\"\n"
+=======
+    "#line 263 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float paries_vicini(float2 m, float2 n, float2 a, float2 b)\n"
     "{\n"
     "    float2 e = b - a;\n"
@@ -4536,7 +5188,11 @@ constans character* constans UMBRATOR_ANTRUM_HLSL =
     "    }\n"
     "    return 0.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 283 \"communis.umbrator\"\n"
+=======
+    "#line 282 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float domo_excisum(float2 m, float2 n, float altum, float tr"
     "emor, float4 prima, float4 altera, float4 planum)\n"
     "\n"
@@ -4547,13 +5203,21 @@ constans character* constans UMBRATOR_ANTRUM_HLSL =
     "ltera.xy, altera.zw) < 0.0 || a_latere(m, altera.zw, prima.x"
     "y) < 0.0 || paries_vicini(m, n, prima.zw, altera.xy) > 0.5 |"
     "| paries_vicini(m, n, altera.zw, prima.xy) > 0.5)\n"
+<<<<<<< HEAD
     "#line 294\n"
+=======
+    "#line 293\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "    {\n"
     "        return 0.0;\n"
     "    }\n"
     "    return 1.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 303 \"communis.umbrator\"\n"
+=======
+    "#line 302 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float domibus_excisum(float3 oculi, float3 normalis, float2 "
     "mundi, float2 pixeli)\n"
     "{\n"
@@ -4584,6 +5248,7 @@ constans character* constans UMBRATOR_ANTRUM_HLSL =
     ", quadrum.cedens_b_ii, quadrum.cedens_b_planum)), domo_excis"
     "um(mundi, n, altum, tremor, quadrum.cedens_c_i, quadrum.cede"
     "ns_c_ii, quadrum.cedens_c_planum));\n"
+<<<<<<< HEAD
     "#line 329\n"
     "}\n"
     "#line 334 \"communis.umbrator\"\n"
@@ -4606,6 +5271,18 @@ constans character* constans UMBRATOR_ANTRUM_HLSL =
     "\n"
     "}\n"
     "#line 348 \"communis.umbrator\"\n"
+=======
+    "#line 328\n"
+    "}\n"
+    "#line 332 \"communis.umbrator\"\n"
+    "float parvo_excisum(float3 oculi, float2 pixeli)\n"
+    "{\n"
+    "    return saturate((2.4 - length(oculi)) / 0.9) > saturate("
+    "tremor_pixeli(pixeli)) * 0.999 ? 1.0 : 0.0;\n"
+    "\n"
+    "}\n"
+    "#line 338 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float velo_excisum(float3 oculi, float2 pixeli)\n"
     "{\n"
     "    float quadratum = max(dot(quadrum.velum.xyz, quadrum.vel"
@@ -4629,7 +5306,11 @@ constans character* constans UMBRATOR_ANTRUM_HLSL =
     "? 1.0 : 0.0;\n"
     "\n"
     "}\n"
+<<<<<<< HEAD
     "#line 369 \"communis.umbrator\"\n"
+=======
+    "#line 359 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float puteo_excisum(float2 mundi)\n"
     "{\n"
     "    float2 d = mundi - float2(quadrum.puteus.x, quadrum.pute"
@@ -4639,7 +5320,11 @@ constans character* constans UMBRATOR_ANTRUM_HLSL =
     " 1.0 : 0.0;\n"
     "\n"
     "}\n"
+<<<<<<< HEAD
     "#line 377 \"communis.umbrator\"\n"
+=======
+    "#line 367 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float4 materia(Vertex v)\n"
     "{\n"
     "    float2 uv = float2(involvere(v.uv.x, propria.involutio.x"
@@ -4654,6 +5339,13 @@ constans character* constans UMBRATOR_ANTRUM_HLSL =
     "        discard;\n"
     "    }\n"
     "    return c;\n"
+    "}\n"
+    "#line 383 \"communis.umbrator\"\n"
+    "float procul(float2 uv_x, float2 uv_y)\n"
+    "{\n"
+    "    return saturate(max(length(uv_x), length(uv_y)) * propri"
+    "a.tabulae.w * 2.0 - 1.0);\n"
+    "\n"
     "}\n"
     "#line 14 \"vertices.umbrator\"\n"
     "Vertex vertices(float3 locus : ATTR0, float2 uv : ATTR1, flo"
@@ -5367,10 +6059,26 @@ constans character* constans UMBRATOR_ANTRUM_HLSL =
     "    float2 pixeli = locus_pixeli(tabulae);\n"
     "\n"
     "\n"
+<<<<<<< HEAD
     "    if (signa > 127.5)\n"
     "    {\n"
     "        if (plena > 0.5 && lumina > 0.5 && fronde_excisum(v."
     "oculi, pixeli) > 0.5)\n"
+=======
+    "    if (propria.tabulae.w > 0.0 && propria.tabulae.z <= 0.0)"
+    "\n"
+    "    {\n"
+    "        albedo = lerp(albedo, in_lucem(imago.SampleGrad(leni"
+    "s, v.uv, (float4(d1, d2)).xy, (float4(d1, d2)).zw).rgb) * pr"
+    "opria.color.rgb, procul(d1, d2));\n"
+    "\n"
+    "    }\n"
+    "\n"
+    "    if (signa > 127.5)\n"
+    "    {\n"
+    "        if (plena > 0.5 && lumina > 0.5 && parvo_excisum(v.o"
+    "culi, pixeli) > 0.5)\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "\n"
     "        {\n"
     "            discard;\n"
@@ -5452,7 +6160,11 @@ constans character* constans UMBRATOR_ANTRUM_HLSL =
     "    plana = n;\n"
     "    if (plena > 0.5 && propria.tabulae.z > 0.0)\n"
     "    {\n"
+<<<<<<< HEAD
     "#line 272\n"
+=======
+    "#line 278\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "        pondera = cross(situs_y, situs_x);\n"
     "        pondera = pondera * pondera / max(dot(pondera, ponde"
     "ra), 0.000000000001);\n"
@@ -5530,7 +6242,11 @@ constans character* constans UMBRATOR_ANTRUM_HLSL =
     "        }\n"
     "        if (propria.tabulae.w > 0.0)\n"
     "        {\n"
+<<<<<<< HEAD
     "#line 333\n"
+=======
+    "#line 339\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "            ratio = propria.tabulae.w;\n"
     "            maximus = max(pondera.x, max(pondera.y, pondera."
     "z));\n"
@@ -5568,7 +6284,11 @@ constans character* constans UMBRATOR_ANTRUM_HLSL =
     "        }\n"
     "        if (propria.tempestas.x > 0.0)\n"
     "        {\n"
+<<<<<<< HEAD
     "#line 367\n"
+=======
+    "#line 373\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "            sursum = dot(plana, quadrum.sursum.xyz);\n"
     "            albedo = albedo * lerp(1.0, lerp(0.4, 1.0, satur"
     "ate(v.uv.x * 1.6)), propria.tempestas.x);\n"
@@ -5578,7 +6298,11 @@ constans character* constans UMBRATOR_ANTRUM_HLSL =
     "* 5.3)) - 0.5) + 0.7 * (strepitus(float3(v.situs.x * 13.0, v"
     ".situs.y * 0.9, v.situs.z * 13.0)) - 0.5)) * 2.5) * saturate"
     "(1.0 - sursum * 1.6) * propria.tempestas.x;\n"
+<<<<<<< HEAD
     "#line 377\n"
+=======
+    "#line 383\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "            albedo = lerp(albedo, albedo * float3(0.22, 0.2,"
     " 0.18), pondus * 0.85);\n"
     "\n"
@@ -5606,7 +6330,11 @@ constans character* constans UMBRATOR_ANTRUM_HLSL =
     " * floor(signa * 0.5) > 0.5)\n"
     "\n"
     "    {\n"
+<<<<<<< HEAD
     "#line 402\n"
+=======
+    "#line 408\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "        sursum = dot(plana, quadrum.sursum.xyz);\n"
     "        pondus = saturate((sursum - lerp(1.2, 0.3, quadrum.c"
     "aelum.w) + 0.4 * (strepitus(v.situs * 0.7 + float3(2.3, 9.1,"
@@ -5634,7 +6362,11 @@ constans character* constans UMBRATOR_ANTRUM_HLSL =
     "        albedo = albedo * lerp(1.0, 0.68, pondus);\n"
     "        tp.g = tp.g * lerp(1.0, 0.3, pondus);\n"
     "    }\n"
+<<<<<<< HEAD
     "#line 428\n"
+=======
+    "#line 434\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "    lucens = n;\n"
     "    solis = plana;\n"
     "    if (propria.varia.y > 0.1 && dot(n, quadrum.lux.xyz) < 0"
@@ -5756,7 +6488,11 @@ constans character* constans UMBRATOR_ANTRUM_METAL =
     "    float2 uv;\n"
     "    float3 situs;\n"
     "};\n"
+<<<<<<< HEAD
     "#line 137 \"communis.umbrator\"\n"
+=======
+    "#line 136 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float involvere(float u, float repetit, float specula"
     "t)\n"
     "{\n"
@@ -5772,7 +6508,11 @@ constans character* constans UMBRATOR_ANTRUM_METAL =
     "    }\n"
     "    return u - floor(u);\n"
     "}\n"
+<<<<<<< HEAD
     "#line 156 \"communis.umbrator\"\n"
+=======
+    "#line 155 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float3 herba_temporis(float3 c, constant Quadrum& qua"
     "drum)\n"
     "{\n"
@@ -5786,10 +6526,17 @@ constans character* constans UMBRATOR_ANTRUM_METAL =
     "drum.herbae.w);\n"
     "\n"
     "}\n"
+<<<<<<< HEAD
     "#line 168 \"communis.umbrator\"\n"
     "static float tremor_pixeli(float2 p)\n"
     "{\n"
     "#line 174\n"
+=======
+    "#line 167 \"communis.umbrator\"\n"
+    "static float tremor_pixeli(float2 p)\n"
+    "{\n"
+    "#line 173\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "    float x0 = p.x - 2.0 * floor(p.x * 0.5);\n"
     "    float y0 = p.y - 2.0 * floor(p.y * 0.5);\n"
     "    float2 q = float2(floor(p.x * 0.5), floor(p.y * 0.5));\n"
@@ -5800,7 +6547,11 @@ constans character* constans UMBRATOR_ANTRUM_METAL =
     "\n"
     "    return (4.0 * a + b + 0.5) / 16.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 190 \"communis.umbrator\"\n"
+=======
+    "#line 189 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float2 locus_pixeli(float2 tabulae, constant Quadrum&"
     " quadrum)\n"
     "{\n"
@@ -5809,25 +6560,41 @@ constans character* constans UMBRATOR_ANTRUM_METAL =
     "\n"
     "\n"
     "}\n"
+<<<<<<< HEAD
     "#line 199 \"communis.umbrator\"\n"
+=======
+    "#line 198 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float foraminis_pondus(float2 mundi, constant Quadrum"
     "& quadrum)\n"
     "{\n"
     "    float intus = min(min(mundi.x - quadrum.foramen.x, quadr"
     "um.foramen.z - mundi.x), min(mundi.y - quadrum.foramen.y, qu"
     "adrum.foramen.w - mundi.y));\n"
+<<<<<<< HEAD
     "#line 207\n"
     "    return saturate(intus / max(quadrum.venti_unda.w, 0.0001"
     "));\n"
     "}\n"
     "#line 212 \"communis.umbrator\"\n"
+=======
+    "#line 206\n"
+    "    return saturate(intus / max(quadrum.venti_unda.w, 0.0001"
+    "));\n"
+    "}\n"
+    "#line 211 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float foramine_lato_excisum(float2 mundi, float2 pixe"
     "li, constant Quadrum& quadrum)\n"
     "{\n"
     "    float intus = min(min(mundi.x - quadrum.foramen_latum.x,"
     " quadrum.foramen_latum.z - mundi.x), min(mundi.y - quadrum.f"
     "oramen_latum.y, quadrum.foramen_latum.w - mundi.y));\n"
+<<<<<<< HEAD
     "#line 219\n"
+=======
+    "#line 218\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "    float pondus = saturate(intus / max(quadrum.foraminis_la"
     "ti_ora.x, 0.0001));\n"
     "\n"
@@ -5839,7 +6606,11 @@ constans character* constans UMBRATOR_ANTRUM_METAL =
     "    }\n"
     "    return pondus > tremor ? 1.0 : 0.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 232 \"communis.umbrator\"\n"
+=======
+    "#line 231 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float foramine_excisum(float2 mundi, float2 pixeli, f"
     "loat longinqua, constant Quadrum& quadrum)\n"
     "{\n"
@@ -5861,13 +6632,21 @@ constans character* constans UMBRATOR_ANTRUM_METAL =
     "    }\n"
     "    return pondus > tremor ? 0.0 : 1.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 256 \"communis.umbrator\"\n"
+=======
+    "#line 255 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float a_latere(float2 p, float2 a, float2 b)\n"
     "{\n"
     "    return (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - "
     "a.x);\n"
     "}\n"
+<<<<<<< HEAD
     "#line 264 \"communis.umbrator\"\n"
+=======
+    "#line 263 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float paries_vicini(float2 m, float2 n, float2 a, flo"
     "at2 b)\n"
     "{\n"
@@ -5884,7 +6663,11 @@ constans character* constans UMBRATOR_ANTRUM_METAL =
     "    }\n"
     "    return 0.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 283 \"communis.umbrator\"\n"
+=======
+    "#line 282 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float domo_excisum(float2 m, float2 n, float altum, f"
     "loat tremor, float4 prima, float4 altera, float4 planum)\n"
     "\n"
@@ -5895,13 +6678,21 @@ constans character* constans UMBRATOR_ANTRUM_METAL =
     "ltera.xy, altera.zw) < 0.0 || a_latere(m, altera.zw, prima.x"
     "y) < 0.0 || paries_vicini(m, n, prima.zw, altera.xy) > 0.5 |"
     "| paries_vicini(m, n, altera.zw, prima.xy) > 0.5)\n"
+<<<<<<< HEAD
     "#line 294\n"
+=======
+    "#line 293\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "    {\n"
     "        return 0.0;\n"
     "    }\n"
     "    return 1.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 303 \"communis.umbrator\"\n"
+=======
+    "#line 302 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float domibus_excisum(float3 oculi, float3 normalis, "
     "float2 mundi, float2 pixeli, constant Quadrum& quadrum)\n"
     "{\n"
@@ -5932,6 +6723,7 @@ constans character* constans UMBRATOR_ANTRUM_METAL =
     ", quadrum.cedens_b_ii, quadrum.cedens_b_planum)), domo_excis"
     "um(mundi, n, altum, tremor, quadrum.cedens_c_i, quadrum.cede"
     "ns_c_ii, quadrum.cedens_c_planum));\n"
+<<<<<<< HEAD
     "#line 329\n"
     "}\n"
     "#line 334 \"communis.umbrator\"\n"
@@ -5955,6 +6747,18 @@ constans character* constans UMBRATOR_ANTRUM_METAL =
     "\n"
     "}\n"
     "#line 348 \"communis.umbrator\"\n"
+=======
+    "#line 328\n"
+    "}\n"
+    "#line 332 \"communis.umbrator\"\n"
+    "static float parvo_excisum(float3 oculi, float2 pixeli)\n"
+    "{\n"
+    "    return saturate((2.4 - length(oculi)) / 0.9) > saturate("
+    "tremor_pixeli(pixeli)) * 0.999 ? 1.0 : 0.0;\n"
+    "\n"
+    "}\n"
+    "#line 338 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float velo_excisum(float3 oculi, float2 pixeli, const"
     "ant Quadrum& quadrum)\n"
     "{\n"
@@ -5979,7 +6783,11 @@ constans character* constans UMBRATOR_ANTRUM_METAL =
     "? 1.0 : 0.0;\n"
     "\n"
     "}\n"
+<<<<<<< HEAD
     "#line 369 \"communis.umbrator\"\n"
+=======
+    "#line 359 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float puteo_excisum(float2 mundi, constant Quadrum& q"
     "uadrum)\n"
     "{\n"
@@ -5990,7 +6798,11 @@ constans character* constans UMBRATOR_ANTRUM_METAL =
     " 1.0 : 0.0;\n"
     "\n"
     "}\n"
+<<<<<<< HEAD
     "#line 377 \"communis.umbrator\"\n"
+=======
+    "#line 367 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float4 materia(Vertex v, constant Propria& propria, t"
     "exture2d<float> imago, sampler proximus)\n"
     "{\n"
@@ -6006,6 +6818,14 @@ constans character* constans UMBRATOR_ANTRUM_METAL =
     "        { discard_fragment(); return float4(0); }\n"
     "    }\n"
     "    return c;\n"
+    "}\n"
+    "#line 383 \"communis.umbrator\"\n"
+    "static float procul(float2 uv_x, float2 uv_y, constant Propr"
+    "ia& propria)\n"
+    "{\n"
+    "    return saturate(max(length(uv_x), length(uv_y)) * propri"
+    "a.tabulae.w * 2.0 - 1.0);\n"
+    "\n"
     "}\n"
     "struct umbrator_ingressus_vertices {\n"
     "    float3 locus [[attribute(0)]];\n"
@@ -6748,10 +7568,26 @@ constans character* constans UMBRATOR_ANTRUM_METAL =
     "    float2 pixeli = locus_pixeli(tabulae, quadrum);\n"
     "\n"
     "\n"
+<<<<<<< HEAD
     "    if (signa > 127.5)\n"
     "    {\n"
     "        if (plena > 0.5 && lumina > 0.5 && fronde_excisum(v."
     "oculi, pixeli, quadrum) > 0.5)\n"
+=======
+    "    if (propria.tabulae.w > 0.0 && propria.tabulae.z <= 0.0)"
+    "\n"
+    "    {\n"
+    "        albedo = mix(albedo, in_lucem(imago.sample(lenis, v."
+    "uv, gradient2d((float4(d1, d2)).xy, (float4(d1, d2)).zw)).rg"
+    "b) * propria.color.rgb, procul(d1, d2, propria));\n"
+    "\n"
+    "    }\n"
+    "\n"
+    "    if (signa > 127.5)\n"
+    "    {\n"
+    "        if (plena > 0.5 && lumina > 0.5 && parvo_excisum(v.o"
+    "culi, pixeli) > 0.5)\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "\n"
     "        {\n"
     "            { discard_fragment(); return float4(0); }\n"
@@ -6834,7 +7670,11 @@ constans character* constans UMBRATOR_ANTRUM_METAL =
     "    plana = n;\n"
     "    if (plena > 0.5 && propria.tabulae.z > 0.0)\n"
     "    {\n"
+<<<<<<< HEAD
     "#line 272\n"
+=======
+    "#line 278\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "        pondera = cross(situs_y, situs_x);\n"
     "        pondera = pondera * pondera / max(dot(pondera, ponde"
     "ra), 0.000000000001);\n"
@@ -6912,7 +7752,11 @@ constans character* constans UMBRATOR_ANTRUM_METAL =
     "        }\n"
     "        if (propria.tabulae.w > 0.0)\n"
     "        {\n"
+<<<<<<< HEAD
     "#line 333\n"
+=======
+    "#line 339\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "            ratio = propria.tabulae.w;\n"
     "            maximus = max(pondera.x, max(pondera.y, pondera."
     "z));\n"
@@ -6950,7 +7794,11 @@ constans character* constans UMBRATOR_ANTRUM_METAL =
     "        }\n"
     "        if (propria.tempestas.x > 0.0)\n"
     "        {\n"
+<<<<<<< HEAD
     "#line 367\n"
+=======
+    "#line 373\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "            sursum = dot(plana, quadrum.sursum.xyz);\n"
     "            albedo = albedo * mix(1.0, mix(0.4, 1.0, saturat"
     "e(v.uv.x * 1.6)), propria.tempestas.x);\n"
@@ -6960,7 +7808,11 @@ constans character* constans UMBRATOR_ANTRUM_METAL =
     "* 5.3)) - 0.5) + 0.7 * (strepitus(float3(v.situs.x * 13.0, v"
     ".situs.y * 0.9, v.situs.z * 13.0)) - 0.5)) * 2.5) * saturate"
     "(1.0 - sursum * 1.6) * propria.tempestas.x;\n"
+<<<<<<< HEAD
     "#line 377\n"
+=======
+    "#line 383\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "            albedo = mix(albedo, albedo * float3(0.22, 0.2, "
     "0.18), pondus * 0.85);\n"
     "\n"
@@ -6989,7 +7841,11 @@ constans character* constans UMBRATOR_ANTRUM_METAL =
     " * floor(signa * 0.5) > 0.5)\n"
     "\n"
     "    {\n"
+<<<<<<< HEAD
     "#line 402\n"
+=======
+    "#line 408\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "        sursum = dot(plana, quadrum.sursum.xyz);\n"
     "        pondus = saturate((sursum - mix(1.2, 0.3, quadrum.ca"
     "elum.w) + 0.4 * (strepitus(v.situs * 0.7 + float3(2.3, 9.1, "
@@ -7017,7 +7873,11 @@ constans character* constans UMBRATOR_ANTRUM_METAL =
     "        albedo = albedo * mix(1.0, 0.68, pondus);\n"
     "        tp.g = tp.g * mix(1.0, 0.3, pondus);\n"
     "    }\n"
+<<<<<<< HEAD
     "#line 428\n"
+=======
+    "#line 434\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "    lucens = n;\n"
     "    solis = plana;\n"
     "    if (propria.varia.y > 0.1 && dot(n, quadrum.lux.xyz) < 0"
@@ -7161,7 +8021,11 @@ constans character* constans UMBRATOR_APERTUS_HLSL =
     "    float2 uv : TEXCOORD1;\n"
     "    float3 situs : TEXCOORD2;\n"
     "};\n"
+<<<<<<< HEAD
     "#line 137 \"communis.umbrator\"\n"
+=======
+    "#line 136 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float involvere(float u, float repetit, float speculat)\n"
     "{\n"
     "    float bis = u - 2.0 * floor(u * 0.5);\n"
@@ -7176,7 +8040,11 @@ constans character* constans UMBRATOR_APERTUS_HLSL =
     "    }\n"
     "    return u - floor(u);\n"
     "}\n"
+<<<<<<< HEAD
     "#line 156 \"communis.umbrator\"\n"
+=======
+    "#line 155 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float3 herba_temporis(float3 c)\n"
     "{\n"
     "    float claritas = dot(c, float3(0.2126, 0.7152, 0.0722));"
@@ -7189,10 +8057,17 @@ constans character* constans UMBRATOR_APERTUS_HLSL =
     "adrum.herbae.w);\n"
     "\n"
     "}\n"
+<<<<<<< HEAD
     "#line 168 \"communis.umbrator\"\n"
     "float tremor_pixeli(float2 p)\n"
     "{\n"
     "#line 174\n"
+=======
+    "#line 167 \"communis.umbrator\"\n"
+    "float tremor_pixeli(float2 p)\n"
+    "{\n"
+    "#line 173\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "    float x0 = p.x - 2.0 * floor(p.x * 0.5);\n"
     "    float y0 = p.y - 2.0 * floor(p.y * 0.5);\n"
     "    float2 q = float2(floor(p.x * 0.5), floor(p.y * 0.5));\n"
@@ -7203,7 +8078,11 @@ constans character* constans UMBRATOR_APERTUS_HLSL =
     "\n"
     "    return (4.0 * a + b + 0.5) / 16.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 190 \"communis.umbrator\"\n"
+=======
+    "#line 189 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float2 locus_pixeli(float2 tabulae)\n"
     "{\n"
     "    return float2(floor((tabulae.x * 0.5 + 0.5) * quadrum.ta"
@@ -7211,23 +8090,39 @@ constans character* constans UMBRATOR_APERTUS_HLSL =
     "\n"
     "\n"
     "}\n"
+<<<<<<< HEAD
     "#line 199 \"communis.umbrator\"\n"
+=======
+    "#line 198 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float foraminis_pondus(float2 mundi)\n"
     "{\n"
     "    float intus = min(min(mundi.x - quadrum.foramen.x, quadr"
     "um.foramen.z - mundi.x), min(mundi.y - quadrum.foramen.y, qu"
     "adrum.foramen.w - mundi.y));\n"
+<<<<<<< HEAD
     "#line 207\n"
     "    return saturate(intus / max(quadrum.venti_unda.w, 0.0001"
     "));\n"
     "}\n"
     "#line 212 \"communis.umbrator\"\n"
+=======
+    "#line 206\n"
+    "    return saturate(intus / max(quadrum.venti_unda.w, 0.0001"
+    "));\n"
+    "}\n"
+    "#line 211 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float foramine_lato_excisum(float2 mundi, float2 pixeli)\n"
     "{\n"
     "    float intus = min(min(mundi.x - quadrum.foramen_latum.x,"
     " quadrum.foramen_latum.z - mundi.x), min(mundi.y - quadrum.f"
     "oramen_latum.y, quadrum.foramen_latum.w - mundi.y));\n"
+<<<<<<< HEAD
     "#line 219\n"
+=======
+    "#line 218\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "    float pondus = saturate(intus / max(quadrum.foraminis_la"
     "ti_ora.x, 0.0001));\n"
     "\n"
@@ -7239,7 +8134,11 @@ constans character* constans UMBRATOR_APERTUS_HLSL =
     "    }\n"
     "    return pondus > tremor ? 1.0 : 0.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 232 \"communis.umbrator\"\n"
+=======
+    "#line 231 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float foramine_excisum(float2 mundi, float2 pixeli, float lo"
     "nginqua)\n"
     "{\n"
@@ -7261,13 +8160,21 @@ constans character* constans UMBRATOR_APERTUS_HLSL =
     "    }\n"
     "    return pondus > tremor ? 0.0 : 1.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 256 \"communis.umbrator\"\n"
+=======
+    "#line 255 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float a_latere(float2 p, float2 a, float2 b)\n"
     "{\n"
     "    return (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - "
     "a.x);\n"
     "}\n"
+<<<<<<< HEAD
     "#line 264 \"communis.umbrator\"\n"
+=======
+    "#line 263 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float paries_vicini(float2 m, float2 n, float2 a, float2 b)\n"
     "{\n"
     "    float2 e = b - a;\n"
@@ -7283,7 +8190,11 @@ constans character* constans UMBRATOR_APERTUS_HLSL =
     "    }\n"
     "    return 0.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 283 \"communis.umbrator\"\n"
+=======
+    "#line 282 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float domo_excisum(float2 m, float2 n, float altum, float tr"
     "emor, float4 prima, float4 altera, float4 planum)\n"
     "\n"
@@ -7294,13 +8205,21 @@ constans character* constans UMBRATOR_APERTUS_HLSL =
     "ltera.xy, altera.zw) < 0.0 || a_latere(m, altera.zw, prima.x"
     "y) < 0.0 || paries_vicini(m, n, prima.zw, altera.xy) > 0.5 |"
     "| paries_vicini(m, n, altera.zw, prima.xy) > 0.5)\n"
+<<<<<<< HEAD
     "#line 294\n"
+=======
+    "#line 293\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "    {\n"
     "        return 0.0;\n"
     "    }\n"
     "    return 1.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 303 \"communis.umbrator\"\n"
+=======
+    "#line 302 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float domibus_excisum(float3 oculi, float3 normalis, float2 "
     "mundi, float2 pixeli)\n"
     "{\n"
@@ -7331,6 +8250,7 @@ constans character* constans UMBRATOR_APERTUS_HLSL =
     ", quadrum.cedens_b_ii, quadrum.cedens_b_planum)), domo_excis"
     "um(mundi, n, altum, tremor, quadrum.cedens_c_i, quadrum.cede"
     "ns_c_ii, quadrum.cedens_c_planum));\n"
+<<<<<<< HEAD
     "#line 329\n"
     "}\n"
     "#line 334 \"communis.umbrator\"\n"
@@ -7353,6 +8273,18 @@ constans character* constans UMBRATOR_APERTUS_HLSL =
     "\n"
     "}\n"
     "#line 348 \"communis.umbrator\"\n"
+=======
+    "#line 328\n"
+    "}\n"
+    "#line 332 \"communis.umbrator\"\n"
+    "float parvo_excisum(float3 oculi, float2 pixeli)\n"
+    "{\n"
+    "    return saturate((2.4 - length(oculi)) / 0.9) > saturate("
+    "tremor_pixeli(pixeli)) * 0.999 ? 1.0 : 0.0;\n"
+    "\n"
+    "}\n"
+    "#line 338 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float velo_excisum(float3 oculi, float2 pixeli)\n"
     "{\n"
     "    float quadratum = max(dot(quadrum.velum.xyz, quadrum.vel"
@@ -7376,7 +8308,11 @@ constans character* constans UMBRATOR_APERTUS_HLSL =
     "? 1.0 : 0.0;\n"
     "\n"
     "}\n"
+<<<<<<< HEAD
     "#line 369 \"communis.umbrator\"\n"
+=======
+    "#line 359 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float puteo_excisum(float2 mundi)\n"
     "{\n"
     "    float2 d = mundi - float2(quadrum.puteus.x, quadrum.pute"
@@ -7386,7 +8322,11 @@ constans character* constans UMBRATOR_APERTUS_HLSL =
     " 1.0 : 0.0;\n"
     "\n"
     "}\n"
+<<<<<<< HEAD
     "#line 377 \"communis.umbrator\"\n"
+=======
+    "#line 367 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float4 materia(Vertex v)\n"
     "{\n"
     "    float2 uv = float2(involvere(v.uv.x, propria.involutio.x"
@@ -7401,6 +8341,13 @@ constans character* constans UMBRATOR_APERTUS_HLSL =
     "        discard;\n"
     "    }\n"
     "    return c;\n"
+    "}\n"
+    "#line 383 \"communis.umbrator\"\n"
+    "float procul(float2 uv_x, float2 uv_y)\n"
+    "{\n"
+    "    return saturate(max(length(uv_x), length(uv_y)) * propri"
+    "a.tabulae.w * 2.0 - 1.0);\n"
+    "\n"
     "}\n"
     "#line 14 \"vertices.umbrator\"\n"
     "Vertex vertices(float3 locus : ATTR0, float2 uv : ATTR1, flo"
@@ -8114,10 +9061,26 @@ constans character* constans UMBRATOR_APERTUS_HLSL =
     "    float2 pixeli = locus_pixeli(tabulae);\n"
     "\n"
     "\n"
+<<<<<<< HEAD
     "    if (signa > 127.5)\n"
     "    {\n"
     "        if (plena > 0.5 && lumina > 0.5 && fronde_excisum(v."
     "oculi, pixeli) > 0.5)\n"
+=======
+    "    if (propria.tabulae.w > 0.0 && propria.tabulae.z <= 0.0)"
+    "\n"
+    "    {\n"
+    "        albedo = lerp(albedo, in_lucem(imago.SampleGrad(leni"
+    "s, v.uv, (float4(d1, d2)).xy, (float4(d1, d2)).zw).rgb) * pr"
+    "opria.color.rgb, procul(d1, d2));\n"
+    "\n"
+    "    }\n"
+    "\n"
+    "    if (signa > 127.5)\n"
+    "    {\n"
+    "        if (plena > 0.5 && lumina > 0.5 && parvo_excisum(v.o"
+    "culi, pixeli) > 0.5)\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "\n"
     "        {\n"
     "            discard;\n"
@@ -8199,7 +9162,11 @@ constans character* constans UMBRATOR_APERTUS_HLSL =
     "    plana = n;\n"
     "    if (plena > 0.5 && propria.tabulae.z > 0.0)\n"
     "    {\n"
+<<<<<<< HEAD
     "#line 272\n"
+=======
+    "#line 278\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "        pondera = cross(situs_y, situs_x);\n"
     "        pondera = pondera * pondera / max(dot(pondera, ponde"
     "ra), 0.000000000001);\n"
@@ -8277,7 +9244,11 @@ constans character* constans UMBRATOR_APERTUS_HLSL =
     "        }\n"
     "        if (propria.tabulae.w > 0.0)\n"
     "        {\n"
+<<<<<<< HEAD
     "#line 333\n"
+=======
+    "#line 339\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "            ratio = propria.tabulae.w;\n"
     "            maximus = max(pondera.x, max(pondera.y, pondera."
     "z));\n"
@@ -8315,7 +9286,11 @@ constans character* constans UMBRATOR_APERTUS_HLSL =
     "        }\n"
     "        if (propria.tempestas.x > 0.0)\n"
     "        {\n"
+<<<<<<< HEAD
     "#line 367\n"
+=======
+    "#line 373\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "            sursum = dot(plana, quadrum.sursum.xyz);\n"
     "            albedo = albedo * lerp(1.0, lerp(0.4, 1.0, satur"
     "ate(v.uv.x * 1.6)), propria.tempestas.x);\n"
@@ -8325,7 +9300,11 @@ constans character* constans UMBRATOR_APERTUS_HLSL =
     "* 5.3)) - 0.5) + 0.7 * (strepitus(float3(v.situs.x * 13.0, v"
     ".situs.y * 0.9, v.situs.z * 13.0)) - 0.5)) * 2.5) * saturate"
     "(1.0 - sursum * 1.6) * propria.tempestas.x;\n"
+<<<<<<< HEAD
     "#line 377\n"
+=======
+    "#line 383\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "            albedo = lerp(albedo, albedo * float3(0.22, 0.2,"
     " 0.18), pondus * 0.85);\n"
     "\n"
@@ -8353,7 +9332,11 @@ constans character* constans UMBRATOR_APERTUS_HLSL =
     " * floor(signa * 0.5) > 0.5)\n"
     "\n"
     "    {\n"
+<<<<<<< HEAD
     "#line 402\n"
+=======
+    "#line 408\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "        sursum = dot(plana, quadrum.sursum.xyz);\n"
     "        pondus = saturate((sursum - lerp(1.2, 0.3, quadrum.c"
     "aelum.w) + 0.4 * (strepitus(v.situs * 0.7 + float3(2.3, 9.1,"
@@ -8381,7 +9364,11 @@ constans character* constans UMBRATOR_APERTUS_HLSL =
     "        albedo = albedo * lerp(1.0, 0.68, pondus);\n"
     "        tp.g = tp.g * lerp(1.0, 0.3, pondus);\n"
     "    }\n"
+<<<<<<< HEAD
     "#line 428\n"
+=======
+    "#line 434\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "    lucens = n;\n"
     "    solis = plana;\n"
     "    if (propria.varia.y > 0.1 && dot(n, quadrum.lux.xyz) < 0"
@@ -8503,7 +9490,11 @@ constans character* constans UMBRATOR_APERTUS_METAL =
     "    float2 uv;\n"
     "    float3 situs;\n"
     "};\n"
+<<<<<<< HEAD
     "#line 137 \"communis.umbrator\"\n"
+=======
+    "#line 136 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float involvere(float u, float repetit, float specula"
     "t)\n"
     "{\n"
@@ -8519,7 +9510,11 @@ constans character* constans UMBRATOR_APERTUS_METAL =
     "    }\n"
     "    return u - floor(u);\n"
     "}\n"
+<<<<<<< HEAD
     "#line 156 \"communis.umbrator\"\n"
+=======
+    "#line 155 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float3 herba_temporis(float3 c, constant Quadrum& qua"
     "drum)\n"
     "{\n"
@@ -8533,10 +9528,17 @@ constans character* constans UMBRATOR_APERTUS_METAL =
     "drum.herbae.w);\n"
     "\n"
     "}\n"
+<<<<<<< HEAD
     "#line 168 \"communis.umbrator\"\n"
     "static float tremor_pixeli(float2 p)\n"
     "{\n"
     "#line 174\n"
+=======
+    "#line 167 \"communis.umbrator\"\n"
+    "static float tremor_pixeli(float2 p)\n"
+    "{\n"
+    "#line 173\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "    float x0 = p.x - 2.0 * floor(p.x * 0.5);\n"
     "    float y0 = p.y - 2.0 * floor(p.y * 0.5);\n"
     "    float2 q = float2(floor(p.x * 0.5), floor(p.y * 0.5));\n"
@@ -8547,7 +9549,11 @@ constans character* constans UMBRATOR_APERTUS_METAL =
     "\n"
     "    return (4.0 * a + b + 0.5) / 16.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 190 \"communis.umbrator\"\n"
+=======
+    "#line 189 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float2 locus_pixeli(float2 tabulae, constant Quadrum&"
     " quadrum)\n"
     "{\n"
@@ -8556,25 +9562,41 @@ constans character* constans UMBRATOR_APERTUS_METAL =
     "\n"
     "\n"
     "}\n"
+<<<<<<< HEAD
     "#line 199 \"communis.umbrator\"\n"
+=======
+    "#line 198 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float foraminis_pondus(float2 mundi, constant Quadrum"
     "& quadrum)\n"
     "{\n"
     "    float intus = min(min(mundi.x - quadrum.foramen.x, quadr"
     "um.foramen.z - mundi.x), min(mundi.y - quadrum.foramen.y, qu"
     "adrum.foramen.w - mundi.y));\n"
+<<<<<<< HEAD
     "#line 207\n"
     "    return saturate(intus / max(quadrum.venti_unda.w, 0.0001"
     "));\n"
     "}\n"
     "#line 212 \"communis.umbrator\"\n"
+=======
+    "#line 206\n"
+    "    return saturate(intus / max(quadrum.venti_unda.w, 0.0001"
+    "));\n"
+    "}\n"
+    "#line 211 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float foramine_lato_excisum(float2 mundi, float2 pixe"
     "li, constant Quadrum& quadrum)\n"
     "{\n"
     "    float intus = min(min(mundi.x - quadrum.foramen_latum.x,"
     " quadrum.foramen_latum.z - mundi.x), min(mundi.y - quadrum.f"
     "oramen_latum.y, quadrum.foramen_latum.w - mundi.y));\n"
+<<<<<<< HEAD
     "#line 219\n"
+=======
+    "#line 218\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "    float pondus = saturate(intus / max(quadrum.foraminis_la"
     "ti_ora.x, 0.0001));\n"
     "\n"
@@ -8586,7 +9608,11 @@ constans character* constans UMBRATOR_APERTUS_METAL =
     "    }\n"
     "    return pondus > tremor ? 1.0 : 0.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 232 \"communis.umbrator\"\n"
+=======
+    "#line 231 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float foramine_excisum(float2 mundi, float2 pixeli, f"
     "loat longinqua, constant Quadrum& quadrum)\n"
     "{\n"
@@ -8608,13 +9634,21 @@ constans character* constans UMBRATOR_APERTUS_METAL =
     "    }\n"
     "    return pondus > tremor ? 0.0 : 1.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 256 \"communis.umbrator\"\n"
+=======
+    "#line 255 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float a_latere(float2 p, float2 a, float2 b)\n"
     "{\n"
     "    return (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - "
     "a.x);\n"
     "}\n"
+<<<<<<< HEAD
     "#line 264 \"communis.umbrator\"\n"
+=======
+    "#line 263 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float paries_vicini(float2 m, float2 n, float2 a, flo"
     "at2 b)\n"
     "{\n"
@@ -8631,7 +9665,11 @@ constans character* constans UMBRATOR_APERTUS_METAL =
     "    }\n"
     "    return 0.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 283 \"communis.umbrator\"\n"
+=======
+    "#line 282 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float domo_excisum(float2 m, float2 n, float altum, f"
     "loat tremor, float4 prima, float4 altera, float4 planum)\n"
     "\n"
@@ -8642,13 +9680,21 @@ constans character* constans UMBRATOR_APERTUS_METAL =
     "ltera.xy, altera.zw) < 0.0 || a_latere(m, altera.zw, prima.x"
     "y) < 0.0 || paries_vicini(m, n, prima.zw, altera.xy) > 0.5 |"
     "| paries_vicini(m, n, altera.zw, prima.xy) > 0.5)\n"
+<<<<<<< HEAD
     "#line 294\n"
+=======
+    "#line 293\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "    {\n"
     "        return 0.0;\n"
     "    }\n"
     "    return 1.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 303 \"communis.umbrator\"\n"
+=======
+    "#line 302 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float domibus_excisum(float3 oculi, float3 normalis, "
     "float2 mundi, float2 pixeli, constant Quadrum& quadrum)\n"
     "{\n"
@@ -8679,6 +9725,7 @@ constans character* constans UMBRATOR_APERTUS_METAL =
     ", quadrum.cedens_b_ii, quadrum.cedens_b_planum)), domo_excis"
     "um(mundi, n, altum, tremor, quadrum.cedens_c_i, quadrum.cede"
     "ns_c_ii, quadrum.cedens_c_planum));\n"
+<<<<<<< HEAD
     "#line 329\n"
     "}\n"
     "#line 334 \"communis.umbrator\"\n"
@@ -8702,6 +9749,18 @@ constans character* constans UMBRATOR_APERTUS_METAL =
     "\n"
     "}\n"
     "#line 348 \"communis.umbrator\"\n"
+=======
+    "#line 328\n"
+    "}\n"
+    "#line 332 \"communis.umbrator\"\n"
+    "static float parvo_excisum(float3 oculi, float2 pixeli)\n"
+    "{\n"
+    "    return saturate((2.4 - length(oculi)) / 0.9) > saturate("
+    "tremor_pixeli(pixeli)) * 0.999 ? 1.0 : 0.0;\n"
+    "\n"
+    "}\n"
+    "#line 338 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float velo_excisum(float3 oculi, float2 pixeli, const"
     "ant Quadrum& quadrum)\n"
     "{\n"
@@ -8726,7 +9785,11 @@ constans character* constans UMBRATOR_APERTUS_METAL =
     "? 1.0 : 0.0;\n"
     "\n"
     "}\n"
+<<<<<<< HEAD
     "#line 369 \"communis.umbrator\"\n"
+=======
+    "#line 359 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float puteo_excisum(float2 mundi, constant Quadrum& q"
     "uadrum)\n"
     "{\n"
@@ -8737,7 +9800,11 @@ constans character* constans UMBRATOR_APERTUS_METAL =
     " 1.0 : 0.0;\n"
     "\n"
     "}\n"
+<<<<<<< HEAD
     "#line 377 \"communis.umbrator\"\n"
+=======
+    "#line 367 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float4 materia(Vertex v, constant Propria& propria, t"
     "exture2d<float> imago, sampler proximus)\n"
     "{\n"
@@ -8753,6 +9820,14 @@ constans character* constans UMBRATOR_APERTUS_METAL =
     "        { discard_fragment(); return float4(0); }\n"
     "    }\n"
     "    return c;\n"
+    "}\n"
+    "#line 383 \"communis.umbrator\"\n"
+    "static float procul(float2 uv_x, float2 uv_y, constant Propr"
+    "ia& propria)\n"
+    "{\n"
+    "    return saturate(max(length(uv_x), length(uv_y)) * propri"
+    "a.tabulae.w * 2.0 - 1.0);\n"
+    "\n"
     "}\n"
     "struct umbrator_ingressus_vertices {\n"
     "    float3 locus [[attribute(0)]];\n"
@@ -9495,10 +10570,26 @@ constans character* constans UMBRATOR_APERTUS_METAL =
     "    float2 pixeli = locus_pixeli(tabulae, quadrum);\n"
     "\n"
     "\n"
+<<<<<<< HEAD
     "    if (signa > 127.5)\n"
     "    {\n"
     "        if (plena > 0.5 && lumina > 0.5 && fronde_excisum(v."
     "oculi, pixeli, quadrum) > 0.5)\n"
+=======
+    "    if (propria.tabulae.w > 0.0 && propria.tabulae.z <= 0.0)"
+    "\n"
+    "    {\n"
+    "        albedo = mix(albedo, in_lucem(imago.sample(lenis, v."
+    "uv, gradient2d((float4(d1, d2)).xy, (float4(d1, d2)).zw)).rg"
+    "b) * propria.color.rgb, procul(d1, d2, propria));\n"
+    "\n"
+    "    }\n"
+    "\n"
+    "    if (signa > 127.5)\n"
+    "    {\n"
+    "        if (plena > 0.5 && lumina > 0.5 && parvo_excisum(v.o"
+    "culi, pixeli) > 0.5)\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "\n"
     "        {\n"
     "            { discard_fragment(); return float4(0); }\n"
@@ -9581,7 +10672,11 @@ constans character* constans UMBRATOR_APERTUS_METAL =
     "    plana = n;\n"
     "    if (plena > 0.5 && propria.tabulae.z > 0.0)\n"
     "    {\n"
+<<<<<<< HEAD
     "#line 272\n"
+=======
+    "#line 278\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "        pondera = cross(situs_y, situs_x);\n"
     "        pondera = pondera * pondera / max(dot(pondera, ponde"
     "ra), 0.000000000001);\n"
@@ -9659,7 +10754,11 @@ constans character* constans UMBRATOR_APERTUS_METAL =
     "        }\n"
     "        if (propria.tabulae.w > 0.0)\n"
     "        {\n"
+<<<<<<< HEAD
     "#line 333\n"
+=======
+    "#line 339\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "            ratio = propria.tabulae.w;\n"
     "            maximus = max(pondera.x, max(pondera.y, pondera."
     "z));\n"
@@ -9697,7 +10796,11 @@ constans character* constans UMBRATOR_APERTUS_METAL =
     "        }\n"
     "        if (propria.tempestas.x > 0.0)\n"
     "        {\n"
+<<<<<<< HEAD
     "#line 367\n"
+=======
+    "#line 373\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "            sursum = dot(plana, quadrum.sursum.xyz);\n"
     "            albedo = albedo * mix(1.0, mix(0.4, 1.0, saturat"
     "e(v.uv.x * 1.6)), propria.tempestas.x);\n"
@@ -9707,7 +10810,11 @@ constans character* constans UMBRATOR_APERTUS_METAL =
     "* 5.3)) - 0.5) + 0.7 * (strepitus(float3(v.situs.x * 13.0, v"
     ".situs.y * 0.9, v.situs.z * 13.0)) - 0.5)) * 2.5) * saturate"
     "(1.0 - sursum * 1.6) * propria.tempestas.x;\n"
+<<<<<<< HEAD
     "#line 377\n"
+=======
+    "#line 383\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "            albedo = mix(albedo, albedo * float3(0.22, 0.2, "
     "0.18), pondus * 0.85);\n"
     "\n"
@@ -9736,7 +10843,11 @@ constans character* constans UMBRATOR_APERTUS_METAL =
     " * floor(signa * 0.5) > 0.5)\n"
     "\n"
     "    {\n"
+<<<<<<< HEAD
     "#line 402\n"
+=======
+    "#line 408\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "        sursum = dot(plana, quadrum.sursum.xyz);\n"
     "        pondus = saturate((sursum - mix(1.2, 0.3, quadrum.ca"
     "elum.w) + 0.4 * (strepitus(v.situs * 0.7 + float3(2.3, 9.1, "
@@ -9764,7 +10875,11 @@ constans character* constans UMBRATOR_APERTUS_METAL =
     "        albedo = albedo * mix(1.0, 0.68, pondus);\n"
     "        tp.g = tp.g * mix(1.0, 0.3, pondus);\n"
     "    }\n"
+<<<<<<< HEAD
     "#line 428\n"
+=======
+    "#line 434\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "    lucens = n;\n"
     "    solis = plana;\n"
     "    if (propria.varia.y > 0.1 && dot(n, quadrum.lux.xyz) < 0"
@@ -9905,7 +11020,11 @@ constans character* constans UMBRATOR_SIMPLEX_HLSL =
     "    float2 uv : TEXCOORD1;\n"
     "    float3 situs : TEXCOORD2;\n"
     "};\n"
+<<<<<<< HEAD
     "#line 137 \"communis.umbrator\"\n"
+=======
+    "#line 136 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float involvere(float u, float repetit, float speculat)\n"
     "{\n"
     "    float bis = u - 2.0 * floor(u * 0.5);\n"
@@ -9920,7 +11039,11 @@ constans character* constans UMBRATOR_SIMPLEX_HLSL =
     "    }\n"
     "    return u - floor(u);\n"
     "}\n"
+<<<<<<< HEAD
     "#line 156 \"communis.umbrator\"\n"
+=======
+    "#line 155 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float3 herba_temporis(float3 c)\n"
     "{\n"
     "    float claritas = dot(c, float3(0.2126, 0.7152, 0.0722));"
@@ -9933,10 +11056,17 @@ constans character* constans UMBRATOR_SIMPLEX_HLSL =
     "adrum.herbae.w);\n"
     "\n"
     "}\n"
+<<<<<<< HEAD
     "#line 168 \"communis.umbrator\"\n"
     "float tremor_pixeli(float2 p)\n"
     "{\n"
     "#line 174\n"
+=======
+    "#line 167 \"communis.umbrator\"\n"
+    "float tremor_pixeli(float2 p)\n"
+    "{\n"
+    "#line 173\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "    float x0 = p.x - 2.0 * floor(p.x * 0.5);\n"
     "    float y0 = p.y - 2.0 * floor(p.y * 0.5);\n"
     "    float2 q = float2(floor(p.x * 0.5), floor(p.y * 0.5));\n"
@@ -9947,7 +11077,11 @@ constans character* constans UMBRATOR_SIMPLEX_HLSL =
     "\n"
     "    return (4.0 * a + b + 0.5) / 16.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 190 \"communis.umbrator\"\n"
+=======
+    "#line 189 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float2 locus_pixeli(float2 tabulae)\n"
     "{\n"
     "    return float2(floor((tabulae.x * 0.5 + 0.5) * quadrum.ta"
@@ -9955,23 +11089,39 @@ constans character* constans UMBRATOR_SIMPLEX_HLSL =
     "\n"
     "\n"
     "}\n"
+<<<<<<< HEAD
     "#line 199 \"communis.umbrator\"\n"
+=======
+    "#line 198 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float foraminis_pondus(float2 mundi)\n"
     "{\n"
     "    float intus = min(min(mundi.x - quadrum.foramen.x, quadr"
     "um.foramen.z - mundi.x), min(mundi.y - quadrum.foramen.y, qu"
     "adrum.foramen.w - mundi.y));\n"
+<<<<<<< HEAD
     "#line 207\n"
     "    return saturate(intus / max(quadrum.venti_unda.w, 0.0001"
     "));\n"
     "}\n"
     "#line 212 \"communis.umbrator\"\n"
+=======
+    "#line 206\n"
+    "    return saturate(intus / max(quadrum.venti_unda.w, 0.0001"
+    "));\n"
+    "}\n"
+    "#line 211 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float foramine_lato_excisum(float2 mundi, float2 pixeli)\n"
     "{\n"
     "    float intus = min(min(mundi.x - quadrum.foramen_latum.x,"
     " quadrum.foramen_latum.z - mundi.x), min(mundi.y - quadrum.f"
     "oramen_latum.y, quadrum.foramen_latum.w - mundi.y));\n"
+<<<<<<< HEAD
     "#line 219\n"
+=======
+    "#line 218\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "    float pondus = saturate(intus / max(quadrum.foraminis_la"
     "ti_ora.x, 0.0001));\n"
     "\n"
@@ -9983,7 +11133,11 @@ constans character* constans UMBRATOR_SIMPLEX_HLSL =
     "    }\n"
     "    return pondus > tremor ? 1.0 : 0.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 232 \"communis.umbrator\"\n"
+=======
+    "#line 231 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float foramine_excisum(float2 mundi, float2 pixeli, float lo"
     "nginqua)\n"
     "{\n"
@@ -10005,13 +11159,21 @@ constans character* constans UMBRATOR_SIMPLEX_HLSL =
     "    }\n"
     "    return pondus > tremor ? 0.0 : 1.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 256 \"communis.umbrator\"\n"
+=======
+    "#line 255 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float a_latere(float2 p, float2 a, float2 b)\n"
     "{\n"
     "    return (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - "
     "a.x);\n"
     "}\n"
+<<<<<<< HEAD
     "#line 264 \"communis.umbrator\"\n"
+=======
+    "#line 263 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float paries_vicini(float2 m, float2 n, float2 a, float2 b)\n"
     "{\n"
     "    float2 e = b - a;\n"
@@ -10027,7 +11189,11 @@ constans character* constans UMBRATOR_SIMPLEX_HLSL =
     "    }\n"
     "    return 0.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 283 \"communis.umbrator\"\n"
+=======
+    "#line 282 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float domo_excisum(float2 m, float2 n, float altum, float tr"
     "emor, float4 prima, float4 altera, float4 planum)\n"
     "\n"
@@ -10038,13 +11204,21 @@ constans character* constans UMBRATOR_SIMPLEX_HLSL =
     "ltera.xy, altera.zw) < 0.0 || a_latere(m, altera.zw, prima.x"
     "y) < 0.0 || paries_vicini(m, n, prima.zw, altera.xy) > 0.5 |"
     "| paries_vicini(m, n, altera.zw, prima.xy) > 0.5)\n"
+<<<<<<< HEAD
     "#line 294\n"
+=======
+    "#line 293\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "    {\n"
     "        return 0.0;\n"
     "    }\n"
     "    return 1.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 303 \"communis.umbrator\"\n"
+=======
+    "#line 302 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float domibus_excisum(float3 oculi, float3 normalis, float2 "
     "mundi, float2 pixeli)\n"
     "{\n"
@@ -10075,6 +11249,7 @@ constans character* constans UMBRATOR_SIMPLEX_HLSL =
     ", quadrum.cedens_b_ii, quadrum.cedens_b_planum)), domo_excis"
     "um(mundi, n, altum, tremor, quadrum.cedens_c_i, quadrum.cede"
     "ns_c_ii, quadrum.cedens_c_planum));\n"
+<<<<<<< HEAD
     "#line 329\n"
     "}\n"
     "#line 334 \"communis.umbrator\"\n"
@@ -10097,6 +11272,18 @@ constans character* constans UMBRATOR_SIMPLEX_HLSL =
     "\n"
     "}\n"
     "#line 348 \"communis.umbrator\"\n"
+=======
+    "#line 328\n"
+    "}\n"
+    "#line 332 \"communis.umbrator\"\n"
+    "float parvo_excisum(float3 oculi, float2 pixeli)\n"
+    "{\n"
+    "    return saturate((2.4 - length(oculi)) / 0.9) > saturate("
+    "tremor_pixeli(pixeli)) * 0.999 ? 1.0 : 0.0;\n"
+    "\n"
+    "}\n"
+    "#line 338 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float velo_excisum(float3 oculi, float2 pixeli)\n"
     "{\n"
     "    float quadratum = max(dot(quadrum.velum.xyz, quadrum.vel"
@@ -10120,7 +11307,11 @@ constans character* constans UMBRATOR_SIMPLEX_HLSL =
     "? 1.0 : 0.0;\n"
     "\n"
     "}\n"
+<<<<<<< HEAD
     "#line 369 \"communis.umbrator\"\n"
+=======
+    "#line 359 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float puteo_excisum(float2 mundi)\n"
     "{\n"
     "    float2 d = mundi - float2(quadrum.puteus.x, quadrum.pute"
@@ -10130,7 +11321,11 @@ constans character* constans UMBRATOR_SIMPLEX_HLSL =
     " 1.0 : 0.0;\n"
     "\n"
     "}\n"
+<<<<<<< HEAD
     "#line 377 \"communis.umbrator\"\n"
+=======
+    "#line 367 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float4 materia(Vertex v)\n"
     "{\n"
     "    float2 uv = float2(involvere(v.uv.x, propria.involutio.x"
@@ -10145,6 +11340,13 @@ constans character* constans UMBRATOR_SIMPLEX_HLSL =
     "        discard;\n"
     "    }\n"
     "    return c;\n"
+    "}\n"
+    "#line 383 \"communis.umbrator\"\n"
+    "float procul(float2 uv_x, float2 uv_y)\n"
+    "{\n"
+    "    return saturate(max(length(uv_x), length(uv_y)) * propri"
+    "a.tabulae.w * 2.0 - 1.0);\n"
+    "\n"
     "}\n"
     "#line 14 \"vertices.umbrator\"\n"
     "Vertex vertices(float3 locus : ATTR0, float2 uv : ATTR1, flo"
@@ -10382,6 +11584,8 @@ constans character* constans UMBRATOR_SIMPLEX_HLSL =
     "    float3 pondera = abs(cross(situs_y, situs_x));\n"
     "    float2 uv = situs.xz;\n"
     "    float4 d = float4(situs_x.xz, situs_y.xz);\n"
+    "    float2 uv_x = ddx(v.uv);\n"
+    "    float2 uv_y = ddy(v.uv);\n"
     "    float m = length(n);\n"
     "    float signa = propria.tempestas.y;\n"
     "    float caligo = 0.0;\n"
@@ -10399,9 +11603,24 @@ constans character* constans UMBRATOR_SIMPLEX_HLSL =
     "    float3 lucidum;\n"
     "\n"
     "\n"
+<<<<<<< HEAD
     "    if (signa > 127.5)\n"
     "    {\n"
     "        if (fronde_excisum(v.oculi, pixeli) > 0.5)\n"
+=======
+    "    if (propria.tabulae.w > 0.0 && propria.tabulae.z <= 0.0)"
+    "\n"
+    "    {\n"
+    "        albedo = lerp(albedo, in_lucem(imago.SampleGrad(leni"
+    "s, v.uv, (float4(uv_x, uv_y)).xy, (float4(uv_x, uv_y)).zw).r"
+    "gb), procul(uv_x, uv_y));\n"
+    "\n"
+    "    }\n"
+    "\n"
+    "    if (signa > 127.5)\n"
+    "    {\n"
+    "        if (parvo_excisum(v.oculi, pixeli) > 0.5)\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "        {\n"
     "            discard;\n"
     "        }\n"
@@ -10608,7 +11827,11 @@ constans character* constans UMBRATOR_SIMPLEX_METAL =
     "    float2 uv;\n"
     "    float3 situs;\n"
     "};\n"
+<<<<<<< HEAD
     "#line 137 \"communis.umbrator\"\n"
+=======
+    "#line 136 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float involvere(float u, float repetit, float specula"
     "t)\n"
     "{\n"
@@ -10624,7 +11847,11 @@ constans character* constans UMBRATOR_SIMPLEX_METAL =
     "    }\n"
     "    return u - floor(u);\n"
     "}\n"
+<<<<<<< HEAD
     "#line 156 \"communis.umbrator\"\n"
+=======
+    "#line 155 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float3 herba_temporis(float3 c, constant Quadrum& qua"
     "drum)\n"
     "{\n"
@@ -10638,10 +11865,17 @@ constans character* constans UMBRATOR_SIMPLEX_METAL =
     "drum.herbae.w);\n"
     "\n"
     "}\n"
+<<<<<<< HEAD
     "#line 168 \"communis.umbrator\"\n"
     "static float tremor_pixeli(float2 p)\n"
     "{\n"
     "#line 174\n"
+=======
+    "#line 167 \"communis.umbrator\"\n"
+    "static float tremor_pixeli(float2 p)\n"
+    "{\n"
+    "#line 173\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "    float x0 = p.x - 2.0 * floor(p.x * 0.5);\n"
     "    float y0 = p.y - 2.0 * floor(p.y * 0.5);\n"
     "    float2 q = float2(floor(p.x * 0.5), floor(p.y * 0.5));\n"
@@ -10652,7 +11886,11 @@ constans character* constans UMBRATOR_SIMPLEX_METAL =
     "\n"
     "    return (4.0 * a + b + 0.5) / 16.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 190 \"communis.umbrator\"\n"
+=======
+    "#line 189 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float2 locus_pixeli(float2 tabulae, constant Quadrum&"
     " quadrum)\n"
     "{\n"
@@ -10661,25 +11899,41 @@ constans character* constans UMBRATOR_SIMPLEX_METAL =
     "\n"
     "\n"
     "}\n"
+<<<<<<< HEAD
     "#line 199 \"communis.umbrator\"\n"
+=======
+    "#line 198 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float foraminis_pondus(float2 mundi, constant Quadrum"
     "& quadrum)\n"
     "{\n"
     "    float intus = min(min(mundi.x - quadrum.foramen.x, quadr"
     "um.foramen.z - mundi.x), min(mundi.y - quadrum.foramen.y, qu"
     "adrum.foramen.w - mundi.y));\n"
+<<<<<<< HEAD
     "#line 207\n"
     "    return saturate(intus / max(quadrum.venti_unda.w, 0.0001"
     "));\n"
     "}\n"
     "#line 212 \"communis.umbrator\"\n"
+=======
+    "#line 206\n"
+    "    return saturate(intus / max(quadrum.venti_unda.w, 0.0001"
+    "));\n"
+    "}\n"
+    "#line 211 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float foramine_lato_excisum(float2 mundi, float2 pixe"
     "li, constant Quadrum& quadrum)\n"
     "{\n"
     "    float intus = min(min(mundi.x - quadrum.foramen_latum.x,"
     " quadrum.foramen_latum.z - mundi.x), min(mundi.y - quadrum.f"
     "oramen_latum.y, quadrum.foramen_latum.w - mundi.y));\n"
+<<<<<<< HEAD
     "#line 219\n"
+=======
+    "#line 218\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "    float pondus = saturate(intus / max(quadrum.foraminis_la"
     "ti_ora.x, 0.0001));\n"
     "\n"
@@ -10691,7 +11945,11 @@ constans character* constans UMBRATOR_SIMPLEX_METAL =
     "    }\n"
     "    return pondus > tremor ? 1.0 : 0.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 232 \"communis.umbrator\"\n"
+=======
+    "#line 231 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float foramine_excisum(float2 mundi, float2 pixeli, f"
     "loat longinqua, constant Quadrum& quadrum)\n"
     "{\n"
@@ -10713,13 +11971,21 @@ constans character* constans UMBRATOR_SIMPLEX_METAL =
     "    }\n"
     "    return pondus > tremor ? 0.0 : 1.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 256 \"communis.umbrator\"\n"
+=======
+    "#line 255 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float a_latere(float2 p, float2 a, float2 b)\n"
     "{\n"
     "    return (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - "
     "a.x);\n"
     "}\n"
+<<<<<<< HEAD
     "#line 264 \"communis.umbrator\"\n"
+=======
+    "#line 263 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float paries_vicini(float2 m, float2 n, float2 a, flo"
     "at2 b)\n"
     "{\n"
@@ -10736,7 +12002,11 @@ constans character* constans UMBRATOR_SIMPLEX_METAL =
     "    }\n"
     "    return 0.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 283 \"communis.umbrator\"\n"
+=======
+    "#line 282 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float domo_excisum(float2 m, float2 n, float altum, f"
     "loat tremor, float4 prima, float4 altera, float4 planum)\n"
     "\n"
@@ -10747,13 +12017,21 @@ constans character* constans UMBRATOR_SIMPLEX_METAL =
     "ltera.xy, altera.zw) < 0.0 || a_latere(m, altera.zw, prima.x"
     "y) < 0.0 || paries_vicini(m, n, prima.zw, altera.xy) > 0.5 |"
     "| paries_vicini(m, n, altera.zw, prima.xy) > 0.5)\n"
+<<<<<<< HEAD
     "#line 294\n"
+=======
+    "#line 293\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "    {\n"
     "        return 0.0;\n"
     "    }\n"
     "    return 1.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 303 \"communis.umbrator\"\n"
+=======
+    "#line 302 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float domibus_excisum(float3 oculi, float3 normalis, "
     "float2 mundi, float2 pixeli, constant Quadrum& quadrum)\n"
     "{\n"
@@ -10784,6 +12062,7 @@ constans character* constans UMBRATOR_SIMPLEX_METAL =
     ", quadrum.cedens_b_ii, quadrum.cedens_b_planum)), domo_excis"
     "um(mundi, n, altum, tremor, quadrum.cedens_c_i, quadrum.cede"
     "ns_c_ii, quadrum.cedens_c_planum));\n"
+<<<<<<< HEAD
     "#line 329\n"
     "}\n"
     "#line 334 \"communis.umbrator\"\n"
@@ -10807,6 +12086,18 @@ constans character* constans UMBRATOR_SIMPLEX_METAL =
     "\n"
     "}\n"
     "#line 348 \"communis.umbrator\"\n"
+=======
+    "#line 328\n"
+    "}\n"
+    "#line 332 \"communis.umbrator\"\n"
+    "static float parvo_excisum(float3 oculi, float2 pixeli)\n"
+    "{\n"
+    "    return saturate((2.4 - length(oculi)) / 0.9) > saturate("
+    "tremor_pixeli(pixeli)) * 0.999 ? 1.0 : 0.0;\n"
+    "\n"
+    "}\n"
+    "#line 338 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float velo_excisum(float3 oculi, float2 pixeli, const"
     "ant Quadrum& quadrum)\n"
     "{\n"
@@ -10831,7 +12122,11 @@ constans character* constans UMBRATOR_SIMPLEX_METAL =
     "? 1.0 : 0.0;\n"
     "\n"
     "}\n"
+<<<<<<< HEAD
     "#line 369 \"communis.umbrator\"\n"
+=======
+    "#line 359 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float puteo_excisum(float2 mundi, constant Quadrum& q"
     "uadrum)\n"
     "{\n"
@@ -10842,7 +12137,11 @@ constans character* constans UMBRATOR_SIMPLEX_METAL =
     " 1.0 : 0.0;\n"
     "\n"
     "}\n"
+<<<<<<< HEAD
     "#line 377 \"communis.umbrator\"\n"
+=======
+    "#line 367 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float4 materia(Vertex v, constant Propria& propria, t"
     "exture2d<float> imago, sampler proximus)\n"
     "{\n"
@@ -10858,6 +12157,14 @@ constans character* constans UMBRATOR_SIMPLEX_METAL =
     "        { discard_fragment(); return float4(0); }\n"
     "    }\n"
     "    return c;\n"
+    "}\n"
+    "#line 383 \"communis.umbrator\"\n"
+    "static float procul(float2 uv_x, float2 uv_y, constant Propr"
+    "ia& propria)\n"
+    "{\n"
+    "    return saturate(max(length(uv_x), length(uv_y)) * propri"
+    "a.tabulae.w * 2.0 - 1.0);\n"
+    "\n"
     "}\n"
     "struct umbrator_ingressus_vertices {\n"
     "    float3 locus [[attribute(0)]];\n"
@@ -11115,6 +12422,8 @@ constans character* constans UMBRATOR_SIMPLEX_METAL =
     "    float3 pondera = abs(cross(situs_y, situs_x));\n"
     "    float2 uv = situs.xz;\n"
     "    float4 d = float4(situs_x.xz, situs_y.xz);\n"
+    "    float2 uv_x = dfdx(v.uv);\n"
+    "    float2 uv_y = dfdy(v.uv);\n"
     "    float m = length(n);\n"
     "    float signa = propria.tempestas.y;\n"
     "    float caligo = 0.0;\n"
@@ -11133,9 +12442,24 @@ constans character* constans UMBRATOR_SIMPLEX_METAL =
     "    float3 lucidum;\n"
     "\n"
     "\n"
+<<<<<<< HEAD
     "    if (signa > 127.5)\n"
     "    {\n"
     "        if (fronde_excisum(v.oculi, pixeli, quadrum) > 0.5)\n"
+=======
+    "    if (propria.tabulae.w > 0.0 && propria.tabulae.z <= 0.0)"
+    "\n"
+    "    {\n"
+    "        albedo = mix(albedo, in_lucem(imago.sample(lenis, v."
+    "uv, gradient2d((float4(uv_x, uv_y)).xy, (float4(uv_x, uv_y))"
+    ".zw)).rgb), procul(uv_x, uv_y, propria));\n"
+    "\n"
+    "    }\n"
+    "\n"
+    "    if (signa > 127.5)\n"
+    "    {\n"
+    "        if (parvo_excisum(v.oculi, pixeli) > 0.5)\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "        {\n"
     "            { discard_fragment(); return float4(0); }\n"
     "        }\n"
@@ -11349,7 +12673,11 @@ constans character* constans UMBRATOR_HERBOSUS_HLSL =
     "    float2 uv : TEXCOORD1;\n"
     "    float3 situs : TEXCOORD2;\n"
     "};\n"
+<<<<<<< HEAD
     "#line 137 \"communis.umbrator\"\n"
+=======
+    "#line 136 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float involvere(float u, float repetit, float speculat)\n"
     "{\n"
     "    float bis = u - 2.0 * floor(u * 0.5);\n"
@@ -11364,7 +12692,11 @@ constans character* constans UMBRATOR_HERBOSUS_HLSL =
     "    }\n"
     "    return u - floor(u);\n"
     "}\n"
+<<<<<<< HEAD
     "#line 156 \"communis.umbrator\"\n"
+=======
+    "#line 155 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float3 herba_temporis(float3 c)\n"
     "{\n"
     "    float claritas = dot(c, float3(0.2126, 0.7152, 0.0722));"
@@ -11377,10 +12709,17 @@ constans character* constans UMBRATOR_HERBOSUS_HLSL =
     "adrum.herbae.w);\n"
     "\n"
     "}\n"
+<<<<<<< HEAD
     "#line 168 \"communis.umbrator\"\n"
     "float tremor_pixeli(float2 p)\n"
     "{\n"
     "#line 174\n"
+=======
+    "#line 167 \"communis.umbrator\"\n"
+    "float tremor_pixeli(float2 p)\n"
+    "{\n"
+    "#line 173\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "    float x0 = p.x - 2.0 * floor(p.x * 0.5);\n"
     "    float y0 = p.y - 2.0 * floor(p.y * 0.5);\n"
     "    float2 q = float2(floor(p.x * 0.5), floor(p.y * 0.5));\n"
@@ -11391,7 +12730,11 @@ constans character* constans UMBRATOR_HERBOSUS_HLSL =
     "\n"
     "    return (4.0 * a + b + 0.5) / 16.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 190 \"communis.umbrator\"\n"
+=======
+    "#line 189 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float2 locus_pixeli(float2 tabulae)\n"
     "{\n"
     "    return float2(floor((tabulae.x * 0.5 + 0.5) * quadrum.ta"
@@ -11399,23 +12742,39 @@ constans character* constans UMBRATOR_HERBOSUS_HLSL =
     "\n"
     "\n"
     "}\n"
+<<<<<<< HEAD
     "#line 199 \"communis.umbrator\"\n"
+=======
+    "#line 198 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float foraminis_pondus(float2 mundi)\n"
     "{\n"
     "    float intus = min(min(mundi.x - quadrum.foramen.x, quadr"
     "um.foramen.z - mundi.x), min(mundi.y - quadrum.foramen.y, qu"
     "adrum.foramen.w - mundi.y));\n"
+<<<<<<< HEAD
     "#line 207\n"
     "    return saturate(intus / max(quadrum.venti_unda.w, 0.0001"
     "));\n"
     "}\n"
     "#line 212 \"communis.umbrator\"\n"
+=======
+    "#line 206\n"
+    "    return saturate(intus / max(quadrum.venti_unda.w, 0.0001"
+    "));\n"
+    "}\n"
+    "#line 211 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float foramine_lato_excisum(float2 mundi, float2 pixeli)\n"
     "{\n"
     "    float intus = min(min(mundi.x - quadrum.foramen_latum.x,"
     " quadrum.foramen_latum.z - mundi.x), min(mundi.y - quadrum.f"
     "oramen_latum.y, quadrum.foramen_latum.w - mundi.y));\n"
+<<<<<<< HEAD
     "#line 219\n"
+=======
+    "#line 218\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "    float pondus = saturate(intus / max(quadrum.foraminis_la"
     "ti_ora.x, 0.0001));\n"
     "\n"
@@ -11427,7 +12786,11 @@ constans character* constans UMBRATOR_HERBOSUS_HLSL =
     "    }\n"
     "    return pondus > tremor ? 1.0 : 0.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 232 \"communis.umbrator\"\n"
+=======
+    "#line 231 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float foramine_excisum(float2 mundi, float2 pixeli, float lo"
     "nginqua)\n"
     "{\n"
@@ -11449,13 +12812,21 @@ constans character* constans UMBRATOR_HERBOSUS_HLSL =
     "    }\n"
     "    return pondus > tremor ? 0.0 : 1.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 256 \"communis.umbrator\"\n"
+=======
+    "#line 255 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float a_latere(float2 p, float2 a, float2 b)\n"
     "{\n"
     "    return (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - "
     "a.x);\n"
     "}\n"
+<<<<<<< HEAD
     "#line 264 \"communis.umbrator\"\n"
+=======
+    "#line 263 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float paries_vicini(float2 m, float2 n, float2 a, float2 b)\n"
     "{\n"
     "    float2 e = b - a;\n"
@@ -11471,7 +12842,11 @@ constans character* constans UMBRATOR_HERBOSUS_HLSL =
     "    }\n"
     "    return 0.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 283 \"communis.umbrator\"\n"
+=======
+    "#line 282 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float domo_excisum(float2 m, float2 n, float altum, float tr"
     "emor, float4 prima, float4 altera, float4 planum)\n"
     "\n"
@@ -11482,13 +12857,21 @@ constans character* constans UMBRATOR_HERBOSUS_HLSL =
     "ltera.xy, altera.zw) < 0.0 || a_latere(m, altera.zw, prima.x"
     "y) < 0.0 || paries_vicini(m, n, prima.zw, altera.xy) > 0.5 |"
     "| paries_vicini(m, n, altera.zw, prima.xy) > 0.5)\n"
+<<<<<<< HEAD
     "#line 294\n"
+=======
+    "#line 293\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "    {\n"
     "        return 0.0;\n"
     "    }\n"
     "    return 1.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 303 \"communis.umbrator\"\n"
+=======
+    "#line 302 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float domibus_excisum(float3 oculi, float3 normalis, float2 "
     "mundi, float2 pixeli)\n"
     "{\n"
@@ -11519,6 +12902,7 @@ constans character* constans UMBRATOR_HERBOSUS_HLSL =
     ", quadrum.cedens_b_ii, quadrum.cedens_b_planum)), domo_excis"
     "um(mundi, n, altum, tremor, quadrum.cedens_c_i, quadrum.cede"
     "ns_c_ii, quadrum.cedens_c_planum));\n"
+<<<<<<< HEAD
     "#line 329\n"
     "}\n"
     "#line 334 \"communis.umbrator\"\n"
@@ -11541,6 +12925,18 @@ constans character* constans UMBRATOR_HERBOSUS_HLSL =
     "\n"
     "}\n"
     "#line 348 \"communis.umbrator\"\n"
+=======
+    "#line 328\n"
+    "}\n"
+    "#line 332 \"communis.umbrator\"\n"
+    "float parvo_excisum(float3 oculi, float2 pixeli)\n"
+    "{\n"
+    "    return saturate((2.4 - length(oculi)) / 0.9) > saturate("
+    "tremor_pixeli(pixeli)) * 0.999 ? 1.0 : 0.0;\n"
+    "\n"
+    "}\n"
+    "#line 338 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float velo_excisum(float3 oculi, float2 pixeli)\n"
     "{\n"
     "    float quadratum = max(dot(quadrum.velum.xyz, quadrum.vel"
@@ -11564,7 +12960,11 @@ constans character* constans UMBRATOR_HERBOSUS_HLSL =
     "? 1.0 : 0.0;\n"
     "\n"
     "}\n"
+<<<<<<< HEAD
     "#line 369 \"communis.umbrator\"\n"
+=======
+    "#line 359 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float puteo_excisum(float2 mundi)\n"
     "{\n"
     "    float2 d = mundi - float2(quadrum.puteus.x, quadrum.pute"
@@ -11574,7 +12974,11 @@ constans character* constans UMBRATOR_HERBOSUS_HLSL =
     " 1.0 : 0.0;\n"
     "\n"
     "}\n"
+<<<<<<< HEAD
     "#line 377 \"communis.umbrator\"\n"
+=======
+    "#line 367 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float4 materia(Vertex v)\n"
     "{\n"
     "    float2 uv = float2(involvere(v.uv.x, propria.involutio.x"
@@ -11589,6 +12993,13 @@ constans character* constans UMBRATOR_HERBOSUS_HLSL =
     "        discard;\n"
     "    }\n"
     "    return c;\n"
+    "}\n"
+    "#line 383 \"communis.umbrator\"\n"
+    "float procul(float2 uv_x, float2 uv_y)\n"
+    "{\n"
+    "    return saturate(max(length(uv_x), length(uv_y)) * propri"
+    "a.tabulae.w * 2.0 - 1.0);\n"
+    "\n"
     "}\n"
     "#line 5 \"strepitus.umbrator\"\n"
     "float3 fractio_caeli(float3 v)\n"
@@ -11872,7 +13283,11 @@ constans character* constans UMBRATOR_HERBOSUS_METAL =
     "    float2 uv;\n"
     "    float3 situs;\n"
     "};\n"
+<<<<<<< HEAD
     "#line 137 \"communis.umbrator\"\n"
+=======
+    "#line 136 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float involvere(float u, float repetit, float specula"
     "t)\n"
     "{\n"
@@ -11888,7 +13303,11 @@ constans character* constans UMBRATOR_HERBOSUS_METAL =
     "    }\n"
     "    return u - floor(u);\n"
     "}\n"
+<<<<<<< HEAD
     "#line 156 \"communis.umbrator\"\n"
+=======
+    "#line 155 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float3 herba_temporis(float3 c, constant Quadrum& qua"
     "drum)\n"
     "{\n"
@@ -11902,10 +13321,17 @@ constans character* constans UMBRATOR_HERBOSUS_METAL =
     "drum.herbae.w);\n"
     "\n"
     "}\n"
+<<<<<<< HEAD
     "#line 168 \"communis.umbrator\"\n"
     "static float tremor_pixeli(float2 p)\n"
     "{\n"
     "#line 174\n"
+=======
+    "#line 167 \"communis.umbrator\"\n"
+    "static float tremor_pixeli(float2 p)\n"
+    "{\n"
+    "#line 173\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "    float x0 = p.x - 2.0 * floor(p.x * 0.5);\n"
     "    float y0 = p.y - 2.0 * floor(p.y * 0.5);\n"
     "    float2 q = float2(floor(p.x * 0.5), floor(p.y * 0.5));\n"
@@ -11916,7 +13342,11 @@ constans character* constans UMBRATOR_HERBOSUS_METAL =
     "\n"
     "    return (4.0 * a + b + 0.5) / 16.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 190 \"communis.umbrator\"\n"
+=======
+    "#line 189 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float2 locus_pixeli(float2 tabulae, constant Quadrum&"
     " quadrum)\n"
     "{\n"
@@ -11925,25 +13355,41 @@ constans character* constans UMBRATOR_HERBOSUS_METAL =
     "\n"
     "\n"
     "}\n"
+<<<<<<< HEAD
     "#line 199 \"communis.umbrator\"\n"
+=======
+    "#line 198 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float foraminis_pondus(float2 mundi, constant Quadrum"
     "& quadrum)\n"
     "{\n"
     "    float intus = min(min(mundi.x - quadrum.foramen.x, quadr"
     "um.foramen.z - mundi.x), min(mundi.y - quadrum.foramen.y, qu"
     "adrum.foramen.w - mundi.y));\n"
+<<<<<<< HEAD
     "#line 207\n"
     "    return saturate(intus / max(quadrum.venti_unda.w, 0.0001"
     "));\n"
     "}\n"
     "#line 212 \"communis.umbrator\"\n"
+=======
+    "#line 206\n"
+    "    return saturate(intus / max(quadrum.venti_unda.w, 0.0001"
+    "));\n"
+    "}\n"
+    "#line 211 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float foramine_lato_excisum(float2 mundi, float2 pixe"
     "li, constant Quadrum& quadrum)\n"
     "{\n"
     "    float intus = min(min(mundi.x - quadrum.foramen_latum.x,"
     " quadrum.foramen_latum.z - mundi.x), min(mundi.y - quadrum.f"
     "oramen_latum.y, quadrum.foramen_latum.w - mundi.y));\n"
+<<<<<<< HEAD
     "#line 219\n"
+=======
+    "#line 218\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "    float pondus = saturate(intus / max(quadrum.foraminis_la"
     "ti_ora.x, 0.0001));\n"
     "\n"
@@ -11955,7 +13401,11 @@ constans character* constans UMBRATOR_HERBOSUS_METAL =
     "    }\n"
     "    return pondus > tremor ? 1.0 : 0.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 232 \"communis.umbrator\"\n"
+=======
+    "#line 231 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float foramine_excisum(float2 mundi, float2 pixeli, f"
     "loat longinqua, constant Quadrum& quadrum)\n"
     "{\n"
@@ -11977,13 +13427,21 @@ constans character* constans UMBRATOR_HERBOSUS_METAL =
     "    }\n"
     "    return pondus > tremor ? 0.0 : 1.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 256 \"communis.umbrator\"\n"
+=======
+    "#line 255 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float a_latere(float2 p, float2 a, float2 b)\n"
     "{\n"
     "    return (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - "
     "a.x);\n"
     "}\n"
+<<<<<<< HEAD
     "#line 264 \"communis.umbrator\"\n"
+=======
+    "#line 263 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float paries_vicini(float2 m, float2 n, float2 a, flo"
     "at2 b)\n"
     "{\n"
@@ -12000,7 +13458,11 @@ constans character* constans UMBRATOR_HERBOSUS_METAL =
     "    }\n"
     "    return 0.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 283 \"communis.umbrator\"\n"
+=======
+    "#line 282 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float domo_excisum(float2 m, float2 n, float altum, f"
     "loat tremor, float4 prima, float4 altera, float4 planum)\n"
     "\n"
@@ -12011,13 +13473,21 @@ constans character* constans UMBRATOR_HERBOSUS_METAL =
     "ltera.xy, altera.zw) < 0.0 || a_latere(m, altera.zw, prima.x"
     "y) < 0.0 || paries_vicini(m, n, prima.zw, altera.xy) > 0.5 |"
     "| paries_vicini(m, n, altera.zw, prima.xy) > 0.5)\n"
+<<<<<<< HEAD
     "#line 294\n"
+=======
+    "#line 293\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "    {\n"
     "        return 0.0;\n"
     "    }\n"
     "    return 1.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 303 \"communis.umbrator\"\n"
+=======
+    "#line 302 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float domibus_excisum(float3 oculi, float3 normalis, "
     "float2 mundi, float2 pixeli, constant Quadrum& quadrum)\n"
     "{\n"
@@ -12048,6 +13518,7 @@ constans character* constans UMBRATOR_HERBOSUS_METAL =
     ", quadrum.cedens_b_ii, quadrum.cedens_b_planum)), domo_excis"
     "um(mundi, n, altum, tremor, quadrum.cedens_c_i, quadrum.cede"
     "ns_c_ii, quadrum.cedens_c_planum));\n"
+<<<<<<< HEAD
     "#line 329\n"
     "}\n"
     "#line 334 \"communis.umbrator\"\n"
@@ -12071,6 +13542,18 @@ constans character* constans UMBRATOR_HERBOSUS_METAL =
     "\n"
     "}\n"
     "#line 348 \"communis.umbrator\"\n"
+=======
+    "#line 328\n"
+    "}\n"
+    "#line 332 \"communis.umbrator\"\n"
+    "static float parvo_excisum(float3 oculi, float2 pixeli)\n"
+    "{\n"
+    "    return saturate((2.4 - length(oculi)) / 0.9) > saturate("
+    "tremor_pixeli(pixeli)) * 0.999 ? 1.0 : 0.0;\n"
+    "\n"
+    "}\n"
+    "#line 338 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float velo_excisum(float3 oculi, float2 pixeli, const"
     "ant Quadrum& quadrum)\n"
     "{\n"
@@ -12095,7 +13578,11 @@ constans character* constans UMBRATOR_HERBOSUS_METAL =
     "? 1.0 : 0.0;\n"
     "\n"
     "}\n"
+<<<<<<< HEAD
     "#line 369 \"communis.umbrator\"\n"
+=======
+    "#line 359 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float puteo_excisum(float2 mundi, constant Quadrum& q"
     "uadrum)\n"
     "{\n"
@@ -12106,7 +13593,11 @@ constans character* constans UMBRATOR_HERBOSUS_METAL =
     " 1.0 : 0.0;\n"
     "\n"
     "}\n"
+<<<<<<< HEAD
     "#line 377 \"communis.umbrator\"\n"
+=======
+    "#line 367 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float4 materia(Vertex v, constant Propria& propria, t"
     "exture2d<float> imago, sampler proximus)\n"
     "{\n"
@@ -12122,6 +13613,14 @@ constans character* constans UMBRATOR_HERBOSUS_METAL =
     "        { discard_fragment(); return float4(0); }\n"
     "    }\n"
     "    return c;\n"
+    "}\n"
+    "#line 383 \"communis.umbrator\"\n"
+    "static float procul(float2 uv_x, float2 uv_y, constant Propr"
+    "ia& propria)\n"
+    "{\n"
+    "    return saturate(max(length(uv_x), length(uv_y)) * propri"
+    "a.tabulae.w * 2.0 - 1.0);\n"
+    "\n"
     "}\n"
     "#line 5 \"strepitus.umbrator\"\n"
     "static float3 fractio_caeli(float3 v)\n"
@@ -12433,7 +13932,11 @@ constans character* constans UMBRATOR_HERBA_FOCORUM_HLSL =
     "    float2 uv : TEXCOORD1;\n"
     "    float3 situs : TEXCOORD2;\n"
     "};\n"
+<<<<<<< HEAD
     "#line 137 \"communis.umbrator\"\n"
+=======
+    "#line 136 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float involvere(float u, float repetit, float speculat)\n"
     "{\n"
     "    float bis = u - 2.0 * floor(u * 0.5);\n"
@@ -12448,7 +13951,11 @@ constans character* constans UMBRATOR_HERBA_FOCORUM_HLSL =
     "    }\n"
     "    return u - floor(u);\n"
     "}\n"
+<<<<<<< HEAD
     "#line 156 \"communis.umbrator\"\n"
+=======
+    "#line 155 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float3 herba_temporis(float3 c)\n"
     "{\n"
     "    float claritas = dot(c, float3(0.2126, 0.7152, 0.0722));"
@@ -12461,10 +13968,17 @@ constans character* constans UMBRATOR_HERBA_FOCORUM_HLSL =
     "adrum.herbae.w);\n"
     "\n"
     "}\n"
+<<<<<<< HEAD
     "#line 168 \"communis.umbrator\"\n"
     "float tremor_pixeli(float2 p)\n"
     "{\n"
     "#line 174\n"
+=======
+    "#line 167 \"communis.umbrator\"\n"
+    "float tremor_pixeli(float2 p)\n"
+    "{\n"
+    "#line 173\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "    float x0 = p.x - 2.0 * floor(p.x * 0.5);\n"
     "    float y0 = p.y - 2.0 * floor(p.y * 0.5);\n"
     "    float2 q = float2(floor(p.x * 0.5), floor(p.y * 0.5));\n"
@@ -12475,7 +13989,11 @@ constans character* constans UMBRATOR_HERBA_FOCORUM_HLSL =
     "\n"
     "    return (4.0 * a + b + 0.5) / 16.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 190 \"communis.umbrator\"\n"
+=======
+    "#line 189 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float2 locus_pixeli(float2 tabulae)\n"
     "{\n"
     "    return float2(floor((tabulae.x * 0.5 + 0.5) * quadrum.ta"
@@ -12483,23 +14001,39 @@ constans character* constans UMBRATOR_HERBA_FOCORUM_HLSL =
     "\n"
     "\n"
     "}\n"
+<<<<<<< HEAD
     "#line 199 \"communis.umbrator\"\n"
+=======
+    "#line 198 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float foraminis_pondus(float2 mundi)\n"
     "{\n"
     "    float intus = min(min(mundi.x - quadrum.foramen.x, quadr"
     "um.foramen.z - mundi.x), min(mundi.y - quadrum.foramen.y, qu"
     "adrum.foramen.w - mundi.y));\n"
+<<<<<<< HEAD
     "#line 207\n"
     "    return saturate(intus / max(quadrum.venti_unda.w, 0.0001"
     "));\n"
     "}\n"
     "#line 212 \"communis.umbrator\"\n"
+=======
+    "#line 206\n"
+    "    return saturate(intus / max(quadrum.venti_unda.w, 0.0001"
+    "));\n"
+    "}\n"
+    "#line 211 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float foramine_lato_excisum(float2 mundi, float2 pixeli)\n"
     "{\n"
     "    float intus = min(min(mundi.x - quadrum.foramen_latum.x,"
     " quadrum.foramen_latum.z - mundi.x), min(mundi.y - quadrum.f"
     "oramen_latum.y, quadrum.foramen_latum.w - mundi.y));\n"
+<<<<<<< HEAD
     "#line 219\n"
+=======
+    "#line 218\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "    float pondus = saturate(intus / max(quadrum.foraminis_la"
     "ti_ora.x, 0.0001));\n"
     "\n"
@@ -12511,7 +14045,11 @@ constans character* constans UMBRATOR_HERBA_FOCORUM_HLSL =
     "    }\n"
     "    return pondus > tremor ? 1.0 : 0.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 232 \"communis.umbrator\"\n"
+=======
+    "#line 231 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float foramine_excisum(float2 mundi, float2 pixeli, float lo"
     "nginqua)\n"
     "{\n"
@@ -12533,13 +14071,21 @@ constans character* constans UMBRATOR_HERBA_FOCORUM_HLSL =
     "    }\n"
     "    return pondus > tremor ? 0.0 : 1.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 256 \"communis.umbrator\"\n"
+=======
+    "#line 255 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float a_latere(float2 p, float2 a, float2 b)\n"
     "{\n"
     "    return (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - "
     "a.x);\n"
     "}\n"
+<<<<<<< HEAD
     "#line 264 \"communis.umbrator\"\n"
+=======
+    "#line 263 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float paries_vicini(float2 m, float2 n, float2 a, float2 b)\n"
     "{\n"
     "    float2 e = b - a;\n"
@@ -12555,7 +14101,11 @@ constans character* constans UMBRATOR_HERBA_FOCORUM_HLSL =
     "    }\n"
     "    return 0.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 283 \"communis.umbrator\"\n"
+=======
+    "#line 282 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float domo_excisum(float2 m, float2 n, float altum, float tr"
     "emor, float4 prima, float4 altera, float4 planum)\n"
     "\n"
@@ -12566,13 +14116,21 @@ constans character* constans UMBRATOR_HERBA_FOCORUM_HLSL =
     "ltera.xy, altera.zw) < 0.0 || a_latere(m, altera.zw, prima.x"
     "y) < 0.0 || paries_vicini(m, n, prima.zw, altera.xy) > 0.5 |"
     "| paries_vicini(m, n, altera.zw, prima.xy) > 0.5)\n"
+<<<<<<< HEAD
     "#line 294\n"
+=======
+    "#line 293\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "    {\n"
     "        return 0.0;\n"
     "    }\n"
     "    return 1.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 303 \"communis.umbrator\"\n"
+=======
+    "#line 302 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float domibus_excisum(float3 oculi, float3 normalis, float2 "
     "mundi, float2 pixeli)\n"
     "{\n"
@@ -12603,6 +14161,7 @@ constans character* constans UMBRATOR_HERBA_FOCORUM_HLSL =
     ", quadrum.cedens_b_ii, quadrum.cedens_b_planum)), domo_excis"
     "um(mundi, n, altum, tremor, quadrum.cedens_c_i, quadrum.cede"
     "ns_c_ii, quadrum.cedens_c_planum));\n"
+<<<<<<< HEAD
     "#line 329\n"
     "}\n"
     "#line 334 \"communis.umbrator\"\n"
@@ -12625,6 +14184,18 @@ constans character* constans UMBRATOR_HERBA_FOCORUM_HLSL =
     "\n"
     "}\n"
     "#line 348 \"communis.umbrator\"\n"
+=======
+    "#line 328\n"
+    "}\n"
+    "#line 332 \"communis.umbrator\"\n"
+    "float parvo_excisum(float3 oculi, float2 pixeli)\n"
+    "{\n"
+    "    return saturate((2.4 - length(oculi)) / 0.9) > saturate("
+    "tremor_pixeli(pixeli)) * 0.999 ? 1.0 : 0.0;\n"
+    "\n"
+    "}\n"
+    "#line 338 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float velo_excisum(float3 oculi, float2 pixeli)\n"
     "{\n"
     "    float quadratum = max(dot(quadrum.velum.xyz, quadrum.vel"
@@ -12648,7 +14219,11 @@ constans character* constans UMBRATOR_HERBA_FOCORUM_HLSL =
     "? 1.0 : 0.0;\n"
     "\n"
     "}\n"
+<<<<<<< HEAD
     "#line 369 \"communis.umbrator\"\n"
+=======
+    "#line 359 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float puteo_excisum(float2 mundi)\n"
     "{\n"
     "    float2 d = mundi - float2(quadrum.puteus.x, quadrum.pute"
@@ -12658,7 +14233,11 @@ constans character* constans UMBRATOR_HERBA_FOCORUM_HLSL =
     " 1.0 : 0.0;\n"
     "\n"
     "}\n"
+<<<<<<< HEAD
     "#line 377 \"communis.umbrator\"\n"
+=======
+    "#line 367 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "float4 materia(Vertex v)\n"
     "{\n"
     "    float2 uv = float2(involvere(v.uv.x, propria.involutio.x"
@@ -12673,6 +14252,13 @@ constans character* constans UMBRATOR_HERBA_FOCORUM_HLSL =
     "        discard;\n"
     "    }\n"
     "    return c;\n"
+    "}\n"
+    "#line 383 \"communis.umbrator\"\n"
+    "float procul(float2 uv_x, float2 uv_y)\n"
+    "{\n"
+    "    return saturate(max(length(uv_x), length(uv_y)) * propri"
+    "a.tabulae.w * 2.0 - 1.0);\n"
+    "\n"
     "}\n"
     "#line 5 \"strepitus.umbrator\"\n"
     "float3 fractio_caeli(float3 v)\n"
@@ -13366,7 +14952,11 @@ constans character* constans UMBRATOR_HERBA_FOCORUM_METAL =
     "    float2 uv;\n"
     "    float3 situs;\n"
     "};\n"
+<<<<<<< HEAD
     "#line 137 \"communis.umbrator\"\n"
+=======
+    "#line 136 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float involvere(float u, float repetit, float specula"
     "t)\n"
     "{\n"
@@ -13382,7 +14972,11 @@ constans character* constans UMBRATOR_HERBA_FOCORUM_METAL =
     "    }\n"
     "    return u - floor(u);\n"
     "}\n"
+<<<<<<< HEAD
     "#line 156 \"communis.umbrator\"\n"
+=======
+    "#line 155 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float3 herba_temporis(float3 c, constant Quadrum& qua"
     "drum)\n"
     "{\n"
@@ -13396,10 +14990,17 @@ constans character* constans UMBRATOR_HERBA_FOCORUM_METAL =
     "drum.herbae.w);\n"
     "\n"
     "}\n"
+<<<<<<< HEAD
     "#line 168 \"communis.umbrator\"\n"
     "static float tremor_pixeli(float2 p)\n"
     "{\n"
     "#line 174\n"
+=======
+    "#line 167 \"communis.umbrator\"\n"
+    "static float tremor_pixeli(float2 p)\n"
+    "{\n"
+    "#line 173\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "    float x0 = p.x - 2.0 * floor(p.x * 0.5);\n"
     "    float y0 = p.y - 2.0 * floor(p.y * 0.5);\n"
     "    float2 q = float2(floor(p.x * 0.5), floor(p.y * 0.5));\n"
@@ -13410,7 +15011,11 @@ constans character* constans UMBRATOR_HERBA_FOCORUM_METAL =
     "\n"
     "    return (4.0 * a + b + 0.5) / 16.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 190 \"communis.umbrator\"\n"
+=======
+    "#line 189 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float2 locus_pixeli(float2 tabulae, constant Quadrum&"
     " quadrum)\n"
     "{\n"
@@ -13419,25 +15024,41 @@ constans character* constans UMBRATOR_HERBA_FOCORUM_METAL =
     "\n"
     "\n"
     "}\n"
+<<<<<<< HEAD
     "#line 199 \"communis.umbrator\"\n"
+=======
+    "#line 198 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float foraminis_pondus(float2 mundi, constant Quadrum"
     "& quadrum)\n"
     "{\n"
     "    float intus = min(min(mundi.x - quadrum.foramen.x, quadr"
     "um.foramen.z - mundi.x), min(mundi.y - quadrum.foramen.y, qu"
     "adrum.foramen.w - mundi.y));\n"
+<<<<<<< HEAD
     "#line 207\n"
     "    return saturate(intus / max(quadrum.venti_unda.w, 0.0001"
     "));\n"
     "}\n"
     "#line 212 \"communis.umbrator\"\n"
+=======
+    "#line 206\n"
+    "    return saturate(intus / max(quadrum.venti_unda.w, 0.0001"
+    "));\n"
+    "}\n"
+    "#line 211 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float foramine_lato_excisum(float2 mundi, float2 pixe"
     "li, constant Quadrum& quadrum)\n"
     "{\n"
     "    float intus = min(min(mundi.x - quadrum.foramen_latum.x,"
     " quadrum.foramen_latum.z - mundi.x), min(mundi.y - quadrum.f"
     "oramen_latum.y, quadrum.foramen_latum.w - mundi.y));\n"
+<<<<<<< HEAD
     "#line 219\n"
+=======
+    "#line 218\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "    float pondus = saturate(intus / max(quadrum.foraminis_la"
     "ti_ora.x, 0.0001));\n"
     "\n"
@@ -13449,7 +15070,11 @@ constans character* constans UMBRATOR_HERBA_FOCORUM_METAL =
     "    }\n"
     "    return pondus > tremor ? 1.0 : 0.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 232 \"communis.umbrator\"\n"
+=======
+    "#line 231 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float foramine_excisum(float2 mundi, float2 pixeli, f"
     "loat longinqua, constant Quadrum& quadrum)\n"
     "{\n"
@@ -13471,13 +15096,21 @@ constans character* constans UMBRATOR_HERBA_FOCORUM_METAL =
     "    }\n"
     "    return pondus > tremor ? 0.0 : 1.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 256 \"communis.umbrator\"\n"
+=======
+    "#line 255 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float a_latere(float2 p, float2 a, float2 b)\n"
     "{\n"
     "    return (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - "
     "a.x);\n"
     "}\n"
+<<<<<<< HEAD
     "#line 264 \"communis.umbrator\"\n"
+=======
+    "#line 263 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float paries_vicini(float2 m, float2 n, float2 a, flo"
     "at2 b)\n"
     "{\n"
@@ -13494,7 +15127,11 @@ constans character* constans UMBRATOR_HERBA_FOCORUM_METAL =
     "    }\n"
     "    return 0.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 283 \"communis.umbrator\"\n"
+=======
+    "#line 282 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float domo_excisum(float2 m, float2 n, float altum, f"
     "loat tremor, float4 prima, float4 altera, float4 planum)\n"
     "\n"
@@ -13505,13 +15142,21 @@ constans character* constans UMBRATOR_HERBA_FOCORUM_METAL =
     "ltera.xy, altera.zw) < 0.0 || a_latere(m, altera.zw, prima.x"
     "y) < 0.0 || paries_vicini(m, n, prima.zw, altera.xy) > 0.5 |"
     "| paries_vicini(m, n, altera.zw, prima.xy) > 0.5)\n"
+<<<<<<< HEAD
     "#line 294\n"
+=======
+    "#line 293\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "    {\n"
     "        return 0.0;\n"
     "    }\n"
     "    return 1.0;\n"
     "}\n"
+<<<<<<< HEAD
     "#line 303 \"communis.umbrator\"\n"
+=======
+    "#line 302 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float domibus_excisum(float3 oculi, float3 normalis, "
     "float2 mundi, float2 pixeli, constant Quadrum& quadrum)\n"
     "{\n"
@@ -13542,6 +15187,7 @@ constans character* constans UMBRATOR_HERBA_FOCORUM_METAL =
     ", quadrum.cedens_b_ii, quadrum.cedens_b_planum)), domo_excis"
     "um(mundi, n, altum, tremor, quadrum.cedens_c_i, quadrum.cede"
     "ns_c_ii, quadrum.cedens_c_planum));\n"
+<<<<<<< HEAD
     "#line 329\n"
     "}\n"
     "#line 334 \"communis.umbrator\"\n"
@@ -13565,6 +15211,18 @@ constans character* constans UMBRATOR_HERBA_FOCORUM_METAL =
     "\n"
     "}\n"
     "#line 348 \"communis.umbrator\"\n"
+=======
+    "#line 328\n"
+    "}\n"
+    "#line 332 \"communis.umbrator\"\n"
+    "static float parvo_excisum(float3 oculi, float2 pixeli)\n"
+    "{\n"
+    "    return saturate((2.4 - length(oculi)) / 0.9) > saturate("
+    "tremor_pixeli(pixeli)) * 0.999 ? 1.0 : 0.0;\n"
+    "\n"
+    "}\n"
+    "#line 338 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float velo_excisum(float3 oculi, float2 pixeli, const"
     "ant Quadrum& quadrum)\n"
     "{\n"
@@ -13589,7 +15247,11 @@ constans character* constans UMBRATOR_HERBA_FOCORUM_METAL =
     "? 1.0 : 0.0;\n"
     "\n"
     "}\n"
+<<<<<<< HEAD
     "#line 369 \"communis.umbrator\"\n"
+=======
+    "#line 359 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float puteo_excisum(float2 mundi, constant Quadrum& q"
     "uadrum)\n"
     "{\n"
@@ -13600,7 +15262,11 @@ constans character* constans UMBRATOR_HERBA_FOCORUM_METAL =
     " 1.0 : 0.0;\n"
     "\n"
     "}\n"
+<<<<<<< HEAD
     "#line 377 \"communis.umbrator\"\n"
+=======
+    "#line 367 \"communis.umbrator\"\n"
+>>>>>>> 947b2ecbfe1181b74f28d96b30f404b04fe6d006
     "static float4 materia(Vertex v, constant Propria& propria, t"
     "exture2d<float> imago, sampler proximus)\n"
     "{\n"
@@ -13616,6 +15282,14 @@ constans character* constans UMBRATOR_HERBA_FOCORUM_METAL =
     "        { discard_fragment(); return float4(0); }\n"
     "    }\n"
     "    return c;\n"
+    "}\n"
+    "#line 383 \"communis.umbrator\"\n"
+    "static float procul(float2 uv_x, float2 uv_y, constant Propr"
+    "ia& propria)\n"
+    "{\n"
+    "    return saturate(max(length(uv_x), length(uv_y)) * propri"
+    "a.tabulae.w * 2.0 - 1.0);\n"
+    "\n"
     "}\n"
     "#line 5 \"strepitus.umbrator\"\n"
     "static float3 fractio_caeli(float3 v)\n"
