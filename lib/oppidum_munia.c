@@ -719,6 +719,7 @@ oppidum_munia_occupare (
         si (s->genus == MUNIA_SEDES_CHORS)
         {
             _chortem_aequare(o, s);
+            o->calcatum = VERUM;
         }
     }
     o->occupatorum = ZEPHYRUM;

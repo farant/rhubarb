@@ -47,7 +47,7 @@ _spatium (
 
     /* chors extra muros (oppidum_munia.h) et aditus eius calcati sunt:
      * arbores ibi non stant */
-    si (oppidum_tritum(o, x, z) >= FIXUS_UNUM / VIII)
+    si (o->calcatum && oppidum_tritum(o, x, z) >= FIXUS_UNUM / VIII)
     {
         redde ZEPHYRUM;
     }

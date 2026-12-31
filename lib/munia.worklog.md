@@ -37,5 +37,5 @@ First place outside the walls, so a third kind of site: `MUNIA_SEDES_CHORS`, a r
 - `oppidum_munia` looks along both sides of the gate road for ground that lies within 2.5, then up to 5 units of the road's height, flattest first. 184 of 200 seeds have a yard; the others are too steep.
 - `oppidum_munia_occupare` now also changes the ground: the yard is levelled to the road's height, blended back over 10 units, marked as trodden, and cleared of plants. The road itself is never touched (test `chors`).
 - That is why the walker works the places out before the first ground tiles are made, not when the town's models are built.
-- Roadside cypresses keep off trodden ground (`_spatium` in `oppidum_apparatus.c`).
+- Roadside cypresses keep off trodden ground (`_spatium` in `oppidum_apparatus.c`), but only when `Oppidum.calcatum` is set: without a farmyard the town must keep all its trees (its prop suite counted 1839 checks instead of 1891 before that).
 - With a farm, firewood for bakery and tavern comes from it and no longer from outside. Only the data changed for that.
