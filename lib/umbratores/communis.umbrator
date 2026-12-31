@@ -61,6 +61,18 @@ truncus Quadrum : quadrum {
                          * w vis (0: nullum, pictura eadem). Materiae
                          * CEDENTES (LXIV) inter oculum et eum
                          * exciduntur; umbras servant */
+    f4 cedens_a_i;      /* DOMUS CEDENTES tres: anguli quattuor in
+                         * mundo (x z x z; x z x z, circuitu
+                         * positivo), planum imum (xyz: altitudo supra
+                         * scopum veli = x X + y Z + z) et w vis */
+    f4 cedens_a_ii;
+    f4 cedens_a_planum;
+    f4 cedens_b_i;
+    f4 cedens_b_ii;
+    f4 cedens_b_planum;
+    f4 cedens_c_i;
+    f4 cedens_c_ii;
+    f4 cedens_c_planum;
     f4 foci_modus;      /* FOCI (ignes, lucernae): x numerus eorum
                          * (0: nulli, pictura eadem). Octo loci
                          * sequuntur: xyz in spatio OCULI, w radius
@@ -236,13 +248,56 @@ f32 foramine_excisum (f2 mundi, f2 pixeli, f32 longinqua)
  * Conus ab oculo ad scopum (radius ad scopum 3.4 unitates); ora eius
  * tremore pixelorum evanescit. Quod infra genua personae iacet (humus,
  * gradus) et quod post eam est manet */
+f32 a_latere (f2 p, f2 a, f2 b)
+{
+    redde (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x);
+}
+
+/* 1 si locus intra domum cedentem supra planum eius est et tremor vi
+ * cedit. Vis 1: domus tota abest, sine punctis */
+f32 domo_excisum (f2 m, f32 altum, f32 tremor, f4 prima, f4 altera,
+    f4 planum)
+{
+    si (   planum.w <= tremor
+        || altum < planum.x * m.x + planum.y * m.y + planum.z
+        || a_latere(m, prima.xy, prima.zw) < 0.0
+        || a_latere(m, prima.zw, altera.xy) < 0.0
+        || a_latere(m, altera.xy, altera.zw) < 0.0
+        || a_latere(m, altera.zw, prima.xy) < 0.0)
+    {
+        redde 0.0;
+    }
+    redde 1.0;
+}
+
+f32 domibus_excisum (f3 oculi, f2 mundi, f2 pixeli)
+{
+    f32 altum;
+    f32 tremor;
+
+    si (quadrum.cedens_a_planum.w + quadrum.cedens_b_planum.w
+        + quadrum.cedens_c_planum.w <= 0.0)
+    {
+        redde 0.0;
+    }
+    altum  = scalare(oculi - quadrum.velum.xyz, quadrum.sursum.xyz);
+    tremor = satura(tremor_pixeli(pixeli)) * 0.999;
+    redde maximum(maximum(
+        domo_excisum(mundi, altum, tremor, quadrum.cedens_a_i,
+            quadrum.cedens_a_ii, quadrum.cedens_a_planum),
+        domo_excisum(mundi, altum, tremor, quadrum.cedens_b_i,
+            quadrum.cedens_b_ii, quadrum.cedens_b_planum)),
+        domo_excisum(mundi, altum, tremor, quadrum.cedens_c_i,
+            quadrum.cedens_c_ii, quadrum.cedens_c_planum));
+}
+
 f32 velo_excisum (f3 oculi, f2 pixeli)
 {
     f32 quadratum = maximum(scalare(quadrum.velum.xyz,
         quadrum.velum.xyz), 0.0001);
     f32 pars   = scalare(oculi, quadrum.velum.xyz) / quadratum;
     f32 abest  = mensura(oculi - quadrum.velum.xyz * pars);
-    f32 pondus = satura((3.4 * pars - abest) / maximum(1.3 * pars,
+    f32 pondus = satura((3.4 * pars - abest) / maximum(0.4 * pars,
         0.0001)) * quadrum.velum.w;
 
     si (   quadrum.velum.w <= 0.0 || pars <= 0.0 || pars > 0.93

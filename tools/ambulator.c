@@ -400,6 +400,7 @@
 #include "terrenum_tofi_loca.h"
 #include "oppidum_campana.h"
 #include "oppidum_conclave.h"
+#include "oppidum_cedens.h"
 #include "oppidum_locus.h"
 #include "oppidum_materia.h"
 #include "oppidum_munia.h"
@@ -858,6 +859,7 @@ nomen structura {
                       b32  locus_graniti_valet;
           AmbulatorVallis* vallis;    /* NIHIL: nulla */
              OppidumLocus  oppidum;        /* regio eum monstrat */
+          OppidumCedentes  cedentes;       /* domus ante personam */
                       b32  oppidum_valet;
           constans Statua* oppidi_picturae[OPPIDUM_PARTES_MAXIMAE + II];
                       i32  oppidi_picturarum;
@@ -7443,6 +7445,7 @@ _lucem_quadri (
     StatuaOculus* oculus)
 {
     StatuaPictrixLux lux = statua_pictrix_lux_ordinaria();
+                 i32 k;
 
     si (cursus->horologium)
     {
@@ -7474,7 +7477,16 @@ _lucem_quadri (
         lux.velum[I]         = l->corpus.y + l->forma.altitudo
             * MUNDUS_OCULI_SCOPUS;
         lux.velum[II]        = l->corpus.z;
-        lux.velum[III]       = l->oculi_velum;
+        lux.velum[III]       = cursus->cedentes.ceterum;
+        per (k = ZEPHYRUM; k < OPPIDUM_CEDENTES; k++)
+        {
+            si (oppidum_cedentem_describere(&cursus->cedentes,
+                &cursus->oppidum, k, lux.cedentes[k].anguli,
+                lux.cedentes[k].planum))
+            {
+                lux.cedentes[k].vis = cursus->cedentes.vires[k];
+            }
+        }
     }
     redde lux;
 }
@@ -8241,7 +8253,11 @@ _velum_pingere (
                          i32  altitudo;
                          i32  a;
                          i32  b;
-                         f32  v = cursus->velum;
+                         f32  v = cursus->velum
+                             > cursus->ambulator.latus.lusor
+                                 .oculi_caligo ? cursus->velum
+                             : cursus->ambulator.latus.lusor
+                                 .oculi_caligo;
                          i32  pixelum;
 
     si (!t || !(v > 0.0f))
@@ -10631,6 +10647,16 @@ _gradum_facere (
     eventa = _undam_curare(cursus, ms) || eventa;
     eventa = _aligerum_curare(cursus, ms) || eventa;
     _personam_promovere(cursus);
+    si (   cursus->oppidum_valet
+        && cursus->ambulator.latus.lusor.oculi_locatus)
+    {
+        oppidum_cedentes_curare(&cursus->cedentes, &cursus->oppidum,
+            cursus->ambulator.latus.lusor.mundus.solum,
+            cursus->ambulator.latus.lusor.oculi_locus,
+            &cursus->ambulator.latus.lusor.corpus,
+            cursus->ambulator.latus.lusor.forma.altitudo, (f32)ms
+            / 1000.0f);
+    }
     si (_in_terra(cursus))
     {
         (vacuum)ambulator_vicanis_cedere(&cursus->vicani,

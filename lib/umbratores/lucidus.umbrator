@@ -177,7 +177,8 @@ pixelum f4 pixela (Vertex v)
     /* RES CEDENS: inter oculum et personam abest */
     si (signa > 63.5)
     {
-        si (velo_excisum(v.oculi, pixeli) > 0.5)
+        si (velo_excisum(v.oculi, pixeli)
+            + domibus_excisum(v.oculi, mundi, pixeli) > 0.5)
         {
             excide;
         }

@@ -2796,6 +2796,8 @@ statua_pictrix_lux_ordinaria (vacuum)
         ZEPHYRUM,
         { 0.0f, 0.0f, 0.0f },       /* puteus: nullus */
         { 0.0f, 0.0f, 0.0f, 0.0f }, /* velum: nullum */
+        { { { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f },
+            { 0.0f, 0.0f, 0.0f }, 0.0f } }, /* cedentes: nullae */
         { { { 0.0f, 0.0f, 0.0f }, 0.0f, { 0.0f, 0.0f, 0.0f } } },
         ZEPHYRUM                    /* foci: nulli */
     };
@@ -2815,6 +2817,29 @@ _puteum_ponere (
     truncus->puteus[II]        = l->puteus[I];
 }
 
+/* domus cedens in truncum: plana ab altitudine scopi numerantur */
+interior vacuum
+_cedentem_ponere (
+      constans StatuaPictrixLux* l,
+                            i32  k,
+                            f32* prima,
+                            f32* altera,
+                            f32* planum)
+{
+    i32 n;
+
+    per (n = ZEPHYRUM; n < IV; n++)
+    {
+        prima[n]   = l->cedentes[k].anguli[n];
+        altera[n]  = l->cedentes[k].anguli[n + IV];
+    }
+    planum[ZEPHYRUM]  = l->cedentes[k].planum[ZEPHYRUM];
+    planum[I]         = l->cedentes[k].planum[I];
+    planum[II]        = l->cedentes[k].planum[II] - l->velum[I];
+    planum[III]       = l->cedentes[k].vis < 1.0f
+        ? l->cedentes[k].vis : 1.0f;
+}
+
 /* VELUM in truncum quadri: scopus in spatium oculi */
 interior vacuum
 _velum_ponere (
@@ -2825,10 +2850,19 @@ _velum_ponere (
     StereometriaVector p;
                    f32 w = 1.0f;
 
-    si (!(l->velum[III] > 0.0f))
+    si (   !(l->velum[III] > 0.0f) && !(l->cedentes[ZEPHYRUM].vis
+               > 0.0f)
+        && !(l->cedentes[I].vis > 0.0f) && !(l->cedentes[II].vis
+               > 0.0f))
     {
         redde;
     }
+    _cedentem_ponere(l, ZEPHYRUM, truncus->cedens_a_i,
+        truncus->cedens_a_ii, truncus->cedens_a_planum);
+    _cedentem_ponere(l, I, truncus->cedens_b_i, truncus->cedens_b_ii,
+        truncus->cedens_b_planum);
+    _cedentem_ponere(l, II, truncus->cedens_c_i, truncus->cedens_c_ii,
+        truncus->cedens_c_planum);
     p = stereometria_punctum_transformare(visus, stereometria_vector(
         l->velum[ZEPHYRUM], l->velum[I], l->velum[II]), &w);
     truncus->velum[ZEPHYRUM]  = p.x;

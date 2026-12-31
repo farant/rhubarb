@@ -206,6 +206,21 @@ mundus_oculi_elationem_lenire (
  * in mundo servatur et celeritate finita movetur: tectum supra scandit,
  * murum numquam intrat.
  */
+/* ARCUS: via oculi circum personam (gyrus, altitudo in gradibus,
+ * distantia a scopo), cum via recta clausa est: supra tecta, circum,
+ * deorsum. Loci omnes ad personam relativi: cum ea moventur */
+#define MUNDUS_OCULI_ARCUS_PUNCTA      IV
+#define MUNDUS_OCULI_ARCUS_VERSIO      200.0f  /* gradus per s */
+
+nomen structura {
+    b32 valet;
+    s32 segmentum;
+    f32 pars;                                  /* segmenti emensa */
+    f32 gyri[MUNDUS_OCULI_ARCUS_PUNCTA];       /* non reducti */
+    f32 anguli[MUNDUS_OCULI_ARCUS_PUNCTA];
+    f32 distantiae[MUNDUS_OCULI_ARCUS_PUNCTA];
+} MundusOculiArcus;
+
 #define MUNDUS_OCULI_VICI_MINIMA       4.0f
 #define MUNDUS_OCULI_VICI_MAXIMA       11.0f
 #define MUNDUS_OCULI_VICI_INCLINATIO   46.0f
@@ -264,6 +279,41 @@ mundus_oculi_vici_gyrus (
                           i32  sequens,
                           f32  altitudo,
     constans MundusOculiSitus* situs);
+
+/* via recta ab @a ad @b patet (et @a et @b) */
+b32
+mundus_oculi_vici_patet (
+    constans MundusSolum* solum,
+      StereometriaVector  a,
+      StereometriaVector  b);
+
+/*
+ * mundus_oculi_arcum_struere - via circum personam a loco @locus ad
+ * @petitus, brevissima earum quae patent; loci unde persona videtur
+ * praeferuntur
+ *
+ * Redde: FALSUM si nulla patet (@arcus tum non valet)
+ */
+b32
+mundus_oculi_arcum_struere (
+        constans Mundus* mundus,
+                    i32  sequens,
+                    f32  altitudo,
+     StereometriaVector  locus,
+     StereometriaVector  petitus,
+       MundusOculiArcus* arcus);
+
+/* per arcum 'secundae' progredi. In fine arcus->valet cadit.
+ *
+ * Redde: FALSUM si locus proximus impeditus est (@locus manet) */
+b32
+mundus_oculi_arcum_sequi (
+        constans Mundus* mundus,
+                    i32  sequens,
+                    f32  altitudo,
+                    f32  secundae,
+       MundusOculiArcus* arcus,
+     StereometriaVector* locus);
 
 /* quanta pars lineae (0 .. 1) inter oculum et corpus in mole currit;
  * lamina transita saltem 0.02 dat; 0: nihil interponitur */

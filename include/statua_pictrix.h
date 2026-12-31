@@ -297,6 +297,7 @@ nomen structura {
 /* foci plurimi unius picturae (lingua umbratorum series non habet:
  * truncus quadri eos singulos nominat) */
 #define STATUA_PICTRIX_FOCI                VIII
+#define STATUA_PICTRIX_CEDENTES            III
 
 /* FOCUS: ignis aut lucerna in mundo */
 nomen structura {
@@ -476,6 +477,15 @@ nomen structura {
      * personam lato, non pinguntur. Vis ZEPHYRUS (ordinarius): nullum,
      * pictura eadem */
     f32 velum[IV];
+    /* DOMUS CEDENTES: quod CEDENTIUM in quadrangulo (x z angulorum,
+     * circuitu positivo) supra planum (y = p[0] x + p[1] z + p[2])
+     * stat evanescit, vi 0 .. 1; umbram servat. Scopus veli semper
+     * ponendus est. Vis ZEPHYRUS (ordinarius): pictura eadem */
+    structura {
+        f32 anguli[VIII];
+        f32 planum[III];
+        f32 vis;
+    } cedentes[STATUA_PICTRIX_CEDENTES];
     /* FOCI: ignes et lucernae prope locum, sine umbris. Cum quadrato
      * distantiae cadunt et ad radium suum evanescunt. In via lucis
      * sola. Numerus ZEPHYRUS (ordinarius): nulli, pictura eadem;
