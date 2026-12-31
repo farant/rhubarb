@@ -35,7 +35,8 @@ _altitudo (
     y -= lateris > ZEPHYRUM ? lateris / V : ZEPHYRUM;
     si (t->rupes && z > ORA)
     {
-        y -= (z - ORA) * III;
+        /* extra oppidum lenior: ibi scalae descendunt */
+        y -= (z - ORA) * (x < U * -100 ? I : III);
         y = y < FUNDUS ? FUNDUS : y;
     }
     redde y;
