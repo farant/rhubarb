@@ -36,13 +36,14 @@
 #define LACUNAE_MAXIMAE VIII
 #define LACUNA_CLARA_LATERA  IX
 #define LACUNA_LATERA   XII
-#define LACUNAE_ALTUM   0.05f   /* aqua supra partem orae suae */
-#define LACUNAE_PARS    0.65f   /* aqua inter imum et summum orae */
+#define LACUNAE_ALTUM   0.02f   /* aqua supra solum summum sub ea */
 #define LIMI_AGGER      0.05f   /* agger supra aquam */
 #define LIMI_LATITUDO   1.45f   /* radius limi per radium lacunae */
+#define LIMI_CLIVUS     4.0f    /* latitudo aggeris per altitudinem */
 #define LIMI_ANTE       0.03f
 /* ora altius surgens: clivus est, aqua ibi non stat */
-#define LACUNAE_CLIVUS  0.55f
+#define LACUNAE_CLIVUS  0.30f
+#define LACUNAE_MINORES III
 
 nomen structura {
      Piscina* piscina;
@@ -358,9 +359,10 @@ _lacunam_claram_struere (
     c->exitus->lacunae++;
 }
 
-/* lacuna: aqua LIBRATA est. Ubi solum supra eam surgit, ripa per se
- * fit; ubi infra manet, agger limi a solo ad aquam surgit et eam tenet.
- * FALSUM si in clivo est: aqua ibi non stat */
+/* lacuna: aqua LIBRATA est et solum totum sub se tegit, ne herba intra
+ * marginem exstet. Qua solum cadit, agger limi humilis et latus eam
+ * tenet. FALSUM si in clivo est: aqua ibi non stat, et agger ut dolium
+ * exstaret */
 interior b32
 _lacunam_struere (
                  Collector* c,
@@ -393,16 +395,36 @@ _lacunam_struere (
         limus[k].z  = centrum.z + r * (f32)sin(a);
         limus[k].y  = terrenum_altitudo(regio, limus[k].x, limus[k].z);
     }
+    per (k = ZEPHYRUM; k <= LACUNA_LATERA; k++)
+    {
+        f32 y = k < LACUNA_LATERA
+            ? terrenum_altitudo(regio, (centrum.x + p[k].x) * 0.5f,
+                (centrum.z + p[k].z) * 0.5f)
+            : terrenum_altitudo(regio, centrum.x, centrum.z);
+
+        summa = y > summa ? y : summa;
+    }
     si (summa - libra > LACUNAE_CLIVUS)
     {
         redde FALSUM;
     }
-    libra      += (summa - libra) * LACUNAE_PARS + LACUNAE_ALTUM;
+    libra      = summa + LACUNAE_ALTUM;
     centrum.y  = libra;
     per (k = ZEPHYRUM; k < LACUNA_LATERA; k++)
     {
-        p[k].y = p[k].y > libra + LIMI_AGGER ? p[k].y
-            : libra + LIMI_AGGER;
+        f32 lapsus  = libra + LIMI_AGGER - limus[k].y;
+        f32 dx      = limus[k].x - p[k].x;
+        f32 dz      = limus[k].z - p[k].z;
+        f32 latus   = (f32)sqrt((f64)(dx * dx + dz * dz));
+
+        si (lapsus * LIMI_CLIVUS > latus && latus > 0.0f)
+        {
+            limus[k].x = p[k].x + dx * lapsus * LIMI_CLIVUS / latus;
+            limus[k].z = p[k].z + dz * lapsus * LIMI_CLIVUS / latus;
+            limus[k].y  = terrenum_altitudo(regio, limus[k].x,
+                limus[k].z);
+        }
+        p[k].y = libra + LIMI_AGGER;
     }
     per (k = ZEPHYRUM; k < LACUNA_LATERA; k++)
     {
@@ -626,12 +648,12 @@ terrenum_umorem_struere (
                     lacunae[lacunarum++][I]       = j;
                     si (petrae->fontes_obscuri)
                     {
-                        /* clivus: dimidia adhuc convenire potest */
-                        si (!_lacunam_struere(&c, regio, pes, 1.0f,
-                                columna, semen))
+                        /* clivus: minor adhuc convenire potest */
+                        per (l = ZEPHYRUM; l < LACUNAE_MINORES
+                            && !_lacunam_struere(&c, regio, pes,
+                                1.0f - 0.25f * (f32)l, columna,
+                                semen); l++)
                         {
-                            (vacuum)_lacunam_struere(&c, regio, pes,
-                                0.5f, columna, semen);
                         }
                     }
                     alioquin
