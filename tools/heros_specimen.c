@@ -858,6 +858,8 @@ _pelliculam_panni (
             (memoriae_index)f->statua->nodorum
                 * magnitudo(StereometriaMatrix));
         l.matrices        = cursus->formae[cursus->heros + I].matrices;
+        pannus_statua_innixum_ponere(cursus->pannus,
+            cursus->formae[cursus->heros + I].matrices, &verum);
         l.locatio.e[XII]  += 2.1f;
         pannus_statua_celare(cursus->pannus,
             cursus->formae[cursus->heros + I].matrices);

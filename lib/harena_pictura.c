@@ -1921,17 +1921,17 @@ _athletas_locare (
         }
         heros_sagittarium_locare(&p->sagittarii[k],
             &p->arcus_athletarum[k], mundi, &locata);
-        /* post omnes flexus. Tincta (alba, spectrum) rigida manet:
-         * vestis colores suos servat */
-        si (   !alba && !p->spectra[k] && p->panni[k] && persona->tituli
+        /* post omnes flexus; vestis colores tinctae (alba, spectrum)
+         * sumit */
+        locata.statua = alba ? persona->alba : p->spectra[k]
+            ? persona->spectrum : persona->statua;
+        si (   p->panni[k] && persona->tituli
             && pannus_lusoris_vestire(p->panni[k], sp, persona->tituli,
                 (s64)((f64)mundi * 1000.0), &locata, &velum))
         {
             (vacuum)statua_locatae_addere(index, &velum);
         }
-        _locare(index, alba ? persona->alba : p->spectra[k]
-            ? persona->spectrum : persona->statua, locata.matrices,
-            locata.locatio);
+        _locare(index, locata.statua, locata.matrices, locata.locatio);
         si (mores->vestigium && a->actus == PUGNA_FERIT)
         {
             _arcum_locare(p, index, a, m, t, x, y, z);

@@ -80,6 +80,30 @@ heros_articuli_locus (
         : stereometria_vector(0.0f, 0.0f, 0.0f);
 }
 
+b32
+heros_nodus_pingitur (
+    constans Statua* statua,
+                i32  nodus)
+{
+    constans StatuaRete* rete;
+                    i32  k;
+
+    si (   !statua || nodus >= statua->nodorum
+        || statua->nodi[nodus].rete < 0)
+    {
+        redde FALSUM;
+    }
+    rete = &statua->retia[statua->nodi[nodus].rete];
+    per (k = ZEPHYRUM; k < rete->partium; k++)
+    {
+        si (statua->partes[rete->pars_prima + k].indicum)
+        {
+            redde VERUM;
+        }
+    }
+    redde FALSUM;
+}
+
 vacuum
 heros_mensurae (
     HerosMensurae* m)

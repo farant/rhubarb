@@ -497,16 +497,37 @@ _caput (
  * Corpus et vestes
  * ================================================== */
 
-hic_manens constans HerosPlaga TORSUS[IX] = {
+#define TORSI_LINEAE     V
+#define LACINIAE_LINEAE  V
+#define LORI_FLEXUS      VIII   /* punctum ubi lorum a corpore in
+                                 * laciniam transit */
+
+hic_manens constans HerosPlaga TORSUS[TORSI_LINEAE] = {
     { 2.52f, 0.330f, 0.300f, -0.01f, 42.0f, 318.0f },
     { 2.42f, 0.475f, 0.400f, -0.02f, 36.0f, 324.0f },
     { 2.22f, 0.575f, 0.480f, -0.02f, 33.0f, 327.0f },
     { 1.98f, 0.630f, 0.525f, -0.02f, 32.0f, 328.0f },
-    { 1.74f, 0.680f, 0.560f, -0.02f, 33.0f, 327.0f },
-    { 1.60f, 0.712f, 0.580f, -0.03f, 33.5f, 326.5f },
-    { 1.46f, 0.742f, 0.600f, -0.03f, 34.0f, 326.0f },
-    { 1.33f, 0.767f, 0.618f, -0.03f, 35.0f, 325.0f },
-    { 1.29f, 0.760f, 0.612f, -0.03f, 36.0f, 324.0f }
+    { 1.74f, 0.680f, 0.560f, -0.02f, 33.0f, 327.0f }
+};
+
+/* infra lumbos: latus sinistrum; dextrum speculum eius. A tergo se
+ * tangunt, ut pannus (heros_pannus.h) eas consuat */
+hic_manens constans HerosPlaga LACINIA[LACINIAE_LINEAE] = {
+    { 1.77f, 0.673f, 0.555f, -0.02f, 33.0f, 180.0f },
+    { 1.60f, 0.712f, 0.580f, -0.03f, 33.5f, 180.0f },
+    { 1.46f, 0.742f, 0.600f, -0.03f, 34.0f, 180.0f },
+    { 1.33f, 0.767f, 0.618f, -0.03f, 35.0f, 180.0f },
+    { 1.29f, 0.760f, 0.612f, -0.03f, 36.0f, 180.0f }
+};
+
+/* filum orae intra laciniam desinit: pannus_statua.h sectiones summam
+ * et imam ex tota superficie sumit */
+hic_manens constans HerosPlaga FILUM_LACINIAE[LACINIAE_LINEAE] = {
+    { 1.74f, 0.680f, 0.560f, -0.02f, 33.0f, 180.0f },
+    { 1.60f, 0.712f, 0.580f, -0.03f, 33.5f, 180.0f },
+    { 1.46f, 0.742f, 0.600f, -0.03f, 34.0f, 180.0f },
+    { 1.36f, 0.761f, 0.614f, -0.03f, 34.7f, 180.0f },
+    { 1.31f, 0.763f, 0.615f, -0.03f, 35.5f, 180.0f }
 };
 
 interior vacuum
@@ -643,15 +664,20 @@ _tunicam (
     };
     i32 j;
 
-    heros_pannum(f, HEROIS_CORPUS, P_TUNICA, P_TUNICA_INTUS, TORSUS, IX,
-        XXIV, 0.035f, FALSUM);
+    heros_pannum(f, HEROIS_CORPUS, P_TUNICA, P_TUNICA_INTUS, TORSUS,
+        TORSI_LINEAE, XXIV, 0.035f, FALSUM);
     heros_pannum(f, HEROIS_CORPUS, P_COLLARE, P_COLLARE, COLLARE, IV,
         XVIII, 0.045f, FALSUM);
     per (j = ZEPHYRUM; j < II; j++)
     {
-        f32 s = j ? -1.0f : 1.0f;
+        f32 s          = j ? -1.0f : 1.0f;
+        s32 articulus  = (s32)(j ? HEROIS_LACINIA_DEXTRA
+            : HEROIS_LACINIA_SINISTRA);
 
-        _filum_orae(f, HEROIS_CORPUS, TORSUS + I, VIII, s);
+        heros_pannum(f, articulus, P_TUNICA, P_TUNICA_INTUS, LACINIA,
+            LACINIAE_LINEAE, XII, 0.035f, j != ZEPHYRUM);
+        _filum_orae(f, HEROIS_CORPUS, TORSUS + I, TORSI_LINEAE - I, s);
+        _filum_orae(f, articulus, FILUM_LACINIAE, LACINIAE_LINEAE, s);
         _filum_orae(f, HEROIS_CORPUS, COLLARE, IV, s);
     }
 }
@@ -678,7 +704,7 @@ _in_veste (
 }
 
 /* lorum: taenia plana ab umero dextro per pectus et per tergum ad peram
- * sinistram */
+ * sinistram; pars ima in lacinia iacet et cum ea movetur */
 interior vacuum
 _lorum (
     IncolaFabrica* f)
@@ -736,8 +762,11 @@ _lorum (
                     stereometria_scalare(n, 0.028f));
             }
         }
-        incola_fabrica_anulos(f, HEROIS_CORPUS, P_LORUM, a, LORI_PUNCTA,
-            VI, -180.0f, 180.0f, NIHIL);
+        incola_fabrica_anulos(f, HEROIS_CORPUS, P_LORUM, a, LORI_FLEXUS
+            + I, VI, -180.0f, 180.0f, NIHIL);
+        incola_fabrica_anulos(f, HEROIS_LACINIA_SINISTRA, P_LORUM, a
+            + LORI_FLEXUS, LORI_PUNCTA - LORI_FLEXUS, VI, -180.0f,
+            180.0f, NIHIL);
     }
 }
 

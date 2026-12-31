@@ -1,8 +1,10 @@
 /* heros_pannus.h - vestis laxa heroum: tunica infra cingulum
  *
  * Laciniae (lacinia_sin, lacinia_dex) figurae in pannum vertuntur;
- * femora, tibiae, coxae, cauda eum pellunt. Membra ad PROCYONEM metita
- * sunt. Sola pictura. Usus quadri: pannus_statua.h.
+ * femora, tibiae, coxae, cauda eum pellunt. Membra metita
+ * sunt ad PROCYONEM (et vulpi serviunt) et ad FUNGUM, qui pera
+ * agnoscitur: pera eius in panno iacet (PannusStatuaInnixum). Sola
+ * pictura. Usus quadri: pannus_statua.h.
  */
 #ifndef HEROS_PANNUS_H
 #define HEROS_PANNUS_H

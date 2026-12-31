@@ -9,7 +9,10 @@
 
 structura PannusLusoris {
                Piscina* piscina;     /* vestis unius; cum figura vacatur */
-      constans Statua*  figura;      /* NIHIL: nulla adhuc iudicata */
+         constans f32*  forma;       /* positiones figurae; NIHIL: nulla
+                                      * adhuc iudicata. Figura tincta
+                                      * formam cum sua communem habet */
+                   i32  nodorum;
            PannusStatua* vestis;     /* NIHIL: figura caret */
      StereometriaMatrix* matrices;
                    s64  prius;
@@ -51,7 +54,7 @@ pannus_lusoris_exuere (
     }
     piscina_vacare(p->piscina);
     p->vestis    = NIHIL;
-    p->figura    = NIHIL;
+    p->forma     = NIHIL;
     p->matrices  = NIHIL;
 }
 
@@ -76,7 +79,8 @@ _induere (
     constans chorda* tituli)
 {
     pannus_lusoris_exuere(p, sp);
-    p->figura = figura;
+    p->forma    = figura->positiones;
+    p->nodorum  = figura->nodorum;
     p->vestis = heros_pannus_creare(p->piscina, figura, tituli);
     p->matrices  = p->vestis
         ? (StereometriaMatrix*)piscina_conari_allocare_ordinatum(
@@ -100,7 +104,8 @@ pannus_lusoris_vestire (
     {
         redde FALSUM;
     }
-    si (p->figura != l->statua)
+    si (   p->forma != l->statua->positiones
+        || p->nodorum != l->statua->nodorum)
     {
         _induere(p, sp, l->statua, tituli);
         p->prius = ms;
@@ -114,6 +119,7 @@ pannus_lusoris_vestire (
     p->prius  = ms;
     pannus_statua_gradi(p->vestis, l->matrices, &l->locatio,
         stereometria_vector(0.0f, 0.0f, 0.0f), (f32)mora / 1000.0f);
+    pannus_statua_tingere(p->vestis, l->statua);
     pannus_statua_locare(p->vestis, velum);
     si (!statua_pictrix_renovare(sp, velum->statua))
     {
@@ -121,6 +127,7 @@ pannus_lusoris_vestire (
     }
     memcpy(p->matrices, l->matrices, (memoriae_index)l->statua->nodorum
         * magnitudo(StereometriaMatrix));
+    pannus_statua_innixum_ponere(p->vestis, p->matrices, &l->locatio);
     pannus_statua_celare(p->vestis, p->matrices);
     l->matrices = p->matrices;
     redde VERUM;

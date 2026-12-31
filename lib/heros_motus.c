@@ -80,6 +80,7 @@ nomen structura {
                   f32 scalae[CLAVES][HEROIS_ARTICULI];
                   i32 clavium;
                   f32 latus_vestis;
+                  b32 tunica_clausa;    /* fungi: a tergo sine fissura */
 } Officina;
 
 hic_manens constans f32 QUIES[PARTES][IV] = {
@@ -1389,7 +1390,7 @@ _pendulum_agere (
                      Sedes s = _ex_parente(o->sedes[k], p->articulus);
         StereometriaVector d;
 
-        si (lacinia)
+        si (lacinia && !o->tunica_clausa)
         {
             /* femur elatum pannum secum tollit */
             constans Sedes* femur = &o->sedes[k][
@@ -1404,6 +1405,12 @@ _pendulum_agere (
         o->sedes[k][p->articulus] = s;
         metae[k] = stereometria_addere(s.locus, stereometria_scalare(
             stereometria_normalizare(d), longitudo));
+    }
+    si (lacinia && o->tunica_clausa)
+    {
+        /* laciniae rigidae seorsum motae suturam tergi aperirent;
+         * pannus (heros_pannus.h) eas nihilominus movet */
+        redde;
     }
     locus = metae[ZEPHYRUM];
     per (r = ZEPHYRUM; r < circuitus; r++)
@@ -1702,7 +1709,9 @@ heros_motus_vestiti_addere (
     bene  = o != NIHIL;
     si (bene)
     {
-        o->latus_vestis = latus_vestis;
+        o->latus_vestis   = latus_vestis;
+        o->tunica_clausa  = heros_nodus_pingitur(statua,
+            (i32)HEROIS_PERA);
     }
     per (k = ZEPHYRUM; bene && k < CYCLORUM; k++)
     {

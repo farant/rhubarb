@@ -719,6 +719,8 @@ _sectio_pannus (
            StatuaLocata  velum;
      StereometriaMatrix* matrices;
      StereometriaMatrix* prius;
+          StatuaMateria* materiae;
+                 Statua  tincta;
          memoriae_index  moles;
                     i32  basis;
                     i32  k;
@@ -751,7 +753,30 @@ _sectio_pannus (
             ZEPHYRUM);
     }
     CREDO_VERUM(statua_pictrix_parata(s.sp, velum.statua));
+    CREDO_GRADUS("figura tincta: vestis eadem, colores tinctae");
+    {
+        constans Statua* vestis = velum.statua;
+
+        tincta    = *procyon;
+        materiae  = (StatuaMateria*)_locus(c, (memoriae_index)
+            procyon->materiarum * magnitudo(StatuaMateria));
+        memcpy(materiae, procyon->materiae, (memoriae_index)
+            procyon->materiarum * magnitudo(StatuaMateria));
+        tincta.materiae  = materiae;
+        l.statua         = &tincta;
+        l.matrices       = matrices;
+        CREDO_VERUM(pannus_lusoris_vestire(p, s.sp, NIHIL, LX, &l,
+            &velum));
+        CREDO_VERUM(velum.statua == vestis);
+        CREDO_VERUM(velum.statua->materiae == materiae);
+        l.statua    = procyon;
+        l.matrices  = matrices;
+        CREDO_VERUM(pannus_lusoris_vestire(p, s.sp, NIHIL, LXXVI, &l,
+            &velum));
+        CREDO_VERUM(velum.statua->materiae == procyon->materiae);
+    }
     CREDO_GRADUS("figura mutata sine laciniis: rigida, l intacta");
+    fungus->nodi[HEROIS_LACINIA_SINISTRA].rete = -1;
     statua_positura(fungus, -I, 0.0f, matrices);
     l.statua    = fungus;
     l.matrices  = matrices;

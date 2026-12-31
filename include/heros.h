@@ -108,6 +108,12 @@ StereometriaVector
 heros_articuli_locus (
     i32 articulus);
 
+/* superficiem habet? (nodus sine ea rete vacuum habere potest) */
+b32
+heros_nodus_pingitur (
+    constans Statua* statua,
+                i32  nodus);
+
 /* @partes: HEROS_PARS_*; matrices earum in punctum contrahuntur */
 vacuum
 heros_partes_celare (

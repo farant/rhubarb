@@ -8,6 +8,7 @@
 #define ORA        0.004f     /* pars altitudinis: sectio ima et summa
                                * paulum intra oram */
 #define MINIMUM    0.000001f
+#define SECTIO_MINIMA  0.5f    /* pars sectionis latissimae */
 
 /* vertex in cella retis: reliquum in axibus cellae */
 nomen structura {
@@ -27,6 +28,11 @@ structura PannusStatua {
     StereometriaMatrix  inversa_sedis;    /* matrix quietis inversa */
     StereometriaMatrix  membra[PANNUS_MEMBRA_MAXIMA];
     StereometriaMatrix  inversae[PANNUS_MEMBRA_MAXIMA];
+    StereometriaMatrix  inversa_innixi;
+                   i32* sub_innixo;       /* puncta retis */
+                   f32* altitudines;      /* eorum in quiete, supra
+                                           * faciem innixi; >= 0 */
+                   i32  sub_innixo_numerus;
     StereometriaVector  centrum;          /* in quiete */
                    f32  radius;
 };
@@ -188,6 +194,7 @@ _plagam_secare (
                          Plaga* g,
             StereometriaVector* puncta)
 {
+    f32 latissima = 0.0f;
     i32 o;
     i32 k;
 
@@ -244,6 +251,18 @@ _plagam_secare (
             }
         }
         si (vacuae)
+        {
+            redde FALSUM;
+        }
+        latissima = s->angulus_maximus - s->angulus_minimus > latissima
+            ? s->angulus_maximus - s->angulus_minimus : latissima;
+    }
+    /* sectio multo angustior ceteris non pannum sed rem prominentem
+     * (filum, lorum) secat: vertices procul a reti ligarentur */
+    per (o = ZEPHYRUM; o < f->ordines; o++)
+    {
+        si (g->sectiones[o].angulus_maximus - g->sectiones[
+            o].angulus_minimus < latissima * SECTIO_MINIMA)
         {
             redde FALSUM;
         }
@@ -633,6 +652,61 @@ _formam_probare (
             redde FALSUM;
         }
     }
+    redde f->innixum.limes <= 0.0f || f->innixum.nodus < s->nodorum;
+}
+
+/* quantum @q (spatium quietis) ultra faciem innixi foras exstet */
+interior f32
+_supra_innixum (
+    constans PannusStatuaInnixum* i,
+              StereometriaVector  q)
+{
+    redde stereometria_productum(stereometria_subtrahere(q, i->medium),
+        i->foras);
+}
+
+/* puncta retis quae in quiete sub innixo iacent */
+interior b32
+_innixum_parare (
+                       Piscina* piscina,
+                  PannusStatua* p,
+      constans StereometriaVector* puncta,
+                              i32  numerus,
+      constans StereometriaMatrix* quies)
+{
+    constans PannusStatuaInnixum* i = &p->forma.innixum;
+    i32 k;
+
+    si (i->limes <= 0.0f)
+    {
+        redde VERUM;
+    }
+    p->inversa_innixi  = _inversa(quies[i->nodus]);
+    p->sub_innixo      = (i32*)_allocare(piscina,
+        (memoriae_index)numerus * magnitudo(i32));
+    p->altitudines     = (f32*)_allocare(piscina,
+        (memoriae_index)numerus * magnitudo(f32));
+    si (!p->sub_innixo || !p->altitudines)
+    {
+        redde FALSUM;
+    }
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        StereometriaVector d = stereometria_subtrahere(puncta[k],
+            i->medium);
+                       f32 h     = stereometria_productum(d, i->foras);
+                       f32 lata  = d.x * i->foras.z - d.z * i->foras.x;
+
+        /* latus adversum corporis longe intus est */
+        si (   d.y > i->dimidia_alta || d.y < -i->dimidia_alta
+            || lata > i->dimidia_lata || lata < -i->dimidia_lata
+            || h < -i->dimidia_lata)
+        {
+            perge;
+        }
+        p->altitudines[p->sub_innixo_numerus]   = h > 0.0f ? h : 0.0f;
+        p->sub_innixo[p->sub_innixo_numerus++]  = k;
+    }
     redde VERUM;
 }
 
@@ -707,7 +781,8 @@ pannus_statua_creare (
     p->pannus    = pannus_creare(piscina, &f);
     p->ligaturae = (Ligatura*)_allocare(piscina,
         (memoriae_index)p->statua->verticum * magnitudo(Ligatura));
-    si (!p->pannus || !p->ligaturae)
+    si (!p->pannus || !p->ligaturae || !_innixum_parare(piscina, p,
+        puncta, plaga * forma->nodorum, quies))
     {
         redde NIHIL;
     }
@@ -789,6 +864,63 @@ pannus_statua_quiescere (
     si (p)
     {
         pannus_quiescere(p->pannus);
+    }
+}
+
+vacuum
+pannus_statua_innixum_ponere (
+            constans PannusStatua* p,
+               StereometriaMatrix* matrices,
+      constans StereometriaMatrix* locatio)
+{
+    constans PannusStatuaInnixum* i;
+    constans StereometriaVector*  puncta;
+             StereometriaMatrix   m;
+             StereometriaMatrix   inversa;
+             StereometriaVector   d;
+                            f32   summa = 0.0f;
+                            i32   k;
+
+    si (!p || !matrices || !locatio || !p->sub_innixo_numerus)
+    {
+        redde;
+    }
+    i       = &p->forma.innixum;
+    puncta  = pannus_puncta(p->pannus);
+    m = stereometria_multiplicare(matrices[i->nodus],
+        p->inversa_innixi);
+    /* puncta ab origine panni: translatio magna antea demitur */
+    inversa = stereometria_multiplicare(*locatio, m);
+    d       = pannus_origo(p->pannus);
+    inversa.e[XII]   -= d.x;
+    inversa.e[XIII]  -= d.y;
+    inversa.e[XIV]   -= d.z;
+    inversa          = _inversa(inversa);
+    per (k = ZEPHYRUM; k < p->sub_innixo_numerus; k++)
+    {
+        f32 h = _supra_innixum(i, stereometria_punctum_transformare(
+            inversa, puncta[p->sub_innixo[k]], NIHIL))
+            - p->altitudines[k];
+
+        summa = h > summa ? h : summa;
+    }
+    summa  = summa > i->limes ? i->limes : summa;
+    d      = stereometria_scalare(i->foras, summa);
+    per (k = ZEPHYRUM; k < III; k++)
+    {
+        matrices[i->nodus].e[XII + k] += m.e[k] * d.x + m.e[IV + k]
+            * d.y + m.e[VIII + k] * d.z;
+    }
+}
+
+vacuum
+pannus_statua_tingere (
+       PannusStatua* p,
+    constans Statua* tincta)
+{
+    si (p && tincta && tincta->materiarum == p->statua->materiarum)
+    {
+        p->statua->materiae = tincta->materiae;
     }
 }
 

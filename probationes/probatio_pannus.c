@@ -300,23 +300,23 @@ _a_rigida (
     redde maxima;
 }
 
+/* figura nuda faber fecit,  manui additur */
 interior vacuum
-_sectio_procyon (
-    CredoContextus* ctx)
+_figuram_probare (
+    Statua* s,
+       f32  latus)
 {
     hic_manens constans character* constans CYCLI[] = { "idle", "walk",
         "run", "jump_takeoff", "fall", "attack_1" };
      StereometriaMatrix  matrices[HEROIS_ARTICULI];
      StereometriaMatrix  locatio  = stereometria_identitas();
-                 Statua* s        = heros_procyon(piscina_suitae);
            PannusStatua* p;
            StatuaLocata  l;
                     i32  c;
                     i32  k;
 
-    (vacuum)ctx;
     CREDO_NON_NIHIL(s);
-    CREDO_VERUM(heros_motus_vestiti_addere(s, HEROIS_PROCYONIS_VESTIS,
+    CREDO_VERUM(heros_motus_vestiti_addere(s, latus,
         piscina_suitae));
     p = heros_pannus_creare(piscina_suitae, s, NIHIL);
     CREDO_NON_NIHIL(p);
@@ -367,6 +367,66 @@ _sectio_procyon (
 }
 
 interior vacuum
+_sectio_procyon (
+    CredoContextus* ctx)
+{
+    (vacuum)ctx;
+    _figuram_probare(heros_procyon(piscina_suitae),
+        HEROIS_PROCYONIS_VESTIS);
+}
+
+/* quam longe nodus a loco rigido foras (x) motus sit */
+interior f32
+_peram_movere (
+            PannusStatua* p,
+      StereometriaMatrix* matrices,
+      StereometriaMatrix* locatio)
+{
+    f32 x;
+    i32 k;
+
+    pannus_statua_quiescere(p);
+    per (k = ZEPHYRUM; k < 120u; k++)
+    {
+        pannus_statua_gradi(p, matrices, locatio, _v(0.0f, 0.0f, 0.0f),
+            QUADRUM);
+    }
+    x = matrices[HEROIS_PERA].e[XII];
+    pannus_statua_innixum_ponere(p, matrices, locatio);
+    redde matrices[HEROIS_PERA].e[XII] - x;
+}
+
+interior vacuum
+_sectio_fungus (
+    CredoContextus* ctx)
+{
+     StereometriaMatrix  matrices[HEROIS_ARTICULI];
+     StereometriaMatrix  locatio;
+                 Statua* s = heros_fungus(piscina_suitae);
+           PannusStatua* p;
+          HerosMensurae  m;
+
+    (vacuum)ctx;
+    _figuram_probare(s, HEROIS_FUNGI_VESTIS);
+    heros_mensurae(&m);
+    p = heros_pannus_creare(piscina_suitae, s, NIHIL);
+    CREDO_NON_NIHIL(p);
+    CREDO_GRADUS("pera in panno quieto non movetur");
+    locatio = stereometria_translatio(_v(900.0f, 30.0f, -400.0f));
+    statua_positura(s, -1, 0.0f, matrices);
+    CREDO_VERUM(_infra(_peram_movere(p, matrices, &locatio), 0.002f));
+    CREDO_GRADUS("femur elatum pannum, pannus peram foras pellit");
+    statua_positura(s, -1, 0.0f, matrices);
+    matrices[HEROIS_CRUS_SINISTRUM].e[XII] += 0.25f * m.scala;
+    CREDO_VERUM(_infra(0.01f, _peram_movere(p, matrices, &locatio)));
+    CREDO_GRADUS("figura sine pera nihil movet");
+    p = heros_pannus_creare(piscina_suitae,
+        heros_procyon(piscina_suitae), NIHIL);
+    CREDO_NON_NIHIL(p);
+    CREDO_VERUM(_peram_movere(p, matrices, &locatio) == 0.0f);
+}
+
+interior vacuum
 _sectio_prava (
     CredoContextus* ctx)
 {
@@ -381,9 +441,6 @@ _sectio_prava (
     CREDO_GRADUS("tunica vulpis idem patitur");
     CREDO_NON_NIHIL(heros_pannus_creare(piscina_suitae,
         heros_vulpes(piscina_suitae), NIHIL));
-    CREDO_GRADUS("fungus: laciniae vacuae, tunica rigida manet");
-    CREDO_NIHIL(heros_pannus_creare(piscina_suitae,
-        heros_fungus(piscina_suitae), NIHIL));
     CREDO_GRADUS("figura sine laciniis");
     CREDO_NIHIL(heros_pannus_creare(piscina_suitae,
         heros_vulpes(piscina_suitae), tituli));
@@ -394,6 +451,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "membrum", _sectio_membrum, NIHIL, NIHIL, NIHIL, NIHIL },
     { "saltus", _sectio_saltus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "procyon", _sectio_procyon, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "fungus", _sectio_fungus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "prava", _sectio_prava, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

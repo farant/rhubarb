@@ -11,6 +11,7 @@
  *
  * USUS, quoque quadro, posituram totam secutus:
  *   pannus_statua_gradi(p, figura.matrices, &figura.locatio, ventus, dt);
+ *   pannus_statua_innixum_ponere(p, matrices, &figura.locatio);
  *   pannus_statua_celare(p, matrices);      partes rigidae evanescunt
  *   pannus_statua_locare(p, &locata);       in indicem scaenae
  *   statua_pictrix_renovare(sp, locata.statua);
@@ -35,6 +36,18 @@ nomen structura {
     PannusMembrum forma;
 } PannusStatuaMembrum;
 
+/* res rigida (pera) quae in panno iacet: pannus tumens eam foras
+ * pellit, ne per eam exstet. Rectangulum: facies quae pannum tangit */
+nomen structura {
+                   i32 nodus;
+    StereometriaVector medium;
+    StereometriaVector foras;       /* longitudo I */
+                   f32 dimidia_alta;     /* secundum y */
+                   f32 dimidia_lata;     /* secundum horizontem */
+                   f32 limes;       /* pellitur non ultra; 0: nihil
+                                     * innititur */
+} PannusStatuaInnixum;
+
 nomen structura {
                           i32  nodi[PANNUS_NODI_MAXIMI];
                           i32  nodorum;
@@ -45,12 +58,15 @@ nomen structura {
                           f32  sutura;     /* vide PannusForma */
     constans PannusStatuaMembrum* membra;
                           i32  membrorum;
+          PannusStatuaInnixum  innixum;
                   PannusMores  mores;
 } PannusStatuaForma;
 
 nomen structura PannusStatua PannusStatua;
 
-/* NIHIL: nodi sine superficie, forma prava, memoria deficit */
+/* NIHIL: nodi sine superficie, forma prava, memoria deficit. Ordo
+ * summus et imus totam latitudinem habeant: res addita (filum, lorum)
+ * supra pannum aut infra eum ne exstet */
 PannusStatua*
 pannus_statua_creare (
                        Piscina* piscina,
@@ -69,6 +85,21 @@ pannus_statua_gradi (
 vacuum
 pannus_statua_quiescere (
     PannusStatua* p);
+
+/* rem innixam in @matrices movet; post pannus_statua_gradi, cum
+ * @locatio eadem. Sine re innixa nihil */
+vacuum
+pannus_statua_innixum_ponere (
+            constans PannusStatua* p,
+               StereometriaMatrix* matrices,
+      constans StereometriaMatrix* locatio);
+
+/* colores sumit ex @tincta: figura eadem cum materiis aliis (percussa,
+ * spectrum). Vivat dum vestis pingitur */
+vacuum
+pannus_statua_tingere (
+       PannusStatua* p,
+    constans Statua* tincta);
 
 /* partes rigidae in punctum contrahuntur; post pannus_statua_gradi */
 vacuum

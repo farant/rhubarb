@@ -19,7 +19,15 @@ nomen structura {
     f32 latus;
 } Moles;
 
-hic_manens constans Moles MOLES[] = {
+/* quae figura vestem ferat */
+nomen structura {
+    constans Moles* moles;
+               i32  molium;
+               f32  vagatio;    /* pars ordinariae: vestis brevis minus
+                                 * vagatur */
+} Habitus;
+
+hic_manens constans Moles MOLES_PROCYONIS[] = {
     { HEROIS_CORPUS, FALSUM, 0.0f, { 1.62f, 0.0f, 0.35f },
         { 1.28f, 0.0f, 0.36f }, 1.28f },
     { HEROIS_CRUS_SINISTRUM, VERUM, 0.285f, { 1.28f, 0.0f, 0.345f },
@@ -32,7 +40,44 @@ hic_manens constans Moles MOLES[] = {
         { 0.37f, -1.04f, 0.225f }, 1.0f }
 };
 
-#define MOLIUM  (magnitudo(MOLES) / magnitudo(MOLES[ZEPHYRUM]))
+/* lana sub tunica, deinde bracae latae */
+hic_manens constans Moles MOLES_FUNGI[] = {
+    { HEROIS_CORPUS, FALSUM, 0.0f, { 1.80f, 0.03f, 0.490f },
+        { 1.28f, 0.02f, 0.515f }, 1.15f },
+    { HEROIS_CRUS_SINISTRUM, VERUM, 0.262f, { 1.22f, 0.0f, 0.360f },
+        { 0.86f, 0.0f, 0.385f }, 0.72f },
+    { HEROIS_TIBIA_SINISTRA, VERUM, 0.235f, { 0.76f, 0.0f, 0.110f },
+        { 0.36f, 0.0f, 0.095f }, 1.0f }
+};
+
+#define NUMERUS(tabula)  \
+    ((i32)(magnitudo(tabula) / magnitudo((tabula)[ZEPHYRUM])))
+
+hic_manens constans Habitus PROCYON = {
+    MOLES_PROCYONIS, NUMERUS(MOLES_PROCYONIS), 1.0f
+};
+hic_manens constans Habitus FUNGUS = {
+    MOLES_FUNGI, NUMERUS(MOLES_FUNGI), 0.60f
+};
+
+/* pera fungi: facies interior (heros_fungus.c) */
+interior PannusStatuaInnixum
+_pera (
+    i32 nodus,
+    f32 s)
+{
+    PannusStatuaInnixum i;
+
+    i.nodus         = nodus;
+    i.medium        = stereometria_vector(0.767f * s, 1.215f * s, 0.02f
+        * s);
+    i.foras         = stereometria_normalizare(stereometria_vector(1.0f,
+        0.13f, 0.0f));
+    i.dimidia_alta  = 0.20f * s;
+    i.dimidia_lata  = 0.32f * s;
+    i.limes         = 0.25f * s;
+    redde i;
+}
 
 /* index nodi; nodorum si abest */
 interior i32
@@ -67,7 +112,9 @@ heros_pannus_creare (
 {
     PannusStatuaMembrum membra[PANNUS_MEMBRA_MAXIMA];
       PannusStatuaForma f;
+       constans Habitus* h;
           HerosMensurae m;
+                    i32 pera;
                     f32 s;
                     i32 k;
                     i32 j;
@@ -80,9 +127,16 @@ heros_pannus_creare (
     heros_mensurae(&m);
     s = m.scala;
     memset(&f, ZEPHYRUM, magnitudo(f));
-    per (k = ZEPHYRUM; k < (i32)MOLIUM; k++)
+    /* solus fungus peram habet; ceteris nodus vacuus est */
+    pera = _nodus(statua, tituli, (i32)HEROIS_PERA);
+    h    = heros_nodus_pingitur(statua, pera) ? &FUNGUS : &PROCYON;
+    si (h == &FUNGUS)
     {
-        constans Moles* o = &MOLES[k];
+        f.innixum = _pera(pera, s);
+    }
+    per (k = ZEPHYRUM; k < h->molium; k++)
+    {
+        constans Moles* o = &h->moles[k];
 
         per (j = ZEPHYRUM; j < (o->par ? II : I)
             && n < PANNUS_MEMBRA_MAXIMA; j++)
@@ -114,6 +168,8 @@ heros_pannus_creare (
     f.membra     = membra;
     f.membrorum  = n;
     f.mores      = pannus_mores_ordinarii();
+    f.mores.vagatio   *= h->vagatio;
+    f.mores.recessus  *= h->vagatio;
     /* nodus qui abest ibi agnoscitur */
     redde pannus_statua_creare(piscina, statua, &f);
 }
