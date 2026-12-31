@@ -218,8 +218,8 @@ _obstat (
 
     per (k = ZEPHYRUM; k < o->aedificiorum; k++)
     {
-        constans OppidumAedificium* a = &o->aedificia[k];
-                               b32  intus = VERUM;
+        constans OppidumAedificium* a      = &o->aedificia[k];
+                               b32  intus  = VERUM;
 
         si (   x < a->x[ZEPHYRUM] - U * XXX || x > a->x[ZEPHYRUM] + U
                 * XXX
@@ -276,8 +276,8 @@ _obstat (
     per (k = ZEPHYRUM; t->murus && k < t->murus->camporum; k++)
     {
         constans OppidumCampus* c = &t->murus->campi[k];
-        constans OppidumPila*   a = &t->murus->pilae[c->a];
-        constans OppidumPila*   b = &t->murus->pilae[c->b];
+          constans OppidumPila* a = &t->murus->pilae[c->a];
+          constans OppidumPila* b = &t->murus->pilae[c->b];
 
         si (_a_segmento(x, z, a->x, a->z, b->x, b->z)
             < oppidum_substructionis_foras(c->summum, y,
