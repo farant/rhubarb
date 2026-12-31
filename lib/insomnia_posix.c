@@ -6,9 +6,16 @@
 b32
 insomnia_ponere (
     constans character* causa,
-                   i32  gradus)
+                   b32  teneatur)
 {
     (vacuum)causa;
-    (vacuum)gradus;
+    (vacuum)teneatur;
+    redde FALSUM;
+}
+
+b32
+insomnia_tenetur (
+    vacuum)
+{
     redde FALSUM;
 }

@@ -187,39 +187,28 @@ _sectio_vigilia (
     ProscaeniumOptiones o;
    FenestraConfiguratio f;
 
-    CREDO_GRADUS("occulta semper vigilat, etiam in quiete");
-    CREDO_AEQUALIS_I32(proscaenii_vigilia(VERUM, VERUM, FALSUM,
-        ZEPHYRUM), INSOMNIA_LUDUS);
-    CREDO_AEQUALIS_I32(proscaenii_vigilia(VERUM, FALSUM, FALSUM,
-        PROSCAENII_TERGUM * II), INSOMNIA_LUDUS);
-    CREDO_GRADUS("visa: dum luditur schirmus accensus");
-    CREDO_AEQUALIS_I32(proscaenii_vigilia(FALSUM, VERUM, VERUM,
-        ZEPHYRUM), INSOMNIA_SPECTACULUM);
-    CREDO_AEQUALIS_I32(proscaenii_vigilia(FALSUM, VERUM, VERUM,
-        PROSCAENII_TERGUM - I), INSOMNIA_SPECTACULUM);
-    CREDO_GRADUS("in quiete, minuta, diu a tergo: dormire licet");
-    CREDO_AEQUALIS_I32(proscaenii_vigilia(FALSUM, FALSUM, VERUM,
-        ZEPHYRUM), INSOMNIA_NULLA);
-    CREDO_AEQUALIS_I32(proscaenii_vigilia(FALSUM, VERUM, FALSUM,
-        ZEPHYRUM), INSOMNIA_NULLA);
-    CREDO_AEQUALIS_I32(proscaenii_vigilia(FALSUM, VERUM, VERUM,
-        PROSCAENII_TERGUM), INSOMNIA_NULLA);
+    CREDO_GRADUS("occulta sola: visa schirmum non tenet");
+    memset(&p, ZEPHYRUM, magnitudo(p));
+    CREDO_FALSUM(proscaenium_vigilandum(&p));
+    p.occulta = VERUM;
+    CREDO_VERUM(proscaenium_vigilandum(&p));
 
-    CREDO_GRADUS("sine fenestra nihil");
+    CREDO_GRADUS("fenestra occulta: tenetur, clausa solvitur");
+    CREDO_FALSUM(insomnia_ponere(NIHIL, FALSUM));
     _configurare(&f, &o);
     memset(&p, ZEPHYRUM, magnitudo(p));
-    CREDO_AEQUALIS_I32(proscaenium_vigilare(&p, "Probatio", VERUM, I),
-        INSOMNIA_NULLA);
     si (!proscaenium_fenestram_aperire(&p, c->piscina, &f))
     {
         redde;
     }
-    CREDO_GRADUS("fenestra occulta: tenetur, clausa solvitur");
-    CREDO_AEQUALIS_I32(proscaenium_vigilare(&p, "Probatio", FALSUM,
-        CM), INSOMNIA_LUDUS);
+    CREDO_VERUM(p.occulta);
+#ifdef __APPLE__
+    CREDO_VERUM(insomnia_tenetur());
+#else
+    CREDO_FALSUM(insomnia_tenetur());
+#endif
     (vacuum)proscaenium_claudere(&p);
-    CREDO_AEQUALIS_I32(proscaenium_vigilare(&p, "Probatio", VERUM, M),
-        INSOMNIA_NULLA);
+    CREDO_FALSUM(insomnia_tenetur());
 }
 
 hic_manens constans CredoSectio SECTIONES[] = {

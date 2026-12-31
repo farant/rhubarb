@@ -60,3 +60,16 @@ their loop, save, close everything, and only then call
   the process twice (system and display sleep), and nothing one second after
   `kill -9`. The hidden-run level is not listed there: it stops App Nap, not
   sleep. The proof for it is the MacBook's frame count.
+
+## 2026-12-31 - only hidden runs hold it (while joining)
+
+- The first version also held it for a visible window in play, with the display
+  kept on. Its known limit (a game left alone without a pause keeps the display
+  on for good) is not acceptable on a laptop, so a visible window now holds
+  nothing: display, sleep and battery stay with the system, as before.
+- The per-frame call `proscaenium_vigilare` is gone. The hidden window holds it
+  from `proscaenium_fenestram_aperire` to `proscaenium_claudere`, so every game
+  has it without a call of its own.
+- Not tried: whether macOS lets the display go dark while somebody plays with a
+  gamepad only. If it does, that needs its own rule (recent input, not "in
+  play").

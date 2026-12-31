@@ -9982,8 +9982,6 @@ _vivere (
         {
             perge;
         }
-        (vacuum)proscaenium_vigilare(&cursus->pro, "Ambulator",
-            !cursus->in_electione, fenestra_tempus_ms());
         commentarius_quadrum(cursus->commentarius);
         commentarius_onus_curare(&cursus->onus, cursus->commentarius,
             cursus->terra.opifices);

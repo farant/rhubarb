@@ -54,7 +54,6 @@ nomen structura {
                b32  occulta;     /* fenestra occulta: nemo adest */
                i32  amissio;     /* PictrixAmissio, etiam postquam
                                   * pictrix soluta est */
-               s64 fronte;      /* quando ultimum in fronte, ms */
 } Proscaenium;
 
 /* quid de progressu ludi homini dicendum sit */
@@ -110,30 +109,17 @@ proscaenium_notitiam_haurire (
          Proscaenium* p,
     ModeramenNotitia* notitia);
 
-/* VIGILIA (insomnia.h), per quadrum quodque. Cursus occultus ab
- * apertura ad finem vigilat, ut mensura vera sit. Fenestra visa: dum
- * luditur nec in quiete est, schirmo accenso; minuta statim, a tergo
- * post PROSCAENII_TERGUM dimittitur. @nunc: fenestra_tempus_ms().
- * Redde: gradum (INSOMNIA_*) */
-#define PROSCAENII_TERGUM            60000
-
-/* AD COMPARATIONEM, ex ambitu: I - systema ludum sopire potest */
+/* AD COMPARATIONEM, ex ambitu: I - systema cursum occultum sopire
+ * potest */
 #define PROSCAENIUM_AMBITUS_SOPOR    "PROSCAENIUM_SOPOR"
 
-i32
-proscaenium_vigilare (
-           Proscaenium* p,
-    constans character* ludus,
-                   b32  luditur,
-                   s64  nunc);
-
-/* regula sola; @tergum: ms ex quo in fronte non est */
-i32
-proscaenii_vigilia (
-    b32 occulta,
-    b32 luditur,
-    b32 visibilis,
-    s64 tergum);
+/* VIGILIA (insomnia.h): systema rogandum est ne ludum tardet. Cursus
+ * occultus solus, ut mensura vera sit; ab apertura fenestrae tenetur,
+ * proscaenium_claudere solvit. Fenestra visa numquam: schirmus et
+ * accumulator systematis sunt */
+b32
+proscaenium_vigilandum (
+    constans Proscaenium* p);
 
 /* fontem solum claudere; notitiae ultimae (omnia soluta) adhuc
  * hauriri possunt */
