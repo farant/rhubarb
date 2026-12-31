@@ -3847,7 +3847,7 @@ _personas_parare (
     per (k = ZEPHYRUM; heros_plagulae_titulus(k); k++)
     {
         mundus_latus_personam_propriam_addere(&cursus->ambulator.latus,
-            heros_plagulae_titulus(k));
+            heros_plagulae_titulus(k), heros_plagulae_vetus(k));
     }
 }
 
@@ -10007,10 +10007,11 @@ interior vacuum
 _res_nuntiare (
     Cursus* cursus)
 {
-    /* personae domus: index bibliotheca_rerum.stml */
+    /* personae domus: index bibliotheca_rerum.stml. Vulpes, procyon,
+     * fungus ex codice fiunt (heros_plagula.h) */
     hic_manens constans character* constans PERSONAE[] = {
-        "mushroom", "child-aviator", "dragon-giraffe", "fox-tinkerer",
-        "rabbit-seamstress", "raccoon-wizard", "sheep", "stone-golem"
+        "child-aviator", "dragon-giraffe", "rabbit-seamstress", "sheep",
+        "stone-golem"
     };
     constans SonusLociStratum* strata;
                           Xar* inscriptae;

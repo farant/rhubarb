@@ -225,6 +225,8 @@ nomen structura {
                   vacuum* fontis_personae_ctx;
     /* personae quas fons sine volumine dat */
       constans character* propriae[MUNDUS_LATUS_PROPRIAE];
+    /* titulus voluminis cui propria successit; NIHIL: nulli */
+      constans character* priores[MUNDUS_LATUS_PROPRIAE];
                      i32  propriarum;
     /* persona ducta: corpus, iussa, oculus (kinetica);
      * lusor.oculus_liber ex statu 'visus' ante usum scribitur */
@@ -546,11 +548,15 @@ mundus_latus_fontem_personae_ponere (
                      vacuum* ctx);
 
 /* Persona cuius octetos FONS dat etsi volumen eam non habet. Titulus
- * diutius quam montatio vivat; ultra MUNDUS_LATUS_PROPRIAE nihil */
+ * diutius quam montatio vivat; ultra MUNDUS_LATUS_PROPRIAE nihil.
+ * @prior: persona voluminis cui haec succedit (NIHIL: nulli): in indice
+ * locum eius tenet, et status qui priorem nominat hanc dat. Volumen
+ * ipsum non mutatur */
 vacuum
 mundus_latus_personam_propriam_addere (
     MundusLatusMontatio* m,
-     constans character* titulus);
+     constans character* titulus,
+     constans character* prior);
 
 vacuum
 mundus_latus_pictorem_superiorem_ponere (

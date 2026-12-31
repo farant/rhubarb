@@ -336,8 +336,7 @@ _usus (vacuum)
         "              [-pannus 0|1: stiff or loose jackets; loose unless"
         " -fixus]\n"
         "       harena -rogare WORDS\n"
-        "characters: fox rabbit golem raccoon giraffe mushroom vulpes procyon"
-        " fungus aviator\n");
+        "characters: fox rabbit golem raccoon giraffe mushroom aviator\n");
     redde II;
 }
 

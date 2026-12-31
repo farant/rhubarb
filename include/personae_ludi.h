@@ -8,7 +8,7 @@
 
 #include "latina.h"
 
-#define PERSONAE_LUDI  X
+#define PERSONAE_LUDI  VII
 
 nomen structura {
     constans character* titulus;       /* -persona fox */
@@ -23,7 +23,9 @@ constans PersonaLudi*
 persona_ludi (
     i32 index);
 
-/* index personae; PERSONAE_LUDI si titulus ignotus */
+/* index personae; PERSONAE_LUDI si titulus ignotus. Tituli "vulpes",
+ * "procyon", "fungus" figuras domi factas nominabant dum iuxta emptas
+ * probabantur: in servatis et actis manent, easdem figuras dant */
 i32
 personam_ludi_invenire (
     constans character* titulus);

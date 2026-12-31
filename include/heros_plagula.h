@@ -23,6 +23,12 @@ constans character*
 heros_plagulae_titulus (
     i32 index);
 
+/* titulus figurae emptae cui figura domi facta successit; NIHIL ultra
+ * ultimam. Plagula emptae in bibliotheca manet */
+constans character*
+heros_plagulae_vetus (
+    i32 index);
+
 /* Octeti figurae cuius via "statuae/<titulus>.glb" est. Vacua: figura
  * domi facta non est (aut memoria deest) */
 chorda

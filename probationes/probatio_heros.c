@@ -240,6 +240,18 @@ _sectio_plagula (
     CREDO_GRADUS("exemplar emptum ex disco legitur");
     CREDO_AEQUALIS_I32(heros_plagula("statuae/fox-tinkerer.glb",
         piscina_suitae).mensura, ZEPHYRUM);
+    CREDO_AEQUALIS_I32((i32)strcmp(heros_plagulae_vetus(ZEPHYRUM),
+        "fox-tinkerer"), ZEPHYRUM);
+    CREDO_NIHIL(heros_plagulae_vetus(III));
+    CREDO_GRADUS("tituli servati utrique figuram nostram dant");
+    CREDO_AEQUALIS_I32(personam_ludi_invenire("vulpes"),
+        personam_ludi_invenire("fox"));
+    CREDO_AEQUALIS_I32(personam_ludi_invenire("procyon"),
+        personam_ludi_invenire("raccoon"));
+    CREDO_AEQUALIS_I32(personam_ludi_invenire("fungus"),
+        personam_ludi_invenire("mushroom"));
+    CREDO_AEQUALIS_I32((i32)strcmp(persona_ludi(personam_ludi_invenire(
+        "mushroom"))->statua, "mushroom-remade"), ZEPHYRUM);
 }
 
 interior vacuum
