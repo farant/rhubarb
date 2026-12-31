@@ -7,6 +7,7 @@
 #include "castella_situs.h"
 #include "castra.h"
 #include "fixus.h"
+#include "oppidum_situs.h"
 #include "orbis_insulae_loca.h"
 #include <math.h>
 #include <stdlib.h>
@@ -52,6 +53,11 @@ ambulator_sedes_mores_ordinarii (
         { TERRENUM_SEDES_CASTRA, 275.0f, 1851.0f },
         { TERRENUM_SEDES_ANTRUM, 42.0f, 1574.0f }
     };
+    /* oppidum primum: in ora rupis tofi supra flumen maximum, ad
+     * occidentem descendens */
+    hic_manens constans AmbulatorSedesOppidum OPPIDA[] = {
+        { 292, 1436, XII }
+    };
     constans AmbulatorMundusDatum* novus
         = ambulator_mundus_datum(AMBULATOR_MUNDUS_NOVUS);
     AmbulatorSedesMores m;
@@ -66,6 +72,9 @@ ambulator_sedes_mores_ordinarii (
         m.tenendarum = (i32)(magnitudo(TENENDAE)
             / magnitudo(TENENDAE[ZEPHYRUM]));
         memcpy(m.tenendae, TENENDAE, magnitudo(TENENDAE));
+        m.oppidorum = (i32)(magnitudo(OPPIDA)
+            / magnitudo(OPPIDA[ZEPHYRUM]));
+        memcpy(m.oppida, OPPIDA, magnitudo(OPPIDA));
     }
     redde m;
 }
@@ -98,16 +107,44 @@ _licet (
         + g->semis] != ZEPHYRUM;
 }
 
+/* spatium a terra oppidi, negativum intra eam */
+interior f32
+_spatium_oppidi (
+    constans AmbulatorSedesOppidum* o,
+                               f32  x,
+                               f32  z)
+{
+    s32 v_x = ZEPHYRUM;
+    s32 v_z = 1024;
+    f32 a   = x - (f32)o->x;
+    f32 b   = z - (f32)o->z;
+    f32 deorsum;
+    f32 trans;
+
+    (vacuum)oppidum_situs_directio(o->directio, &v_x, &v_z);
+    deorsum  = (a * (f32)v_x + b * (f32)v_z) / 1024.0f;
+    trans    = (f32)fabs((f64)((a * (f32)v_z - b * (f32)v_x)
+        / 1024.0f)) - (f32)AMBULATOR_SEDES_OPPIDI_SEMILATA;
+    deorsum = deorsum < 0.0f
+        ? -deorsum - (f32)AMBULATOR_SEDES_OPPIDI_SUPRA
+        : deorsum - (f32)AMBULATOR_SEDES_OPPIDI_INFRA;
+    si (deorsum > 0.0f && trans > 0.0f)
+    {
+        redde (f32)sqrt((f64)(deorsum * deorsum + trans * trans));
+    }
+    redde deorsum > trans ? deorsum : trans;
+}
+
 interior f32
 _servatum (
     constans vacuum* datum,
                 f32  x,
                 f32  z)
 {
-    constans OrbisTerrenum* o =
-        ((constans AmbulatorSedes*)datum)->orbis;
-                       f32 optimum = PROCUL;
-                       s32 k;
+    constans AmbulatorSedes* s        = (constans AmbulatorSedes*)datum;
+     constans OrbisTerrenum* o        = s->orbis;
+                        f32  optimum  = PROCUL;
+                        s32  k;
 
     per (k = ZEPHYRUM; k < o->locorum; k++)
     {
@@ -130,6 +167,12 @@ _servatum (
         {
             d = secus > trans ? secus : trans;
         }
+        optimum = d < optimum ? d : optimum;
+    }
+    per (k = ZEPHYRUM; k < (s32)s->oppidorum; k++)
+    {
+        f32 d = _spatium_oppidi(&s->oppida[k], x, z);
+
         optimum = d < optimum ? d : optimum;
     }
     redde optimum;
@@ -463,6 +506,9 @@ ambulator_sedes_parare (
     m = *mores;
     memset(sedes, ZEPHYRUM, magnitudo(*sedes));
     sedes->orbis = orbis;
+    sedes->oppidorum = m.oppidorum < AMBULATOR_SEDES_OPPIDA
+        ? m.oppidorum : AMBULATOR_SEDES_OPPIDA;
+    memcpy(sedes->oppida, m.oppida, magnitudo(sedes->oppida));
     per (g = ZEPHYRUM; g < (i32)TERRENUM_SEDIUM_GENERA; g++)
     {
         AmbulatorSedesGenus* genus = &sedes->genera[g];

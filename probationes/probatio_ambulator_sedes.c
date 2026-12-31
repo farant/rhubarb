@@ -8,6 +8,7 @@
 #include "antrum.h"
 #include "castella_situs.h"
 #include "credo.h"
+#include "oppidum_situs.h"
 #include "piscina.h"
 #include <math.h>
 #include <string.h>
@@ -227,6 +228,93 @@ _sectio_electio (
     piscina_destruere(m->piscina);
 }
 
+/* opera in terra oppidi: castella, castra, antra, formae petrae */
+interior s32
+_opera_intra (
+    constans Mundus* m,
+                s32  semen)
+{
+    s32 intra = ZEPHYRUM;
+    s32 a;
+    s32 b;
+
+    per (b = -XXIV; b < XXIV; b++)
+    {
+        per (a = -XXIV; a < XXIV; a++)
+        {
+            CastellaSitus situs;
+                   Antrum os;
+
+            si (   castella_situs_quaerere(&m->regio, NIHIL, a, b,
+                       &situs)
+                && !terrenum_sedes_vacat(&m->regio, situs.x, situs.z,
+                       29.0f))
+            {
+                intra++;
+            }
+            si (   antrum_cellae((i64)semen, 1.0f, &m->regio, a, b,
+                       &os)
+                && !terrenum_sedes_vacat(&m->regio, os.x, os.z, 0.0f))
+            {
+                intra++;
+            }
+        }
+    }
+    redde intra;
+}
+
+interior vacuum
+_sectio_oppidum (
+    CredoContextus* c)
+{
+                 Mundus* m = (Mundus*)piscina_allocare(c->piscina,
+                     magnitudo(Mundus));
+    AmbulatorSedesMores mores = ambulator_sedes_mores_ordinarii(
+        (s32)SEMEN, (s32)LATUS);
+          CastellaSitus situs;
+                    b32 inventum = FALSUM;
+                    s32 a;
+                    s32 b;
+
+    CREDO_NECESSE(m != NIHIL);
+    CREDO_GRADUS("in insula communi oppidum primum servatur, in alia nullum");
+    CREDO_AEQUALIS_I32(mores.oppidorum, ZEPHYRUM);
+    CREDO_AEQUALIS_I32(ambulator_sedes_mores_ordinarii((s32)I, (s32)DXII)
+        .oppidorum, I);
+
+    CREDO_GRADUS("castellum cedit ubi oppidum stabit");
+    CREDO_NECESSE(_mundum_parare(m, VERUM));
+    CREDO_NECESSE(ambulator_sedes_parare(&m->sedes, m->piscina,
+        m->orbis, &mores, &m->regio));
+    per (b = -X; b < X && !inventum; b++)
+    {
+        per (a = -X; a < X && !inventum; a++)
+        {
+            inventum = castella_situs_quaerere(&m->regio, NIHIL, a, b,
+                &situs);
+        }
+    }
+    CREDO_NECESSE(inventum);
+    CREDO_VERUM(terrenum_sedes_vacat(&m->regio, situs.x, situs.z,
+        0.0f));
+    mores.oppidorum                 = I;
+    mores.oppida[ZEPHYRUM].x        = (s32)situs.x;
+    mores.oppida[ZEPHYRUM].z        = (s32)situs.z;
+    mores.oppida[ZEPHYRUM].directio = IV;
+    CREDO_NECESSE(ambulator_sedes_parare(&m->sedes, m->piscina,
+        m->orbis, &mores, &m->regio));
+    CREDO_AEQUALIS_S32(_opera_intra(m, SEMEN), ZEPHYRUM);
+
+    CREDO_GRADUS("terra ad directionem vertitur: IV est x crescens");
+    CREDO_FALSUM(terrenum_sedes_vacat(&m->regio, situs.x + 140.0f,
+        situs.z, 0.0f));
+    CREDO_FALSUM(terrenum_sedes_vacat(&m->regio, situs.x + 50.0f,
+        situs.z + 170.0f, 0.0f));
+    CREDO_FALSUM(terrenum_sedes_vacat(&m->regio, situs.x + 150.0f,
+        situs.z, 20.0f));
+    piscina_destruere(m->piscina);
+}
+
 interior vacuum
 _sectio_vetus (
     CredoContextus* c)
@@ -256,6 +344,7 @@ _sectio_vetus (
 
 hic_manens constans CredoSectio SECTIONES[] = {
     { "electio", _sectio_electio, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "oppidum", _sectio_oppidum, NIHIL, NIHIL, NIHIL, NIHIL },
     { "vetus", _sectio_vetus, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
