@@ -22,9 +22,9 @@
 
 #define INCOLA_VITAE_VISUS     95.0f    /* ultra: non pingitur */
 #define INCOLA_VITAE_PROPE     28.0f    /* ultra: positura quarto quoque
+                                         * quadro */
 #define INCOLA_VITAE_AD_OCULUM  1.1f    /* propior oculo non pingitur:
                                         * oculus intra corpus esset */
-                                         * quadro */
 
 nomen structura {
     constans IncolaVita* vita;
