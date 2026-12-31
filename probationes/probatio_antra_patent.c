@@ -22,7 +22,8 @@
 #define TESSERA        32.0f
 #define GRADUS_SUMMUS  0.75f   /* altius persona non ascendit */
 #define PORTAE_FINIS   2.0f    /* a limine foras: porta, ultra via */
-#define TENEBRAE       -0.34f  /* planum nigrum portae (antrum_statua.c) */
+/* planum nigrum portae (antrum_statua.c) */
+#define TENEBRAE       -0.34f
 #define VIAE_DIMIDIUM  1.2f
 #define VIAE_FINIS     9.0f
 #define SOLUTAE_FINIS  6.0f    /* moles soluta ulterior circumitur; idem
@@ -326,13 +327,6 @@ _insulam_metiri (
     {
         ambulator_schisti_regioni_dare(&schisti, &regio);
     }
-    si (   ex_saxis && ambulator_graniti_incipere(&graniti, c->piscina,
-            orbis->loca, orbis->locorum, &regio, 100.0f, ZEPHYRUM,
-            NIHIL, NIHIL))
-    {
-        ambulator_graniti_regioni_dare(&graniti,
-            schisti.valet ? &schisti : NIHIL, &regio);
-    }
     imprimere("formae: schisti %u\n",
         (insignatus integer)schisti.locorum);
     loca = castella_loca_creare(c->piscina, &regio);
@@ -365,7 +359,8 @@ _insulam_metiri (
     }
     castella_loca_destruere(loca);
     ambulator_schisti_finire(&schisti);
-    imprimere("formae: apud ora %u, porta clausa %u, via clausa %u, proxima %.1f\n",
+    imprimere("formae: apud ora %u, porta clausa %u, via"
+        " clausa %u, proxima %.1f\n",
         (insignatus integer)census->petrae[SAXUM_FORMA],
         (insignatus integer)census->portae[SAXUM_FORMA],
         (insignatus integer)census->viae[SAXUM_FORMA],
