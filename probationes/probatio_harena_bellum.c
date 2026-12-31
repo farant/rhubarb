@@ -258,6 +258,7 @@ _altum_perficere (
     GigasMores truces   = trux_mores_ordinarii();
            i32 casuum   = ZEPHYRUM;
            i32 simul    = ZEPHYRUM;
+           i32 patuit   = ZEPHYRUM;
            i32 n;
            i32 k;
 
@@ -291,7 +292,7 @@ _altum_perficere (
             lapideorum  += g->adest && g->genus == GIGAS_LAPIDEUS ? I
                 : ZEPHYRUM;
             si (g->adest && !g->ducitur && g->actus == GIGAS_AMBULAT
-                && n % XXX == ZEPHYRUM)
+                && n % VIII == ZEPHYRUM)
             {
                 g->vita -= I;
             }
@@ -301,6 +302,7 @@ _altum_perficere (
         _gradus(r);
         CREDO_VERUM(!r->bellum.patet || r->bellum.victi
             == HARENA_BELLI_VINCENDI);
+        patuit = r->bellum.patet && !patuit ? n : patuit;
         si (r->pugna.exitus == PUGNA_PERDITA)
         {
             CREDO_VERUM(r->pugna.athletae[ZEPHYRUM].actus
@@ -311,9 +313,9 @@ _altum_perficere (
         }
         CREDO_VERUM(pugna_vivae(&r->pugna) < PUGNA_CREATURAE);
     }
-    printf("  altum semen %u lusores %u: gradus %u, casus %u, victi %u,"
-        " missi %u\n", (i32)semen, athletarum, n, casuum,
-        r->bellum.victi, r->bellum.missi);
+    printf("\n  altum semen %u lusores %u: gradus %u, patuit %u, casus"
+        " %u, victi %u, missi %u\n", (i32)semen, athletarum, n, patuit,
+        casuum, r->bellum.victi, r->bellum.missi);
     CREDO_VERUM(harena_bellum_peractum(&r->bellum));
     CREDO_AEQUALIS_I32(r->bellum.missi, HARENA_BELLI_VINCENDI);
     CREDO_AEQUALIS_I32(simul, HARENA_BELLI_DUCES);
