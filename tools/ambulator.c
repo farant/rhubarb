@@ -113,6 +113,9 @@
  *                experimentum: 0 nihil (ordinarie), 1 res fulgent, 2
  *                lucem dant et umbras iaciunt, 3 lux a rebus redit.
  *                Lucernae in vico oppidi ubi ianuae plurimae sunt
+ * -quadri-tempus 1 machina graphica quadrum TOTUM metitur, ab initio
+ *                ad finem (tempora partium tum tacent; in Mac partes
+ *                simul currunt, ergo summa earum falsa est)
  * -foculus 1     cum -lumina-foris: foculus ante initium ardet
  * -tuber S       PICTURA SIMPLEX ("potato"): S est series quadrorum
  *                ("0", "100,200") in quibus vertitur, ut clavis F3.
@@ -531,6 +534,9 @@
 #define HOSTIS_PROPE   9.0f     /* tum bulla ferit, lapis exspectat */
 #define PICTIONES_MAXIMAE    16384
 #define HOROLOGIUM_TABULAE   ZEPHYRUM
+#define HOROLOGIUM_QUADRI    XIV     /* -quadri-tempus */
+#define QUADRI_TEMPORA       4096u
+#define QUADRI_INITIUM       LX      /* quadra prima non numerantur */
 #define PICTOR_PROGRAMMA     ZEPHYRUM
 #define PICTOR_LUCIS         I
 #define PICTOR_PLANUS        II
@@ -634,6 +640,7 @@ nomen structura {
                    s64  fumaria;    /* -fumaria: camini oppidi */
                    s64  lumina_foris;  /* AMBULATOR_LUMINA_* */
                    s64  foculus;
+                   s64  quadri_tempus;  /* -quadri-tempus */
                    /* fila operaria molibus rupium: -1 = quot nuclei
                     * minus unus; 0 = nulla (moles in quadro ipso) */
                    s64 operarii;
@@ -889,6 +896,10 @@ nomen structura {
          AmbulatorFumaria  fumaria;        /* camini oppidi */
           AmbulatorLumina  lumina;         /* -lumina-foris */
                       b32  foculus_ponendus;
+                      b32  quadri_tempus;
+                      f32* quadri_ms;      /* QUADRI_TEMPORA */
+                      i32  quadri_numerus;
+                      i32  quadri_lecta;
                       i32  operum_fixorum;  /* post PARS_ARBORES et
                                             * oves: quae a tesseris */
                       i32  operum_primum;
@@ -1162,7 +1173,8 @@ usum_imprimere (vacuum)
         "                 [-oppidum SEMEN [-munia 0|1 [-conclavia 0..5]]"
         " [-vicani NUMERUS]\n"
         "                  [-fumaria 0|1] [-lumen 0..5]]\n"
-        "                 [-lumina-foris 0..3 [-foculus 0|1]]\n"
+        "                 [-lumina-foris 0..3 [-foculus 0|1]]"
+        " [-quadri-tempus 0|1]\n"
         "                 [-operarii N] [-oves N] [-acies N]"
         " [-acies-vis N]\n"
         "                 [-pugna 0|1] [-castra 0|1]"
@@ -8604,6 +8616,11 @@ _per_machinam_pingere (
     {
         redde FALSUM;
     }
+    si (cursus->quadri_tempus)
+    {
+        pictrix_horologium_incipere(cursus->pro.pictrix,
+            HOROLOGIUM_QUADRI);
+    }
     si (cursus->in_horto)
     {
         i32 latitudo;
@@ -8640,6 +8657,61 @@ _per_machinam_pingere (
     redde VERUM;
 }
 
+/* tempus quadri totius a machina responsum */
+interior vacuum
+_quadri_tempus_legere (
+    Cursus* cursus)
+{
+    f64 ms;
+
+    si (!cursus->quadri_tempus || !cursus->quadri_ms)
+    {
+        redde;
+    }
+    ms = pictrix_horologium_ms(cursus->pro.pictrix, HOROLOGIUM_QUADRI);
+    si (ms > 0.0 && ++cursus->quadri_lecta > QUADRI_INITIUM
+        && cursus->quadri_numerus < QUADRI_TEMPORA)
+    {
+        cursus->quadri_ms[cursus->quadri_numerus++] = (f32)ms;
+    }
+}
+
+interior integer
+_tempora_conferre (
+    constans vacuum* a,
+    constans vacuum* b)
+{
+    f32 x = *(constans f32*)a;
+    f32 y = *(constans f32*)b;
+
+    redde x < y ? -1 : x > y ? 1 : 0;
+}
+
+interior vacuum
+_quadri_tempus_notare (
+    Cursus* cursus)
+{
+    duplex summa = 0.0;
+       i32 n = cursus->quadri_numerus;
+       i32 k;
+
+    si (n == ZEPHYRUM)
+    {
+        redde;
+    }
+    per (k = ZEPHYRUM; k < n; k++)
+    {
+        summa += (duplex)cursus->quadri_ms[k];
+    }
+    qsort(cursus->quadri_ms, n, magnitudo(f32), _tempora_conferre);
+    imprimere("ambulator: quadrum totum: quadra %u, medium %.3f ms,"
+        " mediana %.3f, nonagesima nona %.3f, maximum %.3f\n",
+        (insignatus integer)n, summa / (duplex)n,
+        (duplex)cursus->quadri_ms[n / II],
+        (duplex)cursus->quadri_ms[n * 99u / C],
+        (duplex)cursus->quadri_ms[n - I]);
+}
+
 /* quadrum per machinam et praesentatio. Petitio imaginis hic
  * respondetur, ANTE praesentationem */
 interior vacuum
@@ -8656,7 +8728,13 @@ _per_machinam_praesentare (
     _petitioni_respondere(cursus);
     _capturam_curare(cursus);
     cursus->census.quadra--;
+    si (cursus->quadri_tempus)
+    {
+        pictrix_horologium_finire(cursus->pro.pictrix,
+            HOROLOGIUM_QUADRI);
+    }
     (vacuum)pictrix_praesentare(cursus->pro.pictrix);
+    _quadri_tempus_legere(cursus);
     ms = pictrix_horologium_ms(cursus->pro.pictrix, HOROLOGIUM_TABULAE);
     si (ms >= 0.0)
     {
@@ -9902,6 +9980,10 @@ _pictricem_parare (
                 cursus->oppidi_picturae[k]);
         }
     }
+    cursus->quadri_tempus  = optiones->quadri_tempus > ZEPHYRUM;
+    cursus->quadri_ms      = cursus->quadri_tempus
+        ? (f32*)piscina_allocare_ordinatum(cursus->piscina,
+              QUADRI_TEMPORA * magnitudo(f32), IV) : NIHIL;
     si (   optiones->lumina_foris > ZEPHYRUM && cursus->terra.tesserae
         && cursus->pro.sp)
     {
@@ -10935,6 +11017,7 @@ _finire (
                 && _imaginem_scribere(cursus, optiones->via_imaginis);
         }
         _machinam_notare(cursus);
+        _quadri_tempus_notare(cursus);
         _terrenum_notare(cursus);
         ambulator_lumina_claudere(&cursus->lumina);
         _libras_solvere(cursus);
@@ -11214,6 +11297,7 @@ _optiones_legere (
     optiones->fumaria             = I;
     optiones->lumina_foris        = ZEPHYRUM;
     optiones->foculus             = ZEPHYRUM;
+    optiones->quadri_tempus       = ZEPHYRUM;
     optiones->tempus              = I;
     optiones->hora                = -I;
     optiones->lumen               = -I;
@@ -11773,6 +11857,11 @@ _optiones_legere (
         {
             bene = _numerum_legere(valor, ZEPHYRUM,
                 AMBULATOR_LUMINA_RESULTANTIA, &optiones->lumina_foris);
+        }
+        alioquin si (strcmp(argv[k], "-quadri-tempus") == ZEPHYRUM)
+        {
+            bene = _numerum_legere(valor, ZEPHYRUM, I,
+                &optiones->quadri_tempus);
         }
         alioquin si (strcmp(argv[k], "-foculus") == ZEPHYRUM)
         {
