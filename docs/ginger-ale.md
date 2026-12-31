@@ -248,6 +248,14 @@ A character in a level.
 | `arborum_comae` | Turns tree models into soft bodies, measured from their own shape, so something flying brushes off the leaves. Low shrubs are ignored. | `arborum_comae_colligere(&c, locatae, n, x, z)`, `arborum_comae_tangere(&c, x, y, z, radius, &normalis, &altum)` |
 | `sessor_positura` | Seats any character on any vehicle: hips on the saddle, feet on the pedals, hands on the handlebar. | `sessor_posituram_locare(p, &sedes, facies, &locata)` |
 
+### `munia`
+
+What the places of a village are for. A place is plain data: what it needs, what it gives, where it likes to stand, who works there and how, and which traces the work leaves. It knows no town and no shapes, so the same well or bakery can be dressed in any style.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `munia` | Picks the best spot for each place, lays out its parts, checks once that everything it needs comes from somewhere, and writes the daily errands. Places and supplies can be switched off while a game runs. | `munia_struere(piscina, &petitio)` |
+
 ### `muri`
 
 Stone walls that fall into ruin. They know nothing of castles.
@@ -870,6 +878,8 @@ A small Italian hill town on a steep slope: a watchtower on top, rows of houses 
 | `oppidum_iudicium` | Counts faults in a plan: floating or buried houses, blocked lanes, doors nobody can reach. | `oppidum_iudicare(piscina, oppidum, &iudicium)` |
 | `oppidum_locus` | Puts the town and its hill into generated ground. | `oppidum_locum_ponere(piscina, &praecepta, semen, &regio, &locus)` |
 | `oppidum_materia` | Makes the town's textures: tuff courses, worn plaster, roof tiles, paving, wood. | `oppidum_materiam_generare(piscina, &petra, semen, &materia)` |
+| `oppidum_munia` | Puts the well and the bakery (`munia`) into the town: which house fronts are fit, what must stay free, and where people stand to work. | `oppidum_munia_struere(piscina, oppidum, rete, oppidum_munia_formae())` |
+| `oppidum_munia_statua` | How those places look in this town: stone well, trough, brick oven, firewood, sacks, counter with awning and sign. In the walker: `-munia 1`. | `oppidum_munia_statuas_struere(piscina, munia, &materia, &rupes, &fixae, &vivae)` |
 | `oppidum_rete` | The walkways as a network: points, ways, doors and places to stand, for the people who live there. | `oppidum_rete_struere(piscina, oppidum)` |
 | `oppidum_statua` | Builds the shapes, and a simpler set to walk on. | `oppidum_statuas_struere(piscina, oppidum, &materia, &rupes, gradus, partes)` |
 | `tools/oppidum` | The program: draws the plan from above and checks many seeds. | `bin/oppidum pingere -o plan.png -semen 1` |

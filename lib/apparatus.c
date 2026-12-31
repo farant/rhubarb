@@ -5,7 +5,7 @@
 #include <string.h>
 
 #define U                 APPARATUS_UNITAS
-#define D                 APPARATUS_DIRECTIO
+#define DIRECTIO          APPARATUS_DIRECTIO
 #define RERUM_MAXIMUM     768
 #define LONGINQUUM        (1000 * U)
 #define PARIETI_PROPE     III          /* ne cum pariete luctentur */
@@ -109,10 +109,10 @@ _axem_legere (
 {
     s32 l = _maior(ZEPHYRUM, e->semi - e->radius);
 
-    x[ZEPHYRUM]  = e->x + e->d_z * l / D;
-    z[ZEPHYRUM]  = e->z - e->d_x * l / D;
-    x[I]         = e->x - e->d_z * l / D;
-    z[I]         = e->z + e->d_x * l / D;
+    x[ZEPHYRUM]  = e->x + e->d_z * l / DIRECTIO;
+    z[ZEPHYRUM]  = e->z - e->d_x * l / DIRECTIO;
+    x[I]         = e->x - e->d_z * l / DIRECTIO;
+    z[I]         = e->z + e->d_x * l / DIRECTIO;
 }
 
 s32
@@ -195,8 +195,8 @@ _cedit (
         constans ApparatusParies* w = &l->parietes[a->paries];
 
         si (   a->genus == APPARATUS_IANUA
-            && _ad_segmentum(e, a->x, a->z, a->x + w->d_x * U / D, a->z
-                   + w->d_z * U / D) < a->latitudo / II + VI)
+            && _ad_segmentum(e, a->x, a->z, a->x + w->d_x * U / DIRECTIO, a->z
+                   + w->d_z * U / DIRECTIO) < a->latitudo / II + VI)
         {
             redde FALSUM;
         }
@@ -278,8 +278,8 @@ _ponere (
     {
         s32 s = k ? -e->semi : e->semi;
 
-        h[k] = l->solum(l->datum, e->x + e->d_z * s / D, e->z - e->d_x
-            * s / D);
+        h[k] = l->solum(l->datum, e->x + e->d_z * s / DIRECTIO, e->z - e->d_x
+            * s / DIRECTIO);
     }
     e->y = _minor(l->solum(l->datum, e->x, e->z), _minor(h[ZEPHYRUM],
         h[I]) + V);
@@ -327,8 +327,8 @@ _radium_secare (
     {
         redde FALSUM;
     }
-    /* longitudo radii per D partes directionis */
-    *t = (a_x * w_z - a_z * w_x) * D / n;
+    /* longitudo radii per DIRECTIO partes directionis */
+    *t = (a_x * w_z - a_z * w_x) * DIRECTIO / n;
     redde *t > V;
 }
 
@@ -349,16 +349,16 @@ apparatus_sol (
     per (k = ZEPHYRUM; locus && k < APPARATUS_SOLES; k++)
     {
         constans s32* s = locus->soles[k];
-        s32 vis = (d_x * s[ZEPHYRUM] + d_z * s[II]) / D;
+        s32 vis = (d_x * s[ZEPHYRUM] + d_z * s[II]) / DIRECTIO;
 
         per (i = ZEPHYRUM; vis > ZEPHYRUM && i < locus->parietum; i++)
         {
             constans ApparatusParies* w = &locus->parietes[i];
             s64 t;
 
-            si (   _radium_secare(w, x + d_x * IV / D, z + d_z * IV / D,
+            si (   _radium_secare(w, x + d_x * IV / DIRECTIO, z + d_z * IV / DIRECTIO,
                        s[ZEPHYRUM], s[II], &t)
-                && w->summum > y + (s32)(t * s[I] / D))
+                && w->summum > y + (s32)(t * s[I] / DIRECTIO))
             {
                 vis = ZEPHYRUM;
             }
@@ -370,7 +370,7 @@ apparatus_sol (
         }
         summa += vis;
     }
-    redde _minor(D, summa / II);
+    redde _minor(DIRECTIO, summa / II);
 }
 
 interior b32
@@ -432,9 +432,9 @@ _ad_parietem (
     e->d_x    = w->d_x;
     e->d_z    = w->d_z;
     e->x      = w->x[ZEPHYRUM] + (s32)((s64)d_x * t / longa) + w->d_x
-        * ante / D;
+        * ante / DIRECTIO;
     e->z      = w->z[ZEPHYRUM] + (s32)((s64)d_z * t / longa) + w->d_z
-        * ante / D;
+        * ante / DIRECTIO;
     e->sicca  = w->subgrunda >= II * e->radius;
     redde VERUM;
 }
@@ -577,8 +577,8 @@ _funem_tendere (
     constans ApparatusApertura* a = &l->aperturae[k];
      constans ApparatusParies* w = &l->parietes[a->paries];
     ApparatusPositio e;
-    s32 solum = l->solum(l->datum, a->x + w->d_x * U / D, a->z + w->d_z
-        * U / D);
+    s32 solum = l->solum(l->datum, a->x + w->d_x * U / DIRECTIO, a->z + w->d_z
+        * U / DIRECTIO);
     s32 y       = a->y - U / IV;
     s64 minima  = V * U;
     s32 i;
@@ -614,9 +614,9 @@ _funem_tendere (
     e.z        = a->z;
     e.d_x      = w->d_x;
     e.d_z      = w->d_z;
-    e.finis_x  = a->x + (s32)(w->d_x * minima / D);
+    e.finis_x  = a->x + (s32)(w->d_x * minima / DIRECTIO);
     e.finis_y  = y + _sors(semen, V, U / IV);
-    e.finis_z  = a->z + (s32)(w->d_z * minima / D);
+    e.finis_z  = a->z + (s32)(w->d_z * minima / DIRECTIO);
     /* sol in media via, quoquo versus lintea spectent */
     e.sol      = _maior(apparatus_sol(l, (e.x + e.finis_x) / II, y,
         (e.z + e.finis_z) / II, w->d_x, w->d_z, NIHIL),
@@ -756,8 +756,8 @@ _parietem_ornare (
         e.y = l->solum(l->datum, e.x, e.z);
         _lucem_legere(l, &e);
         si (   e.sol > SOL_UMBROSUS
-            || l->spatium(l->datum, e.x + w->d_x * XVI / D, e.z + w->d_z
-                   * XVI / D) < XVI
+            || l->spatium(l->datum, e.x + w->d_x * XVI / DIRECTIO, e.z + w->d_z
+                   * XVI / DIRECTIO) < XVI
             || apparatus_obstat(p->p, e.x, e.z) < e.semi
             || !_paries_vacat(l, k, t, e.semi, e.y, &summum))
         {
@@ -832,11 +832,11 @@ _arbores_ponere (
         _positionem_parare(&e, APPARATUS_ARBOR, XXVIII, XXVIII, VI * U
             + _sors(semen, I, V * U), APPARATUS_CAUSA_VIA, k, semen);
         ante   = v->semi + II * U;
-        e.d_x  = -d_z * latus * D / longa;
-        e.d_z  = d_x * latus * D / longa;
-        e.x    = (v->a_x + v->b_x) / II + e.d_x * ante / D;
-        e.z    = (v->a_z + v->b_z) / II + e.d_z * ante / D;
-        e.sol  = D;
+        e.d_x  = -d_z * latus * DIRECTIO / longa;
+        e.d_z  = d_x * latus * DIRECTIO / longa;
+        e.x    = (v->a_x + v->b_x) / II + e.d_x * ante / DIRECTIO;
+        e.z    = (v->a_z + v->b_z) / II + e.d_z * ante / DIRECTIO;
+        e.sol  = DIRECTIO;
         si (l->spatium(l->datum, e.x, e.z) > II * U && _ponere(p, &e))
         {
             via    = ZEPHYRUM;

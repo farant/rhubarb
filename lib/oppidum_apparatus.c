@@ -271,16 +271,38 @@ oppidum_locum_describere (
     per (k = ZEPHYRUM; k < o->occupatorum; k++)
     {
         constans OppidumOccupatum* e = &o->occupata[k];
+        ApparatusOccupatum* q = &occupata[exitus->occupatorum];
 
-        occupata[k].paries       = e->aedificium * IV + (e->superior
-            ? ZEPHYRUM : II);
-        occupata[k].t0           = e->t0;
-        occupata[k].t1           = e->t1;
-        occupata[k].altitudo     = e->altitudo;
-        occupata[k].profunditas  = e->profunditas;
+        si (e->aedificium < ZEPHYRUM)
+        {
+            perge;
+        }
+        q->paries       = e->aedificium * IV + (e->superior ? ZEPHYRUM
+            : II);
+        q->t0           = e->t0;
+        q->t1           = e->t1;
+        q->altitudo     = e->altitudo;
+        q->profunditas  = e->profunditas;
+        exitus->occupatorum++;
     }
-    exitus->occupatorum = o->occupatorum;
     redde VERUM;
+}
+
+/* an puteum areae alius pingat (oppidum_munia.h) */
+interior b32
+_puteus_alienus (
+    constans Oppidum* o)
+{
+    s32 k;
+
+    per (k = ZEPHYRUM; k < o->occupatorum; k++)
+    {
+        si (o->occupata[k].aedificium < ZEPHYRUM)
+        {
+            redde VERUM;
+        }
+    }
+    redde FALSUM;
 }
 
 ApparatusPositiones*
@@ -299,7 +321,7 @@ oppidum_apparatum_struere (
         redde NIHIL;
     }
     p = apparatus_struere(piscina, locus);
-    si (p && o->area.adest)
+    si (p && o->area.adest && !_puteus_alienus(o))
     {
         ApparatusPositio e;
 
