@@ -21,6 +21,8 @@
 #define SPATIUM_VENARUM      7.0f
 #define VENA_NULLA           1000.0f
 #define VENA_MINIMA          0.06f
+/* ubi petra aliena propior fit, venae intra hoc spatium tenuantur */
+#define SPATIUM_ALIENAE      4.0f
 
 interior f32
 _fortuna (
@@ -90,11 +92,15 @@ terrenum_petrae_ordinariae (
     p.semen       = semen;
     p.inclinatio  = 35.0f + 20.0f * _fortuna(I, ZEPHYRUM, RIVUS_SITUS,
         semen);
-    p.directio  = 360.0f * _fortuna(II, ZEPHYRUM, RIVUS_SITUS, semen);
-    p.schistus  = 0.5f;
-    p.unda      = 160.0f;
-    p.venae     = 0.6f;
-    p.zona      = 22.0f;
+    p.directio = 360.0f * _fortuna(II, ZEPHYRUM, RIVUS_SITUS, semen);
+    p.schistus = 0.5f;
+    p.unda = 160.0f;
+    p.venae = 0.6f;
+    p.zona = 22.0f;
+    p.tabula = NIHIL;
+    p.tabulae_datum = NIHIL;
+    p.aliena = NIHIL;
+    p.alienae_datum = NIHIL;
     redde p;
 }
 
@@ -106,6 +112,11 @@ terrenum_petrae_confinium (
     f32 unda = petrae->unda > 1.0f ? petrae->unda : 1.0f;
     f32 v;
 
+    si (petrae->tabula)
+    {
+        redde petrae->tabula(petrae->tabulae_datum, punctum.x,
+            punctum.z);
+    }
     si (!(petrae->schistus > 0.0f))
     {
         redde -unda;
@@ -144,6 +155,19 @@ terrenum_petrae_venae (
         redde VENA_NULLA;
     }
     pars  = s > 0.0f ? 1.0f - s / petrae->zona : 1.0f;
+    si (petrae->aliena)
+    {
+        /* tabula min(granitum, aliena) est: ubi eadem distantia est,
+         * confinium proximum alienae est */
+        f32 t = (-petrae->aliena(petrae->alienae_datum, punctum.x,
+            punctum.z) - s) / SPATIUM_ALIENAE;
+
+        si (!(t > 0.0f))
+        {
+            redde VENA_NULLA;
+        }
+        pars *= t < 1.0f ? t : 1.0f;
+    }
     s     = VENA_NULLA;
     _axes(petrae, &n, &a, &d);
     /* venae laminas TRANSEUNT, directione earum fere recta sed paulum

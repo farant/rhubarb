@@ -307,10 +307,128 @@ _sectio_clima (
     CREDO_VERUM (orbis_terrenum_calor(&clima, 0.0f, ora) == 0.0f);
 }
 
+/* insula ex saxis (orbis_insula.h): faucium parietes, saxa ex tabula */
+interior vacuum
+_sectio_insula (
+    CredoContextus* c)
+{
+       OrbisMundus mundus  = orbis_mundus(VII);
+     TerrenumRegio regio   = terrenum_regio(VII,
+         TERRENUM_PLAGA_PINETUM);
+     TerrenumRegio  altera    = regio;
+    TerrenumPetrae  petrae    = terrenum_petrae_ordinariae(VII);
+     TerrenumTofus  tofus     = terrenum_tofus_ordinarius(VII);
+               s32  mali      = ZEPHYRUM;
+               s32  parietes  = ZEPHYRUM;
+               s32  schisti   = ZEPHYRUM;
+               s32  tofi      = ZEPHYRUM;
+               s32  ambo      = ZEPHYRUM;
+               s32  venae     = ZEPHYRUM;
+               s32  alienae   = ZEPHYRUM;
+               s32  colores   = ZEPHYRUM;
+   TerrenumColores  col;
+     OrbisTerrenum* o;
+         OrbisRipa  ripa;
+               f32  directio = petrae.directio;
+               s32  j;
+               s32  k;
+
+    CREDO_GRADUS ("sine insula: saxa non mutantur");
+    mundus.formula.insulae_latus = LATUS_INSULAE;
+    CREDO_NIHIL (orbis_terrenum_insulam_parare(c->piscina, &mundus,
+        LATUS_INSULAE, &altera, NIHIL));
+    o = orbis_terrenum_parare(c->piscina, &mundus, LATUS_INSULAE,
+        &altera, NIHIL);
+    CREDO_NECESSE (o != NIHIL);
+    CREDO_NIHIL (o->insula);
+    CREDO_FALSUM (orbis_terrenum_saxa_dare(o, &petrae, &tofus,
+        &altera));
+    CREDO_VERUM (altera.color_saxi == NIHIL && !altera.rupes_procul);
+    CREDO_VERUM (petrae.tabula == NIHIL && tofus.tabula == NIHIL);
+    CREDO_VERUM (petrae.directio == directio);
+
+    CREDO_GRADUS ("insula: laminae a iugo ad meridiem cadunt");
+    mundus.formula.insulae_latus = ORBIS_INSULAE_LATUS_MINIMUM;
+    o = orbis_terrenum_insulam_parare(c->piscina, &mundus,
+        ORBIS_INSULAE_LATUS_MINIMUM + XXXII, &regio, NIHIL);
+    CREDO_NECESSE (o != NIHIL && o->insula != NIHIL);
+    CREDO_VERUM (orbis_terrenum_saxa_dare(o, &petrae, &tofus,
+        &regio));
+    CREDO_VERUM (petrae.directio > 0.0f && petrae.directio < 180.0f);
+
+    CREDO_GRADUS ("saxa ex tabula, faucium parietes erecti");
+    per (j = -LXXX; j <= LXXX; j++)
+    {
+        per (k = -LXXX; k <= LXXX; k++)
+        {
+                           f32 x = (f32)k * 25.0f;
+                           f32 z = (f32)j * 25.0f;
+            StereometriaVector p;
+                           f32 latum;
+                           f32 solum;
+                           f32 s;
+                           f32 t;
+
+            latum  = orbis_aquae_solum_in(o->aqua, x, z);
+            solum  = orbis_insulae_solum_in(o->insula, x, z, latum);
+            p      = stereometria_vector(x, 77.0f, z);
+            s      = terrenum_petrae_confinium(&petrae, p);
+            t      = terrenum_tofus_confinium(&tofus, p);
+
+            mali += s != orbis_insulae_schistus_in(o->insula, x, z)
+                || t != orbis_insulae_tofus_in(o->insula, x, z)
+                ? I : ZEPHYRUM;
+            schisti  += s > 0.0f ? I : ZEPHYRUM;
+            tofi     += t > 0.0f ? I : ZEPHYRUM;
+            ambo     += s > 0.0f && t > 0.0f ? I : ZEPHYRUM;
+            /* venae solum ubi granitum propius est quam tofus */
+            si (terrenum_petrae_venae(&petrae, p) < 100.0f)
+            {
+                venae++;
+                alienae += t >= -s ? I : ZEPHYRUM;
+            }
+            terrenum_colores(&regio, x, z, &col);
+            si (t > 6.0f)
+            {
+                f32 w[ORBIS_PLAGAE_NUMERUS];
+
+                regio.loca.pondera(regio.loca.datum, x, z, w);
+                colores += w[ORBIS_PLAGA_RUPES] != 0.0f ? I : ZEPHYRUM;
+            }
+            /* tofus fulvus, schistus canus paulum viridis */
+            si (t > 6.0f)
+            {
+                colores += col.saxum[ZEPHYRUM] < 190.0f ? I : ZEPHYRUM;
+            }
+            alioquin si (s > 6.0f && t < -6.0f)
+            {
+                colores += col.saxum[I] <= col.saxum[ZEPHYRUM]
+                    ? I : ZEPHYRUM;
+            }
+            parietes += solum > latum + 1.0f ? I : ZEPHYRUM;
+            si (!orbis_ripam_quaerere(o->alvei, x, z, &ripa))
+            {
+                mali += regio.fundamentum.altitudo(
+                    regio.fundamentum.datum, x, z) != solum
+                    ? I : ZEPHYRUM;
+            }
+        }
+    }
+    CREDO_AEQUALIS_S32 (mali, ZEPHYRUM);
+    CREDO_AEQUALIS_S32 (ambo, ZEPHYRUM);
+    CREDO_MAIOR_S32 (venae, ZEPHYRUM);
+    CREDO_AEQUALIS_S32 (alienae, ZEPHYRUM);
+    CREDO_AEQUALIS_S32 (colores, ZEPHYRUM);
+    CREDO_MAIOR_S32 (schisti, C);
+    CREDO_MAIOR_S32 (tofi, C);
+    CREDO_MAIOR_S32 (parietes, ZEPHYRUM);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "clima", _sectio_clima, NIHIL, NIHIL, NIHIL, NIHIL },
     { "iuncturam", _sectio_iunctura, NIHIL, NIHIL, NIHIL, NIHIL },
     { "flumina", _sectio_flumina, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "insulam", _sectio_insula, NIHIL, NIHIL, NIHIL, NIHIL },
     { "plagas", _sectio_plagae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "vitia", _sectio_vitia, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }

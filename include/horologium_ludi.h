@@ -190,4 +190,27 @@ f64
 quadrorum_cauda_medium (
     constans QuadrorumCauda* cauda);
 
+/* TARDA: quot quadra homo haerentia sentit, intervallis inter fines
+ * quadrorum. Quae ante QUADRORUM_TARDORUM_MORA ms a fine primo cadunt
+ * non numerantur (mundus adhuc struitur). Nullata: vacua */
+#define QUADRORUM_TARDORUM_MORA  20000
+#define QUADRUM_TARDUM           25      /* ms */
+#define QUADRUM_HAERENS          50
+
+nomen structura {
+    s64 initium;
+    s64 prius;
+    s64 ms_maximum;
+    i32 fines;                        /* omnes, etiam ante moram */
+    i32 quadra;                       /* post moram */
+    i32 tarda;                        /* supra QUADRUM_TARDUM */
+    i32 haerentia;                    /* supra QUADRUM_HAERENS */
+} QuadrorumTardi;
+
+/* quadrum unum finitum esse @nunc (ms) */
+vacuum
+quadrorum_tardos_addere (
+    QuadrorumTardi* tardi,
+               s64  nunc);
+
 #endif /* HOROLOGIUM_LUDI_H */

@@ -18,6 +18,7 @@ enumeratio {
     ACERVUS_FLOS_ALBUS,
     ACERVUS_FLOS_FLAVUS,
     ACERVUS_FLOS_ROSEUS,
+    ACERVUS_FLOS_CAULIS, /* caules et folia florum */
     ACERVUS_RUPES,      /* facies soli praeruptae */
     /* arbores longinquae: plus numerus speciei */
     ACERVUS_LONGE,
@@ -30,7 +31,7 @@ nomen character _materia_longinqua_congruit[
 
 /* nodus cuiusque acervi; arborum longinquarum NODUS_LONGE */
 hic_manens constans i32 NODUS_ACERVI[ACERVUS_LONGE] = {
-    0, 1, 2, 3, 4, 4, 4, 4, 4, 4, 4, 4, 0
+    0, 1, 2, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 0
 };
 #define NODUS_LONGE IV
 
@@ -49,7 +50,7 @@ hic_manens constans f32 COLOR_ACERVI[ACERVUS_LONGE][III] = {
     { 84.0f, 132.0f, 56.0f },   { 110.0f, 160.0f, 66.0f },
     { 170.0f, 166.0f, 84.0f },  { 246.0f, 242.0f, 232.0f },
     { 242.0f, 208.0f, 70.0f },  { 230.0f, 122.0f, 164.0f },
-    { 150.0f, 146.0f, 140.0f }
+    { 92.0f, 142.0f, 58.0f },   { 150.0f, 146.0f, 140.0f }
 };
 
 nomen structura {
@@ -279,6 +280,136 @@ _lata (
     redde s && s->lata;
 }
 
+/* FLOS: caulis e duobus triangulis decussatis (acumen in solo, ne
+ * sub corolla procul evanescat), folia duo ad pedem,
+ * corolla petalorum singulorum triangulorum, umbilicus. Altitudo eadem
+ * quae coni prioris (dimidium scalae). Color florem ipsum eligit */
+nomen structura {
+    i32 petala;
+    f32 radius;        /* corollae, in scala I */
+    f32 semilatus;     /* petali, radianes */
+    f32 cavitas;       /* margo petalorum supra medium */
+    f32 inclinatio;    /* corollae a verticali, radianes */
+    i32 umbilicus;     /* acervus; ACERVUS_SOLUM: nullus */
+} FlosForma;
+
+hic_manens constans FlosForma FLORES[III] = {
+    /* bellis: alba, plana, medio flavo */
+    { VI, 0.21f, 0.41f, 0.02f, 0.50f, ACERVUS_FLOS_FLAVUS },
+    /* ranunculus: calix flavus, petala contigua */
+    { V, 0.16f, 0.63f, 0.10f, 0.25f, ACERVUS_SOLUM },
+    /* lychnis: rosea, petala quinque divisa */
+    { V, 0.20f, 0.46f, 0.05f, 0.40f, ACERVUS_FLOS_ALBUS }
+};
+
+#define FLORIS_COLLUM      0.44f   /* medium corollae supra solum */
+#define FLORIS_UMBILICUS   0.07f
+
+/* punctum corollae: angulus et radius in plano eius, @supra per axem */
+interior StereometriaVector
+_punctum_corollae (
+     StereometriaVector medium,
+           constans f32 axis[III],
+                    f32 cos_g,
+                    f32 sin_g,
+                    f32 angulus,
+                    f32 radius,
+                    f32 supra)
+{
+    f32 a = radius * (f32)cos((f64)angulus);
+    f32 b = radius * (f32)sin((f64)angulus);
+    /* axis (sin t cos g, cos t, sin t sin g): sin t ex eo */
+    f32 st = axis[ZEPHYRUM] * cos_g + axis[II] * sin_g;
+
+    redde _punctum(
+        medium.x + a * axis[I] * cos_g - b * sin_g
+            + supra * axis[ZEPHYRUM],
+        medium.y - a * st + supra * axis[I],
+        medium.z + a * axis[I] * sin_g + b * cos_g
+            + supra * axis[II]);
+}
+
+interior vacuum
+_flos (
+    Structor* s,
+         i32  color,
+         f32  x,
+         f32  y,
+         f32  z,
+         f32  m)
+{
+    constans FlosForma* f = &FLORES[color];
+    /* gyrus ex loco: flores vicini non eodem spectant */
+                   f64 sors    = (f64)x * 0.737 + (f64)z * 1.319;
+                   f32 gyrus   = 6.2831853f * (f32)(sors - floor(sors));
+                   f32 cos_g   = (f32)cos((f64)gyrus);
+                   f32 sin_g   = (f32)sin((f64)gyrus);
+                   f32 sin_t   = (f32)sin((f64)f->inclinatio);
+                   f32 passus  = 6.2831853f / (f32)f->petala;
+                   f32 axis[III];
+    StereometriaVector medium;
+    StereometriaVector infra;
+                   i32 k;
+
+    axis[ZEPHYRUM]  = sin_t * cos_g;
+    axis[I]         = (f32)cos((f64)f->inclinatio);
+    axis[II]        = sin_t * sin_g;
+    medium = _punctum(x + 0.05f * m * cos_g, y + FLORIS_COLLUM * m,
+        z + 0.05f * m * sin_g);
+    infra  = _punctum(medium.x - axis[ZEPHYRUM], medium.y - axis[I],
+        medium.z - axis[II]);
+
+    per (k = ZEPHYRUM; k < II; k++)
+    {
+        /* k = 0: secundum inclinationem; k = 1: transversum */
+        f32 dx   = k == ZEPHYRUM ? cos_g : -sin_g;
+        f32 d_z  = k == ZEPHYRUM ? sin_g : cos_g;
+        f32 l    = 0.026f * m;
+        f32 q    = k == ZEPHYRUM ? 1.0f : -1.0f;
+
+        _triangulum(s, ACERVUS_FLOS_CAULIS,
+            _punctum(medium.x - l * dx, medium.y, medium.z - l * d_z),
+            _punctum(medium.x + l * dx, medium.y, medium.z + l * d_z),
+            _punctum(x, y - 0.12f, z),
+            _punctum(x + d_z, y, z - dx));
+        /* folium: a pede foras et sursum */
+        _triangulum(s, ACERVUS_FLOS_CAULIS,
+            _punctum(x - 0.05f * m * sin_g, y,
+                z + 0.05f * m * cos_g),
+            _punctum(x + 0.05f * m * sin_g, y,
+                z - 0.05f * m * cos_g),
+            _punctum(x + q * 0.17f * m * cos_g, y + 0.13f * m,
+                z + q * 0.17f * m * sin_g),
+            _punctum(x, y - 1.0f, z));
+    }
+    per (k = ZEPHYRUM; k < f->petala; k++)
+    {
+        f32 a = (f32)k * passus;
+
+        _triangulum(s, ACERVUS_FLOS_ALBUS + color, medium,
+            _punctum_corollae(medium, axis, cos_g, sin_g,
+                a - f->semilatus, f->radius * m, f->cavitas * m),
+            _punctum_corollae(medium, axis, cos_g, sin_g,
+                a + f->semilatus, f->radius * m, f->cavitas * m),
+            infra);
+    }
+    si (f->umbilicus != ACERVUS_SOLUM)
+    {
+        per (k = ZEPHYRUM; k < III; k++)
+        {
+            f32 a = (f32)k * 2.0943951f;
+
+            _triangulum(s, f->umbilicus,
+                _punctum_corollae(medium, axis, cos_g, sin_g, a,
+                    FLORIS_UMBILICUS * m, 0.02f * m),
+                _punctum_corollae(medium, axis, cos_g, sin_g,
+                    a + 2.0943951f, FLORIS_UMBILICUS * m, 0.02f * m),
+                _punctum_corollae(medium, axis, cos_g, sin_g, a, 0.0f,
+                    0.07f * m), infra);
+        }
+    }
+}
+
 interior vacuum
 _res (
                    Structor* s,
@@ -331,8 +462,7 @@ _res (
     }
     alioquin si (res->genus == TERRENUM_RES_FLOS)
     {
-        _conus(s, ACERVUS_FLOS_ALBUS + res->arbor % III, III, x, y, z,
-            0.20f, y + 0.5f * m);
+        _flos(s, res->arbor % III, x, y, z, m);
     }
 }
 
@@ -994,6 +1124,8 @@ _statuam_struere (
         /* comae, harundines, flores: tergum quoque (coni aperti) */
         m->bilateralis = k >= ACERVUS_PINUS_INFRA
             && k != ACERVUS_RUPES;
+        m->translucida = k >= ACERVUS_FLOS_ALBUS
+            && k <= ACERVUS_FLOS_CAULIS;
         si (k >= ACERVUS_LONGE)
         {
             constans TerrenumArborLonginqua* g

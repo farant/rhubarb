@@ -1370,7 +1370,7 @@ _sectio_dolia (
     CREDO_GRADUS("dolium vicinum paulo post sequitur");
     CREDO_AEQUALIS_S32((s32)l.h.dolia[hic + I].status,
         (s32)HARENA_DOLIUM_ARDET);
-    _gradus(&l, _quies(), XIV);
+    _gradus(&l, _quies(), XXX);
     CREDO_AEQUALIS_S32((s32)l.h.dolia[hic + I].status,
         (s32)HARENA_DOLIUM_ABEST);
 

@@ -169,12 +169,14 @@ terrenum_tofus_ordinarius (
 {
     TerrenumTofus t;
 
-    t.semen    = semen;
-    t.pars     = 0.5f;
-    t.unda     = 170.0f;
-    t.spatium  = 14.0f;
-    t.ruina    = 0.6f;
-    t.color    = TOFUS_COLOR_AUREUS;
+    t.semen          = semen;
+    t.pars           = 0.5f;
+    t.unda           = 170.0f;
+    t.spatium        = 14.0f;
+    t.ruina          = 0.6f;
+    t.color          = TOFUS_COLOR_AUREUS;
+    t.tabula         = NIHIL;
+    t.tabulae_datum  = NIHIL;
     redde t;
 }
 
@@ -186,6 +188,10 @@ terrenum_tofus_confinium (
     f32 unda = tofus->unda > 1.0f ? tofus->unda : 1.0f;
     f32 v;
 
+    si (tofus->tabula)
+    {
+        redde tofus->tabula(tofus->tabulae_datum, punctum.x, punctum.z);
+    }
     si (!(tofus->pars > 0.0f))
     {
         redde -unda;

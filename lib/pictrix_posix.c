@@ -57,6 +57,14 @@ pictrix_monitum_legere (
     redde ZEPHYRUM;
 }
 
+i32
+pictrix_amissa (
+    constans Pictrix* pictrix)
+{
+    (vacuum)pictrix;
+    redde PICTRIX_AMISSIO_NULLA;
+}
+
 b32
 pictrix_quadrum_incipere (
     Pictrix* pictrix,

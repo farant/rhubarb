@@ -101,7 +101,8 @@ castra_locus_aptus (
             redde FALSUM;
         }
     }
-    redde _area_vacua(regio, x, z);
+    redde _area_vacua(regio, x, z)
+        && terrenum_sedes_vacat(regio, x, z, CASTRA_RADIUS);
 }
 
 /* si locus aptus et in cella est, castra ibi ponit, ad (foco_x,
@@ -370,7 +371,9 @@ castra_quaestionem_gradui (
     i32 gradus   = q->gradus;
     b32 inventa  = FALSUM;
 
-    si (gradus > GRADUS_PRATI)
+    si (   gradus > GRADUS_PRATI
+        || !terrenum_sedes_licet(regio, TERRENUM_SEDES_CASTRA,
+               q->cella_x, q->cella_z))
     {
         redde CASTRA_NULLA;
     }

@@ -604,6 +604,7 @@
   <vocabulum lemma="quadraticus" lingua="latina" classis="adiectivum" nota="Neolatina: quadraticus, secundi gradus (corpus quadraticum Q(sqrt d)); sedes include/extensio.h; WORDS caret">
     <forma textus="quadraticus" casus="nominativus" numerus="singularis" genus="masculinum"/>
     <forma textus="quadratica" casus="nominativus" numerus="singularis" genus="femininum"/>
+    <forma textus="quadraticam" casus="accusativus" numerus="singularis" genus="femininum"/>
     <forma textus="quadraticum" casus="nominativus" numerus="singularis" genus="neutrum"/>
   </vocabulum>
   <vocabulum lemma="cosinus" lingua="latina" classis="substantivum" nota="Neolatina (Gunter, ex 'complementi sinus'): cosinus anguli (Q(cos 2 pi/n)); sedes include/extensio.h; WORDS caret">
@@ -2655,4 +2656,82 @@
   <vocabulum lemma="semilatus" lingua="latina" classis="substantivum" nota="dimidia latitudo (compositum domus: semi + latus); terrenum_umor.c 2026-12-30">
     <forma textus="semilatus" casus="nominativus" numerus="singularis" genus="neutrum"/>
   </vocabulum>
+  <vocabulum lemma="elongatio" lingua="latina" classis="substantivum" nota="quanto longior quam latior res est (Latina media; geologice: moles graniti); genitor_tholus_graniti.c 2026-12-30">
+    <forma textus="elongatio" casus="nominativus" numerus="singularis" genus="femininum"/>
+  </vocabulum>
+  <vocabulum lemma="semiaxis" lingua="latina" classis="substantivum" nota="dimidius axis ellipsoidis (compositum: semi + axis, Latina mathematicorum); granitum_moles.c 2026-12-30">
+    <forma textus="semiaxis" casus="nominativus" numerus="singularis" genus="masculinum"/>
+    <forma textus="semiaxes" casus="nominativus" numerus="pluralis" genus="masculinum"/>
+  </vocabulum>
+  <vocabulum lemma="glyphotheca" lingua="latina" classis="substantivum" nota="repositorium glypharum pictarum (compositum domus ex Graeco); glyphotheca.h 2026-12-30">
+    <forma textus="glyphotheca" casus="nominativus" numerus="singularis" genus="femininum"/>
+    <forma textus="glyphothecae" casus="genitivus" numerus="singularis" genus="femininum"/>
+  </vocabulum>
+  <vocabulum lemma="glypha" lingua="latina" classis="substantivum" nota="figura litterae in fonte (ex Graeco glyphe); dictum.c 2026-12-30">
+    <forma textus="glyphas" casus="accusativus" numerus="pluralis" genus="femininum"/>
+  </vocabulum>
+  <vocabulum lemma="contornus" lingua="latina" classis="substantivum" nota="linea clausa quae figuram circumscribit (Neolatina, contour); lineamenta.c 2026-12-30">
+    <forma textus="contornum" casus="accusativus" numerus="singularis" genus="masculinum"/>
+    <forma textus="contorni" casus="genitivus" numerus="singularis" genus="masculinum"/>
+  </vocabulum>
+  <vocabulum lemma="halos" lingua="latina" classis="substantivum" nota="circulus lucis (Sen. nat.); lapis_scaena.c 2026-12-30">
+    <forma textus="halonem" casus="accusativus" numerus="singularis" genus="masculinum"/>
+    <forma textus="halonis" casus="genitivus" numerus="singularis" genus="masculinum"/>
+  </vocabulum>
+  <vocabulum lemma="iaponicus" lingua="latina" classis="adiectivum" nota="ad Iaponiam pertinens; eruditio.h 2026-12-30">
+    <forma textus="iaponica" casus="nominativus" numerus="singularis" genus="femininum"/>
+  </vocabulum>
+  <vocabulum lemma="ideographicus" lingua="latina" classis="adiectivum" nota="signum quod rem, non sonum notat; runae_linea.c 2026-12-30">
+    <forma textus="ideographica" casus="nominativus" numerus="singularis" genus="femininum"/>
+  </vocabulum>
+  <vocabulum lemma="sordidare" lingua="latina" classis="verbum" nota="sordidum reddere (Lact.): regio imaginis denuo pingenda; lapis_facies.c 2026-12-30">
+    <forma textus="sordidare" tempus="praesens" modus="infinitivus" vox="activa" forma-verbi="infinitivum"/>
+  </vocabulum>
+  <vocabulum lemma="kana" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="syllabarium Iaponicum; eruditio.h 2026-12-30"/>
+  <vocabulum lemma="hiragana" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="syllabarium Iaponicum; eruditio.h 2026-12-30"/>
+  <vocabulum lemma="katakana" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="syllabarium Iaponicum; eruditio.h 2026-12-30"/>
+  <vocabulum lemma="hiraganarum" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="syllabarium Iaponicum; eruditio.h 2026-12-30"/>
+  <vocabulum lemma="hangul" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="scriptura aliena in regulis UAX 14; runae_linea.c 2026-12-30"/>
+  <vocabulum lemma="aksara" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="scriptura aliena in regulis UAX 14; runae_linea.c 2026-12-30"/>
+  <vocabulum lemma="ak" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="classis UAX 14 (LineBreak); runae_linea_tabulae.h 2026-12-30"/>
+  <vocabulum lemma="bk" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="classis UAX 14 (LineBreak); runae_linea_tabulae.h 2026-12-30"/>
+  <vocabulum lemma="hl" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="classis UAX 14 (LineBreak); runae_linea_tabulae.h 2026-12-30"/>
+  <vocabulum lemma="hy" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="classis UAX 14 (LineBreak); runae_linea_tabulae.h 2026-12-30"/>
+  <vocabulum lemma="jl" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="classis UAX 14 (LineBreak); runae_linea_tabulae.h 2026-12-30"/>
+  <vocabulum lemma="qu" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="classis UAX 14 (LineBreak); runae_linea_tabulae.h 2026-12-30"/>
+  <vocabulum lemma="vf" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="classis UAX 14 (LineBreak); runae_linea_tabulae.h 2026-12-30"/>
+  <vocabulum lemma="wj" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="classis UAX 14 (LineBreak); runae_linea_tabulae.h 2026-12-30"/>
+  <vocabulum lemma="zw" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="classis UAX 14 (LineBreak); runae_linea_tabulae.h 2026-12-30"/>
+  <vocabulum lemma="zwj" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="classis UAX 14 (LineBreak); runae_linea_tabulae.h 2026-12-30"/>
+  <vocabulum lemma="gc" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio Unicode General_Category; runae_linea_generare.c 2026-12-30"/>
+  <vocabulum lemma="cff" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="tabula aut signum formae OpenType; fusura.h 2026-12-30"/>
+  <vocabulum lemma="cmap" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="tabula aut signum formae OpenType; fusura.h 2026-12-30"/>
+  <vocabulum lemma="glyf" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="tabula aut signum formae OpenType; fusura.h 2026-12-30"/>
+  <vocabulum lemma="hhea" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="tabula aut signum formae OpenType; fusura.h 2026-12-30"/>
+  <vocabulum lemma="maxp" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="tabula aut signum formae OpenType; fusura.h 2026-12-30"/>
+  <vocabulum lemma="fdarray" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="tabula aut signum formae OpenType; fusura.h 2026-12-30"/>
+  <vocabulum lemma="fdselect" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="tabula aut signum formae OpenType; fusura.h 2026-12-30"/>
+  <vocabulum lemma="truetype" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="tabula aut signum formae OpenType; fusura.h 2026-12-30"/>
+  <vocabulum lemma="ttcf" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="tabula aut signum formae OpenType; fusura.h 2026-12-30"/>
+  <vocabulum lemma="bezier" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="curva Petri Bezier, nomen proprium; probatio_atramentum.c 2026-12-30"/>
+  <vocabulum lemma="imagoschirmi" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="pars nominis generati ex imago_schirmi; imagines_schirmi_umbratores.h 2026-12-30"/>
+  <vocabulum lemma="ax" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: coordinata aut differentia puncti per axem; atramentum.c, lapis_facies.c, hortus.c 2026-12-30"/>
+  <vocabulum lemma="ay" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: coordinata aut differentia puncti per axem; atramentum.c, lapis_facies.c, hortus.c 2026-12-30"/>
+  <vocabulum lemma="bx" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: coordinata aut differentia puncti per axem; atramentum.c, lapis_facies.c, hortus.c 2026-12-30"/>
+  <vocabulum lemma="cz" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: coordinata aut differentia puncti per axem; atramentum.c, lapis_facies.c, hortus.c 2026-12-30"/>
+  <vocabulum lemma="dz" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: coordinata aut differentia puncti per axem; atramentum.c, lapis_facies.c, hortus.c 2026-12-30"/>
+  <vocabulum lemma="ey" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: coordinata aut differentia puncti per axem; atramentum.c, lapis_facies.c, hortus.c 2026-12-30"/>
+  <vocabulum lemma="fy" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: coordinata aut differentia puncti per axem; atramentum.c, lapis_facies.c, hortus.c 2026-12-30"/>
+  <vocabulum lemma="iy" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: coordinata aut differentia puncti per axem; atramentum.c, lapis_facies.c, hortus.c 2026-12-30"/>
+  <vocabulum lemma="mz" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: coordinata aut differentia puncti per axem; atramentum.c, lapis_facies.c, hortus.c 2026-12-30"/>
+  <vocabulum lemma="ox" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: coordinata aut differentia puncti per axem; atramentum.c, lapis_facies.c, hortus.c 2026-12-30"/>
+  <vocabulum lemma="oy" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: coordinata aut differentia puncti per axem; atramentum.c, lapis_facies.c, hortus.c 2026-12-30"/>
+  <vocabulum lemma="oz" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: coordinata aut differentia puncti per axem; atramentum.c, lapis_facies.c, hortus.c 2026-12-30"/>
+  <vocabulum lemma="pz" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: coordinata aut differentia puncti per axem; atramentum.c, lapis_facies.c, hortus.c 2026-12-30"/>
+  <vocabulum lemma="dxa" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: coordinata aut differentia puncti per axem; atramentum.c, lapis_facies.c, hortus.c 2026-12-30"/>
+  <vocabulum lemma="dxb" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: coordinata aut differentia puncti per axem; atramentum.c, lapis_facies.c, hortus.c 2026-12-30"/>
+  <vocabulum lemma="dxc" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: coordinata aut differentia puncti per axem; atramentum.c, lapis_facies.c, hortus.c 2026-12-30"/>
+  <vocabulum lemma="dya" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: coordinata aut differentia puncti per axem; atramentum.c, lapis_facies.c, hortus.c 2026-12-30"/>
+  <vocabulum lemma="dyb" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: coordinata aut differentia puncti per axem; atramentum.c, lapis_facies.c, hortus.c 2026-12-30"/>
+  <vocabulum lemma="dyc" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: coordinata aut differentia puncti per axem; atramentum.c, lapis_facies.c, hortus.c 2026-12-30"/>
 </glossarium>
