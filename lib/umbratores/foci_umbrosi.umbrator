@@ -215,41 +215,52 @@ f3 focus_umbrosus (f4 focus, f4 lux_foci, f3 locus, f3 n, f3 planum,
     redde lux;
 }
 
-/* foci densi: ii soli qui cellam soli attingunt (foci_reticulum) */
+/* foci densi: ii soli qui cellam soli attingunt (foci_reticulum).
+ * Cella indices + 1 in ordine habet, quattuor in quoque numero (senis
+ * bitis, primus infimus), ZEPHYRUM post ultimum. Circuitus vacuus et
+ * ipse constat: ubi index desinit, nihil ultra geritur, et locus sine
+ * focis (cella vacua, extra reticulum) paene gratis est */
 f3 foci_cellae (f3 locus, f3 n, f3 plana, f2 pixeli, f2 mundi)
 {
     f3  summa = f3(0.0, 0.0, 0.0);
-    f3  planum = planum_mundi(plana);
-    f2  gyrus = gyrus_primus(pixeli);
+    f3  planum;
+    f2  gyrus;
     f2  q = pavimentum((mundi - quadrum.foci_reticulum.xy)
         * quadrum.foci_reticulum.z);
     f32 columnae = quadrum.foci_reticulum.w;
-    i32 cella = i32(coerce(q.x, 0.0, columnae - 1.0)
-        + columnae * coerce(q.y, 0.0,
-            pavimentum(256.0 / columnae) - 1.0));
-    f4  reliqua = quadrum.foci_cellae[cella];
+    f32 cella = q.x + columnae * q.y;
+    f4  reliqua;
     f32 p;
     i32 k;
     i32 j;
+    i32 i;
 
-    /* focus j semper in eodem gradu circuitus stat: pixela vicina,
-     * etiam cellarum diversarum, eundem focum simul computant */
-    per (k = 0; k < 4; k++)
+    si (   q.x >= 0.0 && q.x < columnae && q.y >= 0.0
+        && cella < 256.0)
     {
-        p       = reliqua.x;
-        reliqua = f4(reliqua.yzw, 0.0);
-        si (p > 0.5)
+        reliqua = quadrum.foci_cellae[i32(cella)];
+        si (reliqua.x > 0.5)
         {
-            per (j = 0; j < 8; j++)
+            planum = planum_mundi(plana);
+            gyrus  = gyrus_primus(pixeli);
+            per (k = 0; k < 4; k++)
             {
-                p = p * 0.5;
-                si (p - pavimentum(p) > 0.25)
+                si (reliqua.x > 0.5)
                 {
-                    summa += focus_umbrosus(quadrum.foci[k * 8 + j],
-                        quadrum.foci_lux[k * 8 + j], locus, n, planum,
-                        gyrus);
+                    per (j = 0; j < 4; j++)
+                    {
+                        si (reliqua.x > 0.5)
+                        {
+                            p = pavimentum(reliqua.x / 64.0);
+                            i = i32(reliqua.x - p * 64.0) - 1;
+                            reliqua = f4(p, reliqua.yzw);
+                            summa += focus_umbrosus(quadrum.foci[i],
+                                quadrum.foci_lux[i], locus, n, planum,
+                                gyrus);
+                        }
+                    }
+                    reliqua = f4(reliqua.yzw, 0.0);
                 }
-                p = pavimentum(p);
             }
         }
     }

@@ -109,6 +109,7 @@ nomen UmbratorAciesAcies       PropriaAciei;     /* b3: acies */
 #define FOCI_LINEAE    XVI       /* foci unius columnae atlantis: ut
                                   * foci_umbrosi.umbrator */
 #define FOCI_CELLAE    256u      /* series foci_cellae */
+#define FOCI_CELLAE_FOCI XVI      /* in una cella; ceteri absunt */
 #define FOCI_COPIA     IV        /* instantiae facierum: quoties
                                   * pictionum_maximum */
 #define FOCI_MOROSAE   XII       /* facies veteres quae uno quadro
@@ -3310,6 +3311,8 @@ _focos_cellare (
     {
         f32 x = minima[ZEPHYRUM] + (f32)(k % columnae) * latus;
         f32 z = minima[I] + (f32)(k / columnae) * latus;
+        f32 pondus = 1.0f;
+        i32 sedes = ZEPHYRUM;
 
         per (j = ZEPHYRUM; j < numerus; j++)
         {
@@ -3322,7 +3325,14 @@ _focos_cellare (
             {
                 perge;
             }
-            truncus->foci_cellae[k][j / VIII] += (f32)(I << (j % VIII));
+            si (sedes < FOCI_CELLAE_FOCI)
+            {
+                truncus->foci_cellae[k][sedes / IV] += pondus
+                    * (f32)(j + I);
+                sedes++;
+                pondus = sedes % IV == ZEPHYRUM ? 1.0f : pondus
+                    * 64.0f;
+            }
         }
     }
 }
