@@ -57,3 +57,7 @@ _umorem_vestire did not need a second path.
   whose rim rises more than 0.7 is now built at half size, and left out
   if that is still too steep. The mud is greyer (it lies in
   pale scree) and the thread less glossy (0.95 made it a white line).
+- With a camera that finally shows pools: water at the lowest rim point
+  was a sliver in a mud patch, because even gentle ground rises 0.3
+  across it. The water now stands 65 % up the rim and a low mud bank
+  holds it on the downhill side. Limit for the rise is 0.55.

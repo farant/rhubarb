@@ -36,11 +36,13 @@
 #define LACUNAE_MAXIMAE VIII
 #define LACUNA_CLARA_LATERA  IX
 #define LACUNA_LATERA   XII
-#define LACUNAE_ALTUM   0.10f   /* aqua supra imum orae suae */
+#define LACUNAE_ALTUM   0.05f   /* aqua supra partem orae suae */
+#define LACUNAE_PARS    0.65f   /* aqua inter imum et summum orae */
+#define LIMI_AGGER      0.05f   /* agger supra aquam */
 #define LIMI_LATITUDO   1.45f   /* radius limi per radium lacunae */
 #define LIMI_ANTE       0.03f
 /* ora altius surgens: clivus est, aqua ibi non stat */
-#define LACUNAE_CLIVUS  0.7f
+#define LACUNAE_CLIVUS  0.55f
 
 nomen structura {
      Piscina* piscina;
@@ -356,9 +358,9 @@ _lacunam_claram_struere (
     c->exitus->lacunae++;
 }
 
-/* lacuna: limus solum sequitur, aqua LIBRATA est (infima ora orbis):
- * ubi solum supra eam surgit, ripa per se fit. FALSUM si in clivo
- * est: aqua ibi non stat */
+/* lacuna: aqua LIBRATA est. Ubi solum supra eam surgit, ripa per se
+ * fit; ubi infra manet, agger limi a solo ad aquam surgit et eam tenet.
+ * FALSUM si in clivo est: aqua ibi non stat */
 interior b32
 _lacunam_struere (
                  Collector* c,
@@ -370,7 +372,6 @@ _lacunam_struere (
 {
     StereometriaVector p[LACUNA_LATERA];
     StereometriaVector limus[LACUNA_LATERA];
-    StereometriaVector medium;
                    f32 libra = 1.0e9f;
                    f32 summa = -1.0e9f;
                    i32 k;
@@ -396,9 +397,13 @@ _lacunam_struere (
     {
         redde FALSUM;
     }
-    libra     += LACUNAE_ALTUM;
-    medium    = centrum;
-    medium.y  = terrenum_altitudo(regio, centrum.x, centrum.z);
+    libra      += (summa - libra) * LACUNAE_PARS + LACUNAE_ALTUM;
+    centrum.y  = libra;
+    per (k = ZEPHYRUM; k < LACUNA_LATERA; k++)
+    {
+        p[k].y = p[k].y > libra + LIMI_AGGER ? p[k].y
+            : libra + LIMI_AGGER;
+    }
     per (k = ZEPHYRUM; k < LACUNA_LATERA; k++)
     {
                        i32 l = (k + I) % LACUNA_LATERA;
@@ -406,15 +411,18 @@ _lacunam_struere (
         StereometriaVector supra = stereometria_vector(0.0f, LIMI_ANTE,
             0.0f);
 
-        t[ZEPHYRUM]  = medium;
+        t[ZEPHYRUM]  = p[k];
         t[I]         = limus[k];
         t[II]        = limus[l];
         _polygonum_addere(c, t, III, supra, TERRENUM_UMOR_LIMUS);
-        t[I]           = p[k];
-        t[II]          = p[l];
-        t[ZEPHYRUM].y  = libra;
-        t[I].y         = libra;
-        t[II].y        = libra;
+        t[I]   = limus[l];
+        t[II]  = p[l];
+        _polygonum_addere(c, t, III, supra, TERRENUM_UMOR_LIMUS);
+        t[ZEPHYRUM]  = centrum;
+        t[I]         = p[k];
+        t[II]        = p[l];
+        t[I].y       = libra;
+        t[II].y      = libra;
         _polygonum_addere(c, t, III, stereometria_vector(0.0f, 0.0f,
             0.0f), TERRENUM_UMOR_AQUA_OBSCURA);
     }
