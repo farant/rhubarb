@@ -164,6 +164,64 @@ _ad_axes (
                 sursum), (f64)stereometria_productum(f, frons))), q);
 }
 
+/* directiones @corporis cum bracchio e pendente ad @membrum verso */
+interior StereometriaVector
+_cum_membro (
+    constans StereometriaMatrix* corpus,
+             StereometriaVector  membrum,
+             StereometriaVector  v)
+{
+    redde stereometria_quaternio_vertere(_inter(stereometria_vector(
+        -corpus->e[IV], -corpus->e[V], -corpus->e[VI]), membrum),
+        stereometria_normalizare(v));
+}
+
+/* quo cubitus spectet, sicut SCELETUS_CUBITUS_POLUS: 0 retro bracchio
+ * pendente, + foras */
+interior f32
+_cubiti_angulus (
+    constans StereometriaMatrix* corpus,
+                            i32  latus,
+             StereometriaVector  membrum,
+             StereometriaVector  spectat)
+{
+    StereometriaVector foras = _cum_membro(corpus, membrum,
+        stereometria_scalare(stereometria_vector(corpus->e[ZEPHYRUM],
+            corpus->e[I], corpus->e[II]), latus ? -1.0f : 1.0f));
+    StereometriaVector retro = _cum_membro(corpus, membrum,
+        stereometria_vector(-corpus->e[VIII], -corpus->e[IX],
+            -corpus->e[X]));
+
+    redde (f32)atan2((f64)stereometria_productum(spectat, foras),
+        (f64)stereometria_productum(spectat, retro));
+}
+
+/* Polus inter cubitum cycli et cubitum arcus: angulus miscetur, non
+ * directio. Directio per summum transiret, quo umerus non sinit */
+interior StereometriaVector
+_polum_miscere (
+    constans StereometriaMatrix* corpus,
+                            i32  latus,
+             StereometriaVector  cycli,      /* umerus ad carpum */
+             StereometriaVector  cubitus,    /* ab umero */
+             StereometriaVector  arcus,      /* umerus ad metam */
+             StereometriaVector  polus,
+             StereometriaVector  membrum,    /* umerus ad finem */
+                            f32  pondus)
+{
+    f32 a = _cubiti_angulus(corpus, latus, cycli, cubitus);
+    f32 b = _cubiti_angulus(corpus, latus, arcus, polus);
+    f32 g = a + (b - a) * pondus;
+
+    redde stereometria_addere(stereometria_scalare(_cum_membro(corpus,
+        membrum, stereometria_vector(-corpus->e[VIII], -corpus->e[IX],
+            -corpus->e[X])), (f32)cos((f64)g)), stereometria_scalare(
+                _cum_membro(corpus, membrum, stereometria_scalare(
+                    stereometria_vector(corpus->e[ZEPHYRUM],
+                        corpus->e[I], corpus->e[II]), latus ? -1.0f
+                            : 1.0f)), (f32)sin((f64)g)));
+}
+
 /* @pugnus: quo medium pugni perveniat; manus secundum @ante iacet */
 interior vacuum
 _bracchium_ducere (
@@ -189,6 +247,7 @@ _bracchium_ducere (
     StereometriaVector carpus = _locus(&m[manus]);
     StereometriaVector meta = stereometria_subtrahere(pugnus,
         stereometria_scalare(ante, palma * scala));
+    StereometriaVector finis;
     StereometriaVector digiti;
     MembrumFlexum flexum;
     f32 a = stereometria_longitudo(stereometria_subtrahere(cubitus,
@@ -200,12 +259,13 @@ _bracchium_ducere (
     {
         redde;
     }
-    flexum = membrum_flectere(umerus,
-        stereometria_addere(_miscere(carpus,
-        meta, pondus), foras), a,
-        b, _miscere(stereometria_scalare(stereometria_subtrahere(
-            cubitus, _miscere(umerus, carpus, 0.5f)), 1.0f / a), polus,
-            pondus));
+    finis = stereometria_addere(_miscere(carpus, meta, pondus), foras);
+    flexum = membrum_flectere(umerus, finis, a, b,
+        _polum_miscere(&m[HEROIS_CORPUS], latus,
+            stereometria_subtrahere(carpus, umerus),
+            stereometria_subtrahere(cubitus, umerus),
+            stereometria_subtrahere(meta, umerus), polus,
+            stereometria_subtrahere(finis, umerus), pondus));
     _vertere(m, superior, _inter(stereometria_subtrahere(cubitus,
         umerus), stereometria_subtrahere(flexum.medium, umerus)));
     cubitus  = _locus(&m[superior + I]);

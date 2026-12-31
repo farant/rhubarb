@@ -19,7 +19,7 @@
 #define POLI         IX
 #define POLUS_MINIMUS  (-1.95f)   /* radiantes; angustius quam
                                   * sceletus_fines */
-#define POLUS_MAXIMUS  2.42f
+#define POLUS_MAXIMUS  2.50f
 #define EMISSIO_MANET  0.24f     /* secundae */
 #define EMISSIO_REDIT  0.30f
 #define EXTENSUM     0.96f     /* pars bracchii quae tendi potest */
