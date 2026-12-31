@@ -99,6 +99,8 @@ nomen structura {
                        f32  via_duratio;
         StereometriaVector  humus;      /* ubi emersus stabit */
         StereometriaVector  foras_ab;   /* saltus, anguli */
+                       f32  tumor;      /* saltus quantum foras exeat */
+        StereometriaVector  notatum;    /* pectus cum ultimum profecit */
                        f32  haesio;     /* quamdiu via clausa sit */
                        f32  descensus;  /* quamdiu deorsum tendatur */
                        f32  dimissa;    /* altitudo ansae relictae */

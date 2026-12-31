@@ -702,7 +702,8 @@ _incipere (
 {
     scansor_initiare(&cursus->scansor, cursus->facies);
     scansor_ponere(&cursus->scansor, cursus->domus ? VECTOR(
-        cursus->cursus ? 7.4f : 2.6f, 1.3f, 0.75f) : VECTOR(-6.6f, 1.3f, 1.1f), VECTOR(0.0f, 0.0f, 1.0f));
+        cursus->cursus ? 7.4f : 2.6f, 1.3f, 0.75f) : VECTOR(-6.6f, 1.3f,
+        1.1f), VECTOR(0.0f, 0.0f, 1.0f));
     cursus->oculi_scopus    = cursus->scansor.pectus;
     cursus->fabulae_tempus  = 0.0f;
     cursus->fabulae_versus  = -I;
@@ -715,7 +716,7 @@ _fabulam_agere (
 {
     constans Fabula* f = cursus->cursus ? FABULA_CURSUS
         : cursus->domus ? FABULA_DOMUS : FABULA_SAXI;
-                i32  n = (i32)((cursus->cursus
+                i32 n = (i32)((cursus->cursus
                     ? magnitudo(FABULA_CURSUS) : cursus->domus
                     ? magnitudo(FABULA_DOMUS) : magnitudo(FABULA_SAXI))
                     / magnitudo(Fabula));
@@ -734,7 +735,7 @@ _fabulam_agere (
     {
         cursus->iussa.salit     = f[k].salit;
         cursus->iussa.dimittit  = f[k].dimittit;
-        cursus->iussa.resilit = f[k].resilit;
+        cursus->iussa.resilit   = f[k].resilit;
         cursus->fabulae_versus  = (s32)k;
     }
     cursus->fabulae_tempus += GRADUS_SECUNDAE;
@@ -790,15 +791,16 @@ interior vacuum
 _oculum_curare (
     Cursus* cursus)
 {
-    hic_manens constans f32 SITUS[] = { 24.0f, -24.0f, 62.0f, -62.0f };
-    constans Scansor* s = &cursus->scansor;
-                 f32  petitum = -(f32)atan2((f64)s->foras.x,
-                     (f64)s->foras.z) * 180.0f / STEREOMETRIA_PI;
-                 f32  d = petitum - cursus->facies_gyrus;
-                 f32  optimum = 0.0f;
-                 f32  liberum[IV];
-                 i32  k;
-                 f32  procul;
+    hic_manens constans f32 SITUS[] = { 24.0f, -24.0f, 62.0f,
+        -62.0f };
+           constans Scansor* s = &cursus->scansor;
+                        f32  petitum = -(f32)atan2((f64)s->foras.x,
+                            (f64)s->foras.z) * 180.0f / STEREOMETRIA_PI;
+                 f32 d        = petitum - cursus->facies_gyrus;
+                 f32 optimum  = 0.0f;
+                 f32 liberum[IV];
+                 i32 k;
+                 f32 procul;
 
     d = d - 360.0f * (f32)floor((f64)((d + 180.0f) / 360.0f));
     cursus->facies_gyrus += d * 2.6f * GRADUS_SECUNDAE;
@@ -853,7 +855,7 @@ _gradi (
     scansor_gradi(&cursus->scansor, &cursus->iussa, GRADUS_SECUNDAE);
     cursus->iussa.salit     = FALSUM;
     cursus->iussa.dimittit  = FALSUM;
-    cursus->iussa.resilit = FALSUM;
+    cursus->iussa.resilit   = FALSUM;
     _oculum_curare(cursus);
     _metiri(cursus, &prior);
     cursus->oculi_scopus = stereometria_miscere(cursus->oculi_scopus,

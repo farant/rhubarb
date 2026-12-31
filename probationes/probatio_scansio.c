@@ -315,8 +315,8 @@ _angiportum_struere (
               StatuaStructor* s = statua_structor_creare(c->piscina);
                          s32  m = statua_structor_materia(s, 200.0f,
                              200.0f, 200.0f, FALSUM);
-                         i32  d;
-                         i32  k;
+                         i32 d;
+                         i32 k;
 
     statua_structor_capsa(s, m, VECTOR(0.0f, -1.0f, 0.0f), VECTOR(60.0f,
         1.0f, 60.0f));
@@ -383,15 +383,50 @@ _sectio_cursus (
 }
 
 interior vacuum
+_sectio_subgrunda (
+    CredoContextus* c)
+{
+    StatuaStructor* structor = statua_structor_creare(c->piscina);
+               s32  m = statua_structor_materia(structor, 200.0f,
+                   200.0f, 200.0f, FALSUM);
+    ScansioFacies* f;
+          Scansor  s;
+          Mensura  n;
+
+    memset(&n, ZEPHYRUM, magnitudo(n));
+    statua_structor_capsa(structor, m, VECTOR(0.0f, 0.0f, -2.0f),
+        VECTOR(8.0f, 4.8f, 4.0f));
+    statua_structor_capsa(structor, m, VECTOR(0.0f, -1.0f, 0.0f),
+        VECTOR(40.0f, 1.0f, 40.0f));
+    statua_structor_capsa(structor, m, VECTOR(0.0f, 2.6f, 0.0f),
+        VECTOR(6.0f, 0.2f, 0.3f));
+    /* tectum planum I.II ante parietem prominens */
+    statua_structor_capsa(structor, m, VECTOR(0.0f, 4.8f, -2.0f),
+        VECTOR(8.4f, 0.25f, 6.4f));
+    f = scansio_facies_struere(statua_structor_finire(structor), NIHIL,
+        c->piscina);
+    scansor_initiare(&s, f);
+    scansor_ponere(&s, VECTOR(0.0f, 1.3f, 0.7f), VECTOR(0.0f, 0.0f,
+        1.0f));
+
+    CREDO_GRADUS("circum tectum prominens salit et super id stat");
+    _agere(&s, &n, 0.0f, 1.0f, FALSUM, 1200u);
+    CREDO_AEQUALIS_I32((i32)s.status, (i32)SCANSOR_STAT);
+    CREDO_VERUM(s.pectus.y > 6.2f && s.pectus.y < 6.4f);
+    CREDO_VERUM(n.lapsus == 0.0f);
+    CREDO_VERUM(n.defectus < 0.02f);
+}
+
+interior vacuum
 _sectio_lapsus (
     CredoContextus* c)
 {
     ScansioFacies* f = _parietem_struere(c, 9.0f, VERUM, NIHIL,
         ZEPHYRUM);
-          Scansor  s;
-          Mensura  m;
-              i32  k;
-              f32  ab;
+          Scansor s;
+          Mensura m;
+              i32 k;
+              f32 ab;
 
     memset(&m, ZEPHYRUM, magnitudo(m));
     scansor_initiare(&s, f);
@@ -425,6 +460,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "saxum", _sectio_saxum, NIHIL, NIHIL, NIHIL, NIHIL },
     { "domus", _sectio_domus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "cursus", _sectio_cursus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "subgrunda", _sectio_subgrunda, NIHIL, NIHIL, NIHIL, NIHIL },
     { "lapsus", _sectio_lapsus, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

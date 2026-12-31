@@ -456,6 +456,20 @@
     <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
     <exitus via="bin/scansor" provenientia="relatio"/>
   </actio>
+  <!-- scansio_iudicare: parietes sine via in formis genitis, sumptus -->
+  <actio titulus="scansio_iudicare" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/scansio_iudicare_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/scansio_iudicare"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/scansio_iudicare/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/scansio_iudicare_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/scansio_iudicare" provenientia="relatio"/>
+  </actio>
   <!-- corpora_specimen: duae formae et tactus earum in pictura -->
   <actio titulus="corpora_specimen" genus="institutio">
     <mandatum>

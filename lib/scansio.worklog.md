@@ -29,3 +29,22 @@ corner, a drop (down), a leap straight that way, a leap roughly that way.
   eight the further hand; never both hands.
 - A leap ends with half the waiting time already used, so chained leaps
   do not pause.
+
+## 2026-12-30 (evening): real houses and cliffs, and a judge
+
+`bin/scansio_iudicare` loads any GLB models as one place, sends a climber
+up every outside wall and reports how many it tops, and what it costs.
+
+- Three measuring mistakes to remember: the "next edge" was first taken
+  from the feet (so it found the edge already in the hands); climbers
+  were started on the ground INSIDE solid houses (`_intra_solidum` now
+  drops those); feet shuffling in place counted as progress, so the
+  climber never looked for a leap (`notatum` / PROFECTUS fixes that).
+- Leaps test three paths, straight and swung out by 0.5 and 1.0, so a
+  projecting roof or cornice no longer stops them. Longest leap 3.3.
+- Path tests are the dear part: only a hold that would win is tested, and
+  a failed search waits MORA_QUAERENDI before the next one.
+- Generated cliffs: 89 to 98% of walls topped. Generated towns: 15 to
+  25%, because window sills, lintels and door frames are flat panels.
+  With real sills, lintels, stone courses and quoins (trial patch to
+  oppidum_statua, not in this branch): 48 to 55%.

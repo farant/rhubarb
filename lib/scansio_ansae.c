@@ -14,7 +14,7 @@
 #define ACIES_MAXIMA      0.94f    /* cosinus: planius non tenetur */
 #define INTUS_PROCUL      12.0f
 #define SPATIUM_MANUS     0.12f
-#define CANDIDATI         256u
+#define CANDIDATI         2048u    /* domus genitae densae sunt */
 #define UNCIA             1024.0f  /* loci verticum aequandi */
 
 nomen structura {
@@ -23,6 +23,7 @@ nomen structura {
     StereometriaVector c;
     StereometriaVector normalis;
                    b32 libera;
+                   i32 forma;
 } Triangulum;
 
 /* costa trianguli unius; extrema ordinata, ut par eius iuxta cadat */
@@ -75,28 +76,15 @@ _capsa_trianguli (
     redde k;
 }
 
-interior b32
-_triangula_legere (
-           ScansioFacies* f,
-         constans Statua* statua,
-            constans b32* liberae,
-                 Piscina* piscina)
+interior i32
+_triangula_numerare (
+    constans Statua* statua)
 {
-    StereometriaMatrix* matrices = (StereometriaMatrix*)
-        piscina_allocare_ordinatum(piscina,
-            (memoriae_index)(statua->nodorum + I)
-            * magnitudo(StereometriaMatrix), VIII);
-                   i32 totum    = ZEPHYRUM;
-                   i32 n;
-                   i32 p;
-                   i32 k;
+    i32 totum = ZEPHYRUM;
+    i32 n;
+    i32 p;
 
-    si (!matrices)
-    {
-        redde FALSUM;
-    }
-    statua_positura(statua, -I, 0.0f, matrices);
-    per (n = ZEPHYRUM; n < statua->nodorum; n++)
+    per (n = ZEPHYRUM; statua && n < statua->nodorum; n++)
     {
         si (statua->nodi[n].rete >= ZEPHYRUM)
         {
@@ -110,17 +98,34 @@ _triangula_legere (
             }
         }
     }
-    si (totum == ZEPHYRUM)
+    redde totum;
+}
+
+interior b32
+_triangula_legere (
+      ScansioFacies* f,
+    constans Statua* statua,
+       constans b32* liberae,
+                i32  forma,
+            Piscina* piscina)
+{
+    StereometriaMatrix* matrices;
+                   i32  n;
+                   i32  p;
+                   i32  k;
+
+    si (!statua)
+    {
+        redde VERUM;
+    }
+    matrices = (StereometriaMatrix*)piscina_allocare_ordinatum(piscina,
+        (memoriae_index)(statua->nodorum + I)
+        * magnitudo(StereometriaMatrix), VIII);
+    si (!matrices)
     {
         redde FALSUM;
     }
-    f->triangula = (Triangulum*)piscina_allocare_ordinatum(piscina,
-        (memoriae_index)totum * magnitudo(Triangulum), VIII);
-    f->index = corpora_index_creare(piscina, totum, 0.001f);
-    si (!f->triangula || !f->index)
-    {
-        redde FALSUM;
-    }
+    statua_positura(statua, -I, 0.0f, matrices);
     per (n = ZEPHYRUM; n < statua->nodorum; n++)
     {
         constans StatuaRete* r;
@@ -147,6 +152,7 @@ _triangula_legere (
                 t->normalis = stereometria_normalizare(
                     stereometria_crux(stereometria_subtrahere(t->b,
                         t->a), stereometria_subtrahere(t->c, t->a)));
+                t->forma = forma;
                 t->libera = liberae && pars->materia >= ZEPHYRUM
                     && liberae[pars->materia];
                 si (stereometria_longitudo(t->normalis) < 0.5f)
@@ -227,6 +233,7 @@ scansio_radium_mittere (
             tactus->distantia  = d;
             tactus->normalis   = t->normalis;
             tactus->libera     = t->libera;
+            tactus->forma      = t->forma;
             tactus->adversa     = stereometria_productum(t->normalis,
                 directio) < 0.0f;
             tactus->locus       = stereometria_addere(origo,
@@ -441,17 +448,18 @@ _costas_percurrere (
 }
 
 ScansioFacies*
-scansio_facies_struere (
-    constans Statua* statua,
-       constans b32* liberae,
-            Piscina* piscina)
+scansio_facies_ex_statuis (
+    constans Statua* constans* statuae,
+       constans b32* constans* liberae,
+                          i32  numerus,
+                      Piscina* piscina)
 {
     ScansioFacies* f;
             Costa* costae;
               i32  totum;
               i32  k;
 
-    si (!statua || !piscina)
+    si (!statuae || !piscina)
     {
         redde NIHIL;
     }
@@ -462,9 +470,29 @@ scansio_facies_struere (
         redde NIHIL;
     }
     memset(f, ZEPHYRUM, magnitudo(*f));
-    si (!_triangula_legere(f, statua, liberae, piscina))
+    totum = ZEPHYRUM;
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        totum += _triangula_numerare(statuae[k]);
+    }
+    si (totum == ZEPHYRUM)
     {
         redde NIHIL;
+    }
+    f->triangula = (Triangulum*)piscina_allocare_ordinatum(piscina,
+        (memoriae_index)totum * magnitudo(Triangulum), VIII);
+    f->index = corpora_index_creare(piscina, totum, 0.001f);
+    si (!f->triangula || !f->index)
+    {
+        redde NIHIL;
+    }
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        si (!_triangula_legere(f, statuae[k], liberae ? liberae[k]
+            : NIHIL, k, piscina))
+        {
+            redde NIHIL;
+        }
     }
     costae = (Costa*)piscina_allocare_ordinatum(piscina,
         (memoriae_index)f->triangulorum * III * magnitudo(Costa),
@@ -494,6 +522,15 @@ scansio_facies_struere (
     }
     (vacuum)_costas_percurrere(f, costae, f->triangulorum * III, VERUM);
     redde f;
+}
+
+ScansioFacies*
+scansio_facies_struere (
+    constans Statua* statua,
+       constans b32* liberae,
+            Piscina* piscina)
+{
+    redde scansio_facies_ex_statuis(&statua, &liberae, I, piscina);
 }
 
 constans ScansioAnsa*

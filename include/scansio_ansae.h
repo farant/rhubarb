@@ -37,6 +37,7 @@ nomen structura {
                    b32 libera;
                    b32 adversa;    /* faciem a fronte offendit;
                                     * FALSUM: ex solido exit */
+                   i32 forma;      /* statua cuius facies est */
 } ScansioTactus;
 
 /*
@@ -51,6 +52,15 @@ scansio_facies_struere (
     constans Statua* statua,
        constans b32* liberae,
             Piscina* piscina);
+
+/* idem ex statuis pluribus simul (oppidum ex partibus). @liberae: per
+ * statuam ut supra, NIHIL = nulla usquam */
+ScansioFacies*
+scansio_facies_ex_statuis (
+    constans Statua* constans* statuae,
+       constans b32* constans* liberae,
+                          i32  numerus,
+                      Piscina* piscina);
 
 constans ScansioAnsa*
 scansio_ansae (
