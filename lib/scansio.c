@@ -5,6 +5,7 @@
 #include <string.h>
 
 #define DISTANTIA_MURI     0.40f    /* pectus a muro */
+#define GENU_A_MURO        0.12f
 #define VISUS_MURI         1.9f
 #define ANSAE_CANDIDATAE   XLVIII
 #define ANSAE_SALTUS       1024u    /* intra saltum unum */
@@ -159,9 +160,10 @@ scansor_ponere (
 
         m->locus = ADDERE(pectus, _in_muro(&a, QUIES[k][ZEPHYRUM],
             QUIES[k][I]));
-        m->foras  = s->foras;
-        m->pars   = 1.0f;
-        m->ansa   = -I;
+        m->foras   = s->foras;
+        m->pars    = 1.0f;
+        m->ansa    = -I;
+        m->digiti  = PER(s->foras, -1.0f);
     }
 }
 
@@ -1577,8 +1579,121 @@ _scopus_corporis (
     redde ADDERE(scopus, PER(a->foras, DISTANTIA_MURI - distantia));
 }
 
-vacuum
-scansor_gradi (
+
+/* ==================================================
+ * Pedes
+ * ================================================== */
+
+/* digiti versus id quod premunt; pes liber digitis deorsum pendet */
+interior vacuum
+_digitos_curare (
+    Scansor* s,
+        f32  dt)
+{
+    StereometriaVector frons = stereometria_normalizare(
+        stereometria_vector(-s->foras.x, 0.0f, -s->foras.z));
+                   f32 quota = 1.0f - (f32)exp((f64)(-12.0f * dt));
+                   i32 k;
+
+    per (k = SCANSOR_PES_SINISTER; k <= SCANSOR_PES_DEXTER; k++)
+    {
+              ScansorManus* m      = &s->membra[k];
+        StereometriaVector  foras  = m->pars < 1.0f ? m->ad_foras
+            : m->foras;
+        StereometriaVector via     = frons;
+                       f32 planus  = 0.0f;
+
+        si (s->status == SCANSOR_STAT || (m->tenet && foras.y > 0.7f))
+        {
+            planus = 1.0f;
+        }
+        alioquin si (m->tenet)
+        {
+            /* pes murum premit, numquam a fronte corporis aversus */
+            via = ADDERE(PER(stereometria_vector(-foras.x, 0.0f,
+                -foras.z), 0.7f), PER(frons, 0.9f));
+        }
+        alioquin
+        {
+            via = ADDERE(PER(frons, 0.75f), PER(_caelum(), -0.65f));
+        }
+        m->planus += (planus - m->planus) * quota;
+        m->digiti = stereometria_normalizare(ADDERE(PER(m->digiti, 1.0f
+            - quota), PER(stereometria_normalizare(via), quota)));
+    }
+}
+
+/* talus et pes ex loco quem planta premit */
+interior StereometriaVector
+_talum_ponere (
+    constans ScansorManus* m,
+               ScansorPes* pes)
+{
+    pes->via     = m->digiti;
+    pes->sursum  = stereometria_normalizare(DEMERE(_caelum(), PER(
+        pes->via, pes->via.y)));
+    redde ADDERE(m->locus, ADDERE(PER(pes->via, -SCANSOR_PES * (1.0f
+        - 0.7f * m->planus)), PER(pes->sursum, SCANSOR_TALUS)));
+}
+
+/* planta talum pictum sequitur, etiam si crus non attingit */
+interior vacuum
+_tactum_ponere (
+       ScansorPositura* p,
+                   i32  k,
+    StereometriaVector  talus,
+    StereometriaVector  locus)
+{
+    p->pedes[k - SCANSOR_PES_SINISTER].tactus = ADDERE(locus, DEMERE(
+        p->membra[k].finis, talus));
+}
+
+/* genu ante corpus et foras a latere flectitur, sed ante murum manet:
+ * quantum in frontem vertatur bisectione */
+interior MembrumFlexum
+_crus_flectere (
+         constans Scansor* s,
+            constans Axes* a,
+       StereometriaVector  coxa,
+       StereometriaVector  talus,
+                      f32  latus)
+{
+    StereometriaVector ad_latus = ADDERE(PER(a->dextra, latus),
+        PER(a->sursum, 0.2f));
+         MembrumFlexum m;
+                   f32 minus  = 0.0f;
+                   f32 plus   = 1.0f;
+                   i32 k;
+
+    per (k = ZEPHYRUM; k < VIII; k++)
+    {
+        f32 w = k == ZEPHYRUM ? 1.0f : (minus + plus) * 0.5f;
+
+        m = membrum_flectere(coxa, talus, SCANSOR_CRUS, SCANSOR_CRUS,
+            ADDERE(PER(ad_latus, 1.0f - 0.6f * w), PER(a->foras, -w)));
+        si (stereometria_productum(DEMERE(m.medium, s->pectus),
+            a->foras)
+            > GENU_A_MURO - DISTANTIA_MURI)
+        {
+            si (k == ZEPHYRUM)
+            {
+                redde m;
+            }
+            minus = w;
+        }
+        alioquin
+        {
+            plus = w;
+        }
+    }
+    redde membrum_flectere(coxa, talus, SCANSOR_CRUS, SCANSOR_CRUS,
+        ADDERE(PER(ad_latus, 1.0f - 0.6f * minus), PER(a->foras,
+        -minus)));
+}
+
+
+interior vacuum
+_gradum_facere (
                   Scansor* s,
     constans ScansorIussa* iussa,
                       f32  dt)
@@ -1737,6 +1852,20 @@ scansor_gradi (
  * ================================================== */
 
 vacuum
+scansor_gradi (
+                  Scansor* s,
+    constans ScansorIussa* iussa,
+                      f32  dt)
+{
+    si (!s->facies || !(dt > 0.0f))
+    {
+        redde;
+    }
+    _gradum_facere(s, iussa, dt);
+    _digitos_curare(s, dt);
+}
+
+vacuum
 scansor_positura (
      constans Scansor* s,
       ScansorPositura* p)
@@ -1771,8 +1900,6 @@ scansor_positura (
     per (k = ZEPHYRUM; k < SCANSOR_MEMBRA; k++)
     {
                        f32 latus = (k & I) ? 1.0f : -1.0f;
-                       f32 os = _manus_est(k) ? SCANSOR_BRACCHIUM
-                           : SCANSOR_CRUS;
         StereometriaVector polus;
 
         si (_manus_est(k))
@@ -1782,18 +1909,20 @@ scansor_positura (
                 : ADDERE(ADDERE(PER(a.dextra, 0.55f * latus),
                 PER(a.sursum, -0.9f)), PER(s->foras, 0.35f));
         }
-        alioquin si (s->status == SCANSOR_STAT)
-        {
-            polus = ADDERE(PER(s->foras, -1.0f), PER(a.dextra, 0.2f
-                * latus));
-        }
         alioquin
         {
-            polus = ADDERE(ADDERE(PER(a.dextra, 0.7f * latus),
-                PER(a.sursum, 0.2f)), PER(s->foras, 0.7f));
+            StereometriaVector talus = _talum_ponere(&s->membra[k],
+                &p->pedes[k - SCANSOR_PES_SINISTER]);
+
+            p->membra[k]  = _crus_flectere(s, &a, _radix_membri(s, &a,
+                s->pectus, k), talus, latus);
+            _tactum_ponere(p, k, talus, s->membra[k].locus);
+            p->foras[k]   = s->membra[k].foras;
+            perge;
         }
         p->membra[k] = membrum_flectere(_radix_membri(s, &a, s->pectus,
-            k), s->membra[k].locus, os, os, polus);
+            k), s->membra[k].locus, SCANSOR_BRACCHIUM,
+            SCANSOR_BRACCHIUM, polus);
         p->foras[k] = s->membra[k].foras;
     }
 }

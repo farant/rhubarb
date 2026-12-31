@@ -37,7 +37,9 @@
 /* mensurae corporis II unitates alti (unitates mundi) */
 #define SCANSOR_BRACCHIUM    0.44f     /* os unum; duo in membro */
 #define SCANSOR_CRUS         0.42f
-#define SCANSOR_STATURA      1.24f     /* pectus supra pedes stantis */
+#define SCANSOR_PES          0.22f     /* a talo ad digitos */
+#define SCANSOR_TALUS        0.07f     /* talus supra plantam */
+#define SCANSOR_STATURA      1.30f     /* pectus supra pedes stantis */
 
 nomen enumeratio {
     SCANSOR_MANUS_SINISTRA = ZEPHYRUM,
@@ -78,6 +80,8 @@ nomen structura {
                    f32 duratio;
                    b32 tenet;       /* tenet aut petit */
                    s32 ansa;        /* -1: superficies ipsa */
+    StereometriaVector digiti;      /* pedis: a talo quo digiti tendant */
+                   f32 planus;      /* pedis: I in solo stat, 0 digitis */
 } ScansorManus;
 
 nomen structura {
@@ -110,6 +114,13 @@ nomen structura {
                        i32  saltus;
 } Scansor;
 
+/* pes: digiti versus murum, calx a muro */
+nomen structura {
+    StereometriaVector via;          /* a talo ad digitos */
+    StereometriaVector sursum;
+    StereometriaVector tactus;       /* quo planta ansam premit */
+} ScansorPes;
+
 nomen structura {
     StereometriaVector pectus;
     StereometriaVector coxae;        /* medium */
@@ -119,6 +130,7 @@ nomen structura {
     StereometriaVector spectat;      /* caput quo vertatur */
          MembrumFlexum membra[SCANSOR_MEMBRA];
     StereometriaVector foras[SCANSOR_MEMBRA];
+            ScansorPes pedes[II];    /* finis cruris est TALUS */
 } ScansorPositura;
 
 vacuum

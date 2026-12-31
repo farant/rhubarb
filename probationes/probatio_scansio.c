@@ -159,7 +159,69 @@ nomen structura {
     f32 defectus;    /* finis membri ab ansa */
     f32 altum;
     b32 duae;        /* manus ambae simul solutae dum scandit */
+    f32 digiti;      /* pessimi: quantum versus frontem; -I retro */
+    f32 genua;       /* genu ante lineam coxa-talus; < 0 retro */
+    f32 gradus_pedis; /* digiti uno gradu quantum volvantur */
 } Mensura;
+
+interior vacuum
+_mensuram_vacare (
+    Mensura* m)
+{
+    memset(m, ZEPHYRUM, magnitudo(*m));
+    m->digiti  = 1.0f;
+    m->genua   = 1.0f;
+}
+
+/* ubi planta re vera sit, ex talo picto */
+interior StereometriaVector
+_plantae_locus (
+    constans ScansorPositura* p,
+            constans Scansor* s,
+                         i32  k)
+{
+    constans ScansorPes* pes = &p->pedes[k - SCANSOR_PES_SINISTER];
+
+    redde stereometria_addere(p->membra[k].finis, stereometria_addere(
+        stereometria_scalare(pes->via, SCANSOR_PES * (1.0f - 0.7f
+        * s->membra[k].planus)), stereometria_scalare(pes->sursum,
+        -SCANSOR_TALUS)));
+}
+
+/* in OMNI statu: digiti ante, genua ante */
+interior vacuum
+_pedes_metiri (
+            constans Scansor* s,
+            constans Scansor* prior,
+    constans ScansorPositura* p,
+                     Mensura* m)
+{
+    i32 k;
+
+    per (k = SCANSOR_PES_SINISTER; k <= SCANSOR_PES_DEXTER; k++)
+    {
+         constans MembrumFlexum* c   = &p->membra[k];
+             StereometriaVector  ab  = stereometria_subtrahere(c->finis,
+                 c->radix);
+             StereometriaVector ad  = stereometria_subtrahere(c->medium,
+                 c->radix);
+             StereometriaVector via = p->pedes[k
+                 - SCANSOR_PES_SINISTER].via;
+             StereometriaVector frons = stereometria_scalare(s->foras,
+                 -1.0f);
+                            f32 t   = stereometria_productum(ab, ad)
+                                / stereometria_productum(ab, ab);
+                            f32 d   = stereometria_productum(via,
+                                frons);
+
+        m->digiti = d < m->digiti ? d : m->digiti;
+        d = stereometria_productum(stereometria_subtrahere(ad,
+            stereometria_scalare(ab, t)), frons);
+        m->genua = d < m->genua ? d : m->genua;
+        d = _distantia(s->membra[k].digiti, prior->membra[k].digiti);
+        m->gradus_pedis = d > m->gradus_pedis ? d : m->gradus_pedis;
+    }
+}
 
 interior vacuum
 _agere (
@@ -197,6 +259,7 @@ _agere (
         {
             m->duae = VERUM;
         }
+        _pedes_metiri(s, &prior, &p, m);
         per (k = ZEPHYRUM; k < SCANSOR_MEMBRA; k++)
         {
             f32 d;
@@ -211,7 +274,8 @@ _agere (
                 prior.membra[k].locus);
             m->lapsus  = d > m->lapsus ? d : m->lapsus;
             d          = _distantia(s->membra[k].locus,
-                p.membra[k].finis);
+                k < SCANSOR_PES_SINISTER ? p.membra[k].finis
+                : _plantae_locus(&p, s, k));
             si (s->status != SCANSOR_EMERGIT && d > m->defectus)
             {
                 m->defectus = d;
@@ -231,8 +295,8 @@ _sectio_saxum (
           Mensura m;
           Mensura n;
 
-    memset(&m, ZEPHYRUM, magnitudo(m));
-    memset(&n, ZEPHYRUM, magnitudo(n));
+    _mensuram_vacare(&m);
+    _mensuram_vacare(&n);
     scansor_initiare(&s, f);
     scansor_ponere(&s, VECTOR(0.0f, 1.6f, 0.5f), VECTOR(0.0f, 0.0f,
         1.0f));
@@ -240,11 +304,14 @@ _sectio_saxum (
     CREDO_GRADUS("in muro libero sine ansis ad summum et super id");
     _agere(&s, &m, 0.0f, 1.0f, FALSUM, 1500u);
     CREDO_AEQUALIS_I32((i32)s.status, (i32)SCANSOR_STAT);
-    CREDO_VERUM(s.pectus.y > 7.2f && s.pectus.y < 7.3f);
+    CREDO_VERUM(s.pectus.y > 7.26f && s.pectus.y < 7.36f);
     CREDO_VERUM(s.pectus.z < 0.0f);
 
     CREDO_GRADUS("membrum tenens numquam labitur, ossa attingunt");
     CREDO_VERUM(m.lapsus == 0.0f);
+    CREDO_VERUM(m.digiti > 0.3f);
+    CREDO_VERUM(m.genua > -0.03f);
+    CREDO_VERUM(m.gradus_pedis < 0.35f);
     CREDO_VERUM(m.defectus < 0.02f);
     CREDO_FALSUM(m.duae);
 
@@ -276,7 +343,7 @@ _sectio_domus (
                     Scansor s;
                     Mensura m;
 
-    memset(&m, ZEPHYRUM, magnitudo(m));
+    _mensuram_vacare(&m);
     scansor_initiare(&s, f);
     scansor_ponere(&s, VECTOR(0.0f, 1.3f, 0.7f), VECTOR(0.0f, 0.0f,
         1.0f));
@@ -286,6 +353,9 @@ _sectio_domus (
     CREDO_AEQUALIS_I32((i32)s.status, (i32)SCANSOR_STAT);
     CREDO_VERUM(s.pectus.y > 6.5f);
     CREDO_VERUM(m.lapsus == 0.0f);
+    CREDO_VERUM(m.digiti > 0.3f);
+    CREDO_VERUM(m.genua > -0.03f);
+    CREDO_VERUM(m.gradus_pedis < 0.35f);
     CREDO_VERUM(m.defectus < 0.02f);
 
     CREDO_GRADUS("dimissus cadit, trabem praeteriens prehendit");
@@ -347,7 +417,7 @@ _sectio_cursus (
               i32  k;
               b32  volat = FALSUM;
 
-    memset(&m, ZEPHYRUM, magnitudo(m));
+    _mensuram_vacare(&m);
     memset(&iussa, ZEPHYRUM, magnitudo(iussa));
     scansor_initiare(&s, f);
     scansor_ponere(&s, VECTOR(0.6f, 2.9f, 0.7f), VECTOR(0.0f, 0.0f,
@@ -377,8 +447,11 @@ _sectio_cursus (
     CREDO_GRADUS("sursum tendens in tecto stat, numquam intra murum");
     _agere(&s, &m, 0.0f, 1.0f, FALSUM, 1200u);
     CREDO_AEQUALIS_I32((i32)s.status, (i32)SCANSOR_STAT);
-    CREDO_VERUM(s.pectus.y > 7.2f && s.pectus.y < 7.3f);
+    CREDO_VERUM(s.pectus.y > 7.26f && s.pectus.y < 7.36f);
     CREDO_VERUM(m.lapsus == 0.0f);
+    CREDO_VERUM(m.digiti > 0.3f);
+    CREDO_VERUM(m.genua > -0.03f);
+    CREDO_VERUM(m.gradus_pedis < 0.35f);
     CREDO_VERUM(m.defectus < 0.02f);
 }
 
@@ -393,7 +466,7 @@ _sectio_subgrunda (
           Scansor  s;
           Mensura  n;
 
-    memset(&n, ZEPHYRUM, magnitudo(n));
+    _mensuram_vacare(&n);
     statua_structor_capsa(structor, m, VECTOR(0.0f, 0.0f, -2.0f),
         VECTOR(8.0f, 4.8f, 4.0f));
     statua_structor_capsa(structor, m, VECTOR(0.0f, -1.0f, 0.0f),
@@ -414,6 +487,9 @@ _sectio_subgrunda (
     CREDO_AEQUALIS_I32((i32)s.status, (i32)SCANSOR_STAT);
     CREDO_VERUM(s.pectus.y > 6.2f && s.pectus.y < 6.4f);
     CREDO_VERUM(n.lapsus == 0.0f);
+    CREDO_VERUM(n.digiti > 0.3f);
+    CREDO_VERUM(n.genua > -0.03f);
+    CREDO_VERUM(n.gradus_pedis < 0.35f);
     CREDO_VERUM(n.defectus < 0.02f);
 }
 
@@ -428,7 +504,7 @@ _sectio_lapsus (
               i32 k;
               f32 ab;
 
-    memset(&m, ZEPHYRUM, magnitudo(m));
+    _mensuram_vacare(&m);
     scansor_initiare(&s, f);
     scansor_ponere(&s, VECTOR(0.0f, 7.0f, 0.5f), VECTOR(0.0f, 0.0f,
         1.0f));

@@ -48,3 +48,27 @@ up every outside wall and reports how many it tops, and what it costs.
   25%, because window sills, lintels and door frames are flat panels.
   With real sills, lintels, stone courses and quoins (trial patch to
   oppidum_statua, not in this branch): 48 to 55%.
+
+## 2026-12-30: pedes et genua
+
+Fran saw it in the film: the feet looked backwards. They were. The knee
+pole had +foras (away from the wall), so shins folded back, and the foot
+was drawn FROM the hold inwards, so the ankle sat on the hold and the
+toes went into the wall, or hung wrong when free.
+
+- The end of the leg is now the ANKLE. `ScansorPositura.pedes[]` gives
+  toes, up and contact point; the sole's contact is `membra[].locus`.
+- `ScansorManus.digiti/planus` are eased in `_digitos_curare`: toes press
+  the wall, a free foot hangs toes down, flat when standing.
+- `_crus_flectere`: knees go in front and to the side, as far in front
+  as the wall allows (bisection, GENU_A_MURO).
+- SCANSOR_STATURA 1.24 -> 1.30, the ankle height; else it stands crouched.
+- Test: digiti, genua, gradus_pedis in EVERY step of every climb. Plants
+  (knees back, feet reversed) turn it red.
+
+## 2026-12-30: muri oppidi (round 3)
+
+Rows of small stones (old scaffold holes) every 2.2 up / 2.6 along give
+more than cornerstones and cost less: towns 1 to 3 go 25/27/16% -> 74/75/68%
+of outside walls topped, triangles x1.5. Judge `-solum`: only the next
+model is rock. The town thread puts the stones in.

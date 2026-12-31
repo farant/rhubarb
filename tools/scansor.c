@@ -153,6 +153,7 @@ nomen structura {
                    b32  libera;        /* formae ubique prehensibiles */
     constans character* formae[FORMAE_MAXIMAE];
                    i32  formarum;
+                   f32  latus;         /* oculus: gradus a latere */
                    f32  initium[V];    /* X Y Z pectoris, facies X Z */
 } Optiones;
 
@@ -215,7 +216,7 @@ _usus (vacuum)
         "               [-quadra N] [-capturae A,B] [-pellicula N]\n"
         "               [-basis PATH]\n"
         "               [-forma MODEL.glb ... -initium X,Y,Z,FX,FZ\n"
-        "               [-libera]]\n"
+        "               [-libera]] [-latus DEGREES]\n"
         "Climbing on a rough cliff and on a house wall. Hands and\n"
         "feet hold real places found in the shapes.\n"
         "-domus starts at the house, -fabula plays a set climb,\n"
@@ -268,6 +269,11 @@ _optiones_legere (
             o->cursus  = VERUM;
             o->domus   = VERUM;
             o->fabula  = VERUM;
+        }
+        alioquin si (strcmp(t, "-latus") == ZEPHYRUM && atoi(v))
+        {
+            o->latus = (f32)atoi(v);
+            k++;
         }
         alioquin si (strcmp(t, "-libera") == ZEPHYRUM)
         {
@@ -720,6 +726,10 @@ _partes_struere (
         StatuaStructor* s = statua_structor_creare(cursus->piscina);
         s32 pilus = statua_structor_materia(s, 96.0f, 92.0f, 96.0f,
             FALSUM);
+        s32 corium = statua_structor_materia(s, 116.0f, 74.0f, 40.0f,
+            FALSUM);
+        s32 rostrum = statua_structor_materia(s, 236.0f, 196.0f, 96.0f,
+            FALSUM);
         s32 albus = statua_structor_materia(s, 238.0f, 232.0f, 220.0f,
             FALSUM);
         s32 niger = statua_structor_materia(s, 40.0f, 38.0f, 44.0f,
@@ -778,8 +788,11 @@ _partes_struere (
                 _os_struere(s, bracae, SCANSOR_CRUS, 0.104f, 0.075f);
                 frange;
             ordinarius:
-                statua_structor_gleba(s, niger, VECTOR(0.0f, 0.03f,
-                    -0.07f), VECTOR(0.095f, 0.07f, 0.17f), 0.0f, I);
+                /* origo talus; calx fusca post, digiti clari ante */
+                statua_structor_gleba(s, corium, VECTOR(0.0f, -0.015f,
+                    0.055f), VECTOR(0.085f, 0.06f, 0.145f), 0.0f, I);
+                statua_structor_gleba(s, rostrum, VECTOR(0.0f, -0.025f,
+                    0.175f), VECTOR(0.082f, 0.05f, 0.07f), 0.0f, I);
                 frange;
         }
         si (!_formam_finire(cursus->piscina, s, &cursus->partes[k]))
@@ -879,7 +892,8 @@ _metiri (
             prior->membra[k].locus));
         cursus->lapsus = d > cursus->lapsus ? d : cursus->lapsus;
         d = stereometria_longitudo(stereometria_subtrahere(m->locus,
-            p.membra[k].finis));
+            k <= SCANSOR_MANUS_DEXTRA ? p.membra[k].finis
+            : p.pedes[k - SCANSOR_PES_SINISTER].tactus));
         si (d > cursus->defectus && s->status != SCANSOR_EMERGIT)
         {
             cursus->defectus = d;
@@ -1095,7 +1109,6 @@ _corpus_addere (
                            b32  manus  = k <= SCANSOR_MANUS_DEXTRA;
             StereometriaVector  intro = stereometria_scalare(p.foras[k],
                 -1.0f);
-            StereometriaVector sursum = caelum;
 
         _formam_addere(cursus, &cursus->partes[manus ? PARS_BRACCHIUM
             : PARS_FEMUR], membrum_os_locare(m->radix, m->medium,
@@ -1103,17 +1116,24 @@ _corpus_addere (
         _formam_addere(cursus, &cursus->partes[manus
             ? PARS_ANTEBRACCHIUM : PARS_TIBIA], membrum_os_locare(
             m->medium, m->finis, p.frons));
-        si (intro.y < -0.8f || (cursus->scansor.status == SCANSOR_STAT))
+        si (manus)
         {
-            intro = p.frons;     /* in solo planus */
+            si (   intro.y < -0.8f || (cursus->scansor.status
+                                    == SCANSOR_STAT))
+            {
+                intro = p.frons;     /* in solo planus */
+            }
+            _formam_addere(cursus, &cursus->partes[PARS_MANUS],
+                _locatio(m->finis, caelum, intro));
         }
-        si (!manus && !cursus->scansor.membra[k].tenet)
+        alioquin
         {
-            intro = stereometria_addere(p.frons, VECTOR(0.0f, -0.8f,
-                0.0f));
+            constans ScansorPes* pes = &p.pedes[k
+                - SCANSOR_PES_SINISTER];
+
+            _formam_addere(cursus, &cursus->partes[PARS_PES], _locatio(
+                m->finis, pes->sursum, pes->via));
         }
-        _formam_addere(cursus, &cursus->partes[manus ? PARS_MANUS
-            : PARS_PES], _locatio(m->finis, sursum, intro));
     }
 }
 
@@ -1350,6 +1370,7 @@ _ludere (
     cursus->domus          = o->domus;
     cursus->cursus         = o->cursus;
     cursus->fabula         = o->fabula;
+    cursus->gyrus          = o->latus;
     cursus->initium        = VECTOR(o->initium[ZEPHYRUM], o->initium[I],
         o->initium[II]);
     cursus->initii_foras   = VECTOR(o->initium[III], 0.0f,
