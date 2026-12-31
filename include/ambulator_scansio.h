@@ -2,10 +2,11 @@
  * (scansio.h, scansor_figura.h)
  *
  * QUANDO PREHENDITUR: persona in aere est et non iam surgit, bulla
- * saltus TENETUR, baculus versus murum tendit, et ansa supra umeros
- * est. Ergo qui ambulat, currit, de margine cadit aut saltu brevi
- * salit numquam prehendit; quod infra umeros est calcatur. Qui murum
- * dimisit non iterum prehendit donec bullam denuo premat.
+ * saltus iam aliquamdiu TENETUR, baculus versus murum tendit, et ansa
+ * supra umeros est. Ergo qui ambulat, currit, de margine cadit aut
+ * bullam solum tangit (etiam in aere iterum) numquam prehendit; quod
+ * infra umeros est calcatur. Qui murum dimisit non iterum prehendit
+ * donec bullam denuo premat.
  *
  * DUM TENET: persona ipsa pendet (bulla non iam tenenda). Baculus
  * versus murum = sursum, a muro = deorsum, a latere = a latere; saltus
@@ -80,6 +81,7 @@ nomen structura {
                   Scansor scansor;
                       b32 tenet;
                       b32 soluta;      /* bulla post casum dimissa */
+                      f32 tenta;       /* quamdiu bulla tenta sit */
                       f32 reliquum;    /* temporis nondum acti */
                       f32 scala;
    AmbulatorScansioNumeri numeri;

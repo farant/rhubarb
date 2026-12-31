@@ -14,6 +14,8 @@
 #define REGIO_PROCUL       2.0f     /* a centro: regio nova petitur */
 #define GRADUS             0.0167f
 #define GRADUUM_SUMMA      VIII
+#define TENTA_MINIMA       0.25f    /* s: brevior tactus est, non
+                                     * voluntas prehendendi */
 #define SURGIT             0.8f     /* celeritas sursum: nondum */
 #define CASUS_MORA         0.75f    /* s: cadens non iam scansoris */
 #define MIXTIO_INTRAT      0.13f    /* s */
@@ -350,6 +352,7 @@ _prehendere (
                    f32  z;
 
     si (   !s->regio.facies || c->celeritas_y > SURGIT
+        || s->tenta < TENTA_MINIMA
         || !mundus_lusor_intentum(lusor, &x, &z)
         || _procul(_medium_corporis(c), s->regio.centrum))
     {
@@ -425,6 +428,7 @@ ambulator_scansionem_curare (
     {
         s->soluta = VERUM;
     }
+    s->tenta = bulla ? s->tenta + secundae : 0.0f;
     si (!s->tenet)
     {
         si (   !s->figura_valet || !lusor->positum || !c->in_aere

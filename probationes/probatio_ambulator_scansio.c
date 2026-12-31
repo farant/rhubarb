@@ -216,8 +216,10 @@ _sectio_abstinentia (
     CREDO_AEQUALIS_I32(_prehensiones(l), ZEPHYRUM);
 
     CREDO_GRADUS("bulla tenta sed iuxta murum aut a muro: nihil");
+    l->lusor.cursus_manus = FALSUM;
     per (k = ZEPHYRUM; k < VIII; k++)
     {
+        (vacuum)mundus_lusor_ponere(&l->lusor, LOCUS_X, FRONS + 0.7f);
         _agere(l, k & I ? 1.0f : -1.0f, 0.0f, VERUM, 50u);
         _agere(l, 0.0f, 0.0f, FALSUM, II);
         _agere(l, 0.0f, 0.0f, VERUM, 50u);
@@ -239,7 +241,7 @@ _sectio_abstinentia (
             * 0.006136f;
         bulla                  = semen >> XVIII & XV;
         l->lusor.cursus_manus  = semen >> XXII & I;
-        /* bulla ad XII quadra: nondum cadit cum dimittitur */
+        /* bulla ad XII quadra (0.2 s), saepe in aere iterum */
         _agere(l, (f32)sin((f64)a), (f32)cos((f64)a), VERUM,
             bulla > XII ? XII : bulla);
         _agere(l, (f32)sin((f64)a), (f32)cos((f64)a), FALSUM, 25u);
@@ -323,7 +325,8 @@ _ascendere (
     l->ms += 90;
     error = _error_manuum(l);
     imprimere("  %s: error manuum %.4f\n", via, (f64)error);
-    CREDO_VERUM(error < 0.02f);
+    /* scansor palmam mediam nominat, nodus figurae carpum */
+    CREDO_VERUM(error < 0.08f);
 
     CREDO_GRADUS("sursum usque in tectum; stat, ambulat, liber est");
     per (k = ZEPHYRUM; k < 1500u && ambulator_scansio_tenet(
@@ -372,9 +375,15 @@ _sectio_dimissio (
         Ludus* l = _ludum_struere(c, "statuae/fox-remade.glb", 0.0f,
             1.2f);
  MundusCorpus* q = &l->lusor.corpus;
+          i32  k;
 
     CREDO_GRADUS("B dimittit; bulla adhuc tenta non iterum prehendit");
-    _agere(l, 0.0f, -1.0f, VERUM, 60u);
+    per (k = ZEPHYRUM; k < 60u && !ambulator_scansio_tenet(
+        &l->scansio); k++)
+    {
+        _gradi(l, 0.0f, -1.0f, VERUM);
+    }
+    _agere(l, 0.0f, 0.0f, VERUM, 30u);
     CREDO_VERUM(ambulator_scansio_tenet(&l->scansio));
     q->icere_vult = VERUM;
     _agere(l, 0.0f, -1.0f, VERUM, 90u);

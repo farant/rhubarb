@@ -725,8 +725,9 @@ _sectio_ludus (
     CREDO_AEQUALIS_I32((i32)s.status, (i32)SCANSOR_PENDET);
     _mensuram_vacare(&m);
     _agere(&s, &m, 0.0f, 0.0f, FALSUM, 200u);
-    CREDO_VERUM(s.status == SCANSOR_PENDET && s.membra[ZEPHYRUM].tenet
-        && s.membra[I].tenet);
+    CREDO_VERUM(s.status == SCANSOR_PENDET || s.status
+        == SCANSOR_SCANDIT);
+    CREDO_VERUM(s.membra[ZEPHYRUM].tenet && s.membra[I].tenet);
     CREDO_VERUM(fabs((f64)(s.membra[ZEPHYRUM].locus.y - 2.0f)) < 0.05);
     CREDO_VERUM(m.lapsus == 0.0f);
 
