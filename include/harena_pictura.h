@@ -193,6 +193,13 @@ harena_picturam_fauces_ponere (
               f32  z,
               f32  radius);
 
+/* VERUM: oculus athletam primum solum sequitur (alter commilito est),
+ * non medium amborum */
+vacuum
+harena_picturam_primum_sequi (
+    HarenaPictura* p,
+              b32  solum);
+
 /* oculus ad (x, z) parte @pars 0 .. I trahitur, ultra athletas; 0
  * (initio): solos athletas spectat */
 vacuum

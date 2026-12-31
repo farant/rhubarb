@@ -170,6 +170,10 @@ _bellum_locare (
         d->iactus.agitur ? &d->iactus.missilia : NIHIL, p->pugna, index,
         mundi, harena_iactus_pars(&d->iactus, mundi));
     _ictus_locare(p, index, mundi);
+    si (d->bellum->altum)
+    {
+        harena_gigas_locare(p->gigantis, index, mundi);
+    }
 }
 
 /* campus turbae cum potentiis lusoris et gigante */
@@ -449,6 +453,8 @@ harena_descensus_picturam_gradui (
     i32 k;
 
     p->pugna = pugna;
+    harena_picturam_primum_sequi(p->pictura,
+        harena_descensus_commilito_adest(p->descensus));
     si (p->descensus->in_furto)
     {
         harena_furti_picturam_gradui(p->furtum, p->pictura, pugna);
@@ -519,6 +525,24 @@ harena_descensus_gigantem_gradui (
          constans Gigas* g = _gigas_praesens(p->descensus, &mores,
              &numerus);
 
+    si (p->descensus->in_bello)
+    {
+        constans HarenaBellum* b = p->descensus->bellum;
+          constans GigasMores* ducum[HARENA_BELLI_DUCES];
+                          i32  k;
+
+        per (k = ZEPHYRUM; k < HARENA_BELLI_DUCES; k++)
+        {
+            ducum[k] = harena_bellum_ducis_mores(b, k);
+        }
+        si (b->altum)
+        {
+            harena_gigas_picturam_vagorum_gradui(p->gigantis,
+                p->pictura, b->duces, HARENA_BELLI_DUCES, pugna, ducum,
+                visus);
+        }
+        redde;
+    }
     si (!g)
     {
         si (   p->gigas_pingitur && (p->descensus->in_voragine
@@ -608,6 +632,13 @@ harena_descensus_sonare (
         && k < d->hypogeum.gigantes.numerus; k++)
     {
         harena_sonum_gigantis(sonus, &d->hypogeum.gigantes.singuli[k]);
+    }
+    per (k = ZEPHYRUM; d->in_bello && k < HARENA_BELLI_DUCES; k++)
+    {
+        si (harena_bellum_dux_auditur(d->bellum, k))
+        {
+            harena_sonum_gigantis(sonus, &d->bellum->duces[k]);
+        }
     }
     si (d->merces.capti > ZEPHYRUM)
     {
@@ -750,12 +781,13 @@ harena_descensus_oculus (
 vacuum
 harena_recessum_curare (
                f32* recessus,
-    constans Pugna* pugna)
+    constans Pugna* pugna,
+               b32  duo)
 {
     constans PugnaAthleta* a     = pugna->athletae;
                       f32  meta  = 0.0f;
 
-    si (pugna->athletarum > I)
+    si (duo && pugna->athletarum > I)
     {
         f32 x = a[I].x - a[ZEPHYRUM].x;
         f32 z = a[I].z - a[ZEPHYRUM].z;

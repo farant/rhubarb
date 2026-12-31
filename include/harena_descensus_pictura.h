@@ -138,10 +138,12 @@ harena_descensus_voces_scribere (
                    constans Pictrix* pictrix,
                     HarenaScriptura* s);
 
-/* duo distantes: oculus lente recedit donec ambo videntur */
+/* duo distantes: oculus lente recedit donec ambo videntur. @duo FALSUM:
+ * lusor unus est (etiam cum commilitone), oculus redit */
 vacuum
 harena_recessum_curare (
                f32* recessus,
-    constans Pugna* pugna);
+    constans Pugna* pugna,
+               b32  duo);
 
 #endif /* HARENA_DESCENSUS_PICTURA_H */
