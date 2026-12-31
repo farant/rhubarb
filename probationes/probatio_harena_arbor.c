@@ -377,8 +377,8 @@ _sectio_victi (
 
         tabula_pixelorum_vacare(s.tabula, ZEPHYRUM);
         s.tacet = k == I;
-        harena_arbor_experientiam_pingere(&v, &artes, "Monitum", FALSUM,
-            &s);
+        harena_arbor_experientiam_pingere(&v, &artes, "Monitum",
+            HARENA_EXPERIENTIA_SUMMA, &s);
         quot[k] = ZEPHYRUM;
         per (x = ZEPHYRUM; x < HARENA_SCRIPTURAE_LATITUDO; x++)
         {
@@ -391,8 +391,8 @@ _sectio_victi (
     /* infra: summum schirmi vacuum manet */
     tabula_pixelorum_vacare(s.tabula, ZEPHYRUM);
     s.tacet = FALSUM;
-    harena_arbor_experientiam_pingere(&v, &artes, "Monitum", VERUM,
-        &s);
+    harena_arbor_experientiam_pingere(&v, &artes, "Monitum",
+        HARENA_EXPERIENTIA_TURBAE, &s);
     quot[ZEPHYRUM]  = ZEPHYRUM;
     quot[I]         = ZEPHYRUM;
     per (k = ZEPHYRUM; k < HARENA_SCRIPTURAE_LATITUDO; k++)

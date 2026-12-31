@@ -10,8 +10,6 @@
 #define REPETITIO_GRADUS  III
 #define LINEA_LATITUDO    C          /* experientiae pixela */
 #define LINEA_ALTITUDO    III
-#define LINEA_Y           XIV
-#define LINEA_Y_INFRA     CLXXII
 #define CANDET            0.8f       /* secundae post gradum novum */
 
 vacuum
@@ -336,12 +334,13 @@ harena_arbor_experientiam_pingere (
     constans ExperientiaVisus* visus,
                constans Artes* artes,
            constans character* monitum,
-                          b32  infra,
+                          i32  y,
               HarenaScriptura* s)
 {
     character textus[EXPERIENTIAE_TEXTUS];
-          i32 y      = infra ? LINEA_Y_INFRA : LINEA_Y;
-          i32 supra  = infra ? CXXXIX : XXVI;   /* nuntius */
+          i32 supra  = y == HARENA_EXPERIENTIA_SUMMA ? XXVI
+              : y == HARENA_EXPERIENTIA_BELLI ? LXIV
+              : CXXXIX;                         /* nuntius */
           i32 x      = (HARENA_SCRIPTURAE_LATITUDO - LINEA_LATITUDO)
               / II;
           i32 aurum  = RGB(CCLV, CCXX, CXX);

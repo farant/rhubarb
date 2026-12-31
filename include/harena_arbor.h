@@ -97,15 +97,20 @@ harena_arbor_victos_curare (
                  HarenaMerces* merces,
                           f32  dt);
 
+/* ubi linea stet: summum schirmi, nisi locus ipse id tenet. In bello
+ * vita dominorum imum quoque tenet */
+#define HARENA_EXPERIENTIA_SUMMA   XIV
+#define HARENA_EXPERIENTIA_BELLI   CXLVIII
+#define HARENA_EXPERIENTIA_TURBAE  CLXXII
+
 /* linea experientiae cum gradu, dum movetur; gradu novo nuntius quoque.
- * @monitum: quomodo tabella aperiatur. @infra: in imo schirmi, ubi
- * locus ipse summum tenet (turba, bellum) */
+ * @monitum: quomodo tabella aperiatur; @y: HARENA_EXPERIENTIA_... */
 vacuum
 harena_arbor_experientiam_pingere (
     constans ExperientiaVisus* visus,
                constans Artes* artes,
            constans character* monitum,
-                          b32  infra,
+                          i32  y,
               HarenaScriptura* s);
 
 #endif /* HARENA_ARBOR_H */
