@@ -284,8 +284,8 @@ interior vacuum
 _sectio_fungus (
     CredoContextus* ctx)
 {
-    StereometriaMatrix  m[HEROIS_ARTICULI];
-                Statua* s = heros_fungus(piscina_suitae);
+      StereometriaMatrix  m[HEROIS_ARTICULI];
+                  Statua* s = heros_fungus(piscina_suitae);
     constans PersonaLudi* p = persona_ludi(personam_ludi_invenire(
         "fungus"));
 

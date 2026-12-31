@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2506 questions in 682 units · quomodo 1405 · cur 341 · quid 352 · possumne 407 · quare 1</p>
+<p class="nota">2507 questions in 683 units · quomodo 1406 · cur 341 · quid 352 · possumne 407 · quare 1</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -286,6 +286,7 @@
 <li><a href="#herbarium">herbarium</a> <span class="nota">3</span></li>
 <li><a href="#heros">heros</a> <span class="nota">2</span></li>
 <li><a href="#heros_formae">heros_formae</a> <span class="nota">1</span></li>
+<li><a href="#heros_fungus">heros_fungus</a> <span class="nota">1</span></li>
 <li><a href="#heros_motus">heros_motus</a> <span class="nota">2</span></li>
 <li><a href="#heros_plagula">heros_plagula</a> <span class="nota">2</span></li>
 <li><a href="#heros_procyon">heros_procyon</a> <span class="nota">2</span></li>
@@ -3916,6 +3917,13 @@
 <ol class="quaestiones">
 <li id="heros_formae-1"><span class="status">quomodo</span>how do I sew a raised star onto a sleeve or a coat?
 <div class="responsum">Call heros_stellam with the rings of the surface, a place between the rings and an angle around them. The star follows the curve of the cloth.<br><span class="nota">symbolum <code>heros_stellam</code></span></div></li>
+</ol>
+
+<h2 id="heros_fungus">heros_fungus</h2>
+<p class="nota"><a href="../include/heros_fungus.h"><code>include/heros_fungus.h</code></a> · <a href="../lib/heros_fungus.interrogationes.stml"><code>lib/heros_fungus.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="heros_fungus-1"><span class="status">quomodo</span>how do I build the mushroom traveller?
+<div class="responsum">Call heros_fungus with an arena, then heros_motus_vestiti_addere on the result with HEROIS_FUNGI_VESTIS, so that the hands clear the jacket. Cap and satchel come off with heros_partes_celare.<br><span class="nota">symbolum <code>heros_fungus</code> <code>heros_motus_vestiti_addere</code></span></div></li>
 </ol>
 
 <h2 id="heros_motus">heros_motus</h2>

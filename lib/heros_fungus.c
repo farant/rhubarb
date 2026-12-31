@@ -19,7 +19,8 @@
 
 nomen enumeratio {
     P_STIRPS = ZEPHYRUM, P_OCULUS, P_IRIS, P_PILEUS, P_ORA, P_LAMELLAE,
-    P_VERRUCA, P_LANA, P_LANA_TORTA, P_COSTAE, P_TUNICA, P_TUNICA_INTUS, P_COLLARE,
+    P_VERRUCA, P_LANA, P_LANA_TORTA, P_COSTAE, P_TUNICA, P_TUNICA_INTUS,
+        P_COLLARE,
     P_FILUM, P_BRACAE, P_LIMBUS, P_CINGULUM, P_METALLUM, P_LORUM,
     P_PERA, P_CUTIS
 } Pictura;
@@ -54,9 +55,9 @@ _stirpem_pingere (
     StereometriaVector q    = t->locus;
                    f32 lux  = 1.0f + (heros_pili(t->x, t->y, V) - 1.0f)
                        * 0.55f;
-                   f32 dx   = (_modulus(q.x) - 0.325f) / 0.095f;
-                   f32 dy   = (q.y - 2.725f) / 0.080f;
-                   f32 m    = 1.25f - (dx * dx + dy * dy);
+                   f32 dx  = (_modulus(q.x) - 0.325f) / 0.095f;
+                   f32 dy  = (q.y - 2.725f) / 0.080f;
+                   f32 m   = 1.25f - (dx * dx + dy * dy);
 
     si (q.z > 0.0f && _modulus(q.x) < 0.085f && _modulus(q.y - 2.705f)
         < 0.0125f)
@@ -81,15 +82,15 @@ _pileum_pingere (
     constans IncolaTexellum* t,
                          i8* rgb)
 {
-    f32 x    = t->locus.x / PILEI_LATUS;
-    f32 z    = t->locus.z / PILEI_IMUM;
-    f32 r    = (f32)sqrt((f64)(x * x + z * z));
-    s32 a    = (s32)(atan2((f64)x, (f64)z) * 46.0);
+    f32 x = t->locus.x / PILEI_LATUS;
+    f32 z = t->locus.z / PILEI_IMUM;
+    f32 r = (f32)sqrt((f64)(x * x + z * z));
+    s32 a = (s32)(atan2((f64)x, (f64)z) * 46.0);
     f32 lux  = 0.93f + 0.14f * (f32)heros_sors(a, (s32)(r * 7.0f),
         XVII) / 255.0f;
 
-    lux *= heros_granum(t->x, t->y, XI);
-    r = r > 1.0f ? 1.0f : r;
+    lux  *= heros_granum(t->x, t->y, XI);
+    r    = r > 1.0f ? 1.0f : r;
     heros_tingere(rgb, 236.0f - 18.0f * r, 122.0f - 44.0f * r, 56.0f
         - 22.0f * r, lux);
 }
@@ -100,11 +101,11 @@ _lamellas_pingere (
     constans IncolaTexellum* t,
                          i8* rgb)
 {
-    f32 x   = t->locus.x / PILEI_LATUS;
-    f32 z   = t->locus.z / PILEI_IMUM;
-    f32 r   = (f32)sqrt((f64)(x * x + z * z));
-    i32 a   = (i32)((atan2((f64)x, (f64)z) / 6.2831853 + 1.0) * 108.0);
-    f32 lux = a % II ? 1.06f : r < 0.62f ? 0.74f : 0.82f;
+    f32 x    = t->locus.x / PILEI_LATUS;
+    f32 z    = t->locus.z / PILEI_IMUM;
+    f32 r    = (f32)sqrt((f64)(x * x + z * z));
+    i32 a    = (i32)((atan2((f64)x, (f64)z) / 6.2831853 + 1.0) * 108.0);
+    f32 lux  = a % II ? 1.06f : r < 0.62f ? 0.74f : 0.82f;
 
     lux *= 0.80f + 0.24f * (r > 1.0f ? 1.0f : r);
     heros_tingere(rgb, 238.0f, 216.0f, 168.0f, lux);
@@ -143,9 +144,9 @@ _tunicam_pingere (
     constans IncolaTexellum* t,
                          i8* rgb)
 {
-    f32 lux = heros_granum(t->x, t->y, III);
-    i32 sx  = heros_sors(t->x, V, XLI);
-    i32 sy  = heros_sors(IX, t->y, XLIII);
+    f32 lux  = heros_granum(t->x, t->y, III);
+    i32 sx   = heros_sors(t->x, V, XLI);
+    i32 sy   = heros_sors(IX, t->y, XLIII);
 
     si (   (sx < XLVI && heros_sors(t->x, t->y / V, XLVII) > LXX)
         || (sy < XLVI && heros_sors(t->x / V, t->y, LIII) > LXX))
@@ -165,9 +166,9 @@ _peram_pingere (
     constans IncolaTexellum* t,
                          i8* rgb)
 {
-    f32 lux = heros_granum(t->x, t->y, XIII);
-    s32 x   = t->x < ZEPHYRUM ? -t->x - I : t->x;
-    s32 ora = t->latitudo / II - x;
+    f32 lux  = heros_granum(t->x, t->y, XIII);
+    s32 x    = t->x < ZEPHYRUM ? -t->x - I : t->x;
+    s32 ora  = t->latitudo / II - x;
     s32 sum = t->y < t->altitudo - t->y - I ? t->y : t->altitudo - t->y
         - I;
 
@@ -200,7 +201,7 @@ _pingere (
             _stirpem_pingere(t, rgb);
             redde;
         casus P_OCULUS:
-            si ((x == -I || x == -II) && (y == t->altitudo / II - II
+            si (   (x == -I || x == -II) && (y == t->altitudo / II - II
                 || y == t->altitudo / II - III))
             {
                 heros_tingere(rgb, 250.0f, 246.0f, 238.0f, 1.0f);
@@ -227,7 +228,8 @@ _pingere (
             _lanam_pingere(t, rgb);
             redde;
         casus P_LANA_TORTA:
-            heros_tingere(rgb, 226.0f, 192.0f, 148.0f, lux * ((i32)(x + y
+            heros_tingere(rgb, 226.0f, 192.0f, 148.0f, lux * ((i32)(x
+                + y
                 + 4096) % III == ZEPHYRUM ? 0.84f : 1.02f));
             redde;
         casus P_COSTAE:
@@ -379,9 +381,9 @@ _verrucam (
 
         v[k].centrum  = stereometria_addere(o, stereometria_scalare(n,
             h));
-        v[k].u        = stereometria_scalare(tr, r * l);
-        v[k].v        = stereometria_scalare(ex, r * l * 0.80f);
-        v[k].dentes   = k == II ? 0.14f : 0.0f;
+        v[k].u       = stereometria_scalare(tr, r * l);
+        v[k].v       = stereometria_scalare(ex, r * l * 0.80f);
+        v[k].dentes  = k == II ? 0.14f : 0.0f;
     }
     incola_fabrica_anulos(f, HEROIS_PILLEUS, P_VERRUCA, v, IV, VI,
         -180.0f, 180.0f, regio);
@@ -476,8 +478,8 @@ _caput (
         NIHIL);
     per (k = ZEPHYRUM; k < II; k++)
     {
-        f32 s    = k ? -1.0f : 1.0f;
-        s32 nodus = (s32)(HEROIS_OCULUS_SINISTER + k);
+        f32 s      = k ? -1.0f : 1.0f;
+        s32 nodus  = (s32)(HEROIS_OCULUS_SINISTER + k);
 
         incola_fabrica_globum(f, nodus, P_IRIS, _v(s * 0.195f, 2.895f,
             0.368f), _v(0.104f, 0.0f, -s * 0.042f), _v(0.0f, 0.107f,
@@ -587,14 +589,14 @@ _funes (
 
             per (k = ZEPHYRUM; k < XIII; k++)
             {
-                f32 u  = (f32)k / 12.0f;
-                f32 y  = 2.32f - 0.99f * u;
-                f32 rx = 0.430f + 0.165f * (f32)sqrt((f64)u);
-                f32 rz = 0.375f + 0.145f * (f32)sqrt((f64)u);
-                f32 s  = (k + j) % II ? 1.0f : -1.0f;
-                f32 a  = g + s * 0.046f;
+                f32 u   = (f32)k / 12.0f;
+                f32 y   = 2.32f - 0.99f * u;
+                f32 radius_x  = 0.430f + 0.165f * (f32)sqrt((f64)u);
+                f32 radius_z  = 0.375f + 0.145f * (f32)sqrt((f64)u);
+                f32 s   = (k + j) % II ? 1.0f : -1.0f;
+                f32 a   = g + s * 0.046f;
 
-                via[k]    = _v(rx * (f32)sin((f64)a), y, 0.02f + rz
+                via[k]    = _v(radius_x * (f32)sin((f64)a), y, 0.02f + radius_z
                     * (f32)cos((f64)a) + 0.004f * s);
                 radii[k]  = k == ZEPHYRUM || k == XII ? 0.0f : 0.026f;
             }
@@ -662,13 +664,13 @@ _in_veste (
     f32 s)
 {
     f32 u  = (2.45f - y) / 1.16f;
-    f32 rx = 0.480f + 0.285f * (f32)sqrt((f64)(u < 0.0f ? 0.0f : u))
+    f32 radius_x = 0.480f + 0.285f * (f32)sqrt((f64)(u < 0.0f ? 0.0f : u))
         + 0.020f;
-    f32 rz = 0.405f + 0.215f * (f32)sqrt((f64)(u < 0.0f ? 0.0f : u))
+    f32 radius_z = 0.405f + 0.215f * (f32)sqrt((f64)(u < 0.0f ? 0.0f : u))
         + 0.020f;
-    f32 m  = 1.0f - (x / rx) * (x / rx);
+    f32 m  = 1.0f - (x / radius_x) * (x / radius_x);
 
-    redde _v(x, y, s * rz * (f32)sqrt((f64)(m < 0.0f ? 0.0f : m))
+    redde _v(x, y, s * radius_z * (f32)sqrt((f64)(m < 0.0f ? 0.0f : m))
         - 0.02f);
 }
 
@@ -713,11 +715,11 @@ _lorum (
             StereometriaVector w = stereometria_normalizare(
                 stereometria_crux(t, n));
 
-            n            = stereometria_crux(w, t);
-            a[k].centrum = via[k];
-            a[k].u       = stereometria_scalare(w, 0.050f);
-            a[k].v       = stereometria_scalare(n, 0.018f);
-            a[k].dentes  = 0.0f;
+            n             = stereometria_crux(w, t);
+            a[k].centrum  = via[k];
+            a[k].u        = stereometria_scalare(w, 0.050f);
+            a[k].v        = stereometria_scalare(n, 0.018f);
+            a[k].dentes   = 0.0f;
             si (j == ZEPHYRUM && k == II)
             {
                 /* fibula prope umerum */
@@ -876,9 +878,9 @@ _crus (
             0.09f },
         { 0.0f, 0.106f, 0.205f, 0.095f }, { 0.0f, 0.0f, 0.0f, 0.095f }
     };
-    s32 femur = (s32)(HEROIS_CRUS_SINISTRUM + latus);
-    s32 pes   = (s32)(HEROIS_PES_SINISTER + latus);
-    f32 s     = latus ? -1.0f : 1.0f;
+    s32 femur  = (s32)(HEROIS_CRUS_SINISTRUM + latus);
+    s32 pes    = (s32)(HEROIS_PES_SINISTER + latus);
+    f32 s      = latus ? -1.0f : 1.0f;
 
     heros_lineas(f, femur, P_BRACAE, s * 0.262f, BRACA, VI, XIV, 0.0f,
         &regiones[ZEPHYRUM]);
