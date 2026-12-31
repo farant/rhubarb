@@ -34,16 +34,21 @@ ambulator_puteum_parare (
         constans OppidumMuniaRes* r = &munia->res[k];
             AmbulatorPuteusSedes* s = &p->sedes[p->numerus];
                              f32  mundi[III];
+                             s32  d_x;
+                             s32  d_z;
 
         si (r->positura.genus != MUNIA_PARS_CAPUT_PUTEI)
         {
             perge;
         }
         oppidum_retis_locus(locus, r->x, r->y, r->z, mundi);
+        d_x = r->d_x;
+        d_z = r->d_z;
+        oppidum_loci_directionem(locus, &d_x, &d_z);
         s->x        = mundi[ZEPHYRUM];
         s->y        = mundi[I];
         s->z        = mundi[II];
-        s->angulus  = (f32)atan2((f64)r->d_x, (f64)r->d_z);
+        s->angulus  = (f32)atan2((f64)d_x, (f64)d_z);
         p->numerus++;
     }
     si (   p->numerus > ZEPHYRUM

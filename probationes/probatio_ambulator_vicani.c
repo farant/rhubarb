@@ -617,6 +617,24 @@ _sectio_puteus (
     CREDO_NECESSE(ambulator_puteum_parare(&p, c->piscina, locus, munia,
         NIHIL, NIHIL));
     CREDO_AEQUALIS_S32(p.numerus, 1);
+    CREDO_GRADUS("cum oppido vertitur");
+    {
+        AmbulatorPuteus versus;
+           OppidumLocus alter = *locus;
+                    f32 d;
+
+        alter.locatio = oppidum_locatio(0, 0, 0, 4);
+        CREDO_NECESSE(ambulator_puteum_parare(&versus, c->piscina,
+            &alter, munia, NIHIL, NIHIL));
+        /* directio 4: +z oppidi ad +x mundi */
+        d = versus.sedes[ZEPHYRUM].angulus - p.sedes[ZEPHYRUM].angulus;
+        CREDO_VERUM(cos((f64)d) < 0.01 && cos((f64)d) > -0.01);
+        CREDO_VERUM(sin((f64)d) > 0.99);
+        d = versus.sedes[ZEPHYRUM].x - p.sedes[ZEPHYRUM].z;
+        CREDO_VERUM(d < 0.01f && d > -0.01f);
+        d = versus.sedes[ZEPHYRUM].z + p.sedes[ZEPHYRUM].x;
+        CREDO_VERUM(d < 0.01f && d > -0.01f);
+    }
     per (q = 0; q < QUADRA; q++)
     {
         constans AmbulatorPuteusSedes* s = &p.sedes[ZEPHYRUM];
