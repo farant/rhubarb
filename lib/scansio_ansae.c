@@ -1,0 +1,541 @@
+/* scansio_ansae.c - vide scansio_ansae.h */
+
+#include "scansio_ansae.h"
+#include "corpora_index.h"
+#include <math.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define SPATIUM_ANSARUM   0.2f     /* inter ansas costae unius */
+#define ANSAE_PROXIMAE    0.09f    /* propiores una fiunt */
+#define SUPERIOR_MINIMA   0.45f    /* normalis.y faciei superioris */
+#define DIFFERENTIA       0.22f    /* quanto inferior magis pendeat */
+#define COSTAE_CLIVUS     0.65f
+#define ACIES_MAXIMA      0.94f    /* cosinus: planius non tenetur */
+#define FRONS_LIBERA      3.0f
+#define SPATIUM_MANUS     0.12f
+#define CANDIDATI         256u
+#define UNCIA             1024.0f  /* loci verticum aequandi */
+
+nomen structura {
+    StereometriaVector a;
+    StereometriaVector b;
+    StereometriaVector c;
+    StereometriaVector normalis;
+                   b32 libera;
+} Triangulum;
+
+/* costa trianguli unius; extrema ordinata, ut par eius iuxta cadat */
+nomen structura {
+    s32 loci[VI];
+    i32 triangulum;
+} Costa;
+
+structura ScansioFacies {
+      Triangulum* triangula;
+             i32  triangulorum;
+    CorporaIndex* index;
+     ScansioAnsa* ansae;
+             i32  ansarum;
+    CorporaIndex* index_ansarum;
+};
+
+interior StereometriaVector
+_verticem_legere (
+                constans Statua* statua,
+    constans StereometriaMatrix* m,
+                            i32  index)
+{
+    constans f32* p = statua->positiones + (memoriae_index)index * III;
+
+    redde stereometria_punctum_transformare(*m, stereometria_vector(
+        p[ZEPHYRUM], p[I], p[II]), NIHIL);
+}
+
+interior CorporaCapsa
+_capsa_trianguli (
+    constans Triangulum* t)
+{
+    CorporaCapsa k;
+
+    k.imum = t->a;
+    k.imum.x = t->b.x < k.imum.x ? t->b.x : k.imum.x;
+    k.imum.x = t->c.x < k.imum.x ? t->c.x : k.imum.x;
+    k.imum.y = t->b.y < k.imum.y ? t->b.y : k.imum.y;
+    k.imum.y = t->c.y < k.imum.y ? t->c.y : k.imum.y;
+    k.imum.z = t->b.z < k.imum.z ? t->b.z : k.imum.z;
+    k.imum.z = t->c.z < k.imum.z ? t->c.z : k.imum.z;
+    k.summum = t->a;
+    k.summum.x = t->b.x > k.summum.x ? t->b.x : k.summum.x;
+    k.summum.x = t->c.x > k.summum.x ? t->c.x : k.summum.x;
+    k.summum.y = t->b.y > k.summum.y ? t->b.y : k.summum.y;
+    k.summum.y = t->c.y > k.summum.y ? t->c.y : k.summum.y;
+    k.summum.z = t->b.z > k.summum.z ? t->b.z : k.summum.z;
+    k.summum.z = t->c.z > k.summum.z ? t->c.z : k.summum.z;
+    redde k;
+}
+
+interior b32
+_triangula_legere (
+           ScansioFacies* f,
+         constans Statua* statua,
+            constans b32* liberae,
+                 Piscina* piscina)
+{
+    StereometriaMatrix* matrices = (StereometriaMatrix*)
+        piscina_allocare_ordinatum(piscina,
+            (memoriae_index)(statua->nodorum + I)
+            * magnitudo(StereometriaMatrix), VIII);
+                   i32  totum    = ZEPHYRUM;
+                   i32  n;
+                   i32  p;
+                   i32  k;
+
+    si (!matrices)
+    {
+        redde FALSUM;
+    }
+    statua_positura(statua, -I, 0.0f, matrices);
+    per (n = ZEPHYRUM; n < statua->nodorum; n++)
+    {
+        si (statua->nodi[n].rete >= ZEPHYRUM)
+        {
+            constans StatuaRete* r = &statua->retia[
+                statua->nodi[n].rete];
+
+            per (p = ZEPHYRUM; p < r->partium; p++)
+            {
+                totum += statua->partes[r->pars_prima + p].indicum
+                    / III;
+            }
+        }
+    }
+    si (totum == ZEPHYRUM)
+    {
+        redde FALSUM;
+    }
+    f->triangula = (Triangulum*)piscina_allocare_ordinatum(piscina,
+        (memoriae_index)totum * magnitudo(Triangulum), VIII);
+    f->index = corpora_index_creare(piscina, totum, 0.001f);
+    si (!f->triangula || !f->index)
+    {
+        redde FALSUM;
+    }
+    per (n = ZEPHYRUM; n < statua->nodorum; n++)
+    {
+        constans StatuaRete* r;
+
+        si (statua->nodi[n].rete < ZEPHYRUM)
+        {
+            perge;
+        }
+        r = &statua->retia[statua->nodi[n].rete];
+        per (p = ZEPHYRUM; p < r->partium; p++)
+        {
+            constans StatuaPars* pars = &statua->partes[
+                r->pars_prima + p];
+
+            per (k = ZEPHYRUM; k + II < pars->indicum; k += III)
+            {
+                Triangulum* t = &f->triangula[f->triangulorum];
+              constans i32* i = statua->indices + pars->index_primus
+                  + k;
+
+                t->a = _verticem_legere(statua, &matrices[n], i[0]);
+                t->b = _verticem_legere(statua, &matrices[n], i[I]);
+                t->c = _verticem_legere(statua, &matrices[n], i[II]);
+                t->normalis = stereometria_normalizare(
+                    stereometria_crux(stereometria_subtrahere(t->b,
+                        t->a), stereometria_subtrahere(t->c, t->a)));
+                t->libera = liberae && pars->materia >= ZEPHYRUM
+                    && liberae[pars->materia];
+                si (stereometria_longitudo(t->normalis) < 0.5f)
+                {
+                    perge;
+                }
+                si (corpora_index_inserere(f->index,
+                    _capsa_trianguli(t), f->triangulorum)
+                    == CORPORA_FOLIUM_NULLUM)
+                {
+                    redde FALSUM;
+                }
+                f->triangulorum++;
+            }
+        }
+    }
+    redde VERUM;
+}
+
+
+/* ==================================================
+ * Radii
+ * ================================================== */
+
+interior b32
+_radius_triangulum (
+        constans Triangulum* t,
+         StereometriaVector  origo,
+         StereometriaVector  directio,
+                        f32* distantia)
+{
+    StereometriaVector ab = stereometria_subtrahere(t->b, t->a);
+    StereometriaVector ac = stereometria_subtrahere(t->c, t->a);
+    StereometriaVector p  = stereometria_crux(directio, ac);
+                   f32 d  = stereometria_productum(ab, p);
+    StereometriaVector s;
+    StereometriaVector q;
+                   f32 u;
+                   f32 w;
+
+    si (d < 0.0000001f && d > -0.0000001f)
+    {
+        redde FALSUM;
+    }
+    s = stereometria_subtrahere(origo, t->a);
+    u = stereometria_productum(s, p) / d;
+    q = stereometria_crux(s, ab);
+    w = stereometria_productum(directio, q) / d;
+    *distantia = stereometria_productum(ac, q) / d;
+    redde u >= -0.00001f && w >= -0.00001f && u + w <= 1.00002f
+        && *distantia > 0.0f;
+}
+
+b32
+scansio_radium_mittere (
+    constans ScansioFacies* f,
+        StereometriaVector  origo,
+        StereometriaVector  directio,
+                       f32  distantia,
+             ScansioTactus* tactus)
+{
+    i32 signa[CANDIDATI];
+    i32 n = corpora_index_radius(f->index, origo, stereometria_scalare(
+        directio, distantia), signa, NIHIL, CANDIDATI);
+    i32 k;
+    b32 inventus = FALSUM;
+
+    n = n > CANDIDATI ? CANDIDATI : n;
+    per (k = ZEPHYRUM; k < n; k++)
+    {
+        constans Triangulum* t = &f->triangula[signa[k]];
+                        f32  d;
+
+        si (   _radius_triangulum(t, origo, directio, &d)
+            && d <= distantia && (!inventus || d < tactus->distantia))
+        {
+            inventus            = VERUM;
+            tactus->distantia   = d;
+            tactus->normalis    = t->normalis;
+            tactus->libera      = t->libera;
+            tactus->adversa     = stereometria_productum(t->normalis,
+                directio) < 0.0f;
+            tactus->locus       = stereometria_addere(origo,
+                stereometria_scalare(directio, d));
+        }
+    }
+    redde inventus;
+}
+
+
+/* ==================================================
+ * Ansae
+ * ================================================== */
+
+interior integer
+_costas_comparare (
+    constans vacuum* a,
+    constans vacuum* b)
+{
+    constans Costa* p = (constans Costa*)a;
+    constans Costa* q = (constans Costa*)b;
+               i32  k;
+
+    per (k = ZEPHYRUM; k < VI; k++)
+    {
+        si (p->loci[k] != q->loci[k])
+        {
+            redde p->loci[k] < q->loci[k] ? -I : I;
+        }
+    }
+    redde p->triangulum < q->triangulum ? -I
+        : p->triangulum > q->triangulum ? I : ZEPHYRUM;
+}
+
+interior vacuum
+_costam_scribere (
+                 Costa* costa,
+    StereometriaVector  a,
+    StereometriaVector  b,
+                   i32  triangulum)
+{
+    s32 loci[VI];
+    i32 k;
+    b32 inversa = FALSUM;
+
+    loci[ZEPHYRUM]  = (s32)floor((f64)(a.x * UNCIA) + 0.5);
+    loci[I]         = (s32)floor((f64)(a.y * UNCIA) + 0.5);
+    loci[II]        = (s32)floor((f64)(a.z * UNCIA) + 0.5);
+    loci[III]       = (s32)floor((f64)(b.x * UNCIA) + 0.5);
+    loci[IV]        = (s32)floor((f64)(b.y * UNCIA) + 0.5);
+    loci[V]         = (s32)floor((f64)(b.z * UNCIA) + 0.5);
+    per (k = ZEPHYRUM; k < III; k++)
+    {
+        si (loci[k] != loci[k + III])
+        {
+            inversa = loci[k] > loci[k + III];
+            frange;
+        }
+    }
+    per (k = ZEPHYRUM; k < VI; k++)
+    {
+        costa->loci[k] = loci[inversa ? (k + III) % VI : k];
+    }
+    costa->triangulum = triangulum;
+}
+
+/* manus et frons eius patent? punctum paulo ante costam non in solido
+ * iacet et inter id et costam nihil est */
+interior b32
+_ansa_patet (
+    constans ScansioFacies* f,
+      constans ScansioAnsa* ansa)
+{
+    StereometriaVector ante = stereometria_addere(ansa->locus,
+        stereometria_vector(ansa->foras.x * SPATIUM_MANUS,
+            0.05f, ansa->foras.z * SPATIUM_MANUS));
+    StereometriaVector supra = stereometria_vector(
+        ansa->locus.x - ansa->foras.x * 0.03f, ansa->locus.y + 0.02f,
+        ansa->locus.z - ansa->foras.z * 0.03f);
+         ScansioTactus t;
+
+    /* intra solidum: facies prima a tergo offenditur */
+    si (   scansio_radium_mittere(f, ante, ansa->foras, FRONS_LIBERA,
+               &t)
+        && !t.adversa)
+    {
+        redde FALSUM;
+    }
+    /* digiti supra costam locum habent */
+    redde !scansio_radium_mittere(f, supra, stereometria_vector(0.0f,
+        1.0f, 0.0f), SPATIUM_MANUS, &t);
+}
+
+interior vacuum
+_ansam_addere (
+         ScansioFacies* f,
+    StereometriaVector  locus,
+    StereometriaVector  foras,
+                   f32  bonitas)
+{
+     ScansioAnsa* ansa = &f->ansae[f->ansarum];
+    CorporaCapsa  capsa;
+             i32  proxima;
+
+    ansa->locus    = locus;
+    ansa->foras    = foras;
+    ansa->bonitas  = bonitas;
+    si (   scansio_ansas_quaerere(f, locus, ANSAE_PROXIMAE, &proxima, I)
+           > ZEPHYRUM
+        || !_ansa_patet(f, ansa))
+    {
+        redde;
+    }
+    capsa.imum    = locus;
+    capsa.summum  = locus;
+    si (corpora_index_inserere(f->index_ansarum, capsa, f->ansarum)
+        != CORPORA_FOLIUM_NULLUM)
+    {
+        f->ansarum++;
+    }
+}
+
+/* @scribendum FALSUM: numerat tantum. Redde: ansae costae */
+interior i32
+_costam_iudicare (
+     ScansioFacies* f,
+    constans Costa* c,
+               i32  alterum,
+               b32  scribendum)
+{
+     constans Triangulum* p = &f->triangula[c->triangulum];
+     constans Triangulum* q = &f->triangula[alterum];
+     constans Triangulum* permutatum;
+      StereometriaVector  a = stereometria_vector(
+          (f32)c->loci[ZEPHYRUM] / UNCIA, (f32)c->loci[I] / UNCIA,
+          (f32)c->loci[II] / UNCIA);
+      StereometriaVector  b = stereometria_vector(
+          (f32)c->loci[III] / UNCIA, (f32)c->loci[IV] / UNCIA,
+          (f32)c->loci[V] / UNCIA);
+      StereometriaVector  via = stereometria_subtrahere(b, a);
+                     f32  longitudo = stereometria_longitudo(via);
+      StereometriaVector  medium;
+      StereometriaVector  foras;
+                     f32  acies;
+                     i32  numerus;
+                     i32  k;
+
+    si (q->normalis.y > p->normalis.y)
+    {
+        permutatum  = p;
+        p           = q;
+        q           = permutatum;
+    }
+    acies = stereometria_productum(p->normalis, q->normalis);
+    si (   longitudo < 0.02f || p->normalis.y < SUPERIOR_MINIMA
+        || p->normalis.y - q->normalis.y < DIFFERENTIA
+        || acies > ACIES_MAXIMA
+        || fabs((f64)via.y) > (f64)(COSTAE_CLIVUS * longitudo))
+    {
+        redde ZEPHYRUM;
+    }
+    /* convexa: centrum inferioris infra planum superioris iacet */
+    medium = stereometria_scalare(stereometria_addere(q->a,
+        stereometria_addere(q->b, q->c)), 1.0f / 3.0f);
+    si (stereometria_productum(stereometria_subtrahere(medium, a),
+        p->normalis) > -0.0001f)
+    {
+        redde ZEPHYRUM;
+    }
+    foras = stereometria_vector(q->normalis.x, 0.0f, q->normalis.z);
+    si (stereometria_longitudo(foras) < 0.15f)
+    {
+        redde ZEPHYRUM;
+    }
+    foras    = stereometria_normalizare(foras);
+    numerus  = (i32)(longitudo / SPATIUM_ANSARUM) + I;
+    si (scribendum)
+    {
+        f32 bonitas = p->normalis.y * (1.0f - (acies > 0.0f ? acies
+            : 0.0f));
+
+        per (k = ZEPHYRUM; k < numerus; k++)
+        {
+            _ansam_addere(f, stereometria_miscere(a, b, ((f32)k + 0.5f)
+                / (f32)numerus), foras, bonitas);
+        }
+    }
+    redde numerus;
+}
+
+interior i32
+_costas_percurrere (
+     ScansioFacies* f,
+    constans Costa* costae,
+               i32  costarum,
+               b32  scribendum)
+{
+    i32 totum = ZEPHYRUM;
+    i32 k;
+
+    per (k = ZEPHYRUM; k + I < costarum; k++)
+    {
+        si (memcmp(costae[k].loci, costae[k + I].loci,
+            magnitudo(costae[k].loci)) == ZEPHYRUM)
+        {
+            totum += _costam_iudicare(f, &costae[k],
+                costae[k + I].triangulum, scribendum);
+            k++;
+        }
+    }
+    redde totum;
+}
+
+ScansioFacies*
+scansio_facies_struere (
+    constans Statua* statua,
+       constans b32* liberae,
+            Piscina* piscina)
+{
+    ScansioFacies* f;
+            Costa* costae;
+              i32  totum;
+              i32  k;
+
+    si (!statua || !piscina)
+    {
+        redde NIHIL;
+    }
+    f = (ScansioFacies*)piscina_allocare_ordinatum(piscina,
+        magnitudo(ScansioFacies), VIII);
+    si (!f)
+    {
+        redde NIHIL;
+    }
+    memset(f, ZEPHYRUM, magnitudo(*f));
+    si (!_triangula_legere(f, statua, liberae, piscina))
+    {
+        redde NIHIL;
+    }
+    costae = (Costa*)piscina_allocare_ordinatum(piscina,
+        (memoriae_index)f->triangulorum * III * magnitudo(Costa),
+        VIII);
+    si (!costae)
+    {
+        redde NIHIL;
+    }
+    per (k = ZEPHYRUM; k < f->triangulorum; k++)
+    {
+        constans Triangulum* t = &f->triangula[k];
+
+        _costam_scribere(&costae[k * III], t->a, t->b, k);
+        _costam_scribere(&costae[k * III + I], t->b, t->c, k);
+        _costam_scribere(&costae[k * III + II], t->c, t->a, k);
+    }
+    qsort(costae, (size_t)(f->triangulorum * III), magnitudo(Costa),
+        _costas_comparare);
+    totum = _costas_percurrere(f, costae, f->triangulorum * III, FALSUM)
+        + I;
+    f->ansae = (ScansioAnsa*)piscina_allocare_ordinatum(piscina,
+        (memoriae_index)totum * magnitudo(ScansioAnsa), VIII);
+    f->index_ansarum = corpora_index_creare(piscina, totum, 0.0f);
+    si (!f->ansae || !f->index_ansarum)
+    {
+        redde NIHIL;
+    }
+    (vacuum)_costas_percurrere(f, costae, f->triangulorum * III, VERUM);
+    redde f;
+}
+
+constans ScansioAnsa*
+scansio_ansae (
+    constans ScansioFacies* f,
+                       i32* numerus)
+{
+    si (numerus)
+    {
+        *numerus = f->ansarum;
+    }
+    redde f->ansae;
+}
+
+i32
+scansio_ansas_quaerere (
+    constans ScansioFacies* f,
+        StereometriaVector  centrum,
+                       f32  radius,
+                       i32* indices,
+                       i32  capacitas)
+{
+             i32 signa[CANDIDATI];
+    CorporaCapsa capsa;
+             i32 n;
+             i32 k;
+             i32 scriptae = ZEPHYRUM;
+
+    capsa.imum = stereometria_vector(centrum.x - radius,
+        centrum.y - radius, centrum.z - radius);
+    capsa.summum = stereometria_vector(centrum.x + radius,
+        centrum.y + radius, centrum.z + radius);
+    n = corpora_index_quaerere(f->index_ansarum, capsa, signa,
+        CANDIDATI);
+    n = n > CANDIDATI ? CANDIDATI : n;
+    per (k = ZEPHYRUM; k < n && scriptae < capacitas; k++)
+    {
+        si (stereometria_longitudo(stereometria_subtrahere(
+            f->ansae[signa[k]].locus, centrum)) <= radius)
+        {
+            indices[scriptae++] = signa[k];
+        }
+    }
+    redde scriptae;
+}

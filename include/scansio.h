@@ -1,0 +1,138 @@
+/* scansio.h - SCANSOR: corpus quod quattuor membris ex ansis pendet
+ *
+ * Nullus cyclus animationis: manus et pedes loca VERA tenent
+ * (scansio_ansae.h), corpus inter ea pendet, bracchia et crura
+ * flectuntur (membrum_flexum.h). Membrum quod tenet non movetur donec
+ * ansam aliam petit.
+ *
+ * UNA LEX pro saxo et domo:
+ *   - Manus ansam quaerit quo lusor tendit. Si nulla est et superficies
+ *     LIBERA est (saxum), superficiem ipsam prehendit; in pariete
+ *     levi sistit, et saltu solo ultra itur.
+ *   - Pes ansam aut parietem quemvis premit; si nihil est, crura pendent.
+ *   - Unum tantum bracchium et unum tantum crus simul movetur.
+ *   - Ubi supra manus stari potest et sursum tenditur, corpus emergit.
+ *
+ * Claves, picturam, ludum nescit. Gradus idem ex iussis iisdem.
+ *
+ * USUS:
+ *   scansor_initiare(&s, facies);
+ *   scansor_ponere(&s, locus, foras);          locus pectoris, in aere
+ *   quoque gradu: scansor_gradi(&s, &iussa, dt);
+ *   quoque quadro: scansor_positura(&s, &p);
+ */
+#ifndef SCANSIO_H
+#define SCANSIO_H
+
+/* <aedilis corpus="lib/scansio.c"/> */
+
+#include "latina.h"
+#include "membrum_flexum.h"
+#include "scansio_ansae.h"
+#include "stereometria.h"
+
+/* mensurae corporis II unitates alti (unitates mundi) */
+#define SCANSOR_BRACCHIUM    0.44f     /* os unum; duo in membro */
+#define SCANSOR_CRUS         0.42f
+#define SCANSOR_STATURA      1.24f     /* pectus supra pedes stantis */
+
+nomen enumeratio {
+    SCANSOR_MANUS_SINISTRA = ZEPHYRUM,
+    SCANSOR_MANUS_DEXTRA,
+    SCANSOR_PES_SINISTER,
+    SCANSOR_PES_DEXTER,
+    SCANSOR_MEMBRA
+} ScansorMembrum;
+
+nomen enumeratio {
+    SCANSOR_STAT = ZEPHYRUM,
+    SCANSOR_CADIT,
+    SCANSOR_SCANDIT,       /* pedes quoque nituntur */
+    SCANSOR_PENDET,        /* solis manibus */
+    SCANSOR_COLLIGIT,      /* ante saltum */
+    SCANSOR_SALIT,
+    SCANSOR_EMERGIT
+} ScansorStatus;
+
+nomen structura {
+    f32 dextrorsum;        /* -1 .. 1, ut scandens murum videt */
+    f32 sursum;
+    b32 salit;             /* semel */
+    b32 dimittit;          /* murum relinquere, semel */
+} ScansorIussa;
+
+nomen structura {
+    StereometriaVector locus;       /* nunc */
+    StereometriaVector foras;       /* a superficie */
+    StereometriaVector ab;
+    StereometriaVector ad;
+    StereometriaVector ad_foras;
+                   f32 pars;        /* < I: in via */
+                   f32 duratio;
+                   b32 tenet;       /* tenet aut petit */
+                   s32 ansa;        /* -1: superficies ipsa */
+} ScansorManus;
+
+nomen structura {
+    constans ScansioFacies* facies;
+             ScansorStatus  status;
+        StereometriaVector  pectus;
+        StereometriaVector  velocitas;
+        StereometriaVector  foras;      /* muri normalis lenita */
+        StereometriaVector  axis;       /* spinae, sursum */
+              ScansorManus  membra[SCANSOR_MEMBRA];
+                       f32  tempus;     /* in statu */
+                       f32  tempus_totum;
+                       s32  manus_ultima;
+        StereometriaVector  via_ab;     /* saltus, emersionis */
+        StereometriaVector  via_ad;
+        StereometriaVector  meta;       /* ansa saltu petita */
+        StereometriaVector  meta_foras;
+                       s32  meta_ansa;
+                       f32  via_duratio;
+        StereometriaVector  humus;      /* ubi emersus stabit */
+                       i32  passus;     /* membra mota (legendum) */
+                       i32  saltus;
+} Scansor;
+
+nomen structura {
+    StereometriaVector pectus;
+    StereometriaVector coxae;        /* medium */
+    StereometriaVector dextra;
+    StereometriaVector sursum;       /* secundum spinam */
+    StereometriaVector frons;
+    StereometriaVector spectat;      /* caput quo vertatur */
+         MembrumFlexum membra[SCANSOR_MEMBRA];
+    StereometriaVector foras[SCANSOR_MEMBRA];
+} ScansorPositura;
+
+vacuum
+scansor_initiare (
+                   Scansor* s,
+    constans ScansioFacies* facies);
+
+/* in aere ante murum: gradu proximo prehendit si quid est, aliter
+ * cadit */
+vacuum
+scansor_ponere (
+               Scansor* s,
+    StereometriaVector  pectus,
+    StereometriaVector  foras);
+
+vacuum
+scansor_gradi (
+                  Scansor* s,
+    constans ScansorIussa* iussa,
+                      f32  dt);
+
+vacuum
+scansor_positura (
+     constans Scansor* s,
+      ScansorPositura* p);
+
+/* anglice, ad monstrandum */
+constans character*
+scansor_status_titulus (
+    ScansorStatus status);
+
+#endif /* SCANSIO_H */

@@ -1,0 +1,1211 @@
+/* scansio.c - vide scansio.h */
+
+#include "scansio.h"
+#include <math.h>
+#include <string.h>
+
+#define DISTANTIA_MURI     0.46f    /* pectus a muro */
+#define VISUS_MURI         1.9f
+#define ANSAE_CANDIDATAE   XLVIII
+#define PASSUS_MANUS       0.42f    /* ultra quietem petitur */
+#define PASSUS_PEDIS       0.34f
+#define MORA_MANUS         0.24f    /* secundae */
+#define MORA_PEDIS         0.20f
+#define LUCRUM             0.12f    /* passus brevior non fit */
+#define RADIUS_ANSAE       0.55f
+#define EXTENSIO           0.975f
+#define CONATUS            0.16f    /* colligit ante saltum */
+#define SALTUS_MAXIMUS     2.9f
+#define SALTUS_MINIMUS     0.55f
+#define SALTUS_LIBER       1.5f
+#define GRAVITAS           19.0f
+#define EMERSIO            1.15f
+#define RIGOR              13.0f    /* elateris corporis */
+
+#define ADDERE(a, b)       stereometria_addere((a), (b))
+#define DEMERE(a, b)       stereometria_subtrahere((a), (b))
+#define PER(a, k)          stereometria_scalare((a), (k))
+#define PRODUCTUM(a, b)    stereometria_productum((a), (b))
+#define LONGITUDO(a)       stereometria_longitudo(a)
+
+/* quies membrorum a pectore: dextrorsum, sursum */
+hic_manens constans f32 QUIES[SCANSOR_MEMBRA][II] = {
+    { -0.33f, 0.50f }, { 0.33f, 0.50f }, { -0.25f, -0.98f },
+    { 0.25f, -0.98f }
+};
+/* radices membrorum, a pectore secundum spinam */
+hic_manens constans f32 RADICES[SCANSOR_MEMBRA][II] = {
+    { -0.25f, 0.16f }, { 0.25f, 0.16f }, { -0.14f, -0.44f },
+    { 0.14f, -0.44f }
+};
+
+nomen structura {
+    StereometriaVector dextra;
+    StereometriaVector sursum;
+    StereometriaVector foras;
+} Axes;
+
+interior StereometriaVector
+_caelum (vacuum)
+{
+    redde stereometria_vector(0.0f, 1.0f, 0.0f);
+}
+
+interior f32
+_lenire (
+    f32 u)
+{
+    u = u < 0.0f ? 0.0f : u > 1.0f ? 1.0f : u;
+    redde u * u * (3.0f - 2.0f * u);
+}
+
+interior Axes
+_axes (
+    constans Scansor* s)
+{
+    Axes a;
+
+    a.foras   = s->foras;
+    a.sursum  = DEMERE(_caelum(), PER(s->foras, s->foras.y));
+    si (LONGITUDO(a.sursum) < 0.05f)
+    {
+        a.sursum = _caelum();
+    }
+    a.sursum  = stereometria_normalizare(a.sursum);
+    a.dextra  = stereometria_normalizare(stereometria_crux(a.sursum,
+        a.foras));
+    redde a;
+}
+
+interior StereometriaVector
+_in_muro (
+    constans Axes* a,
+              f32  dextrorsum,
+              f32  sursum)
+{
+    redde ADDERE(PER(a->dextra, dextrorsum), PER(a->sursum, sursum));
+}
+
+interior b32
+_manus_est (
+    i32 k)
+{
+    redde k <= SCANSOR_MANUS_DEXTRA;
+}
+
+interior StereometriaVector
+_radix_membri (
+         constans Scansor* s,
+            constans Axes* a,
+       StereometriaVector  pectus,
+                      i32  k)
+{
+    redde ADDERE(pectus, ADDERE(PER(a->dextra, RADICES[k][ZEPHYRUM]),
+        PER(s->axis, RADICES[k][I])));
+}
+
+interior f32
+_longitudo_membri (
+    i32 k)
+{
+    redde EXTENSIO * 2.0f * (_manus_est(k) ? SCANSOR_BRACCHIUM
+        : SCANSOR_CRUS);
+}
+
+interior vacuum
+_statum_mutare (
+          Scansor* s,
+    ScansorStatus  status)
+{
+    s->status  = status;
+    s->tempus  = 0.0f;
+}
+
+vacuum
+scansor_initiare (
+                   Scansor* s,
+    constans ScansioFacies* facies)
+{
+    memset(s, ZEPHYRUM, magnitudo(*s));
+    s->facies  = facies;
+    s->axis    = _caelum();
+    s->foras   = stereometria_vector(0.0f, 0.0f, 1.0f);
+    s->status  = SCANSOR_CADIT;
+}
+
+vacuum
+scansor_ponere (
+               Scansor* s,
+    StereometriaVector  pectus,
+    StereometriaVector  foras)
+{
+    constans ScansioFacies* facies = s->facies;
+                      Axes  a;
+                       i32  k;
+
+    scansor_initiare(s, facies);
+    s->pectus  = pectus;
+    s->foras   = stereometria_normalizare(foras);
+    a          = _axes(s);
+    per (k = ZEPHYRUM; k < SCANSOR_MEMBRA; k++)
+    {
+        ScansorManus* m = &s->membra[k];
+
+        m->locus = ADDERE(pectus, _in_muro(&a, QUIES[k][ZEPHYRUM],
+            QUIES[k][I]));
+        m->foras  = s->foras;
+        m->pars   = 1.0f;
+        m->ansa   = -I;
+    }
+}
+
+
+/* ==================================================
+ * Membra
+ * ================================================== */
+
+interior vacuum
+_membrum_mittere (
+               Scansor* s,
+                   i32  k,
+    StereometriaVector  ad,
+    StereometriaVector  foras,
+                   s32  ansa,
+                   f32  duratio)
+{
+    ScansorManus* m = &s->membra[k];
+
+    m->ab        = m->locus;
+    m->ad        = ad;
+    m->ad_foras  = foras;
+    m->ansa      = ansa;
+    m->pars      = 0.0f;
+    m->duratio   = duratio;
+    m->tenet     = VERUM;
+    s->passus++;
+    si (_manus_est(k))
+    {
+        s->manus_ultima = (s32)k;
+    }
+}
+
+interior vacuum
+_membra_promovere (
+    Scansor* s,
+        f32  dt)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < SCANSOR_MEMBRA; k++)
+    {
+        ScansorManus* m = &s->membra[k];
+                 f32  u;
+
+        si (!m->tenet || !(m->pars < 1.0f))
+        {
+            perge;
+        }
+        m->pars += dt / m->duratio;
+        si (!(m->pars < 1.0f))
+        {
+            m->pars   = 1.0f;
+            m->locus  = m->ad;
+            m->foras  = m->ad_foras;
+            perge;
+        }
+        u         = _lenire(m->pars);
+        m->locus  = ADDERE(stereometria_miscere(m->ab, m->ad, u),
+            PER(s->foras, 0.15f * (f32)sin((f64)(u
+                * STEREOMETRIA_PI))));
+        m->foras  = stereometria_normalizare(stereometria_miscere(
+            m->foras, m->ad_foras, u));
+    }
+}
+
+/* locus quem corpus pro membro @k ponderet */
+interior StereometriaVector
+_locus_ponderis (
+    constans ScansorManus* m)
+{
+    redde m->pars < 1.0f ? stereometria_miscere(m->ab, m->ad,
+        _lenire(m->pars)) : m->locus;
+}
+
+/* Ansam optimam prope @petitum quaerere, quam membrum e pectore
+ * @pectore attingat. @lucrum: minimum secundum @via a loco praesenti.
+ * Redde: index aut -I */
+interior s32
+_ansam_eligere (
+         constans Scansor* s,
+            constans Axes* a,
+                      i32  k,
+       StereometriaVector  petitum,
+       StereometriaVector  pectus,
+       StereometriaVector  via,
+                      f32  lucrum,
+                      f32* pretium)
+{
+     constans ScansioAnsa* ansae = scansio_ansae(s->facies, NIHIL);
+    constans ScansorManus* alterum = &s->membra[k ^ I];
+       StereometriaVector  radix = _radix_membri(s, a, pectus, k);
+                      f32  latus = (k & I) ? 1.0f : -1.0f;
+                      s32  optima = -I;
+                      i32  indices[ANSAE_CANDIDATAE];
+                      i32  n = scansio_ansas_quaerere(s->facies,
+                          petitum, RADIUS_ANSAE, indices,
+                          ANSAE_CANDIDATAE);
+                      i32  q;
+
+    per (q = ZEPHYRUM; q < n; q++)
+    {
+        constans ScansioAnsa* h = &ansae[indices[q]];
+          StereometriaVector  motus = DEMERE(h->locus,
+              s->membra[k].locus);
+                         f32  p;
+
+        si (   LONGITUDO(DEMERE(h->locus, radix))
+               > _longitudo_membri(k)
+            || PRODUCTUM(h->foras, s->foras) < 0.1f
+            || PRODUCTUM(motus, via) < lucrum)
+        {
+            perge;
+        }
+        si (alterum->tenet)
+        {
+            StereometriaVector d = DEMERE(h->locus, _locus_ponderis(
+                alterum));
+
+            /* membra non decussantur nec locum eundem tenent */
+            si (   PRODUCTUM(d, a->dextra) * latus < 0.06f
+                || LONGITUDO(d) < 0.14f)
+            {
+                perge;
+            }
+        }
+        p = LONGITUDO(DEMERE(h->locus, petitum)) - 0.18f * h->bonitas;
+        si (optima < ZEPHYRUM || p < *pretium)
+        {
+            optima    = (s32)indices[q];
+            *pretium  = p;
+        }
+    }
+    redde optima;
+}
+
+/* superficies ipsa prope @petitum. @quaevis: etiam non libera (pes
+ * premit) */
+interior b32
+_superficiem_quaerere (
+     constans Scansor* s,
+        constans Axes* a,
+                  i32  k,
+   StereometriaVector  petitum,
+   StereometriaVector  pectus,
+                  b32  quaevis,
+        ScansioTactus* tactus)
+{
+    StereometriaVector origo = ADDERE(petitum, PER(s->foras, 0.9f));
+
+    redde scansio_radium_mittere(s->facies, origo, PER(s->foras, -1.0f),
+            1.9f, tactus)
+        && tactus->adversa && (quaevis || tactus->libera)
+        && tactus->normalis.y < 0.85f && tactus->normalis.y > -0.75f
+        && LONGITUDO(DEMERE(tactus->locus, _radix_membri(s, a, pectus,
+            k))) <= _longitudo_membri(k);
+}
+
+/* membrum @k versus @petitum mittere si locus est. @via nulla:
+ * quietis */
+interior b32
+_membrum_petere (
+               Scansor* s,
+         constans Axes* a,
+                   i32  k,
+    StereometriaVector  petitum,
+    StereometriaVector  via)
+{
+                   f32  mora = _manus_est(k) ? MORA_MANUS : MORA_PEDIS;
+                   b32  tendit = LONGITUDO(via) > 0.5f;
+                   f32  lucrum = tendit && s->membra[k].tenet ? LUCRUM
+                       : -10.0f;
+    /* corpus, dum membrum it, ipsum quoque it */
+    StereometriaVector  pectus = ADDERE(s->pectus, PER(via, 0.16f));
+                   f32  pretium = 0.0f;
+                   s32  ansa = _ansam_eligere(s, a, k, petitum, pectus,
+                       via, lucrum, &pretium);
+         ScansioTactus  t;
+
+    si (   (ansa < ZEPHYRUM || pretium > 0.32f)
+        && _superficiem_quaerere(s, a, k, petitum, pectus,
+               !_manus_est(k), &t)
+        && PRODUCTUM(DEMERE(t.locus, s->membra[k].locus), via)
+           >= lucrum)
+    {
+        _membrum_mittere(s, k, t.locus, t.normalis, -I, mora);
+        redde VERUM;
+    }
+    si (ansa >= ZEPHYRUM)
+    {
+        constans ScansioAnsa* h = &scansio_ansae(s->facies, NIHIL)[
+            ansa];
+
+        si (ansa == s->membra[k].ansa && s->membra[k].tenet)
+        {
+            redde FALSUM;
+        }
+        _membrum_mittere(s, k, h->locus, h->foras, ansa, mora);
+        redde VERUM;
+    }
+    redde FALSUM;
+}
+
+/* par membrorum (manus aut pedes): quod plus restat proximum movetur.
+ * Redde: FALSUM si movendum erat nec potuit */
+interior b32
+_par_gradi (
+               Scansor* s,
+         constans Axes* a,
+                   i32  primum,
+    StereometriaVector  via)
+{
+    b32 tendit   = LONGITUDO(via) > 0.5f;
+    f32 passus   = primum == ZEPHYRUM ? PASSUS_MANUS : PASSUS_PEDIS;
+    f32 mora[II];
+    StereometriaVector petita[II];
+    i32 electum;
+    i32 k;
+
+    si (   s->membra[primum].pars     < 1.0f
+        || s->membra[primum + I].pars < 1.0f)
+    {
+        redde VERUM;
+    }
+    per (k = ZEPHYRUM; k < II; k++)
+    {
+        constans ScansorManus* m = &s->membra[primum + k];
+           StereometriaVector  quies = ADDERE(s->pectus, ADDERE(
+               PER(a->foras, -DISTANTIA_MURI), _in_muro(a,
+               QUIES[primum + k][ZEPHYRUM], QUIES[primum + k][I])));
+
+        petita[k] = ADDERE(quies, PER(via, passus));
+        si (!m->tenet)
+        {
+            mora[k] = 9.0f;
+        }
+        alioquin si (tendit)
+        {
+            mora[k] = PRODUCTUM(DEMERE(petita[k], m->locus), via);
+            /* pes manui adversus primus it */
+            si (primum == SCANSOR_PES_SINISTER && k
+                != (i32)s->manus_ultima)
+            {
+                mora[k] += 0.06f;
+            }
+        }
+        alioquin
+        {
+            StereometriaVector d = DEMERE(quies, m->locus);
+
+            d        = DEMERE(d, PER(a->foras, PRODUCTUM(d,
+                a->foras)));
+            mora[k]  = LONGITUDO(d) - 0.38f;
+        }
+    }
+    electum = mora[I] > mora[ZEPHYRUM] ? I : ZEPHYRUM;
+    si (mora[electum] < (tendit ? passus * 0.75f : 0.0f))
+    {
+        redde VERUM;
+    }
+    si (_membrum_petere(s, a, primum + electum, petita[electum], via))
+    {
+        redde VERUM;
+    }
+    electum ^= I;
+    redde mora[electum] > LUCRUM && _membrum_petere(s, a,
+        primum + electum, petita[electum], via);
+}
+
+
+/* ==================================================
+ * Corpus
+ * ================================================== */
+
+/* normalis muri ex radiis quinque; @distantia media. FALSUM: nullus */
+interior b32
+_murum_sentire (
+    Scansor* s,
+        f32  dt,
+        f32* distantia)
+{
+    hic_manens constans f32 LOCI[V][II] = {
+        { 0.0f, 0.0f }, { 0.0f, 0.45f }, { 0.0f, -0.7f },
+        { -0.35f, 0.0f }, { 0.35f, 0.0f }
+    };
+                  Axes a = _axes(s);
+    StereometriaVector summa = stereometria_vector(0.0f, 0.0f, 0.0f);
+                   f32 totum = 0.0f;
+                   i32 n = ZEPHYRUM;
+                   i32 k;
+                   f32 u;
+
+    per (k = ZEPHYRUM; k < V; k++)
+    {
+        ScansioTactus t;
+
+        si (scansio_radium_mittere(s->facies, ADDERE(s->pectus,
+                _in_muro(&a, LOCI[k][ZEPHYRUM], LOCI[k][I])),
+                PER(s->foras, -1.0f), VISUS_MURI, &t)
+            && t.adversa && t.normalis.y < 0.8f)
+        {
+            summa   = ADDERE(summa, t.normalis);
+            totum  += t.distantia;
+            n++;
+        }
+    }
+    si (n == ZEPHYRUM || LONGITUDO(summa) < 0.1f)
+    {
+        redde FALSUM;
+    }
+    u         = dt * 5.0f;
+    s->foras  = stereometria_normalizare(stereometria_miscere(s->foras,
+        stereometria_normalizare(summa), u > 1.0f ? 1.0f : u));
+    /* corpus numquam supinum */
+    si (s->foras.y > 0.55f || s->foras.y < -0.45f)
+    {
+        s->foras.y  = s->foras.y > 0.0f ? 0.55f : -0.45f;
+        s->foras    = stereometria_normalizare(s->foras);
+    }
+    *distantia = totum / (f32)n;
+    redde VERUM;
+}
+
+interior vacuum
+_corpus_trahere (
+               Scansor* s,
+    StereometriaVector  scopus,
+                   f32  dt)
+{
+    StereometriaVector vis = DEMERE(PER(DEMERE(scopus, s->pectus),
+        RIGOR * RIGOR), PER(s->velocitas, 1.7f * RIGOR));
+
+    s->velocitas  = ADDERE(s->velocitas, PER(vis, dt));
+    s->pectus     = ADDERE(s->pectus, PER(s->velocitas, dt));
+}
+
+/* membra quae tenent corpus retinent: radix intra longitudinem */
+interior vacuum
+_corpus_retinere (
+          Scansor* s,
+    constans Axes* a)
+{
+    i32 iter;
+    i32 k;
+
+    per (iter = ZEPHYRUM; iter < IV; iter++)
+    {
+        per (k = ZEPHYRUM; k < SCANSOR_MEMBRA; k++)
+        {
+            constans ScansorManus* m = &s->membra[k];
+               StereometriaVector  d;
+                              f32  l;
+
+            si (!m->tenet || m->pars < 1.0f)
+            {
+                perge;
+            }
+            d  = DEMERE(m->locus, _radix_membri(s, a, s->pectus, k));
+            l  = LONGITUDO(d);
+            si (l > _longitudo_membri(k))
+            {
+                s->pectus = ADDERE(s->pectus, PER(d, (l
+                    - _longitudo_membri(k)) / l));
+            }
+        }
+    }
+}
+
+interior vacuum
+_spinam_curare (
+          Scansor* s,
+    constans Axes* a,
+              f32  dt)
+{
+    StereometriaVector petita = a->sursum;
+                   f32 u = dt * 7.0f;
+
+    si (   s->membra[ZEPHYRUM].tenet && s->membra[I].tenet
+        && s->membra[II].tenet && s->membra[III].tenet)
+    {
+        StereometriaVector d = DEMERE(ADDERE(
+            _locus_ponderis(&s->membra[ZEPHYRUM]),
+            _locus_ponderis(&s->membra[I])), ADDERE(
+            _locus_ponderis(&s->membra[II]),
+            _locus_ponderis(&s->membra[III])));
+        f32 y = PRODUCTUM(d, a->sursum);
+
+        si (y > 0.2f)
+        {
+            f32 x = PRODUCTUM(d, a->dextra) / y;
+
+            x = x > 0.45f ? 0.45f : x < -0.45f ? -0.45f : x;
+            petita = stereometria_normalizare(ADDERE(a->sursum,
+                PER(a->dextra, x)));
+        }
+    }
+    s->axis = stereometria_normalizare(stereometria_miscere(s->axis,
+        petita, u > 1.0f ? 1.0f : u));
+}
+
+
+/* ==================================================
+ * Emersio
+ * ================================================== */
+
+interior b32
+_emergere (
+    Scansor* s)
+{
+    constans ScansorManus* m = &s->membra[
+        s->membra[I].locus.y > s->membra[ZEPHYRUM].locus.y ? I
+        : ZEPHYRUM];
+    StereometriaVector intro = stereometria_normalizare(
+        stereometria_vector(-s->foras.x, 0.0f, -s->foras.z));
+                   f32 quanto;
+
+    si (m->locus.y - s->pectus.y > 1.0f)
+    {
+        redde FALSUM;
+    }
+    per (quanto = 0.4f; quanto < 1.0f; quanto += 0.2f)
+    {
+        StereometriaVector supra = ADDERE(m->locus, ADDERE(PER(intro,
+            quanto), stereometria_vector(0.0f, 0.9f, 0.0f)));
+             ScansioTactus t;
+             ScansioTactus tectum;
+
+        si (   scansio_radium_mittere(s->facies, supra, PER(_caelum(),
+                   -1.0f), 1.4f, &t)
+            && t.adversa && t.normalis.y > 0.62f
+            && !scansio_radium_mittere(s->facies, ADDERE(t.locus,
+                   PER(_caelum(), 0.1f)), _caelum(), 1.9f, &tectum))
+        {
+            s->humus        = t.locus;
+            s->via_ab       = s->pectus;
+            s->via_ad       = ADDERE(t.locus, PER(_caelum(),
+                SCANSOR_STATURA));
+            s->via_duratio  = EMERSIO;
+            s->velocitas    = stereometria_vector(0.0f, 0.0f, 0.0f);
+            _statum_mutare(s, SCANSOR_EMERGIT);
+            redde VERUM;
+        }
+    }
+    redde FALSUM;
+}
+
+/* pes in solo ad latus corporis stantis */
+interior vacuum
+_pedem_ponere (
+               Scansor* s,
+                   i32  k,
+    StereometriaVector  medium)
+{
+                  Axes a = _axes(s);
+    StereometriaVector p = ADDERE(medium, PER(a.dextra,
+        (k & I) ? 0.17f : -0.17f));
+         ScansioTactus t;
+
+    si (scansio_radium_mittere(s->facies, ADDERE(p, PER(_caelum(),
+        0.7f)), PER(_caelum(), -1.0f), 1.4f, &t))
+    {
+        p = t.locus;
+    }
+    _membrum_mittere(s, k, p, _caelum(), -I, 0.26f);
+}
+
+interior vacuum
+_emersionem_gradi (
+    Scansor* s,
+        f32  dt)
+{
+    f32 prius = s->tempus / s->via_duratio;
+    f32 pars  = (s->tempus + dt) / s->via_duratio;
+    f32 sursum;
+    f32 intro;
+
+    s->tempus += dt;
+    si (!(pars < 1.0f))
+    {
+        pars = 1.0f;
+    }
+    /* sursum primum; intro cum coxae marginem superant */
+    sursum  = _lenire(pars / 0.75f);
+    intro   = _lenire((pars - 0.3f) / 0.65f);
+    s->pectus.x = s->via_ab.x + (s->via_ad.x - s->via_ab.x) * intro;
+    s->pectus.z = s->via_ab.z + (s->via_ad.z - s->via_ab.z) * intro;
+    /* in medio pronum: caput demittitur, deinde surgit */
+    s->pectus.y = s->via_ab.y + (s->via_ad.y - s->via_ab.y) * sursum
+        - 0.28f * (f32)sin((f64)(STEREOMETRIA_PI * intro));
+    s->axis = stereometria_normalizare(ADDERE(_caelum(), PER(s->foras,
+        -0.75f * (f32)sin((f64)(STEREOMETRIA_PI * _lenire(pars))))));
+    si (prius < 0.36f && pars >= 0.36f)
+    {
+        _pedem_ponere(s, (i32)(II + (s->manus_ultima ^ I)), s->humus);
+    }
+    si (prius < 0.6f && pars >= 0.6f)
+    {
+        _pedem_ponere(s, (i32)(II + s->manus_ultima), s->humus);
+    }
+    si (pars >= 0.7f)
+    {
+        s->membra[ZEPHYRUM].tenet  = FALSUM;
+        s->membra[I].tenet         = FALSUM;
+    }
+    si (!(pars < 1.0f))
+    {
+        s->foras.y  = 0.0f;
+        s->foras    = stereometria_normalizare(s->foras);
+        s->axis     = _caelum();
+        _statum_mutare(s, SCANSOR_STAT);
+    }
+}
+
+
+/* ==================================================
+ * Saltus et casus
+ * ================================================== */
+
+/* ansa procul quo saltus tendat */
+interior b32
+_metam_quaerere (
+               Scansor* s,
+         constans Axes* a,
+    StereometriaVector  via)
+{
+    constans ScansioAnsa* ansae;
+                     i32  numerus;
+                     i32  k;
+                     f32  optimum = 0.0f;
+      StereometriaVector  manus = PER(ADDERE(s->membra[ZEPHYRUM].locus,
+          s->membra[I].locus), 0.5f);
+           ScansioTactus  t;
+
+    ansae         = scansio_ansae(s->facies, &numerus);
+    s->meta_ansa  = -I;
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        StereometriaVector d = DEMERE(ansae[k].locus, manus);
+                       f32 procul = LONGITUDO(d);
+                       f32 rectum;
+                       f32 p;
+
+        si (   procul > SALTUS_MAXIMUS || procul < SALTUS_MINIMUS
+            || PRODUCTUM(ansae[k].foras, a->foras) < 0.3f)
+        {
+            perge;
+        }
+        rectum = PRODUCTUM(d, via) / procul;
+        si (rectum < 0.72f)
+        {
+            perge;
+        }
+        p = procul + (1.0f - rectum) * 4.0f - 0.4f * ansae[k].bonitas;
+        si (s->meta_ansa < ZEPHYRUM || p < optimum)
+        {
+            optimum        = p;
+            s->meta_ansa   = (s32)k;
+            s->meta        = ansae[k].locus;
+            s->meta_foras  = ansae[k].foras;
+        }
+    }
+    /* in saxo libero saltus longus potior est quam ansa proxima */
+    si (   scansio_radium_mittere(s->facies, ADDERE(manus, ADDERE(
+               PER(via, SALTUS_LIBER), PER(a->foras, 1.0f))),
+               PER(a->foras, -1.0f), 2.2f, &t)
+        && t.adversa && t.libera && t.normalis.y < 0.7f)
+    {
+        s->meta        = t.locus;
+        s->meta_foras  = t.normalis;
+        s->meta_ansa   = -I;
+        redde VERUM;
+    }
+    redde s->meta_ansa >= ZEPHYRUM;
+}
+
+/* pectus sub ansa pendens */
+interior StereometriaVector
+_sub_ansa (
+    StereometriaVector ansa,
+    StereometriaVector foras)
+{
+    StereometriaVector p = ADDERE(ansa, PER(stereometria_normalizare(
+        stereometria_vector(foras.x, 0.0f, foras.z)), DISTANTIA_MURI));
+
+    p.y -= 0.66f;
+    redde p;
+}
+
+interior vacuum
+_salire (
+    Scansor* s)
+{
+    f32 procul;
+    i32 k;
+
+    s->via_ab       = s->pectus;
+    s->via_ad       = _sub_ansa(s->meta, s->meta_foras);
+    procul          = LONGITUDO(DEMERE(s->via_ad, s->via_ab));
+    s->via_duratio  = 0.26f + 0.12f * procul;
+    s->saltus++;
+    per (k = ZEPHYRUM; k < SCANSOR_MEMBRA; k++)
+    {
+        s->membra[k].tenet  = FALSUM;
+        s->membra[k].pars   = 1.0f;
+        s->membra[k].ansa   = -I;
+    }
+    _statum_mutare(s, SCANSOR_SALIT);
+}
+
+/* membra libera leniter ad positum in corpore ducuntur */
+interior vacuum
+_membrum_liberum (
+               Scansor* s,
+                   i32  k,
+    StereometriaVector  petitum,
+                   f32  celeritas,
+                   f32  dt)
+{
+    f32 u = celeritas * dt;
+
+    s->membra[k].locus  = stereometria_miscere(s->membra[k].locus,
+        petitum, u > 1.0f ? 1.0f : u);
+    s->membra[k].foras = stereometria_normalizare(stereometria_miscere(
+        s->membra[k].foras, s->foras, u > 1.0f ? 1.0f : u));
+}
+
+interior vacuum
+_membra_libera_curare (
+    Scansor* s,
+        f32  dt)
+{
+    Axes a = _axes(s);
+     i32 k;
+
+    per (k = ZEPHYRUM; k < SCANSOR_MEMBRA; k++)
+    {
+        StereometriaVector radix;
+        StereometriaVector petitum;
+                       f32 latus = (k & I) ? 1.0f : -1.0f;
+                       f32 pendulum;
+
+        si (s->membra[k].tenet)
+        {
+            perge;
+        }
+        radix     = _radix_membri(s, &a, s->pectus, k);
+        pendulum  = (f32)sin((f64)(s->tempus_totum * 3.1f + latus
+            * 0.5f));
+        si (s->status == SCANSOR_SALIT && _manus_est(k))
+        {
+            f32 u = _lenire((s->tempus / s->via_duratio - 0.35f)
+                / 0.5f);
+
+            petitum = stereometria_miscere(ADDERE(radix, ADDERE(
+                PER(a.dextra, latus * 0.35f), PER(s->foras, 0.3f))),
+                ADDERE(s->meta, PER(a.dextra, latus * 0.16f)), u);
+            _membrum_liberum(s, k, petitum, 22.0f, dt);
+        }
+        alioquin si (s->status == SCANSOR_STAT)
+        {
+            petitum = ADDERE(radix, ADDERE(PER(a.dextra, latus * 0.16f),
+                stereometria_vector(0.0f, _manus_est(k) ? -0.78f
+                : -0.8f, 0.0f)));
+            _membrum_liberum(s, k, petitum, 7.0f, dt);
+        }
+        alioquin si (_manus_est(k))
+        {
+            /* cadit: bracchia sursum patent */
+            petitum = ADDERE(radix, ADDERE(PER(a.dextra, latus * 0.4f),
+                stereometria_vector(0.0f, 0.5f, 0.0f)));
+            _membrum_liberum(s, k, petitum, 9.0f, dt);
+        }
+        alioquin
+        {
+            /* crura pendent et trahuntur */
+            petitum = ADDERE(radix, ADDERE(ADDERE(PER(a.dextra, latus
+                * 0.05f + 0.07f * pendulum), PER(s->foras, 0.12f + 0.06f
+                * pendulum)), stereometria_vector(0.0f, latus > 0.0f
+                ? -0.74f : -0.79f, 0.0f)));
+            petitum = ADDERE(petitum, PER(s->velocitas, -0.05f));
+            _membrum_liberum(s, k, petitum, 9.0f, dt);
+        }
+    }
+}
+
+/* manus ambae @metam tenent, quaeque ad latus suum */
+interior vacuum
+_manus_ponere (
+    Scansor* s,
+        f32  mora)
+{
+    Axes a = _axes(s);
+     i32 k;
+    StereometriaVector nulla = stereometria_vector(0.0f, 0.0f, 0.0f);
+
+    per (k = ZEPHYRUM; k < II; k++)
+    {
+        f32 pretium = 0.0f;
+        StereometriaVector petitum = ADDERE(s->meta, PER(a.dextra,
+            k ? 0.19f : -0.19f));
+        s32 ansa = _ansam_eligere(s, &a, k, petitum, s->pectus, nulla,
+            -10.0f, &pretium);
+        ScansioTactus t;
+
+        si (s->meta_ansa < ZEPHYRUM && _superficiem_quaerere(s, &a, k,
+            petitum, s->pectus, FALSUM, &t))
+        {
+            _membrum_mittere(s, k, t.locus, t.normalis, -I, mora);
+        }
+        alioquin si (ansa >= ZEPHYRUM)
+        {
+            constans ScansioAnsa* h = &scansio_ansae(s->facies, NIHIL)[
+                ansa];
+
+            _membrum_mittere(s, k, h->locus, h->foras, ansa, mora);
+        }
+        alioquin
+        {
+            /* limes angustus: manus iuxta manum */
+            _membrum_mittere(s, k, ADDERE(s->meta, PER(a.dextra,
+                k ? 0.05f : -0.05f)), s->meta_foras, s->meta_ansa,
+                mora);
+        }
+    }
+}
+
+interior vacuum
+_saltum_gradi (
+    Scansor* s,
+        f32  dt)
+{
+                   f32 u;
+    StereometriaVector prius = s->pectus;
+
+    s->tempus  += dt;
+    u           = s->tempus / s->via_duratio;
+    u           = u > 1.0f ? 1.0f : u;
+    s->pectus   = stereometria_miscere(s->via_ab, s->via_ad, u);
+    /* parabola, et a muro paulum discedit */
+    s->pectus = ADDERE(s->pectus, ADDERE(PER(_caelum(), 0.125f * GRAVITAS
+        * s->via_duratio * s->via_duratio * 4.0f * u * (1.0f - u)),
+        PER(s->foras, 0.9f * u * (1.0f - u))));
+    s->velocitas  = PER(DEMERE(s->pectus, prius), 1.0f / dt);
+    s->axis       = stereometria_normalizare(stereometria_miscere(
+        s->axis, _caelum(), 0.1f));
+    si (!(u < 1.0f))
+    {
+        s->velocitas = PER(s->velocitas, 0.55f);
+        _manus_ponere(s, 0.03f);
+        _statum_mutare(s, SCANSOR_PENDET);
+    }
+}
+
+interior vacuum
+_casum_gradi (
+    Scansor* s,
+        f32  dt)
+{
+    StereometriaVector ante = s->pectus;
+                  Axes a = _axes(s);
+         ScansioTactus t;
+                   i32 indices[VIII];
+                   i32 n;
+                   f32 distantia;
+
+    s->tempus       += dt;
+    s->velocitas.x  *= 0.98f;
+    s->velocitas.z  *= 0.98f;
+    s->velocitas.y  -= GRAVITAS * dt;
+    s->pectus        = ADDERE(s->pectus, PER(s->velocitas, dt));
+    si (scansio_radium_mittere(s->facies, ante, PER(_caelum(), -1.0f),
+            SCANSOR_STATURA + ante.y - s->pectus.y, &t)
+        && t.adversa && t.normalis.y > 0.6f)
+    {
+        s->pectus     = ADDERE(t.locus, PER(_caelum(),
+            SCANSOR_STATURA));
+        s->velocitas  = stereometria_vector(0.0f, 0.0f, 0.0f);
+        _pedem_ponere(s, SCANSOR_PES_SINISTER, t.locus);
+        _pedem_ponere(s, SCANSOR_PES_DEXTER, t.locus);
+        _statum_mutare(s, SCANSOR_STAT);
+        redde;
+    }
+    (vacuum)_murum_sentire(s, dt, &distantia);
+    /* post moram brevem manus quod praeterit prehendit */
+    si (s->tempus < 0.22f)
+    {
+        redde;
+    }
+    s->meta = ADDERE(s->pectus, ADDERE(PER(a.foras, -DISTANTIA_MURI),
+        PER(a.sursum, 0.6f)));
+    n = scansio_ansas_quaerere(s->facies, s->meta, 0.42f, indices, VIII);
+    si (n > ZEPHYRUM)
+    {
+        s->meta_ansa   = (s32)indices[ZEPHYRUM];
+        s->meta        = scansio_ansae(s->facies, NIHIL)[
+            indices[ZEPHYRUM]].locus;
+        s->meta_foras  = scansio_ansae(s->facies, NIHIL)[
+            indices[ZEPHYRUM]].foras;
+    }
+    alioquin si (_superficiem_quaerere(s, &a, SCANSOR_MANUS_SINISTRA,
+        s->meta, s->pectus, FALSUM, &t))
+    {
+        s->meta_ansa   = -I;
+        s->meta        = t.locus;
+        s->meta_foras  = t.normalis;
+    }
+    alioquin
+    {
+        redde;
+    }
+    s->velocitas = PER(s->velocitas, 0.4f);
+    _manus_ponere(s, 0.05f);
+    _statum_mutare(s, SCANSOR_PENDET);
+}
+
+
+/* ==================================================
+ * Gradus
+ * ================================================== */
+
+interior vacuum
+_murum_dimittere (
+    Scansor* s)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < SCANSOR_MEMBRA; k++)
+    {
+        s->membra[k].tenet  = FALSUM;
+        s->membra[k].pars   = 1.0f;
+        s->membra[k].ansa   = -I;
+    }
+    s->velocitas = PER(s->foras, 0.6f);
+    _statum_mutare(s, SCANSOR_CADIT);
+}
+
+/* pectus quo membra id ferunt */
+interior StereometriaVector
+_scopus_corporis (
+         constans Scansor* s,
+            constans Axes* a,
+       StereometriaVector  via,
+                      f32  distantia)
+{
+    StereometriaVector manus = PER(ADDERE(_locus_ponderis(
+        &s->membra[ZEPHYRUM]), _locus_ponderis(&s->membra[I])), 0.5f);
+    StereometriaVector scopus;
+                   f32 dextrorsum;
+                   f32 sursum;
+
+    manus       = DEMERE(manus, s->pectus);
+    dextrorsum  = PRODUCTUM(manus, a->dextra);
+    si (s->membra[II].tenet && s->membra[III].tenet)
+    {
+        StereometriaVector pedes = DEMERE(PER(ADDERE(_locus_ponderis(
+            &s->membra[II]), _locus_ponderis(&s->membra[III])), 0.5f),
+            s->pectus);
+
+        sursum = 0.62f * (PRODUCTUM(manus, a->sursum) - QUIES[
+            ZEPHYRUM][I]) + 0.38f * (PRODUCTUM(pedes, a->sursum)
+            - QUIES[II][I]);
+        dextrorsum = 0.62f * dextrorsum + 0.38f * PRODUCTUM(pedes,
+            a->dextra);
+    }
+    alioquin
+    {
+        /* bracchia fere recta */
+        sursum = PRODUCTUM(manus, a->sursum) - 0.78f;
+        dextrorsum += 0.05f * (f32)sin((f64)(s->tempus_totum * 3.1f));
+    }
+    si (s->status == SCANSOR_COLLIGIT)
+    {
+        sursum -= 0.2f;
+    }
+    scopus = ADDERE(s->pectus, ADDERE(_in_muro(a, dextrorsum, sursum),
+        PER(via, 0.10f)));
+    redde ADDERE(scopus, PER(a->foras, DISTANTIA_MURI - distantia));
+}
+
+vacuum
+scansor_gradi (
+                  Scansor* s,
+    constans ScansorIussa* iussa,
+                      f32  dt)
+{
+                  Axes a;
+    StereometriaVector via = stereometria_vector(0.0f, 0.0f, 0.0f);
+                   f32 distantia = DISTANTIA_MURI;
+                   b32 potuit;
+                   b32 tendit;
+
+    si (!s->facies || !(dt > 0.0f))
+    {
+        redde;
+    }
+    s->tempus_totum += dt;
+    _membra_promovere(s, dt);
+    commutatio (s->status)
+    {
+        casus SCANSOR_EMERGIT:
+            _emersionem_gradi(s, dt);
+            _membra_libera_curare(s, dt);
+            redde;
+        casus SCANSOR_SALIT:
+            _saltum_gradi(s, dt);
+            _membra_libera_curare(s, dt);
+            redde;
+        casus SCANSOR_CADIT:
+            _casum_gradi(s, dt);
+            _membra_libera_curare(s, dt);
+            redde;
+        casus SCANSOR_STAT:
+            s->tempus += dt;
+            _membra_libera_curare(s, dt);
+            si (iussa->sursum > 0.3f && s->tempus > 0.3f)
+            {
+                a             = _axes(s);
+                s->meta       = ADDERE(s->pectus, ADDERE(PER(a.foras,
+                    -DISTANTIA_MURI), PER(a.sursum, 0.55f)));
+                s->meta_foras = s->foras;
+                si (_metam_quaerere(s, &a, a.sursum))
+                {
+                    _statum_mutare(s, SCANSOR_COLLIGIT);
+                }
+            }
+            redde;
+        ordinarius:
+            frange;
+    }
+    s->tempus += dt;
+    si (iussa->dimittit)
+    {
+        _murum_dimittere(s);
+        redde;
+    }
+    (vacuum)_murum_sentire(s, dt, &distantia);
+    a       = _axes(s);
+    tendit  = fabs((f64)iussa->dextrorsum) + fabs((f64)iussa->sursum)
+        > 0.3;
+    si (tendit)
+    {
+        via = stereometria_normalizare(_in_muro(&a, iussa->dextrorsum,
+            iussa->sursum));
+    }
+    si (s->status == SCANSOR_COLLIGIT)
+    {
+        si (s->tempus >= CONATUS)
+        {
+            _salire(s);
+            redde;
+        }
+    }
+    alioquin
+    {
+        si (iussa->salit && _metam_quaerere(s, &a, tendit ? via
+            : a.sursum))
+        {
+            _statum_mutare(s, SCANSOR_COLLIGIT);
+            redde;
+        }
+        potuit = _par_gradi(s, &a, SCANSOR_MANUS_SINISTRA, via);
+        (vacuum)_par_gradi(s, &a, SCANSOR_PES_SINISTER, via);
+        si (   !potuit && iussa->sursum > 0.3f
+            && s->membra[ZEPHYRUM].pars >= 1.0f
+            && s->membra[I].pars        >= 1.0f && _emergere(s))
+        {
+            redde;
+        }
+        /* pes nimis longe relictus dimittitur */
+        s->status = s->membra[II].tenet || s->membra[III].tenet
+            ? SCANSOR_SCANDIT : SCANSOR_PENDET;
+    }
+    _spinam_curare(s, &a, dt);
+    _corpus_trahere(s, _scopus_corporis(s, &a, via, distantia), dt);
+    _corpus_retinere(s, &a);
+    _membra_libera_curare(s, dt);
+}
+
+
+/* ==================================================
+ * Positura
+ * ================================================== */
+
+vacuum
+scansor_positura (
+     constans Scansor* s,
+      ScansorPositura* p)
+{
+                  Axes a = _axes(s);
+    StereometriaVector medium;
+                   i32 k;
+
+    p->pectus   = s->pectus;
+    p->sursum   = s->axis;
+    p->dextra   = stereometria_normalizare(stereometria_crux(s->axis,
+        s->foras));
+    p->frons    = stereometria_normalizare(stereometria_crux(p->sursum,
+        p->dextra));
+    p->frons    = PRODUCTUM(p->frons, s->foras) > 0.0f ? PER(p->frons,
+        -1.0f) : p->frons;
+    p->coxae    = ADDERE(s->pectus, PER(s->axis, RADICES[II][I]));
+    medium      = PER(ADDERE(s->membra[ZEPHYRUM].locus,
+        s->membra[I].locus), 0.5f);
+    si (s->membra[ZEPHYRUM].pars < 1.0f || s->membra[I].pars < 1.0f)
+    {
+        medium = s->membra[s->manus_ultima].ad;
+    }
+    p->spectat = ADDERE(PER(p->frons, 0.8f), PER(DEMERE(medium,
+        ADDERE(s->pectus, PER(s->axis, 0.45f))), 0.6f));
+    si (s->status == SCANSOR_STAT || s->status == SCANSOR_EMERGIT)
+    {
+        p->spectat = PER(s->foras, -1.0f);
+    }
+    p->spectat = stereometria_normalizare(p->spectat);
+    per (k = ZEPHYRUM; k < SCANSOR_MEMBRA; k++)
+    {
+                       f32 latus = (k & I) ? 1.0f : -1.0f;
+                       f32 os = _manus_est(k) ? SCANSOR_BRACCHIUM
+                           : SCANSOR_CRUS;
+        StereometriaVector polus;
+
+        si (_manus_est(k))
+        {
+            polus = ADDERE(ADDERE(PER(a.dextra, 0.8f * latus),
+                PER(a.sursum, -0.5f)), PER(s->foras, 0.5f));
+        }
+        alioquin si (s->status == SCANSOR_STAT)
+        {
+            polus = ADDERE(PER(s->foras, -1.0f), PER(a.dextra, 0.2f
+                * latus));
+        }
+        alioquin
+        {
+            polus = ADDERE(ADDERE(PER(a.dextra, 0.9f * latus),
+                PER(a.sursum, 0.35f)), PER(s->foras, 0.45f));
+        }
+        p->membra[k] = membrum_flectere(_radix_membri(s, &a, s->pectus,
+            k), s->membra[k].locus, os, os, polus);
+        p->foras[k] = s->membra[k].foras;
+    }
+}
+
+constans character*
+scansor_status_titulus (
+    ScansorStatus status)
+{
+    hic_manens constans character* constans TITULI[] = {
+        "standing", "falling", "climbing", "hanging by the hands",
+        "gathering", "leaping", "pulling up"
+    };
+
+    redde (i32)status < VII ? TITULI[status] : "?";
+}
