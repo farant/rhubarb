@@ -29,5 +29,5 @@ the figure is cut flat there and they would hang in the air (found by the
 gap test at -680 -88).
 
 The reference file probationes/fixa/mundi_vestigia.txt was written anew:
-only the 13 lines of `res/acus_graniti` differ, because that generator got
+only 12 lines of `res/acus_graniti` differ, because that generator got
 its groups of spires in 49116a846. Nothing of the old island changed.
