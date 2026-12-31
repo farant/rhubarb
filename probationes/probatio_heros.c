@@ -4,6 +4,7 @@
 #include "heros.h"
 #include "heros_motus.h"
 #include "heros_plagula.h"
+#include "heros_fungus.h"
 #include "heros_procyon.h"
 #include "heros_sagittarius.h"
 #include "heros_vulpes.h"
@@ -279,6 +280,32 @@ _sectio_procyon (
     }
 }
 
+interior vacuum
+_sectio_fungus (
+    CredoContextus* ctx)
+{
+    StereometriaMatrix  m[HEROIS_ARTICULI];
+                Statua* s = heros_fungus(piscina_suitae);
+    constans PersonaLudi* p = persona_ludi(personam_ludi_invenire(
+        "fungus"));
+
+    (vacuum)ctx;
+    CREDO_NON_NIHIL(s);
+    CREDO_AEQUALIS_I32(s->nodorum, (i32)HEROIS_ARTICULI);
+    CREDO_VERUM(heros_motus_vestiti_addere(s, HEROIS_FUNGI_VESTIS,
+        piscina_suitae));
+    CREDO_GRADUS("pileus et pera demuntur");
+    statua_positura(s, _cyclus(s, "walk"), 0.2f, m);
+    CREDO_VERUM(fabs((f64)m[HEROIS_PERA].e[V]) > 0.1);
+    heros_partes_celare(m, HEROS_PARS_PILLEUS | HEROS_PARS_PERA);
+    CREDO_VERUM(fabs((f64)m[HEROIS_PILLEUS].e[V]) < 0.001);
+    CREDO_VERUM(fabs((f64)m[HEROIS_PERA].e[V]) < 0.001);
+    CREDO_GRADUS("in ludis eligitur");
+    CREDO_NON_NIHIL(p);
+    CREDO_VERUM(statua_glb_legere(heros_plagula(p->via, piscina_suitae),
+        piscina_suitae).successus);
+}
+
 interior StereometriaVector
 _pugnus (
     constans StereometriaMatrix* m,
@@ -371,6 +398,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "partes", _sectio_partes, NIHIL, NIHIL, NIHIL, NIHIL },
     { "plagula", _sectio_plagula, NIHIL, NIHIL, NIHIL, NIHIL },
     { "procyon", _sectio_procyon, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "fungus", _sectio_fungus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "sagittarius", _sectio_sagittarius, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

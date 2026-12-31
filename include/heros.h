@@ -63,6 +63,7 @@ nomen enumeratio {
     HEROIS_PETASI_APEX,         /* cuspis petasi, nutat */
     HEROIS_SCINTILLA,           /* cuspis virgae: scala 0, nisi cum
                                  * magus ferit; lux hic nasci potest */
+    HEROIS_PERA,                /* ad coxam sinistram pendet */
     HEROIS_ARTICULI
 } HeroisArticulus;
 
@@ -71,6 +72,7 @@ nomen enumeratio {
 #define HEROS_PARS_SARCINA  II     /* cum sacco et baculo alligato */
 #define HEROS_PARS_BACULUM  IV     /* et in manu et in sarcina */
 #define HEROS_PARS_PERSPICILLA  VIII
+#define HEROS_PARS_PERA     XVI    /* lorum eius in corpore manet */
 
 /* a manu ad cuspidem virgae magicae */
 #define HEROIS_VIRGAE_LONGITUDO  0.62f

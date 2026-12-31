@@ -64,3 +64,13 @@ takes the pack off for good must hide it after that call.
   as they were.
 - Preview: heros_specimen -habitus arcus -tempus T (0..1 draw, above 1:
   seconds after release + 1).
+
+## 2026-12-30 - the mushroom traveller
+
+- His jacket is one stiff piece on `corpus`. With swinging flaps (as on the
+  raccoon's coat) a short jacket opened a step at the waist in every stride.
+- The satchel first hung from the left flap; in a strike it swung off its
+  strap. It has its own joint now, `HEROIS_PERA`, at the end of the list,
+  child of `corpus`, pivot where the strap ends.
+- Cap: rim and height are two functions (`_ora_pilei`, `PILEUS`), so warts sit
+  on the skin wherever they fall. 84 warts share four painted patches.
