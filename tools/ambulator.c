@@ -5603,6 +5603,27 @@ _corvos_parare (
     }
 }
 
+/* CLAMAT si operarii adsunt sed loca in filo ludi quaeruntur: nihil
+ * aliud id prodit, nam responsa eadem sunt (accidit 2026-12-31) */
+interior vacuum
+_quaestiones_probare (
+    Cursus* cursus)
+{
+    OpificesNumeri operum;
+
+    si (   !cursus->terra.opifices || !cursus->castella_loca
+        || castella_loca_opifices(cursus->castella_loca))
+    {
+        redde;
+    }
+    opifices_numeri(cursus->terra.opifices, &operum);
+    si (operum.operarii > ZEPHYRUM)
+    {
+        fprintf(stderr, "ambulator: VITIUM: operarii adsunt, sed loca"
+            " in filo ludi quaeruntur\n");
+    }
+}
+
 interior b32
 _terrenum_parare (
                Cursus* cursus,
@@ -5840,6 +5861,7 @@ _terrenum_parare (
                 ? ", loca in eis quaeruntur" : "");
         }
     }
+    _quaestiones_probare(cursus);
     /* meta tormenti extra fenestram gressus iacere potest */
     mundus_latus_solum_procul_ponere(&cursus->ambulator.latus,
         _solum_procul, cursus->terra.tesserae);

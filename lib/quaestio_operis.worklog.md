@@ -32,3 +32,5 @@ Now the whole search of a cell is one job.
   That series compared equal programs and says nothing about this change.
 - The connection now sits right after the workers are made, and the start
   line says so: "operarii: N, loca in eis quaeruntur".
+- The walker now shouts on stderr ("VITIUM: operarii adsunt, sed loca in
+  filo ludi quaeruntur") if workers exist and the searches are not on them.
