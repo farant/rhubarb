@@ -20,3 +20,23 @@ framework. The parts stay public fields.
   this one. The walker does not use it: its keys go through the pane's
   own event handler, and its letter keys are one-shot commands, not
   held actions. Moving them would change behaviour, so it was left out.
+
+## 2026-12-30 - One reaction to a lost graphics device
+
+All four games ask `proscaenium_machina_amissa` once per frame, leave
+their loop, save, close everything, and only then call
+`proscaenium_amissionem_nuntiare` and exit 1.
+
+- The order matters: save first, message last. The message is modal, so
+  a save behind it would wait for a click that may never come.
+- The text tells the truth about the save: BENE, FRACTA (earlier save
+  unchanged) or NULLA (nothing said). Only the walker and the platformer
+  have progress to report.
+- Hidden windows never show the message; they write to stderr. Visible
+  ones also append a line to `HOME/.rhubarb/machina_amissa.txt`, in
+  local time, to compare with the Windows event log.
+- Test switches from the environment, for any game:
+  `PROSCAENIUM_MOLLIS=1` (software renderer) and
+  `PROSCAENIUM_AMISSIO=N` (pretended loss after N frames).
+- Volume saves were already one transaction. The arena's three text
+  files were not: they are now written beside and renamed.

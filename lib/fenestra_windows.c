@@ -1746,6 +1746,16 @@ fenestra_praesentare_pixela (
     }
 }
 
+vacuum
+fenestra_nuntium_monstrare (
+    constans character* titulus,
+    constans character* textus)
+{
+    (vacuum)MessageBoxA(NIHIL, textus ? textus : "",
+        titulus ? titulus : "", MB_OK | MB_ICONINFORMATION
+        | MB_SETFOREGROUND | MB_TASKMODAL);
+}
+
 #else
 
 /* extra Windows: unitas translationis non vacua (C89 6.7) */
