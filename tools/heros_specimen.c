@@ -24,6 +24,7 @@
 #include "filum.h"
 #include "forma_locanda.h"
 #include "harena_iactus_pictura.h"
+#include "heros_cunicula.h"
 #include "heros_fungus.h"
 #include "heros_procyon.h"
 #include "heros_sagittarius.h"
@@ -327,11 +328,15 @@ _formas_parare (
     statua         = strcmp(o->figura, "procyon") == ZEPHYRUM
         ? heros_procyon(cursus->piscina)
         : strcmp(o->figura, "fungus") == ZEPHYRUM
-        ? heros_fungus(cursus->piscina) : heros_vulpes(cursus->piscina);
+        ? heros_fungus(cursus->piscina)
+        : strcmp(o->figura, "cunicula") == ZEPHYRUM
+        ? heros_cunicula(cursus->piscina) : heros_vulpes(cursus->piscina);
     si (   !statua || !heros_motus_vestiti_addere(statua,
         strcmp(o->figura, "procyon") == ZEPHYRUM
         ? HEROIS_PROCYONIS_VESTIS
         : strcmp(o->figura, "fungus") == ZEPHYRUM ? HEROIS_FUNGI_VESTIS
+        : strcmp(o->figura, "cunicula") == ZEPHYRUM
+        ? HEROIS_CUNICULAE_VESTIS
         : 0.0f, cursus->piscina))
     {
         fprintf(stderr, "heros_specimen: cannot build the figure\n");

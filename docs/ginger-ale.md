@@ -422,6 +422,7 @@ The player figures made by us, and the way their limbs bend.
 | Module | What it is for | Start with |
 |---|---|---|
 | `heros` | The joints of a player figure; takes off cap, pack or stick. | `heros_partes_celare(matrices, HEROS_PARS_SARCINA)` |
+| `heros_cunicula` | The rabbit seamstress. | `heros_cunicula(piscina)` |
 | `heros_formae` | Tubes, cloth, buttons and raised stars from which player figures are made. | `heros_lineas(f, articulus, genus, x, lineae, n, latera, 0.0f, NIHIL)` |
 | `heros_fungus` | The mushroom traveller. | `heros_fungus(piscina)` |
 | `heros_motus` | Every animation the walker and the dungeon ask for. | `heros_motus_addere(statua, piscina)` |

@@ -10884,10 +10884,10 @@ interior vacuum
 _res_nuntiare (
     Cursus* cursus)
 {
-    /* personae domus: index bibliotheca_rerum.stml. Vulpes, procyon,
-     * fungus ex codice fiunt (heros_plagula.h) */
+    /* personae domus: index bibliotheca_rerum.stml. Vulpes, cunicula,
+     * procyon, fungus ex codice fiunt (heros_plagula.h) */
     hic_manens constans character* constans PERSONAE[] = {
-        "child-aviator", "dragon-giraffe", "rabbit-seamstress", "sheep",
+        "child-aviator", "dragon-giraffe", "sheep",
         "stone-golem"
     };
     constans SonusLociStratum* strata;

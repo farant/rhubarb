@@ -4,6 +4,7 @@
 #include "heros.h"
 #include "heros_motus.h"
 #include "heros_plagula.h"
+#include "heros_cunicula.h"
 #include "heros_fungus.h"
 #include "heros_procyon.h"
 #include "heros_sagittarius.h"
@@ -242,7 +243,7 @@ _sectio_plagula (
         piscina_suitae).mensura, ZEPHYRUM);
     CREDO_AEQUALIS_I32((i32)strcmp(heros_plagulae_vetus(ZEPHYRUM),
         "fox-tinkerer"), ZEPHYRUM);
-    CREDO_NIHIL(heros_plagulae_vetus(III));
+    CREDO_NIHIL(heros_plagulae_vetus(IV));
     CREDO_GRADUS("tituli servati utrique figuram nostram dant");
     CREDO_AEQUALIS_I32(personam_ludi_invenire("vulpes"),
         personam_ludi_invenire("fox"));
@@ -314,6 +315,48 @@ _sectio_fungus (
     CREDO_VERUM(fabs((f64)m[HEROIS_PERA].e[V]) < 0.001);
     CREDO_GRADUS("in ludis eligitur");
     CREDO_NON_NIHIL(p);
+    CREDO_VERUM(statua_glb_legere(heros_plagula(p->via, piscina_suitae),
+        piscina_suitae).successus);
+}
+
+interior vacuum
+_sectio_cunicula (
+    CredoContextus* ctx)
+{
+    hic_manens constans i32 PLAGAE[IV] = {
+        HEROIS_STOLA_ANTERIOR, HEROIS_LACINIA_SINISTRA,
+        HEROIS_STOLA_POSTERIOR, HEROIS_LACINIA_DEXTRA
+    };
+      StereometriaMatrix  m[HEROIS_ARTICULI];
+                  Statua* s = heros_cunicula(piscina_suitae);
+    constans PersonaLudi* p = persona_ludi(personam_ludi_invenire(
+        "rabbit"));
+                     i32  k;
+                     i32  j;
+
+    (vacuum)ctx;
+    CREDO_NON_NIHIL(s);
+    CREDO_AEQUALIS_I32(s->nodorum, (i32)HEROIS_ARTICULI);
+    CREDO_VERUM(heros_motus_vestiti_addere(s, HEROIS_CUNICULAE_VESTIS,
+        piscina_suitae));
+    CREDO_GRADUS("stola sine panno clausa manet: plagae cum corpore");
+    statua_positura(s, _cyclus(s, "run"), 0.15f, m);
+    per (k = ZEPHYRUM; k < IV; k++)
+    {
+        CREDO_VERUM(heros_nodus_pingitur(s, PLAGAE[k]));
+        per (j = ZEPHYRUM; j < XII; j++)
+        {
+            CREDO_VERUM(fabs((f64)(m[PLAGAE[k]].e[j]
+                - m[HEROIS_CORPUS].e[j])) < 0.001);
+        }
+    }
+    CREDO_GRADUS("taenia capitis demitur");
+    heros_partes_celare(m, HEROS_PARS_PILLEUS);
+    CREDO_VERUM(fabs((f64)m[HEROIS_PETASI_APEX].e[V]) < 0.001);
+    CREDO_GRADUS("in ludis eligitur");
+    CREDO_NON_NIHIL(p);
+    CREDO_AEQUALIS_I32((i32)strcmp(p->statua, "rabbit-remade"),
+        ZEPHYRUM);
     CREDO_VERUM(statua_glb_legere(heros_plagula(p->via, piscina_suitae),
         piscina_suitae).successus);
 }
@@ -416,6 +459,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "plagula", _sectio_plagula, NIHIL, NIHIL, NIHIL, NIHIL },
     { "procyon", _sectio_procyon, NIHIL, NIHIL, NIHIL, NIHIL },
     { "fungus", _sectio_fungus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "cunicula", _sectio_cunicula, NIHIL, NIHIL, NIHIL, NIHIL },
     { "sagittarius", _sectio_sagittarius, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

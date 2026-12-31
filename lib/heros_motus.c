@@ -80,7 +80,7 @@ nomen structura {
                   f32 scalae[CLAVES][HEROIS_ARTICULI];
                   i32 clavium;
                   f32 latus_vestis;
-                  b32 tunica_clausa;    /* fungi: a tergo sine fissura */
+                  b32 tunica_clausa;    /* fungi, cunicula: sine fissura */
 } Officina;
 
 hic_manens constans f32 QUIES[PARTES][IV] = {
@@ -1711,7 +1711,8 @@ heros_motus_vestiti_addere (
     {
         o->latus_vestis   = latus_vestis;
         o->tunica_clausa  = heros_nodus_pingitur(statua,
-            (i32)HEROIS_PERA);
+            (i32)HEROIS_PERA) || heros_nodus_pingitur(statua,
+                (i32)HEROIS_STOLA_ANTERIOR);
     }
     per (k = ZEPHYRUM; bene && k < CYCLORUM; k++)
     {
