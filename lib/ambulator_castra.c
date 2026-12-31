@@ -258,16 +258,34 @@ _indicem_curare (
                        f32  z)
 {
     constans CastraCella* c = &a->index.cellae[a->index.quaesita];
+                Opifices* opifices;
 
     si (a->index.quaeritur)
     {
         regio = castella_loca_cellae(a->sedes, regio, CASTRA_CELLA,
             c->cella_x, c->cella_z);
     }
-    si (regio)
+    si (!regio)
     {
-        (vacuum)castra_indicem_curare(&a->index, regio, x, z);
+        redde;
     }
+    opifices = castella_loca_opifices(a->sedes);
+    si (   a->index.quaeritur
+        && (opifices || quaestio_operis_currit(&a->opus)))
+    {
+        CastraResponsum r;
+
+        memset(&r, ZEPHYRUM, magnitudo(r));
+        memcpy(&r.quaesitio, &a->index.quaesitio,
+            magnitudo(r.quaesitio));
+        si (quaestio_operis_gradui(&a->opus, opifices, a->sedes,
+            castra_responsum_quaerere, &r, magnitudo(r), regio))
+        {
+            (vacuum)castra_responsum_ponere(&a->index, &r);
+        }
+        redde;
+    }
+    (vacuum)castra_indicem_curare(&a->index, regio, x, z);
 }
 
 vacuum
@@ -443,8 +461,8 @@ ambulator_castra_sermo (
     }
     _in_mundum(c, RES[RES_MERCATOR].x, RES[RES_MERCATOR].z,
         &status->caput.x, &status->caput.z);
-    d_x                = a->persona_x - status->caput.x;
-    d_z                = a->persona_z - status->caput.z;
+    d_x = a->persona_x - status->caput.x;
+    d_z = a->persona_z - status->caput.z;
     status->caput.y    = terrenum_altitudo(a->regio, status->caput.x,
         status->caput.z) + CAPUT_Y;
     status->locus      = c->semen;

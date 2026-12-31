@@ -500,7 +500,7 @@ ambulator_castella_muros_curare (
     si (   numeri.pendentes          == ZEPHYRUM
         && numeri.soli_pendentes     == ZEPHYRUM
         && numeri.graminis_pendentes == ZEPHYRUM
-        && numeri.relicta            == ZEPHYRUM)
+        && numeri.relicta            == ZEPHYRUM && !c->tenentur)
     {
         (vacuum)castella_situs_index_purgare(c->situs);
     }

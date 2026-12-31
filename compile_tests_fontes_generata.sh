@@ -650,6 +650,7 @@ declare -a SOURCE_FILES=(
     "lib/quadratum.c"
     "lib/quaerere.c"
     "lib/quaestio.c"
+    "lib/quaestio_operis.c"
     "lib/quaestiones_lectio.c"
     "lib/quaternio.c"
     "lib/r2_gubernatio.c"

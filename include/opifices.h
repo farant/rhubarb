@@ -68,6 +68,14 @@
  *                    variabilis communis scriptibilis, nullum malloc.
  *                    Forma et campus in ingressu COPIANTUR.
  *
+ *   antrum, castra, stelae (quaestiones cellae), castella_situs
+ *   (struere), per quaestio_operis et castella_loca
+ *                    2026-12-31: lectae; nulla variabilis communis
+ *                    scriptibilis, nullum malloc praeter piscinam
+ *                    datam, nulla impressio. Status et regio
+ *                    COPIANTUR; castella quae regio monstrat vocans
+ *                    tenet.
+ *
  * NON licet sine opere: internamentum (tabula communis), filum et
  * lectiones (canalis), pictrix et quidquid machinam graphicam
  * tangit, assertiones credo (in filo domini, post messem),

@@ -38,7 +38,9 @@
 #include "ligamina.h"
 #include "moderamen.h"
 #include "pictrix.h"
+#include "opifices.h"
 #include "piscina.h"
+#include "quaestio_operis.h"
 #include "sonus_ambiens.h"
 #include "statua.h"
 #include "statua_locatae.h"
@@ -84,6 +86,9 @@ nomen structura {
                 Piscina* piscina;
                 Piscina* quadri;
             StelaeIndex  index;
+    /* aut NIHIL: per gradus in ipso vocatu */
+               Opifices* opifices;
+         QuaestioOperis  opus;
                     s32  terrenum;
                     s32  orbis;
            FormaLocanda  saxa[AMBULATOR_STELAE_SAXA];
@@ -192,6 +197,11 @@ ambulator_stelae_curare (
       constans CastraIndex* castra,
                        f32  x,
                        f32  z);
+
+/* quaestio regionem datam in filo alio legit: castella eius vivant */
+b32
+ambulator_stelae_quaerit (
+    constans AmbulatorStelae* a);
 
 /* notae servati (sub velo mutantur): quid quisque lapis ferat */
 AmbulatorStelaeExitus

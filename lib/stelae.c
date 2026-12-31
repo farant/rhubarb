@@ -140,8 +140,8 @@ _area_vacua (
             {
                 perge;
             }
-            d_x  = res.x - x;
-            d_z  = res.z - z;
+            d_x = res.x - x;
+            d_z = res.z - z;
             si (d_x * d_x + d_z * d_z < FLORIS_SPATIUM * FLORIS_SPATIUM)
             {
                 redde FALSUM;
@@ -279,8 +279,8 @@ _directio (
 
     mathematica_sinus_cosinus((f64)sors_f32(sors) * 2.0 * PI, &si_a,
         &co_a);
-    *x  = (f32)si_a;
-    *z  = (f32)co_a;
+    *x = (f32)si_a;
+    *z = (f32)co_a;
 }
 
 /* ut in castra.c: cella castelli quattuor nostras tenet */
@@ -377,8 +377,8 @@ _ad_aquam (
 
     per (k = ZEPHYRUM; k < CONATUS * II; k++)
     {
-        f32 x      = _in_cella(q, q->imum_x);
-        f32 z      = _in_cella(q, q->imum_z);
+        f32 x = _in_cella(q, q->imum_x);
+        f32 z = _in_cella(q, q->imum_z);
         f32 supra  = _altum(regio, x, z)
             - terrenum_aqua_loci(regio, x, z);
 
@@ -436,8 +436,8 @@ _in_colle (
         {
             altum   = _altum(regio, x + ANULUS[j][ZEPHYRUM]
                 * COLLIS_LONGE, z + ANULUS[j][I] * COLLIS_LONGE);
-            patet   = altum < y + 1.0f;
-            summa  += y - altum;
+            patet = altum < y + 1.0f;
+            summa += y - altum;
         }
         si (   patet && summa > COLLIS_EMINET * 8.0f
             && _temptare(q, regio, STELAE_IN_COLLE, x, z))
@@ -464,10 +464,10 @@ _ad_silvam (
 
     per (k = ZEPHYRUM; k < CONATUS; k++)
     {
-        f32 x         = _in_cella(q, q->imum_x);
-        f32 z         = _in_cella(q, q->imum_z);
-        i32 densae    = ZEPHYRUM;
-        i32 apertae   = ZEPHYRUM;
+        f32 x        = _in_cella(q, q->imum_x);
+        f32 z        = _in_cella(q, q->imum_z);
+        i32 densae   = ZEPHYRUM;
+        i32 apertae  = ZEPHYRUM;
 
         si (terrenum_silva(regio, x, z) > SILVA_SUMMA)
         {
@@ -545,11 +545,11 @@ stelae_quaestionem_incipere (
     q->ordo[IV]        = STELAE_AD_ANTRUM;
     per (k = LOCI_PETENDI - I; k > ZEPHYRUM; k--)
     {
-                i32 j     = sors_intra(&q->sors, k + I);
-        StelaeLocus alius = q->ordo[k];
+                i32 j      = sors_intra(&q->sors, k + I);
+        StelaeLocus alius  = q->ordo[k];
 
-        q->ordo[k]  = q->ordo[j];
-        q->ordo[j]  = alius;
+        q->ordo[k] = q->ordo[j];
+        q->ordo[j] = alius;
     }
     si (sors_f32(&q->sors) >= mores.pars)
     {
@@ -661,8 +661,8 @@ stela_castrorum (
         f32 ante;
 
         _directio(&sors, &u_x, &u_z);
-        x     = castra->x + u_x * d;
-        z     = castra->z + u_z * d;
+        x = castra->x + u_x * d;
+        z = castra->z + u_z * d;
         /* non post tentorium, et inter oculum et faciem castra non
          * stent */
         ante  = u_x * castra->frons_x + u_z * castra->frons_z;
@@ -673,8 +673,8 @@ stela_castrorum (
         {
             perge;
         }
-        stela->x  = x;
-        stela->z  = z;
+        stela->x = x;
+        stela->z = z;
         redde VERUM;
     }
     redde FALSUM;
@@ -724,10 +724,10 @@ stelae_mores_ponere (
 /* cella eadem in indice castrorum. FALSUM: nondum lecta */
 interior b32
 _castra_cellae (
-    constans CastraIndex* castra,
-                     s32  cella_x,
-                     s32  cella_z,
-        constans Castra** inventa)
+    constans CastraIndex*  castra,
+                     s32   cella_x,
+                     s32   cella_z,
+         constans Castra** inventa)
 {
     i32 k;
 
@@ -749,37 +749,75 @@ _castra_cellae (
     redde FALSUM;
 }
 
-/* cella lecta est: lapis eius et castrorum */
+/* lapides cellae: suus et castrorum */
 interior vacuum
-_cellam_finire (
-               StelaeIndex* index,
-    constans TerrenumRegio* regio,
-                       b32  inventa)
+_lapides_colligere (
+             StelaeResponsum* r,
+      constans TerrenumRegio* regio,
+                         b32  inventa)
 {
-        StelaeCella* c = &index->cellae[index->quaesita];
-    StelaeQuaesitio* q = &index->quaesitio;
+    constans StelaeQuaesitio* q = &r->quaesitio;
 
-    index->quaeritur  = FALSUM;
-    c->lecta          = VERUM;
-    c->numerus        = ZEPHYRUM;
+    r->numerus = ZEPHYRUM;
     si (inventa)
     {
-        c->stelae[c->numerus++] = q->stela;
+        r->stelae[r->numerus++] = q->stela;
     }
     /* sors ex semine castrorum, ne mores loca ceterorum moveant */
     si (   q->castra_adsunt
         && (f32)((q->castra.semen >> VIII) & 0xFFFF) / 65536.0f
-            < index->mores.castra
+            < r->mores.castra
         && stela_castrorum(regio, &q->castra, q->cella_x, q->cella_z,
-            &c->stelae[c->numerus]))
+            &r->stelae[r->numerus]))
     {
-        c->numerus++;
+        r->numerus++;
     }
+}
+
+vacuum
+stelae_responsum_incipere (
+          StelaeResponsum* responsum,
+     constans StelaeIndex* index)
+{
+    memset(responsum, ZEPHYRUM, magnitudo(*responsum));
+    memcpy(&responsum->quaesitio, &index->quaesitio,
+        magnitudo(responsum->quaesitio));
+    memcpy(&responsum->mores, &index->mores,
+        magnitudo(responsum->mores));
+}
+
+vacuum
+stelae_responsum_quaerere (
+                    vacuum* status,
+    constans TerrenumRegio* regio)
+{
+    StelaeResponsum* r = (StelaeResponsum*)status;
+       StelaeExitus  exitus;
+
+    fac
+    {
+        exitus = stelae_quaestionem_gradui(&r->quaesitio, regio);
+    } dum (exitus == STELA_QUAERITUR);
+    _lapides_colligere(r, regio, exitus == STELA_INVENTA);
+}
+
+b32
+stelae_responsum_ponere (
+                 StelaeIndex* index,
+    constans StelaeResponsum* responsum)
+{
+    StelaeCella* c = &index->cellae[index->quaesita];
+
+    index->quaeritur  = FALSUM;
+    c->lecta          = VERUM;
+    c->numerus        = responsum->numerus;
+    memcpy(c->stelae, responsum->stelae, magnitudo(c->stelae));
+    redde c->numerus > ZEPHYRUM;
 }
 
 b32
 stelarum_indicem_curare (
-              StelaeIndex* index,
+               StelaeIndex* index,
     constans TerrenumRegio* regio,
       constans CastraIndex* castra,
                        f32  x,
@@ -793,15 +831,17 @@ stelarum_indicem_curare (
 
     si (index->quaeritur)
     {
-        StelaeExitus exitus = stelae_quaestionem_gradui(
-            &index->quaesitio, regio);
+        StelaeResponsum r;
+           StelaeExitus exitus = stelae_quaestionem_gradui(
+               &index->quaesitio, regio);
 
         si (exitus == STELA_QUAERITUR)
         {
             redde FALSUM;
         }
-        _cellam_finire(index, regio, exitus == STELA_INVENTA);
-        redde index->cellae[index->quaesita].numerus > ZEPHYRUM;
+        stelae_responsum_incipere(&r, index);
+        _lapides_colligere(&r, regio, exitus == STELA_INVENTA);
+        redde stelae_responsum_ponere(index, &r);
     }
     per (ordo = ZEPHYRUM; ordo <= I; ordo++)
     {
@@ -815,8 +855,8 @@ stelarum_indicem_curare (
                                 + CELLAE_LATUS) % CELLAE_LATUS;
                             s32 m_z = ((c_z % CELLAE_LATUS)
                                 + CELLAE_LATUS) % CELLAE_LATUS;
-                            i32  k  = (i32)(m_z * CELLAE_LATUS + m_x);
-                    StelaeCella* c  = &index->cellae[k];
+                            i32  k = (i32)(m_z * CELLAE_LATUS + m_x);
+                    StelaeCella* c = &index->cellae[k];
                 constans Castra* sua;
                             i64  semen;
                             b32  aderant;
@@ -827,7 +867,7 @@ stelarum_indicem_curare (
                 }
                 semen = sua ? sua->semen : ZEPHYRUM;
                 si (   c->lecta && c->cella_x == c_x
-                    && c->cella_z == c_z
+                    && c->cella_z         == c_z
                     && c->castrorum_semen == semen)
                 {
                     perge;

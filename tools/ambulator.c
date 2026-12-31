@@ -4973,6 +4973,8 @@ _castella_curare (
         ambulator_castella_nuntiare(&cursus->castella);
     }
     ante = fenestra_tempus_ms();
+    cursus->castella.tenentur = ambulator_stelae_quaerit(
+        &cursus->stelae);
     si (ambulator_castella_muros_curare(&cursus->castella,
         cursus->tempus_anni, x, z, alter_x, alter_z))
     {
@@ -5786,6 +5788,20 @@ _terrenum_parare (
     si (optiones->stelae > ZEPHYRUM && !cursus->castella.castellum)
     {
         _stelas_parare(cursus, optiones);
+    }
+    /* ab hinc loca in filis operariis quaeruntur; sine filis per gradus,
+     * ut ordo quadrorum idem maneat */
+    si (cursus->terra.opifices)
+    {
+        OpificesNumeri operum;
+
+        opifices_numeri(cursus->terra.opifices, &operum);
+        si (operum.operarii > ZEPHYRUM)
+        {
+            castella_loca_opifices_ponere(cursus->castella_loca,
+                cursus->terra.opifices);
+            cursus->stelae.opifices = cursus->terra.opifices;
+        }
     }
     terrenum_tesserae_vestitum_ponere(cursus->terra.tesserae,
         optiones->vestita);
