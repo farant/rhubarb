@@ -164,15 +164,6 @@ _sectio_mensurae (
                         (integer)longa, (integer)q.petitio.ianua.x,
                         (integer)q.petitio.taberna.x);
                 }
-                si (conclave_iudicare(&q) > ZEPHYRUM)
-            {
-                imprimere("  oppidum %d: vitia %d, %d x %d ianua %d taberna %d\n",
-                    (integer)semen, (integer)conclave_iudicare(&q),
-                    (integer)q.petitio.latitudo,
-                    (integer)q.petitio.profunditas,
-                    (integer)q.petitio.ianua.x,
-                    (integer)q.petitio.taberna.x);
-            }
             vitia   += conclave_iudicare(&q);
                 vitia   += memcmp(&q, &r, magnitudo(q)) ? I : ZEPHYRUM;
                 clausa  += _non_attacta(piscina, &q);
@@ -234,6 +225,16 @@ _sectio_oppida (
             {
                 vitia++;
                 perge;
+            }
+            si (conclave_iudicare(&q) > ZEPHYRUM)
+            {
+                imprimere("  oppidum %d: vitia %d, %d x %d ianua %d"
+                    " taberna %d\n", (integer)semen,
+                    (integer)conclave_iudicare(&q),
+                    (integer)q.petitio.latitudo,
+                    (integer)q.petitio.profunditas,
+                    (integer)q.petitio.ianua.x,
+                    (integer)q.petitio.taberna.x);
             }
             vitia   += conclave_iudicare(&q);
             clausa  += _non_attacta(piscina, &q);
