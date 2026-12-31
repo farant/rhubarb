@@ -6,7 +6,9 @@
 #   ./tools/ordo.sh [OPTIONES] MANDATUM...   exspectat, currit, effusionem
 #                                            et exitum mandati reddit
 #   ./tools/ordo.sh -quis       quis currat, quis exspectet, quamdiu;
-#                               'silet' = ex quo cursus nihil scripsit
+#                               'silet' = ex quo cursus nihil scripsit;
+#                               MONITUM si diu silet aut (Windows) vix
+#                               processorem tangit: nihil occiditur
 #                               (exitus 0 liber, 1 occupatus)
 #   ./tools/ordo.sh -sequi N    cursum N (iterum) sequi: effusio ab
 #                               initio, exitus eius
@@ -87,6 +89,8 @@ if [ "${1:-}" = -quies ]; then
         ''|*[!0-9]*) echo "ordo: -quies numerum secundarum poscit" >&2; exit 2 ;;
     esac
     [ "${ORDO_INTUS:-}" = "$SEDES" ] && exit 0
+    # intra locum aedificationis: iam cessum est, et locus otiosus alios tenet
+    [ -n "${AEDIFICATIO_INTUS:-}" ] && exit 0
     [ -d "$SEDES/viva" ] || exit 0
 fi
 

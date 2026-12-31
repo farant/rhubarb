@@ -131,6 +131,8 @@ pictrix_ordo_creare (
     ordo->pictrix            = pictrix;
     ordo->horologium_primum  = horologium_primum;
     ordo->monstrata          = META_NULLA;
+    pictrix_horologium_nominare(pictrix, horologium_primum
+        + PICTRIX_ORDO_TRANSITUS_MAXIMI, "monstrare");
     memset(&d, ZEPHYRUM, magnitudo(d));
     d.titulus         = "pictrix_ordo: monstrator";
     d.fons_hlsl       = UMBRATOR_MONSTRATOR_HLSL;
@@ -304,10 +306,12 @@ pictrix_ordo_transitum_addere (
     t.colorem_purgat        = d->colorem_purgat;
     t.profunditatem_purgat  = d->profunditatem_purgat;
     memcpy(t.purgatio, d->purgatio, magnitudo(t.purgatio));
-    t.functio                            = d->functio;
-    t.contextus                          = d->contextus;
-    t.vacat                              = d->vacat;
-    t.activus                            = VERUM;
+    t.functio    = d->functio;
+    t.contextus  = d->contextus;
+    t.vacat      = d->vacat;
+    t.activus    = VERUM;
+    pictrix_horologium_nominare(ordo->pictrix,
+        ordo->horologium_primum + ordo->transituum, t.titulus);
     ordo->transitus[ordo->transituum++]  = t;
     redde VERUM;
 }

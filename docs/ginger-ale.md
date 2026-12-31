@@ -77,6 +77,7 @@ The graphics card.
 | Module | What it is for | Start with |
 |---|---|---|
 | `pictrix` | Draws in a window with the graphics card (Metal or Direct3D 11). | `pictrix_creare(piscina, fenestra, &optiones)` |
+| `pictrix_notae` | What the graphics layer tells the flight recorder: uploads, shader compiling, waiting for the display, times of the passes. | `pictrix_commentarium_ponere(pictrix, commentarius)` |
 | `pictrix_ordo` | Runs the drawing passes of a frame in order and creates the targets between them. | `pictrix_ordo_creare(piscina, pictrix, horologium)` |
 | `pictrix_ordo_umbratores` | The shader text of the passes. Generated. | `UMBRATOR_MONSTRATOR_HLSL` |
 | `umbratores_conditi` | Keeps compiled shaders on disk, so that later starts are quick. | `umbratores_conditi_legere(sedes, partes, n, piscina, &codex)` |
@@ -218,6 +219,11 @@ Time, background work, and tools for testing a running game.
 | Module | What it is for | Start with |
 |---|---|---|
 | `opifices` | Runs work on background threads, with no shared memory. | `opifices_mittere(o, opus, &ingressus, octeti, memoria)` |
+| `commentarius` | The flight recorder: notes how long every part of every frame takes, on every thread and on the graphics card, and saves the seconds around a slow frame. | `commentarius_creare(&optiones, piscina)`, then `commentarius_quadrum(c)` once per frame |
+| `commentarius_graphum` | Draws the last frames as a small graph over the game, slow ones red, with the last cause. | `commentarius_graphum_pingere(c, tabula)` |
+| `commentarius_lectio` | Reads those files: causes, slow frames, what ran in one frame. Used by bin/commentarius. | `commentarius_legere(via, piscina)` |
+| `commentarius_onus` | Tells the recorder how busy the computer is, and how much of that is other programs. Asks on a background thread. | `commentarius_onus_curare(&onus, commentarius, opifices)` |
+| `commentarius_pagina` | The timeline page of bin/commentarius pagina. Generated. | `COMMENTARII_PAGINA` |
 | `stamen` | Threads and locks, the same on every system. Used by `opifices`. | `stamen_incipere(functio, ctx)` |
 | `auscultator` | A local port on which a running game can be asked things. | `auscultator_creare(via_portus)` |
 | `captura` | Saves pictures of a running game when asked or at set frames. | `captura_petitioni_respondere(&c, scriptor, ctx)` |
@@ -225,6 +231,7 @@ Time, background work, and tools for testing a running game.
 | `horologium_ludi` | The game clock: when the next frame starts, equal steps, frame statistics. | `horologium_ludi_quadrum(&h, &ms)` |
 | `acta_ludi` | Records what the player wanted at each step and plays it back. | `acta_ludi_addere(&acta, &voluntas)` |
 | `rogationes` | Gives a game its own question words on the local port. | `rogationes_curare(&r)` |
+| `insomnia` | Asks macOS not to slow a hidden run down; does nothing elsewhere. The window code holds it by itself while a hidden window is open. | `insomnia_ponere("game", VERUM)` |
 
 ### `res`
 
@@ -536,6 +543,12 @@ new modifier needs no new code. `missilia` makes the thrown things fly.
 |---|---|---|
 | `missilia` | Thrown and shot things in a fight: flight in an arc or in a straight line, hits, bounces between enemies and off walls, little turrets, and where a throw would land. | `missilia_iacere(&m, &throw, player, x, y, z, ground, dx, dz)`, then `missilia_gradi` after `pugna_gradi` |
 
+### `lampyrides`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `lampyrides` | Fireflies on warm evenings: three kinds, each with its own flash, computed from place and time without storing any of them. The caller says where grass, damp ground and forest edges are. | `lampyrides_locare(&l, &mores, &caelum, &spectator, tempus, &terra, scintillae, capacitas)` each frame, into `StatuaPictrixLux.scintillae` |
+
 ### `corvi`
 
 | Module | What it is for | Start with |
@@ -552,10 +565,10 @@ again. They never circle; circling belongs to the crows and means a dungeon.
 
 | Module | What it is for | Start with |
 |---|---|---|
-| `aves` | Robins that run, stop, peck, pull worms (more after rain) and sing at dawn and dusk, and one party of blue jays that moves from tree to tree and buries acorns. Knows no ground: the caller gives height, how good a spot is, and the perches. | `aves_incipere(&a, semen)`, then `aves_gradi(&a, &mores, &locus, dt)` each step |
-| `aves_pictura` | Both birds, built in code: eight wing poses, gliding, standing, running, pecking, tugging, singing. One draw per bird. | `aves_picturam_struere(&p, piscina)`, then `aves_picturam_locare(&p, genus, aves_forma(&avis), aves_locatio(...), glans, index)` |
-| `aves_rami` | Where a bird can sit in a tree, found from the tree model itself, so it works for every species. | `aves_ramos_colligere(&r, trees, n, x, z, radius)`, then `r.rami`, `r.numerus` |
-| `aves_voces` | Their songs and calls, from the sheet `musica/voces_avium.stml`; four variants of each. The sheet also holds a cardinal, goldfinch, chickadee, gull and woodpecker, which no bird in the world uses yet. | `aves_voces_aperire(&v, piscina)`, then `aves_vocem_reddere(&v, VOX_TURDI_CANTUS, 0, samples, capacity)` |
+| `aves` | Robins that run, stop, peck, pull worms (more after rain) and sing at dawn and dusk; blue jays and chickadees that move from tree to tree in parties; cardinals; a goldfinch flock on the meadow; gulls on the sea shore; a woodpecker that climbs and drums on trunks. Knows no ground: the caller gives height, how good a spot is, where the shore is, and the perches. | `aves_incipere(&a, semen)`, then `aves_gradi(&a, &mores, &locus, dt)` each step |
+| `aves_pictura` | The seven birds, built in code: eight wing poses, gliding, standing, running, pecking, tugging, singing, and for the woodpecker clinging and hammering. One draw per bird. | `aves_picturam_struere(&p, piscina)`, then `aves_picturam_locare(&p, genus, aves_forma(&avis), aves_locatio(...), glans, index)` |
+| `aves_rami` | Where a bird can sit in a tree, and where a woodpecker can cling to its trunk, found from the tree model itself, so it works for every species. | `aves_ramos_colligere(&r, trees, n, x, z, radius)`, then `r.rami`, `r.numerus` and `r.trunci`, `r.truncorum` |
+| `aves_voces` | Their songs and calls, from the sheet `musica/voces_avium.stml`; four variants of each. | `aves_voces_aperire(&v, piscina)`, then `aves_vocem_reddere(&v, VOX_TURDI_CANTUS, 0, samples, capacity)` |
 | `voces_avium_infixum` | That sheet, built into the program. Generated: edit the sheet, then run `tools/voces_avium_infigere.sh`. | `voces_avium_infixum_textus(piscina)` |
 
 To write a new call, edit the sheet and listen with
@@ -977,6 +990,7 @@ The walker itself.
 | `ambulator_castra` | The merchant camps near the walking player: a tent of its own shape for each, the badger, fire and crate, three tables with wares to buy, and boxes that stop the walker. | `ambulator_castra_curare(&a, &regio, x, z)` each frame, then `ambulator_castra_locare(&a, index)` |
 | `ambulator_stelae` | The carved stones near the walking player: mossy or lit, solid, and the tracing game at one of them while the world stands still. | `ambulator_stelae_curare(&a, &regio, &castra, x, z)` and `ambulator_stelae_agere(&a, &notae, &eruditio, x, z, ms)` each frame |
 | `ambulator_corvi` | A flock of crows over every dungeon entrance and nowhere else, up to 700 units away, so that an entrance is found by looking at the sky. | `ambulator_corvi_curare(&a, &regio, &antra.antra, x, z, puncta)`, `ambulator_corvi_gradui(&a, &mores, x, z, hora, secundae)`, then `ambulator_corvi_locare` |
+| `ambulator_lampyrides` | The fireflies of the walker's outdoors: finds meadows, banks and forest edges on generated ground. `-lampyrides 0` turns them off. | `ambulator_lampyrides_in_lucem(&a, &regio, &caelum, &spectator, tempus, &lux)` each frame |
 | `ambulator_aves` | Robins and blue jays around the walking player: feeds them the ground, the branches of the trees in the picture, the season, hour and rain, draws them and plays their calls from where they are. | `ambulator_aves_gradui(&a, &mores, &tempus, &regio, x, y, z, secundae)`, then `ambulator_aves_locare`; `ambulator_aves_arbores` with the trees of the frame |
 | `ambulator_dies` | The time of day, season and day that each saved character keeps, and how fast days go by. | `ambulator_diem_scribere(&p.tempus, &dies)`, `ambulator_diem_legere(&p.tempus, &dies)` |
 | `ambulator_hypogeum` | The whole dungeon game inside the walker: give it keys and time, draw it instead of the world, until it says the player is outside again. | `ambulator_hypogeum_intrare(h, os->semen, player)` |

@@ -272,3 +272,11 @@ before start. My first version only failed the client's pulls; the
 client's own bind request (POST /communio/apparatus) got the 401 and
 the test passed without the fix. RED with the isolating transport,
 GREEN after; XVII/XVII (CCCLXXXI) three times.
+
+## 2026-12-31: the step "ITERUM claudit" lost a race against its own touch
+
+Failed once in a complete Mac run (`fa.clausit`, load about 5), then 15 of 15
+green. The touch of this step lived 200 ms; the resource from B had to arrive
+in that time. If it comes later the hook gets ULTIMUS, not ITERUM, and never
+closes. Shown by setting the life to 1 ms: the same check fails every time.
+The step now gives the touch 5 s. Only the test changed.

@@ -2609,6 +2609,9 @@
     <forma textus="contorsio" casus="nominativus" numerus="singularis" genus="femininum"/>
   </vocabulum>
   <vocabulum lemma="raucitas" lingua="latina" classis="substantivum" nota="raucitas, -atis f.: strepitus in voce animalis (gracula, larus); sonus_phrasis 2026-12-30"><forma textus="raucitas"/><forma textus="raucitatis"/></vocabulum>
+  <vocabulum lemma="gavia" lingua="latina" classis="substantivum" nota="gavia, -ae f. (Plinius, avis marina; genus Linnaei): hic gavia immer (loon); lib/aves 2026-12-31"><forma textus="gavia"/><forma textus="gaviae"/><forma textus="gavias"/></vocabulum>
+  <vocabulum lemma="tetrinnitus" lingua="latina" classis="substantivum" nota="tetrinnitus, -us m. (a tetrinnire, vox anatis in carmine de Philomela): clamor anatis; lib/aves 2026-12-31"><forma textus="tetrinnitus"/></vocabulum>
+  <vocabulum lemma="parus" lingua="latina" classis="substantivum" nota="parus, -i m. (carmen de Philomela; genus Linnaei): avicula parva, hic parus atricapillus (chickadee); lib/aves 2026-12-30"><forma textus="parus"/><forma textus="pari"/></vocabulum>
   <vocabulum lemma="rediit" lingua="latina" classis="substantivum" nota="perfectum verbi redire: vehiculum in viam repositum; harena_circus.h 2026-12-29">
     <forma textus="rediit"/>
   </vocabulum>
@@ -2733,4 +2736,11 @@
   <vocabulum lemma="dya" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: coordinata aut differentia puncti per axem; atramentum.c, lapis_facies.c, hortus.c 2026-12-30"/>
   <vocabulum lemma="dyb" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: coordinata aut differentia puncti per axem; atramentum.c, lapis_facies.c, hortus.c 2026-12-30"/>
   <vocabulum lemma="dyc" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: coordinata aut differentia puncti per axem; atramentum.c, lapis_facies.c, hortus.c 2026-12-30"/>
+  <vocabulum lemma="lampyris" lingua="latina" classis="substantivum" nota="musca lucens (cicindela), nomen Plinii; lampyrides.h 2026-12-31"><forma textus="lampyris"/><forma textus="lampyrides"/><forma textus="lampyridum"/></vocabulum>
+  <vocabulum lemma="micatio" lingua="latina" classis="substantivum" nota="actus micandi; lampyrides.c 2026-12-31"><forma textus="micatio"/></vocabulum>
+  <vocabulum lemma="us" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: microsecunda, ut ms (lib/commentarius_lectio.c) 2026-12-31"/>
+  <vocabulum lemma="submissio" lingua="latina" classis="substantivum"
+    nota="submissio, submissionis N 3 F (actus submittendi, a submittere): pictura machinae graphicae tradita (lib/pictrix_notae.c, 2026-12-31)">
+    <forma textus="submissio" casus="nominativus" numerus="singularis"/>
+  </vocabulum>
 </glossarium>
