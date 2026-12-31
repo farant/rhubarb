@@ -14232,8 +14232,8 @@ _memoriam_curare (
     }
     a = (AmbulatorConstitutio*)piscina_allocare_ordinatum(piscina,
         magnitudo(AmbulatorConstitutio), VIII);
-    si (!a || !filum_directorium_creare_si_necesse(
-        EDITIONUM_DIRECTORIUM))
+    si (   !a
+        || !filum_directorium_creare_si_necesse(EDITIONUM_DIRECTORIUM))
     {
         redde FALSUM;
     }
@@ -14296,11 +14296,11 @@ _meminisse (
  * indice electus. Sine utroque linea intacta manet */
 interior b32
 _optiones_colligere (
-                   integer   argc,
-                 character** argv,
+                    integer   argc,
+                  character** argv,
     constans MundiTransitus*  transitus,
-                   Piscina*  piscina,
-                  Optiones*  optiones)
+                    Piscina*  piscina,
+                   Optiones*  optiones)
 {
     constans AmbulatorInitiiMundus* mundus = transitus->petitus
         ? ambulator_initii_mundus(transitus->mundus) : NIHIL;
@@ -14392,7 +14392,7 @@ _cursum_facere (
     memset(cursus, ZEPHYRUM, magnitudo(*cursus));
     cursus->transitus       = transitus;
     cursus->mundus_indicis  = mundus_indicis;
-    cursus->gigantis_vita = -I;
+    cursus->gigantis_vita   = -I;
     arboretum_initiare(&cursus->arboretum, AMBULATOR_SPECIES,
         AMBULATOR_SPECIERUM);
     cursus->piscina  = piscina;

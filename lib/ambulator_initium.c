@@ -166,8 +166,8 @@ _verba_addere (
             p = p ? p + I : NIHIL;
             perge;
         }
-        d->argv[d->argc++] = p;
-        p = finis;
+        d->argv[d->argc++]  = p;
+        p                   = finis;
     }
 }
 
@@ -187,23 +187,23 @@ _verborum (
 
 b32
 ambulator_initium_dilatare (
-        AmbulatorInitiumDilatatum*  d,
+         AmbulatorInitiumDilatatum*  d,
     constans AmbulatorInitiiMundus*  mundus,
-               constans character*  memoria,
-                          integer   argc,
-                        character** argv,
-                          Piscina*  piscina)
+                constans character*  memoria,
+                           integer   argc,
+                         character** argv,
+                           Piscina*  piscina)
 {
     character* servata;
-    character* mundi = NIHIL;
-          b32  sine_servato = FALSUM;
-          i32  n = (i32)argc + _verborum(memoria, '\n') + I;
+    character* mundi         = NIHIL;
+          b32  sine_servato  = FALSUM;
+          i32  n             = (i32)argc + _verborum(memoria, '\n') + I;
       integer  k;
 
     per (k = I; k < argc; k++)
     {
         si (   strcmp(argv[k], "-possessiones") == ZEPHYRUM
-            || strcmp(argv[k], "-genitor") == ZEPHYRUM)
+            || strcmp(argv[k], "-genitor")      == ZEPHYRUM)
         {
             sine_servato = VERUM;
         }

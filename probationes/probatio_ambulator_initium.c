@@ -20,7 +20,7 @@ _lineam (
 {
     character* p = (character*)piscina_allocare(c->piscina,
         strlen(textus) + I);
-      integer  n = 0;
+      integer n = 0;
 
     strcpy(p, textus);
     per (p = strtok(p, " "); p; p = strtok(NIHIL, " "))
@@ -32,11 +32,11 @@ _lineam (
 
 interior b32
 _fit (
-                   CredoContextus* c,
+                    CredoContextus* c,
     constans AmbulatorInitiiMundus* mundus,
-              constans character*  memoria,
-              constans character*  data,
-              constans character*  exspectata)
+                constans character* memoria,
+                constans character* data,
+                constans character* exspectata)
 {
                     character* argv[VERBORUM];
     AmbulatorInitiumDilatatum  d;
@@ -67,7 +67,8 @@ interior vacuum
 _sectio_dilatatio (
     CredoContextus* c)
 {
-    constans AmbulatorInitiiMundus m = { "Alibi", "-terrenum 7 -hora 11",
+    constans AmbulatorInitiiMundus m = { "Alibi",
+        "-terrenum 7 -hora 11",
         AMBULATOR_MUNDUS_ALIUS };
     constans character* memoria
         = "-fenestra\n-possessiones\ns/a b.volumen\n-electio\n1";
@@ -120,17 +121,17 @@ interior vacuum
 _sectio_memoria (
     CredoContextus* c)
 {
-             character*  argv[VERBORUM];
-      ConstitutioCausa   causa;
-           Constitutio*  t = constitutio_creare(c->piscina);
-               integer   n;
+             character* argv[VERBORUM];
+      ConstitutioCausa  causa;
+           Constitutio* t = constitutio_creare(c->piscina);
+               integer  n;
 
     CREDO_NECESSE(t != NIHIL);
     CREDO_VERUM(*ambulator_initii_verba(t, c->piscina) == '\0');
     CREDO_NECESSE(ambulator_initium_instituere(t, &causa));
     CREDO_VERUM(*ambulator_initii_verba(t, c->piscina) == '\0');
 
-    CREDO_GRADUS("-memora ipsum non meminit; linea sola memoriam delet");
+    CREDO_GRADUS("-memora ipsum non meminit; sola memoriam delet");
     n = _lineam(c, "p -fenestra -memora -possessiones a/b.volumen",
         argv);
     CREDO_VERUM(ambulator_initium_memorare(t, n, argv, C, c->piscina,
@@ -149,14 +150,14 @@ interior vacuum
 _sectio_plagula (
     CredoContextus* c)
 {
-         AmbulatorConstitutio*  a;
-    AmbulatorConstitutioOptiones o;
-             ConstitutioCausa   causa;
-                    character*  argv[VERBORUM];
-                    character   via[DCC];
-                          Xar*  vitia;
-                      integer   n;
-                          i32   k;
+            AmbulatorConstitutio* a;
+    AmbulatorConstitutioOptiones  o;
+                ConstitutioCausa  causa;
+                       character* argv[VERBORUM];
+                       character  via[DCC];
+                             Xar* vitia;
+                         integer  n;
+                             i32  k;
 
     a = (AmbulatorConstitutio*)piscina_allocare(c->piscina,
         magnitudo(*a));
@@ -174,7 +175,8 @@ _sectio_plagula (
         CREDO_AEQUALIS_I32(xar_numerus(vitia), ZEPHYRUM);
         si (k == ZEPHYRUM)
         {
-            CREDO_VERUM(ambulator_initium_memorare(a->tabula, n, argv, C,
+            CREDO_VERUM(ambulator_initium_memorare(a->tabula, n, argv,
+                C,
                 c->piscina, &causa));
         }
         CREDO_VERUM(strcmp(ambulator_initii_verba(a->tabula,

@@ -33,9 +33,9 @@
 
 /* mundus in indice; verba spatiis divisa */
 nomen structura {
-    constans character* titulus;    /* quod homo legit */
-    constans character* verba;
-        AmbulatorMundus communis;   /* ALIUS: locus non servatur */
+     constans character* titulus;    /* quod homo legit */
+     constans character* verba;
+        AmbulatorMundus  communis;   /* ALIUS: locus non servatur */
 } AmbulatorInitiiMundus;
 
 i32
@@ -85,11 +85,11 @@ nomen structura {
  * memoriae tacent. FALSUM: memoria deest */
 b32
 ambulator_initium_dilatare (
-        AmbulatorInitiumDilatatum*  d,
+         AmbulatorInitiumDilatatum*  d,
     constans AmbulatorInitiiMundus*  mundus,
-               constans character*  memoria,
-                          integer   argc,
-                        character** argv,
-                          Piscina*  piscina);
+                constans character*  memoria,
+                           integer   argc,
+                         character** argv,
+                           Piscina*  piscina);
 
 #endif /* AMBULATOR_INITIUM_H */
