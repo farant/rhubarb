@@ -40,7 +40,19 @@
 
 enumeratio {
     CONCLAVE_PISTRINUM = 0,
+    CONCLAVE_DOMUS,          /* ubi quis habitat */
     CONCLAVE_MUNERUM
+};
+
+/* DOMUS: quis habitet; supellex ex eo est */
+enumeratio {
+    CONCLAVE_AGRICOLA = 0,
+    CONCLAVE_TEXTRIX,
+    CONCLAVE_VINITOR,
+    CONCLAVE_FAMILIA,        /* cum infante */
+    CONCLAVE_SCRIBA,
+    CONCLAVE_VIDUA,
+    CONCLAVE_HABITATORUM
 };
 
 /* quomodo conclave videatur */
@@ -61,6 +73,8 @@ nomen structura {
 nomen structura {
                  i32 semen;
                  s32 munus;
+                 s32 habitator;      /* CONCLAVE_AGRICOLA ...; domus */
+                 b32 focus;          /* fumarium est; aliter foculus */
                  s32 oculus;         /* CONCLAVE_OCULUS_* */
                  s32 latitudo;       /* intus */
                  s32 profunditas;
@@ -93,6 +107,21 @@ enumeratio {
     CONCLAVE_SCOPAE,
     CONCLAVE_TAPETE,
     CONCLAVE_CORBIS,
+    CONCLAVE_FOCUS,          /* sub fumario */
+    CONCLAVE_FOCULUS,        /* aeneus, sine fumario */
+    CONCLAVE_MENSA_CENAE,
+    CONCLAVE_ARMARIUM,
+    CONCLAVE_VASARIUM,       /* plutei cum vasis */
+    CONCLAVE_LIBRI,
+    CONCLAVE_SCRINIUM,       /* ubi scribitur */
+    CONCLAVE_TELA,
+    CONCLAVE_LANAE,          /* corbes lanae */
+    CONCLAVE_CUPAE,
+    CONCLAVE_CUNAE,
+    CONCLAVE_SELLA,
+    CONCLAVE_INSTRUMENTA,    /* agri, in pariete */
+    CONCLAVE_HERBAE,         /* siccantur, in pariete */
+    CONCLAVE_FELIS,          /* dormit */
     CONCLAVE_RERUM
 };
 

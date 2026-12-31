@@ -549,7 +549,7 @@
 #define INCLINATIO_NULLA        (-C)
 #define TRAHENS_TENTUS       AMBULATOR_OFFICINA_TRAHENS
 
-#define CONCLAVIA_MAXIMA  VIII
+#define CONCLAVIA_MAXIMA  OPPIDUM_AEDIFICIA_MAXIMA
 
 nomen structura {
     /* -volumen; NIHIL = ordinarium bibliothecae rerum */
@@ -7682,7 +7682,8 @@ _conclave_pingere (
             ? 1.0f : s.obscuritas;
     }
     _auram_in_lucem(cursus, &s.foris);
-    s.viget   = cursus->munia->munia->loci[q->locus].viget;
+    s.viget   = q->locus < ZEPHYRUM
+        || cursus->munia->munia->loci[q->locus].viget;
     s.tempus  = (f32)((f64)(_nunc(cursus) - cursus->tempus.ludi_initium)
         / 1000.0);
     bene = ambulator_conclave_pingere(cursus->conclave,

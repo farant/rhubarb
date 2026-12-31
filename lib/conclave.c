@@ -223,6 +223,170 @@ _tabernam_aptare (
         - t->semi - TABERNAE_ORA);
 }
 
+/* res ad parietem: quam alte exstet et surgat */
+interior vacuum
+_ad_parietem (
+    Conclave* c,
+         s32  genus,
+         s32  facies,       /* x parietis */
+         s32  intro,
+         s32  z,
+         s32  gyrus,
+         s32  semi)
+{
+    hic_manens constans s32 MENSURAE[][V] = {
+        /* genus, dimidia maxima, dimidia profunda, altitudo, solida */
+        { CONCLAVE_ARMARIUM, 40, XVIII, 136, VERUM },
+        { CONCLAVE_VASARIUM, 60, XIV, 128, VERUM },
+        { CONCLAVE_LIBRI, 52, XIV, 128, VERUM },
+        { CONCLAVE_SCRINIUM, 44, XXIV, 50, VERUM },
+        { CONCLAVE_TELA, 48, XXII, 132, VERUM },
+        { CONCLAVE_INSTRUMENTA, 48, VI, 120, FALSUM },
+        { CONCLAVE_SACCI, 44, XXIV, 58, VERUM },
+        { CONCLAVE_LANAE, 40, XX, 44, VERUM },
+        { CONCLAVE_CUPAE, 56, XXVI, 56, VERUM },
+        { CONCLAVE_CUNAE, XXIV, XVI, 40, VERUM },
+        { CONCLAVE_ARCA, XXXII, XVI, XXXII, VERUM },
+        { CONCLAVE_SELLA, XV, XV, 60, VERUM }
+    };
+    s32 k;
+
+    per (k = ZEPHYRUM; k < (s32)(magnitudo(MENSURAE)
+        / magnitudo(MENSURAE[ZEPHYRUM])); k++)
+    {
+        constans s32* m = MENSURAE[k];
+
+        si (m[ZEPHYRUM] == genus)
+        {
+            _rem(c, genus, facies + intro * (m[II] + II), ZEPHYRUM, z,
+                gyrus, semi < m[I] ? semi : m[I], m[II], m[III], m[IV]);
+            redde;
+        }
+    }
+}
+
+/* DOMUS. Focus in medio pariete viso, utrimque res altae; mensa ante
+ * eum; ad parietem sectum res humiles; in suggestu lecti. Quis habitet
+ * ex rebus legitur */
+interior vacuum
+_domum (
+    Conclave* c)
+{
+    /* prior ad viam, altera ad suggestum, ad parietem sectum, supra
+     * arcam in pariete fundi */
+    hic_manens constans s32 SUPELLEX[CONCLAVE_HABITATORUM][IV] = {
+        { CONCLAVE_INSTRUMENTA, CONCLAVE_VASARIUM, CONCLAVE_SACCI,
+            CONCLAVE_ALLIUM },
+        { CONCLAVE_ARMARIUM, CONCLAVE_TELA, CONCLAVE_LANAE,
+            CONCLAVE_OLLAE },
+        { CONCLAVE_VASARIUM, CONCLAVE_ARMARIUM, CONCLAVE_CUPAE,
+            CONCLAVE_OLLAE },
+        { CONCLAVE_ARMARIUM, CONCLAVE_VASARIUM, CONCLAVE_CUNAE,
+            CONCLAVE_OLLAE },
+        { CONCLAVE_SCRINIUM, CONCLAVE_LIBRI, CONCLAVE_ARCA,
+            CONCLAVE_HERBAE },
+        { CONCLAVE_VASARIUM, CONCLAVE_ARMARIUM, CONCLAVE_SELLA,
+            CONCLAVE_HERBAE }
+    };
+    constans ConclavePetitio* p      = &c->petitio;
+                constans s32* habet  = SUPELLEX[p->habitator];
+                         s32  latus  = c->latus;
+                         s32  visus  = latus < ZEPHYRUM ? ZEPHYRUM
+                             : p->latitudo;
+                         s32  sectus  = p->latitudo - visus;
+                         s32  intro   = -latus;
+                         s32  ad      = latus < ZEPHYRUM ? I : III;
+                         s32  contra  = IV - ad;
+                         s32  fundus  = -p->profunditas;
+                         s32  y       = c->suggestus_y;
+                         s32  medium  = c->suggestus_z / II;
+                         s32  semi    = _cogere((-medium - 84) / II, XL,
+                             64);
+                         s32  prior   = -VIII - semi;
+                         s32  altera  = c->suggestus_z + VIII + semi;
+                         s32  x;
+                         s32  z;
+                         s32  k;
+
+    si (p->focus)
+    {
+        _rem(c, CONCLAVE_FOCUS, visus + intro * 36, ZEPHYRUM, medium,
+            ad, 60, 36, 120, VERUM);
+        _lucem(c, CONCLAVE_LUX_IGNIS, visus + intro * 92, 62, medium,
+            448);
+    }
+    alioquin
+    {
+        _rem(c, CONCLAVE_FOCULUS, visus + intro * 44, ZEPHYRUM, medium,
+            ad, 20, 20, 36, VERUM);
+        _lucem(c, CONCLAVE_LUX_IGNIS, visus + intro * 44, 70, medium,
+            384);
+        _rem(c, CONCLAVE_ALLIUM, visus, 110, medium + 36, ad, XII, VI,
+            60, FALSUM);
+    }
+    _ad_parietem(c, habet[ZEPHYRUM], visus, intro, prior, ad, semi);
+    _ad_parietem(c, habet[I], visus, intro, altera, ad, semi);
+    si (habet[ZEPHYRUM] == CONCLAVE_SCRINIUM)
+    {
+        _rem(c, CONCLAVE_SCAMNUM, visus + intro * 66, ZEPHYRUM, prior,
+            ZEPHYRUM, XII, XII, 30, VERUM);
+        _lucem(c, CONCLAVE_LUX_LUCERNA, visus + intro * XVI, 76, prior
+            - 30, 320);
+    }
+
+    /* mensa et scamna */
+    x = p->latitudo / II + intro * (XX + _fors(c, I, XII));
+    z = medium - VIII - _fors(c, II, XVI);
+    _rem(c, CONCLAVE_MENSA_CENAE, x, ZEPHYRUM, z, ZEPHYRUM, 52, 28, 50,
+        VERUM);
+    _lucem(c, CONCLAVE_LUX_LUCERNA, x + intro * XXIV, 76, z, 400);
+    k = p->habitator == CONCLAVE_FAMILIA ? IV : I + _fors(c, III, III);
+    dum (k-- > ZEPHYRUM)
+    {
+        _rem(c, CONCLAVE_SCAMNUM, x + (k & II ? -26 : 26) * (k & I ? -I
+            : I) + _fors(c, IV + (i32)k, VI), ZEPHYRUM, z + (k & I ? 44
+            : -44), ZEPHYRUM, XII, XII, 30, VERUM);
+    }
+
+    /* paries sectus */
+    _ad_parietem(c, habet[II], sectus, -intro, (c->suggestus_z + 144
+        - 120) / II, contra, (-c->suggestus_z - 264) / II);
+    _rem(c, _fors(c, VIII, II) ? CONCLAVE_DOLIUM : CONCLAVE_CORBIS,
+        sectus - intro * 26, ZEPHYRUM, -46, contra, XX, XX, _fors(c,
+        VIII, II) ? 62 : XXVIII, VERUM);
+
+    /* suggestus */
+    _rem(c, CONCLAVE_LECTUS, visus + intro * 74, y, fundus + 40, ad, 34,
+        68, 50, VERUM);
+    si (p->habitator == CONCLAVE_FAMILIA)
+    {
+        _rem(c, CONCLAVE_LECTUS, visus + intro * 62, y, fundus + 134,
+            ad, XXVIII, 56, 42, VERUM);
+    }
+    alioquin
+    {
+        _rem(c, CONCLAVE_TAPETE, visus + intro * 190, y, fundus + 104,
+            ZEPHYRUM, 52, 32, I, FALSUM);
+    }
+    _rem(c, CONCLAVE_ARCA, visus + intro * 196, y, fundus + XVIII,
+        ZEPHYRUM, XXXII, XVI, XXXII, VERUM);
+    _lucem(c, CONCLAVE_LUX_LUCERNA, visus + intro * 212, y + 56, fundus
+        + XVIII, 256);
+    _rem(c, CONCLAVE_CRUX, visus + intro * 196, y + 92, fundus,
+        ZEPHYRUM, XIV, IV, 44, FALSUM);
+    _lucem(c, CONCLAVE_LUX_PERPETUA, visus + intro * 196, y + 84, fundus
+        + XVI, 192);
+    _rem(c, habet[III], visus + intro * 300, y + 70, fundus, ZEPHYRUM,
+        44, VIII, 44, FALSUM);
+    _rem(c, CONCLAVE_SCOPAE, sectus - intro * XII, y, fundus + XII,
+        contra, VIII, VIII, 100, FALSUM);
+    si (p->habitator == CONCLAVE_VIDUA || _fors(c, IX, IV) == ZEPHYRUM)
+    {
+        _rem(c, CONCLAVE_FELIS, visus + intro * 96, ZEPHYRUM, medium
+            + 48, ad, XIV, X, XII, FALSUM);
+    }
+}
+
 vacuum
 conclave_petitio_ordinaria (
     ConclavePetitio* p)
@@ -258,6 +422,8 @@ conclave_disponere (
 
     si (   !petitio || !exitus || petitio->munus < ZEPHYRUM
         || petitio->munus >= CONCLAVE_MUNERUM
+        || petitio->habitator < ZEPHYRUM
+        || petitio->habitator >= CONCLAVE_HABITATORUM
         || petitio->fenestrarum < ZEPHYRUM
         || petitio->fenestrarum > CONCLAVE_APERTURAE_MAXIMAE)
     {
@@ -273,18 +439,29 @@ conclave_disponere (
     p->altitudo      = _cogere(p->altitudo, 240, 320);
     /* furnus angulum tenet, ab eodem latere ianuae ac foris */
     exitus->latus    = p->furnus_x < ZEPHYRUM
+        || p->munus != CONCLAVE_PISTRINUM
         ? (p->ianua.x > p->latitudo / II ? -I : I)
         : p->furnus_x < p->ianua.x ? -I : I;
     /* domus angustior quam conclave: ianua intra spatium liberum
      * inter furnum et dolium manet */
+    si (p->munus != CONCLAVE_PISTRINUM)
+    {
+        p->ianua.x        = _cogere(p->ianua.x, 60 + p->ianua.semi,
+            p->latitudo - 60 - p->ianua.semi);
+        p->taberna.semi   = ZEPHYRUM;
+    }
+    alioquin
+    {
     p->ianua.x = exitus->latus < ZEPHYRUM
         ? _cogere(p->ianua.x, 156 + p->ianua.semi, p->latitudo - 60
             - p->ianua.semi)
         : _cogere(p->ianua.x, 60 + p->ianua.semi, p->latitudo - 156
             - p->ianua.semi);
     _tabernam_aptare(exitus);
+    }
     exitus->suggestus_z  = -p->profunditas + SUGGESTUS_LATUS;
-    exitus->graduum      = III;
+    exitus->graduum      = p->munus == CONCLAVE_PISTRINUM ? III : II
+        + _fors(exitus, VII, II);
     exitus->suggestus_y  = exitus->graduum * GRADUS_ALTITUDO;
     exitus->scalae_semi  = SCALAE_SEMI;
     exitus->scalae_x     = exitus->latus < ZEPHYRUM ? p->latitudo
@@ -293,7 +470,14 @@ conclave_disponere (
         * GRADUS_LATITUDO;
     exitus->introitus_x = p->ianua.x;
     exitus->introitus_z = -XL;
-    _pistrinum(exitus);
+    si (p->munus == CONCLAVE_PISTRINUM)
+    {
+        _pistrinum(exitus);
+    }
+    alioquin
+    {
+        _domum(exitus);
+    }
     per (k = ZEPHYRUM; k < p->fenestrarum; k++)
     {
         constans ConclaveApertura* a = &p->fenestrae[k];
