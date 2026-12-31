@@ -148,6 +148,7 @@ Lamps and the light that walls give back. All of it is off until a game asks for
 | Library | What it does | First call |
 | --- | --- | --- |
 | `focus_electio` | Many lamps, eight drawn: picks the nearest and strongest, fades the last one in and out, lets four of them cast soft shadows. Also the flicker of candles, torches and fires. | `focus_eligere(omnes, numerus, locus, maximum, electi, indices)` |
+| `lumen_campi` | Outdoor fires and lanterns at night: light, soft shadows and bounced light in a box that travels with the player without visible jumps. By day it does nothing. | `lumen_campi_accendere(l, series, serierum, locus, nox, tempus, &lux)` |
 | `statua_lucens` | Finds what glows in a model (flame, crystal, gem) and makes lamps of it, so nobody describes them twice. | `statua_lucens_legere(statua, fontes)` |
 | `lux_cellae` | Turns placed models into small coloured cells, for light rays. | `lux_cellas_struere(piscina, locatae, numerus, &arca)` |
 | `lux_memoria` | Bounced light worked out once per room; each frame only adds the lamps up at their present strength, so flicker costs almost nothing. | `lux_memoriam_creare(piscina, cellae, &reticulum, &petitio)` |
@@ -1106,6 +1107,7 @@ The walker itself.
 | `ambulator_vallis` | Makes the big granite shapes of the test valley, several at once, and places them. | `ambulator_vallem_gignere(&locus, -1, piscina, NIHIL, NIHIL)` |
 | `ambulator_sermones` | Lets the villagers of the walker speak: badgers Japanese, crows Latin. | `ambulator_sermones_parare(&a, vita, semen, argv[0], pictrix, piscina)` |
 | `ambulator_fumaria` | Which chimney of the hill town smokes at which hour: bakery before dawn, smithy while working, homes toward evening (-fumaria 0 for none). | `ambulator_fumaria_curare(&f, hora, x, z, ventus, ms)` |
+| `ambulator_lumina` | Experiment, off by default (-lumina-foris 0 to 3): lanterns along one lane of the hill town and a campfire (-foculus 1), as things and as light. | `ambulator_lumina_locare(&a, elevatio, tempus, index)` |
 | `ambulator_vicani` | Puts villagers into the hill town of the walker (20 with -oppidum 1; -vicani 0 for none). | `ambulator_vicanos_parare(&v, piscina, &locus, munia, semen, 20)` |
 | `ambulator_pugna_pictura` | Draws the slimes, swings, sparks and hearts, and poses the character while it fights. | `ambulator_pugna_pictura_creare(piscina, limax)` |
 | `ambulator_pugna_sonus` | A sound for each combat event, through the walker's ambient sound. | `ambulator_pugna_sonum_gradui(&s, &ambiens, &pugna)` |
