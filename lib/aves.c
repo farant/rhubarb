@@ -548,6 +548,19 @@ _aquam_eligere (
     redde FALSUM;
 }
 
+/* solum sub aqua: _altitudo in lacu superficiem reddere potest */
+interior f32
+_fundus (
+    constans AvesLocus* l,
+                   f32  x,
+                   f32  z)
+{
+    f32 libra  = 0.0f;
+    f32 altum  = _lacus(l, x, z, &libra);
+
+    redde altum > 0.0f ? libra - altum : _altitudo(l, x, z);
+}
+
 interior b32
 _vadum (
     constans AvesLocus* l,
@@ -600,14 +613,14 @@ _vadum_eligere (
                     frange;
                 }
                 locus->x = p_x;
-                locus->y = _altitudo(l, p_x, p_z);
+                locus->y = _fundus(l, p_x, p_z);
                 locus->z = p_z;
                 redde VERUM;
             }
-            d_x = _altitudo(l, p_x + 1.0f, p_z)
-                - _altitudo(l, p_x - 1.0f, p_z);
-            d_z = _altitudo(l, p_x, p_z + 1.0f)
-                - _altitudo(l, p_x, p_z - 1.0f);
+            d_x = _fundus(l, p_x + 1.0f, p_z)
+                - _fundus(l, p_x - 1.0f, p_z);
+            d_z = _fundus(l, p_x, p_z + 1.0f)
+                - _fundus(l, p_x, p_z - 1.0f);
             d = _planum(d_x, d_z);
             si (d < 0.001f)
             {
@@ -2249,7 +2262,8 @@ _sedere (
 
         avis->x = x;
         avis->z = z;
-        avis->y = _altitudo(l, x, z);
+        avis->y = avis->genus == AVIS_ARDEA ? _fundus(l, x, z)
+            : _altitudo(l, x, z);
     }
     avis->labor  -= dt;
     avis->mora   -= dt;

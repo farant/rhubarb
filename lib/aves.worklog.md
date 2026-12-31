@@ -83,3 +83,14 @@ difference is below the noise.
 - Cost on the mini, walking along a lake with 2048 branches: mean 0.0015 ms a
   frame more than without water birds (0.0087 against 0.0076 at the worst
   place); largest frame 2.2-2.3 ms with and without them.
+
+## 2026-12-31 - the heron walked on water
+
+`AvesTerra.altitudo` in the walker answers with the water surface over a lake
+(so that nothing flies through it). The heron took that as the ground: it
+stood on the surface, and the uphill walk along the bottom had no slope to
+follow. `_fundus` = level minus depth now gives the bottom. The lake test had
+handed in the bottom as `altitudo`, which hid this; it now hands in the
+surface, as the walker does, and compares the heron's feet with the bottom.
+
+Kingfisher on the new island: present at 10 of 10 places along the streams.

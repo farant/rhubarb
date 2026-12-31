@@ -685,6 +685,18 @@ _sectio_lacus (
     CREDO_AEQUALIS_I32(aves_numerus(&a, AVIS_GAVIA), ZEPHYRUM);
 }
 
+/* ut in ambulatore: super lacum superficies aquae */
+interior f32
+_superficies (
+    vacuum* contextus,
+       f32  x,
+       f32  z)
+{
+    f32 solum = _fundus(contextus, x, z);
+
+    redde solum < LACUS_LIBRA ? LACUS_LIBRA : solum;
+}
+
 nomen structura {
     b32 bene;            /* quaeque sede sua */
     b32 continuae;
@@ -741,7 +753,9 @@ _aquaticas_currere (
             {
                 t.bene = t.bene && (b->sedes == AVIS_VOLAT
                     || (b->sedes == AVIS_IN_HUMO && altum > 0.0f
-                        && altum < 0.6f));
+                        && altum < 0.6f
+                        && fabs((f64)(b->y - _fundus(NIHIL, b->x,
+                            b->z))) < 0.05));
             }
             si (b->genus == AVIS_ALCEDO)
             {
@@ -778,7 +792,7 @@ _sectio_aquaticae (
           i32 k;
 
     (vacuum)c;
-    l.terra.altitudo  = _fundus;
+    l.terra.altitudo  = _superficies;
     l.terra.lacus     = _lacus;
     l.persona.y       = LACUS_LIBRA + 2.8f;
     per (k = ZEPHYRUM; k < RAMORUM; k++)
