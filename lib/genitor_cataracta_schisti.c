@@ -84,10 +84,10 @@ nomen structura {
               f32 labra[GRADUS_MAXIMI];  /* locus labri, summo primo */
               f32 altae[GRADUS_MAXIMI + I]; /* altitudo labri; ultima
                                              * humus */
-              f32 dimidia;     /* alvei */
-              f32 ripa;
-              f32 tangens;     /* laminarum */
-              f64 phasis[III];
+                          f32  dimidia;     /* alvei */
+                          f32  ripa;
+                          f32  tangens;     /* laminarum */
+                          f64  phasis[III];
     constans CataractaeFlumen* flumen;   /* aut NIHIL */
 } Cataracta;
 
@@ -159,8 +159,8 @@ _solum (
         w - r->initium));
     f32 b = _maior(0.0f, _minor((f32)(CATARACTAE_LATERA - I) - 0.001f,
         l + (f32)CATARACTAE_SEMILATA));
-    s32 i  = (s32)a;
-    s32 j  = (s32)b;
+             s32  i = (s32)a;
+             s32  j = (s32)b;
     constans f32* s = r->solum + i * CATARACTAE_LATERA + j;
 
     a -= (f32)i;
@@ -199,9 +199,10 @@ _alveus (
                    f32  l,
                    f32  w)
 {
-    constans CataractaeFlumen* r = q->flumen;
-    f32 aqua = _in_via(r, r->aqua, w) - MERSA;
-    s32 k;
+    constans CataractaeFlumen* r    = q->flumen;
+                          f32  aqua  = _in_via(r,
+                              r->aqua, w) - MERSA;
+                          s32 k;
 
     per (k = ZEPHYRUM; k < q->gradus; k++)
     {
@@ -224,11 +225,11 @@ _superficies_fluminis (
                    f32  l,
                    f32  w)
 {
-    constans CataractaeFlumen* r = q->flumen;
-    f32 a         = l - _in_via(r, r->medium, w);
-    f32 dimidium  = _in_via(r, r->dimidium, w);
-    f32 ultra     = (a < 0.0f ? -a : a) - dimidium;
-    f32 alveus    = _alveus(q, l, w);
+    constans CataractaeFlumen* r  = q->flumen;
+    f32 a                         = l - _in_via(r, r->medium, w);
+    f32 dimidium                  = _in_via(r, r->dimidium, w);
+    f32 ultra                     = (a < 0.0f ? -a : a) - dimidium;
+    f32 alveus                    = _alveus(q, l, w);
     f32 finis;
     f32 tumor;
     f32 ripa;
@@ -297,8 +298,8 @@ _lima (
     {
         e = _maior(e, r->initium - w);
     }
-    *extra  = _minor(e, -a);
-    *intus  = _maior(e + FUNDI_CRASSITUDO, a);
+    *extra = _minor(e, -a);
+    *intus = _maior(e + FUNDI_CRASSITUDO, a);
     redde VERUM;
 }
 
@@ -390,8 +391,8 @@ _flumen_sequi (
                     Cataracta* q,
     constans CataractaeFlumen* r)
 {
-    f32 altissima  = 0.0f;
-    f32 latissima  = 0.0f;
+    f32 altissima = 0.0f;
+    f32 latissima = 0.0f;
     s32 k;
 
     q->flumen           = r;
@@ -402,16 +403,16 @@ _flumen_sequi (
     q->gradus           = r->gradus;
     per (k = ZEPHYRUM; k < r->gradus; k++)
     {
-        q->labra[k]  = r->labra[k];
-        q->altae[k]  = r->altae[k];
+        q->labra[k] = r->labra[k];
+        q->altae[k] = r->altae[k];
     }
     q->altae[k] = r->altae[k];
     per (k = ZEPHYRUM; k < r->sectiones * CATARACTAE_LATERA; k++)
     {
         f32 w = r->initium + (f32)(k / CATARACTAE_LATERA);
         f32 l = (f32)(k % CATARACTAE_LATERA - CATARACTAE_SEMILATA);
-        f32 medium    = _in_via(r, r->medium, w);
-        f32 dimidium  = _in_via(r, r->dimidium, w);
+        f32 medium = _in_via(r, r->medium, w);
+        f32 dimidium = _in_via(r, r->dimidium, w);
 
         latissima = _maior(latissima, (medium < 0.0f ? -medium
             : medium) + dimidium);

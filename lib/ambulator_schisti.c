@@ -261,13 +261,13 @@ _partem_ponere (
         && r->puncta < CATARACTAE_PUNCTA_MAXIMA; k++)
     {
         constans OrbisFluminisPunctum* p = &c->puncta[k];
-        f32 w;
-        f32 l;
+                                  f32  w;
+                                  f32  l;
 
         orbis_cataractae_axes(c, (f32)p->x / (f32)ORBIS_FLUMINIS_UNITAS,
             (f32)p->z / (f32)ORBIS_FLUMINIS_UNITAS, &w, &l);
-        r->via[r->puncta]       = w;
-        r->medium[r->puncta]    = l;
+        r->via[r->puncta]     = w;
+        r->medium[r->puncta]  = l;
         r->dimidium[r->puncta]  = (f32)p->latitudo / (f32)FIXUS_UNUM
             * 0.5f;
         r->aqua[r->puncta]      = (f32)p->libra / (f32)FIXUS_UNUM
@@ -275,8 +275,8 @@ _partem_ponere (
         si (   p->lapsus > ZEPHYRUM && k + I < c->numerus && w > sutura
             && w <= finis && r->gradus < CATARACTAE_GRADUS_MAXIMI)
         {
-            r->labra[r->gradus]  = w;
-            r->altae[r->gradus]  = r->aqua[r->puncta];
+            r->labra[r->gradus] = w;
+            r->altae[r->gradus] = r->aqua[r->puncta];
             r->gradus++;
             prior = (f32)c->puncta[k + I].libra / (f32)FIXUS_UNUM
                 - q->pes;
@@ -321,8 +321,8 @@ _partem_ponere (
     q->flumen     = r;
     q->semilonga  = (finis - initium) * 0.5f;
     q->longitudo  = finis - initium;
-    q->x = c->x + c->cursus_x * (initium + finis) * 0.5f;
-    q->z = c->z + c->cursus_z * (initium + finis) * 0.5f;
+    q->x          = c->x + c->cursus_x * (initium + finis) * 0.5f;
+    q->z          = c->z + c->cursus_z * (initium + finis) * 0.5f;
     /* vestigium: medium fluminis ab axe paulum recedit */
     per (k = ZEPHYRUM; k < r->puncta; k++)
     {

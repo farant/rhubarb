@@ -444,7 +444,8 @@ _sectio_nudum (
     testis.deletae = ZEPHYRUM;
     _loca_parare(loca, VI, 90.0f);
     s = (AmbulatorSchisti*)piscina_allocare(c->piscina, magnitudo(*s));
-    CREDO_VERUM(ambulator_schisti_incipere(s, c->piscina, loca, VI, NIHIL,
+    CREDO_VERUM(ambulator_schisti_incipere(s, c->piscina, loca, VI,
+        NIHIL,
         &regio, CADUNT, INCLINATIO, 100.0f, ZEPHYRUM, _dimissa,
         &testis));
     nuda = regio;

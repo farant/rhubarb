@@ -69,8 +69,8 @@ _aqua (
 
         _punctum(q, k - I, &a, &l);
         _punctum(q, k, &b, &m);
-        t          = (w - a) / (b - a);
-        *medium    = l + (m - l) * t;
+        t        = (w - a) / (b - a);
+        *medium  = l + (m - l) * t;
         *dimidium  = (f32)q->puncta[k - I].latitudo / (f32)FIXUS_UNUM
             * 0.5f;
         *cadit     = q->puncta[k - I].lapsus > ZEPHYRUM;
@@ -91,8 +91,8 @@ _partem_conferre (
     Piscina* labor = piscina_generare_dynamicum("pars_cataractae",
         (memoriae_index)XVI * MXXIV * MXXIV);
      Statua* s = procul ? ambulator_schisti_procul_struere(p, NIHIL,
-        ZEPHYRUM, labor) : ambulator_schisti_struere(p, NIHIL,
-        ZEPHYRUM, labor);
+         ZEPHYRUM, labor) : ambulator_schisti_struere(p, NIHIL,
+         ZEPHYRUM, labor);
     i32 exstantes  = ZEPHYRUM;
     i32 extra      = ZEPHYRUM;
     i32 ripae      = ZEPHYRUM;
@@ -119,8 +119,8 @@ _partem_conferre (
         /* tabula cuius medium intra est paulum exstare potest */
         extra += l < p->sinistra - 4.0f || l > p->dextra + 4.0f
             ? I : ZEPHYRUM;
-        aqua = _aqua(q, w, &medium, &dimidium, &cadit);
-        l    = l < medium ? medium - l : l - medium;
+        aqua  = _aqua(q, w, &medium, &dimidium, &cadit);
+        l     = l < medium ? medium - l : l - medium;
         si (   l < dimidium - 0.5f && !cadit && y > aqua - 0.02f)
         {
             exstantes++;
@@ -192,9 +192,9 @@ _cataractam_scrutari (
         f32 medium;
         f32 dimidium;
         b32 cadit;
-        f32 aqua = _aqua(q, w, &medium, &dimidium, &cadit);
-        f32 x = q->x + q->cursus_x * w - q->cursus_z * medium;
-        f32 z = q->z + q->cursus_z * w + q->cursus_x * medium;
+        f32 aqua  = _aqua(q, w, &medium, &dimidium, &cadit);
+        f32 x     = q->x + q->cursus_x * w - q->cursus_z * medium;
+        f32 z     = q->z + q->cursus_z * w + q->cursus_x * medium;
 
         CREDO_VERUM (terrenum_altitudo(regio, x, z) < aqua - 0.9f);
         CREDO_VERUM (orbis_cataractae_depressio(o->cataractae, x, z,
@@ -209,13 +209,13 @@ _sectio_insula (
     CredoContextus* c)
 {
          OrbisMundus mundus = orbis_mundus(I);
-       TerrenumRegio regio  = terrenum_regio(I, TERRENUM_PLAGA_PINETUM);
+       TerrenumRegio regio = terrenum_regio(I, TERRENUM_PLAGA_PINETUM);
        OrbisTerrenum* o;
               Piscina* p = piscina_generare_dynamicum("cataractae",
                   (memoriae_index)XVI * MXXIV * MXXIV);
     constans character* vitium;
-                   b32 prima = FALSUM;
-                   s32 k;
+                   b32  prima = FALSUM;
+                   s32  k;
 
     CREDO_NECESSE (p != NIHIL);
     mundus.formula.insulae_latus = LATUS_INSULAE;

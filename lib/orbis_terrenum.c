@@ -157,12 +157,12 @@ orbis_terrenum_parare (
     }
     alioquin
     {
-        o->insula   = NIHIL;
-        o->loca     = NIHIL;
-        o->locorum  = ZEPHYRUM;
-        o->cataractae = NIHIL;
-        o->aqua     = aqua;
-        o->solum    = orbis_solum_computare(piscina, mundus, aqua);
+        o->insula      = NIHIL;
+        o->loca        = NIHIL;
+        o->locorum     = ZEPHYRUM;
+        o->cataractae  = NIHIL;
+        o->aqua        = aqua;
+        o->solum       = orbis_solum_computare(piscina, mundus, aqua);
         /* lacus libram suam habent: libra per locum terreno et
          * pictori */
         libra       = orbis_libram_computare(piscina, aqua, o->solum);
@@ -289,9 +289,9 @@ orbis_terrenum_insulam_parare (
             ORBIS_INSULAE_LOCA_MAXIMA);
         s = orbis_insulae_loca_schisti(insula, o->aqua, loca + n,
             ORBIS_INSULAE_LOCA_MAXIMA);
-        o->insula            = insula;
-        o->loca              = loca;
-        o->locorum           = n + s;
+        o->insula   = insula;
+        o->loca     = loca;
+        o->locorum  = n + s;
         o->cataractae        = orbis_cataractas_eligere(piscina,
             o->flumina, loca + n, s);
         regio->loca.pondera  = _loca_insulae;

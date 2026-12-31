@@ -100,9 +100,9 @@ nomen structura {
     f32 dextra;
     /* cataracta sola: statua axes MUNDI habet, origo eius (origo_x, pes,
      * origo_z) communis partibus omnibus */
-    f32 origo_x;
-    f32 origo_z;
-    f32 cadunt;        /* gradus */
+                          f32  origo_x;
+                          f32  origo_z;
+                          f32  cadunt;        /* gradus */
     constans CataractaeFlumen* flumen;
 } AmbulatorSchistiLocus;
 

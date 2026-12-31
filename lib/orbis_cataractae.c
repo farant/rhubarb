@@ -69,12 +69,12 @@ _partem_probare (
                               s32  n,
                    OrbisCataracta* c)
 {
-    f32 summa   = 0.0f;
-    f32 prior   = 0.0f;
-    f32 primum  = -1.0f;
-    f32 ultimum = 0.0f;
-    f32 d_x     = _mundi(p[n - I].x) - _mundi(p[ZEPHYRUM].x);
-    f32 d_z     = _mundi(p[n - I].z) - _mundi(p[ZEPHYRUM].z);
+    f32 summa    = 0.0f;
+    f32 prior    = 0.0f;
+    f32 primum   = -1.0f;
+    f32 ultimum  = 0.0f;
+    f32 d_x      = _mundi(p[n - I].x) - _mundi(p[ZEPHYRUM].x);
+    f32 d_z      = _mundi(p[n - I].z) - _mundi(p[ZEPHYRUM].z);
     s32 k;
 
     memset(c, ZEPHYRUM, magnitudo(*c));
@@ -172,10 +172,10 @@ _locum_probare (
         {
             constans OrbisFluminisPunctum* q =
                 &f->puncta[f->cursus[cursus].primum + j];
-            f32 d_x = _mundi(q->x) - l->x;
-            f32 d_z = _mundi(q->z) - l->z;
+                       f32 d_x = _mundi(q->x) - l->x;
+                       f32 d_z = _mundi(q->z) - l->z;
             OrbisCataracta nova;
-            f32 summa;
+                       f32 summa;
 
             si (d_x * d_x + d_z * d_z > semi * semi)
             {

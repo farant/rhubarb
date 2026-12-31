@@ -71,7 +71,7 @@ nomen structura {
                                       * hoc cadit; 0: nulla */
         SchistusCorpus  extra;
         SchistusSectio  sectio;      /* aut NIHIL: tabulae integrae */
-        SchistusLima    lima;        /* aut NIHIL */
+          SchistusLima  lima;        /* aut NIHIL */
                    f32  fundus;      /* y ubi petra incipit */
        constans vacuum* contextus;
     /* a bibliotheca ponuntur */
