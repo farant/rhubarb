@@ -96,6 +96,26 @@ _continet (
     redde FALSUM;
 }
 
+/* longissimum quadrum causae  imputatum; 0.0 si nullum. Machina
+ * onerata quadra aliena tarda addit: ergo per titulum, non per locum */
+interior f64
+_longissimum_causae (
+    constans Commentarius* c,
+       constans character* titulus)
+{
+    CommentariiCausa causa;
+                 i32 k;
+
+    per (k = ZEPHYRUM; commentarius_causa(c, k, &causa); k++)
+    {
+        si (strcmp(causa.titulus, titulus) == ZEPHYRUM)
+        {
+            redde causa.longissimum;
+        }
+    }
+    redde 0.0;
+}
+
 interior vacuum
 _sectio_causae (
     CredoContextus* credo_contextus)
@@ -105,7 +125,6 @@ _sectio_causae (
          Commentarius* c = _creare(piscina, NIHIL);
      CommentariiLinea* l = commentarius_linea_domini(c);
      CommentariiSumma  s;
-     CommentariiCausa  causa;
 
     (vacuum)credo_contextus;
     CREDO_NON_NIHIL (c);
@@ -125,15 +144,16 @@ _sectio_causae (
     CREDO_VERUM (s.quadra >= CCXX);
     CREDO_VERUM (s.tarda >= I && s.supra_xxv >= I && s.supra_l >= I);
     CREDO_VERUM (s.longissimum >= 59.0);
-    CREDO_VERUM (commentarius_causa(c, ZEPHYRUM, &causa));
-    CREDO_AEQUALIS_S32 (strcmp(causa.titulus, "culpabile"), ZEPHYRUM);
+    CREDO_VERUM (_longissimum_causae(c, "culpabile")
+        >= 59.0);
+    CREDO_VERUM (_longissimum_causae(c, "exterius") == 0.0);
 
     CREDO_GRADUS("tempus sine spatio: non notatum");
     commentarius_quadrum(c);
     _laborare(120.0);
     _quadra_agere(c, XX);
-    CREDO_VERUM (commentarius_causa(c, ZEPHYRUM, &causa));
-    CREDO_AEQUALIS_S32 (strcmp(causa.titulus, "non notatum"), ZEPHYRUM);
+    CREDO_VERUM (_longissimum_causae(c, "non notatum")
+        >= 119.0);
 
     CREDO_GRADUS("exspectatio post opus longum chartae");
     {
@@ -164,9 +184,8 @@ _sectio_causae (
         commentarius_finire(l);
         _quadra_agere(c, XX);
     }
-    CREDO_VERUM (commentarius_causa(c, ZEPHYRUM, &causa));
-    CREDO_AEQUALIS_S32 (strcmp(causa.titulus,
-        "charta graphica occupata"), ZEPHYRUM);
+    CREDO_VERUM (_longissimum_causae(c, "charta graphica occupata")
+        >= 199.0);
 
     CREDO_GRADUS("pars quae stetit culpam fert dum nemo alius laborat");
     commentarius_quadrum(c);
@@ -174,8 +193,8 @@ _sectio_causae (
     fenestra_dormire(400000);
     commentarius_finire(l);
     _quadra_agere(c, XX);
-    CREDO_VERUM (commentarius_causa(c, ZEPHYRUM, &causa));
-    CREDO_AEQUALIS_S32 (strcmp(causa.titulus, "stans"), ZEPHYRUM);
+    CREDO_VERUM (_longissimum_causae(c, "stans")
+        >= 399.0);
 
     CREDO_GRADUS("machina ab aliis plena: qui stetit innocens est,"
         " qui laboravit non");
@@ -194,9 +213,9 @@ _sectio_causae (
     fenestra_dormire(800000);
     commentarius_finire(l);
     _quadra_agere(c, XX);
-    CREDO_VERUM (commentarius_causa(c, ZEPHYRUM, &causa));
-    CREDO_AEQUALIS_S32 (strcmp(causa.titulus, "programmata aliena"),
-        ZEPHYRUM);
+    CREDO_VERUM (_longissimum_causae(c, "programmata aliena")
+        >= 799.0);
+    CREDO_VERUM (_longissimum_causae(c, "innocens") == 0.0);
     commentarius_claudere(c);
     piscina_destruere(piscina);
 }
@@ -403,19 +422,28 @@ _sectio_finium (
     CREDO_GRADUS("tempus fili: laborando crescit, dormiendo non");
     {
         f64 ms_per_pulsum  = onus_fili_ms_per_pulsum();
-        i64 ab             = onus_fili_pulsus();
-        i64 medium;
-        i64 ad;
+        f64 maxima         = 0.0;
+        f64 dormiens;
+        i64 ab;
 
         CREDO_VERUM (ms_per_pulsum > 0.0);
-        _laborare(60.0);
-        medium = onus_fili_pulsus();
+        /* nucleus ab aliis rapi potest: optimum ex pluribus */
+        per (k = ZEPHYRUM; k < XX; k++)
+        {
+            f64 ms;
+
+            ab = onus_fili_pulsus();
+            _laborare(10.0);
+            ms      = (f64)(onus_fili_pulsus() - ab) * ms_per_pulsum;
+            maxima  = ms > maxima ? ms : maxima;
+        }
+        ab = onus_fili_pulsus();
         fenestra_dormire(100000);
-        ad = onus_fili_pulsus();
-        /* limes inferior laxus: nucleus ab aliis rapi potest */
-        CREDO_VERUM ((f64)(medium - ab) * ms_per_pulsum > 5.0);
-        CREDO_VERUM ((f64)(medium - ab) * ms_per_pulsum < 66.0);
-        CREDO_VERUM ((f64)(ad - medium) * ms_per_pulsum < 30.0);
+        dormiens = (f64)(onus_fili_pulsus() - ab) * ms_per_pulsum;
+        imprimere("tempus fili: ex 10 ms laboris %.2f, ex 100 ms"
+            " somni %.2f\n", maxima, dormiens);
+        CREDO_VERUM (maxima > 7.0 && maxima < 13.0);
+        CREDO_VERUM (dormiens < 10.0);
     }
 
     CREDO_GRADUS("onus per operarium lectum in commentarium venit");
