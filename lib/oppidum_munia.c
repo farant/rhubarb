@@ -198,8 +198,16 @@ _faciem_legere (
         {
             redde FALSUM;
         }
+    }
+    /* via inter gradus illos propior esse potest: spissius, et in
+     * angulis ipsis */
+    per (t = ZEPHYRUM; t <= s->longitudo; t += VIII)
+    {
+        s32 x;
+        s32 z;
+
         munia_ad_mundum(s, t, ZEPHYRUM, &x, &z);
-        s->profunditas = _minor(s->profunditas, _a_viis(r, x, y, z)
+        s->profunditas = _minor(s->profunditas, _a_viis(r, x, s->y, z)
             - VIA_LIBERA);
     }
     munia_ad_mundum(s, s->longitudo / II, ZEPHYRUM, &t, &medium);
@@ -221,7 +229,9 @@ _stat (
         == MUNIA_PARS_ALVEUS || p->genus == MUNIA_PARS_SITULA
         || p->genus == MUNIA_PARS_FURNUS || p->genus == MUNIA_PARS_MENSA
         || p->genus == MUNIA_PARS_LIGNA || p->genus
-               == MUNIA_PARS_SACCI;
+               == MUNIA_PARS_SACCI || p->genus == MUNIA_PARS_FORNAX
+        || p->genus == MUNIA_PARS_INCUS || p->genus == MUNIA_PARS_LACUS
+        || p->genus == MUNIA_PARS_CARBONES;
 }
 
 /* an pars libere in area stet: viis, muris, colloquentibus cedit */
@@ -335,6 +345,31 @@ _altitudo (
     redde y;
 }
 
+/* angulus vicinus statione premit: homo secundum parietem paulum cedit,
+ * quam minime */
+interior vacuum
+_a_muro_cedere (
+       constans Oppidum* o,
+    constans MuniaSedes* s,
+            MuniaStatio* q)
+{
+    s32 k;
+
+    per (k = ZEPHYRUM; k <= XII; k++)
+    {
+        s32 gressus  = (k + I) / II * IV * (k & I ? I : -I);
+        s32 x        = q->x + s->d_z * gressus / MUNIA_DIRECTIO;
+        s32 z        = q->z - s->d_x * gressus / MUNIA_DIRECTIO;
+
+        si (oppidum_obstaculum(o, x, z) >= OPPIDUM_MUNIA_CORPUS)
+        {
+            q->x = x;
+            q->z = z;
+            redde;
+        }
+    }
+}
+
 interior vacuum
 _locum_transferre (
         constans Oppidum* o,
@@ -374,6 +409,7 @@ _locum_transferre (
                MuniaStatio* q       = &l->stationes[k];
                        s32  minima  = LONGINQUUM;
 
+        _a_muro_cedere(o, &m->sedes[l->sedes], q);
         q->y        = _altitudo(o, m, l->sedes, q->x, q->z);
         e->locus    = locus;
         e->pars     = -I;
@@ -463,6 +499,7 @@ oppidum_munia_struere (
     p.formae                  = formae;
     p.copia[MUNIA_PUTEUS]     = o->area.adest ? I : ZEPHYRUM;
     p.copia[MUNIA_PISTRINUM]  = I;
+    p.copia[MUNIA_FERRARIA]   = I;
     p.domuum                  = m->domuum;
     m->munia                  = munia_struere(piscina, &p);
     si (!m->munia)
@@ -510,6 +547,71 @@ oppidum_munia_occupare (
         e->profunditas  = p->profunditas;
         o->occupatorum++;
     }
+}
+
+/* spatium a puncto ad vestigium partis (rectangulum obliquum) */
+interior s32
+_a_parte (
+    constans OppidumMuniaRes* e,
+                         s32  x,
+                         s32  z)
+{
+    s32 x_i  = x - e->x;
+    s32 z_i  = z - e->z;
+    s32 t    = (x_i * e->d_z - z_i * e->d_x) / MUNIA_DIRECTIO;
+    s32 d    = (x_i * e->d_x + z_i * e->d_z) / MUNIA_DIRECTIO;
+
+    t = (t < ZEPHYRUM ? -t : t) - e->positura.semi;
+    d = (d < ZEPHYRUM ? -d : d) - e->positura.profunditas / II;
+    redde _longitudo(t > ZEPHYRUM ? t : ZEPHYRUM, d > ZEPHYRUM ? d
+        : ZEPHYRUM);
+}
+
+s32
+oppidum_munia_stationes_liberare (
+             OppidumRete* rete,
+    constans OppidumMunia* m)
+{
+    s32 ablatae = ZEPHYRUM;
+    s32 k;
+
+    si (!rete || !m)
+    {
+        redde ZEPHYRUM;
+    }
+    per (k = rete->stationum - I; k >= ZEPHYRUM; k--)
+    {
+        constans OppidumRetisStatio* s = &rete->stationes[k];
+        s32 i;
+        s32 j;
+
+        per (i = ZEPHYRUM; i < m->rerum; i++)
+        {
+            si (   _stat(&m->res[i].positura)
+                && _a_parte(&m->res[i], s->x, s->z)
+                    < OPPIDUM_MUNIA_CORPUS)
+            {
+                frange;
+            }
+        }
+        si (i == m->rerum)
+        {
+            perge;
+        }
+        per (j = k; j + I < rete->stationum; j++)
+        {
+            rete->stationes[j] = rete->stationes[j + I];
+        }
+        rete->stationum--;
+        ablatae++;
+        per (j = ZEPHYRUM; j < rete->stationum; j++)
+        {
+            s32* par = &rete->stationes[j].par;
+
+            *par = *par == k ? -I : *par > k ? *par - I : *par;
+        }
+    }
+    redde ablatae;
 }
 
 s32

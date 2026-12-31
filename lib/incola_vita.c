@@ -1,0 +1,1517 @@
+/* incola_vita.c - vita incolarum in vico; vide incola_vita.h
+ *
+ * Via est series locorum, non punctorum retis: statio prima et ultima
+ * quoque in ea sunt. Situs = locus in linea media + latus * normalis;
+ * normalis ad flexus media inter partes duas est, ut situs numquam
+ * saliat. Pedes sequuntur: tempus gressus ex via vere facta crescit. */
+
+#include "incola_vita.h"
+#include "incola_motus.h"
+#include "stereometria.h"
+#include <math.h>
+#include <string.h>
+
+#define ORBIS             (2.0f * STEREOMETRIA_PI)
+#define INFINITUM         1.0e9f
+#define MIXTIO_TEMPUS     0.30f
+#define INTERVALLUM       0.95f    /* inter duos praetereuntes */
+#define PRESSUS           0.72f    /* propius nemo ultro venit */
+#define PROSPECTUS        2.2f     /* quam longe ante se videat */
+#define VERTIGO           4.5f     /* radiani per secundam */
+
+interior f32
+_modulus (
+    f32 a)
+{
+    redde a < 0.0f ? -a : a;
+}
+
+interior f32
+_cogere (
+    f32 a,
+    f32 imum,
+    f32 summum)
+{
+    redde a < imum ? imum : a > summum ? summum : a;
+}
+
+/* @a ad @b, gradu non maiore quam @g */
+interior f32
+_appropinquare (
+    f32 a,
+    f32 b,
+    f32 g)
+{
+    redde a + _cogere(b - a, -g, g);
+}
+
+/* in (-pi, pi] */
+interior f32
+_angulus (
+    f32 a)
+{
+    dum (a > STEREOMETRIA_PI)
+    {
+        a -= ORBIS;
+    }
+    dum (a <= -STEREOMETRIA_PI)
+    {
+        a += ORBIS;
+    }
+    redde a;
+}
+
+interior f32
+_directio (
+    f32 x,
+    f32 z)
+{
+    redde (f32)atan2((f64)x, (f64)z);
+}
+
+interior f32
+_distantia (
+    constans VitaIncola* a,
+                    f32  x,
+                    f32  z)
+{
+    f32 d_x = x - a->x;
+    f32 d_z = z - a->z;
+
+    redde (f32)sqrt((f64)(d_x * d_x + d_z * d_z));
+}
+
+interior f32
+_inter (
+    Sors* s,
+     f32  imum,
+     f32  summum)
+{
+    redde imum + (summum - imum) * sors_f32(s);
+}
+
+
+/* ==================================================
+ * Quis habitet
+ * ================================================== */
+
+/* statura et ambitus paulum variantur: nemo alteri par */
+interior vacuum
+_variare (
+    IncolaePraescriptum* p,
+                   Sors* s)
+{
+    p->statura  *= _inter(s, 0.95f, 1.05f);
+    p->ambitus  *= _inter(s, 0.93f, 1.07f);
+    p->semen    = sors_proximum(s) % M + I;
+}
+
+vacuum
+incola_vitae_praescriptum (
+                    i32  semen,
+                    s32  index,
+    IncolaePraescriptum* p,
+                    s32* munus)
+{
+    Sors radix;
+    Sors s;
+     i32 vestitus[X];
+     i32 k;
+
+    sors_seminare(&radix, (i64)semen, 71);
+    per (k = ZEPHYRUM; k < X; k++)
+    {
+        vestitus[k] = k;
+    }
+    s = sors_derivare(&radix, M);
+    sors_miscere(&s, vestitus, X, (i32)magnitudo(vestitus[0]));
+    s       = sors_derivare(&radix, (i64)index);
+    *munus  = VITA_MUNUS_VAGUS;
+    commutatio (index)
+    {
+        casus 0:
+            incola_raedarius(p);
+            *munus = VITA_MUNUS_RAEDARIUS;
+            redde;
+        casus 1:
+            incola_diarius(p);
+            *munus = VITA_MUNUS_DIARIUS;
+            redde;
+        casus 2:
+            incola_vidua(p);
+            si (sors_casu(&s, I, II))
+            {
+                p->genus = INCOLAE_GENUS_MELES;
+            }
+            frange;
+        casus 3:
+            incola_scriba(p);
+            frange;
+        casus 4:
+            incola_olitrix(p);
+            frange;
+        casus 5:
+            incola_agricola(p);
+            frange;
+        casus 6:
+            incola_sarcinatrix(p);
+            frange;
+        ordinarius:
+            /* corvus sextus quisque; ceteri meles */
+            si (index % VI == IV)
+            {
+                si (index % XII == IV)
+                {
+                    /* corvus veste oppidani: vestes omnibus aptae */
+                    incola_oppidanus(p, vestitus[(i32)index % X]);
+                    p->genus    = INCOLAE_GENUS_CORVUS;
+                    p->rostrum  = 1.18f;
+                }
+                alioquin
+                {
+                    incola_corvus(p, VERUM);
+                }
+            }
+            alioquin
+            {
+                incola_oppidanus(p, vestitus[(i32)index % X]);
+            }
+            frange;
+    }
+    _variare(p, &s);
+}
+
+
+/* ==================================================
+ * Via quaesita
+ * ================================================== */
+
+interior s32
+_alter (
+    constans VitaIter* iter,
+                  s32  punctum)
+{
+    redde iter->a == punctum ? iter->b : iter->a;
+}
+
+/* itinera cuique incolae paulo aliter placent: ne omnes eadem eant */
+interior f32
+_pretium (
+    constans IncolaVita* v,
+                    s32  index,
+                    s32  iter)
+{
+    constans VitaIter* i = &v->rete.itinera[iter];
+                  i32  h;
+
+    si (i->latitudo < INCOLA_VITAE_ANGUSTUM)
+    {
+        redde INFINITUM;
+    }
+    h = (i32)(index + I) * 2654435761u ^ (i32)(iter + I) * 40503u;
+    h ^= h >> XIII;
+    redde i->longitudo * (1.0f + 0.5f * (f32)(h % C) * 0.01f)
+        + (i->a == v->clausum || i->b == v->clausum ? 80.0f : 0.0f);
+}
+
+/* a @finis retro: sequentes[p] punctum proximum versus finem */
+interior vacuum
+_vias_computare (
+    IncolaVita* v,
+           s32  index,
+           s32  finis)
+{
+    s32 n      = v->rete.punctorum;
+    s32 caput  = 0;
+    s32 cauda  = 0;
+    s32 k;
+
+    /* ordo anulus est capacitatis n + I; punctum in eo semel est:
+     * signum in sequentibus non sufficit, ergo distantiae solae */
+    per (k = 0; k < n; k++)
+    {
+        v->distantiae[k]    = INFINITUM;
+        v->sequentes[k]     = -1;
+        v->ordo[n + 1 + k]  = 0;
+    }
+    v->distantiae[finis]    = 0.0f;
+    v->ordo[cauda++]        = finis;
+    v->ordo[n + 1 + finis]  = 1;
+    dum (caput != cauda)
+    {
+                         s32  p = v->ordo[caput];
+        constans VitaPunctum* q = &v->rete.puncta[p];
+
+        caput               = caput == n ? 0 : caput + 1;
+        v->ordo[n + 1 + p]  = 0;
+        per (k = 0; k < q->numerus; k++)
+        {
+            s32 i = v->rete.vicini[q->primus + k];
+            s32 r = _alter(&v->rete.itinera[i], p);
+            f32 d = v->distantiae[p] + _pretium(v, index, i);
+
+            si (d < v->distantiae[r])
+            {
+                v->distantiae[r]  = d;
+                v->sequentes[r]   = p;
+                si (!v->ordo[n + 1 + r])
+                {
+                    v->ordo[n + 1 + r]  = 1;
+                    v->ordo[cauda]      = r;
+                    cauda               = cauda == n ? 0 : cauda + 1;
+                }
+            }
+        }
+    }
+}
+
+interior vacuum
+_locum_addere (
+    VitaIncola* a,
+           f32  x,
+           f32  y,
+           f32  z,
+           f32  spatium,
+           s32  punctum)
+{
+    VitaLocus* l = &a->via[a->viae++];
+
+    l->x        = x;
+    l->y        = y;
+    l->z        = z;
+    l->spatium  = spatium;
+    l->punctum  = punctum;
+}
+
+/* via ab eo ubi stat, per punctum @a->punctum, ad stationem aut (si
+ * statio -I) ad punctum @finis. FALSUM: via nulla */
+interior b32
+_viam_ponere (
+    IncolaVita* v,
+           s32  index,
+           s32  finis)
+{
+    VitaIncola* a = &v->incolae[index];
+           s32  p = a->punctum;
+
+    _vias_computare(v, index, finis);
+    si (v->distantiae[p] >= INFINITUM * 0.5f)
+    {
+        redde FALSUM;
+    }
+    a->viae        = 0;
+    a->locus       = 0;
+    a->progressus  = 0.0f;
+    a->latus       = 0.0f;
+    a->integra     = VERUM;
+    _locum_addere(a, a->x, a->y, a->z, 0.35f, -1);
+    dum (p >= 0)
+    {
+        constans VitaPunctum* q = &v->rete.puncta[p];
+
+        si (a->viae >= INCOLA_VITAE_VIA - 1)
+        {
+            a->integra = FALSUM;
+            redde VERUM;
+        }
+        _locum_addere(a, q->x, q->y, q->z, _cogere(q->latitudo * 0.5f
+            - INCOLA_VITAE_RADIUS, 0.0f, 3.0f), p);
+        p = v->sequentes[p];
+    }
+    si (a->statio >= 0)
+    {
+        constans VitaStatio* s = &v->rete.stationes[a->statio];
+
+        _locum_addere(a, s->x, s->y, s->z, 0.0f, -1);
+    }
+    redde VERUM;
+}
+
+
+/* ==================================================
+ * Quo eat
+ * ================================================== */
+
+interior vacuum
+_cyclum_mutare (
+    VitaIncola* a,
+           s32  cyclus)
+{
+    si (a->cyclus == cyclus)
+    {
+        redde;
+    }
+    a->cyclus_prior  = a->cyclus;
+    a->tempus_prior  = a->tempus;
+    a->cyclus        = cyclus;
+    a->tempus        = 0.0f;
+    a->mixtio        = 0.0f;
+}
+
+interior vacuum
+_stationem_relinquere (
+    IncolaVita* v,
+           s32  index)
+{
+    VitaIncola* a = &v->incolae[index];
+
+    si (a->statio >= 0 && v->occupatae[a->statio] == index)
+    {
+        v->occupatae[a->statio] = -1;
+    }
+    a->statio = -1;
+}
+
+/* an ibi aliquis solus stet qui loqui velit */
+interior b32
+_socius_paratus (
+    constans IncolaVita* v,
+                    s32  statio)
+{
+    s32 par = v->rete.stationes[statio].par;
+    s32 i;
+
+    si (par < 0 || v->occupatae[par] < 0)
+    {
+        redde FALSUM;
+    }
+    i = v->occupatae[par];
+    redde v->incolae[i].status == VITA_STAT
+        && v->incolae[i].taciturnus <= 0.0f;
+}
+
+interior s32
+_stationem_eligere (
+     IncolaVita* v,
+            s32  index)
+{
+    VitaIncola* a        = &v->incolae[index];
+           s32  optima   = -1;
+           f32  pretium  = -1.0f;
+           s32  k;
+
+    per (k = 0; k < v->rete.stationum; k++)
+    {
+        constans VitaStatio* s = &v->rete.stationes[k];
+                        f32  g;
+
+        si (   v->occupatae[k] >= 0
+            || s->genus        == VITA_STATIO_PORTA
+            || (a->munus == VITA_MUNUS_DIARIUS && s->genus
+                != VITA_STATIO_AREA && s->genus != VITA_STATIO_PUTEUS))
+        {
+            perge;
+        }
+        g  = 0.1f + sors_f32(&v->sors);
+        g += _socius_paratus(v, k) && a->taciturnus <= 0.0f ? 0.8f
+            : 0.0f;
+        /* propinqua malit: vicus quisque suos habet */
+        g -= _cogere(_distantia(a, s->x, s->z) * 0.008f, 0.0f, 0.6f);
+        g -= _distantia(a, s->x, s->z) < 1.5f ? 2.0f : 0.0f;
+        si (optima < 0 || g > pretium)
+        {
+            optima   = k;
+            pretium  = g;
+        }
+    }
+    redde optima;
+}
+
+/* punctum ubi nemo est, quantum paucis temptamentis inveniri potest */
+interior s32
+_punctum_eligere (
+    IncolaVita* v)
+{
+    s32 p = 0;
+    s32 k;
+    s32 j;
+
+    per (k = 0; k < 8; k++)
+    {
+        p = (s32)sors_intra(&v->sors, (i32)v->rete.punctorum);
+        per (j = 0; j < v->incolarum; j++)
+        {
+            constans VitaIncola* b = &v->incolae[j];
+            s32 finis = b->status == VITA_AMBULAT && b->viae
+                ? b->via[b->viae - 1].punctum : -1;
+
+            si (   finis == p || _distantia(b, v->rete.puncta[p].x,
+                v->rete.puncta[p].z) < 1.6f)
+            {
+                frange;
+            }
+        }
+        si (j == v->incolarum)
+        {
+            frange;
+        }
+    }
+    redde p;
+}
+
+interior vacuum
+_stare (
+    IncolaVita* v,
+           s32  index,
+           f32  mora)
+{
+    VitaIncola* a = &v->incolae[index];
+
+    a->status  = VITA_STAT;
+    a->mora    = mora;
+    a->socius  = -1;
+    _cyclum_mutare(a, INCOLAE_CYCLUS_QUIES);
+}
+
+interior vacuum
+_proficisci (
+    IncolaVita* v,
+           s32  index)
+{
+    VitaIncola* a = &v->incolae[index];
+           s32  finis;
+
+    _stationem_relinquere(v, index);
+    a->statio = _stationem_eligere(v, index);
+    si (a->statio >= 0)
+    {
+        v->occupatae[a->statio]  = index;
+        finis                    = v->rete.stationes[a->statio].punctum;
+    }
+    alioquin
+    {
+        finis = _punctum_eligere(v);
+    }
+    si (!_viam_ponere(v, index, finis))
+    {
+        _stationem_relinquere(v, index);
+        _stare(v, index, _inter(&v->sors, 3.0f, 8.0f));
+        redde;
+    }
+    a->status     = VITA_AMBULAT;
+    a->patientia  = 0.0f;
+    a->socius     = -1;
+    _cyclum_mutare(a, INCOLAE_CYCLUS_GRESSUS);
+}
+
+
+/* ==================================================
+ * Colloquium
+ * ================================================== */
+
+interior vacuum
+_colloqui (
+    IncolaVita* v,
+           s32  i,
+           s32  j,
+           f32  mora)
+{
+    VitaIncola* a = &v->incolae[i];
+    VitaIncola* b = &v->incolae[j];
+
+    a->status  = VITA_LOQUITUR;
+    b->status  = VITA_LOQUITUR;
+    a->socius  = j;
+    b->socius  = i;
+    a->mora    = mora;
+    b->mora    = mora;
+    a->dicit   = sors_casu(&v->sors, I, II);
+    b->dicit   = !a->dicit;
+    a->vices   = _inter(&v->sors, 2.5f, 5.0f);
+    b->vices   = a->vices;
+    _cyclum_mutare(a, a->dicit ? INCOLAE_CYCLUS_SERMO
+        : INCOLAE_CYCLUS_QUIES);
+    _cyclum_mutare(b, b->dicit ? INCOLAE_CYCLUS_SERMO
+        : INCOLAE_CYCLUS_QUIES);
+}
+
+/* finis colloquii: qui in via stetit, viam suam pergit; in statione
+ * alter post alterum abit */
+interior vacuum
+_valedicere (
+    IncolaVita* v,
+           s32  index,
+           b32  prior)
+{
+    VitaIncola* a = &v->incolae[index];
+
+    a->socius      = -1;
+    a->taciturnus  = _inter(&v->sors, 25.0f, 50.0f);
+    si (a->locus + 1 < a->viae)
+    {
+        a->status = VITA_AMBULAT;
+        _cyclum_mutare(a, INCOLAE_CYCLUS_GRESSUS);
+        redde;
+    }
+    _stare(v, index, prior ? _inter(&v->sors, 0.3f, 1.5f)
+        : _inter(&v->sors, 5.0f, 11.0f));
+}
+
+interior vacuum
+_loqui (
+    IncolaVita* v,
+           s32  index,
+           f32  dt)
+{
+    VitaIncola* a       = &v->incolae[index];
+    VitaIncola* b       = &v->incolae[a->socius];
+           s32  socius  = a->socius;
+
+    si (index > socius)
+    {
+        redde;    /* minor pro ambobus agit */
+    }
+    a->mora   -= dt;
+    a->vices  -= dt;
+    si (a->mora <= 0.0f)
+    {
+        _valedicere(v, index, a->dicit);
+        _valedicere(v, socius, !a->dicit);
+        redde;
+    }
+    si (a->vices <= 0.0f)
+    {
+        a->vices = _inter(&v->sors, 2.5f, 5.5f);
+        a->dicit = !a->dicit;
+        b->dicit = !a->dicit;
+        _cyclum_mutare(a, a->dicit ? INCOLAE_CYCLUS_SERMO
+            : INCOLAE_CYCLUS_QUIES);
+        _cyclum_mutare(b, b->dicit ? INCOLAE_CYCLUS_SERMO
+            : INCOLAE_CYCLUS_QUIES);
+    }
+}
+
+/* obvii in via lata: consistuntne? */
+interior b32
+_obviam (
+    IncolaVita* v,
+           s32  index)
+{
+    VitaIncola* a = &v->incolae[index];
+           s32  j;
+
+    si (   a->taciturnus > 0.0f || a->munus != VITA_MUNUS_VAGUS
+        || a->via[a->locus].spatium < 0.9f
+        || a->via[a->locus + 1].spatium < 0.9f)
+    {
+        redde FALSUM;
+    }
+    per (j = 0; j < v->incolarum; j++)
+    {
+        VitaIncola* b = &v->incolae[j];
+
+        si (   j == index || b->status != VITA_AMBULAT
+            || b->taciturnus > 0.0f || b->munus != VITA_MUNUS_VAGUS
+            || _modulus(b->y - a->y) > 1.0f
+            || a->patientia > 0.0f || b->patientia > 0.0f
+            || _distantia(a, b->x, b->z) > 1.9f
+            || _distantia(a, b->x, b->z) < 0.95f
+            || cos((f64)(a->angulus - b->angulus)) > -0.5)
+        {
+            perge;
+        }
+        si (sors_casu(&v->sors, III, V))
+        {
+            _colloqui(v, index, j, _inter(&v->sors, 9.0f, 22.0f));
+            redde VERUM;
+        }
+        a->taciturnus = 10.0f;
+        b->taciturnus = 10.0f;
+        redde FALSUM;
+    }
+    redde FALSUM;
+}
+
+
+/* ==================================================
+ * Gressus
+ * ================================================== */
+
+/* normalis dextra ad locum @k: media inter partem quae venit et quae
+ * abit */
+interior vacuum
+_normalis (
+    constans VitaIncola* a,
+                    s32  k,
+                    f32* n_x,
+                    f32* n_z)
+{
+    f32 x = 0.0f;
+    f32 z = 0.0f;
+    s32 j;
+
+    per (j = k - 1; j <= k; j++)
+    {
+        si (j >= 0 && j + 1 < a->viae)
+        {
+            f32 d_x  = a->via[j + 1].x - a->via[j].x;
+            f32 d_z  = a->via[j + 1].z - a->via[j].z;
+            f32 l    = (f32)sqrt((f64)(d_x * d_x + d_z * d_z));
+
+            si (l > 0.0001f)
+            {
+                x -= d_z / l;
+                z += d_x / l;
+            }
+        }
+    }
+    {
+        f32 l = (f32)sqrt((f64)(x * x + z * z));
+
+        /* retro flexus: nulla media */
+        *n_x = l > 0.2f ? x / l : 0.0f;
+        *n_z = l > 0.2f ? z / l : 0.0f;
+    }
+}
+
+interior f32
+_partis_longitudo (
+    constans VitaIncola* a,
+                    s32  k)
+{
+    f32 d_x = a->via[k + 1].x - a->via[k].x;
+    f32 d_y = a->via[k + 1].y - a->via[k].y;
+    f32 d_z = a->via[k + 1].z - a->via[k].z;
+
+    redde (f32)sqrt((f64)(d_x * d_x + d_y * d_y + d_z * d_z)) + 0.0001f;
+}
+
+interior f32
+_spatium (
+    constans VitaIncola* a)
+{
+    f32 t = a->progressus / _partis_longitudo(a, a->locus);
+
+    redde a->via[a->locus].spatium + (a->via[a->locus + 1].spatium
+        - a->via[a->locus].spatium) * t;
+}
+
+interior vacuum
+_situm_ponere (
+    VitaIncola* a,
+           f32* x,
+           f32* y,
+           f32* z)
+{
+    constans VitaLocus* p = &a->via[a->locus];
+    constans VitaLocus* q = p + 1;
+                   f32  t = a->progressus / _partis_longitudo(a,
+                       a->locus);
+                   f32 u;
+                   f32 w;
+                   f32 n_x;
+                   f32 n_z;
+                   f32 m_x;
+                   f32 m_z;
+
+    _normalis(a, a->locus, &n_x, &n_z);
+    _normalis(a, a->locus + 1, &m_x, &m_z);
+    u   = _cogere(a->latus, -p->spatium, p->spatium);
+    w   = _cogere(a->latus, -q->spatium, q->spatium);
+    *x  = (p->x + n_x * u) * (1.0f - t) + (q->x + m_x * w) * t;
+    *y  = p->y + (q->y - p->y) * t;
+    *z  = (p->z + n_z * u) * (1.0f - t) + (q->z + m_z * w) * t;
+}
+
+/* corpora ante se: latus petitum et celeritas. @impedit VERUM si via
+ * clausa est */
+interior vacuum
+_cavere (
+    constans IncolaVita* v,
+                    s32  index,
+ constans VitaSpectator* spectator,
+                    f32* latus,
+                    f32* celeritas,
+                    s32* impedit)
+{
+    constans VitaIncola* a        = &v->incolae[index];
+                    f32  s        = (f32)sin((f64)a->angulus);
+                    f32  c        = (f32)cos((f64)a->angulus);
+                    f32  spatium  = _spatium(a);
+                    f32  proxima  = PROSPECTUS;
+                    s32  j;
+
+    *impedit = -1;
+    per (j = 0; j <= v->incolarum; j++)
+    {
+        constans VitaIncola* b = j < v->incolarum ? &v->incolae[j]
+            : NIHIL;
+        f32 d_x;
+        f32 d_z;
+        f32 f;
+        f32 l;
+        f32 obstans;
+        f32 dextra;
+        f32 laeva;
+
+        si (   j == index || (!b && (!spectator || !spectator->adest))
+            || _modulus((b ? b->y : spectator->y) - a->y) > 1.5f)
+        {
+            perge;
+        }
+        d_x  = (b ? b->x : spectator->x) - a->x;
+        d_z  = (b ? b->z : spectator->z) - a->z;
+        f    = d_x * s + d_z * c;
+        l    = d_z * s - d_x * c;    /* ad dextram + */
+        si (f < 0.05f || f > proxima || _modulus(l) > INTERVALLUM)
+        {
+            perge;
+        }
+        si (   b && b->status == VITA_AMBULAT
+            && cos((f64)(a->angulus - b->angulus)) > 0.3)
+        {
+            /* idem iter: sequitur, non praeterit */
+            si (f < 1.4f)
+            {
+                *celeritas = *celeritas < b->celeritas * 0.85f
+                    ? *celeritas : b->celeritas * 0.85f;
+            }
+            perge;
+        }
+        proxima  = f;
+        obstans  = a->latus + l;
+        dextra   = obstans + INTERVALLUM;
+        laeva    = obstans - INTERVALLUM;
+        si (   dextra <= spatium && (laeva < -spatium
+            || dextra - a->latus <= a->latus - laeva + 0.5f))
+        {
+            *latus = dextra;
+        }
+        alioquin si (laeva >= -spatium)
+        {
+            *latus = laeva;
+        }
+        alioquin
+        {
+            /* neuter transitus: ad murum longiorem */
+            *latus = obstans > 0.0f ? -spatium : spatium;
+            si (_modulus(*latus - obstans) < 0.55f && f < 1.25f)
+            {
+                *impedit = j;
+            }
+        }
+        si (f < 1.1f && _modulus(l) < 0.55f)
+        {
+            /* dum cedit, paene consistit */
+            *celeritas *= 0.25f;
+        }
+    }
+}
+
+/* quem gressus ad (x, z) premat: index, incolarum si persona, -I si
+ * nullum. Recedere semper licet */
+interior s32
+_quem_premat (
+       constans IncolaVita* v,
+                       s32  index,
+    constans VitaSpectator* spectator,
+                       f32  x,
+                       f32  z)
+{
+    constans VitaIncola* a = &v->incolae[index];
+                    s32  j;
+
+    per (j = 0; j <= v->incolarum; j++)
+    {
+        f32 o_x;
+        f32 o_y;
+        f32 o_z;
+        f32 d;
+
+        si (j < v->incolarum)
+        {
+            o_x = v->incolae[j].x;
+            o_y = v->incolae[j].y;
+            o_z = v->incolae[j].z;
+        }
+        alioquin si (spectator && spectator->adest)
+        {
+            o_x = spectator->x;
+            o_y = spectator->y;
+            o_z = spectator->z;
+        }
+        alioquin
+        {
+            perge;
+        }
+        d = (x - o_x) * (x - o_x) + (z - o_z) * (z - o_z);
+        si (   j != index && d < PRESSUS * PRESSUS
+            && _modulus(o_y - a->y) < 1.5f
+            && d < (a->x - o_x) * (a->x - o_x) + (a->z - o_z) * (a->z
+                - o_z))
+        {
+            redde j;
+        }
+    }
+    redde -1;
+}
+
+/* persona via obstat: retro ad punctum quod ab ea abducit, et punctum
+ * ei proximum in via nova vitatur */
+interior vacuum
+_vitare (
+                IncolaVita* v,
+                       s32  index,
+    constans VitaSpectator* spectator)
+{
+    VitaIncola* a         = &v->incolae[index];
+           s32  proximum  = a->punctum;
+           s32  optimum   = a->punctum;
+           f32  minimum   = INFINITUM;
+           f32  summum    = -INFINITUM;
+           s32  k;
+           s32  j;
+
+    /* candidata: puncta viae hinc et illinc, et vicini eorum */
+    per (k = a->locus; k <= a->locus + 1; k++)
+    {
+        s32 p = a->via[k].punctum;
+
+        si (p < 0)
+        {
+            p = a->punctum;
+        }
+        per (j = -1; j < v->rete.puncta[p].numerus; j++)
+        {
+            s32 q = j < 0 ? p : _alter(&v->rete.itinera[
+                v->rete.vicini[v->rete.puncta[p].primus + j]], p);
+            f32 d_x  = v->rete.puncta[q].x - a->x;
+            f32 d_z  = v->rete.puncta[q].z - a->z;
+            f32 l    = (f32)sqrt((f64)(d_x * d_x + d_z * d_z)) + 0.001f;
+            f32 g  = (d_x * (a->x - spectator->x) + d_z * (a->z
+                - spectator->z)) / l - 0.03f * l;
+            f32 d;
+
+            d_x  = v->rete.puncta[q].x - spectator->x;
+            d_z  = v->rete.puncta[q].z - spectator->z;
+            d    = d_x * d_x + d_z * d_z;
+            si (d < minimum)
+            {
+                minimum   = d;
+                proximum  = q;
+            }
+            si (g > summum)
+            {
+                summum   = g;
+                optimum  = q;
+            }
+        }
+    }
+    a->punctum = optimum;
+    v->clausum = proximum == optimum ? -1 : proximum;
+    _proficisci(v, index);
+    v->clausum  = -1;
+}
+
+interior vacuum
+_pervenire (
+    IncolaVita* v,
+           s32  index)
+{
+    VitaIncola* a = &v->incolae[index];
+           s32  k;
+
+    a->locus       = a->viae - 1;
+    a->progressus  = 0.0f;
+    a->latus       = 0.0f;
+    si (!a->integra)
+    {
+        /* via longior erat quam series: pergit */
+        s32 finis = a->statio >= 0
+            ? v->rete.stationes[a->statio].punctum : a->punctum;
+
+        si (_viam_ponere(v, index, finis))
+        {
+            redde;
+        }
+    }
+    _stare(v, index, a->munus == VITA_MUNUS_DIARIUS ? _inter(&v->sors,
+        18.0f, 40.0f) : _inter(&v->sors, 5.0f, 16.0f));
+    k = a->statio >= 0 ? v->rete.stationes[a->statio].par : -1;
+    si (k >= 0 && _socius_paratus(v, a->statio))
+    {
+        a->taciturnus = 0.0f;
+        _colloqui(v, index, v->occupatae[k], _inter(&v->sors, 14.0f,
+            35.0f));
+    }
+}
+
+interior vacuum
+_ambulare (
+                IncolaVita* v,
+                       s32  index,
+                       f32  dt,
+    constans VitaSpectator* spectator)
+{
+    VitaIncola* a          = &v->incolae[index];
+           f32  celeritas  = a->celeritas;
+           f32  latus;
+           f32  x;
+           f32  y;
+           f32  z;
+           f32  d;
+           f32  progressus_prior;
+           f32  latus_prior;
+           s32  impedit;
+
+    si (_obviam(v, index))
+    {
+        redde;
+    }
+    /* mos: dextra viae pars */
+    latus = _cogere(_spatium(a), 0.0f, 0.65f);
+    _cavere(v, index, spectator, &latus, &celeritas, &impedit);
+    progressus_prior  = a->progressus;
+    latus_prior       = a->latus;
+    a->latus          = _appropinquare(a->latus, latus, 0.9f * dt);
+    a->progressus     += celeritas * dt;
+    a->progressus     = _cogere(a->progressus, 0.0f,
+        _partis_longitudo(a, a->locus) + 0.05f);
+    si (a->progressus < _partis_longitudo(a, a->locus))
+    {
+        _situm_ponere(a, &x, &y, &z);
+        si (impedit < 0)
+        {
+            impedit = _quem_premat(v, index, spectator, x, z);
+        }
+        si (impedit >= 0)
+        {
+            /* incolae duo haerent: minor prior transit. Personam nemo
+             * transit */
+            b32 transit = impedit < v->incolarum && a->patientia
+                > (index < impedit ? 1.5f : 4.0f);
+
+            a->patientia += dt;
+            si (!transit)
+            {
+                a->progressus = progressus_prior;
+                _situm_ponere(a, &x, &y, &z);
+                si (_quem_premat(v, index, spectator, x, z) >= 0)
+                {
+                    a->latus = latus_prior;
+                }
+                celeritas = 0.0f;
+            }
+            si (impedit == v->incolarum && a->patientia > 4.0f)
+            {
+                /* persona non cedit: alio it */
+                _vitare(v, index, spectator);
+                redde;
+            }
+        }
+        alioquin
+        {
+            a->patientia = _appropinquare(a->patientia, 0.0f, dt
+                * 2.0f);
+        }
+    }
+    dum (a->progressus >= _partis_longitudo(a, a->locus))
+    {
+        a->progressus -= _partis_longitudo(a, a->locus);
+        a->locus++;
+        si (a->via[a->locus].punctum >= 0)
+        {
+            a->punctum = a->via[a->locus].punctum;
+        }
+        si (a->locus + 1 >= a->viae)
+        {
+            /* sine statione ad latus viae manet, ubi iam est */
+            si (a->statio >= 0 && a->integra)
+            {
+                constans VitaLocus* l = &a->via[a->viae - 1];
+
+                a->x = l->x;
+                a->y = l->y;
+                a->z = l->z;
+            }
+            _pervenire(v, index);
+            redde;
+        }
+    }
+    _situm_ponere(a, &x, &y, &z);
+    d = _distantia(a, x, z);
+    si (d > 0.25f * a->celeritas * dt)
+    {
+        f32 g = _angulus(_directio(x - a->x, z - a->z) - a->angulus);
+
+        a->angulus = _angulus(a->angulus + _cogere(g, -VERTIGO * dt,
+            VERTIGO * dt));
+    }
+    d          = (f32)sqrt((f64)(d * d + (y - a->y) * (y - a->y)));
+    a->tempus  += d * a->cadentia;
+    a->x       = x;
+    a->y       = y;
+    a->z       = z;
+    /* impeditus stat, non in loco graditur */
+    _cyclum_mutare(a, celeritas <= 0.0f ? INCOLAE_CYCLUS_QUIES
+        : INCOLAE_CYCLUS_GRESSUS);
+}
+
+
+/* ==================================================
+ * Stans
+ * ================================================== */
+
+interior vacuum
+_in_statione (
+    IncolaVita* v,
+           s32  index,
+           f32  dt)
+{
+    VitaIncola* a = &v->incolae[index];
+
+    a->mora -= dt;
+    si (a->mora > 0.0f)
+    {
+        redde;
+    }
+    si (a->munus == VITA_MUNUS_RAEDARIUS)
+    {
+        a->status  = VITA_CANIT;
+        a->mora    = 5.2f;
+        _cyclum_mutare(a, INCOLAE_CYCLUS_BUCINA);
+        redde;
+    }
+    si (a->munus == VITA_MUNUS_DIARIUS && sors_casu(&v->sors, II, III))
+    {
+        /* clamat, tacet, clamat */
+        b32 tacet = a->cyclus == INCOLAE_CYCLUS_SERMO;
+
+        _cyclum_mutare(a, tacet ? INCOLAE_CYCLUS_QUIES
+            : INCOLAE_CYCLUS_SERMO);
+        a->mora = tacet ? _inter(&v->sors, 3.0f, 8.0f)
+            : _inter(&v->sors, 4.0f, 9.0f);
+        redde;
+    }
+    _proficisci(v, index);
+}
+
+/* quo corpus stantis et caput cuiusque spectent */
+interior vacuum
+_spectare (
+                IncolaVita* v,
+                       s32  index,
+                       f32  dt,
+    constans VitaSpectator* spectator)
+{
+    VitaIncola* a       = &v->incolae[index];
+           f32  caput   = 0.0f;
+           f32  corpus  = a->angulus;
+           f32  d      = spectator && spectator->adest
+               && _modulus(spectator->y - a->y) < 3.0f
+               ? _distantia(a, spectator->x, spectator->z) : INFINITUM;
+
+    si (a->status == VITA_LOQUITUR)
+    {
+        corpus = _directio(v->incolae[a->socius].x - a->x,
+            v->incolae[a->socius].z - a->z);
+    }
+    alioquin si (a->status != VITA_AMBULAT && a->statio >= 0)
+    {
+        constans VitaStatio* s = &v->rete.stationes[a->statio];
+
+        corpus = _directio(s->d_x, s->d_z);
+    }
+    si (d < 4.5f && d > 0.05f && a->status != VITA_CANIT)
+    {
+        f32 g = _directio(spectator->x - a->x, spectator->z - a->z);
+
+        si (a->status == VITA_STAT && d < 3.0f)
+        {
+            corpus = g;
+        }
+        g      = _angulus(g - a->angulus);
+        /* quod a tergo est non videt */
+        caput  = _modulus(g) < 2.0f ? _cogere(g, -1.0f, 1.0f) : 0.0f;
+        /* inter loquendum breviter tantum aspicit */
+        si (a->status == VITA_LOQUITUR && (a->dicit || d > 2.5f))
+        {
+            caput = 0.0f;
+        }
+    }
+    a->caput += (caput - a->caput) * _cogere(5.0f * dt, 0.0f, 1.0f);
+    si (a->status != VITA_AMBULAT)
+    {
+        f32 g = _angulus(corpus - a->angulus);
+
+        a->angulus = _angulus(a->angulus + _cogere(g * 4.0f, -2.6f,
+            2.6f) * dt);
+    }
+}
+
+
+/* ==================================================
+ * Exposita
+ * ================================================== */
+
+interior b32
+_rete_sanum (
+    constans VitaRete* r)
+{
+    s32 k;
+    s32 j;
+
+    si (   !r || r->punctorum <= 0 || !r->puncta || r->iterum < 0
+        || r->stationum < 0 || (r->iterum && (!r->itinera
+            || !r->vicini)) || (r->stationum && !r->stationes))
+    {
+        redde FALSUM;
+    }
+    per (k = 0; k < r->iterum; k++)
+    {
+        si (   r->itinera[k].a < 0 || r->itinera[k].a >= r->punctorum
+            || r->itinera[k].b < 0 || r->itinera[k].b >= r->punctorum)
+        {
+            redde FALSUM;
+        }
+    }
+    per (k = 0; k < r->punctorum; k++)
+    {
+        per (j = 0; j < r->puncta[k].numerus; j++)
+        {
+            s32 i = r->puncta[k].primus + j;
+
+            si (   i < 0 || i >= II * r->iterum || r->vicini[i] < 0
+                || r->vicini[i] >= r->iterum)
+            {
+                redde FALSUM;
+            }
+        }
+    }
+    per (k = 0; k < r->stationum; k++)
+    {
+        constans VitaStatio* s = &r->stationes[k];
+
+        si (   s->punctum < 0 || s->punctum >= r->punctorum
+            || s->par < -1 || s->par >= r->stationum || s->par == k)
+        {
+            redde FALSUM;
+        }
+    }
+    redde VERUM;
+}
+
+/* numeri vicinorum et longitudines ex punctis et itineribus: vocans
+ * series puncta (primus, numerus vacua) et vicini dat */
+vacuum
+incola_vitae_rete_nectere (
+    VitaRete* r)
+{
+    s32 primus = 0;
+    s32 k;
+    s32 j;
+
+    per (k = 0; k < r->punctorum; k++)
+    {
+        VitaPunctum* p = &r->puncta[k];
+
+        p->primus   = primus;
+        p->numerus  = 0;
+        per (j = 0; j < r->iterum; j++)
+        {
+            si (r->itinera[j].a == k || r->itinera[j].b == k)
+            {
+                r->vicini[primus++] = j;
+                p->numerus++;
+            }
+        }
+    }
+    per (j = 0; j < r->iterum; j++)
+    {
+                    VitaIter* i    = &r->itinera[j];
+        constans VitaPunctum* a    = &r->puncta[i->a];
+        constans VitaPunctum* b    = &r->puncta[i->b];
+                         f32  d_x  = b->x - a->x;
+                         f32  d_y  = b->y - a->y;
+                         f32  d_z  = b->z - a->z;
+
+        i->longitudo  = (f32)sqrt((f64)(d_x * d_x + d_y * d_y
+            + d_z * d_z));
+        i->latitudo   = a->latitudo < b->latitudo ? a->latitudo
+            : b->latitudo;
+    }
+}
+
+/* vicus exemplaris: area cum novem punctis, viae quattuor cum
+ * latitudine sua, circuitus exterior */
+b32
+incola_vitae_exemplar (
+     Piscina* piscina,
+    VitaRete* r)
+{
+    hic_manens constans f32 LATITUDINES[IV] = {
+        3.4f, 2.4f, 2.0f, 1.6f
+    };
+    hic_manens constans f32 STATIONES[XVI][VII] = {
+        /* x, z, d_x, d_z, genus, punctum, par */
+        { -2.5f, -1.8f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f },
+        { -1.1f, -1.8f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f },
+        { 1.8f, -2.5f, 0.0f, 1.0f, 0.0f, 2.0f, 3.0f },
+        { 1.8f, -1.1f, 0.0f, -1.0f, 0.0f, 2.0f, 2.0f },
+        { 1.1f, 1.8f, 1.0f, 0.0f, 0.0f, 8.0f, 5.0f },
+        { 2.5f, 1.8f, -1.0f, 0.0f, 0.0f, 8.0f, 4.0f },
+        { -1.8f, 1.8f, 0.7f, 0.7f, 4.0f, 6.0f, -1.0f },
+        { 7.0f, 1.2f, 0.0f, -1.0f, 1.0f, 9.0f, -1.0f },
+        { -13.0f, 0.9f, 0.0f, -1.0f, 1.0f, 15.0f, -1.0f },
+        { 0.9f, 10.0f, -1.0f, 0.0f, 1.0f, 18.0f, -1.0f },
+        { -1.0f, -13.0f, 1.0f, 0.0f, 2.0f, 23.0f, -1.0f },
+        { 17.0f, 1.8f, -1.0f, 0.0f, 5.0f, 12.0f, -1.0f },
+        { 12.0f, 12.9f, 0.0f, -1.0f, 3.0f, 25.0f, -1.0f },
+        { -12.0f, 12.9f, 0.0f, -1.0f, 3.0f, 26.0f, -1.0f },
+        { -12.0f, -12.9f, 0.0f, 1.0f, 2.0f, 27.0f, -1.0f },
+        { 12.0f, -12.9f, 0.0f, 1.0f, 1.0f, 28.0f, -1.0f }
+    };
+    s32 k;
+    s32 j;
+
+    memset(r, ZEPHYRUM, magnitudo(*r));
+    r->puncta  = (VitaPunctum*)piscina_allocare_ordinatum(piscina, XXIX
+        * magnitudo(VitaPunctum), IV);
+    r->itinera = (VitaIter*)piscina_allocare_ordinatum(piscina, L
+        * magnitudo(VitaIter), IV);
+    r->vicini = (s32*)piscina_allocare_ordinatum(piscina, C
+        * magnitudo(s32), IV);
+    r->stationes = (VitaStatio*)piscina_allocare_ordinatum(piscina, XVI
+        * magnitudo(VitaStatio), IV);
+    si (!r->puncta || !r->itinera || !r->vicini || !r->stationes)
+    {
+        redde FALSUM;
+    }
+    memset(r->puncta, ZEPHYRUM, XXIX * magnitudo(VitaPunctum));
+    r->punctorum = 29;
+    r->stationum = 16;
+    per (k = 0; k < 9; k++)
+    {
+        r->puncta[k].x         = 3.5f * (f32)(k % 3 - 1);
+        r->puncta[k].z         = 3.5f * (f32)(k / 3 - 1);
+        r->puncta[k].latitudo  = 3.4f;
+        per (j = 0; j < k; j++)
+        {
+            s32 d_x = k % 3 - j % 3;
+            s32 d_z = k / 3 - j / 3;
+
+            si (d_x * d_x + d_z * d_z == 1)
+            {
+                r->itinera[r->iterum].a = j;
+                r->itinera[r->iterum].b = k;
+                r->iterum++;
+            }
+        }
+    }
+    per (k = 0; k < 4; k++)
+    {
+        /* +x, -x, +z, -z: quattuor puncta usque ad circuitum */
+        s32 initium = k == 0 ? 5 : k == 1 ? 3 : k == 2 ? 7 : 1;
+
+        per (j = 0; j < 4; j++)
+        {
+            s32 n = 9 + k * 4 + j;
+            f32 d = 5.5f + 2.17f * (f32)j;
+
+            r->puncta[n].x           = k == 0 ? d : k == 1 ? -d : 0.0f;
+            r->puncta[n].z           = k == 2 ? d : k == 3 ? -d : 0.0f;
+            r->puncta[n].latitudo    = LATITUDINES[k];
+            r->itinera[r->iterum].a  = j ? n - 1 : initium;
+            r->itinera[r->iterum].b  = n;
+            r->iterum++;
+        }
+    }
+    per (k = 0; k < 4; k++)
+    {
+        /* anguli circuitus: (+ +), (- +), (- -), (+ -) */
+        hic_manens constans s32 VIAE[IV][II] = {
+            { 12, 20 }, { 16, 20 }, { 16, 24 }, { 12, 24 }
+        };
+        s32 n = 25 + k;
+
+        r->puncta[n].x         = k == 0 || k == 3 ? 12.0f : -12.0f;
+        r->puncta[n].z         = k < 2 ? 12.0f : -12.0f;
+        r->puncta[n].latitudo  = 2.6f;
+        per (j = 0; j < 2; j++)
+        {
+            r->itinera[r->iterum].a = VIAE[k][j];
+            r->itinera[r->iterum].b = n;
+            r->iterum++;
+        }
+    }
+    per (k = 0; k < r->stationum; k++)
+    {
+        r->stationes[k].x        = STATIONES[k][ZEPHYRUM];
+        r->stationes[k].z        = STATIONES[k][I];
+        r->stationes[k].d_x      = STATIONES[k][II];
+        r->stationes[k].d_z      = STATIONES[k][III];
+        r->stationes[k].y        = 0.0f;
+        r->stationes[k].genus    = (s32)STATIONES[k][IV];
+        r->stationes[k].punctum  = (s32)STATIONES[k][V];
+        r->stationes[k].par      = (s32)STATIONES[k][VI];
+    }
+    incola_vitae_rete_nectere(r);
+    redde VERUM;
+}
+
+/* locus primus: raedarius ad portam, ceteri per stationes et vias */
+interior vacuum
+_collocare (
+    IncolaVita* v,
+           s32  index)
+{
+    VitaIncola* a = &v->incolae[index];
+           s32  k = -1;
+           s32  j;
+
+    a->socius      = -1;
+    a->statio      = -1;
+    a->mixtio      = 1.0f;
+    a->tempus      = _inter(&v->sors, 0.0f, 4.0f);
+    a->taciturnus  = _inter(&v->sors, 0.0f, 12.0f);
+    per (j = 0; j < v->rete.stationum; j++)
+    {
+        si (   a->munus == VITA_MUNUS_RAEDARIUS && v->occupatae[j] < 0
+            && v->rete.stationes[j].genus == VITA_STATIO_PORTA)
+        {
+            k = j;
+            frange;
+        }
+    }
+    si (k < 0 && a->munus == VITA_MUNUS_RAEDARIUS)
+    {
+        a->munus = VITA_MUNUS_VAGUS;    /* vicus sine porta */
+    }
+    /* dimidia pars iam in via est */
+    si (k < 0 && (a->munus == VITA_MUNUS_DIARIUS || index % II))
+    {
+        k = _stationem_eligere(v, index);
+    }
+    si (k >= 0)
+    {
+        constans VitaStatio* s = &v->rete.stationes[k];
+
+        a->statio        = k;
+        v->occupatae[k]  = index;
+        a->punctum       = s->punctum;
+        a->x             = s->x;
+        a->y             = s->y;
+        a->z             = s->z;
+        a->angulus       = _directio(s->d_x, s->d_z);
+        a->mora          = _inter(&v->sors, 2.0f, 16.0f);
+        redde;
+    }
+    a->punctum  = _punctum_eligere(v);
+    a->x        = v->rete.puncta[a->punctum].x;
+    a->y        = v->rete.puncta[a->punctum].y;
+    a->z        = v->rete.puncta[a->punctum].z;
+    a->mora     = 0.0f;
+}
+
+IncolaVita*
+incola_vitam_creare (
+              Piscina* piscina,
+    constans VitaRete* rete,
+                  i32  semen,
+                  s32  numerus)
+{
+    IncolaVita* v;
+           s32  k;
+
+    si (!piscina || !_rete_sanum(rete) || numerus <= 0)
+    {
+        redde NIHIL;
+    }
+    numerus  = numerus > INCOLA_VITA_MAXIMI ? INCOLA_VITA_MAXIMI
+        : numerus;
+    v = (IncolaVita*)piscina_allocare_ordinatum(piscina,
+        magnitudo(IncolaVita), VIII);
+    si (!v)
+    {
+        redde NIHIL;
+    }
+    memset(v, ZEPHYRUM, magnitudo(*v));
+    v->rete       = *rete;
+    v->incolarum  = numerus;
+    v->clausum    = -1;
+    v->incolae    = (VitaIncola*)piscina_allocare_ordinatum(piscina,
+        (memoriae_index)numerus * magnitudo(VitaIncola), VIII);
+    v->occupatae  = (s32*)piscina_allocare_ordinatum(piscina,
+        (memoriae_index)(rete->stationum + 1) * magnitudo(s32), IV);
+    v->distantiae  = (f32*)piscina_allocare_ordinatum(piscina,
+        (memoriae_index)rete->punctorum * magnitudo(f32), IV);
+    v->sequentes   = (s32*)piscina_allocare_ordinatum(piscina,
+        (memoriae_index)rete->punctorum * magnitudo(s32), IV);
+    /* anulus et signa */
+    v->ordo        = (s32*)piscina_allocare_ordinatum(piscina,
+        (memoriae_index)(II * rete->punctorum + 1) * magnitudo(s32),
+        IV);
+    si (   !v->incolae || !v->occupatae || !v->distantiae
+        || !v->sequentes || !v->ordo)
+    {
+        redde NIHIL;
+    }
+    memset(v->incolae, ZEPHYRUM, (memoriae_index)numerus
+        * magnitudo(VitaIncola));
+    per (k = 0; k < rete->stationum; k++)
+    {
+        v->occupatae[k] = -1;
+    }
+    sors_seminare(&v->sors, (i64)semen, 72);
+    per (k = 0; k < numerus; k++)
+    {
+        VitaIncola* a = &v->incolae[k];
+               f32  propria;
+
+        incola_vitae_praescriptum(semen, k, &a->praescriptum,
+            &a->munus);
+        /* alacrius quam in specimine: via longa est */
+        propria       = incola_motus_celeritas(&a->praescriptum);
+        a->celeritas  = propria * _inter(&v->sors, 1.25f, 1.6f);
+        a->cadentia   = 1.0f / propria;
+        _collocare(v, k);
+    }
+    redde v;
+}
+
+vacuum
+incola_vitam_agere (
+                IncolaVita* v,
+                       f32  dt,
+    constans VitaSpectator* spectator)
+{
+    s32 k;
+
+    si (!v || dt <= 0.0f)
+    {
+        redde;
+    }
+    dt = dt > 0.1f ? 0.1f : dt;
+    per (k = 0; k < v->incolarum; k++)
+    {
+        VitaIncola* a = &v->incolae[k];
+
+        a->taciturnus = a->taciturnus > 0.0f ? a->taciturnus - dt
+            : 0.0f;
+        a->mixtio = _cogere(a->mixtio + dt / MIXTIO_TEMPUS, 0.0f, 1.0f);
+        si (a->cyclus != INCOLAE_CYCLUS_GRESSUS)
+        {
+            a->tempus += dt;
+        }
+        commutatio (a->status)
+        {
+            casus VITA_AMBULAT:
+                _ambulare(v, k, dt, spectator);
+                frange;
+            casus VITA_LOQUITUR:
+                _loqui(v, k, dt);
+                frange;
+            casus VITA_CANIT:
+                a->mora -= dt;
+                si (a->mora <= 0.0f)
+                {
+                    _stare(v, k, _inter(&v->sors, 30.0f, 70.0f));
+                }
+                frange;
+            ordinarius:
+                _in_statione(v, k, dt);
+                frange;
+        }
+        _spectare(v, k, dt, spectator);
+    }
+}

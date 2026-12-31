@@ -39,20 +39,20 @@ oppidum_fenestras_legere (
                            b32  superior,
                OppidumFenestra* fenestrae)
 {
-    s32 i      = superior ? ZEPHYRUM : III;
-    s32 j      = superior ? I : II;
-    i32 facies = superior ? II : I;
-    s32 numerus = ZEPHYRUM;
+                  s32 i        = superior ? ZEPHYRUM : III;
+                  s32 j        = superior ? I : II;
+                  i32 facies   = superior ? II : I;
+                  s32 numerus  = ZEPHYRUM;
     OppidumIanuaSitus situs;
-    b32 ianua;
-    b32 habet_valvas;
-    s32 limen;
-    s32 lata;
-    s32 columnae;
-    s32 tabulata;
-    s32 copia;
-    s32 k;
-    s32 c;
+                  b32 ianua;
+                  b32 habet_valvas;
+                  s32 limen;
+                  s32 lata;
+                  s32 columnae;
+                  s32 tabulata;
+                  s32 copia;
+                  s32 k;
+                  s32 c;
 
     si (!o || !a || !fenestrae || a->genus != OPPIDUM_DOMUS)
     {
@@ -78,8 +78,9 @@ oppidum_fenestras_legere (
 
         per (c = ZEPHYRUM; c < columnae; c++)
         {
-            i32 n = facies * C + (i32)(k * X + c) + I;
-            OppidumFenestra* f = &fenestrae[numerus];
+                        i32 n   = facies * C + (i32)(k * X
+                            + c) + I;
+            OppidumFenestra* f  = &fenestrae[numerus];
 
             si (   (k == ZEPHYRUM && ianua && c == situs.columna)
                 || fixus_fortuitum(n, RIVUS_FENESTRARUM, a->semen)

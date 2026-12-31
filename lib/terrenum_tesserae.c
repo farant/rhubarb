@@ -59,6 +59,8 @@ nomen structura {
          StatuaSphaera* sphaerae;
                     i8* genera;        /* CELLAE * CELLAE */
                    f32* altitudines;
+                   f32* tegmina;       /* laminae (statua.h: tegmen), aut
+                                        * NIHIL */
                    f32* fundi;         /* y fundi (humi) per cellam */
                     i8* scandibilia;   /* facies praerupta: rupes */
     /* rupes vestita (terrenum_moles.h): statua altera, NIHIL si
@@ -156,6 +158,8 @@ structura TerrenumTesserae {
       TerrenumTesseraeNumeri  numeri;
     /* fenestra gressus */
                  MundusSolum  solum;
+                         f32* tegmina;  /* tabula fenestrae; solum eam
+                                        * monstrat si lamina adest */
                          b32  fenestra_valet;
                          s32  fenestra_tx;
                          s32  fenestra_t_z;
@@ -349,11 +353,14 @@ _solidum_signare (
 
 /* triangulum unum (tres anguli in mundo) in cellas tesserae */
 interior vacuum
-_triangulum_in_gressum (
+_triangulum_signare (
                         Tessera* q,
-    constans StereometriaVector* a)
+    constans StereometriaVector* a,
+                            b32  tegmen)
 {
     f32 cella = 1.0f / (f32)MUNDUS_CELLAE_PER_UNITATEM;
+    /* tegmen in ipsa sutura triangulorum foramen non habet */
+    f32 sutura = tegmen ? -1.0e-4f : 0.0f;
     f32 x0 = (f32)q->tx * TERRENUM_TESSERAE_LATUS;
     f32 z0 = (f32)q->t_z * TERRENUM_TESSERAE_LATUS;
     f32 a_x = a[ZEPHYRUM].x - x0;
@@ -411,11 +418,19 @@ _triangulum_in_gressum (
             memoriae_index c = (memoriae_index)j * CELLAE
                 + (memoriae_index)i;
 
-            si (u < 0.0f || v < 0.0f || w < 0.0f)
+            si (u < sutura || v < sutura || w < sutura)
             {
                 perge;
             }
             y = u * a[ZEPHYRUM].y + v * a[I].y + w * a[II].y;
+            si (tegmen)
+            {
+                si (y > q->tegmina[c])
+                {
+                    q->tegmina[c] = y;
+                }
+                perge;
+            }
             si (   q->genera[c] == (i8)MUNDUS_SOLUM_SOLIDUM
                 || y < q->altitudines[c] + MOLIS_EMINENTIA)
             {
@@ -426,6 +441,14 @@ _triangulum_in_gressum (
             q->scandibilia[c]  = I;
         }
     }
+}
+
+interior vacuum
+_triangulum_in_gressum (
+                        Tessera* q,
+    constans StereometriaVector* a)
+{
+    _triangulum_signare(q, a, FALSUM);
 }
 
 interior vacuum
@@ -804,10 +827,45 @@ _gressum_implere (
 
 /* superficies ambulandae operum positorum in tabulam gressus tesserae,
  * ut saxa: summum ambulatur, latera scanduntur */
+interior b32
+_materia_tegmen (
+    constans Statua* s,
+                s32  materia)
+{
+    redde materia >= ZEPHYRUM && (i32)materia < s->materiarum
+        && s->materiae[materia].tegmen;
+}
+
+/* tabula tegminum tesserae vacua, si nondum adest */
+interior b32
+_tegmina_parare (
+    Tessera* q,
+    Piscina* piscina)
+{
+    memoriae_index k;
+
+    si (q->tegmina)
+    {
+        redde VERUM;
+    }
+    q->tegmina = (f32*)piscina_allocare(piscina,
+        (memoriae_index)CELLAE * CELLAE * magnitudo(f32));
+    si (!q->tegmina)
+    {
+        redde FALSUM;
+    }
+    per (k = ZEPHYRUM; k < (memoriae_index)CELLAE * CELLAE; k++)
+    {
+        q->tegmina[k] = MUNDUS_TEGMEN_NULLUM;
+    }
+    redde VERUM;
+}
+
 interior vacuum
 _opera_in_gressum (
     constans SoliMores* t,
-               Tessera* q)
+               Tessera* q,
+               Piscina* piscina)
 {
     f32 x0 = (f32)q->tx * TERRENUM_TESSERAE_LATUS;
     f32 z0 = (f32)q->t_z * TERRENUM_TESSERAE_LATUS;
@@ -818,6 +876,7 @@ _opera_in_gressum (
         constans OpusPositum* o = &t->opera[i];
              constans Statua* s = o->gressus;
                          i32  j;
+                         i32  n;
 
         si (   !s || o->x + o->radius < x0 || o->z + o->radius < z0
             || o->x - o->radius > x0 + TERRENUM_TESSERAE_LATUS
@@ -825,8 +884,19 @@ _opera_in_gressum (
         {
             perge;
         }
-        per (j = ZEPHYRUM; j + II < s->indicum; j += III)
+        per (n = ZEPHYRUM; n < s->partium; n++)
         {
+            constans StatuaPars* pars = &s->partes[n];
+                            b32  tegmen = _materia_tegmen(s,
+                                pars->materia);
+
+            si (tegmen && !_tegmina_parare(q, piscina))
+            {
+                perge;
+            }
+            per (j = pars->index_primus; j + II < pars->index_primus
+                + pars->indicum; j += III)
+            {
             StereometriaVector p[III];
                            i32 k;
 
@@ -839,7 +909,8 @@ _opera_in_gressum (
                     stereometria_vector(v[ZEPHYRUM], v[I], v[II]),
                     NIHIL);
             }
-            _triangulum_in_gressum(q, p);
+            _triangulum_signare(q, p, tegmen);
+            }
         }
     }
 }
@@ -1038,7 +1109,7 @@ _soli_opus (
     }
     statua_positura(q->statua, -I, 0.0f, q->matrices);
     _gressum_implere(t, q);
-    _opera_in_gressum(t, q);
+    _opera_in_gressum(t, q, piscina);
     redde q;
 }
 
@@ -2278,6 +2349,22 @@ _fenestram_curare (
         }
     }
     t->fenestra_vetus = FALSUM;
+    t->solum.tegmina  = NIHIL;
+    si (t->mores.operum > ZEPHYRUM)
+    {
+        memoriae_index c;
+
+        si (!t->tegmina)
+        {
+            t->tegmina = (f32*)piscina_allocare(t->piscina,
+                (memoriae_index)latus * latus * magnitudo(f32));
+        }
+        per (c = ZEPHYRUM; t->tegmina && c < (memoriae_index)latus
+            * latus; c++)
+        {
+            t->tegmina[c] = MUNDUS_TEGMEN_NULLUM;
+        }
+    }
     per (d_z = -g; d_z <= g; d_z++)
     {
         per (dx = -g; dx <= g; dx++)
@@ -2300,6 +2387,12 @@ _fenestram_curare (
                     CELLAE * magnitudo(f32));
                 memcpy(t->solum.fundi + ad, q->fundi + ab,
                     CELLAE * magnitudo(f32));
+                si (q->tegmina && t->tegmina)
+                {
+                    memcpy(t->tegmina + ad, q->tegmina + ab,
+                        CELLAE * magnitudo(f32));
+                    t->solum.tegmina = t->tegmina;
+                }
             }
         }
     }
