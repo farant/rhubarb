@@ -372,10 +372,12 @@ _initia_ponere (
             }
             k = (v->y[i] + GRADUS_Y / II) / GRADUS_Y - t->cellae[z
                 * LATUS + x].basis;
-            si (k < ZEPHYRUM || k >= LIBRAE - I)
+            /* terra iuxta viam paulo altior: gradus unus aut duo */
+            si (k < -II || k >= LIBRAE - I)
             {
                 perge;
             }
+            k = _maior(ZEPHYRUM, k);
             /* exit a via foras, non per eam */
             per (d = ZEPHYRUM; d < DIRECTIONES; d++)
             {
