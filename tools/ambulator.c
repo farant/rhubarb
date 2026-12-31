@@ -10809,8 +10809,6 @@ _passum_iudicare (
         optiones->antra     = ZEPHYRUM;
         optiones->castra    = ZEPHYRUM;
         optiones->castella  = ZEPHYRUM;
-        /* opera posita unius sunt: lapides scripti domos dimoverent */
-        optiones->stelae    = ZEPHYRUM;
     }
     si (optiones->antra < ZEPHYRUM)
     {
