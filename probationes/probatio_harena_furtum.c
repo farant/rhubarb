@@ -137,8 +137,8 @@ interior vacuum
 _sectio_custos (
     CredoContextus* c)
 {
-         Res* r = _parare(c, I, I);
-    FurtiRes* res = &r->f.res[ZEPHYRUM];
+         Res* r    = _parare(c, I, I);
+    FurtiRes* res  = &r->f.res[ZEPHYRUM];
          i32  k;
          i32  exclamationes = ZEPHYRUM;
 
@@ -152,11 +152,11 @@ _sectio_custos (
         (i32)CUSTOS_MORATUR);
     CREDO_VERUM(r->f.custodes[ZEPHYRUM].videt);
     /* rem trahit */
-    res->x        = 6.0f;
-    res->z        = -0.5f;
-    res->status   = FURTI_RES_HUMI;
-    res->gradus   = ZEPHYRUM;
-    r->v.ictus    = VERUM;
+    res->x       = 6.0f;
+    res->z       = -0.5f;
+    res->status  = FURTI_RES_HUMI;
+    res->gradus  = ZEPHYRUM;
+    r->v.ictus   = VERUM;
     _gradus(r, I);
     r->v.ictus    = FALSUM;
     CREDO_AEQUALIS_S32(r->f.tenet, ZEPHYRUM);
@@ -207,8 +207,8 @@ _sectio_latebra (
     r->v.x = 0.2f;
     _gradus(r, I);
     CREDO_FALSUM(r->f.latet);
-    r->v.x                          = 0.0f;
-    r->f.tenet                      = ZEPHYRUM;
+    r->v.x                     = 0.0f;
+    r->f.tenet                 = ZEPHYRUM;
     r->f.res[ZEPHYRUM].status  = FURTI_RES_TRAHITUR;
     _gradus(r, LX);
     CREDO_FALSUM(r->f.latet);

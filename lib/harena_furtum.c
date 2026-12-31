@@ -115,11 +115,11 @@ _distantia (
 /* aspectum lente ad directionem unitatis vertere */
 interior vacuum
 _convertere (
-    f32* ante_x,
-    f32* ante_z,
-     f32 x,
-     f32 z,
-     f32 vis)
+     f32* ante_x,
+     f32* ante_z,
+     f32  x,
+     f32  z,
+     f32  vis)
 {
     f32 a = *ante_x + (x - *ante_x) * vis;
     f32 b = *ante_z + (z - *ante_z) * vis;
@@ -135,7 +135,7 @@ _convertere (
 
 interior PugnaCreatura*
 _corpus (
-              Pugna* p,
+                   Pugna* p,
     constans FurtiCustos* g)
 {
     redde &p->creaturae[g->creatura];
@@ -182,8 +182,8 @@ _loqui (
               i32  loquens,
     FurtiVoxCausa  causa)
 {
-    HarenaVox* vox = &f->voces[loquens];
-          i32  k   = sors_intra(&f->sors, SENTENTIAE);
+    HarenaVox* vox  = &f->voces[loquens];
+          i32  k    = sors_intra(&f->sors, SENTENTIAE);
 
     k             = k == f->vox_prior ? (k + I) % SENTENTIAE : k;
     f->vox_prior  = k;
@@ -218,14 +218,14 @@ _voces_gradi (
         vox->adest = ++vox->gradus < vox->duratio;
         si (k == FURTI_VOX_CORVI)
         {
-            vox->x  = f->corvus.x;
-            vox->y  = CORVI_VOX_ALTA;
-            vox->z  = f->corvus.z;
+            vox->x = f->corvus.x;
+            vox->y = CORVI_VOX_ALTA;
+            vox->z = f->corvus.z;
             perge;
         }
-        vox->x  = p->creaturae[f->custodes[k].creatura].x;
-        vox->y  = VOX_ALTA;
-        vox->z  = p->creaturae[f->custodes[k].creatura].z;
+        vox->x = p->creaturae[f->custodes[k].creatura].x;
+        vox->y = VOX_ALTA;
+        vox->z = p->creaturae[f->custodes[k].creatura].z;
     }
     f->corvus.loquitur = f->voces[FURTI_VOX_CORVI].adest;
 }
@@ -257,8 +257,8 @@ harena_furti_proxima (
         si (   (r->status == FURTI_RES_DOMI
             || r->status == FURTI_RES_HUMI) && l < minima)
         {
-            minima  = l;
-            optima  = (s32)k;
+            minima = l;
+            optima = (s32)k;
         }
     }
     redde optima;
@@ -283,9 +283,9 @@ _reddere (
     s32 k = f->tenet;
 
     _rem_ponere(&f->res[k], FURTI_RES_REDDITA);
-    f->tenet             = -1;
-    f->eventus.reddita   = k;
-    f->corvus.gestus     = LX;
+    f->tenet            = -1;
+    f->eventus.reddita  = k;
+    f->corvus.gestus    = LX;
     si (harena_furti_redditae(f) == FURTI_RES)
     {
         f->phasis = FURTUM_AD_ARMARIUM;
@@ -354,13 +354,13 @@ _rapulum_movere (
     z          = petita_z - f->vz;
     si (_normare(&x, &z) > celeritas)
     {
-        petita_x  = f->vx + x * celeritas;
-        petita_z  = f->vz + z * celeritas;
+        petita_x = f->vx + x * celeritas;
+        petita_z = f->vz + z * celeritas;
     }
-    f->vx     = petita_x;
-    f->vz     = petita_z;
-    a->x      += f->vx * DT;
-    a->z      += f->vz * DT;
+    f->vx  = petita_x;
+    f->vz  = petita_z;
+    a->x   += f->vx * DT;
+    a->z   += f->vz * DT;
     furti_corpus_coercere(&f->campus, FALSUM, RAPULI_RADIUS, &a->x,
         &a->z);
     f->it = l > 0.0f;
@@ -372,8 +372,8 @@ _rapulum_movere (
         {
             _convertere(&a->ante_x, &a->ante_z, x, z, 0.25f);
         }
-        f->passus_iter += DT * (f->tenet >= 0 ? 0.6f : 1.0f);
-        f->quietum = ZEPHYRUM;
+        f->passus_iter  += DT * (f->tenet >= 0 ? 0.6f : 1.0f);
+        f->quietum      = ZEPHYRUM;
     }
     alioquin
     {
@@ -415,13 +415,13 @@ _pipire (
         {
             perge;
         }
-        g->opus    = CUSTOS_QUAERIT;
-        g->gradus  = ZEPHYRUM;
-        g->mora    = CXX;
-        g->meta_x  = a->x;
-        g->meta_z  = a->z;
-        g->onus    = -1;
-        f->eventus.dubitant |= I << k;
+        g->opus              = CUSTOS_QUAERIT;
+        g->gradus            = ZEPHYRUM;
+        g->mora              = CXX;
+        g->meta_x            = a->x;
+        g->meta_z            = a->z;
+        g->onus              = -1;
+        f->eventus.dubitant  |= I << k;
         _loqui(f, k, VOX_DUBITAT);
     }
 }
@@ -437,9 +437,9 @@ _iussa_curare (
              b32  saltus  = v->saltus && !f->prior_saltus;
              s32  k;
 
-    f->prior_ictus  = v->ictus;
-    f->prior_saltus = v->saltus;
-    f->pipitus_mora -= f->pipitus_mora ? I : ZEPHYRUM;
+    f->prior_ictus   = v->ictus;
+    f->prior_saltus  = v->saltus;
+    f->pipitus_mora  -= f->pipitus_mora ? I : ZEPHYRUM;
     si (f->iacet)
     {
         redde;
@@ -590,8 +590,8 @@ _ire (
     {
         _motum_ponere(c, PUGNA_AMBULAT);
     }
-    c->x  += x * celeritas * DT;
-    c->z  += z * celeritas * DT;
+    c->x += x * celeritas * DT;
+    c->z += z * celeritas * DT;
     furti_corpus_coercere(&f->campus, VERUM, CUSTODIS_RADIUS, &c->x,
         &c->z);
     redde FALSUM;
@@ -626,8 +626,8 @@ interior vacuum
 _redire (
     FurtiCustos* g)
 {
-    g->onus  = -1;
-    g->cura  = 0.0f;
+    g->onus = -1;
+    g->cura = 0.0f;
     _opus_ponere(g, CUSTOS_IT, ZEPHYRUM);
 }
 
@@ -782,10 +782,10 @@ _tangere (
         x = c->ante_x;
         z = c->ante_z;
     }
-    f->vx               = x * 4.5f;
-    f->vz               = z * 4.5f;
-    f->iacet            = IACENDI_GRADUS;
-    f->tutum            = TUTI_GRADUS + IACENDI_GRADUS;
+    f->vx     = x * 4.5f;
+    f->vz     = z * 4.5f;
+    f->iacet  = IACENDI_GRADUS;
+    f->tutum  = TUTI_GRADUS + IACENDI_GRADUS;
     f->tacta++;
     f->eventus.tactum   = VERUM;
     si (f->tenet < 0)
@@ -829,9 +829,9 @@ _petere (
     }
     si (g->videt)
     {
-        g->caecus  = ZEPHYRUM;
-        g->meta_x  = a->x;
-        g->meta_z  = a->z;
+        g->caecus = ZEPHYRUM;
+        g->meta_x = a->x;
+        g->meta_z = a->z;
     }
     alioquin si (++g->caecus > OBLIVIO_GRADUS)
     {
@@ -871,9 +871,9 @@ _portare (
     {
         redde;
     }
-    f->eventus.domum = g->onus;
-    r->x             = r->domus_x;
-    r->z             = r->domus_z;
+    f->eventus.domum  = g->onus;
+    r->x              = r->domus_x;
+    r->z              = r->domus_z;
     _rem_ponere(r, FURTI_RES_DOMI);
     per (k = ZEPHYRUM; k < FURTI_CUSTODES; k++)
     {
@@ -885,9 +885,9 @@ _portare (
     _loqui(f, index, VOX_REPOSUIT);
     si (g->res == g->onus)
     {
-        g->onus  = -1;
-        g->cura  = 0.0f;
-        g->iter  = ZEPHYRUM;
+        g->onus = -1;
+        g->cura = 0.0f;
+        g->iter = ZEPHYRUM;
         _opus_ponere(g, CUSTOS_LABORAT, CCC);
         redde;
     }
@@ -928,15 +928,15 @@ _custodem_gradi (
     constans PugnaMores* m,
                     i32  index)
 {
-      FurtiCustos* g = &f->custodes[index];
-    PugnaCreatura* c = _corpus(p, g);
+              FurtiCustos* g = &f->custodes[index];
+            PugnaCreatura* c = _corpus(p, g);
     constans FurtiPunctum* locus;
 
     g->gradus++;
     g->silet   -= g->silet ? I : ZEPHYRUM;
     c->tempus  += DT;
     c->irata   = g->opus == CUSTOS_PETIT || g->opus == CUSTOS_EXCLAMAT;
-    si (   c->genus == PUGNA_LIMAX && c->motus == PUGNA_SALIT
+    si (   c->genus  == PUGNA_LIMAX && c->motus == PUGNA_SALIT
         && c->tempus >= m->limax_saltus)
     {
         _motum_ponere(c, PUGNA_QUIESCIT);
@@ -1005,7 +1005,7 @@ _custodem_gradi (
                 _spectare(c, g->meta_x, g->meta_z, 0.12f);
                 frange;
             }
-            si (!_ire(f, p, m, g, g->meta_x, g->meta_z, QUAERENTIS,
+            si (   !_ire(f, p, m, g, g->meta_x, g->meta_z, QUAERENTIS,
                 1.2f) && g->gradus < DC)
             {
                 g->caecus = ZEPHYRUM;
@@ -1117,13 +1117,13 @@ _corvus_it (
 {
     f32 l;
 
-    x  -= c->x;
-    z  -= c->z;
-    l  = _normare(&x, &z);
+    x -= c->x;
+    z -= c->z;
+    l = _normare(&x, &z);
     si (l < CORVI_CELERITAS * DT)
     {
-        c->x  += x * l;
-        c->z  += z * l;
+        c->x += x * l;
+        c->z += z * l;
         redde VERUM;
     }
     c->it  = VERUM;
@@ -1149,10 +1149,10 @@ _armarium_locare (
             c->cellae[ZEPHYRUM][k] = '.';
         }
     }
-    medium += c->armarii_iter < 0.0f ? -2 : 2;
+    medium                           += c->armarii_iter < 0.0f ? -2 : 2;
     c->cellae[ZEPHYRUM][medium - 1]  = 'b';
     c->cellae[ZEPHYRUM][medium]      = 'b';
-    c->patet = VERUM;
+    c->patet                         = VERUM;
 }
 
 interior vacuum
@@ -1224,7 +1224,7 @@ _corvum_gradi (
             frange;
         casus FURTUM_PATET:
             /* transitum liberum relinquit */
-            si (f->gradus > XXX && _corvus_it(c, f->campus.armarium.x
+            si (   f->gradus > XXX && _corvus_it(c, f->campus.armarium.x
                 + latus * 1.9f, f->campus.armarium.z + 0.7f)
                 && _normare(&x, &z) > 0.1f)
             {
@@ -1248,8 +1248,8 @@ _custodem_addere (
     constans PugnaMores* m,
                     i32  index)
 {
-             FurtiCustos* g      = &f->custodes[index];
-    constans FurtiPunctum* domus = f->campus.itinera[index];
+              FurtiCustos* g      = &f->custodes[index];
+    constans FurtiPunctum* domus  = f->campus.itinera[index];
                PugnaGenus  genus = index == I || index == III
                    ? PUGNA_LIMAX : PUGNA_SPORA;
                f32 x = domus->x;
@@ -1263,9 +1263,9 @@ _custodem_addere (
         f32 d_x = -x;
         f32 d_z = -z;
 
-        l  = _normare(&d_x, &d_z);
-        x  += l > 0.1f ? d_x * 0.95f : 0.0f;
-        z  += l > 0.1f ? d_z * 0.95f : 0.95f;
+        l = _normare(&d_x, &d_z);
+        x += l > 0.1f ? d_x * 0.95f : 0.0f;
+        z += l > 0.1f ? d_z * 0.95f : 0.95f;
         furti_corpus_coercere(&f->campus, VERUM, CUSTODIS_RADIUS, &x,
             &z);
     }
@@ -1275,7 +1275,7 @@ _custodem_addere (
     {
         redde;
     }
-    p->creaturae[k].motus = PUGNA_QUIESCIT;
+    p->creaturae[k].motus   = PUGNA_QUIESCIT;
     p->creaturae[k].ante_x  = 0.0f;
     p->creaturae[k].ante_z  = 1.0f;
     g->adest                = VERUM;
@@ -1318,12 +1318,12 @@ harena_furtum_incipere (
     f->tenet      = -1;
     pugna_incipere(pugna, mores, (f32)FURTI_COLUMNAE,
         (f32)FURTI_ORDINES, I, semen);
-    pugna->sine_undis = VERUM;
-    pugna->athletae[ZEPHYRUM].x       = f->campus.initium.x;
-    pugna->athletae[ZEPHYRUM].z       = f->campus.initium.z;
-    pugna->athletae[ZEPHYRUM].ante_x  = 0.0f;
-    pugna->athletae[ZEPHYRUM].ante_z  = -1.0f;
-    pugna->athletae[ZEPHYRUM].alienus = VERUM;
+    pugna->sine_undis                  = VERUM;
+    pugna->athletae[ZEPHYRUM].x        = f->campus.initium.x;
+    pugna->athletae[ZEPHYRUM].z        = f->campus.initium.z;
+    pugna->athletae[ZEPHYRUM].ante_x   = 0.0f;
+    pugna->athletae[ZEPHYRUM].ante_z   = -1.0f;
+    pugna->athletae[ZEPHYRUM].alienus  = VERUM;
     per (k = ZEPHYRUM; k < FURTI_RES; k++)
     {
         FurtiRes* r      = &f->res[k];
@@ -1396,7 +1396,7 @@ harena_furtum_gradi (
     _separare(f, pugna);
     _corvum_gradi(f, pugna);
     _voces_gradi(f, pugna);
-    si (   f->phasis == FURTUM_PATET
+    si (   f->phasis     == FURTUM_PATET
         && pugna->exitus == PUGNA_PUGNATUR
         && a->z < f->campus.armarium.z + 0.25f
         && a->x > f->campus.armarium.x - 1.0f
@@ -1419,9 +1419,9 @@ _periculum (
                f32  x,
                f32  z)
 {
-    f32 minima  = 1000.0f;
-    f32 meta_x  = f->campus.tapetum[I].x;
-    f32 meta_z  = f->campus.tapetum[I].z;
+    f32 minima = 1000.0f;
+    f32 meta_x = f->campus.tapetum[I].x;
+    f32 meta_z = f->campus.tapetum[I].z;
     i32 iter;
     i32 k;
 
@@ -1437,7 +1437,7 @@ _periculum (
         }
         per (k = ZEPHYRUM; k < FURTI_CUSTODES; k++)
         {
-            constans FurtiCustos* g = &f->custodes[k];
+              constans FurtiCustos* g = &f->custodes[k];
             constans PugnaCreatura* c = &p->creaturae[g->creatura];
 
             si (g->adest)
@@ -1479,13 +1479,13 @@ harena_furtum_automaton (
 
     memset(&v, ZEPHYRUM, magnitudo(v));
     f->automati_mora++;
-    si (f->iacet || (f->phasis != FURTUM_AGITUR
+    si (   f->iacet || (f->phasis != FURTUM_AGITUR
         && f->phasis != FURTUM_PATET))
     {
         redde v;
     }
-    x  = f->campus.armarium.x;
-    z  = f->campus.armarium.z;
+    x = f->campus.armarium.x;
+    z = f->campus.armarium.z;
     si (f->phasis == FURTUM_AGITUR && f->tenet >= 0)
     {
         x = f->campus.tapetum[I].x;
@@ -1528,8 +1528,8 @@ harena_furtum_automaton (
     {
         redde v;
     }
-    v.x  = ad_x - a->x;
-    v.z  = ad_z - a->z;
+    v.x = ad_x - a->x;
+    v.z = ad_z - a->z;
     (vacuum)_normare(&v.x, &v.z);
     redde v;
 }

@@ -87,10 +87,9 @@ _v (
     redde stereometria_vector(x, y, z);
 }
 
-
 interior b32
 _partem (
-    HarenaFurtiPictura* p,
+         HarenaFurtiPictura* p,
                 PartisForma  f,
                 HarenaForma* forma)
 {
@@ -192,13 +191,13 @@ interior b32
 _supellectilem_struere (
     HarenaFurtiPictura* p)
 {
-    StatuaStructor* s = statua_structor_creare(p->piscina);
-               s32  a;
-               s32  b;
-               s32  c;
-               i32  j;
-               i32  k;
-    hic_manens constans f32 LIBRI[V][III] = {
+             StatuaStructor* s = statua_structor_creare(p->piscina);
+                        s32  a;
+                        s32  b;
+                        s32  c;
+                        i32  j;
+                        i32  k;
+    hic_manens constans f32  LIBRI[V][III] = {
         { 178.0f, 58.0f, 52.0f }, { 62.0f, 110.0f, 156.0f },
         { 214.0f, 168.0f, 74.0f }, { 84.0f, 134.0f, 84.0f },
         { 134.0f, 84.0f, 140.0f }
@@ -328,8 +327,8 @@ _supellectilem_struere (
             0.07f, 0.7f));
         per (k = ZEPHYRUM; x < 0.76f; k++)
         {
-            i32 color  = (k * III + j * II + k / IV) % V;
-            f32 latus  = 0.11f + 0.03f * (f32)((k + j) % III);
+            i32 color = (k * III + j * II + k / IV) % V;
+            f32 latus = 0.11f + 0.03f * (f32)((k + j) % III);
 
             si ((k + j * IV) % IX != VII)     /* unus deest */
             {
@@ -454,7 +453,8 @@ _rem_struere (
                 per (k = ZEPHYRUM; k < IV; k++)
                 {
                     hic_manens constans f32 CAVA[IV][III] = {
-                        { -0.28f, 0.3f, 0.07f }, { 0.05f, 0.16f, 0.09f },
+                        { -0.28f, 0.3f, 0.07f }, { 0.05f, 0.16f,
+                            0.09f },
                         { 0.3f, 0.34f, 0.06f }, { 0.02f, 0.4f, 0.04f }
                     };
 
@@ -566,9 +566,9 @@ _corvos_struere (
 interior vacuum
 _rapulum_vestire (
      HarenaFurtiPictura* p,
-      BibliothecaRerum* bibliotheca)
+       BibliothecaRerum* bibliotheca)
 {
-        character via[BIBLIOTHECA_RERUM_VIA_MAXIMA];
+         character via[BIBLIOTHECA_RERUM_VIA_MAXIMA];
      StatuaFructus fructus;
 
     si (!bibliotheca_rerum_invenire(bibliotheca, COLLECTIO,
@@ -681,9 +681,9 @@ _cellam_locare (
     constans FurtiCampus* c = &p->f->campus;
     f32 x                   = (f32)columna + 0.5f - FURTI_COLUMNAE
         * 0.5f;
-    f32 z = (f32)ordo + 0.5f - FURTI_ORDINES * 0.5f;
-    i32 sors  = _cellae_sors(columna, ordo, C);
-    f32 gyrus = (f32)sors * 0.0628f;
+    f32 z      = (f32)ordo + 0.5f - FURTI_ORDINES * 0.5f;
+    i32 sors   = _cellae_sors(columna, ordo, C);
+    f32 gyrus  = (f32)sors * 0.0628f;
 
     commutatio (c->cellae[ordo][columna])
     {
@@ -735,8 +735,8 @@ _aulam_locare (
          StatuaLocatae* index)
 {
     constans FurtiCampus* c = &p->f->campus;
-    s32 j;
-    s32 k;
+                     s32  j;
+                     s32  k;
 
     per (j = 0; j < II; j++)
     {
@@ -857,13 +857,13 @@ _visum_locare (
 constans PugnaCreatura* c,
                    b32  iratus)
 {
-    f32 semiangulus  = (f32)acos((f64)FURTI_VISUS_ANGULUS);
+    f32 semis  = (f32)acos((f64)FURTI_VISUS_ANGULUS);
     f32 medius       = (f32)atan2((f64)c->ante_x, (f64)c->ante_z);
     i32 k;
 
     per (k = ZEPHYRUM; k < RADII; k++)
     {
-        f32 a    = medius + semiangulus * (2.0f * (f32)k
+        f32 a    = medius + semis * (2.0f * (f32)k
             / (f32)(RADII - I) - 1.0f);
         f32 d_x  = (f32)sin((f64)a);
         f32 d_z  = (f32)cos((f64)a);
@@ -917,7 +917,8 @@ _rapulum_locare (
 {
         constans HarenaFurtum* f = p->f;
                       Assecla  c;
-                          f32  x = p->prius[ZEPHYRUM] + (p->nunc[ZEPHYRUM]
+                          f32  x = p->prius[ZEPHYRUM]
+                              + (p->nunc[ZEPHYRUM]
                               - p->prius[ZEPHYRUM]) * pars;
                           f32 z = p->prius[I] + (p->nunc[I]
                               - p->prius[I]) * pars;
@@ -927,8 +928,8 @@ _rapulum_locare (
     si (f->iacet)
     {
         /* volvitur, deinde surgit */
-        f32 t = 1.0f - (f32)f->iacet / 50.0f;
-        FormaLocanda forma = p->asseclae.simulacra[ASSECLA_SIMPLEX];
+        f32 t               = 1.0f - (f32)f->iacet / 50.0f;
+        FormaLocanda forma  = p->asseclae.simulacra[ASSECLA_SIMPLEX];
         StatuaLocata l;
         f32 volutus = t < 0.6f ? t / 0.6f * 2.0f * PI + PI * 0.5f
             : t < 0.85f ? PI * 0.5f : (1.0f - t) / 0.15f * PI * 0.5f;
@@ -954,10 +955,10 @@ _rapulum_locare (
         redde;
     }
     memset(&c, ZEPHYRUM, magnitudo(c));
-    c.adest   = VERUM;
-    c.forma   = ASSECLA_SIMPLEX;
-    c.x       = x;
-    c.z       = z;
+    c.adest  = VERUM;
+    c.forma  = ASSECLA_SIMPLEX;
+    c.x      = x;
+    c.z      = z;
     /* pipiens salit */
     si (f->pipitus_mora > XL)
     {
@@ -965,10 +966,10 @@ _rapulum_locare (
 
         c.y = 4.0f * t * (1.0f - t) * 0.5f;
     }
-    c.ante_x  = p->ante_x;
-    c.ante_z  = p->ante_z;
-    c.currit  = f->it;
-    c.passus  = f->passus_iter;
+    c.ante_x = p->ante_x;
+    c.ante_z = p->ante_z;
+    c.currit = f->it;
+    c.passus = f->passus_iter;
     asseclam_locare(&p->asseclae, index, ZEPHYRUM, &c, mundi);
 }
 
@@ -1096,7 +1097,7 @@ harena_furti_picturam_gradui (
         harena_picturam_spargere(pictura, HARENA_FRUSTUM_PULVERIS, r->x,
             0.05f, r->z, I, 0.7f, 0.22f, 0.4f);
     }
-    si (   p->f->phasis == FURTUM_PELLIT
+    si (   p->f->phasis      == FURTUM_PELLIT
         && p->f->gradus % VI == ZEPHYRUM)
     {
         constans FurtiCampus* c = &p->f->campus;

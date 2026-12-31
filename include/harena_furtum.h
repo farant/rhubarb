@@ -38,7 +38,7 @@
 #define FURTI_CUSTODES   IV
 #define FURTI_VOCES      VI
 #define FURTI_VISUS          7.0f        /* custodis, unitates */
-#define FURTI_VISUS_ANGULUS  0.35f       /* cosinus semianguli */
+#define FURTI_VISUS_ANGULUS  0.35f       /* cosinus anguli dimidii */
 #define FURTI_VOX_CORVI  FURTI_CUSTODES    /* HarenaVox.loquens */
 
 nomen enumeratio {
@@ -98,7 +98,7 @@ nomen structura {
              i32 silet;          /* gradus ante vocem levem */
              f32 meta_x;
              f32 meta_z;
-       FurtiVia  via;
+        FurtiVia via;
 } FurtiCustos;
 
 nomen enumeratio {

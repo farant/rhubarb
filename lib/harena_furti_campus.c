@@ -90,8 +90,8 @@ _medium (
 {
     FurtiPunctum p;
 
-    p.x  = (f32)columna + 0.5f - DIMIDIUM_X;
-    p.z  = (f32)ordo + 0.5f - DIMIDIUM_Z;
+    p.x = (f32)columna + 0.5f - DIMIDIUM_X;
+    p.z = (f32)ordo + 0.5f - DIMIDIUM_Z;
     redde p;
 }
 
@@ -224,8 +224,8 @@ furti_campum_facere (
             }
             alioquin si (littera == 'k')
             {
-                c->tapetum[tapeta++ % FURTI_RES] = p;
-                littera = '.';
+                c->tapetum[tapeta++ % FURTI_RES]  = p;
+                littera                           = '.';
             }
             alioquin si (littera == 'c')
             {
@@ -239,8 +239,8 @@ furti_campum_facere (
             }
             alioquin si (littera >= '1' && littera <= '3')
             {
-                c->itinera[littera - '1'][ZEPHYRUM] = p;
-                littera = '.';
+                c->itinera[littera - '1'][ZEPHYRUM]  = p;
+                littera                              = '.';
             }
             c->cellae[ordo][columna] = littera;
         }
@@ -270,9 +270,9 @@ furti_campus_videt (
                      f32  ad_x,
                      f32  ad_z)
 {
-    f32 d_x      = ad_x - x;
-    f32 d_z      = ad_z - z;
-    s32 partes   = (s32)(sqrt((f64)(d_x * d_x + d_z * d_z)) * 4.0) + 1;
+    f32 d_x     = ad_x - x;
+    f32 d_z     = ad_z - z;
+    s32 partes  = (s32)(sqrt((f64)(d_x * d_x + d_z * d_z)) * 4.0) + 1;
     s32 k;
 
     per (k = 1; k < partes; k++)
@@ -338,15 +338,17 @@ furti_corpus_coercere (
                      f32* x,
                      f32* z)
 {
-    f32 summum_x  = DIMIDIUM_X - radius;
-    f32 summum_z  = DIMIDIUM_Z - radius;
+    f32 summum_x = DIMIDIUM_X - radius;
+    f32 summum_z = DIMIDIUM_Z - radius;
     s32 columna;
     s32 ordo;
     s32 j;
     s32 k;
 
-    *x       = *x < -summum_x ? -summum_x : *x > summum_x ? summum_x : *x;
-    *z       = *z < -summum_z ? -summum_z : *z > summum_z ? summum_z : *z;
+    *x = *x < -summum_x ? -summum_x : *x
+        > summum_x ? summum_x : *x;
+    *z = *z < -summum_z ? -summum_z : *z
+        > summum_z ? summum_z : *z;
     columna  = _columna(*x);
     ordo     = _ordo(*z);
     per (j = ordo - 1; j <= ordo + 1; j++)
@@ -379,9 +381,9 @@ furti_corpus_coercere (
                 perge;
             }
             /* ab ora proxima */
-            a  -= a < -0.5f ? -0.5f : a > 0.5f ? 0.5f : a;
-            b  -= b < -0.5f ? -0.5f : b > 0.5f ? 0.5f : b;
-            m  = a * a + b * b;
+            a -= a < -0.5f ? -0.5f : a > 0.5f ? 0.5f : a;
+            b -= b < -0.5f ? -0.5f : b > 0.5f ? 0.5f : b;
+            m = a * a + b * b;
             si (m < radius * radius && m > 0.000001f)
             {
                 l   = (f32)sqrt((f64)m);
@@ -430,18 +432,18 @@ _undare (
                      i32  meta)
 {
     i16 agmen[FURTI_CELLAE];
-    i32 caput  = ZEPHYRUM;
-    i32 cauda  = ZEPHYRUM;
+    i32 caput = ZEPHYRUM;
+    i32 cauda = ZEPHYRUM;
     i32 k;
 
     per (k = ZEPHYRUM; k < FURTI_CELLAE; k++)
     {
         via->distantiae[k] = (i16)FURTI_INVIA;
     }
-    via->valet              = VERUM;
-    via->meta               = meta;
-    via->distantiae[meta]   = ZEPHYRUM;
-    agmen[cauda++]          = (i16)meta;
+    via->valet             = VERUM;
+    via->meta              = meta;
+    via->distantiae[meta]  = ZEPHYRUM;
+    agmen[cauda++]         = (i16)meta;
     dum (caput < cauda)
     {
         i32 cella    = agmen[caput++];
@@ -488,8 +490,8 @@ furti_viam_petere (
     i32 j;
     b32 inventa = FALSUM;
 
-    *ad_x  = meta_x;
-    *ad_z  = meta_z;
+    *ad_x = meta_x;
+    *ad_z = meta_z;
     si (!_intra(columna, ordo))
     {
         redde FALSUM;
@@ -529,8 +531,8 @@ furti_viam_petere (
                 + columna + d_c];
             si (distantia < minima)
             {
-                minima  = distantia;
-                electa  = (s32)k;
+                minima = distantia;
+                electa = (s32)k;
             }
         }
         si (electa < 0)

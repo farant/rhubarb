@@ -31,16 +31,16 @@ nomen structura {
 } FurtiPunctum;
 
 nomen structura {
-       character  cellae[FURTI_ORDINES][FURTI_COLUMNAE];
-             b32  patet;                    /* armarium amotum */
-             b32  inversus;                 /* laeva pro dextra */
-    FurtiPunctum  tapetum[FURTI_RES];
-    FurtiPunctum  corvus;
-    FurtiPunctum  initium;
-    FurtiPunctum  armarium;                 /* medium, clausum */
-             f32  armarii_iter;             /* x: quo pellitur */
+       character cellae[FURTI_ORDINES][FURTI_COLUMNAE];
+             b32 patet;                    /* armarium amotum */
+             b32 inversus;                 /* laeva pro dextra */
+    FurtiPunctum tapetum[FURTI_RES];
+    FurtiPunctum corvus;
+    FurtiPunctum initium;
+    FurtiPunctum armarium;                 /* medium, clausum */
+             f32 armarii_iter;             /* x: quo pellitur */
     /* III custodes rerum, deinde circumitor */
-    FurtiPunctum  itinera[FURTI_RES + I][FURTI_LOCI];
+    FurtiPunctum itinera[FURTI_RES + I][FURTI_LOCI];
 } FurtiCampus;
 
 /* distantiae omnium cellarum a meta una */

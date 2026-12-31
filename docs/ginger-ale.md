@@ -1328,6 +1328,15 @@ one end. Every link hits harder than the one before, and a chain of five or
 more ends in a wave that grows with its length. Pieces that hang together
 glow, so a gap can be seen before it matters.
 
+With `-furtum` you are the turnip, in a level about stealing. A crow has a rug
+with pictures of three things; monsters own them. Take a thing (strike), drag it
+to the rug, or drop it (strike again). Monsters only chase you when they see you
+with a thing: whoever catches you carries it back home, and nothing else is
+lost. Among the turnips in a garden bed you are just another turnip while you sit
+still, and nobody looks under a table. A squeak (jump) lures them. With all three
+things on the rug the crow pushes its bookshelf aside. Yellow dots on the ground
+show how far a monster sees.
+
 Trolls guard the hoist from floor 6: one on floor 6, two on 9, three on 12 and below
 (`harena_hypogeum_trucum`). `-truces 1`, `-truces 2` and `-truces 3` start in a room with
 them; `-hypogeum -solum 9 -cubiculum boss` starts in the hall of a floor.
@@ -1368,6 +1377,9 @@ down, so `-solum 7` is the battlefield.
 | `insidiae` | The chain machine alone: standing stones that topple, barrels, tripwires, and which of them sets off which. Exact rules, no physics, so the forecast is always what happens. | `insidiam_ponere(&i, INSIDIA_SAXUM, x, z, 1.0f, 0.0f)`, `insidiam_agere`, then `insidiae_gradi` each step |
 | `harena_insidiae` | The trap room: being unseen, placing pieces in lines, curious monsters, what a chain does to them and the wave at its end. | `harena_insidiae_gradi(&h, &pugna, &mores, voluntates, &struens)` in place of `pugna_gradi` |
 | `harena_insidiae_pictura` | Draws and sounds it: hall, pieces, fire on the wire, thought bubbles, supplies, the count. | `harena_insidiarum_picturam_gradui(p, pictura, &pugna)` |
+| `harena_furtum` | The stealing level: the turnip, three things, what monsters see and hear, the crow and its bookshelf. Cannot be lost. | `harena_furtum_gradi(&f, &pugna, &mores, &voluntas)` in place of `pugna_gradi` |
+| `harena_furti_campus` | Its two maps, drawn in letters, and what they mean for walking, seeing and finding a way. Add a map there. | `furti_campum_facere(&campus, mappa, FALSUM)` |
+| `harena_furti_pictura` | Draws and sounds it: garden beds, tables, the six things, crow, sight dots, speech bubbles. | `harena_furti_picturam_gradui(p, pictura, &pugna)` |
 | `harena_lateris_formae` | Shapes that both kinds of side-scrolling floor use: lantern, stairs, tinted stone. | `harena_formam_lucernae(piscina, &forma, VERUM)` |
 | `harena_lumen` | Experiment, off by default: everything that glows in the dungeon really lights the room. | `harena_lumen_accendere(l, pictura, h, index, locus, mundi, &lux)` |
 | `harena_scriptura` | Writes over the picture: hearts, map, key, golem health, hints, the fade on the stairs. Knows no window. | `harena_scriptura_hypogeum(&s, &h, &pugna, &gigantis)` |

@@ -407,6 +407,8 @@ declare -a SOURCE_FILES=(
     "lib/harena_elementa_pictura.c"
     "lib/harena_fauces.c"
     "lib/harena_fenestra.c"
+    "lib/harena_furti_campus.c"
+    "lib/harena_furtum.c"
     "lib/harena_hypogeum.c"
     "lib/harena_iactus.c"
     "lib/harena_iactus_pictura.c"
