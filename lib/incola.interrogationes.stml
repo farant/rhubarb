@@ -1,0 +1,25 @@
+<interrogationes unitas="incola">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make a new villager without modelling anything?
+    <responsum symbolum="IncolaePraescriptum incola_ordinarius incola_struere">Fill
+      an IncolaePraescriptum from one of the ready recipes, change sizes,
+      clothes and colours in it, and give it to incola_struere. You get
+      a finished Statua.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can a badger wear clothes made for a crow?
+    <responsum symbolum="INCOLAE_GENUS_MELES INCOLAE_GENUS_CORVUS">Yes.
+      Both kinds have the same joints, and every garment measures itself
+      on the body. Change the genus field of the recipe.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I add another garment flag?
+    <responsum symbolum="INCOLAE_ORNATUS_PETASUS">The first set,
+      INCOLAE_VESTIS_*, is full. Add new garments to INCOLAE_ORNATUS_*,
+      kept in the ornatus field.</responsum>
+  </interrogatio>
+
+</interrogationes>

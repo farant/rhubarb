@@ -24,7 +24,7 @@
   <stratum titulus="systema"
            descriptio="bibliothecae generales rhubarb: nihil de machina ludorum sciunt">
     <familia titulus="fundamentum"
-             moduli="latina piscina chorda chorda_aedificator xar tabula_dispersa
+             moduli="latina piscina chorda base64 chorda_aedificator xar tabula_dispersa
                      internamentum utf8 via friatio fortuita sors selectio ansae
                      circulus atomus memoria_custodita"/>
     <familia titulus="hospes" descriptio="capita systematum operativorum"
@@ -73,7 +73,7 @@
                      kana dictum dicta_tabula eruditio bulla loquela"/>
     <familia titulus="statua"
              moduli="statua statua_pictura statua_glb statua_glb_scriptor
-                     statua_structor statua_mensura statua_iunctio statua_copia statua_textus statua_locatae
+                     statua_structor statua_concursus statua_mensura statua_iunctio statua_copia statua_textus statua_locatae
                      statua_praeparatio statua_pictrix
                      statua_pictrix_umbratores stereometria"/>
     <familia titulus="particulae" moduli="particulae"/>
@@ -117,6 +117,8 @@
     <familia titulus="muri" moduli="muri muri_anguli muri_arcus muri_aureum muri_materia muri_pes muri_statua"
              descriptio="murus lapideus per cellulas: ruina per aetates, statua, texturae; castellum nescit"
              utitur="fixus superficies textura_genita"/>
+    <familia titulus="munia" moduli="munia" utitur="fixus"
+             descriptio="munia locorum sine forma: quid locus poscat, det, ubi stet, quis quid ibi agat; nec oppidum nec statuas noscit"/>
     <familia titulus="orbis" moduli="orbis orbis_alveus orbis_flumen orbis_insula orbis_insulae_loca orbis_taenia" utitur="fixus"
              descriptio="strata lata mundi generati (project-specs/orbis-spec.md): elevatio, terra et mare, altitudo lata"/>
     <familia titulus="terrenum"
@@ -237,6 +239,8 @@
     <familia titulus="vehiculum"
              descriptio="vehiculum quattuor elateribus nitens et curriculum clausum: motus, lapsus, dux; certamen ipsum ignorat"
              moduli="curriculum vehiculum vehiculum_constitutio"/>
+    <familia titulus="pannus" moduli="pannus pannus_statua"
+             descriptio="vestis laxa: rete punctorum quod motum sequitur et membra vitat"/>
     <familia titulus="corpora"
              descriptio="corpora rigida: formae et moles, arbor capsarum, tactus, mundus"
              moduli="corpora corpora_articuli corpora_articuli_exacti
@@ -266,6 +270,16 @@
              descriptio="consilium soli subterranei: cubicula, porta, clavis, incolae"/>
     <familia titulus="personae_ludi" moduli="personae_ludi"
              descriptio="athletae qui eligi possunt: titulus, statua, portata"/>
+    <familia titulus="heros" moduli="heros heros_motus heros_formae heros_fungus heros_plagula heros_procyon heros_vulpes heros_pannus pannus_lusoris membrum_flexum" utitur="incola pannus"
+             descriptio="figurae lusorum domi factae: ossa, corpus, motus"/>
+    <familia titulus="motus" utitur="heros" moduli="sceletus motus_acta motus_iudex motus_charta motus_tabula pendula artus gressus pedes"
+             descriptio="motus figurarum inspecti: ossa cum finibus, acta, iudex, charta"/>
+    <familia titulus="sagittarius" utitur="heros motus" moduli="heros_sagittarius heros_tractus"
+             descriptio="figura arcum tendit: habitus, et tractus ex corpore eius mensus"/>
+    <familia titulus="motus_figurae" utitur="heros incola" moduli="motus_figurae"
+             descriptio="omnes figurae domi factae, ut motus earum iudicentur"/>
+    <familia titulus="incola" moduli="incola incola_fabrica incola_instrumenta incola_motus incola_vita incola_vita_pictura"
+             descriptio="incolae ex praescripto: corpus, vestes, res, motus communes"/>
     <familia titulus="partes_hypogei"
              descriptio="partes modulares loci subterranei: muri, sola, suggestus, res; themata caverna, cella, cisterna"
              moduli="partes_hypogei partes_forma partes_faber partes_caverna partes_cella partes_cisterna partes_lapidea partes_ornatus"/>
@@ -282,6 +296,14 @@
     <familia titulus="castella"
              moduli="castella castella_herbae castella_loca castella_situs castella_terra
                       genitor_turris"/>
+    <familia titulus="apparatus"
+             descriptio="regulae rerum cotidianarum (usus, locus, causa) sine formis; stilus formas dat"
+             moduli="apparatus apparatus_italicus"/>
+    <familia titulus="oppidum"
+             descriptio="oppidum in clivo: consilium ex semine et terra, statuae, texturae, iudicium, mundus probationis"
+             moduli="oppidum oppidum_clivus oppidum_iudicium oppidum_locus
+                     oppidum_materia oppidum_munia oppidum_munia_statua oppidum_rete oppidum_statua oppidum_facies oppidum_apparatus"
+             plagulae="tools/oppidum.c"/>
     <familia titulus="castra" moduli="castra"
              descriptio="ubi mercatores vagi tentoria ponant, ex semine"/>
     <familia titulus="stelae" moduli="stelae"
@@ -333,7 +355,7 @@
                      ambulator_mundi ambulator_sedes ambulator_stelae
                      ambulator_defectus ambulator_electio ambulator_electio_scaena
                      ambulator_iussum ambulator_officina ambulator_servata
-                     ambulator_gigas ambulator_hypogeum ambulator_pugna ambulator_unda ambulator_aliger ambulator_vallis
+                     ambulator_gigas ambulator_hypogeum ambulator_pedes ambulator_pugna ambulator_unda ambulator_aliger ambulator_vallis ambulator_vicani
                      ambulator_pugna_pictura ambulator_pugna_sonus ambulator_praeda
                      ambulator_visor ambulator_visor_pictura
                      genitor_index genitor_tabella"

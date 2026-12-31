@@ -191,6 +191,16 @@ statua_pictrix_parare (
       StatuaPictrix* sp,
     constans Statua* statua);
 
+/* Loca verticum mutata (pannus.h) in machinam ferre: positiones et
+ * coordinatae statuae iterum leguntur; numerus verticum et indices
+ * iidem maneant. Semel per quadrum, ante pictionem. Statua non parata
+ * paratur; geometria eius tum propria fit (cum nulla alia communis).
+ * FALSUM: machina negat (statua ut fuit pingitur, aut non parata) */
+b32
+statua_pictrix_renovare (
+      StatuaPictrix* sp,
+    constans Statua* statua);
+
 /* Statuam dimittere: res quas nulla alia statua parata tenet
  * solvuntur. Non parata: nihil fit. */
 vacuum

@@ -61,6 +61,8 @@ nomen structura {
                                  * loca sola (statua_textus.h) */
              i32 umbrarum;      /* index primus partis alterius */
              i32 tenentes;      /* 0: locus liber */
+             b32 mutabilis;     /* unius statuae, vertices ordine eius;
+                                 * clavis vacua (nulli aequalis) */
 } Geometria;
 
 nomen structura {
@@ -1626,6 +1628,113 @@ statua_pictrix_parare (
         redde FALSUM;
     }
     redde VERUM;
+}
+
+/* geometria propria statuae cuius loca mutantur: vertices ordine suo,
+ * indices bis (secundi umbris, ut in _geometriam_tenere) */
+interior s32
+_geometriam_mutabilem (
+      StatuaPictrix* sp,
+    constans Statua* s)
+{
+    PiscinaNotatio  nota = piscina_notare(sp->piscina);
+         Geometria* g;
+               i32* indices;
+               s32  k = ZEPHYRUM;
+
+    dum (   k < STATUA_PICTRIX_STATUAE_MAXIMAE
+         && sp->geometriae[k].tenentes > ZEPHYRUM)
+    {
+        k++;
+    }
+    indices = (i32*)piscina_allocare_ordinatum(sp->piscina,
+        (memoriae_index)s->indicum * II * magnitudo(i32), VIII);
+    si (k == STATUA_PICTRIX_STATUAE_MAXIMAE || !indices)
+    {
+        piscina_reficere(sp->piscina, nota);
+        redde SINE_INDICE;
+    }
+    memcpy(indices, s->indices, (memoriae_index)s->indicum
+        * magnitudo(i32));
+    memcpy(indices + s->indicum, s->indices, (memoriae_index)s->indicum
+        * magnitudo(i32));
+    g = &sp->geometriae[k];
+    memset(g, ZEPHYRUM, magnitudo(*g));
+    g->vertices = pictrix_copiam_creare(sp->pictrix,
+        "statua: vertices mutabiles", PICTRIX_COPIA_VERTICUM, NIHIL,
+        s->verticum * VERTEX_OCTETI, VERUM);
+    g->indices = pictrix_copiam_creare(sp->pictrix, "statua: indices",
+        PICTRIX_COPIA_INDICUM, indices, s->indicum * II
+        * (i32)magnitudo(i32), FALSUM);
+    piscina_reficere(sp->piscina, nota);
+    si (g->vertices.ansa == ZEPHYRUM || g->indices.ansa == ZEPHYRUM)
+    {
+        pictrix_copiam_solvere(sp->pictrix, g->vertices);
+        pictrix_copiam_solvere(sp->pictrix, g->indices);
+        memset(g, ZEPHYRUM, magnitudo(*g));
+        redde SINE_INDICE;
+    }
+    g->umbrarum   = s->indicum;
+    g->mutabilis  = VERUM;
+    g->tenentes   = I;
+    si ((i32)k >= sp->geometriarum_summa)
+    {
+        sp->geometriarum_summa = (i32)k + I;
+    }
+    redde k;
+}
+
+b32
+statua_pictrix_renovare (
+      StatuaPictrix* sp,
+    constans Statua* statua)
+{
+        Inscriptio* in;
+    PiscinaNotatio  nota;
+               f32* vertices;
+               s32  g;
+               i32  k;
+               b32  bene;
+
+    si (   !statua || statua->verticum == ZEPHYRUM
+        || statua->indicum == ZEPHYRUM
+        || !statua_pictrix_parare(sp, statua))
+    {
+        redde FALSUM;
+    }
+    in    = &sp->inscriptiones[_inscriptionem_quaerere(sp, statua)];
+    g     = in->geometria;
+    nota  = piscina_notare(sp->piscina);
+    vertices  = (f32*)piscina_allocare_ordinatum(sp->piscina,
+        (memoriae_index)statua->verticum * VERTEX_OCTETI, VIII);
+    si (!vertices)
+    {
+        piscina_reficere(sp->piscina, nota);
+        redde FALSUM;
+    }
+    per (k = ZEPHYRUM; k < statua->verticum; k++)
+    {
+        memcpy(vertices + k * V, statua->positiones + k * III, III
+            * magnitudo(f32));
+        memcpy(vertices + k * V + III, statua->coordinatae + k * II, II
+            * magnitudo(f32));
+    }
+    si (!sp->geometriae[g].mutabilis)
+    {
+        g = _geometriam_mutabilem(sp, statua);
+    }
+    bene = g >= ZEPHYRUM && pictrix_copiam_renovare(sp->pictrix,
+        sp->geometriae[g].vertices, vertices, statua->verticum
+        * VERTEX_OCTETI);
+    piscina_reficere(sp->piscina, nota);
+    si (g != in->geometria)
+    {
+        /* nova vacua numquam pingitur */
+        _geometriam_dimittere(sp, bene ? in->geometria : g);
+        in->geometria = bene ? g : in->geometria;
+    }
+    in->sphaeratae = FALSUM;
+    redde bene;
 }
 
 vacuum
