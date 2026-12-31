@@ -71,9 +71,10 @@ hic_manens constans GenitorParametrum PARAMETRA_CATARACTAE[PROPRIA] = {
 #define LACUNAE_ALTA      0.45f     /* fundus lacunae sub labro */
 #define FUNDI_CRASSITUDO  0.9f      /* petra sub alveo sine cavo */
 #define RIPAE_TUMOR       0.9f      /* petra supra solum ripae */
+#define ALVEI_ORA         0.4f      /* limatur ultra marginem aquae */
 #define FINIS_LENIS       3.0f
 #define SUTURA_LATENS     0.6f      /* sub forma priore */
-#define ALTITUDO_NULLA    (-4.0f)
+#define ALTITUDO_NULLA    (-1000.0f)
 
 /* sectio: 'foras' cum cursu spectat, contra descensum laminarum */
 nomen structura {
@@ -169,6 +170,28 @@ _solum (
             + s[CATARACTAE_LATERA + I] * b) * a;
 }
 
+/* labrum inaequale, sed numquam ultra aquam cadentem */
+interior f32
+_labrum (
+    constans Cataracta* q,
+                   s32  k,
+                   f32  l)
+{
+    redde q->labra[k] + 0.3f * ((f32)mathematica_sinus((f64)l * 0.9
+        + q->phasis[I]) - 1.0f);
+}
+
+/* summum petrae ante labrum k (post ultimum: k = gradus), @retro
+ * unitates ab eo: post labrum lacuna */
+interior f32
+_summum_gradus (
+    constans Cataracta* q,
+                   s32  k,
+                   f32  retro)
+{
+    redde q->altae[k] - MERSA - _minor(retro * 0.12f, LACUNAE_ALTA);
+}
+
 /* summum petrae in alveo fluminis; ALTITUDO_NULLA ubi nulla est */
 interior f32
 _alveus (
@@ -178,23 +201,18 @@ _alveus (
 {
     constans CataractaeFlumen* r = q->flumen;
     f32 aqua = _in_via(r, r->aqua, w) - MERSA;
-    /* labrum inaequale, sed numquam ultra aquam cadentem */
-    f32 fluctus = 0.3f * ((f32)mathematica_sinus((f64)l * 0.9
-        + q->phasis[I]) - 1.0f);
     s32 k;
 
     per (k = ZEPHYRUM; k < q->gradus; k++)
     {
-        f32 locus = q->labra[k] + fluctus;
+        f32 retro = _labrum(q, k, l) - w;
 
-        si (w < locus)
+        si (retro > 0.0f)
         {
-            /* post labrum lacuna */
-            redde _minor(aqua, q->altae[k] - MERSA
-                - _minor((locus - w) * 0.12f, LACUNAE_ALTA));
+            redde _minor(aqua, _summum_gradus(q, k, retro));
         }
     }
-    redde r->pergit ? _minor(aqua, q->altae[k] - MERSA)
+    redde r->pergit ? _minor(aqua, _summum_gradus(q, k, 0.0f))
         : ALTITUDO_NULLA;
 }
 
@@ -233,32 +251,49 @@ _superficies_fluminis (
     redde w < r->sutura ? alveus - SUTURA_LATENS : alveus;
 }
 
-/* SchistusLima: in aqua sola */
+/* SchistusLima: in aqua sola. Gradus ut unio formarum: quaeque ante
+ * labrum suum et infra aquam suam. Facies ergo planae fiunt */
 interior b32
 _lima (
        constans vacuum* contextus,
     StereometriaVector  p,
-                   f32* imum,
-                   f32* summum)
+                   f32* extra,
+                   f32* intus)
 {
     constans Cataracta* q = (constans Cataracta*)contextus;
     constans CataractaeFlumen* r = q->flumen;
     f32 l = stereometria_productum(p, q->moles.secundum);
     f32 w = stereometria_productum(p, q->moles.foras);
     f32 a = l - _in_via(r, r->medium, w);
+    f32 e = 1000.0f;
+    s32 k;
 
-    a = (a < 0.0f ? -a : a) - _in_via(r, r->dimidium, w);
-    si (   a > 0.4f || w < r->initium || w < r->sutura
-        || w > r->finis)
+    a = (a < 0.0f ? -a : a) - _in_via(r, r->dimidium, w)
+        - ALVEI_ORA;
+    si (a > 1.0f || w < r->sutura)
     {
         redde FALSUM;
     }
-    *summum = _alveus(q, l, w);
-    si (*summum <= ALTITUDO_NULLA)
+    per (k = ZEPHYRUM; k < q->gradus; k++)
     {
-        redde FALSUM;
+        f32 ante = w - _labrum(q, k, l);
+
+        e = _minor(e, _maior(ante, p.y - _summum_gradus(q, k,
+            _maior(0.0f, -ante))));
     }
-    *imum = *summum - FUNDI_CRASSITUDO;
+    si (r->pergit)
+    {
+        e = _minor(e, p.y - _summum_gradus(q, k, 0.0f));
+    }
+    e = _maior(e, p.y - (_in_via(r, r->aqua, w) - MERSA));
+    /* extra fines suos forma nusquam procedit */
+    e = _maior(e, w - r->finis);
+    si (!(r->sutura > r->initium))
+    {
+        e = _maior(e, r->initium - w);
+    }
+    *extra  = _minor(e, -a);
+    *intus  = _maior(e + FUNDI_CRASSITUDO, a);
     redde VERUM;
 }
 
@@ -331,11 +366,15 @@ _extra (
     (vacuum)fasciculus;
     extra = (p.y - (q->flumen ? _superficies_fluminis(q, l, w)
         : _superficies(q, l, w, p.y))) * 1.4f;
-    extra = _maior(extra, (l < 0.0f ? -l : l) - q->moles.longa);
     si (q->flumen)
     {
+        f32 a = l - _in_via(q->flumen, q->flumen->medium, w);
+
         extra = _maior(extra, w - q->moles.fines[I]);
+        extra = _maior(extra, (a < 0.0f ? -a : a) - CATARACTAE_RIPA
+            - _in_via(q->flumen, q->flumen->dimidium, w));
     }
+    extra = _maior(extra, (l < 0.0f ? -l : l) - q->moles.longa);
     redde _maior(extra, q->moles.fines[ZEPHYRUM] - w);
 }
 
@@ -362,24 +401,24 @@ _flumen_sequi (
         q->altae[k]  = r->altae[k];
     }
     q->altae[k] = r->altae[k];
-    per (k = ZEPHYRUM; k < r->puncta; k++)
-    {
-        f32 a = r->medium[k] < 0.0f ? -r->medium[k] : r->medium[k];
-
-        latissima = _maior(latissima, a + r->dimidium[k]);
-    }
-    q->moles.longa = _minor(latissima + CATARACTAE_RIPA,
-        (f32)CATARACTAE_SEMILATA);
     per (k = ZEPHYRUM; k < r->sectiones * CATARACTAE_LATERA; k++)
     {
-        s32 j = k % CATARACTAE_LATERA - CATARACTAE_SEMILATA;
+        f32 w = r->initium + (f32)(k / CATARACTAE_LATERA);
+        f32 l = (f32)(k % CATARACTAE_LATERA - CATARACTAE_SEMILATA);
+        f32 medium    = _in_via(r, r->medium, w);
+        f32 dimidium  = _in_via(r, r->dimidium, w);
 
-        si (   (f32)j >= -latissima - 4.0f
-            && (f32)j <= latissima + 4.0f)
+        latissima = _maior(latissima, (medium < 0.0f ? -medium
+            : medium) + dimidium);
+        l = l < medium ? medium - l : l - medium;
+        si (l < dimidium + CATARACTAE_RIPA - 1.0f)
         {
             altissima = _maior(altissima, r->solum[k]);
         }
     }
+    q->moles.longa = _minor(latissima + CATARACTAE_RIPA,
+        (f32)CATARACTAE_SEMILATA);
+    q->moles.fundus           = r->fundus;
     q->moles.alta             = altissima + RIPAE_TUMOR;
     q->moles.fines[ZEPHYRUM]  = r->initium;
     q->moles.fines[I]         = r->finis;

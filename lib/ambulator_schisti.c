@@ -303,12 +303,39 @@ _partem_ponere (
                 c->z + c->cursus_z * w + c->cursus_x * l) - q->pes;
         }
     }
+    r->fundus = 1.0e9f;
+    per (i = -II; i < r->sectiones + II; i++)
+    {
+        per (j = -CATARACTAE_SEMILATA; j <= CATARACTAE_SEMILATA; j++)
+        {
+            f32 w = initium + (f32)i;
+            f32 h = terrenum_altitudo(regio, c->x + c->cursus_x * w
+                - c->cursus_z * (f32)j, c->z + c->cursus_z * w
+                + c->cursus_x * (f32)j) - q->pes - SEPULTUM;
+
+            r->fundus = h < r->fundus ? h : r->fundus;
+        }
+    }
+    r->fundus     = r->fundus > 0.0f ? r->fundus : 0.0f;
     r->solum      = solum;
     q->flumen     = r;
     q->semilonga  = (finis - initium) * 0.5f;
     q->longitudo  = finis - initium;
     q->x = c->x + c->cursus_x * (initium + finis) * 0.5f;
     q->z = c->z + c->cursus_z * (initium + finis) * 0.5f;
+    /* vestigium: medium fluminis ab axe paulum recedit */
+    per (k = ZEPHYRUM; k < r->puncta; k++)
+    {
+        f32 a = r->medium[k] < 0.0f ? -r->medium[k] : r->medium[k];
+
+        a += r->dimidium[k] + CATARACTAE_RIPA;
+        si (   r->via[k] >= initium - 8.0f && r->via[k] <= finis + 8.0f
+            && a > q->dextra)
+        {
+            q->dextra    = a;
+            q->sinistra  = -a;
+        }
+    }
     q->solum      = q->pes + solum[(r->sectiones / II)
         * CATARACTAE_LATERA + CATARACTAE_SEMILATA];
     redde VERUM;

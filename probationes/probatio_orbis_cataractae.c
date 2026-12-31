@@ -37,18 +37,18 @@ _punctum (
         (f32)q->puncta[k].z / (f32)ORBIS_FLUMINIS_UNITAS, w, l);
 }
 
-/* aqua in via w; *casus: hic cadit aut mox cecidit */
+/* aqua in via w; *cadit: hic cadit aut mox cecidit */
 interior f32
 _aqua (
     constans OrbisCataracta* q,
                         f32  w,
                         f32* medium,
                         f32* dimidium,
-                        b32* casus)
+                        b32* cadit)
 {
     s32 k;
 
-    *casus = FALSUM;
+    *cadit = FALSUM;
     per (k = I; k < q->numerus - I; k++)
     {
         f32 a;
@@ -73,7 +73,7 @@ _aqua (
         *medium    = l + (m - l) * t;
         *dimidium  = (f32)q->puncta[k - I].latitudo / (f32)FIXUS_UNUM
             * 0.5f;
-        *casus     = q->puncta[k - I].lapsus > ZEPHYRUM;
+        *cadit     = q->puncta[k - I].lapsus > ZEPHYRUM;
         redde _libra_puncti(q, k - I) + (_libra_puncti(q, k)
             - _libra_puncti(q, k - I)) * t;
     }
@@ -109,18 +109,27 @@ _partem_conferre (
         f32 medium;
         f32 dimidium;
         f32 aqua;
-        b32 casus;
+        b32 cadit;
 
         imum = y < imum ? y : imum;
         orbis_cataractae_axes(q, x, z, &w, &l);
-        extra += l < p->sinistra - 1.5f || l > p->dextra + 1.5f
+        /* tabula cuius medium intra est paulum exstare potest */
+        extra += l < p->sinistra - 4.0f || l > p->dextra + 4.0f
             ? I : ZEPHYRUM;
-        aqua = _aqua(q, w, &medium, &dimidium, &casus);
+        aqua = _aqua(q, w, &medium, &dimidium, &cadit);
         l    = l < medium ? medium - l : l - medium;
-        si (l < dimidium - 0.5f && !casus && y > aqua - 0.02f)
+        si (   l < dimidium - 0.5f && !cadit && y > aqua - 0.02f
+            && w > p->flumen->sutura)
         {
             exstantes++;
             altissime = y - aqua > altissime ? y - aqua : altissime;
+        }
+        si (   l < dimidium - 0.5f && !cadit && y > aqua - 0.02f
+            && w > p->flumen->sutura && exstantes < VI)
+        {
+            imprimere("   exstat: w %.2f l %.2f y %.2f aqua %.2f\n",
+                (f64)w, (f64)l, (f64)(y - p->pes),
+                (f64)(aqua - p->pes));
         }
         ripae += l > dimidium && y > terrenum_altitudo(regio, x, z)
             + 0.2f ? I : ZEPHYRUM;
@@ -136,7 +145,7 @@ _partem_conferre (
     CREDO_AEQUALIS_I32 (extra, ZEPHYRUM);
     /* petra ripas vestit, et sub solum infimum descendit */
     CREDO_VERUM (ripae > C);
-    CREDO_VERUM (imum <= p->pes + 0.01f);
+    CREDO_VERUM (imum <= p->pes + p->flumen->fundus + 0.01f);
 }
 
 interior vacuum
@@ -179,8 +188,8 @@ _cataractam_scrutari (
     {
         f32 medium;
         f32 dimidium;
-        b32 casus;
-        f32 aqua = _aqua(q, w, &medium, &dimidium, &casus);
+        b32 cadit;
+        f32 aqua = _aqua(q, w, &medium, &dimidium, &cadit);
         f32 x = q->x + q->cursus_x * w - q->cursus_z * medium;
         f32 z = q->z + q->cursus_z * w + q->cursus_x * medium;
 

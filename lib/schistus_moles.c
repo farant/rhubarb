@@ -394,7 +394,7 @@ _craticulam_creare (
         f32 alta;
         f32 longa;
 
-        m->petra.imum    = -INFRA_CELLAE * gradus;
+        m->petra.imum    = m->fundus - INFRA_CELLAE * gradus;
         foras[ZEPHYRUM]  = m->fines[ZEPHYRUM] - margo;
         foras[I]         = m->fines[I] + margo;
         per (k = ZEPHYRUM; k < VIII; k++)
@@ -501,15 +501,14 @@ _limare (
                     * solidum->lata + i];
                 StereometriaVector p = _in_mundum(m, solidum_locus(
                     solidum, i, j, k));
-                f32 imum;
-                f32 summum;
+                f32 extra;
+                f32 intus;
 
-                si (   p.y < 0.0f
-                    || !m->lima(m->contextus, p, &imum, &summum))
+                si (!m->lima(m->contextus, p, &extra, &intus))
                 {
                     perge;
                 }
-                *v = _maior(_minor(*v, p.y - imum), p.y - summum);
+                *v = _maior(_minor(*v, intus), extra);
             }
         }
     }
@@ -562,7 +561,8 @@ schistus_molem_sculpere (
     }
     /* tabulae quae nihil tenet cadunt */
     (vacuum)solidum_purgare_ad_planum(solidum, stereometria_vector(
-        m->petra.campus.sinus, m->petra.campus.cosinus, 0.0f), 0.0f);
+        m->petra.campus.sinus, m->petra.campus.cosinus, 0.0f),
+        m->fundus);
     redde solidum_reticulum_acutum(solidum, labor, 1.0f, anguli,
             triangula) && *triangula > ZEPHYRUM;
 }

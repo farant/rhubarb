@@ -43,14 +43,14 @@ nomen i32 (*SchistusSectio)(
                  s32  iunctura,
     PolyhedrumPlanum* plana);
 
-/* LIMA: inter quas altitudines (y mundi) summum petrae in hac columna
- * esse debeat: infra @imum omnia solida sunt, supra @summum nihil.
- * Redde: FALSUM si hic nihil limatur */
+/* LIMA: aqua petram finxit. @extra: quantum @punctum mundi extra formam
+ * limatam sit (illic nihil manet); @intus: negativum ubi petra sine cavo
+ * esse debet. Redde: FALSUM si hic nihil limatur */
 nomen b32 (*SchistusLima)(
        constans vacuum* contextus,
     StereometriaVector  punctum,
-                   f32* imum,
-                   f32* summum);
+                   f32* extra,
+                   f32* intus);
 
 nomen structura {
     /* a vocante ponuntur */
@@ -72,6 +72,7 @@ nomen structura {
         SchistusCorpus  extra;
         SchistusSectio  sectio;      /* aut NIHIL: tabulae integrae */
         SchistusLima    lima;        /* aut NIHIL */
+                   f32  fundus;      /* y ubi petra incipit */
        constans vacuum* contextus;
     /* a bibliotheca ponuntur */
                    s32  primus;      /* fasciculi */

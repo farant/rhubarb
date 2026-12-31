@@ -45,6 +45,7 @@ nomen structura {
     f32 cursus_z;
     f32 initium;        /* petra ab hoc w ad illud */
     f32 finis;
+    f32 fundus;         /* y infima: sub solo huius partis */
     f32 sutura;         /* > initium: ante hoc w forma prior stat, haec
                          * sub ea latet. Formae eiusdem fluminis eadem
                          * origine et semine fiunt: tabulae congruunt */
