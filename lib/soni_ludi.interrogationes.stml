@@ -1,0 +1,16 @@
+<interrogationes unitas="soni_ludi">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I add a sound effect to a game?
+    <responsum symbolum="SonusLudi soni_ludi_sonare" via="probationes/probatio_soni_ludi.c">Add
+      one line to the game's SonusLudi table: name, volume, and the
+      numbers of sonitus.h that shape it. Play it by its row number.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I play a song from the song book in a game?
+    <responsum symbolum="soni_ludi_carmen">Call soni_ludi_carmen with its title
+      from carmina.stml. Asking again for the song that is playing does
+      nothing, so it may be called on every menu change.</responsum>
+  </interrogatio>
+</interrogationes>

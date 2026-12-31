@@ -513,6 +513,22 @@
     <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
     <exitus via="bin/scansio_iudicare" provenientia="relatio"/>
   </actio>
+
+  <!-- tiro: ludus exemplaris, ex quo ludi novi transcribuntur
+       (tools/ludum_novum.sh) -->
+  <actio titulus="tiro" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/tiro_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/tiro"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/tiro/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/tiro_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/tiro" provenientia="relatio"/>
+  </actio>
   <!-- mercator_loquens: mercator Iaponice loquitur, verba inventa
        glossam habent (loquela, dictum) -->
   <actio titulus="mercator_loquens" genus="institutio">

@@ -58,13 +58,17 @@
              descriptio="tabula communis: valores declarati, strata, editiones, acta"
              moduli="constitutio constitutio_valor constitutio_acta
                      constitutio_lectio constitutio_additamenta constitutio_canon constitutio_mores
-                     constitutio_rogatio constitutio_tabella ludus_servatus"/>
+                     constitutio_rogatio constitutio_tabella ludus_servatus
+                     optiones_ludi"/>
     <familia titulus="pictrix"
              moduli="pictrix pictrix_notae pictrix_ordo pictrix_ordo_umbratores
                      umbratores_conditi imagines_schirmi
                      imagines_schirmi_umbratores"/>
     <familia titulus="scaena ludi"
              moduli="proscaenium ligamina"/>
+    <familia titulus="initia ludi"
+             descriptio="quod omnis ludus iterat: optiones fenestrae, indices, mores lusoris, loculi; ludus ansam suam tenet"
+             moduli="cursus_ludi index_ludi loculi_ludi mores_ludi"/>
     <familia titulus="lamina" moduli="lamina lamina_umbratores"
              descriptio="rectangulum picturae quod in schirmo manet"/>
     <familia titulus="textus"
@@ -232,6 +236,8 @@
     <familia titulus="campanae" moduli="campana_horae campana_statua campanae_infixum" utitur="mercator_pictura"
              descriptio="campana oppidi: quando pulset, qualis videatur, liber campanarum infixus"/>
     <familia titulus="sonus_loci" moduli="sonus_loci sonus_ambiens sonus_brevis sonus_ignis sonus_musicus sonus_perpetuus"/>
+    <familia titulus="soni_ludi" moduli="soni_ludi" utitur="sonus_loci"
+             descriptio="tabula sonituum brevium et carmen unum, cum lucris quae per ludum mutantur"/>
     <familia titulus="sonus_terrae" moduli="sonus_terrae"
              utitur="sonus_loci terrenum"/>
     <familia titulus="grex" moduli="grex grex_constitutio"/>
@@ -342,6 +348,10 @@
              descriptio="ubi mercatores vagi tentoria ponant, ex semine"/>
     <familia titulus="stelae" moduli="stelae"
              descriptio="ubi in mundo lapides scripti stent, ex semine"/>
+    <familia titulus="tiro"
+             descriptio="ludus exemplaris: parvus sed integer, ex quo tools/ludum_novum.sh ludos novos transcribit"
+             moduli="tiro_ludus tiro_scaena tiro_servata"
+             plagulae="tools/tiro.c"/>
     <familia titulus="saltator"
              descriptio="ludus alter: saltus in plano, oculus lateralis; ambulatorem et compagem applicationum nescit"
              moduli="saltator_constitutio saltator_editio saltator_servata
