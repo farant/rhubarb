@@ -19,6 +19,7 @@ nomen structura {
     TerrenumRegio regio;
     OppidumMunia* munia;
              i32  dimissae;
+             i32 parandae;
 } Mundus;
 
 interior vacuum
@@ -30,6 +31,22 @@ _dimissa (
     {
         ((Mundus*)ctx)->dimissae++;
     }
+}
+
+/* paratio ficta: post tot vocatus omnia parata sunt */
+interior b32
+_lente_parare (
+                            vacuum* ctx,
+    constans AmbulatorOppidumPartes* partes)
+{
+    Mundus* m = (Mundus*)ctx;
+
+    si (partes && partes->numerus > ZEPHYRUM && m->parandae > ZEPHYRUM)
+    {
+        m->parandae--;
+        redde FALSUM;
+    }
+    redde partes != NIHIL;
 }
 
 interior b32
@@ -161,6 +178,37 @@ _sectio_accessus (
     CREDO_VERUM(ambulator_oppidum_curare(a, o, a->x, a->z));
     CREDO_AEQUALIS_I32(a->accessus, II);
     CREDO_VERUM(a->materia->opus.color.pixela == pixela);
+
+    CREDO_GRADUS("longe partes paulatim parantur: interim longinquum");
+    CREDO_VERUM(ambulator_oppidum_curare(a, o, procul, a->z));
+    ambulator_oppidum_purgare(a);
+    a->paratio   = _lente_parare;
+    m->parandae  = III;
+    per (k = ZEPHYRUM; !a->partes && !a->defecit; k++)
+    {
+        (vacuum)ambulator_oppidum_curare(a, o, medium, a->z);
+        si (a->tessera)
+        {
+            (vacuum)opifices_exspectare(o, a->tessera, ZEPHYRUM);
+        }
+    }
+    dum (m->parandae > ZEPHYRUM)
+    {
+        CREDO_FALSUM(ambulator_oppidum_adest(a));
+        CREDO_AEQUALIS_I32(ambulator_oppidum_opera(a, l, g,
+            AMBULATOR_OPPIDUM_PARTES), I);
+        CREDO_FALSUM(ambulator_oppidum_curare(a, o, medium, a->z));
+    }
+    CREDO_VERUM(ambulator_oppidum_curare(a, o, medium, a->z));
+    CREDO_VERUM(ambulator_oppidum_adest(a));
+
+    CREDO_GRADUS("qui prope venit paratione non exspectata intrat");
+    CREDO_VERUM(ambulator_oppidum_curare(a, o, procul, a->z));
+    ambulator_oppidum_purgare(a);
+    CREDO_FALSUM(ambulator_oppidum_adest(a));
+    m->parandae = M;
+    CREDO_VERUM(ambulator_oppidum_curare(a, o, a->x, a->z));
+    CREDO_VERUM(ambulator_oppidum_adest(a));
     ambulator_oppidum_finire(a, o);
     opifices_destruere(o);
 }

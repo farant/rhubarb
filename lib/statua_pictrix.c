@@ -195,6 +195,9 @@ StatuaPictrixQualitas  qualitas;
                   i32  fidarum;
       constans Statua* observatae[STATUA_PICTRIX_OBSERVATAE_MAXIMAE];
                   i32  observatarum;
+    /* texturae ante statuas suas traditae (-_texturam_praesumere) */
+                  s32  praesumptae[STATUA_PICTRIX_PRAESUMPTAE_MAXIMAE];
+                  i32  praesumptarum;
            Inscriptio  inscriptiones[STATUA_PICTRIX_STATUAE_MAXIMAE];
                  /* inscriptiones per statuam: caput catenae cuiusque
                   * situlae et proxima in catena (index + I; ZEPHYRUM:
@@ -1827,6 +1830,30 @@ _solidos_parare (
 }
 
 /* texturae statuae inscriptae; quae defit SINE_INDICE est */
+/* tabula (relevum, asperitas) leniter legitur: gradus minores accipit;
+ * textura coloris pixelum proximum, nisi materiae proiectae est
+ * (leniter et ea legitur) */
+interior b32
+_textura_lenis (
+    constans Statua* statua,
+                i32  index)
+{
+    i32 m;
+
+    per (m = ZEPHYRUM; m < statua->materiarum; m++)
+    {
+        si (   statua->materiae[m].tabula_normalium == index + I
+            || statua->materiae[m].tabula_physica   == index + I
+            || (   (statua->materiae[m].proiecta > 0.0f
+                    || statua->materiae[m].procul_lenis)
+                && statua->materiae[m].textura == (s32)index))
+        {
+            redde VERUM;
+        }
+    }
+    redde FALSUM;
+}
+
 interior b32
 _texturas_tenere (
       StatuaPictrix* sp,
@@ -1838,25 +1865,8 @@ _texturas_tenere (
 
     per (k = ZEPHYRUM; bene && k < statua->texturarum; k++)
     {
-        /* tabula (relevum, asperitas) leniter legitur: gradus
-         * minores accipit; textura coloris pixelum proximum, nisi
-         * materiae proiectae est (leniter et ea legitur) */
-        b32 tabula = FALSUM;
-        i32 m;
-
-        per (m = ZEPHYRUM; m < statua->materiarum; m++)
-        {
-            si (   statua->materiae[m].tabula_normalium == k + I
-                || statua->materiae[m].tabula_physica   == k + I
-                || (   (statua->materiae[m].proiecta > 0.0f
-                        || statua->materiae[m].procul_lenis)
-                    && statua->materiae[m].textura == (s32)k))
-            {
-                tabula = VERUM;
-            }
-        }
         in->texturae[k] = _texturam_tenere(sp, &statua->texturae[k],
-            tabula, (s32)(in - sp->inscriptiones));
+            _textura_lenis(statua, k), (s32)(in - sp->inscriptiones));
         bene = in->texturae[k] >= ZEPHYRUM;
     }
     redde bene;
@@ -2005,6 +2015,73 @@ statua_pictrix_parare (
         redde FALSUM;
     }
     redde VERUM;
+}
+
+b32
+statua_pictrix_texturam_praesumere (
+     StatuaPictrix* sp,
+    constans Statua* statua)
+{
+    i32 k;
+
+    si (!sp || !sp->pictrix || !statua)
+    {
+        redde FALSUM;
+    }
+    per (k = ZEPHYRUM; k < statua->texturarum; k++)
+    {
+        constans Imago* imago = &statua->texturae[k];
+                   b32  adest = !imago->pixela;
+                   i32  j;
+                   s32  index;
+
+        per (j = ZEPHYRUM; !adest && j < sp->texturarum_summa; j++)
+        {
+            adest = sp->texturae[j].tenentes > ZEPHYRUM
+                && sp->texturae[j].fons == imago->pixela
+                && sp->texturae[j].clavis.mensura_a == imago->latitudo
+                && sp->texturae[j].clavis.mensura_b == imago->altitudo;
+        }
+        si (adest)
+        {
+            perge;
+        }
+        si (sp->praesumptarum >= STATUA_PICTRIX_PRAESUMPTAE_MAXIMAE)
+        {
+            redde FALSUM;
+        }
+        index = _texturam_tenere(sp, imago, _textura_lenis(statua, k),
+            SINE_INDICE);
+        si (index < ZEPHYRUM)
+        {
+            redde FALSUM;
+        }
+        sp->praesumptae[sp->praesumptarum++] = index;
+        redde VERUM;
+    }
+    redde FALSUM;
+}
+
+vacuum
+statua_pictrix_praesumptas_dimittere (
+    StatuaPictrix* sp)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; sp && k < sp->praesumptarum; k++)
+    {
+        s32 t = sp->praesumptae[k];
+
+        si (sp->texturae[t].fontis_locus == SINE_INDICE)
+        {
+            sp->texturae[t].fons = NIHIL;    /* pixela mori possunt */
+        }
+        _texturam_dimittere(sp, t);
+    }
+    si (sp)
+    {
+        sp->praesumptarum = ZEPHYRUM;
+    }
 }
 
 /* geometria propria statuae cuius loca mutantur: vertices ordine suo,
@@ -2159,6 +2236,7 @@ statua_pictrix_omnes_dimittere (
 {
     s32 k;
 
+    statua_pictrix_praesumptas_dimittere(sp);
     per (k = ZEPHYRUM; sp && sp->pictrix
         && k < STATUA_PICTRIX_STATUAE_MAXIMAE; k++)
     {

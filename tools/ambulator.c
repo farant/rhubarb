@@ -3734,6 +3734,33 @@ _oppidi_statua_dimissa (
     _tessera_dimissa(ctx, statua);
 }
 
+/* partes oppidi longe adhuc visi machinae tradere: textura aut statua
+ * una per quadrum (omnes simul 88 MB sunt et quadrum tardant) */
+interior b32
+_oppidi_partes_parare (
+                            vacuum* ctx,
+    constans AmbulatorOppidumPartes* partes)
+{
+    StatuaPictrix* sp = ((Cursus*)ctx)->pro.sp;
+              i32  k;
+
+    per (k = ZEPHYRUM; sp && k < partes->numerus; k++)
+    {
+        constans Statua* s = partes->picturae[k].statua;
+
+        si (!s || statua_pictrix_parata(sp, s))
+        {
+            perge;
+        }
+        si (statua_pictrix_texturam_praesumere(sp, s)
+            || statua_pictrix_parare(sp, s))
+        {
+            redde FALSUM;
+        }
+    }
+    redde VERUM;
+}
+
 interior vacuum
 _oppidum_parare (
               Cursus* cursus,
@@ -3757,6 +3784,7 @@ _oppidum_parare (
     {
         redde;
     }
+    cursus->oppidi_onus.paratio = _oppidi_partes_parare;
     _conclavia_parare(cursus, optiones, munia,
         cursus->oppidi_onus.materia);
     si (cursus->fumaria_accensa
@@ -6201,6 +6229,7 @@ _oppidum_purgare (
         && numeri.relicta            == ZEPHYRUM)
     {
         ambulator_oppidum_purgare(&cursus->oppidi_onus);
+        statua_pictrix_praesumptas_dimittere(cursus->pro.sp);
         imprimere("ambulator: oppidum: partes redditae\n");
     }
 }

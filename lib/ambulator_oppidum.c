@@ -328,6 +328,19 @@ _metere (
     redde VERUM;
 }
 
+/* partes acceptas ostendere: prope statim, longe cum paratae sunt */
+interior vacuum
+_aperire (
+    AmbulatorOppidum* a,
+                 f32  distantia)
+{
+    si (a->partes && !a->apertum && !a->relictum)
+    {
+        a->apertum = distantia < AMBULATOR_OPPIDUM_PARATUM
+            || !a->paratio || a->paratio(a->contextus, a->partes);
+    }
+}
+
 b32
 ambulator_oppidum_curare (
     AmbulatorOppidum* a,
@@ -368,6 +381,7 @@ ambulator_oppidum_curare (
         {
             _statim_facere(a);
         }
+        _aperire(a, d);
         redde ambulator_oppidum_adest(a) != aderat;
     }
     si (d < AMBULATOR_OPPIDUM_INCIPIT && !a->partes && !a->defecit
@@ -396,6 +410,7 @@ ambulator_oppidum_curare (
             frange;
         }
     }
+    _aperire(a, d);
     redde ambulator_oppidum_adest(a) != aderat;
 }
 
@@ -428,6 +443,7 @@ ambulator_oppidum_purgare (
     piscina_destruere(a->piscina);
     a->piscina   = NIHIL;
     a->partes    = NIHIL;
+    a->apertum   = FALSUM;
     a->relictum  = FALSUM;
 }
 
@@ -435,7 +451,7 @@ b32
 ambulator_oppidum_adest (
     constans AmbulatorOppidum* a)
 {
-    redde a && a->partes && !a->relictum;
+    redde a && a->partes && a->apertum && !a->relictum;
 }
 
 AmbulatorPuteus*

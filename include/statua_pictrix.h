@@ -209,6 +209,25 @@ statua_pictrix_parare (
       StatuaPictrix* sp,
     constans Statua* statua);
 
+/* UNAM texturam statuae, quae in machina nondum est, ante statuam
+ * tradere et tenere: qui multas texturas simul accipit quadrum tardat.
+ * Quoque quadro semel vocetur; deinde statua_pictrix_parare solam
+ * geometriam fert. Redde: VERUM si aliquid traditum est; FALSUM si nihil
+ * restat (aut machina negat: tum parare ipsum iudicat).
+ *
+ * Pixela vivant donec praesumptae dimittuntur */
+#define STATUA_PICTRIX_PRAESUMPTAE_MAXIMAE LXIV
+
+b32
+statua_pictrix_texturam_praesumere (
+     StatuaPictrix* sp,
+    constans Statua* statua);
+
+/* praesumptas omnes relinquere: manent quas statuae paratae tenent */
+vacuum
+statua_pictrix_praesumptas_dimittere (
+    StatuaPictrix* sp);
+
 /* Loca verticum mutata (pannus.h) in machinam ferre: positiones et
  * coordinatae statuae iterum leguntur; numerus verticum et indices
  * iidem maneant. Semel per quadrum, ante pictionem. Statua non parata

@@ -9,6 +9,7 @@
  *
  *   ultra ABEST       oppidum longinquum solum (sine texturis)
  *   intra INCIPIT     opus mittitur; longinquum adhuc pingitur
+ *                     dum paratio partes machinae tradit
  *   intra PARATUM     partes adesse DEBENT: si nondum, exspectatur
  *                     (tesserae gressus prope struuntur)
  *
@@ -53,6 +54,12 @@ nomen structura {
     AmbulatorPuteus puteus;
 } AmbulatorOppidumPartes;
 
+/* partes acceptas paulatim machinae tradere, semel per quadrum: VERUM
+ * cum omnes paratae sunt. Donec FALSUM reddit longinquum pingitur */
+nomen b32 (*AmbulatorOppidumParatio) (
+                            vacuum* contextus,
+    constans AmbulatorOppidumPartes* partes);
+
 nomen structura {
         constans OppidumLocus* locus;
         constans OppidumMunia* munia;    /* aut NIHIL */
@@ -68,10 +75,13 @@ nomen structura {
              OpificisTessera  tessera;
                      Piscina* piscina;
       AmbulatorOppidumPartes* partes;    /* NIHIL: longinquum valet */
+                         b32  apertum;   /* partes ostenduntur */
                          b32  relictum;  /* partes manent donec opera
                                           * terrae quieta sint */
                          b32  defecit;   /* longinquum in perpetuum */
     AmbulatorOppidumDimissio  dimissio;
+     AmbulatorOppidumParatio  paratio;   /* post initiare ponatur;
+                                          * NIHIL: statim apertum */
                       vacuum* contextus;
                          i32  accessus;  /* quoties partes acceptae */
                          i32  discessus;
