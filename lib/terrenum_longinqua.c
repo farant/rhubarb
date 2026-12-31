@@ -2,6 +2,7 @@
 #include "terrenum_longinqua.h"
 #include "terrenum_statua.h"
 #include "statua_copia.h"
+#include "statua_textus.h"
 #include "stereometria.h"
 #include <math.h>
 #include <string.h>
@@ -271,6 +272,7 @@ _opus (
         redde NIHIL;
     }
     statua_positura(q->statua, -I, 0.0f, q->matrices);
+    (vacuum)statua_texere(q->statua, piscina);
     redde q;
 }
 

@@ -1,0 +1,19 @@
+<interrogationes unitas="orbis_insula">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make an island with a volcano and tuff ravines?
+    <responsum symbolum="orbis_insulam_creare OrbisInsula OrbisCampus" via="include/orbis_insula.h">Set
+      formula.insulae_latus (512 is the size it was drawn for, 256 the
+      smallest), call orbis_insulam_creare, then point mundus.campus at
+      insula->campus. Every later orbis call (water, soil, rivers) uses
+      the island's land.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I find out which rock is at a point?
+    <responsum symbolum="orbis_insulae_saxum_in orbis_insulae_schistus_in orbis_insulae_tofus_in" via="include/orbis_insula.h">orbis_insulae_saxum_in
+      gives the rock. The schistus and tofus functions give the signed
+      distance to the contact in world units, positive inside.</responsum>
+  </interrogatio>
+
+</interrogationes>

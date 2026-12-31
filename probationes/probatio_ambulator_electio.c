@@ -313,6 +313,21 @@ _sectio_claves (
     CREDO_VERUM(filum_existit(PRIMA));
     CREDO_VERUM(ambulator_electio_curare(&E, l, C)
         == AMBULATOR_ELECTIO_MANET);
+
+    CREDO_GRADUS("G in indice hortum lapidum aperit, mundum non");
+    _clavem(l, ' ', FALSUM);
+    CREDO_VERUM(ambulator_electio_aperire(&E, PRIMA, NIHIL));
+    _clavem(l, 'g', VERUM);
+    CREDO_VERUM(ambulator_electio_curare(&E, l, C)
+        == AMBULATOR_ELECTIO_HORTUM_INTRAT);
+    CREDO_VERUM(strcmp(E.via, PRIMA) == ZEPHYRUM);
+
+    CREDO_GRADUS("persona nova hortum nondum habet");
+    _clavem(l, 'g', FALSUM);
+    CREDO_VERUM(ambulator_electio_aperire(&E, PRIMA, NIHIL));
+    (vacuum)_agere(ELECTIO_ACTIO_DEORSUM);
+    CREDO_VERUM(_agere(ELECTIO_ACTIO_HORTUS)
+        == AMBULATOR_ELECTIO_MANET);
 }
 
 interior vacuum

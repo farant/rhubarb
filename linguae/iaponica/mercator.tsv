@@ -1,0 +1,9 @@
+# lines of the walking merchant, in the order of SermoLinea
+# (include/sermo_mercatoris.h); @ becomes the price in acorns
+[ave|こんにちは{wa}]！ここは{wa}、[melis|アナグマ]の[tentorium|テント]です。	Hello! This is the badger's tent.
+[glans|どんぐり]@[|個|こ]です。[emere|買います|かいます]か。	@ acorns. Will you buy it?
+この[calceus|靴|くつ]で、[celer|速く|はやく][currere|走れます|はしれます]よ。	You can run fast in these shoes.
+[altus|高い|たかい]ですか。[limax|スライム]が、[glans|どんぐり]を[|持|も]っていますよ。	Too expensive? The slimes have acorns.
+[corvus|カラス]の[|下|した]に、[antrum|洞窟|どうくつ]がありますよ。	There is a cave beneath the crows.
+[pluvia|雨|あめ]ですね。[ignis|火|ひ]のそばへ{e}どうぞ。	It's raining. Please, come by the fire.
+[gratias|ありがとう]ございます！	Thank you very much!

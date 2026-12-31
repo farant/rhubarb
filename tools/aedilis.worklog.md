@@ -1096,3 +1096,21 @@ run unmodified on Ubuntu 24.04 (clang 18) and `bin/fabrica iudicare`
 judges `bin/fabrica` fresh. Not tried yet: `fabrica sanare`, any gate
 through `fabrica probare`, and the other house tools. Generated scripts
 call `clang` by name, so Ubuntu needs clang; the port sweeps use gcc.
+
+## 2026-12-30: a tie recompiles
+
+Generated `struere.sh` scripts asked "is the source newer than the object?".
+On the Mac they run under bash 3.2, whose `-nt` compares whole seconds: a
+source or header changed in the same second as the compile looked "not
+newer", the old object stayed, and a program could mix two struct layouts
+(seen after a quick commit switch; earlier hits in issues 00449 and 00517).
+
+Now the question is turned round: keep the object only if it is newer than
+its source and than the newest header. The hand-written scripts have done
+so for months (`nt-aequalitas` lint); the generated one was the exception.
+Vendor files the same. Price: a file compiled within the second of its last
+edit is compiled once more on the next run.
+
+Gate: `aedilis_porta.sh`, "caput recentissimum", two new cases (source tie
+with an empty header list, header tie). Not covered: tools that restore an
+OLDER time on purpose (`cp -p`), which no time comparison can see.

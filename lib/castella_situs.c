@@ -2,6 +2,7 @@
 
 #include "castella_situs.h"
 #include "statua_copia.h"
+#include "statua_textus.h"
 #include "castella_herbae.h"
 #include "muri_statua.h"
 #include "castella_terra.h"
@@ -293,7 +294,9 @@ castella_situs_quaerere (
     p =
         praecepta ? *praecepta : castella_situs_praecepta_ordinaria();
     semen = _cellae_semen(regio, cella_x, cella_z);
-    si (!(_unitas(semen, I, 9001) < p.pars))
+    si (   !(_unitas(semen, I, 9001) < p.pars)
+        || !terrenum_sedes_licet(regio, TERRENUM_SEDES_CASTELLUM,
+               cella_x, cella_z))
     {
         redde FALSUM;
     }
@@ -352,6 +355,10 @@ castella_situs_quaerere (
                     + (f32)b * LOCI_PASSUS;
                 f32 terra[PUNCTA];
 
+                si (!terrenum_sedes_vacat(regio, c_x, c_z, radius))
+                {
+                    perge;
+                }
                 per (k = ZEPHYRUM; k < PUNCTA; k++)
                 {
                     terra[k] = _cratis_altitudo(&cratis, c_x + p_x[k],
@@ -671,6 +678,7 @@ castella_situs_statuas_struere (
             redde NIHIL;
         }
         statua_positura(s->picturae[i], -I, 0.0f, s->matrices[i]);
+        (vacuum)statua_texere(s->picturae[i], piscina);
     }
     piscina_destruere(labor);
     redde s;
