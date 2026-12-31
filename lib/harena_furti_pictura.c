@@ -25,7 +25,6 @@
 #define MURUS_ALTUS     0.75f
 #define MENSA_ALTA      1.12f
 #define CORVI           VI
-#define RADII           XIII      /* puncta orae visus */
 #define SALTUS_GRADUS   XX        /* res reddita in locum suum salit */
 #define ONUS_ALTUM      1.25f
 #define FLAVUS          RGB(CCLV, CCXX, CXX)
@@ -60,10 +59,11 @@ structura HarenaFurtiPictura {
              HarenaForma  charta;
              HarenaForma  ostium;
              HarenaForma  armarium;
-             HarenaForma  punctum;        /* orae visus */
-             HarenaForma  punctum_irae;
              HarenaForma  orbis;          /* sub re petenda */
              HarenaForma  res[FURTI_RERUM_GENERA];
+             HarenaForma  machinae[FURTI_MACHINARUM_GENERA];
+             HarenaForma  rotae[FURTI_MACHINARUM_GENERA];   /* moventur */
+             VirgaeManus  cantus;
          AsseclaePictura  asseclae;
                   Statua* corvi[CORVI];
       StereometriaMatrix* corvi_matrices[CORVI];
@@ -345,19 +345,6 @@ _supellectilem_struere (
     {
         redde FALSUM;
     }
-    per (k = ZEPHYRUM; k < II; k++)
-    {
-        s = statua_structor_creare(p->piscina);
-        a = statua_structor_materia(s, 255.0f, k ? 92.0f : 236.0f, k
-            ? 70.0f : 170.0f, FALSUM);
-        statua_structor_capsa(s, a, _v(0.0f, 0.03f, 0.0f), _v(0.18f,
-            0.02f, 0.18f));
-        si (!harena_formam_finire(p->piscina, s, k ? &p->punctum_irae
-            : &p->punctum, a))
-        {
-            redde FALSUM;
-        }
-    }
     s = statua_structor_creare(p->piscina);
     a = statua_structor_materia(s, 255.0f, 220.0f, 120.0f, FALSUM);
     _anulum(s, a, 0.62f, 0.7f, 0.05f);
@@ -526,6 +513,130 @@ _rem_struere (
     redde harena_formam_finire(p->piscina, s, &p->res[genus], lux);
 }
 
+/* corpora solida cellae unius; quod movetur separatim, axe in y */
+interior b32
+_machinas_struere (
+    HarenaFurtiPictura* p)
+{
+    StatuaStructor* s = statua_structor_creare(p->piscina);
+               s32  a;
+               s32  b;
+               s32  c;
+               i32  k;
+
+    /* aspersorium: columna aenea cum rota rubra; caput volvitur */
+    a = statua_structor_materia(s, 92.0f, 132.0f, 118.0f, FALSUM);
+    b = statua_structor_materia(s, 214.0f, 74.0f, 62.0f, FALSUM);
+    statua_structor_tubus(s, a, _v(0.0f, 0.0f, 0.0f), 0.36f, _v(0.0f,
+        0.12f, 0.0f), 0.3f, X, 0.0f, 1.0f, VERUM);
+    statua_structor_tubus(s, a, _v(0.0f, 0.12f, 0.0f), 0.13f, _v(0.0f,
+        0.86f, 0.0f), 0.11f, VIII, 0.0f, 1.0f, VERUM);
+    statua_structor_tubus(s, a, _v(0.0f, 0.44f, 0.0f), 0.08f, _v(0.0f,
+        0.44f, 0.3f), 0.08f, VI, 0.0f, 1.0f, VERUM);
+    statua_structor_tubus(s, b, _v(0.0f, 0.44f, 0.3f), 0.2f, _v(0.0f,
+        0.44f, 0.36f), 0.2f, VIII, 0.0f, 1.0f, VERUM);
+    si (!harena_formam_finire(p->piscina, s,
+        &p->machinae[FURTI_ASPERSORIUM], -I))
+    {
+        redde FALSUM;
+    }
+    s = statua_structor_creare(p->piscina);
+    a = statua_structor_materia(s, 206.0f, 164.0f, 84.0f, FALSUM);
+    statua_structor_tubus(s, a, _v(0.0f, 0.86f, 0.0f), 0.14f, _v(0.0f,
+        1.0f, 0.0f), 0.1f, VIII, 0.0f, 1.0f, VERUM);
+    statua_structor_tubus(s, a, _v(-0.4f, 1.0f, 0.0f), 0.06f, _v(0.0f,
+        0.92f, 0.0f), 0.07f, VI, 0.0f, 1.0f, VERUM);
+    statua_structor_tubus(s, a, _v(0.4f, 1.0f, 0.0f), 0.06f, _v(0.0f,
+        0.92f, 0.0f), 0.07f, VI, 0.0f, 1.0f, VERUM);
+    si (!harena_formam_finire(p->piscina, s,
+        &p->rotae[FURTI_ASPERSORIUM], -I))
+    {
+        redde FALSUM;
+    }
+    /* cacabus in foculo ferreo */
+    s = statua_structor_creare(p->piscina);
+    a = statua_structor_materia(s, 74.0f, 76.0f, 90.0f, FALSUM);
+    b = statua_structor_materia(s, 255.0f, 132.0f, 60.0f, FALSUM);
+    per (k = ZEPHYRUM; k < IV; k++)
+    {
+        statua_structor_capsa(s, a, _v(k % II ? 0.28f : -0.28f, 0.0f,
+            k / II ? 0.28f : -0.28f), _v(0.1f, 0.14f, 0.1f));
+    }
+    statua_structor_capsa(s, a, _v(0.0f, 0.12f, 0.0f), _v(0.76f, 0.44f,
+        0.76f));
+    statua_structor_capsa(s, a, _v(0.0f, 0.56f, 0.0f), _v(0.86f, 0.06f,
+        0.86f));
+    statua_structor_capsa(s, b, _v(0.0f, 0.2f, 0.385f), _v(0.4f, 0.2f,
+        0.02f));
+    si (!harena_formam_finire(p->piscina, s,
+        &p->machinae[FURTI_CACABUS],
+        b))
+    {
+        redde FALSUM;
+    }
+    s = statua_structor_creare(p->piscina);
+    a = statua_structor_materia(s, 198.0f, 72.0f, 66.0f, FALSUM);
+    b = statua_structor_materia(s, 60.0f, 56.0f, 64.0f, FALSUM);
+    statua_structor_tubus(s, a, _v(0.0f, 0.62f, 0.0f), 0.3f, _v(0.0f,
+        0.86f, 0.0f), 0.3f, X, 0.0f, 1.0f, VERUM);
+    statua_structor_tubus(s, a, _v(0.0f, 0.86f, 0.0f), 0.3f, _v(0.0f,
+        1.0f, 0.0f), 0.12f, X, 0.0f, 1.0f, VERUM);
+    statua_structor_gleba(s, b, _v(0.0f, 1.05f, 0.0f), _v(0.06f, 0.06f,
+        0.06f), 0.0f, I);
+    statua_structor_tubus(s, a, _v(0.24f, 0.74f, 0.0f), 0.08f,
+        _v(0.52f, 0.96f, 0.0f), 0.05f, VI, 0.0f, 1.0f, VERUM);
+    statua_structor_capsa(s, b, _v(-0.24f, 0.9f, 0.0f), _v(0.06f, 0.34f,
+        0.06f));
+    statua_structor_capsa(s, b, _v(0.24f, 0.9f, 0.0f), _v(0.06f, 0.34f,
+        0.06f));
+    statua_structor_capsa(s, b, _v(0.0f, 1.22f, 0.0f), _v(0.54f, 0.06f,
+        0.08f));
+    si (!harena_formam_finire(p->piscina, s, &p->rotae[FURTI_CACABUS],
+        -I))
+    {
+        redde FALSUM;
+    }
+    /* capsa musica: operculo aperto avis parva circumit */
+    s = statua_structor_creare(p->piscina);
+    a = statua_structor_materia(s, 126.0f, 78.0f, 140.0f, FALSUM);
+    b = statua_structor_materia(s, 236.0f, 196.0f, 104.0f, FALSUM);
+    c = statua_structor_materia(s, 214.0f, 92.0f, 104.0f, FALSUM);
+    statua_structor_capsa(s, b, _v(0.0f, 0.0f, 0.0f), _v(0.9f, 0.08f,
+        0.76f));
+    statua_structor_capsa(s, a, _v(0.0f, 0.08f, 0.0f), _v(0.82f, 0.42f,
+        0.68f));
+    statua_structor_capsa(s, c, _v(0.0f, 0.5f, 0.0f), _v(0.72f, 0.02f,
+        0.58f));
+    statua_structor_capsa(s, a, _v(0.0f, 0.5f, -0.38f), _v(0.82f, 0.62f,
+        0.08f));
+    statua_structor_capsa(s, b, _v(0.0f, 0.58f, -0.33f), _v(0.62f,
+        0.46f, 0.02f));
+    statua_structor_capsa(s, b, _v(0.0f, 0.22f, 0.345f), _v(0.16f,
+        0.16f, 0.02f));
+    statua_structor_tubus(s, b, _v(0.41f, 0.28f, 0.0f), 0.04f, _v(0.56f,
+        0.28f, 0.0f), 0.04f, VI, 0.0f, 1.0f, VERUM);
+    statua_structor_capsa(s, b, _v(0.56f, 0.24f, 0.1f), _v(0.06f, 0.08f,
+        0.26f));
+    si (!harena_formam_finire(p->piscina, s, &p->machinae[FURTI_MUSICA],
+        -I))
+    {
+        redde FALSUM;
+    }
+    s = statua_structor_creare(p->piscina);
+    a = statua_structor_materia(s, 48.0f, 50.0f, 66.0f, FALSUM);
+    b = statua_structor_materia(s, 240.0f, 176.0f, 70.0f, FALSUM);
+    statua_structor_tubus(s, b, _v(0.0f, 0.52f, 0.0f), 0.03f, _v(0.0f,
+        0.68f, 0.0f), 0.03f, VI, 0.0f, 1.0f, VERUM);
+    statua_structor_gleba(s, a, _v(0.0f, 0.78f, 0.0f), _v(0.13f, 0.13f,
+        0.2f), 0.0f, I);
+    statua_structor_gleba(s, a, _v(0.0f, 0.95f, 0.13f), _v(0.1f, 0.1f,
+        0.1f), 0.0f, II);
+    statua_structor_tubus(s, b, _v(0.0f, 0.94f, 0.2f), 0.05f, _v(0.0f,
+        0.92f, 0.38f), 0.0f, IV, 0.0f, 1.0f, VERUM);
+    redde harena_formam_finire(p->piscina, s, &p->rotae[FURTI_MUSICA],
+        -I);
+}
+
 interior b32
 _corvos_struere (
     HarenaFurtiPictura* p)
@@ -562,35 +673,49 @@ _corvos_struere (
     redde VERUM;
 }
 
-/* exemplar rapuli, si adest; aliter forma ex codice */
+b32
+harena_furti_picturam_vestire (
+    HarenaFurtiPictura* p,
+               Piscina* piscina,
+          AsseclaForma  forma,
+                Statua* statua)
+{
+    redde asseclae_picturam_vestire(&p->asseclae, piscina, forma,
+        statua);
+}
+
+/* exemplaria rapulorum, si adsunt; aliter formae ex codice */
 interior vacuum
-_rapulum_vestire (
+_rapula_vestire (
      HarenaFurtiPictura* p,
        BibliothecaRerum* bibliotheca)
 {
-         character via[BIBLIOTHECA_RERUM_VIA_MAXIMA];
-     StatuaFructus fructus;
+        character via[BIBLIOTHECA_RERUM_VIA_MAXIMA];
+    StatuaFructus fructus;
+              i32 k;
 
-    si (!bibliotheca_rerum_invenire(bibliotheca, COLLECTIO,
-        asseclae_statuae_via(ASSECLA_SIMPLEX), NIHIL, via,
-        BIBLIOTHECA_RERUM_VIA_MAXIMA))
+    per (k = ZEPHYRUM; k < ASSECLAE_FORMAE; k++)
     {
-        redde;
-    }
-    fructus = statua_glb_legere(filum_legere_totum(via, p->piscina),
-        p->piscina);
-    si (fructus.successus)
-    {
-        (vacuum)asseclae_picturam_vestire(&p->asseclae, p->piscina,
-            ASSECLA_SIMPLEX, fructus.statua);
+        si (!bibliotheca_rerum_invenire(bibliotheca, COLLECTIO,
+            asseclae_statuae_via((AsseclaForma)k), NIHIL, via,
+            BIBLIOTHECA_RERUM_VIA_MAXIMA))
+        {
+            perge;
+        }
+        fructus = statua_glb_legere(filum_legere_totum(via,
+            p->piscina), p->piscina);
+        si (fructus.successus)
+        {
+            (vacuum)harena_furti_picturam_vestire(p, p->piscina,
+                (AsseclaForma)k, fructus.statua);
+        }
     }
 }
 
 HarenaFurtiPictura*
 harena_furti_pictura_creare (
-                  Piscina* piscina,
-         BibliothecaRerum* bibliotheca,
-    constans HarenaFurtum* f)
+             Piscina* piscina,
+    BibliothecaRerum* bibliotheca)
 {
     HarenaFurtiPictura* p = (HarenaFurtiPictura*)
         piscina_allocare_ordinatum(piscina, magnitudo(*p), VIII);
@@ -601,8 +726,7 @@ harena_furti_pictura_creare (
         redde NIHIL;
     }
     memset(p, ZEPHYRUM, magnitudo(*p));
-    p->piscina  = piscina;
-    p->f        = f;
+    p->piscina = piscina;
     per (k = ZEPHYRUM; k < FURTI_RERUM_GENERA; k++)
     {
         si (!_rem_struere(p, (FurtiGenus)k))
@@ -611,12 +735,15 @@ harena_furti_pictura_creare (
         }
     }
     si (   !_aulam_struere(p) || !_supellectilem_struere(p)
-        || !_corvos_struere(p)
+        || !_machinas_struere(p) || !_corvos_struere(p)
         || !asseclae_picturam_struere(&p->asseclae, piscina))
     {
         redde NIHIL;
     }
-    _rapulum_vestire(p, bibliotheca);
+    si (bibliotheca)
+    {
+        _rapula_vestire(p, bibliotheca);
+    }
     redde p;
 }
 
@@ -715,7 +842,7 @@ _cellam_locare (
             {
                 /* rapa vera: eadem quae rapulum latens */
                 forma_locanda_addere(index,
-                    &p->asseclae.simulacra[ASSECLA_SIMPLEX], x, -0.32f,
+                    &p->asseclae.simulacra[p->f->forma], x, -0.32f,
                     z, gyrus);
             }
             alioquin si (sors < LXXX)
@@ -849,40 +976,33 @@ _rem_locare (
     harena_formam_locare(index, &p->res[r->genus], x, y, z, gyrus);
 }
 
-/* ora visus: quo usque custos re vera videat, a muris intercepta */
 interior vacuum
-_visum_locare (
-    HarenaFurtiPictura* p,
-         StatuaLocatae* index,
-constans PugnaCreatura* c,
-                   b32  iratus)
+_machinam_locare (
+       HarenaFurtiPictura* p,
+            StatuaLocatae* index,
+    constans FurtiMachina* m,
+                      f32  mundi)
 {
-    f32 semis   = (f32)acos((f64)FURTI_VISUS_ANGULUS);
-    f32 medius  = (f32)atan2((f64)c->ante_x, (f64)c->ante_z);
-    i32 k;
+    f32 frons  = PI * -0.25f;           /* ad oculum */
+    f32 y      = 0.0f;
+    f32 gyrus  = frons;
 
-    per (k = ZEPHYRUM; k < RADII; k++)
+    si (m->agit)
     {
-        f32 a    = medius + semis * (2.0f * (f32)k
-            / (f32)(RADII - I) - 1.0f);
-        f32 d_x  = (f32)sin((f64)a);
-        f32 d_z  = (f32)cos((f64)a);
-        f32 l    = 0.5f;
-
-        dum (l < FURTI_VISUS)
-        {
-            character littera = furti_campi_littera(&p->f->campus, c->x
-                + d_x * (l + 0.25f), c->z + d_z * (l + 0.25f));
-
-            si (littera == '#' || littera == 'b' || littera == 'S')
-            {
-                frange;
-            }
-            l += 0.25f;
-        }
-        harena_formam_locare(index, iratus ? &p->punctum_irae
-            : &p->punctum, c->x + d_x * l, 0.0f, c->z + d_z * l, a);
+        gyrus = m->genus == FURTI_CACABUS ? frons + 0.09f
+            * (f32)sin((f64)(mundi * 34.0f)) : (f32)fmod((f64)(mundi
+            * (m->genus == FURTI_MUSICA ? 2.4f : 7.0f)), 2.0 * PI);
+        y = m->genus == FURTI_CACABUS ? 0.03f * (f32)fabs(
+            sin((f64)(mundi * 27.0f))) : 0.0f;
     }
+    alioquin si (!m->quiescit)
+    {
+        harena_formam_locare(index, &p->orbis, m->x, 0.0f, m->z, 0.0f);
+    }
+    harena_formam_locare(index, &p->machinae[m->genus], m->x, 0.0f,
+        m->z, frons);
+    harena_formam_locare(index, &p->rotae[m->genus], m->x, y, m->z,
+        gyrus);
 }
 
 interior vacuum
@@ -929,7 +1049,7 @@ _rapulum_locare (
     {
         /* volvitur, deinde surgit */
         f32 t               = 1.0f - (f32)f->iacet / 50.0f;
-        FormaLocanda forma  = p->asseclae.simulacra[ASSECLA_SIMPLEX];
+        FormaLocanda forma  = p->asseclae.simulacra[p->f->forma];
         StatuaLocata l;
         f32 volutus = t < 0.6f ? t / 0.6f * 2.0f * PI + PI * 0.5f
             : t < 0.85f ? PI * 0.5f : (1.0f - t) / 0.15f * PI * 0.5f;
@@ -950,16 +1070,22 @@ _rapulum_locare (
     si (f->latet && !f->sub_mensa)
     {
         forma_locanda_addere(index,
-            &p->asseclae.simulacra[ASSECLA_SIMPLEX], x, -0.32f, z,
+            &p->asseclae.simulacra[p->f->forma], x, -0.32f, z,
             angulus);
         redde;
     }
     memset(&c, ZEPHYRUM, magnitudo(c));
     c.adest  = VERUM;
-    c.forma  = ASSECLA_SIMPLEX;
+    c.forma  = f->forma;
     c.x      = x;
     c.z      = z;
     /* pipiens salit */
+    si (f->cantat)
+    {
+        /* saltitat, cum altitudine vocis altius */
+        c.y = (0.10f + 0.06f * f->cantus_y) * (f32)fabs(sin((f64)(mundi
+            * 7.0f)));
+    }
     si (f->pipitus_mora > XL)
     {
         f32 t = (60.0f - (f32)f->pipitus_mora) / 20.0f;
@@ -991,15 +1117,9 @@ _omnia_locare (
         _picturam_rei_locare(p, index, &p->f->res[k]);
         _rem_locare(p, index, k, pars, mundi);
     }
-    per (k = ZEPHYRUM; p->pugna && k < FURTI_CUSTODES; k++)
+    per (k = ZEPHYRUM; k < FURTI_MACHINAE; k++)
     {
-        constans FurtiCustos* g = &p->f->custodes[k];
-
-        si (g->adest && g->opus != CUSTOS_PORTAT)
-        {
-            _visum_locare(p, index, &p->pugna->creaturae[g->creatura],
-                g->opus == CUSTOS_EXCLAMAT || g->opus == CUSTOS_PETIT);
-        }
+        _machinam_locare(p, index, &p->f->machinae[k], mundi);
     }
     _corvum_locare(p, index, mundi);
     _rapulum_locare(p, index, pars, mundi);
@@ -1044,12 +1164,14 @@ _loca_servare (
 
 vacuum
 harena_furti_picturam_incipere (
-    HarenaFurtiPictura* p,
-         HarenaPictura* pictura,
-        constans Pugna* pugna,
-                   i32  semen)
+       HarenaFurtiPictura* p,
+            HarenaPictura* pictura,
+    constans HarenaFurtum* f,
+           constans Pugna* pugna,
+                      i32  semen)
 {
-    p->corvus = _cellae_sors((s32)semen, (s32)p->f->circuitus, CORVI);
+    p->f       = f;
+    p->corvus  = _cellae_sors((s32)semen, (s32)p->f->circuitus, CORVI);
     _loca_servare(p, pugna, VERUM);
     harena_picturam_locum_ponere(pictura, _omnia_locare, p);
     harena_picturam_spectrum_ponere(pictura, ZEPHYRUM, FALSUM);
@@ -1058,15 +1180,92 @@ harena_furti_picturam_incipere (
 }
 
 vacuum
+harena_furti_picturam_dimittere (
+    HarenaFurtiPictura* p,
+         HarenaPictura* pictura)
+{
+    si (p->f)
+    {
+        harena_picturam_athletam_celare(pictura, ZEPHYRUM, FALSUM);
+        p->f = NIHIL;
+    }
+}
+
+interior vacuum
+_machinam_spargere (
+            HarenaPictura* pictura,
+    constans FurtiMachina* m)
+{
+    si (!m->agit)
+    {
+        redde;
+    }
+    si (m->genus == FURTI_ASPERSORIUM && m->gradus % IV == ZEPHYRUM)
+    {
+        harena_picturam_spargere(pictura, HARENA_FRUSTUM_GLACIEI, m->x,
+            1.0f, m->z, VI, 6.5f, 0.2f, 1.0f);
+    }
+    si (m->genus == FURTI_CACABUS && m->gradus % VII == ZEPHYRUM)
+    {
+        harena_picturam_spargere(pictura, HARENA_FRUSTUM_NEBULAE,
+            m->x + 0.35f, 1.1f, m->z, II, 1.2f, 0.3f, 0.7f);
+    }
+    si (m->genus == FURTI_MUSICA && m->gradus % XVI == ZEPHYRUM)
+    {
+        harena_picturam_spargere(pictura, HARENA_FRUSTUM_STELLAE, m->x,
+            1.1f, m->z, II, 2.2f, 0.2f, 0.9f);
+    }
+}
+
+/* notae a cantante surgunt, custodes capti scintillant */
+interior vacuum
+_cantum_spargere (
+     constans HarenaFurtum* f,
+             HarenaPictura* pictura,
+            constans Pugna* pugna)
+{
+    constans PugnaAthleta* a = &pugna->athletae[ZEPHYRUM];
+                      i32  k;
+
+    si (f->cantat && f->cantus_gradus % X == I)
+    {
+        harena_picturam_spargere(pictura, HARENA_FRUSTUM_FULGORIS, a->x,
+            0.9f + 0.4f * (f->cantus_y + 1.0f), a->z, I, 1.8f, 0.2f,
+            1.0f);
+    }
+    per (k = ZEPHYRUM; k < FURTI_CUSTODES; k++)
+    {
+        constans FurtiCustos* g = &f->custodes[k];
+
+        si (   g->adest && g->opus == CUSTOS_AUSCULTAT
+            && (f->passus + k * VII) % XXXII == ZEPHYRUM)
+        {
+            constans PugnaCreatura* c = &pugna->creaturae[g->creatura];
+
+            harena_picturam_spargere(pictura, HARENA_FRUSTUM_STELLAE,
+                c->x, 1.5f, c->z, I, 0.8f, 0.17f, 0.9f);
+        }
+    }
+}
+
+vacuum
 harena_furti_picturam_gradui (
     HarenaFurtiPictura* p,
          HarenaPictura* pictura,
         constans Pugna* pugna)
 {
-      constans FurtiEventus* e = &p->f->eventus;
-      constans PugnaAthleta* a = &pugna->athletae[ZEPHYRUM];
+       constans FurtiEventus* e = &p->f->eventus;
+       constans PugnaAthleta* a = &pugna->athletae[ZEPHYRUM];
+                         i32  k;
 
     _loca_servare(p, pugna, FALSUM);
+    cantus_virgae_manum_movere(&p->cantus, p->f->cantat,
+        p->f->cantus_x, p->f->cantus_y);
+    _cantum_spargere(p->f, pictura, pugna);
+    per (k = ZEPHYRUM; k < FURTI_MACHINAE; k++)
+    {
+        _machinam_spargere(pictura, &p->f->machinae[k]);
+    }
     si (e->tactum)
     {
         harena_picturam_spargere(pictura, HARENA_FRUSTUM_STELLAE, a->x,
@@ -1109,13 +1308,61 @@ harena_furti_picturam_gradui (
     }
 }
 
+/* soni breves iterati: aqua, sibilus, cantilena */
+interior vacuum
+_machinam_sonare (
+    constans FurtiMachina* m,
+              HarenaSonus* sonus)
+{
+    /* gradus scalae; C: silet */
+    hic_manens constans i32 CANTILENA[XVI] = {
+        VII, IV, VII, IV, IX, VII, V, II, V, II, V, C, IV, II, I, C
+    };
+    i32 nota;
+
+    si (!m->agit)
+    {
+        redde;
+    }
+    si (m->genus == FURTI_ASPERSORIUM && m->gradus % L == I)
+    {
+        harena_sonum_rei(sonus, HARENA_SONUS_ASPERGO);
+    }
+    si (m->genus == FURTI_CACABUS && m->gradus % XL == I)
+    {
+        harena_sonum_rei(sonus, HARENA_SONUS_VAPOR);
+    }
+    si (m->genus == FURTI_MUSICA && m->gradus % XIV == I)
+    {
+        nota = CANTILENA[(m->gradus / XIV) % XVI];
+        si (nota < HARENA_SONUS_SCALAE)
+        {
+            harena_sonum_scalae(sonus, nota);
+        }
+    }
+}
+
 vacuum
 harena_furtum_sonare (
     constans HarenaFurtum* f,
               HarenaSonus* sonus)
 {
     constans FurtiEventus* e = &f->eventus;
+                      i32  k;
 
+    per (k = ZEPHYRUM; k < FURTI_MACHINAE; k++)
+    {
+        _machinam_sonare(&f->machinae[k], sonus);
+    }
+    harena_sonum_cantus(sonus, f->cantat, f->cantus_x, f->cantus_y);
+    si (e->sistitur >= 0)
+    {
+        harena_sonum_rei(sonus, HARENA_SONUS_EXSTINGUITUR);
+    }
+    si (e->accensa >= 0)
+    {
+        harena_sonum_rei(sonus, HARENA_SONUS_VALVA);
+    }
     si (e->capta >= 0)
     {
         harena_sonum_rei(sonus, HARENA_SONUS_EMPTIO);
@@ -1379,7 +1626,8 @@ _signa_scribere (
                            s32  y;
 
         si (   !g->adest || p->f->voces[k].adest
-            || g->opus < CUSTOS_QUAERIT || g->opus == CUSTOS_PORTAT)
+            || g->opus < CUSTOS_QUAERIT || g->opus == CUSTOS_PORTAT
+            || g->opus == CUSTOS_AUSCULTAT)
         {
             perge;
         }
@@ -1415,9 +1663,84 @@ _indicem_scribere (
             ? VIRIDIS : r->status == FURTI_RES_TRAHITUR ? FLAVUS
             : ALBUS, I, textus);
     }
-    sprintf(textus, "Level %u", f->circuitus);
+    si (f->profunditas > ZEPHYRUM)
+    {
+        sprintf(textus, "Floor %d", f->profunditas);
+    }
+    alioquin
+    {
+        sprintf(textus, "Level %u", f->circuitus);
+    }
     _scribere(s, s->tabula->latitudo - VI - (i32)strlen(textus) * VI,
         VI, PALLIDUS, I, textus);
+}
+
+interior vacuum
+_rectangulum (
+    HarenaScriptura* s,
+                s32  x,
+                s32  y,
+                s32  latum,
+                s32  altum,
+                i32  color)
+{
+    s32 a;
+    s32 b;
+
+    per (b = y; b < y + altum; b++)
+    {
+        per (a = x; a < x + latum; a++)
+        {
+            si (   a >= ZEPHYRUM && b >= ZEPHYRUM
+                && a < (s32)s->tabula->latitudo
+                && b < (s32)s->tabula->altitudo)
+            {
+                tabula_pixelorum_ponere_pixelum(s->tabula, (i32)a,
+                    (i32)b, color);
+            }
+        }
+    }
+}
+
+/* scala altitudinis iuxta cantantem: gradus notae sunt, globus vox */
+interior vacuum
+_scalam_scribere (
+    constans HarenaFurtiPictura* p,
+         constans HarenaPictura* pictura,
+           constans HarenaMores* visus,
+                 constans Pugna* pugna,
+               constans Pictrix* pictrix,
+                HarenaScriptura* s)
+{
+    constans PugnaAthleta* a = &pugna->athletae[ZEPHYRUM];
+                      s32  x;
+                      s32  y;
+                      s32  k;
+                      s32  altitudo;
+
+    si (   !p->f->cantat || !p->cantus.sonat || !_in_tabula(pictura,
+        visus, pictrix, s, a->x, 0.6f, a->z, &x, &y))
+    {
+        redde;
+    }
+    x += 18;
+    _rectangulum(s, x - 3, y - 28, 19, 57, RGBA(X, XIV, XX, CC));
+    per (k = -12; k <= 12; k++)
+    {
+        f32 nota = CANTUS_VIRGAE_MEDIUM + (f32)k;
+
+        si (cantus_virgae_nota_proxima(nota) == nota)
+        {
+            _rectangulum(s, x, y - k * 2, 13, 1, k % 12 ? PALLIDUS
+                : ALBUS);
+        }
+    }
+    altitudo = (s32)((cantus_virgae_nota_audita(&p->cantus)
+        - CANTUS_VIRGAE_MEDIUM) * 2.0f);
+    altitudo  = altitudo > 25 ? 25 : altitudo < -25 ? -25 : altitudo;
+    k         = 4 + (s32)(p->f->cantus_x * 4.0f);
+    _rectangulum(s, x + k, y - altitudo - 2, 5, 5, FLAVUS);
+    _rectangulum(s, x + k + 1, y - altitudo - 1, 2, 2, ALBUS);
 }
 
 vacuum
@@ -1432,6 +1755,7 @@ constans HarenaPictura* pictura,
     constans HarenaFurtum* f = p->f;
                 character  textus[LXIV];
                       s32  proxima;
+                      s32  machina;
 
     si (s->tacet)
     {
@@ -1444,15 +1768,28 @@ constans HarenaPictura* pictura,
     }
     _signa_scribere(p, pictura, visus, pictrix, s);
     _voces_scribere(f, pictura, visus, pictrix, s);
+    _scalam_scribere(p, pictura, visus, pugna, pictrix, s);
     proxima = harena_furti_proxima(f, pugna);
+    machina = harena_furti_machina_proxima(f, pugna);
     si (f->phasis == FURTUM_PATET)
     {
         _medium(s, s->tabula->altitudo - XVI, FLAVUS, I,
             "The way is open");
     }
+    alioquin si (f->cantat)
+    {
+        _medium(s, s->tabula->altitudo - XVI, FLAVUS, I,
+            "Up and down bends the song");
+    }
     alioquin si (f->latet)
     {
         _medium(s, s->tabula->altitudo - XVI, VIRIDIS, I, "Hidden");
+    }
+    alioquin si (machina >= 0)
+    {
+        sprintf(textus, "Strike: turn on the %s",
+            harena_furti_machinae_titulus(f->machinae[machina].genus));
+        _medium(s, s->tabula->altitudo - XVI, ALBUS, I, textus);
     }
     alioquin si (proxima >= 0)
     {

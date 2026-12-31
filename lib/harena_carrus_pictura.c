@@ -46,7 +46,15 @@
 #define FUNDI_ALTUM      70.0f
 #define FUNDI_LATUS      240.0f
 #define FUNDI_INFRA      23.0f
-#define APERTURAE_PARTES X
+#define MODULI           40u
+#define MODULI_LONGITUDO 24.0f
+#define FERRI_PASSUS     1.5f     /* via flexa ex rectis brevibus */
+#define MODULI_TIGNA     0.75f
+#define MODULI_CRURA     6.0f
+#define FERRI_FRACTI     1.5f     /* ultra finem pendent */
+#define SIGNI_ANTE       3.0f     /* ante divisionem */
+#define SIGNI_ALTUM      5.9f     /* super arcum: carrum non tegit */
+#define ARCUS_ABEST      12.0f
 #define ARCUUM_PASSUS    24.0f
 #define ARCUS_LATUS      4.7f
 #define ARCUS_ALTUS      5.6f
@@ -56,6 +64,9 @@ nomen structura {
     f32 y;
     f32 z;
     f32 clivus;                   /* angulus */
+    f32 directio;
+    f32 devexitas;
+    f32 via;                      /* x in via recta */
 } Locus;
 
 structura HarenaCarrusPictura {
@@ -67,11 +78,12 @@ structura HarenaCarrusPictura {
               HarenaForma  saxa[SAXA_VARIA];
               HarenaForma  stalactites[SAXA_VARIA];
               HarenaForma  glans;
+              HarenaForma  cor;
               HarenaForma  lucerna;
               HarenaForma  lucerna_accensa;
               HarenaForma  scala;
-              HarenaForma  apertura;      /* ferra discedunt */
-              HarenaForma  latera;        /* ferra duo, modulus unus */
+              HarenaForma  moduli[HARENA_CARRUS_SEMITAE][MODULI];
+              HarenaForma  signa[HARENA_SEMITARUM];
               HarenaForma  arcus;
               HarenaForma  trabs;
               HarenaForma  fundum;
@@ -97,7 +109,8 @@ structura HarenaCarrusPictura {
                       f32  conversio_nunc;   /* huius quadri */
                       f32  secessus;         /* 0 .. TERGI_SECUNDI */
                       f32  pars;
-                      f32  medium_x;
+       HarenaSemitaeLocus  locus;            /* medii huius quadri */
+                      f32  medium_x;         /* in via recta */
                       f32  medium_y;
 };
 
@@ -284,35 +297,6 @@ _rotam_struere (
     redde harena_formam_finire(p->piscina, s, &p->rota, -I);
 }
 
-/* ferrum cum trabe et tignis inter puncta duo; @z ferri medium */
-interior vacuum
-_ferra_ducere (
-       StatuaStructor* s,
-         constans s32* materiae,       /* ferrum, trabs, tignum */
-                  f32  x_initii,
-                  f32  z_initii,
-                  f32  x_finis,
-                  f32  z_finis)
-{
-    i32 k;
-
-    per (k = ZEPHYRUM; k < II; k++)
-    {
-        f32 d = k ? FERRI_Z : -FERRI_Z;
-
-        statua_structor_tubus(s, materiae[ZEPHYRUM], _v(x_initii,
-            -0.07f,
-            z_initii + d), 0.09f, _v(x_finis, -0.07f, z_finis + d),
-            0.09f, IV, 0.0f,
-            1.0f, VERUM);
-        statua_structor_tubus(s, materiae[I], _v(x_initii, -0.42f,
-            z_initii + d),
-            0.17f, _v(x_finis, -0.42f, z_finis + d), 0.17f, IV, 0.0f,
-            1.0f,
-            VERUM);
-    }
-}
-
 interior vacuum
 _materiae_ferri (
     StatuaStructor* s,
@@ -326,69 +310,337 @@ _materiae_ferri (
         58.0f, FALSUM);
 }
 
-/* origo: medium ferri ubi latera discedere incipiunt */
+/* pars viae cuius ferra moduli semitarum ipsi habent */
 interior b32
-_aperturam_struere (
-    HarenaCarrusPictura* p)
+_sub_semitis (
+     constans HarenaCarrusCampus* c,
+    constans HarenaCarrusTractus* t)
 {
-    StatuaStructor* s = statua_structor_creare(p->piscina);
-               s32  materiae[III];
-               i32  j;
-               i32  k;
+    f32 x = (t->x_initii + t->x_finis) * 0.5f;
+    i32 k;
 
-    _materiae_ferri(s, materiae);
-    per (j = ZEPHYRUM; j < II; j++)
+    per (k = ZEPHYRUM; k < c->semitarum; k++)
     {
-        f32 signum = j ? HARENA_SEMITAE_LATITUDO
-            : -HARENA_SEMITAE_LATITUDO;
-
-        per (k = ZEPHYRUM; k < APERTURAE_PARTES; k++)
+        si (   x > c->semitae[k].x_aperta - HARENA_SEMITAE_APERTURA
+            && x < c->semitae[k].x_clausa + HARENA_SEMITAE_APERTURA)
         {
-            f32 a = (f32)k / (f32)APERTURAE_PARTES;
-            f32 b = (f32)(k + I) / (f32)APERTURAE_PARTES;
-            f32 z = b * b * (3.0f - 2.0f * b) * signum;
-
-            _ferra_ducere(s, materiae, a * HARENA_SEMITAE_APERTURA,
-                a * a * (3.0f - 2.0f * a) * signum,
-                b * HARENA_SEMITAE_APERTURA, z);
-            statua_structor_capsa(s, materiae[II], _v(b
-                * HARENA_SEMITAE_APERTURA, -0.29f, z), _v(0.34f, 0.12f,
-                1.75f));
+            redde VERUM;
         }
     }
-    redde harena_formam_finire(p->piscina, s, &p->apertura, -I);
+    redde FALSUM;
 }
 
+/* punctum iuxta semitam: @d a medio eius, @y super ferrum; ab
+ * @origo-ne moduli */
+interior StereometriaVector
+_punctum (
+    constans HarenaSemitaeLocus* l,
+                            f32  origo,
+                            f32  d,
+                            f32  y)
+{
+    redde _v(l->x - origo - d * (f32)sin((f64)l->directio), l->y + y
+        - d * (f32)sin((f64)l->devexitas), l->z + d * (f32)cos(
+        (f64)l->directio));
+}
+
+interior HarenaSemitaeLocus
+_locus_semitae (
+    constans HarenaSemitae* s,
+                       s32  semita,
+                       f32  x)
+{
+    redde harena_semitarum_locus(s, x, (f32)semita
+        * HARENA_SEMITAE_LATITUDO * harena_semitarum_apertura(s, x));
+}
+
+/* ferra unius semitae ab @x_initii ad @x_finis, hiatibus omissis */
+interior vacuum
+_ferra_ducere (
+            StatuaStructor* s,
+              constans s32* materiae,       /* ferrum, trabs, tignum,
+                                            * rubrum */
+    constans HarenaSemitae* semitae,
+                       s32  semita,
+                       f32  x_initii,
+                       f32  x_finis,
+                       f32  origo)
+{
+    f32 x;
+    i32 k;
+
+    per (x = x_initii; x < x_finis - 0.01f; x += FERRI_PASSUS)
+    {
+        HarenaSemitaeLocus a;
+        HarenaSemitaeLocus b;
+                       f32 ab = x;
+                       f32 ad = x + FERRI_PASSUS;
+
+        ad = ad > x_finis ? x_finis : ad;
+        per (k = ZEPHYRUM; k < semitae->hiatuum; k++)
+        {
+            constans HarenaHiatus* h = &semitae->hiatus[k];
+
+            si (   h->semita   != semita || h->x_finis <= ab
+                || h->x_initii >= ad)
+            {
+                perge;
+            }
+            si (h->x_initii > ab)
+            {
+                ad = h->x_initii;
+            }
+            alioquin
+            {
+                ab = h->x_finis;
+            }
+        }
+        si (   ab >= ad || (semita
+            && harena_semitarum_apertura(semitae, ad) < 0.02f
+            && harena_semitarum_apertura(semitae, ab) < 0.02f))
+        {
+            perge;
+        }
+        a = _locus_semitae(semitae, semita, ab);
+        b = _locus_semitae(semitae, semita, ad);
+        per (k = ZEPHYRUM; k < II; k++)
+        {
+            f32 d = k ? FERRI_Z : -FERRI_Z;
+
+            statua_structor_tubus(s, materiae[ZEPHYRUM], _punctum(&a,
+                origo, d, -0.07f), 0.09f, _punctum(&b, origo, d,
+                -0.07f), 0.09f, IV, 0.0f, 1.0f, VERUM);
+            statua_structor_tubus(s, materiae[I], _punctum(&a, origo, d,
+                -0.42f), 0.17f, _punctum(&b, origo, d, -0.42f), 0.17f,
+                IV, 0.0f, 1.0f, VERUM);
+        }
+    }
+}
+
+/* tigna et crura, in quadris viae: moduli vicini congruunt */
+interior vacuum
+_tigna_ponere (
+            StatuaStructor* s,
+              constans s32* materiae,
+    constans HarenaSemitae* semitae,
+                       s32  semita,
+                       f32  x_initii,
+                       f32  x_finis,
+                       f32  origo)
+{
+    i32 per_crura  = (i32)(MODULI_CRURA / MODULI_TIGNA);
+    i32 numerus    = (i32)((x_finis - x_initii) / MODULI_TIGNA + 0.5f);
+    i32 k;
+    i32 j;
+
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+                       f32 x = x_initii + ((f32)k + 0.5f)
+                           * MODULI_TIGNA;
+        HarenaSemitaeLocus l;
+
+        si (   harena_semitam_deesse(semitae, semita, x, 0.1f)
+            || (semita && harena_semitarum_apertura(semitae, x)
+                < 0.05f))
+        {
+            perge;
+        }
+        l = _locus_semitae(semitae, semita, x);
+        statua_structor_tubus(s, materiae[k % II ? II : I], _punctum(&l,
+            origo, -0.87f, -0.22f), 0.13f, _punctum(&l, origo, 0.87f,
+            -0.22f), 0.13f, IV, 0.0f, 1.0f, VERUM);
+        si (k % per_crura != per_crura / II)
+        {
+            perge;
+        }
+        per (j = ZEPHYRUM; j < II; j++)
+        {
+            StereometriaVector v = _punctum(&l, origo, j ? FERRI_Z
+                : -FERRI_Z, -0.45f);
+
+            statua_structor_capsa(s, materiae[I], _v(v.x, v.y
+                - TIBICINUM_ALTUM, v.z), _v(0.24f, TIBICINUM_ALTUM,
+                0.24f));
+        }
+        per (j = ZEPHYRUM; j < III; j++)
+        {
+            f32 h = -1.6f - (f32)j * 2.6f;
+
+            statua_structor_tubus(s, materiae[II], _punctum(&l, origo,
+                -0.8f, h), 0.09f, _punctum(&l, origo, 0.8f, h - 1.0f),
+                0.09f, IV, 0.0f, 1.0f, VERUM);
+        }
+    }
+}
+
+/* ubi semita desinit: ferra pendent, pali rubri a longe monent */
+interior vacuum
+_fines_struere (
+            StatuaStructor* s,
+              constans s32* materiae,
+    constans HarenaSemitae* semitae,
+                       f32  x_initii,
+                       f32  x_finis,
+                       f32  origo)
+{
+    i32 k;
+    i32 j;
+
+    per (k = ZEPHYRUM; k < semitae->hiatuum; k++)
+    {
+        constans HarenaHiatus* h = &semitae->hiatus[k];
+           HarenaSemitaeLocus  a;
+           HarenaSemitaeLocus  b;
+
+        si (h->x_initii < x_initii || h->x_initii >= x_finis)
+        {
+            perge;
+        }
+        a  = _locus_semitae(semitae, h->semita, h->x_initii);
+        b  = _locus_semitae(semitae, h->semita, h->x_initii
+            + FERRI_FRACTI);
+        per (j = ZEPHYRUM; j < II; j++)
+        {
+            f32 d = j ? FERRI_Z : -FERRI_Z;
+
+            statua_structor_tubus(s, materiae[ZEPHYRUM], _punctum(&a,
+                origo, d, -0.07f), 0.09f, _punctum(&b, origo, d * 1.4f,
+                j ? -0.75f : -1.15f), 0.07f, IV, 0.0f, 1.0f, VERUM);
+            statua_structor_tubus(s, materiae[III], _punctum(&a, origo,
+                j ? 0.95f : -0.95f, -0.3f), 0.1f, _punctum(&a, origo,
+                j ? 0.95f : -0.95f, 1.0f), 0.1f, IV, 0.0f, 1.0f, VERUM);
+        }
+        statua_structor_tubus(s, materiae[III], _punctum(&a, origo,
+            -0.95f, -0.2f), 0.16f, _punctum(&a, origo, 0.95f, -0.2f),
+            0.16f, IV, 0.0f, 1.0f, VERUM);
+    }
+}
+
+/* origo cuiusque: ferrum viae rectae ubi modulus incipit */
 interior b32
-_latera_struere (
+_modulos_struere (
+              HarenaCarrusPictura* p,
+      constans HarenaCarrusCampus* c)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < c->semitarum; k++)
+    {
+        constans HarenaSemitae* semitae = &c->semitae[k];
+                           f32  x       = semitae->x_aperta
+                               - HARENA_SEMITAE_APERTURA;
+                           f32 finis = semitae->x_clausa
+                               + HARENA_SEMITAE_APERTURA;
+                           i32 n;
+
+        per (n = ZEPHYRUM; n < MODULI && x < finis; n++)
+        {
+            StatuaStructor* s = statua_structor_creare(p->piscina);
+                       s32  materiae[IV];
+                       s32  semita;
+                       f32  ad = x + MODULI_LONGITUDO;
+
+            si (!s)
+            {
+                redde FALSUM;
+            }
+            ad = ad > finis ? finis : ad;
+            _materiae_ferri(s, materiae);
+            materiae[III] = statua_structor_materia(s, 226.0f, 74.0f,
+                58.0f, FALSUM);
+            per (semita = -I; semita <= I; semita++)
+            {
+                _ferra_ducere(s, materiae, semitae, semita, x, ad, x);
+                _tigna_ponere(s, materiae, semitae, semita, x, ad, x);
+            }
+            _fines_struere(s, materiae, semitae, x, ad, x);
+            si (!harena_formam_finire(p->piscina, s, &p->moduli[k][n],
+                -I))
+            {
+                redde FALSUM;
+            }
+            x = ad;
+        }
+        si (x < finis)
+        {
+            redde FALSUM;
+        }
+    }
+    redde VERUM;
+}
+
+/* cor crassum, ut in saltibus */
+interior b32
+_cor_struere (
     HarenaCarrusPictura* p)
 {
     StatuaStructor* s = statua_structor_creare(p->piscina);
-               s32  materiae[III];
-               i32  j;
-               i32  k;
+               s32  rubrum;
 
-    _materiae_ferri(s, materiae);
-    per (j = ZEPHYRUM; j < II; j++)
+    si (!s)
     {
-        f32 z = j ? HARENA_SEMITAE_LATITUDO : -HARENA_SEMITAE_LATITUDO;
-
-        _ferra_ducere(s, materiae, 0.0f, z, HARENA_SEMITAE_MODULUS, z);
-        per (k = ZEPHYRUM; k < XVI; k++)
-        {
-            statua_structor_capsa(s, materiae[II], _v(((f32)k + 0.5f)
-                * HARENA_SEMITAE_MODULUS / 16.0f, -0.28f, z), _v(0.34f,
-                0.13f, 1.75f));
-        }
-        per (k = ZEPHYRUM; k < IV; k++)
-        {
-            statua_structor_capsa(s, materiae[I], _v(((f32)(k / II)
-                + 0.5f) * HARENA_SEMITAE_MODULUS * 0.5f, -0.45f
-                - TIBICINUM_ALTUM, z + (k % II ? FERRI_Z : -FERRI_Z)),
-                _v(0.24f, TIBICINUM_ALTUM, 0.24f));
-        }
+        redde FALSUM;
     }
-    redde harena_formam_finire(p->piscina, s, &p->latera, -I);
+    rubrum = statua_structor_materia(s, 240.0f, 74.0f, 88.0f, FALSUM);
+    statua_structor_gleba(s, rubrum, _v(-0.25f, 0.18f, 0.0f), _v(0.33f,
+        0.33f, 0.24f), 0.0f, I);
+    statua_structor_gleba(s, rubrum, _v(0.25f, 0.18f, 0.0f), _v(0.33f,
+        0.33f, 0.24f), 0.0f, II);
+    statua_structor_gleba(s, rubrum, _v(0.0f, -0.15f, 0.0f), _v(0.36f,
+        0.45f, 0.22f), 0.0f, III);
+    redde harena_formam_finire(p->piscina, s, &p->cor, rubrum);
+}
+
+/* tabula super semitam: tot glandes quot impedimenta */
+interior b32
+_signa_struere (
+    HarenaCarrusPictura* p)
+{
+    hic_manens constans f32 COLORES[HARENA_SEMITARUM][III] = {
+        {  78.0f, 158.0f,  88.0f },
+        { 226.0f, 170.0f,  62.0f },
+        { 214.0f,  78.0f,  60.0f }
+    };
+    b32 bene = VERUM;
+    i32 k;
+    i32 j;
+
+    per (k = ZEPHYRUM; k < HARENA_SEMITARUM && bene; k++)
+    {
+        StatuaStructor* s = statua_structor_creare(p->piscina);
+                   s32  margo;
+                   s32  tabula;
+                   s32  glans;
+                   s32  cupula;
+
+        si (!s)
+        {
+            redde FALSUM;
+        }
+        margo = statua_structor_materia(s, COLORES[k][ZEPHYRUM],
+            COLORES[k][I], COLORES[k][II], FALSUM);
+        tabula  = statua_structor_materia(s, 74.0f, 52.0f, 38.0f,
+            FALSUM);
+        glans   = statua_structor_materia(s, 250.0f, 186.0f, 78.0f,
+            FALSUM);
+        cupula  = statua_structor_materia(s, 168.0f, 108.0f, 62.0f,
+            FALSUM);
+        statua_structor_capsa(s, margo, _v(0.0f, 0.0f, 0.0f), _v(0.16f,
+            1.15f, 2.0f));
+        statua_structor_capsa(s, tabula, _v(-0.06f, 0.12f, 0.0f),
+            _v(0.16f, 0.91f, 1.76f));
+        per (j = ZEPHYRUM; j <= k; j++)
+        {
+            f32 z = ((f32)j - (f32)k * 0.5f) * 0.55f;
+
+            statua_structor_gleba(s, glans, _v(-0.18f, 0.5f, z),
+                _v(0.1f, 0.27f, 0.2f), 0.0f, I);
+            statua_structor_gleba(s, cupula, _v(-0.2f, 0.7f, z),
+                _v(0.12f, 0.13f, 0.24f), 0.0f, II);
+        }
+        bene = harena_formam_finire(p->piscina, s, &p->signa[k], glans);
+    }
+    redde bene;
 }
 
 /* tigna fodinae super ferra tria: celeritatem ostendunt */
@@ -710,6 +962,8 @@ harena_carrus_picturam_dimittere (
     HarenaCarrusPictura* p,
           StatuaPictrix* sp)
 {
+    i32 k;
+
     si (!p->piscina)
     {
         redde;
@@ -720,11 +974,15 @@ harena_carrus_picturam_dimittere (
     _formas_dimittere(sp, p->saxa, SAXA_VARIA);
     _formas_dimittere(sp, p->stalactites, SAXA_VARIA);
     _formas_dimittere(sp, &p->glans, I);
+    _formas_dimittere(sp, &p->cor, I);
     _formas_dimittere(sp, &p->lucerna, I);
     _formas_dimittere(sp, &p->lucerna_accensa, I);
     _formas_dimittere(sp, &p->scala, I);
-    _formas_dimittere(sp, &p->apertura, I);
-    _formas_dimittere(sp, &p->latera, I);
+    per (k = ZEPHYRUM; k < HARENA_CARRUS_SEMITAE; k++)
+    {
+        _formas_dimittere(sp, p->moduli[k], MODULI);
+    }
+    _formas_dimittere(sp, p->signa, HARENA_SEMITARUM);
     _formas_dimittere(sp, &p->arcus, I);
     _formas_dimittere(sp, &p->trabs, I);
     _formas_dimittere(sp, &p->fundum, I);
@@ -765,14 +1023,20 @@ harena_carrus_picturam_gradui (
     {
         constans HarenaCarrusCorpus* corpus  = &p->c->corpora[k];
                               Locus* l       = &p->nunc[k];
+                 HarenaSemitaeLocus  s       = harena_semitarum_locus(
+                     harena_carrus_semitae(&p->c->campus, corpus->x),
+                     corpus->x, p->c->latera[k].z);
 
-        p->prior[k]  = *l;
-        l->x         = corpus->x;
-        l->y         = corpus->y;
-        l->z         = p->c->latera[k].z;
+        p->prior[k]   = *l;
+        l->x          = s.x;
+        l->y          = corpus->y + s.y;
+        l->z          = s.z;
+        l->directio   = s.directio;
+        l->devexitas  = s.devexitas;
+        l->via        = corpus->x;
         l->clivus    += (_clivus(p->c, corpus) - l->clivus)
             * CLIVI_CELERITAS;
-        si (p->abfuit[k] || corpus->x < p->prior[k].x)
+        si (p->abfuit[k] || corpus->x < p->prior[k].via)
         {
             p->prior[k] = *l;          /* reditus: non labitur */
         }
@@ -838,13 +1102,14 @@ harena_carrus_picturam_scintillare (
 
         impetus[ZEPHYRUM]  = p->c->corpora[k].velocitas * 0.35f;
         impetus[I]         = 0.0f;
-        impetus[II]        = 0.0f;
-        p->favillae[k]     += _ardor(p->c, k);
-        numerus            = (i32)p->favillae[k];
-        p->favillae[k]     -= (f32)numerus;
+        impetus[II]        = impetus[ZEPHYRUM] * (f32)sin(
+            (f64)l->directio);
+        p->favillae[k]  += _ardor(p->c, k);
+        numerus         = (i32)p->favillae[k];
+        p->favillae[k]  -= (f32)numerus;
         /* in ferrum recidit: rotae ambae */
         si (   vis > 0.0f && !(p->volvit[k] > 0.0f)
-            && l->x - p->prior[k].x > 0.02f)
+            && l->via - p->prior[k].via > 0.02f)
         {
             numerus += FAVILLAE_ILLISUS;
         }
@@ -853,10 +1118,16 @@ harena_carrus_picturam_scintillare (
         {
             f32 r = p->axis % II ? ROTAE_X : -ROTAE_X;
 
+            f32 d;
+            f32 cd = (f32)cos((f64)l->directio);
+            f32 sd = (f32)sin((f64)l->directio);
+
             p->axis++;
-            harena_picturam_favillas_iacere(pictura, l->x + r * c,
-                l->y + r * s + 0.04f, l->z + (p->axis % (p->conversio
-                > 0.5f ? II : IV) ? FERRI_Z + 0.12f : -FERRI_Z), I,
+            d = p->axis % (p->conversio > 0.5f ? II : IV) ? FERRI_Z
+                + 0.12f : -FERRI_Z;
+            harena_picturam_favillas_iacere(pictura, l->x + r * c * cd
+                - d * sd, l->y + r * s + 0.04f - d * (f32)sin(
+                (f64)l->devexitas), l->z + r * c * sd + d * cd, I,
                 impetus);
         }
     }
@@ -885,7 +1156,8 @@ harena_carrus_picturam_incipere (
     p->c = c;
     per (k = ZEPHYRUM; k < c->campus.tractuum && bene; k++)
     {
-        bene = _tractum_struere(p, &c->campus.tractus[k],
+        bene = _sub_semitis(&c->campus, &c->campus.tractus[k])
+            || _tractum_struere(p, &c->campus.tractus[k],
             &p->tractus[k]);
     }
     per (k = ZEPHYRUM; k < SAXA_VARIA && bene; k++)
@@ -906,7 +1178,8 @@ harena_carrus_picturam_incipere (
     bene    = harena_formam_finire(p->piscina, s, &p->scala, lucens)
         && _carrum_struere(p, ZEPHYRUM) && _carrum_struere(p, I)
         && _rotam_struere(p) && _glandem_struere(p)
-        && _aperturam_struere(p) && _latera_struere(p)
+        && _modulos_struere(p, &c->campus) && _signa_struere(p)
+        && _cor_struere(p)
         && _arcum_struere(p) && _trabem_struere(p)
         && _plaustrum_struere(p, pallium) && _fundum_struere(p)
         && harena_formam_lucernae(p->piscina, &p->lucerna, FALSUM)
@@ -928,9 +1201,10 @@ harena_carrus_oculus (
                       f32  pars,
     HarenaOculusLateralis* o)
 {
-    SaltatorMores mores = harena_saltus_mores_corporis();
-              f32 t = p->conversio_prior + (p->conversio
-                  - p->conversio_prior) * pars;
+         SaltatorMores mores = harena_saltus_mores_corporis();
+                   f32 t = p->conversio_prior + (p->conversio
+                       - p->conversio_prior) * pars;
+    HarenaSemitaeLocus l;
 
     p->pars        = pars;
     p->medium_x    = p->oculus_x_prior + (p->oculus_x
@@ -940,10 +1214,13 @@ harena_carrus_oculus (
     p->amplitudo_nunc = p->amplitudo_prior + (p->amplitudo
         - p->amplitudo_prior) * pars;
     p->conversio_nunc  = t;
-    o->x               = p->medium_x;
-    o->y               = p->medium_y + TERGI_LIBRA * t;
-    o->z = (p->oculus_z_prior + (p->oculus_z - p->oculus_z_prior)
-        * pars) * t;
+    l = harena_semitarum_locus(harena_carrus_semitae(&p->c->campus,
+        p->medium_x), p->medium_x, p->oculus_z_prior + (p->oculus_z
+        - p->oculus_z_prior) * pars);
+    p->locus  = l;
+    o->x      = p->medium_x + (l.x - p->medium_x) * t;
+    o->y      = p->medium_y + (TERGI_LIBRA + l.y) * t;
+    o->z      = l.z * t;
     o->distantia   = mores.oculi_distantia * RECESSUS
         * p->amplitudo_nunc;
     o->distantia   += (TERGI_DISTANTIA + p->secessus
@@ -952,8 +1229,9 @@ harena_carrus_oculus (
     o->campus      = mores.oculi_campus + (TERGI_CAMPUS
         - mores.oculi_campus) * t;
     o->sine_solo  = VERUM;
-    o->gyrus      = 90.0f * t;
-    o->tenebrae   = t;
+    /* in flexum spectat */
+    o->gyrus     = (90.0f + l.directio * 180.0f / PI) * t;
+    o->tenebrae  = t;
 }
 
 interior vacuum
@@ -971,27 +1249,34 @@ _muros_locare (
 
     si (p->conversio_nunc > 0.0f)
     {
-        harena_formam_locare(index, &p->fundum, p->medium_x,
-            p->medium_y,
-            0.0f, 0.0f);
+        harena_formam_locare(index, &p->fundum, p->locus.x, p->medium_y,
+            p->locus.z, -p->locus.directio);
     }
     per (x = cx - II; x <= finis; x++)
     {
+                           f32  via = ((f32)x + 0.5f) * MURI_LATUS;
+        constans HarenaSemitae* s   = harena_carrus_semitae(
+            &p->c->campus, via);
+        HarenaSemitaeLocus sinister = harena_semitarum_locus(s, via,
+            MURI_Z);
+        HarenaSemitaeLocus dexter   = harena_semitarum_locus(s, via,
+            MURUS_DEXTER_Z + MURI_RECESSUS * (1.0f
+            - p->conversio_nunc));
+
         per (y = cy - II; y <= cy + II; y++)
         {
             s32 k = (x * II + y) % MURI_VARII;
 
             harena_formam_locare(index, &p->muri[k < ZEPHYRUM
-                ? k + MURI_VARII : k], ((f32)x + 0.5f) * MURI_LATUS,
-                (f32)y * MURI_ALTUM, MURI_Z, 0.0f);
+                ? k + MURI_VARII : k], sinister.x, (f32)y * MURI_ALTUM,
+                sinister.z, -sinister.directio);
             /* murus dexter a tergo solum videtur: oculus lateralis
              * post eum staret, ergo dum vertitur accedit */
             si (p->conversio_nunc > 0.0f)
             {
                 harena_formam_locare(index, &p->muri[(k + MURI_VARII
-                    + I) % MURI_VARII], ((f32)x + 0.5f) * MURI_LATUS,
-                    (f32)y * MURI_ALTUM, MURUS_DEXTER_Z + MURI_RECESSUS
-                    * (1.0f - p->conversio_nunc), PI);
+                    + I) % MURI_VARII], dexter.x, (f32)y * MURI_ALTUM,
+                    dexter.z, PI - dexter.directio);
             }
         }
     }
@@ -1014,22 +1299,31 @@ _carros_locare (
                    f32  z = a->z + (b->z - a->z) * p->pars;
                    f32  clivus = a->clivus + (b->clivus - a->clivus)
                        * p->pars;
-                   f32 c = (f32)cos((f64)clivus);
-                   f32 s = (f32)sin((f64)clivus);
+                   f32 directio = a->directio + (b->directio
+                       - a->directio) * p->pars;
+                   f32 devexitas = a->devexitas + (b->devexitas
+                       - a->devexitas) * p->pars;
+                   f32 via  = a->via + (b->via - a->via) * p->pars;
+                   f32 c    = (f32)cos((f64)clivus);
+                   f32 s    = (f32)sin((f64)clivus);
                    i32 j;
 
         si (p->c->abest[k])
         {
             perge;
         }
-        harena_formam_inclinare(index, &p->carri[k], x, y, z, clivus);
+        harena_formam_vertere(index, &p->carri[k], _v(x, y, z),
+            directio, devexitas, clivus);
         per (j = ZEPHYRUM; j < II; j++)
         {
             f32 r = j ? ROTAE_X : -ROTAE_X;
 
-            harena_formam_inclinare(index, &p->rota, x + r * c
-                - ROTAE_RADIUS * s, y + r * s + ROTAE_RADIUS * c, z,
-                -x / ROTAE_RADIUS);
+            f32 q = r * c - ROTAE_RADIUS * s;
+
+            harena_formam_vertere(index, &p->rota, _v(x + q * (f32)cos(
+                (f64)directio), y + r * s + ROTAE_RADIUS * c, z + q
+                * (f32)sin((f64)directio)), directio, devexitas, -via
+                / ROTAE_RADIUS);
         }
     }
 }
@@ -1047,40 +1341,61 @@ _videtur (
         * p->conversio_nunc;
 }
 
+/* res in semitis posita: @z in via recta */
+interior vacuum
+_in_via_locare (
+             StatuaLocatae* index,
+      constans HarenaForma* forma,
+    constans HarenaSemitae* s,
+                       f32  x,
+                       f32  y,
+                       f32  z)
+{
+    HarenaSemitaeLocus l = harena_semitarum_locus(s, x, z);
+
+    harena_formam_vertere(index, forma, _v(l.x, s->y + l.y + y, l.z),
+        l.directio, l.devexitas, 0.0f);
+}
+
 interior vacuum
 _semitas_locare (
        HarenaCarrusPictura* p,
              StatuaLocatae* index,
-    constans HarenaSemitae* s)
+                       i32  numerus)
 {
-    f32 x;
-    i32 k;
+    constans HarenaSemitae* s          = &p->c->campus.semitae[numerus];
+    constans HarenaDivisio* v          = &s->divisio;
+                       b32  dividitur  = v->x_finis > v->x_initii;
+                       f32  x         = s->x_aperta
+                           - HARENA_SEMITAE_APERTURA;
+                       i32 k;
 
-    si (_videtur(p, s->x_aperta - HARENA_SEMITAE_APERTURA, s->x_aperta))
+    per (k = ZEPHYRUM; k < MODULI && p->moduli[numerus][k].statua; k++)
     {
-        harena_formam_locare(index, &p->apertura, s->x_aperta
-            - HARENA_SEMITAE_APERTURA, s->y, 0.0f, 0.0f);
-    }
-    si (_videtur(p, s->x_clausa, s->x_clausa + HARENA_SEMITAE_APERTURA))
-    {
-        /* eadem, a fine spectata */
-        harena_formam_locare(index, &p->apertura, s->x_clausa
-            + HARENA_SEMITAE_APERTURA, s->y, 0.0f, PI);
-    }
-    per (x = s->x_aperta; x < s->x_clausa - 1.0f;
-        x += HARENA_SEMITAE_MODULUS)
-    {
-        si (_videtur(p, x, x + HARENA_SEMITAE_MODULUS))
+        si (_videtur(p, x, x + MODULI_LONGITUDO))
         {
-            harena_formam_locare(index, &p->latera, x, s->y, 0.0f,
-                0.0f);
+            harena_formam_locare(index, &p->moduli[numerus][k], x, s->y,
+                0.0f, 0.0f);
         }
+        x += MODULI_LONGITUDO;
     }
     per (x = s->x_aperta; x < s->x_clausa + 1.0f; x += ARCUUM_PASSUS)
     {
-        si (_videtur(p, x, x))
+        si (   _videtur(p, x, x) && !(dividitur && x > v->x_initii
+            - ARCUS_ABEST && x < v->x_finis))
         {
-            harena_formam_locare(index, &p->arcus, x, s->y, 0.0f, 0.0f);
+            _in_via_locare(index, &p->arcus, s, x, 0.0f, 0.0f);
+        }
+    }
+    si (   dividitur && _videtur(p, v->x_initii - SIGNI_ANTE,
+        v->x_initii))
+    {
+        x = v->x_initii - SIGNI_ANTE;
+        _in_via_locare(index, &p->arcus, s, x, 0.0f, 0.0f);
+        per (k = ZEPHYRUM; k < HARENA_SEMITARUM; k++)
+        {
+            _in_via_locare(index, &p->signa[v->gravitas[k] - I], s, x,
+                SIGNI_ALTUM, ((f32)k - 1.0f) * HARENA_SEMITAE_LATITUDO);
         }
     }
     per (k = ZEPHYRUM; k < s->impedimentorum; k++)
@@ -1089,11 +1404,11 @@ _semitas_locare (
 
         si (_videtur(p, i->x, i->x))
         {
-            harena_formam_locare(index, i->genus
+            _in_via_locare(index, i->genus
                 == HARENA_IMPEDIMENTUM_TRABS ? &p->trabs : i->genus
                 == HARENA_IMPEDIMENTUM_PLAUSTRUM ? &p->plaustrum
-                : &p->saxa[k % SAXA_VARIA], i->x, s->y, (f32)i->semita
-                * HARENA_SEMITAE_LATITUDO, 0.0f);
+                : &p->saxa[k % SAXA_VARIA], s, i->x, 0.0f,
+                (f32)i->semita * HARENA_SEMITAE_LATITUDO);
         }
     }
 }
@@ -1119,7 +1434,8 @@ harena_carrus_locare (
     {
         constans HarenaCarrusTractus* t = &c->tractus[k];
 
-        si (_videtur(p, t->x_initii, t->x_finis))
+        si (   p->tractus[k].statua && _videtur(p, t->x_initii,
+            t->x_finis))
         {
             harena_formam_locare(index, &p->tractus[k], t->x_initii,
                 t->y_initii, 0.0f, 0.0f);
@@ -1137,19 +1453,38 @@ harena_carrus_locare (
                 0.0f);
         }
     }
+    per (k = ZEPHYRUM; k < c->cordium; k++)
+    {
+        constans HarenaCarrusLocus* i = &c->corda[k];
+                HarenaSemitaeLocus  l = harena_semitarum_locus(
+                    harena_carrus_semitae(c, i->x), i->x, i->z);
+
+        si (   p->c->corda[k] == HARENA_COR_NATAT
+            && _videtur(p, i->x, i->x))
+        {
+            harena_formam_locare(index, &p->cor, l.x, l.y + i->y + 0.1f
+                * (f32)sin((f64)(mundi * 2.4f)), l.z, -PI * 0.5f
+                * p->conversio_nunc + 0.5f * (f32)sin((f64)(mundi
+                * 1.7f)));
+        }
+    }
     per (k = ZEPHYRUM; k < c->glandium; k++)
     {
         si (   !p->c->captae[k] && _videtur(p, c->glandes[k].x,
             c->glandes[k].x))
         {
-            harena_formam_locare(index, &p->glans, c->glandes[k].x,
-                c->glandes[k].y + 0.08f * (f32)sin((f64)(mundi * 3.0f
-                + (f32)k)), c->glandes[k].z, mundi * 1.6f);
+            HarenaSemitaeLocus l = harena_semitarum_locus(
+                harena_carrus_semitae(c, c->glandes[k].x),
+                c->glandes[k].x, c->glandes[k].z);
+
+            harena_formam_locare(index, &p->glans, l.x, l.y
+                + c->glandes[k].y + 0.08f * (f32)sin((f64)(mundi * 3.0f
+                + (f32)k)), l.z, mundi * 1.6f);
         }
     }
     per (k = ZEPHYRUM; k < c->semitarum; k++)
     {
-        _semitas_locare(p, index, &c->semitae[k]);
+        _semitas_locare(p, index, k);
     }
     per (k = ZEPHYRUM; k < c->stationum; k++)
     {

@@ -121,6 +121,8 @@ _mores (
     m.vorago_per   = h->mores.visus->vorago_per;
     m.bellum_per   = h->mores.visus->bellum_per;
     m.circus_per   = h->mores.visus->circus_per;
+    m.furtum_per   = h->mores.visus->furtum_per;
+    m.asseclae     = h->descensus.merces.peculium.res[PECULIUM_ASSECLA];
     m.machinae     = h->mores.visus->machinae;
     redde m;
 }
@@ -132,7 +134,8 @@ _visus (
     HarenaMores v = *h->mores.visus;
 
     v.oculi_sequela   = 1.0f;
-    v.oculi_altitudo  *= PROSPECTUS * (1.0f + h->recessus);
+    v.oculi_altitudo  *= h->descensus.in_furto
+        ? HARENA_FURTI_PROSPECTUS : PROSPECTUS * (1.0f + h->recessus);
     redde v;
 }
 
@@ -146,7 +149,7 @@ _picturam_novam (
     h->prior = h->pugna;
     harena_picturam_incipere(h->apparatus.pictura, &h->pugna, &visus);
     redde harena_descensus_picturam_locare(&h->apparatus.descensus,
-        &h->descensus);
+        &h->descensus, &h->pugna);
 }
 
 b32
@@ -563,11 +566,16 @@ _scribere (
         ? harena_scripturae_vis_carri(d->carrus, d->adventus)
         : d->in_circo
         ? harena_scripturae_vis_circi(d->circus, d->adventus)
+        : d->in_furto
+        ? harena_scripturae_vis_furti(d->furtum, d->adventus)
         : harena_scripturae_vis(&d->hypogeum, d->in_saltu
         ? d->saltus : NIHIL, d->adventus));
-    harena_scriptura_vita(s, ZEPHYRUM,
-        h->pugna.athletae[ZEPHYRUM].vita,
-        harena_descensus_vita(d, &mores), VI);
+    si (!d->in_furto)                  /* index rerum ibi stat */
+    {
+        harena_scriptura_vita(s, ZEPHYRUM,
+            h->pugna.athletae[ZEPHYRUM].vita,
+            harena_descensus_vita(d, &mores), VI);
+    }
     si (d->in_saltu)
     {
         harena_scriptura_saltus(s, d->saltus, &h->pugna, d->adventus);
@@ -592,7 +600,7 @@ _scribere (
         harena_scriptura_circus(s, d->circus, &h->pugna, &d->merces,
             h->mores.mercium, d->adventus);
     }
-    alioquin
+    alioquin si (!d->in_furto)         /* cum vocibus pingitur */
     {
         harena_scriptura_hypogeum(s, &d->hypogeum, &h->pugna,
             h->mores.gigantis, &d->merces, h->mores.mercium);
@@ -715,6 +723,12 @@ ambulator_hypogeum_pingere (
             pictrix, &h->scriptor);
     }
     _scribere(h);
+    si (h->descensus.in_furto && !h->arbor.patet)
+    {
+        harena_furtum_scribere(h->apparatus.descensus.furtum,
+            h->apparatus.pictura, &visus, &h->pugna, pictrix,
+            &h->scriptor);
+    }
     (vacuum)pictrix_tabulam_pingere(pictrix, h->scriptura, VERUM);
     piscina_reficere(h->piscina, nota);
     redde bene;

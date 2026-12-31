@@ -33,6 +33,15 @@
 #define HARENA_CARRUS_SEDES  0.55f       /* pedes supra rotas */
 #define HARENA_CARRUS_AMPLITUDO 1.9f     /* oculi summa, in ferro */
 
+/* cor rarum est, laesis frequentius: paulo antequam videatur, semel
+ * decernitur */
+nomen enumeratio {
+    HARENA_COR_IGNOTUM = ZEPHYRUM,
+    HARENA_COR_ABEST,
+    HARENA_COR_NATAT,
+    HARENA_COR_CAPTUM
+} HarenaCordisStatus;
+
 nomen structura {
     HarenaCarrusCampus campus;
     HarenaCarrusCorpus corpora[PUGNA_ATHLETAE];
@@ -41,19 +50,27 @@ nomen structura {
                    b32 abest[PUGNA_ATHLETAE];   /* extra viam: non
                                                  * pingitur; secundus
                                                  * ubi unus ludit */
-                   s32 profunditas;
-                   i32 statio;
-                   b32 captae[HARENA_CARRUS_GLANDES];
-                   i32 capti;        /* hoc gradu */
-                   i32 summa;        /* in hoc solo */
-                   i32 finis;        /* gradus post metam; ZEPHYRUM:
+                      s32 profunditas;
+                      i32 statio;
+                      b32 captae[HARENA_CARRUS_GLANDES];
+                      i32 capti;        /* hoc gradu */
+                      i32 summa;        /* in hoc solo */
+       HarenaCordisStatus corda[HARENA_CARRUS_CORDA];
+                      i32 sortes[HARENA_CARRUS_CORDA];   /* ex C */
+                      i32 finis;        /* gradus post metam; ZEPHYRUM:
                                       * nondum */
                    f32 oculus_x;
                    f32 oculus_y;
                    f32 oculus_amplitudo;   /* I: solita; in montibus
                                             * ipsa crescit */
-                   f32 oculus_z;
+                   f32 oculus_z;           /* in via recta: vide
+                                            * harena_semitarum_locus */
                    f32 conversio;          /* 0: a latere; 1: a tergo */
+                   b32 labitur[PUGNA_ATHLETAE];   /* per hiatum
+                                                   * semitae cadit */
+                   f32 reditus;            /* post hunc casum: ante
+                                            * partem ubi cecidit; 0: ad
+                                            * lucernam */
 } HarenaCarrus;
 
 /* suntne ex solis a latere quaedam carri? quodque @per_carros-um eorum
@@ -75,12 +92,13 @@ harena_carrus_incipere (
                      s32  profunditas,
                  Piscina* piscina);
 
-/* ad lucernam ante viam triplicem primam: ut statim ludatur. FALSUM:
- * nulla est */
+/* ad lucernam ante viam triplicem primam, aut statim ante partem
+ * @genus: ut statim ludatur. FALSUM: nulla est */
 b32
 harena_carrus_ad_semitas (
-    HarenaCarrus* carrus,
-           Pugna* pugna);
+            HarenaCarrus* carrus,
+                   Pugna* pugna,
+    HarenaSemitarumGenus  genus);
 
 /* gradus unus; extra viam triplicem ex voluntatibus saltus solus
  * legitur */

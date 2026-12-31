@@ -20,7 +20,7 @@
 #include "corpora_forma.h"
 #include "stereometria.h"
 
-#define HARENA_VORAGO_RES       LXIV
+#define HARENA_VORAGO_RES       CXCII
 #define HARENA_VORAGO_SCALA     0.25f    /* res mensae -> mundus */
 
 /* mensa in camera, unitatibus mundi */
@@ -46,7 +46,9 @@
 /* quid locus sit: res aliae, custodes alii */
 nomen enumeratio {
     HARENA_CAMERA_CONVIVII = ZEPHYRUM,    /* gigas lapideus */
-    HARENA_CAMERA_OFFICINAE             /* truces duo */
+    HARENA_CAMERA_OFFICINAE,            /* truces duo */
+    HARENA_CAMERA_LUDI                  /* castellum ligneum in mensa
+                                         * (harena_ludicrum.h); gigas */
 } HarenaCameraGenus;
 
 nomen enumeratio {
@@ -89,6 +91,18 @@ nomen enumeratio {
     HARENA_RES_CRYSTALLUS,
     HARENA_RES_SAXUM,             /* a gigante iactum */
     HARENA_RES_RUDERA,            /* portam scalarum obstruunt */
+    /* ludicra in mensa: tigna primum */
+    HARENA_RES_LATER,
+    HARENA_RES_CUBUS,
+    HARENA_RES_PINNA,
+    HARENA_RES_TRABS,
+    HARENA_RES_CONUS,
+    HARENA_RES_TECTUM,
+    HARENA_RES_ALEA,
+    HARENA_RES_ARBOR,
+    HARENA_RES_HEROS,             /* persona ludi in basi */
+    HARENA_RES_HOSTIS,            /* bestia in basi */
+    HARENA_RES_BALLISTA,
     HARENA_RES_FORMAE,            /* hucusque formam habent */
     /* creaturae pugnae: locus solus */
     HARENA_RES_LIMAX = HARENA_RES_FORMAE,
@@ -99,7 +113,9 @@ nomen enumeratio {
 nomen enumeratio {
     HARENA_PARS_CAPSA = ZEPHYRUM,  /* a: latitudo, c: profunditas */
     HARENA_PARS_PRISMA,            /* a: radius imus, c: summus */
-    HARENA_PARS_TABULA             /* capsa angulis sectis */
+    HARENA_PARS_TABULA,            /* capsa angulis sectis */
+    HARENA_PARS_CUNEUS             /* capsa, sed summum culmen est
+                                    * secundum x */
 } HarenaParsGenus;
 
 /* medium imi in (x, y, z); b altitudo est */
@@ -149,6 +165,10 @@ CorporaConvexumExitus
 harena_res_solidum (
     constans HarenaResPars* pars,
            CorporaConvexum* convexum);
+
+/* sedes duorum qui ludunt: utrimque iuxta mensam */
+#define HARENA_SEDIS_X          2.85f
+#define HARENA_SEDIS_ALTA       0.5f
 
 /* res in mensa, medio mensae in origine, unitatibus mensae.
  * Redde: quot; ZEPHYRUM si locus alicui deest (non fit) */

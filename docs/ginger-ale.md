@@ -859,6 +859,7 @@ Bells, computed as sums of fading tones: no recordings. A bell is a line in `mus
 |---|---|---|
 | `sonus_loci` | How loud each background sound should be, from season, hour and place. | `sonus_loci_promovere(&s, &locus, dt)` |
 | `sonus_ambiens` | Plays the background sounds, and calls placed in the world. | `sonus_ambiens_curare(&s, tempus_anni, hora, ms, legere, ctx)` |
+| `cantus_virgae` | A theremin for one stick: the pitch glides and leans towards a five-note scale. | `cantus_virgae_moderari(&a, held, x, y)` |
 | `sonus_brevis` | Plays one short sound: a jump, a coin, a landing. | `sonus_brevis_sonare(&s, &nummus, 1.0f, 0.0f)` |
 | `sonus_musicus` | Plays a piece of music from the song book while the game runs, in a loop, and fades when the place changes. | `sonus_musicus_petere(&m, "fodina")` |
 | `sonus_perpetuus` | A sound that lasts as long as something happens, such as wheels on a rail. | `sonus_perpetuus_ponere(&p, 0.5f, 0.0f)` |
@@ -1346,13 +1347,19 @@ Once or twice in a ride the camera swings behind the cart and there are three
 rails side by side: left and right change rails, rocks are jumped, beams are
 ducked under (hold down, or the dodge button), and wagons have to be steered
 around. Then it swings back. `-semitae` starts right before such a stretch.
+After the first obstacles a stretch goes on with two or three of these, in an
+order the level decides: the whole bed of rails bends left and right
+(`-flexae`), rails break off and only one or two go on (`-fractae`), or the
+rails part, each on its own fast curve, with signs that show how many acorns
+and how much trouble each way holds (`-divisae`). Now and then a heart floats
+at the top of a high jump or on the hardest way, more often when you are hurt.
 Every
 second one that is left is a kart race of three laps against five of the other
 characters (`harena.circus.per`; floors 8, 20 and 32, `-circus`): A drives, X
 brakes, B or a trigger hops and drifts, and a long drift gives a boost. On floor 4, and
 then every few floors (`harena.vorago.per`), you are a hole instead: you
 swallow the things on a table, then the whole room, then a hall with a
-stone golem and the rubble over the stairs; `-vorago` starts there, `-alchemista` in the alchemist's lab with two trolls (every second hole floor). On floor 7, and then every few floors
+stone golem and the rubble over the stairs; `-vorago` starts there, `-alchemista` in the alchemist's lab with two trolls (every second hole floor), `-ludicrum` in the courtyard of a wooden toy castle that two monsters have set up on their table (every third hole floor, only with this option). On floor 7, and then every few floors
 (`harena.bellum.per`), you cross a battlefield: an endless stream of enemies
 walks down three lanes, friendly towers shoot at them, and halfway you defend
 a crystal for 30 seconds before the way to the stairs opens; `-bellum` starts
@@ -1373,8 +1380,16 @@ to the rug, or drop it (strike again). Monsters only chase you when they see you
 with a thing: whoever catches you carries it back home, and nothing else is
 lost. Among the turnips in a garden bed you are just another turnip while you sit
 still, and nobody looks under a table. A squeak (jump) lures them. With all three
-things on the rug the crow pushes its bookshelf aside. Yellow dots on the ground
-show how far a monster sees.
+things on the rug the crow pushes its bookshelf aside. A sprinkler, a kettle or a
+music box (two of them in every room) can be turned on with a strike: the nearest
+monster with nothing better to do has to walk over and turn it off again. Hold
+dash to sing (up and down bends the note): every monster in the room slowly drifts
+over, harmless and dreamy, for as long as you sing and four seconds longer.
+
+Once you own a seedling, the dungeon can have this level too: with the
+setting `harena.furtum.per` 18 it takes floors 14, 32 and 50 (0, the default: none;
+one player only). You are one of your own seedlings there, and the crow pays ten
+acorns for every thing. `-furtum` alone always starts the level by itself.
 
 Trolls guard the hoist from floor 6: one on floor 6, two on 9, three on 12 and below
 (`harena_hypogeum_trucum`). `-truces 1`, `-truces 2` and `-truces 3` start in a room with
@@ -1397,7 +1412,7 @@ down, so `-solum 7` is the battlefield.
 | `harena_saltus_pictura` | Draws it: stones, planks, spikes, lanterns, and the camera from the side. | `harena_saltus_picturam_incipere(p, pictrix, &saltus)` |
 | `harena_carrus` | The rules of a minecart floor: hearts, lanterns to come back to, acorns, two carts. | `harena_carrus_incipere(&carrus, &pugna, &mores, semen, profunditas, piscina)` |
 | `harena_carrus_campus` | Makes the track from a seed and a depth, moves a cart on it, and proves that it can be finished. | `harena_carrus_campum_generare(semen, profunditas, 0, &campus)` |
-| `harena_semitae` | The stretch seen from behind the cart: three rails, rocks to jump, beams to duck under, wagons to steer around, and a path that is always free. | `harena_semitas_generare(&sors, x, y, celeritas, difficultas, docet, &semitae)` |
+| `harena_semitae` | The stretch seen from behind the cart: three rails, rocks to jump, beams to duck under, wagons to steer around, bends, broken rails and a parting of the ways, and a path that is always free. | `harena_semitas_generare(&sors, x, y, celeritas, difficultas, docet, &semitae)` |
 | `harena_carrus_pictura` | Draws it: rails on trestles, carts, rocks, stalactites, acorns. | `harena_carrus_picturam_incipere(p, pictrix, &carrus)` |
 | `harena_circus` | The rules of a race floor: start, three laps, places, five rivals, acorns, slimes on the road, coming back after a fall. Nobody can lose. | `harena_circus_incipere(&circus, &pugna, &mores, &vehiculi, semen, profunditas, piscina)` |
 | `harena_circus_campus` | Makes the track of a race floor from a seed and a depth, with ramps, boost pads, acorns and slimes. | `harena_circus_campum_generare(&campus, semen, profunditas, piscina)` |
@@ -1405,6 +1420,8 @@ down, so `-solum 7` is the battlefield.
 | `harena_vorago` | The rules of a hole floor, phase by phase: table, room, golem hall, rubble, then your own character walks down the stairs. Cannot be lost. | `harena_vorago_incipere(&vorago, &pugna, &mores, semen, profunditas)` |
 | `harena_vorago_scaena` | One set of things with its physics and its hole; what every phase shares. | `harena_scaena_agere(&scaena, &devoratio)` |
 | `harena_vorago_aula` | The last hall: thrown boulders feed the hole until the golem fits; in the lab two trolls stand there instead. | `harena_aula_gradi(&aula, &pugna, &mores, NIHIL, x, z, &devoratio)` |
+| `harena_ludicrum` | The toy castle on the table: loose wooden blocks, figures on stands, and the courtyard in which the hole starts. | `harena_ludicrum_instruere(res, semen)` |
+| `harena_ludicrum_pictura` | The models of the toys: blocks painted like stone but bare wood underneath, trees, a die, painted grass. | `harena_ludicrum_fingere(&faber, genus, varietas)` |
 | `harena_vorago_voces` | What the creatures say or think about the hole: short lines by cause, at most three at a time. | `harena_voces_gradi(&voces, &visa)` |
 | `harena_vorago_sermones` | All the lines, one per row, by speaker, cause, room and thing; add yours here. | `harena_vorago_sermones(&numerus)` |
 | `sermones` | Picks a line from any table and remembers what was heard, so nothing comes again soon. | `sermones_eligere(tabula, numerus, &memoria, &petitum, &sors)` |

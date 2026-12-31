@@ -24,6 +24,7 @@
 #include "harena_hypogeum_pictura.h"
 #include "harena_elementa_pictura.h"
 #include "harena_fauces_pictura.h"
+#include "harena_furti_pictura.h"
 #include "harena_iactus_pictura.h"
 #include "harena_lumen.h"
 #include "harena_machinae_pictura.h"
@@ -51,6 +52,7 @@ nomen structura {
        HarenaVoragoPictura* vorago;
        HarenaCircusPictura* circus;
        HarenaBellumPictura* bellum;
+        HarenaFurtiPictura* furtum;
         HarenaGigasPictura* gigantis;
        HarenaMercesPictura* mercium;
        HarenaIactusPictura* iactuum;
@@ -81,11 +83,13 @@ harena_descensus_picturam_illuminare (
     HarenaDescensusPictura* p,
                HarenaLumen* lumen);
 
-/* locus novus; @d vivat dum pingitur. FALSUM: memoria deest */
+/* locus novus; @d et @pugna vivant dum pinguntur. FALSUM: memoria
+ * deest */
 b32
 harena_descensus_picturam_locare (
       HarenaDescensusPictura* p,
-    constans HarenaDescensus* d);
+    constans HarenaDescensus* d,
+              constans Pugna* pugna);
 
 /* muri, porta, scala: post harena_descensus_gradi */
 vacuum

@@ -8,6 +8,8 @@
 
 /* unda in terra ipsa stat; altior: tectum, murus, saxum magnum */
 #define SUPER_TERRAM       3.2f
+/* palus vadosa ambulatur, sed aqua videtur; pons supra eam licet */
+#define SUPER_AQUAM        0.5f
 
 /* tabula */
 #define APPARENDI          4.0f      /* per secundam */
@@ -45,14 +47,20 @@ _licet (
        b32  in_aere)
 {
     constans AmbulatorCirculi* a = (constans AmbulatorCirculi*)ctx;
-                          f32  supra;
+                          f32  humus;
+                          f32  libra;
 
     si (!a->regio || in_aere)
     {
         redde VERUM;
     }
-    supra = y - terrenum_altitudo(a->regio, x, z);
-    redde supra < SUPER_TERRAM;
+    humus = terrenum_altitudo(a->regio, x, z);
+    libra = terrenum_aqua_loci(a->regio, x, z);
+    si (libra > humus && y < libra + SUPER_AQUAM)
+    {
+        redde FALSUM;
+    }
+    redde y - humus < SUPER_TERRAM;
 }
 
 b32
