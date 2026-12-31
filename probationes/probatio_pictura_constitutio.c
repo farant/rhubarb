@@ -41,6 +41,23 @@ _sectio_tabula (
     CREDO_FALSUM(constitutio_ponere(tabula, CONSTITUTIO_MANUS, &a,
         PICTURA_CLARITATIS_VALOR, constitutio_valor_fractus(1.5f),
         &causa));
+    CREDO_GRADUS("acumen: solum in schirmate densissimo");
+    CREDO_VERUM(mores.acumen == 0.85f);
+    CREDO_VERUM(pictura_acuminis_scala(&mores, 2880, 1864) == 0.85f);
+    CREDO_VERUM(pictura_acuminis_scala(&mores, 2560, 1440) == 1.0f);
+    CREDO_VERUM(pictura_acuminis_scala(&mores, 1920, 1080) == 1.0f);
+    CREDO_VERUM(pictura_acuminis_scala(&mores, ZEPHYRUM, ZEPHYRUM)
+        == 1.0f);
+    CREDO_VERUM(constitutio_ponere(tabula, CONSTITUTIO_MANUS, &a,
+        PICTURA_ACUMINIS_VALOR, constitutio_valor_fractus(1.0f),
+        &causa));
+    (vacuum)constitutio_ligata_scribere(tabula, FALSUM);
+    CREDO_VERUM(pictura_acuminis_scala(&mores, 2880, 1864) == 1.0f);
+
+    CREDO_GRADUS("clavis: tres gradus in orbem");
+    CREDO_VERUM(pictura_acumen_proximum(1.0f) == 0.85f);
+    CREDO_VERUM(pictura_acumen_proximum(0.85f) == 0.75f);
+    CREDO_VERUM(pictura_acumen_proximum(0.75f) == 1.0f);
     constitutio_destruere(tabula);
 }
 

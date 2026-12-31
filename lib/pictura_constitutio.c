@@ -19,7 +19,11 @@ hic_manens constans ConstitutioMos MORES[] = {
     { PICTURA_CLARITATIS_VALOR, CONSTITUTIO_FRACTUS,
       offsetof(PicturaMores, claritas),
       "0", "1", "0.25",
-      "Rooms: 0 dark and warm corners, 1 bright everywhere" }
+      "Rooms: 0 dark and warm corners, 1 bright everywhere" },
+    { PICTURA_ACUMINIS_VALOR, CONSTITUTIO_FRACTUS,
+      offsetof(PicturaMores, acumen),
+      "0.5", "1", "0.05",
+      "Dungeon light, very dense screens: 1 sharpest, less is faster" }
 };
 
 PicturaMores
@@ -30,6 +34,7 @@ pictura_mores_ordinarii (vacuum)
     m.tuber     = FALSUM;
     m.lumen     = VERUM;
     m.claritas  = 0.25f;
+    m.acumen    = 0.85f;
     redde m;
 }
 
@@ -50,6 +55,24 @@ pictura_tuberis_qualitas (vacuum)
     q.umbrator_simplex  = VERUM;
     q.focorum_umbrae    = ZEPHYRUM;
     redde q;
+}
+
+f32
+pictura_acuminis_scala (
+    constans PicturaMores* mores,
+                      i32  latitudo,
+                      i32  altitudo)
+{
+    redde altitudo > ZEPHYRUM
+        && latitudo >= PICTURA_DENSA_PIXELA / altitudo
+        ? mores->acumen : 1.0f;
+}
+
+f32
+pictura_acumen_proximum (
+    f32 acumen)
+{
+    redde acumen > 0.86f ? 0.85f : acumen > 0.76f ? 0.75f : 1.0f;
 }
 
 b32

@@ -10,6 +10,10 @@
  * "pictura.lumen" et una scala "pictura.claritas". Ordinarie anguli
  * obscuriores et calidi (Franus, 2026-12-30).
  *
+ * ACUMEN: "pictura.acumen", pars lateris qua scaena sub novo lumine
+ * antri pingitur ubi schirma densissimum est; scripturae plenae manent
+ * (Franus, 2026-12-31: 0.85 gradus primus).
+ *
  * USUS:
  *   mores = pictura_mores_ordinarii();
  *   pictura_constitutio_instituere(tabula, &mores, &causa);
@@ -28,6 +32,10 @@
 #define PICTURA_LUMINIS_VALOR    "pictura.lumen"
 #define PICTURA_CLARITATIS_VALOR "pictura.claritas"
 #define PICTURA_CLARITATIS_GRADUS 0.25f
+#define PICTURA_ACUMINIS_VALOR   "pictura.acumen"
+/* pixela picturae a quibus schirma densissimum habetur: ultra
+ * 2560x1440, intra 2880x1864 */
+#define PICTURA_DENSA_PIXELA     4000000u
 /* terra infinita: tesserae pictae et herbosae in quamque partem */
 #define PICTURA_TUBERIS_RADIUS   III
 #define PICTURA_TUBERIS_GRAMEN   I
@@ -36,6 +44,8 @@ nomen structura {
     b32 tuber;
     b32 lumen;       /* conclavia: umbrae lucernarum et lux reflexa */
     f32 claritas;    /* conclavia: 0 obscura et calida .. I clara */
+    f32 acumen;      /* lumen antri in schirmate densissimo: scala
+                      * picturae, 0.5 .. I */
 } PicturaMores;
 
 PicturaMores
@@ -43,6 +53,19 @@ pictura_mores_ordinarii (vacuum);
 
 StatuaPictrixQualitas
 pictura_tuberis_qualitas (vacuum);
+
+/* scala picturae sub novo lumine: acumen si schirma densissimum est,
+ * aliter I */
+f32
+pictura_acuminis_scala (
+    constans PicturaMores* mores,
+                      i32  latitudo,
+                      i32  altitudo);
+
+/* gradus proximus clavis: I, 0.85, 0.75, iterum I */
+f32
+pictura_acumen_proximum (
+    f32 acumen);
 
 /* modulum "pictura" instituere et @mores ligare. @mores ordinarii
  * sint; vivant dum tabula */

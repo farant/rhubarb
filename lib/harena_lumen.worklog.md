@@ -101,3 +101,13 @@ Dead end, do not repeat: a copy of the lit shader WITHOUT `discard` is
 reason is that the GPU shares 2x2 blocks between triangles, and our
 flat normals come from screen derivatives of exactly those blocks.
 `[[early_fragment_tests]]` and `[[primitive_id]]` did not help.
+
+## 2026-12-31: 85 % sharpness on very dense screens (Fran's choice)
+
+`pictura.acumen` (0.85): share of the width and height at which the
+scene is drawn, used only with the new dungeon light and only when the
+window has 4 million pixels or more (`PICTURA_DENSA_PIXELA`), so
+2560x1440 and below stay full. Text and hearts are drawn after the
+enlargement and stay sharp. F9 or the settings panel changes it;
+`-qualitas` and potato win over it. Mac mini 2880x1864, 900 frames,
+two runs each: hall 14.98 to 11.72 ms, cellar 12.09 to 9.42.

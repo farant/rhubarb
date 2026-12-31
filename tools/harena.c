@@ -149,9 +149,12 @@ externus constans ProvenientiaRelatio provenientia_harena;
 
 /* quae lusor in tabella Anglice legit */
 hic_manens constans TabellaInscriptio INSCRIPTIONES[] = {
-    { PICTURA_TUBERIS_VALOR, "Picture", "full", "potato" }
+    { PICTURA_TUBERIS_VALOR, "Picture", "full", "potato" },
+    { PICTURA_ACUMINIS_VALOR, "Sharpness", NIHIL, NIHIL }
 };
 #define IUSSUM_MAXIMUM        CC
+/* nota acuminis in schirmate */
+#define ACUMINIS_QUADRA       CXX
 /* post finem: tot gradus antequam bulla iterum incipiat */
 #define FINIS_GRADUS          XLV
 /* mus tot gradus immotus: via glandis evanescit */
@@ -222,6 +225,8 @@ nomen structura {
            HarenaMores  visus;
           PicturaMores  picturae;
                    b32  tuber;           /* pictura simplex valet */
+                   f32  scala;           /* quae in pictrice valet */
+                   i32  acuminis_quadra; /* nota clavis F9 manet */
                    b32  qualitas_data;   /* -qualitas vincit */
          HypogeumMores  incolarum;
                    b32  in_hypogeo;     /* pro conclavi */
@@ -339,7 +344,7 @@ _usus (vacuum)
         "               [-artes SKILLS] [-arcus SKILLS]\n"
         "               [-ictus SKILLS] [-pagina 1|2|3|4|5]\n"
         "               [-asseclae N [-formae]]"
-        " [-lumen 0..5 (real light, F7 F8)]]\n");
+        " [-lumen 0..5 (real light, F7 F8 F9)]]\n");
     fprintf(stderr,
         "              [-gigas [-duo]] [-truces 1..3 [-duo]]"
         " [-insidiae]\n"
@@ -2053,6 +2058,29 @@ _fundum_obscurare (
 }
 
 interior vacuum
+_acumen_scribere (
+    Cursus* cursus)
+{
+    character textus[LXXX];
+          i32 latitudo;
+          i32 altitudo;
+
+    pictrix_magnitudo(cursus->fenestra.pro.pictrix, &latitudo,
+        &altitudo);
+    si (latitudo * altitudo < PICTURA_DENSA_PIXELA)
+    {
+        sprintf(textus, "Sharpness 100%% (this window is small)");
+    }
+    alioquin
+    {
+        sprintf(textus, "Sharpness %.0f%%   F9 changes it",
+            (f64)cursus->picturae.acumen * 100.0);
+    }
+    harena_scriptura_linea(&cursus->scriptor, CLXVIII, VERUM,
+        RGB(CC, CCVIII, CCXII), textus);
+}
+
+interior vacuum
 _scripturam_pingere (
     Cursus* cursus)
 {
@@ -2097,6 +2125,14 @@ _scripturam_pingere (
         harena_scriptura_linea(s, CLXVIII, FALSUM,
             RGB(CC, CCVIII, CCXII),
             "Up Down   Left Right change   O default   Tab plays");
+    }
+    si (cursus->acuminis_quadra > ZEPHYRUM)
+    {
+        cursus->acuminis_quadra--;
+        si (!cursus->tabella_patet)
+        {
+            _acumen_scribere(cursus);
+        }
     }
     (vacuum)pictrix_tabulam_pingere(cursus->fenestra.pro.pictrix,
         cursus->scriptura, VERUM);
@@ -2192,21 +2228,55 @@ _defectus_curare (
 }
 
 /* @pars: ubi inter gradum priorem et praesentem */
-/* numerus "pictura.tuber" mutatus in pictricem; ludus idem manet */
+/* acumen ad novum lumen antri solum pertinet; tuber suum habet */
+interior b32
+_acumen_valet (
+    constans Cursus* cursus)
+{
+    redde cursus->lumen && cursus->picturae.lumen
+        && !cursus->picturae.tuber;
+}
+
+/* numeri "pictura.tuber" et "pictura.acumen" mutati in pictricem;
+ * ludus idem manet */
 interior vacuum
 _picturam_curare (
     Cursus* cursus)
 {
-    StatuaPictrixQualitas qualitas = pictura_tuberis_qualitas();
+    StatuaPictrixQualitas qualitas;
+                      i32 latitudo;
+                      i32 altitudo;
+                      f32 scala = 1.0f;
 
-    si (   cursus->qualitas_data
-        || cursus->tuber == cursus->picturae.tuber)
+    si (cursus->qualitas_data)
     {
         redde;
     }
-    cursus->tuber = cursus->picturae.tuber;
+    si (_acumen_valet(cursus))
+    {
+        pictrix_magnitudo(cursus->fenestra.pro.pictrix, &latitudo,
+            &altitudo);
+        scala = pictura_acuminis_scala(&cursus->picturae, latitudo,
+            altitudo);
+    }
+    si (   cursus->tuber == cursus->picturae.tuber
+        && cursus->scala == scala)
+    {
+        redde;
+    }
+    cursus->tuber  = cursus->picturae.tuber;
+    cursus->scala  = scala;
+    qualitas       = statua_pictrix_qualitas_ordinaria();
+    si (cursus->tuber)
+    {
+        qualitas = pictura_tuberis_qualitas();
+    }
+    alioquin
+    {
+        qualitas.scala = scala;
+    }
     statua_pictrix_qualitatem_ponere(cursus->fenestra.pro.sp,
-        cursus->tuber ? &qualitas : NIHIL);
+        &qualitas);
 }
 
 interior vacuum
@@ -3076,6 +3146,30 @@ _socium_curare (
     }
 }
 
+/* F9: gradus proximus in tabulam, ut tabella eundem monstret */
+interior vacuum
+_acumen_mutare (
+    Cursus* cursus)
+{
+    ConstitutioAuctor auctor;
+     ConstitutioCausa causa;
+
+    si (cursus->qualitas_data || !_acumen_valet(cursus))
+    {
+        redde;
+    }
+    memset(&auctor, ZEPHYRUM, magnitudo(auctor));
+    auctor.auctor = chorda_ex_literis("homo", cursus->piscina);
+    auctor.tempus = _nunc();
+    si (constitutio_ponere(cursus->tabula, CONSTITUTIO_MANUS, &auctor,
+        PICTURA_ACUMINIS_VALOR, constitutio_valor_fractus(
+            pictura_acumen_proximum(cursus->picturae.acumen)), &causa))
+    {
+        (vacuum)constitutio_ligata_scribere(cursus->tabula, FALSUM);
+        cursus->acuminis_quadra = ACUMINIS_QUADRA;
+    }
+}
+
 /* FALSUM: exeundum */
 interior b32
 _iussa_curare (
@@ -3106,6 +3200,10 @@ _iussa_curare (
     {
         cursus->picturae.claritas = cursus->picturae.claritas > 0.99f
             ? 0.0f : cursus->picturae.claritas + 0.25f;
+    }
+    si (ligamina_ictum(&f->ligamina, HARENA_ACTIO_ACUMEN))
+    {
+        _acumen_mutare(cursus);
     }
     si (ligamina_ictum(&f->ligamina, HARENA_ACTIO_ARBOR))
     {
