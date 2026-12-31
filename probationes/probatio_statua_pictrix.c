@@ -1060,15 +1060,6 @@ _sectio_praeparatio (
     CREDO_AEQUALIS_I32(pictrix_res_vivae(s.pictrix), basis + III);
     CREDO_VERUM(statua_pictrix_parare(s.sp, b));
     CREDO_VERUM(statua_pictrix_parare(s.sp, b));    /* iterum: nihil */
-    /* imago fida: clavis eadem manet, textura una */
-    CREDO_FALSUM(statua_pictrix_imagini_fidere(s.sp, NIHIL));
-    CREDO_VERUM(statua_pictrix_imagini_fidere(s.sp, &b->texturae[
-        ZEPHYRUM]));
-    statua_pictrix_dimittere(s.sp, b);
-    CREDO_VERUM(statua_pictrix_parare(s.sp, b));
-    CREDO_AEQUALIS_I32(statua_pictrix_geometriae(s.sp), I);
-    CREDO_AEQUALIS_I32(statua_pictrix_texturae(s.sp), I);
-    CREDO_AEQUALIS_I32(pictrix_res_vivae(s.pictrix), basis + III);
     CREDO_VERUM(_machina_pingere(&s, l, I, &o, &numeri));
     CREDO_AEQUALIS_I32(numeri.imparatae, ZEPHYRUM);
     CREDO_AEQUALIS_I32(numeri.pictiones, II);
@@ -1128,6 +1119,21 @@ _sectio_praeparatio (
     statua_pictrix_omnes_dimittere(NIHIL);
     CREDO_FALSUM(statua_pictrix_parata(s.sp, a));
     CREDO_FALSUM(statua_pictrix_parata(s.sp, b));
+    CREDO_AEQUALIS_I32(pictrix_res_vivae(s.pictrix), basis);
+
+    /* post ultimam mutationem pixelorum: fides dum pictrix vivit manet */
+    CREDO_GRADUS("imago fida: clavis eadem manet, textura una");
+    CREDO_VERUM(statua_pictrix_parare(s.sp, a));
+    CREDO_VERUM(statua_pictrix_parare(s.sp, b));
+    CREDO_FALSUM(statua_pictrix_imagini_fidere(s.sp, NIHIL));
+    CREDO_VERUM(statua_pictrix_imagini_fidere(s.sp, &b->texturae[
+        ZEPHYRUM]));
+    statua_pictrix_dimittere(s.sp, b);
+    CREDO_VERUM(statua_pictrix_parare(s.sp, b));
+    CREDO_AEQUALIS_I32(statua_pictrix_geometriae(s.sp), I);
+    CREDO_AEQUALIS_I32(statua_pictrix_texturae(s.sp), I);
+    CREDO_AEQUALIS_I32(pictrix_res_vivae(s.pictrix), basis + III);
+    statua_pictrix_omnes_dimittere(s.sp);
     CREDO_AEQUALIS_I32(pictrix_res_vivae(s.pictrix), basis);
 
     CREDO_GRADUS("statua vacua paratur sine rebus et nihil pingit");
