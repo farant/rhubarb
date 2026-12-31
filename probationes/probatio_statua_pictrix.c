@@ -1060,12 +1060,6 @@ _sectio_praeparatio (
     CREDO_AEQUALIS_I32(pictrix_res_vivae(s.pictrix), basis + III);
     CREDO_VERUM(statua_pictrix_parare(s.sp, b));
     CREDO_VERUM(statua_pictrix_parare(s.sp, b));    /* iterum: nihil */
-    /* imago fida: clavis eadem manet, textura una */
-    CREDO_FALSUM(statua_pictrix_imagini_fidere(s.sp, NIHIL));
-    CREDO_VERUM(statua_pictrix_imagini_fidere(s.sp, &b->texturae[
-        ZEPHYRUM]));
-    statua_pictrix_dimittere(s.sp, b);
-    CREDO_VERUM(statua_pictrix_parare(s.sp, b));
     CREDO_AEQUALIS_I32(statua_pictrix_geometriae(s.sp), I);
     CREDO_AEQUALIS_I32(statua_pictrix_texturae(s.sp), I);
     CREDO_AEQUALIS_I32(pictrix_res_vivae(s.pictrix), basis + III);
@@ -1122,6 +1116,12 @@ _sectio_praeparatio (
 
     CREDO_GRADUS("omnes dimittere: statuae ipsae non leguntur");
     CREDO_VERUM(statua_pictrix_parare(s.sp, a));
+    CREDO_VERUM(statua_pictrix_parare(s.sp, b));
+    /* imago fida: clavis eadem manet, textura una */
+    CREDO_FALSUM(statua_pictrix_imagini_fidere(s.sp, NIHIL));
+    CREDO_VERUM(statua_pictrix_imagini_fidere(s.sp, &b->texturae[
+        ZEPHYRUM]));
+    statua_pictrix_dimittere(s.sp, b);
     CREDO_VERUM(statua_pictrix_parare(s.sp, b));
     CREDO_AEQUALIS_I32(pictrix_res_vivae(s.pictrix), basis + III);
     statua_pictrix_omnes_dimittere(s.sp);

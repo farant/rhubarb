@@ -153,7 +153,7 @@ structura StatuaPictrix {
     PictrixApparatus  lucidi[FACIES_NUMERUS];    /* sine lucernis */
     PictrixApparatus  lucerni[FACIES_NUMERUS];   /* cum lucernis aut
                                  * luce a parietibus reddita */
-                 b32  lucernis_utendum;          /* hoc quadro */
+                 b32 lucernis_utendum;          /* hoc quadro */
     /* PROFUNDITAS PRAEVIA: res quae nihil excidunt primum sine colore
      * pinguntur (praevii), deinde ut lucidi (solidi); ita focis
      * densis pixela sola quae videntur illuminantur. Cum primum
@@ -2497,6 +2497,12 @@ _pictionem_componere (
             ? sp->herbae_focorum[facies] : sp->herbosi[facies];
         propria->tabulae[2]  = materia->herbosa;
     }
+    /* res cedens dum velum adest: umbrator apertus velum non habet */
+    alioquin si (   materia && materia->cedens && sp->velum_adest
+                 && c->apparatus == sp->lucidi)
+    {
+        pictio->apparatus = sp->lucerni[facies];
+    }
     /* res quae hoc quadro nihil excidit: profunditas eius praevia */
     alioquin si (   sp->solidis_utendum && c->apparatus == sp->lucerni
                  && propria->varia[0] <= 0.0f
@@ -4022,8 +4028,8 @@ statua_pictrix_focos_praeparare (
     {
         redde FALSUM;
     }
-    herbae  = _herbas_focorum_parare(sp);
-    solidi  = _solidos_parare(sp);
+    herbae = _herbas_focorum_parare(sp);
+    solidi = _solidos_parare(sp);
     redde _focos_struere(sp, VERUM) && herbae && solidi;
 }
 

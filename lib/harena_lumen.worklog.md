@@ -180,3 +180,9 @@ A comparison with `-electio 1` hidden shows only the character menu. Use
 -initium-x 174 -initium-z 1735 -gyrus 330` for the island a player gets.
 It caught a real merge slip: petals took the sky light with the
 unturned normal.
+
+The fading houses (`cedens`, velum) cost 0.3 ms a frame on the island in
+the same way, so `apertus` leaves them out too: a fading thing is given to
+`lucidus` while `velum_adest`. Lesson: anything added to `via_lucis` goes
+behind one of the constants `plena` or `lumina`, or every outdoor pixel
+pays for it.
