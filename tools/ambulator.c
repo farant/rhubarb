@@ -10142,12 +10142,15 @@ _vivere (
         constans AmbulatorScansioNumeri* n = &cursus->scansio.numeri;
 
         imprimere("scansio: finis: prehensiones %u, emersiones %u,"
-            " lapsus %u, regiones %u, collectio maxima %ld ms\n",
+            " lapsus %u, regiones %u, frustra %u, collectio"
+            " maxima %ld ms, opus maximum %ld ms\n",
             (insignatus integer)n->prehensiones,
             (insignatus integer)n->emersiones,
             (insignatus integer)n->lapsus,
             (insignatus integer)n->regiones,
-            (longus)n->collectio_summa);
+            (insignatus integer)n->frustra,
+            (longus)n->collectio_summa,
+            (longus)n->opus_summum);
     }
     ambulator_scansionem_destruere(&cursus->scansio);
     ambulator_pedes_destruere(cursus->pedes);

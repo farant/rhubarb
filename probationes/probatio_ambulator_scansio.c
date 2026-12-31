@@ -6,6 +6,7 @@
  * regio in vocatu ipso struitur, cursus iterum idem est. */
 
 #include "ambulator_scansio.h"
+#include "fenestra_tempus.h"
 #include "ambulator_silva.h"
 #include "credo.h"
 #include "heros.h"
@@ -368,6 +369,39 @@ _sectio_fungus (
     _ascendere(c, "statuae/mushroom-remade.glb");
 }
 
+/* ut in ludo ipso: regio ab opifice paratur, et a loco unde saltatur
+ * petita ad summum saltum adhuc valere debet */
+interior vacuum
+_sectio_opifex (
+    CredoContextus* c)
+{
+     Ludus* l = _ludum_struere(c, "statuae/fox-remade.glb", 0.0f, 1.0f);
+    chorda* tituli = (chorda*)piscina_allocare(c->piscina,
+        (memoriae_index)HEROIS_ARTICULI * magnitudo(chorda));
+    constans Statua* persona = l->scansio.persona;
+                i32  k;
+
+    per (k = ZEPHYRUM; k < (i32)HEROIS_ARTICULI; k++)
+    {
+        tituli[k] = chorda_ex_literis(heros_articuli_titulus(k),
+            c->piscina);
+    }
+    ambulator_scansionem_destruere(&l->scansio);
+    CREDO_NECESSE(ambulator_scansionem_initiare(&l->scansio, c->piscina,
+        l->tesserae, I));
+    ambulator_scansionem_personae(&l->scansio, persona, tituli, I);
+    CREDO_GRADUS("saltus unus, regio ab opifice: prehendit");
+    _agere(l, 0.0f, -1.0f, FALSUM, 60u);
+    per (k = ZEPHYRUM; k < 60u && _prehensiones(l) == ZEPHYRUM; k++)
+    {
+        _gradi(l, 0.0f, -1.0f, VERUM);
+        fenestra_dormire(16000);
+    }
+    CREDO_AEQUALIS_I32(_prehensiones(l), I);
+    CREDO_AEQUALIS_I32(l->scansio.numeri.regiones, I);
+    _ludum_solvere(l);
+}
+
 interior vacuum
 _sectio_dimissio (
     CredoContextus* c)
@@ -410,6 +444,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "procyon", _sectio_procyon, NIHIL, NIHIL, NIHIL, NIHIL },
     { "fungus", _sectio_fungus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "dimissio", _sectio_dimissio, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "opifex", _sectio_opifex, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

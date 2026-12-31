@@ -55,7 +55,9 @@ nomen structura {
     i32 emersiones;
     i32 lapsus;
     i32 regiones;
+    i32 frustra;            /* gradus quibus ansa nulla idonea erat */
     s64 collectio_summa;    /* ms, in filo ludi */
+    s64 opus_summum;        /* ms, a petitione ad regionem paratam */
 } AmbulatorScansioNumeri;
 
 nomen structura {
@@ -65,6 +67,7 @@ nomen structura {
                       b32* liberae;
     AmbulatorScansioRegio  regio;       /* cui scansor credit */
           OpificisTessera  opus;
+                      s64  petita_ms;
     AmbulatorScansioRegio  futura;      /* in opere */
     /* figura */
                   Piscina* piscina_figurae;

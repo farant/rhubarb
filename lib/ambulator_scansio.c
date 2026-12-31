@@ -11,7 +11,8 @@
 #define REGIO_LATUS        7.5f     /* a centro utrimque */
 #define REGIO_INFRA        7.0f
 #define REGIO_SUPRA        9.0f
-#define REGIO_PROCUL       2.0f     /* a centro: regio nova petitur */
+#define REGIO_PROCUL       3.0f     /* a centro: regio nova petitur */
+#define REGIO_FIDES        5.0f     /* a centro: nondum prehenditur */
 #define GRADUS             0.0167f
 #define GRADUUM_SUMMA      VIII
 #define TENTA_MINIMA       0.25f    /* s: brevior tactus est, non
@@ -79,6 +80,10 @@ _regionem_metere (
         redde FALSUM;
     }
     s->opus = ZEPHYRUM;
+    si (fenestra_tempus_ms() - s->petita_ms > s->numeri.opus_summum)
+    {
+        s->numeri.opus_summum = fenestra_tempus_ms() - s->petita_ms;
+    }
     si (!exitus)
     {
         _regionem_solvere(&s->futura);
@@ -103,6 +108,7 @@ _regionem_petere (
     i32 libera_ultima;
     i32 k;
 
+    s->petita_ms = ante;
     n = terrenum_tesserae_locatas(s->tesserae, s->locatae,
         TERRENUM_TESSERAE_MAXIMAE);
     n += terrenum_tesserae_moles_locatas(s->tesserae, s->locatae + n,
@@ -147,9 +153,10 @@ _regionem_petere (
 interior b32
 _procul (
     StereometriaVector a,
-    StereometriaVector b)
+    StereometriaVector b,
+                   f32 limes)
 {
-    redde stereometria_longitudo(DEMERE(a, b)) > REGIO_PROCUL;
+    redde stereometria_longitudo(DEMERE(a, b)) > limes;
 }
 
 interior vacuum
@@ -159,7 +166,7 @@ _regionem_curare (
 {
     (vacuum)_regionem_metere(s);
     si (   !s->opus && (!s->regio.facies || _procul(medium,
-        s->regio.centrum)))
+        s->regio.centrum, REGIO_PROCUL)))
     {
         _regionem_petere(s, medium);
         /* sine filis iam paratum est */
@@ -354,7 +361,8 @@ _prehendere (
     si (   !s->regio.facies || c->celeritas_y > SURGIT
         || s->tenta < TENTA_MINIMA
         || !mundus_lusor_intentum(lusor, &x, &z)
-        || _procul(_medium_corporis(c), s->regio.centrum))
+        || _procul(_medium_corporis(c), s->regio.centrum,
+            REGIO_FIDES))
     {
         redde;
     }
@@ -365,6 +373,7 @@ _prehendere (
     si (!scansor_prehendere(&s->scansor, pectus, stereometria_vector(
         0.0f, c->celeritas_y, 0.0f), stereometria_vector(x, 0.0f, z)))
     {
+        s->numeri.frustra++;
         redde;
     }
     s->tenet     = VERUM;
