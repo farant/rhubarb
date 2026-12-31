@@ -18,6 +18,9 @@
 #include "statua_glb.h"
 #include "statua_pictura.h"
 #include "pictrix.h"
+#include "heros_fungus.h"
+#include "heros_procyon.h"
+#include "pannus_lusoris.h"
 #include "statua_pictrix.h"
 #include "statua_pictrix_umbratores.h"
 #include "credo.h"
@@ -700,6 +703,65 @@ _sectio_renovatio (
     CREDO_AEQUALIS_I32(pictrix_res_vivae(s.pictrix), basis);
     CREDO_AEQUALIS_I32(pictrix_errores(s.pictrix), ZEPHYRUM);
     CREDO_FALSUM(statua_pictrix_renovare(s.sp, NIHIL));
+    _scaenam_claudere(&s);
+}
+
+/* tunica laxa: matrices datae intactae, res post exutum redditae */
+interior vacuum
+_sectio_pannus (
+    CredoContextus* c)
+{
+                 Scaena  s;
+                 Statua* procyon = heros_procyon(c->piscina);
+                 Statua* fungus  = heros_fungus(c->piscina);
+          PannusLusoris* p       = pannus_lusoris_creare(c->piscina);
+           StatuaLocata  l;
+           StatuaLocata  velum;
+     StereometriaMatrix* matrices;
+     StereometriaMatrix* prius;
+         memoriae_index  moles;
+                    i32  basis;
+                    i32  k;
+
+    si (!_scaenam(c, &s, 4096u))
+    {
+        _sine_corpore(c);
+        pannus_lusoris_destruere(p, NIHIL);
+        redde;
+    }
+    CREDO_NECESSE(procyon != NIHIL && fungus != NIHIL && p != NIHIL);
+    moles     = (memoriae_index)procyon->nodorum
+        * magnitudo(StereometriaMatrix);
+    matrices  = (StereometriaMatrix*)_locus(c, moles);
+    prius     = (StereometriaMatrix*)_locus(c, moles);
+    statua_positura(procyon, -I, 0.0f, matrices);
+    memcpy(prius, matrices, moles);
+    basis = pictrix_res_vivae(s.pictrix);
+    per (k = ZEPHYRUM; k < III; k++)
+    {
+        memset(&l, ZEPHYRUM, magnitudo(l));
+        l.statua    = procyon;
+        l.matrices  = matrices;
+        l.locatio   = stereometria_identitas();
+        CREDO_VERUM(pannus_lusoris_vestire(p, s.sp, NIHIL,
+            (s64)k * XVI, &l, &velum));
+        CREDO_VERUM(l.matrices != matrices);
+        CREDO_NON_NIHIL(velum.statua);
+        CREDO_AEQUALIS_I32((i32)memcmp(prius, matrices, moles),
+            ZEPHYRUM);
+    }
+    CREDO_VERUM(statua_pictrix_parata(s.sp, velum.statua));
+    CREDO_GRADUS("figura mutata sine laciniis: rigida, l intacta");
+    statua_positura(fungus, -I, 0.0f, matrices);
+    l.statua    = fungus;
+    l.matrices  = matrices;
+    CREDO_FALSUM(pannus_lusoris_vestire(p, s.sp, NIHIL, C, &l,
+        &velum));
+    CREDO_VERUM(l.matrices == matrices);
+    pannus_lusoris_destruere(p, s.sp);
+    statua_pictrix_omnes_dimittere(s.sp);
+    CREDO_AEQUALIS_I32(pictrix_res_vivae(s.pictrix), basis);
+    CREDO_AEQUALIS_I32(pictrix_errores(s.pictrix), ZEPHYRUM);
     _scaenam_claudere(&s);
 }
 
@@ -5070,6 +5132,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "profunditas", _sectio_profunditas, NIHIL, NIHIL, NIHIL, NIHIL },
     { "statuae", _sectio_statuae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "renovatio", _sectio_renovatio, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "pannus", _sectio_pannus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "sphaerae", _sectio_sphaerae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "sphaerae servatae", _sectio_sphaerae_servatae, NIHIL, NIHIL,
       NIHIL, NIHIL },
