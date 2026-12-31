@@ -540,6 +540,7 @@
 #define HOROLOGIUM_TABULAE   ZEPHYRUM
 #define HOROLOGIUM_QUADRI    XIV     /* -quadri-tempus */
 #define QUADRI_TEMPORA       4096u
+#define QUADRUM_LONGUM       40      /* ms */
 #define QUADRI_INITIUM       LX      /* quadra prima non numerantur */
 #define PICTOR_PROGRAMMA     ZEPHYRUM
 #define PICTOR_LUCIS         I
@@ -913,6 +914,7 @@ nomen structura {
                       f32* quadri_ms;      /* QUADRI_TEMPORA */
                       i32  quadri_numerus;
                       b32  quadri_singuli;  /* -quadri-tempus 2 */
+                      s64  quadri_ante;     /* ms, horologium muri */
                       i32  quadri_lecta;
                       i32  operum_fixorum;  /* post PARS_ARBORES et
                                             * oves: quae a tesseris */
@@ -8957,6 +8959,19 @@ _quadrum (
         || cursus->in_conclavi;
 
     _loci_tempus_numerare(cursus, ante);
+    si (cursus->quadri_singuli)
+    {
+        /* quadrum quod homo ut haesitationem sentiat */
+        si (cursus->quadri_ante && ante - cursus->quadri_ante
+            > QUADRUM_LONGUM)
+        {
+            imprimere("quadrum longum post %u: %ld ms, nox %.2f\n",
+                (insignatus integer)cursus->quadri_lecta,
+                (longus)(ante - cursus->quadri_ante),
+                (duplex)cursus->lumina.nox);
+        }
+        cursus->quadri_ante = ante;
+    }
     _picturam_curare(cursus);
     si (   !stat
         && !ludus_fenestra_pingendum(cursus->ludus, eventa, nunc))
