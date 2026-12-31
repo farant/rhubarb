@@ -10,9 +10,10 @@
 
   <interrogatio genus="quomodo">
     <quaestio! (>which dungeon floors are played from the side?
-    <responsum symbolum="harena_saltus_solum_est" via="lib/harena_saltus.c">Floor 2 and then one in every harena.saltus.per
-      floors, but never a floor whose number divides by three, because the
-      boss lives there. Zero means none.</responsum>
+    <responsum symbolum="harena_ordo_locus" via="lib/harena_ordo.c">The seed decides, see harena_ordo: about one in
+      twice harena.saltus.per floors, but never a floor whose number
+      divides by three, because the boss lives there. Zero means
+      none.</responsum>
   </interrogatio>
 
   <interrogatio genus="quomodo">
