@@ -1,0 +1,17 @@
+<interrogationes unitas="index_ludi">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make a menu for a game?
+    <responsum symbolum="index_ludi_bullam index_ludi_curare" via="probationes/probatio_index_ludi.c">Fill
+      a page with index_ludi_incipere and one call per line, give each
+      line a number of your own, call index_ludi_curare once per frame,
+      and act on the number it returns. tools/tiro.c has five pages.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can one menu work with keyboard, mouse and gamepad?
+    <responsum symbolum="INDEX_LUDI_LIGAMINA">Yes. Put INDEX_LUDI_LIGAMINA in
+      the game's key table for keys and gamepad, and pass mouse events
+      to the index_ludi_murem functions.</responsum>
+  </interrogatio>
+</interrogationes>
