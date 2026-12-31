@@ -268,6 +268,8 @@ HarenaInsidiarumPictura* insidiarum_pictura;
                     i32  omissae_priores;  /* summa quadri prioris */
           HarenaPictura* pictura;
             HarenaLumen* lumen;          /* NIHIL: sine -lumen */
+                    f64  machinae_ms[PICTRIX_HOROLOGIA];
+                    i32  machinae_lecta;
                Opifices* opifices;
             HarenaSonus  sonus;
                ActaLudi  acta;
@@ -2245,6 +2247,19 @@ _pingere (
     praesentatio  = (s64)fenestra_tempus_ms();
     initium       += praesentatio - capturae; /* imaginem scribere ludi non est */
     (vacuum)pictrix_praesentare(cursus->fenestra.pro.pictrix);
+    si (cursus->census.quadra > LX)
+    {
+        i32 k;
+
+        per (k = ZEPHYRUM; k < PICTRIX_HOROLOGIA; k++)
+        {
+            f64 ms = pictrix_horologium_ms(cursus->fenestra.pro.pictrix,
+                k);
+
+            cursus->machinae_ms[k] += ms > 0.0 ? ms : 0.0;
+        }
+        cursus->machinae_lecta++;
+    }
     quadrorum_census_addere(&cursus->census,
         (s64)fenestra_tempus_ms() - initium,
         (s64)fenestra_tempus_ms() - praesentatio);
@@ -3252,6 +3267,28 @@ _machinam_nuntiare (
         m.texturae >> X, m.metae >> X, m.fenestrae >> X);
     imprimere("harena: cauda: quadra ultima %.2f ms\n",
         quadrorum_cauda_medium(&cursus->cauda));
+    si (cursus->machinae_lecta > ZEPHYRUM)
+    {
+        constans PictrixOrdo* ordo  = statua_pictrix_ordo(
+            cursus->fenestra.pro.sp);
+                 f64          summa = 0.0;
+                 i32          k;
+
+        imprimere("harena: machina ms:");
+        per (k = ZEPHYRUM; k < PICTRIX_HOROLOGIA; k++)
+        {
+            f64 ms = cursus->machinae_ms[k]
+                / (f64)cursus->machinae_lecta;
+
+            summa += ms;
+            si (ms > 0.0005)
+            {
+                imprimere(" %s %.3f", k == ZEPHYRUM ? "resultus"
+                    : pictrix_ordo_transitus_titulus(ordo, k - I), ms);
+            }
+        }
+        imprimere(" summa %.3f\n", summa);
+    }
 }
 
 interior integer

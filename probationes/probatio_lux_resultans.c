@@ -195,8 +195,96 @@ _sectio_memoria (
     CREDO_FALSUM(lux_memoriam_focum_renovare(m, I, p.foci, III));
 }
 
+/* quaesitio brevis idem dat quod plena: proximus, par index minor */
+interior vacuum
+_sectio_proximi (
+    CredoContextus* c)
+{
+    hic_manens constans f32 IMUM[III]   = { 0.0f, 0.0f, 0.0f };
+    hic_manens constans f32 SUMMUM[III] = { 5.0f, 3.0f, 7.0f };
+       LuxCellae cellae;
+    LuxReticulum r;
+             i32 semen = 7u;
+             i32 omnes;
+             i32 gradus;
+             i32 k;
+             i32 i;
+             i32 j;
+
+    memset(&cellae, ZEPHYRUM, magnitudo(cellae));
+    cellae.numeri[ZEPHYRUM]  = XX;
+    cellae.numeri[I]         = XII;
+    cellae.numeri[II]        = 28u;
+    cellae.latus             = 0.25f;
+    omnes = cellae.numeri[ZEPHYRUM] * cellae.numeri[I]
+        * cellae.numeri[II];
+    cellae.plenae = (i8*)piscina_allocare(c->piscina, omnes);
+    lux_reticulum_ponere(IMUM, SUMMUM, 0.5f, &r);
+    per (gradus = ZEPHYRUM; gradus < IV; gradus++)
+    {
+        /* pars plena: 50, 90, 99, 100 per centum */
+        hic_manens constans i32 PARTES[IV] = { 50u, 90u, 99u, 100u };
+          i32 numeri  = r.numeri[ZEPHYRUM] * r.numeri[I] * r.numeri[II];
+          i32* p = (i32*)piscina_allocare_ordinatum(c->piscina,
+              numeri * magnitudo(i32), IV);
+          i32 validi;
+          i32 veri    = ZEPHYRUM;
+          i32 errores = ZEPHYRUM;
+          i8* solidi  = (i8*)piscina_allocare(c->piscina, numeri);
+
+        per (k = ZEPHYRUM; k < omnes; k++)
+        {
+            semen             = semen * 1664525u + 1013904223u;
+            cellae.plenae[k]  = (i8)((semen >> XVI) % C
+                < PARTES[gradus]);
+        }
+        validi = lux_reticulum_proximos(&cellae, &r, p);
+        per (k = ZEPHYRUM; k < numeri; k++)
+        {
+            f32 q[III];
+
+            per (j = ZEPHYRUM; j < III; j++)
+            {
+                i32 u = j == ZEPHYRUM ? k % r.numeri[ZEPHYRUM]
+                    : j == I ? k / r.numeri[ZEPHYRUM] % r.numeri[I]
+                    : k / (r.numeri[ZEPHYRUM] * r.numeri[I]);
+
+                q[j] = r.origo[j] + r.spatium * (f32)u;
+            }
+            solidi[k]  = (i8)lux_cella_plena(&cellae, q);
+            veri       += solidi[k] ? ZEPHYRUM : I;
+        }
+        CREDO_AEQUALIS_I32(validi, veri);
+        per (k = ZEPHYRUM; k < numeri && veri > ZEPHYRUM; k++)
+        {
+            i32 optimus = k;
+            i32 minima  = 0xFFFFFFFFu;
+
+            per (i = ZEPHYRUM; i < numeri && solidi[k]; i++)
+            {
+                s32 x = (s32)(i % r.numeri[ZEPHYRUM])
+                    - (s32)(k % r.numeri[ZEPHYRUM]);
+                s32 y = (s32)(i / r.numeri[ZEPHYRUM] % r.numeri[I])
+                    - (s32)(k / r.numeri[ZEPHYRUM] % r.numeri[I]);
+                s32 z = (s32)(i / (r.numeri[ZEPHYRUM] * r.numeri[I]))
+                    - (s32)(k / (r.numeri[ZEPHYRUM] * r.numeri[I]));
+                i32 d = (i32)(x * x + y * y + z * z);
+
+                si (!solidi[i] && d < minima)
+                {
+                    minima   = d;
+                    optimus  = i;
+                }
+            }
+            errores += p[k] == optimus ? ZEPHYRUM : I;
+        }
+        CREDO_AEQUALIS_I32(errores, ZEPHYRUM);
+    }
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "cellae", _sectio_cellae, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "proximi", _sectio_proximi, NIHIL, NIHIL, NIHIL, NIHIL },
     { "memoria", _sectio_memoria, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

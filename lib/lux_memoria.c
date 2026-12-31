@@ -250,6 +250,93 @@ _ex_foco (
     redde q * q / (0.35f + d) * (cosinus / via * 0.85f + 0.15f);
 }
 
+/* validus proximus explorantis k (par: index minor); k si nullus.
+ * Testae cubicae extra crescunt; desinitur cum propior non restat */
+interior i32
+_proximum (
+    constans LuxReticulum* r,
+             constans i32* proximi,
+                      i32  k)
+{
+    constans i32* n       = r->numeri;
+             i32  optimus = k;
+             f32  minima  = 1.0e20f;
+             s32  medius[III];
+             s32  testa;
+             s32  summa   = ZEPHYRUM;
+             f32  a[III];
+             i32  j;
+
+    medius[ZEPHYRUM]  = (s32)(k % n[ZEPHYRUM]);
+    medius[I]         = (s32)(k / n[ZEPHYRUM] % n[I]);
+    medius[II]        = (s32)(k / (n[ZEPHYRUM] * n[I]));
+    per (j = ZEPHYRUM; j < III; j++)
+    {
+        summa = (s32)n[j] > summa ? (s32)n[j] : summa;
+    }
+    _locus_explorantis(r, k, a);
+    per (testa = I; testa < summa; testa++)
+    {
+        f32 limes = (f32)(testa + I) * r->spatium;
+        s32 x;
+        s32 y;
+        s32 z;
+
+        per (z = medius[II] - testa; z <= medius[II] + testa; z++)
+        {
+            si (z < 0 || z >= (s32)n[II])
+            {
+                perge;
+            }
+            per (y = medius[I] - testa; y <= medius[I] + testa; y++)
+            {
+                b32 plena = z == medius[II] - testa
+                    || z == medius[II] + testa || y == medius[I] - testa
+                    || y == medius[I] + testa;
+
+                si (y < 0 || y >= (s32)n[I])
+                {
+                    perge;
+                }
+                per (x = medius[ZEPHYRUM] - testa;
+                     x <= medius[ZEPHYRUM] + testa;
+                     x += plena ? I : testa * II)
+                {
+                    i32 i;
+                    f32 b[III];
+                    f32 d = 0.0f;
+
+                    si (x < 0 || x >= (s32)n[ZEPHYRUM])
+                    {
+                        perge;
+                    }
+                    i = (i32)x + n[ZEPHYRUM] * ((i32)y + n[I] * (i32)z);
+                    /* solidi priores alium monstrant, ceteri FORAS */
+                    si (proximi[i] != i)
+                    {
+                        perge;
+                    }
+                    _locus_explorantis(r, i, b);
+                    per (j = ZEPHYRUM; j < III; j++)
+                    {
+                        d += (a[j] - b[j]) * (a[j] - b[j]);
+                    }
+                    si (d < minima || (d == minima && i < optimus))
+                    {
+                        minima   = d;
+                        optimus  = i;
+                    }
+                }
+            }
+        }
+        si (minima < limes * limes * 0.999f)
+        {
+            frange;
+        }
+    }
+    redde optimus;
+}
+
 i32
 lux_reticulum_proximos (
        constans LuxCellae* cellae,
@@ -259,8 +346,6 @@ lux_reticulum_proximos (
     i32 omnes = r->numeri[ZEPHYRUM] * r->numeri[I] * r->numeri[II];
     i32 validi = ZEPHYRUM;
     i32 k;
-    i32 i;
-    i32 j;
 
     per (k = ZEPHYRUM; k < omnes; k++)
     {
@@ -272,35 +357,9 @@ lux_reticulum_proximos (
     }
     per (k = ZEPHYRUM; k < omnes; k++)
     {
-        f32 minima = 1.0e20f;
-        f32 a[III];
-
-        si (proximi[k] == k)
+        si (proximi[k] != k)
         {
-            perge;
-        }
-        proximi[k] = k;
-        _locus_explorantis(r, k, a);
-        per (i = ZEPHYRUM; i < omnes; i++)
-        {
-            f32 b[III];
-            f32 d = 0.0f;
-
-            /* solidi priores iam alium monstrant, posteriores FORAS */
-            si (proximi[i] != i || i == k)
-            {
-                perge;
-            }
-            _locus_explorantis(r, i, b);
-            per (j = ZEPHYRUM; j < III; j++)
-            {
-                d += (a[j] - b[j]) * (a[j] - b[j]);
-            }
-            si (d < minima)
-            {
-                minima      = d;
-                proximi[k]  = i;
-            }
+            proximi[k] = _proximum(r, proximi, k);
         }
     }
     redde validi;

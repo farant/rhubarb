@@ -54,7 +54,8 @@ nomen structura {
 
 structura HarenaLumen {
                  Piscina* propria;
-                Opifices* opifices;
+               Opifices* opifices;
+                Pictrix* pictrix;
                 Opifices* nostri;
             LuxResultans* machina;
          OpificisTessera  opus;
@@ -130,6 +131,7 @@ harena_lumen_creare (
     l->nostri    = opifices ? NIHIL : opifices_creare(ZEPHYRUM,
         l->propria);
     l->opifices  = opifices ? opifices : l->nostri;
+    l->pictrix   = pictrix;
     l->machina   = lux_resultantem_creare(l->propria, pictrix);
     l->index     = statua_locatae_creare(l->propria, LOCATAE);
     l->murus     = _capsam(l->propria, MURI_SUMMUM, LATUS + 1.0f,
@@ -585,12 +587,14 @@ harena_lumen_accendere (
     si (l->paratum)
     {
         cursus     = l->recens ? INITIUM_CURSUS : I;
+        pictrix_horologium_incipere(l->pictrix, ZEPHYRUM);
         l->recens  = FALSUM;
         per (k = ZEPHYRUM; k < cursus && l->paratum; k++)
         {
             l->paratum = lux_resultantem_currere(l->machina, &petitio,
                 &colores);
         }
+        pictrix_horologium_finire(l->pictrix, ZEPHYRUM);
         si (l->paratum)
         {
             lux_resultantem_tradere(l->machina, 1.5f + 2.0f
