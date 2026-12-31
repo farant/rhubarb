@@ -247,6 +247,7 @@ Time, background work, and tools for testing a running game.
 | `acta_ludi` | Records what the player wanted at each step and plays it back. | `acta_ludi_addere(&acta, &voluntas)` |
 | `rogationes` | Gives a game its own question words on the local port. | `rogationes_curare(&r)` |
 | `insomnia` | Asks macOS not to slow a hidden run down; does nothing elsewhere. The window code holds it by itself while a hidden window is open. | `insomnia_ponere("game", VERUM)` |
+| `signatura` | Hashes the state of a game into a few named numbers, so that two runs can be compared step by step. | `signatura_addere(&s, part, &data, bytes)`, then `signatura_scribere(&s, line, sizeof line)` |
 
 ### `res`
 
@@ -590,6 +591,7 @@ overworld keeps, a dungeon borrows and gives back, and one file remembers.
 | Module | What it is for | Start with |
 |---|---|---|
 | `possessiones` | The purse, the bought items, the pets and the skill tree, saved between play sessions. Writing happens only when something changed. | `possessiones_aperire(via, piscina, &p, &status)`, later `possessiones_servare(s, &p, tempus)` |
+| `possessiones_discrimen` | Names every value that differs between two saves. Used by bin/servata_conferre. | `possessiones_discernere(&a, &b, print, ctx)` |
 
 ### `pedisequi`
 
@@ -1209,6 +1211,7 @@ The walker itself.
 | `charta_visus` | The map on screen: opens over the game, drag and zoom by gamepad, keyboard and mouse, an arrow where you stand. | `charta_visum_aperire(&v)`, `charta_visum_agere(&v, viva, ms)`, `charta_visum_pingere(&v, viva, latitudo, altitudo)` |
 | `charta_viva` | The same map filling in as you walk: all drawing in background jobs, one at a time, only the pieces that changed. | `charta_vivam_curare(v, x, z)` every frame |
 | `ambulator_servata` | The list of saved characters: one file each, in one folder, the first being the file the walker always had. Nothing is deleted; a removed one is renamed. | `ambulator_servata_legere(&s, prima)` |
+| `ambulator_signatura` | What goes into the checksum of a walker run: player, time, creatures, possessions (-signatura FILE with -passus, or -rogare signatura). | `ambulator_signaturam_addere(&s, &sources)` |
 | `ambulator_electio` | The start menu: choose a saved character, create one (figure and name), put one away. Rules and text. | `ambulator_electio_aperire(&e, prima, NIHIL)`, then `ambulator_electio_curare(&e, &ligamina, tempus)` each step |
 | `ambulator_electio_scaena` | The picture behind the start menu: the chosen character at a campfire in the woods with its seedlings around it. | `ambulator_electio_scaenam_pingere(s, sp, index, &q)` |
 | `ambulator_castella` | The castles near the walking player. | `ambulator_castella_situs_parare(&c, &regio, x, z)` |
@@ -1247,6 +1250,7 @@ The walker itself.
 | `genitor_tabella` | The panel of generator parameters in that workshop. | `genitor_tabella_initiare(&t, g, petitio)` |
 | `tools/ambulator` | The program: its options, loop and drawing. | `bin/ambulator -h` |
 | `tools/charta` | The program: draws the inked map of the island as a picture, whole or as known after a walk. | `bin/charta -imago map.png -iter 0,0,500,300` |
+| `tools/servata_conferre` | The program: lists what differs between two saved characters. | `bin/servata_conferre a.volumen b.volumen` |
 
 ### `saltator`
 

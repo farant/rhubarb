@@ -1,0 +1,13 @@
+<interrogationes unitas="ambulator_signatura">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I compare two walker runs without looking at pictures?
+    <responsum symbolum="ambulator_signaturam_addere">Run both with the
+      same options plus -passus 0 -signatura FILE, then diff the files.
+      Each line holds hashes for the player, the time of day, the
+      creatures and the possessions, and a sum over every step so far. A
+      running walker answers the same line to -rogare signatura. Dust,
+      leaves, fireflies, sound, companions and camps are not
+      covered.</responsum>
+  </interrogatio>
+</interrogationes>

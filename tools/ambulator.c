@@ -54,7 +54,8 @@
  *              [-mundus PLAGULA]]
  *             [-hora H] [-dies SECUNDAE]
  *             [-passus MS [-quadra N]
- *              [-capturae N,N,... -capturae-via BASIS]]
+ *              [-capturae N,N,... -capturae-via BASIS]
+ *              [-signatura F]]
  *   ambulator -fumus N [-volumen V] [-altitudo N] [-imago VIA]
  *             [-acta DIR]
  *
@@ -154,6 +155,10 @@
  * -capturae S    (cum -passus) quadra, ut 30,60,120, quae in
  *                BASIS_NNNNNN.png scribuntur (-capturae-via BASIS;
  *                directorium iam adsit). Si qua deest, exitus I.
+ * -signatura F   (cum -passus) status ludi friatus in plagulam F:
+ *                linea quoque quadro LX et ultimo
+ *                (ambulator_signatura.h). Duo cursus iidem easdem lineas
+ *                dant; summa omnia quadra complectitur
  * -castella 0|1  CASTELLA in terra infinita (castella-spec gradus VI;
  *                ordinarie 1): cellae situum, situs terrae aptati,
  *                formae humi et muri eorum (opus operarii per situm).
@@ -501,6 +506,7 @@
 #include "pannus_lusoris.h"
 #include "personae_ludi.h"
 #include "ambulator_servata.h"
+#include "ambulator_signatura.h"
 #include "ambulator_silva.h"
 #include "ambulator_stelae.h"
 #include "ambulator_unda.h"
@@ -815,6 +821,7 @@ nomen structura {
            PassusFixus passus;    /* -passus; nullatus: tempus
                                     * verum */
     constans character* capturarum_basis;  /* -capturae-via */
+    constans character* via_signaturae;    /* -signatura */
     constans character* capturae;  /* -capturae: quadra */
                    s64  quadra;    /* -quadra: ultimum; 0 non datum */
     /* tabula communis (ambulator_constitutio.h) */
@@ -1053,6 +1060,8 @@ nomen structura {
                     f32  suspicere;       /* gradus, 0: non */
                     f32  specula;         /* unitates, 0: non */
         ModeramenFictum  fictum;         /* -ficta */
+              Signatura  signatura;      /* -signatura */
+          FilumScriptor* signaturae_scriptor;    /* NIHIL: nulla */
     /* ACIES LONGE: trahens sinister tentus (aut clavis l) aciem ad
      * horizontem trahit - persona hebescit, prospectus acuitur */
                     b32 longe_tenta;     /* trahens nunc tentus */
@@ -1269,7 +1278,7 @@ usum_imprimere (vacuum)
         " [-persona TITULUS]\n"
         "                 [-occulta LxA] [-defectus VIA|-]\n"
         "       ambulator -rogare VERBUM  (locus, status, castella,"
-        " mandatum,\n"
+        " signatura,\n                 mandatum,\n"
         "                 'imago NOMEN.png', 'valores [PRAEFIXUM]',\n"
         "                 'valor NOMEN', 'explica NOMEN';\n"
         "                 cum -rogationes 2 iussa: 'i X Z',\n"
@@ -1289,7 +1298,7 @@ usum_imprimere (vacuum)
         "                 [-resumere] [-mundus PLAGULA]]\n"
         "                [-hora H] [-dies SECUNDAE]\n"
         "                [-passus MS [-quadra N] [-capturae N,N,..\n"
-        "                 -capturae-via BASIS]]\n"
+        "                 -capturae-via BASIS] [-signatura F]]\n"
         "      ambulator -fumus N [-volumen V] [-altitudo N]\n"
         "                [-imago VIA] [-acta DIR]\n"
         "%s\n", DUCTUS_AUCTOR);
@@ -7589,6 +7598,119 @@ _mandatum_respondere (
     }
 }
 
+/* quadrum praesens in signaturam (ambulator_signatura.h). In antris
+ * pugna antri est; possessiones foris manent donec exitur */
+interior vacuum
+_signaturam_addere (
+    constans Cursus* cursus,
+          Signatura* s)
+{
+    AmbulatorSignaturaeFontes f;
+
+    f.lusor        = &cursus->ambulator.latus.lusor;
+    f.hora         = cursus->hora;
+    f.tempus_anni  = cursus->tempus_anni;
+    f.dies         = cursus->dies_acti;
+    f.pugna        = cursus->in_hypogeo
+        ? ambulator_hypogeum_pugna(cursus->hypogeum)
+        : cursus->pugna_valet ? &cursus->pugna.pugna : NIHIL;
+    f.oves         = cursus->oves;
+    f.vicani       = cursus->vicani.vita;
+    f.aves         = cursus->aves.valet ? &cursus->aves.aves : NIHIL;
+    f.corvi        = cursus->corvi.valet ? &cursus->corvi : NIHIL;
+    f.possessiones = &cursus->possessiones;
+    ambulator_signaturam_addere(s, &f);
+}
+
+/* signatura: status huius momenti (summa eius solius) */
+interior vacuum
+_signaturam_respondere (
+                vacuum* datum,
+    constans character* argumentum,
+             character* r,
+                   i32  capacitas)
+{
+    Signatura s;
+
+    (vacuum)argumentum;
+    ambulator_signaturam_incipere(&s);
+    _signaturam_addere((constans Cursus*)datum, &s);
+    si (signatura_scribere(&s, r, capacitas))
+    {
+        strcat(r, "\n");
+    }
+}
+
+/* FALSUM: plagula aperiri non potest */
+interior b32
+_signaturam_aperire (
+               Cursus* cursus,
+    constans Optiones* optiones)
+{
+    si (!optiones->via_signaturae)
+    {
+        redde VERUM;
+    }
+    ambulator_signaturam_incipere(&cursus->signatura);
+    cursus->signaturae_scriptor = filum_scriptor_aperire(
+        optiones->via_signaturae, FILUM_MODUS_CREARE, cursus->piscina);
+    si (!cursus->signaturae_scriptor)
+    {
+        fprintf(stderr, "ambulator: -signatura: '%s' scribi non"
+            " potest\n", optiones->via_signaturae);
+    }
+    redde cursus->signaturae_scriptor != NIHIL;
+}
+
+interior vacuum
+_signaturam_imprimere (
+    Cursus* cursus)
+{
+    character linea[SIGNATURAE_LINEA];
+
+    si (signatura_scribere(&cursus->signatura, linea,
+        (i32)magnitudo(linea)))
+    {
+        (vacuum)filum_scriptor_lineam_scribere(
+            cursus->signaturae_scriptor, linea);
+    }
+}
+
+/* post gradum quemque */
+interior vacuum
+_signaturam_curare (
+    Cursus* cursus)
+{
+    si (!cursus->signaturae_scriptor)
+    {
+        redde;
+    }
+    _signaturam_addere(cursus, &cursus->signatura);
+    si (cursus->signatura.quadra % AMBULATOR_SIGNATURAE_INTERVALLUM
+        == ZEPHYRUM)
+    {
+        _signaturam_imprimere(cursus);
+    }
+}
+
+/* linea ultima, nisi iam scripta */
+interior vacuum
+_signaturam_claudere (
+    Cursus* cursus)
+{
+    si (!cursus->signaturae_scriptor)
+    {
+        redde;
+    }
+    si (cursus->signatura.quadra % AMBULATOR_SIGNATURAE_INTERVALLUM
+        != ZEPHYRUM)
+    {
+        _signaturam_imprimere(cursus);
+    }
+    filum_scriptor_claudere(cursus->signaturae_scriptor);
+    cursus->signaturae_scriptor = NIHIL;
+}
+
 /* status */
 interior vacuum
 _statum_respondere (
@@ -7762,6 +7884,7 @@ hic_manens constans RogatioVerbum VERBA_ROGATIONUM[] = {
     { "locus", FALSUM, "locus", _locum_respondere },
     { "status", FALSUM, "status", _statum_respondere },
     { "castella", FALSUM, "castella", _castella_respondere },
+    { "signatura", FALSUM, "signatura", _signaturam_respondere },
     { "mandatum", FALSUM, "mandatum", _mandatum_respondere },
     { "imago", VERUM, "imago NOMEN.png", _imaginem_respondere }
 };
@@ -12518,6 +12641,10 @@ _vivere (
          s64  ms;
          b32  eventa = FALSUM;
 
+    si (!_signaturam_aperire(cursus, optiones))
+    {
+        redde FALSUM;
+    }
     si (!_fenestram_aperire(cursus, optiones->in_fenestra,
         cursus->tempus.passus.activus,
         optiones->occulta_latitudo > ZEPHYRUM))
@@ -12570,6 +12697,7 @@ _vivere (
         _locum_commentari(cursus);
         commentarius_incipere(cursus->notae, "gradus");
         eventa = _gradum_facere(cursus, optiones, ms) || eventa;
+        _signaturam_curare(cursus);
         commentarius_finire(cursus->notae);
         commentarius_incipere(cursus->notae, "pictura");
         _quadrum(cursus, fenestra, eventa);
@@ -12586,6 +12714,7 @@ _vivere (
             frange;
         }
     }
+    _signaturam_claudere(cursus);
     si (cursus->pro.fons)
     {
         proscaenium_moderamen_claudere(&cursus->pro);
@@ -12752,10 +12881,11 @@ _passum_iudicare (
     si (!optiones->passus.activus)
     {
         si (   optiones->capturae || optiones->capturarum_basis
-            || optiones->quadra > ZEPHYRUM)
+            || optiones->quadra > ZEPHYRUM
+            || optiones->via_signaturae)
         {
-            causa = "-capturae, -capturae-via et -quadra -passus"
-                " poscunt";
+            causa = "-capturae, -capturae-via, -quadra et -signatura"
+                " -passus poscunt";
         }
     }
     alioquin si (optiones->fumus > ZEPHYRUM)
@@ -12957,6 +13087,11 @@ _optiones_legere (
         {
             optiones->capturarum_basis = valor;
             bene = strlen(valor) < VIA_MAXIMA - XXXII;
+        }
+        alioquin si (strcmp(argv[k], "-signatura") == ZEPHYRUM)
+        {
+            optiones->via_signaturae  = valor;
+            bene                      = VERUM;
         }
         alioquin si (strcmp(argv[k], "-quadra") == ZEPHYRUM)
         {
