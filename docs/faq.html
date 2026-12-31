@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2569 questions in 712 units · quomodo 1452 · cur 344 · quid 356 · possumne 411 · quando 2 · quare 4</p>
+<p class="nota">2583 questions in 720 units · quomodo 1464 · cur 345 · quid 356 · possumne 411 · quando 2 · quare 5</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -53,6 +53,7 @@
 <li><a href="#ambulator_pugna">ambulator_pugna</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_pugna_pictura">ambulator_pugna_pictura</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_pugna_sonus">ambulator_pugna_sonus</a> <span class="nota">1</span></li>
+<li><a href="#ambulator_puteus">ambulator_puteus</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_sedes">ambulator_sedes</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_vicani">ambulator_vicani</a> <span class="nota">2</span></li>
 <li><a href="#ambulator_visor">ambulator_visor</a> <span class="nota">2</span></li>
@@ -380,6 +381,7 @@
 <li><a href="#ligamina">ligamina</a> <span class="nota">2</span></li>
 <li><a href="#ludus_fenestra">ludus_fenestra</a> <span class="nota">8</span></li>
 <li><a href="#ludus_servatus">ludus_servatus</a> <span class="nota">3</span></li>
+<li><a href="#lumen_campi">lumen_campi</a> <span class="nota">2</span></li>
 <li><a href="#machina">machina</a> <span class="nota">3</span></li>
 <li><a href="#macho">macho</a> <span class="nota">3</span></li>
 <li><a href="#magnus">magnus</a> <span class="nota">10</span></li>
@@ -468,8 +470,9 @@
 <li><a href="#nuntium">nuntium</a> <span class="nota">3</span></li>
 <li><a href="#nuntium_schema">nuntium_schema</a> <span class="nota">2</span></li>
 <li><a href="#oceanus">oceanus</a> <span class="nota">3</span></li>
-<li><a href="#opifices">opifices</a> <span class="nota">4</span></li>
+<li><a href="#opifices">opifices</a> <span class="nota">5</span></li>
 <li><a href="#oppidum_caminus">oppidum_caminus</a> <span class="nota">1</span></li>
+<li><a href="#oppidum_locatio">oppidum_locatio</a> <span class="nota">1</span></li>
 <li><a href="#orbis">orbis</a> <span class="nota">11</span></li>
 <li><a href="#orbis_alveus">orbis_alveus</a> <span class="nota">2</span></li>
 <li><a href="#orbis_flumen">orbis_flumen</a> <span class="nota">3</span></li>
@@ -1135,6 +1138,13 @@
 <ol class="quaestiones">
 <li id="ambulator_pugna_sonus-1"><span class="status">quomodo</span>how do combat events make a sound in the walker?
 <div class="responsum">ambulator_pugna_sonum_parare builds the short sounds for an ambient sound that is already started; ambulator_pugna_sonum_gradui after each fight step plays one per kind of event, quieter with distance.<br><span class="nota">symbolum <code>ambulator_pugna_sonum_parare</code> <code>ambulator_pugna_sonum_gradui</code> · via <a href="../tools/ambulator.c"><code>tools/ambulator.c</code></a></span></div></li>
+</ol>
+
+<h2 id="ambulator_puteus">ambulator_puteus</h2>
+<p class="nota"><a href="../include/ambulator_puteus.h"><code>include/ambulator_puteus.h</code></a> · <a href="../lib/ambulator_puteus.interrogationes.stml"><code>lib/ambulator_puteus.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="ambulator_puteus-1"><span class="status">quomodo</span>how does the well's bucket know where to be?
+<div class="responsum">It follows VitaIncola.funis of the villager who draws water, which comes from the curve of the hands themselves (incola_funis_tractus). When nobody holds the rope, the bucket goes back up by itself.<br><span class="nota">symbolum <code>ambulator_puteum_gradui</code></span></div></li>
 </ol>
 
 <h2 id="ambulator_sedes">ambulator_sedes</h2>
@@ -5104,6 +5114,15 @@
 <div class="responsum">The plugin's progress is set aside inside the save and listed by constitutio_acta_suspensa. It counts again once the plugin is back.<br><span class="nota">symbolum <code>ludus_servatus_acta</code> <code>constitutio_acta_suspensa</code></span></div></li>
 </ol>
 
+<h2 id="lumen_campi">lumen_campi</h2>
+<p class="nota"><a href="../include/lumen_campi.h"><code>include/lumen_campi.h</code></a> · <a href="../lib/lumen_campi.interrogationes.stml"><code>lib/lumen_campi.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="lumen_campi-1"><span class="status">quomodo</span>how do I give a campfire or a street lamp real light outdoors?
+<div class="responsum">Give lumen_campi_fontes_ponere the list of flames (place, colour, radius, flame size, kind of flicker), and call lumen_campi_accendere each frame before the scene with the parts of the scene list that stand still. By day (nox 0) it leaves the light alone and builds nothing.<br><span class="nota">symbolum <code>lumen_campi_fontes_ponere</code> <code>lumen_campi_accendere</code> · via <a href="../lib/lumen_campi.c"><code>lib/lumen_campi.c</code></a></span></div></li>
+<li id="lumen_campi-2"><span class="status">quare</span>why are there two bounced light grids outdoors?
+<div class="responsum">The box travels with the player in steps of four units. The new box warms up unseen for a few frames in the second grid, and only then do the two change places, so the light never jumps.<br><span class="nota">symbolum <code>CALESCENTIA</code> · via <a href="../lib/lumen_campi.c"><code>lib/lumen_campi.c</code></a></span></div></li>
+</ol>
+
 <h2 id="machina">machina</h2>
 <p class="nota"><a href="../include/machina.h"><code>include/machina.h</code></a> · <a href="../lib/machina.interrogationes.stml"><code>lib/machina.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -6222,6 +6241,13 @@
 <ol class="quaestiones">
 <li id="oppidum_caminus-1"><span class="status">quomodo</span>where does the chimney of a town house stand?
 <div class="responsum">oppidum_caminum_locare gives its middle, foot, top and the point where smoke leaves, in town units from the town's origin. It returns FALSUM for a house without a chimney. The town model draws the chimney from the same numbers.<br><span class="nota">symbolum <code>oppidum_caminum_locare</code> · via <a href="../lib/ambulator_fumaria.c"><code>lib/ambulator_fumaria.c</code></a></span></div></li>
+</ol>
+
+<h2 id="oppidum_locatio">oppidum_locatio</h2>
+<p class="nota"><a href="../include/oppidum_locatio.h"><code>include/oppidum_locatio.h</code></a> · <a href="../lib/oppidum_locatio.interrogationes.stml"><code>lib/oppidum_locatio.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="oppidum_locatio-1"><span class="status">quomodo</span>how do I place a town on the island and turn it to face any way?
+<div class="responsum">Make an OppidumLocatio from the tower's point, the height that counts as zero, and one of 16 directions. The town generator never knows about the turn: give it oppidum_locatio_altitudo as its ground, draw its statues with oppidum_locatio_matrix, and turn the sun into the town's axes with oppidum_locatio_solem_in_oppidum before any props are planned. Points go there and back with oppidum_locatio_in_mundum and oppidum_locatio_in_oppidum: exact for the four quarter turns, at most 1/64 off for the others.<br><span class="nota">symbolum <code>oppidum_locatio</code> <code>oppidum_locatio_in_mundum</code> <code>oppidum_locatio_in_oppidum</code> <code>oppidum_locatio_matrix</code> <code>oppidum_locatio_solem_in_oppidum</code> <code>oppidum_locatio_altitudo</code> <code>OppidumLocatio</code> · via <a href="../include/oppidum_locatio.h"><code>include/oppidum_locatio.h</code></a></span></div></li>
 </ol>
 
 <h2 id="orbis">orbis</h2>

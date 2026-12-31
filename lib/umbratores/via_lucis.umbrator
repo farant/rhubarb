@@ -189,8 +189,10 @@ f4 via_lucis (Vertex v, f32 plena, f32 lumina)
      * habet: statua_pictrix.c rem cedentem tum lucido dat */
     si (signa > 63.5)
     {
-        si (plena > 0.5 && lumina > 0.5 && velo_excisum(v.oculi, pixeli)
-            + domibus_excisum(v.oculi, mundi, pixeli) > 0.5)
+        si (   plena > 0.5 && lumina > 0.5
+            && velo_excisum(v.oculi, pixeli)
+                + domibus_excisum(v.oculi, crux(oculi_y, oculi_x),
+                    mundi, pixeli) > 0.5)
         {
             excide;
         }

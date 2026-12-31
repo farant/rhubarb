@@ -390,7 +390,8 @@ _situla (
     }
 }
 
-/* os putei lapideum, arcus ferreus cum trochlea, funis */
+/* os putei lapideum, arcus ferreus cum trochlea; situla et funes
+ * moventur (oppidum_puteum_mobilem_struere) */
 interior vacuum
 _caput_putei (
     constans Forma* f)
@@ -427,18 +428,24 @@ _caput_putei (
     }
     _gleba(f, TINCTA_FERRUM, 0.0f, 3.02f, 0.0f, 0.07f, 0.12f, 0.07f,
         0.0f, I);
-    /* trochlea: rota in plano (y, d), funis a tergo ad manus */
+    /* trochlea: rota in plano (y, d) */
     _tubus(f, TINCTA_FERRUM, 0.0f, 2.62f, 0.0f, 0.015f, 0.0f, 2.9f,
         0.0f, 0.015f, IV, FALSUM);
     _tubus(f, TINCTA_LIGNUM_VETUS, -0.04f, 2.55f, 0.0f, 0.16f, 0.04f,
         2.55f, 0.0f, 0.16f, XII, VERUM);
     _tubus(f, TINCTA_LIGNUM_VETUS, 0.04f, 2.55f, 0.0f, 0.16f, -0.04f,
         2.55f, 0.0f, 0.16f, XII, VERUM);
-    _tubus(f, TINCTA_FUNIS, 0.0f, 2.55f, -0.165f, 0.02f, 0.0f, 1.72f,
-        -0.165f, 0.02f, V, FALSUM);
-    _tubus(f, TINCTA_FUNIS, 0.0f, 2.55f, 0.165f, 0.02f, 0.0f, 1.04f,
-        0.74f, 0.02f, V, FALSUM);
-    _situla(f, 0.0f, 1.2f, -0.165f, VERUM);
+}
+
+/* pars eius quam quiescens nemo tenet: a trochlea ad labrum */
+interior vacuum
+_retinaculum (
+    constans Forma* f)
+{
+    s32 k;
+
+    _tubus(f, TINCTA_FUNIS, 0.0f, OPPIDUM_PUTEI_TROCHLEA, 0.165f, 0.02f,
+        0.0f, 1.04f, 0.74f, 0.02f, V, FALSUM);
     /* funis residuus in labro */
     per (k = ZEPHYRUM; k < III; k++)
     {
@@ -1934,4 +1941,59 @@ oppidum_munia_statuas_struere (
         vivae->pictura = statua_structor_finire(pictura[I]);
     }
     redde fixae->pictura != NIHIL;
+}
+
+b32
+oppidum_puteum_mobilem_struere (
+                    Piscina* piscina,
+    constans OppidumMateria* materia,
+     constans TexturaGenita* rupes,
+       OppidumPuteusMobilis* mobilis)
+{
+    Statua* statuae[IV];
+       s32  k;
+
+    si (!piscina || !mobilis)
+    {
+        redde FALSUM;
+    }
+    memset(mobilis, ZEPHYRUM, magnitudo(*mobilis));
+    per (k = ZEPHYRUM; k < IV; k++)
+    {
+        Forma f;
+
+        memset(&f, ZEPHYRUM, magnitudo(f));
+        f.s        = statua_structor_creare(piscina);
+        f.materia  = f.s ? _colores(f.s, materia, rupes) : -I;
+        si (f.materia < ZEPHYRUM)
+        {
+            redde FALSUM;
+        }
+        f.t_x = 1.0f;
+        f.d_z = 1.0f;
+        commutatio (k)
+        {
+            casus ZEPHYRUM:
+            casus I:
+                _situla(&f, 0.0f, 0.0f, 0.0f, k == I);
+                frange;
+            casus II:
+                _tubus(&f, TINCTA_FUNIS, 0.0f, 0.0f, 0.0f, 0.02f, 0.0f,
+                    -1.0f, 0.0f, 0.02f, V, FALSUM);
+                frange;
+            ordinarius:
+                _retinaculum(&f);
+                frange;
+        }
+        statuae[k] = statua_structor_finire(f.s);
+        si (!statuae[k])
+        {
+            redde FALSUM;
+        }
+    }
+    mobilis->situla        = statuae[ZEPHYRUM];
+    mobilis->situla_plena  = statuae[I];
+    mobilis->funis         = statuae[II];
+    mobilis->retinaculum   = statuae[III];
+    redde VERUM;
 }

@@ -181,6 +181,9 @@ nomen structura {
                     s32 gradus;           /* VITA_GRADUS_* */
                     b32 perfecta;         /* pars mandati */
                     s32 res;              /* INCOLAE_INSTRUMENTUM_* */
+                    f32 funis;            /* haurientis: quantum situla
+                                           * putei infra locum suum sit,
+                                           * unitates */
 
     /* mores */
                     s32 socius;           /* -I: nullus */

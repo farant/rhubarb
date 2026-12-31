@@ -195,7 +195,7 @@ _domum_legere (
         }
         /* mensae cauponae foris stant: fenestra venalis solius
          * pistrini */
-        si (   r->positura.genus == MUNIA_PARS_MENSA
+        si (   r->positura.genus           == MUNIA_PARS_MENSA
             && m->munia->loci[locus].genus == MUNIA_PISTRINUM)
         {
             p->taberna.x       = INTUS(_t(e, a->x[sinister],
