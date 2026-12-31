@@ -88,6 +88,7 @@ _sectio_semina (
 {
         s32 latus     = ZEPHYRUM;
         s32 inventae  = ZEPHYRUM;
+        s32 aquosae   = ZEPHYRUM;
         s32 stantes   = ZEPHYRUM;
         s32 mutatae   = ZEPHYRUM;
         s32 vitia     = ZEPHYRUM;
@@ -111,6 +112,7 @@ _sectio_semina (
         si (b->specula.adest)
         {
             inventae++;
+            aquosae += b->specula.aqua_visa ? I : ZEPHYRUM;
             CREDO_NECESSE(a->aedificiorum == b->aedificiorum);
             per (k = ZEPHYRUM; k < a->aedificiorum; k++)
             {
@@ -141,6 +143,7 @@ _sectio_semina (
     }
     (vacuum)c;
     CREDO_MAIOR_S32(inventae, SEMINA * IX / X);
+    CREDO_MAIOR_S32(aquosae, inventae * IX / X);
     CREDO_AEQUALIS_S32(mutatae, ZEPHYRUM);
     CREDO_AEQUALIS_S32(vitia, ZEPHYRUM);
     CREDO_AEQUALIS_S32(stantes, inventae);

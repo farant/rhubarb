@@ -192,6 +192,7 @@ _formam_ponere (
     f->margo             = MARGO;
     f->basis             = basis;
     f->perpetua          = VERUM;
+    f->tofus_vetatur     = VERUM;
     f->spatium_rerum     = 6.0f;
     f->spatium_graminis  = 0.4f;
     /* intra oppidum spatium multo infra hoc est (oppidum.c) */
@@ -380,12 +381,11 @@ _cellas_tectas_tollere (
 }
 
 /* petra vestita ad pedem muri non emergit, ne crepidines lapides
- * secent: cellae sub muro et ante eum ut intra oppidum notantur.
- * Vestitus V unitates ultra faciem praeruptam suam extenditur
- * (PROPINQUITAS, terrenum_moles.c): ambitus latior sit */
+ * secent: cellae sub muro et paulo ante eum ut intra oppidum
+ * notantur (tofus: forma->tofus_vetatur) */
 #define PETRAE_ABSUNT  (-XL * OPPIDUM_UNITAS)
-#define PEDIS_AMBITUS  (VII * OPPIDUM_UNITAS)
-#define PEDIS_LATUS    (V * OPPIDUM_UNITAS)
+#define PEDIS_AMBITUS  (III * OPPIDUM_UNITAS)
+#define PEDIS_LATUS    (II * OPPIDUM_UNITAS)
 
 interior vacuum
 _petram_ad_murum_tollere (

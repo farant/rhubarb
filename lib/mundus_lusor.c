@@ -330,14 +330,16 @@ a_pariete_vertere (
     {
         redde FALSUM;
     }
-    l->oculi_parietum = -1.0f;
+    l->oculi_parietum   = -1.0f;
+    l->oculi_prospicit  = FALSUM;
     {
         f32 x = l->corpus.x - l->prospectus_x;
         f32 z = l->corpus.z - l->prospectus_z;
 
         si (x * x + z * z < l->prospectus_radius * l->prospectus_radius)
         {
-            l->oculi_versus = l->prospectus_gyrus;
+            l->oculi_versus     = l->prospectus_gyrus;
+            l->oculi_prospicit  = VERUM;
             redde VERUM;
         }
     }
@@ -408,6 +410,14 @@ ad_viam_vertere (
     delta   = l->oculi_versus - l->oculi_gyrus;
     delta -= delta > 180.0f ? 360.0f : 0.0f;
     delta += delta < -180.0f ? 360.0f : 0.0f;
+    si (l->oculi_prospicit && l->oculi_lente)
+    {
+        f32 restat  = delta < 0.0f ? -delta : delta;
+        f32 pars    = restat > gradus ? gradus / restat : 1.0f;
+
+        l->oculi_inclinatio += (l->prospectus_inclinatio
+            - l->oculi_inclinatio) * pars;
+    }
     si (delta > gradus || delta < -gradus)
     {
         l->oculi_gyrus += delta > 0.0f ? gradus : -gradus;

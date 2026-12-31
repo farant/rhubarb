@@ -340,6 +340,9 @@ nomen structura {
     /* VERUM: forma semper stat (oppidum): index situum, qui formas suas
      * mutat dum ambulatur, eam non tollit */
                       b32 perpetua;
+    /* VERUM: intra spatium_rupis tofus quoque non vestitur (murus in
+     * rupe stat). FALSUM: tofus formam ignorat */
+                      b32 tofus_vetatur;
 } TerrenumForma;
 
 /* FUNDAMENTUM (orbis-spec, gradus IV): altitudo LATA quam hospes dat

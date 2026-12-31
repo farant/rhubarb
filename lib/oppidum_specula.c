@@ -16,6 +16,10 @@
 #define RADIUS_ULTIMUS    (U * 150)
 #define RADII_GRADUS      (U * VI)
 #define PONDUS_AQUAE      IV
+#define SECUS             700        /* tangens extremi radii / IV */
+#define CLIVUS_IMUS       (-1400)    /* oculus altius non deicitur */
+#define DESPECTUS_TANGENS 2144       /* LXV gradus */
+#define DESPECTUS_OCULUS  (U * III)
 
 interior s32
 _minor (
@@ -48,6 +52,48 @@ _longitudo (
     redde (s32)fixus_radix((i64)((s64)x * x + (s64)z * z));
 }
 
+/* radius unus: quae solum prius non celat, @aqua aut @terra numerata */
+interior s32
+_radius (
+    constans Oppidum* o,
+                 s32  x,
+                 s32  y,
+                 s32  z,
+                 s32  r_x,
+                 s32  r_z,
+                 s32  pondus_aquae,
+                 s32  pondus_terrae)
+{
+    s32 summa   = ZEPHYRUM;
+    s32 m       = _maior(I, _longitudo(r_x, r_z));
+    s64 clivus  = CLIVUS_IMUS;
+    s32 r;
+
+    per (r = RADIUS_PRIMUS; r <= RADIUS_ULTIMUS; r += RADII_GRADUS)
+    {
+        s32 p_x  = x + (s32)((s64)r_x * r / m);
+        s32 p_z  = z + (s32)((s64)r_z * r / m);
+        s32 h    = o->altitudo(o->datum, p_x, p_z);
+        b32 aqua = FALSUM;
+        s64 c;
+
+        si (o->praecepta.aqua)
+        {
+            s32 a = o->praecepta.aqua(o->datum, p_x, p_z);
+
+            aqua  = a > h;
+            h     = _maior(a, h);
+        }
+        c = (s64)(h - y) * 1000 / r;
+        si (c >= clivus)
+        {
+            clivus = c;
+            summa += aqua ? pondus_aquae : pondus_terrae;
+        }
+    }
+    redde summa;
+}
+
 s32
 oppidum_prospectus (
     constans Oppidum* o,
@@ -60,7 +106,6 @@ oppidum_prospectus (
     s32 summa = ZEPHYRUM;
     s32 l     = _maior(I, _longitudo(d_x, d_z));
     s32 k;
-    s32 r;
 
     si (!o)
     {
@@ -68,35 +113,12 @@ oppidum_prospectus (
     }
     per (k = ZEPHYRUM; k < RADII; k++)
     {
-        /* ad latus: usque ad LX fere gradus */
-        s32 secus   = (k - RADII / II) * 440;
+        /* ad latus: usque ad LXX fere gradus */
+        s32 secus   = (k - RADII / II) * SECUS;
         s32 r_x     = (s32)(((s64)d_x * 1000 - (s64)d_z * secus) / l);
         s32 r_z     = (s32)(((s64)d_z * 1000 + (s64)d_x * secus) / l);
-        s32 m       = _maior(I, _longitudo(r_x, r_z));
-        s64 clivus  = -(s64)1000000;
 
-        per (r = RADIUS_PRIMUS; r <= RADIUS_ULTIMUS; r += RADII_GRADUS)
-        {
-            s32 p_x  = x + (s32)((s64)r_x * r / m);
-            s32 p_z  = z + (s32)((s64)r_z * r / m);
-            s32 h    = o->altitudo(o->datum, p_x, p_z);
-            b32 aqua = FALSUM;
-            s64 c;
-
-            si (o->praecepta.aqua)
-            {
-                s32 a = o->praecepta.aqua(o->datum, p_x, p_z);
-
-                aqua  = a > h;
-                h     = _maior(a, h);
-            }
-            c = (s64)(h - y) * 1000 / r;
-            si (c >= clivus)
-            {
-                clivus = c;
-                summa += aqua ? PONDUS_AQUAE : I;
-            }
-        }
+        summa += _radius(o, x, y, z, r_x, r_z, PONDUS_AQUAE, I);
     }
     redde summa;
 }
@@ -189,6 +211,25 @@ _frontem_aptare (
     }
 }
 
+/* frons ultra vicinas, lateribus productis */
+interior vacuum
+_proicere (
+    OppidumAedificium* a)
+{
+    s32 k;
+
+    per (k = ZEPHYRUM; k < II; k++)
+    {
+        s32 e   = III - k;            /* III sinistra, II dextra */
+        s32 d_x = a->x[e] - a->x[k];
+        s32 d_z = a->z[e] - a->z[k];
+        s32 l   = _maior(I, _longitudo(d_x, d_z));
+
+        a->x[e] += d_x * OPPIDUM_SPECULAE_PROIECTURA / l;
+        a->z[e] += d_z * OPPIDUM_SPECULAE_PROIECTURA / l;
+    }
+}
+
 interior b32
 _arcus_iuxta (
               constans Oppidum* o,
@@ -273,6 +314,7 @@ _aestimare (
     {
         redde ZEPHYRUM;
     }
+    _proicere(locus);
     redde oppidum_prospectus(o, (locus->x[II] + locus->x[III]) / II,
         a->limen_superum + OCULUS, (locus->z[II] + locus->z[III]) / II,
         -d_z, d_x);
@@ -297,6 +339,77 @@ _punctum (
     *z = z0 + (z1 - z0) * t / C;
 }
 
+/* quo oculus spectet: secundum flumen, ubi plus aquae patet; sine aqua
+ * recte ad vallem */
+interior vacuum
+_despicere (
+    constans Oppidum* o,
+     OppidumSpecula* q,
+                s32  y)
+{
+    s32 optima = ZEPHYRUM;
+    s32 k;
+
+    q->despectus_x  = q->d_x;
+    q->despectus_z  = q->d_z;
+    per (k = -I; k <= I; k += II)
+    {
+        s32 summa = ZEPHYRUM;
+        s32 x     = q->d_x * 1000 - q->d_z * k * DESPECTUS_TANGENS;
+        s32 z     = q->d_z * 1000 + q->d_x * k * DESPECTUS_TANGENS;
+        s32 l     = _maior(I, _longitudo(x / 1000, z / 1000));
+        s32 n;
+
+        x = x / 1000 * 1024 / l;
+        z = z / 1000 * 1024 / l;
+        per (n = -II; n <= II; n++)
+        {
+            summa += _radius(o, q->x, y, q->z, x - z * n / VIII, z + x
+                * n / VIII, I, ZEPHYRUM);
+        }
+        si (summa > optima)
+        {
+            optima          = summa;
+            q->despectus_x  = x;
+            q->despectus_z  = z;
+        }
+    }
+    q->aqua_visa = optima > ZEPHYRUM;
+}
+
+/* murus humilis inter duo puncta, paulo introrsum */
+interior vacuum
+_pluteum_addere (
+                      Oppidum* o,
+    constans OppidumAedificium* a,
+                          s32  x0,
+                          s32  z0,
+                          s32  x1,
+                          s32  z1)
+{
+    s32 l     = _maior(I, _longitudo(x1 - x0, z1 - z0));
+    s32 intus = OPPIDUM_SPECULAE_CRASSITUDO / II;
+    s32 n_x   = (z1 - z0) * intus / l;
+    s32 n_z   = -(x1 - x0) * intus / l;
+    OppidumMurus* m;
+
+    si (o->murorum >= OPPIDUM_MURI_MAXIMI)
+    {
+        redde;
+    }
+    m                    = &o->muri[o->murorum++];
+    m->genus             = OPPIDUM_PLUTEUS;
+    m->gradus            = a->gradus;
+    m->x[ZEPHYRUM]       = x0 + n_x;
+    m->z[ZEPHYRUM]       = z0 + n_z;
+    m->x[I]              = x1 + n_x;
+    m->z[I]              = z1 + n_z;
+    m->imum[ZEPHYRUM]    = m->imum[I] = a->cornix - U / II;
+    m->summum[ZEPHYRUM]  = m->summum[I] = a->cornix
+        + OPPIDUM_SPECULAE_PLUTEUS;
+    m->crassitudo        = OPPIDUM_SPECULAE_CRASSITUDO;
+}
+
 interior vacuum
 _instruere (
                       Oppidum* o,
@@ -305,7 +418,6 @@ _instruere (
 {
     OppidumAedificium* a = &o->aedificia[index];
        OppidumSpecula* q = &o->specula;
-         OppidumMurus* m;
     s32 d_x = a->x[II] - a->x[III];
     s32 d_z = a->z[II] - a->z[III];
     s32 l   = _maior(I, _longitudo(d_x, d_z));
@@ -341,22 +453,25 @@ _instruere (
         q->scamnum_x[k] = q->scamnum_x[ZEPHYRUM] + d_x * semi / l;
         q->scamnum_z[k] = q->scamnum_z[ZEPHYRUM] + d_z * semi / l;
     }
-    si (o->murorum < OPPIDUM_MURI_MAXIMI)
+    per (k = ZEPHYRUM; k < II; k++)
     {
-        s32 intus = OPPIDUM_SPECULAE_CRASSITUDO / II;
+        s32 e   = III - k;
+        s32 v_x = a->x[e] - a->x[k];
+        s32 v_z = a->z[e] - a->z[k];
+        s32 v_l = _maior(I, _longitudo(v_x, v_z));
 
-        m                    = &o->muri[o->murorum++];
-        m->genus             = OPPIDUM_PLUTEUS;
-        m->gradus            = a->gradus;
-        m->x[ZEPHYRUM]       = a->x[III] - q->d_x * intus / 1024;
-        m->z[ZEPHYRUM]       = a->z[III] - q->d_z * intus / 1024;
-        m->x[I]              = a->x[II] - q->d_x * intus / 1024;
-        m->z[I]              = a->z[II] - q->d_z * intus / 1024;
-        m->imum[ZEPHYRUM]    = m->imum[I] = a->cornix - U / II;
-        m->summum[ZEPHYRUM]  = m->summum[I] = a->cornix
-            + OPPIDUM_SPECULAE_PLUTEUS;
-        m->crassitudo        = OPPIDUM_SPECULAE_CRASSITUDO;
+        q->angulus_x[k] = a->x[e] - v_x * OPPIDUM_SPECULAE_PROIECTURA
+            / v_l;
+        q->angulus_z[k] = a->z[e] - v_z * OPPIDUM_SPECULAE_PROIECTURA
+            / v_l;
     }
+    _despicere(o, q, a->cornix + DESPECTUS_OCULUS);
+    /* sinistrum, frons, dextrum: interius semper a dextra euntis */
+    _pluteum_addere(o, a, q->angulus_x[ZEPHYRUM], q->angulus_z[
+        ZEPHYRUM], a->x[III], a->z[III]);
+    _pluteum_addere(o, a, a->x[III], a->z[III], a->x[II], a->z[II]);
+    _pluteum_addere(o, a, a->x[II], a->z[II], q->angulus_x[I],
+        q->angulus_z[I]);
 }
 
 b32

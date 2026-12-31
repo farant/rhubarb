@@ -2399,8 +2399,6 @@ _speculam (
          StereometriaVector medium;
                       Locus l[IV];
                       Locus m[IV];
-                      Locus foras  = _locus((f32)q->d_x / 1024.0f,
-                          (f32)q->d_z / 1024.0f);
                         f32 st[IV][II];
                         f32 imum[IV];
                         f32 summum[IV];
@@ -2436,14 +2434,29 @@ _speculam (
         _quadrangulum(p->pictura, COLOR_AREA, e, f, g, h, medium);
         _quadrangulum(p->gressus, ZEPHYRUM, e, f, g, h, medium);
     }
-    /* corona plana muri humilis, utrimque paulo eminens */
+    /* corona plana muri humilis, utrimque paulo eminens: latus, frons,
+     * latus; frontis corona angulos tegit */
+    per (k = ZEPHYRUM; k < III; k++)
     {
-        f32 d     = _f(OPPIDUM_SPECULAE_CRASSITUDO) * 0.5f;
-        f32 alta  = y + _f(OPPIDUM_SPECULAE_PLUTEUS);
+          f32 d     = _f(OPPIDUM_SPECULAE_CRASSITUDO) * 0.5f;
+          f32 alta  = y + _f(OPPIDUM_SPECULAE_PLUTEUS);
+        Locus a0    = k == ZEPHYRUM ? _locus(_f(q->angulus_x[ZEPHYRUM]),
+            _f(q->angulus_z[ZEPHYRUM])) : l[IV - k];
+        Locus b0    = k == II ? _locus(_f(q->angulus_x[I]),
+            _f(q->angulus_z[I])) : l[III - k];
+          f32 longa = _longitudo(a0, b0);
+          f32 n_x   = longa > 0.001f ? (b0.z - a0.z) / longa * d : 0.0f;
+          f32 n_z   = longa > 0.001f ? -(b0.x - a0.x) / longa * d
+              : 0.0f;
+          f32 brevior = longa > 1.0f ? (d * 2.0f + 0.07f) / longa
+              : 0.0f;
 
-        _trabs_loca(_locus(l[III].x - foras.x * d, l[III].z - foras.z
-            * d), _locus(l[II].x - foras.x * d, l[II].z - foras.z * d),
-            d + 0.07f, m);
+        a0 = _locus(a0.x + n_x, a0.z + n_z);
+        b0 = _locus(b0.x + n_x, b0.z + n_z);
+        /* latera ante coronam frontis desinunt */
+        _trabs_loca(k == II ? _inter(a0, b0, brevior) : a0, k
+            == ZEPHYRUM ? _inter(a0, b0, 1.0f - brevior) : b0, d
+            + 0.07f, m);
         _prisma_planum(p->pictura, COLOR_LAPIS, m, alta, alta + 0.14f);
         _quadrangulum(p->pictura, COLOR_LAPIS, _v(m[ZEPHYRUM], alta),
             _v(m[I], alta), _v(m[II], alta), _v(m[III], alta),

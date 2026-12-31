@@ -6410,12 +6410,13 @@ _prospectum_ponere (
         redde;
     }
     oppidum_locatio_in_mundum(&locus->locatio, q->x, q->z, &x, &z);
-    oppidum_locatio_in_mundum(&locus->locatio, q->x + q->d_x, q->z
-        + q->d_z, &f_x, &f_z);
+    oppidum_locatio_in_mundum(&locus->locatio, q->x + q->despectus_x,
+        q->z + q->despectus_z, &f_x, &f_z);
     g = atan2((f64)(f_x - x), (f64)(z - f_z)) * 180.0 / 3.14159265;
     lusor->prospectus_x       = (f32)x / (f32)OPPIDUM_UNITAS;
     lusor->prospectus_z       = (f32)z / (f32)OPPIDUM_UNITAS;
-    lusor->prospectus_radius  = 2.6f;
+    lusor->prospectus_radius      = 2.6f;
+    lusor->prospectus_inclinatio  = q->aqua_visa ? 28.0f : 10.0f;
     lusor->prospectus_gyrus   = (f32)(g < 0.0 ? g + 360.0 : g);
     imprimere("ambulator: specula: %.1f %.1f, gyrus %.0f, visus %d\n",
         (duplex)lusor->prospectus_x, (duplex)lusor->prospectus_z, g,

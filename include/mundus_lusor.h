@@ -118,6 +118,8 @@ nomen structura {
                  f32 prospectus_z;
                  f32 prospectus_radius;
                  f32 prospectus_gyrus;
+                 f32 prospectus_inclinatio;
+                 b32 oculi_prospicit;    /* ad prospectum vertitur */
                  f32 oculi_versus;     /* gyrus quo tunc it */
                  f32 oculi_visus_gyrus;       /* ut pingitur */
                  f32 oculi_visus_inclinatio;

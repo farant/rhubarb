@@ -211,6 +211,55 @@ _pilam_addere (
     redde m->pilarum++;
 }
 
+/* latus speculae eminentis: campus brevis inter frontem vicinae et
+ * angulum. Redde: index pilae in fine, -I si locus deest */
+interior s32
+_latus_fulcire (
+     constans Oppidum* o,
+                  s32  index,
+                  s32  dextrum,
+   OppidumSubstructio* m)
+{
+    constans OppidumAedificium* a = &o->aedificia[index];
+     constans OppidumSpecula* q = &o->specula;
+                         s32  e  = III - dextrum;
+                         s32  d_x = a->x[e] - q->angulus_x[dextrum];
+                         s32  d_z = a->z[e] - q->angulus_z[dextrum];
+                         s32  l   = _maior(I, _longitudo(d_x, d_z));
+                         s32  signum = dextrum ? I : -I;
+                         /* foras: a sinistra sinistrorsum */
+                         s32  n_x = signum * d_z * NORMA / l;
+                         s32  n_z = -signum * d_x * NORMA / l;
+                         s32  summum = a->limen_inferum - U * II;
+              OppidumCampus* c;
+                         s32  pila;
+                         s32  b;
+
+    si (!dextrum)
+    {
+        pila = _pilam_addere(m, q->angulus_x[ZEPHYRUM],
+            q->angulus_z[ZEPHYRUM], n_x, n_z, summum);
+        b = _pilam_addere(m, a->x[e], a->z[e], n_x, n_z, summum);
+    }
+    alioquin
+    {
+        pila = _pilam_addere(m, a->x[e], a->z[e], n_x, n_z, summum);
+        b = _pilam_addere(m, q->angulus_x[I], q->angulus_z[I], n_x, n_z,
+            summum);
+    }
+    si (   pila < ZEPHYRUM || b < ZEPHYRUM || pila == b
+        || m->camporum >= OPPIDUM_SUBSTRUCTIONIS_CAMPI)
+    {
+        redde b;
+    }
+    c              = &m->campi[m->camporum++];
+    c->a           = pila;
+    c->b           = b;
+    c->aedificium  = index;
+    c->summum      = a->limen_inferum - U;
+    redde b;
+}
+
 interior vacuum
 _domum_fulcire (
               constans Oppidum* o,
@@ -230,6 +279,10 @@ _domum_fulcire (
     si (!_normalis(a, &n_x, &n_z))
     {
         redde;
+    }
+    si (a->genus == OPPIDUM_SPECULA)
+    {
+        (vacuum)_latus_fulcire(o, index, ZEPHYRUM, m);
     }
     n     = _maior(I, (l + CAMPI_LONGITUDO / II) / CAMPI_LONGITUDO);
     pila  = _pilam_addere(m, a->x[III], a->z[III], n_x, n_z,
@@ -253,6 +306,10 @@ _domum_fulcire (
         c->aedificium  = index;
         c->summum      = a->limen_inferum - U;
         pila           = b;
+    }
+    si (a->genus == OPPIDUM_SPECULA)
+    {
+        (vacuum)_latus_fulcire(o, index, I, m);
     }
 }
 

@@ -164,9 +164,11 @@ _sectio_oculus (
     t->l.prospectus_z          = 21.0f;
     t->l.prospectus_radius     = 2.0f;
     t->l.prospectus_gyrus      = 123.0f;
+    t->l.prospectus_inclinatio  = 31.0f;
     t->l.oculi_parietum        = 0.0f;
     _gradi(t, CCC);
     CREDO_F32_PROXIMUS(t->l.oculi_gyrus, 123.0f, 0.01f);
+    CREDO_F32_PROXIMUS(t->l.oculi_inclinatio, 31.0f, 0.01f);
     t->l.oculi_gyrus     = 60.0f;
     t->l.oculi_parietum  = 0.0f;
     t->l.prospectus_x    = 30.0f;

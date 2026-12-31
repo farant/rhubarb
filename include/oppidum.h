@@ -218,6 +218,12 @@ nomen structura {
     s32 z;
     s32 d_x;             /* ad vallem, longitudo 1024 */
     s32 d_z;
+    s32 angulus_x[II];   /* ubi frontes vicinarum desinunt: a sinistra,
+                          * a dextra; ultra eos specula eminet */
+    s32 angulus_z[II];
+    s32 despectus_x;     /* quo flumen optime videtur, longitudo 1024 */
+    s32 despectus_z;
+    b32 aqua_visa;
     s32 scamnum_x[II];   /* linea media sedilis */
     s32 scamnum_z[II];
     s32 visus;

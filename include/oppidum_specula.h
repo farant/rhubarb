@@ -1,6 +1,7 @@
 /* oppidum_specula.h - SPECULA oppidi: hiatus unus in serie domorum extima,
  * unde via infima ad vallem (et flumen) patet. Pavimentum, murus humilis
- * cui quis innitatur, scamnum quod prospectum spectat.
+ * cui quis innitatur, scamnum quod prospectum spectat. Ultra frontes
+ * domorum in fulcro suo eminet: flumen imum aliter muro celatur.
  *
  * Domus una in speculam vertitur: index eius manet, ceterae non mutantur.
  * Oppidum sine praecepta.specula idem manet.
@@ -19,6 +20,7 @@
 
 #define OPPIDUM_SPECULAE_PLUTEUS    LXX      /* altitudo: 1.1 */
 #define OPPIDUM_SPECULAE_CRASSITUDO XXXII
+#define OPPIDUM_SPECULAE_PROIECTURA CCLVI    /* ultra frontes: 4 */
 #define OPPIDUM_SCAMNI_ALTITUDO     XXX
 #define OPPIDUM_SCAMNI_SEMI         XVI      /* dimidia latitudo */
 

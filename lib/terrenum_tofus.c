@@ -1166,6 +1166,13 @@ terrenum_tofum_struere (
             o.arena[index]  = LONGITUDO;
             o.rupes[index]  = _gradatio(RUPIS_INITIUM, RUPIS_PLENA,
                 altum - infimum);
+            si (campus->vetita)
+            {
+                TerrenumTofiCampus vetita = *campus;
+
+                vetita.altitudines = campus->vetita;
+                o.rupes[index] *= 1.0f - _altitudo(&vetita, x, z);
+            }
             si (   o.rupes[index] > 0.0f
                 && terrenum_tofus_confinium(tofus,
                     stereometria_vector(x, o.solum[index], z)) > -2.0f)
