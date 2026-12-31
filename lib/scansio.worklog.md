@@ -99,3 +99,16 @@ Known: the trailing foot lifts up to 0.2 for a moment there.
 is too long for its reach the chest sinks (up to 0.14); if more is
 missing the foot lets go. defectus is 0 in the house, cliff and alley
 runs, for the stand-in and the fox.
+
+## 2026-12-31 — joined with the playtest branch, town checked again
+
+Merged f3a102920, 616a8cd7d and the playtest branch (ab9fa646f). Fox,
+raccoon and mushroom each climb the house at -24/-136 (`-terrenum 7
+-oppidum 1`, `-gyrus 45`) from street to roof; the fox also with gyrus 0.
+From the other six directions there is no hold in reach of the ground.
+Castle 3 only a low step (mushroom), castles 1 and 2 none.
+
+Open: where a roof crowds the space behind the climber (about 12 to 13 s
+into that climb) the camera swings nearly underneath the figure for a
+second or two. That is the ordinary camera's search for a free place
+(`mundus_oculi_situs`), which knows nothing about hanging on a wall.
