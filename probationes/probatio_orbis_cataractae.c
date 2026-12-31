@@ -88,9 +88,11 @@ _partem_conferre (
          constans TerrenumRegio* regio,
                             b32  procul)
 {
-    Statua* s = procul ? ambulator_schisti_procul_struere(p, NIHIL,
-        ZEPHYRUM, c->piscina) : ambulator_schisti_struere(p, NIHIL,
-        ZEPHYRUM, c->piscina);
+    Piscina* labor = piscina_generare_dynamicum("pars_cataractae",
+        (memoriae_index)XVI * MXXIV * MXXIV);
+     Statua* s = procul ? ambulator_schisti_procul_struere(p, NIHIL,
+        ZEPHYRUM, labor) : ambulator_schisti_struere(p, NIHIL,
+        ZEPHYRUM, labor);
     i32 exstantes  = ZEPHYRUM;
     i32 extra      = ZEPHYRUM;
     i32 ripae      = ZEPHYRUM;
@@ -118,14 +120,13 @@ _partem_conferre (
             ? I : ZEPHYRUM;
         aqua = _aqua(q, w, &medium, &dimidium, &cadit);
         l    = l < medium ? medium - l : l - medium;
-        si (   l < dimidium - 0.5f && !cadit && y > aqua - 0.02f
-            && w > p->flumen->sutura)
+        si (   l < dimidium - 0.5f && !cadit && y > aqua - 0.02f)
         {
             exstantes++;
             altissime = y - aqua > altissime ? y - aqua : altissime;
         }
         si (   l < dimidium - 0.5f && !cadit && y > aqua - 0.02f
-            && w > p->flumen->sutura && exstantes < VI)
+            && exstantes < VI)
         {
             imprimere("   exstat: w %.2f l %.2f y %.2f aqua %.2f\n",
                 (f64)w, (f64)l, (f64)(y - p->pes),
@@ -146,6 +147,7 @@ _partem_conferre (
     /* petra ripas vestit, et sub solum infimum descendit */
     CREDO_VERUM (ripae > C);
     CREDO_VERUM (imum <= p->pes + p->flumen->fundus + 0.01f);
+    piscina_destruere(labor);
 }
 
 interior vacuum

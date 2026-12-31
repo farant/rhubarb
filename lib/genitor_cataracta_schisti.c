@@ -270,9 +270,14 @@ _lima (
 
     a = (a < 0.0f ? -a : a) - _in_via(r, r->dimidium, w)
         - ALVEI_ORA;
-    si (a > 1.0f || w < r->sutura)
+    si (a > 1.0f)
     {
         redde FALSUM;
+    }
+    /* ante suturam pars superior regnat: haec sub ea latet */
+    si (w < r->sutura)
+    {
+        p.y += SUTURA_LATENS;
     }
     per (k = ZEPHYRUM; k < q->gradus; k++)
     {
