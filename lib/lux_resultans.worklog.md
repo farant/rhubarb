@@ -34,3 +34,15 @@ volume, so they can be compared (`bin/lumen -resultus memoria|cascadae`).
 
 Not done: the walker does not use any of this yet; moving things (people)
 are not in the cells, so they cast lamp shadows but do not block bounce.
+
+### Timings, night bakery, four shadowing lamps
+
+Alienware (Direct3D 11, 1920x1080): cascades 0.22 to 0.34 ms graphics in
+three runs, 0.03 ms processor. Worked-out-once: 0.01 ms graphics, 0.2 to
+0.3 ms processor; with a moving torch 3.5 ms processor. Mini (1600x900):
+about 1.9 ms graphics for cascades (upper estimate), 2.9 ms processor for
+the moving torch. Lamp shadows on the Alienware were noisy, 0.06 to 1.9 ms
+(135,000 triangles redrawn each frame; fixed lamps could keep theirs).
+Two of nine runs returned no graphics times (all zeros or -1); not looked
+into. A door that moves changes the CELLS, so BOTH ways must rebuild them
+(about 45 ms on the mini); only moving lamps are free in the cascades.
