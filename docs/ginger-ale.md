@@ -1355,9 +1355,8 @@ a crystal for 30 seconds before the way to the stairs opens; `-bellum` starts
 there. On a swarm floor monsters
 stream in from every side of an open field for five minutes. The fallen leave lights,
 and each full bar offers three powers that last for this floor; then a giant
-comes. `-turba` starts there; in an ordinary descent it does not
-turn up yet (`harena.turba.per` 0). With 9 it is floor 8 and every ninth floor
-after it, for a character with ten skill points in use
+comes. `-turba` starts there; in an ordinary descent it turns up from floor 8 on
+(`harena.turba.per`), once the first player has spent 10 skill points
 (`harena.turba.puncta`). With `-gigas` you
 fight one huge mossy golem instead; it also waits in the boss hall on every
 third floor. A second player can join there too.
