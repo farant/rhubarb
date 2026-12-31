@@ -375,7 +375,7 @@ _addere (
     s->x        = x;
     s->y        = y;
     s->z        = z;
-    s->radius   = 0.045f;
+    s->radius   = 0.037f;
     s->ambitus  = 1.3f * (1.0f - _gradus_lenis(10.0f, 24.0f, d));
     si (s->ambitus < 0.3f)
     {
