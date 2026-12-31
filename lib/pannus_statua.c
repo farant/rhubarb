@@ -18,17 +18,17 @@ nomen structura {
 } Ligatura;
 
 structura PannusStatua {
-    PannusStatuaForma  forma;
-               Pannus* pannus;
-               Statua* statua;
-             Ligatura* ligaturae;
-    StereometriaMatrix identitas;
-    StereometriaMatrix sedes;            /* nunc: quies -> mundus */
-    StereometriaMatrix inversa_sedis;    /* matrix quietis inversa */
-    StereometriaMatrix membra[PANNUS_MEMBRA_MAXIMA];
-    StereometriaMatrix inversae[PANNUS_MEMBRA_MAXIMA];
-    StereometriaVector centrum;          /* in quiete */
-                   f32 radius;
+     PannusStatuaForma  forma;
+                Pannus* pannus;
+                Statua* statua;
+              Ligatura* ligaturae;
+    StereometriaMatrix  identitas;
+    StereometriaMatrix  sedes;            /* nunc: quies -> mundus */
+    StereometriaMatrix  inversa_sedis;    /* matrix quietis inversa */
+    StereometriaMatrix  membra[PANNUS_MEMBRA_MAXIMA];
+    StereometriaMatrix  inversae[PANNUS_MEMBRA_MAXIMA];
+    StereometriaVector  centrum;          /* in quiete */
+                   f32  radius;
 };
 
 /* sectio nodi plano y */
@@ -151,9 +151,9 @@ _radius_sectionis (
                      f32  y,
                      f32  angulus)
 {
-    f32 dx = (f32)sin((f64)(angulus + g->angulus));
-    f32 dz = (f32)cos((f64)(angulus + g->angulus));
-    f32 r  = 0.0f;
+    f32 dx  = (f32)sin((f64)(angulus + g->angulus));
+    f32 dz  = (f32)cos((f64)(angulus + g->angulus));
+    f32 r   = 0.0f;
     i32 k;
 
     per (k = ZEPHYRUM; k < g->numerus; k += III)
@@ -168,15 +168,15 @@ _radius_sectionis (
         {
             perge;
         }
-        ta  = (a.x - medium.x) * dz - (a.z - medium.z) * dx;
-        tb  = (b.x - medium.x) * dz - (b.z - medium.z) * dx;
+        ta = (a.x - medium.x) * dz - (a.z - medium.z) * dx;
+        tb = (b.x - medium.x) * dz - (b.z - medium.z) * dx;
         si ((ta < 0.0f) == (tb < 0.0f))
         {
             perge;
         }
-        a  = stereometria_miscere(a, b, ta / (ta - tb));
-        u  = (a.x - medium.x) * dx + (a.z - medium.z) * dz;
-        r  = u > r ? u : r;
+        a = stereometria_miscere(a, b, ta / (ta - tb));
+        u = (a.x - medium.x) * dx + (a.z - medium.z) * dz;
+        r = u > r ? u : r;
     }
     redde r;
 }
@@ -193,10 +193,10 @@ _plagam_secare (
 
     per (o = ZEPHYRUM; o < f->ordines; o++)
     {
-        f32 y        = _altitudo_ordinis(g, o, f->ordines);
-        f32 prior    = 0.0f;
-        i32 vacuae   = ZEPHYRUM;
-        Sectio* s    = &g->sectiones[o];
+           f32  y       = _altitudo_ordinis(g, o, f->ordines);
+           f32  prior   = 0.0f;
+           i32  vacuae  = ZEPHYRUM;
+        Sectio* s       = &g->sectiones[o];
 
         _sectionem_metiri(g, f->medium, y, s);
         si (!s->adest)
@@ -227,8 +227,8 @@ _plagam_secare (
                     StereometriaVector* q = &puncta[o * f->columnae
                         + j];
 
-                    q->x  = f->medium.x + q->x * r;
-                    q->z  = f->medium.z + q->z * r;
+                    q->x = f->medium.x + q->x * r;
+                    q->z = f->medium.z + q->z * r;
                 }
                 vacuae = ZEPHYRUM;
             }
@@ -270,17 +270,22 @@ _cella (
               constans Ligatura* l,
                             i32  columnae)
 {
-    constans StereometriaVector* a  = loci + l->punctum;
-    constans StereometriaVector* b  = a + columnae;
-    constans StereometriaVector* na = normales + l->punctum;
-    constans StereometriaVector* nb = na + columnae;
-    f32 u0 = (1.0f - l->u) * (1.0f - l->v);
-    f32 u1 = l->u * (1.0f - l->v);
-    f32 u2 = (1.0f - l->u) * l->v;
-    f32 u3 = l->u * l->v;
-    f32 w  = 1.0f - l->v;
-    f32 d;
-    Cella c;
+    constans StereometriaVector* a   = loci + l->punctum;
+    constans StereometriaVector* b   = a + columnae;
+    constans StereometriaVector* na  = normales + l->punctum;
+    constans StereometriaVector* nb  = na + columnae;
+                            f32  u0   = (1.0f
+                                - l->u) * (1.0f - l->v);
+                            f32 u1   =
+                                l->u * (1.0f - l->v);
+                            f32 u2   = (1.0f
+                                - l->u) * l->v;
+                            f32 u3   =
+                                l->u * l->v;
+                            f32 w    = 1.0f
+                                - l->v;
+                            f32 d;
+                          Cella c;
 
     c.locus.x = a[0].x * u0 + a[I].x * u1 + b[0].x * u2 + b[I].x * u3;
     c.locus.y = a[0].y * u0 + a[I].y * u1 + b[0].y * u2 + b[I].y * u3;
@@ -310,8 +315,8 @@ _ligare (
 {
     constans PannusStatuaForma* f = &p->forma;
     f32 summa = _altitudo_ordinis(g, ZEPHYRUM, f->ordines);
-    f32 ima   = _altitudo_ordinis(g, f->ordines - I, f->ordines);
-    f32 r     = (summa - q.y) / (summa - ima) * (f32)(f->ordines - I);
+    f32 ima = _altitudo_ordinis(g, f->ordines - I, f->ordines);
+    f32 r = (summa - q.y) / (summa - ima) * (f32)(f->ordines - I);
     f32 minimus;
     f32 maximus;
     f32 c;
@@ -319,26 +324,26 @@ _ligare (
     i32 k;
     Cella cella;
 
-    r        = r < 0.0f ? 0.0f : r;
-    o        = (i32)r;
-    o        = o > f->ordines - II ? f->ordines - II : o;
-    l->v     = r - (f32)o > 1.0f ? 1.0f : r - (f32)o;
+    r     = r < 0.0f ? 0.0f : r;
+    o     = (i32)r;
+    o     = o > f->ordines - II ? f->ordines - II : o;
+    l->v  = r - (f32)o > 1.0f ? 1.0f : r - (f32)o;
     minimus  = g->sectiones[o].angulus_minimus * (1.0f - l->v)
         + g->sectiones[o + I].angulus_minimus * l->v;
     maximus  = g->sectiones[o].angulus_maximus * (1.0f - l->v)
         + g->sectiones[o + I].angulus_maximus * l->v;
     c        = (_angulus(q, f->medium, g->angulus) - minimus) / (maximus
         - minimus) * (f32)(f->columnae - I);
-    c        = c < 0.0f ? 0.0f : c;
-    k        = (i32)c;
-    k        = k > f->columnae - II ? f->columnae - II : k;
-    l->u     = c - (f32)k > 1.0f ? 1.0f : c - (f32)k;
-    l->punctum = (plaga * f->ordines + o) * f->columnae + k;
+    c           = c < 0.0f ? 0.0f : c;
+    k           = (i32)c;
+    k           = k > f->columnae - II ? f->columnae - II : k;
+    l->u        = c - (f32)k > 1.0f ? 1.0f : c - (f32)k;
+    l->punctum  = (plaga * f->ordines + o) * f->columnae + k;
     cella    = _cella(pannus_puncta(p->pannus),
         pannus_normales(p->pannus), l, f->columnae);
-    q        = stereometria_subtrahere(q, cella.locus);
+    q = stereometria_subtrahere(q, cella.locus);
     l->reliquum[ZEPHYRUM] = stereometria_productum(q, cella.tangens);
-    l->reliquum[I]  = stereometria_productum(q, cella.transversa);
+    l->reliquum[I] = stereometria_productum(q, cella.transversa);
     l->reliquum[II] = stereometria_productum(q, cella.normalis);
 }
 
@@ -348,10 +353,11 @@ _vertices_ponere (
     PannusStatua* p,
              f32  scala)
 {
-    constans StereometriaVector* loci     = pannus_puncta(p->pannus);
-    constans StereometriaVector* normales = pannus_normales(p->pannus);
-    f32* q = p->statua->positiones;
-    i32 k;
+    constans StereometriaVector* loci      = pannus_puncta(p->pannus);
+    constans StereometriaVector* normales  = pannus_normales(p->pannus);
+                            f32* q         =
+                                p->statua->positiones;
+                            i32 k;
 
     per (k = ZEPHYRUM; k < p->statua->verticum; k++, q += III)
     {
@@ -439,8 +445,8 @@ _statuam_excerpere (
     {
         constans StatuaRete* rete = &s->retia[s->nodi[f->nodi[n]].rete];
 
-        partium += rete->partium;
-        plagae[n].numerus = ZEPHYRUM;
+        partium            += rete->partium;
+        plagae[n].numerus  = ZEPHYRUM;
         per (k = ZEPHYRUM; k < rete->partium; k++)
         {
             plagae[n].numerus += s->partes[rete->pars_prima
@@ -495,7 +501,7 @@ _statuam_excerpere (
     per (n = ZEPHYRUM; n < f->nodorum; n++)
     {
         constans StatuaRete* rete = &s->retia[s->nodi[f->nodi[n]].rete];
-        i32 lecti = ZEPHYRUM;
+                        i32  lecti = ZEPHYRUM;
 
         /* vertex duobus nodis communis bis scribitur */
         memset(nova, ZEPHYRUM, (memoriae_index)s->verticum
@@ -530,8 +536,8 @@ _statuam_excerpere (
                         s->normales + v * III, III * magnitudo(f32));
                     memcpy(r->coordinatae + r->verticum * II,
                         s->coordinatae + v * II, II * magnitudo(f32));
-                    plagae_verticum[r->verticum] = n;
-                    nova[v] = ++r->verticum;
+                    plagae_verticum[r->verticum]  = n;
+                    nova[v]                       = ++r->verticum;
                 }
                 r->indices[r->indicum++]  = nova[v] - I;
                 plagae[n].loci[lecti++]   = q;
@@ -609,9 +615,9 @@ pannus_statua_creare (
                constans Statua* statua,
     constans PannusStatuaForma* forma)
 {
-                 Plaga plagae[PANNUS_NODI_MAXIMI];
-         PannusMembrum membra[PANNUS_MEMBRA_MAXIMA];
-           PannusForma f;
+                 Plaga  plagae[PANNUS_NODI_MAXIMI];
+         PannusMembrum  membra[PANNUS_MEMBRA_MAXIMA];
+           PannusForma  f;
           PannusStatua* p;
     StereometriaMatrix* quies;
     StereometriaVector* puncta;
@@ -624,8 +630,8 @@ pannus_statua_creare (
         redde NIHIL;
     }
     memset(plagae, ZEPHYRUM, magnitudo(plagae));
-    plaga   = forma->ordines * forma->columnae;
-    p       = (PannusStatua*)_allocare(piscina, magnitudo(*p));
+    plaga  = forma->ordines * forma->columnae;
+    p      = (PannusStatua*)_allocare(piscina, magnitudo(*p));
     quies   = (StereometriaMatrix*)_allocare(piscina,
         (memoriae_index)statua->nodorum
             * magnitudo(StereometriaMatrix));
@@ -742,9 +748,9 @@ pannus_statua_gradi (
         p->sedes.e[V], p->sedes.e[VI]));
     _vertices_ponere(p, scala);
     /* sphaera quadri: quies mota, et quantum pannus vagari potest */
-    c  = stereometria_punctum_transformare(p->sedes, p->centrum, NIHIL);
-    o  = pannus_origo(p->pannus);
-    p->statua->centrum  = stereometria_subtrahere(c, o);
+    c = stereometria_punctum_transformare(p->sedes, p->centrum, NIHIL);
+    o = pannus_origo(p->pannus);
+    p->statua->centrum = stereometria_subtrahere(c, o);
     p->statua->radius   = (p->radius + p->forma.mores.vagatio * 1.5f)
         * scala;
 }

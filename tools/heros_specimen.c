@@ -633,7 +633,7 @@ interior f32
 _saltum_ponere (
            constans Statua* s,
                        f32  tempus,
-       StereometriaMatrix* matrices)
+        StereometriaMatrix* matrices)
 {
     hic_manens constans character* constans TITULI[V] = { "run",
         "jump_takeoff", "fall", "jump_land", "run" };
@@ -670,15 +670,15 @@ _pelliculam_panni (
         XVI << XX);
       UndaPositura* unda = NIHIL;
          UndaLusor  u;
-               f32  angulus = o->gyrus * PI / 180.0f;
-               f32  dt      = 1.0f / (FREQUENTIA * (f32)MINUTAE);
-               f32  celeritas = o->cursus;
-               f64  opus    = 0.0;
+               f32  angulus    = o->gyrus * PI / 180.0f;
+               f32  dt         = 1.0f / (FREQUENTIA * (f32)MINUTAE);
+               f32  celeritas  = o->cursus;
+               f64  opus       = 0.0;
                b32  bene;
                b32  saltat  = o->cyclus && strcmp(o->cyclus, "saltus")
                    == ZEPHYRUM;
-               i32  q;
-               i32  k;
+               i32 q;
+               i32 k;
 
     cursus->pannus = heros_pannus_creare(cursus->piscina,
         cursus->formae[cursus->heros].statua, NIHIL);
@@ -699,13 +699,13 @@ _pelliculam_panni (
     tempus_initiare();
     per (q = ZEPHYRUM; bene && q < o->quadra * MINUTAE; q++)
     {
-        FormaLocanda* f  = &cursus->formae[cursus->heros];
-                 f32  t  = o->tempus + (f32)q * dt;
-                 f32  y  = 0.0f;
-        StatuaLocata  l;
-        StatuaLocata  velum;
-        StereometriaMatrix verum;
-        character via[CCLVI];
+              FormaLocanda* f = &cursus->formae[cursus->heros];
+                       f32  t = o->tempus + (f32)q * dt;
+                       f32  y = 0.0f;
+              StatuaLocata  l;
+              StatuaLocata  velum;
+        StereometriaMatrix  verum;
+                 character  via[CCLVI];
 
         si (saltat)
         {
@@ -730,9 +730,9 @@ _pelliculam_panni (
             unda_posituram_locare(unda, &u, &l);
         }
         /* via vera: in ea pannus sentit quod oculus sequens celat */
-        verum          = l.locatio;
-        verum.e[XII]   += (f32)sin((f64)angulus) * celeritas * t;
-        verum.e[XIV]   += (f32)cos((f64)angulus) * celeritas * t;
+        verum         = l.locatio;
+        verum.e[XII]  += (f32)sin((f64)angulus) * celeritas * t;
+        verum.e[XIV]  += (f32)cos((f64)angulus) * celeritas * t;
         {
             f64 ante = tempus_nunc();
 
@@ -759,8 +759,8 @@ _pelliculam_panni (
         memcpy(cursus->formae[cursus->heros + I].matrices, l.matrices,
             (memoriae_index)f->statua->nodorum
                 * magnitudo(StereometriaMatrix));
-        l.matrices         = cursus->formae[cursus->heros + I].matrices;
-        l.locatio.e[XII]   += 2.1f;
+        l.matrices        = cursus->formae[cursus->heros + I].matrices;
+        l.locatio.e[XII]  += 2.1f;
         pannus_statua_celare(cursus->pannus,
             cursus->formae[cursus->heros + I].matrices);
         (vacuum)statua_locatae_addere(cursus->pro.index, &l);

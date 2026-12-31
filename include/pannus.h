@@ -59,12 +59,12 @@ nomen structura {
 nomen structura {
     constans StereometriaVector* puncta;   /* plaga post plagam, ordo
                                             * post ordinem, a summo */
-                            i32  plagae;
-                            i32  ordines;  /* >= II */
-                            i32  columnae; /* >= II */
-             StereometriaVector  medium;   /* axis corporis: 'foras' ab
+                            i32 plagae;
+                            i32 ordines;  /* >= II */
+                            i32 columnae; /* >= II */
+             StereometriaVector medium;   /* axis corporis: 'foras' ab
                                             * eo spectat (y neglegitur) */
-                            f32  sutura;   /* puncta plagarum diversarum
+                            f32 sutura;   /* puncta plagarum diversarum
                                             * propiora quam hoc
                                             * consuuntur; 0: nulla */
          constans PannusMembrum* membra;

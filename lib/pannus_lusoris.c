@@ -19,7 +19,8 @@ PannusLusoris*
 pannus_lusoris_creare (
     Piscina* piscina)
 {
-    PannusLusoris* p = (PannusLusoris*)piscina_conari_allocare_ordinatum(
+    PannusLusoris* p =
+        (PannusLusoris*)piscina_conari_allocare_ordinatum(
         piscina, magnitudo(PannusLusoris), VIII);
 
     si (p)
@@ -75,8 +76,8 @@ _induere (
     constans chorda* tituli)
 {
     pannus_lusoris_exuere(p, sp);
-    p->figura    = figura;
-    p->vestis    = heros_pannus_creare(p->piscina, figura, tituli);
+    p->figura = figura;
+    p->vestis = heros_pannus_creare(p->piscina, figura, tituli);
     p->matrices  = p->vestis
         ? (StereometriaMatrix*)piscina_conari_allocare_ordinatum(
             p->piscina, (memoriae_index)figura->nodorum

@@ -107,7 +107,7 @@ _sectio_quies (
   StereometriaMatrix  s = stereometria_multiplicare(
       stereometria_translatio(_v(300.0f, 20.0f, -700.0f)),
       stereometria_rotatio_y(1.1f));
-                 i32  k;
+                 i32 k;
 
     (vacuum)ctx;
     CREDO_NON_NIHIL(p);
@@ -163,7 +163,7 @@ _sectio_membrum (
     per (k = ZEPHYRUM; k < 180u; k++)
     {
         /* prorsum usque ad 0.40, ergo 0.30 ultra planum velo */
-        f32 z = (f32)(k < 60u ? k : 60u) / 60.0f * 0.40f;
+                       f32 z = (f32)(k < 60u ? k : 60u) / 60.0f * 0.40f;
         StereometriaMatrix t = stereometria_translatio(_v(0.0f, 0.0f,
             z));
         f32 d;
@@ -174,7 +174,8 @@ _sectio_membrum (
         pessima  = d > pessima ? d : pessima;
     }
     CREDO_VERUM(_infra(pessima, 0.005f));
-    CREDO_VERUM(_infra(0.25f, pannus_puncta(p)[III * COLUMNAE + III].z));
+    CREDO_VERUM(_infra(0.25f, pannus_puncta(p)[III * COLUMNAE
+        + III].z));
     CREDO_GRADUS("retractum: velum ad quietem redit");
     per (k = ZEPHYRUM; k < 600u; k++)
     {
@@ -190,10 +191,10 @@ interior vacuum
 _sectio_saltus (
     CredoContextus* ctx)
 {
-                Pannus* p = _velum(NIHIL, ZEPHYRUM);
-                Pannus* q = _velum(NIHIL, ZEPHYRUM);
-    StereometriaVector  locus = _v(0.0f, 0.0f, 0.0f);
-                   f32  pessima = 0.0f;
+                Pannus* p        = _velum(NIHIL, ZEPHYRUM);
+                Pannus* q        = _velum(NIHIL, ZEPHYRUM);
+    StereometriaVector  locus    = _v(0.0f, 0.0f, 0.0f);
+                   f32  pessima  = 0.0f;
                    f32  dt[V];
                    i32  k;
 
@@ -212,8 +213,8 @@ _sectio_saltus (
                        f32 t = dt[k * VII % XI % V];
                        f32 v;
 
-        locus.x  += (k % 40u < XX ? 25.0f : -25.0f) * t;
-        locus.y  += (k % 90u < XLV ? 9.0f : -9.0f) * t;
+        locus.x += (k % 40u < XX ? 25.0f : -25.0f) * t;
+        locus.y += (k % 90u < XLV ? 9.0f : -9.0f) * t;
         si (k % 250u == 249u)
         {
             locus.z += 4000.0f;
@@ -230,7 +231,8 @@ _sectio_saltus (
             pessima = v;
         }
     }
-    CREDO_VERUM(_infra(pessima, pannus_mores_ordinarii().vagatio + 0.01f));
+    CREDO_VERUM(_infra(pessima, pannus_mores_ordinarii().vagatio
+        + 0.01f));
     CREDO_GRADUS("idem cursus, idem pannus");
     CREDO_AEQUALIS_S32((s32)memcmp(pannus_puncta(p), pannus_puncta(q),
         PUNCTA * magnitudo(StereometriaVector)), ZEPHYRUM);
@@ -260,11 +262,11 @@ _a_rigida (
     constans StatuaLocata* l)
 {
     StereometriaMatrix quies[HEROIS_ARTICULI];
-    f32 maxima = 0.0f;
-    i32 n = ZEPHYRUM;
-    i32 j;
-    i32 k;
-    i32 i;
+                   f32 maxima  = 0.0f;
+                   i32 n       = ZEPHYRUM;
+                   i32 j;
+                   i32 k;
+                   i32 i;
 
     statua_positura(s, -1, 0.0f, quies);
     per (j = (i32)HEROIS_LACINIA_SINISTRA; j <= (i32)
@@ -304,8 +306,8 @@ _sectio_procyon (
     hic_manens constans character* constans CYCLI[] = { "idle", "walk",
         "run", "jump_takeoff", "fall", "attack_1" };
      StereometriaMatrix  matrices[HEROIS_ARTICULI];
-     StereometriaMatrix  locatio = stereometria_identitas();
-                 Statua* s = heros_procyon(piscina_suitae);
+     StereometriaMatrix  locatio  = stereometria_identitas();
+                 Statua* s        = heros_procyon(piscina_suitae);
            PannusStatua* p;
            StatuaLocata  l;
                     i32  c;
@@ -329,8 +331,8 @@ _sectio_procyon (
     per (c = ZEPHYRUM; c < (i32)(magnitudo(CYCLI)
         / magnitudo(CYCLI[ZEPHYRUM])); c++)
     {
-        f32 pessima = 0.0f;
-        s32 cyclus  = _cyclus(s, CYCLI[c]);
+        f32 pessima  = 0.0f;
+        s32 cyclus   = _cyclus(s, CYCLI[c]);
 
         CREDO_GRADUS(CYCLI[c]);
         CREDO_VERUM(cyclus >= 0);

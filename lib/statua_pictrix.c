@@ -1650,8 +1650,8 @@ _geometriam_mutabilem (
                i32* indices;
                s32  k = ZEPHYRUM;
 
-    dum (k < STATUA_PICTRIX_STATUAE_MAXIMAE
-        && sp->geometriae[k].tenentes > ZEPHYRUM)
+    dum (   k < STATUA_PICTRIX_STATUAE_MAXIMAE
+         && sp->geometriae[k].tenentes > ZEPHYRUM)
     {
         k++;
     }
@@ -1710,9 +1710,9 @@ statua_pictrix_renovare (
     {
         redde FALSUM;
     }
-    in        = &sp->inscriptiones[_inscriptionem_quaerere(sp, statua)];
-    g         = in->geometria;
-    nota      = piscina_notare(sp->piscina);
+    in    = &sp->inscriptiones[_inscriptionem_quaerere(sp, statua)];
+    g     = in->geometria;
+    nota  = piscina_notare(sp->piscina);
     vertices  = (f32*)piscina_allocare_ordinatum(sp->piscina,
         (memoriae_index)statua->verticum * VERTEX_OCTETI, VIII);
     si (!vertices)
