@@ -8282,9 +8282,9 @@ _ostium_curare (
         }
     }
     si (   cursus->conclavium_modus == III && cursus->census.quadra > LX
-        && cursus->conclavis_introitus < cursus->conclaviorum)
+        && (s32)cursus->conclavis_introitus < cursus->conclaviorum)
     {
-        proximum = cursus->conclavis_introitus;
+        proximum = (s32)cursus->conclavis_introitus;
     }
     si (proximum < ZEPHYRUM)
     {
@@ -8319,7 +8319,7 @@ _ostium_curare (
         redde FALSUM;
     }
     si (   cursus->conclavium_modus >= II && cursus->census.quadra > LX
-        && cursus->conclavis_introitus < (cursus->conclavium_modus == II
+        && (s32)cursus->conclavis_introitus < (cursus->conclavium_modus == II
                ? III : cursus->conclaviorum))
     {
         _ante_ianuam_ponere(cursus, proximum);
