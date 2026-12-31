@@ -43,3 +43,26 @@ block left alone near the crest, its end in shade. `solae_supra` in
 schistus_moles.h drops a block without neighbours above a height; only
 the ridge generator sets it (62 % of the height, the line above which it
 never leaves blocks on purpose).
+
+## 2026-12-31 - known flaw: open water edge at a low bank (not fixed)
+
+Seen at (-584, -488), lowest pool, right bank: a straight edge in the
+water, with grass and moss showing beside it. Ground minus river level
+at 0 / 1 / 2 units from the bank: -1.0 / -0.4 / -1.4 up to +1 there,
+against -1.0 / -0.3 / +2 to +18 at the narrow places. The natural
+ground behind that bank is lower than the river. Only a small natural
+levee hides the edge of the river ribbon, which ends 0.9 units past the
+bank (ORBIS_TAENIAE_MARGO), and the sink takes the top off that levee.
+Where fitted rock covers the bank nothing shows.
+
+Possible cures, in order of preference:
+1. bank rocks of the generator also on that side whenever the ground
+   2 units out is below the river level (they hide the edge);
+2. sink the ground only where rock really stands over it.
+A wider ribbon does not help: the ground never comes up there.
+
+Falling water, foam and mist use the light of the day but no shadow
+(undae.umbrator, vapor.umbrator: sky + 0.35 or 0.7 of the sun, always),
+so they are as bright in a deep shaded gorge as in the sun. Proposal
+only: read the sun shadow map in flumen.umbrator and vapor.umbrator and
+drop the sun part in the shade. Shared by all waterfalls of both islands.
