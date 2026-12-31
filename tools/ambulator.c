@@ -1638,6 +1638,10 @@ _notitiam_lapidis (
     redde VERUM;
 }
 
+interior vacuum
+_chartam_reddere (
+    Cursus* cursus);
+
 /* CHARTA: M aut bulla "view" eam aperit dum persona in terra est; dum
  * patet mundus stat */
 interior b32
@@ -6274,6 +6278,7 @@ _terrenum_parare (
         (s32)optiones->mappa, (s32)optiones->terrenum,
         (s32)optiones->orbis, stelae_orbis_clavis(
             (s32)optiones->orbis, optiones->insula > ZEPHYRUM));
+    _chartam_reddere(cursus);
     si (optiones->operarii != ZEPHYRUM)
     {
         /* passus fixus: ordo idem, fila nulla (vide
@@ -8542,7 +8547,6 @@ _ante_os_ponere (
     }
 }
 
-/* quod lusor habet in plagulam, si quid mutatum est */
 /* quid in charta huius mundi notum sit; mundus alius: NIHIL */
 interior ChartaMemoria*
 _chartae_memoria (
@@ -8554,6 +8558,7 @@ _chartae_memoria (
         ? &cursus->possessiones.charta : NIHIL;
 }
 
+/* quod lusor habet in plagulam, si quid mutatum est */
 interior vacuum
 _possessiones_condere (
     Cursus* cursus)

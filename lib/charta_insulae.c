@@ -1,6 +1,8 @@
 /* charta_insulae.c - vide charta_insulae.h */
 
 #include "charta_insulae.h"
+#include "pampinus_charta.h"
+#include "pampinus_ora.h"
 #include "antrum.h"
 #include "castella_loca.h"
 #include "castella_situs.h"
@@ -87,6 +89,8 @@ structura ChartaTabula {
    constans OrbisTerrenum* orbis;
                       s32  semen;
                       i32  semen_chartae;
+    PampinusOraMores  limbus;       /* vites extra quadrum */
+            Pampinus* pampinus;     /* NIHIL: limbus nullus */
                       s32  latus_insulae;
     /* prospectus */
                       f32 x0;          /* unitates anguli */
@@ -991,12 +995,13 @@ charta_tessera_mutata (
     redde FALSUM;
 }
 
-b32
-charta_tessera_nota (
+interior b32
+_tessera_gradus (
     constans ChartaConsilium* t,
       constans ChartaNotitia* notitia,
                          s32  tx,
-                         s32  ty)
+                         s32  ty,
+                          i8  gradus)
 {
     s32 f[IV];
     s32 j;
@@ -1007,13 +1012,33 @@ charta_tessera_nota (
     {
         per (k = f[ZEPHYRUM]; k <= f[II]; k++)
         {
-            si (notitia->quadrata[j * NOTITIAE_LATUS + k] != ZEPHYRUM)
+            si (notitia->quadrata[j * NOTITIAE_LATUS + k] >= gradus)
             {
                 redde VERUM;
             }
         }
     }
     redde FALSUM;
+}
+
+b32
+charta_tessera_nota (
+    constans ChartaConsilium* t,
+      constans ChartaNotitia* notitia,
+                         s32  tx,
+                         s32  ty)
+{
+    redde _tessera_gradus(t, notitia, tx, ty, CHARTA_CONSPECTUM);
+}
+
+b32
+charta_tessera_silvosa (
+    constans ChartaConsilium* t,
+      constans ChartaNotitia* notitia,
+                         s32  tx,
+                         s32  ty)
+{
+    redde _tessera_gradus(t, notitia, tx, ty, CHARTA_VISUM);
 }
 
 
@@ -1651,6 +1676,10 @@ charta_consilium_facere (
     }
     memset(t->tenentur, ZEPHYRUM, (memoriae_index)(t->larvae
         * t->larvae));
+    /* vites eaedem in omni gradu: scala sola differt */
+    t->limbus    = pampinus_orae_mores((i64)t->semen_chartae,
+        PAMPINUS_ORA_LATUS, PAMPINUS_ORA_EXTRA, PAMPINUS_ORA_INTRA);
+    t->pampinus  = pampinus_oram_facere(piscina, &t->limbus, NIHIL);
     _flumina_parare(t);
     si (!t->flumina)
     {
@@ -2496,6 +2525,7 @@ _marginem_ducere (
     f32 n    = (f32)t->pixela;
     f32 ora  = (f32)CHARTA_ORA * t->gradus;
     s32 g;
+    PampinusChartaMores m = pampinus_chartae_mores();
 
     per (g = ZEPHYRUM; g < III; g++)
     {
@@ -2512,6 +2542,11 @@ _marginem_ducere (
         charta_lineam(t->charta, &s, b, a - 3.0f, b, b + 3.0f);
         charta_lineam(t->charta, &s, b + 3.0f, b, a - 3.0f, b);
         charta_lineam(t->charta, &s, a, b + 3.0f, a, a - 3.0f);
+    }
+    si (t->pampinus)
+    {
+        m.scala = t->gradus;
+        pampinus_oram_ducere(t->charta, t->pampinus, &t->limbus, &m);
     }
 }
 

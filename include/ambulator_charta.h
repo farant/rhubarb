@@ -23,11 +23,12 @@
 
 nomen structura {
     ChartaViva* viva;          /* aut NIHIL */
- ChartaNotitia  prima;         /* servata, donec viva nascitur */
+ ChartaNotitia  prima;         /* e servato donec viva nascitur, et postquam clausa est */
            s32  gradus;        /* 0: nulla charta */
            s32  semen;         /* mundi */
            s32  latus;         /* insulae, cellae */
            s32  clavis;        /* stelae_orbis_clavis: in servato */
+           b32  parata;        /* mundus eius notus est */
            b32  locus_notus;   /* x, z: ubi persona sub caelo fuit */
            f32  x;
            f32  z;
@@ -72,7 +73,8 @@ ambulator_chartam_reddere (
            AmbulatorCharta* a,
     constans ChartaMemoria* m);
 
-/* et in servatum. Charta nondum nata: @m intactum manet */
+/* et in servatum. Ante
+ * ambulator_chartam_parare @m intactum manet */
 vacuum
 ambulator_chartam_condere (
     constans AmbulatorCharta* a,

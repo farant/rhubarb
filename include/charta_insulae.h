@@ -165,4 +165,13 @@ charta_tessera_nota (
                          s32  tx,
                          s32  ty);
 
+/* oportetne silvam tesserae facere? Arbores procul conspectae non
+ * pinguntur: ubi nemo fuit silva abesse potest, imago eadem est */
+b32
+charta_tessera_silvosa (
+    constans ChartaConsilium* consilium,
+      constans ChartaNotitia* notitia,
+                         s32  tx,
+                         s32  ty);
+
 #endif /* CHARTA_INSULAE_H */

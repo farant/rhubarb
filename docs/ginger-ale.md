@@ -299,6 +299,24 @@ What the places of a village are for. A place is plain data: what it needs, what
 |---|---|---|
 | `munia` | Picks the best spot for each place, lays out its parts, checks once that everything it needs comes from somewhere, and writes the daily errands. Places and supplies can be switched off while a game runs. | `munia_struere(piscina, &petitio)` |
 
+### `areolae`
+
+Divides any outline, holes included, into evenly sized cells that share their borders. It draws nothing and does not know what the cells are for: vines use the borders for stems, and a village could use them for lanes and plots.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `areolae` | Evenly spread points, the cell around each point, and one net of corners and borders. Some cells can be made larger. | `areolae_ambitum_addere(forma, puncta, n, AREOLAE_ADDIT)`, then `areolae_facere(piscina, forma, &mores)` |
+
+### `pampinus`
+
+Vines with leaves, flowers and berries that fill any shape and never overlap. The method follows Lingdong Huang's description of [Non-overlapping floral patterns](https://www.media.mit.edu/projects/non-overlapping-floral-patterns/overview/) (MIT Media Lab); the code is our own.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `pampinus` | The vines as lines only, one thing in each cell. | `pampinus_facere(piscina, rete, &mores)` |
+| `pampinus_charta` | Draws them in ink on a `charta`. | `pampinum_in_charta_ducere(c, pampinus, &mores, x, y)` |
+| `pampinus_ora` | The border of a square sheet, made once and drawn into any window of it. | `pampinus_oram_facere(piscina, &mores, NIHIL)` |
+
 ### `muri`
 
 Stone walls that fall into ruin. They know nothing of castles.

@@ -116,6 +116,10 @@
                       arborum_comae"/>
     <familia titulus="charta" moduli="charta_stilus charta_signa charta_notitia"
              descriptio="chartae manu ductae: atramentum, papyrus, signa montium et arborum; mundum nescit"/>
+    <familia titulus="areolae" moduli="areolae"
+             descriptio="locus quivis in partes fere aequas divisus, cum limitibus: nihil pingit"/>
+    <familia titulus="pampinus" moduli="pampinus pampinus_charta pampinus_ora" utitur="areolae charta"
+             descriptio="vites cum foliis et floribus in areolis: in charta, in saxo"/>
     <familia titulus="muri" moduli="muri muri_anguli muri_arcus muri_aureum muri_materia muri_pes muri_statua"
              descriptio="murus lapideus per cellulas: ruina per aetates, statua, texturae; castellum nescit"
              utitur="fixus superficies textura_genita"/>

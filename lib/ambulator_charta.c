@@ -18,6 +18,7 @@ ambulator_chartam_parare (
     a->semen   = semen;
     a->latus   = latus;
     a->clavis  = clavis;
+    a->parata  = VERUM;
 }
 
 b32
@@ -103,10 +104,11 @@ ambulator_chartam_condere (
     constans AmbulatorCharta* a,
                ChartaMemoria* m)
 {
-    si (a->viva)
+    si (a->parata)
     {
-        charta_memoriam_condere(m, charta_vivae_notitia(a->viva),
-            a->semen, a->clavis);
+        charta_memoriam_condere(m, a->viva
+            ? charta_vivae_notitia(a->viva) : &a->prima, a->semen,
+            a->clavis);
     }
 }
 
@@ -132,6 +134,8 @@ ambulator_chartam_claudere (
         (insignatus integer)a->quadra,
         a->quadra > ZEPHYRUM ? a->ms_summa / (f64)a->quadra : 0.0,
         a->ms_maximum, (insignatus integer)a->tarda);
+    /* servatum post chartam clauditur: noscit quid notum fuerit */
+    a->prima = *charta_vivae_notitia(a->viva);
     charta_vivam_destruere(a->viva);
     a->viva = NIHIL;
 }

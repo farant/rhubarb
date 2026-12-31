@@ -228,6 +228,24 @@ _debitas_notare (
     }
 }
 
+/* stratum novum: tesserae omnes, etiam papyrus sola */
+interior vacuum
+_omnes_debere (
+    ChartaViva* v,
+           s32  s)
+{
+    Stratum* t = &v->strata[s];
+        s32  k;
+
+    per (k = ZEPHYRUM; k < t->latus * t->latus; k++)
+    {
+        t->loci[k].debita = VERUM;
+    }
+    v->numeri.debitae  = s == ZEPHYRUM ? (i32)(t->latus * t->latus)
+        : v->numeri.debitae;
+    t->prior           = v->notitia;
+}
+
 interior vacuum
 _notitiam_curare (
     ChartaViva* v,
@@ -324,7 +342,7 @@ _opus_metere (
             si (exitus)
             {
                 v->numeri.parata = VERUM;
-                _debitas_notare(v);
+                _omnes_debere(v, o->stratum);
             }
             redde FALSUM;
         casus OPERIS_SILVA:
@@ -482,8 +500,13 @@ _tesseram_mittere (
         }
         l             = &t->loci[y * t->latus + x];
         p->silvae[j]  = l->silva;
-        deest         = deest || !l->silva;
-        si (!l->silva && !l->silva_fit)
+        si (l->silva || !charta_tessera_silvosa(t->consilium, &v->notitia,
+            x, y))
+        {
+            perge;
+        }
+        deest = VERUM;
+        si (!l->silva_fit)
         {
             p->tx = x;
             p->ty = y;
@@ -543,12 +566,13 @@ _mittere (
             redde t->consilium_fit;
         }
     }
-    si (v->aperta && propius->consilium && _tesseram_mittere(v, o, I))
+    /* charta tota prima: sine ea papyrus lacera videtur */
+    si (   v->strata[ZEPHYRUM].consilium
+        && _tesseram_mittere(v, o, ZEPHYRUM))
     {
         redde VERUM;
     }
-    redde v->strata[ZEPHYRUM].consilium && _tesseram_mittere(v, o,
-        ZEPHYRUM);
+    redde v->aperta && propius->consilium && _tesseram_mittere(v, o, I);
 }
 
 /* imagines propiores: diutissime extra fenestram primae cedunt */

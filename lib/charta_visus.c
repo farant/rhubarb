@@ -15,9 +15,12 @@
 #define APPARITIONIS_SECUNDAE 0.35f
 #define ONERIS_TESSERAE    II     /* in machinam per quadrum */
 #define VIATORIS_LATUS     LXIV
-#define TRAHENTIS_LIMEN    XXIV
+#define PRAEVISA_X         IV     /* tesserae propiores circa viatorem */
+#define PRAEVISA_Y         II
+/* infra hanc magnitudinem medium schirmi nihil dicit: qui propius it ad
+ * viatorem it */
+#define MAGNITUDO_TOTIUS   1.6f
 #define ROTULAE_GRADUS     40.0f
-/* tesserae clausae opera nulla petunt */
 #define STRATORUM          II
 
 nomen enumeratio {
@@ -562,6 +565,8 @@ _moderari (
     }
     si (magis != 0.0f)
     {
+        v->ad_viatorem = v->ad_viatorem || (magis > 0.0f
+            && v->scala < MAGNITUDO_TOTIUS);
         _petere(v, (f32)exp((f64)(magis * dt) * 1.6),
             (f32)v->latitudo * 0.5f, (f32)v->altitudo * 0.5f);
     }
@@ -715,6 +720,8 @@ charta_visum_agere (
     si (v->altitudo > ZEPHYRUM)
     {
         s32 f[IV];
+        f32 u;
+        f32 w;
 
         _magnitudinem_movere(v, dt);
         _medium_tenere(v);
@@ -726,6 +733,15 @@ charta_visum_agere (
         si (v->propinqua)
         {
             _visibiles(v, I, ZEPHYRUM, f);
+        }
+        alioquin si (v->notus && charta_vivae_locus(viva, v->viator_x,
+            v->viator_z, &u, &w))
+        {
+            /* quod plerumque proximum spectabitur: circa viatorem */
+            f[ZEPHYRUM]  = (s32)(u * (f32)_tesserarum(I)) - PRAEVISA_X;
+            f[I]         = (s32)(w * (f32)_tesserarum(I)) - PRAEVISA_Y;
+            f[II]        = f[ZEPHYRUM] + II * PRAEVISA_X + I;
+            f[III]       = f[I] + II * PRAEVISA_Y + I;
         }
         charta_vivam_aperire(viva, VERUM, f[ZEPHYRUM], f[I], f[II],
             f[III]);
