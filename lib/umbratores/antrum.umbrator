@@ -1,0 +1,10 @@
+/* antrum.umbrator - via lucis (via_lucis.umbrator) locis clausis cum
+ * focis densis: res quarum profunditas praevia est (statua_pictrix.c,
+ * _solidos_parare). Nihil excidit */
+
+includere "via_lucis.umbrator"
+
+pixelum f4 pixela (Vertex v)
+{
+    redde via_lucis(v, 0.0, 1.0);
+}

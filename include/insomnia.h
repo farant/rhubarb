@@ -5,7 +5,8 @@
  * (macos posix windows).
  *
  * proscaenium_fenestram_aperire eam pro cursibus occultis solis tenet,
- * proscaenium_claudere solvit; ludus nihil vocat. Machina et schirmus
+ * proscaenium_claudere solvit. Ambulator ipse quoque
+ * vocat, dum luditur. Machina et schirmus
  * dormire possunt. Vigilia una est per programma; cum processu cadit,
  * etiam post ruinam */
 

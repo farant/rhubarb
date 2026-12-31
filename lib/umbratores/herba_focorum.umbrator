@@ -1,0 +1,25 @@
+/* herba_focorum.umbrator - GRAMEN (via_herbae.umbrator) dum FOCI densi
+ * lucent: lucernae, umbrae earum, lux resultans. Seorsum ab
+ * herbosus.umbrator stat, ne pratum interdiu quicquam pro lucernis
+ * solvat. Lamina ut solum sub ea illuminatur: normalis sursum. */
+
+includere "via_herbae.umbrator"
+includere "focus.umbrator"
+includere "foci_umbrosi.umbrator"
+includere "resultus.umbrator"
+
+pixelum f4 pixela (Vertex v)
+{
+    f2 mundi = herbae_mundi(v);
+    f2 pixeli = herbae_pixelum(v);
+    f3 albedo = herbae_albedo(v, mundi, pixeli);
+    f3 sursum = quadrum.sursum.xyz;
+    f3 lumen = herbae_lumen(v, mundi);
+
+    si (quadrum.resultus_numeri.w > 0.0)
+    {
+        lumen += resultus_attingit(v.oculi, sursum);
+    }
+    lumen += foci_cellae(v.oculi, sursum, sursum, pixeli, mundi);
+    redde f4(albedo * lumen, 1.0);
+}

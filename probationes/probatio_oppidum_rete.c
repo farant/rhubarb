@@ -84,9 +84,9 @@ _formam_probare (
         constans Oppidum* o,
     constans OppidumRete* r)
 {
-    s32 mali      = ZEPHYRUM;
-    s32 altae     = ZEPHYRUM;
-    s32 portae    = ZEPHYRUM;
+    s32 mali     = ZEPHYRUM;
+    s32 altae    = ZEPHYRUM;
+    s32 portae   = ZEPHYRUM;
     s32 aurigae  = ZEPHYRUM;
     s32 k;
     s32 i;

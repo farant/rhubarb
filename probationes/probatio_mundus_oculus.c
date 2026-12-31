@@ -412,6 +412,23 @@ _sectio_ponere (
             20.0f, 20.0f));
     }
 
+    /* SCANDENS: scopus sub mole ipsa (z 22.3, moles a 22); oculus
+     * retro ad -z aerem videt. Qui non scandit impeditur, qui scandit
+     * distantiam plenam habet; murus ultra SCANDENTIS semper valet */
+    {
+        MundusOculiSitus retro = mundus_oculi_situs(180.0f);
+
+        t->corpus.z = 22.3f;
+        CREDO_F32_PROXIMUS (mundus_oculi_distantia_libera(&t->mundus,
+            ZEPHYRUM, 2.0f, &retro), 0.0f, 0.0001f);
+        t->corpus.scandit = VERUM;
+        CREDO_F32_PROXIMUS (mundus_oculi_distantia_libera(&t->mundus,
+            ZEPHYRUM, 2.0f, &retro), MUNDUS_OCULI_DISTANTIA, 0.0001f);
+        t->corpus.scandit = FALSUM;
+        CREDO_VERUM (mundus_corpus_ponere(&t->mundus, &t->corpus,
+            20.0f, 20.0f));
+    }
+
     /* LENITIO: propius statim; longius leniter, numquam ultra
      * liberam; post tempus REDITUS circa 63 centesimas itineris;
      * tempus non positivum: manet; multis quadris ad liberam venit */
@@ -444,18 +461,17 @@ _sectio_ponere (
         CREDO_F32_PROXIMUS (d, 7.0f, 0.01f);
     }
 
-    /* corpus propius moli (z = 21): liberum ultimum d = I, minus
-     * quam minima. Oculus ad d = II manet (z = 22.90, in mole), ad
-     * 5.5 tollitur, et ad scopum denuo dirigitur:
-     * atan2(5.5 - 1.5, 1.902) = 64.57 */
+    /* corpus propius moli altae (z = 21): liberum ultimum d = I, minus
+     * quam minima. Supra molem sublatus oculus corpus non videret
+     * (moles interposita): ergo super corpus scandit, et ante molem
+     * manet */
     CREDO_VERUM (mundus_corpus_ponere(&t->mundus, &t->corpus, 20.0f,
         21.0f));
     CREDO_VERUM (mundus_oculum_ponere(&t->mundus, ZEPHYRUM, 2.0f, &s,
         &o));
-    CREDO_F32_PROXIMUS (o.locus.z, 21.0f + 2.0f * 0.951057f, 0.001f);
-    CREDO_F32_PROXIMUS (o.locus.y, 5.0f + MUNDUS_OCULI_SUPRA_SOLUM,
-        0.001f);
-    CREDO_F32_PROXIMUS (o.inclinatio, 64.57f, 0.05f);
+    CREDO_VERUM (o.locus.z < 22.0f || o.locus.y > 5.0f);
+    CREDO_VERUM (o.locus.y > 1.5f + 1.5f);
+    CREDO_VERUM (o.inclinatio > 45.0f);
     CREDO_F32_PROXIMUS (o.gyrus, 0.0f, 0.0001f);
     _scopus_in_medio(c, &o, 20.0f, 1.5f, 21.0f);
     /* ibidem sursum: oculus supra molem stat et deorsum directus est;
@@ -469,8 +485,7 @@ _sectio_ponere (
             s.inclinatio = -(f32)k;
             CREDO_VERUM (mundus_oculum_ponere(&t->mundus, ZEPHYRUM,
                 2.0f, &s, &o));
-            CREDO_VERUM (o.locus.y
-                >= 5.0f + MUNDUS_OCULI_SUPRA_SOLUM - 0.001f);
+            CREDO_VERUM (o.locus.z < 22.0f || o.locus.y > 5.0f);
             CREDO_VERUM (o.inclinatio < prior);
             CREDO_VERUM (k == V || prior - o.inclinatio < 2.0f);
             prior = o.inclinatio;

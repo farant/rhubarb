@@ -1478,6 +1478,58 @@ _sectio_opera_mutare (
     CREDO_AEQUALIS_I32(terrenum_tesserae_opera_locatas(murata, locatae,
         TERRENUM_TESSERAE_OPERA_MAXIMA), ZEPHYRUM);
 
+    CREDO_GRADUS("duae partes: neutra alteram tollit, ordo idem");
+    {
+         TerrenumTesseraeOpus  fixa[II];
+             TerrenumTesserae* altera = terrenum_tesserae_creare(
+                 &posita, I, I, c->piscina);
+                          i32 prior;
+
+        CREDO_NECESSE(altera != NIHIL);
+        per (i = ZEPHYRUM; i < II; i++)
+        {
+            fixa[i].pictura = picturae[ZEPHYRUM].statua;
+            fixa[i].gressus = NIHIL;
+            fixa[i].locatio  = stereometria_translatio(
+                stereometria_vector((f32)i + 1.0f, 0.0f, 0.0f));
+        }
+        CREDO_NECESSE(fixa[ZEPHYRUM].pictura != NIHIL);
+        /* fixa, dein mobilia; et ordine inverso */
+        CREDO_AEQUALIS_I32(terrenum_tesserae_opera_ponere(murata, fixa,
+            II), II);
+        CREDO_AEQUALIS_I32(terrenum_tesserae_opera_mutare(murata,
+            picturae, NIHIL, (i32)numerus), (i32)pictae);
+        CREDO_AEQUALIS_I32(terrenum_tesserae_opera_mutare(altera,
+            picturae, NIHIL, (i32)numerus), (i32)pictae);
+        CREDO_AEQUALIS_I32(terrenum_tesserae_opera_ponere(altera, fixa,
+            II), II);
+        prior = terrenum_tesserae_opera_locatas(murata, locatae,
+            TERRENUM_TESSERAE_OPERA_MAXIMA);
+        CREDO_AEQUALIS_I32(prior, (i32)pictae + II);
+        per (i = ZEPHYRUM; i < II; i++)
+        {
+            CREDO_VERUM(memcmp(&locatae[i].locatio, &fixa[i].locatio,
+                magnitudo(StereometriaMatrix)) == ZEPHYRUM);
+        }
+        CREDO_AEQUALIS_I32(terrenum_tesserae_opera_locatas(altera,
+            locatae, TERRENUM_TESSERAE_OPERA_MAXIMA), prior);
+        per (i = ZEPHYRUM; i < II; i++)
+        {
+            CREDO_VERUM(memcmp(&locatae[i].locatio, &fixa[i].locatio,
+                magnitudo(StereometriaMatrix)) == ZEPHYRUM);
+        }
+        /* mobilia mutata aut sublata: fixa manent; et contra */
+        CREDO_AEQUALIS_I32(terrenum_tesserae_opera_mutare(murata,
+            NIHIL, NIHIL, ZEPHYRUM), ZEPHYRUM);
+        CREDO_AEQUALIS_I32(terrenum_tesserae_opera_locatas(murata,
+            locatae, TERRENUM_TESSERAE_OPERA_MAXIMA), II);
+        CREDO_AEQUALIS_I32(terrenum_tesserae_opera_ponere(altera,
+            NIHIL, ZEPHYRUM), ZEPHYRUM);
+        CREDO_AEQUALIS_I32(terrenum_tesserae_opera_locatas(altera,
+            locatae, TERRENUM_TESSERAE_OPERA_MAXIMA), (i32)pictae);
+        terrenum_tesserae_destruere(altera);
+    }
+
     terrenum_tesserae_destruere(nuda);
     terrenum_tesserae_destruere(murata);
 }

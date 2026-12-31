@@ -25,4 +25,13 @@
       rest shape.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I keep a long hem from sinking into the ground?
+    <responsum symbolum="pannus_solum_ponere">Call pannus_solum_ponere
+      with the height of the ground before each pannus_gradi. For a
+      model set `humi` in PannusStatuaForma instead: the ground is then
+      where the figure stands, or its lowest foot if that hangs
+      lower.</responsum>
+  </interrogatio>
+
 </interrogationes>

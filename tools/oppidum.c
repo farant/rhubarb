@@ -12,14 +12,15 @@
  *   enumerare  numeri: domus per seriem, scalae, muri, arcus, tempus
  *   iudicare   vitia (oppidum_iudicium.h) N seminum deinceps; exitus I
  *              si quod vitium est
- *   metiri     clivus sub parietibus, latera domuum, domus simul visae e
- *              valle et e viis: N seminum deinceps
+ *   metiri     clivus sub parietibus, latera domuum, domus simul visae
+ *              e valle et e viis: N seminum deinceps
  *
  * Optiones:
  *       -semen N       semen oppidi et collis (ordinarium I)
  *       -collis N      semen collis solius
  *       -latitudo N  -longitudo N  -viae N  -turris N  -suburbium N
- *       -gradus N      solum quae ad gradum N aedificata sunt (0 .. III)
+ *       -via-ultima N (ubi via carraria desinat, x a turri)
+ *       -gradus N      solum quae ad gradum N aedificata sunt (0..III)
  *       -scala N       pixela per unitatem mundi (ordinarium VI)
  */
 
@@ -464,6 +465,10 @@ _optiones_legere (
         {
             q->praecepta.suburbium = v;
         }
+        alioquin si (strcmp(n, "-via-ultima") == ZEPHYRUM)
+        {
+            q->praecepta.via_ultima = v;
+        }
         alioquin si (strcmp(n, "-semina") == ZEPHYRUM && v > ZEPHYRUM)
         {
             q->semina = v;
@@ -832,8 +837,8 @@ _metiri (
     }
     qsort(m->clivi, (memoriae_index)m->clivorum, magnitudo(f64),
         _minor_prius);
-    printf("clivus sub pariete: medius %.2f  nonaginta centesimae %.2f  "
-        "maximus %.2f  (muri %d)\n", m->clivi[m->clivorum / II],
+    printf("clivus sub pariete: medius %.2f  nonaginta centesimae %.2f"
+        "  maximus %.2f  (muri %d)\n", m->clivi[m->clivorum / II],
         m->clivi[m->clivorum * 9 / 10], m->clivi[m->clivorum - I],
         (integer)m->clivorum);
     printf("maximi: domus %.2f  turris, ecclesia, portae %.2f  moenia "
@@ -844,8 +849,8 @@ _metiri (
     printf("frontes %.1f .. %.1f  latera usque ad %.1f  parietes usque "
         "ad %.1f\n", m->frons_minima, m->frons_maxima,
         m->longitudo_maxima, m->paries_maximus);
-    printf("aedificia usque ad %d  visa: e valle %d, e via usque ad %d, "
-        "fere %.1f (stationes %d)\n", (integer)m->domus_maximae,
+    printf("aedificia usque ad %d  visa: e valle %d, e via usque ad %d,"
+        " fere %.1f (stationes %d)\n", (integer)m->domus_maximae,
         (integer)m->e_valle, (integer)m->e_via,
         m->e_via_summa / (f64)m->stationes, (integer)m->stationes);
     redde VERUM;
@@ -964,11 +969,11 @@ _rete (
     s32 summa      = ZEPHYRUM;
     s32 stationes[VI];
     s32 res[APPARATUS_USUUM];
-    s32 obstantes = ZEPHYRUM;
-    s32 angusta   = ZEPHYRUM;
-    s32 malae     = ZEPHYRUM;
-    s32 mensurae  = ZEPHYRUM;
-    f64 pessima   = 0.0;
+    s32 obstantes  = ZEPHYRUM;
+    s32 angusta    = ZEPHYRUM;
+    s32 malae      = ZEPHYRUM;
+    s32 mensurae   = ZEPHYRUM;
+    f64 pessima    = 0.0;
     s32 k;
     s32 i;
 
@@ -1030,7 +1035,7 @@ _rete (
             stationes[r->stationes[i].genus]++;
         }
         {
-            ApparatusLocus locus;
+                 ApparatusLocus  locus;
             ApparatusPositiones* t = oppidum_apparatum_struere(piscina,
                 o, oppidum_rete_nudum_struere(piscina, o), &locus);
 
@@ -1073,7 +1078,8 @@ _rete (
                 si (malae < XL)
                 {
                     printf("    altitudo: semen %u (%.1f, %.1f, %.1f) "
-                        "differt %.2f %s genus %d calcata %.2f solum %.2f\n",
+                        "differt %.2f %s genus %d calcata %.2f"
+                        " solum %.2f\n",
                         (insignatus integer)q->praecepta.semen, (f64)x,
                         (f64)y, (f64)z, d, statio ? "statio" : "",
                         statio ? (integer)r->stationes[j].genus : -1,
@@ -1113,19 +1119,19 @@ _rete (
 #define CONCURSUUM_MAXIMUM  32768
 #define CONCURSUS_DISTANTIA 0.04f
 #define CONCURSUS_AREA      0.02f
-#define MATERIARUM_MAXIMUM  XL
-#define MATERIA_SOLI        (MATERIARUM_MAXIMUM - I)
+#define MATERIAE_XL         XL
+#define MATERIA_SOLI        (MATERIAE_XL - I)
 
 interior s32
 _concursus (
      Piscina* piscina,
     Optiones* q)
 {
-    hic_manens i32 numeri[MATERIARUM_MAXIMUM][MATERIARUM_MAXIMUM][III];
-    hic_manens f64 areae[MATERIARUM_MAXIMUM][MATERIARUM_MAXIMUM][III];
-    hic_manens StatuaConcursus prima[MATERIARUM_MAXIMUM]
-        [MATERIARUM_MAXIMUM][III];
-    hic_manens s32 semina[MATERIARUM_MAXIMUM][MATERIARUM_MAXIMUM][III];
+                hic_manens i32 numeri[MATERIAE_XL][MATERIAE_XL][III];
+                hic_manens f64 areae[MATERIAE_XL][MATERIAE_XL][III];
+    hic_manens StatuaConcursus prima[MATERIAE_XL]
+        [MATERIAE_XL][III];
+    hic_manens s32 semina[MATERIAE_XL][MATERIAE_XL][III];
                s32 summa = ZEPHYRUM;
                s32 a;
                s32 b;
@@ -1205,9 +1211,9 @@ _concursus (
         q->clivus.semen++;
         piscina_reficere(piscina, ante);
     }
-    per (a = ZEPHYRUM; a < MATERIARUM_MAXIMUM; a++)
+    per (a = ZEPHYRUM; a < MATERIAE_XL; a++)
     {
-        per (b = a; b < MATERIARUM_MAXIMUM; b++)
+        per (b = a; b < MATERIAE_XL; b++)
         {
             per (k = ZEPHYRUM; k < III; k++)
             {

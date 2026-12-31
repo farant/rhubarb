@@ -1,0 +1,19 @@
+<interrogationes unitas="scansio">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I let a character climb with its hands on real holds?
+    <responsum symbolum="scansor_initiare scansor_ponere scansor_gradi scansor_positura">Set
+      up a Scansor on a ScansioFacies, put it in the air near a wall
+      with scansor_ponere, call scansor_gradi with the player's input
+      every step, and draw the pose that scansor_positura gives. A
+      complete small program is tools/scansor.c (bin/scansor).</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I use this climbing in the walker?
+    <responsum symbolum="scansor_gradi">Yes, with the option -scansio 1. The module ambulator_scansio joins
+      the climber to the player, the camera and the terrain. The test
+      scene bin/scansor shows it without a game.</responsum>
+  </interrogatio>
+
+</interrogationes>

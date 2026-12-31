@@ -1,0 +1,19 @@
+<interrogationes unitas="heros_cunicula">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I build the rabbit seamstress?
+    <responsum symbolum="heros_cunicula heros_motus_vestiti_addere">Call heros_cunicula with
+      an arena, then heros_motus_vestiti_addere on the result with
+      HEROIS_CUNICULAE_VESTIS, so that the hands clear the skirt. The headband
+      comes off with heros_partes_celare.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why is the rabbit's skirt made of four separate panels?
+    <responsum symbolum="heros_cunicula">So that the cloth code can sew them into one net:
+      stola_ant, lacinia_sin, stola_post and lacinia_dex each cover a quarter
+      and share the points at the seams. Rings are even and the first and last
+      are full width.</responsum>
+  </interrogatio>
+
+</interrogationes>

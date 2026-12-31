@@ -1,0 +1,13 @@
+<interrogationes unitas="scansor_figura">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make a character of ours climb?
+    <responsum symbolum="scansor_figuram_legere scansor_figuram_ponere scansor_positura">Read
+      the Statua once with scansor_figuram_legere: it finds the joints by
+      title and measures arms, legs, fists and soles itself. Copy its
+      corpus into the Scansor after scansor_initiare, and every frame
+      call scansor_positura and then scansor_figuram_ponere, which fills
+      one world matrix per node.</responsum>
+  </interrogatio>
+
+</interrogationes>

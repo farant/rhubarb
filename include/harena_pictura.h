@@ -78,6 +78,19 @@ harena_picturam_locum_ponere (
     HarenaLocator  locator,
            vacuum* datum);
 
+/* lux scaenae ultimo mutanda, cum index iam plenus est (harena_lumen.h);
+ * NIHIL (initio): lux solita */
+nomen vacuum (*HarenaIlluminator) (
+                    vacuum* datum,
+    constans StatuaLocatae* index,
+                       f32  mundi,
+          StatuaPictrixLux* lux);
+
+vacuum
+harena_picturam_lucem_ponere (
+        HarenaPictura* pictura,
+    HarenaIlluminator  illuminator,
+               vacuum* datum);
 /* ex HarenaLocator, quadro quoque: manus figurae domi factae arcum
  * sequuntur. Sine vocatione: habitus nullus */
 vacuum
@@ -330,6 +343,12 @@ harena_pictura_pingere (
  * NIHIL si pictura NIHIL */
 constans StatuaPictrixNumeri*
 harena_picturae_numeri (
+    constans HarenaPictura* pictura);
+
+/* oculus quadri ultimi picti: quae post scaenam super capita scribuntur.
+ * NIHIL si nihil pictum est aut oculi duo erant */
+constans StatuaOculus*
+harena_picturae_oculus (
     constans HarenaPictura* pictura);
 
 #endif /* HARENA_PICTURA_H */
