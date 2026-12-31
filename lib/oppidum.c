@@ -1207,8 +1207,9 @@ _foras_ducere (
         s32 y;
 
         x[n] = x[n - I] + latus * II * U;
-        si (_absolutum(x[n]) > 168 * U)
+        si (_absolutum(x[n]) > o->praecepta.via_ultima * U)
         {
+            attactum = o->praecepta.via_ultima < OPPIDUM_VIA_ULTIMA;
             frange;
         }
         y = y0 - (s32)((s64)via * cadit / 1000);
@@ -1216,7 +1217,7 @@ _foras_ducere (
         d = z[n] - z[n - I];
         via += (s32)fixus_radix((i64)((s64)d * d + (s64)IV * U * U));
         t->y[n] = y;
-        si (cadit > ZEPHYRUM && y < U * V)
+        si (cadit > ZEPHYRUM && y < U * o->praecepta.via_ima)
         {
             attactum = VERUM;
             n++;
@@ -2139,6 +2140,8 @@ oppidum_praecepta_ordinaria (
     q.frons_maxima  = X;
     q.turris        = XXX;
     q.suburbium     = III;
+    q.via_ultima    = OPPIDUM_VIA_ULTIMA;
+    q.via_ima       = V;
     redde q;
 }
 
@@ -2168,7 +2171,10 @@ oppidum_struere (
         || praecepta->frons_maxima > XVI
         || praecepta->turris < XX || praecepta->turris > L
         || praecepta->suburbium < ZEPHYRUM
-        || praecepta->suburbium > III)
+        || praecepta->suburbium > III
+        || praecepta->via_ultima < LX
+        || praecepta->via_ultima > OPPIDUM_VIA_ULTIMA
+        || praecepta->via_ima < -C || praecepta->via_ima > L)
     {
         redde NIHIL;
     }

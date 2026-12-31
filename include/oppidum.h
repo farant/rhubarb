@@ -45,6 +45,7 @@
 #define OPPIDUM_MURI_MAXIMI         512
 #define OPPIDUM_ARCUS_MAXIMI        XVI
 #define OPPIDUM_SOLES               III
+#define OPPIDUM_VIA_ULTIMA          168
 
 /* craticula soli: puncta per unitatem I mundi */
 #define OPPIDUM_SOLI_SINISTRA       (-176)
@@ -75,6 +76,11 @@ nomen structura {
     s32 frons_maxima;
     s32 turris;          /* altitudo eius, unitates mundi */
     s32 suburbium;       /* domus extra portam, 0 .. III */
+    /* via carraria: usque ad hanc x (a turri utrimque) aut hanc
+     * altitudinem supra 0 consilii, unitates mundi. Infra ordinarium
+     * finis ille pro valle habetur: ibi viae regionis excipiunt */
+    s32 via_ultima;      /* LX .. OPPIDUM_VIA_ULTIMA */
+    s32 via_ima;
 } OppidumPraecepta;
 
 enumeratio {

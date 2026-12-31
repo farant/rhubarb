@@ -50,6 +50,54 @@ _sectio_argumenta (
     piscina_destruere(piscina);
 }
 
+/* via carraria ubi iussum est desinit; pars prior non mutatur */
+interior vacuum
+_sectio_via_ultima (
+    CredoContextus* c)
+{
+    hic_manens constans s32 FINES[III] = { 70, 90, 120 };
+             Piscina* piscina = piscina_generare_dynamicum("oppidum",
+                 M * M);
+    OppidumPraecepta q        = oppidum_praecepta_ordinaria();
+       OppidumClivus clivus;
+                 s32 n;
+
+    (vacuum)c;
+    clivus.semen = I;
+    per (n = ZEPHYRUM; n < III; n++)
+    {
+         Oppidum* o;
+             s32 k;
+             s32 inventae = ZEPHYRUM;
+
+        q.via_ultima = FINES[n];
+        o = oppidum_struere(piscina, &q, oppidum_clivi_altitudo,
+            &clivus);
+        CREDO_NECESSE (o != NIHIL);
+        per (k = ZEPHYRUM; k < o->taeniarum; k++)
+        {
+            constans OppidumTaenia* t = &o->taeniae[k];
+            s32 x;
+
+            si (t->genus != OPPIDUM_VIA_PORTAE)
+            {
+                perge;
+            }
+            inventae++;
+            CREDO_VERUM (t->puncta >= III);
+            x = (t->a_x[t->puncta - I] + t->b_x[t->puncta - I]) / II;
+            x = x < ZEPHYRUM ? -x : x;
+            CREDO_VERUM (x <= FINES[n] * LXIV + II);
+            CREDO_VERUM (x > (FINES[n] - III) * LXIV);
+        }
+        CREDO_AEQUALIS_S32 (inventae, I);
+    }
+    q.via_ultima = 40;
+    CREDO_NIHIL (oppidum_struere(piscina, &q, oppidum_clivi_altitudo,
+        &clivus));
+    piscina_destruere(piscina);
+}
+
 interior vacuum
 _sectio_idem_semen (
     CredoContextus* c)
@@ -449,6 +497,7 @@ _sectio_directio (
 
 hic_manens constans CredoSectio SECTIONES[] = {
     { "argumenta", _sectio_argumenta, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "via_ultima", _sectio_via_ultima, NIHIL, NIHIL, NIHIL, NIHIL },
     { "idem_semen", _sectio_idem_semen, NIHIL, NIHIL, NIHIL, NIHIL },
     { "semina", _sectio_semina, NIHIL, NIHIL, NIHIL, NIHIL },
     { "iudex", _sectio_iudex, NIHIL, NIHIL, NIHIL, NIHIL },
