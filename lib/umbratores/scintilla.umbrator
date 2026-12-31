@@ -27,7 +27,7 @@ vertex Vertex vertices (f3 locus, f4 data, f4 lux)
     f4  c = propria.mundi_proiectio * f4(locus, 1.0);
     /* procul punctum numquam minus pixelo fit, ne tremat; vis eius
      * tum cadit, sed lentius quam area */
-    f32 r = maximum(data.z, c.w * 0.0012);
+    f32 r = maximum(data.z, c.w * 0.0016);
     f32 latus = maximum(r * 6.0, data.w);
     f3  p = locus + norma(propria.dexter.xyz) * (data.x * latus)
         + norma(propria.sursum.xyz) * (data.y * latus);

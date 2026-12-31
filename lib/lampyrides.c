@@ -32,12 +32,12 @@ nomen structura {
 } Genus;
 
 hic_manens constans Genus GENERA[LAMPYRIDUM_GENERA] = {
-    { VI,  5.8f, 0.85f, 0.45f, 1.7f, 2.2f, 0.33f,
-      { 0.80f, 1.00f, 0.10f }, 0.10f, 1.3f, 2.3f, 5.0f, 0.35f },
-    { III, 3.4f, 1.15f, 0.40f, 2.0f, 1.4f, 0.27f,
-      { 1.00f, 0.66f, 0.08f }, 0.50f, 1.6f, 3.0f, 6.5f, 0.60f },
-    { II,  4.6f, 1.00f, 1.80f, 6.5f, 3.0f, 0.30f,
-      { 0.42f, 1.00f, 0.20f }, 1.20f, 2.6f, 4.5f, 9.5f, 0.20f }
+    { XII, 5.8f, 0.85f, 0.45f, 1.7f, 2.2f, 0.33f,
+      { 0.80f, 1.00f, 0.10f }, 0.10f, 1.0f, 2.3f, 5.0f, 0.35f },
+    { VI,  3.4f, 1.15f, 0.40f, 2.0f, 1.4f, 0.27f,
+      { 1.00f, 0.66f, 0.08f }, 0.40f, 1.3f, 3.0f, 6.5f, 0.60f },
+    { IV,  4.6f, 1.00f, 1.80f, 6.5f, 3.0f, 0.30f,
+      { 0.42f, 1.00f, 0.20f }, 1.00f, 2.2f, 4.5f, 9.5f, 0.20f }
 };
 
 /* pars noctis qua paucae etiam post medium remanent */
@@ -51,12 +51,12 @@ _miscere (
 {
     i32 h;
 
-    h  = a * 0x9E3779B1U + b * 0x85EBCA77U + semen * 0xC2B2AE3DU;
-    h  ^= h >> XV;
-    h  *= 0x2C1B3C6DU;
-    h  ^= h >> XII;
-    h  *= 0x297A2D39U;
-    h  ^= h >> XV;
+    h = a * 0x9E3779B1U + b * 0x85EBCA77U + semen * 0xC2B2AE3DU;
+    h ^= h >> XV;
+    h *= 0x2C1B3C6DU;
+    h ^= h >> XII;
+    h *= 0x297A2D39U;
+    h ^= h >> XV;
     redde h;
 }
 
@@ -159,8 +159,8 @@ lampyrides_vis (
     {
         redde 0.0f;
     }
-    g    = &GENERA[genus];
-    h    = _post_occasum(caelum->hora);
+    g = &GENERA[genus];
+    h = _post_occasum(caelum->hora);
     vis  = _gradus_lenis(g->initium, g->plenae, h)
         * (1.0f - (1.0f - SERAE) * _gradus_lenis(g->minuuntur, g->finis,
               h))
@@ -178,8 +178,8 @@ lampyrides_concentus (
                          f32  z,
                          f64  tempus)
 {
-    i32 a      = (i32)(s32)floor((f64)(x / CONCENTUS_LATUS));
-    i32 b      = (i32)(s32)floor((f64)(z / CONCENTUS_LATUS));
+    i32 a = (i32)(s32)floor((f64)(x / CONCENTUS_LATUS));
+    i32 b = (i32)(s32)floor((f64)(z / CONCENTUS_LATUS));
     f64 t      = tempus / CONCENTUS_MORA
         + (f64)_unitas(_miscere(a, b, CI));
     f64 aetas  = floor(t);
@@ -229,9 +229,9 @@ _cellam_quaerere (
     constans LampyridumTerra* terra)
 {
     LampyridumLocus locus;
-                f32 x  = (f32)cx * LAMPYRIDES_CELLA;
-                f32 z  = (f32)c_z * LAMPYRIDES_CELLA;
-                f32 dimidium = 0.5f * LAMPYRIDES_CELLA;
+                f32 x         = (f32)cx * LAMPYRIDES_CELLA;
+                f32 z         = (f32)c_z * LAMPYRIDES_CELLA;
+                f32 dimidium  = 0.5f * LAMPYRIDES_CELLA;
                 f32 laetum;
                 i32 k;
 
@@ -244,7 +244,7 @@ _cellam_quaerere (
         * (1.0f - 0.6f * locus.margo);
     cella->copia[LAMPYRIS_PALUSTRIS]   = locus.umidum;
     cella->copia[LAMPYRIS_SILVESTRIS]  = locus.margo;
-    laetum = 0.0f;
+    laetum                             = 0.0f;
     per (k = ZEPHYRUM; k < LAMPYRIDUM_GENERA; k++)
     {
         cella->copia[k] *= 0.25f + 0.75f * _gradus_lenis(0.25f, 0.75f,
@@ -259,7 +259,8 @@ _cellam_quaerere (
     per (k = ZEPHYRUM; k < IX; k++)
     {
         cella->solum[k] = terra->altitudo(terra->datum,
-            x + (f32)(k % III) * dimidium, z + (f32)(k / III) * dimidium);
+            x + (f32)(k % III) * dimidium, z + (f32)(k
+                / III) * dimidium);
     }
 }
 
@@ -274,13 +275,13 @@ _solum (
              i32  i;
              i32  j;
 
-    u  = u < -0.4f ? -0.8f : u > 1.4f ? 2.8f : u * 2.0f;
-    v  = v < -0.4f ? -0.8f : v > 1.4f ? 2.8f : v * 2.0f;
-    i  = u < 1.0f ? ZEPHYRUM : I;
-    j  = v < 1.0f ? ZEPHYRUM : I;
-    u  -= (f32)i;
-    v  -= (f32)j;
-    s  = &cella->solum[j * III + i];
+    u = u < -0.4f ? -0.8f : u > 1.4f ? 2.8f : u * 2.0f;
+    v = v < -0.4f ? -0.8f : v > 1.4f ? 2.8f : v * 2.0f;
+    i = u < 1.0f ? ZEPHYRUM : I;
+    j = v < 1.0f ? ZEPHYRUM : I;
+    u -= (f32)i;
+    v -= (f32)j;
+    s = &cella->solum[j * III + i];
     redde (s[ZEPHYRUM] + (s[I] - s[ZEPHYRUM]) * u) * (1.0f - v)
         + (s[III] + (s[IV] - s[III]) * u) * v;
 }
@@ -340,14 +341,14 @@ _addere (
     constans f32* color)
 {
     StatuaScintilla* s;
-                f32  d_x  = x - o->spectator->x;
-                f32  d_y  = y - o->spectator->y - 0.9f;
-                f32  d_z  = z - o->spectator->z;
+                f32  d_x = x - o->spectator->x;
+                f32  d_y = y - o->spectator->y - 0.9f;
+                f32  d_z = z - o->spectator->z;
                 f32  d    = (f32)sqrt((f64)(d_x * d_x + d_y * d_y
                     + d_z * d_z));
-                f32  fuga = o->mores->fuga;
-                f32  e;
-                i32  k;
+                f32 fuga = o->mores->fuga;
+                f32 e;
+                i32 k;
 
     si (d < fuga)
     {
@@ -355,10 +356,10 @@ _addere (
         si (d > 0.01f)
         {
             /* recedit: quo propior spectator, eo magis */
-            e  = 0.6f * (fuga - d) / d;
-            x  += d_x * e;
-            z  += d_z * e;
-            y  += 0.25f * (fuga - d);
+            e = 0.6f * (fuga - d) / d;
+            x += d_x * e;
+            z += d_z * e;
+            y += 0.25f * (fuga - d);
         }
     }
     d_x  = x - o->spectator->oculus_x;
@@ -370,19 +371,19 @@ _addere (
     {
         redde;
     }
-    s          = &o->scintillae[o->numerus++];
-    s->x       = x;
-    s->y       = y;
-    s->z       = z;
-    s->radius  = 0.035f;
-    s->ambitus = 1.3f * (1.0f - _gradus_lenis(10.0f, 24.0f, d));
+    s           = &o->scintillae[o->numerus++];
+    s->x        = x;
+    s->y        = y;
+    s->z        = z;
+    s->radius   = 0.045f;
+    s->ambitus  = 1.3f * (1.0f - _gradus_lenis(10.0f, 24.0f, d));
     si (s->ambitus < 0.3f)
     {
         s->ambitus = 0.0f;
     }
     per (k = ZEPHYRUM; k < III; k++)
     {
-        s->lux[k] = 5.0f * vis * o->mores->claritas * color[k];
+        s->lux[k] = 9.0f * vis * o->mores->claritas * color[k];
     }
 }
 
@@ -399,20 +400,20 @@ _lampyris (
     constans Genus* g = &GENERA[genus];
                i32  h       = _miscere((i32)cella->x, (i32)cella->z,
                    (i32)genus * XXXI + ordo * VII + CIX);
-               f32  sors    = _unitas(h);
-               f32  phasis  = _unitas(_miscere(h, I, CXIII));
-               f32  u       = _unitas(_miscere(h, II, CXIII));
-               f32  v       = _unitas(_miscere(h, III, CXIII));
-               f32  altum   = _unitas(_miscere(h, IV, CXIII));
-               f64  t;
-               f64  vices;
-               f32  s;
-               f32  vis;
-               f32  x;
-               f32  y;
-               f32  z;
-               f32  w;
-               f32  surgit;
+               f32 sors    = _unitas(h);
+               f32 phasis  = _unitas(_miscere(h, I, CXIII));
+               f32 u       = _unitas(_miscere(h, II, CXIII));
+               f32 v       = _unitas(_miscere(h, III, CXIII));
+               f32 altum   = _unitas(_miscere(h, IV, CXIII));
+               f64 t;
+               f64 vices;
+               f32 s;
+               f32 vis;
+               f32 x;
+               f32 y;
+               f32 z;
+               f32 w;
+               f32 surgit;
 
     si (sors >= adest)
     {
@@ -426,7 +427,7 @@ _lampyris (
         + s * (0.02f * (u + v) + 0.02f * phasis));
     vices  = floor(t);
     w      = (f32)(t - vices) * g->periodus;
-    si (w >= g->duratio
+    si (   w >= g->duratio
         && (genus != LAMPYRIS_PRATENSIS || w < FEMINAE_MORA
             || w > FEMINAE_MORA + 0.7f))
     {
@@ -454,15 +455,15 @@ _lampyris (
         redde;
     }
     /* volatus: circa domum errat, quisque sua celeritate */
-    s  = PI_DUPLEX * phasis;
-    t  = o->tempus * (f64)(g->celeritas * (0.75f + 0.5f * altum));
+    s = PI_DUPLEX * phasis;
+    t = o->tempus * (f64)(g->celeritas * (0.75f + 0.5f * altum));
     x  = ((f32)cella->x + u) * LAMPYRIDES_CELLA
         + g->errat * (f32)(sin(t + (f64)s) + 0.4 * sin(2.3 * t));
     z  = ((f32)cella->z + v) * LAMPYRIDES_CELLA
         + g->errat * (f32)(cos(0.83 * t + 1.7 * (f64)s)
             + 0.4 * sin(1.9 * t + (f64)s));
     /* de herba paulatim per horam primam surgit, quisque suo tempore */
-    surgit = _gradus_lenis(g->initium, g->initium + 1.6f,
+    surgit = _gradus_lenis(g->initium, g->initium + 1.3f,
         o->horae - 0.5f * sors);
     y  = 0.2f + surgit * (g->altum_minimum - 0.2f + altum
         * (g->altum_maximum - g->altum_minimum));
@@ -475,11 +476,11 @@ _lampyris (
             * (0.55f * _gradus_lenis(0.30f, 1.0f, s)
                 - 0.16f * _gradus_lenis(0.0f, 0.35f, s));
         /* et progreditur: hamus infra latus est */
-        s  = PI_DUPLEX * _unitas(_miscere(h, (i32)(s32)vices, CXXXI));
-        w  /= g->duratio;
-        x  += 0.45f * w * (1.6f - w) * (f32)cos((f64)s);
-        z  += 0.45f * w * (1.6f - w) * (f32)sin((f64)s);
-        w  *= g->duratio;
+        s = PI_DUPLEX * _unitas(_miscere(h, (i32)(s32)vices, CXXXI));
+        w /= g->duratio;
+        x += 0.45f * w * (1.6f - w) * (f32)cos((f64)s);
+        z += 0.45f * w * (1.6f - w) * (f32)sin((f64)s);
+        w *= g->duratio;
     }
     y += _solum(cella, x / LAMPYRIDES_CELLA - (f32)cella->x,
         z / LAMPYRIDES_CELLA - (f32)cella->z);

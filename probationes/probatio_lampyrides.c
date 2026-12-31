@@ -80,8 +80,8 @@ _implere (
     constans LampyridumSpectator* s,
                              f64  tempus)
 {
-    LampyridumTerra  terra  = _terra();
-    LampyridumCaelum caelum = _caelum(20.0f);
+     LampyridumTerra terra   = _terra();
+    LampyridumCaelum caelum  = _caelum(20.0f);
                  i32 k;
 
     per (k = ZEPHYRUM; k < CC; k++)
@@ -116,8 +116,8 @@ _sectio_caelum (
         CREDO_VERUM (lampyrides_vis(&caelum, genus) > 0.8f);
         caelum.pluvia = 0.45f;
         CREDO_VERUM (lampyrides_vis(&caelum, genus) == 0.0f);
-        caelum.pluvia  = 0.0f;
-        caelum.ventus  = 2.6f;
+        caelum.pluvia = 0.0f;
+        caelum.ventus = 2.6f;
         CREDO_VERUM (lampyrides_vis(&caelum, genus) == 0.0f);
         caelum.ventus       = 1.0f;
         caelum.tempus_anni  = II;
@@ -128,7 +128,8 @@ _sectio_caelum (
         CREDO_VERUM (lampyrides_vis(&caelum, genus) > 0.1f);
         CREDO_VERUM (lampyrides_vis(&caelum, genus) < 0.7f);
     }
-    CREDO_VERUM (lampyrides_vis(&caelum, (s32)LAMPYRIDUM_GENERA) == 0.0f);
+    CREDO_VERUM (lampyrides_vis(&caelum, (s32)LAMPYRIDUM_GENERA)
+        == 0.0f);
 
     CREDO_GRADUS ("vespere crescunt, nocte rarescunt, trans mediam");
     caelum = _caelum(18.5f);
@@ -158,13 +159,13 @@ _sectio_loci (
         StatuaScintilla* b       = (StatuaScintilla*)piscina_allocare(
             c->piscina, (memoriae_index)CAPACITAS
                 * magnitudo(StatuaScintilla));
-                    i32  n;
-                    i32  k;
-                    i32  j;
-                    s32  mali        = ZEPHYRUM;
-                    s32  prati       = ZEPHYRUM;
-                    s32  paludis     = ZEPHYRUM;
-                    i32  summa       = ZEPHYRUM;
+                    i32 n;
+                    i32 k;
+                    i32 j;
+                    s32 mali     = ZEPHYRUM;
+                    s32 prati    = ZEPHYRUM;
+                    s32 paludis  = ZEPHYRUM;
+                    i32 summa    = ZEPHYRUM;
 
     CREDO_GRADUS ("structura vacua et memoria nulla: nullae");
     memset(&l, ZEPHYRUM, magnitudo(l));
@@ -275,14 +276,14 @@ _sectio_concentus (
     CredoContextus* c)
 {
              Lampyrides  l;
-        LampyridumMores  m  = lampyrides_mores_ordinarii();
-    LampyridumSpectator  s  = _spectator(-140.0f, 0.0f);
+        LampyridumMores  m = lampyrides_mores_ordinarii();
+    LampyridumSpectator  s = _spectator(-140.0f, 0.0f);
         StatuaScintilla* a  = (StatuaScintilla*)piscina_allocare(
             c->piscina, (memoriae_index)CAPACITAS
                 * magnitudo(StatuaScintilla));
-                    f64  t;
-                    i32  k;
-                    i32  plena  = ZEPHYRUM;
+                    f64 t;
+                    i32 k;
+                    i32 plena  = ZEPHYRUM;
 
     CREDO_NECESSE (lampyrides_initiare(&l, c->piscina));
     m.concentus = 0.0f;
@@ -299,8 +300,8 @@ _sectio_concentus (
     _implere(&l, &m, &s, 1.0);
     /* tempus quo pratum hoc plene concinit */
     t = 0.0;
-    dum (lampyrides_concentus(&m, -120.0f, 24.0f, t) < 1.0f
-        || lampyrides_concentus(&m, -120.0f, 24.0f, t + 6.0) < 1.0f)
+    dum (   lampyrides_concentus(&m, -120.0f, 24.0f, t) < 1.0f
+         || lampyrides_concentus(&m, -120.0f, 24.0f, t + 6.0) < 1.0f)
     {
         t += 1.0;
         CREDO_NECESSE (t < 200.0);
@@ -332,10 +333,10 @@ _sectio_fuga (
         StatuaScintilla* a       = (StatuaScintilla*)piscina_allocare(
             c->piscina, (memoriae_index)CAPACITAS
                 * magnitudo(StatuaScintilla));
-                    i32  k;
-                    i32  j;
-                    s32  prope   = ZEPHYRUM;
-                    s32  sine    = ZEPHYRUM;
+                    i32 k;
+                    i32 j;
+                    s32 prope  = ZEPHYRUM;
+                    s32 sine   = ZEPHYRUM;
 
     CREDO_GRADUS ("spectatore veniente recedunt aut exstinguuntur");
     CREDO_NECESSE (lampyrides_initiare(&l, c->piscina));

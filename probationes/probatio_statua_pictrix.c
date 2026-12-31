@@ -4937,11 +4937,11 @@ _sectio_scintillae (
             * magnitudo(StatuaScintilla));
     per (k = ZEPHYRUM; k < STATUA_PICTRIX_SCINTILLAE_MAXIMAE + X; k++)
     {
-        v[k].x       = 0.0f;
-        v[k].y       = 1.0f;
-        v[k].z       = 0.0f;
-        v[k].radius  = 0.3f;
-        v[k].ambitus = 0.0f;
+        v[k].x        = 0.0f;
+        v[k].y        = 1.0f;
+        v[k].z        = 0.0f;
+        v[k].radius   = 0.3f;
+        v[k].ambitus  = 0.0f;
         _tria(v[k].lux, 0.0f);
     }
     _tria(v[ZEPHYRUM].lux, 1.0f);
@@ -4952,8 +4952,8 @@ _sectio_scintillae (
     o              = _oculus(0.0f, 6.0f, 0.0f, 0.0f, 90.0f);
     o.illuminatum  = VERUM;
     /* solum obscurum: lux directa a tergo eius */
-    o.lux          = stereometria_vector(0.0f, -1.0f, 0.0f);
-    lux            = _lux_nulla();
+    o.lux  = stereometria_vector(0.0f, -1.0f, 0.0f);
+    lux    = _lux_nulla();
     _tria(lux.caelum, 0.05f);
     _tria(lux.sol, 1.0f);
     CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
@@ -4961,8 +4961,8 @@ _sectio_scintillae (
     margo  = ANGULUS(&s);
 
     CREDO_GRADUS("una: medium clarum, angulus intactus");
-    lux.scintillae   = v;
-    lux.scintillarum = I;
+    lux.scintillae    = v;
+    lux.scintillarum  = I;
     CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
     plenus = MEDIUM(&s);
     imprimere("    sine %u, in scintilla %u\n", sine, plenus);

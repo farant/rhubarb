@@ -38,9 +38,9 @@ _altitudo (
                 f32  x,
                 f32  z)
 {
-    constans TerrenumRegio* regio = (constans TerrenumRegio*)datum;
-                       f32  y     = terrenum_altitudo(regio, x, z);
-                       f32  aqua  = terrenum_aqua_loci(regio, x, z);
+    constans TerrenumRegio* regio  = (constans TerrenumRegio*)datum;
+                       f32  y      = terrenum_altitudo(regio, x, z);
+                       f32  aqua   = terrenum_aqua_loci(regio, x, z);
 
     redde y > aqua ? y : aqua;
 }
@@ -133,11 +133,11 @@ ambulator_lampyrides_in_lucem (
     {
         redde;
     }
-    terra.altitudo  = _altitudo;
-    terra.locus     = _locus;
-    terra.datum     = regio;
-    a->tempus          = tempus;
-    lux->scintillae    = a->scintillae;
+    terra.altitudo   = _altitudo;
+    terra.locus      = _locus;
+    terra.datum      = regio;
+    a->tempus        = tempus;
+    lux->scintillae  = a->scintillae;
     lux->scintillarum  = lampyrides_locare(&a->lampyrides, &a->mores,
         caelum, spectator, tempus, &terra, a->scintillae,
         STATUA_PICTRIX_SCINTILLAE_MAXIMAE);
