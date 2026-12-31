@@ -460,8 +460,8 @@ _sectio_monitum (
     CREDO_NECESSE_NON_NIHIL (sedes);
     CREDO_NECESSE (ordo_sedem_parare(sedes, p));
     memset(&t, ZEPHYRUM, magnitudo(t));
-    t.arbor = t.scopus = t.fixae = t.causa = "";
-    t.petitum = t.coeptum = "";
+    t.arbor    = t.scopus = t.fixae = t.causa = "";
+    t.petitum  = t.coeptum = "";
     /* tesserae I ad VII: directorium cursus VII sic nascitur */
     per (k = ZEPHYRUM; k < VII; k++)
     {

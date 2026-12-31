@@ -2736,4 +2736,9 @@
   <vocabulum lemma="dya" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: coordinata aut differentia puncti per axem; atramentum.c, lapis_facies.c, hortus.c 2026-12-30"/>
   <vocabulum lemma="dyb" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: coordinata aut differentia puncti per axem; atramentum.c, lapis_facies.c, hortus.c 2026-12-30"/>
   <vocabulum lemma="dyc" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: coordinata aut differentia puncti per axem; atramentum.c, lapis_facies.c, hortus.c 2026-12-30"/>
+  <vocabulum lemma="us" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: microsecunda, ut ms (lib/commentarius_lectio.c) 2026-12-31"/>
+  <vocabulum lemma="submissio" lingua="latina" classis="substantivum"
+    nota="submissio, submissionis N 3 F (actus submittendi, a submittere): pictura machinae graphicae tradita (lib/pictrix_notae.c, 2026-12-31)">
+    <forma textus="submissio" casus="nominativus" numerus="singularis"/>
+  </vocabulum>
 </glossarium>
