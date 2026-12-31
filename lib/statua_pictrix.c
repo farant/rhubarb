@@ -134,6 +134,8 @@ StatuaPictrixQualitas  qualitas;
         TexturaParata  texturae[STATUA_PICTRIX_TEXTURAE_MAXIMAE];
             ImagoFida  fidae[STATUA_PICTRIX_FIDAE_MAXIMAE];
                  i32  fidarum;
+      constans Statua* observatae[STATUA_PICTRIX_OBSERVATAE_MAXIMAE];
+                 i32  observatarum;
            Inscriptio  inscriptiones[STATUA_PICTRIX_STATUAE_MAXIMAE];
                  /* inscriptiones per statuam: caput catenae cuiusque
                   * situlae et proxima in catena (index + I; ZEPHYRUM:
@@ -296,6 +298,37 @@ statua_pictrix_imagini_fidere (
     sp->fidae[sp->fidarum].clavis  = clavis;
     sp->fidarum++;
     redde VERUM;
+}
+
+b32
+statua_pictrix_observare (
+      StatuaPictrix* sp,
+    constans Statua* statua)
+{
+    si (   !sp || !statua
+        || sp->observatarum >= STATUA_PICTRIX_OBSERVATAE_MAXIMAE)
+    {
+        redde FALSUM;
+    }
+    sp->observatae[sp->observatarum++] = statua;
+    redde VERUM;
+}
+
+interior b32
+_observatur (
+    constans StatuaPictrix* sp,
+           constans Statua* statua)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < sp->observatarum; k++)
+    {
+        si (sp->observatae[k] == statua)
+        {
+            redde VERUM;
+        }
+    }
+    redde FALSUM;
 }
 
 
@@ -1984,6 +2017,7 @@ nomen structura {
     i32 nimiae;
     i32 parvae;
     i32 indicum;
+    i32 observati;      /* indices statuarum observatarum */
 } Summa;
 
 /* partes eiusdem clavis in pictionem unam */
@@ -2343,6 +2377,7 @@ _colligere (
                          i32  nodus;
                          i32  j;
                          i32  cursus;
+                         b32  observata;
 
     memset(summa, ZEPHYRUM, magnitudo(*summa));
     per (k = ZEPHYRUM; k < numerus; k++)
@@ -2359,6 +2394,7 @@ _colligere (
         {
             perge;
         }
+        observata  = _observatur(sp, s);
         basis = stereometria_multiplicare(c->visus, locata->locatio);
         si (_nimis_parva(c, locata, basis))
         {
@@ -2472,6 +2508,10 @@ _colligere (
                 memcpy(sp->matrices + summa->partes * XVI, m.e,
                     INSTANTIA_OCTETI);
                 summa->indicum += pars->indicum;
+                si (observata)
+                {
+                    summa->observati += pars->indicum;
+                }
                 summa->partes++;
             }
         }
@@ -2559,6 +2599,7 @@ _pictiones_parare (
     n->nimiae       = summa.nimiae;
     n->trianguli    = summa.indicum / III;
     n->parvae       = summa.parvae;
+    n->trianguli_observati = summa.observati / III;
     sp->pictionum   = summa.coacervatae;
     redde VERUM;
 }

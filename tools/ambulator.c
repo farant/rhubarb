@@ -856,6 +856,11 @@ nomen structura {
           AmbulatorVallis* vallis;    /* NIHIL: nulla */
              OppidumLocus  oppidum;        /* regio eum monstrat */
                       b32  oppidum_valet;
+          constans Statua* oppidi_picturae[OPPIDUM_PARTES_MAXIMAE + II];
+                      i32  oppidi_picturarum;
+                      i32  domus_quadra;   /* quadra foris picta */
+                      i32  domus_nullae;   /* ex his: nulla domus */
+                      i32  domus_ultimae;  /* trianguli quadri ultimi */
              OppidumMunia* oppidi_munia;   /* NIHIL: -munia 0 */
          AmbulatorCampana  campana;        /* in ecclesia oppidi */
           AmbulatorVicani  vicani;
@@ -2605,6 +2610,17 @@ _machinam_notare (
 {
     character linea[D];
 
+    si (cursus->oppidi_picturarum > ZEPHYRUM)
+    {
+        sprintf(linea, "domus: trianguli picti %u in quadro ultimo;"
+            " quadra sine domibus %u ex %u",
+            (insignatus integer)cursus->domus_ultimae,
+            (insignatus integer)cursus->domus_nullae,
+            (insignatus integer)cursus->domus_quadra);
+        _notare(cursus, linea);
+        imprimere("ambulator: %s\n", linea);
+    }
+
     {
         duplex lecta = cursus->mensurae > ZEPHYRUM
             ? (duplex)cursus->mensurae : 1.0;
@@ -3539,11 +3555,13 @@ _oppidum_parare (
     {
         opera[k].pictura  = partes[k].pictura;
         opera[k].gressus  = partes[k].gressus;
+        cursus->oppidi_picturae[k] = partes[k].pictura;
         opera[k].locatio  = stereometria_translatio(stereometria_vector(
             OPPIDUM_LOCUS_X, cursus->oppidum.libra, OPPIDUM_LOCUS_Z));
         triangula += partes[k].triangula;
         simplices += partes[k].arcus_simplices;
     }
+    cursus->oppidi_picturarum = numerus;
     (vacuum)terrenum_tesserae_opera_ponere(cursus->terra.tesserae,
         opera, numerus);
     si (cursus->fumaria_accensa
@@ -8081,6 +8099,22 @@ _lapides_pingere (
         cursus->ambulator.per_moderamen ? "[X]" : "[J]");
 }
 
+/* domus oppidi vere pictae? (positas esse non satis: alius opera posita
+ * substituere potest) */
+interior vacuum
+_domus_numerare (
+    Cursus* cursus)
+{
+    si (cursus->oppidi_picturarum == ZEPHYRUM)
+    {
+        redde;
+    }
+    cursus->domus_ultimae = cursus->numeri.trianguli_observati;
+    cursus->domus_quadra++;
+    cursus->domus_nullae += cursus->domus_ultimae == ZEPHYRUM ? I
+        : ZEPHYRUM;
+}
+
 /* scaena lateris, si quadrum machinae est, in rectangulum picturae;
  * statuae ante paratae (iam paratae: nihil fit). Generatio mutata:
  * statuae priores mortuae sunt, omnes dimittuntur */
@@ -8135,6 +8169,7 @@ _scaenam_pingere (
             &cursus->numeri))
         {
             cursus->quadra_machinae++;
+            _domus_numerare(cursus);
         }
         _defectus_curare(cursus, mutata);
         _sermones_pingere(cursus, &scaena.oculus, x, y, latitudo,
@@ -8150,6 +8185,7 @@ _scaenam_pingere (
         &scaena.oculus, latitudo, altitudo, &cursus->numeri))
     {
         cursus->quadra_machinae++;
+        _domus_numerare(cursus);
     }
     _defectus_curare(cursus, mutata);
     _sermones_pingere(cursus, &scaena.oculus, x, y, latitudo, altitudo);
@@ -9540,6 +9576,15 @@ _pictricem_parare (
     {
         imprimere("ambulator: %s\n", DUCTUS_AUCTOR);
     }
+    {
+        i32 k;
+
+        per (k = ZEPHYRUM; k < cursus->oppidi_picturarum; k++)
+        {
+            (vacuum)statua_pictrix_observare(cursus->pro.sp,
+                cursus->oppidi_picturae[k]);
+        }
+    }
     _notare(cursus, !cursus->pro.pictrix ? "pictrix: deest"
         : cursus->pro.sp ? "pictrix: parata"
         : "pictrix: sine statuis");
@@ -10740,6 +10785,8 @@ _passum_iudicare (
         optiones->antra     = ZEPHYRUM;
         optiones->castra    = ZEPHYRUM;
         optiones->castella  = ZEPHYRUM;
+        /* opera posita unius sunt: lapides scripti domos dimoverent */
+        optiones->stelae    = ZEPHYRUM;
     }
     si (optiones->antra < ZEPHYRUM)
     {

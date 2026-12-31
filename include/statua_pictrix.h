@@ -109,6 +109,8 @@ nomen structura {
     i32 trianguli_umbrarum;
     i32 parvae;         /* statuae per qualitatem omissae (res_minima,
                          * umbra_minima) */
+    i32 trianguli_observati;    /* ex 'trianguli': statuarum quas
+                         * statua_pictrix_observare notavit */
 } StatuaPictrixNumeri;
 
 /* QUALITAS picturae: quantum operae et memoriae pictura poscat. Mundus
@@ -201,6 +203,17 @@ b32
 statua_pictrix_imagini_fidere (
     StatuaPictrix* sp,
    constans Imago* imago);
+
+/* statuam observare: trianguli eius oculo visi et machinae dati quoque
+ * quadro seorsum numerantur (trianguli_observati), ut probatio sciat
+ * rem vere PINGI, non solum positam esse. Redde: FALSUM si argumenta
+ * NIHIL aut loci pleni (STATUA_PICTRIX_OBSERVATAE_MAXIMAE) */
+#define STATUA_PICTRIX_OBSERVATAE_MAXIMAE LXIV
+
+b32
+statua_pictrix_observare (
+      StatuaPictrix* sp,
+    constans Statua* statua);
 
 /* Statuam dimittere: res quas nulla alia statua parata tenet
  * solvuntur. Non parata: nihil fit. */
