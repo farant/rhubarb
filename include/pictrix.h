@@ -508,6 +508,12 @@ pictrix_commentarium_ponere (
          Pictrix* pictrix,
     Commentarius* commentarius);
 
+/* linea fili domini, ut quod super pictricem stat (statua_pictrix.h)
+ * partes suas notet. NIHIL sine commentario */
+CommentariiLinea*
+pictrix_commentarii_linea (
+    constans Pictrix* pictrix);
+
 /* Umbratores quos compilator re vera vertit (non ex condito lecti);
  * ad initium lentum explicandum et probandum */
 i32

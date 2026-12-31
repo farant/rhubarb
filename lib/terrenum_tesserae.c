@@ -2882,6 +2882,7 @@ terrenum_tesserae_curare_circa (
     s32 t_z;
     s32 r;
     s32 optima_x = ZEPHYRUM;
+    CommentariiLinea* linea;
     s32 optima_z = ZEPHYRUM;
     i32 structae = ZEPHYRUM;
     i32 k;
@@ -2890,6 +2891,7 @@ terrenum_tesserae_curare_circa (
     {
         redde ZEPHYRUM;
     }
+    linea = opifices_linea_domini(t->opifices);
     tx   = terrenum_tesserae_index(x);
     t_z  = terrenum_tesserae_index(z);
     r    = (s32)t->radius_picturae;
@@ -2910,9 +2912,12 @@ terrenum_tesserae_curare_circa (
         s32 g_z = terrenum_tesserae_index(gressus_z);
 
         /* finita vivere incipiunt (quaeque statuam novam fert) */
+        commentarius_incipere(linea, "sola metere");
         structae += _sola_metere(t, tx, t_z, struendae);
+        commentarius_finire(linea);
         /* tesserae FENESTRAE GRESSUS in vocatu ipso: persona sine
          * eis ambulare non potest (initium, saltus longus) */
+        commentarius_incipere(linea, "solum sub pedibus struere");
         dum (   structae < struendae
              && _proximam_vacuam(t, g_x, g_z, (s32)t->radius_gressus,
                 tx, t_z, r, &optima_x, &optima_z)
@@ -2920,6 +2925,7 @@ terrenum_tesserae_curare_circa (
         {
             structae++;
         }
+        commentarius_finire(linea);
         /* ceterae per ordinem operum, proxima mediae primum */
         dum (t->numeri.soli_pendentes < t->operum_limes)
         {
@@ -2972,7 +2978,9 @@ terrenum_tesserae_curare_circa (
             }
             _molem_mittere(t, optima);
         }
+        commentarius_incipere(linea, "rupes metere");
         (vacuum)_moles_metere(t, II);
+        commentarius_finire(linea);
     }
     alioquin si (t->vestita)
     {
@@ -2988,10 +2996,14 @@ terrenum_tesserae_curare_circa (
     }
     si (t->gramen_radius > ZEPHYRUM)
     {
+        commentarius_incipere(linea, "gramen curare");
         _gramen_curare(t, tx, t_z);
+        commentarius_finire(linea);
     }
+    commentarius_incipere(linea, "fenestra gressus");
     _fenestram_curare(t, terrenum_tesserae_index(gressus_x),
         terrenum_tesserae_index(gressus_z));
+    commentarius_finire(linea);
     redde structae;
 }
 

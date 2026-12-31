@@ -2,7 +2,8 @@
 # tools/ambulatio_conferre.sh - iter idem in duobus ambulatoribus:
 # haesitationes comparantur, non medium (commentarius.h)
 #
-# Persona ficta currit per terram eandem (semen, hora, aura fixa), tempore
+# Machina volans super insulam eandem it (semen, hora, aura fixa: terra
+# nova semper advenit, et nihil viam obstruit, ut ambulanti rupes), tempore
 # VERO, sine fenestra visa, sine sono, sine moderamine. Cursus alternant
 # (prior, nova, prior, nova ...), ne onus machinae uni soli noceat.
 #
@@ -63,14 +64,16 @@ SEDES="build/ambulatio_conferre"
 mkdir -p "$SEDES" || exit 2
 SEDES="$(mktemp -d "$SEDES/cursus-XXXXXX")" || exit 2
 
-# currit, vertitur, in gyrum redit: terra nova semper advenit
-ITER="0 1 0.15 0 80 12;0 1 -0.25 0 80 8;0 1 0.1 0 80 600"
+# recta volat, semel vertitur, iterum recta
+ITER="0 0 0 0 1 20;0.6 0 0 0 1 4;0 0 0 0 1 600"
 
 currere () {
     # $1 = binarium, $2 = directorium
     mkdir -p "$SEDES/$2" || return 1
-    "$1" -terrenum "$SEMEN" -aura 0 -hora 11 -dies 0 \
+    "$1" -terrenum "$SEMEN" -orbis 256 -vestita -liber -aliger 1 \
+        -initium-x 0 -initium-z 0 -aura 0 -hora 11 -dies 0 \
         -occulta 1920x1080 -secundae "$SECUNDAE" -ficta "$ITER" \
+        -moderamen 0 -sonus 0 -rogationes 0 \
         -commentarius "$SEDES/$2" "${@:3}" > "$SEDES/$2.acta" 2>&1
     local rc=$?
     PLAGULA="$(ls "$SEDES/$2"/commentarius-*.txt 2>/dev/null | tail -1)"

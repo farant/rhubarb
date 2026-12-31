@@ -2808,6 +2808,13 @@ pictrix_commentarium_ponere (
     }
 }
 
+CommentariiLinea*
+pictrix_commentarii_linea (
+    constans Pictrix* p)
+{
+    redde p ? commentarius_linea_domini(p->notae.commentarius) : NIHIL;
+}
+
 f64
 pictrix_horologium_ms (
     constans Pictrix* p,

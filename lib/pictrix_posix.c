@@ -410,6 +410,14 @@ pictrix_commentarium_ponere (
     (vacuum)commentarius;
 }
 
+CommentariiLinea*
+pictrix_commentarii_linea (
+    constans Pictrix* p)
+{
+    (vacuum)p;
+    redde NIHIL;
+}
+
 f64
 pictrix_horologium_ms (
     constans Pictrix* pictrix,
