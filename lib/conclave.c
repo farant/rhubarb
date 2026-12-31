@@ -11,6 +11,8 @@
 #define GRADUS_ALTITUDO   26
 #define GRADUS_LATITUDO   36
 #define SUGGESTUS_LATUS   184      /* a margine ad fundum */
+#define TABERNAE_ORA      VIII     /* mensa ultra aperturam */
+#define TABERNAE_SEMI_MINIMA XXIV
 
 interior s32
 _fors (
@@ -181,6 +183,46 @@ _pistrinum (
         contra, VIII, VIII, 100, FALSUM);
 }
 
+/* TABERNA inter ianuam et furnum, aut inter ianuam et dolium: quam proxime
+ * loco quo foris videtur; angustior fit si opus est, aut deest */
+interior vacuum
+_tabernam_aptare (
+    Conclave* c)
+{
+     ConclavePetitio* p     = &c->petitio;
+    ConclaveApertura* t     = &p->taberna;
+                 s32  a     = p->ianua.x - p->ianua.semi - VIII;
+                 s32  b     = p->ianua.x + p->ianua.semi + VIII;
+                 b32  laeva = t->x < p->ianua.x;
+                 s32  imum;
+                 s32  summum;
+
+    si (t->semi <= ZEPHYRUM)
+    {
+        redde;
+    }
+    imum    = laeva ? c->latus < ZEPHYRUM ? 152 : 52 : b;
+    summum  = laeva ? a : p->latitudo - (c->latus < ZEPHYRUM ? 52
+        : 152);
+    si ((summum - imum) / II - TABERNAE_ORA < TABERNAE_SEMI_MINIMA)
+    {
+        /* ab altero latere ianuae */
+        laeva   = !laeva;
+        imum    = laeva ? c->latus < ZEPHYRUM ? 152 : 52 : b;
+        summum  = laeva ? a : p->latitudo - (c->latus < ZEPHYRUM ? 52
+            : 152);
+    }
+    si ((summum - imum) / II - TABERNAE_ORA < TABERNAE_SEMI_MINIMA)
+    {
+        t->semi = ZEPHYRUM;
+        redde;
+    }
+    t->semi = _cogere(t->semi, TABERNAE_SEMI_MINIMA, (summum - imum)
+        / II - TABERNAE_ORA);
+    t->x    = _cogere(t->x, imum + t->semi + TABERNAE_ORA, summum
+        - t->semi - TABERNAE_ORA);
+}
+
 vacuum
 conclave_petitio_ordinaria (
     ConclavePetitio* p)
@@ -229,17 +271,10 @@ conclave_disponere (
     p->profunditas   = _cogere(p->profunditas,
         CONCLAVE_PROFUNDITAS_MINIMA, CONCLAVE_PROFUNDITAS_MAXIMA);
     p->altitudo      = _cogere(p->altitudo, 240, 320);
-    /* furnus angulum tenet: latus eius quod foris habet, nisi ianua
-     * ibi patet */
+    /* furnus angulum tenet, ab eodem latere ianuae ac foris */
     exitus->latus    = p->furnus_x < ZEPHYRUM
         ? (p->ianua.x > p->latitudo / II ? -I : I)
-        : p->furnus_x < p->latitudo / II ? -I : I;
-    k = exitus->latus < ZEPHYRUM ? p->ianua.x : p->latitudo
-        - p->ianua.x;
-    si (k < 150 + p->ianua.semi + XXIV && k < p->latitudo / II)
-    {
-        exitus->latus = -exitus->latus;
-    }
+        : p->furnus_x < p->ianua.x ? -I : I;
     /* domus angustior quam conclave: ianua intra spatium liberum
      * inter furnum et dolium manet */
     p->ianua.x = exitus->latus < ZEPHYRUM
@@ -247,6 +282,7 @@ conclave_disponere (
             - p->ianua.semi)
         : _cogere(p->ianua.x, 60 + p->ianua.semi, p->latitudo - 156
             - p->ianua.semi);
+    _tabernam_aptare(exitus);
     exitus->suggestus_z  = -p->profunditas + SUGGESTUS_LATUS;
     exitus->graduum      = III;
     exitus->suggestus_y  = exitus->graduum * GRADUS_ALTITUDO;
