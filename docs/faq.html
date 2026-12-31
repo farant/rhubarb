@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2639 questions in 747 units · quomodo 1502 · cur 357 · quid 363 · possumne 417</p>
+<p class="nota">2645 questions in 752 units · quomodo 1507 · cur 357 · quid 364 · possumne 417</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -50,6 +50,7 @@
 <li><a href="#ambulator_iussum">ambulator_iussum</a> <span class="nota">4</span></li>
 <li><a href="#ambulator_mundi">ambulator_mundi</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_officina">ambulator_officina</a> <span class="nota">3</span></li>
+<li><a href="#ambulator_oppidum">ambulator_oppidum</a> <span class="nota">2</span></li>
 <li><a href="#ambulator_pedes">ambulator_pedes</a> <span class="nota">2</span></li>
 <li><a href="#ambulator_pugna">ambulator_pugna</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_pugna_pictura">ambulator_pugna_pictura</a> <span class="nota">1</span></li>
@@ -487,6 +488,10 @@
 <li><a href="#opifices">opifices</a> <span class="nota">5</span></li>
 <li><a href="#oppidum_caminus">oppidum_caminus</a> <span class="nota">1</span></li>
 <li><a href="#oppidum_locatio">oppidum_locatio</a> <span class="nota">1</span></li>
+<li><a href="#oppidum_ripa">oppidum_ripa</a> <span class="nota">1</span></li>
+<li><a href="#oppidum_situs">oppidum_situs</a> <span class="nota">1</span></li>
+<li><a href="#oppidum_specula">oppidum_specula</a> <span class="nota">1</span></li>
+<li><a href="#oppidum_substructio">oppidum_substructio</a> <span class="nota">1</span></li>
 <li><a href="#optiones_ludi">optiones_ludi</a> <span class="nota">5</span></li>
 <li><a href="#orbis">orbis</a> <span class="nota">11</span></li>
 <li><a href="#orbis_alveus">orbis_alveus</a> <span class="nota">2</span></li>
@@ -1141,6 +1146,15 @@
 <div class="responsum">Fill an AmbulatorOfficinaPraecepta with the generator's name, a seed and a season, and optionally the name of a recipe sheet.<br><span class="nota">symbolum <code>ambulator_officina_parare</code></span></div></li>
 <li id="ambulator_officina-3"><span class="status">quid</span>which keys does the workshop panel take away from the player?
 <div class="responsum">Tab always. While the panel or the menu is open also the arrows, Enter, Backspace, Escape and a few letters. The function returns VERUM for a key it used, and the player then stands still.<br><span class="nota">symbolum <code>ambulator_officina_clavis</code></span></div></li>
+</ol>
+
+<h2 id="ambulator_oppidum">ambulator_oppidum</h2>
+<p class="nota"><a href="../include/ambulator_oppidum.h"><code>include/ambulator_oppidum.h</code></a> · <a href="../lib/ambulator_oppidum.interrogationes.stml"><code>lib/ambulator_oppidum.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="ambulator_oppidum-1"><span class="status">quomodo</span>how does the town load as the player walks up, without a long frame?
+<div class="responsum">Call ambulator_oppidum_curare every frame with the player's place. Within INCIPIT of the town's edge a worker builds the textures and statues while a simple far town is still drawn; within PARATUM they have to be there, so it waits if they are not. When it returns VERUM, hand ambulator_oppidum_opera's statues to the terrain again.<br><span class="nota">symbolum <code>ambulator_oppidum_curare</code> <code>ambulator_oppidum_opera</code> <code>AMBULATOR_OPPIDUM_INCIPIT</code> <code>AMBULATOR_OPPIDUM_PARATUM</code> · via <a href="../include/ambulator_oppidum.h"><code>include/ambulator_oppidum.h</code></a></span></div></li>
+<li id="ambulator_oppidum-2"><span class="status">quid</span>what happens to the town's memory when the player walks away?
+<div class="responsum">Beyond ABEST the far town is drawn at once and the statues are only set aside, because terrain jobs may still read them. Call ambulator_oppidum_purgare when no terrain job runs: it frees them and calls the dimissio for each statue. The textures are kept, so the next visit is quick.<br><span class="nota">symbolum <code>ambulator_oppidum_purgare</code> <code>AMBULATOR_OPPIDUM_ABEST</code></span></div></li>
 </ol>
 
 <h2 id="ambulator_pedes">ambulator_pedes</h2>
@@ -6404,6 +6418,34 @@
 <ol class="quaestiones">
 <li id="oppidum_locatio-1"><span class="status">quomodo</span>how do I place a town on the island and turn it to face any way?
 <div class="responsum">Make an OppidumLocatio from the tower's point, the height that counts as zero, and one of 16 directions. The town generator never knows about the turn: give it oppidum_locatio_altitudo as its ground, draw its statues with oppidum_locatio_matrix, and turn the sun into the town's axes with oppidum_locatio_solem_in_oppidum before any props are planned. Points go there and back with oppidum_locatio_in_mundum and oppidum_locatio_in_oppidum: exact for the four quarter turns, at most 1/64 off for the others.<br><span class="nota">symbolum <code>oppidum_locatio</code> <code>oppidum_locatio_in_mundum</code> <code>oppidum_locatio_in_oppidum</code> <code>oppidum_locatio_matrix</code> <code>oppidum_locatio_solem_in_oppidum</code> <code>oppidum_locatio_altitudo</code> <code>OppidumLocatio</code> · via <a href="../include/oppidum_locatio.h"><code>include/oppidum_locatio.h</code></a></span></div></li>
+</ol>
+
+<h2 id="oppidum_ripa">oppidum_ripa</h2>
+<p class="nota"><a href="../include/oppidum_ripa.h"><code>include/oppidum_ripa.h</code></a> · <a href="../lib/oppidum_ripa.interrogationes.stml"><code>lib/oppidum_ripa.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="oppidum_ripa-1"><span class="status">quomodo</span>how do I get a walkable way from a cliff town down to the river?
+<div class="responsum">Call oppidum_viam_ripae_ducere with the town, its supporting wall and a function that tells the height of the water. It searches the cheapest stepped way from the cart road outside the lower gate to the bank, never cutting into the ground and keeping clear of houses, walls and roads. If no way exists, adest is FALSUM. The way is an OppidumTaenia like all other stairs of the town.<br><span class="nota">symbolum <code>oppidum_viam_ripae_ducere</code> <code>oppidum_ripam_pingere</code> <code>OppidumRipa</code> <code>OPPIDUM_RIPA_SICCA</code> · via <a href="../include/oppidum_ripa.h"><code>include/oppidum_ripa.h</code></a></span></div></li>
+</ol>
+
+<h2 id="oppidum_situs">oppidum_situs</h2>
+<p class="nota"><a href="../include/oppidum_situs.h"><code>include/oppidum_situs.h</code></a> · <a href="../lib/oppidum_situs.interrogationes.stml"><code>lib/oppidum_situs.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="oppidum_situs-1"><span class="status">quomodo</span>how do I find where a hill town could stand on the island?
+<div class="responsum">Call oppidum_situs_quaerere with the island, a function that gives the ground's height, and circles that are already taken (castles, camps, caves). Each place has the tower's point, the direction in which the town goes down the slope, and nine scores from 0 to 1000 that say why it was chosen: slope, even ground, a knob for the tower, a spur, a cliff foot, tuff, water, a way up for carts, and fields or fish. The best place comes first. The spacing and the weights are in OppidumSitusMores. The tool tools/oppidum_situs.c prints the table and marks the places on a map. The scores look only at the ground: let the town generator judge a place before you build there.<br><span class="nota">symbolum <code>oppidum_situs_quaerere</code> <code>oppidum_situs_mores_ordinarii</code> <code>oppidum_situs_directio</code> <code>OppidumSitus</code> · via <a href="../include/oppidum_situs.h"><code>include/oppidum_situs.h</code></a></span></div></li>
+</ol>
+
+<h2 id="oppidum_specula">oppidum_specula</h2>
+<p class="nota"><a href="../include/oppidum_specula.h"><code>include/oppidum_specula.h</code></a> · <a href="../lib/oppidum_specula.interrogationes.stml"><code>lib/oppidum_specula.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="oppidum_specula-1"><span class="status">quomodo</span>how do I give a hill town a lookout over the valley?
+<div class="responsum">Set praecepta.specula before oppidum_struere. One house of the lowest row becomes a paved terrace with a low wall and a bench, where the most river and far land can be seen. The house keeps its number, so no other house, room or save changes. Without the flag the town is the same as before.<br><span class="nota">symbolum <code>oppidum_speculam_ponere</code> <code>OppidumPraecepta</code> · via <a href="../include/oppidum_specula.h"><code>include/oppidum_specula.h</code></a></span></div></li>
+</ol>
+
+<h2 id="oppidum_substructio">oppidum_substructio</h2>
+<p class="nota"><a href="../include/oppidum_substructio.h"><code>include/oppidum_substructio.h</code></a> · <a href="../lib/oppidum_substructio.interrogationes.stml"><code>lib/oppidum_substructio.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="oppidum_substructio-1"><span class="status">quomodo</span>how do I put a supporting wall under a town that stands on a cliff?
+<div class="responsum">Make the town first, then call oppidum_substruere with it. It only reads the plan: where the ground drops away in front of the lowest houses it plans piers, and between them one or two rows of arches, all leaning back against the rock. On ground without a cliff it plans nothing (camporum is 0). oppidum_substructionem_pingere adds the triangles to a StatuaStructor in town axes.<br><span class="nota">symbolum <code>oppidum_substruere</code> <code>oppidum_substructionem_pingere</code> <code>oppidum_substructionis_foras</code> <code>OppidumSubstructio</code> · via <a href="../include/oppidum_substructio.h"><code>include/oppidum_substructio.h</code></a></span></div></li>
 </ol>
 
 <h2 id="optiones_ludi">optiones_ludi</h2>
