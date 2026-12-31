@@ -1510,18 +1510,21 @@ _moenia_ponere (
               s32  s;
 
     via = _taeniam(p, OPPIDUM_VIA_PORTAE, OPPIDUM_GRADUS_MOENIA, -I);
-    si (   via && !_foras_ducere(p, latus, infima, 190,
+    si (   via && !_foras_ducere(p, latus, infima,
+        o->praecepta.via_cadit,
         OPPIDUM_TAENIAE_PUNCTA, U * XI / V, via))
     {
         /* latere altero, si ibi vallis attingitur */
-        si (_foras_ducere(p, -latus, infima, 190,
+        si (_foras_ducere(p, -latus, infima,
+        o->praecepta.via_cadit,
             OPPIDUM_TAENIAE_PUNCTA, U * XI / V, via))
         {
             latus = -latus;
         }
         alioquin
         {
-            (vacuum)_foras_ducere(p, latus, infima, 190,
+            (vacuum)_foras_ducere(p, latus, infima,
+        o->praecepta.via_cadit,
                 OPPIDUM_TAENIAE_PUNCTA, U * XI / V, via);
         }
     }
@@ -2204,6 +2207,7 @@ oppidum_praecepta_ordinaria (
     q.suburbium     = III;
     q.via_ultima    = OPPIDUM_VIA_ULTIMA;
     q.via_ima       = V;
+    q.via_cadit     = CXC;
     redde q;
 }
 
@@ -2236,7 +2240,8 @@ oppidum_struere (
         || praecepta->suburbium > III
         || praecepta->via_ultima < LX
         || praecepta->via_ultima > OPPIDUM_VIA_ULTIMA
-        || praecepta->via_ima < -C || praecepta->via_ima > L)
+        || praecepta->via_ima < -C || praecepta->via_ima > L
+        || praecepta->via_cadit < X || praecepta->via_cadit > CCC)
     {
         redde NIHIL;
     }

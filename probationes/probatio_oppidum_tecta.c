@@ -1484,8 +1484,10 @@ _pars_tecta (
     s32 n;
     i32 k;
 
+    /* murus IUXTA oculum solus: latera viae procul legitima sunt */
     finis = (f32)sqrt((f64)(d_x * d_x + d_y * d_y + d_z * d_z))
         * 0.75f;
+    finis = finis > IUXTA_OCULUM ? IUXTA_OCULUM : finis;
     per (k = ZEPHYRUM; k < OPPIDUM_CEDENTES; k++)
     {
         adsunt[k] = oppidum_cedentem_describere(c, locus, k, anguli[k],
@@ -2056,6 +2058,7 @@ _sectio_motus (
 /* POST EXITUM: persona ex ianua egreditur et stat. Ubi oculus
  * quiescit, quantum picturae paries tegit? (Franus et laptop: post
  * domum IX angulus domus partem picturae et pileum tegebat) */
+#define IUXTA_OCULUM  2.5f
 #define QUIETIS_TECTA    0.12f
 
 interior vacuum

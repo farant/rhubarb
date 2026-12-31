@@ -87,6 +87,7 @@ oppidum_solum_statua (
 b32
 oppidum_rupis_statuas_struere (
                       Piscina* piscina,
+             constans Oppidum* o,
   constans OppidumSubstructio* murus,
          constans OppidumRipa* ripa,
       constans OppidumMateria* materia,

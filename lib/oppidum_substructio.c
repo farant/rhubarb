@@ -26,6 +26,16 @@
 #define ZONA_INFERIOR     (U * XVIII)
 #define ZONA_ALTITUDO     (U * XII)
 
+/* ad dimidiam unitatem deorsum: ordines cuneorum (muri.h) ibi iacent */
+interior s32
+_ad_semissem (
+    s32 y)
+{
+    s32 k = y % (U / II);
+
+    redde y - (k < ZEPHYRUM ? k + U / II : k);
+}
+
 interior s32
 _minor (
     s32 a,
@@ -48,6 +58,14 @@ _longitudo (
     s32 z)
 {
     redde (s32)fixus_radix((i64)((s64)x * x + (s64)z * z));
+}
+
+s32
+oppidum_campi_ortus_inferior (
+    constans OppidumSubstructio* m,
+         constans OppidumCampus* c)
+{
+    redde _ad_semissem(m->zona - SUPER_ARCUM - c->radius);
 }
 
 s32
@@ -262,7 +280,7 @@ _campum_finire (
         altissimum  = _maior(altissimum, y);
     }
     c->radius  = _maior(ZEPHYRUM, l / II - PILAE_SEMI);
-    c->ortus   = c->summum - SUPER_ARCUM - c->radius;
+    c->ortus   = _ad_semissem(c->summum - SUPER_ARCUM - c->radius);
     c->arcus   = c->radius >= U && c->ortus - altissimum >= SUB_ARCU;
     redde altissimum;
 }
@@ -527,7 +545,8 @@ _campum_pingere (
         {
             f32 z = _f(m->zona);
 
-            _arcum_pingere(p, a, b, c, z - (y1 - h), z, t0, intus);
+            _arcum_pingere(p, a, b, c, _f(oppidum_campi_ortus_inferior(
+                m, c)), z, t0, intus);
             /* dorsum ordinis inferioris declive */
             _quadrangulum(p, P(0.0f, z, frons), P(1.0f, z, frons),
                 P(1.0f, z + 1.0f, tergum), P(0.0f, z + 1.0f, tergum),

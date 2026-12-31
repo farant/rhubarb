@@ -3759,7 +3759,8 @@ _oppidum_parare (
     /* extra insulam nulla (oppidum_locus.h) */
     si (   cursus->oppidum.substructio
         && oppidum_rupis_statuas_struere(cursus->piscina,
-               cursus->oppidum.substructio, cursus->oppidum.ripa,
+               cursus->oppidum.oppidum, cursus->oppidum.substructio,
+               cursus->oppidum.ripa,
                materia, rupes, &partes[numerus]))
     {
         numerus++;
@@ -6388,6 +6389,8 @@ _corvos_parare (
     }
 }
 
+#define OPPIDI_VIA_CADIT  LXV
+
 /* -oppidum: consilium et solum eius, antequam terra vivit. Sine
  * -oppidi-sedes mundus probationis; aliter locus oppidi primi in
  * insula (ambulator_sedes), postquam regio tota parata est */
@@ -6402,9 +6405,11 @@ _oppidum_locare (
     praecepta.semen = (i32)optiones->oppidum;
     si (optiones->oppidi_sedes)
     {
+        /* via carraria in planum eminens exit, non in rupem */
         constans AmbulatorSedesOppidum* sedes = cursus->sedes.oppida;
                                    s64  ante  = fenestra_tempus_ms();
 
+        praecepta.via_cadit = OPPIDI_VIA_CADIT;
         si (   cursus->sedes.oppidorum == ZEPHYRUM
             || !oppidum_in_terra_ponere(cursus->piscina, &praecepta,
                    sedes->x, sedes->z, sedes->directio, regio,

@@ -81,6 +81,7 @@ nomen structura {
      * finis ille pro valle habetur: ibi viae regionis excipiunt */
     s32 via_ultima;      /* LX .. OPPIDUM_VIA_ULTIMA */
     s32 via_ima;
+    s32 via_cadit;       /* casus eius, partes millesimae: X .. CCC */
 } OppidumPraecepta;
 
 enumeratio {

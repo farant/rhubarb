@@ -3028,9 +3028,50 @@ oppidum_statuas_struere (
     redde numerus;
 }
 
+/* anulus cuneorum in fronte campi: frons eius ad ortum paulum eminet;
+ * murus sursum recedit, ergo summus anulus ut tectulum prostat */
+interior vacuum
+_campum_cuneare (
+                        Opus* p,
+    constans OppidumSubstructio* m,
+         constans OppidumCampus* c,
+                         s32  ortus)
+{
+    constans OppidumPila* a = &m->pilae[c->a];
+    constans OppidumPila* b = &m->pilae[c->b];
+    ArcusForma f;
+           f32 n_x   = (f32)(a->n_x + b->n_x);
+           f32 n_z   = (f32)(a->n_z + b->n_z);
+           f32 l     = (f32)sqrt((f64)(n_x * n_x + n_z * n_z));
+           f32 foras = _f(oppidum_substructionis_foras(c->summum, ortus,
+               OPPIDUM_SUBSTRUCTIO_FRONS));
+
+    si (l < 1.0f)
+    {
+        redde;
+    }
+    n_x /= l;
+    n_z /= l;
+    /* murus a fronte per (-d.z, d.x) intro it */
+    f.d           = _locus(-n_z, n_x);
+    f.m           = _locus(_f(a->x + b->x) * 0.5f + n_x * foras,
+        _f(a->z + b->z) * 0.5f + n_z * foras);
+    f.radius      = _f(c->radius);
+    f.anulus      = (f32)ANULUS_PORTAE;
+    f.crassitudo  = 1.2f;
+    f.ortus       = _f(ortus);
+    f.summum      = _ad_ordinem(f.ortus + f.radius + f.anulus + 1.0f);
+    si (!_arcum_cuneatum(p, &f))
+    {
+        p->arcus_simplices++;
+    }
+}
+
 b32
 oppidum_rupis_statuas_struere (
+
                         Piscina* piscina,
+               constans Oppidum* o,
       constans OppidumSubstructio* murus,
              constans OppidumRipa* ripa,
           constans OppidumMateria* materia,
@@ -3039,8 +3080,10 @@ oppidum_rupis_statuas_struere (
 {
     StatuaStructor* pictura;
     StatuaStructor* gressus;
+              Opus  opus;
+               s32  k;
 
-    si (!piscina || !murus || !ripa || !pars)
+    si (!piscina || !o || !murus || !ripa || !pars)
     {
         redde FALSUM;
     }
@@ -3056,6 +3099,27 @@ oppidum_rupis_statuas_struere (
         murus);
     oppidum_substructionem_pingere(gressus, FONTIUM + COLOR_MOENIA,
         murus);
+    memset(&opus, ZEPHYRUM, magnitudo(opus));
+    opus.oppidum  = o;
+    opus.piscina  = piscina;
+    opus.materia  = materia;
+    opus.pictura  = pictura;
+    opus.gressus  = gressus;
+    per (k = ZEPHYRUM; k < murus->camporum; k++)
+    {
+        constans OppidumCampus* c = &murus->campi[k];
+
+        si (c->arcus)
+        {
+            _campum_cuneare(&opus, murus, c, c->ortus);
+        }
+        si (c->arcus && c->inferior)
+        {
+            _campum_cuneare(&opus, murus, c,
+                oppidum_campi_ortus_inferior(murus, c));
+        }
+    }
+    pars->arcus_simplices = opus.arcus_simplices;
     oppidum_ripam_pingere(pictura, FONTIUM + COLOR_SCALAE, FONTIUM
         + COLOR_MOENIA, ripa, FALSUM);
     oppidum_ripam_pingere(gressus, FONTIUM + COLOR_SCALAE, FONTIUM

@@ -72,6 +72,12 @@ oppidum_substructionis_foras (
     s32 y,
     s32 facies);
 
+/* unde arcus ordinis inferioris curvetur (c->inferior) */
+s32
+oppidum_campi_ortus_inferior (
+    constans OppidumSubstructio* m,
+         constans OppidumCampus* c);
+
 /* Redde: NIHIL si argumentum NIHIL aut memoria deficit. Rupes ubique
  * satis lata: camporum ZEPHYRUM */
 OppidumSubstructio*
