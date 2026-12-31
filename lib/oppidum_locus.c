@@ -380,10 +380,12 @@ _cellas_tectas_tollere (
 }
 
 /* petra vestita ad pedem muri non emergit, ne crepidines lapides
- * secent: cellae sub muro et paulo ante eum ut intra oppidum
- * notantur */
+ * secent: cellae sub muro et ante eum ut intra oppidum notantur.
+ * Vestitus V unitates ultra faciem praeruptam suam extenditur
+ * (PROPINQUITAS, terrenum_moles.c): ambitus latior sit */
 #define PETRAE_ABSUNT  (-XL * OPPIDUM_UNITAS)
-#define PEDIS_AMBITUS  (II * OPPIDUM_UNITAS)
+#define PEDIS_AMBITUS  (VII * OPPIDUM_UNITAS)
+#define PEDIS_LATUS    (V * OPPIDUM_UNITAS)
 
 interior vacuum
 _petram_ad_murum_tollere (
@@ -414,8 +416,8 @@ _petram_ad_murum_tollere (
             f32 foras  = (p_x * d_z - p_z * d_x) / longa;
             f32 pes;
 
-            si (   iuxta < -(f32)PEDIS_AMBITUS
-                || iuxta > longa + (f32)PEDIS_AMBITUS)
+            si (   iuxta < -(f32)PEDIS_LATUS
+                || iuxta > longa + (f32)PEDIS_LATUS)
             {
                 perge;
             }
