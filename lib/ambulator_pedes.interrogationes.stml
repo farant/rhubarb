@@ -1,0 +1,19 @@
+<interrogationes unitas="ambulator_pedes">
+
+  <interrogatio genus="quid">
+    <quaestio! (>when do the player's feet follow the ground in the walker?
+    <responsum symbolum="ambulator_pedes_aptare">While the player stands, walks,
+      runs or has just landed, and also during the short drop from one
+      stair to the next. In a jump, a dash, deep water, on a wall or on a
+      flying machine the plain movement shows. The option -pedes 0 turns it
+      off; with -passus it is off unless you ask for it.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>what must I do when the player changes into another figure?
+    <responsum symbolum="ambulator_pedes_exuere">Call ambulator_pedes_exuere when
+      the old model is freed. The next ambulator_pedes_aptare reads the new
+      skeleton. Figures without our skeleton stay as they are.</responsum>
+  </interrogatio>
+
+</interrogationes>

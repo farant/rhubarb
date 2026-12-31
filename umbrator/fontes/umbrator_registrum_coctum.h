@@ -2,7 +2,7 @@
  *
  * Registrum generum COCTUM grammaticae 'umbrator'. Fons:
  * umbrator/grammatica/umbrator.registrum.stml (materia/coquere.sh).
- * Genera XXXII, loci CI.
+ * Genera XXXIV, loci CIX.
  */
 
 #ifndef UMBRATOR_REGISTRUM_COCTUM_H
@@ -23,8 +23,11 @@ nomen enumeratio {
     UMBRATOR_GENUS_TRUNCUS,
     /* structura Titulus { membra } */
     UMBRATOR_GENUS_STRUCTURA,
-    /* typus titulus [: sensus] ; intra truncum aut structuram */
+    /* typus titulus [series] [: sensus] ; intra truncum aut
+     * structuram */
     UMBRATOR_GENUS_MEMBRUM,
+    /* [ numerus ]: membrum trunci seriem esse */
+    UMBRATOR_GENUS_SERIES,
     /* : titulus - sensus a machina datus (positio, index_verticis) */
     UMBRATOR_GENUS_SENSUS,
     /* typus titulus : index ; - textura aut captor cum indice loci */
@@ -72,6 +75,8 @@ nomen enumeratio {
     /* operandus . titulus: membrum, sedes trunci aut permutatio
      * (.xyz) */
     UMBRATOR_GENUS_ACCESSUS,
+    /* operandus [ index ]: elementum seriei trunci */
+    UMBRATOR_GENUS_INDICATIO,
     /* ( expressio ) */
     UMBRATOR_GENUS_GREX,
     /* Identificator ut expressio */

@@ -54,6 +54,9 @@ nomen structura {
                     s64 initium;       /* verum, ms creationis */
                     s64 ludi_initium;  /* tempus ludi eo momento */
                     s64 prius;         /* quadri ultimi */
+                    s64 debitum;       /* quadri proximi: ordo morarum
+                                        * manet etsi platforma sero
+                                        * expergefacit */
                     s64 finis;         /* 0: sine fine */
 } HorologiumLudi;
 
@@ -104,7 +107,10 @@ horologium_ludi_mora (
     constans HorologiumLudi* h);
 
 /* Quadrum incipit? VERUM: @transacta = ms ludi ab ultimo, et
- * horologium promotum est. FALSUM (nihil mutatum) si nondum tempus */
+ * horologium promotum est. FALSUM (nihil mutatum) si nondum tempus.
+ * Quadrum minus quam mora una serum proximum tanto propius habet:
+ * numerus quadrorum per secundam manet. Mora una aut amplius serum:
+ * ordo de novo incipit, nihil recuperatur */
 b32
 horologium_ludi_quadrum (
     HorologiumLudi* h,

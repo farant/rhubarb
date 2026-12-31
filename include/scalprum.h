@@ -78,15 +78,15 @@ nomen structura {
                        f32  via;        /* mucro in via */
                        f32  aberratio_x;    /* manus a via, lente
                                              * discitur */
-                       f32  aberratio_y;
-                       f32  manus_x;    /* indicator ultimus */
-                       f32  manus_y;
-                       f32  summa;      /* distantiae aut anguli */
-                       f32  pondus;
-                       i32  experimenta;    /* tractus currentis */
-           ScalprumPunctum  incisa[SCALPRUM_INCISA_MAXIMA];
-                       i32  incisorum;
-                       i32  notae[SCALPRUM_TRACTUS_MAXIMI];
+                       f32 aberratio_y;
+                       f32 manus_x;    /* indicator ultimus */
+                       f32 manus_y;
+                       f32 summa;      /* distantiae aut anguli */
+                       f32 pondus;
+                       i32 experimenta;    /* tractus currentis */
+           ScalprumPunctum incisa[SCALPRUM_INCISA_MAXIMA];
+                       i32 incisorum;
+                       i32 notae[SCALPRUM_TRACTUS_MAXIMI];
 } Scalprum;
 
 ScalprumMores

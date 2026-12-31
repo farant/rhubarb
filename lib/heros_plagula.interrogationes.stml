@@ -1,0 +1,17 @@
+<interrogationes unitas="heros_plagula">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how does a game load a player figure that has no model file?
+    <responsum symbolum="heros_plagula">Call heros_plagula with the path the game
+      would read. For a figure of our own it returns the bytes of a finished
+      model, with joints, animations and strike moments; otherwise it is
+      empty and the game reads the disk.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I add another player figure made by us?
+    <responsum symbolum="heros_plagula">Add a row to the table FIGURAE in
+      lib/heros_plagula.c and a row to the table in lib/personae_ludi.c.</responsum>
+  </interrogatio>
+
+</interrogationes>

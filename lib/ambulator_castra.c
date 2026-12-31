@@ -443,8 +443,8 @@ ambulator_castra_sermo (
     }
     _in_mundum(c, RES[RES_MERCATOR].x, RES[RES_MERCATOR].z,
         &status->caput.x, &status->caput.z);
-    d_x                = a->persona_x - status->caput.x;
-    d_z                = a->persona_z - status->caput.z;
+    d_x = a->persona_x - status->caput.x;
+    d_z = a->persona_z - status->caput.z;
     status->caput.y    = terrenum_altitudo(a->regio, status->caput.x,
         status->caput.z) + CAPUT_Y;
     status->locus      = c->semen;
@@ -496,6 +496,37 @@ _mensam_locare (
             == (s32)k, k, x, y + (stat ? MERCIUM_MENSA_ALTUM : 0.0f), z,
             basis, a->mundi);
     }
+}
+
+i32
+ambulator_castra_foci (
+    constans AmbulatorCastra* a,
+                         f32  loci[][III],
+                         i32  maximum)
+{
+    i32 n = ZEPHYRUM;
+    i32 k;
+
+    si (!a || !a->valet || !a->regio || !loci)
+    {
+        redde ZEPHYRUM;
+    }
+    per (k = ZEPHYRUM; k < CASTRA_VICINA && n < maximum; k++)
+    {
+        constans Castra* c = &a->index.cellae[k].castra;
+
+        si (   !a->index.cellae[k].adsunt
+            || !_propinqua(c, a->persona_x, a->persona_z, MOVENTUR))
+        {
+            perge;
+        }
+        _in_mundum(c, RES[RES_FOCUS].x, RES[RES_FOCUS].z,
+            &loci[n][ZEPHYRUM], &loci[n][II]);
+        loci[n][I] = terrenum_altitudo(a->regio, loci[n][ZEPHYRUM],
+            loci[n][II]);
+        n++;
+    }
+    redde n;
 }
 
 vacuum

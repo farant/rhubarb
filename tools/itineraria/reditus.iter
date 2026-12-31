@@ -1,0 +1,15 @@
+# reditus.iter - ludus iterum apertus post insula.iter: persona eadem.
+# $VALOR ex linea "nota" cursus prioris (tools/ambulator_iter.sh)
+
+statio same character after a restart
+exspecta scaena = electio 90
+0 0 0 0 0 2
+imago 20_index
+preme A
+exspecta scaena = terra 90
+
+0 0 0 0 0 4
+imago 21_reditus
+proba persona = $persona
+proba nummi = $nummi
+proba dies = $dies

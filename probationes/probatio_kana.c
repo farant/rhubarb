@@ -15,7 +15,8 @@ nomen structura {
 hic_manens constans Exemplum EXEMPLA[] = {
     { "かきくけこ", "ka ki ku ke ko" },
     { "しつちふじをん", "shi tsu chi fu ji o n" },
-    { "きゃしゅちょじゃひょりゅぢゃ", "kya shu cho ja hyo ryu ja" },
+    { "きゃしゅちょじゃひょりゅぢゃ",
+        "kya shu cho ja hyo ryu ja" },
     { "スキー", "su ki i" }, { "コーヒー", "ko o hi i" },
     { "ファンティウェディジェ", "fa n ti we di je" },
     { "ヴァクァツァデュフュイェ", "va kwa tsa dyu fyu ye" },
@@ -23,8 +24,10 @@ hic_manens constans Exemplum EXEMPLA[] = {
     { "ざっし", "za sshi" }, { "あっ", "a _" }, { "ー", "_" },
     { "キャー", "kya a" }, { "ラッキー", "ra kki i" },
     { "かぁ", "ka a" }, { "んー", "n _" }, { "ゃ", "ya" },
-    { "いぃ", "i i" }, { "カゃ", "ka ya" }, { "アナグマ", "a na gu ma" },
-    { "スライムテント", "su ra i mu te n to" }, { "っっか", "_ kka" }
+    { "いぃ", "i i" }, { "カゃ", "ka ya" }, { "アナグマ",
+        "a na gu ma" },
+    { "スライムテント", "su ra i mu te n to" }, { "っっか",
+        "_ kka" }
 };
 
 interior chorda
@@ -45,8 +48,8 @@ _conferre (
 {
      character exitus[C];
     KanaUnitas u;
-        chorda t     = _ch(e->textus);
-           i32 locus = ZEPHYRUM;
+        chorda t      = _ch(e->textus);
+           i32 locus  = ZEPHYRUM;
 
     exitus[ZEPHYRUM] = '\0';
     dum (kana_unitas(t, locus, scita, &u))

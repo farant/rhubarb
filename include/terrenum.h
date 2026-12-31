@@ -741,6 +741,14 @@ terrenum_formae_spatium (
                        f32  x,
                        f32  z);
 
+/* pondus LOCI NUDI (viae tritae; TerrenumRegio.locus_nudus): 0 .. I;
+ * 0 si regio talem locum non habet */
+f32
+terrenum_nuditas (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z);
+
 /* color soli in puncto ex altitudine, clivo et formulis (sRGB,
  * 0 .. 255), sine umbra; sub aqua: color fundi */
 vacuum

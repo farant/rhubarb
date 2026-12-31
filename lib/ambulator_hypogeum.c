@@ -9,14 +9,18 @@
 #include "harena_elementa.h"
 #include "harena_fenestra.h"
 #include "harena_iactus.h"
+#include "harena_lumen.h"
 #include "harena_mores.h"
 #include "harena_scriptura.h"
 #include "harena_sonus.h"
 #include "horologium_ludi.h"
+#include "hypogeum_castra.h"
 #include "hypogeum_constitutio.h"
 #include "ligamina.h"
 #include "personae_ludi.h"
 #include "pugna_constitutio.h"
+#include "sermo_mercatoris.h"
+#include <math.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -25,6 +29,7 @@
 /* ut in harena: sola latiora quam conclave */
 #define BACULUS_MOTUS        16000
 #define PROSPECTUS           1.2f
+#define MERCATORIS_CAPUT     1.95f     /* super pilleum, ut foris */
 
 structura AmbulatorHypogeum {
                Piscina* piscina;
@@ -56,6 +61,9 @@ AmbulatorHypogeumMores  mores;         /* vocantis */
          HarenaArtes  liber;
        ArtesPraemium  praemium;
                  b32  artes_mutatae;
+     SermoMercatoris* sermo;          /* vocantis; NIHIL: tacet */
+         HarenaLumen* lumen;          /* lux vera; NIHIL: nondum */
+                 b32  luminis_tentatum;  /* negata non iteratur */
 };
 
 AmbulatorHypogeum*
@@ -239,6 +247,64 @@ ambulator_hypogeum_automaton_ponere (
                   b32  automaton)
 {
     h->automaton = automaton;
+}
+
+vacuum
+ambulator_hypogeum_sermonem_ponere (
+    AmbulatorHypogeum* h,
+      SermoMercatoris* sermo)
+{
+    h->sermo = sermo;
+}
+
+/* quod mercator castrorum de lusore videt; locus ZEPHYRUM: solum sine
+ * eo est, aut cubiculum eius nondum patet */
+interior SermoStatus
+_sermonis_status (
+    constans AmbulatorHypogeum* h)
+{
+     constans HarenaDescensus* d = &h->descensus;
+        constans HarenaMerces* m = &d->merces;
+        constans PugnaAthleta* c = &h->pugna.athletae[ZEPHYRUM];
+          HypogeumCastraLocus  l;
+                  SermoStatus  q;
+                          f32  d_x;
+                          f32  d_z;
+                          i32  k;
+
+    memset(&q, ZEPHYRUM, magnitudo(q));
+    si (   harena_descensus_extra_hypogeum(d)
+        || m->cubiculum   == HYPOGEUM_ABEST
+        || m->profunditas != d->hypogeum.solum.profunditas
+        || !harena_hypogeum_patet(&d->hypogeum, m->cubiculum))
+    {
+        redde q;
+    }
+    harena_hypogeum_medium(&d->hypogeum, m->cubiculum, &q.caput.x,
+        &q.caput.z);
+    l            = hypogeum_castra_locus(HYPOGEUM_CASTRA_MERCATOR);
+    q.caput.x    += l.x;
+    q.caput.z    += l.z;
+    q.caput.y    = MERCATORIS_CAPUT;
+    d_x          = c->x - q.caput.x;
+    d_z          = c->z - q.caput.z;
+    q.distantia  = (f32)sqrt((f64)(d_x * d_x + d_z * d_z));
+    /* solum quodque mercatorem suum habet */
+    q.locus       = m->semen * (i64)C + (i64)m->profunditas;
+    q.locus       = q.locus == ZEPHYRUM ? I : q.locus;
+    q.in_hypogeo  = VERUM;
+    q.nummi       = m->peculium.nummi;
+    per (k = ZEPHYRUM; k < PECULIUM_MERCES; k++)
+    {
+        q.venditae += m->taberna.vendita[k] ? I : ZEPHYRUM;
+    }
+    si (m->ad_mercem != HARENA_MERCES_NULLA)
+    {
+        q.ad_mercem  = VERUM;
+        q.merx       = m->taberna.merx[m->ad_mercem];
+        q.pretium    = h->mores.mercium->peculium.pretium[q.merx];
+    }
+    redde q;
 }
 
 interior PugnaVoluntas
@@ -466,6 +532,12 @@ ambulator_hypogeum_agere (
         intus = _gradi(h, ratio);
     }
     h->possessiones->peculium = h->descensus.merces.peculium;
+    si (h->sermo)
+    {
+        SermoStatus status = _sermonis_status(h);
+
+        sermo_mercatoris_gradui(h->sermo, &status, (i32)ms);
+    }
     redde intus;
 }
 
@@ -570,6 +642,41 @@ _scribere (
 }
 
 b32
+ambulator_hypogeum_lumen_ponere (
+    AmbulatorHypogeum* h,
+              Pictrix* pictrix,
+             Opifices* opifices,
+                  b32  accensum,
+                  f32  claritas)
+{
+    si (accensum && !h->luminis_tentatum)
+    {
+        h->luminis_tentatum = VERUM;
+        h->lumen = harena_lumen_creare(h->piscina, pictrix, opifices);
+        harena_descensus_picturam_illuminare(&h->apparatus.descensus,
+            h->lumen);
+        si (h->lumen)
+        {
+            /* si negat, umbrae tantum desunt */
+            (vacuum)statua_pictrix_focos_praeparare(h->sp);
+        }
+    }
+    si (!h->lumen)
+    {
+        redde FALSUM;
+    }
+    harena_lumen_mores_ponere(h->lumen, accensum, claritas);
+    redde accensum;
+}
+
+constans HarenaLuminisNumeri*
+ambulator_hypogeum_luminis_numeri (
+    constans AmbulatorHypogeum* h)
+{
+    redde h->lumen ? harena_lumen_numeri(h->lumen) : NIHIL;
+}
+
+b32
 ambulator_hypogeum_pingere (
     AmbulatorHypogeum* h,
               Pictrix* pictrix,
@@ -589,6 +696,13 @@ ambulator_hypogeum_pingere (
     bene = harena_pictura_pingere(h->apparatus.pictura, index, h->sp,
         &h->pugna, &h->prior, h->mores.pugna, &visus, h->persona, pars,
         latitudo, altitudo);
+    si (   h->sermo && !h->pausa && !h->arbor.patet
+        && harena_picturae_oculus(h->apparatus.pictura))
+    {
+        sermo_mercatoris_pingere(h->sermo, harena_picturae_oculus(
+            h->apparatus.pictura), ZEPHYRUM, ZEPHYRUM, latitudo,
+            altitudo, NIHIL);
+    }
     nota                 = piscina_notare(h->piscina);
     h->scriptor.tabula   = h->scriptura;
     h->scriptor.piscina  = h->piscina;

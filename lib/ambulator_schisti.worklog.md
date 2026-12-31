@@ -79,3 +79,27 @@ in five waterfalls. Two changes, with a river given only:
 - a core 0.9 wide beside the water is never hollow (_medulla).
 The first alone left about 150 open spots, both together none. The
 suite counts them (_margines_patentes) and allows none.
+
+## 2026-12-31 - memory of finished forms
+
+Measured on the new island: +150 to 170 MB peak on the PC, +260 to 300 on
+the Mac. Only half of it was forms. Every finished form kept a 1 MB
+starter block (PISCINA_OPERIS as job arena) and 1 MB spare in the next
+one; the other half was the arena bug noted in lib/piscina.worklog.md.
+The job arena now starts at 32 KB (PISCINA_EXITUS): building has its own
+scratch arena, the result arrives as one allocation.
+
+Slow frames past the fins, flight recorder, route A, three runs each: the
+scene pass costs about 3 ms with and without forms, "schisti" 10 ms and
+"schisti longe" 26 ms of main thread per minute. The extra slow frames
+fell where OTHER programs used 33 to 59 % of the processor. The Mac shows
+no difference. Look at "onus alienum" before blaming a change.
+
+Our places in tools/ambulator.c, for the split of that file: include and
+the fields schisti_tabulae, schisti, schisti_radius; _schisti_parare and
+_schisti_curare; the forms in the list of foreign works (aliena); the call
+of _schisti_parare and ambulator_schisti_omnia when the world starts; the
+two recorder spans "schisti" (after the crows) and "schisti longe" (after
+the distant ground); the summary line; ambulator_schisti_procul_locare
+where the scene is filled; ambulator_schisti_finire twice at the end.
+Waterfalls add no place of their own: they are forms like the others.

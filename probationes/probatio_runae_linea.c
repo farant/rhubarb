@@ -13,8 +13,8 @@
 
 interior i32
 _utf8 (
-    i32 runa,
-    i8* p)
+    i32  runa,
+     i8* p)
 {
     si (runa < 0x80u)
     {
@@ -45,20 +45,20 @@ interior vacuum
 _sectio_unicode (
     CredoContextus* c)
 {
-    chorda plagula = filum_legere_totum(VIA, c->piscina);
-       i32 locus   = ZEPHYRUM;
-       i32 lineae  = ZEPHYRUM;
-       i32 fractae = ZEPHYRUM;
-       i32 linea   = ZEPHYRUM;
+    chorda plagula  = filum_legere_totum(VIA, c->piscina);
+       i32 locus    = ZEPHYRUM;
+       i32 lineae   = ZEPHYRUM;
+       i32 fractae  = ZEPHYRUM;
+       i32 linea    = ZEPHYRUM;
 
     dum (locus < plagula.mensura)
     {
          i8 textus[CCLVI];
          i8 speratae[CCLVI];
          i8 rupturae[CCLVI];
-        i32 n     = ZEPHYRUM;
-        b32 licet = FALSUM;
-        b32 nota  = FALSUM;
+        i32 n      = ZEPHYRUM;
+        b32 licet  = FALSUM;
+        b32 nota   = FALSUM;
         i32 k;
 
         linea++;
@@ -73,11 +73,11 @@ _sectio_unicode (
             si (!nota && o == 0xC3u)
             {
                 /* U+00F7 divisio, U+00D7 multiplicatio */
-                licet  = plagula.datum[locus + I] == 0xB7;
+                licet = plagula.datum[locus + I] == 0xB7;
                 locus += II;
                 perge;
             }
-            si (!nota && n < CCL && ((o >= '0' && o <= '9')
+            si (   !nota && n < CCL && ((o >= '0' && o <= '9')
                 || (o >= 'A' && o <= 'F')))
             {
                 i32 runa   = ZEPHYRUM;
@@ -94,7 +94,7 @@ _sectio_unicode (
                 octeti = _utf8(runa, textus + n);
                 memset(speratae + n, ZEPHYRUM, octeti);
                 speratae[n]  = (i8)(licet && n > ZEPHYRUM);
-                n           += octeti;
+                n            += octeti;
                 perge;
             }
             locus++;

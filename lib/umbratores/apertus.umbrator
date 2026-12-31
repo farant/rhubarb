@@ -1,0 +1,10 @@
+/* apertus.umbrator - via lucis (via_lucis.umbrator) sub caelo, sine
+ * lucernis et sine luce reddita: codex qui numquam currit registra
+ * tamen poscit. Cum lux lucernas habet, lucidus.umbrator pingit */
+
+includere "via_lucis.umbrator"
+
+pixelum f4 pixela (Vertex v)
+{
+    redde via_lucis(v, 1.0, 0.0);
+}

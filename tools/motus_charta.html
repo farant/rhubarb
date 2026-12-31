@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Motion inspector</title>
+<meta name="claude:search" content="A motion inspector for game characters. Pick a movement, play it slowly or drag through it, and see the figure from all sides with its joints, foot contacts and centre of weight. Problems found by the automatic checks are marked on the timeline.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111);--ink:light-dark(#111,#f2f2f2);--soft:light-dark(#5c5c5c,#a8a8a8);--line:light-dark(#cfd3d2,#3a3d3c);--field:light-dark(#b8f5d0,#1d3b2a);--stage:light-dark(#e9eceb,#1b1d1c);--bad:light-dark(#d2281e,#ff6a5e);--left:light-dark(#0b63c4,#6db3ff);--right:light-dark(#b45a00,#ffb055)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,"Segoe UI",sans-serif;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) 300px;overflow-x:clip}
+header{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:8px 16px;background:var(--field)}
+h1{font-size:20px;margin:0;line-height:1.1}
+button,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;min-height:40px;padding:0 12px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid var(--left);outline-offset:1px}
+#stage{position:relative;background:var(--stage);overflow:hidden;touch-action:none;min-height:300px}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%}
+aside{border-left:1px solid var(--line);overflow:auto;padding:12px 16px}
+aside h2{font-size:15px;margin:0 0 6px}aside h2+*{margin-bottom:16px}
+#finds{list-style:none;padding:0}
+#finds button{display:block;width:100%;text-align:left;font-size:14px;line-height:1.3;padding:7px 10px;margin-bottom:6px;min-height:0;border-left:4px solid var(--bad)}
+.row{display:grid;grid-template-columns:104px 1fr 1fr;gap:8px;align-items:center;font-size:13px;margin-bottom:3px}
+.bar{position:relative;height:23px;background:var(--stage);border-radius:3px;font-variant-numeric:tabular-nums;text-align:center;line-height:18px;font-size:13px}
+.bar i{position:absolute;bottom:0;height:5px;width:7px;margin-left:-3px;background:var(--ink)}
+.bar.out{background:var(--bad);color:#fff}.bar.none{opacity:.35}
+footer{grid-column:1/-1;padding:8px 16px 12px;border-top:1px solid var(--line)}
+.sl{display:grid;grid-template-columns:104px 1fr 40px;gap:8px;align-items:center;font-size:13px;min-height:34px}.sl[hidden]{display:none}.sl input{width:100%;height:30px;accent-color:var(--ink)}.sl output{text-align:right;font-variant-numeric:tabular-nums}.sl.out{color:var(--bad);font-weight:600}.sl.out input{accent-color:var(--bad)}
+.same{display:flex;gap:8px;align-items:center;min-height:40px}.same input{width:20px;height:20px}#rig textarea{width:100%;font:13px monospace}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+#time{font-variant-numeric:tabular-nums;min-width:112px}
+#line{position:relative;touch-action:none;cursor:ew-resize;user-select:none}
+.lane{position:relative;height:16px;margin-bottom:3px;background:var(--stage);border-radius:3px;overflow:hidden}
+.lane b{position:absolute;top:0;bottom:0;border-radius:2px}
+.lane span{position:absolute;left:6px;top:0;font-size:13px;line-height:16px;pointer-events:none;mix-blend-mode:normal}
+#head{position:absolute;top:-3px;bottom:0;width:3px;margin-left:-1px;background:var(--ink);pointer-events:none}
+.soft{color:var(--soft);font-size:13px}
+@media(max-width:760px){html,body{height:auto}body{grid-template:auto minmax(56vh,56vh) auto auto/minmax(0,1fr)}aside{border:0;border-top:1px solid var(--line);order:3}footer{order:2}}
+</style>
+</head>
+<body>
+<header>
+<h1 id="name"></h1>
+<label>Movement <select id="move"></select></label>
+<button id="body">Body: solid</button>
+<button id="joints" aria-pressed="true">Joints</button>
+<button id="paths" aria-pressed="false">Paths</button>
+<button id="weight" aria-pressed="true">Weight</button>
+<button id="bend" aria-pressed="false">Bend joints</button>
+</header>
+<div id="stage"><canvas id="under"></canvas><canvas id="gl"></canvas><canvas id="over"></canvas></div>
+<aside>
+<section id="rig" hidden>
+<h2>Bend joints</h2>
+<p class="soft">Each slider adds degrees to the whole movement, so it can keep playing. Red: past what the joint allows.</p>
+<label class="same"><input type="checkbox" id="both" checked> Same on both sides</label>
+<div id="sliders"></div>
+<div class="ctl"><button id="reset">Reset</button><button id="copy">Copy as text</button></div>
+<p class="soft" id="copied" role="status"></p>
+<textarea id="text" readonly hidden rows="6" aria-label="Pose as text"></textarea>
+</section>
+<h2 id="count"></h2><ul id="finds"></ul>
+<h2>Joint angles now</h2>
+<div><div class="row soft"><span></span><span>left</span><span>right</span></div><div id="angles"></div></div>
+<p class="soft">The dark mark shows where the joint is between its two limits. Drag the large picture to turn it, scroll or pinch to zoom, press a small picture to look from there. Space plays, arrow keys step.</p>
+</aside>
+<footer>
+<div class="ctl">
+<button id="play">Play</button>
+<button id="prev" aria-label="One frame back">&#9664;</button>
+<button id="next" aria-label="One frame on">&#9654;</button>
+<label>Speed <select id="speed"><option value="1">full</option><option value=".5">1/2</option><option value=".25">1/4</option><option value=".1">1/10</option></select></label>
+<span id="time"></span><span id="ground" class="soft"></span>
+</div>
+<div id="line"><div class="lane" id="lf"></div><div class="lane" id="rf"></div><div class="lane" id="bd"></div><div id="head"></div></div>
+</footer>
+<script id="data" type="application/json">/*DATA*/</script>
+<script>{
+const D=JSON.parse(document.getElementById('data').textContent),$=i=>document.getElementById(i);
+const raw=s=>{const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a.buffer};
+const N=D.nodes,H=D.height;
+let mv=0,t=0,playing=false,mode=0,yaw=.6,pitch=.15,zoom=1,dirty=true,last=0;
+const show={joints:true,paths:false,weight:true};
+for(const m of D.moves){m.M=new Int16Array(raw(m.m));m.V=new Int16Array(raw(m.v));m.G=new Int16Array(raw(m.g));m.dur=m.dt*(m.f-1)||1e-3}
+/* current pose: N matrices of 12, blended between two frames */
+const P=new Float32Array(N*12);
+function pose(m,time){const x=Math.min(Math.max(time/m.dt,0),m.f-1),a=Math.floor(x),b=Math.min(a+1,m.f-1),u=x-a;
+ for(let i=0;i<N*12;i++){const s=i%12>8?m.ps:m.rs;P[i]=(m.M[a*N*12+i]*(1-u)+m.M[b*N*12+i]*u)*s/32767}}
+/* added bends: [name, bone, axis 0 sideways 1 forward 2 up, sign, range, measured limit]; two-sided bones have right = left + 1 */
+const RIG=[['waist bend',1,0,1,60,''],['waist lean',1,1,-1,45,''],['waist turn',1,2,1,60,''],['head turn',2,2,1,80,'head turn'],['head nod',2,0,1,60,'head nod'],['arm forward',3,0,-1,150,''],['arm outward',3,1,1,120,''],['arm twist',3,2,1,90,''],['elbow bend',5,0,-1,140,'elbow bend'],
+ ['hip forward',9,0,-1,100,'hip forward'],['hip outward',9,1,1,60,'hip outward'],['leg twist',9,2,1,60,''],['knee bend',11,0,1,140,'knee bend'],['foot pitch',13,0,1,60,'foot pitch']].filter(r=>D.axes[r[1]]).map(r=>({n:r[0],os:r[1],ax:r[2],sg:r[3],r:r[4],lim:D.limits.findIndex(l=>l.n==r[5]),two:r[1]>2,v:[0,0]}));
+const kids=D.up.map((_,i)=>{const s=new Set([i]);for(let k=0,g=1;g;){g=0;for(k=0;k<N;k++)if(!s.has(k)&&s.has(D.up[k]))s.add(k),g=1}return[...s]});
+const turn=(q,a,c,s)=>{const d=a[0]*q[0]+a[1]*q[1]+a[2]*q[2],k=1-c;return[q[0]*c+(a[1]*q[2]-a[2]*q[1])*s+a[0]*d*k,q[1]*c+(a[2]*q[0]-a[0]*q[2])*s+a[1]*d*k,q[2]*c+(a[0]*q[1]-a[1]*q[0])*s+a[2]*d*k]};
+function bendAll(){for(const r of RIG)for(let s=0;s<(r.two?2:1);s++){const x=D.axes[r.os+s];if(!r.v[s]||!x)continue;const n=x[0],o=n*12,
+ dir=(a,b,c)=>{const d=[0,1,2].map(i=>P[o+i]*a+P[o+3+i]*b+P[o+6+i]*c),l=Math.hypot(...d)||1;return d.map(e=>e/l)},f=dir(x[1],x[2],x[3]),u=dir(x[4],x[5],x[6]),
+ a=r.ax==1?f:r.ax==2?u:[u[1]*f[2]-u[2]*f[1],u[2]*f[0]-u[0]*f[2],u[0]*f[1]-u[1]*f[0]],g=r.v[s]*r.sg*(s&&r.ax?-1:1)*Math.PI/180,c=Math.cos(g),z=Math.sin(g),p=[P[o+9],P[o+10],P[o+11]];
+ for(const k of kids[n])for(let j=0;j<4;j++){const e=k*12+j*3,b=j==3?p:[0,0,0],q=turn([P[e]-b[0],P[e+1]-b[1],P[e+2]-b[2]],a,c,z);P[e]=q[0]+b[0];P[e+1]=q[1]+b[1];P[e+2]=q[2]+b[2]}}}
+const pt=n=>[P[n*12+9],P[n*12+10],P[n*12+11]];
+/* ---------- drawing ---------- */
+const cv=$("gl"),un=$("under"),cu=un.getContext("2d"),ov=$('over'),c2=ov.getContext('2d'),gl=cv.getContext('webgl',{antialias:true});
+let prog,U={},tex=[],W=1,Q=1,dpr=1;
+if(gl){
+const sh=(k,s)=>{const o=gl.createShader(k);gl.shaderSource(o,s);gl.compileShader(o);return o};
+prog=gl.createProgram();
+gl.attachShader(prog,sh(gl.VERTEX_SHADER,`attribute vec3 p,n;attribute vec2 u;uniform mat4 m,v;uniform float s;varying vec3 vn;varying vec2 vu;
+void main(){gl_Position=v*m*vec4(p*s,1.);vn=mat3(m)*n;vu=u;}`));
+gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,`precision mediump float;varying vec3 vn;varying vec2 vu;uniform sampler2D t;uniform vec4 c;uniform float cut,lit;
+void main(){vec4 q=texture2D(t,vu)*vec4(c.rgb,1.);if(q.a<cut)discard;vec3 n=normalize(vn+vec3(0.,1e-5,0.));float d=max(dot(n,normalize(vec3(.45,.8,.55))),0.);
+gl_FragColor=vec4(q.rgb*mix(1.,.42+.28*(n.y*.5+.5)+.55*d,lit),c.a);}`));
+gl.linkProgram(prog);gl.useProgram(prog);
+for(const k of['m','v','s','t','c','cut','lit'])U[k]=gl.getUniformLocation(prog,k);
+for(const k of['p','n','u'])U['a'+k]=gl.getAttribLocation(prog,k),gl.enableVertexAttribArray(U['a'+k]);
+const mk=d=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,d,gl.STATIC_DRAW);return b};
+for(const e of D.meshes){e.bp=mk(raw(e.p));e.bn=mk(raw(e.q));e.bu=mk(raw(e.u))}
+const white=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,white);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([255,255,255,255]));
+D.tex.forEach((s,i)=>{tex[i]=white;const im=new Image();im.onload=()=>{const o=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,o);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);for(const w of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,w,gl.CLAMP_TO_EDGE);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);tex[i]=o;dirty=true};im.src='data:image/png;base64,'+s});
+tex.white=white}
+/* a view: rectangle in css pixels, yaw, pitch, zoom; orthographic */
+function views(){const w=W,h=Q,narrow=w<620,L=[],s=[['Front',0,0],['Its left side',Math.PI/2,0],['Back',Math.PI,0],['From above',0,Math.PI/2-.001]];
+ const mw=narrow?w:w*.62,mh=narrow?h*.7:h;L.push({x:0,y:0,w:mw,h:mh,yaw,pitch,zoom,main:1});
+ s.forEach((a,i)=>L.push(narrow?{x:i*w/4,y:mh,w:w/4,h:h-mh,n:a[0],yaw:a[1],pitch:a[2],zoom:1}:{x:mw+(i%2)*(w-mw)/2,y:(i>>1)*h/2,w:(w-mw)/2,h:h/2,n:a[0],yaw:a[1],pitch:a[2],zoom:1}));return L}
+function cam(v){const cy=Math.cos(v.yaw),sy=Math.sin(v.yaw),cp=Math.cos(v.pitch),sp=Math.sin(v.pitch),k=Math.min(v.h/(H*1.45),v.w/(H*1.25))*v.zoom;
+ return{r:[cy,0,-sy],u:[-sy*sp,cp,-cy*sp],f:[sy*cp,sp,cy*cp],k,c:[0,H*.52,0],v}}
+const scr=(C,p)=>{const d=[p[0]-C.c[0],p[1]-C.c[1],p[2]-C.c[2]],q=a=>a[0]*d[0]+a[1]*d[1]+a[2]*d[2];return[C.v.x+C.v.w/2+q(C.r)*C.k,C.v.y+C.v.h/2-q(C.u)*C.k]};
+function mat(C){const X=2*C.k/C.v.w,Y=2*C.k/C.v.h,Z=-.2/H,q=(a,s)=>-s*(a[0]*C.c[0]+a[1]*C.c[1]+a[2]*C.c[2]);
+ return[C.r[0]*X,C.u[0]*Y,C.f[0]*Z,0,C.r[1]*X,C.u[1]*Y,C.f[1]*Z,0,C.r[2]*X,C.u[2]*Y,C.f[2]*Z,0,q(C.r,X),q(C.u,Y),q(C.f,Z),1]}
+const col=n=>getComputedStyle(document.documentElement).getPropertyValue(n)&&(()=>{const e=$('time'),o=e.style.color;e.style.color=`var(${n})`;const r=getComputedStyle(e).color;e.style.color=o;return r})();
+let K={};const colors=()=>{for(const k of['ink','soft','line','stage','bad','left','right'])K[k]=col('--'+k);dirty=true};
+function size(){dpr=Math.min(devicePixelRatio||1,2);const r=$('stage').getBoundingClientRect();W=r.width;Q=r.height;for(const c of[cv,ov,un])c.width=W*dpr,c.height=Q*dpr;dirty=true}
+function meshes(C){gl.uniformMatrix4fv(U.v,false,mat(C));for(const e of D.meshes){const a=D.mats[e.m],n=e.n*12;
+ gl.uniformMatrix4fv(U.m,false,[P[n],P[n+1],P[n+2],0,P[n+3],P[n+4],P[n+5],0,P[n+6],P[n+7],P[n+8],0,P[n+9],P[n+10],P[n+11],1]);
+ gl.uniform1f(U.s,e.s);gl.uniform4f(U.c,a.c[0],a.c[1],a.c[2],mode==1?.35:1);gl.uniform1f(U.cut,a.a);gl.uniform1f(U.lit,a.e?0:1);
+ gl.bindTexture(gl.TEXTURE_2D,a.t<0?tex.white:tex[a.t]);a.d?gl.disable(gl.CULL_FACE):gl.enable(gl.CULL_FACE);
+ gl.bindBuffer(gl.ARRAY_BUFFER,e.bp);gl.vertexAttribPointer(U.ap,3,gl.SHORT,true,8,0);gl.bindBuffer(gl.ARRAY_BUFFER,e.bn);gl.vertexAttribPointer(U.an,3,gl.BYTE,true,4,0);
+ gl.bindBuffer(gl.ARRAY_BUFFER,e.bu);gl.vertexAttribPointer(U.au,2,gl.FLOAT,false,8,0);gl.drawArrays(gl.TRIANGLES,0,e.c)}}
+function draw(){const m=D.moves[mv];pose(m,t);bendAll();rigShow(m,fr0());const L=views(),fr=Math.min(Math.round(t/m.dt),m.f-1);
+ if(gl){gl.disable(gl.SCISSOR_TEST);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.enable(gl.SCISSOR_TEST);
+ if(mode<2)for(const v of L){const b=[v.x*dpr,(Q-v.y-v.h)*dpr,v.w*dpr,v.h*dpr].map(Math.round);gl.viewport(...b);gl.scissor(...b);const C=cam(v);
+  if(mode==1){gl.colorMask(false,false,false,false);meshes(C);gl.colorMask(true,true,true,true);gl.depthFunc(gl.LEQUAL);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);meshes(C);gl.disable(gl.BLEND);gl.depthFunc(gl.LESS)}else meshes(C)}}
+ c2.setTransform(dpr,0,0,dpr,0,0);c2.clearRect(0,0,W,Q);cu.setTransform(dpr,0,0,dpr,0,0);cu.clearRect(0,0,W,Q);
+ for(const v of L){const C=cam(v);c2.save();c2.beginPath();c2.rect(v.x,v.y,v.w,v.h);c2.clip();
+  const seg=(a,b,s,w)=>{const p=scr(C,a),q=scr(C,b);c2.strokeStyle=s;c2.lineWidth=w;c2.beginPath();c2.moveTo(...p);c2.lineTo(...q);c2.stroke()},dot=(p,r,s)=>{const q=scr(C,p);c2.fillStyle=s;c2.beginPath();c2.arc(q[0],q[1],r,0,7);c2.fill()};
+  c2.lineCap='round';
+  /* ground lines run with the ground, so a sliding foot shows */
+  cu.save();cu.beginPath();cu.rect(v.x,v.y,v.w,v.h);cu.clip();cu.strokeStyle=K.line;const low=(a,b)=>{const p=scr(C,a),q=scr(C,b);cu.beginPath();cu.moveTo(...p);cu.lineTo(...q);cu.stroke()};
+  if(m.ground){const g=H/4,ox=((m.gx*t)%g+g)%g,oz=((m.gz*t)%g+g)%g;for(let i=-4;i<4;i++){const a=i*g;low([a+ox,0,-H],[a+ox,0,H]);low([-H,0,a+oz],[H,0,a+oz])}}cu.restore();
+  if(show.paths)for(const[n,s]of D.ends){c2.strokeStyle=s?K.right:K.left;c2.lineWidth=1.5;c2.beginPath();for(let k=0;k<m.f;k++){const o=(k*N+n)*12+9,q=scr(C,[m.M[o],m.M[o+1],m.M[o+2]].map(x=>x*m.ps/32767));k?c2.lineTo(...q):c2.moveTo(...q)}c2.stroke()}
+  if(show.joints){const w=v.main?4:2;for(const[a,b,s]of D.bones)seg(pt(a),pt(b),s==1?K.left:s==2?K.right:K.ink,w);for(const[a,b]of D.bones){dot(pt(a),w,K.ink);dot(pt(b),w,K.ink)}
+   for(const[n,s,x,y,z]of D.toes){const o=n*12;seg(pt(n),[P[o+9]+P[o]*x+P[o+3]*y+P[o+6]*z,P[o+10]+P[o+1]*x+P[o+4]*y+P[o+7]*z,P[o+11]+P[o+2]*x+P[o+5]*y+P[o+8]*z],s?K.right:K.left,w)}}
+  const g=fr*9;for(let s=0;s<2;s++)if(m.ground&&(m.foot[s][fr]||'0')!='0')dot([m.G[g+3+s*3],m.G[g+4+s*3],m.G[g+5+s*3]].map(x=>x*m.ps/32767),v.main?7:4,s?K.right:K.left);
+  if(show.weight){const w=[m.G[g],m.G[g+1],m.G[g+2]].map(x=>x*m.ps/32767);if(m.ground)seg(w,[w[0],0,w[2]],K.soft,1.5);dot(w,v.main?6:3,K.bad);if(m.ground)dot([w[0],0,w[2]],v.main?4:2,K.bad)}
+  if(!v.main){c2.fillStyle=K.ink;c2.font='13px system-ui,sans-serif';c2.fillText(v.n,v.x+8,v.y+18)}
+  c2.restore();if(!v.main){c2.strokeStyle=K.line;c2.lineWidth=1;c2.strokeRect(v.x+.5,v.y+.5,v.w-1,v.h-1)}}
+ $('time').textContent=`${t.toFixed(2)} of ${m.dur.toFixed(2)} s`;$('head').style.left=100*t/m.dur+'%';
+ const A=$('angles').children;let i=0;D.limits.forEach((l,j)=>{for(let s=0;s<2;s++){const b=A[j].children[1+s],x=m.V[(fr*2+s)*D.limits.length+j],none=x==-32768,d=x/10;
+  b.className='bar'+(none?' none':d<l.lo||d>l.hi?' out':'');b.firstChild.style.left=none?'-9px':Math.min(Math.max(100*(d-l.lo)/(l.hi-l.lo),1),99)+'%';b.lastChild.textContent=none?'':Math.round(d)}});
+}
+/* ---------- controls ---------- */
+const put=(e,tag,txt)=>{const o=document.createElement(tag);o.textContent=txt;e.append(o);return o};
+const fr0=()=>{const m=D.moves[mv];return Math.min(Math.round(t/m.dt),m.f-1)};
+/* where a bent joint ends up: measured angle of the frame plus the added one */
+const now=(r,s,m,f)=>{if(r.lim<0)return null;const x=m.V[(f*2+s)*D.limits.length+r.lim];return x==-32768?null:x/10+r.v[s]};
+function rigShow(m,f){if($('rig').hidden)return;for(const r of RIG)r.el.forEach((e,s)=>{const x=now(r,s,m,f),l=D.limits[r.lim];const both=$('both').checked&&r.two;e.hidden=both&&s>0;e.children[0].textContent=both?r.n:title(r,s);e.className='sl'+(r.v[s]&&x!=null&&(x<l.lo||x>l.hi)?' out':'');e.children[1].value=r.v[s];e.children[2].textContent=(r.v[s]>0?'+':'')+r.v[s]})}
+const title=(r,s)=>(r.two?['left ','right '][s]:'')+r.n;
+for(const r of RIG){r.el=[];for(let s=0;s<(r.two?2:1);s++){const e=put($('sliders'),'label','');e.className='sl';put(e,'span',title(r,s));const i=put(e,'input','');i.type='range';i.min=-r.r;i.max=r.r;i.step=1;i.value=0;i.id='s'+r.os+r.ax+s;put(e,'output','0');r.el.push(e);
+ i.oninput=()=>{r.v[s]=+i.value;if(r.two&&$('both').checked)r.v[1-s]=+i.value;dirty=true}}}
+$('bend').onclick=e=>{const h=$('rig').hidden=!$('rig').hidden;e.currentTarget.setAttribute('aria-pressed',!h);dirty=true;if(!h&&W<760)$('rig').scrollIntoView({block:'nearest'})};
+$('both').onchange=()=>{dirty=true};
+$('reset').onclick=()=>{for(const r of RIG)r.v=[0,0];dirty=true};
+$('copy').onclick=()=>{const m=D.moves[mv],f=fr0(),L=[`${D.name}, ${m.n} at ${t.toFixed(2)} s`];for(const r of RIG)for(let s=0;s<(r.two?2:1);s++)if(r.v[s]){const x=now(r,s,m,f);L.push(`${title(r,s)} ${r.v[s]>0?'+':''}${r.v[s]}${x==null?'':` (now ${Math.round(x)})`}`)}
+ const s=L.length>1?L.join('\n'):L[0]+'\nnothing bent';$('text').value=s;const say=o=>{$('copied').textContent=o?'Copied.':'Copy it from here:';$('text').hidden=o};try{navigator.clipboard.writeText(s).then(()=>say(1),()=>say(0))}catch(e){say(0)}};
+function choose(i,at){mv=i;const m=D.moves[i];t=Math.min(at||0,m.dur);$('move').value=i;$('ground').textContent=m.ground&&Math.hypot(m.gx,m.gz)>.05?`ground passes at ${Math.hypot(m.gx,m.gz).toFixed(2)} per second`:'';
+ [['lf',0,'left foot down','--left'],['rf',1,'right foot down','--right']].forEach(([id,s,n,c])=>{const e=$(id);e.textContent='';e.hidden=!m.ground;if(!m.ground)return;let a=-1;const f=m.foot[s];for(let k=0;k<=f.length;k++){if(f[k]=='1'&&a<0)a=k;if(f[k]!='1'&&a>=0){const b=put(e,'b','');b.style.cssText=`left:${100*a/(m.f-1)}%;width:${100*(k-a)/(m.f-1)}%;background:var(${c});opacity:.45`;a=-1}}put(e,'span',n)});
+ const e=$('bd');e.textContent='';$('finds').textContent='';m.bad.forEach(b=>{const o=put(e,'b','');o.style.cssText=`left:${100*b.a/m.dur}%;width:max(4px,${100*(b.b-b.a)/m.dur}%);background:var(--bad)`;const l=put($('finds'),'li',''),q=put(l,'button',b.t);q.onclick=()=>{playing=false;t=b.w;lab();dirty=true}});put(e,'span',m.bad.length?'problems':'no problems found');
+ $('count').textContent=m.bad.length?`${m.bad.length} problem${m.bad.length>1?'s':''} found`:'No problems found';dirty=true;save()}
+const save=()=>{try{history.replaceState(null,'',`#${encodeURIComponent(D.moves[mv].n)},${t.toFixed(2)}`)}catch(e){}};
+const lab=()=>{$('play').textContent=playing?'Pause':'Play';if(!playing)save()};
+const step=d=>{playing=false;const m=D.moves[mv];t=Math.min(Math.max((Math.round(t/m.dt)+d)*m.dt,0),m.dur);lab();dirty=true};
+$('name').textContent=D.name;D.moves.forEach((m,i)=>{const o=put($('move'),'option',m.n+(m.bad.length?` (${m.bad.length})`:''));o.value=i});
+D.limits.forEach(l=>{const r=put($('angles'),'div','');r.className='row';put(r,'span',l.n);for(let s=0;s<2;s++){const b=put(r,'div','');put(b,'i','');put(b,'span','');if(s&&!l.side)b.style.visibility='hidden'}});
+$('move').onchange=e=>choose(+e.target.value);
+$('play').onclick=()=>{playing=!playing;const m=D.moves[mv];if(playing&&!m.loop&&t>=m.dur-1e-3)t=0;last=0;lab();dirty=true};$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+$('body').onclick=()=>{mode=(mode+1)%3;$('body').textContent='Body: '+['solid','see-through','hidden'][mode];dirty=true};
+for(const k in show)$(k).onclick=e=>{show[k]=!show[k];e.currentTarget.setAttribute('aria-pressed',show[k]);dirty=true};
+addEventListener('keydown',e=>{if(/SELECT|BUTTON/.test(e.target.tagName)&&e.key==' ')return;if(e.target.tagName=='SELECT')return;if(e.key==' '){e.preventDefault();$('play').click()}if(e.key=='ArrowLeft')step(-1);if(e.key=='ArrowRight')step(1)});
+const scrub=e=>{const r=$('line').getBoundingClientRect(),m=D.moves[mv];playing=false;t=m.dur*Math.min(Math.max((e.clientX-r.left)/r.width,0),1);lab();dirty=true};
+$('line').onpointerdown=e=>{$('line').setPointerCapture(e.pointerId);scrub(e)};$('line').onpointermove=e=>{if(e.buttons)scrub(e)};
+const st=$('stage'),pts=new Map();let moved=0,pinch=0;
+st.onpointerdown=e=>{st.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);moved=0;pinch=0};
+st.onpointermove=e=>{const o=pts.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];pts.set(e.pointerId,[e.clientX,e.clientY]);moved+=Math.abs(dx)+Math.abs(dy);
+ if(pts.size>1){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoom=Math.min(Math.max(zoom*d/pinch,.4),8);pinch=d}else{yaw-=dx*.01;pitch=Math.min(Math.max(pitch+dy*.01,-1.5),1.55)}dirty=true};
+st.onpointerup=st.onpointercancel=e=>{pts.delete(e.pointerId);if(moved<5&&e.type=='pointerup'){const r=st.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,v=views().slice(1).find(v=>x>=v.x&&x<v.x+v.w&&y>=v.y&&y<v.y+v.h);if(v){yaw=v.yaw;pitch=v.pitch;dirty=true}}};
+st.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.min(Math.max(zoom*Math.exp(-e.deltaY*.001),.4),8);dirty=true},{passive:false});
+new ResizeObserver(size).observe(st);matchMedia('(prefers-color-scheme:dark)').addEventListener('change',colors);new MutationObserver(colors).observe(document.documentElement,{attributes:true});
+const[hn,ht]=decodeURIComponent(location.hash.slice(1)).split(','),first=D.moves.findIndex(m=>m.n==hn);
+colors();size();choose(first<0?0:first,+ht||0);
+function tick(now){if(playing){const m=D.moves[mv];if(last)t+=(now-last)/1000*+$('speed').value;last=now;if(t>=m.dur){if(m.loop)t%=m.dur;else{t=m.dur;playing=false;lab()}}dirty=true}
+ if(dirty){dirty=false;draw()}requestAnimationFrame(tick)}
+requestAnimationFrame(tick)}
+</script>
+</body>
+</html>

@@ -116,9 +116,9 @@ _sonare (
 vacuum
 lapis_scaenae_notam_morari (
     LapisScaena* s,
-       i32  gradus,
-       f32  lucrum,
-       f32  mora)
+            i32  gradus,
+            f32  lucrum,
+            f32  mora)
 {
     i32 k;
 
@@ -143,12 +143,12 @@ lapis_scaenae_notam_morari (
 interior vacuum
 _emittere (
     LapisScaena* s,
-       s32  genus,
-       f32  x,
-       f32  y,
-       i32  numerus,
-       f32  mensura,
-       f32  celeritas)
+            s32  genus,
+            f32  x,
+            f32  y,
+            i32  numerus,
+            f32  mensura,
+            f32  celeritas)
 {
      ParticulaeRecepta r = particulae_recepta_ordinaria();
     StereometriaVector p = lapis_statuae_punctum(x, y, 0.02f);
@@ -191,13 +191,13 @@ _humus (
 interior vacuum
 _tractum_celebrare (
     LapisScaena* s,
-       i32  tractus,
-       i32  numerus)
+            i32  tractus,
+            i32  numerus)
 {
     constans DuctusLittera* l         = s->ludus.littera;
                        f32  longitudo = scalprum_tractus_longitudo(l,
-        tractus);
-                       i32  k;
+                           tractus);
+                       i32 k;
 
     per (k = ZEPHYRUM; k < numerus; k++)
     {
@@ -213,7 +213,7 @@ _tractum_celebrare (
 interior vacuum
 _eventum_curare (
                    LapisScaena* s,
-    constans LapisEventus* e)
+         constans LapisEventus* e)
 {
     LapisLudus* l = &s->ludus;
            i32  k;
@@ -314,9 +314,9 @@ _eventum_curare (
 
 b32
 lapis_runam_scribere (
-          i32  runa,
-    character  littera[IV],
-    character  vox[KANA_SONUS_MAXIMUS])
+          i32 runa,
+    character littera[IV],
+    character vox[KANA_SONUS_MAXIMUS])
 {
     KanaUnitas u;
         chorda c;
@@ -381,8 +381,8 @@ _halonem_creare (
         {
             f32 dx = ((f32)x + 0.5f) / (f32)HALONIS_LATUS * 2.0f - 1.0f;
             f32 dy = ((f32)y + 0.5f) / (f32)HALONIS_LATUS * 2.0f - 1.0f;
-            f32 d  = 1.0f - (dx * dx + dy * dy);
-            i32 v  = d > 0.0f ? (i32)(d * d * d * 255.0f) : ZEPHYRUM;
+            f32 d = 1.0f - (dx * dx + dy * dy);
+            i32 v = d > 0.0f ? (i32)(d * d * d * 255.0f) : ZEPHYRUM;
 
             pixela[y * HALONIS_LATUS + x] = v * 0x01010101u;
         }
@@ -532,7 +532,7 @@ lapis_scaenae_particulas_locare (
     per (k = ZEPHYRUM; particulae_legere(s->particulae, k, &v);
         k++)
     {
-        si (v.genus >= ZEPHYRUM && v.genus
+        si (   v.genus >= ZEPHYRUM && v.genus
             < (s32)LAPIDIS_PARTICULARUM_GENERA)
         {
             natura_locare(index, &s->particulae_formae[v.genus],
@@ -626,13 +626,13 @@ interior vacuum
 _halonem_pingere (
               LapisScaena* s,
     constans StatuaOculus* oculus,
-       f32  x,
-       f32  y,
-       f32  radius,
-       f32  r,
-       f32  g,
-       f32  b,
-       f32  vis)
+                      f32  x,
+                      f32  y,
+                      f32  radius,
+                      f32  r,
+                      f32  g,
+                      f32  b,
+                      f32  vis)
 {
     f32 c[IV];
     f32 k = LAPIS_FACIEI_LATUS * LAPIS_SCALA / (f32)LAPIS_LATUS;
@@ -686,13 +686,13 @@ lapis_scaenam_illustrare (
 {
     constans LapisLudus* l     = &s->ludus;
                     f32  pulsus = 0.5f + 0.5f * (f32)sin(
-        (f64)s->mundi * 3.4);
-                    f32  c[IV];
-                    f32  vis   = 0.10f + s->fulgor * 0.30f;
-                    f32  x;
-                    f32  y;
-                    i32  k;
-           StatuaOculus  suus;
+                        (f64)s->mundi * 3.4);
+                    f32 c[IV];
+                    f32 vis   = 0.10f + s->fulgor * 0.30f;
+                    f32 x;
+                    f32 y;
+                    i32 k;
+           StatuaOculus suus;
 
     _lucem_renovare(s);
     suus = _oculus_suus(s, oculus);
@@ -735,9 +735,9 @@ lapis_scaenam_illustrare (
     si (l->gradus == LAPIS_DUCITUR && !l->scalprum.incidit)
     {
         /* initium pulsat; mica exigua quo eundum sit monstrat */
-        f32 via  = (f32)fmod((f64)s->mundi * 15.0, 24.0);
-        f32 a    = l->admonitio;
-        f32 mica = via < 17.0f ? (1.0f - via / 17.0f) : 0.0f;
+        f32 via   = (f32)fmod((f64)s->mundi * 15.0, 24.0);
+        f32 a     = l->admonitio;
+        f32 mica  = via < 17.0f ? (1.0f - via / 17.0f) : 0.0f;
 
         scalprum_viae_punctum(l->littera, l->scalprum.tractus, 0.0f, &x,
             &y);

@@ -89,9 +89,9 @@ nomen structura {
 /* littera UTF-8 (III octeti) et vox eius. FALSUM: kana non est */
 b32
 lapis_runam_scribere (
-          i32  runa,
-    character  littera[IV],
-    character  vox[KANA_SONUS_MAXIMUS]);
+          i32 runa,
+    character littera[IV],
+    character vox[KANA_SONUS_MAXIMUS]);
 
 b32
 lapis_scaenam_creare (

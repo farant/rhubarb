@@ -29,6 +29,51 @@ _sectio_tabula (
         &causa));
     (vacuum)constitutio_ligata_scribere(tabula, FALSUM);
     CREDO_VERUM(mores.tuber);
+
+    CREDO_GRADUS("conclavia: lumen, et claritas intra fines");
+    CREDO_VERUM(mores.lumen);
+    CREDO_VERUM(mores.claritas == 0.25f);
+    CREDO_VERUM(constitutio_ponere(tabula, CONSTITUTIO_MANUS, &a,
+        PICTURA_CLARITATIS_VALOR, constitutio_valor_fractus(0.75f),
+        &causa));
+    (vacuum)constitutio_ligata_scribere(tabula, FALSUM);
+    CREDO_VERUM(mores.claritas == 0.75f);
+    CREDO_FALSUM(constitutio_ponere(tabula, CONSTITUTIO_MANUS, &a,
+        PICTURA_CLARITATIS_VALOR, constitutio_valor_fractus(1.5f),
+        &causa));
+    CREDO_GRADUS("acumen: solum in schirmate densissimo");
+    CREDO_VERUM(mores.acumen == 0.85f);
+    CREDO_VERUM(pictura_acuminis_scala(&mores, 2880, 1864) == 0.85f);
+    CREDO_VERUM(pictura_acuminis_scala(&mores, 2560, 1440) == 1.0f);
+    CREDO_VERUM(pictura_acuminis_scala(&mores, 1920, 1080) == 1.0f);
+    CREDO_VERUM(pictura_acuminis_scala(&mores, ZEPHYRUM, ZEPHYRUM)
+        == 1.0f);
+    CREDO_VERUM(constitutio_ponere(tabula, CONSTITUTIO_MANUS, &a,
+        PICTURA_ACUMINIS_VALOR, constitutio_valor_fractus(1.0f),
+        &causa));
+    (vacuum)constitutio_ligata_scribere(tabula, FALSUM);
+    CREDO_VERUM(pictura_acuminis_scala(&mores, 2880, 1864) == 1.0f);
+
+    CREDO_GRADUS("clavis: tres gradus in orbem");
+    CREDO_VERUM(pictura_acumen_proximum(1.0f) == 0.85f);
+    CREDO_VERUM(pictura_acumen_proximum(0.85f) == 0.75f);
+    CREDO_VERUM(pictura_acumen_proximum(0.75f) == 1.0f);
+
+    CREDO_GRADUS("nox: ordinarie lux redit; simplex solum fulget");
+    CREDO_AEQUALIS_S32(mores.nox, III);
+    CREDO_VERUM(constitutio_ponere(tabula, CONSTITUTIO_MANUS, &a,
+        PICTURA_NOCTIS_VALOR, constitutio_valor_numerus(ZEPHYRUM),
+        &causa));
+    (vacuum)constitutio_ligata_scribere(tabula, FALSUM);
+    CREDO_AEQUALIS_S32(pictura_noctis_gradus(&mores, FALSUM), ZEPHYRUM);
+    CREDO_AEQUALIS_S32(pictura_noctis_gradus(&mores, VERUM), ZEPHYRUM);
+    CREDO_VERUM(constitutio_ponere(tabula, CONSTITUTIO_MANUS, &a,
+        PICTURA_NOCTIS_VALOR, constitutio_valor_numerus(III), &causa));
+    CREDO_FALSUM(constitutio_ponere(tabula, CONSTITUTIO_MANUS, &a,
+        PICTURA_NOCTIS_VALOR, constitutio_valor_numerus(IV), &causa));
+    (vacuum)constitutio_ligata_scribere(tabula, FALSUM);
+    CREDO_AEQUALIS_S32(pictura_noctis_gradus(&mores, FALSUM), III);
+    CREDO_AEQUALIS_S32(pictura_noctis_gradus(&mores, VERUM), I);
     constitutio_destruere(tabula);
 }
 

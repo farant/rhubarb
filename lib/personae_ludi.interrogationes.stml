@@ -9,4 +9,12 @@
       air_dash, attack_1 to attack_3, stomp_windup, stomp_drop, stomp_hit,
       hurt and down.</responsum>
   </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does a save that says vulpes, procyon or fungus open as the fox, raccoon or mushroom?
+    <responsum symbolum="personam_ludi_invenire" via="lib/personae_ludi.c">while our own figures
+      were tried beside the bought ones they had these names. Now our own
+      figures are the only fox, raccoon and mushroom, and the names of
+      that time still find them, in saves and in recordings.</responsum>
+  </interrogatio>
 </interrogationes>

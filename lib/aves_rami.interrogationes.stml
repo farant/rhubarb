@@ -1,0 +1,11 @@
+<interrogationes unitas="aves_rami">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I find branches in a tree model where a bird can sit?
+    <responsum symbolum="aves_ramos_metiri aves_ramos_colligere" via="probationes/probatio_aves.c">aves_ramos_metiri
+      finds up to ten upward facing faces at the outer edge of the crown of one
+      tree model. aves_ramos_colligere does it for all trees near a point
+      and gives world positions; it measures at most one new model per call,
+      so repeat while deest is set.</responsum>
+  </interrogatio>
+</interrogationes>

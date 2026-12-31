@@ -57,4 +57,11 @@ harena_hypogeum_locare (
     StatuaLocatae* index,
               f32  mundi);
 
+/* muri (omnes erecti) et partes sine doliis: quae lucem reddunt, luci
+ * (harena_lumen.h) */
+vacuum
+harena_hypogeum_fixa_locare (
+    HarenaHypogeumPictura* pictura,
+            StatuaLocatae* index);
+
 #endif /* HARENA_HYPOGEUM_PICTURA_H */

@@ -337,6 +337,21 @@
     <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
     <exitus via="bin/mundi_vestigia" provenientia="relatio"/>
   </actio>
+  <!-- servata_conferre (tools/servata_conferre.c): duo servata
+       ambulatoris conferre -->
+  <actio titulus="servata_conferre" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/servata_conferre_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/servata_conferre"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/servata_conferre/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/servata_conferre_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/servata_conferre" provenientia="relatio"/>
+  </actio>
   <!-- genitor (include/genitor.h): res genitas (betula) pingere et
        enumerare -->
   <actio titulus="genitor" genus="institutio">
@@ -351,6 +366,21 @@
     <ingressus genus="fasciculus" via="tools/genitor_struere.sh"/>
     <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
     <exitus via="bin/genitor" provenientia="relatio"/>
+  </actio>
+  <!-- commentarius (include/commentarius.h): plagulas quadrorum
+       tardorum legere -->
+  <actio titulus="commentarius" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/commentarius_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/commentarius"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/commentarius/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/commentarius_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/commentarius" provenientia="relatio"/>
   </actio>
   <!-- ambulator (issues/00634 res VII): mundus ($world) ut programma
        proprium, moderamine ductus, schirmo toto -->
@@ -454,6 +484,35 @@
     <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
     <exitus via="bin/iactator" provenientia="relatio"/>
   </actio>
+  <!-- scansor: scansio in rupe et domo parva, ansae ex formis
+       (machina Ginger Ale sine ambulatore) -->
+  <actio titulus="scansor" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/scansor_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/scansor"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/scansor/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/scansor_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/scansor" provenientia="relatio"/>
+  </actio>
+  <!-- scansio_iudicare: parietes sine via in formis genitis, sumptus -->
+  <actio titulus="scansio_iudicare" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/scansio_iudicare_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/scansio_iudicare"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/scansio_iudicare/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/scansio_iudicare_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/scansio_iudicare" provenientia="relatio"/>
+  </actio>
   <!-- mercator_loquens: mercator Iaponice loquitur, verba inventa
        glossam habent (loquela, dictum) -->
   <actio titulus="mercator_loquens" genus="institutio">
@@ -511,6 +570,20 @@
     <ingressus genus="fasciculus" via="tools/ignis_specimen_struere.sh"/>
     <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
     <exitus via="bin/ignis_specimen" provenientia="relatio"/>
+  </actio>
+  <!-- muri_specimen: murus lapideus ut pictura, sine machina graphica -->
+  <actio titulus="muri_specimen" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/muri_specimen_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/muri_specimen"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/muri_specimen/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/muri_specimen_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/muri_specimen" provenientia="relatio"/>
   </actio>
   <!-- hypogeum: solum subterraneum ut mappa literis picta -->
   <actio titulus="hypogeum" genus="institutio">
@@ -1038,6 +1111,15 @@
     <ingressus genus="manifestum" via="build/aedilis/dithering_tabulae_generare/manifestum.stml"/>
     <exitus via="lib/dithering_exemplaria_tabulae.c" provenientia="regeneratio"/>
   </actio>
+  <!-- pagina temporum bin/commentarius, ex HTML in litteras C -->
+  <actio titulus="commentarius_pagina" genus="generator">
+    <mandatum>
+      <verbum! (>./tools/commentarius_pagina_generare.sh
+    </mandatum>
+    <ingressus genus="fasciculus" via="tools/commentarius_pagina_generare.sh"/>
+    <ingressus genus="fasciculus" via="tools/commentarius_pagina.html"/>
+    <exitus via="lib/commentarius_pagina.c" provenientia="regeneratio"/>
+  </actio>
   <!-- tabula diffisarum (fiducia-linux-plan T2): instantanea OneCRL
        fixa + index manu; generator per aedilis structus (json.h,
        stml.h), ergo directorium eius vestigium declaratum -->
@@ -1232,6 +1314,29 @@
     <ingressus genus="instrumentum" via="bin/ferramenta"/>
     <ingressus genus="fasciculus" via="musica/toni_psalmorum.stml"/>
     <exitus via="lib/toni_psalmorum_infixum.c" provenientia="regeneratio"/>
+  </actio>
+  <!-- campanae infixae (campana_liber): musica/campanae.stml ->
+       lib/campanae_infixum.c, campana oppidi sine plagula sonat -->
+  <actio titulus="campanae_infixum" genus="generator">
+    <mandatum>
+      <verbum! (>./tools/campanae_infigere.sh
+    </mandatum>
+    <ingressus genus="fasciculus" via="tools/campanae_infigere.sh"/>
+    <ingressus genus="instrumentum" via="bin/ferramenta"/>
+    <ingressus genus="fasciculus" via="musica/campanae.stml"/>
+    <exitus via="lib/campanae_infixum.c" provenientia="regeneratio"/>
+  </actio>
+  <!-- voces avium infixae (sonus_phrasis_liber, mos
+       toni_psalmorum_infixum): musica/voces_avium.stml ->
+       lib/voces_avium_infixum.c, aves sine plagula sonant -->
+  <actio titulus="voces_avium_infixum" genus="generator">
+    <mandatum>
+      <verbum! (>./tools/voces_avium_infigere.sh
+    </mandatum>
+    <ingressus genus="fasciculus" via="tools/voces_avium_infigere.sh"/>
+    <ingressus genus="instrumentum" via="bin/ferramenta"/>
+    <ingressus genus="fasciculus" via="musica/voces_avium.stml"/>
+    <exitus via="lib/voces_avium_infixum.c" provenientia="regeneratio"/>
   </actio>
   <!-- psalterium infixum (psalterium planum T4, mos
        toni_psalmorum_infixum): musica/psalmi/1..150.txt + LICENTIA ->
@@ -1913,6 +2018,8 @@
     <exitus via="lib/pictrix_probatio_umbratores.c" provenientia="regeneratio"/>
     <exitus via="include/lamina_umbratores.h" provenientia="regeneratio"/>
     <exitus via="lib/lamina_umbratores.c" provenientia="regeneratio"/>
+    <exitus via="include/lux_resultans_umbratores.h" provenientia="regeneratio"/>
+    <exitus via="lib/lux_resultans_umbratores.c" provenientia="regeneratio"/>
   </actio>
   <actio titulus="registrum_xml" genus="generator">
     <mandatum>

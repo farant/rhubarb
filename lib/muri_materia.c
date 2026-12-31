@@ -183,15 +183,30 @@ interior b32
 _stratam_generare (
           Piscina* piscina,
     constans Fons* f,
+    constans MuriMateriaQuadrata* forma,
     TexturaGenita* exitus)
 {
     hic_manens constans f64  CALX[III] = { 0.553, 0.529, 0.502 };
                 Superficies* s = superficies_creare(piscina, LATUS);
                         s32  r;
+                        /* dimidia iunctura, et tonus infimus */
+                        f64 iunctura_x  = IUNCTURA;
+                        f64 iunctura_y  = IUNCTURA;
+                        f64 rotunditas  = ROTUNDITAS;
+                        f64 varietas    = 0.16;
 
     si (!s)
     {
         redde FALSUM;
+    }
+    si (forma)
+    {
+        iunctura_x = forma->iunctura * 0.5 * (f64)LATUS
+            / (f64)forma->lapides / forma->cellula;
+        iunctura_y = forma->iunctura * 0.5 * (f64)ORDO_ALTUS
+            / forma->ordo_altitudo;
+        rotunditas  = 3.0;
+        varietas    = 0.3 * forma->inaequalitas;
     }
     per (r = ZEPHYRUM; r < MURI_MATERIA_ORDINES; r++)
     {
@@ -202,9 +217,18 @@ _stratam_generare (
         s32 y;
         s32 i;
 
+        si (forma)
+        {
+            numerus = forma->lapides;
+            initium = (r & I) ? LATUS / forma->lapides / II : ZEPHYRUM;
+            per (i = ZEPHYRUM; i <= numerus; i++)
+            {
+                fines[i] = i * LATUS / numerus;
+            }
+        }
         /* latitudines 60 .. 112 pixelorum; ultimus reliquum capit */
         fines[ZEPHYRUM] = ZEPHYRUM;
-        dum (numerus < LAPIDES_MAXIMI)
+        dum (!forma && numerus < LAPIDES_MAXIMI)
         {
             s32 lata = LX + (s32)(_sors(r, numerus, f->semen + III)
                 * 53.0);
@@ -227,7 +251,7 @@ _stratam_generare (
                 s32 in_ordine = (x - initium + LATUS) % LATUS;
                 f64 medium_x;
                 f64 dimidia_x;
-                f64 dimidia_y = (f64)ORDO_ALTUS / 2.0 - IUNCTURA;
+                f64 dimidia_y = (f64)ORDO_ALTUS / 2.0 - iunctura_y;
                 f64 q_x;
                 f64 q_y;
                 f64 extra;
@@ -248,17 +272,17 @@ _stratam_generare (
                 }
                 medium_x   = (f64)(fines[i] + fines[i + I]) / 2.0;
                 dimidia_x  = (f64)(fines[i + I] - fines[i]) / 2.0
-                    - IUNCTURA;
+                    - iunctura_x;
                 /* distantia signata a rectangulo rotundo */
                 q_x = fabs((f64)in_ordine + 0.5 - medium_x)
-                    - (dimidia_x - ROTUNDITAS);
+                    - (dimidia_x - rotunditas);
                 q_y = fabs((f64)(y - r * ORDO_ALTUS) + 0.5
-                    - (f64)ORDO_ALTUS / 2.0) - (dimidia_y - ROTUNDITAS);
+                    - (f64)ORDO_ALTUS / 2.0) - (dimidia_y - rotunditas);
                 extra = sqrt((q_x > 0.0 ? q_x * q_x : 0.0)
                     + (q_y > 0.0 ? q_y * q_y : 0.0));
                 distantia = extra + (q_x > q_y
                     ? (q_x < 0.0 ? q_x : 0.0)
-                    : (q_y < 0.0 ? q_y : 0.0)) - ROTUNDITAS;
+                    : (q_y < 0.0 ? q_y : 0.0)) - rotunditas;
                 tegit = 0.5 - distantia;
                 si (tegit <= 0.0)
                 {
@@ -268,7 +292,8 @@ _stratam_generare (
                 {
                     tegit = 1.0;
                 }
-                tonus = 0.84 + 0.16 * _sors(r, i, f->semen + IV);
+                tonus = 1.0 - varietas + varietas * _sors(r, i, f->semen
+                    + IV);
                 _lapidem_legere(f, x, y,
                     (s32)(_sors(r, i, f->semen + V) * 4096.0),
                     (s32)(_sors(r, i, f->semen + VI) * 4096.0), color);
@@ -421,13 +446,14 @@ _lapidem_generare (
     redde superficies_finire(s, FIXUS_UNUM * VII / M, piscina, exitus);
 }
 
-b32
-muri_materia_generare (
-            Piscina* piscina,
-     constans Imago* petra,
-                f32  tegula,
-                i32  semen,
-        MuriMateria* exitus)
+interior b32
+_generare (
+                         Piscina* piscina,
+                  constans Imago* petra,
+                             f32  tegula,
+                             i32  semen,
+    constans MuriMateriaQuadrata* forma,
+                     MuriMateria* exitus)
 {
     Fons fons;
 
@@ -439,7 +465,7 @@ muri_materia_generare (
     }
     memset(exitus, ZEPHYRUM, magnitudo(*exitus));
     _fontem_parare(&fons, petra, tegula, semen);
-    si (   !_stratam_generare(piscina, &fons, &exitus->strata)
+    si (   !_stratam_generare(piscina, &fons, forma, &exitus->strata)
         || !_rudem_generare(piscina, &fons, &exitus->rudis)
         || !_lapidem_generare(piscina, &fons, &exitus->lapis))
     {
@@ -449,5 +475,38 @@ muri_materia_generare (
     exitus->medius[I]         = (f32)fons.medius[I];
     exitus->medius[II]        = (f32)fons.medius[II];
     exitus->petra             = petra != NIHIL;
+    exitus->lapides           = forma ? forma->lapides : ZEPHYRUM;
     redde VERUM;
+}
+
+b32
+muri_materia_generare (
+            Piscina* piscina,
+     constans Imago* petra,
+                f32  tegula,
+                i32  semen,
+        MuriMateria* exitus)
+{
+    redde _generare(piscina, petra, tegula, semen, NIHIL, exitus);
+}
+
+b32
+muri_materia_quadrata_generare (
+                         Piscina* piscina,
+                  constans Imago* petra,
+                             f32  tegula,
+                             i32  semen,
+    constans MuriMateriaQuadrata* forma,
+                     MuriMateria* exitus)
+{
+    si (   !forma || forma->lapides < II
+        || forma->lapides > LAPIDES_MAXIMI || !(forma->cellula > 0.0)
+        || !(forma->ordo_altitudo > 0.0) || forma->iunctura < 0.0
+        || forma->iunctura > 0.4 * forma->ordo_altitudo
+        || forma->iunctura > 0.4 * forma->cellula
+        || forma->inaequalitas < 0.0 || forma->inaequalitas > 1.0)
+    {
+        redde FALSUM;
+    }
+    redde _generare(piscina, petra, tegula, semen, forma, exitus);
 }

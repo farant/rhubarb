@@ -4,7 +4,7 @@
  *   ordo -mitte PLAGULA      custodem solvit, numerum exspectat,
  *                            effusionem sequitur, exitum reddit
  *   ordo -custos PLAGULA     custos ipse (numquam manu)
- *   ordo -quis | -sequi N | -tolle N ARBOR
+ *   ordo -quis | -sequi N | -tolle N ARBOR | -quies S
  *
  * Sedes: ambitus ORDO_SEDES. PLAGULA: optiones, "--", mandatum,
  * singula octeto ZEPHYRO finita.
@@ -27,6 +27,8 @@
 #define PAUSA_ORDINIS     300000
 #define PAUSAE_MAXIMAE    X       /* longe retro: rarius quaerit */
 #define PAUSA_CURSUS      100000
+#define PAUSA_QUIETIS     1000000
+#define PORTA_QUIETIS_MS     3000
 #define PORTA_MORA_MS        30000
 #define GRATIA_FINIENDI_S    V
 #define MORA_NUMERI_S        XL
@@ -44,6 +46,7 @@ nomen structura {
                     s64  terminus;
                     b32  gravis;
                     b32  levis;
+                    b32  mensura;
                     b32  dimitte;
                     b32  tace;
     constans character* constans* mandatum;
@@ -73,15 +76,24 @@ _sedes (
 }
 
 interior FilumSera*
-_portam_capere (
+_portam_intra (
     constans character* sedes,
+                   i32  mora_ms,
                Piscina* piscina)
 {
     character* via = (character*)piscina_allocare(piscina,
         strlen(sedes) + XX);
 
     sprintf(via, "%s/porta.sera", sedes);
-    redde filum_seram_capere(via, PORTA_MORA_MS, piscina);
+    redde filum_seram_capere(via, mora_ms, piscina);
+}
+
+interior FilumSera*
+_portam_capere (
+    constans character* sedes,
+               Piscina* piscina)
+{
+    redde _portam_intra(sedes, PORTA_MORA_MS, piscina);
 }
 
 interior b32
@@ -116,6 +128,9 @@ _optiones_legere (
         }
         si (strcmp(a, "-levis") == ZEPHYRUM)
         { o->levis   = VERUM; perge;
+        }
+        si (strcmp(a, "-mensura") == ZEPHYRUM)
+        { o->mensura = VERUM; perge;
         }
         si (strcmp(a, "-dimitte") == ZEPHYRUM)
         { o->dimitte = VERUM; perge;
@@ -198,6 +213,8 @@ nomen structura {
                 integer  vetus;
                     s64  cedit;       /* ex quo levi cedit; ZEPHYRUM */
                     i32  ante;        /* quot vivae ante eam stant */
+                    s64  ludus_visum; /* inspectio nostra ultima */
+                    s64  quies_ab;    /* mensurae cedere coepit */
 } Custos;
 
 /* tessera finita: exitus scribitur, serae solvuntur */
@@ -234,7 +251,7 @@ _tesseram_capere (
 
     pondus = ordo_pondus_derivare(c->o->mandatum, c->o->mandati_numerus,
         c->o->locus, c->o->directorium, piscina);
-    si (c->o->gravis)
+    si (c->o->gravis || c->o->mensura)
     {
         pondus.gravis = VERUM;
     }
@@ -245,6 +262,7 @@ _tesseram_capere (
     c->gravis = pondus.gravis;
     memset(&forma, ZEPHYRUM, magnitudo(forma));
     forma.gravis    = pondus.gravis;
+    forma.mensura   = c->o->mensura;
     forma.arbor     = pondus.arbor;
     forma.fixae     = pondus.fixae;
     forma.scopus    = _scopum_facere(c->o, piscina);
@@ -277,6 +295,211 @@ _tesseram_capere (
     redde ordo_plagulam_scribere(via, textus, piscina);
 }
 
+/* numerus ex ambitu (porta natalis sola his utitur) */
+interior s64
+_ex_ambitu (
+    constans character* titulus,
+                   s64  ordinarium)
+{
+    constans character* t = getenv(titulus);
+
+    redde (t != NIHIL && t[0] >= '0' && t[0] <= '9')
+        ? (s64)atol(t) : ordinarium;
+}
+
+interior constans character*
+_horam_scribere (
+          s64  secundae,
+    character* capsa)
+{
+    time_t t = (time_t)secundae;
+
+    (vacuum)strftime(capsa, XVI, "%H:%M:%S", localtime(&t));
+    redde capsa;
+}
+
+/* Tenetne ludus apertus cursum novum? causa tum impletur. Inspicitur
+ * semel per ORDO_LUDUS_PAUSA_S ab omnibus custodibus simul (sedes/ludus
+ * commune est), et iterum statim antequam cursus incipit. Inspectio
+ * quae defecit: nullus ludus. */
+interior b32
+_ludus_tenet (
+                   Custos* c,
+     constans OrdoTessera* v,
+                      i32  numerus,
+                      b32  incipit,
+                character* causa,
+                  Piscina* piscina)
+{
+     constans character* classis  = getenv("ORDO_LUDUS_CLASSIS");
+              OrdoLudus  prior;
+              OrdoLudus  ludus;
+                    s64  oblitus;
+                    s64  nunc     = _nunc();
+                    s64  ultimum;
+              character  hora[XVI];
+              character  programma[ORDO_PROGRAMMA_MAXIMUM];
+
+    /* ordinarie non quaeritur; ambitus plagulae praestat */
+    si (_ex_ambitu("ORDO_LUDUS",
+            ordo_ludus_observatur(c->sedes, piscina) ? I : ZEPHYRUM)
+        == ZEPHYRUM)
+    {
+        redde FALSUM;
+    }
+    oblitus = _ex_ambitu("ORDO_LUDUS_OBLITUS_S", ORDO_LUDUS_OBLITUS_S);
+    ordo_ludum_legere(c->sedes, &prior, piscina);
+    ludus    = prior;
+    ultimum  = prior.visum > c->ludus_visum ? prior.visum
+                                            : c->ludus_visum;
+    si (   nunc < ultimum
+        || nunc - ultimum >= _ex_ambitu("ORDO_LUDUS_PAUSA_S",
+               ORDO_LUDUS_PAUSA_S)
+        || (   incipit && nunc != c->ludus_visum
+            && !ordo_ludus_tenet(&prior, nunc, oblitus)))
+    {
+         constans character** opera;
+                        b32   apertus    = FALSUM;
+                        b32   in_fronte  = FALSUM;
+                        i32   n          = ZEPHYRUM;
+                        i32   k;
+         constans character*  altera   = getenv("ORDO_LUDUS_SEDES");
+                OrdoTessera*  w        = NIHIL;
+                        i32   alterae  = ZEPHYRUM;
+
+        /* fenestra probationis ex ordine ALTERO (aedifica.sh: ordo
+         * probationum) ludus non est */
+        si (altera != NIHIL)
+        {
+            character* numeri = (character*)piscina_allocare(piscina,
+                strlen(altera) + XX);
+            FilumSera* porta  = NIHIL;
+
+            sprintf(numeri, "%s/numerus", altera);
+            si (filum_existit(numeri))
+            {
+                porta = _portam_intra(altera, PORTA_QUIETIS_MS,
+                    piscina);
+            }
+            si (porta != NIHIL)
+            {
+                w = ordo_vivas_legere(altera, ZEPHYRUM, &alterae,
+                    piscina);
+                filum_seram_liberare(porta);
+            }
+        }
+        opera = (constans character**)piscina_allocare(piscina,
+            (memoriae_index)(numerus + alterae + I)
+                * magnitudo(*opera));
+        per (k = ZEPHYRUM; k < numerus; k++)
+        {
+            si (v[k].currit)
+            {
+                opera[n++] = ordo_via(c->sedes, "opus", v[k].numerus,
+                    NIHIL, piscina);
+            }
+        }
+        per (k = ZEPHYRUM; k < alterae; k++)
+        {
+            si (w[k].currit)
+            {
+                opera[n++] = ordo_via(altera, "opus", w[k].numerus,
+                    NIHIL, piscina);
+            }
+        }
+        opera[n]      = NIHIL;
+        programma[0]  = '\0';
+        si (!ordo_hospes_ludum_quaerere(
+                classis != NIHIL ? classis : ORDO_LUDORUM_CLASSIS,
+                opera, &apertus, &in_fronte, programma))
+        {
+            apertus = FALSUM;
+        }
+        c->ludus_visum = nunc;
+        ludus = ordo_ludum_promovere(&prior, apertus, in_fronte,
+            programma, nunc, oblitus);
+        si (ludus.apertus || prior.apertus)
+        {
+            (vacuum)ordo_ludum_scribere(c->sedes, &ludus, piscina);
+        }
+    }
+    si (!ordo_ludus_tenet(&ludus, nunc, oblitus))
+    {
+        redde FALSUM;
+    }
+    sprintf(causa, "ludus apertus ab %s: %.60s",
+        _horam_scribere(ludus.ab, hora), ludus.programma);
+    redde VERUM;
+}
+
+/* Cursus mensurae qui NUNC currit (exspectans neminem tenet). FALSUM si
+ * nullus est, aut si sedes abest vel legi nequit: sedes non creatur. */
+interior b32
+_mensuram_invenire (
+    constans character* sedes,
+           OrdoTessera* mensura,
+               Piscina* piscina)
+{
+      FilumSera* porta;
+    OrdoTessera* v;
+            i32  numerus;
+            i32  k;
+
+    porta = _portam_intra(sedes, PORTA_QUIETIS_MS, piscina);
+    si (porta == NIHIL)
+    {
+        redde FALSUM;
+    }
+    v = ordo_vivas_legere(sedes, ZEPHYRUM, &numerus, piscina);
+    filum_seram_liberare(porta);
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        si (v[k].mensura && v[k].currit)
+        {
+            *mensura = v[k];
+            redde VERUM;
+        }
+    }
+    redde FALSUM;
+}
+
+/* Aedificatio IN ORDINE mensurae cedit, locum nondum tenens: ambitus
+ * ORDO_QUIES_SEDES ordinem probationum nominat (tools/aedifica.sh). Ad
+ * summum ORDO_QUIES_S secundas in toto, deinde pergit. */
+interior b32
+_mensura_tenet (
+       Custos* c,
+    character* causa,
+      Piscina* piscina)
+{
+    constans character* altera = getenv("ORDO_QUIES_SEDES");
+             character* numeri;
+           OrdoTessera  t;
+
+    si (altera == NIHIL || altera[0] == '\0')
+    {
+        redde FALSUM;
+    }
+    numeri = (character*)piscina_allocare(piscina,
+        strlen(altera) + XX);
+    sprintf(numeri, "%s/numerus", altera);
+    si (   !filum_existit(numeri)
+        || !_mensuram_invenire(altera, &t, piscina))
+    {
+        redde FALSUM;
+    }
+    si (c->quies_ab == ZEPHYRUM)
+    {
+        c->quies_ab = _nunc();
+    }
+    si (_nunc() - c->quies_ab >= _ex_ambitu("ORDO_QUIES_S", DC))
+    {
+        redde FALSUM;
+    }
+    sprintf(causa, "mensura %u currit: %.120s", t.numerus, t.scopus);
+    redde VERUM;
+}
+
 /* VERUM si cursus nunc incipere licet (status iam CURRIT scriptus) */
 interior b32
 _admitti (
@@ -291,6 +514,7 @@ _admitti (
               i32  ego;
               i32  obstat = ZEPHYRUM;
               b32  licet;
+              b32  ludus;
 
     porta = _portam_capere(c->sedes, piscina);
     si (porta == NIHIL)
@@ -314,7 +538,24 @@ _admitti (
         ordo_transitus_numerare(c->sedes, v, numerus, piscina);
         licet = ordo_licet(v, numerus, ego, &obstat);
     }
-    si (licet && ordo_cedit(v, numerus, ego))
+    ludus = numerus > ZEPHYRUM
+        && _ludus_tenet(c, v, numerus, licet, causa, piscina);
+    si (ludus && _ex_ambitu("ORDO_LUDUS", ZEPHYRUM) == ORDO_LUDUS_UNUS)
+    {
+        i32 k;
+
+        /* aedificationes (tools/aedifica.sh): dum luditur una currit */
+        ludus = FALSUM;
+        per (k = ZEPHYRUM; k < numerus; k++)
+        {
+            ludus = ludus || v[k].currit;
+        }
+    }
+    si (licet && !ludus)
+    {
+        ludus = _mensura_tenet(c, causa, piscina);
+    }
+    si (licet && !ludus && ordo_cedit(v, numerus, ego))
     {
         si (c->cedit == ZEPHYRUM)
         {
@@ -335,6 +576,10 @@ _admitti (
         sprintf(causa, "%s %u: %.120s",
             v[obstat].currit ? "currit" : "ante exspectat",
             v[obstat].numerus, v[obstat].scopus);
+    }
+    alioquin si (ludus)
+    {
+        licet = FALSUM;      /* causa iam scripta */
     }
     alioquin
     {
@@ -369,6 +614,30 @@ _admitti (
     redde licet;
 }
 
+interior vacuum
+_horam_ponere (
+    constans character* via,
+                   s64  hora)
+{
+    character  t[LXIV];
+      Piscina* parva = piscina_generare_dynamicum("ordo_hora", 4096);
+
+    sprintf(t, "%lld\n", hora);
+    (vacuum)ordo_plagulam_scribere(via, t, parva);
+    piscina_destruere(parva);
+}
+
+interior constans character*
+_monitum (
+      constans character* sedes,
+    constans OrdoTessera* t,
+                 Piscina* piscina)
+{
+    redde ordo_monitum(sedes, t, _nunc(),
+        _ex_ambitu("ORDO_SILENTIUM_S", ORDO_SILENTIUM_S),
+        _ex_ambitu("ORDO_OTIUM_S", ORDO_OTIUM_S), piscina);
+}
+
 interior s32
 _cursum_agere (
      Custos* c,
@@ -380,6 +649,10 @@ _cursum_agere (
     constans character* via_er;
     constans character* causa  = "finitus";
     constans character* via_ultimi;
+    constans character* via_laboris;
+                   s64  fenestra;
+                   s64  labor_ab;
+                   s64  labor;
             OrdoProles* p;
                    s64  initium;
                    s64  sectio   = ZEPHYRUM;
@@ -396,21 +669,33 @@ _cursum_agere (
         piscina);
     via_ultimi = ordo_via(c->sedes, "cursus", c->numerus, "ultimum",
         piscina);
+    via_laboris = ordo_via(c->sedes, "cursus", c->numerus, "labor",
+        piscina);
     argumenta[0] = c->o->bash;
     argumenta[I] = c->o->intus;
     argumenta[II]   = ordo_via(c->sedes, "cursus", c->numerus,
         "argumenta", piscina);
-    argumenta[III] = c->gravis ? "gravis" : "levis";
-    argumenta[IV] = c->sedes;
-    argumenta[V] = c->o->vetus;
-    argumenta[VI] = NIHIL;
-    initium = _nunc();
-    p = ordo_hospes_incipere(argumenta, via_ef, via_er, piscina);
+    argumenta[III]  = c->gravis ? "gravis" : "levis";
+    argumenta[IV]   = c->sedes;
+    argumenta[V]    = c->o->vetus;
+    argumenta[VI]   = NIHIL;
+    initium         = _nunc();
+    p = ordo_hospes_incipere(argumenta, via_ef, via_er,
+        ordo_via(c->sedes, "opus", c->numerus, NIHIL, piscina),
+        piscina);
     si (p == NIHIL)
     {
         redde _finire(c, ORDO_EXITUS_NIHIL,
             "cursus incipere non potuit",
             piscina);
+    }
+    fenestra  = _ex_ambitu("ORDO_LABOR_FENESTRA_S",
+        ORDO_LABOR_FENESTRA_S);
+    labor_ab  = initium;
+    labor     = ordo_hospes_labor(p);
+    si (labor >= ZEPHYRUM)
+    {
+        _horam_ponere(via_laboris, initium);
     }
     dum (!ordo_hospes_finitum(p, &codex))
     {
@@ -450,15 +735,20 @@ _cursum_agere (
             sectio = nunc;
             si (m != mensura)
             {
-                character  t[LXIV];
-                  Piscina* parva =
-                      piscina_generare_dynamicum("ordo_ultimum",
-                      4096);
-
                 mensura = m;
-                sprintf(t, "%lld\n", nunc);
-                (vacuum)ordo_plagulam_scribere(via_ultimi, t, parva);
-                piscina_destruere(parva);
+                _horam_ponere(via_ultimi, nunc);
+            }
+            si (labor >= ZEPHYRUM && nunc - labor_ab >= fenestra)
+            {
+                s64 l = ordo_hospes_labor(p);
+
+                si ((l - labor) / X
+                    >= (nunc - labor_ab) * ORDO_LABOR_CENTESIMAE)
+                {
+                    _horam_ponere(via_laboris, nunc);
+                }
+                labor_ab  = nunc;
+                labor     = l;
             }
         }
     }
@@ -580,8 +870,9 @@ _sequi (
                integer  def     = -I;
                integer  der     = -I;
                    i32  pulsus  = ZEPHYRUM;
-                   i32  monita  = ZEPHYRUM;
+                   i32  monita[ORDO_LEVES_MAXIMI + I];
 
+    memset(monita, ZEPHYRUM, magnitudo(monita));
     causa_prior[0] = '\0';
     via_ef = ordo_via(sedes, "cursus", numerus, "effusio.txt", piscina);
     via_er = ordo_via(sedes, "cursus", numerus, "erratum.txt", piscina);
@@ -638,7 +929,7 @@ _sequi (
                 sprintf(causa_prior, "%.500s", t.causa);
             }
         }
-        /* semel per cursum currentem: diu silet */
+        /* semel per cursum currentem: silet aut vix laborat */
         si (!tace && pulsus % CCC == CCXCIX)
         {
             FilumSera* porta = _portam_capere(sedes, g);
@@ -653,17 +944,24 @@ _sequi (
                 filum_seram_liberare(porta);
                 per (k = ZEPHYRUM; k < n; k++)
                 {
-                    s64 silet = ordo_silentium(sedes, &v[k], _nunc(),
-                        g);
+                    constans character* m =
+                        _monitum(sedes, &v[k], g);
+                                   i32 j;
 
-                    si (   silet        >= ORDO_SILENTIUM_S
-                        && v[k].numerus != monita)
+                    per (j = ZEPHYRUM; j <= ORDO_LEVES_MAXIMI; j++)
+                    {
+                        si (monita[j] == v[k].numerus)
+                        {
+                            m = "";
+                        }
+                    }
+                    si (m[0] != '\0')
                     {
                         fprintf(stderr, "ordo: MONITUM: cursus %u (%s)"
-                            " diu silet (%s): fortasse pendet\n",
-                            v[k].numerus, v[k].arbor,
-                            ordo_mora_scribere(silet, g));
-                        monita = v[k].numerus;
+                            " %s\n", v[k].numerus, v[k].arbor, m);
+                        memmove(monita + I, monita,
+                            ORDO_LEVES_MAXIMI * magnitudo(monita[0]));
+                        monita[0] = v[k].numerus;
                     }
                 }
             }
@@ -752,6 +1050,30 @@ _mittere (
     redde _sequi(sedes, numerus, o.tace);
 }
 
+/* versus de ludo: cur nihil novi incipiat */
+interior vacuum
+_ludum_nuntiare (
+    constans character* sedes,
+                   s64  nunc,
+               Piscina* piscina)
+{
+    OrdoLudus ludus;
+    character hora[XVI];
+
+    ordo_ludum_legere(sedes, &ludus, piscina);
+    si (   nunc - ludus.visum > ORDO_LUDUS_LACUNA_S
+        || !ordo_ludus_tenet(&ludus, nunc,
+               _ex_ambitu("ORDO_LUDUS_OBLITUS_S",
+               ORDO_LUDUS_OBLITUS_S)))
+    {
+        redde;
+    }
+    imprimere("LUDUS     %s apertus ab %s (%s): nihil novi incipit"
+        " donec clauditur. Desinere: rm %s/ludus.observa\n",
+        ludus.programma, _horam_scribere(ludus.ab, hora),
+        ordo_mora_scribere(nunc - ludus.ab, piscina), sedes);
+}
+
 interior s32
 _quis (
     Piscina* piscina)
@@ -778,12 +1100,14 @@ _quis (
     si (numerus == ZEPHYRUM)
     {
         imprimere("ordo: liber\n");
+        _ludum_nuntiare(sedes, nunc, piscina);
         redde ZEPHYRUM;
     }
     per (k = ZEPHYRUM; k < numerus; k++)
     {
-        constans character* pondus  = v[k].gravis ? "gravis" : "levis";
-                       s64  silet   = ZEPHYRUM;
+        constans character* pondus  = v[k].mensura ? "gravis MENSURA"
+                                    : v[k].gravis ? "gravis" : "levis";
+                       s64 silet   = ZEPHYRUM;
 
         si (v[k].currit)
         {
@@ -810,14 +1134,59 @@ _quis (
             imprimere(" | %s", ordo_commissum_scribere(&v[k], piscina));
         }
         imprimere("\n");
-        si (silet >= ORDO_SILENTIUM_S)
+        si (_monitum(sedes, &v[k], piscina)[0] != '\0')
         {
-            imprimere("          MONITUM: cursus %u diu silet (%s):"
-                " fortasse pendet. Rogate arborem %s\n", v[k].numerus,
-                ordo_mora_scribere(silet, piscina), v[k].arbor);
+            imprimere("          MONITUM: cursus %u %s. Rogate arborem"
+                " %s\n", v[k].numerus,
+                _monitum(sedes, &v[k], piscina), v[k].arbor);
         }
     }
+    _ludum_nuntiare(sedes, nunc, piscina);
     redde I;
+}
+
+/* Aedificatio cursui mensurae cedit, sine tessera: statim redit nisi
+ * mensura currit; aliter donec nulla currit, ad summum 'limes'
+ * secundas. Semper ZEPHYRUM: aedificatio postea pergit. */
+interior s32
+_quies (
+         s64  limes,
+     Piscina* piscina)
+{
+    constans character* sedes    = _sedes();
+                   s64  initium  = _nunc();
+                   b32  dictum   = FALSUM;
+
+    per (;;)
+    {
+            Piscina* g =
+                piscina_generare_dynamicum("ordo_quies", 65536);
+        OrdoTessera t;
+
+        si (!_mensuram_invenire(sedes, &t, g))
+        {
+            piscina_destruere(g);
+            redde ZEPHYRUM;
+        }
+        si (_nunc() - initium >= limes)
+        {
+            fprintf(stderr, "ordo: mensura %u adhuc currit, sed limes"
+                " exspectandi (%s) attactus est: aedificatio pergit\n",
+                t.numerus, ordo_mora_scribere(limes, piscina));
+            piscina_destruere(g);
+            redde ZEPHYRUM;
+        }
+        si (!dictum)
+        {
+            fprintf(stderr, "ordo: mensura %u currit iam %s (%s | %s):"
+                " aedificatio exspectat, ad summum %s\n", t.numerus,
+                ordo_mora_scribere(_nunc() - t.coepta, g), t.arbor,
+                t.scopus, ordo_mora_scribere(limes, g));
+            dictum = VERUM;
+        }
+        piscina_destruere(g);
+        fenestra_dormire(PAUSA_QUIETIS);
+    }
 }
 
 interior s32
@@ -886,6 +1255,10 @@ principale (
     si (argc == II && strcmp(argv[I], "-quis") == ZEPHYRUM)
     {
         redde _quis(piscina);
+    }
+    si (argc == III && strcmp(argv[I], "-quies") == ZEPHYRUM)
+    {
+        redde _quies((s64)atol(argv[II]), piscina);
     }
     si (argc >= III && strcmp(argv[I], "-sequi") == ZEPHYRUM)
     {

@@ -1,0 +1,118 @@
+/* cascadae.umbrator - quod tres transitus CASCADARUM RADIANTIAE
+ * communiter habent (lux_resultans.h): truncus, cellae, directiones.
+ *
+ * Fons idearum: A. Sannikov, "Radiance Cascades". Prope explorantem
+ * pauci radii sed explorantes densi; procul contra. Cascada n radios
+ * intervalli sui solius iacit et quod liberum manet a cascada n + I
+ * sumit; ergo summa operae per cascadam fere eadem est.
+ *
+ * imago: cellae, RGBA8: rgb albedo linearis, a plena. Columna x + y *
+ * nx, linea z. */
+
+includere "triangulum.umbrator"
+
+truncus Cascada : propria {
+    f4 cellae_origo;     /* xyz mundi, w latus */
+    f4 cellae_numeri;    /* xyz; w foci */
+    f4 intima_origo;     /* reticulum cascadae 0: xyz, w spatium */
+    f4 intima_numeri;    /* xyz; w vis lucis alterius */
+    f4 origo;            /* reticulum huius cascadae: xyz, w spatium */
+    f4 numeri;           /* xyz; w latus tegulae directionum */
+    f4 intervallum;      /* x ab, y ad, z est cascada superior */
+    f4 superior_origo;
+    f4 superior_numeri;
+    f4 meta;             /* xy mensura metae huius, zw superioris */
+    f4 ad_solem;
+    f4 sol;
+    f4 caelum;
+    f4 foci[32];         /* xyz mundi, w radius */
+    f4 luces[32];
+}
+
+f4 cella (f3 q)
+{
+    redde onera(imago, i2(q.x + q.y * propria.cellae_numeri.x, q.z));
+}
+
+f32 intra (f3 q, f3 numeri)
+{
+    f3 a = limen(f3(0.0, 0.0, 0.0), q) * limen(q, numeri - 1.0);
+
+    redde a.x * a.y * a.z;
+}
+
+/* locus mundi in solido? */
+f32 solidus (f3 locus)
+{
+    f3 q = pavimentum((locus - propria.cellae_origo.xyz)
+        / propria.cellae_origo.w);
+
+    si (intra(q, propria.cellae_numeri.xyz) < 0.5)
+    {
+        redde 0.0;
+    }
+    redde cella(q).a > 0.5 ? 1.0 : 0.0;
+}
+
+/* RADIUS per cellas: xyz cella icta, w: 0 liber usque ad longitudinem,
+ * -1 foras, 1 .. 6 ictus (I + facies: +x -x +y -y +z -z). Cella in qua
+ * incipit non obstat. */
+f4 radium_iacere (f3 locus, f3 directio, f32 longitudo)
+{
+    f3  p = (locus - propria.cellae_origo.xyz) / propria.cellae_origo.w;
+    f3  q = pavimentum(p);
+    f3  d = f3(
+        absolutum(directio.x) > 0.00001 ? directio.x : 0.00001,
+        absolutum(directio.y) > 0.00001 ? directio.y : 0.00001,
+        absolutum(directio.z) > 0.00001 ? directio.z : 0.00001);
+    f3  delta = 1.0 / absolutum(d);
+    f3  positivum = limen(f3(0.0, 0.0, 0.0), d);
+    f3  passus = positivum * 2.0 - 1.0;
+    f3  proxima = (positivum * (1.0 - 2.0 * (p - q)) + (p - q)) * delta;
+    f3  larva;
+    f32 finis = longitudo / propria.cellae_origo.w;
+    f32 via;
+    i32 i;
+
+    si (intra(q, propria.cellae_numeri.xyz) < 0.5)
+    {
+        redde f4(q, -1.0);
+    }
+    per (i = 0; i < 160; i++)
+    {
+        via = minimum(proxima.x, minimum(proxima.y, proxima.z));
+        si (via > finis)
+        {
+            redde f4(q, 0.0);
+        }
+        larva = proxima.x <= via ? f3(1.0, 0.0, 0.0)
+            : (proxima.y <= via ? f3(0.0, 1.0, 0.0)
+                : f3(0.0, 0.0, 1.0));
+        q       = q + larva * passus;
+        proxima = proxima + larva * delta;
+        si (intra(q, propria.cellae_numeri.xyz) < 0.5)
+        {
+            redde f4(q, -1.0);
+        }
+        si (cella(q).a > 0.5)
+        {
+            redde f4(q, 1.0 + larva.y * 2.0 + larva.z * 4.0
+                + scalare(larva, positivum));
+        }
+    }
+    redde f4(q, 0.0);
+}
+
+/* octaedrum: [-1, 1]^2 -> directio non normata; mensura eius ad cubum
+ * inversa angulum solidum texelli dat */
+f3 octaedrum (f2 t)
+{
+    f3 d = f3(t.x, t.y, 1.0 - absolutum(t.x) - absolutum(t.y));
+
+    si (d.z < 0.0)
+    {
+        d = f3((1.0 - absolutum(t.y)) * (t.x < 0.0 ? -1.0 : 1.0),
+            (1.0 - absolutum(t.x)) * (t.y < 0.0 ? -1.0 : 1.0), d.z);
+    }
+    redde d;
+}

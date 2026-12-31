@@ -101,6 +101,11 @@ pixelum f4     pixela   (Vertex v)        { ... }
   `propria.color`. (The first sketch shown to Fran used bare member
   names as HLSL does; qualified names remove collisions between
   blocks and locals and make the Metal translation direct.)
+- A block member may be an ARRAY of `f4` or `m4` (added 2026-12-30 for
+  the dungeon lamps): `f4 foci[32];`, read as `quadrum.foci[i]` with an
+  `i32` index. Length 1 to 256. An array is not a value (no copying, no
+  passing); a written index is checked against the length, a computed
+  one is the author's duty. In C the member is `f32 foci[32][IV]`.
 - `vertex` inputs are the vertex attributes, in parameter order.
   Whether an attribute steps per vertex or per instance is the
   pipeline's business (`PictrixApparatusDescriptio`), not the

@@ -51,7 +51,25 @@ nomen structura {
          Moderamen  moderamen;
      ModeramenFons* fons;        /* NIHIL: moderamen non auditur */
     ModeramenFrons  frons;
+               b32  occulta;     /* fenestra occulta: nemo adest */
+               b32  ficta;       /* vocans: manus ficta notitias in
+                                  * moderamen ducit; focus non rogatur */
+               i32 amissio;     /* PictrixAmissio, etiam postquam
+                                  * pictrix soluta est */
 } Proscaenium;
+
+/* quid de progressu ludi homini dicendum sit */
+nomen enumeratio {
+    PROSCAENIUM_SERVATA_NULLA = ZEPHYRUM,    /* ludus nihil servat */
+    PROSCAENIUM_SERVATA_BENE,
+    PROSCAENIUM_SERVATA_FRACTA
+} ProscaeniumServata;
+
+/* AD PROBATIONES SOLUM, ex ambitu: machina programmata (I); amissio
+ * machinae ficta post quadrum N-tum (PictrixOptiones.amissio_ficta).
+ * Sic ludus quisque sine optione sua probatur */
+#define PROSCAENIUM_AMBITUS_MOLLIS   "PROSCAENIUM_MOLLIS"
+#define PROSCAENIUM_AMBITUS_AMISSIO  "PROSCAENIUM_AMISSIO"
 
 nomen structura {
     PictrixOptiones pictrix;
@@ -93,6 +111,18 @@ proscaenium_notitiam_haurire (
          Proscaenium* p,
     ModeramenNotitia* notitia);
 
+/* AD COMPARATIONEM, ex ambitu: I - systema cursum occultum sopire
+ * potest */
+#define PROSCAENIUM_AMBITUS_SOPOR    "PROSCAENIUM_SOPOR"
+
+/* VIGILIA (insomnia.h): systema rogandum est ne ludum tardet. Cursus
+ * occultus solus, ut mensura vera sit; ab apertura fenestrae tenetur,
+ * proscaenium_claudere solvit. Fenestra visa numquam: schirmus et
+ * accumulator systematis sunt */
+b32
+proscaenium_vigilandum (
+    constans Proscaenium* p);
+
 /* fontem solum claudere; notitiae ultimae (omnia soluta) adhuc
  * hauriri possunt */
 vacuum
@@ -104,6 +134,39 @@ proscaenium_moderamen_claudere (
 i32
 proscaenium_pictricem_claudere (
     Proscaenium* p);
+
+/* AMISSIO MACHINAE (pictrix_amissa). Ordo ludi cuiusque:
+ *   in ansa, post quadrum:  si (proscaenium_machina_amissa(&p)) frange;
+ *   post ansam:             servare UT IN EXITU ORDINARIO, solvere,
+ *                           proscaenium_claudere(&p);
+ *   in fine:                proscaenium_amissionem_nuntiare(...)
+ * Servatur ANTE nuntium: qui programma dum nuntius patet occidit
+ * nihil perdit.
+ *
+ * VERUM si machina amissa est; manet VERUM */
+b32
+proscaenium_machina_amissa (
+    Proscaenium* p);
+
+/* Textus nuntii in metam (NUL terminatus). Redde: longitudinem */
+i32
+proscaenium_amissionis_textus (
+          i32  amissio,
+          i32  servata,
+    character* meta,
+          i32  capacitas);
+
+/* Si machina amissa est: in stderr; si fenestra visa erat, etiam ad
+ * PROSCAENIUM_AMISSIONES (sub domo hominis) linea cum tempore et causa
+ * additur et nuntius systematis monstratur. Aliter nihil. Redde:
+ * VERUM si amissa erat */
+#define PROSCAENIUM_AMISSIONES  ".rhubarb/machina_amissa.txt"
+
+b32
+proscaenium_amissionem_nuntiare (
+    constans Proscaenium* p,
+      constans character* ludus,
+                     i32  servata);
 
 /* omnia ordine contrario; iterum vocare licet. Redde ut supra */
 i32

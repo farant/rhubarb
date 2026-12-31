@@ -9,7 +9,9 @@
  * eligitur, figura et nomen semel quaeruntur, cetera manent.
  *
  * In indice linea "Picture" quoque stat, si vocans eam nominat
- * (e.pictura; manet cum index denuo aperitur).
+ * (e.pictura; manet cum index denuo aperitur). Item linea "World", si
+ * vocans mundos nominat (e.mundi, e.mundorum, e.mundus): index mundum
+ * solum notat, vocans persona intrante eum aperit.
  *
  * USUS:
  *   ambulator_electio_aperire(&e, prima, NIHIL);
@@ -32,6 +34,8 @@
 #include "piscina.h"
 #include "tabula_pixelorum.h"
 
+#define AMBULATOR_ELECTIONIS_MUNDI  VIII
+
 nomen enumeratio {
     AMBULATOR_ELECTIO_INDEX = ZEPHYRUM,   /* servata, deinde "nova" */
     AMBULATOR_ELECTIO_SEPONENDA,          /* certusne es? */
@@ -48,6 +52,8 @@ nomen enumeratio {
     ELECTIO_ACTIO_SEPONERE,
     ELECTIO_ACTIO_EXIRE,                  /* in indice: finis ludi */
     ELECTIO_ACTIO_HORTUS,                 /* in indice: lapides eius */
+    ELECTIO_ACTIO_MUNDUS,                 /* in indice: proximus */
+    ELECTIO_ACTIO_MUNDUS_PRIOR,
     ELECTIO_ACTIONES
 } ElectioActio;
 
@@ -76,6 +82,9 @@ nomen structura {
                                            * vocante data: in indice
                                            * sinistrorsum aut dextrorsum
                                            * mutatur; NIHIL: tacetur */
+        constans character* mundi[AMBULATOR_ELECTIONIS_MUNDI];
+                       i32  mundorum;     /* ZEPHYRUM: tacetur */
+                       i32  mundus;       /* electus */
     /* directio tenta repetitur */
                        i32 tenta;
                        i32 tenta_gradus;

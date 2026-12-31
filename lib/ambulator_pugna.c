@@ -616,6 +616,23 @@ ambulator_pugna_curare (
 }
 
 vacuum
+ambulator_pugna_corda_implere (
+          AmbulatorPugna* a,
+     constans PugnaMores* mores)
+{
+    PugnaAthleta* p = &a->pugna.athletae[ZEPHYRUM];
+
+    si (   p->actus == PUGNA_IACET || p->vita <= ZEPHYRUM
+        || p->vita  >= mores->vita)
+    {
+        redde;
+    }
+    p->vita       = mores->vita;
+    a->sanatio    = 0.0f;
+    a->conspicua  = CORDA_CONSPICUA;
+}
+
+vacuum
 ambulator_pugna_purgare (
     AmbulatorPugna* a,
        MundusLusor* lusor)

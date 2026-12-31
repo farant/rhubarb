@@ -1,0 +1,10 @@
+<interrogationes unitas="heros_formae">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I sew a raised star onto a sleeve or a coat?
+    <responsum symbolum="heros_stellam">Call heros_stellam with the rings of the
+      surface, a place between the rings and an angle around them. The star
+      follows the curve of the cloth.</responsum>
+  </interrogatio>
+
+</interrogationes>

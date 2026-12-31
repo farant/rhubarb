@@ -1,0 +1,31 @@
+<interrogationes unitas="pannus_statua">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I turn a stiff coat of a model into cloth?
+    <responsum symbolum="pannus_statua_creare pannus_statua_gradi pannus_statua_celare pannus_statua_locare">Name
+      the nodes of the coat, the joint it hangs from and the limbs in
+      PannusStatuaForma. Each frame, after the final pose: call
+      pannus_statua_gradi, then pannus_statua_celare to hide the stiff
+      parts, then pannus_statua_locare for the cloth as a model of its
+      own, and statua_pictrix_renovare to send it to the card. Every
+      figure needs its own cloth.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I keep a bag or a scabbard on top of the cloth?
+    <responsum symbolum="pannus_statua_innixum_ponere">Fill innixum in
+      PannusStatuaForma: the node of the bag, the middle of the face that
+      touches the cloth, its direction outward, half its height and
+      width, and how far it may be pushed. After pannus_statua_gradi call
+      pannus_statua_innixum_ponere with the same place.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how does the cloth turn white when the figure is hit?
+    <responsum symbolum="pannus_statua_tingere">Call pannus_statua_tingere
+      with the tinted copy of the figure. It must have the same number of
+      materials and live as long as it is drawn. pannus_lusoris_vestire
+      does this by itself.</responsum>
+  </interrogatio>
+
+</interrogationes>

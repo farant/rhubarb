@@ -4,6 +4,7 @@
 
 #include "ambulator_constitutio.h"
 #include "acies_visus_constitutio.h"
+#include "ambulator_initium.h"
 #include "aura_constitutio.h"
 #include "cadentia_constitutio.h"
 #include "grex_constitutio.h"
@@ -84,6 +85,8 @@ ambulator_constitutionem_creare (
     a->castra       = castra_mores_ordinarii();
     a->stelae       = stelae_mores_ordinarii();
     a->corvi        = ambulator_corvi_mores_ordinarii();
+    a->campana      = ambulator_campanae_mores_ordinarii();
+    a->aves         = ambulator_aves_mores_ordinarii();
     a->dies         = ambulator_dies_mores_ordinarii();
     a->visor        = ambulator_visor_mores_ordinarii();
     a->acies        = acies_visus_mores_ordinarii();
@@ -196,6 +199,20 @@ ambulator_constitutionem_creare (
             causa.textus);
         redde FALSUM;
     }
+    si (!ambulator_campanae_constitutio_instituere(a->tabula,
+        &a->campana, &causa))
+    {
+        constitutio_vitium_addere(*vitia, piscina, "campana",
+            causa.textus);
+        redde FALSUM;
+    }
+    si (!ambulator_aves_constitutio_instituere(a->tabula, &a->aves,
+            &causa))
+    {
+        constitutio_vitium_addere(*vitia, piscina, "aves",
+            causa.textus);
+        redde FALSUM;
+    }
     si (!ambulator_dies_constitutio_instituere(a->tabula, &a->dies,
             &causa))
     {
@@ -227,6 +244,12 @@ ambulator_constitutionem_creare (
     si (!artes_mores_instituere(a->tabula, &a->artes, &causa))
     {
         constitutio_vitium_addere(*vitia, piscina, "artes",
+            causa.textus);
+        redde FALSUM;
+    }
+    si (!ambulator_initium_instituere(a->tabula, &causa))
+    {
+        constitutio_vitium_addere(*vitia, piscina, "initium",
             causa.textus);
         redde FALSUM;
     }

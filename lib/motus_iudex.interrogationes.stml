@@ -1,0 +1,21 @@
+<interrogationes unitas="motus_iudex">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I check a new animation for sliding feet and backward knees?
+    <responsum symbolum="motus_iudicare">Run bin/motus_inspector with the
+      name of the figure or a GLB file; -cyclus picks one movement. In code
+      call motus_iudicare on a MotusActa. Add your figure to
+      motus_figurae and probatio_motus_figurae checks it from then
+      on.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>does a clean result mean that the movement looks good?
+    <responsum symbolum="motus_iudicare">No. It only means that nothing is
+      broken: joints within limits, bones of constant length, feet that
+      stay put, hands outside the body, no single-frame jumps, loops that
+      close. Whether it looks good is for a person to say, on the page of
+      motus_charta.</responsum>
+  </interrogatio>
+
+</interrogationes>

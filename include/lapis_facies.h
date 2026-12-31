@@ -49,10 +49,20 @@ lapis_faciem_creare (
     Piscina* piscina,
         i32  semen);
 
+/* Ornamentum quod cum quaque littera nova caelatur (lapis_faciem_
+ * caelare vocet), sub musco. Functio NIHIL: nullum, ut initio */
+vacuum
+lapis_faciei_ornamentum_ponere (
+    LapisFacies* f,
+         vacuum (*ornare)(vacuum* datum,
+                     LapisFacies* f,
+          constans DuctusLittera* littera),
+         vacuum* datum);
+
 /* littera nova sub musco pleno. @littera NIHIL: saxum sine littera */
 vacuum
 lapis_faciei_litteram (
-              LapisFacies* f,
+               LapisFacies* f,
     constans DuctusLittera* littera);
 
 /* Muscum tergere a (ax, ay) ad (bx, by), radius in unitatibus.
@@ -89,6 +99,20 @@ lapis_faciem_incidere (
             f32  bx,
             f32  by);
 
+/* Ornamentum vetus circa litteram: sulcus tenuis et humilis, sine
+ * pallido et sine luce. @radius unitatum, @profunditas 0 .. 1. Ex
+ * functione ornandi vocandum, aut post lapis_faciei_litteram et
+ * lapis_faciei_perficere: illae sulcos omnes tollunt */
+vacuum
+lapis_faciem_caelare (
+    LapisFacies* f,
+            f32  ax,
+            f32  ay,
+            f32  bx,
+            f32  by,
+            f32  radius,
+            f32  profunditas);
+
 /* sulcus currens evanescit: profunditas per partem CCLVI-esimam
  * minuitur; ZEPHYRUM delet */
 vacuum
@@ -116,7 +140,7 @@ lapis_faciei_muscum_tollere (
  * eorum quoque adest */
 vacuum
 lapis_faciei_perficere (
-              LapisFacies* f,
+               LapisFacies* f,
     constans DuctusLittera* littera);
 
 /* facies tota minuta, quadrata @latus (LAPIS_LATUS per potentiam II

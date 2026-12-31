@@ -31,7 +31,8 @@ _classis (
     constans character* gc,
                    b32  pictographum)
 {
-    b32 lata = strcmp(ea, "W") == ZEPHYRUM || strcmp(ea, "F") == ZEPHYRUM
+    b32 lata = strcmp(ea, "W") == ZEPHYRUM
+        || strcmp(ea, "F") == ZEPHYRUM
         || strcmp(ea, "H") == ZEPHYRUM;
     i32 k;
 
@@ -81,9 +82,9 @@ interior b32
 _legere (
     constans character* via)
 {
-                FILE* f = fopen(via, "rb");
-           character  linea[CCLVI];
-    insignatus longus finis = ZEPHYRUM;
+                 FILE* f = fopen(via, "rb");
+            character  linea[CCLVI];
+    insignatus longus  finis = ZEPHYRUM;
 
     si (!f)
     {
@@ -103,7 +104,7 @@ _legere (
         {
             perge;
         }
-        si (sscanf(linea, "%lx..%lx;%7[^;];%7[^;];%7[^;];%c", &a, &b,
+        si (   sscanf(linea, "%lx..%lx;%7[^;];%7[^;];%7[^;];%c", &a, &b,
                 lb, ea, gc, &pictographum) != VI
             || a != finis || b < a || b >= RUNARUM)
         {

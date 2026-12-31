@@ -1,0 +1,21 @@
+<interrogationes unitas="ambulator_initium">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I start the walker without typing its options every time?
+    <responsum symbolum="ambulator_initium_memorare ambulator_initii_verba ambulator_initium_dilatare AMBULATOR_INITII_VALOR" via="include/ambulator_initium.h">Run
+      it once with the options you want and -memora added: it stores them
+      and exits. From then on bin/ambulator alone uses them, in this
+      folder only. Options you type win over remembered ones, and hidden,
+      timed or scripted runs never read them. -memora alone forgets
+      everything.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I add a world to the walker's start menu, or remove one?
+    <responsum symbolum="AmbulatorInitiiMundus ambulator_initii_mundus ambulator_initii_mundorum" via="include/ambulator_initium.h">Each
+      world is one line in the table MUNDI of lib/ambulator_initium.c:
+      its name and the ordinary options that open it. Add or delete the
+      line.</responsum>
+  </interrogatio>
+
+</interrogationes>
