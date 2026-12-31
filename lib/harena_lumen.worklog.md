@@ -186,3 +186,13 @@ the same way, so `apertus` leaves them out too: a fading thing is given to
 `lucidus` while `velum_adest`. Lesson: anything added to `via_lucis` goes
 behind one of the constants `plena` or `lumina`, or every outdoor pixel
 pays for it.
+
+## 2026-12-31: the light reaches caves in the walker, and is the default
+
+Until now only `bin/harena -hypogeum -lumen N` had this light. The walker's cave dungeon (`lib/ambulator_hypogeum.c`) never created a HarenaLumen, so `-lumen` there changed house rooms only.
+
+- `ambulator_hypogeum_lumen_ponere` creates the light the first time it is wanted (together with the shadow atlas and shaders, before the first dungeon frame) and hands on/off and brightness over every frame.
+- One setting for rooms and dungeons: `pictura.lumen` (default on), brightness `pictura.claritas`, F7 / F8. `-lumen N` wins over both. F9 (`pictura.acumen`) works inside caves; outside the scale goes back to full.
+- Potato (`pictura.tuber`) keeps the old light in dungeons, in the walker and in harena.
+- `bin/harena` without `-lumen` now follows the same setting too, except in fixed runs (`-fixus`, `-acta`): those keep the old picture so that comparisons stay valid.
+- To see a cave without playing: the walker prints `antrum proximum: x z` at the start; begin 1.5 units in front of it with `-antra 2` (goes in and plays by itself) or `-antra 3` (goes in and soon out). Island seed 1: `-initium-x 43 -initium-z 1575`, 400 frames of `-passus 16`.

@@ -29,8 +29,10 @@
 #include "bibliotheca_rerum.h"
 #include "eventus.h"
 #include "harena_descensus.h"
+#include "harena_lumen.h"
 #include "harena_mores.h"
 #include "moderamen.h"
+#include "opifices.h"
 #include "pictrix.h"
 #include "piscina.h"
 #include "possessiones.h"
@@ -118,6 +120,18 @@ b32
 ambulator_hypogeum_artes_mutatae (
     AmbulatorHypogeum* h);
 
+/* LUX VERA (harena_lumen.h), extra quadrum: @accensum FALSUM pictura
+ * vetus. Prima accensio machinam lucis creat (memoriam et apparatus):
+ * ante primum quadrum hypogei fiat. @opifices: NIHIL licet; iidem
+ * semper. Redde: VERUM si lux vera iam valet */
+b32
+ambulator_hypogeum_lumen_ponere (
+    AmbulatorHypogeum* h,
+              Pictrix* pictrix,
+             Opifices* opifices,
+                  b32  accensum,
+                  f32  claritas);
+
 /* inter pictrix_quadrum_incipere et praesentare */
 b32
 ambulator_hypogeum_pingere (
@@ -128,6 +142,11 @@ ambulator_hypogeum_pingere (
 /* quadri ultimi: harena_picturae_numeri */
 constans StatuaPictrixNumeri*
 ambulator_hypogeum_numeri (
+    constans AmbulatorHypogeum* h);
+
+/* NIHIL: lux vera nondum creata est */
+constans HarenaLuminisNumeri*
+ambulator_hypogeum_luminis_numeri (
     constans AmbulatorHypogeum* h);
 
 /* pars aquae in loco, ad stratum rivi; 0 siccum */

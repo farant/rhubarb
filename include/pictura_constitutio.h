@@ -6,7 +6,8 @@
  * Ordinarie FALSUM: pictura plena. Qualitas ipsa hic uno loco stat, ut
  * ambulator et harena eandem monstrent.
  *
- * LUMEN CONCLAVIUM quoque hic eligitur (conclave_lumen.h):
+ * LUMEN CONCLAVIUM ET HYPOGEORUM quoque hic eligitur
+ * (conclave_lumen.h, harena_lumen.h); hypogea sub tubere vetus servant:
  * "pictura.lumen" et una scala "pictura.claritas". Ordinarie anguli
  * obscuriores et calidi (Franus, 2026-12-30).
  *
@@ -50,8 +51,8 @@
 
 nomen structura {
     b32 tuber;
-    b32 lumen;       /* conclavia: umbrae lucernarum et lux reflexa */
-    f32 claritas;    /* conclavia: 0 obscura et calida .. I clara */
+    b32 lumen;       /* conclavia, hypogea: umbrae et lux reflexa */
+    f32 claritas;    /* 0 obscura et calida .. I clara */
     f32 acumen;      /* lumen antri in schirmate densissimo: scala
                       * picturae, 0.5 .. I */
     s32 nox;         /* lucernae foris: 0 .. PICTURA_NOCTIS_SUMMA */
