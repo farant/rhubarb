@@ -4,8 +4,6 @@
 #include "heros.h"
 #include <string.h>
 
-#define ORDINES    VII
-#define COLUMNAE   X
 #define SUTURA     0.03f
 
 /* unitates fabricae (heros.h), latus sinistrum; @par: et dextrum.
@@ -19,12 +17,30 @@ nomen structura {
     f32 latus;
 } Moles;
 
+/* res in panno iacens, unitates fabricae; vide PannusStatuaInnixum */
+nomen structura {
+    i32 articulus;
+    f32 medium[III];
+    f32 foras[III];
+    f32 dimidia_alta;
+    f32 dimidia_lata;
+    f32 limes;               /* 0: nulla */
+} Res;
+
 /* quae figura vestem ferat */
 nomen structura {
     constans Moles* moles;
                i32  molium;
+               i32  nodi[PANNUS_NODI_MAXIMI];
+               i32  nodorum;
+               i32  ordines;
+               i32  columnae;   /* cuiusque nodi */
+               f32  medium_z;
                f32  vagatio;    /* pars ordinariae: vestis brevis minus
                                  * vagatur */
+               f32 recessus;   /* item */
+               b32 humi;       /* vide PannusStatuaForma */
+               Res res;
 } Habitus;
 
 hic_manens constans Moles MOLES_PROCYONIS[] = {
@@ -50,33 +66,55 @@ hic_manens constans Moles MOLES_FUNGI[] = {
         { 0.36f, 0.0f, 0.095f }, 1.0f }
 };
 
+/* interula, crura nuda; pedes longi oram stolae pulsant */
+hic_manens constans Moles MOLES_CUNICULAE[] = {
+    { HEROIS_CORPUS, FALSUM, 0.0f, { 1.62f, -0.01f, 0.355f },
+        { 1.32f, -0.01f, 0.375f }, 1.17f },
+    { HEROIS_CRUS_SINISTRUM, VERUM, 0.225f, { 1.10f, 0.0f, 0.195f },
+        { 0.74f, 0.0f, 0.145f }, 0.90f },
+    { HEROIS_TIBIA_SINISTRA, VERUM, 0.225f, { 0.70f, 0.0f, 0.140f },
+        { 0.24f, 0.0f, 0.125f }, 0.95f },
+    { HEROIS_PES_SINISTER, VERUM, 0.225f, { 0.13f, 0.0f, 0.130f },
+        { 0.10f, 0.27f, 0.125f }, 1.0f }
+};
+
 #define NUMERUS(tabula)  \
     ((i32)(magnitudo(tabula) / magnitudo((tabula)[ZEPHYRUM])))
 
 hic_manens constans Habitus PROCYON = {
-    MOLES_PROCYONIS, NUMERUS(MOLES_PROCYONIS), 1.0f
+    MOLES_PROCYONIS, NUMERUS(MOLES_PROCYONIS),
+    { HEROIS_LACINIA_SINISTRA, HEROIS_LACINIA_DEXTRA, 0, 0 }, II, VII,
+    X, -0.05f, 1.0f, 1.0f, FALSUM,
+    { 0, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, 0.0f, 0.0f, 0.0f }
 };
+/* pera: facies interior (heros_fungus.c) */
 hic_manens constans Habitus FUNGUS = {
-    MOLES_FUNGI, NUMERUS(MOLES_FUNGI), 0.60f
+    MOLES_FUNGI, NUMERUS(MOLES_FUNGI),
+    { HEROIS_LACINIA_SINISTRA, HEROIS_LACINIA_DEXTRA, 0, 0 }, II, VII,
+    X, -0.05f, 0.60f, 0.60f, FALSUM,
+    { HEROIS_PERA, { 0.767f, 1.215f, 0.02f }, { 1.0f, 0.13f, 0.0f },
+        0.20f, 0.32f, 0.25f }
+};
+/* columnae in ipsis rugis: inter rariores tibia exiret. Recessus
+ * parvus: stola plena manet. Cauda rotunda in ea sedet */
+hic_manens constans Habitus CUNICULA = {
+    MOLES_CUNICULAE, NUMERUS(MOLES_CUNICULAE),
+    { HEROIS_STOLA_ANTERIOR, HEROIS_LACINIA_SINISTRA,
+        HEROIS_STOLA_POSTERIOR, HEROIS_LACINIA_DEXTRA }, IV, IX, IX,
+    -0.04f, 1.0f, 0.50f, VERUM,
+    { HEROIS_CAUDA, { 0.0f, 1.64f, -0.47f }, { 0.0f, 0.0f, -1.0f },
+        0.16f, 0.17f, 0.20f }
 };
 
-/* pera fungi: facies interior (heros_fungus.c) */
-interior PannusStatuaInnixum
-_pera (
-    i32 nodus,
-    f32 s)
+/* res propria figuram prodit; ceteris nodus vacuus est */
+interior constans Habitus*
+_habitus (
+    constans Statua* statua,
+                i32  stola,
+                i32  pera)
 {
-    PannusStatuaInnixum i;
-
-    i.nodus         = nodus;
-    i.medium        = stereometria_vector(0.767f * s, 1.215f * s, 0.02f
-        * s);
-    i.foras         = stereometria_normalizare(stereometria_vector(1.0f,
-        0.13f, 0.0f));
-    i.dimidia_alta  = 0.20f * s;
-    i.dimidia_lata  = 0.32f * s;
-    i.limes         = 0.25f * s;
-    redde i;
+    redde heros_nodus_pingitur(statua, stola) ? &CUNICULA
+        : heros_nodus_pingitur(statua, pera) ? &FUNGUS : &PROCYON;
 }
 
 /* index nodi; nodorum si abest */
@@ -114,7 +152,6 @@ heros_pannus_creare (
       PannusStatuaForma  f;
        constans Habitus* h;
           HerosMensurae  m;
-                    i32  pera;
                     f32  s;
                     i32  k;
                     i32  j;
@@ -127,12 +164,21 @@ heros_pannus_creare (
     heros_mensurae(&m);
     s = m.scala;
     memset(&f, ZEPHYRUM, magnitudo(f));
-    /* solus fungus peram habet; ceteris nodus vacuus est */
-    pera  = _nodus(statua, tituli, (i32)HEROIS_PERA);
-    h     = heros_nodus_pingitur(statua, pera) ? &FUNGUS : &PROCYON;
-    si (h == &FUNGUS)
+    h = _habitus(statua, _nodus(statua, tituli,
+        (i32)HEROIS_STOLA_ANTERIOR), _nodus(statua, tituli,
+            (i32)HEROIS_PERA));
+    si (h->res.limes > 0.0f)
     {
-        f.innixum = _pera(pera, s);
+        constans Res* q = &h->res;
+
+        f.innixum.nodus   = _nodus(statua, tituli, q->articulus);
+        f.innixum.medium  = stereometria_vector(q->medium[ZEPHYRUM] * s,
+            q->medium[I] * s, q->medium[II] * s);
+        f.innixum.foras = stereometria_normalizare(stereometria_vector(
+            q->foras[ZEPHYRUM], q->foras[I], q->foras[II]));
+        f.innixum.dimidia_alta  = q->dimidia_alta * s;
+        f.innixum.dimidia_lata  = q->dimidia_lata * s;
+        f.innixum.limes         = q->limes * s;
     }
     per (k = ZEPHYRUM; k < h->molium; k++)
     {
@@ -155,21 +201,23 @@ heros_pannus_creare (
             n++;
         }
     }
-    f.nodi[ZEPHYRUM]  = _nodus(statua, tituli,
-        (i32)HEROIS_LACINIA_SINISTRA);
-    f.nodi[I]         = _nodus(statua, tituli,
-        (i32)HEROIS_LACINIA_DEXTRA);
-    f.nodorum         = II;
-    f.sedes           = _nodus(statua, tituli, (i32)HEROIS_CORPUS);
-    f.ordines         = ORDINES;
-    f.columnae        = COLUMNAE;
-    f.medium          = stereometria_vector(0.0f, 0.0f, -0.05f * s);
+    per (k = ZEPHYRUM; k < h->nodorum; k++)
+    {
+        f.nodi[k] = _nodus(statua, tituli, h->nodi[k]);
+    }
+    f.nodorum   = h->nodorum;
+    f.sedes     = _nodus(statua, tituli, (i32)HEROIS_CORPUS);
+    f.ordines   = h->ordines;
+    f.columnae  = h->columnae;
+    f.medium = stereometria_vector(0.0f, 0.0f,
+        h->medium_z * s);
     f.sutura          = SUTURA * s;
+    f.humi            = h->humi;
     f.membra          = membra;
     f.membrorum       = n;
     f.mores           = pannus_mores_ordinarii();
     f.mores.vagatio   *= h->vagatio;
-    f.mores.recessus  *= h->vagatio;
+    f.mores.recessus  *= h->recessus;
     /* nodus qui abest ibi agnoscitur */
     redde pannus_statua_creare(piscina, statua, &f);
 }

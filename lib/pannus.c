@@ -55,6 +55,9 @@ structura Pannus {
     StereometriaMatrix  priora[PANNUS_MEMBRA_MAXIMA];
     StereometriaVector  origo;
     StereometriaVector  itus;        /* velocitas figurae, lenita */
+                   b32  cum_solo;
+                   f32  solum;       /* altitudo in mundo */
+                   f32  solum_prius; /* ab origine quadri prioris */
                    b32  inceptus;
 };
 
@@ -612,6 +615,7 @@ _in_quiete_ponere (
         p->priora[k].e[XIII]  -= p->origo.y;
         p->priora[k].e[XIV]   -= p->origo.z;
     }
+    p->solum_prius = p->solum - p->origo.y;
     _metas_ponere(p, &p->sedes);
     memcpy(p->loci, p->metae, (memoriae_index)p->punctorum
         * magnitudo(StereometriaVector));
@@ -686,12 +690,30 @@ _terminos_servare (
     }
 }
 
+/* summum quod haeret solum neglegit */
+interior vacuum
+_solum_servare (
+    Pannus* p,
+       f32  solum)
+{
+    i32 n;
+
+    per (n = ZEPHYRUM; p->cum_solo && n < p->punctorum; n++)
+    {
+        si (p->loci[n].y < solum && p->profunda[n] > 0.0f)
+        {
+            p->loci[n].y = solum;
+        }
+    }
+}
+
 /* @vis: communis omnibus (itus, aer, pondus versum) */
 interior vacuum
 _gradum_facere (
                          Pannus* p,
     constans StereometriaMatrix* membra,
              StereometriaVector  vis,
+                            f32  solum,
                             f32  h)
 {
     constans PannusMores* m         = &p->forma.mores;
@@ -718,8 +740,10 @@ _gradum_facere (
     {
         _fila_tendere(p);
         _terminos_servare(p);
+        _solum_servare(p, solum);
         _membra_vitare(p, membra);
     }
+    _solum_servare(p, solum);
     per (n = ZEPHYRUM; n < p->punctorum; n++)
     {
         p->velocitates[n] = _cogere(_plus(_v(0.0f, 0.0f, 0.0f),
@@ -744,6 +768,7 @@ pannus_gradi (
     StereometriaVector aer;
     StereometriaVector vis;
                    f32 h;
+                   f32 solum;
                    f32 u;
                    i32 graduum;
                    i32 g;
@@ -779,6 +804,7 @@ pannus_gradi (
             p->forma.mores.gravitas / h);
         vis.y -= p->forma.mores.gravitas;
     }
+    solum          = p->solum - origo.y;
     p->itus        = itus;
     p->origo       = origo;
     sedes.e[XII]   = 0.0f;
@@ -807,12 +833,26 @@ pannus_gradi (
         {
             haec[k] = _miscere(&p->priora[k], &nova[k], u);
         }
-        _gradum_facere(p, haec, vis, h);
+        _gradum_facere(p, haec, vis, p->solum_prius * (1.0f - u) + solum
+            * u, h);
     }
-    p->sedes = sedes;
+    p->solum_prius  = solum;
+    p->sedes        = sedes;
     memcpy(p->priora, nova, magnitudo(StereometriaMatrix)
         * p->forma.membrorum);
     _normales_ponere(p, p->loci, p->normales);
+}
+
+vacuum
+pannus_solum_ponere (
+    Pannus* p,
+       f32  altitudo)
+{
+    si (p)
+    {
+        p->solum     = altitudo;
+        p->cum_solo  = VERUM;
+    }
 }
 
 vacuum

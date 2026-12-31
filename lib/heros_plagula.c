@@ -2,6 +2,7 @@
 
 #include "heros_plagula.h"
 #include "heros.h"
+#include "heros_cunicula.h"
 #include "heros_fungus.h"
 #include "heros_motus.h"
 #include "heros_procyon.h"
@@ -19,13 +20,15 @@ nomen structura {
                    f32 latus_vestis;    /* heros_motus.h */
 } FiguraDomestica;
 
-hic_manens constans FiguraDomestica FIGURAE[III] = {
+hic_manens constans FiguraDomestica FIGURAE[IV] = {
     { "fox-remade", "statuae/fox-remade.glb", "fox-tinkerer",
       heros_vulpes, 0.0f },
     { "raccoon-remade", "statuae/raccoon-remade.glb",
       "raccoon-wizard", heros_procyon, HEROIS_PROCYONIS_VESTIS },
     { "mushroom-remade", "statuae/mushroom-remade.glb",
-      "mushroom", heros_fungus, HEROIS_FUNGI_VESTIS }
+      "mushroom", heros_fungus, HEROIS_FUNGI_VESTIS },
+    { "rabbit-remade", "statuae/rabbit-remade.glb",
+      "rabbit-seamstress", heros_cunicula, HEROIS_CUNICULAE_VESTIS }
 };
 
 #define FIGURARUM  ((i32)(magnitudo(FIGURAE) / magnitudo(FIGURAE[0])))
