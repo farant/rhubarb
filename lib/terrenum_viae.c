@@ -470,10 +470,7 @@ _indicem_struere (
             s32 x;
             s32 z;
 
-            si (s->pons)
-            {
-                perge;
-            }
+
             per (z = z_a; z <= z_b; z++)
             {
                 per (x = x_a; x <= x_b; x++)
@@ -693,7 +690,7 @@ terrenum_vias_quaerere (
         f32 t = (p_x * s->d_x + p_z * s->d_z) * s->inversum;
         f32 d;
 
-        /* ante caput pontis via desinit: in faucibus nihil fit */
+        /* ante caput pontis via desinit: ultra id pons ipse est */
         si (   (s->caput_pontis && t < 0.0f)
             || (s->finis_pontis && t > 1.0f))
         {
@@ -707,12 +704,15 @@ terrenum_vias_quaerere (
         {
             optima           = d - f->dimidium;
             inventa          = VERUM;
-            locus->spatium   = optima;
+            /* lorica et capita pontis paulo latiora sunt quam via */
+            locus->spatium   = s->pons ? optima - 1.0f : optima;
             locus->a_media   = d;
             locus->dimidium  = f->dimidium;
             locus->altitudo  = s->y + s->d_y * t;
-            locus->pondus    = s->pondus + s->d_pondus * t;
-            locus->genus     = f->rotae;
+            locus->pondus    = s->pons ? 0.0f : s->pondus
+                + s->d_pondus * t;
+            locus->genus     = s->pons ? (i32)TERRENUM_VIAE_PONS
+                : f->rotae;
         }
     }
     redde inventa;

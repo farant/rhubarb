@@ -18,7 +18,9 @@
 #define FAUCES_LIGNI      6.0f      /* altius: capreoli, non pali */
 #define ASSER             0.52f
 #define PALORUM_SPATIUM   5.0f
-#define LAPIDIS_SPATIUM   1.35f
+#define LAPIDIS_SPATIUM   1.60f
+#define ACCESSUS          3.5f      /* ante caput: angulum ripae tegit */
+#define ACCESSUS_IMUS     0.55f     /* finis eius sub via latet */
 
 /* color linearis fere planus; materiae indices */
 nomen structura {
@@ -247,6 +249,48 @@ _pilae_faciem (
     }
 }
 
+/* ante utrumque caput: solum paulo sub viam descendens, ut inter viam
+ * obliquam et pontem aqua non hiet. @corpus: latera quoque et tergum */
+interior vacuum
+_accessus_struere (
+    StatuaStructor* s,
+               s32  dorsum,
+               s32  latera,
+    constans Corpus* c,
+               f32  w,
+               b32  corpus)
+{
+    s32 k;
+    s32 j;
+
+    per (k = ZEPHYRUM; k < II; k++)
+    {
+                       f32 z0    = k == ZEPHYRUM ? 0.0f : c->longitudo;
+                       f32 z1    = k == ZEPHYRUM ? -ACCESSUS
+                           : c->longitudo + ACCESSUS;
+                       f32 a     = _dorsum(c, z0) - 0.03f;
+                       f32 b     = _dorsum(c, z0) - ACCESSUS_IMUS;
+        StereometriaVector intus = _v(0.0f, a - 50.0f, z0);
+
+        _quadrum(s, dorsum, _v(-w, a, z0), _v(-w, b, z1), _v(w, b, z1),
+            _v(w, a, z0), intus);
+        si (!corpus)
+        {
+            perge;
+        }
+        intus = _v(0.0f, c->imum, z0);
+        per (j = -I; j <= I; j += II)
+        {
+            f32 u = (f32)j * w;
+
+            _quadrum(s, latera, _v(u, c->imum, z0), _v(u, c->imum, z1),
+                _v(u, b, z1), _v(u, a, z0), intus);
+        }
+        _quadrum(s, latera, _v(-w, c->imum, z1), _v(w, c->imum, z1),
+            _v(w, b, z1), _v(-w, b, z1), intus);
+    }
+}
+
 /* prora pilae: aquam secat */
 interior vacuum
 _proram_struere (
@@ -361,6 +405,7 @@ _lapideum_struere (
     }
     _segmentum(l, c, c->longitudo - RIPAE_MURUS, c->imum, c->longitudo,
         c->imum, FALSUM);
+    _accessus_struere(l->s, l->dorsum, l->strata, c, c->latus, VERUM);
     /* pilae breves ad quattuor capita loricae */
     per (k = ZEPHYRUM; k < II; k++)
     {
@@ -429,6 +474,7 @@ _ligneum_struere (
             _v(exstat - 0.07f, _dorsum(c, z) - 0.12f, z),
             _v(w * 2.0f + exstat, 0.12f, passus * 0.90f));
     }
+    _accessus_struere(s, asseres[ZEPHYRUM], tignum, c, w, FALSUM);
     per (j = -I; j <= I; j += II)
     {
         f32 x = (f32)j * w * 0.72f;
@@ -550,6 +596,7 @@ _gressum_struere (
                 z0));
         }
     }
+    _accessus_struere(s, m, m, c, w, FALSUM);
     redde statua_structor_finire(s);
 }
 
@@ -652,12 +699,16 @@ viae_vadum_struere (
         f32 x = t->dimidium + 0.75f + a * 0.35f;
         f32 z = ((f32)k + 0.5f) * l / (f32)n + b * 0.25f;
 
-        /* gleba infra superficiem fere tota: summa plana eminet */
-        statua_structor_gleba(s, materiae[k & I], _v(x, 0.16f - altum
-            * 0.5f, z), _v(0.60f + e * 0.14f, altum * 0.5f + 0.04f
-            * e, 0.50f + e * 0.10f), 0.22f, f);
+        /* truncus latus: tabula plana supra aquam, latera sub ea */
+        statua_structor_tubus(s, materiae[k & I], _v(x, -altum, z),
+            0.80f + e * 0.10f, _v(x + a * 0.08f, 0.13f + e * 0.05f, z),
+            0.66f + e * 0.10f, VII, 0.0f, 1.0f, VERUM);
+        statua_structor_tubus(s, materiae[(k + I) & I], _v(x + a
+            * 0.08f, 0.13f + e * 0.05f, z), 0.66f + e * 0.10f, _v(x
+            + a * 0.08f, 0.21f + e * 0.05f, z), 0.56f + e * 0.10f, VII,
+            0.0f, 1.0f, VERUM);
         statua_structor_capsa(g, m, _v(x, -altum, z), _v(1.1f, altum
-            + 0.14f, 1.1f));
+            + 0.21f, 1.1f));
     }
     opus->gressus = statua_structor_finire(g);
     redde opus->gressus

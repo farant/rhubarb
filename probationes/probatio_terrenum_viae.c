@@ -407,11 +407,13 @@ _sectio_pons (
     CREDO_VERUM(t->x0 > 60.0f && t->x1 < 100.0f);
     CREDO_VERUM(t->y0 > t->aqua + 1.0f && t->y1 > t->aqua + 1.0f);
     CREDO_VERUM(t->imum < t->aqua);
-    CREDO_GRADUS("sub ponte via nec solum nec locum habet");
+    CREDO_GRADUS("sub ponte solum manet, sed saxa et plantae absunt");
     x = (t->x0 + t->x1) * 0.5f;
     z = (t->z0 + t->z1) * 0.5f;
-    CREDO_FALSUM(terrenum_vias_quaerere(v, x, z, &locus)
-        && locus.spatium < 0.0f);
+    CREDO_NECESSE(terrenum_vias_quaerere(v, x, z, &locus));
+    CREDO_AEQUALIS_I32(locus.genus, (i32)TERRENUM_VIAE_PONS);
+    CREDO_VERUM(locus.pondus <= 0.0f);
+    CREDO_VERUM(terrenum_viae_spatium(&regio, x, z) < 0.0f);
     CREDO_VERUM(fabs((f64)(terrenum_altitudo_nuda(&regio, x, z)
         - terrenum_altitudo_nuda(&nuda, x, z))) < 0.001);
     CREDO_GRADUS("in capite pontis solum ad libram pontis est");

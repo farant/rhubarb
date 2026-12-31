@@ -2253,7 +2253,7 @@ _viam_pingere (
 
     si (   !regio->via.quaerere
         || !regio->via.quaerere(regio->via.datum, x, z, &via)
-        || via.spatium > 1.2f)
+        || via.genus == TERRENUM_VIAE_PONS || via.spatium > 1.2f)
     {
         redde;
     }

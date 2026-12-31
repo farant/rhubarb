@@ -465,7 +465,9 @@ enumeratio {
     TERRENUM_VIAE_SEMITA = 0,     /* trita tantum: solum manet */
     TERRENUM_VIAE_CALLIS,
     TERRENUM_VIAE_HERBOSA,        /* sulci rotarum, medium herbosum */
-    TERRENUM_VIAE_TRITA           /* sulci in terra nuda */
+    TERRENUM_VIAE_TRITA,          /* sulci in terra nuda */
+    TERRENUM_VIAE_PONS            /* solum nec formatur nec pingitur
+                                   * (pondus 0); saxa et plantae absunt */
 };
 
 nomen structura {

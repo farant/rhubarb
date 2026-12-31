@@ -25,6 +25,7 @@
 #include "ambulator_sedes.h"
 #include "ambulator_silva.h"
 #include "ambulator_viae.h"
+#include "ambulator_viae_opera.h"
 #include "imago.h"
 #include "imago_png.h"
 #include "orbis.h"
@@ -426,6 +427,20 @@ _transitus_imprimere (
                    s32  j;
                    s32  i;
                    s32  n;
+    constans TerrenumViaeTransitus* u = terrenum_vias_transitus(
+        t->v.solum, &n);
+
+    per (k = ZEPHYRUM; k < n; k++)
+    {
+        printf("opus %d %s via %d genus %u: %.0f %.0f %.1f ad %.0f %.0f"
+            " %.1f, aqua %.1f imum %.1f madida %.0f gyrus %.0f\n", k,
+            u[k].genus == ORBIS_TRANSITUS_PONS ? "PONS" : "vadum",
+            u[k].via, u[k].via_genus, (f64)u[k].x0, (f64)u[k].z0,
+            (f64)u[k].y0, (f64)u[k].x1, (f64)u[k].z1, (f64)u[k].y1,
+            (f64)u[k].aqua, (f64)u[k].imum, (f64)u[k].madida,
+            atan2((f64)(u[k].x1 - u[k].x0), (f64)(u[k].z0 - u[k].z1))
+                * 57.29578);
+    }
 
     per (k = ZEPHYRUM; k < v->viarum; k++)
     {
@@ -662,6 +677,30 @@ _optiones_legere (
     redde k == argc && o->gradus >= I && !o->charta == !o->imago;
 }
 
+/* ubi miliaria stent: numerus lapidis ex ordine non patet, sed locus */
+interior vacuum
+_opera_imprimere (
+    constans Opus* t)
+{
+    AmbulatorViaeOpera* o = (AmbulatorViaeOpera*)piscina_allocare(
+        t->piscina, magnitudo(*o));
+                   i32  k;
+
+    si (!o || !ambulator_viae_opera_parare(o, t->piscina, &t->v,
+        &t->regio, NIHIL))
+    {
+        imprimere("opera viarum desunt\n");
+        redde;
+    }
+    imprimere("opera: pontes %u, vada %u, miliaria %u\n", o->pontium,
+        o->vadorum, o->miliariorum);
+    per (k = o->pontium + o->vadorum; k < o->operum; k++)
+    {
+        imprimere("miliarium %.0f %.0f\n", (f64)o->opera[k].x,
+            (f64)o->opera[k].z);
+    }
+}
+
 integer
 principale (
       integer   argc,
@@ -701,6 +740,7 @@ principale (
     {
         _lineas_imprimere(&t.v);
         _transitus_imprimere(&t);
+        _opera_imprimere(&t);
     }
     si (t.o.charta && !_pingere(&t))
     {
