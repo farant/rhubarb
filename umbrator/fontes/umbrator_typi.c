@@ -265,6 +265,11 @@ umbrator_typus_titulus (
     {
         redde "integer";
     }
+    si (   typus == (i32)UMBRATOR_TYPUS_SERIES_F4
+        || typus == (i32)UMBRATOR_TYPUS_SERIES_M4)
+    {
+        redde "series";
+    }
     si (typus < (i32)UMBRATOR_TYPUS_STRUCTURA)
     {
         redde "sedes";

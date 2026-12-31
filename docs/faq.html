@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2574 questions in 714 units · quomodo 1456 · cur 346 · quid 354 · possumne 411 · quando 3 · quare 4</p>
+<p class="nota">2569 questions in 712 units · quomodo 1452 · cur 344 · quid 356 · possumne 411 · quando 2 · quare 4</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -43,6 +43,7 @@
 <li><a href="#ambulator_constitutio">ambulator_constitutio</a> <span class="nota">3</span></li>
 <li><a href="#ambulator_defectus">ambulator_defectus</a> <span class="nota">3</span></li>
 <li><a href="#ambulator_dies">ambulator_dies</a> <span class="nota">2</span></li>
+<li><a href="#ambulator_fumaria">ambulator_fumaria</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_gigas">ambulator_gigas</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_hypogeum">ambulator_hypogeum</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_iussum">ambulator_iussum</a> <span class="nota">4</span></li>
@@ -103,6 +104,9 @@
 <li><a href="#cadentia_viva">cadentia_viva</a> <span class="nota">2</span></li>
 <li><a href="#calendario_visus">calendario_visus</a> <span class="nota">2</span></li>
 <li><a href="#calendarium_liturgicum">calendarium_liturgicum</a> <span class="nota">3</span></li>
+<li><a href="#campana">campana</a> <span class="nota">2</span></li>
+<li><a href="#campana_horae">campana_horae</a> <span class="nota">3</span></li>
+<li><a href="#campana_liber">campana_liber</a> <span class="nota">1</span></li>
 <li><a href="#canon">canon</a> <span class="nota">11</span></li>
 <li><a href="#cantor">cantor</a> <span class="nota">4</span></li>
 <li><a href="#cantuale">cantuale</a> <span class="nota">3</span></li>
@@ -239,6 +243,7 @@
 <li><a href="#fourier">fourier</a> <span class="nota">3</span></li>
 <li><a href="#fractio">fractio</a> <span class="nota">8</span></li>
 <li><a href="#friatio">friatio</a> <span class="nota">7</span></li>
+<li><a href="#fumarium">fumarium</a> <span class="nota">1</span></li>
 <li><a href="#functio">functio</a> <span class="nota">3</span></li>
 <li><a href="#gabc">gabc</a> <span class="nota">3</span></li>
 <li><a href="#gabc_carmen">gabc_carmen</a> <span class="nota">3</span></li>
@@ -463,7 +468,8 @@
 <li><a href="#nuntium">nuntium</a> <span class="nota">3</span></li>
 <li><a href="#nuntium_schema">nuntium_schema</a> <span class="nota">2</span></li>
 <li><a href="#oceanus">oceanus</a> <span class="nota">3</span></li>
-<li><a href="#opifices">opifices</a> <span class="nota">5</span></li>
+<li><a href="#opifices">opifices</a> <span class="nota">4</span></li>
+<li><a href="#oppidum_caminus">oppidum_caminus</a> <span class="nota">1</span></li>
 <li><a href="#orbis">orbis</a> <span class="nota">11</span></li>
 <li><a href="#orbis_alveus">orbis_alveus</a> <span class="nota">2</span></li>
 <li><a href="#orbis_flumen">orbis_flumen</a> <span class="nota">3</span></li>
@@ -1047,6 +1053,13 @@
 <div class="responsum">Settings dies.secundae (seconds a whole day lasts, 1200) and dies.tempori (days in each season, 3). For one run, -dies N and -tempus-dies N win over them; -dies 0 stops the clock. Without -dies the clock only runs by itself when a person plays in endless ground.<br><span class="nota">symbolum <code>ambulator_dies_mores_ordinarii</code></span></div></li>
 <li id="ambulator_dies-2"><span class="status">cur</span>why does the walker ignore -hora or -tempus-anni?
 <div class="responsum">The saved character has its own time of day, season and day, and they win. The two options are the start for a character that has none yet. In play, t and T move the clock and X changes the season. Runs with -passus never read the saved day.<br><span class="nota">symbolum <code>ambulator_diem_legere</code></span></div></li>
+</ol>
+
+<h2 id="ambulator_fumaria">ambulator_fumaria</h2>
+<p class="nota"><a href="../include/ambulator_fumaria.h"><code>include/ambulator_fumaria.h</code></a> · <a href="../lib/ambulator_fumaria.interrogationes.stml"><code>lib/ambulator_fumaria.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="ambulator_fumaria-1"><span class="status">quomodo</span>how do I change when the chimneys of the hill town smoke?
+<div class="responsum">The hours are in lib/munia.c: the table IGNES for bakery, smithy and tavern, munia_focus for homes. ambulator_fumaria only connects each chimney with its place. In the walker, -fumaria 0 turns all smoke off.<br><span class="nota">symbolum <code>ambulator_fumaria_curare</code> <code>munia_ignis</code> <code>munia_focus</code> · via <a href="../lib/munia.c"><code>lib/munia.c</code></a></span></div></li>
 </ol>
 
 <h2 id="ambulator_gigas">ambulator_gigas</h2>
@@ -1663,6 +1676,33 @@
 <div class="responsum">The ordinary form (General Roman Calendar of 1969) with the proper calendar of the United States: Epiphany on the Sunday 2-8 January, Ascension and Corpus Christi moved to Sunday, Thanksgiving among the anchors, and US holy days of obligation in calendarium_dies_obligationis (Sundays excluded). The saints' table is current to CALENDARIUM_SANCTORALE_VIGENS (&quot;2026-02&quot;); its source extract is probationes/fixa/liturgia/usccb_sanctorale.tsv. Note gradus (GradusCelebrationis) is only for DISPLAY; precedence is the separate ordo field (OrdoTabulae, the Universal Norms table, smaller number wins).<br><span class="nota">symbolum <code>AnchoresMobiles</code> <code>CALENDARIUM_SANCTORALE_VIGENS</code> <code>calendarium_dies_obligationis</code> · via <a href="../include/calendarium_liturgicum.h"><code>include/calendarium_liturgicum.h</code></a></span></div></li>
 <li id="calendarium_liturgicum-3"><span class="status">quomodo</span>how do I get the date of a movable feast such as Easter or Ash Wednesday in a given year?
 <div class="responsum">calendarium_anchorae(cal, annus) returns an AnchoresMobiles for that CIVIL year with pascha, feria_iv_cinerum, pentecoste, dominica_i_adventus, christus_rex and the rest. For any named feast, calendarium_invenire_festum(cal, titulus, annus) takes the exact full or short title and returns its date that year (the new date if transferred), or a Dies of 0-0-0 when not found. Careful with the lectionary cycle: calendarium_cyclus_dominicalis(annus) wants the LITURGICAL year, i.e. the civil year in which it ENDS (Advent 2025 begins year 2026); calendarium_obtinere_diem computes that for you.<br><span class="nota">symbolum <code>calendarium_anchorae</code> <code>calendarium_invenire_festum</code> <code>calendarium_cyclus_dominicalis</code> · via <a href="../lib/calendarium_liturgicum.c"><code>lib/calendarium_liturgicum.c</code></a></span></div></li>
+</ol>
+
+<h2 id="campana">campana</h2>
+<p class="nota"><a href="../include/campana.h"><code>include/campana.h</code></a> · <a href="../lib/campana.interrogationes.stml"><code>lib/campana.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="campana-1"><span class="status">quomodo</span>how do I make the sound of a bell without a recording?
+<div class="responsum">Fill a CampanaForma with partials (or read one from musica/campanae.stml with campana_liber), set a note or a size in CampanaMores, call campana_parare once, then campana_ictum_addere for each strike. Strikes add up, so a bell struck while it still rings sounds right.<br><span class="nota">symbolum <code>campana_parare</code> <code>campana_ictum_addere</code> · via <a href="../tools/campana_audire.c"><code>tools/campana_audire.c</code></a></span></div></li>
+<li id="campana-2"><span class="status">quomodo</span>how do I make a bell sound far away?
+<div class="responsum">Set distantia in the strike: high partials lose more than low ones. Loudness is yours to lower. To change the distance while it rings, render two bands with frequentia_ab and frequentia_ad and set their gains separately, as lib/ambulator_campana.c does.<br><span class="nota">symbolum <code>CampanaIctus</code> <code>campana_aeris_pars</code></span></div></li>
+</ol>
+
+<h2 id="campana_horae">campana_horae</h2>
+<p class="nota"><a href="../include/campana_horae.h"><code>include/campana_horae.h</code></a> · <a href="../lib/campana_horae.interrogationes.stml"><code>lib/campana_horae.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="campana_horae-1"><span class="status">quomodo</span>how do I ring the hours by a game clock?
+<div class="responsum">Call campana_horae_gradui every frame with the hour and the length of a day in seconds. It returns the strokes that fall now, at most one for the hour and one for the prayers.<br><span class="nota">symbolum <code>campana_horae_gradui</code> · via <a href="../lib/ambulator_campana.c"><code>lib/ambulator_campana.c</code></a></span></div></li>
+<li id="campana_horae-2"><span class="status">quid</span>what if a game hour is too short for twelve strokes?
+<div class="responsum">The strokes come faster so that they fill at most 60 percent of the hour. If even that would be too fast, one stroke is rung.<br><span class="nota">symbolum <code>campana_horae_passus</code></span></div></li>
+<li id="campana_horae-3"><span class="status">quid</span>can the Angelus run into the hour strokes?
+<div class="responsum">No. It starts three stroke lengths after the last hour stroke, may run on into hours that are silent, comes faster if the next ringing hour is near, and is left out when even that does not fit.<br><span class="nota">symbolum <code>campana_horae_gradui</code></span></div></li>
+</ol>
+
+<h2 id="campana_liber">campana_liber</h2>
+<p class="nota"><a href="../include/campana_liber.h"><code>include/campana_liber.h</code></a> · <a href="../lib/campana_liber.interrogationes.stml"><code>lib/campana_liber.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="campana_liber-1"><span class="status">quomodo</span>how do I add a new bell without changing code?
+<div class="responsum">Add a campana line to the sheet with a titulus, a forma and either tonus or diametrum. Hear it with bin/campana_audire. The reader refuses the whole sheet and names the line if an attribute is misspelled.<br><span class="nota">symbolum <code>campana_librum_legere</code> <code>campana_libri_invenire</code> · via <a href="../musica/campanae.stml"><code>musica/campanae.stml</code></a></span></div></li>
 </ol>
 
 <h2 id="canon">canon</h2>
@@ -3483,6 +3523,13 @@
 <div class="responsum">crc = crc32_initiare(); then crc = crc32_addere(crc, data, n) for each piece; finally crc32_finire(crc) inverts the bits. Feed addere the running value, never the finished one. crc32_calculare does it in one call. The polynomial is the IEEE one (0xEDB88320, reflected), as in ZIP, PNG and Ethernet.<br><span class="nota">symbolum <code>crc32_initiare</code> <code>crc32_addere</code> <code>crc32_finire</code> <code>crc32_calculare</code></span></div></li>
 <li id="friatio-7"><span class="status">quid</span>what type do the friatio functions return, signed or unsigned?
 <div class="responsum">Unsigned: i32 is unsigned in this house (s32 is the signed one), so the 32-bit results wrap with defined arithmetic and print with %u or 0x%08X. Digests are arrays of i8, which is unsigned char. The input bytes are hashed as unsigned too, so results do not depend on whether the platform's char is signed.<br><span class="nota">symbolum <code>friatio_fnv1a</code> <code>crc32_calculare</code> <code>sha256_friare</code></span></div></li>
+</ol>
+
+<h2 id="fumarium">fumarium</h2>
+<p class="nota"><a href="../include/fumarium.h"><code>include/fumarium.h</code></a> · <a href="../lib/fumarium.interrogationes.stml"><code>lib/fumarium.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="fumarium-1"><span class="status">quomodo</span>how do I make smoke come out of a chimney?
+<div class="responsum">Give one FumariumFons per chimney (its mouth in world units) to fumarium_fontes_ponere. Every frame set .vis to the strength of the fire (0 cold, 1 full), call fumarium_curare with the viewer's place, the wind and the elapsed time, then fumarium_vapores and hand its puffs to the renderer (StatuaPictrixLux.vapores).<br><span class="nota">symbolum <code>fumarium_initiare</code> <code>fumarium_fontes_ponere</code> <code>fumarium_curare</code> <code>fumarium_vapores</code> · via <a href="../lib/ambulator_fumaria.c"><code>lib/ambulator_fumaria.c</code></a></span></div></li>
 </ol>
 
 <h2 id="functio">functio</h2>
@@ -6168,6 +6215,13 @@
 <div class="responsum">opifices_abicere(o, ticket). A job that has not started never runs; a running job finishes (or stops early if it polls opificis_abruptum on its context) and its result is thrown away. The ticket is unknown from then on.<br><span class="nota">symbolum <code>opifices_abicere</code> <code>opificis_abruptum</code></span></div></li>
 <li id="opifices-5"><span class="status">quomodo</span>how do I see what the background threads were doing?
 <div class="responsum">opifices_commentarium_ponere(o, commentarius, &quot;name&quot;) gives every worker its own line in the flight recorder. opifices_opus_nominare names the jobs of a function; inside a job, opificis_linea(contextus) is the line for finer marks. Nothing is shared: each worker writes only its own line.<br><span class="nota">symbolum <code>opifices_commentarium_ponere</code> <code>opifices_opus_nominare</code> <code>opificis_linea</code></span></div></li>
+</ol>
+
+<h2 id="oppidum_caminus">oppidum_caminus</h2>
+<p class="nota"><a href="../include/oppidum_caminus.h"><code>include/oppidum_caminus.h</code></a> · <a href="../lib/oppidum_caminus.interrogationes.stml"><code>lib/oppidum_caminus.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="oppidum_caminus-1"><span class="status">quomodo</span>where does the chimney of a town house stand?
+<div class="responsum">oppidum_caminum_locare gives its middle, foot, top and the point where smoke leaves, in town units from the town's origin. It returns FALSUM for a house without a chimney. The town model draws the chimney from the same numbers.<br><span class="nota">symbolum <code>oppidum_caminum_locare</code> · via <a href="../lib/ambulator_fumaria.c"><code>lib/ambulator_fumaria.c</code></a></span></div></li>
 </ol>
 
 <h2 id="orbis">orbis</h2>

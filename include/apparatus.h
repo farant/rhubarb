@@ -92,7 +92,7 @@ nomen structura {
 } ApparatusOccupatum;
 
 nomen structura {
-                           i32  semen;
+                           i32 semen;
     /* AD solem; y sursum */
                            s32  soles[APPARATUS_SOLES][III];
                            s32  parietum;
@@ -180,7 +180,7 @@ nomen structura {
 /* Redde: NIHIL si argumentum NIHIL aut memoria deficit */
 ApparatusPositiones*
 apparatus_struere (
-                  Piscina* piscina,
+                    Piscina* piscina,
     constans ApparatusLocus* locus);
 
 /* vocantis positio ultra regulas; FALSUM si plenum */
@@ -241,16 +241,16 @@ nomen b32 (*ApparatusResponsum)(
 
 nomen structura {
         constans vacuum* datum;
-    ApparatusResponsum responsa[APPARATUS_USUUM];
+     ApparatusResponsum  responsa[APPARATUS_USUUM];
 } ApparatusStilus;
 
 /* Redde: quot positionibus responsum sit */
 s32
 apparatus_pingere (
-           constans ApparatusStilus* stilus,
-         constans ApparatusPositio* e,
-                                 s32 numerus,
-                    StatuaStructor* pictura,
-                    StatuaStructor* gressus);
+            constans ApparatusStilus* stilus,
+           constans ApparatusPositio* e,
+                                 s32  numerus,
+                      StatuaStructor* pictura,
+                      StatuaStructor* gressus);
 
 #endif /* APPARATUS_H */

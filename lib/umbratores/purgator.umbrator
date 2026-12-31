@@ -1,0 +1,10 @@
+/* purgator.umbrator - profunditatem VISUS solius vacuat (z ZEPHYRUM:
+ * procul, profunditas inversa), cum apparatu qui sine probatione
+ * scribit: pars atlantis purgatur, ceterae manent (umbrae focorum) */
+
+includere "triangulum.umbrator"
+
+pixelum vacuum pixela (Vertex v)
+{
+    f32 u = v.uv.x;
+}

@@ -2703,11 +2703,20 @@
   <vocabulum lemma="plicatio" lingua="latina" classis="substantivum" nota="actus plicandi (Vitr.); incola.c 2026-12-30">
     <forma textus="plicatio" casus="nominativus" numerus="singularis" genus="femininum"/>
   </vocabulum>
+  <vocabulum lemma="subgrunda" lingua="latina" classis="substantivum" nota="pars tecti extra parietem prominens (Varro); oppidum_apparatus.c 2026-12-30">
+    <forma textus="subgrunda" casus="nominativus" numerus="singularis" genus="femininum"/>
+  </vocabulum>
   <vocabulum lemma="sceletus" lingua="latina" classis="substantivum" nota="ossa corporis coniuncta (Apul. sceletus, Graece skeletos); sceletus.c 2026-12-30">
     <forma textus="sceletus" casus="nominativus" numerus="singularis" genus="masculinum"/>
   </vocabulum>
   <vocabulum lemma="carrarius" lingua="latina" classis="adiectivum" nota="ad carros pertinens (Latinum medium): via carraria = via qua carri vehuntur (Anglice 'cart road'); oppidum_rete.h 2026-12-30">
     <forma textus="carraria" casus="nominativus" numerus="singularis" genus="femininum"/>
+  </vocabulum>
+  <vocabulum lemma="decibellum" lingua="latina" classis="substantivum" nota="Latine de Anglico decibel (dB); lib/campana.c 2026-12-30">
+    <forma textus="decibella" casus="nominativus" numerus="pluralis" genus="neutrum"/>
+  </vocabulum>
+  <vocabulum lemma="oscillatio" lingua="latina" classis="substantivum" nota="motus penduli (oscillare); lib/campana_statua.c 2026-12-30">
+    <forma textus="oscillatio" casus="nominativus" numerus="singularis" genus="femininum"/>
   </vocabulum>
   <vocabulum lemma="procyon" lingua="latina" classis="substantivum" nota="Procyon lotor, bestia larvata (Linnaeus); heros_procyon.h 2026-12-30">
     <forma textus="procyon"/>
@@ -2810,9 +2819,6 @@
     nota="submissio, submissionis N 3 F (actus submittendi, a submittere): pictura machinae graphicae tradita (lib/pictrix_notae.c, 2026-12-31)">
     <forma textus="submissio" casus="nominativus" numerus="singularis"/>
   </vocabulum>
-  <vocabulum lemma="subgrunda" lingua="latina" classis="substantivum" nota="pars tecti extra parietem prominens (Varro); oppidum_apparatus.c 2026-12-30">
-    <forma textus="subgrunda" casus="nominativus" numerus="singularis" genus="femininum"/>
-  </vocabulum>
   <vocabulum lemma="sarcinatrix" lingua="latina" classis="substantivum" nota="mulier vestes sarciens (Plaut.); incola.h 2026-12-31">
     <forma textus="sarcinatrix"/>
     <forma textus="sarcinatricis"/>
@@ -2829,11 +2835,12 @@
   <vocabulum lemma="tunicula" lingua="latina" classis="substantivum" nota="tunica parva (Plaut., Varro); incola.h 2026-12-31">
     <forma textus="tunicula"/>
   </vocabulum>
-  <vocabulum lemma="oscillatio" lingua="latina" classis="substantivum" nota="motus huc illuc (Petr.); incola_motus.c 2026-12-31">
-    <forma textus="oscillatio"/>
-  </vocabulum>
   <vocabulum lemma="perpendicularis" lingua="latina" classis="adiectivum" nota="ad perpendiculum directus (Latinum mensorum); membrum_flexum.c 2026-12-31">
     <forma textus="perpendicularis"/>
+  </vocabulum>
+  <vocabulum lemma="fumarium" lingua="latina" classis="substantivum" nota="exitus fumi in tecto (Colum., Mart.); fumarium.h 2026-12-31">
+    <forma textus="fumarium" casus="nominativus" numerus="singularis" genus="neutrum"/>
+    <forma textus="fumaria" casus="nominativus" numerus="pluralis" genus="neutrum"/>
   </vocabulum>
   <vocabulum lemma="aq" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: differentia punctorum a et q; pannus.c 2026-12-31"/>
   <vocabulum lemma="wa" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: pondus puncti a; pannus.c 2026-12-31"/>
