@@ -5231,7 +5231,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "aqua", _sectio_aqua, NIHIL, NIHIL, NIHIL, NIHIL },
     { "flumina", _sectio_flumina, NIHIL, NIHIL, NIHIL, NIHIL },
     { "vapores", _sectio_vapores, NIHIL, NIHIL, NIHIL, NIHIL },
-    { "foci", _sectio_foci, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "foci", _sectio_foci, NIHIL, NIHIL, "gravis", NIHIL },
     { "qualitas", _sectio_qualitas, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

@@ -3055,13 +3055,13 @@ _focos_cellare (
     truncus->foci_reticulum[III]       = (f32)columnae;
     per (k = ZEPHYRUM; k < FOCI_CELLAE; k++)
     {
-        f32 x       = minima[ZEPHYRUM] + (f32)(k % columnae) * latus;
-        f32 z       = minima[I] + (f32)(k / columnae) * latus;
+        f32 x = minima[ZEPHYRUM] + (f32)(k % columnae) * latus;
+        f32 z = minima[I] + (f32)(k / columnae) * latus;
 
         per (j = ZEPHYRUM; j < numerus; j++)
         {
-            f32  u = foci[j].locus[ZEPHYRUM];
-            f32  v = foci[j].locus[II];
+            f32 u = foci[j].locus[ZEPHYRUM];
+            f32 v = foci[j].locus[II];
 
             u = u < x ? x - u : u > x + latus ? u - x - latus : 0.0f;
             v = v < z ? z - v : v > z + latus ? v - z - latus : 0.0f;

@@ -139,6 +139,7 @@ bit for bit (three rooms, two frames each).
 Windows trap: bcd92331c and 269a4c6d3 cannot draw there at all. fxc
 reports a return in the middle of `foci_umbrosi` as X4000 (value possibly
 not set), and warnings are errors. Metal says nothing.
-`umbrator/probationes/probatio_umbrator_hlsl` compiles the shaders with
-D3DCompile, without a graphics card: run it on Windows after every
-shader change, before handing out a hash.
+`probatio_umbratores_vertuntur` (new) compiles the game's own shaders with
+D3DCompile and needs no graphics card. Run it on Windows after every
+shader change, before handing out a hash. (`probatio_umbrator_hlsl` only
+compiles copies in its fixture folder.)
