@@ -326,6 +326,7 @@ _sectio_sagittarius (
     StereometriaMatrix m[HEROIS_ARTICULI];
           StatuaLocata l;
             HerosArcus a;
+    HerosTractusGradus g;
          HerosMensurae q;
                    f32 tarde;
                    i32 k;
@@ -339,9 +340,13 @@ _sectio_sagittarius (
     l.statua    = s;
     l.locatio   = stereometria_translatio(stereometria_vector(3.0f,
         1.0f, -2.0f));
-    a.ante       = stereometria_vector(0.0f, 0.0f, 1.0f);
-    a.manubrium  = stereometria_vector(2.84f, 2.1f, -1.54f);
-    a.nervus     = stereometria_vector(2.84f, 2.1f, -2.22f);
+    a.ante = stereometria_vector(0.0f, 0.0f, 1.0f);
+    CREDO_VERUM(heros_tractum_metiri(&a.tractus, s, 1.0f));
+    heros_tractus_gradum(&a.tractus, 1.0f, &g);
+    a.manubrium = stereometria_vector(3.0f - a.tractus.dextra, 1.0f
+        + a.tractus.altum, -2.0f + g.ante);
+    a.nervus = stereometria_vector(3.0f - a.tractus.dextra, 1.0f
+        + a.tractus.altum, -2.0f + g.ante + g.nervus);
     CREDO_VERUM(heros_figura_est(s));
     CREDO_FALSUM(heros_figura_est(NIHIL));
     CREDO_GRADUS("sine arcu cyclus manet");

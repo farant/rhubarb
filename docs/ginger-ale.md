@@ -369,7 +369,6 @@ The player figures made by us, and the way their limbs bend.
 | `heros_motus` | Every animation the walker and the dungeon ask for. | `heros_motus_addere(statua, piscina)` |
 | `heros_plagula` | Hands our own figures to the games as if they were model files. | `heros_plagula("statuae/fox-remade.glb", piscina)` |
 | `heros_procyon` | The raccoon wizard. | `heros_procyon(piscina)` |
-| `heros_sagittarius` | A player figure draws the bow: hands follow handle and string, chest turns. | `heros_sagittarium_locare(&s, &arcus, mundi, &locata)` |
 | `heros_vulpes` | The fox tinkerer. | `heros_vulpes(piscina)` |
 | `membrum_flexum` | Bends an arm or a leg so that its end reaches a point. | `membrum_flectere(radix, meta, a, b, polus)` |
 
@@ -403,6 +402,15 @@ watch it from all sides, `-tabula OUT.png` a picture sheet.
 | `pendula` | Tail, ears, bag and pan swing behind any posture. | `pendula_agere(&p, matrices, &locatio, ventus, dt)` |
 | `artus` | Hand to a point, feet onto uneven ground, head towards a target, weight over the feet, within the limits of the joints. | `artus_bracchium_tendere(&s, matrices, 0, meta, 1.0f)` |
 | `gressus` | Walking and running worked out from leg length and speed; the standing foot never slides. | `gressum_parare(&g, &s, 1.2f, NIHIL)` |
+
+### `sagittarius`
+
+A player figure draws the bow, fitted to its own body.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `heros_sagittarius` | A player figure draws the bow: hands follow handle and string, chest turns. | `heros_sagittarium_locare(&s, &arcus, mundi, &locata)` |
+| `heros_tractus` | Fits the bow to a figure: measures arms, chest and hat, then picks handle, draw length, chest turn and elbow. | `heros_tractum_metiri(&t, statua, scala)` |
 
 ### `motus_figurae`
 

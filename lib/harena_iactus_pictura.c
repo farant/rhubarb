@@ -1,6 +1,7 @@
 /* harena_iactus_pictura.c - vide harena_iactus_pictura.h */
 
 #include "harena_iactus_pictura.h"
+#include "heros_tractus.h"
 #include "statua.h"
 #include "statua_structor.h"
 #include "stereometria.h"
@@ -25,14 +26,10 @@
 #define VESTIGIUM_LONGUM 0.07f     /* secundae: linea post volantem */
 #define ARCUS_ALTUS    0.98f       /* manus supra pedes */
 #define ARCUS_ANTE     0.42f
-#define NERVI_Z        (-0.14f)    /* nervus laxus */
-#define NERVI_Y        0.68f
+#define NERVI_Z        HEROS_ARCUS_NERVUS
+#define NERVI_Y        HEROS_ARCUS_CORNU
 #define NERVI_TRACTUS  0.42f
-#define ARCUS_DEXTER   0.32f       /* figurae domi factae: addita */
-#define ARCUS_LONGE    0.04f       /* bracchium sinistrum extenditur */
-#define ARCUS_SUPRA    0.15f
-#define ARCUS_INCLINIS 0.50f       /* radiantes: cornu summum dextrorsum */
-#define TRACTUS_LONGE  0.12f
+#define SCALAE_ERROR   0.05f       /* infra: mensura manet */
 
 /* glans simplex 0.9, magna 1.8: hae ipsae */
 hic_manens constans f32 ANULI_RADII[ANULI] = {
@@ -58,7 +55,11 @@ structura HarenaIactusPictura {
     Forma truncus;
     Forma arcus;                   /* manubrium in origine, frons +z */
     Forma nervus;
-      b32 domesticae[PUGNA_ATHLETAE];
+    constans Statua* mensae[PUGNA_ATHLETAE];   /* statuae mensae */
+             f32 scalae[PUGNA_ATHLETAE];
+    HerosTractus tractus[PUGNA_ATHLETAE];
+             f32 ultimae[PUGNA_ATHLETAE];   /* tensiones, et quando */
+             f32 tempora[PUGNA_ATHLETAE];
 };
 
 interior StereometriaVector
@@ -556,11 +557,12 @@ _arcum_gerit (
 interior b32
 _arcum_invenire (
     constans HarenaIactusLusor* l,
-                           b32  domestica,
-                           f32  pars,
-            StereometriaVector* locus,
-         StereometriaQuaternio* gyrus,
-                           f32* z_nervi)
+               constans HerosTractus* tractus,
+                                 f32  emissio,
+                                 f32  pars,
+                  StereometriaVector* locus,
+               StereometriaQuaternio* gyrus,
+                                 f32* z_nervi)
 {
     f32 ad_x = l->spectat_x;
     f32 ad_z = l->spectat_z;
@@ -574,18 +576,25 @@ _arcum_invenire (
     *gyrus = _gyrus((f32)atan2((f64)ad_x, (f64)ad_z));
     si (l->manus.tendit || l->manus.series || l->vultus > 0.0f)
     {
-        f32 pars_d  = domestica ? 1.0f : 0.0f;
-        f32 dextra  = ARCUS_DEXTER * pars_d;
-        f32 ante    = ARCUS_ANTE + ARCUS_LONGE * pars_d;
+        si (tractus->valet)
+        {
+            HerosTractusGradus g;
 
-        locus->x += ad_x * ante - ad_z * dextra;
-        locus->y += ARCUS_SUPRA * pars_d;
-        locus->z += ad_z * ante + ad_x * dextra;
-        *z_nervi  = NERVI_Z - (NERVI_TRACTUS + TRACTUS_LONGE * pars_d)
-            * l->manus.tensio;
-        *gyrus = stereometria_quaternio_multiplicare(*gyrus,
-            stereometria_quaternio_ex_axe(_v(0.0f, 0.0f, 1.0f),
-                ARCUS_INCLINIS * pars_d));
+            heros_tractus_gradum(tractus, l->manus.tendit
+                ? l->manus.tensio : emissio, &g);
+            locus->x += ad_x * g.ante - ad_z * tractus->dextra;
+            locus->y += tractus->altum - ARCUS_ALTUS;
+            locus->z += ad_z * g.ante + ad_x * tractus->dextra;
+            *gyrus = stereometria_quaternio_multiplicare(*gyrus,
+                stereometria_quaternio_ex_axe(_v(0.0f, 0.0f, 1.0f),
+                    g.inclinatio));
+            *z_nervi = l->manus.tendit ? g.nervus / tractus->arcus
+                : NERVI_Z;
+            redde VERUM;
+        }
+        locus->x += ad_x * ARCUS_ANTE;
+        locus->z += ad_z * ARCUS_ANTE;
+        *z_nervi = NERVI_Z - NERVI_TRACTUS * l->manus.tensio;
         redde VERUM;
     }
     locus->x -= ad_x * 0.3f;
@@ -602,12 +611,18 @@ vacuum
 harena_iactus_picturam_figurae (
     HarenaIactusPictura* p,
                     i32  lusor,
-                    b32  domestica)
+        constans Statua* statua,
+                    f32  scala)
 {
-    si (lusor < PUGNA_ATHLETAE)
+    si (   lusor >= PUGNA_ATHLETAE || (p->mensae[lusor] == statua
+        && fabs((f64)(scala - p->scalae[lusor])) <= (f64)(SCALAE_ERROR
+            * p->scalae[lusor])))
     {
-        p->domesticae[lusor] = domestica;
+        redde;
     }
+    p->mensae[lusor] = statua;
+    p->scalae[lusor] = scala;
+    (vacuum)heros_tractum_metiri(&p->tractus[lusor], statua, scala);
 }
 
 HerosArcus
@@ -632,14 +647,19 @@ harena_iactus_arcum_invenire (
     {
         redde a;
     }
-    a.intentus = _arcum_invenire(l, p->domesticae[lusor],
+    a.intentus = _arcum_invenire(l, &p->tractus[lusor],
+        heros_tractus_emissio(p->ultimae[lusor], mundi
+            - p->tempora[lusor]),
         harena_iactus_pars(iactus, mundi), &a.manubrium, &gyrus,
         &z_nervi);
-    a.tendit  = l->manus.tendit;
-    a.tensio  = l->manus.tensio;
-    a.ante    = _v(l->spectat_x, 0.0f, l->spectat_z);
+    a.tractus  = p->tractus[lusor];
+    a.tendit   = l->manus.tendit;
+    a.tensio   = l->manus.tensio;
+    a.ante     = _v(l->spectat_x, 0.0f, l->spectat_z);
     a.nervus  = stereometria_addere(a.manubrium,
-        stereometria_quaternio_vertere(gyrus, _v(0.0f, 0.0f, z_nervi)));
+        stereometria_quaternio_vertere(gyrus, _v(0.0f, 0.0f, z_nervi
+            * (a.intentus && a.tractus.valet ? a.tractus.arcus
+                : 1.0f))));
     redde a;
 }
 
@@ -647,7 +667,8 @@ interior vacuum
 _arcum_locare (
           HarenaIactusPictura* p,
    constans HarenaIactusLusor* l,
-                          b32  domestica,
+       constans HerosTractus* corpus,
+                          f32  emissio,
          constans IactusForma* forma,
                 StatuaLocatae* index,
                           f32  pars)
@@ -659,6 +680,7 @@ _arcum_locare (
                       f32 ad_z    = l->spectat_z;
                       f32 tensio  = l->manus.tensio;
                       f32 z_nervi;
+                      f32 scala   = 1.0f;
     StereometriaQuaternio gyrus;
        StereometriaVector tractus;
        StereometriaVector locus;
@@ -668,19 +690,25 @@ _arcum_locare (
     {
         redde;
     }
-    (vacuum)_arcum_invenire(l, domestica, pars, &locus, &gyrus,
-        &z_nervi);
+    si (   _arcum_invenire(l, corpus, emissio, pars, &locus, &gyrus,
+        &z_nervi)
+        && corpus->valet)
+    {
+        scala = corpus->arcus;
+    }
     x = locus.x;
     y = locus.y;
     z = locus.z;
-    _locare(index, &p->arcus, _v(x, y, z), gyrus, _v(1.0f, 1.0f, 1.0f));
+    _locare(index, &p->arcus, _v(x, y, z), gyrus, _v(scala, scala,
+        scala));
     tractus = stereometria_quaternio_vertere(gyrus, _v(0.0f, 0.0f,
-        z_nervi));
+        z_nervi * scala));
     tractus = _v(x + tractus.x, y + tractus.y, z + tractus.z);
     per (k = ZEPHYRUM; k < II; k++)
     {
         StereometriaVector cornu = stereometria_quaternio_vertere(gyrus,
-            _v(0.0f, k ? NERVI_Y : -NERVI_Y, NERVI_Z));
+            _v(0.0f, (k ? NERVI_Y : -NERVI_Y) * scala,
+            NERVI_Z * scala));
 
         _lineam_locare(index, &p->nervus, _v(x + cornu.x, y + cornu.y, z
             + cornu.z), tractus, 0.022f);
@@ -923,8 +951,15 @@ harena_iactus_locare (
     {
         si (iactus->lusores[k].manus.telum == TELUM_ARCUS)
         {
+            si (iactus->lusores[k].manus.tendit)
+            {
+                p->ultimae[k] = iactus->lusores[k].manus.tensio;
+                p->tempora[k] = mundi;
+            }
             _lineas_locare(p, &iactus->lusores[k], k, index);
-            _arcum_locare(p, &iactus->lusores[k], p->domesticae[k],
+            _arcum_locare(p, &iactus->lusores[k], &p->tractus[k],
+                heros_tractus_emissio(p->ultimae[k], mundi
+                    - p->tempora[k]),
                 &iactus->formae[k], index, pars);
         }
         alioquin

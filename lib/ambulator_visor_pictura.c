@@ -183,8 +183,10 @@ ambulator_visor_personam (
            f32 mundi = ((f32)pugna->passus - 1.0f + pars) * PUGNA_DT;
     HerosArcus arcus;
 
-    harena_iactus_picturam_figurae(p->iactus, ZEPHYRUM,
-        heros_figura_est(locata->statua));
+    harena_iactus_picturam_figurae(p->iactus, ZEPHYRUM, locata->statua,
+        (f32)sqrt((f64)(locata->locatio.e[IV] * locata->locatio.e[IV]
+        + locata->locatio.e[V] * locata->locatio.e[V]
+        + locata->locatio.e[VI] * locata->locatio.e[VI])));
     arcus = harena_iactus_arcum_invenire(p->iactus, &v->iactus,
         ZEPHYRUM, mundi);
     si (pugna->athletae[ZEPHYRUM].actus != PUGNA_LIBER)

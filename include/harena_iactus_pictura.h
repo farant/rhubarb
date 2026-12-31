@@ -35,13 +35,15 @@ harena_iactus_locare (
           StatuaLocatae* index,
                     f32  mundi);
 
-/* @domestica: persona lusoris figura domi facta est (heros.h): arcus
- * tensus paulum dextrorsum tenetur, ne nervus per pectus eat */
+/* persona lusoris ad unitates mundi: figura domi facta (heros.h) arcum
+ * ibi tenet ubi corpus eius sinit (heros_tractus.h), mensura semel
+ * capta dum statua eadem est; ceterae ubi semper */
 vacuum
 harena_iactus_picturam_figurae (
     HarenaIactusPictura* p,
                     i32  lusor,
-                    b32  domestica);
+        constans Statua* statua,
+                    f32  scala);
 
 /* ubi arcus lusoris nunc pingatur, ut manus eum sequantur
  * (heros_sagittarium_locare) */

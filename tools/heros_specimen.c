@@ -432,6 +432,35 @@ _sedes_ponere (
     }
 }
 
+/* semel cuique figurae: quid ex corpore mensum sit, et quam diu */
+interior vacuum
+_tractum_nuntiare (
+    constans Statua* statua,
+                f32  x)
+{
+    HerosTractus t;
+             f64 ante;
+
+    si (x < -0.1f || x > 0.1f)
+    {
+        redde;
+    }
+    tempus_initiare();
+    ante = tempus_nunc();
+    si (!heros_tractum_metiri(&t, statua, 1.0f))
+    {
+        redde;
+    }
+    imprimere("tractus: dextra %.2f altum %.2f ante %.2f-%.2f via %.2f "
+        "versio %.0f inclinatio %.0f-%.0f arcus %.1f polus %.1f %.1f %.1f "
+        "vitium %.3f, %.1f ms\n", (f64)t.dextra, (f64)t.altum,
+        (f64)t.ante[ZEPHYRUM], (f64)t.ante[I], (f64)t.via,
+        (f64)t.versio[I] * 57.3, (f64)t.inclinatio[ZEPHYRUM] * 57.3,
+        (f64)t.inclinatio[I] * 57.3, (f64)t.arcus,
+        (f64)t.poli[I].x, (f64)t.poli[I].y, (f64)t.poli[I].z,
+        (f64)t.vitium, (tempus_nunc() - ante) * 1000.0);
+}
+
 /* -tempus T: 0 .. 1 quantum arcus tensus sit; ultra: T - 1 secundae ab
  * emissione arcus pleni */
 interior vacuum
@@ -466,8 +495,10 @@ _arcum_addere (
     q->spectat_z                  = (f32)cos((f64)angulus);
     q->locus[ZEPHYRUM][ZEPHYRUM]  = x;
     q->locus[I][ZEPHYRUM]         = x;
-    harena_iactus_picturam_figurae(p, ZEPHYRUM,
-        heros_figura_est(l->statua));
+    harena_iactus_picturam_figurae(p, ZEPHYRUM, l->statua, (f32)sqrt(
+        (f64)(l->locatio.e[IV] * l->locatio.e[IV] + l->locatio.e[V]
+        * l->locatio.e[V] + l->locatio.e[VI] * l->locatio.e[VI])));
+    _tractum_nuntiare(l->statua, x);
     per (k = ZEPHYRUM; k <= finis; k++)
     {
         StatuaLocata m = *l;

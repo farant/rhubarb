@@ -19,6 +19,7 @@
 
 #include "latina.h"
 #include "heros.h"
+#include "heros_tractus.h"
 #include "statua_pictura.h"
 #include "stereometria.h"
 
@@ -30,6 +31,8 @@ nomen structura {
     StereometriaVector manubrium;
     StereometriaVector nervus;
     StereometriaVector ante;        /* quo sagitta spectat */
+          HerosTractus tractus;     /* mensurae figurae; valet FALSUM:
+                                    * manus arcum non sequuntur */
 } HerosArcus;
 
 /* nihil nisi pictura; nullis impletus incipit */
@@ -37,6 +40,7 @@ nomen structura {
                    f32 mundi;
                    f32 pondus;      /* 0 cyclus, 1 habitus plenus */
                    f32 tractus;     /* tensio visa, 0 .. 1 */
+          HerosTractus corpus;      /* mensurae ultimae */
                    f32 manet;       /* secundae habitus post emissionem */
                    b32 tendebat;
     StereometriaVector manubrium;   /* ultima, in spatio statuae */

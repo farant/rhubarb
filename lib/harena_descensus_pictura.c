@@ -77,10 +77,12 @@ _iactus_locare (
 
     per (k = ZEPHYRUM; k < PUGNA_ATHLETAE; k++)
     {
-        HerosArcus arcus;
+                 HerosArcus  arcus;
+                        f32  scala  = 1.0f;
+            constans Statua* statua = harena_picturae_statua(p->pictura,
+                k, &scala);
 
-        harena_iactus_picturam_figurae(p->iactuum, k,
-            harena_picturae_domestica(p->pictura, k));
+        harena_iactus_picturam_figurae(p->iactuum, k, statua, scala);
         arcus = harena_iactus_arcum_invenire(p->iactuum, iactus, k,
             mundi);
         harena_picturam_arcum_ponere(p->pictura, k, &arcus);

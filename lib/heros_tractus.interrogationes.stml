@@ -1,0 +1,19 @@
+<interrogationes unitas="heros_tractus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how does a new character get a bow draw that fits its body?
+    <responsum symbolum="heros_tractum_metiri">Nothing to write by hand: call
+      heros_tractum_metiri(&amp;t, statua, scala) once per figure with the
+      bones of heros.h. It measures shoulders, arms, chest and hat, tries many
+      ways to hold the bow and keeps the one that touches nothing. The games
+      do this through harena_iactus_picturam_figurae.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>where are the bow and the string at half draw?
+    <responsum symbolum="heros_tractus_gradum">heros_tractus_gradum(&amp;t,
+      0.5f, &amp;g) gives handle, string, chest turn and tilt of the
+      bow.</responsum>
+  </interrogatio>
+
+</interrogationes>
