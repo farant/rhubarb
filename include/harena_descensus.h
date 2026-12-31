@@ -64,6 +64,7 @@ nomen structura {
                            s32  bellum_per;
                            s32  circus_per;
                            s32  furtum_per;
+                           s32  ludicrum_per;
                            s32  asseclae;     /* quot lusor habeat: sine
                                                * eis furtum abest */
                            s32 machinae;     /* harena.machinae */
@@ -166,6 +167,14 @@ harena_descensus_in_carrum (
 /* idem foramine quod mensam et cameram devorat (harena_vorago.h) */
 b32
 harena_descensus_in_voraginem (
+                  HarenaDescensus* d,
+                            Pugna* pugna,
+    constans HarenaDescensusMores* mores,
+                              s32  profunditas);
+
+/* idem in castello ligneo, quo bestiae ludunt */
+b32
+harena_descensus_in_ludicrum (
                   HarenaDescensus* d,
                             Pugna* pugna,
     constans HarenaDescensusMores* mores,

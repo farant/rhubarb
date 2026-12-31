@@ -215,6 +215,7 @@ _mores_ordinis (
     m.asseclae    = mores->asseclae;
     m.intervalla[HARENA_DESCENSUS_BELLUM]  = mores->bellum_per;
     m.intervalla[HARENA_DESCENSUS_FURTUM]  = mores->furtum_per;
+    m.intervalla[HARENA_DESCENSUS_LUDICRUM] = mores->ludicrum_per;
     redde m;
 }
 
@@ -300,8 +301,10 @@ _pro_hypogeo_incipere (
             d->in_furto = VERUM;
         }
     }
-    alioquin si (locus == HARENA_DESCENSUS_VORAGO)
+    alioquin si (locus == HARENA_DESCENSUS_VORAGO
+        || locus == HARENA_DESCENSUS_LUDICRUM)
     {
+        d->vorago->ludicra  = locus == HARENA_DESCENSUS_LUDICRUM;
         d->in_voragine = harena_vorago_incipere(d->vorago, pugna,
             &saltantium, d->semen, profunditas);
     }
@@ -376,6 +379,17 @@ harena_descensus_in_voraginem (
 {
     redde _pro_hypogeo_incipere(d, pugna, mores, profunditas,
         HARENA_DESCENSUS_VORAGO);
+}
+
+b32
+harena_descensus_in_ludicrum (
+                  HarenaDescensus* d,
+                            Pugna* pugna,
+    constans HarenaDescensusMores* mores,
+                              s32  profunditas)
+{
+    redde _pro_hypogeo_incipere(d, pugna, mores, profunditas,
+        HARENA_DESCENSUS_LUDICRUM);
 }
 
 b32

@@ -1418,6 +1418,7 @@ down, so `-solum 7` is the battlefield.
 | `harena_machinae_pictura` | Draws doors, lanterns, chains, brackets, lifts and mills, smoothly between two steps; throws sparks and plays the sounds. | `harena_machinae_locare(p, machinae, hypogeum, index, pars)` |
 | `harena_ictus_pictura` | Draws what the melee skills do: flying blades, the whirlwind, the frost ring, the shaken ground, and swings in the colour of their element. The dungeon and the open world both use it. | `harena_ictus_locare(p, &ictus, &pugna, index, pars)` |
 | `harena_mores` | Numbers of camera and effects, as settings. | `harena_mores_instituere(tabula, &mores, &causa)` |
+| `harena_ordo` | Which kind of floor comes next in the dungeon. Boss floors and minecarts are fixed; every other floor is drawn with the seed from a table of kinds that this depth and this player allow, never the same kind twice in a row. A new kind is one line in the table. | `harena_ordo_locus(&o, &mores, floor)`, then `harena_ordo_notare(...)` |
 | `harena_musica` | Which piece of music the place wants: one for each look of the floors, for each boss while it is awake, and for each special kind of floor. | `harena_musica_carmen(&d)` |
 | `harena_sonus` | A sound for each event of the fight. | `harena_sonum_gradui(&sonus, &pugna)` |
 | `harena_acta` | Records and replays the player's input. | `harena_acta_addere(&acta, voluntates)` |

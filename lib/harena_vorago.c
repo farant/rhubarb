@@ -63,11 +63,7 @@ harena_vorago_camerae_genus (
 {
     si (ludicra)
     {
-        s32 vices = profunditas / ALTERNATIO % III;
-
-        redde vices == ZEPHYRUM ? HARENA_CAMERA_LUDI
-            : vices == (s32)I ? HARENA_CAMERA_OFFICINAE
-            : HARENA_CAMERA_CONVIVII;
+        redde HARENA_CAMERA_LUDI;
     }
     redde profunditas > ZEPHYRUM && profunditas / ALTERNATIO % II
         ? HARENA_CAMERA_OFFICINAE : HARENA_CAMERA_CONVIVII;

@@ -122,6 +122,7 @@ _mores (
     m.bellum_per   = h->mores.visus->bellum_per;
     m.circus_per   = h->mores.visus->circus_per;
     m.furtum_per   = h->mores.visus->furtum_per;
+    m.ludicrum_per = h->mores.visus->ludicrum_per;
     m.asseclae     = h->descensus.merces.peculium.res[PECULIUM_ASSECLA];
     m.machinae     = h->mores.visus->machinae;
     redde m;

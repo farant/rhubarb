@@ -56,8 +56,8 @@
  * -vorago: item, sed lusor foramen est quod mensam, deinde cameram
  * et aulam gigantis devorat (lib/harena_vorago.c; numerus
  * harena.vorago.per). -alchemista: vorago in officina alchemistae.
- * -ludicrum: vorago in castello ligneo (tertium quodque solum
- * voraginis, sine hac optione numquam)
+ * -ludicrum: vorago in castello ligneo (numerus harena.ludicrum.per).
+ * Quale solum quodque sit cum descenditur: lib/harena_ordo.c.
  * -bellum: item, sed campus belli: flumen hostium, turres sociae,
  * signum defendendum (lib/harena_bellum.c; numerus
  * harena.bellum.per).
@@ -1142,6 +1142,7 @@ _mores_descensus (
     m.bellum_per  = cursus->visus.bellum_per;
     m.circus_per  = cursus->visus.circus_per;
     m.furtum_per  = cursus->visus.furtum_per;
+    m.ludicrum_per = cursus->visus.ludicrum_per;
     m.asseclae = cursus->descensus.merces.peculium
         .res[PECULIUM_ASSECLA];
     m.machinae    = cursus->visus.machinae;
@@ -1255,11 +1256,16 @@ _pugnam_novam (
                 cursus->descensus.merces.peculium.formae[k]
                     = (AsseclaForma)(k % ASSECLAE_FORMAE);
             }
-            cursus->descensus.vorago->ludicra = cursus->ludicra;
             si (cursus->ab_bello)
             {
                 (vacuum)harena_descensus_in_bellum(&cursus->descensus,
                     &cursus->pugna, &mores, cursus->saltus_primus);
+            }
+            alioquin si (cursus->ab_voragine && cursus->ludicra)
+            {
+                (vacuum)harena_descensus_in_ludicrum(
+                    &cursus->descensus, &cursus->pugna, &mores,
+                    cursus->saltus_primus);
             }
             alioquin si (cursus->ab_voragine)
             {
@@ -1455,6 +1461,10 @@ _solum_proprium_ponere (
             frange;
         casus HARENA_DESCENSUS_VORAGO:
             cursus->ab_voragine = VERUM;
+            frange;
+        casus HARENA_DESCENSUS_LUDICRUM:
+            cursus->ab_voragine  = VERUM;
+            cursus->ludicra      = VERUM;
             frange;
         casus HARENA_DESCENSUS_BELLUM:
             cursus->ab_bello = VERUM;
