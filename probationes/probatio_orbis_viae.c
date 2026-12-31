@@ -275,22 +275,23 @@ _sectio_trames (
                  s32  calles  = ZEPHYRUM;
                  s32  viae    = ZEPHYRUM;
 
-    /* iugum clivo 28/100, a z = 0 ad 110: plaustrum circumit, iumentum
+    /* iugum clivo 50/100, a z = 0 ad 118: plaustrum circumit, iumentum
      * transit */
     per (k = ZEPHYRUM; k < LATUS * LATUS; k++)
     {
         s32 d = k % LATUS - LXIV;
 
         d = d < ZEPHYRUM ? -d : d;
-        si (d < XVI && k / LATUS < CX)
+        si (d < XII && k / LATUS < 118)
         {
-            r.altitudo[k] += (XVI - d) * PASSUS * ORBIS_VIARUM_UNITAS
-                * 28 / 100;
+            r.altitudo[k] += (XII - d) * PASSUS * ORBIS_VIARUM_UNITAS
+                / II;
         }
     }
     r.mores.circuitus_iumentis = 1100;
-    f[ZEPHYRUM] = _finis(XL, XX, XXX);
-    f[I] = _finis(LXXXVIII, XX, XXX);
+    r.mores.vetus_iumentis = 900;
+    f[ZEPHYRUM] = _finis(XL, IV, XXX);
+    f[I] = _finis(LXXXVIII, IV, XXX);
     v = orbis_vias_computare(c->piscina, &r.terra, &r.mores, f, II);
     CREDO_NECESSE (v != NIHIL);
     CREDO_AEQUALIS_S32 (v->nexuum, II);

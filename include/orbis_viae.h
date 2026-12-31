@@ -90,6 +90,8 @@ nomen structura {
     s32 flexus_labor;          /* unitates: flexus acutus; sine hoc via
                                 * gradu quoque flectitur, et lenita
                                 * recta ascendit */
+    s32 introitus_labor;       /* unitates: iter novum in viam veterem
+                                * redit; ne iuxta eam repat */
     s32 vadum_latissimum;      /* unitates */
     s32 vadi_labor;            /* unitates viae planae */
     s32 pontis_labor;          /* idem, praeter latitudinem */
