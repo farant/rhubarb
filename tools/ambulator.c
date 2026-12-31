@@ -68,6 +68,12 @@
  *                nominatur (vide bibliotheca_rerum.stml)
  * -soni V        plagulae soni ex V SOLA
  * -fenestra      fenestra ordinaria; aliter schirmus totus
+ * -schirmus      schirmus totus, etsi memoria -fenestra dicit
+ * -memora        ceteras optiones huius lineae meminisse et exire
+ *                (ambulator_initium.h): postea bin/ambulator solum eas
+ *                accipit, si homo ludit; optio scripta memoriam vincit.
+ *                In editionibus huius arboris stat (-editiones 0 eam
+ *                neglegit). Sola: memoria deletur
  * -altitudo N    pixela nostra ab imo ad summum (ordinaria DXL)
  * -secundae N    post N secundas finit
  * -fumus N       N quadra SINE fenestra: horologium fictum (XVI ms per
@@ -483,6 +489,7 @@
 #include "ambulator_corvi.h"
 #include "ambulator_lampyrides.h"
 #include "ambulator_electio.h"
+#include "ambulator_initium.h"
 #include "ambulator_electio_scaena.h"
 #include "ambulator_hypogeum.h"
 #include "ambulator_mundi.h"
@@ -828,9 +835,19 @@ nomen structura {
                    s64  electio;        /* -electio; -I ordinarie */
                    s64  editiones;  /* -editiones; -I ordinarie */
                         b32  graphum;       /* -graphum */
+                        b32  memoranda;     /* -memora */
          constans character* commentarius;  /* directorium; "-":
                                              * nullus; NIHIL: domi */
 } Optiones;
+
+/* mundus in indice personarum mutatus: cursus finitur et alius cum
+ * verbis mundi (ambulator_initium.h) statim incipit */
+nomen structura {
+          b32 petitus;
+          i32 mundus;       /* index; mundorum(): nullus nominatus */
+    character via[AMBULATOR_SERVATORUM_VIA];   /* persona quae
+                                                * intrabat; "": nulla */
+} MundiTransitus;
 
 /* partes indicis scaenae, ordine quo adduntur (_scaenam_implere) */
 nomen enumeratio {
@@ -1153,6 +1170,8 @@ nomen structura {
      * indice personarum currit. Dum in_electione mundus stat */
          AmbulatorElectio* electio;
    AmbulatorElectioScaena* electionis_scaena;
+           MundiTransitus* transitus;          /* vocantis */
+                      i32  mundus_indicis;     /* qui nunc patet */
               GradusAequi  electionis_aequi;
                       f32  electionis_mundi;
                       b32  in_electione;
@@ -1270,6 +1289,7 @@ usum_imprimere (vacuum)
         "                 [-additamentum VIA]... [-editiones 0|1]\n"
         "                 [-possessiones VIA] [-electio N]"
         " [-persona TITULUS]\n"
+        "                 [-schirmus] [-memora]\n"
         "                 [-occulta LxA] [-defectus VIA|-]\n"
         "       ambulator -rogare VERBUM  (locus, status, castella,"
         " mandatum,\n"
@@ -11819,6 +11839,53 @@ _velum_electi_aperire (
     _notare(cursus, "persona intrat");
 }
 
+/* persona in mundum alium it quam qui patet: cursus finiendus. FALSUM:
+ * idem mundus */
+interior b32
+_mundum_mutare (
+    Cursus* cursus)
+{
+    constans AmbulatorElectio* e = cursus->electio;
+
+    si (e->mundorum == ZEPHYRUM || e->mundus == cursus->mundus_indicis)
+    {
+        redde FALSUM;
+    }
+    cursus->transitus->petitus  = VERUM;
+    cursus->transitus->mundus   = e->mundus;
+    strcpy(cursus->transitus->via, e->via);
+    cursus->ambulator.exeundum = VERUM;
+    _notare(cursus, "mundus mutatur");
+    redde VERUM;
+}
+
+/* mundi qui in indice offeruntur, et persona ex mundo priore veniens */
+interior vacuum
+_mundos_offerre (
+    Cursus* cursus)
+{
+    AmbulatorElectio* e = cursus->electio;
+                 i32  n = ambulator_initii_mundorum();
+                 i32  k;
+
+    si (cursus->mundus_indicis < n && n <= AMBULATOR_ELECTIONIS_MUNDI)
+    {
+        per (k = ZEPHYRUM; k < n; k++)
+        {
+            e->mundi[k] = ambulator_initii_mundus(k)->titulus;
+        }
+        e->mundorum  = n;
+        e->mundus    = cursus->mundus_indicis;
+    }
+    si (cursus->in_electione && cursus->transitus->via[ZEPHYRUM])
+    {
+        strcpy(e->via, cursus->transitus->via);
+        cursus->transitus->via[ZEPHYRUM]  = '\0';
+        cursus->electio_intrat            = VERUM;
+        cursus->velum                     = 1.0f;
+    }
+}
+
 /* sub velo nigro: servatum aperitur, mundus eius personae incipit;
  * velum aperitur cum persona in loco suo stat */
 interior vacuum
@@ -11828,6 +11895,10 @@ _electum_intrare (
 {
     character via[AMBULATOR_SERVATORUM_VIA];
 
+    si (_mundum_mutare(cursus))
+    {
+        redde;
+    }
     strcpy(via, cursus->electio->via);
     si (!_servatum_aperire(cursus, via))
     {
@@ -12026,7 +12097,9 @@ _electionem_incipere (
         {
             _asseclas_parare(cursus);
         }
-        _electionem_monstrare(cursus, NIHIL);
+        _electionem_monstrare(cursus, cursus->transitus->via[ZEPHYRUM]
+            ? cursus->transitus->via : NIHIL);
+        _mundos_offerre(cursus);
     }
     si (cursus->in_electione)
     {
@@ -12994,6 +13067,16 @@ _optiones_legere (
         si (strcmp(argv[k], "-fenestra") == ZEPHYRUM)
         {
             optiones->in_fenestra = VERUM;
+            perge;
+        }
+        si (strcmp(argv[k], "-schirmus") == ZEPHYRUM)
+        {
+            optiones->in_fenestra = FALSUM;
+            perge;
+        }
+        si (strcmp(argv[k], "-memora") == ZEPHYRUM)
+        {
+            optiones->memoranda = VERUM;
             perge;
         }
         si (strcmp(argv[k], "-machina") == ZEPHYRUM)
@@ -14125,30 +14208,156 @@ _rogare (
     redde ZEPHYRUM;
 }
 
-s32
-principale (
-      integer   argc,
-    character** argv)
+/* memoria initii in editionibus huius arboris (ambulator_initium.h).
+ * @memoranda: lineam mandati meminisse; aliter verba in @verba, "" si
+ * nulla. FALSUM: editiones legi aut scribi non possunt */
+interior b32
+_memoriam_curare (
+               integer   argc,
+             character** argv,
+                   b32   memoranda,
+               Piscina*  piscina,
+    constans character** verba)
+{
+    AmbulatorConstitutioOptiones  o;
+            AmbulatorConstitutio* a;
+                ConstitutioCausa  causa;
+                             Xar* vitia;
+                             b32  bene;
+
+    *verba = "";
+    si (!memoranda && !filum_existit(EDITIONUM_VIA))
+    {
+        redde VERUM;
+    }
+    a = (AmbulatorConstitutio*)piscina_allocare_ordinatum(piscina,
+        magnitudo(AmbulatorConstitutio), VIII);
+    si (!a || !filum_directorium_creare_si_necesse(
+        EDITIONUM_DIRECTORIUM))
+    {
+        redde FALSUM;
+    }
+    memset(&o, ZEPHYRUM, magnitudo(o));
+    memset(&causa, ZEPHYRUM, magnitudo(causa));
+    o.via_editionum = EDITIONUM_VIA;
+    bene = ambulator_constitutionem_creare(a, &o, piscina, &vitia)
+        && a->acta;
+    si (bene && memoranda)
+    {
+        bene = ambulator_initium_memorare(a->tabula, argc, argv,
+            (s64)hora_hybrida_physica(), piscina, &causa);
+    }
+    si (bene)
+    {
+        *verba = ambulator_initii_verba(a->tabula, piscina);
+    }
+    alioquin
+    {
+        fprintf(stderr, "ambulator: memoria initii (%s) legi aut scribi"
+            " non potest %s\n", EDITIONUM_VIA, causa.textus);
+    }
+    ambulator_constitutionem_destruere(a);
+    redde bene;
+}
+
+/* -memora: linea servatur, nihil luditur */
+interior integer
+_meminisse (
+               integer   argc,
+             character** argv,
+     constans Optiones*  optiones)
+{
+    constans character* verba;
+               Piscina* piscina;
+                   b32  bene;
+
+    si (!_homo_ludit(optiones) || optiones->editiones == ZEPHYRUM)
+    {
+        fprintf(stderr, "ambulator: -memora: solum optiones quibus homo"
+            " ludit\n");
+        redde II;
+    }
+    piscina  = piscina_generare_dynamicum("memoria", MENSURA_PISCINAE);
+    bene     = piscina && _memoriam_curare(argc, argv, VERUM, piscina,
+        &verba);
+    si (bene)
+    {
+        imprimere("ambulator: memoria initii:%s%s\n",
+            verba[ZEPHYRUM] ? "\n" : " nulla", verba);
+    }
+    si (piscina)
+    {
+        piscina_destruere(piscina);
+    }
+    redde bene ? ZEPHYRUM : I;
+}
+
+/* optiones scriptae; ante eas memoria (si homo ludit) et mundus in
+ * indice electus. Sine utroque linea intacta manet */
+interior b32
+_optiones_colligere (
+                   integer   argc,
+                 character** argv,
+    constans MundiTransitus*  transitus,
+                   Piscina*  piscina,
+                  Optiones*  optiones)
+{
+    constans AmbulatorInitiiMundus* mundus = transitus->petitus
+        ? ambulator_initii_mundus(transitus->mundus) : NIHIL;
+         AmbulatorInitiumDilatatum  d;
+                constans character* memoria = "";
+
+    si (!_optiones_legere(argc, argv, optiones))
+    {
+        redde FALSUM;
+    }
+    /* memoria illegibilis non tacetur: servatum aliud aperiretur */
+    si (   _homo_ludit(optiones) && optiones->editiones != ZEPHYRUM
+        && !_memoriam_curare(argc, argv, FALSUM, piscina, &memoria)
+        && !optiones->possessiones)
+    {
+        redde FALSUM;
+    }
+    si (!mundus && !memoria[ZEPHYRUM])
+    {
+        redde VERUM;
+    }
+    redde ambulator_initium_dilatare(&d, mundus, memoria, argc, argv,
+            piscina)
+        && _optiones_legere(d.argc, d.argv, optiones);
+}
+
+/* cursus unus in mundo uno */
+interior integer
+_cursum_facere (
+           integer   argc,
+         character** argv,
+    MundiTransitus*  transitus)
 {
     Optiones  optiones;
      Piscina* piscina;
       Cursus* cursus;
+         i32  mundus_indicis;
          b32  bene;
 
-    si (provenientia_respondere((s32)argc, argv,
-        &provenientia_ambulator))
+    piscina = piscina_generare_dynamicum("ambulator",
+        MENSURA_PISCINAE);
+    si (!piscina)
     {
-        redde ZEPHYRUM;
+        fprintf(stderr, "ambulator: memoria deest\n");
+        redde I;
     }
-    si (argc == III && strcmp(argv[I], "-rogare") == ZEPHYRUM)
-    {
-        redde _rogare(argv[II]);
-    }
-    si (   !_optiones_legere(argc, argv, &optiones)
+    si (   !_optiones_colligere(argc, argv, transitus, piscina,
+               &optiones)
         || !_passum_iudicare(&optiones))
     {
+        piscina_destruere(piscina);
         redde usum_imprimere();
     }
+    mundus_indicis = transitus->petitus ? transitus->mundus
+        : _mundus_dictus(&optiones) ? ambulator_initii_mundorum()
+        : ambulator_initii_mundus_insulae(optiones.insula);
+    transitus->petitus = FALSUM;
     _electionem_iudicare(&optiones);
     _pictorem_iudicare(&optiones);
     si (optiones.ad_castellum && optiones.terrenum >= ZEPHYRUM)
@@ -14169,18 +14378,20 @@ principale (
     {
         fprintf(stderr, "ambulator: directorium '%s' creari non"
             " potest\n", optiones.acta);
+        piscina_destruere(piscina);
         redde I;
     }
-    piscina = piscina_generare_dynamicum("ambulator",
-        MENSURA_PISCINAE);
-    cursus = piscina ? (Cursus*)piscina_allocare_ordinatum(piscina,
-        magnitudo(Cursus), VIII) : NIHIL;
+    cursus = (Cursus*)piscina_allocare_ordinatum(piscina,
+        magnitudo(Cursus), VIII);
     si (!cursus)
     {
         fprintf(stderr, "ambulator: memoria deest\n");
+        piscina_destruere(piscina);
         redde I;
     }
     memset(cursus, ZEPHYRUM, magnitudo(*cursus));
+    cursus->transitus       = transitus;
+    cursus->mundus_indicis  = mundus_indicis;
     cursus->gigantis_vita = -I;
     arboretum_initiare(&cursus->arboretum, AMBULATOR_SPECIES,
         AMBULATOR_SPECIERUM);
@@ -14213,4 +14424,37 @@ principale (
     ambulator_constitutionem_destruere(&cursus->constitutio);
     piscina_destruere(piscina);
     redde bene ? ZEPHYRUM : I;
+}
+
+s32
+principale (
+      integer   argc,
+    character** argv)
+{
+    hic_manens MundiTransitus transitus;
+                     Optiones optiones;
+                      integer exitus;
+
+    si (provenientia_respondere((s32)argc, argv,
+        &provenientia_ambulator))
+    {
+        redde ZEPHYRUM;
+    }
+    si (argc == III && strcmp(argv[I], "-rogare") == ZEPHYRUM)
+    {
+        redde _rogare(argv[II]);
+    }
+    si (!_optiones_legere(argc, argv, &optiones))
+    {
+        redde usum_imprimere();
+    }
+    si (optiones.memoranda)
+    {
+        redde _meminisse(argc, argv, &optiones);
+    }
+    fac
+    {
+        exitus = _cursum_facere(argc, argv, &transitus);
+    } dum (exitus == ZEPHYRUM && transitus.petitus);
+    redde exitus;
 }
