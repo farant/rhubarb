@@ -755,6 +755,10 @@ _sectio_decima_nona (
         /* alveus plenus: allocatio sequens alveum novum petit */
         CREDO_NON_NIHIL (piscina_allocare(p, VIII));
         CREDO_AEQUALIS_I32 ((i32)piscina_numerus_alveorum(p), II);
+        /* et alveus ille parvus est: petitionem, non alveum plenum,
+         * metitur (2026-12-31) */
+        CREDO_VERUM (piscina_summa_inutilis_allocatus(p)
+            < (memoriae_index)MXXIV);
         piscina_destruere(p);
 
         /* IV. piscina certae magnitudinis: in loco solum, numquam
