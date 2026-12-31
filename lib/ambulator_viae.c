@@ -107,12 +107,12 @@ _flumina_ponere (
 /* ordines [@primus, @finis) terrae in tabulas proprias; pura */
 nomen structura {
      constans OrbisTerrenum* orbis;
-    constans TerrenumRegio* regio;
-                       s32  x0;
-                       s32  z0;
-                       s32  latus;
-                       s32  primus;
-                       s32  finis;
+     constans TerrenumRegio* regio;
+                        s32  x0;
+                        s32  z0;
+                        s32  latus;
+                        s32  primus;
+                        s32  finis;
 } Ordines;
 
 nomen structura {
@@ -131,8 +131,8 @@ _ordines_legere (
                  s32  latus  = o->latus;
                  s32  n      = (o->finis - o->primus) * latus;
                  s32  k;
-       OrdinesLecti* r = (OrdinesLecti*)piscina_allocare(piscina,
-           magnitudo(OrdinesLecti));
+        OrdinesLecti* r = (OrdinesLecti*)piscina_allocare(piscina,
+            magnitudo(OrdinesLecti));
 
     (vacuum)contextus;
     si (!r)
@@ -195,8 +195,8 @@ interior b32
 _ordines_omnes (
     AmbulatorViae* t)
 {
-            s32  latus    = t->terra.latus;
-            s32  numerus  = (latus + ORDINES_OPERIS - I)
+            s32 latus    = t->terra.latus;
+            s32 numerus  = (latus + ORDINES_OPERIS - I)
                 / ORDINES_OPERIS;
         Piscina* piscina  = piscina_generare_dynamicum("viarum_opera",
             1 << 16);
@@ -236,14 +236,14 @@ OpificisTessera* tesserae;
     }
     per (k = ZEPHYRUM; k < numerus; k++)
     {
-        memoriae_index  q          = (memoriae_index)k * ORDINES_OPERIS
+        memoriae_index q          = (memoriae_index)k * ORDINES_OPERIS
             * (memoriae_index)latus;
-        memoriae_index  n          = (memoriae_index)latus
+        memoriae_index n          = (memoriae_index)latus
             * ORDINES_OPERIS;
-        memoriae_index  omnia      = (memoriae_index)latus
+        memoriae_index omnia      = (memoriae_index)latus
             * (memoriae_index)latus;
-        vacuum*         exitus     = NIHIL;
-        Piscina*        sua        = NIHIL;
+         vacuum* exitus  = NIHIL;
+        Piscina* sua     = NIHIL;
 
         n = q + n > omnia ? omnia - q : n;
         (vacuum)opifices_exspectare(opifices, tesserae[k], ZEPHYRUM);
@@ -541,7 +541,6 @@ _castella_ponere (
     }
 }
 
-
 /* rete ex plagula si terra eadem est, aliter computatum et conditum */
 interior b32
 _rete_parare (
@@ -549,10 +548,10 @@ _rete_parare (
     constans OrbisViarumMores* mores,
            constans character* condita)
 {
-        i8  signum[SHA1_DIGEST_MENSURA];
-       b32  notum  = condita && orbis_viarum_signum(&t->terra, mores,
+        i8 signum[SHA1_DIGEST_MENSURA];
+       b32 notum  = condita && orbis_viarum_signum(&t->terra, mores,
            t->fines, t->finium, signum);
-    chorda  octeti;
+    chorda octeti;
 
     si (notum && filum_existit(condita))
     {

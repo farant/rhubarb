@@ -69,8 +69,8 @@ _partes (
 
     p.puncta     = (memoriae_index)punctorum
         * magnitudo(OrbisViaePunctum);
-    p.viae       = (memoriae_index)viarum * magnitudo(OrbisVia);
-    p.bivia      = (memoriae_index)biviorum * magnitudo(OrbisBivium);
+    p.viae   = (memoriae_index)viarum * magnitudo(OrbisVia);
+    p.bivia  = (memoriae_index)biviorum * magnitudo(OrbisBivium);
     p.transitus  = (memoriae_index)transituum
         * magnitudo(OrbisTransitus);
     redde p;
@@ -211,7 +211,8 @@ orbis_vias_ex_octetis (
     {
         redde NIHIL;
     }
-    sha1_friare(octeti.datum + CAPUT, octeti.mensura - (i32)CAPUT, summa);
+    sha1_friare(octeti.datum + CAPUT, octeti.mensura - (i32)CAPUT,
+        summa);
     si (memcmp(summa, octeti.datum + CAPUT - SHA1_DIGEST_MENSURA,
             SHA1_DIGEST_MENSURA) != ZEPHYRUM)
     {
@@ -233,8 +234,8 @@ orbis_vias_ex_octetis (
     v->disiuncti   = numeri[VI];
     v->puncta      = (OrbisViaePunctum*)_partem_sumere(piscina, &q,
         p.puncta);
-    v->viae        = (OrbisVia*)_partem_sumere(piscina, &q, p.viae);
-    v->bivia       = (OrbisBivium*)_partem_sumere(piscina, &q, p.bivia);
+    v->viae   = (OrbisVia*)_partem_sumere(piscina, &q, p.viae);
+    v->bivia  = (OrbisBivium*)_partem_sumere(piscina, &q, p.bivia);
     v->transitus   = (OrbisTransitus*)_partem_sumere(piscina, &q,
         p.transitus);
     redde v->puncta && v->viae && v->bivia && v->transitus

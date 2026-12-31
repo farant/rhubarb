@@ -319,9 +319,9 @@ _sectio_condita (
                   i8  signum[SHA1_DIGEST_MENSURA];
                   i8  aliud[SHA1_DIGEST_MENSURA];
 
-    f[ZEPHYRUM]  = _finis(X, LX, XXX);
-    f[I]         = _finis(C, LX, XXX);
-    f[II]        = _finis(LV, XC, XXX);
+    f[ZEPHYRUM] = _finis(X, LX, XXX);
+    f[I] = _finis(C, LX, XXX);
+    f[II] = _finis(LV, XC, XXX);
     v = orbis_vias_computare(c->piscina, &r.terra, &r.mores, f, III);
     CREDO_NECESSE (v != NIHIL);
     CREDO_NECESSE (orbis_viarum_signum(&r.terra, &r.mores, f, III,
@@ -347,8 +347,8 @@ _sectio_condita (
     CREDO_VERUM (orbis_viarum_signum(&r.terra, &r.mores, f, III,
         aliud));
     CREDO_NIHIL (orbis_vias_ex_octetis(c->piscina, o, aliud));
-    r.altitudo[LATUS * LX + L] -= I;
-    f[II].pondus += I;
+    r.altitudo[LATUS * LX + L]  -= I;
+    f[II].pondus                += I;
     CREDO_VERUM (orbis_viarum_signum(&r.terra, &r.mores, f, III,
         aliud));
     CREDO_NIHIL (orbis_vias_ex_octetis(c->piscina, o, aliud));

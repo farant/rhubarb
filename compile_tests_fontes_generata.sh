@@ -589,6 +589,7 @@ declare -a SOURCE_FILES=(
     "lib/orbis_taenia.c"
     "lib/orbis_terrenum.c"
     "lib/orbis_viae.c"
+    "lib/orbis_viae_condita.c"
     "lib/ordo_cursuum.c"
     "lib/organa_infixa.c"
     "lib/organum.c"
