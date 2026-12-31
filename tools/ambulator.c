@@ -200,7 +200,7 @@
  *                numquam legitur
  * -lampyrides N  LAMPYRIDES (lampyrides.h) vesperis veris exeuntis et
  *                aestatis super prata, ripas, margines silvarum: 0
- *                (ordinarium, donec Franus eas viderit) nullae, I
+ *                (ordinarium, donec Fran eas viderit) nullae, I
  *                adsunt; II probatio: prata semper in concentu micant
  * -cadentia N    RES CADENTES: I (ordinarium) nix hieme cadit et
  *                folia autumno ex arboribus latifoliis; in arca
