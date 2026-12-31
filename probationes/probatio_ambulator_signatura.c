@@ -11,29 +11,29 @@
 #define POSSESSIONES  III
 
 /* magnae: non in acervo */
-hic_manens MundusLusor     L;
-hic_manens Pugna           P;
-hic_manens Aves            A;
-hic_manens AmbulatorCorvi  G;
-hic_manens Possessiones    S;
+hic_manens MundusLusor     PERSONA;
+hic_manens Pugna           CERTAMEN;
+hic_manens Aves            ALITES;
+hic_manens AmbulatorCorvi  GREGES;
+hic_manens Possessiones    RES;
 
 interior vacuum
 _fontes (
     AmbulatorSignaturaeFontes* f)
 {
-    memset(&L, ZEPHYRUM, magnitudo(L));
-    memset(&P, ZEPHYRUM, magnitudo(P));
-    memset(&A, ZEPHYRUM, magnitudo(A));
-    memset(&G, ZEPHYRUM, magnitudo(G));
-    possessiones_incipere(&S);
-    P.athletarum     = I;
+    memset(&PERSONA, ZEPHYRUM, magnitudo(PERSONA));
+    memset(&CERTAMEN, ZEPHYRUM, magnitudo(CERTAMEN));
+    memset(&ALITES, ZEPHYRUM, magnitudo(ALITES));
+    memset(&GREGES, ZEPHYRUM, magnitudo(GREGES));
+    possessiones_incipere(&RES);
+    CERTAMEN.athletarum     = I;
     memset(f, ZEPHYRUM, magnitudo(*f));
-    f->lusor         = &L;
+    f->lusor         = &PERSONA;
     f->hora          = 12.0f;
-    f->pugna         = &P;
-    f->aves          = &A;
-    f->corvi         = &G;
-    f->possessiones  = &S;
+    f->pugna         = &CERTAMEN;
+    f->aves          = &ALITES;
+    f->corvi         = &GREGES;
+    f->possessiones  = &RES;
 }
 
 /* bita: quae partes ab @prior differant */
@@ -72,15 +72,15 @@ _sectio_partes (
     CREDO_AEQUALIS_I32(_mutatae(&prior, &f), ZEPHYRUM);
 
     CREDO_GRADUS("lusor");
-    L.corpus.x = 0.001f;
+    PERSONA.corpus.x = 0.001f;
     CREDO_AEQUALIS_I32(_mutatae(&prior, &f), I << LUSOR);
-    L.corpus.x      = 0.0f;
-    L.oculi_gyrus   = 1.0f;
+    PERSONA.corpus.x      = 0.0f;
+    PERSONA.oculi_gyrus   = 1.0f;
     CREDO_AEQUALIS_I32(_mutatae(&prior, &f), I << LUSOR);
-    L.oculi_gyrus   = 0.0f;
-    P.athletae[ZEPHYRUM].vita = III;
+    PERSONA.oculi_gyrus   = 0.0f;
+    CERTAMEN.athletae[ZEPHYRUM].vita = III;
     CREDO_AEQUALIS_I32(_mutatae(&prior, &f), I << LUSOR);
-    P.athletae[ZEPHYRUM].vita = ZEPHYRUM;
+    CERTAMEN.athletae[ZEPHYRUM].vita = ZEPHYRUM;
 
     CREDO_GRADUS("hora");
     f.dies = I;
@@ -88,22 +88,22 @@ _sectio_partes (
     f.dies = ZEPHYRUM;
 
     CREDO_GRADUS("creaturae: quae non adsunt tacent");
-    P.creaturae[V].x = 1.0f;
+    CERTAMEN.creaturae[V].x = 1.0f;
     CREDO_AEQUALIS_I32(_mutatae(&prior, &f), ZEPHYRUM);
-    P.creaturae[V].adest = VERUM;
+    CERTAMEN.creaturae[V].adest = VERUM;
     CREDO_AEQUALIS_I32(_mutatae(&prior, &f), I << CREATURAE);
-    P.creaturae[V].adest = FALSUM;
-    A.aves[II].vivit = VERUM;
+    CERTAMEN.creaturae[V].adest = FALSUM;
+    ALITES.aves[II].vivit = VERUM;
     CREDO_AEQUALIS_I32(_mutatae(&prior, &f), I << CREATURAE);
-    A.aves[II].vivit = FALSUM;
-    G.greges[I].corvi.numerus = I;
+    ALITES.aves[II].vivit = FALSUM;
+    GREGES.greges[I].corvi.numerus = I;
     CREDO_AEQUALIS_I32(_mutatae(&prior, &f), ZEPHYRUM);
-    G.greges[I].vivit = VERUM;
+    GREGES.greges[I].vivit = VERUM;
     CREDO_AEQUALIS_I32(_mutatae(&prior, &f), I << CREATURAE);
-    G.greges[I].vivit = FALSUM;
+    GREGES.greges[I].vivit = FALSUM;
 
     CREDO_GRADUS("possessiones");
-    S.peculium.nummi = I;
+    RES.peculium.nummi = I;
     CREDO_AEQUALIS_I32(_mutatae(&prior, &f), I << POSSESSIONES);
 }
 
