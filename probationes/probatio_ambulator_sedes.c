@@ -11,6 +11,7 @@
 #include "oppidum_situs.h"
 #include "piscina.h"
 #include <math.h>
+#include <stdio.h>
 #include <string.h>
 
 #define SEMEN  III
@@ -173,6 +174,34 @@ _sectio_electio (
         ZEPHYRUM].x, m->orbis->loca[ZEPHYRUM].z, 0.0f));
     CREDO_VERUM(terrenum_sedes_vacat(&m->regio, 1.0e5f, 1.0e5f,
         100.0f));
+
+    /* Windows et Mac eadem eligant: lineae hae conferuntur */
+    per (k = ZEPHYRUM; k < (i32)TERRENUM_SEDIUM_GENERA; k++)
+    {
+        constans AmbulatorSedesGenus* g = &m->sedes.genera[k];
+                                 i32  signum = 2166136261u;
+
+        per (a = ZEPHYRUM; a < g->semis * g->semis * IV; a++)
+        {
+            signum = (signum ^ (i32)(insignatus character)g->licet[a])
+                * 16777619u;
+        }
+        imprimere("sedes: genus %u: %d cellae, signum %08x\n",
+            (insignatus integer)k, (integer)g->numerus,
+            (insignatus integer)signum);
+    }
+    per (k = ZEPHYRUM; k < n; k++)
+    {
+        imprimere("sedes: castellum %.2f %.2f\n",
+            (duplex)castella[k].x, (duplex)castella[k].z);
+    }
+    per (k = ZEPHYRUM; k < m->sedes.oppidorum; k++)
+    {
+        imprimere("sedes: oppidum %d %d directio %d\n",
+            (integer)m->sedes.oppida[k].x,
+            (integer)m->sedes.oppida[k].z,
+            (integer)m->sedes.oppida[k].directio);
+    }
 
     CREDO_GRADUS("semen idem: cellae eaedem");
     CREDO_NECESSE(ambulator_sedes_parare(&iterum, m->piscina, m->orbis,
