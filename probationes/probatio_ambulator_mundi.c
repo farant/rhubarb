@@ -159,8 +159,48 @@ _sectio_tutum (
     CREDO_VERUM(x == 3.0f && z == 4.0f);
 }
 
+/* quid homo accipiat: IV casus */
+interior vacuum
+_sectio_ordinarius (
+    CredoContextus* c)
+{
+    constans AmbulatorMundusDatum* d;
+                     Possessiones  p;
+                  AmbulatorMundus  m;
+
+    (vacuum)c;
+    CREDO_GRADUS("nullus mundus nominatus: insula nova");
+    m = ambulator_mundus_petitus((s64)AMBULATOR_INSULA_TACITA);
+    CREDO_VERUM(m == AMBULATOR_MUNDUS_NOVUS);
+    d = ambulator_mundus_datum(m);
+    CREDO_NECESSE(d != NIHIL);
+    CREDO_AEQUALIS_S32(d->semen, (s32)I);
+    CREDO_AEQUALIS_S32(d->latus, (s32)DXII);
+    CREDO_VERUM(d->ex_saxis);
+
+    CREDO_GRADUS("-insula 0: vetus");
+    CREDO_VERUM(ambulator_mundus_petitus((s64)ZEPHYRUM)
+        == AMBULATOR_MUNDUS_VETUS);
+
+    CREDO_GRADUS("-terrenum 7 -orbis 256: vetus, ut semper");
+    CREDO_VERUM(ambulator_mundus_notus((s64)VII, (s64)CCLVI, FALSUM)
+        == AMBULATOR_MUNDUS_VETUS);
+
+    CREDO_GRADUS("servatum solum locum veterem habet: initium novae");
+    possessiones_incipere(&p);
+    ambulator_mundi_locum_notare(AMBULATOR_MUNDUS_VETUS, &p, 12.5f,
+        -40.0f, (s32)XC);
+    CREDO_FALSUM(ambulator_mundi_locus_valet(m, &p));
+    ambulator_mundi_locum_notare(m, &p, 174.0f, 1735.0f, (s32)X);
+    CREDO_VERUM(ambulator_mundi_locus_valet(AMBULATOR_MUNDUS_VETUS,
+        &p));
+    CREDO_AEQUALIS_S32(p.locus.x, (s32)1250);
+    CREDO_AEQUALIS_S32(p.locus.z, (s32)-4000);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "optio", _sectio_optio, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "ordinarius", _sectio_ordinarius, NIHIL, NIHIL, NIHIL, NIHIL },
     { "locus", _sectio_locus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "tutum", _sectio_tutum, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
