@@ -150,7 +150,7 @@ _sectio_ripa (
     CREDO_VERUM(memcmp(r, s, magnitudo(*r)) == ZEPHYRUM);
     v      = &r->via;
     finis  = v->puncta - I;
-    CREDO_AEQUALIS_S32(v->genus, OPPIDUM_SCALAE);
+    CREDO_VERUM(v->genus == (i32)OPPIDUM_SCALAE);
     CREDO_GRADUS("ad aquam, sicca");
     CREDO_MAIOR_S32(v->y[finis], LIBRA - I);
     CREDO_MINOR_S32(v->y[finis], LIBRA + U * II);

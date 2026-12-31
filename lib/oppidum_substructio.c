@@ -462,11 +462,11 @@ _arcum_pingere (
                           f32  t0,
            StereometriaVector  intus)
 {
-    f32 r       = _f(c->radius);
-    s32 tergum  = OPPIDUM_SUBSTRUCTIO_TERGUM;
-    s32 frons   = OPPIDUM_SUBSTRUCTIO_FRONS;
-    Punctum supra = P(0.5f, y1 + 50.0f, frons);
-    s32 k;
+        f32 r       = _f(c->radius);
+        s32 tergum  = OPPIDUM_SUBSTRUCTIO_TERGUM;
+        s32 frons   = OPPIDUM_SUBSTRUCTIO_FRONS;
+    Punctum supra   = P(0.5f, y1 + 50.0f, frons);
+        s32 k;
 
     /* super pilas ipsas */
     _quadrangulum(p, P(0.0f, h, frons), P(t0, h, frons), P(t0, y1,
