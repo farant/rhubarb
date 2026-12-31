@@ -249,7 +249,7 @@ _enumerare (
 
         printf("%2d %6d %6d  %3d  %4d   %5.1f %5.1f  %4.1f  %4d  %s ",
             k + I, l->x, l->z, l->directio, l->pretium,
-            (f64)l->casus / 64.0, (f64)l->rupes / 64.0,
+            (f64)l->descensus / 64.0, (f64)l->rupes / 64.0,
             (f64)l->fossio / 64.0, l->aqua, l->mare ? "mare" : "   -");
         per (v = ZEPHYRUM; v < (s32)OPPIDUM_VIRTUTES; v++)
         {

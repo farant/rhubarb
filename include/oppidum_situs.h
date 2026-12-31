@@ -103,7 +103,7 @@ nomen structura {
     s32 pretium;            /* 0 .. M */
     s32 virtutes[OPPIDUM_VIRTUTES];
     s32 altitudo;           /* soli ad turrim, partes */
-    s32 casus;              /* a turri ad imum areae, partes */
+    s32 descensus;           /* a turri ad imum areae, partes */
     s32 rupes;              /* praeceps sub areae imo, partes; 0 nullum */
     s32 fossio;             /* solum a plano inclinato distans, media,
                              * partes */

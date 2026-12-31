@@ -597,7 +597,7 @@ _aream_legere (
     }
     l->fossio    = (s32)(distantia / numerus);
     l->altitudo  = _solum(q, l->x, l->z);
-    l->casus     = l->altitudo - (_solum_areae(q, l, -XXXII, LONGA)
+    l->descensus     = l->altitudo - (_solum_areae(q, l, -XXXII, LONGA)
         + _solum_areae(q, l, ZEPHYRUM, LONGA)
         + _solum_areae(q, l, XXXII, LONGA)) / III;
     si (l->fossio > FOSSIO_MAXIMA)
@@ -755,7 +755,7 @@ _punctum_aestimare (
                   s32  z,
          OppidumSitus* optimus)
 {
-    s32 casus_directionis[OPPIDUM_SITUS_DIRECTIONES];
+    s32 descensus_directionis[OPPIDUM_SITUS_DIRECTIONES];
     s32 c        = _cella(q, x, z);
     s32 maximus  = ZEPHYRUM;
     s32 k;
@@ -770,10 +770,10 @@ _punctum_aestimare (
         s32 imum = _cella(q, x + LONGA * GYRI[k] / 1024,
             z + LONGA * GYRI[k + IV] / 1024);
 
-        casus_directionis[k] = imum < ZEPHYRUM ? ZEPHYRUM
+        descensus_directionis[k] = imum < ZEPHYRUM ? ZEPHYRUM
             : (q->aqua->altitudo[c] - q->aqua->altitudo[imum])
                 / (FIXUS_UNUM / U);
-        maximus = casus_directionis[k] > maximus ? casus_directionis[k]
+        maximus = descensus_directionis[k] > maximus ? descensus_directionis[k]
             : maximus;
     }
     per (k = ZEPHYRUM; k < OPPIDUM_SITUS_DIRECTIONES; k++)
@@ -781,10 +781,10 @@ _punctum_aestimare (
         OppidumSitus hic;
 
         /* fere deorsum, et clivus non longe extra fines */
-        si (   casus_directionis[k] * V < maximus * IV
-            || (s64)casus_directionis[k] * M < (s64)LONGA * U
+        si (   descensus_directionis[k] * V < maximus * IV
+            || (s64)descensus_directionis[k] * M < (s64)LONGA * U
                 * (q->mores->clivus_minimus - LXXX)
-            || (s64)casus_directionis[k] * M > (s64)LONGA * U
+            || (s64)descensus_directionis[k] * M > (s64)LONGA * U
                 * (q->mores->clivus_maximus + LXXX))
         {
             perge;
