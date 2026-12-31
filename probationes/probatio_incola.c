@@ -300,12 +300,83 @@ _sectio_motus (
     }
 }
 
+/* manus res mundi tangunt, sive magnus sive parvus incola est; pes in
+ * gressu onusto terram tenet */
+interior vacuum
+_sectio_opera (
+    CredoContextus* c)
+{
+    i32 k;
+
+    CREDO_GRADUS("cycli operum; bis addi non possunt");
+    per (k = ZEPHYRUM; k < EXEMPLA_PROPRIA; k++)
+    {
+        IncolaePraescriptum  p;
+         StereometriaMatrix  m[INCOLAE_ARTICULI];
+         constans      f32*  a = m[INCOLAE_MANUS_SINISTRA].e;
+         constans      f32*  b = m[INCOLAE_MANUS_DEXTRA].e;
+                     Statua* s;
+                        f32  summum  = 0.0f;
+                        f32  imum    = 9.0f;
+                        i32  j;
+
+        _exemplum(&p, k);
+        s = incola_struere(&p, c->piscina);
+        CREDO_NECESSE(s != NIHIL);
+        CREDO_VERUM(!incola_opera_addere(s, &p, c->piscina));
+        CREDO_NECESSE(incola_motus_addere(s, &p, c->piscina));
+        CREDO_NECESSE(incola_opera_addere(s, &p, c->piscina));
+        CREDO_VERUM(!incola_opera_addere(s, &p, c->piscina));
+        CREDO_AEQUALIS_I32(s->cyclorum, (i32)INCOLAE_CYCLUS_OPUS_PRIMUM
+            + (i32)INCOLAE_OPERUM);
+        _cyclos_probare(c, s);
+
+        per (j = ZEPHYRUM; j < XX; j++)
+        {
+            f32 u = (f32)j / 20.0f;
+            f32 d = 0.0f;
+            i32 l;
+
+            /* in fune semper una saltem manus est */
+            statua_positura(s, incola_opus_cyclus(INCOLAE_OPUS_HAURIT),
+                u * 1.9f, m);
+            d = 9.0f;
+            per (l = ZEPHYRUM; l < II; l++)
+            {
+                constans f32* e = l ? b : a;
+                f32 extra = (f32)fabs((f64)(e[XII])) + (f32)fabs((f64)(
+                    e[XIV] - INCOLAE_FUNIS_Z(e[XIII])));
+
+                d       = extra < d ? extra : d;
+                summum  = e[XIII] > summum ? e[XIII] : summum;
+                imum    = e[XIII] < imum ? e[XIII] : imum;
+            }
+            CREDO_VERUM(d < 0.05f);
+            statua_positura(s, incola_opus_cyclus(INCOLAE_OPUS_PORTAT),
+                u, m);
+            CREDO_VERUM(fabs((f64)(b[XIII] - INCOLAE_ONERIS_ALTITUDO))
+                < 0.02);
+            statua_positura(s, incola_opus_cyclus(INCOLAE_OPUS_SUBIGIT),
+                u * 1.5f, m);
+            CREDO_VERUM(a[XIII] > INCOLAE_MENSAE_ALTITUDO && b[XIII]
+                > INCOLAE_MENSAE_ALTITUDO);
+        }
+        CREDO_VERUM(summum - imum > 0.35f);
+    }
+    CREDO_GRADUS("opus ignotum quies est");
+    CREDO_AEQUALIS_I32(incola_opus_cyclus(-I),
+        (s32)INCOLAE_CYCLUS_QUIES);
+    CREDO_AEQUALIS_I32(incola_opus_cyclus((s32)INCOLAE_OPERUM),
+        (s32)INCOLAE_CYCLUS_QUIES);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "exempla", _sectio_exempla, NIHIL, NIHIL, NIHIL, NIHIL },
     { "constantia", _sectio_constantia, NIHIL, NIHIL, NIHIL, NIHIL },
     { "motus", _sectio_motus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "umbella", _sectio_umbella, NIHIL, NIHIL, NIHIL, NIHIL },
     { "bucina", _sectio_bucina, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "opera", _sectio_opera, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

@@ -156,6 +156,10 @@ incola_vitae_praescriptum (
         casus 6:
             incola_sarcinatrix(p);
             frange;
+        casus 7:
+            incola_pistor(p);
+            *munus = VITA_MUNUS_PISTOR;
+            frange;
         ordinarius:
             /* corvus sextus quisque; ceteri meles */
             si (index % VI == IV)
@@ -332,11 +336,44 @@ _viam_ponere (
  * Quo eat
  * ================================================== */
 
+/* qui onus fert, cum eo stat et ambulat */
+interior s32
+_cum_onere (
+    constans VitaIncola* a,
+                    s32  cyclus)
+{
+    b32 ante = a->res == (s32)INCOLAE_INSTRUMENTUM_SACCUS || a->res
+        == (s32)INCOLAE_INSTRUMENTUM_FASCIS;
+
+    si (!a->res || cyclus >= (s32)INCOLAE_CYCLI)
+    {
+        redde cyclus;
+    }
+    si (cyclus == (s32)INCOLAE_CYCLUS_GRESSUS)
+    {
+        redde incola_opus_cyclus(ante ? INCOLAE_OPUS_GERIT
+            : INCOLAE_OPUS_PORTAT);
+    }
+    redde incola_opus_cyclus(ante ? INCOLAE_OPUS_SUSTINET
+        : INCOLAE_OPUS_TENET);
+}
+
+/* cyclus cuius tempus spatio, non horologio, procedit */
+interior b32
+_graditur (
+    s32 cyclus)
+{
+    redde cyclus == (s32)INCOLAE_CYCLUS_GRESSUS || cyclus
+        == incola_opus_cyclus(INCOLAE_OPUS_PORTAT) || cyclus
+        == incola_opus_cyclus(INCOLAE_OPUS_GERIT);
+}
+
 interior vacuum
 _cyclum_mutare (
     VitaIncola* a,
            s32  cyclus)
 {
+    cyclus = _cum_onere(a, cyclus);
     si (a->cyclus == cyclus)
     {
         redde;
@@ -395,7 +432,7 @@ _stationem_eligere (
         constans VitaStatio* s = &v->rete.stationes[k];
                         f32  g;
 
-        si (   v->occupatae[k] >= 0
+        si (   v->occupatae[k] >= 0 || s->opus
             || s->genus        == VITA_STATIO_PORTA
             || (a->munus == VITA_MUNUS_DIARIUS && s->genus
                 != VITA_STATIO_AREA && s->genus != VITA_STATIO_PUTEUS))
@@ -463,6 +500,128 @@ _stare (
     _cyclum_mutare(a, INCOLAE_CYCLUS_QUIES);
 }
 
+/* statio vacua operis @opus, -I si nulla */
+interior s32
+_opus_quaerere (
+    constans IncolaVita* v,
+                    s32  opus)
+{
+    s32 k;
+
+    per (k = 0; k < v->rete.stationum; k++)
+    {
+        si (   v->rete.stationes[k].opus == opus && opus
+            && v->occupatae[k] < 0)
+        {
+            redde k;
+        }
+    }
+    redde -1;
+}
+
+interior s32
+_ianuam_eligere (
+     IncolaVita* v,
+            s32  index)
+{
+    VitaIncola* a        = &v->incolae[index];
+           s32  optima   = -1;
+           f32  pretium  = 0.0f;
+           s32  k;
+
+    per (k = 0; k < v->rete.stationum; k++)
+    {
+        constans VitaStatio* s = &v->rete.stationes[k];
+                        f32  g;
+
+        si (   v->occupatae[k] >= 0 || s->opus || s->genus
+            != VITA_STATIO_IANUA)
+        {
+            perge;
+        }
+        g = _distantia(a, s->x, s->z) + _inter(&v->sors, 0.0f, 16.0f);
+        si (optima < 0 || g < pretium)
+        {
+            optima   = k;
+            pretium  = g;
+        }
+    }
+    redde optima;
+}
+
+interior s32
+_mandati_opus (
+    s32 mandatum)
+{
+    redde mandatum == VITA_MANDATUM_AQUA ? VITA_OPUS_HAURIT
+        : VITA_OPUS_EMIT;
+}
+
+/* statio quam mandatum aut munus nunc petit; -I: nulla vacua */
+interior s32
+_operis_stationem (
+    IncolaVita* v,
+           s32  index)
+{
+    VitaIncola* a = &v->incolae[index];
+
+    si (a->munus == VITA_MUNUS_PISTOR)
+    {
+        s32 coquit = _opus_quaerere(v, VITA_OPUS_COQUIT);
+        s32 vendit = _opus_quaerere(v, VITA_OPUS_VENDIT);
+
+        si (coquit < 0 || (a->cyclus != incola_opus_cyclus(
+            INCOLAE_OPUS_VENDIT) && vendit >= 0))
+        {
+            redde vendit;
+        }
+        redde coquit;
+    }
+    si (a->gradus != VITA_GRADUS_AD_OPUS)
+    {
+        redde _ianuam_eligere(v, index);
+    }
+    redde _opus_quaerere(v, _mandati_opus(a->mandatum));
+}
+
+/* mandatum novum interdum suscipere, inceptum promovere */
+interior vacuum
+_mandatum_curare (
+    IncolaVita* v,
+           s32  index)
+{
+    VitaIncola* a = &v->incolae[index];
+
+    si (a->mandatum && a->perfecta)
+    {
+        si (a->gradus == VITA_GRADUS_DOMUM)
+        {
+            /* domi deponit */
+            a->mandatum  = VITA_MANDATUM_NULLUM;
+            a->res       = (s32)INCOLAE_INSTRUMENTUM_NULLUM;
+        }
+        a->gradus++;
+        a->perfecta = FALSUM;
+        redde;
+    }
+    si (   a->mandatum || !a->operarius
+        || !sors_casu(&v->sors, II, V))
+    {
+        redde;
+    }
+    a->mandatum = sors_casu(&v->sors, I, II) ? VITA_MANDATUM_AQUA
+        : VITA_MANDATUM_PANIS;
+    si (_opus_quaerere(v, _mandati_opus(a->mandatum)) < 0)
+    {
+        a->mandatum = VITA_MANDATUM_NULLUM;
+        redde;
+    }
+    a->perfecta  = FALSUM;
+    a->gradus    = a->statio >= 0 && v->rete.stationes[a->statio].genus
+        == VITA_STATIO_IANUA ? VITA_GRADUS_AD_OPUS
+        : VITA_GRADUS_AD_IANUAM;
+}
+
 interior vacuum
 _proficisci (
     IncolaVita* v,
@@ -471,8 +630,31 @@ _proficisci (
     VitaIncola* a = &v->incolae[index];
            s32  finis;
 
-    _stationem_relinquere(v, index);
-    a->statio = _stationem_eligere(v, index);
+    _mandatum_curare(v, index);
+    si (a->mandatum || a->munus == VITA_MUNUS_PISTOR)
+    {
+        s32 statio = a->status == VITA_AMBULAT ? a->statio : -1;
+
+        statio = statio >= 0 ? statio : _operis_stationem(v, index);
+        si (statio < 0)
+        {
+            _stare(v, index, _inter(&v->sors, 2.0f, 5.0f));
+            redde;
+        }
+        _stationem_relinquere(v, index);
+        a->statio = statio;
+        si (a->gradus == VITA_GRADUS_AD_OPUS && !a->res && a->mandatum)
+        {
+            a->res = a->mandatum == VITA_MANDATUM_AQUA
+                ? (s32)INCOLAE_INSTRUMENTUM_SITULA
+                : (s32)INCOLAE_INSTRUMENTUM_CORBIS;
+        }
+    }
+    alioquin
+    {
+        _stationem_relinquere(v, index);
+        a->statio = _stationem_eligere(v, index);
+    }
     si (a->statio >= 0)
     {
         v->occupatae[a->statio]  = index;
@@ -591,6 +773,7 @@ _obviam (
            s32  j;
 
     si (   a->taciturnus > 0.0f || a->munus != VITA_MUNUS_VAGUS
+        || a->mandatum
         || a->via[a->locus].spatium < 0.9f
         || a->via[a->locus + 1].spatium < 0.9f)
     {
@@ -600,7 +783,7 @@ _obviam (
     {
         VitaIncola* b = &v->incolae[j];
 
-        si (   j == index || b->status != VITA_AMBULAT
+        si (   j == index || b->status != VITA_AMBULAT || b->mandatum
             || b->taciturnus > 0.0f || b->munus != VITA_MUNUS_VAGUS
             || _modulus(b->y - a->y) > 1.0f
             || a->patientia > 0.0f || b->patientia > 0.0f
@@ -904,6 +1087,36 @@ _vitare (
 }
 
 interior vacuum
+_operari (
+    IncolaVita* v,
+           s32  index)
+{
+    VitaIncola* a = &v->incolae[index];
+
+    a->status  = VITA_OPERATUR;
+    a->socius  = -1;
+    commutatio (v->rete.stationes[a->statio].opus)
+    {
+        casus VITA_OPUS_HAURIT:
+            a->mora = _inter(&v->sors, 9.0f, 14.0f);
+            _cyclum_mutare(a, incola_opus_cyclus(INCOLAE_OPUS_HAURIT));
+            frange;
+        casus VITA_OPUS_COQUIT:
+            a->mora = 6.0f * (f32)(II + sors_intra(&v->sors, III));
+            _cyclum_mutare(a, incola_opus_cyclus(INCOLAE_OPUS_COQUIT));
+            frange;
+        casus VITA_OPUS_VENDIT:
+            a->mora = _inter(&v->sors, 18.0f, 35.0f);
+            _cyclum_mutare(a, incola_opus_cyclus(INCOLAE_OPUS_VENDIT));
+            frange;
+        ordinarius:
+            a->mora = INCOLAE_EMPTIO_DURATIO;
+            _cyclum_mutare(a, incola_opus_cyclus(INCOLAE_OPUS_EMIT));
+            frange;
+    }
+}
+
+interior vacuum
 _pervenire (
     IncolaVita* v,
            s32  index)
@@ -924,6 +1137,18 @@ _pervenire (
         {
             redde;
         }
+    }
+    a->perfecta = a->statio >= 0;
+    si (a->statio >= 0 && v->rete.stationes[a->statio].opus)
+    {
+        _operari(v, index);
+        redde;
+    }
+    si (a->mandatum)
+    {
+        /* ad ianuam */
+        _stare(v, index, _inter(&v->sors, 1.5f, 3.5f));
+        redde;
     }
     _stare(v, index, a->munus == VITA_MUNUS_DIARIUS ? _inter(&v->sors,
         18.0f, 40.0f) : _inter(&v->sors, 5.0f, 16.0f));
@@ -1065,6 +1290,12 @@ _in_statione (
     {
         redde;
     }
+    si (a->status == VITA_OPERATUR && a->mandatum)
+    {
+        a->res = a->mandatum == VITA_MANDATUM_AQUA
+            ? (s32)INCOLAE_INSTRUMENTUM_SITULA_PLENA
+            : (s32)INCOLAE_INSTRUMENTUM_CORBIS_PLENA;
+    }
     si (a->munus == VITA_MUNUS_RAEDARIUS)
     {
         a->status  = VITA_CANIT;
@@ -1124,7 +1355,8 @@ _spectare (
         /* quod a tergo est non videt */
         caput  = _modulus(g) < 2.0f ? _cogere(g, -1.0f, 1.0f) : 0.0f;
         /* inter loquendum breviter tantum aspicit */
-        si (a->status == VITA_LOQUITUR && (a->dicit || d > 2.5f))
+        si (   (a->status == VITA_LOQUITUR && (a->dicit || d > 2.5f))
+            || (a->status == VITA_OPERATUR && a->mandatum))
         {
             caput = 0.0f;
         }
@@ -1242,8 +1474,8 @@ incola_vitae_exemplar (
     hic_manens constans f32 LATITUDINES[IV] = {
         3.4f, 2.4f, 2.0f, 1.6f
     };
-    hic_manens constans f32 STATIONES[XVI][VII] = {
-        /* x, z, d_x, d_z, genus, punctum, par */
+    hic_manens constans f32 STATIONES[XX][VIII] = {
+        /* x, z, d_x, d_z, genus, punctum, par, opus */
         { -2.5f, -1.8f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f },
         { -1.1f, -1.8f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f },
         { 1.8f, -2.5f, 0.0f, 1.0f, 0.0f, 2.0f, 3.0f },
@@ -1259,7 +1491,11 @@ incola_vitae_exemplar (
         { 12.0f, 12.9f, 0.0f, -1.0f, 3.0f, 25.0f, -1.0f },
         { -12.0f, 12.9f, 0.0f, -1.0f, 3.0f, 26.0f, -1.0f },
         { -12.0f, -12.9f, 0.0f, 1.0f, 2.0f, 27.0f, -1.0f },
-        { 12.0f, -12.9f, 0.0f, 1.0f, 1.0f, 28.0f, -1.0f }
+        { 12.0f, -12.9f, 0.0f, 1.0f, 1.0f, 28.0f, -1.0f },
+        { -7.7f, 1.0f, 0.0f, 1.0f, 4.0f, 14.0f, -1.0f, 1.0f },
+        { 8.2f, 1.9f, 0.0f, 1.0f, 1.0f, 10.0f, -1.0f, 2.0f },
+        { 10.4f, 1.9f, 0.0f, -1.0f, 1.0f, 11.0f, -1.0f, 3.0f },
+        { 10.4f, 1.2f, 0.0f, 1.0f, 1.0f, 11.0f, -1.0f, 4.0f }
     };
     s32 k;
     s32 j;
@@ -1271,7 +1507,7 @@ incola_vitae_exemplar (
         * magnitudo(VitaIter), IV);
     r->vicini = (s32*)piscina_allocare_ordinatum(piscina, C
         * magnitudo(s32), IV);
-    r->stationes = (VitaStatio*)piscina_allocare_ordinatum(piscina, XVI
+    r->stationes = (VitaStatio*)piscina_allocare_ordinatum(piscina, XX
         * magnitudo(VitaStatio), IV);
     si (!r->puncta || !r->itinera || !r->vicini || !r->stationes)
     {
@@ -1279,7 +1515,7 @@ incola_vitae_exemplar (
     }
     memset(r->puncta, ZEPHYRUM, XXIX * magnitudo(VitaPunctum));
     r->punctorum = 29;
-    r->stationum = 16;
+    r->stationum = 20;
     per (k = 0; k < 9; k++)
     {
         r->puncta[k].x         = 3.5f * (f32)(k % 3 - 1);
@@ -1344,6 +1580,7 @@ incola_vitae_exemplar (
         r->stationes[k].genus    = (s32)STATIONES[k][IV];
         r->stationes[k].punctum  = (s32)STATIONES[k][V];
         r->stationes[k].par      = (s32)STATIONES[k][VI];
+        r->stationes[k].opus     = (s32)STATIONES[k][VII];
     }
     incola_vitae_rete_nectere(r);
     redde VERUM;
@@ -1377,6 +1614,17 @@ _collocare (
     {
         a->munus = VITA_MUNUS_VAGUS;    /* vicus sine porta */
     }
+    si (a->munus == VITA_MUNUS_PISTOR)
+    {
+        k = _opus_quaerere(v, VITA_OPUS_COQUIT);
+        si (k < 0)
+        {
+            a->munus = VITA_MUNUS_VAGUS;    /* vicus sine pistrino */
+        }
+    }
+    a->operarius = a->munus == VITA_MUNUS_VAGUS
+        && !a->praescriptum.laeva && !a->praescriptum.dextra
+        && !(a->praescriptum.ornatus & INCOLAE_ORNATUS_SINUS);
     /* dimidia pars iam in via est */
     si (k < 0 && (a->munus == VITA_MUNUS_DIARIUS || index % II))
     {
@@ -1394,6 +1642,10 @@ _collocare (
         a->z             = s->z;
         a->angulus       = _directio(s->d_x, s->d_z);
         a->mora          = _inter(&v->sors, 2.0f, 16.0f);
+        si (s->opus)
+        {
+            _operari(v, index);
+        }
         redde;
     }
     a->punctum  = _punctum_eligere(v);
@@ -1489,7 +1741,7 @@ incola_vitam_agere (
         a->taciturnus = a->taciturnus > 0.0f ? a->taciturnus - dt
             : 0.0f;
         a->mixtio = _cogere(a->mixtio + dt / MIXTIO_TEMPUS, 0.0f, 1.0f);
-        si (a->cyclus != INCOLAE_CYCLUS_GRESSUS)
+        si (!_graditur(a->cyclus))
         {
             a->tempus += dt;
         }

@@ -34,6 +34,11 @@ incola_vitae_picturam_creare (
     {
         redde NIHIL;
     }
+    p->instrumenta = incola_instrumenta_creare(piscina);
+    si (!p->instrumenta)
+    {
+        redde NIHIL;
+    }
     per (k = 0; k < vita->incolarum; k++)
     {
         constans IncolaePraescriptum* q
@@ -43,6 +48,13 @@ incola_vitae_picturam_creare (
         p->statuae[k] = incola_struere(q, piscina);
         si (   !p->statuae[k]
             || !incola_motus_addere(p->statuae[k], q, piscina))
+        {
+            redde NIHIL;
+        }
+        /* soli laborantes opera sciunt: ceteris memoria parcitur */
+        si (   (vita->incolae[k].operarius || vita->incolae[k].munus
+            == VITA_MUNUS_PISTOR)
+            && !incola_opera_addere(p->statuae[k], q, piscina))
         {
             redde NIHIL;
         }
@@ -104,5 +116,8 @@ incola_vitam_locare (
             stereometria_rotatio_y(a->angulus));
         (vacuum)statua_locatae_addere(index, &l);
         p->locatae++;
+        p->locatae += incola_instrumenta_locare(p->instrumenta, index, m,
+            &l.locatio, a->cyclus - (s32)INCOLAE_CYCLUS_OPUS_PRIMUM,
+            a->res, a->tempus);
     }
 }

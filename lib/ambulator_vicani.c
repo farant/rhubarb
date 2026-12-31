@@ -99,6 +99,7 @@ ambulator_vicorum_rete (
         q->genus    = _stationis_genus(p->genus);
         q->punctum  = p->punctum;
         q->par      = p->par;
+        q->opus     = VITA_OPUS_NULLUM;
     }
     redde VERUM;
 }
