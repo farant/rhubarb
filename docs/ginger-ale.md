@@ -300,6 +300,7 @@ Stone walls that fall into ruin. They know nothing of castles.
 | `orbis_alveus` | River beds and banks: how a river shapes the ground near it. | `orbis_alveos_parare(piscina, aqua, libra, flumina)` |
 | `orbis_flumen` | Rivers as smooth lines with a width and a water level, with stepped falls. | `orbis_flumina_computare(piscina, &mundus, aqua)` |
 | `orbis_insula` | A whole island built in the order the rocks formed: granite range, schist flanks, one volcano with a crater lake, tuff ravines. Says which rock is where. | `orbis_insulam_creare(piscina, &mundus, latus)` |
+| `orbis_insulae_loca` | Where the big rock shapes stand on such an island: schist fins, ridges and waterfalls, granite domes, spires, tors and mountain bowls (whose hollow it also digs). | `orbis_insulae_loca_schisti(insula, aqua, loca, capacitas)` |
 | `orbis_taenia` | The river water as triangles for the renderer. | `orbis_taenias_facere(piscina, flumina)` |
 
 ### `terrenum`
@@ -962,6 +963,8 @@ The walker itself.
 | `ambulator` | The `$world` pane of the desktop app as a program of its own. | `ambulator_pulsare(&ambulator)` |
 | `ambulator_artes` | The skill tree in the open world: the world stands still under it; also shows the message about new skill points. | `ambulator_artes_aperire(&a, NIHIL, &notitia)`, then `ambulator_artes_agere(&a, &artes, ms)` |
 | `ambulator_antra` | The cave entrances near the walking player, ready to draw, and the one the player stands in front of. | `ambulator_antra_propinquum(&a, x, y, z)` |
+| `ambulator_mundi` | The two islands a player can walk without naming a world, the old one and the new one, and the place where the character last stood on each. One line says which is the default. | `ambulator_mundus_datum(ambulator_mundus_petitus(insula))` |
+| `ambulator_sedes` | Which castles, camps and caves may stand on the new island: spread evenly, best sites first, never where a rock shape or mountain bowl belongs. | `ambulator_sedes_parare(&sedes, piscina, orbis, &mores, &regio)` before anything looks for a place |
 | `ambulator_servata` | The list of saved characters: one file each, in one folder, the first being the file the walker always had. Nothing is deleted; a removed one is renamed. | `ambulator_servata_legere(&s, prima)` |
 | `ambulator_electio` | The start menu: choose a saved character, create one (figure and name), put one away. Rules and text. | `ambulator_electio_aperire(&e, prima, NIHIL)`, then `ambulator_electio_curare(&e, &ligamina, tempus)` each step |
 | `ambulator_electio_scaena` | The picture behind the start menu: the chosen character at a campfire in the woods with its seedlings around it. | `ambulator_electio_scaenam_pingere(s, sp, index, &q)` |

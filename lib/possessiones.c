@@ -14,6 +14,7 @@
 #define PERSONAE_TITULUS "possessiones.persona"
 #define NOMINIS_TITULUS  "possessiones.titulus"
 #define LOCI_TITULUS     "possessiones.locus"
+#define LOCI_INSULAE_TITULUS "possessiones.locus_insulae"
 #define LOCI_MENSURA     XCVI
 #define TEMPORIS_TITULUS "possessiones.tempus"
 #define ARCUS_TITULUS    "possessiones.arcus"
@@ -53,6 +54,8 @@ hic_manens constans ConstitutioDeclaratio VALORES[] = {
     VALOR_TEXTUS(PERSONAE_TITULUS, "47", "Which figure the player is"),
     VALOR_TEXTUS(NOMINIS_TITULUS, "31", "The player's name"),
     VALOR_TEXTUS(LOCI_TITULUS, "95", "Where the player last stood"),
+    VALOR_TEXTUS(LOCI_INSULAE_TITULUS, "95",
+        "Where the player last stood on the new island"),
     VALOR_TEXTUS(TEMPORIS_TITULUS, "95",
         "The player's hour, season and day"),
     VALOR_TEXTUS(ARCUS_TITULUS, "255", "The bow's skill tree"),
@@ -364,6 +367,8 @@ _legere (
     _textum_ponere(p->titulus, POSSESSIONES_TITULUS_MENSURA,
         (constans character*)t.datum, t.mensura);
     _locum_legere(&p->locus, _textus(s, LOCI_TITULUS));
+    _locum_legere(&p->locus_insulae, _textus(s,
+        LOCI_INSULAE_TITULUS));
     _tempus_legere(&p->tempus, _textus(s, TEMPORIS_TITULUS));
     per (k = ZEPHYRUM; k < (i32)LINGUAE; k++)
     {
@@ -644,6 +649,7 @@ possessiones_servare (
               character  arcus[ARTES_LINEA_MAXIMA];
               character  ictus[ARTES_LINEA_MAXIMA];
               character  locus[LOCI_MENSURA];
+              character  locus_insulae[LOCI_MENSURA];
               character  signa[LINGUAE][ERUDITIO_LITTERAE];
               character* stelae;
               character  hora[LOCI_MENSURA];
@@ -689,6 +695,9 @@ possessiones_servare (
     _locum_scribere(&p->locus, locus);
     constitutio_grex_ponere(grex, LOCI_TITULUS,
         constitutio_valor_crudus(_ch(locus)));
+    _locum_scribere(&p->locus_insulae, locus_insulae);
+    constitutio_grex_ponere(grex, LOCI_INSULAE_TITULUS,
+        constitutio_valor_crudus(_ch(locus_insulae)));
     _tempus_scribere(&p->tempus, hora);
     constitutio_grex_ponere(grex, TEMPORIS_TITULUS,
         constitutio_valor_crudus(_ch(hora)));

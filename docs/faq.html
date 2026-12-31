@@ -46,10 +46,12 @@
 <li><a href="#ambulator_gigas">ambulator_gigas</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_hypogeum">ambulator_hypogeum</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_iussum">ambulator_iussum</a> <span class="nota">4</span></li>
+<li><a href="#ambulator_mundi">ambulator_mundi</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_officina">ambulator_officina</a> <span class="nota">3</span></li>
 <li><a href="#ambulator_pugna">ambulator_pugna</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_pugna_pictura">ambulator_pugna_pictura</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_pugna_sonus">ambulator_pugna_sonus</a> <span class="nota">1</span></li>
+<li><a href="#ambulator_sedes">ambulator_sedes</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_visor">ambulator_visor</a> <span class="nota">2</span></li>
 <li><a href="#ambulator_visor_pictura">ambulator_visor_pictura</a> <span class="nota">1</span></li>
 <li><a href="#ansae">ansae</a> <span class="nota">2</span></li>
@@ -440,6 +442,7 @@
 <li><a href="#orbis_alveus">orbis_alveus</a> <span class="nota">2</span></li>
 <li><a href="#orbis_flumen">orbis_flumen</a> <span class="nota">3</span></li>
 <li><a href="#orbis_insula">orbis_insula</a> <span class="nota">2</span></li>
+<li><a href="#orbis_insulae_loca">orbis_insulae_loca</a> <span class="nota">1</span></li>
 <li><a href="#orbis_taenia">orbis_taenia</a> <span class="nota">2</span></li>
 <li><a href="#orbis_terrenum">orbis_terrenum</a> <span class="nota">3</span></li>
 <li><a href="#ordo_cursuum">ordo_cursuum</a> <span class="nota">4</span></li>
@@ -1036,6 +1039,13 @@
 <div class="responsum">So that the transition can be watched: aura N sets the target and the weather moves to it at its normal rate. aura N 1 fills it at once, as the start option -aura does. aura -1 hands the weather back to the seed, and it drifts to the natural state.<br><span class="nota">symbolum <code>ambulator_iussum_legere</code></span></div></li>
 </ol>
 
+<h2 id="ambulator_mundi">ambulator_mundi</h2>
+<p class="nota"><a href="../include/ambulator_mundi.h"><code>include/ambulator_mundi.h</code></a> · <a href="../lib/ambulator_mundi.interrogationes.stml"><code>lib/ambulator_mundi.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="ambulator_mundi-1"><span class="status">quomodo</span>how do I change which island the walker starts on, or ask for the old one?
+<div class="responsum">The line AMBULATOR_MUNDUS_ORDINARIUS names the island used when no option is given. The walker's option -insula 0 always picks the old island and -insula 1 the new one. Each island keeps its own place in the save; a world named by seed and size neither reads nor writes a place.<br><span class="nota">symbolum <code>AMBULATOR_MUNDUS_ORDINARIUS</code> <code>ambulator_mundus_petitus</code> <code>ambulator_mundus_datum</code> <code>ambulator_mundi_locus</code> · via <a href="../include/ambulator_mundi.h"><code>include/ambulator_mundi.h</code></a></span></div></li>
+</ol>
+
 <h2 id="ambulator_officina">ambulator_officina</h2>
 <p class="nota"><a href="../include/ambulator_officina.h"><code>include/ambulator_officina.h</code></a> · <a href="../lib/ambulator_officina.interrogationes.stml"><code>lib/ambulator_officina.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -1066,6 +1076,13 @@
 <ol class="quaestiones">
 <li id="ambulator_pugna_sonus-1"><span class="status">quomodo</span>how do combat events make a sound in the walker?
 <div class="responsum">ambulator_pugna_sonum_parare builds the short sounds for an ambient sound that is already started; ambulator_pugna_sonum_gradui after each fight step plays one per kind of event, quieter with distance.<br><span class="nota">symbolum <code>ambulator_pugna_sonum_parare</code> <code>ambulator_pugna_sonum_gradui</code> · via <a href="../tools/ambulator.c"><code>tools/ambulator.c</code></a></span></div></li>
+</ol>
+
+<h2 id="ambulator_sedes">ambulator_sedes</h2>
+<p class="nota"><a href="../include/ambulator_sedes.h"><code>include/ambulator_sedes.h</code></a> · <a href="../lib/ambulator_sedes.interrogationes.stml"><code>lib/ambulator_sedes.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="ambulator_sedes-1"><span class="status">quomodo</span>how do I change how many castles, camps and caves the new island has?
+<div class="responsum">Change the smallest distances in ambulator_sedes_mores_ordinarii: one number for each kind, in world units. The best sites are taken first, then every other site far enough from those already taken, so all regions keep some. Places listed there as held are always kept, and the spots reserved for granite and schist shapes stay free. The old island is not touched.<br><span class="nota">symbolum <code>ambulator_sedes_mores_ordinarii</code> <code>ambulator_sedes_parare</code> <code>AmbulatorSedesMores</code> · via <a href="../include/ambulator_sedes.h"><code>include/ambulator_sedes.h</code></a></span></div></li>
 </ol>
 
 <h2 id="ambulator_visor">ambulator_visor</h2>
@@ -5930,6 +5947,13 @@
 <div class="responsum">Set formula.insulae_latus (512 is the size it was drawn for, 256 the smallest), call orbis_insulam_creare, then point mundus.campus at insula-&gt;campus. Every later orbis call (water, soil, rivers) uses the island's land.<br><span class="nota">symbolum <code>orbis_insulam_creare</code> <code>OrbisInsula</code> <code>OrbisCampus</code> · via <a href="../include/orbis_insula.h"><code>include/orbis_insula.h</code></a></span></div></li>
 <li id="orbis_insula-2"><span class="status">quomodo</span>how do I find out which rock is at a point?
 <div class="responsum">orbis_insulae_saxum_in gives the rock. The schistus and tofus functions give the signed distance to the contact in world units, positive inside.<br><span class="nota">symbolum <code>orbis_insulae_saxum_in</code> <code>orbis_insulae_schistus_in</code> <code>orbis_insulae_tofus_in</code> · via <a href="../include/orbis_insula.h"><code>include/orbis_insula.h</code></a></span></div></li>
+</ol>
+
+<h2 id="orbis_insulae_loca">orbis_insulae_loca</h2>
+<p class="nota"><a href="../include/orbis_insulae_loca.h"><code>include/orbis_insulae_loca.h</code></a> · <a href="../lib/orbis_insulae_loca.interrogationes.stml"><code>lib/orbis_insulae_loca.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="orbis_insulae_loca-1"><span class="status">quomodo</span>how do I find where schist fins, waterfalls, granite domes and spires stand on the island?
+<div class="responsum">Call orbis_insulae_loca_schisti (fins, ridges, waterfalls) or orbis_insulae_loca_graniti (spires, half domes, domes, tors) with the island and its water. Each place has a kind, a middle point, a direction (along the layers; downstream for a waterfall, toward the valley for a half dome or a mountain bowl), a length, a height and a seed for the generator that makes the shape. Mountain bowls change the land: find them first with orbis_insulae_loca_circorum, dig their hollows with orbis_insulae_circos_fodere, compute the water again, and only then look for the other places.<br><span class="nota">symbolum <code>orbis_insulae_loca_schisti</code> <code>orbis_insulae_loca_graniti</code> <code>orbis_insulae_loca_circorum</code> <code>orbis_insulae_circos_fodere</code> <code>OrbisInsulaLocus</code> · via <a href="../include/orbis_insulae_loca.h"><code>include/orbis_insulae_loca.h</code></a></span></div></li>
 </ol>
 
 <h2 id="orbis_taenia">orbis_taenia</h2>

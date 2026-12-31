@@ -987,6 +987,28 @@ _pondera_minorum (
 #define FUNDAMENTI_MEDIUM  3.0f
 #define FUNDAMENTI_IMUM    1.5f
 
+b32
+terrenum_sedes_licet (
+    constans TerrenumRegio* regio,
+                       i32  genus,
+                       s32  cella_x,
+                       s32  cella_z)
+{
+    redde !regio->opera.licet || regio->opera.licet(regio->opera.datum,
+        genus, cella_x, cella_z);
+}
+
+b32
+terrenum_sedes_vacat (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z,
+                       f32  radius)
+{
+    redde !regio->opera.servatum || regio->opera.servatum(
+        regio->opera.datum, x, z) >= radius;
+}
+
 f32
 terrenum_aqua_loci (
     constans TerrenumRegio* regio,

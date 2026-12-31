@@ -1,0 +1,14 @@
+<interrogationes unitas="ambulator_sedes">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I change how many castles, camps and caves the new island has?
+    <responsum symbolum="ambulator_sedes_mores_ordinarii ambulator_sedes_parare AmbulatorSedesMores" via="include/ambulator_sedes.h">Change
+      the smallest distances in ambulator_sedes_mores_ordinarii: one
+      number for each kind, in world units. The best sites are taken
+      first, then every other site far enough from those already taken,
+      so all regions keep some. Places listed there as held are always
+      kept, and the spots reserved for granite and schist shapes stay
+      free. The old island is not touched.</responsum>
+  </interrogatio>
+
+</interrogationes>

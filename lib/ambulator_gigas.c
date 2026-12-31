@@ -8,7 +8,6 @@
 
 #define PI                 3.14159265f
 #define SEMEN_GIGANTUM     0x60FE5
-#define CELLA              64.0f
 /* locus: medium planum, circulus proximus ambulabilis, rupes ultra */
 #define DIRECTIONES        VIII
 #define CLIVUS_MEDII       0.25f
@@ -91,8 +90,8 @@ _siccus (
         > terrenum_aqua_loci(r, x, z) + supra;
 }
 
-b32
-ambulator_gigantis_locus_aptus (
+i32
+ambulator_gigantis_locum_aestimare (
     constans TerrenumRegio* regio,
                        f32  x,
                        f32  z)
@@ -104,9 +103,10 @@ ambulator_gigantis_locus_aptus (
     si (   !_siccus(regio, x, z, 0.6f)
         || terrenum_silva(regio, x, z)  >= SILVA_SUMMA
         || terrenum_formae_pondus(regio, x, z) > 0.0f
-        || terrenum_clivus(regio, x, z) >= CLIVUS_MEDII)
+        || terrenum_clivus(regio, x, z) >= CLIVUS_MEDII
+        || !terrenum_sedes_vacat(regio, x, z, CIRCULUS))
     {
-        redde FALSUM;
+        redde ZEPHYRUM;
     }
     per (k = ZEPHYRUM; k < DIRECTIONES; k++)
     {
@@ -127,7 +127,20 @@ ambulator_gigantis_locus_aptus (
             rupes++;
         }
     }
-    redde plani + I >= DIRECTIONES && rupes >= II;
+    redde plani + I >= DIRECTIONES && rupes >= II ? rupes : ZEPHYRUM;
+}
+
+b32
+ambulator_gigantis_locus_aptus (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z)
+{
+    redde terrenum_sedes_licet(regio, TERRENUM_SEDES_GIGAS,
+            (s32)floor((f64)(x / AMBULATOR_GIGANTIS_CELLA)),
+            (s32)floor((f64)(z / AMBULATOR_GIGANTIS_CELLA)))
+        && ambulator_gigantis_locum_aestimare(regio, x, z)
+            > ZEPHYRUM;
 }
 
 vacuum
@@ -138,7 +151,7 @@ ambulator_gigas_incipere (
     NidiMores m;
 
     memset(g, ZEPHYRUM, magnitudo(*g));
-    m.latus   = CELLA;
+    m.latus   = AMBULATOR_GIGANTIS_CELLA;
     m.pars    = 0.0f;
     m.minima  = I;
     m.maxima  = I;

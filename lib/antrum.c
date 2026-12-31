@@ -24,6 +24,7 @@
 #define CELLAE_LATUS       V
 /* VIA: porta tota (postes cum facibus) et area ante eam. Post limen
  * rupes ad tenebras portae accedit, non ultra */
+#define ANTRUM_AB_SERVATIS 8.0f  /* ne porta loco servato incidat */
 #define VIAE_RETRO         0.45f
 #define VIAE_LONGITUDO     10.0f
 #define VIAE_DIMIDIUM      2.4f
@@ -209,7 +210,9 @@ _punctum_tentare (
                 foras_z);
 
             si (   bonitas > q->optimum
-                && !_impeditur(regio, p_x, p_z, foras_x, foras_z))
+                && !_impeditur(regio, p_x, p_z, foras_x, foras_z)
+                && terrenum_sedes_vacat(regio, p_x, p_z,
+                       ANTRUM_AB_SERVATIS))
             {
                 q->optimum     = bonitas;
                 q->os.x        = p_x;
@@ -232,6 +235,12 @@ antrum_quaestionem_gradui (
     b32 aptum = FALSUM;
     i32 k;
 
+    si (   q->tentata == ZEPHYRUM && !q->finita
+        && !terrenum_sedes_licet(regio, TERRENUM_SEDES_ANTRUM,
+               q->cella_x, q->cella_z))
+    {
+        q->finita = VERUM;
+    }
     per (k = ZEPHYRUM; k < puncta && !q->finita && !aptum; k++)
     {
         aptum = _punctum_tentare(q, regio);
