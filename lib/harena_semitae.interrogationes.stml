@@ -8,4 +8,13 @@
       far the camera has turned, harena_semitarum_apertura how far apart the
       rails are.</responsum>
   </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I draw something on a bent or parted stretch?
+    <responsum symbolum="harena_semitarum_locus" via="lib/harena_semitae.c">The rules count along a straight way: x along
+      it, z = rail number times HARENA_SEMITAE_LATITUDO. Give both to
+      harena_semitarum_locus and it says where that is in the world, which
+      way the rail heads there and how much it leans. Only pictures and the
+      place of the player ask it, the rules never do.</responsum>
+  </interrogatio>
 </interrogationes>
