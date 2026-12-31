@@ -64,3 +64,26 @@ only swaps the materials, so the cloth keeps moving through the flash.
 
 The stiff flaps of the mushroom do not swing on their own (heros_motus):
 that opened the back seam wherever the cloth is off.
+
+## 2026-12-31 - a closed long skirt: does it need self-collision?
+
+Asked for the rabbit seamstress. Plain skirt, no figure: four quarter
+panels of 9 x 8 points (288), waist y 2.05 to hem y 0.29 in the heroes'
+units, sewn at the seams, seven limbs (hips, thighs, shins, feet).
+All 26 movements of the fox plus a half turn in 8 frames every half
+second, standing and running; 180 frames each, 5040 in all. Counted:
+frames in which any two triangles of the skirt cross.
+
+| mores                                   | frames crossing |
+|-----------------------------------------|-----------------|
+| ordinary (vagatio 0.36, recessus 0.16)  | 1               |
+| vagatio 0.60, recessus 0.30             | 419             |
+| 0.60, 0.45, rigor 25, aer 2.5           | 666             |
+| practically free (3.0, 3.0, rigor 8)    | 1695            |
+
+So: no self-collision. `vagatio` and `recessus` do the petticoat's work,
+and neighbouring columns stay in order by themselves. About 187 us per
+step on the mini, for any of the four. Still to solve with the real
+figure: run and quick turn let a limb in by up to 0.03, and up to 20
+cells of 504 turn their face inward for a moment in a quick turn (a fold,
+not a crossing).
