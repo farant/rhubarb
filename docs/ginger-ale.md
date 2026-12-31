@@ -304,6 +304,7 @@ Stone walls that fall into ruin. They know nothing of castles.
 | `orbis_insula` | A whole island built in the order the rocks formed: granite range, schist flanks, one volcano with a crater lake, tuff ravines. Says which rock is where. | `orbis_insulam_creare(piscina, &mundus, latus)` |
 | `orbis_insulae_loca` | Where the big rock shapes stand on such an island: schist fins, ridges and waterfalls, granite domes, spires, tors and mountain bowls (whose hollow it also digs). | `orbis_insulae_loca_schisti(insula, aqua, loca, capacitas)` |
 | `orbis_taenia` | The river water as triangles for the renderer. | `orbis_taenias_facere(piscina, flumina)` |
+| `orbis_viae` | A road network between the places people go to: least-effort ways over slopes, fords, bridges and passes that join up, from busy road to footpath. Whole numbers only; it reads a height table and changes no ground. | `orbis_vias_computare(piscina, &terra, &mores, fines, n)` |
 
 ### `terrenum`
 
