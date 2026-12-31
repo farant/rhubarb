@@ -62,3 +62,10 @@ What is neither waiting nor processor time is "stetit". A slow frame that
 mostly stood still while others used more than half of the computer is
 blamed on them; the parts stay listed beside it. The rate of the Windows
 counter is not documented, so it is measured once at the start (1 ms).
+
+### The same flight after the correction (PC, 2026-12-30, 21:26)
+
+2186 frames, 109 slow, on a PC others kept 51 to 94 % busy: 50 blamed on
+other programs, 46 on the graphics card, 10 on collecting cliffs ("rupes
+metere"), 3 on the rest. The recorder itself: 18 microseconds per frame
+on average, 2.8 ms at most (before: 21 and 12, in the walk 17.8 at most).

@@ -2876,19 +2876,19 @@ terrenum_tesserae_curare_circa (
                  s32  tx;
                  s32  t_z;
                  s32  r;
-                 s32  optima_x  = ZEPHYRUM;
-                 s32  optima_z  = ZEPHYRUM;
-                 i32  structae  = ZEPHYRUM;
+                 s32  optima_x = ZEPHYRUM;
+                 s32  optima_z = ZEPHYRUM;
+                 i32  structae = ZEPHYRUM;
                  i32  k;
 
     si (!t)
     {
         redde ZEPHYRUM;
     }
-    linea = opifices_linea_domini(t->opifices);
-    tx   = terrenum_tesserae_index(x);
-    t_z  = terrenum_tesserae_index(z);
-    r    = (s32)t->radius_picturae;
+    linea  = opifices_linea_domini(t->opifices);
+    tx     = terrenum_tesserae_index(x);
+    t_z    = terrenum_tesserae_index(z);
+    r      = (s32)t->radius_picturae;
     per (k = ZEPHYRUM; k < TERRENUM_TESSERAE_MAXIMAE; k++)
     {
         Tessera* q = &t->tesserae[k];
