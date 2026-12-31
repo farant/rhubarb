@@ -1,12 +1,16 @@
 /* ambulator_viae.c - vide ambulator_viae.h */
 #include "ambulator_viae.h"
 #include "castella_situs.h"
+#include "filum.h"
+#include "opifices.h"
 #include "orbis.h"
+#include "orbis_viae_condita.h"
 #include <math.h>
 #include <string.h>
 
 #define PASSUS          VIII
 #define OPPIDORUM       IV
+#define ORDINES_OPERIS  XXXII     /* ordines in opere uno */
 
 nomen structura {
     s32 x;
@@ -100,13 +104,178 @@ _flumina_ponere (
     }
 }
 
+/* ordines [@primus, @finis) terrae in tabulas proprias; pura */
+nomen structura {
+     constans OrbisTerrenum* orbis;
+    constans TerrenumRegio* regio;
+                       s32  x0;
+                       s32  z0;
+                       s32  latus;
+                       s32  primus;
+                       s32  finis;
+} Ordines;
+
+nomen structura {
+    s32* altitudo;
+    s32* aqua;
+     i8* genus;
+} OrdinesLecti;
+
+interior vacuum*
+_ordines_legere (
+               constans vacuum* ingressus,
+                       Piscina* piscina,
+    constans OpificisContextus* contextus)
+{
+    constans Ordines* o      = (constans Ordines*)ingressus;
+                 s32  latus  = o->latus;
+                 s32  n      = (o->finis - o->primus) * latus;
+                 s32  k;
+       OrdinesLecti* r = (OrdinesLecti*)piscina_allocare(piscina,
+           magnitudo(OrdinesLecti));
+
+    (vacuum)contextus;
+    si (!r)
+    {
+        redde NIHIL;
+    }
+    r->altitudo  = (s32*)piscina_allocare(piscina,
+        (memoriae_index)n * magnitudo(s32));
+    r->aqua      = (s32*)piscina_allocare(piscina,
+        (memoriae_index)n * magnitudo(s32));
+    r->genus     = (i8*)piscina_allocare(piscina, (memoriae_index)n);
+    si (!r->altitudo || !r->aqua || !r->genus)
+    {
+        redde NIHIL;
+    }
+    per (k = ZEPHYRUM; k < n; k++)
+    {
+        f32 x    = (f32)(o->x0 + k % latus * PASSUS);
+        f32 z    = (f32)(o->z0 + (o->primus + k / latus) * PASSUS);
+        s32 c_x  = k % latus * PASSUS / ORBIS_CELLA;
+        s32 c_z  = (o->primus + k / latus) * PASSUS
+            / ORBIS_CELLA;
+        s32 c    = c_z * o->orbis->aqua->latus + c_x;
+        f32 h;
+        f32 w;
+
+        r->genus[k]  = ORBIS_TERRA_COMMUNIS;
+        r->aqua[k]   = ZEPHYRUM;
+        si (o->orbis->aqua->lacus[c] == ORBIS_MARE)
+        {
+            /* mare apertum: solum non legitur */
+            r->altitudo[k]  = ZEPHYRUM;
+            r->aqua[k]      = ORBIS_VIARUM_MARE;
+            perge;
+        }
+        h = terrenum_altitudo_nuda(o->regio, x, z);
+        w = orbis_aquae_planae_in(o->orbis->libra, x, z);
+        r->altitudo[k] = (s32)floor((f64)h * ORBIS_VIARUM_UNITAS + 0.5);
+        si (w > h + 0.1f || h < 0.2f)
+        {
+            r->aqua[k] = ORBIS_VIARUM_MARE;
+        }
+        alioquin si (   o->orbis->solum && (o->orbis->solum->plaga[c]
+                     == ORBIS_PLAGA_PALUS || o->orbis->solum->plaga[c]
+                     == ORBIS_PLAGA_LITUS))
+        {
+            r->genus[k] = ORBIS_TERRA_UDA;
+        }
+        alioquin si (orbis_insulae_tofus_in(o->orbis->insula, x, z)
+                     > 0.0f)
+        {
+            r->genus[k] = ORBIS_TERRA_MOLLIS;
+        }
+    }
+    redde r;
+}
+
+/* terram totam per opifices legere: ordo operum exitum non tangit */
+interior b32
+_ordines_omnes (
+    AmbulatorViae* t)
+{
+            s32  latus    = t->terra.latus;
+            s32  numerus  = (latus + ORDINES_OPERIS - I)
+                / ORDINES_OPERIS;
+        Piscina* piscina  = piscina_generare_dynamicum("viarum_opera",
+            1 << 16);
+       Opifices* opifices;
+OpificisTessera* tesserae;
+            s32  k;
+            b32  bene = VERUM;
+
+    si (!piscina)
+    {
+        redde FALSUM;
+    }
+    opifices  = opifices_creare(-I, piscina);
+    tesserae  = (OpificisTessera*)piscina_allocare(piscina,
+        (memoriae_index)numerus * magnitudo(OpificisTessera));
+    si (!opifices || !tesserae)
+    {
+        opifices_destruere(opifices);
+        piscina_destruere(piscina);
+        redde FALSUM;
+    }
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        Ordines o;
+
+        memset(&o, ZEPHYRUM, magnitudo(o));
+        o.orbis   = t->orbis;
+        o.regio   = t->regio;
+        o.x0      = t->terra.x0;
+        o.z0      = t->terra.z0;
+        o.latus   = latus;
+        o.primus  = k * ORDINES_OPERIS;
+        o.finis   = o.primus + ORDINES_OPERIS < latus
+            ? o.primus + ORDINES_OPERIS : latus;
+        tesserae[k] = opifices_mittere(opifices, _ordines_legere, &o,
+            magnitudo(o), (memoriae_index)latus * ORDINES_OPERIS * X);
+    }
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        memoriae_index  q          = (memoriae_index)k * ORDINES_OPERIS
+            * (memoriae_index)latus;
+        memoriae_index  n          = (memoriae_index)latus
+            * ORDINES_OPERIS;
+        memoriae_index  omnia      = (memoriae_index)latus
+            * (memoriae_index)latus;
+        vacuum*         exitus     = NIHIL;
+        Piscina*        sua        = NIHIL;
+
+        n = q + n > omnia ? omnia - q : n;
+        (vacuum)opifices_exspectare(opifices, tesserae[k], ZEPHYRUM);
+        si (   opifices_metere(opifices, tesserae[k], &exitus, &sua)
+            && exitus)
+        {
+            constans OrdinesLecti* r = (constans OrdinesLecti*)exitus;
+
+            memcpy(t->altitudo + q, r->altitudo, n * magnitudo(s32));
+            memcpy(t->aqua + q, r->aqua, n * magnitudo(s32));
+            memcpy(t->genus + q, r->genus, n);
+        }
+        alioquin
+        {
+            bene = FALSUM;
+        }
+        si (sua)
+        {
+            piscina_destruere(sua);
+        }
+    }
+    opifices_destruere(opifices);
+    piscina_destruere(piscina);
+    redde bene;
+}
+
 interior b32
 _craticulam_struere (
     AmbulatorViae* t)
 {
     s32 latus = t->orbis->aqua->latus * ORBIS_CELLA / PASSUS;
     s32 n;
-    s32 k;
 
     latus = latus > ORBIS_VIARUM_LATUS_MAXIMUM
         ? ORBIS_VIARUM_LATUS_MAXIMUM : latus;
@@ -128,43 +297,9 @@ _craticulam_struere (
     t->terra.altitudo  = t->altitudo;
     t->terra.aqua      = t->aqua;
     t->terra.genus     = t->genus;
-    per (k = ZEPHYRUM; k < n; k++)
+    si (!_ordines_omnes(t))
     {
-        f32 x    = (f32)(t->terra.x0 + k % latus * PASSUS);
-        f32 z    = (f32)(t->terra.z0 + k / latus * PASSUS);
-        s32 c_x  = k % latus * PASSUS / ORBIS_CELLA;
-        s32 c_z  = k / latus * PASSUS / ORBIS_CELLA;
-        s32 c    = c_z * t->orbis->aqua->latus + c_x;
-        f32 h;
-        f32 w;
-
-        t->genus[k]  = ORBIS_TERRA_COMMUNIS;
-        t->aqua[k]   = ZEPHYRUM;
-        si (t->orbis->aqua->lacus[c] == ORBIS_MARE)
-        {
-            /* mare apertum: solum non legitur */
-            t->altitudo[k]  = ZEPHYRUM;
-            t->aqua[k]      = ORBIS_VIARUM_MARE;
-            perge;
-        }
-        h = terrenum_altitudo_nuda(t->regio, x, z);
-        w = orbis_aquae_planae_in(t->orbis->libra, x, z);
-        t->altitudo[k] = (s32)floor((f64)h * ORBIS_VIARUM_UNITAS + 0.5);
-        si (w > h + 0.1f || h < 0.2f)
-        {
-            t->aqua[k] = ORBIS_VIARUM_MARE;
-        }
-        alioquin si (   t->orbis->solum && (t->orbis->solum->plaga[c]
-                     == ORBIS_PLAGA_PALUS || t->orbis->solum->plaga[c]
-                     == ORBIS_PLAGA_LITUS))
-        {
-            t->genus[k] = ORBIS_TERRA_UDA;
-        }
-        alioquin si (orbis_insulae_tofus_in(t->orbis->insula, x, z)
-                     > 0.0f)
-        {
-            t->genus[k] = ORBIS_TERRA_MOLLIS;
-        }
+        redde FALSUM;
     }
     _flumina_ponere(t);
     redde VERUM;
@@ -407,6 +542,43 @@ _castella_ponere (
 }
 
 
+/* rete ex plagula si terra eadem est, aliter computatum et conditum */
+interior b32
+_rete_parare (
+                AmbulatorViae* t,
+    constans OrbisViarumMores* mores,
+           constans character* condita)
+{
+        i8  signum[SHA1_DIGEST_MENSURA];
+       b32  notum  = condita && orbis_viarum_signum(&t->terra, mores,
+           t->fines, t->finium, signum);
+    chorda  octeti;
+
+    si (notum && filum_existit(condita))
+    {
+        octeti    = filum_legere_totum(condita, t->piscina);
+        t->viae   = orbis_vias_ex_octetis(t->piscina, octeti, signum);
+        t->lecta  = t->viae != NIHIL;
+    }
+    si (!t->viae)
+    {
+        t->viae = orbis_vias_computare(t->piscina, &t->terra, mores,
+            t->fines, t->finium);
+        si (t->viae && notum)
+        {
+            /* scriptio frustrata nihil nocet: summa corporis plagulam
+             * dimidiam detegit, proximus cursus iterum computat */
+            octeti = orbis_vias_in_octetos(t->piscina, t->viae, signum);
+            si (octeti.mensura > ZEPHYRUM)
+            {
+                (vacuum)filum_scribere(condita, octeti);
+            }
+        }
+    }
+    redde t->viae != NIHIL;
+}
+
+
 /* ==================================================
  * Vocationes
  * ================================================== */
@@ -418,7 +590,8 @@ ambulator_vias_parare (
            constans OrbisTerrenum* orbis,
            constans TerrenumRegio* regio,
                               s32  insulae_latus,
-                              b32  castella)
+                              b32  castella,
+               constans character* condita)
 {
     OrbisViarumMores mores = orbis_viarum_mores_ordinarii();
 
@@ -449,9 +622,7 @@ ambulator_vias_parare (
     {
         _castella_ponere(t);
     }
-    t->viae = orbis_vias_computare(piscina, &t->terra, &mores, t->fines,
-        t->finium);
-    redde t->viae != NIHIL;
+    redde _rete_parare(t, &mores, condita);
 }
 
 b32

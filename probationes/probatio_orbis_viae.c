@@ -4,6 +4,8 @@
 #include "latina.h"
 #include "credo.h"
 #include "orbis_viae.h"
+#include "orbis_viae_condita.h"
+#include <string.h>
 
 #define LATUS   128
 #define PASSUS  VIII
@@ -305,6 +307,63 @@ _sectio_trames (
 }
 
 interior vacuum
+_sectio_condita (
+    CredoContextus* c)
+{
+                 Res  r = _campus(c);
+    OrbisViarumFinis  f[III];
+           OrbisViae* v;
+           OrbisViae* w;
+              chorda  o;
+              chorda  curta;
+                  i8  signum[SHA1_DIGEST_MENSURA];
+                  i8  aliud[SHA1_DIGEST_MENSURA];
+
+    f[ZEPHYRUM]  = _finis(X, LX, XXX);
+    f[I]         = _finis(C, LX, XXX);
+    f[II]        = _finis(LV, XC, XXX);
+    v = orbis_vias_computare(c->piscina, &r.terra, &r.mores, f, III);
+    CREDO_NECESSE (v != NIHIL);
+    CREDO_NECESSE (orbis_viarum_signum(&r.terra, &r.mores, f, III,
+        signum));
+    o = orbis_vias_in_octetos(c->piscina, v, signum);
+    CREDO_NECESSE (o.mensura > ZEPHYRUM);
+
+    CREDO_GRADUS ("rete lectum idem est ac computatum");
+    w = orbis_vias_ex_octetis(c->piscina, o, signum);
+    CREDO_NECESSE (w != NIHIL);
+    CREDO_AEQUALIS_S32 (w->punctorum, v->punctorum);
+    CREDO_AEQUALIS_S32 (w->viarum, v->viarum);
+    CREDO_AEQUALIS_S32 (w->biviorum, v->biviorum);
+    CREDO_AEQUALIS_S32 (w->nexuum, v->nexuum);
+    CREDO_VERUM (memcmp(w->puncta, v->puncta,
+        (memoriae_index)v->punctorum * magnitudo(OrbisViaePunctum))
+        == ZEPHYRUM);
+    CREDO_VERUM (memcmp(w->viae, v->viae,
+        (memoriae_index)v->viarum * magnitudo(OrbisVia)) == ZEPHYRUM);
+
+    CREDO_GRADUS ("punctum terrae unum aut finis mutatus: signum aliud");
+    r.altitudo[LATUS * LX + L] += I;
+    CREDO_VERUM (orbis_viarum_signum(&r.terra, &r.mores, f, III,
+        aliud));
+    CREDO_NIHIL (orbis_vias_ex_octetis(c->piscina, o, aliud));
+    r.altitudo[LATUS * LX + L] -= I;
+    f[II].pondus += I;
+    CREDO_VERUM (orbis_viarum_signum(&r.terra, &r.mores, f, III,
+        aliud));
+    CREDO_NIHIL (orbis_vias_ex_octetis(c->piscina, o, aliud));
+
+    CREDO_GRADUS ("plagula truncata aut corrupta recusatur");
+    curta          = o;
+    curta.mensura  = o.mensura / II;
+    CREDO_NIHIL (orbis_vias_ex_octetis(c->piscina, curta, signum));
+    curta.mensura = ZEPHYRUM;
+    CREDO_NIHIL (orbis_vias_ex_octetis(c->piscina, curta, signum));
+    o.datum[o.mensura / II] = (i8)(o.datum[o.mensura / II] ^ I);
+    CREDO_NIHIL (orbis_vias_ex_octetis(c->piscina, o, signum));
+}
+
+interior vacuum
 _sectio_vitia (
     CredoContextus* c)
 {
@@ -331,6 +390,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "flumen", _sectio_flumen, NIHIL, NIHIL, NIHIL, NIHIL },
     { "semitae", _sectio_semitae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "trames", _sectio_trames, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "condita", _sectio_condita, NIHIL, NIHIL, NIHIL, NIHIL },
     { "vitia", _sectio_vitia, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

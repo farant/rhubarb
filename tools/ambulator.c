@@ -5809,15 +5809,25 @@ _terrenum_parare (
     /* post sedes (castella fines sunt), ante quam solum struitur */
     si (optiones->viae > ZEPHYRUM && cursus->orbis)
     {
+        character condita[CXXVIII];
+
+        /* plagula una per insulam: mutata superscribitur */
+        sprintf(condita, "build/viae_conditae/insula-%d-%d.viae",
+            (integer)optiones->terrenum, (integer)optiones->orbis);
+        (vacuum)filum_directorium_creare_cum_parentibus(
+            "build/viae_conditae");
         si (   ambulator_vias_parare(&cursus->viae, cursus->piscina,
-                cursus->orbis, &regio, (s32)optiones->orbis, VERUM)
+                cursus->orbis, &regio, (s32)optiones->orbis, VERUM,
+                condita)
             && ambulator_vias_regioni_dare(&cursus->viae, &regio))
         {
             cursus->pulveris_regio.via = regio.via;
             /* regio localis hic perit; haec manet */
             cursus->viae.regio = &cursus->pulveris_regio;
-            printf("viae: %d, puncta %d\n", cursus->viae.viae->viarum,
-                cursus->viae.viae->punctorum);
+            printf("viae: %d, puncta %d, %s\n",
+                cursus->viae.viae->viarum,
+                cursus->viae.viae->punctorum,
+                cursus->viae.lecta ? "lectae" : "computatae");
         }
         alioquin
         {

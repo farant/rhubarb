@@ -10,7 +10,7 @@
  *
  * USUS (post sedes regionis, ante tesseras primas):
  *   si (ambulator_vias_parare(&viae, piscina, orbis, &regio, latus,
- *       VERUM))
+ *       VERUM, "build/viae/insula.viae"))
  *       (vacuum)ambulator_vias_regioni_dare(&viae, &regio);
  */
 #ifndef AMBULATOR_VIAE_H
@@ -51,10 +51,15 @@ nomen structura {
                       s32  finium;
                 OrbisViae* viae;
              TerrenumVias* solum;
+                     b32  lecta;     /* rete ex plagula, non computatum */
 } AmbulatorViae;
 
 /* rete computare; regio SINE viis sit. 'castella': semitae ad ea
- * quoque. FALSUM: insula aut memoria deest */
+ * quoque. FALSUM: insula aut memoria deest.
+ *
+ * @condita: plagula ubi rete inter cursus manet (orbis_viae_condita.h);
+ * legitur si terra et fines idem sunt, aliter computatur et scribitur.
+ * NIHIL: semper computatur. Plagula deleta aut fracta error non est */
 b32
 ambulator_vias_parare (
              AmbulatorViae* viae,
@@ -62,7 +67,8 @@ ambulator_vias_parare (
     constans OrbisTerrenum* orbis,
     constans TerrenumRegio* regio,
                        s32  insulae_latus,
-                       b32  castella);
+                       b32  castella,
+        constans character* condita);
 
 /* vias computatas regioni dare: solum ex 'regio' legitur, deinde
  * regio->via ponitur */

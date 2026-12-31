@@ -613,7 +613,7 @@ principale (
     }
     _horam("insula", &hora);
     si (!ambulator_vias_parare(&t.v, t.piscina, t.orbis, &t.regio,
-        t.datum->latus, t.o.castella != ZEPHYRUM))
+        t.datum->latus, t.o.castella != ZEPHYRUM, NIHIL))
     {
         fprintf(stderr, "viae: rete computari non potest\n");
         redde I;
