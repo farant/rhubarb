@@ -317,7 +317,7 @@ lapis_faciem_caelare (
     ay      = ay * LAPIS_SCALA + LAPIS_ORIGO_Y;
     bx      = bx * LAPIS_SCALA + LAPIS_ORIGO_X;
     by      = by * LAPIS_SCALA + LAPIS_ORIGO_Y;
-    radius *= LAPIS_SCALA;
+    radius  *= LAPIS_SCALA;
     si (!_capsa(ax, ay, bx, by, radius, LATUS, c))
     {
         redde;

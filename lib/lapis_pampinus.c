@@ -129,14 +129,15 @@ _rete_facere (
              f64  q[(PUNCTA_TRACTUS + VI) * IV];
              i32  k;
 
-    si (!forma || !areolae_ambitum_addere(forma, FACIES, IV,
+    si (   !forma || !areolae_ambitum_addere(forma, FACIES, IV,
         AREOLAE_ADDIT))
     {
         redde NIHIL;
     }
     per (k = ZEPHYRUM; k < littera->numerus; k++)
     {
-        constans DuctusTractus* t = &ductus_tractus[littera->primus + k];
+        constans DuctusTractus* t = &ductus_tractus[littera->primus
+            + k];
 
         si (t->numerus <= PUNCTA_TRACTUS)
         {
@@ -174,7 +175,7 @@ lapis_pampinum_caelare (
                       i64  semen)
 {
      Areolae* rete = _rete_facere(piscina, littera, semen);
-    Pampinus* p    = rete ? _vites_facere(piscina, rete, semen) : NIHIL;
+    Pampinus* p = rete ? _vites_facere(piscina, rete, semen) : NIHIL;
 
     si (!p)
     {
@@ -203,7 +204,7 @@ _vites_transcribere (
 {
     Pampinus* q = (Pampinus*)piscina_allocare_ordinatum(piscina,
         magnitudo(Pampinus), VIII);
-         i32  k;
+         i32 k;
 
     si (!q)
     {
@@ -218,7 +219,8 @@ _vites_transcribere (
     }
     per (k = ZEPHYRUM; k < p->numerus; k++)
     {
-        memoriae_index moles = p->lineae[k].numerus * II * magnitudo(f64);
+        memoriae_index moles =
+            p->lineae[k].numerus * II * magnitudo(f64);
 
         q->lineae[k]         = p->lineae[k];
         q->lineae[k].puncta  = (f64*)piscina_allocare_ordinatum(piscina,
@@ -249,11 +251,11 @@ _ornare (
                LapisFacies* facies,
     constans DuctusLittera* littera)
 {
-    LapisPampinus* o     = (LapisPampinus*)datum;
-              i32  locus = _locus(littera->runa);
+    LapisPampinus* o      = (LapisPampinus*)datum;
+              i32  locus  = _locus(littera->runa);
 
     o->gradus = ZEPHYRUM;
-    si (locus == LAPIS_PAMPINUS_RUNAE
+    si (   locus == LAPIS_PAMPINUS_RUNAE
         || !lapis_pampinus_litterae(littera->runa, o->pars))
     {
         redde;
@@ -278,8 +280,8 @@ lapis_pampinum_curare (
     {
         redde VERUM;
     }
-    locus  = _locus(o->littera->runa);
-    semen  = (i64)o->littera->runa + SEMEN;
+    locus = _locus(o->littera->runa);
+    semen = (i64)o->littera->runa + SEMEN;
     si (o->gradus == I)
     {
         piscina_vacare(o->piscina);
@@ -290,8 +292,9 @@ lapis_pampinum_curare (
     {
         Pampinus* p = _vites_facere(o->piscina, o->rete, semen);
 
-        o->vites[locus]  = p ? _vites_transcribere(o->servata, p) : NIHIL;
-        o->gradus        = o->vites[locus] ? III : ZEPHYRUM;
+        o->vites[locus] = p ? _vites_transcribere(o->servata,
+            p) : NIHIL;
+        o->gradus = o->vites[locus] ? III : ZEPHYRUM;
     }
     alioquin
     {

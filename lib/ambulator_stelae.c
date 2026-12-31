@@ -844,10 +844,10 @@ ambulator_stelae_agere (
     }
     secundae      = secundae > PASSUS_MAXIMUS ? PASSUS_MAXIMUS
         : secundae;
-    a->mundi      += secundae;
-    a->persona_x  = x;
-    a->persona_z  = z;
-    a->pampinus.pars = a->index.mores.pampini;
+    a->mundi          += secundae;
+    a->persona_x      = x;
+    a->persona_z      = z;
+    a->pampinus.pars  = a->index.mores.pampini;
     si (a->modus == AMBULATOR_STELAE_QUIES)
     {
         _notas_renovare(a, notae);

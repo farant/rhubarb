@@ -503,6 +503,7 @@ declare -a SOURCE_FILES=(
     "lib/lapis_facies.c"
     "lib/lapis_ludus.c"
     "lib/lapis_natura.c"
+    "lib/lapis_pampinus.c"
     "lib/lapis_scaena.c"
     "lib/lapis_statua.c"
     "lib/laqueus.c"

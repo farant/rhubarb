@@ -433,7 +433,7 @@ probare_verba (
     CREDO_AEQUALIS_I32(numerus, XLIV);
 }
 
-/* vites litteras tangunt, non loca: cellae lectae manent, valor transit */
+/* vites litteras tangunt, non loca: cellae lectae manent */
 interior vacuum
 probare_mores (vacuum)
 {
@@ -443,8 +443,8 @@ probare_mores (vacuum)
     CREDO_VERUM(mores.pampini > 0.2f && mores.pampini < 0.3f);
     stelarum_indicem_incipere(&index, VII);
     stelae_mores_ponere(&index, &mores);
-    index.cellae[ZEPHYRUM].lecta = VERUM;
-    mores.pampini = 1.0f;
+    index.cellae[ZEPHYRUM].lecta  = VERUM;
+    mores.pampini                 = 1.0f;
     stelae_mores_ponere(&index, &mores);
     CREDO_VERUM(index.mores.pampini >= 1.0f);
     CREDO_VERUM(index.cellae[ZEPHYRUM].lecta);

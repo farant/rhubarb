@@ -5,8 +5,9 @@
  * (lapis_faciei_ornamentum_ponere): sub musco iam adest, et tergendo
  * detegitur.
  *
- * PER PARTES: vites litterae novae septem fere ms petunt; ergo in tres
- * vocationes lapis_pampinum_curare dividuntur (areolae, vites, scalprum).
+ * PER PARTES: vites litterae novae septem fere ms petunt; ergo in
+ * tres vocationes lapis_pampinum_curare dividuntur (areolae, vites,
+ * scalprum).
  * Lineae factae servantur: littera iterum posita statim caelatur.
  *
  * USUS:
