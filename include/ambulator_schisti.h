@@ -104,6 +104,11 @@ nomen structura {
                           f32  origo_z;
                           f32  cadunt;        /* gradus */
     constans CataractaeFlumen* flumen;
+    /* granitum: vestigium ellipsis est; "via" latus quo ascenditur
+     * (gradus in axibus genitoris), "clivus" dorsi illius */
+    b32 ovatus;
+    f32 via;
+    f32 clivus;
 } AmbulatorSchistiLocus;
 
 enumeratio {
@@ -123,6 +128,15 @@ nomen structura {
           StatuaMateria* materiae;  /* procul: colores integri */
 } AmbulatorSchistiLoculus;
 
+/* statua loci in piscinam; pes ad y 0, cursus ad -z. Functio pura (in
+ * operariis currit) */
+nomen Statua* (*AmbulatorSchistiStructor)(
+    constans AmbulatorSchistiLocus* locus,
+                    constans Imago* texturae,
+                               i32  texturarum,
+                               b32  procul,
+                           Piscina* piscina);
+
 /* vocatur ante quam statua deletur (res machinae graphicae) */
 nomen vacuum (*AmbulatorSchistiDimissio)(
              vacuum* contextus,
@@ -141,7 +155,13 @@ nomen structura {
                                            * colorem schisti medium */
     AmbulatorSchistiDimissio  dimissio;
                       vacuum* contextus;
-     AmbulatorSchistiLoculus  loculi[AMBULATOR_SCHISTI_LOCULI];
+    AmbulatorSchistiStructor  structor;
+                         i32  vicinae;   /* simul praesentes, summum
+                                          * AMBULATOR_SCHISTI_VICINAE */
+                         f32 ante;      /* quanto ultra radium forma
+                                          * iam struatur */
+                         f32 latissima; /* a medio loci ad oram */
+     AmbulatorSchistiLoculus loculi[AMBULATOR_SCHISTI_LOCULI];
     /* figurae procul, una per locum (index idem) */
      AmbulatorSchistiLoculus* procul;
                          i32  procul_numerus;     /* paratae nunc */
@@ -227,6 +247,25 @@ ambulator_schisti_incipere (
                           s32  operarii,
      AmbulatorSchistiDimissio  dimissio,
                        vacuum* contextus);
+
+/*
+ * ambulator_schisti_inchoare - pars communis initii, etiam aliis saxis
+ * (ambulator_graniti.h): 's' nullatum, loca et procul (tot loculi quot
+ * loca) iam posita
+ *
+ * @minima: forma parva, unde texturae communes sumuntur
+ */
+b32
+ambulator_schisti_inchoare (
+                  AmbulatorSchisti* s,
+                           Piscina* piscina,
+    constans AmbulatorSchistiLocus* minima,
+          AmbulatorSchistiStructor  structor,
+            constans TerrenumRegio* regio,
+                               f32  radius,
+                               s32  operarii,
+          AmbulatorSchistiDimissio  dimissio,
+                            vacuum* contextus);
 
 /* opera currentia finiuntur; statuae omnes delentur */
 vacuum

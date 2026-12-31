@@ -37,10 +37,11 @@
 #define PISCINA_OPERIS ((memoriae_index)MXXIV * MXXIV)
 
 nomen structura {
-    AmbulatorSchistiLocus locus;
-                    Imago texturae[AMBULATOR_SCHISTI_TEXTURAE];
-                      i32 texturarum;
-                      b32 procul;
+       AmbulatorSchistiLocus locus;
+                       Imago texturae[AMBULATOR_SCHISTI_TEXTURAE];
+                         i32 texturarum;
+                         b32 procul;
+    AmbulatorSchistiStructor structor;
 } Ingressus;
 
 nomen structura {
@@ -582,7 +583,7 @@ _opus (
     {
         redde NIHIL;
     }
-    e->statua = _struere(&i->locus, i->texturae, i->texturarum,
+    e->statua = i->structor(&i->locus, i->texturae, i->texturarum,
         i->procul, piscina);
     si (!e->statua)
     {
@@ -679,23 +680,15 @@ _saxum_mensurare (
 /* imagines schisti semel: forma minima gignitur, texturae servantur */
 interior b32
 _texturas_parare (
-          AmbulatorSchisti* s,
-    constans TerrenumRegio* regio,
-                   Piscina* piscina)
+                  AmbulatorSchisti* s,
+    constans AmbulatorSchistiLocus* minima,
+            constans TerrenumRegio* regio,
+                           Piscina* piscina)
 {
-    AmbulatorSchistiLocus  minima;
-                   Statua* statua;
-                      i32  k;
-
-    memset(&minima, ZEPHYRUM, magnitudo(minima));
-    minima.genus       = ORBIS_LOCUS_PINNAE;
-    minima.semen       = I;
-    minima.inclinatio  = PINNARUM_INCLINATIO;
-    minima.longitudo   = PINNAE_BREVISSIMAE;
-    minima.altitudo    = III;
-    minima.pinnae      = I;
-    statua = ambulator_schisti_struere(&minima, NIHIL, ZEPHYRUM,
+    Statua* statua = s->structor(minima, NIHIL, ZEPHYRUM, FALSUM,
         piscina);
+       i32 k;
+
     si (!statua || statua->texturarum > AMBULATOR_SCHISTI_TEXTURAE)
     {
         redde FALSUM;
@@ -707,6 +700,45 @@ _texturas_parare (
     }
     _saxum_mensurare(s, statua, regio);
     redde VERUM;
+}
+
+b32
+ambulator_schisti_inchoare (
+                  AmbulatorSchisti* s,
+                           Piscina* piscina,
+    constans AmbulatorSchistiLocus* minima,
+          AmbulatorSchistiStructor  structor,
+            constans TerrenumRegio* regio,
+                               f32  radius,
+                               s32  operarii,
+          AmbulatorSchistiDimissio  dimissio,
+                            vacuum* contextus)
+{
+    i32 k;
+
+    s->structor = structor;
+    si (   s->locorum == ZEPHYRUM
+        || !_texturas_parare(s, minima, regio, piscina))
+    {
+        redde FALSUM;
+    }
+    per (k = ZEPHYRUM; k < s->locorum; k++)
+    {
+        constans AmbulatorSchistiLocus* q = &s->loca[k];
+                                   f32  a = q->semilonga + (q->dextra
+                                       > -q->sinistra ? q->dextra
+                                       : -q->sinistra);
+
+        s->latissima = a > s->latissima ? a : s->latissima;
+    }
+    s->vicinae    = s->vicinae ? s->vicinae : AMBULATOR_SCHISTI_VICINAE;
+    s->ante       = s->ante > 0.0f ? s->ante : AMBULATOR_SCHISTI_ANTE;
+    s->opifices   = opifices_creare(operarii, piscina);
+    s->radius     = radius;
+    s->dimissio   = dimissio;
+    s->contextus  = contextus;
+    s->valet      = s->opifices != NIHIL;
+    redde s->valet;
 }
 
 b32
@@ -727,7 +759,8 @@ ambulator_schisti_incipere (
     i32 capacitas = (i32)(locorum > ZEPHYRUM ? locorum : ZEPHYRUM)
         + (cataractae ? (i32)cataractae->numerus
             * AMBULATOR_SCHISTI_PARTES : ZEPHYRUM);
-    s32 k;
+    AmbulatorSchistiLocus minima;
+                      s32 k;
 
     si (!s)
     {
@@ -762,17 +795,15 @@ ambulator_schisti_incipere (
             &cataractae->cataractae[k], regio, cadunt, inclinatio,
             piscina, &s->loca[s->locorum]);
     }
-    si (   s->locorum == ZEPHYRUM || !_texturas_parare(s, regio,
-        piscina))
-    {
-        redde FALSUM;
-    }
-    s->opifices   = opifices_creare(operarii, piscina);
-    s->radius     = radius;
-    s->dimissio   = dimissio;
-    s->contextus  = contextus;
-    s->valet      = s->opifices != NIHIL;
-    redde s->valet;
+    memset(&minima, ZEPHYRUM, magnitudo(minima));
+    minima.genus       = ORBIS_LOCUS_PINNAE;
+    minima.semen       = I;
+    minima.inclinatio  = PINNARUM_INCLINATIO;
+    minima.longitudo   = PINNAE_BREVISSIMAE;
+    minima.altitudo    = III;
+    minima.pinnae      = I;
+    redde ambulator_schisti_inchoare(s, piscina, &minima, _struere,
+        regio, radius, operarii, dimissio, contextus);
 }
 
 interior vacuum
@@ -835,6 +866,16 @@ _spatium_loci (
     f32 b      = v - q->dextra;
     f32 lata   = a > b ? a : b;
 
+    si (q->ovatus)
+    {
+        f32 p     = u / q->semilonga;
+        f32 r     = v / q->dextra;
+        f32 pars  = (f32)sqrt((f64)(p * p + r * r));
+
+        /* secundum radium: supra veram distantiam paulum */
+        redde pars > 0.01f ? (f32)sqrt((f64)(u * u + v * v))
+            * (1.0f - 1.0f / pars) : -q->semilonga;
+    }
     si (longa > 0.0f && lata > 0.0f)
     {
         redde (f32)sqrt((f64)(longa * longa + lata * lata));
@@ -850,7 +891,10 @@ ambulator_schisti_spatium (
 {
     constans AmbulatorSchisti* s = (constans AmbulatorSchisti*)datum;
                           f32  proximum = 1.0e9f;
-                          i32  k;
+                          /* cautes schisti intra LXXX unitates */
+                          f32 longe = s->latissima > 48.0f
+                              ? s->latissima + 32.0f : 80.0f;
+                          i32 k;
 
     per (k = ZEPHYRUM; k < s->locorum; k++)
     {
@@ -859,9 +903,9 @@ ambulator_schisti_spatium (
                                    f32  d_z  = z - q->z;
                                    f32  d;
 
-        /* plerumque longe: LXXX unitates omne vestigium superant */
-        si (   d_x > 80.0f || d_x < -80.0f || d_z > 80.0f
-            || d_z < -80.0f)
+        /* plerumque longe */
+        si (   d_x > longe || d_x < -longe || d_z > longe
+            || d_z < -longe)
         {
             perge;
         }
@@ -952,6 +996,7 @@ _opus_mittere (
     ingressus.locus       = s->loca[locus];
     ingressus.texturarum  = s->texturarum;
     ingressus.procul      = procul;
+    ingressus.structor    = s->structor;
     memcpy(ingressus.texturae, s->texturae, magnitudo(s->texturae));
     l->tessera = opifices_mittere(s->opifices, _opus, &ingressus,
         magnitudo(ingressus), PISCINA_OPERIS);
@@ -1058,9 +1103,8 @@ _eligere (
     {
         AmbulatorSchistiLocus* q = &s->loca[k];
                           f32  spatium;
-                          f32  limes = s->radius
-                              + AMBULATOR_SCHISTI_ANTE;
-                          i32 i;
+                          f32  limes = s->radius + s->ante;
+                          i32  i;
 
         si (!q->valet)
         {
@@ -1087,7 +1131,7 @@ _eligere (
         {
             perge;
         }
-        si (numerus == AMBULATOR_SCHISTI_VICINAE)
+        si (numerus == s->vicinae)
         {
             s->omissae++;
             si (spatium >= spatia[numerus - I])

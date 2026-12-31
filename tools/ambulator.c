@@ -412,6 +412,7 @@
 #include "grex.h"
 #include "particulae.h"
 #include "ambulator_antra.h"
+#include "ambulator_graniti.h"
 #include "ambulator_schisti.h"
 #include "castella_loca.h"
 #include "ambulator_artes.h"
@@ -496,7 +497,8 @@
 #define FENESTRA_ALTITUDO    540
 /* partes (pictiones) per quadrum summum: locus circa MDC habet */
 #define ALIENA_MAXIMA  (ANTRA_VICINA + CASTRA_VICINA \
-    + AMBULATOR_STELAE_MAXIMAE + AMBULATOR_SCHISTI_VICINAE)
+    + AMBULATOR_STELAE_MAXIMAE + AMBULATOR_SCHISTI_VICINAE \
+    + AMBULATOR_GRANITI_VICINAE)
 #define HOSTIS_PROPE   9.0f     /* tum bulla ferit, lapis exspectat */
 #define PICTIONES_MAXIMAE    16384
 #define HOROLOGIUM_TABULAE   ZEPHYRUM
@@ -983,6 +985,7 @@ nomen structura {
           constans Statua* alienorum_gressus[ALIENA_MAXIMA];
     /* PINNAE ET IUGA SCHISTI (-insula 1) */
          AmbulatorSchisti  schisti;
+         AmbulatorGraniti  graniti;
                        f32  schisti_radius;   /* figurae procul */
         AmbulatorHypogeum* hypogeum;
              Possessiones  possessiones;
@@ -4972,6 +4975,68 @@ _schisti_parare (
         (longus)(fenestra_tempus_ms() - ante));
 }
 
+/* tholi graniti: ut supra; operarius suus unus, ne solum propinquum
+ * moretur */
+interior vacuum
+_graniti_parare (
+           Cursus* cursus,
+    TerrenumRegio* regio)
+{
+    s64 ante = fenestra_tempus_ms();
+
+    si (ambulator_graniti_incipere(&cursus->graniti, cursus->piscina,
+            cursus->orbis->loca, cursus->orbis->locorum, regio,
+            (f32)_radium_tuberis(cursus, cursus->picturae_radius,
+                PICTURA_TUBERIS_RADIUS) * TERRENUM_TESSERAE_LATUS
+                + TERRENUM_TESSERAE_LATUS,
+            I, _situs_statua_dimissa, cursus))
+    {
+        ambulator_graniti_regioni_dare(&cursus->graniti,
+            cursus->schisti.valet ? &cursus->schisti : NIHIL, regio);
+    }
+    imprimere("insula: formae graniti: %u ex %d locis, %ld ms\n",
+        (insignatus integer)cursus->graniti.formae.locorum,
+        cursus->orbis->locorum,
+        (longus)(fenestra_tempus_ms() - ante));
+}
+
+/* schistus et granitum */
+interior vacuum
+_formas_notare (
+                      Cursus* cursus,
+          constans character* saxum,
+    constans AmbulatorSchisti* s)
+{
+    character linea[CCLVI];
+
+    si (!s->valet)
+    {
+        redde;
+    }
+    sprintf(linea, "formae %s: prope %u (omissae %u), procul"
+        " %u ex %u, pendentes %u, triangula procul %u", saxum,
+        (insignatus integer)s->numerus, (insignatus integer)s->omissae,
+        (insignatus integer)s->procul_numerus,
+        (insignatus integer)s->locorum,
+        (insignatus integer)s->procul_pendentes,
+        (insignatus integer)s->procul_triangula);
+    _notare(cursus, linea);
+    imprimere("ambulator: %s\n", linea);
+}
+
+interior vacuum
+_formas_procul_addere (
+                      Cursus* cursus,
+    constans AmbulatorSchisti* s)
+{
+             i32  liberae;
+    StatuaLocata* locus = statua_locatae_spatium(cursus->pro.index,
+        s->locorum, &liberae);
+
+    (vacuum)statua_locatae_capere(cursus->pro.index,
+        ambulator_schisti_procul_locare(s, locus, liberae));
+}
+
 /* VERUM: copia formarum mutata est */
 interior b32
 _schisti_curare (
@@ -4980,16 +5045,19 @@ _schisti_curare (
        f32  z)
 {
     TerrenumTesseraeNumeri n;
+                       b32 quieta;
+                       b32 mutata;
 
-    si (!cursus->schisti.valet)
+    si (!cursus->schisti.valet && !cursus->graniti.formae.valet)
     {
         redde FALSUM;
     }
     terrenum_tesserae_numeri(cursus->terra.tesserae, &n);
-    redde ambulator_schisti_curare(&cursus->schisti, x, z,
-        n.pendentes == ZEPHYRUM && n.soli_pendentes == ZEPHYRUM
-            && n.graminis_pendentes == ZEPHYRUM
-            && n.relicta == ZEPHYRUM);
+    quieta = n.pendentes == ZEPHYRUM && n.soli_pendentes == ZEPHYRUM
+        && n.graminis_pendentes == ZEPHYRUM && n.relicta == ZEPHYRUM;
+    mutata = ambulator_schisti_curare(&cursus->schisti, x, z, quieta);
+    redde ambulator_schisti_curare(&cursus->graniti.formae, x, z,
+        quieta) || mutata;
 }
 
 /* castellum iussum AUT situs terrae infinitae, ante copias regionis
@@ -5508,6 +5576,12 @@ _aliena_tradere (
         cursus->aliena[n]             = cursus->schisti.picturae[k];
         cursus->alienorum_gressus[n]  = cursus->schisti.gressus[k];
     }
+    per (k = ZEPHYRUM; k < cursus->graniti.formae.numerus; k++, n++)
+    {
+        cursus->aliena[n] = cursus->graniti.formae.picturae[k];
+        cursus->alienorum_gressus[n]
+            = cursus->graniti.formae.gressus[k];
+    }
     ambulator_castella_aliena_ponere(&cursus->castella, cursus->aliena,
         cursus->alienorum_gressus, n);
     ambulator_castella_opera_dare(&cursus->castella,
@@ -5788,6 +5862,10 @@ _terrenum_parare (
     {
         _schisti_parare(cursus, &regio);
     }
+    si (cursus->orbis && cursus->orbis->insula)
+    {
+        _graniti_parare(cursus, &regio);
+    }
     cursus->aquae_altitudo        = regio.aqua;
     cursus->pulveris_regio        = regio;
     cursus->pulveris_regio_valet  = VERUM;
@@ -5879,11 +5957,14 @@ _terrenum_parare (
         cursus->castella_loca = castella_loca_creare(cursus->piscina,
             &regio);
     }
-    si (cursus->schisti.valet)
+    si (cursus->schisti.valet || cursus->graniti.formae.valet)
     {
         /* formae ante tesseras primas adsint (gressus) */
-        cursus->schisti.sedes = cursus->castella_loca;
+        cursus->schisti.sedes         = cursus->castella_loca;
+        cursus->graniti.formae.sedes  = cursus->castella_loca;
         ambulator_schisti_omnia(&cursus->schisti,
+            (f32)optiones->initium_x, (f32)optiones->initium_z);
+        ambulator_schisti_omnia(&cursus->graniti.formae,
             (f32)optiones->initium_x, (f32)optiones->initium_z);
         _aliena_tradere(cursus);
     }
@@ -6601,6 +6682,8 @@ _terrenum_curare (
             cursus->transitus);
         ambulator_schisti_procul_curare(&cursus->schisti, x, z,
             cursus->schisti_radius, cursus->terra.foramen_horizontis);
+        ambulator_schisti_procul_curare(&cursus->graniti.formae, x, z,
+            cursus->schisti_radius, cursus->terra.foramen_horizontis);
     }
     /* pictura circa focum (tormentum: medium iactus), gressus circa
      * personam */
@@ -6780,19 +6863,8 @@ _terrenum_notare (
         _notare(cursus, linea);
         imprimere("ambulator: %s\n", linea);
     }
-    si (cursus->schisti.valet)
-    {
-        sprintf(linea, "formae schisti: prope %u (omissae %u), procul"
-            " %u ex %u, pendentes %u, triangula procul %u",
-            (insignatus integer)cursus->schisti.numerus,
-            (insignatus integer)cursus->schisti.omissae,
-            (insignatus integer)cursus->schisti.procul_numerus,
-            (insignatus integer)cursus->schisti.locorum,
-            (insignatus integer)cursus->schisti.procul_pendentes,
-            (insignatus integer)cursus->schisti.procul_triangula);
-        _notare(cursus, linea);
-        imprimere("ambulator: %s\n", linea);
-    }
+    _formas_notare(cursus, "schisti", &cursus->schisti);
+    _formas_notare(cursus, "graniti", &cursus->graniti.formae);
     si (cursus->terra.longinqua)
     {
         TerrenumLonginquaNumeri l;
@@ -7246,11 +7318,8 @@ _terram_locare (
     (vacuum)statua_locatae_capere(cursus->pro.index,
         ambulator_castella_longe_locare(&cursus->castella, locus,
             liberae));
-    locus = statua_locatae_spatium(cursus->pro.index,
-        cursus->schisti.locorum, &liberae);
-    (vacuum)statua_locatae_capere(cursus->pro.index,
-        ambulator_schisti_procul_locare(&cursus->schisti, locus,
-            liberae));
+    _formas_procul_addere(cursus, &cursus->schisti);
+    _formas_procul_addere(cursus, &cursus->graniti.formae);
 }
 
 /* index scaenae: mundus (terra infinita aut scaena officinae), quae
@@ -9704,6 +9773,7 @@ _finire (
         }
         terrenum_vivum_claudere(&cursus->terra);
         ambulator_schisti_finire(&cursus->schisti);
+        ambulator_schisti_finire(&cursus->graniti.formae);
         relictae = proscaenium_pictricem_claudere(&cursus->pro);
         si (relictae > ZEPHYRUM)
         {
@@ -9715,6 +9785,7 @@ _finire (
     _libras_solvere(cursus);
     terrenum_vivum_claudere(&cursus->terra);
     ambulator_schisti_finire(&cursus->schisti);
+    ambulator_schisti_finire(&cursus->graniti.formae);
     /* statuae scaenae: machina iam destructa */
     ambulator_officina_claudere(&cursus->officina);
     castella_loca_destruere(cursus->castella_loca);

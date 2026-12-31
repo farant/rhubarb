@@ -21,7 +21,9 @@
 #define PAR_RUINA       (GRANITUM_PARAMETRA + XI)
 #define PAR_VESTIS      (GRANITUM_PARAMETRA + XII)
 #define PAR_CELLA       (GRANITUM_PARAMETRA + XIII)
-#define PROPRIA         XIV
+#define PAR_VIA         (GRANITUM_PARAMETRA + XIV)
+#define PAR_CLIVUS      (GRANITUM_PARAMETRA + XV)
+#define PROPRIA         XVI
 
 #define CRUSTAE_MAXIMAE     IV
 #define CICATRICES_MAXIMAE  VII
@@ -29,6 +31,13 @@
 #define PI_VERUS            3.14159265f
 #define LONGE               100000.0f
 #define CRESCIT             1.45f    /* 3.2.3 */
+
+#define VIAE_LATITUDO       11.0f    /* dimidia, unitates */
+#define VIAE_CACUMEN        15.0f    /* radius integer in vertice */
+#define DORSI_INITIUM       0.45f    /* pars radii ubi tholum linquit */
+#define DORSI_FINIS         1.2f     /* clivus ultra oram tholi */
+#define DORSI_CONVEXITAS    0.045f   /* trans dorsum: t * t * hoc */
+#define DORSI_MIXTURA       5.0f     /* transitus in tholum */
 
 #define RIVUS_CICATRICUM    1031u
 #define RIVUS_VENTRIS       1033u
@@ -61,8 +70,12 @@ hic_manens constans GenitorParametrum PARAMETRA_THOLI[PROPRIA] = {
         0.0f, 1.0f, 0.0f, 0.05f },
     { "ruina", "fallen slabs at the foot", 0.0f, 1.0f, 0.4f, 0.05f },
     { "vestis", "surface: 0 = plain gray", 0.0f, 1.0f, 1.0f, 1.0f },
-    { "cella", "mesh cell: 0 coarse .. 3 fine",
-        0.0f, 3.0f, 2.0f, 1.0f }
+    { "cella", "mesh cell: 0 coarse .. 3 fine, 4 for far away",
+        0.0f, 4.0f, 2.0f, 1.0f },
+    { "via", "way up without fallen shells: side in degrees, 0 = none",
+        0.0f, 360.0f, 0.0f, 5.0f },
+    { "clivus", "how steep the ridge of the way up falls",
+        0.4f, 3.0f, 1.0f, 0.05f }
 };
 
 /* arcus cicatricis: in angulo circum tholum et parte altitudinis */
@@ -87,6 +100,12 @@ nomen structura {
          i32 cicatricum;
     Cicatrix cicatrices[CICATRICES_MAXIMAE];
          f32 ruina;
+         b32 via;         /* dorsum integrum quo ascenditur */
+         f32 viae_x;
+         f32 viae_z;
+         f32 clivus;
+         f32 dorsi_radius;   /* tholi in latere viae */
+         f32 dorsi_summum;   /* tholus ubi dorsum incipit */
          f32 directio_s;
          f32 directio_c;
          i32 semen;
@@ -233,6 +252,73 @@ _tabula (
         i * XXXVII + j, II, rivus))) - 1.0f;
 }
 
+/* DORSUM viae: tholum linquit antequam ille praeceps cadit, inde recta
+ * descendit, trans se rotundum */
+interior f32
+_dorsum (
+    constans Tholus* q,
+                f32  x,
+                f32  y,
+                f32  z)
+{
+    f32 secundum  = x * q->viae_x + z * q->viae_z;
+    f32 trans     = z * q->viae_x - x * q->viae_z;
+    f32 crista;
+    f32 latus;
+
+    trans += 2.5f * _strepitus(q, x * 0.05f, 7.7f, z * 0.05f,
+        RIVUS_MARGINIS + III);
+    crista = q->dorsi_summum - q->clivus * _maior(0.0f, secundum
+        - q->dorsi_radius * DORSI_INITIUM) - DORSI_FINIS * _maior(0.0f,
+            secundum - q->dorsi_radius) + 0.7f * _strepitus(q,
+            x * 0.09f, 1.3f, z
+            * 0.09f, RIVUS_MARGINIS + IV);
+    /* retro ab axe dorsum statim perit */
+    latus = trans * trans * DORSI_CONVEXITAS + (secundum < 0.0f
+        ? secundum * secundum * DORSI_CONVEXITAS : 0.0f);
+    redde (y - crista + latus) / (f32)sqrt((f64)(1.0f + q->clivus
+        * q->clivus + 4.0f * DORSI_CONVEXITAS * latus));
+}
+
+/* unio lenis */
+interior f32
+_unio (
+    f32 a,
+    f32 b,
+    f32 mixtura)
+{
+    f32 h = _maior(0.0f, 1.0f - (a > b ? a - b : b - a) / mixtura);
+
+    redde _minor(a, b) - h * h * mixtura * 0.25f;
+}
+
+/* distantia a dorso integro, negativa in eo; LONGE sine via */
+interior f32
+_a_via (
+    constans Tholus* q,
+                f32  x,
+                f32  z)
+{
+    f32 secundum;
+    f32 trans;
+    f32 d;
+
+    si (!q->via)
+    {
+        redde LONGE;
+    }
+    secundum  = x * q->viae_x + z * q->viae_z;
+    trans     = z * q->viae_x - x * q->viae_z;
+    trans     = trans < 0.0f ? -trans : trans;
+    d         = (f32)sqrt((f64)(x * x + z * z)) - VIAE_CACUMEN;
+    si (secundum > 0.0f)
+    {
+        d = _minor(d, trans - VIAE_LATITUDO);
+    }
+    redde d + 2.0f * _strepitus(q, x * 0.07f, 3.1f, z * 0.07f,
+        RIVUS_MARGINIS + II);
+}
+
 interior f32
 _extra (
        constans vacuum* contextus,
@@ -246,16 +332,18 @@ _extra (
                 f32  exitus;
                 f32  h = _maior(0.0f, p.y) / q->alta;
                 f32  angulus;
+                f32  via;
                 i32  k;
 
-    si (d > q->alta * 0.35f + 8.0f)
+    si (d > q->alta * 0.35f + 8.0f && !q->via)
     {
         redde d;
     }
     angulus = r > 0.02f ? (f32)mathematica_arcus_tangens(
         (f64)(z / q->b), (f64)(x / q->a)) : 0.0f;
+    via = _a_via(q, x, z);
     /* rivuli: angusti, deorsum per latera ardua */
-    si (q->rimae > 0.0f && r > 0.3f)
+    si (q->rimae > 0.0f && r > 0.3f && via > 0.0f)
     {
         f32 u = x / (r * q->a);
         f32 w = z / (r * q->b);
@@ -285,8 +373,12 @@ _extra (
                     z * m * 2.3f, RIVUS_MARGINIS + I);
 
             exitus = _minor(exitus, _maior(d + q->crustae[k],
-                _in_cicatrice(q, angulus, h, ora, k)));
+                _minor(via, _in_cicatrice(q, angulus, h, ora, k))));
         }
+    }
+    si (q->via)
+    {
+        exitus = _unio(exitus, _dorsum(q, x, p.y, z), DORSI_MIXTURA);
     }
     si (q->abscissa < LONGE)
     {
@@ -395,6 +487,17 @@ _tholum_parare (
         profundum      += crassa;
         crassa         *= CRESCIT;
     }
+    q->via     = v[PAR_VIA] > 0.01f;
+    q->clivus  = v[PAR_CLIVUS];
+    mathematica_sinus_cosinus((f64)v[PAR_VIA] * (f64)PI_VERUS / 180.0,
+        &s, &c);
+    q->viae_x = (f32)c;
+    q->viae_z = (f32)s;
+    q->dorsi_radius = 1.0f / (f32)sqrt(c * c / (f64)(q->a * q->a)
+        + s * s / (f64)(q->b * q->b));
+    q->dorsi_summum = q->alta * (f32)mathematica_potentia(1.0
+        - mathematica_potentia((f64)DORSI_INITIUM, (f64)q->potentia),
+        1.0 / (f64)q->altera) - 0.7f;
     mathematica_sinus_cosinus((f64)v[GRANITUM_DIRECTIO] * (f64)PI_VERUS
         / 180.0, &s, &c);
     q->directio_s = (f32)s;
@@ -434,8 +537,8 @@ _gignere (
     constans GenitorPetitio* petitio,
                     Piscina* piscina)
 {
-    hic_manens constans f32 CELLAE[IV] = {
-        0.022f, 0.015f, 0.0105f, 0.0075f
+    hic_manens constans f32 CELLAE[V] = {
+        0.022f, 0.015f, 0.0105f, 0.0075f, 0.07f
     };
              StatuaStructor* structor = statua_structor_creare(piscina);
               GranitumMoles  m;
