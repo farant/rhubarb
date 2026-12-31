@@ -83,3 +83,14 @@ Short arms pull the chest nearer to the wall (`distantia`).
 Tail, bag, ears are rigid while climbing. `scansor -figura GLB`.
 Trap: after planting a fault, touch the restored source, or the old
 object file stays and the suite reports the plant.
+
+## 2026-12-30: in solo (walking between climbs)
+
+`_in_solo_gradi`: forward, back, turning, with planted feet that step in
+turn; no cycle. The foot furthest BEHIND the direction of travel steps
+(the nearest-to-rest rule made one foot hop). A planted foot more than
+0.27 behind holds the body, except when backing over an edge, where the
+foot cannot follow: without that exception both waited for each other.
+The chest sinks to the lower foot (roof slopes). Backwards over an edge
+the body drops facing the wall and catches the edge or the next hold.
+Known: the trailing foot lifts up to 0.2 for a moment there.

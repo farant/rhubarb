@@ -122,8 +122,13 @@ hic_manens constans Fabula FABULA_SAXI[] = {
 };
 hic_manens constans Fabula FABULA_DOMUS[] = {
     { 0.4f, 0.0f, 0.0f, FALSUM, FALSUM, FALSUM },
-    { 4.0f, 0.0f, 1.0f, FALSUM, FALSUM, FALSUM },
-    { 1.6f, 1.0f, 0.0f, FALSUM, FALSUM, FALSUM },
+    { 5.4f, 0.0f, 1.0f, FALSUM, FALSUM, FALSUM },
+    { 0.6f, 1.0f, 0.0f, FALSUM, FALSUM, FALSUM },
+    { 0.8f, 0.0f, 1.0f, FALSUM, FALSUM, FALSUM },
+    { 0.6f, -1.0f, 0.0f, FALSUM, FALSUM, FALSUM },
+    /* retro ultra marginem, pendet, iterum ascendit */
+    { 3.2f, 0.0f, -1.0f, FALSUM, FALSUM, FALSUM },
+    { 1.0f, 0.0f, 0.0f, FALSUM, FALSUM, FALSUM },
     { 14.0f, 0.0f, 1.0f, FALSUM, FALSUM, FALSUM }
 };
 /* circum angulum, trans angiportum, in angulum interiorem, ad summum */
@@ -920,6 +925,7 @@ _fabulam_agere (
     /* in summo lusor quiescit */
     cursus->iussa.dextrorsum  = f[k].dextrorsum;
     cursus->iussa.sursum      = cursus->scansor.status == SCANSOR_STAT
+        && (k + I == n || cursus->cursus || !cursus->domus)
         && cursus->scansor.pectus.y > (cursus->domus ? 5.0f : 9.0f)
         ? 0.0f : f[k].sursum;
     si ((s32)k != cursus->fabulae_versus)
@@ -1248,9 +1254,9 @@ _scripturam_pingere (
     si (!cursus->fabula)
     {
         _scribere(cursus, TABULAE_ALTITUDO - XXII,
-            "WASD climb  Space leap  E leap back  C drop");
+            "WASD climb, walk and turn  Space leap  E leap back  C drop");
         _scribere(cursus, TABULAE_ALTITUDO - XII,
-            "H holds  T other wall  R again  Arrows turn  Q quit");
+            "S over an edge hangs  H holds  T other wall  R again  Q quit");
     }
     (vacuum)pictrix_tabulam_pingere(cursus->pro.pictrix,
         cursus->scriptura, VERUM);
@@ -1286,6 +1292,22 @@ _oculus (
     o.locus = stereometria_addere(cursus->oculi_scopus,
         stereometria_scalare(stereometria_normalizare(_ad_oculum(
         gyrus)), cursus->procul));
+    /* numquam intra murum: a corpore ad oculum via patere debet */
+    {
+        StereometriaVector via = stereometria_subtrahere(o.locus,
+            cursus->scansor.pectus);
+                       f32 l = stereometria_longitudo(via);
+             ScansioTactus t;
+
+        si (   l > 0.01f && scansio_radium_mittere(cursus->facies,
+            cursus->scansor.pectus, stereometria_scalare(via, 1.0f / l),
+            l + 0.3f, &t))
+        {
+            o.locus = stereometria_addere(cursus->scansor.pectus,
+                stereometria_scalare(via, (t.distantia > 0.4f
+                ? t.distantia - 0.3f : 0.1f) / l));
+        }
+    }
     redde o;
 }
 

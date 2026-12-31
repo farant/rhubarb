@@ -665,6 +665,7 @@ declare -a SOURCE_FILES=(
     "lib/scaena_titulus.c"
     "lib/scansio.c"
     "lib/scansio_ansae.c"
+    "lib/scansor_figura.c"
     "lib/schirmata.c"
     "lib/schistus.c"
     "lib/schistus_moles.c"

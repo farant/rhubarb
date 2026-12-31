@@ -247,7 +247,8 @@ _agere (
                 Scansor prior = *s;
         ScansorPositura p;
 
-        si (s->status == SCANSOR_STAT && s->pectus.y > 3.0f)
+        si (   s->status == SCANSOR_STAT && s->pectus.y > 3.0f
+            && sursum > 0.0f)
         {
             iussa.sursum = 0.0f;
         }
@@ -653,6 +654,49 @@ _sectio_figura (
     CREDO_VERUM(m.genua > -0.03f);
 }
 
+/* in tecto ambulat, vertitur, retro marginem prehendit */
+interior vacuum
+_sectio_solum (
+    CredoContextus* c)
+{
+    hic_manens constans f32 TRABES[] = { 2.0f, 3.9f };
+                    Scansor s;
+                    Mensura m;
+                        f32 z;
+
+    _mensuram_vacare(&m);
+    scansor_initiare(&s, _parietem_struere(c, 5.4f, FALSUM, TRABES,
+        II));
+    scansor_ponere(&s, VECTOR(0.0f, 1.3f, 0.7f), VECTOR(0.0f, 0.0f,
+        1.0f));
+    _agere(&s, &m, 0.0f, 1.0f, FALSUM, 1200u);
+    CREDO_AEQUALIS_I32((i32)s.status, (i32)SCANSOR_STAT);
+    z = s.pectus.z;
+
+    CREDO_GRADUS("retro ultra marginem cadit et murum prehendit");
+    _agere(&s, &m, 0.0f, -1.0f, FALSUM, 100u);
+    CREDO_VERUM(s.pectus.z > z);
+    _agere(&s, &m, 0.0f, 0.0f, FALSUM, 100u);
+    CREDO_VERUM(s.membra[ZEPHYRUM].tenet && s.pectus.y > 3.0f);
+    CREDO_VERUM(s.status == SCANSOR_SCANDIT || s.status
+        == SCANSOR_PENDET);
+
+    CREDO_GRADUS("in humo vertitur et a muro abit, pedibus haerentibus");
+    _mensuram_vacare(&m);
+    scansor_ponere(&s, VECTOR(0.0f, 1.31f, 2.5f), VECTOR(0.0f, 0.0f,
+        1.0f));
+    _agere(&s, &m, 0.0f, 0.0f, FALSUM, 40u);
+    CREDO_AEQUALIS_I32((i32)s.status, (i32)SCANSOR_STAT);
+    _agere(&s, &m, 1.0f, 0.0f, FALSUM, 121u);
+    CREDO_VERUM(s.foras.z < -0.9f);
+    z = s.pectus.z;
+    _agere(&s, &m, 0.0f, 1.0f, FALSUM, 100u);
+    CREDO_VERUM(s.pectus.z > z + 1.5f);
+    CREDO_VERUM(m.lapsus == 0.0f);
+    CREDO_VERUM(m.genua > -0.03f);
+    CREDO_VERUM(m.defectus < 0.06f);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "membrum", _sectio_membrum, NIHIL, NIHIL, NIHIL, NIHIL },
     { "ansae", _sectio_ansae, NIHIL, NIHIL, NIHIL, NIHIL },
@@ -661,6 +705,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "cursus", _sectio_cursus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "subgrunda", _sectio_subgrunda, NIHIL, NIHIL, NIHIL, NIHIL },
     { "lapsus", _sectio_lapsus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "solum", _sectio_solum, NIHIL, NIHIL, NIHIL, NIHIL },
     { "figura", _sectio_figura, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
