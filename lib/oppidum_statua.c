@@ -851,8 +851,8 @@ _faciem_pingere (
     f32 limen  = _f(superior ? a->limen_superum : a->limen_inferum);
     s32 lignum = COLOR_LIGNUM + (_fors(a->semen, RIVUS_VALVAE, I)
         < 0.55f ? ZEPHYRUM : I);
-    f32 d      = _longitudo(p, q);
-    s32 numerus = oppidum_fenestras_legere(o, a, superior, fenestrae);
+    f32 d        = _longitudo(p, q);
+    s32 numerus  = oppidum_fenestras_legere(o, a, superior, fenestrae);
     s32 k;
 
     d = d > 0.01f ? d : 0.01f;
@@ -2309,7 +2309,7 @@ _supellectilem_addere (
          OppidumPars* partes,
                  i32* numerus)
 {
-    OppidumRete* rete = oppidum_rete_nudum_struere(piscina, o);
+            OppidumRete* rete = oppidum_rete_nudum_struere(piscina, o);
     ApparatusPositiones* t = oppidum_apparatum_struere(piscina, o,
         rete, NIHIL);
     s32 latus;
@@ -2321,11 +2321,11 @@ _supellectilem_addere (
     }
     per (latus = ZEPHYRUM; latus < II; latus++)
     {
-        StatuaStructor* pictura  = statua_structor_creare(piscina);
-        StatuaStructor* gressus  = statua_structor_creare(piscina);
-        OppidumPars* p           = &partes[*numerus];
-        ApparatusItalicus datum;
-          ApparatusStilus stilus;
+           StatuaStructor* pictura  = statua_structor_creare(piscina);
+           StatuaStructor* gressus  = statua_structor_creare(piscina);
+              OppidumPars* p        = &partes[*numerus];
+        ApparatusItalicus  datum;
+          ApparatusStilus  stilus;
 
         si (   !gressus || !apparatus_italicum_instituere(pictura,
                    &datum, &stilus)
