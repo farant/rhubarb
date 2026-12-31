@@ -68,6 +68,7 @@ with undo and saved games.
 | `constitutio_mores` | Declares the fields of a module's settings struct and keeps the struct up to date. | `constitutio_mores_instituere(tabula, "aura", I, MORES, n, &mores, &causa)` |
 | `constitutio_rogatio` | Answers text questions about the table (list, one value, why). | `constitutio_rogationi_respondere(tabula, linea, responsum, capacitas)` |
 | `constitutio_tabella` | A panel in the game for choosing settings and changing them while playing. | `constitutio_tabella_mutare(&tabella, I, tempus, piscina)` |
+| `optiones_ludi` | Reads the words of the start command. Each part of a game declares its options in a table; reader, defaults and help text all come from it. | `optiones_ludi_legere(partes, n, argc, argv, &causa)` |
 | `ludus_servatus` | Saved games: one file per save, written all or nothing, damage detected. | `ludus_servatus_aperire(via, &forma, tabula, piscina, &notitia)` |
 
 ### `pictrix`

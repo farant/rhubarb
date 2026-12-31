@@ -1,0 +1,28 @@
+<interrogationes unitas="optiones_ludi">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I add a start option to a game?
+    <responsum symbolum="OptioLudi optiones_ludi_legere" via="probationes/probatio_optiones_ludi.c">Add
+      one line to the table of the part it belongs to: name, kind,
+      offsetof, smallest, largest, default, argument name, help line.
+      The reader, the default and the -usus help all come from that
+      line. A new part is one more OptionesPars in the list the game
+      gives to optiones_ludi_legere.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I put remembered or shortened options in front of the typed ones?
+    <responsum symbolum="optiones_ludi_legere">Yes. The words are read in
+      order and a later word wins, so put them before the typed words
+      and read the whole list once. Repeatable options (OPTIO_SERIES)
+      add up instead.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why are the numbers in the table written as text?
+    <responsum symbolum="OptioLudi">So that one column serves whole
+      numbers, fractions and window sizes, the help shows the default
+      exactly as written, and NIHIL can mean "no limit" or "keep what
+      the struct holds". optiones_ludi_probare checks them.</responsum>
+  </interrogatio>
+</interrogationes>
