@@ -588,6 +588,23 @@ _in_campo (
 
     p.v = stereometria_vector(x + n_x * foras, y, z + n_z * foras);
     p.s = x * (f32)a->n_z / (f32)NORMA - z * (f32)a->n_x / (f32)NORMA;
+    {
+        /* angulus: norma pilae a fronte campi declinat; lapides per
+         * frontem ipsam metiendi sunt, ne extendantur */
+        s32 d_x  = b->x - a->x;
+        s32 d_z  = b->z - a->z;
+        s32 l    = _maior(I, _longitudo(d_x, d_z));
+
+        si (_declinat(a, d_x, d_z, l) || _declinat(b, d_x, d_z, l))
+        {
+            f32 f_x = _f(d_x) + (f32)(b->n_x - a->n_x) / (f32)NORMA
+                * foras;
+            f32 f_z = _f(d_z) + (f32)(b->n_z - a->n_z) / (f32)NORMA
+                * foras;
+
+            p.s = (t - 0.5f) * (f32)sqrt((f64)(f_x * f_x + f_z * f_z));
+        }
+    }
     redde p;
 }
 
