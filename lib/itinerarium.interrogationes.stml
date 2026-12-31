@@ -1,0 +1,39 @@
+<interrogationes unitas="itinerarium">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I add a stop to the robot tour of the game?
+    <responsum symbolum="itinerarium_legere">Open the tour file in
+      tools/itineraria and add a line "statio NAME" where the stop
+      belongs, then its steps below it, one per line. No code changes
+      are needed. Run it with ./tools/ambulator_iter.sh.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what steps can a tour stop contain?
+    <responsum symbolum="itinerarium_legere">Six numbers hold the
+      sticks and buttons for some seconds, as in moderamen_fictum.
+      preme presses a button, clavis a key, ambula walks to a place,
+      exspecta waits for a value, proba checks one, nota prints one,
+      imago takes a picture, salta jumps to a place. The head of
+      include/itinerarium.h gives the exact form of each.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what happens to the rest of a tour when one stop fails?
+    <responsum symbolum="itinerarium_fractae">The remaining steps of
+      that stop are skipped, a picture named fracta_N is asked for, the
+      line and the cause are printed, and the tour goes on with the
+      next stop. itinerarium_fractae gives the number of failed
+      stops.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I let a tour check something new about my game?
+    <responsum symbolum="ItinerariumLudus">The tour knows nothing about
+      the game. It asks for every value by name through the function
+      valor of ItinerariumLudus, and for every named place through
+      locus. Answer one more name there, and exspecta and proba can use
+      it.</responsum>
+  </interrogatio>
+
+</interrogationes>

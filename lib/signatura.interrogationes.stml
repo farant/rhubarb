@@ -1,0 +1,11 @@
+<interrogationes unitas="signatura">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I check that a refactor did not change how a game plays?
+    <responsum symbolum="signatura_addere">Hash the game's state once per
+      fixed step and compare two runs. Split the state into named parts
+      (signatura_incipere); signatura_scribere prints one line with a
+      hash for each part and a sum over all steps. The first line that
+      differs tells you when, the part tells you what.</responsum>
+  </interrogatio>
+</interrogationes>

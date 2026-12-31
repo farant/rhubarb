@@ -365,6 +365,26 @@ _sectio_pictura (
         == AMBULATOR_ELECTIO_PICTURAM_MUTAT);
     CREDO_VERUM(ambulator_electio_aperire(&E, PRIMA, NIHIL));
     CREDO_NON_NIHIL(E.pictura);
+
+    CREDO_GRADUS("mundus: sine mundis nihil, cum eis in orbem");
+    E.modus = AMBULATOR_ELECTIO_INDEX;
+    CREDO_VERUM(_agere(ELECTIO_ACTIO_MUNDUS_PRIOR)
+        == AMBULATOR_ELECTIO_MANET);
+    CREDO_AEQUALIS_I32(E.mundus, ZEPHYRUM);
+    E.mundi[ZEPHYRUM]  = "Alpha";
+    E.mundi[I]         = "Beta";
+    E.mundi[II]        = "Gamma";
+    E.mundorum         = III;
+    (vacuum)_agere(ELECTIO_ACTIO_MUNDUS_PRIOR);
+    CREDO_AEQUALIS_I32(E.mundus, II);
+    (vacuum)_agere(ELECTIO_ACTIO_MUNDUS);
+    (vacuum)_agere(ELECTIO_ACTIO_MUNDUS);
+    CREDO_AEQUALIS_I32(E.mundus, I);
+    CREDO_VERUM(ambulator_electio_aperire(&E, PRIMA, NIHIL));
+    CREDO_AEQUALIS_I32(E.mundus, I);
+    E.modus = AMBULATOR_ELECTIO_CREATIO;
+    (vacuum)_agere(ELECTIO_ACTIO_MUNDUS);
+    CREDO_AEQUALIS_I32(E.mundus, I);
 }
 
 hic_manens constans CredoSectio SECTIONES[] = {
