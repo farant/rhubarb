@@ -396,9 +396,8 @@ oppidum_in_terra_ponere (
     }
     *natura         = *regio;
     locus->natura   = natura;
-    /* unitas integra: consilium idem etsi terra paulum differt */
-    locus->libra    = (f32)floor((f64)terrenum_altitudo_nuda(natura,
-        (f32)x, (f32)z) + 0.5);
+    /* ut in probatione: finis viae (via_ima) supra aquam numeratur */
+    locus->libra    = regio->aqua;
     locus->locatio  = oppidum_locatio(x, z, ZEPHYRUM, directio);
     locus->oppidum  = oppidum_struere(piscina, praecepta,
         _natura_altitudo, locus);

@@ -551,6 +551,88 @@ _locum_aestimare (
     redde optimum;
 }
 
+/* A PARIETE DISCEDERE: oculus parieti ad latus adhaerens partem magnam
+ * picturae pariete implet, etsi linea ad personam libera est. Ergo ad
+ * latus patens cedit, numquam ultra medium viae; persona in medio manet
+ * (mundus_oculum_vici_ponere) */
+#define LATUS_LIBERUM   1.4f
+#define LATERIS_GRADUS  0.1f
+
+interior f32
+_latus_liberum (
+     constans MundusSolum* solum,
+       StereometriaVector  p,
+                      f32  r_x,
+                      f32  r_z)
+{
+    f32 d;
+    f32 y = 0.0f;
+
+    per (d = LATERIS_GRADUS; d < LATUS_LIBERUM * 2.0f; d
+        += LATERIS_GRADUS)
+    {
+        si (_impeditum(solum, stereometria_vector(p.x + r_x * d, p.y,
+            p.z + r_z * d), &y))
+        {
+            redde d - LATERIS_GRADUS;
+        }
+    }
+    redde LATUS_LIBERUM * 2.0f;
+}
+
+interior StereometriaVector
+_a_pariete_discedere (
+     constans MundusSolum* solum,
+    constans MundusCorpus* corpus,
+                      f32  altitudo,
+       StereometriaVector  axis,
+       StereometriaVector  locus)
+{
+    f32 longa = (f32)sqrt((f64)(axis.x * axis.x + axis.z * axis.z));
+    f32 y     = 0.0f;
+    f32 dextra;
+    f32 sinistra;
+    f32 minor;
+    f32 cedit;
+    f32 tectus;
+    f32 r_x;
+    f32 r_z;
+    s32 k;
+
+    si (longa < 0.05f || _impeditum(solum, locus, &y))
+    {
+        redde locus;
+    }
+    r_x       = -axis.z / longa;
+    r_z       = axis.x / longa;
+    dextra    = _latus_liberum(solum, locus, r_x, r_z);
+    sinistra  = _latus_liberum(solum, locus, -r_x, -r_z);
+    minor     = dextra < sinistra ? dextra : sinistra;
+    si (minor >= LATUS_LIBERUM)
+    {
+        redde locus;
+    }
+    cedit = (dextra + sinistra) * 0.5f - minor;
+    cedit = cedit > LATUS_LIBERUM - minor ? LATUS_LIBERUM - minor
+        : cedit;
+    cedit   = dextra < sinistra ? -cedit : cedit;
+    tectus  = mundus_oculi_vici_tegitur(solum, locus, corpus, altitudo);
+    per (k = ZEPHYRUM; k < III; k++)
+    {
+        StereometriaVector p = stereometria_vector(locus.x + r_x
+            * cedit, locus.y, locus.z + r_z * cedit);
+
+        si (   !_impeditum(solum, p, &y)
+            && mundus_oculi_vici_tegitur(solum, p, corpus, altitudo)
+                <= tectus + 0.001f)
+        {
+            redde p;
+        }
+        cedit *= 0.5f;
+    }
+    redde locus;
+}
+
 b32
 mundus_oculi_vici_petere (
               constans Mundus* mundus,
@@ -623,8 +705,10 @@ mundus_oculi_vici_petere (
     q.elatio = optima.elatio;
     _lineam_parare(mundus->solum, &mundus->corpora[sequens], altitudo,
         &q, &scopus, &axis);
-    *petitus  = stereometria_subtrahere(scopus,
-        stereometria_scalare(axis, optima.distantia));
+    *petitus = _a_pariete_discedere(mundus->solum,
+        &mundus->corpora[sequens], altitudo, axis,
+        stereometria_subtrahere(scopus, stereometria_scalare(axis,
+            optima.distantia)));
     redde VERUM;
 }
 

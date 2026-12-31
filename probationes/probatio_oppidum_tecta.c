@@ -1456,6 +1456,8 @@ _angulus_brevis (
 /* PICTURA: pars schirmae (0 .. 1) quam paries inter oculum et personam
  * tegit, domo cedente deducta quantum evanuit. Radii per schirmam
  * sparguntur; eadem geometria qua umbrator domos excidit */
+#define IUXTA_OCULUM  2.5f
+
 interior f32
 _pars_tecta (
            constans MundusLusor* l,
@@ -2058,7 +2060,6 @@ _sectio_motus (
 /* POST EXITUM: persona ex ianua egreditur et stat. Ubi oculus
  * quiescit, quantum picturae paries tegit? (Franus et laptop: post
  * domum IX angulus domus partem picturae et pileum tegebat) */
-#define IUXTA_OCULUM  2.5f
 #define QUIETIS_TECTA    0.12f
 
 interior vacuum

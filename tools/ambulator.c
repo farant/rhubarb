@@ -6419,10 +6419,10 @@ _oppidum_locare (
                 " locum oppidi non habet\n");
             redde FALSUM;
         }
-        imprimere("ambulator: oppidum in insula: turris %d %d ad %.0f, "
+        imprimere("ambulator: oppidum in insula: turris %d %d, "
             "directio %d; campi muri %d, scalae ad ripam %s, %ld ms\n",
             (integer)sedes->x, (integer)sedes->z,
-            (duplex)cursus->oppidum.libra, (integer)sedes->directio,
+            (integer)sedes->directio,
             (integer)cursus->oppidum.substructio->camporum,
             cursus->oppidum.ripa->adest ? "adsunt" : "desunt",
             (longus)(fenestra_tempus_ms() - ante));
