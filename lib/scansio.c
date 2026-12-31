@@ -1468,24 +1468,24 @@ scansor_prehendere (
     constans ScansioAnsa* ansae;
       StereometriaVector  frons = stereometria_vector(directio.x, 0.0f,
           directio.z);
-      StereometriaVector  latus;
-      StereometriaVector  medium;
-           ScansioTactus  t;
-                     i32  indices[ANSAE_CANDIDATAE];
-                     i32  n;
-                     i32  q;
-                     s32  optima   = -I;
-                     f32  optimum  = 0.0f;
-                     f32  modus    = s->corpus.pendens / 0.78f;
-                     f32  manus;
+      StereometriaVector latus;
+      StereometriaVector medium;
+           ScansioTactus t;
+                     i32 indices[ANSAE_CANDIDATAE];
+                     i32 n;
+                     i32 q;
+                     s32 optima   = -I;
+                     f32 optimum  = 0.0f;
+                     f32 modus    = s->corpus.pendens / 0.78f;
+                     f32 manus;
 
     si (!s->facies || stereometria_longitudo(frons) < 0.0001f)
     {
         redde FALSUM;
     }
-    frons   = stereometria_normalizare(frons);
-    latus   = stereometria_crux(_caelum(), frons);
-    manus   = s->corpus.quies[ZEPHYRUM][I];
+    frons = stereometria_normalizare(frons);
+    latus = stereometria_crux(_caelum(), frons);
+    manus = s->corpus.quies[ZEPHYRUM][I];
     medium  = ADDERE(pectus, ADDERE(PER(frons, 0.45f * modus), PER(
         _caelum(), manus)));
     ansae  = scansio_ansae(s->facies, NIHIL);
@@ -1494,7 +1494,7 @@ scansor_prehendere (
     per (q = ZEPHYRUM; q < n; q++)
     {
         constans ScansioAnsa* h = &ansae[indices[q]];
-          StereometriaVector  d  = DEMERE(h->locus, pectus);
+          StereometriaVector  d = DEMERE(h->locus, pectus);
                          f32  ante    = stereometria_productum(d,
                              frons);
                          f32 trans    = (f32)fabs((f64)
@@ -1546,8 +1546,8 @@ scansor_prehendere (
         redde FALSUM;
     }
     {
-        StereometriaVector meta    = s->meta;
-        StereometriaVector foras   = s->meta_foras;
+        StereometriaVector meta   = s->meta;
+        StereometriaVector foras  = s->meta_foras;
 
         scansor_ponere(s, pectus, stereometria_vector(foras.x, 0.0f,
             foras.z));

@@ -52,7 +52,7 @@ nomen structura {
 nomen structura {
     i32 prehensiones;       /* ab initio */
     i32 emersiones;
-    i32 casus;
+    i32 lapsus;
     i32 regiones;
     s64 collectio_summa;    /* ms, in filo ludi */
 } AmbulatorScansioNumeri;
@@ -77,12 +77,12 @@ nomen structura {
                       f32  mixtio;      /* 0 .. 1: quota scansoris */
                       s64  picta_ms;
     /* status */
-                  Scansor  scansor;
-                      b32  tenet;
-                      b32  soluta;      /* bulla post casum dimissa */
-                      f32  reliquum;    /* temporis nondum acti */
-                      f32  scala;
-   AmbulatorScansioNumeri  numeri;
+                  Scansor scansor;
+                      b32 tenet;
+                      b32 soluta;      /* bulla post casum dimissa */
+                      f32 reliquum;    /* temporis nondum acti */
+                      f32 scala;
+   AmbulatorScansioNumeri numeri;
 } AmbulatorScansio;
 
 /* @operarii: ut opifices_creare. FALSUM: memoria deficit; tum cetera

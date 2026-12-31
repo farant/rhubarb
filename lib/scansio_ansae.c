@@ -562,9 +562,9 @@ _capsae_tangunt (
 interior b32
 _pars_prope (
           constans StatuaSphaera* sphaera,
-    constans StereometriaMatrix* m,
-             StereometriaVector  imum,
-             StereometriaVector  summum)
+     constans StereometriaMatrix* m,
+              StereometriaVector  imum,
+              StereometriaVector  summum)
 {
     StereometriaVector c;
     StereometriaVector o;
@@ -601,7 +601,7 @@ _pars_prope (
  * tantum. Redde: numerus */
 interior i32
 _locatam_legere (
-          Triangulum* triangula,
+           Triangulum* triangula,
 constans StatuaLocata* l,
                   b32  libera,
                   i32  forma,
@@ -650,8 +650,8 @@ constans StatuaLocata* l,
             {
                 constans i32* i = statua->indices + pars->index_primus
                     + k;
-                  Triangulum  t;
-                CorporaCapsa  capsa;
+                  Triangulum t;
+                CorporaCapsa capsa;
 
                 t.a    = _verticem_legere(statua, &m, i[0]);
                 t.b    = _verticem_legere(statua, &m, i[I]);
@@ -732,6 +732,13 @@ scansio_facies_struere (
             Piscina* piscina)
 {
     redde scansio_facies_ex_statuis(&statua, &liberae, I, piscina);
+}
+
+i32
+scansio_triangulorum (
+    constans ScansioFacies* f)
+{
+    redde f ? f->triangulorum : ZEPHYRUM;
 }
 
 constans ScansioAnsa*

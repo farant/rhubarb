@@ -11,9 +11,9 @@
 
   <interrogatio genus="possumne">
     <quaestio! (>can I use this climbing in the walker?
-    <responsum symbolum="scansor_gradi">Not yet. The walker still climbs by the ground heights in
-      mundus.c. scansio.h is used only by the test scene
-      bin/scansor.</responsum>
+    <responsum symbolum="scansor_gradi">Yes, with the option -scansio 1. The module ambulator_scansio joins
+      the climber to the player, the camera and the terrain. The test
+      scene bin/scansor shows it without a game.</responsum>
   </interrogatio>
 
 </interrogationes>

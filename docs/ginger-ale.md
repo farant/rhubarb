@@ -1003,12 +1003,11 @@ the platformer `saltator` and the platforming floors of the dungeon in
 
 ### `scansio`
 
-Climbing with hands and feet on real places. Not used by the walker yet;
-`bin/scansor` shows it.
+Climbing with hands and feet on real places. `bin/scansor` shows it alone;
+in the walker it is the option `-scansio 1` (`ambulator_scansio`).
 
 | Module | What it is for | Start with |
 |---|---|---|
-| `membrum_flexum` | Bends a two-part limb so that its end reaches a point, and places the bones. | `membrum_flectere(radix, meta, a, b, polus)` |
 | `scansio` | A body that climbs, leaps, hangs and pulls itself up between holds. | `scansor_gradi(&s, &iussa, dt)` |
 | `scansio_ansae` | Finds ledges and sills to hold in any model. | `scansio_facies_struere(statua, liberae, piscina)` |
 | `scansor_figura` | Puts any of our characters on the climber, with sizes read from its own joints. | `scansor_figuram_legere(&f, statua, tituli, piscina)` |
@@ -1114,6 +1113,7 @@ The walker itself.
 | `ambulator_visor_pictura` | Draws those shots, their sparks, the crosshair, the ammunition and the held weapon. | `ambulator_visor_signum_pingere(&v, md, x, y, w, h)` |
 | `ambulator_aliger` | The flying machine in the walker: generated ground, the model, sounds. | `ambulator_aligerum_vocare(&a, &lusor)`, `ambulator_aligerum_agere(&a, &lusor)`, `ambulator_aligerum_curare(&a, &lusor, &mores, dt)` |
 | `ambulator_unda` | Earth surfing in the walker: ground kind, dust, sounds, slimes thrown aside, B to get off. | `ambulator_undam_curare(&a, &lusor, &q)` |
+| `ambulator_scansio` | The player climbs houses, castles and cliffs: jump, keep the button held, push towards the wall. | `ambulator_scansionem_curare(&s, &lusor, dt)`, `ambulator_scansionis_personam(&s, &lusor, ms, &l)` |
 | `ambulator_pedes` | The player's feet on the walker's ground, slopes and stairs; never changes how the player moves. | `ambulator_pedes_aptare(p, &corpus, solum, tituli, ms, &l)` |
 | `ambulator_vicani` | Puts villagers into the hill town of the walker (`-vicani 20` with `-oppidum 1`). | `ambulator_vicanos_parare(&v, piscina, &locus, semen, 20)` |
 | `ambulator_vallis` | Makes the big granite shapes of the test valley, several at once, and places them. | `ambulator_vallem_gignere(&locus, -1, piscina, NIHIL, NIHIL)` |

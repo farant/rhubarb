@@ -4733,6 +4733,8 @@ _scansionem_curare (
        s64  ms)
 {
     MundusLatusMontatio* m = &cursus->ambulator.latus;
+                    b32  tenuit;
+                    b32  actum;
 
     si (!cursus->scansio_valet)
     {
@@ -4747,8 +4749,20 @@ _scansionem_curare (
     }
     ambulator_scansionem_personae(&cursus->scansio, m->persona,
         m->tituli_personae, m->generatio_statuarum);
-    si (!ambulator_scansionem_curare(&cursus->scansio, &m->lusor,
-            (f32)ms / 1000.0f))
+    tenuit  = ambulator_scansio_tenet(&cursus->scansio);
+    actum   = ambulator_scansionem_curare(&cursus->scansio, &m->lusor,
+        (f32)ms / 1000.0f);
+    si (   cursus->fictum.series
+        && tenuit != ambulator_scansio_tenet(&cursus->scansio))
+    {
+        imprimere("scansio: %s %.2f %.2f %.2f quadro %lu\n", tenuit
+            ? cursus->scansio.scansor.status == SCANSOR_STAT
+            ? "stat" : "solvit" : "prehendit",
+            (duplex)m->lusor.corpus.x, (duplex)m->lusor.corpus.y,
+            (duplex)m->lusor.corpus.z,
+            (insignatus longus)cursus->census.quadra);
+    }
+    si (!actum)
     {
         redde FALSUM;
     }
@@ -10123,6 +10137,18 @@ _vivere (
     }
     rogationes_claudere(&cursus->rogationes);
     _finire(cursus, optiones);
+    si (cursus->scansio_valet)
+    {
+        constans AmbulatorScansioNumeri* n = &cursus->scansio.numeri;
+
+        imprimere("scansio: finis: prehensiones %u, emersiones %u,"
+            " lapsus %u, regiones %u, collectio maxima %ld ms\n",
+            (insignatus integer)n->prehensiones,
+            (insignatus integer)n->emersiones,
+            (insignatus integer)n->lapsus,
+            (insignatus integer)n->regiones,
+            (longus)n->collectio_summa);
+    }
     ambulator_scansionem_destruere(&cursus->scansio);
     ambulator_pedes_destruere(cursus->pedes);
     pannus_lusoris_destruere(cursus->pannus, cursus->pro.sp);

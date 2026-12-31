@@ -84,6 +84,10 @@ scansio_facies_colligere (
        StereometriaVector  summum,
                   Piscina* piscina);
 
+i32
+scansio_triangulorum (
+    constans ScansioFacies* f);
+
 /* semel per faciem collectam; FALSUM: memoria deficit */
 b32
 scansio_facies_perficere (

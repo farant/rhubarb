@@ -697,6 +697,113 @@ _sectio_solum (
     CREDO_VERUM(m.defectus < 0.06f);
 }
 
+/* quae ludus vocat: prehensio ex aere, facies nova, facies ex capsa */
+interior vacuum
+_sectio_ludus (
+    CredoContextus* c)
+{
+    hic_manens constans f32  TRABES[] = { 2.0f, 3.9f };
+              ScansioFacies* f = _parietem_struere(c, 5.4f, FALSUM,
+                  TRABES, II);
+              ScansioFacies* g;
+               StatuaLocata  l;
+             StatuaStructor* structor = statua_structor_creare(
+                 c->piscina);
+                   Scansor s;
+                   Mensura m;
+        StereometriaVector ad     = VECTOR(0.0f, 0.0f, -1.0f);
+        StereometriaVector nulla  = VECTOR(0.0f, 0.0f, 0.0f);
+        StereometriaVector manus;
+                       s32 materia;
+                       s32 caeca;
+                       i32 k;
+
+    scansor_initiare(&s, f);
+    CREDO_GRADUS("ansa supra umeros, ante corpus: prehenditur");
+    CREDO_VERUM(scansor_prehendere(&s, VECTOR(0.0f, 1.55f, 0.75f),
+        VECTOR(0.0f, -1.0f, 0.0f), ad));
+    CREDO_AEQUALIS_I32((i32)s.status, (i32)SCANSOR_PENDET);
+    _mensuram_vacare(&m);
+    _agere(&s, &m, 0.0f, 0.0f, FALSUM, 200u);
+    CREDO_VERUM(s.status == SCANSOR_PENDET && s.membra[ZEPHYRUM].tenet
+        && s.membra[I].tenet);
+    CREDO_VERUM(fabs((f64)(s.membra[ZEPHYRUM].locus.y - 2.0f)) < 0.05);
+    CREDO_VERUM(m.lapsus == 0.0f);
+
+    CREDO_GRADUS("facies eadem denuo structa: manus tenent quod "
+        "tenebant");
+    manus = s.membra[ZEPHYRUM].locus;
+    scansor_faciem_mutare(&s, _parietem_struere(c, 5.4f, FALSUM, TRABES,
+        II));
+    CREDO_VERUM(s.membra[ZEPHYRUM].ansa >= ZEPHYRUM);
+    _agere(&s, &m, 0.0f, 0.0f, FALSUM, 100u);
+    CREDO_VERUM(_distantia(s.membra[ZEPHYRUM].locus, manus) < 0.02f);
+    _agere(&s, &m, 0.0f, 1.0f, FALSUM, 1500u);
+    CREDO_AEQUALIS_I32((i32)s.status, (i32)SCANSOR_STAT);
+
+    CREDO_GRADUS("non prehenditur: infra umeros, a latere, a tergo, "
+        "procul, sine ansa");
+    scansor_initiare(&s, f);
+    CREDO_FALSUM(scansor_prehendere(&s, VECTOR(0.0f, 2.3f, 0.75f),
+        nulla, ad));
+    CREDO_FALSUM(scansor_prehendere(&s, VECTOR(0.0f, 1.55f, 0.75f),
+        nulla, VECTOR(1.0f, 0.0f, 0.0f)));
+    CREDO_FALSUM(scansor_prehendere(&s, VECTOR(0.0f, 1.55f, 0.75f),
+        nulla, VECTOR(0.0f, 0.0f, 1.0f)));
+    CREDO_FALSUM(scansor_prehendere(&s, VECTOR(0.0f, 1.55f, 2.2f),
+        nulla, ad));
+    CREDO_FALSUM(scansor_prehendere(&s, VECTOR(0.0f, 0.8f, 0.75f),
+        nulla, ad));
+    CREDO_FALSUM(scansor_prehendere(&s, VECTOR(0.0f, 1.55f, 0.75f),
+        nulla, nulla));
+
+    CREDO_GRADUS("saxum liberum ubique tenetur, domus non");
+    scansor_initiare(&s, _parietem_struere(c, 6.0f, VERUM, NIHIL,
+        ZEPHYRUM));
+    CREDO_VERUM(scansor_prehendere(&s, VECTOR(0.0f, 2.6f, 0.7f), nulla,
+        ad));
+    scansor_initiare(&s, _parietem_struere(c, 6.0f, FALSUM, NIHIL,
+        ZEPHYRUM));
+    CREDO_FALSUM(scansor_prehendere(&s, VECTOR(0.0f, 2.6f, 0.7f),
+        nulla, ad));
+
+    CREDO_GRADUS("facies ex capsa: remota et excisa omittuntur");
+    materia  = statua_structor_materia(structor, 200.0f, 200.0f, 200.0f,
+        FALSUM);
+    per (k = ZEPHYRUM; k < X; k++)
+    {
+        statua_structor_capsa(structor, materia, VECTOR(10.0f * (f32)k,
+            0.0f, 0.0f), VECTOR(1.0f, 1.0f, 1.0f));
+    }
+    memset(&l, ZEPHYRUM, magnitudo(l));
+    l.statua   = statua_structor_finire(structor);
+    l.locatio  = stereometria_translatio(VECTOR(5.0f, 0.0f, 0.0f));
+    caeca      = l.statua->nodorum > ZEPHYRUM;
+    CREDO_VERUM(caeca);
+    {
+        StereometriaMatrix* matrices =
+            (StereometriaMatrix*)piscina_allocare_ordinatum(c->piscina,
+            (memoriae_index)l.statua->nodorum
+                * magnitudo(StereometriaMatrix), VIII);
+
+        per (k = ZEPHYRUM; k < l.statua->nodorum; k++)
+        {
+            matrices[k] = stereometria_identitas();
+        }
+        l.matrices = matrices;
+    }
+    g = scansio_facies_colligere(&l, NIHIL, I, VECTOR(23.0f, -2.0f,
+        -2.0f), VECTOR(37.0f, 2.0f, 2.0f), c->piscina);
+    CREDO_NON_NIHIL(g);
+    CREDO_AEQUALIS_I32(scansio_triangulorum(g), XXIV);
+    CREDO_VERUM(scansio_facies_perficere(g, c->piscina));
+    CREDO_FALSUM(scansio_facies_perficere(g, c->piscina));
+    (vacuum)scansio_ansae(g, &k);
+    CREDO_VERUM(k > ZEPHYRUM);
+    CREDO_NIHIL(scansio_facies_colligere(&l, NIHIL, I, VECTOR(23.0f,
+        8.0f, -2.0f), VECTOR(37.0f, 9.0f, 2.0f), c->piscina));
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "membrum", _sectio_membrum, NIHIL, NIHIL, NIHIL, NIHIL },
     { "ansae", _sectio_ansae, NIHIL, NIHIL, NIHIL, NIHIL },
@@ -706,6 +813,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "subgrunda", _sectio_subgrunda, NIHIL, NIHIL, NIHIL, NIHIL },
     { "lapsus", _sectio_lapsus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "solum", _sectio_solum, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "ludus", _sectio_ludus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "figura", _sectio_figura, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

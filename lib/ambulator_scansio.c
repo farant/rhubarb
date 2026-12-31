@@ -156,7 +156,7 @@ _regionem_curare (
     StereometriaVector  medium)
 {
     (vacuum)_regionem_metere(s);
-    si (!s->opus && (!s->regio.facies || _procul(medium,
+    si (   !s->opus && (!s->regio.facies || _procul(medium,
         s->regio.centrum)))
     {
         _regionem_petere(s, medium);
@@ -260,16 +260,16 @@ _corpus_mundi (
     ScansorCorpus m = *c;
               i32 k;
 
-    m.statura        *= scala;
-    m.distantia      *= scala;
-    m.bracchium      *= scala;
-    m.antebracchium  *= scala;
-    m.femur          *= scala;
-    m.tibia          *= scala;
-    m.pes            *= scala;
-    m.talus          *= scala;
-    m.pedes_infra    *= scala;
-    m.pendens        *= scala;
+    m.statura           *= scala;
+    m.distantia         *= scala;
+    m.bracchium         *= scala;
+    m.antebracchium     *= scala;
+    m.femur             *= scala;
+    m.tibia             *= scala;
+    m.pes               *= scala;
+    m.talus             *= scala;
+    m.pedes_infra       *= scala;
+    m.pendens           *= scala;
     m.passus[ZEPHYRUM]  *= scala;
     m.passus[I]         *= scala;
     per (k = ZEPHYRUM; k < SCANSOR_MEMBRA; k++)
@@ -447,7 +447,7 @@ ambulator_scansionem_curare (
     _regionem_curare(s, _medium_corporis(c));
     iussa        = _iussa_legere(s, lusor);
     dimittit     = iussa.dimittit;
-    s->reliquum += secundae;
+    s->reliquum  += secundae;
     per (k = ZEPHYRUM; k < GRADUUM_SUMMA && s->reliquum >= GRADUS; k++)
     {
         ScansorStatus prior = s->scansor.status;
@@ -481,7 +481,7 @@ ambulator_scansionem_curare (
     {
         si (s->scansor.status == SCANSOR_CADIT)
         {
-            s->numeri.casus++;
+            s->numeri.lapsus++;
         }
         _corpus_scribere(s, c, secundae);
         _dimittere(s, c);
@@ -608,7 +608,7 @@ ambulator_scansionis_personam (
         redde;
     }
     dt         = dt < 0.0f ? 0.0f : dt > 0.1f ? 0.1f : dt;
-    s->mixtio += s->tenet ? dt / MIXTIO_INTRAT : -dt / MIXTIO_EXIT;
+    s->mixtio  += s->tenet ? dt / MIXTIO_INTRAT : -dt / MIXTIO_EXIT;
     s->mixtio  = s->mixtio > 1.0f ? 1.0f : s->mixtio;
     si (s->tenet)
     {
