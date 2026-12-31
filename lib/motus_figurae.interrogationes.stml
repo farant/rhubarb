@@ -1,0 +1,12 @@
+<interrogationes unitas="motus_figurae">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I put a new figure under the automatic motion checks?
+    <responsum symbolum="motus_figuram_struere motus_figurae_titulus">Add a line
+      to the table in lib/motus_figurae.c that builds its Statua, then
+      write its known faults down with tools/motus_debita_scribere.sh
+      -accipe. After that only new or worse faults fail the
+      test.</responsum>
+  </interrogatio>
+
+</interrogationes>

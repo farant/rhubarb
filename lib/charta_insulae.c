@@ -1,6 +1,8 @@
 /* charta_insulae.c - vide charta_insulae.h */
 
 #include "charta_insulae.h"
+#include "pampinus_charta.h"
+#include "pampinus_ora.h"
 #include "antrum.h"
 #include "castella_loca.h"
 #include "castella_situs.h"
@@ -16,7 +18,10 @@
 #include <string.h>
 
 #define RETIS_PASSUS     8.0f      /* unitates inter puncta camporum */
-#define MARGO_MARIS      0.085f    /* pars chartae circa insulam */
+/* pars chartae circa insulam: in margine ducto 0.085, extra CHARTA_ORA */
+#define CHARTAE_LATUS    (CHARTA_TESSERAE_LATUS * CHARTA_TESSERA)
+#define MARGO_MARIS      ((0.085f * (f32)(CHARTAE_LATUS - II * CHARTA_ORA) \
+                          + (f32)CHARTA_ORA) / (f32)CHARTAE_LATUS)
 #define TESSERA          IV        /* pixela: larva locorum tenentium */
 #define MONTES_MAXIMI    4000
 #define RUPES_MAXIMAE    6000
@@ -59,21 +64,21 @@ nomen structura {
 } Arca;
 
 nomen structura {
-    f32* puncta;
-    f32* latitudines;
-    s32  numerus;
-    f32  latissima;
-    f32  acumen;
-    Arca arca;
+     f32* puncta;
+     f32* latitudines;
+     s32  numerus;
+     f32  latissima;
+     f32  acumen;
+    Arca  arca;
 } Flumen;
 
 /* via rupis, deinde fines hachurarum: numerus et numerus */
 nomen structura {
-    f32* via;
-    s32  numerus;
-    f32  x;
-    f32  y;
-    Arca arca;
+     f32* via;
+     s32  numerus;
+     f32  x;
+     f32  y;
+    Arca  arca;
 } Rupes;
 
 nomen structura ChartaTabula Tabula;
@@ -84,13 +89,15 @@ structura ChartaTabula {
    constans OrbisTerrenum* orbis;
                       s32  semen;
                       i32  semen_chartae;
+         PampinusOraMores  limbus;       /* vites extra quadrum */
+                 Pampinus* pampinus;     /* NIHIL: limbus nullus */
                       s32  latus_insulae;
     /* prospectus */
-                      f32  x0;          /* unitates anguli */
-                      f32  z0;
-                      f32  latus;       /* unitates */
-                      f32  n_x0;        /* angulus notitiae */
-                      f32  n_z0;
+                      f32 x0;          /* unitates anguli */
+                      f32 z0;
+                      f32 latus;       /* unitates */
+                      f32 n_x0;        /* angulus notitiae */
+                      f32 n_z0;
     /* rete totius prospectus; distantiae in unitatibus */
                       s32  retis;
                       f32* solum;
@@ -103,9 +110,9 @@ structura ChartaTabula {
                      Opus* opera;
                       s32  operum;
     /* consilium */
-                      f32  scala;       /* pixela per unitatem */
-                      f32  gradus;
-                      f32  magnum;      /* quanto signa maiora: minus
+                      f32 scala;       /* pixela per unitatem */
+                      f32 gradus;
+                      f32 magnum;      /* quanto signa maiora: minus
                                          * gradu, ne charta propinqua
                                          * inanis sit */
                       s32  pixela;
@@ -125,7 +132,6 @@ structura ChartaTabula {
     /* tessera */
                    Charta* charta;
              constans  i8* notitia;
-             constans  i8* inventa;
 };
 
 structura ChartaSilva {
@@ -157,14 +163,14 @@ _arcam (
     Arca a;
      s32 k;
 
-    a.x0  = a.y0 = PROCUL;
-    a.x1  = a.y1 = -PROCUL;
+    a.x0 = a.y0 = PROCUL;
+    a.x1 = a.y1 = -PROCUL;
     per (k = ZEPHYRUM; k < n; k++)
     {
-        a.x0  = p[k * II] < a.x0 ? p[k * II] : a.x0;
-        a.x1  = p[k * II] > a.x1 ? p[k * II] : a.x1;
-        a.y0  = p[k * II + I] < a.y0 ? p[k * II + I] : a.y0;
-        a.y1  = p[k * II + I] > a.y1 ? p[k * II + I] : a.y1;
+        a.x0 = p[k * II] < a.x0 ? p[k * II] : a.x0;
+        a.x1 = p[k * II] > a.x1 ? p[k * II] : a.x1;
+        a.y0 = p[k * II + I] < a.y0 ? p[k * II + I] : a.y0;
+        a.y1 = p[k * II + I] > a.y1 ? p[k * II + I] : a.y1;
     }
     redde a;
 }
@@ -207,11 +213,11 @@ _udum (
     constans OrbisAqua* a = t->orbis->aqua;
                    s32  cx = (s32)floor((f64)(x / (f32)ORBIS_CELLA))
                        - a->x0;
-                   s32  c_z = (s32)floor((f64)(z / (f32)ORBIS_CELLA))
+                   s32 c_z = (s32)floor((f64)(z / (f32)ORBIS_CELLA))
                        - a->z0;
-                   b32  lacus = FALSUM;
-                   s32  j;
-                   s32  k;
+                   b32 lacus = FALSUM;
+                   s32 j;
+                   s32 k;
 
     si (   cx < II || c_z < II || cx >= a->latus - II
         || c_z >= a->latus - II)
@@ -261,15 +267,16 @@ _opus_addere (
 
 interior b32
 _opera_quaerere (
-                Tabula* t,
+                 Tabula* t,
     constans ChartaFons* fons)
 {
-      CastellaLoca* loca = castella_loca_creare(t->piscina, t->regio);
-       CastraMores  mores = castra_mores_ordinarii();
-               f32  semis = (f32)(t->latus_insulae * ORBIS_CELLA) * 0.5f;
-               s32  genus;
-               s32  j;
-               s32  k;
+      CastellaLoca* loca   = castella_loca_creare(t->piscina, t->regio);
+       CastraMores  mores  = castra_mores_ordinarii();
+               f32  semis =
+                   (f32)(t->latus_insulae * ORBIS_CELLA) * 0.5f;
+               s32 genus;
+               s32 j;
+               s32 k;
 
     per (genus = ZEPHYRUM; genus < III; genus++)
     {
@@ -354,21 +361,21 @@ _rete (
                 f32  x,
                 f32  z)
 {
-    f32 u = (x - t->x0) / RETIS_PASSUS;
-    f32 v = (z - t->z0) / RETIS_PASSUS;
-    s32 a;
-    s32 b;
+             f32  u = (x - t->x0) / RETIS_PASSUS;
+             f32  v = (z - t->z0) / RETIS_PASSUS;
+             s32  a;
+             s32  b;
     constans f32* p;
 
     u  = u < 0.0f ? 0.0f : u > (f32)(t->retis - II)
         ? (f32)(t->retis - II) : u;
     v  = v < 0.0f ? 0.0f : v > (f32)(t->retis - II)
         ? (f32)(t->retis - II) : v;
-    a  = (s32)u;
-    b  = (s32)v;
+    a = (s32)u;
+    b = (s32)v;
     u -= (f32)a;
     v -= (f32)b;
-    p  = campus + b * t->retis + a;
+    p = campus + b * t->retis + a;
     redde (p[ZEPHYRUM] * (1.0f - u) + p[I] * u) * (1.0f - v)
         + (p[t->retis] * (1.0f - u) + p[t->retis + I] * u) * v;
 }
@@ -469,10 +476,11 @@ _distantiam (
         f32* campus,
         f32  limen)
 {
-    memoriae_index   omnes = (memoriae_index)n * (memoriae_index)n;
-            Piscina* p     = piscina_generare_dynamicum("charta_distantia",
-        omnes * III * magnitudo(f32) + (memoriae_index)n * XVI
-            * magnitudo(f32));
+     memoriae_index  omnes = (memoriae_index)n * (memoriae_index)n;
+            Piscina* p     =
+                piscina_generare_dynamicum("charta_distantia",
+                omnes * III * magnitudo(f32) + (memoriae_index)n * XVI
+                * magnitudo(f32));
                f32* partes[II];
                f32* versus;
                f32* exitus;
@@ -556,11 +564,11 @@ interior vacuum
 _prospectum_ponere (
     Tabula* t)
 {
-    constans OrbisAqua* a  = t->orbis->aqua;
-                   s32  x0 = a->latus;
-                   s32  x1 = ZEPHYRUM;
-                   s32  z0 = a->latus;
-                   s32  z1 = ZEPHYRUM;
+    constans OrbisAqua* a   = t->orbis->aqua;
+                   s32  x0  = a->latus;
+                   s32  x1  = ZEPHYRUM;
+                   s32  z0  = a->latus;
+                   s32  z1  = ZEPHYRUM;
                    s32  j;
                    s32  k;
                    f32  cx;
@@ -572,10 +580,10 @@ _prospectum_ponere (
         {
             si (a->lacus[j * a->latus + k] != ORBIS_MARE)
             {
-                x0  = k < x0 ? k : x0;
-                x1  = k > x1 ? k : x1;
-                z0  = j < z0 ? j : z0;
-                z1  = j > z1 ? j : z1;
+                x0 = k < x0 ? k : x0;
+                x1 = k > x1 ? k : x1;
+                z0 = j < z0 ? j : z0;
+                z1 = j > z1 ? j : z1;
             }
         }
     }
@@ -585,10 +593,10 @@ _prospectum_ponere (
         * (f32)ORBIS_CELLA;
     t->latus  = (f32)((x1 - x0 > z1 - z0 ? x1 - x0 : z1 - z0) + I)
         * (f32)ORBIS_CELLA / (1.0f - 2.0f * MARGO_MARIS);
-    t->x0     = cx - t->latus * 0.5f;
-    t->z0     = c_z - t->latus * 0.5f;
-    t->n_x0   = cx - NOTITIAE_CELLA * NOTITIAE_LATUS * 0.5f;
-    t->n_z0   = c_z - NOTITIAE_CELLA * NOTITIAE_LATUS * 0.5f;
+    t->x0    = cx - t->latus * 0.5f;
+    t->z0    = c_z - t->latus * 0.5f;
+    t->n_x0  = cx - NOTITIAE_CELLA * NOTITIAE_LATUS * 0.5f;
+    t->n_z0  = c_z - NOTITIAE_CELLA * NOTITIAE_LATUS * 0.5f;
 }
 
 interior vacuum
@@ -777,11 +785,11 @@ _conspicitur (
              s32  bx,
              s32  bz)
 {
-    f32 d_x   = (f32)bx + 0.5f - ax;
-    f32 d_z   = (f32)bz + 0.5f - az;
-    f32 longa = (f32)sqrt((f64)(d_x * d_x + d_z * d_z));
-    f32 meta  = summa[bz * NOTITIAE_LATUS + bx];
-    s32 n     = (s32)longa;
+    f32 d_x    = (f32)bx + 0.5f - ax;
+    f32 d_z    = (f32)bz + 0.5f - az;
+    f32 longa  = (f32)sqrt((f64)(d_x * d_x + d_z * d_z));
+    f32 meta   = summa[bz * NOTITIAE_LATUS + bx];
+    s32 n      = (s32)longa;
     s32 k;
 
     si (longa * NOTITIAE_CELLA > NOTUM_PROCUL)
@@ -790,11 +798,12 @@ _conspicitur (
     }
     per (k = II; k < n; k++)
     {
-        f32 u  = (f32)k / longa;
-        s32 x  = (s32)(ax + d_x * u);
-        s32 z  = (s32)(az + d_z * u);
+        f32 u = (f32)k / longa;
+        s32 x = (s32)(ax + d_x * u);
+        s32 z = (s32)(az + d_z * u);
 
-        si (summa[z * NOTITIAE_LATUS + x] > oculus + (meta - oculus) * u)
+        si (summa[z * NOTITIAE_LATUS + x] > oculus + (meta
+            - oculus) * u)
         {
             redde FALSUM;
         }
@@ -822,10 +831,10 @@ _notum (
     {
         redde 1.0f;
     }
-    u  = (t->x0 + px / t->scala - t->n_x0) / NOTITIAE_CELLA - 0.5f;
-    v  = (t->z0 + py / t->scala - t->n_z0) / NOTITIAE_CELLA - 0.5f;
-    a  = (s32)floor((f64)u);
-    b  = (s32)floor((f64)v);
+    u = (t->x0 + px / t->scala - t->n_x0) / NOTITIAE_CELLA - 0.5f;
+    v = (t->z0 + py / t->scala - t->n_z0) / NOTITIAE_CELLA - 0.5f;
+    a = (s32)floor((f64)u);
+    b = (s32)floor((f64)v);
     si (   a < ZEPHYRUM || b < ZEPHYRUM || a >= NOTITIAE_LATUS - I
         || b >= NOTITIAE_LATUS - I)
     {
@@ -846,17 +855,28 @@ _notum (
     {
         redde 0.0f;
     }
-    s  = s * 1.25f - 0.62f * charta_strepitus(91, px / 24.0f, py / 24.0f)
+    s  = s * 1.25f - 0.62f * charta_strepitus(91, px / 24.0f, py
+        / 24.0f)
         - 0.22f * charta_strepitus(92, px / 6.0f, py / 6.0f);
     s *= 2.4f;
     redde s < 0.0f ? 0.0f : s > 1.0f ? 1.0f : s;
 }
 
-vacuum
-charta_notitiam_vacare (
-    ChartaNotitia* notitia)
+interior s32
+_quadratum_operis (
+    constans Tabula* t,
+      constans Opus* o)
 {
-    memset(notitia, ZEPHYRUM, magnitudo(*notitia));
+    s32 k = (s32)((o->x - t->n_x0) / NOTITIAE_CELLA);
+    s32 j = (s32)((o->z - t->n_z0) / NOTITIAE_CELLA);
+
+    k  = k < ZEPHYRUM ? ZEPHYRUM : k >= NOTITIAE_LATUS ? NOTITIAE_LATUS
+        - I
+        : k;
+    j  = j < ZEPHYRUM ? ZEPHYRUM : j >= NOTITIAE_LATUS ? NOTITIAE_LATUS
+        - I
+        : j;
+    redde j * NOTITIAE_LATUS + k;
 }
 
 b32
@@ -866,11 +886,11 @@ charta_notitia_videre (
                       f32  x,
                       f32  z)
 {
-    f32 ax     = (x - t->n_x0) / NOTITIAE_CELLA;
-    f32 az     = (z - t->n_z0) / NOTITIAE_CELLA;
-    f32 oculus = _rete(t, t->solum, x, z) + 4.0f;
-    b32 novum  = FALSUM;
-    s32 r      = (s32)(NOTUM_PROCUL / NOTITIAE_CELLA) + I;
+    f32 ax      = (x - t->n_x0) / NOTITIAE_CELLA;
+    f32 az      = (z - t->n_z0) / NOTITIAE_CELLA;
+    f32 oculus  = _rete(t, t->solum, x, z) + 4.0f;
+    b32 novum   = FALSUM;
+    s32 r       = (s32)(NOTUM_PROCUL / NOTITIAE_CELLA) + I;
     s32 j;
     s32 k;
 
@@ -883,9 +903,9 @@ charta_notitia_videre (
     {
         per (k = (s32)ax - r; k <= (s32)ax + r; k++)
         {
-            f32 d_x = (f32)k + 0.5f - ax;
-            f32 d_z = (f32)j + 0.5f - az;
-            i8* q;
+            f32  d_x = (f32)k + 0.5f - ax;
+            f32  d_z = (f32)j + 0.5f - az;
+             i8* q;
 
             si (   j < ZEPHYRUM || k < ZEPHYRUM || j >= NOTITIAE_LATUS
                 || k >= NOTITIAE_LATUS)
@@ -893,14 +913,15 @@ charta_notitia_videre (
                 perge;
             }
             q = &notitia->quadrata[j * NOTITIAE_LATUS + k];
-            si (*q < II && (d_x * d_x + d_z * d_z) * NOTITIAE_CELLA
+            si (   *q < II && (d_x * d_x + d_z * d_z) * NOTITIAE_CELLA
                 * NOTITIAE_CELLA < NOTUM_PROPE * NOTUM_PROPE)
             {
                 *q     = II;
                 novum  = VERUM;
             }
-            alioquin si (*q == ZEPHYRUM && _conspicitur(t->summa, ax, az,
-                oculus, k, j))
+            alioquin si (   *q == ZEPHYRUM
+                         && _conspicitur(t->summa, ax, az,
+                         oculus, k, j))
             {
                 *q     = I;
                 novum  = VERUM;
@@ -914,10 +935,13 @@ charta_notitia_videre (
         f32 d   = t->opera[k].signum == CHARTA_SIGNUM_ANTRUM
             ? ANTRUM_NOTUM : OPUS_NOTUM;
 
-        si (!notitia->inventa[k] && d_x * d_x + d_z * d_z < d * d)
+        si (d_x * d_x + d_z * d_z < d * d)
         {
-            notitia->inventa[k]  = I;
-            novum                = VERUM;
+            i8* q = &notitia->quadrata[_quadratum_operis(t,
+                &t->opera[k])];
+
+            novum  = novum || *q != CHARTA_INVENTUM;
+            *q     = CHARTA_INVENTUM;
         }
     }
     redde novum;
@@ -957,7 +981,6 @@ charta_tessera_mutata (
 {
     s32 f[IV];
     s32 j;
-    s32 k;
 
     _quadrata_tesserae(t, tx, ty, f);
     per (j = f[I]; j <= f[III]; j++)
@@ -969,16 +992,30 @@ charta_tessera_mutata (
             redde VERUM;
         }
     }
-    per (k = ZEPHYRUM; k < t->operum; k++)
-    {
-        s32 qx = (s32)((t->opera[k].x - t->n_x0) / NOTITIAE_CELLA);
-        s32 qz = (s32)((t->opera[k].z - t->n_z0) / NOTITIAE_CELLA);
+    redde FALSUM;
+}
 
-        si (   vetus->inventa[k] != nova->inventa[k]
-            && qx >= f[ZEPHYRUM] && qx <= f[II] && qz >= f[I]
-            && qz <= f[III])
+interior b32
+_tessera_gradus (
+    constans ChartaConsilium* t,
+      constans ChartaNotitia* notitia,
+                         s32  tx,
+                         s32  ty,
+                          i8  gradus)
+{
+    s32 f[IV];
+    s32 j;
+    s32 k;
+
+    _quadrata_tesserae(t, tx, ty, f);
+    per (j = f[I]; j <= f[III]; j++)
+    {
+        per (k = f[ZEPHYRUM]; k <= f[II]; k++)
         {
-            redde VERUM;
+            si (notitia->quadrata[j * NOTITIAE_LATUS + k] >= gradus)
+            {
+                redde VERUM;
+            }
         }
     }
     redde FALSUM;
@@ -991,22 +1028,17 @@ charta_tessera_nota (
                          s32  tx,
                          s32  ty)
 {
-    s32 f[IV];
-    s32 j;
-    s32 k;
+    redde _tessera_gradus(t, notitia, tx, ty, CHARTA_CONSPECTUM);
+}
 
-    _quadrata_tesserae(t, tx, ty, f);
-    per (j = f[I]; j <= f[III]; j++)
-    {
-        per (k = f[ZEPHYRUM]; k <= f[II]; k++)
-        {
-            si (notitia->quadrata[j * NOTITIAE_LATUS + k] != ZEPHYRUM)
-            {
-                redde VERUM;
-            }
-        }
-    }
-    redde FALSUM;
+b32
+charta_tessera_silvosa (
+    constans ChartaConsilium* t,
+      constans ChartaNotitia* notitia,
+                         s32  tx,
+                         s32  ty)
+{
+    redde _tessera_gradus(t, notitia, tx, ty, CHARTA_VISUM);
 }
 
 
@@ -1029,9 +1061,11 @@ _tenere (
     s32 x;
     s32 y;
 
-    per (y = y0 < ZEPHYRUM ? ZEPHYRUM : y0; y <= y1 && y < t->larvae; y++)
+    per (y = y0 < ZEPHYRUM ? ZEPHYRUM : y0; y <= y1
+        && y < t->larvae; y++)
     {
-        per (x = x0 < ZEPHYRUM ? ZEPHYRUM : x0; x <= x1 && x < t->larvae;
+        per (x = x0 < ZEPHYRUM ? ZEPHYRUM : x0; x <= x1
+            && x < t->larvae;
             x++)
         {
             t->tenentur[y * t->larvae + x] = I;
@@ -1069,16 +1103,17 @@ _flumina_parare (
     }
     per (k = ZEPHYRUM; f && k < f->cursuum; k++)
     {
-        constans OrbisCursus* u = &f->cursus[k];
-                        f32  longa = 0.0f;
-                        f32  latissima = 0.0f;
-                        s32  n = ZEPHYRUM;
-                        s32  j;
+        constans OrbisCursus* u          = &f->cursus[k];
+                         f32  longa      = 0.0f;
+                         f32  latissima  = 0.0f;
+                         s32  n          = ZEPHYRUM;
+                         s32  j;
                       Flumen* r;
 
         q = (f32*)piscina_allocare(t->piscina, (memoriae_index)
             (u->numerus * II) * magnitudo(f32));
-        latitudines = (f32*)piscina_allocare(t->piscina, (memoriae_index)
+        latitudines = (f32*)piscina_allocare(t->piscina,
+            (memoriae_index)
             u->numerus * magnitudo(f32));
         si (!q || !latitudines)
         {
@@ -1100,9 +1135,9 @@ _flumina_parare (
             }
             si (n > ZEPHYRUM)
             {
-                f32 d_x = x - q[n * II - II];
-                f32 d_y = y - q[n * II - I];
-                f32 d   = (f32)sqrt((f64)(d_x * d_x + d_y * d_y));
+                f32 d_x  = x - q[n * II - II];
+                f32 d_y  = y - q[n * II - I];
+                f32 d    = (f32)sqrt((f64)(d_x * d_x + d_y * d_y));
 
                 si (d < 6.0f && j + I < u->numerus)
                 {
@@ -1110,10 +1145,10 @@ _flumina_parare (
                 }
                 longa += d;
             }
-            latitudines[n] = l > 2.0f ? l : 2.0f;
-            latissima     = l > latissima ? l : latissima;
-            q[n * II]     = x;
-            q[n * II + I] = y;
+            latitudines[n]  = l > 2.0f ? l : 2.0f;
+            latissima       = l > latissima ? l : latissima;
+            q[n * II]       = x;
+            q[n * II + I]   = y;
             n++;
             _tenere(t, x, y + 3.0f, 9.0f + l * 0.5f, 9.0f + l * 0.5f);
         }
@@ -1121,7 +1156,7 @@ _flumina_parare (
         {
             perge;
         }
-        r = &t->flumina[t->fluminum++];
+        r               = &t->flumina[t->fluminum++];
         r->puncta       = q;
         r->latitudines  = latitudines;
         r->numerus      = n;
@@ -1158,10 +1193,10 @@ _montem_addere (
 {
     ChartaMons* m = &t->montes[t->montium];
            f32  lata;
-           f32  summa = -PROCUL;
-           f32  ima   = PROCUL;
-           f32  px    = _px(t, v->x);
-           f32  py    = _py(t, v->z);
+           f32  summa  = -PROCUL;
+           f32  ima    = PROCUL;
+           f32  px     = _px(t, v->x);
+           f32  py     = _py(t, v->z);
            s32  k;
            s32  j;
 
@@ -1172,15 +1207,15 @@ _montem_addere (
     memset(m, ZEPHYRUM, magnitudo(*m));
     m->altitudo   = 24.0f + v->h * 0.27f + v->eminentia * 0.66f;
     m->altitudo   = m->altitudo > 200.0f ? 200.0f : m->altitudo;
-    m->altitudo  *= pars;
+    m->altitudo   *= pars;
     m->semilatus  = (26.0f + m->altitudo * 0.58f) * t->magnum;
     m->asperitas  = (m->altitudo - 45.0f) / 70.0f;
     m->asperitas  = m->asperitas < 0.05f ? 0.05f : m->asperitas > 1.0f
         ? 1.0f : m->asperitas;
     m->altitudo  *= t->magnum;
-    m->x          = px;
-    m->y          = py + m->altitudo * 0.34f;
-    m->semen      = (i32)((s32)v->x * 7349 + (s32)v->z * 9151);
+    m->x         = px;
+    m->y         = py + m->altitudo * 0.34f;
+    m->semen     = (i32)((s32)v->x * 7349 + (s32)v->z * 9151);
     /* montes inter se: propior alterius cacumen ne tegat */
     per (k = ZEPHYRUM; k < t->montium; k++)
     {
@@ -1245,8 +1280,8 @@ _montem_addere (
             - I) * 2.0f - 1.0f));
         f32 h = summa > ima ? (m->profilum[k] - ima) / (summa - ima)
             : 0.0f;
-        f32 tentorium = 1.0f - u;
-        f32 cupula    = (f32)sqrt((f64)(1.0f - u * u));
+        f32 tentorium  = 1.0f - u;
+        f32 cupula     = (f32)sqrt((f64)(1.0f - u * u));
 
         /* montes acuti, colles rotundi */
         tentorium       = tentorium * m->asperitas
@@ -1300,9 +1335,9 @@ _montes_eligere (
     {
         per (k = III; k < t->retis - III; k += III)
         {
-            s32 q  = j * t->retis + k;
-            f32 h  = t->lene[q];
-            f32 e  = h - latum[q];
+            s32 q = j * t->retis + k;
+            f32 h = t->lene[q];
+            f32 e = h - latum[q];
 
             si (h < 14.0f || e < 9.0f)
             {
@@ -1369,7 +1404,17 @@ _ducenda_conferre (
     {
         redde p->y < q->y ? -I : I;
     }
-    redde p->x < q->x ? -I : p->x > q->x ? I : ZEPHYRUM;
+    si (p->x != q->x)
+    {
+        redde p->x < q->x ? -I : I;
+    }
+    /* eadem arbor a duobus locis electa: altius signum primum, ut idem
+     * ubique maneat */
+    si (p->altitudo != q->altitudo)
+    {
+        redde p->altitudo > q->altitudo ? -I : I;
+    }
+    redde p->semen < q->semen ? -I : p->semen > q->semen ? I : ZEPHYRUM;
 }
 
 interior vacuum
@@ -1377,7 +1422,8 @@ _saxa_addere (
     Tabula* t)
 {
     hic_manens constans i32 signa[ORBIS_LOCORUM_GENERA] = {
-        0, CHARTA_SIGNUM_PINNAE, CHARTA_SIGNUM_IUGUM, CHARTA_SIGNUM_ACUS,
+        0, CHARTA_SIGNUM_PINNAE, CHARTA_SIGNUM_IUGUM,
+            CHARTA_SIGNUM_ACUS,
         CHARTA_SIGNUM_DIMIDIUS, CHARTA_SIGNUM_THOLUS,
         CHARTA_SIGNUM_STRUES, CHARTA_SIGNUM_CIRCUS
     };
@@ -1385,10 +1431,10 @@ _saxa_addere (
 
     per (k = ZEPHYRUM; k < t->orbis->locorum; k++)
     {
-        constans OrbisInsulaLocus* l = &t->orbis->loca[k];
-        f32 px = _px(t, l->x);
-        f32 py = _py(t, l->z);
-        f32 h  = l->altitudo * t->scala * 1.5f;
+        constans OrbisInsulaLocus* l  = &t->orbis->loca[k];
+        f32 px                        = _px(t, l->x);
+        f32 py                        = _py(t, l->z);
+        f32 h                         = l->altitudo * t->scala * 1.5f;
         f32 imum = l->genus == ORBIS_LOCUS_STRUES ? 27.0f
             : l->genus == ORBIS_LOCUS_PINNAE ? 50.0f
             : l->genus == ORBIS_LOCUS_IUGUM ? 44.0f : 66.0f;
@@ -1418,10 +1464,10 @@ _saxa_addere (
     si (t->orbis->insula)
     {
         constans OrbisInsulaForma* f = &t->orbis->insula->forma;
-        f32 u  = (f32)ORBIS_CELLA / (f32)ORBIS_INSULAE_MINUTA;
+        f32 u = (f32)ORBIS_CELLA / (f32)ORBIS_INSULAE_MINUTA;
         f32 px = _px(t, (f32)f->ignifer.x * u);
         f32 py = _py(t, (f32)f->ignifer.z * u);
-        f32 h  = (f32)f->crater * u * t->scala / 0.62f;
+        f32 h = (f32)f->crater * u * t->scala / 0.62f;
 
         h   = h < 62.0f ? 62.0f : h > 170.0f * t->gradus
             ? 170.0f * t->gradus : h;
@@ -1464,8 +1510,8 @@ interior vacuum
 _rupes_parare (
     Tabula* t)
 {
-    s32 n        = (s32)((f32)t->pixela / 9.0f);
-    f32 limen    = 0.42f;
+    s32 n      = (s32)((f32)t->pixela / 9.0f);
+    f32 limen  = 0.42f;
     s32 j;
     s32 k;
 
@@ -1473,15 +1519,15 @@ _rupes_parare (
     {
         per (k = I; k < n; k++)
         {
-            f32 via[LXXXII * II];
-            f32 px = ((f32)k + 0.5f) * 9.0f;
-            f32 py = ((f32)j + 0.5f) * 9.0f;
-            f32 gx;
-            f32 gy;
-            f32 x;
-            f32 y;
-            s32 m = ZEPHYRUM;
-            s32 q;
+              f32  via[LXXXII * II];
+              f32  px = ((f32)k + 0.5f) * 9.0f;
+              f32  py = ((f32)j + 0.5f) * 9.0f;
+              f32  gx;
+              f32  gy;
+              f32  x;
+              f32  y;
+              s32  m = ZEPHYRUM;
+              s32  q;
             Rupes* r;
 
             si (   _tenetur(t, px, py)
@@ -1507,7 +1553,7 @@ _rupes_parare (
 
                 x -= gy * 5.0f;
                 y += gx * 5.0f;
-                g  = _declivitas(t, x, y, &gx, &gy);
+                g = _declivitas(t, x, y, &gx, &gy);
                 si (   g < limen || _tenetur(t, x, y)
                     || _in_pixelis(t, t->mare, x, y) > -4.0f
                     || _in_pixelis(t, t->lacus, x, y) > -4.0f)
@@ -1522,7 +1568,8 @@ _rupes_parare (
             {
                 perge;
             }
-            r = t->rupium < RUPES_MAXIMAE ? &t->rupes[t->rupium] : NIHIL;
+            r = t->rupium
+                < RUPES_MAXIMAE ? &t->rupes[t->rupium] : NIHIL;
             si (r)
             {
                 r->via      = (f32*)piscina_allocare(t->piscina,
@@ -1539,10 +1586,10 @@ _rupes_parare (
                     + (g > 1.3f ? 1.3f : g) * 6.0f)
                     * (0.7f + 0.6f * charta_sors(79, q, m + j * 97));
 
-                r->via[q * II]             = via[q * II];
-                r->via[q * II + I]         = via[q * II + I];
-                r->via[(m + q) * II]       = via[q * II] - gx * l;
-                r->via[(m + q) * II + I]   = via[q * II + I] - gy * l;
+                r->via[q * II]            = via[q * II];
+                r->via[q * II + I]        = via[q * II + I];
+                r->via[(m + q) * II]      = via[q * II] - gx * l;
+                r->via[(m + q) * II + I]  = via[q * II + I] - gy * l;
             }
             si (r && r->via)
             {
@@ -1569,9 +1616,10 @@ _opus_locare (
     f32 e_x = 56.0f * t->magnum;
     s32 j;
 
-    *px  = _px(t, o->x);
-    *py  = _py(t, o->z);
-    per (j = ZEPHYRUM; o->signum == CHARTA_SIGNUM_CASTRA && j < t->operum;
+    *px = _px(t, o->x);
+    *py = _py(t, o->z);
+    per (j = ZEPHYRUM; o->signum == CHARTA_SIGNUM_CASTRA
+        && j < t->operum;
         j++)
     {
         f32 d_x = *px - _px(t, t->opera[j].x);
@@ -1595,7 +1643,7 @@ charta_consilium_facere (
     Tabula* t;
        s32  k;
 
-    si (!piscina || !fundus || gradus < I || gradus
+    si (   !piscina || !fundus || gradus < I || gradus
         > (s32)CHARTA_GRADUS_MAXIMUS)
     {
         redde NIHIL;
@@ -1605,8 +1653,8 @@ charta_consilium_facere (
     {
         redde NIHIL;
     }
-    *t                    = *fundus;
-    t->piscina            = piscina;
+    *t          = *fundus;
+    t->piscina  = piscina;
     t->pixela             = gradus * CHARTA_TESSERAE_LATUS
         * CHARTA_TESSERA;
     t->scala              = (f32)t->pixela / t->latus;
@@ -1628,6 +1676,10 @@ charta_consilium_facere (
     }
     memset(t->tenentur, ZEPHYRUM, (memoriae_index)(t->larvae
         * t->larvae));
+    /* vites eaedem in omni gradu: scala sola differt */
+    t->limbus    = pampinus_orae_mores((i64)t->semen_chartae,
+        PAMPINUS_ORA_LATUS, PAMPINUS_ORA_EXTRA, PAMPINUS_ORA_INTRA);
+    t->pampinus  = pampinus_oram_facere(piscina, &t->limbus, NIHIL);
     _flumina_parare(t);
     si (!t->flumina)
     {
@@ -1638,7 +1690,8 @@ charta_consilium_facere (
     {
         constans Opus* o = &t->opera[k];
                   f32  r = o->signum == CHARTA_SIGNUM_CASTELLUM ? 34.0f
-                      : o->signum == CHARTA_SIGNUM_CASTRA ? 18.0f : 0.0f;
+                      : o->signum
+                          == CHARTA_SIGNUM_CASTRA ? 18.0f : 0.0f;
 
         r *= t->magnum;
         si (r > 0.0f)
@@ -1690,8 +1743,8 @@ charta_consilii_locus (
                          f32* px,
                          f32* py)
 {
-    *px  = _px(t, x);
-    *py  = _py(t, z);
+    *px = _px(t, x);
+    *py = _py(t, z);
 }
 
 
@@ -1712,8 +1765,8 @@ interior s32
 _arboris_signum (
     constans character* titulus)
 {
-    si (   strcmp(titulus, "picea") == ZEPHYRUM
-        || strcmp(titulus, "abies") == ZEPHYRUM
+    si (   strcmp(titulus, "picea")       == ZEPHYRUM
+        || strcmp(titulus, "abies")       == ZEPHYRUM
         || strcmp(titulus, "abies_curva") == ZEPHYRUM)
     {
         redde CHARTA_SIGNUM_PICEA;
@@ -1743,17 +1796,17 @@ _silvam_addere (
 {
     s32 ordo;
     s32 k;
-    b32 prope    = t->gradus > 1.5f;
-    f32 passus_y = prope ? 20.0f : 17.0f;
-    f32 passus_x = prope ? 27.0f : 23.0f;
+    b32 prope     = t->gradus > 1.5f;
+    f32 passus_y  = prope ? 20.0f : 17.0f;
+    f32 passus_x  = prope ? 27.0f : 23.0f;
     /* fenestra numerandi, cellae: prope signum in arbore vera stat */
     s32 lata     = prope ? (s32)ceil((f64)(passus_x / t->scala
         / TERRENUM_CELLA)) : VIII;
     s32 alta_c   = prope ? (s32)ceil((f64)(passus_y / t->scala
         / TERRENUM_CELLA)) : VIII;
-    s32 saltus   = prope ? I : II;
-    s32 versus   = _primum_in(ty + I, passus_y);
-    s32 columnae = _primum_in(tx + I, passus_x);
+    s32 saltus    = prope ? I : II;
+    s32 versus    = _primum_in(ty + I, passus_y);
+    s32 columnae  = _primum_in(tx + I, passus_x);
 
     per (ordo = _primum_in(ty, passus_y); ordo < versus; ordo++)
     {
@@ -1765,10 +1818,10 @@ _silvam_addere (
                 * 0.62f) * passus_x;
             f32 py = ((f32)ordo + (charta_sors(t->semen_chartae, k,
                 ordo + 5000) - 0.5f) * 0.5f) * passus_y;
-            f32 x  = t->x0 + px / t->scala;
-            f32 z  = t->z0 + py / t->scala;
-            s32 arbores = ZEPHYRUM;
-            s32 optimum = ZEPHYRUM;
+            f32 x        = t->x0 + px / t->scala;
+            f32 z        = t->z0 + py / t->scala;
+            s32 arbores  = ZEPHYRUM;
+            s32 optimum  = ZEPHYRUM;
             s32 cx;
             s32 c_z;
             s32 j;
@@ -1835,14 +1888,15 @@ _silvam_addere (
                 perge;
             }
             si (prope ? (f32)(arbores * LXIV) / (f32)(lata * alta_c)
-                < 0.5f + sors * 5.0f : (f32)arbores < 2.0f + sors * 7.0f)
+                < 0.5f + sors * 5.0f : (f32)arbores < 2.0f
+                    + sors * 7.0f)
             {
                 perge;
             }
             si (prope)
             {
-                px  = sedes[ZEPHYRUM];
-                py  = sedes[I];
+                px = sedes[ZEPHYRUM];
+                py = sedes[I];
                 si (   _tenetur(t, px, py)
                     || _in_pixelis(t, t->mare, px, py) > -9.0f
                     || _in_pixelis(t, t->lacus, px, py) > -7.0f)
@@ -1862,7 +1916,9 @@ _silvam_addere (
                 }
                 q -= genera[j];
             }
-            alta = (prope ? 30.0f : 25.0f) + (prope ? 9.0f : 6.0f) * charta_sors(t->semen_chartae, k,
+            alta = (prope ? 30.0f : 25.0f)
+                + (prope ? 9.0f : 6.0f) * charta_sors(t->semen_chartae,
+                k,
                 ordo + 17000);
             si (optimum == CHARTA_SIGNUM_CUPRESSUS)
             {
@@ -1888,8 +1944,9 @@ charta_silvam_facere (
     {
         redde NIHIL;
     }
-    s  = (ChartaSilva*)piscina_allocare(piscina, magnitudo(ChartaSilva));
-    t  = (Tabula*)piscina_allocare(piscina, magnitudo(Tabula));
+    s = (ChartaSilva*)piscina_allocare(piscina,
+        magnitudo(ChartaSilva));
+    t = (Tabula*)piscina_allocare(piscina, magnitudo(Tabula));
     si (!s || !t)
     {
         redde NIHIL;
@@ -1908,7 +1965,6 @@ charta_silvam_facere (
     s->numerus  = t->ducendorum;
     redde s;
 }
-
 
 s32
 charta_silvae_numerus (
@@ -1929,8 +1985,9 @@ charta_silvam_transcribere (
     {
         redde NIHIL;
     }
-    n  = (memoriae_index)silva->numerus * magnitudo(Ducendum);
-    s  = (ChartaSilva*)piscina_allocare(piscina, magnitudo(ChartaSilva));
+    n = (memoriae_index)silva->numerus * magnitudo(Ducendum);
+    s = (ChartaSilva*)piscina_allocare(piscina,
+        magnitudo(ChartaSilva));
     si (!s)
     {
         redde NIHIL;
@@ -1963,9 +2020,9 @@ _mare_ducere (
         { 34.0f, 1.5f, 0.76f }, { 51.0f, 1.35f, 0.62f },
         { 71.0f, 1.2f, 0.48f }, { 94.0f, 1.1f, 0.34f }
     };
-    Charta* c     = t->charta;
-       i32  semen = c->semen;
-       s32  n     = LATUS_CAMPI;
+    Charta* c      = t->charta;
+       i32  semen  = c->semen;
+       s32  n      = LATUS_CAMPI;
        s32  x;
        s32  y;
        s32  k;
@@ -1976,12 +2033,12 @@ _mare_ducere (
         {
             memoriae_index q = (memoriae_index)y * (memoriae_index)n
                 + (memoriae_index)x;
-            f32 d  = mare[q];
-            f32 l  = lacus[q];
-            s32 gx_i = x - MARGO_CAMPI + c->x0;
-            s32 gy_i = y - MARGO_CAMPI + c->y0;
-            f32 px = (f32)gx_i;
-            f32 py = (f32)gy_i;
+            f32 d     = mare[q];
+            f32 l     = lacus[q];
+            s32 gx_i  = x - MARGO_CAMPI + c->x0;
+            s32 gy_i  = y - MARGO_CAMPI + c->y0;
+            f32 px    = (f32)gx_i;
+            f32 py    = (f32)gy_i;
 
             si (d > -14.0f && d < 130.0f)
             {
@@ -1999,7 +2056,8 @@ _mare_ducere (
                     w + 0.5f - (f32)fabs((f64)(d + e)));
                 si (d + e > 0.0f)
                 {
-                    charta_punctum(c, CHARTA_LAVATIO_CAERULEA, gx_i, gy_i,
+                    charta_punctum(c, CHARTA_LAVATIO_CAERULEA, gx_i,
+                        gy_i,
                         0.95f * (f32)exp((f64)(-d / 38.0f)));
                 }
                 per (k = ZEPHYRUM; k < VI; k++)
@@ -2031,7 +2089,8 @@ _mare_ducere (
                     1.6f - (f32)fabs((f64)(l + e)));
                 si (l + e > 0.0f)
                 {
-                    charta_punctum(c, CHARTA_LAVATIO_CAERULEA, gx_i, gy_i,
+                    charta_punctum(c, CHARTA_LAVATIO_CAERULEA, gx_i,
+                        gy_i,
                         0.85f);
                     si (l > 5.0f && pars > 0.42f)
                     {
@@ -2050,9 +2109,9 @@ interior vacuum
 _ignota_tollere (
     Tabula* t)
 {
-    s32 n = CHARTA_TESSERA;
-    s32 x0 = t->charta->x0;
-    s32 y0 = t->charta->y0;
+    s32 n   = CHARTA_TESSERA;
+    s32 x0  = t->charta->x0;
+    s32 y0  = t->charta->y0;
     s32 x;
     s32 y;
     i32 k;
@@ -2067,8 +2126,8 @@ _ignota_tollere (
 
             per (k = ZEPHYRUM; k < CHARTA_ATRAMENTA; k++)
             {
-                i8* p = &t->charta->strata[k][q];
-                f32 w;
+                 i8* p = &t->charta->strata[k][q];
+                f32  w;
 
                 si (*p == ZEPHYRUM)
                 {
@@ -2079,7 +2138,8 @@ _ignota_tollere (
                     v = _notum(t, (f32)(x + x0),
                         (f32)(y + y0), II);
                 }
-                w = k == CHARTA_FUSCUM ? 0.42f * _notum(t, (f32)(x + x0),
+                w = k == CHARTA_FUSCUM ? 0.42f * _notum(t, (f32)(x
+                    + x0),
                     (f32)(y + y0), I) : 0.0f;
                 *p = (i8)((f32)*p * (v > w ? v : w));
             }
@@ -2097,8 +2157,8 @@ _ripas_ducere (
 {
              f32* ripa = (f32*)piscina_allocare(t->piscina,
                  (memoriae_index)(n * IV) * magnitudo(f32));
-    ChartaStilus  s    = charta_stilus(CHARTA_CAERULEUM, 2.2f);
-             s32  k;
+    ChartaStilus s    = charta_stilus(CHARTA_CAERULEUM, 2.2f);
+             s32 k;
 
     si (!ripa)
     {
@@ -2107,12 +2167,12 @@ _ripas_ducere (
     s.tremor = 1.2f;
     per (k = ZEPHYRUM; k < n; k++)
     {
-        s32 a   = k > ZEPHYRUM ? k - I : k;
-        s32 b   = k + I < n ? k + I : k;
-        f32 d_x = q[b * II] - q[a * II];
-        f32 d_y = q[b * II + I] - q[a * II + I];
-        f32 d   = (f32)sqrt((f64)(d_x * d_x + d_y * d_y)) + 0.001f;
-        f32 l   = latitudines[k] * 0.5f / d;
+        s32 a    = k > ZEPHYRUM ? k - I : k;
+        s32 b    = k + I < n ? k + I : k;
+        f32 d_x  = q[b * II] - q[a * II];
+        f32 d_y  = q[b * II + I] - q[a * II + I];
+        f32 d    = (f32)sqrt((f64)(d_x * d_x + d_y * d_y)) + 0.001f;
+        f32 l    = latitudines[k] * 0.5f / d;
 
         ripa[k * II]            = q[k * II] - d_y * l;
         ripa[k * II + I]        = q[k * II + I] + d_x * l;
@@ -2128,7 +2188,8 @@ _ripas_ducere (
         p[V]    = ripa[(n + k + I) * II + I];
         p[VI]   = ripa[(n + k) * II];
         p[VII]  = ripa[(n + k) * II + I];
-        charta_implere(t->charta, CHARTA_LAVATIO_CAERULEA, 0.85f, p, IV);
+        charta_implere(t->charta, CHARTA_LAVATIO_CAERULEA, 0.85f, p,
+            IV);
     }
     charta_ducere(t->charta, &s, ripa, n);
     charta_ducere(t->charta, &s, ripa + n * II, n);
@@ -2174,10 +2235,10 @@ _campos_tesserae (
     f32* udum[II];
     f32* alter = (f32*)piscina_allocare(t->piscina, SEMIS_CAMPI
         * SEMIS_CAMPI * magnitudo(f32));
-    s32  quot[II];
-    s32  g;
-    s32  j;
-    s32  k;
+    s32 quot[II];
+    s32 g;
+    s32 j;
+    s32 k;
 
     per (g = ZEPHYRUM; g < II; g++)
     {
@@ -2204,16 +2265,17 @@ _campos_tesserae (
 
             per (g = ZEPHYRUM; u == II && g < t->circorum; g++)
             {
-                f32 d_x = x - t->circi[g * III];
-                f32 d_z = z - t->circi[g * III + I];
-                f32 r   = t->circi[g * III + II];
+                f32 d_x  = x - t->circi[g * III];
+                f32 d_z  = z - t->circi[g * III + I];
+                f32 r    = t->circi[g * III + II];
 
                 u = d_x * d_x + d_z * d_z < r * r ? ZEPHYRUM : u;
             }
             per (g = ZEPHYRUM; g < II; g++)
             {
-                udum[g][j * SEMIS_CAMPI + k]   = u == g + I ? 1.0f : 0.0f;
-                quot[g]                       += u == g + I;
+                udum[g][j * SEMIS_CAMPI + k] = u == g
+                    + I ? 1.0f : 0.0f;
+                quot[g] += u == g + I;
             }
         }
     }
@@ -2237,7 +2299,8 @@ _campos_tesserae (
                 f32 u = (f32)(k & I) * 0.5f;
                 f32 v = (f32)(j & I) * 0.5f;
 
-                campi[g][j * LATUS_CAMPI + k] = (p[ZEPHYRUM] * (1.0f - u)
+                campi[g][j * LATUS_CAMPI + k] = (p[ZEPHYRUM] * (1.0f
+                    - u)
                     + p[I] * u) * (1.0f - v) + (p[SEMIS_CAMPI]
                     * (1.0f - u) + p[SEMIS_CAMPI + I] * u) * v;
             }
@@ -2288,7 +2351,8 @@ _flumina_ducere (
             f64 a = (f64)j * 0.19634954;
             f32 r = t->circi[k * III + II] * t->scala;
 
-            p[j * II]      = _px(t, t->circi[k * III]) + r * (f32)cos(a);
+            p[j * II]      = _px(t, t->circi[k * III])
+                + r * (f32)cos(a);
             p[j * II + I]  = _py(t, t->circi[k * III + I]) + r
                 * (f32)sin(a);
         }
@@ -2306,9 +2370,9 @@ _rupes_ducere (
 
     per (k = ZEPHYRUM; k < t->cataractarum; k++)
     {
-        f32 px = t->cataractae[k * II];
-        f32 py = t->cataractae[k * II + I];
-        f32 u  = t->magnum;
+        f32 px  = t->cataractae[k * II];
+        f32 py  = t->cataractae[k * II + I];
+        f32 u   = t->magnum;
 
         s               = charta_stilus(CHARTA_CAERULEUM, 2.4f);
         t->charta->vis  = _notum(t, px, py, II);
@@ -2321,7 +2385,7 @@ _rupes_ducere (
     per (k = ZEPHYRUM; k < t->rupium; k++)
     {
         constans Rupes* r = &t->rupes[k];
-         constans f32* f  = r->via + r->numerus * II;
+          constans f32* f = r->via + r->numerus * II;
 
         si (!_tangit(t->charta, &r->arca, 12.0f))
         {
@@ -2347,14 +2411,14 @@ _rupes_ducere (
 /* signum integrum aut nullum: ora notitiae id non secat */
 interior vacuum
 _signum_ducere (
-              Tabula* t,
+               Tabula* t,
     constans Ducendum* d)
 {
-           f32 v      = _notum(t, d->x, d->y, II);
-           b32 procul = FALSUM;
+           f32 v       = _notum(t, d->x, d->y, II);
+           b32 procul  = FALSUM;
     ChartaMons mons;
 
-    si (v < 0.45f && (d->mons > ZEPHYRUM
+    si (   v < 0.45f && (d->mons > ZEPHYRUM
         || d->signum == CHARTA_SIGNUM_IGNIFER))
     {
         /* cacumen, non pes, procul videtur */
@@ -2396,15 +2460,15 @@ constans ChartaSilva* constans* silvae,
 
         per (k = ZEPHYRUM; k < m; k++)
         {
-            f32  l = d[k].mons > ZEPHYRUM
+            f32 l = d[k].mons > ZEPHYRUM
                 ? t->montes[d[k].mons - I].semilatus
                 : d[k].altitudo * 2.6f;
             Arca a;
 
-            a.x0  = d[k].x - l;
-            a.x1  = d[k].x + l;
-            a.y0  = d[k].y - d[k].altitudo * 1.4f;
-            a.y1  = d[k].y + d[k].altitudo * 0.5f;
+            a.x0 = d[k].x - l;
+            a.x1 = d[k].x + l;
+            a.y0 = d[k].y - d[k].altitudo * 1.4f;
+            a.y1 = d[k].y + d[k].altitudo * 0.5f;
             si (_tangit(t->charta, &a, 12.0f))
             {
                 exitus[n++] = d[k];
@@ -2437,13 +2501,14 @@ _opera_ducere (
                       f32  py;
 
             si (   o->signum != signum
-                || (t->inventa && !t->inventa[k]))
+                || (t->notitia && t->notitia[_quadratum_operis(t, o)]
+                       != CHARTA_INVENTUM))
             {
                 perge;
             }
             _opus_locare(t, o, &px, &py);
-            a.x0  = a.x1 = px;
-            a.y0  = a.y1 = py;
+            a.x0 = a.x1 = px;
+            a.y0 = a.y1 = py;
             si (_tangit(t->charta, &a, h * 2.0f))
             {
                 charta_signum(t->charta, signum, px, py + h * 0.3f, h,
@@ -2457,13 +2522,16 @@ interior vacuum
 _marginem_ducere (
     Tabula* t)
 {
-    f32 n = (f32)t->pixela;
-    s32 g;
+                    f32 n    = (f32)t->pixela;
+                    f32 ora  = (f32)CHARTA_ORA * t->gradus;
+                    s32 g;
+    PampinusChartaMores m = pampinus_chartae_mores();
 
     per (g = ZEPHYRUM; g < III; g++)
     {
-        f32 a = n * (g == ZEPHYRUM ? 0.022f : g == I ? 0.0275f : 0.0315f);
-        f32 b = n - a;
+        f32 a = ora + (n - ora * 2.0f) * (g == ZEPHYRUM ? 0.022f : g
+            == I ? 0.0275f : 0.0315f);
+                 f32 b = n - a;
         ChartaStilus s = charta_stilus(CHARTA_FUSCUM, g == I ? 5.0f
             : 2.0f);
 
@@ -2474,6 +2542,11 @@ _marginem_ducere (
         charta_lineam(t->charta, &s, b, a - 3.0f, b, b + 3.0f);
         charta_lineam(t->charta, &s, b + 3.0f, b, a - 3.0f, b);
         charta_lineam(t->charta, &s, a, b + 3.0f, a, a - 3.0f);
+    }
+    si (t->pampinus)
+    {
+        m.scala = t->gradus;
+        pampinus_oram_ducere(t->charta, t->pampinus, &t->limbus, &m);
     }
 }
 
@@ -2490,6 +2563,8 @@ constans ChartaSilva* constans* silvae,
       Tabula* t;
     Ducendum* ducenda;
          f32* campi[II];
+         f32  ora;
+         f32  intra;
          s32  summa;
          s32  n;
          s32  k;
@@ -2514,14 +2589,14 @@ constans ChartaSilva* constans* silvae,
     *t          = *consilium;
     t->piscina  = piscina;
     t->notitia  = notitia ? notitia->quadrata : NIHIL;
-    t->inventa  = notitia ? notitia->inventa : NIHIL;
     t->charta   = charta_creare(piscina, CHARTA_TESSERA, CHARTA_TESSERA,
         t->semen_chartae);
     si (!t->charta)
     {
         redde nulla;
     }
-    charta_fenestram_ponere(t->charta, px, py, (i32)t->pixela, (i32)t->pixela);
+    charta_fenestram_ponere(t->charta, px, py, (i32)t->pixela,
+        (i32)t->pixela);
     si (   !notitia || px % CHARTA_TESSERA || py % CHARTA_TESSERA
         || charta_tessera_nota(consilium, notitia, px / CHARTA_TESSERA,
                py / CHARTA_TESSERA))
@@ -2539,14 +2614,23 @@ constans ChartaSilva* constans* silvae,
             _ducenda_conferre);
         per (k = ZEPHYRUM; k < n; k++)
         {
+            /* duo loci reticuli eandem arborem eligere possunt: semel
+             * ducitur, et semper altior, ne tesserae discrepent */
+            si (   k > ZEPHYRUM && ducenda[k].x == ducenda[k - I].x
+                && ducenda[k].y == ducenda[k - I].y)
+            {
+                perge;
+            }
             _signum_ducere(t, &ducenda[k]);
         }
         t->charta->vis = 1.0f;
         _opera_ducere(t);
     }
     _marginem_ducere(t);
-    charta_rosam(t->charta, (f32)t->pixela * 0.115f,
-        (f32)t->pixela * 0.150f, (f32)t->pixela * 0.052f);
+    ora    = (f32)CHARTA_ORA * t->gradus;
+    intra  = (f32)t->pixela - ora * 2.0f;
+    charta_rosam(t->charta, ora + intra * 0.115f, ora + intra * 0.150f,
+        intra * 0.052f);
     redde charta_imaginem_facere(t->charta, piscina);
 }
 

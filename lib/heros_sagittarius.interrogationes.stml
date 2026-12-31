@@ -1,0 +1,11 @@
+<interrogationes unitas="heros_sagittarius">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do a player figure's hands follow the bow?
+    <responsum symbolum="heros_sagittarium_locare">Fill a HerosArcus each frame
+      with the handle, the string and the aim (harena_iactus_arcum_invenire
+      does it), then call heros_sagittarium_locare after the cycle is posed.
+      Only figures with the bones of heros.h are bent.</responsum>
+  </interrogatio>
+
+</interrogationes>

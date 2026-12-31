@@ -1,0 +1,11 @@
+<interrogationes unitas="motus_charta">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I look at an animation slowly and from all sides?
+    <responsum symbolum="motus_chartam_incipere motus_chartae_addere motus_chartam_finire">bin/motus_inspector
+      fox -charta fox.html writes one page that needs nothing else. It
+      shows the figure from five sides with joints, foot contacts, centre
+      of weight and the findings of the judge on a timeline.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -1,0 +1,20 @@
+<interrogationes unitas="aves">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I put small birds around the player that feed, sing and fly off when approached?
+    <responsum symbolum="aves_incipere aves_gradi aves_vocem_haurire" via="probationes/probatio_aves.c">aves_incipere
+      takes a seed. aves_gradi moves all birds each step from an AvesLocus:
+      where the player is and how fast, the hour, the season, how wet the
+      soil is, two callbacks (height, and how good a spot is from 0 to 1)
+      and an array of perches. Read a.aves[k] where vivit is set, and
+      drain aves_vocem_haurire for calls with their positions.</responsum>
+  </interrogatio>
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get gulls at the sea and a woodpecker on a trunk?
+    <responsum symbolum="aves_gradi aves_ramos_colligere" via="lib/ambulator_aves.c">Gulls
+      appear only where the callback terra.litus of the AvesLocus says
+      shore (above 0.5); without it there are none. Woodpeckers need
+      trunci and truncorum, which aves_ramos_colligere fills in
+      r.trunci and r.truncorum together with the perches.</responsum>
+  </interrogatio>
+</interrogationes>

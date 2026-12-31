@@ -2140,6 +2140,24 @@ fenestra_praesentare_pixela (
 }
 
 
+vacuum
+fenestra_nuntium_monstrare (
+    constans character* titulus,
+    constans character* textus)
+{
+    @autoreleasepool {
+        NSAlert* nuntius = [[NSAlert alloc] init];
+
+        [nuntius setMessageText:[NSString stringWithUTF8String:
+            titulus ? titulus : ""]];
+        [nuntius setInformativeText:[NSString stringWithUTF8String:
+            textus ? textus : ""]];
+        (vacuum)[nuntius runModal];
+        [nuntius release];
+    }
+}
+
+
 /* ==================================================
  * Functiones Temporis pro Tempus Bibliotheca
  * ================================================== */

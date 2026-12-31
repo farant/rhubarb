@@ -49,10 +49,10 @@ _versum (
        s32  xb,
        s32  y_b)
 {
-    s32 ca = xa / PARS;
-    s32 cb = xb / PARS;
-    s32 dy = y_b - y_a;
-    s32 y  = y_a;
+    s32 ca  = xa / PARS;
+    s32 cb  = xb / PARS;
+    s32 dy  = y_b - y_a;
+    s32 y   = y_a;
     s32 passus;
     s32 cellula;
 
@@ -108,11 +108,11 @@ _lineam (
        s32  xb,
        s32  y_b)
 {
-    s32 va = y_a / PARS;
-    s32 vb = y_b / PARS;
-    s32 dy = y_b - y_a;
-    s32 x  = xa;
-    s32 y  = y_a;
+    s32 va  = y_a / PARS;
+    s32 vb  = y_b / PARS;
+    s32 dy  = y_b - y_a;
+    s32 x   = xa;
+    s32 y   = y_a;
     s32 passus;
     s32 versus;
 
@@ -174,8 +174,8 @@ nomen structura {
 /* y deorsum vertitur */
 interior LineamentaPunctum
 _ad_partes (
-             Stilus* s,
-    LineamentaPunctum p)
+               Stilus* s,
+    LineamentaPunctum  p)
 {
     LineamentaPunctum r;
                   s64 x = _proximum((s64)p.x * s->scala, s->divisor);
@@ -202,11 +202,11 @@ _tangere (
 {
     si (!s->aliquid)
     {
-        s->minimum_x = x;
-        s->maximum_x = x;
-        s->minimum_y = y;
-        s->maximum_y = y;
-        s->aliquid   = VERUM;
+        s->minimum_x  = x;
+        s->maximum_x  = x;
+        s->minimum_y  = y;
+        s->maximum_y  = y;
+        s->aliquid    = VERUM;
     }
     s->minimum_x = x < s->minimum_x ? x : s->minimum_x;
     s->maximum_x = x > s->maximum_x ? x : s->maximum_x;
@@ -285,20 +285,20 @@ _cubicam (
     LineamentaPunctum  b,
     LineamentaPunctum  f)
 {
-    s64 ox = s->x;
-    s64 oy = s->y;
-    s32 p  = _maior(s->x - II * a.x + b.x, s->y - II * a.y + b.y);
-    s32 q  = _maior(a.x - II * b.x + f.x, a.y - II * b.y + f.y);
-    s64 n  = _gradus((s64)(p > q ? p : q) * VI);
+    s64 ox  = s->x;
+    s64 oy  = s->y;
+    s32 p   = _maior(s->x - II * a.x + b.x, s->y - II * a.y + b.y);
+    s32 q   = _maior(a.x - II * b.x + f.x, a.y - II * b.y + f.y);
+    s64 n   = _gradus((s64)(p > q ? p : q) * VI);
     s64 k;
 
     per (k = I; k < n; k++)
     {
-        s64 u   = n - k;
-        s64 w_a = u * u * u;
-        s64 w_b = III * u * u * k;
-        s64 w_c = III * u * k * k;
-        s64 w_d = k * k * k;
+        s64 u    = n - k;
+        s64 w_a  = u * u * u;
+        s64 w_b  = III * u * u * k;
+        s64 w_c  = III * u * k * k;
+        s64 w_d  = k * k * k;
 
         _ducere(s,
             (s32)_proximum(ox * w_a + a.x * w_b + b.x * w_c + f.x * w_d,
@@ -325,7 +325,8 @@ _semitam (
     {
         LineamentaPunctum c[III];
                       i32 numerus = l->iussa[k] == LINEAMENTA_CUBICA
-            ? III : l->iussa[k] == LINEAMENTA_QUADRATICA ? II : I;
+                          ? III : l->iussa[k]
+                              == LINEAMENTA_QUADRATICA ? II : I;
                       i32 j;
 
         per (j = ZEPHYRUM; j < numerus; j++)
@@ -379,7 +380,7 @@ _colligere (
             s32 k = versus * t->latitudo + x;
             s64 v = (s64)summa * II * PARS + t->area[k];
 
-            summa += t->tectum[k];
+            summa  += t->tectum[k];
             v      = v < ZEPHYRUM ? -v : v;
             v      = v > AREA_PLENA ? AREA_PLENA : v;
             tectura[k] = (i8)((v * CCLV + AREA_PLENA / II)
@@ -428,8 +429,8 @@ atramentum_pingere (
     {
         redde VERUM;
     }
-    t.latitudo  = dextra - sinistra;
-    t.altitudo  = imum - summa;
+    t.latitudo = dextra - sinistra;
+    t.altitudo = imum - summa;
     si (   (i32)t.latitudo > ATRAMENTUM_LATUS_MAXIMUM
         || (i32)t.altitudo > ATRAMENTUM_LATUS_MAXIMUM)
     {
@@ -444,7 +445,7 @@ atramentum_pingere (
         cellulae * magnitudo(s32));
     memset(t.area, ZEPHYRUM, cellulae * magnitudo(s32));
     memset(t.tectum, ZEPHYRUM, cellulae * magnitudo(s32));
-    s.tabula    = &t;
+    s.tabula   = &t;
     s.motus_x  -= sinistra * PARS;
     s.motus_y  -= summa * PARS;
     _semitam(&s, l);
@@ -464,9 +465,9 @@ _pixelum_miscere (
     i32  color,
     i32  a)
 {
-    i32 sub   = (i32)p[III];
-    i32 manet = sub * (CCLV - a);      /* subiecti pondus, CCLV^II */
-    i32 summa = a * CCLV + manet;
+    i32 sub    = (i32)p[III];
+    i32 manet  = sub * (CCLV - a);      /* subiecti pondus, CCLV^II */
+    i32 summa  = a * CCLV + manet;
     i32 j;
 
     per (j = ZEPHYRUM; j < III; j++)

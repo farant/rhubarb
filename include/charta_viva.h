@@ -3,17 +3,21 @@
  *
  * Omnia tarda in operariis fiunt (opifices.h): fundus et consilium
  * semel, silva semel per tesseram, tessera quotiens notitia prope eam
- * mutatur. OPUS UNUM simul currit; dominus ordinis in quoque quadro
+ * mutatur. OPUS UNUM simul currit dum homo ambulat, plura dum chartam
+ * spectat (charta_vivam_aperire); dominus ordinis in quoque quadro
  * interrogat, metit, proximum mittit: nihil exspectat, nihil pingit.
  *
  * Tessera proxima viatori prima pingitur. Tessera quae iam picta est
  * manet donec nova parata sit.
  *
+ * STRATA: 0 charta tota gradu dato, semper; 1 PROPIOR, gradu
+ * CHARTA_VIVAE_PROPIOR, cuius tesserae in fenestra petita solae
+ * pinguntur et diu non visae dimittuntur.
+ *
  * USUS:
  *   v = charta_vivam_creare(piscina, opifices, &fons, I);
  *   quoque quadro: charta_vivam_curare(v, x, z);
- *   imago = charta_vivae_tessera(v, tx, ty);     NIHIL: nondum aut
- *                                                nihil ibi notum
+ *   imago = charta_vivae_tessera(v, 0, tx, ty, &aetas);   NIHIL: nondum
  *   charta_vivam_destruere(v);                   ANTE opifices
  */
 #ifndef CHARTA_VIVA_H
@@ -27,13 +31,15 @@
 #include "opifices.h"
 #include "piscina.h"
 
+#define CHARTA_VIVAE_PROPIOR  III
+
 nomen structura ChartaViva ChartaViva;
 
 nomen structura {
     b32 parata;           /* consilium adest */
     i32 silvarum;         /* messae */
     i32 tesserarum;       /* pictae, iteratis numeratis */
-    i32 debitae;          /* tesserae adhuc pingendae */
+    i32 debitae;          /* tesserae strati 0 adhuc pingendae */
     i32 defecerunt;       /* opera sine exitu */
 } ChartaVivaNumeri;
 
@@ -60,19 +66,43 @@ charta_vivam_curare (
            f32  x,
            f32  z);
 
+/* charta spectatur (@aperta) et tesserae propiores x0 <= x < x1, y0 <= y
+ * < y1 petuntur; fines vacui: stratum 0 solum */
+vacuum
+charta_vivam_aperire (
+    ChartaViva* v,
+           b32  aperta,
+           s32  x0,
+           s32  y0,
+           s32  x1,
+           s32  y1);
+
 /* tesserae per latus, etiam antequam parata est */
 s32
 charta_vivae_latus (
-    constans ChartaViva* v);
+    constans ChartaViva* v,
+                    s32  stratum);
 
-/* valet usque ad charta_vivam_curare proximum */
+/* valet usque ad charta_vivam_curare proximum. @aetas (NIHIL licet):
+ * crescit quotiens tessera denuo picta est */
 constans Imago*
 charta_vivae_tessera (
     constans ChartaViva* v,
+                    s32  stratum,
                     s32  tx,
-                    s32  ty);
+                    s32  ty,
+                    i32* aetas);
 
-/* nihil currit et nihil debetur */
+/* locus mundi in charta: partes lateris 0 .. 1. FALSUM: nondum parata */
+b32
+charta_vivae_locus (
+    constans ChartaViva* v,
+                    f32  x,
+                    f32  z,
+                    f32* u,
+                    f32* w);
+
+/* nihil currit et nihil debetur (si aperta: nec in fenestra) */
 b32
 charta_viva_quieta (
     constans ChartaViva* v);

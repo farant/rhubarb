@@ -61,8 +61,8 @@ usum_imprimere (vacuum)
 
 interior vacuum
 _volvere (
-             Visus* v,
-               s32  quantum,
+              Visus* v,
+                s32  quantum,
     TabulaPixelorum* t)
 {
     s32 maximum = (s32)v->pagina.altitudo - (s32)t->altitudo;
@@ -106,9 +106,9 @@ _pingere (
 
 interior vacuum
 _eventum_tractare (
-              Visus* v,
-    TabulaPixelorum* t,
-            Piscina* piscina,
+               Visus* v,
+     TabulaPixelorum* t,
+             Piscina* piscina,
     constans Eventus* e)
 {
     si (e->genus == EVENTUS_CLAUDERE)
@@ -160,7 +160,7 @@ _monstrare (
     configuratio.latitudo  = v->pagina.latitudo;
     configuratio.altitudo  = FENESTRA_ALTITUDO;
     configuratio.vexilla   = FENESTRA_ORDINARIA | FENESTRA_CENTRATA;
-    fenestra = fenestra_creare(piscina, &configuratio);
+    fenestra               = fenestra_creare(piscina, &configuratio);
     si (!fenestra)
     {
         redde FALSUM;
@@ -243,7 +243,7 @@ principale (
                Optiones  optiones;
                 Piscina* piscina;
                   Visus  visus;
-    constans character* causa = NIHIL;
+     constans character* causa = NIHIL;
                     b32  bene;
 
     si (provenientia_respondere((s32)argc, argv,

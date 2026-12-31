@@ -16,8 +16,8 @@
 interior Charta*
 _ducere (
                           Piscina* piscina,
-               constans Pampinus*  p,
-       constans PampinusOraMores*  ora,
+                constans Pampinus* p,
+        constans PampinusOraMores* ora,
                               s32  x0,
                               s32  y0,
                               i32  latus)
@@ -41,8 +41,9 @@ _sectio_fenestrae (
     CredoContextus* ctx)
 {
              Piscina* piscina = piscina_generare_dynamicum(
-                 "pampinus_charta", (memoriae_index)XVI * MXXIV * MXXIV);
-    PampinusOraMores  ora = pampinus_orae_mores(I, PAMPINUS_ORA_LATUS,
+                 "pampinus_charta",
+                 (memoriae_index)XVI * MXXIV * MXXIV);
+    PampinusOraMores ora = pampinus_orae_mores(I, PAMPINUS_ORA_LATUS,
         PAMPINUS_ORA_EXTRA, PAMPINUS_ORA_INTRA);
             Pampinus* p = pampinus_oram_facere(piscina, &ora, NIHIL);
               Charta* tota;
@@ -83,7 +84,8 @@ _sectio_fenestrae (
         {
             per (x = ZEPHYRUM; x < LATUS; x++)
             {
-                plena += (i32)(tota->strata[k][y * LATUS + x] > ZEPHYRUM);
+                plena += (i32)(tota->strata[k][y * LATUS + x]
+                    > ZEPHYRUM);
             }
         }
     }
@@ -99,24 +101,27 @@ _sectio_quadrum (
 {
     Piscina* piscina = piscina_generare_dynamicum("pampinus_quadrum",
         (memoriae_index)IV * MXXIV * MXXIV);
-        f64  summa = 0.0;
-        i64  semen;
-        i32  k;
-        i32  j;
+        f64 summa = 0.0;
+        i64 semen;
+        i32 k;
+        i32 j;
 
     (vacuum)ctx;
     per (semen = I; semen <= XVI; semen++)
     {
-        PampinusOraMores  ora = pampinus_orae_mores(semen,
+        PampinusOraMores ora = pampinus_orae_mores(semen,
             PAMPINUS_ORA_LATUS, PAMPINUS_ORA_EXTRA, PAMPINUS_ORA_INTRA);
-                Pampinus* p = pampinus_oram_facere(piscina, &ora, NIHIL);
+                Pampinus* p = pampinus_oram_facere(piscina, &ora,
+                    NIHIL);
 
         CREDO_NECESSE(p != NIHIL);
         per (k = ZEPHYRUM; k < p->numerus; k++)
         {
             constans PampinusLinea* l = &p->lineae[k];
-                               f64  r = l->genus != PAMPINUS_CAULIS ? 0.0
-                : (l->prima > l->ultima ? l->prima : l->ultima) * 0.5;
+                               f64  r = l->genus
+                                   != PAMPINUS_CAULIS ? 0.0
+                                   : (l->prima
+                                       > l->ultima ? l->prima : l->ultima) * 0.5;
 
             per (j = ZEPHYRUM; j < l->numerus; j++)
             {

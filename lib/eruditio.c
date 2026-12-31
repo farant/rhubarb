@@ -120,8 +120,8 @@ _conferre (
     constans character* b,
                    i32  b_mensura)
 {
-    i32     minor = a_mensura < b_mensura ? a_mensura : b_mensura;
-    integer d     = memcmp(a, b, minor);
+        i32 minor  = a_mensura < b_mensura ? a_mensura : b_mensura;
+    integer d      = memcmp(a, b, minor);
 
     redde d != ZEPHYRUM ? d : a_mensura < b_mensura ? -1
         : a_mensura > b_mensura ? 1 : ZEPHYRUM;
@@ -171,8 +171,8 @@ eruditio_verbum_discere (
       Lingua  lingua,
       chorda  id)
 {
-    character* verba    = e->linguae[lingua].verba;
-          i32  longitudo = (i32)strlen(verba);
+    character* verba      = e->linguae[lingua].verba;
+          i32  longitudo  = (i32)strlen(verba);
           i32  locus;
 
     si (   !_id_bonum(id) || _quaerere(verba, id, &locus)
@@ -255,9 +255,9 @@ eruditio_unire (
 
         per (k = ZEPHYRUM; k < alia->linguae[lingua].signorum; k++)
         {
-            i32 signum = (i32)alia->linguae[lingua].ordo[k];
-            i8* n      = &e->linguae[lingua].exercitia[signum];
-            i8  m      = alia->linguae[lingua].exercitia[signum];
+            i32  signum  = (i32)alia->linguae[lingua].ordo[k];
+             i8* n       = &e->linguae[lingua].exercitia[signum];
+             i8  m       = alia->linguae[lingua].exercitia[signum];
 
             (vacuum)eruditio_signum_discere(e, (Lingua)lingua, signum);
             *n = m > *n ? m : *n;
@@ -349,8 +349,8 @@ eruditio_signa_legere (
     dum (k < textus.mensura)
     {
         i32 signum;
-        i32 exercitia = ZEPHYRUM;
-        b32 bonum     = _numerum_legere(textus, &k, &signum);
+        i32 exercitia  = ZEPHYRUM;
+        b32 bonum      = _numerum_legere(textus, &k, &signum);
 
         si (bonum && k < textus.mensura && textus.datum[k] == (i8)':')
         {

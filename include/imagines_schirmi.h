@@ -77,7 +77,7 @@ imagines_schirmi_rectangulum (
                 f32  y,
                 f32  latitudo,
                 f32  altitudo,
-      constans f32* color,
+       constans f32* color,
                 b32  addita);
 
 /* @angulus: summus sinister imaginis in mundo; @dexter, @deorsum: ab

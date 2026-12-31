@@ -90,9 +90,9 @@ _initium_lineae (
     constans Dictum* d,
                 i32  linea)
 {
-    s32 y     = -I;
-    i32 n     = ZEPHYRUM;
-    i32 prior = ZEPHYRUM;
+    s32 y      = -I;
+    i32 n      = ZEPHYRUM;
+    i32 prior  = ZEPHYRUM;
     i32 k;
 
     per (k = ZEPHYRUM; k < d->glypharum; k++)
@@ -200,9 +200,9 @@ _probare_stabilitatem (
 {
     i32 l;
     i32 latitudo;
-    i32 motae    = ZEPHYRUM;
-    i32 tactae   = ZEPHYRUM;
-    i32 exeuntes = ZEPHYRUM;
+    i32 motae     = ZEPHYRUM;
+    i32 tactae    = ZEPHYRUM;
+    i32 exeuntes  = ZEPHYRUM;
 
     per (l = ZEPHYRUM; l < tabula.linearum; l++)
     {
@@ -213,9 +213,9 @@ _probare_stabilitatem (
                  Dictum aperta;
                     i32 j = ZEPHYRUM;
                     i32 k;
-                    s32 y     = -I;
-                    s32 finis = -I;
-                    i32 verbi = ZEPHYRUM;
+                    s32 y      = -I;
+                    s32 finis  = -I;
+                    i32 verbi  = ZEPHYRUM;
 
             _omnia_invenire(FALSUM);
             motae += dictum_componere(&clausa,
@@ -235,15 +235,15 @@ _probare_stabilitatem (
                 si (g->genus == DICTUM_GLOSSA)
                 {
                     /* verbum novum eadem linea: spatium inter */
-                    si (g->y == y && g->finis != verbi && g->x
+                    si (   g->y == y && g->finis != verbi && g->x
                         < finis + P * II)
                     {
                         tactae++;
                     }
-                    y      = g->y;
-                    verbi  = g->finis;
-                    finis  = g->x;
-                    exeuntes += g->x < ZEPHYRUM ? I : ZEPHYRUM;
+                    y         = g->y;
+                    verbi     = g->finis;
+                    finis     = g->x;
+                    exeuntes  += g->x < ZEPHYRUM ? I : ZEPHYRUM;
                     perge;
                 }
                 motae += j >= clausa.glypharum
@@ -321,9 +321,9 @@ _probare_sonos (
             i32 l;
             i32 latitudo;
             i32 k;
-            i32 motae    = ZEPHYRUM;
-            i32 tactae   = ZEPHYRUM;
-            i32 sonantes = ZEPHYRUM;
+            i32 motae     = ZEPHYRUM;
+            i32 tactae    = ZEPHYRUM;
+            i32 sonantes  = ZEPHYRUM;
          Dictum d;
     DictumForma forma;
 
@@ -414,8 +414,8 @@ _probare_quodlibet (
      Piscina* p     = piscina_generare_dynamicum("quodlibet", M * M);
          i32  sors  = 0x2545F491u;
          i32  n;
-         i32  boni  = ZEPHYRUM;
-         i32  mali  = ZEPHYRUM;
+         i32  boni = ZEPHYRUM;
+         i32  mali = ZEPHYRUM;
    KanaScita  scita;
 
     memset(&scita, 0xFF, magnitudo(scita));
@@ -435,7 +435,7 @@ _probare_quodlibet (
             sors       ^= sors << XIII;
             sors       ^= sors >> XVII;
             sors       ^= sors << V;
-            textus[k]   = SIGNA[sors % (magnitudo(SIGNA) - I)];
+            textus[k]  = SIGNA[sors % (magnitudo(SIGNA) - I)];
         }
         f.sinistrorsum    = (n & I) != ZEPHYRUM;
         f.kana            = &scita;

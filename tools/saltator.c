@@ -153,8 +153,10 @@ LudusServatusNotitia  loculi[SALTATOR_LOCULI];
            character  nuntius[C];
                  i32  nuntius_quadra;
                  b32  exeundum;
-                 b32  fractum;
-                 i32  quadra;
+                 i32  progressus;    /* ProscaeniumServata: scriptio
+                                      * ultima */
+                 b32 fractum;
+                 i32 quadra;
 } Cursus;
 
 
@@ -619,10 +621,12 @@ _progressum_servare (
         redde;
     }
     strcpy(causa.textus, "?");
+    cursus->progressus = PROSCAENIUM_SERVATA_BENE;
     si (!saltator_servata_scribere(&cursus->servata, &cursus->ludus,
         saltator_editio_textus(&cursus->editio), cursus->editus,
         (s64)hora_hybrida_physica(), &causa))
     {
+        cursus->progressus = PROSCAENIUM_SERVATA_FRACTA;
         fprintf(stderr, "saltator: not saved: %s\n", causa.textus);
         _nuntiare(cursus, "Could not save. Is the disk full?");
     }
@@ -1379,7 +1383,8 @@ _ansa_fixa (
         (vacuum)passus_fixus_promovere(&cursus->passus);
         _pingere(cursus, 1.0f);
         cursus->quadra++;
-        si (o->quadra > ZEPHYRUM && cursus->quadra >= o->quadra)
+        si (   (o->quadra > ZEPHYRUM && cursus->quadra >= o->quadra)
+            || proscaenium_machina_amissa(&cursus->fenestra.pro))
         {
             frange;
         }
@@ -1429,7 +1434,8 @@ _ansa_vera (
             : gradus_aequi_pars(&aequi));
         rogationes_curare(&cursus->rogationes);
         cursus->quadra++;
-        si (o->quadra > ZEPHYRUM && cursus->quadra >= o->quadra)
+        si (   (o->quadra > ZEPHYRUM && cursus->quadra >= o->quadra)
+            || proscaenium_machina_amissa(&cursus->fenestra.pro))
         {
             frange;
         }
@@ -1572,6 +1578,11 @@ _ludere (
         quadrorum_census_medium_praesentationis(&cursus->census),
         (longus)cursus->census.ms_maximum);
     (vacuum)proscaenium_claudere(&cursus->fenestra.pro);
+    si (proscaenium_amissionem_nuntiare(&cursus->fenestra.pro,
+        "Saltator", cursus->progressus))
+    {
+        redde I;
+    }
     redde cursus->fractum ? I : ZEPHYRUM;
 }
 

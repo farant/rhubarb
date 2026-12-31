@@ -3,6 +3,7 @@
 #include "ambulator_visor_pictura.h"
 #include "harena_elementa_pictura.h"
 #include "harena_iactus_pictura.h"
+#include "heros_sagittarius.h"
 #include <math.h>
 #include <string.h>
 
@@ -33,6 +34,7 @@ structura AmbulatorVisorPictura {
       HarenaIactusPictura* iactus;
     HarenaElementaPictura* elementa;
              HarenaIactus  visus;     /* exemplar, corporibus coactis */
+         HerosSagittarius  sagittarius;
 };
 
 AmbulatorVisorPictura*
@@ -46,6 +48,7 @@ ambulator_visor_pictura_creare (
     {
         redde NIHIL;
     }
+    memset(p, ZEPHYRUM, magnitudo(*p));
     p->iactus    = harena_iactus_pictura_creare(piscina);
     p->elementa  = harena_elementa_pictura_creare(piscina);
     redde p->iactus && p->elementa ? p : NIHIL;
@@ -167,6 +170,31 @@ ambulator_visor_corpus (
     f32 summum = CORPORIS_PARS * distantia;
 
     redde corpus > summum ? corpus + (summum - corpus) * via : corpus;
+}
+
+vacuum
+ambulator_visor_personam (
+      AmbulatorVisorPictura* p,
+    constans AmbulatorVisor* v,
+             constans Pugna* pugna,
+                        f32  pars,
+               StatuaLocata* locata)
+{
+           f32 mundi = ((f32)pugna->passus - 1.0f + pars) * PUGNA_DT;
+    HerosArcus arcus;
+
+    harena_iactus_picturam_figurae(p->iactus, ZEPHYRUM, locata->statua,
+        (f32)sqrt((f64)(locata->locatio.e[IV] * locata->locatio.e[IV]
+        + locata->locatio.e[V] * locata->locatio.e[V]
+        + locata->locatio.e[VI] * locata->locatio.e[VI])));
+    arcus = harena_iactus_arcum_invenire(p->iactus, &v->iactus,
+        ZEPHYRUM, mundi);
+    si (pugna->athletae[ZEPHYRUM].actus != PUGNA_LIBER)
+    {
+        arcus.intentus  = FALSUM;
+        arcus.tendit    = FALSUM;
+    }
+    heros_sagittarium_locare(&p->sagittarius, &arcus, mundi, locata);
 }
 
 vacuum

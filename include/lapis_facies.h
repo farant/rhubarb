@@ -62,7 +62,7 @@ lapis_faciei_ornamentum_ponere (
 /* littera nova sub musco pleno. @littera NIHIL: saxum sine littera */
 vacuum
 lapis_faciei_litteram (
-              LapisFacies* f,
+               LapisFacies* f,
     constans DuctusLittera* littera);
 
 /* Muscum tergere a (ax, ay) ad (bx, by), radius in unitatibus.
@@ -140,7 +140,7 @@ lapis_faciei_muscum_tollere (
  * eorum quoque adest */
 vacuum
 lapis_faciei_perficere (
-              LapisFacies* f,
+               LapisFacies* f,
     constans DuctusLittera* littera);
 
 /* facies tota minuta, quadrata @latus (LAPIS_LATUS per potentiam II

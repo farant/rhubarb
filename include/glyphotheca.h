@@ -41,8 +41,8 @@ nomen structura {
                  i32  octeti;
                  i32  octeti_maximi;
     /* ratio usus, ad probationes et instrumenta */
-                 i32  pictae;
-                 i32  vacationes;
+                 i32 pictae;
+                 i32 vacationes;
 } Glyphotheca;
 
 /* loci: potentia II (e.g. MMXLVIII); octeti: tecturae omnes simul.

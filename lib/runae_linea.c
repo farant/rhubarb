@@ -23,8 +23,8 @@ nomen structura {
 
 interior i32
 _classis (
-                   s32  runa,
-    RunaeLineaPolitica  politica)
+                   s32 runa,
+    RunaeLineaPolitica politica)
 {
     i32 c;
 
@@ -111,10 +111,10 @@ _aksara (
 /* classis unitatis sequentis (signa componentia transiliuntur) */
 interior i32
 _sequens (
-             constans i8* q,
-             constans i8* finis,
-       RunaeLineaPolitica politica,
-                      b32 post_basim)
+              constans i8* q,
+              constans i8* finis,
+       RunaeLineaPolitica  politica,
+                      b32  post_basim)
 {
     dum (q < finis)
     {
@@ -152,7 +152,7 @@ _ante_spatia (
 {
     i32 p = s->prior;
 
-    si (p == LINEA_BK || p == LINEA_LF || p == LINEA_NL
+    si (   p == LINEA_BK || p == LINEA_LF || p == LINEA_NL
         || (p == LINEA_CR && c != LINEA_LF))
     {
         redde RUNAE_LINEA_DEBET;                         /* LB4, LB5 */
@@ -203,7 +203,7 @@ _in_numero (
     {
         redde VERUM;
     }
-    si ((p == LINEA_POST || p == LINEA_PR) && (c == LINEA_NU
+    si (   (p == LINEA_POST || p == LINEA_PR) && (c == LINEA_NU
         || ((_aperit(c) || c == LINEA_HY) && sequens == LINEA_NU)))
     {
         redde VERUM;
@@ -295,8 +295,8 @@ _promovere (
     {
         s->numerus = NUMERUS_CLAUSUS;
     }
-    alioquin si (s->numerus != NUMERUS_CURRIT || (c != LINEA_SY
-        && c != LINEA_IS))
+    alioquin si (   s->numerus != NUMERUS_CURRIT || (c != LINEA_SY
+                 && c != LINEA_IS))
     {
         s->numerus = NUMERUS_NULLUS;
     }
@@ -312,13 +312,13 @@ _promovere (
 
 vacuum
 runae_linea_rupturae (
-          constans i8* textus,
-                  i32  mensura,
-    RunaeLineaPolitica politica,
-                   i8* rupturae)
+           constans i8* textus,
+                   i32  mensura,
+    RunaeLineaPolitica  politica,
+                    i8* rupturae)
 {
-    constans i8* q     = textus;
-    constans i8* finis = textus + mensura;
+    constans i8* q      = textus;
+    constans i8* finis  = textus + mensura;
          Status  s;
 
     memset(rupturae, RUNAE_LINEA_NON, (memoriae_index)mensura);
@@ -330,14 +330,14 @@ runae_linea_rupturae (
     {
         memoriae_index locus = (memoriae_index)(q - textus);
                    i32 c     = _classis(utf8_decodere(&q, finis),
-            politica);
+                       politica);
                    b32 iunctor = c == LINEA_ZWJ;
                    i32 sequens;
                    s32 r;
 
         si (_combinat(c))
         {
-            si (s.prior != LINEA_NULLA && s.prior != LINEA_SP
+            si (   s.prior != LINEA_NULLA && s.prior != LINEA_SP
                 && s.prior != LINEA_ZW && !_durum(s.prior))
             {
                 s.iunctor = iunctor;                     /* LB9 */

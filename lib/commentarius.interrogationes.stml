@@ -1,0 +1,46 @@
+<interrogationes unitas="commentarius">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I find out why a game stutters?
+    <responsum symbolum="commentarius_creare commentarius_quadrum commentarius_claudere" via="tools/ambulator.c">Play
+      it. The walker always records and writes a file under
+      ~/.rhubarb/commentarii (hidden runs: the occulti folder there).
+      bin/commentarius prints the causes of the slow frames of the
+      newest file, bin/commentarius tempora shows what every thread did
+      in the worst frame, and bin/commentarius pagina -o x.html makes
+      a timeline page. Another game creates the recorder with
+      commentarius_creare and calls commentarius_quadrum once per
+      frame.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I mark a part of my code so that it shows up?
+    <responsum symbolum="commentarius_incipere commentarius_finire commentarius_exspectare commentarius_numerus opificis_linea">Put
+      commentarius_incipere(line, "name") before it and
+      commentarius_finire(line) after it, on every way out. Marks
+      nest. The name must be a constant string. The main thread's line
+      is commentarius_linea_domini(c); inside a background job it is
+      opificis_linea(contextus). A NULL line does nothing, so code need
+      not ask whether a recorder exists. Use commentarius_exspectare
+      where the thread only waits.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why is a slow frame sometimes blamed on "non notatum"?
+    <responsum symbolum="commentarius_quadrum">The time was spent on
+      the main thread outside every mark. It is never given to a
+      neighbour. Add marks around the code that runs there and record
+      again.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I save the last seconds when something is about to be lost?
+    <responsum symbolum="commentarius_effundere commentarius_servare">commentarius_effundere(c,
+      cause) writes everything in memory at once, without touching the
+      graphics card and without waiting: for a lost graphics card or
+      before a deliberate exit. commentarius_servare(c, cause) keeps
+      the seconds around now and spreads the writing over later
+      frames: for a key the player presses.</responsum>
+  </interrogatio>
+
+</interrogationes>

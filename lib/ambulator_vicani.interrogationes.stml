@@ -1,0 +1,16 @@
+<interrogationes unitas="ambulator_vicani">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I see villagers in the hill town?
+    <responsum symbolum="ambulator_vicanos_parare">Start the walker with
+      -oppidum 1 -vicani 20. It prints where the square and the gate are, for
+      -initium-x and -initium-z.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I use the town's lanes for other walkers?
+    <responsum symbolum="ambulator_vicorum_rete">Yes. It turns the town's
+      OppidumRete into a VitaRete in world units.</responsum>
+  </interrogatio>
+
+</interrogationes>

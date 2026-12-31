@@ -100,27 +100,27 @@ nomen structura {
                     i32  numerus;
  constans TerrenumRegio* regio;
     /* persona */
-                    f32  persona_x;
-                    f32  persona_z;
-                    i32  ad_lapidem;   /* index, aut MAXIMAE: nullus */
-                    f32  mundi;
+                    f32 persona_x;
+                    f32 persona_z;
+                    i32 ad_lapidem;   /* index, aut MAXIMAE: nullus */
+                    f32 mundi;
     /* ludus */
-   AmbulatorStelaeModus  modus;
-         AmbulatorStela  ludenda;
-                    b32  exercet;      /* iam perfecta erat */
-                    b32  ducit;        /* tractus evolaverunt */
-                    b32  perfecta;     /* hoc ludo */
-          StelaeFructus  fructus;
-              character  summa[XLVIII];      /* "New character..." */
-                    f32  prope;        /* 0 mundus .. 1 facies */
-                    f32  prope_celeritas;
-                    f32  retro;
-                    f32  retro_celeritas;
-                    b32  automaton;
-                    f32  automati_mora;
-             LapisManus  manus;
-               Ligamina  ligamina;
-                    b32  baculo;
+   AmbulatorStelaeModus modus;
+         AmbulatorStela ludenda;
+                    b32 exercet;      /* iam perfecta erat */
+                    b32 ducit;        /* tractus evolaverunt */
+                    b32 perfecta;     /* hoc ludo */
+          StelaeFructus fructus;
+              character summa[XLVIII];      /* "New character..." */
+                    f32 prope;        /* 0 mundus .. 1 facies */
+                    f32 prope_celeritas;
+                    f32 retro;
+                    f32 retro_celeritas;
+                    b32 automaton;
+                    f32 automati_mora;
+             LapisManus manus;
+               Ligamina ligamina;
+                    b32 baculo;
     /* pictura ultima, ad quam mus refertur */
            StatuaOculus  oculus;
                     b32  oculus_notus;

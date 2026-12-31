@@ -68,4 +68,14 @@
       colours in CastellaTerraPraecepta.colores.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I draw a house nobody enters with fewer triangles?
+    <responsum symbolum="MuriStatuaClausura MuriStatuaMateriae" via="include/muri_statua.h">set
+      MuriStatuaMateriae.clausura: strata II, iuncta, tecta if you
+      put a roof on it, and tabula to a dark material. About a
+      quarter of the triangles remain, and doors and windows are
+      dark recesses. When a stone falls, build the model again: a
+      damaged wall is always drawn in full.</responsum>
+  </interrogatio>
+
 </interrogationes>

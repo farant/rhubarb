@@ -1,0 +1,32 @@
+<interrogationes unitas="incola_vita">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I put people into my own village?
+    <responsum symbolum="VitaRete incola_vitae_rete_nectere incola_vitam_creare incola_vitam_agere">Fill
+      a VitaRete with points, edges between them and standing places, all in
+      world units, call incola_vitae_rete_nectere, then incola_vitam_creare
+      with a seed. Call incola_vitam_agere every frame.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do two people come to talk to each other?
+    <responsum symbolum="VitaStatio">Give two standing places each other's index
+      in par. Whoever arrives second starts the talk. People who meet on a
+      wide way also stop sometimes.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I test village life without a window?
+    <responsum symbolum="incola_vitae_exemplar">Yes. incola_vita draws nothing,
+      and incola_vitae_exemplar gives a small made-up village.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do villagers get to work at a well or a bakery?
+    <responsum symbolum="VitaStatio VITA_OPUS_HAURIT">Give a standing place an
+      opus. The baker goes between VITA_OPUS_COQUIT and VITA_OPUS_VENDIT;
+      villagers with empty hands fetch water at VITA_OPUS_HAURIT and bread at
+      VITA_OPUS_EMIT, and carry it to a door.</responsum>
+  </interrogatio>
+
+</interrogationes>

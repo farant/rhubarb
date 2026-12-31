@@ -36,13 +36,13 @@ _oram_facere (
 
     per (k = ZEPHYRUM; k < ORA; k++)
     {
-        f64 a  = PI_BINUM * ((f64)k + 0.5) / (f64)ORA;
-        f64 c  = cos(a);
-        f64 s  = sin(a);
-        f64 n  = sqrt(sqrt(c * c * c * c + s * s * s * s));
-        f32 x  = (f32)(c / n);
-        f32 y  = (f32)(s / n);
-        f32 r  = 0.97f + 0.09f * _fors(status);
+        f64 a = PI_BINUM * ((f64)k + 0.5) / (f64)ORA;
+        f64 c = cos(a);
+        f64 s = sin(a);
+        f64 n = sqrt(sqrt(c * c * c * c + s * s * s * s));
+        f32 x = (f32)(c / n);
+        f32 y = (f32)(s / n);
+        f32 r = 0.97f + 0.09f * _fors(status);
 
         x *= 0.79f * r * (1.0f - 0.10f * y);
         y  = y > 0.0f ? y * 0.90f * (0.96f + 0.12f * _fors(status))
@@ -81,11 +81,11 @@ _strepitus (
     i32 latus,
     i32 semen)
 {
-    i32 gradus = GRANI_LATUS / latus;
-    i32 cx     = x / gradus;
-    i32 cy     = y / gradus;
-    s32 u      = (s32)((x % gradus) * CCLVI / gradus);
-    s32 v      = (s32)((y % gradus) * CCLVI / gradus);
+    i32 gradus  = GRANI_LATUS / latus;
+    i32 cx      = x / gradus;
+    i32 cy      = y / gradus;
+    s32 u       = (s32)((x % gradus) * CCLVI / gradus);
+    s32 v       = (s32)((y % gradus) * CCLVI / gradus);
     s32 a      = _cella(cx, cy, latus, semen) * (256 - u)
         + _cella(cx + I, cy, latus, semen) * u;
     s32 b      = _cella(cx, cy + I, latus, semen) * (256 - u)
@@ -104,17 +104,17 @@ _granum_facere (
     i32 x;
     i32 y;
 
-    imago->latitudo  = GRANI_LATUS;
-    imago->altitudo  = GRANI_LATUS;
+    imago->latitudo = GRANI_LATUS;
+    imago->altitudo = GRANI_LATUS;
     imago->pixela    = (i8*)piscina_allocare(piscina, GRANI_LATUS
         * GRANI_LATUS * IV);
     per (y = ZEPHYRUM; imago->pixela && y < GRANI_LATUS; y++)
     {
         per (x = ZEPHYRUM; x < GRANI_LATUS; x++)
         {
-            i8* p = imago->pixela + (y * GRANI_LATUS + x) * IV;
-            s32 l = _strepitus(x, y, VIII, III);
-            s32 v = 188 + (l * 24 >> VIII)
+             i8* p = imago->pixela + (y * GRANI_LATUS + x) * IV;
+            s32  l = _strepitus(x, y, VIII, III);
+            s32  v = 188 + (l * 24 >> VIII)
                 + (_strepitus(x, y, 64u, V) * 26 >> VIII)
                 + (_cella(x, y, GRANI_LATUS, IX) * 16 >> VIII);
 
@@ -146,17 +146,17 @@ lapis_saxum_struere (
     StereometriaVector  puncta[ORDINES][ORA];
     StereometriaVector  intus  = stereometria_vector(0.0f,
         LAPIS_FACIEI_Y, 0.0f);
-    StereometriaVector  frons  = stereometria_vector(0.0f,
+    StereometriaVector frons  = stereometria_vector(0.0f,
         LAPIS_FACIEI_Y, PROFUNDA[ZEPHYRUM]);
-    StereometriaVector  tergum = stereometria_vector(0.0f,
+    StereometriaVector tergum = stereometria_vector(0.0f,
         LAPIS_FACIEI_Y, PROFUNDA[ORDINES - I] - 0.03f);
-                   s32  materiae[MATERIAE];
-                   s32  musci[II];
-                   i32  status = semen * 7919u + XVII;
-                Imago  granum;
-                   s32  nuda;
-                   i32  k;
-                   i32  j;
+                   s32 materiae[MATERIAE];
+                   s32 musci[II];
+                   i32 status = semen * 7919u + XVII;
+                 Imago granum;
+                   s32 nuda;
+                   i32 k;
+                   i32 j;
 
     si (!_granum_facere(piscina, &granum))
     {
@@ -212,7 +212,7 @@ lapis_saxum_struere (
                 puncta[j + I][n], puncta[j + I][k], intus, NIHIL);
         }
         /* muscus summum tegit, latera raro; facies libera manet */
-        si (ora[k].y > LAPIS_FACIEI_Y + 0.72f
+        si (   ora[k].y > LAPIS_FACIEI_Y + 0.72f
             || (ora[k].y < 0.62f && _fors(&status) < 0.8f))
         {
             per (j = ZEPHYRUM; j < II; j++)
@@ -261,13 +261,13 @@ _quadratum_struere (
     StereometriaVector  a[IV];
     StereometriaVector  intus = stereometria_vector(0.0f,
         LAPIS_FACIEI_Y, 0.0f);
-                   s32  m;
-                   i32  k;
+                   s32 m;
+                   i32 k;
 
     statua_structor_texturas_alienas(s, VERUM);
-    m             = statua_structor_materia_texturae(s, imago);
-    a[ZEPHYRUM]   = stereometria_vector(x, y, LAPIS_FACIEI_Z);
-    a[I]          = stereometria_vector(x + latus, y, LAPIS_FACIEI_Z);
+    m            = statua_structor_materia_texturae(s, imago);
+    a[ZEPHYRUM]  = stereometria_vector(x, y, LAPIS_FACIEI_Z);
+    a[I]         = stereometria_vector(x + latus, y, LAPIS_FACIEI_Z);
     a[II]         = stereometria_vector(x + latus, y - latus,
         LAPIS_FACIEI_Z);
     a[III]        = stereometria_vector(x, y - latus, LAPIS_FACIEI_Z);
@@ -442,7 +442,7 @@ lapis_statuae_unitates (
     StereometriaMatrix m;
     StereometriaVector d;
                    f32 t = (f32)tan((f64)oculus->campus * 0.5
-        * GRADUS_IN_RAD);
+                       * GRADUS_IN_RAD);
                    f32 ex;
                    f32 ey;
                    f32 via;

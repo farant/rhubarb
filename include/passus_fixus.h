@@ -41,7 +41,7 @@
  * tempus ludi a mundo separaret */
 #define PASSUS_FIXUS_MAXIMUS           C
 #define PASSUS_FIXUS_QUADRUM_MAXIMUM   1000000
-#define PASSUS_FIXUS_CAPTURAE_MAXIMAE  LXIV
+#define PASSUS_FIXUS_CAPTURAE_MAXIMAE  M
 
 /* campi legendi solum; structura nullata: passus fixus non agit */
 nomen structura {

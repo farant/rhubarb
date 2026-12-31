@@ -14,19 +14,19 @@ _semitam_facere (
        constans Bulla* b,
                   s32  m)
 {
-    s32 a  = m * U;
-    s32 e  = ((s32)b->latitudo - m) * U;
-    s32 s  = -m * U;
-    s32 i  = -((s32)b->altitudo - m) * U;
-    s32 r  = ((s32)b->radius > m ? (s32)b->radius - m : ZEPHYRUM) * U;
+    s32 a = m * U;
+    s32 e = ((s32)b->latitudo - m) * U;
+    s32 s = -m * U;
+    s32 i = -((s32)b->altitudo - m) * U;
+    s32 r = ((s32)b->radius > m ? (s32)b->radius - m : ZEPHYRUM) * U;
     s32 cx = (b->cauda_x - b->x) * U;
     s32 cy = -(b->cauda_y - b->y) * U;
     s32 cl = (s32)b->radius * U * III / IV;     /* dimidium radicis */
     s32 px = cx;                                /* radix caudae */
     s32 minimum = a + r + cl;
     s32 maximum = e - r - cl;
-    b32 infra   = b->cauda_y > b->y + (s32)b->altitudo;
-    b32 supra   = b->cauda_y < b->y;
+    b32 infra = b->cauda_y > b->y + (s32)b->altitudo;
+    b32 supra = b->cauda_y < b->y;
 
     px = px > maximum ? maximum : px;
     px = px < minimum ? minimum : px;
@@ -102,17 +102,17 @@ bulla_pingere (
 
             per (x = ZEPHYRUM; x < media.latitudo; x++)
             {
-                s32 tx = media.x - tota.x + (s32)x;
-                i8* p;
-                i8  m  = media.tectura[y * media.latitudo + x];
+                s32  tx = media.x - tota.x + (s32)x;
+                 i8* p;
+                 i8  m  = media.tectura[y * media.latitudo + x];
 
                 si (   ty < ZEPHYRUM || ty >= (s32)tota.altitudo
                     || tx < ZEPHYRUM || tx >= (s32)tota.latitudo)
                 {
                     perge;
                 }
-                p  = tota.tectura + (i32)ty * tota.latitudo + (i32)tx;
-                *p = (i8)(*p > m ? *p - m : ZEPHYRUM);
+                p   = tota.tectura + (i32)ty * tota.latitudo + (i32)tx;
+                *p  = (i8)(*p > m ? *p - m : ZEPHYRUM);
             }
         }
         atramentum_miscere(&tota, pixela, latitudo, altitudo, b->x,
