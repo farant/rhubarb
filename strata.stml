@@ -152,7 +152,7 @@
     <familia titulus="aura" moduli="aura aura_constitutio aura_lux"/>
     <familia titulus="cadentia" moduli="cadentia cadentia_constitutio cadentia_viva"/>
     <familia titulus="diurnum" moduli="diurnum"/>
-    <familia titulus="lapides_scripti" utitur="mercator_pictura sonus_loci personae_ludi genitor pampinus"
+    <familia titulus="lapides_scripti" utitur="mercator_pictura sonus_loci personae_ludi genitor pampinus areolae"
              descriptio="lapis sub musco, littera in eo, quam lusor sequendo discit"
              moduli="ductus ductus_tabula scalprum lapis_facies lapis_statua lapis_ludus
                      tituli_schirmi lapis_natura lapis_pampinus lapis_scaena hortus hortus_pictura stelae_notae"/>
