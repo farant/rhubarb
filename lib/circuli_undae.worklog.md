@@ -41,3 +41,12 @@ Six hidden 60 s rides with counters for why a heading was refused showed:
   0.6 s ahead is enough, the ghost simply starts with a full charge.
 - Preferring downhill always led into the sea. Below 35 units the preference
   turns around.
+
+## 2026-12-31: marsh, bridges, the old banner
+
+- A shallow marsh is walkable ground in the walk table, so rings stood over its
+  water. `ambulator_circuli` now asks the generator for the water level as well
+  and refuses ground below it; a bridge deck lies higher and stays allowed.
+- Six rides started right in front of six bridges on the new island (trial join
+  with the roads): the line led along the bank, never over the deck.
+- "New high score!" is cleared by the first ring of the next run.
