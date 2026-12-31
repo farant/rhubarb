@@ -1258,12 +1258,34 @@ _sectio_vicus (
             {
                 l.oculi_gyrus    = 45.0f * (f32)g;
                 l.oculi_locatus  = FALSUM;
-                per (n = ZEPHYRUM; n < CLX; n++)
+                /* ubi QUIESCIT: arcus circum personam ad III s durat */
+                per (n = ZEPHYRUM; n < CCC; n++)
                 {
                     mundus_lusor_oculum_curare(&l, 1.0f / 60.0f);
                 }
                 (vacuum)mundus_lusor_oculum_ponere(&l, &o);
+                n = stans.praerupti;
                 _vicum_metiri(&l, &o, &stans);
+                si (stans.praerupti != n)
+                {
+                    imprimere("vicus PRAECEPS semen %u ad %.2f %.2f "
+                        "%.2f gyrus %.0f (petitus %.0f): oculus %.1f "
+                        "%.1f %.1f, electio %d elatio %.0f distantia "
+                        "%.1f, arcus %d s %d p %.2f, impedita %.2f\n",
+                        semen, (duplex)l.corpus.x, (duplex)l.corpus.y,
+                        (duplex)l.corpus.z, (duplex)l.oculi_gyrus,
+                        45.0 * (f64)g, (duplex)(o.locus.x
+                            - l.corpus.x), (duplex)(o.locus.y
+                            - l.corpus.y), (duplex)(o.locus.z
+                            - l.corpus.z),
+                        l.oculi_electio.valet ? I : ZEPHYRUM,
+                        (duplex)l.oculi_electio.elatio,
+                        (duplex)l.oculi_electio.distantia,
+                        l.oculi_arcus.valet ? I : ZEPHYRUM,
+                        l.oculi_arcus.segmentum,
+                        (duplex)l.oculi_arcus.pars,
+                        (duplex)l.oculi_impedita);
+                }
             }
             /* circumductus: 120 gradus per secundam */
             per (n = ZEPHYRUM; n < CLXXX; n++)
@@ -1443,24 +1465,25 @@ _pars_tecta (
     f32 anguli[OPPIDUM_CEDENTES][VIII];
     f32 plana[OPPIDUM_CEDENTES][III];
     b32 adsunt[OPPIDUM_CEDENTES];
-    f32 g     = o->gyrus * STEREOMETRIA_PI / 180.0f;
-    f32 i     = o->inclinatio * STEREOMETRIA_PI / 180.0f;
-    f32 s_g   = (f32)sin((f64)g);
-    f32 c_g   = (f32)cos((f64)g);
-    f32 s_i   = (f32)sin((f64)i);
-    f32 c_i   = (f32)cos((f64)i);
-    f32 semi  = (f32)tan((f64)(o->campus * STEREOMETRIA_PI / 360.0f));
-    f32 d_x   = l->corpus.x - o->locus.x;
-    f32 d_y   = l->corpus.y - o->locus.y;
-    f32 d_z   = l->corpus.z - o->locus.z;
-    f32 finis  = (f32)sqrt((f64)(d_x * d_x + d_y * d_y + d_z * d_z))
-        * 0.75f;
+    f32 g      = o->gyrus * STEREOMETRIA_PI / 180.0f;
+    f32 i      = o->inclinatio * STEREOMETRIA_PI / 180.0f;
+    f32 s_g    = (f32)sin((f64)g);
+    f32 c_g    = (f32)cos((f64)g);
+    f32 s_i    = (f32)sin((f64)i);
+    f32 c_i    = (f32)cos((f64)i);
+    f32 semi   = (f32)tan((f64)(o->campus * STEREOMETRIA_PI / 360.0f));
+    f32 d_x    = l->corpus.x - o->locus.x;
+    f32 d_y    = l->corpus.y - o->locus.y;
+    f32 d_z    = l->corpus.z - o->locus.z;
     f32 summa  = 0.0f;
+    f32 finis;
     s32 a;
     s32 b;
     s32 n;
     i32 k;
 
+    finis = (f32)sqrt((f64)(d_x * d_x + d_y * d_y + d_z * d_z))
+        * 0.75f;
     per (k = ZEPHYRUM; k < OPPIDUM_CEDENTES; k++)
     {
         adsunt[k] = oppidum_cedentem_describere(c, locus, k, anguli[k],

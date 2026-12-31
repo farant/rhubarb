@@ -292,6 +292,10 @@ oculi_distantiam_curare (
 #define OCULI_REMOTUS      13.0f
 #define OCULI_PROPIOR      3.2f    /* transiens a scopo distat */
 #define OCULI_NIMIS_PROPE  2.6f    /* nec arcus patet: sectio */
+/* desuper spectans (sinus LII graduum) haeret: post hoc sectio */
+#define OCULI_ARCUUM_FINIS  2.0f     /* s: arcus frustra renascuntur */
+#define OCULI_PRAECEPS      0.79f
+#define OCULI_PRAECEPS_MORA 1.2f
 #define VESTIGII_GRADUS    0.7f
 #define VESTIGII_PROXIMUM  2.5f    /* propius personam non itur */
 
@@ -426,11 +430,17 @@ arcum_curare (
             l->forma.altitudo, *secundae, &l->oculi_arcus,
             &l->oculi_locus))
         {
+            /* mora lente remittitur: arcus qui statim deficiunt et
+             * renascuntur oculum haerentem non celant */
+            l->oculi_impedita -= *secundae * 0.5f;
+            l->oculi_impedita = l->oculi_impedita < 0.0f ? 0.0f
+                : l->oculi_impedita;
             redde VERUM;
         }
         /* persona mota est, arcus murum tangit: statim alius */
         l->oculi_arcus.valet  = FALSUM;
-        l->oculi_impedita     = OCULI_IMPEDITIO;
+        l->oculi_impedita     = l->oculi_impedita > OCULI_IMPEDITIO
+            ? l->oculi_impedita : OCULI_IMPEDITIO;
         l->oculi_quaerendum   = 0.0f;
     }
     mundus_oculi_vici_movere(l->mundus.solum, &l->oculi_locus,
@@ -457,10 +467,11 @@ arcum_curare (
         redde FALSUM;
     }
     l->oculi_quaerendum = OCULI_IMPEDITIO;
-    si (mundus_oculi_arcum_struere(&l->mundus, ZEPHYRUM,
-        l->forma.altitudo, l->oculi_locus, petitus, &l->oculi_arcus))
+    si (   l->oculi_impedita < OCULI_ARCUUM_FINIS
+        && mundus_oculi_arcum_struere(&l->mundus, ZEPHYRUM,
+               l->forma.altitudo, l->oculi_locus, petitus,
+               &l->oculi_arcus))
     {
-        l->oculi_impedita = 0.0f;
         l->oculi_arcuum++;
         redde mundus_oculi_arcum_sequi(&l->mundus, ZEPHYRUM,
             l->forma.altitudo, *secundae, &l->oculi_arcus,
@@ -475,7 +486,10 @@ arcum_curare (
             && (distantia > OCULI_REMOTUS
                 || mundus_oculi_vici_tegitur(l->mundus.solum,
                        l->oculi_locus, &l->corpus, l->forma.altitudo)
-                    > 0.0f)))
+                    > 0.0f))
+        || (l->oculi_impedita > OCULI_PRAECEPS_MORA
+            && l->oculi_locus.y - l->corpus.y > OCULI_PRAECEPS
+                * distantia))
     {
         l->oculi_secandus = VERUM;
     }
