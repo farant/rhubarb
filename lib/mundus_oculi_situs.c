@@ -185,6 +185,7 @@ mundus_oculi_distantia_libera (
                    f32 superficies  = 0.0f;
                    b32 finis        = FALSUM;
                    b32 obstat       = FALSUM;
+                   b32 scandit;
                    i32 k;
 
     si (   !mundus || !mundus->corpora || !situs
@@ -194,6 +195,7 @@ mundus_oculi_distantia_libera (
     }
     _lineam_parare(mundus->solum, &mundus->corpora[sequens], altitudo,
         situs, &scopus, &axis);
+    scandit = mundus->corpora[sequens].scandit;
     /* linea a scopo retro: punctum liberum ultimum ante impedimentum
      * primum */
     per (d = MUNDUS_OCULI_GRADUS; !finis; d += MUNDUS_OCULI_GRADUS)
@@ -206,6 +208,13 @@ mundus_oculi_distantia_libera (
         si (_impeditum(mundus->solum, stereometria_subtrahere(scopus,
                 stereometria_scalare(axis, d)), &superficies))
         {
+            /* scandens muro haeret: scopus ipse sub eo quod prominet
+             * esse potest; linea ab aere proximo incipit */
+            si (   scandit && !finis && !(libera > 0.0f)
+                && d < MUNDUS_OCULI_SCANDENTIS)
+            {
+                perge;
+            }
             impedita  = d;
             obstat    = VERUM;
             frange;

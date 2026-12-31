@@ -17,3 +17,22 @@
   may leave), edges and holds are found in a worker.
 - The scansor's hand end is the middle of the palm, the figure's hand
   node is the wrist: 0.04 to 0.06 apart, not an error.
+
+## 2026-12-31, second note: real houses and cliffs
+
+- A region stays trusted for grabbing up to REGIO_FIDES (5) from its
+  centre and is renewed from REGIO_PROCUL (3): a jump alone moves the
+  body more than 2, and with one limit the player never grabbed at the
+  top of a jump while the worker was still building.
+- Inside corner between two houses: a hold at the end of a band pulled
+  the chest through the second house's wall, since only a thin ray was
+  tested. Now the body has sides (`_latera_vacare`), never crosses a
+  wall (`_corpus_excludere`) and does not hang inside solid
+  (`_corpus_patet`). Section "vicinus" of probatio_scansio: nearest
+  0.26 from the wall; -0.18 with the exclusion taken out.
+- The camera's aim point sat under an overhang, so the free distance was
+  0 and the camera went into the figure. While `corpus.scandit` the line
+  now starts at the first free air within MUNDUS_OCULI_SCANDENTIS.
+- Limits: smooth walls whose joints are only in the texture have no
+  holds (castles 1 and 2). On a rounded cliff top the climber creeps
+  sideways for long before it finds ground flat enough to get up.

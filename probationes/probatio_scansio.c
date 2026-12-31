@@ -13,6 +13,7 @@
 #include "statua_structor.h"
 
 #include <math.h>
+#include <stdio.h>
 #include <string.h>
 
 #define GRADUS  0.01f
@@ -698,6 +699,58 @@ _sectio_solum (
 }
 
 /* quae ludus vocat: prehensio ex aere, facies nova, facies ex capsa */
+/* angulus interior: trabes parietis in domum vicinam intrant; manus
+ * eas ultra angulum tenere possent, corpus intrare non debet */
+interior vacuum
+_sectio_vicinus (
+    CredoContextus* c)
+{
+     hic_manens constans f32  ALTAE[] = { 2.0f, 3.5f, 5.0f, 6.5f };
+              StatuaStructor* structor = statua_structor_creare(
+                  c->piscina);
+                         s32 m = statua_structor_materia(structor,
+                             200.0f, 200.0f, 200.0f, FALSUM);
+                ScansioFacies* f;
+                      Scansor  s;
+                 ScansorIussa  iussa;
+                          f32  intimum  = 9.0f;
+                          f32  altum    = 0.0f;
+                          i32  k;
+
+    statua_structor_capsa(structor, m, VECTOR(0.0f, -1.0f, 0.0f),
+        VECTOR(40.0f, 1.0f, 40.0f));
+    statua_structor_capsa(structor, m, VECTOR(0.0f, 0.0f, -2.0f),
+        VECTOR(12.0f, 14.0f, 4.0f));
+    statua_structor_capsa(structor, m, VECTOR(2.5f, 0.0f, 2.0f),
+        VECTOR(3.0f, 14.0f, 6.0f));
+    per (k = ZEPHYRUM; k < IV; k++)
+    {
+        statua_structor_capsa(structor, m, VECTOR(0.0f, ALTAE[k] - 0.2f,
+            0.0f), VECTOR(8.0f, 0.2f, 0.4f));
+    }
+    f = scansio_facies_struere(statua_structor_finire(structor), NIHIL,
+        c->piscina);
+    CREDO_NECESSE(f != NIHIL);
+    CREDO_GRADUS("dextrorsum sursum in angulum tendens foris manet");
+    scansor_initiare(&s, f);
+    CREDO_NECESSE(scansor_prehendere(&s, VECTOR(0.0f, 1.55f, 0.75f),
+        VECTOR(0.0f, 0.0f, 0.0f), VECTOR(0.0f, 0.0f, -1.0f)));
+    memset(&iussa, ZEPHYRUM, magnitudo(iussa));
+    per (k = ZEPHYRUM; k < 2400u; k++)
+    {
+        iussa.dextrorsum  = 0.8f;
+        iussa.sursum      = k % 400u < 200u ? 0.0f : 0.7f;
+        scansor_gradi(&s, &iussa, GRADUS);
+        intimum  = 1.0f - s.pectus.x < intimum ? 1.0f - s.pectus.x
+            : intimum;
+        altum    = s.pectus.y > altum ? s.pectus.y : altum;
+    }
+    imprimere("  vicinus: intimum %.3f, altum %.2f\n", (f64)intimum,
+        (f64)altum);
+    CREDO_VERUM(intimum > 0.05f);
+    CREDO_VERUM(altum > 4.0f);
+}
+
 interior vacuum
 _sectio_ludus (
     CredoContextus* c)
@@ -814,6 +867,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "subgrunda", _sectio_subgrunda, NIHIL, NIHIL, NIHIL, NIHIL },
     { "lapsus", _sectio_lapsus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "solum", _sectio_solum, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "vicinus", _sectio_vicinus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "ludus", _sectio_ludus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "figura", _sectio_figura, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
