@@ -263,6 +263,22 @@ nomen structura {
     StereometriaVector normalis;
 } Cella;
 
+/* longitudo una; nulla manet nulla */
+interior vacuum
+_directionem_ponere (
+    StereometriaVector* v)
+{
+    f32 l = (f32)sqrt((f64)(v->x * v->x + v->y * v->y + v->z * v->z));
+
+    si (l > 0.0f)
+    {
+        l     = 1.0f / l;
+        v->x  *= l;
+        v->y  *= l;
+        v->z  *= l;
+    }
+}
+
 interior Cella
 _cella (
     constans StereometriaVector* loci,
@@ -290,18 +306,29 @@ _cella (
     c.locus.x = a[0].x * u0 + a[I].x * u1 + b[0].x * u2 + b[I].x * u3;
     c.locus.y = a[0].y * u0 + a[I].y * u1 + b[0].y * u2 + b[I].y * u3;
     c.locus.z = a[0].z * u0 + a[I].z * u1 + b[0].z * u2 + b[I].z * u3;
-    c.normalis = stereometria_normalizare(stereometria_vector(
-        na[0].x * u0 + na[I].x * u1 + nb[0].x * u2 + nb[I].x * u3,
-        na[0].y * u0 + na[I].y * u1 + nb[0].y * u2 + nb[I].y * u3,
-        na[0].z * u0 + na[I].z * u1 + nb[0].z * u2 + nb[I].z * u3));
-    c.tangens = stereometria_vector(
-        (a[I].x - a[0].x) * w + (b[I].x - b[0].x) * l->v,
-        (a[I].y - a[0].y) * w + (b[I].y - b[0].y) * l->v,
-        (a[I].z - a[0].z) * w + (b[I].z - b[0].z) * l->v);
-    d = stereometria_productum(c.tangens, c.normalis);
-    c.tangens = stereometria_normalizare(stereometria_subtrahere(
-        c.tangens, stereometria_scalare(c.normalis, d)));
-    c.transversa = stereometria_crux(c.normalis, c.tangens);
+    /* scalares: vertices milia quoque quadro (pannus.worklog) */
+    c.normalis.x  = na[0].x * u0 + na[I].x * u1 + nb[0].x * u2
+        + nb[I].x * u3;
+    c.normalis.y  = na[0].y * u0 + na[I].y * u1 + nb[0].y * u2
+        + nb[I].y * u3;
+    c.normalis.z  = na[0].z * u0 + na[I].z * u1 + nb[0].z * u2
+        + nb[I].z * u3;
+    _directionem_ponere(&c.normalis);
+    c.tangens.x  = (a[I].x - a[0].x) * w + (b[I].x - b[0].x) * l->v;
+    c.tangens.y  = (a[I].y - a[0].y) * w + (b[I].y - b[0].y) * l->v;
+    c.tangens.z  = (a[I].z - a[0].z) * w + (b[I].z - b[0].z) * l->v;
+    d = c.tangens.x * c.normalis.x + c.tangens.y * c.normalis.y
+        + c.tangens.z * c.normalis.z;
+    c.tangens.x  -= c.normalis.x * d;
+    c.tangens.y  -= c.normalis.y * d;
+    c.tangens.z  -= c.normalis.z * d;
+    _directionem_ponere(&c.tangens);
+    c.transversa.x = c.normalis.y * c.tangens.z - c.normalis.z
+        * c.tangens.y;
+    c.transversa.y = c.normalis.z * c.tangens.x - c.normalis.x
+        * c.tangens.z;
+    c.transversa.z = c.normalis.x * c.tangens.y - c.normalis.y
+        * c.tangens.x;
     redde c;
 }
 
