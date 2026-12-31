@@ -157,14 +157,15 @@ _sectio_mensurae (
                     vitia++;
                     perge;
                 }
-                si (conclave_iudicare(&q) > ZEPHYRUM && numerus % XVII == ZEPHYRUM)
+                si (   conclave_iudicare(&q) > ZEPHYRUM
+                    && numerus % XVII == ZEPHYRUM)
                 {
                     imprimere("  vitia %d: %d x %d ianua %d taberna %d\n",
                         (integer)conclave_iudicare(&q), (integer)lata,
                         (integer)longa, (integer)q.petitio.ianua.x,
                         (integer)q.petitio.taberna.x);
                 }
-            vitia   += conclave_iudicare(&q);
+            vitia       += conclave_iudicare(&q);
                 vitia   += memcmp(&q, &r, magnitudo(q)) ? I : ZEPHYRUM;
                 clausa  += _non_attacta(piscina, &q);
                 numerus++;
@@ -182,10 +183,10 @@ interior vacuum
 _sectio_domus (
     CredoContextus* c)
 {
-    Piscina* piscina = piscina_generare_dynamicum("conclave", I << XX);
-        s32  numerus = ZEPHYRUM;
-        s32  vitia   = ZEPHYRUM;
-        s32  clausa  = ZEPHYRUM;
+    Piscina* piscina  = piscina_generare_dynamicum("conclave", I << XX);
+        s32  numerus  = ZEPHYRUM;
+        s32  vitia    = ZEPHYRUM;
+        s32  clausa   = ZEPHYRUM;
         s32  lata;
         s32  longa;
         s32  ianua;
@@ -202,8 +203,8 @@ _sectio_domus (
                             s32 v;
 
                 conclave_petitio_ordinaria(&p);
-                p.semen        = (i32)numerus * 7919u;
-                p.habitator    = numerus % CONCLAVE_HABITATORUM;
+                p.semen      = (i32)numerus * 7919u;
+                p.habitator  = numerus % CONCLAVE_HABITATORUM;
                 p.munus        = numerus % V == I ? CONCLAVE_FERRARIA
                     : numerus % V == II ? CONCLAVE_CAUPONA
                     : CONCLAVE_DOMUS;

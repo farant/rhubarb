@@ -161,8 +161,8 @@ nomen structura {
     s32 y;
     s32 z;
     s32 radius;
-    s32 color[III];      /* partes millesimae; vis in eis est. FENESTRAE:
-                          * nihil (caelum foris eam dat) */
+    s32 color[III];      /* partes millesimae; vis in eis est.
+                          * FENESTRAE: nihil (caelum foris eam dat) */
     s32 micat;           /* quantum flamma vacillet, millesimae visu */
 } ConclaveLux;
 

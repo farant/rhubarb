@@ -41,7 +41,8 @@ ambulator_conclave_creare (
 
 /* @clavis: domus quaelibet (>= 0). Iam parata: nihil fit. Opus in quadra
  * dividitur: quoque quadro iterum vocanda donec
- * ambulator_conclave_paratum == @clavis. Conclave prius solvitur. @texturae: imagines vivant quamdiu ludus.
+ * ambulator_conclave_paratum == @clavis. Conclave prius solvitur.
+ * @texturae: imagines vivant quamdiu ludus.
  * Redde: FALSUM si conclave fieri non potest; ianua tunc clausa est */
 b32
 ambulator_conclave_parare (

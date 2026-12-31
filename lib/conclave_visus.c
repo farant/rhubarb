@@ -9,7 +9,7 @@
 #define INCLINATIO        36.0f
 #define CAMPUS            24.0f
 #define MARGO             1.06f
-#define SEQUELA           0.22f     /* quantum oculus personam sequatur */
+#define SEQUELA           0.22f     /* quantum oculus personam sequi */
 #define OCULI_ALTITUDO    1.75f
 #define CAMPUS_PRIMUS     62.0f
 

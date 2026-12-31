@@ -183,17 +183,17 @@ _pistrinum (
         contra, VIII, VIII, 100, FALSUM);
 }
 
-/* TABERNA inter ianuam et furnum, aut inter ianuam et dolium: quam proxime
- * loco quo foris videtur; angustior fit si opus est, aut deest */
+/* TABERNA inter ianuam et furnum, aut inter ianuam et dolium: quam
+ * proxime loco quo foris videtur; angustior fit si opus est, aut deest */
 interior vacuum
 _tabernam_aptare (
     Conclave* c)
 {
-     ConclavePetitio* p     = &c->petitio;
-    ConclaveApertura* t     = &p->taberna;
-                 s32  a     = p->ianua.x - p->ianua.semi - VIII;
-                 s32  b     = p->ianua.x + p->ianua.semi + VIII;
-                 b32  laeva = t->x < p->ianua.x;
+     ConclavePetitio* p      = &c->petitio;
+    ConclaveApertura* t      = &p->taberna;
+                 s32  a      = p->ianua.x - p->ianua.semi - VIII;
+                 s32  b      = p->ianua.x + p->ianua.semi + VIII;
+                 b32  laeva  = t->x < p->ianua.x;
                  s32  imum;
                  s32  summum;
 
@@ -207,8 +207,8 @@ _tabernam_aptare (
     si ((summum - imum) / II - TABERNAE_ORA < TABERNAE_SEMI_MINIMA)
     {
         /* ab altero latere ianuae */
-        laeva   = !laeva;
-        imum    = laeva ? c->latus < ZEPHYRUM ? 152 : 52 : b;
+        laeva  = !laeva;
+        imum   = laeva ? c->latus < ZEPHYRUM ? 152 : 52 : b;
         summum  = laeva ? a : p->latitudo - (c->latus < ZEPHYRUM ? 52
             : 152);
     }
@@ -319,20 +319,20 @@ _domum (
                          s32  latus  = c->latus;
                          s32  visus  = latus < ZEPHYRUM ? ZEPHYRUM
                              : p->latitudo;
-                         s32  sectus  = p->latitudo - visus;
-                         s32  intro   = -latus;
-                         s32  ad      = latus < ZEPHYRUM ? I : III;
-                         s32  contra  = IV - ad;
-                         s32  fundus  = -p->profunditas;
-                         s32  y       = c->suggestus_y;
-                         s32  medium  = c->suggestus_z / II;
-                         s32  semi    = _cogere((-medium - 84) / II, XL,
+                         s32 sectus  = p->latitudo - visus;
+                         s32 intro   = -latus;
+                         s32 ad      = latus < ZEPHYRUM ? I : III;
+                         s32 contra  = IV - ad;
+                         s32 fundus  = -p->profunditas;
+                         s32 y       = c->suggestus_y;
+                         s32 medium  = c->suggestus_z / II;
+                         s32 semi    = _cogere((-medium - 84) / II, XL,
                              64);
-                         s32  prior   = -VIII - semi;
-                         s32  altera  = c->suggestus_z + VIII + semi;
-                         s32  x;
-                         s32  z;
-                         s32  k;
+                         s32 prior   = -VIII - semi;
+                         s32 altera  = c->suggestus_z + VIII + semi;
+                         s32 x;
+                         s32 z;
+                         s32 k;
 
     si (p->focus)
     {
@@ -418,13 +418,13 @@ _ferrariam (
     constans ConclavePetitio* p      = &c->petitio;
                          s32  visus  = c->latus < ZEPHYRUM ? ZEPHYRUM
                              : p->latitudo;
-                         s32  sectus  = p->latitudo - visus;
-                         s32  intro   = -c->latus;
-                         s32  ad      = c->latus < ZEPHYRUM ? I : III;
-                         s32  medium  = c->suggestus_z / II;
-                         s32  semi    = _cogere((-medium - 84) / II, XL,
+                         s32 sectus  = p->latitudo - visus;
+                         s32 intro   = -c->latus;
+                         s32 ad      = c->latus < ZEPHYRUM ? I : III;
+                         s32 medium  = c->suggestus_z / II;
+                         s32 semi    = _cogere((-medium - 84) / II, XL,
                              64);
-                         s32  x       = visus + intro * (184 + _fors(c,
+                         s32 x       = visus + intro * (184 + _fors(c,
                              I, XII));
 
     _rem(c, CONCLAVE_FORNAX, visus + intro * 40, ZEPHYRUM, medium, ad,
@@ -459,16 +459,16 @@ _cauponam (
     constans ConclavePetitio* p      = &c->petitio;
                          s32  visus  = c->latus < ZEPHYRUM ? ZEPHYRUM
                              : p->latitudo;
-                         s32  sectus  = p->latitudo - visus;
-                         s32  intro   = -c->latus;
-                         s32  ad      = c->latus < ZEPHYRUM ? I : III;
-                         s32  medium  = c->suggestus_z / II;
-                         s32  semi    = _cogere((-medium - 84) / II, XL,
+                         s32 sectus  = p->latitudo - visus;
+                         s32 intro   = -c->latus;
+                         s32 ad      = c->latus < ZEPHYRUM ? I : III;
+                         s32 medium  = c->suggestus_z / II;
+                         s32 semi    = _cogere((-medium - 84) / II, XL,
                              64);
-                         s32  fundus  = -p->profunditas;
-                         s32  y       = c->suggestus_y;
-                         s32  x       = p->latitudo / II + intro * XXIV;
-                         s32  k;
+                         s32 fundus  = -p->profunditas;
+                         s32 y       = c->suggestus_y;
+                         s32 x       = p->latitudo / II + intro * XXIV;
+                         s32 k;
 
     _rem(c, CONCLAVE_FOCUS, visus + intro * 36, ZEPHYRUM, medium, ad,
         60, 36, 120, VERUM);
@@ -550,7 +550,7 @@ conclave_disponere (
                 s32  k;
 
     si (   !petitio || !exitus || petitio->munus < ZEPHYRUM
-        || petitio->munus >= CONCLAVE_MUNERUM
+        || petitio->munus     >= CONCLAVE_MUNERUM
         || petitio->habitator < ZEPHYRUM
         || petitio->habitator >= CONCLAVE_HABITATORUM
         || petitio->fenestrarum < ZEPHYRUM
@@ -591,8 +591,8 @@ conclave_disponere (
     exitus->suggestus_z  = -p->profunditas + SUGGESTUS_LATUS;
     exitus->graduum      = p->munus == CONCLAVE_PISTRINUM ? III : II
         + _fors(exitus, VII, II);
-    exitus->suggestus_y  = exitus->graduum * GRADUS_ALTITUDO;
-    exitus->scalae_semi  = SCALAE_SEMI;
+    exitus->suggestus_y = exitus->graduum * GRADUS_ALTITUDO;
+    exitus->scalae_semi = SCALAE_SEMI;
     exitus->scalae_x     = exitus->latus < ZEPHYRUM ? p->latitudo
         - SCALAE_SEMI - VIII : SCALAE_SEMI + VIII;
     exitus->scalae_z     = exitus->suggestus_z + (exitus->graduum - I)

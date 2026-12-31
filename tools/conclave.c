@@ -251,7 +251,8 @@ _pingere (
     }
     si (o->domus >= ZEPHYRUM)
     {
-        p.munus      = o->domus == VI ? CONCLAVE_FERRARIA : o->domus == VII
+        p.munus      = o->domus == VI ? CONCLAVE_FERRARIA : o->domus
+            == VII
             ? CONCLAVE_CAUPONA : CONCLAVE_DOMUS;
         p.habitator  = (s32)(o->domus % VI);
         p.focus      = o->semen & I;

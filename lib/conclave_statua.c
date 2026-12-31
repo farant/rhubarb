@@ -169,9 +169,10 @@ _corpus (
                          b32 laevus     = c->latus < ZEPHYRUM;
              ConclaveForamen foramina[CONCLAVE_APERTURAE_MAXIMAE + II];
              ConclaveForamen q;
-                         s32 n         = ZEPHYRUM;
-                         f32 w         = CRASSITUDO;
-                         f32 summum    = obliquus ? PARIES_SECTUS : alta;
+                         s32 n = ZEPHYRUM;
+                         f32 w = CRASSITUDO;
+                         f32 summum =
+                             obliquus ? PARIES_SECTUS : alta;
                          f32 visus_0   = laevus ? -w : lata;
                          f32 visus_1   = laevus ? 0.0f : lata + w;
                          f32 sectus_0  = laevus ? lata : -w;
@@ -268,19 +269,23 @@ _corpus (
             f32 a = k ? foramina[k - I].t1 : 0.0f;
             f32 b = k < n ? foramina[k].t0 : lata;
 
-            conclave_capsa(f, TINCTA_ATRUM, a, b, PARIES_SECTUS, PARIES_SECTUS
+            conclave_capsa(f, TINCTA_ATRUM, a, b, PARIES_SECTUS,
+                PARIES_SECTUS
                 + FACIES_SECTA, 0.0f, w);
             si (k < n && foramina[k].y0 >= PARIES_SECTUS)
             {
                 conclave_capsa(f, TINCTA_ATRUM, foramina[k].t0,
-                    foramina[k].t1, PARIES_SECTUS, PARIES_SECTUS + FACIES_SECTA,
+                    foramina[k].t1, PARIES_SECTUS, PARIES_SECTUS
+                        + FACIES_SECTA,
                     0.0f, w);
             }
         }
-        conclave_capsa(f, TINCTA_ATRUM, sectus_0, sectus_1, PARIES_SECTUS,
+        conclave_capsa(f, TINCTA_ATRUM, sectus_0, sectus_1,
+            PARIES_SECTUS,
             PARIES_SECTUS + FACIES_SECTA, margo, w);
         conclave_capsa(f, TINCTA_ATRUM, sectus_0, sectus_1, suggestus
-            + PARIES_SECTUS, suggestus + PARIES_SECTUS + FACIES_SECTA, -longa,
+            + PARIES_SECTUS, suggestus + PARIES_SECTUS + FACIES_SECTA,
+            -longa,
             margo);
         /* CORTEX: parietes integri et tectum, soli soli noti */
         conclave_paries(f, TINCTA_CORTEX_UMBRAE, -w, lata + w, alta,
@@ -1029,7 +1034,7 @@ interior s32
 _colores (
                 StatuaStructor* s,
      constans ConclaveTexturae* t,
-                          i32  semen)
+                           i32  semen)
 {
     /* tectorium, zona, pavimentum, stragula: quaeque domus suum */
     hic_manens constans f32 VARIA[IV][IV][III] = {
@@ -1229,7 +1234,8 @@ conclave_statuas_struere (
             f.materia  = prima[I];
             _flammae(&f, _f(r->profunda));
         }
-        si (   r->genus == CONCLAVE_FOCUS || r->genus == CONCLAVE_FOCULUS
+        si (   r->genus == CONCLAVE_FOCUS
+            || r->genus == CONCLAVE_FOCULUS
             || r->genus == CONCLAVE_FORNAX)
         {
             f.s        = s[I];

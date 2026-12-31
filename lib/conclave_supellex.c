@@ -533,8 +533,8 @@ _cunae (
         0.32f, -prof + 0.04f, prof - 0.04f);
     conclave_gleba(f, TINCTA_CORPUS, -semi + 0.17f, 0.37f, 0.0f, 0.065f,
         0.06f, 0.06f, 0.0f, I);
-    conclave_gleba(f, TINCTA_LANA + II, 0.05f, 0.34f, 0.0f, semi - 0.16f,
-        0.1f, prof - 0.06f, 0.06f, II);
+    conclave_gleba(f, TINCTA_LANA + II, 0.05f, 0.34f, 0.0f,
+        semi - 0.16f, 0.1f, prof - 0.06f, 0.06f, II);
 }
 
 /* sella cum dorso, pulvino */
@@ -641,13 +641,15 @@ _felis (
 
     c = conclave_fors(f, I) < 0.4f ? TINCTA_FERRUM : conclave_fors(f, I)
         < 0.75f ? TINCTA_AES_RUBRUM : TINCTA_CINIS;
-    conclave_gleba(f, c, 0.0f, 0.1f, 0.0f, 0.2f, 0.11f, 0.15f, 0.04f, I);
+    conclave_gleba(f, c, 0.0f, 0.1f, 0.0f, 0.2f, 0.11f, 0.15f, 0.04f,
+        I);
     conclave_gleba(f, c, 0.13f, 0.12f, 0.1f, 0.075f, 0.065f, 0.07f,
         0.0f, II);
     per (k = ZEPHYRUM; k < II; k++)
     {
-        conclave_tubus(f, c, 0.1f + 0.06f * (f32)k, 0.165f, 0.1f, 0.022f,
-            0.095f + 0.07f * (f32)k, 0.215f, 0.1f, 0.0f, IV, FALSUM);
+        conclave_tubus(f, c, 0.1f + 0.06f * (f32)k, 0.165f, 0.1f,
+            0.022f, 0.095f + 0.07f * (f32)k, 0.215f, 0.1f, 0.0f, IV,
+                FALSUM);
     }
     per (k = ZEPHYRUM; k < V; k++)
     {
@@ -680,8 +682,9 @@ _fornax (
         -prof + 0.1f, prof - 0.12f);
     per (k = -I; k <= I; k += II)
     {
-        conclave_capsa(f, TINCTA_LATER + I, (f32)k * 0.5f - 0.06f, (f32)k
-            * 0.5f + 0.06f, alta, alta + 0.14f, -prof, prof - 0.06f);
+        conclave_capsa(f, TINCTA_LATER + I, (f32)k * 0.5f - 0.06f,
+            (f32)k * 0.5f + 0.06f, alta, alta + 0.14f, -prof,
+                prof - 0.06f);
         conclave_capsa(f, TINCTA_FERRUM, (f32)k * (semi - 0.08f)
             - 0.035f, (f32)k * (semi - 0.08f) + 0.035f, alta, 1.95f,
             prof - 0.12f, prof - 0.05f);
@@ -798,8 +801,8 @@ _ferramenta (
     {
         f32 y = 1.95f - 0.75f * (f32)k;
 
-        conclave_capsa(f, TINCTA_LIGNUM_VETUS, -semi, semi, y, y + 0.08f,
-            -prof, -prof + 0.05f);
+        conclave_capsa(f, TINCTA_LIGNUM_VETUS, -semi, semi, y,
+            y + 0.08f, -prof, -prof + 0.05f);
         per (j = ZEPHYRUM; j < n; j++)
         {
             f32 t = -semi + 0.12f + (2.0f * semi - 0.24f) * ((f32)j
@@ -812,15 +815,15 @@ _ferramenta (
             si (q == ZEPHYRUM)
             {
                 /* forceps */
-                conclave_tubus(f, TINCTA_FERRUM, t - 0.03f, y, d, 0.012f,
-                    t + 0.035f, y - h, d, 0.014f, V, FALSUM);
-                conclave_tubus(f, TINCTA_FERRUM, t + 0.03f, y, d, 0.012f,
-                    t - 0.035f, y - h, d, 0.014f, V, FALSUM);
+                conclave_tubus(f, TINCTA_FERRUM, t - 0.03f, y, d,
+                    0.012f, t + 0.035f, y - h, d, 0.014f, V, FALSUM);
+                conclave_tubus(f, TINCTA_FERRUM, t + 0.03f, y, d,
+                    0.012f, t - 0.035f, y - h, d, 0.014f, V, FALSUM);
             }
             alioquin si (q == I)
             {
-                conclave_tubus(f, TINCTA_LIGNUM, t, y + 0.02f, d, 0.016f,
-                    t, y - h, d, 0.016f, VI, VERUM);
+                conclave_tubus(f, TINCTA_LIGNUM, t, y + 0.02f, d,
+                    0.016f, t, y - h, d, 0.016f, VI, VERUM);
                 conclave_capsa(f, TINCTA_FERRUM, t - 0.085f, t + 0.085f,
                     y - 0.02f, y + 0.06f, d - 0.035f, d + 0.045f);
             }
@@ -859,8 +862,8 @@ _mensa_fabri (
     /* falces, clavi, ferrum rude */
     per (k = ZEPHYRUM; k < III; k++)
     {
-        conclave_capsa(f, TINCTA_FERRUM, -semi + 0.1f, -semi + 0.7f, alta
-            + 0.03f * (f32)k, alta + 0.03f * (f32)k + 0.028f, -prof
+        conclave_capsa(f, TINCTA_FERRUM, -semi + 0.1f, -semi + 0.7f,
+            alta + 0.03f * (f32)k, alta + 0.03f * (f32)k + 0.028f, -prof
             + 0.08f + 0.06f * (f32)k, -prof + 0.14f + 0.06f * (f32)k);
         conclave_capsa(f, TINCTA_FERRUM, -0.4f + 0.3f * (f32)k, -0.26f
             + 0.3f * (f32)k, 0.27f, 0.4f, -0.14f, 0.12f);
