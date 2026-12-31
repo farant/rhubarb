@@ -644,6 +644,14 @@ _procedura (
             {
                 redde ZEPHYRUM;
             }
+            /* custos schirmi: Windows moderamen motum non sentit, et
+             * custos inter ludendum incipit (Mystify machinam
+             * graphicam suspendit, 2026-12-10). Fenestra activa sola
+             * hoc accipit */
+            si ((w & 0xFFF0u) == SC_SCREENSAVE)
+            {
+                redde ZEPHYRUM;
+            }
             frange;
 
         casus WM_SETCURSOR:
