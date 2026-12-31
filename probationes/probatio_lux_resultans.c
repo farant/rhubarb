@@ -66,8 +66,8 @@ interior vacuum
 _reticulum (
     LuxReticulum* r)
 {
-    hic_manens constans f32 IMUM[III]   = { 0.0f, 0.0f, 0.0f };
-    hic_manens constans f32 SUMMUM[III] = { LATUS, LATUS, LATUS };
+    hic_manens constans f32 IMUM[III]    = { 0.0f, 0.0f, 0.0f };
+    hic_manens constans f32 SUMMUM[III]  = { LATUS, LATUS, LATUS };
 
     lux_reticulum_ponere(IMUM, SUMMUM, 0.5f, r);
 }
@@ -76,11 +76,11 @@ interior vacuum
 _sectio_cellae (
     CredoContextus* c)
 {
-    hic_manens constans f32 MEDIUM[III]  = { 2.1f, 2.1f, 2.1f };
-    hic_manens constans f32 DEXTER[III]  = { 1.0f, 0.0f, 0.0f };
-    hic_manens constans f32 SURSUM[III]  = { 0.0f, 1.0f, 0.0f };
-      LuxCellae* clausae  = _capsa(c->piscina, 128.0f, FALSUM);
-      LuxCellae* apertae  = _capsa(c->piscina, 128.0f, VERUM);
+    hic_manens constans f32 MEDIUM[III] = { 2.1f, 2.1f, 2.1f };
+    hic_manens constans f32 DEXTER[III] = { 1.0f, 0.0f, 0.0f };
+    hic_manens constans f32 SURSUM[III] = { 0.0f, 1.0f, 0.0f };
+      LuxCellae* clausae = _capsa(c->piscina, 128.0f, FALSUM);
+      LuxCellae* apertae = _capsa(c->piscina, 128.0f, VERUM);
        LuxIctus  ictus;
 
     CREDO_NON_NIHIL(clausae);
@@ -110,7 +110,7 @@ _ad_solum (
 {
     hic_manens constans f32 LOCUS[III]   = { 2.0f, 0.02f, 2.0f };
     hic_manens constans f32 SURSUM[III]  = { 0.0f, 1.0f, 0.0f };
-    f32 color[III];
+                        f32 color[III];
 
     lux_reticulum_legere(r, NIHIL, numeri, LOCUS, SURSUM, color);
     redde color[I];
@@ -164,11 +164,11 @@ _sectio_memoria (
     CREDO_VERUM(_ad_solum(&r, b) > una * 1.1f);
 
     CREDO_GRADUS("focus: linearis in colore; numquam negativa");
-    p.focorum                     = I;
-    p.foci[ZEPHYRUM].locus[ZEPHYRUM]  = 1.0f;
-    p.foci[ZEPHYRUM].locus[I]     = 1.5f;
-    p.foci[ZEPHYRUM].locus[II]    = 1.0f;
-    p.foci[ZEPHYRUM].radius       = 8.0f;
+    p.focorum = I;
+    p.foci[ZEPHYRUM].locus[ZEPHYRUM] = 1.0f;
+    p.foci[ZEPHYRUM].locus[I] = 1.5f;
+    p.foci[ZEPHYRUM].locus[II] = 1.0f;
+    p.foci[ZEPHYRUM].radius = 8.0f;
     m = lux_memoriam_creare(c->piscina, clausae, &r, &p);
     memset(&colores, ZEPHYRUM, magnitudo(colores));
     colores.foci[ZEPHYRUM][I] = 1.0f;
@@ -200,16 +200,16 @@ interior vacuum
 _sectio_proximi (
     CredoContextus* c)
 {
-    hic_manens constans f32 IMUM[III]   = { 0.0f, 0.0f, 0.0f };
-    hic_manens constans f32 SUMMUM[III] = { 5.0f, 3.0f, 7.0f };
-       LuxCellae cellae;
-    LuxReticulum r;
-             i32 semen = 7u;
-             i32 omnes;
-             i32 gradus;
-             i32 k;
-             i32 i;
-             i32 j;
+    hic_manens constans f32 IMUM[III]    = { 0.0f, 0.0f, 0.0f };
+    hic_manens constans f32 SUMMUM[III]  = { 5.0f, 3.0f, 7.0f };
+                  LuxCellae cellae;
+               LuxReticulum r;
+                        i32 semen = 7u;
+                        i32 omnes;
+                        i32 gradus;
+                        i32 k;
+                        i32 i;
+                        i32 j;
 
     memset(&cellae, ZEPHYRUM, magnitudo(cellae));
     cellae.numeri[ZEPHYRUM]  = XX;
@@ -224,13 +224,13 @@ _sectio_proximi (
     {
         /* pars plena: 50, 90, 99, 100 per centum */
         hic_manens constans i32 PARTES[IV] = { 50u, 90u, 99u, 100u };
-          i32 numeri  = r.numeri[ZEPHYRUM] * r.numeri[I] * r.numeri[II];
+          i32 numeri = r.numeri[ZEPHYRUM] * r.numeri[I] * r.numeri[II];
           i32* p = (i32*)piscina_allocare_ordinatum(c->piscina,
               numeri * magnitudo(i32), IV);
-          i32 validi;
-          i32 veri    = ZEPHYRUM;
-          i32 errores = ZEPHYRUM;
-          i8* solidi  = (i8*)piscina_allocare(c->piscina, numeri);
+          i32  validi;
+          i32  veri     = ZEPHYRUM;
+          i32  errores  = ZEPHYRUM;
+           i8* solidi   = (i8*)piscina_allocare(c->piscina, numeri);
 
         per (k = ZEPHYRUM; k < omnes; k++)
         {
@@ -257,8 +257,8 @@ _sectio_proximi (
         CREDO_AEQUALIS_I32(validi, veri);
         per (k = ZEPHYRUM; k < numeri && veri > ZEPHYRUM; k++)
         {
-            i32 optimus = k;
-            i32 minima  = 0xFFFFFFFFu;
+            i32 optimus  = k;
+            i32 minima   = 0xFFFFFFFFu;
 
             per (i = ZEPHYRUM; i < numeri && solidi[k]; i++)
             {

@@ -15,9 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2496 questions in 676 units · quomodo 1395 · cur 340 · quid 354 · possumne 407</p>
-<p class="nota">2498 questions in 679 units · quomodo 1401 · cur 341 · quid 353 · possumne 403</p>
-<p class="nota">2563 questions in 709 units · quomodo 1448 · cur 344 · quid 354 · possumne 411 · quando 2 · quare 4</p>
+<p class="nota">2569 questions in 712 units · quomodo 1452 · cur 344 · quid 356 · possumne 411 · quando 2 · quare 4</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -54,7 +52,6 @@
 <li><a href="#ambulator_pugna">ambulator_pugna</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_pugna_pictura">ambulator_pugna_pictura</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_pugna_sonus">ambulator_pugna_sonus</a> <span class="nota">1</span></li>
-<li><a href="#ambulator_vicani">ambulator_vicani</a> <span class="nota">2</span></li>
 <li><a href="#ambulator_sedes">ambulator_sedes</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_vicani">ambulator_vicani</a> <span class="nota">2</span></li>
 <li><a href="#ambulator_visor">ambulator_visor</a> <span class="nota">2</span></li>
@@ -346,8 +343,6 @@
 <li><a href="#imago_typus">imago_typus</a> <span class="nota">2</span></li>
 <li><a href="#imperium">imperium</a> <span class="nota">3</span></li>
 <li><a href="#incola">incola</a> <span class="nota">3</span></li>
-<li><a href="#incola_motus">incola_motus</a> <span class="nota">2</span></li>
-<li><a href="#incola_vita">incola_vita</a> <span class="nota">3</span></li>
 <li><a href="#incola_instrumenta">incola_instrumenta</a> <span class="nota">2</span></li>
 <li><a href="#incola_motus">incola_motus</a> <span class="nota">3</span></li>
 <li><a href="#incola_vita">incola_vita</a> <span class="nota">4</span></li>
@@ -1127,13 +1122,6 @@
 <div class="responsum">ambulator_pugna_sonum_parare builds the short sounds for an ambient sound that is already started; ambulator_pugna_sonum_gradui after each fight step plays one per kind of event, quieter with distance.<br><span class="nota">symbolum <code>ambulator_pugna_sonum_parare</code> <code>ambulator_pugna_sonum_gradui</code> · via <a href="../tools/ambulator.c"><code>tools/ambulator.c</code></a></span></div></li>
 </ol>
 
-<h2 id="ambulator_vicani">ambulator_vicani</h2>
-<p class="nota"><a href="../include/ambulator_vicani.h"><code>include/ambulator_vicani.h</code></a> · <a href="../lib/ambulator_vicani.interrogationes.stml"><code>lib/ambulator_vicani.interrogationes.stml</code></a></p>
-<ol class="quaestiones">
-<li id="ambulator_vicani-1"><span class="status">quomodo</span>how do I see villagers in the hill town?
-<div class="responsum">Start the walker with -oppidum 1 -vicani 20. It prints where the square and the gate are, for -initium-x and -initium-z.<br><span class="nota">symbolum <code>ambulator_vicanos_parare</code></span></div></li>
-<li id="ambulator_vicani-2"><span class="status">possumne</span>can I use the town's lanes for other walkers?
-<div class="responsum">Yes. It turns the town's OppidumRete into a VitaRete in world units.<br><span class="nota">symbolum <code>ambulator_vicorum_rete</code></span></div></li>
 <h2 id="ambulator_sedes">ambulator_sedes</h2>
 <p class="nota"><a href="../include/ambulator_sedes.h"><code>include/ambulator_sedes.h</code></a> · <a href="../lib/ambulator_sedes.interrogationes.stml"><code>lib/ambulator_sedes.interrogationes.stml</code></a></p>
 <ol class="quaestiones">

@@ -483,7 +483,7 @@ nomen structura {
      * sola. Numerus ZEPHYRUS (ordinarius): nulli, pictura eadem;
      * supra STATUA_PICTRIX_FOCI_MAXIMI ceteri praetereuntur */
     StatuaPictrixFocus foci[STATUA_PICTRIX_FOCI_MAXIMI];
-    i32 foci_numerus;
+                   i32 foci_numerus;
     /* FOCI DENSI: focus quisque cum semidiametro umbram iacit, non
      * primi IV soli: nemo umbram suam perdit quia ordo mutatur. Atlas
      * maior est (circa CVIII MB): locis clausis, ubi lucernae multae

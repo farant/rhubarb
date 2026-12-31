@@ -209,8 +209,8 @@ nomen structura {
     constans character* qualitas;      /* pictura_qualitas.h */
                    s32  lumen;         /* 0: solitum; 1 .. 5: verum,
                                         * claritate crescente */
-                   i32  charta;        /* graphica; 0: ordinaria */
-                   i32  pannus;        /* 0: laxa nisi -fixus; I laxa;
+                   i32 charta;        /* graphica; 0: ordinaria */
+                   i32 pannus;        /* 0: laxa nisi -fixus; I laxa;
                                         * II rigida */
                    i32 artes;         /* vexilla; 0: nullae */
                    i32 arcus;         /* idem, arcus */

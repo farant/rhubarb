@@ -171,10 +171,10 @@ nomen enumeratio {
 
 /* membrum trunci aut structurae, aut parametrum functionis */
 nomen structura {
-                   chorda  titulus;
-                      i32  typus;
-                      i32  sensus;    /* UmbratorSensus */
-                      i32  series;    /* elementa; ZEPHYRUM: series
+                   chorda titulus;
+                      i32 typus;
+                      i32 sensus;    /* UmbratorSensus */
+                      i32 series;    /* elementa; ZEPHYRUM: series
                                        * non est. Typus elementi est */
     constans MateriaNodus* nodus;
 } UmbratorMembrum;

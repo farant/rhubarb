@@ -951,8 +951,8 @@ _indicatio_typus (
         (i32)UMBRATOR_INDICATIO_OPERANDUS);
     constans MateriaNodus* in = _filius(n,
         (i32)UMBRATOR_INDICATIO_INDEX);
-                      i32 series = _typus(s, o);
-                      i32 index  = _valor(s, in);
+                      i32 series  = _typus(s, o);
+                      i32 index   = _valor(s, in);
           UmbratorMembrum m;
 
     si (!_est_series(series))
@@ -980,7 +980,7 @@ _indicatio_typus (
         si (   truncus != NIHIL && _est(t, UMBRATOR_LEX_NUMERUS_INTEGER)
             && _integer(t, &v) && _membrum_quaerere(truncus->membra,
                 _tok(o, (i32)UMBRATOR_ACCESSUS_TOK_TITULUS)->valor, &m)
-            && v >= (duplex)m.series)
+            && v       >= (duplex)m.series)
         {
             _culpa(s, (i32)UMBRATOR_CULPA_INDEX_EXTRA, t);
         }
@@ -2092,7 +2092,7 @@ _seriei_longitudo (
 {
     constans MateriaToken* t = _tok(n,
         (i32)UMBRATOR_SERIES_TOK_NUMERUS);
-                   duplex  v;
+                   duplex v;
 
     si (n == NIHIL || t == NIHIL)
     {
@@ -2103,7 +2103,7 @@ _seriei_longitudo (
         _culpa_nodi(s, (i32)UMBRATOR_CULPA_SERIES_LOCUS, n);
         redde ZEPHYRUM;
     }
-    si (!_integer(t, &v) || v < 1.0
+    si (   !_integer(t, &v) || v < 1.0
         || v > (duplex)UMBRATOR_SERIES_MAXIMA)
     {
         _culpa(s, (i32)UMBRATOR_CULPA_SERIES_LONGITUDO, t);

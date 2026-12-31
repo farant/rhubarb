@@ -671,7 +671,8 @@ hic_manens constans Prava PRAVAE[] = {
     PLENA("truncus T : propria { }", CORPUS_VACUUM, "T"),
     PLENA("structura S { }", CORPUS_VACUUM, "S"),
     PLENA("truncus T : propria { f4 a[0]; }", SERIES_LONGITUDO, "0"),
-    PLENA("truncus T : propria { f4 a[257]; }", SERIES_LONGITUDO, "257"),
+    PLENA("truncus T : propria { f4 a[257]; }", SERIES_LONGITUDO,
+        "257"),
     PLENA("structura S { f4 a[2]; }", SERIES_LOCUS, "[2]"),
     PLENA(
         "truncus T : propria { f4 a; f4 a; }", MEMBRUM_DUPLEX,

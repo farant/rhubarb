@@ -151,3 +151,15 @@ walker, four alternating runs: 3.0 / 2.2 ms a frame. Outdoors identical
 bit for bit. MacBook, hall, 2880x1864, four alternating runs: 13.8 to
 19.3 ms at full sharpness, 10.6 to 15.0 at 85%. `scaena` rose with every
 run there: steady load or other programs, not settled.
+
+## 2026-12-31: joined with 670b57c46 and the new characters (7202f6daa)
+
+- `lucidus.umbrator` had grown the see-through petal (TRANSLUCIDA) in
+  the main line while the body moved to `via_lucis.umbrator` here. It is
+  in `via_lucis` now, with its own `solis` normal: only the sun uses the
+  turned one, the lamps keep the true flat face.
+- Two answers to the same question met in `terrenum_tesserae.c` (tiles
+  one can stand on, and points collected by workers); one function,
+  `_triangulum_proicere`, does both.
+- `-oppidum` with `-locus-graniti` is refused: both fill the same table
+  of fixed works.

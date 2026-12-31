@@ -46,8 +46,8 @@ lux_reticulum_ponere (
 
     per (j = ZEPHYRUM; j < III; j++)
     {
-        f32 via = maximum[j] - minimum[j];
-        i32 n   = (i32)(via / spatium + 0.5f);
+        f32 via  = maximum[j] - minimum[j];
+        i32 n    = (i32)(via / spatium + 0.5f);
 
         n                  = n < II ? II : n;
         exitus->numeri[j]  = n;
@@ -88,9 +88,9 @@ _ordinem_legere (
     {
         redde 0.0f;
     }
-    k  = r / q[ZEPHYRUM];
-    k  = k < 1.0f ? k : 1.0f;
-    a  = (1.0f - k) / (1.0f + k);
+    k = r / q[ZEPHYRUM];
+    k = k < 1.0f ? k : 1.0f;
+    a = (1.0f - k) / (1.0f + k);
     u  = r > 1.0e-9f ? 0.5f + 0.5f * (q[I] * n[ZEPHYRUM] + q[II] * n[I]
         + q[III] * n[II]) / r : 0.5f;
     u  = u > 0.0f ? u : 0.0f;
@@ -116,8 +116,8 @@ lux_reticulum_legere (
 
     per (j = ZEPHYRUM; j < III; j++)
     {
-        f32 g   = (locus[j] - r->origo[j]) / r->spatium + n[j] * 0.5f;
-        f32 fin = (f32)(r->numeri[j] - I);
+        f32 g    = (locus[j] - r->origo[j]) / r->spatium + n[j] * 0.5f;
+        f32 fin  = (f32)(r->numeri[j] - I);
 
         g         = g > 0.0f ? (g < fin ? g : fin) : 0.0f;
         basis[j]  = (i32)g;
@@ -131,7 +131,7 @@ lux_reticulum_legere (
         f32 pondus = (k & I ? f[ZEPHYRUM] : 1.0f - f[ZEPHYRUM])
             * (k & II ? f[I] : 1.0f - f[I])
             * (k & IV ? f[II] : 1.0f - f[II]);
-                 i32  e = basis[ZEPHYRUM] + (k & I)
+                 i32 e = basis[ZEPHYRUM] + (k & I)
                      + r->numeri[ZEPHYRUM] * (basis[I] + ((k >> I) & I)
                          + r->numeri[I] * (basis[II] + (k >> II)));
         constans f32* q = numeri + LUX_MEMORIAE_NUMERI * e;
@@ -201,8 +201,8 @@ _facies_numerare (
                 memcpy(facies[n].locus, p, magnitudo(p));
                 memcpy(facies[n].albedo, c->albedo + cella * III,
                     III * magnitudo(f32));
-                facies[n].facies           = k;
-                indices[cella * VI + k]    = n;
+                facies[n].facies         = k;
+                indices[cella * VI + k]  = n;
             }
             n++;
         }
@@ -219,8 +219,8 @@ _ex_foco (
 {
     constans f32* n = lux_facies_normalis(f->facies);
              f32  ad[III];
-             f32  d = 0.0f;
-             f32  cosinus = 0.0f;
+             f32  d        = 0.0f;
+             f32  cosinus  = 0.0f;
              f32  q;
              f32  via;
              i32  j;
@@ -258,9 +258,9 @@ _proximum (
              constans i32* proximi,
                       i32  k)
 {
-    constans i32* n       = r->numeri;
-             i32  optimus = k;
-             f32  minima  = 1.0e20f;
+    constans i32* n        = r->numeri;
+             i32  optimus  = k;
+             f32  minima   = 1.0e20f;
              s32  medius[III];
              s32  testa;
              s32  summa   = ZEPHYRUM;
@@ -343,8 +343,8 @@ lux_reticulum_proximos (
     constans LuxReticulum* r,
                       i32* proximi)
 {
-    i32 omnes = r->numeri[ZEPHYRUM] * r->numeri[I] * r->numeri[II];
-    i32 validi = ZEPHYRUM;
+    i32 omnes   = r->numeri[ZEPHYRUM] * r->numeri[I] * r->numeri[II];
+    i32 validi  = ZEPHYRUM;
     i32 k;
 
     per (k = ZEPHYRUM; k < omnes; k++)
@@ -455,7 +455,7 @@ _fontem_computare (
         per (k = ZEPHYRUM; k < m->faciarum; k++)
         {
             constans Facies* f = &m->facies[k];
-                       f32  e[III];
+                        f32  e[III];
 
             e[ZEPHYRUM] = e[I] = e[II] = 0.0f;
             si (b > ZEPHYRUM)
@@ -510,9 +510,9 @@ lux_memoriam_solem_renovare (
     per (k = ZEPHYRUM; k < m->faciarum; k++)
     {
         constans Facies* f = &m->facies[k];
-          constans f32* n = lux_facies_normalis(f->facies);
-                   f32  cosinus = n[ZEPHYRUM] * ad_solem[ZEPHYRUM]
-                       + n[I] * ad_solem[I] + n[II] * ad_solem[II];
+           constans f32* n = lux_facies_normalis(f->facies);
+                    f32  cosinus = n[ZEPHYRUM] * ad_solem[ZEPHYRUM]
+                        + n[I] * ad_solem[I] + n[II] * ad_solem[II];
 
         m->directa[k] = cosinus > 0.0f && lux_cellas_radius(m->cellae,
             f->locus, ad_solem, 1.0e6f, NIHIL) == LUX_RADIUS_FORAS
@@ -532,9 +532,9 @@ _radios_iacere (
 
     per (i = ZEPHYRUM; i < RADII; i++)
     {
-        f64 y      = 1.0 - (2.0 * (f64)i + 1.0) / (f64)RADII;
-        f64 r      = sqrt(1.0 - y * y);
-        f64 angulus = 2.399963229728653 * (f64)i;
+        f64 y        = 1.0 - (2.0 * (f64)i + 1.0) / (f64)RADII;
+        f64 r        = sqrt(1.0 - y * y);
+        f64 angulus  = 2.399963229728653 * (f64)i;
 
         m->directiones[i][ZEPHYRUM]  = (f32)(r * cos(angulus));
         m->directiones[i][I]         = (f32)y;
@@ -582,8 +582,8 @@ lux_memoriam_creare (
         redde NIHIL;
     }
     memset(m, ZEPHYRUM, magnitudo(*m));
-    m->cellae       = cellae;
-    m->reticulum    = *reticulum;
+    m->cellae     = cellae;
+    m->reticulum  = *reticulum;
     m->explorantes  = reticulum->numeri[ZEPHYRUM] * reticulum->numeri[I]
         * reticulum->numeri[II];
     m->faciarum     = _facies_numerare(cellae, NIHIL, NIHIL);
@@ -607,7 +607,8 @@ lux_memoriam_creare (
         redde NIHIL;
     }
     sol = petitio->ad_solem[ZEPHYRUM] != 0.0f
-        || petitio->ad_solem[I] != 0.0f || petitio->ad_solem[II] != 0.0f;
+        || petitio->ad_solem[I] != 0.0f
+        || petitio->ad_solem[II] != 0.0f;
     per (k = ZEPHYRUM; k < FONTIUM; k++)
     {
         si (k < petitio->focorum || (k == SOL && sol) || k == CAELUM)

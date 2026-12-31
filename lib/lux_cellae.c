@@ -127,13 +127,13 @@ _colorem_legere (
                    i32  y;
                    i32  p;
 
-        u  -= (f32)floor((f64)u);
-        v  -= (f32)floor((f64)v);
-        x  = (i32)(u * (f32)imago->latitudo);
-        y  = (i32)(v * (f32)imago->altitudo);
-        x  = x < imago->latitudo ? x : imago->latitudo - I;
-        y  = y < imago->altitudo ? y : imago->altitudo - I;
-        p  = _pixelum(imago, x, y);
+        u -= (f32)floor((f64)u);
+        v -= (f32)floor((f64)v);
+        x = (i32)(u * (f32)imago->latitudo);
+        y = (i32)(v * (f32)imago->altitudo);
+        x = x < imago->latitudo ? x : imago->latitudo - I;
+        y = y < imago->altitudo ? y : imago->altitudo - I;
+        p = _pixelum(imago, x, y);
         si (   m->limen_alpha >= 0.0f
             && (f32)(p >> XXIV) / 255.0f < m->limen_alpha)
         {
@@ -171,13 +171,13 @@ _cellam_invenire (
 
 interior vacuum
 _triangulum_spargere (
-                LuxCellae* c,
-                      f32* areae,
-          constans Statua* s,
-   constans StatuaMateria* m,
-   constans ColorMateriae* materia,
+                      LuxCellae* c,
+                            f32* areae,
+                constans Statua* s,
+         constans StatuaMateria* m,
+         constans ColorMateriae* materia,
     constans StereometriaVector* v,
-             constans i32* indices)
+                   constans i32* indices)
 {
     f32 a[III];
     f32 b[III];
@@ -207,9 +207,9 @@ _triangulum_spargere (
     }
     per (k = ZEPHYRUM; k < III; k++)
     {
-        f32 d  = b[k] - a[k];
-        f32 la = (f32)fabs((f64)a[k]);
-        f32 lb = (f32)fabs((f64)b[k]);
+        f32 d   = b[k] - a[k];
+        f32 la  = (f32)fabs((f64)a[k]);
+        f32 lb  = (f32)fabs((f64)b[k]);
 
         d       = (f32)fabs((f64)d);
         maxima  = la > maxima ? la : maxima;
@@ -225,10 +225,10 @@ _triangulum_spargere (
     {
         per (j = ZEPHYRUM; j < II * (gradus - i) - I; j++)
         {
-            f32 tertia = (j & I) ? 2.0f / 3.0f : 1.0f / 3.0f;
-            f32 t      = ((f32)i + tertia) / (f32)gradus;
-            f32 u      = ((f32)(j / II) + tertia) / (f32)gradus;
-            f32 w      = 1.0f - t - u;
+            f32 tertia  = (j & I) ? 2.0f / 3.0f : 1.0f / 3.0f;
+            f32 t       = ((f32)i + tertia) / (f32)gradus;
+            f32 u       = ((f32)(j / II) + tertia) / (f32)gradus;
+            f32 w       = 1.0f - t - u;
             f32 p[III];
             f32 color[III];
             s32 cella;
@@ -248,7 +248,8 @@ _triangulum_spargere (
                            + st[indices[II] * II] * t : 0.0f, st
                        ? st[indices[ZEPHYRUM] * II + I] * w
                            + st[indices[I] * II + I] * u
-                           + st[indices[II] * II + I] * t : 0.0f, color))
+                           + st[indices[II] * II + I] * t : 0.0f,
+                           color))
             {
                 perge;
             }
@@ -263,9 +264,9 @@ _triangulum_spargere (
 
 interior b32
 _statuam_spargere (
-                 Piscina* piscina,
-               LuxCellae* c,
-                     f32* areae,
+                  Piscina* piscina,
+                LuxCellae* c,
+                      f32* areae,
              constans f32* cortex,
     constans StatuaLocata* l)
 {
@@ -309,7 +310,8 @@ _statuam_spargere (
             l->matrices[nodus]);
         per (j = ZEPHYRUM; j < rete->partium; j++)
         {
-            constans StatuaPars* pars = &s->partes[rete->pars_prima + j];
+            constans StatuaPars* pars = &s->partes[rete->pars_prima
+                + j];
 
             si (   pars->materia < ZEPHYRUM
                 || materiae[pars->materia].omittitur)
@@ -342,15 +344,15 @@ _statuam_spargere (
 /* cellae liberae ab intimo attactae: 2 */
 interior b32
 _inundare (
-        Piscina* piscina,
-      LuxCellae* c,
+         Piscina* piscina,
+       LuxCellae* c,
     constans f32* intimum)
 {
     i32  omnes = c->numeri[ZEPHYRUM] * c->numeri[I] * c->numeri[II];
     i32* acervus = (i32*)piscina_allocare_ordinatum(piscina,
         omnes * magnitudo(i32), IV);
-    i32  n = ZEPHYRUM;
-    s32  prima = _cellam_invenire(c, intimum);
+    i32 n      = ZEPHYRUM;
+    s32 prima  = _cellam_invenire(c, intimum);
 
     si (!acervus || prima < ZEPHYRUM || c->plenae[prima])
     {
@@ -365,24 +367,24 @@ _inundare (
         i32 passus[III];
         i32 j;
 
-        q[ZEPHYRUM]  = cella % c->numeri[ZEPHYRUM];
-        q[I]         = cella / c->numeri[ZEPHYRUM] % c->numeri[I];
-        q[II]        = cella / (c->numeri[ZEPHYRUM] * c->numeri[I]);
-        passus[ZEPHYRUM]  = I;
-        passus[I]         = c->numeri[ZEPHYRUM];
-        passus[II]        = c->numeri[ZEPHYRUM] * c->numeri[I];
+        q[ZEPHYRUM] = cella % c->numeri[ZEPHYRUM];
+        q[I] = cella / c->numeri[ZEPHYRUM] % c->numeri[I];
+        q[II] = cella / (c->numeri[ZEPHYRUM] * c->numeri[I]);
+        passus[ZEPHYRUM] = I;
+        passus[I] = c->numeri[ZEPHYRUM];
+        passus[II] = c->numeri[ZEPHYRUM] * c->numeri[I];
         per (j = ZEPHYRUM; j < III; j++)
         {
             si (q[j] > ZEPHYRUM && !c->plenae[cella - passus[j]])
             {
-                c->plenae[cella - passus[j]] = (i8)II;
-                acervus[n++] = cella - passus[j];
+                c->plenae[cella - passus[j]]  = (i8)II;
+                acervus[n++]                  = cella - passus[j];
             }
             si (   q[j] + I < c->numeri[j]
                 && !c->plenae[cella + passus[j]])
             {
-                c->plenae[cella + passus[j]] = (i8)II;
-                acervus[n++] = cella + passus[j];
+                c->plenae[cella + passus[j]]  = (i8)II;
+                acervus[n++]                  = cella + passus[j];
             }
         }
     }
@@ -402,7 +404,7 @@ lux_cellas_struere (
           i32  k;
           i32  j;
 
-    si (!piscina || !arca || !(arca->latus > 0.0f)
+    si (   !piscina || !arca || !(arca->latus > 0.0f)
         || (numerus && !locatae))
     {
         redde NIHIL;
