@@ -143,7 +143,7 @@ _sectio_custos (
          i32  exclamationes = ZEPHYRUM;
 
     _solum(r, ZEPHYRUM);
-    _ponere(r, 5.5f, -0.5f);
+    _ponere(r, 4.5f, -0.5f);
     _custodem_ponere(r, ZEPHYRUM, 1.5f, -0.5f, 1.0f);
     r->f.custodes[ZEPHYRUM].opus = CUSTOS_MORATUR;
     r->f.custodes[ZEPHYRUM].mora = D;
@@ -152,7 +152,7 @@ _sectio_custos (
         (i32)CUSTOS_MORATUR);
     CREDO_VERUM(r->f.custodes[ZEPHYRUM].videt);
     /* rem trahit */
-    res->x       = 6.0f;
+    res->x       = 5.0f;
     res->z       = -0.5f;
     res->status  = FURTI_RES_HUMI;
     res->gradus  = ZEPHYRUM;
@@ -241,6 +241,133 @@ _sectio_pipitus (
     CREDO_VERUM(r->f.custodes[ZEPHYRUM].opus != CUSTOS_QUAERIT);
 }
 
+/* sedes omnes liberae et custodi patent; machina accensa custodem
+ * vocat, is sistit et abit, post quietem iterum accenditur */
+interior vacuum
+_sectio_machinae (
+    CredoContextus* c)
+{
+             Res* r;
+    FurtiMachina* m;
+     FurtiCampus  campus;
+        FurtiVia  via;
+             i32  mappa;
+             i32  k;
+             i32  gradus;
+             f32  x;
+             f32  z;
+
+    per (mappa = ZEPHYRUM; mappa < FURTI_MAPPAE * II; mappa++)
+    {
+        per (k = ZEPHYRUM; k < FURTI_SEDES; k++)
+        {
+            FurtiPunctum p;
+
+            furti_campum_facere(&campus, mappa / II, mappa % II
+                != ZEPHYRUM);
+            p = campus.sedes[k];
+            CREDO_AEQUALIS_I32((i32)furti_campi_littera(&campus, p.x,
+                p.z), (i32)'.');
+            (vacuum)furti_machinam_ponere(&campus, k);
+            CREDO_AEQUALIS_I32((i32)furti_campi_littera(&campus, p.x,
+                p.z), (i32)'m');
+            memset(&via, ZEPHYRUM, magnitudo(via));
+            CREDO_VERUM(furti_viam_petere(&campus, &via, VERUM, 0.5f,
+                -0.5f, p.x, p.z, &x, &z));
+        }
+    }
+    r = _parare(c, III, I);
+    m = &r->f.machinae[ZEPHYRUM];
+    CREDO_VERUM(r->f.machinae[I].genus != m->genus);
+    CREDO_VERUM(r->f.machinae[I].x != m->x || r->f.machinae[I].z
+        != m->z);
+    _ponere(r, m->x + 1.2f, m->z);
+    CREDO_AEQUALIS_S32(harena_furti_machina_proxima(&r->f, &r->pugna),
+        ZEPHYRUM);
+    r->v.ictus = VERUM;
+    _gradus(r, I);
+    r->v.ictus = FALSUM;
+    CREDO_AEQUALIS_S32(r->f.eventus.accensa, ZEPHYRUM);
+    CREDO_VERUM(m->agit);
+    CREDO_AEQUALIS_S32(harena_furti_machina_proxima(&r->f, &r->pugna),
+        -1);
+    gradus = ZEPHYRUM;
+    per (k = ZEPHYRUM; k < FURTI_CUSTODES; k++)
+    {
+        gradus += r->f.custodes[k].adest
+            && r->f.custodes[k].opus == CUSTOS_ADVOCATUR;
+    }
+    CREDO_AEQUALIS_I32(gradus, I);
+    per (gradus = ZEPHYRUM; gradus < MM && m->agit; gradus++)
+    {
+        _gradus(r, I);
+    }
+    CREDO_FALSUM(m->agit);
+    CREDO_AEQUALIS_S32(r->f.eventus.sistitur, ZEPHYRUM);
+    CREDO_MAIOR_I32(gradus, FURTI_SISTENDI);
+    CREDO_AEQUALIS_S32(harena_furti_machina_proxima(&r->f, &r->pugna),
+        -1);
+    _gradus(r, D);
+    CREDO_FALSUM(m->agit);
+    _ponere(r, m->x + 1.2f, m->z);
+    CREDO_AEQUALIS_S32(harena_furti_machina_proxima(&r->f, &r->pugna),
+        ZEPHYRUM);
+}
+
+/* cantus omnes attrahit, nemo tangit; deinde somniant et abeunt */
+interior vacuum
+_sectio_cantus (
+    CredoContextus* c)
+{
+    Res* r = _parare(c, V, I);
+    f32  x;
+    f32  z;
+    i32  k;
+    i32  prope = ZEPHYRUM;
+    i32  capti = ZEPHYRUM;
+
+    _ponere(r, 0.5f, -0.5f);
+    r->v.fuga  = VERUM;
+    r->v.x     = 0.70710678f;
+    r->v.z     = -0.70710678f;
+    _gradus(r, I);
+    CREDO_VERUM(r->f.cantat);
+    CREDO_VERUM(r->f.cantus_y > 0.99f && r->f.cantus_y < 1.01f);
+    x = r->pugna.athletae[ZEPHYRUM].x;
+    z = r->pugna.athletae[ZEPHYRUM].z;
+    _gradus(r, MD);
+    CREDO_VERUM(r->pugna.athletae[ZEPHYRUM].x == x);
+    CREDO_VERUM(r->pugna.athletae[ZEPHYRUM].z == z);
+    CREDO_AEQUALIS_I32(r->f.tacta, ZEPHYRUM);
+    per (k = ZEPHYRUM; k < FURTI_RES; k++)
+    {
+        constans PugnaCreatura* q
+            = &r->pugna.creaturae[r->f.custodes[k].creatura];
+        f32 d_x = q->x - x;
+        f32 d_z = q->z - z;
+
+        capti += r->f.custodes[k].opus == CUSTOS_AUSCULTAT;
+        prope += d_x * d_x + d_z * d_z < 9.0f;
+    }
+    CREDO_AEQUALIS_I32(capti, FURTI_RES);
+    CREDO_AEQUALIS_I32(prope, FURTI_RES);
+    r->v.fuga  = FALSUM;
+    r->v.x     = 0.0f;
+    r->v.z     = 0.0f;
+    _gradus(r, CC);
+    CREDO_FALSUM(r->f.cantat);
+    per (k = ZEPHYRUM; k < FURTI_RES; k++)
+    {
+        CREDO_VERUM(r->f.custodes[k].opus == CUSTOS_AUSCULTAT);
+    }
+    _gradus(r, CC);
+    per (k = ZEPHYRUM; k < FURTI_RES; k++)
+    {
+        CREDO_VERUM(r->f.custodes[k].opus != CUSTOS_AUSCULTAT);
+    }
+    CREDO_AEQUALIS_I32(r->f.tacta, ZEPHYRUM);
+}
+
 /* tribus redditis armarium pellitur, transitus patet, ludus finitur */
 interior vacuum
 _sectio_corvus (
@@ -300,9 +427,12 @@ _sectio_automaton (
             CREDO_AEQUALIS_I32((i32)r->pugna.exitus, (i32)PUGNA_VICTA);
             si (!iter)
             {
-                imprimere("semen %u: passus %u tacta %u redditae %u\n",
+                imprimere("semen %u: passus %u tacta %u redditae %u"
+                    " machinae %u %u cantus %u\n",
                     semen, r->f.passus, r->f.tacta,
-                    harena_furti_redditae(&r->f));
+                    harena_furti_redditae(&r->f),
+                    r->f.machinae[ZEPHYRUM].usus,
+                    r->f.machinae[I].usus, r->f.cantus_summa);
             }
         }
         CREDO_AEQUALIS_I32(signa[ZEPHYRUM], signa[I]);
@@ -314,6 +444,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "custos", _sectio_custos, NIHIL, NIHIL, NIHIL, NIHIL },
     { "latebra", _sectio_latebra, NIHIL, NIHIL, NIHIL, NIHIL },
     { "pipitus", _sectio_pipitus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "machinae", _sectio_machinae, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "cantus", _sectio_cantus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "corvus", _sectio_corvus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "automaton", _sectio_automaton, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }

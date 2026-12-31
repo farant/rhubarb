@@ -29,11 +29,13 @@
 #include "harena_dolia.h"
 #include "harena_elementa.h"
 #include "harena_fauces.h"
+#include "harena_furtum.h"
 #include "harena_hypogeum.h"
 #include "harena_iactus.h"
 #include "harena_machinae.h"
 #include "harena_merces.h"
 #include "harena_saltus.h"
+#include "harena_turba.h"
 #include "harena_vorago.h"
 #include "piscina.h"
 #include "pugna.h"
@@ -61,7 +63,13 @@ nomen structura {
                            s32  vorago_per;
                            s32  bellum_per;
                            s32  circus_per;
-                           s32  machinae;     /* harena.machinae */
+                           s32  furtum_per;
+                           s32  asseclae;     /* quot lusor habeat: sine
+                                               * eis furtum abest */
+                           s32 turba_per;
+                           s32 turba_puncta; /* minimum */
+                           s32 puncta;       /* lusoris primi impensa */
+                           s32 machinae;     /* harena.machinae */
 } HarenaDescensusMores;
 
 /* qualia sola descensus habeat */
@@ -71,7 +79,9 @@ nomen enumeratio {
     HARENA_DESCENSUS_CARRUS,
     HARENA_DESCENSUS_VORAGO,
     HARENA_DESCENSUS_BELLUM,
-    HARENA_DESCENSUS_CIRCUS
+    HARENA_DESCENSUS_CIRCUS,
+    HARENA_DESCENSUS_FURTUM,
+    HARENA_DESCENSUS_TURBA
 } HarenaDescensusLocus;
 
 nomen enumeratio {
@@ -104,11 +114,17 @@ nomen structura {
                                      * hypogeo, potentiae lusoris manent */
       HarenaCircus* circus;
                b32  in_circo;       /* item; oculus post vehiculum */
-               i64  semen;
-               i32  adventus;       /* gradus in loco novo */
-               i32  post_casum;        /* gradus post casum */
-               b32  exitus_licet;   /* vocans ponit */
-               b32  exitus_petitur; /* vocans ante gradum ponit; gradu
+       HarenaTurba* turba;
+               b32  in_turba;       /* item, ut in_bello */
+      HarenaFurtum* furtum;
+               b32  in_furto;       /* item; oculus obliquus, lusor ipse
+                                     * assecla sua est */
+               b32 socius_exspectat;   /* in furto unus ludit */
+               i64 semen;
+               i32 adventus;       /* gradus in loco novo */
+               i32 post_casum;        /* gradus post casum */
+               b32 exitus_licet;   /* vocans ponit */
+               b32 exitus_petitur; /* vocans ante gradum ponit; gradu
                                      * consumitur */
                b32 ad_exitum;      /* lusor ad scalam sursum stat et eam
                                      * spectat: monendus */
@@ -195,6 +211,14 @@ harena_descensus_in_circum (
     constans HarenaDescensusMores* mores,
                               s32  profunditas);
 
+/* idem ubi lusor rapulum est (harena_furtum.h). FALSUM: duo ludunt */
+b32
+harena_descensus_in_furtum (
+                  HarenaDescensus* d,
+                            Pugna* pugna,
+    constans HarenaDescensusMores* mores,
+                              s32  profunditas);
+
 /* quale solum  sit cum ex superiore descenditur */
 HarenaDescensusLocus
 harena_descensus_locus (
@@ -204,6 +228,14 @@ harena_descensus_locus (
 /* idem in campo belli (harena_bellum.h) */
 b32
 harena_descensus_in_bellum (
+                  HarenaDescensus* d,
+                            Pugna* pugna,
+    constans HarenaDescensusMores* mores,
+                              s32  profunditas);
+
+/* idem in campo turbae (harena_turba.h) */
+b32
+harena_descensus_in_turbam (
                   HarenaDescensus* d,
                             Pugna* pugna,
     constans HarenaDescensusMores* mores,

@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2608 questions in 733 units · quomodo 1482 · cur 352 · quid 361 · possumne 413</p>
+<p class="nota">2609 questions in 733 units · quomodo 1483 · cur 352 · quid 361 · possumne 413</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -293,10 +293,10 @@
 <li><a href="#harena_saltus">harena_saltus</a> <span class="nota">3</span></li>
 <li><a href="#harena_saltus_campus">harena_saltus_campus</a> <span class="nota">1</span></li>
 <li><a href="#harena_saltus_pictura">harena_saltus_pictura</a> <span class="nota">1</span></li>
-<li><a href="#harena_semitae">harena_semitae</a> <span class="nota">1</span></li>
+<li><a href="#harena_semitae">harena_semitae</a> <span class="nota">2</span></li>
 <li><a href="#harena_vorago">harena_vorago</a> <span class="nota">2</span></li>
 <li><a href="#harena_vorago_aula">harena_vorago_aula</a> <span class="nota">1</span></li>
-<li><a href="#harena_vorago_campus">harena_vorago_campus</a> <span class="nota">2</span></li>
+<li><a href="#harena_vorago_campus">harena_vorago_campus</a> <span class="nota">3</span></li>
 <li><a href="#harena_vorago_pictura">harena_vorago_pictura</a> <span class="nota">1</span></li>
 <li><a href="#harena_vorago_scaena">harena_vorago_scaena</a> <span class="nota">1</span></li>
 <li><a href="#harena_vorago_sermones">harena_vorago_sermones</a> <span class="nota">1</span></li>
@@ -4041,6 +4041,8 @@
 <ol class="quaestiones">
 <li id="harena_semitae-1"><span class="status">quomodo</span>how do I make a stretch with three rails, seen from behind?
 <div class="responsum">Call harena_semitas_generare with a place, a speed and a difficulty. It fills in the obstacles, one written path through them, and the acorns on that path. harena_semitarum_conversio then says how far the camera has turned, harena_semitarum_apertura how far apart the rails are.<br><span class="nota">symbolum <code>harena_semitas_generare</code> · via <a href="../lib/harena_semitae.c"><code>lib/harena_semitae.c</code></a></span></div></li>
+<li id="harena_semitae-2"><span class="status">quomodo</span>how do I draw something on a bent or parted stretch?
+<div class="responsum">The rules count along a straight way: x along it, z = rail number times HARENA_SEMITAE_LATITUDO. Give both to harena_semitarum_locus and it says where that is in the world, which way the rail heads there and how much it leans. Only pictures and the place of the player ask it, the rules never do.<br><span class="nota">symbolum <code>harena_semitarum_locus</code> · via <a href="../lib/harena_semitae.c"><code>lib/harena_semitae.c</code></a></span></div></li>
 </ol>
 
 <h2 id="harena_vorago">harena_vorago</h2>
@@ -4066,6 +4068,8 @@
 <div class="responsum">Add a kind to HarenaResGenus, its solid parts to the table behind harena_res_forma, its number to harena_vorago_mensam_instruere or harena_vorago_cameram_instruere, and its model to lib/harena_vorago_pictura.c.<br><span class="nota">symbolum <code>harena_res_forma</code> · via <a href="../lib/harena_vorago_campus.c"><code>lib/harena_vorago_campus.c</code></a></span></div></li>
 <li id="harena_vorago_campus-2"><span class="status">quomodo</span>how do I add another setting for a hole floor, like the alchemist's lab?
 <div class="responsum">Add a kind to HarenaCameraGenus, its tables of things next to MENSAE_OFFICINAE and CERTAE_OFFICINAE in lib/harena_vorago_campus.c, its guards to harena_aula_incipere, and let harena_vorago_camerae_genus choose it.<br><span class="nota">symbolum <code>harena_vorago_camerae_genus</code> · via <a href="../lib/harena_vorago.c"><code>lib/harena_vorago.c</code></a></span></div></li>
+<li id="harena_vorago_campus-3"><span class="status">quomodo</span>how do I change the toy castle on the monsters' table?
+<div class="responsum">The figures, trees and dice are one row each in the table LOCI in lib/harena_ludicrum.c; walls, towers, gate and keep are built from loose blocks by _murum_ponere, _turrim_ponere, _frontem_ponere and _arcem_ponere. Blocks must stand still by themselves: probatio_harena_vorago checks it.<br><span class="nota">symbolum <code>harena_ludicrum_instruere</code> · via <a href="../lib/harena_ludicrum.c"><code>lib/harena_ludicrum.c</code></a></span></div></li>
 </ol>
 
 <h2 id="harena_vorago_pictura">harena_vorago_pictura</h2>

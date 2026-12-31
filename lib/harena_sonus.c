@@ -479,6 +479,7 @@ _effectus_parare (
     }
     (vacuum)sonus_perpetuus_parare(&s->rotae, s->ambiens,
         "harena_rotae", ROTAE, II, CI);
+    cantus_virgae_parare(&s->cantus, s->ambiens);
     (vacuum)sonus_musicus_parare(&s->musica, s->ambiens,
         s->ambiens->piscina, NIHIL);
 }
@@ -660,6 +661,16 @@ harena_sonum_rotarum (
 }
 
 vacuum
+harena_sonum_cantus (
+    HarenaSonus* s,
+            b32  sonat,
+            f32  dextrorsum,
+            f32  sursum)
+{
+    cantus_virgae_moderari(&s->cantus, sonat, dextrorsum, sursum);
+}
+
+vacuum
 harena_sonum_musicae (
            HarenaSonus* s,
     constans character* titulus,
@@ -687,6 +698,7 @@ harena_sonum_fovere (
         redde;
     }
     sonus_perpetuus_curare(&s->rotae, ms);
+    cantus_virgae_curare(&s->cantus, ms);
     sonus_musicus_curare(&s->musica, ms);
 }
 

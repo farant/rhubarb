@@ -233,7 +233,7 @@
     <familia titulus="pulvis" moduli="pulvis pulvis_mundus" utitur="mundus"/>
     <familia titulus="campanae" moduli="campana_horae campana_statua campanae_infixum" utitur="mercator_pictura"
              descriptio="campana oppidi: quando pulset, qualis videatur, liber campanarum infixus"/>
-    <familia titulus="sonus_loci" moduli="sonus_loci sonus_ambiens sonus_brevis sonus_ignis sonus_musicus sonus_perpetuus"/>
+    <familia titulus="sonus_loci" moduli="sonus_loci cantus_virgae sonus_ambiens sonus_brevis sonus_ignis sonus_musicus sonus_perpetuus"/>
     <familia titulus="sonus_terrae" moduli="sonus_terrae"
              utitur="sonus_loci terrenum"/>
     <familia titulus="grex" moduli="grex grex_constitutio"/>
@@ -353,6 +353,7 @@
              descriptio="ludus tertius: conclave certaminis, oculus fixus obliquus; ambulatorem et compagem applicationum nescit"
              moduli="explosio harena_dolia harena_acta harena_apparatus harena_arbor harena_artes
                      harena_bellum harena_bellum_campus harena_bellum_pictura
+                     harena_turba harena_turba_pictura turba_auctus
                      harena_carrus harena_carrus_campus
                      harena_carrus_pictura
                      harena_circus harena_circus_campus harena_circus_pictura
@@ -372,6 +373,7 @@
                      harena_pictura harena_saltus harena_saltus_campus
                      harena_saltus_pictura harena_scriptura harena_sedes harena_semitae
                      harena_sonus
+                     harena_ludicrum harena_ludicrum_pictura
                      harena_vorago harena_vorago_aula harena_vorago_campus
                      harena_vorago_pictura harena_vorago_scaena
                      harena_vorago_sermones sermones

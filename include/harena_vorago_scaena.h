@@ -117,12 +117,14 @@ harena_scaena_petenda (
              StereometriaVector* locus);
 
 /* LUSOR MACHINALIS: proxima res quae foramen intrare possit;
- * @vices proximae praetereuntur. FALSUM: nulla */
+ * @vices proximae praetereuntur; @in_atrio: solum in atrio castelli
+ * (harena_ludicrum.h). FALSUM: nulla */
 b32
 harena_scaena_proximam_quaerere (
     constans HarenaVoragoScaena* s,
                  constans Pugna* p,
                             i32  vices,
+                            b32  in_atrio,
              StereometriaVector* locus);
 
 /* foramen ad (x, z) ducere; @ieiunium gradus sine cibo: tum circuit */
