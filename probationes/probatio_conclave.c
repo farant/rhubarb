@@ -499,12 +499,15 @@ _contendentes (
     }
     per (k = ZEPHYRUM; k < n; k++)
     {
-        s32 j;
+        constans StatuaMateria* a = &statuae.fixa->materiae[
+            c[k].materiae[ZEPHYRUM]];
+        constans StatuaMateria* b = &statuae.fixa->materiae[
+            c[k].materiae[I]];
+                           s32  j;
 
-        si (   c[k].materiae[ZEPHYRUM] == c[k].materiae[I]
+        si (   a == b
             || (c[k].axis == I && !c[k].positiva) || c[k].tectus
-            || statuae.fixa->materiae[c[k].materiae[ZEPHYRUM]].umbra_sola
-            || statuae.fixa->materiae[c[k].materiae[I]].umbra_sola)
+            || a->umbra_sola || b->umbra_sola)
         {
             perge;
         }

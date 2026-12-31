@@ -558,8 +558,8 @@ _sella (
         conclave_capsa(f, TINCTA_LIGNUM_VETUS, t - 0.03f, t + 0.03f,
             0.49f, alta, -semi, -semi + 0.06f);
         conclave_capsa(f, TINCTA_LIGNUM, -semi + 0.06f, semi - 0.06f,
-            alta - 0.12f - 0.18f * (f32)k, alta - 0.03f - 0.18f * (f32)k, -semi
-            + 0.01f, -semi + 0.05f);
+            alta - 0.12f - 0.18f * (f32)k, alta - 0.03f
+            - 0.18f * (f32)k, -semi + 0.01f, -semi + 0.05f);
     }
 }
 
