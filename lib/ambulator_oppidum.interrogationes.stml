@@ -1,0 +1,23 @@
+<interrogationes unitas="ambulator_oppidum">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how does the town load as the player walks up, without a long frame?
+    <responsum symbolum="ambulator_oppidum_curare ambulator_oppidum_opera AMBULATOR_OPPIDUM_INCIPIT AMBULATOR_OPPIDUM_PARATUM" via="include/ambulator_oppidum.h">Call
+      ambulator_oppidum_curare every frame with the player's place. Within
+      INCIPIT of the town's edge a worker builds the textures and statues
+      while a simple far town is still drawn; within PARATUM they have to be
+      there, so it waits if they are not. When it returns VERUM, hand
+      ambulator_oppidum_opera's statues to the terrain again.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what happens to the town's memory when the player walks away?
+    <responsum symbolum="ambulator_oppidum_purgare AMBULATOR_OPPIDUM_ABEST">Beyond
+      ABEST the far town is drawn at once and the statues are only set
+      aside, because terrain jobs may still read them. Call
+      ambulator_oppidum_purgare when no terrain job runs: it frees them and
+      calls the dimissio for each statue. The textures are kept, so the
+      next visit is quick.</responsum>
+  </interrogatio>
+
+</interrogationes>
