@@ -914,6 +914,8 @@ nomen structura {
                     b32 machina;         /* pictor machinae electus */
                     i32 pictor;          /* PICTOR_* */
                     f64 ms_transituum[TRANSITUS_LUCIS];
+                    f64 facies_focorum;     /* summae quadrorum */
+                    f64 trianguli_focorum;
                                           /* summae: umbrae, caelum,
                                            * scaena, nebula, tonus */
                     i32 generatio;       /* statuarum paratarum */
@@ -3530,11 +3532,16 @@ _machinam_notare (
         PictrixMemoria m;
 
         pictrix_memoria(cursus->pro.pictrix, &m);
-        sprintf(linea, "onus: trianguli %u, umbrarum %u, partes parvae"
+        sprintf(linea, "onus: trianguli %u, umbrarum %u; umbrae focorum per"
+            " quadrum: facies %.2f, trianguli %.0f; partes parvae"
             " omissae %u; memoria machinae KiB: vertices %u indices %u"
             " mutabiles %u texturae %u metae %u fenestra %u",
             (insignatus integer)cursus->numeri.trianguli,
             (insignatus integer)cursus->numeri.trianguli_umbrarum,
+            cursus->facies_focorum / (cursus->quadra_machinae > ZEPHYRUM
+                ? (f64)cursus->quadra_machinae : 1.0),
+            cursus->trianguli_focorum / (cursus->quadra_machinae
+                > ZEPHYRUM ? (f64)cursus->quadra_machinae : 1.0),
             (insignatus integer)cursus->numeri.parvae,
             (insignatus integer)(m.vertices >> X),
             (insignatus integer)(m.indices >> X),
@@ -9684,6 +9691,9 @@ _scaenam_pingere (
             &cursus->numeri))
         {
             cursus->quadra_machinae++;
+            cursus->facies_focorum     += (f64)cursus->numeri.facies_focorum;
+            cursus->trianguli_focorum  += (f64)cursus->numeri
+                .trianguli_focorum;
             _domus_numerare(cursus);
         }
         commentarius_finire(cursus->notae);
