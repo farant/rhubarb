@@ -1958,6 +1958,22 @@ _bullam_temporis_capere (
     }
 }
 
+/* mercator de eis loquitur quae lusor didicit */
+interior vacuum
+_eruditionem_dare (
+    Cursus* cursus)
+{
+    Eruditio e;
+
+    si (!cursus->sermo.valet)
+    {
+        redde;
+    }
+    e = cursus->possessiones.eruditio;
+    eruditio_unire(&e, &cursus->eruditio_addita);
+    sermo_eruditionem_ponere(&cursus->sermo, &e);
+}
+
 interior vacuum
 _hypogeum_intrare (
     Cursus* cursus);
@@ -7690,7 +7706,7 @@ _scaenam_pingere (
         }
         _defectus_curare(cursus, mutata);
         sermo_mercatoris_pingere(&cursus->sermo, &scaena.oculus, x, y,
-            latitudo, altitudo);
+            latitudo, altitudo, NIHIL);
         _lapides_pingere(cursus, &scaena.oculus, x, y, latitudo,
             altitudo);
         redde;
@@ -7705,7 +7721,7 @@ _scaenam_pingere (
     }
     _defectus_curare(cursus, mutata);
     sermo_mercatoris_pingere(&cursus->sermo, &scaena.oculus, x, y,
-        latitudo, altitudo);
+        latitudo, altitudo, NIHIL);
     _lapides_pingere(cursus, &scaena.oculus, x, y, latitudo, altitudo);
 }
 
@@ -8198,6 +8214,8 @@ _hypogeum_intrare (
         {
             ambulator_hypogeum_automaton_ponere(cursus->hypogeum,
                 cursus->antrorum_modus == II);
+            ambulator_hypogeum_sermonem_ponere(cursus->hypogeum,
+                &cursus->sermo);
         }
     }
     si (   !cursus->hypogeum
@@ -8209,6 +8227,7 @@ _hypogeum_intrare (
         _notare(cursus, "hypogeum parari non potest");
         redde;
     }
+    _eruditionem_dare(cursus);
     unda_lusor_purgare(&cursus->unda.lusor,
         &cursus->ambulator.latus.lusor);
     ambulator_aligerum_purgare(&cursus->aliger,
@@ -8816,13 +8835,7 @@ _castra_curare (
         status.pluit = cursus->aura_valet
             && aura_effectus(&cursus->aura).pluvia > PLUVIA_SERMONIS;
     }
-    si (cursus->sermo.valet)
-    {
-        Eruditio e = cursus->possessiones.eruditio;
-
-        eruditio_unire(&e, &cursus->eruditio_addita);
-        sermo_eruditionem_ponere(&cursus->sermo, &e);
-    }
+    _eruditionem_dare(cursus);
     sermo_mercatoris_gradui(&cursus->sermo, &status, (i32)ms);
     si (!adsunt)
     {

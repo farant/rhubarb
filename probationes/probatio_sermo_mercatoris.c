@@ -16,18 +16,13 @@ _agere (
      constans SermoStatus* q,
                       i32  ms)
 {
-    chorda textus;
-
     dum (ms >= QUADRUM)
     {
         sermo_mercatoris_gradui(s, q, QUADRUM);
-        si (s->componenda && s->linea != SERMO_NULLA)
+        si (s->bulla.componenda && s->linea != SERMO_NULLA)
         {
-            textus.datum    = (i8*)s->textus[s->textus_currens];
-            textus.mensura  = (i32)strlen(s->textus[
-                s->textus_currens]);
-            s->componenda   = !loquela_dicere(&s->loquela, textus,
-                s->dicta.verba, s->dicta.verborum, 1280, 720);
+            (vacuum)sermo_bullam_componere(&s->bulla, s->dicta.verba,
+                s->dicta.verborum, 1280, 720);
         }
         ms -= QUADRUM;
     }
@@ -38,7 +33,7 @@ _dicit (
     constans SermoMercatoris* s,
           constans character* pars)
 {
-    redde strstr(s->textus[s->textus_currens], pars) != NIHIL;
+    redde strstr(sermo_bullae_textus(&s->bulla), pars) != NIHIL;
 }
 
 interior SermoStatus
@@ -95,6 +90,44 @@ _sectio_salutatio (
     q.locus = VIII;
     _agere(&s, &q, L);
     CREDO_VERUM(s.linea == SERMO_PLUVIA || s.linea == SERMO_AVE);
+    sermo_mercatoris_claudere(&s);
+}
+
+interior vacuum
+_sectio_hypogeum (
+    CredoContextus* c)
+{
+    SermoMercatoris s;
+        SermoStatus q = _status(5.0f);
+
+    CREDO_NECESSE(sermo_mercatoris_incipere(&s, SARCINA, c->piscina));
+    q.in_hypogeo  = VERUM;
+    q.pluit       = VERUM;
+    _agere(&s, &q, C);
+    CREDO_VERUM(s.linea == SERMO_AVE);
+    CREDO_GRADUS("intus de loco narrat, non de caelo aut corvis");
+    _agere(&s, &q, 15000);
+    CREDO_VERUM(s.linea == SERMO_TENEBRAE);
+    CREDO_GRADUS("linea finita pallescit, deinde abest");
+    dum (s.linea != SERMO_NULLA)
+    {
+        _agere(&s, &q, QUADRUM);
+    }
+    CREDO_VERUM(s.bulla.patet);
+    CREDO_VERUM(s.bulla.evanescit > ZEPHYRUM);
+    CREDO_FALSUM(sermo_bulla_finita(&s.bulla));
+    _agere(&s, &q, 400);
+    CREDO_FALSUM(s.bulla.patet);
+    _agere(&s, &q, 7000);
+    CREDO_VERUM(s.linea == SERMO_FORAMEN);
+    _agere(&s, &q, 14000);
+    CREDO_VERUM(s.linea == SERMO_GIGAS);
+    CREDO_GRADUS("taberna intus ut foris");
+    q.ad_mercem  = VERUM;
+    q.merx       = PECULIUM_PINNA;
+    q.pretium    = 60;
+    _agere(&s, &q, C);
+    CREDO_VERUM(s.linea == SERMO_PRETIUM);
     sermo_mercatoris_claudere(&s);
 }
 
@@ -164,10 +197,10 @@ _sectio_discere (
         chorda_ex_literis("glans", c->piscina)));
     CREDO_VERUM(eruditio_signum_discere(&e, LINGUA_IAPONICA, V));
     sermo_eruditionem_ponere(&s, &e);
-    CREDO_VERUM(s.componenda);
-    s.componenda = FALSUM;
+    CREDO_VERUM(s.bulla.componenda);
+    s.bulla.componenda = FALSUM;
     sermo_eruditionem_ponere(&s, &e);
-    CREDO_FALSUM(s.componenda);
+    CREDO_FALSUM(s.bulla.componenda);
     CREDO_VERUM(s.dicta.verba[dicta_verbum_invenire(&s.dicta,
         chorda_ex_literis("glans", c->piscina))].inventum);
     CREDO_FALSUM(s.dicta.verba[dicta_verbum_invenire(&s.dicta,
@@ -242,6 +275,7 @@ _sectio_sarcina (
 
 hic_manens constans CredoSectio SECTIONES[] = {
     { "salutatio", _sectio_salutatio, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "hypogeum", _sectio_hypogeum, NIHIL, NIHIL, NIHIL, NIHIL },
     { "merces", _sectio_merces, NIHIL, NIHIL, NIHIL, NIHIL },
     { "discere", _sectio_discere, NIHIL, NIHIL, NIHIL, NIHIL },
     { "sarcina", _sectio_sarcina, NIHIL, NIHIL, NIHIL, NIHIL },
