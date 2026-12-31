@@ -219,6 +219,9 @@
  *                cum possessionibus servatur. 0 nulli.
  * -stelarum-manus I  probatio: lapidem ante quem persona stat manus
  *                ficta aperit et ducit
+ * -circuli N     CIRCULI UNDAE (circuli_undae.h): I (ordinarium); 0
+ *                nulli; II persona in unda eos per se petit (pelliculae,
+ *                probationes); III item, sine onere
  * -pannus N      TUNICA LAXA personae (pannus.h): I (ordinarium; 0 sub
  *                passu fixo) ima pars movetur et crura vitat; 0 rigida
  * -pedes N       PEDES IN CLIVO ET SCALIS (pedes.h): I (ordinarium; 0
@@ -530,6 +533,7 @@
 #include "ambulator_silva.h"
 #include "ambulator_stelae.h"
 #include "ambulator_unda.h"
+#include "ambulator_circuli.h"
 #include "ambulator_sermones.h"
 #include "ambulator_fumaria.h"
 #include "ambulator_puteus.h"
@@ -743,6 +747,7 @@ nomen structura {
                    s64 mappa;       /* -mappa: gradus chartae; 0 nulla */
                    s64 pedes;       /* -pedes: 0 positura nuda; -I: I
                                      * nisi passus fixus */
+                   s64 circuli;     /* -circuli */
                    s64 pannus;      /* -pannus: 0 tunica rigida; -I: I
                                      * nisi passus fixus */
                    s64 corvi;       /* -corvi: 0 nulli; -I: I nisi
@@ -1261,6 +1266,7 @@ nomen structura {
      * pressus; B quoque finit */
                       b32 undae_valet;
             AmbulatorUnda unda;
+         AmbulatorCirculi circuli;    /* ante undam: puncta */
           AmbulatorPedes* pedes;      /* NIHIL: -pedes 0 */
            PannusLusoris* pannus;     /* NIHIL: -pannus 0 */
     /* SCANSIO (ambulator_scansio.h): in aere, bulla saltus tenta,
@@ -1313,6 +1319,7 @@ usum_imprimere (vacuum)
         " [-corvi 0|1] [-aves 0|1]\n"
         "                 [-aliger 0|1] [-scansio 0|1]"
         " [-lampyrides 0|1|2]\n"
+        "                 [-circuli 0|1|2|3]\n"
         "                 [-pannus 0|1] [-pedes 0|1] [-viae 0|1]\n"
         "                 [-moderamen 0|1]\n"
         "                 [-pulvis 0|1] [-cadentia 0|1]"
@@ -5785,6 +5792,28 @@ _pulveris_genus (
     redde pulvis_genus_proximum(rgb);
 }
 
+/* circuli post undam. Redde: pingendum */
+interior b32
+_circulos_curare (
+    Cursus* cursus,
+       s64  ms)
+{
+    AmbulatorCirculorumQuadrum q;
+                           b32 fit;
+
+    q.mores     = &cursus->constitutio.circuli;
+    q.unda      = &cursus->unda.lusor;
+    q.lusor     = &cursus->ambulator.latus.lusor;
+    q.nota      = &cursus->possessiones.circuli;
+    q.secundae  = (f32)ms / 1000.0f;
+    fit         = ambulator_circulos_curare(&cursus->circuli, &q);
+    si (cursus->circuli.circuli.nota_mutata)
+    {
+        _possessiones_condere(cursus);
+    }
+    redde fit;
+}
+
 /* unda terrae, post pugnam et ante mundum. Redde: pingendum */
 interior b32
 _undam_curare (
@@ -5793,6 +5822,7 @@ _undam_curare (
 {
       MundusLatusMontatio* m = &cursus->ambulator.latus;
     AmbulatorUndaeQuadrum  q;
+                      b32  fit;
 
     si (!cursus->undae_valet)
     {
@@ -5801,6 +5831,12 @@ _undam_curare (
     si (!_in_terra(cursus) || mundus_latus_intus(m))
     {
         unda_lusor_purgare(&cursus->unda.lusor, &m->lusor);
+        si (circuli_undae_finire(&cursus->circuli.circuli,
+            &cursus->possessiones.circuli))
+        {
+            _possessiones_condere(cursus);
+        }
+        ambulator_circulos_purgare(&cursus->circuli);
         redde FALSUM;
     }
     q.mores         = &cursus->constitutio.unda;
@@ -5810,7 +5846,11 @@ _undam_curare (
     q.secundae      = (f32)ms / 1000.0f;
     ambulator_undam_personae(&cursus->unda, m->persona,
         m->tituli_personae, m->generatio_statuarum);
-    si (!ambulator_undam_curare(&cursus->unda, &m->lusor, &q))
+    ambulator_circulos_ducere(&cursus->circuli, &cursus->unda.lusor,
+        &m->lusor);
+    fit  = ambulator_undam_curare(&cursus->unda, &m->lusor, &q);
+    fit  = _circulos_curare(cursus, ms) || fit;
+    si (!fit)
     {
         redde FALSUM;
     }
@@ -7358,7 +7398,12 @@ _terrenum_parare (
         ? pannus_lusoris_creare(cursus->piscina) : NIHIL;
     (vacuum)ambulator_undam_initiare(&cursus->unda, cursus->piscina,
         &cursus->regio_limacum);
-    cursus->undae_valet = VERUM;
+    (vacuum)ambulator_circulos_initiare(&cursus->circuli,
+        cursus->piscina, &cursus->regio_limacum);
+    cursus->circuli.vetiti          = optiones->circuli == ZEPHYRUM;
+    cursus->circuli.ducit           = optiones->circuli >= II;
+    cursus->circuli.dux.sine_onere  = optiones->circuli >= III;
+    cursus->undae_valet             = VERUM;
     cursus->scansio_valet = optiones->scansio > ZEPHYRUM
         && ambulator_scansionem_initiare(&cursus->scansio,
                cursus->piscina, cursus->terra.tesserae,
@@ -7438,6 +7483,7 @@ _terrenum_parare (
         && cursus->tempus.genus == HOROLOGIUM_LUDI_VERUM)
     {
         ambulator_undam_sonare(&cursus->unda, &cursus->sonus);
+        ambulator_circulos_sonare(&cursus->circuli, &cursus->sonus);
         ambulator_aligerum_sonare(&cursus->aliger, &cursus->sonus);
         ambulator_aves_sonare(&cursus->aves, &cursus->sonus);
     }
@@ -9213,6 +9259,7 @@ _scaenam_implere (
                     lusor->corpus.z));
         }
         (vacuum)ambulator_undam_locare(&cursus->unda, l);
+        (vacuum)ambulator_circulos_locare(&cursus->circuli, l);
     }
     si (cursus->aliger_valet && _in_terra(cursus))
     {
@@ -9650,6 +9697,11 @@ _lapides_pingere (
     ambulator_stelas_pingere(&cursus->stelae, oculus,
         &cursus->possessiones.eruditio, x, y, latitudo, altitudo,
         cursus->ambulator.per_moderamen ? "[X]" : "[J]");
+    si (cursus->undae_valet)
+    {
+        ambulator_circulos_pingere(&cursus->circuli, x, y, latitudo,
+            altitudo);
+    }
 }
 
 /* statuae novae machinae traduntur: quas quadrum petit statim, ceterae
@@ -11804,6 +11856,13 @@ _pictricem_parare (
         fprintf(stderr, "ambulator: lapides scripti ludi non"
             " possunt\n");
     }
+    si (   cursus->undae_valet && cursus->pro.pictrix
+        && cursus->litterae
+        && !ambulator_circulos_machinae_ligare(&cursus->circuli,
+               cursus->piscina, cursus->pro.pictrix, cursus->litterae))
+    {
+        fprintf(stderr, "ambulator: puncta circulorum non videntur\n");
+    }
     si (   cursus->pro.pictrix && cursus->litterae
         && ambulator_charta_potest(&cursus->charta_insulae)
         && !charta_visum_ligare(&cursus->chartae_visus, cursus->piscina,
@@ -12258,6 +12317,12 @@ interior vacuum
 _servatum_claudere (
     Cursus* cursus)
 {
+    si (cursus->undae_valet)
+    {
+        (vacuum)circuli_undae_finire(&cursus->circuli.circuli,
+            &cursus->possessiones.circuli);
+        ambulator_circulos_purgare(&cursus->circuli);
+    }
     _possessiones_condere(cursus);
     possessiones_claudere(cursus->servatae);
     cursus->servatae = NIHIL;
@@ -13220,6 +13285,7 @@ _finire (
         sermo_mercatoris_claudere(&cursus->sermo);
         ambulator_sermones_claudere(&cursus->sermones);
         ambulator_stelas_solvere(&cursus->stelae);
+        ambulator_circulos_solvere(&cursus->circuli);
         charta_visum_solvere(&cursus->chartae_visus);
         si (cursus->hortus)
         {
@@ -13727,6 +13793,7 @@ _optiones_legere (
     optiones->antra               = -I;
     optiones->castra              = -I;
     optiones->pedes               = -I;
+    optiones->circuli             = I;
     optiones->pannus              = -I;
     optiones->viae                = -I;
     optiones->stelae              = -I;
@@ -14165,6 +14232,11 @@ _optiones_legere (
         {
             bene = _numerum_legere(valor, ZEPHYRUM,
                 CHARTA_GRADUS_MAXIMUS, &optiones->mappa);
+        }
+        alioquin si (strcmp(argv[k], "-circuli") == ZEPHYRUM)
+        {
+            bene = _numerum_legere(valor, ZEPHYRUM, III,
+                &optiones->circuli);
         }
         alioquin si (strcmp(argv[k], "-pannus") == ZEPHYRUM)
         {

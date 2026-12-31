@@ -34,6 +34,7 @@
 #include "artes_praemium.h"
 #include "aura.h"
 #include "cadentia.h"
+#include "circuli_undae.h"
 #include "grex.h"
 #include "harena_elementa.h"
 #include "harena_iactus.h"
@@ -71,6 +72,7 @@ nomen structura {
           MundusLusorMores lusor;
        TormentumLusorMores tormentum;
             UndaLusorMores unda;          /* quoque gradu lecti */
+         CirculiUndaeMores circuli;       /* quoque gradu lecti */
           AligerLusorMores aliger;        /* quoque gradu lecti */
                 PugnaMores pugna;         /* quoque gradu lecti */
                 GigasMores gigantis;      /* quoque gradu lecti */
