@@ -199,9 +199,9 @@
  *                fortasse eodem moderamine alibi ludit). Cum -passus
  *                numquam legitur
  * -lampyrides N  LAMPYRIDES (lampyrides.h) vesperis veris exeuntis et
- *                aestatis super prata, ripas, margines silvarum: 0
- *                (ordinarium, donec Fran eas viderit) nullae, I
- *                adsunt; II probatio: prata semper in concentu micant
+ *                aestatis super prata, ripas, margines silvarum: I
+ *                (ordinarium; cum -passus 0) adsunt; 0 nullae;
+ *                II probatio: prata semper in concentu micant
  * -cadentia N    RES CADENTES: I (ordinarium) nix hieme cadit et
  *                folia autumno ex arboribus latifoliis; in arca
  *                circa personam vivunt et eam sequuntur; 0 nullae.
@@ -9802,6 +9802,10 @@ _passum_iudicare (
     {
         optiones->stelae = optiones->passus.activus ? ZEPHYRUM : I;
     }
+    si (optiones->lampyrides < ZEPHYRUM)
+    {
+        optiones->lampyrides = optiones->passus.activus ? ZEPHYRUM : I;
+    }
     si (optiones->corvi < ZEPHYRUM)
     {
         optiones->corvi = optiones->passus.activus ? ZEPHYRUM : I;
@@ -9897,7 +9901,7 @@ _optiones_legere (
     optiones->stelae              = -I;
     optiones->stelarum_manus      = ZEPHYRUM;
     optiones->corvi               = -I;
-    optiones->lampyrides          = ZEPHYRUM;
+    optiones->lampyrides          = -I;
     optiones->pugna               = -I;
     optiones->moderamen           = -I;
     optiones->pulvis              = I;
