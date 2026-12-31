@@ -137,7 +137,8 @@
  *                ("0", "100,200") in quibus vertitur, ut clavis F3.
  *                Sine optione valet quod homo elegit: clavis F3
  *                ubique, aut in indice personarum Tab (View).
- *                In tabula communi "pictura.tuber" est et servatur. -qualitas eam vincit
+ *                In tabula communi "pictura.tuber" est et servatur.
+ *                -qualitas eam vincit
  * -charta N      charta graphica N-ta systematis (Direct3D, a I)
  * -ficta S       MODERAMEN FICTUM in fenestra (ad imagines sine
  *                manu capiendas): S est series segmentorum puncto
