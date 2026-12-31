@@ -1,0 +1,28 @@
+<interrogationes unitas="pannus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make cloth that swings and stays out of the body?
+    <responsum symbolum="pannus_creare pannus_gradi PannusForma PannusMembrum">Give
+      pannus_creare the points of the cloth at rest (rows from the top,
+      the top row is fixed) and the limbs as tapered capsules. Each
+      frame call pannus_gradi with the matrix of the body, one matrix
+      per limb, the wind and the time. Read the points with
+      pannus_puncta; they are relative to pannus_origo.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does the cloth not sag when the figure stands still?
+    <responsum symbolum="PannusMores">The rest shape already includes
+      its weight. Gravity only acts when the body leans, so a standing
+      figure looks exactly as it was modelled.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>what do I do with cloth after a teleport?
+    <responsum symbolum="pannus_quiescere">A jump of the figure faster
+      than about 90 units per second resets the cloth by itself. For a
+      shorter one call pannus_quiescere: the next step starts from the
+      rest shape.</responsum>
+  </interrogatio>
+
+</interrogationes>

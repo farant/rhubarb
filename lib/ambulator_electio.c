@@ -20,6 +20,7 @@
 #define PAGINA_Y          4
 #define PAGINA_ALTITUDO   172
 #define ORDO_PRIMUS       19
+#define NOMINIS_Y         116          /* figurae omnes supra */
 #define ORDINIS_SPATIUM   19
 #define ORDINIS_LITTERAE  17           /* quot in linea capiantur */
 #define SCAENAE_MEDIUM    100
@@ -662,6 +663,8 @@ _creationem_pingere (
           i32 medium = PAGINA_X + PAGINA_LATITUDO / II;
     character textus[LXXX];
           i32 k;
+          i32 spatium = (NOMINIS_Y - III - ORDO_PRIMUS)
+              / PERSONAE_LUDI;
 
     _campum(p, PAGINA_X, PAGINA_Y, PAGINA_LATITUDO, PAGINA_ALTITUDO,
         PAGINA);
@@ -669,17 +672,17 @@ _creationem_pingere (
         ? "Who is this?" : "New character");
     per (k = ZEPHYRUM; k < PERSONAE_LUDI; k++)
     {
-        i32 y = ORDO_PRIMUS + k * XII;
+        i32 y = ORDO_PRIMUS + k * spatium;
 
         si (k == e->persona)
         {
-            _campum(p, PAGINA_X + II, y - II, PAGINA_LATITUDO - IV, XI,
-                ELECTA);
+            _campum(p, PAGINA_X + II, y - I, PAGINA_LATITUDO - IV,
+                spatium, ELECTA);
         }
         _textum(p, PAGINA_X + VI, y, k == e->persona ? AURUM : CLARUS,
             persona_ludi(k)->monstrandus);
     }
-    _medium(p, medium, 116, PALLIDUS, "Name");
+    _medium(p, medium, NOMINIS_Y, PALLIDUS, "Name");
     sprintf(textus, "< %s >", TITULI[e->titulus]);
     _medium(p, medium, 128, AURUM, textus);
     si (e->vetus)
