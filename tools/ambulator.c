@@ -1170,7 +1170,7 @@ nomen structura {
      * indice personarum currit. Dum in_electione mundus stat */
          AmbulatorElectio* electio;
    AmbulatorElectioScaena* electionis_scaena;
-           MundiTransitus* transitus;          /* vocantis */
+           MundiTransitus* mundi_transitus;    /* vocantis */
                       i32  mundus_indicis;     /* qui nunc patet */
               GradusAequi  electionis_aequi;
                       f32  electionis_mundi;
@@ -11851,9 +11851,9 @@ _mundum_mutare (
     {
         redde FALSUM;
     }
-    cursus->transitus->petitus  = VERUM;
-    cursus->transitus->mundus   = e->mundus;
-    strcpy(cursus->transitus->via, e->via);
+    cursus->mundi_transitus->petitus  = VERUM;
+    cursus->mundi_transitus->mundus   = e->mundus;
+    strcpy(cursus->mundi_transitus->via, e->via);
     cursus->ambulator.exeundum = VERUM;
     _notare(cursus, "mundus mutatur");
     redde VERUM;
@@ -11877,12 +11877,12 @@ _mundos_offerre (
         e->mundorum  = n;
         e->mundus    = cursus->mundus_indicis;
     }
-    si (cursus->in_electione && cursus->transitus->via[ZEPHYRUM])
+    si (cursus->in_electione && cursus->mundi_transitus->via[ZEPHYRUM])
     {
-        strcpy(e->via, cursus->transitus->via);
-        cursus->transitus->via[ZEPHYRUM]  = '\0';
-        cursus->electio_intrat            = VERUM;
-        cursus->velum                     = 1.0f;
+        strcpy(e->via, cursus->mundi_transitus->via);
+        cursus->mundi_transitus->via[ZEPHYRUM]  = '\0';
+        cursus->electio_intrat                  = VERUM;
+        cursus->velum                           = 1.0f;
     }
 }
 
@@ -12097,8 +12097,9 @@ _electionem_incipere (
         {
             _asseclas_parare(cursus);
         }
-        _electionem_monstrare(cursus, cursus->transitus->via[ZEPHYRUM]
-            ? cursus->transitus->via : NIHIL);
+        _electionem_monstrare(cursus,
+            cursus->mundi_transitus->via[ZEPHYRUM]
+                ? cursus->mundi_transitus->via : NIHIL);
         _mundos_offerre(cursus);
     }
     si (cursus->in_electione)
@@ -14390,7 +14391,7 @@ _cursum_facere (
         redde I;
     }
     memset(cursus, ZEPHYRUM, magnitudo(*cursus));
-    cursus->transitus       = transitus;
+    cursus->mundi_transitus = transitus;
     cursus->mundus_indicis  = mundus_indicis;
     cursus->gigantis_vita   = -I;
     arboretum_initiare(&cursus->arboretum, AMBULATOR_SPECIES,

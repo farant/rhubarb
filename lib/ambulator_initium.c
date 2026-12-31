@@ -52,6 +52,26 @@ ambulator_initii_mundus_insulae (
     redde ZEPHYRUM;
 }
 
+/* exemplar NUL terminatum; chorda vacua "" fit, non NIHIL */
+interior character*
+_exemplar (
+      chorda  s,
+    Piscina* piscina)
+{
+    character* textus = (character*)piscina_allocare(piscina,
+        (memoriae_index)s.mensura + I);
+
+    si (textus)
+    {
+        si (s.mensura > ZEPHYRUM)
+        {
+            memcpy(textus, s.datum, s.mensura);
+        }
+        textus[s.mensura] = '\0';
+    }
+    redde textus;
+}
+
 b32
 ambulator_initium_instituere (
          Constitutio* tabula,
@@ -74,7 +94,7 @@ ambulator_initii_verba (
                      : ZEPHYRUM;
 
     redde ansa == ZEPHYRUM ? ""
-        : chorda_ut_cstr(constitutio_textus(tabula, ansa), piscina);
+        : _exemplar(constitutio_textus(tabula, ansa), piscina);
 }
 
 b32
@@ -208,13 +228,12 @@ ambulator_initium_dilatare (
             sine_servato = VERUM;
         }
     }
-    servata = chorda_ut_cstr(chorda_ex_literis(memoria, piscina),
-        piscina);
+    servata = _exemplar(chorda_ex_literis(memoria, piscina), piscina);
     si (mundus)
     {
         n += _verborum(mundus->verba, ' ');
-        mundi = chorda_ut_cstr(chorda_ex_literis(mundus->verba,
-            piscina), piscina);
+        mundi = _exemplar(chorda_ex_literis(mundus->verba, piscina),
+            piscina);
     }
     d->argc  = ZEPHYRUM;
     d->argv  = (character**)piscina_allocare_ordinatum(piscina,
