@@ -17,6 +17,7 @@
 
 #include "latina.h"
 #include "oppidum.h"
+#include "oppidum_substructio.h"
 #include "piscina.h"
 #include "statua_structor.h"
 
@@ -37,6 +38,7 @@ nomen structura {
  *
  * @aqua, @datum: superficies aquae in axibus et partibus oppidi, ut
  *         OppidumAltitudo; OPPIDUM_RIPA_SICCA ubi nulla est
+ * @murus: iter eum vitat; NIHIL licet
  *
  * Redde: NIHIL si argumentum NIHIL aut memoria deficit. Aqua longinqua
  *        aut rupes sine itinere: adest FALSUM
@@ -45,6 +47,7 @@ OppidumRipa*
 oppidum_viam_ripae_ducere (
              Piscina* piscina,
     constans Oppidum* o,
+    constans OppidumSubstructio* murus,
      OppidumAltitudo  aqua,
      constans vacuum* datum);
 

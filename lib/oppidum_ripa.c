@@ -18,7 +18,9 @@
 #define STATUS       (CELLAE * LIBRAE * DIRECTIONES)
 #define SEMI         (U * VII / V)
 #define DISCUS       (U * VII / IV)
-#define LIBERUM      (U * III / II)
+#define A_DOMO       (U * V / II)     /* medium viae ab operibus */
+#define A_VIA        (U * III / II)    /* ultra marginem eius */
+#define A_MURO       (U * V / II)
 #define FLEXUS       II              /* summus per passum */
 #define INFINITUM    0x3FFFFFFF
 #define PES_MERSUS   U
@@ -41,6 +43,7 @@ nomen structura {
 
 nomen structura {
     constans Oppidum* o;
+    constans OppidumSubstructio* murus;
                  s32  x0;
                  s32  z0;
                Cella* cellae;
@@ -179,6 +182,116 @@ _status (
     redde (cella * LIBRAE + libra) * DIRECTIONES + directio;
 }
 
+/* distantia a segmento */
+interior s32
+_a_segmento (
+    s32 x,
+    s32 z,
+    s32 a_x,
+    s32 a_z,
+    s32 b_x,
+    s32 b_z)
+{
+    s32 d_x  = b_x - a_x;
+    s32 d_z  = b_z - a_z;
+    s64 l    = (s64)d_x * d_x + (s64)d_z * d_z;
+    s64 p    = (s64)(x - a_x) * d_x + (s64)(z - a_z) * d_z;
+
+    p = p < ZEPHYRUM ? ZEPHYRUM : p > l ? l : p;
+    si (l > ZEPHYRUM)
+    {
+        a_x += (s32)(p * d_x / l);
+        a_z += (s32)(p * d_z / l);
+    }
+    redde _longitudo(x - a_x, z - a_z);
+}
+
+/* opera oppidi via occupata: domus, viae, moenia, murus sustinens.
+ * (oppidum_spatium iuxta vias spatium non dicit) */
+interior b32
+_obstat (
+    constans Iter* t,
+              s32  x,
+              s32  z,
+              s32  y)
+{
+    constans Oppidum* o = t->o;
+                 s32  k;
+                 s32  i;
+
+    per (k = ZEPHYRUM; k < o->aedificiorum; k++)
+    {
+        constans OppidumAedificium* a = &o->aedificia[k];
+                               b32  intus = VERUM;
+
+        si (   x < a->x[ZEPHYRUM] - U * XXX || x > a->x[ZEPHYRUM] + U
+                * XXX
+            || z < a->z[ZEPHYRUM] - U * XXX || z > a->z[ZEPHYRUM] + U
+                * XXX)
+        {
+            perge;
+        }
+        per (i = ZEPHYRUM; i < IV; i++)
+        {
+            s32 j = (i + I) & III;
+
+            si (_a_segmento(x, z, a->x[i], a->z[i], a->x[j], a->z[j])
+                < A_DOMO)
+            {
+                redde VERUM;
+            }
+            intus = intus && (s64)(a->x[j] - a->x[i]) * (z - a->z[i])
+                - (s64)(a->z[j] - a->z[i]) * (x - a->x[i]) >= ZEPHYRUM;
+        }
+        si (intus)
+        {
+            redde VERUM;
+        }
+    }
+    per (k = ZEPHYRUM; k < o->taeniarum; k++)
+    {
+        constans OppidumTaenia* v = &o->taeniae[k];
+
+        per (i = ZEPHYRUM; i + I < v->puncta; i++)
+        {
+            s32 semi = _longitudo(v->a_x[i] - v->b_x[i], v->a_z[i]
+                - v->b_z[i]) / II;
+
+            si (_a_segmento(x, z, (v->a_x[i] + v->b_x[i]) / II,
+                    (v->a_z[i] + v->b_z[i]) / II, (v->a_x[i + I]
+                        + v->b_x[i + I]) / II, (v->a_z[i + I]
+                        + v->b_z[i + I]) / II) < semi + A_VIA)
+            {
+                redde VERUM;
+            }
+        }
+    }
+    per (k = ZEPHYRUM; k < o->murorum; k++)
+    {
+        constans OppidumMurus* w = &o->muri[k];
+
+        si (_a_segmento(x, z, w->x[ZEPHYRUM], w->z[ZEPHYRUM], w->x[I],
+                w->z[I]) < w->crassitudo / II + A_MURO)
+        {
+            redde VERUM;
+        }
+    }
+    per (k = ZEPHYRUM; t->murus && k < t->murus->camporum; k++)
+    {
+        constans OppidumCampus* c = &t->murus->campi[k];
+        constans OppidumPila*   a = &t->murus->pilae[c->a];
+        constans OppidumPila*   b = &t->murus->pilae[c->b];
+
+        si (_a_segmento(x, z, a->x, a->z, b->x, b->z)
+            < oppidum_substructionis_foras(c->summum, y,
+                OPPIDUM_SUBSTRUCTIO_PILA) + A_MURO)
+        {
+            redde VERUM;
+        }
+    }
+    redde FALSUM;
+}
+
 interior vacuum
 _cellas_legere (
                Iter* t,
@@ -222,7 +335,7 @@ _cellas_legere (
         }
         /* altitudines negativae quoque sursum rotundantur */
         q->basis = -((-summum + 1024 * GRADUS_Y) / GRADUS_Y - 1024);
-        q->libera = oppidum_spatium(t->o, x, z) >= LIBERUM
+        q->libera = !_obstat(t, x, z, summum)
             && summum > aqua(datum, x, z);
         q->ripa = q->libera && vicina > OPPIDUM_RIPA_SICCA
             && summum - vicina <= RIPA_SUPRA && summum >= vicina;
@@ -433,6 +546,7 @@ OppidumRipa*
 oppidum_viam_ripae_ducere (
              Piscina* piscina,
     constans Oppidum* o,
+    constans OppidumSubstructio* murus,
      OppidumAltitudo  aqua,
      constans vacuum* datum)
 {
@@ -474,7 +588,8 @@ oppidum_viam_ripae_ducere (
     {
         redde r;
     }
-    t.o        = o;
+    t.murus = murus;
+    t.o = o;
     t.numerus  = ZEPHYRUM;
     k          = _minor(v->puncta - I, XXIV);
     t.x0       = (v->a_x[k] / PASSUS - LATUS / II) * PASSUS;

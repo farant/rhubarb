@@ -90,15 +90,48 @@ _pes (
     redde y - MERSIO;
 }
 
+/* normalis frontis inferioris, foras; FALSUM: frons nimis angusta */
+interior b32
+_normalis (
+    constans OppidumAedificium* a,
+                           s32* n_x,
+                           s32* n_z)
+{
+    s32 d_x  = a->x[II] - a->x[III];
+    s32 d_z  = a->z[II] - a->z[III];
+    s32 l    = _longitudo(d_x, d_z);
+
+    si (l < U * III)
+    {
+        redde FALSUM;
+    }
+    *n_x  = -d_z * NORMA / l;
+    *n_z  = d_x * NORMA / l;
+    /* a pariete superiore */
+    si (  (s64)*n_x * (a->x[III] - a->x[ZEPHYRUM]) + (s64)*n_z
+            * (a->z[III] - a->z[ZEPHYRUM])
+        < ZEPHYRUM)
+    {
+        *n_x  = -*n_x;
+        *n_z  = -*n_z;
+    }
+    redde VERUM;
+}
+
 /* solum ante frontem domus abrupte cadit? */
 interior b32
 _pendet (
               constans Oppidum* o,
-    constans OppidumAedificium* a,
-                           s32  n_x,
-                           s32  n_z)
+    constans OppidumAedificium* a)
 {
+    s32 n_x;
+    s32 n_z;
     s32 k;
+
+    si (a->genus != OPPIDUM_DOMUS || !_normalis(a, &n_x, &n_z))
+    {
+        redde FALSUM;
+    }
 
     per (k = ZEPHYRUM; k <= IV; k++)
     {
@@ -175,21 +208,7 @@ _domum_fulcire (
                            s32  k;
                            s32  pila;
 
-    si (l < U * III)
-    {
-        redde;
-    }
-    n_x = -d_z * NORMA / l;
-    n_z = d_x * NORMA / l;
-    /* foras: a pariete superiore */
-    si (  (s64)n_x * (a->x[III] - a->x[ZEPHYRUM]) + (s64)n_z
-            * (a->z[III] - a->z[ZEPHYRUM])
-        < ZEPHYRUM)
-    {
-        n_x = -n_x;
-        n_z = -n_z;
-    }
-    si (!_pendet(o, a, n_x, n_z))
+    si (!_normalis(a, &n_x, &n_z))
     {
         redde;
     }
@@ -262,7 +281,7 @@ _zonam_ponere (
     {
         constans OppidumCampus* c = &m->campi[k];
 
-        si (c->arcus && c->summum - pedes[k] >= ZONA_INFERIOR
+        si (   c->arcus && c->summum - pedes[k] >= ZONA_INFERIOR
             + ZONA_ALTITUDO)
         {
             m->zona  = adest ? _minor(m->zona, c->summum) : c->summum;
@@ -284,7 +303,7 @@ oppidum_substruere (
              Piscina* piscina,
     constans Oppidum* o)
 {
-    s32 pedes[OPPIDUM_SUBSTRUCTIONIS_CAMPI];
+                   s32  pedes[OPPIDUM_SUBSTRUCTIONIS_CAMPI];
     OppidumSubstructio* m;
                    s32  k;
 
@@ -301,7 +320,12 @@ oppidum_substruere (
     memset(m, ZEPHYRUM, magnitudo(*m));
     per (k = ZEPHYRUM; k < o->aedificiorum; k++)
     {
-        si (o->aedificia[k].genus == OPPIDUM_DOMUS)
+        /* domus sola in rupe inter duas pendentes: murus continuatur */
+        si (   _pendet(o, &o->aedificia[k])
+            || (k > ZEPHYRUM && k + I < o->aedificiorum
+                && o->aedificia[k].genus == OPPIDUM_DOMUS
+                && _pendet(o, &o->aedificia[k - I])
+                && _pendet(o, &o->aedificia[k + I])))
         {
             _domum_fulcire(o, k, m);
         }
