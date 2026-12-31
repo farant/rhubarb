@@ -40,8 +40,8 @@ hic_manens constans Oppidulum OPPIDA[OPPIDORUM] = {
 s32
 ambulator_viae_punctum (
     constans AmbulatorViae* t,
-              f32  x,
-              f32  z)
+                       f32  x,
+                       f32  z)
 {
     s32 a = (s32)floor((f64)(x - (f32)t->terra.x0) / PASSUS + 0.5);
     s32 b = (s32)floor((f64)(z - (f32)t->terra.z0) / PASSUS + 0.5);
@@ -178,10 +178,10 @@ _craticulam_struere (
 interior vacuum
 _finem_addere (
     AmbulatorViae* t,
-     s32  genus,
-     f32  x,
-     f32  z,
-     s32  pondus)
+              s32  genus,
+              f32  x,
+              f32  z,
+              s32  pondus)
 {
     si (t->finium < ORBIS_VIARUM_FINES)
     {
@@ -266,7 +266,8 @@ _portum_ponere (
 {
     constans OrbisInsulaPunctum* q = &t->orbis->insula->forma.flumen[V];
 
-    _finem_addere(t, AMBULATOR_FINIS_PORTUS, (f32)q->x / ORBIS_INSULAE_MINUTA
+    _finem_addere(t, AMBULATOR_FINIS_PORTUS, (f32)q->x
+        / ORBIS_INSULAE_MINUTA
         * ORBIS_CELLA, (f32)q->z / ORBIS_INSULAE_MINUTA * ORBIS_CELLA,
         XL);
 }
@@ -397,7 +398,8 @@ _castella_ponere (
                 && castella_situs_quaerere(t->regio, NIHIL, k, j,
                 &situs))
             {
-                _finem_addere(t, AMBULATOR_FINIS_CASTELLUM, situs.x, situs.z,
+                _finem_addere(t, AMBULATOR_FINIS_CASTELLUM, situs.x,
+                    situs.z,
                     ZEPHYRUM);
             }
         }

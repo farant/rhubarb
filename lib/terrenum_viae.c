@@ -139,8 +139,8 @@ _libram_lenire (
     {
         per (k = ZEPHYRUM; k + I < n; k++)
         {
-            f32 d_x    = s[k + I].x - s[k].x;
-            f32 d_z    = s[k + I].z - s[k].z;
+            f32 d_x = s[k + I].x - s[k].x;
+            f32 d_z = s[k + I].z - s[k].z;
             f32 licet  = clivus * (f32)sqrt((f64)(d_x * d_x + d_z
                 * d_z));
             f32 d      = s[k + I].y - s[k].y;
@@ -282,8 +282,8 @@ terrenum_vias_parare (
 {
     TerrenumVias* v;
           Statio* stationes;
-             s32  summa     = ZEPHYRUM;
-             s32  longissima = ZEPHYRUM;
+             s32  summa       = ZEPHYRUM;
+             s32  longissima  = ZEPHYRUM;
              s32  k;
              s32  j;
 
@@ -327,16 +327,17 @@ terrenum_vias_parare (
     }
     per (k = ZEPHYRUM; k < o->viarum; k++)
     {
-        constans OrbisVia* w     = &o->viae[k];
-           constans Forma* forma = &FORMAE[w->genus];
-                      s32  n     = ZEPHYRUM;
+        constans OrbisVia* w      = &o->viae[k];
+           constans Forma* forma  = &FORMAE[w->genus];
+                      s32  n      = ZEPHYRUM;
                       s32  i;
 
         v->via_primum[k] = v->segmentorum;
         per (j = ZEPHYRUM; j + I < w->numerus; j++)
         {
             constans OrbisViaePunctum* a = &o->puncta[w->primum + j];
-            s32 partes = _partes(a);
+                                  s32  partes =
+                                      _partes(a);
 
             per (i = ZEPHYRUM; i < partes + (j + II == w->numerus);
                 i++)
@@ -370,20 +371,20 @@ terrenum_vias_parare (
         _libram_lenire(stationes, n, forma->clivus);
         per (i = ZEPHYRUM; i + I < n; i++)
         {
-            constans Statio* a  = &stationes[i];
-                  Segmentum* s  = &v->segmenta[v->segmentorum];
+            constans Statio* a = &stationes[i];
+                  Segmentum* s = &v->segmenta[v->segmentorum];
                         f32  q;
 
-            v->solum[v->segmentorum++]  = a->solum;
-            s->x                        = a->x;
-            s->z                        = a->z;
-            s->d_x                      = a[I].x - a->x;
-            s->d_z                      = a[I].z - a->z;
-            s->y                        = a->y;
-            s->d_y                      = a[I].y - a->y;
-            s->pondus                   = a->pondus;
-            s->d_pondus                 = a[I].pondus - a->pondus;
-            s->genus                    = (s32)w->genus;
+            v->solum[v->segmentorum++] = a->solum;
+            s->x = a->x;
+            s->z = a->z;
+            s->d_x = a[I].x - a->x;
+            s->d_z = a[I].z - a->z;
+            s->y = a->y;
+            s->d_y = a[I].y - a->y;
+            s->pondus = a->pondus;
+            s->d_pondus = a[I].pondus - a->pondus;
+            s->genus = (s32)w->genus;
             q = s->d_x * s->d_x + s->d_z * s->d_z;
             s->inversum = q > 1.0e-6f ? 1.0f / q : 0.0f;
         }
@@ -399,8 +400,8 @@ terrenum_vias_quaerere (
                    f32  z,
      TerrenumViaeLocus* locus)
 {
-    constans TerrenumVias* v     = (constans TerrenumVias*)datum;
-                      f32  optima = TERRENUM_VIAE_SPATIUM;
+    constans TerrenumVias* v       = (constans TerrenumVias*)datum;
+                      f32  optima  = TERRENUM_VIAE_SPATIUM;
                       f32  a;
                       f32  b;
                       s32  q;
@@ -425,7 +426,7 @@ terrenum_vias_quaerere (
             constans Forma* f = &FORMAE[s->genus];
         f32 p_x = x - s->x;
         f32 p_z = z - s->z;
-        f32 t   = (p_x * s->d_x + p_z * s->d_z) * s->inversum;
+        f32 t = (p_x * s->d_x + p_z * s->d_z) * s->inversum;
         f32 d;
 
         t    = t < 0.0f ? 0.0f : t > 1.0f ? 1.0f : t;

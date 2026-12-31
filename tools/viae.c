@@ -55,7 +55,8 @@ nomen structura {
                    s32  lineae;
 } Optiones;
 
-hic_manens constans character* constans TITULI[AMBULATOR_FINIUM_GENERA] = {
+hic_manens constans character* constans TITULI[AMBULATOR_FINIUM_GENERA] =
+    {
     "oppidum", "portus", "fodina", "pascua", "crater", "castellum",
     "semita_oppidi"
 };
@@ -174,7 +175,8 @@ _enumerare (
             f64 d_z = (f64)(b->z - a->z) / 64.0;
             f64 l = sqrt(d_x * d_x + d_z * d_z);
             f64 h = fabs((f64)(b->y - a->y)) / 64.0;
-            s32 n    = ambulator_viae_punctum(&t->v, (f32)a->x / 64.0f, (f32)a->z
+            s32 n    = ambulator_viae_punctum(&t->v, (f32)a->x / 64.0f,
+                (f32)a->z
                 / 64.0f);
 
             longitudo[w->genus] += l;
@@ -392,7 +394,7 @@ _lineas_imprimere (
 
     per (k = ZEPHYRUM; k < a->viae->viarum; k++)
     {
-        constans OrbisVia* w = &a->viae->viae[k];
+        constans OrbisVia* w       = &a->viae->viae[k];
                       f32  fossum  = 0.0f;
                       f32  agger   = 0.0f;
                       f32  clivus  = 0.0f;
@@ -594,7 +596,7 @@ principale (
     character** argv)
 {
     hic_manens Opus t;
-    clock_t hora = clock();
+            clock_t hora = clock();
 
     si (!_optiones_legere(argc, argv, &t.o))
     {

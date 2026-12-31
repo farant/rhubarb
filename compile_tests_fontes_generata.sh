@@ -818,6 +818,7 @@ declare -a SOURCE_FILES=(
     "lib/terrenum_tofi_solum.c"
     "lib/terrenum_tofus.c"
     "lib/terrenum_umor.c"
+    "lib/terrenum_viae.c"
     "lib/terrenum_vivum.c"
     "lib/tessellatio.c"
     "lib/tessera_es256.c"

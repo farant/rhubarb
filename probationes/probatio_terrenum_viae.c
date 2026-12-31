@@ -105,7 +105,7 @@ _dare (
     _rete(r);
     v = terrenum_vias_parare(c->piscina, regio, &r->v, ZEPHYRUM,
         ZEPHYRUM, 256);
-    credo_non_nihil(c, v);
+    CREDO_NON_NIHIL(c, v);
     regio->via.quaerere  = terrenum_vias_quaerere;
     regio->via.datum     = v;
     redde v;
@@ -115,8 +115,8 @@ interior vacuum
 _sectio_forma (
     CredoContextus* c)
 {
-    TerrenumRegio nuda = _regio(_clivus, NIHIL);
-    TerrenumRegio strata = nuda;
+    TerrenumRegio nuda    = _regio(_clivus, NIHIL);
+    TerrenumRegio strata  = nuda;
              Rete r;
               s32 k;
               s32 aliena  = ZEPHYRUM;
@@ -134,36 +134,36 @@ _sectio_forma (
         f32 b = terrenum_altitudo(&strata, x - 0.2f, z + 2.0f)
             - terrenum_altitudo(&strata, x + 0.2f, z - 2.0f);
 
-        ante  += (f32)fabs((f64)a) / 20.0f;
-        post  += (f32)fabs((f64)b) / 20.0f;
+        ante += (f32)fabs((f64)a) / 20.0f;
+        post += (f32)fabs((f64)b) / 20.0f;
     }
     imprimere("  trans viam: ante %.3f, post %.3f\n", (f64)ante,
         (f64)post);
-    credo_verum(c, ante > 1.0f);
-    credo_verum(c, post < 0.12f);
+    CREDO_VERUM(c, ante > 1.0f);
+    CREDO_VERUM(c, post < 0.12f);
     per (k = ZEPHYRUM; k < 256 * 256; k++)
     {
         f32 x = (f32)(k % 256);
         f32 z = (f32)(k / 256);
 
-        si (terrenum_viae_spatium(&strata, x, z) > 1.0e8f
+        si (   terrenum_viae_spatium(&strata, x, z) > 1.0e8f
             && terrenum_altitudo(&strata, x, z)
                 != terrenum_altitudo(&nuda, x, z))
         {
             aliena++;
         }
     }
-    credo_aequalis_s32(c, aliena, ZEPHYRUM);
+    CREDO_AEQUALIS_S32(c, aliena, ZEPHYRUM);
 }
 
 interior vacuum
 _sectio_modus (
     CredoContextus* c)
 {
-    TerrenumRegio regio = _regio(_clivus, NIHIL);
-    TerrenumVias* v;
-             Rete r;
-              s32 k;
+    TerrenumRegio  regio = _regio(_clivus, NIHIL);
+     TerrenumVias* v;
+             Rete  r;
+              s32  k;
 
     v = _dare(c, &regio, &r);
     per (k = ZEPHYRUM; k < III; k++)
@@ -172,14 +172,14 @@ _sectio_modus (
         f32 agger;
         f32 clivus;
 
-        credo_verum(c, terrenum_vias_mensurare(v, k, &fossum, &agger,
+        CREDO_VERUM(c, terrenum_vias_mensurare(v, k, &fossum, &agger,
             &clivus));
         imprimere("  via %d: fossa %.2f, agger %.2f, clivus %.2f\n",
             (integer)k, (f64)fossum, (f64)agger, (f64)clivus);
-        credo_verum(c, fossum < 3.01f);
-        credo_verum(c, agger < 1.61f);
+        CREDO_VERUM(c, fossum < 3.01f);
+        CREDO_VERUM(c, agger < 1.61f);
     }
-    credo_falsum(c, terrenum_vias_mensurare(v, III, NIHIL, NIHIL,
+    CREDO_FALSUM(c, terrenum_vias_mensurare(v, III, NIHIL, NIHIL,
         NIHIL));
 }
 
@@ -212,15 +212,15 @@ _sectio_bivium (
         prior = h;
     }
     imprimere("  gradus maximus in bivio %.3f\n", (f64)maximus);
-    credo_verum(c, maximus < 0.2f);
+    CREDO_VERUM(c, maximus < 0.2f);
 }
 
 interior vacuum
 _sectio_vacua (
     CredoContextus* c)
 {
-    TerrenumRegio nuda = _regio(_clivus, NIHIL);
-    TerrenumRegio regio = nuda;
+    TerrenumRegio nuda   = _regio(_clivus, NIHIL);
+    TerrenumRegio regio  = nuda;
              Rete r;
               s32 k;
               s32 in_via  = ZEPHYRUM;
@@ -231,8 +231,8 @@ _sectio_vacua (
     per (k = ZEPHYRUM; k < 80 * 80; k++)
     {
         TerrenumRes q;
-        f32 a[III];
-        f32 b[III];
+                f32 a[III];
+                f32 b[III];
 
         si (   terrenum_res_cellae(&regio, k % 80, k / 80, &q)
             && terrenum_viae_spatium(&regio, q.x, q.z) < 0.2f)
@@ -252,17 +252,17 @@ _sectio_vacua (
     }
     imprimere("  res ubi nunc via est: %d, manent %d; picta %d\n",
         (integer)ibidem, (integer)in_via, (integer)picta);
-    credo_verum(c, ibidem > X);
-    credo_aequalis_s32(c, in_via, ZEPHYRUM);
-    credo_verum(c, picta > L);
+    CREDO_VERUM(c, ibidem > X);
+    CREDO_AEQUALIS_S32(c, in_via, ZEPHYRUM);
+    CREDO_VERUM(c, picta > L);
 }
 
 interior vacuum
 _sectio_aqua (
     CredoContextus* c)
 {
-    TerrenumRegio nuda = _regio(_cum_rivo, _aqua);
-    TerrenumRegio regio = nuda;
+    TerrenumRegio nuda   = _regio(_cum_rivo, _aqua);
+    TerrenumRegio regio  = nuda;
              Rete r;
               s32 k;
               s32 impleta = ZEPHYRUM;
@@ -278,7 +278,7 @@ _sectio_aqua (
             impleta++;
         }
     }
-    credo_aequalis_s32(c, impleta, ZEPHYRUM);
+    CREDO_AEQUALIS_S32(c, impleta, ZEPHYRUM);
 }
 
 interior vacuum
@@ -290,12 +290,12 @@ _sectio_prava (
                  Rete r;
 
     _rete(&r);
-    credo_nihil(c, terrenum_vias_parare(NIHIL, &regio, &r.v, ZEPHYRUM,
+    CREDO_NIHIL(c, terrenum_vias_parare(NIHIL, &regio, &r.v, ZEPHYRUM,
         ZEPHYRUM, 256));
-    credo_nihil(c, terrenum_vias_parare(c->piscina, &regio, NIHIL,
+    CREDO_NIHIL(c, terrenum_vias_parare(c->piscina, &regio, NIHIL,
         ZEPHYRUM, ZEPHYRUM, 256));
-    credo_falsum(c, terrenum_vias_quaerere(NIHIL, 0.0f, 0.0f, &locus));
-    credo_verum(c, terrenum_viae_spatium(&regio, 60.0f, 44.0f)
+    CREDO_FALSUM(c, terrenum_vias_quaerere(NIHIL, 0.0f, 0.0f, &locus));
+    CREDO_VERUM(c, terrenum_viae_spatium(&regio, 60.0f, 44.0f)
         > 1.0e8f);
 }
 

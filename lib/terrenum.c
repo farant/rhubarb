@@ -2133,7 +2133,7 @@ terrenum_res_cellae (
         * (1.0f + tofus * (situs > 0.0f ? TOFI_SILVA_VALLIS * situs
             : TOFI_SILVA_TABULAE * _siccitas(situs))))
     {
-        si (in_via < VIAE_SPATIUM_RERUM
+        si (   in_via < VIAE_SPATIUM_RERUM
             || _praeruptum(regio, x, z))
         {
             redde FALSUM;
@@ -2170,7 +2170,7 @@ terrenum_res_cellae (
     }
     si (u < saxa)
     {
-        si (in_via < VIAE_SPATIUM_RERUM
+        si (   in_via < VIAE_SPATIUM_RERUM
             || _praeruptum(regio, x, z))
         {
             redde FALSUM;
@@ -2234,12 +2234,12 @@ _viam_pingere (
                          f32* rgb)
 {
     hic_manens constans f32 HUMUS[III] = { 150.0f, 122.0f, 88.0f };
-      TerrenumViaeLocus via;
-                    f32 humus[III];
-                    f32 w;
-                    f32 s;
-                    f32 g;
-                    i32 k;
+          TerrenumViaeLocus via;
+                        f32 humus[III];
+                        f32 w;
+                        f32 s;
+                        f32 g;
+                        i32 k;
 
     si (   !regio->via.quaerere
         || !regio->via.quaerere(regio->via.datum, x, z, &via)
