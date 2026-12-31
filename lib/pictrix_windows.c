@@ -156,6 +156,14 @@ structura Pictrix {
                          i32  amissio_ficta;       /* restant tot
                                                     * praesentationes;
                                                     * 0 numquam */
+                         i32  amissio_post;        /* intervallum
+                                                    * amissionum
+                                                    * fictarum */
+                         i32  amissiones_fictae;   /* restant */
+      /* ex PictrixOptiones: restitutio machinam eandem petit */
+                         b32  mollis;
+                         b32  vigilans;
+                         i32  charta;
 };
 
 interior b32
@@ -952,6 +960,13 @@ _res_creare (
     }
     _nominare((ID3D11DeviceChild*)p->alba, "pictrix: alba");
 
+    si (p->copiae)
+    {
+        /* restitutio: tabulae iam adsunt, et generationes ansarum
+         * manere debent, ne ansa vetus rem novam nominet */
+        redde _horologia_creare(p);
+    }
+
     p->copiae = (Copia*)piscina_allocare_ordinatum(p->piscina,
         (memoriae_index)COPIAE_MAXIMAE * magnitudo(Copia), VIII);
     p->texturae = (Textura*)piscina_allocare_ordinatum(p->piscina,
@@ -1338,7 +1353,12 @@ pictrix_creare (
     p->ansa       = (HWND)fenestra_obtinere_tractationem_nativam(
         fenestra);
     p->sine_mora  = optiones->sine_mora;
-    p->amissio_ficta  = optiones->amissio_ficta;
+    p->amissio_ficta      = optiones->amissio_ficta;
+    p->amissio_post       = optiones->amissio_ficta;
+    p->amissiones_fictae  = optiones->amissiones_fictae;
+    p->mollis             = optiones->mollis;
+    p->vigilans           = optiones->vigil;
+    p->charta             = optiones->charta;
     p->fixa_latitudo  = optiones->latitudo;
     p->fixa_altitudo  = optiones->altitudo;
     si (optiones->umbratorum_sedes)
@@ -1362,17 +1382,15 @@ pictrix_creare (
     redde p;
 }
 
-i32
-pictrix_destruere (
+/* res machinae omnes et machinam ipsam solvere. Redde: res a vocante
+ * relictae et quae machinam adhuc tenent */
+interior i32
+_omnia_tollere (
     Pictrix* p)
 {
     i32 viva     = ZEPHYRUM;
     i32 relictae = ZEPHYRUM;
 
-    si (!p)
-    {
-        redde ZEPHYRUM;
-    }
     si (p->contextus)
     {
         ID3D11DeviceContext_ClearState(p->contextus);
@@ -1414,8 +1432,89 @@ pictrix_destruere (
     {
         viva = (i32)ID3D11Device_Release(p->machina);
     }
-    memset(p, ZEPHYRUM, magnitudo(Pictrix));
     redde viva + relictae;
+}
+
+i32
+pictrix_destruere (
+    Pictrix* p)
+{
+    i32 relictae;
+
+    si (!p)
+    {
+        redde ZEPHYRUM;
+    }
+    relictae = _omnia_tollere(p);
+    memset(p, ZEPHYRUM, magnitudo(Pictrix));
+    redde relictae;
+}
+
+/* omnia solvere, sed quae machinae non sunt servare: optiones,
+ * tabulae ansarum, errores, causa amissionis */
+interior vacuum
+_denudare (
+    Pictrix* p)
+{
+    Pictrix vetus;
+
+    p->in_quadro = FALSUM;      /* nihil iam differtur */
+    (vacuum)_omnia_tollere(p);
+    vetus = *p;
+    memset(p, ZEPHYRUM, magnitudo(Pictrix));
+    p->piscina            = vetus.piscina;
+    p->ansa               = vetus.ansa;
+    p->ansae_copiarum     = vetus.ansae_copiarum;
+    p->ansae_texturarum   = vetus.ansae_texturarum;
+    p->ansae_apparatuum   = vetus.ansae_apparatuum;
+    p->copiae             = vetus.copiae;
+    p->texturae           = vetus.texturae;
+    p->apparatus          = vetus.apparatus;
+    p->quadrum            = vetus.quadrum;
+    p->errores            = vetus.errores;
+    memcpy(p->error, vetus.error, magnitudo(p->error));
+    p->umbratorum_sedes   = vetus.umbratorum_sedes;
+    p->umbratores_versi   = vetus.umbratores_versi;
+    p->sine_mora          = vetus.sine_mora;
+    p->fixa_latitudo      = vetus.fixa_latitudo;
+    p->fixa_altitudo      = vetus.fixa_altitudo;
+    p->solvendae          = vetus.solvendae;
+    p->amissio            = vetus.amissio;
+    p->amissio_post       = vetus.amissio_post;
+    p->amissiones_fictae  = vetus.amissiones_fictae;
+    p->mollis             = vetus.mollis;
+    p->vigilans           = vetus.vigilans;
+    p->charta             = vetus.charta;
+}
+
+b32
+pictrix_restituere (
+    Pictrix* p)
+{
+    si (!p || !p->copiae)
+    {
+        redde FALSUM;
+    }
+    si (p->amissio == PICTRIX_AMISSIO_NULLA)
+    {
+        redde VERUM;
+    }
+    /* catena vetus ante novam solvi debet: fenestra unam accipit */
+    _denudare(p);
+    si (   !_machinam_creare(p, p->mollis, p->vigilans, p->charta)
+        || !_catenam_creare(p) || !_metam_creare(p) || !_res_creare(p)
+        || ID3D11Device_GetDeviceRemovedReason(p->machina) != S_OK)
+    {
+        _denudare(p);
+        redde FALSUM;
+    }
+    p->amissio = PICTRIX_AMISSIO_NULLA;
+    si (p->amissiones_fictae > I)
+    {
+        p->amissiones_fictae--;
+        p->amissio_ficta = p->amissio_post;
+    }
+    redde VERUM;
 }
 
 b32

@@ -159,6 +159,7 @@ StatuaPictrixQualitas  qualitas;
                                      * pingitur, non ut statua */
         PictrixCopia  vaporum_vertices;    /* nostrae */
         PictrixCopia  vaporum_indices;
+                 i32* vaporum_ordo;        /* indices, ad copiam */
                  f32* vaporum_numeri;      /* vertices quadri */
                  i32  vaporum;
          PropriaToni  propria_toni;
@@ -1038,14 +1039,21 @@ interior b32
 _vapores_struere (
     StatuaPictrix* sp)
 {
-    i32* indices = (i32*)piscina_conari_allocare(sp->piscina,
-        (memoriae_index)(STATUA_PICTRIX_VAPORES_MAXIMI * VI)
-            * magnitudo(i32));
-    i32 k;
+    i32* indices;
+    i32  k;
 
-    sp->vaporum_numeri = (f32*)piscina_conari_allocare(sp->piscina,
-        (memoriae_index)STATUA_PICTRIX_VAPORES_MAXIMI * IV
-            * STATUA_PICTRIX_FLUMINUM_GRESSUS);
+    si (!sp->vaporum_numeri)
+    {
+        /* semel: restitutio eadem memoria utitur */
+        sp->vaporum_ordo = (i32*)piscina_conari_allocare(sp->piscina,
+            (memoriae_index)(STATUA_PICTRIX_VAPORES_MAXIMI * VI)
+                * magnitudo(i32));
+        sp->vaporum_numeri = (f32*)piscina_conari_allocare(
+            sp->piscina,
+            (memoriae_index)STATUA_PICTRIX_VAPORES_MAXIMI * IV
+                * STATUA_PICTRIX_FLUMINUM_GRESSUS);
+    }
+    indices = sp->vaporum_ordo;
     si (!indices || !sp->vaporum_numeri)
     {
         redde FALSUM;
@@ -1143,6 +1151,10 @@ _ordinem_struere (
 {
     PictrixTransitusDescriptio d;
 
+    si (sp->ordo)
+    {
+        redde pictrix_ordo_restituere(sp->ordo);
+    }
     sp->ordo = pictrix_ordo_creare(sp->piscina, sp->pictrix,
         HOROLOGIUM_ORDINIS);
     si (   !sp->ordo
@@ -1237,11 +1249,10 @@ _ordinem_struere (
     redde pictrix_ordo_transitum_addere(sp->ordo, &d);
 }
 
-StatuaPictrix*
-statua_pictrix_creare (
-    Piscina* piscina,
-    Pictrix* pictrix,
-        i32  pictionum_maximum)
+/* apparatus, copiae quadri, ordo: omnia fixa quae machina tenet */
+interior b32
+_res_machinae_creare (
+    StatuaPictrix* sp)
 {
     hic_manens constans character* constans TITULI[IV][FACIES_NUMERUS]
         = {
@@ -1258,43 +1269,11 @@ statua_pictrix_creare (
         PICTRIX_FACIES_ANTERIOR, PICTRIX_FACIES_POSTERIOR,
         PICTRIX_FACIES_AMBAE
     };
-     StatuaPictrix* sp;
-    memoriae_index  n = (memoriae_index)pictionum_maximum;
-               i32  k;
-               b32  bene = VERUM;
+    Pictrix* pictrix            = sp->pictrix;
+        i32  pictionum_maximum  = sp->pictionum_maximum;
+        i32  k;
+        b32  bene               = VERUM;
 
-    si (!piscina || !pictrix || pictionum_maximum == ZEPHYRUM)
-    {
-        redde NIHIL;
-    }
-    sp = (StatuaPictrix*)piscina_allocare_ordinatum(piscina,
-        magnitudo(StatuaPictrix), VIII);
-    si (!sp)
-    {
-        redde NIHIL;
-    }
-    memset(sp, ZEPHYRUM, magnitudo(StatuaPictrix));
-    sp->pictrix            = pictrix;
-    sp->piscina            = piscina;
-    sp->pictionum_maximum  = pictionum_maximum;
-    sp->qualitas           = statua_pictrix_qualitas_ordinaria();
-    sp->pictiones = (PictrixPictio*)piscina_allocare_ordinatum(piscina,
-        n * magnitudo(PictrixPictio), VIII);
-    sp->propria = (Propria*)piscina_allocare_ordinatum(piscina,
-        n * magnitudo(Propria), VIII);
-    sp->pictiones_umbrarum = (PictrixPictio*)
-        piscina_allocare_ordinatum(piscina,
-            n * magnitudo(PictrixPictio), VIII);
-    sp->propria_umbrarum = (Propria*)piscina_allocare_ordinatum(
-        piscina, n * magnitudo(Propria), VIII);
-    sp->visae = (Visa*)piscina_allocare_ordinatum(piscina,
-        n * magnitudo(Visa), VIII);
-    sp->visae_alterae = (Visa*)piscina_allocare_ordinatum(piscina,
-        n * magnitudo(Visa), VIII);
-    sp->matrices = (f32*)piscina_allocare_ordinatum(piscina,
-        n * INSTANTIA_OCTETI, VIII);
-    sp->matrices_ordinatae = (f32*)piscina_allocare_ordinatum(piscina,
-        n * INSTANTIA_OCTETI, VIII);
     per (k = ZEPHYRUM; k < FACIES_NUMERUS; k++)
     {
         sp->plani[k] = _apparatum(sp, TITULI[ZEPHYRUM][k],
@@ -1354,20 +1333,65 @@ statua_pictrix_creare (
     sp->instantiae_umbrarum = pictrix_copiam_creare(pictrix,
         "statua: instantiae umbrarum", PICTRIX_COPIA_VERTICUM, NIHIL,
         pictionum_maximum * INSTANTIA_OCTETI, VERUM);
-    si (   !bene || !sp->pictiones || !sp->propria || !sp->visae
+    redde bene
+        && sp->nebula.ansa != ZEPHYRUM
+        && sp->aqua.ansa != ZEPHYRUM
+        && sp->flumen.ansa != ZEPHYRUM
+        && sp->vapor.ansa != ZEPHYRUM && _vapores_struere(sp)
+        && sp->truncus_umbrarum.ansa != ZEPHYRUM
+        && sp->instantiae_umbrarum.ansa != ZEPHYRUM
+        && sp->caelum.ansa != ZEPHYRUM && sp->tonus.ansa != ZEPHYRUM
+        && sp->acies.ansa != ZEPHYRUM
+        && sp->truncus.ansa != ZEPHYRUM
+        && sp->instantiae.ansa != ZEPHYRUM && _ordinem_struere(sp);
+}
+
+StatuaPictrix*
+statua_pictrix_creare (
+    Piscina* piscina,
+    Pictrix* pictrix,
+        i32  pictionum_maximum)
+{
+     StatuaPictrix* sp;
+    memoriae_index  n = (memoriae_index)pictionum_maximum;
+
+    si (!piscina || !pictrix || pictionum_maximum == ZEPHYRUM)
+    {
+        redde NIHIL;
+    }
+    sp = (StatuaPictrix*)piscina_allocare_ordinatum(piscina,
+        magnitudo(StatuaPictrix), VIII);
+    si (!sp)
+    {
+        redde NIHIL;
+    }
+    memset(sp, ZEPHYRUM, magnitudo(StatuaPictrix));
+    sp->pictrix            = pictrix;
+    sp->piscina            = piscina;
+    sp->pictionum_maximum  = pictionum_maximum;
+    sp->qualitas           = statua_pictrix_qualitas_ordinaria();
+    sp->pictiones = (PictrixPictio*)piscina_allocare_ordinatum(piscina,
+        n * magnitudo(PictrixPictio), VIII);
+    sp->propria = (Propria*)piscina_allocare_ordinatum(piscina,
+        n * magnitudo(Propria), VIII);
+    sp->pictiones_umbrarum = (PictrixPictio*)
+        piscina_allocare_ordinatum(piscina,
+            n * magnitudo(PictrixPictio), VIII);
+    sp->propria_umbrarum = (Propria*)piscina_allocare_ordinatum(
+        piscina, n * magnitudo(Propria), VIII);
+    sp->visae = (Visa*)piscina_allocare_ordinatum(piscina,
+        n * magnitudo(Visa), VIII);
+    sp->visae_alterae = (Visa*)piscina_allocare_ordinatum(piscina,
+        n * magnitudo(Visa), VIII);
+    sp->matrices = (f32*)piscina_allocare_ordinatum(piscina,
+        n * INSTANTIA_OCTETI, VIII);
+    sp->matrices_ordinatae = (f32*)piscina_allocare_ordinatum(piscina,
+        n * INSTANTIA_OCTETI, VIII);
+    si (   !sp->pictiones || !sp->propria || !sp->visae
         || !sp->visae_alterae
         || !sp->pictiones_umbrarum || !sp->propria_umbrarum
-        || sp->nebula.ansa == ZEPHYRUM
-        || sp->aqua.ansa == ZEPHYRUM
-        || sp->flumen.ansa == ZEPHYRUM
-        || sp->vapor.ansa == ZEPHYRUM || !_vapores_struere(sp)
-        || sp->truncus_umbrarum.ansa == ZEPHYRUM
-        || sp->instantiae_umbrarum.ansa == ZEPHYRUM
         || !sp->matrices || !sp->matrices_ordinatae
-        || sp->caelum.ansa == ZEPHYRUM || sp->tonus.ansa == ZEPHYRUM
-        || sp->acies.ansa == ZEPHYRUM
-        || sp->truncus.ansa == ZEPHYRUM
-        || sp->instantiae.ansa == ZEPHYRUM || !_ordinem_struere(sp))
+        || !_res_machinae_creare(sp))
     {
         statua_pictrix_destruere(sp);
         redde NIHIL;
@@ -1562,6 +1586,77 @@ statua_pictrix_ordo (
     StatuaPictrix* sp)
 {
     redde sp && sp->pictrix ? sp->ordo : NIHIL;
+}
+
+/* statuam inscriptam LOCO SUO iterum in machinam ferre (locus idem:
+ * sphaerae eius a vocantibus tenentur) */
+interior b32
+_inscriptam_renovare (
+    StatuaPictrix* sp,
+              s32  locus)
+{
+         Inscriptio* in      = &sp->inscriptiones[locus];
+    constans Statua* statua  = in->statua;
+                i32  k;
+
+    in->geometria = SINE_INDICE;
+    per (k = ZEPHYRUM; k < in->texturarum; k++)
+    {
+        in->texturae[k] = SINE_INDICE;
+    }
+    _inscriptionem_nectere(sp, locus, statua);
+    si (statua->verticum > ZEPHYRUM && statua->indicum > ZEPHYRUM)
+    {
+        in->geometria = _geometriam_tenere(sp, statua);
+        si (in->geometria < ZEPHYRUM)
+        {
+            redde FALSUM;
+        }
+    }
+    redde _texturas_tenere(sp, in, statua);
+}
+
+b32
+statua_pictrix_restituere (
+    StatuaPictrix* sp)
+{
+    StatuaPictrixQualitas q;
+                      s32 k;
+
+    si (   !sp || !sp->pictrix
+        || pictrix_amissa(sp->pictrix) != PICTRIX_AMISSIO_NULLA)
+    {
+        redde FALSUM;
+    }
+    /* ansae omnes irritae: obliviscimur, non solvimus */
+    memset(sp->geometriae, ZEPHYRUM, magnitudo(sp->geometriae));
+    memset(sp->texturae, ZEPHYRUM, magnitudo(sp->texturae));
+    memset(sp->simplices, ZEPHYRUM, magnitudo(sp->simplices));
+    memset(sp->situlae, ZEPHYRUM, magnitudo(sp->situlae));
+    memset(sp->proximae, ZEPHYRUM, magnitudo(sp->proximae));
+    sp->geometriarum_summa      = ZEPHYRUM;
+    sp->texturarum_summa        = ZEPHYRUM;
+    sp->aquae_librae.ansa       = ZEPHYRUM;
+    sp->fluminum_vertices.ansa  = ZEPHYRUM;
+    sp->fluminum_indices.ansa   = ZEPHYRUM;
+    sp->fluminum_indicum        = ZEPHYRUM;
+    sp->vaporum                 = ZEPHYRUM;
+    si (!_res_machinae_creare(sp))
+    {
+        redde FALSUM;
+    }
+    per (k = ZEPHYRUM; k < STATUA_PICTRIX_STATUAE_MAXIMAE; k++)
+    {
+        si (sp->inscriptiones[k].statua
+            && !_inscriptam_renovare(sp, k))
+        {
+            /* in pictione proxima iterum paratur */
+            statua_pictrix_dimittere(sp, sp->inscriptiones[k].statua);
+        }
+    }
+    q = sp->qualitas;
+    statua_pictrix_qualitatem_ponere(sp, &q);
+    redde pictrix_amissa(sp->pictrix) == PICTRIX_AMISSIO_NULLA;
 }
 
 

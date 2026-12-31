@@ -64,12 +64,14 @@ _locus (
     redde p;
 }
 
-/* FALSUM = pictrix hic corpus non habet */
+/* FALSUM = pictrix hic corpus non habet. amissio: PictrixOptiones
+ * .amissio_ficta */
 interior b32
-_scaenam (
+_scaenam_amittendam (
     CredoContextus* c,
             Scaena* s,
-               i32  pictionum)
+               i32  pictionum,
+               i32  amissio)
 {
     FenestraConfiguratio configuratio;
          PictrixOptiones optiones;
@@ -86,6 +88,7 @@ _scaenam (
     optiones.mollis        = VERUM;
     optiones.vigil         = VERUM;
     optiones.sine_mora     = VERUM;
+    optiones.amissio_ficta = amissio;
     s->fenestra            = fenestra_creare(c->piscina, &configuratio);
     si (!s->fenestra)
     {
@@ -102,6 +105,15 @@ _scaenam (
         (memoriae_index)CAPACITAS * magnitudo(i32), VIII);
     s->sp = statua_pictrix_creare(c->piscina, s->pictrix, pictionum);
     redde s->quadrum && s->sp ? VERUM : FALSUM;
+}
+
+interior b32
+_scaenam (
+    CredoContextus* c,
+            Scaena* s,
+               i32  pictionum)
+{
+    redde _scaenam_amittendam(c, s, pictionum, ZEPHYRUM);
 }
 
 /* scaena creari non potuit: in Windows culpa, alibi pactum corporis
@@ -4999,6 +5011,91 @@ _sectio_qualitas (
     _scaenam_claudere(&s);
 }
 
+/* machina ficte amissa et in loco refecta: picturae eaedem ad
+ * pixelum, statuis non iterum datis */
+interior vacuum
+_sectio_restituta (
+    CredoContextus* c)
+{
+                   Scaena  s;
+                   Statua* t       = _statuam_parare(c, I, Z_UNUM);
+                   Statua* e       = _statuam_parare(c, I, Z_UNUM);
+                       i8* pixela  = (i8*)_locus(c, XVI);
+             StatuaLocata* lt;
+             StatuaLocata* le;
+         StatuaPictrixLux  lux;
+             StatuaOculus  o;
+    StatuaPictrixQualitas  q;
+   constans StatuaSphaera* sphaerae;
+                      i32* prima;
+                      i32* altera;
+           memoriae_index  mensura;
+                      i32  k;
+
+    si (!_scaenam_amittendam(c, &s, C, II))
+    {
+        _sine_corpore(c);
+        redde;
+    }
+    per (k = ZEPHYRUM; k < XVI; k++)
+    {
+        pixela[k] = (i8)((k & III) == III ? 255u : 40u + k * VIII);
+    }
+    t->texturae = (Imago*)_locus(c, magnitudo(Imago));
+    t->texturarum = I;
+    t->texturae[ZEPHYRUM].latitudo = II;
+    t->texturae[ZEPHYRUM].altitudo = II;
+    t->texturae[ZEPHYRUM].pixela = pixela;
+    t->materiae[ZEPHYRUM].textura = ZEPHYRUM;
+    _colorare(e, ZEPHYRUM, 0.8f, 0.3f, 0.1f);
+    CREDO_NECESSE(statua_finire(t, c->piscina));
+    CREDO_NECESSE(statua_finire(e, c->piscina));
+    CREDO_VERUM(statua_pictrix_parare(s.sp, t));
+    CREDO_VERUM(statua_pictrix_parare(s.sp, e));
+    lt = _locatas(c, &t, NIHIL, I, FALSUM);
+    le = _locatas(c, &e, NIHIL, I, FALSUM);
+    o  = _oculus(0.0f, 0.0f, 4.0f, 0.0f, 0.0f);
+    o.illuminatum  = VERUM;
+    o.lux          = stereometria_vector(0.0f, 0.0f, 1.0f);
+    lux            = _lux_nulla();
+    _tria(lux.sol, 1.0f);
+    q                   = statua_pictrix_qualitas_ordinaria();
+    q.umbrator_simplex  = VERUM;
+    q.scala             = 0.5f;
+    statua_pictrix_qualitatem_ponere(s.sp, &q);
+    sphaerae = statua_pictrix_sphaerae(s.sp, t);
+    CREDO_NON_NIHIL(sphaerae);
+
+    CREDO_GRADUS("quadra duo, post alterum machina amissa");
+    CREDO_NECESSE(_lucem_pingere(&s, lt, I, &o, &lux, NIHIL));
+    mensura = (memoriae_index)s.latitudo * (memoriae_index)s.altitudo
+        * magnitudo(i32);
+    prima   = (i32*)_locus(c, mensura);
+    altera  = (i32*)_locus(c, mensura);
+    memcpy(prima, s.quadrum, mensura);
+    CREDO_FALSUM(_lucem_pingere(&s, le, I, &o, &lux, NIHIL));
+    memcpy(altera, s.quadrum, mensura);
+    CREDO_VERUM(memcmp(prima, altera, mensura) != ZEPHYRUM);
+    CREDO_VERUM(pictrix_amissa(s.pictrix) != PICTRIX_AMISSIO_NULLA);
+    CREDO_FALSUM(statua_pictrix_restituere(s.sp));
+
+    CREDO_GRADUS("in loco refecta: statuae paratae manent");
+    CREDO_VERUM(pictrix_restituere(s.pictrix));
+    CREDO_VERUM(statua_pictrix_restituere(s.sp));
+    CREDO_AEQUALIS_I32(pictrix_amissa(s.pictrix),
+        PICTRIX_AMISSIO_NULLA);
+    CREDO_VERUM(statua_pictrix_parata(s.sp, t));
+    CREDO_VERUM(statua_pictrix_parata(s.sp, e));
+    CREDO_VERUM(statua_pictrix_sphaerae(s.sp, t) == sphaerae);
+
+    CREDO_GRADUS("picturae eaedem ad pixelum");
+    CREDO_NECESSE(_lucem_pingere(&s, lt, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_S32(memcmp(prima, s.quadrum, mensura), ZEPHYRUM);
+    CREDO_NECESSE(_lucem_pingere(&s, le, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_S32(memcmp(altera, s.quadrum, mensura), ZEPHYRUM);
+    _scaenam_claudere(&s);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "quadratum", _sectio_quadratum, NIHIL, NIHIL, NIHIL, NIHIL },
     { "lux", _sectio_lux, NIHIL, NIHIL, NIHIL, NIHIL },
@@ -5033,6 +5130,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "flumina", _sectio_flumina, NIHIL, NIHIL, NIHIL, NIHIL },
     { "vapores", _sectio_vapores, NIHIL, NIHIL, NIHIL, NIHIL },
     { "qualitas", _sectio_qualitas, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "restituta", _sectio_restituta, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

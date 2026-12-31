@@ -177,6 +177,17 @@ vacuum
 statua_pictrix_destruere (
     StatuaPictrix* sp);
 
+/* Post pictrix_restituere: omnia quae in machina erant denuo, statuae
+ * paratae quoque (ex memoria: ideo statua parata vivere debet) et
+ * qualitas. Idem 'sp' manet, sphaerae datae valent. Ansae in lucem a
+ * vocante datae (aquae_librae, flumina) irritae sunt: vocans eas
+ * denuo creat.
+ *
+ * Reddit: FALSUM si machina adhuc deest aut negat */
+b32
+statua_pictrix_restituere (
+    StatuaPictrix* sp);
+
 /*
  * statua_pictrix_parare - statuam finitam in machinam ferre
  *

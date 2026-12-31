@@ -2229,7 +2229,8 @@ _pingere (
     si (!harena_pictura_pingere(cursus->pictura,
         cursus->fenestra.pro.index, cursus->fenestra.pro.sp,
         &cursus->pugna, &cursus->prior, &cursus->mores, &visus,
-        cursus->persona, pars, latitudo, altitudo))
+        cursus->persona, pars, latitudo, altitudo)
+        && !proscaenium_machina_amissa(&cursus->fenestra.pro))
     {
         cursus->fractum = VERUM;
     }
@@ -3154,7 +3155,8 @@ _ansa_fixa (
             (s64)fenestra_tempus_ms());
         cursus->quadra++;
         si (   (o->quadra > ZEPHYRUM && cursus->quadra >= o->quadra)
-            || proscaenium_machina_amissa(&cursus->fenestra.pro))
+            || proscaenium_machina_perdita(&cursus->fenestra.pro,
+                "Harena"))
         {
             frange;
         }
@@ -3208,7 +3210,8 @@ _ansa_vera (
         rogationes_curare(&cursus->rogationes);
         cursus->quadra++;
         si (   (o->quadra > ZEPHYRUM && cursus->quadra >= o->quadra)
-            || proscaenium_machina_amissa(&cursus->fenestra.pro))
+            || proscaenium_machina_perdita(&cursus->fenestra.pro,
+                "Harena"))
         {
             frange;
         }

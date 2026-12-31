@@ -54,6 +54,8 @@ nomen structura {
                b32  occulta;     /* fenestra occulta: nemo adest */
                i32  amissio;     /* PictrixAmissio, etiam postquam
                                   * pictrix soluta est */
+               i32  restitutiones;       /* intra spatium currens */
+               s64  restitutio_prima;    /* fenestra_tempus_ms */
 } Proscaenium;
 
 /* quid de progressu ludi homini dicendum sit */
@@ -64,10 +66,17 @@ nomen enumeratio {
 } ProscaeniumServata;
 
 /* AD PROBATIONES SOLUM, ex ambitu: machina programmata (I); amissio
- * machinae ficta post quadrum N-tum (PictrixOptiones.amissio_ficta).
- * Sic ludus quisque sine optione sua probatur */
-#define PROSCAENIUM_AMBITUS_MOLLIS   "PROSCAENIUM_MOLLIS"
-#define PROSCAENIUM_AMBITUS_AMISSIO  "PROSCAENIUM_AMISSIO"
+ * machinae ficta post quadrum N-tum (PictrixOptiones.amissio_ficta),
+ * et quotiens (amissiones_fictae). Sic ludus quisque sine optione sua
+ * probatur */
+#define PROSCAENIUM_AMBITUS_MOLLIS      "PROSCAENIUM_MOLLIS"
+#define PROSCAENIUM_AMBITUS_AMISSIO     "PROSCAENIUM_AMISSIO"
+#define PROSCAENIUM_AMBITUS_AMISSIONES  "PROSCAENIUM_AMISSIONES"
+
+/* Machina saepius quam hoc intra spatium amissa non iam reficitur:
+ * tum ludus servat et clauditur, ne in orbem pendeat */
+#define PROSCAENIUM_RESTITUTIONES_MAXIMAE  III
+#define PROSCAENIUM_RESTITUTIONUM_SPATIUM  600000    /* ms */
 
 nomen structura {
     PictrixOptiones pictrix;
@@ -122,7 +131,8 @@ proscaenium_pictricem_claudere (
     Proscaenium* p);
 
 /* AMISSIO MACHINAE (pictrix_amissa). Ordo ludi cuiusque:
- *   in ansa, post quadrum:  si (proscaenium_machina_amissa(&p)) frange;
+ *   in ansa, post quadrum:  si (proscaenium_machina_perdita(&p, ludus))
+ *                               frange;
  *   post ansam:             servare UT IN EXITU ORDINARIO, solvere,
  *                           proscaenium_claudere(&p);
  *   in fine:                proscaenium_amissionem_nuntiare(...)
@@ -133,6 +143,25 @@ proscaenium_pictricem_claudere (
 b32
 proscaenium_machina_amissa (
     Proscaenium* p);
+
+/* Machinam amissam in loco reficere (pictrix_restituere,
+ * statua_pictrix_restituere): rector restitutus per aliquot secundas
+ * negare potest, ergo paulisper iterum temptatur. Statuae paratae et
+ * qualitas sponte redeunt; ansas quas ludus IPSE in pictrice creavit
+ * ludus obliviscitur et denuo creat.
+ *
+ * Redde: VERUM si ludus pergere potest (etiam si nihil amissum erat).
+ * FALSUM: saepius amissa aut non refecta; amissio manet */
+b32
+proscaenium_machinam_restituere (
+            Proscaenium* p,
+     constans character* ludus);
+
+/* Ludis sine ansis propriis: amissa ET non refecta */
+b32
+proscaenium_machina_perdita (
+            Proscaenium* p,
+     constans character* ludus);
 
 /* Textus nuntii in metam (NUL terminatus). Redde: longitudinem */
 i32

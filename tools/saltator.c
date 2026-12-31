@@ -1247,7 +1247,8 @@ _pingere (
     si (!saltator_pictura_pingere(cursus->pictura,
         cursus->fenestra.pro.index, cursus->fenestra.pro.sp,
         &cursus->ludus,
-        &cursus->prior, pars, latitudo, altitudo, NIHIL))
+        &cursus->prior, pars, latitudo, altitudo, NIHIL)
+        && !proscaenium_machina_amissa(&cursus->fenestra.pro))
     {
         cursus->fractum = VERUM;
     }
@@ -1384,7 +1385,8 @@ _ansa_fixa (
         _pingere(cursus, 1.0f);
         cursus->quadra++;
         si (   (o->quadra > ZEPHYRUM && cursus->quadra >= o->quadra)
-            || proscaenium_machina_amissa(&cursus->fenestra.pro))
+            || proscaenium_machina_perdita(&cursus->fenestra.pro,
+                "Saltator"))
         {
             frange;
         }
@@ -1435,7 +1437,8 @@ _ansa_vera (
         rogationes_curare(&cursus->rogationes);
         cursus->quadra++;
         si (   (o->quadra > ZEPHYRUM && cursus->quadra >= o->quadra)
-            || proscaenium_machina_amissa(&cursus->fenestra.pro))
+            || proscaenium_machina_perdita(&cursus->fenestra.pro,
+                "Saltator"))
         {
             frange;
         }

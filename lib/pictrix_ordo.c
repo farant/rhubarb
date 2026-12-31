@@ -106,14 +106,28 @@ _transitum_quaerere (
     redde -I;
 }
 
+interior b32
+_monstratorem_creare (
+    PictrixOrdo* ordo)
+{
+    PictrixApparatusDescriptio d;
+
+    memset(&d, ZEPHYRUM, magnitudo(d));
+    d.titulus         = "pictrix_ordo: monstrator";
+    d.fons_hlsl       = UMBRATOR_MONSTRATOR_HLSL;
+    d.fons_metal      = UMBRATOR_MONSTRATOR_METAL;
+    d.facies          = PICTRIX_FACIES_AMBAE;
+    ordo->monstrator  = pictrix_apparatum_creare(ordo->pictrix, &d);
+    redde ordo->monstrator.ansa != ZEPHYRUM;
+}
+
 PictrixOrdo*
 pictrix_ordo_creare (
     Piscina* piscina,
     Pictrix* pictrix,
         i32  horologium_primum)
 {
-    PictrixApparatusDescriptio  d;
-                   PictrixOrdo* ordo;
+    PictrixOrdo* ordo;
 
     si (   !piscina || !pictrix
         || horologium_primum + PICTRIX_ORDO_TRANSITUS_MAXIMI + I
@@ -131,17 +145,7 @@ pictrix_ordo_creare (
     ordo->pictrix            = pictrix;
     ordo->horologium_primum  = horologium_primum;
     ordo->monstrata          = META_NULLA;
-    memset(&d, ZEPHYRUM, magnitudo(d));
-    d.titulus         = "pictrix_ordo: monstrator";
-    d.fons_hlsl       = UMBRATOR_MONSTRATOR_HLSL;
-    d.fons_metal      = UMBRATOR_MONSTRATOR_METAL;
-    d.facies          = PICTRIX_FACIES_AMBAE;
-    ordo->monstrator  = pictrix_apparatum_creare(pictrix, &d);
-    si (ordo->monstrator.ansa == ZEPHYRUM)
-    {
-        redde NIHIL;
-    }
-    redde ordo;
+    redde _monstratorem_creare(ordo) ? ordo : NIHIL;
 }
 
 interior vacuum
@@ -172,6 +176,27 @@ pictrix_ordo_destruere (
     _metas_solvere(ordo);
     pictrix_apparatum_solvere(ordo->pictrix, ordo->monstrator);
     memset(ordo, ZEPHYRUM, magnitudo(PictrixOrdo));
+}
+
+b32
+pictrix_ordo_restituere (
+    PictrixOrdo* ordo)
+{
+    i32 k;
+
+    si (!ordo || !ordo->pictrix)
+    {
+        redde FALSUM;
+    }
+    /* ansae irritae: obliviscimur, non solvimus */
+    per (k = ZEPHYRUM; k < ordo->metarum; k++)
+    {
+        ordo->metae[k].textura.ansa  = ZEPHYRUM;
+        ordo->metae[k].scripta       = FALSUM;
+    }
+    ordo->latitudo = ZEPHYRUM;
+    ordo->altitudo = ZEPHYRUM;
+    redde _monstratorem_creare(ordo);
 }
 
 interior b32

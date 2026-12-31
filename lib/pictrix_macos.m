@@ -176,6 +176,8 @@ structura Pictrix {
                                                     * hic ficta sola */
                             i32  amissio_ficta;    /* restant tot
                                                     * praesentationes */
+                            i32  amissio_post;
+                            i32  amissiones_fictae;    /* restant */
 };
 
 hic_manens constans character UMBRATORES[] =
@@ -1061,7 +1063,9 @@ pictrix_creare (
     memset(p, ZEPHYRUM, magnitudo(Pictrix));
     p->piscina    = piscina;
     p->sine_mora  = optiones->sine_mora;
-    p->amissio_ficta  = optiones->amissio_ficta;
+    p->amissio_ficta      = optiones->amissio_ficta;
+    p->amissio_post       = optiones->amissio_ficta;
+    p->amissiones_fictae  = optiones->amissiones_fictae;
     p->fixa_latitudo  = optiones->latitudo;
     p->fixa_altitudo  = optiones->altitudo;
     p->solvendae  = (id*)piscina_allocare_ordinatum(piscina,
@@ -1100,6 +1104,38 @@ pictrix_creare (
         redde NIHIL;
     }
     redde p;
+}
+
+/* Metal machinam veram non amittit: amissio ficta sola reficitur,
+ * rebus vocantis solutis ut in Windows, ne superiora differant */
+b32
+pictrix_restituere (
+    Pictrix* p)
+{
+    si (!p || !p->machina || !p->copiae)
+    {
+        redde FALSUM;
+    }
+    si (p->amissio == PICTRIX_AMISSIO_NULLA)
+    {
+        redde VERUM;
+    }
+    @autoreleasepool {
+        _mandata_mittere(p, VERUM);
+        p->in_quadro          = FALSUM;
+        p->color_currens      = nil;
+        p->profundum_currens  = nil;
+        p->meta_valet         = FALSUM;
+        (vacuum)_relictas_tollere(p);
+        _solvendas_solvere(p);
+    }
+    p->amissio = PICTRIX_AMISSIO_NULLA;
+    si (p->amissiones_fictae > I)
+    {
+        p->amissiones_fictae--;
+        p->amissio_ficta = p->amissio_post;
+    }
+    redde VERUM;
 }
 
 i32

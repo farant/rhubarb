@@ -8947,9 +8947,25 @@ _finire (
     sonus_ambiens_claudere(&cursus->sonus);
 }
 
-/* machina amissa: persona STATIM servatur, antequam quidquam machinae
- * solvitur; homini in fine principalis dicitur */
+/* ansas quas ambulator ipse creavit oblivisci: pictrice refecta
+ * irritae sunt, et quod ansam vacuam habet quadro proximo denuo fit */
 interior vacuum
+_ansas_oblivisci (
+    Cursus* cursus)
+{
+    cursus->aquae_librae.ansa       = ZEPHYRUM;
+    cursus->fluminum_vertices.ansa  = ZEPHYRUM;
+    cursus->fluminum_indices.ansa   = ZEPHYRUM;
+    cursus->fluminum_indicum        = ZEPHYRUM;
+    cursus->scaenae_vertices.ansa   = ZEPHYRUM;
+    cursus->scaenae_indices.ansa    = ZEPHYRUM;
+    _scaenae_aquam_solvere(cursus);
+}
+
+/* machina amissa: persona STATIM servatur, antequam quidquam machinae
+ * solvitur. Deinde machina reficitur; VERUM si ludus pergit, aliter
+ * homini in fine principalis dicitur */
+interior b32
 _amissionem_curare (
     Cursus* cursus)
 {
@@ -8960,6 +8976,13 @@ _amissionem_curare (
     cursus->amissionis_servata = !cursus->servatae
         ? PROSCAENIUM_SERVATA_NULLA : servatum
         ? PROSCAENIUM_SERVATA_BENE : PROSCAENIUM_SERVATA_FRACTA;
+    si (!proscaenium_machinam_restituere(&cursus->pro, "Ambulator"))
+    {
+        redde FALSUM;
+    }
+    _ansas_oblivisci(cursus);
+    _notare(cursus, "machina graphica refecta");
+    redde VERUM;
 }
 
 interior b32
@@ -9020,9 +9043,9 @@ _vivere (
         eventa = FALSUM;
         rogationes_curare(&cursus->rogationes);
         _petita_curare(cursus);
-        si (proscaenium_machina_amissa(&cursus->pro))
+        si (proscaenium_machina_amissa(&cursus->pro)
+            && !_amissionem_curare(cursus))
         {
-            _amissionem_curare(cursus);
             frange;
         }
     }

@@ -1,6 +1,7 @@
 /* proscaenium.c - vide proscaenium.h */
 
 #include "proscaenium.h"
+#include "fenestra_tempus.h"
 #include "filum.h"
 #include "lectiones.h"
 #include <stdio.h>
@@ -10,6 +11,8 @@
 
 #define TEXTUS_MAXIMUS  DXII
 #define VIA_MAXIMA      1024
+#define TENTAMINA       XVI
+#define TENTAMINIS_MORA 250000u    /* microsecundae: IV s in toto */
 
 /* numerus ex ambitu; ZEPHYRUM si deest aut numerus non est */
 interior i32
@@ -30,7 +33,8 @@ proscaenium_fenestram_aperire (
 {
     moderamen_initiare(&p->moderamen);
     p->occulta  = (configuratio->vexilla & FENESTRA_OCCULTA) != ZEPHYRUM;
-    p->amissio  = PICTRIX_AMISSIO_NULLA;
+    p->amissio        = PICTRIX_AMISSIO_NULLA;
+    p->restitutiones  = ZEPHYRUM;
     p->fenestra = fenestra_creare(piscina, configuratio);
     redde p->fenestra != NIHIL;
 }
@@ -54,6 +58,8 @@ proscaenium_pictricem_aperire (
     si (o.amissio_ficta == ZEPHYRUM)
     {
         o.amissio_ficta = _ambitum_legere(PROSCAENIUM_AMBITUS_AMISSIO);
+        o.amissiones_fictae = _ambitum_legere(
+            PROSCAENIUM_AMBITUS_AMISSIONES);
     }
     p->pictrix = pictrix_creare(piscina, p->fenestra, &o);
     si (p->pictrix)
@@ -177,7 +183,8 @@ proscaenium_amissionis_textus (
 interior vacuum
 _amissionem_inscribere (
     constans character* ludus,
-                   i32  amissio)
+                   i32  amissio,
+                   b32  refecta)
 {
     constans character* domus = lectiones_ambitus("HOME");
              character  via[VIA_MAXIMA];
@@ -197,10 +204,70 @@ _amissionem_inscribere (
     sprintf(via, "%s/%s", domus, PROSCAENIUM_AMISSIONES);
     strftime(hora, magnitudo(hora), "%Y-%m-%d %H:%M:%S",
         localtime(&nunc));
-    sprintf(linea, "%s %.64s: %s\n", hora, ludus, _causa(amissio));
+    sprintf(linea, "%s %.64s: %s%s\n", hora, ludus, _causa(amissio),
+        refecta ? " (recovered, the game went on)" : "");
     c.datum    = (i8*)linea;
     c.mensura  = (i32)strlen(linea);
     (vacuum)filum_appendere(via, c);
+}
+
+b32
+proscaenium_machinam_restituere (
+            Proscaenium* p,
+     constans character* ludus)
+{
+    s64 nunc;
+    i32 k;
+    b32 refecta = FALSUM;
+
+    si (!proscaenium_machina_amissa(p))
+    {
+        redde VERUM;
+    }
+    nunc = fenestra_tempus_ms();
+    si (p->restitutiones == ZEPHYRUM
+        || nunc - p->restitutio_prima
+            > (s64)PROSCAENIUM_RESTITUTIONUM_SPATIUM)
+    {
+        p->restitutiones     = ZEPHYRUM;
+        p->restitutio_prima  = nunc;
+    }
+    si (!p->pictrix
+        || p->restitutiones >= PROSCAENIUM_RESTITUTIONES_MAXIMAE)
+    {
+        redde FALSUM;
+    }
+    p->restitutiones++;
+    per (k = ZEPHYRUM; !refecta && k < TENTAMINA; k++)
+    {
+        si (k > ZEPHYRUM)
+        {
+            fenestra_dormire(TENTAMINIS_MORA);
+        }
+        refecta = pictrix_restituere(p->pictrix)
+            && (!p->sp || statua_pictrix_restituere(p->sp));
+    }
+    si (!refecta)
+    {
+        redde FALSUM;
+    }
+    fprintf(stderr, "%s: graphics device lost (%s), rebuilt in %ld"
+        " ms\n", ludus, _causa(p->amissio),
+        (longus)(fenestra_tempus_ms() - nunc));
+    si (!p->occulta)
+    {
+        _amissionem_inscribere(ludus, p->amissio, VERUM);
+    }
+    p->amissio = PICTRIX_AMISSIO_NULLA;
+    redde VERUM;
+}
+
+b32
+proscaenium_machina_perdita (
+            Proscaenium* p,
+     constans character* ludus)
+{
+    redde !proscaenium_machinam_restituere(p, ludus);
 }
 
 b32
@@ -221,7 +288,7 @@ proscaenium_amissionem_nuntiare (
         _causa(p->amissio), textus);
     si (!p->occulta)
     {
-        _amissionem_inscribere(ludus, p->amissio);
+        _amissionem_inscribere(ludus, p->amissio, FALSUM);
         fenestra_nuntium_monstrare(ludus, textus);
     }
     redde VERUM;

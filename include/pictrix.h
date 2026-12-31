@@ -57,6 +57,9 @@ nomen structura {
      * PICTRIX_AMISSIO_FICTA); charta vera non tangitur. ZEPHYRUM:
      * numquam */
     i32 amissio_ficta;
+    /* quotiens ficte amittatur, si pictrix_restituere interim eam
+     * reficit: post N praesentationes semper iterum. ZEPHYRUM ut I */
+    i32 amissiones_fictae;
 } PictrixOptiones;
 
 #define PICTRIX_META_FIXA_MAXIMA  8192
@@ -117,8 +120,9 @@ pictrix_monitum_legere (
           i32  capacitas);
 
 /* MACHINA AMISSA: rector chartae restitutus, charta sublata aut
- * suspensa. Pictrix amissa numquam redit: quadrum_incipere FALSUM
- * reddit, nihil pingitur, nihil creatur; solvere et destruere licet.
+ * suspensa. Pictrix amissa sponte numquam redit (pictrix_restituere
+ * vocanda): quadrum_incipere FALSUM reddit, nihil pingitur, nihil
+ * creatur; solvere et destruere licet.
  * Res quas ansae nominant numerantur ut vivae donec solvuntur.
  * Corpus Metal amissionem veram non novit (fictam solum). */
 nomen enumeratio {
@@ -139,6 +143,16 @@ nomen enumeratio {
 i32
 pictrix_amissa (
     constans Pictrix* pictrix);
+
+/* Machinam amissam IN LOCO reficere: machina et catena novae, eadem
+ * pictrix (indices ad eam valent). Ansae OMNES priores irritae fiunt;
+ * vocans res suas denuo creat. Rectore nondum parato fractum est et
+ * iterum temptari potest; amissa interim manet.
+ *
+ * Reddit: VERUM si machina adest (non amissa: nihil fit) */
+b32
+pictrix_restituere (
+    Pictrix* pictrix);
 
 /* Quadrum incipere: meta ad aream fenestrae aptatur et colore
  * (RGBA, ut tabula_pixelorum.h) purgatur.

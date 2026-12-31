@@ -127,6 +127,7 @@ _sectio_amissa (
    FenestraConfiguratio f;
               character textus[M];
               character curtus[X];
+                    i32 k;
 
     _configurare(&f, &o);
     memset(&p, ZEPHYRUM, magnitudo(p));
@@ -170,6 +171,21 @@ _sectio_amissa (
     CREDO_VERUM(p.occulta);
     CREDO_VERUM(proscaenium_amissionem_nuntiare(&p, "Probatio",
         PROSCAENIUM_SERVATA_NULLA));
+
+    CREDO_GRADUS("amissa et refecta ter, quarta vice negatur");
+    o.pictrix.amissiones_fictae = X;
+    CREDO_VERUM(proscaenium_fenestram_aperire(&p, c->piscina, &f));
+    CREDO_VERUM(proscaenium_pictricem_aperire(&p, c->piscina, &o));
+    CREDO_FALSUM(proscaenium_machina_perdita(&p, "Probatio"));
+    per (k = ZEPHYRUM; k <= PROSCAENIUM_RESTITUTIONES_MAXIMAE; k++)
+    {
+        CREDO_VERUM(pictrix_quadrum_incipere(p.pictrix, ZEPHYRUM));
+        CREDO_FALSUM(pictrix_praesentare(p.pictrix));
+        CREDO_AEQUALIS_S32(proscaenium_machina_perdita(&p,
+            "Probatio"), k == PROSCAENIUM_RESTITUTIONES_MAXIMAE);
+    }
+    CREDO_VERUM(proscaenium_machina_amissa(&p));
+    CREDO_AEQUALIS_I32(proscaenium_claudere(&p), ZEPHYRUM);
 
     CREDO_GRADUS("fenestra nova: amissio vetus oblita");
     o.pictrix.amissio_ficta = ZEPHYRUM;

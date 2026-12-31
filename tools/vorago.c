@@ -1447,7 +1447,8 @@ _pingere (
         redde;       /* fenestra minuta */
     }
     pictrix_magnitudo(pictrix, &latitudo, &altitudo);
-    si (!_scaenam_pingere(cursus, o, pars, latitudo, altitudo))
+    si (!_scaenam_pingere(cursus, o, pars, latitudo, altitudo)
+        && !proscaenium_machina_amissa(&cursus->fenestra.pro))
     {
         fprintf(stderr, "vorago: drawing failed\n");
         cursus->fractum = VERUM;
@@ -1472,7 +1473,8 @@ _quadra_restant (
 {
     cursus->quadra++;
     redde (o->quadra == ZEPHYRUM || cursus->quadra < o->quadra)
-        && !proscaenium_machina_amissa(&cursus->fenestra.pro);
+        && !proscaenium_machina_perdita(&cursus->fenestra.pro,
+            "Vorago");
 }
 
 /* quadrum quodque gradus unus; nihil exspectatur */

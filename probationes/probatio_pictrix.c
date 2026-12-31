@@ -2034,9 +2034,11 @@ _sectio_amissa (
                   Scaena s;
          TabulaPixelorum tabula;
             PictrixCopia copia;
+            PictrixCopia nova;
                      i32 pixela[IV];
                      i32 octeti[IV];
                      i32 errores;
+                     i32 k;
 
     memset(&s, ZEPHYRUM, magnitudo(s));
     memset(pixela, ZEPHYRUM, magnitudo(pixela));
@@ -2053,6 +2055,7 @@ _sectio_amissa (
     optiones.latitudo       = FENESTRA_LATA;
     optiones.altitudo       = FENESTRA_ALTA;
     optiones.amissio_ficta  = II;
+    optiones.amissiones_fictae  = II;
     s.fenestra              = fenestra_creare(c->piscina, &configuratio);
     s.pictrix  = s.fenestra ? pictrix_creare(c->piscina, s.fenestra,
         &optiones) : NIHIL;
@@ -2108,6 +2111,35 @@ _sectio_amissa (
     CREDO_AEQUALIS_I32(pictrix_res_vivae(s.pictrix), I);
     pictrix_copiam_solvere(s.pictrix, copia);
     CREDO_AEQUALIS_I32(pictrix_res_vivae(s.pictrix), ZEPHYRUM);
+
+    CREDO_GRADUS("in loco refecta: ansa vetus negatur, nova valet");
+    CREDO_FALSUM(pictrix_restituere(NIHIL));
+    CREDO_VERUM(pictrix_restituere(s.pictrix));
+    CREDO_AEQUALIS_I32(pictrix_amissa(s.pictrix), PICTRIX_AMISSIO_NULLA);
+    CREDO_VERUM(pictrix_restituere(s.pictrix));
+    nova = pictrix_copiam_creare(s.pictrix, "nova",
+        PICTRIX_COPIA_PARAMETRORUM, octeti, magnitudo(octeti), VERUM);
+    CREDO_INAEQUALITAS_I32(nova.ansa, ZEPHYRUM);
+    CREDO_INAEQUALITAS_I32(nova.ansa, copia.ansa);
+    CREDO_FALSUM(pictrix_copiam_renovare(s.pictrix, copia, octeti,
+        magnitudo(octeti)));
+    CREDO_VERUM(pictrix_copiam_renovare(s.pictrix, nova, octeti,
+        magnitudo(octeti)));
+    CREDO_VERUM(pictrix_quadrum_incipere(s.pictrix, COLOR_FUNDI));
+    CREDO_VERUM(pictrix_tabulam_pingere(s.pictrix, &tabula, FALSUM));
+    CREDO_VERUM(_relegere(&s));
+    CREDO_VERUM(pictrix_praesentare(s.pictrix));
+
+    CREDO_GRADUS("iterum amissa rebus vivis; refecta, res solutae");
+    CREDO_VERUM(pictrix_quadrum_incipere(s.pictrix, COLOR_FUNDI));
+    CREDO_FALSUM(pictrix_praesentare(s.pictrix));
+    CREDO_VERUM(pictrix_restituere(s.pictrix));
+    CREDO_AEQUALIS_I32(pictrix_res_vivae(s.pictrix), ZEPHYRUM);
+    per (k = ZEPHYRUM; k < V; k++)
+    {
+        CREDO_VERUM(pictrix_quadrum_incipere(s.pictrix, COLOR_FUNDI));
+        CREDO_VERUM(pictrix_praesentare(s.pictrix));
+    }
     _scaenam_claudere(&s);
 }
 

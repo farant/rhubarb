@@ -103,6 +103,13 @@ vacuum
 pictrix_ordo_destruere (
     PictrixOrdo* ordo);
 
+/* Post pictrix_restituere: res ordinis denuo; metae cum quadro
+ * proximo. Metae, transitus, scala, monstrata eadem manent.
+ * FALSUM si machina negat */
+b32
+pictrix_ordo_restituere (
+    PictrixOrdo* ordo);
+
 /* forma: PictrixMetaForma. Reddit FALSUM si titulus iam est,
  * vacuus, nimis longus, "fenestra", aut tabula plena */
 b32

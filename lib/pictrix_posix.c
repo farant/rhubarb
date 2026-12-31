@@ -28,6 +28,14 @@ pictrix_destruere (
 }
 
 b32
+pictrix_restituere (
+    Pictrix* pictrix)
+{
+    (vacuum)pictrix;
+    redde FALSUM;
+}
+
+b32
 pictrix_vigilat (
     constans Pictrix* pictrix)
 {
