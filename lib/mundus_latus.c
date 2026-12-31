@@ -277,6 +277,25 @@ titulus_continet (
     redde FALSUM;
 }
 
+/* propria quae personae voluminis @titulus successit; NIHIL: nulla */
+interior constans character*
+_successor (
+    constans MundusLatusMontatio* m,
+                          chorda  titulus)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < m->propriarum; k++)
+    {
+        si (   m->priores[k] && chorda_aequalis_literis(titulus,
+            m->priores[k]))
+        {
+            redde m->propriae[k];
+        }
+    }
+    redde NIHIL;
+}
+
 /* locus personae currentis in indice: titulus status; aliter prima
  * cuius titulus PERSONA_ORDINARIA continet; aliter prima; -1 si index
  * vacuus */
@@ -284,8 +303,10 @@ interior s32
 locus_personae (
     constans MundusLatusMontatio* m)
 {
-    chorda* a = insula_ramus_attributum(&m->ramus, "persona");
-       i32  k;
+                 chorda* a = insula_ramus_attributum(&m->ramus,
+                     "persona");
+     constans character* successor;
+                    i32  k;
 
     si (personarum_numerus(m) == ZEPHYRUM)
     {
@@ -294,6 +315,16 @@ locus_personae (
     per (k = ZEPHYRUM; a && k < personarum_numerus(m); k++)
     {
         si (chorda_aequalis(inscriptio(m, k)->titulus, *a))
+        {
+            redde (s32)k;
+        }
+    }
+    /* status vetus: persona voluminis cui propria successit */
+    successor = a ? _successor(m, *a) : NIHIL;
+    per (k = ZEPHYRUM; successor && k < personarum_numerus(m); k++)
+    {
+        si (chorda_aequalis_literis(inscriptio(m, k)->titulus,
+            successor))
         {
             redde (s32)k;
         }
@@ -334,7 +365,18 @@ _personas_proprias_addere (
         {
             perge;
         }
-        x = (StatuaeInscriptio*)xar_addere(m->personae);
+        per (j = ZEPHYRUM; m->priores[k] && j < personarum_numerus(m);
+            j++)
+        {
+            si (chorda_aequalis_literis(inscriptio(m, j)->titulus,
+                m->priores[k]))
+            {
+                frange;
+            }
+        }
+        x = m->priores[k] && j < personarum_numerus(m)
+            ? (StatuaeInscriptio*)xar_obtinere(m->personae, j)
+            : (StatuaeInscriptio*)xar_addere(m->personae);
         si (!x)
         {
             redde;
@@ -1661,11 +1703,14 @@ mundus_latus_fontem_personae_ponere (
 vacuum
 mundus_latus_personam_propriam_addere (
     MundusLatusMontatio* m,
-     constans character* titulus)
+     constans character* titulus,
+     constans character* prior)
 {
     si (m && titulus && m->propriarum < MUNDUS_LATUS_PROPRIAE)
     {
-        m->propriae[m->propriarum++] = titulus;
+        m->propriae[m->propriarum]  = titulus;
+        m->priores[m->propriarum]   = prior;
+        m->propriarum++;
         _personas_proprias_addere(m);
     }
 }

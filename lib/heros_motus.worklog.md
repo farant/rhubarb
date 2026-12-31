@@ -94,3 +94,12 @@ takes the pack off for good must hide it after that call.
   took the hands with it. `heros_tractus_emissio` lets it stay, then return.
 - probatio_heros_tractus records draw and release over idle, walk and run
   and gives them to motus_iudex. A new figure needs one line there.
+
+2026-12-31 - our figures are now the only fox, raccoon and mushroom
+
+- The list keeps the saved names "fox", "raccoon", "mushroom" and points them
+  at the -remade figures; "vulpes", "procyon", "fungus" are read as the same.
+- A volume still holds the bought statues. `mundus_latus_personam_propriam_addere`
+  takes the title that is replaced: our figure stands in its place in the list
+  and a stored "persona" with the old title gives ours. Vicus' own `$world`
+  pane adds no figures, so there the volume is shown as it is.

@@ -14,16 +14,18 @@
 nomen structura {
     constans character* titulus;
     constans character* via;
+    constans character* vetus;           /* empta cui successit */
                 Statua* (*struere)(Piscina*);
                    f32 latus_vestis;    /* heros_motus.h */
 } FiguraDomestica;
 
 hic_manens constans FiguraDomestica FIGURAE[III] = {
-    { "fox-remade", "statuae/fox-remade.glb", heros_vulpes, 0.0f },
-    { "raccoon-remade", "statuae/raccoon-remade.glb", heros_procyon,
-      HEROIS_PROCYONIS_VESTIS },
-    { "mushroom-remade", "statuae/mushroom-remade.glb", heros_fungus,
-      HEROIS_FUNGI_VESTIS }
+    { "fox-remade", "statuae/fox-remade.glb", "fox-tinkerer",
+      heros_vulpes, 0.0f },
+    { "raccoon-remade", "statuae/raccoon-remade.glb",
+      "raccoon-wizard", heros_procyon, HEROIS_PROCYONIS_VESTIS },
+    { "mushroom-remade", "statuae/mushroom-remade.glb",
+      "mushroom", heros_fungus, HEROIS_FUNGI_VESTIS }
 };
 
 #define FIGURARUM  ((i32)(magnitudo(FIGURAE) / magnitudo(FIGURAE[0])))
@@ -91,6 +93,13 @@ heros_plagulae_titulus (
     i32 index)
 {
     redde index < FIGURARUM ? FIGURAE[index].titulus : NIHIL;
+}
+
+constans character*
+heros_plagulae_vetus (
+    i32 index)
+{
+    redde index < FIGURARUM ? FIGURAE[index].vetus : NIHIL;
 }
 
 chorda
