@@ -43,7 +43,7 @@ harena_scriptura_linea (
                     i32  y,
                     b32  medium,
                     i32  color,
-    constans character* textus)
+     constans character* textus)
 {
     i32 longitudo = (i32)strlen(textus) * VI;
 
@@ -686,7 +686,7 @@ _artes_commilitonis (
              character  linea[C];
                    i32  numerus = commilito_artes_enumerare(c, tituli,
                        genera);
-                   i32  k;
+                   i32 k;
 
     linea[ZEPHYRUM] = '\0';
     per (k = ZEPHYRUM; k < numerus; k++)
@@ -694,7 +694,7 @@ _artes_commilitonis (
         b32 novum = k == ZEPHYRUM || genera[k] != genera[k - I];
 
         /* arma quaeque lineam suam habent; longa dividitur */
-        si (linea[ZEPHYRUM] && (novum || strlen(linea)
+        si (   linea[ZEPHYRUM] && (novum || strlen(linea)
             + strlen(tituli[k]) + II > LINEAE_LITTERAE))
         {
             harena_scriptura_linea(s, y, VERUM, RGB(CCL, CCL, CCXL),
@@ -728,9 +728,9 @@ _commilitonem_scribere (
                            i32  adventus)
 {
       constans Commilito* c       = &b->commilito;
-     constans character*  titulus = persona_ludi(c->persona)
-         ? persona_ludi(c->persona)->monstrandus : "";
-               character  textus[C];
+      constans character* titulus = persona_ludi(c->persona)
+          ? persona_ludi(c->persona)->monstrandus : "";
+               character textus[C];
 
     si (adventus < COMMILITONIS_GRADUS)
     {

@@ -436,9 +436,9 @@ _sectio_furtum (
                s32  k;
 
     (vacuum)c;
-    l->mores.furtum_per  = XVIII;
-    l->mores.carrus_per  = II;
-    l->mores.asseclae    = I;
+    l->mores.furtum_per = XVIII;
+    l->mores.carrus_per = II;
+    l->mores.asseclae = I;
     semen = _semen_loci(&l->mores, HARENA_DESCENSUS_FURTUM, XIV);
     per (k = I; k < XL; k++)
     {
@@ -530,18 +530,18 @@ _sectio_ordo (
         Ludus* l = _ludum_parare(semen);
           i32  k;
 
-        l->mores.vehiculorum  = &vehiculi;
-        l->mores.circus_per   = visus.circus_per;
-        l->mores.saltus_per   = visus.saltus_per;
-        l->mores.carrus_per   = visus.carrus_per;
-        l->mores.vorago_per   = visus.vorago_per;
-        l->mores.bellum_per   = visus.bellum_per;
-        l->mores.furtum_per   = visus.furtum_per;
-        l->mores.ludicrum_per = visus.ludicrum_per;
-        l->mores.turba_per    = visus.turba_per;
-        l->mores.turba_puncta = visus.turba_puncta;
-        l->mores.asseclae     = (s32)(semen % IV);
-        l->mores.puncta       = semen % II ? XX : ZEPHYRUM;
+        l->mores.vehiculorum   = &vehiculi;
+        l->mores.circus_per    = visus.circus_per;
+        l->mores.saltus_per    = visus.saltus_per;
+        l->mores.carrus_per    = visus.carrus_per;
+        l->mores.vorago_per    = visus.vorago_per;
+        l->mores.bellum_per    = visus.bellum_per;
+        l->mores.furtum_per    = visus.furtum_per;
+        l->mores.ludicrum_per  = visus.ludicrum_per;
+        l->mores.turba_per     = visus.turba_per;
+        l->mores.turba_puncta  = visus.turba_puncta;
+        l->mores.asseclae      = (s32)(semen % IV);
+        l->mores.puncta        = semen % II ? XX : ZEPHYRUM;
         per (k = ZEPHYRUM; k < CD
             && harena_descensus_profunditas(&l->d) < XIX; k++)
         {
@@ -654,12 +654,12 @@ _sectio_bellum_altum (
                    i32  j;
 
     (vacuum)c;
-    l->mores.bellum_per = VI;
-    l->mores.iactus     = &iactuum;
-    l->mores.gigantis   = &lapidei;
-    l->mores.truces     = &truces;
-    l->d.persona        = II;
-    l->d.personarum     = VII;
+    l->mores.bellum_per  = VI;
+    l->mores.iactus      = &iactuum;
+    l->mores.gigantis    = &lapidei;
+    l->mores.truces      = &truces;
+    l->d.persona         = II;
+    l->d.personarum      = VII;
     harena_hypogeum_viaticum(&l->d.hypogeum, &l->p, &v);
     v.profunditas = XII;
     CREDO_VERUM(harena_descensus_ex_viatico(&l->d, &l->p, &l->mores, IV,

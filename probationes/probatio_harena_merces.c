@@ -446,7 +446,7 @@ _sectio_victi (
     CREDO_AEQUALIS_S32(l.merces.peculium.res[PECULIUM_FAUCES], (s32)I);
     CREDO_VERUM(l.merces.nuntii_tempus > 0.0f
         && l.merces.res == PECULIUM_FAUCES);
-    l.mores.faucium                     = ZEPHYRUM;
+    l.mores.faucium                    = ZEPHYRUM;
     l.merces.victi[EXPERIENTIA_GIGAS]  = I;
 
     l.merces.gigas         = FALSUM;

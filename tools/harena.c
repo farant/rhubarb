@@ -613,9 +613,9 @@ _optiones_legere (
         }
         alioquin si (strcmp(argv[k], "-bellum-altum") == ZEPHYRUM)
         {
-            o->hypogeum       = VERUM;
-            o->bellum         = VERUM;
-            o->bellum_altum   = VERUM;
+            o->hypogeum      = VERUM;
+            o->bellum        = VERUM;
+            o->bellum_altum  = VERUM;
         }
         alioquin si (strcmp(argv[k], "-turba") == ZEPHYRUM)
         {
@@ -759,7 +759,8 @@ _tabulam_parare (
         /* prima: ordine declarationis in tabella stant */
         || !pictura_constitutio_instituere(cursus->tabula,
             &cursus->picturae, &causa)
-        || !experientia_mores_instituere(cursus->tabula, &cursus->artium,
+        || !experientia_mores_instituere(cursus->tabula,
+        &cursus->artium,
             &causa)
         || !harena_iactus_mores_instituere(cursus->tabula,
             &cursus->iactuum, &causa)
@@ -1185,13 +1186,13 @@ _mores_descensus (
 
     m.vehiculorum = &cursus->vehiculorum;
 
-    m.saltus_per = cursus->visus.saltus_per;
-    m.carrus_per = cursus->visus.carrus_per;
-    m.vorago_per = cursus->visus.vorago_per;
-    m.bellum_per = cursus->visus.bellum_per;
-    m.circus_per = cursus->visus.circus_per;
-    m.furtum_per = cursus->visus.furtum_per;
-    m.ludicrum_per = cursus->visus.ludicrum_per;
+    m.saltus_per    = cursus->visus.saltus_per;
+    m.carrus_per    = cursus->visus.carrus_per;
+    m.vorago_per    = cursus->visus.vorago_per;
+    m.bellum_per    = cursus->visus.bellum_per;
+    m.circus_per    = cursus->visus.circus_per;
+    m.furtum_per    = cursus->visus.furtum_per;
+    m.ludicrum_per  = cursus->visus.ludicrum_per;
     m.asseclae = cursus->descensus.merces.peculium
         .res[PECULIUM_ASSECLA];
     m.machinae      = cursus->visus.machinae;
@@ -3090,8 +3091,8 @@ _gradum_agere (
             = cursus->visus.portata[harena_descensus_persona(
             &cursus->descensus, k, cursus->persona[k])];
     }
-    cursus->descensus.persona = cursus->persona[ZEPHYRUM];
-    cursus->prior = cursus->pugna;
+    cursus->descensus.persona  = cursus->persona[ZEPHYRUM];
+    cursus->prior              = cursus->pugna;
     si (cursus->in_hypogeo)
     {
         i32 inventa = cursus->artes.inventa;
@@ -3853,8 +3854,8 @@ _ludere (
         {
             cursus->fractum = VERUM;
         }
-        cursus->descensus.persona    = cursus->persona[ZEPHYRUM];
-        cursus->descensus.personarum = PERSONAE_LUDI;
+        cursus->descensus.persona     = cursus->persona[ZEPHYRUM];
+        cursus->descensus.personarum  = PERSONAE_LUDI;
     }
     si (   !cursus->pictura || !cursus->scriptura || cursus->fractum)
     {

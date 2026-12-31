@@ -113,7 +113,7 @@ experientia_addere (
     s32 orti = ZEPHYRUM;
     s32 poscit;
 
-    si (   numerus <= ZEPHYRUM
+    si (   numerus             <= ZEPHYRUM
         || artes_puncta(artes) >= (s32)ARTES_PUNCTA_SUMMA)
     {
         redde FALSUM;

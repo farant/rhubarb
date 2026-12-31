@@ -243,16 +243,16 @@ _mores_ordinis (
         : carri == I ? ZEPHYRUM : mores->saltus_per;
     m.intervalla[HARENA_DESCENSUS_CIRCUS]   = mores->vehiculorum
         ? mores->saltus_per * mores->circus_per : ZEPHYRUM;
-    m.intervalla[HARENA_DESCENSUS_VORAGO]   = mores->vorago_per;
-    m.intervalla[HARENA_DESCENSUS_BELLUM]   = mores->bellum_per;
-    m.intervalla[HARENA_DESCENSUS_FURTUM]   = mores->furtum_per;
-    m.intervalla[HARENA_DESCENSUS_LUDICRUM] = mores->ludicrum_per;
-    m.intervalla[HARENA_DESCENSUS_TURBA]    = mores->turba_per;
+    m.intervalla[HARENA_DESCENSUS_VORAGO]    = mores->vorago_per;
+    m.intervalla[HARENA_DESCENSUS_BELLUM]    = mores->bellum_per;
+    m.intervalla[HARENA_DESCENSUS_FURTUM]    = mores->furtum_per;
+    m.intervalla[HARENA_DESCENSUS_LUDICRUM]  = mores->ludicrum_per;
+    m.intervalla[HARENA_DESCENSUS_TURBA]     = mores->turba_per;
     m.intervalla[HARENA_DESCENSUS_BELLUM_ALTUM] = mores->gigantis
         ? mores->bellum_per : ZEPHYRUM;
-    m.asseclae     = mores->asseclae;
-    m.puncta       = mores->puncta;
-    m.turba_puncta = mores->turba_puncta;
+    m.asseclae      = mores->asseclae;
+    m.puncta        = mores->puncta;
+    m.turba_puncta  = mores->turba_puncta;
     redde m;
 }
 
@@ -355,8 +355,8 @@ _pro_hypogeo_incipere (
             d->in_furto = VERUM;
         }
     }
-    alioquin si (locus == HARENA_DESCENSUS_VORAGO
-        || locus == HARENA_DESCENSUS_LUDICRUM)
+    alioquin si (   locus == HARENA_DESCENSUS_VORAGO
+                 || locus == HARENA_DESCENSUS_LUDICRUM)
     {
         d->vorago->ludicra  = locus == HARENA_DESCENSUS_LUDICRUM;
         d->in_voragine = harena_vorago_incipere(d->vorago, pugna,
@@ -524,12 +524,12 @@ _commilitonem_dimittere (
     {
         redde;
     }
-    d->bellum->commilito.adest    = FALSUM;
-    d->bellum->commilitonem_habet = FALSUM;
-    pugna->athletarum             = I;
-    d->iactus.modi[I]             = ZEPHYRUM;
-    d->iactus.arci[I]             = ZEPHYRUM;
-    d->ictus.lusores[I].modi      = ZEPHYRUM;
+    d->bellum->commilito.adest     = FALSUM;
+    d->bellum->commilitonem_habet  = FALSUM;
+    pugna->athletarum              = I;
+    d->iactus.modi[I]              = ZEPHYRUM;
+    d->iactus.arci[I]              = ZEPHYRUM;
+    d->ictus.lusores[I].modi       = ZEPHYRUM;
     memset(&d->iactus.voluntates[I], ZEPHYRUM,
         magnitudo(d->iactus.voluntates[I]));
 }

@@ -351,9 +351,9 @@ _sectio_victi (
     memset(&v, ZEPHYRUM, magnitudo(v));
     harena_merces_incipere(&_merces, ZEPHYRUM, I);
     artes_incipere(&artes);
-    m.primus                         = X;
-    m.crescit                        = ZEPHYRUM;
-    m.fontes[EXPERIENTIA_GIGAS]      = XII;
+    m.primus                     = X;
+    m.crescit                    = ZEPHYRUM;
+    m.fontes[EXPERIENTIA_GIGAS]  = XII;
     CREDO_FALSUM(harena_arbor_victos_curare(&v, &artes, &m, &_merces,
         0.02f));
     _merces.victi[EXPERIENTIA_GIGAS] = II;

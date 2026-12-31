@@ -13,8 +13,8 @@ interior vacuum
 _sectio_tabula (
     CredoContextus* c)
 {
-    ExperientiaMores  m      = experientia_mores_ordinarii();
-         Constitutio* tabula = constitutio_creare(c->piscina);
+    ExperientiaMores  m       = experientia_mores_ordinarii();
+         Constitutio* tabula  = constitutio_creare(c->piscina);
     ConstitutioCausa  causa;
                  s32  g;
 
@@ -53,9 +53,9 @@ _sectio_gradus (
     (vacuum)c;
     memset(&v, ZEPHYRUM, magnitudo(v));
     artes_incipere(&a);
-    m.primus                      = XX;
-    m.crescit                     = X;
-    m.fontes[EXPERIENTIA_LIMAX]   = V;
+    m.primus                     = XX;
+    m.crescit                    = X;
+    m.fontes[EXPERIENTIA_LIMAX]  = V;
 
     CREDO_GRADUS("sub limine nihil praeter lineam");
     CREDO_AEQUALIS_S32(experientia_gradus(&a), I);
