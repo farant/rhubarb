@@ -77,5 +77,8 @@ its slot; the other was a cl.exe that computed at full load without end
 - POSIX has no job object: `ordo_hospes_labor` gives -1, only silence counts.
 - A starved but healthy build can get the notice on a full machine. That is
   why it is only a notice.
-- The seven groups of the gate, run together next to a full test run, fail in
-  many timing checks (13 on this day); one by one they pass.
+- The seven groups of the gate, run together next to a full test run, failed in
+  13 timing checks. Fake jobs now hold until the gate opens a file (`TENE`),
+  and upper limits are far below what a real wait would take (600 s). 96 of
+  96 beside a full run. Planted: three light jobs at once, no yielding to a
+  timing run, `-quies` that never waits: all three turn the gate red.
