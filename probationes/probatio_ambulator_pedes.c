@@ -283,8 +283,13 @@ _probare (
         }
         alioquin
         {
-            CREDO_VERUM(apta.infra < nuda.infra * 0.6f);
-            CREDO_VERUM(apta.supra < nuda.supra);
+            /* in scalis currens digitis gradum paulum radit */
+            CREDO_VERUM(apta.infra < 0.09f || (f == SOLUM_SCALAE
+                && k >= II && apta.infra < nuda.infra * 0.6f));
+            CREDO_VERUM(apta.supra < 0.15f);
+            CREDO_VERUM(apta.intacta == ZEPHYRUM);
+            CREDO_VERUM(f != SOLUM_SCALAE || apta.pelvis < nuda.pelvis
+                * 0.65f);
         }
     }
 }
