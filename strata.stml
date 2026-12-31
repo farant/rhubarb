@@ -251,7 +251,7 @@
              descriptio="athletae qui eligi possunt: titulus, statua, portata"/>
     <familia titulus="heros" moduli="heros heros_motus heros_formae heros_plagula heros_procyon heros_sagittarius heros_vulpes heros_pannus pannus_lusoris membrum_flexum" utitur="incola pannus"
              descriptio="figurae lusorum domi factae: ossa, corpus, motus"/>
-    <familia titulus="motus" utitur="heros" moduli="sceletus motus_acta motus_iudex motus_charta motus_tabula pendula artus gressus"
+    <familia titulus="motus" utitur="heros" moduli="sceletus motus_acta motus_iudex motus_charta motus_tabula pendula artus gressus pedes"
              descriptio="motus figurarum inspecti: ossa cum finibus, acta, iudex, charta"/>
     <familia titulus="motus_figurae" utitur="heros incola" moduli="motus_figurae"
              descriptio="omnes figurae domi factae, ut motus earum iudicentur"/>
@@ -329,7 +329,7 @@
              moduli="ambulator ambulator_antra ambulator_artes ambulator_asseclae ambulator_castella ambulator_castra ambulator_constitutio ambulator_corvi ambulator_dies ambulator_silva
                      ambulator_defectus ambulator_electio ambulator_electio_scaena
                      ambulator_iussum ambulator_officina ambulator_servata
-                     ambulator_gigas ambulator_hypogeum ambulator_pugna ambulator_unda ambulator_vicani ambulator_aliger
+                     ambulator_gigas ambulator_hypogeum ambulator_pedes ambulator_pugna ambulator_unda ambulator_vicani ambulator_aliger
                      ambulator_pugna_pictura ambulator_pugna_sonus ambulator_praeda
                      ambulator_visor ambulator_visor_pictura
                      genitor_index genitor_tabella"

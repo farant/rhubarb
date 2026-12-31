@@ -55,6 +55,17 @@ artus_solo_aptare (
      constans StereometriaVector* normales,
                              f32  pondus);
 
+/* idem, sed vocans dicit quantum corpus descendat (@descensus, sursum
+ * positivum): ita corpus lenius quam pedes moveri potest */
+vacuum
+artus_pedes_ponere (
+               constans Sceletus* s,
+              StereometriaMatrix* matrices,
+                    constans f32* altitudines,
+                             f32  descensus,
+     constans StereometriaVector* normales,
+                             f32  pondus);
+
 /* os cum omnibus quae ab eo pendent circa articulum suum vertit; @q in
  * spatio matricum */
 vacuum
