@@ -193,6 +193,7 @@ _sectio_solae (
      Sola* index = &sola;
       f32  humus;
 
+    (vacuum)c;
     memset(&sola, ZEPHYRUM, magnitudo(sola));
     (vacuum)_summum_sculpere(_quaerere, &index, 0.0f);
     CREDO_NECESSE (sola.inventus);

@@ -292,6 +292,7 @@ _color_procul (
                                  f32  medius;
                                  f32  horizon[IV];
 
+    (vacuum)c;
     prope          = q->semilonga + AMBULATOR_SCHISTI_COLOR_PROPE;
     integer_color  = l->materiae[ZEPHYRUM].color[ZEPHYRUM];
     CREDO_AEQUALIS_I32(l->status, AMBULATOR_SCHISTI_PARATUS);
