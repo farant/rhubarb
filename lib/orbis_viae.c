@@ -40,6 +40,12 @@ nomen structura {
     b32 iumentis;      /* trames brevior, plaustris negatus */
 } Nexus;
 
+/* labor in acervo ipso: comparatio memoriam longinquam non tangit */
+nomen structura {
+    s32 labor;
+    s32 punctum;
+} Exspectans;
+
 nomen structura {
                       Piscina* piscina;
     constans OrbisViarumTerra* terra;
@@ -53,7 +59,7 @@ nomen structura {
                           s32* labor;
                           s32* origo;        /* index finis */
                            i8* unde;         /* directio qua ventum est */
-                          s32* acervus;
+                          Exspectans* acervus;
                           s32* sedes;        /* in acervo; NULLUS */
                           s32  acervi;
                            i8* iuncta;       /* directiones viae */
@@ -313,12 +319,12 @@ _laborem (
 
 interior vacuum
 _ponere (
-    Opus* p,
-     s32  sedes,
-     s32  punctum)
+          Opus* p,
+           s32  sedes,
+    Exspectans  quis)
 {
-    p->acervus[sedes] = punctum;
-    p->sedes[punctum] = sedes;
+    p->acervus[sedes]          = quis;
+    p->sedes[quis.punctum]     = sedes;
 }
 
 interior vacuum
@@ -326,29 +332,32 @@ _tollere_sursum (
     Opus* p,
      s32  punctum)
 {
-    s32 k = p->sedes[punctum];
+           s32 k = p->sedes[punctum];
+    Exspectans quis;
 
+    quis.labor    = p->labor[punctum];
+    quis.punctum  = punctum;
     dum (k > ZEPHYRUM)
     {
-        s32 parens = p->acervus[(k - I) / II];
+        Exspectans parens = p->acervus[(k - I) / II];
 
-        si (p->labor[parens] <= p->labor[punctum])
+        si (parens.labor <= quis.labor)
         {
             frange;
         }
         _ponere(p, k, parens);
         k = (k - I) / II;
     }
-    _ponere(p, k, punctum);
+    _ponere(p, k, quis);
 }
 
 interior s32
 _minimum_sumere (
     Opus* p)
 {
-    s32 primum   = p->acervus[ZEPHYRUM];
-    s32 punctum  = p->acervus[--p->acervi];
-    s32 k        = ZEPHYRUM;
+    s32 primum       = p->acervus[ZEPHYRUM].punctum;
+    Exspectans quis  = p->acervus[--p->acervi];
+    s32 k            = ZEPHYRUM;
 
     p->sedes[primum] = NULLUS;
     si (p->acervi == ZEPHYRUM)
@@ -363,19 +372,19 @@ _minimum_sumere (
         {
             frange;
         }
-        si (   f + I < p->acervi && p->labor[p->acervus[f + I]]
-            < p->labor[p->acervus[f]])
+        si (   f + I < p->acervi && p->acervus[f + I].labor
+            < p->acervus[f].labor)
         {
             f++;
         }
-        si (p->labor[p->acervus[f]] >= p->labor[punctum])
+        si (p->acervus[f].labor >= quis.labor)
         {
             frange;
         }
         _ponere(p, k, p->acervus[f]);
         k = f;
     }
-    _ponere(p, k, punctum);
+    _ponere(p, k, quis);
     redde primum;
 }
 
@@ -411,7 +420,11 @@ _offerre (
     p->unde[punctum]   = (i8)unde;
     si (p->sedes[punctum] == NULLUS)
     {
-        _ponere(p, p->acervi++, punctum);
+        Exspectans quis;
+
+        quis.labor    = labor;
+        quis.punctum  = punctum;
+        _ponere(p, p->acervi++, quis);
     }
     _tollere_sursum(p, punctum);
 }
@@ -1391,7 +1404,8 @@ orbis_vias_computare (
     p->additus    = (s32*)piscina_conari_allocare(piscina, n * IV);
     p->labor      = (s32*)piscina_conari_allocare(piscina, n * IV);
     p->origo      = (s32*)piscina_conari_allocare(piscina, n * IV);
-    p->acervus    = (s32*)piscina_conari_allocare(piscina, n * IV);
+    p->acervus    = (Exspectans*)piscina_conari_allocare(piscina,
+        n * magnitudo(Exspectans));
     p->sedes      = (s32*)piscina_conari_allocare(piscina, n * IV);
     p->iter       = (s32*)piscina_conari_allocare(piscina, n * IV);
     p->unde       = (i8*)piscina_conari_allocare(piscina, n);

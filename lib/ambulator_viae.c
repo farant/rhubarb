@@ -26,7 +26,7 @@ nomen structura {
  * attingere potest; ceteri
  * ex oppidum_situs (loca VI, XIII, IV tabulae), nondum aedificati */
 hic_manens constans Oppidulum OPPIDA[OPPIDORUM] = {
-    {  292,  1436, -1024,     0, 100, VERUM, 304, 1262, 332, 1560 },
+    {  292,  1436, -1024,     0, 100, VERUM, 296, 1272, 332, 1560 },
     { 2364,  2636,   392,   946,  60, FALSUM, 0, 0, 0, 0 },
     {  948, -1796,   724,  -724,  45, FALSUM, 0, 0, 0, 0 },
     { 1072, -2488,   724,  -724,  45, FALSUM, 0, 0, 0, 0 }
