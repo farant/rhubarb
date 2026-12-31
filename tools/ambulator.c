@@ -4485,7 +4485,7 @@ _oppidum_parare (
     {
         redde;
     }
-    cursus->oppidi_onus.paratio = _oppidi_partes_parare;
+    cursus->oppidi_onus.praeparatio = _oppidi_partes_parare;
     _conclavia_parare(cursus, optiones, munia,
         cursus->oppidi_onus.materia);
     si (cursus->fumaria_accensa

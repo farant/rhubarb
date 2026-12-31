@@ -617,8 +617,8 @@ _sectio_terra (
         OPPIDUM_LOCUS_Z) == terrenum_altitudo(l.natura, OPPIDUM_LOCUS_X
         + 400.0f, OPPIDUM_LOCUS_Z));
     /* castella in motu formas suas mutant; forma oppidi manet */
-    regio.formae[II]            = regio.formae[ZEPHYRUM];
-    regio.formae[II].perpetua   = FALSUM;
+    regio.formae[II]           = regio.formae[ZEPHYRUM];
+    regio.formae[II].perpetua  = FALSUM;
     CREDO_AEQUALIS_I32 (terrenum_formas_perpetuas_tenere(regio.formae,
         TERRENUM_FORMAE_MAXIMAE), I);
     CREDO_VERUM (regio.formae[ZEPHYRUM].datum == &l);

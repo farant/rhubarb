@@ -27,7 +27,7 @@ _materiam_facere (
             piscina, magnitudo(OppidumMateria));
 
     (vacuum)contextus;
-    si (!m || !oppidum_materiam_generare(piscina, i->rupes
+    si (   !m || !oppidum_materiam_generare(piscina, i->rupes
         ? &i->rupes->color : NIHIL,
         i->locus->oppidum->praecepta.semen, m))
     {
@@ -38,13 +38,14 @@ _materiam_facere (
 
 interior b32
 _locare (
-            StatuaLocata* l,
-                 Piscina* piscina,
-         constans Statua* statua,
+             StatuaLocata* l,
+                  Piscina* piscina,
+          constans Statua* statua,
     constans OppidumLocus* locus)
 {
     StereometriaMatrix* matrices = (StereometriaMatrix*)
-        piscina_conari_allocare(piscina, ((memoriae_index)statua->nodorum
+        piscina_conari_allocare(piscina,
+        ((memoriae_index)statua->nodorum
             + I) * magnitudo(StereometriaMatrix));
 
     memset(l, ZEPHYRUM, magnitudo(*l));
@@ -66,9 +67,9 @@ _partes_facere (
                        Piscina* piscina,
     constans OpificisContextus* contextus)
 {
-       constans Ingressus* i = (constans Ingressus*)ingressus;
-    constans OppidumLocus* l = i->locus;
-               OppidumPars pars[AMBULATOR_OPPIDUM_PARTES];
+        constans Ingressus* i = (constans Ingressus*)ingressus;
+     constans OppidumLocus* l = i->locus;
+               OppidumPars  pars[AMBULATOR_OPPIDUM_PARTES];
     AmbulatorOppidumPartes* e = (AmbulatorOppidumPartes*)
         piscina_conari_allocare(piscina,
             magnitudo(AmbulatorOppidumPartes));
@@ -102,7 +103,7 @@ _partes_facere (
     }
     per (k = ZEPHYRUM; k < n; k++)
     {
-        si (pars[k].pictura && !_locare(&e->picturae[k], piscina,
+        si (   pars[k].pictura && !_locare(&e->picturae[k], piscina,
             pars[k].pictura, l))
         {
             redde NIHIL;
@@ -128,10 +129,10 @@ _circulum_ponere (
 {
       constans Oppidum* o = a->locus->oppidum;
     StereometriaVector  medium;
-                   s32 minima[II];
-                   s32 maxima[II];
-                   s32 k;
-                   s32 j;
+                   s32  minima[II];
+                   s32  maxima[II];
+                   s32  k;
+                   s32  j;
 
     minima[ZEPHYRUM]  = maxima[ZEPHYRUM] = ZEPHYRUM;
     minima[I]         = maxima[I] = ZEPHYRUM;
@@ -227,9 +228,9 @@ ambulator_oppidum_distantia (
                           f32  x,
                           f32  z)
 {
-    f32 d_x = x - a->x;
-    f32 d_z = z - a->z;
-    f32 d   = (f32)sqrt((f64)(d_x * d_x + d_z * d_z)) - a->radius;
+    f32 d_x  = x - a->x;
+    f32 d_z  = z - a->z;
+    f32 d    = (f32)sqrt((f64)(d_x * d_x + d_z * d_z)) - a->radius;
 
     redde d > 0.0f ? d : 0.0f;
 }
@@ -301,9 +302,9 @@ _statim_facere (
 {
     dum (!a->partes && !a->defecit)
     {
-        Ingressus i       = _ingressus(a);
-        Piscina* piscina  = piscina_generare_dynamicum("oppidi opus",
-            ALVEUS);
+        Ingressus  i       = _ingressus(a);
+          Piscina* piscina  = piscina_generare_dynamicum("oppidi opus",
+              ALVEUS);
 
         _accipere(a, piscina ? _opus_proximum(a)(&i, piscina, NIHIL)
             : NIHIL, piscina);
@@ -337,7 +338,7 @@ _aperire (
     si (a->partes && !a->apertum && !a->relictum)
     {
         a->apertum = distantia < AMBULATOR_OPPIDUM_PARATUM
-            || !a->paratio || a->paratio(a->contextus, a->partes);
+            || !a->praeparatio || a->praeparatio(a->contextus, a->partes);
     }
 }
 
@@ -384,7 +385,7 @@ ambulator_oppidum_curare (
         _aperire(a, d);
         redde ambulator_oppidum_adest(a) != aderat;
     }
-    si (d < AMBULATOR_OPPIDUM_INCIPIT && !a->partes && !a->defecit
+    si (   d < AMBULATOR_OPPIDUM_INCIPIT && !a->partes && !a->defecit
         && !a->tessera)
     {
         _mittere(a, opifices);
@@ -463,10 +464,10 @@ ambulator_oppidum_puteus (
 
 i32
 ambulator_oppidum_opera (
-    constans AmbulatorOppidum* a,
-                 StatuaLocata* picturae,
-             constans Statua** gressus,
-                          i32  capacitas)
+    constans AmbulatorOppidum*  a,
+                 StatuaLocata*  picturae,
+              constans Statua** gressus,
+                          i32   capacitas)
 {
     i32 k;
 

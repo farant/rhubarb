@@ -1200,7 +1200,6 @@ A small Italian hill town on a steep slope: a watchtower on top, rows of houses 
 | `oppidum_caminus` | Where the chimney of a house stands, for the model and for its smoke. | `oppidum_caminum_locare(house, &place)` |
 | `oppidum_cedens` | Which houses fade while they stand between the camera and the player, and how far each has faded. | `oppidum_cedentes_curare(&c, &locus, &solum, camera, &body, height, seconds)` |
 | `oppidum_clivus` | The test hill: a steady slope above a tuff cliff and a stream. | `oppidum_clivi_altitudo(&clivus, x, z)` |
-| `oppidum_apparatus` | Describes the town as a plain place (walls, doors, lanes, sun) and asks the household rules (`apparatus`) what stands where. | `oppidum_apparatum_struere(piscina, oppidum, rete, NIHIL)` |
 | `oppidum_facies` | Where a house front has windows, so that walls, props and works agree. | `oppidum_fenestras_legere(oppidum, aedificium, superior, &facies)` |
 | `oppidum_lumina` | Where the town shines at night, as data: lanterns at gates, well, stairs, arches and square, the tavern lamp, forge and oven, and which windows are lit until when. | `oppidum_lumina_legere(oppidum, munia, lumina, maxima)` |
 | `oppidum_iudicium` | Counts faults in a plan: floating or buried houses, blocked lanes, doors nobody can reach. | `oppidum_iudicare(piscina, oppidum, &iudicium)` |

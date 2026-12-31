@@ -440,8 +440,8 @@ _super_muros (
       StereometriaVector  p)
 {
     StereometriaVector alta;
-                   f32 elatio = 0.0f;
-                   f32 y      = 0.0f;
+                   f32 elatio  = 0.0f;
+                   f32 y       = 0.0f;
                    s32 imus_x;
                    s32 imus_z;
                    s32 i;
@@ -451,17 +451,17 @@ _super_muros (
     {
         redde 0.0f;
     }
-    imus_x  = (s32)floor((f64)((p.x - solum->origo_x) / MURI_CELLA));
-    imus_z  = (s32)floor((f64)((p.z - solum->origo_z) / MURI_CELLA));
+    imus_x = (s32)floor((f64)((p.x - solum->origo_x) / MURI_CELLA));
+    imus_z = (s32)floor((f64)((p.z - solum->origo_z) / MURI_CELLA));
     per (i = imus_x - III; i <= imus_x + III; i++)
     {
         per (j = imus_z - III; j <= imus_z + III; j++)
         {
-            f32 x        = solum->origo_x + (f32)i * MURI_CELLA;
-            f32 z        = solum->origo_z + (f32)j * MURI_CELLA;
-            f32 dx       = _ultra_cellam(x, p.x);
-            f32 dz       = _ultra_cellam(z, p.z);
-            f32 d        = (f32)sqrt((f64)(dx * dx + dz * dz));
+            f32 x   = solum->origo_x + (f32)i * MURI_CELLA;
+            f32 z   = solum->origo_z + (f32)j * MURI_CELLA;
+            f32 dx  = _ultra_cellam(x, p.x);
+            f32 dz  = _ultra_cellam(z, p.z);
+            f32 d   = (f32)sqrt((f64)(dx * dx + dz * dz));
             f32 necesse;
 
             si (   d >= MURI_LONGE
@@ -493,8 +493,8 @@ _super_muros (
         redde 0.0f;
     }
     /* sub tecto non tollitur */
-    alta = p;
-    alta.y += elatio;
+    alta    = p;
+    alta.y  += elatio;
     redde _impeditum(solum, alta, &y) ? 0.0f : elatio;
 }
 
@@ -1143,10 +1143,10 @@ mundus_oculi_vici_parietes (
                 - 1.0f) * semi * 16.0f / 9.0f;
             f32 v = (((f32)b + 0.5f) / (f32)PARIETUM_LINEAE * 2.0f
                 - 1.0f) * semi;
-            f32 ante = (f32)cos((f64)i) + v * (f32)sin((f64)i);
-            f32 r_x = (f32)sin((f64)g) * ante + (f32)cos((f64)g) * u;
-            f32 r_y = v * (f32)cos((f64)i) - (f32)sin((f64)i);
-            f32 r_z = -(f32)cos((f64)g) * ante + (f32)sin((f64)g) * u;
+            f32 ante  = (f32)cos((f64)i) + v * (f32)sin((f64)i);
+            f32 r_x   = (f32)sin((f64)g) * ante + (f32)cos((f64)g) * u;
+            f32 r_y   = v * (f32)cos((f64)i) - (f32)sin((f64)i);
+            f32 r_z   = -(f32)cos((f64)g) * ante + (f32)sin((f64)g) * u;
             f32 t;
 
             per (t = PARIETUM_GRADUS; t < PARIETUM_FINIS; t
@@ -1154,7 +1154,7 @@ mundus_oculi_vici_parietes (
             {
                 f32 y = 0.0f;
 
-                si (mundus_solum_summum(solum, oculus->locus.x + r_x
+                si (   mundus_solum_summum(solum, oculus->locus.x + r_x
                         * t, oculus->locus.z + r_z * t, &y)
                     && oculus->locus.y + r_y * t < y)
                 {

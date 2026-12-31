@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2608 questions in 733 units · quomodo 1482 · cur 352 · quid 361 · possumne 413</p>
+<p class="nota">2623 questions in 743 units · quomodo 1493 · cur 354 · quid 363 · possumne 413</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -50,6 +50,7 @@
 <li><a href="#ambulator_iussum">ambulator_iussum</a> <span class="nota">4</span></li>
 <li><a href="#ambulator_mundi">ambulator_mundi</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_officina">ambulator_officina</a> <span class="nota">3</span></li>
+<li><a href="#ambulator_oppidum">ambulator_oppidum</a> <span class="nota">2</span></li>
 <li><a href="#ambulator_pedes">ambulator_pedes</a> <span class="nota">2</span></li>
 <li><a href="#ambulator_pugna">ambulator_pugna</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_pugna_pictura">ambulator_pugna_pictura</a> <span class="nota">1</span></li>
@@ -58,6 +59,8 @@
 <li><a href="#ambulator_scansio">ambulator_scansio</a> <span class="nota">3</span></li>
 <li><a href="#ambulator_sedes">ambulator_sedes</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_signatura">ambulator_signatura</a> <span class="nota">1</span></li>
+<li><a href="#ambulator_viae">ambulator_viae</a> <span class="nota">2</span></li>
+<li><a href="#ambulator_viae_opera">ambulator_viae_opera</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_vicani">ambulator_vicani</a> <span class="nota">2</span></li>
 <li><a href="#ambulator_visor">ambulator_visor</a> <span class="nota">2</span></li>
 <li><a href="#ambulator_visor_pictura">ambulator_visor_pictura</a> <span class="nota">1</span></li>
@@ -478,6 +481,10 @@
 <li><a href="#opifices">opifices</a> <span class="nota">5</span></li>
 <li><a href="#oppidum_caminus">oppidum_caminus</a> <span class="nota">1</span></li>
 <li><a href="#oppidum_locatio">oppidum_locatio</a> <span class="nota">1</span></li>
+<li><a href="#oppidum_ripa">oppidum_ripa</a> <span class="nota">1</span></li>
+<li><a href="#oppidum_situs">oppidum_situs</a> <span class="nota">1</span></li>
+<li><a href="#oppidum_specula">oppidum_specula</a> <span class="nota">1</span></li>
+<li><a href="#oppidum_substructio">oppidum_substructio</a> <span class="nota">1</span></li>
 <li><a href="#orbis">orbis</a> <span class="nota">11</span></li>
 <li><a href="#orbis_alveus">orbis_alveus</a> <span class="nota">2</span></li>
 <li><a href="#orbis_flumen">orbis_flumen</a> <span class="nota">3</span></li>
@@ -485,6 +492,7 @@
 <li><a href="#orbis_insulae_loca">orbis_insulae_loca</a> <span class="nota">1</span></li>
 <li><a href="#orbis_taenia">orbis_taenia</a> <span class="nota">2</span></li>
 <li><a href="#orbis_terrenum">orbis_terrenum</a> <span class="nota">3</span></li>
+<li><a href="#orbis_viae">orbis_viae</a> <span class="nota">2</span></li>
 <li><a href="#ordo_cursuum">ordo_cursuum</a> <span class="nota">4</span></li>
 <li><a href="#organum">organum</a> <span class="nota">8</span></li>
 <li><a href="#organum_montatio">organum_montatio</a> <span class="nota">7</span></li>
@@ -675,6 +683,7 @@
 <li><a href="#terrenum_moles">terrenum_moles</a> <span class="nota">2</span></li>
 <li><a href="#terrenum_statua">terrenum_statua</a> <span class="nota">1</span></li>
 <li><a href="#terrenum_tesserae">terrenum_tesserae</a> <span class="nota">9</span></li>
+<li><a href="#terrenum_viae">terrenum_viae</a> <span class="nota">2</span></li>
 <li><a href="#terrenum_vivum">terrenum_vivum</a> <span class="nota">3</span></li>
 <li><a href="#tessellatio">tessellatio</a> <span class="nota">3</span></li>
 <li><a href="#tessera_es256">tessera_es256</a> <span class="nota">3</span></li>
@@ -711,6 +720,7 @@
 <li><a href="#vehiculum_constitutio">vehiculum_constitutio</a> <span class="nota">1</span></li>
 <li><a href="#veredarius_domesticus">veredarius_domesticus</a> <span class="nota">2</span></li>
 <li><a href="#via">via</a> <span class="nota">8</span></li>
+<li><a href="#viae_opera">viae_opera</a> <span class="nota">2</span></li>
 <li><a href="#vicipaedia">vicipaedia</a> <span class="nota">4</span></li>
 <li><a href="#vicus">vicus</a> <span class="nota">10</span></li>
 <li><a href="#vicus_applicatio">vicus_applicatio</a> <span class="nota">9</span></li>
@@ -1129,6 +1139,15 @@
 <div class="responsum">Tab always. While the panel or the menu is open also the arrows, Enter, Backspace, Escape and a few letters. The function returns VERUM for a key it used, and the player then stands still.<br><span class="nota">symbolum <code>ambulator_officina_clavis</code></span></div></li>
 </ol>
 
+<h2 id="ambulator_oppidum">ambulator_oppidum</h2>
+<p class="nota"><a href="../include/ambulator_oppidum.h"><code>include/ambulator_oppidum.h</code></a> · <a href="../lib/ambulator_oppidum.interrogationes.stml"><code>lib/ambulator_oppidum.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="ambulator_oppidum-1"><span class="status">quomodo</span>how does the town load as the player walks up, without a long frame?
+<div class="responsum">Call ambulator_oppidum_curare every frame with the player's place. Within INCIPIT of the town's edge a worker builds the textures and statues while a simple far town is still drawn; within PARATUM they have to be there, so it waits if they are not. When it returns VERUM, hand ambulator_oppidum_opera's statues to the terrain again.<br><span class="nota">symbolum <code>ambulator_oppidum_curare</code> <code>ambulator_oppidum_opera</code> <code>AMBULATOR_OPPIDUM_INCIPIT</code> <code>AMBULATOR_OPPIDUM_PARATUM</code> · via <a href="../include/ambulator_oppidum.h"><code>include/ambulator_oppidum.h</code></a></span></div></li>
+<li id="ambulator_oppidum-2"><span class="status">quid</span>what happens to the town's memory when the player walks away?
+<div class="responsum">Beyond ABEST the far town is drawn at once and the statues are only set aside, because terrain jobs may still read them. Call ambulator_oppidum_purgare when no terrain job runs: it frees them and calls the dimissio for each statue. The textures are kept, so the next visit is quick.<br><span class="nota">symbolum <code>ambulator_oppidum_purgare</code> <code>AMBULATOR_OPPIDUM_ABEST</code></span></div></li>
+</ol>
+
 <h2 id="ambulator_pedes">ambulator_pedes</h2>
 <p class="nota"><a href="../include/ambulator_pedes.h"><code>include/ambulator_pedes.h</code></a> · <a href="../lib/ambulator_pedes.interrogationes.stml"><code>lib/ambulator_pedes.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -1189,6 +1208,22 @@
 <ol class="quaestiones">
 <li id="ambulator_signatura-1"><span class="status">quomodo</span>how do I compare two walker runs without looking at pictures?
 <div class="responsum">Run both with the same options plus -passus 0 -signatura FILE, then diff the files. Each line holds hashes for the player, the time of day, the creatures and the possessions, and a sum over every step so far. A running walker answers the same line to -rogare signatura. Dust, leaves, fireflies, sound, companions and camps are not covered.<br><span class="nota">symbolum <code>ambulator_signaturam_addere</code></span></div></li>
+</ol>
+
+<h2 id="ambulator_viae">ambulator_viae</h2>
+<p class="nota"><a href="../include/ambulator_viae.h"><code>include/ambulator_viae.h</code></a> · <a href="../lib/ambulator_viae.interrogationes.stml"><code>lib/ambulator_viae.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="ambulator_viae-1"><span class="status">quomodo</span>how do I get the island with its roads?
+<div class="responsum">ambulator_vias_parare picks the places (towns, port, mines, pasture, crater, castles) and computes the roads between them; ambulator_vias_regioni_dare then puts them into the ground of the region. The walker does both on the new island; -viae 0 turns roads off.<br><span class="nota">symbolum <code>ambulator_vias_parare</code> <code>ambulator_vias_regioni_dare</code> · via <a href="../tools/viae.c"><code>tools/viae.c</code></a></span></div></li>
+<li id="ambulator_viae-2"><span class="status">quomodo</span>how do I add a town to the road network?
+<div class="responsum">In the table OPPIDA: the middle of the town, its size, and if known the points where the cart road and the footpath leave it.<br><span class="nota">symbolum <code>AmbulatorViae</code> · via <a href="../lib/ambulator_viae.c"><code>lib/ambulator_viae.c</code></a></span></div></li>
+</ol>
+
+<h2 id="ambulator_viae_opera">ambulator_viae_opera</h2>
+<p class="nota"><a href="../include/ambulator_viae_opera.h"><code>include/ambulator_viae_opera.h</code></a> · <a href="../lib/ambulator_viae_opera.interrogationes.stml"><code>lib/ambulator_viae_opera.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="ambulator_viae_opera-1"><span class="status">quid</span>what does the number on a milestone mean?
+<div class="responsum">The distance to the first town along the shortest cart road, in steps of AMBULATOR_MILIARIUM units. A stone that would stand on a bridge or in water moves a few units along the road.<br><span class="nota">symbolum <code>AMBULATOR_MILIARIUM</code> <code>ambulator_viae_opera_parare</code></span></div></li>
 </ol>
 
 <h2 id="ambulator_vicani">ambulator_vicani</h2>
@@ -6311,6 +6346,34 @@
 <div class="responsum">Make an OppidumLocatio from the tower's point, the height that counts as zero, and one of 16 directions. The town generator never knows about the turn: give it oppidum_locatio_altitudo as its ground, draw its statues with oppidum_locatio_matrix, and turn the sun into the town's axes with oppidum_locatio_solem_in_oppidum before any props are planned. Points go there and back with oppidum_locatio_in_mundum and oppidum_locatio_in_oppidum: exact for the four quarter turns, at most 1/64 off for the others.<br><span class="nota">symbolum <code>oppidum_locatio</code> <code>oppidum_locatio_in_mundum</code> <code>oppidum_locatio_in_oppidum</code> <code>oppidum_locatio_matrix</code> <code>oppidum_locatio_solem_in_oppidum</code> <code>oppidum_locatio_altitudo</code> <code>OppidumLocatio</code> · via <a href="../include/oppidum_locatio.h"><code>include/oppidum_locatio.h</code></a></span></div></li>
 </ol>
 
+<h2 id="oppidum_ripa">oppidum_ripa</h2>
+<p class="nota"><a href="../include/oppidum_ripa.h"><code>include/oppidum_ripa.h</code></a> · <a href="../lib/oppidum_ripa.interrogationes.stml"><code>lib/oppidum_ripa.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="oppidum_ripa-1"><span class="status">quomodo</span>how do I get a walkable way from a cliff town down to the river?
+<div class="responsum">Call oppidum_viam_ripae_ducere with the town, its supporting wall and a function that tells the height of the water. It searches the cheapest stepped way from the cart road outside the lower gate to the bank, never cutting into the ground and keeping clear of houses, walls and roads. If no way exists, adest is FALSUM. The way is an OppidumTaenia like all other stairs of the town.<br><span class="nota">symbolum <code>oppidum_viam_ripae_ducere</code> <code>oppidum_ripam_pingere</code> <code>OppidumRipa</code> <code>OPPIDUM_RIPA_SICCA</code> · via <a href="../include/oppidum_ripa.h"><code>include/oppidum_ripa.h</code></a></span></div></li>
+</ol>
+
+<h2 id="oppidum_situs">oppidum_situs</h2>
+<p class="nota"><a href="../include/oppidum_situs.h"><code>include/oppidum_situs.h</code></a> · <a href="../lib/oppidum_situs.interrogationes.stml"><code>lib/oppidum_situs.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="oppidum_situs-1"><span class="status">quomodo</span>how do I find where a hill town could stand on the island?
+<div class="responsum">Call oppidum_situs_quaerere with the island, a function that gives the ground's height, and circles that are already taken (castles, camps, caves). Each place has the tower's point, the direction in which the town goes down the slope, and nine scores from 0 to 1000 that say why it was chosen: slope, even ground, a knob for the tower, a spur, a cliff foot, tuff, water, a way up for carts, and fields or fish. The best place comes first. The spacing and the weights are in OppidumSitusMores. The tool tools/oppidum_situs.c prints the table and marks the places on a map. The scores look only at the ground: let the town generator judge a place before you build there.<br><span class="nota">symbolum <code>oppidum_situs_quaerere</code> <code>oppidum_situs_mores_ordinarii</code> <code>oppidum_situs_directio</code> <code>OppidumSitus</code> · via <a href="../include/oppidum_situs.h"><code>include/oppidum_situs.h</code></a></span></div></li>
+</ol>
+
+<h2 id="oppidum_specula">oppidum_specula</h2>
+<p class="nota"><a href="../include/oppidum_specula.h"><code>include/oppidum_specula.h</code></a> · <a href="../lib/oppidum_specula.interrogationes.stml"><code>lib/oppidum_specula.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="oppidum_specula-1"><span class="status">quomodo</span>how do I give a hill town a lookout over the valley?
+<div class="responsum">Set praecepta.specula before oppidum_struere. One house of the lowest row becomes a paved terrace with a low wall and a bench, where the most river and far land can be seen. The house keeps its number, so no other house, room or save changes. Without the flag the town is the same as before.<br><span class="nota">symbolum <code>oppidum_speculam_ponere</code> <code>OppidumPraecepta</code> · via <a href="../include/oppidum_specula.h"><code>include/oppidum_specula.h</code></a></span></div></li>
+</ol>
+
+<h2 id="oppidum_substructio">oppidum_substructio</h2>
+<p class="nota"><a href="../include/oppidum_substructio.h"><code>include/oppidum_substructio.h</code></a> · <a href="../lib/oppidum_substructio.interrogationes.stml"><code>lib/oppidum_substructio.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="oppidum_substructio-1"><span class="status">quomodo</span>how do I put a supporting wall under a town that stands on a cliff?
+<div class="responsum">Make the town first, then call oppidum_substruere with it. It only reads the plan: where the ground drops away in front of the lowest houses it plans piers, and between them one or two rows of arches, all leaning back against the rock. On ground without a cliff it plans nothing (camporum is 0). oppidum_substructionem_pingere adds the triangles to a StatuaStructor in town axes.<br><span class="nota">symbolum <code>oppidum_substruere</code> <code>oppidum_substructionem_pingere</code> <code>oppidum_substructionis_foras</code> <code>OppidumSubstructio</code> · via <a href="../include/oppidum_substructio.h"><code>include/oppidum_substructio.h</code></a></span></div></li>
+</ol>
+
 <h2 id="orbis">orbis</h2>
 <p class="nota"><a href="../include/orbis.h"><code>include/orbis.h</code></a> · <a href="../lib/orbis.interrogationes.stml"><code>lib/orbis.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -6392,6 +6455,15 @@
 <div class="responsum">It returns the middle of the cell with the most neighbours of the same biome, and 0 when the island has none of it.<br><span class="nota">symbolum <code>orbis_terrenum_plagam_quaerere</code></span></div></li>
 <li id="orbis_terrenum-3"><span class="status">possumne</span>can I use the terrain without the coarse world?
 <div class="responsum">Yes. Leave this module out. A region works alone, or you fill regio.fundamentum and regio.loca with functions of your own.<br><span class="nota">symbolum <code>TerrenumFundamentum</code> <code>TerrenumLoca</code> · via <a href="../include/terrenum.h"><code>include/terrenum.h</code></a></span></div></li>
+</ol>
+
+<h2 id="orbis_viae">orbis_viae</h2>
+<p class="nota"><a href="../include/orbis_viae.h"><code>include/orbis_viae.h</code></a> · <a href="../lib/orbis_viae.interrogationes.stml"><code>lib/orbis_viae.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="orbis_viae-1"><span class="status">quomodo</span>how do I get roads between the towns of a generated world?
+<div class="responsum">orbis_vias_computare takes a table of heights, the width of water at each point and a list of places. A place with a weight above 0 is joined to the others by roads; a place with weight 0 gets a footpath to the nearest road if that is not too far. The result is a list of polylines with a class, the junctions, and every ford and bridge.<br><span class="nota">symbolum <code>orbis_vias_computare</code> <code>OrbisViarumTerra</code> <code>OrbisViarumFinis</code> · via <a href="../tools/viae.c"><code>tools/viae.c</code></a></span></div></li>
+<li id="orbis_viae-2"><span class="status">quomodo</span>how do I make roads less steep, or avoid bridges?
+<div class="responsum">orbis_viarum_mores_ordinarii gives the numbers; change them before the call. clivus_viae is the slope in thousandths above which a road starts to wind; pontis_labor is how many units of level road a bridge is worth.<br><span class="nota">symbolum <code>orbis_viarum_mores_ordinarii</code> <code>OrbisViarumMores</code></span></div></li>
 </ol>
 
 <h2 id="ordo_cursuum">ordo_cursuum</h2>
@@ -8774,6 +8846,15 @@
 <div class="responsum">Give the forms in rows: all forest-grown forms young to old, then all open-grown forms young to old, with terrenum_tesserae_arbores_ponere. Then call terrenum_tesserae_arborum_gradus_ponere(t, genus, 2). Each tree takes its row from how open its spot is (TerrenumRes.apertura) and its form within the row from its age. The number of forms must divide by the number of rows.<br><span class="nota">symbolum <code>terrenum_tesserae_arborum_gradus_ponere</code> · via <a href="../tools/ambulator.c"><code>tools/ambulator.c</code></a></span></div></li>
 </ol>
 
+<h2 id="terrenum_viae">terrenum_viae</h2>
+<p class="nota"><a href="../include/terrenum_viae.h"><code>include/terrenum_viae.h</code></a> · <a href="../lib/terrenum_viae.interrogationes.stml"><code>lib/terrenum_viae.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="terrenum_viae-1"><span class="status">quomodo</span>how do I put a road into the generated ground?
+<div class="responsum">terrenum_vias_parare reads the bare ground along the roads of an OrbisViae and works out a gentle height for each. Then set regio.via to terrenum_vias_quaerere with the result as its data: from then on terrenum_altitudo, the colours and the plants know the road. The region must not have a road set while terrenum_vias_parare runs.<br><span class="nota">symbolum <code>terrenum_vias_parare</code> <code>terrenum_vias_quaerere</code> <code>TerrenumVia</code> · via <a href="../lib/ambulator_viae.c"><code>lib/ambulator_viae.c</code></a></span></div></li>
+<li id="terrenum_viae-2"><span class="status">cur</span>why is a road still steep at one place?
+<div class="responsum">A road is dug at most 3 units deep and banked at most 1.6 units high, and fords, junctions and ends stay at the height of the land. Where the land leaves no room for a gentle slope, it stays steep. terrenum_vias_mensurare gives the deepest cut, the highest bank and the steepest slope of one road.<br><span class="nota">symbolum <code>terrenum_vias_mensurare</code></span></div></li>
+</ol>
+
 <h2 id="terrenum_vivum">terrenum_vivum</h2>
 <p class="nota"><a href="../include/terrenum_vivum.h"><code>include/terrenum_vivum.h</code></a> · <a href="../lib/terrenum_vivum.interrogationes.stml"><code>lib/terrenum_vivum.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -9206,6 +9287,15 @@
 <div class="responsum">via_existit takes a chorda and uses stat, so it is VERUM for directories and for files you cannot read. filum_existit takes a C string and tries fopen(via, &quot;r&quot;), so it is FALSUM for a file you cannot read (on macOS a readable directory opens, so it is VERUM there too). Both record the answer (X or A) in the fabrica read ledger. via_existit returns FALSUM for an empty path or one of IV * MXXIV bytes or more. Caution (audit 2026-10-18, unfixed): via_existit ignores the chorda length past an embedded NUL byte, because stat sees only the prefix, so &quot;/\0nusquam_zzz&quot; or &quot;/etc/hosts\0/nope&quot; gives VERUM instead of FALSUM.<br><span class="nota">symbolum <code>via_existit</code> <code>filum_existit</code> <code>lectiones_notare</code></span></div></li>
 <li id="via-8"><span class="status">cur</span>why does via_existit write to a ledger file, and what does it cost?
 <div class="responsum">The build layer (fabrica) records what a generator looked up so it can decide when to rebuild. aedilis's include resolution goes through via_existit, and a header it looked for and did not find is a negative dependency: creating it later would change the result. lectiones_notare does nothing unless the environment variable FABRICA_LECTIONES names a file, so ordinary programs pay one getenv per call on top of the stat.<br><span class="nota">symbolum <code>via_existit</code> <code>lectiones_notare</code> · via <a href="../lib/fabrica.worklog.md"><code>lib/fabrica.worklog.md</code></a></span></div></li>
+</ol>
+
+<h2 id="viae_opera">viae_opera</h2>
+<p class="nota"><a href="../include/viae_opera.h"><code>include/viae_opera.h</code></a> · <a href="../lib/viae_opera.interrogationes.stml"><code>lib/viae_opera.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="viae_opera-1"><span class="status">quomodo</span>how do I get a bridge where a road crosses a river?
+<div class="responsum">terrenum_vias_transitus lists the crossings of all roads. For one that is a bridge, viae_pontem_struere builds the picture and a plain shape to walk on. Place both at the crossing's start with forma_locanda_locatio and the angle from viae_operis_angulus.<br><span class="nota">symbolum <code>viae_pontem_struere</code> <code>terrenum_vias_transitus</code> <code>viae_operis_angulus</code> · via <a href="../lib/ambulator_viae_opera.c"><code>lib/ambulator_viae_opera.c</code></a></span></div></li>
+<li id="viae_opera-2"><span class="status">cur</span>why can nobody walk under a bridge?
+<div class="responsum">The ground tiles keep one height for each small square: the highest surface there. The deck is that surface, so what lies under it is only seen.<br><span class="nota">symbolum <code>ViaeOpus</code></span></div></li>
 </ol>
 
 <h2 id="vicipaedia">vicipaedia</h2>

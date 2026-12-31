@@ -15,11 +15,11 @@
 #include <string.h>
 
 nomen structura {
-    OppidumLocus  locus;
-    TerrenumRegio regio;
-    OppidumMunia* munia;
-             i32  dimissae;
-             i32 parandae;
+     OppidumLocus  locus;
+    TerrenumRegio  regio;
+     OppidumMunia* munia;
+              i32  dimissae;
+              i32  parandae;
 } Mundus;
 
 interior vacuum
@@ -33,10 +33,10 @@ _dimissa (
     }
 }
 
-/* paratio ficta: post tot vocatus omnia parata sunt */
+/* praeparatio ficta: post tot vocatus omnia parata sunt */
 interior b32
 _lente_parare (
-                            vacuum* ctx,
+                             vacuum* ctx,
     constans AmbulatorOppidumPartes* partes)
 {
     Mundus* m = (Mundus*)ctx;
@@ -77,9 +77,9 @@ interior vacuum
 _sectio_argumenta (
     CredoContextus* c)
 {
-    AmbulatorOppidum a;
-        StatuaLocata l;
-    constans Statua* g = NIHIL;
+    AmbulatorOppidum  a;
+        StatuaLocata  l;
+     constans Statua* g = NIHIL;
 
     CREDO_FALSUM(ambulator_oppidum_initiare(&a, c->piscina, NIHIL,
         NIHIL, NIHIL, NIHIL, NIHIL));
@@ -104,7 +104,7 @@ _sectio_accessus (
         StatuaLocata  l[AMBULATOR_OPPIDUM_PARTES];
      constans Statua* g[AMBULATOR_OPPIDUM_PARTES];
      constans Statua* prima;
-    constans vacuum* pixela;
+     constans vacuum* pixela;
                  f32  procul;
                  f32  medium;
                  i32  n;
@@ -117,8 +117,8 @@ _sectio_accessus (
     CREDO_VERUM(a->radius > 60.0f && a->radius < 220.0f);
 
     CREDO_GRADUS("procul: statua una, simplex, non calcatur");
-    procul  = a->x + a->radius + AMBULATOR_OPPIDUM_ABEST + 10.0f;
-    medium  = a->x + a->radius + AMBULATOR_OPPIDUM_INCIPIT - 10.0f;
+    procul = a->x + a->radius + AMBULATOR_OPPIDUM_ABEST + 10.0f;
+    medium = a->x + a->radius + AMBULATOR_OPPIDUM_INCIPIT - 10.0f;
     CREDO_FALSUM(ambulator_oppidum_curare(a, o, procul, a->z));
     CREDO_FALSUM(a->tessera != ZEPHYRUM);
     CREDO_AEQUALIS_I32(ambulator_oppidum_opera(a, l, g,
@@ -182,7 +182,7 @@ _sectio_accessus (
     CREDO_GRADUS("longe partes paulatim parantur: interim longinquum");
     CREDO_VERUM(ambulator_oppidum_curare(a, o, procul, a->z));
     ambulator_oppidum_purgare(a);
-    a->paratio   = _lente_parare;
+    a->praeparatio   = _lente_parare;
     m->parandae  = III;
     per (k = ZEPHYRUM; !a->partes && !a->defecit; k++)
     {
@@ -310,8 +310,8 @@ _sectio_colores (
 {
     OppidumMateria* t = (OppidumMateria*)piscina_allocare(c->piscina,
         magnitudo(OppidumMateria));
-    constans Imago* im[VII];
-                i32 k;
+     constans Imago* im[VII];
+                i32  k;
 
     CREDO_NECESSE(t && oppidum_materiam_generare(c->piscina, NIHIL, I,
         t));

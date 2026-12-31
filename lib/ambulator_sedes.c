@@ -124,7 +124,7 @@ _spatium_oppidi (
     (vacuum)oppidum_situs_directio(o->directio, &v_x, &v_z);
     deorsum  = (a * (f32)v_x + b * (f32)v_z) / 1024.0f;
     trans    = (f32)fabs((f64)((a * (f32)v_z - b * (f32)v_x)
-        / 1024.0f)) - (f32)AMBULATOR_SEDES_OPPIDI_SEMILATA;
+        / 1024.0f)) - (f32)AMBULATOR_SEDES_OPPIDI_SEMI_LATITUDO;
     deorsum = deorsum < 0.0f
         ? -deorsum - (f32)AMBULATOR_SEDES_OPPIDI_SUPRA
         : deorsum - (f32)AMBULATOR_SEDES_OPPIDI_INFRA;

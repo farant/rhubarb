@@ -86,13 +86,13 @@ interior vacuum
 _sectio_semina (
     CredoContextus* c)
 {
-        s32 latus     = ZEPHYRUM;
-        s32 inventae  = ZEPHYRUM;
-        s32 aquosae   = ZEPHYRUM;
-        s32 stantes   = ZEPHYRUM;
-        s32 mutatae   = ZEPHYRUM;
-        s32 vitia     = ZEPHYRUM;
-        s32 disiunctae = ZEPHYRUM;
+        s32 latus       = ZEPHYRUM;
+        s32 inventae    = ZEPHYRUM;
+        s32 aquosae     = ZEPHYRUM;
+        s32 stantes     = ZEPHYRUM;
+        s32 mutatae     = ZEPHYRUM;
+        s32 vitia       = ZEPHYRUM;
+        s32 disiunctae  = ZEPHYRUM;
         i32 semen;
 
     per (semen = I; semen <= SEMINA; semen++)
@@ -101,11 +101,11 @@ _sectio_semina (
                     1048576);
                 Oppidum* a = _oppidum(p, semen, FALSUM, &latus);
                 Oppidum* b = _oppidum(p, semen, VERUM, &latus);
-        OppidumIudicium i_a;
-        OppidumIudicium i_b;
+        OppidumIudicium  i_a;
+        OppidumIudicium  i_b;
             OppidumRete* r;
-                    s32 k;
-                    s32 n = ZEPHYRUM;
+                    s32  k;
+                    s32  n = ZEPHYRUM;
 
         CREDO_NECESSE(a && b);
         CREDO_VERUM(!a->specula.adest);
@@ -217,7 +217,8 @@ _statuam_calcare (
                 f32 y;
                 s32 q = j * TABULAE_LATUS + i;
 
-                si (   i < ZEPHYRUM || j < ZEPHYRUM || i >= TABULAE_LATUS
+                si (   i < ZEPHYRUM || j < ZEPHYRUM
+                    || i >= TABULAE_LATUS
                     || j >= TABULAE_LATUS || u < -0.001f || v < -0.001f
                     || u + v > 1.001f)
                 {
@@ -238,18 +239,18 @@ interior vacuum
 _sectio_murus (
     CredoContextus* c)
 {
-             s32  latus = ZEPHYRUM;
-         Oppidum* o;
-    OppidumPars*  partes;
-     MundusSolum  solum;
-    MundusCorpus  corpus;
-          Mundus  mundus;
+                    s32  latus = ZEPHYRUM;
+                Oppidum* o;
+            OppidumPars* partes;
+            MundusSolum  solum;
+           MundusCorpus  corpus;
+                 Mundus  mundus;
 constans OppidumSpecula* q;
-             f32  f_x;
-             f32  f_z;
-             f32  secus;
-             s32  numerus;
-             s32  k;
+                    f32  f_x;
+                    f32  f_z;
+                    f32  secus;
+                    s32  numerus;
+                    s32  k;
 
     memset(&solum, ZEPHYRUM, magnitudo(solum));
     memset(&corpus, ZEPHYRUM, magnitudo(corpus));
@@ -262,11 +263,11 @@ constans OppidumSpecula* q;
     numerus = (s32)oppidum_statuas_struere(c->piscina, o, NIHIL,
         NIHIL, OPPIDUM_GRADUS_MOENIA, partes);
     CREDO_NECESSE(numerus > ZEPHYRUM);
-    q                  = &o->specula;
-    f_x                = (f32)q->d_x / 1024.0f;
-    f_z                = (f32)q->d_z / 1024.0f;
-    solum.latitudo     = TABULAE_LATUS;
-    solum.altitudo     = TABULAE_LATUS;
+    q               = &o->specula;
+    f_x             = (f32)q->d_x / 1024.0f;
+    f_z             = (f32)q->d_z / 1024.0f;
+    solum.latitudo  = TABULAE_LATUS;
+    solum.altitudo  = TABULAE_LATUS;
     solum.origo_x      = (f32)(q->x / U) - (f32)TABULAE_LATUS * CELLA
         * 0.5f;
     solum.origo_z      = (f32)(q->z / U) - (f32)TABULAE_LATUS * CELLA

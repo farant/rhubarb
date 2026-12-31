@@ -2226,8 +2226,8 @@ interior i32
 _varietas (
     constans Scaena* s)
 {
-    i32 minimus  = CCLVI;
-    i32 maximus  = ZEPHYRUM;
+    i32 minimus = CCLVI;
+    i32 maximus = ZEPHYRUM;
     i32 k;
 
     per (k = ZEPHYRUM; k < XVI; k++)
@@ -2270,14 +2270,14 @@ _sectio_procul (
         memset(pixela + k * IV, alba ? 255 : ZEPHYRUM, III);
         pixela[k * IV + III] = 255;
     }
-    q->texturae    = (Imago*)_locus(c, magnitudo(Imago));
-    q->texturarum  = I;
-    q->texturae[ZEPHYRUM].latitudo  = TESSELLARUM;
-    q->texturae[ZEPHYRUM].altitudo  = TESSELLARUM;
-    q->texturae[ZEPHYRUM].pixela    = pixela;
-    m->textura    = ZEPHYRUM;
-    m->repetit_s  = VERUM;
-    m->repetit_t  = VERUM;
+    q->texturae = (Imago*)_locus(c, magnitudo(Imago));
+    q->texturarum = I;
+    q->texturae[ZEPHYRUM].latitudo = TESSELLARUM;
+    q->texturae[ZEPHYRUM].altitudo = TESSELLARUM;
+    q->texturae[ZEPHYRUM].pixela = pixela;
+    m->textura = ZEPHYRUM;
+    m->repetit_s = VERUM;
+    m->repetit_t = VERUM;
     CREDO_NECESSE(statua_finire(q, c->piscina));
     CREDO_VERUM(statua_pictrix_parare(s.sp, q));
     l              = _locatas(c, &q, NIHIL, I, FALSUM);
@@ -2305,7 +2305,7 @@ _sectio_procul (
     o.prope        = 0.005f;
     o.illuminatum  = VERUM;
     o.lux          = stereometria_vector(0.0f, 0.0f, 1.0f);
-    proxima = (i32*)_locus(c, LATA * ALTA * magnitudo(i32));
+    proxima        = (i32*)_locus(c, LATA * ALTA * magnitudo(i32));
     CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
     per (k = ZEPHYRUM; k < LATA * ALTA; k++)
     {

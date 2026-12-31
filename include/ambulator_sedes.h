@@ -38,7 +38,7 @@
 #define AMBULATOR_SEDES_TENENDAE  IV
 #define AMBULATOR_SEDES_OPPIDA    IV
 /* terra oppidi, unitates mundi a turri: ut craticula soli in oppidum.h */
-#define AMBULATOR_SEDES_OPPIDI_SEMILATA  176
+#define AMBULATOR_SEDES_OPPIDI_SEMI_LATITUDO  176
 #define AMBULATOR_SEDES_OPPIDI_SUPRA     XLVIII
 #define AMBULATOR_SEDES_OPPIDI_INFRA     144
 

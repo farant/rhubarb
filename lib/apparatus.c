@@ -829,7 +829,8 @@ _solum_circa_planum (
     per (k = ZEPHYRUM; k < VIII; k++)
     {
         si (_absolutum(l->solum(l->datum, x + AXES[k][ZEPHYRUM]
-                * ARBORIS_AMBITUS, z + AXES[k][I] * ARBORIS_AMBITUS) - y)
+                * ARBORIS_AMBITUS, z + AXES[k][I] * ARBORIS_AMBITUS)
+                    - y)
             > ARBORIS_CASUS)
         {
             redde FALSUM;

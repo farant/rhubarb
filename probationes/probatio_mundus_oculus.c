@@ -559,14 +559,14 @@ _iuxta_murum (
                f32  altitudo,
                f32* maximus)
 {
-    LociFictiQuadratum q[TEGULAE + I];
-                Mundus m;
-          MundusCorpus corpus;
-      MundusOculiSitus s = mundus_oculi_situs(180.0f);
-          StatuaOculus o;
+    LociFictiQuadratum  q[TEGULAE + I];
+                Mundus  m;
+          MundusCorpus  corpus;
+      MundusOculiSitus  s = mundus_oculi_situs(180.0f);
+          StatuaOculus  o;
                 Statua* locus;
-                   f32 prior = -1.0f;
-                   i32 k;
+                   f32  prior = -1.0f;
+                   i32  k;
 
     per (k = ZEPHYRUM; k < TEGULAE; k++)
     {
@@ -592,7 +592,7 @@ _iuxta_murum (
         corpus.x = 18.5f + (f32)k * 0.01f;
         CREDO_VERUM (mundus_oculum_ponere(&m, ZEPHYRUM, 2.0f, &s, &o));
         _scopus_in_medio(c, &o, corpus.x, 1.5f, 20.0f);
-        si (prior >= 0.0f && (f32)fabs((f64)(o.locus.y - prior))
+        si (   prior >= 0.0f && (f32)fabs((f64)(o.locus.y - prior))
             > *maximus)
         {
             *maximus = (f32)fabs((f64)(o.locus.y - prior));

@@ -456,7 +456,8 @@ oppidum_iudicare (
         alioquin si (o->aedificia[k].genus == OPPIDUM_SPECULA)
         {
             _quadrangulum(&p, o->aedificia[k].x, o->aedificia[k].z,
-                ZEPHYRUM, o->aedificia[k].cornix, o->aedificia[k].cornix,
+                ZEPHYRUM, o->aedificia[k].cornix,
+                o->aedificia[k].cornix,
                 FALSUM);
         }
         alioquin

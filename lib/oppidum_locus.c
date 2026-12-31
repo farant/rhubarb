@@ -207,7 +207,7 @@ interior vacuum
 _viam_tingere (
     TerrenumRegio* regio)
 {
-    hic_manens constans f32 VIA[III] = { 206.0f, 176.0f, 134.0f };
+    hic_manens constans f32  VIA[III] = { 206.0f, 176.0f, 134.0f };
             TerrenumColores* c = &regio->minores[
                 regio->minorum_numerus - I].formula.colores;
 
@@ -228,7 +228,7 @@ oppidum_locum_ponere (
                  OppidumLocus* locus)
 {
     hic_manens constans f32  SAXUM[III]  = { 184.0f, 140.0f, 92.0f };
-    TerrenumForma* f;
+              TerrenumForma* f;
 
     si (!piscina || !praecepta || !regio || !locus)
     {
@@ -275,6 +275,7 @@ oppidum_locum_ponere (
     _formam_ponere(locus, f, regio->aqua);
     redde VERUM;
 }
+
 
 /* ==================================================
  * In terra vera
@@ -344,7 +345,7 @@ _loca_terrae (
 /* ostia cellarum in rupe: ubi murus sustinens rupem tegit, nulla */
 interior vacuum
 _cellas_tectas_tollere (
-              Oppidum* o,
+                        Oppidum* o,
     constans OppidumSubstructio* m)
 {
     s32 manent = ZEPHYRUM;
@@ -357,14 +358,14 @@ _cellas_tectas_tollere (
 
         per (c = ZEPHYRUM; c < m->camporum && !tecta; c++)
         {
-            constans OppidumPila* a = &m->pilae[m->campi[c].a];
-            constans OppidumPila* b = &m->pilae[m->campi[c].b];
-            f32 d_x    = (f32)(b->x - a->x);
-            f32 d_z    = (f32)(b->z - a->z);
-            f32 q      = d_x * d_x + d_z * d_z + 1.0f;
-            f32 p_x    = (f32)(o->cellae[k].x - a->x);
-            f32 p_z    = (f32)(o->cellae[k].z - a->z);
-            f32 t      = (p_x * d_x + p_z * d_z) / q;
+            constans OppidumPila* a  = &m->pilae[m->campi[c].a];
+            constans OppidumPila* b  = &m->pilae[m->campi[c].b];
+            f32 d_x                  = (f32)(b->x - a->x);
+            f32 d_z                  = (f32)(b->z - a->z);
+            f32 q                    = d_x * d_x + d_z * d_z + 1.0f;
+            f32 p_x                  = (f32)(o->cellae[k].x - a->x);
+            f32 p_z                  = (f32)(o->cellae[k].z - a->z);
+            f32 t                    = (p_x * d_x + p_z * d_z) / q;
             f32 foras  = (f32)fabs((f64)(p_x * d_z - p_z * d_x))
                 / (f32)sqrt((f64)q);
 
@@ -408,13 +409,13 @@ _petram_ad_murum_tollere (
         {
             constans OppidumPila* a = &m->pilae[m->campi[c].a];
             constans OppidumPila* b = &m->pilae[m->campi[c].b];
-            f32 d_x    = (f32)(b->x - a->x);
-            f32 d_z    = (f32)(b->z - a->z);
-            f32 longa  = (f32)sqrt((f64)(d_x * d_x + d_z * d_z + 1.0f));
-            f32 p_x    = (f32)(x - a->x);
-            f32 p_z    = (f32)(z - a->z);
-            f32 iuxta  = (p_x * d_x + p_z * d_z) / longa;
-            f32 foras  = (p_x * d_z - p_z * d_x) / longa;
+            f32 d_x = (f32)(b->x - a->x);
+            f32 d_z = (f32)(b->z - a->z);
+            f32 longa = (f32)sqrt((f64)(d_x * d_x + d_z * d_z + 1.0f));
+            f32 p_x = (f32)(x - a->x);
+            f32 p_z = (f32)(z - a->z);
+            f32 iuxta = (p_x * d_x + p_z * d_z) / longa;
+            f32 foras = (p_x * d_z - p_z * d_x) / longa;
             f32 pes;
 
             si (   iuxta < -(f32)PEDIS_LATUS
@@ -438,7 +439,7 @@ _petram_ad_murum_tollere (
             {
                 o->altitudines[k] = m->campi[c].summum - OPPIDUM_UNITAS;
             }
-            si (foras > -(f32)PEDIS_AMBITUS && foras < pes
+            si (   foras > -(f32)PEDIS_AMBITUS && foras < pes
                 + (f32)PEDIS_AMBITUS)
             {
                 o->spatia[k] = PETRAE_ABSUNT;
@@ -475,8 +476,8 @@ oppidum_in_terra_ponere (
     {
         redde FALSUM;
     }
-    *natura         = *regio;
-    locus->natura   = natura;
+    *natura        = *regio;
+    locus->natura  = natura;
     /* ut in probatione: finis viae (via_ima) supra aquam numeratur */
     locus->libra    = regio->aqua;
     locus->locatio  = oppidum_locatio(x, z, ZEPHYRUM, directio);

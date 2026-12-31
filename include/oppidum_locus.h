@@ -37,8 +37,8 @@ nomen structura {
                                 * partes integras cadit */
     /* in TERRA VERA (oppidum_in_terra_ponere); NIHIL in probatione */
     constans TerrenumRegio* natura;       /* regio sine oppido */
-       OppidumSubstructio* substructio;
-              OppidumRipa* ripa;
+        OppidumSubstructio* substructio;
+               OppidumRipa* ripa;
 } OppidumLocus;
 
 /*

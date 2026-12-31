@@ -1517,7 +1517,7 @@ _moenia_ponere (
     {
         /* latere altero, si ibi vallis attingitur */
         si (_foras_ducere(p, -latus, infima,
-        o->praecepta.via_cadit,
+            o->praecepta.via_cadit,
             OPPIDUM_TAENIAE_PUNCTA, U * XI / V, via))
         {
             latus = -latus;
@@ -1525,7 +1525,7 @@ _moenia_ponere (
         alioquin
         {
             (vacuum)_foras_ducere(p, latus, infima,
-        o->praecepta.via_cadit,
+                o->praecepta.via_cadit,
                 OPPIDUM_TAENIAE_PUNCTA, U * XI / V, via);
         }
     }

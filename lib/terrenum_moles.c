@@ -1704,14 +1704,14 @@ _tofum_vetare (
     constans Campus* c,
             Piscina* labor)
 {
-    f32* vetita  = NIHIL;
-    s32  puncta  = c->n * c->n;
+    f32* vetita = NIHIL;
+    s32  puncta = c->n * c->n;
     s32  k;
 
     per (k = ZEPHYRUM; k < puncta; k++)
     {
-                         f32  p_x = (f32)(c->origo_x + k % c->n);
-                         f32  p_z = (f32)(c->origo_z + k / c->n);
+                           f32  p_x = (f32)(c->origo_x + k % c->n);
+                           f32  p_z = (f32)(c->origo_z + k / c->n);
         constans TerrenumForma* posita = terrenum_forma_loci(c->regio,
             p_x, p_z, NIHIL);
 

@@ -220,7 +220,7 @@ statua_pictrix_parare (
 
 b32
 statua_pictrix_texturam_praesumere (
-     StatuaPictrix* sp,
+      StatuaPictrix* sp,
     constans Statua* statua);
 
 /* praesumptas omnes relinquere: manent quas statuae paratae tenent */

@@ -361,11 +361,11 @@ _speculam_legere (
         {
             perge;
         }
-        f.t_x  = (a->x[n] - a->x[i]) * PLENUM / f.longitudo;
-        f.t_z  = (a->z[n] - a->z[i]) * PLENUM / f.longitudo;
+        f.t_x = (a->x[n] - a->x[i]) * PLENUM / f.longitudo;
+        f.t_z = (a->z[n] - a->z[i]) * PLENUM / f.longitudo;
         /* in speculam */
-        f.d_x  = j ? -f.t_z : f.t_z;
-        f.d_z  = j ? f.t_x : -f.t_x;
+        f.d_x = j ? -f.t_z : f.t_z;
+        f.d_z = j ? f.t_x : -f.t_x;
         si (_lucernam_ponere(w, &w->o->aedificia[q->vicina[j]], &f,
                 f.longitudo / III, INTER_PUBLICAS))
         {

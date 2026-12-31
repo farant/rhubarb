@@ -195,9 +195,9 @@ StatuaPictrixQualitas  qualitas;
       constans Statua* observatae[STATUA_PICTRIX_OBSERVATAE_MAXIMAE];
                   i32  observatarum;
     /* texturae ante statuas suas traditae (-_texturam_praesumere) */
-                  s32  praesumptae[STATUA_PICTRIX_PRAESUMPTAE_MAXIMAE];
-                  i32  praesumptarum;
-           Inscriptio  inscriptiones[STATUA_PICTRIX_STATUAE_MAXIMAE];
+                  s32 praesumptae[STATUA_PICTRIX_PRAESUMPTAE_MAXIMAE];
+                  i32 praesumptarum;
+           Inscriptio inscriptiones[STATUA_PICTRIX_STATUAE_MAXIMAE];
                  /* inscriptiones per statuam: caput catenae cuiusque
                   * situlae et proxima in catena (index + I; ZEPHYRUM:
                   * finis). Infra 'summas' loci usi omnes sunt */

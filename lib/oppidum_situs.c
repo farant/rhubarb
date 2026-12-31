@@ -10,7 +10,7 @@
 #define IGNOTUM          (-2000000000)
 
 /* area: puncta per PASSUM */
-#define SEMILATA         (OPPIDUM_SITUS_LATITUDO / II)
+#define SEMI_LATITUDO         (OPPIDUM_SITUS_LATITUDO / II)
 #define LONGA            OPPIDUM_SITUS_LONGITUDO
 #define COLUMNAE         (OPPIDUM_SITUS_LATITUDO / PASSUS + I)
 #define ORDINES          (OPPIDUM_SITUS_LONGITUDO / PASSUS + I)
@@ -508,7 +508,7 @@ _tenetur (
         {
             perge;
         }
-        t = _absolutum((a * d_z - b * d_x) / 1024) - SEMILATA;
+        t = _absolutum((a * d_z - b * d_x) / 1024) - SEMI_LATITUDO;
         s = (a * d_x + b * d_z) / 1024;
         s = s < ZEPHYRUM ? -s : s - LONGA;
         t = t < ZEPHYRUM ? ZEPHYRUM : t;
@@ -547,7 +547,7 @@ _aream_legere (
     {
         per (i = ZEPHYRUM; i < COLUMNAE; i++)
         {
-            s32 t = i * PASSUS - SEMILATA;
+            s32 t = i * PASSUS - SEMI_LATITUDO;
             s32 s = k * PASSUS;
             s32 x;
             s32 z;
@@ -589,7 +589,7 @@ _aream_legere (
         per (i = ZEPHYRUM; i < COLUMNAE; i++)
         {
             s32 planum = (s32)(summa / numerus
-                + trans * (i * PASSUS - SEMILATA) / trans_q
+                + trans * (i * PASSUS - SEMI_LATITUDO) / trans_q
                 + deorsum * (k * PASSUS - LONGA / II) / deorsum_q);
 
             distantia += _absolutum(h[k][i] - planum);

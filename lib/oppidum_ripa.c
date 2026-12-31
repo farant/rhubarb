@@ -510,10 +510,10 @@ _limen_viae (
                        s32* z,
                        s32* y)
 {
-    s32 optimum  = A_VIA * XII;
-    s32 p_x      = *x;
-    s32 p_z      = *z;
-    b32 inventum = FALSUM;
+    s32 optimum   = A_VIA * XII;
+    s32 p_x       = *x;
+    s32 p_z       = *z;
+    b32 inventum  = FALSUM;
     s32 i;
 
     per (i = ZEPHYRUM; i + I < v->puncta; i++)
@@ -537,8 +537,8 @@ _limen_viae (
         }
         optimum   = l;
         inventum  = VERUM;
-        *x  = c_x + (p_x - c_x) * _maior(ZEPHYRUM, semi - U) / l;
-        *z  = c_z + (p_z - c_z) * _maior(ZEPHYRUM, semi - U) / l;
+        *x        = c_x + (p_x - c_x) * _maior(ZEPHYRUM, semi - U) / l;
+        *z        = c_z + (p_z - c_z) * _maior(ZEPHYRUM, semi - U) / l;
         /* paulo supra pavimentum viae, ne facies eaedem micent */
         *y  = v->y[i] + (s32)((s64)(v->y[i + I] - v->y[i]) * t / qq)
             + II;
@@ -584,8 +584,8 @@ _iter_legere (
             * GRADUS_Y;
         i--;
     }
-    x[ZEPHYRUM]  = x[I];
-    z[ZEPHYRUM]  = z[I];
+    x[ZEPHYRUM] = x[I];
+    z[ZEPHYRUM] = z[I];
     si (!_limen_viae(carraria, &x[ZEPHYRUM], &z[ZEPHYRUM],
         &r->via.y[ZEPHYRUM]))
     {
@@ -593,12 +593,12 @@ _iter_legere (
 
         per (k = I; k < n; k++)
         {
-            x[k - I]          = x[k];
-            z[k - I]          = z[k];
-            r->via.y[k - I]   = r->via.y[k];
+            x[k - I]         = x[k];
+            z[k - I]         = z[k];
+            r->via.y[k - I]  = r->via.y[k];
         }
-        r->via.puncta  = n - I;
-        r->via.strata  = n - I;
+        r->via.puncta = n - I;
+        r->via.strata = n - I;
     }
     _taeniam_implere(t->o, x, z, r);
 }
@@ -814,19 +814,19 @@ _latus_pingere (
     constans OppidumRipa* r,
                      b32  latus_a)
 {
-    constans OppidumTaenia* v     = &r->via;
-              constans s32* imum  = latus_a ? r->imum_a : r->imum_b;
-              constans s32* p_x   = latus_a ? v->a_x : v->b_x;
-              constans s32* p_z   = latus_a ? v->a_z : v->b_z;
-              constans s32* o_x   = latus_a ? v->b_x : v->a_x;
-              constans s32* o_z   = latus_a ? v->b_z : v->a_z;
-                       s32  n     = v->puncta - I;
-                       f32  longa = 0.0f;
-                       f32  summum[OPPIDUM_TAENIAE_PUNCTA];
-                        b32 pluteus[OPPIDUM_TAENIAE_PUNCTA];
-                       s32  ultimum = -I;
-                       s32  i;
-                       s32  j;
+     constans OppidumTaenia* v      = &r->via;
+               constans s32* imum   = latus_a ? r->imum_a : r->imum_b;
+               constans s32* p_x    = latus_a ? v->a_x : v->b_x;
+               constans s32* p_z    = latus_a ? v->a_z : v->b_z;
+               constans s32* o_x    = latus_a ? v->b_x : v->a_x;
+               constans s32* o_z    = latus_a ? v->b_z : v->a_z;
+                        s32  n      = v->puncta - I;
+                        f32  longa  = 0.0f;
+                        f32  summum[OPPIDUM_TAENIAE_PUNCTA];
+                        b32  pluteus[OPPIDUM_TAENIAE_PUNCTA];
+                        s32  ultimum = -I;
+                        s32  i;
+                        s32  j;
 
     per (i = ZEPHYRUM; i <= n; i++)
     {
@@ -842,10 +842,10 @@ _latus_pingere (
                 q++;
             }
         }
-        h          = h / (f32)q + PLUTEUS;
-        h          = h < y + PLUTEUS - 0.35f ? y + PLUTEUS - 0.35f : h;
-        summum[i]  = h > y + PLUTEUS + 0.6f ? y + PLUTEUS + 0.6f : h;
-        pluteus[i] = FALSUM;
+        h           = h / (f32)q + PLUTEUS;
+        h           = h < y + PLUTEUS - 0.35f ? y + PLUTEUS - 0.35f : h;
+        summum[i]   = h > y + PLUTEUS + 0.6f ? y + PLUTEUS + 0.6f : h;
+        pluteus[i]  = FALSUM;
     }
     per (i = ZEPHYRUM; i < n; i++)
     {
@@ -864,10 +864,10 @@ _latus_pingere (
     }
     per (i = ZEPHYRUM; i < n; i++)
     {
-        f32 y0 = _f(v->y[i]);
-        f32 y1 = _f(v->y[i + I]);
-        f32 i0 = _f(imum[i]);
-        f32 i1 = _f(imum[i + I]);
+                       f32 y0 = _f(v->y[i]);
+                       f32 y1 = _f(v->y[i + I]);
+                       f32 i0 = _f(imum[i]);
+                       f32 i1 = _f(imum[i + I]);
         StereometriaVector p0 = stereometria_vector(_f(p_x[i]), y0,
             _f(p_z[i]));
         StereometriaVector p1 = stereometria_vector(_f(p_x[i + I]), y1,
@@ -890,12 +890,13 @@ _latus_pingere (
         _quadrangulum(s, materia, q0, q1, p1, p0, longa, longa + l, m);
         si (pluteus[i])
         {
-            f32 w  = PLUTEI_LATITUDO / 2.8f;
-            f32 f  = LORICA_FORAS / 2.8f;
-            f32 h0 = summum[i];
-            f32 h1 = summum[i + I];
-            StereometriaVector e0 = _inter(p0, o0, w, y0);
-            StereometriaVector e1 = _inter(p1, o1, w, y1);
+                           f32 w   = PLUTEI_LATITUDO
+                               / 2.8f;
+                           f32 f   = LORICA_FORAS / 2.8f;
+                           f32 h0  = summum[i];
+                           f32 h1  = summum[i + I];
+            StereometriaVector e0  = _inter(p0, o0, w, y0);
+            StereometriaVector e1  = _inter(p1, o1, w, y1);
             StereometriaVector c = _inter(p0, e1, 0.5f, (y0 + y1)
                 * 0.5f);
             StereometriaVector u0 = _inter(p0, o0, -f, h0);
@@ -927,7 +928,8 @@ _latus_pingere (
             /* fines: facies transversae */
             si (i == ZEPHYRUM || !pluteus[i - I])
             {
-                _quadrangulum(s, materia, _ad_altitudinem(p0, y0 - 0.3f),
+                _quadrangulum(s, materia, _ad_altitudinem(p0, y0
+                    - 0.3f),
                     _ad_altitudinem(e0, y0 - 0.3f), _ad_altitudinem(e0,
                         h0), _ad_altitudinem(p0, h0), 0.0f,
                     PLUTEI_LATITUDO, c);
@@ -937,7 +939,8 @@ _latus_pingere (
             }
             si (i + I == n || !pluteus[i + I])
             {
-                _quadrangulum(s, materia, _ad_altitudinem(p1, y1 - 0.3f),
+                _quadrangulum(s, materia, _ad_altitudinem(p1, y1
+                    - 0.3f),
                     _ad_altitudinem(e1, y1 - 0.3f), _ad_altitudinem(e1,
                         h1), _ad_altitudinem(p1, h1), 0.0f,
                     PLUTEI_LATITUDO, c);

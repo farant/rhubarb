@@ -178,8 +178,8 @@ _sectio_electio (
     /* Windows et Mac eadem eligant: lineae hae conferuntur */
     per (k = ZEPHYRUM; k < (i32)TERRENUM_SEDIUM_GENERA; k++)
     {
-        constans AmbulatorSedesGenus* g = &m->sedes.genera[k];
-                                 i32  signum = 2166136261u;
+        constans AmbulatorSedesGenus* g       = &m->sedes.genera[k];
+                                 i32  signum  = 2166136261u;
 
         per (a = ZEPHYRUM; a < g->semis * g->semis * IV; a++)
         {

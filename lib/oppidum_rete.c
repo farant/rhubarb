@@ -206,7 +206,7 @@ oppidum_obstaculum (
     {
         constans OppidumAedificium* a = &o->aedificia[k];
 
-        si (   a->genus == OPPIDUM_SPECULA
+        si (   a->genus                       == OPPIDUM_SPECULA
             || _a_capsa(x, z, a->x, a->z, IV) >= optima)
         {
             perge;
@@ -1118,12 +1118,12 @@ _speculam_iungere (
     Opus* p)
 {
         constans OppidumSpecula* q = &p->o->specula;
-    constans OppidumAedificium* a;
-                           s32  secus;
-                           s32  x;
-                           s32  z;
-                           s32  via;
-                           s32  n;
+     constans OppidumAedificium* a;
+                            s32  secus;
+                            s32  x;
+                            s32  z;
+                            s32  via;
+                            s32  n;
 
     si (!q->adest)
     {
@@ -1261,8 +1261,8 @@ _stationes_ponere (
     /* ad murum speculae: tres, vallem spectantes */
     per (n = -I; o->specula.adest && n <= I; n++)
     {
-        constans OppidumSpecula* q = &o->specula;
-        constans OppidumAedificium* a = &o->aedificia[q->aedificium];
+        constans OppidumSpecula* q     = &o->specula;
+        constans OppidumAedificium* a  = &o->aedificia[q->aedificium];
         s32 secus = _longitudo(a->x[II] - a->x[III], a->z[II]
             - a->z[III]) * III * n / X;
         s32 ante  = U * V / IV - OPPIDUM_SPECULAE_CRASSITUDO - CORPUS

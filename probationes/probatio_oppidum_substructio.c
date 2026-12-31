@@ -161,10 +161,10 @@ _sectio_ripa (
     CREDO_MINOR_S32(v->y[finis], LIBRA + U * II);
     CREDO_GRADUS("a margine viae carrariae");
     {
-        s32 optimum = U * 1000;
-        s32 initium_x = (v->a_x[ZEPHYRUM] + v->b_x[ZEPHYRUM]) / II;
-        s32 initium_z = (v->a_z[ZEPHYRUM] + v->b_z[ZEPHYRUM]) / II;
-        s32 altitudo = ZEPHYRUM;
+        s32 optimum    = U * 1000;
+        s32 initium_x  = (v->a_x[ZEPHYRUM] + v->b_x[ZEPHYRUM]) / II;
+        s32 initium_z  = (v->a_z[ZEPHYRUM] + v->b_z[ZEPHYRUM]) / II;
+        s32 altitudo   = ZEPHYRUM;
         s32 i;
 
         per (k = ZEPHYRUM; k < o->taeniarum; k++)
@@ -174,8 +174,8 @@ _sectio_ripa (
             per (i = ZEPHYRUM; w->genus == OPPIDUM_VIA_PORTAE && i
                 < w->puncta; i++)
             {
-                s32 d_x  = initium_x - (w->a_x[i] + w->b_x[i]) / II;
-                s32 d_z  = initium_z - (w->a_z[i] + w->b_z[i]) / II;
+                s32 d_x = initium_x - (w->a_x[i] + w->b_x[i]) / II;
+                s32 d_z = initium_z - (w->a_z[i] + w->b_z[i]) / II;
                 s32 d   = (d_x < ZEPHYRUM ? -d_x : d_x) + (d_z
                     < ZEPHYRUM ? -d_z : d_z);
 
@@ -293,7 +293,8 @@ _statuam_calcare (
                 f32 y;
                 s32 q = j * TABULAE_LATUS + i;
 
-                si (   i < ZEPHYRUM || j < ZEPHYRUM || i >= TABULAE_LATUS
+                si (   i < ZEPHYRUM || j < ZEPHYRUM
+                    || i >= TABULAE_LATUS
                     || j >= TABULAE_LATUS || u < -0.001f || v < -0.001f
                     || u + v > 1.001f)
                 {
@@ -321,9 +322,9 @@ _medium (
 interior s32
 _viam_ire (
                        Iter* w,
-    constans OppidumTaenia* v,
-                        s32 a,
-                        s32 b,
+     constans OppidumTaenia* v,
+                        s32  a,
+                        s32  b,
                         f32* summa_discrepantia)
 {
     s32 passus = a < b ? I : -I;
@@ -392,10 +393,10 @@ _sectio_gradi (
     CREDO_NECESSE_NON_NIHIL(w = (Iter*)piscina_allocare(c->piscina,
             magnitudo(Iter)));
     memset(w, ZEPHYRUM, magnitudo(*w));
-    v      = &r->via;
-    finis  = v->puncta - I;
-    w->solum.latitudo     = TABULAE_LATUS;
-    w->solum.altitudo     = TABULAE_LATUS;
+    v                  = &r->via;
+    finis              = v->puncta - I;
+    w->solum.latitudo  = TABULAE_LATUS;
+    w->solum.altitudo  = TABULAE_LATUS;
     w->solum.origo_x      = _medium(v->a_x[ZEPHYRUM], v->a_x[finis])
         - (f32)TABULAE_LATUS * CELLA * 0.5f;
     w->solum.origo_z      = _medium(v->a_z[ZEPHYRUM], v->a_z[finis])

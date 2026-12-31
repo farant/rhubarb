@@ -1466,7 +1466,7 @@ _pars_tecta (
           constans StatuaOculus* o,
           constans OppidumLocus* locus,
        constans OppidumCedentes* c,
-                          f32  longissime)
+                            f32  longissime)
 {
     constans MundusSolum* solum = l->mundus.solum;
     f32 anguli[OPPIDUM_CEDENTES][VIII];
@@ -2082,9 +2082,9 @@ _sectio_quies (
     {
               Piscina* piscina = piscina_generare_dynamicum("quies",
                   I << XXII);
-        OppidumPlenum  plenum;
-          MotusCursus  m;
-                  s32  k;
+        OppidumPlenum plenum;
+          MotusCursus m;
+                  s32 k;
 
         si (!_plenum_parare(piscina, semen, &plenum))
         {
@@ -2144,7 +2144,7 @@ _sectio_quies (
             }
             loci++;
             summa   += (f64)m.tecta;
-            maxima   = m.tecta > maxima ? m.tecta : maxima;
+            maxima  = m.tecta > maxima ? m.tecta : maxima;
             tecti   += m.tecta > QUIETIS_TECTA;
             si (m.tecta > QUIETIS_TECTA)
             {

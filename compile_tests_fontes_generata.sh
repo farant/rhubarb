@@ -58,6 +58,7 @@ declare -a SOURCE_FILES=(
     "lib/ambulator_iussum.c"
     "lib/ambulator_mundi.c"
     "lib/ambulator_officina.c"
+    "lib/ambulator_oppidum.c"
     "lib/ambulator_pedes.c"
     "lib/ambulator_pernox.c"
     "lib/ambulator_praeda.c"

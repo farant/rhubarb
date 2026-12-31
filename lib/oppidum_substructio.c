@@ -223,19 +223,22 @@ _latus_fulcire (
    OppidumSubstructio* m)
 {
     constans OppidumAedificium* a = &o->aedificia[index];
-     constans OppidumSpecula* q = &o->specula;
-                         s32  e  = III - dextrum;
-                         s32  d_x = a->x[e] - q->angulus_x[dextrum];
-                         s32  d_z = a->z[e] - q->angulus_z[dextrum];
-                         s32  l   = _maior(I, _longitudo(d_x, d_z));
-                         s32  signum = dextrum ? I : -I;
+       constans OppidumSpecula* q = &o->specula;
+                           s32  e = III - dextrum;
+                           s32  d_x = a->x[e]
+                               - q->angulus_x[dextrum];
+                           s32 d_z = a->z[e]
+                               - q->angulus_z[dextrum];
+                           s32 l = _maior(I, _longitudo(d_x,
+                               d_z));
+                           s32 signum = dextrum ? I : -I;
                          /* foras: a sinistra sinistrorsum */
-                         s32  n_x = signum * d_z * NORMA / l;
-                         s32  n_z = -signum * d_x * NORMA / l;
-                         s32  limen = o->aedificia[q->vicina[
+                         s32 n_x = signum * d_z * NORMA / l;
+                         s32 n_z = -signum * d_x * NORMA / l;
+                         s32 limen = o->aedificia[q->vicina[
                              dextrum]].limen_inferum;
                          s32  summum;
-              OppidumCampus* c;
+               OppidumCampus* c;
                          s32  pila;
                          s32  b;
 
@@ -349,11 +352,11 @@ oppidum_campi_frons (
     constans OppidumPila* b = &m->pilae[c->b];
     s32 foras  = oppidum_substructionis_foras(c->summum, y,
         OPPIDUM_SUBSTRUCTIO_FRONS);
-    s32 a_x    = a->x + a->n_x * foras / NORMA;
-    s32 a_z    = a->z + a->n_z * foras / NORMA;
-    s32 b_x    = b->x + b->n_x * foras / NORMA;
-    s32 b_z    = b->z + b->n_z * foras / NORMA;
-    s32 l      = _maior(I, _longitudo(b_x - a_x, b_z - a_z));
+    s32 a_x  = a->x + a->n_x * foras / NORMA;
+    s32 a_z  = a->z + a->n_z * foras / NORMA;
+    s32 b_x  = b->x + b->n_x * foras / NORMA;
+    s32 b_z  = b->z + b->n_z * foras / NORMA;
+    s32 l    = _maior(I, _longitudo(b_x - a_x, b_z - a_z));
 
     medium[ZEPHYRUM]    = (a_x + b_x) / II;
     medium[I]           = (a_z + b_z) / II;
@@ -401,7 +404,8 @@ _campum_finire (
             * latitudo / _maior(I, l));
     }
     c->ortus   = _ad_semissem(c->summum - SUPER_ARCUM - c->radius);
-    c->arcus   = c->radius >= U && c->ortus - altissimum >= (c->angularis
+    c->arcus   = c->radius >= U
+        && c->ortus - altissimum >= (c->angularis
         ? SUB_ARCU_ANGULARI : SUB_ARCU);
     redde altissimum;
 }
@@ -540,7 +544,7 @@ _quadrangulum (
     /* facies declivis (summum muri): t secundum clivum, ne lapides
      * extendantur */
     {
-        StereometriaVector v = stereometria_subtrahere(d.v, a.v);
+        StereometriaVector v      = stereometria_subtrahere(d.v, a.v);
                        f32 alta   = v.y < 0.0f ? -v.y : v.y;
                        f32 longa  = stereometria_longitudo(v);
 
@@ -679,9 +683,9 @@ _crura_pingere (
 
     per (k = ZEPHYRUM; k < II; k++)
     {
-                       f32 t_e    = (f32)k;
-                       f32 t_i    = k == ZEPHYRUM ? t0 : 1.0f - t0;
-        StereometriaVector medium = P(t_e, (y0 + h) * 0.5f, tergum).v;
+                       f32 t_e     = (f32)k;
+                       f32 t_i     = k == ZEPHYRUM ? t0 : 1.0f - t0;
+        StereometriaVector medium  = P(t_e, (y0 + h) * 0.5f, tergum).v;
 
         _quadrangulum(p, P(t_e, y0, frons), P(t_i, y0, frons), P(t_i, h,
                 frons), P(t_e, h, frons), intus);
