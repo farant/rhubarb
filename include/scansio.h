@@ -166,6 +166,29 @@ scansor_ponere (
     StereometriaVector  pectus,
     StereometriaVector  foras);
 
+/*
+ * scansor_prehendere - ex aere murum petere (ludus: saltans). Ansam
+ * supra umeros @pectoris, quo @directio tendit, quaerit; in saxo
+ * libero superficiem ipsam. Quod infra umeros est numquam prehenditur:
+ * id calcatur aut transilitur.
+ *
+ * Redde: VERUM: scansor iam pendet. FALSUM: scansor non mutatus est
+ *        praeter metam
+ */
+b32
+scansor_prehendere (
+               Scansor* s,
+    StereometriaVector  pectus,
+    StereometriaVector  velocitas,
+    StereometriaVector  directio);
+
+/* facies nova eiusdem loci (corpus processit); membra tenent quod
+ * tenebant. Vetus deinde solvi potest */
+vacuum
+scansor_faciem_mutare (
+                   Scansor* s,
+    constans ScansioFacies* facies);
+
 vacuum
 scansor_gradi (
                   Scansor* s,

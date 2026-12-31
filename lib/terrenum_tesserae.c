@@ -3144,6 +3144,36 @@ terrenum_tesserae_opera_locatas (
     redde numerus;
 }
 
+i32
+terrenum_tesserae_opera_solida_locatas (
+    constans TerrenumTesserae* t,
+                 StatuaLocata* locatae,
+                          i32  capacitas)
+{
+    i32 numerus = ZEPHYRUM;
+    i32 k;
+
+    si (!t || !locatae)
+    {
+        redde ZEPHYRUM;
+    }
+    per (k = ZEPHYRUM; k < t->mores.operum && numerus < capacitas; k++)
+    {
+        constans OpusPositum* o = &t->mores.opera[k];
+
+        si (!o->pictura || !o->gressus)
+        {
+            perge;
+        }
+        locatae[numerus].statua    = o->pictura;
+        locatae[numerus].matrices  = o->matrices;
+        locatae[numerus].locatio   = o->locatio;
+        locatae[numerus].sphaerae  = o->sphaerae;
+        numerus++;
+    }
+    redde numerus;
+}
+
 vacuum
 terrenum_tesserae_formas_ponere (
           TerrenumTesserae* t,

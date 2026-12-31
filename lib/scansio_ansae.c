@@ -159,12 +159,6 @@ _triangula_legere (
                 {
                     perge;
                 }
-                si (corpora_index_inserere(f->index,
-                    _capsa_trianguli(t), f->triangulorum)
-                    == CORPORA_FOLIUM_NULLUM)
-                {
-                    redde FALSUM;
-                }
                 f->triangulorum++;
             }
         }
@@ -447,6 +441,64 @@ _costas_percurrere (
     redde totum;
 }
 
+/* triangula iam collecta: index, costae, ansae */
+b32
+scansio_facies_perficere (
+    ScansioFacies* f,
+          Piscina* piscina)
+{
+    Costa* costae;
+      i32  totum;
+      i32  k;
+
+    si (!f || !piscina || f->index || f->triangulorum == ZEPHYRUM)
+    {
+        redde FALSUM;
+    }
+    f->index = corpora_index_creare(piscina, f->triangulorum, 0.001f);
+    si (!f->index)
+    {
+        redde FALSUM;
+    }
+    per (k = ZEPHYRUM; k < f->triangulorum; k++)
+    {
+        si (corpora_index_inserere(f->index, _capsa_trianguli(
+            &f->triangula[k]), k) == CORPORA_FOLIUM_NULLUM)
+        {
+            redde FALSUM;
+        }
+    }
+    costae = (Costa*)piscina_allocare_ordinatum(piscina,
+        (memoriae_index)f->triangulorum * III * magnitudo(Costa),
+        VIII);
+    si (!costae)
+    {
+        redde FALSUM;
+    }
+    per (k = ZEPHYRUM; k < f->triangulorum; k++)
+    {
+        constans Triangulum* t = &f->triangula[k];
+
+        _costam_scribere(&costae[k * III], t->a, t->b, k);
+        _costam_scribere(&costae[k * III + I], t->b, t->c, k);
+        _costam_scribere(&costae[k * III + II], t->c, t->a, k);
+    }
+    qsort(costae, (size_t)(f->triangulorum * III), magnitudo(Costa),
+        _costas_comparare);
+    totum = _costas_percurrere(f, costae, f->triangulorum * III, FALSUM)
+        + I;
+    f->ansae = (ScansioAnsa*)piscina_allocare_ordinatum(piscina,
+        (memoriae_index)totum * magnitudo(ScansioAnsa), VIII);
+    f->index_ansarum = corpora_index_creare(piscina, totum, 0.0f);
+    si (!f->ansae || !f->index_ansarum)
+    {
+        redde FALSUM;
+    }
+    (vacuum)_costas_percurrere(f, costae, f->triangulorum * III, VERUM);
+
+    redde VERUM;
+}
+
 ScansioFacies*
 scansio_facies_ex_statuis (
     constans Statua* constans* statuae,
@@ -455,7 +507,6 @@ scansio_facies_ex_statuis (
                       Piscina* piscina)
 {
     ScansioFacies* f;
-            Costa* costae;
               i32  totum;
               i32  k;
 
@@ -481,8 +532,7 @@ scansio_facies_ex_statuis (
     }
     f->triangula = (Triangulum*)piscina_allocare_ordinatum(piscina,
         (memoriae_index)totum * magnitudo(Triangulum), VIII);
-    f->index = corpora_index_creare(piscina, totum, 0.001f);
-    si (!f->triangula || !f->index)
+    si (!f->triangula)
     {
         redde NIHIL;
     }
@@ -494,33 +544,184 @@ scansio_facies_ex_statuis (
             redde NIHIL;
         }
     }
-    costae = (Costa*)piscina_allocare_ordinatum(piscina,
-        (memoriae_index)f->triangulorum * III * magnitudo(Costa),
-        VIII);
-    si (!costae)
-    {
-        redde NIHIL;
-    }
-    per (k = ZEPHYRUM; k < f->triangulorum; k++)
-    {
-        constans Triangulum* t = &f->triangula[k];
+    redde scansio_facies_perficere(f, piscina) ? f : NIHIL;
+}
 
-        _costam_scribere(&costae[k * III], t->a, t->b, k);
-        _costam_scribere(&costae[k * III + I], t->b, t->c, k);
-        _costam_scribere(&costae[k * III + II], t->c, t->a, k);
+interior b32
+_capsae_tangunt (
+    constans CorporaCapsa* a,
+       StereometriaVector  imum,
+       StereometriaVector  summum)
+{
+    redde a->imum.x <= summum.x && a->summum.x >= imum.x
+        && a->imum.y <= summum.y && a->summum.y >= imum.y
+        && a->imum.z <= summum.z && a->summum.z >= imum.z;
+}
+
+/* pars per sphaeram suam (si nota) capsam attingere potest? */
+interior b32
+_pars_prope (
+          constans StatuaSphaera* sphaera,
+    constans StereometriaMatrix* m,
+             StereometriaVector  imum,
+             StereometriaVector  summum)
+{
+    StereometriaVector c;
+    StereometriaVector o;
+          CorporaCapsa capsa;
+                   f32 modus = 0.0f;
+                   i32 k;
+
+    si (!sphaera)
+    {
+        redde VERUM;
     }
-    qsort(costae, (size_t)(f->triangulorum * III), magnitudo(Costa),
-        _costas_comparare);
-    totum = _costas_percurrere(f, costae, f->triangulorum * III, FALSUM)
-        + I;
-    f->ansae = (ScansioAnsa*)piscina_allocare_ordinatum(piscina,
-        (memoriae_index)totum * magnitudo(ScansioAnsa), VIII);
-    f->index_ansarum = corpora_index_creare(piscina, totum, 0.0f);
-    si (!f->ansae || !f->index_ansarum)
+    c = stereometria_punctum_transformare(*m, stereometria_vector(
+        sphaera->x, sphaera->y, sphaera->z), NIHIL);
+    o = stereometria_punctum_transformare(*m, stereometria_vector(0.0f,
+        0.0f, 0.0f), NIHIL);
+    per (k = ZEPHYRUM; k < III; k++)
+    {
+        f32 l = stereometria_longitudo(stereometria_subtrahere(
+            stereometria_punctum_transformare(*m, stereometria_vector(
+                k == ZEPHYRUM ? 1.0f : 0.0f, k == I ? 1.0f : 0.0f,
+                k == II ? 1.0f : 0.0f), NIHIL), o));
+
+        modus = l > modus ? l : modus;
+    }
+    modus         *= sphaera->radius;
+    capsa.imum    = stereometria_vector(c.x - modus, c.y - modus,
+        c.z - modus);
+    capsa.summum  = stereometria_vector(c.x + modus, c.y + modus,
+        c.z + modus);
+    redde _capsae_tangunt(&capsa, imum, summum);
+}
+
+/* triangula locatae unius intra capsam. @triangula NIHIL: numerat
+ * tantum. Redde: numerus */
+interior i32
+_locatam_legere (
+          Triangulum* triangula,
+constans StatuaLocata* l,
+                  b32  libera,
+                  i32  forma,
+   StereometriaVector  imum,
+   StereometriaVector  summum)
+{
+    constans Statua* statua   = l->statua;
+                i32  numerus  = ZEPHYRUM;
+                i32  n;
+                i32  p;
+                i32  k;
+
+    si (!statua || !l->matrices)
+    {
+        redde ZEPHYRUM;
+    }
+    per (n = ZEPHYRUM; n < statua->nodorum; n++)
+    {
+        constans StatuaRete* r;
+         StereometriaMatrix  m;
+
+        si (statua->nodi[n].rete < ZEPHYRUM)
+        {
+            perge;
+        }
+        r = &statua->retia[statua->nodi[n].rete];
+        m = stereometria_multiplicare(l->locatio, l->matrices[n]);
+        per (p = ZEPHYRUM; p < r->partium; p++)
+        {
+            constans StatuaPars* pars = &statua->partes[
+                r->pars_prima + p];
+
+            /* folia excisa, vitra, aqua: nihil teneri potest */
+            si (   (pars->materia >= ZEPHYRUM
+                && (statua->materiae[pars->materia].limen_alpha
+                    >= 0.0f
+                    || statua->materiae[pars->materia].fluens
+                    || statua->materiae[pars->materia].color[III]
+                        < 0.99f))
+                || !_pars_prope(l->sphaerae ? &l->sphaerae[
+                    r->pars_prima + p] : NIHIL, &m, imum, summum))
+            {
+                perge;
+            }
+            per (k = ZEPHYRUM; k + II < pars->indicum; k += III)
+            {
+                constans i32* i = statua->indices + pars->index_primus
+                    + k;
+                  Triangulum  t;
+                CorporaCapsa  capsa;
+
+                t.a    = _verticem_legere(statua, &m, i[0]);
+                t.b    = _verticem_legere(statua, &m, i[I]);
+                t.c    = _verticem_legere(statua, &m, i[II]);
+                capsa  = _capsa_trianguli(&t);
+                si (!_capsae_tangunt(&capsa, imum, summum))
+                {
+                    perge;
+                }
+                t.normalis = stereometria_normalizare(
+                    stereometria_crux(stereometria_subtrahere(t.b,
+                        t.a), stereometria_subtrahere(t.c, t.a)));
+                si (stereometria_longitudo(t.normalis) < 0.5f)
+                {
+                    perge;
+                }
+                t.forma   = forma;
+                t.libera  = libera;
+                si (triangula)
+                {
+                    triangula[numerus] = t;
+                }
+                numerus++;
+            }
+        }
+    }
+    redde numerus;
+}
+
+ScansioFacies*
+scansio_facies_colligere (
+    constans StatuaLocata* locatae,
+             constans b32* liberae,
+                      i32  numerus,
+       StereometriaVector  imum,
+       StereometriaVector  summum,
+                  Piscina* piscina)
+{
+    ScansioFacies* f;
+              i32  totum = ZEPHYRUM;
+              i32  k;
+
+    si (!locatae || !piscina)
     {
         redde NIHIL;
     }
-    (vacuum)_costas_percurrere(f, costae, f->triangulorum * III, VERUM);
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        totum += _locatam_legere(NIHIL, &locatae[k], FALSUM, k, imum,
+            summum);
+    }
+    f = (ScansioFacies*)piscina_allocare_ordinatum(piscina,
+        magnitudo(ScansioFacies), VIII);
+    si (!f || totum == ZEPHYRUM)
+    {
+        redde NIHIL;
+    }
+    memset(f, ZEPHYRUM, magnitudo(*f));
+    f->triangula = (Triangulum*)piscina_allocare_ordinatum(piscina,
+        (memoriae_index)totum * magnitudo(Triangulum), VIII);
+    si (!f->triangula)
+    {
+        redde NIHIL;
+    }
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        f->triangulorum += _locatam_legere(f->triangula
+            + f->triangulorum, &locatae[k], liberae && liberae[k], k,
+            imum, summum);
+    }
     redde f;
 }
 

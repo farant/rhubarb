@@ -326,6 +326,14 @@ terrenum_tesserae_opera_locatas (
                  StatuaLocata* locatae,
                           i32  capacitas);
 
+/* eadem, sed solum opera quae GRESSUM habent (muri, tecta): plantae
+ * et ornatus picti solum omittuntur */
+i32
+terrenum_tesserae_opera_solida_locatas (
+    constans TerrenumTesserae* t,
+                 StatuaLocata* locatae,
+                          i32  capacitas);
+
 /*
  * terrenum_tesserae_opera_mutare - opera posita DUM AMBULATUR mutare
  * (castella terrae infinitae). Non exspectat nec memoriam sumit:

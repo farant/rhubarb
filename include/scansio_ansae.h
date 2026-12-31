@@ -20,6 +20,7 @@
 #include "latina.h"
 #include "piscina.h"
 #include "statua.h"
+#include "statua_pictura.h"
 #include "stereometria.h"
 
 nomen structura ScansioFacies ScansioFacies;
@@ -61,6 +62,33 @@ scansio_facies_ex_statuis (
        constans b32* constans* liberae,
                           i32  numerus,
                       Piscina* piscina);
+
+/*
+ * FACIES EX MUNDO PICTO: triangula rerum locatarum quae capsam
+ * attingunt, in locis mundi. Materiae excisae, perlucidae, fluentes
+ * omittuntur.
+ *
+ * colligere statuas legit et triangula COPIAT; perficere (index,
+ * ansae) solum copiam tangit, ergo in filo operarii currere potest dum
+ * statuae abeunt. Ante perficere facies nulli alii usui est.
+ *
+ * @liberae: per locatam, NIHIL = nulla
+ * Redde: NIHIL si nihil in capsa aut memoria deficit
+ */
+ScansioFacies*
+scansio_facies_colligere (
+    constans StatuaLocata* locatae,
+             constans b32* liberae,
+                      i32  numerus,
+       StereometriaVector  imum,
+       StereometriaVector  summum,
+                  Piscina* piscina);
+
+/* semel per faciem collectam; FALSUM: memoria deficit */
+b32
+scansio_facies_perficere (
+    ScansioFacies* f,
+          Piscina* piscina);
 
 constans ScansioAnsa*
 scansio_ansae (

@@ -1455,6 +1455,151 @@ _casum_gradi (
 
 
 /* ==================================================
+ * Ludus: prehensio ex aere, facies nova
+ * ================================================== */
+
+b32
+scansor_prehendere (
+               Scansor* s,
+    StereometriaVector  pectus,
+    StereometriaVector  velocitas,
+    StereometriaVector  directio)
+{
+    constans ScansioAnsa* ansae;
+      StereometriaVector  frons = stereometria_vector(directio.x, 0.0f,
+          directio.z);
+      StereometriaVector  latus;
+      StereometriaVector  medium;
+           ScansioTactus  t;
+                     i32  indices[ANSAE_CANDIDATAE];
+                     i32  n;
+                     i32  q;
+                     s32  optima   = -I;
+                     f32  optimum  = 0.0f;
+                     f32  modus    = s->corpus.pendens / 0.78f;
+                     f32  manus;
+
+    si (!s->facies || stereometria_longitudo(frons) < 0.0001f)
+    {
+        redde FALSUM;
+    }
+    frons   = stereometria_normalizare(frons);
+    latus   = stereometria_crux(_caelum(), frons);
+    manus   = s->corpus.quies[ZEPHYRUM][I];
+    medium  = ADDERE(pectus, ADDERE(PER(frons, 0.45f * modus), PER(
+        _caelum(), manus)));
+    ansae  = scansio_ansae(s->facies, NIHIL);
+    n      = scansio_ansas_quaerere(s->facies, medium, 0.8f * modus,
+        indices, ANSAE_CANDIDATAE);
+    per (q = ZEPHYRUM; q < n; q++)
+    {
+        constans ScansioAnsa* h = &ansae[indices[q]];
+          StereometriaVector  d  = DEMERE(h->locus, pectus);
+                         f32  ante    = stereometria_productum(d,
+                             frons);
+                         f32 trans    = (f32)fabs((f64)
+                             stereometria_productum(d, latus));
+                         f32 p;
+
+        /* quod infra umeros est aut calcatur aut transilitur, non
+         * prehenditur; quod a latere aut a tergo est non petitum */
+        si (   d.y < s->corpus.radices[ZEPHYRUM][I] || d.y
+               > manus + 0.35f * modus
+            || ante < 0.05f || trans > 0.35f * modus
+            || stereometria_productum(h->foras, frons) > -0.6f
+            || !_via_patet(s, pectus, ADDERE(h->locus, ADDERE(PER(
+                   h->foras, 0.15f), PER(_caelum(), 0.03f)))))
+        {
+            perge;
+        }
+        p = ante + trans + 0.5f * (f32)fabs((f64)(d.y - manus)) - 0.2f
+            * h->bonitas;
+        si (optima < ZEPHYRUM || p < optimum)
+        {
+            optima   = (s32)indices[q];
+            optimum  = p;
+        }
+    }
+    si (optima >= ZEPHYRUM)
+    {
+        s->meta        = ansae[optima].locus;
+        s->meta_foras  = ansae[optima].foras;
+    }
+    alioquin si (   scansio_radium_mittere(s->facies, ADDERE(pectus,
+                        PER(_caelum(), manus * 0.8f)), frons, 1.0f
+                        * modus, &t)
+                 && t.adversa && t.libera && t.normalis.y < 0.5f
+                 && t.normalis.y > -0.5f
+                 && stereometria_productum(t.normalis, frons) < -0.6f)
+    {
+        s->meta        = t.locus;
+        s->meta_foras  = t.normalis;
+    }
+    alioquin
+    {
+        redde FALSUM;
+    }
+    /* corpus sub manibus locum habeat */
+    medium = _sub_ansa(s, s->meta, s->meta_foras);
+    si (!_via_patet(s, pectus, medium))
+    {
+        redde FALSUM;
+    }
+    {
+        StereometriaVector meta    = s->meta;
+        StereometriaVector foras   = s->meta_foras;
+
+        scansor_ponere(s, pectus, stereometria_vector(foras.x, 0.0f,
+            foras.z));
+        s->meta        = meta;
+        s->meta_foras  = foras;
+        s->meta_ansa   = optima;
+    }
+    s->velocitas  = PER(velocitas, 0.35f);
+    _manus_ponere(s, 0.12f);
+    _statum_mutare(s, SCANSOR_PENDET);
+    redde VERUM;
+}
+
+interior s32
+_ansam_eandem (
+    constans ScansioFacies* f,
+                       s32  ansa,
+        StereometriaVector  locus)
+{
+    i32 index;
+
+    si (ansa < ZEPHYRUM)
+    {
+        redde -I;
+    }
+    redde scansio_ansas_quaerere(f, locus, 0.05f, &index, I)
+        > ZEPHYRUM ? (s32)index : -I;
+}
+
+vacuum
+scansor_faciem_mutare (
+                   Scansor* s,
+    constans ScansioFacies* facies)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; facies && k < SCANSOR_MEMBRA; k++)
+    {
+        ScansorManus* m = &s->membra[k];
+
+        m->ansa = _ansam_eandem(facies, m->ansa, m->pars < 1.0f ? m->ad
+            : m->locus);
+    }
+    si (facies)
+    {
+        s->meta_ansa = _ansam_eandem(facies, s->meta_ansa, s->meta);
+    }
+    s->facies = facies;
+}
+
+
+/* ==================================================
  * Gradus
  * ================================================== */
 
