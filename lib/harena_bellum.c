@@ -29,8 +29,8 @@
 #define ICTUS_PROPE      2.1f
 #define AUTOMATON_PETIT  5.0f
 #define ALTI_SERIES      83u
-#define ALTI_MORA        0.55f    /* inter globos turbae */
-#define ALTI_SUMMA       90u      /* vivae; signum tranquillum XLIV */
+#define ALTI_MORA        0.6f     /* inter globos turbae */
+#define ALTI_SUMMA       70u      /* vivae; signum tranquillum XLIV */
 #define DUCIS_MOLES      0.8f
 #define LAPIDEI_VITA     XXII     /* pars gigantis aulae */
 #define TRUCIS_VITA      XXVIII
