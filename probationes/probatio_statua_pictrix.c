@@ -1145,6 +1145,25 @@ _sectio_praeparatio (
     statua_pictrix_omnes_dimittere(s.sp);
     CREDO_AEQUALIS_I32(pictrix_res_vivae(s.pictrix), basis);
 
+    CREDO_GRADUS("textura ante statuam traditur, statua eandem tenet");
+    CREDO_FALSUM(statua_pictrix_texturam_praesumere(NIHIL, a));
+    CREDO_FALSUM(statua_pictrix_texturam_praesumere(s.sp, NIHIL));
+    statua_pictrix_praesumptas_dimittere(NIHIL);
+    CREDO_VERUM(statua_pictrix_texturam_praesumere(s.sp, a));
+    CREDO_FALSUM(statua_pictrix_texturam_praesumere(s.sp, a));
+    CREDO_FALSUM(statua_pictrix_parata(s.sp, a));
+    CREDO_AEQUALIS_I32(statua_pictrix_texturae(s.sp), I);
+    CREDO_AEQUALIS_I32(pictrix_res_vivae(s.pictrix), basis + I);
+    CREDO_VERUM(statua_pictrix_parare(s.sp, a));
+    CREDO_AEQUALIS_I32(statua_pictrix_texturae(s.sp), I);
+    statua_pictrix_praesumptas_dimittere(s.sp);
+    CREDO_AEQUALIS_I32(statua_pictrix_texturae(s.sp), I);
+    statua_pictrix_dimittere(s.sp, a);
+    CREDO_AEQUALIS_I32(pictrix_res_vivae(s.pictrix), basis);
+    CREDO_VERUM(statua_pictrix_texturam_praesumere(s.sp, a));
+    statua_pictrix_omnes_dimittere(s.sp);
+    CREDO_AEQUALIS_I32(pictrix_res_vivae(s.pictrix), basis);
+
     CREDO_GRADUS("statua vacua paratur sine rebus et nihil pingit");
     CREDO_VERUM(statua_pictrix_parare(s.sp, vacua));
     CREDO_AEQUALIS_I32(pictrix_res_vivae(s.pictrix), basis);
