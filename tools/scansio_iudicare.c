@@ -12,6 +12,8 @@
  *   -libera    saxum: ubique prehendi potest
  *   -spatium   inter loca probata (ordinarium II unitates)
  *   -parietes  quot pessimi nominentur (ordinarium XII)
+ *   -optimi N   N ascensus altissimi qui summum attigerunt, ut scansor
+ *              -initium eos legit
  *   -vestigium X Z  ascensus ab hoc loco (ut supra nominato) per
  *              tempora describitur
  *
@@ -455,6 +457,39 @@ _referre (
     }
 }
 
+interior vacuum
+_optimos_referre (
+    Locus* loca,
+      i32  n,
+      i32  optimi)
+{
+    i32 i;
+    i32 k;
+
+    per (i = ZEPHYRUM; i < optimi; i++)
+    {
+        Locus* l = NIHIL;
+
+        per (k = ZEPHYRUM; k < n; k++)
+        {
+            si (   loca[k].stetit
+                && (!l || loca[k].ascensus > l->ascensus))
+            {
+                l = &loca[k];
+            }
+        }
+        si (!l)
+        {
+            redde;
+        }
+        printf("  -initium %.2f,%.2f,%.2f,%.2f,%.2f  climbed %.1f\n",
+            (f64)l->humus.x, (f64)(l->humus.y + SCANSOR_STATURA),
+            (f64)l->humus.z, (f64)l->foras.x, (f64)l->foras.z,
+            (f64)l->ascensus);
+        l->stetit = FALSUM;
+    }
+}
+
 s32
 principale (
       integer   argc,
@@ -470,6 +505,7 @@ principale (
                   f32  spatium    = 2.0f;
                   b32  libera     = FALSUM;
                   b32  vestigium  = FALSUM;
+                  i32  optimi     = ZEPHYRUM;
                   f32  v_x        = 0.0f;
                   f32  v_z        = 0.0f;
               Sumptus  sumptus;
@@ -502,6 +538,11 @@ principale (
             vestigium  = VERUM;
             v_x        = (f32)atof(argv[++a]);
             v_z        = (f32)atof(argv[++a]);
+        }
+        alioquin si (   strcmp(argv[a], "-optimi") == ZEPHYRUM && a + I
+                     < argc)
+        {
+            optimi = (i32)atoi(argv[++a]);
         }
         alioquin si (strcmp(argv[a], "-parietes") == ZEPHYRUM && a + I
                      < argc)
@@ -572,6 +613,7 @@ principale (
             loca[k].humus.z - v_z)) < 0.02);
     }
     _referre(loca, n, &sumptus, parietes);
+    _optimos_referre(loca, n, optimi);
     piscina_destruere(piscina);
     redde ZEPHYRUM;
 }

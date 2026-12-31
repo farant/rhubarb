@@ -24,6 +24,7 @@
 #include "proscaenium.h"
 #include "provenientia.h"
 #include "scansio.h"
+#include "statua_glb.h"
 #include "statua_structor.h"
 #include <math.h>
 #include <stdio.h>
@@ -41,6 +42,8 @@ externus constans ProvenientiaRelatio provenientia_scansor;
 #define GRADUS_SECUNDAE       (1.0f / (f32)GRADUS_PER_SECUNDAM)
 #define GRADUS_PER_QUADRUM    X
 #define MATERIAE_MAXIMAE      XXXII
+#define FORMAE_MAXIMAE        XXIV
+#define ANSAE_PROPINQUAE      14.0f
 
 #define VECTOR(x, y, z)       stereometria_vector((x), (y), (z))
 
@@ -147,6 +150,10 @@ nomen structura {
                    b32  ansae;
                    b32  cursus;
                    b32  domus;
+                   b32  libera;        /* formae ubique prehensibiles */
+    constans character* formae[FORMAE_MAXIMAE];
+                   i32  formarum;
+                   f32  initium[V];    /* X Y Z pectoris, facies X Z */
 } Optiones;
 
 nomen structura {
@@ -164,6 +171,10 @@ nomen structura {
               Captura  captura;
       TabulaPixelorum* scriptura;
                 Forma  scaena;
+                Forma  alienae[FORMAE_MAXIMAE];
+                  i32  alienarum;
+   StereometriaVector  initium;
+   StereometriaVector  initii_foras;
                 Forma  notae;          /* ansae monstratae */
                 Forma  partes[PARTES];
         ScansioFacies* facies;
@@ -203,12 +214,17 @@ _usus (vacuum)
         "               [-magnitudo WxH] [-occulta] [-fixus]\n"
         "               [-quadra N] [-capturae A,B] [-pellicula N]\n"
         "               [-basis PATH]\n"
+        "               [-forma MODEL.glb ... -initium X,Y,Z,FX,FZ\n"
+        "               [-libera]]\n"
         "Climbing on a rough cliff and on a house wall. Hands and\n"
         "feet hold real places found in the shapes.\n"
         "-domus starts at the house, -fabula plays a set climb,\n"
         "-cursus plays a run round a corner and across an alley,\n"
         "-ansae shows every hold, -pellicula N writes every Nth\n"
-        "frame as a picture. -fixus gives the same frames twice.\n");
+        "frame as a picture. -fixus gives the same frames twice.\n"
+        "-forma climbs other models instead: -initium is the chest\n"
+        "and the way the wall faces (scansio_iudicare -optimi\n"
+        "lists good places), -libera makes them rock.\n");
     redde II;
 }
 
@@ -252,6 +268,24 @@ _optiones_legere (
             o->cursus  = VERUM;
             o->domus   = VERUM;
             o->fabula  = VERUM;
+        }
+        alioquin si (strcmp(t, "-libera") == ZEPHYRUM)
+        {
+            o->libera = VERUM;
+        }
+        alioquin si (   strcmp(t, "-forma") == ZEPHYRUM && *v
+                     && o->formarum < FORMAE_MAXIMAE)
+        {
+            o->formae[o->formarum++] = v;
+            k++;
+        }
+        alioquin si (   strcmp(t, "-initium") == ZEPHYRUM
+                     && sscanf(v, "%f,%f,%f,%f,%f",
+                        &o->initium[ZEPHYRUM], &o->initium[I],
+                        &o->initium[II], &o->initium[III],
+                        &o->initium[IV]) == V)
+        {
+            k++;
         }
         alioquin si (strcmp(t, "-domus") == ZEPHYRUM)
         {
@@ -539,8 +573,56 @@ _domum_struere (
 }
 
 interior b32
+_formas_onerare (
+               Cursus* cursus,
+    constans Optiones* o)
+{
+    constans Statua* statuae[FORMAE_MAXIMAE];
+       constans b32* liberae[FORMAE_MAXIMAE];
+                i32  k;
+                i32  m;
+
+    per (k = ZEPHYRUM; k < o->formarum; k++)
+    {
+                Forma* forma = &cursus->alienae[k];
+        StatuaFructus  fructus = statua_glb_legere(filum_legere_totum(
+            o->formae[k], cursus->piscina), cursus->piscina);
+                  b32* l;
+
+        si (!fructus.successus)
+        {
+            fprintf(stderr, "scansor: %s ?\n", o->formae[k]);
+            redde FALSUM;
+        }
+        forma->statua    = fructus.statua;
+        forma->matrices  = (StereometriaMatrix*)
+            piscina_allocare_ordinatum(cursus->piscina,
+            (memoriae_index)forma->statua->nodorum
+            * magnitudo(StereometriaMatrix), VIII);
+        l = (b32*)piscina_allocare(cursus->piscina, (memoriae_index)(
+            forma->statua->materiarum + I) * magnitudo(b32));
+        si (!forma->matrices || !l)
+        {
+            redde FALSUM;
+        }
+        per (m = ZEPHYRUM; m <= forma->statua->materiarum; m++)
+        {
+            l[m] = o->libera;
+        }
+        statua_positura(forma->statua, -I, 0.0f, forma->matrices);
+        statuae[k] = forma->statua;
+        liberae[k] = l;
+    }
+    cursus->alienarum = o->formarum;
+    cursus->facies = scansio_facies_ex_statuis(statuae, liberae,
+        o->formarum, cursus->piscina);
+    redde cursus->facies != NIHIL;
+}
+
+interior b32
 _scaenam_struere (
-    Cursus* cursus)
+    Cursus* cursus,
+    constans Optiones* o)
 {
            StatuaStructor* s = statua_structor_creare(cursus->piscina);
            StatuaStructor* n = statua_structor_creare(cursus->piscina);
@@ -566,6 +648,15 @@ _scaenam_struere (
     {
         liberae[saxa[k]] = VERUM;
     }
+    si (o->formarum > ZEPHYRUM)
+    {
+        si (!_formas_onerare(cursus, o))
+        {
+            redde FALSUM;
+        }
+    }
+    alioquin
+    {
     _rupem_struere(s, saxa, herbae);
     _quadrangulum(s, herbae, VECTOR(-24.0f, 0.0f, 20.0f), VECTOR(24.0f,
         0.0f, 20.0f), VECTOR(24.0f, 0.0f, -12.0f), VECTOR(-24.0f, 0.0f,
@@ -581,12 +672,20 @@ _scaenam_struere (
     {
         redde FALSUM;
     }
+    }
     ansae = scansio_ansae(cursus->facies, &numerus);
     aurum = statua_structor_materia(n, 255.0f, 206.0f, 60.0f, FALSUM);
     imprimere("scansor: ansae %u, triangula %u\n", numerus,
         statua_structor_triangula(s));
     per (k = ZEPHYRUM; k < numerus; k++)
     {
+        si (   o->formarum > ZEPHYRUM && stereometria_longitudo(
+                stereometria_subtrahere(ansae[k].locus, VECTOR(
+                o->initium[ZEPHYRUM], o->initium[I], o->initium[II])))
+                > ANSAE_PROPINQUAE)
+        {
+            perge;
+        }
         statua_structor_gleba(n, aurum, ansae[k].locus, VECTOR(0.045f,
             0.045f, 0.045f), 0.0f, I);
     }
@@ -704,6 +803,11 @@ _incipere (
     scansor_ponere(&cursus->scansor, cursus->domus ? VECTOR(
         cursus->cursus ? 7.4f : 2.6f, 1.3f, 0.75f) : VECTOR(-6.6f, 1.3f,
         1.1f), VECTOR(0.0f, 0.0f, 1.0f));
+    si (cursus->alienarum > ZEPHYRUM)
+    {
+        scansor_ponere(&cursus->scansor, cursus->initium,
+            cursus->initii_foras);
+    }
     cursus->oculi_scopus    = cursus->scansor.pectus;
     cursus->fabulae_tempus  = 0.0f;
     cursus->fabulae_versus  = -I;
@@ -723,6 +827,13 @@ _fabulam_agere (
                 f32 t = cursus->fabulae_tempus;
                 i32 k;
 
+    si (cursus->alienarum > ZEPHYRUM)
+    {
+        cursus->iussa.sursum = cursus->scansor.status == SCANSOR_STAT
+            && cursus->scansor.pectus.y > cursus->initium.y + 3.0f
+            ? 0.0f : 1.0f;
+        redde;
+    }
     per (k = ZEPHYRUM; k + I < n && t >= f[k].secundae; k++)
     {
         t -= f[k].secundae;
@@ -1027,7 +1138,8 @@ _scripturam_pingere (
     character textus[C];
 
     tabula_pixelorum_vacare(cursus->scriptura, ZEPHYRUM);
-    sprintf(textus, "%s: %s", cursus->domus ? "House" : "Cliff",
+    sprintf(textus, "%s: %s", cursus->domus ? "House"
+        : cursus->alienarum > ZEPHYRUM ? "Town" : "Cliff",
         scansor_status_titulus(cursus->scansor.status));
     _scribere(cursus, V, textus);
     si (!cursus->fabula)
@@ -1082,6 +1194,7 @@ _pingere (
       StatuaPictrixLux lux     = statua_pictrix_lux_ordinaria();
           StatuaOculus oculus  = _oculus(cursus);
                    i32 latitudo;
+                   i32 k;
                    i32 altitudo;
              character via[CCLVI];
 
@@ -1094,7 +1207,16 @@ _pingere (
     pictrix_magnitudo(cursus->pro.pictrix, &latitudo, &altitudo);
     lux.umbrarum_distantia = 18.0f;
     statua_locatae_vacare(cursus->pro.index);
-    _formam_addere(cursus, &cursus->scaena, stereometria_identitas());
+    si (cursus->alienarum == ZEPHYRUM)
+    {
+        _formam_addere(cursus, &cursus->scaena,
+            stereometria_identitas());
+    }
+    per (k = ZEPHYRUM; k < cursus->alienarum; k++)
+    {
+        _formam_addere(cursus, &cursus->alienae[k],
+            stereometria_identitas());
+    }
     si (cursus->ansae_visae)
     {
         _formam_addere(cursus, &cursus->notae,
@@ -1228,14 +1350,18 @@ _ludere (
     cursus->domus          = o->domus;
     cursus->cursus         = o->cursus;
     cursus->fabula         = o->fabula;
-    cursus->ansae_visae    = o->ansae;
-    cursus->latus_gyrus    = 24.0f;
-    cursus->procul         = 5.0f;
+    cursus->initium        = VECTOR(o->initium[ZEPHYRUM], o->initium[I],
+        o->initium[II]);
+    cursus->initii_foras   = VECTOR(o->initium[III], 0.0f,
+        o->initium[IV]);
+    cursus->ansae_visae  = o->ansae;
+    cursus->latus_gyrus  = 24.0f;
+    cursus->procul       = 5.0f;
     gradus_aequi_initiare(&cursus->gradus, GRADUS_PER_SECUNDAM,
         GRADUS_PER_QUADRUM);
     cursus->scriptura = tabula_pixelorum_creare_nuda(cursus->piscina,
         TABULAE_LATITUDO, TABULAE_ALTITUDO);
-    si (   !cursus->scriptura || !_scaenam_struere(cursus)
+    si (   !cursus->scriptura || !_scaenam_struere(cursus, o)
         || !_partes_struere(cursus)
         || !filum_directorium_creare_cum_parentibus(DIRECTORIUM)
         || !_fenestram_parare(cursus, o))
