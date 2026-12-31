@@ -17,3 +17,10 @@ Kept on purpose, because this was a move and not a change:
   the option `-ficta` is not checked when the walker starts.
 - the analog trigger values stay 0; only the button bits are set.
 - `tempus_ms` and `sedes` of the reading stay 0.
+
+## 2026-12-31 - the walker feeds the reading into the real gamepad's ring
+
+`_fictam_agere` no longer handles the reading itself. It hands it to
+`moderamen_accipere`, and `_moderamina_haurire` does with it what it does
+with a real gamepad. `-ficta @FILE` plays a tour (itinerarium.h) through
+the same entrance.

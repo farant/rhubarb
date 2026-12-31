@@ -441,10 +441,10 @@ _litteram_pingere (
                     f64  x0     = 180.0;
                     f64  y0     = 200.0;
                     f64  latus  = 1000.0;
-                    f64  minx   = 1.0e9;
-                    f64  maxx   = -1.0e9;
-                    f64  miny   = 1.0e9;
-                    f64  maxy   = -1.0e9;
+                    f64  x_min  = 1.0e9;
+                    f64  x_max  = -1.0e9;
+                    f64  y_min  = 1.0e9;
+                    f64  y_max  = -1.0e9;
                     i32  k;
                     s32  n;
 
@@ -469,15 +469,15 @@ _litteram_pingere (
         f64 x = _contorni.puncta[k * II];
         f64 y = _contorni.puncta[k * II + I];
 
-        minx = x < minx ? x : minx;
-        maxx = x > maxx ? x : maxx;
-        miny = y < miny ? y : miny;
-        maxy = y > maxy ? y : maxy;
+        x_min = x < x_min ? x : x_min;
+        x_max = x > x_max ? x : x_max;
+        y_min = y < y_min ? y : y_min;
+        y_max = y > y_max ? y : y_max;
     }
-    scala = latus * 0.74 / (maxy - miny);
+    scala = latus * 0.74 / (y_max - y_min);
     si (!_glypham_frangere(&l, scala,
-        x0 + latus * 0.5 - scala * (minx + maxx) * 0.5,
-        y0 + latus * 0.5 - scala * (miny + maxy) * 0.5))
+        x0 + latus * 0.5 - scala * (x_min + x_max) * 0.5,
+        y0 + latus * 0.5 - scala * (y_min + y_max) * 0.5))
     {
         redde I;
     }
