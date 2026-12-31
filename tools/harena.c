@@ -1164,15 +1164,15 @@ _mores_descensus (
 
     m.vehiculorum = &cursus->vehiculorum;
 
-    m.saltus_per  = cursus->visus.saltus_per;
-    m.carrus_per  = cursus->visus.carrus_per;
-    m.vorago_per  = cursus->visus.vorago_per;
-    m.bellum_per  = cursus->visus.bellum_per;
-    m.circus_per  = cursus->visus.circus_per;
-    m.furtum_per  = cursus->visus.furtum_per;
+    m.saltus_per = cursus->visus.saltus_per;
+    m.carrus_per = cursus->visus.carrus_per;
+    m.vorago_per = cursus->visus.vorago_per;
+    m.bellum_per = cursus->visus.bellum_per;
+    m.circus_per = cursus->visus.circus_per;
+    m.furtum_per = cursus->visus.furtum_per;
     m.asseclae = cursus->descensus.merces.peculium
         .res[PECULIUM_ASSECLA];
-    m.machinae    = cursus->visus.machinae;
+    m.machinae      = cursus->visus.machinae;
     m.turba_per     = cursus->visus.turba_per;
     m.turba_puncta  = cursus->visus.turba_puncta;
     m.puncta        = artes_impensa(&cursus->artes, ZEPHYRUM);
@@ -3124,12 +3124,12 @@ _gradum_agere (
             _incipere(cursus);          /* transitus ipse ducit */
         }
         alioquin si (   !cursus->in_furto && !cursus->acta_dantur
-            && !cursus->automaton
-            && cursus->finis_gradus > FINIS_GRADUS
-            && ((voluntates[ZEPHYRUM].ictus
-            && !cursus->prior.athletae[ZEPHYRUM].prior_ictus)
-            || (voluntates[I].ictus
-            && !cursus->prior.athletae[I].prior_ictus)))
+                     && !cursus->automaton
+                     && cursus->finis_gradus > FINIS_GRADUS
+                     && ((voluntates[ZEPHYRUM].ictus
+                     && !cursus->prior.athletae[ZEPHYRUM].prior_ictus)
+                     || (voluntates[I].ictus
+                     && !cursus->prior.athletae[I].prior_ictus)))
         {
             _incipere(cursus);
             /* idem ictus in pugna nova non ferit */

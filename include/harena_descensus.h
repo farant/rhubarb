@@ -66,10 +66,10 @@ nomen structura {
                            s32  furtum_per;
                            s32  asseclae;     /* quot lusor habeat: sine
                                                * eis furtum abest */
-                           s32  turba_per;
-                           s32  turba_puncta; /* minimum */
-                           s32  puncta;       /* lusoris primi impensa */
-                           s32  machinae;     /* harena.machinae */
+                           s32 turba_per;
+                           s32 turba_puncta; /* minimum */
+                           s32 puncta;       /* lusoris primi impensa */
+                           s32 machinae;     /* harena.machinae */
 } HarenaDescensusMores;
 
 /* qualia sola descensus habeat */

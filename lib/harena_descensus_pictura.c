@@ -258,7 +258,7 @@ _heroes_locare (
         }
         per (persona = ZEPHYRUM; persona < PERSONAE_LUDI; persona++)
         {
-            si (   persona != prima && persona != altera
+            si (   persona    != prima && persona != altera
                 && varietas-- == ZEPHYRUM)
             {
                 harena_picturam_personam_locare(p->pictura, index, k,

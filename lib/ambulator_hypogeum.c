@@ -107,26 +107,26 @@ _mores (
     HarenaDescensusMores m;
 
     memset(&m, ZEPHYRUM, magnitudo(m));
-    m.pugnae       = h->mores.pugna;
-    m.incolarum    = h->mores.incolarum;
-    m.gigantis     = h->mores.gigantis;
-    m.truces       = h->mores.truces;
-    m.mercium      = h->mores.mercium;
-    m.iactus       = h->mores.iactuum;
-    m.elementa     = h->mores.elementorum;
-    m.fauces       = &h->faucium;
-    m.vehiculorum  = &h->vehiculorum;
-    m.saltus_per   = h->mores.visus->saltus_per;
-    m.carrus_per   = h->mores.visus->carrus_per;
-    m.vorago_per   = h->mores.visus->vorago_per;
-    m.bellum_per   = h->mores.visus->bellum_per;
-    m.circus_per   = h->mores.visus->circus_per;
-    m.furtum_per   = h->mores.visus->furtum_per;
-    m.asseclae     = h->descensus.merces.peculium.res[PECULIUM_ASSECLA];
-    m.machinae     = h->mores.visus->machinae;
-    m.turba_per    = h->mores.visus->turba_per;
+    m.pugnae = h->mores.pugna;
+    m.incolarum = h->mores.incolarum;
+    m.gigantis = h->mores.gigantis;
+    m.truces = h->mores.truces;
+    m.mercium = h->mores.mercium;
+    m.iactus = h->mores.iactuum;
+    m.elementa = h->mores.elementorum;
+    m.fauces = &h->faucium;
+    m.vehiculorum = &h->vehiculorum;
+    m.saltus_per = h->mores.visus->saltus_per;
+    m.carrus_per = h->mores.visus->carrus_per;
+    m.vorago_per = h->mores.visus->vorago_per;
+    m.bellum_per = h->mores.visus->bellum_per;
+    m.circus_per = h->mores.visus->circus_per;
+    m.furtum_per = h->mores.visus->furtum_per;
+    m.asseclae = h->descensus.merces.peculium.res[PECULIUM_ASSECLA];
+    m.machinae = h->mores.visus->machinae;
+    m.turba_per = h->mores.visus->turba_per;
     m.turba_puncta = h->mores.visus->turba_puncta;
-    m.puncta       = artes_impensa(&h->possessiones->artes, ZEPHYRUM);
+    m.puncta = artes_impensa(&h->possessiones->artes, ZEPHYRUM);
     redde m;
 }
 
