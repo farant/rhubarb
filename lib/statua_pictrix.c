@@ -53,6 +53,12 @@ nomen structura {
     i32 mensura_b;
 } Clavis;
 
+/* imago immutabilis cuius clavis iam nota est */
+nomen structura {
+    constans vacuum* pixela;
+             Clavis  clavis;
+} ImagoFida;
+
 nomen structura {
           Clavis clavis;
     PictrixCopia vertices;
@@ -126,6 +132,8 @@ StatuaPictrixQualitas  qualitas;
          PictrixCopia  instantiae_umbrarum;
             Geometria  geometriae[STATUA_PICTRIX_STATUAE_MAXIMAE];
         TexturaParata  texturae[STATUA_PICTRIX_TEXTURAE_MAXIMAE];
+            ImagoFida  fidae[STATUA_PICTRIX_FIDAE_MAXIMAE];
+                 i32  fidarum;
            Inscriptio  inscriptiones[STATUA_PICTRIX_STATUAE_MAXIMAE];
                  /* inscriptiones per statuam: caput catenae cuiusque
                   * situlae et proxima in catena (index + I; ZEPHYRUM:
@@ -247,6 +255,47 @@ _clavis_texturae (
     c.mensura_a = imago->latitudo;
     c.mensura_b = imago->altitudo;
     redde c;
+}
+
+interior Clavis
+_clavis_nota (
+    constans StatuaPictrix* sp,
+            constans Imago* imago)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < sp->fidarum; k++)
+    {
+        si (   sp->fidae[k].pixela == (constans vacuum*)imago->pixela
+            && sp->fidae[k].clavis.mensura_a == imago->latitudo
+            && sp->fidae[k].clavis.mensura_b == imago->altitudo)
+        {
+            redde sp->fidae[k].clavis;
+        }
+    }
+    redde _clavis_texturae(imago);
+}
+
+b32
+statua_pictrix_imagini_fidere (
+    StatuaPictrix* sp,
+   constans Imago* imago)
+{
+    Clavis clavis;
+
+    si (!sp || !imago || !imago->pixela)
+    {
+        redde FALSUM;
+    }
+    clavis = _clavis_nota(sp, imago);
+    si (sp->fidarum >= STATUA_PICTRIX_FIDAE_MAXIMAE)
+    {
+        redde FALSUM;
+    }
+    sp->fidae[sp->fidarum].pixela  = (constans vacuum*)imago->pixela;
+    sp->fidae[sp->fidarum].clavis  = clavis;
+    sp->fidarum++;
+    redde VERUM;
 }
 
 
@@ -459,7 +508,7 @@ _texturam_tenere (
     {
         redde SINE_INDICE;
     }
-    clavis = _clavis_texturae(imago);
+    clavis = _clavis_nota(sp, imago);
     per (k = ZEPHYRUM; k < STATUA_PICTRIX_TEXTURAE_MAXIMAE
         && k <= (s32)sp->texturarum_summa; k++)
     {

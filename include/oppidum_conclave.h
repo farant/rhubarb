@@ -49,4 +49,23 @@ oppidum_conclavia_legere (
           OppidumConclave* domus,
                       s32  maximae);
 
+/* an persona ianuam @q intrare velit. @p: limen in mundo; @corpus:
+ * x y z; @i_x, @i_z: intentum in mundo (0 0: baculus solutus).
+ * @tacet: qui modo exiit baculo tento non redit; vocans VERUM scribit
+ * cum foras itur, haec functio solvit cum baculus quiescit aut persona
+ * longe abiit */
+b32
+oppidum_conclave_intratur (
+    constans OppidumConclave* q,
+                constans f32* p,
+                constans f32* corpus,
+                         f32  i_x,
+                         f32  i_z,
+                         b32* tacet);
+
+/* gyrus oculi (gradus) quo "deorsum" a domo ducit, ut in conclavi */
+f32
+oppidum_conclave_gyrus_foris (
+    constans OppidumConclave* q);
+
 #endif /* OPPIDUM_CONCLAVE_H */

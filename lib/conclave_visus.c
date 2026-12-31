@@ -15,9 +15,10 @@
 
 #define LIMEN_ALTUM       0.55f   /* ultra id exitur */
 /* ostium trahit eum qui foras tendit (conclave_ad_ostium) */
-#define OSTII_LONGE       1.6f
-#define OSTII_LATE        0.9f
-#define OSTII_FORAS       0.6f    /* pars intenti foras versa */
+#define PARIETIS_LATE     3.4f
+#define PARIETIS_PROPE    1.8f    /* etiam rebus ad parietem obstantibus */
+#define VERSUS_OSTIUM     0.15f   /* ei qui iam versus ostium it */
+#define OSTII_FORAS       0.5f    /* pars intenti foras versa */
 #define OSTII_MEDIUM      0.2f
 #define OSTII_ANTE        0.65f   /* corpus ante parietem stat */
 #define SOLI_MARGO        I         /* unitas extra parietes */
@@ -335,8 +336,9 @@ conclave_ad_ostium (
     f32 longa;
 
     /* extra latus ostii, longe a pariete, aut non foras: libera est */
-    si (   magna < 0.1f || z < -OSTII_LONGE || *i_z < OSTII_FORAS * magna
-        || (f32)fabs((f64)d_x) > semi + OSTII_LATE)
+    si (   magna < 0.1f || z < -PARIETIS_PROPE || *i_z < magna * (*i_x
+               * d_x > 0.0f ? VERSUS_OSTIUM : OSTII_FORAS)
+        || (f32)fabs((f64)d_x) > semi + PARIETIS_LATE)
     {
         redde FALSUM;
     }

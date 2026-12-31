@@ -1081,6 +1081,7 @@ nomen structura {
                       b32  in_conclavi;
                       b32  conclave_intrandum;
                       b32  conclave_exeundum;
+                      b32  ostium_tacet;        /* modo exitum est */
                       b32  velum_celere;
                       s64  conclavis_initium;   /* verum: ianua tacta */
                       b32  conclavis_mensurandum;
@@ -8280,6 +8281,7 @@ _conclave_pingere (
     si (cursus->conclavis_mensurandum)
     {
         cursus->conclavis_mensurandum = FALSUM;
+        imprimere("ambulator: conclave: intus\n");
         imprimere("ambulator: conclave: ab ianua tacta ad quadrum primum"
             " intus %ld ms (velum %.0f ms)\n",
             (longus)(fenestra_tempus_ms() - cursus->conclavis_initium),
@@ -8355,7 +8357,8 @@ _per_machinam_praesentare (
     ms = pictrix_horologium_ms(cursus->pro.pictrix, HOROLOGIUM_TABULAE);
     si (ms >= 0.0)
     {
-        cursus->ms_tabulae += ms;
+        /* in conclavi tabula non pingitur: horologium vetus manet */
+        cursus->ms_tabulae += cursus->in_conclavi ? 0.0 : ms;
         si (cursus->pictor == PICTOR_LUCIS)
         {
             PictrixOrdo* ordo = statua_pictrix_ordo(cursus->pro.sp);
@@ -8836,7 +8839,6 @@ _hypogeum_agere (
  * ================================================== */
 
 #define OSTII_PARANDI        8.0f    /* ab hac distantia conclave fit */
-#define OSTII_TACTUS         0.85f   /* corpus ad limen */
 #define OSTII_FORAS          1.5f
 
 /* persona ante ianuam, tergo ad eam */
@@ -8886,6 +8888,29 @@ _ostium_tangere (
 
 /* foris, quoque quadro: conclave propinquum paratur; persona in ianuam
  * iens intrat */
+/* texturae oppidi non mutantur: semel leguntur, cum ludus incipit, ne
+ * ambulans ad ianuam haereat */
+interior vacuum
+_texturis_conclavium_fidere (
+    Cursus* cursus)
+{
+    constans TexturaGenita* t[III];
+                       s32  k;
+
+    t[ZEPHYRUM]  = cursus->conclavis_texturae.lapis;
+    t[I]         = cursus->conclavis_texturae.lignum;
+    t[II]        = cursus->conclavis_texturae.tectorium;
+    per (k = ZEPHYRUM; k < III; k++)
+    {
+        (vacuum)statua_pictrix_imagini_fidere(cursus->pro.sp,
+            &t[k]->color);
+        (vacuum)statua_pictrix_imagini_fidere(cursus->pro.sp,
+            &t[k]->normales);
+        (vacuum)statua_pictrix_imagini_fidere(cursus->pro.sp,
+            &t[k]->physica);
+    }
+}
+
 interior b32
 _ostium_curare (
     Cursus* cursus)
@@ -8928,10 +8953,6 @@ _ostium_curare (
     {
         proximum = (s32)cursus->conclavis_introitus;
     }
-    si (proximum < ZEPHYRUM)
-    {
-        redde FALSUM;
-    }
     si (!cursus->conclave)
     {
         cursus->conclave = ambulator_conclave_creare(cursus->piscina,
@@ -8941,6 +8962,11 @@ _ostium_curare (
             cursus->conclaviorum = ZEPHYRUM;
             redde FALSUM;
         }
+        _texturis_conclavium_fidere(cursus);
+    }
+    si (proximum < ZEPHYRUM)
+    {
+        redde FALSUM;
     }
     si (ambulator_conclave_paratum(cursus->conclave) != proximum)
     {
@@ -8974,26 +9000,17 @@ _ostium_curare (
     }
     {
         constans OppidumConclave* q = &cursus->conclavia[proximum];
-                             f32  d_x = (f32)q->d_x
-                                 / (f32)OPPIDUM_RETIS_DIRECTIO;
-                             f32  d_z = (f32)q->d_z
-                                 / (f32)OPPIDUM_RETIS_DIRECTIO;
-                             f32  x;
-                             f32  z;
-                             f32  foras;
-                             f32  latus;
-                             f32  semi;
+                             f32  corpus[III];
+                             f32  x = 0.0f;
+                             f32  z = 0.0f;
 
         oppidum_retis_locus(&cursus->oppidum, q->x, q->y, q->z, p);
-        x      = c->x - p[ZEPHYRUM];
-        z      = c->z - p[II];
-        foras  = x * d_x + z * d_z;
-        latus  = x * d_z - z * d_x;
-        semi   = (f32)q->petitio.ianua.semi / (f32)CONCLAVE_UNITAS;
-        si (   foras > OSTII_TACTUS || foras < -0.5f || latus > semi
-            || latus < -semi || c->y - p[I] > 1.0f || c->y - p[I] < -1.0f
-            || !mundus_lusor_intentum(&m->lusor, &x, &z)
-            || x * d_x + z * d_z > -0.35f)
+        corpus[ZEPHYRUM]  = c->x;
+        corpus[I]         = c->y;
+        corpus[II]        = c->z;
+        (vacuum)mundus_lusor_intentum(&m->lusor, &x, &z);
+        si (!oppidum_conclave_intratur(q, p, corpus, x, z,
+            &cursus->ostium_tacet))
         {
             redde FALSUM;
         }
@@ -9011,7 +9028,13 @@ _ostium_transire (
         cursus->conclave_exeundum  = FALSUM;
         cursus->in_conclavi        = FALSUM;
         _ante_ianuam_ponere(cursus, cursus->conclavis_index);
+        /* baculus adhuc tentus a domo ducit, nec statim redit */
+        cursus->ambulator.latus.lusor.oculi_gyrus =
+            oppidum_conclave_gyrus_foris(
+            &cursus->conclavia[cursus->conclavis_index]);
+        cursus->ostium_tacet = VERUM;
         ambulator_pingendum_ponere(&cursus->ambulator);
+        imprimere("ambulator: conclave: foras\n");
         _notare(cursus, "conclave: foras");
         redde;
     }
