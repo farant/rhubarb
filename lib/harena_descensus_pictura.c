@@ -1,6 +1,7 @@
 /* harena_descensus_pictura.c - vide harena_descensus_pictura.h */
 
 #include "harena_descensus_pictura.h"
+#include "harena_ludicrum.h"
 #include "harena_musica.h"
 #include "partes_forma.h"
 #include <math.h>
@@ -35,10 +36,12 @@ harena_descensus_picturam_creare (
     p->vorago       = harena_vorago_pictura_creare(piscina);
     p->circus       = harena_circus_pictura_creare(piscina);
     p->bellum       = harena_bellum_pictura_creare(piscina);
+    p->turba        = harena_turba_pictura_creare(piscina);
+    p->furtum       = harena_furti_pictura_creare(piscina, NIHIL);
     redde pictura && gigantis && p->hypogei && p->mercium && p->saltus
         && p->carrus && p->vorago && p->bellum && p->iactuum
         && p->elementorum && p->ictuum && p->faucium && p->circus
-        && p->machinarum;
+        && p->machinarum && p->furtum && p->turba;
 }
 
 /* quota pars gradus proximi tempore @mundi transierit */
@@ -169,6 +172,32 @@ _bellum_locare (
     _ictus_locare(p, index, mundi);
 }
 
+/* campus turbae cum potentiis lusoris et gigante */
+interior vacuum
+_turbam_locare (
+           vacuum* datum,
+    StatuaLocatae* index,
+              f32  mundi)
+{
+    HarenaDescensusPictura* p = (HarenaDescensusPictura*)datum;
+  constans HarenaDescensus* d = p->descensus;
+   constans HarenaHypogeum* h = &d->turba->facies;
+                       f32  pars = p->pugna
+                           ? _pars_gradus(p->pugna, mundi) : 1.0f;
+
+    harena_turba_locare(p->turba, index, p->pugna, mundi, pars);
+    harena_merces_locare(p->mercium, &d->merces, h, index, mundi);
+    _iactus_locare(p, index, mundi);
+    harena_elementa_locare(p->elementorum, &d->elementa, h,
+        d->iactus.agitur ? &d->iactus.missilia : NIHIL, p->pugna, index,
+        mundi, harena_iactus_pars(&d->iactus, mundi));
+    _ictus_locare(p, index, mundi);
+    si (p->gigas_pingitur)
+    {
+        harena_gigas_locare(p->gigantis, index, mundi);
+    }
+}
+
 /* gigantes soli praesentis, @numerus; NIHIL: nullus pingendus */
 interior constans Gigas*
 _gigas_praesens (
@@ -179,6 +208,11 @@ _gigas_praesens (
     constans HarenaHypogeum* h = &d->hypogeum;
 
     *numerus = I;
+    si (d->in_turba)
+    {
+        *mores = &d->turba->gigantis;
+        redde d->turba->gigas.adest ? &d->turba->gigas : NIHIL;
+    }
     si (d->in_voragine)
     {
         constans HarenaVorago* v = d->vorago;
@@ -200,6 +234,41 @@ _gigas_praesens (
     redde h->gigantes.singuli;
 }
 
+/* in castello ligneo heroes sunt personae quas nemo elegit; stant ut
+ * pictae, tempus nullum */
+interior vacuum
+_heroes_locare (
+    HarenaDescensusPictura* p,
+             StatuaLocatae* index)
+{
+    i32 prima   = harena_picturae_persona(p->pictura, ZEPHYRUM);
+    i32 altera  = p->pugna && p->pugna->athletarum > I
+        ? harena_picturae_persona(p->pictura, I) : prima;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < HARENA_HEROES; k++)
+    {
+        StereometriaMatrix locus;
+                       i32 varietas;
+                       i32 persona;
+
+        si (!harena_vorago_heros_visus(p->vorago, k, &locus, &varietas))
+        {
+            perge;
+        }
+        per (persona = ZEPHYRUM; persona < PERSONAE_LUDI; persona++)
+        {
+            si (   persona    != prima && persona != altera
+                && varietas-- == ZEPHYRUM)
+            {
+                harena_picturam_personam_locare(p->pictura, index, k,
+                    persona, &locus, 0.0f);
+                frange;
+            }
+        }
+    }
+}
+
 /* solum voraginis et gigas qui in id cadit */
 interior vacuum
 _voraginem_locare (
@@ -210,6 +279,7 @@ _voraginem_locare (
     HarenaDescensusPictura* p = (HarenaDescensusPictura*)datum;
 
     harena_vorago_locare(p->vorago, index, mundi);
+    _heroes_locare(p, index);
     si (p->gigas_pingitur)
     {
         harena_gigas_locare(p->gigantis, index, mundi);
@@ -219,7 +289,8 @@ _voraginem_locare (
 b32
 harena_descensus_picturam_locare (
       HarenaDescensusPictura* p,
-    constans HarenaDescensus* d)
+    constans HarenaDescensus* d,
+              constans Pugna* pugna)
 {
     i32 k;
 
@@ -237,9 +308,29 @@ harena_descensus_picturam_locare (
     harena_fauces_picturam_vacare(p->faucium, p->pictura);
     harena_picturam_lucem_ponere(p->pictura, NIHIL, NIHIL);
     p->pugna = NIHIL;             /* loci prioris */
+    harena_furti_picturam_dimittere(p->furtum, p->pictura);
     si (!d->in_circo)
     {
         harena_circus_picturam_dimittere(p->circus, p->pictrix);
+    }
+    si (!d->in_turba)
+    {
+        harena_turba_picturam_dimittere(p->turba, p->pictrix);
+    }
+    alioquin
+    {
+        harena_saltus_picturam_dimittere(p->saltus, p->pictrix);
+        harena_carrus_picturam_dimittere(p->carrus, p->pictrix);
+        harena_vorago_picturam_dimittere(p->vorago, p->pictrix);
+        harena_bellum_picturam_dimittere(p->bellum, p->pictrix);
+        si (!harena_turba_picturam_incipere(p->turba, p->pictrix,
+            d->turba))
+        {
+            redde FALSUM;
+        }
+        harena_picturam_locum_ponere(p->pictura, _turbam_locare, p);
+        harena_picturam_a_latere(p->pictura, NIHIL);
+        redde VERUM;
     }
     si (d->in_bello)
     {
@@ -269,6 +360,15 @@ harena_descensus_picturam_locare (
         redde VERUM;
     }
     harena_vorago_picturam_dimittere(p->vorago, p->pictrix);
+    si (d->in_furto)
+    {
+        harena_saltus_picturam_dimittere(p->saltus, p->pictrix);
+        harena_carrus_picturam_dimittere(p->carrus, p->pictrix);
+        harena_picturam_a_latere(p->pictura, NIHIL);
+        harena_furti_picturam_incipere(p->furtum, p->pictura, d->furtum,
+            pugna, (i32)(d->semen % (i64)M));
+        redde VERUM;
+    }
     si (d->in_circo)
     {
         harena_saltus_picturam_dimittere(p->saltus, p->pictrix);
@@ -349,6 +449,11 @@ harena_descensus_picturam_gradui (
     i32 k;
 
     p->pugna = pugna;
+    si (p->descensus->in_furto)
+    {
+        harena_furti_picturam_gradui(p->furtum, p->pictura, pugna);
+        redde;
+    }
     si (p->descensus->in_saltu)
     {
         harena_saltus_picturam_gradui(p->saltus);
@@ -382,6 +487,10 @@ harena_descensus_picturam_gradui (
     {
         harena_bellum_picturam_gradui(p->bellum, p->pictura);
     }
+    alioquin si (p->descensus->in_turba)
+    {
+        harena_turba_picturam_gradui(p->turba, p->pictura, pugna);
+    }
     alioquin
     {
         harena_hypogeum_picturam_gradui(p->hypogei,
@@ -412,7 +521,8 @@ harena_descensus_gigantem_gradui (
 
     si (!g)
     {
-        si (p->gigas_pingitur && p->descensus->in_voragine)
+        si (   p->gigas_pingitur && (p->descensus->in_voragine
+            || p->descensus->in_turba))
         {
             harena_gigas_picturam_dimittere(p->gigantis, p->pictura);
             p->gigas_pingitur = FALSUM;
@@ -427,7 +537,7 @@ harena_descensus_gigantem_gradui (
     }
     harena_gigas_picturam_gradui(p->gigantis, p->pictura, g, numerus,
         pugna, mores, visus);
-    si (   p->descensus->in_voragine
+    si (   p->descensus->in_voragine || p->descensus->in_turba
         || gigantes_dormiunt(&p->descensus->hypogeum.gigantes)
         || p->descensus->hypogeum.gigas_victus)
     {
@@ -449,6 +559,15 @@ harena_descensus_sonare (
         harena_musica_transitus(d));
     si (d->in_saltu)
     {
+        redde;
+    }
+    si (d->in_furto)
+    {
+        harena_furtum_sonare(d->furtum, sonus);
+        si (d->merces.capti > ZEPHYRUM)
+        {
+            harena_sonum_rei(sonus, HARENA_SONUS_NUMMUS);
+        }
         redde;
     }
     si (d->in_carro || d->in_circo)
@@ -485,7 +604,7 @@ harena_descensus_sonare (
         }
         redde;
     }
-    per (k = ZEPHYRUM; !d->in_bello
+    per (k = ZEPHYRUM; !d->in_bello && !d->in_turba
         && k < d->hypogeum.gigantes.numerus; k++)
     {
         harena_sonum_gigantis(sonus, &d->hypogeum.gigantes.singuli[k]);
@@ -517,6 +636,10 @@ harena_descensus_sonare (
     si (d->in_bello)
     {
         harena_bellum_sonare(d->bellum, sonus);
+    }
+    alioquin si (d->in_turba)
+    {
+        harena_turba_sonare(d->turba, sonus);
     }
     alioquin
     {

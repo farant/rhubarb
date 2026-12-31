@@ -139,6 +139,13 @@ s32
 artes_sumptus (
     i32 nodi);
 
+/* puncta in arbores omnes @lusoris (ZEPHYRUM aut I) impensa: quam
+ * validus sit */
+s32
+artes_impensa (
+    constans Artes* a,
+               i32  lusor);
+
 /* puncta nondum impensa: eadem in arboribus omnibus lusoris eiusdem.
  * @lusor: numerus arboris quilibet */
 s32

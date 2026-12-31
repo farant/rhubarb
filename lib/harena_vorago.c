@@ -1,6 +1,7 @@
 /* harena_vorago.c - vide harena_vorago.h */
 
 #include "harena_vorago.h"
+#include "harena_ludicrum.h"
 #include "harena_vorago_sermones.h"
 #include <math.h>
 #include <string.h>
@@ -17,10 +18,14 @@
 #define INCREMENTUM_CAMERAE  2.0f
 #define RADIUS_MENSAE        0.52f
 #define RADIUS_CAMERAE       0.6f
+#define INCREMENTUM_LUDI     1.6f
+#define VOLUMEN_LUDI         14.3f  /* summum: radius 2.75, ne
+                                     * foramen mensam superet */
 #define RADIUS_CELER         9.0f   /* clausura */
 
 #define CAPSAE_MUROS      V         /* primae pugnae: solum et muri */
 #define MORAE_MAXIMAE     CDXX
+#define MORAE_ATRII       MCC       /* sine cibo: tamen patet */
 #define SIGILLUM_PRIMUM   2166136261u
 
 /* conclave ultimum, sine portis */
@@ -53,8 +58,17 @@ harena_vorago_solum_est (
 
 HarenaCameraGenus
 harena_vorago_camerae_genus (
-    s32 profunditas)
+    s32 profunditas,
+    b32 ludicra)
 {
+    si (ludicra)
+    {
+        s32 vices = profunditas / ALTERNATIO % III;
+
+        redde vices == ZEPHYRUM ? HARENA_CAMERA_LUDI
+            : vices == (s32)I ? HARENA_CAMERA_OFFICINAE
+            : HARENA_CAMERA_CONVIVII;
+    }
     redde profunditas > ZEPHYRUM && profunditas / ALTERNATIO % II
         ? HARENA_CAMERA_OFFICINAE : HARENA_CAMERA_CONVIVII;
 }
@@ -117,6 +131,19 @@ _retinere (
     }
 }
 
+/* foramen intra muros atrii */
+interior vacuum
+_in_atrio_retinere (
+    Fauces* f)
+{
+    f32 a = HARENA_ATRII_LONGA - f->radius;
+    f32 p = HARENA_ATRII_POSTICUM + f->radius;
+    f32 q = HARENA_ATRII_ANTICUM - f->radius;
+
+    f->x = f->x > a ? a : f->x < -a ? -a : f->x;
+    f->z = f->z > q ? q : f->z < p ? p : f->z;
+}
+
 
 /* ==================================================
  * Initium
@@ -176,7 +203,8 @@ harena_vorago_incipere (
     }
     v->profunditas  = profunditas;
     v->semen        = proprium;
-    v->genus        = harena_vorago_camerae_genus(profunditas);
+    v->genus        = harena_vorago_camerae_genus(profunditas,
+        v->ludicra);
     v->mensa.numerus   = harena_vorago_mensam_instruere(v->mensa.res,
         v->genus, proprium);
     v->camera.numerus  = harena_vorago_cameram_instruere(v->camera.res,
@@ -188,6 +216,12 @@ harena_vorago_incipere (
     {
         harena_vorago_dimittere(v);
         redde FALSUM;
+    }
+    si (v->genus == HARENA_CAMERA_LUDI)
+    {
+        v->in_atrio                        = VERUM;
+        v->mensa.fauces.z                  = HARENA_ATRII_FORAMEN_Z;
+        v->mensa.fauces.mores.incrementum  = INCREMENTUM_LUDI;
     }
     harena_scaena_pugnam_parare(p, mores, HARENA_CAMERAE_LONGA * 2.0f,
         HARENA_CAMERAE_LATA * 2.0f, proprium);
@@ -203,6 +237,7 @@ harena_vorago_dimittere (
     HarenaVorago* v)
 {
     SermonesMemoria memoria = v->memoria;
+                b32 ludicra = v->ludicra;
 
     si (v->piscina)
     {
@@ -210,6 +245,7 @@ harena_vorago_dimittere (
     }
     memset(v, ZEPHYRUM, magnitudo(*v));
     v->memoria = memoria;
+    v->ludicra = ludicra;
 }
 
 
@@ -262,6 +298,66 @@ _athletas_reddere (
     }
 }
 
+/* restantne plures quam una in atrio? Una saepe orae innixa haeret:
+ * postea devorabitur */
+interior b32
+_atrium_plenum (
+    constans HarenaVorago* v,
+           constans Pugna* p)
+{
+    StereometriaVector locus;
+                   i32 restant = ZEPHYRUM;
+                   i32 k;
+
+    per (k = ZEPHYRUM; k < v->mensa.numerus; k++)
+    {
+        si (   !harena_ludicri_tignum(v->mensa.res[k].genus)
+            && harena_scaena_petenda(&v->mensa, p, k, &locus)
+            && harena_ludicri_in_atrio(locus.x, locus.z))
+        {
+            restant++;
+        }
+    }
+    redde restant > I;
+}
+
+/* qui ludunt ad mensam sedent dum foramen in ea est */
+interior vacuum
+_sedentes_curare (
+    constans HarenaVorago* v,
+                    Pugna* p)
+{
+    i32 k;
+
+    si (   v->genus != HARENA_CAMERA_LUDI
+        || v->phasis > HARENA_VORAGO_TRANSITUS)
+    {
+        redde;
+    }
+    per (k = ZEPHYRUM; k < v->camera.numerus; k++)
+    {
+        constans HarenaRes* r = &v->camera.res[k];
+             PugnaCreatura* c;
+
+        si (   v->camera.creaturae[k] == PUGNA_NEMO
+            || r->z                   != HARENA_MENSAE_Z
+            || (r->x != HARENA_SEDIS_X && r->x != -HARENA_SEDIS_X))
+        {
+            perge;
+        }
+        c           = &p->creaturae[v->camera.creaturae[k]];
+        c->x        = r->x;
+        c->y        = HARENA_SEDIS_ALTA;
+        c->z        = r->z;
+        c->vx       = 0.0f;
+        c->vy       = 0.0f;
+        c->vz       = 0.0f;
+        c->ante_x   = r->x > 0.0f ? -1.0f : 1.0f;
+        c->ante_z   = 0.0f;
+        c->ducitur  = FALSUM;
+    }
+}
+
 /* foramen ducitur: voluntatum summa, extra ludum nihil */
 interior vacuum
 _voces_curare (
@@ -285,7 +381,8 @@ _voces_curare (
     visa.gigas_altus  = v->aula.mores.altitudo;
     visa.in_solo      = !in_mensa;
     visa.adsunt       = (v->genus == HARENA_CAMERA_OFFICINAE
-        ? HARENA_QUANDO_OFFICINA : HARENA_QUANDO_CONVIVIUM)
+        ? HARENA_QUANDO_OFFICINA : v->genus == HARENA_CAMERA_LUDI
+        ? HARENA_QUANDO_LUDUS : HARENA_QUANDO_CONVIVIUM)
         | (in_aula ? HARENA_QUANDO_AULA : HARENA_QUANDO_CAMERA)
         | (in_mensa ? HARENA_QUANDO_MENSA : ZEPHYRUM);
     si (!harena_vorago_foramen(v, &locus, &visa.radius))
@@ -325,8 +422,17 @@ _foramen_agere (
         && !fauces_clausae(&v->mensa.fauces)))
     {
         fauces_ducere(&v->mensa.fauces, x, z, PUGNA_DT);
+        si (v->in_atrio)
+        {
+            _in_atrio_retinere(&v->mensa.fauces);
+        }
         _retinere(&v->mensa.fauces, VERUM);
         harena_scaena_agere(&v->mensa, &d);
+        si (   v->genus == HARENA_CAMERA_LUDI
+            && v->mensa.fauces.volumen > VOLUMEN_LUDI)
+        {
+            v->mensa.fauces.volumen = VOLUMEN_LUDI;
+        }
         scala     = HARENA_VORAGO_SCALA;
         in_mensa  = VERUM;
     }
@@ -350,6 +456,12 @@ _foramen_agere (
     v->nummi     = d.nummi;
     v->maxima    = d.maxima * scala;
     v->ieiunium  = d.numerus > ZEPHYRUM ? ZEPHYRUM : v->ieiunium;
+    si (v->in_atrio)
+    {
+        v->in_atrio = v->ieiunium < MORAE_ATRII && _atrium_plenum(v, p);
+        redde;                          /* secretum servatur */
+    }
+    v->apertio += v->genus == HARENA_CAMERA_LUDI ? I : ZEPHYRUM;
     _voces_curare(v, p, &d, in_mensa);
 }
 
@@ -500,6 +612,7 @@ harena_vorago_gradi (
         harena_aula_ante(&v->aula, p);
     }
     pugna_gradi(p, mores, nullae, PUGNA_DT);
+    _sedentes_curare(v, p);
     per (k = ZEPHYRUM; k < p->athletarum; k++)
     {
         p->athletae[k].prior_ictus   = voluntates[k].ictus;
@@ -630,7 +743,7 @@ harena_vorago_automaton (
     si (   (v->phasis != HARENA_VORAGO_MENSA
         && v->phasis != HARENA_VORAGO_CAMERA)
         || !harena_scaena_proximam_quaerere(s, p, v->ieiunium
-        / MORAE_MAXIMAE % IV, &meta))
+        / MORAE_MAXIMAE % IV, v->in_atrio, &meta))
     {
         redde voluntas;
     }
@@ -646,5 +759,6 @@ harena_vorago_signatura (
     summa = harena_scaena_miscere(summa, &v->mensa);
     summa = harena_scaena_miscere(summa, &v->camera);
     summa = harena_scaena_miscere(summa, &v->aula.scaena);
-    redde (summa ^ v->gradus ^ ((i32)v->phasis << XVI)) * 16777619u;
+    redde (summa ^ v->gradus ^ (v->apertio << XX) ^ ((i32)v->phasis
+        << XVI)) * 16777619u;
 }

@@ -7,6 +7,7 @@
  *   t  mensa: rapulum subit, custos non     v  hortus raporum
  *   S  armarium ante transitum              c  corvus
  *   k  loci tapeti    @  initium            1 2 3  res et custodes
+ *   m  machina (furti_machinam_ponere): obstat, visum non tegit
  *
  * ANGULUS CORVI custodibus clausus est.
  */
@@ -23,6 +24,7 @@
 #define FURTI_RES        III
 #define FURTI_LOCI       IV      /* itineris custodis; primus domus */
 #define FURTI_MAPPAE     II
+#define FURTI_SEDES      V       /* ubi machinae stare possint */
 #define FURTI_INVIA      0xFFFFu
 
 nomen structura {
@@ -41,6 +43,7 @@ nomen structura {
              f32 armarii_iter;             /* x: quo pellitur */
     /* III custodes rerum, deinde circumitor */
     FurtiPunctum itinera[FURTI_RES + I][FURTI_LOCI];
+    FurtiPunctum sedes[FURTI_SEDES];
 } FurtiCampus;
 
 /* distantiae omnium cellarum a meta una */
@@ -55,6 +58,12 @@ furti_campum_facere (
     FurtiCampus* c,
             i32  mappa,
             b32  inversus);
+
+/* cella sedis machina clauditur. Redde: medium eius */
+FurtiPunctum
+furti_machinam_ponere (
+    FurtiCampus* c,
+            i32  sedes);
 
 /* extra aulam: '#' */
 character
