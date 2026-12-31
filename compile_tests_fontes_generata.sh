@@ -140,6 +140,10 @@ declare -a SOURCE_FILES=(
     "lib/caterva.c"
     "lib/cellae.c"
     "lib/censura.c"
+    "lib/charta_insulae.c"
+    "lib/charta_signa.c"
+    "lib/charta_stilus.c"
+    "lib/charta_viva.c"
     "lib/chorda.c"
     "lib/chorda_aedificator.c"
     "lib/chronica.c"
@@ -931,10 +935,6 @@ case "${FONTES_HOSPES:-$(uname -s)}" in
     linux|Linux)
         SOURCE_FILES+=(
             "lib/auditus_posix.c"
-            "lib/charta_insulae.c"
-            "lib/charta_signa.c"
-            "lib/charta_stilus.c"
-            "lib/charta_viva.c"
             "lib/clonatio_posix.c"
             "lib/energia_posix.c"
             "lib/fenestra_tempus_posix.c"
@@ -960,10 +960,6 @@ case "${FONTES_HOSPES:-$(uname -s)}" in
     windows|MINGW*|MSYS*|CYGWIN*)
         SOURCE_FILES+=(
             "lib/auditus_windows.c"
-            "lib/charta_insulae.c"
-            "lib/charta_signa.c"
-            "lib/charta_stilus.c"
-            "lib/charta_viva.c"
             "lib/clipboard_platform_windows.c"
             "lib/fenestra_tempus_windows.c"
             "lib/fenestra_windows.c"
