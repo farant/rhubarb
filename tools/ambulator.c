@@ -110,10 +110,10 @@
  *                (gradus claritatis), "pictura.lumen" et
  *                "pictura.claritas" tabulae communis; ordinarie nova,
  *                gradus II
- * -lumina-foris N LUCERNAE VICI ET FOCULUS (ambulator_lumina.h),
- *                experimentum: 0 nihil (ordinarie), 1 res fulgent, 2
- *                lucem dant et umbras iaciunt, 3 lux a rebus redit.
- *                Lucernae in vico oppidi ubi ianuae plurimae sunt
+ * -lumina-foris N OPPIDUM NOCTU ET FOCULUS (ambulator_lumina.h):
+ *                0 nihil, 1 res fulgent, 2 lucem dant et umbras
+ *                iaciunt, 3 lux a rebus redit. Sine optione
+ *                "pictura.nox" tabulae communis valet (ordinarie 0)
  * -quadri-tempus 1 machina graphica quadrum TOTUM metitur, ab initio
  *                ad finem (tempora partium tum tacent; in Mac partes
  *                simul currunt, ergo summa earum falsa est)
@@ -906,6 +906,8 @@ nomen structura {
           StatuaScintilla  lumina_scintillae[AMBULATOR_LUCERNAE_MAXIMAE];
                       i32  lumina_scintillarum;
                       b32  foculus_ponendus;
+                      s32  luminum_datum;   /* -lumina-foris; -I: tabula */
+                      b32  luminum_tentatum;
                       b32  quadri_tempus;
                       f32* quadri_ms;      /* QUADRI_TEMPORA */
                       i32  quadri_numerus;
@@ -7794,10 +7796,62 @@ _secundae_ludi (
     redde (f64)(_nunc(cursus) - cursus->tempus.ludi_initium) / 1000.0;
 }
 
+/* OPPIDUM NOCTU ET FOCULUS (-lumina-foris) */
+interior vacuum
+_lumina_parare (
+    Cursus* cursus,
+       i32  gradus)
+{
+    i32 k;
+
+    si (!ambulator_lumina_parare(&cursus->lumina, cursus->piscina,
+        cursus->pro.pictrix, cursus->terra.opifices,
+        gradus))
+    {
+        fprintf(stderr, "ambulator: lumina foris parari non possunt\n");
+        redde;
+    }
+    si (cursus->oppidum_valet)
+    {
+        (vacuum)ambulator_lumina_oppidum_ponere(&cursus->lumina,
+            cursus->piscina, &cursus->oppidum, cursus->oppidi_munia);
+    }
+    per (k = ZEPHYRUM; k < cursus->lumina.lucernarum; k++)
+    {
+        constans AmbulatorLucerna* l = &cursus->lumina.lucernae[k];
+
+        imprimere("ambulator: lucerna %u: genus %d, %.2f %.2f %.2f\n",
+            (insignatus integer)k, (integer)l->genus,
+            (duplex)l->locus[ZEPHYRUM], (duplex)l->locus[I], (duplex)l->locus[II]);
+    }
+}
+
+/* quod homo aut optio nunc vult; res parantur cum primum poscuntur */
+interior vacuum
+_lumina_eligere (
+    Cursus* cursus)
+{
+    s32 gradus = cursus->luminum_datum >= ZEPHYRUM
+        ? cursus->luminum_datum : pictura_noctis_gradus(
+            &cursus->constitutio.pictura, cursus->tuber);
+
+    si (   gradus > ZEPHYRUM && !cursus->luminum_tentatum
+        && cursus->terra.tesserae && cursus->pro.sp)
+    {
+        cursus->luminum_tentatum = VERUM;
+        _lumina_parare(cursus, (i32)gradus);
+    }
+    si (cursus->lumina.gradus != (i32)gradus)
+    {
+        ambulator_lumina_gradum_ponere(&cursus->lumina, (i32)gradus);
+    }
+}
+
 interior vacuum
 _lumina_locare (
     Cursus* cursus)
 {
+    _lumina_eligere(cursus);
     si (cursus->lumina.gradus == AMBULATOR_LUMINA_NULLA)
     {
         redde;
@@ -7808,7 +7862,8 @@ _lumina_locare (
     }
     ambulator_lumina_locare(&cursus->lumina, cursus->horologium
         ? diurnum_status(cursus->hora).elevatio : 1.0f,
-        (s32)(cursus->hora * 60.0f), _secundae_ludi(cursus), cursus->pro.index);
+        (s32)(cursus->hora * 60.0f), _secundae_ludi(cursus),
+        cursus->pro.index);
 }
 
 /* quod stat in cellas venit: solum, rupes, saxa, arbores, opera quae
@@ -9935,37 +9990,6 @@ _mundum_parare (
     redde VERUM;
 }
 
-/* LUCERNAE VICI ET FOCULUS (-lumina-foris) */
-interior vacuum
-_lumina_parare (
-               Cursus* cursus,
-    constans Optiones* optiones)
-{
-    i32 k;
-
-    si (!ambulator_lumina_parare(&cursus->lumina, cursus->piscina,
-        cursus->pro.pictrix, cursus->terra.opifices,
-        (i32)optiones->lumina_foris))
-    {
-        fprintf(stderr, "ambulator: lumina foris parari non possunt\n");
-        redde;
-    }
-    cursus->foculus_ponendus = optiones->foculus > ZEPHYRUM;
-    si (cursus->oppidum_valet)
-    {
-        (vacuum)ambulator_lumina_oppidum_ponere(&cursus->lumina,
-            cursus->piscina, &cursus->oppidum, cursus->oppidi_munia);
-    }
-    per (k = ZEPHYRUM; k < cursus->lumina.lucernarum; k++)
-    {
-        constans AmbulatorLucerna* l = &cursus->lumina.lucernae[k];
-
-        imprimere("ambulator: lucerna %u: genus %d, %.2f %.2f %.2f\n",
-            (insignatus integer)k, (integer)l->genus, (duplex)l->locus[ZEPHYRUM],
-            (duplex)l->locus[I], (duplex)l->locus[II]);
-    }
-}
-
 /* pictrix et quae per eam pinguntur. Pictrix NIHIL: platforma sine
  * ea; via vetus manet. FALSUM si -occulta eam poscit */
 interior b32
@@ -10053,11 +10077,8 @@ _pictricem_parare (
     cursus->quadri_ms      = cursus->quadri_tempus
         ? (f32*)piscina_allocare_ordinatum(cursus->piscina,
               QUADRI_TEMPORA * magnitudo(f32), IV) : NIHIL;
-    si (   optiones->lumina_foris > ZEPHYRUM && cursus->terra.tesserae
-        && cursus->pro.sp)
-    {
-        _lumina_parare(cursus, optiones);
-    }
+    cursus->luminum_datum     = (s32)optiones->lumina_foris;
+    cursus->foculus_ponendus  = optiones->foculus > ZEPHYRUM;
     _notare(cursus, !cursus->pro.pictrix ? "pictrix: deest"
         : cursus->pro.sp ? "pictrix: parata"
         : "pictrix: sine statuis");
@@ -11380,7 +11401,7 @@ _optiones_legere (
     optiones->conclavia           = I;
     optiones->vicani              = XX;
     optiones->fumaria             = I;
-    optiones->lumina_foris        = ZEPHYRUM;
+    optiones->lumina_foris        = -1;
     optiones->foculus             = ZEPHYRUM;
     optiones->quadri_tempus       = ZEPHYRUM;
     optiones->tempus              = I;

@@ -273,10 +273,22 @@ ambulator_lumina_parare (
         ambulator_lumina_claudere(a);
         redde FALSUM;
     }
+    ambulator_lumina_gradum_ponere(a, gradus);
+    redde VERUM;
+}
+
+vacuum
+ambulator_lumina_gradum_ponere (
+    AmbulatorLumina* a,
+                i32  gradus)
+{
+    si (!a || !a->campi)
+    {
+        redde;
+    }
     a->gradus = gradus;
     lumen_campi_gradum_ponere(a->campi, gradus > AMBULATOR_LUMINA_RES
         ? gradus - AMBULATOR_LUMINA_RES : LUMEN_CAMPI_NULLUM);
-    redde VERUM;
 }
 
 vacuum

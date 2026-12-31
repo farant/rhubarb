@@ -83,6 +83,12 @@ vacuum
 ambulator_lumina_claudere (
     AmbulatorLumina* a);
 
+/* gradum ludo currente mutare; NULLA: res et lux abeunt, parata manent */
+vacuum
+ambulator_lumina_gradum_ponere (
+    AmbulatorLumina* a,
+                i32  gradus);
+
 /* lucernae, ignes et fenestrae oppidi. @munia: NIHIL licet; vivat
  * quamdiu @a. Redde: quot fontes positi sint */
 i32
