@@ -14294,8 +14294,9 @@ _meminisse (
 }
 
 /* optiones scriptae; ante eas memoria (si homo ludit) et mundus in
- * indice electus. Sine utroque linea intacta manet */
-interior b32
+ * indice electus. Sine utroque linea intacta manet.
+ * ZEPHYRUM: parata; aliter exitus programmatis */
+interior integer
 _optiones_colligere (
                     integer   argc,
                   character** argv,
@@ -14310,22 +14311,23 @@ _optiones_colligere (
 
     si (!_optiones_legere(argc, argv, optiones))
     {
-        redde FALSUM;
+        redde usum_imprimere();
     }
     /* memoria illegibilis non tacetur: servatum aliud aperiretur */
     si (   _homo_ludit(optiones) && optiones->editiones != ZEPHYRUM
         && !_memoriam_curare(argc, argv, FALSUM, piscina, &memoria)
         && !optiones->possessiones)
     {
-        redde FALSUM;
+        redde I;
     }
     si (!mundus && !memoria[ZEPHYRUM])
     {
-        redde VERUM;
+        redde ZEPHYRUM;
     }
     redde ambulator_initium_dilatare(&d, mundus, memoria, argc, argv,
             piscina)
-        && _optiones_legere(d.argc, d.argv, optiones);
+        && _optiones_legere(d.argc, d.argv, optiones) ? ZEPHYRUM
+        : usum_imprimere();
 }
 
 /* cursus unus in mundo uno */
@@ -14338,6 +14340,7 @@ _cursum_facere (
     Optiones  optiones;
      Piscina* piscina;
       Cursus* cursus;
+     integer  exitus;
          i32  mundus_indicis;
          b32  bene;
 
@@ -14348,12 +14351,16 @@ _cursum_facere (
         fprintf(stderr, "ambulator: memoria deest\n");
         redde I;
     }
-    si (   !_optiones_colligere(argc, argv, transitus, piscina,
-               &optiones)
-        || !_passum_iudicare(&optiones))
+    exitus = _optiones_colligere(argc, argv, transitus, piscina,
+        &optiones);
+    si (exitus == ZEPHYRUM && !_passum_iudicare(&optiones))
+    {
+        exitus = usum_imprimere();
+    }
+    si (exitus != ZEPHYRUM)
     {
         piscina_destruere(piscina);
-        redde usum_imprimere();
+        redde exitus;
     }
     mundus_indicis = transitus->petitus ? transitus->mundus
         : _mundus_dictus(&optiones) ? ambulator_initii_mundorum()

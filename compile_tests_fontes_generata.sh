@@ -54,6 +54,7 @@ declare -a SOURCE_FILES=(
     "lib/ambulator_dies.c"
     "lib/ambulator_electio.c"
     "lib/ambulator_gigas.c"
+    "lib/ambulator_initium.c"
     "lib/ambulator_iussum.c"
     "lib/ambulator_mundi.c"
     "lib/ambulator_officina.c"
