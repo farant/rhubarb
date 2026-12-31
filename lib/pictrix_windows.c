@@ -1764,7 +1764,6 @@ pictrix_copiam_creare (
                      Copia* c;
                    HRESULT  r;
                        s32  index;
-                   HRESULT  r;
 
     copia.ansa = ZEPHYRUM;
     si (!p || !p->copiae || !_adest(p, titulus))
