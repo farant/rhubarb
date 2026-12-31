@@ -39,3 +39,8 @@ the Alienware) was `lux_reticulum_proximos`: every probe inside a wall
 searched all probes. It now searches outward in shells and gives the same
 answer (section `proximi` of probatio_lux_resultans compares with a full
 search). Mac: 28 -> 1 ms for the step.
+
+A second long frame (about 90 ms, once per run, only at 1920x1080 on the
+Alienware) belongs to the hidden test window: it starts a frame every 4 ms
+while the card needs 6 to 7, so frames pile up until the driver waits for all
+of them. With 15 ms between frames the longest is the first one (32 ms).
