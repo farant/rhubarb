@@ -3,6 +3,7 @@
 #include "ambulator_graniti.h"
 #include "genitor.h"
 #include "genitor_acus_graniti.h"
+#include "genitor_strues_graniti.h"
 #include "genitor_tholus_graniti.h"
 #include "mathematica.h"
 #include "statua_copia.h"
@@ -36,6 +37,14 @@
 
 #define ACUUM_ORA      11.0f   /* vestigium ultra columnas */
 #define COLUMNA        30.0f   /* pedes */
+
+/* STRUES */
+#define STRUIS_ORA        5.0f    /* saxa iacentia */
+#define STRUIS_EMINENTIA  9.0f    /* supra solum summum */
+#define STRUIS_CLIVUS     16.0f   /* solum sub ea: ne ultra cadat */
+#define STRUIS_PILA       26.0f   /* pedes: longitudo per pilam */
+#define STRUIS_ALTA       50.0f   /* genitor altiorem non facit */
+#define RUINA_STRUIS      0.7f
 
 #define CRUSTAE        2.0f    /* paucae et crassae */
 #define CRASSITUDO     9.0f    /* pedes: crustae a longe legendae */
@@ -77,8 +86,9 @@ _solum_explorare (
     }
 }
 
-/* latus quo ascendatur: ubi dorsum a crista ad montem lenissime cadit et
- * solum extra oram lene est; tholo dimidio numquam per planum sectum.
+/* latus quo ascendatur: ubi dorsum a crista ad montem lenissime cadit
+ * et solum extra oram lene est; tholo dimidio numquam per planum
+ * sectum.
  * Gradus in axibus genitoris (x = dextra, z = contra cursum) */
 interior vacuum
 _viam_eligere (
@@ -152,11 +162,13 @@ ambulator_graniti_locum_ponere (
     AmbulatorSchistiLocus q;
                       f32 imum;
                       f32 summum;
+                      f32 crista;
 
     si (   !locus || !regio || !exitus
         || (locus->genus != ORBIS_LOCUS_THOLUS
             && locus->genus != ORBIS_LOCUS_DIMIDIUS
-            && locus->genus != ORBIS_LOCUS_ACUS))
+            && locus->genus != ORBIS_LOCUS_ACUS
+            && locus->genus != ORBIS_LOCUS_STRUES))
     {
         redde FALSUM;
     }
@@ -186,16 +198,29 @@ ambulator_graniti_locum_ponere (
         q.semilonga  = locus->latitudo * 0.5f + ACUUM_ORA;
         q.dextra     = locus->longitudo * 0.5f + ACUUM_ORA;
     }
+    si (q.genus == ORBIS_LOCUS_STRUES)
+    {
+        q.semilonga  = locus->latitudo * 0.5f + STRUIS_ORA;
+        q.dextra     = locus->longitudo * 0.5f + STRUIS_ORA;
+    }
     q.sinistra  = -q.dextra;
     q.solum     = terrenum_altitudo(regio, q.x, q.z);
     _solum_explorare(&q, regio, &imum, &summum);
-    q.pes       = imum - SEPULTUM;
-    q.altitudo  = locus->imum + locus->altitudo - q.pes;
-    si (locus->imum + locus->altitudo < summum + EMINENTIA)
+    q.pes   = imum - SEPULTUM;
+    crista  = locus->imum + locus->altitudo;
+    si (   q.genus == ORBIS_LOCUS_STRUES
+        && crista < summum + STRUIS_EMINENTIA)
+    {
+        /* strues parva cum colle suo surgit */
+        crista = summum + STRUIS_EMINENTIA;
+    }
+    q.altitudo  = crista - q.pes;
+    si (q.genus == ORBIS_LOCUS_STRUES ? summum - imum > STRUIS_CLIVUS
+            || q.altitudo > STRUIS_ALTA : crista < summum + EMINENTIA)
     {
         redde FALSUM;
     }
-    si (q.genus != ORBIS_LOCUS_ACUS)
+    si (q.genus != ORBIS_LOCUS_ACUS && q.genus != ORBIS_LOCUS_STRUES)
     {
         _viam_eligere(&q, regio);
     }
@@ -217,7 +242,8 @@ ambulator_graniti_solum_dare (
     {
         redde FALSUM;
     }
-    si (locus->genus == ORBIS_LOCUS_ACUS)
+    si (   locus->genus == ORBIS_LOCUS_ACUS
+        || locus->genus == ORBIS_LOCUS_STRUES)
     {
         /* vestigium totum nudum: fragmenta ubique iacent */
         locus->regio = regio;
@@ -327,6 +353,38 @@ _valorem_ponere (
         genitor_parametrum_invenire(g, titulus), valor);
 }
 
+/* petitio et statua struis; saxa procul nulla */
+interior Statua*
+_struem_struere (
+    constans AmbulatorSchistiLocus* locus,
+            constans GranitumSolum* solum,
+                               b32  procul,
+                           Piscina* labor)
+{
+    constans Genitor* genitor = genitor_strues_graniti();
+      GenitorPetitio  petitio;
+
+    genitor_petitio_ordinaria(genitor, &petitio);
+    petitio.semen = locus->semen;
+    _valorem_ponere(genitor, &petitio, "longitudo", (locus->dextra
+        - STRUIS_ORA) * 2.0f * PEDES_PER_UNITATEM);
+    _valorem_ponere(genitor, &petitio, "latitudo", locus->longitudo
+        * PEDES_PER_UNITATEM);
+    _valorem_ponere(genitor, &petitio, "altitudo", locus->altitudo
+        * PEDES_PER_UNITATEM);
+    _valorem_ponere(genitor, &petitio, "pilae",
+        (f32)(s32)((locus->dextra - STRUIS_ORA) * 2.0f
+            * PEDES_PER_UNITATEM / STRUIS_PILA + 0.5f));
+    _valorem_ponere(genitor, &petitio, "directio", 0.0f);
+    _valorem_ponere(genitor, &petitio, "ruina", procul ? 0.0f
+        : RUINA_STRUIS);
+    si (procul)
+    {
+        _valorem_ponere(genitor, &petitio, "cella", 4.0f);
+    }
+    redde genitor_struem_in_solo(&petitio, solum, labor);
+}
+
 Statua*
 ambulator_graniti_struere (
     constans AmbulatorSchistiLocus* locus,
@@ -409,7 +467,9 @@ ambulator_graniti_struere (
         piscina_destruere(labor);
         redde NIHIL;
     }
-    statua = acus ? genitor_acus_in_solo(&petitio, locus->regio
+    statua = locus->genus == ORBIS_LOCUS_STRUES
+        ? _struem_struere(locus, locus->regio ? &solum : NIHIL, procul,
+        labor) : acus ? genitor_acus_in_solo(&petitio, locus->regio
         ? &solum : NIHIL,
         labor) : locus->regio ? genitor_tholum_in_solo(&petitio, &solum,
         labor) : genitor_gignere(genitor, &petitio,
@@ -436,33 +496,31 @@ ambulator_graniti_struere (
     redde statua;
 }
 
-b32
-ambulator_graniti_incipere (
+/* genera quae in copia tali sunt */
+interior b32
+_generis_est (
+    i32 genus,
+    b32 strues)
+{
+    redde (genus == ORBIS_LOCUS_STRUES) == strues;
+}
+
+interior b32
+_copiam_incipere (
              AmbulatorGraniti* g,
+             AmbulatorSchisti* s,
+                          b32  strues,
                       Piscina* piscina,
     constans OrbisInsulaLocus* loca,
                           s32  locorum,
-       constans TerrenumRegio* regio,
                           f32  radius,
                           s32  operarii,
      AmbulatorSchistiDimissio  dimissio,
                        vacuum* contextus)
 {
-    AmbulatorSchistiLocus  minima;
-         AmbulatorSchisti* s;
-                      s32  k;
+    AmbulatorSchistiLocus minima;
+                      s32 k;
 
-    si (!g)
-    {
-        redde FALSUM;
-    }
-    memset(g, ZEPHYRUM, magnitudo(*g));
-    si (!piscina || !loca || !regio || locorum < I)
-    {
-        redde FALSUM;
-    }
-    g->solum  = *regio;
-    s         = &g->formae;
     s->loca  = (AmbulatorSchistiLocus*)piscina_allocare(piscina,
         (memoriae_index)locorum * magnitudo(AmbulatorSchistiLocus));
     s->procul = (AmbulatorSchistiLoculus*)piscina_allocare(piscina,
@@ -475,8 +533,9 @@ ambulator_graniti_incipere (
         (memoriae_index)locorum * magnitudo(AmbulatorSchistiLoculus));
     per (k = ZEPHYRUM; k < locorum; k++)
     {
-        si (ambulator_graniti_locum_ponere(&loca[k], regio,
-                &s->loca[s->locorum]))
+        si (   _generis_est(loca[k].genus, strues)
+            && ambulator_graniti_locum_ponere(&loca[k], &g->solum,
+                   &s->loca[s->locorum]))
         {
             si (!ambulator_graniti_solum_dare(&s->loca[s->locorum],
                     &g->solum, piscina))
@@ -487,16 +546,51 @@ ambulator_graniti_incipere (
         }
     }
     memset(&minima, ZEPHYRUM, magnitudo(minima));
-    minima.genus      = ORBIS_LOCUS_THOLUS;
+    minima.genus      = strues ? ORBIS_LOCUS_STRUES
+        : ORBIS_LOCUS_THOLUS;
     minima.semen      = I;
-    minima.longitudo  = 40.0f;
-    minima.dextra     = 20.0f * VENTER + ORA_VESTIGII;
+    minima.longitudo  = strues ? 8.0f : 40.0f;
+    minima.dextra     = strues ? 6.0f + STRUIS_ORA : 20.0f * VENTER
+        + ORA_VESTIGII;
     minima.altitudo   = 10.0f;
-    s->vicinae        = AMBULATOR_GRANITI_VICINAE;
-    s->ante           = AMBULATOR_GRANITI_ANTE;
+    s->vicinae        = strues ? AMBULATOR_GRANITI_STRUES
+        : AMBULATOR_GRANITI_VICINAE;
+    s->ante           = strues ? 0.0f : AMBULATOR_GRANITI_ANTE;
     redde ambulator_schisti_inchoare(s, piscina, &minima,
-        ambulator_graniti_struere, regio, radius, operarii, dimissio,
-        contextus);
+        ambulator_graniti_struere, &g->solum, radius, operarii,
+        dimissio, contextus);
+}
+
+b32
+ambulator_graniti_incipere (
+             AmbulatorGraniti* g,
+                      Piscina* piscina,
+    constans OrbisInsulaLocus* loca,
+                          s32  locorum,
+       constans TerrenumRegio* regio,
+                          f32  radius,
+                          s32  operarii,
+     AmbulatorSchistiDimissio  dimissio,
+                       vacuum* contextus)
+{
+    b32 formae;
+    b32 strues;
+
+    si (!g)
+    {
+        redde FALSUM;
+    }
+    memset(g, ZEPHYRUM, magnitudo(*g));
+    si (!piscina || !loca || !regio || locorum < I)
+    {
+        redde FALSUM;
+    }
+    g->solum  = *regio;
+    formae = _copiam_incipere(g, &g->formae, FALSUM, piscina, loca,
+        locorum, radius, operarii, dimissio, contextus);
+    strues = _copiam_incipere(g, &g->strues, VERUM, piscina, loca,
+        locorum, radius, operarii, dimissio, contextus);
+    redde formae || strues;
 }
 
 /* datum: AmbulatorGraniti */
@@ -509,10 +603,13 @@ _spatium (
     constans AmbulatorGraniti* g = (constans AmbulatorGraniti*)datum;
                           f32  a = ambulator_schisti_spatium(&g->formae,
                               x, z);
+                          f32 c = ambulator_schisti_spatium(&g->strues,
+                              x, z);
                           f32 b = g->schisti
                               ? ambulator_schisti_spatium(g->schisti, x,
                               z) : a;
 
+    a = c < a ? c : a;
     redde a < b ? a : b;
 }
 

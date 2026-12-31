@@ -34,9 +34,12 @@
 /* tholi simul praesentes: quisque C milia triangulorum habet */
 #define AMBULATOR_GRANITI_VICINAE  IV
 #define AMBULATOR_GRANITI_ANTE     160.0f
+#define AMBULATOR_GRANITI_STRUES   VI
 
 nomen structura {
-             AmbulatorSchisti  formae;
+             AmbulatorSchisti formae;    /* tholi et acus */
+             AmbulatorSchisti strues;    /* parvae: loculi proprii,
+                                           * ne tholum excludant */
     constans AmbulatorSchisti* schisti;   /* nudum commune; aut NIHIL */
                 TerrenumRegio  solum;     /* copia: operarii eam diu
                                            * post initium legunt */

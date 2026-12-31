@@ -53,8 +53,8 @@ hic_manens constans GenitorParametrum PARAMETRA_STRUIS[PROPRIA] = {
     { "ruina", "7.2.4 fallen blocks round the foot",
         0.0f, 1.0f, 0.5f, 0.05f },
     { "vestis", "surface: 0 = plain gray", 0.0f, 1.0f, 1.0f, 1.0f },
-    { "cella", "mesh cell: 0 coarse .. 3 fine",
-        0.0f, 3.0f, 2.0f, 1.0f }
+    { "cella", "mesh cell: 0 coarse .. 3 fine, 4 for far away",
+        0.0f, 4.0f, 2.0f, 1.0f }
 };
 
 nomen structura {
@@ -319,10 +319,12 @@ _pilam_addere (
     }
 }
 
+/* solum: aut NIHIL (planum); saxa iacentia in eo stant */
 interior vacuum
 _struem_parare (
                     Strues* q,
-    constans GenitorPetitio* petitio)
+    constans GenitorPetitio* petitio,
+     constans GranitumSolum* solum)
 {
     constans f32* v      = petitio->valores;
              s32  pilae  = (s32)(v[PAR_PILAE] + 0.5f);
@@ -374,8 +376,18 @@ _struem_parare (
         f32 c       = (f32)mathematica_cosinus((f64)a);
         f32 s       = (f32)mathematica_sinus((f64)a);
 
-        _saxum_addere(q, longa * t * c + m * c, m * 0.32f, lata * t * s
-            + (m + (t - 1.0f) * longa * 0.5f) * s, m * (0.9f + 0.6f
+        f32 x       = longa * t * c + m * c;
+        f32 z       = lata * t * s + (m + (t - 1.0f) * longa * 0.5f)
+            * s;
+        f32 y       = solum ? granitum_moles_solum_datum(solum, x, z)
+            : 0.0f;
+
+        si (solum && y < 0.2f + m * 0.5f)
+        {
+            perge;    /* infra pedem moles plane secatur: saxum
+                       * penderet */
+        }
+        _saxum_addere(q, x, y + m * 0.32f, z, m * (0.9f + 0.6f
                 * _fortuna(q, k, IV, RIVUS_CASUUM)), m * 0.72f, m,
             6.0f * _fortuna(q, k, V, RIVUS_CASUUM), 0.8f);
     }
@@ -391,12 +403,15 @@ _struem_parare (
     }
 }
 
-interior Statua*
-_gignere (
+Statua*
+genitor_struem_in_solo (
     constans GenitorPetitio* petitio,
+     constans GranitumSolum* solum,
                     Piscina* piscina)
 {
-    hic_manens constans f32  CELLAE[IV] = { 0.6f, 0.4f, 0.28f, 0.2f };
+    hic_manens constans f32 CELLAE[V] = {
+        0.6f, 0.4f, 0.28f, 0.2f, 1.3f
+    };
              StatuaStructor* structor = statua_structor_creare(piscina);
                      Strues* q = (Strues*)piscina_allocare(piscina,
                          magnitudo(Strues));
@@ -406,7 +421,7 @@ _gignere (
     {
         redde NIHIL;
     }
-    _struem_parare(q, petitio);
+    _struem_parare(q, petitio, solum);
     memset(&m, ZEPHYRUM, magnitudo(m));
     m.valores  = petitio->valores;
     m.semen    = petitio->semen;
@@ -421,6 +436,14 @@ _gignere (
     m.contextus  = q;
     redde granitum_molem_struere(&m, structor)
         ? statua_structor_finire(structor) : NIHIL;
+}
+
+interior Statua*
+_gignere (
+    constans GenitorPetitio* petitio,
+                    Piscina* piscina)
+{
+    redde genitor_struem_in_solo(petitio, NIHIL, piscina);
 }
 
 constans Genitor*

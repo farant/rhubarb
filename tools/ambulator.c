@@ -498,7 +498,7 @@
 /* partes (pictiones) per quadrum summum: locus circa MDC habet */
 #define ALIENA_MAXIMA  (ANTRA_VICINA + CASTRA_VICINA \
     + AMBULATOR_STELAE_MAXIMAE + AMBULATOR_SCHISTI_VICINAE \
-    + AMBULATOR_GRANITI_VICINAE)
+    + AMBULATOR_GRANITI_VICINAE + AMBULATOR_GRANITI_STRUES)
 #define HOSTIS_PROPE   9.0f     /* tum bulla ferit, lapis exspectat */
 #define PICTIONES_MAXIMAE    16384
 #define HOROLOGIUM_TABULAE   ZEPHYRUM
@@ -5048,7 +5048,8 @@ _schisti_curare (
                        b32 quieta;
                        b32 mutata;
 
-    si (!cursus->schisti.valet && !cursus->graniti.formae.valet)
+    si (   !cursus->schisti.valet && !cursus->graniti.formae.valet
+        && !cursus->graniti.strues.valet)
     {
         redde FALSUM;
     }
@@ -5056,7 +5057,9 @@ _schisti_curare (
     quieta = n.pendentes == ZEPHYRUM && n.soli_pendentes == ZEPHYRUM
         && n.graminis_pendentes == ZEPHYRUM && n.relicta == ZEPHYRUM;
     mutata = ambulator_schisti_curare(&cursus->schisti, x, z, quieta);
-    redde ambulator_schisti_curare(&cursus->graniti.formae, x, z,
+    mutata = ambulator_schisti_curare(&cursus->graniti.formae, x, z,
+        quieta) || mutata;
+    redde ambulator_schisti_curare(&cursus->graniti.strues, x, z,
         quieta) || mutata;
 }
 
@@ -5582,6 +5585,12 @@ _aliena_tradere (
         cursus->alienorum_gressus[n]
             = cursus->graniti.formae.gressus[k];
     }
+    per (k = ZEPHYRUM; k < cursus->graniti.strues.numerus; k++, n++)
+    {
+        cursus->aliena[n] = cursus->graniti.strues.picturae[k];
+        cursus->alienorum_gressus[n]
+            = cursus->graniti.strues.gressus[k];
+    }
     ambulator_castella_aliena_ponere(&cursus->castella, cursus->aliena,
         cursus->alienorum_gressus, n);
     ambulator_castella_opera_dare(&cursus->castella,
@@ -5957,14 +5966,18 @@ _terrenum_parare (
         cursus->castella_loca = castella_loca_creare(cursus->piscina,
             &regio);
     }
-    si (cursus->schisti.valet || cursus->graniti.formae.valet)
+    si (   cursus->schisti.valet || cursus->graniti.formae.valet
+        || cursus->graniti.strues.valet)
     {
         /* formae ante tesseras primas adsint (gressus) */
         cursus->schisti.sedes         = cursus->castella_loca;
         cursus->graniti.formae.sedes  = cursus->castella_loca;
+        cursus->graniti.strues.sedes  = cursus->castella_loca;
         ambulator_schisti_omnia(&cursus->schisti,
             (f32)optiones->initium_x, (f32)optiones->initium_z);
         ambulator_schisti_omnia(&cursus->graniti.formae,
+            (f32)optiones->initium_x, (f32)optiones->initium_z);
+        ambulator_schisti_omnia(&cursus->graniti.strues,
             (f32)optiones->initium_x, (f32)optiones->initium_z);
         _aliena_tradere(cursus);
     }
@@ -6684,6 +6697,8 @@ _terrenum_curare (
             cursus->schisti_radius, cursus->terra.foramen_horizontis);
         ambulator_schisti_procul_curare(&cursus->graniti.formae, x, z,
             cursus->schisti_radius, cursus->terra.foramen_horizontis);
+        ambulator_schisti_procul_curare(&cursus->graniti.strues, x, z,
+            cursus->schisti_radius, cursus->terra.foramen_horizontis);
     }
     /* pictura circa focum (tormentum: medium iactus), gressus circa
      * personam */
@@ -6865,6 +6880,7 @@ _terrenum_notare (
     }
     _formas_notare(cursus, "schisti", &cursus->schisti);
     _formas_notare(cursus, "graniti", &cursus->graniti.formae);
+    _formas_notare(cursus, "struum", &cursus->graniti.strues);
     si (cursus->terra.longinqua)
     {
         TerrenumLonginquaNumeri l;
@@ -7320,6 +7336,7 @@ _terram_locare (
             liberae));
     _formas_procul_addere(cursus, &cursus->schisti);
     _formas_procul_addere(cursus, &cursus->graniti.formae);
+    _formas_procul_addere(cursus, &cursus->graniti.strues);
 }
 
 /* index scaenae: mundus (terra infinita aut scaena officinae), quae
@@ -9774,6 +9791,7 @@ _finire (
         terrenum_vivum_claudere(&cursus->terra);
         ambulator_schisti_finire(&cursus->schisti);
         ambulator_schisti_finire(&cursus->graniti.formae);
+        ambulator_schisti_finire(&cursus->graniti.strues);
         relictae = proscaenium_pictricem_claudere(&cursus->pro);
         si (relictae > ZEPHYRUM)
         {
