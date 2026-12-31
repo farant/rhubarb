@@ -202,20 +202,20 @@ _mores_ordinis (
                 s32 carri = mores->carrus_per;
 
     memset(&m, ZEPHYRUM, magnitudo(m));
-    m.saltus_per  = mores->saltus_per;
-    m.carrus_per  = carri;
-    m.athletarum  = athletarum;
+    m.saltus_per = mores->saltus_per;
+    m.carrus_per = carri;
+    m.athletarum = athletarum;
     /* solis a latere carri partem suam demunt */
-    m.intervalla[HARENA_DESCENSUS_SALTUS]  = carri > I
+    m.intervalla[HARENA_DESCENSUS_SALTUS]   = carri > I
         ? mores->saltus_per * carri / (carri - I)
         : carri == I ? ZEPHYRUM : mores->saltus_per;
-    m.intervalla[HARENA_DESCENSUS_CIRCUS]  = mores->vehiculorum
+    m.intervalla[HARENA_DESCENSUS_CIRCUS]   = mores->vehiculorum
         ? mores->saltus_per * mores->circus_per : ZEPHYRUM;
-    m.intervalla[HARENA_DESCENSUS_VORAGO]  = mores->vorago_per;
-    m.asseclae    = mores->asseclae;
-    m.intervalla[HARENA_DESCENSUS_BELLUM]  = mores->bellum_per;
-    m.intervalla[HARENA_DESCENSUS_FURTUM]  = mores->furtum_per;
+    m.intervalla[HARENA_DESCENSUS_VORAGO]   = mores->vorago_per;
+    m.intervalla[HARENA_DESCENSUS_BELLUM]   = mores->bellum_per;
+    m.intervalla[HARENA_DESCENSUS_FURTUM]   = mores->furtum_per;
     m.intervalla[HARENA_DESCENSUS_LUDICRUM] = mores->ludicrum_per;
+    m.asseclae = mores->asseclae;
     redde m;
 }
 
@@ -226,8 +226,8 @@ harena_descensus_locus (
                               i32  athletarum,
                               s32  profunditas)
 {
-    HarenaOrdoMores m = _mores_ordinis(mores, athletarum);
-         HarenaOrdoSolorum o;
+      HarenaOrdoMores m = _mores_ordinis(mores, athletarum);
+    HarenaOrdoSolorum o;
 
     harena_ordo_incipere(&o, semen);
     redde harena_ordo_locus(&o, &m, profunditas);

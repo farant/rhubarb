@@ -345,6 +345,7 @@ _sectio_circus (
     v.profunditas        = VII;
     CREDO_VERUM(harena_descensus_ex_viatico(&l->d, &l->p, &l->mores,
         _semen_loci(&l->mores, HARENA_DESCENSUS_CIRCUS, VIII), &v));
+    l->d.hypogeum.transitus = I;         /* solum VII ipsum non luditur */
     per (k = ZEPHYRUM; k < GRADUS_MAXIMI
         && harena_descensus_profunditas(&l->d) < IX; k++)
     {
