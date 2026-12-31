@@ -112,9 +112,9 @@ _clavem_premere (
        AmbulatorRota* a,
     constans Eventus* e)
 {
-    s32 clavis = (s32)e->datum.clavis.clavis;
-    s32 runa   = e->datum.clavis.runa;
-    i32 k      = _sagitta(e);
+    s32 clavis  = (s32)e->datum.clavis.clavis;
+    s32 runa    = e->datum.clavis.runa;
+    i32 k       = _sagitta(e);
 
     si (e->datum.clavis.actio == EVENTUS_ACTIO_ITERATA)
     {
@@ -129,8 +129,8 @@ _clavem_premere (
     {
         rota_claudere(&a->rota);
     }
-    alioquin si (clavis == CLAVIS_REDITUS || clavis == CLAVIS_SPATIUM
-        || runa == 'e' || runa == 'E')
+    alioquin si (   clavis == CLAVIS_REDITUS || clavis == CLAVIS_SPATIUM
+                 || runa   == 'e' || runa == 'E')
     {
         _accipere(a, rota_confirmare(&a->rota));
     }
@@ -164,8 +164,8 @@ ambulator_rotam_clavis (
             a->sagittae[k] = FALSUM;
             _sagittas_dirigere(a);
         }
-        alioquin si ((s32)e->datum.clavis.clavis == CLAVIS_TABULA
-            && !a->per_moderamen)
+        alioquin si (   (s32)e->datum.clavis.clavis == CLAVIS_TABULA
+                     && !a->per_moderamen)
         {
             _accipere(a, rota_solvere(&a->rota));
         }
@@ -213,10 +213,10 @@ ambulator_rotam_notitia (
         rota_claudere(&a->rota);
         redde;
     }
-    sx  = (f32)l->sinister_x / (f32)MODERAMEN_AXIS_MAXIMUS;
-    sy  = (f32)l->sinister_y / (f32)MODERAMEN_AXIS_MAXIMUS;
-    dx  = (f32)l->dexter_x / (f32)MODERAMEN_AXIS_MAXIMUS;
-    dy  = (f32)l->dexter_y / (f32)MODERAMEN_AXIS_MAXIMUS;
+    sx = (f32)l->sinister_x / (f32)MODERAMEN_AXIS_MAXIMUS;
+    sy = (f32)l->sinister_y / (f32)MODERAMEN_AXIS_MAXIMUS;
+    dx = (f32)l->dexter_x / (f32)MODERAMEN_AXIS_MAXIMUS;
+    dy = (f32)l->dexter_y / (f32)MODERAMEN_AXIS_MAXIMUS;
     si (sx * sx + sy * sy > dx * dx + dy * dy)
     {
         dx = sx;
@@ -233,12 +233,13 @@ ambulator_rotam_notitia (
     {
         _accipere(a, rota_confirmare(&a->rota));
     }
-    alioquin si (pressae & (BITUM(MODERAMEN_BULLA_DEXTRA) | BITUM(MODERAMEN_BULLA_CRUX_SINISTRA)))
+    alioquin si (pressae & (BITUM(MODERAMEN_BULLA_DEXTRA)
+                 | BITUM(MODERAMEN_BULLA_CRUX_SINISTRA)))
     {
         rota_claudere(&a->rota);
     }
-    alioquin si (a->per_moderamen && !(l->bullae
-        & BITUM(MODERAMEN_BULLA_CRUX_SINISTRA)))
+    alioquin si (   a->per_moderamen && !(l->bullae
+                 & BITUM(MODERAMEN_BULLA_CRUX_SINISTRA)))
     {
         _accipere(a, rota_solvere(&a->rota));
     }

@@ -18,7 +18,7 @@
 #define FOCI_RADIUS       0.6f
 #define FOCI_GRADUS       0.35f     /* quantum supra aut infra pedes */
 #define PARTES_FOCI       VIII
-#define OCULI_LONGE       5.4f      /* a medio inter focum et personam */
+#define OCULI_LONGE       5.4f /* a medio inter focum et personam*/
 #define OCULI_ALTE        1.9f
 #define OCULI_SPECTAT     0.75f     /* altitudo puncti spectati */
 #define OCULI_TERRA       0.8f      /* saltem supra solum suum */
@@ -51,12 +51,12 @@ hic_manens constans f32 LOCI_ASSECLARUM[ASSECLAE_MAXIMUS][II] = {
 
 b32
 ambulator_pernoctem_creare (
-    AmbulatorPernox* a,
+     AmbulatorPernox* a,
              Piscina* piscina)
 {
     memset(a, ZEPHYRUM, magnitudo(*a));
-    a->piscina      = piscina;
-    a->cyclus       = -1;
+    a->piscina  = piscina;
+    a->cyclus   = -1;
     a->tabula       = tabula_pixelorum_creare_nuda(piscina, LATITUDO,
         ALTITUDO);
     a->focus_valet  = mercator_picturam_struere(&a->focus, piscina);
@@ -103,10 +103,10 @@ _focus_stat (
 /* a medio ad oculum nihil obstat: nec clivus nec arbor nec domus */
 interior b32
 _oculus_videt (
-     constans MundusSolum* solum,
-                      f32  medium_x,
-                      f32  medium_z,
-                      f32  pedes,
+           constans MundusSolum* solum,
+                            f32  medium_x,
+                            f32  medium_z,
+                            f32  pedes,
     constans StereometriaVector* oculus)
 {
     i32 k;
@@ -132,23 +132,23 @@ _oculus_videt (
 
 interior b32
 _oculum_quaerere (
-        AmbulatorPernox* a,
+         AmbulatorPernox* a,
     constans MundusSolum* solum,
                      f64  gyrus)
 {
     hic_manens constans f64 LATERA[IV] = { 0.82, -0.82, 1.35, -1.35 };
-    f32 medium_x = (a->x + a->foci_locus.x) * 0.5f;
-    f32 medium_z = (a->z + a->foci_locus.z) * 0.5f;
-    i32 k;
+                        f32 medium_x = (a->x + a->foci_locus.x) * 0.5f;
+                        f32 medium_z = (a->z + a->foci_locus.z) * 0.5f;
+                        i32 k;
 
     per (k = ZEPHYRUM; k < IV; k++)
     {
         StereometriaVector o;
                        f32 terra;
 
-        o.x  = medium_x + OCULI_LONGE * (f32)sin(gyrus + LATERA[k]);
-        o.z  = medium_z + OCULI_LONGE * (f32)cos(gyrus + LATERA[k]);
-        o.y  = a->y + OCULI_ALTE;
+        o.x = medium_x + OCULI_LONGE * (f32)sin(gyrus + LATERA[k]);
+        o.z = medium_z + OCULI_LONGE * (f32)cos(gyrus + LATERA[k]);
+        o.y = a->y + OCULI_ALTE;
         si (   mundus_solum_summum(solum, o.x, o.z, &terra)
             && o.y < terra + OCULI_TERRA)
         {
@@ -167,7 +167,7 @@ _oculum_quaerere (
 /* quae in solo aequo stare non possunt absunt */
 interior vacuum
 _asseclas_ponere (
-        AmbulatorPernox* a,
+         AmbulatorPernox* a,
     constans MundusSolum* solum,
                      f64  gyrus)
 {
@@ -177,9 +177,9 @@ _asseclas_ponere (
     {
         Assecla* c     = &a->asseclae[k];
             /* a foco ad personam retro spectatur */
-            f64  g     = gyrus + GYRUS * 0.5
+            f64 g     = gyrus + GYRUS * 0.5
                 + (f64)LOCI_ASSECLARUM[k][ZEPHYRUM] * GYRUS / 360.0;
-            f32  longe = LOCI_ASSECLARUM[k][I];
+            f32 longe = LOCI_ASSECLARUM[k][I];
 
         memset(c, ZEPHYRUM, magnitudo(*c));
         c->actus   = ASSECLA_SEQUITUR;
@@ -194,7 +194,7 @@ _asseclas_ponere (
 
 b32
 ambulator_pernoctis_locum_quaerere (
-        AmbulatorPernox* a,
+         AmbulatorPernox* a,
     constans MundusSolum* solum,
                      f32  x,
                      f32  y,
@@ -207,9 +207,9 @@ ambulator_pernoctis_locum_quaerere (
     {
         redde FALSUM;
     }
-    a->x  = x;
-    a->y  = y;
-    a->z  = z;
+    a->x = x;
+    a->y = y;
+    a->z = z;
     /* primum quo spectat, deinde alternis lateribus */
     per (k = ZEPHYRUM; k < PARTES_FOCI; k++)
     {
@@ -217,8 +217,8 @@ ambulator_pernoctis_locum_quaerere (
         f64 gyrus = (f64)facies * GYRUS / 360.0
             + pars * GYRUS / (f64)PARTES_FOCI;
 
-        a->foci_locus.x  = x + FOCI_DISTANTIA * (f32)sin(gyrus);
-        a->foci_locus.z  = z + FOCI_DISTANTIA * (f32)cos(gyrus);
+        a->foci_locus.x = x + FOCI_DISTANTIA * (f32)sin(gyrus);
+        a->foci_locus.z = z + FOCI_DISTANTIA * (f32)cos(gyrus);
         si (   !_focus_stat(solum, a->foci_locus.x, a->foci_locus.z, y,
                    &a->foci_locus.y)
             || !_oculum_quaerere(a, solum, gyrus))
@@ -239,7 +239,7 @@ ambulator_pernoctis_locum_quaerere (
 
 vacuum
 ambulator_pernoctem_rogare (
-    AmbulatorPernox* a,
+     AmbulatorPernox* a,
                  b32  per_moderamen)
 {
     pernoctem_rogare(&a->pernox);
@@ -298,7 +298,7 @@ _redire (
 
 vacuum
 ambulator_pernoctem_clavis (
-    AmbulatorPernox* a,
+     AmbulatorPernox* a,
     constans Eventus* e)
 {
     s32 clavis;
@@ -326,13 +326,13 @@ ambulator_pernoctem_clavis (
         pernoctem_eligere(&a->pernox, VERUM);
         _agere(a);
     }
-    alioquin si (clavis == CLAVIS_EFFUGIUM || runa == 'n'
-        || runa == 'N')
+    alioquin si (   clavis == CLAVIS_EFFUGIUM || runa == 'n'
+                 || runa   == 'N')
     {
         _redire(a);
     }
-    alioquin si (clavis == CLAVIS_REDITUS || clavis == CLAVIS_SPATIUM
-        || runa == 'e' || runa == 'E')
+    alioquin si (   clavis == CLAVIS_REDITUS || clavis == CLAVIS_SPATIUM
+                 || runa   == 'e' || runa == 'E')
     {
         _agere(a);
     }
@@ -343,9 +343,9 @@ ambulator_pernoctem_notitia (
              AmbulatorPernox* a,
     constans ModeramenNotitia* notitia)
 {
-    constans ModeramenLectio* l       = &notitia->lectio;
-                         i32  pressae = l->bullae & ~a->bullae;
-                         s32  x       = (s32)l->sinister_x;
+    constans ModeramenLectio* l        = &notitia->lectio;
+                         i32  pressae  = l->bullae & ~a->bullae;
+                         s32  x        = (s32)l->sinister_x;
 
     si (!ambulator_pernox_tenet(a))
     {
@@ -386,7 +386,7 @@ ambulator_pernoctem_notitia (
 
 PernoxEventum
 ambulator_pernoctem_agere (
-    AmbulatorPernox* a,
+     AmbulatorPernox* a,
                  f32  hora,
                  s64  ms)
 {
@@ -406,7 +406,7 @@ ambulator_pernoctem_agere (
 
 vacuum
 ambulator_pernoctis_personam (
-    AmbulatorPernox* a,
+     AmbulatorPernox* a,
         StatuaLocata* locata)
 {
     constans Statua* statua = locata->statua;
@@ -445,7 +445,7 @@ ambulator_pernoctis_personam (
 
 vacuum
 ambulator_pernoctem_locare (
-     AmbulatorPernox* a,
+      AmbulatorPernox* a,
     constans Peculium* peculium,
       AsseclaePictura* asseclae,
         StatuaLocatae* index)
@@ -476,7 +476,7 @@ ambulator_pernoctem_locare (
 
 vacuum
 ambulator_pernoctis_oculum (
-    constans AmbulatorPernox* a,
+     constans AmbulatorPernox* a,
                  StatuaOculus* oculus)
 {
     f64 dx;
@@ -487,11 +487,11 @@ ambulator_pernoctis_oculum (
     {
         redde;
     }
-    dx  = (f64)((a->x + a->foci_locus.x) * 0.5f - a->oculi_locus.x);
-    dy  = (f64)(a->y + OCULI_SPECTAT - a->oculi_locus.y);
-    dz  = (f64)((a->z + a->foci_locus.z) * 0.5f - a->oculi_locus.z);
-    oculus->locus       = a->oculi_locus;
-    oculus->gyrus       = (f32)(atan2(dx, -dz) * 360.0 / GYRUS);
+    dx = (f64)((a->x + a->foci_locus.x) * 0.5f - a->oculi_locus.x);
+    dy = (f64)(a->y + OCULI_SPECTAT - a->oculi_locus.y);
+    dz = (f64)((a->z + a->foci_locus.z) * 0.5f - a->oculi_locus.z);
+    oculus->locus = a->oculi_locus;
+    oculus->gyrus = (f32)(atan2(dx, -dz) * 360.0 / GYRUS);
     oculus->inclinatio  = (f32)(atan2(-dy, sqrt(dx * dx + dz * dz))
         * 360.0 / GYRUS);
     oculus->campus      = OCULI_CAMPUS;
@@ -561,7 +561,7 @@ _quaestionem_pingere (
 
 vacuum
 ambulator_pernoctem_pingere (
-    AmbulatorPernox* a,
+     AmbulatorPernox* a,
              Pictrix* pictrix)
 {
     PiscinaNotatio nota;
