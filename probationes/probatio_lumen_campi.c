@@ -10,6 +10,7 @@
 #include "opifices.h"
 #include "pictrix.h"
 #include "statua_structor.h"
+#include <stdio.h>
 #include <string.h>
 
 #define PASSUS  (1.0 / 60.0)
@@ -247,9 +248,90 @@ _sectio_status (
     _claudere(&s);
 }
 
+/* oppidum totum: plures lucernae quam simul ardent. Persona per medias
+ * ambulat; nulla saltat, nulla supra XXXII */
+interior vacuum
+_sectio_multae (
+    CredoContextus* c)
+{
+              Scaena s;
+    StatuaPictrixLux lux;
+           LumenFons fontes[LUMEN_CAMPI_FONTES];
+                 f32 priores[LUMEN_CAMPI_FONTES];
+                 f32 saltus    = 0.0f;
+                 i32 plurimi   = ZEPHYRUM;
+                 i32 passus;
+                 i32 k;
+
+    si (!_aperire(c, &s))
+    {
+        _claudere(&s);
+        CREDO_GRADUS("pictrix deest: sectio omissa");
+        redde;
+    }
+    memset(fontes, ZEPHYRUM, magnitudo(fontes));
+    memset(priores, ZEPHYRUM, magnitudo(priores));
+    per (k = ZEPHYRUM; k < LUMEN_CAMPI_FONTES; k++)
+    {
+        /* x cuique suum: eo agnoscitur */
+        fontes[k].locus[ZEPHYRUM]  = (f32)k;
+        fontes[k].locus[I]         = 2.0f;
+        fontes[k].locus[II]        = (f32)(k * 29u % 61u) - 30.0f;
+        fontes[k].lux[ZEPHYRUM]    = 1.0f;
+        fontes[k].radius           = 8.0f;
+        fontes[k].genus            = FOCUS_QUIETUS;
+    }
+    CREDO_AEQUALIS_I32(lumen_campi_fontes_ponere(s.campi, fontes,
+        LUMEN_CAMPI_FONTES), LUMEN_CAMPI_FONTES);
+    lumen_campi_gradum_ponere(s.campi, LUMEN_CAMPI_DIRECTUM);
+    per (passus = ZEPHYRUM; passus < 600u; passus++)
+    {
+        f32 nunc[LUMEN_CAMPI_FONTES];
+
+        CREDO_VERUM(_quadrum(&s, 20.0f + 0.1f * (f32)passus, 1.0f,
+            &lux));
+        plurimi = lux.foci_numerus > plurimi ? lux.foci_numerus
+            : plurimi;
+        memset(nunc, ZEPHYRUM, magnitudo(nunc));
+        per (k = ZEPHYRUM; k < lux.foci_numerus; k++)
+        {
+            nunc[(i32)(lux.foci[k].locus[ZEPHYRUM] + 0.5f)]
+                = lux.foci[k].lux[ZEPHYRUM];
+        }
+        per (k = ZEPHYRUM; k < LUMEN_CAMPI_FONTES
+            && passus > ZEPHYRUM; k++)
+        {
+            f32 d = nunc[k] > priores[k] ? nunc[k] - priores[k]
+                : priores[k] - nunc[k];
+
+            saltus = d > saltus ? d : saltus;
+        }
+        memcpy(priores, nunc, magnitudo(priores));
+    }
+    printf("  multae: simul %u, saltus maximus %.4f\n",
+        (insignatus integer)plurimi, (duplex)saltus);
+    CREDO_VERUM(plurimi > XX && plurimi <= STATUA_PICTRIX_FOCI_MAXIMI);
+    CREDO_VERUM(saltus < 0.06f);
+
+    CREDO_GRADUS("vis fontis: exstinctus abest, ceteri intacti");
+    k = lux.foci_numerus;
+    lumen_campi_vim_ponere(s.campi, (i32)(lux.foci[ZEPHYRUM]
+        .locus[ZEPHYRUM] + 0.5f), 0.0f);
+    CREDO_VERUM(_quadrum(&s, 79.9f, 1.0f, &lux));
+    CREDO_AEQUALIS_I32(lux.foci_numerus, k - I);
+
+    CREDO_GRADUS("mora: ultima post primam, nocte omnes plenae");
+    CREDO_VERUM(lumen_campi_fontis_nox(0.3f, 0.0f) > 0.5f);
+    CREDO_VERUM(lumen_campi_fontis_nox(0.3f, 1.0f) == 0.0f);
+    CREDO_VERUM(lumen_campi_fontis_nox(1.0f, 1.0f) > 0.999f);
+    CREDO_VERUM(lumen_campi_fontis_nox(0.0f, 0.0f) == 0.0f);
+    _claudere(&s);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "nox", _sectio_nox, NIHIL, NIHIL, NIHIL, NIHIL },
     { "status", _sectio_status, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "multae", _sectio_multae, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

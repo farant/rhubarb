@@ -26,3 +26,18 @@ flicker, the shadowed lamp grid of `statua_pictrix`, `lux_cellae`,
   samples them; the ground tiles are far larger than the box.
 - Lamp-lit grass is its own shader (`herba_focorum`), made on first use,
   so daytime grass keeps its cheap one.
+
+## 2026-12-31: a whole town
+
+- Up to 128 lamps are known, at most 32 burn at once (the shadow atlas).
+  The nearest win, without popping: the sight range is the smaller of 90
+  units and the distance of the 33rd nearest lamp, and lamps fade over
+  the last 28 % of it. That distance changes smoothly while walking, so a
+  lamp has already faded to nothing when it loses its place. Lamps that
+  are out are counted too, or lighting one would move the range for all.
+- Each lamp has its own moment at dusk (`mora`), and a strength set from
+  outside (`lumen_campi_vim_ponere`) for the forge and the oven.
+- Cost on the Mac mini, lane, 2880x1864, whole graphics frame, median:
+  none 10.3 ms, direct and shadows 11.7, with bounce 12.3. Before
+  `statua_pictrix` let houses under the open sky use the lean dungeon
+  shader it was 15.3 and 16.6. The pictures are bit-identical.
