@@ -41,7 +41,7 @@ _horas_currere (
     r.precum_primus  = -1.0f;
     r.precum_passus  = 100.0f;
     campana_horae_parare(&h);
-    dum (t < secundae_diei / 24.0f * (f32)horae - ante * 2.0f)
+    dum (t < secundae_diei / 24.0f * (f32)horae - ante * 0.2f)
     {
         f32 nunc = (f32)hora + t * 24.0f / secundae_diei;
         i32 n;
