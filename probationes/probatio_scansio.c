@@ -280,17 +280,9 @@ _sectio_domus (
     scansor_initiare(&s, f);
     scansor_ponere(&s, VECTOR(0.0f, 1.3f, 0.7f), VECTOR(0.0f, 0.0f,
         1.0f));
-    CREDO_GRADUS("e solo ad trabem primam; ultra eam reptando non it");
-    _agere(&s, &m, 0.0f, 1.0f, FALSUM, 600u);
-    CREDO_VERUM(s.status == SCANSOR_SCANDIT
-        || s.status == SCANSOR_PENDET);
-    CREDO_VERUM(s.membra[ZEPHYRUM].locus.y < 2.05f);
-    CREDO_VERUM(s.membra[ZEPHYRUM].ansa >= ZEPHYRUM);
-
-    CREDO_GRADUS("saltu ad trabem alteram, deinde ad summum");
-    _agere(&s, &m, 0.0f, 1.0f, VERUM, 200u);
-    CREDO_VERUM(s.membra[ZEPHYRUM].locus.y > 3.8f);
-    _agere(&s, &m, 0.0f, 1.0f, VERUM, 500u);
+    CREDO_GRADUS("sursum tantum tendens: trabs, saltus, trabs, summum");
+    _agere(&s, &m, 0.0f, 1.0f, FALSUM, 1200u);
+    CREDO_VERUM(s.saltus >= II);
     CREDO_AEQUALIS_I32((i32)s.status, (i32)SCANSOR_STAT);
     CREDO_VERUM(s.pectus.y > 6.5f);
     CREDO_VERUM(m.lapsus == 0.0f);
@@ -313,11 +305,127 @@ _sectio_domus (
     }
 }
 
+/* domus duae, angiportus II.VI latus; trabes domus PERFODIUNT ut in
+ * domibus generatis */
+interior ScansioFacies*
+_angiportum_struere (
+    CredoContextus* c)
+{
+     hic_manens constans f32  ALTAE[] = { 2.0f, 3.5f, 5.0f };
+              StatuaStructor* s = statua_structor_creare(c->piscina);
+                         s32  m = statua_structor_materia(s, 200.0f,
+                             200.0f, 200.0f, FALSUM);
+                         i32  d;
+                         i32  k;
+
+    statua_structor_capsa(s, m, VECTOR(0.0f, -1.0f, 0.0f), VECTOR(60.0f,
+        1.0f, 60.0f));
+    per (d = ZEPHYRUM; d < II; d++)
+    {
+        f32 x = d ? 6.6f : 0.0f;
+
+        statua_structor_capsa(s, m, VECTOR(x, 0.0f, -2.0f), VECTOR(4.0f,
+            6.0f, 4.0f));
+        per (k = ZEPHYRUM; k < III; k++)
+        {
+            statua_structor_capsa(s, m, VECTOR(x, ALTAE[k] - 0.2f,
+                -2.0f), VECTOR(4.4f, 0.2f, 4.4f));
+        }
+    }
+    redde scansio_facies_struere(statua_structor_finire(s), NIHIL,
+        c->piscina);
+}
+
+interior vacuum
+_sectio_cursus (
+    CredoContextus* c)
+{
+    ScansioFacies* f = _angiportum_struere(c);
+          Scansor  s;
+          Mensura  m;
+     ScansorIussa  iussa;
+              i32  k;
+              b32  volat = FALSUM;
+
+    memset(&m, ZEPHYRUM, magnitudo(m));
+    memset(&iussa, ZEPHYRUM, magnitudo(iussa));
+    scansor_initiare(&s, f);
+    scansor_ponere(&s, VECTOR(0.6f, 2.9f, 0.7f), VECTOR(0.0f, 0.0f,
+        1.0f));
+    _agere(&s, &m, 0.0f, 0.0f, FALSUM, 100u);
+
+    CREDO_GRADUS("dextrorsum tendens angulum ipse circumit");
+    per (k = ZEPHYRUM; k < 800u && s.foras.x < 0.95f; k++)
+    {
+        _agere(&s, &m, 1.0f, 0.0f, FALSUM, I);
+    }
+    CREDO_VERUM(s.foras.x >= 0.95f);
+    _agere(&s, &m, 1.0f, 0.0f, FALSUM, 150u);
+    CREDO_VERUM(s.pectus.x > 2.0f && s.pectus.z < -0.3f);
+    CREDO_VERUM(s.membra[ZEPHYRUM].tenet || s.membra[I].tenet);
+
+    CREDO_GRADUS("resiliens trans angiportum prehendit");
+    _agere(&s, &m, 0.0f, 0.0f, FALSUM, 60u);
+    iussa.resilit = VERUM;
+    scansor_gradi(&s, &iussa, GRADUS);
+    volat = s.status == SCANSOR_SALIT;
+    CREDO_VERUM(volat);
+    _agere(&s, &m, 0.0f, 0.0f, FALSUM, 200u);
+    CREDO_VERUM(s.foras.x < -0.95f);
+    CREDO_VERUM(s.pectus.x > 3.7f && s.pectus.x < 4.6f);
+
+    CREDO_GRADUS("sursum tendens in tecto stat, numquam intra murum");
+    _agere(&s, &m, 0.0f, 1.0f, FALSUM, 1200u);
+    CREDO_AEQUALIS_I32((i32)s.status, (i32)SCANSOR_STAT);
+    CREDO_VERUM(s.pectus.y > 7.2f && s.pectus.y < 7.3f);
+    CREDO_VERUM(m.lapsus == 0.0f);
+    CREDO_VERUM(m.defectus < 0.02f);
+}
+
+interior vacuum
+_sectio_lapsus (
+    CredoContextus* c)
+{
+    ScansioFacies* f = _parietem_struere(c, 9.0f, VERUM, NIHIL,
+        ZEPHYRUM);
+          Scansor  s;
+          Mensura  m;
+              i32  k;
+              f32  ab;
+
+    memset(&m, ZEPHYRUM, magnitudo(m));
+    scansor_initiare(&s, f);
+    scansor_ponere(&s, VECTOR(0.0f, 7.0f, 0.5f), VECTOR(0.0f, 0.0f,
+        1.0f));
+    _agere(&s, &m, 0.0f, 0.0f, FALSUM, 100u);
+
+    CREDO_GRADUS("diu deorsum tendens labitur");
+    per (k = ZEPHYRUM; k < CC && s.status != SCANSOR_LABITUR; k++)
+    {
+        _agere(&s, &m, 0.0f, -1.0f, FALSUM, I);
+    }
+    CREDO_AEQUALIS_I32((i32)s.status, (i32)SCANSOR_LABITUR);
+    ab = s.pectus.y;
+    _agere(&s, &m, 0.0f, -1.0f, FALSUM, 60u);
+    CREDO_VERUM(ab - s.pectus.y > 1.0f);
+
+    CREDO_GRADUS("iussu dempto iterum prehendit et manet");
+    _agere(&s, &m, 0.0f, 0.0f, FALSUM, 100u);
+    CREDO_VERUM(s.status == SCANSOR_SCANDIT
+        || s.status == SCANSOR_PENDET);
+    ab = s.pectus.y;
+    _agere(&s, &m, 0.0f, 0.0f, FALSUM, 100u);
+    CREDO_VERUM(fabs((f64)(ab - s.pectus.y)) < 0.1);
+    CREDO_VERUM(s.pectus.y > 1.5f);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "membrum", _sectio_membrum, NIHIL, NIHIL, NIHIL, NIHIL },
     { "ansae", _sectio_ansae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "saxum", _sectio_saxum, NIHIL, NIHIL, NIHIL, NIHIL },
     { "domus", _sectio_domus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "cursus", _sectio_cursus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "lapsus", _sectio_lapsus, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

@@ -47,6 +47,7 @@ externus constans ProvenientiaRelatio provenientia_scansor;
 nomen enumeratio {
     ACTIO_SALIT = ZEPHYRUM,
     ACTIO_DIMITTIT,
+    ACTIO_RESILIT,
     ACTIO_SINISTRORSUM,
     ACTIO_DEXTRORSUM,
     ACTIO_SURSUM,
@@ -65,6 +66,8 @@ hic_manens constans Ligamen LIGAMINA[] = {
     { ACTIO_SALIT, LIGAMEN_BULLA, MODERAMEN_BULLA_INFERA },
     { ACTIO_DIMITTIT, LIGAMEN_RUNA, 'c' },
     { ACTIO_DIMITTIT, LIGAMEN_BULLA, MODERAMEN_BULLA_DEXTRA },
+    { ACTIO_RESILIT, LIGAMEN_RUNA, 'e' },
+    { ACTIO_RESILIT, LIGAMEN_BULLA, MODERAMEN_BULLA_SINISTRA },
     { ACTIO_SINISTRORSUM, LIGAMEN_RUNA, 'a' },
     { ACTIO_DEXTRORSUM, LIGAMEN_RUNA, 'd' },
     { ACTIO_SURSUM, LIGAMEN_RUNA, 'w' },
@@ -101,22 +104,34 @@ nomen structura {
     f32 sursum;
     b32 salit;
     b32 dimittit;
+    b32 resilit;
 } Fabula;
 
 hic_manens constans Fabula FABULA_SAXI[] = {
-    { 0.6f, 0.0f, 0.0f, FALSUM, FALSUM },
-    { 3.6f, 0.0f, 1.0f, FALSUM, FALSUM },
-    { 2.0f, 1.0f, 0.0f, FALSUM, FALSUM },
-    { 0.4f, 0.0f, 0.0f, FALSUM, FALSUM },
-    { 2.7f, 0.7f, 0.7f, VERUM, FALSUM },
-    { 14.0f, 0.0f, 1.0f, FALSUM, FALSUM }
+    { 0.4f, 0.0f, 0.0f, FALSUM, FALSUM, FALSUM },
+    { 4.2f, 0.0f, 1.0f, FALSUM, FALSUM, FALSUM },
+    { 1.8f, 0.7f, 0.7f, FALSUM, FALSUM, FALSUM },
+    { 1.9f, 0.0f, -1.0f, FALSUM, FALSUM, FALSUM },
+    { 0.5f, 0.0f, 0.0f, FALSUM, FALSUM, FALSUM },
+    { 0.8f, 0.0f, 1.0f, VERUM, FALSUM, FALSUM },
+    { 14.0f, 0.2f, 1.0f, FALSUM, FALSUM, FALSUM }
 };
 hic_manens constans Fabula FABULA_DOMUS[] = {
-    { 0.6f, 0.0f, 0.0f, FALSUM, FALSUM },
-    { 5.5f, 0.0f, 1.0f, FALSUM, FALSUM },
-    { 3.0f, 1.0f, 0.0f, FALSUM, FALSUM },
-    { 0.7f, 0.0f, 0.0f, FALSUM, FALSUM },
-    { 14.0f, 0.0f, 1.0f, FALSUM, FALSUM }
+    { 0.4f, 0.0f, 0.0f, FALSUM, FALSUM, FALSUM },
+    { 4.0f, 0.0f, 1.0f, FALSUM, FALSUM, FALSUM },
+    { 1.6f, 1.0f, 0.0f, FALSUM, FALSUM, FALSUM },
+    { 14.0f, 0.0f, 1.0f, FALSUM, FALSUM, FALSUM }
+};
+/* circum angulum, trans angiportum, in angulum interiorem, ad summum */
+hic_manens constans Fabula FABULA_CURSUS[] = {
+    { 0.4f, 0.0f, 0.0f, FALSUM, FALSUM, FALSUM },
+    { 2.4f, 0.0f, 1.0f, FALSUM, FALSUM, FALSUM },
+    { 4.4f, 1.0f, 0.0f, FALSUM, FALSUM, FALSUM },
+    { 0.3f, 0.0f, 0.0f, FALSUM, FALSUM, FALSUM },
+    { 1.4f, 0.0f, 0.0f, FALSUM, FALSUM, VERUM },
+    { 3.6f, -1.0f, 0.0f, FALSUM, FALSUM, FALSUM },
+    { 1.2f, 0.0f, -1.0f, FALSUM, FALSUM, FALSUM },
+    { 14.0f, 0.0f, 1.0f, FALSUM, FALSUM, FALSUM }
 };
 
 nomen structura {
@@ -130,6 +145,7 @@ nomen structura {
                    b32  fixus;
                    b32  fabula;
                    b32  ansae;
+                   b32  cursus;
                    b32  domus;
 } Optiones;
 
@@ -158,8 +174,11 @@ nomen structura {
                   b32  fabula;
                   f32  fabulae_tempus;
                   s32  fabulae_versus;
-                  f32  haesio;         /* quamdiu ascensus haereat */
-                  i32  passus_priores;
+                  b32  cursus;
+                  f32  facies_gyrus;   /* oculus corpus sequitur */
+                  f32  latus_gyrus;
+                  f32  procul;
+                  i32  situs;
    StereometriaVector  oculi_scopus;
                   f32  gyrus;
                   f32  gyri_celeritas;
@@ -180,13 +199,14 @@ interior integer
 _usus (vacuum)
 {
     fprintf(stderr,
-        "usage: scansor [-domus] [-fabula] [-ansae]\n"
+        "usage: scansor [-domus] [-fabula] [-cursus] [-ansae]\n"
         "               [-magnitudo WxH] [-occulta] [-fixus]\n"
         "               [-quadra N] [-capturae A,B] [-pellicula N]\n"
         "               [-basis PATH]\n"
         "Climbing on a rough cliff and on a house wall. Hands and\n"
         "feet hold real places found in the shapes.\n"
         "-domus starts at the house, -fabula plays a set climb,\n"
+        "-cursus plays a run round a corner and across an alley,\n"
         "-ansae shows every hold, -pellicula N writes every Nth\n"
         "frame as a picture. -fixus gives the same frames twice.\n");
     redde II;
@@ -226,6 +246,12 @@ _optiones_legere (
         alioquin si (strcmp(t, "-ansae") == ZEPHYRUM)
         {
             o->ansae = VERUM;
+        }
+        alioquin si (strcmp(t, "-cursus") == ZEPHYRUM)
+        {
+            o->cursus  = VERUM;
+            o->domus   = VERUM;
+            o->fabula  = VERUM;
         }
         alioquin si (strcmp(t, "-domus") == ZEPHYRUM)
         {
@@ -459,7 +485,7 @@ _domum_struere (
 
     _capsam(s, tectorium, 5.0f, 0.0f, -2.0f, 8.0f, 6.3f, 4.0f);
     _capsam(s, saxum, 5.0f, 0.0f, -1.98f, 8.1f, 0.7f, 4.08f);
-    _capsam(s, lignum, 5.0f, 3.25f, 0.05f, 8.1f, 0.2f, 0.26f);
+    _capsam(s, lignum, 5.0f, 3.25f, -2.0f, 8.36f, 0.2f, 4.36f);
     per (k = ZEPHYRUM; k < V; k++)
     {
         /* capita trabium sub tecto */
@@ -473,6 +499,18 @@ _domum_struere (
     _fenestram_domus(s, lignum, vitrum, color, 2.4f, 4.4f);
     _fenestram_domus(s, lignum, vitrum, color, 5.0f, 4.4f);
     _fenestram_domus(s, lignum, vitrum, color, 7.6f, 4.4f);
+    /* vicina: planum tectum, ala angulum interiorem facit */
+    _capsam(s, saxum, 14.2f, 0.0f, -3.0f, 4.6f, 5.2f, 6.0f);
+    _capsam(s, saxum, 11.4f, 0.0f, -5.0f, 1.4f, 5.2f, 2.0f);
+    per (k = ZEPHYRUM; k < III; k++)
+    {
+        f32 y = 1.55f + 1.35f * (f32)k;
+
+        _capsam(s, lignum, 14.2f, y, -3.0f, 4.9f, 0.16f, 6.3f);
+        _capsam(s, lignum, 11.4f, y, -5.0f, 1.7f, 0.16f, 2.3f);
+    }
+    _capsam(s, tegulae, 14.2f, 5.2f, -3.0f, 5.0f, 0.2f, 6.4f);
+    _capsam(s, tegulae, 11.4f, 5.2f, -5.0f, 1.8f, 0.2f, 2.4f);
     /* tectum: prisma triangulum, margine crasso */
     p[ZEPHYRUM]  = VECTOR(0.6f, 6.28f, 0.62f);
     p[I]         = VECTOR(9.4f, 6.28f, 0.62f);
@@ -663,8 +701,8 @@ _incipere (
     Cursus* cursus)
 {
     scansor_initiare(&cursus->scansor, cursus->facies);
-    scansor_ponere(&cursus->scansor, cursus->domus ? VECTOR(2.6f, 1.3f,
-        0.75f) : VECTOR(-6.6f, 1.3f, 1.1f), VECTOR(0.0f, 0.0f, 1.0f));
+    scansor_ponere(&cursus->scansor, cursus->domus ? VECTOR(
+        cursus->cursus ? 7.4f : 2.6f, 1.3f, 0.75f) : VECTOR(-6.6f, 1.3f, 1.1f), VECTOR(0.0f, 0.0f, 1.0f));
     cursus->oculi_scopus    = cursus->scansor.pectus;
     cursus->fabulae_tempus  = 0.0f;
     cursus->fabulae_versus  = -I;
@@ -675,10 +713,12 @@ interior vacuum
 _fabulam_agere (
     Cursus* cursus)
 {
-    constans Fabula* f = cursus->domus ? FABULA_DOMUS : FABULA_SAXI;
-                i32  n = cursus->domus
-                    ? (i32)(magnitudo(FABULA_DOMUS) / magnitudo(Fabula))
-                    : (i32)(magnitudo(FABULA_SAXI) / magnitudo(Fabula));
+    constans Fabula* f = cursus->cursus ? FABULA_CURSUS
+        : cursus->domus ? FABULA_DOMUS : FABULA_SAXI;
+                i32  n = (i32)((cursus->cursus
+                    ? magnitudo(FABULA_CURSUS) : cursus->domus
+                    ? magnitudo(FABULA_DOMUS) : magnitudo(FABULA_SAXI))
+                    / magnitudo(Fabula));
                 f32 t = cursus->fabulae_tempus;
                 i32 k;
 
@@ -694,21 +734,8 @@ _fabulam_agere (
     {
         cursus->iussa.salit     = f[k].salit;
         cursus->iussa.dimittit  = f[k].dimittit;
+        cursus->iussa.resilit = f[k].resilit;
         cursus->fabulae_versus  = (s32)k;
-    }
-    /* ascensus haeret: ad ansam sequentem salit */
-    si (   cursus->iussa.sursum < 0.5f || cursus->scansor.passus
-        != cursus->passus_priores || cursus->scansor.status
-           == SCANSOR_STAT)
-    {
-        cursus->haesio          = 0.0f;
-        cursus->passus_priores  = cursus->scansor.passus;
-    }
-    cursus->haesio += GRADUS_SECUNDAE;
-    si (cursus->haesio > 0.55f)
-    {
-        cursus->iussa.salit  = VERUM;
-        cursus->haesio       = 0.0f;
     }
     cursus->fabulae_tempus += GRADUS_SECUNDAE;
 }
@@ -748,6 +775,71 @@ _metiri (
     }
 }
 
+interior StereometriaVector
+_ad_oculum (
+    f32 gyrus)
+{
+    f32 a = gyrus * STEREOMETRIA_PI / 180.0f;
+
+    redde VECTOR(-(f32)sin((f64)a), 0.11f, (f32)cos((f64)a));
+}
+
+/* oculus corpus circum angulos sequitur et muros vitat: situs primus
+ * unde satis spatii est */
+interior vacuum
+_oculum_curare (
+    Cursus* cursus)
+{
+    hic_manens constans f32 SITUS[] = { 24.0f, -24.0f, 62.0f, -62.0f };
+    constans Scansor* s = &cursus->scansor;
+                 f32  petitum = -(f32)atan2((f64)s->foras.x,
+                     (f64)s->foras.z) * 180.0f / STEREOMETRIA_PI;
+                 f32  d = petitum - cursus->facies_gyrus;
+                 f32  optimum = 0.0f;
+                 f32  liberum[IV];
+                 i32  k;
+                 f32  procul;
+
+    d = d - 360.0f * (f32)floor((f64)((d + 180.0f) / 360.0f));
+    cursus->facies_gyrus += d * 2.6f * GRADUS_SECUNDAE;
+    per (k = ZEPHYRUM; k < IV; k++)
+    {
+        ScansioTactus t;
+
+        liberum[k] = scansio_radium_mittere(cursus->facies, s->pectus,
+            stereometria_normalizare(_ad_oculum(petitum + SITUS[k])),
+            5.0f, &t) ? t.distantia : 5.0f;
+    }
+    si (liberum[cursus->situs] < 4.0f)
+    {
+        per (k = ZEPHYRUM; k < IV; k++)
+        {
+            si (liberum[k] > optimum + 0.5f)
+            {
+                optimum        = liberum[k];
+                cursus->situs  = k;
+            }
+        }
+    }
+    cursus->latus_gyrus += (SITUS[cursus->situs] - cursus->latus_gyrus)
+        * 2.6f * GRADUS_SECUNDAE;
+    /* via vera ad oculum: propius ubi murus obstat */
+    procul = 5.0f;
+    {
+        ScansioTactus t;
+
+        si (scansio_radium_mittere(cursus->facies, cursus->oculi_scopus,
+            stereometria_normalizare(_ad_oculum(cursus->facies_gyrus
+            + cursus->latus_gyrus + cursus->gyrus)), 5.3f, &t))
+        {
+            procul = t.distantia - 0.3f;
+        }
+    }
+    procul          = procul < 1.0f ? 1.0f : procul;
+    cursus->procul += (procul - cursus->procul)
+        * (procul < cursus->procul ? 14.0f : 2.0f) * GRADUS_SECUNDAE;
+}
+
 interior vacuum
 _gradi (
     Cursus* cursus)
@@ -761,6 +853,8 @@ _gradi (
     scansor_gradi(&cursus->scansor, &cursus->iussa, GRADUS_SECUNDAE);
     cursus->iussa.salit     = FALSUM;
     cursus->iussa.dimittit  = FALSUM;
+    cursus->iussa.resilit = FALSUM;
+    _oculum_curare(cursus);
     _metiri(cursus, &prior);
     cursus->oculi_scopus = stereometria_miscere(cursus->oculi_scopus,
         cursus->scansor.pectus, 3.0f * GRADUS_SECUNDAE);
@@ -812,6 +906,10 @@ _iussa_curare (
     si (ligamina_ictum(l, ACTIO_DIMITTIT))
     {
         cursus->iussa.dimittit = VERUM;
+    }
+    si (ligamina_ictum(l, ACTIO_RESILIT))
+    {
+        cursus->iussa.resilit = VERUM;
     }
     si (ligamina_ictum(l, ACTIO_ANSAE))
     {
@@ -933,9 +1031,9 @@ _scripturam_pingere (
     si (!cursus->fabula)
     {
         _scribere(cursus, TABULAE_ALTITUDO - XXII,
-            "WASD climb  Space leap  C let go  H holds");
+            "WASD climb  Space leap  E leap back  C drop");
         _scribere(cursus, TABULAE_ALTITUDO - XII,
-            "T cliff or house  R restart  Arrows turn  Q quit");
+            "H holds  T other wall  R again  Arrows turn  Q quit");
     }
     (vacuum)pictrix_tabulam_pingere(cursus->pro.pictrix,
         cursus->scriptura, VERUM);
@@ -958,19 +1056,19 @@ _oculus (
     constans Cursus* cursus)
 {
     StatuaOculus o;
-             f32 angulus  = cursus->gyrus * STEREOMETRIA_PI / 180.0f;
-             f32 procul   = 5.0f;
+             f32 gyrus = cursus->facies_gyrus + cursus->latus_gyrus
+                 + cursus->gyrus;
 
     memset(&o, ZEPHYRUM, magnitudo(o));
-    o.gyrus        = cursus->gyrus;
+    o.gyrus        = gyrus;
     o.inclinatio   = 6.0f;
     o.campus       = 42.0f;
     o.prope        = 0.1f;
     o.illuminatum  = VERUM;
     o.lux          = VECTOR(0.55f, 0.75f, 0.62f);
-    o.locus = stereometria_addere(cursus->oculi_scopus, VECTOR(procul
-        * -(f32)sin((f64)angulus), 0.55f, procul * (f32)cos(
-        (f64)angulus)));
+    o.locus = stereometria_addere(cursus->oculi_scopus,
+        stereometria_scalare(stereometria_normalizare(_ad_oculum(
+        gyrus)), cursus->procul));
     redde o;
 }
 
@@ -1126,9 +1224,11 @@ _ludere (
     horologium_ludi_initiare(&cursus->tempus, &passus, XVI, NIHIL);
     cursus->captura.basis  = o->basis;
     cursus->domus          = o->domus;
+    cursus->cursus         = o->cursus;
     cursus->fabula         = o->fabula;
     cursus->ansae_visae    = o->ansae;
-    cursus->gyrus          = 24.0f;
+    cursus->latus_gyrus    = 24.0f;
+    cursus->procul         = 5.0f;
     gradus_aequi_initiare(&cursus->gradus, GRADUS_PER_SECUNDAM,
         GRADUS_PER_QUADRUM);
     cursus->scriptura = tabula_pixelorum_creare_nuda(cursus->piscina,

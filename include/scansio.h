@@ -12,6 +12,9 @@
  *   - Pes ansam aut parietem quemvis premit; si deest, crura pendent.
  *   - Unum tantum bracchium et unum tantum crus simul movetur.
  *   - Ubi supra manus stari potest et sursum tenditur, corpus emergit.
+ *   - VIAM IPSE INVENIT: dum lusor tendit et reptando non itur, corpus
+ *     angulum circumit, salit, aut (deorsum) ad ansam inferiorem cadit.
+ *   - Per saxum liberum diu deorsum tendens labitur.
  *
  * Claves, picturam, ludum nescit. Gradus idem ex iussis iisdem.
  *
@@ -51,7 +54,10 @@ nomen enumeratio {
     SCANSOR_PENDET,        /* solis manibus */
     SCANSOR_COLLIGIT,      /* ante saltum */
     SCANSOR_SALIT,
-    SCANSOR_EMERGIT
+    SCANSOR_EMERGIT,
+    SCANSOR_CIRCUMIT,      /* angulum */
+    SCANSOR_LABITUR,       /* per saxum deorsum */
+    SCANSOR_STATUUM
 } ScansorStatus;
 
 nomen structura {
@@ -59,6 +65,7 @@ nomen structura {
     f32 sursum;
     b32 salit;             /* semel */
     b32 dimittit;          /* murum relinquere, semel */
+    b32 resilit;           /* a muro retro, semel */
 } ScansorIussa;
 
 nomen structura {
@@ -91,6 +98,12 @@ nomen structura {
                        s32  meta_ansa;
                        f32  via_duratio;
         StereometriaVector  humus;      /* ubi emersus stabit */
+        StereometriaVector  foras_ab;   /* saltus, anguli */
+                       f32  haesio;     /* quamdiu via clausa sit */
+                       f32  descensus;  /* quamdiu deorsum tendatur */
+                       f32  dimissa;    /* altitudo ansae relictae */
+                       f32  latus;      /* angulus: dextra I, laeva -I */
+                       b32  altera;     /* manus altera iam secuta */
                        i32  passus;     /* membra mota (legendum) */
                        i32  saltus;
 } Scansor;
