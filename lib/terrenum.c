@@ -1054,6 +1054,27 @@ _altitudo_formularum (
                        f32  x,
                        f32  z);
 
+i32
+terrenum_formas_perpetuas_tenere (
+    TerrenumForma* formae,
+              i32  capacitas)
+{
+    i32 manent = ZEPHYRUM;
+    i32 k;
+
+    per (k = ZEPHYRUM; formae && k < capacitas; k++)
+    {
+        TerrenumForma f = formae[k];
+
+        memset(&formae[k], ZEPHYRUM, magnitudo(TerrenumForma));
+        si (f.altitudo && f.perpetua)
+        {
+            formae[manent++] = f;
+        }
+    }
+    redde manent;
+}
+
 f32
 terrenum_altitudo_nuda (
     constans TerrenumRegio* regio,

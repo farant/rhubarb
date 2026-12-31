@@ -191,6 +191,7 @@ _formam_ponere (
     f->radius            = RADIUS;
     f->margo             = MARGO;
     f->basis             = basis;
+    f->perpetua          = VERUM;
     f->spatium_rerum     = 6.0f;
     f->spatium_graminis  = 0.4f;
     /* intra oppidum spatium multo infra hoc est (oppidum.c) */
