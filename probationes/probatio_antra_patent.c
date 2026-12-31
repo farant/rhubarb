@@ -5,6 +5,7 @@
 #include "credo.h"
 #include "ambulator_sedes.h"
 #include "ambulator_silva.h"
+#include "ambulator_schisti.h"
 #include "antrum.h"
 #include "castella_loca.h"
 #include "orbis_terrenum.h"
@@ -32,6 +33,7 @@ nomen enumeratio {
     SAXUM_SCHISTUS,
     SAXUM_TOFUS,
     SAXUM_SOLUTUM,
+    SAXUM_FORMA,       /* pinnae, iuga, cataractae */
     SAXORUM_GENERA
 } SaxiGenus;
 
@@ -40,21 +42,23 @@ nomen structura {
     i32 petrae[SAXORUM_GENERA];     /* ora apud quae petra illa stat */
     i32 portae[SAXORUM_GENERA];     /* ora clausa in porta */
     i32 viae[SAXORUM_GENERA];       /* clausa in via sola */
+    f32 proxima;                    /* via a vestigio formae proximo */
     i32 folia;                      /* ora in quibus folia pendent */
 } Census;
 
 /* mundus: insula ex saxis aut vetus */
 interior b32
 _regionem_parare (
-          Piscina* piscina,
-              i32  semen,
-              s32  latus,
-              b32  ex_saxis,
-    TerrenumRegio* regio,
-   TerrenumPetrae* petrae,
-    TerrenumTofus* tofus,
-       OrbisClima* clima,
-   AmbulatorSedes* sedes)
+          Piscina*  piscina,
+              i32   semen,
+              s32   latus,
+              b32   ex_saxis,
+    TerrenumRegio*  regio,
+   TerrenumPetrae*  petrae,
+    TerrenumTofus*  tofus,
+       OrbisClima*  clima,
+   AmbulatorSedes*  sedes,
+    OrbisTerrenum** orbis)
 {
         AmbulatorSedesMores  mores;
               OrbisTerrenum* o;
@@ -71,7 +75,8 @@ _regionem_parare (
     {
         redde FALSUM;
     }
-    regio->sine_plano_aquae = VERUM;
+    regio->sine_plano_aquae  = VERUM;
+    *orbis                   = o;
     si (ex_saxis)
     {
         regio->calor = 0.5f;
@@ -245,6 +250,27 @@ _os_metiri (
             }
         }
     }
+    /* vestigia formarum: tota via extra ea */
+    per (j = ZEPHYRUM; regio->nudum && j <= XX; j++)
+    {
+        per (i = -II; i <= II; i++)
+        {
+            f32 ante  = TENEBRAE + (VIAE_FINIS - TENEBRAE) * (f32)j
+                / 20.0f;
+            f32 latus = VIAE_DIMIDIUM * (f32)i / 2.0f;
+            f32 s     = regio->nudum(regio->nudi_datum,
+                os->x + os->foras_x * ante + os->foras_z * latus,
+                os->z + os->foras_z * ante - os->foras_x * latus);
+
+            census->proxima = s < census->proxima ? s : census->proxima;
+            adest[SAXUM_FORMA] = adest[SAXUM_FORMA] || s < 20.0f;
+            si (s < 0.0f)
+            {
+                *(ante < PORTAE_FINIS ? &porta[SAXUM_FORMA]
+                    : &semita[SAXUM_FORMA]) = -s + 1.0f;
+            }
+        }
+    }
     census->orum++;
     census->folia += pendent ? I : ZEPHYRUM;
     per (k = ZEPHYRUM; k < SAXORUM_GENERA; k++)
@@ -281,14 +307,34 @@ _insulam_metiri (
           TerrenumTofus  tofus;
              OrbisClima  clima;
          AmbulatorSedes  sedes;
+       AmbulatorSchisti  schisti;
+          OrbisTerrenum* orbis;
            CastellaLoca* loca;
                     s32  semis = latus / XVI + II;
                     s32  i;
                     s32  j;
 
     memset(census, ZEPHYRUM, magnitudo(*census));
+    census->proxima = 1.0e9f;
+    memset(&schisti, ZEPHYRUM, magnitudo(schisti));
     CREDO_NECESSE (_regionem_parare(c->piscina, semen, latus, ex_saxis,
-        &regio, &petrae, &tofus, &clima, &sedes));
+        &regio, &petrae, &tofus, &clima, &sedes, &orbis));
+    si (   ex_saxis && ambulator_schisti_incipere(&schisti, c->piscina,
+            orbis->loca, orbis->locorum, orbis->cataractae, &regio,
+            petrae.directio, petrae.inclinatio, 100.0f, ZEPHYRUM,
+            NIHIL, NIHIL))
+    {
+        ambulator_schisti_regioni_dare(&schisti, &regio);
+    }
+    si (   ex_saxis && ambulator_graniti_incipere(&graniti, c->piscina,
+            orbis->loca, orbis->locorum, &regio, 100.0f, ZEPHYRUM,
+            NIHIL, NIHIL))
+    {
+        ambulator_graniti_regioni_dare(&graniti,
+            schisti.valet ? &schisti : NIHIL, &regio);
+    }
+    imprimere("formae: schisti %u\n",
+        (insignatus integer)schisti.locorum);
     loca = castella_loca_creare(c->piscina, &regio);
     CREDO_NECESSE (loca != NIHIL);
     per (j = -semis; j < semis; j++)
@@ -318,6 +364,12 @@ _insulam_metiri (
         }
     }
     castella_loca_destruere(loca);
+    ambulator_schisti_finire(&schisti);
+    imprimere("formae: apud ora %u, porta clausa %u, via clausa %u, proxima %.1f\n",
+        (insignatus integer)census->petrae[SAXUM_FORMA],
+        (insignatus integer)census->portae[SAXUM_FORMA],
+        (insignatus integer)census->viae[SAXUM_FORMA],
+        (f64)census->proxima);
     imprimere("semen %u latus %d: ora %u; apud ea: granitum %u schistus"
         " %u tofus %u solutae %u\n  porta clausa: %u %u %u %u; via"
         " clausa: %u %u %u %u; folia %u\n", (insignatus integer)semen,
