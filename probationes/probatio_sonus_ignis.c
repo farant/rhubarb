@@ -66,9 +66,9 @@ _sectio_crepitus (
       SonusIgnis s;
       SonusIgnis t;
              i32 k;
-             i32 numerus = ZEPHYRUM;
-             b32 idem    = VERUM;
-             b32 fines   = VERUM;
+             i32 numerus  = ZEPHYRUM;
+             b32 idem     = VERUM;
+             b32 fines    = VERUM;
 
     _initiare(c, &a);
     CREDO_NECESSE(sonus_ignis_parare(&s, &a, VII));

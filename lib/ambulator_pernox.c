@@ -348,7 +348,7 @@ ambulator_pernoctem_clavis (
     s32 clavis;
     s32 runa;
 
-    si (ambulator_pernox_tenet(a) && (e->genus == EVENTUS_MUS_MOTUS
+    si (   ambulator_pernox_tenet(a) && (e->genus == EVENTUS_MUS_MOTUS
         || e->genus == EVENTUS_MUS_DEPRESSUS))
     {
         _murem_accipere(a, e);
