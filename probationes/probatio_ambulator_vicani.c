@@ -130,8 +130,446 @@ _sectio_oppida (
     }
 }
 
+
+/* ==================================================
+ * TREMOR: quotiens ambulans intra dimidiam secundam huc et illuc
+ * flectatur. Solum loca et anguli picti mensurantur, non causae.
+ * ================================================== */
+
+enumeratio {
+    TREMOR_SOLUS = 0,    /* nemo intra III unitates */
+    TREMOR_OBVIAM,       /* unus */
+    TREMOR_TURBA,        /* duo aut plures */
+    TREMOR_PERSONA,      /* persona ludi stat intra III */
+    TREMOR_TRANSIENS,    /* persona intra III ambulat */
+    TREMOR_ANGULUS,      /* solus, ubi via flectitur */
+    TREMOR_ANGUSTIAE,    /* solus, inter muros propinquos */
+    TREMORIS_GENERA
+};
+
+nomen structura {
+    f32 secundae;
+    i32 viae;      /* via huc et illuc flexa */
+    i32 frontis;   /* frons huc et illuc versa */
+    i32 cursus;    /* celeritas uno gradu saltans */
+    i32 cycli;     /* gressus et quies permutati */
+    f32 tacti;     /* secundae quibus alius intra 0.5 est */
+} Tremor;
+
+nomen structura {
+    f32 x;
+    f32 z;
+    f32 angulus;
+    f32 directio;
+    f32 celeritas;
+    f32 via_tempus;      /* ex ultimo flexu */
+    f32 frons_tempus;
+    f32 cyclus_tempus;
+    s32 via_signum;
+    s32 frons_signum;
+    s32 cyclus;
+    b32 valet;
+} TremorPrior;
+
+/* directio personae ductae */
+hic_manens f32 hic_x = 0.0f;
+hic_manens f32 hic_z = 1.0f;
+
+interior f32
+_angulus_brevis (
+    f32 a)
+{
+    dum (a > 3.14159265f)
+    {
+        a -= 6.2831853f;
+    }
+    dum (a < -3.14159265f)
+    {
+        a += 6.2831853f;
+    }
+    redde a;
+}
+
+/* flexus contra priorem recentem numeratur */
+interior i32
+_flexus (
+    f32  g,
+    f32  limes,
+    f32  dt,
+    s32* signum,
+    f32* tempus)
+{
+    s32 s = g > limes ? 1 : g < -limes ? -1 : 0;
+    i32 r;
+
+    *tempus += dt;
+    si (!s)
+    {
+        redde ZEPHYRUM;
+    }
+    r        = s == -*signum && *tempus < 0.5f ? (i32)I : (i32)ZEPHYRUM;
+    *signum  = s;
+    *tempus  = 0.0f;
+    redde r;
+}
+
+interior s32
+_condicio (
+       constans IncolaVita* v,
+                       s32  index,
+    constans VitaSpectator* persona,
+                       b32  ambulat)
+{
+    constans VitaIncola* a          = &v->incolae[index];
+                    s32  propinqui  = 0;
+                    s32  j;
+
+    si (   persona->adest && (persona->x - a->x) * (persona->x - a->x)
+        + (persona->z - a->z) * (persona->z - a->z) < 9.0f)
+    {
+        redde ambulat ? TREMOR_TRANSIENS : TREMOR_PERSONA;
+    }
+    per (j = 0; j < v->incolarum; j++)
+    {
+        f32 d_x = v->incolae[j].x - a->x;
+        f32 d_z = v->incolae[j].z - a->z;
+
+        propinqui += j != index && d_x * d_x + d_z * d_z < 9.0f;
+    }
+    si (propinqui)
+    {
+        redde propinqui > 1 ? TREMOR_TURBA : TREMOR_OBVIAM;
+    }
+    si (a->status != VITA_AMBULAT || a->locus + 1 >= a->viae)
+    {
+        redde TREMOR_SOLUS;
+    }
+    per (j = a->locus; j <= a->locus + 1; j++)
+    {
+        constans VitaLocus* l = &a->via[j];
+
+        si (   j > 0 && j + 1 < a->viae && (l->x - a->x) * (l->x - a->x)
+            + (l->z - a->z) * (l->z - a->z) < 2.25f
+            && fabs((f64)_angulus_brevis((f32)atan2((f64)(l[1].x
+                - l->x),
+            (f64)(l[1].z - l->z)) - (f32)atan2((f64)(l->x - l[-1].x),
+            (f64)(l->z - l[-1].z)))) > 0.5)
+        {
+            redde TREMOR_ANGULUS;
+        }
+    }
+    redde a->via[a->locus].spatium < 0.6f ? TREMOR_ANGUSTIAE
+        : TREMOR_SOLUS;
+}
+
+/* ambulans alium fere intrat */
+interior b32
+_tangitur (
+    constans IncolaVita* v,
+                    s32  index)
+{
+    constans VitaIncola* a = &v->incolae[index];
+                    s32  j;
+
+    per (j = 0; a->status == VITA_AMBULAT && j < v->incolarum; j++)
+    {
+        f32 d_x = v->incolae[j].x - a->x;
+        f32 d_z = v->incolae[j].z - a->z;
+
+        si (j != index && d_x * d_x + d_z * d_z < 0.25f)
+        {
+            redde VERUM;
+        }
+    }
+    redde FALSUM;
+}
+
+interior vacuum
+_tremorem_metiri (
+    constans VitaIncola* a,
+            TremorPrior* t,
+                    f32  dt,
+                 Tremor* exitus)
+{
+    f32 d_x        = a->x - t->x;
+    f32 d_z        = a->z - t->z;
+    f32 celeritas  = (f32)sqrt((f64)(d_x * d_x + d_z * d_z)) / dt;
+    f32 directio   = t->directio;
+    b32 ambulat    = a->status == VITA_AMBULAT;
+
+    si (celeritas > 0.15f)
+    {
+        directio = (f32)atan2((f64)d_x, (f64)d_z);
+    }
+    si (ambulat && t->valet)
+    {
+        exitus->secundae  += dt;
+        exitus->viae      += _flexus(_angulus_brevis(directio
+            - t->directio), 0.08f, dt, &t->via_signum, &t->via_tempus);
+        exitus->frontis += _flexus(_angulus_brevis(a->angulus
+            - t->angulus), 0.4f * dt, dt, &t->frons_signum,
+            &t->frons_tempus);
+        exitus->cursus += fabs((f64)(celeritas - t->celeritas)) > 0.3
+            * (f64)a->celeritas ? (i32)I : (i32)ZEPHYRUM;
+        t->cyclus_tempus += dt;
+        si (a->cyclus != t->cyclus)
+        {
+            exitus->cycli     += t->cyclus_tempus < 0.5f ? (i32)I
+                : (i32)ZEPHYRUM;
+            t->cyclus_tempus  = 0.0f;
+        }
+    }
+    alioquin
+    {
+        t->via_signum     = t->frons_signum = 0;
+        t->via_tempus     = t->frons_tempus = 0.0f;
+        t->cyclus_tempus  = 9.0f;
+    }
+    t->x          = a->x;
+    t->z          = a->z;
+    t->angulus    = a->angulus;
+    t->directio   = directio;
+    t->celeritas  = celeritas;
+    t->cyclus     = a->cyclus;
+    t->valet      = ambulat;
+}
+
+/* persona ante ambulantem in via ponitur et ibi manet */
+interior vacuum
+_personam_ponere (
+    constans IncolaVita* v,
+                    s32  quis,
+          VitaSpectator* persona)
+{
+    s32 k;
+
+    per (k = 0; k < v->incolarum; k++)
+    {
+        constans VitaIncola* a = &v->incolae[(quis + k) % v->incolarum];
+
+        si (a->status == VITA_AMBULAT)
+        {
+            persona->adest  = VERUM;
+            persona->x      = a->x + 3.5f * (f32)sin((f64)a->angulus);
+            persona->y      = a->y;
+            persona->z      = a->z + 3.5f * (f32)cos((f64)a->angulus);
+            redde;
+        }
+    }
+}
+
+/* persona per vicanos ambulat: ad unum, per eum, ultra eum, retro */
+interior vacuum
+_personam_ducere (
+    constans IncolaVita* v,
+                    s32  quis,
+          VitaSpectator* persona)
+{
+    constans VitaIncola* a    = &v->incolae[quis % v->incolarum];
+                    f32  d_x  = a->x - persona->x;
+                    f32  d_z  = a->z - persona->z;
+                    f32  d    = (f32)sqrt((f64)(d_x * d_x + d_z * d_z));
+
+    si (!persona->adest || d > 12.0f)
+    {
+        hic_x           = -(f32)sin((f64)a->angulus);
+        hic_z           = -(f32)cos((f64)a->angulus);
+        persona->adest  = VERUM;
+        persona->x      = a->x + 4.0f * (f32)sin((f64)a->angulus);
+        persona->z      = a->z + 4.0f * (f32)cos((f64)a->angulus);
+        persona->y      = a->y;
+        redde;
+    }
+    /* per eum recta transit et quinque unitates ultra; tum redit */
+    si (d > 5.0f)
+    {
+        persona->y  = a->y;
+        hic_x       = d_x / d;
+        hic_z       = d_z / d;
+    }
+    persona->x += hic_x * 4.0f / 60.0f;
+    persona->z += hic_z * 4.0f / 60.0f;
+}
+
+interior b32
+_oppidum_parare (
+     Piscina* piscina,
+         i32  semen,
+    VitaRete* rete)
+{
+        OppidumPraecepta  praecepta = oppidum_praecepta_ordinaria();
+    constans OppidumRete* oppidi;
+            OppidumLocus* locus     = (OppidumLocus*)
+                piscina_allocare_ordinatum(piscina, magnitudo(*locus),
+                VIII);
+            OppidumMunia* munia;
+
+    praecepta.semen = semen;
+    memset(locus, ZEPHYRUM, magnitudo(*locus));
+    locus->clivus.semen  = semen;
+    locus->oppidum       = oppidum_struere(piscina, &praecepta,
+        oppidum_clivi_altitudo, &locus->clivus);
+    si (!locus->oppidum)
+    {
+        redde FALSUM;
+    }
+    munia = oppidum_munia_struere(piscina, locus->oppidum,
+        oppidum_rete_nudum_struere(piscina, locus->oppidum),
+        oppidum_munia_formae());
+    si (!munia)
+    {
+        redde FALSUM;
+    }
+    oppidum_munia_occupare(locus->oppidum, munia);
+    oppidi = oppidum_rete_struere(piscina, locus->oppidum);
+    redde oppidi
+        && ambulator_vicorum_rete(piscina, locus, oppidi, munia,
+        rete);
+}
+
+interior vacuum
+_sectio_tremor (
+    CredoContextus* c)
+{
+    hic_manens constans character* constans TITULI[TREMORIS_GENERA] = {
+        "solus", "obviam", "turba", "persona", "transiens", "angulus",
+        "angustiae" };
+    Tremor omnes[TREMORIS_GENERA];
+       f32 loquentes   = 0.0f;
+       f32 ambulantes  = 0.0f;
+       i32 semen;
+       s32 k;
+
+    (vacuum)c;
+    memset(omnes, ZEPHYRUM, magnitudo(omnes));
+    per (semen = I; semen <= OPPIDA; semen++)
+    {
+             VitaRete  rete;
+           IncolaVita* v;
+              Piscina* piscina = piscina_generare_dynamicum("tremor",
+                  M * M);
+        VitaSpectator persona;
+          TremorPrior prior[INCOLARUM];
+                  s32 q;
+
+        CREDO_NECESSE(piscina != NIHIL);
+        CREDO_NECESSE(_oppidum_parare(piscina, semen, &rete));
+        v = incola_vitam_creare(piscina, &rete, semen, INCOLARUM);
+        CREDO_NECESSE(v != NIHIL);
+        memset(&persona, ZEPHYRUM, magnitudo(persona));
+        memset(prior, ZEPHYRUM, magnitudo(prior));
+        /* minuta terna: sine persona, stante, ambulante */
+        per (q = 0; q < 32400; q++)
+        {
+            si (q >= 21600)
+            {
+                _personam_ducere(v, q / 360, &persona);
+            }
+            alioquin si (q >= 10800 && q % 480 == 0)
+            {
+                _personam_ponere(v, q / 480, &persona);
+            }
+            incola_vitam_agere(v, 1.0f / 60.0f, &persona);
+            per (k = 0; k < v->incolarum; k++)
+            {
+                s32 genus = _condicio(v, k, &persona, q >= 21600);
+
+                loquentes += v->incolae[k].status == VITA_LOQUITUR
+                    ? 1.0f / 60.0f : 0.0f;
+                ambulantes += v->incolae[k].status == VITA_AMBULAT
+                    ? 1.0f / 60.0f : 0.0f;
+
+                _tremorem_metiri(&v->incolae[k], &prior[k], 1.0f
+                    / 60.0f,
+                    &omnes[genus]);
+                omnes[genus].tacti += _tangitur(v, k) ? 1.0f / 60.0f
+                    : 0.0f;
+            }
+        }
+        piscina_destruere(piscina);
+    }
+    imprimere("  tremor: loquentes %.3f, ambulantes %.3f\n", (duplex)(
+        loquentes / (540.0f * OPPIDA * INCOLARUM)), (duplex)(ambulantes
+        / (540.0f * OPPIDA * INCOLARUM)));
+    per (k = 0; k < TREMORIS_GENERA; k++)
+    {
+        constans Tremor* t = &omnes[k];
+                    f32  m = t->secundae / 60.0f + 0.001f;
+
+        imprimere("  tremor %-8s %7.0f s; in minuto: via %7.2f, frons "
+            "%7.2f, cursus %7.2f, cycli %7.2f, tacti %.2f s\n",
+            TITULI[k],
+            (duplex)t->secundae, (duplex)((f32)t->viae / m),
+            (duplex)((f32)t->frontis / m), (duplex)((f32)t->cursus / m),
+            (duplex)((f32)t->cycli / m), (duplex)(t->tacti / m));
+        CREDO_GRADUS("nemo huc et illuc tremit");
+        CREDO_VERUM((f32)t->viae < 8.0f * m);
+        CREDO_VERUM((f32)t->frontis < 25.0f * m);
+        /* ad quemque flexum via uno gradu angulum secat;
+         * ante personam incurrentem statim consistitur */
+        CREDO_VERUM((f32)t->cursus < (k == TREMOR_ANGULUS
+            ? 15.0f : k == TREMOR_TRANSIENS ? 35.0f : 8.0f) * m);
+        CREDO_VERUM((f32)t->cycli < 4.0f * m);
+        CREDO_VERUM(t->tacti < 2.0f * m);
+    }
+}
+
+/* persona vicanum non transit, sed circa eum labitur */
+interior vacuum
+_sectio_cedere (
+    CredoContextus* c)
+{
+     AmbulatorVicani  v;
+          IncolaVita  vita;
+          VitaIncola* incolae;
+         MundusSolum* solum;
+        MundusCorpus  corpus;
+                 f32  minima = 9.0f;
+                 s32  q;
+
+    incolae = (VitaIncola*)piscina_allocare_ordinatum(c->piscina,
+        magnitudo(VitaIncola), VIII);
+    memset(&v, ZEPHYRUM, magnitudo(v));
+    memset(&vita, ZEPHYRUM, magnitudo(vita));
+    memset(incolae, ZEPHYRUM, magnitudo(*incolae));
+    memset(&corpus, ZEPHYRUM, magnitudo(corpus));
+    solum = (MundusSolum*)piscina_allocare_ordinatum(c->piscina,
+        magnitudo(MundusSolum), VIII);
+    memset(solum, ZEPHYRUM, magnitudo(*solum));
+    solum->latitudo  = XL;
+    solum->altitudo  = XL;
+    solum->origo_x   = -5.0f;
+    solum->origo_z   = -5.0f;
+    solum->genera    = (i8*)piscina_allocare(c->piscina, XL * XL);
+    solum->altitudines  = (f32*)piscina_allocare_ordinatum(c->piscina,
+        XL * XL * magnitudo(f32), IV);
+    memset(solum->genera, (integer)MUNDUS_SOLUM_GRESSIBILE, XL * XL);
+    memset(solum->altitudines, ZEPHYRUM, XL * XL * magnitudo(f32));
+    vita.incolae    = incolae;
+    vita.incolarum  = 1;
+    v.vita          = &vita;
+    corpus.radius   = MUNDUS_CORPORIS_RADIUS;
+    corpus.x        = 0.1f;
+    corpus.z        = -3.0f;
+    per (q = 0; q < 90; q++)
+    {
+        f32 d;
+
+        corpus.z += 4.0f / 60.0f;
+        (vacuum)ambulator_vicanis_cedere(&v, solum, &corpus);
+        d       = (f32)sqrt((f64)(corpus.x * corpus.x + corpus.z
+            * corpus.z));
+        minima  = d < minima ? d : minima;
+    }
+    CREDO_GRADUS("numquam in eo, et praeterit");
+    CREDO_VERUM(minima > AMBULATOR_VICANI_SPATIUM - 0.01f);
+    CREDO_VERUM(corpus.z > 2.0f);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "oppida", _sectio_oppida, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "tremor", _sectio_tremor, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "cedere", _sectio_cedere, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

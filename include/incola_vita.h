@@ -166,6 +166,11 @@ nomen structura {
                     s32 locus;            /* proxime relictus */
                     f32 progressus;       /* ab eo, unitates */
                     f32 latus;            /* a medio ad dextram */
+                    f32 velox;            /* celeritas vera */
+                    f32 latus_velox;      /* ad dextram, in secunda */
+                    f32 petitum;          /* latus quod tenere vult */
+                    s32 transit;          /* quem premere liceat; -I */
+                    f32 haesitat;         /* donec iterum procedat */
                     b32 integra;          /* via ad finem pervenit */
                     s32 punctum;          /* ultimum tactum */
                     s32 statio;           /* petita aut occupata; -I */
@@ -203,6 +208,9 @@ nomen structura {
             s32* sequentes;
             s32* ordo;
             s32  clausum;      /* punctum vitandum; -I nullum */
+            f32  personae_x;   /* gradu priore */
+            f32  personae_z;
+            f32  personae_velox;    /* lenita */
            Sors  sors;
 } IncolaVita;
 
