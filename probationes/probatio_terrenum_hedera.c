@@ -175,7 +175,8 @@ _folia (
     memset(umor, ZEPHYRUM, magnitudo(*umor));
     CREDO_NECESSE (terrenum_molem_struere(regio, cx, 0.0f, 32.0f,
         &forma, piscina, &moles));
-    CREDO_VERUM (terrenum_hederam_struere(regio, &moles, SEMEN,
+    CREDO_VERUM (terrenum_hederam_struere(regio, &moles, NIHIL,
+        ZEPHYRUM, SEMEN,
         piscina, umor));
     per (k = ZEPHYRUM; k < umor->triangula; k++)
     {
@@ -222,7 +223,8 @@ _sectio_hedera (
     CREDO_GRADUS("planities sine pariete: nulla; argumenta prava");
     CREDO_AEQUALIS_I32 (_folia(&regio, &tofus, 192.0f, piscina, &a),
         ZEPHYRUM);
-    CREDO_FALSUM (terrenum_hederam_struere(&regio, NIHIL, SEMEN,
+    CREDO_FALSUM (terrenum_hederam_struere(&regio, NIHIL, NIHIL,
+        ZEPHYRUM, SEMEN,
         piscina, &a));
     piscina_destruere(piscina);
 }
