@@ -9645,6 +9645,29 @@ _locum_notare (
 
 /* quoque quadro, ubi persona in solo stat. In aere, muro, aqua, antro:
  * locus prior manet; qui volat solum tutum sub se notat */
+/* servatum altitudinem non habet: in oppido locus tantum notatur unde eadem
+ * altitudo redit. Qui in tecto aut sub fornice alio strato stat, eum
+ * servatum in via proxima ubi modo stetit reddit */
+interior b32
+_locus_redibit (
+    constans Cursus* cursus,
+                f32  x,
+                f32  z)
+{
+    constans MundusLusor* l = &cursus->ambulator.latus.lusor;
+                     f32  y = 0.0f;
+
+    si (   !cursus->oppidi_onus.locus
+        || ambulator_oppidum_distantia(&cursus->oppidi_onus, x, z)
+            > 0.0f)
+    {
+        redde VERUM;
+    }
+    redde mundus_solum_stare(l->mundus.solum, x, z, l->corpus.radius)
+        && mundus_solum_altitudo(l->mundus.solum, x, z, &y)
+        && y - l->corpus.y < 0.6f && l->corpus.y - y < 0.6f;
+}
+
 interior vacuum
 _locum_curare (
     Cursus* cursus)
@@ -9666,7 +9689,11 @@ _locum_curare (
             || c->status == MUNDUS_STATUS_AMBULAT
             || c->status == MUNDUS_STATUS_CURRIT))
     {
-        _locum_notare(cursus, x, z);
+        si (ambulator_aliger_tenet(&cursus->aliger)
+            || _locus_redibit(cursus, x, z))
+        {
+            _locum_notare(cursus, x, z);
+        }
     }
 }
 
