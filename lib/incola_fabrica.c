@@ -6,7 +6,7 @@
 
 #define TABULAE_LATUS        DXII
 #define TABULAE_ALTITUDO     MXXIV    /* summa; quanta opus est servatur */
-#define TRIANGULA_MAXIMA     8192u
+#define TRIANGULA_MAXIMA     12288u
 #define MARGO                II
 #define GRADUS               (STEREOMETRIA_PI / 180.0f)
 

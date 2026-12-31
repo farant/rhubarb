@@ -19,6 +19,7 @@
 #include "delineare_mandata.h"
 #include "filum.h"
 #include "forma_locanda.h"
+#include "heros_procyon.h"
 #include "heros_vulpes.h"
 #include "mundus_oculi_situs.h"
 #include "tempus.h"
@@ -58,6 +59,7 @@ nomen structura {
     constans character* basis;
     constans character* tabula;
     constans character* cyclus;
+    constans character* figura;       /* vulpes, procyon */
     constans character* scribendum;   /* plagula GLB */
     constans character* habitus;  /* unda aut sella; NIHIL: cyclus */
                    f32  tempus;
@@ -89,7 +91,7 @@ _usus (vacuum)
         "usage: heros_specimen [-exemplar GLB] [-caput] [-cyclus NAME]"
         " [-tempus S]\n"
         "                      [-quadra N] [-gyrus DEG] [-tabula PATH]\n"
-        "                      [-ludus] [-mensura FRAMES] [-habitus unda|sella] [-scribe GLB]\n"
+        "                      [-ludus] [-mensura FRAMES] [-habitus unda|sella] [-scribe GLB] [-figura vulpes|procyon]\n"
         "                      [-magnitudo WxH] [-basis PATH]\n"
         "Draws the player figure from four sides to PATH.png, below the"
         " model in GLB.\n"
@@ -109,6 +111,7 @@ _optiones_legere (
     integer a;
 
     memset(o, ZEPHYRUM, magnitudo(*o));
+    o->figura    = "vulpes";
     o->basis     = DIRECTORIUM "/heros";
     o->latitudo  = 2000u;
     o->altitudo  = 1300u;
@@ -145,6 +148,10 @@ _optiones_legere (
         alioquin si (strcmp(argv[k], "-cyclus") == ZEPHYRUM)
         {
             o->cyclus = valor;
+        }
+        alioquin si (strcmp(argv[k], "-figura") == ZEPHYRUM)
+        {
+            o->figura = valor;
         }
         alioquin si (strcmp(argv[k], "-scribe") == ZEPHYRUM)
         {
@@ -294,13 +301,16 @@ _formas_parare (
         cursus->formarum = I;
     }
     cursus->heros  = cursus->formarum;
-    statua         = heros_vulpes(cursus->piscina);
-    si (!statua || !heros_motus_addere(statua, cursus->piscina))
+    statua         = strcmp(o->figura, "procyon") == ZEPHYRUM
+        ? heros_procyon(cursus->piscina) : heros_vulpes(cursus->piscina);
+    si (!statua || !heros_motus_vestiti_addere(statua,
+        strcmp(o->figura, "procyon") == ZEPHYRUM
+        ? HEROIS_PROCYONIS_VESTIS : 0.0f, cursus->piscina))
     {
         fprintf(stderr, "heros_specimen: cannot build the figure\n");
         redde FALSUM;
     }
-    _referre("vulpes", statua);
+    _referre(o->figura, statua);
     si (o->scribendum && !_glb_scribere(cursus, statua, o->scribendum))
     {
         fprintf(stderr, "heros_specimen: cannot write %s\n",

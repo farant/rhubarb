@@ -4,6 +4,7 @@
 #include "heros.h"
 #include "heros_motus.h"
 #include "heros_plagula.h"
+#include "heros_procyon.h"
 #include "heros_vulpes.h"
 #include "incola.h"
 #include "mundus_forma.h"
@@ -239,12 +240,51 @@ _sectio_plagula (
         piscina_suitae).mensura, ZEPHYRUM);
 }
 
+interior vacuum
+_sectio_procyon (
+    CredoContextus* ctx)
+{
+    StereometriaMatrix m[HEROIS_ARTICULI];
+                Statua* s = heros_procyon(piscina_suitae);
+                   s32 ictus;
+
+    (vacuum)ctx;
+    CREDO_NON_NIHIL(s);
+    CREDO_AEQUALIS_I32(s->nodorum, (i32)HEROIS_ARTICULI);
+    CREDO_VERUM(heros_motus_vestiti_addere(s,
+        HEROIS_PROCYONIS_VESTIS, piscina_suitae));
+    CREDO_GRADUS("stella virgae solum cum ferit micat");
+    ictus = _cyclus(s, "attack_1");
+    statua_positura(s, _cyclus(s, "walk"), 0.2f, m);
+    CREDO_VERUM(fabs((f64)m[HEROIS_SCINTILLA].e[V]) < 0.001);
+    statua_positura(s, ictus, heros_motus_ictus(s, ictus), m);
+    CREDO_VERUM(stereometria_longitudo(stereometria_vector(
+        m[HEROIS_SCINTILLA].e[ZEPHYRUM], m[HEROIS_SCINTILLA].e[I],
+        m[HEROIS_SCINTILLA].e[II])) > 0.3f);
+    CREDO_GRADUS("petasus, perspicilla, virga demuntur");
+    heros_partes_celare(m, HEROS_PARS_PILLEUS | HEROS_PARS_BACULUM
+        | HEROS_PARS_PERSPICILLA);
+    CREDO_VERUM(fabs((f64)m[HEROIS_PETASI_APEX].e[V]) < 0.001);
+    CREDO_VERUM(fabs((f64)m[HEROIS_PERSPICILLA].e[V]) < 0.001);
+    CREDO_VERUM(fabs((f64)m[HEROIS_SCINTILLA].e[V]) < 0.001);
+    CREDO_GRADUS("in ludis eligitur");
+    {
+        constans PersonaLudi* p = persona_ludi(personam_ludi_invenire(
+            "procyon"));
+
+        CREDO_NON_NIHIL(p);
+        CREDO_VERUM(statua_glb_legere(heros_plagula(p->via,
+            piscina_suitae), piscina_suitae).successus);
+    }
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "ossa", _sectio_ossa, NIHIL, NIHIL, NIHIL, NIHIL },
     { "cycli", _sectio_cycli, NIHIL, NIHIL, NIHIL, NIHIL },
     { "motus", _sectio_motus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "partes", _sectio_partes, NIHIL, NIHIL, NIHIL, NIHIL },
     { "plagula", _sectio_plagula, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "procyon", _sectio_procyon, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

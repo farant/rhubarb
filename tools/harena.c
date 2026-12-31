@@ -332,7 +332,7 @@ _usus (vacuum)
         "              [-gigas [-duo]] [-truces 1..3 [-duo]]"
         " [-insidiae]\n"
         "       harena -rogare WORDS\n"
-        "characters: fox rabbit golem raccoon giraffe mushroom"
+        "characters: fox rabbit golem raccoon giraffe mushroom vulpes procyon"
         " aviator\n");
     redde II;
 }

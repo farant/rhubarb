@@ -79,6 +79,7 @@ nomen structura {
        Sedes sedes[CLAVES][HEROIS_ARTICULI];
          f32 scalae[CLAVES][HEROIS_ARTICULI];
          i32 clavium;
+                  f32 latus_vestis;
 } Officina;
 
 hic_manens constans f32 QUIES[PARTES][IV] = {
@@ -1148,6 +1149,27 @@ _membrum_ponere (
     sedes[finis].rotatio   = sedes[medius].rotatio;
 }
 
+/* manus demissa et cubitus extra vestem amplam: ellipsis circa corpus */
+interior f32
+_extra_vestem (
+             f32  latus,
+             f32  signum,
+    constans f32* m)
+{
+    f32 demissa = (2.25f - m[I]) / 0.45f;
+    f32 z = (m[II] + 0.05f) / 0.62f;
+    f32 x;
+
+    si (latus <= 0.0f || demissa <= 0.0f || z * z >= 1.0f)
+    {
+        redde m[ZEPHYRUM];
+    }
+    demissa  = demissa > 1.0f ? 1.0f : demissa;
+    x        = latus * (f32)sqrt(1.0 - (f64)(z * z)) - signum
+        * m[ZEPHYRUM];
+    redde x <= 0.0f ? m[ZEPHYRUM] : m[ZEPHYRUM] + signum * x * demissa;
+}
+
 interior vacuum
 _corpus_ponere (
     constans Cursus* c,
@@ -1194,6 +1216,7 @@ _corpus_ponere (
                  i32  pes   = (i32)HEROIS_PES_SINISTER + k;
           StereometriaVector meta;
           StereometriaVector polus;
+          StereometriaVector manu;
         constans Sedes* corpus = &s[HEROIS_CORPUS];
         f32 gyrus[III];
 
@@ -1201,12 +1224,15 @@ _corpus_ponere (
         f32 elata = (m[I] - 2.1f) / 0.8f;
 
         elata  = elata < 0.0f ? 0.0f : elata > 1.0f ? 1.0f : elata;
+        manu   = _v(m);
+        manu.x = _extra_vestem(o->latus_vestis, signum, m);
         meta   = stereometria_addere(corpus->locus,
             stereometria_quaternio_vertere(corpus->rotatio,
-                stereometria_subtrahere(_v(m), heros_articuli_locus(
+                stereometria_subtrahere(manu, heros_articuli_locus(
                     HEROIS_CORPUS))));
         polus = stereometria_quaternio_vertere(corpus->rotatio,
-            stereometria_vector(signum * (0.35f + 0.60f * elata), -0.30f
+            stereometria_vector(signum * (0.35f + 0.60f * elata
+                + 0.30f * o->latus_vestis), -0.30f
                 - 0.40f * elata, -1.0f + 0.85f * elata));
         _membrum_ponere(s, (i32)HEROIS_BRACCHIUM_SINISTRUM + II * k,
             (i32)HEROIS_ANTEBRACCHIUM_SINISTRUM + II * k, manus, meta,
@@ -1247,6 +1273,8 @@ _corpus_ponere (
             s[HEROIS_BACULUM].locus, ad, stereometria_vector(0.3f, 0.4f,
                 1.0f));
     }
+    s[HEROIS_PERSPICILLA]  = _ex_parente(s, HEROIS_PERSPICILLA);
+    s[HEROIS_SCINTILLA]    = _ex_parente(s, HEROIS_SCINTILLA);
 }
 
 
@@ -1275,6 +1303,8 @@ hic_manens constans Pendulum PENDULA[] = {
         0.10f, 7.0f },
     { HEROIS_SACCUS, { 0.04f, -0.55f, 0.04f }, 60.0f, 4.0f, 0.75f, 0.35f,
         50.0f },
+    { HEROIS_PETASI_APEX, { 0.25f, 0.38f, -0.37f }, 260.0f, 9.0f, 0.0f,
+        0.35f, 16.0f },
     /* patina gravis ab unco libera: diu oscillat */
     { HEROIS_PATINA, { 0.0f, -0.42f, -0.02f }, 75.0f, 2.2f, 0.75f, 0.10f,
         38.0f },
@@ -1505,6 +1535,24 @@ _palpebra (
     redde a < 0.05f || b < 0.05f ? 0.12f : 1.0f;
 }
 
+/* stella virgae: ante ictum crescit, post eum exstinguitur, interim
+ * micat */
+interior f32
+_coruscatio (
+    constans Cursus* c,
+                f32  t)
+{
+    f32 a = t - c->ictus;
+    f32 v;
+
+    si (c->ictus < 0.0f)
+    {
+        redde 0.0f;
+    }
+    v = a < 0.0f ? 1.0f + a / 0.16f : 1.0f - a / 0.24f;
+    redde v <= 0.0f ? 0.0f : v * (1.0f + 0.22f * _sin(t * 11.0f));
+}
+
 interior b32
 _cyclum_coquere (
          StatuaCyclus* cyclus,
@@ -1567,6 +1615,8 @@ _cyclum_coquere (
         }
         o->scalae[k][HEROIS_BACULUM]            = manu ? 1.0f : 0.0f;
         o->scalae[k][HEROIS_BACULUM_SARCINAE]   = manu ? 0.0f : 1.0f;
+        o->scalae[k][HEROIS_SCINTILLA]          = _coruscatio(c,
+            tempora[k]);
         o->scalae[k][HEROIS_OCULUS_SINISTER]    = _palpebra(tempora[k],
             c->duratio);
         o->scalae[k][HEROIS_OCULUS_DEXTER] =
@@ -1597,6 +1647,8 @@ _cyclum_coquere (
             STATUA_SCALA, scala, piscina)
         && _canalem_scribere(cyclus, o, tempora,
             HEROIS_BACULUM_SARCINAE, STATUA_SCALA, scala, piscina)
+        && _canalem_scribere(cyclus, o, tempora, HEROIS_SCINTILLA,
+            STATUA_SCALA, scala, piscina)
         && _canalem_scribere(cyclus, o, tempora, HEROIS_OCULUS_SINISTER,
             STATUA_SCALA, scala, piscina)
         && _canalem_scribere(cyclus, o, tempora, HEROIS_OCULUS_DEXTER,
@@ -1609,8 +1661,9 @@ _cyclum_coquere (
  * ================================================== */
 
 b32
-heros_motus_addere (
+heros_motus_vestiti_addere (
      Statua* statua,
+        f32  latus_vestis,
     Piscina* piscina)
 {
      HerosMensurae m;
@@ -1634,6 +1687,10 @@ heros_motus_addere (
     o     = (Officina*)piscina_allocare_ordinatum(opus,
         magnitudo(Officina), VIII);
     bene  = o != NIHIL;
+    si (bene)
+    {
+        o->latus_vestis = latus_vestis;
+    }
     per (k = ZEPHYRUM; bene && k < CYCLORUM; k++)
     {
         bene = _cyclum_coquere(&statua->cycli[k], &CYCLI[k], o, m.scala,
@@ -1642,6 +1699,15 @@ heros_motus_addere (
     statua->cyclorum = bene ? CYCLORUM : ZEPHYRUM;
     piscina_destruere(opus);
     redde bene && statua_finire(statua, piscina);
+}
+
+
+b32
+heros_motus_addere (
+     Statua* statua,
+    Piscina* piscina)
+{
+    redde heros_motus_vestiti_addere(statua, 0.0f, piscina);
 }
 
 f32

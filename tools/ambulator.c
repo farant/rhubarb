@@ -3458,6 +3458,7 @@ _personam_pugnantem_legere (
     }
     octeti = heros_plagula(propria, piscina);
     si (octeti.mensura == ZEPHYRUM
+        && cursus->pugna_valet
         && bibliotheca_rerum_invenire(&cursus->bibliotheca,
         PERSONAE_COLLECTIO, propria, NIHIL, via, (i32)magnitudo(via)))
     {
@@ -3776,8 +3777,6 @@ _pugnam_parare (
                Cursus* cursus,
     constans Optiones* optiones)
 {
-    i32 k;
-
     si (!cursus->terra.tesserae || optiones->pugna == ZEPHYRUM)
     {
         redde;
@@ -3816,6 +3815,19 @@ _pugnam_parare (
             &cursus->sonus);
         cursus->pugnae_sonant = VERUM;
     }
+    mundus_latus_pictorem_superiorem_ponere(&cursus->ambulator.latus,
+        _superiora_pingere, cursus);
+    cursus->pugna_valet = VERUM;
+}
+
+/* personae domi factae omni initio eligi possunt, etiam sine certamine
+ * et sine terra genita; pugna_valet iam constat */
+interior vacuum
+_personas_parare (
+    Cursus* cursus)
+{
+    i32 k;
+
     mundus_latus_fontem_personae_ponere(&cursus->ambulator.latus,
         _personam_pugnantem_legere, cursus);
     per (k = ZEPHYRUM; heros_plagulae_titulus(k); k++)
@@ -3823,9 +3835,6 @@ _pugnam_parare (
         mundus_latus_personam_propriam_addere(&cursus->ambulator.latus,
             heros_plagulae_titulus(k));
     }
-    mundus_latus_pictorem_superiorem_ponere(&cursus->ambulator.latus,
-        _superiora_pingere, cursus);
-    cursus->pugna_valet = VERUM;
 }
 
 /* persona pugnare potest: in solo aut in aere, non in muro, aqua,
@@ -8359,6 +8368,7 @@ _mundum_parare (
     mundus_latus_pictorem_superiorem_ponere(&cursus->ambulator.latus,
         _superiora_pingere, cursus);
     _pugnam_parare(cursus, optiones);
+    _personas_parare(cursus);
     si (optiones->genitor && !_officinam_aperire(cursus, optiones))
     {
         fprintf(stderr, "ambulator: scaena probationis parari non"

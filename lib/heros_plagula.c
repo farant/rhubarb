@@ -3,6 +3,7 @@
 #include "heros_plagula.h"
 #include "heros.h"
 #include "heros_motus.h"
+#include "heros_procyon.h"
 #include "heros_vulpes.h"
 #include "statua_glb_scriptor.h"
 #include <string.h>
@@ -13,10 +14,13 @@ nomen structura {
     constans character* titulus;
     constans character* via;
                 Statua* (*struere)(Piscina*);
+                   f32 latus_vestis;    /* heros_motus.h */
 } FiguraDomestica;
 
-hic_manens constans FiguraDomestica FIGURAE[I] = {
-    { "fox-remade", "statuae/fox-remade.glb", heros_vulpes }
+hic_manens constans FiguraDomestica FIGURAE[II] = {
+    { "fox-remade", "statuae/fox-remade.glb", heros_vulpes, 0.0f },
+    { "raccoon-remade", "statuae/raccoon-remade.glb", heros_procyon,
+      HEROIS_PROCYONIS_VESTIS }
 };
 
 #define FIGURARUM  ((i32)(magnitudo(FIGURAE) / magnitudo(FIGURAE[0])))
@@ -151,7 +155,8 @@ heros_plagula (
             redde octeti;
         }
         statua = FIGURAE[k].struere(opus);
-        si (statua && heros_motus_addere(statua, opus))
+        si (statua && heros_motus_vestiti_addere(statua,
+            FIGURAE[k].latus_vestis, opus))
         {
             octeti = chorda_transcribere(heros_plagulam_scribere(statua,
                 opus), piscina);
