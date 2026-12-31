@@ -1475,6 +1475,12 @@ _murum_dimittere (
     _statum_mutare(s, SCANSOR_CADIT);
 }
 
+interior StereometriaVector
+_talum_ponere (
+    constans ScansorCorpus* c,
+     constans ScansorManus* m,
+                ScansorPes* pes);
+
 /* humus sub corpore; pes inferior corpus demittit, ne pendeat */
 interior f32
 _humus_corporis (
@@ -1593,6 +1599,33 @@ _in_solo_gradi (
             * (1.0f - (f32)exp((f64)(-10.0f * dt)));
     }
     a = _axes(s);
+    /* crus nimis longum: corpus descendit; si multum deest, pes
+     * solvitur (retro ultra marginem) */
+    per (k = SCANSOR_PES_SINISTER; k <= SCANSOR_PES_DEXTER; k++)
+    {
+                ScansorPes pes;
+        StereometriaVector d;
+                       f32 l = _longitudo_membri(s, k);
+                       f32 h;
+
+        si (!s->membra[k].tenet || s->membra[k].pars < 1.0f)
+        {
+            perge;
+        }
+        d = DEMERE(_radix_membri(s, &a, s->pectus, k), _talum_ponere(
+            &s->corpus, &s->membra[k], &pes));
+        h = l * l - d.x * d.x - d.z * d.z;
+        h = h > 0.0f ? (f32)sqrt((f64)h) : 0.0f;
+        si (d.y > h && d.y < h + 0.14f)
+        {
+            s->pectus.y -= d.y - h;
+        }
+        alioquin si (d.y > h)
+        {
+            s->membra[k].tenet  = FALSUM;
+            s->membra[k].pars   = 1.0f;
+        }
+    }
     per (k = SCANSOR_PES_SINISTER; k <= SCANSOR_PES_DEXTER; k++)
     {
         constans ScansorManus* alter = &s->membra[k ^ I];

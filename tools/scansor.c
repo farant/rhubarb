@@ -1253,10 +1253,13 @@ _scripturam_pingere (
     _scribere(cursus, V, textus);
     si (!cursus->fabula)
     {
-        _scribere(cursus, TABULAE_ALTITUDO - XXII,
-            "WASD climb, walk and turn  Space leap  E leap back  C drop");
-        _scribere(cursus, TABULAE_ALTITUDO - XII,
-            "S over an edge hangs  H holds  T other wall  R again  Q quit");
+        _scribere(cursus, TABULAE_ALTITUDO - 32u,
+            "WASD climb, walk, turn   Space leap   E leap back");
+        _scribere(cursus, TABULAE_ALTITUDO - 22u,
+            "S over an edge hangs   C let go   H show holds");
+        _scribere(cursus, TABULAE_ALTITUDO - 12u, cursus->alienarum
+            > ZEPHYRUM ? "Arrows camera   R again   Q quit"
+            : "T other wall   Arrows camera   R again   Q quit");
     }
     (vacuum)pictrix_tabulam_pingere(cursus->pro.pictrix,
         cursus->scriptura, VERUM);

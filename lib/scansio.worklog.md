@@ -94,3 +94,8 @@ foot cannot follow: without that exception both waited for each other.
 The chest sinks to the lower foot (roof slopes). Backwards over an edge
 the body drops facing the wall and catches the edge or the next hold.
 Known: the trailing foot lifts up to 0.2 for a moment there.
+
+2026-12-30, later: the lifted trailing foot is gone. When a planted leg
+is too long for its reach the chest sinks (up to 0.14); if more is
+missing the foot lets go. defectus is 0 in the house, cliff and alley
+runs, for the stand-in and the fox.
