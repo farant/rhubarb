@@ -11,6 +11,7 @@ includere "communis.umbrator"
 includere "vertices.umbrator"
 includere "strepitus.umbrator"
 includere "umbra.umbrator"
+includere "focus.umbrator"
 
 /* TABULAE materiae (gradus II): leniter et cum gradibus lectae per
  * coordinatas crudas. Locus vacuus albus est: asperitas et metallum
@@ -415,6 +416,10 @@ pixelum f4 pixela (Vertex v)
     {
         lucidum = physica(albedo, n, norma(-v.oculi), incidentia,
             directa, ambiens, tp.rgb, obscuratio);
+    }
+    si (quadrum.foci_modus.x > 0.5)
+    {
+        lucidum += albedo * foci_attingunt(v.oculi, n) * obscuratio;
     }
     /* caligo horizontis: res procul ad colorem caeli eunt. Alpha
      * supra 1 notat rem UBIQUE: transitus aciei eam non hebetat

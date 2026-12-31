@@ -270,6 +270,17 @@ nomen structura {
     f32 candor;         /* 0 .. 1: quantum tegat */
 } StatuaVapor;
 
+/* foci plurimi unius picturae (lingua umbratorum series non habet:
+ * truncus quadri eos singulos nominat) */
+#define STATUA_PICTRIX_FOCI                VIII
+
+/* FOCUS: ignis aut lucerna in mundo */
+nomen structura {
+    f32 locus[III];
+    f32 radius;     /* ultra eum nihil illuminat */
+    f32 lux[III];   /* rgb linearis ad unitatem fere unam */
+} StatuaPictrixFocus;
+
 /* Lux viae lucis: omnes colores LINEARES (non colores schirmi), vis
  * in eis inclusa; supra I licet. Directio solis ex oculo venit
  * (StatuaOculus.lux), ut in via plana. */
@@ -436,6 +447,12 @@ nomen structura {
      * neque umbram iaciunt; parietes putei statua ordinaria sunt.
      * Radius ZEPHYRUS (ordinarius): nullus, pictura eadem */
     f32 puteus[III];
+    /* FOCI: ignes et lucernae prope locum, sine umbris. Cum quadrato
+     * distantiae cadunt et ad radium suum evanescunt. In via lucis
+     * sola. Numerus ZEPHYRUS (ordinarius): nulli, pictura eadem;
+     * supra STATUA_PICTRIX_FOCI ceteri praetereuntur */
+    StatuaPictrixFocus foci[STATUA_PICTRIX_FOCI];
+    i32 foci_numerus;
 } StatuaPictrixLux;
 
 #define STATUA_PICTRIX_VAPORES_MAXIMI      2048

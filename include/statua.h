@@ -167,6 +167,10 @@ nomen structura {
     /* UMBRAM NON IACIT (res parvae cadentes: nix, folia): in via
      * lucis sola. Lucem et umbram aliarum rerum accipit ut ceterae */
     b32 sine_umbra;
+    /* UMBRA SOLA: non videtur, sed umbram iacit (cortex conclavis:
+     * sol per fenestras solas intrat, quamquam visor parietes
+     * proximos non videt). In via lucis sola */
+    b32 umbra_sola;
     /* RES HORIZONTIS (orbis-spec gradus IV b): terra ultra terram
      * longinquam. Pixela eius intra FORAMEN HORIZONTIS scaenae
      * (StatuaPictrixLux.foramen_horizontis: quadratum ubi terra

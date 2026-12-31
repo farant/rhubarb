@@ -34,6 +34,23 @@ nomen structura {
     f32 foraminis_lati_ora[IV];
     f32 horizontis_caligo[IV];
     f32 puteus[IV];
+    f32 foci_modus[IV];
+    f32 focus_a[IV];
+    f32 focus_b[IV];
+    f32 focus_c[IV];
+    f32 focus_d[IV];
+    f32 focus_e[IV];
+    f32 focus_f[IV];
+    f32 focus_g[IV];
+    f32 focus_h[IV];
+    f32 foci_lux_a[IV];
+    f32 foci_lux_b[IV];
+    f32 foci_lux_c[IV];
+    f32 foci_lux_d[IV];
+    f32 foci_lux_e[IV];
+    f32 foci_lux_f[IV];
+    f32 foci_lux_g[IV];
+    f32 foci_lux_h[IV];
 } UmbratorCommunisQuadrum;
 
 /* sedes propria (b3) */
