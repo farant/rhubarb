@@ -454,7 +454,10 @@ _texturam_tenere (
             redde k;
         }
     }
+    commentarius_incipere(pictrix_commentarii_linea(sp->pictrix),
+        "texturae clavis");
     clavis = _clavis_texturae(imago);
+    commentarius_finire(pictrix_commentarii_linea(sp->pictrix));
     per (k = ZEPHYRUM; k < STATUA_PICTRIX_TEXTURAE_MAXIMAE
         && k <= (s32)sp->texturarum_summa; k++)
     {
@@ -521,12 +524,17 @@ _geometriam_tenere (
       StatuaPictrix* sp,
     constans Statua* s)
 {
-            Clavis clavis = _clavis_geometriae(s);
-    PiscinaNotatio nota;
-      StatuaTextus textus;
-               s32 liber  = SINE_INDICE;
-               s32 k;
+  CommentariiLinea* linea = pictrix_commentarii_linea(sp->pictrix);
+            Clavis  clavis;
+    PiscinaNotatio  nota;
+      StatuaTextus  textus;
+               s32  liber  = SINE_INDICE;
+               s32  k;
+               b32  factus = VERUM;
 
+    commentarius_incipere(linea, "geometriae clavis");
+    clavis = _clavis_geometriae(s);
+    commentarius_finire(linea);
     per (k = ZEPHYRUM; k < STATUA_PICTRIX_STATUAE_MAXIMAE
         && k <= (s32)sp->geometriarum_summa; k++)
     {
@@ -556,7 +564,13 @@ _geometriam_tenere (
     {
         textus = *s->textus;
     }
-    alioquin si (!statua_textum_struere(s, sp->piscina, &textus))
+    alioquin
+    {
+        commentarius_incipere(linea, "vertices coniungere");
+        factus = statua_textum_struere(s, sp->piscina, &textus);
+        commentarius_finire(linea);
+    }
+    si (!factus)
     {
         piscina_reficere(sp->piscina, nota);
         redde SINE_INDICE;

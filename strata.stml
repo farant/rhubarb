@@ -32,7 +32,7 @@
                      postulata_neon systema_windows systema_pictrix"/>
     <familia titulus="plagulae"
              moduli="filum iter_directoria lectiones flatura stml json tcp stml_stricte
-                     hora_hybrida machina memoria_processus moneta processus
+                     hora_hybrida machina memoria_processus onus_machinae moneta processus
                      scrinium sigillum volumen historia canon similitudo stml_macros
                      provenientia"/>
     <familia titulus="ordo" moduli="ordo_cursuum ordo_hospes"
@@ -60,7 +60,7 @@
                      constitutio_lectio constitutio_additamenta constitutio_canon constitutio_mores
                      constitutio_rogatio constitutio_tabella ludus_servatus"/>
     <familia titulus="pictrix"
-             moduli="pictrix pictrix_ordo pictrix_ordo_umbratores
+             moduli="pictrix pictrix_notae pictrix_ordo pictrix_ordo_umbratores
                      umbratores_conditi imagines_schirmi
                      imagines_schirmi_umbratores"/>
     <familia titulus="scaena ludi"
@@ -90,7 +90,7 @@
              descriptio="sinus, cosinus, potentia: bita eadem in omni machina"/>
     <familia titulus="collisio" moduli="collisio"
              descriptio="capsae mobiles inter capsas: geometria sola"/>
-    <familia titulus="opera" moduli="opifices stamen auscultator captura passus_fixus
+    <familia titulus="opera" moduli="opifices commentarius commentarius_graphum commentarius_lectio commentarius_onus commentarius_pagina stamen auscultator captura passus_fixus
                      horologium_ludi acta_ludi rogationes"/>
     <familia titulus="res" descriptio="ubi plagulae extra git sint, et index earum"
              moduli="bibliotheca_rerum bibliotheca_rerum_index"/>

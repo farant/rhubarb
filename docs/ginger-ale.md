@@ -77,6 +77,7 @@ The graphics card.
 | Module | What it is for | Start with |
 |---|---|---|
 | `pictrix` | Draws in a window with the graphics card (Metal or Direct3D 11). | `pictrix_creare(piscina, fenestra, &optiones)` |
+| `pictrix_notae` | What the graphics layer tells the flight recorder: uploads, shader compiling, waiting for the display, times of the passes. | `pictrix_commentarium_ponere(pictrix, commentarius)` |
 | `pictrix_ordo` | Runs the drawing passes of a frame in order and creates the targets between them. | `pictrix_ordo_creare(piscina, pictrix, horologium)` |
 | `pictrix_ordo_umbratores` | The shader text of the passes. Generated. | `UMBRATOR_MONSTRATOR_HLSL` |
 | `umbratores_conditi` | Keeps compiled shaders on disk, so that later starts are quick. | `umbratores_conditi_legere(sedes, partes, n, piscina, &codex)` |
@@ -218,6 +219,11 @@ Time, background work, and tools for testing a running game.
 | Module | What it is for | Start with |
 |---|---|---|
 | `opifices` | Runs work on background threads, with no shared memory. | `opifices_mittere(o, opus, &ingressus, octeti, memoria)` |
+| `commentarius` | The flight recorder: notes how long every part of every frame takes, on every thread and on the graphics card, and saves the seconds around a slow frame. | `commentarius_creare(&optiones, piscina)`, then `commentarius_quadrum(c)` once per frame |
+| `commentarius_graphum` | Draws the last frames as a small graph over the game, slow ones red, with the last cause. | `commentarius_graphum_pingere(c, tabula)` |
+| `commentarius_lectio` | Reads those files: causes, slow frames, what ran in one frame. Used by bin/commentarius. | `commentarius_legere(via, piscina)` |
+| `commentarius_onus` | Tells the recorder how busy the computer is, and how much of that is other programs. Asks on a background thread. | `commentarius_onus_curare(&onus, commentarius, opifices)` |
+| `commentarius_pagina` | The timeline page of bin/commentarius pagina. Generated. | `COMMENTARII_PAGINA` |
 | `stamen` | Threads and locks, the same on every system. Used by `opifices`. | `stamen_incipere(functio, ctx)` |
 | `auscultator` | A local port on which a running game can be asked things. | `auscultator_creare(via_portus)` |
 | `captura` | Saves pictures of a running game when asked or at set frames. | `captura_petitioni_respondere(&c, scriptor, ctx)` |
