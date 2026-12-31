@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2498 questions in 679 units · quomodo 1401 · cur 341 · quid 353 · possumne 403</p>
+<p class="nota">2505 questions in 681 units · quomodo 1407 · cur 342 · quid 353 · possumne 403</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -86,7 +86,7 @@
 <li><a href="#auris_relatio">auris_relatio</a> <span class="nota">2</span></li>
 <li><a href="#auscultatio">auscultatio</a> <span class="nota">3</span></li>
 <li><a href="#auscultator">auscultator</a> <span class="nota">6</span></li>
-<li><a href="#aves">aves</a> <span class="nota">1</span></li>
+<li><a href="#aves">aves</a> <span class="nota">2</span></li>
 <li><a href="#aves_rami">aves_rami</a> <span class="nota">1</span></li>
 <li><a href="#aves_voces">aves_voces</a> <span class="nota">2</span></li>
 <li><a href="#base64">base64</a> <span class="nota">3</span></li>
@@ -1474,6 +1474,8 @@
 <ol class="quaestiones">
 <li id="aves-1"><span class="status">quomodo</span>how do I put small birds around the player that feed, sing and fly off when approached?
 <div class="responsum">aves_incipere takes a seed. aves_gradi moves all birds each step from an AvesLocus: where the player is and how fast, the hour, the season, how wet the soil is, two callbacks (height, and how good a spot is from 0 to 1) and an array of perches. Read a.aves[k] where vivit is set, and drain aves_vocem_haurire for calls with their positions.<br><span class="nota">symbolum <code>aves_incipere</code> <code>aves_gradi</code> <code>aves_vocem_haurire</code> · via <a href="../probationes/probatio_aves.c"><code>probationes/probatio_aves.c</code></a></span></div></li>
+<li id="aves-2"><span class="status">quomodo</span>how do I get gulls at the sea and a woodpecker on a trunk?
+<div class="responsum">Gulls appear only where the callback terra.litus of the AvesLocus says shore (above 0.5); without it there are none. Woodpeckers need trunci and truncorum, which aves_ramos_colligere fills in r.trunci and r.truncorum together with the perches.<br><span class="nota">symbolum <code>aves_gradi</code> <code>aves_ramos_colligere</code> · via <a href="../lib/ambulator_aves.c"><code>lib/ambulator_aves.c</code></a></span></div></li>
 </ol>
 
 <h2 id="aves_rami">aves_rami</h2>
