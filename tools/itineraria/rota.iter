@@ -1,0 +1,11 @@
+# rota.iter - scaena: rota imperiorum aperitur, vertitur, clauditur
+statio command wheel
+0 0 0 0 0 1
+repete sinistra scaena = rota 6
+0 0 0 0 0 0.3
+0 1 0 0 0 0.5
+1 0 0 0 0 0.5
+0 0 0 0 0 0.5
+preme B
+exspecta scaena = terra 3
+0 0 0 0 0 1

@@ -1,0 +1,8 @@
+# vicanus.iter - scaena: ad vicanum it donec loquitur
+statio walk up to a villager
+exspecta scaena = terra 10
+ambula vicanus 40 2.5
+
+statio the villager speaks
+exspecta sermo = 1 20
+0 0 0 0 0 3
