@@ -476,3 +476,26 @@ walker on the mini 7.07 ms a frame with timers, 5.2 without.
   pass gives half of that back and costs 0.6 ms; not done.
 - A GPU without stage-boundary sampling has no timers: the values stay
   negative.
+
+## 2026-12-30 - A lost graphics device
+
+Fran's walker froze on the Alienware after the driver reset the card.
+Direct3D then answers every call with "device removed" for ever; the
+renderer did not look, so the game went on drawing nothing.
+
+- `pictrix_amissa(p)` says NULLA or the reason. The first failing call
+  notes it (Present, target, Map, creations, ResizeBuffers) and asks
+  `GetDeviceRemovedReason`. It never returns to NULLA.
+- After that every drawing, reading and renewing call returns at once,
+  creations give the zero handle, `pictrix_praesentare` is FALSUM.
+  Callers need no new checks except one per frame.
+- An ordinary failed creation (bad size, no memory) is NOT a loss: only
+  the device's own answer decides.
+- Test it with `PictrixOptiones.amissio_ficta = N` (lost after the N-th
+  present). NEVER with `dxcap -forcetdr`: that resets the real card
+  under every open program.
+- Metal and the posix stub have the same call; Metal only ever reports
+  the pretended loss.
+- Windows' own record is the LiveKernelEvent 141 entry. It showed the
+  same hang 16 times BEFORE this renderer existed (9 to 16 December), so
+  the renderer is not needed to cause it.

@@ -970,6 +970,7 @@ nomen structura {
                                                 * servatur */
                       b32 fenestra_clausa;
                       s32 servata_profunditas;
+                      i32 amissionis_servata; /* ProscaeniumServata */
                       i32 antrorum_modus;
                       b32 in_hypogeo;
                       b32 intrandum;         /* velum clauditur */
@@ -8946,6 +8947,21 @@ _finire (
     sonus_ambiens_claudere(&cursus->sonus);
 }
 
+/* machina amissa: persona STATIM servatur, antequam quidquam machinae
+ * solvitur; homini in fine principalis dicitur */
+interior vacuum
+_amissionem_curare (
+    Cursus* cursus)
+{
+    b32 servatum = possessiones_servare(cursus->servatae,
+        &cursus->possessiones, (s64)hora_hybrida_physica());
+
+    _notare(cursus, "machina graphica amissa");
+    cursus->amissionis_servata = !cursus->servatae
+        ? PROSCAENIUM_SERVATA_NULLA : servatum
+        ? PROSCAENIUM_SERVATA_BENE : PROSCAENIUM_SERVATA_FRACTA;
+}
+
 interior b32
 _vivere (
                Cursus* cursus,
@@ -9004,6 +9020,11 @@ _vivere (
         eventa = FALSUM;
         rogationes_curare(&cursus->rogationes);
         _petita_curare(cursus);
+        si (proscaenium_machina_amissa(&cursus->pro))
+        {
+            _amissionem_curare(cursus);
+            frange;
+        }
     }
     si (cursus->pro.fons)
     {
@@ -10290,6 +10311,11 @@ principale (
             && optiones.insula == ZEPHYRUM;
         bene = _currere(cursus, &optiones);
         _servatum_claudere(cursus);
+        si (proscaenium_amissionem_nuntiare(&cursus->pro, "Ambulator",
+            cursus->amissionis_servata))
+        {
+            bene = FALSUM;
+        }
     }
     ambulator_constitutionem_destruere(&cursus->constitutio);
     piscina_destruere(piscina);

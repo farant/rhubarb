@@ -2023,6 +2023,94 @@ _sectio_conditi (
     (vacuum)filum_arborem_delere(SEDES);
 }
 
+/* machina ficte amissa (charta vera non tangitur): nihil iam pingitur
+ * nec creatur, sed solvere et destruere licet et nihil effluit */
+interior vacuum
+_sectio_amissa (
+    CredoContextus* c)
+{
+    FenestraConfiguratio configuratio;
+         PictrixOptiones optiones;
+                  Scaena s;
+         TabulaPixelorum tabula;
+            PictrixCopia copia;
+                     i32 pixela[IV];
+                     i32 octeti[IV];
+                     i32 errores;
+
+    memset(&s, ZEPHYRUM, magnitudo(s));
+    memset(pixela, ZEPHYRUM, magnitudo(pixela));
+    memset(octeti, ZEPHYRUM, magnitudo(octeti));
+    memset(&configuratio, ZEPHYRUM, magnitudo(configuratio));
+    memset(&optiones, ZEPHYRUM, magnitudo(optiones));
+    configuratio.titulus    = "probatio_pictrix amissa";
+    configuratio.latitudo   = FENESTRA_LATA;
+    configuratio.altitudo   = FENESTRA_ALTA;
+    configuratio.vexilla    = FENESTRA_RETRO | FENESTRA_OCCULTA;
+    optiones.mollis         = VERUM;
+    optiones.vigil          = VERUM;
+    optiones.sine_mora      = VERUM;
+    optiones.latitudo       = FENESTRA_LATA;
+    optiones.altitudo       = FENESTRA_ALTA;
+    optiones.amissio_ficta  = II;
+    s.fenestra              = fenestra_creare(c->piscina, &configuratio);
+    s.pictrix  = s.fenestra ? pictrix_creare(c->piscina, s.fenestra,
+        &optiones) : NIHIL;
+    CREDO_AEQUALIS_I32(pictrix_amissa(NIHIL), PICTRIX_AMISSIO_NULLA);
+    si (!s.pictrix)
+    {
+        si (s.fenestra)
+        {
+            fenestra_destruere(s.fenestra);
+        }
+        _sine_corpore(c);
+        redde;
+    }
+    s.quadrum = (i32*)piscina_allocare_ordinatum(c->piscina,
+        (memoriae_index)CAPACITAS * magnitudo(i32), VIII);
+    CREDO_NECESSE(s.quadrum != NIHIL);
+    tabula = _tabulam(c, IV, IV);
+
+    CREDO_GRADUS("quadrum primum integrum, post alterum amissa");
+    copia = pictrix_copiam_creare(s.pictrix, "trunci",
+        PICTRIX_COPIA_PARAMETRORUM, octeti, magnitudo(octeti), VERUM);
+    CREDO_INAEQUALITAS_I32(copia.ansa, ZEPHYRUM);
+    CREDO_VERUM(pictrix_quadrum_incipere(s.pictrix, COLOR_FUNDI));
+    CREDO_VERUM(pictrix_praesentare(s.pictrix));
+    CREDO_AEQUALIS_I32(pictrix_amissa(s.pictrix), PICTRIX_AMISSIO_NULLA);
+    CREDO_VERUM(pictrix_quadrum_incipere(s.pictrix, COLOR_FUNDI));
+    CREDO_FALSUM(pictrix_praesentare(s.pictrix));
+    CREDO_AEQUALIS_I32(pictrix_amissa(s.pictrix), PICTRIX_AMISSIO_FICTA);
+
+    CREDO_GRADUS("amissa manet: nihil pingitur, relegitur, renovatur");
+    CREDO_FALSUM(pictrix_quadrum_incipere(s.pictrix, COLOR_FUNDI));
+    CREDO_FALSUM(pictrix_tabulam_pingere(s.pictrix, &tabula, VERUM));
+    CREDO_FALSUM(_relegere(&s));
+    CREDO_FALSUM(pictrix_copiam_renovare(s.pictrix, copia, octeti,
+        magnitudo(octeti)));
+    CREDO_FALSUM(pictrix_praesentare(s.pictrix));
+    CREDO_AEQUALIS_I32(pictrix_amissa(s.pictrix), PICTRIX_AMISSIO_FICTA);
+
+    CREDO_GRADUS("nihil creatur, error numeratur");
+    errores = pictrix_errores(s.pictrix);
+    CREDO_AEQUALIS_I32(pictrix_copiam_creare(s.pictrix, "nova",
+        PICTRIX_COPIA_VERTICUM, octeti, magnitudo(octeti),
+        FALSUM).ansa, ZEPHYRUM);
+    CREDO_AEQUALIS_I32(pictrix_texturam_creare(s.pictrix, "nova", II,
+        II, PICTRIX_TEXTURA_RGBA8, FALSUM, pixela).ansa, ZEPHYRUM);
+    CREDO_AEQUALIS_I32(pictrix_metam_creare(s.pictrix, "nova", II, II,
+        PICTRIX_META_RGBA8).ansa, ZEPHYRUM);
+    CREDO_AEQUALIS_I32(pictrix_apparatum_creare(s.pictrix, NIHIL).ansa,
+        ZEPHYRUM);
+    CREDO_AEQUALIS_I32(pictrix_errores(s.pictrix), errores + IV);
+
+    CREDO_GRADUS("solvere licet; nihil effluit");
+    CREDO_AEQUALIS_I32(pictrix_res_vivae(s.pictrix), I);
+    pictrix_copiam_solvere(s.pictrix, copia);
+    CREDO_AEQUALIS_I32(pictrix_res_vivae(s.pictrix), ZEPHYRUM);
+    _scaenam_claudere(&s);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "conditi", _sectio_conditi, NIHIL, NIHIL, NIHIL, NIHIL },
     { "vacua", _sectio_vacua, NIHIL, NIHIL, NIHIL, NIHIL },
@@ -2045,6 +2133,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "instantiae", _sectio_instantiae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "dilata", _sectio_dilata, NIHIL, NIHIL, NIHIL, NIHIL },
     { "meta_fixa", _sectio_meta_fixa, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "amissa", _sectio_amissa, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 
