@@ -3,10 +3,15 @@
 #include "sonus_brevis.h"
 #include "auditus.h"
 #include "sonus.h"
+#include <math.h>
 #include <string.h>
 
 /* supra voces loci (V), infra strata continua (X) */
 #define SONUS_BREVIS_GRADUS  VIII
+
+#define CONCURSUS_EVANESCIT  0.40f   /* s: congeries ad partem 1 : e */
+#define CONCURSUS_LENIT      0.45f   /* quantum sonus recens proximum */
+#define CONCURSUS_INTERVALLUM  (SONUS_FREQUENTIA / VIII)   /* idem */
 
 b32
 sonus_brevis_parare (
@@ -88,4 +93,33 @@ sonus_brevis_sonare (
     }
     s->sonatae++;
     redde VERUM;
+}
+
+f32
+sonus_concursus_lucrum (
+    SonusConcursus* concursus,
+               s64* licet,
+               s64  momentum,
+               f32  pondus)
+{
+    f32 lucrum;
+
+    si (momentum < concursus->momentum)
+    {
+        concursus->congeries  = 0.0f;
+        concursus->momentum   = momentum;
+    }
+    si (   momentum < *licet
+        && *licet - momentum <= (s64)CONCURSUS_INTERVALLUM)
+    {
+        redde 0.0f;
+    }
+    concursus->congeries *= (f32)exp(
+        -(f64)(momentum - concursus->momentum)
+        / ((f64)CONCURSUS_EVANESCIT * (f64)SONUS_FREQUENTIA));
+    lucrum = 1.0f / (1.0f + CONCURSUS_LENIT * concursus->congeries);
+    concursus->congeries += pondus;
+    concursus->momentum = momentum;
+    *licet = momentum + (s64)CONCURSUS_INTERVALLUM;
+    redde lucrum;
 }
