@@ -29,6 +29,7 @@
 #include "orbis_alveus.h"
 #include "orbis_flumen.h"
 #include "orbis_insula.h"
+#include "orbis_insulae_loca.h"
 #include "piscina.h"
 #include "terrenum.h"
 #include "terrenum_petra.h"
@@ -44,6 +45,10 @@ nomen structura {
     /* insula ex ordine saxorum (orbis_insula.h): faucium parietes hic;
      * NIHIL: altitudo ex formula mundi, ut initio */
     constans OrbisInsula* insula;
+    /* loca formarum insulae (orbis_insulae_loca.h): circi et
+     * graniti, deinde schisti. Sine insula NIHIL */
+    constans OrbisInsulaLocus* loca;
+                          s32  locorum;
 } OrbisTerrenum;
 
 /* fenestram 'latus' x 'latus' cellarum circa initium computare et

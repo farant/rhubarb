@@ -25,6 +25,8 @@
 #include <stdio.h>
 #include <string.h>
 
+#define SORDES_OCTETUS  0xBE
+#define SORDES_MENSURA  ((memoriae_index)8388608)
 #define VIA_LAPIDIS     "probationes/fixa/statuae/lapis.glb"
 #define VIA_FUNGI       "probationes/fixa/statuae/fungus.glb"
 #define FENESTRA_LATA   320u
@@ -64,6 +66,28 @@ _locus (
     redde p;
 }
 
+/* piscina memoriam non purgat: ruinae priorum hic simulantur, ut
+ * tabula quam pictrix purgare oblita est in OMNI cursu cadat (olim
+ * in Windows semel ex multis: textura per indicem alienum soluta) */
+interior vacuum
+_piscinam_foedare (
+    Piscina* piscina)
+{
+    PiscinaNotatio nota    = piscina_notare(piscina);
+    memoriae_index residua =
+        piscina_reliqua_antequam_cresca_alvei(piscina);
+            vacuum* sordes;
+
+    si (residua > ZEPHYRUM)
+    {
+        sordes = piscina_allocare_ordinatum(piscina, residua, I);
+        memset(sordes, SORDES_OCTETUS, residua);
+    }
+    sordes = piscina_allocare_ordinatum(piscina, SORDES_MENSURA, I);
+    memset(sordes, SORDES_OCTETUS, SORDES_MENSURA);
+    piscina_reficere(piscina, nota);
+}
+
 /* FALSUM = pictrix hic corpus non habet. amissio: PictrixOptiones
  * .amissio_ficta */
 interior b32
@@ -89,6 +113,7 @@ _scaenam_amittendam (
     optiones.vigil         = VERUM;
     optiones.sine_mora     = VERUM;
     optiones.amissio_ficta = amissio;
+    _piscinam_foedare(c->piscina);
     s->fenestra            = fenestra_creare(c->piscina, &configuratio);
     si (!s->fenestra)
     {

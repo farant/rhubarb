@@ -477,6 +477,25 @@ walker on the mini 7.07 ms a frame with timers, 5.2 without.
 - A GPU without stage-boundary sampling has no timers: the values stay
   negative.
 
+## 2026-12-30: Windows, the three tables were never cleared
+
+`piscina` does not zero memory. `_res_creare` in `pictrix_macos.m` clears
+`copiae`, `texturae` and `apparatus` after reserving them; the Windows file
+did not. A new handle then found whatever lay there before, and releasing a
+texture or apparatus that never got all its views released a stray pointer
+(`_dimittere`, access violation). Fresh memory from the system is usually
+zero, so it showed only once in a long while.
+
+- Proof: address checker with all new memory filled with 0xBE. Without the
+  three `memset` the drawing suite crashes at the first release, twice out
+  of two; with them it ran through.
+- It explains a crash of `probatio_statua_pictrix` seen once in a full run;
+  that crash's address was not recorded, so the link is likely, not proven.
+- `_piscinam_foedare` in both drawing suites now dirties the arena before
+  every scene, so a table that is used without being set fails every time.
+- `-DPISCINA_VENENUM=1` would not have found it: it poisons memory on
+  `piscina_reficere` only, not on the first reservation.
+
 ## 2026-12-30 - A lost graphics device
 
 Fran's walker froze on the Alienware after the driver reset the card.

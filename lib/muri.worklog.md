@@ -143,3 +143,38 @@ sides are toothed by half a stone, as at the castle gate. In a wall of
 1.2 unit stones a door two units wide looks ragged, and the clear width
 can be one stone less than asked for. Straight sides need cut half stones
 at the opening (cells, support and model); not built.
+
+## 2026-12-30: round arches, course height, squared tuff
+
+`MuriConsilium.arcus` (off by default) opens round arches; see
+`muri_arcus.h` and its worklog. `MuriPraecepta.ordo_altitudo` sets the
+height of a course (0: one unit as before) and `fines_recti` makes the
+ends of an open wall straight. `muri_materia_quadrata_generare` makes a
+tile of even squared blocks in which every drawn block is one real cell,
+with the joint width as a parameter.
+
+Round openings have straight sides: their stones are cut. Windows with
+lintels still take whole stones and stay toothed.
+
+## 2026-12-30 - closed houses (MuriStatuaClausura, muri_statua.h)
+
+- For houses nobody enters: only the outer layers of stone are drawn,
+  and one dark panel per run stands behind them, so doors and windows
+  are dark recesses. A house with corner stones and three arches went
+  from 11184 to 2666 triangles, one with straight openings from 10060
+  to 2200. Layer II (0.8 of the thickness) is the good default.
+- Most of the saving was not the inside: joints between cut stones did
+  not count as covered (their neighbour looked "lowered"), and each
+  cut stone's front was three pieces to keep the mortar width exact.
+  In a whole wall both can go; `iuncta` accepts joints that are a
+  little uneven.
+- COLLAPSE: the choice holds for a whole wall only. One stone lost, or
+  one age run, and the wall is drawn in full, without panels.
+- probatio_muri_clausura shoots 2500 rays from outside at seven houses
+  and compares the first hit with the full wall. It found the panels
+  of round towers facing inwards (segment direction instead of the
+  local normal). It also showed that in the FULL drawing a hidden
+  joint face sticks out 6 thousandths at corners that are not square;
+  left alone, since old walls keep their bits.
+- The rays do not see textures: a stone crossing the start of the wall
+  had its joints in the wrong place, found in a picture.
