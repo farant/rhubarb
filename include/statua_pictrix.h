@@ -535,6 +535,9 @@ nomen structura {
         f32 planum[III];
         f32 vis;
     } cedentes[STATUA_PICTRIX_CEDENTES];
+    /* RES PARVAE (StatuaMateria.parva) intra II unitates fere ab oculo
+     * evanescunt. FALSUM (ordinarius): pictura eadem */
+    b32 parvis_cedendum;
     /* FOCI: ignes et lucernae prope locum. Cum quadrato
      * distantiae cadunt et ad radium suum evanescunt. In via lucis
      * sola. Numerus ZEPHYRUS (ordinarius): nulli, pictura eadem;

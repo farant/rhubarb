@@ -226,6 +226,14 @@ statua_structor_materia_cedens (
                s32  materia,
                b32  cedens);
 
+/* res parva quae prope oculum evanescit (StatuaMateria.parva). Redde: ut
+ * statua_structor_materia_ubique */
+b32
+statua_structor_materia_parva (
+    StatuaStructor* s,
+               s32  materia,
+               b32  parva);
+
 /* color texturae e longinquo leniter legitur (StatuaMateria
  * .procul_lenis). Redde: ut statua_structor_materia_ubique */
 b32

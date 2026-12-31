@@ -327,6 +327,14 @@ f32 domibus_excisum (f3 oculi, f3 normalis, f2 mundi, f2 pixeli)
             quadrum.cedens_c_ii, quadrum.cedens_c_planum));
 }
 
+/* 1 si res PARVA oculo tam propinqua est ut picturam tegat: a 2.4
+ * unitatibus tremore pixelorum evanescit, intra 1.5 tota abest */
+f32 parvo_excisum (f3 oculi, f2 pixeli)
+{
+    redde satura((2.4 - mensura(oculi)) / 0.9)
+        > satura(tremor_pixeli(pixeli)) * 0.999 ? 1.0 : 0.0;
+}
+
 f32 velo_excisum (f3 oculi, f2 pixeli)
 {
     f32 quadratum = maximum(scalare(quadrum.velum.xyz,

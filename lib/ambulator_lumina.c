@@ -81,6 +81,7 @@ _materias_parare (
         m->sine_umbra  = VERUM;
         m->ubique      = VERUM;
         m->cedens      = VERUM;
+        m->parva       = VERUM;
         m->emissiva    = emissiva;
     }
 }

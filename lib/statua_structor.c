@@ -346,6 +346,20 @@ statua_structor_materia_procul_lenis (
 }
 
 b32
+statua_structor_materia_parva (
+    StatuaStructor* s,
+               s32  materia,
+               b32  parva)
+{
+    si (!s || materia < ZEPHYRUM || materia >= (s32)s->materiarum)
+    {
+        redde FALSUM;
+    }
+    s->materiae[materia].parva = parva ? VERUM : FALSUM;
+    redde VERUM;
+}
+
+b32
 statua_structor_materia_cedens (
     StatuaStructor* s,
                s32  materia,

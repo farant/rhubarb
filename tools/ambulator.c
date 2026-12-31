@@ -8038,6 +8038,9 @@ _lucem_quadri (
             * MUNDUS_OCULI_SCOPUS;
         lux.velum[II]        = l->corpus.z;
         lux.velum[III]       = cursus->cedentes.ceterum;
+        /* lucernae et signa ante oculum ne vicum tegant */
+        lux.parvis_cedendum = ambulator_oppidum_adest(
+            &cursus->oppidi_onus);
         per (k = ZEPHYRUM; k < OPPIDUM_CEDENTES; k++)
         {
             si (oppidum_cedentem_describere(&cursus->cedentes,

@@ -165,6 +165,7 @@ structura StatuaPictrix {
                  b32  solidi_negati;
                  b32  puteus_apertus;   /* huius quadri */
                  b32  velum_adest;      /* item */
+                 b32  parvis_cedendum;  /* item */
                  b32  solidis_utendum;
                  b32  foramen_adest;    /* huius quadri */
                  b32  herbae_tingunt;   /* item: colorant virides */
@@ -2485,7 +2486,8 @@ _pictionem_componere (
             + (materia->perforabilis && !materia->ubique ? 16.0f
                 : 0.0f)
             + (materia->ubique ? 32.0f : 0.0f)
-            + (materia->cedens ? 64.0f : 0.0f);
+            + (materia->cedens ? 64.0f : 0.0f)
+            + (materia->parva && sp->parvis_cedendum ? 128.0f : 0.0f);
         propria->tempestas[2]  = materia->ventosa;
         propria->tempestas[3]  = materia->tremula;
         propria->varia[3]      = materia->metallum;
@@ -2554,7 +2556,9 @@ _pictionem_componere (
         propria->tabulae[2]  = materia->herbosa;
     }
     /* res cedens dum velum adest: umbrator apertus velum non habet */
-    alioquin si (   materia && materia->cedens && sp->velum_adest
+    alioquin si (   materia
+                 && (   (materia->cedens && sp->velum_adest)
+                     || (materia->parva && sp->parvis_cedendum))
                  && c->apparatus == sp->lucidi)
     {
         pictio->apparatus = sp->lucerni[facies];
@@ -2568,6 +2572,7 @@ _pictionem_componere (
                  && !(materia && (materia->horizontis
                  || (materia->viridis && sp->herbae_tingunt)
                  || (materia->cedens && sp->velum_adest)
+                 || (materia->parva && sp->parvis_cedendum)
                  || materia->proiecta > 0.0f
                  || (materia->perforabilis && sp->puteus_apertus))))
     {
@@ -4346,6 +4351,7 @@ statua_pictrix_scaenam_pingere (
         sp->puteus_apertus = lux && lux->puteus[II] > 0.0f;
         sp->lucernis_utendum = lux && (lux->foci_numerus > ZEPHYRUM
             || lux->resultus_vis > 0.0f);
+        sp->parvis_cedendum = lux && lux->parvis_cedendum;
         sp->velum_adest = lux && (lux->velum[III] > 0.0f
             || lux->cedentes[ZEPHYRUM].vis > 0.0f
             || lux->cedentes[I].vis > 0.0f

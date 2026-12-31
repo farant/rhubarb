@@ -197,6 +197,10 @@ nomen structura {
      * (StatuaPictrixLux.velum: persona) non pinguntur; umbram totam
      * servat. Sine velo pictura eadem. In via lucis sola */
     b32 cedens;
+    /* RES PARVA (lucerna, signum, velum tabernae): ubi oculo propior est
+     * quam scaena iubet (StatuaPictrixLux.parvis_cedendum), evanescit; umbram
+     * servat. Sine iussu pictura eadem */
+    b32 parva;
     /* AQUA FLUENS (rivus, lapsus): umbram non iacit; ubi scaena
      * taenias fluminum habet (StatuaPictrixLux.fluminum_*), in via
      * lucis non pingitur: vocans eam ut flumen dat
