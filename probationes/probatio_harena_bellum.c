@@ -264,10 +264,7 @@ _altum_perficere (
 
     harena_bellum_altum_facere(&r->bellum, &lapidei, &truces);
     CREDO_VERUM(r->bellum.catervae.summa > 60u);
-    /* sine iactibus artibusque pauciores ferunt; turba plena in
-     * probatio_harena_descensus et in ludo ipso */
-    r->bellum.catervae.summa  = 44u;
-    r->bellum.catervae.mora   = 1.0f;
+
     harena_bellum_commilitonem_vocare(&r->bellum, &r->pugna, &r->mores,
         VII, III);
     CREDO_AEQUALIS_I32(r->pugna.athletarum, II);
@@ -280,6 +277,10 @@ _altum_perficere (
                    i32 praesentes = ZEPHYRUM;
                    i32 lapideorum = ZEPHYRUM;
 
+        /* sine iactibus artibusque pauciores ferunt; turba plena in
+         * probatio_harena_descensus et in ludo ipso */
+        r->bellum.catervae.summa  = 40u;
+        r->bellum.catervae.mora   = 1.0f;
         r->v[ZEPHYRUM] = harena_bellum_automaton(&r->bellum, &r->pugna,
             ZEPHYRUM);
         r->v[I] = harena_bellum_automaton(&r->bellum, &r->pugna, I);

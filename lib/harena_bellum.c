@@ -31,6 +31,10 @@
 #define ALTI_SERIES      83u
 #define ALTI_MORA        0.6f     /* inter globos turbae */
 #define ALTI_SUMMA       70u      /* vivae; signum tranquillum XLIV */
+#define DUORUM_MORA      1.1f     /* lusores duo sine commilitone */
+#define DUORUM_SUMMA     36u
+#define LAPIDEI_VITA_DUORUM  XII
+#define TRUCIS_VITA_DUORUM   XV
 #define DUCIS_MOLES      0.8f
 #define LAPIDEI_VITA     XXII     /* pars gigantis aulae */
 #define TRUCIS_VITA      XXVIII
@@ -574,6 +578,31 @@ _ducem_ducere (
         &g->dux_z);
 }
 
+/* lusores duo commilitonem non habent, cuius artes multum valent: turba
+ * minor, duces sine augmento */
+interior vacuum
+_onus_aptare (
+      HarenaBellum* b,
+    constans Pugna* p)
+{
+    b32 soli = p->athletarum > I && !b->commilito.adest;
+    i32 k;
+
+    b->catervae.mora   = soli ? DUORUM_MORA : ALTI_MORA;
+    b->catervae.summa  = soli ? DUORUM_SUMMA : ALTI_SUMMA;
+    per (k = ZEPHYRUM; k < HARENA_BELLI_DUCES; k++)
+    {
+        si (b->duces[k].adest)
+        {
+            redde;             /* vita summa viventis non mutatur */
+        }
+    }
+    b->ducum_mores[GIGAS_LAPIDEUS].vita = soli ? LAPIDEI_VITA_DUORUM
+        : LAPIDEI_VITA;
+    b->ducum_mores[GIGAS_TRUX].vita = soli ? TRUCIS_VITA_DUORUM
+        : TRUCIS_VITA;
+}
+
 interior vacuum
 _duces_curare (
            HarenaBellum* b,
@@ -583,6 +612,7 @@ _duces_curare (
     i32 k;
 
     b->victus = ZEPHYRUM;
+    _onus_aptare(b, p);
     _ducem_mittere(b, p, mores);
     per (k = ZEPHYRUM; k < HARENA_BELLI_DUCES; k++)
     {
