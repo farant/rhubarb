@@ -34,10 +34,10 @@ membrum_flectere (
     StereometriaVector polus)
 {
          MembrumFlexum m;
-    StereometriaVector via      = stereometria_subtrahere(meta, radix);
-                   f32 d        = stereometria_longitudo(via);
-                   f32 maxima   = (a + b) * EXTENSIO;
-                   f32 minima   = (f32)fabs((f64)(a - b)) + MINIMUM;
+    StereometriaVector via     = stereometria_subtrahere(meta, radix);
+                   f32 d       = stereometria_longitudo(via);
+                   f32 maxima  = (a + b) * EXTENSIO;
+                   f32 minima  = (f32)fabs((f64)(a - b)) + MINIMUM;
                    f32 l;
                    f32 c;
                    f32 altum;

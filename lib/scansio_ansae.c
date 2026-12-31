@@ -12,7 +12,7 @@
 #define DIFFERENTIA       0.22f    /* quanto inferior magis pendeat */
 #define COSTAE_CLIVUS     0.65f
 #define ACIES_MAXIMA      0.94f    /* cosinus: planius non tenetur */
-#define FRONS_LIBERA      3.0f
+#define INTUS_PROCUL      12.0f
 #define SPATIUM_MANUS     0.12f
 #define CANDIDATI         256u
 #define UNCIA             1024.0f  /* loci verticum aequandi */
@@ -58,20 +58,20 @@ _capsa_trianguli (
 {
     CorporaCapsa k;
 
-    k.imum = t->a;
-    k.imum.x = t->b.x < k.imum.x ? t->b.x : k.imum.x;
-    k.imum.x = t->c.x < k.imum.x ? t->c.x : k.imum.x;
-    k.imum.y = t->b.y < k.imum.y ? t->b.y : k.imum.y;
-    k.imum.y = t->c.y < k.imum.y ? t->c.y : k.imum.y;
-    k.imum.z = t->b.z < k.imum.z ? t->b.z : k.imum.z;
-    k.imum.z = t->c.z < k.imum.z ? t->c.z : k.imum.z;
-    k.summum = t->a;
-    k.summum.x = t->b.x > k.summum.x ? t->b.x : k.summum.x;
-    k.summum.x = t->c.x > k.summum.x ? t->c.x : k.summum.x;
-    k.summum.y = t->b.y > k.summum.y ? t->b.y : k.summum.y;
-    k.summum.y = t->c.y > k.summum.y ? t->c.y : k.summum.y;
-    k.summum.z = t->b.z > k.summum.z ? t->b.z : k.summum.z;
-    k.summum.z = t->c.z > k.summum.z ? t->c.z : k.summum.z;
+    k.imum      = t->a;
+    k.imum.x    = t->b.x < k.imum.x ? t->b.x : k.imum.x;
+    k.imum.x    = t->c.x < k.imum.x ? t->c.x : k.imum.x;
+    k.imum.y    = t->b.y < k.imum.y ? t->b.y : k.imum.y;
+    k.imum.y    = t->c.y < k.imum.y ? t->c.y : k.imum.y;
+    k.imum.z    = t->b.z < k.imum.z ? t->b.z : k.imum.z;
+    k.imum.z    = t->c.z < k.imum.z ? t->c.z : k.imum.z;
+    k.summum    = t->a;
+    k.summum.x  = t->b.x > k.summum.x ? t->b.x : k.summum.x;
+    k.summum.x  = t->c.x > k.summum.x ? t->c.x : k.summum.x;
+    k.summum.y  = t->b.y > k.summum.y ? t->b.y : k.summum.y;
+    k.summum.y  = t->c.y > k.summum.y ? t->c.y : k.summum.y;
+    k.summum.z  = t->b.z > k.summum.z ? t->b.z : k.summum.z;
+    k.summum.z  = t->c.z > k.summum.z ? t->c.z : k.summum.z;
     redde k;
 }
 
@@ -86,10 +86,10 @@ _triangula_legere (
         piscina_allocare_ordinatum(piscina,
             (memoriae_index)(statua->nodorum + I)
             * magnitudo(StereometriaMatrix), VIII);
-                   i32  totum    = ZEPHYRUM;
-                   i32  n;
-                   i32  p;
-                   i32  k;
+                   i32 totum    = ZEPHYRUM;
+                   i32 n;
+                   i32 p;
+                   i32 k;
 
     si (!matrices)
     {
@@ -178,10 +178,10 @@ _radius_triangulum (
          StereometriaVector  directio,
                         f32* distantia)
 {
-    StereometriaVector ab = stereometria_subtrahere(t->b, t->a);
-    StereometriaVector ac = stereometria_subtrahere(t->c, t->a);
-    StereometriaVector p  = stereometria_crux(directio, ac);
-                   f32 d  = stereometria_productum(ab, p);
+    StereometriaVector ab  = stereometria_subtrahere(t->b, t->a);
+    StereometriaVector ac  = stereometria_subtrahere(t->c, t->a);
+    StereometriaVector p   = stereometria_crux(directio, ac);
+                   f32 d   = stereometria_productum(ab, p);
     StereometriaVector s;
     StereometriaVector q;
                    f32 u;
@@ -191,11 +191,11 @@ _radius_triangulum (
     {
         redde FALSUM;
     }
-    s = stereometria_subtrahere(origo, t->a);
-    u = stereometria_productum(s, p) / d;
-    q = stereometria_crux(s, ab);
-    w = stereometria_productum(directio, q) / d;
-    *distantia = stereometria_productum(ac, q) / d;
+    s           = stereometria_subtrahere(origo, t->a);
+    u           = stereometria_productum(s, p) / d;
+    q           = stereometria_crux(s, ab);
+    w           = stereometria_productum(directio, q) / d;
+    *distantia  = stereometria_productum(ac, q) / d;
     redde u >= -0.00001f && w >= -0.00001f && u + w <= 1.00002f
         && *distantia > 0.0f;
 }
@@ -223,10 +223,10 @@ scansio_radium_mittere (
         si (   _radius_triangulum(t, origo, directio, &d)
             && d <= distantia && (!inventus || d < tactus->distantia))
         {
-            inventus            = VERUM;
-            tactus->distantia   = d;
-            tactus->normalis    = t->normalis;
-            tactus->libera      = t->libera;
+            inventus           = VERUM;
+            tactus->distantia  = d;
+            tactus->normalis   = t->normalis;
+            tactus->libera     = t->libera;
             tactus->adversa     = stereometria_productum(t->normalis,
                 directio) < 0.0f;
             tactus->locus       = stereometria_addere(origo,
@@ -309,7 +309,7 @@ _ansa_patet (
          ScansioTactus t;
 
     /* intra solidum: facies prima a tergo offenditur */
-    si (   scansio_radium_mittere(f, ante, ansa->foras, FRONS_LIBERA,
+    si (   scansio_radium_mittere(f, ante, ansa->foras, INTUS_PROCUL,
                &t)
         && !t.adversa)
     {
@@ -363,16 +363,16 @@ _costam_iudicare (
       StereometriaVector  a = stereometria_vector(
           (f32)c->loci[ZEPHYRUM] / UNCIA, (f32)c->loci[I] / UNCIA,
           (f32)c->loci[II] / UNCIA);
-      StereometriaVector  b = stereometria_vector(
+      StereometriaVector b = stereometria_vector(
           (f32)c->loci[III] / UNCIA, (f32)c->loci[IV] / UNCIA,
           (f32)c->loci[V] / UNCIA);
-      StereometriaVector  via = stereometria_subtrahere(b, a);
-                     f32  longitudo = stereometria_longitudo(via);
-      StereometriaVector  medium;
-      StereometriaVector  foras;
-                     f32  acies;
-                     i32  numerus;
-                     i32  k;
+      StereometriaVector via        = stereometria_subtrahere(b, a);
+                     f32 longitudo  = stereometria_longitudo(via);
+      StereometriaVector medium;
+      StereometriaVector foras;
+                     f32 acies;
+                     i32 numerus;
+                     i32 k;
 
     si (q->normalis.y > p->normalis.y)
     {

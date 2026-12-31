@@ -9,7 +9,7 @@
  *   - Manus ansam quaerit quo lusor tendit. Si nulla est et superficies
  *     LIBERA est (saxum), superficiem ipsam prehendit; in pariete
  *     levi sistit, et saltu solo ultra itur.
- *   - Pes ansam aut parietem quemvis premit; si nihil est, crura pendent.
+ *   - Pes ansam aut parietem quemvis premit; si deest, crura pendent.
  *   - Unum tantum bracchium et unum tantum crus simul movetur.
  *   - Ubi supra manus stari potest et sursum tenditur, corpus emergit.
  *

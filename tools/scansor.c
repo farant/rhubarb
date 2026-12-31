@@ -108,20 +108,15 @@ hic_manens constans Fabula FABULA_SAXI[] = {
     { 3.6f, 0.0f, 1.0f, FALSUM, FALSUM },
     { 2.0f, 1.0f, 0.0f, FALSUM, FALSUM },
     { 0.4f, 0.0f, 0.0f, FALSUM, FALSUM },
-    { 0.9f, 0.7f, 0.7f, VERUM, FALSUM },
-    { 1.8f, 0.7f, 0.7f, FALSUM, FALSUM },
+    { 2.7f, 0.7f, 0.7f, VERUM, FALSUM },
     { 14.0f, 0.0f, 1.0f, FALSUM, FALSUM }
 };
 hic_manens constans Fabula FABULA_DOMUS[] = {
     { 0.6f, 0.0f, 0.0f, FALSUM, FALSUM },
-    { 2.2f, 0.0f, 1.0f, FALSUM, FALSUM },
-    { 1.2f, 0.0f, 1.0f, VERUM, FALSUM },
-    { 2.6f, 1.0f, 0.0f, FALSUM, FALSUM },
-    { 0.5f, 0.0f, 0.0f, FALSUM, FALSUM },
-    { 1.5f, 0.0f, 1.0f, VERUM, FALSUM },
+    { 5.5f, 0.0f, 1.0f, FALSUM, FALSUM },
+    { 3.0f, 1.0f, 0.0f, FALSUM, FALSUM },
     { 0.7f, 0.0f, 0.0f, FALSUM, FALSUM },
-    { 1.4f, 0.0f, 1.0f, VERUM, FALSUM },
-    { 6.0f, 0.0f, 1.0f, FALSUM, FALSUM }
+    { 14.0f, 0.0f, 1.0f, FALSUM, FALSUM }
 };
 
 nomen structura {
@@ -163,6 +158,8 @@ nomen structura {
                   b32  fabula;
                   f32  fabulae_tempus;
                   s32  fabulae_versus;
+                  f32  haesio;         /* quamdiu ascensus haereat */
+                  i32  passus_priores;
    StereometriaVector  oculi_scopus;
                   f32  gyrus;
                   f32  gyri_celeritas;
@@ -170,8 +167,8 @@ nomen structura {
                   f32  altum;          /* pectus altissimum */
                   f32  lapsus;         /* quantum membrum tenens
                                         * motum sit, maximum */
-                  f32  defectus;       /* quantum manus ab ansa absit */
-                  b32  fractum;
+                  f32 defectus;       /* quantum manus ab ansa absit */
+                  b32 fractum;
 } Cursus;
 
 
@@ -244,13 +241,13 @@ _optiones_legere (
             o->basis = v;
             k++;
         }
-        alioquin si (strcmp(t, "-pellicula") == ZEPHYRUM && atoi(v)
+        alioquin si (   strcmp(t, "-pellicula") == ZEPHYRUM && atoi(v)
                      > ZEPHYRUM)
         {
             o->pellicula = (i32)atoi(v);
             k++;
         }
-        alioquin si (strcmp(t, "-quadra") == ZEPHYRUM && atoi(v)
+        alioquin si (   strcmp(t, "-quadra") == ZEPHYRUM && atoi(v)
                      > ZEPHYRUM)
         {
             o->quadra = (i32)atoi(v);
@@ -261,8 +258,8 @@ _optiones_legere (
                      && latitudo >= 160 && altitudo >= 90
                      && latitudo <= 7680 && altitudo <= 4320)
         {
-            o->latitudo  = (i32)latitudo;
-            o->altitudo  = (i32)altitudo;
+            o->latitudo = (i32)latitudo;
+            o->altitudo = (i32)altitudo;
             k++;
         }
         alioquin
@@ -458,7 +455,7 @@ _domum_struere (
         FALSUM);
     StereometriaVector medium = VECTOR(5.0f, 6.6f, -2.0f);
     StereometriaVector p[VI];
-    i32 k;
+                   i32 k;
 
     _capsam(s, tectorium, 5.0f, 0.0f, -2.0f, 8.0f, 6.3f, 4.0f);
     _capsam(s, saxum, 5.0f, 0.0f, -1.98f, 8.1f, 0.7f, 4.08f);
@@ -546,8 +543,8 @@ _scaenam_struere (
     {
         redde FALSUM;
     }
-    ansae  = scansio_ansae(cursus->facies, &numerus);
-    aurum  = statua_structor_materia(n, 255.0f, 206.0f, 60.0f, FALSUM);
+    ansae = scansio_ansae(cursus->facies, &numerus);
+    aurum = statua_structor_materia(n, 255.0f, 206.0f, 60.0f, FALSUM);
     imprimere("scansor: ansae %u, triangula %u\n", numerus,
         statua_structor_triangula(s));
     per (k = ZEPHYRUM; k < numerus; k++)
@@ -682,8 +679,8 @@ _fabulam_agere (
                 i32  n = cursus->domus
                     ? (i32)(magnitudo(FABULA_DOMUS) / magnitudo(Fabula))
                     : (i32)(magnitudo(FABULA_SAXI) / magnitudo(Fabula));
-                f32  t = cursus->fabulae_tempus;
-                i32  k;
+                f32 t = cursus->fabulae_tempus;
+                i32 k;
 
     per (k = ZEPHYRUM; k + I < n && t >= f[k].secundae; k++)
     {
@@ -699,13 +696,27 @@ _fabulam_agere (
         cursus->iussa.dimittit  = f[k].dimittit;
         cursus->fabulae_versus  = (s32)k;
     }
+    /* ascensus haeret: ad ansam sequentem salit */
+    si (   cursus->iussa.sursum < 0.5f || cursus->scansor.passus
+        != cursus->passus_priores || cursus->scansor.status
+           == SCANSOR_STAT)
+    {
+        cursus->haesio          = 0.0f;
+        cursus->passus_priores  = cursus->scansor.passus;
+    }
+    cursus->haesio += GRADUS_SECUNDAE;
+    si (cursus->haesio > 0.55f)
+    {
+        cursus->iussa.salit  = VERUM;
+        cursus->haesio       = 0.0f;
+    }
     cursus->fabulae_tempus += GRADUS_SECUNDAE;
 }
 
 /* manus et pedes tenentes: num ab loco suo moti sint? */
 interior vacuum
 _metiri (
-            Cursus* cursus,
+              Cursus* cursus,
     constans Scansor* prior)
 {
     constans Scansor* s = &cursus->scansor;
@@ -854,8 +865,8 @@ interior vacuum
 _corpus_addere (
     Cursus* cursus)
 {
-    ScansorPositura p;
-                i32 k;
+       ScansorPositura p;
+                   i32 k;
     StereometriaVector caelum = VECTOR(0.0f, 1.0f, 0.0f);
 
     scansor_positura(&cursus->scansor, &p);
@@ -869,11 +880,11 @@ _corpus_addere (
         stereometria_productum(p.sursum, p.spectat)))), p.spectat));
     per (k = ZEPHYRUM; k < SCANSOR_MEMBRA; k++)
     {
-        constans MembrumFlexum* m = &p.membra[k];
-                           b32  manus = k <= SCANSOR_MANUS_DEXTRA;
+        constans MembrumFlexum* m      = &p.membra[k];
+                           b32  manus  = k <= SCANSOR_MANUS_DEXTRA;
             StereometriaVector  intro = stereometria_scalare(p.foras[k],
                 -1.0f);
-            StereometriaVector  sursum = caelum;
+            StereometriaVector sursum = caelum;
 
         _formam_addere(cursus, &cursus->partes[manus ? PARS_BRACCHIUM
             : PARS_FEMUR], membrum_os_locare(m->radix, m->medium,
@@ -947,18 +958,18 @@ _oculus (
     constans Cursus* cursus)
 {
     StatuaOculus o;
-             f32 angulus = cursus->gyrus * STEREOMETRIA_PI / 180.0f;
-             f32 procul = 5.6f;
+             f32 angulus  = cursus->gyrus * STEREOMETRIA_PI / 180.0f;
+             f32 procul   = 5.0f;
 
     memset(&o, ZEPHYRUM, magnitudo(o));
-    o.gyrus       = cursus->gyrus;
-    o.inclinatio  = 6.0f;
-    o.campus      = 42.0f;
-    o.prope       = 0.1f;
-    o.illuminatum = VERUM;
-    o.lux         = VECTOR(0.55f, 0.75f, 0.62f);
+    o.gyrus        = cursus->gyrus;
+    o.inclinatio   = 6.0f;
+    o.campus       = 42.0f;
+    o.prope        = 0.1f;
+    o.illuminatum  = VERUM;
+    o.lux          = VECTOR(0.55f, 0.75f, 0.62f);
     o.locus = stereometria_addere(cursus->oculi_scopus, VECTOR(procul
-        * (f32)sin((f64)angulus), 0.35f, procul * (f32)cos(
+        * -(f32)sin((f64)angulus), 0.55f, procul * (f32)cos(
         (f64)angulus)));
     redde o;
 }
@@ -968,8 +979,8 @@ _pingere (
                Cursus* cursus,
     constans Optiones* o)
 {
-      StatuaPictrixLux lux = statua_pictrix_lux_ordinaria();
-          StatuaOculus oculus = _oculus(cursus);
+      StatuaPictrixLux lux     = statua_pictrix_lux_ordinaria();
+          StatuaOculus oculus  = _oculus(cursus);
                    i32 latitudo;
                    i32 altitudo;
              character via[CCLVI];

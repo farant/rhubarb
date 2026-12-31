@@ -25,13 +25,15 @@ the layers below it, never one above.
    everything. Each has only what it needs itself.
 
 Each header starts with its purpose and, for most modules, a block
-called `USUS` with a longer example. Four small programs show whole
+called `USUS` with a longer example. Five small programs show whole
 games without the walker:
 
 - `tools/iactator.c`: a character, its controls and camera, and throwing.
 - `tools/vulcanus.c`: terrain on its own height function, with its own lake
   and its own list of plants.
 - `tools/tempestas.c`: sky, weather, light and ambient sound.
+- `tools/scansor.c`: climbing a cliff and a house by holds found in the
+  shapes.
 - `probationes/probatio_statua_locatae.c`, section `pictura`: the
   smallest drawing of a scene.
 
@@ -817,6 +819,17 @@ the platformer `saltator` and the platforming floors of the dungeon in
 | `saltator_via` | Searches for a way to the goal, to prove a level can be finished. | `saltator_via_quaerere(&campus, &mores, piscina, acta, &status_visi)` |
 | `saltator_acta` | Records and replays the player's input and the edits. | `saltator_acta_addere(acta, &voluntas)` |
 | `saltator_oculus` | The camera that follows from the side. | `saltator_oculus_gradi(&oculus, &mores, &lusor, sinister, dexter, dimidium, dt)` |
+
+### `scansio`
+
+Climbing with hands and feet on real places. Not used by the walker yet;
+`bin/scansor` shows it.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `membrum_flexum` | Bends a two-part limb so that its end reaches a point, and places the bones. | `membrum_flectere(radix, meta, a, b, polus)` |
+| `scansio` | A body that climbs, leaps, hangs and pulls itself up between holds. | `scansor_gradi(&s, &iussa, dt)` |
+| `scansio_ansae` | Finds ledges and sills to hold in any model. | `scansio_facies_struere(statua, liberae, piscina)` |
 
 ### `superficies`
 

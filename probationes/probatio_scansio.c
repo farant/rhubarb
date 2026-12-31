@@ -38,7 +38,7 @@ _parietem_struere (
                b32  liberae[I];
                s32  m = statua_structor_materia(s, 200.0f, 200.0f,
                    200.0f, FALSUM);
-               i32  k;
+               i32 k;
 
     liberae[ZEPHYRUM] = libera;
     statua_structor_capsa(s, m, VECTOR(0.0f, 0.0f, -2.0f), VECTOR(8.0f,
@@ -66,14 +66,16 @@ _sectio_membrum (
     CREDO_GRADUS("ossa longitudinem servant, finis metam tangit");
     per (k = ZEPHYRUM; k < CC; k++)
     {
-        f32 a = (f32)k * 0.37f;
-        f32 l = 0.1f + 0.0035f * (f32)k;
+                       f32 a = (f32)k * 0.37f;
+                       f32 l = 0.1f + 0.0035f * (f32)k;
         StereometriaVector meta = VECTOR(l * (f32)cos((f64)a),
             l * (f32)sin((f64)a) * 0.8f, l * (f32)sin((f64)a) * 0.6f);
 
-        m = membrum_flectere(VECTOR(0.0f, 0.0f, 0.0f), meta, 0.5f, 0.42f,
+        m = membrum_flectere(VECTOR(0.0f, 0.0f, 0.0f), meta, 0.5f,
+            0.42f,
             VECTOR(0.3f, -1.0f, 0.2f));
-        si (   fabs((f64)(_distantia(m.radix, m.medium) - 0.5f)) > 0.0002
+        si (   fabs((f64)(_distantia(m.radix, m.medium) - 0.5f))
+            > 0.0002
             || fabs((f64)(_distantia(m.medium, m.finis) - 0.42f))
                > 0.0002
             || (m.attingit && _distantia(m.finis, meta) > 0.0002f))
@@ -102,14 +104,14 @@ interior vacuum
 _sectio_ansae (
     CredoContextus* c)
 {
-        hic_manens constans f32 TRABES[] = { 1.5f, 2.7f };
-             ScansioFacies* f = _parietem_struere(c, 5.0f, FALSUM,
-                 TRABES, II);
+        hic_manens constans f32  TRABES[] = { 1.5f, 2.7f };
+                  ScansioFacies* f = _parietem_struere(c, 5.0f, FALSUM,
+                      TRABES, II);
       constans ScansioAnsa* ansae;
                        i32  numerus;
                        i32  k;
-                       i32  trabis = ZEPHYRUM;
-                       b32  bonae = VERUM;
+                       i32  trabis  = ZEPHYRUM;
+                       b32  bonae   = VERUM;
                        i32  indices[VIII];
              ScansioTactus  t;
 
@@ -224,10 +226,10 @@ _sectio_saxum (
 {
     ScansioFacies* f = _parietem_struere(c, 6.0f, VERUM, NIHIL,
         ZEPHYRUM);
-          Scansor  s;
-          Scansor  t;
-          Mensura  m;
-          Mensura  n;
+          Scansor s;
+          Scansor t;
+          Mensura m;
+          Mensura n;
 
     memset(&m, ZEPHYRUM, magnitudo(m));
     memset(&n, ZEPHYRUM, magnitudo(n));
@@ -268,11 +270,11 @@ interior vacuum
 _sectio_domus (
     CredoContextus* c)
 {
-    hic_manens constans f32 TRABES[] = { 2.0f, 3.9f };
+    hic_manens constans f32  TRABES[] = { 2.0f, 3.9f };
               ScansioFacies* f = _parietem_struere(c, 5.4f, FALSUM,
                   TRABES, II);
-                    Scansor  s;
-                    Mensura  m;
+                    Scansor s;
+                    Mensura m;
 
     memset(&m, ZEPHYRUM, magnitudo(m));
     scansor_initiare(&s, f);

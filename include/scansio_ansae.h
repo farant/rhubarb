@@ -8,7 +8,7 @@
  *
  * Superficies quoque ipsas tenet: radius ad eas mittitur (humus,
  * paries, spatium super caput). Materia LIBERA est si ubique
- * prehendi potest (saxum asperum); aliter ansae solae valent (tectorium).
+ * prehendi potest (saxum); aliter ansae solae valent (tectorium).
  *
  * Statua immota: in quiete sumitur, unitatibus mundi.
  */

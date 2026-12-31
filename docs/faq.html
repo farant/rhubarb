@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2468 questions in 666 units · quomodo 1377 · cur 339 · quid 349 · possumne 403</p>
+<p class="nota">2473 questions in 669 units · quomodo 1381 · possumne 404 · cur 339 · quid 349</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -366,6 +366,7 @@
 <li><a href="#membrum__elenchi">membrum__elenchi</a> <span class="nota">2</span></li>
 <li><a href="#membrum__praecepta">membrum__praecepta</a> <span class="nota">3</span></li>
 <li><a href="#membrum__prompta">membrum__prompta</a> <span class="nota">3</span></li>
+<li><a href="#membrum_flexum">membrum_flexum</a> <span class="nota">1</span></li>
 <li><a href="#mensa">mensa</a> <span class="nota">3</span></li>
 <li><a href="#mensura">mensura</a> <span class="nota">10</span></li>
 <li><a href="#mensura_contextus">mensura_contextus</a> <span class="nota">3</span></li>
@@ -531,6 +532,8 @@
 <li><a href="#scaena_latus">scaena_latus</a> <span class="nota">3</span></li>
 <li><a href="#scaena_repositorium">scaena_repositorium</a> <span class="nota">3</span></li>
 <li><a href="#scaena_titulus">scaena_titulus</a> <span class="nota">1</span></li>
+<li><a href="#scansio">scansio</a> <span class="nota">2</span></li>
+<li><a href="#scansio_ansae">scansio_ansae</a> <span class="nota">2</span></li>
 <li><a href="#scriba_actiones">scriba_actiones</a> <span class="nota">2</span></li>
 <li><a href="#scriba_applicatio">scriba_applicatio</a> <span class="nota">8</span></li>
 <li><a href="#scriba_documentum">scriba_documentum</a> <span class="nota">8</span></li>
@@ -5006,6 +5009,13 @@
 <div class="responsum">Three fields in the HOST's insula branch, which the host manifest must declare: prompta (the genus; absent or nulla = closed), prompta_textus and prompta_cursor (cursor column). prompta_aperta(ramus, pointer genus) says whether it is open and which genus. prompta_pingere(md, f, titulus_generis, ramus) draws the greyed label, the field, the text and a thin cursor inside f; the host decides which genera exist and what Enter does.<br><span class="nota">symbolum <code>prompta_aperta</code> <code>prompta_pingere</code> · via <a href="../include/membrum__prompta.h"><code>include/membrum__prompta.h</code></a></span></div></li>
 </ol>
 
+<h2 id="membrum_flexum">membrum_flexum</h2>
+<p class="nota"><a href="../include/membrum_flexum.h"><code>include/membrum_flexum.h</code></a> · <a href="../lib/membrum_flexum.interrogationes.stml"><code>lib/membrum_flexum.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="membrum_flexum-1"><span class="status">quomodo</span>how do I put a hand or a foot on an exact place?
+<div class="responsum">Call membrum_flectere with the shoulder or hip, the place, the two bone lengths and a direction for the elbow or knee. It returns the joint and the end, and says whether the place was in reach. Then place each bone model with membrum_os_locare.<br><span class="nota">symbolum <code>membrum_flectere</code> <code>membrum_os_locare</code></span></div></li>
+</ol>
+
 <h2 id="mensa">mensa</h2>
 <p class="nota"><a href="../include/mensa.h"><code>include/mensa.h</code></a> · <a href="../lib/mensa.interrogationes.stml"><code>lib/mensa.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -7013,6 +7023,24 @@
 <ol class="quaestiones">
 <li id="scaena_titulus-1"><span class="status">possumne</span>can a scene view be called &quot;mundus&quot;, or have capitals or spaces?
 <div class="responsum">No. A view title is 1 to 64 characters of a-z, 0-9, - and _, and &quot;mundus&quot; is reserved for the exit back to the world. Doorways use the same rule.<br><span class="nota">symbolum <code>scaena_titulus_validus</code></span></div></li>
+</ol>
+
+<h2 id="scansio">scansio</h2>
+<p class="nota"><a href="../include/scansio.h"><code>include/scansio.h</code></a> · <a href="../lib/scansio.interrogationes.stml"><code>lib/scansio.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="scansio-1"><span class="status">quomodo</span>how do I let a character climb with its hands on real holds?
+<div class="responsum">Set up a Scansor on a ScansioFacies, put it in the air near a wall with scansor_ponere, call scansor_gradi with the player's input every step, and draw the pose that scansor_positura gives. A complete small program is tools/scansor.c (bin/scansor).<br><span class="nota">symbolum <code>scansor_initiare</code> <code>scansor_ponere</code> <code>scansor_gradi</code> <code>scansor_positura</code></span></div></li>
+<li id="scansio-2"><span class="status">possumne</span>can I use this climbing in the walker?
+<div class="responsum">Not yet. The walker still climbs by the ground heights in mundus.c. scansio.h is used only by the test scene bin/scansor.<br><span class="nota">symbolum <code>scansor_gradi</code></span></div></li>
+</ol>
+
+<h2 id="scansio_ansae">scansio_ansae</h2>
+<p class="nota"><a href="../include/scansio_ansae.h"><code>include/scansio_ansae.h</code></a> · <a href="../lib/scansio_ansae.interrogationes.stml"><code>lib/scansio_ansae.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="scansio_ansae-1"><span class="status">quomodo</span>how do I find ledges and sills that a character can hold on any model?
+<div class="responsum">Give the finished Statua to scansio_facies_struere. It marks every nearly level edge that sticks out and has room for fingers above it. scansio_ansas_quaerere lists the holds near a point. Nothing is placed by hand.<br><span class="nota">symbolum <code>scansio_facies_struere</code> <code>scansio_ansae</code> <code>scansio_ansas_quaerere</code></span></div></li>
+<li id="scansio_ansae-2"><span class="status">quomodo</span>how do I make rock climbable everywhere but a plaster wall only by its ledges?
+<div class="responsum">Pass one flag per material in liberae. On a material marked VERUM the hands may grip the plain surface. On others only holds count.<br><span class="nota">symbolum <code>scansio_facies_struere</code></span></div></li>
 </ol>
 
 <h2 id="scriba_actiones">scriba_actiones</h2>
