@@ -9,6 +9,7 @@
 #include "harena_elementa.h"
 #include "harena_fenestra.h"
 #include "harena_iactus.h"
+#include "harena_lumen.h"
 #include "harena_mores.h"
 #include "harena_scriptura.h"
 #include "harena_sonus.h"
@@ -61,6 +62,8 @@ AmbulatorHypogeumMores  mores;         /* vocantis */
        ArtesPraemium  praemium;
                  b32  artes_mutatae;
      SermoMercatoris* sermo;          /* vocantis; NIHIL: tacet */
+         HarenaLumen* lumen;          /* lux vera; NIHIL: nondum */
+                 b32  luminis_tentatum;  /* negata non iteratur */
 };
 
 AmbulatorHypogeum*
@@ -636,6 +639,41 @@ _scribere (
         harena_arbor_praemium_nuntiare(&h->praemium,
             "Press the right stick, or T, to use it", s);
     }
+}
+
+b32
+ambulator_hypogeum_lumen_ponere (
+    AmbulatorHypogeum* h,
+              Pictrix* pictrix,
+             Opifices* opifices,
+                  b32  accensum,
+                  f32  claritas)
+{
+    si (accensum && !h->luminis_tentatum)
+    {
+        h->luminis_tentatum = VERUM;
+        h->lumen = harena_lumen_creare(h->piscina, pictrix, opifices);
+        harena_descensus_picturam_illuminare(&h->apparatus.descensus,
+            h->lumen);
+        si (h->lumen)
+        {
+            /* si negat, umbrae tantum desunt */
+            (vacuum)statua_pictrix_focos_praeparare(h->sp);
+        }
+    }
+    si (!h->lumen)
+    {
+        redde FALSUM;
+    }
+    harena_lumen_mores_ponere(h->lumen, accensum, claritas);
+    redde accensum;
+}
+
+constans HarenaLuminisNumeri*
+ambulator_hypogeum_luminis_numeri (
+    constans AmbulatorHypogeum* h)
+{
+    redde h->lumen ? harena_lumen_numeri(h->lumen) : NIHIL;
 }
 
 b32

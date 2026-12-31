@@ -48,6 +48,8 @@ StelaeLocus locus;
 nomen structura {
     f32 pars;              /* quot cellae (0 .. 1) lapidem temptent */
     f32 castra;            /* quot castra (0 .. 1) lapidem habeant */
+    f32 pampini;           /* quot litterae (0 .. 1) vites caelatas
+                            * habeant (lapis_pampinus.h) */
 } StelaeMores;
 
 /* quaestio cellae unius per gradus */
@@ -97,7 +99,8 @@ StelaeQuaesitio quaesitio;
 StelaeMores
 stelae_mores_ordinarii (vacuum);
 
-/* mores novi: cellae omnes denuo quaerendae. Iidem: nihil fit */
+/* mores novi: cellae omnes denuo quaerendae. Solis pampinis
+ * mutatis cellae manent */
 vacuum
 stelae_mores_ponere (
              StelaeIndex* index,

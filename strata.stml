@@ -83,7 +83,7 @@
     <familia titulus="musica" moduli="concentus cantor carmen carmina_infixum cantus comitatus acordum"
              descriptio="carmen scriptum in voces mixturae legitur"/>
     <familia titulus="moderamen"
-             moduli="moderamen moderamen_fictum moderamen_fons
+             moduli="moderamen moderamen_fictum itinerarium moderamen_fons
                      moderamen_fons_forma moderamen_fons_xinput moderamen_instrumentum
                      moderamen_frons moderamen_intentum moderamen_introitus moderamen_lusor
                      moderamen_sedes moderamen_stml moderamen_zona"/>
@@ -93,7 +93,7 @@
     <familia titulus="collisio" moduli="collisio"
              descriptio="capsae mobiles inter capsas: geometria sola"/>
     <familia titulus="opera" moduli="opifices commentarius commentarius_graphum commentarius_lectio commentarius_onus commentarius_pagina stamen auscultator captura passus_fixus
-                     horologium_ludi acta_ludi rogationes insomnia"/>
+                     horologium_ludi acta_ludi rogationes insomnia signatura"/>
     <familia titulus="res" descriptio="ubi plagulae extra git sint, et index earum"
              moduli="bibliotheca_rerum bibliotheca_rerum_index"/>
   </stratum>
@@ -112,10 +112,20 @@
              descriptio="persona in unda terrae vehitur"
              moduli="unda_lusor unda_lusor_constitutio unda_pictura unda_positura
                       unda_scintillae"/>
+    <familia titulus="circuli_undae" utitur="mundus unda"
+             descriptio="circuli ante undam: via, catena, puncta optima"
+             moduli="circuli_nota circuli_undae circuli_undae_constitutio circuli_pictura
+                      circuli_dux"/>
     <familia titulus="aliger" utitur="mundus"
              descriptio="persona machina alata pedibus acta volat"
              moduli="aliger aliger_constitutio aliger_lusor aliger_statua aliger_vocatio sessor_positura
                       arborum_comae"/>
+    <familia titulus="charta" moduli="charta_stilus charta_signa charta_notitia"
+             descriptio="chartae manu ductae: atramentum, papyrus, signa montium et arborum; mundum nescit"/>
+    <familia titulus="areolae" moduli="areolae"
+             descriptio="locus quivis in partes fere aequas divisus, cum limitibus: nihil pingit"/>
+    <familia titulus="pampinus" moduli="pampinus pampinus_charta pampinus_ora" utitur="areolae charta"
+             descriptio="vites cum foliis et floribus in areolis: in charta, in saxo"/>
     <familia titulus="muri" moduli="muri muri_anguli muri_arcus muri_aureum muri_materia muri_pes muri_statua"
              descriptio="murus lapideus per cellulas: ruina per aetates, statua, texturae; castellum nescit"
              utitur="fixus superficies textura_genita"/>
@@ -123,14 +133,17 @@
              descriptio="munia locorum sine forma: quid locus poscat, det, ubi stet, quis quid ibi agat; nec oppidum nec statuas noscit"/>
     <familia titulus="conclave" moduli="conclave conclave_forma conclave_lumen conclave_visus" utitur="mundus fixus"
              descriptio="domus intus ut mundus parvus: consilium ex mensuris et munere, oculus, lux, gressus; nec oppidum nec stilum noscit"/>
-    <familia titulus="orbis" moduli="orbis orbis_alveus orbis_flumen orbis_insula orbis_insulae_loca orbis_taenia" utitur="fixus"
+    <familia titulus="orbis" moduli="orbis orbis_alveus orbis_flumen orbis_insula orbis_insulae_loca orbis_taenia orbis_viae orbis_viae_condita" utitur="fixus"
              descriptio="strata lata mundi generati (project-specs/orbis-spec.md): elevatio, terra et mare, altitudo lata"/>
     <familia titulus="terrenum"
              moduli="terrenum terrenum_hedera terrenum_longinqua terrenum_moles
                      terrenum_petra
                      terrenum_graniti_locus terrenum_statua terrenum_tesserae terrenum_tofi_loca
-                     terrenum_tofi_solum terrenum_tofus terrenum_umor terrenum_vivum"
-             utitur="fixus gramen granitum polyhedrum schistus solidum tofus"/>
+                     terrenum_tofi_solum terrenum_tofus terrenum_umor terrenum_viae terrenum_vivum"
+             utitur="fixus gramen granitum orbis polyhedrum schistus solidum tofus"/>
+    <familia titulus="viae_opera" moduli="viae_opera"
+             descriptio="pontes, vada, miliaria viarum ut statuae; terram non legit"
+             utitur="mercator_pictura muri terrenum"/>
     <familia titulus="orbis_terrenum" moduli="orbis_terrenum"
              descriptio="mundus latus terram generatam regit"
              utitur="orbis terrenum"/>
@@ -149,10 +162,10 @@
     <familia titulus="aura" moduli="aura aura_constitutio aura_lux"/>
     <familia titulus="cadentia" moduli="cadentia cadentia_constitutio cadentia_viva"/>
     <familia titulus="diurnum" moduli="diurnum"/>
-    <familia titulus="lapides_scripti" utitur="mercator_pictura sonus_loci personae_ludi genitor"
+    <familia titulus="lapides_scripti" utitur="mercator_pictura sonus_loci personae_ludi genitor pampinus areolae"
              descriptio="lapis sub musco, littera in eo, quam lusor sequendo discit"
              moduli="ductus ductus_tabula scalprum lapis_facies lapis_statua lapis_ludus
-                     tituli_schirmi lapis_natura lapis_scaena hortus hortus_pictura stelae_notae"/>
+                     tituli_schirmi lapis_natura lapis_pampinus lapis_scaena hortus hortus_pictura stelae_notae"/>
     <familia titulus="pugna"
              descriptio="certamen in plano: ictus, fuga, impressio, creaturae, undae; sine pictura"
              moduli="pugna pugna_mores pugna_constitutio pugna_automaton pugna_elementa pugna_solum
@@ -160,7 +173,7 @@
     <familia titulus="merces" utitur="pugna pedisequi"
              descriptio="nummi, taberna mercatoris, res emptae, praeda, asseclae qui sequuntur et pugnant; sine pictura"
              moduli="peculium praeda asseclae mercatura"/>
-    <familia titulus="possessiones" utitur="merces artes lapides_scripti" moduli="possessiones"
+    <familia titulus="possessiones" utitur="merces artes lapides_scripti charta circuli_undae" moduli="possessiones possessiones_discrimen"
              descriptio="quidquid lusor in omni parte ludi secum fert, et plagula eius"/>
     <familia titulus="iactus" moduli="iactus"
              descriptio="quid iactus faciat et quomodo modi eum mutent: numeri et regulae solae"/>
@@ -203,6 +216,10 @@
     <familia titulus="mercator_pictura"
              moduli="forma_locanda mercator_pictura merces_pictura asseclae_pictura asseclae_effectus praeda_pictura" utitur="merces pugna"
              descriptio="mercator, focus, cista: res pictae quas ludi plures locant"/>
+    <familia titulus="rota_iussuum" moduli="rota_iussuum rota_iussuum_pictura"
+             descriptio="orbis iussorum rarorum: bulla tenta, baculo electa, soluta fiunt; quid faciant nescit"/>
+    <familia titulus="pernox" moduli="pernox"
+             descriptio="nox ad focum transilitur: quaestio, focus, mane semel; numeri soli"/>
     <familia titulus="sermo"
              moduli="sermo_bulla sermo_vicanorum"
              descriptio="bullae loquentium super capita, et quid vicani quando dicant, gens quaeque lingua sua"/>
@@ -217,7 +234,7 @@
     <familia titulus="pulvis" moduli="pulvis pulvis_mundus" utitur="mundus"/>
     <familia titulus="campanae" moduli="campana_horae campana_statua campanae_infixum" utitur="mercator_pictura"
              descriptio="campana oppidi: quando pulset, qualis videatur, liber campanarum infixus"/>
-    <familia titulus="sonus_loci" moduli="sonus_loci sonus_ambiens sonus_brevis sonus_musicus sonus_perpetuus"/>
+    <familia titulus="sonus_loci" moduli="sonus_loci sonus_ambiens sonus_brevis sonus_ignis sonus_musicus sonus_perpetuus"/>
     <familia titulus="sonus_terrae" moduli="sonus_terrae"
              utitur="sonus_loci terrenum"/>
     <familia titulus="grex" moduli="grex grex_constitutio"/>
@@ -284,7 +301,7 @@
              descriptio="consilium soli subterranei: cubicula, porta, clavis, incolae"/>
     <familia titulus="personae_ludi" moduli="personae_ludi"
              descriptio="athletae qui eligi possunt: titulus, statua, portata"/>
-    <familia titulus="heros" moduli="heros heros_motus heros_formae heros_fungus heros_plagula heros_procyon heros_vulpes heros_pannus pannus_lusoris membrum_flexum" utitur="incola pannus"
+    <familia titulus="heros" moduli="heros heros_motus heros_formae heros_cunicula heros_fungus heros_plagula heros_procyon heros_vulpes heros_pannus pannus_lusoris membrum_flexum" utitur="incola pannus"
              descriptio="figurae lusorum domi factae: ossa, corpus, motus"/>
     <familia titulus="motus" utitur="heros" moduli="sceletus motus_acta motus_iudex motus_charta motus_tabula pendula artus gressus pedes"
              descriptio="motus figurarum inspecti: ossa cum finibus, acta, iudex, charta"/>
@@ -301,6 +318,9 @@
              descriptio="cursus et saltus in plano, campus, oculus lateralis, via quaesita; sine pictura"
              moduli="saltator_acta saltator_campus saltator_ludus saltator_lusor
                      saltator_mores saltator_oculus saltator_via"/>
+    <familia titulus="scansio" utitur="corpora heros"
+             descriptio="scansio: ansae ex formis lectae, membra flexa, corpus inter ea pendens"
+             moduli="scansio scansio_ansae scansor_figura"/>
     <familia titulus="superficies" moduli="superficies"
              utitur="fixus textura_genita"/>
     <familia titulus="textura_genita" moduli="textura_genita" utitur="fixus"/>
@@ -341,6 +361,8 @@
                      harena_descensus_pictura harena_elementa
                      harena_elementa_pictura harena_fauces
                      harena_fauces_pictura harena_fenestra
+                     harena_furti_campus harena_furti_pictura
+                     harena_furtum
                      harena_gigas_pictura harena_hypogeum harena_hypogeum_pictura
                      harena_iactus harena_iactus_pictura harena_ictus_pictura
                      harena_insidiae harena_insidiae_pictura
@@ -369,14 +391,16 @@
     <familia titulus="ambulator"
              descriptio="genitor_index et genitor_tabella: indices picti, per figuram applicationum, soli ambulatori"
              moduli="ambulator ambulator_lampyrides ambulator_antra ambulator_artes ambulator_asseclae ambulator_campana ambulator_castella ambulator_castra ambulator_conclave ambulator_constitutio ambulator_corvi ambulator_aves ambulator_dies ambulator_fumaria ambulator_lumina ambulator_silva
-                     ambulator_mundi ambulator_sedes ambulator_stelae
+                     ambulator_mundi ambulator_initium ambulator_sedes ambulator_stelae ambulator_viae ambulator_viae_opera
+                     ambulator_charta charta_insulae charta_visus charta_viva
                      ambulator_defectus ambulator_electio ambulator_electio_scaena
-                     ambulator_iussum ambulator_officina ambulator_servata
-                     ambulator_gigas ambulator_hypogeum ambulator_pedes ambulator_pugna ambulator_unda ambulator_aliger ambulator_vallis ambulator_vicani ambulator_puteus ambulator_oppidum ambulator_sermones
+                     ambulator_iussum ambulator_officina ambulator_rota ambulator_servata ambulator_signatura
+                     ambulator_gigas ambulator_hypogeum ambulator_pedes ambulator_pernox ambulator_pugna ambulator_scansio ambulator_unda ambulator_circuli ambulator_aliger ambulator_vallis ambulator_vicani ambulator_puteus ambulator_oppidum ambulator_sermones
                      ambulator_pugna_pictura ambulator_pugna_sonus ambulator_praeda
                      ambulator_visor ambulator_visor_pictura
                      genitor_index genitor_tabella"
-             plagulae="tools/ambulator.c"/>
+             plagulae="tools/ambulator.c tools/charta.c
+                       tools/servata_conferre.c"/>
     <familia titulus="mundi_vestigia"
              descriptio="friationes mundi generati, ut machinae comparentur"
              moduli="mundi_vestigia"

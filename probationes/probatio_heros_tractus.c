@@ -4,6 +4,7 @@
 
 #include "credo.h"
 #include "heros.h"
+#include "heros_cunicula.h"
 #include "heros_fungus.h"
 #include "heros_motus.h"
 #include "heros_procyon.h"
@@ -17,7 +18,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#define FIGURAE    III
+#define FIGURAE    IV
 #define TRAHIT     LX       /* quadra */
 #define QUADRA     CXX
 #define VITIA      LXIV
@@ -27,10 +28,10 @@ hic_manens Piscina* piscina_suitae;
 nomen Statua* (*Struere)(Piscina* piscina);
 
 hic_manens constans Struere FABRI[FIGURAE] = {
-    heros_vulpes, heros_procyon, heros_fungus
+    heros_vulpes, heros_procyon, heros_fungus, heros_cunicula
 };
 hic_manens constans character* constans TITULI[FIGURAE] = {
-    "fox", "raccoon", "mushroom"
+    "fox", "raccoon", "mushroom", "rabbit"
 };
 hic_manens constans character* constans CYCLI[III] = {
     "idle", "walk", "run"

@@ -23,6 +23,8 @@
  * terrenum_hederam_struere - hederam et muscum tofi unius tesserae
  *
  * @moles:  reticulum tesserae (terrenum_molem_struere cum tofo)
+ * @aperturae: viae ostiorum (NIHIL et 0: nullae): ibi, et in facie
+ *         pro eis praecisa, nullum folium
  * @exitus: triangula ADDUNTUR eis quae iam habet (vacuus: memset 0)
  *
  * Redde: FALSUM si argumentum NIHIL aut memoria deficit; quae exitus
@@ -32,6 +34,8 @@ b32
 terrenum_hederam_struere (
              constans TerrenumRegio* regio,
     constans TerrenumMolesReticulum* moles,
+          constans TerrenumApertura* aperturae,
+                                i32  aperturarum,
                                 i32  semen,
                             Piscina* piscina,
                        TerrenumUmor* exitus);

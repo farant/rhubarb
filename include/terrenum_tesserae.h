@@ -194,7 +194,7 @@ terrenum_tesserae_vestitum_ponere (
  *
  * Redde: numerus acceptarum
  */
-#define TERRENUM_TESSERAE_APERTURAE_MAXIMAE XXXII
+#define TERRENUM_TESSERAE_APERTURAE_MAXIMAE LXIV
 
 i32
 terrenum_tesserae_aperturas_mutare (
@@ -329,6 +329,14 @@ terrenum_tesserae_opera_ponere (
  * numerus scriptarum */
 i32
 terrenum_tesserae_opera_locatas (
+    constans TerrenumTesserae* t,
+                 StatuaLocata* locatae,
+                          i32  capacitas);
+
+/* eadem, sed solum opera quae GRESSUM habent (muri, tecta): plantae
+ * et ornatus picti solum omittuntur */
+i32
+terrenum_tesserae_opera_solida_locatas (
     constans TerrenumTesserae* t,
                  StatuaLocata* locatae,
                           i32  capacitas);

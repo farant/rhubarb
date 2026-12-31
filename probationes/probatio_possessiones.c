@@ -80,6 +80,24 @@ _stelas_implere (
     }
 }
 
+/* altera linea longissima est, altera brevis */
+interior vacuum
+_chartas_implere (
+    Possessiones* p)
+{
+    hic_manens ChartaNotitia n;
+                         i32 k;
+
+    per (k = ZEPHYRUM; k < CHARTA_NOTITIAE_QUADRATA; k++)
+    {
+        n.quadrata[k] = (i8)(k & III);
+    }
+    charta_memoriam_condere(&p->charta, &n, VII, CCLVI);
+    charta_notitiam_vacare(&n);
+    n.quadrata[M] = CHARTA_INVENTUM;
+    charta_memoriam_condere(&p->charta_insulae, &n, I, -512);
+}
+
 interior vacuum
 _implere (
     Possessiones* p)
@@ -115,7 +133,10 @@ _implere (
     p->tempus.minuta           = 1439;
     p->tempus.anni             = III;
     p->tempus.dies             = II;
+    p->circuli.puncta          = 12340;
+    p->circuli.catena          = LVII;
     _eruditionem_implere(&p->eruditio);
+    _chartas_implere(p);
     _stelas_implere(p);
 }
 

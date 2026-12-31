@@ -1,0 +1,24 @@
+<interrogationes unitas="terrenum_viae">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I put a road into the generated ground?
+    <responsum symbolum="terrenum_vias_parare terrenum_vias_quaerere TerrenumVia" via="lib/ambulator_viae.c">terrenum_vias_parare
+      reads the bare ground along the roads of an OrbisViae and works
+      out a gentle height for each. Then set regio.via to
+      terrenum_vias_quaerere with the result as its data: from then on
+      terrenum_altitudo, the colours and the plants know the road. The
+      region must not have a road set while terrenum_vias_parare
+      runs.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why is a road still steep at one place?
+    <responsum symbolum="terrenum_vias_mensurare">A road is dug at most 3
+      units deep and banked at most 1.6 units high, and fords, junctions
+      and ends stay at the height of the land. Where the land leaves no
+      room for a gentle slope, it stays steep.
+      terrenum_vias_mensurare gives the deepest cut, the highest bank
+      and the steepest slope of one road.</responsum>
+  </interrogatio>
+
+</interrogationes>

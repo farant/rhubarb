@@ -337,6 +337,21 @@
     <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
     <exitus via="bin/mundi_vestigia" provenientia="relatio"/>
   </actio>
+  <!-- servata_conferre (tools/servata_conferre.c): duo servata
+       ambulatoris conferre -->
+  <actio titulus="servata_conferre" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/servata_conferre_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/servata_conferre"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/servata_conferre/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/servata_conferre_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/servata_conferre" provenientia="relatio"/>
+  </actio>
   <!-- genitor (include/genitor.h): res genitas (betula) pingere et
        enumerare -->
   <actio titulus="genitor" genus="institutio">
@@ -468,6 +483,35 @@
     <ingressus genus="fasciculus" via="tools/iactator_struere.sh"/>
     <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
     <exitus via="bin/iactator" provenientia="relatio"/>
+  </actio>
+  <!-- scansor: scansio in rupe et domo parva, ansae ex formis
+       (machina Ginger Ale sine ambulatore) -->
+  <actio titulus="scansor" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/scansor_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/scansor"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/scansor/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/scansor_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/scansor" provenientia="relatio"/>
+  </actio>
+  <!-- scansio_iudicare: parietes sine via in formis genitis, sumptus -->
+  <actio titulus="scansio_iudicare" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/scansio_iudicare_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/scansio_iudicare"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/scansio_iudicare/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/scansio_iudicare_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/scansio_iudicare" provenientia="relatio"/>
   </actio>
   <!-- mercator_loquens: mercator Iaponice loquitur, verba inventa
        glossam habent (loquela, dictum) -->
@@ -1974,6 +2018,8 @@
     <exitus via="lib/pictrix_probatio_umbratores.c" provenientia="regeneratio"/>
     <exitus via="include/lamina_umbratores.h" provenientia="regeneratio"/>
     <exitus via="lib/lamina_umbratores.c" provenientia="regeneratio"/>
+    <exitus via="include/lux_resultans_umbratores.h" provenientia="regeneratio"/>
+    <exitus via="lib/lux_resultans_umbratores.c" provenientia="regeneratio"/>
   </actio>
   <actio titulus="registrum_xml" genus="generator">
     <mandatum>

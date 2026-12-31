@@ -760,7 +760,9 @@ _molem_addere (
 
 interior vacuum
 _moles_spargere (
-    Opus* o)
+                         Opus* o,
+    constans TerrenumApertura* aperturae,
+                          i32  aperturarum)
 {
     Solidum* s      = o->s;
         i32  semen  = o->tofus->semen;
@@ -803,8 +805,14 @@ _moles_spargere (
                 semen);
         }
         /* multae parvae, paucae magnae */
-        magna              = _fortuna(a, b, RIVUS_MOLIUM + III, semen);
-        magna              = 0.5f + 0.85f * magna * magna;
+        magna = _fortuna(a, b, RIVUS_MOLIUM + III, semen);
+        magna = 0.5f + 0.85f * magna * magna;
+        /* moles iuxta viam ostii iacens in eam porrigeretur */
+        si (terrenum_aperturarum_altitudo(aperturae, aperturarum, x, z)
+            > -magna * 1.4f)
+        {
+            perge;
+        }
         dimidia[ZEPHYRUM]  = magna * (0.9f + 0.5f * fortunae[III]);
         dimidia[I]         = magna * (0.6f + 0.35f * fortunae[IV]);
         dimidia[II]        = magna * (0.8f + 0.35f * fortunae[V]);
@@ -835,6 +843,41 @@ _vetita_tollere (
             {
                 s->valores[(k * s->alta + j) * s->lata + i] += vetitum
                     * VETITI_DEPRESSIO;
+            }
+        }
+    }
+}
+
+/* viae ostiorum: columnae totae vacuae, ad marginem praecisae */
+interior vacuum
+_vias_aperire (
+                      Solidum* s,
+    constans TerrenumApertura* aperturae,
+                          i32  aperturarum)
+{
+    s32 i;
+    s32 j;
+    s32 k;
+
+    si (!aperturae || aperturarum == ZEPHYRUM)
+    {
+        redde;
+    }
+    per (k = ZEPHYRUM; k < s->longa; k++)
+    {
+        per (i = ZEPHYRUM; i < s->lata; i++)
+        {
+            f32 apertum = terrenum_aperturarum_altitudo(aperturae,
+                aperturarum, s->origo.x + (f32)i * CELLA,
+                s->origo.z + (f32)k * CELLA)
+                + TERRENUM_APERTURAE_LAXITAS;
+
+            per (j = ZEPHYRUM; j < s->alta; j++)
+            {
+                f32* valor = &s->valores[(k * s->alta + j) * s->lata
+                    + i];
+
+                *valor = apertum > *valor ? apertum : *valor;
             }
         }
     }
@@ -1141,6 +1184,8 @@ terrenum_tofum_struere (
                             f32  x0,
                             f32  z0,
                             f32  latus,
+      constans TerrenumApertura* aperturae,
+                            i32  aperturarum,
                         Piscina* labor,
                         Piscina* piscina,
           TerrenumTofiReticulum* exitus)
@@ -1258,7 +1303,8 @@ terrenum_tofum_struere (
             }
         }
     }
-    _moles_spargere(&o);
+    _moles_spargere(&o, aperturae, aperturarum);
+    _vias_aperire(o.s, aperturae, aperturarum);
     _vetita_tollere(&o);
     si (!solidum_reticulum_acutum(o.s, labor, 0.6f, &anguli,
         &triangula))

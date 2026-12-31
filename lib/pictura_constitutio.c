@@ -15,11 +15,11 @@ hic_manens constans ConstitutioMos MORES[] = {
     { PICTURA_LUMINIS_VALOR, CONSTITUTIO_VERITAS,
       offsetof(PicturaMores, lumen),
       NIHIL, NIHIL, NIHIL,
-      "Rooms: lamps cast soft shadows, walls give light back" },
+      "Rooms, dungeons: lamps cast shadows, walls give light back" },
     { PICTURA_CLARITATIS_VALOR, CONSTITUTIO_FRACTUS,
       offsetof(PicturaMores, claritas),
       "0", "1", "0.25",
-      "Rooms: 0 dark and warm corners, 1 bright everywhere" },
+      "Rooms, dungeons: 0 dark warm corners, 1 bright everywhere" },
     { PICTURA_ACUMINIS_VALOR, CONSTITUTIO_FRACTUS,
       offsetof(PicturaMores, acumen),
       "0.5", "1", "0.05",
@@ -39,7 +39,7 @@ pictura_mores_ordinarii (vacuum)
     m.lumen     = VERUM;
     m.claritas  = 0.25f;
     m.acumen    = 0.85f;
-    m.nox       = ZEPHYRUM;
+    m.nox       = PICTURA_NOCTIS_SUMMA;
     redde m;
 }
 

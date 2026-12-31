@@ -27,6 +27,9 @@
 #define QUADRATUM       4.0f
 #define MEMORIA_SITUS   LXIV
 
+/* folium a via ostii tantum distat: facies praecisa et latera nuda */
+#define FOLIA_AB_OSTIO  0.6f
+
 nomen structura {
     s32 x;
     s32 z;
@@ -40,6 +43,8 @@ nomen structura {
               TerrenumUmor* exitus;
                        i32  capacitas;
                        i32  semen;
+ constans TerrenumApertura* aperturae;
+                       i32  aperturarum;
                        b32  fracta;
                 SitusNotus  noti[MEMORIA_SITUS];
 } Opus;
@@ -338,8 +343,10 @@ _parietem_vestire (
                 1.0f - w1 - w2), stereometria_addere(
                 stereometria_scalare(t[I], w1),
                 stereometria_scalare(t[II], w2)));
-            si (_fortuna(a, b, RIVUS_CAMPI, o->semen)
-                < _densitas(o, p, n))
+            si (   terrenum_aperturarum_altitudo(o->aperturae,
+                       o->aperturarum, p.x, p.z) < -FOLIA_AB_OSTIO
+                && _fortuna(a, b, RIVUS_CAMPI, o->semen)
+                    < _densitas(o, p, n))
             {
                 _folium_struere(o, p, n, a, b);
             }
@@ -351,6 +358,8 @@ b32
 terrenum_hederam_struere (
              constans TerrenumRegio* regio,
     constans TerrenumMolesReticulum* moles,
+          constans TerrenumApertura* aperturae,
+                                i32  aperturarum,
                                 i32  semen,
                             Piscina* piscina,
                        TerrenumUmor* exitus)
@@ -364,12 +373,14 @@ terrenum_hederam_struere (
         redde FALSUM;
     }
     memset(&o, ZEPHYRUM, magnitudo(o));
-    prior        = *exitus;
-    o.regio      = regio;
-    o.piscina    = piscina;
-    o.exitus     = exitus;
-    o.capacitas  = exitus->triangula;
-    o.semen      = semen;
+    prior          = *exitus;
+    o.regio        = regio;
+    o.piscina      = piscina;
+    o.exitus       = exitus;
+    o.capacitas    = exitus->triangula;
+    o.semen        = semen;
+    o.aperturae    = aperturae;
+    o.aperturarum  = aperturarum;
     per (k = ZEPHYRUM; moles->genera && k < moles->triangula; k++)
     {
         constans StereometriaVector* t = moles->anguli + k * III;

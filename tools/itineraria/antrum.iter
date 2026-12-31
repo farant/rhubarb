@@ -1,0 +1,17 @@
+# antrum.iter - scaena: per portam in solum primum et foras
+statio through the dungeon door
+salta 436 1575
+exspecta saltus = 0 60
+salta antrum_foras
+exspecta saltus = 0 60
+ambula antrum_intra 20
+exspecta scaena = hypogeum 20
+
+statio first floor and out again
+0 0 0 0 0 1
+1 0 0 0 0 0.7
+0 1 0 0 0 0.7
+ambula scala 25 1.9
+preme A
+exspecta scaena = terra 20
+0 0 0 0 0 1
