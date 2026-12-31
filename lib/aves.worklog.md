@@ -45,3 +45,18 @@
   dropped. Instead `terra.gramen` tells how covered a place is and
   `_humum_eligere` takes the first nearly bare one, or else the barest of its
   ten tries.
+
+## 2026-12-30 - gulls walk down to bare sand, and what the birds cost
+
+On the new island the beach is mostly beach grass; the bare strip at the
+water is so narrow that ten random tries almost never hit it (cover 0.7 to
+1.0 under standing gulls). A gull therefore starts from its chosen spot and
+walks downhill in steps of 1.5 m until the cover is light or the beach
+ends. The other ground birds no longer pick the beach at all
+(LITORIS_BONITAS in ambulator_aves.c).
+
+Cost on the mini, simulation only, player moving 5 m/s from the forest to
+the beach over 24,000 frames: mean 0.009 ms, 99% 0.21 ms, 99.9% 0.39 ms,
+maximum 2.6 ms (4 frames over 0.5 ms). Whole hidden walks of 4000 frames
+with and without birds: 39.3/43.2/40.4 s against 39.1/39.5/44.2 s, so the
+difference is below the noise.
