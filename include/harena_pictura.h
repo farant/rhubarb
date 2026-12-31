@@ -86,11 +86,13 @@ harena_picturam_arcum_ponere (
                     i32  athleta,
     constans HerosArcus* arcus);
 
-/* persona @athletae hoc quadro ossa heros.h habet */
-b32
-harena_picturae_domestica (
+/* statua personae @athletae hoc quadro; @scala: ab unitatibus eius ad
+ * mundum. NIHIL extra fines */
+constans Statua*
+harena_picturae_statua (
     constans HarenaPictura* pictura,
-                       i32  athleta);
+                       i32  athleta,
+                       f32* scala);
 
 /* oculus a latere, plano z obversus: x dextrorsum, y sursum */
 nomen structura {

@@ -1,0 +1,25 @@
+<interrogationes unitas="pendula">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make the tail and the bag swing while a figure climbs or plays any animation?
+    <responsum symbolum="pendula_ex_sceleto pendula_agere">Call
+      pendula_ex_sceleto once; it finds the loose parts by their names.
+      Then call pendula_agere every frame after the posture has been worked
+      out. It changes the matrices in place.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I use pendula on a cycle that already has a swinging tail in it?
+    <responsum symbolum="pendula_agere">Not well: the tail would swing twice.
+      The cycles of heros_motus carry their own swing. Use pendula for
+      postures without one, such as climbing or a mix of
+      cycles.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I stop the tail from whipping after a figure is moved to another place at once?
+    <responsum symbolum="pendula_quiescere">Call pendula_quiescere; the next
+      frame starts at rest.</responsum>
+  </interrogatio>
+
+</interrogationes>

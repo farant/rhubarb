@@ -1,0 +1,20 @@
+<interrogationes unitas="motus_acta">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I record a movement that is not a cycle of a Statua, such as climbing?
+    <responsum symbolum="motus_acta_parare motus_acta_addere motus_acta_finire">Call
+      motus_acta_parare, then motus_acta_addere with the matrices of every
+      frame, then motus_acta_finire. For a cycle, motus_acta_ex_cyclo does
+      all of it.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quare">
+    <quaestio! (>why does a walk that stays in place not count as sliding feet?
+    <responsum symbolum="motus_acta_finire MOTUS_ITER">For a gait the ground
+      is taken to move backwards under the figure. Its speed is the median
+      speed of the feet that stand; only what a foot does beyond that is
+      sliding. A foot that travels forward close to the ground is counted
+      as swinging, not standing.</responsum>
+  </interrogatio>
+
+</interrogationes>

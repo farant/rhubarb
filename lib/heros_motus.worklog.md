@@ -74,3 +74,23 @@ takes the pack off for good must hide it after that call.
   child of `corpus`, pivot where the strap ends.
 - Cap: rim and height are two functions (`_ora_pilei`, `PILEUS`), so warts sit
   on the skin wherever they fall. 84 warts share four painted patches.
+
+## 2026-12-31 - the draw comes from the body (heros_tractus)
+
+- Fran saw the right arm in the body and guessed the cause: bow place and
+  draw length were fixed numbers for everybody. Now `heros_tractum_metiri`
+  searches chest turns, arrow lines, draw lengths, elbow directions, bow
+  tilts and bow sizes once per figure and scale, and scores contact of arms,
+  string, arrow and bow tips with body and hat over four stages of the draw.
+- `sceletus`' outline of the head leaves out joints that move by
+  themselves, so it does not know hats, and it calls the room under a brim
+  "inside". heros_tractus keeps its own lowest/highest map of the hat.
+- The mushroom found his own answer: a smaller bow, nearly flat under the
+  cap, raised while he draws.
+- Running failed at first: the cycle leans the chest forward while the bow
+  stays with the player. The chest and head now go to their standing
+  direction while the bow is up; legs keep the cycle.
+- After release the tension is 0 at once; the bow jumped back 0.24 and
+  took the hands with it. `heros_tractus_emissio` lets it stay, then return.
+- probatio_heros_tractus records draw and release over idle, walk and run
+  and gives them to motus_iudex. A new figure needs one line there.

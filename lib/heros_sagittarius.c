@@ -5,14 +5,13 @@
 #include <math.h>
 #include <string.h>
 
-#define GRADUS        (STEREOMETRIA_PI / 180.0f)
-#define VERSIO        46.0f     /* gradus trunci, arcu pleno */
-#define VERSIO_PRIMA  0.80f     /* pars eius arcu laxo */
 #define ORIENS        16.0f     /* celeritates lenitatum, per s */
 #define OCCIDENS      7.0f
 #define MANET         0.22f     /* s: habitus post emissionem */
 #define RESILIT       0.16f     /* s: dextra post emissionem retro */
 #define TREMOR        0.006f    /* unitates fabricae */
+#define CIRCUITUS     1.2f      /* unitates fabricae; quarta pars
+                                 * medio itinere */
 
 interior f32
 _ad_unum (
@@ -146,6 +145,25 @@ _inter (
     redde stereometria_quaternio_normalizare(q);
 }
 
+/* rotatio quae axes @m ad @sursum et @frontem ferat */
+interior StereometriaQuaternio
+_ad_axes (
+    constans StereometriaMatrix* m,
+             StereometriaVector  sursum,
+             StereometriaVector  frons)
+{
+    StereometriaQuaternio q = _inter(stereometria_vector(m->e[IV],
+        m->e[V], m->e[VI]), sursum);
+    StereometriaVector f = stereometria_normalizare(
+        stereometria_quaternio_vertere(q, stereometria_vector(
+            m->e[VIII], m->e[IX], m->e[X])));
+
+    redde stereometria_quaternio_multiplicare(
+        stereometria_quaternio_ex_axe(sursum, (f32)atan2(
+            (f64)stereometria_productum(stereometria_crux(f, frons),
+                sursum), (f64)stereometria_productum(f, frons))), q);
+}
+
 /* @pugnus: quo medium pugni perveniat; manus secundum @ante iacet */
 interior vacuum
 _bracchium_ducere (
@@ -158,6 +176,12 @@ _bracchium_ducere (
                    f32  scala,
                    f32  palma)
 {
+    /* via manus a latere ad arcum circa corpus it, non per id */
+    StereometriaVector foras = stereometria_scalare(
+        stereometria_normalizare(stereometria_vector(
+            m[HEROIS_CORPUS].e[ZEPHYRUM], m[HEROIS_CORPUS].e[I],
+            m[HEROIS_CORPUS].e[II])), (latus ? -1.0f : 1.0f) * CIRCUITUS
+                * scala * pondus * (1.0f - pondus));
     s32 superior = (s32)HEROIS_BRACCHIUM_SINISTRUM + (s32)(II * latus);
     s32 manus = (s32)HEROIS_MANUS_SINISTRA + (s32)latus;
     StereometriaVector umerus = _locus(&m[superior]);
@@ -176,7 +200,9 @@ _bracchium_ducere (
     {
         redde;
     }
-    flexum = membrum_flectere(umerus, _miscere(carpus, meta, pondus), a,
+    flexum = membrum_flectere(umerus,
+        stereometria_addere(_miscere(carpus,
+        meta, pondus), foras), a,
         b, _miscere(stereometria_scalare(stereometria_subtrahere(
             cubitus, _miscere(umerus, carpus, 0.5f)), 1.0f / a), polus,
             pondus));
@@ -214,6 +240,26 @@ _tempus_agere (
     s->pondus  += ((agit ? 1.0f : 0.0f) - s->pondus) * lenitas;
 }
 
+/* articulus ad directionem stantis redit, circa axem y per @gyrum
+ * versus, quantum pondus vult */
+interior vacuum
+_erigere (
+           StereometriaMatrix* m,
+                          s32  articulus,
+    constans HerosSagittarius* s,
+                          i32  index,
+                          f32  gyrus)
+{
+    StereometriaQuaternio q = stereometria_quaternio_ex_axe(
+        stereometria_vector(0.0f, 1.0f, 0.0f), gyrus);
+
+    _vertere(m, articulus, stereometria_quaternio_slerp(
+        stereometria_quaternio_identitas(), _ad_axes(&m[articulus],
+            stereometria_quaternio_vertere(q, s->corpus.sursum[index]),
+            stereometria_quaternio_vertere(q, s->corpus.frons[index])),
+        s->pondus));
+}
+
 vacuum
 heros_sagittarium_locare (
     HerosSagittarius* s,
@@ -228,8 +274,18 @@ heros_sagittarium_locare (
     StereometriaVector  nervus;
                    f32  versio;
                    f32  tremor;
+                   f32  scala;
+    HerosTractusGradus  gradus;
 
     si (!s || !arcus || !locata || !heros_figura_est(locata->statua))
+    {
+        redde;
+    }
+    si (arcus->tractus.valet)
+    {
+        s->corpus = arcus->tractus;
+    }
+    si (!s->corpus.valet)
     {
         redde;
     }
@@ -266,23 +322,29 @@ heros_sagittarium_locare (
         /* nervus abiit: dextra unde solvit retro et extra resilit */
         f32 t = _ad_unum((MANET - s->manet) / RESILIT);
 
+        scala = (f32)sqrt((f64)(locata->locatio.e[IV]
+            * locata->locatio.e[IV] + locata->locatio.e[V]
+            * locata->locatio.e[V] + locata->locatio.e[VI]
+            * locata->locatio.e[VI]));
+        scala = scala > 0.0001f ? scala : 1.0f;
         nervus = stereometria_addere(nervus, stereometria_scalare(ante,
-            -mensurae.scala * (0.95f * s->tractus + 0.22f * t
-                * (0.35f + s->tractus))));
-        nervus.x -= 0.14f * mensurae.scala * t;
+            -s->corpus.via * s->tractus / scala));
+        /* foras, ne in pectus resiliat */
+        nervus = stereometria_addere(nervus, stereometria_scalare(
+            stereometria_crux(ante, stereometria_vector(0.0f, 1.0f,
+                0.0f)), 0.05f * t * (0.35f + s->tractus) / scala));
     }
-    /* umerus sinister ante venit, caput metam spectat */
-    versio = -VERSIO * GRADUS * s->pondus * (VERSIO_PRIMA + (1.0f
-        - VERSIO_PRIMA) * s->tractus);
-    _vertere(m, HEROIS_CORPUS, stereometria_quaternio_ex_axe(
-        stereometria_vector(0.0f, 1.0f, 0.0f), versio));
-    _vertere(m, HEROIS_CAPUT, stereometria_quaternio_ex_axe(
-        stereometria_vector(0.0f, 1.0f, 0.0f), -versio));
-    _bracchium_ducere(m, ZEPHYRUM, manubrium, ante, stereometria_vector(
-        0.7f, -0.7f, -0.2f), s->pondus, mensurae.scala,
+    /* umerus sinister ante venit, caput metam spectat; truncus rectus
+     * stat etiam in cursu, nam arcus ad corpus stans mensus est */
+    heros_tractus_gradum(&s->corpus, s->tractus, &gradus);
+    versio = (f32)atan2((f64)ante.x, (f64)ante.z);
+    _erigere(m, HEROIS_CORPUS, s, ZEPHYRUM, versio - gradus.versio);
+    _erigere(m, HEROIS_CAPUT, s, I, versio);
+    _bracchium_ducere(m, ZEPHYRUM, manubrium, ante, s->corpus.poli[
+        ZEPHYRUM], s->pondus, mensurae.scala,
         mensurae.pugnus);
-    _bracchium_ducere(m, I, nervus, ante, stereometria_vector(-0.8f,
-        0.25f, -0.6f), s->pondus, mensurae.scala, mensurae.pugnus);
+    _bracchium_ducere(m, I, nervus, ante, s->corpus.poli[I],
+        s->pondus, mensurae.scala, mensurae.pugnus);
     /* manus nervum tenet: baculum in ea latet, in sarcina manet */
     si (s->pondus > 0.3f)
     {

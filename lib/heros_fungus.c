@@ -589,14 +589,15 @@ _funes (
 
             per (k = ZEPHYRUM; k < XIII; k++)
             {
-                f32 u   = (f32)k / 12.0f;
-                f32 y   = 2.32f - 0.99f * u;
+                f32 u         = (f32)k / 12.0f;
+                f32 y         = 2.32f - 0.99f * u;
                 f32 radius_x  = 0.430f + 0.165f * (f32)sqrt((f64)u);
                 f32 radius_z  = 0.375f + 0.145f * (f32)sqrt((f64)u);
-                f32 s   = (k + j) % II ? 1.0f : -1.0f;
-                f32 a   = g + s * 0.046f;
+                f32 s         = (k + j) % II ? 1.0f : -1.0f;
+                f32 a         = g + s * 0.046f;
 
-                via[k]    = _v(radius_x * (f32)sin((f64)a), y, 0.02f + radius_z
+                via[k]    = _v(radius_x * (f32)sin((f64)a), y, 0.02f
+                    + radius_z
                     * (f32)cos((f64)a) + 0.004f * s);
                 radii[k]  = k == ZEPHYRUM || k == XII ? 0.0f : 0.026f;
             }
@@ -664,9 +665,11 @@ _in_veste (
     f32 s)
 {
     f32 u  = (2.45f - y) / 1.16f;
-    f32 radius_x = 0.480f + 0.285f * (f32)sqrt((f64)(u < 0.0f ? 0.0f : u))
+    f32 radius_x = 0.480f + 0.285f * (f32)sqrt((f64)(u
+        < 0.0f ? 0.0f : u))
         + 0.020f;
-    f32 radius_z = 0.405f + 0.215f * (f32)sqrt((f64)(u < 0.0f ? 0.0f : u))
+    f32 radius_z = 0.405f + 0.215f * (f32)sqrt((f64)(u
+        < 0.0f ? 0.0f : u))
         + 0.020f;
     f32 m  = 1.0f - (x / radius_x) * (x / radius_x);
 

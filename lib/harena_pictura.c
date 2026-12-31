@@ -974,13 +974,21 @@ harena_picturam_arcum_ponere (
     }
 }
 
-b32
-harena_picturae_domestica (
+constans Statua*
+harena_picturae_statua (
     constans HarenaPictura* p,
-                       i32  athleta)
+                       i32  athleta,
+                       f32* scala)
 {
-    redde athleta < PUGNA_ATHLETAE && heros_figura_est(p->personae[
-        p->electae[athleta] % PERSONAE_LUDI].statua);
+    constans Persona* persona;
+
+    si (athleta >= PUGNA_ATHLETAE)
+    {
+        redde NIHIL;
+    }
+    persona  = &p->personae[p->electae[athleta] % PERSONAE_LUDI];
+    *scala   = persona->scala;
+    redde persona->statua;
 }
 
 vacuum

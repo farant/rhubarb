@@ -1,0 +1,11 @@
+<interrogationes unitas="motus_tabula">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I see an animation without opening a page or a window?
+    <responsum symbolum="motus_tabulam_pingere">bin/motus_inspector fox
+      -cyclus walk -tabula walk.png draws eight moments from the left side
+      and from the front, with the joints on top. A red frame marks a
+      moment in which the judge found something.</responsum>
+  </interrogatio>
+
+</interrogationes>
