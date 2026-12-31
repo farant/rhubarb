@@ -63,6 +63,28 @@ _sectio_verum (
     CREDO_VERUM(ms == 250);
     CREDO_VERUM(horologium_ludi_nunc(&h) == _hora);
 
+    CREDO_GRADUS("sero expergefactum: serum non accumulatur");
+    {
+        s64 initium;
+        i32 k;
+
+        horologium_ludi_incipere(&h, ZEPHYRUM);
+        CREDO_VERUM(horologium_ludi_quadrum(&h, &ms));
+        initium = _hora;
+        per (k = ZEPHYRUM; k < C; k++)
+        {
+            /* platforma III ms sero redit */
+            _hora += horologium_ludi_mora(&h) + III;
+            CREDO_VERUM(horologium_ludi_quadrum(&h, &ms));
+        }
+        CREDO_VERUM(_hora - initium == C * XVI + III);
+
+        CREDO_GRADUS("mora una serum: ordo de novo, nihil recuperatur");
+        _hora += horologium_ludi_mora(&h) + XVI;
+        CREDO_VERUM(horologium_ludi_quadrum(&h, &ms));
+        CREDO_VERUM(horologium_ludi_mora(&h) == XVI);
+    }
+
     CREDO_GRADUS("sine secundis numquam finitur");
     _hora += 100000000;
     CREDO_FALSUM(horologium_ludi_finitum(&h));
