@@ -184,7 +184,7 @@ _pistrinum (
 }
 
 /* TABERNA inter ianuam et furnum, aut inter ianuam et dolium: quam
- * proxime loco quo foris videtur; angustior fit si opus est, aut deest */
+ * proxime loco quo foris videtur; angustior fit aut deest */
 interior vacuum
 _tabernam_aptare (
     Conclave* c)
