@@ -379,6 +379,62 @@ _cellas_tectas_tollere (
     o->cellarum = manent;
 }
 
+/* petra vestita ad pedem muri non emergit, ne crepidines lapides
+ * secent: cellae sub muro et paulo ante eum ut intra oppidum
+ * notantur */
+#define PETRAE_ABSUNT  (-XL * OPPIDUM_UNITAS)
+#define PEDIS_AMBITUS  (II * OPPIDUM_UNITAS)
+
+interior vacuum
+_petram_ad_murum_tollere (
+                       Oppidum* o,
+    constans OppidumSubstructio* m)
+{
+    s32 c;
+    s32 k;
+
+    per (k = ZEPHYRUM; k < OPPIDUM_SOLI_LATITUDO
+        * OPPIDUM_SOLI_LONGITUDO; k++)
+    {
+        s32 x = (k % OPPIDUM_SOLI_LATITUDO + OPPIDUM_SOLI_SINISTRA)
+            * OPPIDUM_UNITAS;
+        s32 z = (k / OPPIDUM_SOLI_LATITUDO + OPPIDUM_SOLI_SUMMUM)
+            * OPPIDUM_UNITAS;
+
+        per (c = ZEPHYRUM; c < m->camporum; c++)
+        {
+            constans OppidumPila* a = &m->pilae[m->campi[c].a];
+            constans OppidumPila* b = &m->pilae[m->campi[c].b];
+            f32 d_x    = (f32)(b->x - a->x);
+            f32 d_z    = (f32)(b->z - a->z);
+            f32 longa  = (f32)sqrt((f64)(d_x * d_x + d_z * d_z + 1.0f));
+            f32 p_x    = (f32)(x - a->x);
+            f32 p_z    = (f32)(z - a->z);
+            f32 iuxta  = (p_x * d_x + p_z * d_z) / longa;
+            f32 foras  = (p_x * d_z - p_z * d_x) / longa;
+            f32 pes;
+
+            si (   iuxta < -(f32)PEDIS_AMBITUS
+                || iuxta > longa + (f32)PEDIS_AMBITUS)
+            {
+                perge;
+            }
+            /* normalis pilarum foras spectat */
+            foras  = d_z * (f32)a->n_x - d_x * (f32)a->n_z < 0.0f
+                ? -foras : foras;
+            pes    = (f32)oppidum_substructionis_foras(
+                m->campi[c].summum, oppidum_solum(o, x, z),
+                OPPIDUM_SUBSTRUCTIO_PILA);
+            si (foras > -(f32)PEDIS_AMBITUS && foras < pes
+                + (f32)PEDIS_AMBITUS)
+            {
+                o->spatia[k] = PETRAE_ABSUNT;
+                frange;
+            }
+        }
+    }
+}
+
 b32
 oppidum_in_terra_ponere (
                       Piscina* piscina,
@@ -428,6 +484,7 @@ oppidum_in_terra_ponere (
         redde FALSUM;
     }
     _cellas_tectas_tollere(locus->oppidum, locus->substructio);
+    _petram_ad_murum_tollere(locus->oppidum, locus->substructio);
     _formam_ponere(locus, f, locus->libra);
     /* silva insulae usque ad muros: spatium solum iudicat */
     f->area_rerum        = 0.0f;

@@ -52,7 +52,7 @@ oppidum_viam_ripae_ducere (
                 constans vacuum* datum);
 
 /* gradus, muri sustinentes et plutei; unitates mundi, axes oppidi.
- * @ambulanda: superficies plana sine gradibus et pluteis */
+ * @ambulanda: superficies plana sine gradibus; plutei obstant */
 vacuum
 oppidum_ripam_pingere (
           StatuaStructor* s,

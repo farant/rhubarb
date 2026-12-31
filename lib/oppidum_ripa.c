@@ -707,6 +707,182 @@ _ad_altitudinem (
     redde stereometria_vector(a.x, y, a.z);
 }
 
+#define PLUTEI_FENESTRA  III       /* segmenta utrimque quibus summum
+                                    * plutei lenitur */
+#define LORICA_SUPRA     0.18f
+#define LORICA_FORAS     0.07f
+
+/* latus lapidis operculi: s secundum viam, t intra ordinem unum, ne
+ * iuncturae ordinum per clivum currant */
+interior vacuum
+_loricam_pingere (
+        StatuaStructor* s,
+                   s32  materia,
+    StereometriaVector  a,
+    StereometriaVector  b,
+    StereometriaVector  c,
+    StereometriaVector  d,
+                   f32  s0,
+                   f32  s1,
+    StereometriaVector  intus)
+{
+    f32 st[VI];
+
+    st[0] = s0 / OPPIDUM_OPERIS_TEGULA_S;
+    st[1] = 0.15f / OPPIDUM_OPERIS_TEGULA_T;
+    st[2] = s1 / OPPIDUM_OPERIS_TEGULA_S;
+    st[3] = st[1];
+    st[4] = st[2];
+    st[5] = 0.35f / OPPIDUM_OPERIS_TEGULA_T;
+    statua_structor_triangulum(s, materia, a, b, c, intus, st);
+    st[2] = st[4];
+    st[3] = st[5];
+    st[4] = st[0];
+    statua_structor_triangulum(s, materia, a, c, d, intus, st);
+}
+
+/* murus sustinens lateris unius et pluteus super eum */
+interior vacuum
+_latus_pingere (
+          StatuaStructor* s,
+                     s32  materia,
+    constans OppidumRipa* r,
+                     b32  latus_a)
+{
+    constans OppidumTaenia* v     = &r->via;
+              constans s32* imum  = latus_a ? r->imum_a : r->imum_b;
+              constans s32* p_x   = latus_a ? v->a_x : v->b_x;
+              constans s32* p_z   = latus_a ? v->a_z : v->b_z;
+              constans s32* o_x   = latus_a ? v->b_x : v->a_x;
+              constans s32* o_z   = latus_a ? v->b_z : v->a_z;
+                       s32  n     = v->puncta - I;
+                       f32  longa = 0.0f;
+                       f32  summum[OPPIDUM_TAENIAE_PUNCTA];
+                        b32 pluteus[OPPIDUM_TAENIAE_PUNCTA];
+                       s32  ultimum = -I;
+                       s32  i;
+                       s32  j;
+
+    per (i = ZEPHYRUM; i <= n; i++)
+    {
+        f32 y = _f(v->y[i]);
+        f32 h = 0.0f;
+        s32 q = ZEPHYRUM;
+
+        per (j = i - PLUTEI_FENESTRA; j <= i + PLUTEI_FENESTRA; j++)
+        {
+            si (j >= ZEPHYRUM && j <= n)
+            {
+                h += _f(v->y[j]);
+                q++;
+            }
+        }
+        h          = h / (f32)q + PLUTEUS;
+        h          = h < y + PLUTEUS - 0.35f ? y + PLUTEUS - 0.35f : h;
+        summum[i]  = h > y + PLUTEUS + 0.6f ? y + PLUTEUS + 0.6f : h;
+        pluteus[i] = FALSUM;
+    }
+    per (i = ZEPHYRUM; i < n; i++)
+    {
+        si (   _f(v->y[i] - imum[i]) > CASUS_PLUTEI + 1.0f
+            || _f(v->y[i + I] - imum[i + I]) > CASUS_PLUTEI + 1.0f)
+        {
+            /* hiatus breves clauduntur */
+            per (j = ultimum + I; ultimum >= ZEPHYRUM && i - ultimum
+                <= PLUTEI_FENESTRA + I && j < i; j++)
+            {
+                pluteus[j] = VERUM;
+            }
+            pluteus[i]  = VERUM;
+            ultimum     = i;
+        }
+    }
+    per (i = ZEPHYRUM; i < n; i++)
+    {
+        f32 y0 = _f(v->y[i]);
+        f32 y1 = _f(v->y[i + I]);
+        f32 i0 = _f(imum[i]);
+        f32 i1 = _f(imum[i + I]);
+        StereometriaVector p0 = stereometria_vector(_f(p_x[i]), y0,
+            _f(p_z[i]));
+        StereometriaVector p1 = stereometria_vector(_f(p_x[i + I]), y1,
+            _f(p_z[i + I]));
+        StereometriaVector o0 = stereometria_vector(_f(o_x[i]), y0,
+            _f(o_z[i]));
+        StereometriaVector o1 = stereometria_vector(_f(o_x[i + I]), y1,
+            _f(o_z[i + I]));
+        StereometriaVector m = _inter(p0, o1, 0.5f, (y0 + y1) * 0.5f
+            - 6.0f);
+        /* pes foras: pars octava altitudinis */
+        StereometriaVector q0 = _inter(p0, o0, -(y0 - i0) / 22.4f, i0);
+        StereometriaVector q1 = _inter(p1, o1, -(y1 - i1) / 22.4f, i1);
+        /* longitudo lateris ipsius: in flexu lapides non premuntur */
+        f32 l = _f(_longitudo(p_x[i + I] - p_x[i], p_z[i + I]
+            - p_z[i]));
+
+        _quadrangulum(s, materia, q0, q1, p1, p0, longa, longa + l, m);
+        si (pluteus[i])
+        {
+            f32 w  = PLUTEI_LATITUDO / 2.8f;
+            f32 f  = LORICA_FORAS / 2.8f;
+            f32 h0 = summum[i];
+            f32 h1 = summum[i + I];
+            StereometriaVector e0 = _inter(p0, o0, w, y0);
+            StereometriaVector e1 = _inter(p1, o1, w, y1);
+            StereometriaVector c = _inter(p0, e1, 0.5f, (y0 + y1)
+                * 0.5f);
+            StereometriaVector u0 = _inter(p0, o0, -f, h0);
+            StereometriaVector u1 = _inter(p1, o1, -f, h1);
+            StereometriaVector w0 = _inter(p0, o0, w + f, h0);
+            StereometriaVector w1 = _inter(p1, o1, w + f, h1);
+            StereometriaVector g = _inter(u0, w1, 0.5f, (h0 + h1) * 0.5f
+                + LORICA_SUPRA * 0.5f);
+
+            _quadrangulum(s, materia, p0, p1, _ad_altitudinem(p1, h1),
+                _ad_altitudinem(p0, h0), longa, longa + l, c);
+            _quadrangulum(s, materia, _ad_altitudinem(e0, y0 - 0.3f),
+                _ad_altitudinem(e1, y1 - 0.3f), _ad_altitudinem(e1, h1),
+                _ad_altitudinem(e0, h0), longa, longa + l, c);
+            /* operculum: latera, summum, infra */
+            _loricam_pingere(s, materia, u0, u1, _ad_altitudinem(u1, h1
+                    + LORICA_SUPRA), _ad_altitudinem(u0, h0
+                    + LORICA_SUPRA), longa, longa + l, g);
+            _loricam_pingere(s, materia, w0, w1, _ad_altitudinem(w1, h1
+                    + LORICA_SUPRA), _ad_altitudinem(w0, h0
+                    + LORICA_SUPRA), longa, longa + l, g);
+            _loricam_pingere(s, materia, _ad_altitudinem(u0, h0
+                    + LORICA_SUPRA), _ad_altitudinem(u1, h1
+                    + LORICA_SUPRA), _ad_altitudinem(w1, h1
+                    + LORICA_SUPRA), _ad_altitudinem(w0, h0
+                    + LORICA_SUPRA), longa, longa + l, g);
+            _loricam_pingere(s, materia, u0, u1, w1, w0, longa, longa
+                + l, g);
+            /* fines: facies transversae */
+            si (i == ZEPHYRUM || !pluteus[i - I])
+            {
+                _quadrangulum(s, materia, _ad_altitudinem(p0, y0 - 0.3f),
+                    _ad_altitudinem(e0, y0 - 0.3f), _ad_altitudinem(e0,
+                        h0), _ad_altitudinem(p0, h0), 0.0f,
+                    PLUTEI_LATITUDO, c);
+                _loricam_pingere(s, materia, u0, w0, _ad_altitudinem(w0,
+                        h0 + LORICA_SUPRA), _ad_altitudinem(u0, h0
+                        + LORICA_SUPRA), 0.0f, PLUTEI_LATITUDO, g);
+            }
+            si (i + I == n || !pluteus[i + I])
+            {
+                _quadrangulum(s, materia, _ad_altitudinem(p1, y1 - 0.3f),
+                    _ad_altitudinem(e1, y1 - 0.3f), _ad_altitudinem(e1,
+                        h1), _ad_altitudinem(p1, h1), 0.0f,
+                    PLUTEI_LATITUDO, c);
+                _loricam_pingere(s, materia, u1, w1, _ad_altitudinem(w1,
+                        h1 + LORICA_SUPRA), _ad_altitudinem(u1, h1
+                        + LORICA_SUPRA), 0.0f, PLUTEI_LATITUDO, g);
+            }
+        }
+        longa += l;
+    }
+}
+
 vacuum
 oppidum_ripam_pingere (
           StatuaStructor* s,
@@ -715,7 +891,6 @@ oppidum_ripam_pingere (
     constans OppidumRipa* r,
                      b32  ambulanda)
 {
-    f32 longa = 0.0f;
     s32 i;
 
     si (!s || !r || !r->adest)
@@ -737,9 +912,6 @@ oppidum_ripam_pingere (
             y1, _f(v->b_z[i + I]));
         StereometriaVector m = _inter(a0, b1, 0.5f, (y0 + y1) * 0.5f
             - 6.0f);
-        f32 l = _f(_longitudo(v->a_x[i + I] + v->b_x[i + I] - v->a_x[i]
-                - v->b_x[i], v->a_z[i + I] + v->b_z[i + I] - v->a_z[i]
-                - v->b_z[i])) * 0.5f;
         f32 casus_totus = y0 > y1 ? y0 - y1 : y1 - y0;
         s32 n = ambulanda ? I : (s32)(casus_totus / GRADUS_ALTITUDO
             + 0.5f);
@@ -777,49 +949,9 @@ oppidum_ripam_pingere (
                 _inter(b0, b1, t0, h0), _inter(b0, b1, t1, h1),
                 _inter(a0, a1, t1, h1), 0.0f, 2.8f, m);
         }
-        per (k = ZEPHYRUM; k < II; k++)
-        {
-            constans s32* imum = k == ZEPHYRUM ? r->imum_a : r->imum_b;
-            StereometriaVector p0 = k == ZEPHYRUM ? a0 : b0;
-            StereometriaVector p1 = k == ZEPHYRUM ? a1 : b1;
-            StereometriaVector o0 = k == ZEPHYRUM ? b0 : a0;
-            StereometriaVector o1 = k == ZEPHYRUM ? b1 : a1;
-            f32 i0 = _f(imum[i]);
-            f32 i1 = _f(imum[i + I]);
-            /* pes foras: pars octava altitudinis */
-            StereometriaVector q0 = _inter(p0, o0, -(y0 - i0) / 22.4f,
-                i0);
-            StereometriaVector q1 = _inter(p1, o1, -(y1 - i1) / 22.4f,
-                i1);
-
-            _quadrangulum(s, materia_muri, q0, q1, p1, p0, longa, longa
-                + l, m);
-            si (   !ambulanda && (y0 - i0 > CASUS_PLUTEI + 1.0f || y1
-                    - i1 > CASUS_PLUTEI + 1.0f))
-            {
-                               f32 w   = PLUTEI_LATITUDO
-                                   / 2.8f;
-                StereometriaVector e0 = _inter(p0, o0, w, y0);
-                StereometriaVector e1 = _inter(p1, o1, w, y1);
-                StereometriaVector c = _inter(p0, e1, 0.5f, (y0 + y1)
-                    * 0.5f);
-
-                _quadrangulum(s, materia_muri, p0, p1,
-                    _ad_altitudinem(p1, y1 + PLUTEUS),
-                    _ad_altitudinem(p0, y0 + PLUTEUS), longa, longa + l,
-                    c);
-                _quadrangulum(s, materia_muri, _ad_altitudinem(e0, y0
-                        - 0.3f), _ad_altitudinem(e1, y1 - 0.3f),
-                    _ad_altitudinem(e1, y1 + PLUTEUS),
-                    _ad_altitudinem(e0, y0 + PLUTEUS), longa, longa + l,
-                    c);
-                _quadrangulum(s, materia_muri, _ad_altitudinem(p0, y0
-                        + PLUTEUS), _ad_altitudinem(p1, y1 + PLUTEUS),
-                    _ad_altitudinem(e1, y1 + PLUTEUS),
-                    _ad_altitudinem(e0, y0 + PLUTEUS), longa, longa + l,
-                    c);
-            }
-        }
-        longa += l;
+    }
+    per (i = ZEPHYRUM; i < II; i++)
+    {
+        _latus_pingere(s, materia_muri, r, i == ZEPHYRUM);
     }
 }
