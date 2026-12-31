@@ -20,7 +20,7 @@
  *               saxorum (orbis_insula.h), schistus et tofus ubi ea
  *               ponit]
  *              [-locus-graniti 1]
- *              [-oppidum SEMEN [-munia 0|1 [-conclavia 0..4]]
+ *              [-oppidum SEMEN [-munia 0|1 [-conclavia 0..5]]
  *               [-vicani NUMERUS] [-fumaria 0|1]:
  *               oppidum Italicum; ordinarie cum locis operum
  *               (munia 1), domibus apertis (conclavia 1), vicanis XX
@@ -611,7 +611,8 @@ nomen structura {
                    s64  munia;      /* 1: puteus et pistrinum in eo */
                    s64  conclavia;  /* 1: domus intrantur; 2: persona
                                      * ipsa intrat et exit; 3: omnes
-                                     * domus ordine; 4: prima, et manet
+                                     * domus ordine; 4: prima, et manet;
+                                     * 5: omnes ordine inverso
                                      * (probationes) */
                    s64  vicani;     /* -vicani: quot in oppido */
                    s64  fumaria;    /* -fumaria: camini oppidi */
@@ -1127,7 +1128,7 @@ usum_imprimere (vacuum)
         "                 [-locus-tofi vallis|lingua|mons|cava|coni]\n"
         "                 [-orbis N [-insula 0|1]]\n"
         "                 [-locus-graniti 1]\n"
-        "                 [-oppidum SEMEN [-munia 0|1 [-conclavia 0..4]]"
+        "                 [-oppidum SEMEN [-munia 0|1 [-conclavia 0..5]]"
         " [-vicani NUMERUS]\n"
         "                  [-fumaria 0|1]]\n"
         "                 [-operarii N] [-oves N] [-acies N]"
@@ -8165,6 +8166,10 @@ _velum_pingere (
     constans TabulaPixelorum* t = cursus->tabula;
               memoriae_index  n;
               memoriae_index  k;
+                         i32  latitudo;
+                         i32  altitudo;
+                         i32  a;
+                         i32  b;
                          f32  v = cursus->velum;
                          i32  pixelum;
 
@@ -8172,11 +8177,26 @@ _velum_pingere (
     {
         redde;
     }
-    n = (memoriae_index)t->latitudo * t->altitudo;
-    si (n == ZEPHYRUM)
+    pictrix_magnitudo(cursus->pro.pictrix, &latitudo, &altitudo);
+    si (latitudo == ZEPHYRUM || altitudo == ZEPHYRUM)
     {
         redde;
     }
+    /* color unus est: tabula minima eiusdem formae satis est (plena
+     * quoque quadro fieret et ferretur). Divisor communis maximus:
+     * machina eam multiplo integro in fenestram totam auget */
+    a = latitudo;
+    b = altitudo;
+    dum (b != ZEPHYRUM)
+    {
+        i32 r = a % b;
+
+        a = b;
+        b = r;
+    }
+    latitudo /= a;
+    altitudo /= a;
+    n = (memoriae_index)latitudo * altitudo;
     si (cursus->veli_capacitas < n)
     {
         i32* pixela = (i32*)piscina_allocare(cursus->piscina,
@@ -8196,7 +8216,9 @@ _velum_pingere (
     v                           = v * v * (3.0f - 2.0f * v);
     pixelum                     = (i32)(v * 255.0f + 0.5f) << XXIV;
     cursus->veli_tabula         = *t;
-    cursus->veli_tabula.pixela  = cursus->veli_pixela;
+    cursus->veli_tabula.latitudo  = latitudo;
+    cursus->veli_tabula.altitudo  = altitudo;
+    cursus->veli_tabula.pixela    = cursus->veli_pixela;
     per (k = ZEPHYRUM; k < n; k++)
     {
         cursus->veli_pixela[k] = pixelum;
@@ -8951,7 +8973,9 @@ _ostium_curare (
         && (s32)cursus->conclavis_introitus < (cursus->conclavium_modus
                == IV ? I : cursus->conclaviorum))
     {
-        proximum = (s32)cursus->conclavis_introitus;
+        proximum = cursus->conclavium_modus == V
+            ? cursus->conclaviorum - I - (s32)cursus->conclavis_introitus
+            : (s32)cursus->conclavis_introitus;
     }
     si (!cursus->conclave)
     {
@@ -11410,7 +11434,7 @@ _optiones_legere (
         }
         alioquin si (strcmp(argv[k], "-conclavia") == ZEPHYRUM)
         {
-            bene = _numerum_legere(valor, ZEPHYRUM, IV,
+            bene = _numerum_legere(valor, ZEPHYRUM, V,
                 &optiones->conclavia);
         }
         alioquin si (strcmp(argv[k], "-tofus") == ZEPHYRUM)
