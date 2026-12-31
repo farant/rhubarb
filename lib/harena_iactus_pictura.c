@@ -626,7 +626,7 @@ harena_iactus_picturam_figurae (
     {
         /* socius eandem figuram iam gerit */
         si (   p->mensae[k] == statua && p->scalae[k] == scala
-            && k != lusor)
+            && k            != lusor)
         {
             p->tractus[lusor]  = p->tractus[k];
             p->mensae[lusor]   = statua;
