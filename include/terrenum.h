@@ -573,6 +573,19 @@ terrenum_aperturae_altitudo (
                           f32  x,
                           f32  z);
 
+/* tofus et schistus tanto post marginem viae praeciduntur: anguli
+ * acuti reticuli tenebras portae aliter transirent */
+#define TERRENUM_APERTURAE_LAXITAS  0.25f
+
+/* idem in apertura proxima tabulae; longe negativum: extra omnes, aut
+ * nullae (NIHIL et 0) */
+f32
+terrenum_aperturarum_altitudo (
+    constans TerrenumApertura* aperturae,
+                          i32  numerus,
+                          f32  x,
+                          f32  z);
+
 /* apertura quadratum (x0, z0, latus) tangit aut paene tangit? */
 b32
 terrenum_apertura_tangit (

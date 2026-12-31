@@ -1956,7 +1956,8 @@ _molis_opus (
     si (forma.tofus)
     {
         (vacuum)terrenum_hederam_struere(&p->regio, &moles,
-            forma.tofus->semen, labor, &umor);
+            forma.aperturae, forma.aperturarum, forma.tofus->semen,
+            labor, &umor);
     }
     statua = _molem_vestire(p, &moles, &umor, labor);
     si (statua)
