@@ -60,3 +60,26 @@ the beach over 24,000 frames: mean 0.009 ms, 99% 0.21 ms, 99.9% 0.39 ms,
 maximum 2.6 ms (4 frames over 0.5 ms). Whole hidden walks of 4000 frames
 with and without birds: 39.3/43.2/40.4 s against 39.1/39.5/44.2 s, so the
 difference is below the noise.
+
+## 2026-12-31 - water birds: loon, mallards, great blue heron, kingfisher
+
+- `AvesTerra.lacus` answers "how deep is fresh water here, and at what level".
+  Sea and dry ground both give 0; NULL means no water birds at all.
+- `_lacus_apertus` asks for the same level 7 units away in four directions.
+  That is what keeps swimmers off streams, which slope.
+- `_vadum_eligere` (heron) starts in any water and walks uphill along the
+  bottom to 0.05-0.45 deep. Random points almost never hit that thin ring.
+- The kingfisher tries 20 random branches per attempt and keeps one with
+  fresh water within 8 units, below it. Where no tree overhangs water there is
+  no kingfisher (seen at the bare cirque lakes of the new island).
+- Mallard drake and hen are two genera for model and voice, but share
+  `greges[AVIS_ANAS]`. Both must be in `_gregalis`: without it every duck was
+  born at its own spot round the player and the flock was 70 units wide.
+- When one mallard is frightened the others get `iter_mora` and rise within
+  half a second. In a lake too small to land in again they get `pavor`
+  instead, and each leaves by itself.
+- Loon test: at noon both loons may be under water when the "player comes
+  close" step starts, so the test first waits for each to surface.
+- Cost on the mini, walking along a lake with 2048 branches: mean 0.0015 ms a
+  frame more than without water birds (0.0087 against 0.0076 at the worst
+  place); largest frame 2.2-2.3 ms with and without them.
