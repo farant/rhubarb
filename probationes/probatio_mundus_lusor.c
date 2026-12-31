@@ -174,6 +174,9 @@ _sectio_oculus (
     CREDO_F32_PROXIMUS(t->l.oculi_gyrus, 60.0f, 0.01f);
     t->l.prospectus_radius     = 0.0f;
     t->l.mores.oculus_vicorum  = FALSUM;
+    /* extra vicum oculus lente ad ordinarium redit et solvitur */
+    _gradi(t, CCC);
+    CREDO_FALSUM(t->l.oculi_locatus);
 
     CREDO_GRADUS("distantia et campus ex moribus");
     t->l.versio_sursum     = 0.0f;
