@@ -20,3 +20,8 @@ and the other to one.
 The bought model also moved its root, and so moved twice.
 
 Wrists have no rotation of their own besides pitch.
+
+Riding: `sessor_posituram_locare` starts from the rest pose, not from the
+matrices it is given, so parts hidden with `heros_partes_celare` come back
+there. The rest pose has the stick on the pack, which suits riding. Whoever
+takes the pack off for good must hide it after that call.
