@@ -57,9 +57,11 @@ declare -a SOURCE_FILES=(
     "lib/ambulator_mundi.c"
     "lib/ambulator_officina.c"
     "lib/ambulator_pedes.c"
+    "lib/ambulator_pernox.c"
     "lib/ambulator_praeda.c"
     "lib/ambulator_pugna.c"
     "lib/ambulator_pugna_pictura.c"
+    "lib/ambulator_rota.c"
     "lib/ambulator_sedes.c"
     "lib/ambulator_servata.c"
     "lib/ambulator_silva.c"
@@ -156,6 +158,7 @@ declare -a SOURCE_FILES=(
     "lib/charta_notitia.c"
     "lib/charta_signa.c"
     "lib/charta_stilus.c"
+    "lib/charta_visus.c"
     "lib/charta_viva.c"
     "lib/chorda.c"
     "lib/chorda_aedificator.c"
@@ -733,6 +736,7 @@ declare -a SOURCE_FILES=(
     "lib/rivus_terminalis.c"
     "lib/rogationes.c"
     "lib/rota_iussuum.c"
+    "lib/rota_iussuum_pictura.c"
     "lib/router.c"
     "lib/rubrica.c"
     "lib/runae.c"
@@ -1005,10 +1009,7 @@ case "${FONTES_HOSPES:-$(uname -s)}" in
         ) ;;
     linux|Linux)
         SOURCE_FILES+=(
-            "lib/ambulator_pernox.c"
-            "lib/ambulator_rota.c"
             "lib/auditus_posix.c"
-            "lib/charta_visus.c"
             "lib/clonatio_posix.c"
             "lib/energia_posix.c"
             "lib/fenestra_tempus_posix.c"
@@ -1024,7 +1025,6 @@ case "${FONTES_HOSPES:-$(uname -s)}" in
             "lib/processus_posix.c"
             "lib/pseudoterminale_posix.c"
             "lib/rete_posix.c"
-            "lib/rota_iussuum_pictura.c"
             "lib/secretum_posix.c"
             "lib/specula_posix.c"
             "lib/stamen_posix.c"
@@ -1034,10 +1034,7 @@ case "${FONTES_HOSPES:-$(uname -s)}" in
         ) ;;
     windows|MINGW*|MSYS*|CYGWIN*)
         SOURCE_FILES+=(
-            "lib/ambulator_pernox.c"
-            "lib/ambulator_rota.c"
             "lib/auditus_windows.c"
-            "lib/charta_visus.c"
             "lib/clipboard_platform_windows.c"
             "lib/fenestra_tempus_windows.c"
             "lib/fenestra_windows.c"
@@ -1051,7 +1048,6 @@ case "${FONTES_HOSPES:-$(uname -s)}" in
             "lib/nomina_windows.c"
             "lib/pictrix_windows.c"
             "lib/processus_windows.c"
-            "lib/rota_iussuum_pictura.c"
             "lib/secretum_windows.c"
             "lib/stamen_windows.c"
             "lib/status_lector_windows.c"
