@@ -30,6 +30,8 @@
 #define SEMPER     ZEPHYRUM
 #define CONVIVIUM  HARENA_QUANDO_CONVIVIUM
 #define OFFICINA   HARENA_QUANDO_OFFICINA
+#define LUDUS      HARENA_QUANDO_LUDUS
+#define IN_LUDO    (HARENA_QUANDO_LUDUS | HARENA_QUANDO_MENSA)
 #define CAMERA     HARENA_QUANDO_CAMERA
 #define AULA       HARENA_QUANDO_AULA
 #define MENSA      HARENA_QUANDO_MENSA
@@ -545,6 +547,71 @@ hic_manens constans Sermo SERMONES[] = {
     DICTUM(TRUX, CADIT, SEMPER, "TROLL NOT|HAVE WINGS"),
     DICTUM(TRUX, CADIT, SEMPER, "TELL MAMA|ME BRAVE"),
     DICTUM(TRUX, CADIT, RARUM, "ME FOUND|PICKLES!"),
+
+
+    /* ==================================================
+     * LUDUS IN MENSA: qui ludunt de castello suo
+     * ================================================== */
+
+    DICTUM(SPORA, OTIUM, IN_LUDO, "Whose turn|is it?"),
+    DICTUM(SPORA, OTIUM, IN_LUDO, "I'm winning!|I think"),
+    DICTUM(SPORA, OTIUM, LUDUS, "Who wants to|play again?"),
+    DICTUM(SPORA, NOTAT, IN_LUDO, "That's not in|the rules!"),
+    DICTUM(SPORA, NOTAT, IN_LUDO, "Did you roll|a hole?"),
+    DICTUM(SPORA, NOTAT, IN_LUDO, "Is that one|of yours?"),
+    DICTUM(SPORA, MANET, IN_LUDO, "Your move,|hole"),
+    DICTUM(SPORA, MANET, IN_LUDO, "It's thinking|up a plan"),
+    DICTUM(SPORA, CRESCIT, IN_LUDO, "How many|points is that?"),
+    DICTUM(SPORA, CRESCIT, IN_LUDO, "The board has|a leak!"),
+    DICTUM(SPORA, DEVORAT, IN_LUDO, "I just painted|that one!"),
+    DICTUM(SPORA, DEVORAT, IN_LUDO, "That took me|all morning!"),
+    DICTUM(SPORA, DEVORAT, IN_LUDO, "Best of|three?"),
+    DICTUM(SPORA, DEVORAT, IN_LUDO, "You can't just|take pieces!"),
+    DICTUM(SPORA, DEVORAT, IN_LUDO | RARUM, "I want to be|the hole!"),
+    DE_RE(SPORA, HEROS, "That was my|best knight!"),
+    DE_RE(SPORA, HEROS, "Not the hero!|He's rare!"),
+    DE_RE(SPORA, HEROS, "She had full|health!"),
+    DE_RE(SPORA, HOSTIS, "Hey! That one|looks like me!"),
+    DE_RE(SPORA, HOSTIS, "There goes my|army!"),
+    DE_RE(SPORA, LATER, "The wall! My|lovely wall!"),
+    DE_RE(SPORA, LATER, "Those blocks|were a gift!"),
+    DE_RE(SPORA, CUBUS, "That was the|corner piece!"),
+    DE_RE(SPORA, PINNA, "The pointy|bits!"),
+    DE_RE(SPORA, TRABS, "Who took the|front door?"),
+    DE_RE(SPORA, CONUS, "Not the tower!"),
+    DE_RE(SPORA, CONUS, "It wears it as|a party hat!"),
+    DE_RE(SPORA, TECTUM, "I hope it|doesn't rain"),
+    DE_RE(SPORA, ALEA, "Did anyone see|what it rolled?"),
+    DE_RE(SPORA, ALEA, "Now we can't|cheat!"),
+    DE_RE(SPORA, ARBOR, "The woods!"),
+    DE_RE(SPORA, BALLISTA, "My catapult!|I'd just loaded"),
+    DICTUM(LIMAX, OTIUM, IN_LUDO, "my move?"),
+    DICTUM(LIMAX, OTIUM, IN_LUDO, "I ate a pawn|once"),
+    DICTUM(LIMAX, NOTAT, IN_LUDO, "new player?"),
+    DICTUM(LIMAX, NOTAT, IN_LUDO, "the board has|a mouth"),
+    DICTUM(LIMAX, MANET, IN_LUDO, "good strategy"),
+    DICTUM(LIMAX, CRESCIT, IN_LUDO, "hole is|winning"),
+    DICTUM(LIMAX, CRESCIT, IN_LUDO, "house rules?"),
+    DICTUM(LIMAX, DEVORAT, IN_LUDO, "bad roll"),
+    DICTUM(LIMAX, DEVORAT, IN_LUDO, "I was losing|anyway"),
+    DE_RE(LIMAX, HEROS, "bye, tiny|hero"),
+    DE_RE(LIMAX, HOSTIS, "tiny me!"),
+    DE_RE(LIMAX, LATER, "wobble...|gone"),
+    DE_RE(LIMAX, CONUS, "nice hat"),
+    DE_RE(LIMAX, ALEA, "it rolled a|zero"),
+    DE_RE(LIMAX, BALLISTA, "it ate the|flinger"),
+    COLLOQUIUM(SPORA, LIMAX, NOTAT, IN_LUDO,
+        "Did you do|that?", "not my turn", NIHIL),
+    COLLOQUIUM(SPORA, LIMAX, CRESCIT, IN_LUDO,
+        "What do the|rules say?", "it ate them", NIHIL),
+    COLLOQUIUM(SPORA, LIMAX, DEVORAT, IN_LUDO,
+        "I had you|surrounded!", "now nobody is", NIHIL),
+    COLLOQUIUM(SPORA, LIMAX, DEVORAT, IN_LUDO,
+        "Call it a|draw?", "call it a|hole", NIHIL),
+    COLLOQUIUM(LIMAX, SPORA, DEVORAT, IN_LUDO,
+        "does that|count?", "It does NOT|count!", NIHIL),
+    COLLOQUIUM(SPORA, LIMAX, OTIUM, IN_LUDO,
+        "Roll a six!", "I have no|hands", NIHIL),
 
 
     /* ==================================================

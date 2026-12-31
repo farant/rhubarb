@@ -3,6 +3,7 @@
 
 #include "latina.h"
 #include "credo.h"
+#include "harena_ludicrum.h"
 #include "harena_saltus.h"
 #include "harena_vorago.h"
 #include "piscina.h"
@@ -12,6 +13,9 @@
 
 #define SEMINA        VIII
 #define DISPOSITIONES CC
+/* MMM gradus automati, semen VII; mutatur cum castellum aut numeri
+ * mutantur, numquam cum machina */
+#define SIGILLUM_LUDI 0xFF3E364Bu
 #define GRADUS_MAXIMI 9000u        /* CL secunda */
 
 nomen structura {
@@ -428,7 +432,160 @@ _sectio_frequentia (
     }
 }
 
+/* castellum ligneum */
+interior Res*
+_parare_ludum (
+    CredoContextus* c,
+               i64  semen)
+{
+    Res* r = _parare(c, semen, I);
+
+    r->vorago.ludicra = VERUM;
+    CREDO_VERUM(harena_vorago_incipere(&r->vorago, &r->pugna,
+        &r->mores, semen, IV));
+    CREDO_AEQUALIS_I32((i32)r->vorago.genus, (i32)HARENA_CAMERA_LUDI);
+    redde r;
+}
+
+/* tigna soluta sponte stant: nihil movetur antequam foramen venit */
+interior vacuum
+_sectio_castellum (
+    CredoContextus* c)
+{
+    i32 k;
+
+    per (k = I; k <= SEMINA; k++)
+    {
+        Res* r = _parare_ludum(c, (i64)k);
+        i32  j;
+        i32  heroes = ZEPHYRUM;
+
+        per (j = ZEPHYRUM; j < r->vorago.mensa.numerus; j++)
+        {
+             constans HarenaRes* q     = &r->vorago.mensa.res[j];
+                   CorporaSitus  situs = corpora_situs(
+                       r->vorago.mensa.mundus,
+                       r->vorago.mensa.corpora[j]);
+             StereometriaVector  motus = stereometria_subtrahere(
+                 situs.positio, stereometria_vector(q->x, q->y, q->z));
+
+            heroes += q->genus == HARENA_RES_HEROS ? I : ZEPHYRUM;
+            CREDO_VERUM(stereometria_longitudo(motus) < 0.25f);
+            CREDO_VERUM(q->genus < HARENA_RES_FORMAE);
+        }
+        CREDO_AEQUALIS_I32(heroes, HARENA_HEROES);
+        harena_vorago_dimittere(&r->vorago);
+    }
+}
+
+/* foramen in atrio manet et bestiae tacent donec atrium vacuum est;
+ * deinde omnia usque ad scalas */
+interior vacuum
+_sectio_ludus (
+    CredoContextus* c)
+{
+    i32 k;
+
+    per (k = I; k <= SEMINA; k++)
+    {
+        Res* r     = _parare_ludum(c, (i64)k);
+        i32  n;
+        i32  j;
+        i32  atrii = ZEPHYRUM;
+        i32  voces = ZEPHYRUM;
+
+        per (n = ZEPHYRUM; n < GRADUS_MAXIMI
+            && !harena_vorago_peractum(&r->vorago); n++)
+        {
+            constans Fauces* f = &r->vorago.mensa.fauces;
+
+            _gradus(r);
+            CREDO_VERUM(f->radius < 2.8f);
+            per (j = ZEPHYRUM; r->vorago.phasis == HARENA_VORAGO_MENSA
+                && j < HARENA_VOCES; j++)
+            {
+                voces += r->vorago.voces.singulae[j].adest ? I
+                    : ZEPHYRUM;
+            }
+            si (r->vorago.in_atrio)
+            {
+                atrii++;
+                CREDO_VERUM(harena_ludicri_in_atrio(f->x - f->radius
+                    + 0.01f, f->z - f->radius + 0.01f));
+                CREDO_VERUM(harena_ludicri_in_atrio(f->x + f->radius
+                    - 0.01f, f->z + f->radius - 0.01f));
+                CREDO_AEQUALIS_I32(voces, ZEPHYRUM);
+            }
+            si (r->vorago.phasis == HARENA_VORAGO_MENSA)
+            {
+                constans PugnaCreatura* sessor =
+                    &r->pugna.creaturae[r->vorago.camera.creaturae[III]];
+
+                CREDO_VERUM(sessor->adest);
+                CREDO_VERUM(sessor->x == -HARENA_SEDIS_X);
+                CREDO_VERUM(sessor->y == HARENA_SEDIS_ALTA);
+            }
+        }
+        CREDO_VERUM(atrii > CC && atrii < MM);
+        CREDO_VERUM(voces > ZEPHYRUM);
+        CREDO_VERUM(harena_vorago_peractum(&r->vorago));
+        CREDO_VERUM(r->vorago.aula.gigas_devoratus);
+        CREDO_AEQUALIS_I32((i32)r->pugna.athletae[ZEPHYRUM].vita, II);
+        harena_vorago_dimittere(&r->vorago);
+        CREDO_VERUM(r->vorago.ludicra);
+    }
+}
+
+/* idem status in omni machina: signatura post castellum dirutum */
+interior vacuum
+_sectio_ludus_idem (
+    CredoContextus* c)
+{
+    Res* a = _parare_ludum(c, VII);
+    Res* b = _parare_ludum(c, VII);
+    i32  k;
+
+    per (k = ZEPHYRUM; k < MMM; k++)
+    {
+        _gradus(a);
+        _gradus(b);
+        si (k % C == ZEPHYRUM)
+        {
+            CREDO_AEQUALIS_I32(harena_vorago_signatura(&a->vorago),
+                harena_vorago_signatura(&b->vorago));
+        }
+    }
+    CREDO_AEQUALIS_I32(harena_vorago_signatura(&a->vorago),
+        SIGILLUM_LUDI);
+    harena_vorago_dimittere(&a->vorago);
+    harena_vorago_dimittere(&b->vorago);
+}
+
+interior vacuum
+_sectio_genera (
+    CredoContextus* c)
+{
+    (vacuum)c;
+    /* sine optione: nullum castellum */
+    CREDO_AEQUALIS_I32((i32)harena_vorago_camerae_genus(IV, FALSUM),
+        (i32)HARENA_CAMERA_CONVIVII);
+    CREDO_AEQUALIS_I32((i32)harena_vorago_camerae_genus(XVI, FALSUM),
+        (i32)HARENA_CAMERA_CONVIVII);
+    CREDO_AEQUALIS_I32((i32)harena_vorago_camerae_genus(X, FALSUM),
+        (i32)HARENA_CAMERA_OFFICINAE);
+    CREDO_AEQUALIS_I32((i32)harena_vorago_camerae_genus(IV, VERUM),
+        (i32)HARENA_CAMERA_LUDI);
+    CREDO_AEQUALIS_I32((i32)harena_vorago_camerae_genus(X, VERUM),
+        (i32)HARENA_CAMERA_OFFICINAE);
+    CREDO_AEQUALIS_I32((i32)harena_vorago_camerae_genus(XVI, VERUM),
+        (i32)HARENA_CAMERA_CONVIVII);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
+    { "castellum", _sectio_castellum, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "ludus", _sectio_ludus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "ludus_idem", _sectio_ludus_idem, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "genera", _sectio_genera, NIHIL, NIHIL, NIHIL, NIHIL },
     { "dispositio", _sectio_dispositio, NIHIL, NIHIL, NIHIL, NIHIL },
     { "omnia", _sectio_omnia_devorantur, NIHIL, NIHIL, NIHIL, NIHIL },
     { "truces", _sectio_truces, NIHIL, NIHIL, NIHIL, NIHIL },

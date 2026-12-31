@@ -1,6 +1,7 @@
 /* harena_vorago_campus.c - vide harena_vorago_campus.h */
 
 #include "harena_vorago_campus.h"
+#include "harena_ludicrum.h"
 #include "sors.h"
 #include <math.h>
 #include <string.h>
@@ -15,6 +16,7 @@
 #define C_  HARENA_PARS_CAPSA
 #define P_  HARENA_PARS_PRISMA
 #define T_  HARENA_PARS_TABULA
+#define K_  HARENA_PARS_CUNEUS
 
 #define METALLUM  1800.0f
 #define VITRUM    900.0f
@@ -123,7 +125,34 @@ hic_manens constans HarenaResForma FORMAE[HARENA_RES_FORMAE] = {
         { P_, 0.0f, 1.2f, 0.0f, 0.95f, 0.45f, 0.5f } }, III, SAXEUM },
     { "rudera", {
         { P_, 0.0f, 0.0f, 0.0f, 4.5f, 1.1f, 3.9f },
-        { P_, 0.0f, 1.1f, 0.0f, 3.9f, 1.7f, 1.6f } }, II, SAXEUM }
+        { P_, 0.0f, 1.1f, 0.0f, 3.9f, 1.7f, 1.6f } }, II, SAXEUM },
+    { "later", {
+        { C_, 0.0f, 0.0f, 0.0f, 1.58f, 0.8f, 0.78f } }, I, LIGNUM },
+    { "cubus", {
+        { C_, 0.0f, 0.0f, 0.0f, 0.78f, 0.8f, 0.78f } }, I, LIGNUM },
+    { "pinna", {
+        { C_, 0.0f, 0.0f, 0.0f, 0.62f, 0.5f, 0.62f } }, I, LIGNUM },
+    { "trabs", {
+        { C_, 0.0f, 0.0f, 0.0f, 3.18f, 0.4f, 0.78f } }, I, LIGNUM },
+    { "conus", {
+        { P_, 0.0f, 0.0f, 0.0f, 1.0f, 1.5f, 0.1f } }, I, LIGNUM },
+    { "tectum", {
+        { K_, 0.0f, 0.0f, 0.0f, 1.58f, 1.1f, 1.7f } }, I, LIGNUM },
+    { "alea", {
+        { C_, 0.0f, 0.0f, 0.0f, 0.84f, 0.84f, 0.84f } }, I, LIGNUM },
+    { "arbor", {
+        { P_, 0.0f, 0.0f, 0.0f, 0.3f, 0.12f, 0.3f },
+        { P_, 0.0f, 0.12f, 0.0f, 0.1f, 0.3f, 0.1f },
+        { P_, 0.0f, 0.42f, 0.0f, 0.46f, 1.0f, 0.1f } }, III, LIGNUM },
+    { "heros", {
+        { P_, 0.0f, 0.0f, 0.0f, 0.34f, 0.1f, 0.34f },
+        { P_, 0.0f, 0.1f, 0.0f, 0.22f, 0.95f, 0.22f } }, II, LIGNUM },
+    { "hostis", {
+        { P_, 0.0f, 0.0f, 0.0f, 0.34f, 0.1f, 0.34f },
+        { P_, 0.0f, 0.1f, 0.0f, 0.3f, 0.7f, 0.24f } }, II, LIGNUM },
+    { "ballista", {
+        { C_, 0.0f, 0.0f, 0.0f, 1.3f, 0.36f, 0.74f },
+        { C_, 0.1f, 0.36f, 0.0f, 0.3f, 0.6f, 0.6f } }, II, LIGNUM }
 };
 
 /* res eiusdem generis: acervi numero, quisque ex quot */
@@ -238,6 +267,34 @@ hic_manens constans Certa CERTAE_OFFICINAE[] = {
     { HARENA_RES_CANDELABRUM, 3.2f, HARENA_MENSAE_Z - 1.6f, ZEPHYRUM }
 };
 
+/* qui ludunt in scabellis sedent (harena_vorago.c) */
+hic_manens constans Certa CERTAE_LUDI[] = {
+    { HARENA_RES_MENSA, HARENA_MENSAE_X, HARENA_MENSAE_Z, ZEPHYRUM },
+    { HARENA_RES_SCABELLUM, -HARENA_SEDIS_X, HARENA_MENSAE_Z,
+        ZEPHYRUM },
+    { HARENA_RES_SCABELLUM, HARENA_SEDIS_X, HARENA_MENSAE_Z, ZEPHYRUM },
+    { HARENA_RES_LIMAX, -HARENA_SEDIS_X, HARENA_MENSAE_Z, ZEPHYRUM },
+    { HARENA_RES_SPORA, HARENA_SEDIS_X, HARENA_MENSAE_Z, ZEPHYRUM },
+    { HARENA_RES_PLUTEUS, -4.4f, -5.62f, ZEPHYRUM },
+    { HARENA_RES_PLUTEUS, 0.0f, -5.62f, ZEPHYRUM },
+    { HARENA_RES_PLUTEUS, 4.4f, -5.62f, ZEPHYRUM },
+    { HARENA_RES_ARCA, 7.6f, -5.3f, ZEPHYRUM },
+    { HARENA_RES_ARCA, -7.6f, -5.3f, ZEPHYRUM },
+    { HARENA_RES_SELLA, 1.1f, HARENA_MENSAE_Z - 2.1f, ZEPHYRUM },
+    { HARENA_RES_CANDELABRUM, -3.4f, HARENA_MENSAE_Z - 1.8f, ZEPHYRUM },
+    { HARENA_RES_CANDELABRUM, 3.4f, HARENA_MENSAE_Z - 1.8f, ZEPHYRUM }
+};
+
+hic_manens constans Turba CAMERAE_LUDI[] = {
+    { HARENA_RES_CISTA, IV, REGIO_MURI },
+    { HARENA_RES_DOLIUM, IV, REGIO_MURI },
+    { HARENA_RES_LIMAX, I, REGIO_LIBERA },
+    { HARENA_RES_SPORA, III, REGIO_LIBERA },
+    { HARENA_RES_URNA, V, REGIO_MURI },
+    { HARENA_RES_SCABELLUM, III, REGIO_MENSAE },
+    { HARENA_RES_SITULA, IV, REGIO_MENSAE }
+};
+
 /* aula gigantis (I) et cella scalarum (II) */
 nomen structura {
     f32 minimum_x;
@@ -327,7 +384,13 @@ _puncta (
         }
         redde n;
     }
-    per (k = ZEPHYRUM; k < VIII; k++)
+    per (k = ZEPHYRUM; p->genus == HARENA_PARS_CUNEUS && k < VI; k++)
+    {
+        puncta[n++] = stereometria_vector(p->x + (k & I ? a : -a),
+            k < IV ? p->y : p->y + p->b, p->z + (k >= IV ? 0.0f
+            : k & II ? c : -c));
+    }
+    per (k = ZEPHYRUM; p->genus != HARENA_PARS_CUNEUS && k < VIII; k++)
     {
         f32 x = k & I ? a : -a;
         f32 z = k & II ? c : -c;
@@ -514,6 +577,10 @@ harena_vorago_mensam_instruere (
                 i32  j;
                 i32  n;
 
+    si (camera == HARENA_CAMERA_LUDI)
+    {
+        redde harena_ludicrum_instruere(res, semen);
+    }
     memset(res, ZEPHYRUM, HARENA_VORAGO_RES * magnitudo(*res));
     sors_seminare(&sors, semen, RIVUS_MENSAE);
     si (camera == HARENA_CAMERA_OFFICINAE)
@@ -620,6 +687,13 @@ harena_vorago_cameram_instruere (
      i32 k;
      i32 j;
 
+    si (camera == HARENA_CAMERA_LUDI)
+    {
+        certae    = CERTAE_LUDI;
+        turbae    = CAMERAE_LUDI;
+        certarum  = ORDO(CERTAE_LUDI);
+        turbarum  = ORDO(CAMERAE_LUDI);
+    }
     memset(res, ZEPHYRUM, HARENA_VORAGO_RES * magnitudo(*res));
     sors_seminare(&sors, semen, RIVUS_CAMERAE);
     per (k = ZEPHYRUM; k < certarum; k++)

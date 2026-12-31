@@ -731,6 +731,13 @@ harena_scriptura_vorago (
         harena_scriptura_linea(s, CLXI, VERUM, color,
             "Swallow small things first to grow");
     }
+    si (   vorago->phasis == HARENA_VORAGO_MENSA
+        && vorago->apertio > ZEPHYRUM && adventus >= MONITI_GRADUS
+        && vorago->apertio < MONITI_GRADUS)
+    {
+        harena_scriptura_linea(s, CLXI, VERUM, color,
+            "Now the whole castle");
+    }
     si (   vorago->phasis == HARENA_VORAGO_CAMERA
         && vorago->gradus < MONITI_GRADUS / II)
     {
@@ -852,6 +859,7 @@ harena_scriptura_vocem (
                    s32 laeva;
                    s32 summa;
                    s32 cauda;
+                   s32 margo;
                    i32 k;
 
     si (   x < -EXTRA || x > (s32)LATITUDO + EXTRA || y < -EXTRA
@@ -884,9 +892,12 @@ harena_scriptura_vocem (
     summa = y - alta - cauda;
     summa  = summa < 18 ? 18 : summa > (s32)ALTITUDO - alta - cauda - 3
         ? (s32)ALTITUDO - alta - cauda - 3 : summa;
+    /* ne numerum glandium tegat */
+    margo  = summa < 50 && summa + alta > 36 ? 32 : 3;
     laeva  = x - lata / 2;
-    laeva  = laeva < 3 ? 3 : laeva > (s32)LATITUDO - lata - 3
-        ? (s32)LATITUDO - lata - 3 : laeva;
+    laeva  = laeva > (s32)LATITUDO - lata - margo
+        ? (s32)LATITUDO - lata - margo : laeva;
+    laeva  = laeva < 3 ? 3 : laeva;
     x      = x < laeva + 8 ? laeva + 8 : x > laeva + lata - 9
         ? laeva + lata - 9 : x;
     x      = lata < 17 ? laeva + lata / 2 : x;
