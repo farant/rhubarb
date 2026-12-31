@@ -17,9 +17,11 @@
  *               medium, meridies calida]
  *              [-locus-tofi vallis|lingua|mons|cava|coni]
  *              [-insula 0|1: sola insulam communem veterem aut novam
- *               eligit (ambulator_mundi.h); cum -terrenum et -orbis N,
- *               N >= 256: insula ex ordine saxorum (orbis_insula.h),
- *               schistus et tofus ubi ea ponit; sine ea 0]
+ *               eligit (ambulator_mundi.h; homini sine optione NOVA
+ *               datur, vetus per -insula 0); cum -terrenum et
+ *               -orbis N, N >= 256: insula ex ordine saxorum
+ *               (orbis_insula.h), schistus et tofus ubi ea ponit;
+ *               mundo nominato sine ea 0]
  *              [-locus-graniti 1]
  *              [-operarii N] [-oves N] [-acies N] [-acies-vis N]
  *              [-pulvis 0|1]

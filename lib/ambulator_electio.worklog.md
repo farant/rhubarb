@@ -49,3 +49,21 @@ character switching while playing.
   takes the nearest free cell of the old one, without any error. So the
   menu uses the walker's jump (`_saltum_curare`) under the black screen,
   also for the way back to the start.
+
+## 2026-12-30 - the new island is the world a person gets
+
+Both 2026-12-29 notes above speak of "the world a person gets". Since
+today that is the new island (granite, schist, tuff; seed 1, 512 cells),
+no longer the old one (seed 7, 256 cells):
+
+- `-electio 1` without a world option gives a hidden run the NEW island.
+  A comparison that needs the old one says `-insula 0`.
+- `possessiones.locus` still belongs to the old island only; the new one
+  has its own line, `possessiones.locus_insulae` (step IX). A character
+  whose save knows only an old place starts at the beginning of the new
+  island, and the old place stays in the file for `-insula 0`.
+- A world named by numbers (`-terrenum 7 -orbis 256`) is what it always
+  was; without `-insula` nothing of the new island is added.
+
+One line decides: `AMBULATOR_MUNDUS_ORDINARIUS` in
+include/ambulator_mundi.h.
