@@ -1502,7 +1502,8 @@ incola_opera_addere (
     };
     /* 0: quanta gressus aut quies generis */
     hic_manens constans f32 DURATIONES[INCOLAE_OPERUM] = {
-        INCOLAE_FUNIS_DURATIO, 1.5f, 6.0f, -1.0f, INCOLAE_EMPTIO_DURATIO, 0.0f, -2.0f,
+        INCOLAE_FUNIS_DURATIO, 1.5f, 6.0f, -1.0f,
+            INCOLAE_EMPTIO_DURATIO, 0.0f, -2.0f,
             0.0f, -2.0f
     };
              Natura  n;

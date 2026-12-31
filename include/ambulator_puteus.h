@@ -39,10 +39,10 @@ nomen structura {
 } AmbulatorPuteusSedes;
 
 nomen structura {
-                     s32  numerus;
-    AmbulatorPuteusSedes  sedes[AMBULATOR_PUTEI];
-    OppidumPuteusMobilis  mobilis;
-      StereometriaMatrix  matrix;     /* nodus unus, in quiete */
+                     s32 numerus;
+    AmbulatorPuteusSedes sedes[AMBULATOR_PUTEI];
+    OppidumPuteusMobilis mobilis;
+      StereometriaMatrix matrix;     /* nodus unus, in quiete */
 } AmbulatorPuteus;
 
 /* FALSUM: puteus nullus, argumentum NIHIL aut memoria deficit; tum

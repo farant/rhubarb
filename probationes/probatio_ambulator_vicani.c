@@ -579,12 +579,12 @@ _sectio_puteus (
              VitaRete  rete;
            IncolaVita* v;
       AmbulatorPuteus  p;
-                  i32  haustus   = ZEPHYRUM;
-                  i32  saltus    = ZEPHYRUM;
-                  i32  inanes    = ZEPHYRUM;
-                  f32  prior     = 0.0f;
-                  f32  imum      = 0.0f;
-                  f32  velox     = 0.0f;
+                  i32  haustus  = ZEPHYRUM;
+                  i32  saltus   = ZEPHYRUM;
+                  i32  inanes   = ZEPHYRUM;
+                  f32  prior    = 0.0f;
+                  f32  imum     = 0.0f;
+                  f32  velox    = 0.0f;
                   s32  q;
 
     praecepta.semen = I;
@@ -629,8 +629,8 @@ _sectio_puteus (
         /* quae ascendit plena est, quae descendit vacua */
         inanes   += (d < 0.0f && s->funis > 0.01f && !s->plena)
             || (d > 0.0f && s->plena) ? (i32)I : (i32)ZEPHYRUM;
-        imum     = s->funis > imum ? s->funis : imum;
-        prior    = s->funis;
+        imum   = s->funis > imum ? s->funis : imum;
+        prior  = s->funis;
     }
     imprimere("  aquae: haustus %u, imum %.2f, velocitas %.2f\n",
         (insignatus integer)haustus, (duplex)imum, (duplex)(velox

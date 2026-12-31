@@ -58,7 +58,7 @@ ambulator_puteum_parare (
 /* quis hunc puteum hauriat; NIHIL: nemo */
 interior constans VitaIncola*
 _hauriens (
-          constans IncolaVita* vita,
+              constans IncolaVita* vita,
     constans AmbulatorPuteusSedes* s)
 {
     s32 k;
@@ -89,9 +89,9 @@ ambulator_puteum_gradui (
 
     per (k = ZEPHYRUM; p && k < p->numerus; k++)
     {
-        AmbulatorPuteusSedes* s = &p->sedes[k];
-         constans VitaIncola* a = _hauriens(vita, s);
-                         f32  prior = s->funis;
+        AmbulatorPuteusSedes* s      = &p->sedes[k];
+         constans VitaIncola* a      = _hauriens(vita, s);
+                         f32  prior  = s->funis;
 
         s->trahitur = a != NIHIL;
         si (a)
@@ -101,7 +101,7 @@ ambulator_puteum_gradui (
         alioquin
         {
             s->funis -= REDITUS * secundae;
-            s->funis  = s->funis < 0.0f ? 0.0f : s->funis;
+            s->funis = s->funis < 0.0f ? 0.0f : s->funis;
         }
         /* aqua in imo intrat, in summo effunditur */
         si (s->funis > prior || s->funis < 0.01f)
@@ -125,13 +125,13 @@ ambulator_puteum_locare (
 
     per (k = ZEPHYRUM; p && index && k < p->numerus; k++)
     {
-        constans AmbulatorPuteusSedes* s = &p->sedes[k];
-                                  f32  d_x = s->x - oculus.x;
-                                  f32  d_z = s->z - oculus.z;
+        constans AmbulatorPuteusSedes* s    = &p->sedes[k];
+                                  f32  d_x  = s->x - oculus.x;
+                                  f32  d_z  = s->z - oculus.z;
                                   f32  y = OPPIDUM_PUTEI_SITULA
                                       - s->funis;
-                   StereometriaMatrix  pes;
-                         StatuaLocata  l;
+                   StereometriaMatrix pes;
+                         StatuaLocata l;
 
         si (d_x * d_x + d_z * d_z > AMBULATOR_PUTEI_VISUS
             * AMBULATOR_PUTEI_VISUS)

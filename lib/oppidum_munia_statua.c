@@ -1963,14 +1963,14 @@ oppidum_puteum_mobilem_struere (
         Forma f;
 
         memset(&f, ZEPHYRUM, magnitudo(f));
-        f.s = statua_structor_creare(piscina);
-        f.materia = f.s ? _colores(f.s, materia, rupes) : -I;
+        f.s        = statua_structor_creare(piscina);
+        f.materia  = f.s ? _colores(f.s, materia, rupes) : -I;
         si (f.materia < ZEPHYRUM)
         {
             redde FALSUM;
         }
-        f.t_x  = 1.0f;
-        f.d_z  = 1.0f;
+        f.t_x = 1.0f;
+        f.d_z = 1.0f;
         commutatio (k)
         {
             casus ZEPHYRUM:

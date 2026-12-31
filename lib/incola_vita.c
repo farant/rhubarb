@@ -1650,11 +1650,11 @@ _in_statione (
 {
     VitaIncola* a = &v->incolae[index];
 
-    a->mora  -= dt;
+    a->mora   -= dt;
     a->funis  = 0.0f;
     si (a->mora > 0.0f)
     {
-        si (   a->status == VITA_OPERATUR
+        si (   a->status                         == VITA_OPERATUR
             && v->rete.stationes[a->statio].opus == VITA_OPUS_HAURIT)
         {
             _haurire(a);
