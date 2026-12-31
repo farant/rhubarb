@@ -209,7 +209,7 @@ _sectio_tabulae (
         { "-a", OPTIO_NEGATIO, ZEPHYRUM, NIHIL, NIHIL, "1", NIHIL,
           "x" }
     };
-    i32 k;
+              i32 k;
      OptionesPars partes[III];
             Mores mores;
     OptionesCausa causa;
@@ -217,9 +217,9 @@ _sectio_tabulae (
     (vacuum)c;
     _partes(partes, &mores);
     CREDO_VERUM(optiones_ludi_probare(partes, II, &causa));
-    partes[II]         = partes[I];
-    partes[II].tabula  = EXTRA;
-    partes[II].numerus = I;
+    partes[II]          = partes[I];
+    partes[II].tabula   = EXTRA;
+    partes[II].numerus  = I;
     CREDO_GRADUS("titulus bis declaratus");
     CREDO_FALSUM(optiones_ludi_probare(partes, III, &causa));
     CREDO_VERUM(strstr(causa.textus, "twice") != NIHIL);

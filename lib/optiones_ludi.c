@@ -29,8 +29,8 @@ _longum_legere (
     constans character* textus,
                    s64* valor)
 {
-    s64 maximus   = (s64)(~(i64)ZEPHYRUM >> I);
-    s64 n         = ZEPHYRUM;
+    s64 maximus  = (s64)(~(i64)ZEPHYRUM >> I);
+    s64 n        = ZEPHYRUM;
     b32 negativus;
 
     si (!textus)
@@ -67,7 +67,8 @@ _numerum_legere (
 {
     s64 n;
 
-    si (!_longum_legere(textus, &n) || n > 2147483647 || n < -2147483647)
+    si (   !_longum_legere(textus, &n) || n > 2147483647
+        || n < -2147483647)
     {
         redde FALSUM;
     }
@@ -192,11 +193,11 @@ _valorem_ponere (
     constans character* textus,
                 vacuum* sedes)
 {
-    i8* locus = sedes ? (i8*)sedes + o->locus : NIHIL;
-    s32 n;
-    s64 m;
-    f64 f;
-    i32 latera[II];
+     i8* locus = sedes ? (i8*)sedes + o->locus : NIHIL;
+    s32  n;
+    s64  m;
+    f64  f;
+    i32  latera[II];
 
     commutatio (o->genus)
     {
@@ -233,7 +234,8 @@ _valorem_ponere (
             }
             redde VERUM;
         casus OPTIO_FRACTUS:
-            si (!_fractum_legere(textus, &f) || !_fractus_intra_fines(o, f))
+            si (   !_fractum_legere(textus, &f)
+                || !_fractus_intra_fines(o, f))
             {
                 redde FALSUM;
             }
@@ -360,7 +362,7 @@ _praestituta_ponere (
     {
         per (k = ZEPHYRUM; k < partes[p].numerus; k++)
         {
-            constans OptioLudi* o     = &partes[p].tabula[k];
+            constans OptioLudi* o = &partes[p].tabula[k];
                             i8* locus = (i8*)partes[p].sedes + o->locus;
 
             si (o->genus == OPTIO_VEXILLUM)
