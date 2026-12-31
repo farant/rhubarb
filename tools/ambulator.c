@@ -373,6 +373,7 @@
 #include "pictura_qualitas.h"
 #include "proscaenium.h"
 #include "statua_pictrix.h"
+#include "statua_praeparatio.h"
 #include "statua_locatae.h"
 #include "terrenum.h"
 #include "schistus.h"
@@ -771,6 +772,7 @@ nomen structura {
                     i32 generatio;       /* statuarum paratarum */
                     i32 quadra_machinae;
     StatuaPictrixNumeri numeri;          /* quadri ultimi */
+    StatuaPraeparatioNumeri praeparatio; /* item */
                     f64 ms_machinae;     /* summa temporum machinae:
                                            * statuae */
                     f64 ms_tabulae;      /* tabula superposita */
@@ -7416,17 +7418,21 @@ _tabulas_iudicare (
          AmbulatorDefectus* d = &cursus->defectus;
          StatuaPictrixOnus  onus;
      StatuaLocatarumNumeri  index;
+                       i32  imparatae = cursus->numeri.imparatae;
 
     onus.statuae          = ZEPHYRUM;
+    /* dilatae suum quadrum exspectant: defectus non sunt */
+    imparatae -= cursus->praeparatio.dilatae < imparatae
+        ? cursus->praeparatio.dilatae : imparatae;
     onus.statuae_maximae  = STATUA_PICTRIX_STATUAE_MAXIMAE;
-    si (cursus->numeri.imparatae > ZEPHYRUM)
+    si (imparatae > ZEPHYRUM)
     {
         statua_pictrix_onus(cursus->pro.sp, &onus);
     }
     _defectum_iudicare(cursus, AMBULATOR_DEFECTUS_STATUAE,
         ambulator_defectum_videre(d, AMBULATOR_DEFECTUS_STATUAE,
-            onus.statuae + cursus->numeri.imparatae,
-            onus.statuae_maximae, cursus->numeri.imparatae), NIHIL);
+            onus.statuae + imparatae, onus.statuae_maximae,
+            imparatae), NIHIL);
     _defectum_iudicare(cursus, AMBULATOR_DEFECTUS_PICTIONES,
         ambulator_defectum_videre(d, AMBULATOR_DEFECTUS_PICTIONES,
             PICTIONES_MAXIMAE + cursus->numeri.nimiae,
@@ -7558,6 +7564,25 @@ _lapides_pingere (
         cursus->ambulator.per_moderamen ? "[X]" : "[J]");
 }
 
+/* statuae novae machinae traduntur: quas quadrum petit statim, ceterae
+ * paulatim */
+interior vacuum
+_statuas_parare (
+                   Cursus* cursus,
+    constans StatuaOculus* oculus,
+                      i32  latitudo,
+                      i32  altitudo,
+                      f32  umbrarum_distantia)
+{
+    StatuaPraeparatioMores mores;
+
+    mores.modus               = STATUA_PRAEPARATIO_MODUS;
+    mores.umbrarum_distantia  = umbrarum_distantia;
+    (vacuum)statua_locatas_paulatim_parare(cursus->pro.index,
+        cursus->pro.sp, oculus, latitudo, altitudo, &mores,
+        &cursus->praeparatio);
+}
+
 /* scaena lateris, si quadrum machinae est, in rectangulum picturae;
  * statuae ante paratae (iam paratae: nihil fit). Generatio mutata:
  * statuae priores mortuae sunt, omnes dimittuntur */
@@ -7594,7 +7619,6 @@ _scaenam_pingere (
     cursus->persona_micat   = FALSUM;
     cursus->vapores_omissi  = ZEPHYRUM;
     _scaenam_implere(cursus, &scaena);
-    (vacuum)statua_locatae_parare(cursus->pro.index, cursus->pro.sp);
     si (cursus->pictor == PICTOR_LUCIS)
     {
         StatuaPictrixLux lux = _lucem_quadri(cursus,
@@ -7603,6 +7627,8 @@ _scaenam_pingere (
         _oculum_attollere(cursus, &scaena.oculus);
         _ad_gigantem_suspicere(cursus, &scaena.oculus);
         _oculum_quatere(cursus, &scaena.oculus);
+        _statuas_parare(cursus, &scaena.oculus, latitudo, altitudo,
+            lux.umbrarum_distantia);
         ambulator_stelae_oculum_ponere(&cursus->stelae, &scaena.oculus,
             latitudo, altitudo);
         ambulator_stelae_lucem_ponere(&cursus->stelae, &lux);
@@ -7620,6 +7646,7 @@ _scaenam_pingere (
             altitudo);
         redde;
     }
+    _statuas_parare(cursus, &scaena.oculus, latitudo, altitudo, 0.0f);
     ambulator_stelae_oculum_ponere(&cursus->stelae, &scaena.oculus,
         latitudo, altitudo);
     pictrix_visum_ponere(cursus->pro.pictrix, x, y, latitudo, altitudo);

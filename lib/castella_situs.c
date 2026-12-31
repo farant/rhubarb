@@ -2,6 +2,7 @@
 
 #include "castella_situs.h"
 #include "statua_copia.h"
+#include "statua_textus.h"
 #include "castella_herbae.h"
 #include "muri_statua.h"
 #include "castella_terra.h"
@@ -677,6 +678,7 @@ castella_situs_statuas_struere (
             redde NIHIL;
         }
         statua_positura(s->picturae[i], -I, 0.0f, s->matrices[i]);
+        (vacuum)statua_texere(s->picturae[i], piscina);
     }
     piscina_destruere(labor);
     redde s;

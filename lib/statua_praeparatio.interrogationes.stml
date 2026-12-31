@@ -1,0 +1,12 @@
+<interrogationes unitas="statua_praeparatio">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I load a lot of new models without one slow frame?
+    <responsum symbolum="statua_locatas_paulatim_parare" via="include/statua_praeparatio.h">Call
+      it each frame instead of statua_locatae_parare. Models in view, or
+      whose shadow could be, go to the graphics card at once. The others
+      wait for their turn, nearest first, under a limit of bytes per
+      frame.</responsum>
+  </interrogatio>
+
+</interrogationes>

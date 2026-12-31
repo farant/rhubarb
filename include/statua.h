@@ -237,6 +237,10 @@ nomen structura {
                                        * II alta); FALSUM: mensura
                                        * ignota, mundus statuam ad
                                        * altitudinem suam aptat */
+   structura StatuaTextus* textus;     /* geometria pictrici parata
+                                       * (statua_texere), NIHIL si
+                                       * nondum: pictrix eam ipsa
+                                       * parat */
 } Statua;
 
 /*

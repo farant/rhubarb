@@ -2,6 +2,7 @@
 #include "terrenum_tesserae.h"
 #include "terrenum_statua.h"
 #include "statua_copia.h"
+#include "statua_textus.h"
 #include "terrenum_hedera.h"
 #include "terrenum_moles.h"
 #include "terrenum_umor.h"
@@ -1091,6 +1092,7 @@ _soli_opus (
         redde NIHIL;
     }
     statua_positura(q->statua, -I, 0.0f, q->matrices);
+    (vacuum)statua_texere(q->statua, piscina);
     _gressum_implere(t, q);
     _opera_in_gressum(t, q);
     redde q;
@@ -1975,6 +1977,7 @@ _molis_opus (
     si (exitus->matrices && exitus->sphaerae)
     {
         statua_positura(statua, -I, 0.0f, exitus->matrices);
+        (vacuum)statua_texere(statua, piscina);
         exitus->statua = statua;
     }
     redde exitus;
@@ -2084,6 +2087,7 @@ _graminis_opus (
         redde NIHIL;
     }
     statua_positura(exitus->gramen, -I, 0.0f, exitus->matrices);
+    (vacuum)statua_texere(exitus->gramen, piscina);
     exitus->triangula = numeri.triangula;
     redde exitus;
 }

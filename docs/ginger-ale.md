@@ -135,7 +135,9 @@ under the words a player has found and sounds over the letters learned.
 | `statua_mensura` | Measures a model, scales it to a height and finds an animation by name. | `statua_cyclum_invenire(statua, "run", NIHIL)` |
 | `statua_iunctio` | Joins several models into one. | `statua_coniungere(basis, addendae, n, piscina)` |
 | `statua_copia` | Copies a finished model into one compact block, so the memory its builder used can be freed. | `statua_copiare(statua, communia, n, piscina)` |
+| `statua_textus` | Gets a finished model ready for the graphics card on a worker thread, so uploading it takes less time in a frame. | `statua_texere(statua, piscina)` |
 | `statua_locatae` | The list of everything to draw this frame. | `statua_locatae_addere(l, &locata)` |
+| `statua_praeparatio` | Hands new models to the graphics card a few per frame, nearest first. A model in view never waits. | `statua_locatas_paulatim_parare(l, sp, &oculus, latitudo, altitudo, &mores, &numeri)` |
 | `statua_pictrix` | Draws placed models with the graphics card: light, shadows, sky, fog, water. | `statua_pictrix_creare(piscina, pictrix, pictiones)` |
 | `statua_pictrix_umbratores` | The shader text for models. Generated. | `UMBRATOR_PLANUS_HLSL` |
 | `stereometria` | Vectors, rotations and matrices. | `stereometria_vector(x, y, z)` |
