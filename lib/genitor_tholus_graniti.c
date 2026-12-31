@@ -711,6 +711,42 @@ _cicatrices_disponere (
     }
 }
 
+b32
+genitor_tholi_fracturae_apertae (
+    constans GenitorPetitio* petitio,
+                       i32*  numerus)
+{
+    Tholus q;
+       i32 k;
+       i32 n;
+       i32 crusta;
+
+    _tholum_parare(&q, petitio);
+    si (q.cicatricum)
+    {
+        _cicatrices_disponere(&q);
+    }
+    *numerus = q.cicatricum;
+    per (k = ZEPHYRUM; k < q.cicatricum; k++)
+    {
+        per (crusta = ZEPHYRUM; crusta < q.crustarum; crusta++)
+        {
+            /* a pede ad medium arcum, in linea media */
+            per (n = ZEPHYRUM; n <= XX; n++)
+            {
+                si (_in_cicatrice(&q, q.cicatrices[k].angulus,
+                        (q.cicatrices[k].medium
+                            + 0.4f * q.cicatrices[k].altitudo)
+                                * (f32)n / 20.0f, 0.0f, crusta) <= 0.0f)
+                {
+                    redde FALSUM;
+                }
+            }
+        }
+    }
+    redde VERUM;
+}
+
 Statua*
 genitor_tholum_in_solo (
     constans GenitorPetitio* petitio,

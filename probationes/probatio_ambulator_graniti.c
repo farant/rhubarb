@@ -5,6 +5,8 @@
 #include "latina.h"
 #include "ambulator_graniti.h"
 #include "credo.h"
+#include "genitor.h"
+#include "genitor_tholus_graniti.h"
 #include "mundus.h"
 #include "mundus_solum.h"
 #include "orbis.h"
@@ -416,10 +418,38 @@ _sectio_opera (
     piscina_destruere(piscina);
 }
 
+/* omnis fractura ad pedem patet: rima clausa oculum refert */
+interior vacuum
+_sectio_fracturarum (
+    CredoContextus* c)
+{
+    constans Genitor* g = genitor_tholus_graniti();
+     GenitorPetitio petitio;
+                i32 numerus;
+                i32 semen;
+
+    (vacuum)c;
+    per (semen = I; semen <= XL; semen++)
+    {
+        genitor_petitio_ordinaria(g, &petitio);
+        petitio.semen = semen;
+        (vacuum)genitor_valorem_ponere(g, &petitio,
+            genitor_parametrum_invenire(g, "cicatrices"), 0.85f);
+        (vacuum)genitor_valorem_ponere(g, &petitio,
+            genitor_parametrum_invenire(g, "via"),
+            (f32)(semen * 9u));
+        numerus = ZEPHYRUM;
+        CREDO_VERUM (genitor_tholi_fracturae_apertae(&petitio,
+            &numerus));
+        CREDO_VERUM (numerus > ZEPHYRUM);
+    }
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "opera", _sectio_opera, NIHIL, NIHIL, "gravis", NIHIL },
     { "loca", _sectio_loca, NIHIL, NIHIL, "gravis", NIHIL },
     { "ascensus", _sectio_ascensus, NIHIL, NIHIL, "gravis", NIHIL },
+    { "fracturae", _sectio_fracturarum, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

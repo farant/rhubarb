@@ -117,8 +117,12 @@ generators can go down to 80 ft.
   table of ground heights. The rock joins the ground smoothly, slabs lie
   on the slope, scars are measured from the ground (measured from the
   buried foot most of them were underground: the "egg").
-- `statua_lenitas` blends normals of nearly flat neighbours; flat
-  shading made a saw at the edge of the light.
+- The walker shades every triangle from its own three corners and ignores
+  vertex normals. An attempt to blend normals (`statua_lenitas`) therefore
+  never had any effect and is gone. Teeth along a break line are cured in
+  the geometry: vertices near a break move to the middle of their
+  neighbours, a folding triangle pulls back together with its neighbours,
+  and each square is cut along the diagonal that follows the surface.
 - The table is read on the worker, long after start-up, so
   AmbulatorGraniti keeps its own copy of the region. The first version
   kept a pointer to a local of the walker and crashed for every dome not

@@ -52,8 +52,8 @@ nomen structura {
                    f32 expositio;   /* quam longe umbra petrae
                                       * quaeratur, unitates */
                    f32 lenitas;     /* ZEPHYRUM: acies durae; I:
-                                      * vertices medii, labra lenia
-                                      * sine dentibus */
+                                      * vertices medii, lineae corporis
+                                      * leniuntur (saxa manent) */
         GranitumCorpus  extra;
           GranitumSaxa  saxa;        /* aut NIHIL */
        constans vacuum* contextus;
@@ -76,7 +76,8 @@ granitum_moles_materia (
 
 /* triangula reticuli materiae datae addere. @expositio: quam longe
  * umbra petrae quaeratur; non positiva: sine ponderibus.
- * Triangula tota infra @imum omittuntur */
+ * Triangula tota infra @imum omittuntur.
+ * @lenis: maculae a campo, non a triangulo */
 vacuum
 granitum_moles_pingere (
                constans Solidum* solidum,
@@ -86,6 +87,7 @@ granitum_moles_pingere (
                             f32  expositio,
                             f32  imum,
                             i32  semen,
+                            b32  lenis,
                  StatuaStructor* structor);
 
 /* fortuitum [0, 1) */

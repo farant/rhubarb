@@ -5,6 +5,7 @@
 #include "mathematica.h"
 #include "polyhedrum.h"
 #include <math.h>
+#include <string.h>
 
 /* ratio lectionis maioris tegulae (non integra, ne congruant) */
 #define MIXTIO_MENSURARUM  5.3f
@@ -18,6 +19,11 @@
 
 #define PUNCTA_MAXIMA      3600000.0f
 #define INFRA_CELLAE       2.0f
+#define LENITATIS_GYRI     VIII
+#define REDITUS_GYRI       VI
+#define REDITUS_VICINI     IV
+#define REDITUS_GRADUS     0.25f   /* pars motus inter vicinos */
+#define LENITATIS_MAXIMUM  1.0f    /* cellae: vertex non longius it */
 #define CUBUS              VIII
 #define CIRCULUS           6.283185307179586
 #define PISCINA_LABORIS    ((memoriae_index)XVI * MXXIV * MXXIV)
@@ -453,6 +459,7 @@ granitum_moles_pingere (
                             f32  expositio,
                             f32  imum,
                             i32  semen,
+                            b32  lenis,
                  StatuaStructor* structor)
 {
     i32 k;
@@ -475,7 +482,9 @@ granitum_moles_pingere (
         per (a = ZEPHYRUM; expositio > 0.0f && a < III; a++)
         {
             _pondera(solidum, q[a], expositio, &pondera[a * II]);
-            _maculare(q[a], n.y, semen, &pondera[a * II]);
+            /* lenis: macula a campo, ne triangula vicina discrepent */
+            _maculare(q[a], lenis ? _normalis_campi(solidum, q[a]).y
+                : n.y, semen, &pondera[a * II]);
         }
         statua_structor_triangulum(structor, materia, q[ZEPHYRUM],
             q[I], q[II], stereometria_subtrahere(q[ZEPHYRUM], n),
@@ -557,6 +566,325 @@ _implere (
     }
 }
 
+/* quadratum craticulae: triangula duo se sequentia latere communi
+ * iuncta. Diagonalis ea eligitur cuius triangula normales verticum
+ * melius sequuntur: secus iuxta fracturam obliquam triangula alternatim
+ * lucent et nigrescunt (pictrix umbram planam facit) */
+interior vacuum
+_diagonales_eligere (
+             StereometriaVector* anguli,
+                            i32* vertex,
+    constans StereometriaVector* normales,
+                            i32  angulorum)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k + V < angulorum; k += VI)
+    {
+        i32 a;
+        i32 b;
+
+        per (a = ZEPHYRUM; a < IX; a++)
+        {
+            /* latus a (i, i + I) prioris = latus b alterius inversum */
+            i32 i = a / III;
+            i32 j = a % III;
+
+            si (   vertex[k + (i + I) % III] == vertex[k + III + j]
+                && vertex[k + i] == vertex[k + III + (j + I) % III])
+            {
+                                    i32 q[IV];
+                                    i32 v[IV];
+                     StereometriaVector p[IV];
+                                    f32 bonitas[II];
+                hic_manens constans i32 FORMAE[II][VI] = {
+                    { 0u, 1u, 2u, 3u, 2u, 1u },
+                    { 0u, 1u, 3u, 3u, 2u, 0u }
+                };
+
+                /* q: apex prior, latus commune, apex alter */
+                q[ZEPHYRUM]  = k + (i + II) % III;
+                q[I]         = k + i;
+                q[II]        = k + (i + I) % III;
+                q[III]       = k + III + (j + II) % III;
+                per (b = ZEPHYRUM; b < IV; b++)
+                {
+                    v[b] = vertex[q[b]];
+                    p[b] = anguli[q[b]];
+                }
+                per (b = ZEPHYRUM; b < II; b++)
+                {
+                    i32 t;
+
+                    bonitas[b] = 2.0f;
+                    per (t = ZEPHYRUM; t < VI; t += III)
+                    {
+                              constans i32* f = &FORMAE[b][t];
+                        StereometriaVector  n = stereometria_crux(
+                            stereometria_subtrahere(p[f[I]],
+                                p[f[ZEPHYRUM]]),
+                            stereometria_subtrahere(p[f[II]],
+                                p[f[ZEPHYRUM]]));
+                        f32 l = stereometria_longitudo(n);
+                        f32 s = stereometria_productum(n,
+                            stereometria_addere(stereometria_addere(
+                                normales[v[f[ZEPHYRUM]]],
+                                normales[v[f[I]]]),
+                                normales[v[f[II]]]));
+
+                        bonitas[b] = _minor(bonitas[b], l > 0.000001f
+                            ? s / (3.0f * l) : -2.0f);
+                    }
+                }
+                si (bonitas[I] > bonitas[ZEPHYRUM] + 0.01f)
+                {
+                    per (b = ZEPHYRUM; b < VI; b++)
+                    {
+                        anguli[k + b] = p[FORMAE[I][b]];
+                        vertex[k + b] = v[FORMAE[I][b]];
+                    }
+                }
+                frange;
+            }
+        }
+    }
+}
+
+interior i32
+_dispersio (
+    constans StereometriaVector* p)
+{
+    i32 o[III];
+
+    memcpy(&o[ZEPHYRUM], &p->x, magnitudo(i32));
+    memcpy(&o[I], &p->y, magnitudo(i32));
+    memcpy(&o[II], &p->z, magnitudo(i32));
+    redde (o[ZEPHYRUM] * 73856093u) ^ (o[I] * 19349663u)
+        ^ (o[II] * 83492791u) ^ (o[ZEPHYRUM] >> XV) ^ (o[II] >> XIII);
+}
+
+/* lineae fracturarum craticulam oblique secant et serratae fiunt:
+ * vertices corporis (saxa non) ad medium vicinorum paulatim eunt */
+interior b32
+_lineas_lenire (
+    constans GranitumMoles* m,
+          constans Solidum* solidum,
+        StereometriaVector* anguli,
+                       i32  triangula,
+                   Piscina* labor)
+{
+                   i32  angulorum  = triangula * III;
+                   i32  alvei      = I;
+                   i32  verticum   = ZEPHYRUM;
+                   i32* capita;
+                   i32* proximi;
+                   i32* vertex;      /* per angulum */
+                   i32* numeri;
+                   b32* mobiles;
+    StereometriaVector* loci;
+    StereometriaVector* primi;
+    StereometriaVector* summae;
+                   f32* partes;      /* pars motus quae manet */
+                   f32  maximum = LENITATIS_MAXIMUM * solidum->gradus;
+                   i32  k;
+                   i32  a;
+                   i32  gyrus;
+
+    dum (alvei < angulorum)
+    {
+        alvei *= II;
+    }
+    capita   = (i32*)piscina_allocare(labor, (memoriae_index)alvei
+        * magnitudo(i32));
+    proximi  = (i32*)piscina_allocare(labor, (memoriae_index)angulorum
+        * magnitudo(i32));
+    vertex   = (i32*)piscina_allocare(labor, (memoriae_index)angulorum
+        * magnitudo(i32));
+    si (!capita || !proximi || !vertex)
+    {
+        redde FALSUM;
+    }
+    memset(capita, 0xFF, (memoriae_index)alvei * magnitudo(i32));
+    per (k = ZEPHYRUM; k < angulorum; k++)
+    {
+        i32 locus = _dispersio(&anguli[k]) & (alvei - I);
+        i32 t;
+
+        per (t = capita[locus]; t != 0xFFFFFFFFu; t = proximi[t])
+        {
+            si (memcmp(&anguli[t], &anguli[k],
+                    magnitudo(StereometriaVector)) == ZEPHYRUM)
+            {
+                frange;
+            }
+        }
+        si (t != 0xFFFFFFFFu)
+        {
+            vertex[k] = vertex[t];
+            perge;
+        }
+        vertex[k]      = verticum++;
+        proximi[k]     = capita[locus];
+        capita[locus]  = k;
+    }
+    numeri   = (i32*)piscina_allocare(labor, (memoriae_index)verticum
+        * magnitudo(i32));
+    mobiles  = (b32*)piscina_allocare(labor, (memoriae_index)verticum
+        * magnitudo(b32));
+    loci     = (StereometriaVector*)piscina_allocare(labor,
+        (memoriae_index)verticum * magnitudo(StereometriaVector));
+    primi    = (StereometriaVector*)piscina_allocare(labor,
+        (memoriae_index)verticum * magnitudo(StereometriaVector));
+    summae   = (StereometriaVector*)piscina_allocare(labor,
+        (memoriae_index)verticum * magnitudo(StereometriaVector));
+    partes   = (f32*)piscina_allocare(labor, (memoriae_index)verticum
+        * magnitudo(f32));
+    si (!numeri || !mobiles || !loci || !primi || !summae || !partes)
+    {
+        redde FALSUM;
+    }
+    per (k = ZEPHYRUM; k < angulorum; k++)
+    {
+        loci[vertex[k]] = anguli[k];
+    }
+    memcpy(primi, loci, (memoriae_index)verticum
+        * magnitudo(StereometriaVector));
+    per (k = ZEPHYRUM; k < verticum; k++)
+    {
+        f32 d = m->extra(m->contextus, loci[k]);
+
+        /* fundus manet: elatus supra solum penderet */
+        mobiles[k] = loci[k].y > 4.0f * solidum->gradus
+            && d < 1.2f * solidum->gradus
+            && d > -1.2f * solidum->gradus;
+    }
+    per (gyrus = ZEPHYRUM; gyrus < LENITATIS_GYRI; gyrus++)
+    {
+        memset(numeri, ZEPHYRUM, (memoriae_index)verticum
+            * magnitudo(i32));
+        memset(summae, ZEPHYRUM, (memoriae_index)verticum
+            * magnitudo(StereometriaVector));
+        per (k = ZEPHYRUM; k < angulorum; k++)
+        {
+            i32 v = vertex[k];
+            i32 w = vertex[k % III == II ? k - II : k + I];
+
+            summae[v] = stereometria_addere(summae[v], loci[w]);
+            summae[w] = stereometria_addere(summae[w], loci[v]);
+            numeri[v]++;
+            numeri[w]++;
+        }
+        per (k = ZEPHYRUM; k < verticum; k++)
+        {
+            StereometriaVector d;
+
+            si (!mobiles[k] || !numeri[k])
+            {
+                perge;
+            }
+            d    = stereometria_subtrahere(stereometria_scalare(
+                stereometria_addere(stereometria_scalare(summae[k], 1.0f
+                    / (f32)numeri[k]), loci[k]), 0.5f), primi[k]);
+            d.x      = _maior(-maximum, d.x < maximum ? d.x : maximum);
+            d.y      = _maior(-maximum, d.y < maximum ? d.y : maximum);
+            d.z      = _maior(-maximum, d.z < maximum ? d.z : maximum);
+            loci[k]  = stereometria_addere(primi[k], d);
+        }
+    }
+    /* triangulum quod collabitur aut invertitur rimam faceret: vertices
+     * eius ad loca prima redeunt, vicini gradatim cum eis (vertex solus
+     * resiliens spina esset). summae: loca lenita */
+    memcpy(summae, loci, (memoriae_index)verticum
+        * magnitudo(StereometriaVector));
+    per (k = ZEPHYRUM; k < verticum; k++)
+    {
+        partes[k] = 1.0f;
+    }
+    per (gyrus = ZEPHYRUM; gyrus < REDITUS_GYRI; gyrus++)
+    {
+        b32 redit = FALSUM;
+
+        per (k = ZEPHYRUM; k < angulorum; k += III)
+        {
+            StereometriaVector prior = stereometria_crux(
+                stereometria_subtrahere(anguli[k + I], anguli[k]),
+                stereometria_subtrahere(anguli[k + II], anguli[k]));
+            StereometriaVector novus = stereometria_crux(
+                stereometria_subtrahere(loci[vertex[k + I]],
+                    loci[vertex[k]]),
+                stereometria_subtrahere(loci[vertex[k + II]],
+                    loci[vertex[k]]));
+
+            si (stereometria_productum(prior, novus)
+                > 0.04f * stereometria_productum(prior, prior))
+            {
+                perge;
+            }
+            per (a = k; a < k + III; a++)
+            {
+                partes[vertex[a]] *= 0.5f;
+            }
+            redit = VERUM;
+        }
+        si (!redit)
+        {
+            frange;
+        }
+        per (a = ZEPHYRUM; a < REDITUS_VICINI; a++)
+        {
+            per (k = ZEPHYRUM; k < angulorum; k++)
+            {
+                i32 v = vertex[k];
+                i32 w = vertex[k % III == II ? k - II : k + I];
+
+                si (partes[v] > partes[w] + REDITUS_GRADUS)
+                {
+                    partes[v] = partes[w] + REDITUS_GRADUS;
+                }
+                alioquin si (partes[w] > partes[v] + REDITUS_GRADUS)
+                {
+                    partes[w] = partes[v] + REDITUS_GRADUS;
+                }
+            }
+        }
+        per (k = ZEPHYRUM; k < verticum; k++)
+        {
+            loci[k] = stereometria_addere(primi[k],
+                stereometria_scalare(
+                stereometria_subtrahere(summae[k], primi[k]),
+                partes[k]));
+        }
+    }
+    per (a = ZEPHYRUM; a < angulorum; a++)
+    {
+        anguli[a] = loci[vertex[a]];
+    }
+    /* normales verticum (summae iterum adhibentur) */
+    memset(summae, ZEPHYRUM, (memoriae_index)verticum
+        * magnitudo(StereometriaVector));
+    per (k = ZEPHYRUM; k < angulorum; k += III)
+    {
+        StereometriaVector n = stereometria_crux(
+            stereometria_subtrahere(anguli[k + I], anguli[k]),
+            stereometria_subtrahere(anguli[k + II], anguli[k]));
+
+        per (a = k; a < k + III; a++)
+        {
+            summae[vertex[a]] = stereometria_addere(summae[vertex[a]],
+                n);
+        }
+    }
+    per (k = ZEPHYRUM; k < verticum; k++)
+    {
+        si (stereometria_longitudo(summae[k]) > 0.000001f)
+        {
+            summae[k] = stereometria_normalizare(summae[k]);
+        }
+    }
+    _diagonales_eligere(anguli, vertex, summae, angulorum);
+    redde VERUM;
+}
+
 b32
 granitum_molem_struere (
     constans GranitumMoles* m,
@@ -595,6 +923,10 @@ granitum_molem_struere (
                 &triangula)
             && triangula > ZEPHYRUM;
     }
+    si (bene && m->lenitas > 0.0f)
+    {
+        bene = _lineas_lenire(m, solidum, anguli, triangula, labor);
+    }
     si (bene)
     {
         materia = m->vestis ? granitum_moles_materia(m->valores,
@@ -607,7 +939,8 @@ granitum_molem_struere (
     {
         granitum_moles_pingere(solidum, anguli, triangula, materia,
             m->vestis ? _maior(1.0f, m->expositio) : 0.0f,
-            -INFRA_CELLAE * solidum->gradus, m->semen, structor);
+            -INFRA_CELLAE * solidum->gradus, m->semen,
+            m->lenitas > 0.0f, structor);
     }
     piscina_destruere(labor);
     redde bene;

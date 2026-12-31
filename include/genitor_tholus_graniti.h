@@ -44,4 +44,11 @@ genitor_tholum_in_solo (
         constans TholiSolum* solum,
                     Piscina* piscina);
 
+/* probationi: an omnis fractura tholi in solo ad pedem pateat (rima
+ * clausa ut oculus appareret); @numerus: quot fracturae */
+b32
+genitor_tholi_fracturae_apertae (
+    constans GenitorPetitio* petitio,
+                       i32* numerus);
+
 #endif /* GENITOR_THOLUS_GRANITI_H */

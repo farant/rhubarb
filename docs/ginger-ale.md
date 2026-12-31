@@ -135,7 +135,6 @@ under the words a player has found and sounds over the letters learned.
 | `statua_mensura` | Measures a model, scales it to a height and finds an animation by name. | `statua_cyclum_invenire(statua, "run", NIHIL)` |
 | `statua_iunctio` | Joins several models into one. | `statua_coniungere(basis, addendae, n, piscina)` |
 | `statua_copia` | Copies a finished model into one compact block, so the memory its builder used can be freed. | `statua_copiare(statua, communia, n, piscina)` |
-| `statua_lenitas` | Blends the normals of nearly flat neighbouring triangles, so big smooth rock shades smoothly while real edges stay sharp. | `statua_normales_lenire(statua, 0.9f, labor)` |
 | `statua_textus` | Gets a finished model ready for the graphics card on a worker thread, so uploading it takes less time in a frame. | `statua_texere(statua, piscina)` |
 | `statua_locatae` | The list of everything to draw this frame. | `statua_locatae_addere(l, &locata)` |
 | `statua_praeparatio` | Hands new models to the graphics card a few per frame, nearest first. A model in view never waits. | `statua_locatas_paulatim_parare(l, sp, &oculus, latitudo, altitudo, &mores, &numeri)` |
