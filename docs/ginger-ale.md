@@ -24,6 +24,10 @@ the layers below it, never one above.
    room `harena`, and `vorago`, where a hole in a meadow swallows
    everything. Each has only what it needs itself.
 
+To start a game of your own, read [new-game.md](new-game.md): one command
+copies the starter game `tiro`, which already has menus, settings, sound
+and saved games.
+
 Each header starts with its purpose and, for most modules, a block
 called `USUS` with a longer example. Five small programs show whole
 games without the walker:
@@ -70,6 +74,7 @@ with undo and saved games.
 | `constitutio_mores` | Declares the fields of a module's settings struct and keeps the struct up to date. | `constitutio_mores_instituere(tabula, "aura", I, MORES, n, &mores, &causa)` |
 | `constitutio_rogatio` | Answers text questions about the table (list, one value, why). | `constitutio_rogationi_respondere(tabula, linea, responsum, capacitas)` |
 | `constitutio_tabella` | A panel in the game for choosing settings and changing them while playing. | `constitutio_tabella_mutare(&tabella, I, tempus, piscina)` |
+| `optiones_ludi` | Reads the words of the start command. Each part of a game declares its options in a table; reader, defaults and help text all come from it. | `optiones_ludi_legere(partes, n, argc, argv, &causa)` |
 | `ludus_servatus` | Saved games: one file per save, written all or nothing, damage detected. | `ludus_servatus_aperire(via, &forma, tabula, piscina, &notitia)` |
 
 ### `pictrix`
@@ -94,6 +99,20 @@ What a game opens at the start, and its controls.
 |---|---|---|
 | `proscaenium` | Opens window, graphics and gamepad in the right order, and closes them again. | `proscaenium_fenestram_aperire(&p, piscina, &configuratio)` |
 | `ligamina` | Binds keys and buttons to named actions: held, or just pressed. | `ligamina_ictum(&l, ACTIO_SALIT)` |
+
+### `initia ludi`
+
+What every game needs around its rules: start options, menus, the
+player's settings and save slots. The game keeps its own loop and calls
+these; sound is in the family `soni_ludi`. [new-game.md](new-game.md) shows them
+together.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `cursus_ludi` | The start options every game shares (window size, hidden test runs, pictures at given frames, recording), opening the window with them, and where a player's files live. | `cursus_ludi_initiare(&c, "tiro")`, then `cursus_ludi_pars(&c)` in the option list |
+| `index_ludi` | Menu pages: buttons, values and lines of text, the same with keys, mouse and gamepad. | `index_ludi_bullam(&page, COMMAND, "Play")`, then `index_ludi_curare(...)` each frame |
+| `mores_ludi` | The player's settings, remembered between runs: sound, music, full screen and the game's own, each one line on a menu page. | `mores_ludi_aperire(&m, via, TABLE, n, &mine, piscina)` |
+| `loculi_ludi` | Save slots for a menu page: what is in each, whether it can be opened, emptying one (the old file is kept). | `loculi_ludi_initiare(&l, folder, &form, III)` |
 
 ### `lamina`
 
@@ -871,6 +890,14 @@ Bells, computed as sums of fading tones: no recordings. A bell is a line in `mus
 | `sonus_perpetuus` | A sound that lasts as long as something happens, such as wheels on a rail. | `sonus_perpetuus_ponere(&p, 0.5f, 0.0f)` |
 | `sonus_ignis` | A burning fire you can hear: a low murmur without end and wood that crackles at random. Falls silent by itself when the game stops asking for it. | `sonus_ignis_ponere(&ignis, 0.8f, 0.0f)` |
 
+### `soni_ludi`
+
+Sound effects and music for a game, from one table and song titles.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `soni_ludi` | A table of short sounds and one song at a time, with volumes that can change while playing. | `soni_ludi_aperire(&s, "tiro", TABLE, n, NIHIL, NIHIL, piscina)` |
+
 ### `sonus_terrae`
 
 | Module | What it is for | Start with |
@@ -1311,6 +1338,19 @@ The walker itself.
 | `tools/ambulator` | The program: its options, loop and drawing. | `bin/ambulator -h` |
 | `tools/charta` | The program: draws the inked map of the island as a picture, whole or as known after a walk. | `bin/charta -imago map.png -iter 0,0,500,300` |
 | `tools/servata_conferre` | The program: lists what differs between two saved characters. | `bin/servata_conferre a.volumen b.volumen` |
+
+### `tiro`
+
+The starter: a tiny complete game to copy. A figure gathers lights on a
+plain floor against the clock. `./tools/ludum_novum.sh NAME` makes a new
+game out of it; [new-game.md](new-game.md) goes on from there.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `tiro_ludus` | The rules: where the lights are, what is caught, when a round ends. | `tiro_ludus_gradi(&ludus, x, z)` |
+| `tiro_scaena` | The floor, the boxes, the lights and the figure. | `tiro_scaenam_struere(&scaena, "none", "", piscina)` |
+| `tiro_servata` | What a saved game holds. | `tiro_servata_aperire(&servata, via, &progressus, &status)` |
+| `tools/tiro` | The program: keys, sounds, menus and the loop. | `bin/tiro -usus` |
 
 ### `saltator`
 
