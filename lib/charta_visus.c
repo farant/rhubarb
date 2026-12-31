@@ -129,7 +129,8 @@ charta_visum_ligare (
     }
     si (!pictrix)
     {
-        v->ligatus = ligamina_initiare(&v->ligamina, LIGAMINA, LIGAMINUM,
+        v->ligatus = ligamina_initiare(&v->ligamina, LIGAMINA,
+            LIGAMINUM,
             ACTIONES);
         redde v->ligatus;
     }
@@ -902,7 +903,8 @@ charta_visum_pingere (
 
     v->latitudo = latitudo;
     v->altitudo = altitudo;
-    si (!v->pictrix || !v->ligatus || v->apertio <= 0.0f || altitudo < LXIV)
+    si (   !v->pictrix || !v->ligatus || v->apertio <= 0.0f
+        || altitudo < LXIV)
     {
         redde;
     }
