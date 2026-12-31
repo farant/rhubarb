@@ -114,6 +114,12 @@
              descriptio="persona machina alata pedibus acta volat"
              moduli="aliger aliger_constitutio aliger_lusor aliger_statua aliger_vocatio sessor_positura
                       arborum_comae"/>
+    <familia titulus="charta" moduli="charta_stilus charta_signa charta_notitia"
+             descriptio="chartae manu ductae: atramentum, papyrus, signa montium et arborum; mundum nescit"/>
+    <familia titulus="areolae" moduli="areolae"
+             descriptio="locus quivis in partes fere aequas divisus, cum limitibus: nihil pingit"/>
+    <familia titulus="pampinus" moduli="pampinus pampinus_charta pampinus_ora" utitur="areolae charta"
+             descriptio="vites cum foliis et floribus in areolis: in charta, in saxo"/>
     <familia titulus="muri" moduli="muri muri_anguli muri_arcus muri_aureum muri_materia muri_pes muri_statua"
              descriptio="murus lapideus per cellulas: ruina per aetates, statua, texturae; castellum nescit"
              utitur="fixus superficies textura_genita"/>
@@ -151,7 +157,7 @@
     <familia titulus="merces" utitur="pugna pedisequi"
              descriptio="nummi, taberna mercatoris, res emptae, praeda, asseclae qui sequuntur et pugnant; sine pictura"
              moduli="peculium praeda asseclae mercatura"/>
-    <familia titulus="possessiones" utitur="merces artes lapides_scripti" moduli="possessiones"
+    <familia titulus="possessiones" utitur="merces artes lapides_scripti charta" moduli="possessiones"
              descriptio="quidquid lusor in omni parte ludi secum fert, et plagula eius"/>
     <familia titulus="iactus" moduli="iactus"
              descriptio="quid iactus faciat et quomodo modi eum mutent: numeri et regulae solae"/>
@@ -355,13 +361,14 @@
              descriptio="genitor_index et genitor_tabella: indices picti, per figuram applicationum, soli ambulatori"
              moduli="ambulator ambulator_antra ambulator_artes ambulator_asseclae ambulator_castella ambulator_castra ambulator_constitutio ambulator_corvi ambulator_aves ambulator_dies ambulator_silva
                      ambulator_mundi ambulator_sedes ambulator_stelae
+                     ambulator_charta charta_insulae charta_visus charta_viva
                      ambulator_defectus ambulator_electio ambulator_electio_scaena
                      ambulator_iussum ambulator_officina ambulator_rota ambulator_servata
                      ambulator_gigas ambulator_hypogeum ambulator_pedes ambulator_pernox ambulator_pugna ambulator_unda ambulator_aliger ambulator_vallis ambulator_vicani
                      ambulator_pugna_pictura ambulator_pugna_sonus ambulator_praeda
                      ambulator_visor ambulator_visor_pictura
                      genitor_index genitor_tabella"
-             plagulae="tools/ambulator.c"/>
+             plagulae="tools/ambulator.c tools/charta.c"/>
     <familia titulus="mundi_vestigia"
              descriptio="friationes mundi generati, ut machinae comparentur"
              moduli="mundi_vestigia"

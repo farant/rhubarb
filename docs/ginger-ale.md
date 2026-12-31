@@ -281,6 +281,16 @@ A character in a level.
 | `arborum_comae` | Turns tree models into soft bodies, measured from their own shape, so something flying brushes off the leaves. Low shrubs are ignored. | `arborum_comae_colligere(&c, locatae, n, x, z)`, `arborum_comae_tangere(&c, x, y, z, radius, &normalis, &altum)` |
 | `sessor_positura` | Seats any character on any vehicle: hips on the saddle, feet on the pedals, hands on the handlebar. | `sessor_posituram_locare(p, &sedes, facies, &locata)` |
 
+### `charta`
+
+Maps drawn by hand on old paper. Knows nothing about any world.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `charta_stilus` | Ink lines that tremble a little, washes, and the paper itself. A picture may be a window into a bigger sheet, so pieces join without a seam. | `charta_creare(piscina, latitudo, altitudo, semen)`, then `charta_fenestram_ponere(c, x0, y0, l, a)` for a piece |
+| `charta_signa` | The signs of the map: mountains, trees, rocks, castle, camp, cave, compass rose. | `charta_signum(c, CHARTA_SIGNUM_PICEA, x, y, altitudo, semen)` |
+| `charta_notitia` | What a traveller knows of a square map: unknown, seen from afar, visited, something found there. Packs into a save as one short line. | `charta_memoriam_condere(&m, &notitia, semen, insula)`, `charta_memoriam_reddere(&m, semen, insula, &notitia)` |
+
 ### `munia`
 
 What the places of a village are for. A place is plain data: what it needs, what it gives, where it likes to stand, who works there and how, and which traces the work leaves. It knows no town and no shapes, so the same well or bakery can be dressed in any style.
@@ -288,6 +298,24 @@ What the places of a village are for. A place is plain data: what it needs, what
 | Module | What it is for | Start with |
 |---|---|---|
 | `munia` | Picks the best spot for each place, lays out its parts, checks once that everything it needs comes from somewhere, and writes the daily errands. Places and supplies can be switched off while a game runs. | `munia_struere(piscina, &petitio)` |
+
+### `areolae`
+
+Divides any outline, holes included, into evenly sized cells that share their borders. It draws nothing and does not know what the cells are for: vines use the borders for stems, and a village could use them for lanes and plots.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `areolae` | Evenly spread points, the cell around each point, and one net of corners and borders. Some cells can be made larger. | `areolae_ambitum_addere(forma, puncta, n, AREOLAE_ADDIT)`, then `areolae_facere(piscina, forma, &mores)` |
+
+### `pampinus`
+
+Vines with leaves, flowers and berries that fill any shape and never overlap. The method follows Lingdong Huang's description of [Non-overlapping floral patterns](https://www.media.mit.edu/projects/non-overlapping-floral-patterns/overview/) (MIT Media Lab); the code is our own.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `pampinus` | The vines as lines only, one thing in each cell. | `pampinus_facere(piscina, rete, &mores)` |
+| `pampinus_charta` | Draws them in ink on a `charta`. | `pampinum_in_charta_ducere(c, pampinus, &mores, x, y)` |
+| `pampinus_ora` | The border of a square sheet, made once and drawn into any window of it. | `pampinus_oram_facere(piscina, &mores, NIHIL)` |
 
 ### `muri`
 
@@ -1097,6 +1125,10 @@ The walker itself.
 | `ambulator_antra` | The cave entrances near the walking player, ready to draw, and the one the player stands in front of. | `ambulator_antra_propinquum(&a, x, y, z)` |
 | `ambulator_mundi` | The two islands a player can walk without naming a world, the old one and the new one, and the place where the character last stood on each. One line says which is the default. | `ambulator_mundus_datum(ambulator_mundus_petitus(insula))` |
 | `ambulator_sedes` | Which castles, camps and caves may stand on the new island: spread evenly, best sites first, never where a rock shape or mountain bowl belongs. | `ambulator_sedes_parare(&sedes, piscina, orbis, &mores, &regio)` before anything looks for a place |
+| `ambulator_charta` | The filling-in map inside the walker, what each character has explored, and the time it costs the game thread. | `ambulator_chartam_curare(&a, piscina, opifices, &regio, orbis, x, z)` every frame |
+| `charta_insulae` | The inked map of the island in square pieces that join exactly: what goes where, what the traveller has seen, and one piece as a picture. | `charta_fundum_facere(piscina, &fons)`, then `charta_consilium_facere`, `charta_silvam_facere`, `charta_tesseram_facere` |
+| `charta_visus` | The map on screen: opens over the game, drag and zoom by gamepad, keyboard and mouse, an arrow where you stand. | `charta_visum_aperire(&v)`, `charta_visum_agere(&v, viva, ms)`, `charta_visum_pingere(&v, viva, latitudo, altitudo)` |
+| `charta_viva` | The same map filling in as you walk: all drawing in background jobs, one at a time, only the pieces that changed. | `charta_vivam_curare(v, x, z)` every frame |
 | `ambulator_servata` | The list of saved characters: one file each, in one folder, the first being the file the walker always had. Nothing is deleted; a removed one is renamed. | `ambulator_servata_legere(&s, prima)` |
 | `ambulator_electio` | The start menu: choose a saved character, create one (figure and name), put one away. Rules and text. | `ambulator_electio_aperire(&e, prima, NIHIL)`, then `ambulator_electio_curare(&e, &ligamina, tempus)` each step |
 | `ambulator_electio_scaena` | The picture behind the start menu: the chosen character at a campfire in the woods with its seedlings around it. | `ambulator_electio_scaenam_pingere(s, sp, index, &q)` |
@@ -1128,6 +1160,7 @@ The walker itself.
 | `genitor_index` | The menu of projects in that workshop. | `genitor_index_addere(&index, textus)` |
 | `genitor_tabella` | The panel of generator parameters in that workshop. | `genitor_tabella_initiare(&t, g, petitio)` |
 | `tools/ambulator` | The program: its options, loop and drawing. | `bin/ambulator -h` |
+| `tools/charta` | The program: draws the inked map of the island as a picture, whole or as known after a walk. | `bin/charta -imago map.png -iter 0,0,500,300` |
 
 ### `saltator`
 
