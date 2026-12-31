@@ -74,7 +74,7 @@ _fingere (
         /* lacus in valle; circa eum via patet */
         si (c_x >= XL && c_x < XLIV && c_z >= XX && c_z < XL)
         {
-            f->lacus[k]  = I;
+            f->lacus[k] = I;
             f->libra[k] += FIXUS_UNUM;
         }
     }
@@ -131,8 +131,8 @@ _sectio_clivus (
     CredoContextus* c)
 {
     hic_manens Fictum f;
-    OppidumSitusTerra terra  = _fingere(&f, _altitudo);
-    OppidumSitusMores mores  = _mores();
+    OppidumSitusTerra terra = _fingere(&f, _altitudo);
+    OppidumSitusMores mores = _mores();
          OppidumSitus loca[XX];
                   s32 n;
                   s32 k;
@@ -180,8 +180,8 @@ _sectio_tenentur (
     CredoContextus* c)
 {
     hic_manens Fictum f;
-    OppidumSitusTerra terra  = _fingere(&f, _altitudo);
-    OppidumSitusMores mores  = _mores();
+    OppidumSitusTerra terra = _fingere(&f, _altitudo);
+    OppidumSitusMores mores = _mores();
    OppidumSitusTentus opus;
          OppidumSitus libera[I];
          OppidumSitus loca[XX];
@@ -215,8 +215,8 @@ _sectio_constantia (
     CredoContextus* c)
 {
     hic_manens Fictum f;
-    OppidumSitusTerra terra  = _fingere(&f, _altitudo);
-    OppidumSitusMores mores  = _mores();
+    OppidumSitusTerra terra = _fingere(&f, _altitudo);
+    OppidumSitusMores mores = _mores();
          OppidumSitus prima[VIII];
          OppidumSitus altera[VIII];
                   s32 n;
@@ -235,8 +235,8 @@ _sectio_nihil (
     CredoContextus* c)
 {
     hic_manens Fictum f;
-    OppidumSitusTerra terra  = _fingere(&f, _planities);
-    OppidumSitusMores mores  = _mores();
+    OppidumSitusTerra terra = _fingere(&f, _planities);
+    OppidumSitusMores mores = _mores();
     OppidumSitusTerra manca;
          OppidumSitus locus;
 

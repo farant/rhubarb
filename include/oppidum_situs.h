@@ -81,7 +81,7 @@ nomen structura {
     constans OrbisTerrenum* orbis;     /* insula ex saxis non necessaria:
                                         * sine ea tofus nullus est */
        OppidumSitusAltitudo  altitudo;
-           constans vacuum* datum;
+            constans vacuum* datum;
 } OppidumSitusTerra;
 
 /* locus iam tentus: circulus, unitates mundi */
@@ -138,13 +138,13 @@ oppidum_situs_directio (
  */
 s32
 oppidum_situs_quaerere (
-                        Piscina* piscina,
+                         Piscina* piscina,
       constans OppidumSitusTerra* terra,
       constans OppidumSitusMores* mores,
-    constans OppidumSitusTentus* tenentur,
-                            s32  tentorum,
-                   OppidumSitus* loca,
-                            s32  capacitas);
+     constans OppidumSitusTentus* tenentur,
+                             s32  tentorum,
+                    OppidumSitus* loca,
+                             s32  capacitas);
 
 /* titulus virtutis ("clivus"...); NIHIL si ignota */
 constans character*

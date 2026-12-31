@@ -48,8 +48,8 @@ nomen structura {
                                s32  x0;         /* unitates */
                                s32  z0;
                                s32  puncta;     /* retis, per latus */
-                              s32* rete;
-                              s32* fons;       /* cella aquae dulcis
+                               s32* rete;
+                               s32* fons;       /* cella aquae dulcis
                                                 * proxima; -I */
                               s32* dulcis;     /* cellae ad eam */
                               s32* mare;       /* cellae ad mare */
@@ -88,8 +88,8 @@ oppidum_situs_directio (
     {
         redde FALSUM;
     }
-    *d_x  = GYRI[directio];
-    *d_z  = GYRI[directio + IV];
+    *d_x = GYRI[directio];
+    *d_z = GYRI[directio + IV];
     redde VERUM;
 }
 
@@ -229,9 +229,9 @@ _diffundere (
 
         per (j = ZEPHYRUM; j < IX; j++)
         {
-            s32 c_x = k % latus + j % III - I;
-            s32 c_z = k / latus + j / III - I;
-            s32 n   = c_z * latus + c_x;
+            s32 c_x  = k % latus + j % III - I;
+            s32 c_z  = k / latus + j / III - I;
+            s32 n    = c_z * latus + c_x;
 
             si (   c_x < ZEPHYRUM || c_z < ZEPHYRUM || c_x >= latus
                 || c_z >= latus || distantia[n] <= distantia[k] + I
@@ -283,12 +283,12 @@ _viam_quaerere (
 
             per (j = I; j < IX; j += II)
             {
-                s32 c_x = c % q->latus + j % III - I;
-                s32 c_z = c / q->latus + j / III - I;
-                s32 n   = c_z * q->latus + c_x;
+                s32 c_x  = c % q->latus + j % III - I;
+                s32 c_z  = c / q->latus + j / III - I;
+                s32 n    = c_z * q->latus + c_x;
 
                 si (   c_x < ZEPHYRUM || c_z < ZEPHYRUM
-                    || c_x >= q->latus || c_z >= q->latus
+                    || c_x     >= q->latus || c_z >= q->latus
                     || pars[n] != ZEPHYRUM || _uda(a, n, limen)
                     || _absolutum(a->altitudo[n] - a->altitudo[c])
                         > VIAE_CLIVUS)
@@ -301,8 +301,8 @@ _viam_quaerere (
         }
         si (positi > maxima)
         {
-            maxima  = positi;
-            optima  = numerus;
+            maxima = positi;
+            optima = numerus;
         }
     }
     per (k = ZEPHYRUM; k < cellae; k++)
@@ -379,8 +379,8 @@ _quaestorem_parare (
     constans OrbisAqua* a       = terra->orbis->aqua;
                    s32  cellae  = a->latus * a->latus;
                    s32  limen   = ZEPHYRUM;
-       memoriae_index  octeti  = (memoriae_index)cellae
-           * magnitudo(s32);
+        memoriae_index  octeti  = (memoriae_index)cellae
+            * magnitudo(s32);
                   s32* ordo;
                   s32* pars;
                   s32  positi;
@@ -398,16 +398,16 @@ _quaestorem_parare (
     q->puncta    = a->latus * (ORBIS_CELLA / PASSUS) + I;
     q->rete      = (s32*)piscina_allocare(piscina,
         (memoriae_index)(q->puncta * q->puncta) * magnitudo(s32));
-    q->fons      = (s32*)piscina_allocare(piscina, octeti);
-    q->dulcis    = (s32*)piscina_allocare(piscina, octeti);
-    q->mare      = (s32*)piscina_allocare(piscina, octeti);
+    q->fons    = (s32*)piscina_allocare(piscina, octeti);
+    q->dulcis  = (s32*)piscina_allocare(piscina, octeti);
+    q->mare    = (s32*)piscina_allocare(piscina, octeti);
     q->pervia    = (i8*)piscina_allocare(piscina,
         (memoriae_index)cellae);
     q->agri      = (s32*)piscina_allocare(piscina,
         (memoriae_index)((a->latus + I) * (a->latus + I))
         * magnitudo(s32));
-    ordo         = (s32*)piscina_allocare(piscina, octeti);
-    pars         = (s32*)piscina_allocare(piscina, octeti);
+    ordo = (s32*)piscina_allocare(piscina, octeti);
+    pars = (s32*)piscina_allocare(piscina, octeti);
     si (   !q->rete || !q->fons || !q->dulcis || !q->mare || !q->pervia
         || !q->agri || !ordo || !pars)
     {
@@ -503,16 +503,16 @@ _tenetur (
                                 s32  t;
                                 s32  s;
 
-        si (_absolutum(a) > M + c->radius || _absolutum(b) > M
+        si (   _absolutum(a) > M + c->radius || _absolutum(b) > M
             + c->radius)
         {
             perge;
         }
-        t  = _absolutum((a * d_z - b * d_x) / 1024) - SEMILATA;
-        s  = (a * d_x + b * d_z) / 1024;
-        s  = s < ZEPHYRUM ? -s : s - LONGA;
-        t  = t < ZEPHYRUM ? ZEPHYRUM : t;
-        s  = s < ZEPHYRUM ? ZEPHYRUM : s;
+        t = _absolutum((a * d_z - b * d_x) / 1024) - SEMILATA;
+        s = (a * d_x + b * d_z) / 1024;
+        s = s < ZEPHYRUM ? -s : s - LONGA;
+        t = t < ZEPHYRUM ? ZEPHYRUM : t;
+        s = s < ZEPHYRUM ? ZEPHYRUM : s;
         si (t * t + s * s < c->radius * c->radius)
         {
             redde VERUM;
@@ -529,19 +529,19 @@ _aream_legere (
          OppidumSitus* l)
 {
     constans OrbisInsula* insula  = q->terra->orbis->insula;
-    s32 h[ORDINES][COLUMNAE];
-    s64 summa       = ZEPHYRUM;
-    s64 trans       = ZEPHYRUM;
-    s64 deorsum     = ZEPHYRUM;
-    s64 trans_q     = ZEPHYRUM;
-    s64 deorsum_q   = ZEPHYRUM;
-    s64 distantia   = ZEPHYRUM;
-    s32 praeceps    = ZEPHYRUM;
-    s32 tofus       = ZEPHYRUM;
-    s32 numerus     = ORDINES * COLUMNAE;
-    s32 clivus;
-    s32 i;
-    s32 k;
+                     s32  h[ORDINES][COLUMNAE];
+                     s64  summa      = ZEPHYRUM;
+                     s64  trans      = ZEPHYRUM;
+                     s64  deorsum    = ZEPHYRUM;
+                     s64  trans_q    = ZEPHYRUM;
+                     s64  deorsum_q  = ZEPHYRUM;
+                     s64  distantia  = ZEPHYRUM;
+                     s32  praeceps   = ZEPHYRUM;
+                     s32  tofus      = ZEPHYRUM;
+                     s32  numerus    = ORDINES * COLUMNAE;
+                     s32  clivus;
+                     s32  i;
+                     s32  k;
 
     per (k = ZEPHYRUM; k < ORDINES; k++)
     {
@@ -563,7 +563,7 @@ _aream_legere (
             {
                 tofus++;
             }
-            h[k][i]     = _solum(q, x, z);
+            h[k][i]    = _solum(q, x, z);
             summa      += h[k][i];
             trans      += (s64)h[k][i] * t;
             deorsum    += (s64)h[k][i] * (s - LONGA / II);
@@ -650,8 +650,8 @@ _formam_legere (
         }
         rupes += maximum;
     }
-    rupes /= V;
-    l->rupes = rupes >= RUPES_MINIMA ? rupes : ZEPHYRUM;
+    rupes     /= V;
+    l->rupes  = rupes >= RUPES_MINIMA ? rupes : ZEPHYRUM;
     l->virtutes[OPPIDUM_VIRTUS_TURRIS]  = _millesimae(l->altitudo
         - post, TURRIS_NULLA, TURRIS_PLENA);
     l->virtutes[OPPIDUM_VIRTUS_DORSUM]  = _millesimae(dorsum / III,
@@ -699,10 +699,10 @@ _viciniam_legere (
     }
     l->virtutes[OPPIDUM_VIRTUS_VIA] = lenis;
 
-    l->aqua  = -I;
-    l->mare  = q->mare[c] <= MARE_PROPE;
-    l->virtutes[OPPIDUM_VIRTUS_AQUA] = ZEPHYRUM;
-    d = q->dulcis[c] * ORBIS_CELLA;
+    l->aqua                           = -I;
+    l->mare                           = q->mare[c] <= MARE_PROPE;
+    l->virtutes[OPPIDUM_VIRTUS_AQUA]  = ZEPHYRUM;
+    d                                 = q->dulcis[c] * ORBIS_CELLA;
     si (q->fons[c] >= ZEPHYRUM && d <= q->mores->aqua_longissima)
     {
         s32 infra = _solum(q, x, z)
@@ -731,7 +731,7 @@ _aestimare (
     s32 k;
 
     l->pretium = ZEPHYRUM;
-    si (_tenetur(q, l) || !_aream_legere(q, l)
+    si (   _tenetur(q, l) || !_aream_legere(q, l)
         || !_viciniam_legere(q, l))
     {
         redde ZEPHYRUM;
@@ -773,7 +773,8 @@ _punctum_aestimare (
         descensus_directionis[k] = imum < ZEPHYRUM ? ZEPHYRUM
             : (q->aqua->altitudo[c] - q->aqua->altitudo[imum])
                 / (FIXUS_UNUM / U);
-        maximus = descensus_directionis[k] > maximus ? descensus_directionis[k]
+        maximus = descensus_directionis[k]
+            > maximus ? descensus_directionis[k]
             : maximus;
     }
     per (k = ZEPHYRUM; k < OPPIDUM_SITUS_DIRECTIONES; k++)
@@ -851,13 +852,14 @@ oppidum_situs_quaerere (
                    OppidumSitus* loca,
                             s32  capacitas)
 {
-    Quaestor q;
-        s32* pretia;
-         s32 numerus = ZEPHYRUM;
-         s32 cellae;
-         s32 k;
+    Quaestor  q;
+         s32* pretia;
+         s32  numerus = ZEPHYRUM;
+         s32  cellae;
+         s32  k;
 
-    si (   !piscina || !terra || !mores || !loca || capacitas <= ZEPHYRUM
+    si (   !piscina || !terra || !mores || !loca
+        || capacitas <= ZEPHYRUM
         || !terra->orbis || !terra->orbis->aqua || !terra->altitudo
         || !_quaestorem_parare(&q, piscina, terra, mores, tenentur,
             tentorum))
@@ -881,11 +883,11 @@ oppidum_situs_quaerere (
     }
     dum (numerus < capacitas)
     {
-        OppidumSitus  optimus;
-                 s32  prima    = -I;
-                 s32  medium_x;
-                 s32  medium_z;
-                 s32  j;
+        OppidumSitus optimus;
+                 s32 prima    = -I;
+                 s32 medium_x;
+                 s32 medium_z;
+                 s32 j;
 
         per (k = ZEPHYRUM; k < cellae; k++)
         {
@@ -908,8 +910,8 @@ oppidum_situs_quaerere (
         per (j = ZEPHYRUM; j < XXV; j++)
         {
             OppidumSitus hic;
-            s32 x = medium_x + (j % V - II) * IV;
-            s32 z = medium_z + (j / V - II) * IV;
+                     s32 x = medium_x + (j % V - II) * IV;
+                     s32 z = medium_z + (j / V - II) * IV;
 
             si (   !_nimis_prope(loca, numerus, mores->spatium, x, z)
                 && _punctum_aestimare(&q, x, z, &hic) > optimus.pretium)
@@ -925,7 +927,7 @@ oppidum_situs_quaerere (
             s64 b = q.z0 + k / q.latus * ORBIS_CELLA + ORBIS_CELLA / II
                 - optimus.z;
 
-            si (k == prima || a * a + b * b < (s64)mores->spatium
+            si (   k == prima || a * a + b * b < (s64)mores->spatium
                 * mores->spatium)
             {
                 pretia[k] = ZEPHYRUM;

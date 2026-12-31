@@ -59,10 +59,10 @@ nomen structura {
 nomen structura {
                         Piscina* piscina;
                        Optiones  o;
- constans AmbulatorMundusDatum* datum;
+  constans AmbulatorMundusDatum* datum;
                     OrbisMundus  mundus;
                   TerrenumRegio  regio;
-                 OrbisTerrenum* orbis;
+                  OrbisTerrenum* orbis;
                  TerrenumPetrae  petrae;
                   TerrenumTofus  tofus;
                      OrbisClima  clima;
@@ -83,9 +83,9 @@ _insulam_parare (
 
     t->datum   = ambulator_mundus_datum(ambulator_mundus_petitus(
         I));
-    latus      = t->datum->latus;
-    t->mundus  = orbis_mundus(t->datum->semen);
-    t->mundus.formula.insulae_latus = latus;
+    latus                            = t->datum->latus;
+    t->mundus                        = orbis_mundus(t->datum->semen);
+    t->mundus.formula.insulae_latus  = latus;
     t->regio   = ambulator_regio((i32)t->datum->semen,
         TERRENUM_PLAGA_PINETUM);
     t->orbis   = t->datum->ex_saxis
@@ -95,7 +95,8 @@ _insulam_parare (
               &t->regio, &vitium);
     si (!t->orbis)
     {
-        fprintf(stderr, "oppidum_situs: %s\n", vitium ? vitium : "orbis deest");
+        fprintf(stderr, "oppidum_situs: %s\n",
+            vitium ? vitium : "orbis deest");
         redde FALSUM;
     }
     t->regio.calor = (f32)t->datum->calor * 0.01f;
@@ -380,10 +381,10 @@ _chartam_signare (
             s32 c_x = k % a->latus;
             s32 c_z = k / a->latus;
 
-            x0  = c_x < x0 ? c_x : x0;
-            x1  = c_x > x1 ? c_x : x1;
-            z0  = c_z < z0 ? c_z : z0;
-            z1  = c_z > z1 ? c_z : z1;
+            x0 = c_x < x0 ? c_x : x0;
+            x1 = c_x > x1 ? c_x : x1;
+            z0 = c_z < z0 ? c_z : z0;
+            z1 = c_z > z1 ? c_z : z1;
         }
     }
     lecta = imago_caricare_ex_file(t->o.charta, t->piscina);
@@ -403,8 +404,8 @@ _chartam_signare (
         * (f32)ORBIS_CELLA - latus * 0.5f;
     per (k = t->locorum - I; k >= ZEPHYRUM; k--)
     {
-        constans OppidumSitus* l = &t->loca[k];
-        s32 u = (s32)m.latitudo / D;     /* VI ubi MMM pixela */
+        constans OppidumSitus* l  = &t->loca[k];
+        s32 u                     = (s32)m.latitudo / D;     /* VI ubi MMM pixela */
         s32 d_x;
         s32 d_z;
         s32 x;
@@ -444,7 +445,7 @@ _seligere (
         character* finis;
            longus  n = strtol(c, &finis, X);
 
-        si (   finis == c || n < I || n > (longus)t->locorum
+        si (   finis   == c || n < I || n > (longus)t->locorum
             || servata == SITUUM_MAXIMUM)
         {
             redde FALSUM;
@@ -505,7 +506,7 @@ principale (
       integer   argc,
     character** argv)
 {
-    hic_manens Opus t;
+     hic_manens Opus t;
    OppidumSitusTerra terra;
    OppidumSitusMores mores = oppidum_situs_mores_ordinarii();
              clock_t hora;

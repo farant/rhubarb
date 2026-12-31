@@ -329,6 +329,12 @@ Stone walls that fall into ruin. They know nothing of castles.
 |---|---|---|
 | `orbis_terrenum` | Lets the coarse world shape the generated ground: height, lakes, rivers and biomes. Also gives an island its climate: warm south coast, cool north and mountains. `orbis_terrenum_insulam_parare` takes the shape from `orbis_insula` instead, and `orbis_terrenum_saxa_dare` then puts schist and tuff where that island has them. | `orbis_terrenum_parare(piscina, &mundus, latus, &regio, &vitium)` |
 
+### `oppidum_situs`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `oppidum_situs` | Where hill towns could stand on a generated island: finds places, scores each one (slope, tower knob, cliff, tuff, water, road, fields) and gives the direction the town goes down. The town generator still has to judge the place. | `oppidum_situs_quaerere(piscina, &terra, &mores, tenentur, numerus, loca, capacitas)` |
+
 ### `pictura_qualitas`
 
 | Module | What it is for | Start with |
