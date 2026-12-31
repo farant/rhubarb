@@ -280,8 +280,8 @@ _medulla (
                    f32  w,
                    f32  y)
 {
-    constans CataractaeFlumen* r = q->flumen;
-    f32 aqua  = _in_via(r, r->aqua, w);
+    constans CataractaeFlumen* r  = q->flumen;
+    f32 aqua                      = _in_via(r, r->aqua, w);
     f32 e     = y - aqua - 0.32f - 0.16f * (f32)mathematica_sinus(
         (f64)w * 1.9 + q->phasis[II]);
 
