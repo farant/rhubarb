@@ -112,6 +112,10 @@
              descriptio="persona in unda terrae vehitur"
              moduli="unda_lusor unda_lusor_constitutio unda_pictura unda_positura
                       unda_scintillae"/>
+    <familia titulus="circuli_undae" utitur="mundus unda"
+             descriptio="circuli ante undam: via, catena, puncta optima"
+             moduli="circuli_nota circuli_undae circuli_undae_constitutio circuli_pictura
+                      circuli_dux"/>
     <familia titulus="aliger" utitur="mundus"
              descriptio="persona machina alata pedibus acta volat"
              moduli="aliger aliger_constitutio aliger_lusor aliger_statua aliger_vocatio sessor_positura
@@ -129,14 +133,17 @@
              descriptio="munia locorum sine forma: quid locus poscat, det, ubi stet, quis quid ibi agat; nec oppidum nec statuas noscit"/>
     <familia titulus="conclave" moduli="conclave conclave_forma conclave_lumen conclave_visus" utitur="mundus fixus"
              descriptio="domus intus ut mundus parvus: consilium ex mensuris et munere, oculus, lux, gressus; nec oppidum nec stilum noscit"/>
-    <familia titulus="orbis" moduli="orbis orbis_alveus orbis_flumen orbis_insula orbis_insulae_loca orbis_taenia" utitur="fixus"
+    <familia titulus="orbis" moduli="orbis orbis_alveus orbis_flumen orbis_insula orbis_insulae_loca orbis_taenia orbis_viae orbis_viae_condita" utitur="fixus"
              descriptio="strata lata mundi generati (project-specs/orbis-spec.md): elevatio, terra et mare, altitudo lata"/>
     <familia titulus="terrenum"
              moduli="terrenum terrenum_hedera terrenum_longinqua terrenum_moles
                      terrenum_petra
                      terrenum_graniti_locus terrenum_statua terrenum_tesserae terrenum_tofi_loca
-                     terrenum_tofi_solum terrenum_tofus terrenum_umor terrenum_vivum"
-             utitur="fixus gramen granitum polyhedrum schistus solidum tofus"/>
+                     terrenum_tofi_solum terrenum_tofus terrenum_umor terrenum_viae terrenum_vivum"
+             utitur="fixus gramen granitum orbis polyhedrum schistus solidum tofus"/>
+    <familia titulus="viae_opera" moduli="viae_opera"
+             descriptio="pontes, vada, miliaria viarum ut statuae; terram non legit"
+             utitur="mercator_pictura muri terrenum"/>
     <familia titulus="orbis_terrenum" moduli="orbis_terrenum"
              descriptio="mundus latus terram generatam regit"
              utitur="orbis terrenum"/>
@@ -163,7 +170,7 @@
     <familia titulus="merces" utitur="pugna pedisequi"
              descriptio="nummi, taberna mercatoris, res emptae, praeda, asseclae qui sequuntur et pugnant; sine pictura"
              moduli="peculium praeda asseclae mercatura"/>
-    <familia titulus="possessiones" utitur="merces artes lapides_scripti charta" moduli="possessiones possessiones_discrimen"
+    <familia titulus="possessiones" utitur="merces artes lapides_scripti charta circuli_undae" moduli="possessiones possessiones_discrimen"
              descriptio="quidquid lusor in omni parte ludi secum fert, et plagula eius"/>
     <familia titulus="iactus" moduli="iactus"
              descriptio="quid iactus faciat et quomodo modi eum mutent: numeri et regulae solae"/>
@@ -353,6 +360,8 @@
                      harena_descensus_pictura harena_elementa
                      harena_elementa_pictura harena_fauces
                      harena_fauces_pictura harena_fenestra
+                     harena_furti_campus harena_furti_pictura
+                     harena_furtum
                      harena_gigas_pictura harena_hypogeum harena_hypogeum_pictura
                      harena_iactus harena_iactus_pictura harena_ictus_pictura
                      harena_insidiae harena_insidiae_pictura
@@ -381,11 +390,11 @@
     <familia titulus="ambulator"
              descriptio="genitor_index et genitor_tabella: indices picti, per figuram applicationum, soli ambulatori"
              moduli="ambulator ambulator_lampyrides ambulator_antra ambulator_artes ambulator_asseclae ambulator_campana ambulator_castella ambulator_castra ambulator_conclave ambulator_constitutio ambulator_corvi ambulator_aves ambulator_dies ambulator_fumaria ambulator_lumina ambulator_silva
-                     ambulator_mundi ambulator_initium ambulator_sedes ambulator_stelae
+                     ambulator_mundi ambulator_initium ambulator_sedes ambulator_stelae ambulator_viae ambulator_viae_opera
                      ambulator_charta charta_insulae charta_visus charta_viva
                      ambulator_defectus ambulator_electio ambulator_electio_scaena
                      ambulator_iussum ambulator_officina ambulator_rota ambulator_servata ambulator_signatura
-                     ambulator_gigas ambulator_hypogeum ambulator_pedes ambulator_pernox ambulator_pugna ambulator_scansio ambulator_unda ambulator_aliger ambulator_vallis ambulator_vicani ambulator_puteus ambulator_sermones
+                     ambulator_gigas ambulator_hypogeum ambulator_pedes ambulator_pernox ambulator_pugna ambulator_scansio ambulator_unda ambulator_circuli ambulator_aliger ambulator_vallis ambulator_vicani ambulator_puteus ambulator_sermones
                      ambulator_pugna_pictura ambulator_pugna_sonus ambulator_praeda
                      ambulator_visor ambulator_visor_pictura
                      genitor_index genitor_tabella"
