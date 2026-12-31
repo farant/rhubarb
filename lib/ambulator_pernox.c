@@ -68,7 +68,16 @@ ambulator_pernoctem_creare (
  * Locus
  * ================================================== */
 
-/* foco et circa eum solum aequum est; @y: altitudo eius */
+/* solum siccum: vadum quoque gressibile est, sed ignem non fert */
+interior b32
+_siccum (
+    constans MundusSolum* solum,
+                     f32  y)
+{
+    redde !solum->fundi || y > solum->aquae_altitudo;
+}
+
+/* foco et circa eum solum aequum et siccum est; @y: altitudo eius */
 interior b32
 _focus_stat (
     constans MundusSolum* solum,
@@ -80,6 +89,7 @@ _focus_stat (
     i32 k;
 
     si (   !mundus_solum_altitudo(solum, x, z, y)
+        || !_siccum(solum, *y)
         || fabs((f64)(*y - pedes)) > (f64)FOCI_GRADUS)
     {
         redde FALSUM;
@@ -92,6 +102,7 @@ _focus_stat (
         si (   !mundus_solum_altitudo(solum,
                    x + FOCI_RADIUS * (f32)sin(g),
                    z + FOCI_RADIUS * (f32)cos(g), &h)
+            || !_siccum(solum, h)
             || fabs((f64)(h - *y)) > (f64)FOCI_GRADUS)
         {
             redde FALSUM;
@@ -188,6 +199,7 @@ _asseclas_ponere (
         c->ante_x  = -(f32)sin(g);
         c->ante_z  = -(f32)cos(g);
         c->adest   = mundus_solum_altitudo(solum, c->x, c->z, &c->y)
+            && _siccum(solum, c->y)
             && fabs((f64)(c->y - a->y)) < (f64)ASSECLAE_GRADUS;
     }
 }

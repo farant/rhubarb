@@ -1831,6 +1831,8 @@ interior constans character*
 _castrorum_negatio (
     Cursus* cursus)
 {
+     constans MundusSolum* solum =
+        cursus->ambulator.latus.lusor.mundus.solum;
     constans MundusCorpus* c = &cursus->ambulator.latus.lusor.corpus;
       constans character* causa = _occupatio(cursus);
 
@@ -1847,7 +1849,8 @@ _castrorum_negatio (
         redde "Land first";
     }
     si (   c->status == MUNDUS_STATUS_NATAT
-        || c->status == MUNDUS_STATUS_FLUITAT)
+        || c->status == MUNDUS_STATUS_FLUITAT
+        || (solum && solum->fundi && c->y < solum->aquae_altitudo))
     {
         redde "Not in the water";
     }
@@ -1864,8 +1867,8 @@ _castrorum_negatio (
         redde "Enemies are too close";
     }
     redde ambulator_pernoctis_locum_quaerere(&cursus->pernox,
-        cursus->ambulator.latus.lusor.mundus.solum, c->x, c->y, c->z,
-        c->facies) ? NIHIL : "No level ground for a fire here";
+        solum, c->x, c->y, c->z, c->facies) ? NIHIL
+        : "No level ground for a fire here";
 }
 
 /* iussa quae rota ostendit: linea una per iussum. Titulus brevis
