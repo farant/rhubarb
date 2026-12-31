@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2624 questions in 741 units · quomodo 1494 · cur 354 · quid 363 · possumne 413</p>
+<p class="nota">2639 questions in 747 units · quomodo 1502 · cur 357 · quid 363 · possumne 417</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -194,6 +194,7 @@
 <li><a href="#curriculum">curriculum</a> <span class="nota">2</span></li>
 <li><a href="#cursor">cursor</a> <span class="nota">1</span></li>
 <li><a href="#cursus">cursus</a> <span class="nota">3</span></li>
+<li><a href="#cursus_ludi">cursus_ludi</a> <span class="nota">2</span></li>
 <li><a href="#custodia">custodia</a> <span class="nota">4</span></li>
 <li><a href="#cyclotomia">cyclotomia</a> <span class="nota">3</span></li>
 <li><a href="#delineare">delineare</a> <span class="nota">7</span></li>
@@ -363,6 +364,7 @@
 <li><a href="#incola_vita_pictura">incola_vita_pictura</a> <span class="nota">1</span></li>
 <li><a href="#indagatio">indagatio</a> <span class="nota">3</span></li>
 <li><a href="#indagatio_genera">indagatio_genera</a> <span class="nota">2</span></li>
+<li><a href="#index_ludi">index_ludi</a> <span class="nota">2</span></li>
 <li><a href="#infixum_instrumentum">infixum_instrumentum</a> <span class="nota">3</span></li>
 <li><a href="#insula">insula</a> <span class="nota">12</span></li>
 <li><a href="#internamentum">internamentum</a> <span class="nota">5</span></li>
@@ -389,6 +391,7 @@
 <li><a href="#librarium_visus">librarium_visus</a> <span class="nota">3</span></li>
 <li><a href="#libro_paginarum">libro_paginarum</a> <span class="nota">3</span></li>
 <li><a href="#ligamina">ligamina</a> <span class="nota">2</span></li>
+<li><a href="#loculi_ludi">loculi_ludi</a> <span class="nota">2</span></li>
 <li><a href="#ludus_fenestra">ludus_fenestra</a> <span class="nota">8</span></li>
 <li><a href="#ludus_servatus">ludus_servatus</a> <span class="nota">3</span></li>
 <li><a href="#lumen_campi">lumen_campi</a> <span class="nota">2</span></li>
@@ -431,6 +434,7 @@
 <li><a href="#moderamen_zona">moderamen_zona</a> <span class="nota">2</span></li>
 <li><a href="#modulus">modulus</a> <span class="nota">6</span></li>
 <li><a href="#moneta">moneta</a> <span class="nota">4</span></li>
+<li><a href="#mores_ludi">mores_ludi</a> <span class="nota">2</span></li>
 <li><a href="#motus">motus</a> <span class="nota">9</span></li>
 <li><a href="#motus_acta">motus_acta</a> <span class="nota">2</span></li>
 <li><a href="#motus_charta">motus_charta</a> <span class="nota">1</span></li>
@@ -483,6 +487,7 @@
 <li><a href="#opifices">opifices</a> <span class="nota">5</span></li>
 <li><a href="#oppidum_caminus">oppidum_caminus</a> <span class="nota">1</span></li>
 <li><a href="#oppidum_locatio">oppidum_locatio</a> <span class="nota">1</span></li>
+<li><a href="#optiones_ludi">optiones_ludi</a> <span class="nota">5</span></li>
 <li><a href="#orbis">orbis</a> <span class="nota">11</span></li>
 <li><a href="#orbis_alveus">orbis_alveus</a> <span class="nota">2</span></li>
 <li><a href="#orbis_flumen">orbis_flumen</a> <span class="nota">3</span></li>
@@ -619,6 +624,7 @@
 <li><a href="#silex">silex</a> <span class="nota">12</span></li>
 <li><a href="#similitudo">similitudo</a> <span class="nota">6</span></li>
 <li><a href="#situs">situs</a> <span class="nota">4</span></li>
+<li><a href="#soni_ludi">soni_ludi</a> <span class="nota">2</span></li>
 <li><a href="#sonitus">sonitus</a> <span class="nota">3</span></li>
 <li><a href="#sonoritas">sonoritas</a> <span class="nota">3</span></li>
 <li><a href="#sonus">sonus</a> <span class="nota">4</span></li>
@@ -2805,6 +2811,15 @@
 <div class="responsum">No. Despite the comment in the code saying copy, the message stores the TabulaDispersa pointer itself, so the payload must live until the message is handled. Messages and mailboxes are allocated in the bus's piscina and live as long as it does; mailboxes are created lazily on the first message to an entity (cursus_habet_capsam is FALSUM before that). cursus_vacare empties all mailboxes without handling anything.<br><span class="nota">symbolum <code>cursus_mittere</code> <code>cursus_vacare</code> · via <a href="../lib/cursus.c"><code>lib/cursus.c</code></a></span></div></li>
 </ol>
 
+<h2 id="cursus_ludi">cursus_ludi</h2>
+<p class="nota"><a href="../include/cursus_ludi.h"><code>include/cursus_ludi.h</code></a> · <a href="../lib/cursus_ludi.interrogationes.stml"><code>lib/cursus_ludi.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="cursus_ludi-1"><span class="status">quomodo</span>how do I run a game hidden and take pictures at certain frames?
+<div class="responsum">Start it with -occulta -fixus -quadra 90 -capturae 30,60 -basis build/x. Every game that puts cursus_ludi_pars in its option list has these words. Pictures need -fixus, so that the same frame always shows the same moment.<br><span class="nota">symbolum <code>cursus_ludi_horologium</code> · via <a href="../probationes/probatio_cursus_ludi.c"><code>probationes/probatio_cursus_ludi.c</code></a></span></div></li>
+<li id="cursus_ludi-2"><span class="status">cur</span>why does my game not save or play sound in a test run?
+<div class="responsum">cursus_ludi_homo says whether a person is playing. Hidden, fixed-step, replayed or frame-limited runs are not a person, and a game must then leave the player's saves, settings and speakers alone.<br><span class="nota">symbolum <code>cursus_ludi_homo</code></span></div></li>
+</ol>
+
 <h2 id="custodia">custodia</h2>
 <p class="nota"><a href="../include/custodia.h"><code>include/custodia.h</code></a> · <a href="../lib/custodia.interrogationes.stml"><code>lib/custodia.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -4826,6 +4841,15 @@
 <div class="responsum">Each row's semita is the path opened on Enter: an agenda item goes to calendarium/dies/DAY?res_electa=ID (or calendarium/agenda when it has no date), a day-note page to calendarium/dies/DAY with notae.pagina set, a notebook page to scriba/NAME, a contact to nomenclator/ID, and a saint to sancti/sanctus/ID. A page with no lines gives no row, and a deleted item or contact gives none.<br><span class="nota">symbolum <code>IndagatioOrdo</code> <code>indagatio_genera_registrare</code> · via <a href="../include/indagatio_genera.h"><code>include/indagatio_genera.h</code></a></span></div></li>
 </ol>
 
+<h2 id="index_ludi">index_ludi</h2>
+<p class="nota"><a href="../include/index_ludi.h"><code>include/index_ludi.h</code></a> · <a href="../lib/index_ludi.interrogationes.stml"><code>lib/index_ludi.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="index_ludi-1"><span class="status">quomodo</span>how do I make a menu for a game?
+<div class="responsum">Fill a page with index_ludi_incipere and one call per line, give each line a number of your own, call index_ludi_curare once per frame, and act on the number it returns. tools/tiro.c has five pages.<br><span class="nota">symbolum <code>index_ludi_bullam</code> <code>index_ludi_curare</code> · via <a href="../probationes/probatio_index_ludi.c"><code>probationes/probatio_index_ludi.c</code></a></span></div></li>
+<li id="index_ludi-2"><span class="status">possumne</span>can one menu work with keyboard, mouse and gamepad?
+<div class="responsum">Yes. Put INDEX_LUDI_LIGAMINA in the game's key table for keys and gamepad, and pass mouse events to the index_ludi_murem functions.<br><span class="nota">symbolum <code>INDEX_LUDI_LIGAMINA</code></span></div></li>
+</ol>
+
 <h2 id="infixum_instrumentum">infixum_instrumentum</h2>
 <p class="nota"><a href="../include/infixum_instrumentum.h"><code>include/infixum_instrumentum.h</code></a> · <a href="../lib/infixum_instrumentum.interrogationes.stml"><code>lib/infixum_instrumentum.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -5194,6 +5218,15 @@
 <div class="responsum">Give a table of {action, kind, code} with your own action numbers, pass every window event to ligamina_eventum_accipere and every gamepad notice to ligamina_notitiam_accipere, then ask ligamina_tenta (held) or ligamina_ictum (pressed since last asked).<br><span class="nota">symbolum <code>ligamina_initiare</code> <code>ligamina_tenta</code> <code>ligamina_ictum</code> · via <a href="../probationes/probatio_ligamina.c"><code>probationes/probatio_ligamina.c</code></a></span></div></li>
 <li id="ligamina-2"><span class="status">cur</span>why does ligamina_ictum return true only once per press?
 <div class="responsum">Reading clears it, so a press shorter than a frame is not lost and one press never acts twice. Holding a key does not press again. Losing focus clears held actions and unread presses.<br><span class="nota">symbolum <code>ligamina_ictum</code></span></div></li>
+</ol>
+
+<h2 id="loculi_ludi">loculi_ludi</h2>
+<p class="nota"><a href="../include/loculi_ludi.h"><code>include/loculi_ludi.h</code></a> · <a href="../lib/loculi_ludi.interrogationes.stml"><code>lib/loculi_ludi.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="loculi_ludi-1"><span class="status">quomodo</span>how do I offer several saved games in a menu?
+<div class="responsum">Open a folder of slots with loculi_ludi_initiare, add their lines to a page, and open loculi_ludi_via of the chosen one with ludus_servatus.<br><span class="nota">symbolum <code>loculi_ludi_initiare</code> <code>loculi_ludi_lineas_addere</code> · via <a href="../probationes/probatio_loculi_ludi.c"><code>probationes/probatio_loculi_ludi.c</code></a></span></div></li>
+<li id="loculi_ludi-2"><span class="status">possumne</span>can a player lose a save by emptying a slot?
+<div class="responsum">Not by one press: the first call only marks the slot and its line asks again. The second moves the file aside; it is never deleted.<br><span class="nota">symbolum <code>loculi_ludi_vacare</code></span></div></li>
 </ol>
 
 <h2 id="ludus_fenestra">ludus_fenestra</h2>
@@ -5718,6 +5751,15 @@
 <div class="responsum">A ULID only needs to be unique, and a time-based mix can guarantee that; a secret (a key) needs to be unpredictable, which a time-based fallback cannot give. A silent fallback would produce a guessable key that looks like success. So moneta_octeti_fortuiti(out, length) returns FALSUM if the system random source is missing or fails, leaves out untouched, and the caller is expected to refuse rather than carry on.<br><span class="nota">symbolum <code>moneta_octeti_fortuiti</code> <code>moneta_ulid</code> · via <a href="../include/moneta.h"><code>include/moneta.h</code></a></span></div></li>
 <li id="moneta-4"><span class="status">quomodo</span>how do I get predictable ids in a test of agenda or personae?
 <div class="responsum">Documents such as agenda and personae take a MonetaFons (a function plus a ctx pointer) that mints new ids; NIHIL means moneta_ulid. In a test pass moneta_numerator with ctx pointing at an i32 that starts at 0: it writes &quot;1&quot;, &quot;2&quot;, and so on. Never use it for real data: a reopened document would mint the same ids again, and the documents refuse an id that is already present.<br><span class="nota">symbolum <code>MonetaFons</code> <code>moneta_numerator</code> · via <a href="../lib/moneta.worklog.md"><code>lib/moneta.worklog.md</code></a></span></div></li>
+</ol>
+
+<h2 id="mores_ludi">mores_ludi</h2>
+<p class="nota"><a href="../include/mores_ludi.h"><code>include/mores_ludi.h</code></a> · <a href="../lib/mores_ludi.interrogationes.stml"><code>lib/mores_ludi.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="mores_ludi-1"><span class="status">quomodo</span>how do I add a setting the player can change in the menu?
+<div class="responsum">Add one ConstitutioMos line to the game's table: name, kind, offsetof, smallest, largest, step, label. The menu line, the limits and remembering it all follow from that line.<br><span class="nota">symbolum <code>mores_ludi_aperire</code> <code>mores_ludi_lineas_addere</code> · via <a href="../probationes/probatio_mores_ludi.c"><code>probationes/probatio_mores_ludi.c</code></a></span></div></li>
+<li id="mores_ludi-2"><span class="status">cur</span>why are my changed settings not remembered in a test?
+<div class="responsum">An empty path means settings live for this run only. Games pass one unless a person is playing.<br><span class="nota">symbolum <code>mores_ludi_aperire</code></span></div></li>
 </ol>
 
 <h2 id="motus">motus</h2>
@@ -6362,6 +6404,21 @@
 <ol class="quaestiones">
 <li id="oppidum_locatio-1"><span class="status">quomodo</span>how do I place a town on the island and turn it to face any way?
 <div class="responsum">Make an OppidumLocatio from the tower's point, the height that counts as zero, and one of 16 directions. The town generator never knows about the turn: give it oppidum_locatio_altitudo as its ground, draw its statues with oppidum_locatio_matrix, and turn the sun into the town's axes with oppidum_locatio_solem_in_oppidum before any props are planned. Points go there and back with oppidum_locatio_in_mundum and oppidum_locatio_in_oppidum: exact for the four quarter turns, at most 1/64 off for the others.<br><span class="nota">symbolum <code>oppidum_locatio</code> <code>oppidum_locatio_in_mundum</code> <code>oppidum_locatio_in_oppidum</code> <code>oppidum_locatio_matrix</code> <code>oppidum_locatio_solem_in_oppidum</code> <code>oppidum_locatio_altitudo</code> <code>OppidumLocatio</code> · via <a href="../include/oppidum_locatio.h"><code>include/oppidum_locatio.h</code></a></span></div></li>
+</ol>
+
+<h2 id="optiones_ludi">optiones_ludi</h2>
+<p class="nota"><a href="../include/optiones_ludi.h"><code>include/optiones_ludi.h</code></a> · <a href="../lib/optiones_ludi.interrogationes.stml"><code>lib/optiones_ludi.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="optiones_ludi-1"><span class="status">quomodo</span>how do I add a start option to a game?
+<div class="responsum">Add one line to the table of the part it belongs to: name, kind, offsetof, smallest, largest, default, argument name, help line. The reader, the default and the -usus help all come from that line. A new part is one more OptionesPars in the list the game gives to optiones_ludi_legere.<br><span class="nota">symbolum <code>OptioLudi</code> <code>optiones_ludi_legere</code> · via <a href="../probationes/probatio_optiones_ludi.c"><code>probationes/probatio_optiones_ludi.c</code></a></span></div></li>
+<li id="optiones_ludi-2"><span class="status">possumne</span>can I put remembered or shortened options in front of the typed ones?
+<div class="responsum">Yes. The words are read in order and a later word wins, so put them before the typed words and read the whole list once. Repeatable options (OPTIO_SERIES) add up instead.<br><span class="nota">symbolum <code>optiones_ludi_legere</code></span></div></li>
+<li id="optiones_ludi-3"><span class="status">cur</span>why are the numbers in the table written as text?
+<div class="responsum">So that one column serves whole numbers, fractions and window sizes, the help shows the default exactly as written, and NIHIL can mean &quot;no limit&quot; or &quot;keep what the struct holds&quot;. optiones_ludi_probare checks them.<br><span class="nota">symbolum <code>OptioLudi</code></span></div></li>
+<li id="optiones_ludi-4"><span class="status">possumne</span>can a limit in the table come from a constant?
+<div class="responsum">Yes, with OPTIONES_TEXTUS(NAME), if the constant is a bare number. A sum, a value in brackets or an enum name does not become a number that way, and optiones_ludi_probare refuses it. Write those as numbers and compare them with the constant in a suite.<br><span class="nota">symbolum <code>OPTIONES_TEXTUS</code> <code>optiones_ludi_probare</code></span></div></li>
+<li id="optiones_ludi-5"><span class="status">quomodo</span>how do I let a later word undo a switch that was remembered?
+<div class="responsum">Give the opposite word its own line with the kind OPTIO_NEGATIO and the offset of the same field. It writes FALSUM; the switch itself keeps the default.<br><span class="nota">symbolum <code>OPTIO_NEGATIO</code></span></div></li>
 </ol>
 
 <h2 id="orbis">orbis</h2>
@@ -8008,6 +8065,15 @@
 <div class="responsum">The general predicates always say TANGUNT for two edges of a polygon that share a vertex, because the vertex itself is a contact. Use the neighbour versions instead: situs_segmenta_vicina(a, b, c, piscina) for [a,b] and [b,c], situs_triangulum_vicinum for an edge leaving a triangle's vertex, situs_transitus_vicinus for projections. They answer DISIUNCTA when only the shared vertex is common and TANGUNT on overlap or degeneracy; never SECANT. The header's usage example shows the triangle move AB to AC + CB: every foreign segment must give DISIUNCTA from situs_triangulum_segmentum, and both neighbours from situs_triangulum_vicinum.<br><span class="nota">symbolum <code>situs_segmenta_vicina</code> <code>situs_triangulum_vicinum</code> <code>situs_transitus_vicinus</code> <code>situs_triangulum_segmentum</code> · via <a href="../include/situs.h"><code>include/situs.h</code></a></span></div></li>
 <li id="situs-4"><span class="status">quid</span>what do superius and signum mean in situs_transitus?
 <div class="responsum">situs_transitus(a, b, c, d, v, piscina, &amp;superius, &amp;signum) looks along the non-zero vector v (the viewer looks in direction +v, so the point with larger v.P is nearer). Only when it returns SECANT are the outputs written: superius is 0 if [a,b] is the over strand, 1 if [c,d] is; signum is the crossing sign by the right-hand rule, the sign of det[over, under, v] with segments oriented a to b and c to d. TANGUNT means the projection is not generic or the segments really meet in space: change v or reject the polygon. Viewing from -v swaps over and under but keeps the sign.<br><span class="nota">symbolum <code>situs_transitus</code> · via <a href="../include/situs.h"><code>include/situs.h</code></a> <a href="../lib/situs.worklog.md"><code>lib/situs.worklog.md</code></a></span></div></li>
+</ol>
+
+<h2 id="soni_ludi">soni_ludi</h2>
+<p class="nota"><a href="../include/soni_ludi.h"><code>include/soni_ludi.h</code></a> · <a href="../lib/soni_ludi.interrogationes.stml"><code>lib/soni_ludi.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="soni_ludi-1"><span class="status">quomodo</span>how do I add a sound effect to a game?
+<div class="responsum">Add one line to the game's SonusLudi table: name, volume, and the numbers of sonitus.h that shape it. Play it by its row number.<br><span class="nota">symbolum <code>SonusLudi</code> <code>soni_ludi_sonare</code> · via <a href="../probationes/probatio_soni_ludi.c"><code>probationes/probatio_soni_ludi.c</code></a></span></div></li>
+<li id="soni_ludi-2"><span class="status">quomodo</span>how do I play a song from the song book in a game?
+<div class="responsum">Call soni_ludi_carmen with its title from carmina.stml. Asking again for the song that is playing does nothing, so it may be called on every menu change.<br><span class="nota">symbolum <code>soni_ludi_carmen</code></span></div></li>
 </ol>
 
 <h2 id="sonitus">sonitus</h2>
