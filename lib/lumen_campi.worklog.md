@@ -41,3 +41,27 @@ flicker, the shadowed lamp grid of `statua_pictrix`, `lux_cellae`,
   none 10.3 ms, direct and shadows 11.7, with bounce 12.3. Before
   `statua_pictrix` let houses under the open sky use the lean dungeon
   shader it was 15.3 and 16.6. The pictures are bit-identical.
+
+## 2026-12-31: where the time of a whole town goes
+
+Mac mini, 2880x1864, tavern lane, 15 lamps lit, median of the whole
+graphics frame after the start-up second (variants of the shader built
+only for measuring):
+
+    no lamps                                     11.5 ms
+    lanterns, windows, halos drawn, no light     11.5
+    light on, lamp code cut out of the shader    12.0
+    lamp code present, never entered             12.9
+    lamps without shadows                        14.4
+    lamps with shadows, reach 11                 15.5
+    the same, reach 9 (now used)                 15.0
+    with bounced light, reach 11                 16.7
+
+- Storing lamp indices per cell instead of bit masks, with early ends:
+  same picture, same time. Not kept.
+- Do not trust a "no shadows" shader built from the old loop: Metal
+  unrolled it and the frame took 26.8 ms.
+- The first 80 or so frames after starting are 4 to 8 ms slower with or
+  without lamps; leave them out.
+- A lamp inside its lantern needs `lux.foci_prope`: otherwise the cage
+  shades everything and only bounced light is left.

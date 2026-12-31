@@ -12,12 +12,12 @@
     / (f32)OPPIDUM_UNITAS)
 #define VITRUM_LATUM   0.85f
 #define VITRUM_ANTE    0.085f    /* ante tabulam foraminis */
-#define LUCERNAE_RADIUS 11.0f
+#define LUCERNAE_RADIUS 9.0f
 #define FOCULI_RADIUS  17.0f
 #define FLAMMAE_ALTUM  0.75f     /* medium lucis foculi */
 #define FLAMMAE_PER_SECUNDAM 9.0
 #define ARDET          0.05f
-#define IGNIS_RADIUS   9.0f      /* furni et fornacis */
+#define IGNIS_RADIUS   8.0f      /* furni et fornacis */
 #define IGNIS_SCALA    0.34f     /* flammae foculi in ore furni */
 #define ORIS_ALTUM     0.3f      /* focus oris infra medium lucis */
 /* HALO: prope tenuis, procul lucernam ipsam supplet */
