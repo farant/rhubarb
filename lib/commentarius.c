@@ -1026,10 +1026,13 @@ _quadrum_iudicare (
     vas = (i32)(ms * 2.0);
     c->vasa[vas < VASA ? vas : VASA]++;
     c->numerus++;
-    c->totum        += ms;
-    c->supra_xxv    += ms > 25.0 ? I : ZEPHYRUM;
-    c->supra_l      += ms > 50.0 ? I : ZEPHYRUM;
-    c->longissimum  = ms > c->longissimum ? ms : c->longissimum;
+    c->totum += ms;
+    si (c->numerus > QUADRA_INITII)
+    {
+        c->supra_xxv    += ms > 25.0 ? I : ZEPHYRUM;
+        c->supra_l      += ms > 50.0 ? I : ZEPHYRUM;
+        c->longissimum  = ms > c->longissimum ? ms : c->longissimum;
+    }
     tardum = c->numerus > QUADRA_INITII
         && ms > c->typicum * COMMENTARII_TARDUM_PARS
         && ms > c->typicum + MS_SUPRA_TYPICUM;
@@ -1093,7 +1096,8 @@ _causam_eligere (
     i32 causa = t->culparum > ZEPHYRUM ? t->culpae[ZEPHYRUM].titulus
         : TITULUS_NON_NOTATUM;
 
-    si (causa != TITULUS_NON_NOTATUM && !c->tituli[causa].exspectatio)
+    /* non notatum numquam alii imputatur, etiam machina onerata */
+    si (causa == TITULUS_NON_NOTATUM || !c->tituli[causa].exspectatio)
     {
         redde causa;
     }
@@ -1111,7 +1115,7 @@ _causam_eligere (
     {
         redde TITULUS_ALIENA;
     }
-    redde causa == TITULUS_NON_NOTATUM ? causa : TITULUS_EXSPECTATIO;
+    redde TITULUS_EXSPECTATIO;
 }
 
 interior vacuum

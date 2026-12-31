@@ -14,7 +14,7 @@
  *   pagina    tabula temporum HTML, sine rebus externis
  *   conferre  cursus eiusdem itineris, alternatim prior et nova:
  *             haesitationes, non medium. -limes P: exitus III si
- *             haesitationes novae plus quam P centesimis (et saltem
+ *             quadra tarda novae plus quam P centesimis (et saltem
  *             III per minutum) creverunt
  *
  * PLAGULA omissa: novissima ex ~/.rhubarb/commentarii; -occulti: ex
@@ -395,8 +395,8 @@ _conferre (
     Pars* b,
      f64  limes)
 {
-    f64 prius = a->supra_xxv / a->minuta;
-    f64 novum = b->supra_xxv / b->minuta;
+    f64 prius = a->omnia / a->minuta;
+    f64 novum = b->omnia / b->minuta;
     i32 k;
 
     imprimere("cursus: %u prior, %u nova; minuta %.1f et %.1f\n\n"
@@ -407,11 +407,11 @@ _conferre (
         a->typicum / (f64)a->cursus, b->typicum / (f64)b->cursus);
     _lineam_conferre("longissimum, ms", a->longissimum,
         b->longissimum);
-    _lineam_conferre("supra 25 ms per minutum", prius, novum);
+    _lineam_conferre("supra 25 ms per minutum",
+        a->supra_xxv / a->minuta, b->supra_xxv / b->minuta);
     _lineam_conferre("supra 50 ms per minutum", a->supra_l / a->minuta,
         b->supra_l / b->minuta);
-    _lineam_conferre("tarda per minutum", a->omnia / a->minuta,
-        b->omnia / b->minuta);
+    _lineam_conferre("tarda per minutum", prius, novum);
     imprimere("\n  tarda per minutum, per causam\n");
     per (k = ZEPHYRUM; k < a->titulorum; k++)
     {
@@ -426,7 +426,7 @@ _conferre (
     si (   limes >= 0.0 && novum > prius * (1.0 + limes / 100.0)
         && novum > prius + 3.0)
     {
-        imprimere("\nPEIOR: haesitationes supra 25 ms creverunt\n");
+        imprimere("\nPEIOR: quadra tarda creverunt\n");
         redde III;
     }
     redde ZEPHYRUM;

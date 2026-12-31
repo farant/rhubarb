@@ -13,7 +13,7 @@
 #   -paria N       quot paria (ordinarie II)
 #   -secundae N    longitudo cuiusque cursus (ordinarie XL)
 #   -semen N       terra (ordinarie VII)
-#   -limes P       exitus I si haesitationes supra XXV ms per minutum
+#   -limes P       exitus I si quadra tarda per minutum
 #                  plus quam P centesimis (et saltem III) creverunt
 #
 # Tempora metitur: per ./tools/ordo.sh vocandum, ne alii simul currant.

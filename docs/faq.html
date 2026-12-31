@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2468 questions in 666 units · quomodo 1377 · cur 339 · quid 349 · possumne 403</p>
+<p class="nota">2474 questions in 668 units · quomodo 1382 · cur 340 · quid 349 · possumne 403</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -130,6 +130,8 @@
 <li><a href="#color">color</a> <span class="nota">7</span></li>
 <li><a href="#coloratio">coloratio</a> <span class="nota">3</span></li>
 <li><a href="#comitatus">comitatus</a> <span class="nota">3</span></li>
+<li><a href="#commentarius">commentarius</a> <span class="nota">4</span></li>
+<li><a href="#commentarius_lectio">commentarius_lectio</a> <span class="nota">1</span></li>
 <li><a href="#communio">communio</a> <span class="nota">3</span></li>
 <li><a href="#communio_applicatio">communio_applicatio</a> <span class="nota">4</span></li>
 <li><a href="#communio_cliens">communio_cliens</a> <span class="nota">4</span></li>
@@ -429,7 +431,7 @@
 <li><a href="#nuntium">nuntium</a> <span class="nota">3</span></li>
 <li><a href="#nuntium_schema">nuntium_schema</a> <span class="nota">2</span></li>
 <li><a href="#oceanus">oceanus</a> <span class="nota">3</span></li>
-<li><a href="#opifices">opifices</a> <span class="nota">4</span></li>
+<li><a href="#opifices">opifices</a> <span class="nota">5</span></li>
 <li><a href="#orbis">orbis</a> <span class="nota">11</span></li>
 <li><a href="#orbis_alveus">orbis_alveus</a> <span class="nota">2</span></li>
 <li><a href="#orbis_flumen">orbis_flumen</a> <span class="nota">3</span></li>
@@ -2012,6 +2014,26 @@
 <div class="responsum">Every failure returns FALSUM and fills ComitatusVitium with a static Latin causa and an offset into the text that was read. Each bar of the pattern must be exactly as long as the song bar it is laid on: &quot;mensura figurae mensurae carminis non congruit&quot; means the pattern bar's total (offset points at its first step) differs from initia[m + 1] - initia[m]. The pattern restarts at its first bar whenever the chord at a bar's start differs from the chord at the previous bar's start, and otherwise cycles to its next bar. ComitatusAmbitus must lie within MIDI 0 to 127 with infima not above summa (&quot;ambitus extra MIDI&quot;), and both the upper range and the bass range must span at least an octave, 12 semitones (&quot;ambitus angustior octava&quot;); with that width a voicing is always found. The &quot;memoria deest&quot; branch is effectively dead: the output is taken with piscina_allocare, which exits the process when memory runs out instead of returning NIHIL.<br><span class="nota">symbolum <code>comitatus_componere</code> <code>ComitatusVitium</code> <code>ComitatusAmbitus</code> <code>ComitatusFigura</code> · via <a href="../lib/comitatus.c"><code>lib/comitatus.c</code></a></span></div></li>
 <li id="comitatus-3"><span class="status">quomodo</span>how do I keep voice leading smooth across two accompaniment blocks in a row?
 <div class="responsum">Pass the same ComitatusStatus to both comitatus_componere calls. It is read at the start and written at the end: the sounding voicing, the chord, bass, fifth, third and the last bass note. With it the second block continues with minimal voice motion from where the first stopped, the bass stays near the previous bass, and an A (approach) step at the end of the first block correctly leads into the next block's bass. Zero it with memset, or pass NIHIL, to start fresh. Only do this for contiguous blocks in the same part; the voicing is recomputed only when the chord or the pattern changes.<br><span class="nota">symbolum <code>ComitatusStatus</code> <code>comitatus_componere</code> · via <a href="../include/comitatus.h"><code>include/comitatus.h</code></a></span></div></li>
+</ol>
+
+<h2 id="commentarius">commentarius</h2>
+<p class="nota"><a href="../include/commentarius.h"><code>include/commentarius.h</code></a> · <a href="../lib/commentarius.interrogationes.stml"><code>lib/commentarius.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="commentarius-1"><span class="status">quomodo</span>how do I find out why a game stutters?
+<div class="responsum">Play it. The walker always records and writes a file under ~/.rhubarb/commentarii (hidden runs: the occulti folder there). bin/commentarius prints the causes of the slow frames of the newest file, bin/commentarius tempora shows what every thread did in the worst frame, and bin/commentarius pagina -o x.html makes a timeline page. Another game creates the recorder with commentarius_creare and calls commentarius_quadrum once per frame.<br><span class="nota">symbolum <code>commentarius_creare</code> <code>commentarius_quadrum</code> <code>commentarius_claudere</code> · via <a href="../tools/ambulator.c"><code>tools/ambulator.c</code></a></span></div></li>
+<li id="commentarius-2"><span class="status">quomodo</span>how do I mark a part of my code so that it shows up?
+<div class="responsum">Put commentarius_incipere(line, &quot;name&quot;) before it and commentarius_finire(line) after it, on every way out. Marks nest. The name must be a constant string. The main thread's line is commentarius_linea_domini(c); inside a background job it is opificis_linea(contextus). A NULL line does nothing, so code need not ask whether a recorder exists. Use commentarius_exspectare where the thread only waits.<br><span class="nota">symbolum <code>commentarius_incipere</code> <code>commentarius_finire</code> <code>commentarius_exspectare</code> <code>commentarius_numerus</code> <code>opificis_linea</code></span></div></li>
+<li id="commentarius-3"><span class="status">cur</span>why is a slow frame sometimes blamed on &quot;non notatum&quot;?
+<div class="responsum">The time was spent on the main thread outside every mark. It is never given to a neighbour. Add marks around the code that runs there and record again.<br><span class="nota">symbolum <code>commentarius_quadrum</code></span></div></li>
+<li id="commentarius-4"><span class="status">quomodo</span>how do I save the last seconds when something is about to be lost?
+<div class="responsum">commentarius_effundere(c, cause) writes everything in memory at once, without touching the graphics card and without waiting: for a lost graphics card or before a deliberate exit. commentarius_servare(c, cause) keeps the seconds around now and spreads the writing over later frames: for a key the player presses.<br><span class="nota">symbolum <code>commentarius_effundere</code> <code>commentarius_servare</code></span></div></li>
+</ol>
+
+<h2 id="commentarius_lectio">commentarius_lectio</h2>
+<p class="nota"><a href="../include/commentarius_lectio.h"><code>include/commentarius_lectio.h</code></a> · <a href="../lib/commentarius_lectio.interrogationes.stml"><code>lib/commentarius_lectio.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="commentarius_lectio-1"><span class="status">quomodo</span>how do I read a slow-frame recording from code?
+<div class="responsum">commentarius_legere(via, piscina) returns the causes (worst first), every slow frame with its culprits and the totals. commentarius_spatia_legere gives the marks of all threads between two moments. commentarius_novissimum finds the newest file of a folder. A recording of a game that crashed has no summary (finita is false); the rest is there.<br><span class="nota">symbolum <code>commentarius_legere</code> <code>commentarius_spatia_legere</code> <code>commentarius_novissimum</code> · via <a href="../tools/commentarius.c"><code>tools/commentarius.c</code></a></span></div></li>
 </ol>
 
 <h2 id="communio">communio</h2>
@@ -5802,6 +5824,8 @@
 <div class="responsum">opifices_creare(0, piscina) makes a queue with no threads: opifices_mittere runs the job before it returns. Assert that 0 workers and N workers give the same bytes. ./tools/fila_sanitare.sh SUITE.c builds a suite under the thread sanitizer on Mac and Linux and fails on any data race it sees.<br><span class="nota">symbolum <code>opifices_creare</code></span></div></li>
 <li id="opifices-4"><span class="status">quomodo</span>how do I cancel a job I no longer need?
 <div class="responsum">opifices_abicere(o, ticket). A job that has not started never runs; a running job finishes (or stops early if it polls opificis_abruptum on its context) and its result is thrown away. The ticket is unknown from then on.<br><span class="nota">symbolum <code>opifices_abicere</code> <code>opificis_abruptum</code></span></div></li>
+<li id="opifices-5"><span class="status">quomodo</span>how do I see what the background threads were doing?
+<div class="responsum">opifices_commentarium_ponere(o, commentarius, &quot;name&quot;) gives every worker its own line in the flight recorder. opifices_opus_nominare names the jobs of a function; inside a job, opificis_linea(contextus) is the line for finer marks. Nothing is shared: each worker writes only its own line.<br><span class="nota">symbolum <code>opifices_commentarium_ponere</code> <code>opifices_opus_nominare</code> <code>opificis_linea</code></span></div></li>
 </ol>
 
 <h2 id="orbis">orbis</h2>

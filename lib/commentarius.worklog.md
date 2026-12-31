@@ -26,10 +26,19 @@ not carry:
 
 ### Own cost
 
-- One mark (begin and end): 19 ns on the Mac mini; without a recorder
-  (NULL line) 2 ns. Suite `commentarius`, section `sumptus`, prints it.
+- One mark (begin and end): 19 ns on the Mac mini, 42 ns on the Windows
+  PC (measured while others were building); without a recorder
+  (NULL line) 2 to 3 ns. Suite `commentarius`, section `sumptus`, prints it.
 - A 40 s walk on the Mac mini (2237 frames, 37 marks per frame): the
   recorder's own part, judging frames and writing 0.7 MB, was 6.6
   microseconds per frame on average and 1.3 ms at most.
 - macOS renews its load counters only about once a second. A sample
   whose total did not grow is skipped.
+
+### Two corrections from the first real runs
+
+- The first ten frames (a game loading) are not in the totals: they were
+  always the longest and hid the real worst frame.
+- Unmarked time stays "non notatum" also when other programs load the
+  computer. The suite failed on a busy PC because the load was blamed;
+  the load is a column of its own.

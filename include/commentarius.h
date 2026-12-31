@@ -213,7 +213,8 @@ commentarius_effundere (
 nomen structura {
     i32 quadra;
     i32 tarda;             /* solito longiora */
-    i32 supra_xxv;         /* longiora XXV ms */
+    i32 supra_xxv;         /* longiora XXV ms; prima X quadra (initium
+                            * ludi) nec hic nec infra numerantur */
     i32 supra_l;           /* longiora L ms */
     f64 typicum;           /* ms */
     f64 medianum;          /* ms; granum dimidia ms */
