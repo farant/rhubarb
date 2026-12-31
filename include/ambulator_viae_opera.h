@@ -28,6 +28,7 @@
 
 #define AMBULATOR_VIAE_OPERUM_MAXIMA    CXXVIII
 #define AMBULATOR_VIAE_OPERA_PROPE      XII
+#define AMBULATOR_VIAE_APERTURAE        XXXII
 #define AMBULATOR_MILIARIUM             480.0f
 
 nomen structura {
@@ -44,6 +45,10 @@ nomen structura {
                   i32 pontium;
                   i32 vadorum;
                   i32 miliariorum;
+    /* ubi rupes vestitae pontibus cedunt: omnes insulae, semper eaedem,
+     * ne tesserae denuo struantur */
+      TerrenumApertura aperturae[AMBULATOR_VIAE_APERTURAE];
+                   i32 aperturarum;
     /* quae nunc prope sunt; paralleli */
          StatuaLocata  picturae[AMBULATOR_VIAE_OPERA_PROPE];
       constans Statua* gressus[AMBULATOR_VIAE_OPERA_PROPE];

@@ -13,6 +13,7 @@
 #define HIATUS           10.0f     /* insula brevior: pons unus */
 #define RIPA_ARDUA       0.5f      /* clivus quo ripa adhuc cadit */
 #define RIPA_LONGISSIMA  14.0f
+#define PONTIS_LAXAMENTUM 3.5f   /* ne saxum caput pontis claudat */
 #define VADUM_ALTUM      0.6f      /* altius et longius: pons */
 #define VADUM_LONGUM     7.5f
 #define FAUCES           4.0f      /* ripa humilior supra aquam */
@@ -702,10 +703,9 @@ terrenum_vias_quaerere (
         d    = (f32)sqrt((f64)(p_x * p_x + p_z * p_z));
         si (d - f->dimidium < optima)
         {
-            optima   = d - f->dimidium;
-            inventa  = VERUM;
-            /* lorica et capita pontis paulo latiora sunt quam via */
-            locus->spatium   = s->pons ? optima - 1.0f : optima;
+            optima           = d - f->dimidium;
+            inventa          = VERUM;
+            locus->spatium   = optima;
             locus->a_media   = d;
             locus->dimidium  = f->dimidium;
             locus->altitudo  = s->y + s->d_y * t;
@@ -713,6 +713,8 @@ terrenum_vias_quaerere (
                 + s->d_pondus * t;
             locus->genus     = s->pons ? (i32)TERRENUM_VIAE_PONS
                 : f->rotae;
+            locus->laxamentum = s->pons || s->caput_pontis
+                || s->finis_pontis ? PONTIS_LAXAMENTUM : 0.0f;
         }
     }
     redde inventa;

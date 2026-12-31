@@ -477,6 +477,7 @@ nomen structura {
     f32 altitudo;       /* libra viae ibi */
     f32 pondus;         /* 0 .. 1: quantum solum formetur */
     i32 genus;          /* TERRENUM_VIAE_* */
+    f32 laxamentum;     /* saxa et plantae tanto longius absunt */
 } TerrenumViaeLocus;
 
 /* via proxima; FALSUM (locus intactus) si nulla intra

@@ -194,7 +194,7 @@ terrenum_tesserae_vestitum_ponere (
  *
  * Redde: numerus acceptarum
  */
-#define TERRENUM_TESSERAE_APERTURAE_MAXIMAE XXXII
+#define TERRENUM_TESSERAE_APERTURAE_MAXIMAE LXIV
 
 i32
 terrenum_tesserae_aperturas_mutare (

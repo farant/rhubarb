@@ -6,6 +6,8 @@
 #define VIDENTUR      220.0f
 #define ORA_LAPIDIS   1.35f      /* a margine viae */
 #define INFINITUM     1.0e9f
+#define VACUUM_ANTE   8.0f       /* ante caput pontis et post finem */
+#define VACUUM_LATUS  1.6f       /* ultra marginem viae */
 #define TEMPTAMINA    V
 
 interior b32
@@ -56,6 +58,19 @@ _transitus_struere (
     si (pons)
     {
         o->pontium++;
+        si (o->aperturarum < AMBULATOR_VIAE_APERTURAE)
+        {
+            TerrenumApertura* a = &o->aperturae[o->aperturarum++];
+
+            a->x          = t->x0;
+            a->z          = t->z0;
+            a->foras_x    = d_x / (dimidium * 2.0f);
+            a->foras_z    = d_z / (dimidium * 2.0f);
+            a->retro      = VACUUM_ANTE;
+            a->longitudo  = dimidium * 2.0f + VACUUM_ANTE;
+            a->dimidium   = t->dimidium + VACUUM_LATUS;
+            a->expansio   = 0.0f;
+        }
     }
     alioquin
     {

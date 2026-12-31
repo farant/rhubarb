@@ -1061,7 +1061,7 @@ terrenum_viae_spatium (
     {
         redde 1.0e9f;
     }
-    redde via.spatium;
+    redde via.spatium - via.laxamentum;
 }
 
 /* VIA: trans viam planum; extra eam solum nec citius surgit nec citius
