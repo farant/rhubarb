@@ -413,6 +413,91 @@ mundus_oculi_distantiam_lenire (
             / (f64)MUNDUS_OCULI_REDITUS));
 }
 
+/* MURI IUXTA OCULUM: planum propinquum latius est quam punctum. Murus
+ * humilis (lorica scalarum) iuxta oculum et paulo altior eo in visum
+ * secaret; oculus tantum tollitur ut super eum spectet. Distantia ad
+ * cellam ipsam (non ad puncta) mensuratur, ut sine saltu crescat; muri
+ * multo altiores neglegi necesse est */
+#define MURI_PROPE        0.3f   /* hic tota elatio */
+#define MURI_LONGE        0.7f   /* hic nulla */
+#define MURI_SUPRA        0.15f
+#define MURI_ALTITUDO     1.0f   /* usque huc tollitur */
+#define MURI_FINIS        1.5f   /* hinc non iam */
+#define MURI_CELLA        (1.0f / (f32)MUNDUS_CELLAE_PER_UNITATEM)
+
+interior f32
+_ultra_cellam (
+    f32 ima,
+    f32 p)
+{
+    redde p < ima ? ima - p : p > ima + MURI_CELLA ? p - ima
+        - MURI_CELLA : 0.0f;
+}
+
+interior f32
+_super_muros (
+    constans MundusSolum* solum,
+      StereometriaVector  p)
+{
+    StereometriaVector alta;
+                   f32 elatio = 0.0f;
+                   f32 y      = 0.0f;
+                   s32 imus_x;
+                   s32 imus_z;
+                   s32 i;
+                   s32 j;
+
+    si (!solum)
+    {
+        redde 0.0f;
+    }
+    imus_x  = (s32)floor((f64)((p.x - solum->origo_x) / MURI_CELLA));
+    imus_z  = (s32)floor((f64)((p.z - solum->origo_z) / MURI_CELLA));
+    per (i = imus_x - III; i <= imus_x + III; i++)
+    {
+        per (j = imus_z - III; j <= imus_z + III; j++)
+        {
+            f32 x        = solum->origo_x + (f32)i * MURI_CELLA;
+            f32 z        = solum->origo_z + (f32)j * MURI_CELLA;
+            f32 dx       = _ultra_cellam(x, p.x);
+            f32 dz       = _ultra_cellam(z, p.z);
+            f32 d        = (f32)sqrt((f64)(dx * dx + dz * dz));
+            f32 necesse;
+
+            si (   d >= MURI_LONGE
+                || !mundus_solum_summum(solum, x + MURI_CELLA * 0.5f,
+                       z + MURI_CELLA * 0.5f, &y))
+            {
+                perge;
+            }
+            necesse = y + MURI_SUPRA - p.y;
+            si (necesse >= MURI_FINIS)
+            {
+                perge;
+            }
+            si (necesse > MURI_ALTITUDO)
+            {
+                necesse = MURI_ALTITUDO * (MURI_FINIS - necesse)
+                    / (MURI_FINIS - MURI_ALTITUDO);
+            }
+            si (d > MURI_PROPE)
+            {
+                necesse *= (MURI_LONGE - d) / (MURI_LONGE
+                    - MURI_PROPE);
+            }
+            elatio = necesse > elatio ? necesse : elatio;
+        }
+    }
+    si (!(elatio > 0.0f))
+    {
+        redde 0.0f;
+    }
+    /* sub tecto non tollitur */
+    alta = p;
+    alta.y += elatio;
+    redde _impeditum(solum, alta, &y) ? 0.0f : elatio;
+}
+
 b32
 mundus_oculum_ponere (
               constans Mundus* mundus,
@@ -429,6 +514,7 @@ mundus_oculum_ponere (
                       f32  inclinatio;
                       f32  libera;
                       f32  planum;
+                      f32  super;
 
     si (   !mundus || !mundus->corpora || !situs || !oculus
         || sequens >= mundus->corporum || !(situs->distantia > 0.0f))
@@ -477,6 +563,22 @@ mundus_oculum_ponere (
             }
             p = stereometria_subtrahere(scopus,
                 stereometria_scalare(axis, libera));
+        }
+    }
+    super = _super_muros(mundus->solum, p);
+    si (super > 0.0f)
+    {
+        f64 longe = sqrt((f64)((p.x - scopus.x) * (p.x - scopus.x)
+            + (p.z - scopus.z) * (p.z - scopus.z)));
+        f64 prius = atan2((f64)(p.y - scopus.y), longe);
+
+        /* corpus eodem loco imaginis manet */
+        p.y        += super;
+        inclinatio += (f32)((atan2((f64)(p.y - scopus.y), longe)
+            - prius) * 180.0 / (f64)STEREOMETRIA_PI);
+        si (inclinatio > MUNDUS_OCULI_INCLINATIO_MAXIMA)
+        {
+            inclinatio = MUNDUS_OCULI_INCLINATIO_MAXIMA;
         }
     }
     oculus->locus = p;
