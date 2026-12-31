@@ -883,8 +883,19 @@ _res_creare (
         (memoriae_index)TEXTURAE_MAXIMAE * magnitudo(Textura), VIII);
     p->apparatus = (Apparatus*)piscina_allocare_ordinatum(p->piscina,
         (memoriae_index)APPARATUS_MAXIMI * magnitudo(Apparatus), VIII);
-    redde p->copiae && p->texturae && p->apparatus
-        && ansae_initiare(&p->ansae_copiarum, p->piscina,
+    si (!p->copiae || !p->texturae || !p->apparatus)
+    {
+        redde FALSUM;
+    }
+    /* piscina memoriam non purgat: ansa nova locum suum vacuum
+     * exspectat (visae quae non creantur solvi non debent) */
+    memset(p->copiae, ZEPHYRUM,
+        (memoriae_index)COPIAE_MAXIMAE * magnitudo(Copia));
+    memset(p->texturae, ZEPHYRUM,
+        (memoriae_index)TEXTURAE_MAXIMAE * magnitudo(Textura));
+    memset(p->apparatus, ZEPHYRUM,
+        (memoriae_index)APPARATUS_MAXIMI * magnitudo(Apparatus));
+    redde ansae_initiare(&p->ansae_copiarum, p->piscina,
             COPIAE_MAXIMAE)
         && ansae_initiare(&p->ansae_texturarum, p->piscina,
             TEXTURAE_MAXIMAE)

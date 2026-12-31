@@ -15,6 +15,8 @@
 #include <stdio.h>
 #include <string.h>
 
+#define SORDES_OCTETUS  0xBE
+#define SORDES_MENSURA  ((memoriae_index)8388608)
 #define FENESTRA_LATA   320u
 #define FENESTRA_ALTA   200u
 #define COLOR_FUNDI     RGBA(10u, 20u, 30u, 255u)
@@ -46,6 +48,28 @@ _fenestram (
     redde fenestra_creare(c->piscina, &configuratio);
 }
 
+/* piscina memoriam non purgat: ruinae priorum hic simulantur, ut
+ * tabula quam pictrix purgare oblita est in OMNI cursu cadat (olim
+ * in Windows semel ex multis: textura per indicem alienum soluta) */
+interior vacuum
+_piscinam_foedare (
+    Piscina* piscina)
+{
+    PiscinaNotatio nota    = piscina_notare(piscina);
+    memoriae_index residua =
+        piscina_reliqua_antequam_cresca_alvei(piscina);
+            vacuum* sordes;
+
+    si (residua > ZEPHYRUM)
+    {
+        sordes = piscina_allocare_ordinatum(piscina, residua, I);
+        memset(sordes, SORDES_OCTETUS, residua);
+    }
+    sordes = piscina_allocare_ordinatum(piscina, SORDES_MENSURA, I);
+    memset(sordes, SORDES_OCTETUS, SORDES_MENSURA);
+    piscina_reficere(piscina, nota);
+}
+
 /* FALSUM = pictrix hic corpus non habet */
 interior b32
 _scaenam_cum (
@@ -57,10 +81,11 @@ _scaenam_cum (
 
     memset(s, ZEPHYRUM, magnitudo(*s));
     memset(&optiones, ZEPHYRUM, magnitudo(optiones));
-    optiones.mollis = VERUM;
-    optiones.vigil = VERUM;
-    optiones.sine_mora = VERUM;
-    optiones.umbratorum_sedes = sedes;
+    optiones.mollis            = VERUM;
+    optiones.vigil             = VERUM;
+    optiones.sine_mora         = VERUM;
+    optiones.umbratorum_sedes  = sedes;
+    _piscinam_foedare(c->piscina);
     s->fenestra = _fenestram(c, FENESTRA_LATA, FENESTRA_ALTA);
     si (!s->fenestra)
     {
