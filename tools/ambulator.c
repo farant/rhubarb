@@ -16,7 +16,9 @@
  *               medium; cum -orbis finis per insulam it, 50 per
  *               medium, meridies calida]
  *              [-locus-tofi vallis|lingua|mons|cava|coni]
- *              [-oppidum SEMEN] [-vicani NUMERUS]
+ *              [-oppidum SEMEN [-munia 0|1] [-vicani NUMERUS]:
+ *               oppidum Italicum; ordinarie cum puteo, pistrino,
+ *               fabro (munia 1) et vicanis XX]
  *              [-operarii N] [-oves N] [-acies N] [-acies-vis N]
  *              [-pulvis 0|1]
  *              [-pugna 0|1]
@@ -374,6 +376,9 @@
 #include "terrenum_tofi_loca.h"
 #include "oppidum_locus.h"
 #include "oppidum_materia.h"
+#include "oppidum_munia.h"
+#include "oppidum_munia_statua.h"
+#include "oppidum_rete.h"
 #include "oppidum_statua.h"
 #include "terrenum_tofi_solum.h"
 #include "genitor_turris.h"
@@ -558,6 +563,7 @@ nomen structura {
                    s64  tofus;      /* idem */
                    i32  locus_tofi; /* TERRENUM_TOFI_*; LOCORUM: non */
                    s64  oppidum;    /* -oppidum: semen; 0: nullum */
+                   s64  munia;      /* 1: puteus et pistrinum in eo */
                    s64  vicani;     /* -vicani: quot in oppido */
                    /* fila operaria molibus rupium: -1 = quot nuclei
                     * minus unus; 0 = nulla (moles in quadro ipso) */
@@ -1012,7 +1018,7 @@ usum_imprimere (vacuum)
         "                 [-initium-x X] [-initium-z Z] [-vestita]\n"
         "                 [-schistus 0..100] [-tofus 0..100] [-calor 0..100]\n"
         "                 [-locus-tofi vallis|lingua|mons|cava|coni]\n"
-        "                 [-oppidum SEMEN] [-vicani NUMBER]\n"
+        "                 [-oppidum SEMEN [-munia 0|1] [-vicani NUMERUS]]\n"
         "                 [-operarii N] [-oves N] [-acies N]"
         " [-acies-vis N]\n"
         "                 [-pugna 0|1] [-castra 0|1]"
@@ -3072,12 +3078,55 @@ _conos_parare (
         (longus)(fenestra_tempus_ms() - ante));
 }
 
+/* MUNIA oppidi (-munia 1): puteus et pistrinum. Loca oppido dantur
+ * antequam statuae eius struuntur, ne supellex aut fenestrae ibi sint */
+interior OppidumMunia*
+_munia_parare (
+    Cursus* cursus)
+{
+         Oppidum* oppidum = cursus->oppidum.oppidum;
+     OppidumRete* rete    = oppidum_rete_nudum_struere(cursus->piscina,
+         oppidum);
+    OppidumMunia* munia;
+             s32  k;
+
+    si (!rete)
+    {
+        redde NIHIL;
+    }
+    munia = oppidum_munia_struere(cursus->piscina, oppidum, rete,
+        oppidum_munia_formae());
+    si (!munia)
+    {
+        redde NIHIL;
+    }
+    oppidum_munia_occupare(oppidum, munia);
+    per (k = ZEPHYRUM; k < munia->stationum; k++)
+    {
+        constans MuniaStatio* s = &munia->stationes[k].statio;
+
+        imprimere("ambulator: munia: genus %d, statio %d: actio %d, "
+            "%.2f %.2f %.2f, directio %.2f %.2f\n",
+            (integer)munia->munia->loci[munia->stationes[k].locus].genus,
+            (integer)k, (integer)s->actio,
+            (duplex)s->x / (duplex)OPPIDUM_UNITAS + OPPIDUM_LOCUS_X,
+            (duplex)s->y / (duplex)OPPIDUM_UNITAS
+                + (duplex)cursus->oppidum.libra,
+            (duplex)s->z / (duplex)OPPIDUM_UNITAS + OPPIDUM_LOCUS_Z,
+            (duplex)s->d_x / (duplex)MUNIA_DIRECTIO,
+            (duplex)s->d_z / (duplex)MUNIA_DIRECTIO);
+    }
+    redde munia;
+}
+
 /* OPPIDUM in clivo (-oppidum): statuae eius opera fixa sunt, ut coni */
 interior vacuum
 _oppidum_parare (
-    Cursus* cursus)
+               Cursus* cursus,
+    constans Optiones* optiones)
 {
-             OppidumPars  partes[OPPIDUM_PARTES_MAXIMAE];
+             OppidumPars  partes[OPPIDUM_PARTES_MAXIMAE + II];
+            OppidumMunia* munia      = NIHIL;
           OppidumMateria* materia;
   constans TexturaGenita* rupes      = NIHIL;
     TerrenumTesseraeOpus* opera;
@@ -3105,11 +3154,21 @@ _oppidum_parare (
     }
     imprimere("ambulator: oppidum: texturae %ld ms\n",
         (longus)(fenestra_tempus_ms() - ante));
+    si (optiones->munia)
+    {
+        munia = _munia_parare(cursus);
+    }
     numerus  = oppidum_statuas_struere(cursus->piscina,
         cursus->oppidum.oppidum, materia, rupes, OPPIDUM_GRADUUM,
         partes);
+    si (   munia
+        && oppidum_munia_statuas_struere(cursus->piscina, munia,
+               materia, rupes, &partes[numerus], &partes[numerus + I]))
+    {
+        numerus += partes[numerus + I].pictura ? II : I;
+    }
     opera    = (TerrenumTesseraeOpus*)piscina_allocare(cursus->piscina,
-        OPPIDUM_PARTES_MAXIMAE * magnitudo(TerrenumTesseraeOpus));
+        (OPPIDUM_PARTES_MAXIMAE + II) * magnitudo(TerrenumTesseraeOpus));
     per (k = ZEPHYRUM; k < numerus; k++)
     {
         opera[k].pictura  = partes[k].pictura;
@@ -5507,7 +5566,7 @@ _terrenum_parare (
     _schistum_parare(cursus, optiones);
     _tofum_parare(cursus, optiones);
     _conos_parare(cursus);
-    _oppidum_parare(cursus);
+    _oppidum_parare(cursus, optiones);
     _vicanos_parare(cursus, optiones);
     _limen_spirare(cursus);
     _saxa_parare(cursus);
@@ -9283,6 +9342,8 @@ _optiones_legere (
     optiones->terrenum            = -I;
     optiones->orbis               = ZEPHYRUM;
     optiones->locus_tofi          = TERRENUM_TOFI_LOCORUM;
+    optiones->munia               = I;
+    optiones->vicani              = XX;
     optiones->tempus              = I;
     optiones->hora                = -I;
     optiones->dies                = -I;
@@ -9801,6 +9862,11 @@ _optiones_legere (
         {
             bene = _numerum_legere(valor, ZEPHYRUM, 9999,
                 &optiones->oppidum);
+        }
+        alioquin si (strcmp(argv[k], "-munia") == ZEPHYRUM)
+        {
+            bene = _numerum_legere(valor, ZEPHYRUM, I,
+                &optiones->munia);
         }
         alioquin si (strcmp(argv[k], "-tofus") == ZEPHYRUM)
         {

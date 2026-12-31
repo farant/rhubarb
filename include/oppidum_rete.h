@@ -150,7 +150,7 @@ oppidum_sub_arcu (
                  s32  imum,
                  s32  summum);
 
-/* viae solae, sine rebus minoribus (oppidum_supellex.h): latitudines
+/* viae solae, sine rebus minoribus (oppidum_apparatus.h): latitudines
  * nondum ab eis minutae */
 OppidumRete*
 oppidum_rete_nudum_struere (
