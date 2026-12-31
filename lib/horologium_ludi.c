@@ -75,7 +75,8 @@ horologium_ludi_incipere (
     si (h->genus == HOROLOGIUM_LUDI_VERUM)
     {
         /* quadrum primum moram non exspectat */
-        h->prius -= h->mora;
+        h->prius    -= h->mora;
+        h->debitum  = h->prius + h->mora;
     }
     h->finis = secundae > ZEPHYRUM ? h->prius + secundae * (s64)M
         : ZEPHYRUM;
@@ -94,14 +95,14 @@ s64
 horologium_ludi_mora (
     constans HorologiumLudi* h)
 {
-    s64 fluxit;
+    s64 nunc;
 
     si (h->genus != HOROLOGIUM_LUDI_VERUM)
     {
         redde ZEPHYRUM;
     }
-    fluxit = h->fons() - h->prius;
-    redde fluxit >= h->mora ? (s64)ZEPHYRUM : h->mora - fluxit;
+    nunc = h->fons();
+    redde nunc >= h->debitum ? (s64)ZEPHYRUM : h->debitum - nunc;
 }
 
 b32
@@ -117,10 +118,12 @@ horologium_ludi_quadrum (
     }
     nunc = horologium_ludi_nunc(h);
     si (   h->genus == HOROLOGIUM_LUDI_VERUM
-        && nunc - h->prius < h->mora)
+        && nunc < h->debitum)
     {
         redde FALSUM;
     }
+    h->debitum  = (nunc - h->debitum < h->mora ? h->debitum : nunc)
+        + h->mora;
     *transacta  = nunc - h->prius;
     h->prius    = nunc;
     redde VERUM;
