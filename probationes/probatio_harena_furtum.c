@@ -314,6 +314,60 @@ _sectio_machinae (
         ZEPHYRUM);
 }
 
+/* cantus omnes attrahit, nemo tangit; deinde somniant et abeunt */
+interior vacuum
+_sectio_cantus (
+    CredoContextus* c)
+{
+    Res* r = _parare(c, V, I);
+    f32  x;
+    f32  z;
+    i32  k;
+    i32  prope = ZEPHYRUM;
+    i32  capti = ZEPHYRUM;
+
+    _ponere(r, 0.5f, -0.5f);
+    r->v.fuga  = VERUM;
+    r->v.x     = 0.70710678f;
+    r->v.z     = -0.70710678f;
+    _gradus(r, I);
+    CREDO_VERUM(r->f.cantat);
+    CREDO_VERUM(r->f.cantus_y > 0.99f && r->f.cantus_y < 1.01f);
+    x = r->pugna.athletae[ZEPHYRUM].x;
+    z = r->pugna.athletae[ZEPHYRUM].z;
+    _gradus(r, MD);
+    CREDO_VERUM(r->pugna.athletae[ZEPHYRUM].x == x);
+    CREDO_VERUM(r->pugna.athletae[ZEPHYRUM].z == z);
+    CREDO_AEQUALIS_I32(r->f.tacta, ZEPHYRUM);
+    per (k = ZEPHYRUM; k < FURTI_RES; k++)
+    {
+        constans PugnaCreatura* q
+            = &r->pugna.creaturae[r->f.custodes[k].creatura];
+        f32 d_x = q->x - x;
+        f32 d_z = q->z - z;
+
+        capti += r->f.custodes[k].opus == CUSTOS_AUSCULTAT;
+        prope += d_x * d_x + d_z * d_z < 9.0f;
+    }
+    CREDO_AEQUALIS_I32(capti, FURTI_RES);
+    CREDO_AEQUALIS_I32(prope, FURTI_RES);
+    r->v.fuga  = FALSUM;
+    r->v.x     = 0.0f;
+    r->v.z     = 0.0f;
+    _gradus(r, CC);
+    CREDO_FALSUM(r->f.cantat);
+    per (k = ZEPHYRUM; k < FURTI_RES; k++)
+    {
+        CREDO_VERUM(r->f.custodes[k].opus == CUSTOS_AUSCULTAT);
+    }
+    _gradus(r, CC);
+    per (k = ZEPHYRUM; k < FURTI_RES; k++)
+    {
+        CREDO_VERUM(r->f.custodes[k].opus != CUSTOS_AUSCULTAT);
+    }
+    CREDO_AEQUALIS_I32(r->f.tacta, ZEPHYRUM);
+}
+
 /* tribus redditis armarium pellitur, transitus patet, ludus finitur */
 interior vacuum
 _sectio_corvus (
@@ -374,11 +428,11 @@ _sectio_automaton (
             si (!iter)
             {
                 imprimere("semen %u: passus %u tacta %u redditae %u"
-                    " machinae %u %u\n",
+                    " machinae %u %u cantus %u\n",
                     semen, r->f.passus, r->f.tacta,
                     harena_furti_redditae(&r->f),
                     r->f.machinae[ZEPHYRUM].usus,
-                    r->f.machinae[I].usus);
+                    r->f.machinae[I].usus, r->f.cantus_summa);
             }
         }
         CREDO_AEQUALIS_I32(signa[ZEPHYRUM], signa[I]);
@@ -391,6 +445,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "latebra", _sectio_latebra, NIHIL, NIHIL, NIHIL, NIHIL },
     { "pipitus", _sectio_pipitus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "machinae", _sectio_machinae, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "cantus", _sectio_cantus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "corvus", _sectio_corvus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "automaton", _sectio_automaton, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }

@@ -41,6 +41,10 @@
 #define MACHINAE_MANUS   1.6f          /* cella eius clausa est */
 #define MACHINAE_QUIES   CCXL          /* post usum */
 #define ADVOCATI         2.6f
+#define CANTU_CAPTI      1.1f          /* initio; crescit */
+#define CANTU_CAPTI_MAX  2.2f
+#define CANTUS_CRESCIT   D             /* gradus ad summam */
+#define CANTUS_PROPE     1.9f
 #define PRIMUM           XI           /* solum primum */
 #define CUSTODIS_SOLA    III          /* sola gigantis: numquam */
 #define ITERATIO         IX           /* sola inter furta */
@@ -57,6 +61,8 @@ nomen enumeratio {
     VOX_LABORAT,
     VOX_ADVOCATUR,
     VOX_SISTIT,
+    VOX_AUSCULTAT,
+    VOX_EVIGILAT,
     CORVUS_SALVE,
     CORVUS_FESTINA,
     CORVUS_OPTIME,
@@ -84,6 +90,9 @@ VERBA[VOCUM_CAUSAE][SENTENTIAE] = {
     { "What now?", "Who turned|that on?", "Coming,|coming.",
         "Not that|thing again." },
     { "Off.", "Quiet|at last.", "Silly thing.", "And stay|off." },
+    { "Ooooh.", "La la|la...", "So pretty.", "That song..." },
+    { "Where|was I?", "Hm? What?", "Oh. It|stopped.",
+        "I had a|lovely dream." },
     { "Salve,|rapule!", "Tria|desidero.", "Fer mihi|haec tria.",
         "Salve,|parve fur!" },
     { "Festina|lente.", "Exspecto...", "Ubi est?", "Cras?|Hodie!" },
@@ -211,6 +220,12 @@ _loqui (
           i32  k    = sors_intra(&f->sors, SENTENTIAE);
 
     k             = k == f->vox_prior ? (k + I) % SENTENTIAE : k;
+    /* bestiola alia rapulum non vocatur */
+    si (   f->forma != ASSECLA_SIMPLEX && strstr(VERBA[causa][k],
+        "urnip"))
+    {
+        k = (k + I) % SENTENTIAE;
+    }
     f->vox_prior  = k;
     memset(vox, ZEPHYRUM, magnitudo(*vox));
     vox->adest    = VERUM;
@@ -384,6 +399,7 @@ _latebram_curare (
 
     f->sub_mensa  = littera == 't';
     f->latet      = (latebat || !_petitur_visum(f)) && f->tenet < 0
+        && !f->cantat
         && !f->iacet && (littera == 't' || (littera == 'v'
         && f->quietum >= LATENDI_GRADUS));
     f->eventus.latuit = f->latet && !latebat;
@@ -989,6 +1005,124 @@ _domi_agere (
     }
 }
 
+/* quo custos cantu captus eat: ad cantantem, aut ex angulo corvi ad
+ * locum patentem proximum aulam versus */
+interior FurtiPunctum
+_locus_cantus (
+    constans HarenaFurtum* f,
+           constans Pugna* p)
+{
+    FurtiPunctum locus;
+             f32 x;
+             f32 z;
+             i32 k;
+
+    locus.x  = p->athletae[ZEPHYRUM].x;
+    locus.z  = p->athletae[ZEPHYRUM].z;
+    x        = -locus.x;
+    z        = -locus.z;
+    si (   !furti_in_angulo(&f->campus, locus.x, locus.z)
+        || _normare(&x, &z) < 0.1f)
+    {
+        redde locus;
+    }
+    per (k = ZEPHYRUM; k < XL && (furti_in_angulo(&f->campus, locus.x,
+        locus.z) || furti_campi_littera(&f->campus, locus.x, locus.z)
+        != '.'); k++)
+    {
+        locus.x += x * 0.5f;
+        locus.z += z * 0.5f;
+    }
+    redde locus;
+}
+
+/* virga mundi ad virgam oculi: sursum in tabula est (+x, -z) */
+interior vacuum
+_cantum_gradi (
+              HarenaFurtum* f,
+    constans PugnaVoluntas* v)
+{
+    b32 incipit = v->fuga && !f->prior_fuga;
+    i32 k;
+
+    f->prior_fuga  = v->fuga;
+    f->cantat      = v->fuga && f->tenet < 0 && !f->iacet;
+    si (!f->cantat)
+    {
+        f->cantus_gradus    = ZEPHYRUM;
+        f->eventus.negatum  = f->eventus.negatum || (incipit
+            && f->tenet >= 0);
+        redde;
+    }
+    f->cantus_x = (v->x + v->z) * 0.70710678f;
+    f->cantus_y = (v->x - v->z) * 0.70710678f;
+    f->cantus_gradus++;
+    f->cantus_summa++;
+    per (k = ZEPHYRUM; k < FURTI_CUSTODES; k++)
+    {
+        FurtiCustos* g = &f->custodes[k];
+
+        si (   !g->adest || g->opus == CUSTOS_PORTAT
+            || g->opus == CUSTOS_AUSCULTAT)
+        {
+            perge;
+        }
+        g->onus    = -1;
+        g->cura    = 0.0f;
+        g->videt   = FALSUM;
+        g->caecus  = ZEPHYRUM;
+        _opus_ponere(g, CUSTOS_AUSCULTAT, XXX + k * XII);
+        _loqui(f, k, VOX_AUSCULTAT);
+    }
+}
+
+/* dum cantatur lente accedit; deinde nutans somniat */
+interior vacuum
+_auscultare (
+           HarenaFurtum* f,
+                  Pugna* p,
+    constans PugnaMores* m,
+                    i32  index)
+{
+      FurtiCustos* g      = &f->custodes[index];
+    PugnaCreatura* c      = _corpus(p, g);
+     FurtiPunctum  locus  = _locus_cantus(f, p);
+              f32  x;
+              f32  z;
+              f32  latus;
+
+    si (f->cantat)
+    {
+        g->caecus = ZEPHYRUM;
+        si (   g->gradus >= g->mora && _distantia(locus.x - c->x,
+            locus.z - c->z) > CANTUS_PROPE)
+        {
+            f32 pars = f->cantus_gradus < CANTUS_CRESCIT
+                ? (f32)f->cantus_gradus / (f32)CANTUS_CRESCIT : 1.0f;
+
+            (vacuum)_ire(f, p, m, g, locus.x, locus.z, CANTU_CAPTI
+                + (CANTU_CAPTI_MAX - CANTU_CAPTI) * pars, 1.6f);
+            redde;
+        }
+    }
+    alioquin si (++g->caecus >= FURTI_SOMNII + index * XX)
+    {
+        _loqui(f, index, VOX_EVIGILAT);
+        g->caecus = ZEPHYRUM;
+        _redire(g);
+        redde;
+    }
+    /* nutat: huc et illuc a cantante */
+    _stare(c);
+    x      = p->athletae[ZEPHYRUM].x - c->x;
+    z      = p->athletae[ZEPHYRUM].z - c->z;
+    latus  = (f->passus / XXXII) % II ? 0.7f : -0.7f;
+    si (_normare(&x, &z) > 0.05f)
+    {
+        _spectare(c, c->x + x - z * latus, c->z + z + x * latus, 0.07f);
+    }
+}
+
 interior vacuum
 _custodem_gradi (
            HarenaFurtum* f,
@@ -1137,6 +1271,9 @@ _custodem_gradi (
             frange;
         casus CUSTOS_PORTAT:
             _portare(f, p, m, index);
+            frange;
+        casus CUSTOS_AUSCULTAT:
+            _auscultare(f, p, m, index);
             frange;
         casus CUSTOS_STUPET:
             _stare(c);
@@ -1582,6 +1719,7 @@ harena_furtum_in_descensum_incipere (
     /* scala adhuc tenta nec capit nec pipit */
     f->prior_ictus   = VERUM;
     f->prior_saltus  = VERUM;
+    f->prior_fuga    = VERUM;
 }
 
 b32
@@ -1623,6 +1761,14 @@ harena_furtum_gradi (
     per (k = ZEPHYRUM; k < FURTI_RES; k++)
     {
         f->res[k].gradus++;
+    }
+    _cantum_gradi(f, &v);
+    si (f->cantat)
+    {
+        v.x       = 0.0f;               /* stans cantat */
+        v.z       = 0.0f;
+        v.ictus   = FALSUM;
+        v.saltus  = FALSUM;
     }
     _rapulum_movere(f, pugna, &v);
     _latebram_curare(f, pugna);
@@ -1730,6 +1876,26 @@ _automati_machina (
     redde petita && !una ? parata : -1;
 }
 
+/* interdum, cum res diu custoditur, cantat; virga lente vagatur */
+interior b32
+_automati_cantus (
+    constans HarenaFurtum* f,
+            PugnaVoluntas* v)
+{
+    i32 gradus  = f->automati_mora % MMMDC;
+    f32 y       = (f32)(gradus % CXXVIII) / 64.0f - 1.0f;
+
+    si (   f->phasis != FURTUM_AGITUR || f->tenet >= 0 || gradus < MDC
+        || gradus    >= MM)
+    {
+        redde FALSUM;
+    }
+    v->fuga  = VERUM;
+    v->x     = y;
+    v->z     = -y;
+    redde VERUM;
+}
+
 PugnaVoluntas
 harena_furtum_automaton (
       HarenaFurtum* f,
@@ -1748,6 +1914,10 @@ harena_furtum_automaton (
     f->automati_mora++;
     si (   f->iacet || (f->phasis != FURTUM_AGITUR
         && f->phasis != FURTUM_PATET))
+    {
+        redde v;
+    }
+    si (_automati_cantus(f, &v))
     {
         redde v;
     }
@@ -1842,6 +2012,7 @@ harena_furti_signatura (
         summa = (summa ^ (f->machinae[k].usus * II
             + (f->machinae[k].agit ? I : ZEPHYRUM))) * 16777619u;
     }
+    summa = (summa ^ f->cantus_summa) * 16777619u;
     redde (summa ^ f->passus ^ (f->tacta << XVI)
         ^ pugna_signatura(pugna)) * 16777619u;
 }

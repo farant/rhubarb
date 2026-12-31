@@ -37,3 +37,18 @@ Fran's idea: an Untitled Goose Game level where you play the turnip pet.
   athlete, so the old one is kept and only its place and state are changed;
   hearts and amulets survive. Two players get the ordinary floor; a second
   player who joins during the level appears on the next floor.
+
+## 2026-12-31 The song
+
+- Fran: a button that pulls up a kind of theremin played with the stick; singing
+  slowly draws all monsters in the room to the singer. Dash (B, K or C) held.
+- CUSTOS_AUSCULTAT stands after CUSTOS_QUAERIT in the enum on purpose: the
+  suspicion code returns early there, so charmed guards neither see nor touch. A
+  guard carrying a thing home finishes first. FURTI_SOMNII = 4 s of dreaming.
+- Singing from the crow's corner: guards cannot enter it, so they gather at the
+  nearest open cell towards the middle of the room.
+- The sound is cantus_virgae (library): pitch glides and leans 80 % towards the
+  five-note scale. The picture moves its own VirgaeManus for the note ladder. The
+  name aetherophonum was taken: that is the theremin pane of vicus.
+- Self-play sings 400 steps every minute it still has a thing to steal; it sings
+  next to the thing it wants, which is silly, so some seeds take longer.

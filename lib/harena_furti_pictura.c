@@ -63,6 +63,7 @@ structura HarenaFurtiPictura {
              HarenaForma  res[FURTI_RERUM_GENERA];
              HarenaForma  machinae[FURTI_MACHINARUM_GENERA];
              HarenaForma  rotae[FURTI_MACHINARUM_GENERA];   /* moventur */
+             VirgaeManus  cantus;
          AsseclaePictura  asseclae;
                   Statua* corvi[CORVI];
       StereometriaMatrix* corvi_matrices[CORVI];
@@ -1079,6 +1080,12 @@ _rapulum_locare (
     c.x      = x;
     c.z      = z;
     /* pipiens salit */
+    si (f->cantat)
+    {
+        /* saltitat, cum altitudine vocis altius */
+        c.y = (0.10f + 0.06f * f->cantus_y) * (f32)fabs(sin((f64)(mundi
+            * 7.0f)));
+    }
     si (f->pipitus_mora > XL)
     {
         f32 t = (60.0f - (f32)f->pipitus_mora) / 20.0f;
@@ -1210,6 +1217,37 @@ _machinam_spargere (
     }
 }
 
+/* notae a cantante surgunt, custodes capti scintillant */
+interior vacuum
+_cantum_spargere (
+     constans HarenaFurtum* f,
+             HarenaPictura* pictura,
+            constans Pugna* pugna)
+{
+    constans PugnaAthleta* a = &pugna->athletae[ZEPHYRUM];
+                      i32  k;
+
+    si (f->cantat && f->cantus_gradus % X == I)
+    {
+        harena_picturam_spargere(pictura, HARENA_FRUSTUM_FULGORIS, a->x,
+            0.9f + 0.4f * (f->cantus_y + 1.0f), a->z, I, 1.8f, 0.2f,
+            1.0f);
+    }
+    per (k = ZEPHYRUM; k < FURTI_CUSTODES; k++)
+    {
+        constans FurtiCustos* g = &f->custodes[k];
+
+        si (   g->adest && g->opus == CUSTOS_AUSCULTAT
+            && (f->passus + k * VII) % XXXII == ZEPHYRUM)
+        {
+            constans PugnaCreatura* c = &pugna->creaturae[g->creatura];
+
+            harena_picturam_spargere(pictura, HARENA_FRUSTUM_STELLAE,
+                c->x, 1.5f, c->z, I, 0.8f, 0.17f, 0.9f);
+        }
+    }
+}
+
 vacuum
 harena_furti_picturam_gradui (
     HarenaFurtiPictura* p,
@@ -1221,6 +1259,9 @@ harena_furti_picturam_gradui (
                          i32  k;
 
     _loca_servare(p, pugna, FALSUM);
+    cantus_virgae_manum_movere(&p->cantus, p->f->cantat,
+        p->f->cantus_x, p->f->cantus_y);
+    _cantum_spargere(p->f, pictura, pugna);
     per (k = ZEPHYRUM; k < FURTI_MACHINAE; k++)
     {
         _machinam_spargere(pictura, &p->f->machinae[k]);
@@ -1313,6 +1354,7 @@ harena_furtum_sonare (
     {
         _machinam_sonare(&f->machinae[k], sonus);
     }
+    harena_sonum_cantus(sonus, f->cantat, f->cantus_x, f->cantus_y);
     si (e->sistitur >= 0)
     {
         harena_sonum_rei(sonus, HARENA_SONUS_EXSTINGUITUR);
@@ -1584,7 +1626,8 @@ _signa_scribere (
                            s32  y;
 
         si (   !g->adest || p->f->voces[k].adest
-            || g->opus < CUSTOS_QUAERIT || g->opus == CUSTOS_PORTAT)
+            || g->opus < CUSTOS_QUAERIT || g->opus == CUSTOS_PORTAT
+            || g->opus == CUSTOS_AUSCULTAT)
         {
             perge;
         }
@@ -1632,6 +1675,74 @@ _indicem_scribere (
         VI, PALLIDUS, I, textus);
 }
 
+interior vacuum
+_rectangulum (
+    HarenaScriptura* s,
+                s32  x,
+                s32  y,
+                s32  latum,
+                s32  altum,
+                i32  color)
+{
+    s32 a;
+    s32 b;
+
+    per (b = y; b < y + altum; b++)
+    {
+        per (a = x; a < x + latum; a++)
+        {
+            si (   a >= ZEPHYRUM && b >= ZEPHYRUM
+                && a < (s32)s->tabula->latitudo
+                && b < (s32)s->tabula->altitudo)
+            {
+                tabula_pixelorum_ponere_pixelum(s->tabula, (i32)a,
+                    (i32)b, color);
+            }
+        }
+    }
+}
+
+/* scala altitudinis iuxta cantantem: gradus notae sunt, globus vox */
+interior vacuum
+_scalam_scribere (
+    constans HarenaFurtiPictura* p,
+         constans HarenaPictura* pictura,
+           constans HarenaMores* visus,
+                 constans Pugna* pugna,
+               constans Pictrix* pictrix,
+                HarenaScriptura* s)
+{
+    constans PugnaAthleta* a = &pugna->athletae[ZEPHYRUM];
+                      s32  x;
+                      s32  y;
+                      s32  k;
+                      s32  altitudo;
+
+    si (   !p->f->cantat || !p->cantus.sonat || !_in_tabula(pictura,
+        visus, pictrix, s, a->x, 0.6f, a->z, &x, &y))
+    {
+        redde;
+    }
+    x += 18;
+    _rectangulum(s, x - 3, y - 28, 19, 57, RGBA(X, XIV, XX, CC));
+    per (k = -12; k <= 12; k++)
+    {
+        f32 nota = CANTUS_VIRGAE_MEDIUM + (f32)k;
+
+        si (cantus_virgae_nota_proxima(nota) == nota)
+        {
+            _rectangulum(s, x, y - k * 2, 13, 1, k % 12 ? PALLIDUS
+                : ALBUS);
+        }
+    }
+    altitudo = (s32)((cantus_virgae_nota_audita(&p->cantus)
+        - CANTUS_VIRGAE_MEDIUM) * 2.0f);
+    altitudo  = altitudo > 25 ? 25 : altitudo < -25 ? -25 : altitudo;
+    k         = 4 + (s32)(p->f->cantus_x * 4.0f);
+    _rectangulum(s, x + k, y - altitudo - 2, 5, 5, FLAVUS);
+    _rectangulum(s, x + k + 1, y - altitudo - 1, 2, 2, ALBUS);
+}
+
 vacuum
 harena_furtum_scribere (
     HarenaFurtiPictura* p,
@@ -1657,12 +1768,18 @@ constans HarenaPictura* pictura,
     }
     _signa_scribere(p, pictura, visus, pictrix, s);
     _voces_scribere(f, pictura, visus, pictrix, s);
+    _scalam_scribere(p, pictura, visus, pugna, pictrix, s);
     proxima = harena_furti_proxima(f, pugna);
     machina = harena_furti_machina_proxima(f, pugna);
     si (f->phasis == FURTUM_PATET)
     {
         _medium(s, s->tabula->altitudo - XVI, FLAVUS, I,
             "The way is open");
+    }
+    alioquin si (f->cantat)
+    {
+        _medium(s, s->tabula->altitudo - XVI, FLAVUS, I,
+            "Up and down bends the song");
     }
     alioquin si (f->latet)
     {

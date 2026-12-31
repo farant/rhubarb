@@ -2031,7 +2031,8 @@ _statum_scribere (
         si (cursus->in_furto)
         {
             harena_scriptura_linea(s, CIII, VERUM, albus,
-                "Take or let go: strike   Squeak: jump");
+                "Take or let go: strike   Squeak: jump"
+                "   Sing: hold dash");
             harena_scriptura_linea(s, CXIV, VERUM, albus,
                 "Hide: sit still among the turnips,");
             harena_scriptura_linea(s, CXXV, VERUM, albus,

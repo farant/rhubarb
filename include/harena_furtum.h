@@ -18,13 +18,19 @@
  * MACHINAE (aspersorium, cacabus, capsa musica): ictu accenduntur,
  * custos proximus vacuus venire debet et eam sistere.
  *
+ * CANTUS: fuga tenta rapulum stans cantat (cantus_virgae.h; virga
+ * altitudinem ducit). Custodes omnes praeter portantem cantu capti
+ * lente adveniunt, nec vident nec tangunt; post cantum paulisper
+ * somniant.
+ *
  * Campus ex mappa litterarum (harena_furti_campus.h). Pugna ipsa non
  * agitur: hic motus omnium fit, sola + - * / et radice.
  *
  * USUS:
  *   harena_furtum_incipere(&f, &pugna, &mores, semen, I);
  *   quoque gradu: harena_furtum_gradi(&f, &pugna, &voluntas);
- *       ictus: rem capere aut relinquere; saltus: pipire
+ *       ictus: rem capere aut relinquere; saltus: pipire; fuga
+ *       tenta: cantare
  *   finis: pugna.exitus == PUGNA_VICTA
  *
  * In descensu: harena_furtum_in_descensum_incipere, donec
@@ -47,6 +53,7 @@
 #define FURTI_VOCES      VI
 #define FURTI_MACHINAE   II
 #define FURTI_SISTENDI   CL           /* gradus dum custos sistit */
+#define FURTI_SOMNII     CCXL         /* gradus post cantum */
 #define FURTI_FINIS      XC           /* gradus post transitum */
 #define FURTI_PRAEMIUM   X            /* glandes cuique rei */
 #define FURTI_VISUS          3.5f        /* custodis, unitates */
@@ -110,6 +117,7 @@ nomen enumeratio {
     CUSTOS_EXCLAMAT,             /* "!": ante cursum */
     CUSTOS_PETIT,
     CUSTOS_PORTAT,
+    CUSTOS_AUSCULTAT,            /* cantu captus */
     CUSTOS_STUPET                /* rem abesse videt */
 } CustodisOpus;
 
@@ -199,6 +207,12 @@ nomen structura {
               i32 pipitus_mora;
               b32 prior_ictus;
               b32 prior_saltus;
+              b32 prior_fuga;
+              b32 cantat;        /* hoc gradu */
+              f32 cantus_x;      /* virga: dextrorsum, sursum */
+              f32 cantus_y;
+              i32 cantus_gradus; /* cantus huius */
+              i32 cantus_summa;  /* gradus omnes cantati */
               i32 tacta;         /* quotiens captum */
               i32 silentium;     /* corvi, gradus */
               i32 vox_prior;
