@@ -614,11 +614,25 @@ harena_iactus_picturam_figurae (
         constans Statua* statua,
                     f32  scala)
 {
+    i32 k;
+
     si (   lusor >= PUGNA_ATHLETAE || (p->mensae[lusor] == statua
         && fabs((f64)(scala - p->scalae[lusor])) <= (f64)(SCALAE_ERROR
             * p->scalae[lusor])))
     {
         redde;
+    }
+    per (k = ZEPHYRUM; k < PUGNA_ATHLETAE; k++)
+    {
+        /* socius eandem figuram iam gerit */
+        si (k != lusor && p->mensae[k] == statua
+            && p->scalae[k] == scala)
+        {
+            p->tractus[lusor]  = p->tractus[k];
+            p->mensae[lusor]   = statua;
+            p->scalae[lusor]   = scala;
+            redde;
+        }
     }
     p->mensae[lusor] = statua;
     p->scalae[lusor] = scala;
