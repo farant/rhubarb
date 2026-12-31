@@ -8,7 +8,7 @@
 #define LATITUDO        CCCXX
 #define ALTITUDO        CLXXX
 #define MURIS_RADIUS    90.0f     /* pixela: ad marginem rotae */
-#define BITUM(b)        ((i32)I << MODERAMEN_BULLA_##b)
+#define BITUM(b)          ((i32)I << (b))
 
 #define SURSUM          ZEPHYRUM
 #define DEXTRA          I
@@ -229,16 +229,16 @@ ambulator_rotam_notitia (
     }
     pressae    = l->bullae & ~a->bullae;
     a->bullae  = l->bullae;
-    si (pressae & BITUM(INFERA))
+    si (pressae & BITUM(MODERAMEN_BULLA_INFERA))
     {
         _accipere(a, rota_confirmare(&a->rota));
     }
-    alioquin si (pressae & (BITUM(DEXTRA) | BITUM(CRUX_SINISTRA)))
+    alioquin si (pressae & (BITUM(MODERAMEN_BULLA_DEXTRA) | BITUM(MODERAMEN_BULLA_CRUX_SINISTRA)))
     {
         rota_claudere(&a->rota);
     }
     alioquin si (a->per_moderamen && !(l->bullae
-        & BITUM(CRUX_SINISTRA)))
+        & BITUM(MODERAMEN_BULLA_CRUX_SINISTRA)))
     {
         _accipere(a, rota_solvere(&a->rota));
     }

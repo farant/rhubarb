@@ -38,7 +38,7 @@ nomen structura {
     constans character* constans* icon;
     constans character* negatio;   /* cur non liceat; NIHIL:
                                               * licet */
-                              s32 actio;     /* vocantis, non negativa */
+                              s32 actio;    /* vocantis, non < 0 */
 } RotaIussum;
 
 nomen enumeratio {

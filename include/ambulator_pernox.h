@@ -15,7 +15,7 @@
  *       ambulator_pernoctem_rogare(&a, per_moderamen);
  *   dum tenet: ambulator_pernoctem_clavis, _notitia
  *   quoque quadro: eventum = ambulator_pernoctem_agere(&a, hora, ms);
- *   dum sedet: ambulator_pernoctem_locare(&a, ...); oculus = a.oculus...
+ *   dum sedet: ambulator_pernoctem_locare, _oculum
  *   post scaenam: ambulator_pernoctem_pingere(&a, pictrix);
  */
 #ifndef AMBULATOR_PERNOX_H

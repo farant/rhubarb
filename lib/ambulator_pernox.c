@@ -10,7 +10,7 @@
 #define LATITUDO          CCCXX
 #define ALTITUDO          CLXXX
 #define LITTERA           VI
-#define BITUM(b)          ((i32)I << MODERAMEN_BULLA_##b)
+#define BITUM(b)          ((i32)I << (b))
 #define GYRUS             6.28318530718
 
 /* locus: unitates; persona II alta est */
@@ -366,19 +366,19 @@ ambulator_pernoctem_notitia (
         a->per_moderamen   = VERUM;
         pernoctem_eligere(&a->pernox, x < 0);
     }
-    si (pressae & BITUM(CRUX_SINISTRA))
+    si (pressae & BITUM(MODERAMEN_BULLA_CRUX_SINISTRA))
     {
         pernoctem_eligere(&a->pernox, VERUM);
     }
-    si (pressae & BITUM(CRUX_DEXTRA))
+    si (pressae & BITUM(MODERAMEN_BULLA_CRUX_DEXTRA))
     {
         pernoctem_eligere(&a->pernox, FALSUM);
     }
-    si (pressae & BITUM(DEXTRA))
+    si (pressae & BITUM(MODERAMEN_BULLA_DEXTRA))
     {
         _redire(a);
     }
-    alioquin si (pressae & BITUM(INFERA))
+    alioquin si (pressae & BITUM(MODERAMEN_BULLA_INFERA))
     {
         _agere(a);
     }

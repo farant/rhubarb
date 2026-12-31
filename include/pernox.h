@@ -17,8 +17,9 @@
  *
  * USUS:
  *   pernoctem_rogare(&v);
- *   claves: pernoctem_eligere(&v, VERUM); pernoctem_confirmare(&v, hora)
- *           aut pernoctem_negare(&v); in scaena pernoctem_transilire(&v)
+ *   claves: pernoctem_eligere(&v, VERUM);
+ *           pernoctem_confirmare(&v, hora) aut pernoctem_negare(&v);
+ *           in scaena pernoctem_transilire(&v)
  *   quoque quadro: commutatio (pernox_promovere(&v, ms))
  *       casus PERNOX_SEDERE_INCIPIT: persona et oculus ad focum
  *       casus PERNOX_MANE_FIT:       hora, dies, servatum
