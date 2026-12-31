@@ -9,7 +9,7 @@
  *   -gradus    ut in charta (ordinarie I: tota in 3072 pixelis)
  *   -px -py    angulus imaginis in charta tota, si pars sola est
  *   -castella  0: castella non quaeruntur (celerius)
- *   -lineae    I: puncta viarum in unitatibus, et quam alte quaeque
+ *   -lineae    I: transitus et puncta viarum in unitatibus, et quam alte quaeque
  *              fodiatur
  *
  * Oppida nondum in mundo stant: primum locus electus est, tria cetera
@@ -415,6 +415,74 @@ _lineas_imprimere (
     }
 }
 
+/* sectio soli et aquae secundum viam circa transitum quemque: s, solum,
+ * aqua (ab eo ubi via transitum ponit) */
+interior vacuum
+_transitus_imprimere (
+    constans Opus* t)
+{
+    constans OrbisViae* v = t->v.viae;
+                   s32  k;
+                   s32  j;
+                   s32  i;
+                   s32  n;
+
+    per (k = ZEPHYRUM; k < v->viarum; k++)
+    {
+        constans OrbisVia* w = &v->viae[k];
+
+        per (j = ZEPHYRUM; j < w->numerus; j++)
+        {
+            constans OrbisViaePunctum* p = &v->puncta[w->primum + j];
+
+            per (n = ZEPHYRUM; n < v->transituum; n++)
+            {
+                si (v->transitus[n].x == p->x
+                    && v->transitus[n].z == p->z)
+                {
+                    frange;
+                }
+            }
+            si (n >= v->transituum)
+            {
+                perge;
+            }
+            printf("transitus %d via %d genus %u %s lat %.1f"
+                " (%.1f %.1f)\n", n, k, w->genus,
+                v->transitus[n].genus == ORBIS_TRANSITUS_PONS ? "PONS"
+                : "vadum", (f64)v->transitus[n].latitudo / 64.0,
+                (f64)p->x / 64.0, (f64)p->z / 64.0);
+            per (i = j - V; i < j + V; i++)
+            {
+                constans OrbisViaePunctum* a;
+                s32 q;
+
+                si (i < ZEPHYRUM || i + I >= w->numerus)
+                {
+                    perge;
+                }
+                a = &v->puncta[w->primum + i];
+                per (q = ZEPHYRUM; q < IV; q++)
+                {
+                    f32 x = ((f32)a->x + (f32)(a[I].x - a->x)
+                        * (f32)q * 0.25f) / 64.0f;
+                    f32 z = ((f32)a->z + (f32)(a[I].z - a->z)
+                        * (f32)q * 0.25f) / 64.0f;
+                    f32 h = terrenum_altitudo_nuda(&t->regio, x, z);
+                    f32 u = terrenum_aqua_loci(&t->regio, x, z);
+
+                    printf(" %.1f%s", (f64)h, u > h ? "~" : "");
+                    si (i == j && q == ZEPHYRUM)
+                    {
+                        printf("[%.1f]", (f64)u);
+                    }
+                }
+            }
+            printf("\n");
+        }
+    }
+}
+
 interior b32
 _pingere (
     Opus* t)
@@ -628,6 +696,7 @@ principale (
     si (t.o.lineae)
     {
         _lineas_imprimere(&t.v);
+        _transitus_imprimere(&t);
     }
     si (t.o.charta && !_pingere(&t))
     {
