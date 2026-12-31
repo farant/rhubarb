@@ -23,6 +23,10 @@
 #define LATUS_SUMMA       0.75f    /* ad latus, in secunda */
 #define LATUS_IMPETUS     2.2f
 #define VITANDI_MAXIMI    XII
+#define MOS_LATERIS       0.65f    /* dextra viae pars */
+#define HAESITATIO        0.80f    /* secundae */
+#define PERSONA_CITA      1.2f     /* celerior: transitus ei datur */
+#define FRONTIS_PROSPECTUS 1.3f /* quam longe frons viam praevideat */
 
 interior f32
 _modulus (
@@ -311,12 +315,13 @@ _viam_ponere (
     a->viae         = 0;
     a->locus        = 0;
     a->progressus   = 0.0f;
-    a->latus        = 0.0f;
+    /* locus primus spatium nullum habet: statim ad morem, sine saltu */
+    a->latus        = MOS_LATERIS;
     a->latus_velox  = 0.0f;
-    a->petitum      = 0.0f;
+    a->petitum      = MOS_LATERIS;
     a->transit      = -1;
     a->integra      = VERUM;
-    _locum_addere(a, a->x, a->y, a->z, 0.35f, -1);
+    _locum_addere(a, a->x, a->y, a->z, 0.0f, -1);
     dum (p >= 0)
     {
         constans VitaPunctum* q = &v->rete.puncta[p];
@@ -930,6 +935,98 @@ _tangens (
     *t_z = l > 0.0001f ? d_z / l : (f32)cos((f64)a->angulus);
 }
 
+/* locus viae @longe ultra praesentem, latere eodem */
+interior vacuum
+_locus_praevisus (
+    constans VitaIncola* a,
+                    f32  longe,
+                    f32* x,
+                    f32* z)
+{
+    f32 l  = a->progressus + longe;
+    s32 k  = a->locus;
+    constans VitaLocus* p;
+    f32 n_x;
+    f32 n_z;
+    f32 m_x;
+    f32 m_z;
+    f32 u;
+    f32 w;
+
+    dum (k + II < a->viae && l > _partis_longitudo(a, k))
+    {
+        l -= _partis_longitudo(a, k);
+        k++;
+    }
+    l = _cogere(l / _partis_longitudo(a, k), 0.0f, 1.0f);
+    p = &a->via[k];
+    _normalis(a, k, &n_x, &n_z);
+    _normalis(a, k + 1, &m_x, &m_z);
+    u   = _cogere(a->latus, -p->spatium, p->spatium);
+    w   = _cogere(a->latus, -p[1].spatium, p[1].spatium);
+    *x  = (p->x + n_x * u) * (1.0f - l) + (p[1].x + m_x * w) * l;
+    *z  = (p->z + n_z * u) * (1.0f - l) + (p[1].z + m_z * w) * l;
+}
+
+/* quot unitates lineae mediae una unitas vera valeat: ad flexum
+ * exterior longior est, interior brevior, et celeritas salire non
+ * debet */
+interior f32
+_proportio (
+    constans VitaIncola* a)
+{
+    constans VitaLocus* p = &a->via[a->locus];
+    constans VitaLocus* q = p + 1;
+                   f32  u = _cogere(a->latus, -p->spatium, p->spatium);
+                   f32  w = _cogere(a->latus, -q->spatium, q->spatium);
+                   f32  n_x;
+                   f32  n_z;
+                   f32  m_x;
+                   f32  m_z;
+                   f32  d_x;
+                   f32  d_y;
+                   f32  d_z;
+
+    _normalis(a, a->locus, &n_x, &n_z);
+    _normalis(a, a->locus + 1, &m_x, &m_z);
+    d_x  = q->x + m_x * w - p->x - n_x * u;
+    d_y  = q->y - p->y;
+    d_z  = q->z + m_z * w - p->z - n_z * u;
+    d_x  = (f32)sqrt((f64)(d_x * d_x + d_y * d_y + d_z * d_z)) + 0.01f;
+    redde _cogere(_partis_longitudo(a, a->locus) / d_x, 0.0f, 3.0f);
+}
+
+/* licetne @a corpus @j premere? transit = incolarum: omnes incolas */
+interior b32
+_transire_licet (
+    constans IncolaVita* v,
+    constans VitaIncola* a,
+                    s32  j)
+{
+    redde j < v->incolarum && (a->transit == j || a->transit
+        == v->incolarum);
+}
+
+/* nemo intra unitatem unam et tres decimas: transitus factus est */
+interior b32
+_transitum_est (
+    constans IncolaVita* v,
+                    s32  index)
+{
+    constans VitaIncola* a = &v->incolae[index];
+                    s32  j;
+
+    per (j = 0; j < v->incolarum; j++)
+    {
+        si (   j != index && _transire_licet(v, a, j)
+            && _distantia(a, v->incolae[j].x, v->incolae[j].z) < 1.3f)
+        {
+            redde FALSUM;
+        }
+    }
+    redde VERUM;
+}
+
 /* latus liberum optimum. Loca corporum @media a linea media numerantur,
  * non ab ambulante: quod petitur ergo non mutatur dum ambulans cedit.
  * Pretium: a more recedere, consilium mutare. FALSUM: nullum liberum */
@@ -989,7 +1086,9 @@ _cavere (
                     f32  media[VITANDI_MAXIMI];
                     f32  longe[VITANDI_MAXIMI];
                     f32  artissima  = INFINITUM;
-                    f32  mos        = *latus;
+                    f32  mos       = _cogere(*latus, 0.0f, spatium);
+                    f32  suum      = _cogere(a->latus, -spatium,
+                        spatium);
                     f32  t_x;
                     f32  t_z;
                     s32  numerus    = 0;
@@ -1004,6 +1103,8 @@ _cavere (
             : NIHIL;
         f32 d_x;
         f32 d_z;
+        f32 b_x = 0.0f;
+        f32 b_z = 0.0f;
         f32 f;
         f32 l;
         f32 limes;
@@ -1018,31 +1119,49 @@ _cavere (
         f    = d_x * t_x + d_z * t_z;
         l    = d_z * t_x - d_x * t_z;    /* ad dextram + */
         si (   f < -0.45f || f > PROSPECTUS
-            || _modulus(l + a->latus) > spatium + INTERVALLUM)
+            || _modulus(l + suum) > spatium + INTERVALLUM)
         {
             perge;
         }
+        si (b && b->status == VITA_AMBULAT)
+        {
+            _tangens(b, &b_x, &b_z);
+        }
         si (   b && b->status == VITA_AMBULAT
-            && cos((f64)(a->angulus - b->angulus)) > 0.3)
+            && t_x * b_x + t_z * b_z > 0.3f)
         {
             /* idem iter: sequitur, non praeterit */
+            /* cum alter alterum ante se videt (viae concurrunt) aut
+             * iuxta eunt, solus maior index cedit: aliter ambo in
+             * perpetuum exspectarent */
+            b32 mutuum = d_x * b_x + d_z * b_z < 0.15f;
+
             limes = b->velox + (f - 1.15f) * 1.6f;
-            /* pares iuxta: maior index cedit, ne alter in altero eat */
-            si (   (f > 0.15f || (f > -0.15f && index > j))
+            limes = limes > 0.0f ? limes : 0.0f;
+            si (   (f > 0.15f || (f > -0.15f && mutuum))
+                && (!mutuum || index > j)
+                && !_transire_licet(v, a, j)
                 && _modulus(l) < INTERVALLUM - 0.05f
                 && *celeritas > limes)
             {
-                *celeritas = limes > 0.0f ? limes : 0.0f;
+                *celeritas = limes;
+                si (limes < 0.12f && limes < artissima)
+                {
+                    artissima  = limes;
+                    *impedit   = j;
+                }
             }
             perge;
         }
-        si (numerus < VITANDI_MAXIMI)
+        /* persona currens: nemo ei praecurrit; stat et transire sinit */
+        si (numerus < VITANDI_MAXIMI && (b || v->personae_velox
+            < PERSONA_CITA))
         {
-            media[numerus] = l + a->latus;
+            media[numerus]  = l + suum;
             longe[numerus] = f;
             numerus++;
         }
-        si (f < 0.05f || j == a->transit)
+        si (f < 0.05f || _transire_licet(v, a, j))
         {
             perge;
         }
@@ -1060,7 +1179,12 @@ _cavere (
             *impedit   = j;
         }
     }
-    si (_latus_eligere(media, numerus, spatium, mos, a->petitum, latus))
+    si (!numerus)
+    {
+        redde;    /* mos ipse: _situm_ponere eum angustiis aptat */
+    }
+    si (_latus_eligere(media, numerus, spatium, mos, _cogere(a->petitum,
+        -spatium, spatium), latus))
     {
         redde;
     }
@@ -1275,7 +1399,6 @@ _ambulare (
 {
     VitaIncola* a          = &v->incolae[index];
            f32  celeritas  = a->celeritas;
-           f32  spatium;
            f32  latus;
            f32  x;
            f32  y;
@@ -1292,10 +1415,26 @@ _ambulare (
         redde;
     }
     /* mos: dextra viae pars */
-    spatium  = _spatium(a);
-    latus    = _cogere(spatium, 0.0f, 0.65f);
+    latus    = MOS_LATERIS;
     _cavere(v, index, spectator, &latus, &celeritas, &impedit);
-    a->petitum  = latus;
+    si (   spectator && spectator->adest && v->personae_velox
+        >= PERSONA_CITA && _modulus(spectator->y - a->y) < 1.5f
+        && _distantia(a, spectator->x, spectator->z) < PROSPECTUS)
+    {
+        /* dum transit, latus idem */
+        latus = a->petitum;
+    }
+    a->petitum = latus;
+    /* qui constitit non statim iterum incipit */
+    si (celeritas < 0.12f && impedit == v->incolarum)
+    {
+        a->haesitat = HAESITATIO;
+    }
+    alioquin si (a->haesitat > 0.0f)
+    {
+        a->haesitat  -= dt;
+        celeritas    = a->velox < 0.12f ? 0.0f : celeritas;
+    }
     a->velox    += _cogere(celeritas - a->velox, -FRENUM * dt, IMPETUS
         * dt);
     /* ad latus lenius quo tardius procedit; paulatim et incipit et
@@ -1307,15 +1446,10 @@ _ambulare (
     progressus_prior  = a->progressus;
     latus_prior       = a->latus;
     a->latus          += a->latus_velox * dt;
-    a->progressus     += a->velox * dt;
+    a->progressus     += a->velox * dt * _proportio(a);
     a->progressus     = _cogere(a->progressus, 0.0f,
         _partis_longitudo(a, a->locus) + 0.05f);
-    si (   a->transit >= 0 && (_distantia(a,
-               v->incolae[a->transit].x, v->incolae[a->transit].z)
-               > 1.3f
-        || (v->incolae[a->transit].status == VITA_AMBULAT
-               && cos((f64)(a->angulus
-               - v->incolae[a->transit].angulus)) > 0.3)))
+    si (a->transit >= 0 && _transitum_est(v, index))
     {
         a->transit = -1;
     }
@@ -1325,14 +1459,18 @@ _ambulare (
 
         _situm_ponere(a, &x, &y, &z);
         premit = _quem_premat(v, index, spectator, x, z);
-        si (premit >= 0 && premit != a->transit)
+        si (premit >= 0 && !_transire_licet(v, a, premit))
         {
             impedit        = premit;
             a->progressus  = progressus_prior;
             a->velox       = 0.0f;
+            si (premit == v->incolarum)
+            {
+                a->haesitat = HAESITATIO;
+            }
             _situm_ponere(a, &x, &y, &z);
             premit = _quem_premat(v, index, spectator, x, z);
-            si (premit >= 0 && premit != a->transit)
+            si (premit >= 0 && !_transire_licet(v, a, premit))
             {
                 a->latus        = latus_prior;
                 a->latus_velox  = 0.0f;
@@ -1341,12 +1479,14 @@ _ambulare (
         si (impedit >= 0)
         {
             a->patientia += dt;
-            /* incolae duo haerent: minor prior transit. Personam nemo
-             * transit */
-            si (   impedit < v->incolarum && a->patientia
-                > (index < impedit ? 1.5f : 4.0f))
+            /* haerent: minor prior transit, maior serius. Inter plures
+             * clausus post secundas sex omnes transit, ne licentia
+             * inter eos erret. Personam nemo transit */
+            si (impedit < v->incolarum && a->patientia > (index < impedit
+                ? 1.5f : 4.0f))
             {
-                a->transit = impedit;
+                a->transit = a->patientia > 6.0f ? v->incolarum
+                    : impedit;
             }
             si (impedit == v->incolarum && a->patientia > 4.0f)
             {
@@ -1385,8 +1525,21 @@ _ambulare (
         }
     }
     _situm_ponere(a, &x, &y, &z);
-    /* frons ex consilio, non ex loco: via et ad latus */
-    _tangens(a, &t_x, &t_z);
+    /* frons ex consilio, non ex loco: via praevisa et ad latus */
+    _locus_praevisus(a, FRONTIS_PROSPECTUS, &t_x, &t_z);
+    t_x  -= x;
+    t_z  -= z;
+    d    = (f32)sqrt((f64)(t_x * t_x + t_z * t_z));
+    si (d > 0.15f)
+    {
+        t_x  /= d;
+        t_z  /= d;
+    }
+    alioquin
+    {
+        t_x  = (f32)sin((f64)a->angulus);
+        t_z  = (f32)cos((f64)a->angulus);
+    }
     d = a->velox > 0.5f ? a->velox : 0.5f;
     si (a->velox > 0.02f || _modulus(a->latus_velox) > 0.05f)
     {
@@ -1878,6 +2031,19 @@ incola_vitam_agere (
         redde;
     }
     dt = dt > 0.1f ? 0.1f : dt;
+    si (spectator && spectator->adest)
+    {
+        f32 d_x = spectator->x - v->personae_x;
+        f32 d_z = spectator->z - v->personae_z;
+        f32 d   = (f32)sqrt((f64)(d_x * d_x + d_z * d_z)) / dt;
+
+        /* longius: posita est, non ambulavit */
+        d = d > 40.0f ? 0.0f : d;
+        v->personae_velox += (d - v->personae_velox) * _cogere(dt
+            * (d > v->personae_velox ? 12.0f : 3.0f), 0.0f, 1.0f);
+        v->personae_x  = spectator->x;
+        v->personae_z  = spectator->z;
+    }
     per (k = 0; k < v->incolarum; k++)
     {
         VitaIncola* a = &v->incolae[k];

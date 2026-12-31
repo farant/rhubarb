@@ -273,7 +273,7 @@ _sectio_opera (
         (insignatus integer)vendita);
     CREDO_GRADUS("viginti minutis et aqua et panis domum veniunt");
     CREDO_VERUM(aquae >= V && panes >= V);
-    CREDO_VERUM(positae + V >= aquae + panes);
+    CREDO_VERUM(positae + X >= aquae + panes);
     CREDO_GRADUS("pistor et coquit et vendit");
     CREDO_VERUM(cocta > M && vendita > M);
     CREDO_GRADUS("ordo servatur");

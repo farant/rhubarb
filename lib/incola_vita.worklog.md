@@ -22,3 +22,12 @@
 - Cure: obstacles are measured from the middle of the lane, so the walker's own movement cannot change the decision; the chosen offset is remembered and changing it costs; speed and sideways speed change gradually; facing follows the intention, not the last tiny displacement. Now 0.01, 3.7, 3.4 and 3.9 per minute.
 - Two walkers allowed to pass through each other kept walking inside one another when both went the same way. The permission now ends then, and of two side by side the higher index falls back.
 - The player slides around villagers (`ambulator_vicanis_cedere`), at 0.62 units, less than the 0.72 villagers keep themselves, so a standing player is never pushed.
+
+Later the same evening, after Fran named walls, corners and the player:
+
+- More cases measured, before and after, zigzags per minute: player walking through 416 to 0.3, player standing 852 to 0.8, crowd 561 to 2.5, one other 196 to 0.7. Body turns in narrow lanes 62 to 0.2, at corners 14 to 1.4.
+- Whoever follows is decided by the direction of the PATH, never by the facing. Two on crossing paths used to follow each other and wait for ever.
+- A permission to pass exactly one neighbour flips between two neighbours and nobody moves. After six seconds a stuck villager may pass all villagers, until nobody is near.
+- Facing looks 1.3 units ahead along the path. The sideways habit is a constant (0.65); narrow places clamp only the position, so the changing width of a lane no longer moves the target.
+- A path starts already on the habitual side (its first point has no width), so nobody swerves when leaving a door. Speed is corrected for the longer outside of a bend.
+- While the player moves faster than 1.2 a villager keeps its side and stands until the player is past.
