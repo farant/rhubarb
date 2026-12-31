@@ -555,8 +555,8 @@ _fundus (
                    f32  x,
                    f32  z)
 {
-    f32 libra  = 0.0f;
-    f32 altum  = _lacus(l, x, z, &libra);
+    f32 libra = 0.0f;
+    f32 altum = _lacus(l, x, z, &libra);
 
     redde altum > 0.0f ? libra - altum : _altitudo(l, x, z);
 }
