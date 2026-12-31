@@ -9,8 +9,8 @@
       region. In the walker the option -viae 1 does both.</responsum>
   </interrogatio>
 
-  <interrogatio genus="ubi">
-    <quaestio! (>where do I add a town to the road network?
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I add a town to the road network?
     <responsum symbolum="AmbulatorViae" via="lib/ambulator_viae.c">In the
       table OPPIDA: the middle of the town, its size, and if known the
       points where the cart road and the footpath leave it.</responsum>
