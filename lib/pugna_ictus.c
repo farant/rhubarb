@@ -280,8 +280,7 @@ _falcem_mittere (
     f->restat   = FALCIS_VIA * f->scala;
     f->modi     = modi;
     /* quas ictus ipse iam percussit falx praeterit */
-    f->tactae[ZEPHYRUM]  = a->percussae[ZEPHYRUM];
-    f->tactae[I]         = a->percussae[I];
+    memcpy(f->tactae, a->percussae, magnitudo(f->tactae));
     _nuntiare(i, PUGNA_ICTUS_EVENTUS_FALX, lusor, f->x, f->y, f->z);
 }
 
@@ -547,7 +546,7 @@ _fulmen_vocare (
             proxima  = k;
         }
     }
-    si (!a->percussae[ZEPHYRUM] && !a->percussae[I])
+    si (!pugna_ulla_percussa(a))
     {
         (vacuum)pugna_elementa_tangere(elementa, pugna,
             PUGNA_ELEMENTUM_FULMEN, proxima, 1.0f);
@@ -577,8 +576,7 @@ _finem_curare (
         l->anulus_x                = a->x;
         l->anulus_y                = a->y;
         l->anulus_z                = a->z;
-        l->anulo_tactae[ZEPHYRUM]  = ZEPHYRUM;
-        l->anulo_tactae[I]         = ZEPHYRUM;
+        memset(l->anulo_tactae, ZEPHYRUM, magnitudo(l->anulo_tactae));
         _nuntiare(i, PUGNA_ICTUS_EVENTUS_ANULUS, lusor, a->x, a->y,
             a->z);
     }
