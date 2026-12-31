@@ -179,6 +179,10 @@
  *                cum -passus 0) supra quodque os grex gyrat et e
  *                longinquo viam ad hypogeum monstrat; pauci in porta
  *                sedent, nocte omnes. Mores: corvi.*. 0 nulli.
+ * -mappa N       CHARTA INSULAE manu ducta post ludum pingitur dum
+ *                persona ambulat (ambulator_charta.h): 0 (ordinarium)
+ *                nulla, 1 insula tota in 3072 pixelis .. 4. Nondum
+ *                monstratur; in fine tempus fili ludi nuntiatur
  * -pugna N       LIMACES ET CERTAMEN in terra infinita: I
  *                (ordinarium) limaces caeruleae in locis apertis
  *                habitant et personam petunt; cetera animalia ictus
@@ -414,6 +418,7 @@
 #include "ambulator_castella.h"
 #include "ambulator_castra.h"
 #include "sermo_mercatoris.h"
+#include "ambulator_charta.h"
 #include "ambulator_corvi.h"
 #include "ambulator_electio.h"
 #include "ambulator_electio_scaena.h"
@@ -610,6 +615,7 @@ nomen structura {
    constans character* kana;
    constans character* programma;   /* argv[0] */
                    s64 aliger;      /* -aliger 1: volans incipit */
+                   s64 mappa;       /* -mappa: gradus chartae; 0 nulla */
                    s64 corvi;       /* -corvi: 0 nulli; -I: I nisi
                                      * passus fixus */
                    s64 pugna;       /* -pugna: 0 nulla, I limaces;
@@ -969,6 +975,8 @@ nomen structura {
                       b32 cursor_lapidis;   /* interim monstratur */
     /* -verba, -kana: ad inspiciendum; non servantur */
                   Eruditio eruditio_addita;
+    /* CHARTA INSULAE (-mappa) */
+          AmbulatorCharta charta_insulae;
     /* CORVI SUPRA ORA (-corvi) */
            AmbulatorCorvi  corvi;
              StatuaLocata  aliena[ALIENA_MAXIMA];
@@ -1055,6 +1063,7 @@ usum_imprimere (vacuum)
         "                 [-pugna 0|1] [-castra 0|1]"
         " [-stelae 0|1]"
         " [-verba LIST|all] [-kana LIST|all]"
+        " [-mappa 0..4]\n"
         " [-corvi 0|1] [-aliger 0|1]\n"
         "                 [-moderamen 0|1]\n"
         "                 [-pulvis 0|1] [-cadentia 0|1]"
@@ -5813,6 +5822,9 @@ _terrenum_parare (
      * tesserarum per ordinem
      * operum, in filis operariis (opifices.h) */
     cursus->iter = optiones->iter;
+    ambulator_chartam_parare(&cursus->charta_insulae,
+        (s32)optiones->mappa, (s32)optiones->terrenum,
+        (s32)optiones->orbis);
     si (optiones->operarii != ZEPHYRUM)
     {
         /* passus fixus: ordo idem, fila nulla (vide
@@ -6463,6 +6475,9 @@ _terrenum_curare (
         _aliena_tradere(cursus);
     }
     _castella_curare(cursus, x, z, gressus_x, gressus_z);
+    (vacuum)ambulator_chartam_curare(&cursus->charta_insulae,
+        cursus->piscina, cursus->terra.opifices, &cursus->regio_limacum,
+        cursus->orbis, gressus_x, gressus_z);
     si (cursus->terra.longinqua)
     {
         ambulator_castella_longe_curare(&cursus->castella,
@@ -9552,6 +9567,7 @@ _finire (
         {
             hortus_picturam_solvere(cursus->hortus);
         }
+        ambulator_chartam_claudere(&cursus->charta_insulae);
         terrenum_vivum_claudere(&cursus->terra);
         relictae = proscaenium_pictricem_claudere(&cursus->pro);
         si (relictae > ZEPHYRUM)
@@ -9562,6 +9578,7 @@ _finire (
     }
     /* sine machina: tesserae hic solvuntur (iam solutae: nihil) */
     _libras_solvere(cursus);
+    ambulator_chartam_claudere(&cursus->charta_insulae);
     terrenum_vivum_claudere(&cursus->terra);
     /* statuae scaenae: machina iam destructa */
     ambulator_officina_claudere(&cursus->officina);
@@ -10215,6 +10232,11 @@ _optiones_legere (
         {
             bene = _numerum_legere(valor, ZEPHYRUM, I,
                 &optiones->aliger);
+        }
+        alioquin si (strcmp(argv[k], "-mappa") == ZEPHYRUM)
+        {
+            bene = _numerum_legere(valor, ZEPHYRUM,
+                CHARTA_GRADUS_MAXIMUS, &optiones->mappa);
         }
         alioquin si (strcmp(argv[k], "-corvi") == ZEPHYRUM)
         {

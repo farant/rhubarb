@@ -97,7 +97,6 @@ constans ChartaSilva** novem)
 /* fenestra media inter quattuor tesseras eosdem octetos dat */
 interior s32
 _suturam_scrutari (
-              CredoContextus* c,
     constans ChartaConsilium* consilium,
       constans ChartaNotitia* notitia,
         constans ChartaSilva** silvae,
@@ -230,9 +229,9 @@ _sectio_suturae (
         /* per diagonalem: angulus, ora, montes, medium */
         per (k = ZEPHYRUM; k + I < n; k++)
         {
-            discrepant += _suturam_scrutari(c, consilium, NIHIL, silvae,
+            discrepant += _suturam_scrutari(consilium, NIHIL, silvae,
                 k, k);
-            discrepant += _suturam_scrutari(c, consilium, &notitia,
+            discrepant += _suturam_scrutari(consilium, &notitia,
                 silvae, k, k);
         }
         CREDO_AEQUALIS_S32(discrepant, ZEPHYRUM);
@@ -335,6 +334,7 @@ _sectio_finis (
     Opifices* o;
          s32  k;
 
+    (vacuum)c;
     CREDO_NECESSE(p != NIHIL);
     CREDO_NECESSE(_insulam_parare(p, &i));
     o = opifices_creare(I, p);
