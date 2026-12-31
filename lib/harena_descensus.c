@@ -823,8 +823,7 @@ _turbam_agere (
 
     si (t->eligit)
     {
-        harena_turba_eligere(t, pugna, &leges, voluntates,
-            d->iactus.voluntates);
+        harena_turba_eligere(t, pugna, &leges, voluntates);
         _eventus_vacare(d, pugna);
         redde HARENA_DESCENSUS_PERGIT;
     }

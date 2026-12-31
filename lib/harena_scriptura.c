@@ -1487,7 +1487,7 @@ _auctus_pingere (
             + k * (CHARTAE_LATITUDO + CHARTAE_INTER), k == t->electus);
     }
     harena_scriptura_linea(s, CXXXVI, VERUM, RGB(CCL, CCL, CCXL),
-        "Left or right, then strike or jump");
+        "Left or right, then A or Space");
 }
 
 vacuum
@@ -1547,7 +1547,7 @@ harena_scriptura_turba (
     si (turba->phasis != HARENA_TURBA_SCALA)
     {
         _partem_pingere(s, XXIV, (f32)turba->lucis / (f32)turba->opus,
-            RGB(CX, CCXIV, CCLV));
+            RGB(CXC, LXXXIV, CCLV));
     }
     si (turba->eligit)
     {
