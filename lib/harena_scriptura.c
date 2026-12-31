@@ -1301,7 +1301,9 @@ harena_scriptura_turba (
             s->piscina, FALSUM);
     }
     sprintf(textus, "%u beaten", turba->victi);
-    tabula_pixelorum_pingere_chordam(s->tabula, VI, ALTITUDO - XIV,
+    /* linea vitae gigantis imum schirmi tenet */
+    tabula_pixelorum_pingere_chordam(s->tabula, VI, ALTITUDO
+        - (turba->phasis == HARENA_TURBA_GIGAS ? XXVIII : XIV),
         chorda_ex_literis(textus, s->piscina), albus);
     si (s->tacet || s->pausa)
     {
