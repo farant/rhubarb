@@ -185,10 +185,11 @@ f4 via_lucis (Vertex v, f32 plena, f32 lumina)
     f2  tabulae = sectus.xy / sectus.w;
     f2  pixeli = locus_pixeli(tabulae);
 
-    /* RES CEDENS: inter oculum et personam abest */
+    /* RES CEDENS: inter oculum et personam abest. Apertus partem non
+     * habet: statua_pictrix.c rem cedentem tum lucido dat */
     si (signa > 63.5)
     {
-        si (plena > 0.5 && velo_excisum(v.oculi, pixeli)
+        si (plena > 0.5 && lumina > 0.5 && velo_excisum(v.oculi, pixeli)
             + domibus_excisum(v.oculi, mundi, pixeli) > 0.5)
         {
             excide;

@@ -2969,6 +2969,10 @@ terrenum_tesserae_opifices_ponere (
     t->operum_limes  = I;
     si (opifices)
     {
+        opifices_opus_nominare(opifices, _soli_opus, "solum struere");
+        opifices_opus_nominare(opifices, _molis_opus, "rupem struere");
+        opifices_opus_nominare(opifices, _graminis_opus,
+            "gramen struere");
         opifices_numeri(opifices, &numeri);
         t->operum_limes = numeri.operarii > I ? numeri.operarii : I;
     }
@@ -3204,21 +3208,23 @@ terrenum_tesserae_curare_circa (
                  f32  gressus_z,
                  i32  struendae)
 {
-    s32 tx;
-    s32 t_z;
-    s32 r;
-    s32 optima_x = ZEPHYRUM;
-    s32 optima_z = ZEPHYRUM;
-    i32 structae = ZEPHYRUM;
-    i32 k;
+    CommentariiLinea* linea;
+                 s32  tx;
+                 s32  t_z;
+                 s32  r;
+                 s32  optima_x = ZEPHYRUM;
+                 s32  optima_z = ZEPHYRUM;
+                 i32  structae = ZEPHYRUM;
+                 i32  k;
 
     si (!t)
     {
         redde ZEPHYRUM;
     }
-    tx   = terrenum_tesserae_index(x);
-    t_z  = terrenum_tesserae_index(z);
-    r    = (s32)t->radius_picturae;
+    linea  = opifices_linea_domini(t->opifices);
+    tx     = terrenum_tesserae_index(x);
+    t_z    = terrenum_tesserae_index(z);
+    r      = (s32)t->radius_picturae;
     per (k = ZEPHYRUM; k < TERRENUM_TESSERAE_MAXIMAE; k++)
     {
         Tessera* q = &t->tesserae[k];
@@ -3236,9 +3242,12 @@ terrenum_tesserae_curare_circa (
         s32 g_z = terrenum_tesserae_index(gressus_z);
 
         /* finita vivere incipiunt (quaeque statuam novam fert) */
+        commentarius_incipere(linea, "sola metere");
         structae += _sola_metere(t, tx, t_z, struendae);
+        commentarius_finire(linea);
         /* tesserae FENESTRAE GRESSUS in vocatu ipso: persona sine
          * eis ambulare non potest (initium, saltus longus) */
+        commentarius_incipere(linea, "solum sub pedibus struere");
         dum (   structae < struendae
              && _proximam_vacuam(t, g_x, g_z, (s32)t->radius_gressus,
                 tx, t_z, r, &optima_x, &optima_z)
@@ -3246,6 +3255,7 @@ terrenum_tesserae_curare_circa (
         {
             structae++;
         }
+        commentarius_finire(linea);
         /* ceterae per ordinem operum, proxima mediae primum */
         dum (t->numeri.soli_pendentes < t->operum_limes)
         {
@@ -3301,7 +3311,9 @@ terrenum_tesserae_curare_circa (
             }
             _molem_mittere(t, optima);
         }
+        commentarius_incipere(linea, "rupes metere");
         (vacuum)_moles_metere(t, II);
+        commentarius_finire(linea);
     }
     alioquin si (t->vestita)
     {
@@ -3317,10 +3329,14 @@ terrenum_tesserae_curare_circa (
     }
     si (t->gramen_radius > ZEPHYRUM)
     {
+        commentarius_incipere(linea, "gramen curare");
         _gramen_curare(t, tx, t_z);
+        commentarius_finire(linea);
     }
+    commentarius_incipere(linea, "fenestra gressus");
     _fenestram_curare(t, terrenum_tesserae_index(gressus_x),
         terrenum_tesserae_index(gressus_z));
+    commentarius_finire(linea);
     redde structae;
 }
 

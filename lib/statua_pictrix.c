@@ -153,7 +153,7 @@ structura StatuaPictrix {
     PictrixApparatus  lucidi[FACIES_NUMERUS];    /* sine lucernis */
     PictrixApparatus  lucerni[FACIES_NUMERUS];   /* cum lucernis aut
                                  * luce a parietibus reddita */
-                 b32  lucernis_utendum;          /* hoc quadro */
+                 b32 lucernis_utendum;          /* hoc quadro */
     /* PROFUNDITAS PRAEVIA: res quae nihil excidunt primum sine colore
      * pinguntur (praevii), deinde ut lucidi (solidi); ita focis
      * densis pixela sola quae videntur illuminantur. Cum primum
@@ -620,7 +620,10 @@ _texturam_tenere (
             redde k;
         }
     }
+    commentarius_incipere(pictrix_commentarii_linea(sp->pictrix),
+        "texturae clavis");
     clavis = _clavis_nota(sp, imago);
+    commentarius_finire(pictrix_commentarii_linea(sp->pictrix));
     per (k = ZEPHYRUM; k < STATUA_PICTRIX_TEXTURAE_MAXIMAE
         && k <= (s32)sp->texturarum_summa; k++)
     {
@@ -687,12 +690,17 @@ _geometriam_tenere (
       StatuaPictrix* sp,
     constans Statua* s)
 {
-            Clavis clavis = _clavis_geometriae(s);
-    PiscinaNotatio nota;
-      StatuaTextus textus;
-               s32 liber  = SINE_INDICE;
-               s32 k;
+  CommentariiLinea* linea = pictrix_commentarii_linea(sp->pictrix);
+            Clavis  clavis;
+    PiscinaNotatio  nota;
+      StatuaTextus  textus;
+               s32  liber  = SINE_INDICE;
+               s32  k;
+               b32  factus = VERUM;
 
+    commentarius_incipere(linea, "geometriae clavis");
+    clavis = _clavis_geometriae(s);
+    commentarius_finire(linea);
     per (k = ZEPHYRUM; k < STATUA_PICTRIX_STATUAE_MAXIMAE
         && k <= (s32)sp->geometriarum_summa; k++)
     {
@@ -722,7 +730,13 @@ _geometriam_tenere (
     {
         textus = *s->textus;
     }
-    alioquin si (!statua_textum_struere(s, sp->piscina, &textus))
+    alioquin
+    {
+        commentarius_incipere(linea, "vertices coniungere");
+        factus = statua_textum_struere(s, sp->piscina, &textus);
+        commentarius_finire(linea);
+    }
+    si (!factus)
     {
         piscina_reficere(sp->piscina, nota);
         redde SINE_INDICE;
@@ -2497,6 +2511,12 @@ _pictionem_componere (
             ? sp->herbae_focorum[facies] : sp->herbosi[facies];
         propria->tabulae[2]  = materia->herbosa;
     }
+    /* res cedens dum velum adest: umbrator apertus velum non habet */
+    alioquin si (   materia && materia->cedens && sp->velum_adest
+                 && c->apparatus == sp->lucidi)
+    {
+        pictio->apparatus = sp->lucerni[facies];
+    }
     /* res quae hoc quadro nihil excidit: profunditas eius praevia */
     alioquin si (   sp->solidis_utendum && c->apparatus == sp->lucerni
                  && propria->varia[0] <= 0.0f
@@ -4022,8 +4042,8 @@ statua_pictrix_focos_praeparare (
     {
         redde FALSUM;
     }
-    herbae  = _herbas_focorum_parare(sp);
-    solidi  = _solidos_parare(sp);
+    herbae = _herbas_focorum_parare(sp);
+    solidi = _solidos_parare(sp);
     redde _focos_struere(sp, VERUM) && herbae && solidi;
 }
 

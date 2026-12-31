@@ -1,6 +1,6 @@
-/* aves_pictura.h - AVES PARVAE PICTAE: turdus migratorius et garrulus
- * caeruleus, ex triangulis in codice facti, positura quaeque statua
- * una
+/* aves_pictura.h - AVES PARVAE PICTAE: turdus migratorius, garrulus
+ * caeruleus, cardinalis, carduelis, parus, larus, picus, ex triangulis
+ * in codice facti, positura quaeque statua una
  *
  * Omnes colores in tabula una parva stant (aves_picturam_struere eam
  * facit), ergo avis tota materia una est: pictio una per avem, et aves
@@ -45,7 +45,9 @@ nomen enumeratio {
     AVIS_CURRENS_DEXTRO,
     AVIS_PRONA,               /* rostrum in humo */
     AVIS_TRAHENS,             /* retro nititur; turdus vermem tenet */
-    AVIS_CANTANS,             /* rostrum patet; garruli crista stat */
+    AVIS_CANTANS,             /* rostrum patet; crista stat */
+    AVIS_HAERENS,             /* in trunco; picus solus */
+    AVIS_TUNDENS,             /* rostrum in ligno; picus solus */
     AVIUM_FORMAE
 } AvisForma;
 

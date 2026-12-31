@@ -86,6 +86,7 @@
 
 #include "latina.h"
 #include "piscina.h"
+#include "commentarius.h"
 
 /* <aedilis corpus="lib/opifices.c"/> */
 
@@ -205,6 +206,40 @@ opifices_exspectare (
            Opifices* o,
     OpificisTessera  tessera,
                 s64  ms);
+
+/*
+ * COMMENTARIUS (commentarius.h): cum positus est, ordo ipse initium et
+ * finem cuiusque operis in linea operarii sui notat. Opus nihil inde
+ * videt, exitus nihil mutatur (R8). Commentarius ordinem superet.
+ * @titulus lineas nominat ("terra 1", "terra 2").
+ */
+vacuum
+opifices_commentarium_ponere (
+              Opifices* o,
+          Commentarius* c,
+    constans character* titulus);
+
+/* quo titulo opera huius functionis notentur (litterae constantes);
+ * sine hoc "opus". Summum OPIFICES_TITULI_MAXIMI, ceterae "opus" */
+#define OPIFICES_TITULI_MAXIMI  XXXII
+
+vacuum
+opifices_opus_nominare (
+              Opifices* o,
+          OpificisOpus  opus,
+    constans character* titulus);
+
+/* linea domini, ut bibliothecae quae ordinem tenent partes suas in
+ * filo vocantis notent. NIHIL sine commentario */
+CommentariiLinea*
+opifices_linea_domini (
+    constans Opifices* o);
+
+/* linea fili quod opus nunc currit, ut opus partes SUAS notet. NIHIL
+ * sine commentario aut contextu */
+CommentariiLinea*
+opificis_linea (
+    constans OpificisContextus* contextus);
 
 nomen structura {
     i32 operarii;

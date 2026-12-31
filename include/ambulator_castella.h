@@ -209,4 +209,10 @@ ambulator_castella_proximum (
                        s64* locus_x,
                        s64* locus_z);
 
+/* opera murorum in commentario notare (commentarius.h) */
+vacuum
+ambulator_castella_commentarium_ponere (
+    AmbulatorCastella* c,
+         Commentarius* commentarius);
+
 #endif /* AMBULATOR_CASTELLA_H */
