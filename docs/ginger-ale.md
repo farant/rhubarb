@@ -1341,7 +1341,7 @@ characters (`harena.circus.per`; floors 8, 20 and 32, `-circus`): A drives, X
 brakes, B or a trigger hops and drifts, and a long drift gives a boost. On floor 4, and
 then every few floors (`harena.vorago.per`), you are a hole instead: you
 swallow the things on a table, then the whole room, then a hall with a
-stone golem and the rubble over the stairs; `-vorago` starts there, `-alchemista` in the alchemist's lab with two trolls (every second hole floor). On floor 7, and then every few floors
+stone golem and the rubble over the stairs; `-vorago` starts there, `-alchemista` in the alchemist's lab with two trolls (every second hole floor), `-ludicrum` in the courtyard of a wooden toy castle that two monsters have set up on their table (every third hole floor, only with this option). On floor 7, and then every few floors
 (`harena.bellum.per`), you cross a battlefield: an endless stream of enemies
 walks down three lanes, friendly towers shoot at them, and halfway you defend
 a crystal for 30 seconds before the way to the stairs opens; `-bellum` starts
@@ -1394,6 +1394,8 @@ down, so `-solum 7` is the battlefield.
 | `harena_vorago` | The rules of a hole floor, phase by phase: table, room, golem hall, rubble, then your own character walks down the stairs. Cannot be lost. | `harena_vorago_incipere(&vorago, &pugna, &mores, semen, profunditas)` |
 | `harena_vorago_scaena` | One set of things with its physics and its hole; what every phase shares. | `harena_scaena_agere(&scaena, &devoratio)` |
 | `harena_vorago_aula` | The last hall: thrown boulders feed the hole until the golem fits; in the lab two trolls stand there instead. | `harena_aula_gradi(&aula, &pugna, &mores, NIHIL, x, z, &devoratio)` |
+| `harena_ludicrum` | The toy castle on the table: loose wooden blocks, figures on stands, and the courtyard in which the hole starts. | `harena_ludicrum_instruere(res, semen)` |
+| `harena_ludicrum_pictura` | The models of the toys: blocks painted like stone but bare wood underneath, trees, a die, painted grass. | `harena_ludicrum_fingere(&faber, genus, varietas)` |
 | `harena_vorago_voces` | What the creatures say or think about the hole: short lines by cause, at most three at a time. | `harena_voces_gradi(&voces, &visa)` |
 | `harena_vorago_sermones` | All the lines, one per row, by speaker, cause, room and thing; add yours here. | `harena_vorago_sermones(&numerus)` |
 | `sermones` | Picks a line from any table and remembers what was heard, so nothing comes again soon. | `sermones_eligere(tabula, numerus, &memoria, &petitum, &sors)` |
