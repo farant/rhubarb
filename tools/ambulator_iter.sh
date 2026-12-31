@@ -5,8 +5,12 @@
 #
 # Usus: ./tools/ambulator_iter.sh [-binarium VIA] [-fructus DIR]
 #                                 [ITER...] [-- OPTIO...]
+#         ./tools/ambulator_iter.sh -scaenae [-binarium VIA] [-fructus DIR]
+#                                 [TITULUS...] [-- OPTIO...]
 #   ITER       insula (cum reditu post initium novum), oppidum.
 #              Sine ITER: omnia
+#   -scaenae   scaenae certae ex tools/itineraria/scaenae.txt passu fixo
+#              (sine titulo: omnes); actus eosdem quoque cursu reddunt
 #   -binarium  ambulator probandus (ordinarius bin/ambulator)
 #   -fructus   quo imagines, effusiones, servata eant (ordinarium
 #              build/ambulator_iter/TEMPUS; iam exsistens recusatur)
@@ -36,8 +40,10 @@ BINARIUM="bin/ambulator$E"
 FRUCTUS="build/ambulator_iter/$(date +%m%d-%H%M%S)"
 ITINERA=()
 ADDITAE=()
+SCAENAE=0
 while [ $# -gt 0 ]; do
     case "$1" in
+        -scaenae)  SCAENAE=1; shift ;;
         -binarium) BINARIUM="${2:?}"; shift 2 ;;
         -fructus)  FRUCTUS="${2:?}"; shift 2 ;;
         --)        shift; ADDITAE=("$@"); break ;;
@@ -45,7 +51,7 @@ while [ $# -gt 0 ]; do
         *)         ITINERA+=("$1"); shift ;;
     esac
 done
-[ ${#ITINERA[@]} -gt 0 ] || ITINERA=(insula oppidum)
+[ ${#ITINERA[@]} -gt 0 ] || [ "$SCAENAE" -eq 1 ] || ITINERA=(insula oppidum)
 [ -x "$BINARIUM" ] || { echo "ambulator_iter: $BINARIUM deest" >&2; exit 2; }
 [ -e "$FRUCTUS" ] && { echo "ambulator_iter: $FRUCTUS iam est" >&2; exit 2; }
 
@@ -81,13 +87,20 @@ optiones_dare () {
 FRACTAE=0
 # $1 = iter, $2 = plagula
 iter_currere () {
-    local d="$FRUCTUS/$1" exitus
-    mkdir -p "$d" "$FRUCTUS/servata"
+    mkdir -p "$FRUCTUS/$1" "$FRUCTUS/servata"
     optiones_dare "$1" || { echo "ambulator_iter: iter '$1' ignotum" >&2; exit 2; }
+    ludere "$1" "$2"
+}
+
+# $1 = titulus, $2 = plagula; optiones propriae in OPTIONES
+ludere () {
+    local d="$FRUCTUS/$1" exitus
+    mkdir -p "$d"
     nice -n 10 "$BINARIUM" -occulta 1280x720 -sonus 0 -moderamen 0 \
         -editiones 0 -rogationes 0 -res "$RHUBARB_ASSETS" -acta "$d" \
         -secundae "$SECUNDAE" -ficta "@$2" "${OPTIONES[@]}" \
-        ${ADDITAE[@]+"${ADDITAE[@]}"} > "$d/effusio.txt" 2> "$d/errores.txt"
+        ${ADDITAE[@]+"${ADDITAE[@]}"} \
+        < /dev/null > "$d/effusio.txt" 2> "$d/errores.txt"
     exitus=$?
     grep -E '^itinerarium: (BENE|FRACTA|FINIS)' "$d/effusio.txt" \
         | tr -d '\r' | sed 's/^itinerarium: /  /'
@@ -101,7 +114,23 @@ iter_currere () {
 }
 
 INITIUM=$SECONDS
-for i in "${ITINERA[@]}"; do
+if [ "$SCAENAE" -eq 1 ]; then
+    SECUNDAE=240
+    while IFS='|' read -r titulus optiones plagula quadra; do
+        titulus="${titulus%% *}"
+        case "$titulus" in ''|\#*) continue ;; esac
+        if [ ${#ITINERA[@]} -gt 0 ]; then
+            case " ${ITINERA[*]} " in *" $titulus "*) ;; *) continue ;; esac
+        fi
+        echo "$titulus:"
+        read -r -a OPTIONES <<< "$optiones"
+        read -r plagula <<< "$plagula"
+        OPTIONES=(-passus 16 -machina -liber "${OPTIONES[@]}")
+        ludere "$titulus" "tools/itineraria/$plagula"
+    done < <(tr -d '\r' < tools/itineraria/scaenae.txt)
+    ITINERA=()
+fi
+for i in ${ITINERA[@]+"${ITINERA[@]}"}; do
     [ -f "tools/itineraria/$i.iter" ] \
         || { echo "ambulator_iter: tools/itineraria/$i.iter deest" >&2; exit 2; }
     echo "$i:"
