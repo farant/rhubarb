@@ -18,6 +18,7 @@ mundus_lusor_mores_ordinarii (
     m.oculi_inclinatio_minima        = -MUNDUS_OCULI_INCLINATIO_MAXIMA;
     m.oculi_inclinatio_maxima        = 60.0f;
     m.oculi_umerus                   = 0.0f;
+    m.oculus_vicorum                 = FALSUM;
     redde m;
 }
 
@@ -150,6 +151,12 @@ mundus_lusor_oculum_ponere (
     MundusOculiSitus situs = situm_ordinarium(l);
 
     situs.inclinatio  = l->oculi_inclinatio;
+    si (l->oculi_locatus)
+    {
+        situs.lenitur = VERUM;
+        redde mundus_oculum_vici_ponere(&l->mundus, ZEPHYRUM,
+            l->forma.altitudo, &situs, l->oculi_locus, oculus);
+    }
     situs.elatio      = l->oculi_elatio;
     situs.lenitur     = VERUM;
     /* distantia lenita; sub minima mundus_oculum_ponere ipse oculum
@@ -254,6 +261,202 @@ oculi_distantiam_curare (
         l->oculi_distantia, libera, secundae);
 }
 
+/* persona ultra hoc uno gradu mota translata est, non ambulavit */
+#define OCULI_TRANSLATIO  2.0f
+#define OCULI_VELI_ORTUS  0.05f
+#define OCULI_VELI_TEMPUS 0.15f
+/* murus altus a tergo: post hanc moram oculus ipse ad viam vertitur */
+#define OCULI_MORA        0.2f
+/* locus adest, sed linea hac parte per domum currit: item, post moram
+ * longiorem (aliter persona per foramen in tecto spectaretur) */
+#define OCULI_PARS_CELATA 0.3f
+#define OCULI_MORA_CELATI 0.5f
+#define OCULI_VERSIO      140.0f   /* gradus per s */
+/* oculus qui tam diu ad petitum non accedit (inter turres haeret) eo
+ * per sectionem transit */
+#define OCULI_HAESITATIO  0.6f
+#define OCULI_ACCESSUS    0.05f
+/* oculus manu circumductus tantum post petitum currit */
+#define OCULI_MORA_VIAE   3.5f
+
+/* nullus locus intra fines a tergo: gyrus ipse, manu quiescente, ad
+ * viam proximam vertitur */
+interior vacuum
+ad_viam_vertere (
+                 MundusLusor* l,
+    constans MundusOculiSitus* situs,
+          StereometriaVector  petitus,
+                         f32  secundae)
+{
+    f32 delta;
+    f32 gradus = OCULI_VERSIO * secundae;
+    b32 celatur;
+
+    si (mundus_lusor_vertit(l))
+    {
+        l->oculi_vertitur   = FALSUM;
+        l->oculi_angustiae  = 0.0f;
+        redde;
+    }
+    si (!l->oculi_vertitur)
+    {
+        celatur = l->oculi_electio.valet && mundus_oculi_vici_tegitur(
+            l->mundus.solum, petitus, &l->corpus, l->forma.altitudo)
+            > OCULI_PARS_CELATA;
+        l->oculi_angustiae = l->oculi_electio.valet && !celatur ? 0.0f
+            : l->oculi_angustiae + secundae;
+        si (l->oculi_angustiae < (celatur ? OCULI_MORA_CELATI
+            : OCULI_MORA))
+        {
+            redde;
+        }
+        l->oculi_angustiae  = 0.0f;
+        l->oculi_vertitur   = VERUM;
+        l->oculi_versus     = mundus_oculi_vici_gyrus(&l->mundus,
+            ZEPHYRUM, l->forma.altitudo, situs);
+    }
+    delta = l->oculi_versus - l->oculi_gyrus;
+    delta -= delta > 180.0f ? 360.0f : 0.0f;
+    delta += delta < -180.0f ? 360.0f : 0.0f;
+    si (delta > gradus || delta < -gradus)
+    {
+        l->oculi_gyrus += delta > 0.0f ? gradus : -gradus;
+    }
+    alioquin
+    {
+        l->oculi_gyrus     = l->oculi_versus;
+        l->oculi_vertitur  = FALSUM;
+    }
+    l->oculi_gyrus += l->oculi_gyrus < 0.0f ? 360.0f : 0.0f;
+    l->oculi_gyrus -= l->oculi_gyrus >= 360.0f ? 360.0f : 0.0f;
+}
+
+/* oculus vicorum: locus in mundo ad petitum lenitur */
+interior vacuum
+oculum_vicorum_curare (
+    MundusLusor* l,
+            f32  secundae)
+{
+        MundusOculiSitus situs  = situm_ordinarium(l);
+      StereometriaVector corpus = stereometria_vector(l->corpus.x,
+          l->corpus.y, l->corpus.z);
+      StereometriaVector passus;
+      StereometriaVector petitus;
+      StereometriaVector delta;
+                     f32 longa;
+                     f32 gradus;
+                     b32 tegitur;
+
+    situs.inclinatio = l->oculi_inclinatio;
+    si (!l->mores.oculus_vicorum && !l->oculi_locatus)
+    {
+        redde;
+    }
+    passus = stereometria_subtrahere(corpus, l->oculi_corpus);
+    si (stereometria_longitudo(passus) > OCULI_TRANSLATIO)
+    {
+        /* persona translata: oculus de novo locatur */
+        l->oculi_locatus    = FALSUM;
+        l->oculi_vertitur   = FALSUM;
+        l->oculi_angustiae  = 0.0f;
+        si (!l->mores.oculus_vicorum)
+        {
+            redde;
+        }
+    }
+    si (l->mores.oculus_vicorum)
+    {
+        si (!mundus_oculi_vici_petere(&l->mundus, ZEPHYRUM,
+            l->forma.altitudo, &situs, &l->oculi_electio, &petitus))
+        {
+            redde;
+        }
+        si (!l->oculi_locatus && !l->oculi_electio.valet)
+        {
+            /* initio nihil lenitur: statim ad viam */
+            situs.gyrus     = mundus_oculi_vici_gyrus(&l->mundus,
+                ZEPHYRUM, l->forma.altitudo, &situs);
+            l->oculi_gyrus  = situs.gyrus;
+            (vacuum)mundus_oculi_vici_petere(&l->mundus, ZEPHYRUM,
+                l->forma.altitudo, &situs, &l->oculi_electio, &petitus);
+        }
+        ad_viam_vertere(l, &situs, petitus, secundae);
+        si (   l->oculi_locatus && !l->oculi_electio.valet
+            && !mundus_lusor_vertit(l))
+        {
+            /* dum vertitur: ubi est manet, nec propius it */
+            petitus = stereometria_addere(l->oculi_locus,
+                stereometria_subtrahere(corpus, l->oculi_corpus));
+        }
+    }
+    alioquin
+    {
+        /* extra vicum: ad oculum ordinarium redit, deinde solvitur */
+        StatuaOculus o;
+
+        l->oculi_locatus = FALSUM;
+        si (!mundus_lusor_oculum_ponere(l, &o))
+        {
+            redde;
+        }
+        l->oculi_locatus = VERUM;
+        petitus = o.locus;
+    }
+    longa = stereometria_longitudo(stereometria_subtrahere(petitus,
+        l->oculi_locus));
+    si (   !l->oculi_locatus || longa < OCULI_MORA_VIAE
+        || longa < l->oculi_proximum - OCULI_ACCESSUS)
+    {
+        l->oculi_haesit    = 0.0f;
+        l->oculi_proximum  = longa;
+    }
+    alioquin
+    {
+        l->oculi_haesit += secundae;
+    }
+    si (!l->oculi_locatus || l->oculi_haesit > OCULI_HAESITATIO)
+    {
+        l->oculi_haesit   = 0.0f;
+        l->oculi_proximum = 0.0f;
+        l->oculi_locus    = petitus;
+        l->oculi_locatus  = VERUM;
+        l->oculi_velum    = mundus_oculi_vici_tegitur(l->mundus.solum,
+            petitus, &l->corpus, l->forma.altitudo) > 0.0f ? 1.0f
+            : 0.0f;
+    }
+    alioquin
+    {
+        /* cum persona, deinde lenite ad petitum */
+        longa = stereometria_longitudo(passus);
+        mundus_oculi_vici_movere(l->mundus.solum, &l->oculi_locus,
+            stereometria_addere(l->oculi_locus, passus), longa);
+        delta   = stereometria_subtrahere(petitus, l->oculi_locus);
+        longa   = stereometria_longitudo(delta);
+        gradus  = longa * (1.0f - (f32)exp(-(f64)secundae
+            / (f64)MUNDUS_OCULI_VICI_SEQUELA));
+        gradus  = gradus > MUNDUS_OCULI_VICI_CELERITAS * secundae
+            ? MUNDUS_OCULI_VICI_CELERITAS * secundae : gradus;
+        si (longa < 0.01f)
+        {
+            gradus = longa;
+        }
+        mundus_oculi_vici_movere(l->mundus.solum, &l->oculi_locus,
+            petitus, gradus);
+        si (!l->mores.oculus_vicorum && longa < 0.05f)
+        {
+            l->oculi_locatus = FALSUM;
+        }
+    }
+    l->oculi_corpus = corpus;
+    tegitur         = l->oculi_locatus && mundus_oculi_vici_tegitur(
+        l->mundus.solum, l->oculi_locus, &l->corpus, l->forma.altitudo)
+        > 0.0f;
+    l->oculi_velum += tegitur ? secundae / OCULI_VELI_ORTUS
+        : -secundae / OCULI_VELI_TEMPUS;
+    l->oculi_velum  = l->oculi_velum < 0.0f ? 0.0f
+        : l->oculi_velum > 1.0f ? 1.0f : l->oculi_velum;
+}
+
 /* oculum liberum per 'secundae' vertere */
 interior vacuum
 oculum_vertere (
@@ -324,6 +527,7 @@ mundus_lusor_oculum_curare (
     }
     oculum_vertere(l, secundae);
     oculi_distantiam_curare(l, secundae);
+    oculum_vicorum_curare(l, secundae);
 }
 
 vacuum

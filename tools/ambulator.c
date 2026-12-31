@@ -21,7 +21,8 @@
  *               ponit]
  *              [-locus-graniti 1]
  *              [-oppidum SEMEN [-munia 0|1 [-conclavia 0..5]]
- *               [-vicani NUMERUS] [-fumaria 0|1]:
+ *               [-vicani NUMERUS] [-fumaria 0|1]
+ *               [-oculus-vici 0|1]:
  *               oppidum Italicum; ordinarie cum locis operum
  *               (munia 1), domibus apertis (conclavia 1), vicanis XX
  *               et fumo caminorum]
@@ -609,6 +610,7 @@ nomen structura {
                    b32  locus_graniti;
                    s64  oppidum;    /* -oppidum: semen; 0: nullum */
                    s64  munia;      /* 1: puteus et pistrinum in eo */
+                   s64  oculus_vici; /* 0: oculus vetus in vicis */
                    s64  conclavia;  /* 1: domus intrantur; 2: persona
                                      * ipsa intrat et exit; 3: omnes
                                      * domus ordine; 4: prima, et manet;
@@ -862,6 +864,7 @@ nomen structura {
                       i32  domus_quadra;   /* quadra foris picta */
                       i32  domus_nullae;   /* ex his: nulla domus */
                       i32  domus_ultimae;  /* trianguli quadri ultimi */
+                      b32  oculus_vetus;   /* -oculus-vici 0 */
              OppidumMunia* oppidi_munia;   /* NIHIL: -munia 0 */
          AmbulatorCampana  campana;        /* in ecclesia oppidi */
           AmbulatorVicani  vicani;
@@ -4640,6 +4643,24 @@ _recessus (
         ? ambulator_gigantis_recessus(&cursus->pugna.gigas) : 0.0f;
 }
 
+/* oculus vicorum: intra oppidum et paulo extra moenia */
+#define VICI_SEMI        92.0f
+#define VICI_SUPRA       (-45.0f)
+#define VICI_INFRA       130.0f
+
+interior b32
+_in_vico (
+    constans Cursus* cursus)
+{
+    constans MundusCorpus* c = &cursus->ambulator.latus.lusor.corpus;
+                      f32  x = c->x - OPPIDUM_LOCUS_X;
+                      f32  z = c->z - OPPIDUM_LOCUS_Z;
+
+    redde cursus->oppidum_valet && !cursus->oculus_vetus
+        && x > -VICI_SEMI && x < VICI_SEMI && z > VICI_SUPRA
+        && z < VICI_INFRA;
+}
+
 /* semel per quadrum, ante passum: valores tabulae communis mutati in
  * mores modulorum. Aura coacta metam statim tenet; quae iussu portus
  * lente fluit, ad metam novam pergit */
@@ -4661,6 +4682,8 @@ _constitutionem_curare (
     stelae_mores_ponere(&cursus->stelae.index,
         &cursus->constitutio.stelae);
     cursus->ambulator.latus.lusor.mores  = cursus->constitutio.lusor;
+    cursus->ambulator.latus.lusor.mores.oculus_vicorum =
+        _in_vico(cursus);
     /* gigas vigilans: oculus leniter recedit */
     cursus->ambulator.latus.lusor.mores.oculi_distantia *= 1.0f
         + (cursus->constitutio.gigantes.recessus - 1.0f)
@@ -6081,6 +6104,7 @@ _terrenum_parare (
         redde FALSUM;
     }
     cursus->oppidum_valet = optiones->oppidum > ZEPHYRUM;
+    cursus->oculus_vetus  = optiones->oculus_vici == ZEPHYRUM;
     si (cursus->oppidum_valet)
     {
         OppidumPraecepta praecepta = oppidum_praecepta_ordinaria();
@@ -7441,6 +7465,17 @@ _lucem_quadri (
     _foramina_in_lucem(cursus, &lux);
     _aciem_in_lucem(cursus, oculus, &lux);
     _aquam_in_lucem(cursus, &lux);
+    si (cursus->ambulator.latus.lusor.oculi_locatus)
+    {
+        constans MundusLusor* l = &cursus->ambulator.latus.lusor;
+
+        /* domus quae personam celat cedit */
+        lux.velum[ZEPHYRUM]  = l->corpus.x;
+        lux.velum[I]         = l->corpus.y + l->forma.altitudo
+            * MUNDUS_OCULI_SCOPUS;
+        lux.velum[II]        = l->corpus.z;
+        lux.velum[III]       = l->oculi_velum;
+    }
     redde lux;
 }
 
@@ -9088,10 +9123,21 @@ _ostium_transire (
         cursus->conclave_exeundum  = FALSUM;
         cursus->in_conclavi        = FALSUM;
         _ante_ianuam_ponere(cursus, cursus->conclavis_index);
-        /* baculus adhuc tentus a domo ducit, nec statim redit */
-        cursus->ambulator.latus.lusor.oculi_gyrus =
-            oppidum_conclave_gyrus_foris(
-            &cursus->conclavia[cursus->conclavis_index]);
+        /* baculus adhuc tentus a domo ducit, nec statim redit; oculus
+         * secundum viam, ubi locus ei est */
+        {
+                 MundusLusor* l = &cursus->ambulator.latus.lusor;
+            MundusOculiSitus  situs = mundus_oculi_situs(
+                oppidum_conclave_gyrus_foris(
+                &cursus->conclavia[cursus->conclavis_index]));
+
+            l->oculi_gyrus      = cursus->oculus_vetus ? situs.gyrus
+                : mundus_oculi_gyrus_liber(&l->mundus, ZEPHYRUM,
+                    l->forma.altitudo, &situs);
+            l->oculi_locatus    = FALSUM;
+            l->oculi_vertitur   = FALSUM;
+            l->oculi_angustiae  = 0.0f;
+        }
         cursus->ostium_tacet = VERUM;
         ambulator_pingendum_ponere(&cursus->ambulator);
         imprimere("ambulator: conclave: foras\n");
@@ -10905,6 +10951,7 @@ _optiones_legere (
     optiones->orbis               = ZEPHYRUM;
     optiones->locus_tofi          = TERRENUM_TOFI_LOCORUM;
     optiones->munia               = I;
+    optiones->oculus_vici         = I;
     optiones->conclavia           = I;
     optiones->vicani              = XX;
     optiones->fumaria             = I;
@@ -11471,6 +11518,11 @@ _optiones_legere (
         {
             bene = _numerum_legere(valor, ZEPHYRUM, 9999,
                 &optiones->oppidum);
+        }
+        alioquin si (strcmp(argv[k], "-oculus-vici") == ZEPHYRUM)
+        {
+            bene = _numerum_legere(valor, ZEPHYRUM, I,
+                &optiones->oculus_vici);
         }
         alioquin si (strcmp(argv[k], "-munia") == ZEPHYRUM)
         {

@@ -2200,6 +2200,7 @@ _colores (
         }
         /* oppidum e longinquo quoque videtur */
         (vacuum)statua_structor_materia_ubique(s, m, VERUM);
+        (vacuum)statua_structor_materia_cedens(s, m, VERUM);
     }
     redde VERUM;
 }

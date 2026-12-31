@@ -471,6 +471,11 @@ nomen structura {
      * neque umbram iaciunt; parietes putei statua ordinaria sunt.
      * Radius ZEPHYRUS (ordinarius): nullus, pictura eadem */
     f32 puteus[III];
+    /* VELUM: xyz scopus personae in mundo, vis 0 .. 1. Materiae
+     * CEDENTES (StatuaMateria.cedens) inter oculum et eum, in cono ad
+     * personam lato, non pinguntur. Vis ZEPHYRUS (ordinarius): nullum,
+     * pictura eadem */
+    f32 velum[IV];
     /* FOCI: ignes et lucernae prope locum, sine umbris. Cum quadrato
      * distantiae cadunt et ad radium suum evanescunt. In via lucis
      * sola. Numerus ZEPHYRUS (ordinarius): nulli, pictura eadem;

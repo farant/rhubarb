@@ -199,6 +199,92 @@ mundus_oculi_elationem_lenire (
     f32 secundae);
 
 /*
+ * OCULUS VICORUM - inter domus altas. Oculus nec propius nec
+ * praeruptius fines infra datos it; ubi linea libera deest, ultra
+ * domum aut super tectum eius stat (semper in aere libero), et quod
+ * interponitur pictor EXCIDIT (mundus_oculi_vici_tegitur). Locus eius
+ * in mundo servatur et celeritate finita movetur: tectum supra scandit,
+ * murum numquam intrat.
+ */
+#define MUNDUS_OCULI_VICI_MINIMA       4.0f
+#define MUNDUS_OCULI_VICI_MAXIMA       11.0f
+#define MUNDUS_OCULI_VICI_INCLINATIO   46.0f
+#define MUNDUS_OCULI_VICI_CELERITAS    21.0f   /* unitates per s */
+#define MUNDUS_OCULI_VICI_SEQUELA      0.14f   /* secundae */
+
+/* electio prior: inclinatio addita et distantia manent nisi alia satis
+ * melior est (ne oculus inter duas pares titubet) */
+nomen structura {
+    f32 elatio;
+    f32 distantia;
+    b32 valet;
+} MundusOculiElectio;
+
+/*
+ * mundus_oculi_vici_petere - ubi oculus stare debeat
+ *
+ * @situs: distantia PLENA; elatio neglegitur
+ * @electio: prior; nova scribitur
+ * @petitus: locus in mundo, liber
+ * Redde: FALSUM si argumenta mala; VERUM etiam cum nullus locus intra
+ * fines liber est (tunc ut mundus_oculum_ponere)
+ */
+b32
+mundus_oculi_vici_petere (
+              constans Mundus* mundus,
+                          i32  sequens,
+                          f32  altitudo,
+    constans MundusOculiSitus* situs,
+           MundusOculiElectio* electio,
+           StereometriaVector* petitus);
+
+/* locum 'oculus' (liberum) versus 'petitum' per viam <= 'via' movere:
+ * per aerem liberum, super tecta; numquam in molem */
+vacuum
+mundus_oculi_vici_movere (
+    constans MundusSolum* solum,
+      StereometriaVector* oculus,
+      StereometriaVector  petitus,
+                     f32  via);
+
+/* gyrus quo oculus a tergo maxime liber est (secundum viam); inter
+ * pares propior ad situs->gyrum. Post ianuam exitam */
+f32
+mundus_oculi_gyrus_liber (
+              constans Mundus* mundus,
+                          i32  sequens,
+                          f32  altitudo,
+    constans MundusOculiSitus* situs);
+
+/* gyrus proximus ad situs->gyrum unde locus intra fines adest (murus
+ * altus a tergo); situs->gyrus ipse si nullus */
+f32
+mundus_oculi_vici_gyrus (
+              constans Mundus* mundus,
+                          i32  sequens,
+                          f32  altitudo,
+    constans MundusOculiSitus* situs);
+
+/* quanta pars lineae (0 .. 1) inter oculum et corpus in mole currit;
+ * lamina transita saltem 0.02 dat; 0: nihil interponitur */
+f32
+mundus_oculi_vici_tegitur (
+     constans MundusSolum* solum,
+       StereometriaVector  oculus,
+    constans MundusCorpus* corpus,
+                      f32  altitudo);
+
+/* oculus in loco dato ad corpus directus */
+b32
+mundus_oculum_vici_ponere (
+              constans Mundus* mundus,
+                          i32  sequens,
+                          f32  altitudo,
+    constans MundusOculiSitus* situs,
+           StereometriaVector  locus,
+                 StatuaOculus* oculus);
+
+/*
  * mundus_oculum_in_punctum - oculum ad punctum datum dirigere, sine
  * corpore et sine impedimentis (visus altus: tormentum dirigens)
  *

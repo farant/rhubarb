@@ -2060,7 +2060,8 @@ _pictionem_componere (
             + (materia->horizontis ? 8.0f : 0.0f)
             + (materia->perforabilis && !materia->ubique ? 16.0f
                 : 0.0f)
-            + (materia->ubique ? 32.0f : 0.0f);
+            + (materia->ubique ? 32.0f : 0.0f)
+            + (materia->cedens ? 64.0f : 0.0f);
         propria->tempestas[2]  = materia->ventosa;
         propria->tempestas[3]  = materia->tremula;
         propria->varia[3]      = materia->metallum;
@@ -2794,6 +2795,7 @@ statua_pictrix_lux_ordinaria (vacuum)
         NIHIL,                      /* vapores: nulli */
         ZEPHYRUM,
         { 0.0f, 0.0f, 0.0f },       /* puteus: nullus */
+        { 0.0f, 0.0f, 0.0f, 0.0f }, /* velum: nullum */
         { { { 0.0f, 0.0f, 0.0f }, 0.0f, { 0.0f, 0.0f, 0.0f } } },
         ZEPHYRUM                    /* foci: nulli */
     };
@@ -2811,6 +2813,29 @@ _puteum_ponere (
     truncus->puteus[I]         = l->puteus[II] > 0.0f
         ? l->puteus[II] : 0.0f;
     truncus->puteus[II]        = l->puteus[I];
+}
+
+/* VELUM in truncum quadri: scopus in spatium oculi */
+interior vacuum
+_velum_ponere (
+                  TruncusQuadri* truncus,
+      constans StatuaPictrixLux* l,
+             StereometriaMatrix  visus)
+{
+    StereometriaVector p;
+                   f32 w = 1.0f;
+
+    si (!(l->velum[III] > 0.0f))
+    {
+        redde;
+    }
+    p = stereometria_punctum_transformare(visus, stereometria_vector(
+        l->velum[ZEPHYRUM], l->velum[I], l->velum[II]), &w);
+    truncus->velum[ZEPHYRUM]  = p.x;
+    truncus->velum[I]         = p.y;
+    truncus->velum[II]        = p.z;
+    truncus->velum[III]       = l->velum[III] < 1.0f ? l->velum[III]
+        : 1.0f;
 }
 
 /* FOCI in truncum quadri: loci mundi in spatium oculi eunt. Truncus
@@ -3103,6 +3128,7 @@ statua_pictrix_scaenam_pingere (
     _umbras_nubium_ponere(&truncus, &l, sol);
     _ventum_ponere(&truncus, &l, visus, inversa);
     _puteum_ponere(&truncus, &l);
+    _velum_ponere(&truncus, &l, visus);
     _focos_ponere(&truncus, &l, visus);
     si (   l.umbrarum_distantia > 0.0f && oculus->illuminatum
         && !_umbras_parare(sp, locatae, numerus, oculus,

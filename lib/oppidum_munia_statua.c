@@ -1699,6 +1699,7 @@ _colores (
         }
         prima = k == ZEPHYRUM ? m : prima;
         (vacuum)statua_structor_materia_ubique(s, m, VERUM);
+        (vacuum)statua_structor_materia_cedens(s, m, VERUM);
         si (k == TINCTA_AQUA || k == TINCTA_HUMOR)
         {
             (vacuum)statua_structor_materiam_polire(s, m, 0.85f, 0.0f);

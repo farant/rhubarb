@@ -86,3 +86,29 @@ straight back out when something crossed the line.
   trunk crossing the line; giving the line thickness so easing starts
   before contact; the pull-in itself is still instant; no test of the
   `mundus_latus` wiring (only the two library functions are tested).
+
+## 2026-12-31 - oculus vicorum (town camera)
+
+In a narrow lane the ordinary follow camera had only two answers to a
+wall behind the player: go closer or climb over the head. Leaving a house
+gave a view straight down on the hat. `MundusLusorMores.oculus_vicorum`
+(off by default; the walker sets it inside the hill town only) uses
+another rule set, in `mundus_oculi_vici_*`:
+
+- The eye has a place in the WORLD (`oculi_locus`) and moves there with a
+  finite speed. It goes over a roof, never through a wall.
+- Limits: 4 units and 46 degrees. Among the places inside the limits a
+  price decides (added steepness, distance from 7, hidden or not), with a
+  bonus for the present choice so that it does not waver.
+- A place beyond or above a house is allowed; the renderer then cuts the
+  house out (`StatuaPictrixLux.velum`, `StatuaMateria.cedens`, sign 64).
+  Shadows are kept, and the ground below the knees is never cut.
+- No place inside the limits, or the line runs through a house for more
+  than 30 %: after a short wait the eye turns to the lane by itself. Never
+  while the player is turning it by hand; then the old rule still helps.
+- After a door: `mundus_oculi_gyrus_liber` picks the free direction.
+- Stuck between towers for 0.6 s: a cut. The lag behind a hand-turned
+  view is up to about 3 units, so only more than 3.5 counts as stuck.
+
+`probatio_oppidum_tecta`, section `vicus`, measures all this from every
+door of five towns. `-oculus-vici 0` in the walker brings the old one back.

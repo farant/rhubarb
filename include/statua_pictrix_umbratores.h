@@ -34,6 +34,7 @@ nomen structura {
     f32 foraminis_lati_ora[IV];
     f32 horizontis_caligo[IV];
     f32 puteus[IV];
+    f32 velum[IV];
     f32 foci_modus[IV];
     f32 focus_a[IV];
     f32 focus_b[IV];
