@@ -83,18 +83,54 @@ hic_manens constans MuniaDescriptio DESCRIPTIONES[MUNIA_GENERUM] = {
             { MUNIA_MUNUS_VICINUS, MUNIA_ACTIO_EMIT,
                 MUNIA_INSTRUMENTUM_CORBIS, 1, 0, 32, FALSUM, 64 }
         }
+    },
+    {
+        /* prope portam, ubi iumenta et plaustra adveniunt; a foro
+         * procul propter strepitum et ignem */
+        "smithy", MUNIA_SEDES_PARIES,
+        III, { MUNIA_RES_CARBO, MUNIA_RES_FERRUM, MUNIA_RES_AQUA, 0 },
+        I, { MUNIA_RES_FERRAMENTA, 0, 0, 0 },
+        III, {
+            { MUNIA_A_PORTA, 60 * U, 1000 },
+            { MUNIA_AB_AREA, 24 * U, -400 },
+            { MUNIA_AB_AQUA, 60 * U, 200 },
+            { 0, 0, 0 }
+        },
+        VIII, {
+            { MUNIA_PARS_FORNAX, PARIES, -I, 0, 0, VERUM, FALSUM,
+                1024 },
+            { MUNIA_PARS_INCUS, PARIES, 0, 0, 0, VERUM, FALSUM, 1024 },
+            { MUNIA_PARS_LACUS, PARIES, 1, 0, 0, FALSUM, FALSUM, 1024 },
+            { MUNIA_PARS_CARBONES, PARIES, 0, 0, 0, FALSUM, FALSUM,
+                700 },
+            { MUNIA_PARS_ARMA, HAERET, 1, 0, 0, FALSUM, FALSUM, 800 },
+            { MUNIA_PARS_SIGNUM, HAERET, 1, 0, 0, FALSUM, FALSUM,
+                1024 },
+            { MUNIA_PARS_FULIGO, HAERET, 0, 0, 0, FALSUM, FALSUM, 900 },
+            { MUNIA_PARS_FUMUS, HAERET, 0, 0, 0, FALSUM, VERUM, 900 }
+        },
+        III, {
+            { MUNIA_MUNUS_FABER, MUNIA_ACTIO_CALEFACIT,
+                MUNIA_INSTRUMENTUM_FORCEPS, 0, 0, 24, FALSUM, 64 },
+            { MUNIA_MUNUS_FABER, MUNIA_ACTIO_TUNDIT,
+                MUNIA_INSTRUMENTUM_MALLEUS, 1, 0, 24, FALSUM, 56 },
+            { MUNIA_MUNUS_VICINUS, MUNIA_ACTIO_EMIT,
+                MUNIA_INSTRUMENTUM_CORBIS, 1, 0, 62, FALSUM, 64 }
+        }
     }
 };
 
 hic_manens constans character* constans TITULI_RERUM[MUNIA_RERUM] = {
-    "water", "firewood", "flour", "bread", "ash"
+    "water", "firewood", "flour", "bread", "ash", "charcoal", "iron",
+    "ironware"
 };
 
 hic_manens constans character* constans TITULI_PARTIUM[MUNIA_PARTIUM] =
     {
     "well head", "trough", "bucket", "oven", "counter", "loaves",
         "sign",
-    "woodpile", "sacks", "ash heap", "soot", "damp ground", "smoke"
+    "woodpile", "sacks", "ash heap", "soot", "damp ground", "smoke",
+    "forge", "anvil", "quenching tub", "charcoal heap", "tools"
 };
 
 /* quomodo quaeque res feratur */
@@ -102,14 +138,18 @@ nomen structura {
     s32 instrumentum;
     s32 vices;
     s32 hora;           /* prima, minuta */
+    s32 raritas;        /* una ex tot domibus rem cotidie petit */
 } Vectura;
 
 hic_manens constans Vectura VECTURAE[MUNIA_RERUM] = {
-    { MUNIA_INSTRUMENTUM_SITULA, IV, 330 },
-    { MUNIA_INSTRUMENTUM_FASCIS, I, 420 },
-    { MUNIA_INSTRUMENTUM_SACCUS, I, 480 },
-    { MUNIA_INSTRUMENTUM_CORBIS, I, 420 },
-    { MUNIA_INSTRUMENTUM_SITULA, I, 660 }
+    { MUNIA_INSTRUMENTUM_SITULA, IV, 330, I },
+    { MUNIA_INSTRUMENTUM_FASCIS, I, 420, I },
+    { MUNIA_INSTRUMENTUM_SACCUS, I, 480, I },
+    { MUNIA_INSTRUMENTUM_CORBIS, I, 420, I },
+    { MUNIA_INSTRUMENTUM_SITULA, I, 660, I },
+    { MUNIA_INSTRUMENTUM_SACCUS, I, 450, I },
+    { MUNIA_INSTRUMENTUM_SACCUS, I, 510, I },
+    { MUNIA_INSTRUMENTUM_CORBIS, I, 600, V }
 };
 
 constans MuniaDescriptio*
@@ -661,8 +701,9 @@ _mandata_scribere (
     {
         per (k = ZEPHYRUM; k < m->nexuum; k++)
         {
-            si (   m->nexus[k].ad == MUNIA_DOMUS
-                && m->nexus[k].a  != MUNIA_FORIS)
+            si (   m->nexus[k].ad                        == MUNIA_DOMUS
+                && m->nexus[k].a                         != MUNIA_FORIS
+                && i % VECTURAE[m->nexus[k].res].raritas == ZEPHYRUM)
             {
                 _mandare(m, k, MUNIA_MUNUS_VICINUS, i);
             }
@@ -733,10 +774,10 @@ munia_struere (
     }
     si (petitio->domuum > ZEPHYRUM)
     {
-        hic_manens constans s32 DOMI[II] = { MUNIA_RES_AQUA,
-            MUNIA_RES_PANIS };
+        hic_manens constans s32 DOMI[III] = { MUNIA_RES_AQUA,
+            MUNIA_RES_PANIS, MUNIA_RES_FERRAMENTA };
 
-        per (i = ZEPHYRUM; i < II; i++)
+        per (i = ZEPHYRUM; i < III; i++)
         {
             s32 fons = MUNIA_FORIS;
 
