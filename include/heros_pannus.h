@@ -2,9 +2,10 @@
  *
  * Laciniae (lacinia_sin, lacinia_dex) figurae in pannum vertuntur;
  * femora, tibiae, coxae, cauda eum pellunt. Membra metita
- * sunt ad PROCYONEM (et vulpi serviunt) et ad FUNGUM, qui pera
- * agnoscitur: pera eius in panno iacet (PannusStatuaInnixum). Sola
- * pictura. Usus quadri: pannus_statua.h.
+ * sunt ad PROCYONEM (et vulpi serviunt), ad FUNGUM, qui pera
+ * agnoscitur (pera eius in panno iacet: PannusStatuaInnixum), et ad
+ * CUNICULAM, cuius stola clausa quattuor nodis constat.
+ * Sola pictura. Usus quadri: pannus_statua.h.
  */
 #ifndef HEROS_PANNUS_H
 #define HEROS_PANNUS_H
@@ -18,7 +19,7 @@
 #include "statua.h"
 
 /* @tituli: nodorum (StatuaFructus.tituli); NIHIL: ordo HeroisArticulus,
- * ut heros_procyon eum dat. NIHIL redditur si figura laciniis caret */
+ * ut heros_procyon eum dat. NIHIL redditur si figura veste laxa caret */
 PannusStatua*
 heros_pannus_creare (
             Piscina* piscina,

@@ -87,3 +87,21 @@ step on the mini, for any of the four. Still to solve with the real
 figure: run and quick turn let a limb in by up to 0.03, and up to 20
 cells of 504 turn their face inward for a moment in a quick turn (a fold,
 not a crossing).
+
+## 2026-12-31 - the rabbit's skirt
+
+Four nodes of the figure (stola_ant, lacinia_sin, stola_post,
+lacinia_dex) become one closed net; 9 rows. Two things differ from a
+jacket:
+
+- `recessus` halved. With the ordinary value a run pressed the front
+  flat on the knees and pulled the sides in: a tube, not a skirt.
+- A floor (`humi`, `pannus_solum_ponere`). In a crouch the waist drops
+  and the hem went under the ground; now it lies on it and the cloth
+  above bulges out. The floor is the figure's own place or its lowest
+  limb end, whichever is lower, so legs hanging over a ledge do not lift
+  the skirt.
+
+5 columns per panel instead of 9: a column on every second ridge, the
+pleats between ride along as offsets. 150 us per step instead of 270
+on the mini, pleats look crisper, and the crouch is fuller.

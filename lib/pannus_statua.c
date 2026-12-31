@@ -9,6 +9,7 @@
                                * paulum intra oram */
 #define MINIMUM    0.000001f
 #define SECTIO_MINIMA  0.5f    /* pars sectionis latissimae */
+#define SOLI_MARGO     0.015f
 
 /* vertex in cella retis: reliquum in axibus cellae */
 nomen structura {
@@ -28,6 +29,7 @@ structura PannusStatua {
     StereometriaMatrix  inversa_sedis;    /* matrix quietis inversa */
     StereometriaMatrix  membra[PANNUS_MEMBRA_MAXIMA];
     StereometriaMatrix  inversae[PANNUS_MEMBRA_MAXIMA];
+    PannusStatuaMembrum  loca_membrorum[PANNUS_MEMBRA_MAXIMA];
     StereometriaMatrix  inversa_innixi;
                    i32* sub_innixo;       /* puncta retis */
                    f32* altitudines;      /* eorum in quiete, supra
@@ -748,6 +750,10 @@ pannus_statua_creare (
     statua_positura(statua, -1, 0.0f, quies);
     p->forma         = *forma;
     p->forma.membra  = NIHIL;
+    per (k = ZEPHYRUM; k < forma->membrorum; k++)
+    {
+        p->loca_membrorum[k] = forma->membra[k];
+    }
     p->statua        = _statuam_excerpere(piscina, statua, forma, quies,
         plagae, plagae_verticum);
     si (!p->statua)
@@ -819,6 +825,29 @@ pannus_statua_creare (
  * Quadrum
  * ================================================== */
 
+/* figurae locus, aut planta infra eum pendens (in rupe, in aqua) */
+interior f32
+_solum (
+    constans PannusStatua* p,
+                      f32  locus)
+{
+    constans PannusStatuaMembrum* m = p->loca_membrorum;
+                              i32 k;
+                              i32 j;
+
+    per (k = ZEPHYRUM; k < p->forma.membrorum; k++)
+    {
+        per (j = ZEPHYRUM; j < II; j++)
+        {
+            f32 y = stereometria_punctum_transformare(p->membra[k], j
+                ? m[k].forma.b : m[k].forma.a, NIHIL).y;
+
+            locus = y < locus ? y : locus;
+        }
+    }
+    redde locus;
+}
+
 vacuum
 pannus_statua_gradi (
                    PannusStatua* p,
@@ -844,6 +873,12 @@ pannus_statua_gradi (
         p->membra[k] = stereometria_multiplicare(*locatio,
             stereometria_multiplicare(matrices[
                 p->forma.membra[k].nodus], p->inversae[k]));
+    }
+    si (p->forma.humi)
+    {
+        pannus_solum_ponere(p->pannus, _solum(p, locatio->e[XIII])
+            + SOLI_MARGO * stereometria_longitudo(stereometria_vector(
+                p->sedes.e[IV], p->sedes.e[V], p->sedes.e[VI])));
     }
     pannus_gradi(p->pannus, p->sedes, p->membra, ventus, dt);
     scala = stereometria_longitudo(stereometria_vector(p->sedes.e[IV],
