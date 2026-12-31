@@ -98,7 +98,7 @@ nomen structura {
                   i32 oblatorum;
                   i32 electus;
                   i32 eligendi_gradus;
-                  b32 tenetur;          /* bulla ab initio pressa */
+                  i32 tenentur;         /* bullae iam pressae: tacent */
                   b32 baculus;          /* directio adhuc tenta */
            TurbaAucta aucta;
          HarenaFragor fragores[HARENA_TURBAE_FRAGORES];

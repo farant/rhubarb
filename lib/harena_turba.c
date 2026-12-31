@@ -1028,7 +1028,7 @@ _offerre (
         laesus, &t->sors, t->oblati);
     t->electus          = t->oblatorum > I ? I : ZEPHYRUM;
     t->eligendi_gradus  = ZEPHYRUM;
-    t->tenetur          = VERUM;
+    t->tenentur         = VII;
     t->baculus          = VERUM;
     t->eligit           = t->oblatorum > ZEPHYRUM;
     /* pictori: lumina stant */
@@ -1106,8 +1106,9 @@ harena_turba_eligere (
    constans PugnaVoluntas* voluntates,
   constans IactusVoluntas* iactus)
 {
-    f32 directio = 0.0f;
-    b32 premitur = FALSUM;
+    f32 directio   = 0.0f;
+    i32 premuntur  = ZEPHYRUM;
+    i32 novae;
     i32 k;
 
     t->captae        = ZEPHYRUM;
@@ -1119,9 +1120,10 @@ harena_turba_eligere (
     per (k = ZEPHYRUM; k < pugna->athletarum; k++)
     {
         /* schirmi dextrum in mundo (1, 1) est: oculus obliquus */
-        directio  += voluntates[k].x - voluntates[k].z;
-        premitur  = premitur || voluntates[k].ictus
-            || voluntates[k].saltus || iactus[k].iacit;
+        directio   += voluntates[k].x - voluntates[k].z;
+        premuntur  |= voluntates[k].ictus ? I : ZEPHYRUM;
+        premuntur  |= voluntates[k].saltus ? II : ZEPHYRUM;
+        premuntur  |= iactus[k].iacit ? IV : ZEPHYRUM;
     }
     si (directio < BACULUS && directio > -BACULUS)
     {
@@ -1133,11 +1135,10 @@ harena_turba_eligere (
         t->electus  = (t->electus + (directio > 0.0f ? I
             : t->oblatorum - I)) % t->oblatorum;
     }
-    si (!premitur)
-    {
-        t->tenetur = FALSUM;
-    }
-    alioquin si (!t->tenetur && t->eligendi_gradus > ELIGENDI_MORA)
+    /* bulla quae iam tenebatur tacet, alias non impedit */
+    novae        = premuntur & ~t->tenentur;
+    t->tenentur  = premuntur;
+    si (novae != ZEPHYRUM && t->eligendi_gradus > ELIGENDI_MORA)
     {
         _sumere(t, pugna, mores);
     }

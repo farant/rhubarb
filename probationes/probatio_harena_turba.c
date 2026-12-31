@@ -196,6 +196,20 @@ _sectio_electio (
     CREDO_AEQUALIS_I32(r->turba.aucta.gradus[dextra.genus], I);
     CREDO_AEQUALIS_I32(r->pugna.passus, passus);
     CREDO_VERUM(r->turba.opus > VIII);
+    /* bulla perpetuo pressa ceteras non impedit */
+    r->turba.lucis = r->turba.opus;
+    dum (!r->turba.eligit)
+    {
+        _gradus(r);
+    }
+    per (k = ZEPHYRUM; k < XL; k++)
+    {
+        _gradus(r);
+    }
+    CREDO_VERUM(r->turba.eligit);
+    r->v[ZEPHYRUM].ictus = VERUM;
+    _gradus(r);
+    CREDO_FALSUM(r->turba.eligit);
 }
 
 /* omnes auctus sumi possunt: nullus bis nodus, nihil iam habitum */
