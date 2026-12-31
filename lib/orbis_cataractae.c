@@ -18,7 +18,10 @@
 /* solum ante labrum iam descendit: reticulum terrae latum est */
 #define SOLUM_ANTE        1.6f
 #define ORA_LONGA         3.0f
-#define ORA_LATA          1.2f
+/* solum pictum craticula rara est: si statim a ripa surgeret, dentes
+ * eius per petram ripae exstarent */
+#define ORA_PLENA         1.0f
+#define ORA_LATA          3.0f
 
 interior f32
 _mundi (
@@ -290,7 +293,7 @@ orbis_cataractae_depressio (
         }
         ora = _gradatio(0.0f, ORA_LONGA, w)
             * _gradatio(0.0f, ORA_LONGA, q->longa - w)
-            * (1.0f - _gradatio(0.0f, ORA_LATA, ripa));
+            * (1.0f - _gradatio(ORA_PLENA, ORA_LATA, ripa));
         redde ora * (ORBIS_CATARACTAE_IMUM + _libra(q, w)
             - _libra(q, w + SOLUM_ANTE));
     }

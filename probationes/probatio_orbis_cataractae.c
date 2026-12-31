@@ -199,8 +199,10 @@ _cataractam_scrutari (
         CREDO_VERUM (terrenum_altitudo(regio, x, z) < aqua - 0.9f);
         CREDO_VERUM (orbis_cataractae_depressio(o->cataractae, x, z,
             -dimidium) >= 0.9f);
+        CREDO_VERUM (orbis_cataractae_depressio(o->cataractae, x, z,
+            1.0f) >= 0.9f);
         CREDO_VERUM (!(orbis_cataractae_depressio(o->cataractae, x, z,
-            1.3f) > 0.0f));
+            3.1f) > 0.0f));
     }
 }
 
