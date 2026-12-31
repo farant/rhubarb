@@ -2880,4 +2880,10 @@
   </vocabulum>
   <vocabulum lemma="sph" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: sphaera partis; lumen_campi.c 2026-12-31"/>
   <vocabulum lemma="xl" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="numerus Romanus 40 in titulo MATERIAE_XL; tools/oppidum.c 2026-12-31"/>
+  <vocabulum lemma="pipitus" lingua="latina" classis="substantivum" nota="vox pulli aut rapuli (a pipire); harena_furtum.c 2026-12-31">
+    <forma textus="pipitus"/>
+  </vocabulum>
+  <vocabulum lemma="pipire" lingua="latina" classis="verbum" nota="pipitum edere (Columella: pulli pipiunt); harena_furtum.c 2026-12-31">
+    <forma textus="pipire"/>
+  </vocabulum>
 </glossarium>

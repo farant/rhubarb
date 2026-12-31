@@ -281,7 +281,7 @@ _supellectilem_struere (
         redde FALSUM;
     }
     s = statua_structor_creare(p->piscina);
-    a = statua_structor_materia(s, 240.0f, 230.0f, 200.0f, FALSUM);
+    a = statua_structor_materia(s, 206.0f, 178.0f, 134.0f, FALSUM);
     statua_structor_capsa(s, a, _v(0.0f, 0.045f, 0.0f), _v(1.5f, 0.02f,
         1.5f));
     si (!harena_formam_finire(p->piscina, s, &p->charta, -I))
@@ -820,7 +820,7 @@ _rem_locare (
                   f32 z = p->rerum_prius[k][I] + (p->rerum_nunc[k][I]
                       - p->rerum_prius[k][I]) * pars;
                   f32 y      = 0.0f;
-                  f32 gyrus  = PI * 0.25f;
+                  f32 gyrus  = -PI * 0.25f; /* latus ad oculum */
 
     si (r->status == FURTI_RES_REDDITA)
     {
