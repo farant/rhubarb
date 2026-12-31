@@ -1706,6 +1706,14 @@ _chartam_aperire (
     redde VERUM;
 }
 
+interior b32
+_maiuscula (
+    constans Eventus* e)
+{
+    redde (e->datum.clavis.modificantes & (MOD_SHIFT
+        | MOD_SHIFT_SINISTER | MOD_SHIFT_DEXTER)) != ZEPHYRUM;
+}
+
 /* Redde: VERUM si eventus chartae est */
 interior b32
 _clavem_chartae (
@@ -1724,6 +1732,7 @@ _clavem_chartae (
     }
     redde e->genus == EVENTUS_CLAVIS_DEPRESSUS
         && e->datum.clavis.runa == 'm'
+        && !_maiuscula(e)
         && e->datum.clavis.actio != EVENTUS_ACTIO_ITERATA
         && _chartam_aperire(cursus);
 }
@@ -2912,7 +2921,7 @@ _clavem_pictoris (
             ? "nitor: nullus" : "nitor: plenus");
         redde VERUM;
     }
-    si (runa == 'm' || runa == 'M')
+    si (runa == 'M')      /* m sola chartae est, etiam si negatur */
     {
         cursus->sine_tabulis = !cursus->sine_tabulis;
         _notare(cursus, cursus->sine_tabulis
@@ -9295,7 +9304,9 @@ _eventa_tractare (
             perge;
         }
         si (   e.genus == EVENTUS_CLAVIS_DEPRESSUS
-            && _clavem_pictoris(cursus, (i32)e.datum.clavis.runa))
+            && _clavem_pictoris(cursus,
+                   e.datum.clavis.runa == 'm' && _maiuscula(&e)
+                       ? (i32)'M' : (i32)e.datum.clavis.runa))
         {
             perge;
         }
