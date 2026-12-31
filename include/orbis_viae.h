@@ -91,6 +91,7 @@ nomen structura {
     s32 pontis_unitas;         /* idem per unitatem latitudinis */
     s32 circuitus;             /* millesimae: nexus additur si iter per
                                 * rete toties longius est */
+    s32 circuitus_iumentis;    /* idem tramiti per montes */
     s32 semita_longissima;     /* labor maximus semitae, unitates */
     s32 pondus_viae;           /* finis levior plaustra non meretur */
     s32 usus_viae;             /* millesimae usus maximi: supra VIA */

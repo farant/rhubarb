@@ -281,7 +281,7 @@ _sectio_trames (
                 * 28 / 100;
         }
     }
-    r.mores.circuitus  = 1100;
+    r.mores.circuitus_iumentis = 1100;
     f[ZEPHYRUM]        = _finis(XL, XX, XXX);
     f[I]               = _finis(LXXXVIII, XX, XXX);
     v = orbis_vias_computare(c->piscina, &r.terra, &r.mores, f, II);

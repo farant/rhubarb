@@ -250,6 +250,14 @@ _laborem (
         }
         factor += s / n;
     }
+    /* iumenta et pedites latus arduum facilius ferunt quam rotae */
+    si (clivus_viae > p->mores->clivus_viae)
+    {
+        s64 clivi = 1000 + c * c * 1000 / ((s64)clivus_viae
+            * clivus_viae);
+
+        factor = clivi + (factor - clivi) / III;
+    }
     redde (s32)((s64)t->passus * longitudo * LABORIS_UNITAS / 1000
         * factor / 1000);
 }
@@ -759,7 +767,8 @@ _nexus_eligere (
 
         _distantias_computare(p, finium, e);
         iter = (s64)e->spatium[oblati[k].a][oblati[k].b];
-        si (   iter * 1000 > (s64)oblati[k].labor * p->mores->circuitus
+        si (   iter * 1000 > (s64)oblati[k].labor * (iumentis
+            ? p->mores->circuitus_iumentis : p->mores->circuitus)
             && p->nexuum < NEXUS_MAXIMI)
         {
             oblati[k].iumentis     = iumentis;
@@ -1197,6 +1206,7 @@ orbis_viarum_mores_ordinarii (
     m.pontis_labor       = CXX;
     m.pontis_unitas      = VIII;
     m.circuitus          = 1700;
+    m.circuitus_iumentis = 1500;
     m.semita_longissima  = 1500;
     m.pondus_viae        = XX;
     m.usus_viae          = 1;
