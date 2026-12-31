@@ -20,6 +20,7 @@ proba scaena = terra
 statio camp until morning
 exspecta in_aere = 0 5
 repete sinistra scaena = rota 6
+0 0 0 0 0 0.3
 0 1 0 0 0 0.4
 0 1 0 0 1 0.15
 exspecta scaena = quaestio 3
@@ -36,8 +37,8 @@ imago 07_mane
 
 statio command wheel with the gamepad
 repete B scaena = terra 6
-preme sinistra
-exspecta scaena = rota 3
+repete sinistra scaena = rota 6
+0 0 0 0 0 0.3
 0 0 0 0 0 0.5
 imago 03_rota
 preme B
