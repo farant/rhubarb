@@ -66,3 +66,16 @@ Falling water, foam and mist use the light of the day but no shadow
 so they are as bright in a deep shaded gorge as in the sun. Proposal
 only: read the sun shadow map in flumen.umbrator and vapor.umbrator and
 drop the sun part in the shade. Shared by all waterfalls of both islands.
+
+## 2026-12-31 - the open water edge is closed
+
+The generator only put rock on the ground, so where the ground beyond
+the bank is lower than the river the rock ended below the water too, and
+single blocks missing at the edge (fractura) opened more places. Counted
+every half unit on both sides, away from the drops: 170 to 180 open spots
+in five waterfalls. Two changes, with a river given only:
+- the bank surface is at least 0.6 above the water up to 2 units out,
+  then falls to the ground (_agger);
+- a core 0.9 wide beside the water is never hollow (_medulla).
+The first alone left about 150 open spots, both together none. The
+suite counts them (_margines_patentes) and allows none.

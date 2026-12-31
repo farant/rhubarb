@@ -79,6 +79,108 @@ _aqua (
     }
 }
 
+/* summum statuae super (x, z), -1000 si nihil ibi est */
+interior f32
+_summum_statuae (
+                   constans Statua* s,
+    constans AmbulatorSchistiLocus* p,
+                               f32  x,
+                               f32  z)
+{
+    f32 summum = -1000.0f;
+    i32 k;
+
+    x -= p->origo_x;
+    z -= p->origo_z;
+    per (k = ZEPHYRUM; k + II < s->indicum; k += III)
+    {
+        constans f32* a = &s->positiones[s->indices[k] * III];
+        constans f32* b = &s->positiones[s->indices[k + I] * III];
+        constans f32* d = &s->positiones[s->indices[k + II] * III];
+        f32 area = (b[ZEPHYRUM] - a[ZEPHYRUM]) * (d[II] - a[II])
+            - (d[ZEPHYRUM] - a[ZEPHYRUM]) * (b[II] - a[II]);
+        f32 u;
+        f32 v;
+
+        si (area < 0.00001f && area > -0.00001f)
+        {
+            perge;
+        }
+        u = ((x - a[ZEPHYRUM]) * (d[II] - a[II])
+            - (d[ZEPHYRUM] - a[ZEPHYRUM]) * (z - a[II])) / area;
+        v = ((b[ZEPHYRUM] - a[ZEPHYRUM]) * (z - a[II])
+            - (x - a[ZEPHYRUM]) * (b[II] - a[II])) / area;
+        si (u >= 0.0f && v >= 0.0f && u + v <= 1.0f)
+        {
+            f32 y = p->pes + a[I] + u * (b[I] - a[I])
+                + v * (d[I] - a[I]);
+
+            summum = y > summum ? y : summum;
+        }
+    }
+    redde summum;
+}
+
+/* margo aquae (ORBIS_TAENIAE_MARGO ultra ripam) sub petra aut solo
+ * latere debet: loci ubi patet numerantur */
+interior i32
+_margines_patentes (
+                   constans Statua* s,
+           constans OrbisCataracta* q,
+    constans AmbulatorSchistiLocus* p,
+            constans TerrenumRegio* regio)
+{
+    i32 patentes  = ZEPHYRUM;
+    i32 omnes     = ZEPHYRUM;
+    f32 w;
+
+    per (w = p->flumen->initium + 4.0f; w < p->flumen->finis - 4.0f;
+        w += 0.5f)
+    {
+        f32 medium;
+        f32 dimidium;
+        b32 cadit;
+        f32 aqua = _aqua(q, w, &medium, &dimidium, &cadit);
+        s32 latus;
+
+        si (cadit)
+        {
+            perge;
+        }
+        per (latus = -I; latus <= I; latus += II)
+        {
+            f32 summum = -1000.0f;
+            f32 ultra;
+
+            per (ultra = 0.5f; ultra < 0.95f; ultra += 0.2f)
+            {
+                f32 l = medium + (f32)latus * (dimidium + ultra);
+                f32 x = q->x + q->cursus_x * w - q->cursus_z * l;
+                f32 z = q->z + q->cursus_z * w + q->cursus_x * l;
+                f32 y = _summum_statuae(s, p, x, z);
+                f32 h = terrenum_altitudo(regio, x, z);
+
+                y       = h > y ? h : y;
+                summum  = y > summum ? y : summum;
+            }
+            omnes++;
+            si (summum < aqua - 0.05f)
+            {
+                patentes++;
+                si (patentes < VI)
+                {
+                    imprimere("   patet: w %.1f latus %d, petra %.2f"
+                        " infra aquam\n", (f64)w, latus,
+                        (f64)(aqua - summum));
+                }
+            }
+        }
+    }
+    imprimere("  margines: %u patent ex %u\n",
+        (insignatus integer)patentes, (insignatus integer)omnes);
+    redde patentes;
+}
+
 /* statua partis unius contra flumen et solum */
 interior vacuum
 _partem_conferre (
@@ -148,6 +250,11 @@ _partem_conferre (
     /* petra ripas vestit, et sub solum infimum descendit */
     CREDO_VERUM (ripae > C);
     CREDO_VERUM (imum <= p->pes + p->flumen->fundus + 0.01f);
+    si (!procul)
+    {
+        CREDO_AEQUALIS_I32 (_margines_patentes(s, q, p, regio),
+            ZEPHYRUM);
+    }
     piscina_destruere(labor);
 }
 

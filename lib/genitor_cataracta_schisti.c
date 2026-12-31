@@ -72,6 +72,10 @@ hic_manens constans GenitorParametrum PARAMETRA_CATARACTAE[PROPRIA] = {
 #define FUNDI_CRASSITUDO  0.9f      /* petra sub alveo sine cavo */
 #define RIPAE_TUMOR       0.9f      /* petra supra solum ripae */
 #define ALVEI_ORA         0.4f      /* limatur ultra marginem aquae */
+#define AGGER_ALTUS       0.6f      /* petra supra aquam ubi ripa deest */
+#define AGGER_LATUS       2.0f      /* ab aqua; ultra ad solum descendit */
+#define AGGERIS_CLIVUS    1.6f
+#define AGGERIS_MEDULLA   0.9f      /* lata: hic nulla tabula deest */
 #define FINIS_LENIS       3.0f
 #define SUTURA_LATENS     0.6f      /* sub forma priore */
 #define ALTITUDO_NULLA    (-1000.0f)
@@ -217,6 +221,20 @@ _alveus (
         : ALTITUDO_NULLA;
 }
 
+/* AGGER: ubi solum trans ripam infra aquam iacet petra ipsa aquam
+ * tenet, ne margo eius pateat. Ubi solum satis altum est nihil mutat */
+interior f32
+_agger (
+    constans CataractaeFlumen* r,
+                          f32  w,
+                          f32  ultra,
+                          f32  finis)
+{
+    redde _in_via(r, r->aqua, w) + AGGER_ALTUS
+        - AGGERIS_CLIVUS * _maior(0.0f, ultra - AGGER_LATUS)
+        - 3.0f * (1.0f - finis);
+}
+
 /* petra in flumine: alveus, et ripae quae ex solo exstant et in id
  * iterum intrant */
 interior f32
@@ -248,8 +266,29 @@ _superficies_fluminis (
     tumor = tumor * finis - (RIPAE_TUMOR + 1.6f)
         * _gradatio(2.0f, CATARACTAE_RIPA - 0.5f, ultra)
         - 0.6f * (1.0f - finis);
-    alveus += (_solum(r, l, w) + tumor - alveus) * ripa;
+    alveus += (_maior(_solum(r, l, w) + tumor, _agger(r, w, ultra,
+        finis)) - alveus) * ripa;
     redde w < r->sutura ? alveus - SUTURA_LATENS : alveus;
+}
+
+/* medulla aggeris: iuxta aquam petra sine cavo, ne ubi tabula excidit
+ * margo aquae pateat. @a: ultra oram limatam; negativum intus */
+interior f32
+_medulla (
+    constans Cataracta* q,
+                   f32  a,
+                   f32  w,
+                   f32  y)
+{
+    constans CataractaeFlumen* r = q->flumen;
+    f32 aqua  = _in_via(r, r->aqua, w);
+    f32 e     = y - aqua - 0.32f - 0.16f * (f32)mathematica_sinus(
+        (f64)w * 1.9 + q->phasis[II]);
+
+    e = _maior(e, _maior(-a, a - AGGERIS_MEDULLA));
+    e = _maior(e, aqua - 2.0f - y);
+    redde _maior(e, _maior(r->initium + 1.0f - w,
+        w - r->finis + (r->pergit ? 1.0f : 0.0f)));
 }
 
 /* SchistusLima: in aqua sola. Gradus ut unio formarum: quaeque ante
@@ -299,7 +338,8 @@ _lima (
         e = _maior(e, r->initium - w);
     }
     *extra = _minor(e, -a);
-    *intus = _maior(e + FUNDI_CRASSITUDO, a);
+    *intus = _minor(_maior(e + FUNDI_CRASSITUDO, a),
+        _medulla(q, a, w, p.y));
     redde VERUM;
 }
 
@@ -419,7 +459,8 @@ _flumen_sequi (
         l = l < medium ? medium - l : l - medium;
         si (l < dimidium + CATARACTAE_RIPA - 1.0f)
         {
-            altissima = _maior(altissima, r->solum[k]);
+            altissima = _maior(altissima, _maior(r->solum[k],
+                _in_via(r, r->aqua, w) + AGGER_ALTUS - RIPAE_TUMOR));
         }
     }
     q->moles.longa = _minor(latissima + CATARACTAE_RIPA,
