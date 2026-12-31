@@ -10,7 +10,7 @@
 #define MORA_MAXIMA  250     /* ms */
 #define TEGMEN_SUPRA 0.65f   /* tegmen humilius solum est */
 #define GRADUS_CADENS 0.35f  /* secundae: gradu scalarum aut margine
-                              * humili descendens figura adhuc ambulat */
+                              * humili descendens adhuc ambulat */
 
 structura AmbulatorPedes {
                Piscina* piscina;     /* figurae; cum ea vacatur */
@@ -90,7 +90,8 @@ _induere (
                 p->piscina);
         }
     }
-    p->matrices = (StereometriaMatrix*)piscina_conari_allocare_ordinatum(
+    p->matrices =
+        (StereometriaMatrix*)piscina_conari_allocare_ordinatum(
         p->piscina, (memoriae_index)figura->nodorum
             * magnitudo(StereometriaMatrix), VIII);
     p->valet = tituli && p->matrices && sceletus_legere(&p->sceletus,

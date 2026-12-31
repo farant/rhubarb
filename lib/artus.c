@@ -88,8 +88,9 @@ _axis (
                             i32  os,
     constans StereometriaVector* axes)
 {
-    redde stereometria_normalizare(stereometria_directionem_transformare(
-        m[s->nodi[os]], axes[os]));
+    StereometriaVector v;
+    v = stereometria_directionem_transformare(m[s->nodi[os]], axes[os]);
+    redde stereometria_normalizare(v);
 }
 
 /* meta propius quam flexio maxima sinit foras ducitur */

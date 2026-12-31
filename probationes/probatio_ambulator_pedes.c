@@ -122,16 +122,16 @@ _ambulare (
                 chorda* tituli = (chorda*)piscina_allocare(
                     piscina_suitae, (memoriae_index)HEROIS_ARTICULI
                         * magnitudo(chorda));
-                Mundus  mundus;
-          MundusCorpus  corpus;
-           MundusForma  forma;
-              Sceletus  s;
-                   f32  prior    = 0.0f;
-                   f32  summa    = 0.0f;
-                   f32  planta   = 0.0f;
-                   i32  numerus  = ZEPHYRUM;
-                   i32  n;
-                   i32  k;
+                Mundus mundus;
+          MundusCorpus corpus;
+           MundusForma forma;
+              Sceletus s;
+                   f32 prior    = 0.0f;
+                   f32 summa    = 0.0f;
+                   f32 planta   = 0.0f;
+                   i32 numerus  = ZEPHYRUM;
+                   i32 n;
+                   i32 k;
 
     memset(e, ZEPHYRUM, magnitudo(*e));
     memset(&corpus, ZEPHYRUM, magnitudo(corpus));
@@ -148,11 +148,11 @@ _ambulare (
     CREDO_NON_NIHIL(pedes);
     CREDO_VERUM(mundus_corpus_ponere(&mundus, &corpus, 0.1f, directio
         > 0.0f ? -8.0f : 8.0f));
-    forma               = mundus_forma(statua, q);
-    corpus.intendit     = VERUM;
-    corpus.intentum_x   = 0.0f;
-    corpus.intentum_z   = directio;
-    corpus.currere_vult = currit;
+    forma                = mundus_forma(statua, q);
+    corpus.intendit      = VERUM;
+    corpus.intentum_x    = 0.0f;
+    corpus.intentum_z    = directio;
+    corpus.currere_vult  = currit;
     per (n = ZEPHYRUM; n < 90; n++)
     {
            StatuaLocata l;
@@ -172,7 +172,8 @@ _ambulare (
         si (aptata)
         {
             si (!ambulator_pedes_aptare(pedes, &corpus, &solum,
-                n & I ? tituli : NIHIL, (s64)((f32)n * DT * 1000.0f), &l))
+                n & I ? tituli : NIHIL, (s64)((f32)n * DT * 1000.0f),
+                &l))
             {
                 e->intacta++;
             }
@@ -189,11 +190,11 @@ _ambulare (
         sceletus_habitum_metiri(&s, l.matrices, &h);
         per (k = ZEPHYRUM; k < SCELETUS_LATERA; k++)
         {
-            f32 infimum = 1.0e9f;
-            f32 calx    = 0.0f;
-            f32 digiti  = 0.0f;
-            f32 z_calx  = 1.0e9f;
-            f32 z_digiti = -1.0e9f;
+            f32 infimum   = 1.0e9f;
+            f32 calx      = 0.0f;
+            f32 digiti    = 0.0f;
+            f32 z_calx    = 1.0e9f;
+            f32 z_digiti  = -1.0e9f;
             i32 i;
 
             per (i = ZEPHYRUM; i < s.solearum[k]; i++)
@@ -236,7 +237,7 @@ _ambulare (
         numerus++;
         pelvis = l.locatio.e[XIII] + h.loci[SCELETUS_PELVIS].y
             * l.locatio.e[V];
-        si (n > XXX && (f32)fabs((f64)(pelvis - prior)) / DT
+        si (   n > XXX && (f32)fabs((f64)(pelvis - prior)) / DT
             > e->pelvis)
         {
             e->pelvis = (f32)fabs((f64)(pelvis - prior)) / DT;
@@ -269,7 +270,8 @@ _probare (
         _ambulare(statua, FALSUM, k >= II, directio, &nuda);
         _ambulare(statua, VERUM, k >= II, directio, &apta);
         imprimere("  %-11s %s %s: infra %.3f -> %.3f, imus %.3f -> %.3f"
-            ", planta %.3f -> %.3f, pelvis %.2f -> %.2f, genu %.1f, intacta %u\n",
+            ", planta %.3f -> %.3f, pelvis %.2f -> %.2f"
+            ", genu %.1f, intacta %u\n",
             SOLA[f], k >= II ? "currit " : "ambulat", k & I ? "deorsum"
                 : "sursum ", (f64)nuda.infra, (f64)apta.infra,
             (f64)nuda.supra, (f64)apta.supra, (f64)nuda.planta,
@@ -340,8 +342,8 @@ _sectio_aer (
     _solum_struere(SOLUM_SCALAE);
     memset(&mundus, ZEPHYRUM, magnitudo(mundus));
     memset(&c, ZEPHYRUM, magnitudo(c));
-    c.radius = MUNDUS_CORPORIS_RADIUS;
-    mundus.solum = &solum;
+    c.radius      = MUNDUS_CORPORIS_RADIUS;
+    mundus.solum  = &solum;
     CREDO_VERUM(mundus_corpus_ponere(&mundus, &c, 0.0f, 0.0f));
     CREDO_VERUM(mundus_corpus_locare(&c, &forma, &l, piscina_suitae));
     datae = (StereometriaMatrix*)piscina_allocare(piscina_suitae,

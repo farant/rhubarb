@@ -75,12 +75,12 @@ _vestigium_legere (
                             i32  latus,
                       Vestigium* v)
 {
-    constans f32* e = matrices[s->nodi[SCELETUS_PES + latus]].e;
-    StereometriaVector talus = stereometria_punctum_transformare(
+          constans f32* e = matrices[s->nodi[SCELETUS_PES + latus]].e;
+    StereometriaVector  talus = stereometria_punctum_transformare(
         *locatio, stereometria_vector(e[XII], e[XIII], e[XIV]), NIHIL);
-    StereometriaVector retro = talus;
-    StereometriaVector ante  = talus;
-                   f32 imum  = 1.0e9f;
+    StereometriaVector retro    = talus;
+    StereometriaVector ante     = talus;
+                   f32 imum     = 1.0e9f;
                    f32 z_retro  = 1.0e9f;
                    f32 z_ante   = -1.0e9f;
                    f32 longa;
@@ -114,15 +114,17 @@ _vestigium_legere (
     {
         redde;
     }
-    v->elatio  = imum * scala;
-    retro      = stereometria_punctum_transformare(*locatio, retro, NIHIL);
-    ante       = stereometria_punctum_transformare(*locatio, ante, NIHIL);
+    v->elatio = imum * scala;
+    retro = stereometria_punctum_transformare(*locatio, retro,
+        NIHIL);
+    ante = stereometria_punctum_transformare(*locatio, ante,
+        NIHIL);
     longa      = (f32)sqrt((f64)((ante.x - retro.x) * (ante.x - retro.x)
         + (ante.z - retro.z) * (ante.z - retro.z)));
     si (longa > 0.02f)
     {
-        v->d_x  = (ante.x - retro.x) / longa;
-        v->d_z  = (ante.z - retro.z) / longa;
+        v->d_x = (ante.x - retro.x) / longa;
+        v->d_z = (ante.z - retro.z) / longa;
     }
     v->calx = (retro.x - talus.x) * v->d_x + (retro.z - talus.z)
         * v->d_z;
@@ -142,10 +144,10 @@ _scalas_iudicare (
            f32  d_x,
            f32  d_z)
 {
-    f32 minima = 1.0e9f;
-    f32 maxima = 0.0f;
-    f32 prior  = 0.0f;
-    b32 adest  = FALSUM;
+    f32 minima  = 1.0e9f;
+    f32 maxima  = 0.0f;
+    f32 prior   = 0.0f;
+    b32 adest   = FALSUM;
     s32 k;
 
     per (k = -II; k <= II; k++)
@@ -165,12 +167,12 @@ _scalas_iudicare (
             /* murus aut praecipitium scalae non sunt */
             si (d < SURSUM_MAXIMUM)
             {
-                minima  = d < minima ? d : minima;
-                maxima  = d > maxima ? d : maxima;
+                minima = d < minima ? d : minima;
+                maxima = d > maxima ? d : maxima;
             }
         }
-        prior  = y;
-        adest  = VERUM;
+        prior = y;
+        adest = VERUM;
     }
     redde minima > maxima ? 0.0f
         : _finire((maxima - 1.5f * minima - 0.13f) / 0.12f, 0.0f, 1.0f);
@@ -194,7 +196,7 @@ _solum_pedi (
 
 interior vacuum
 _pedem_explorare (
-             PedesPes* q,
+              PedesPes* q,
     constans Vestigium* v,
             PedesSolum  solum,
                 vacuum* ctx,
@@ -255,7 +257,7 @@ _pedem_explorare (
                 : k == I ? (v->calx + v->digiti) * 0.5f : v->digiti;
             f32 t = k < III ? 0.0f : ((f32)k - 2.0f) * 0.5f;
 
-            si (_solum_pedi(solum, ctx, v->x + v->d_x * l + a_x * t,
+            si (   _solum_pedi(solum, ctx, v->x + v->d_x * l + a_x * t,
                 v->z + v->d_z * l + a_z * t, VERUM, planities, &y)
                 && y > summa)
             {
@@ -283,9 +285,9 @@ _pedem_explorare (
             q->error -= saltus;
         }
     }
-    q->x  = v->x;
-    q->z  = v->z;
-    q->y  = lenis;
+    q->x = v->x;
+    q->z = v->z;
+    q->y = lenis;
 }
 
 /* pondus, translatio, saltus figurae; VERUM: status ab initio */
@@ -318,9 +320,9 @@ _figuram_sequi (
             p->pelvis += y - p->y;
         }
     }
-    p->x  = x;
-    p->y  = y;
-    p->z  = z;
+    p->x = x;
+    p->y = y;
+    p->z = z;
     redde nova;
 }
 
@@ -338,15 +340,15 @@ pedes_aptare (
     constans f32* e = locatio->e;
              f32  scala = (f32)sqrt((f64)(e[IV] * e[IV] + e[V] * e[V]
                  + e[VI] * e[VI]));
-             f32  v_x = 0.0f;
-             f32  v_z = 0.0f;
-             f32  altitudines[SCELETUS_LATERA];
-             f32  imum;
-             f32  summum;
-             f32  meta;
-             f32  mota;
-             b32  nova;
-             i32  k;
+                   f32 v_x = 0.0f;
+                   f32 v_z = 0.0f;
+                   f32 altitudines[SCELETUS_LATERA];
+                   f32 imum;
+                   f32 summum;
+                   f32 meta;
+                   f32 mota;
+                   b32 nova;
+                   i32 k;
     StereometriaVector normales[SCELETUS_LATERA];
 
     dt = _finire(dt, 0.0f, 0.1f);
@@ -363,8 +365,8 @@ pedes_aptare (
         > PELVIS_IACENS * s->quies[s->nodi[SCELETUS_CRUS]].e[XIII];
     si (p->notum && dt > 0.0f)
     {
-        v_x  = (e[XII] - p->x) / dt;
-        v_z  = (e[XIV] - p->z) / dt;
+        v_x = (e[XII] - p->x) / dt;
+        v_z = (e[XIV] - p->z) / dt;
     }
     mota  = _finire(((f32)sqrt((f64)(v_x * v_x + v_z * v_z)) - 0.3f)
         / 1.5f, 0.0f, 1.0f);
