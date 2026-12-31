@@ -5789,20 +5789,6 @@ _terrenum_parare (
     {
         _stelas_parare(cursus, optiones);
     }
-    /* ab hinc loca in filis operariis quaeruntur; sine filis per gradus,
-     * ut ordo quadrorum idem maneat */
-    si (cursus->terra.opifices)
-    {
-        OpificesNumeri operum;
-
-        opifices_numeri(cursus->terra.opifices, &operum);
-        si (operum.operarii > ZEPHYRUM)
-        {
-            castella_loca_opifices_ponere(cursus->castella_loca,
-                cursus->terra.opifices);
-            cursus->stelae.opifices = cursus->terra.opifices;
-        }
-    }
     terrenum_tesserae_vestitum_ponere(cursus->terra.tesserae,
         optiones->vestita);
     cursus->graminis_mores   = gramen_mores_ordinarii();
@@ -5840,8 +5826,18 @@ _terrenum_parare (
             OpificesNumeri operum;
 
             opifices_numeri(cursus->terra.opifices, &operum);
-            imprimere("ambulator: operarii: %u\n",
-                (insignatus integer)operum.operarii);
+            /* ab hinc loca in filis operariis quaeruntur; sine filis
+             * per gradus, ut ordo quadrorum idem maneat */
+            si (operum.operarii > ZEPHYRUM)
+            {
+                castella_loca_opifices_ponere(cursus->castella_loca,
+                    cursus->terra.opifices);
+                cursus->stelae.opifices = cursus->terra.opifices;
+            }
+            imprimere("ambulator: operarii: %u%s\n",
+                (insignatus integer)operum.operarii,
+                castella_loca_opifices(cursus->castella_loca)
+                ? ", loca in eis quaeruntur" : "");
         }
     }
     /* meta tormenti extra fenestram gressus iacere potest */

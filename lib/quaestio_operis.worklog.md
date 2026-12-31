@@ -20,3 +20,15 @@ Now the whole search of a cell is one job.
   picture comparisons still see each answer in the same frame.
 - probatio_quaestio_operis searches four places both ways and compares
   every cell.
+
+## 2026-12-31 - the walker never used it (f98e91c76)
+
+- tools/ambulator.c handed the workers to the searches BEFORE
+  terrenum_vivum_operarios_parare had made them, so `terra.opifices` was
+  still NIHIL and every search stayed on the main thread. The suites were
+  green because they set the workers themselves.
+- Found by the recorder: "quaerere: antra" and "nidi corvorum" were still
+  the cause of late frames in a series that was meant to compare the two.
+  That series compared equal programs and says nothing about this change.
+- The connection now sits right after the workers are made, and the start
+  line says so: "operarii: N, loca in eis quaeruntur".
