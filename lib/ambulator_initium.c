@@ -55,7 +55,7 @@ ambulator_initii_mundus_insulae (
 /* exemplar NUL terminatum; chorda vacua "" fit, non NIHIL */
 interior character*
 _exemplar (
-      chorda  s,
+     chorda  s,
     Piscina* piscina)
 {
     character* textus = (character*)piscina_allocare(piscina,

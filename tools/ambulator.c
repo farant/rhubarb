@@ -14398,9 +14398,9 @@ _cursum_facere (
         redde I;
     }
     memset(cursus, ZEPHYRUM, magnitudo(*cursus));
-    cursus->mundi_transitus = transitus;
-    cursus->mundus_indicis  = mundus_indicis;
-    cursus->gigantis_vita   = -I;
+    cursus->mundi_transitus  = transitus;
+    cursus->mundus_indicis   = mundus_indicis;
+    cursus->gigantis_vita    = -I;
     arboretum_initiare(&cursus->arboretum, AMBULATOR_SPECIES,
         AMBULATOR_SPECIERUM);
     cursus->piscina  = piscina;
