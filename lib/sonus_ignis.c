@@ -3,7 +3,10 @@
 #include "sonus_ignis.h"
 #include <string.h>
 
-#define CREPITUS_LUCRUM  0.55f
+#define CREPITUS_LUCRUM  0.6f
+/* circulus ad vim plenam aequatur (sonus_ambiens_circulum_iungere):
+ * murmur sub crepitu maneat */
+#define MURMURIS_LUCRUM  0.14f
 
 /* ordo parametrorum: sonitus.h. Murmur grave flammae, spiritus levis
  * acutus supra */
@@ -79,7 +82,8 @@ sonus_ignis_ponere (
     s->alimentum  = SONUS_PERPETUUS_ALIMENTUM;
     si (s->ambiens)
     {
-        sonus_perpetuus_ponere(&s->murmur, s->lucrum, positio);
+        sonus_perpetuus_ponere(&s->murmur,
+            s->lucrum * MURMURIS_LUCRUM, positio);
     }
 }
 
