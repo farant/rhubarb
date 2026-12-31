@@ -8,6 +8,8 @@
 #define MINIMUM         0.00001f
 #define FLEXIO_CERTA    0.05f    /* pars ossis: polus notus */
 #define PLANTA_MAXIMA   35.0f    /* gradus: planta clivo cedit */
+#define PES_STANS       0.02f    /* pars altitudinis: pes paene in solo */
+#define CRUS_TENSUM     0.995f
 
 interior StereometriaVector
 _locus (
@@ -405,4 +407,159 @@ artus_spectare (
                 pondus, 0.0f, 1.0f)));
     redde pondus >= 1.0f && fabs((f64)(gyrus * GRADUS - g)) < 0.001
         && fabs((f64)(nutus * GRADUS - n)) < 0.001;
+}
+
+/* punctum areae plantarum stantium proximum @p; y neglegitur. Area est
+ * tegumen convexum punctorum: ad punctum extremum quoque gradu itur
+ * (Frank et Wolfe) */
+interior StereometriaVector
+_in_plantis (
+    constans StereometriaVector* puncta,
+                            i32  numerus,
+             StereometriaVector  p)
+{
+    StereometriaVector q = puncta[ZEPHYRUM];
+                   i32 ambitus;
+                   i32 k;
+
+    per (ambitus = ZEPHYRUM; ambitus < LXIV; ambitus++)
+    {
+        StereometriaVector d = stereometria_subtrahere(p, q);
+        StereometriaVector v;
+                       i32 optimus = ZEPHYRUM;
+                       f32 summa = -1.0e9f;
+                       f32 longum;
+                       f32 u;
+
+        per (k = ZEPHYRUM; k < numerus; k++)
+        {
+            f32 x = d.x * puncta[k].x + d.z * puncta[k].z;
+
+            si (x > summa)
+            {
+                summa    = x;
+                optimus  = k;
+            }
+        }
+        v       = stereometria_subtrahere(puncta[optimus], q);
+        longum  = v.x * v.x + v.z * v.z;
+        u       = longum > 0.0f ? (d.x * v.x + d.z * v.z) / longum
+            : 0.0f;
+        si (u <= 0.0001f)
+        {
+            frange;
+        }
+        q = stereometria_addere(q, stereometria_scalare(v, u > 1.0f
+            ? 1.0f : u));
+    }
+    redde q;
+}
+
+b32
+artus_libram_tenere (
+     constans Sceletus* s,
+    StereometriaMatrix* matrices,
+                   f32  pondus)
+{
+       SceletusHabitus h;
+    StereometriaVector puncta[SCELETUS_LATERA * SCELETUS_SOLEAE];
+    StereometriaVector tali[SCELETUS_LATERA];
+    StereometriaVector medium = stereometria_vector(0.0f, 0.0f, 0.0f);
+                   i32 numerus = ZEPHYRUM;
+                   i32 ambitus;
+                   i32 l;
+                   i32 k;
+                   f32 imum;
+                   f32 distantia = 0.0f;
+
+    pondus = _finire(pondus, 0.0f, 1.0f);
+    sceletus_habitum_metiri(s, matrices, &h);
+    imum = h.imum[ZEPHYRUM] < h.imum[I] ? h.imum[ZEPHYRUM] : h.imum[I];
+    per (l = ZEPHYRUM; l < SCELETUS_LATERA; l++)
+    {
+        si (s->nodi[SCELETUS_PES + l] < ZEPHYRUM)
+        {
+            redde FALSUM;
+        }
+        tali[l] = _locus(&matrices[s->nodi[SCELETUS_PES + l]]);
+        si (h.imum[l] > imum + PES_STANS * s->altitudo)
+        {
+            perge;
+        }
+        per (k = ZEPHYRUM; k < s->solearum[l]; k++)
+        {
+            puncta[numerus]  = sceletus_soleam_locare(s, matrices, l, k);
+            medium           = stereometria_addere(medium,
+                puncta[numerus]);
+            numerus++;
+        }
+    }
+    si (numerus == ZEPHYRUM)
+    {
+        redde FALSUM;
+    }
+    /* margo relinquitur: in ipso digito nemo quiete stat */
+    medium = stereometria_scalare(medium, 1.0f / (f32)numerus);
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        puncta[k] = stereometria_miscere(medium, puncta[k], 0.8f);
+    }
+    per (ambitus = ZEPHYRUM; ambitus < VI; ambitus++)
+    {
+        StereometriaVector d = stereometria_subtrahere(_in_plantis(
+            puncta, numerus, h.gravitas), h.gravitas);
+                       f32 descensus = 0.0f;
+
+        d.y        = 0.0f;
+        distantia  = stereometria_longitudo(d);
+        si (distantia < 0.002f * s->altitudo || pondus <= 0.0f)
+        {
+            frange;
+        }
+        d = stereometria_scalare(d, pondus);
+        /* quantum coxae descendere debeant ut crura talos attingant */
+        per (l = ZEPHYRUM; l < SCELETUS_LATERA; l++)
+        {
+            StereometriaVector coxa;
+            StereometriaVector genu;
+            StereometriaVector v;
+                           f32 longum;
+                           f32 y;
+
+            si (   s->nodi[SCELETUS_TIBIA + l] < ZEPHYRUM
+                || s->nodi[SCELETUS_CRUS + l] < ZEPHYRUM)
+            {
+                perge;
+            }
+            coxa    = _locus(&matrices[s->nodi[SCELETUS_CRUS + l]]);
+            genu    = _locus(&matrices[s->nodi[SCELETUS_TIBIA + l]]);
+            longum  = CRUS_TENSUM * (stereometria_longitudo(
+                stereometria_subtrahere(genu, coxa))
+                    + stereometria_longitudo(stereometria_subtrahere(
+                        _locus(&matrices[s->nodi[SCELETUS_PES + l]]),
+                            genu)));
+            v       = stereometria_subtrahere(stereometria_addere(coxa,
+                d), tali[l]);
+            y          = longum * longum - v.x * v.x - v.z * v.z;
+            y          = v.y - (y > 0.0f ? (f32)sqrt((f64)y) : 0.0f);
+            descensus  = y > descensus ? y : descensus;
+        }
+        d.y = -descensus;
+        per (k = ZEPHYRUM; k < s->statua->nodorum; k++)
+        {
+            matrices[k].e[XII]   += d.x;
+            matrices[k].e[XIII]  += d.y;
+            matrices[k].e[XIV]   += d.z;
+        }
+        per (l = ZEPHYRUM; l < SCELETUS_LATERA; l++)
+        {
+            (vacuum)artus_crus_ponere(s, matrices, l, tali[l], 1.0f);
+        }
+        sceletus_habitum_metiri(s, matrices, &h);
+        si (pondus < 1.0f)
+        {
+            frange;
+        }
+    }
+    redde distantia < 0.01f * s->altitudo;
 }

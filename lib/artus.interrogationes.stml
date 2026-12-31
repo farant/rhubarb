@@ -25,4 +25,11 @@
       hangs on them and keeps to the limits.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I keep a figure from looking as if it would fall over?
+    <responsum symbolum="artus_libram_tenere">Call artus_libram_tenere after
+      the other corrections. It shifts the hips until the weight is above
+      the standing feet; the feet stay put.</responsum>
+  </interrogatio>
+
 </interrogationes>

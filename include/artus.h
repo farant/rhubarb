@@ -73,4 +73,14 @@ artus_spectare (
       StereometriaVector  meta,
                      f32  pondus);
 
+/* STARE: pelvis eo movetur ubi medium ponderis supra pedes stantes est,
+ * pedes loco manent, corpus si opus est descendit. Pes stat qui humilior
+ * est aut paene; crus elatum onus addit, sustinet nihil. Post ceteras
+ * mutationes vocandum, ante pendula. VERUM: pondus pedes premit */
+b32
+artus_libram_tenere (
+     constans Sceletus* s,
+    StereometriaMatrix* matrices,
+                   f32  pondus);
+
 #endif /* ARTUS_H */

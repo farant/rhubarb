@@ -27,6 +27,8 @@ aside h2{font-size:15px;margin:0 0 6px}aside h2+*{margin-bottom:16px}
 .bar i{position:absolute;bottom:0;height:5px;width:7px;margin-left:-3px;background:var(--ink)}
 .bar.out{background:var(--bad);color:#fff}.bar.none{opacity:.35}
 footer{grid-column:1/-1;padding:8px 16px 12px;border-top:1px solid var(--line)}
+.sl{display:grid;grid-template-columns:104px 1fr 40px;gap:8px;align-items:center;font-size:13px;min-height:34px}.sl[hidden]{display:none}.sl input{width:100%;height:30px;accent-color:var(--ink)}.sl output{text-align:right;font-variant-numeric:tabular-nums}.sl.out{color:var(--bad);font-weight:600}.sl.out input{accent-color:var(--bad)}
+.same{display:flex;gap:8px;align-items:center;min-height:40px}.same input{width:20px;height:20px}#rig textarea{width:100%;font:13px monospace}
 .ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
 #time{font-variant-numeric:tabular-nums;min-width:112px}
 #line{position:relative;touch-action:none;cursor:ew-resize;user-select:none}
@@ -46,9 +48,19 @@ footer{grid-column:1/-1;padding:8px 16px 12px;border-top:1px solid var(--line)}
 <button id="joints" aria-pressed="true">Joints</button>
 <button id="paths" aria-pressed="false">Paths</button>
 <button id="weight" aria-pressed="true">Weight</button>
+<button id="bend" aria-pressed="false">Bend joints</button>
 </header>
 <div id="stage"><canvas id="under"></canvas><canvas id="gl"></canvas><canvas id="over"></canvas></div>
 <aside>
+<section id="rig" hidden>
+<h2>Bend joints</h2>
+<p class="soft">Each slider adds degrees to the whole movement, so it can keep playing. Red: past what the joint allows.</p>
+<label class="same"><input type="checkbox" id="both" checked> Same on both sides</label>
+<div id="sliders"></div>
+<div class="ctl"><button id="reset">Reset</button><button id="copy">Copy as text</button></div>
+<p class="soft" id="copied" role="status"></p>
+<textarea id="text" readonly hidden rows="6" aria-label="Pose as text"></textarea>
+</section>
 <h2 id="count"></h2><ul id="finds"></ul>
 <h2>Joint angles now</h2>
 <div><div class="row soft"><span></span><span>left</span><span>right</span></div><div id="angles"></div></div>
@@ -76,6 +88,15 @@ for(const m of D.moves){m.M=new Int16Array(raw(m.m));m.V=new Int16Array(raw(m.v)
 const P=new Float32Array(N*12);
 function pose(m,time){const x=Math.min(Math.max(time/m.dt,0),m.f-1),a=Math.floor(x),b=Math.min(a+1,m.f-1),u=x-a;
  for(let i=0;i<N*12;i++){const s=i%12>8?m.ps:m.rs;P[i]=(m.M[a*N*12+i]*(1-u)+m.M[b*N*12+i]*u)*s/32767}}
+/* added bends: [name, bone, axis 0 sideways 1 forward 2 up, sign, range, measured limit]; two-sided bones have right = left + 1 */
+const RIG=[['waist bend',1,0,1,60,''],['waist lean',1,1,-1,45,''],['waist turn',1,2,1,60,''],['head turn',2,2,1,80,'head turn'],['head nod',2,0,1,60,'head nod'],['arm forward',3,0,-1,150,''],['arm outward',3,1,1,120,''],['arm twist',3,2,1,90,''],['elbow bend',5,0,-1,140,'elbow bend'],
+ ['hip forward',9,0,-1,100,'hip forward'],['hip outward',9,1,1,60,'hip outward'],['leg twist',9,2,1,60,''],['knee bend',11,0,1,140,'knee bend'],['foot pitch',13,0,1,60,'foot pitch']].filter(r=>D.axes[r[1]]).map(r=>({n:r[0],os:r[1],ax:r[2],sg:r[3],r:r[4],lim:D.limits.findIndex(l=>l.n==r[5]),two:r[1]>2,v:[0,0]}));
+const kids=D.up.map((_,i)=>{const s=new Set([i]);for(let k=0,g=1;g;){g=0;for(k=0;k<N;k++)if(!s.has(k)&&s.has(D.up[k]))s.add(k),g=1}return[...s]});
+const turn=(q,a,c,s)=>{const d=a[0]*q[0]+a[1]*q[1]+a[2]*q[2],k=1-c;return[q[0]*c+(a[1]*q[2]-a[2]*q[1])*s+a[0]*d*k,q[1]*c+(a[2]*q[0]-a[0]*q[2])*s+a[1]*d*k,q[2]*c+(a[0]*q[1]-a[1]*q[0])*s+a[2]*d*k]};
+function bendAll(){for(const r of RIG)for(let s=0;s<(r.two?2:1);s++){const x=D.axes[r.os+s];if(!r.v[s]||!x)continue;const n=x[0],o=n*12,
+ dir=(a,b,c)=>{const d=[0,1,2].map(i=>P[o+i]*a+P[o+3+i]*b+P[o+6+i]*c),l=Math.hypot(...d)||1;return d.map(e=>e/l)},f=dir(x[1],x[2],x[3]),u=dir(x[4],x[5],x[6]),
+ a=r.ax==1?f:r.ax==2?u:[u[1]*f[2]-u[2]*f[1],u[2]*f[0]-u[0]*f[2],u[0]*f[1]-u[1]*f[0]],g=r.v[s]*r.sg*(s&&r.ax?-1:1)*Math.PI/180,c=Math.cos(g),z=Math.sin(g),p=[P[o+9],P[o+10],P[o+11]];
+ for(const k of kids[n])for(let j=0;j<4;j++){const e=k*12+j*3,b=j==3?p:[0,0,0],q=turn([P[e]-b[0],P[e+1]-b[1],P[e+2]-b[2]],a,c,z);P[e]=q[0]+b[0];P[e+1]=q[1]+b[1];P[e+2]=q[2]+b[2]}}}
 const pt=n=>[P[n*12+9],P[n*12+10],P[n*12+11]];
 /* ---------- drawing ---------- */
 const cv=$("gl"),un=$("under"),cu=un.getContext("2d"),ov=$('over'),c2=ov.getContext('2d'),gl=cv.getContext('webgl',{antialias:true});
@@ -116,7 +137,7 @@ function meshes(C){gl.uniformMatrix4fv(U.v,false,mat(C));for(const e of D.meshes
  gl.bindTexture(gl.TEXTURE_2D,a.t<0?tex.white:tex[a.t]);a.d?gl.disable(gl.CULL_FACE):gl.enable(gl.CULL_FACE);
  gl.bindBuffer(gl.ARRAY_BUFFER,e.bp);gl.vertexAttribPointer(U.ap,3,gl.SHORT,true,8,0);gl.bindBuffer(gl.ARRAY_BUFFER,e.bn);gl.vertexAttribPointer(U.an,3,gl.BYTE,true,4,0);
  gl.bindBuffer(gl.ARRAY_BUFFER,e.bu);gl.vertexAttribPointer(U.au,2,gl.FLOAT,false,8,0);gl.drawArrays(gl.TRIANGLES,0,e.c)}}
-function draw(){const m=D.moves[mv];pose(m,t);const L=views(),fr=Math.min(Math.round(t/m.dt),m.f-1);
+function draw(){const m=D.moves[mv];pose(m,t);bendAll();rigShow(m,fr0());const L=views(),fr=Math.min(Math.round(t/m.dt),m.f-1);
  if(gl){gl.disable(gl.SCISSOR_TEST);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.enable(gl.SCISSOR_TEST);
  if(mode<2)for(const v of L){const b=[v.x*dpr,(Q-v.y-v.h)*dpr,v.w*dpr,v.h*dpr].map(Math.round);gl.viewport(...b);gl.scissor(...b);const C=cam(v);
   if(mode==1){gl.colorMask(false,false,false,false);meshes(C);gl.colorMask(true,true,true,true);gl.depthFunc(gl.LEQUAL);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);meshes(C);gl.disable(gl.BLEND);gl.depthFunc(gl.LESS)}else meshes(C)}}
@@ -140,6 +161,18 @@ function draw(){const m=D.moves[mv];pose(m,t);const L=views(),fr=Math.min(Math.r
 }
 /* ---------- controls ---------- */
 const put=(e,tag,txt)=>{const o=document.createElement(tag);o.textContent=txt;e.append(o);return o};
+const fr0=()=>{const m=D.moves[mv];return Math.min(Math.round(t/m.dt),m.f-1)};
+/* where a bent joint ends up: measured angle of the frame plus the added one */
+const now=(r,s,m,f)=>{if(r.lim<0)return null;const x=m.V[(f*2+s)*D.limits.length+r.lim];return x==-32768?null:x/10+r.v[s]};
+function rigShow(m,f){if($('rig').hidden)return;for(const r of RIG)r.el.forEach((e,s)=>{const x=now(r,s,m,f),l=D.limits[r.lim];const both=$('both').checked&&r.two;e.hidden=both&&s>0;e.children[0].textContent=both?r.n:title(r,s);e.className='sl'+(r.v[s]&&x!=null&&(x<l.lo||x>l.hi)?' out':'');e.children[1].value=r.v[s];e.children[2].textContent=(r.v[s]>0?'+':'')+r.v[s]})}
+const title=(r,s)=>(r.two?['left ','right '][s]:'')+r.n;
+for(const r of RIG){r.el=[];for(let s=0;s<(r.two?2:1);s++){const e=put($('sliders'),'label','');e.className='sl';put(e,'span',title(r,s));const i=put(e,'input','');i.type='range';i.min=-r.r;i.max=r.r;i.step=1;i.value=0;i.id='s'+r.os+r.ax+s;put(e,'output','0');r.el.push(e);
+ i.oninput=()=>{r.v[s]=+i.value;if(r.two&&$('both').checked)r.v[1-s]=+i.value;dirty=true}}}
+$('bend').onclick=e=>{const h=$('rig').hidden=!$('rig').hidden;e.currentTarget.setAttribute('aria-pressed',!h);dirty=true;if(!h&&W<760)$('rig').scrollIntoView({block:'nearest'})};
+$('both').onchange=()=>{dirty=true};
+$('reset').onclick=()=>{for(const r of RIG)r.v=[0,0];dirty=true};
+$('copy').onclick=()=>{const m=D.moves[mv],f=fr0(),L=[`${D.name}, ${m.n} at ${t.toFixed(2)} s`];for(const r of RIG)for(let s=0;s<(r.two?2:1);s++)if(r.v[s]){const x=now(r,s,m,f);L.push(`${title(r,s)} ${r.v[s]>0?'+':''}${r.v[s]}${x==null?'':` (now ${Math.round(x)})`}`)}
+ const s=L.length>1?L.join('\n'):L[0]+'\nnothing bent';$('text').value=s;const say=o=>{$('copied').textContent=o?'Copied.':'Copy it from here:';$('text').hidden=o};try{navigator.clipboard.writeText(s).then(()=>say(1),()=>say(0))}catch(e){say(0)}};
 function choose(i,at){mv=i;const m=D.moves[i];t=Math.min(at||0,m.dur);$('move').value=i;$('ground').textContent=m.ground&&Math.hypot(m.gx,m.gz)>.05?`ground passes at ${Math.hypot(m.gx,m.gz).toFixed(2)} per second`:'';
  [['lf',0,'left foot down','--left'],['rf',1,'right foot down','--right']].forEach(([id,s,n,c])=>{const e=$(id);e.textContent='';e.hidden=!m.ground;if(!m.ground)return;let a=-1;const f=m.foot[s];for(let k=0;k<=f.length;k++){if(f[k]=='1'&&a<0)a=k;if(f[k]!='1'&&a>=0){const b=put(e,'b','');b.style.cssText=`left:${100*a/(m.f-1)}%;width:${100*(k-a)/(m.f-1)}%;background:var(${c});opacity:.45`;a=-1}}put(e,'span',n)});
  const e=$('bd');e.textContent='';$('finds').textContent='';m.bad.forEach(b=>{const o=put(e,'b','');o.style.cssText=`left:${100*b.a/m.dur}%;width:max(4px,${100*(b.b-b.a)/m.dur}%);background:var(--bad)`;const l=put($('finds'),'li',''),q=put(l,'button',b.t);q.onclick=()=>{playing=false;t=b.w;lab();dirty=true}});put(e,'span',m.bad.length?'problems':'no problems found');

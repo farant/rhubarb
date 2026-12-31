@@ -397,7 +397,7 @@ watch it from all sides, `-tabula OUT.png` a picture sheet.
 | `motus_charta` | One HTML page to scrub through the movements from all sides. | `motus_chartam_incipere(&c, &s, "fox", piscina)` |
 | `motus_tabula` | One picture of a movement: eight moments from the side and the front. | `motus_tabulam_pingere(&imago, &acta, vitia, numerus, piscina)` |
 | `pendula` | Tail, ears, bag and pan swing behind any posture. | `pendula_agere(&p, matrices, &locatio, ventus, dt)` |
-| `artus` | Hand to a point, feet onto uneven ground, head towards a target, within the limits of the joints. | `artus_bracchium_tendere(&s, matrices, 0, meta, 1.0f)` |
+| `artus` | Hand to a point, feet onto uneven ground, head towards a target, weight over the feet, within the limits of the joints. | `artus_bracchium_tendere(&s, matrices, 0, meta, 1.0f)` |
 | `gressus` | Walking and running worked out from leg length and speed; the standing foot never slides. | `gressum_parare(&g, &s, 1.2f, NIHIL)` |
 
 ### `motus_figurae`

@@ -244,6 +244,43 @@ _sceletum_scribere (
         _textus(c, t);
         prima = FALSUM;
     }
+    /* positura mutanda: parens nodi quisque, axes ossis cuiusque */
+    _textus(c, "],\"up\":[");
+    prima = VERUM;
+    per (k = ZEPHYRUM; k < s->statua->nodorum; k++)
+    {
+        s32 n;
+
+        si (c->index[k] < ZEPHYRUM)
+        {
+            perge;
+        }
+        n = s->statua->nodi[k].parens;
+        dum (n >= ZEPHYRUM && c->index[n] < ZEPHYRUM)
+        {
+            n = s->statua->nodi[n].parens;
+        }
+        snprintf(t, magnitudo(t), "%s%d", prima ? "" : ",",
+            n < ZEPHYRUM ? -I : c->index[n]);
+        _textus(c, t);
+        prima = FALSUM;
+    }
+    _textus(c, "],\"axes\":[");
+    per (k = ZEPHYRUM; k < (i32)SCELETI_OSSA; k++)
+    {
+        StereometriaVector f = s->frontes[k];
+        StereometriaVector u = s->sursa[k];
+
+        si (s->nodi[k] < ZEPHYRUM)
+        {
+            _textus(c, k ? ",null" : "null");
+            perge;
+        }
+        snprintf(t, magnitudo(t), "%s[%d,%.5g,%.5g,%.5g,%.5g,%.5g,%.5g]",
+            k ? "," : "", c->index[s->nodi[k]], (f64)f.x, (f64)f.y,
+            (f64)f.z, (f64)u.x, (f64)u.y, (f64)u.z);
+        _textus(c, t);
+    }
     _textus(c, "],\"limits\":[");
     per (k = ZEPHYRUM; k < (i32)SCELETI_MENSURAE; k++)
     {

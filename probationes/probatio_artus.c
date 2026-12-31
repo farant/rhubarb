@@ -233,10 +233,50 @@ _sectio_oculi (
     _sana();
 }
 
+interior vacuum
+_sectio_libra (
+    CredoContextus* ctx)
+{
+       SceletusHabitus h;
+    StereometriaVector pes;
+    StereometriaVector alter;
+
+    (vacuum)ctx;
+    CREDO_GRADUS("in uno pede: pondus supra eum venit");
+    _parare();
+    (vacuum)artus_crus_ponere(&sceletus, matrices, I,
+        stereometria_addere(_locus(matrices, SCELETUS_PES_DEXTER),
+            stereometria_vector(0.0f, 0.3f, 0.2f)), 1.0f);
+    pes    = _locus(matrices, SCELETUS_PES);
+    alter  = _locus(matrices, SCELETUS_PES_DEXTER);
+    CREDO_VERUM(artus_libram_tenere(&sceletus, matrices, 1.0f));
+    sceletus_habitum_metiri(&sceletus, matrices, &h);
+    CREDO_VERUM(fabs((f64)(h.gravitas.x - pes.x)) < 0.17);
+    CREDO_VERUM(_inter(_locus(matrices, SCELETUS_PES), pes) < 0.005f);
+    CREDO_VERUM(_inter(_locus(matrices, SCELETUS_PES_DEXTER), alter)
+        < 0.005f);
+    _sana();
+    CREDO_GRADUS("corpus inclinatum: pelvis retro it");
+    _parare();
+    artus_os_vertere(&sceletus, matrices, SCELETUS_CORPUS,
+        stereometria_quaternio_ex_axe(stereometria_vector(1.0f, 0.0f,
+            0.0f), 0.8f));
+    CREDO_VERUM(artus_libram_tenere(&sceletus, matrices, 1.0f));
+    CREDO_VERUM(_locus(matrices, SCELETUS_CRUS).z < _locus(
+        sceletus.quies, SCELETUS_CRUS).z - 0.02f);
+    _sana();
+    CREDO_GRADUS("sine pondere nihil mutatur");
+    _parare();
+    (vacuum)artus_libram_tenere(&sceletus, matrices, 0.0f);
+    CREDO_AEQUALIS_I32((i32)memcmp(matrices, sceletus.quies,
+        magnitudo(matrices)), ZEPHYRUM);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "bracchium", _sectio_bracchium, NIHIL, NIHIL, NIHIL, NIHIL },
     { "crura", _sectio_crura, NIHIL, NIHIL, NIHIL, NIHIL },
     { "oculi", _sectio_oculi, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "libra", _sectio_libra, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 
