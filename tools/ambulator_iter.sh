@@ -111,6 +111,10 @@ ludere () {
         tail -3 "$d/errores.txt" | sed 's/^/      /'
         FRACTAE=1
     elif [ "$exitus" -ne 0 ]; then
+        grep -q "^itinerarium: FRACTA" "$d/effusio.txt" || {
+            echo "  FRACTA $1: stationes bonae, sed exitus $exitus:"
+            grep "^ambulator: " "$d/errores.txt" | tail -2 | sed "s/^/      /"
+        }
         FRACTAE=1
     fi
 }
