@@ -1289,6 +1289,16 @@ _in_terra (
     redde cursus->terra.tesserae != NIHIL && !cursus->officina.scaena;
 }
 
+/* vicani solum dum oppidum onustum est vivunt et pinguntur: qui longe
+ * abest eos videre non potest */
+interior b32
+_vicani_vigent (
+    constans Cursus* cursus)
+{
+    redde _in_terra(cursus) && (!cursus->oppidi_onus.locus
+        || ambulator_oppidum_adest(&cursus->oppidi_onus));
+}
+
 interior s64
 _nunc (
     vacuum* ctx)
@@ -8465,9 +8475,12 @@ _scaenam_implere (
             scaena->oculus.locus);
         ambulator_corvi_locare(&cursus->corvi,
             &cursus->constitutio.corvi, scaena->oculus.locus, l);
-        ambulator_campanam_locare(&cursus->campana, l);
-        ambulator_vicanos_locare(&cursus->vicani, scaena->oculus.locus,
-            l);
+        si (_vicani_vigent(cursus))
+        {
+            ambulator_campanam_locare(&cursus->campana, l);
+            ambulator_vicanos_locare(&cursus->vicani,
+                scaena->oculus.locus, l);
+        }
         ambulator_aves_locare(&cursus->aves,
             &cursus->constitutio.aves, scaena->oculus.locus, l);
         ambulator_puteum_locare(ambulator_oppidum_puteus(
@@ -10868,10 +10881,18 @@ _vicanos_curare (
        s64  ms)
 {
     constans MundusCorpus* c = &cursus->ambulator.latus.lusor.corpus;
+               b32 prope;
 
-    si (   !_in_terra(cursus)
-        || !ambulator_vicanos_gradui(&cursus->vicani, c->x, c->y, c->z,
-               (f32)ms / 1000.0f))
+    si (!_vicani_vigent(cursus))
+    {
+        redde FALSUM;
+    }
+    prope = ambulator_vicanos_gradui(&cursus->vicani, c->x, c->y, c->z,
+        (f32)ms / 1000.0f);
+    ambulator_puteum_gradui(ambulator_oppidum_puteus(
+        &cursus->oppidi_onus), cursus->vicani.vita,
+        (f32)ms / 1000.0f);
+    si (!prope)
     {
         redde FALSUM;
     }
@@ -10934,9 +10955,6 @@ _aves_curare (
     {
         redde FALSUM;
     }
-    ambulator_puteum_gradui(ambulator_oppidum_puteus(
-        &cursus->oppidi_onus), cursus->vicani.vita,
-        (f32)ms / 1000.0f);
     ambulator_pingendum_ponere(&cursus->ambulator);
     redde VERUM;
 }
