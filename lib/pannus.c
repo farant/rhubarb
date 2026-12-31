@@ -191,9 +191,9 @@ _spatium (
         StereometriaVector* exitus)
 {
     StereometriaVector ab  = _plus(m->b, m->a, -1.0f);
-    StereometriaVector aq  = _plus(q, m->a, -1.0f);
+    StereometriaVector a_q = _plus(q, m->a, -1.0f);
                    f32 l   = _productum(ab, ab);
-                   f32 t = l > MINIMUM ? _productum(aq, ab)
+                   f32 t = l > MINIMUM ? _productum(a_q, ab)
                        / l : 0.0f;
                    f32 r;
                    f32 d;
@@ -201,12 +201,12 @@ _spatium (
 
     t   = t < 0.0f ? 0.0f : t > 1.0f ? 1.0f : t;
     r   = m->radius_a + (m->radius_b - m->radius_a) * t;
-    aq  = _plus(aq, ab, -t);
+    a_q = _plus(a_q, ab, -t);
     /* ellipsis: x ad radium z reducitur */
-    aq.x     /= m->latus;
+    a_q.x    /= m->latus;
     frons.x  /= m->latus;
-    d        = _longitudo(aq);
-    n        = _productum(aq, frons);
+    d        = _longitudo(a_q);
+    n        = _productum(a_q, frons);
     /* punctum trans axem: per frontem suam exit, non retro */
     si (n < 0.0f || d < MINIMUM)
     {
@@ -224,7 +224,7 @@ _spatium (
         *exitus = _v(frons.x * m->latus, frons.y, frons.z);
         redde n - (f32)sqrt((f64)radix);
     }
-    *exitus = _v(aq.x / d * m->latus, aq.y / d, aq.z / d);
+    *exitus = _v(a_q.x / d * m->latus, a_q.y / d, a_q.z / d);
     redde d - r;
 }
 
