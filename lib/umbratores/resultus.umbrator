@@ -1,0 +1,48 @@
+/* resultus.umbrator - LUX RESULTANS: quod a parietibus et rebus
+ * reflexum ad locum venit, ex reticulo explorantium (RETICULUM in
+ * mundo) lectum. Unde reticulum impletum sit umbrator non scit
+ * (resultus_memoria.h aut resultus_cascadae.h).
+ *
+ * Explorans quisque lucem ordine primo sphaerico tenet: c + v . n, ubi
+ * c media lux ab omni parte et v bis media lux per directionem; fructus
+ * irradiantia per pi est (albedo eam multiplicat, ut lucem caeli).
+ *
+ * TEXTURA (RGBA16F): columnae x + y * numeri.x; lineae z + canalis *
+ * numeri.z (canales r, g, b; quisque texellum c vx vy vz). Post
+ * communis.umbrator includitur. */
+
+textura2 resultus_tabula : 5;
+captor   resultus_captor : 1;
+
+f3 resultus_attingit (f3 locus, f3 n)
+{
+    f4  punctum = f4(locus, 1.0);
+    f3  mundi = f3(scalare(quadrum.mundi_x, punctum),
+        scalare(quadrum.mundi_y, punctum),
+        scalare(quadrum.mundi_z, punctum));
+    f3  m = f3(scalare(quadrum.mundi_x.xyz, n),
+        scalare(quadrum.mundi_y.xyz, n),
+        scalare(quadrum.mundi_z.xyz, n));
+    f3  numeri = quadrum.resultus_numeri.xyz;
+    f3  g = coerce((mundi - quadrum.resultus_origo.xyz)
+            / quadrum.resultus_origo.w + m * 0.5,
+        f3(0.0, 0.0, 0.0), numeri - 1.0);
+    f32 y = minimum(pavimentum(g.y), numeri.y - 2.0);
+    f32 f = g.y - y;
+    f2  mensurae = f2(1.0 / (numeri.x * numeri.y), 1.0 / (numeri.z * 3.0));
+    f2  a = f2(g.x + 0.5 + y * numeri.x, g.z + 0.5) * mensurae;
+    f2  b = f2(a.x + numeri.x * mensurae.x, a.y);
+    f2  canalis = f2(0.0, numeri.z * mensurae.y);
+    f4  t = f4(1.0, m);
+    f4  r = misce(lege_gradu(resultus_tabula, resultus_captor, a, 0.0),
+        lege_gradu(resultus_tabula, resultus_captor, b, 0.0), f);
+    f4  v = misce(lege_gradu(resultus_tabula, resultus_captor,
+        a + canalis, 0.0), lege_gradu(resultus_tabula, resultus_captor,
+        b + canalis, 0.0), f);
+    f4  c = misce(lege_gradu(resultus_tabula, resultus_captor,
+        a + canalis * 2.0, 0.0), lege_gradu(resultus_tabula,
+        resultus_captor, b + canalis * 2.0, 0.0), f);
+
+    redde maximum(f3(scalare(r, t), scalare(v, t), scalare(c, t)), 0.0)
+        * quadrum.resultus_numeri.w;
+}

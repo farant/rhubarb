@@ -90,6 +90,12 @@
 #define STATUA_PICTRIX_META_ACIEI          "lux_hebes"
 #define STATUA_PICTRIX_TRANSITUS_ACIEI     "acies"
 #define STATUA_PICTRIX_UMBRARUM_MENSURA    4096u  /* latus tabulae */
+#define STATUA_PICTRIX_META_FOCORUM        "umbrae_focorum"
+#define STATUA_PICTRIX_TRANSITUS_FOCORUM   "umbrae focorum"
+#define STATUA_PICTRIX_FOCI_UMBRAE         IV    /* foci umbrosi
+                                                  * plurimi */
+#define STATUA_PICTRIX_FOCI_FACIES         512u  /* latus faciei cubi,
+                                                  * pixela */
 
 nomen structura StatuaPictrix StatuaPictrix;
 
@@ -108,6 +114,8 @@ nomen structura {
     i32 trianguli_umbrarum;
     i32 parvae;         /* statuae per qualitatem omissae (res_minima,
                          * umbra_minima) */
+    i32 focorum;        /* foci qui umbras iecerunt */
+    i32 trianguli_focorum;  /* in facies omnes pictorum */
 } StatuaPictrixNumeri;
 
 /* QUALITAS picturae: quantum operae et memoriae pictura poscat. Mundus
@@ -131,6 +139,9 @@ nomen structura {
     b32 sine_acie;          /* acies visus numquam; meta eius abest */
     b32 sine_tabulis;       /* relevum et asperitas numquam */
     b32 umbrator_simplex;   /* simplex.umbrator pro lucido */
+    i32 focorum_umbrae;     /* quot foci umbras iaciant, usque ad
+                             * STATUA_PICTRIX_FOCI_UMBRAE; ZEPHYRUM:
+                             * nulli */
 } StatuaPictrixQualitas;
 
 /* quam plenae tabulae statuarum paratarum sint */
@@ -279,6 +290,11 @@ nomen structura {
     f32 locus[III];
     f32 radius;     /* ultra eum nihil illuminat */
     f32 lux[III];   /* rgb linearis ad unitatem fere unam */
+    f32 semidiametrum;  /* dimidia latitudo flammae: UMBRAS iacit, eo
+                         * molliores quo latior. ZEPHYRUM (ordinarium):
+                         * sine umbra. Primi soli usque ad
+                         * StatuaPictrixQualitas.focorum_umbrae
+                         * (focus_electio.h eligit) */
 } StatuaPictrixFocus;
 
 /* Lux viae lucis: omnes colores LINEARES (non colores schirmi), vis
@@ -447,12 +463,22 @@ nomen structura {
      * neque umbram iaciunt; parietes putei statua ordinaria sunt.
      * Radius ZEPHYRUS (ordinarius): nullus, pictura eadem */
     f32 puteus[III];
-    /* FOCI: ignes et lucernae prope locum, sine umbris. Cum quadrato
+    /* FOCI: ignes et lucernae prope locum. Cum quadrato
      * distantiae cadunt et ad radium suum evanescunt. In via lucis
      * sola. Numerus ZEPHYRUS (ordinarius): nulli, pictura eadem;
      * supra STATUA_PICTRIX_FOCI ceteri praetereuntur */
     StatuaPictrixFocus foci[STATUA_PICTRIX_FOCI];
     i32 foci_numerus;
+    /* LUX RESULTANS (vis ZEPHYRA, ordinaria: nulla, pictura eadem):
+     * quod parietes et res reddunt, in reticulo explorantium intra
+     * locum clausum. Luci caeli additur; qui eam dat caelum et humum
+     * minuat. Textura vocantis est; forma in resultus.umbrator.
+     * umbrator_simplex eam non legit */
+    PictrixTextura resultus;
+               f32 resultus_origo[III];     /* explorans primus */
+               f32 resultus_spatium;        /* inter explorantes */
+               i32 resultus_numeri[III];    /* x y z, quisque II + */
+               f32 resultus_vis;
 } StatuaPictrixLux;
 
 #define STATUA_PICTRIX_VAPORES_MAXIMI      2048

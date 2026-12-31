@@ -38,6 +38,7 @@ pictura_tuberis_qualitas (vacuum)
     q.sine_acie         = VERUM;
     q.sine_tabulis      = VERUM;
     q.umbrator_simplex  = VERUM;
+    q.focorum_umbrae    = ZEPHYRUM;
     redde q;
 }
 

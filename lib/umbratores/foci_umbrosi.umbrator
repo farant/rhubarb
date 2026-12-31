@@ -1,0 +1,168 @@
+/* foci_umbrosi.umbrator - foci (focus.umbrator) cum UMBRIS MOLLIBUS:
+ * quisque focus umbrosus sex facies cubi in atlante profunditatum
+ * habet (columna = facies, linea = locus foci). Post focus.umbrator et
+ * communis.umbrator includitur (lucidus.umbrator).
+ *
+ * PENUMBRA vera: primum quid obstet quaeritur et quam prope focum;
+ * deinde discus lectionum tanto latior quanto obstaculum a loco
+ * remotius et flamma maior est. Umbra ergo ad pedem rei acuta, procul
+ * mollis.
+ *
+ * PLANUM accipiens notum est (normalis), ergo quaeque lectio cum
+ * profunditate plani SUB EA LECTIONE comparatur, non cum loci ipsius:
+ * facies obliqua se ipsam non umbrat, et inclinatio (bias) minima
+ * sufficit.
+ *
+ * foci_lux_x.w: ZEPHYRUM sine umbra; aliter locus + 1 + dimidia
+ * latitudo flammae (infra unum). foci_modus: y latus faciei in
+ * pixelis, z tangens dimidii campi, w prope. */
+
+textura2 umbrae_focorum : 4;
+
+f32 focus_apertus (f3 ad, f3 plana, f32 signum, f2 pixeli)
+{
+    f32 locus    = pavimentum(signum) - 1.0;
+    f32 flamma   = signum - pavimentum(signum);
+    f32 latus    = quadrum.foci_modus.y;
+    f32 scala    = latus * 0.5 / quadrum.foci_modus.z;
+    f3  p = f3(-scalare(quadrum.mundi_x.xyz, ad),
+               -scalare(quadrum.sursum.xyz, ad),
+               -scalare(quadrum.mundi_z.xyz, ad));
+    f3  n = f3(scalare(quadrum.mundi_x.xyz, plana),
+               scalare(quadrum.sursum.xyz, plana),
+               scalare(quadrum.mundi_z.xyz, plana));
+    f3  a = absolutum(p);
+    f3  q;              /* locus in axibus faciei: dexter, sursum, ante */
+    f3  m;              /* normalis item */
+    f32 s;
+    f32 facies;
+    f32 d;              /* distantia secundum axem faciei */
+    f32 pn;
+    f2  basis;
+    f2  c;
+    f32 angulus;
+    f2  gyrus;
+    f2  g;
+    f32 r;
+    f2  t;
+    i2  l;
+    f32 z;
+    f32 e;
+    f32 summa = 0.0;
+    f32 numerus = 0.0;
+    f32 radius;
+    i32 i;
+
+    si (a.x >= a.y && a.x >= a.z)
+    {
+        s = p.x < 0.0 ? -1.0 : 1.0;
+        q = f3(p.z * s, p.y, a.x);
+        m = f3(n.z * s, n.y, n.x * s);
+        facies = p.x < 0.0 ? 1.0 : 0.0;
+    }
+    alioquin si (a.y >= a.z)
+    {
+        s = p.y < 0.0 ? -1.0 : 1.0;
+        q = f3(p.x * s, p.z, a.y);
+        m = f3(n.x * s, n.z, n.y * s);
+        facies = p.y < 0.0 ? 3.0 : 2.0;
+    }
+    alioquin
+    {
+        s = p.z < 0.0 ? -1.0 : 1.0;
+        q = f3(-p.x * s, p.y, a.z);
+        m = f3(-n.x * s, n.y, n.z * s);
+        facies = p.z < 0.0 ? 5.0 : 4.0;
+    }
+    d     = maximum(q.z, 0.0001);
+    pn    = scalare(m, q);
+    c     = q.xy / d;
+    basis = f2(facies * latus, locus * latus);
+    /* discus Vogelii: angulus aureus per gyrum iteratum, initium per
+     * pixelum variatum */
+    angulus = 6.2831853 * tremor_pixeli(pixeli);
+    gyrus   = f2(cosinus(angulus), sinus(angulus));
+    radius  = minimum(flamma * 2.2 / d, 0.16);
+    g = gyrus;
+    per (i = 0; i < 10; i++)
+    {
+        r = radius * radix((f32(i) + 0.5) / 10.0);
+        t = c + g * r;
+        l = i2(basis + coerce(f2(t.x * scala + latus * 0.5,
+            latus * 0.5 - t.y * scala), 0.0, latus - 1.0));
+        z = quadrum.foci_modus.w
+            / maximum(onera(umbrae_focorum, l).r, 0.0001);
+        e = scalare(m, f3(t, 1.0));
+        e = e < -0.0001 ? minimum(pn / e, d) : d;
+        si (z < e * 0.985 - 0.012)
+        {
+            summa   += z;
+            numerus += 1.0;
+        }
+        g = f2(g.x * -0.7373688 - g.y * 0.6754903,
+               g.x * 0.6754903 + g.y * -0.7373688);
+    }
+    si (numerus < 0.5)
+    {
+        redde 1.0;
+    }
+    z      = summa / numerus;
+    radius = coerce(flamma * (d - z) / maximum(z * d, 0.0001),
+        1.2 / scala, 0.16);
+    summa  = 0.0;
+    g      = gyrus;
+    per (i = 0; i < 16; i++)
+    {
+        r = radius * radix((f32(i) + 0.5) / 16.0);
+        t = c + g * r;
+        l = i2(basis + coerce(f2(t.x * scala + latus * 0.5,
+            latus * 0.5 - t.y * scala), 0.0, latus - 1.0));
+        z = quadrum.foci_modus.w
+            / maximum(onera(umbrae_focorum, l).r, 0.0001);
+        e = scalare(m, f3(t, 1.0));
+        e = e < -0.0001 ? minimum(pn / e, d) : d;
+        summa += z < e * 0.985 - 0.012 ? 0.0 : 1.0;
+        g = f2(g.x * -0.7373688 - g.y * 0.6754903,
+               g.x * 0.6754903 + g.y * -0.7373688);
+    }
+    redde summa / 16.0;
+}
+
+f3 focus_umbrosus (f4 focus, f4 lux_foci, f3 locus, f3 n, f3 plana,
+    f2 pixeli)
+{
+    f3 lux = focus_attingit(focus, lux_foci, locus, n);
+
+    si (lux_foci.w > 0.5 && lux.r + lux.g + lux.b > 0.002)
+    {
+        lux = lux * focus_apertus(focus.xyz - locus, plana,
+            lux_foci.w, pixeli);
+    }
+    redde lux;
+}
+
+f3 foci_umbrosi (f3 locus, f3 n, f3 plana, f2 pixeli)
+{
+    f3 summa = f3(0.0, 0.0, 0.0);
+
+    summa += focus_umbrosus(quadrum.focus_a, quadrum.foci_lux_a, locus,
+        n, plana, pixeli);
+    summa += focus_umbrosus(quadrum.focus_b, quadrum.foci_lux_b, locus,
+        n, plana, pixeli);
+    summa += focus_umbrosus(quadrum.focus_c, quadrum.foci_lux_c, locus,
+        n, plana, pixeli);
+    summa += focus_umbrosus(quadrum.focus_d, quadrum.foci_lux_d, locus,
+        n, plana, pixeli);
+    si (quadrum.foci_modus.x > 4.5)
+    {
+        summa += focus_umbrosus(quadrum.focus_e, quadrum.foci_lux_e,
+            locus, n, plana, pixeli);
+        summa += focus_umbrosus(quadrum.focus_f, quadrum.foci_lux_f,
+            locus, n, plana, pixeli);
+        summa += focus_umbrosus(quadrum.focus_g, quadrum.foci_lux_g,
+            locus, n, plana, pixeli);
+        summa += focus_umbrosus(quadrum.focus_h, quadrum.foci_lux_h,
+            locus, n, plana, pixeli);
+    }
+    redde summa;
+}

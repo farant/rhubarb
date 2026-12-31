@@ -47,7 +47,7 @@ nomen enumeratio {
 
 #define UMBRATOR_SEDES_NUMERUS IV   /* quadrum transitus materia
                                      * propria (regula IV picturae) */
-#define UMBRATOR_RES_MAXIMAE   IV   /* = PICTRIX_TEXTURAE_MAXIMAE */
+#define UMBRATOR_RES_MAXIMAE   VIII   /* = PICTRIX_TEXTURAE_MAXIMAE */
 
 /* formae parametri et fructus functionis insitae */
 nomen enumeratio {

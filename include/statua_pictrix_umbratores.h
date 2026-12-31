@@ -51,6 +51,9 @@ nomen structura {
     f32 foci_lux_f[IV];
     f32 foci_lux_g[IV];
     f32 foci_lux_h[IV];
+    f32 mundi_y[IV];
+    f32 resultus_origo[IV];
+    f32 resultus_numeri[IV];
 } UmbratorCommunisQuadrum;
 
 /* sedes propria (b3) */
@@ -96,8 +99,8 @@ externus constans character* constans UMBRATOR_UMBROSUS_METAL;
 #define UMBRATOR_LUCIDUS_PIXELUM "pixela"
 /* larvae: bitus k = sedes k, textura indicis k, captor indicis k */
 #define UMBRATOR_LUCIDUS_TRUNCI 9
-#define UMBRATOR_LUCIDUS_TEXTURAE 15
-#define UMBRATOR_LUCIDUS_CAPTORES 5
+#define UMBRATOR_LUCIDUS_TEXTURAE 63
+#define UMBRATOR_LUCIDUS_CAPTORES 7
 externus constans character* constans UMBRATOR_LUCIDUS_HLSL;
 externus constans character* constans UMBRATOR_LUCIDUS_METAL;
 

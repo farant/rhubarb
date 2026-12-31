@@ -61,7 +61,9 @@ truncus Quadrum : quadrum {
                          * (0: nulli, pictura eadem). Octo loci
                          * sequuntur: xyz in spatio OCULI, w radius
                          * ultra quem focus nihil illuminat; deinde
-                         * octo luces: rgb ad unitatem fere unam */
+                         * octo luces: rgb ad unitatem fere unam,
+                         * w umbra (vide foci_umbrosi.umbrator);
+                         * yzw modi: atlas umbrarum focorum */
     f4 focus_a;
     f4 focus_b;
     f4 focus_c;
@@ -78,6 +80,11 @@ truncus Quadrum : quadrum {
     f4 foci_lux_f;
     f4 foci_lux_g;
     f4 foci_lux_h;
+    f4 mundi_y;         /* y mundi puncti (ut mundi_x) */
+    f4 resultus_origo;  /* LUX RESULTANS: xyz mundi explorantis primi,
+                         * w spatium inter explorantes */
+    f4 resultus_numeri; /* xyz numeri explorantium, w vis (0: nulla,
+                         * pictura eadem) */
 }
 
 truncus Propria : propria {

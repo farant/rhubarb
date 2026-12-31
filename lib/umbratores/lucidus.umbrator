@@ -12,6 +12,8 @@ includere "vertices.umbrator"
 includere "strepitus.umbrator"
 includere "umbra.umbrator"
 includere "focus.umbrator"
+includere "foci_umbrosi.umbrator"
+includere "resultus.umbrator"
 
 /* TABULAE materiae (gradus II): leniter et cum gradibus lectae per
  * coordinatas crudas. Locus vacuus albus est: asperitas et metallum
@@ -397,6 +399,10 @@ pixelum f4 pixela (Vertex v)
     obscuratio = misce(1.0, tp.r, propria.tabulae.y);
     ambiens = misce(quadrum.humus.rgb, quadrum.caelum.rgb,
         0.5 + 0.5 * scalare(n, quadrum.sursum.xyz)) * obscuratio;
+    si (quadrum.resultus_numeri.w > 0.0)
+    {
+        ambiens += resultus_attingit(v.oculi, n) * obscuratio;
+    }
     si (quadrum.sol.w <= 0.0)
     {
         lucidum = albedo * (directa + ambiens);
@@ -408,7 +414,9 @@ pixelum f4 pixela (Vertex v)
     }
     si (quadrum.foci_modus.x > 0.5)
     {
-        lucidum += albedo * foci_attingunt(v.oculi, n) * obscuratio;
+        lucidum += albedo * (quadrum.foci_modus.y > 0.5
+            ? foci_umbrosi(v.oculi, n, plana, pixeli)
+            : foci_attingunt(v.oculi, n)) * obscuratio;
     }
     /* caligo horizontis: res procul ad colorem caeli eunt. Alpha
      * supra 1 notat rem UBIQUE: transitus aciei eam non hebetat

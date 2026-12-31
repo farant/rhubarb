@@ -229,7 +229,7 @@ nomen enumeratio {
 } PictrixFacies;
 
 #define PICTRIX_ATTRIBUTA_MAXIMA  VIII
-#define PICTRIX_TEXTURAE_MAXIMAE  IV
+#define PICTRIX_TEXTURAE_MAXIMAE  VIII
 #define PICTRIX_TRUNCI            III     /* quadrum, transitus,
                                            * materia (regula IV) */
 #define PICTRIX_PROPRIA_MAXIMA    4096    /* octeti pictionis */
@@ -251,7 +251,7 @@ nomen structura {
  * Trunci parametrorum: b0 quadrum, b1 transitus, b2 materia, b3
  * propria pictionis (Metal: sedes buffer 0..III utriusque gradus;
  * data verticum corpus Metal in sede IV et V ligat). Texturae
- * t0..t3, captores s0..s3. */
+ * t0..t7, captores s0..s7. */
 nomen structura {
      constans character* titulus;
      constans character* fons_hlsl;
