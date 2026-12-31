@@ -349,12 +349,6 @@ harena_bellum_incipere (
  * Bellum altum
  * ================================================== */
 
-b32
-harena_bellum_altum_est (
-    s32 profunditas)
-{
-    redde profunditas > PRIMUM;
-}
 
 interior GigasMores
 _mores_ducis (

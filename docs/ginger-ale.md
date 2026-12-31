@@ -1358,7 +1358,8 @@ stone golem and the rubble over the stairs; `-vorago` starts there, `-alchemista
 (`harena.bellum.per`) are a warzone: you cross a battlefield: an endless stream of enemies
 walks down three lanes, friendly towers shoot at them, and halfway you defend
 a crystal for 30 seconds before the way to the stairs opens; `-bellum` starts
-there. The deeper battlefields (floor 13 and on; `-hypogeum -solum 13`) ask for
+there. From floor 10 on, after a plain battlefield, a deeper one can come
+(`-bellum-altum` starts there). It asks for
 something else: trolls and rock golems come down the lanes, and ten of them
 must fall before the barrier drops. Alone you have an ally there: a character
 you didn't pick, with ten skill points placed by chance under the rules of the

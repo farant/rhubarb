@@ -31,8 +31,8 @@
 
 ## 2026-12-31 - deeper battlefield: ally and ten bosses
 
-- Asked for by Fran. Floors below 7 call `harena_bellum_altum_facere`: the
-  crystal is not defended, ten bosses must fall. Floor 7 runs the old path and
+- Asked for by Fran. The deeper battlefield (locus `BELLUM_ALTUM` in `harena_ordo`) calls `harena_bellum_altum_facere`: the
+  crystal is not defended, ten bosses must fall. A plain battlefield runs the old path and
   draws nothing from the new `Sors`.
 - Only ONE stone golem at a time: `harena_gigas_pictura` holds one picture of
   it, but one troll picture per slot. The second boss is always a troll then.

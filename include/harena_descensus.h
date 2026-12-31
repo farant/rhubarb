@@ -235,6 +235,14 @@ harena_descensus_in_bellum (
     constans HarenaDescensusMores* mores,
                               s32  profunditas);
 
+/* idem cum commilitone et decem ducibus; postulat mores.gigantis */
+b32
+harena_descensus_in_bellum_altum (
+                  HarenaDescensus* d,
+                            Pugna* pugna,
+    constans HarenaDescensusMores* mores,
+                              s32  profunditas);
+
 /* idem in campo turbae (harena_turba.h) */
 b32
 harena_descensus_in_turbam (

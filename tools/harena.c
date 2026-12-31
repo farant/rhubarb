@@ -12,7 +12,7 @@
  *              [-volume 0..100] [-hypogeum | -gigas |
  *              -truces 1..3] [-saltus]
  *              [-circus] [-vorago] [-alchemista] [-ludicrum] [-bellum]
- *              [-turba]
+ *              [-bellum-altum] [-turba]
  *              [-duo] [-qualitas S] [-charta N]
  *   bin/harena -rogare VERBA   ludum currentem rogare aut mutare
  *
@@ -207,6 +207,7 @@ nomen structura {
                    b32  officina;
                    b32  ludicra;
                    b32  bellum;
+                   b32  bellum_altum;
                    b32  turba;
                    b32  gigas;
                    i32  trucum;         /* 0: gigas lapideus */
@@ -261,6 +262,7 @@ HarenaDescensusPictura  descensus_pictura;
                     b32  ab_voragine;    /* item foramine */
                     b32  ludicra;        /* cum castellis ligneis */
                     b32  ab_bello;       /* item in campo belli */
+                    b32  altum;          /* cum ducibus */
                     b32  ab_turba;       /* item in campo turbae */
                     b32  in_gigante;     /* pro conclavi */
                Gigantes  gigantes;
@@ -364,6 +366,7 @@ _usus (vacuum)
         "               [-cubiculum ROOM | -saltus | -carrus | -semitae"
         " | -flexae | -fractae | -divisae"
         " | -circus | -vorago | -alchemista | -ludicrum | -bellum"
+        " | -bellum-altum"
         " | -turba]\n"
         "               [-fauces N (H: be a hole, N times a floor)]\n");
     fprintf(stderr,
@@ -607,6 +610,12 @@ _optiones_legere (
         {
             o->hypogeum  = VERUM;
             o->bellum    = VERUM;
+        }
+        alioquin si (strcmp(argv[k], "-bellum-altum") == ZEPHYRUM)
+        {
+            o->hypogeum       = VERUM;
+            o->bellum         = VERUM;
+            o->bellum_altum   = VERUM;
         }
         alioquin si (strcmp(argv[k], "-turba") == ZEPHYRUM)
         {
@@ -1292,6 +1301,12 @@ _pugnam_novam (
                 (vacuum)harena_descensus_in_turbam(&cursus->descensus,
                     &cursus->pugna, &mores, cursus->saltus_primus);
             }
+            alioquin si (cursus->ab_bello && cursus->altum)
+            {
+                (vacuum)harena_descensus_in_bellum_altum(
+                    &cursus->descensus, &cursus->pugna, &mores,
+                    cursus->saltus_primus);
+            }
             alioquin si (cursus->ab_bello)
             {
                 (vacuum)harena_descensus_in_bellum(&cursus->descensus,
@@ -1506,6 +1521,10 @@ _solum_proprium_ponere (
         casus HARENA_DESCENSUS_BELLUM:
             cursus->ab_bello = VERUM;
             frange;
+        casus HARENA_DESCENSUS_BELLUM_ALTUM:
+            cursus->ab_bello  = VERUM;
+            cursus->altum     = VERUM;
+            frange;
         casus HARENA_DESCENSUS_TURBA:
             cursus->ab_turba = VERUM;
             frange;
@@ -1615,6 +1634,10 @@ _inscriptionem_incipere (
     si (cursus->ludicra)
     {
         _iussum_inscribere(cursus, "ludicra 1");
+    }
+    si (cursus->altum)
+    {
+        _iussum_inscribere(cursus, "bellum_altum 1");
     }
     si (cursus->ab_turba)
     {
@@ -2657,6 +2680,11 @@ _iussa_actorum (
         {
             cursus->ab_bello       = VERUM;
             cursus->saltus_primus  = profunditas;
+            perge;
+        }
+        si (strcmp(linea, "bellum_altum 1") == ZEPHYRUM)
+        {
+            cursus->altum = VERUM;
             perge;
         }
         si (strcmp(linea, "ludicra 1") == ZEPHYRUM)
@@ -3709,9 +3737,11 @@ _ludere (
     cursus->ab_voragine      = o->vorago;
     cursus->ludicra          = o->ludicra;
     cursus->ab_bello         = o->bellum;
+    cursus->altum            = o->bellum_altum;
     cursus->ab_turba         = o->turba;
     cursus->saltus_primus      = o->solum ? o->solum
-        : o->turba ? VIII : o->bellum ? VII : o->circus ? VIII : o->officina ? X
+        : o->turba ? VIII : o->bellum_altum ? XIII : o->bellum ? VII
+        : o->circus ? VIII : o->officina ? X
         : o->vorago ? IV
         : o->carrus ? V : II;
     cursus->persona[ZEPHYRUM]  = personam_ludi_invenire(o->persona);

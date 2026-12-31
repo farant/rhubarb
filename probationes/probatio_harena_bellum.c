@@ -337,8 +337,7 @@ _sectio_altum (
     CREDO_AEQUALIS_I32(a, _altum_perficere(c, I, I));
     (vacuum)_altum_perficere(c, II, I);
     (vacuum)_altum_perficere(c, III, II);
-    CREDO_FALSUM(harena_bellum_altum_est(VII));
-    CREDO_VERUM(harena_bellum_altum_est(XIII));
+
 }
 
 /* lusor secundus locum commilitonis capit et reddit */

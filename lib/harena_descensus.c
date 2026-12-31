@@ -247,6 +247,8 @@ _mores_ordinis (
     m.intervalla[HARENA_DESCENSUS_FURTUM]   = mores->furtum_per;
     m.intervalla[HARENA_DESCENSUS_LUDICRUM] = mores->ludicrum_per;
     m.intervalla[HARENA_DESCENSUS_TURBA]    = mores->turba_per;
+    m.intervalla[HARENA_DESCENSUS_BELLUM_ALTUM] = mores->gigantis
+        ? mores->bellum_per : ZEPHYRUM;
     m.asseclae     = mores->asseclae;
     m.puncta       = mores->puncta;
     m.turba_puncta = mores->turba_puncta;
@@ -319,12 +321,13 @@ _pro_hypogeo_incipere (
         a->vita     = (a->vita > ZEPHYRUM ? a->vita : ZEPHYRUM)
             + HARENA_HYPOGEUM_REFECTIO;
     }
-    si (locus == HARENA_DESCENSUS_BELLUM)
+    si (   locus == HARENA_DESCENSUS_BELLUM
+        || locus == HARENA_DESCENSUS_BELLUM_ALTUM)
     {
         harena_bellum_incipere(d->bellum, pugna, &saltantium, d->semen,
             profunditas);
         d->in_bello = VERUM;
-        si (harena_bellum_altum_est(profunditas) && mores->gigantis)
+        si (locus == HARENA_DESCENSUS_BELLUM_ALTUM && mores->gigantis)
         {
             harena_bellum_altum_facere(d->bellum, mores->gigantis,
                 mores->truces);
@@ -451,6 +454,17 @@ harena_descensus_in_bellum (
 {
     redde _pro_hypogeo_incipere(d, pugna, mores, profunditas,
         HARENA_DESCENSUS_BELLUM);
+}
+
+b32
+harena_descensus_in_bellum_altum (
+                  HarenaDescensus* d,
+                            Pugna* pugna,
+    constans HarenaDescensusMores* mores,
+                              s32  profunditas)
+{
+    redde _pro_hypogeo_incipere(d, pugna, mores, profunditas,
+        HARENA_DESCENSUS_BELLUM_ALTUM);
 }
 
 b32

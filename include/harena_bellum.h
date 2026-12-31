@@ -9,7 +9,7 @@
  *   III. repagulum cadit, ad SCALAM in fine altero it.
  * Turris dormiens expergiscitur cum lusor adit.
  *
- * BELLUM ALTUM (harena_bellum_altum_facere; sola infra primum): pro
+ * BELLUM ALTUM (harena_bellum_altum_facere): pro
  * signo DUCES vincendi sunt, gigantes et truces minores qui singuli aut
  * bini per tramites veniunt. Decimo victo repagulum cadit. Cum lusore
  * uno COMMILITO pugnat (commilito.h), athleta I: persona alia, artes ex
@@ -105,10 +105,6 @@ harena_bellum_incipere (
                     i64  semen,
                     s32  profunditas);
 
-/* infra primum solum belli */
-b32
-harena_bellum_altum_est (
-    s32 profunditas);
 
 /* post harena_bellum_incipere: duces pro signo. @truces NIHIL: gigantes
  * lapidei soli */
