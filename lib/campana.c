@@ -12,7 +12,7 @@
 #define MALLEUS_MOLLIS    450.0         /* Hz, diametro 0.7 */
 #define MALLEI_AMBITUS    12.0          /* durus / mollis */
 #define MALLEI_DIAMETRUM  0.7
-#define COMPRESSIO        0.06          /* partes acutae campanae crassae
+#define COMPRESSIO        0.06          /* partes acutae crassae
                                          * paulum descendunt */
 #define TACTUS_VIS        0.10          /* strepitus ictus */
 #define TACTUS_MORA       0.004

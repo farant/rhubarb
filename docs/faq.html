@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2485 questions in 671 units · quomodo 1388 · cur 340 · quid 354 · possumne 403</p>
+<p class="nota">2496 questions in 676 units · quomodo 1395 · cur 340 · quid 354 · possumne 407</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -50,6 +50,7 @@
 <li><a href="#ambulator_pugna">ambulator_pugna</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_pugna_pictura">ambulator_pugna_pictura</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_pugna_sonus">ambulator_pugna_sonus</a> <span class="nota">1</span></li>
+<li><a href="#ambulator_vicani">ambulator_vicani</a> <span class="nota">2</span></li>
 <li><a href="#ambulator_visor">ambulator_visor</a> <span class="nota">2</span></li>
 <li><a href="#ambulator_visor_pictura">ambulator_visor_pictura</a> <span class="nota">1</span></li>
 <li><a href="#ansae">ansae</a> <span class="nota">2</span></li>
@@ -323,6 +324,10 @@
 <li><a href="#imago_profilum">imago_profilum</a> <span class="nota">3</span></li>
 <li><a href="#imago_typus">imago_typus</a> <span class="nota">2</span></li>
 <li><a href="#imperium">imperium</a> <span class="nota">3</span></li>
+<li><a href="#incola">incola</a> <span class="nota">3</span></li>
+<li><a href="#incola_motus">incola_motus</a> <span class="nota">2</span></li>
+<li><a href="#incola_vita">incola_vita</a> <span class="nota">3</span></li>
+<li><a href="#incola_vita_pictura">incola_vita_pictura</a> <span class="nota">1</span></li>
 <li><a href="#indagatio">indagatio</a> <span class="nota">3</span></li>
 <li><a href="#indagatio_genera">indagatio_genera</a> <span class="nota">2</span></li>
 <li><a href="#infixum_instrumentum">infixum_instrumentum</a> <span class="nota">3</span></li>
@@ -1063,6 +1068,15 @@
 <ol class="quaestiones">
 <li id="ambulator_pugna_sonus-1"><span class="status">quomodo</span>how do combat events make a sound in the walker?
 <div class="responsum">ambulator_pugna_sonum_parare builds the short sounds for an ambient sound that is already started; ambulator_pugna_sonum_gradui after each fight step plays one per kind of event, quieter with distance.<br><span class="nota">symbolum <code>ambulator_pugna_sonum_parare</code> <code>ambulator_pugna_sonum_gradui</code> · via <a href="../tools/ambulator.c"><code>tools/ambulator.c</code></a></span></div></li>
+</ol>
+
+<h2 id="ambulator_vicani">ambulator_vicani</h2>
+<p class="nota"><a href="../include/ambulator_vicani.h"><code>include/ambulator_vicani.h</code></a> · <a href="../lib/ambulator_vicani.interrogationes.stml"><code>lib/ambulator_vicani.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="ambulator_vicani-1"><span class="status">quomodo</span>how do I see villagers in the hill town?
+<div class="responsum">Start the walker with -oppidum 1 -vicani 20. It prints where the square and the gate are, for -initium-x and -initium-z.<br><span class="nota">symbolum <code>ambulator_vicanos_parare</code></span></div></li>
+<li id="ambulator_vicani-2"><span class="status">possumne</span>can I use the town's lanes for other walkers?
+<div class="responsum">Yes. It turns the town's OppidumRete into a VitaRete in world units.<br><span class="nota">symbolum <code>ambulator_vicorum_rete</code></span></div></li>
 </ol>
 
 <h2 id="ambulator_visor">ambulator_visor</h2>
@@ -4396,6 +4410,44 @@
 <div class="responsum">The hospitium runs on one thread and its handler must return quickly; holding the request open would stall the very loop that has to carry the answer back from the page. So POST /imperium with raw JS as the body returns {tessera: N}, and you poll GET /imperium/N, which answers status pendens, perfectum (with valor, the result serialized as JSON) or culpa (with nuntius). An unknown ticket gives 404 and a non-numeric one 400. If the JS returns a promise, the wrapper waits for it and reports the resolved value, so async UI calls do not come back as null. GET /imperium/species returns the native window id. imperium_fructus gives counters: commands sent, replies received, errors, pending.<br><span class="nota">symbolum <code>imperium_praebere</code> <code>imperium_fructus</code> <code>ImperiumFructus</code> · via <a href="../lib/imperium.c"><code>lib/imperium.c</code></a></span></div></li>
 <li id="imperium-3"><span class="status">possumne</span>can I send key presses, mouse events or a resize through imperium?
 <div class="responsum">Yes, once the matching hook is set (or given in the VivariumConfiguratio). Without it the route answers 404. POST /imperium/clavis with a key name such as Enter or Cmd+Shift+ArrowLeft; POST /imperium/mus with genus x y in page CSS pixels, origin top left; POST /imperium/magnitudo with width height, answered with the size the system actually gave. These three are synchronous with no ticket, and an unknown name or bad numbers give 400. POST /imperium/imago is asynchronous: it returns a ticket that completes with the path of the written image. Imperium never sees the Vitrea type; only these function hooks connect it, so it can be tested without a window.<br><span class="nota">symbolum <code>imperium_claviarium_ponere</code> <code>imperium_musarium_ponere</code> <code>imperium_magnitudinatorem_ponere</code> <code>imperium_imaginatorem_ponere</code> · via <a href="../include/imperium.h"><code>include/imperium.h</code></a></span></div></li>
+</ol>
+
+<h2 id="incola">incola</h2>
+<p class="nota"><a href="../include/incola.h"><code>include/incola.h</code></a> · <a href="../lib/incola.interrogationes.stml"><code>lib/incola.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="incola-1"><span class="status">quomodo</span>how do I make a new villager without modelling anything?
+<div class="responsum">Fill an IncolaePraescriptum from one of the ready recipes, change sizes, clothes and colours in it, and give it to incola_struere. You get a finished Statua.<br><span class="nota">symbolum <code>IncolaePraescriptum</code> <code>incola_ordinarius</code> <code>incola_struere</code></span></div></li>
+<li id="incola-2"><span class="status">possumne</span>can a badger wear clothes made for a crow?
+<div class="responsum">Yes. Both kinds have the same joints, and every garment measures itself on the body. Change the genus field of the recipe.<br><span class="nota">symbolum <code>INCOLAE_GENUS_MELES</code> <code>INCOLAE_GENUS_CORVUS</code></span></div></li>
+<li id="incola-3"><span class="status">possumne</span>can I add another garment flag?
+<div class="responsum">The first set, INCOLAE_VESTIS_*, is full. Add new garments to INCOLAE_ORNATUS_*, kept in the ornatus field.<br><span class="nota">symbolum <code>INCOLAE_ORNATUS_PETASUS</code></span></div></li>
+</ol>
+
+<h2 id="incola_motus">incola_motus</h2>
+<p class="nota"><a href="../include/incola_motus.h"><code>include/incola_motus.h</code></a> · <a href="../lib/incola_motus.interrogationes.stml"><code>lib/incola_motus.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="incola_motus-1"><span class="status">quomodo</span>how do I make a villager stand, talk and walk?
+<div class="responsum">Call incola_motus_addere once on the Statua from incola_struere, with the same recipe. Then pose it with statua_positura and an index from IncolaeCyclus.<br><span class="nota">symbolum <code>incola_motus_addere</code> <code>IncolaeCyclus</code></span></div></li>
+<li id="incola_motus-2"><span class="status">quomodo</span>how fast must a walking villager move so the feet do not slide?
+<div class="responsum">Move it forward at incola_motus_celeritas, in statue units per second. If you scale the statue, scale the speed with it.<br><span class="nota">symbolum <code>incola_motus_celeritas</code></span></div></li>
+</ol>
+
+<h2 id="incola_vita">incola_vita</h2>
+<p class="nota"><a href="../include/incola_vita.h"><code>include/incola_vita.h</code></a> · <a href="../lib/incola_vita.interrogationes.stml"><code>lib/incola_vita.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="incola_vita-1"><span class="status">quomodo</span>how do I put people into my own village?
+<div class="responsum">Fill a VitaRete with points, edges between them and standing places, all in world units, call incola_vitae_rete_nectere, then incola_vitam_creare with a seed. Call incola_vitam_agere every frame.<br><span class="nota">symbolum <code>VitaRete</code> <code>incola_vitae_rete_nectere</code> <code>incola_vitam_creare</code> <code>incola_vitam_agere</code></span></div></li>
+<li id="incola_vita-2"><span class="status">quomodo</span>how do two people come to talk to each other?
+<div class="responsum">Give two standing places each other's index in par. Whoever arrives second starts the talk. People who meet on a wide way also stop sometimes.<br><span class="nota">symbolum <code>VitaStatio</code></span></div></li>
+<li id="incola_vita-3"><span class="status">possumne</span>can I test village life without a window?
+<div class="responsum">Yes. incola_vita draws nothing, and incola_vitae_exemplar gives a small made-up village.<br><span class="nota">symbolum <code>incola_vitae_exemplar</code></span></div></li>
+</ol>
+
+<h2 id="incola_vita_pictura">incola_vita_pictura</h2>
+<p class="nota"><a href="../include/incola_vita_pictura.h"><code>include/incola_vita_pictura.h</code></a> · <a href="../lib/incola_vita_pictura.interrogationes.stml"><code>lib/incola_vita_pictura.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="incola_vita_pictura-1"><span class="status">quomodo</span>how do I draw the villagers of incola_vita?
+<div class="responsum">Create an IncolaVitaPictura once, which builds every figure, and call incola_vitam_locare each frame with your scene index and the place of the camera.<br><span class="nota">symbolum <code>incola_vitae_picturam_creare</code> <code>incola_vitam_locare</code></span></div></li>
 </ol>
 
 <h2 id="indagatio">indagatio</h2>

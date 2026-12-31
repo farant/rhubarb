@@ -94,7 +94,7 @@ _sectio_horae (
                   s32 h;
 
     (vacuum)c;
-    CREDO_GRADUS("ordinarie: VI, IX, XII, III, VI, IX; nocte silentium");
+    CREDO_GRADUS("ordinarie: VI, IX, XII, III, VI, IX; nocte nihil");
     per (h = ZEPHYRUM; h < XXIV; h++)
     {
         r = _horam_currere(&m, h, 1200.0f);
@@ -163,7 +163,7 @@ _sectio_angelus (
     CREDO_AEQUALIS_I32(r.preces, XVIII);
     CREDO_VERUM(r.precum_primus > r.ultimus + 1.5f);
 
-    CREDO_GRADUS("quaeque hora pulsata: preces citius, non in proximam");
+    CREDO_GRADUS("quaeque hora: preces citius, non in proximam");
     m.intervallum  = I;
     r              = _horas_currere(&m, XII, I, 1200.0f);
     CREDO_AEQUALIS_I32(r.ictus, XII);

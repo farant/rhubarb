@@ -8,7 +8,7 @@
 #define SALTUS          0.25f    /* horae: plus uno gradu saltus est */
 #define PRECUM_ICTUS    XVIII
 #define PRECUM_PASSUS   1.6f
-#define PAUSA           3.0f     /* inter horam et preces, in passibus */
+#define PAUSA           3.0f     /* inter horam et preces: passus */
 #define PAUSA_ARTA      1.5f     /* si hora proxima mox pulsat */
 #define PRECUM_SILENTIA 6.0f     /* inter partes, in passibus */
 #define PRECUM_FINIS    0.95f    /* partis spatii ante horam proximam */
