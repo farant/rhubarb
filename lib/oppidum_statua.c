@@ -2830,14 +2830,14 @@ hic_manens constans Tinctura TINCTURAE[COLORUM] = {
 /* quid quaeque imago (OppidumMateria) in medio reddat, partes ex I:
  * color cuiusque fontis e longinquo, ubi texturae absunt */
 hic_manens constans f32 FONTES_MEDII[FONTIUM][III] = {
-    { 0.80f, 0.78f, 0.74f },
-    { 0.80f, 0.78f, 0.74f },
-    { 0.86f, 0.80f, 0.68f },
-    { 0.86f, 0.70f, 0.44f },
-    { 0.80f, 0.56f, 0.42f },
-    { 0.62f, 0.38f, 0.26f },
-    { 0.80f, 0.78f, 0.74f },
-    { 0.62f, 0.54f, 0.46f },
+    { 0.88f, 0.88f, 0.86f },    /* mensuratae: probatio_ambulator_oppidum */
+    { 0.88f, 0.88f, 0.86f },
+    { 0.85f, 0.73f, 0.54f },
+    { 0.82f, 0.62f, 0.36f },
+    { 0.80f, 0.58f, 0.43f },
+    { 0.54f, 0.36f, 0.25f },
+    { 0.70f, 0.69f, 0.68f },
+    { 0.84f, 0.84f, 0.84f },
     { 0.80f, 0.78f, 0.74f }
 };
 

@@ -205,6 +205,22 @@ _sectio_purum (
         }
         CREDO_NECESSE(p->indicum == q->indicum
             && p->verticum == q->verticum);
+        si (memcmp(p->positiones, q->positiones, p->verticum * III
+            * magnitudo(f32)) != ZEPHYRUM)
+        {
+            i32 j = ZEPHYRUM;
+
+            dum (memcmp(&p->positiones[j], &q->positiones[j],
+                magnitudo(f32)) == ZEPHYRUM)
+            {
+                j++;
+            }
+            imprimere("pars %u ex %u, vertices %u: %u: %.4f %.4f\n",
+                (insignatus integer)k,
+                (insignatus integer)n[ZEPHYRUM],
+                (insignatus integer)p->verticum, (insignatus integer)j,
+                (duplex)p->positiones[j], (duplex)q->positiones[j]);
+        }
         CREDO_AEQUALIS_S32((s32)memcmp(p->positiones, q->positiones,
             p->verticum * III * magnitudo(f32)), ZEPHYRUM);
     }

@@ -3302,6 +3302,7 @@ statua_pictrix_lux_ordinaria (vacuum)
         { 0.0f, 0.0f, 0.0f, 0.0f }, /* velum: nullum */
         { { { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f },
             { 0.0f, 0.0f, 0.0f }, 0.0f } }, /* cedentes: nullae */
+        FALSUM,                     /* parvis non ceditur */
         { { { 0.0f, 0.0f, 0.0f }, 0.0f, { 0.0f, 0.0f, 0.0f }, 0.0f } },
         ZEPHYRUM,                   /* foci: nulli */
         FALSUM,                     /* foci densi */
