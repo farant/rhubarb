@@ -1058,7 +1058,9 @@ A small Italian hill town on a steep slope: a watchtower on top, rows of houses 
 | `oppidum_rete` | The walkways as a network: points, ways, doors and places to stand, for the people who live there. | `oppidum_rete_struere(piscina, oppidum)` |
 | `oppidum_apparatus` | Describes the town as a plain place (walls, doors, lanes, sun) and asks the household rules (`apparatus`) what stands where. | `oppidum_apparatum_struere(piscina, oppidum, rete, NIHIL)` |
 | `oppidum_facies` | Where a house front has windows, so that walls, props and works agree. | `oppidum_fenestras_legere(oppidum, aedificium, superior, &facies)` |
+| `oppidum_ripa` | Finds and draws the stepped way from the lower gate over the cliff to the water. | `oppidum_viam_ripae_ducere(piscina, oppidum, murus, aqua, datum)` |
 | `oppidum_statua` | Builds the shapes, and a simpler set to walk on. | `oppidum_statuas_struere(piscina, oppidum, &materia, &rupes, gradus, partes)` |
+| `oppidum_substructio` | The supporting wall with piers and arches where the lowest houses stand over a cliff. | `oppidum_substruere(piscina, oppidum)` |
 | `tools/oppidum` | The program: draws the plan from above and checks many seeds. | `bin/oppidum pingere -o plan.png -semen 1` |
 
 ### `castra`
