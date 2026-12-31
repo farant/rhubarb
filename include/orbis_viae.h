@@ -85,6 +85,11 @@ nomen structura {
     s32 rupis_labor;           /* quotiens carior */
     s32 vetus_pars;            /* millesimae: quanti via iam strata
                                 * constet */
+    s32 vetus_iumentis;        /* idem tramiti: minus trahit, ne trames
+                                * compendium suum relinquat */
+    s32 flexus_labor;          /* unitates: flexus acutus; sine hoc via
+                                * gradu quoque flectitur, et lenita
+                                * recta ascendit */
     s32 vadum_latissimum;      /* unitates */
     s32 vadi_labor;            /* unitates viae planae */
     s32 pontis_labor;          /* idem, praeter latitudinem */

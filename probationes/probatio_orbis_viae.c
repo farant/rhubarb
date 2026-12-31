@@ -120,7 +120,8 @@ _sectio_clivus (
     OrbisViarumFinis f[II];
     OrbisViae* v;
     s32 k;
-    s32 arduae = ZEPHYRUM;
+    s32 arduae      = ZEPHYRUM;
+    s32 longitudo   = ZEPHYRUM;      /* ab x et z separatim: |dx| + |dz| */
 
     /* clivus 30/100 secundum z: ascensus rectus vetitus fere */
     per (k = ZEPHYRUM; k < LATUS * LATUS; k++)
@@ -132,8 +133,6 @@ _sectio_clivus (
     f[I]         = _finis(LX, C, XXX);
     v = orbis_vias_computare(c->piscina, &r.terra, &r.mores, f, II);
     CREDO_NECESSE (v != NIHIL);
-    CREDO_GRADUS ("via flectitur: multo longior quam recta");
-    CREDO_MAIOR_S32 (v->punctorum, CXX);
     per (k = ZEPHYRUM; k + I < v->punctorum; k++)
     {
         constans OrbisViaePunctum* a = &v->puncta[k];
@@ -142,8 +141,13 @@ _sectio_clivus (
         s64 h   = (s64)(a[I].y - a->y);
 
         /* 22/100 aut plus */
+        longitudo += (s32)((d_x < ZEPHYRUM ? -d_x : d_x)
+            + (d_z < ZEPHYRUM ? -d_z : d_z));
         arduae += h * h * 10000 > (d_x * d_x + d_z * d_z) * 484;
     }
+    CREDO_GRADUS ("via flectitur, non recta ascendit");
+    CREDO_MAIOR_S32 (longitudo, 120 * PASSUS * ORBIS_VIARUM_UNITAS);
+    CREDO_GRADUS ("etiam lenita: flexus rari, non gradu quoque");
     CREDO_MINOR_S32 (arduae * V, v->punctorum);
 }
 

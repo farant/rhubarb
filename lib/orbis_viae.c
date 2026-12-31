@@ -45,6 +45,8 @@ nomen structura {
     constans OrbisViarumTerra* terra;
     constans OrbisViarumMores* mores;
                           s32  punctorum;
+                          s32  vetus;        /* pars viae iam stratae */
+                          s32  flexus[DIRECTIONES][DIRECTIONES];
                           s32* additus;      /* labor additus, millesimae */
                           s32* labor;
                           s32* origo;        /* index finis */
@@ -163,6 +165,32 @@ _transitus_labor (
 
     redde latitudo <= m->vadum_latissimum * ORBIS_VIARUM_UNITAS
         ? m->vadi_labor : m->pontis_labor;
+}
+
+/* quid flexus ab una directione in alteram constet */
+interior vacuum
+_flexus_computare (
+    Opus* p)
+{
+    s32 acutus = p->mores->flexus_labor * LABORIS_UNITAS;
+    s32 a;
+    s32 b;
+
+    per (a = ZEPHYRUM; a < DIRECTIONES; a++)
+    {
+        per (b = ZEPHYRUM; b < DIRECTIONES; b++)
+        {
+            s32 c = GRADUS_X[a] * GRADUS_X[b] + GRADUS_Z[a]
+                * GRADUS_Z[b];
+            s32 m = (GRADUS_X[a] * GRADUS_X[a] + GRADUS_Z[a]
+                * GRADUS_Z[a]) * (GRADUS_X[b] * GRADUS_X[b]
+                + GRADUS_Z[b] * GRADUS_Z[b]);
+
+            /* angulus rectus aut maior; cosinus sub 6/10 */
+            p->flexus[a][b] = c <= ZEPHYRUM ? acutus
+                : c * c * XXV < IX * m ? acutus / IV : ZEPHYRUM;
+        }
+    }
 }
 
 /* labor gradus a puncto a ad b per directionem d; NULLUS: non licet */
@@ -406,8 +434,7 @@ _diffundere (
                     || p->terra->aqua[b] != ZEPHYRUM
                     ? p->terra->passus * II * LABORIS_UNITAS
                     : _laborem(p, a, x, z, d, clivus_viae);
-                labor = (s32)((s64)labor * p->mores->vetus_pars
-                    / 1000) + I;
+                labor = (s32)((s64)labor * p->vetus / 1000) + I;
             }
             alioquin
             {
@@ -415,6 +442,9 @@ _diffundere (
             }
             si (labor >= ZEPHYRUM)
             {
+                /* a fonte omnis directio libera est */
+                labor += p->labor[a] > ZEPHYRUM
+                    ? p->flexus[(s32)p->unde[a]][d] : ZEPHYRUM;
                 _offerre(p, a + GRADUS_Z[d] * p->terra->latus
                     + GRADUS_X[d], p->labor[a] + labor, p->origo[a], d);
             }
@@ -848,6 +878,8 @@ _nexus_struere (
         p->nexus[optimus].structus = VERUM;
         clivus = p->nexus[optimus].iumentis ? _clivus_callis(p)
             : p->mores->clivus_viae;
+        p->vetus = p->nexus[optimus].iumentis
+            ? p->mores->vetus_iumentis : p->mores->vetus_pars;
         _quaestionem_vacare(p);
         _offerre(p, p->nodi[p->nexus[optimus].a], ZEPHYRUM,
             p->nexus[optimus].a, ZEPHYRUM);
@@ -1201,6 +1233,8 @@ orbis_viarum_mores_ordinarii (
     m.rupes              = 1000;
     m.rupis_labor        = XXX;
     m.vetus_pars         = 400;
+    m.vetus_iumentis     = 800;
+    m.flexus_labor       = XXX;
     m.vadum_latissimum   = VI;
     m.vadi_labor         = XXV;
     m.pontis_labor       = CXX;
@@ -1263,6 +1297,7 @@ orbis_vias_computare (
     p->piscina    = piscina;
     p->terra      = terra;
     p->mores      = mores;
+    p->vetus      = mores->vetus_pars;
     p->punctorum  = (s32)n;
     p->additus    = (s32*)piscina_conari_allocare(piscina, n * IV);
     p->labor      = (s32*)piscina_conari_allocare(piscina, n * IV);
@@ -1286,6 +1321,7 @@ orbis_vias_computare (
     memset(p->pedestres, ZEPHYRUM, n);
     memset(p->usus, ZEPHYRUM, n * IV * magnitudo(s64));
     _additos_computare(p);
+    _flexus_computare(p);
     per (k = ZEPHYRUM; k < finium; k++)
     {
         p->nodi[k] = _nodum_quaerere(p, fines[k].x, fines[k].z);
@@ -1306,6 +1342,7 @@ orbis_vias_computare (
     }
     _usus_computare(p, fines, finium, e);
     _nexus_struere(p);
+    p->vetus    = mores->vetus_pars;
     v->nexuum   = p->nexuum;
     (vacuum)_minores_struere(p, FALSUM, fines, finium);
     v->relicti  = _minores_struere(p, VERUM, fines, finium);
