@@ -712,9 +712,9 @@ _sectio_pannus (
     CredoContextus* c)
 {
                  Scaena  s;
-                 Statua* procyon = heros_procyon(c->piscina);
-                 Statua* fungus  = heros_fungus(c->piscina);
-          PannusLusoris* p       = pannus_lusoris_creare(c->piscina);
+                 Statua* procyon  = heros_procyon(c->piscina);
+                 Statua* fungus   = heros_fungus(c->piscina);
+          PannusLusoris* p        = pannus_lusoris_creare(c->piscina);
            StatuaLocata  l;
            StatuaLocata  velum;
      StereometriaMatrix* matrices;
