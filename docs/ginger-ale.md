@@ -248,6 +248,16 @@ A character in a level.
 | `arborum_comae` | Turns tree models into soft bodies, measured from their own shape, so something flying brushes off the leaves. Low shrubs are ignored. | `arborum_comae_colligere(&c, locatae, n, x, z)`, `arborum_comae_tangere(&c, x, y, z, radius, &normalis, &altum)` |
 | `sessor_positura` | Seats any character on any vehicle: hips on the saddle, feet on the pedals, hands on the handlebar. | `sessor_posituram_locare(p, &sedes, facies, &locata)` |
 
+### `conclave`
+
+The inside of a house as a small world of its own. The plan is plain data: the size of the house, its door and windows and its trade decide what stands where, where light comes from and how the camera looks. It knows no town and no style.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `conclave` | Lays out a room: things, lamps, steps, the spot where you enter. The same house always gets the same room. `conclave_iudicare` counts mistakes and must say 0. | `conclave_petitio_ordinaria(&p); conclave_disponere(&p, &c)` |
+| `conclave_visus` | How a room is seen and walked: the camera (its kind is part of the plan), the light for this hour, the walkable floor. | `conclave_oculum_ponere(&c, x, y, z, ratio, &oculus)` |
+| `conclave_forma` | Small shapes that styles build furniture from. | `conclave_capsa(&f, color, t0, t1, y0, y1, d0, d1)` |
+
 ### `munia`
 
 What the places of a village are for. A place is plain data: what it needs, what it gives, where it likes to stand, who works there and how, and which traces the work leaves. It knows no town and no shapes, so the same well or bakery can be dressed in any style.
@@ -867,6 +877,9 @@ A small Italian hill town on a steep slope: a watchtower on top, rows of houses 
 | `oppidum_materia` | Makes the town's textures: tuff courses, worn plaster, roof tiles, paving, wood. | `oppidum_materiam_generare(piscina, &petra, semen, &materia)` |
 | `oppidum_munia` | Puts the well and the bakery (`munia`) into the town: which house fronts are fit, what must stay free, and where people stand to work. | `oppidum_munia_struere(piscina, oppidum, rete, oppidum_munia_formae())` |
 | `oppidum_munia_statua` | How those places look in this town: stone well, trough, brick oven, firewood, sacks, counter with awning and sign. In the walker: `-munia 1`. | `oppidum_munia_statuas_struere(piscina, munia, &materia, &rupes, &fixae, &vivae)` |
+| `oppidum_conclave` | Turns a house of the town into the request for its room: door, windows, oven and counter sit where they are seen from the street. In the walker: `-conclavia 1`. | `oppidum_conclavia_legere(oppidum, rete, munia, domus, maximae)` |
+| `conclave_statua` | How rooms look in this town: plaster, terracotta floor, oven, table, shelves, bed. Pictures without the game: `bin/conclave`. | `conclave_statuas_struere(piscina, &c, &texturae, &statuae)` |
+| `ambulator_conclave` | The room while the game runs: prepared in small steps as you come near, entered, walked, drawn and left. | `ambulator_conclave_parare(a, domus, &petitio, &texturae)` |
 | `oppidum_rete` | The walkways as a network: points, ways, doors and places to stand, for the people who live there. | `oppidum_rete_struere(piscina, oppidum)` |
 | `oppidum_statua` | Builds the shapes, and a simpler set to walk on. | `oppidum_statuas_struere(piscina, oppidum, &materia, &rupes, gradus, partes)` |
 | `tools/oppidum` | The program: draws the plan from above and checks many seeds. | `bin/oppidum pingere -o plan.png -semen 1` |

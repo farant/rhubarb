@@ -1,0 +1,187 @@
+/* oppidum_conclave.c - vide oppidum_conclave.h */
+
+#include "oppidum_conclave.h"
+#include "oppidum_facies.h"
+#include <string.h>
+
+#define MURUS             LXIV     /* crassitudo parietis domus */
+#define FENESTRAE_SEMI    XXVII
+#define APERTURAE_SEMI    42       /* tabernae: 0.66 */
+#define APERTURAE_IMUM    65       /* 1.02 */
+#define APERTURAE_SUMMUM  146      /* 2.28 */
+
+/* locus secundum faciem, ab angulo sinistro eius, x crescente */
+interior s32
+_t (
+    constans OppidumConclave* e,
+                         s32  x0,
+                         s32  z0,
+                         s32  x,
+                         s32  z)
+{
+    redde ((x - x0) * e->d_z - (z - z0) * e->d_x)
+        / OPPIDUM_RETIS_DIRECTIO;
+}
+
+interior constans OppidumRetisIanua*
+_ianua (
+              constans Oppidum* o,
+          constans OppidumRete* rete,
+                           s32  aedificium,
+             OppidumIanuaSitus* situs)
+{
+    s32 k;
+
+    si (!oppidum_ianuam_locare(o, &o->aedificia[aedificium], FALSUM,
+        situs))
+    {
+        redde NIHIL;
+    }
+    per (k = ZEPHYRUM; k < rete->ianuarum; k++)
+    {
+        constans OppidumRetisIanua* q = &rete->ianuae[k];
+
+        si (   q->aedificium == aedificium && q->x == situs->x
+            && q->z == situs->z)
+        {
+            redde q;
+        }
+    }
+    redde NIHIL;
+}
+
+/* media distantia inter facies: superior ab inferiore */
+interior s32
+_profunditas (
+      constans OppidumConclave* e,
+    constans OppidumAedificium* a)
+{
+    s32 x = (a->x[ZEPHYRUM] + a->x[I] - a->x[II] - a->x[III]) / II;
+    s32 z = (a->z[ZEPHYRUM] + a->z[I] - a->z[II] - a->z[III]) / II;
+
+    redde -(x * e->d_x + z * e->d_z) / OPPIDUM_RETIS_DIRECTIO;
+}
+
+interior b32
+_domum_legere (
+         constans Oppidum* o,
+     constans OppidumRete* rete,
+    constans OppidumMunia* m,
+                      s32  locus,
+          OppidumConclave* e)
+{
+               OppidumIanuaSitus  situs;
+                 OppidumFenestra  fenestrae[OPPIDUM_FENESTRAE_MAXIMAE];
+    constans OppidumAedificium* a;
+    constans OppidumRetisIanua* q;
+                 ConclavePetitio* p = &e->petitio;
+                             s32  longitudo;
+                             s32  intus;
+                             s32  n;
+                             s32  k;
+
+    memset(e, ZEPHYRUM, magnitudo(*e));
+    e->locus       = locus;
+    e->aedificium  = m->aedificia[m->munia->loci[locus].sedes];
+    si (e->aedificium < ZEPHYRUM)
+    {
+        redde FALSUM;
+    }
+    a  = &o->aedificia[e->aedificium];
+    q  = _ianua(o, rete, e->aedificium, &situs);
+    si (!q)
+    {
+        redde FALSUM;
+    }
+    e->x    = q->x;
+    e->y    = q->y;
+    e->z    = q->z;
+    e->d_x  = q->d_x;
+    e->d_z  = q->d_z;
+    conclave_petitio_ordinaria(p);
+    longitudo       = _t(e, a->x[III], a->z[III], a->x[II], a->z[II]);
+    intus           = longitudo - II * MURUS;
+    p->semen        = a->semen;
+    p->latitudo     = intus < CONCLAVE_LATITUDO_MINIMA
+        ? CONCLAVE_LATITUDO_MINIMA : intus > CONCLAVE_LATITUDO_MAXIMA
+        ? CONCLAVE_LATITUDO_MAXIMA : intus;
+    p->profunditas  = _profunditas(e, a) - II * MURUS;
+/* domus angustior aut latior quam conclave: loca proportione servantur */
+#define INTUS(t) (((t) - MURUS) * p->latitudo / intus)
+    p->ianua.x      = INTUS(_t(e, a->x[III], a->z[III], q->x, q->z));
+    p->ianua.semi   = q->latitudo / II;
+    p->ianua.imum   = ZEPHYRUM;
+    p->ianua.summum = q->altitudo;
+    p->furnus_x      = -I;
+    p->taberna.semi  = ZEPHYRUM;
+    per (k = ZEPHYRUM; k < m->rerum; k++)
+    {
+        constans OppidumMuniaRes* r = &m->res[k];
+
+        si (r->locus != locus)
+        {
+            perge;
+        }
+        si (r->positura.genus == MUNIA_PARS_FURNUS)
+        {
+            p->furnus_x = INTUS(_t(e, a->x[III], a->z[III], r->x,
+                r->z));
+        }
+        si (r->positura.genus == MUNIA_PARS_MENSA)
+        {
+            p->taberna.x       = INTUS(_t(e, a->x[III], a->z[III], r->x,
+                r->z));
+            p->taberna.semi    = APERTURAE_SEMI;
+            p->taberna.imum    = APERTURAE_IMUM;
+            p->taberna.summum  = APERTURAE_SUMMUM;
+        }
+    }
+    n = oppidum_fenestras_legere(o, a, FALSUM, fenestrae);
+    p->fenestrarum = ZEPHYRUM;
+    per (k = ZEPHYRUM; k < n
+        && p->fenestrarum < CONCLAVE_APERTURAE_MAXIMAE; k++)
+    {
+        ConclaveApertura* f = &p->fenestrae[p->fenestrarum];
+
+        f->x       = INTUS(_t(e, a->x[III], a->z[III], fenestrae[k].x,
+            fenestrae[k].z));
+        f->semi    = FENESTRAE_SEMI;
+        f->imum    = fenestrae[k].imum - e->y;
+        f->summum  = f->imum + fenestrae[k].altitudo;
+        /* tabulatum superius ad hoc conclave non pertinet */
+        si (   f->imum < XXXII || f->summum > p->altitudo - VIII
+            || f->x < f->semi || f->x > p->latitudo - f->semi)
+        {
+            perge;
+        }
+        p->fenestrarum++;
+    }
+#undef INTUS
+    redde VERUM;
+}
+
+s32
+oppidum_conclavia_legere (
+         constans Oppidum* o,
+     constans OppidumRete* rete,
+    constans OppidumMunia* m,
+          OppidumConclave* domus,
+                      s32  maximae)
+{
+    s32 numerus = ZEPHYRUM;
+    s32 k;
+
+    si (!o || !rete || !m || !m->munia || !domus)
+    {
+        redde ZEPHYRUM;
+    }
+    per (k = ZEPHYRUM; k < m->munia->locorum && numerus < maximae; k++)
+    {
+        si (   m->munia->loci[k].genus == MUNIA_PISTRINUM
+            && _domum_legere(o, rete, m, k, &domus[numerus]))
+        {
+            numerus++;
+        }
+    }
+    redde numerus;
+}

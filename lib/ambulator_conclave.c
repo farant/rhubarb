@@ -1,0 +1,359 @@
+/* ambulator_conclave.c - vide ambulator_conclave.h */
+
+#include "ambulator_conclave.h"
+#include "delineare_mandata.h"
+#include "ligamina.h"
+#include "mundus_lusor.h"
+#include <string.h>
+
+#define UNITAS            ((f32)CONCLAVE_UNITAS)
+#define GRADUS_MAXIMUS    0.05f    /* secundae */
+
+enumeratio {
+    ACTIO_DEXTRORSUM = 0,
+    ACTIO_SINISTRORSUM,
+    ACTIO_SURSUM,
+    ACTIO_DEORSUM,
+    ACTIO_EXI,
+    ACTIONUM
+};
+
+hic_manens constans Ligamen LIGAMINA[] = {
+    { ACTIO_DEXTRORSUM, LIGAMEN_CLAVIS, CLAVIS_DEXTER },
+    { ACTIO_DEXTRORSUM, LIGAMEN_RUNA, 'd' },
+    { ACTIO_DEXTRORSUM, LIGAMEN_BULLA, MODERAMEN_BULLA_CRUX_DEXTRA },
+    { ACTIO_SINISTRORSUM, LIGAMEN_CLAVIS, CLAVIS_SINISTER },
+    { ACTIO_SINISTRORSUM, LIGAMEN_RUNA, 'a' },
+    { ACTIO_SINISTRORSUM, LIGAMEN_BULLA,
+      MODERAMEN_BULLA_CRUX_SINISTRA },
+    { ACTIO_SURSUM, LIGAMEN_CLAVIS, CLAVIS_SURSUM },
+    { ACTIO_SURSUM, LIGAMEN_RUNA, 'w' },
+    { ACTIO_SURSUM, LIGAMEN_BULLA, MODERAMEN_BULLA_CRUX_SURSUM },
+    { ACTIO_DEORSUM, LIGAMEN_CLAVIS, CLAVIS_DEORSUM },
+    { ACTIO_DEORSUM, LIGAMEN_RUNA, 's' },
+    { ACTIO_DEORSUM, LIGAMEN_BULLA, MODERAMEN_BULLA_CRUX_DEORSUM },
+    { ACTIO_EXI, LIGAMEN_CLAVIS, CLAVIS_EFFUGIUM },
+    { ACTIO_EXI, LIGAMEN_BULLA, MODERAMEN_BULLA_DEXTRA }
+};
+
+#define LIGAMINUM \
+    ((i32)(magnitudo(LIGAMINA) / magnitudo(LIGAMINA[ZEPHYRUM])))
+
+structura AmbulatorConclave {
+          StatuaPictrix* sp;
+                Piscina* piscina;    /* conclavis parati: cum eo
+                                      * vacatur */
+                Piscina* quadri;
+                    s32  clavis;     /* -I: nullum paratum */
+                    s32  coepta;     /* cuius statuae nunc feruntur */
+                    s32  latae;      /* quot ex IV iam in machina */
+               Conclave  conclave;
+        ConclaveStatuae  statuae;
+            MundusSolum* solum;
+            MundusLusor  lusor;
+               Ligamina  ligamina;
+                    b32  solutus;    /* baculus post introitum semel
+                                      * quievit aut persona iam ivit */
+                    f32  automaton;
+                    f32  tempus;
+    StatuaPictrixNumeri  numeri;
+};
+
+AmbulatorConclave*
+ambulator_conclave_creare (
+          Piscina* piscina,
+    StatuaPictrix* sp)
+{
+    AmbulatorConclave* a = (AmbulatorConclave*)
+        piscina_allocare_ordinatum(piscina, magnitudo(*a), VIII);
+
+    si (!a)
+    {
+        redde NIHIL;
+    }
+    memset(a, ZEPHYRUM, magnitudo(*a));
+    a->sp       = sp;
+    a->clavis   = -I;
+    a->coepta   = -I;
+    a->piscina  = piscina_generare_dynamicum("conclave", M * M);
+    a->quadri   = piscina_generare_dynamicum("conclave quadri", M * LXIV);
+    si (   !a->piscina || !a->quadri
+        || !ligamina_initiare(&a->ligamina, LIGAMINA, LIGAMINUM,
+               ACTIONUM))
+    {
+        redde NIHIL;
+    }
+    redde a;
+}
+
+interior vacuum
+_statuas (
+    constans AmbulatorConclave* a,
+               constans Statua* s[IV])
+{
+    s[ZEPHYRUM]  = a->statuae.fixa;
+    s[I]         = a->statuae.perpetua;
+    s[II]        = a->statuae.ignis;
+    s[III]       = a->statuae.lucernae;
+}
+
+interior vacuum
+_solvere (
+    AmbulatorConclave* a)
+{
+    constans Statua* s[IV];
+                s32  k;
+
+    _statuas(a, s);
+    per (k = ZEPHYRUM; k < IV; k++)
+    {
+        si (s[k])
+        {
+            statua_pictrix_dimittere(a->sp, s[k]);
+        }
+    }
+    memset(&a->statuae, ZEPHYRUM, magnitudo(a->statuae));
+    a->solum   = NIHIL;
+    a->clavis  = -I;
+    a->coepta  = -I;
+    a->latae   = ZEPHYRUM;
+    piscina_vacare(a->piscina);
+}
+
+b32
+ambulator_conclave_parare (
+           AmbulatorConclave* a,
+                         s32  clavis,
+    constans ConclavePetitio* petitio,
+   constans ConclaveTexturae* texturae)
+{
+    constans Statua* s[IV];
+
+    si (a->clavis == clavis)
+    {
+        redde VERUM;
+    }
+    si (a->coepta == clavis)
+    {
+        _statuas(a, s);
+        si (s[a->latae] && !statua_pictrix_parare(a->sp, s[a->latae]))
+        {
+            _solvere(a);
+            redde FALSUM;
+        }
+        a->latae++;
+        a->clavis = a->latae == IV ? clavis : -I;
+        redde VERUM;
+    }
+    _solvere(a);
+    si (   !conclave_disponere(petitio, &a->conclave)
+        || !conclave_statuas_struere(a->piscina, &a->conclave, texturae,
+               &a->statuae))
+    {
+        redde FALSUM;
+    }
+    a->solum = conclave_solum_struere(a->piscina, &a->conclave);
+    si (!a->solum)
+    {
+        redde FALSUM;
+    }
+    a->coepta = clavis;
+    redde VERUM;
+}
+
+s32
+ambulator_conclave_paratum (
+    constans AmbulatorConclave* a)
+{
+    redde a->clavis;
+}
+
+b32
+ambulator_conclave_intrare (
+       AmbulatorConclave* a,
+    constans MundusForma* forma)
+{
+    si (a->clavis < ZEPHYRUM)
+    {
+        redde FALSUM;
+    }
+    mundus_lusor_initiare(&a->lusor, NIHIL);
+    mundus_lusor_solum_ponere(&a->lusor, a->solum);
+    si (!mundus_lusor_ponere(&a->lusor, (f32)a->conclave.introitus_x
+        / UNITAS, (f32)a->conclave.introitus_z / UNITAS))
+    {
+        redde FALSUM;
+    }
+    a->lusor.forma          = *forma;
+    a->lusor.oculus_liber   = VERUM;
+    a->lusor.oculi_gyrus    = a->conclave.petitio.oculus
+        == CONCLAVE_OCULUS_PRIMUS ? 0.0f : conclave_gyrus(&a->conclave);
+    a->lusor.oculi_inclinatio  = 0.0f;
+    a->lusor.corpus.facies     = 180.0f;      /* ad -z: in conclave */
+    a->solutus                 = FALSUM;
+    a->tempus                  = 0.0f;
+    ligamina_liberare(&a->ligamina);
+    ligamina_bullam_tacere(&a->ligamina, ACTIO_EXI);
+    redde VERUM;
+}
+
+vacuum
+ambulator_conclave_clavis (
+    AmbulatorConclave* a,
+     constans Eventus* e)
+{
+    (vacuum)ligamina_eventum_accipere(&a->ligamina, e);
+}
+
+vacuum
+ambulator_conclave_notitia (
+            AmbulatorConclave* a,
+    constans ModeramenNotitia* notitia)
+{
+    ligamina_notitiam_accipere(&a->ligamina, notitia);
+}
+
+vacuum
+ambulator_conclave_automaton_ponere (
+    AmbulatorConclave* a,
+                  f32  secundae)
+{
+    a->automaton = secundae;
+}
+
+b32
+ambulator_conclave_agere (
+    AmbulatorConclave* a,
+                  s64  ms)
+{
+    ModeramenIntentum b       = ligamina_baculus(&a->ligamina);
+                  f32 restat  = (f32)ms / 1000.0f;
+                  f32 dextrorsum;
+                  f32 sursum;
+
+    restat      = restat > 0.25f ? 0.25f : restat;
+    a->tempus   += restat;
+    dextrorsum  = ligamina_axis(&a->ligamina, ACTIO_SINISTRORSUM,
+        ACTIO_DEXTRORSUM, b.dextrorsum);
+    sursum      = ligamina_axis(&a->ligamina, ACTIO_DEORSUM,
+        ACTIO_SURSUM, b.sursum);
+    si (a->automaton > 0.0f && a->tempus > a->automaton)
+    {
+        redde FALSUM;
+    }
+    si (ligamina_ictum(&a->ligamina, ACTIO_EXI))
+    {
+        redde FALSUM;
+    }
+    /* manus foris inclinata alio oculo spectabat: per dimidiam secundam
+     * persona recta in conclave it, deinde manui paret */
+    a->solutus = a->solutus || a->tempus > 0.5f || (dextrorsum == 0.0f
+        && sursum == 0.0f);
+    a->lusor.manus_dextrorsum  = a->solutus ? dextrorsum : 0.0f;
+    a->lusor.manus_sursum      = a->solutus ? sursum : 0.0f;
+    dum (restat > 0.0f)
+    {
+        f32 dt = restat > GRADUS_MAXIMUS ? GRADUS_MAXIMUS : restat;
+
+        mundus_lusor_gradi(&a->lusor, dt);
+        restat -= dt;
+    }
+    redde !conclave_in_limine(&a->conclave, a->lusor.corpus.x,
+        a->lusor.corpus.z);
+}
+
+/* statua quae non movetur, in origine conclavis */
+interior b32
+_locare (
+    AmbulatorConclave* a,
+        StatuaLocatae* index,
+      constans Statua* statua)
+{
+          StatuaLocata  l;
+    StereometriaMatrix* matrices;
+
+    si (!statua)
+    {
+        redde VERUM;
+    }
+    matrices = (StereometriaMatrix*)piscina_allocare(a->quadri,
+        statua->nodorum * magnitudo(StereometriaMatrix));
+    si (!matrices)
+    {
+        redde FALSUM;
+    }
+    statua_positura(statua, -I, 0.0f, matrices);
+    memset(&l, ZEPHYRUM, magnitudo(l));
+    l.statua    = statua;
+    l.matrices  = matrices;
+    l.locatio   = stereometria_translatio(stereometria_vector(0.0f, 0.0f,
+        0.0f));
+    redde statua_locatae_addere(index, &l);
+}
+
+b32
+ambulator_conclave_pingere (
+          AmbulatorConclave* a,
+                    Pictrix* pictrix,
+              StatuaLocatae* index,
+    constans ConclaveStatus* status,
+         StereometriaVector  ad_lucem)
+{
+        StatuaOculus  oculus;
+    StatuaPictrixLux  lux;
+        StatuaLocata  persona;
+                 i32  latitudo;
+                 i32  altitudo;
+                 b32  bene;
+
+    pictrix_magnitudo(pictrix, &latitudo, &altitudo);
+    si (latitudo == ZEPHYRUM || altitudo == ZEPHYRUM)
+    {
+        redde FALSUM;
+    }
+    piscina_vacare(a->quadri);
+    memset(&oculus, ZEPHYRUM, magnitudo(oculus));
+    oculus.illuminatum  = VERUM;
+    oculus.lux          = ad_lucem;
+    oculus.gyrus        = a->lusor.oculi_gyrus;
+    oculus.inclinatio   = a->lusor.oculi_inclinatio;
+    conclave_oculum_ponere(&a->conclave, a->lusor.corpus.x,
+        a->lusor.corpus.y, a->lusor.corpus.z, (f32)latitudo
+        / (f32)altitudo, &oculus);
+    lux = conclave_lux(&a->conclave, status);
+    statua_locatae_vacare(index);
+    bene = _locare(a, index, a->statuae.fixa)
+        && _locare(a, index, a->statuae.perpetua);
+    si (status->viget)
+    {
+        bene = _locare(a, index, a->statuae.ignis) && bene;
+    }
+    si (conclave_lucernae_ardent(status))
+    {
+        bene = _locare(a, index, a->statuae.lucernae) && bene;
+    }
+    si (   a->conclave.petitio.oculus != CONCLAVE_OCULUS_PRIMUS
+        && mundus_corpus_locare(&a->lusor.corpus, &a->lusor.forma,
+               &persona, a->quadri))
+    {
+        bene = statua_locatae_addere(index, &persona) && bene;
+    }
+    (vacuum)statua_locatae_parare(index, a->sp);
+    redde statua_locatae_scaenam_pingere(index, a->sp, &oculus, ZEPHYRUM,
+        ZEPHYRUM, latitudo, altitudo, &lux, &a->numeri) && bene;
+}
+
+constans StatuaPictrixNumeri*
+ambulator_conclave_numeri (
+    constans AmbulatorConclave* a)
+{
+    redde &a->numeri;
+}
+
+StereometriaVector
+ambulator_conclave_locus (
+    constans AmbulatorConclave* a)
+{
+    redde stereometria_vector(a->lusor.corpus.x, a->lusor.corpus.y,
+        a->lusor.corpus.z);
+}
