@@ -33,18 +33,18 @@ _aperire (
     memset(s, ZEPHYRUM, magnitudo(*s));
     memset(&f, ZEPHYRUM, magnitudo(f));
     memset(&o, ZEPHYRUM, magnitudo(o));
-    f.titulus            = "probatio_lamina";
-    f.latitudo           = LATITUDO;
-    f.altitudo           = ALTITUDO;
-    f.vexilla            = FENESTRA_RETRO | FENESTRA_OCCULTA;
-    o.pictrix.mollis     = VERUM;
-    o.pictrix.vigil      = VERUM;
-    o.pictrix.sine_mora  = VERUM;
-    o.pictrix.amissio_ficta = amissio;
-    o.pictrix.latitudo   = LATITUDO;
-    o.pictrix.altitudo   = ALTITUDO;
-    o.pictiones          = C;
-    o.locatae            = X;
+    f.titulus                = "probatio_lamina";
+    f.latitudo               = LATITUDO;
+    f.altitudo               = ALTITUDO;
+    f.vexilla                = FENESTRA_RETRO | FENESTRA_OCCULTA;
+    o.pictrix.mollis         = VERUM;
+    o.pictrix.vigil          = VERUM;
+    o.pictrix.sine_mora      = VERUM;
+    o.pictrix.amissio_ficta  = amissio;
+    o.pictrix.latitudo       = LATITUDO;
+    o.pictrix.altitudo       = ALTITUDO;
+    o.pictiones              = C;
+    o.locatae                = X;
     s->tabula      = tabula_pixelorum_creare_nuda(c->piscina, LATITUDO,
         ALTITUDO);
     s->exspectata  = (i32*)piscina_allocare_ordinatum(c->piscina,

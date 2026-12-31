@@ -518,3 +518,25 @@ renderer did not look, so the game went on drawing nothing.
 - Windows' own record is the LiveKernelEvent 141 entry. It showed the
   same hang 16 times BEFORE this renderer existed (9 to 16 December), so
   the renderer is not needed to cause it.
+
+## 2026-12-30 - Rebuilding a lost device in place
+
+`pictrix_restituere` releases everything and creates device, swap chain,
+target and fixed resources again inside the SAME `Pictrix`, so pointers
+to it stay valid. This replaces "it never returns" above.
+
+- All old handles become stale (the handle tables and their generations
+  survive on purpose, so an old handle can never name a new resource).
+- The old swap chain must be fully released first: a window accepts only
+  one flip-model chain.
+- It may fail while the driver is still resetting; the loss then stays
+  and it can be called again. `proscaenium` does the waiting.
+- `amissiones_fictae` = how many pretended losses in a row.
+- Whoever keeps handles of their own must FORGET them (set to zero, not
+  release: releasing a stale handle counts as an error) and create them
+  again. `lamina`, `imagines_schirmi`, `tituli_schirmi`, `lapis_scaena`,
+  `ambulator_stelae` and `sermo_mercatoris` have `..._restituere` or
+  `..._oblivisci` for that.
+- Trap in tests: frames without a read-back can outrun the GPU timers;
+  the debug layer then notes "Begin is being invoked on a Query". That
+  is by design (timers never wait), not a rebuild fault.

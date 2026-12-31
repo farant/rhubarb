@@ -1152,3 +1152,13 @@ On a weak chip pixels cost more than triangles: scale and shadows lead. Fire 7 E
 Mac mini, 1024x600, 400 frames, peak footprint, two runs each: normal 1,313 -> 1,153 MB, Potato 732-736 -> 575-584 MB; frame time unchanged. What the Potato run still holds (malloc_history): tree models 112 MB, distant land 111 MB, castle surface textures 32 MB, grass 22 MB, castles 15 MB, ground 21 MB. The tree and distant-land blocks are the processor-side copies of geometry the graphics card already has. Dropping them after upload is the next big saving, but models are uploaded again when they are re-prepared, so that path must be able to rebuild them first.
 
 Two traps on the mini: switching a checkout between versions left stale objects (walker crashed in dispensator until everything was rebuilt), and `cp` over an existing signed binary makes macOS kill it (`rm` first).
+
+## 2026-12-30 - statua_pictrix_restituere
+
+Creation is split: memory once, device resources in
+`_res_machinae_creare`, which the rebuild calls again. Prepared models
+are uploaded again from their own memory, each in ITS OWN slot, because
+callers keep the sphere pointers of a slot. This leans on the old rule
+that a prepared model lives until it is released (quality changes
+already read them all). Quality, passes and scale stay. Test: pictures
+before and after are identical to the pixel.

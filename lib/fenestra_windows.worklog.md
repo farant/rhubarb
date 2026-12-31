@@ -48,3 +48,12 @@ every 15.6 ms unless asked otherwise, so a 16 ms wait took 31.
 fenestra_creare now calls timeBeginPeriod(1) once per process; the same
 demo runs at 57 and bin/quadratum at 62. It helps fenestra_dormire too,
 but only in programs that open a window.
+
+## 2026-12-30 - The screen saver and the gamepad
+
+Windows does not count a gamepad as input, so the screen saver starts in
+the middle of play. A crash report of 10 December names Mystify.scr as
+the program that hung the graphics card. A game window in front now
+answers SC_SCREENSAVE with zero. Not tried with a real screen saver.
+Windows sends this only to the active window, and not at all when the
+saver asks for a password.

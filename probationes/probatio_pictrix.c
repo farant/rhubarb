@@ -2070,18 +2070,19 @@ _sectio_amissa (
     memset(octeti, ZEPHYRUM, magnitudo(octeti));
     memset(&configuratio, ZEPHYRUM, magnitudo(configuratio));
     memset(&optiones, ZEPHYRUM, magnitudo(optiones));
-    configuratio.titulus    = "probatio_pictrix amissa";
-    configuratio.latitudo   = FENESTRA_LATA;
-    configuratio.altitudo   = FENESTRA_ALTA;
-    configuratio.vexilla    = FENESTRA_RETRO | FENESTRA_OCCULTA;
-    optiones.mollis         = VERUM;
-    optiones.vigil          = VERUM;
-    optiones.sine_mora      = VERUM;
-    optiones.latitudo       = FENESTRA_LATA;
-    optiones.altitudo       = FENESTRA_ALTA;
-    optiones.amissio_ficta  = II;
+    configuratio.titulus        = "probatio_pictrix amissa";
+    configuratio.latitudo       = FENESTRA_LATA;
+    configuratio.altitudo       = FENESTRA_ALTA;
+    configuratio.vexilla        = FENESTRA_RETRO | FENESTRA_OCCULTA;
+    optiones.mollis             = VERUM;
+    optiones.vigil              = VERUM;
+    optiones.sine_mora          = VERUM;
+    optiones.latitudo           = FENESTRA_LATA;
+    optiones.altitudo           = FENESTRA_ALTA;
+    optiones.amissio_ficta      = II;
     optiones.amissiones_fictae  = II;
-    s.fenestra              = fenestra_creare(c->piscina, &configuratio);
+    s.fenestra = fenestra_creare(c->piscina,
+        &configuratio);
     s.pictrix  = s.fenestra ? pictrix_creare(c->piscina, s.fenestra,
         &optiones) : NIHIL;
     CREDO_AEQUALIS_I32(pictrix_amissa(NIHIL), PICTRIX_AMISSIO_NULLA);
@@ -2105,10 +2106,12 @@ _sectio_amissa (
     CREDO_INAEQUALITAS_I32(copia.ansa, ZEPHYRUM);
     CREDO_VERUM(pictrix_quadrum_incipere(s.pictrix, COLOR_FUNDI));
     CREDO_VERUM(pictrix_praesentare(s.pictrix));
-    CREDO_AEQUALIS_I32(pictrix_amissa(s.pictrix), PICTRIX_AMISSIO_NULLA);
+    CREDO_AEQUALIS_I32(pictrix_amissa(s.pictrix),
+        PICTRIX_AMISSIO_NULLA);
     CREDO_VERUM(pictrix_quadrum_incipere(s.pictrix, COLOR_FUNDI));
     CREDO_FALSUM(pictrix_praesentare(s.pictrix));
-    CREDO_AEQUALIS_I32(pictrix_amissa(s.pictrix), PICTRIX_AMISSIO_FICTA);
+    CREDO_AEQUALIS_I32(pictrix_amissa(s.pictrix),
+        PICTRIX_AMISSIO_FICTA);
 
     CREDO_GRADUS("amissa manet: nihil pingitur, relegitur, renovatur");
     CREDO_FALSUM(pictrix_quadrum_incipere(s.pictrix, COLOR_FUNDI));
@@ -2117,7 +2120,8 @@ _sectio_amissa (
     CREDO_FALSUM(pictrix_copiam_renovare(s.pictrix, copia, octeti,
         magnitudo(octeti)));
     CREDO_FALSUM(pictrix_praesentare(s.pictrix));
-    CREDO_AEQUALIS_I32(pictrix_amissa(s.pictrix), PICTRIX_AMISSIO_FICTA);
+    CREDO_AEQUALIS_I32(pictrix_amissa(s.pictrix),
+        PICTRIX_AMISSIO_FICTA);
 
     CREDO_GRADUS("nihil creatur, error numeratur");
     errores = pictrix_errores(s.pictrix);
@@ -2140,7 +2144,8 @@ _sectio_amissa (
     CREDO_GRADUS("in loco refecta: ansa vetus negatur, nova valet");
     CREDO_FALSUM(pictrix_restituere(NIHIL));
     CREDO_VERUM(pictrix_restituere(s.pictrix));
-    CREDO_AEQUALIS_I32(pictrix_amissa(s.pictrix), PICTRIX_AMISSIO_NULLA);
+    CREDO_AEQUALIS_I32(pictrix_amissa(s.pictrix),
+        PICTRIX_AMISSIO_NULLA);
     CREDO_VERUM(pictrix_restituere(s.pictrix));
     nova = pictrix_copiam_creare(s.pictrix, "nova",
         PICTRIX_COPIA_PARAMETRORUM, octeti, magnitudo(octeti), VERUM);
@@ -2163,6 +2168,7 @@ _sectio_amissa (
     per (k = ZEPHYRUM; k < V; k++)
     {
         CREDO_VERUM(pictrix_quadrum_incipere(s.pictrix, COLOR_FUNDI));
+        CREDO_VERUM(_relegere(&s));
         CREDO_VERUM(pictrix_praesentare(s.pictrix));
     }
     _scaenam_claudere(&s);

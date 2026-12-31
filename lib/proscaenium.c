@@ -19,8 +19,8 @@ interior i32
 _ambitum_legere (
     constans character* titulus)
 {
-    constans character* valor = lectiones_ambitus(titulus);
-                longus  n     = valor ? strtol(valor, NIHIL, X) : 0;
+    constans character* valor  = lectiones_ambitus(titulus);
+                longus  n      = valor ? strtol(valor, NIHIL, X) : 0;
 
     redde n > 0 ? (i32)n : ZEPHYRUM;
 }
@@ -32,10 +32,11 @@ proscaenium_fenestram_aperire (
     constans FenestraConfiguratio* configuratio)
 {
     moderamen_initiare(&p->moderamen);
-    p->occulta  = (configuratio->vexilla & FENESTRA_OCCULTA) != ZEPHYRUM;
+    p->occulta = (configuratio->vexilla & FENESTRA_OCCULTA)
+        != ZEPHYRUM;
     p->amissio        = PICTRIX_AMISSIO_NULLA;
     p->restitutiones  = ZEPHYRUM;
-    p->fenestra = fenestra_creare(piscina, configuratio);
+    p->fenestra       = fenestra_creare(piscina, configuratio);
     redde p->fenestra != NIHIL;
 }
 
@@ -195,7 +196,7 @@ _amissionem_inscribere (
 
     domus = domus && domus[ZEPHYRUM] ? domus
         : lectiones_ambitus("USERPROFILE");
-    si (!domus || !domus[ZEPHYRUM]
+    si (   !domus || !domus[ZEPHYRUM]
         || strlen(domus) + magnitudo(PROSCAENIUM_AMISSIONES) + I
             > VIA_MAXIMA)
     {
@@ -225,14 +226,14 @@ proscaenium_machinam_restituere (
         redde VERUM;
     }
     nunc = fenestra_tempus_ms();
-    si (p->restitutiones == ZEPHYRUM
+    si (   p->restitutiones == ZEPHYRUM
         || nunc - p->restitutio_prima
             > (s64)PROSCAENIUM_RESTITUTIONUM_SPATIUM)
     {
         p->restitutiones     = ZEPHYRUM;
         p->restitutio_prima  = nunc;
     }
-    si (!p->pictrix
+    si (   !p->pictrix
         || p->restitutiones >= PROSCAENIUM_RESTITUTIONES_MAXIMAE)
     {
         redde FALSUM;

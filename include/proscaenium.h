@@ -54,8 +54,8 @@ nomen structura {
                b32  occulta;     /* fenestra occulta: nemo adest */
                i32  amissio;     /* PictrixAmissio, etiam postquam
                                   * pictrix soluta est */
-               i32  restitutiones;       /* intra spatium currens */
-               s64  restitutio_prima;    /* fenestra_tempus_ms */
+               i32 restitutiones;       /* intra spatium currens */
+               s64 restitutio_prima;    /* fenestra_tempus_ms */
 } Proscaenium;
 
 /* quid de progressu ludi homini dicendum sit */

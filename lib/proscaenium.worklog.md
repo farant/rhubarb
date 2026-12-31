@@ -40,3 +40,16 @@ their loop, save, close everything, and only then call
   `PROSCAENIUM_AMISSIO=N` (pretended loss after N frames).
 - Volume saves were already one transaction. The arena's three text
   files were not: they are now written beside and renamed.
+
+## 2026-12-30 - Rebuild first, close only if that fails
+
+`proscaenium_machinam_restituere` tries 16 times, 250 ms apart, and at
+most 3 times in 10 minutes; after that the game saves and closes as
+before, so a card that keeps failing cannot trap the player in a loop.
+The walker saves before it tries. `proscaenium_machina_perdita` is the
+one-line form for games that keep no handles of their own.
+
+Checked with fixed steps and the software renderer on Windows and Mac:
+all four games, the island and a stone being brushed draw byte-identical
+pictures after two losses. `PROSCAENIUM_AMISSIONES=M` sets how many
+losses are pretended (99 tests the closing path).

@@ -1647,7 +1647,7 @@ statua_pictrix_restituere (
     }
     per (k = ZEPHYRUM; k < STATUA_PICTRIX_STATUAE_MAXIMAE; k++)
     {
-        si (sp->inscriptiones[k].statua
+        si (   sp->inscriptiones[k].statua
             && !_inscriptam_renovare(sp, k))
         {
             /* in pictione proxima iterum paratur */
