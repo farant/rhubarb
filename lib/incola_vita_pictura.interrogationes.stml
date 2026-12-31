@@ -1,0 +1,11 @@
+<interrogationes unitas="incola_vita_pictura">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I draw the villagers of incola_vita?
+    <responsum symbolum="incola_vitae_picturam_creare incola_vitam_locare">Create
+      an IncolaVitaPictura once, which builds every figure, and call
+      incola_vitam_locare each frame with your scene index and the place of
+      the camera.</responsum>
+  </interrogatio>
+
+</interrogationes>
