@@ -7,7 +7,7 @@
 #include <string.h>
 
 #define U               OPPIDUM_UNITAS
-#define D               OPPIDUM_LUMINIS_DIRECTIO
+#define PLENUM               OPPIDUM_LUMINIS_DIRECTIO
 
 /* lucerna a pariete et supra limen */
 #define FORAS           OPPIDUM_LUCERNAE_FORAS
@@ -31,7 +31,7 @@
 nomen structura {
     s32 x;
     s32 z;
-    s32 t_x;         /* secundum parietem, D */
+    s32 t_x;         /* secundum parietem, PLENUM */
     s32 t_z;
     s32 d_x;
     s32 d_z;
@@ -78,8 +78,8 @@ _faciem_legere (
     {
         redde FALSUM;
     }
-    f->t_x  = (a->x[j] - a->x[i]) * D / f->longitudo;
-    f->t_z  = (a->z[j] - a->z[i]) * D / f->longitudo;
+    f->t_x  = (a->x[j] - a->x[i]) * PLENUM / f->longitudo;
+    f->t_z  = (a->z[j] - a->z[i]) * PLENUM / f->longitudo;
     f->d_x  = f->t_z;
     f->d_z  = -f->t_x;
     m_x     = (a->x[ZEPHYRUM] + a->x[I] + a->x[II] + a->x[III]) / IV;
@@ -155,9 +155,9 @@ _lucernam_ponere (
 
     l.genus  = OPPIDUM_LUMEN_LUCERNA;
     l.locus  = -I;
-    l.x      = f->x + (t * f->t_x + FORAS * f->d_x) / D;
+    l.x      = f->x + (t * f->t_x + FORAS * f->d_x) / PLENUM;
     l.y      = f->limen + SURSUM;
-    l.z      = f->z + (t * f->t_z + FORAS * f->d_z) / D;
+    l.z      = f->z + (t * f->t_z + FORAS * f->d_z) / PLENUM;
     l.d_x    = f->d_x;
     l.d_z    = f->d_z;
     si (   w->numerus >= w->maxima || t < SEMI
@@ -247,11 +247,11 @@ _munia_legere (
         }
         ante      -= r->positura.d;
         l->locus  = r->locus;
-        l->d_x    = r->d_x * D / MUNIA_DIRECTIO;
-        l->d_z    = r->d_z * D / MUNIA_DIRECTIO;
-        l->x      = r->x + ante * l->d_x / D;
+        l->d_x    = r->d_x * PLENUM / MUNIA_DIRECTIO;
+        l->d_z    = r->d_z * PLENUM / MUNIA_DIRECTIO;
+        l->x      = r->x + ante * l->d_x / PLENUM;
         l->y      = r->y + supra;
-        l->z      = r->z + ante * l->d_z / D;
+        l->z      = r->z + ante * l->d_z / PLENUM;
         w->numerus++;
     }
 }
@@ -295,12 +295,12 @@ _prope_ponere (
                 {
                     perge;
                 }
-                t     = ((x - f.x) * f.t_x + (z - f.z) * f.t_z) / D;
-                ante  = ((x - f.x) * f.d_x + (z - f.z) * f.d_z) / D;
+                t     = ((x - f.x) * f.t_x + (z - f.z) * f.t_z) / PLENUM;
+                ante  = ((x - f.x) * f.d_x + (z - f.z) * f.d_z) / PLENUM;
                 t     = t < U / II ? U / II : t > f.longitudo - U / II
                     ? f.longitudo - U / II : t;
-                via   = _radix(x - f.x - t * f.t_x / D, z - f.z - t
-                    * f.t_z / D);
+                via   = _radix(x - f.x - t * f.t_x / PLENUM, z - f.z - t
+                    * f.t_z / PLENUM);
                 /* locus ante faciem, non post eam */
                 si (ante < ZEPHYRUM || via >= proxima)
                 {
