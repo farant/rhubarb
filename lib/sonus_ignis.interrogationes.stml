@@ -1,0 +1,11 @@
+<interrogationes unitas="sonus_ignis">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make a campfire crackle?
+    <responsum symbolum="sonus_ignis_parare sonus_ignis_ponere sonus_ignis_curare" via="tools/ambulator.c">Prepare
+      it once on the ambient sound. While the fire burns, say each frame
+      how loud it is with sonus_ignis_ponere; call sonus_ignis_curare
+      every frame, also when there is no fire. When the game stops
+      saying so, the fire falls silent by itself.</responsum>
+  </interrogatio>
+</interrogationes>

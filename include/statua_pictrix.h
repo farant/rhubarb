@@ -455,7 +455,8 @@ nomen structura {
     /* PUTEUS: foramen rotundum in solo (centrum x, centrum z,
      * radius; mundus). Materiae PERFORABILES
      * (StatuaMateria.perforabilis) intra circulum neque pinguntur
-     * neque umbram iaciunt; parietes putei statua ordinaria sunt.
+     * neque umbram iaciunt; item, dum puteus apertus est, omnis herba
+     * (herbosa) et planta quam ventus flectit (ventosa); parietes putei statua ordinaria sunt.
      * Radius ZEPHYRUS (ordinarius): nullus, pictura eadem */
     f32 puteus[III];
     /* SCINTILLAE (scintillarum 0: nullae): puncta lucentia, post

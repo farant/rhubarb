@@ -166,6 +166,7 @@ StatuaPictrixQualitas  qualitas;
         PictrixCopia fluminum_vertices;
         PictrixCopia fluminum_indices;
                  i32 fluminum_indicum;
+                 b32 perforans;    /* puteus luce datus apertus est */
                  b32 fluentia;     /* aqua fluens ut flumen
                                      * pingitur, non ut statua */
         PictrixCopia  vaporum_vertices;    /* nostrae */
@@ -2027,8 +2028,7 @@ nomen structura {
                           f32 latera[V][IV];
                           f32 ventus;
                           f32 margo;
-                          b32 perforans;   /* umbrantium: puteus
-                                            * apertus est */
+                          b32 perforans;   /* puteus apertus est */
                           f32 minima;      /* radius per distantiam:
                                             * infra omittitur; 0
                                             * nihil */
@@ -2046,6 +2046,17 @@ nomen structura {
 } Summa;
 
 /* partes eiusdem clavis in pictionem unam */
+/* puteo aperto herba et plantae molles cum solo exciduntur (focus
+ * castrorum in prato); clauso solum quod vocans dixit */
+interior b32
+_perforatur (
+        constans Collectio* c,
+    constans StatuaMateria* materia)
+{
+    redde materia->perforabilis || (c->perforans
+        && (materia->herbosa > 0.0f || materia->ventosa > 0.0f));
+}
+
 interior vacuum
 _pictionem_componere (
          StatuaPictrix* sp,
@@ -2083,7 +2094,7 @@ _pictionem_componere (
             + (materia->viridis ? 2.0f : 0.0f)
             + (materia->longinqua ? 4.0f : 0.0f)
             + (materia->horizontis ? 8.0f : 0.0f)
-            + (materia->perforabilis && !materia->ubique ? 16.0f
+            + (_perforatur(c, materia) && !materia->ubique ? 16.0f
                 : 0.0f)
             + (materia->ubique ? 32.0f : 0.0f);
         propria->tempestas[2]  = materia->ventosa;
@@ -2154,7 +2165,7 @@ _pictionem_componere (
     pictio->primus = pars->index_primus;
     si (   c->umbrans && propria->varia[0] <= 0.0f
         && propria->color[3] >= 0.0f
-        && !(c->perforans && materia && materia->perforabilis))
+        && !(c->perforans && materia && _perforatur(c, materia)))
     {
         pictio->apparatus  = sp->plani[facies];
         pictio->primus     += sp->geometriae[in->geometria].umbrarum;
@@ -2586,6 +2597,7 @@ _pictiones_parare (
         : sp->qualitas.umbrator_simplex ? sp->simplices : sp->lucidi;
     c.minima       = lucida ? _limen_parvarum(oculus,
         sp->qualitas.res_minima) : 0.0f;
+    c.perforans    = lucida && sp->perforans;
     c.visus        = statua_oculi_matrix(oculus);
     c.cribrum      = statua_cribrum(oculus, latitudo, altitudo);
     c.illuminatum  = oculus->illuminatum;
@@ -3020,6 +3032,7 @@ statua_pictrix_scaenam_pingere (
             || sp->qualitas.sine_tabulis;
         sp->fluentia      = lux && lux->aqua > 0.0f
             && lux->fluminum_indicum > ZEPHYRUM;
+        sp->perforans     = lux && lux->puteus[II] > 0.0f;
     }
     si (   !_argumenta_valent(sp, locatae, numerus, oculus, latitudo,
                altitudo)
