@@ -100,7 +100,7 @@ nomen structura {
                                      * hypogeo, potentiae lusoris manent */
       HarenaCircus* circus;
                b32  in_circo;       /* item; oculus post vehiculum */
-        HarenaOrdo  ordo;           /* quae sola iam fuerint */
+        HarenaOrdoSolorum  ordo;           /* quae sola iam fuerint */
       HarenaFurtum* furtum;
                b32  in_furto;       /* item; oculus obliquus, lusor ipse
                                      * assecla sua est */

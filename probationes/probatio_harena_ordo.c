@@ -50,7 +50,7 @@ _descendere (
     constans HarenaOrdoMores* m,
         HarenaDescensusLocus* sola)
 {
-    HarenaOrdo o;
+    HarenaOrdoSolorum o;
            s32 k;
 
     harena_ordo_incipere(&o, semen);
@@ -216,7 +216,7 @@ _sectio_mutatus (
      HarenaOrdoMores sine     = _omnia();
      HarenaOrdoMores cum      = _omnia();
 HarenaDescensusLocus sola[IMUM + I];
-          HarenaOrdo o;
+          HarenaOrdoSolorum o;
                  i32 mala     = ZEPHYRUM;
                  i64 semen;
                  s32 k;
@@ -256,7 +256,7 @@ _sectio_idem (
      HarenaOrdoMores m     = _omnia();
 HarenaDescensusLocus sola[IMUM + I];
 HarenaDescensusLocus altera[IMUM + I];
-          HarenaOrdo o;
+          HarenaOrdoSolorum o;
                  i32 mala  = ZEPHYRUM;
                  i32 alia  = ZEPHYRUM;
                  i64 semen;

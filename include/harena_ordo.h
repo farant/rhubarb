@@ -12,8 +12,8 @@
  * GENUS NOVUM: valor in HarenaDescensusLocus, linea in TABULA
  * (harena_ordo.c), intervalla[] a vocante (0: numquam).
  *
- * Quae iam ventum est HarenaOrdo tenet, ne lusor medio descensu mutatus
- * (bestiola empta, puncta) praeterita mutet. Semen idem et lusor idem:
+ * Quae iam ventum est HarenaOrdoSolorum tenet, ne lusor medio descensu
+ * mutatus (bestiola empta, puncta) praeterita mutet. Semen idem et lusor idem:
  * ordo idem.
  *
  * USUS:
@@ -64,25 +64,25 @@ nomen structura {
                                                      * cuiusque; 0:
                                                      * nondum */
     HarenaDescensusLocus prior;        /* vicis ultimae */
-} HarenaOrdo;
+} HarenaOrdoSolorum;
 
 vacuum
 harena_ordo_incipere (
-    HarenaOrdo* o,
+    HarenaOrdoSolorum* o,
            i64  semen);
 
 /* quale solum @profunditas sit. Sola inter ultimum notatum et hoc
  * (ludus a solo alto incipit) quasi ventum esset finguntur; @o manet */
 HarenaDescensusLocus
 harena_ordo_locus (
-         constans HarenaOrdo* o,
+         constans HarenaOrdoSolorum* o,
     constans HarenaOrdoMores* mores,
                          s32  profunditas);
 
 /* solum @profunditas nunc incipit et @locus est */
 vacuum
 harena_ordo_notare (
-                  HarenaOrdo* o,
+                  HarenaOrdoSolorum* o,
     constans HarenaOrdoMores* mores,
                          s32  profunditas,
         HarenaDescensusLocus  locus);

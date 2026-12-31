@@ -65,7 +65,7 @@ _intervallum (
 
 interior b32
 _licet (
-         constans HarenaOrdo* o,
+         constans HarenaOrdoSolorum* o,
     constans HarenaOrdoMores* mores,
                          i32  locus,
                          s32  profunditas)
@@ -89,7 +89,7 @@ _licet (
 /* rapulum nondum visum, bestiolae paucae: in vice prima aut altera */
 interior b32
 _rapulum_festinat (
-         constans HarenaOrdo* o,
+         constans HarenaOrdoSolorum* o,
     constans HarenaOrdoMores* mores,
                          s32  profunditas,
                         Sors* sors)
@@ -103,7 +103,7 @@ _rapulum_festinat (
 /* vicis: familia ponderata, in ea genus quod diutissime abest */
 interior HarenaDescensusLocus
 _vicem_eligere (
-         constans HarenaOrdo* o,
+         constans HarenaOrdoSolorum* o,
     constans HarenaOrdoMores* mores,
                          s32  profunditas)
 {
@@ -184,7 +184,7 @@ _vicem_eligere (
 
 interior HarenaDescensusLocus
 _eligere (
-         constans HarenaOrdo* o,
+         constans HarenaOrdoSolorum* o,
     constans HarenaOrdoMores* mores,
                          s32  profunditas)
 {
@@ -199,7 +199,7 @@ _eligere (
 
 interior vacuum
 _scribere (
-                  HarenaOrdo* o,
+                  HarenaOrdoSolorum* o,
     constans HarenaOrdoMores* mores,
                          s32  profunditas,
         HarenaDescensusLocus  locus)
@@ -216,7 +216,7 @@ _scribere (
 /* usque ad solum quod ante @profunditas est */
 interior vacuum
 _implere (
-                  HarenaOrdo* o,
+                  HarenaOrdoSolorum* o,
     constans HarenaOrdoMores* mores,
                          s32  profunditas)
 {
@@ -233,7 +233,7 @@ _implere (
 
 vacuum
 harena_ordo_incipere (
-    HarenaOrdo* o,
+    HarenaOrdoSolorum* o,
            i64  semen)
 {
     memset(o, ZEPHYRUM, magnitudo(*o));
@@ -242,11 +242,11 @@ harena_ordo_incipere (
 
 HarenaDescensusLocus
 harena_ordo_locus (
-         constans HarenaOrdo* o,
+         constans HarenaOrdoSolorum* o,
     constans HarenaOrdoMores* mores,
                          s32  profunditas)
 {
-    HarenaOrdo fictus = *o;
+    HarenaOrdoSolorum fictus = *o;
 
     _implere(&fictus, mores, profunditas);
     redde _eligere(&fictus, mores, profunditas);
@@ -254,7 +254,7 @@ harena_ordo_locus (
 
 vacuum
 harena_ordo_notare (
-                  HarenaOrdo* o,
+                  HarenaOrdoSolorum* o,
     constans HarenaOrdoMores* mores,
                          s32  profunditas,
         HarenaDescensusLocus  locus)

@@ -227,7 +227,7 @@ harena_descensus_locus (
                               s32  profunditas)
 {
     HarenaOrdoMores m = _mores_ordinis(mores, athletarum);
-         HarenaOrdo o;
+         HarenaOrdoSolorum o;
 
     harena_ordo_incipere(&o, semen);
     redde harena_ordo_locus(&o, &m, profunditas);
