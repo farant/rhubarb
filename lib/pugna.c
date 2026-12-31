@@ -27,6 +27,7 @@
 #define TOLLIT          3.5f           /* ictus ultimus sursum pellit */
 #define ANGULUS_TOTUS   180.0f
 #define PARS_ULTIMI     0.55f          /* catenae perpetuae: denuo */
+#define PROCUL          1.001f    /* margo rotundationis */
 
 
 /* ==================================================
@@ -656,6 +657,20 @@ _catena_licet (
     redde i->catena > 0.0f && a->tempus >= i->catena;
 }
 
+b32
+pugna_ulla_percussa (
+    constans PugnaAthleta* athleta)
+{
+    i32 summa = ZEPHYRUM;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < PUGNA_VEXILLA; k++)
+    {
+        summa |= athleta->percussae[k];
+    }
+    redde summa != ZEPHYRUM;
+}
+
 interior vacuum
 _percussam_notare (
     PugnaAthleta* a,
@@ -1085,8 +1100,7 @@ _athletam_gradi (
              b32  gravis  = VERUM;
              b32  solum;
 
-    a->percussae[ZEPHYRUM]  = ZEPHYRUM;
-    a->percussae[I]         = ZEPHYRUM;
+    memset(a->percussae, ZEPHYRUM, magnitudo(a->percussae));
     _bullas_legere(a, m, v, dt);
     si (a->gelu > 0.0f)
     {
@@ -1990,31 +2004,39 @@ _corpora_separare (
                   Pugna* p,
     constans PugnaMores* m)
 {
+    i32 mobiles[PUGNA_CREATURAE];    /* quae cedere possunt, ordine */
+    i32 mobilium = ZEPHYRUM;
     i32 j;
     i32 k;
 
     per (j = ZEPHYRUM; j < PUGNA_CREATURAE; j++)
     {
-        PugnaCreatura* a = &p->creaturae[j];
-
-        si (!_viva(a) || a->gelu > 0.0f)
+        si (_viva(&p->creaturae[j]) && !(p->creaturae[j].gelu > 0.0f))
         {
-            perge;
+            mobiles[mobilium++] = j;
         }
-        per (k = j + I; k < PUGNA_CREATURAE; k++)
+    }
+    per (j = ZEPHYRUM; j < mobilium; j++)
+    {
+        PugnaCreatura* a = &p->creaturae[mobiles[j]];
+
+        per (k = j + I; k < mobilium; k++)
         {
-            PugnaCreatura* b = &p->creaturae[k];
+            PugnaCreatura* b = &p->creaturae[mobiles[k]];
                       f32  x = b->x - a->x;
                       f32  z = b->z - a->z;
                       f32  l;
                       f32  spatium;
 
-            si (   !_viva(b) || b->gelu > 0.0f
+            spatium = 0.55f * (a->scala + b->scala);
+            /* longe distantes ante radicem omittuntur; margo rotundationi
+             * cedit, ergo idem exit */
+            si (   x > spatium * PROCUL || x < -spatium * PROCUL
+                || z > spatium * PROCUL || z < -spatium * PROCUL
                 || _dirempti(p, a->y, b->y))
             {
                 perge;
             }
-            spatium = 0.55f * (a->scala + b->scala);
             si (!_normare(&x, &z, &l))
             {
                 x = 1.0f;

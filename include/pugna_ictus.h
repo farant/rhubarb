@@ -48,7 +48,7 @@ nomen structura {
     f32 scala;
     f32 restat;                  /* unitates viae */
     i32 modi;                    /* quibus missa est */
-    i32 tactae[II];              /* quas iam secuit */
+    i32 tactae[PUGNA_VEXILLA];   /* quas iam secuit */
 } PugnaIctusFalx;
 
 nomen structura {
@@ -62,7 +62,7 @@ nomen structura {
     f32 anulus_x;
     f32 anulus_y;
     f32 anulus_z;
-    i32 anulo_tactae[II];
+    i32 anulo_tactae[PUGNA_VEXILLA];
     i32 ignes;                   /* lineae ignis maculae residuae */
     i32 ignis_mora;              /* gradus */
     f32 ignis_x;

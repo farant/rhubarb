@@ -19,6 +19,7 @@
 #define SALTUS_CATENAE IV
 #define CAELUM        5.0f     /* unde fulmen cadit */
 #define FRIGET        0.18f    /* onus: iam videtur */
+#define SIGNATAE      LXIV     /* ultra has vacuae non signantur */
 
 hic_manens constans PugnaElementumForma FORMAE[PUGNA_ELEMENTA_GENERA] =
     {
@@ -1174,6 +1175,10 @@ pugna_elementa_signatura (
 
     per (k = ZEPHYRUM; k < PUGNA_CREATURAE; k++)
     {
+        si (k >= SIGNATAE && !e->corpora[k].id)
+        {
+            perge;
+        }
         per (j = ZEPHYRUM; j < PUGNA_ELEMENTA_GENERA; j++)
         {
             _miscere(&summa, e->corpora[k].onus[j]);
