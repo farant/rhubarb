@@ -88,8 +88,9 @@ _axis (
                             i32  os,
     constans StereometriaVector* axes)
 {
-    redde stereometria_normalizare(stereometria_directionem_transformare(
-        m[s->nodi[os]], axes[os]));
+    StereometriaVector v;
+    v = stereometria_directionem_transformare(m[s->nodi[os]], axes[os]);
+    redde stereometria_normalizare(v);
 }
 
 /* meta propius quam flexio maxima sinit foras ducitur */
@@ -313,17 +314,15 @@ _calcem_tollere (
 }
 
 vacuum
-artus_solo_aptare (
+artus_pedes_ponere (
                constans Sceletus* s,
               StereometriaMatrix* matrices,
                     constans f32* altitudines,
+                             f32  descensus,
      constans StereometriaVector* normales,
                              f32  pondus)
 {
     StereometriaVector metae[SCELETUS_LATERA];
-                   f32 descensus = altitudines[ZEPHYRUM]
-                       < altitudines[I]
-                       ? altitudines[ZEPHYRUM] : altitudines[I];
                    i32 k;
 
     pondus = _finire(pondus, 0.0f, 1.0f);
@@ -359,6 +358,19 @@ artus_solo_aptare (
         }
         _calcem_tollere(s, matrices, k);
     }
+}
+
+vacuum
+artus_solo_aptare (
+               constans Sceletus* s,
+              StereometriaMatrix* matrices,
+                    constans f32* altitudines,
+     constans StereometriaVector* normales,
+                             f32  pondus)
+{
+    artus_pedes_ponere(s, matrices, altitudines, altitudines[ZEPHYRUM]
+        < altitudines[I] ? altitudines[ZEPHYRUM] : altitudines[I],
+        normales, pondus);
 }
 
 b32

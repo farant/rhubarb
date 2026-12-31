@@ -9,6 +9,10 @@
  *   -cyclus: positura cycli (pars tituli) ad -tempus
  *   -quadra N: pellicula: exemplar et heros iuxta, gyro uno, VIA_0000
  *       .png ... (ffmpeg -framerate 30)
+ *   -pannus: in pellicula figura rigida (sinistra) et eadem cum tunica
+ *       laxa (heros_pannus.h, dextra); figurae vere currunt (-cursus
+ *       UNITATES per secundam), oculus sequitur. -cyclus saltus: cursus,
+ *       saltus, descensus. Cum -habitus unda: in unda
  * Fenestra semper occulta est.
  */
 
@@ -35,6 +39,7 @@
 #include "proscaenium.h"
 #include "provenientia.h"
 #include "statua_glb.h"
+#include "heros_pannus.h"
 #include "heros_plagula.h"
 #include "statua_structor.h"
 #include <math.h>
@@ -73,6 +78,8 @@ nomen structura {
                    i32  mensura;
                    b32  ludus;       /* oculus ludi: a tergo */
                    b32  caput;
+                   b32  pannus;
+                   f32  cursus;      /* unitates per secundam */
 } Optiones;
 
 nomen structura {
@@ -85,6 +92,7 @@ nomen structura {
              i32  formarum;
              i32  heros;       /* index primi heroi */
     FormaLocanda  humus;
+    PannusStatua* pannus;
 } Cursus;
 
 interior integer
@@ -95,11 +103,14 @@ _usus (vacuum)
         " [-tempus S]\n"
         "                      [-quadra N] [-gyrus DEG] [-tabula PATH]\n"
         "                      [-ludus] [-mensura FRAMES] [-habitus unda|sella|arcus] [-scribe GLB] [-figura vulpes|procyon|fungus]\n"
-        "                      [-magnitudo WxH] [-basis PATH]\n"
+        "                      [-magnitudo WxH] [-basis PATH]"
+        " [-pannus] [-cursus SPEED]\n"
         "Draws the player figure from four sides to PATH.png, below the"
         " model in GLB.\n"
         "-quadra N writes N film frames instead. The window stays"
-        " hidden.\n");
+        " hidden.\n"
+        "-pannus (raccoon film): stiff jacket left, cloth right;"
+        " -cyclus saltus jumps.\n");
     redde II;
 }
 
@@ -125,6 +136,11 @@ _optiones_legere (
         si (strcmp(argv[k], "-caput") == ZEPHYRUM)
         {
             o->caput = VERUM;
+            perge;
+        }
+        si (strcmp(argv[k], "-pannus") == ZEPHYRUM)
+        {
+            o->pannus = VERUM;
             perge;
         }
         si (strcmp(argv[k], "-ludus") == ZEPHYRUM)
@@ -167,6 +183,10 @@ _optiones_legere (
         alioquin si (strcmp(argv[k], "-tempus") == ZEPHYRUM)
         {
             o->tempus = (f32)atof(valor);
+        }
+        alioquin si (strcmp(argv[k], "-cursus") == ZEPHYRUM)
+        {
+            o->cursus = (f32)atof(valor);
         }
         alioquin si (strcmp(argv[k], "-gyrus") == ZEPHYRUM)
         {
@@ -700,6 +720,176 @@ _pelliculam_pingere (
     redde bene;
 }
 
+#define SALTUS_INITIUM   0.75f   /* secundae */
+#define SALTUS_MORA      0.80f   /* in aere */
+#define SALTUS_GRAVITAS  20.0f
+#define SALTUS_MIXTIO    0.10f
+#define MINUTAE          II      /* gradus per quadrum pelliculae */
+
+/* cursus, saltus, descensus, cursus; redde altitudinem */
+interior f32
+_saltum_ponere (
+           constans Statua* s,
+                       f32  tempus,
+        StereometriaMatrix* matrices)
+{
+    hic_manens constans character* constans TITULI[V] = { "run",
+        "jump_takeoff", "fall", "jump_land", "run" };
+    f32 initia[V];
+    f32 t = tempus - SALTUS_INITIUM;
+    f32 u;
+    i32 k = ZEPHYRUM;
+
+    initia[ZEPHYRUM]  = 0.0f;
+    initia[I]         = SALTUS_INITIUM;
+    initia[II]        = SALTUS_INITIUM + 0.36f;
+    initia[III]       = SALTUS_INITIUM + SALTUS_MORA;
+    initia[IV]        = SALTUS_INITIUM + SALTUS_MORA + 0.22f;
+    dum (k < IV && tempus >= initia[k + I])
+    {
+        k++;
+    }
+    u = k ? (tempus - initia[k]) / SALTUS_MIXTIO : 1.0f;
+    statua_positura_mixta(s, _cyclum_quaerere(s, TITULI[k ? k
+        - I : k]), k ? tempus - initia[k - I] : tempus,
+        _cyclum_quaerere(s, TITULI[k]), tempus - initia[k], u > 1.0f
+        ? 1.0f : u, matrices);
+    redde t > 0.0f && t < SALTUS_MORA ? t * (SALTUS_MORA - t)
+        * SALTUS_GRAVITAS * 0.5f : 0.0f;
+}
+
+/* figura rigida et eadem cum panno, currentes; oculus sequitur */
+interior b32
+_pelliculam_panni (
+               Cursus* cursus,
+    constans Optiones* o)
+{
+    Piscina* piscina = piscina_generare_dynamicum("heros_quadra",
+        XVI << XX);
+      UndaPositura* unda = NIHIL;
+         UndaLusor  u;
+               f32  angulus    = o->gyrus * PI / 180.0f;
+               f32  dt         = 1.0f / (FREQUENTIA * (f32)MINUTAE);
+               f32  celeritas  = o->cursus;
+               f64  opus       = 0.0;
+               b32  bene;
+               b32  saltat  = o->cyclus && strcmp(o->cyclus, "saltus")
+                   == ZEPHYRUM;
+               i32 q;
+               i32 k;
+
+    cursus->pannus = heros_pannus_creare(cursus->piscina,
+        cursus->formae[cursus->heros].statua, NIHIL);
+    bene = piscina && cursus->pannus;
+    si (!cursus->pannus)
+    {
+        fprintf(stderr, "heros_specimen: this figure has no loose"
+            " jacket\n");
+    }
+    memset(&u, ZEPHYRUM, magnitudo(u));
+    si (bene && o->habitus)
+    {
+        unda = unda_positura_creare(cursus->piscina);
+        (vacuum)unda_posituram_personae(unda, cursus->formae[
+            cursus->heros].statua, cursus->tituli[cursus->heros]);
+        celeritas = celeritas > 0.0f ? celeritas : 12.0f;
+    }
+    tempus_initiare();
+    per (q = ZEPHYRUM; bene && q < o->quadra * MINUTAE; q++)
+    {
+              FormaLocanda* f = &cursus->formae[cursus->heros];
+                       f32  t = o->tempus + (f32)q * dt;
+                       f32  y = 0.0f;
+              StatuaLocata  l;
+              StatuaLocata  velum;
+        StereometriaMatrix  verum;
+                 character  via[CCLVI];
+
+        si (saltat)
+        {
+            y = _saltum_ponere(f->statua, t, f->matrices);
+        }
+        alioquin
+        {
+            statua_positura(f->statua, cursus->cycli[cursus->heros], t,
+                f->matrices);
+        }
+        memset(&l, ZEPHYRUM, magnitudo(l));
+        l.statua    = f->statua;
+        l.matrices  = f->matrices;
+        l.locatio   = forma_locanda_locatio(f, -1.05f, y, 0.0f,
+            angulus);
+        si (unda)
+        {
+            u.vehitur    = VERUM;
+            u.celeritas  = celeritas;
+            u.tempus     += dt;
+            (vacuum)unda_posituram_gradui(unda, &u, dt);
+            unda_posituram_locare(unda, &u, &l);
+        }
+        /* via vera: in ea pannus sentit quod oculus sequens celat */
+        verum         = l.locatio;
+        verum.e[XII]  += (f32)sin((f64)angulus) * celeritas * t;
+        verum.e[XIV]  += (f32)cos((f64)angulus) * celeritas * t;
+        {
+            f64 ante = tempus_nunc();
+
+            pannus_statua_gradi(cursus->pannus, l.matrices, &verum,
+                stereometria_vector(0.0f, 0.0f, 0.0f), dt);
+            opus += tempus_nunc() - ante;
+        }
+        si (q % MINUTAE)
+        {
+            perge;
+        }
+        si (!pictrix_quadrum_incipere(cursus->pro.pictrix, RGB(CXX, CL,
+            CLXXX)))
+        {
+            bene = FALSUM;
+            frange;
+        }
+        statua_locatae_vacare(cursus->pro.index);
+        forma_locanda_addere(cursus->pro.index, &cursus->humus, 0.0f,
+            0.0f, 0.0f, 0.0f);
+        (vacuum)statua_locatae_addere(cursus->pro.index, &l);
+        /* figura altera matrices proprias habet, ut laciniae rigidae
+         * in ea sola celentur */
+        memcpy(cursus->formae[cursus->heros + I].matrices, l.matrices,
+            (memoriae_index)f->statua->nodorum
+                * magnitudo(StereometriaMatrix));
+        l.matrices        = cursus->formae[cursus->heros + I].matrices;
+        l.locatio.e[XII]  += 2.1f;
+        pannus_statua_celare(cursus->pannus,
+            cursus->formae[cursus->heros + I].matrices);
+        (vacuum)statua_locatae_addere(cursus->pro.index, &l);
+        pannus_statua_locare(cursus->pannus, &velum);
+        per (k = XII; k <= XIV; k++)
+        {
+            velum.locatio.e[k] += l.locatio.e[k] - verum.e[k];
+        }
+        (vacuum)statua_locatae_addere(cursus->pro.index, &velum);
+        bene = statua_pictrix_renovare(cursus->pro.sp, velum.statua);
+        sprintf(via, "%.230s_%04u.png", o->basis, (insignatus integer)
+            (q / MINUTAE));
+        bene = bene && _spectare(cursus, o->ludus ? 1.5f : saltat
+            ? 1.7f : 1.05f, o->ludus ? LUDI_DISTANTIA : _distantia(
+            saltat ? 4.0f : 2.6f), o->ludus ? LUDI_INCLINATIO : 8.0f,
+            ZEPHYRUM, o->latitudo, o->altitudo) && _scribere(cursus,
+            piscina, via);
+        piscina_vacare(piscina);
+        cursus->captura.relectum           = NIHIL;
+        cursus->captura.relecti_capacitas  = ZEPHYRUM;
+    }
+    si (piscina)
+    {
+        piscina_destruere(piscina);
+    }
+    imprimere("heros_specimen: %u quadra, pannus %.1f us per gradum"
+        " quadri\n", (insignatus integer)(q / MINUTAE), q
+        ? opus * 1000000.0 / (f64)q : 0.0);
+    redde bene;
+}
+
 /* TURBA figurarum eiusdem formae, quadro relecto ne machina post
  * mensuram laboret. Scribit millisecundas quadri: sine figuris, cum
  * exemplari, cum heroe */
@@ -829,7 +1019,8 @@ principale (
     alioquin si (_formas_parare(cursus, &o) && _humum_struere(cursus))
     {
         bene = o.mensura ? _mensurare(cursus,
-            &o) : o.quadra ? _pelliculam_pingere(cursus, &o)
+            &o) : o.quadra && o.pannus ? _pelliculam_panni(cursus, &o)
+            : o.quadra ? _pelliculam_pingere(cursus, &o)
             : _plagulam_pingere(cursus, &o);
     }
     (vacuum)proscaenium_claudere(&cursus->pro);
