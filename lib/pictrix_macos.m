@@ -42,6 +42,8 @@
 #include <string.h>
 
 #include "pictrix.h"
+#include "pictrix_notae.h"
+#include "fenestra_tempus.h"
 #include "ansae.h"
 
 #define COPIAE_MAXIMAE    16384
@@ -79,6 +81,7 @@ nomen structura {
               i32  altitudo;
               i32  color;      /* COLOR_*; metae coloris tantum */
               b32  profundum;  /* meta profunditatis */
+              i32  octeti;     /* pictrix_memoria */
 } Textura;
 
 nomen structura {
@@ -92,6 +95,7 @@ nomen structura {
                            i32  profunditas;
                            i32  facies;
                            b32  sine_colore;
+                           b32  sola_profunditas;
 } Apparatus;
 
 /* exempla temporis unius quadri (vide Horologia machinae) */
@@ -102,6 +106,8 @@ nomen structura {
                            s32 prima[PICTRIX_HOROLOGIA];  /* -1:
                                             * locus non mensus */
                            s32 ultima[PICTRIX_HOROLOGIA];
+                           i64 submissiones[PICTRIX_HOROLOGIA];
+                           i32 notatum;     /* quadrum commentarii */
 } Exemplar;
 
 structura Pictrix {
@@ -140,6 +146,8 @@ structura Pictrix {
                             f64  horologii_ms[PICTRIX_HOROLOGIA];
                             b32  horologium_clausum[PICTRIX_HOROLOGIA];
                             s32  horologium_apertum;   /* -1 nullum */
+                            i64  horologii_submissio;  /* pulsus */
+                   PictrixNotae  notae;
                             b32  in_quadro;
                             i32  visus_x;      /* pictrix_visum_ponere */
                             i32  visus_y;
@@ -171,6 +179,10 @@ structura Pictrix {
                             b32  purgare_profundum;
                              id* solvendae;
                             i32  solvendarum;
+                            i32  amissio;          /* PictrixAmissio;
+                                                    * hic ficta sola */
+                            i32  amissio_ficta;    /* restant tot
+                                                    * praesentationes */
 };
 
 hic_manens constans character UMBRATORES[] =
@@ -260,6 +272,20 @@ _errorem (
     }
     memcpy(p->error + longitudo, additum, reliquum);
     p->error[longitudo + reliquum] = '\0';
+}
+
+/* res nova creari licet? Machina amissa: negatur, error numeratur */
+interior b32
+_adest (
+               Pictrix* p,
+    constans character* titulus)
+{
+    si (p->amissio == PICTRIX_AMISSIO_NULLA)
+    {
+        redde VERUM;
+    }
+    _errorem(p, "machina amissa, res non creatur", titulus);
+    redde FALSUM;
 }
 
 /* error cum titulo rei et textu machinae: "nuntius: titulus: textus" */
@@ -468,7 +494,8 @@ _texturam_metae (
         mipmapped:NO];
           id<MTLTexture>  t;
 
-    [d setUsage:MTLTextureUsageRenderTarget | MTLTextureUsageShaderRead];
+    [d setUsage:MTLTextureUsageRenderTarget
+        | MTLTextureUsageShaderRead];
     /* communis, non 'Managed': in Apple Silicon idem est, et macOS
      * XXVII 'Managed' vetat; meta communis sine synchronizatione
      * legitur postquam mandata perfecta sunt */
@@ -525,8 +552,10 @@ _umbratorem_vertere (
         redde nil;
     }
     optiones     = [[MTLCompileOptions alloc] init];
+    commentarius_incipere(p->notae.linea, "umbratorem vertere");
     bibliotheca  = [p->machina newLibraryWithSource:textus
         options:optiones error:&error];
+    commentarius_finire(p->notae.linea);
     [optiones release];
     p->umbratores_versi++;
     /* error cum bibliotheca: monita, hic ut errores */
@@ -662,9 +691,13 @@ _profunditatem_creare (
         [[MTLDepthStencilDescriptor alloc] init];
 
     [d setDepthCompareFunction:locus == PICTRIX_PROFUNDITAS_NULLA
-        ? MTLCompareFunctionAlways : MTLCompareFunctionGreater];
+        || locus == PICTRIX_PROFUNDITAS_SCRIBIT
+        ? MTLCompareFunctionAlways
+        : locus == PICTRIX_PROFUNDITAS_PROBAT_AEQUAM
+        ? MTLCompareFunctionGreaterEqual : MTLCompareFunctionGreater];
     [d setDepthWriteEnabled:
-        locus == PICTRIX_PROFUNDITAS_PROBAT_SCRIBIT];
+        locus == PICTRIX_PROFUNDITAS_PROBAT_SCRIBIT
+        || locus == PICTRIX_PROFUNDITAS_SCRIBIT];
     p->profunditates[locus] =
         [p->machina newDepthStencilStateWithDescriptor:d];
     [d release];
@@ -887,7 +920,18 @@ _horologia_legere (
             p->horologii_ms[j] = a == MTLCounterErrorValue
                 || b == MTLCounterErrorValue || a == ZEPHYRUM
                 || b < a ? 0.0 : (f64)(b - a) * scala / 1000000.0;
+            si (p->horologii_ms[j] > 0.0)
+            {
+                /* ab exemplo RECENTI retro: error scalae parvus */
+                pictrix_notae_transitum_addere(&p->notae, j,
+                    e->submissiones[j],
+                    (i64)((f64)processoris
+                        - ((f64)machinae - (f64)a) * scala),
+                    (i64)((f64)processoris
+                        - ((f64)machinae - (f64)b) * scala));
+            }
         }
+        pictrix_notae_transitus_claudere(&p->notae, e->notatum);
         [e->mandata release];
         e->mandata = nil;
     }
@@ -1042,6 +1086,7 @@ pictrix_creare (
     memset(p, ZEPHYRUM, magnitudo(Pictrix));
     p->piscina    = piscina;
     p->sine_mora  = optiones->sine_mora;
+    p->amissio_ficta  = optiones->amissio_ficta;
     p->fixa_latitudo  = optiones->latitudo;
     p->fixa_altitudo  = optiones->altitudo;
     p->solvendae  = (id*)piscina_allocare_ordinatum(piscina,
@@ -1198,7 +1243,7 @@ pictrix_quadrum_incipere (
 {
     i32 k;
 
-    si (!p || !p->machina)
+    si (!p || !p->machina || p->amissio != PICTRIX_AMISSIO_NULLA)
     {
         redde FALSUM;
     }
@@ -1272,11 +1317,15 @@ pictrix_tabulam_pingere (
             p->textura_latitudo  = (i32)tabula->latitudo;
             p->textura_altitudo  = (i32)tabula->altitudo;
         }
+        pictrix_notae_mittere(&p->notae, "mittere: tabula",
+            (i32)(tabula->latitudo * tabula->altitudo * IV));
         [p->textura replaceRegion:MTLRegionMake2D(ZEPHYRUM, ZEPHYRUM,
                 (NSUInteger)tabula->latitudo,
                 (NSUInteger)tabula->altitudo)
             mipmapLevel:ZEPHYRUM withBytes:tabula->pixela
             bytesPerRow:(NSUInteger)tabula->latitudo * magnitudo(i32)];
+        pictrix_notae_missum(&p->notae,
+            (i32)(tabula->latitudo * tabula->altitudo * IV));
         p->textura_usa = VERUM;
 
         /* meta fenestrae SINE profunditate: status tabulae eam non
@@ -1329,7 +1378,10 @@ pictrix_praesentare (
         p->in_quadro   = FALSUM;
         p->meta_valet  = FALSUM;
         _mandata_incipere(p);
+        pictrix_notae_quadrum_finire(&p->notae);
+        commentarius_exspectare(p->notae.linea, "schirmum exspectat");
         quadrum = p->meta ? [p->stratum nextDrawable] : nil;
+        commentarius_finire(p->notae.linea);
         si (quadrum
             && [[quadrum texture] width] == (NSUInteger)p->latitudo
             && [[quadrum texture] height] == (NSUInteger)p->altitudo)
@@ -1355,7 +1407,18 @@ pictrix_praesentare (
          * (mandata missa eas ipsa tenent donec perfecta) */
         _solvendas_solvere(p);
     }
-    redde VERUM;
+    si (p->amissio_ficta > ZEPHYRUM && --p->amissio_ficta == ZEPHYRUM)
+    {
+        p->amissio = PICTRIX_AMISSIO_FICTA;
+    }
+    redde p->amissio == PICTRIX_AMISSIO_NULLA;
+}
+
+i32
+pictrix_amissa (
+    constans Pictrix* p)
+{
+    redde p ? p->amissio : PICTRIX_AMISSIO_NULLA;
 }
 
 vacuum
@@ -1386,7 +1449,8 @@ pictrix_quadrum_legere (
     i32 numerus;
     i32 k;
 
-    si (!p || !p->meta || !pixela || !latitudo || !altitudo
+    si (!p || !p->meta || p->amissio != PICTRIX_AMISSIO_NULLA
+        || !pixela || !latitudo || !altitudo
         || p->latitudo * p->altitudo > capacitas)
     {
         redde FALSUM;
@@ -1438,7 +1502,7 @@ pictrix_copiam_creare (
              s32  index;
 
     copia.ansa = ZEPHYRUM;
-    si (!p || !p->copiae)
+    si (!p || !p->copiae || !_adest(p, titulus))
     {
         redde copia;
     }
@@ -1464,6 +1528,7 @@ pictrix_copiam_creare (
         redde copia;
     }
     c = &p->copiae[index];
+    pictrix_notae_mittere(&p->notae, "mittere: copia nova", mensura);
     @autoreleasepool {
         c->res = [p->machina newBufferWithLength:(NSUInteger)mensura
             options:MTLResourceStorageModeShared];
@@ -1480,6 +1545,7 @@ pictrix_copiam_creare (
             [c->res setLabel:_titulus(titulus)];
         }
     }
+    pictrix_notae_missum(&p->notae, mensura);
     si (!c->res)
     {
         (vacuum)ansae_solvere(&p->ansae_copiarum, copia.ansa);
@@ -1504,7 +1570,7 @@ pictrix_copiam_renovare (
             Copia* c;
               s32  index;
 
-    si (!p || !p->copiae)
+    si (!p || !p->copiae || p->amissio != PICTRIX_AMISSIO_NULLA)
     {
         redde FALSUM;
     }
@@ -1524,6 +1590,8 @@ pictrix_copiam_renovare (
     }
     /* copia NOVA: vetus pictiones priores quadri adhuc servit
      * (Direct3D idem per MAP_WRITE_DISCARD facit) */
+    pictrix_notae_mittere(&p->notae, "mittere: copia renovata",
+        mensura);
     @autoreleasepool {
         nova = [p->machina newBufferWithLength:(NSUInteger)c->mensura
             options:MTLResourceStorageModeShared];
@@ -1533,6 +1601,7 @@ pictrix_copiam_renovare (
             [nova setLabel:[c->res label]];
         }
     }
+    pictrix_notae_missum(&p->notae, mensura);
     si (!nova)
     {
         redde FALSUM;
@@ -1563,6 +1632,77 @@ pictrix_copiam_solvere (
     (vacuum)ansae_solvere(&p->ansae_copiarum, copia.ansa);
 }
 
+/* octeti texturae RGBA8, cum gradibus minoribus si petuntur */
+interior i32
+_octeti_texturae (
+    i32 latitudo,
+    i32 altitudo,
+    b32 gradus)
+{
+    i32 summa = latitudo * altitudo * IV;
+
+    dum (gradus && (latitudo > I || altitudo > I))
+    {
+        latitudo  = latitudo > I ? latitudo / II : I;
+        altitudo  = altitudo > I ? altitudo / II : I;
+        summa     += latitudo * altitudo * IV;
+    }
+    redde summa;
+}
+
+vacuum
+pictrix_memoria (
+    constans Pictrix* p,
+      PictrixMemoria* m)
+{
+    i32 k;
+
+    si (!m)
+    {
+        redde;
+    }
+    memset(m, ZEPHYRUM, magnitudo(*m));
+    si (!p || !p->copiae || !p->texturae)
+    {
+        redde;
+    }
+    per (k = ZEPHYRUM; k < COPIAE_MAXIMAE; k++)
+    {
+        constans Copia* c = &p->copiae[k];
+
+        si (!c->res)
+        {
+            perge;
+        }
+        si (c->mutabilis || c->genus == PICTRIX_COPIA_PARAMETRORUM)
+        {
+            m->mutabiles += c->mensura;
+        }
+        alioquin si (c->genus == PICTRIX_COPIA_INDICUM)
+        {
+            m->indices += c->mensura;
+        }
+        alioquin
+        {
+            m->vertices += c->mensura;
+        }
+    }
+    per (k = ZEPHYRUM; k < TEXTURAE_MAXIMAE; k++)
+    {
+        constans Textura* t = &p->texturae[k];
+
+        si (t->latitudo > ZEPHYRUM)
+        {
+            m->metae += t->octeti;
+        }
+        alioquin
+        {
+            m->texturae += t->octeti;
+        }
+    }
+    m->fenestrae = p->latitudo * p->altitudo * XII;
+}
+
 PictrixTextura
 pictrix_texturam_creare (
                Pictrix* p,
@@ -1576,9 +1716,10 @@ pictrix_texturam_creare (
     PictrixTextura  textura;
            Textura* t;
                s32  index;
+               i32  octeti;
 
     textura.ansa = ZEPHYRUM;
-    si (!p || !p->texturae)
+    si (!p || !p->texturae || !_adest(p, titulus))
     {
         redde textura;
     }
@@ -1600,6 +1741,8 @@ pictrix_texturam_creare (
     }
     t = &p->texturae[index];
     memset(t, ZEPHYRUM, magnitudo(Textura));
+    octeti = _octeti_texturae(latitudo, altitudo, gradus);
+    pictrix_notae_mittere(&p->notae, "mittere: textura", octeti);
     @autoreleasepool {
         MTLTextureDescriptor* d = [MTLTextureDescriptor
             texture2DDescriptorWithPixelFormat:
@@ -1631,6 +1774,7 @@ pictrix_texturam_creare (
             }
         }
     }
+    pictrix_notae_missum(&p->notae, octeti);
     si (!t->res)
     {
         (vacuum)ansae_solvere(&p->ansae_texturarum, textura.ansa);
@@ -1638,6 +1782,7 @@ pictrix_texturam_creare (
         textura.ansa = ZEPHYRUM;
         redde textura;
     }
+    t->octeti = octeti;
     redde textura;
 }
 
@@ -1778,9 +1923,14 @@ _statum_apparatus (
         /* profunditas sola: umbrator pixelorum non currit - nisi
          * apparatus sine colore est (umbrator eius nihil reddit et
          * tantum excidit) */
+        commentarius_incipere(p->notae.linea, "apparatum parare");
         a->status[color][z] = _statum_creare(p, titulus, a->vertices,
-            color != COLOR_NULLUS || a->sine_colore ? a->pixela : nil,
-            a->forma, color, profundum, a->mixtio, a->sine_colore);
+            !a->sola_profunditas
+                && (color != COLOR_NULLUS || a->sine_colore)
+                ? a->pixela : nil,
+            a->forma, color, profundum, a->mixtio,
+            a->sine_colore || a->sola_profunditas);
+        commentarius_finire(p->notae.linea);
     }
     redde a->status[color][z];
 }
@@ -1796,7 +1946,7 @@ pictrix_apparatum_creare (
                  b32  bene = FALSUM;
 
     apparatus.ansa = ZEPHYRUM;
-    si (!p || !p->apparatus)
+    si (!p || !p->apparatus || !_adest(p, d ? d->titulus : NIHIL))
     {
         redde apparatus;
     }
@@ -1822,7 +1972,8 @@ pictrix_apparatum_creare (
 
         si (bibliotheca)
         {
-            a->vertices  = [bibliotheca newFunctionWithName:@"vertices"];
+            a->vertices  =
+                [bibliotheca newFunctionWithName:@"vertices"];
             a->pixela    = [bibliotheca newFunctionWithName:@"pixela"];
             [bibliotheca release];
             si (!a->vertices || !a->pixela
@@ -1841,6 +1992,7 @@ pictrix_apparatum_creare (
                 a->profunditas         = d->profunditas;
                 a->facies              = d->facies;
                 a->sine_colore         = d->sine_colore;
+                a->sola_profunditas    = d->sola_profunditas;
                 /* status unus STATIM creatur, ut forma verticum
                  * prava hic negetur, non in pictione prima */
                 bene = _statum_apparatus(p, a, d->titulus,
@@ -2096,7 +2248,8 @@ pictrix_pingere (
                i32 pictae = ZEPHYRUM;
                i32 k;
 
-    si (!p || !p->meta || !pictiones || numerus == ZEPHYRUM)
+    si (   !p || !p->meta || !pictiones || numerus == ZEPHYRUM
+        || p->amissio != PICTRIX_AMISSIO_NULLA)
     {
         redde ZEPHYRUM;
     }
@@ -2121,7 +2274,8 @@ pictrix_pingere (
         sectio.y       = ZEPHYRUM;
         sectio.width   = (NSUInteger)p->currens_latitudo;
         sectio.height  = (NSUInteger)p->currens_altitudo;
-        si (p->visus_latitudo > ZEPHYRUM && p->visus_altitudo > ZEPHYRUM)
+        si (p->visus_latitudo > ZEPHYRUM
+            && p->visus_altitudo > ZEPHYRUM)
         {
             sectio.x       = (NSUInteger)p->visus_x;
             sectio.y       = (NSUInteger)p->visus_y;
@@ -2192,7 +2346,7 @@ pictrix_metam_creare (
                s32  index;
 
     textura.ansa = ZEPHYRUM;
-    si (!p || !p->texturae)
+    si (!p || !p->texturae || !_adest(p, titulus))
     {
         redde textura;
     }
@@ -2233,6 +2387,8 @@ pictrix_metam_creare (
     }
     t->latitudo   = latitudo;
     t->altitudo   = altitudo;
+    t->octeti     = latitudo * altitudo
+        * (forma == PICTRIX_META_RGBA16F ? VIII : IV);
     t->profundum  = forma == PICTRIX_META_PROFUNDITAS;
     t->color      = forma == PICTRIX_META_PROFUNDITAS ? COLOR_NULLUS
         : forma == PICTRIX_META_RGBA16F ? COLOR_RGBA16F : COLOR_RGBA8;
@@ -2495,7 +2651,10 @@ pictrix_horologium_incipere (
     }
     p->horologii_prima = (s32)p->exempla
         - (p->scriptor && p->exempla >= II ? 2 : 0);
-    p->horologium_apertum = (s32)locus;
+    p->horologii_submissio  = fenestra_tempus_obtinere_pulsus();
+    p->horologium_apertum   = (s32)locus;
+    commentarius_incipere(p->notae.linea,
+        pictrix_notae_titulus(&p->notae, locus));
 }
 
 vacuum
@@ -2516,6 +2675,9 @@ pictrix_horologium_finire (
 
             e->prima[locus]   = p->horologii_prima;
             e->ultima[locus]  = (s32)p->exempla - I;
+            e->submissiones[locus]  = p->horologii_submissio;
+            e->notatum              = commentarius_quadri_numerus(
+                p->notae.commentarius);
         }
         alioquin
         {
@@ -2523,7 +2685,38 @@ pictrix_horologium_finire (
         }
     }
     p->horologium_clausum[locus]  = VERUM;
+    commentarius_finire(p->notae.linea);
     p->horologium_apertum         = -1;
+}
+
+vacuum
+pictrix_horologium_nominare (
+               Pictrix* p,
+                   i32  locus,
+    constans character* titulus)
+{
+    si (p)
+    {
+        pictrix_notae_nominare(&p->notae, locus, titulus);
+    }
+}
+
+vacuum
+pictrix_commentarium_ponere (
+         Pictrix* p,
+    Commentarius* commentarius)
+{
+    si (p)
+    {
+        pictrix_notae_ponere(&p->notae, commentarius);
+    }
+}
+
+CommentariiLinea*
+pictrix_commentarii_linea (
+    constans Pictrix* p)
+{
+    redde p ? commentarius_linea_domini(p->notae.commentarius) : NIHIL;
 }
 
 f64

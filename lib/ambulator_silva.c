@@ -3,9 +3,13 @@
 
 #include "ambulator_silva.h"
 #include "genitor_acer.h"
+#include "genitor_hedera.h"
+#include "genitor_latifolia.h"
 #include "genitor_betula.h"
 #include "genitor_conifera.h"
 #include "genitor_culmus.h"
+#include "genitor_cupressus.h"
+#include "genitor_filix.h"
 #include "genitor_frutex.h"
 
 /* forma una luteae (aetate provecta) SUPER SAXUM nata est */
@@ -111,6 +115,127 @@ _acer_aptare (
 }
 
 interior f32
+_phyllitidem_aptare (
+    ArboretumForma* f)
+{
+    _ponere(f, "altitudo", 1.0f + 0.5f * f->aetas);
+    _ponere(f, "frondes", 6.0f + 6.0f * f->aetas);
+    redde 0.0f;
+}
+
+interior f32
+_hederam_aptare (
+    ArboretumForma* f)
+{
+    _ponere(f, "latitudo", 0.7f + 0.6f * f->aetas);
+    _ponere(f, "rami", 6.0f + 4.0f * f->aetas);
+    redde 0.0f;
+}
+
+interior f32
+_castaneam_aptare (
+    ArboretumForma* f)
+{
+    GenitorLatifoliaMensurae mensurae;
+
+    _ponere(f, "aetas", f->aetas);
+    _ponere(f, "apertura", f->apertura);
+    genitor_castanea_mensurae(&f->petitio, &mensurae);
+    redde mensurae.radius_trunci;
+}
+
+interior f32
+_ilicem_aptare (
+    ArboretumForma* f)
+{
+    GenitorLatifoliaMensurae mensurae;
+
+    _ponere(f, "aetas", f->aetas);
+    _ponere(f, "apertura", f->apertura);
+    genitor_ilex_mensurae(&f->petitio, &mensurae);
+    redde mensurae.radius_trunci;
+}
+
+interior f32
+_pineam_aptare (
+    ArboretumForma* f)
+{
+    GenitorLatifoliaMensurae mensurae;
+
+    _ponere(f, "aetas", f->aetas);
+    _ponere(f, "apertura", f->apertura);
+    genitor_pinea_mensurae(&f->petitio, &mensurae);
+    redde mensurae.radius_trunci;
+}
+
+interior f32
+_cupressum_aptare (
+    ArboretumForma* f)
+{
+    _ponere(f, "aetas", 0.2f + 0.8f * f->aetas);
+    _ponere(f, "apertura", f->apertura);
+    _ponere(f, "latitudo", 0.85f + 0.1f * (f32)(f->index % IV));
+    /* coma ipsa a solo fere surgit: columna tota solida */
+    redde 0.45f + 0.35f * f->aetas;
+}
+
+interior f32
+_genistam_aptare (
+    ArboretumForma* f)
+{
+    _ponere(f, "aetas", 0.2f + 0.8f * f->aetas);
+    redde 0.0f;
+}
+
+/* frutex: corpus transitur */
+interior f32
+_corylum_aptare (
+    ArboretumForma* f)
+{
+    _ponere(f, "aetas", 0.15f + 0.85f * f->aetas);
+    _ponere(f, "trunci", 3.0f + (f32)(f->index % III));
+    redde 0.0f;
+}
+
+/* fagus, fraxinus, tilia: aetas et apertura omnia dant */
+interior f32
+_fagum_aptare (
+    ArboretumForma* f)
+{
+    GenitorLatifoliaMensurae mensurae;
+
+    _ponere(f, "aetas", f->aetas);
+    _ponere(f, "apertura", f->apertura);
+    genitor_fagus_mensurae(&f->petitio, &mensurae);
+    redde mensurae.radius_trunci;
+}
+
+interior f32
+_fraxinum_aptare (
+    ArboretumForma* f)
+{
+    GenitorLatifoliaMensurae mensurae;
+
+    _ponere(f, "aetas", f->aetas);
+    _ponere(f, "apertura", f->apertura);
+    genitor_fraxinus_mensurae(&f->petitio, &mensurae);
+    redde mensurae.radius_trunci;
+}
+
+interior f32
+_tiliam_aptare (
+    ArboretumForma* f)
+{
+    GenitorLatifoliaMensurae mensurae;
+
+    _ponere(f, "aetas", f->aetas);
+    _ponere(f, "apertura", f->apertura);
+    _ponere(f, "trunci", 1.0f + (f32)(f->index % III));
+    genitor_tilia_mensurae(&f->petitio, &mensurae);
+    redde mensurae.radius_trunci;
+}
+
+interior f32
 _piceam_aptare (
     ArboretumForma* f)
 {
@@ -193,6 +318,26 @@ _vaccinium_aptare (
     redde 0.0f;
 }
 
+interior f32
+_athyrium_aptare (
+    ArboretumForma* f)
+{
+    _ponere(f, "altitudo", 0.75f + 0.45f * f->aetas);
+    _ponere(f, "frondes", 6.0f + 6.0f * f->aetas);
+    _ponere(f, "patentia", 0.25f + 0.05f * (f32)((f->index * III)
+        % V));
+    redde 0.0f;
+}
+
+interior f32
+_polystichum_aptare (
+    ArboretumForma* f)
+{
+    _ponere(f, "altitudo", 0.70f + 0.45f * f->aetas);
+    _ponere(f, "frondes", 7.0f + 7.0f * f->aetas);
+    redde 0.0f;
+}
+
 /* tapes montanus */
 interior f32
 _vaccinium_montanum_aptare (
@@ -209,9 +354,9 @@ _vaccinium_montanum_aptare (
  *
  * Ordo: titulus, ex; lata, nuda_hieme, procul, folium, varium;
  * turmae semen, sors, unda, infra, supra; favor: basis, densitas,
- * altum, humidum, ora; aqua supra, infra; area nova, vetus; sedes.
- * Deinde genitor, aetates, gradus, seminis passus et initium,
- * truncus, aptare.
+ * altum, humidum, ora; in schisto, in granito, petram poscit;
+ * aqua supra, infra; area nova, vetus; sedes. Deinde genitor, aetates,
+ * gradus, seminis passus et initium, truncus, aptare.
  * ================================================== */
 
 #define DOMINANS(f)    { TERRENUM_FORMULA_##f, \
@@ -227,6 +372,8 @@ constans ArboretumSpecies AMBULATOR_SPECIES[] = {
         FALSUM, FALSUM, VERUM, 0, FALSUM,
         0, 0, 60.0f, -0.4f, 0.4f,
         1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+        0.0f, 0.0f, TERRENUM_POSCIT_NIHIL, -0.7f, 0.2f,
+        0.0f, NIHIL,
         0.0f, 0.0f,
         0.45f, 0.0f,
         { DOMINANS(PINETUM), DOMINANS(LUCUS), DOMINANS(PRATUM),
@@ -240,6 +387,8 @@ constans ArboretumSpecies AMBULATOR_SPECIES[] = {
         VERUM, VERUM, VERUM, 0, FALSUM,
         6000, VIII, 55.0f, -0.35f, 0.45f,
         1.0f, 0.0f, 0.0f, 0.0f, 0.8f,
+        2.5f, 0.0f, TERRENUM_POSCIT_NIHIL, 4.0f, -0.4f,
+        -1.0f, NIHIL,
         0.0f, 0.0f,
         0.55f, 0.25f,
         { PARS(PINETUM, 0.18f), PARS(LUCUS, 0.22f),
@@ -255,6 +404,8 @@ constans ArboretumSpecies AMBULATOR_SPECIES[] = {
         VERUM, VERUM, VERUM, II, VERUM,
         8000, X, 70.0f, -0.4f, 0.4f,
         0.45f, 0.75f, 0.0f, 0.0f, 0.0f,
+        0.5f, -0.5f, TERRENUM_POSCIT_NIHIL, 1.0f, -0.8f,
+        -1.0f, NIHIL,
         0.0f, 0.0f,
         0.0f, 0.45f,
         { PARS(PINETUM, 0.5f), PARS(LUCUS, 0.92f),
@@ -268,6 +419,8 @@ constans ArboretumSpecies AMBULATOR_SPECIES[] = {
         FALSUM, FALSUM, VERUM, 0, FALSUM,
         9000, XI, 90.0f, -0.4f, 0.4f,
         0.35f, 0.45f, 0.45f, 0.0f, 0.0f,
+        -0.6f, 0.5f, TERRENUM_POSCIT_NIHIL, -1.0f, -0.9f,
+        -1.0f, NIHIL,
         0.0f, 0.0f,
         0.0f, 0.30f,
         { PARS(PINETUM, 0.6f), PARS(LUCUS, 0.85f),
@@ -282,6 +435,8 @@ constans ArboretumSpecies AMBULATOR_SPECIES[] = {
         VERUM, VERUM, VERUM, I, FALSUM,
         10000, XII, 80.0f, -0.4f, 0.4f,
         0.25f, 0.6f, 0.0f, 0.5f, 0.0f,
+        2.5f, -0.4f, TERRENUM_POSCIT_NIHIL, -0.3f, -0.9f,
+        -1.0f, NIHIL,
         0.0f, 0.0f,
         0.0f, 0.0f,
         { PARS(PINETUM, 0.40f), PARS(LUCUS, 0.55f),
@@ -295,6 +450,8 @@ constans ArboretumSpecies AMBULATOR_SPECIES[] = {
         FALSUM, FALSUM, VERUM, 0, FALSUM,
         0, 0, 70.0f, -0.4f, 0.4f,
         0.5f, 0.2f, 0.3f, 0.2f, 0.0f,
+        -0.4f, 0.2f, TERRENUM_POSCIT_NIHIL, -1.0f, -1.0f,
+        -1.0f, NIHIL,
         0.0f, 0.0f,
         0.0f, 0.15f,
         { PARS(SILVA_ALTA, 0.65f), PARS(PINETUM, 0.2f),
@@ -307,6 +464,8 @@ constans ArboretumSpecies AMBULATOR_SPECIES[] = {
         FALSUM, FALSUM, FALSUM, 0, FALSUM,
         0, 0, 26.0f, -0.1f, 0.6f,
         1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+        0.0f, 0.0f, TERRENUM_POSCIT_NIHIL, 0.0f, 0.0f,
+        0.0f, NIHIL,
         0.0f, 0.0f,
         0.0f, 0.0f,
         { COPIA(ALPINA, 0.16f), COPIA(RUPES, 0.03f) } },
@@ -318,6 +477,8 @@ constans ArboretumSpecies AMBULATOR_SPECIES[] = {
         FALSUM, VERUM, FALSUM, 0, FALSUM,
         0, 0, 18.0f, -0.35f, 0.45f,
         1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+        0.0f, 0.0f, TERRENUM_POSCIT_NIHIL, 0.0f, 0.0f,
+        0.0f, NIHIL,
         0.7f, 200.0f,
         0.0f, 0.0f,
         { COPIA(LITUS, 0.42f) } },
@@ -329,6 +490,8 @@ constans ArboretumSpecies AMBULATOR_SPECIES[] = {
         FALSUM, VERUM, FALSUM, 0, FALSUM,
         0, 0, 20.0f, -0.4f, 0.4f,
         1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+        0.0f, 0.0f, TERRENUM_POSCIT_NIHIL, 0.0f, 0.0f,
+        0.0f, NIHIL,
         -0.7f, 0.25f,
         0.0f, 0.0f,
         { COPIA(PALUS, 0.45f), COPIA(HARUNDINETUM, 0.3f),
@@ -342,6 +505,8 @@ constans ArboretumSpecies AMBULATOR_SPECIES[] = {
         VERUM, VERUM, FALSUM, 0, FALSUM,
         0, 0, 25.0f, -0.4f, 0.4f,
         1.0f, 0.0f, 0.0f, 0.5f, 0.0f,
+        -0.6f, 1.0f, TERRENUM_POSCIT_NIHIL, -0.8f, -0.6f,
+        -1.0f, NIHIL,
         0.3f, 200.0f,
         0.0f, 0.0f,
         { COPIA(PRATUM, 0.06f), COPIA(PALUS, 0.08f),
@@ -355,12 +520,198 @@ constans ArboretumSpecies AMBULATOR_SPECIES[] = {
         VERUM, VERUM, FALSUM, 0, FALSUM,
         0, 0, 22.0f, -0.4f, 0.4f,
         1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+        -0.5f, 0.6f, TERRENUM_POSCIT_NIHIL, -0.8f, -0.6f,
+        -1.0f, NIHIL,
         0.5f, 200.0f,
         0.0f, 0.0f,
         { COPIA(ALPINA, 0.22f), COPIA(SAXETUM, 0.08f),
           COPIA(RUPES, 0.05f), COPIA(SILVA_ALTA, 0.04f) } },
       genitor_vaccinium, VI, I, XLI, XXV,
-      { 0.0f, 0.0f }, _vaccinium_montanum_aptare }
+      { 0.0f, 0.0f }, _vaccinium_montanum_aptare },
+
+    /* ATHYRIUM: filix alta sub arboribus latis, solum udum et
+     * pingue amat */
+    { { "athyrium", NIHIL,
+        FALSUM, VERUM, FALSUM, 0, FALSUM,
+        0, 0, 16.0f, -0.35f, 0.45f,
+        0.1f, 0.8f, 0.0f, 0.5f, 0.0f,
+        1.5f, -0.6f, TERRENUM_POSCIT_PETRAM, 0.2f, -1.0f,
+        0.0f, NIHIL,
+        0.4f, 200.0f,
+        0.0f, 0.0f,
+        { COPIA(LUCUS, 0.45f), COPIA(PINETUM, 0.30f),
+          COPIA(ULIGO, 0.40f), COPIA(SILVA_ALTA, 0.25f),
+          COPIA(PRATUM, 0.04f) } },
+      genitor_athyrium, VI, I, XXIX, XXI,
+      { 0.0f, 0.0f }, _athyrium_aptare },
+
+    /* POLYSTICHUM: filix semper viridis inter saxa et in clivis */
+    { { "polystichum", NIHIL,
+        FALSUM, FALSUM, FALSUM, 0, FALSUM,
+        0, 0, 20.0f, -0.4f, 0.4f,
+        0.4f, 0.6f, 0.0f, 0.0f, 0.0f,
+        1.2f, -0.6f, TERRENUM_POSCIT_PETRAM, 0.2f, -0.9f,
+        -0.5f, NIHIL,
+        0.8f, 200.0f,
+        0.0f, 0.0f,
+        { COPIA(SAXETUM, 0.09f), COPIA(PINETUM, 0.14f),
+          COPIA(LUCUS, 0.20f), COPIA(SILVA_ALTA, 0.12f),
+          COPIA(RUPES, 0.05f) } },
+      genitor_polystichum, VI, I, XXXI, XXVII,
+      { 0.0f, 0.0f }, _polystichum_aptare },
+
+    /* FAGUS: umbram fert ut acer, cum quo crescit */
+    { { "fagus", "acer",
+        FALSUM, VERUM, VERUM, 0, FALSUM,
+        9000, XI, 65.0f, -0.4f, 0.4f,
+        0.4f, 0.7f, 0.0f, 0.0f, 0.0f,
+        0.3f, -0.3f, TERRENUM_POSCIT_PETRAM, 1.6f, -1.0f,
+        -0.2f, "pinus",
+        0.0f, 0.0f,
+        0.0f, 0.0f,
+        { PARS(PINETUM, 0.32f), PARS(LUCUS, 0.35f),
+          PARS(PRATUM, 0.10f), PARS(SAXETUM, 0.25f),
+          PARS(SILVA_ALTA, 0.30f) } },
+      genitor_fagus, VIII, II, XLI, XXIX,
+      { 0.0f, 0.0f }, _fagum_aptare },
+
+    /* FRAXINUS: solum pingue et udum, supra schistum solum */
+    { { "fraxinus", "acer",
+        FALSUM, VERUM, VERUM, 0, FALSUM,
+        0, 0, 75.0f, -0.4f, 0.4f,
+        0.6f, 0.2f, 0.0f, 0.5f, 0.0f,
+        0.5f, -1.0f, TERRENUM_POSCIT_PETRAM, 0.2f, -0.6f,
+        -1.0f, NIHIL,
+        0.0f, 0.0f,
+        0.0f, 0.0f,
+        { PARS(PINETUM, 0.18f), PARS(LUCUS, 0.20f),
+          PARS(PRATUM, 0.20f), PARS(SAXETUM, 0.12f) } },
+      genitor_fraxinus, VIII, II, XXXI, XXXIII,
+      { 0.0f, 0.0f }, _fraxinum_aptare },
+
+    /* TILIA: eadem loca, rarior, in turmis */
+    { { "tilia", "acer",
+        FALSUM, VERUM, VERUM, 0, FALSUM,
+        7000, IX, 60.0f, -0.4f, 0.4f,
+        0.5f, 0.5f, 0.0f, 0.2f, 0.0f,
+        0.5f, -1.0f, TERRENUM_POSCIT_PETRAM, 0.2f, -0.8f,
+        -1.0f, NIHIL,
+        0.0f, 0.0f,
+        0.0f, 0.0f,
+        { PARS(PINETUM, 0.12f), PARS(LUCUS, 0.18f),
+          PARS(SAXETUM, 0.10f) } },
+      genitor_tilia, VIII, II, XXXVII, XXXV,
+      { 0.0f, 0.0f }, _tiliam_aptare },
+
+    /* CORYLUS: frutex multorum caulium sub fagis et in ora earum */
+    { { "corylus", NIHIL,
+        VERUM, VERUM, FALSUM, 0, FALSUM,
+        0, 0, 30.0f, -0.35f, 0.45f,
+        0.7f, 0.3f, 0.0f, 0.0f, 0.0f,
+        0.0f, 0.0f, TERRENUM_POSCIT_TOFUM, 0.6f, -0.95f,
+        0.0f, NIHIL,
+        0.3f, 200.0f,
+        0.0f, 0.0f,
+        { COPIA(PINETUM, 0.055f), COPIA(LUCUS, 0.07f),
+          COPIA(PRATUM, 0.04f), COPIA(SAXETUM, 0.04f) } },
+      genitor_corylus, VI, I, XXXI, XXXIX,
+      { 0.0f, 0.0f }, _corylum_aptare },
+
+    /* PHYLLITIS: filix indivisa; vallis clausas et umbram poscit */
+    { { "phyllitis", NIHIL,
+        FALSUM, FALSUM, FALSUM, 0, FALSUM,
+        0, 0, 14.0f, -0.35f, 0.45f,
+        0.2f, 0.2f, 0.0f, 0.8f, 0.0f,
+        0.0f, 0.0f, TERRENUM_POSCIT_TOFUM, 0.6f, -1.0f,
+        0.0f, NIHIL,
+        0.2f, 200.0f,
+        0.0f, 0.0f,
+        { COPIA(PINETUM, 0.60f), COPIA(LUCUS, 0.65f),
+          COPIA(PRATUM, 0.20f), COPIA(SAXETUM, 0.40f) } },
+      genitor_phyllitis, VI, I, XXIX, XLI,
+      { 0.0f, 0.0f }, _phyllitidem_aptare },
+
+    /* HEDERA: tapes sub arboribus et ad pedem parietum; in ipsis
+     * parietibus terrenum_umor eam ponit */
+    { { "hedera", NIHIL,
+        FALSUM, FALSUM, FALSUM, 0, FALSUM,
+        0, 0, 17.0f, -0.35f, 0.45f,
+        0.6f, 0.4f, 0.0f, 0.2f, 0.0f,
+        0.0f, 0.0f, TERRENUM_POSCIT_TOFUM, 0.1f, -0.9f,
+        0.0f, NIHIL,
+        0.2f, 200.0f,
+        0.0f, 0.0f,
+        { COPIA(PINETUM, 0.22f), COPIA(LUCUS, 0.24f),
+          COPIA(PRATUM, 0.10f), COPIA(SAXETUM, 0.22f) } },
+      genitor_hedera, VI, I, XXXVII, XLIII,
+      { 0.0f, 0.0f }, _hederam_aptare },
+
+    { { "castanea", "pinus",
+        VERUM, VERUM, VERUM, 0, FALSUM,
+        0, 0, 60.0f, -0.4f, 0.4f,
+        0.6f, 0.4f, 0.0f, 0.0f, 0.0f,
+        0.0f, 0.0f, TERRENUM_POSCIT_TOFUM, 0.3f, -0.4f,
+        0.3f, NIHIL,
+        0.0f, 0.0f,
+        0.0f, 0.0f,
+        { PARS(PINETUM, 0.35f), PARS(LUCUS, 0.45f),
+          PARS(PRATUM, 0.25f), PARS(SAXETUM, 0.20f) } },
+      genitor_castanea, VIII, II, XLVII, LIII,
+      { 0.0f, 0.0f }, _castaneam_aptare },
+
+    { { "ilex", "pinus",
+        VERUM, FALSUM, VERUM, 0, FALSUM,
+        0, 0, 50.0f, -0.4f, 0.4f,
+        0.7f, 0.5f, 0.0f, 0.0f, 0.0f,
+        0.0f, 0.0f, TERRENUM_POSCIT_CALOREM, 0.2f, 0.2f,
+        0.0f, "betula",
+        0.0f, 0.0f,
+        0.0f, 0.0f,
+        { PARS(PINETUM, 0.45f), PARS(LUCUS, 0.60f),
+          PARS(PRATUM, 0.35f), PARS(SAXETUM, 0.45f),
+          PARS(ULIGO, 1.0f), PARS(PALUS, 1.0f), PARS(TUMULUS, 1.0f) } },
+      genitor_ilex, VIII, I, XLIX, LIX,
+      { 0.0f, 0.0f }, _ilicem_aptare },
+
+    { { "cupressus", "pinus",
+        FALSUM, FALSUM, VERUM, 0, FALSUM,
+        0, 0, 34.0f, -0.2f, 0.5f,
+        0.7f, 0.0f, 0.4f, 0.0f, 0.6f,
+        0.0f, 0.0f, TERRENUM_POSCIT_CALOREM, -0.8f, 0.6f,
+        0.0f, NIHIL,
+        0.0f, 0.0f,
+        0.0f, 0.0f,
+        { PARS(PINETUM, 0.25f), PARS(LUCUS, 0.12f),
+          PARS(PRATUM, 0.75f), PARS(SAXETUM, 0.40f) } },
+      genitor_cupressus, VI, I, LI, LXI,
+      { 0.0f, 0.0f }, _cupressum_aptare },
+
+    { { "pinea", "pinus",
+        FALSUM, FALSUM, VERUM, 0, FALSUM,
+        0, 0, 60.0f, -3.0f, -2.0f,
+        1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+        0.0f, 0.0f, TERRENUM_POSCIT_CALOREM, 0.0f, 0.0f,
+        0.0f, "betula",
+        0.0f, 0.0f,
+        0.0f, 0.0f,
+        { PARS(PINETUM, 1.0f), PARS(LUCUS, 1.0f),
+          PARS(PRATUM, 1.0f), PARS(SAXETUM, 1.0f),
+          PARS(ULIGO, 1.0f), PARS(PALUS, 1.0f), PARS(TUMULUS, 1.0f) } },
+      genitor_pinea, VIII, I, LV, LXVII,
+      { 0.0f, 0.0f }, _pineam_aptare },
+
+    { { "genista", NIHIL,
+        VERUM, FALSUM, FALSUM, 0, FALSUM,
+        0, 0, 26.0f, -0.3f, 0.45f,
+        1.0f, -0.6f, 0.0f, 0.0f, 0.0f,
+        0.0f, 0.0f, TERRENUM_POSCIT_CALOREM, -1.0f, 1.2f,
+        0.0f, NIHIL,
+        0.3f, 200.0f,
+        0.0f, 0.0f,
+        { COPIA(PINETUM, 0.02f), COPIA(PRATUM, 0.032f),
+          COPIA(SAXETUM, 0.05f), COPIA(LUCUS, 0.005f) } },
+      genitor_genista, VI, I, LVII, LXXI,
+      { 0.0f, 0.0f }, _genistam_aptare }
 };
 
 constans i32 AMBULATOR_SPECIERUM = (i32)(magnitudo(AMBULATOR_SPECIES)

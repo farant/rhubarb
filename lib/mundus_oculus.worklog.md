@@ -86,3 +86,53 @@ straight back out when something crossed the line.
   trunk crossing the line; giving the line thickness so easing starts
   before contact; the pull-in itself is still instant; no test of the
   `mundus_latus` wiring (only the two library functions are tested).
+
+## 2026-12-31 - oculus vicorum (town camera)
+
+In a narrow lane the ordinary follow camera had only two answers to a
+wall behind the player: go closer or climb over the head. Leaving a house
+gave a view straight down on the hat. `MundusLusorMores.oculus_vicorum`
+(off by default; the walker sets it inside the hill town only) uses
+another rule set, in `mundus_oculi_vici_*`:
+
+- The eye has a place in the WORLD (`oculi_locus`) and moves there with a
+  finite speed. It goes over a roof, never through a wall.
+- Limits: 4 units and 46 degrees. Among the places inside the limits a
+  price decides (added steepness, distance from 7, hidden or not), with a
+  bonus for the present choice so that it does not waver.
+- A place beyond or above a house is allowed; the renderer then cuts the
+  house out (`StatuaPictrixLux.velum`, `StatuaMateria.cedens`, sign 64).
+  Shadows are kept, and the ground below the knees is never cut.
+- No place inside the limits, or the line runs through a house for more
+  than 30 %: after a short wait the eye turns to the lane by itself. Never
+  while the player is turning it by hand; then the old rule still helps.
+- After a door: `mundus_oculi_gyrus_liber` picks the free direction.
+- Stuck between towers for 0.6 s: a cut. The lag behind a hand-turned
+  view is up to about 3 units, so only more than 3.5 counts as stuck.
+
+`probatio_oppidum_tecta`, section `vicus`, measures all this from every
+door of five towns. `-oculus-vici 0` in the walker brings the old one back.
+
+## 2026-12-31 - town camera: no jumps, whole houses give way
+
+The first town camera cut to a new place whenever it was stuck (up to 482
+units/s in one frame). Now:
+
+- `MundusOculiArcus`: when the straight way is blocked, a path of three
+  segments (rise, turn, descend) round the player. Tested point by point.
+- A cut only if neither way is open for 0.6 s and the view is really bad
+  (too far, too near, or the player hidden). `oculi_caligo` darkens the
+  picture 0.075 s before and after it.
+- `rectam_patere`: the straight way may not pass through the player's own
+  head either. Leaving a house used to fill the view with the hat.
+- View turning is limited to 240 degrees/s.
+- `oppidum_cedens`: the WHOLE house between camera and player fades
+  (0.22 s in, 0.35 s out). It also looks 0.4 s ahead along the smoothed
+  motion, so a house is mostly gone when it comes into the line. Arches
+  and town walls are not houses: they keep the round hole.
+
+`probatio_oppidum_tecta`, section `motus`: speed, turning, walls, and the
+picture (share of the screen covered by a near wall, a 12 x 7 ray grid with
+the same house geometry as the shader). Its routes that leave the test
+ground (x beyond +-79) are skipped; they used to count as "stuck".
+Remaining leaps are close corners: at most 15 per kind of walk, under 0.4.

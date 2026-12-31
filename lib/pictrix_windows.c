@@ -31,6 +31,8 @@
 #include "ansae.h"
 #include "windows_nuntii.h"
 #include "umbratores_conditi.h"
+#include "pictrix_notae.h"
+#include "fenestra_tempus.h"
 
 #ifdef _WIN32
 #include <stdio.h>
@@ -64,6 +66,7 @@ nomen structura {
       ID3D11DepthStencilView* profundum;  /* meta profunditatis */
                          i32  latitudo;   /* metae tantum */
                          i32  altitudo;
+                         i32  octeti;     /* pictrix_memoria */
 } Textura;
 
 nomen structura {
@@ -76,12 +79,14 @@ nomen structura {
                    i32  profunditas;
                    i32  facies;
                    b32  sine_colore;
+                   b32  sola_profunditas;
 } Apparatus;
 
 /* par signorum temporis loci unius in quadro uno */
 nomen structura {
     ID3D11Query* initium;
     ID3D11Query* finis;
+            i64  submissio;     /* pulsus processoris */
             b32  clausum;       /* incipere et finire facta */
 } Horologium;
 
@@ -89,6 +94,7 @@ nomen structura {
     ID3D11Query* disiunctio;    /* frequentia et an fida */
      Horologium  loci[PICTRIX_HOROLOGIA];
             b32  pendet;        /* responsum nondum lectum */
+            i32  notatum;       /* quadrum commentarii */
 } HorologiiQuadrum;
 
 structura Pictrix {
@@ -120,6 +126,7 @@ structura Pictrix {
                          f64  horologii_ms[PICTRIX_HOROLOGIA];
                          i32  quadrum;        /* numerus quadri */
                          s32  horologium_apertum;   /* -1 nullum */
+                PictrixNotae  notae;
                          b32  in_quadro;
                          i32  visus_x;        /* pictrix_visum_ponere */
                          i32  visus_y;
@@ -151,7 +158,16 @@ structura Pictrix {
                          b32  meta_valet;
                     IUnknown** solvendae;
                          i32  solvendarum;
+                         i32  amissio;             /* PictrixAmissio */
+                         i32  amissio_ficta;       /* restant tot
+                                                    * praesentationes;
+                                                    * 0 numquam */
 };
+
+interior b32
+_amissionem_notare (
+    Pictrix* p,
+    HRESULT  r);
 
 /* rem machinae dimittere: intra quadrum dilata (regula II) */
 interior vacuum
@@ -318,8 +334,9 @@ interior b32
 _metam_aptare (
     Pictrix* p)
 {
-    i32 latitudo;
-    i32 altitudo;
+        i32 latitudo;
+        i32 altitudo;
+    HRESULT r;
 
     _aream_legere(p, &latitudo, &altitudo);
     si (latitudo == ZEPHYRUM || altitudo == ZEPHYRUM)
@@ -331,10 +348,12 @@ _metam_aptare (
         redde VERUM;
     }
     _metam_solvere(p);
-    si (FAILED(IDXGISwapChain_ResizeBuffers(p->catena, ZEPHYRUM,
+    r = IDXGISwapChain_ResizeBuffers(p->catena, ZEPHYRUM,
         (UINT)latitudo, (UINT)altitudo, DXGI_FORMAT_UNKNOWN,
-        ZEPHYRUM)))
+        ZEPHYRUM);
+    si (FAILED(r))
     {
+        (vacuum)_amissionem_notare(p, r);
         redde FALSUM;
     }
     p->latitudo  = latitudo;
@@ -346,17 +365,36 @@ interior b32
 _machinam_creare (
     Pictrix* p,
         b32  mollis,
-        b32  vigil)
+        b32  vigil,
+        i32  charta)
 {
+           IDXGIFactory* officina   = NIHIL;
+           IDXGIAdapter* adaptator  = NIHIL;
     D3D_FEATURE_LEVEL gradus    = D3D_FEATURE_LEVEL_11_0;
     D3D_FEATURE_LEVEL obtentus;
       D3D_DRIVER_TYPE genus     = mollis ? D3D_DRIVER_TYPE_WARP
                                          : D3D_DRIVER_TYPE_HARDWARE;
               HRESULT r         = E_FAIL;
 
+    si (charta > ZEPHYRUM && !mollis)
+    {
+        /* charta electa: genus tum ignotum esse debet */
+        si (SUCCEEDED(CreateDXGIFactory(&IID_IDXGIFactory,
+            (vacuum**)&officina)) && officina)
+        {
+            (vacuum)IDXGIFactory_EnumAdapters(officina,
+                (UINT)(charta - I), &adaptator);
+            (vacuum)IDXGIFactory_Release(officina);
+        }
+        si (!adaptator)
+        {
+            redde FALSUM;
+        }
+        genus = D3D_DRIVER_TYPE_UNKNOWN;
+    }
     si (vigil)
     {
-        r = D3D11CreateDevice(NIHIL, genus, NIHIL,
+        r = D3D11CreateDevice(adaptator, genus, NIHIL,
             D3D11_CREATE_DEVICE_DEBUG, &gradus, I, D3D11_SDK_VERSION,
             &p->machina, &obtentus, &p->contextus);
         si (SUCCEEDED(r))
@@ -367,9 +405,14 @@ _machinam_creare (
     }
     si (FAILED(r))
     {
-        r = D3D11CreateDevice(NIHIL, genus, NIHIL, ZEPHYRUM, &gradus,
+        r = D3D11CreateDevice(adaptator, genus, NIHIL, ZEPHYRUM,
+            &gradus,
             I, D3D11_SDK_VERSION, &p->machina, &obtentus,
             &p->contextus);
+    }
+    si (adaptator)
+    {
+        (vacuum)IDXGIAdapter_Release(adaptator);
     }
     redde SUCCEEDED(r) && p->machina && p->contextus ? VERUM : FALSUM;
 }
@@ -470,6 +513,69 @@ _errorem (
     }
     memcpy(p->error + longitudo, additum, reliquum);
     p->error[longitudo + reliquum] = '\0';
+}
+
+/* @r: responsum quod defecit (aut S_OK: machina ipsa rogatur). Causa
+ * prima manet. VERUM si machina amissa est */
+interior b32
+_amissionem_notare (
+    Pictrix* p,
+    HRESULT  r)
+{
+    character codex[XXXII];
+      HRESULT causa;
+
+    si (p->amissio != PICTRIX_AMISSIO_NULLA)
+    {
+        redde VERUM;
+    }
+    causa = ID3D11Device_GetDeviceRemovedReason(p->machina);
+    si (causa == S_OK)
+    {
+        si (r != DXGI_ERROR_DEVICE_REMOVED
+            && r != DXGI_ERROR_DEVICE_RESET
+            && r != DXGI_ERROR_DEVICE_HUNG
+            && r != DXGI_ERROR_DRIVER_INTERNAL_ERROR)
+        {
+            redde FALSUM;       /* aliud defecit; machina adest */
+        }
+        causa = r;
+    }
+    commutatio (causa)
+    {
+        casus DXGI_ERROR_DEVICE_HUNG:
+            p->amissio = PICTRIX_AMISSIO_SUSPENSA;
+            frange;
+        casus DXGI_ERROR_DEVICE_REMOVED:
+            p->amissio = PICTRIX_AMISSIO_SUBLATA;
+            frange;
+        casus DXGI_ERROR_DEVICE_RESET:
+            p->amissio = PICTRIX_AMISSIO_RESTITUTA;
+            frange;
+        casus DXGI_ERROR_DRIVER_INTERNAL_ERROR:
+            p->amissio = PICTRIX_AMISSIO_RECTORIS;
+            frange;
+        ordinarius:
+            p->amissio = PICTRIX_AMISSIO_IGNOTA;
+            frange;
+    }
+    sprintf(codex, "0x%08lX", (insignatus longus)causa);
+    _errorem(p, "machina amissa", codex);
+    redde VERUM;
+}
+
+/* res nova creari licet? Machina amissa: negatur, error numeratur */
+interior b32
+_adest (
+               Pictrix* p,
+    constans character* titulus)
+{
+    si (p->amissio == PICTRIX_AMISSIO_NULLA)
+    {
+        redde VERUM;
+    }
+    _errorem(p, "machina amissa, res non creatur", titulus);
+    redde FALSUM;
 }
 
 /* titulus rei in vigile et in instrumentis (RenderDoc, PIX) */
@@ -584,7 +690,9 @@ _umbratorem_parare (
             redde codex;
         }
     }
+    commentarius_incipere(p->notae.linea, "umbratorem vertere");
     codex = _umbratorem_vertere(p, fons, titulus, introitus, scopus);
+    commentarius_finire(p->notae.linea);
     p->umbratores_versi++;
     si (piscina)
     {
@@ -675,8 +783,12 @@ _profunditatem_creare (
     descriptio.DepthEnable     = locus != PICTRIX_PROFUNDITAS_NULLA;
     descriptio.DepthWriteMask  =
         locus == PICTRIX_PROFUNDITAS_PROBAT_SCRIBIT
+            || locus == PICTRIX_PROFUNDITAS_SCRIBIT
         ? D3D11_DEPTH_WRITE_MASK_ALL : D3D11_DEPTH_WRITE_MASK_ZERO;
-    descriptio.DepthFunc       = D3D11_COMPARISON_GREATER;
+    descriptio.DepthFunc       = locus == PICTRIX_PROFUNDITAS_SCRIBIT
+        ? D3D11_COMPARISON_ALWAYS
+        : locus == PICTRIX_PROFUNDITAS_PROBAT_AEQUAM
+        ? D3D11_COMPARISON_GREATER_EQUAL : D3D11_COMPARISON_GREATER;
     redde SUCCEEDED(ID3D11Device_CreateDepthStencilState(p->machina,
         &descriptio, &p->profunditates[locus])) ? VERUM : FALSUM;
 }
@@ -858,8 +970,19 @@ _res_creare (
         (memoriae_index)TEXTURAE_MAXIMAE * magnitudo(Textura), VIII);
     p->apparatus = (Apparatus*)piscina_allocare_ordinatum(p->piscina,
         (memoriae_index)APPARATUS_MAXIMI * magnitudo(Apparatus), VIII);
-    redde p->copiae && p->texturae && p->apparatus
-        && ansae_initiare(&p->ansae_copiarum, p->piscina,
+    si (!p->copiae || !p->texturae || !p->apparatus)
+    {
+        redde FALSUM;
+    }
+    /* piscina memoriam non purgat: ansa nova locum suum vacuum
+     * exspectat (visae quae non creantur solvi non debent) */
+    memset(p->copiae, ZEPHYRUM,
+        (memoriae_index)COPIAE_MAXIMAE * magnitudo(Copia));
+    memset(p->texturae, ZEPHYRUM,
+        (memoriae_index)TEXTURAE_MAXIMAE * magnitudo(Textura));
+    memset(p->apparatus, ZEPHYRUM,
+        (memoriae_index)APPARATUS_MAXIMI * magnitudo(Apparatus));
+    redde ansae_initiare(&p->ansae_copiarum, p->piscina,
             COPIAE_MAXIMAE)
         && ansae_initiare(&p->ansae_texturarum, p->piscina,
             TEXTURAE_MAXIMAE)
@@ -980,6 +1103,16 @@ _monitum (
  * Horologia machinae
  * ================================================== */
 
+/* pars integra et reliquum separatim: productum non redundat */
+interior i64
+_nanosecundae (
+    UINT64  pulsus,
+    UINT64  frequentia)
+{
+    redde (i64)(pulsus / frequentia * 1000000000u
+        + pulsus % frequentia * 1000000000u / frequentia);
+}
+
 /* responsa quadri veteris legere, si iam adsunt; aliter valores
  * priores manent (machina nondum respondit: nihil expectamus) */
 interior vacuum
@@ -1017,8 +1150,13 @@ _horologia_legere (
         {
             p->horologii_ms[k] = (f64)(finis - initium) * 1000.0
                 / (f64)disiunctio.Frequency;
+            pictrix_notae_transitum_addere(&p->notae, k,
+                h->loci[k].submissio,
+                _nanosecundae(initium, disiunctio.Frequency),
+                _nanosecundae(finis, disiunctio.Frequency));
         }
     }
+    pictrix_notae_transitus_claudere(&p->notae, h->notatum);
 }
 
 interior vacuum
@@ -1038,7 +1176,9 @@ _horologia_quadrum_incipere (
     {
         h->loci[k].clausum = FALSUM;
     }
-    p->horologium_apertum = -1;
+    p->horologium_apertum  = -1;
+    h->notatum             = commentarius_quadri_numerus(
+        p->notae.commentarius);
     ID3D11DeviceContext_Begin(p->contextus,
         (ID3D11Asynchronous*)h->disiunctio);
 }
@@ -1238,6 +1378,7 @@ pictrix_creare (
     p->ansa       = (HWND)fenestra_obtinere_tractationem_nativam(
         fenestra);
     p->sine_mora  = optiones->sine_mora;
+    p->amissio_ficta  = optiones->amissio_ficta;
     p->fixa_latitudo  = optiones->latitudo;
     p->fixa_altitudo  = optiones->altitudo;
     si (optiones->umbratorum_sedes)
@@ -1249,7 +1390,8 @@ pictrix_creare (
         (memoriae_index)SOLVENDAE_MAXIMAE * magnitudo(IUnknown*),
         VIII);
     si (!p->ansa || !p->solvendae
-        || !_machinam_creare(p, optiones->mollis, optiones->vigil)
+        || !_machinam_creare(p, optiones->mollis, optiones->vigil,
+               optiones->charta)
         || !_catenam_creare(p)
         || !_metam_creare(p)
         || !_res_creare(p))
@@ -1384,7 +1526,8 @@ pictrix_quadrum_incipere (
 {
     FLOAT purgatio[IV];
 
-    si (!p || !p->catena || !_metam_aptare(p))
+    si (   !p || !p->catena || _amissionem_notare(p, S_OK)
+        || !_metam_aptare(p))
     {
         redde FALSUM;
     }
@@ -1419,20 +1562,26 @@ pictrix_tabulam_pingere (
                         i32  meta_altitudo;
                         i32  linea;
                         i32  y;
+                    HRESULT  r;
 
-    si (!p || !p->meta || !tabula || !tabula->pixela
+    si (!p || !p->meta || p->amissio != PICTRIX_AMISSIO_NULLA
+        || !tabula || !tabula->pixela
         || tabula->latitudo == ZEPHYRUM || tabula->altitudo == ZEPHYRUM
         || !_texturam_parare(p, tabula->latitudo, tabula->altitudo))
     {
         redde FALSUM;
     }
-    si (FAILED(ID3D11DeviceContext_Map(p->contextus,
+    r = ID3D11DeviceContext_Map(p->contextus,
         (ID3D11Resource*)p->textura, ZEPHYRUM, D3D11_MAP_WRITE_DISCARD,
-        ZEPHYRUM, &locus)))
+        ZEPHYRUM, &locus);
+    si (FAILED(r))
     {
+        (vacuum)_amissionem_notare(p, r);
         redde FALSUM;
     }
     linea       = tabula->latitudo * (i32)magnitudo(i32);
+    pictrix_notae_mittere(&p->notae, "mittere: tabula",
+        linea * tabula->altitudo);
     fons        = (constans i8*)tabula->pixela;
     destinatio  = (i8*)locus.pData;
     per (y = ZEPHYRUM; y < tabula->altitudo; y++)
@@ -1443,6 +1592,7 @@ pictrix_tabulam_pingere (
     }
     ID3D11DeviceContext_Unmap(p->contextus,
         (ID3D11Resource*)p->textura, ZEPHYRUM);
+    pictrix_notae_missum(&p->notae, linea * tabula->altitudo);
 
     windows_metam_computare(p->latitudo, p->altitudo, tabula->latitudo,
         tabula->altitudo, &meta_latitudo, &meta_altitudo);
@@ -1493,13 +1643,30 @@ pictrix_praesentare (
     _horologia_quadrum_finire(p);
     p->in_quadro   = FALSUM;
     p->meta_valet  = FALSUM;
+    pictrix_notae_quadrum_finire(&p->notae);
+    commentarius_exspectare(p->notae.linea, "schirmum exspectat");
     /* meta fixa: quadrum relegitur, in fenestram nihil it */
     r              = p->fixa_latitudo > ZEPHYRUM ? S_OK
         : IDXGISwapChain_Present(p->catena,
               p->sine_mora ? ZEPHYRUM : I, ZEPHYRUM);
+    commentarius_finire(p->notae.linea);
+    /* S_OK quoque machinam rogat: meta fixa nihil praesentat */
+    (vacuum)_amissionem_notare(p, r);
+    si (p->amissio_ficta > ZEPHYRUM && --p->amissio_ficta == ZEPHYRUM
+        && p->amissio == PICTRIX_AMISSIO_NULLA)
+    {
+        p->amissio = PICTRIX_AMISSIO_FICTA;
+    }
     /* quadrum datum est: res intra id solutae nunc dimittuntur */
     _solvendas_solvere(p);
-    redde SUCCEEDED(r) ? VERUM : FALSUM;
+    redde SUCCEEDED(r) && p->amissio == PICTRIX_AMISSIO_NULLA;
+}
+
+i32
+pictrix_amissa (
+    constans Pictrix* p)
+{
+    redde p ? p->amissio : PICTRIX_AMISSIO_NULLA;
 }
 
 vacuum
@@ -1536,7 +1703,8 @@ pictrix_quadrum_legere (
                         i32  y;
                         b32  bene   = FALSUM;
 
-    si (!p || !p->catena || !pixela || !latitudo || !altitudo
+    si (!p || !p->catena || p->amissio != PICTRIX_AMISSIO_NULLA
+        || !pixela || !latitudo || !altitudo
         || p->latitudo * p->altitudo > capacitas)
     {
         redde FALSUM;
@@ -1599,10 +1767,11 @@ pictrix_copiam_creare (
     D3D11_SUBRESOURCE_DATA  initium;
               PictrixCopia  copia;
                      Copia* c;
+                   HRESULT  r;
                        s32  index;
 
     copia.ansa = ZEPHYRUM;
-    si (!p || !p->copiae)
+    si (!p || !p->copiae || !_adest(p, titulus))
     {
         redde copia;
     }
@@ -1640,12 +1809,18 @@ pictrix_copiam_creare (
     memset(&initium, ZEPHYRUM, magnitudo(initium));
     initium.pSysMem = octeti;
     c = &p->copiae[index];
-    si (FAILED(ID3D11Device_CreateBuffer(p->machina, &descriptio,
-        octeti ? &initium : NIHIL, &c->res)) || !c->res)
+    pictrix_notae_mittere(&p->notae, "mittere: copia nova", mensura);
+    r = ID3D11Device_CreateBuffer(p->machina, &descriptio,
+        octeti ? &initium : NIHIL, &c->res);
+    pictrix_notae_missum(&p->notae, mensura);
+    si (FAILED(r) || !c->res)
     {
         c->res = NIHIL;
         (vacuum)ansae_solvere(&p->ansae_copiarum, copia.ansa);
-        _errorem(p, "copia creari non potest", titulus);
+        si (!_amissionem_notare(p, r))
+        {
+            _errorem(p, "copia creari non potest", titulus);
+        }
         copia.ansa = ZEPHYRUM;
         redde copia;
     }
@@ -1665,9 +1840,10 @@ pictrix_copiam_renovare (
 {
     D3D11_MAPPED_SUBRESOURCE  locus;
                        Copia* c;
+                     HRESULT  r;
                          s32  index;
 
-    si (!p || !p->copiae)
+    si (!p || !p->copiae || p->amissio != PICTRIX_AMISSIO_NULLA)
     {
         redde FALSUM;
     }
@@ -1685,15 +1861,20 @@ pictrix_copiam_renovare (
             ansae_titulus(&p->ansae_copiarum, copia.ansa));
         redde FALSUM;
     }
-    si (FAILED(ID3D11DeviceContext_Map(p->contextus,
-        (ID3D11Resource*)c->res, ZEPHYRUM, D3D11_MAP_WRITE_DISCARD,
-        ZEPHYRUM, &locus)))
+    pictrix_notae_mittere(&p->notae, "mittere: copia renovata",
+        mensura);
+    r = ID3D11DeviceContext_Map(p->contextus, (ID3D11Resource*)c->res,
+        ZEPHYRUM, D3D11_MAP_WRITE_DISCARD, ZEPHYRUM, &locus);
+    si (FAILED(r))
     {
+        pictrix_notae_missum(&p->notae, mensura);
+        (vacuum)_amissionem_notare(p, r);
         redde FALSUM;
     }
     memcpy(locus.pData, octeti, mensura);
     ID3D11DeviceContext_Unmap(p->contextus, (ID3D11Resource*)c->res,
         ZEPHYRUM);
+    pictrix_notae_missum(&p->notae, mensura);
     redde VERUM;
 }
 
@@ -1718,6 +1899,77 @@ pictrix_copiam_solvere (
     (vacuum)ansae_solvere(&p->ansae_copiarum, copia.ansa);
 }
 
+/* octeti texturae RGBA8, cum gradibus minoribus si petuntur */
+interior i32
+_octeti_texturae (
+    i32 latitudo,
+    i32 altitudo,
+    b32 gradus)
+{
+    i32 summa = latitudo * altitudo * IV;
+
+    dum (gradus && (latitudo > I || altitudo > I))
+    {
+        latitudo  = latitudo > I ? latitudo / II : I;
+        altitudo  = altitudo > I ? altitudo / II : I;
+        summa     += latitudo * altitudo * IV;
+    }
+    redde summa;
+}
+
+vacuum
+pictrix_memoria (
+    constans Pictrix* p,
+      PictrixMemoria* m)
+{
+    i32 k;
+
+    si (!m)
+    {
+        redde;
+    }
+    memset(m, ZEPHYRUM, magnitudo(*m));
+    si (!p || !p->copiae || !p->texturae)
+    {
+        redde;
+    }
+    per (k = ZEPHYRUM; k < COPIAE_MAXIMAE; k++)
+    {
+        constans Copia* c = &p->copiae[k];
+
+        si (!c->res)
+        {
+            perge;
+        }
+        si (c->mutabilis || c->genus == PICTRIX_COPIA_PARAMETRORUM)
+        {
+            m->mutabiles += c->mensura;
+        }
+        alioquin si (c->genus == PICTRIX_COPIA_INDICUM)
+        {
+            m->indices += c->mensura;
+        }
+        alioquin
+        {
+            m->vertices += c->mensura;
+        }
+    }
+    per (k = ZEPHYRUM; k < TEXTURAE_MAXIMAE; k++)
+    {
+        constans Textura* t = &p->texturae[k];
+
+        si (t->latitudo > ZEPHYRUM)
+        {
+            m->metae += t->octeti;
+        }
+        alioquin
+        {
+            m->texturae += t->octeti;
+        }
+    }
+    m->fenestrae = p->latitudo * p->altitudo * XII;
+}
+
 PictrixTextura
 pictrix_texturam_creare (
                Pictrix* p,
@@ -1733,10 +1985,11 @@ pictrix_texturam_creare (
             PictrixTextura  textura;
                    Textura* t;
                        s32  index;
+                       i32  octeti;
                    HRESULT  r;
 
     textura.ansa = ZEPHYRUM;
-    si (!p || !p->texturae)
+    si (!p || !p->texturae || !_adest(p, titulus))
     {
         redde textura;
     }
@@ -1769,6 +2022,8 @@ pictrix_texturam_creare (
     memset(&initium, ZEPHYRUM, magnitudo(initium));
     initium.pSysMem      = pixela;
     initium.SysMemPitch  = (UINT)(latitudo * (i32)magnitudo(i32));
+    octeti = _octeti_texturae(latitudo, altitudo, gradus);
+    pictrix_notae_mittere(&p->notae, "mittere: textura", octeti);
     si (gradus)
     {
         /* gradus minores machina facit: textura meta esse debet */
@@ -1794,9 +2049,13 @@ pictrix_texturam_creare (
     }
     si (FAILED(r) || !t->res || !t->visa)
     {
+        pictrix_notae_missum(&p->notae, octeti);
         _texturam_tollere(p, index);
         (vacuum)ansae_solvere(&p->ansae_texturarum, textura.ansa);
-        _errorem(p, "textura creari non potest", titulus);
+        si (!_amissionem_notare(p, r))
+        {
+            _errorem(p, "textura creari non potest", titulus);
+        }
         textura.ansa = ZEPHYRUM;
         redde textura;
     }
@@ -1808,6 +2067,8 @@ pictrix_texturam_creare (
         ID3D11DeviceContext_GenerateMips(p->contextus, t->visa);
     }
     _nominare((ID3D11DeviceChild*)t->res, titulus);
+    pictrix_notae_missum(&p->notae, octeti);
+    t->octeti = octeti;
     redde textura;
 }
 
@@ -1894,7 +2155,7 @@ pictrix_apparatum_creare (
                          i32  k;
 
     apparatus.ansa = ZEPHYRUM;
-    si (!p || !p->apparatus)
+    si (!p || !p->apparatus || !_adest(p, d ? d->titulus : NIHIL))
     {
         redde apparatus;
     }
@@ -1969,8 +2230,11 @@ pictrix_apparatum_creare (
     {
         _apparatum_tollere(p, index);
         (vacuum)ansae_solvere(&p->ansae_apparatuum, apparatus.ansa);
-        _errorem(p, "apparatus creari non potest (attributa"
-            " umbratori non congruunt?)", d->titulus);
+        si (!_amissionem_notare(p, r))
+        {
+            _errorem(p, "apparatus creari non potest (attributa"
+                " umbratori non congruunt?)", d->titulus);
+        }
         apparatus.ansa = ZEPHYRUM;
         redde apparatus;
     }
@@ -1980,6 +2244,7 @@ pictrix_apparatum_creare (
     a->profunditas  = d->profunditas;
     a->facies       = d->facies;
     a->sine_colore  = d->sine_colore;
+    a->sola_profunditas  = d->sola_profunditas;
     _nominare((ID3D11DeviceChild*)a->umbrator_verticum, d->titulus);
     _nominare((ID3D11DeviceChild*)a->umbrator_pixelorum, d->titulus);
     redde apparatus;
@@ -2132,10 +2397,13 @@ _pictionem_pingere (
     trunci[PICTRIX_TRUNCI] = NIHIL;
     si (pictio->propria_mensura > ZEPHYRUM)
     {
-        si (FAILED(ID3D11DeviceContext_Map(p->contextus,
+        HRESULT r = ID3D11DeviceContext_Map(p->contextus,
             (ID3D11Resource*)p->propria, ZEPHYRUM,
-            D3D11_MAP_WRITE_DISCARD, ZEPHYRUM, &locus)))
+            D3D11_MAP_WRITE_DISCARD, ZEPHYRUM, &locus);
+
+        si (FAILED(r))
         {
+            (vacuum)_amissionem_notare(p, r);
             redde FALSUM;
         }
         memcpy(locus.pData, pictio->propria, pictio->propria_mensura);
@@ -2162,8 +2430,8 @@ _pictionem_pingere (
      * non currit - nisi apparatus sine colore est (umbrator eius
      * nihil reddit et tantum excidit) */
     ID3D11DeviceContext_PSSetShader(p->contextus,
-        p->meta_currens || a->sine_colore ? a->umbrator_pixelorum
-            : NIHIL, NIHIL, ZEPHYRUM);
+        !a->sola_profunditas && (p->meta_currens || a->sine_colore)
+            ? a->umbrator_pixelorum : NIHIL, NIHIL, ZEPHYRUM);
     ID3D11DeviceContext_VSSetConstantBuffers(p->contextus, ZEPHYRUM,
         PICTRIX_TRUNCI + I, trunci);
     ID3D11DeviceContext_PSSetConstantBuffers(p->contextus, ZEPHYRUM,
@@ -2204,7 +2472,8 @@ pictrix_pingere (
                i32 pictae = ZEPHYRUM;
                i32 k;
 
-    si (!p || !p->meta || !pictiones || numerus == ZEPHYRUM)
+    si (   !p || !p->meta || !pictiones || numerus == ZEPHYRUM
+        || p->amissio != PICTRIX_AMISSIO_NULLA)
     {
         redde ZEPHYRUM;
     }
@@ -2288,7 +2557,7 @@ pictrix_metam_creare (
                             HRESULT  r;
 
     textura.ansa = ZEPHYRUM;
-    si (!p || !p->texturae)
+    si (!p || !p->texturae || !_adest(p, titulus))
     {
         redde textura;
     }
@@ -2368,12 +2637,17 @@ pictrix_metam_creare (
     {
         _texturam_tollere(p, index);
         (vacuum)ansae_solvere(&p->ansae_texturarum, textura.ansa);
-        _errorem(p, "meta creari non potest", titulus);
+        si (!_amissionem_notare(p, r))
+        {
+            _errorem(p, "meta creari non potest", titulus);
+        }
         textura.ansa = ZEPHYRUM;
         redde textura;
     }
     t->latitudo  = latitudo;
     t->altitudo  = altitudo;
+    t->octeti    = latitudo * altitudo
+        * (forma == PICTRIX_META_RGBA16F ? VIII : IV);
     _nominare((ID3D11DeviceChild*)t->res, titulus);
     redde textura;
 }
@@ -2617,7 +2891,10 @@ pictrix_horologium_incipere (
     }
     ID3D11DeviceContext_End(p->contextus,
         (ID3D11Asynchronous*)h->initium);
-    p->horologium_apertum = (s32)locus;
+    h->submissio           = fenestra_tempus_obtinere_pulsus();
+    p->horologium_apertum  = (s32)locus;
+    commentarius_incipere(p->notae.linea,
+        pictrix_notae_titulus(&p->notae, locus));
 }
 
 vacuum
@@ -2635,7 +2912,38 @@ pictrix_horologium_finire (
     ID3D11DeviceContext_End(p->contextus,
         (ID3D11Asynchronous*)h->finis);
     h->clausum             = VERUM;
+    commentarius_finire(p->notae.linea);
     p->horologium_apertum  = -1;
+}
+
+vacuum
+pictrix_horologium_nominare (
+               Pictrix* p,
+                   i32  locus,
+    constans character* titulus)
+{
+    si (p)
+    {
+        pictrix_notae_nominare(&p->notae, locus, titulus);
+    }
+}
+
+vacuum
+pictrix_commentarium_ponere (
+         Pictrix* p,
+    Commentarius* commentarius)
+{
+    si (p)
+    {
+        pictrix_notae_ponere(&p->notae, commentarius);
+    }
+}
+
+CommentariiLinea*
+pictrix_commentarii_linea (
+    constans Pictrix* p)
+{
+    redde p ? commentarius_linea_domini(p->notae.commentarius) : NIHIL;
 }
 
 f64

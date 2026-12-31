@@ -20,6 +20,7 @@
 #include "statua_pictrix.h"
 #include "vorago_campus.h"
 #include "vorago_ludus.h"
+#include "vorago_umbra.h"
 
 nomen structura VoragoPictura VoragoPictura;
 
@@ -54,19 +55,34 @@ vorago_pictura_oculus (
     constans VoragoVisus* prior,
                      f32  pars);
 
+/* rem unam extra campum locare (vorago_caverna_pictura.h): situs eius
+ * inter  et  */
+vacuum
+vorago_pictura_rem_locare (
+    constans VoragoPictura* pictura,
+             StatuaLocatae* index,
+                       i32  res,
+     constans CorporaSitus* prior,
+     constans CorporaSitus* nunc,
+                       f32  pars);
+
 /* scaenam totam pingere, inter pictrix_quadrum_incipere et
  * pictrix_praesentare. @pars: ubi inter @prior et statum praesentem,
- * 0 .. 1. @numeri: NIHIL licet */
+ * 0 .. 1. @umbra: ubi umbra sit, NIHIL si nulla. @lapsus: quantum
+ * oculus per foramen ceciderit (vorago_oculus_cadens). @numeri: NIHIL
+ * licet */
 b32
 vorago_pictura_pingere (
-           VoragoPictura* pictura,
-           StatuaLocatae* index,
-           StatuaPictrix* sp,
-    constans VoragoLudus* ludus,
-    constans VoragoVisus* prior,
-                     f32  pars,
-                     i32  latitudo,
-                     i32  altitudo,
-     StatuaPictrixNumeri* numeri);
+                VoragoPictura* pictura,
+                StatuaLocatae* index,
+                StatuaPictrix* sp,
+         constans VoragoLudus* ludus,
+         constans VoragoVisus* prior,
+                          f32  pars,
+    constans VoragoUmbraLocus* umbra,
+                          f32  lapsus,
+                          i32  latitudo,
+                          i32  altitudo,
+          StatuaPictrixNumeri* numeri);
 
 #endif /* VORAGO_PICTURA_H */

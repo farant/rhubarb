@@ -5,7 +5,7 @@
  * ponitur (castella-spec C13, C14): regio formam positam accipit
  * (TerrenumForma), muri ad aetatem datam ruunt, et pro quoque muro
  * duae statuae fiunt - PICTURA et superficies AMBULANDA
- * (castella_statua.h, castella-spec C19, C21).
+ * (muri_statua.h, castella-spec C19, C21).
  *
  * Statuae in spatio castelli sunt; 'locatio' eas in mundum fert
  * (translatio ad centrum et basim).
@@ -22,7 +22,8 @@
 
 #include "latina.h"
 #include "castella.h"
-#include "castella_materia.h"
+#include "muri_materia.h"
+#include "muri_statua.h"
 #include "piscina.h"
 #include "statua.h"
 #include "stereometria.h"
@@ -50,11 +51,11 @@ nomen structura {
     CastellaPraecepta praecepta;   /* genus, semen, amplitudo, muri */
                   s32 aetas;       /* 0 .. MURI_AETATES */
                   s32 rudera;      /* 0 .. C (ordinarium LV) */
-                  s32 lapis;       /* CASTELLA_LAPIS_* (color; lapis
-                                    * ruinae in praecepta.muri) */
+          MuriColores colores;     /* lapidis; robur eius in
+                                    * praecepta.muri.lapis */
     /* tegulae operis lapidei omnibus muris communes, aut NIHIL
      * (colores plani). Vivere debent dum statuae vivunt */
-    constans CastellaMateria* texturae;
+    constans MuriMateria* texturae;
     /* VERUM: FORMA LONGINQUA sola (longinqua-spec gradus IV) -
      * pictura UNA omnium murorum (picturae[0], numerus I; materia
      * eius .longinqua), nulla superficies ambulanda, nulla rudera */
@@ -93,7 +94,7 @@ castella_terra_praecepta_ordinaria (
  * monstrat (formae[0].datum): piscina vivat quamdiu regio et
  * transcriptiones eius.
  *
- * Redde: NIHIL si argumentum NIHIL, aetas aut lapis extra fines,
+ * Redde: NIHIL si argumentum NIHIL, aetas aut colores extra fines,
  *        castellum strui non potest aut memoria deficit (regio tunc
  *        non mutatur)
  */

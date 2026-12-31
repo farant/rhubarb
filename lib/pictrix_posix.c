@@ -5,6 +5,7 @@
  * numquam fractum.
  */
 #include "pictrix.h"
+#include <string.h>
 
 Pictrix*
 pictrix_creare (
@@ -54,6 +55,14 @@ pictrix_monitum_legere (
     (vacuum)meta;
     (vacuum)capacitas;
     redde ZEPHYRUM;
+}
+
+i32
+pictrix_amissa (
+    constans Pictrix* pictrix)
+{
+    (vacuum)pictrix;
+    redde PICTRIX_AMISSIO_NULLA;
 }
 
 b32
@@ -329,6 +338,18 @@ pictrix_errores (
     redde ZEPHYRUM;
 }
 
+vacuum
+pictrix_memoria (
+    constans Pictrix* pictrix,
+      PictrixMemoria* memoria)
+{
+    (vacuum)pictrix;
+    si (memoria)
+    {
+        memset(memoria, ZEPHYRUM, magnitudo(*memoria));
+    }
+}
+
 constans character*
 pictrix_error_ultimus (
     constans Pictrix* pictrix)
@@ -375,6 +396,34 @@ pictrix_horologium_finire (
 {
     (vacuum)pictrix;
     (vacuum)locus;
+}
+
+vacuum
+pictrix_horologium_nominare (
+               Pictrix* p,
+                   i32  locus,
+    constans character* titulus)
+{
+    (vacuum)p;
+    (vacuum)locus;
+    (vacuum)titulus;
+}
+
+vacuum
+pictrix_commentarium_ponere (
+         Pictrix* p,
+    Commentarius* commentarius)
+{
+    (vacuum)p;
+    (vacuum)commentarius;
+}
+
+CommentariiLinea*
+pictrix_commentarii_linea (
+    constans Pictrix* p)
+{
+    (vacuum)p;
+    redde NIHIL;
 }
 
 f64

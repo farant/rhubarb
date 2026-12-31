@@ -1,0 +1,51 @@
+<campus titulus="The castle" aspectus="castrum" radius="24">
+  <foramen x="0" z="16" radius="0.5" incrementum="1.1"/>
+  <oculus distantia="21" recessus="3.4" inclinatio="55" angulus="42"/>
+
+  <copia id="strues">
+    <res forma="cista" x="-0.55" numerus="2" passus_x="1.1"/>
+    <res forma="cista" y="0.73"/>
+    <res forma="doliolum" x="0.1" z="1.1"/>
+  </copia>
+  <copia id="ruina">
+    <res forma="saxum_2" x="-0.7"/>
+    <res forma="saxum_4" mensura="0.8" x="0.7" z="0.4" gradus="50"/>
+    <res forma="cuneus" x="0" z="1" gradus="20"/>
+    <res forma="cuneus" x="0.4" z="-0.8" gradus="80"/>
+  </copia>
+
+  <pone copia="strues" x="-5" z="14" gradus="25"/>
+  <pone copia="strues" x="5.4" z="13.6" gradus="-30"/>
+  <pone copia="strues" x="14.6" z="3" gradus="70"/>
+  <pone copia="strues" x="-14.8" z="-2" gradus="100"/>
+  <pone copia="ruina" x="-2.8" z="17.4"/>
+  <pone copia="ruina" x="3" z="17.6" gradus="60"/>
+  <pone copia="ruina" x="-9.6" z="14.4" gradus="130"/>
+  <pone copia="ruina" x="10" z="14.6" gradus="200"/>
+  <pone copia="ruina" x="15" z="-4" gradus="20"/>
+
+  <res forma="situla" x="-1.2" z="13.6"/>
+  <res forma="situla" x="1.2" z="13.4"/>
+  <res forma="olla" x="0" z="12.6"/>
+  <res forma="olla" x="-1" z="18.4"/>
+  <res forma="olla" x="0.9" z="18.8"/>
+  <res forma="saccus" x="-6.6" z="17.4"/>
+  <res forma="saccus" x="6.8" z="17.6" gradus="40"/>
+  <res forma="saccus" x="1.6" z="20"/>
+  <res forma="fenum" x="-13.4" z="9.6" gradus="20"/>
+  <res forma="fenum" x="13.6" z="9.8" gradus="-50"/>
+  <res forma="carrus" x="-16" z="4.6" gradus="75"/>
+
+  <!-- anguli -->
+  <murus x="-8" z="7" radius="2.4" crassitudo="1.5" altitudo="0.8" passus="1.6" ordines="8" pinnae="1" lapis="granitum" incrementum="0.2"/>
+  <murus x="8" z="7" radius="2.4" crassitudo="1.5" altitudo="0.8" passus="1.6" ordines="8" pinnae="1" lapis="granitum" incrementum="0.2"/>
+  <murus x="-8" z="-9" radius="2.4" crassitudo="1.5" altitudo="0.8" passus="1.6" ordines="8" pinnae="1" lapis="granitum" incrementum="0.2"/>
+  <murus x="8" z="-9" radius="2.4" crassitudo="1.5" altitudo="0.8" passus="1.6" ordines="8" pinnae="1" lapis="granitum" incrementum="0.2"/>
+  <!-- porta ad lusorem spectat -->
+  <murus x="-5.5" z="7" x_finis="5.5" z_finis="7" crassitudo="1.5" altitudo="0.8" passus="1.6" ordines="6" pinnae="1" porta="3" portae_ordines="3" lapis="granitum" incrementum="0.2"/>
+  <murus x="5.5" z="-9" x_finis="-5.5" z_finis="-9" crassitudo="1.5" altitudo="0.8" passus="1.6" ordines="5" pinnae="1" lapis="granitum" incrementum="0.2"/>
+  <murus x="8" z="4.5" x_finis="8" z_finis="-6.5" crassitudo="1.5" altitudo="0.8" passus="1.6" ordines="5" pinnae="1" lapis="granitum" incrementum="0.2"/>
+  <murus x="-8" z="-6.5" x_finis="-8" z_finis="4.5" crassitudo="1.5" altitudo="0.8" passus="1.6" ordines="5" pinnae="1" lapis="granitum" incrementum="0.2"/>
+  <!-- arx -->
+  <murus x="0" z="-2" radius="3.4" crassitudo="1.5" altitudo="0.8" passus="1.6" ordines="12" pinnae="2" fenestrae="verum" fasciae="verum" lapis="calcarius" incrementum="0.2"/>
+</campus>

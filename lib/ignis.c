@@ -1,7 +1,10 @@
 /* ignis.c - vide ignis.h */
 
 #include "ignis.h"
+#include "corpora_forma.h"
 #include <string.h>
+
+#define LATERA    XVI
 
 IgnisMores
 ignis_mores_ordinarii (vacuum)
@@ -12,6 +15,7 @@ ignis_mores_ordinarii (vacuum)
 
     m.mora              = CXX;
     m.mora_catenae      = X;
+    m.mora_remota       = ZEPHYRUM;
     m.limen             = 0.3f;
     m.radius            = v.radius;
     m.impulsus          = v.impulsus;
@@ -19,6 +23,55 @@ ignis_mores_ordinarii (vacuum)
     m.sursum            = v.sursum;
     m.celeritas_maxima  = v.celeritas_maxima;
     redde m;
+}
+
+IgnisDolium
+ignis_dolium_ordinarium (
+    f32 radius,
+    f32 altitudo)
+{
+    IgnisDolium d;
+
+    d.radius     = radius;
+    d.altitudo   = altitudo;
+    d.densitas   = 95.0f;
+    d.frictio    = 0.6f;
+    d.volutatio  = 0.15f * radius;
+    redde d;
+}
+
+b32
+ignis_dolium_struere (
+    constans IgnisDolium* dolium,
+         CorporaConvexum* solidum,
+          CorporaMateria* materia)
+{
+    /* sinus et cosinus computati, non ex math.h */
+    hic_manens constans f32 COS[LATERA] = {
+        0.980785f, 0.831470f, 0.555570f, 0.195090f,
+        -0.195090f, -0.555570f, -0.831470f, -0.980785f,
+        -0.980785f, -0.831470f, -0.555570f, -0.195090f,
+        0.195090f, 0.555570f, 0.831470f, 0.980785f
+    };
+    StereometriaVector puncta[LATERA * II];
+                   i32 k;
+
+    per (k = ZEPHYRUM; k < LATERA; k++)
+    {
+        f32 x = COS[k] * dolium->radius;
+        f32 z = COS[(k + XII) % LATERA] * dolium->radius;
+
+        puncta[k]          = stereometria_vector(x,
+            dolium->altitudo * 0.5f, z);
+        puncta[k + LATERA] = stereometria_vector(x,
+            -dolium->altitudo * 0.5f, z);
+    }
+    *materia            = corpora_materia_ordinaria();
+    materia->densitas   = dolium->densitas;
+    materia->frictio    = dolium->frictio;
+    materia->volutatio  = dolium->volutatio;
+    redde corpora_convexum_struere(puncta, LATERA * II, solidum)
+        == CORPORA_CONVEXUM_BONUM;
 }
 
 vacuum
@@ -64,6 +117,24 @@ ignis_pars (
     redde 1.0f - (f32)ignis->mora / (f32)ignis->mora_tota;
 }
 
+/* debilius tactum tardius explodit: interim volvitur */
+interior i32
+_mora_vicini (
+    constans IgnisMores* mores,
+                    f32  pars)
+{
+    i32 addita;
+
+    si (   mores->mora_remota <= mores->mora_catenae
+        || mores->limen       >= 1.0f)
+    {
+        redde mores->mora_catenae;
+    }
+    addita = mores->mora_remota - mores->mora_catenae;
+    redde mores->mora_catenae + (i32)((f32)addita * (1.0f - pars)
+        / (1.0f - mores->limen));
+}
+
 /* ante effusionem: non ex serie tactorum, quae plena esse potest */
 interior vacuum
 _vicinas_accendere (
@@ -82,7 +153,8 @@ _vicinas_accendere (
             && corpora_vis_tangit(mundus, vis, ignes[k].corpus, &t)
             && t.pars          >= mores->limen)
         {
-            (vacuum)ignis_accendere(&ignes[k], mores->mora_catenae);
+            (vacuum)ignis_accendere(&ignes[k],
+                _mora_vicini(mores, t.pars));
         }
     }
 }

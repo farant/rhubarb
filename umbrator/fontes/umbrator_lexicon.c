@@ -40,6 +40,8 @@ hic_manens constans MateriaLexGenus GENERA_UMBRATORIS[] = {
     FIXUM("PARENTHESIS_CLAUSA", ")"),
     FIXUM("BRACCHIUM_APERTUM",  "{"),
     FIXUM("BRACCHIUM_CLAUSUM",  "}"),
+    FIXUM("QUADRATUM_APERTUM",  "["),
+    FIXUM("QUADRATUM_CLAUSUM",  "]"),
     FIXUM("COMMA",              ","),
     FIXUM("SEMICOLON",          ";"),
     FIXUM("COLON",              ":"),

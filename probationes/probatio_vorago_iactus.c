@@ -77,6 +77,8 @@ _sectio_iactus (
     CREDO_VERUM (ludus.cibi[ZEPHYRUM].devoratus);
     CREDO_AEQUALIS_I32 (ludus.ultima, I);
     CREDO_AEQUALIS_I32 (ludus.reliquae, II);
+    CREDO_AEQUALIS_I32 (ludus.ordinis, I);
+    CREDO_AEQUALIS_I32 (ludus.ordo[ZEPHYRUM], ZEPHYRUM);
     _gradi(0.0f, 0.0f, FALSUM, LX);
     radius = ludus.fauces.radius;
     CREDO_VERUM (radius > 0.6f);
@@ -85,6 +87,8 @@ _sectio_iactus (
     CREDO_FALSUM (ludus.cibi[ZEPHYRUM].devoratus);
     CREDO_AEQUALIS_I32 (ludus.ultima, ZEPHYRUM);
     CREDO_AEQUALIS_I32 (ludus.reliquae, III);
+    /* eiectum ex ordine exit */
+    CREDO_AEQUALIS_I32 (ludus.ordinis, ZEPHYRUM);
     per (k = ZEPHYRUM; k < CLXXX; k++)
     {
         f32 y = vorago_ludus_rei_locus(&ludus, ZEPHYRUM).y;

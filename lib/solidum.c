@@ -770,10 +770,13 @@ solidum_atterere (
     redde VERUM;
 }
 
-s32
-solidum_purgare (
-    Solidum* s,
-        f32  altitudo)
+/* semina: puncta interiora cum n . p <= distantia; normalis NIHIL:
+ * ordines craticulae usque ad altitudinem 'distantia' */
+interior s32
+_purgare (
+                        Solidum* s,
+    constans StereometriaVector* normalis,
+                            f32  distantia)
 {
            Piscina* temporaria;
                 i8* visa;
@@ -817,9 +820,9 @@ solidum_purgare (
     passus[II]        = (memoriae_index)s->lata
         * (memoriae_index)s->alta;
     /* semina: puncta interiora ad altitudinem aut infra */
-    limes = altitudo < s->origo.y ? -I
-        : (s32)((altitudo - s->origo.y) / s->gradus);
-    si (limes >= s->alta)
+    limes = distantia < s->origo.y ? -I
+        : (s32)((distantia - s->origo.y) / s->gradus);
+    si (normalis || limes >= s->alta)
     {
         limes = s->alta - I;
     }
@@ -830,7 +833,9 @@ solidum_purgare (
             per (i = ZEPHYRUM; i < s->lata; i++)
             {
                 q = _index(s, i, j, k);
-                si (s->valores[q] < 0.0f)
+                si (   s->valores[q] < 0.0f
+                    && (!normalis || stereometria_productum(*normalis,
+                        solidum_locus(s, i, j, k)) <= distantia))
                 {
                     visa[q]           = I;
                     acervus[summa++]  = q;
@@ -881,6 +886,23 @@ solidum_purgare (
     }
     piscina_destruere(temporaria);
     redde sublata;
+}
+
+s32
+solidum_purgare (
+    Solidum* s,
+        f32  altitudo)
+{
+    redde _purgare(s, NIHIL, altitudo);
+}
+
+s32
+solidum_purgare_ad_planum (
+               Solidum* s,
+    StereometriaVector  normalis,
+                   f32  distantia)
+{
+    redde _purgare(s, &normalis, distantia);
 }
 
 b32
@@ -958,12 +980,23 @@ _declivitas_transitus (
                  f64  t,
                  f64  g[III])
 {
-    s32 e[III];
-    s32 transversus;
+    constans f32* medius;
+          longus  passus[III];
+             b32  intra;
+             s32  e[III];
+             s32  transversus;
 
     e[ZEPHYRUM]  = axis == ZEPHYRUM ? I : ZEPHYRUM;
     e[I]         = axis == I ? I : ZEPHYRUM;
     e[II]        = axis == II ? I : ZEPHYRUM;
+    /* via celer: omnia puncta intra craticulam sunt, ergo passus recti
+     * sine coactione (eadem puncta, idem valores) */
+    intra = i >= II && j >= II && k >= II && i + III < s->lata
+        && j + III < s->alta && k + III < s->longa;
+    medius            = s->valores + _index(s, i, j, k);
+    passus[ZEPHYRUM]  = I;
+    passus[I]         = (longus)s->lata;
+    passus[II]        = (longus)s->lata * (longus)s->alta;
     g[axis] = (f64)_valor_coactus(s, i + e[ZEPHYRUM], j + e[I],
         k + e[II]) - (f64)_valor_coactus(s, i, j, k);
     per (transversus = ZEPHYRUM; transversus < III; transversus++)
@@ -980,15 +1013,29 @@ _declivitas_transitus (
         }
         per (n = ZEPHYRUM; n < V; n++)
         {
-            s32 m        = n - II;
-            s32 ultra_i  = transversus == ZEPHYRUM ? m : ZEPHYRUM;
-            s32 ultra_j  = transversus == I ? m : ZEPHYRUM;
-            s32 ultra_k  = transversus == II ? m : ZEPHYRUM;
-            f64 a = (f64)_valor_coactus(s, i + ultra_i, j + ultra_j, k
-                + ultra_k);
-            f64 b   = (f64)_valor_coactus(s, i + ultra_i + e[ZEPHYRUM],
-                j + ultra_j + e[I], k + ultra_k + e[II]);
+            s32 m = n - II;
+            s32 ultra_i;
+            s32 ultra_j;
+            s32 ultra_k;
+            f64 a;
+            f64 b;
 
+            si (intra)
+            {
+                constans f32* v = medius + m * passus[transversus];
+
+                a     = (f64)v[ZEPHYRUM];
+                b     = (f64)v[passus[axis]];
+                w[n]  = a + t * (b - a);
+                perge;
+            }
+            ultra_i = transversus == ZEPHYRUM ? m : ZEPHYRUM;
+            ultra_j = transversus == I ? m : ZEPHYRUM;
+            ultra_k = transversus == II ? m : ZEPHYRUM;
+            a = (f64)_valor_coactus(s, i + ultra_i, j + ultra_j,
+                k + ultra_k);
+            b = (f64)_valor_coactus(s, i + ultra_i + e[ZEPHYRUM],
+                j + ultra_j + e[I], k + ultra_k + e[II]);
             w[n] = a + t * (b - a);
         }
         flexus_ante = w[IV] - 2.0 * w[III] + w[II];

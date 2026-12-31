@@ -23,13 +23,18 @@
 #include "volumen.h"
 #include "acies_visus.h"
 #include "ambulator_castra.h"
+#include "ambulator_campana.h"
+#include "ambulator_aves.h"
+#include "ambulator_stelae.h"
 #include "ambulator_corvi.h"
+#include "ambulator_dies.h"
 #include "ambulator_gigas.h"
 #include "ambulator_praeda.h"
 #include "ambulator_visor.h"
 #include "artes_praemium.h"
 #include "aura.h"
 #include "cadentia.h"
+#include "circuli_undae.h"
 #include "grex.h"
 #include "harena_elementa.h"
 #include "harena_iactus.h"
@@ -37,8 +42,10 @@
 #include "harena_mores.h"
 #include "hypogeum.h"
 #include "mundus_lusor.h"
+#include "pictura_constitutio.h"
 #include "pugna_mores.h"
 #include "tormentum_lusor.h"
+#include "aliger_lusor.h"
 #include "unda_lusor.h"
 #include "constitutio.h"
 #include "constitutio_acta.h"
@@ -65,14 +72,21 @@ nomen structura {
           MundusLusorMores lusor;
        TormentumLusorMores tormentum;
             UndaLusorMores unda;          /* quoque gradu lecti */
+         CirculiUndaeMores circuli;       /* quoque gradu lecti */
+          AligerLusorMores aliger;        /* quoque gradu lecti */
                 PugnaMores pugna;         /* quoque gradu lecti */
                 GigasMores gigantis;      /* quoque gradu lecti */
     AmbulatorGigantesMores gigantes;  /* ubi et quam crebro */
       AmbulatorPraedaMores praeda;        /* quoque gradu lecti */
                CastraMores castra;        /* mercatores vagi */
+               StelaeMores stelae;        /* lapides scripti */
        AmbulatorCorviMores corvi;         /* supra ora antrorum */
+     AmbulatorCampanaMores campana;       /* oppidi */
+        AmbulatorAvesMores aves;          /* turdi et garruli */
+        AmbulatorDiesMores dies;          /* quam cito currant */
        AmbulatorVisorMores visor;         /* telum sub caelo */
            AciesVisusMores acies;         /* quoque quadro lecti */
+              PicturaMores pictura;        /* pictura simplex */
                 ArtesMores artes;         /* item, etiam in antris */
     /* hypogea: 'pugna', 'gigantis' et 'artes' supra eadem sunt */
                HarenaMores visus;

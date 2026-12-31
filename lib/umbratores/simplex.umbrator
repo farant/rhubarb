@@ -1,0 +1,218 @@
+/* simplex.umbrator - via lucis VILIS, pro machinis debilibus
+ * (StatuaPictrixQualitas.umbrator_simplex; pictura ordinaria:
+ * lucidus.umbrator). Idem quod videtur, minore opera per pixelum:
+ *   - lux diffusa sola: neque splendor neque relevum neque strepitus;
+ *   - umbra ex IV pixelis tabulae, non XVI; umbrae nubium nullae;
+ *   - materia proiecta planum UNUM legit (quod faciem regit);
+ *   - tempestas petrae solum quod tectum est obscurat.
+ * Quod ABEST eadem lege abest: foramina, puteus, alpha. Nix, umor,
+ * color herbae manent. */
+
+includere "communis.umbrator"
+includere "vertices.umbrator"
+includere "focus.umbrator"
+includere "resultus.umbrator"
+
+captor lenis : 2;
+
+f3 in_lucem (f3 c)
+{
+    redde misce(c / 12.92,
+        potentia(maximum((c + 0.055) / 1.055, 0.0001), 2.4),
+        limen(0.04045, c));
+}
+
+/* sol_attingit umbrae.umbrator, IV pixelis leniter mixtis */
+f32 sol_quattuor (f3 locus, f3 n, f32 incidentia)
+{
+    f3  p;
+    f4  q;
+    f32 ora;
+    f2  t;
+    i2  basis;
+    f2  f;
+    i32 ultimus;
+    f32 d;
+    f32 a;
+    f32 b;
+
+    si (quadrum.umbrae_modus.x < 0.5)
+    {
+        redde 1.0;
+    }
+    p = locus + n * (quadrum.umbrae_modus.y
+        * (0.75 + 1.75 * (1.0 - incidentia)));
+    q = quadrum.umbrae_matrix * f4(p, 1.0);
+    ora = satura((1.0 - maximum(absolutum(q.x), absolutum(q.y)))
+        * 4.0);
+    si (ora <= 0.0 || q.z <= 0.0 || q.z >= 1.0)
+    {
+        redde 1.0;
+    }
+    t = f2(q.x * 0.5 + 0.5, 0.5 - q.y * 0.5)
+        * quadrum.umbrae_modus.w - 0.5;
+    basis   = i2(pavimentum(t));
+    f       = t - pavimentum(t);
+    ultimus = i32(quadrum.umbrae_modus.w) - 1;
+    d       = q.z + quadrum.umbrae_modus.z;
+    a = misce(
+        limen(onera(tabula_umbrarum, coerce(basis, 0, ultimus)).r, d),
+        limen(onera(tabula_umbrarum,
+            coerce(basis + i2(1, 0), 0, ultimus)).r, d), f.x);
+    b = misce(
+        limen(onera(tabula_umbrarum,
+            coerce(basis + i2(0, 1), 0, ultimus)).r, d),
+        limen(onera(tabula_umbrarum,
+            coerce(basis + i2(1, 1), 0, ultimus)).r, d), f.x);
+    redde misce(1.0, misce(a, b, f.y), ora);
+}
+
+pixelum f4 pixela (Vertex v)
+{
+    f4  c = materia(v);
+    f3  albedo = in_lucem(c.rgb);
+    f3  n = crux(derivata_y(v.oculi), derivata_x(v.oculi));
+    f3  situs = v.situs / maximum(propria.tabulae.z, 0.0001);
+    f3  situs_x = derivata_x(situs);
+    f3  situs_y = derivata_y(situs);
+    f3  pondera = absolutum(crux(situs_y, situs_x));
+    f2  uv = situs.xz;
+    f4  d = f4(situs_x.xz, situs_y.xz);
+    f32 m = mensura(n);
+    f32 signa = propria.tempestas.y;
+    f32 caligo = 0.0;
+    f32 ubique = 0.0;
+    f4  punctum = f4(v.oculi, 1.0);
+    f2  mundi = f2(scalare(quadrum.mundi_x, punctum),
+        scalare(quadrum.mundi_z, punctum));
+    f4  sectus = quadrum.proiectio * punctum;
+    f2  pixeli = locus_pixeli(sectus.xy / sectus.w);
+    f32 sursum;
+    f32 pondus;
+    f32 incidentia;
+    f3  directa;
+    f3  lucidum;
+
+    /* signa et foramina: ut in lucidus.umbrator */
+    si (signa > 63.5)
+    {
+        si (velo_excisum(v.oculi, pixeli)
+            + domibus_excisum(v.oculi, n, mundi, pixeli) > 0.5)
+        {
+            excide;
+        }
+        signa = signa - 64.0;
+    }
+    si (signa > 31.5)
+    {
+        ubique = 1.0;
+        signa = signa - 32.0;
+    }
+    si (signa > 15.5)
+    {
+        si (puteo_excisum(mundi) > 0.5)
+        {
+            excide;
+        }
+        signa = signa - 16.0;
+    }
+    si (signa > 7.5)
+    {
+        si (foramine_lato_excisum(mundi, pixeli) > 0.5)
+        {
+            excide;
+        }
+        signa = signa - 8.0;
+        caligo = 1.0 - exp(-mensura(v.oculi)
+            * quadrum.horizontis_caligo.w);
+    }
+    alioquin
+    si (   ubique < 0.5
+        && (signa > 3.5 || propria.varia.y <= 0.5)
+        && foramine_excisum(mundi, pixeli,
+            signa > 3.5 ? 1.0 : 0.0) > 0.5)
+    {
+        excide;
+    }
+    signa = signa - 4.0 * pavimentum(signa * 0.25);
+    si (propria.varia.y > 0.5)
+    {
+        redde f4(albedo * propria.color.rgb * quadrum.sursum.w, 1.0);
+    }
+    si (m <= 0.0)
+    {
+        redde f4(albedo * propria.color.rgb * quadrum.caelum.rgb, 1.0);
+    }
+    n = n / m;
+    si (scalare(n, v.oculi) > 0.0)
+    {
+        n = -n;
+    }
+    /* TRANSLUCIDA: facies tenuis (petalum) a tergo quoque lucem solis
+     * accipit, paulo debiliorem: normalis ad solem vertitur */
+    si (propria.varia.y > 0.1 && scalare(n, quadrum.lux.xyz) < 0.0)
+    {
+        n = -n;
+        albedo = albedo * 0.8;
+    }
+    sursum = scalare(n, quadrum.sursum.xyz);
+    si (propria.tabulae.z > 0.0)
+    {
+        si (pondera.x > pondera.y && pondera.x > pondera.z)
+        {
+            uv = f2(situs.z, -situs.y);
+            d  = f4(situs_x.z, -situs_x.y, situs_y.z, -situs_y.y);
+        }
+        alioquin si (pondera.z > pondera.y)
+        {
+            uv = f2(situs.x, -situs.y);
+            d  = f4(situs_x.x, -situs_x.y, situs_y.x, -situs_y.y);
+        }
+        albedo = in_lucem(lege_derivatis(imago, lenis, uv, d).rgb);
+        si (propria.tempestas.x > 0.0)
+        {
+            albedo = albedo * misce(1.0, misce(0.4, 1.0,
+                satura(v.uv.x * 1.6)), propria.tempestas.x);
+        }
+    }
+    albedo = albedo * propria.color.rgb;
+    si (quadrum.herbae.w > 0.0 && signa > 1.5)
+    {
+        albedo = herba_temporis(albedo);
+    }
+    si (   quadrum.caelum.w > 0.0
+        && signa - 2.0 * pavimentum(signa * 0.5) > 0.5)
+    {
+        pondus = satura((sursum
+            - misce(1.2, 0.3, quadrum.caelum.w)) * 6.0);
+        si (propria.tempestas.x > 0.0)
+        {
+            pondus = pondus * satura(v.uv.x * 2.5 - 0.6);
+        }
+        albedo = misce(albedo, f3(0.84, 0.87, 0.93), pondus);
+    }
+    si (quadrum.humus.w > 0.0)
+    {
+        albedo = albedo * misce(1.0, 0.68, quadrum.humus.w
+            * (0.45 + 0.55 * satura(sursum)));
+    }
+    incidentia = maximum(scalare(n, quadrum.lux.xyz), 0.0);
+    directa = quadrum.sol.rgb * incidentia;
+    si (incidentia > 0.0)
+    {
+        directa *= sol_quattuor(v.oculi, n, incidentia);
+    }
+    lucidum = albedo * (directa
+        + misce(quadrum.humus.rgb, quadrum.caelum.rgb,
+            0.5 + 0.5 * sursum));
+    si (quadrum.resultus_numeri.w > 0.0)
+    {
+        lucidum += albedo * resultus_attingit(v.oculi, n);
+    }
+    si (quadrum.foci_modus.x > 0.5)
+    {
+        lucidum += albedo * foci_attingunt(v.oculi, n);
+    }
+    redde f4(misce(lucidum, quadrum.horizontis_caligo.rgb, caligo),
+        1.0 + 2.0 * ubique);
+}

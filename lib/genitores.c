@@ -1,5 +1,6 @@
 /* genitores.c - index genitorum ludi: vide genitores.h */
 #include "genitores.h"
+#include <stdio.h>
 #include <string.h>
 
 vacuum
@@ -17,6 +18,10 @@ genitores_addere (
            Genitores* index,
     constans Genitor* genitor)
 {
+    si (index)
+    {
+        index->petiti++;
+    }
     si (   !index || !genitor || !genitor->titulus
         || index->numerus >= GENITORES_MAXIMI
         || genitores_invenire(index, genitor->titulus))
@@ -25,6 +30,23 @@ genitores_addere (
     }
     index->genitores[index->numerus++] = genitor;
     redde VERUM;
+}
+
+b32
+genitores_omnes (
+    constans Genitores* index,
+             character  causa[GENITORES_CAUSA])
+{
+    causa[ZEPHYRUM] = '\0';
+    si (!index || index->petiti == index->numerus)
+    {
+        redde index != NIHIL;
+    }
+    sprintf(causa, "index genitorum: petiti %u, recepti %u, loca %u"
+        " (GENITORES_MAXIMI)", (insignatus integer)index->petiti,
+        (insignatus integer)index->numerus,
+        (insignatus integer)GENITORES_MAXIMI);
+    redde FALSUM;
 }
 
 i32

@@ -11,7 +11,7 @@
  * facies exterior a sole aversa est (septentrio est -z).
  *
  * Statua in spatio castelli est, ut statuae murorum
- * (castella_statua.h): y = Murus.basis + ordo. Eadem locatio eam in
+ * (muri_statua.h): y = Murus.basis + ordo. Eadem locatio eam in
  * mundum ponit. Duae materiae (caespes, filix), bilaterales, tremulae
  * (vento leviter moventur), nivem accipiunt.
  *
@@ -39,7 +39,7 @@
 
 #include "latina.h"
 #include "castella.h"
-#include "castella_statua.h"
+#include "muri_statua.h"
 #include "piscina.h"
 #include "statua.h"
 
@@ -105,11 +105,11 @@ castella_herbae_scandentes_struere (
  * castella_herbae_dumi_struere - DUMI (rubi) in acervis ruderum
  * (castella-spec C24: "brambles - the heaps"; officina view.js):
  * statua tertia, gleba una per dumum. In sectionibus acervorum
- * (castella_statua_acervi) ad puncta lateralia, sorte et aetate
+ * (muri_statua_acervi) ad puncta lateralia, sorte et aetate
  * (nihil ante aetatem V, plene ab XIII).
  *
  * @castellum: non constans: humus castelli legitur ut in pictura
- * @rudera:    ut in castella_statua_murum_addere (0: nulli acervi)
+ * @rudera:    ut in muri_statua_murum_addere (0: nulli acervi)
  *
  * Redde: NIHIL si argumentum NIHIL, nulli dumi, aut memoria deficit
  */
@@ -145,7 +145,7 @@ nomen structura {
  * aetate VIII, sorte 0.006 in punctis lateralibus mediis (officina
  * 0.035 et 0.02: nimis multae pro capacitate).
  *
- * @rudera:    ut in castella_statua_murum_addere (0: nullae in
+ * @rudera:    ut in muri_statua_murum_addere (0: nullae in
  *             acervis)
  * @arbores:   capacitas locorum
  *

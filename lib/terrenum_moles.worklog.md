@@ -307,3 +307,36 @@ turns up after its chunk was clad (a jump) rebuilds the chunk.
 
 One mouth, (400, 899), lies in a natural hollow whose terrain walls
 are 4 to 5 units high all round: open now, but you climb in.
+
+## 2026-12-31 - openings again: tuff and schist
+
+Fran found a cave door filled with tuff. The tuff builder never got the
+openings. Schist slabs were only dropped when their CENTRE lay in the
+opening, so long ones still reached into the door. Both solids are now
+cut at the edge like the granite; a fallen slab lying beside the opening
+is left out if it would reach in.
+
+Counted with probatio_antra_patent (the walker's own region, every cave),
+rock higher than 0.75 in a 2.4 wide strip up to 9 units out:
+
+    world                caves   blocked before          after
+    new island (1, 512)  183     20 tuff, 15 schist      0
+    seed 2, 256          40      3 tuff, 2 schist        0
+    seed 19, 256         40      6 tuff, 1 schist        0
+    old island (7, 256)  44      0                       0
+
+Not the cause: the cave search spread over frames. A chunk clad before
+its cave is found is dropped and rebuilt, whatever the rock.
+Loose boulders 6 to 9 units out are allowed (you can walk around); within 6
+antrum.c refuses the place itself.
+
+A new kind of rock near caves must cut the openings too.
+
+Pictures of Fran's door (436, 1565) then showed two leftovers: ivy
+growing on the freshly cut face stuck out through the black plane, and a
+sharp mesh corner did too (the face lies only 0.1 behind it). Ivy now
+keeps 0.6 away; tuff and schist are cut 0.25 deeper
+(TERRENUM_APERTURAE_LAXITAS). Granite keeps its cut, because the old
+island must not change: at 3 of 307 doors a corner of it still crosses the
+black plane (how far was not measured), but no triangle centre lies in
+the doorway or on the path.

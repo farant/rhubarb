@@ -11,6 +11,11 @@
 #include <stdio.h>
 #include <string.h>
 
+/* index projectorum omnes genitores et ordinem reditus capiat */
+#if GENITOR_INDEX_ORDINES <= GENITORES_MAXIMI
+#error "genitor_index: ordines pauciores quam genitores"
+#endif
+
 #define SCAENAE_PISCINA      (XLVIII * MXXIV * MXXIV)
 /* tabella: margo; crux tenta post moram iterat (ms) */
 #define TABELLAE_MARGO       VIII
@@ -87,10 +92,10 @@ ambulator_officina_pingere (
     genitor_tabella_pingere(&o->tabella, (Mandata*)mandata,
         x + latitudo - lata - TABELLAE_MARGO, y + TABELLAE_MARGO,
         tabellae);
-    /* index eadem scala ac tabella pingitur, nisi ipse non capitur */
-    scala = genitor_index_scala(&o->index, altitudo,
-        TABELLAE_MARGO);
-    scala = scala > tabellae ? tabellae : scala;
+    /* index eadem scala ac tabella pingitur, nisi ipse non capitur;
+     * longior quam pictura volvitur */
+    scala = genitor_index_aptare(&o->index, altitudo,
+        TABELLAE_MARGO, tabellae);
     genitor_index_mensura(&o->index, scala, &lata, NIHIL);
     genitor_index_pingere(&o->index, (Mandata*)mandata,
         x + latitudo - lata - TABELLAE_MARGO, y + TABELLAE_MARGO,
@@ -129,8 +134,10 @@ _scaenam_describere (
                      AmbulatorOfficina* o,
                GenitorScaenaDescriptio* d)
 {
-    constans GenitorTabella* t = &o->tabella;
+    GenitorTabella* t = &o->tabella;
 
+    genitor_scaena_plagula_fixa(o->plagula_valet ? &o->plagula : NIHIL,
+        t->genitor, t->fixa);
     si (o->plagula_valet)
     {
         genitor_scaena_plagula_applicare(&o->plagula, t->genitor,
@@ -285,6 +292,7 @@ _scaenam_aperire (
     _scaenam_solvere(o);
     o->scaenae_piscina  = piscina;
     o->scaena           = nova;
+    o->scaenarum++;
     o->scaenae_versio   = o->tabella.versio;
     /* latus tabulam gressus STABILEM et locum vacuum tenet: scaena
      * ipsa cum parametris mutatis denuo struitur */
@@ -475,6 +483,7 @@ _indicem_implere (
         {
             (vacuum)genitor_index_addere(&o->index,
                 "back to the world");
+            o->index.fixi++;
         }
         redde;
     }
@@ -509,10 +518,12 @@ _indicem_implere (
             (vacuum)genitor_index_addere(&o->index, linea);
         }
         (vacuum)genitor_index_addere(&o->index, "back");
+        o->index.fixi++;
         si (o->scaena)
         {
             (vacuum)genitor_index_addere(&o->index,
                 "back to the world");
+            o->index.fixi++;
         }
     }
 }
@@ -782,6 +793,7 @@ _scaenam_denuo_struere (
     piscina_destruere(o->scaenae_piscina);
     o->scaenae_piscina  = piscina;
     o->scaena           = nova;
+    o->scaenarum++;
     _personam_liberare(o);
     _statum_scribere(o);
     redde VERUM;

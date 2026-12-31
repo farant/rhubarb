@@ -57,12 +57,50 @@ truncus Quadrum : quadrum {
                          * centrum mundi, y radius (0: nullus);
                          * materiae PERFORABILES intra id non
                          * pinguntur neque umbram iaciunt */
+    f4 velum;           /* VELUM: xyz scopus personae in spatio OCULI,
+                         * w vis (0: nullum, pictura eadem). Materiae
+                         * CEDENTES (LXIV) inter oculum et eum
+                         * exciduntur; umbras servant */
+    f4 cedens_a_i;      /* DOMUS CEDENTES tres: anguli quattuor in
+                         * mundo (x z x z; x z x z, circuitu
+                         * positivo), planum imum (xyz: altitudo supra
+                         * scopum veli = x X + y Z + z) et w vis */
+    f4 cedens_a_ii;
+    f4 cedens_a_planum;
+    f4 cedens_b_i;
+    f4 cedens_b_ii;
+    f4 cedens_b_planum;
+    f4 cedens_c_i;
+    f4 cedens_c_ii;
+    f4 cedens_c_planum;
+    f4 foci_modus;      /* FOCI (ignes, lucernae): x numerus eorum
+                         * (0: nulli, pictura eadem). Loci
+                         * sequuntur: xyz in spatio OCULI, w radius
+                         * ultra quem focus nihil illuminat; deinde
+                         * luces: rgb ad unitatem fere unam,
+                         * w umbra (vide foci_umbrosi.umbrator);
+                         * yzw modi: atlas umbrarum focorum */
+    f4 foci[32];
+    f4 foci_lux[32];
+    f4 mundi_y;         /* y mundi puncti (ut mundi_x) */
+    f4 resultus_origo;  /* LUX RESULTANS: xyz mundi explorantis primi,
+                         * w spatium inter explorantes */
+    f4 resultus_numeri; /* xyz numeri explorantium, w vis (0: nulla,
+                         * pictura eadem) */
+    f4 foci_reticulum;  /* FOCI DENSI per cellas soli: xy angulus
+                         * minimus (x, z mundi), z cellae per
+                         * unitatem, w columnae. Cella quaeque IV
+                         * LARVAS habet, larva quaeque VIII focos
+                         * (bitus j: focus 8 k + j cellam attingit).
+                         * ULTIMAE manent: facies umbrarum eas non
+                         * mittunt */
+    f4 foci_cellae[256];
 }
 
 truncus Propria : propria {
     f4 color;
-    f4 varia;           /* x limen alpha, y emissiva, z nitor,
-                         * w metallum */
+    f4 varia;           /* x limen alpha, y I emissiva, 0.25
+                         * translucida, z nitor, w metallum */
     f4 involutio;
     f4 tabulae;         /* x vis tabulae normalium (0 = nulla),
                          * y obscuratio, z latus tegulae materiae
@@ -205,6 +243,104 @@ f32 foramine_excisum (f2 mundi, f2 pixeli, f32 longinqua)
         redde 0.0;
     }
     redde pondus > tremor ? 0.0 : 1.0;
+}
+
+/* VELUM: 1 si pixelum rei CEDENTIS inter oculum et personam iacet.
+ * Conus ab oculo ad scopum (radius ad scopum 3.4 unitates); ora eius
+ * tremore pixelorum evanescit. Quod infra genua personae iacet (humus,
+ * gradus) et quod post eam est manet */
+f32 a_latere (f2 p, f2 a, f2 b)
+{
+    redde (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x);
+}
+
+/* 1 si locus ad latus a-b domus cedentis est et facies intro spectat:
+ * paries vicini tangentis, non domus ipsius. Latus domus 0.25 intra
+ * a-b est (oppidum_cedens.c) */
+f32 paries_vicini (f2 m, f2 n, f2 a, f2 b)
+{
+    f2  e = b - a;
+    f32 longa = e.x * e.x + e.y * e.y;
+    f32 intus = a_latere(m, a, b);
+    f32 versus = e.x * n.y - e.y * n.x;
+
+    si (   intus * intus < 0.0841 * longa && versus > 0.0
+        && versus * versus > 0.5 * longa)
+    {
+        redde 1.0;
+    }
+    redde 0.0;
+}
+
+/* 1 si locus intra domum cedentem supra planum eius est et tremor vi
+ * cedit. Vis 1: domus tota abest, sine punctis. Latera domus: secundum
+ * et quartum quadranguli; paries vicini ibi manet. n: normalis plana
+ * in mundo */
+f32 domo_excisum (f2 m, f2 n, f32 altum, f32 tremor, f4 prima, f4 altera,
+    f4 planum)
+{
+    si (   planum.w <= tremor
+        || altum < planum.x * m.x + planum.y * m.y + planum.z
+        || a_latere(m, prima.xy, prima.zw) < 0.0
+        || a_latere(m, prima.zw, altera.xy) < 0.0
+        || a_latere(m, altera.xy, altera.zw) < 0.0
+        || a_latere(m, altera.zw, prima.xy) < 0.0
+        || paries_vicini(m, n, prima.zw, altera.xy) > 0.5
+        || paries_vicini(m, n, altera.zw, prima.xy) > 0.5)
+    {
+        redde 0.0;
+    }
+    redde 1.0;
+}
+
+/* normalis: faciei planae in spatio oculi, longitudinis cuiusvis, ad
+ * oculum aut ab eo; posteriores parietum non pinguntur, ergo quae
+ * videtur foras spectat */
+f32 domibus_excisum (f3 oculi, f3 normalis, f2 mundi, f2 pixeli)
+{
+    f3  plana = normalis / maximum(mensura(normalis), 0.0000000001);
+    f2  n = f2(scalare(quadrum.mundi_x.xyz, plana),
+        scalare(quadrum.mundi_z.xyz, plana));
+    f32 altum;
+    f32 tremor;
+
+    si (quadrum.cedens_a_planum.w + quadrum.cedens_b_planum.w
+        + quadrum.cedens_c_planum.w <= 0.0)
+    {
+        redde 0.0;
+    }
+    si (scalare(plana, oculi) > 0.0)
+    {
+        n = -n;
+    }
+    altum  = scalare(oculi - quadrum.velum.xyz, quadrum.sursum.xyz);
+    tremor = satura(tremor_pixeli(pixeli)) * 0.999;
+    redde maximum(maximum(
+        domo_excisum(mundi, n, altum, tremor, quadrum.cedens_a_i,
+            quadrum.cedens_a_ii, quadrum.cedens_a_planum),
+        domo_excisum(mundi, n, altum, tremor, quadrum.cedens_b_i,
+            quadrum.cedens_b_ii, quadrum.cedens_b_planum)),
+        domo_excisum(mundi, n, altum, tremor, quadrum.cedens_c_i,
+            quadrum.cedens_c_ii, quadrum.cedens_c_planum));
+}
+
+f32 velo_excisum (f3 oculi, f2 pixeli)
+{
+    f32 quadratum = maximum(scalare(quadrum.velum.xyz,
+        quadrum.velum.xyz), 0.0001);
+    f32 pars   = scalare(oculi, quadrum.velum.xyz) / quadratum;
+    f32 abest  = mensura(oculi - quadrum.velum.xyz * pars);
+    f32 pondus = satura((3.4 * pars - abest) / maximum(0.4 * pars,
+        0.0001)) * quadrum.velum.w;
+
+    si (   quadrum.velum.w <= 0.0 || pars <= 0.0 || pars > 0.93
+        || scalare(oculi - quadrum.velum.xyz, quadrum.sursum.xyz)
+            < -0.9)
+    {
+        redde 0.0;
+    }
+    redde pondus > satura(tremor_pixeli(pixeli)) * 0.999 ? 1.0
+        : 0.0;
 }
 
 /* VERUM (1) si locus mundi (x z) intra PUTEUM est. Margo durus:

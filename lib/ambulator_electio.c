@@ -20,6 +20,7 @@
 #define PAGINA_Y          4
 #define PAGINA_ALTITUDO   172
 #define ORDO_PRIMUS       19
+#define NOMINIS_Y         116          /* figurae omnes supra */
 #define ORDINIS_SPATIUM   19
 #define ORDINIS_LITTERAE  17           /* quot in linea capiantur */
 #define SCAENAE_MEDIUM    100
@@ -215,6 +216,7 @@ _in_creatione (
             e->modus = AMBULATOR_ELECTIO_INDEX;
             frange;
         casus ELECTIO_ACTIO_SEPONERE:
+        casus ELECTIO_ACTIO_HORTUS:
         casus ELECTIO_ACTIONES:
         ordinarius:
             frange;
@@ -289,8 +291,17 @@ _in_indice (
             frange;
         casus ELECTIO_ACTIO_EXIRE:
             redde AMBULATOR_ELECTIO_EXIT;
+        casus ELECTIO_ACTIO_HORTUS:
+            /* servatum quod ludi non potest nec hortum aperit; vetus
+             * figuram ante accipit */
+            redde _servatum(e)
+                && _lineam_eligere(e) == AMBULATOR_ELECTIO_INTRAT
+                ? AMBULATOR_ELECTIO_HORTUM_INTRAT
+                : AMBULATOR_ELECTIO_MANET;
         casus ELECTIO_ACTIO_PRIOR:
         casus ELECTIO_ACTIO_PROXIMA:
+            redde e->pictura ? AMBULATOR_ELECTIO_PICTURAM_MUTAT
+                : AMBULATOR_ELECTIO_MANET;
         casus ELECTIO_ACTIO_REDIRE:
         casus ELECTIO_ACTIONES:
         ordinarius:
@@ -446,6 +457,13 @@ ambulator_electio_curare (
             si (CLAVES[j].clavis == k)
             {
                 prima = CLAVES[j].actio;
+            }
+            /* Y, F, G: in creatione nomen, in indice hortus */
+            si (   e->modus == AMBULATOR_ELECTIO_INDEX
+                && (   k == (i32)HARENA_ACTIO_PERSONA
+                    || k == (i32)HARENA_ACTIO_PERSONA_PRIOR))
+            {
+                prima = ELECTIO_ACTIO_HORTUS;
             }
         }
     }
@@ -621,6 +639,22 @@ _spectatam_pingere (
     _medium(p, SCAENAE_MEDIUM, 146, CLARUS, textus);
 }
 
+/* summa scaena: qualitas picturae */
+interior vacuum
+_qualitatem_pingere (
+                    Penicillus* p,
+    constans AmbulatorElectio* e)
+{
+    character linea[LXXX];
+
+    si (!e->pictura || e->modus != AMBULATOR_ELECTIO_INDEX)
+    {
+        redde;
+    }
+    sprintf(linea, "Picture: < %.40s >", e->pictura);
+    _medium(p, SCAENAE_MEDIUM, VIII, CLARUS, linea);
+}
+
 interior vacuum
 _creationem_pingere (
                     Penicillus* p,
@@ -629,6 +663,8 @@ _creationem_pingere (
           i32 medium = PAGINA_X + PAGINA_LATITUDO / II;
     character textus[LXXX];
           i32 k;
+          i32 spatium = (NOMINIS_Y - III - ORDO_PRIMUS)
+              / PERSONAE_LUDI;
 
     _campum(p, PAGINA_X, PAGINA_Y, PAGINA_LATITUDO, PAGINA_ALTITUDO,
         PAGINA);
@@ -636,17 +672,17 @@ _creationem_pingere (
         ? "Who is this?" : "New character");
     per (k = ZEPHYRUM; k < PERSONAE_LUDI; k++)
     {
-        i32 y = ORDO_PRIMUS + k * XII;
+        i32 y = ORDO_PRIMUS + k * spatium;
 
         si (k == e->persona)
         {
-            _campum(p, PAGINA_X + II, y - II, PAGINA_LATITUDO - IV, XI,
-                ELECTA);
+            _campum(p, PAGINA_X + II, y - I, PAGINA_LATITUDO - IV,
+                spatium, ELECTA);
         }
         _textum(p, PAGINA_X + VI, y, k == e->persona ? AURUM : CLARUS,
             persona_ludi(k)->monstrandus);
     }
-    _medium(p, medium, 116, PALLIDUS, "Name");
+    _medium(p, medium, NOMINIS_Y, PALLIDUS, "Name");
     sprintf(textus, "< %s >", TITULI[e->titulus]);
     _medium(p, medium, 128, AURUM, textus);
     si (e->vetus)
@@ -687,6 +723,23 @@ _monita_pingere (
     {
         _medium(p, SCAENAE_MEDIUM, 157, RUBER, e->monitum);
     }
+    alioquin si (ambulator_electio_peculium(e))
+    {
+        character linea[LXXX];
+              i32 n = eruditio_signa_numerare(
+                  &_servatum(e)->visum.p.eruditio, LINGUA_IAPONICA);
+
+        si (n > ZEPHYRUM)
+        {
+            sprintf(linea, "%s stone garden: %u found", b ? "Y" : "G",
+                (insignatus integer)n);
+        }
+        alioquin
+        {
+            sprintf(linea, "%s stone garden", b ? "Y" : "G");
+        }
+        _medium(p, SCAENAE_MEDIUM, 157, CLARUS, linea);
+    }
     _medium(p, SCAENAE_MEDIUM, 167, CLARUS, !_servatum(e)
         ? (b ? "A create   Menu quit" : "Enter create   Esc quit")
         : b ? "A play   X remove   Menu quit"
@@ -711,6 +764,7 @@ ambulator_electio_pingere (
     {
         _indicem_pingere(&p, e);
         _spectatam_pingere(&p, e);
+        _qualitatem_pingere(&p, e);
     }
     _monita_pingere(&p, e);
 }

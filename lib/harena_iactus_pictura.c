@@ -1,6 +1,7 @@
 /* harena_iactus_pictura.c - vide harena_iactus_pictura.h */
 
 #include "harena_iactus_pictura.h"
+#include "heros_tractus.h"
 #include "statua.h"
 #include "statua_structor.h"
 #include "stereometria.h"
@@ -25,9 +26,10 @@
 #define VESTIGIUM_LONGUM 0.07f     /* secundae: linea post volantem */
 #define ARCUS_ALTUS    0.98f       /* manus supra pedes */
 #define ARCUS_ANTE     0.42f
-#define NERVI_Z        (-0.14f)    /* nervus laxus */
-#define NERVI_Y        0.68f
+#define NERVI_Z        HEROS_ARCUS_NERVUS
+#define NERVI_Y        HEROS_ARCUS_CORNU
 #define NERVI_TRACTUS  0.42f
+#define SCALAE_ERROR   0.05f       /* infra: mensura manet */
 
 /* glans simplex 0.9, magna 1.8: hae ipsae */
 hic_manens constans f32 ANULI_RADII[ANULI] = {
@@ -53,6 +55,11 @@ structura HarenaIactusPictura {
     Forma truncus;
     Forma arcus;                   /* manubrium in origine, frons +z */
     Forma nervus;
+    constans Statua* mensae[PUGNA_ATHLETAE];   /* statuae mensae */
+             f32 scalae[PUGNA_ATHLETAE];
+    HerosTractus tractus[PUGNA_ATHLETAE];
+             f32 ultimae[PUGNA_ATHLETAE];   /* tensiones, et quando */
+             f32 tempora[PUGNA_ATHLETAE];
 };
 
 interior StereometriaVector
@@ -538,60 +545,184 @@ _sagittam_locare (
         v->vz), _v(1.0f, 1.0f, 1.0f));
 }
 
-/* arcus in manu dum petitur, aliter in tergo */
+interior b32
+_arcum_gerit (
+    constans HarenaIactusLusor* l)
+{
+    redde l->gerit && l->manus.telum == TELUM_ARCUS;
+}
+
+/* locus manubrii et gyrus; arcus in manu dum petitur, aliter in
+ * tergo. Redde: in manu */
+interior b32
+_arcum_invenire (
+    constans HarenaIactusLusor* l,
+               constans HerosTractus* tractus,
+                                 f32  emissio,
+                                 f32  pars,
+                  StereometriaVector* locus,
+               StereometriaQuaternio* gyrus,
+                                 f32* z_nervi)
+{
+    f32 ad_x = l->spectat_x;
+    f32 ad_z = l->spectat_z;
+
+    locus->x = l->locus[ZEPHYRUM][ZEPHYRUM] + (l->locus[I][ZEPHYRUM]
+        - l->locus[ZEPHYRUM][ZEPHYRUM]) * pars;
+    locus->y = l->locus[ZEPHYRUM][I] + (l->locus[I][I]
+        - l->locus[ZEPHYRUM][I]) * pars + ARCUS_ALTUS;
+    locus->z = l->locus[ZEPHYRUM][II] + (l->locus[I][II]
+        - l->locus[ZEPHYRUM][II]) * pars;
+    *gyrus = _gyrus((f32)atan2((f64)ad_x, (f64)ad_z));
+    si (l->manus.tendit || l->manus.series || l->vultus > 0.0f)
+    {
+        si (tractus->valet)
+        {
+            HerosTractusGradus g;
+
+            heros_tractus_gradum(tractus, l->manus.tendit
+                ? l->manus.tensio : emissio, &g);
+            locus->x += ad_x * g.ante - ad_z * tractus->dextra;
+            locus->y += tractus->altum - ARCUS_ALTUS;
+            locus->z += ad_z * g.ante + ad_x * tractus->dextra;
+            *gyrus = stereometria_quaternio_multiplicare(*gyrus,
+                stereometria_quaternio_ex_axe(_v(0.0f, 0.0f, 1.0f),
+                    g.inclinatio));
+            *z_nervi = l->manus.tendit ? g.nervus / tractus->arcus
+                : NERVI_Z;
+            redde VERUM;
+        }
+        locus->x += ad_x * ARCUS_ANTE;
+        locus->z += ad_z * ARCUS_ANTE;
+        *z_nervi = NERVI_Z - NERVI_TRACTUS * l->manus.tensio;
+        redde VERUM;
+    }
+    locus->x -= ad_x * 0.3f;
+    locus->z -= ad_z * 0.3f;
+    *gyrus    = stereometria_quaternio_multiplicare(*gyrus,
+        stereometria_quaternio_multiplicare(
+        stereometria_quaternio_ex_axe(_v(0.0f, 0.0f, 1.0f), 0.6f),
+        _gyrus(PI)));
+    *z_nervi  = NERVI_Z;
+    redde FALSUM;
+}
+
+vacuum
+harena_iactus_picturam_figurae (
+    HarenaIactusPictura* p,
+                    i32  lusor,
+        constans Statua* statua,
+                    f32  scala)
+{
+    i32 k;
+
+    si (   lusor >= PUGNA_ATHLETAE || (p->mensae[lusor] == statua
+        && fabs((f64)(scala - p->scalae[lusor])) <= (f64)(SCALAE_ERROR
+            * p->scalae[lusor])))
+    {
+        redde;
+    }
+    per (k = ZEPHYRUM; k < PUGNA_ATHLETAE; k++)
+    {
+        /* socius eandem figuram iam gerit */
+        si (   p->mensae[k] == statua && p->scalae[k] == scala
+            && k            != lusor)
+        {
+            p->tractus[lusor]  = p->tractus[k];
+            p->mensae[lusor]   = statua;
+            p->scalae[lusor]   = scala;
+            redde;
+        }
+    }
+    p->mensae[lusor] = statua;
+    p->scalae[lusor] = scala;
+    (vacuum)heros_tractum_metiri(&p->tractus[lusor], statua, scala);
+}
+
+HerosArcus
+harena_iactus_arcum_invenire (
+    constans HarenaIactusPictura* p,
+           constans HarenaIactus* iactus,
+                             i32  lusor,
+                             f32  mundi)
+{
+                    HerosArcus  a;
+         StereometriaQuaternio  gyrus;
+                           f32  z_nervi;
+    constans HarenaIactusLusor* l;
+
+    memset(&a, ZEPHYRUM, magnitudo(a));
+    si (!iactus->agitur || lusor >= PUGNA_ATHLETAE)
+    {
+        redde a;
+    }
+    l = &iactus->lusores[lusor];
+    si (!_arcum_gerit(l))
+    {
+        redde a;
+    }
+    a.intentus = _arcum_invenire(l, &p->tractus[lusor],
+        heros_tractus_emissio(p->ultimae[lusor], mundi
+            - p->tempora[lusor]),
+        harena_iactus_pars(iactus, mundi), &a.manubrium, &gyrus,
+        &z_nervi);
+    a.tractus  = p->tractus[lusor];
+    a.tendit   = l->manus.tendit;
+    a.tensio   = l->manus.tensio;
+    a.ante     = _v(l->spectat_x, 0.0f, l->spectat_z);
+    a.nervus  = stereometria_addere(a.manubrium,
+        stereometria_quaternio_vertere(gyrus, _v(0.0f, 0.0f, z_nervi
+            * (a.intentus && a.tractus.valet ? a.tractus.arcus
+                : 1.0f))));
+    redde a;
+}
+
 interior vacuum
 _arcum_locare (
           HarenaIactusPictura* p,
    constans HarenaIactusLusor* l,
+       constans HerosTractus* corpus,
+                          f32  emissio,
          constans IactusForma* forma,
                 StatuaLocatae* index,
                           f32  pars)
 {
-                      f32 x = l->locus[ZEPHYRUM][ZEPHYRUM]
-                          + (l->locus[I][ZEPHYRUM]
-                          - l->locus[ZEPHYRUM][ZEPHYRUM]) * pars;
-                      f32 y = l->locus[ZEPHYRUM][I] + (l->locus[I][I]
-                          - l->locus[ZEPHYRUM][I]) * pars
-                          + ARCUS_ALTUS;
-                      f32 z = l->locus[ZEPHYRUM][II] + (l->locus[I][II]
-                          - l->locus[ZEPHYRUM][II]) * pars;
-                      f32 ad_x     = l->spectat_x;
-                      f32 ad_z     = l->spectat_z;
-                      f32 tensio   = l->manus.tensio;
-                      f32 z_nervi  = NERVI_Z - NERVI_TRACTUS * tensio;
-                      b32 tendit   = l->manus.tendit || l->manus.series;
-    StereometriaQuaternio gyrus   = _gyrus((f32)atan2((f64)ad_x,
-        (f64)ad_z));
+                      f32 x;
+                      f32 y;
+                      f32 z;
+                      f32 ad_x    = l->spectat_x;
+                      f32 ad_z    = l->spectat_z;
+                      f32 tensio  = l->manus.tensio;
+                      f32 z_nervi;
+                      f32 scala   = 1.0f;
+    StereometriaQuaternio gyrus;
        StereometriaVector tractus;
+       StereometriaVector locus;
                       i32 k;
 
-    si (!l->gerit || l->manus.telum != TELUM_ARCUS)
+    si (!_arcum_gerit(l))
     {
         redde;
     }
-    si (tendit || l->vultus > 0.0f)
+    si (   _arcum_invenire(l, corpus, emissio, pars, &locus, &gyrus,
+        &z_nervi)
+        && corpus->valet)
     {
-        x += ad_x * ARCUS_ANTE;
-        z += ad_z * ARCUS_ANTE;
+        scala = corpus->arcus;
     }
-    alioquin
-    {
-        x -= ad_x * 0.3f;
-        z -= ad_z * 0.3f;
-        gyrus    = stereometria_quaternio_multiplicare(gyrus,
-            stereometria_quaternio_multiplicare(
-            stereometria_quaternio_ex_axe(_v(0.0f, 0.0f, 1.0f), 0.6f),
-            _gyrus(PI)));
-        z_nervi  = NERVI_Z;
-    }
-    _locare(index, &p->arcus, _v(x, y, z), gyrus, _v(1.0f, 1.0f, 1.0f));
+    x = locus.x;
+    y = locus.y;
+    z = locus.z;
+    _locare(index, &p->arcus, _v(x, y, z), gyrus, _v(scala, scala,
+        scala));
     tractus = stereometria_quaternio_vertere(gyrus, _v(0.0f, 0.0f,
-        z_nervi));
+        z_nervi * scala));
     tractus = _v(x + tractus.x, y + tractus.y, z + tractus.z);
     per (k = ZEPHYRUM; k < II; k++)
     {
         StereometriaVector cornu = stereometria_quaternio_vertere(gyrus,
-            _v(0.0f, k ? NERVI_Y : -NERVI_Y, NERVI_Z));
+            _v(0.0f, (k ? NERVI_Y : -NERVI_Y) * scala,
+            NERVI_Z * scala));
 
         _lineam_locare(index, &p->nervus, _v(x + cornu.x, y + cornu.y, z
             + cornu.z), tractus, 0.022f);
@@ -834,9 +965,16 @@ harena_iactus_locare (
     {
         si (iactus->lusores[k].manus.telum == TELUM_ARCUS)
         {
+            si (iactus->lusores[k].manus.tendit)
+            {
+                p->ultimae[k] = iactus->lusores[k].manus.tensio;
+                p->tempora[k] = mundi;
+            }
             _lineas_locare(p, &iactus->lusores[k], k, index);
-            _arcum_locare(p, &iactus->lusores[k], &iactus->formae[k],
-                index, pars);
+            _arcum_locare(p, &iactus->lusores[k], &p->tractus[k],
+                heros_tractus_emissio(p->ultimae[k], mundi
+                    - p->tempora[k]),
+                &iactus->formae[k], index, pars);
         }
         alioquin
         {

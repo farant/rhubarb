@@ -75,7 +75,8 @@ horologium_ludi_incipere (
     si (h->genus == HOROLOGIUM_LUDI_VERUM)
     {
         /* quadrum primum moram non exspectat */
-        h->prius -= h->mora;
+        h->prius    -= h->mora;
+        h->debitum  = h->prius + h->mora;
     }
     h->finis = secundae > ZEPHYRUM ? h->prius + secundae * (s64)M
         : ZEPHYRUM;
@@ -94,14 +95,14 @@ s64
 horologium_ludi_mora (
     constans HorologiumLudi* h)
 {
-    s64 fluxit;
+    s64 nunc;
 
     si (h->genus != HOROLOGIUM_LUDI_VERUM)
     {
         redde ZEPHYRUM;
     }
-    fluxit = h->fons() - h->prius;
-    redde fluxit >= h->mora ? (s64)ZEPHYRUM : h->mora - fluxit;
+    nunc = h->fons();
+    redde nunc >= h->debitum ? (s64)ZEPHYRUM : h->debitum - nunc;
 }
 
 b32
@@ -117,10 +118,12 @@ horologium_ludi_quadrum (
     }
     nunc = horologium_ludi_nunc(h);
     si (   h->genus == HOROLOGIUM_LUDI_VERUM
-        && nunc - h->prius < h->mora)
+        && nunc < h->debitum)
     {
         redde FALSUM;
     }
+    h->debitum  = (nunc - h->debitum < h->mora ? h->debitum : nunc)
+        + h->mora;
     *transacta  = nunc - h->prius;
     h->prius    = nunc;
     redde VERUM;
@@ -192,4 +195,63 @@ quadrorum_census_medium_praesentationis (
 {
     redde census->quadra > ZEPHYRUM
         ? (f64)census->ms_praesentationis / (f64)census->quadra : 0.0;
+}
+
+vacuum
+quadrorum_caudam_addere (
+    QuadrorumCauda* cauda,
+               s64  nunc)
+{
+    cauda->fines[cauda->numerus % (QUADRORUM_CAUDA + I)] = nunc;
+    cauda->numerus++;
+}
+
+f64
+quadrorum_cauda_medium (
+    constans QuadrorumCauda* cauda)
+{
+    i32 spatia;
+    i32 ultimus;
+
+    si (cauda->numerus < II)
+    {
+        redde 0.0;
+    }
+    ultimus  = cauda->numerus - I;
+    spatia   = ultimus < QUADRORUM_CAUDA ? ultimus : QUADRORUM_CAUDA;
+    redde (f64)(cauda->fines[ultimus % (QUADRORUM_CAUDA + I)]
+        - cauda->fines[(ultimus - spatia) % (QUADRORUM_CAUDA + I)])
+        / (f64)spatia;
+}
+
+vacuum
+quadrorum_tardos_addere (
+    QuadrorumTardi* tardi,
+               s64  nunc)
+{
+    s64 ms;
+
+    si (!tardi)
+    {
+        redde;
+    }
+    si (tardi->fines == ZEPHYRUM)
+    {
+        tardi->initium  = nunc;
+        tardi->prius    = nunc;
+    }
+    ms            = nunc - tardi->prius;
+    tardi->prius  = nunc;
+    tardi->fines++;
+    si (nunc - tardi->initium <= QUADRORUM_TARDORUM_MORA)
+    {
+        redde;
+    }
+    tardi->quadra++;
+    tardi->tarda      += ms > QUADRUM_TARDUM ? I : ZEPHYRUM;
+    tardi->haerentia  += ms > QUADRUM_HAERENS ? I : ZEPHYRUM;
+    si (ms > tardi->ms_maximum)
+    {
+        tardi->ms_maximum = ms;
+    }
 }

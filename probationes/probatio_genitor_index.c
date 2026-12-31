@@ -8,6 +8,7 @@
 #include "internamentum.h"
 #include "mandatum.h"
 #include "genitor_index.h"
+#include <stdio.h>
 #include <string.h>
 
 interior vacuum
@@ -198,6 +199,93 @@ _sectio_pictura (
     piscina_destruere(piscina);
 }
 
+/* quot textus picti hoc dicant */
+interior i32
+_picti (
+               Mandata* md,
+    constans character* textus)
+{
+    i32 n = ZEPHYRUM;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < mandata_numerus(md); k++)
+    {
+        Mandatum* m = mandata_obtinere(md, k);
+
+        si (   m->genus == MANDATUM_TEXTUS
+            && chorda_aequalis_literis(m->textus, textus))
+        {
+            n++;
+        }
+    }
+    redde n;
+}
+
+/* index longus: volvitur, electus et reditus semper picti */
+interior vacuum
+_sectio_volubilis (
+    CredoContextus* c)
+{
+    hic_manens constans s32 ALTITUDINES[] = {
+        93, 240, 540, 900, 1440
+    };
+    GenitorIndex x;
+             i32 j;
+             i32 k;
+
+    (vacuum)c;
+    memset(&x, ZEPHYRUM, magnitudo(x));
+    CREDO_AEQUALIS_I32 (genitor_index_aptare(NIHIL, M, VIII, II), I);
+    CREDO_AEQUALIS_I32 (genitor_index_primus(NIHIL), ZEPHYRUM);
+
+    CREDO_GRADUS ("brevis totus videtur, scala non supra summam");
+    x.apertus = VERUM;
+    genitor_index_vacare(&x, "projects");
+    (vacuum)genitor_index_addere(&x, "unus");
+    (vacuum)genitor_index_addere(&x, "duo");
+    CREDO_AEQUALIS_I32 (genitor_index_aptare(&x, M, VIII, II), II);
+    CREDO_AEQUALIS_I32 (genitor_index_primus(&x), ZEPHYRUM);
+
+    CREDO_GRADUS ("longus: quisque electus et reditus picti, index"
+        " in pictura manet");
+    genitor_index_vacare(&x, "projects");
+    per (k = ZEPHYRUM; k < L; k++)
+    {
+        character linea[XVI];
+
+        sprintf(linea, "ordo %u", (insignatus integer)k);
+        (vacuum)genitor_index_addere(&x, linea);
+    }
+    (vacuum)genitor_index_addere(&x, "back to the world");
+    x.fixi = I;
+    per (j = ZEPHYRUM; j < V; j++)
+    {
+        i32 scala  = genitor_index_aptare(&x, ALTITUDINES[j], II, IV);
+        s32 alta   = ZEPHYRUM;
+
+        genitor_index_mensura(&x, scala, NIHIL, &alta);
+        CREDO_VERUM (alta + IV <= ALTITUDINES[j]);
+        per (k = ZEPHYRUM; k < x.numerus; k++)
+        {
+            Piscina* piscina = piscina_generare_dynamicum("volubilis",
+                (memoriae_index)MXXIV * MXXIV);
+            Mandata* md = mandata_creare(piscina,
+                internamentum_creare(piscina));
+
+            CREDO_AEQUALIS_S32 (x.electus, (s32)k);
+            genitor_index_pingere(&x, md, ZEPHYRUM, ZEPHYRUM, scala);
+            CREDO_AEQUALIS_I32 (_picti(md, x.ordines[k]), I);
+            CREDO_AEQUALIS_I32 (_picti(md, "back to the world"), I);
+            genitor_index_movere(&x, I);
+            piscina_destruere(piscina);
+        }
+        CREDO_AEQUALIS_S32 (x.electus, ZEPHYRUM);
+    }
+    /* sursum a primo: statim ad reditum */
+    genitor_index_movere(&x, -I);
+    CREDO_AEQUALIS_S32 (x.electus, (s32)x.numerus - I);
+}
+
 /* nota: textus fractus, auxilium proprium, nullus electus */
 interior vacuum
 _sectio_nota (
@@ -288,6 +376,7 @@ _sectio_nota (
 hic_manens constans CredoSectio SECTIONES[] = {
     { "ordines", _sectio_ordines, NIHIL, NIHIL, NIHIL, NIHIL },
     { "pictura", _sectio_pictura, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "volubilis", _sectio_volubilis, NIHIL, NIHIL, NIHIL, NIHIL },
     { "nota", _sectio_nota, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

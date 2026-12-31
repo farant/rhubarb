@@ -31,6 +31,9 @@
 #   acta/<probatio>.txt      effusio cursus
 #   acta/<probatio>.cl.txt   effusio compilationis et nexus
 #   fontes/<dir>.txt         effusio compilationis fontium
+#   ../fractae/<probatio>.<commissum>.<tempus>.txt   effusio cursus
+#                      fracti: EXTRA fructus, qui initio delentur, ne
+#                      iteratio causam prioris deleat
 # Exitus: 0 omnes virides | 1 aliqua fracta aut non aedificata |
 #         2 apparatus
 #
@@ -238,6 +241,15 @@ export VEXILLA_PROBATIONIS NUMERUS
 xargs -P "$OPERARII" -I{} bash -c 'probatio_nuntiata {}' < "$EX/electae.txt"
 
 cat "$EX"/acta/*.res | sort > "$EX/summa.txt"
+# effusiones fractarum servantur: cursus proximus $EX initio delet
+SERVATAE="build/porta_windows/fractae"
+COMMISSUM="$(git rev-parse --short HEAD 2>/dev/null || echo ignotum)"
+TEMPUS="$(date +%Y%m%d-%H%M%S)"
+while read -r t status _; do
+    [ "$status" = "FRACTA" ] || continue
+    mkdir -p "$SERVATAE"
+    cp "$EX/acta/$t.txt" "$SERVATAE/$t.$COMMISSUM.$TEMPUS.txt"
+done < "$EX/summa.txt"
 VIRIDES="$(grep -c ' VIRIDIS$' "$EX/summa.txt")"
 FRACTAE="$(grep -c ' FRACTA ' "$EX/summa.txt")"
 NON="$(grep -c ' NON_AEDIFICATA ' "$EX/summa.txt")"

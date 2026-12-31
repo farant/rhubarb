@@ -107,4 +107,17 @@ genitor_scaena_plagula_applicare (
                      constans f32* dispersiones,
           GenitorScaenaDescriptio* descriptio);
 
+/*
+ * genitor_scaena_plagula_fixa - quae parametra genitoris @g tabella
+ * mutare NON potest, quia omnis regula eius ea figit
+ *
+ * @fixa: GENITOR_PARAMETRA_MAXIMA loci, omnes scribuntur. Plagula
+ *        NIHIL aut sine regulis genitoris: omnia FALSUM
+ */
+vacuum
+genitor_scaena_plagula_fixa (
+    constans GenitorScaenaPlagula* plagula,
+                 constans Genitor* g,
+                              b32* fixa);
+
 #endif /* GENITOR_SCAENA_PLAGULA_H */

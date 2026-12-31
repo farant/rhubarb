@@ -26,10 +26,14 @@
 /* <aedilis corpus="lib/possessiones.c"/> */
 
 #include "artes.h"
+#include "charta_notitia.h"
+#include "circuli_nota.h"
+#include "eruditio.h"
 #include "latina.h"
 #include "ludus_servatus.h"
 #include "peculium.h"
 #include "piscina.h"
+#include "stelae_notae.h"
 
 #define POSSESSIONES_PERSONA_MENSURA  XLVIII  /* cum fine */
 #define POSSESSIONES_TITULUS_MENSURA  XXXII
@@ -39,19 +43,35 @@
  * fieri non potuit, possessiones_aperire NIHIL reddit.
  * I: arcus (possessiones.arcus); II: persona et titulus; III: ictus
  * (ramo solo, ante iunctionem); IV: locus; V: ictus
- * (possessiones.ictus) iuncti: plagula IV sine ictu esse potest */
-#define POSSESSIONES_GRADUS  V
+ * (possessiones.ictus) iuncti: plagula IV sine ictu esse potest; VI:
+ * tempus; VII: eruditio; VIII: lapides scripti mundi
+ * (possessiones.stelae); IX: locus in insula nova
+ * (possessiones.locus_insulae); X: quid in charta notum sit
+ * (possessiones.charta, possessiones.charta_insulae); XI: optima in circulis undae
+ * (possessiones.circuli) */
+#define POSSESSIONES_GRADUS  XI
 
 /* ubi lusor in mundo ultimum stetit. Centesimae et gradus integri: idem
  * locus eandem lineam dat */
 nomen structura {
     s32 notus;       /* ZEPHYRUM: nullus, cetera nihil valent */
     s32 terrenum;    /* semen mundi */
-    s32 orbis;       /* latus insulae */
+    s32 orbis;       /* latus insulae (stelae_orbis_clavis) */
     s32 x;           /* centesimae */
     s32 z;
     s32 gyrus;       /* oculi, gradus 0..359 */
 } PossessionesLocus;
+
+#define POSSESSIONES_DIEI_MINUTAE  1440u
+#define POSSESSIONES_DIES_MAXIMI   1000000u
+
+/* quota hora et quod tempus anni personae sit */
+nomen structura {
+    s32 notus;       /* ZEPHYRUM: nullum, cetera nihil valent */
+    s32 minuta;      /* diei, 0 .. 1439 */
+    s32 anni;        /* 0 ver .. III hiems */
+    s32 dies;        /* in tempore anni praesenti acti */
+} PossessionesTempus;
 
 /* textus post finem zephyris impletur (possessiones_nominare):
  * structurae octetis conferuntur */
@@ -64,6 +84,14 @@ nomen structura {
    character titulus[POSSESSIONES_TITULUS_MENSURA];  /* nomen lusoris;
                             * vacuum licet */
     PossessionesLocus locus;
+   PossessionesTempus tempus;
+             Eruditio eruditio;    /* litterae et verba linguarum */
+          StelaeNotae stelae;      /* quae littera in quo lapide */
+    PossessionesLocus locus_insulae;   /* in insula nova; locus: in
+                            * vetere (ambulator_mundi.h) */
+        ChartaMemoria charta;          /* quid in insula vetere notum */
+        ChartaMemoria charta_insulae;  /* et in nova */
+          CirculiNota circuli;         /* optima in circulis undae */
 } Possessiones;
 
 nomen structura PossessionesServatae PossessionesServatae;   /* opacum */

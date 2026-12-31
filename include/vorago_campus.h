@@ -12,6 +12,7 @@
  *     <pone copia="acervus" x="4" z="-2" gradus="30"/>
  *     <res forma="saxum_3" mensura="0.6" x="2" z="1"/>
  *     <res forma="palus" x="0" z="5" numerus="8" passus_x="1.2"/>
+ *     <murus x="0" z="-4" radius="3" ordines="10"/>
  *   </campus>
  *
  * LOCUS rei: x dextrorsum, z ad spectatorem, y PES supra solum
@@ -23,6 +24,10 @@
  *
  * ORDO: 'numerus' rerum, quaeque 'passus_*' a priore. COPIA: res quae
  * simul ponuntur ('pone'), etiam saepius; copia copiam non habet.
+ *
+ * MURUS: turris (cum 'radius') aut murus rectus (cum 'x_finis',
+ * 'z_finis'), vorago_murus.h. Lapis quisque res est, post res ceteras
+ * quae ante eum in plagula sunt.
  *
  * ID nihil est: res numero suo, ordine plagulae, noscuntur.
  *
@@ -42,9 +47,11 @@
 #include "stereometria.h"
 #include "vorago_formae.h"
 #include "vorago_mores.h"
+#include "vorago_murus.h"
 
-#define VORAGO_FORMAE_MAXIMAE  XXXII    /* diversae in campo uno */
-#define VORAGO_RES_MAXIMAE     DXII
+#define VORAGO_FORMAE_MAXIMAE  LXIV     /* diversae in campo uno */
+#define VORAGO_RES_MAXIMAE     2048u
+#define VORAGO_MURI_MAXIMI     XVI
 #define VORAGO_RADIUS_MAXIMUS  60.0f
 #define VORAGO_CAUSA_MAXIMA    CC       /* STML_STRICTE_CAUSA */
 #define VORAGO_TITULUS_MAXIMUS  LXIV
@@ -56,6 +63,8 @@ nomen enumeratio {
     VORAGO_ASPECTUS_OVILE,
     VORAGO_ASPECTUS_FORUM,
     VORAGO_ASPECTUS_LAPICIDINA,
+    VORAGO_ASPECTUS_TURRIS,
+    VORAGO_ASPECTUS_CASTRUM,
     VORAGO_ASPECTUS_NUMERUS
 } VoragoAspectus;
 
@@ -66,6 +75,9 @@ nomen structura {
                       f32 y;
                       f32 z;
     StereometriaQuaternio versio;    /* circa axem verticalem */
+                      i32 murus;     /* index + I; ZEPHYRUM: res
+                                      * soluta */
+                      i32 cellula;   /* in muro */
 } VoragoRes;
 
 nomen structura {
@@ -80,6 +92,8 @@ nomen structura {
                i32 formarum;
          VoragoRes res[VORAGO_RES_MAXIMAE];
                i32 numerus;
+       VoragoMurus muri[VORAGO_MURI_MAXIMI];
+               i32 murorum;
          character causa[VORAGO_CAUSA_MAXIMA];
 } VoragoCampus;
 

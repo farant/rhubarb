@@ -1,0 +1,27 @@
+/* reticulum.umbrator - numeri explorantium ex machina computatrice in
+ * metam RGBA16F (lux_resultans.h): quadratum unum per texellum, nam
+ * texturae fluitantes aliter scribi non possunt. */
+
+truncus Reticulum : propria {
+    f4 meta;             /* xy mensura */
+}
+
+structura Vertex {
+    f4 locus : positio;
+    f4 valor;
+}
+
+vertex Vertex vertices (f2 angulus, f2 texellum, f4 valor)
+{
+    Vertex v;
+    f2     t = (texellum + angulus) / propria.meta.xy;
+
+    v.locus = f4(t.x * 2.0 - 1.0, 1.0 - t.y * 2.0, 0.0, 1.0);
+    v.valor = valor;
+    redde v;
+}
+
+pixelum f4 pixela (Vertex v)
+{
+    redde v.valor;
+}

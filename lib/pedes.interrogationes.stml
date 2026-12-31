@@ -1,0 +1,29 @@
+<interrogationes unitas="pedes">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I stop a walking figure's feet from sinking into a slope?
+    <responsum symbolum="pedes_initiare pedes_aptare">Keep one Pedes per
+      figure. Each frame, after the walk cycle and after the arms, call
+      pedes_aptare with the skeleton, the matrices, the figure's place in
+      the world and a function that gives the ground's height at a point.
+      The soles tilt, the knees bend and the hips follow. Tail, bag and
+      cloth come after it.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does the ground function get asked for two kinds of height?
+    <responsum symbolum="PedesSolum">On a hillside the height must be smooth,
+      or the foot trembles over the ground table's cells. On stairs it must
+      be the real, abrupt step, or the foot stands on a ramp that is not
+      there. pedes_aptare looks at a few points around each foot, decides
+      how much of a staircase it is, and mixes the two.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>does it change how fast the figure moves or what it bumps into?
+    <responsum symbolum="pedes_aptare">No. It only changes the matrices it is
+      given. Where the figure is, its speed, its jump and its collisions
+      belong to the caller and are only read.</responsum>
+  </interrogatio>
+
+</interrogationes>

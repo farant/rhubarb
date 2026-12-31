@@ -11,6 +11,11 @@
  *       campus infixus aut plagula: res, partes, triangula; num semper
  *       perfici possit; deinde dux eum ludit et tempora graduum dicit.
  *       Sine nomine: campi infixi omnes.
+ *       Ambitus FILA=N: gradus cum N operariis.
+ *
+ *   soni [-basis VIA]
+ *       soni ludi: longitudo, apex, sonoritas. Cum -basis plagulae
+ *       VIA_TITULUS_N.wav. Nihil sonatur.
  *
  * Exitus: 0 | 1 campus perfici nequit aut fractum | 2 usus pravus.
  */
@@ -24,8 +29,12 @@
 #include "imago_png.h"
 #include "imago_typus.h"
 #include "mathematica.h"
+#include "opifices.h"
 #include "piscina.h"
 #include "provenientia.h"
+#include "sonoritas.h"
+#include "sonus.h"
+#include "sonus_wav.h"
 #include "statua.h"
 #include "statua_pictura.h"
 #include "statua_structor.h"
@@ -34,11 +43,15 @@
 #include "vorago_acta.h"
 #include "vorago_campi.h"
 #include "vorago_campus.h"
+#include "vorago_caverna.h"
 #include "vorago_dux.h"
 #include "vorago_formae.h"
 #include "vorago_ludus.h"
 #include "vorago_mensurae.h"
+#include "vorago_soni.h"
+#include <math.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 externus constans ProvenientiaRelatio provenientia_vorago_specimen;
@@ -49,14 +62,17 @@ externus constans ProvenientiaRelatio provenientia_vorago_specimen;
 #define RES_PAGINAE    (COLUMNAE * ORDINES / II)
 #define CIRCULI        XLVIII
 #define GRADUS_DUCIS   36000u
+#define ACERVI_GRADUS  3600u
 #define PARS_COSTAE    0.004f    /* crassitudo per extensionem */
+#define VIAE_MAXIMAE   512u
 
 interior integer
 _usus (vacuum)
 {
     fprintf(stderr,
         "usage: vorago_specimen formae [-basis PATH] [SHAPE ...]\n"
-        "       vorago_specimen campus [NAME|FILE]\n");
+        "       vorago_specimen campus [NAME|FILE]\n"
+        "       vorago_specimen soni [-basis PATH]\n");
     redde II;
 }
 
@@ -410,6 +426,25 @@ _formas_monstrare (
  * Campi
  * ================================================== */
 
+/* NIHIL: filum unum */
+hic_manens Opifices* opifices = NIHIL;
+
+/* lapides soluti nondum devorati */
+interior i32
+_lapides_soluti (
+    constans VoragoLudus* ludus)
+{
+    i32 summa = ZEPHYRUM;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < ludus->campus->numerus; k++)
+    {
+        summa += ludus->campus->res[k].murus && !ludus->stantes[k]
+            && !ludus->cibi[k].devoratus ? I : ZEPHYRUM;
+    }
+    redde summa;
+}
+
 interior b32
 _ducem_ludere (
     VoragoLudus* ludus)
@@ -418,19 +453,27 @@ _ducem_ludere (
           f64 summa     = 0.0;
           f64 pessimus  = 0.0;
           i32 supra     = ZEPHYRUM;
+          i32 vigiles   = ZEPHYRUM;
+          i32 soluti    = ZEPHYRUM;
 
     memset(&dux, ZEPHYRUM, magnitudo(dux));
     dum (!ludus->vicit && ludus->gradus < GRADUS_DUCIS)
     {
         VoragoVoluntas v = vorago_acta_rotundare(vorago_dux_voluntas(
             &dux, ludus));
-                   f64 initium = tempus_nunc();
+         CorporaNumeri numeri;
+                   i32 laxi     = _lapides_soluti(ludus);
+                   f64 initium  = tempus_nunc();
 
-        (vacuum)vorago_ludus_gradi(ludus, &v, NIHIL);
+        (vacuum)vorago_ludus_gradi(ludus, &v, opifices);
         initium   = (tempus_nunc() - initium) * 1000.0;
         summa     += initium;
         pessimus  = initium > pessimus ? initium : pessimus;
         supra     += initium > 4.0 ? I : ZEPHYRUM;
+        corpora_numeri(ludus->mundus, &numeri);
+        vigiles   = numeri.vigilantia > vigiles ? numeri.vigilantia
+            : vigiles;
+        soluti    = laxi > soluti ? laxi : soluti;
     }
     imprimere("  scripted hole: %s after %.1f s, %u left, hole %.2f m,"
         " end %08x\n", ludus->vicit ? "finished" : "NOT finished",
@@ -438,7 +481,65 @@ _ducem_ludere (
         (f64)ludus->fauces.radius, vorago_ludus_sigillum(ludus));
     imprimere("  step: mean %.3f ms, worst %.2f ms, %u over 4 ms\n",
         summa / (f64)ludus->gradus, pessimus, supra);
+    imprimere("  at once: at most %u things awake, %u stones loose\n",
+        vigiles, soluti);
     redde ludus->vicit;
+}
+
+/* acervus rerum devoratarum: quam diu cadat, quanti gradus constent */
+interior b32
+_acervum_probare (
+    constans VoragoLudus* ludus,
+                 Piscina* piscina)
+{
+    VoragoCaverna* c;
+    CorporaNumeri  numeri;
+              f64  summa     = 0.0;
+              f64  pessimus  = 0.0;
+              f64  secunda   = 0.0;
+              f64  pessima   = 0.0;
+              i32  supra     = ZEPHYRUM;
+              i32  missae    = ZEPHYRUM;
+              i32  vigiles   = ZEPHYRUM;
+
+    c = (VoragoCaverna*)piscina_allocare_ordinatum(piscina,
+        magnitudo(*c), VIII);
+    si (!vorago_caverna_creare(c, ludus, piscina))
+    {
+        fprintf(stderr, "  the cavern could not be built\n");
+        redde FALSUM;
+    }
+    dum (!vorago_caverna_quiescit(c) && c->gradus < ACERVI_GRADUS)
+    {
+        f64 initium = tempus_nunc();
+
+        vorago_caverna_gradi(c, opifices);
+        initium   = (tempus_nunc() - initium) * 1000.0;
+        summa     += initium;
+        pessimus  = initium > pessimus ? initium : pessimus;
+        supra     += initium > 4.0 ? I : ZEPHYRUM;
+        secunda   += initium;
+        si (c->gradus % LX == ZEPHYRUM)
+        {
+            pessima = secunda > pessima ? secunda : pessima;
+            secunda = 0.0;
+        }
+        corpora_numeri(c->mundus, &numeri);
+        vigiles  = numeri.vigilantia > vigiles ? numeri.vigilantia
+            : vigiles;
+        missae   = c->missa == c->numerus && missae == ZEPHYRUM
+            ? c->gradus : missae;
+    }
+    corpora_numeri(c->mundus, &numeri);
+    imprimere("  pile: floor %.1f m, top %.1f m; all in after %.1f s,"
+        " at rest after %.1f s, %u awake; at most %u awake\n",
+        (f64)c->radius, (f64)c->culmen, (f64)missae / 60.0,
+        (f64)c->gradus / 60.0, numeri.vigilantia, vigiles);
+    imprimere("  pile step: mean %.3f ms, worst %.2f ms, %u over 4 ms,"
+        " worst second %.1f ms; contacts left out %u, end %08x\n",
+        summa / (f64)c->gradus, pessimus, supra, pessima,
+        numeri.paria_omissa, vorago_caverna_sigillum(c));
+    redde c->missa == c->numerus;
 }
 
 interior b32
@@ -511,7 +612,8 @@ _campum_probare (
             campus->formae[campus->res[v->artissima_res].forma].titulus,
             (f64)v->artissima);
     }
-    bene = _ducem_ludere(ludus) && v->semper;
+    bene = _ducem_ludere(ludus) && v->semper
+        && _acervum_probare(ludus, piscina);
     piscina_destruere(piscina);
     redde bene;
 }
@@ -524,6 +626,11 @@ _campos_probare (
     b32 bene = VERUM;
     i32 k;
 
+    si (getenv("FILA"))
+    {
+        opifices = opifices_creare((s32)atoi(getenv("FILA")),
+            piscina_generare_dynamicum("fila", M * M));
+    }
     si (argc > II)
     {
         redde _campum_probare(argv[II]) ? ZEPHYRUM : I;
@@ -531,6 +638,81 @@ _campos_probare (
     per (k = ZEPHYRUM; k < vorago_campi_numerus(); k++)
     {
         bene = _campum_probare(vorago_campi_titulus(k)) && bene;
+    }
+    redde bene ? ZEPHYRUM : I;
+}
+
+
+/* ==================================================
+ * Soni: mensurae, quod nemo aure iudicat
+ * ================================================== */
+
+interior vacuum
+_sonum_metiri (
+    VoragoSonusGenus  genus,
+                 i32  varia,
+             Piscina* piscina)
+{
+    SonoritasSummarium  s;
+          constans f32* x;
+                   f32* cum_silentio;
+                   f64  apex = 0.0;
+                   i32  longitudo;
+                   i32  k;
+
+    x = vorago_soni_exempla(genus, varia, piscina, &longitudo);
+    cum_silentio = (f32*)piscina_allocare(piscina, (longitudo
+        + SONUS_FREQUENTIA) * magnitudo(f32));
+    si (!x || !cum_silentio)
+    {
+        redde;
+    }
+    memset(cum_silentio, ZEPHYRUM, (longitudo + SONUS_FREQUENTIA)
+        * magnitudo(f32));
+    memcpy(cum_silentio, x, longitudo * magnitudo(f32));
+    per (k = ZEPHYRUM; k < longitudo; k++)
+    {
+        apex = fabs((f64)x[k]) > apex ? fabs((f64)x[k]) : apex;
+    }
+    s.momentanea_maxima = 0.0f;
+    (vacuum)sonoritas_metiri(cum_silentio, longitudo + SONUS_FREQUENTIA,
+        I, SONUS_FREQUENTIA, ZEPHYRUM, NIHIL, NIHIL, &s, piscina);
+    imprimere("%-13s %u  %4.0f ms  peak %.2f  loudest %.1f LUFS  last"
+        " sample %.4f\n", vorago_soni_titulus(genus), varia,
+        1000.0 * (f64)longitudo / (f64)SONUS_FREQUENTIA, apex,
+        (f64)s.momentanea_maxima, fabs((f64)x[longitudo - I]));
+}
+
+/* soni omnes; cum @basis etiam in plagulas WAV */
+interior integer
+_sonos_metiri (
+    constans character* basis,
+               Piscina* piscina)
+{
+    b32 bene = VERUM;
+    i32 g;
+    i32 k;
+
+    per (g = ZEPHYRUM; g < VORAGO_SONI; g++)
+    {
+        VoragoSonusGenus genus = (VoragoSonusGenus)g;
+
+        per (k = ZEPHYRUM; k < vorago_soni_variae(genus); k++)
+        {
+            character  via[VIAE_MAXIMAE];
+                  i32  longitudo;
+         constans f32* x;
+
+            _sonum_metiri(genus, k, piscina);
+            si (basis)
+            {
+                sprintf(via, "%.400s_%s_%u.wav", basis,
+                    vorago_soni_titulus(genus), k);
+                x = vorago_soni_exempla(genus, k, piscina, &longitudo);
+                bene = x && sonus_wav_scribere(via, x, longitudo, I,
+                    SONUS_FREQUENTIA, piscina) && bene;
+            }
+        }
     }
     redde bene ? ZEPHYRUM : I;
 }
@@ -551,6 +733,14 @@ principale (
     si (argc > I && strcmp(argv[I], "campus") == ZEPHYRUM)
     {
         redde _campos_probare(argc, argv);
+    }
+    si (argc > I && strcmp(argv[I], "soni") == ZEPHYRUM)
+    {
+        piscina = piscina_generare_dynamicum("vorago_specimen", M * M);
+        exitus = _sonos_metiri(argc > III && strcmp(argv[II], "-basis")
+            == ZEPHYRUM ? argv[III] : NIHIL, piscina);
+        piscina_destruere(piscina);
+        redde exitus;
     }
     si (argc < II || strcmp(argv[I], "formae") != ZEPHYRUM)
     {

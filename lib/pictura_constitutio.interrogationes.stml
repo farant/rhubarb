@@ -1,0 +1,20 @@
+<interrogationes unitas="pictura_constitutio">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I turn on the simpler potato picture for a slow machine?
+    <responsum symbolum="pictura_constitutio_instituere">It adds
+      pictura.tuber to the settings table, off by default. In the
+      walker the F3 key or left and right in the character list change
+      it; in the dungeon program it is the first line of the Tab
+      list.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>which picture settings does the potato picture use?
+    <responsum symbolum="pictura_tuberis_qualitas">Half resolution, a
+      1024 shadow map with half the reach, textures of at most 128, no
+      blur, no relief maps and the simple shader. The walker also draws
+      terrain to 3 tiles and grass to 1.</responsum>
+  </interrogatio>
+
+</interrogationes>

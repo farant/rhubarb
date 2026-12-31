@@ -43,6 +43,8 @@
 #include "statua.h"
 #include "statua_pictura.h"
 #include "mundus_solum.h"
+#include "terrenum_petra.h"
+#include "terrenum_tofus.h"
 #include "terrenum.h"
 #include "gramen.h"
 #include "opifices.h"
@@ -75,6 +77,8 @@ nomen structura {
     i32 soli_pendentes;      /* tesserae in ordine operum, nondum
                               * vivae */
     i32 graminis_pendentes;  /* gramina in ordine operum */
+    i32 relicta;             /* opera tesserarum dimissarum quae adhuc
+                              * currunt: formas regionis legunt */
     i32 arbores_omissae;     /* ab initio: ut saxa_omissa */
     i32 arborum;     /* tesserarum vivarum, nunc: quot pingendae */
     i32 saxorum;     /* idem */
@@ -114,6 +118,47 @@ vacuum
 terrenum_tesserae_rupem_ponere (
                  TerrenumTesserae* t,
     constans TerrenumRupesMateria* rupes);
+
+/*
+ * terrenum_tesserae_petras_ponere - SCHISTUM in rupibus vestitis
+ * tesserarum POSTHAC structarum admittere (terrenum_petra.h)
+ *
+ * @petrae: copiatur; NIHIL: granitum ubique, ut initio
+ * @lamina, @fractura: superficies schisti (schistus_superficies.h);
+ *         structurae copiantur, imagines non. NIHIL: colores plani
+ *
+ * SAXA quae in schisto iacent (terrenum_tesserae_saxa_ponere) tabulae
+ * planae fiunt, singulae aut in acervulis: petra soluta eadem est ac
+ * rupes vicina.
+ *
+ * Solum praeruptum nudum tesserae cuius medium in schisto iacet
+ * fracturam induit, ne inter tabulas granitum appareat.
+ */
+vacuum
+terrenum_tesserae_petras_ponere (
+                 TerrenumTesserae* t,
+          constans TerrenumPetrae* petrae,
+    constans TerrenumRupesMateria* lamina,
+    constans TerrenumRupesMateria* fractura);
+
+/*
+ * terrenum_tesserae_tofum_ponere - TOFUM in rupibus vestitis
+ * tesserarum POSTHAC structarum admittere (terrenum_tofus.h)
+ *
+ * @tofus: copiatur; NIHIL: nusquam, ut initio
+ * @dura, @mollis: superficies tofi (tofus_superficies.h), coloribus
+ *         strati hic tinctae; tabulas tres habeant, aliter colores
+ *         plani
+ * @nuda: quod solum praeruptum nudum in tofo induit (iam tincta);
+ *         NIHIL: ut alibi
+ */
+vacuum
+terrenum_tesserae_tofum_ponere (
+                 TerrenumTesserae* t,
+           constans TerrenumTofus* tofus,
+    constans TerrenumRupesMateria* dura,
+    constans TerrenumRupesMateria* mollis,
+    constans TerrenumRupesMateria* nuda);
 
 /*
  * terrenum_tesserae_vestitum_ponere - rupes VESTITAE (terrenum_moles.h)
@@ -202,6 +247,18 @@ terrenum_tesserae_opifices_ponere (
             Opifices* opifices);
 
 /*
+ * terrenum_tesserae_molium_limitem_ponere - quot moles rupium SIMUL
+ * in ordine operum sint: quaeque memoriam operis sui tenet dum
+ * struitur. Mundus idem est, solum tardius vestitur.
+ *
+ * @limes: ZEPHYRUM: quot operarii (ordinarie)
+ */
+vacuum
+terrenum_tesserae_molium_limitem_ponere (
+    TerrenumTesserae* t,
+                 i32  limes);
+
+/*
  * terrenum_tesserae_saxa_ponere - FORMAE SAXORUM: statuae (saxa
  * graniti generata) quae pro saxis terreni ponuntur
  *
@@ -244,8 +301,15 @@ terrenum_tesserae_saxa_ponere (
  * Ante tesseras structas vocetur: tessera iam structa tabulam suam
  * non rescribit. Statuae vivant quamdiu copia NEC MUTENTUR.
  *
- * @numerus: 0 (aut opera NIHIL): opera tolluntur
- * Redde: numerus acceptorum (summum TERRENUM_TESSERAE_OPERA_MAXIMA)
+ * DUAE PARTES: haec FIXA est (oppidum, coni, castellum unum);
+ * terrenum_tesserae_opera_mutare partem MOBILEM ponit (antra, castra,
+ * lapides scripti, castella situum). Quaeque suam solam substituit;
+ * fixa prior stat, ordo ergo semper idem est, utra prius posita sit.
+ * Ambae simul TERRENUM_TESSERAE_OPERA_MAXIMA locos habent: fixa locos
+ * suos primum capit.
+ *
+ * @numerus: 0 (aut opera NIHIL): opera fixa tolluntur
+ * Redde: numerus acceptorum huius partis
  */
 #define TERRENUM_TESSERAE_OPERA_MAXIMA LXIV
 
@@ -265,6 +329,14 @@ terrenum_tesserae_opera_ponere (
  * numerus scriptarum */
 i32
 terrenum_tesserae_opera_locatas (
+    constans TerrenumTesserae* t,
+                 StatuaLocata* locatae,
+                          i32  capacitas);
+
+/* eadem, sed solum opera quae GRESSUM habent (muri, tecta): plantae
+ * et ornatus picti solum omittuntur */
+i32
+terrenum_tesserae_opera_solida_locatas (
     constans TerrenumTesserae* t,
                  StatuaLocata* locatae,
                           i32  capacitas);
@@ -436,6 +508,16 @@ terrenum_tesserae_gramen_ponere (
          TerrenumTesserae* t,
      constans GramenMores* mores,
                       i32  radius);
+
+/* RADIUS PICTURAE vivo mutatur (I .. TERRENUM_TESSERAE_RADIUS_MAXIMUS,
+ * nec infra radium gressus): tesserae nimis remotae proximo curare
+ * abeunt, novae per vocatus struuntur. Gressus idem manet. Gramen ad
+ * radium novum coercetur; radio aucto terrenum_tesserae_gramen_ponere
+ * denuo vocandum. FALSUM: extra fines, nihil mutatur */
+b32
+terrenum_tesserae_radium_ponere (
+    TerrenumTesserae* t,
+                 i32  radius_picturae);
 
 /* gramina tesserarum vivarum ut locatae, ut
  * terrenum_tesserae_locatas; Redde: numerus scriptarum */

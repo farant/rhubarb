@@ -193,7 +193,10 @@ fauces_devorare (
         }
         si (c->devoratus)
         {
-            si (y < f->altitudo - fundus)
+            /* ora quae clauditur devoratum sursum pellere potest: quod
+             * redire vult, tollitur dum totum infra est */
+            si (   y < f->altitudo - fundus
+                || y >= f->altitudo - c->extensio)
             {
                 (vacuum)corpora_tollere(mundus, c->corpus);
             }

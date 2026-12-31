@@ -10,6 +10,9 @@
 #define COLUMNAE_CAMPORUM  III
 #define ACTIONIS_ALTITUDO  40
 #define ACTIONIS_Y         96
+#define VICTORIAE_Y        134    /* in imo: acervus supra videtur */
+#define MORUM_ALTITUDO     24     /* mores: ordo sub actionibus */
+#define MORUM_Y            (ACTIONIS_Y + ACTIONIS_ALTITUDO + SPATIUM)
 #define PAUSAE_LATITUDO    36
 #define PAUSAE_ALTITUDO    24
 
@@ -112,7 +115,8 @@ _actiones_ponere (
                    VoragoTabella* t,
            constans VoragoIussum* iussa,
     constans character* constans* textus,
-                             i32  numerus)
+                             i32  numerus,
+                             s32  y)
 {
     s32 latitudo = _latitudo_bullae(III);
     s32 margo = (VORAGO_TABELLAE_LATITUDO - (s32)numerus
@@ -123,10 +127,10 @@ _actiones_ponere (
     per (k = ZEPHYRUM; k < numerus; k++)
     {
         (vacuum)_addere(t, margo + (s32)k * (latitudo + SPATIUM),
-            ACTIONIS_Y, latitudo, ACTIONIS_ALTITUDO, iussa[k],
+            y, latitudo, ACTIONIS_ALTITUDO, iussa[k],
             textus[k]);
     }
-    t->columnae = numerus;
+    t->columnae = numerus < III ? numerus : III;
 }
 
 vacuum
@@ -143,12 +147,15 @@ vorago_tabellam_victoriae (
     };
 
     _actiones_ponere(t, sequens ? IUSSA : IUSSA + I,
-        sequens ? TEXTUS : TEXTUS + I, sequens ? III : II);
+        sequens ? TEXTUS : TEXTUS + I, sequens ? III : II,
+        VICTORIAE_Y);
 }
 
 vacuum
 vorago_tabellam_pausae (
-    VoragoTabella* t)
+    VoragoTabella* t,
+              b32  umbra,
+              i32  volumen)
 {
     hic_manens constans VoragoIussum IUSSA[] = {
         VORAGO_IUSSUM_PERGE, VORAGO_IUSSUM_ITERUM, VORAGO_IUSSUM_ELECTIO
@@ -156,8 +163,17 @@ vorago_tabellam_pausae (
     hic_manens constans character* constans TEXTUS[] = {
         "Go on", "Start again", "All levels"
     };
+    hic_manens constans character* constans VOLUMINA[] = {
+        "Sound: off", "Sound: low", "Sound: middle", "Sound: full"
+    };
 
-    _actiones_ponere(t, IUSSA, TEXTUS, III);
+    _actiones_ponere(t, IUSSA, TEXTUS, III, ACTIONIS_Y);
+    (vacuum)_addere(t, SPATIUM, MORUM_Y, _latitudo_bullae(III),
+        MORUM_ALTITUDO, VORAGO_IUSSUM_UMBRA,
+        umbra ? "Ghost: on" : "Ghost: off");
+    (vacuum)_addere(t, SPATIUM + _latitudo_bullae(III) + SPATIUM,
+        MORUM_Y, _latitudo_bullae(III), MORUM_ALTITUDO,
+        VORAGO_IUSSUM_SONUS, VOLUMINA[volumen <= III ? volumen : III]);
 }
 
 vacuum

@@ -15,6 +15,8 @@
 #include <stdio.h>
 #include <string.h>
 
+#define SORDES_OCTETUS  0xBE
+#define SORDES_MENSURA  ((memoriae_index)8388608)
 #define FENESTRA_LATA   320u
 #define FENESTRA_ALTA   200u
 #define COLOR_FUNDI     RGBA(10u, 20u, 30u, 255u)
@@ -46,6 +48,28 @@ _fenestram (
     redde fenestra_creare(c->piscina, &configuratio);
 }
 
+/* piscina memoriam non purgat: ruinae priorum hic simulantur, ut
+ * tabula quam pictrix purgare oblita est in OMNI cursu cadat (olim
+ * in Windows semel ex multis: textura per indicem alienum soluta) */
+interior vacuum
+_piscinam_foedare (
+    Piscina* piscina)
+{
+    PiscinaNotatio nota    = piscina_notare(piscina);
+    memoriae_index residua =
+        piscina_reliqua_antequam_cresca_alvei(piscina);
+            vacuum* sordes;
+
+    si (residua > ZEPHYRUM)
+    {
+        sordes = piscina_allocare_ordinatum(piscina, residua, I);
+        memset(sordes, SORDES_OCTETUS, residua);
+    }
+    sordes = piscina_allocare_ordinatum(piscina, SORDES_MENSURA, I);
+    memset(sordes, SORDES_OCTETUS, SORDES_MENSURA);
+    piscina_reficere(piscina, nota);
+}
+
 /* FALSUM = pictrix hic corpus non habet */
 interior b32
 _scaenam_cum (
@@ -57,10 +81,11 @@ _scaenam_cum (
 
     memset(s, ZEPHYRUM, magnitudo(*s));
     memset(&optiones, ZEPHYRUM, magnitudo(optiones));
-    optiones.mollis = VERUM;
-    optiones.vigil = VERUM;
-    optiones.sine_mora = VERUM;
-    optiones.umbratorum_sedes = sedes;
+    optiones.mollis            = VERUM;
+    optiones.vigil             = VERUM;
+    optiones.sine_mora         = VERUM;
+    optiones.umbratorum_sedes  = sedes;
+    _piscinam_foedare(c->piscina);
     s->fenestra = _fenestram(c, FENESTRA_LATA, FENESTRA_ALTA);
     si (!s->fenestra)
     {
@@ -499,6 +524,31 @@ _locus (
         y * s->altitudo / FENESTRA_ALTA);
 }
 
+interior vacuum
+_describere (
+    PictrixApparatusDescriptio* d,
+            constans character* titulus,
+                           i32  mixtio,
+                           i32  profunditas,
+                           i32  facies)
+{
+    memset(d, ZEPHYRUM, magnitudo(*d));
+    d->titulus              = titulus;
+    d->fons_hlsl            = UMBRATOR_BASIS_HLSL;
+    d->fons_metal           = UMBRATOR_BASIS_METAL;
+    d->attributa[0].forma   = PICTRIX_FORMA_F32_III;
+    d->attributa[0].offset  = ZEPHYRUM;
+    d->attributa[1].forma   = PICTRIX_FORMA_I8_IV_NORMA;
+    d->attributa[1].offset  = XII;
+    d->attributa[2].forma   = PICTRIX_FORMA_F32_II;
+    d->attributa[2].offset  = XVI;
+    d->attributorum         = III;
+    d->gressus              = (i32)magnitudo(Vertex);
+    d->mixtio               = mixtio;
+    d->profunditas          = profunditas;
+    d->facies               = facies;
+}
+
 interior PictrixApparatus
 _apparatum (
                 Scaena* s,
@@ -509,21 +559,24 @@ _apparatum (
 {
     PictrixApparatusDescriptio d;
 
-    memset(&d, ZEPHYRUM, magnitudo(d));
-    d.titulus              = titulus;
-    d.fons_hlsl            = UMBRATOR_BASIS_HLSL;
-    d.fons_metal           = UMBRATOR_BASIS_METAL;
-    d.attributa[0].forma   = PICTRIX_FORMA_F32_III;
-    d.attributa[0].offset  = ZEPHYRUM;
-    d.attributa[1].forma   = PICTRIX_FORMA_I8_IV_NORMA;
-    d.attributa[1].offset  = XII;
-    d.attributa[2].forma   = PICTRIX_FORMA_F32_II;
-    d.attributa[2].offset  = XVI;
-    d.attributorum         = III;
-    d.gressus              = (i32)magnitudo(Vertex);
-    d.mixtio               = mixtio;
-    d.profunditas          = profunditas;
-    d.facies               = facies;
+    _describere(&d, titulus, mixtio, profunditas, facies);
+    redde pictrix_apparatum_creare(s->pictrix, &d);
+}
+
+/* praevius: profunditas sola; aliter pictor qui eam sequitur */
+interior PictrixApparatus
+_apparatum_praevium (
+                Scaena* s,
+    constans character* titulus,
+                   b32  praevius)
+{
+    PictrixApparatusDescriptio d;
+
+    _describere(&d, titulus, PICTRIX_MIXTIO_NULLA,
+        praevius ? PICTRIX_PROFUNDITAS_PROBAT_SCRIBIT
+            : PICTRIX_PROFUNDITAS_PROBAT_AEQUAM,
+        PICTRIX_FACIES_AMBAE);
+    d.sola_profunditas = praevius;
     redde pictrix_apparatum_creare(s->pictrix, &d);
 }
 
@@ -924,6 +977,8 @@ _sectio_profunditas (
         PictrixCopia lux;
     PictrixApparatus solidus;
     PictrixApparatus vitreus;
+    PictrixApparatus praevius;
+    PictrixApparatus aequalis;
        PictrixPictio pictiones[III];
                  f32 lumen[IV];
 
@@ -1003,6 +1058,33 @@ _sectio_profunditas (
     CREDO_MINOR_AUT_AEQUALIS_S32(_differentia(_locus(&s, 250u, L),
         RGBA(0u, 90u, 128u, 255u), VIII), II);
     CREDO_VERUM(pictrix_praesentare(s.pictrix));
+
+    CREDO_GRADUS("profunditas praevia: colorem non mutat; deinde"
+        " aequa vincit et tecta manent tecta");
+    praevius = _apparatum_praevium(&s, "praevius", VERUM);
+    aequalis = _apparatum_praevium(&s, "aequalis", FALSUM);
+    CREDO_NECESSE(praevius.ansa != ZEPHYRUM
+        && aequalis.ansa != ZEPHYRUM);
+    pictiones[0] = _pictio(praevius, copia, VI, VI, &propria);
+    pictiones[1] = _pictio(praevius, copia, ZEPHYRUM, VI, &propria);
+    pictiones[0].trunci[0] = lux;
+    pictiones[1].trunci[0] = lux;
+    CREDO_VERUM(pictrix_quadrum_incipere(s.pictrix, COLOR_FUNDI));
+    CREDO_AEQUALIS_I32(pictrix_pingere(s.pictrix, pictiones, II), II);
+    CREDO_NECESSE(_relegere(&s));
+    CREDO_AEQUALIS_I32(_locus(&s, L, L), COLOR_FUNDI);
+    CREDO_AEQUALIS_I32(_locus(&s, 250u, L), COLOR_FUNDI);
+    pictiones[0].apparatus = aequalis;
+    pictiones[1].apparatus = aequalis;
+    CREDO_AEQUALIS_I32(pictrix_pingere(s.pictrix, pictiones, II), II);
+    CREDO_NECESSE(_relegere(&s));
+    CREDO_AEQUALIS_I32(_locus(&s, L, L), RUBER);
+    CREDO_AEQUALIS_I32(_locus(&s, 250u, L), VIRIDIS);
+    CREDO_VERUM(pictrix_praesentare(s.pictrix));
+    pictiones[0].apparatus = solidus;
+    pictiones[1].apparatus = solidus;
+    pictrix_apparatum_solvere(s.pictrix, praevius);
+    pictrix_apparatum_solvere(s.pictrix, aequalis);
 
     CREDO_GRADUS("truncus quadri renovatus omnes pictiones attingit");
     lumen[2] = 0.2f;
@@ -2023,6 +2105,98 @@ _sectio_conditi (
     (vacuum)filum_arborem_delere(SEDES);
 }
 
+/* machina ficte amissa (charta vera non tangitur): nihil iam pingitur
+ * nec creatur, sed solvere et destruere licet et nihil effluit */
+interior vacuum
+_sectio_amissa (
+    CredoContextus* c)
+{
+    FenestraConfiguratio configuratio;
+         PictrixOptiones optiones;
+                  Scaena s;
+         TabulaPixelorum tabula;
+            PictrixCopia copia;
+                     i32 pixela[IV];
+                     i32 octeti[IV];
+                     i32 errores;
+
+    memset(&s, ZEPHYRUM, magnitudo(s));
+    memset(pixela, ZEPHYRUM, magnitudo(pixela));
+    memset(octeti, ZEPHYRUM, magnitudo(octeti));
+    memset(&configuratio, ZEPHYRUM, magnitudo(configuratio));
+    memset(&optiones, ZEPHYRUM, magnitudo(optiones));
+    configuratio.titulus    = "probatio_pictrix amissa";
+    configuratio.latitudo   = FENESTRA_LATA;
+    configuratio.altitudo   = FENESTRA_ALTA;
+    configuratio.vexilla    = FENESTRA_RETRO | FENESTRA_OCCULTA;
+    optiones.mollis         = VERUM;
+    optiones.vigil          = VERUM;
+    optiones.sine_mora      = VERUM;
+    optiones.latitudo       = FENESTRA_LATA;
+    optiones.altitudo       = FENESTRA_ALTA;
+    optiones.amissio_ficta  = II;
+    s.fenestra = fenestra_creare(c->piscina,
+        &configuratio);
+    s.pictrix  = s.fenestra ? pictrix_creare(c->piscina, s.fenestra,
+        &optiones) : NIHIL;
+    CREDO_AEQUALIS_I32(pictrix_amissa(NIHIL), PICTRIX_AMISSIO_NULLA);
+    si (!s.pictrix)
+    {
+        si (s.fenestra)
+        {
+            fenestra_destruere(s.fenestra);
+        }
+        _sine_corpore(c);
+        redde;
+    }
+    s.quadrum = (i32*)piscina_allocare_ordinatum(c->piscina,
+        (memoriae_index)CAPACITAS * magnitudo(i32), VIII);
+    CREDO_NECESSE(s.quadrum != NIHIL);
+    tabula = _tabulam(c, IV, IV);
+
+    CREDO_GRADUS("quadrum primum integrum, post alterum amissa");
+    copia = pictrix_copiam_creare(s.pictrix, "trunci",
+        PICTRIX_COPIA_PARAMETRORUM, octeti, magnitudo(octeti), VERUM);
+    CREDO_INAEQUALITAS_I32(copia.ansa, ZEPHYRUM);
+    CREDO_VERUM(pictrix_quadrum_incipere(s.pictrix, COLOR_FUNDI));
+    CREDO_VERUM(pictrix_praesentare(s.pictrix));
+    CREDO_AEQUALIS_I32(pictrix_amissa(s.pictrix),
+        PICTRIX_AMISSIO_NULLA);
+    CREDO_VERUM(pictrix_quadrum_incipere(s.pictrix, COLOR_FUNDI));
+    CREDO_FALSUM(pictrix_praesentare(s.pictrix));
+    CREDO_AEQUALIS_I32(pictrix_amissa(s.pictrix),
+        PICTRIX_AMISSIO_FICTA);
+
+    CREDO_GRADUS("amissa manet: nihil pingitur, relegitur, renovatur");
+    CREDO_FALSUM(pictrix_quadrum_incipere(s.pictrix, COLOR_FUNDI));
+    CREDO_FALSUM(pictrix_tabulam_pingere(s.pictrix, &tabula, VERUM));
+    CREDO_FALSUM(_relegere(&s));
+    CREDO_FALSUM(pictrix_copiam_renovare(s.pictrix, copia, octeti,
+        magnitudo(octeti)));
+    CREDO_FALSUM(pictrix_praesentare(s.pictrix));
+    CREDO_AEQUALIS_I32(pictrix_amissa(s.pictrix),
+        PICTRIX_AMISSIO_FICTA);
+
+    CREDO_GRADUS("nihil creatur, error numeratur");
+    errores = pictrix_errores(s.pictrix);
+    CREDO_AEQUALIS_I32(pictrix_copiam_creare(s.pictrix, "nova",
+        PICTRIX_COPIA_VERTICUM, octeti, magnitudo(octeti),
+        FALSUM).ansa, ZEPHYRUM);
+    CREDO_AEQUALIS_I32(pictrix_texturam_creare(s.pictrix, "nova", II,
+        II, PICTRIX_TEXTURA_RGBA8, FALSUM, pixela).ansa, ZEPHYRUM);
+    CREDO_AEQUALIS_I32(pictrix_metam_creare(s.pictrix, "nova", II, II,
+        PICTRIX_META_RGBA8).ansa, ZEPHYRUM);
+    CREDO_AEQUALIS_I32(pictrix_apparatum_creare(s.pictrix, NIHIL).ansa,
+        ZEPHYRUM);
+    CREDO_AEQUALIS_I32(pictrix_errores(s.pictrix), errores + IV);
+
+    CREDO_GRADUS("solvere licet; nihil effluit");
+    CREDO_AEQUALIS_I32(pictrix_res_vivae(s.pictrix), I);
+    pictrix_copiam_solvere(s.pictrix, copia);
+    CREDO_AEQUALIS_I32(pictrix_res_vivae(s.pictrix), ZEPHYRUM);
+    _scaenam_claudere(&s);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "conditi", _sectio_conditi, NIHIL, NIHIL, NIHIL, NIHIL },
     { "vacua", _sectio_vacua, NIHIL, NIHIL, NIHIL, NIHIL },
@@ -2045,6 +2219,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "instantiae", _sectio_instantiae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "dilata", _sectio_dilata, NIHIL, NIHIL, NIHIL, NIHIL },
     { "meta_fixa", _sectio_meta_fixa, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "amissa", _sectio_amissa, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

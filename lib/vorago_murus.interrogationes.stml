@@ -1,0 +1,18 @@
+<interrogationes unitas="vorago_murus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make a wall fall down stone by stone in the hole game?
+    <responsum symbolum="vorago_murum_subruere">Build it with vorago_murum_struere, make a
+      state with vorago_muri_statum_creare, and tell it each step where the
+      hole is. Stones whose status turned to MURI_LAPSA have lost their
+      support. vorago_ludus does all this for a &lt;murus> in a level.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does a small hole under a wall bring down so few stones?
+    <responsum symbolum="muri_sustinere">Stones lean on their neighbours, so a narrow gap is
+      bridged like an arch. vorago_muri_minimum gives the hole that brings the
+      whole wall down when it is drawn along it.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -218,6 +218,14 @@ statua_structor_materia_nivalis (
                s32  materia,
                b32  nivalis);
 
+/* res quae inter oculum et personam celatam cedit (StatuaMateria
+ * .cedens). Redde: ut statua_structor_materia_ubique */
+b32
+statua_structor_materia_cedens (
+    StatuaStructor* s,
+               s32  materia,
+               b32  cedens);
+
 /*
  * statua_structor_materia_ubique - res quae etiam extra terram
  * propinquam pingitur (StatuaMateria.ubique): aves procul visae.
@@ -230,6 +238,19 @@ statua_structor_materia_ubique (
     StatuaStructor* s,
                s32  materia,
                b32  ubique);
+
+/*
+ * statua_structor_materia_fluens - AQUA quae fluit
+ * (StatuaMateria.fluens). Coordinatae triangulorum eius unitates
+ * sunt: s trans cursum, t via secundum cursum.
+ *
+ * Redde: FALSUM si structor NIHIL aut materia extra fines
+ */
+b32
+statua_structor_materia_fluens (
+    StatuaStructor* s,
+               s32  materia,
+               b32  fluens);
 
 /*
  * statua_structor_materiam_ventilare - quantum materia VENTO

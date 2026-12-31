@@ -15,6 +15,9 @@ nomen structura {
                i32 altitudo_fixa;
                b32 scripta;        /* hoc quadro */
                b32 praeterita;     /* scriptor eius vacabat */
+               b32 manet;          /* a quadro in quadrum */
+               b32 picta;          /* transitus in eam scripsit ex quo
+                                    * creata est */
 } Meta;
 
 nomen structura {
@@ -41,6 +44,9 @@ structura PictrixOrdo {
                  i32  transituum;
                  i32  latitudo;
                  i32  altitudo;
+                 i32  fenestrae_latitudo;   /* rectangulum picturae */
+                 i32  fenestrae_altitudo;
+                 f32  scala;        /* metarum ad picturam; 0: I */
                  s32  monstrata;    /* index metae aut META_NULLA */
     PictrixApparatus  monstrator;
                  i32  cursus;
@@ -128,6 +134,8 @@ pictrix_ordo_creare (
     ordo->pictrix            = pictrix;
     ordo->horologium_primum  = horologium_primum;
     ordo->monstrata          = META_NULLA;
+    pictrix_horologium_nominare(pictrix, horologium_primum
+        + PICTRIX_ORDO_TRANSITUS_MAXIMI, "monstrare");
     memset(&d, ZEPHYRUM, magnitudo(d));
     d.titulus         = "pictrix_ordo: monstrator";
     d.fons_hlsl       = UMBRATOR_MONSTRATOR_HLSL;
@@ -143,16 +151,22 @@ pictrix_ordo_creare (
 
 interior vacuum
 _metas_solvere (
-    PictrixOrdo* ordo)
+    PictrixOrdo* ordo,
+            b32  omnes)     /* FALSUM: servatae manent */
 {
     i32 k;
 
     per (k = ZEPHYRUM; k < ordo->metarum; k++)
     {
+        si (!omnes && ordo->metae[k].manet)
+        {
+            perge;
+        }
         pictrix_texturam_solvere(ordo->pictrix,
             ordo->metae[k].textura);
         ordo->metae[k].textura.ansa  = ZEPHYRUM;
         ordo->metae[k].scripta       = FALSUM;
+        ordo->metae[k].picta         = FALSUM;
     }
     ordo->latitudo = ZEPHYRUM;
     ordo->altitudo = ZEPHYRUM;
@@ -166,7 +180,7 @@ pictrix_ordo_destruere (
     {
         redde;
     }
-    _metas_solvere(ordo);
+    _metas_solvere(ordo, VERUM);
     pictrix_apparatum_solvere(ordo->pictrix, ordo->monstrator);
     memset(ordo, ZEPHYRUM, magnitudo(PictrixOrdo));
 }
@@ -200,7 +214,7 @@ _metam_declarare (
     /* metae magnitudine sequenti creantur */
     si (ordo->latitudo != ZEPHYRUM)
     {
-        _metas_solvere(ordo);
+        _metas_solvere(ordo, FALSUM);
     }
     redde VERUM;
 }
@@ -301,10 +315,12 @@ pictrix_ordo_transitum_addere (
     t.colorem_purgat        = d->colorem_purgat;
     t.profunditatem_purgat  = d->profunditatem_purgat;
     memcpy(t.purgatio, d->purgatio, magnitudo(t.purgatio));
-    t.functio                            = d->functio;
-    t.contextus                          = d->contextus;
-    t.vacat                              = d->vacat;
-    t.activus                            = VERUM;
+    t.functio    = d->functio;
+    t.contextus  = d->contextus;
+    t.vacat      = d->vacat;
+    t.activus    = VERUM;
+    pictrix_horologium_nominare(ordo->pictrix,
+        ordo->horologium_primum + ordo->transituum, t.titulus);
     ordo->transitus[ordo->transituum++]  = t;
     redde VERUM;
 }
@@ -322,9 +338,13 @@ _metas_aptare (
     {
         redde VERUM;
     }
-    _metas_solvere(ordo);
+    _metas_solvere(ordo, FALSUM);
     per (k = ZEPHYRUM; k < ordo->metarum; k++)
     {
+        si (ordo->metae[k].textura.ansa != ZEPHYRUM)
+        {
+            perge;
+        }
         ordo->metae[k].textura = pictrix_metam_creare(ordo->pictrix,
             ordo->metae[k].titulus,
             ordo->metae[k].latitudo_fixa ? ordo->metae[k].latitudo_fixa
@@ -334,7 +354,7 @@ _metas_aptare (
             ordo->metae[k].forma);
         si (ordo->metae[k].textura.ansa == ZEPHYRUM)
         {
-            _metas_solvere(ordo);
+            _metas_solvere(ordo, VERUM);
             redde FALSUM;
         }
     }
@@ -413,14 +433,16 @@ _transitum_currere (
         color           = ordo->metae[t->color].textura;
         colorem_purgat  = t->colorem_purgat
             || !ordo->metae[t->color].scripta;
-        ordo->metae[t->color].scripta = VERUM;
+        ordo->metae[t->color].scripta  = VERUM;
+        ordo->metae[t->color].picta    = VERUM;
     }
     si (t->profunditas >= 0)
     {
         profunditas           = ordo->metae[t->profunditas].textura;
         profunditatem_purgat  = t->profunditatem_purgat
             || !ordo->metae[t->profunditas].scripta;
-        ordo->metae[t->profunditas].scripta = VERUM;
+        ordo->metae[t->profunditas].scripta  = VERUM;
+        ordo->metae[t->profunditas].picta    = VERUM;
     }
     si (!pictrix_metam_ponere(ordo->pictrix, color, profunditas,
         colorem_purgat ? (t->colorem_purgat ? t->purgatio
@@ -430,8 +452,8 @@ _transitum_currere (
     }
     si (t->color == META_FENESTRA)
     {
-        pictrix_visum_ponere(ordo->pictrix, x, y, ordo->latitudo,
-            ordo->altitudo);
+        pictrix_visum_ponere(ordo->pictrix, x, y,
+            ordo->fenestrae_latitudo, ordo->fenestrae_altitudo);
     }
     status.pictrix   = ordo->pictrix;
     status.latitudo  = ordo->latitudo;
@@ -472,8 +494,8 @@ _metam_monstrare (
     {
         redde;
     }
-    pictrix_visum_ponere(ordo->pictrix, x, y, ordo->latitudo,
-        ordo->altitudo);
+    pictrix_visum_ponere(ordo->pictrix, x, y,
+        ordo->fenestrae_latitudo, ordo->fenestrae_altitudo);
     memset(&propria, ZEPHYRUM, magnitudo(propria));
     propria.modus[0] = m->forma == PICTRIX_META_PROFUNDITAS ? 2.0f
         : m->forma == PICTRIX_META_RGBA16F ? 1.0f : 0.0f;
@@ -491,6 +513,90 @@ _metam_monstrare (
         ordo->horologium_primum + PICTRIX_ORDO_TRANSITUS_MAXIMI);
 }
 
+vacuum
+pictrix_ordo_scalam_ponere (
+    PictrixOrdo* ordo,
+            f32  scala)
+{
+    si (ordo)
+    {
+        ordo->scala = scala > 0.0f && scala < 1.0f ? scala : 0.0f;
+    }
+}
+
+i32
+pictrix_ordo_ad_scalam (
+    constans PictrixOrdo* ordo,
+                     i32  latus)
+{
+    i32 n;
+
+    si (!ordo || ordo->scala <= 0.0f)
+    {
+        redde latus;
+    }
+    n = (i32)((f32)latus * ordo->scala + 0.5f);
+    redde n > ZEPHYRUM ? n : (latus > ZEPHYRUM ? I : ZEPHYRUM);
+}
+
+b32
+pictrix_ordo_metam_mensurare (
+           PictrixOrdo* ordo,
+    constans character* titulus,
+                   i32  latitudo,
+                   i32  altitudo)
+{
+    s32 k = ordo && titulus ? _metam_quaerere(ordo, titulus)
+        : META_NULLA;
+
+    si (   k == META_NULLA || (latitudo == ZEPHYRUM)
+        != (altitudo == ZEPHYRUM))
+    {
+        redde FALSUM;
+    }
+    si (   ordo->metae[k].latitudo_fixa != latitudo
+        || ordo->metae[k].altitudo_fixa != altitudo)
+    {
+        ordo->metae[k].latitudo_fixa = latitudo;
+        ordo->metae[k].altitudo_fixa = altitudo;
+        pictrix_texturam_solvere(ordo->pictrix, ordo->metae[k].textura);
+        ordo->metae[k].textura.ansa  = ZEPHYRUM;
+        ordo->metae[k].scripta       = FALSUM;
+        ordo->metae[k].picta         = FALSUM;
+        _metas_solvere(ordo, FALSUM);
+    }
+    redde VERUM;
+}
+
+b32
+pictrix_ordo_metam_servare (
+           PictrixOrdo* ordo,
+    constans character* titulus)
+{
+    s32 k = ordo && titulus ? _metam_quaerere(ordo, titulus)
+        : META_NULLA;
+
+    si (k == META_NULLA || ordo->metae[k].latitudo_fixa == ZEPHYRUM)
+    {
+        redde FALSUM;
+    }
+    ordo->metae[k].manet = VERUM;
+    redde VERUM;
+}
+
+b32
+pictrix_ordo_meta_integra (
+    constans PictrixOrdo* ordo,
+      constans character* titulus)
+{
+    s32 k = ordo && titulus ? _metam_quaerere(ordo, titulus)
+        : META_NULLA;
+
+    redde k != META_NULLA && ordo->metae[k].manet
+        && ordo->metae[k].picta
+        && ordo->metae[k].textura.ansa != ZEPHYRUM;
+}
+
 b32
 pictrix_ordo_currere (
          PictrixOrdo* ordo,
@@ -504,13 +610,18 @@ pictrix_ordo_currere (
 
     si (   !ordo || !ordo->pictrix || latitudo == ZEPHYRUM
         || altitudo == ZEPHYRUM
-        || !_metas_aptare(ordo, latitudo, altitudo))
+        || !_metas_aptare(ordo,
+               pictrix_ordo_ad_scalam(ordo, latitudo),
+               pictrix_ordo_ad_scalam(ordo, altitudo)))
     {
         redde FALSUM;
     }
+    ordo->fenestrae_latitudo = latitudo;
+    ordo->fenestrae_altitudo = altitudo;
     per (k = ZEPHYRUM; k < ordo->metarum; k++)
     {
-        ordo->metae[k].scripta     = FALSUM;
+        ordo->metae[k].scripta     = ordo->metae[k].manet
+            && ordo->metae[k].scripta;
         ordo->metae[k].praeterita  = FALSUM;
     }
     per (k = ZEPHYRUM; k < ordo->transituum; k++)
