@@ -105,7 +105,7 @@ _dare (
     _rete(r);
     v = terrenum_vias_parare(c->piscina, regio, &r->v, ZEPHYRUM,
         ZEPHYRUM, 256);
-    CREDO_NON_NIHIL(c, v);
+    CREDO_NON_NIHIL(v);
     regio->via.quaerere  = terrenum_vias_quaerere;
     regio->via.datum     = v;
     redde v;
@@ -139,8 +139,8 @@ _sectio_forma (
     }
     imprimere("  trans viam: ante %.3f, post %.3f\n", (f64)ante,
         (f64)post);
-    CREDO_VERUM(c, ante > 1.0f);
-    CREDO_VERUM(c, post < 0.12f);
+    CREDO_VERUM(ante > 1.0f);
+    CREDO_VERUM(post < 0.12f);
     per (k = ZEPHYRUM; k < 256 * 256; k++)
     {
         f32 x = (f32)(k % 256);
@@ -153,7 +153,7 @@ _sectio_forma (
             aliena++;
         }
     }
-    CREDO_AEQUALIS_S32(c, aliena, ZEPHYRUM);
+    CREDO_AEQUALIS_S32(aliena, ZEPHYRUM);
 }
 
 interior vacuum
@@ -172,14 +172,14 @@ _sectio_modus (
         f32 agger;
         f32 clivus;
 
-        CREDO_VERUM(c, terrenum_vias_mensurare(v, k, &fossum, &agger,
+        CREDO_VERUM(terrenum_vias_mensurare(v, k, &fossum, &agger,
             &clivus));
         imprimere("  via %d: fossa %.2f, agger %.2f, clivus %.2f\n",
             (integer)k, (f64)fossum, (f64)agger, (f64)clivus);
-        CREDO_VERUM(c, fossum < 3.01f);
-        CREDO_VERUM(c, agger < 1.61f);
+        CREDO_VERUM(fossum < 3.01f);
+        CREDO_VERUM(agger < 1.61f);
     }
-    CREDO_FALSUM(c, terrenum_vias_mensurare(v, III, NIHIL, NIHIL,
+    CREDO_FALSUM(terrenum_vias_mensurare(v, III, NIHIL, NIHIL,
         NIHIL));
 }
 
@@ -212,7 +212,7 @@ _sectio_bivium (
         prior = h;
     }
     imprimere("  gradus maximus in bivio %.3f\n", (f64)maximus);
-    CREDO_VERUM(c, maximus < 0.2f);
+    CREDO_VERUM(maximus < 0.2f);
 }
 
 interior vacuum
@@ -252,9 +252,9 @@ _sectio_vacua (
     }
     imprimere("  res ubi nunc via est: %d, manent %d; picta %d\n",
         (integer)ibidem, (integer)in_via, (integer)picta);
-    CREDO_VERUM(c, ibidem > X);
-    CREDO_AEQUALIS_S32(c, in_via, ZEPHYRUM);
-    CREDO_VERUM(c, picta > L);
+    CREDO_VERUM(ibidem > X);
+    CREDO_AEQUALIS_S32(in_via, ZEPHYRUM);
+    CREDO_VERUM(picta > L);
 }
 
 interior vacuum
@@ -278,7 +278,7 @@ _sectio_aqua (
             impleta++;
         }
     }
-    CREDO_AEQUALIS_S32(c, impleta, ZEPHYRUM);
+    CREDO_AEQUALIS_S32(impleta, ZEPHYRUM);
 }
 
 interior vacuum
@@ -290,12 +290,12 @@ _sectio_prava (
                  Rete r;
 
     _rete(&r);
-    CREDO_NIHIL(c, terrenum_vias_parare(NIHIL, &regio, &r.v, ZEPHYRUM,
+    CREDO_NIHIL(terrenum_vias_parare(NIHIL, &regio, &r.v, ZEPHYRUM,
         ZEPHYRUM, 256));
-    CREDO_NIHIL(c, terrenum_vias_parare(c->piscina, &regio, NIHIL,
+    CREDO_NIHIL(terrenum_vias_parare(c->piscina, &regio, NIHIL,
         ZEPHYRUM, ZEPHYRUM, 256));
-    CREDO_FALSUM(c, terrenum_vias_quaerere(NIHIL, 0.0f, 0.0f, &locus));
-    CREDO_VERUM(c, terrenum_viae_spatium(&regio, 60.0f, 44.0f)
+    CREDO_FALSUM(terrenum_vias_quaerere(NIHIL, 0.0f, 0.0f, &locus));
+    CREDO_VERUM(terrenum_viae_spatium(&regio, 60.0f, 44.0f)
         > 1.0e8f);
 }
 

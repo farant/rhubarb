@@ -39,7 +39,7 @@ enumeratio {
 /* piscina, orbis, regio vivant quamdiu haec */
 nomen structura {
                   Piscina* piscina;
-            OrbisTerrenum* orbis;
+   constans  OrbisTerrenum* orbis;
    constans TerrenumRegio* regio;
                       s32  insulae_latus;
          OrbisViarumTerra  terra;
@@ -59,7 +59,7 @@ b32
 ambulator_vias_parare (
              AmbulatorViae* viae,
                    Piscina* piscina,
-             OrbisTerrenum* orbis,
+    constans OrbisTerrenum* orbis,
     constans TerrenumRegio* regio,
                        s32  insulae_latus,
                        b32  castella);
