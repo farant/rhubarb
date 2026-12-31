@@ -797,6 +797,7 @@ declare -a SOURCE_FILES=(
     "lib/sonus.c"
     "lib/sonus_ambiens.c"
     "lib/sonus_brevis.c"
+    "lib/sonus_ignis.c"
     "lib/sonus_loci.c"
     "lib/sonus_musicus.c"
     "lib/sonus_perpetuus.c"
