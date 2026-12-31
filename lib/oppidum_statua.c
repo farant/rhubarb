@@ -1246,6 +1246,7 @@ _columbaria_pingere (
                  s32  facies,
                Locus  a,
                Locus  b,
+               Locus  intus,
                  f32  y0,
                  f32  y1)
 {
@@ -1281,9 +1282,8 @@ _columbaria_pingere (
             {
                 perge;
             }
-            _projecturam(s, materia, a, b, _centrum(
-                &o->aedificia[propria]), t - 0.2f / d, t + 0.2f / d, y
-                - 0.24f, y, 0.16f, FACIES_OMNES);
+            _projecturam(s, materia, a, b, intus, t - 0.2f / d, t + 0.2f
+                / d, y - 0.24f, y, 0.16f, FACIES_OMNES);
         }
     }
 }
@@ -2077,13 +2077,13 @@ _domum (
                 cornix - 0.1f);
         }
         _columbaria_pingere(p->oppidum, index, p->pictura, margo, FACIES_CAECA,
-            l[I], l[II], pes, cornix);
+            l[I], l[II], intus, pes, cornix);
         _columbaria_pingere(p->oppidum, index, p->pictura, margo, FACIES_CAECA,
-            l[ZEPHYRUM], l[III], pes, cornix);
+            l[ZEPHYRUM], l[III], intus, pes, cornix);
         _columbaria_pingere(p->oppidum, index, p->pictura, margo,
-            FACIES_INFERIOR, l[III], l[II], pes, cornix);
+            FACIES_INFERIOR, l[III], l[II], intus, pes, cornix);
         _columbaria_pingere(p->oppidum, index, p->pictura, margo,
-            FACIES_SUPERIOR, l[ZEPHYRUM], l[I], pes, cornix);
+            FACIES_SUPERIOR, l[ZEPHYRUM], l[I], intus, pes, cornix);
     }
     _faciem_pingere(p->oppidum, a, p->pictura, margo, l[ZEPHYRUM], l[I], intus,
         VERUM);
@@ -2262,7 +2262,7 @@ _turrim (
     {
             _columbaria_pingere(p->oppidum, -I, p->pictura,
                 COLOR_MOENIA, FACIES_CAECA,
-                l[k], l[(k + I) & III], imum[k], cornix - cinctus
+                l[k], l[(k + I) & III], intus, imum[k], cornix - cinctus
                     - foras * 1.6f);
     }
     /* corona prominens, a corpore oblique orta */
@@ -2606,9 +2606,9 @@ _murum (
     si (summum - imum > 3.0f)
     {
         _columbaria_pingere(p->oppidum, -I, p->pictura, COLOR_MOENIA, FACIES_CAECA,
-            l[ZEPHYRUM], l[I], imum, summum);
+            l[ZEPHYRUM], l[I], _inter(a, b, 0.5f), imum, summum);
         _columbaria_pingere(p->oppidum, -I, p->pictura, COLOR_MOENIA, FACIES_CAECA,
-            l[III], l[II], imum, summum);
+            l[III], l[II], _inter(a, b, 0.5f), imum, summum);
     }
     si (m->genus == OPPIDUM_MOENIA)
     {
