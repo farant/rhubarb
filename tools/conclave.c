@@ -54,7 +54,7 @@ _usus (vacuum)
         "usage: conclave [-exitus FILE.png] [-magnitudo WxH]"
         " [-semen N]\n                [-hora dies|vesper|nox]"
         " [-frigidus] [-speculum]\n                [-mensurae W,D,DOOR]"
-        " [-persona X,Z] [-domus 0..5]\n");
+        " [-persona X,Z] [-domus 0..7]\n");
     redde II;
 }
 
@@ -251,8 +251,9 @@ _pingere (
     }
     si (o->domus >= ZEPHYRUM)
     {
-        p.munus      = CONCLAVE_DOMUS;
-        p.habitator  = (s32)o->domus;
+        p.munus      = o->domus == VI ? CONCLAVE_FERRARIA : o->domus == VII
+            ? CONCLAVE_CAUPONA : CONCLAVE_DOMUS;
+        p.habitator  = (s32)(o->domus % VI);
         p.focus      = o->semen & I;
     }
     si (o->speculum)

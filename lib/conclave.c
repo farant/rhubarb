@@ -247,7 +247,10 @@ _ad_parietem (
         { CONCLAVE_CUPAE, 56, XXVI, 56, VERUM },
         { CONCLAVE_CUNAE, XXIV, XVI, 40, VERUM },
         { CONCLAVE_ARCA, XXXII, XVI, XXXII, VERUM },
-        { CONCLAVE_SELLA, XV, XV, 60, VERUM }
+        { CONCLAVE_SELLA, XV, XV, 60, VERUM },
+        { CONCLAVE_FERRAMENTA, 56, VI, 130, FALSUM },
+        { CONCLAVE_CARBONES, 40, XXVI, 40, VERUM },
+        { CONCLAVE_MENSA_FABRI, 48, XX, 54, VERUM }
     };
     s32 k;
 
@@ -263,6 +266,29 @@ _ad_parietem (
             redde;
         }
     }
+}
+
+/* cubile in suggestu, omnibus qui hic habitant commune */
+interior vacuum
+_cubile (
+    Conclave* c,
+         s32  visus,
+         s32  intro,
+         s32  ad)
+{
+    s32 y       = c->suggestus_y;
+    s32 fundus  = -c->petitio.profunditas;
+
+    _rem(c, CONCLAVE_LECTUS, visus + intro * 74, y, fundus + 40, ad, 34,
+        68, 50, VERUM);
+    _rem(c, CONCLAVE_ARCA, visus + intro * 196, y, fundus + XVIII,
+        ZEPHYRUM, XXXII, XVI, XXXII, VERUM);
+    _lucem(c, CONCLAVE_LUX_LUCERNA, visus + intro * 212, y + 56, fundus
+        + XVIII, 256);
+    _rem(c, CONCLAVE_CRUX, visus + intro * 196, y + 92, fundus,
+        ZEPHYRUM, XIV, IV, 44, FALSUM);
+    _lucem(c, CONCLAVE_LUX_PERPETUA, visus + intro * 196, y + 84, fundus
+        + XVI, 192);
 }
 
 /* DOMUS. Focus in medio pariete viso, utrimque res altae; mensa ante
@@ -361,8 +387,7 @@ _domum (
         VIII, II) ? 62 : XXVIII, VERUM);
 
     /* suggestus */
-    _rem(c, CONCLAVE_LECTUS, visus + intro * 74, y, fundus + 40, ad, 34,
-        68, 50, VERUM);
+    _cubile(c, visus, intro, ad);
     si (p->habitator == CONCLAVE_FAMILIA)
     {
         _rem(c, CONCLAVE_LECTUS, visus + intro * 62, y, fundus + 134,
@@ -373,19 +398,118 @@ _domum (
         _rem(c, CONCLAVE_TAPETE, visus + intro * 190, y, fundus + 104,
             ZEPHYRUM, 52, 32, I, FALSUM);
     }
-    _rem(c, CONCLAVE_ARCA, visus + intro * 196, y, fundus + XVIII,
-        ZEPHYRUM, XXXII, XVI, XXXII, VERUM);
-    _lucem(c, CONCLAVE_LUX_LUCERNA, visus + intro * 212, y + 56, fundus
-        + XVIII, 256);
-    _rem(c, CONCLAVE_CRUX, visus + intro * 196, y + 92, fundus,
-        ZEPHYRUM, XIV, IV, 44, FALSUM);
-    _lucem(c, CONCLAVE_LUX_PERPETUA, visus + intro * 196, y + 84, fundus
-        + XVI, 192);
     _rem(c, habet[III], visus + intro * 300, y + 70, fundus, ZEPHYRUM,
         44, VIII, 44, FALSUM);
     _rem(c, CONCLAVE_SCOPAE, sectus - intro * XII, y, fundus + XII,
         contra, VIII, VIII, 100, FALSUM);
     si (p->habitator == CONCLAVE_VIDUA || _fors(c, IX, IV) == ZEPHYRUM)
+    {
+        _rem(c, CONCLAVE_FELIS, visus + intro * 96, ZEPHYRUM, medium
+            + 48, ad, XIV, X, XII, FALSUM);
+    }
+}
+
+/* FERRARIA. Fornax in medio pariete viso, incus ante eam, lacus iuxta;
+ * instrumenta in pariete ad viam, carbones ad suggestum */
+interior vacuum
+_ferrariam (
+    Conclave* c)
+{
+    constans ConclavePetitio* p      = &c->petitio;
+                         s32  visus  = c->latus < ZEPHYRUM ? ZEPHYRUM
+                             : p->latitudo;
+                         s32  sectus  = p->latitudo - visus;
+                         s32  intro   = -c->latus;
+                         s32  ad      = c->latus < ZEPHYRUM ? I : III;
+                         s32  medium  = c->suggestus_z / II;
+                         s32  semi    = _cogere((-medium - 84) / II, XL,
+                             64);
+                         s32  x       = visus + intro * (184 + _fors(c,
+                             I, XII));
+
+    _rem(c, CONCLAVE_FORNAX, visus + intro * 40, ZEPHYRUM, medium, ad,
+        64, 40, 58, VERUM);
+    _lucem(c, CONCLAVE_LUX_IGNIS, visus + intro * 88, 88, medium, 512);
+    _ad_parietem(c, CONCLAVE_FERRAMENTA, visus, intro, -VIII - semi, ad,
+        semi);
+    _ad_parietem(c, CONCLAVE_CARBONES, visus, intro, c->suggestus_z
+        + VIII + semi, ad, semi);
+    _rem(c, CONCLAVE_INCUS, x, ZEPHYRUM, medium - XX, ad, XXII, XIV, 48,
+        VERUM);
+    _rem(c, CONCLAVE_LACUS, x + intro * IV, ZEPHYRUM, medium - 106, ad,
+        XVIII, XXXII, 36, VERUM);
+    _ad_parietem(c, CONCLAVE_MENSA_FABRI, sectus, -intro,
+        (c->suggestus_z + XXIV) / II, IV - ad, (-c->suggestus_z - 264)
+            / II);
+    _lucem(c, CONCLAVE_LUX_LUCERNA, sectus - intro * XX, 80,
+        (c->suggestus_z + XXIV) / II - XXX, 384);
+    _rem(c, CONCLAVE_DOLIUM, sectus - intro * 26, ZEPHYRUM, -46, IV
+        - ad, XX, XX, 62, VERUM);
+    _cubile(c, visus, intro, ad);
+    _rem(c, CONCLAVE_OLLAE, visus + intro * 300, c->suggestus_y + 70,
+        -p->profunditas, ZEPHYRUM, 44, VIII, 44, FALSUM);
+}
+
+/* CAUPONA. Abacus cum cupis in pariete viso, focus iuxta; mensae infra
+ * et in suggestu */
+interior vacuum
+_cauponam (
+    Conclave* c)
+{
+    constans ConclavePetitio* p      = &c->petitio;
+                         s32  visus  = c->latus < ZEPHYRUM ? ZEPHYRUM
+                             : p->latitudo;
+                         s32  sectus  = p->latitudo - visus;
+                         s32  intro   = -c->latus;
+                         s32  ad      = c->latus < ZEPHYRUM ? I : III;
+                         s32  medium  = c->suggestus_z / II;
+                         s32  semi    = _cogere((-medium - 84) / II, XL,
+                             64);
+                         s32  fundus  = -p->profunditas;
+                         s32  y       = c->suggestus_y;
+                         s32  x       = p->latitudo / II + intro * XXIV;
+                         s32  k;
+
+    _rem(c, CONCLAVE_FOCUS, visus + intro * 36, ZEPHYRUM, medium, ad,
+        60, 36, 120, VERUM);
+    _lucem(c, CONCLAVE_LUX_IGNIS, visus + intro * 92, 62, medium, 448);
+    _ad_parietem(c, CONCLAVE_VASARIUM, visus, intro, -VIII - semi, ad,
+        semi);
+    _ad_parietem(c, CONCLAVE_CUPAE, visus, intro, c->suggestus_z + VIII
+        + semi, ad, semi);
+    /* mensa una infra, sellis ab utroque latere */
+    _rem(c, CONCLAVE_MENSA_CENAE, x, ZEPHYRUM, medium - XII, ZEPHYRUM,
+        52, 28, 50, VERUM);
+    _lucem(c, CONCLAVE_LUX_LUCERNA, x + intro * XXIV, 76, medium - XII,
+        400);
+    per (k = ZEPHYRUM; k < IV; k++)
+    {
+        _rem(c, CONCLAVE_SCAMNUM, x + (k & II ? -26 : 26), ZEPHYRUM,
+            medium - XII + (k & I ? -44 : 44), ZEPHYRUM, XII, XII, 30,
+            VERUM);
+    }
+    _rem(c, CONCLAVE_ABACUS, sectus - intro * XXII, ZEPHYRUM,
+        (c->suggestus_z + XXIV) / II, IV - ad, _cogere(
+            (-c->suggestus_z - 264) / II, XL, 60), XX, 62, VERUM);
+    /* in suggestu mensae duae */
+    per (k = ZEPHYRUM; k < II; k++)
+    {
+        s32 u = visus + intro * (84 + k * 180);
+
+        _rem(c, CONCLAVE_MENSA_CENAE, u, y, fundus + 64, ZEPHYRUM, 44,
+            28, 50, VERUM);
+        _rem(c, CONCLAVE_SCAMNUM, u + 20, y, fundus + 108, ZEPHYRUM,
+            XII, XII, 30, VERUM);
+        _rem(c, CONCLAVE_SCAMNUM, u - 22, y, fundus + XX, ZEPHYRUM, XII,
+            XII, 30, VERUM);
+        _lucem(c, CONCLAVE_LUX_LUCERNA, u + intro * XVI, y + 76, fundus
+            + 64, 320);
+    }
+    _rem(c, CONCLAVE_CRUX, visus + intro * 174, y + 92, fundus,
+        ZEPHYRUM, XIV, IV, 44, FALSUM);
+    _lucem(c, CONCLAVE_LUX_PERPETUA, visus + intro * 174, y + 84, fundus
+        + XVI, 192);
+    si (_fors(c, IX, II))
     {
         _rem(c, CONCLAVE_FELIS, visus + intro * 96, ZEPHYRUM, medium
             + 48, ad, XIV, X, XII, FALSUM);
@@ -475,13 +599,20 @@ conclave_disponere (
         * GRADUS_LATITUDO;
     exitus->introitus_x = p->ianua.x;
     exitus->introitus_z = -XL;
-    si (p->munus == CONCLAVE_PISTRINUM)
+    commutatio (p->munus)
     {
-        _pistrinum(exitus);
-    }
-    alioquin
-    {
-        _domum(exitus);
+        casus CONCLAVE_PISTRINUM:
+            _pistrinum(exitus);
+            frange;
+        casus CONCLAVE_FERRARIA:
+            _ferrariam(exitus);
+            frange;
+        casus CONCLAVE_CAUPONA:
+            _cauponam(exitus);
+            frange;
+        ordinarius:
+            _domum(exitus);
+            frange;
     }
     per (k = ZEPHYRUM; k < p->fenestrarum; k++)
     {

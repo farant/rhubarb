@@ -1229,7 +1229,8 @@ conclave_statuas_struere (
             f.materia  = prima[I];
             _flammae(&f, _f(r->profunda));
         }
-        si (r->genus == CONCLAVE_FOCUS || r->genus == CONCLAVE_FOCULUS)
+        si (   r->genus == CONCLAVE_FOCUS || r->genus == CONCLAVE_FOCULUS
+            || r->genus == CONCLAVE_FORNAX)
         {
             f.s        = s[I];
             f.materia  = prima[I];

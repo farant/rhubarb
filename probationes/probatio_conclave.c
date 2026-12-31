@@ -203,8 +203,10 @@ _sectio_domus (
 
                 conclave_petitio_ordinaria(&p);
                 p.semen        = (i32)numerus * 7919u;
-                p.munus        = CONCLAVE_DOMUS;
                 p.habitator    = numerus % CONCLAVE_HABITATORUM;
+                p.munus        = numerus % V == I ? CONCLAVE_FERRARIA
+                    : numerus % V == II ? CONCLAVE_CAUPONA
+                    : CONCLAVE_DOMUS;
                 p.focus        = (numerus & II) != ZEPHYRUM;
                 p.latitudo     = lata;
                 p.profunditas  = longa;
@@ -218,8 +220,9 @@ _sectio_domus (
                 v = conclave_iudicare(&q);
                 si (v)
                 {
-                    imprimere("  domus vitia %d: habitator %d, %d x %d,"
+                    imprimere("  domus vitia %d: munus %d %d, %d x %d,"
                         " ianua %d, latus %d\n", (integer)v,
+                        (integer)p.munus,
                         (integer)p.habitator,
                         (integer)q.petitio.latitudo,
                         (integer)q.petitio.profunditas,
@@ -300,7 +303,7 @@ _sectio_oppida (
             vitia   += conclave_iudicare(&q);
             clausa  += _non_attacta(piscina, &q);
             /* furnus in latere eodem ac foris */
-            alibi += domus[k].locus >= ZEPHYRUM
+            alibi += domus[k].petitio.munus == CONCLAVE_PISTRINUM
                 && (domus[k].petitio.furnus_x
                     > domus[k].petitio.ianua.x) != (q.latus > ZEPHYRUM)
                 ? I : ZEPHYRUM;

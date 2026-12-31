@@ -146,6 +146,11 @@ _domum_legere (
     longitudo  = _t(e, a->x[sinister], a->z[sinister], a->x[dexter], a->z[dexter]);
     intus      = longitudo - II * MURUS;
     p->semen   = a->semen;
+    si (   locus >= ZEPHYRUM
+        && m->munia->loci[locus].genus == MUNIA_FERRARIA)
+    {
+        p->munus = CONCLAVE_FERRARIA;
+    }
     si (locus < ZEPHYRUM)
     {
         p->munus      = CONCLAVE_DOMUS;
@@ -227,7 +232,8 @@ oppidum_conclavia_legere (
     }
     per (k = ZEPHYRUM; k < m->munia->locorum && numerus < maximae; k++)
     {
-        si (   m->munia->loci[k].genus == MUNIA_PISTRINUM
+        si (   (m->munia->loci[k].genus == MUNIA_PISTRINUM
+                || m->munia->loci[k].genus == MUNIA_FERRARIA)
             && _domum_legere(o, rete, m, k, _sedes(m, k),
                    &domus[numerus]))
         {

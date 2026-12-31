@@ -41,6 +41,8 @@
 enumeratio {
     CONCLAVE_PISTRINUM = 0,
     CONCLAVE_DOMUS,          /* ubi quis habitat */
+    CONCLAVE_FERRARIA,       /* officina fabri */
+    CONCLAVE_CAUPONA,        /* ubi bibitur */
     CONCLAVE_MUNERUM
 };
 
@@ -122,6 +124,13 @@ enumeratio {
     CONCLAVE_INSTRUMENTA,    /* agri, in pariete */
     CONCLAVE_HERBAE,         /* siccantur, in pariete */
     CONCLAVE_FELIS,          /* dormit */
+    CONCLAVE_FORNAX,         /* fabri, cum folle */
+    CONCLAVE_INCUS,
+    CONCLAVE_LACUS,          /* ubi ferrum tinguitur */
+    CONCLAVE_CARBONES,
+    CONCLAVE_FERRAMENTA,     /* instrumenta fabri, in pariete */
+    CONCLAVE_MENSA_FABRI,
+    CONCLAVE_ABACUS,         /* ubi caupo vinum dat */
     CONCLAVE_RERUM
 };
 
