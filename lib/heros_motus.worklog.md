@@ -50,3 +50,17 @@ takes the pack off for good must hide it after that call.
   needed more. Past the limit the factory returns nothing at all.
 - The walker registered the figures only when fighting was on; now they
   are there in every start.
+
+## 2026-12-30 - bow (heros_sagittarius)
+
+- The pose is an overlay, not a cycle: legs keep walking, the chest turns,
+  both hands are placed by membrum_flexum on the handle and the string that
+  harena_iactus_pictura draws. One function (_arcum_invenire) answers both
+  "where is the bow drawn" and "where are the hands", so they cannot drift.
+- House figures hold the bow 0.16 to the right, 0.04 further forward and
+  0.12 higher; otherwise the string runs through the chest. Shots still
+  start where they did: speed, damage and aim are unchanged.
+- Bought models are recognised by their bones (heros_figura_est) and stay
+  as they were.
+- Preview: heros_specimen -habitus arcus -tempus T (0..1 draw, above 1:
+  seconds after release + 1).

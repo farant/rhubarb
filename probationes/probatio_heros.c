@@ -5,6 +5,7 @@
 #include "heros_motus.h"
 #include "heros_plagula.h"
 #include "heros_procyon.h"
+#include "heros_sagittarius.h"
 #include "heros_vulpes.h"
 #include "incola.h"
 #include "mundus_forma.h"
@@ -278,6 +279,91 @@ _sectio_procyon (
     }
 }
 
+interior StereometriaVector
+_pugnus (
+    constans StereometriaMatrix* m,
+                            f32  longitudo)
+{
+    redde stereometria_punctum_transformare(*m,
+        stereometria_vector(0.0f,
+        -longitudo, 0.0f), NIHIL);
+}
+
+interior vacuum
+_sectio_sagittarius (
+    CredoContextus* ctx)
+{
+                Statua* s = _vulpes();
+      HerosSagittarius* h = (HerosSagittarius*)piscina_allocare(
+          piscina_suitae, magnitudo(HerosSagittarius));
+    StereometriaMatrix m[HEROIS_ARTICULI];
+          StatuaLocata l;
+            HerosArcus a;
+         HerosMensurae q;
+                   f32 tarde;
+                   i32 k;
+
+    (vacuum)ctx;
+    heros_mensurae(&q);
+    memset(h, ZEPHYRUM, magnitudo(*h));
+    memset(&a, ZEPHYRUM, magnitudo(a));
+    memset(&l, ZEPHYRUM, magnitudo(l));
+    statua_positura(s, _cyclus(s, "quies"), 0.0f, m);
+    l.statua    = s;
+    l.locatio   = stereometria_translatio(stereometria_vector(3.0f,
+        1.0f, -2.0f));
+    a.ante       = stereometria_vector(0.0f, 0.0f, 1.0f);
+    a.manubrium  = stereometria_vector(2.84f, 2.1f, -1.54f);
+    a.nervus     = stereometria_vector(2.84f, 2.1f, -2.22f);
+    CREDO_VERUM(heros_figura_est(s));
+    CREDO_FALSUM(heros_figura_est(NIHIL));
+    CREDO_GRADUS("sine arcu cyclus manet");
+    l.matrices = m;
+    heros_sagittarium_locare(h, &a, 0.0f, &l);
+    CREDO_VERUM(l.matrices == m);
+    CREDO_GRADUS("arcus plenus: manus manubrium et nervum tenent");
+    a.intentus  = VERUM;
+    a.tendit    = VERUM;
+    a.tensio    = 1.0f;
+    per (k = I; k <= 60u; k++)
+    {
+        l.matrices = m;
+        heros_sagittarium_locare(h, &a, (f32)k / 60.0f, &l);
+    }
+    CREDO_VERUM(l.matrices != m);
+    CREDO_VERUM(stereometria_longitudo(stereometria_subtrahere(
+        stereometria_addere(_pugnus(&l.matrices[HEROIS_MANUS_SINISTRA],
+        q.pugnus), stereometria_vector(3.0f, 1.0f, -2.0f)),
+        a.manubrium)) < 0.06f);
+    CREDO_VERUM(stereometria_longitudo(stereometria_subtrahere(
+        stereometria_addere(_pugnus(&l.matrices[HEROIS_MANUS_DEXTRA],
+        q.pugnus), stereometria_vector(3.0f, 1.0f, -2.0f)), a.nervus))
+        < 0.06f);
+    CREDO_GRADUS("ossa non extenduntur, crura manent");
+    CREDO_VERUM(fabs((f64)(_distantia(&l.matrices[
+        HEROIS_BRACCHIUM_DEXTRUM],
+        &l.matrices[HEROIS_ANTEBRACCHIUM_DEXTRUM])
+        - _distantia(&m[HEROIS_BRACCHIUM_DEXTRUM],
+        &m[HEROIS_ANTEBRACCHIUM_DEXTRUM]))) < 0.001);
+    CREDO_VERUM(_distantia(&l.matrices[HEROIS_PES_DEXTER],
+        &m[HEROIS_PES_DEXTER]) < 0.0001f);
+    tarde = h->tractus;
+    CREDO_GRADUS("post emissionem ad cyclum redit");
+    a.tendit = FALSUM;
+    a.tensio = 0.0f;
+    per (k = 61u; k <= 180u; k++)
+    {
+        l.matrices = m;
+        heros_sagittarium_locare(h, &a, (f32)k / 60.0f, &l);
+    }
+    CREDO_VERUM(l.matrices == m);
+    CREDO_GRADUS("iactus celer: tractus brevis");
+    a.tendit = VERUM;
+    a.tensio = 0.1f;
+    heros_sagittarium_locare(h, &a, 3.02f, &l);
+    CREDO_VERUM(h->tractus < tarde * 0.2f);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "ossa", _sectio_ossa, NIHIL, NIHIL, NIHIL, NIHIL },
     { "cycli", _sectio_cycli, NIHIL, NIHIL, NIHIL, NIHIL },
@@ -285,6 +371,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "partes", _sectio_partes, NIHIL, NIHIL, NIHIL, NIHIL },
     { "plagula", _sectio_plagula, NIHIL, NIHIL, NIHIL, NIHIL },
     { "procyon", _sectio_procyon, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "sagittarius", _sectio_sagittarius, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

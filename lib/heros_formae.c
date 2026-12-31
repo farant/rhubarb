@@ -168,12 +168,13 @@ heros_globum (
                 f32  z,
                 f32  rx,
                 f32  ry,
-                f32  rz,
+                f32  radius_z,
                 i32  latera,
         IncolaRegio* regio)
 {
     incola_fabrica_globum(f, articulus, genus, _v(x, y, z), _v(rx, 0.0f,
-        0.0f), _v(0.0f, ry, 0.0f), _v(0.0f, 0.0f, rz), latera, regio);
+        0.0f), _v(0.0f, ry, 0.0f), _v(0.0f, 0.0f, radius_z), latera,
+        regio);
 }
 
 vacuum
@@ -186,10 +187,11 @@ heros_capsam (
               f32  z,
               f32  dx,
               f32  dy,
-              f32  dz)
+              f32  discessus_z)
 {
     incola_fabrica_capsam(f, articulus, genus, genus, _v(x, y, z),
-        _v(dx, 0.0f, 0.0f), _v(0.0f, dy, 0.0f), _v(0.0f, 0.0f, dz));
+        _v(dx, 0.0f, 0.0f), _v(0.0f, dy, 0.0f), _v(0.0f, 0.0f,
+        discessus_z));
 }
 
 /* discus parvus in superficie, normali @n */

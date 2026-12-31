@@ -23,7 +23,9 @@
 #include "delineare_mandata.h"
 #include "filum.h"
 #include "forma_locanda.h"
+#include "harena_iactus_pictura.h"
 #include "heros_procyon.h"
+#include "heros_sagittarius.h"
 #include "heros_vulpes.h"
 #include "mundus_oculi_situs.h"
 #include "tempus.h"
@@ -66,7 +68,7 @@ nomen structura {
     constans character* cyclus;
     constans character* figura;       /* vulpes, procyon */
     constans character* scribendum;   /* plagula GLB */
-    constans character* habitus;  /* unda aut sella; NIHIL: cyclus */
+    constans character* habitus;  /* unda, sella, arcus; NIHIL: cyclus */
                    f32  tempus;
                    f32  gyrus;
                    i32  quadra;
@@ -99,7 +101,7 @@ _usus (vacuum)
         "usage: heros_specimen [-exemplar GLB] [-caput] [-cyclus NAME]"
         " [-tempus S]\n"
         "                      [-quadra N] [-gyrus DEG] [-tabula PATH]\n"
-        "                      [-ludus] [-mensura FRAMES] [-habitus unda|sella] [-scribe GLB] [-figura vulpes|procyon]\n"
+        "                      [-ludus] [-mensura FRAMES] [-habitus unda|sella|arcus] [-scribe GLB] [-figura vulpes|procyon]\n"
         "                      [-magnitudo WxH] [-basis PATH]"
         " [-pannus] [-cursus SPEED]\n"
         "Draws the player figure from four sides to PATH.png, below the"
@@ -445,7 +447,63 @@ _sedes_ponere (
     }
 }
 
-/* persona quam lib/unda_positura aut lib/sessor_positura flectit */
+/* -tempus T: 0 .. 1 quantum arcus tensus sit; ultra: T - 1 secundae ab
+ * emissione arcus pleni */
+interior vacuum
+_arcum_addere (
+          Cursus* cursus,
+             f32  t,
+             f32  x,
+             f32  angulus,
+    StatuaLocata* l)
+{
+    HarenaIactusPictura* p = harena_iactus_pictura_creare(
+        cursus->piscina);
+    HerosSagittarius* s = (HerosSagittarius*)piscina_allocare(
+        cursus->piscina, magnitudo(HerosSagittarius));
+    HarenaIactus* i = (HarenaIactus*)piscina_allocare(cursus->piscina,
+        magnitudo(HarenaIactus));
+    HarenaIactusLusor* q;
+    i32 k;
+    i32 finis = XL + (t > 1.0f ? (i32)((t - 1.0f) * 60.0f) : ZEPHYRUM);
+
+    si (!p || !s || !i)
+    {
+        redde;
+    }
+    memset(s, ZEPHYRUM, magnitudo(*s));
+    memset(i, ZEPHYRUM, magnitudo(*i));
+    q                             = &i->lusores[ZEPHYRUM];
+    i->agitur                     = VERUM;
+    q->gerit                      = VERUM;
+    q->manus.telum                = TELUM_ARCUS;
+    q->spectat_x                  = (f32)sin((f64)angulus);
+    q->spectat_z                  = (f32)cos((f64)angulus);
+    q->locus[ZEPHYRUM][ZEPHYRUM]  = x;
+    q->locus[I][ZEPHYRUM]         = x;
+    harena_iactus_picturam_figurae(p, ZEPHYRUM,
+        heros_figura_est(l->statua));
+    per (k = ZEPHYRUM; k <= finis; k++)
+    {
+        StatuaLocata m = *l;
+          HerosArcus a;
+
+        q->manus.tendit  = k <= XL;
+        q->vultus        = 1.0f;
+        q->manus.tensio  = k <= XL ? (t < 1.0f ? t : 1.0f) * (f32)k
+            / 40.0f : 0.0f;
+        a = harena_iactus_arcum_invenire(p, i, ZEPHYRUM,
+            (f32)k / 60.0f);
+        heros_sagittarium_locare(s, &a, (f32)k / 60.0f, &m);
+        si (k == finis)
+        {
+            *l = m;
+        }
+    }
+    harena_iactus_locare(p, i, cursus->pro.index, 1.0f);
+}
+
+/* persona quam lib/heros_sagittarius, lib/unda_positura aut lib/sessor_positura flectit */
 interior vacuum
 _habitum_addere (
                Cursus* cursus,
@@ -478,6 +536,10 @@ _habitum_addere (
             (vacuum)unda_posituram_gradui(p, &u, 1.0f / 60.0f);
         }
         unda_posituram_locare(p, &u, &l);
+    }
+    alioquin si (strcmp(o->habitus, "arcus") == ZEPHYRUM)
+    {
+        _arcum_addere(cursus, o->tempus, x, angulus, &l);
     }
     alioquin
     {

@@ -17,6 +17,7 @@
 #include "harena_pictura.h"
 #include "harena_sonus.h"
 #include "piscina.h"
+#include "heros_sagittarius.h"
 #include "statua_locatae.h"
 
 nomen structura HarenaIactusPictura HarenaIactusPictura;
@@ -33,6 +34,23 @@ harena_iactus_locare (
   constans HarenaIactus* iactus,
           StatuaLocatae* index,
                     f32  mundi);
+
+/* @domestica: persona lusoris figura domi facta est (heros.h): arcus
+ * tensus paulum dextrorsum tenetur, ne nervus per pectus eat */
+vacuum
+harena_iactus_picturam_figurae (
+    HarenaIactusPictura* p,
+                    i32  lusor,
+                    b32  domestica);
+
+/* ubi arcus lusoris nunc pingatur, ut manus eum sequantur
+ * (heros_sagittarium_locare) */
+HerosArcus
+harena_iactus_arcum_invenire (
+    constans HarenaIactusPictura* p,
+           constans HarenaIactus* iactus,
+                             i32  lusor,
+                             f32  mundi);
 
 /* quota pars gradus proximi tempore @mundi transierit, 0 .. 1 */
 f32

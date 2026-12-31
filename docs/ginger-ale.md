@@ -369,6 +369,7 @@ The player figures made by us, and the way their limbs bend.
 | `heros_pannus` | The skirt of the raccoon's jacket as cloth: which joints and limb sizes. | `heros_pannus_creare(piscina, statua, tituli)` |
 | `heros_plagula` | Hands our own figures to the games as if they were model files. | `heros_plagula("statuae/fox-remade.glb", piscina)` |
 | `heros_procyon` | The raccoon wizard. | `heros_procyon(piscina)` |
+| `heros_sagittarius` | A player figure draws the bow: hands follow handle and string, chest turns. | `heros_sagittarium_locare(&s, &arcus, mundi, &locata)` |
 | `heros_vulpes` | The fox tinkerer. | `heros_vulpes(piscina)` |
 | `pannus_lusoris` | Lets the player's figure wear its cloth in a game, whichever figure it is now. | `pannus_lusoris_vestire(p, sp, tituli, ms, &l, &velum)` |
 | `membrum_flexum` | Bends an arm or a leg so that its end reaches a point. | `membrum_flectere(radix, meta, a, b, polus)` |
