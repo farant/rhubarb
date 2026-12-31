@@ -52,6 +52,8 @@ nomen structura {
      ModeramenFons* fons;        /* NIHIL: moderamen non auditur */
     ModeramenFrons  frons;
                b32  occulta;     /* fenestra occulta: nemo adest */
+               b32  ficta;       /* vocans: manus ficta notitias in
+                                  * moderamen ducit; focus non rogatur */
                i32  amissio;     /* PictrixAmissio, etiam postquam
                                   * pictrix soluta est */
 } Proscaenium;

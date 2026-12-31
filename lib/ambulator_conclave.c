@@ -483,3 +483,10 @@ ambulator_conclave_locus (
     redde stereometria_vector(a->lusor.corpus.x, a->lusor.corpus.y,
         a->lusor.corpus.z);
 }
+
+f32
+ambulator_conclave_gyrus (
+    constans AmbulatorConclave* a)
+{
+    redde a->lusor.oculi_gyrus;
+}

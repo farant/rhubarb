@@ -121,4 +121,9 @@ StereometriaVector
 ambulator_conclave_locus (
     constans AmbulatorConclave* a);
 
+/* gyrus oculi intus (gradus), in axibus conclavis */
+f32
+ambulator_conclave_gyrus (
+    constans AmbulatorConclave* a);
+
 #endif /* AMBULATOR_CONCLAVE_H */
