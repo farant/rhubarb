@@ -292,6 +292,16 @@ A character in a level.
 | `unda_scintillae` | The charge made visible: glowing shards circle the rider, more and closer as the charge grows, with a golden ring when it is full. | `unda_scintillas_gradui(s, &u, x, y, z, altitudo, dt)` |
 | `unda_positura` | The surfing pose for any character: sideways, knees bent, arms out, with a throw and a landing. | `unda_posituram_locare(p, &u, &locata)` |
 
+### `circuli_undae`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `circuli_undae` | Rings to surf through: an invisible second surfer rides ahead under the same rules and rings are laid where it went, gold ones on the arc of its charged jump. Keeps the combo, its timer and multiplier, and the score. | `circuli_undae_curare(&c, &nota, &u, &l, dt)` |
+| `circuli_undae_constitutio` | Its settings (`circuli.*`): rings on or off, combos on or off, how long the timer is. | `circuli_undae_constitutio_instituere(tabula, &mores, &causa)` |
+| `circuli_pictura` | The rings themselves: glowing blue and gold hoops that grow in, pulse when next, and burst into sparks when taken. | `circuli_picturam_locare(p, &c, index)` |
+| `circuli_nota` | A character's best score and longest combo as one line of text for the save. | `circuli_notam_legere(&nota, linea)` |
+| `circuli_dux` | An automatic rider that follows the rings and makes the charged jumps, for tests and films. | `circuli_dux_agere(&d, &c, &u, &l)` |
+
 ### `aliger`
 
 | Module | What it is for | Start with |
@@ -1251,6 +1261,7 @@ The walker itself.
 | `ambulator_visor_pictura` | Draws those shots, their sparks, the crosshair, the ammunition and the held weapon. | `ambulator_visor_signum_pingere(&v, md, x, y, w, h)` |
 | `ambulator_aliger` | The flying machine in the walker: generated ground, the model, sounds. | `ambulator_aligerum_vocare(&a, &lusor)`, `ambulator_aligerum_agere(&a, &lusor)`, `ambulator_aligerum_curare(&a, &lusor, &mores, dt)` |
 | `ambulator_unda` | Earth surfing in the walker: ground kind, dust, sounds, slimes thrown aside, B to get off. | `ambulator_undam_curare(&a, &lusor, &q)` |
+| `ambulator_circuli` | Surfing rings in the walker: where the ground allows them, notes that climb with the combo, the score with the high score fading in beside it. | `ambulator_circulos_curare(&a, &q)`, `ambulator_circulos_pingere(&a, x, y, latitudo, altitudo)` |
 | `ambulator_scansio` | The player climbs houses, castles and cliffs: jump, keep the button held, push towards the wall. | `ambulator_scansionem_curare(&s, &lusor, dt)`, `ambulator_scansionis_personam(&s, &lusor, ms, &l)` |
 | `ambulator_pedes` | The player's feet on the walker's ground, slopes and stairs; never changes how the player moves. | `ambulator_pedes_aptare(p, &corpus, solum, tituli, ms, &l)` |
 | `ambulator_vicani` | Puts villagers into the hill town of the walker (20 with -oppidum 1; -vicani 0 for none). | `ambulator_vicanos_parare(&v, piscina, &locus, munia, semen, 20)` |
