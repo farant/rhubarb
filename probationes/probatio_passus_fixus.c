@@ -56,7 +56,7 @@ _sectio_capturae (
     CredoContextus* c)
 {
     PassusFixus p;
-      character textus[DXII];
+      character textus[VIII * M];
             i32 captae = ZEPHYRUM;
             i32 k;
 
@@ -102,7 +102,7 @@ _sectio_capturae (
     }
     CREDO_VERUM(passus_fixus_capturas_legere(&p, textus));
     CREDO_VERUM(p.capturarum == PASSUS_FIXUS_CAPTURAE_MAXIMAE);
-    strcat(textus, ",900");
+    strcat(textus, ",999999");
     CREDO_FALSUM(passus_fixus_capturas_legere(&p, textus));
 }
 

@@ -54,7 +54,8 @@ _munia (
        Piscina* piscina,
     MuniaSedes* sedes,
     MuniaForma* formae,
-           s32  putei)
+           s32  putei,
+           s32  fabri)
 {
     MuniaPetitio p;
 
@@ -67,6 +68,7 @@ _munia (
     p.formae                  = formae;
     p.copia[MUNIA_PUTEUS]     = putei;
     p.copia[MUNIA_PISTRINUM]  = I;
+    p.copia[MUNIA_FERRARIA]   = fabri;
     p.domuum                  = DOMUS;
     redde munia_struere(piscina, &p);
 }
@@ -138,7 +140,7 @@ _sectio_sedes (
        Piscina* piscina = piscina_generare_dynamicum("munia", I << XVI);
     MuniaSedes  sedes[SEDES];
     MuniaForma  formae[MUNIA_PARTIUM];
-         Munia* m = _munia(piscina, sedes, formae, I);
+         Munia* m = _munia(piscina, sedes, formae, I, ZEPHYRUM);
     constans MuniaLocus* l;
            s32  mala = ZEPHYRUM;
            s32  k;
@@ -195,7 +197,7 @@ _sectio_copiae (
     MuniaSedes  sedes[SEDES];
     MuniaForma  formae[MUNIA_PARTIUM];
     /* puteus non petitur: pistrinum eum poscit */
-         Munia* m = _munia(piscina, sedes, formae, ZEPHYRUM);
+         Munia* m = _munia(piscina, sedes, formae, ZEPHYRUM, ZEPHYRUM);
            s32  k;
 
     (vacuum)c;
@@ -209,7 +211,7 @@ _sectio_copiae (
     CREDO_VERUM(m->aliunde[MUNIA_RES_FARINA]);
     CREDO_VERUM(m->aliunde[MUNIA_RES_LIGNA]);
     CREDO_FALSUM(m->aliunde[MUNIA_RES_AQUA]);
-    CREDO_AEQUALIS_S32(m->nexuum, V);
+    CREDO_AEQUALIS_S32(m->nexuum, VI);
     per (k = ZEPHYRUM; k < m->nexuum; k++)
     {
         CREDO_VERUM(m->nexus[k].fluit);
@@ -228,10 +230,11 @@ _sectio_exstinctio (
        Piscina* piscina = piscina_generare_dynamicum("munia", I << XVI);
     MuniaSedes  sedes[SEDES];
     MuniaForma  formae[MUNIA_PARTIUM];
-         Munia* m           = _munia(piscina, sedes, formae, I);
-    constans MuniaLocus* l  = &m->loci[I];
-           s32  panes       = -I;
-           s32  k;
+         Munia* m = _munia(piscina, sedes, formae, I,
+             ZEPHYRUM);
+    constans MuniaLocus* l      = &m->loci[I];
+                    s32  panes  = -I;
+                    s32  k;
 
     (vacuum)c;
     per (k = ZEPHYRUM; k < l->partium; k++)
@@ -277,7 +280,7 @@ _sectio_mandata (
        Piscina* piscina = piscina_generare_dynamicum("munia", I << XVI);
     MuniaSedes  sedes[SEDES];
     MuniaForma  formae[MUNIA_PARTIUM];
-         Munia* m      = _munia(piscina, sedes, formae, I);
+         Munia* m      = _munia(piscina, sedes, formae, I, ZEPHYRUM);
            s32  aquae  = ZEPHYRUM;
            s32  panes  = ZEPHYRUM;
            s32  mala   = ZEPHYRUM;
@@ -306,6 +309,39 @@ _sectio_mandata (
     piscina_destruere(piscina);
 }
 
+/* faber a foro procul; ferrum si deest, ipse solus quiescit */
+interior vacuum
+_sectio_ferraria (
+    CredoContextus* c)
+{
+       Piscina* piscina = piscina_generare_dynamicum("munia", I << XVI);
+    MuniaSedes  sedes[SEDES];
+    MuniaForma  formae[MUNIA_PARTIUM];
+         Munia* m         = _munia(piscina, sedes, formae, I, I);
+           s32  petentes  = ZEPHYRUM;
+           s32  k;
+
+    (vacuum)c;
+    CREDO_AEQUALIS_S32(m->locorum, III);
+    CREDO_AEQUALIS_S32(m->loci[II].genus, MUNIA_FERRARIA);
+    CREDO_AEQUALIS_S32(m->loci[II].sedes, III);
+    CREDO_VERUM(m->loci[II].viget);
+    CREDO_VERUM(m->aliunde[MUNIA_RES_FERRUM]);
+    CREDO_FALSUM(m->aliunde[MUNIA_RES_FERRAMENTA]);
+    per (k = ZEPHYRUM; k < m->mandatorum; k++)
+    {
+        petentes += m->mandata[k].res == MUNIA_RES_FERRAMENTA;
+    }
+    /* quinta quaeque domus cotidie */
+    CREDO_AEQUALIS_S32(petentes, (DOMUS + IV) / V);
+    CREDO_AEQUALIS_S32(munia_aliunde(m, MUNIA_RES_FERRUM, FALSUM), I);
+    CREDO_FALSUM(m->loci[II].viget);
+    CREDO_VERUM(m->loci[I].viget);
+    CREDO_AEQUALIS_S32(munia_aliunde(m, MUNIA_RES_FERRUM, VERUM), I);
+    CREDO_VERUM(m->loci[II].viget);
+    piscina_destruere(piscina);
+}
+
 interior vacuum
 _sectio_idem_semen (
     CredoContextus* c)
@@ -313,8 +349,8 @@ _sectio_idem_semen (
        Piscina* piscina = piscina_generare_dynamicum("munia", I << XVI);
     MuniaSedes  sedes[SEDES];
     MuniaForma  formae[MUNIA_PARTIUM];
-         Munia* a = _munia(piscina, sedes, formae, I);
-         Munia* b = _munia(piscina, sedes, formae, I);
+         Munia* a = _munia(piscina, sedes, formae, I, ZEPHYRUM);
+         Munia* b = _munia(piscina, sedes, formae, I, ZEPHYRUM);
 
     (vacuum)c;
     CREDO_AEQUALIS_S32(a->locorum, b->locorum);
@@ -334,6 +370,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "copiae", _sectio_copiae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "exstinctio", _sectio_exstinctio, NIHIL, NIHIL, NIHIL, NIHIL },
     { "mandata", _sectio_mandata, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "ferraria", _sectio_ferraria, NIHIL, NIHIL, NIHIL, NIHIL },
     { "idem_semen", _sectio_idem_semen, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

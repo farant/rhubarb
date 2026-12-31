@@ -884,11 +884,123 @@ _faciem_pingere (
  * Tecta
  * ================================================== */
 
+/* TEGMEN (statua.h): superficies tecti PICTA ipsa in gressum datur.
+ * Tota ut lamina tenuis (sub subgrunda et arcu ambulatur, supra
+ * statur); pars eius intra 'fines' (vestigium parietum) etiam ut solum
+ * plenum. 'fines' NIHIL: lamina sola */
+interior vacuum
+_tegmen_triangulum (
+        StatuaStructor* g,
+        constans Locus* fines,
+    StereometriaVector  a,
+    StereometriaVector  b,
+    StereometriaVector  c)
+{
+    StereometriaVector p[XII];
+    StereometriaVector q[XII];
+    StereometriaVector intus = a;
+                 Locus medium;
+                   s32 numerus = III;
+                   s32 novi;
+                   s32 k;
+                   s32 i;
+
+    intus.y = (a.y < b.y ? a.y : b.y) - 90.0f;
+    statua_structor_triangulum(g, FONTIUM + COLOR_TECTUM, a, b, c,
+        intus, NIHIL);
+    si (!fines)
+    {
+        redde;
+    }
+    medium = _inter(fines[ZEPHYRUM], fines[II], 0.5f);
+    p[ZEPHYRUM]  = a;
+    p[I]         = b;
+    p[II]        = c;
+    per (k = ZEPHYRUM; k < IV && numerus > II; k++)
+    {
+        Locus e  = fines[k];
+        Locus f  = fines[(k + I) & III];
+          f32 n_x  = f.z - e.z;
+          f32 n_z  = e.x - f.x;
+
+        si ((medium.x - e.x) * n_x + (medium.z - e.z) * n_z < 0.0f)
+        {
+            n_x = -n_x;
+            n_z = -n_z;
+        }
+        novi = ZEPHYRUM;
+        per (i = ZEPHYRUM; i < numerus; i++)
+        {
+            StereometriaVector u = p[i];
+            StereometriaVector w = p[(i + I) % numerus];
+                           f32 d = (u.x - e.x) * n_x + (u.z - e.z)
+                               * n_z;
+                           f32 h = (w.x - e.x) * n_x + (w.z - e.z)
+                               * n_z;
+
+            si (d >= 0.0f)
+            {
+                q[novi++] = u;
+            }
+            si ((d >= 0.0f) != (h >= 0.0f))
+            {
+                f32 t = d / (d - h);
+
+                q[novi++] = stereometria_vector(u.x + (w.x - u.x) * t,
+                    u.y + (w.y - u.y) * t, u.z + (w.z - u.z) * t);
+            }
+        }
+        numerus = novi;
+        per (i = ZEPHYRUM; i < numerus; i++)
+        {
+            p[i] = q[i];
+        }
+    }
+    per (i = I; i + I < numerus; i++)
+    {
+        statua_structor_triangulum(g, FONTIUM, p[ZEPHYRUM], p[i],
+            p[i + I], intus, NIHIL);
+    }
+}
+
+/* tegmen quadrangulum, divisum ut _quadrangulum_textum id pingit */
+interior vacuum
+_tegmen (
+    StatuaStructor* g,
+    constans Locus* fines,
+    constans Locus* l,
+      constans f32* summum)
+{
+    StereometriaVector a = _v(l[ZEPHYRUM], summum[ZEPHYRUM]);
+    StereometriaVector c = _v(l[II], summum[II]);
+
+    _tegmen_triangulum(g, fines, a, _v(l[I], summum[I]), c);
+    _tegmen_triangulum(g, fines, a, c, _v(l[III], summum[III]));
+}
+
+interior vacuum
+_tegmen_planum (
+    StatuaStructor* g,
+    constans Locus* l,
+               f32  y)
+{
+    f32 summum[IV];
+    s32 k;
+
+    per (k = ZEPHYRUM; k < IV; k++)
+    {
+        summum[k] = y;
+    }
+    _tegmen(g, NIHIL, l, summum);
+}
+
 /* planum tecti: a, b culmen; c, d subgrunda (c sub b). 'foras' ultra
  * parietem subgrundae, 'latera' ultra fines */
 interior vacuum
 _planum_tecti (
     StatuaStructor* s,
+    StatuaStructor* gressus,
+    constans Locus* fines,
                s32  materia,
              Locus  a,
              Locus  b,
@@ -925,6 +1037,7 @@ _planum_tecti (
         summum[k] = imum[k] + TEGULAE;
     }
     _prisma(s, materia, l, imum, summum);
+    _tegmen(gressus, fines, l, summum);
     /* infra quoque: subgrunda a valle videtur */
     _quadrangulum(s, materia, _v(l[ZEPHYRUM], imum[ZEPHYRUM]), _v(l[I],
         imum[I]), _v(l[II], imum[II]), _v(l[III], imum[III]),
@@ -956,6 +1069,7 @@ _fastigium (
 interior vacuum
 _tectum (
               StatuaStructor* s,
+              StatuaStructor* gressus,
                          s32  tegulae,
                          s32  paries,
               constans Locus* l,
@@ -974,9 +1088,9 @@ _tectum (
     {
         a = _inter(l[ZEPHYRUM], l[III], 0.5f);
         b = _inter(l[I], l[II], 0.5f);
-        _planum_tecti(s, tegulae, a, b, l[II], l[III], culmen, cornix,
+        _planum_tecti(s, gressus, l, tegulae, a, b, l[II], l[III], culmen, cornix,
             PROCEDENTIA, latera);
-        _planum_tecti(s, tegulae, b, a, l[ZEPHYRUM], l[I], culmen,
+        _planum_tecti(s, gressus, l, tegulae, b, a, l[ZEPHYRUM], l[I], culmen,
             cornix, PROCEDENTIA, latera);
         _fastigium(s, paries, l[ZEPHYRUM], l[III], a, cornix, culmen,
             intus);
@@ -986,9 +1100,9 @@ _tectum (
     {
         a = _inter(l[ZEPHYRUM], l[I], 0.5f);
         b = _inter(l[III], l[II], 0.5f);
-        _planum_tecti(s, tegulae, a, b, l[III], l[ZEPHYRUM], culmen,
+        _planum_tecti(s, gressus, l, tegulae, a, b, l[III], l[ZEPHYRUM], culmen,
             cornix, latera, PROCEDENTIA);
-        _planum_tecti(s, tegulae, b, a, l[I], l[II], culmen, cornix,
+        _planum_tecti(s, gressus, l, tegulae, b, a, l[I], l[II], culmen, cornix,
             latera, PROCEDENTIA);
         _fastigium(s, paries, l[ZEPHYRUM], l[I], a, cornix, culmen,
             intus);
@@ -996,7 +1110,7 @@ _tectum (
     }
     alioquin
     {
-        _planum_tecti(s, tegulae, l[ZEPHYRUM], l[I], l[II], l[III],
+        _planum_tecti(s, gressus, l, tegulae, l[ZEPHYRUM], l[I], l[II], l[III],
             culmen, cornix, PROCEDENTIA, latera);
         _quadrangulum(s, paries, _v(l[ZEPHYRUM], cornix), _v(l[I],
             cornix),
@@ -1378,7 +1492,7 @@ _domum (
         _prisma(p->pictura, paries, l, imum, summum);
     }
     _prisma(p->gressus, ZEPHYRUM, l, imum, summum);
-    _tectum(p->pictura, tegulae, paries, l, cornix, _f(a->fastigium),
+    _tectum(p->pictura, p->gressus, tegulae, paries, l, cornix, _f(a->fastigium),
         a->tectum, 0.12f);
     _faciem_pingere(p->oppidum, a, p->pictura, l[III], l[II], intus,
         FALSUM);
@@ -1403,6 +1517,7 @@ _domum (
         _trabs_loca(_locus(c.x - 0.6f, c.z), _locus(c.x + 0.6f, c.z),
             0.6f, q);
         _prisma_planum(p->pictura, tegulae, q, caput, caput + 0.2f);
+        _prisma_planum(p->gressus, ZEPHYRUM, q, cornix, caput + 0.2f);
     }
 }
 
@@ -1425,7 +1540,7 @@ _sacellum (
     }
     _prisma(p->pictura, COLOR_TECTORIUM, l, imum, summum);
     _prisma(p->gressus, ZEPHYRUM, l, imum, summum);
-    _tectum(p->pictura, COLOR_TECTUM + I, COLOR_TECTORIUM, l,
+    _tectum(p->pictura, p->gressus, COLOR_TECTUM + I, COLOR_TECTORIUM, l,
         _f(a->cornix), _f(a->fastigium), a->tectum, 0.35f);
     _ostium(p->pictura, COLOR_LIGNUM + II, l[III], l[II],
         _inter(l[ZEPHYRUM], l[II],
@@ -1461,7 +1576,7 @@ _ecclesiam (
         l[II], 0.5f), 0.5f);
     _prisma(p->pictura, COLOR_TECTORIUM, l, imum, summum);
     _prisma(p->gressus, ZEPHYRUM, l, imum, summum);
-    _tectum(p->pictura, COLOR_TECTUM + I, COLOR_TECTORIUM, l, cornix,
+    _tectum(p->pictura, p->gressus, COLOR_TECTUM + I, COLOR_TECTORIUM, l, cornix,
         _f(a->fastigium), a->tectum, 0.1f);
 
     /* frons ad aream: ianua, oculus, campanile planum */
@@ -1491,6 +1606,7 @@ _ecclesiam (
             + trans.z);
         _prisma_planum(p->pictura, COLOR_TECTORIUM, b, cornix, basis
             + 1.6f);
+        _prisma_planum(p->gressus, ZEPHYRUM, b, cornix, basis + 5.6f);
         per (k = ZEPHYRUM; k < III; k++)
         {
             Locus c[IV];
@@ -1509,7 +1625,7 @@ _ecclesiam (
                     trans, basis + 3.9f, basis + 4.6f, basis + 5.6f);
             }
         }
-        _tectum(p->pictura, COLOR_TECTUM + I, COLOR_TECTORIUM, b,
+        _tectum(p->pictura, p->gressus, COLOR_TECTUM + I, COLOR_TECTORIUM, b,
             basis + 5.6f, 1.1f, OPPIDUM_TECTUM_TRANSVERSUM, 0.3f);
     }
     /* fenestrae longae in latere valli verso */
@@ -1561,6 +1677,7 @@ _turrim (
             _v(intus, cornix));
     }
     _prisma_pavitum(p, COLOR_MOENIA, m, cornix - cinctus, cornix);
+    _tegmen_planum(p->gressus, m, cornix);
     per (k = ZEPHYRUM; k < IV; k++)
     {
         s32 n = (k + I) & III;
@@ -1664,6 +1781,8 @@ _portam (
     m[I]         = _locus(x1, z0);
     m[II]        = _locus(x1, z1);
     m[III]       = _locus(x0, z1);
+    /* super transitum: supra ambulatur, infra transitur */
+    _tegmen_planum(p->gressus, m, cornix);
     per (k = ZEPHYRUM; k < IV; k++)
     {
         s32 n = (k + I) & III;
@@ -1844,12 +1963,16 @@ _arcum (
     intus = _inter(l[ZEPHYRUM], l[II], 0.5f);
     si (a->camera)
     {
-        _tectum(p->pictura, COLOR_TECTUM + I, COLOR_PARIES + II, l,
+        _tectum(p->pictura, p->gressus, COLOR_TECTUM + I, COLOR_PARIES + II, l,
             summum, 0.8f, OPPIDUM_TECTUM_TRANSVERSUM, 0.35f);
         _foramen(p->pictura, l[ZEPHYRUM], l[III], intus, 0.5f, 0.95f,
             summum - 2.3f, summum - 0.8f);
         _foramen(p->pictura, l[I], l[II], intus, 0.5f, 0.95f, summum
             - 2.3f, summum - 0.8f);
+    }
+    alioquin
+    {
+        _tegmen_planum(p->gressus, l, summum);
     }
 }
 
@@ -2230,6 +2353,14 @@ _supellectilem_addere (
     redde VERUM;
 }
 
+b32
+oppidum_materia_tegularum (
+    s32 materia)
+{
+    redde materia >= FONTIUM + COLOR_TECTUM
+        && materia < FONTIUM + COLOR_TECTUM + TECTORUM_GRADUS;
+}
+
 i32
 oppidum_statuas_struere (
                     Piscina* piscina,
@@ -2364,6 +2495,13 @@ oppidum_statuas_struere (
             opera[k].pictura);
         partes[numerus].gressus    = statua_structor_finire(
             opera[k].gressus);
+        si (   partes[numerus].gressus
+            && partes[numerus].gressus->materiarum
+                > FONTIUM + COLOR_TECTUM)
+        {
+            partes[numerus].gressus->materiae[FONTIUM
+                + COLOR_TECTUM].tegmen = VERUM;
+        }
         si (!partes[numerus].pictura)
         {
             redde ZEPHYRUM;

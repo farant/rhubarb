@@ -22,6 +22,11 @@
 
 #define OPPIDUM_PARTES_MAXIMAE  XVIII
 
+/* materia haec picturae oppidi TEGULAE tecti est? */
+b32
+oppidum_materia_tegularum (
+    s32 materia);
+
 nomen structura {
     Statua* pictura;
     Statua* gressus;    /* aut NIHIL */
