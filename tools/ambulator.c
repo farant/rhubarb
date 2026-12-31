@@ -12036,6 +12036,11 @@ _noctem_transire (
         /* aura diei novi statim plena, non lente */
         cursus->aura_valet = FALSUM;
     }
+    si (cursus->pugna_valet)
+    {
+        ambulator_pugna_corda_implere(&cursus->pugna,
+            &cursus->constitutio.pugna);
+    }
     _notare(cursus, "castra: mane");
     _diem_curare(cursus);
 }

@@ -19,7 +19,7 @@
  *
  * SINE CORDIBUS persona paulum iacet, limaces eam obliviscuntur,
  * deinde ibidem cum cordibus plenis surgit. Extra certamen corda
- * lente redeunt.
+ * lente redeunt; somnus ad focum omnia statim reddit.
  *
  * GIGAS RARUS (ambulator_gigas.h) eodem certamine pugnat, si quadrum
  * mores eius dat.
@@ -142,6 +142,13 @@ ambulator_pugna_curare (
                       AmbulatorPugna* a,
                          MundusLusor* lusor,
      constans AmbulatorPugnaeQuadrum* q);
+
+/* corda omnia statim plena et paulum conspicua (nox ad focum acta).
+ * Qui iacet ipse surgit: nihil */
+vacuum
+ambulator_pugna_corda_implere (
+          AmbulatorPugna* a,
+     constans PugnaMores* mores);
 
 /* limaces omnes tollere, corpus dimittere (persona alio lata est) */
 vacuum
