@@ -743,6 +743,7 @@ nomen structura {
                                     * pingendum */
         QuadrorumCensus census;          /* quadra picta */
          QuadrorumCauda cauda;           /* ultima eorum */
+         QuadrorumTardi tardi;           /* post moram */
                 Captura captura;
               Ambulator ambulator;
     /* quid pingi non potuit; index quadri in partes divisus (ubi
@@ -2476,6 +2477,14 @@ _finem_notare (
     imprimere("ambulator: %s\n", linea);
     imprimere("ambulator: cauda: quadra ultima %.2f ms\n",
         quadrorum_cauda_medium(&cursus->cauda));
+    imprimere("ambulator: tarda: quadra %u post %d ms, supra %d ms %u,"
+        " supra %d ms %u, longissimum %ld ms\n",
+        (insignatus integer)cursus->tardi.quadra,
+        (integer)QUADRORUM_TARDORUM_MORA, (integer)QUADRUM_TARDUM,
+        (insignatus integer)cursus->tardi.tarda,
+        (integer)QUADRUM_HAERENS,
+        (insignatus integer)cursus->tardi.haerentia,
+        (longus)cursus->tardi.ms_maximum);
 }
 
 interior vacuum
@@ -9585,6 +9594,7 @@ _vivere (
         eventa = _gradum_facere(cursus, optiones, ms) || eventa;
         _quadrum(cursus, fenestra, eventa);
         quadrorum_caudam_addere(&cursus->cauda, fenestra_tempus_ms());
+        quadrorum_tardos_addere(&cursus->tardi, fenestra_tempus_ms());
         eventa = FALSUM;
         rogationes_curare(&cursus->rogationes);
         _petita_curare(cursus);

@@ -220,3 +220,35 @@ quadrorum_cauda_medium (
         - cauda->fines[(ultimus - spatia) % (QUADRORUM_CAUDA + I)])
         / (f64)spatia;
 }
+
+vacuum
+quadrorum_tardos_addere (
+    QuadrorumTardi* tardi,
+               s64  nunc)
+{
+    s64 ms;
+
+    si (!tardi)
+    {
+        redde;
+    }
+    si (tardi->fines == ZEPHYRUM)
+    {
+        tardi->initium  = nunc;
+        tardi->prius    = nunc;
+    }
+    ms            = nunc - tardi->prius;
+    tardi->prius  = nunc;
+    tardi->fines++;
+    si (nunc - tardi->initium <= QUADRORUM_TARDORUM_MORA)
+    {
+        redde;
+    }
+    tardi->quadra++;
+    tardi->tarda      += ms > QUADRUM_TARDUM ? I : ZEPHYRUM;
+    tardi->haerentia  += ms > QUADRUM_HAERENS ? I : ZEPHYRUM;
+    si (ms > tardi->ms_maximum)
+    {
+        tardi->ms_maximum = ms;
+    }
+}
