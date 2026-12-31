@@ -10,7 +10,7 @@ salus:omnes	-	pluvia	[pluvia|雨|あめ]ですね。	It's raining, isn't it?
 salus:puer	-	dies	ねえ、あそぼう！	Hey, let's play!
 omnes	-	-	この[oppidum|まち]は{wa}、[gradus|かいだん]がおおいですよ。	This town has a lot of stairs.
 omnes	puteus	-	この[puteus|いど]の[aqua|みず]は{wa}、つめたいですよ。	The water of this well is cold.
-omnes	puteus	-	[aqua|みず]をどうぞ。	Please, have some water.
+omnes	puteus	-	お[aqua|みず]をどうぞ。	Please, have some water.
 omnes	ecclesia	-	ここは{wa}、[ecclesia|きょうかい]です。	This is the church.
 omnes	ecclesia	-	[ecclesia|きょうかい]は{wa}、しずかですね。	The church is quiet.
 omnes	porta	-	この[porta|もん]は{wa}、ふるいですよ。	This gate is old.
@@ -19,7 +19,7 @@ omnes	specula	-	ここから、[via|みち]がみえますよ。	You can see the
 omnes	ianua	-	ここは{wa}、わたしの[domus|いえ]です。	This is my house.
 omnes	area	-	ここは{wa}、[oppidum|まち]の[area|ひろば]です。	This is the town square.
 omnes	-	nox	もう[nox|よる]ですね。	It's night already.
-omnes	-	pluvia	[pluvia|雨|あめ]で、[via|みち]がすべりますよ。	The road is slippery from the rain.
+omnes	-	pluvia	[pluvia|雨|あめ]で、[via|みち]がすべりやすいですよ。	The road is slippery from the rain.
 omnes	-	hiems	[ventus|かぜ]がつめたいですね。	The wind is cold.
 pistor	-	-	[panis|パン]は{wa}、すきですか。	Do you like bread?
 pistor	-	-	わたしは{wa}、まいにち[panis|パン]をやきます。	I bake bread every day.
@@ -27,13 +27,13 @@ faber	-	-	[ferrum|てつ]は{wa}、[ignis|火|ひ]でやわらかくなります
 faber	-	-	わたしは{wa}、[ferrum|てつ]をうちます。	I hammer iron.
 molitor	-	-	[farina|こむぎこ]で、[panis|パン]をつくりますよ。	Bread is made with flour.
 molitor	-	-	[farina|こむぎこ]で、[vestis|ふく]がまっしろです。	My clothes are all white with flour.
-senex	-	-	むかし、この[oppidum|まち]は{wa}、ちいさかったですよ。	Long ago, this town was small.
+senex	-	-	むかし、この[oppidum|まち]は{wa}、ちいさかったんですよ。	Long ago, this town was small.
 senex	-	-	[gradus|かいだん]は{wa}、つらいですね。	The stairs are hard on me.
 hortulana	-	-	[flos|はな]は{wa}、すきですか。	Do you like flowers?
 hortulana	-	-	まいにち、[flos|はな]に[aqua|みず]をやります。	I water the flowers every day.
 piscator	-	-	きょうは{wa}、[piscis|さかな]がいませんでした。	There were no fish today.
 piscator	-	pluvia	[piscis|さかな]は{wa}、[pluvia|雨|あめ]がすきですよ。	Fish like the rain.
-tabellarius	-	-	あなたに、[epistula|てがみ]は{wa}ありません。	There is no letter for you.
+tabellarius	-	-	あなたへ{e}の[epistula|てがみ]は{wa}、ありません。	There is no letter for you.
 tabellarius	-	-	この[via|みち]を、まいにちあるきます。	I walk this road every day.
 puer	-	-	[limax|スライム]、みたことある？	Have you ever seen a slime?
 puer	-	-	[currere|はしる]の、とくいだよ！	I'm good at running!
