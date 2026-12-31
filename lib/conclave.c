@@ -8,6 +8,7 @@
 
 #define SPATIUM_IANUAE    112      /* intus vacuum ante limen */
 #define SCALAE_SEMI       56
+#define IANUAE_SEMI       56          /* ostium minimum */
 #define GRADUS_ALTITUDO   26
 #define GRADUS_LATITUDO   36
 #define SUGGESTUS_LATUS   184      /* a margine ad fundum */
@@ -566,6 +567,9 @@ conclave_disponere (
     p->profunditas   = _cogere(p->profunditas,
         CONCLAVE_PROFUNDITAS_MINIMA, CONCLAVE_PROFUNDITAS_MAXIMA);
     p->altitudo      = _cogere(p->altitudo, 240, 320);
+    /* corpus unitatem latum est: ostium oppidi angustius vix transitur */
+    p->ianua.semi    = p->ianua.semi < IANUAE_SEMI ? IANUAE_SEMI
+        : p->ianua.semi;
     /* furnus angulum tenet, ab eodem latere ianuae ac foris */
     exitus->latus    = p->furnus_x < ZEPHYRUM
         || p->munus != CONCLAVE_PISTRINUM

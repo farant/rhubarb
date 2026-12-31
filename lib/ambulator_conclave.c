@@ -252,10 +252,18 @@ ambulator_conclave_agere (
         && sursum == 0.0f);
     a->lusor.manus_dextrorsum  = a->solutus ? dextrorsum : 0.0f;
     a->lusor.manus_sursum      = a->solutus ? sursum : 0.0f;
+    dextrorsum  = a->lusor.manus_dextrorsum;
+    sursum      = a->lusor.manus_sursum;
     dum (restat > 0.0f)
     {
         f32 dt = restat > GRADUS_MAXIMUS ? GRADUS_MAXIMUS : restat;
 
+        a->lusor.manus_dextrorsum  = dextrorsum;
+        a->lusor.manus_sursum      = sursum;
+        si (a->conclave.petitio.oculus != CONCLAVE_OCULUS_PRIMUS)
+        {
+            conclave_lusorem_ducere(&a->conclave, &a->lusor);
+        }
         mundus_lusor_gradi(&a->lusor, dt);
         restat -= dt;
     }

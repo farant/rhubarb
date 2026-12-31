@@ -7,6 +7,7 @@
 #include "conclave_statua.h"
 #include "conclave_visus.h"
 #include "mundus.h"
+#include "mundus_lusor.h"
 #include "mundus_solum.h"
 #include "oppidum.h"
 #include "oppidum_clivus.h"
@@ -14,6 +15,7 @@
 #include "oppidum_munia.h"
 #include "oppidum_munia_statua.h"
 #include "oppidum_rete.h"
+#include <math.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -241,6 +243,55 @@ _sectio_domus (
     piscina_destruere(piscina);
 }
 
+/* qui "deorsum" premit prope ianuam exit, etiam iuxta eam stans */
+interior vacuum
+_exire (
+              Piscina* piscina,
+    constans Conclave* c,
+                  s32* temptata,
+                  s32* haesit)
+{
+    MundusSolum* solum = conclave_solum_struere(piscina, c);
+            f32  ostium  = (f32)c->petitio.ianua.x / UNITAS;
+            s32  k;
+
+    per (k = -III; solum && k <= III; k++)
+    {
+        MundusLusor l;
+                f32 x = ostium + 0.45f * (f32)k;
+                s32 passus;
+
+        mundus_lusor_initiare(&l, NIHIL);
+        mundus_lusor_solum_ponere(&l, solum);
+        si (   !mundus_lusor_ponere(&l, x, -1.1f)
+            || fabs((f64)(l.corpus.x - x)) > 0.3
+            || fabs((f64)(l.corpus.z + 1.1f)) > 0.3)
+        {
+            perge;
+        }
+        l.oculus_liber  = VERUM;
+        l.oculi_gyrus   = conclave_gyrus(c);
+        per (passus = ZEPHYRUM; passus < 180 && !conclave_in_limine(c,
+            l.corpus.x, l.corpus.z); passus++)
+        {
+            l.manus_dextrorsum  = 0.0f;
+            l.manus_sursum      = -1.0f;
+            conclave_lusorem_ducere(c, &l);
+            mundus_lusor_gradi(&l, 1.0f / 60.0f);
+        }
+        (*temptata)++;
+        si (passus == 180)
+        {
+            (*haesit)++;
+            imprimere("  haesit: ostium %.2f semi %.2f, ab %+.2f, locus"
+                " %.2f %.2f\n", (duplex)ostium,
+                (duplex)c->petitio.ianua.semi / 64.0,
+                0.45 * (duplex)k, (duplex)l.corpus.x,
+                (duplex)l.corpus.z);
+        }
+    }
+}
+
 interior vacuum
 _sectio_oppida (
     CredoContextus* c)
@@ -249,6 +300,8 @@ _sectio_oppida (
     s32 vitia   = ZEPHYRUM;
     s32 clausa  = ZEPHYRUM;
     s32 alibi   = ZEPHYRUM;
+    s32 temptata = ZEPHYRUM;
+    s32 haesit   = ZEPHYRUM;
     i32 semen;
 
     (vacuum)c;
@@ -291,6 +344,7 @@ _sectio_oppida (
                 vitia++;
                 perge;
             }
+            _exire(piscina, &q, &temptata, &haesit);
             si (conclave_iudicare(&q) > ZEPHYRUM)
             {
                 imprimere("  oppidum %d: vitia %d, %d x %d ianua %d"
@@ -316,6 +370,10 @@ _sectio_oppida (
     CREDO_VERUM(domuum >= SEMINA);
     CREDO_AEQUALIS_S32(vitia, ZEPHYRUM);
     CREDO_AEQUALIS_S32(clausa, ZEPHYRUM);
+    imprimere("  exitus temptati %d, haeserunt %d\n", (integer)temptata,
+        (integer)haesit);
+    CREDO_MAIOR_S32(temptata, C);
+    CREDO_AEQUALIS_S32(haesit, ZEPHYRUM);
     CREDO_AEQUALIS_S32(alibi, ZEPHYRUM);
 }
 

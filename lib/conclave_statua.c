@@ -1209,7 +1209,10 @@ conclave_statuas_struere (
     per (k = ZEPHYRUM; k < IV; k++)
     {
         s[k]      = statua_structor_creare(piscina);
-        prima[k]  = s[k] ? _colores(s[k], texturae ? texturae : &nullae,
+        /* flammae imaginibus carent: quaeque imago tenta totam legi
+         * cogit (statua_pictrix), ergo sola statua fixa eas habet */
+        prima[k]  = s[k] ? _colores(s[k], texturae && k == ZEPHYRUM
+            ? texturae : &nullae,
             c->petitio.munus == CONCLAVE_PISTRINUM ? ZEPHYRUM
             : c->petitio.semen >> III)
             : -I;
