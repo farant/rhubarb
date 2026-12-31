@@ -3,10 +3,10 @@
 #include "sermo_vicanorum.h"
 #include <string.h>
 
-#define ALLOQUITUR     5.0f       /* unitates; accedentem alloquitur */
-#define AUDITUR        8.0f       /* ultra pallescit */
-#define SUBAUDITUR     7.0f       /* colloquium alienum incipit */
-#define SUBAUDITUR_AD  10.0f
+#define ALLOQUITUR     6.0f       /* unitates; accedentem alloquitur */
+#define AUDITUR        9.0f       /* ultra pallescit */
+#define SUBAUDITUR     8.0f       /* colloquium alienum incipit */
+#define SUBAUDITUR_AD  11.0f
 #define OBLIVISCITUR   20.0f      /* abeuntem iterum salutabit */
 /* ms */
 #define MANET          3500       /* linea tota dicta */

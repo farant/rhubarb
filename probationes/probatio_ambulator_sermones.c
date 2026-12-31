@@ -63,14 +63,15 @@ _sectio_vicus (
            IncolaVita* v;
              Eruditio  e;
         VitaSpectator  spectator;
-                  i32  iaponice  = ZEPHYRUM;
-                  i32  latine    = ZEPHYRUM;
+                  i32  linguae[II];
                   i32  maxima    = ZEPHYRUM;
                   b32  aliena    = FALSUM;
                   i32  t;
                   i32  k;
                   i32  j;
 
+    linguae[ZEPHYRUM] = ZEPHYRUM;
+    linguae[I]        = ZEPHYRUM;
     CREDO_NECESSE(incola_vitae_exemplar(c->piscina, &rete));
     v = incola_vitam_creare(c->piscina, &rete, SEMEN, NUMERUS);
     CREDO_NECESSE(v != NIHIL);
@@ -111,15 +112,13 @@ _sectio_vicus (
                 aliena = aliena || (l->lingua == LINGUA_LATINA)
                     != (v->incolae[x->quis].praescriptum.genus
                     == INCOLAE_GENUS_CORVUS);
-                iaponice += l->lingua
-                    == LINGUA_IAPONICA ? I : ZEPHYRUM;
-                latine += l->lingua == LINGUA_LATINA ? I : ZEPHYRUM;
+                linguae[l->lingua == LINGUA_LATINA ? I : ZEPHYRUM]++;
             }
         }
         maxima = n > maxima ? n : maxima;
     }
     CREDO_GRADUS("ambae gentes locutae, sua quaeque lingua");
-    CREDO_VERUM(iaponice > C && latine > C);
+    CREDO_VERUM(linguae[ZEPHYRUM] > C && linguae[I] > C);
     CREDO_FALSUM(aliena);
     CREDO_GRADUS("numquam plures quam duo simul");
     CREDO_VERUM(maxima >= I && maxima <= II);
