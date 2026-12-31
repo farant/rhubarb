@@ -45,3 +45,22 @@
   back to one before the walk down.
 - `commilito` knows nothing of this floor or of bosses; dodging boss attacks is
   added around it in `harena_bellum_commilito_velle`.
+
+## 2026-12-31 - the ally's entrance (scene with a dialogue box)
+
+The deeper battlefield opens with a scene (Fran: "chrono trigger / jrpg
+like cut scene"). It lives inside the fixed step, so recordings and
+seeds replay it. `harena_bellum_scaenam_gradi` runs instead of
+`harena_bellum_gradi`: the creatures are taken out for one `pugna_gradi`
+and put back, so nothing moves, spawns or shoots, and only the ally gets
+a will. The presses that end the scene are marked as already held, or
+the last "next" would also swing the weapon. `tutum` is cleared during
+the scene because protected athletes blink, and a blink that lands on
+the captured frame looks like a missing character. A second real player
+joining ends the scene for good.
+
+The portrait is the character's own model drawn into a viewport after
+the text table (`harena_picturam_effigiem_pingere`). It is framed by the
+box of everything hanging from the node "head"
+(`statua_mensuram_rami_capere`), not by the head node alone: a giraffe's
+head is far in front of its feet, and a hat is much wider than a face.

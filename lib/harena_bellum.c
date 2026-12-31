@@ -1,6 +1,7 @@
 /* harena_bellum.c - vide harena_bellum.h */
 
 #include "harena_bellum.h"
+#include "commilito_sermones.h"
 #include <math.h>
 #include <string.h>
 
@@ -49,6 +50,11 @@
 #define DUX_AUDITUR      18.0f
 #define DUCIS_PRAEVISIO  4.0f
 #define CADAVERIS_TEMPUS 1.6f
+#define SCAENAE_LONGE    7.5f     /* unde commilito accurrit */
+#define SCAENAE_IUXTA    1.9f
+#define SCAENAE_TUTUM    1.0f     /* post scaenam */
+#define SCAENAE_MORA     XVIII    /* gradus antequam accurrat */
+#define SCAENAE_SUMMA    CC       /* gradus: tum loquitur ubicumque */
 
 
 /* ==================================================
@@ -419,7 +425,93 @@ harena_bellum_commilitonem_vocare (
     si (pugna->athletarum < II)
     {
         _commilitonem_ponere(b, pugna, mores);
-        pugna->athletae[I].z += 1.6f;
+        pugna->athletae[I].z += SCAENAE_LONGE;
+        scaena_sermonis_incipere(&b->scaena);
+        commilito_sermones_addere(&b->scaena, &b->commilito,
+            b->facies.semen + (i64)(i32)b->profunditas);
+    }
+}
+
+b32
+harena_bellum_scaena_agitur (
+    constans HarenaBellum* b)
+{
+    redde b->commilito.adest && scaena_sermonis_agitur(&b->scaena);
+}
+
+vacuum
+harena_bellum_scaenam_gradi (
+           HarenaBellum* b,
+                  Pugna* pugna,
+    constans PugnaMores* mores,
+                    b32  pergit,
+                    b32  omittit)
+{
+       PugnaMores belli    = _mores_belli(mores);
+     PugnaAthleta* primus  = &pugna->athletae[ZEPHYRUM];
+     PugnaAthleta* socius  = &pugna->athletae[I];
+    PugnaVoluntas voluntates[PUGNA_ATHLETAE];
+              b32 adsunt[PUGNA_CREATURAE];
+              f32 d_x;
+              f32 d_z;
+              f32 d;
+              i32 k;
+
+    d_x  = primus->x - socius->x;
+    d_z  = primus->z - socius->z;
+    d    = (f32)sqrt((f64)(d_x * d_x + d_z * d_z));
+    memset(voluntates, ZEPHYRUM, magnitudo(voluntates));
+    si (   d > SCAENAE_IUXTA && b->scaena.gradus > SCAENAE_MORA
+        && b->scaena.phasis == SCAENA_SERMONIS_INTRAT)
+    {
+        voluntates[I].x = d_x / d;
+        voluntates[I].z = d_z / d;
+    }
+    alioquin si (d > SCAENAE_IUXTA + 0.2f
+        && b->scaena.phasis != SCAENA_SERMONIS_INTRAT)
+    {
+        voluntates[I].x = d_x / d;     /* lusor praeproperus pressit */
+        voluntates[I].z = d_z / d;
+    }
+    per (k = ZEPHYRUM; k < PUGNA_CREATURAE; k++)
+    {
+        adsunt[k]                    = pugna->creaturae[k].adest;
+        pugna->creaturae[k].adest    = FALSUM;
+    }
+    _terram_iungere(b, pugna);
+    pugna_gradi(pugna, &belli, voluntates, PUGNA_DT);
+    per (k = ZEPHYRUM; k < PUGNA_CREATURAE; k++)
+    {
+        pugna->creaturae[k].adest = adsunt[k];
+    }
+    pugna->exitus = PUGNA_PUGNATUR;
+    primus->tutum  = 0.0f;             /* ne in scaena micent */
+    socius->tutum  = 0.0f;
+    si (d > 0.1f)
+    {
+        /* alter alterum spectat */
+        primus->ante_x = -d_x / d;
+        primus->ante_z = -d_z / d;
+        socius->ante_x = d_x / d;
+        socius->ante_z = d_z / d;
+    }
+    si (d <= SCAENAE_IUXTA || b->scaena.gradus > SCAENAE_SUMMA)
+    {
+        scaena_sermonis_incitare(&b->scaena);
+    }
+    scaena_sermonis_gradi(&b->scaena, pergit, omittit);
+    b->lusor_x  = primus->x;
+    b->lusor_z  = primus->z;
+    si (!scaena_sermonis_agitur(&b->scaena))
+    {
+        /* bulla quae scaenam finivit nihil ferit */
+        primus->tutum         = SCAENAE_TUTUM;
+        socius->tutum         = SCAENAE_TUTUM;
+        primus->prior_ictus   = VERUM;
+        primus->prior_saltus  = VERUM;
+        primus->prior_fuga    = VERUM;
+        primus->ante_x        = 1.0f;
+        primus->ante_z        = 0.0f;
     }
 }
 
@@ -821,6 +913,7 @@ harena_bellum_socium_ponere (
             redde;
         }
         b->commilito.adest  = FALSUM;
+        b->scaena.phasis    = SCAENA_SERMONIS_NULLA;
         pugna->athletarum   = I;
     }
     si (adest == (pugna->athletarum > I))
@@ -913,6 +1006,11 @@ harena_bellum_automaton (
         v.ictus = pugna->passus % XX < X;
         redde v;
     }
+    si (harena_bellum_scaena_agitur(b))
+    {
+        v.ictus = scaena_sermonis_automaton(&b->scaena);
+        redde v;
+    }
     per (k = ZEPHYRUM; k < HARENA_BELLI_DUCES; k++)
     {
         si (b->duces[k].adest && gigas_automaton_vitat(&b->duces[k],
@@ -979,6 +1077,8 @@ harena_bellum_signatura (
     {
         summa  = (summa ^ b->victi) * 16777619u;
         summa  = (summa ^ commilito_signatura(&b->commilito))
+            * 16777619u;
+        summa  = (summa ^ scaena_sermonis_signatura(&b->scaena))
             * 16777619u;
     }
     redde (summa ^ b->finis) * 16777619u;

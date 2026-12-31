@@ -3,10 +3,33 @@
 #include "statua_mensura.h"
 #include <string.h>
 
+interior b32
+_pendet (
+    constans Statua* statua,
+                s32  nodus,
+                s32  radix)
+{
+    dum (nodus >= ZEPHYRUM && nodus != radix)
+    {
+        nodus = statua->nodi[nodus].parens;
+    }
+    redde nodus >= ZEPHYRUM;
+}
+
 b32
 statua_mensuram_capere (
                 constans Statua* statua,
     constans StereometriaMatrix* matrices,
+                  StatuaMensura* mensura)
+{
+    redde statua_mensuram_rami_capere(statua, matrices, -1, mensura);
+}
+
+b32
+statua_mensuram_rami_capere (
+                constans Statua* statua,
+    constans StereometriaMatrix* matrices,
+                            s32  radix,
                   StatuaMensura* mensura)
 {
     b32 aliquid = FALSUM;
@@ -19,7 +42,8 @@ statua_mensuram_capere (
     {
         constans StatuaRete* rete;
 
-        si (statua->nodi[n].rete < ZEPHYRUM)
+        si (   statua->nodi[n].rete < ZEPHYRUM
+            || (radix >= ZEPHYRUM && !_pendet(statua, (s32)n, radix)))
         {
             perge;
         }

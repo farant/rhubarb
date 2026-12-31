@@ -1,6 +1,9 @@
 /* harena_descensus_pictura.c - vide harena_descensus_pictura.h */
 
 #include "harena_descensus_pictura.h"
+
+/* oculus in scaena: per x et z, ad spectantem (deorsum in schirmo) */
+#define SCAENAE_FOCUS 4.4f
 #include "harena_ludicrum.h"
 #include "harena_musica.h"
 #include "partes_forma.h"
@@ -445,6 +448,27 @@ _pulverem_cursus (
     }
 }
 
+/* capsa imum tegit: loquentes in partem superiorem moventur */
+interior vacuum
+_scaenam_spectare (
+    HarenaDescensusPictura* p,
+            constans Pugna* pugna)
+{
+    si (!harena_descensus_scaena_agitur(p->descensus))
+    {
+        si (p->scaena_spectatur)
+        {
+            harena_picturae_focum_ponere(p->pictura, 0.0f, 0.0f, 0.0f);
+        }
+        p->scaena_spectatur = FALSUM;
+        redde;
+    }
+    p->scaena_spectatur = VERUM;
+    harena_picturae_focum_ponere(p->pictura, pugna->athletae[ZEPHYRUM].x
+        + SCAENAE_FOCUS, pugna->athletae[ZEPHYRUM].z + SCAENAE_FOCUS,
+        1.0f);
+}
+
 vacuum
 harena_descensus_picturam_gradui (
     HarenaDescensusPictura* p,
@@ -492,6 +516,7 @@ harena_descensus_picturam_gradui (
     si (p->descensus->in_bello)
     {
         harena_bellum_picturam_gradui(p->bellum, p->pictura);
+        _scaenam_spectare(p, pugna);
     }
     alioquin si (p->descensus->in_turba)
     {
@@ -567,6 +592,30 @@ harena_descensus_gigantem_gradui (
     {
         /* dormientem aut mortuum oculus non sequitur */
         harena_picturae_focum_ponere(p->pictura, 0.0f, 0.0f, 0.0f);
+    }
+}
+
+vacuum
+harena_descensus_effigiem_pingere (
+             HarenaDescensusPictura* p,
+                            Pictrix* pictrix,
+           constans TabulaPixelorum* tabula,
+    constans ScaenaSermonisFenestella* f)
+{
+    constans ScaenaSermonis* s = &p->descensus->bellum->scaena;
+    i32 x;
+    i32 y;
+    i32 latitudo;
+    i32 altitudo;
+
+    si (   f->latitudo > ZEPHYRUM && scaena_sermonis_pars(s) && p->pugna
+        && pictrix_tabulae_locus(pictrix, tabula, f->x, f->y,
+            f->latitudo, f->altitudo, &x, &y, &latitudo, &altitudo))
+    {
+        (vacuum)harena_picturam_effigiem_pingere(p->pictura, p->pictrix,
+            pictrix, scaena_sermonis_pars(s)->quis,
+            (f32)p->pugna->passus * PUGNA_DT,
+            scaena_sermonis_loquitur(s), x, y, latitudo, altitudo);
     }
 }
 

@@ -65,6 +65,7 @@ nomen structura {
             constans Pugna* pugna;       /* gradus ultimi; NIHIL ante */
   constans HarenaDescensus* descensus;
                        b32  gigas_pingitur;
+                       b32  scaena_spectatur;
                HarenaLumen* lumen;       /* vocantis; NIHIL: solita */
 } HarenaDescensusPictura;
 
@@ -137,6 +138,15 @@ harena_descensus_voces_scribere (
     constans HarenaDescensusPictura* p,
                    constans Pictrix* pictrix,
                     HarenaScriptura* s);
+
+/* loquens in scaena: post tabulam pictam. @tabula ea est in qua
+ * @fenestella (harena_scriptura_scaenam) numeratur */
+vacuum
+harena_descensus_effigiem_pingere (
+             HarenaDescensusPictura* p,
+                            Pictrix* pictrix,
+           constans TabulaPixelorum* tabula,
+    constans ScaenaSermonisFenestella* fenestella);
 
 /* duo distantes: oculus lente recedit donec ambo videntur. @duo FALSUM:
  * lusor unus est (etiam cum commilitone), oculus redit */

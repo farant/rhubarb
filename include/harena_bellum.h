@@ -13,7 +13,8 @@
  * signo DUCES vincendi sunt, gigantes et truces minores qui singuli aut
  * bini per tramites veniunt. Decimo victo repagulum cadit. Cum lusore
  * uno COMMILITO pugnat (commilito.h), athleta I: persona alia, artes ex
- * semine. Cursus perditur cum ambo iacent.
+ * semine. Cursus perditur cum ambo iacent. Primo adventu SCAENA agitur:
+ * commilito accurrit et loquitur, campus interim stat.
  *
  * Instrumenta ludum nesciunt: trames.h, caterva.h, turres.h,
  * propositum.h, commilito.h. Hic: quomodo coeant.
@@ -40,6 +41,7 @@
 #include "propositum.h"
 #include "pugna.h"
 #include "pugna_mores.h"
+#include "scaena_sermonis.h"
 #include "sors.h"
 #include "turres.h"
 
@@ -82,6 +84,7 @@ nomen structura {
              Commilito commilito;
                    b32 commilitonem_habet;  /* etiam si socius locum
                                              * eius tenet */
+        ScaenaSermonis scaena;              /* adventus eius */
          CollisioCapsa capsae[HARENA_BELLI_CAPSAE];
                    i32 capsarum;
                    i32 repaguli_capsa;
@@ -114,7 +117,8 @@ harena_bellum_altum_facere (
     constans GigasMores* lapidei,
     constans GigasMores* truces);
 
-/* commilito athleta I fit, nisi iam duo sunt; persona non @vetita */
+/* commilito athleta I fit, nisi iam duo sunt; persona non @vetita. Tum
+ * scaena incipit */
 vacuum
 harena_bellum_commilitonem_vocare (
            HarenaBellum* b,
@@ -130,6 +134,21 @@ harena_bellum_commilito_velle (
     constans Pugna* pugna,
      PugnaVoluntas* voluntas,
     IactusVoluntas* iactus);
+
+/* scaena agitur: pro harena_bellum_gradi. Lusor stat, commilito
+ * accurrit, hostes absunt a gradu (locus et vita manent). @pergit,
+ * @omittit: bullae tentae */
+vacuum
+harena_bellum_scaenam_gradi (
+           HarenaBellum* b,
+                  Pugna* pugna,
+    constans PugnaMores* mores,
+                    b32  pergit,
+                    b32  omittit);
+
+b32
+harena_bellum_scaena_agitur (
+    constans HarenaBellum* b);
 
 constans GigasMores*
 harena_bellum_ducis_mores (

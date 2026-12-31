@@ -795,6 +795,14 @@ The first of four parts of a tower defence map (with `caterva`, `turres` and
 | Module | What it is for | Start with |
 |---|---|---|
 | `commilito` | An ally the computer plays, on any floor: who it is and its skill build come from a seed, and each step it says what it wants to do. | `commilito_incipere(&c, semen, personarum, vetita, COMMILITO_PUNCTA)`, then `commilito_velle` and `commilito_gradi` each step |
+| `commilito_sermones` | What each character says when they join you, their skills as one line of text, and their background colour. | `commilito_sermones_addere(&scene, &ally, seed)` |
+
+### `scaena_sermonis`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `scaena_sermonis` | A short scene where someone walks in and talks: lines that type themselves out, one press for the next, another to skip. Any speaker. | `scaena_sermonis_incipere(&s)`, `scaena_sermonis_addere(&s, who, name, text, extra)`, then `scaena_sermonis_gradi(&s, next, skip)` each step |
+| `scaena_sermonis_tabula` | Draws that scene: dimmed surroundings, a large box and the place for a portrait. | `scaena_sermonis_pingere(&s, table, arena, colour, hint, &window)`; draw the character in `window` with `harena_picturam_effigiem_pingere` |
 
 ### `turres`
 
