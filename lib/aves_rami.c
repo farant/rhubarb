@@ -104,10 +104,10 @@ _corticem_eligere (
     StereometriaVector m = stereometria_vector(
         (a.x + b.x + c.x) / 3.0f, (a.y + b.y + c.y) / 3.0f,
         (a.z + b.z + c.z) / 3.0f);
-    f32 l        = stereometria_longitudo(n);
-    f32 altitudo = m.y - infima;
-    f32 r        = (f32)sqrt((f64)(m.x * m.x + m.z * m.z));
-    f32 error    = (f32)fabs((f64)(altitudo - TRUNCI_OPTIMUM));
+    f32 l         = stereometria_longitudo(n);
+    f32 altitudo  = m.y - infima;
+    f32 r         = (f32)sqrt((f64)(m.x * m.x + m.z * m.z));
+    f32 error     = (f32)fabs((f64)(altitudo - TRUNCI_OPTIMUM));
     i32 k;
 
     si (   l < 1.0e-7f || altitudo < TRUNCI_IMUM
@@ -122,9 +122,9 @@ _corticem_eligere (
         % AVIUM_TRUNCI_PER;
     si (error < errores[k])
     {
-        errores[k]       = error;
-        forma->trunci[k] = m;
-        forma->foras[k]  = stereometria_scalare(n, 1.0f / l);
+        errores[k]        = error;
+        forma->trunci[k]  = m;
+        forma->foras[k]   = stereometria_scalare(n, 1.0f / l);
     }
 }
 
@@ -227,8 +227,8 @@ aves_ramos_metiri (
     {
         si (corticis[k] < 1.0e8f)
         {
-            forma->trunci[forma->truncorum] = forma->trunci[k];
-            forma->foras[forma->truncorum]  = forma->foras[k];
+            forma->trunci[forma->truncorum]  = forma->trunci[k];
+            forma->foras[forma->truncorum]   = forma->foras[k];
             forma->truncorum++;
         }
     }
@@ -285,7 +285,7 @@ aves_ramos_colligere (
 
     r->numerus    = ZEPHYRUM;
     r->truncorum  = ZEPHYRUM;
-    r->deest    = FALSUM;
+    r->deest      = FALSUM;
     per (k = ZEPHYRUM; k < numerus; k++)
     {
          constans StatuaLocata* l    = &arbores[k];
@@ -313,16 +313,16 @@ aves_ramos_colligere (
         per (j = ZEPHYRUM; forma && j < forma->truncorum
             && r->truncorum < AVIUM_TRUNCI_MAXIMI; j++)
         {
-            AvisTruncus* t = &r->trunci[r->truncorum];
-            StereometriaVector p = stereometria_punctum_transformare(
+                   AvisTruncus* t = &r->trunci[r->truncorum];
+            StereometriaVector  p = stereometria_punctum_transformare(
                 l->locatio, forma->trunci[j], NIHIL);
             StereometriaVector q = stereometria_punctum_transformare(
                 l->locatio, stereometria_addere(forma->trunci[j],
                     forma->foras[j]), NIHIL);
 
-            t->x        = p.x;
-            t->y        = p.y;
-            t->z        = p.z;
+            t->x = p.x;
+            t->y = p.y;
+            t->z = p.z;
             t->angulus  = (f32)mathematica_arcus_tangens(
                 (f64)(p.x - q.x), (f64)(p.z - q.z));
             r->truncorum++;

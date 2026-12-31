@@ -429,10 +429,10 @@ _sectio_litus_et_trunci (
       AvesLocus l = _locus();
     AvisTruncus trunci[TRUNCORUM];
     Testimonium t;
-            b32 lari_recte  = VERUM;
-            b32 pici_recte  = VERUM;
-            b32 plures      = FALSUM;
-            i32 larus_volat = ZEPHYRUM;
+            b32 lari_recte   = VERUM;
+            b32 pici_recte   = VERUM;
+            b32 plures       = FALSUM;
+            i32 larus_volat  = ZEPHYRUM;
             i32 k;
             i32 n;
 
@@ -441,8 +441,8 @@ _sectio_litus_et_trunci (
     {
         f32 u = (f32)k * 0.52f;
 
-        trunci[k].x        = 14.0f * (f32)sin((f64)u);
-        trunci[k].z        = 14.0f * (f32)cos((f64)u);
+        trunci[k].x = 14.0f * (f32)sin((f64)u);
+        trunci[k].z = 14.0f * (f32)cos((f64)u);
         trunci[k].y  = _altitudo(NIHIL, trunci[k].x, trunci[k].z)
             + 2.8f;
         trunci[k].angulus  = u;

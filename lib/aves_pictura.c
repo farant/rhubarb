@@ -252,7 +252,8 @@ hic_manens constans Species SPECIES[AVIUM_GENERA] = {
       0.330f, 0.050f, 0.130f, 0.030f, 0.200f, 0.105f, 0.420f,
       0.240f, 0.400f, 0.230f, 0.270f, 12.000f, 0.860f, 1.000f,
       FALSUM, FALSUM,
-      { L_ROSTRUM, L_ROSTRUM, L_ALBUS, L_CRUS, COLOR_NULLUS, COLOR_NULLUS,
+      { L_ROSTRUM, L_ROSTRUM, L_ALBUS, L_CRUS, COLOR_NULLUS,
+          COLOR_NULLUS,
         L_ALBUS, L_ALBUS, COLOR_NULLUS, L_DORSUM, L_DORSUM, L_ALBUS,
         L_INFRA, L_APEX, COLOR_NULLUS, COLOR_NULLUS, COLOR_NULLUS } },
     { 0.82f,
@@ -275,7 +276,8 @@ hic_manens constans Species SPECIES[AVIUM_GENERA] = {
       VERUM, VERUM,
       { N_ROSTRUM, N_ORBITA, N_NIGER, N_ROSTRUM, N_CRISTA, N_CRISTA,
         N_NIGER, N_NIGER, COLOR_NULLUS, N_ALA, N_NIGER, N_ALBUS,
-        P_ALA, COLOR_NULLUS, COLOR_NULLUS, COLOR_NULLUS, COLOR_NULLUS } }
+        P_ALA, COLOR_NULLUS, COLOR_NULLUS, COLOR_NULLUS,
+            COLOR_NULLUS } }
 };
 
 /* corpus in mundo avis: medium, axis, dorsum versus */
@@ -760,11 +762,11 @@ _rostrum (
     constans Compages* c,
                   f32  hiatus)
 {
-    constans Species* s      = f->species;
-               Color  color  = s->tinctura.rostrum;
-                   f32 crassum = s->rostri_crassitudo;
-                   f32 initium = 0.106f;
-    StereometriaVector apex   = _ad(c, 0.0f, -0.018f, initium
+      constans Species* s        = f->species;
+                 Color  color    = s->tinctura.rostrum;
+                   f32  crassum  = s->rostri_crassitudo;
+                   f32  initium  = 0.106f;
+    StereometriaVector  apex   = _ad(c, 0.0f, -0.018f, initium
         + s->rostri_longitudo);
                   s32 k;
 
@@ -855,9 +857,9 @@ _cristam (
     constans Compages* c,
                   f32  erecta)
 {
-    constans Tinctura* t       = &f->species->tinctura;
-                  f32  k       = f->species->cristae_scala;
-    StereometriaVector frons   = _ad(c, 0.0f, 0.082f, 0.070f);
+    constans Tinctura* t      = &f->species->tinctura;
+                  f32  k      = f->species->cristae_scala;
+    StereometriaVector frons  = _ad(c, 0.0f, 0.082f, 0.070f);
     StereometriaVector apex    = _ad(c, 0.0f, (0.125f + 0.105f * erecta)
         * k,
         (-0.165f + 0.055f * erecta) * k);
@@ -892,10 +894,10 @@ _caudam (
                   f32  flexus,
                   f32  patens)
 {
-    constans Species* s   = f->species;
+    constans Species* s      = f->species;
                Color  color  = s->tinctura.cauda;
-               Color infra  = s->tinctura.cauda_infra;
-                 f32 sinus  = (f32)mathematica_sinus((f64)(flexus
+               Color  infra  = s->tinctura.cauda_infra;
+                 f32  sinus  = (f32)mathematica_sinus((f64)(flexus
                      * GRADUS));
                  f32 cosinus = (f32)mathematica_cosinus((f64)(flexus
                      * GRADUS));
@@ -946,11 +948,11 @@ _alas_complicatas (
         20.0f };
     hic_manens constans f32 INFIMI[V]     = { 84.0f, 112.0f, 112.0f,
         98.0f, 40.0f };
-    constans Tinctura* t = &f->species->tinctura;
-    StereometriaVector p[V][IV];
-                   s32 l;
-                   i32 k;
-                   i32 j;
+     constans Tinctura* t = &f->species->tinctura;
+    StereometriaVector  p[V][IV];
+                   s32  l;
+                   i32  k;
+                   i32  j;
 
     per (l = -I; l <= I; l += II)
     {
@@ -1067,19 +1069,19 @@ _alas (
                   f32  extremus,
                   f32  retro)
 {
-    constans Species* s       = f->species;
-    constans Tinctura* t_s    = &s->tinctura;
-                 f32  b       = s->brachium;
-                 f32  m       = b + s->manus;
-                 f32  frons   = 0.17f;
-                 f32  medium  = frons - s->ala_lata * 0.42f;
-                 f32  tergum  = frons - s->ala_lata;
-               Color  tegmen  = t_s->ala;
-               Color  pinna   = t_s->pinna;
-               Color  infra   = t_s->ala_infra;
-               Color  pinnae_infra = t_s->pinna_infra;
-                 s32 l;
-                 i32 j;
+     constans Species* s             = f->species;
+    constans Tinctura* t_s           = &s->tinctura;
+                  f32  b             = s->brachium;
+                  f32  m             = b + s->manus;
+                  f32  frons         = 0.17f;
+                  f32  medium        = frons - s->ala_lata * 0.42f;
+                  f32  tergum        = frons - s->ala_lata;
+                Color  tegmen        = t_s->ala;
+                Color  pinna         = t_s->pinna;
+                Color  infra         = t_s->ala_infra;
+                Color  pinnae_infra  = t_s->pinna_infra;
+                  s32  l;
+                  i32  j;
 
     flexus    *= GRADUS;
     extremus  *= GRADUS;

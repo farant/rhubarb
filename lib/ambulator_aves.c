@@ -208,15 +208,16 @@ _litus (
        f32  z)
 {
     hic_manens constans f32 VERSUS[VIII][II] = {
-        { 1.0f, 0.0f }, { -1.0f, 0.0f }, { 0.0f, 1.0f }, { 0.0f, -1.0f },
+        { 1.0f, 0.0f }, { -1.0f, 0.0f }, { 0.0f, 1.0f }, { 0.0f,
+            -1.0f },
         { 0.7f, 0.7f }, { -0.7f, 0.7f }, { 0.7f, -0.7f },
         { -0.7f, -0.7f }
     };
     constans TerrenumRegio* regio = (constans TerrenumRegio*)contextus;
                        f32  supra = terrenum_altitudo(regio, x, z)
                            - regio->aqua;
-                       i32  k;
-                       i32  j;
+                       i32 k;
+                       i32 j;
 
     si (   supra < LITORIS_IMUM || supra > LITORIS_SUMMUM
         || terrenum_clivus(regio, x, z) > LITORIS_CLIVUS)
@@ -227,10 +228,10 @@ _litus (
     {
         per (j = I; j <= II; j++)
         {
-            f32 r    = j == I ? MARE_PROPE : MARE_LONGE;
-            f32 m_x  = x + VERSUS[k][ZEPHYRUM] * r;
-            f32 m_z  = z + VERSUS[k][I] * r;
-            f32 aqua = terrenum_aqua_loci(regio, m_x, m_z);
+            f32 r     = j == I ? MARE_PROPE : MARE_LONGE;
+            f32 m_x   = x + VERSUS[k][ZEPHYRUM] * r;
+            f32 m_z   = z + VERSUS[k][I] * r;
+            f32 aqua  = terrenum_aqua_loci(regio, m_x, m_z);
 
             si (   aqua > regio->aqua + 0.5f
                 || aqua < regio->aqua - 0.5f

@@ -39,9 +39,9 @@ nomen structura {
     StereometriaVector  loca[AVIUM_RAMI_PER];
                    i32  numerus;
     /* loca in cortice, et directio foras */
-    StereometriaVector  trunci[AVIUM_TRUNCI_PER];
-    StereometriaVector  foras[AVIUM_TRUNCI_PER];
-                   i32  truncorum;
+    StereometriaVector trunci[AVIUM_TRUNCI_PER];
+    StereometriaVector foras[AVIUM_TRUNCI_PER];
+                   i32 truncorum;
 } AvesRamiForma;
 
 nomen structura {

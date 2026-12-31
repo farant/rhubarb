@@ -58,11 +58,10 @@ _usus (vacuum)
 {
     fprintf(stderr,
         "usage: avium_specimen [-series] [-novae] [-gyrus DEG]\n"
-        "       [-inclinatio DEG]\n"
-        "                      [-visa UNITS] [-magnitudo WxH]"
-        " [-basis PATH]\n"
-        "Draws the robin and the blue jay (-novae: the other five) to PATH.png, with a hidden"
-        " window.\n"
+        "       [-inclinatio DEG] [-visa UNITS]\n"
+        "       [-magnitudo WxH] [-basis PATH]\n"
+        "Draws the robin and the blue jay (-novae: the other five)\n"
+        "to PATH.png, with a hidden window.\n"
         "-series shows every pose of both.\n");
     redde II;
 }
