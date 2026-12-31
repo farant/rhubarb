@@ -798,7 +798,7 @@ _emergere (
     {
         redde FALSUM;
     }
-    per (quanto = 0.4f; quanto < 1.0f; quanto += 0.2f)
+    per (quanto = 0.4f; quanto < 1.5f; quanto += 0.2f)
     {
         StereometriaVector supra = ADDERE(m->locus, ADDERE(PER(intro,
             quanto), stereometria_vector(0.0f, 0.9f, 0.0f)));
@@ -1011,7 +1011,8 @@ _metam_quaerere (
         {
             perge;
         }
-        p += tumor;
+        p += tumor + 1.5f * (1.0f - stereometria_productum(
+            ansae[k].foras, a->foras));
         si (s->meta_ansa < ZEPHYRUM || p < optimum)
         {
             optimum        = p;

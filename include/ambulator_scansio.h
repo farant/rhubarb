@@ -87,6 +87,13 @@ nomen structura {
                       f32 tenta;       /* quamdiu bulla tenta sit */
                       f32 reliquum;    /* temporis nondum acti */
                       f32 scala;
+    /* iussum FIXUM: sensus scipionis in muro (sursum, dextrorsum) manet
+     * dum scipio idem tenetur, etsi murus aut oculus vertitur */
+                      b32 iussum_valet;
+                      f32 iussum_dextrorsum;
+                      f32 iussum_sursum;
+                      f32 scipio_dextrorsum;   /* cum fixum est */
+                      f32 scipio_sursum;
    AmbulatorScansioNumeri numeri;
 } AmbulatorScansio;
 

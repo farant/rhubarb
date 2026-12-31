@@ -402,6 +402,32 @@ _sectio_opifex (
     _ludum_solvere(l);
 }
 
+/* scipio idem tentus eandem viam in muro iubet, etsi corpus circum
+ * angulum vertitur: aliter sursum fit deorsum et manus dimittuntur */
+interior vacuum
+_sectio_iussum (
+    CredoContextus* c)
+{
+    Ludus* l = _ludum_struere(c, "statuae/fox-remade.glb", 0.0f, 1.2f);
+    AmbulatorScansio* s = &l->scansio;
+
+    _agere(l, 0.0f, -1.0f, VERUM, 60u);
+    CREDO_NECESSE(ambulator_scansio_tenet(s));
+    CREDO_GRADUS("facies versa: sursum manet sursum");
+    s->scansor.foras = stereometria_vector(0.3f, 0.0f, -0.95f);
+    _agere(l, 0.0f, -1.0f, FALSUM, I);
+    CREDO_VERUM(s->iussum_valet && s->iussum_sursum > 0.99f);
+    CREDO_GRADUS("scipio mutatus denuo legitur, dimissus nihil iubet");
+    s->scansor.foras = stereometria_vector(0.0f, 0.0f, 1.0f);
+    _agere(l, 1.0f, 0.0f, FALSUM, I);
+    CREDO_VERUM(s->iussum_sursum < 0.1f);
+    CREDO_VERUM(s->iussum_dextrorsum > 0.9f);
+    _agere(l, 0.0f, 0.0f, FALSUM, I);
+    CREDO_FALSUM(s->iussum_valet);
+    CREDO_VERUM(ambulator_scansio_tenet(s));
+    _ludum_solvere(l);
+}
+
 interior vacuum
 _sectio_dimissio (
     CredoContextus* c)
@@ -443,6 +469,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "vulpes", _sectio_vulpes, NIHIL, NIHIL, NIHIL, NIHIL },
     { "procyon", _sectio_procyon, NIHIL, NIHIL, NIHIL, NIHIL },
     { "fungus", _sectio_fungus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "iussum", _sectio_iussum, NIHIL, NIHIL, NIHIL, NIHIL },
     { "dimissio", _sectio_dimissio, NIHIL, NIHIL, NIHIL, NIHIL },
     { "opifex", _sectio_opifex, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }

@@ -22,6 +22,7 @@
 #define MIXTIO_INTRAT      0.13f    /* s */
 #define MIXTIO_EXIT        0.20f
 #define RETRO              (-0.5f)
+#define SCIPIO_IDEM        0.94f    /* cosinus: XX gradus */
 #define IN_RADIO           57.29578f
 
 #define ADDERE(a, b)       stereometria_addere((a), (b))
@@ -348,6 +349,36 @@ _corpus_scribere (
     c->scandit = VERUM;
 }
 
+/* directio scipionis ipsius (oculo detracto), longitudinis unius;
+ * FALSUM: nihil tenetur */
+interior b32
+_scipionem_legere (
+    constans MundusLusor* lusor,
+                     f32* dextrorsum,
+                     f32* sursum)
+{
+    f32 angulus = (lusor->oculus_liber ? lusor->oculi_gyrus
+        : MUNDUS_GYRUS) * STEREOMETRIA_PI / 180.0f;
+    f32 x;
+    f32 z;
+    f32 l;
+
+    si (!mundus_lusor_intentum(lusor, &x, &z))
+    {
+        redde FALSUM;
+    }
+    l = (f32)sqrt((f64)(x * x + z * z));
+    si (l < 0.0001f)
+    {
+        redde FALSUM;
+    }
+    *dextrorsum = (x * (f32)cos((f64)angulus) + z
+        * (f32)sin((f64)angulus)) / l;
+    *sursum = (x * (f32)sin((f64)angulus) - z
+        * (f32)cos((f64)angulus)) / l;
+    redde VERUM;
+}
+
 interior vacuum
 _prehendere (
     AmbulatorScansio* s,
@@ -377,24 +408,40 @@ _prehendere (
         redde;
     }
     s->tenet     = VERUM;
-    s->reliquum  = 0.0f;
+    /* ad murum tendens prehendit: idem scipio nunc SURSUM est */
+    s->iussum_valet       = _scipionem_legere(lusor,
+        &s->scipio_dextrorsum, &s->scipio_sursum);
+    s->iussum_sursum      = 1.0f;
+    s->iussum_dextrorsum  = 0.0f;
+    s->reliquum           = 0.0f;
     s->numeri.prehensiones++;
 }
 
 /* baculus secundum murum: versus = sursum */
 interior ScansorIussa
 _iussa_legere (
-    constans AmbulatorScansio* s,
-         constans MundusLusor* lusor)
+        AmbulatorScansio* s,
+    constans MundusLusor* lusor)
 {
           ScansorIussa iussa;
     StereometriaVector foras = stereometria_vector(
         s->scansor.foras.x, 0.0f, s->scansor.foras.z);
                    f32 x;
                    f32 z;
+                   f32 dextrorsum;
+                   f32 sursum;
+                   b32 tenetur = _scipionem_legere(lusor,
+                       &dextrorsum, &sursum);
 
     memset(&iussa, ZEPHYRUM, magnitudo(iussa));
-    si (   mundus_lusor_intentum(lusor, &x, &z)
+    si (   s->iussum_valet && (!tenetur || dextrorsum
+        * s->scipio_dextrorsum + sursum * s->scipio_sursum
+        < SCIPIO_IDEM))
+    {
+        s->iussum_valet = FALSUM;
+    }
+    si (   tenetur && !s->iussum_valet
+        && mundus_lusor_intentum(lusor, &x, &z)
         && stereometria_longitudo(foras) > 0.01f)
     {
         StereometriaVector via = stereometria_normalizare(
@@ -404,8 +451,16 @@ _iussa_legere (
         foras   = stereometria_normalizare(foras);
         dextra  = stereometria_crux(stereometria_vector(0.0f, 1.0f,
             0.0f), foras);
-        iussa.sursum      = -stereometria_productum(via, foras);
-        iussa.dextrorsum  = stereometria_productum(via, dextra);
+        s->iussum_sursum      = -stereometria_productum(via, foras);
+        s->iussum_dextrorsum  = stereometria_productum(via, dextra);
+        s->scipio_dextrorsum  = dextrorsum;
+        s->scipio_sursum      = sursum;
+        s->iussum_valet       = VERUM;
+    }
+    si (s->iussum_valet)
+    {
+        iussa.sursum      = s->iussum_sursum;
+        iussa.dextrorsum  = s->iussum_dextrorsum;
     }
     iussa.dimittit = lusor->corpus.prosilire_vult
         || lusor->corpus.icere_vult;

@@ -33,6 +33,12 @@
 - The camera's aim point sat under an overhang, so the free distance was
   0 and the camera went into the figure. While `corpus.scandit` the line
   now starts at the first free air within MUNDUS_OCULI_SCANDENTIS.
+- Getting up: flat ground is now looked for up to 1.4 behind the edge
+  (was 0.8), which ends the creeping along rounded cliff tops.
 - Limits: smooth walls whose joints are only in the texture have no
-  holds (castles 1 and 2). On a rounded cliff top the climber creeps
-  sideways for long before it finds ground flat enough to get up.
+  holds (castles 1 and 2).
+- The stick's meaning on the wall is fixed when it is pushed
+  (`iussum_*`) and stays until the stick itself moves by about 20
+  degrees. Read anew each step, "up" became "left" after a leap round a
+  narrow pillar, then "down", and the hands let go (3 of 4 real-time
+  runs in the town). Leaps that turn the body now also cost more.
