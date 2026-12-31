@@ -2,9 +2,12 @@
 
 #include "oppidum_conclave.h"
 #include "oppidum_facies.h"
+#include <math.h>
 #include <string.h>
 
 #define MURUS             LXIV     /* crassitudo parietis domus */
+#define OSTII_TACTUS      0.85f    /* corpus ad limen */
+#define OSTII_LONGE       3.0f     /* hinc iterum intratur */
 #define FENESTRAE_SEMI    XXVII
 #define APERTURAE_SEMI    42       /* tabernae: 0.66 */
 #define APERTURAE_IMUM    65       /* 1.02 */
@@ -265,4 +268,43 @@ oppidum_conclavia_legere (
         }
     }
     redde numerus;
+}
+
+b32
+oppidum_conclave_intratur (
+    constans OppidumConclave* q,
+                constans f32* p,
+                constans f32* corpus,
+                         f32  i_x,
+                         f32  i_z,
+                         b32* tacet)
+{
+    f32 d_x    = (f32)q->d_x / (f32)OPPIDUM_RETIS_DIRECTIO;
+    f32 d_z    = (f32)q->d_z / (f32)OPPIDUM_RETIS_DIRECTIO;
+    f32 x      = corpus[ZEPHYRUM] - p[ZEPHYRUM];
+    f32 y      = corpus[I] - p[I];
+    f32 z      = corpus[II] - p[II];
+    f32 foras  = x * d_x + z * d_z;
+    f32 latus  = x * d_z - z * d_x;
+    f32 semi   = (f32)q->petitio.ianua.semi / (f32)CONCLAVE_UNITAS;
+
+    si (*tacet)
+    {
+        *tacet = (i_x != 0.0f || i_z != 0.0f) && x * x + z * z
+            < OSTII_LONGE * OSTII_LONGE;
+        redde FALSUM;
+    }
+    redde foras <= OSTII_TACTUS && foras >= -0.5f && latus <= semi
+        && latus >= -semi && y <= 1.0f && y >= -1.0f
+        && i_x * d_x + i_z * d_z <= -0.35f;
+}
+
+f32
+oppidum_conclave_gyrus_foris (
+    constans OppidumConclave* q)
+{
+    f32 g = (f32)(atan2(-(f64)q->d_x, (f64)q->d_z) * 180.0
+        / 3.14159265358979);
+
+    redde g < 0.0f ? g + 360.0f : g;
 }

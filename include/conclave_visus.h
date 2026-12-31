@@ -19,6 +19,7 @@
 
 #include "latina.h"
 #include "conclave.h"
+#include "mundus_lusor.h"
 #include "mundus_solum.h"
 #include "piscina.h"
 #include "statua_pictrix.h"
@@ -71,5 +72,23 @@ conclave_in_limine (
     constans Conclave* c,
                   f32  x,
                   f32  z);
+
+/* persona quae foras tendit prope ianuam ad medium ostium ducitur, ne
+ * iuxta limen haereat. @i_x, @i_z: intentum in mundo, mutatur;
+ * magnitudo manet. Redde: VERUM si mutatum */
+b32
+conclave_ad_ostium (
+    constans Conclave* c,
+                  f32  x,
+                  f32  z,
+                  f32* i_x,
+                  f32* i_z);
+
+/* idem, in iussa manus (manus_dextrorsum, manus_sursum) scriptum:
+ * ante mundus_lusor_gradi vocanda */
+vacuum
+conclave_lusorem_ducere (
+    constans Conclave* c,
+          MundusLusor* l);
 
 #endif /* CONCLAVE_VISUS_H */

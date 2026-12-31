@@ -72,6 +72,7 @@
  * statuam) sequantur */
 #define STATUA_PICTRIX_STATUAE_MAXIMAE   4096
 #define STATUA_PICTRIX_TEXTURAE_MAXIMAE  4096
+#define STATUA_PICTRIX_FIDAE_MAXIMAE     32
 #define STATUA_PICTRIX_HOROLOGIUM        XV    /* locus horologii
                                                 * pictricis quem
                                                 * pingere occupat */
@@ -190,6 +191,16 @@ b32
 statua_pictrix_parare (
       StatuaPictrix* sp,
     constans Statua* statua);
+
+/* imaginem notare quae, dum pictrix vivit, nec mutatur nec solvitur:
+ * statuae quae ea utuntur eam denuo non legunt (aliter quaeque
+ * paratio imagines totas legit, ut pares agnoscat). Redde: FALSUM si
+ * argumenta NIHIL aut notae plenae (STATUA_PICTRIX_FIDAE_MAXIMAE); tunc
+ * omnia ut ante, tardius */
+b32
+statua_pictrix_imagini_fidere (
+    StatuaPictrix* sp,
+   constans Imago* imago);
 
 /* Statuam dimittere: res quas nulla alia statua parata tenet
  * solvuntur. Non parata: nihil fit. */
