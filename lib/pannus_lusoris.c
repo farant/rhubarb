@@ -8,7 +8,7 @@
 #define MORA_MAXIMA  250   /* ms: ultra, tempus perditum neglegitur */
 
 structura PannusLusoris {
-               Piscina* piscina;     /* vestis unius; cum figura vacatur */
+               Piscina* piscina;     /* vestis unius */
           constans f32* forma;       /* positiones figurae; NIHIL: nulla
                                       * adhuc iudicata. Figura tincta
                                       * formam cum sua communem habet */
