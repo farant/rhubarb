@@ -809,6 +809,35 @@ _parietem_ornare (
     }
 }
 
+/* circum arborem solum fere planum: in labro rupis arbor penderet */
+#define ARBORIS_AMBITUS  (III * U)
+#define ARBORIS_CASUS    (V * U / II)
+
+interior b32
+_solum_circa_planum (
+    constans ApparatusLocus* l,
+                        s32  x,
+                        s32  z)
+{
+    hic_manens constans s32 AXES[VIII][II] = {
+        { I, ZEPHYRUM }, { -I, ZEPHYRUM }, { ZEPHYRUM, I },
+        { ZEPHYRUM, -I }, { I, I }, { I, -I }, { -I, I }, { -I, -I }
+    };
+    s32 y = l->solum(l->datum, x, z);
+    s32 k;
+
+    per (k = ZEPHYRUM; k < VIII; k++)
+    {
+        si (_absolutum(l->solum(l->datum, x + AXES[k][ZEPHYRUM]
+                * ARBORIS_AMBITUS, z + AXES[k][I] * ARBORIS_AMBITUS) - y)
+            > ARBORIS_CASUS)
+        {
+            redde FALSUM;
+        }
+    }
+    redde VERUM;
+}
+
 interior vacuum
 _arbores_ponere (
     Opus* p)
@@ -847,7 +876,8 @@ _arbores_ponere (
         e.x    = (v->a_x + v->b_x) / II + e.d_x * ante / DIRECTIO;
         e.z    = (v->a_z + v->b_z) / II + e.d_z * ante / DIRECTIO;
         e.sol  = DIRECTIO;
-        si (l->spatium(l->datum, e.x, e.z) > II * U && _ponere(p, &e))
+        si (   l->spatium(l->datum, e.x, e.z) > II * U
+            && _solum_circa_planum(l, e.x, e.z) && _ponere(p, &e))
         {
             via    = ZEPHYRUM;
             latus  = -latus;

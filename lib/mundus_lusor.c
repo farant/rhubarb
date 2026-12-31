@@ -365,6 +365,12 @@ ad_viam_vertere (
         l->oculi_parietum   = -1.0f;
         redde;
     }
+    /* gressu incepto versio lenta desinit */
+    si (   l->oculi_vertitur && l->oculi_lente
+        && (l->manus_dextrorsum != 0.0f || l->manus_sursum != 0.0f))
+    {
+        l->oculi_vertitur = FALSUM;
+    }
     si (!l->oculi_vertitur && a_pariete_vertere(l, situs, secundae))
     {
         l->oculi_vertitur  = VERUM;

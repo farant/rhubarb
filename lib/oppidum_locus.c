@@ -200,6 +200,23 @@ _formam_ponere (
     f->area_rerum        = RADIUS;
 }
 
+/* via trita: terra calcata (ut in terrenum_tofi_loca.c); formula
+ * ultima regionis eam pingit */
+interior vacuum
+_viam_tingere (
+    TerrenumRegio* regio)
+{
+    hic_manens constans f32 VIA[III] = { 206.0f, 176.0f, 134.0f };
+            TerrenumColores* c = &regio->minores[
+                regio->minorum_numerus - I].formula.colores;
+
+    memcpy(c->saxum, VIA, magnitudo(VIA));
+    memcpy(c->harena, VIA, magnitudo(VIA));
+    memcpy(c->gramen, VIA, magnitudo(VIA));
+    memcpy(c->pratum, VIA, magnitudo(VIA));
+    memcpy(c->siccum, VIA, magnitudo(VIA));
+}
+
 b32
 oppidum_locum_ponere (
                       Piscina* piscina,
@@ -210,9 +227,7 @@ oppidum_locum_ponere (
                  OppidumLocus* locus)
 {
     hic_manens constans f32  SAXUM[III]  = { 184.0f, 140.0f, 92.0f };
-    hic_manens constans f32  VIA[III]    = { 206.0f, 176.0f, 134.0f };
-            TerrenumColores* c;
-              TerrenumForma* f;
+    TerrenumForma* f;
 
     si (!piscina || !praecepta || !regio || !locus)
     {
@@ -254,13 +269,7 @@ oppidum_locum_ponere (
     memcpy(regio->formula.colores.saxum, SAXUM, magnitudo(SAXUM));
     memcpy(regio->minores[ZEPHYRUM].formula.colores.saxum, SAXUM,
         magnitudo(SAXUM));
-    /* via trita: terra calcata (ut in terrenum_tofi_loca.c) */
-    c = &regio->minores[I].formula.colores;
-    memcpy(c->saxum, VIA, magnitudo(VIA));
-    memcpy(c->harena, VIA, magnitudo(VIA));
-    memcpy(c->gramen, VIA, magnitudo(VIA));
-    memcpy(c->pratum, VIA, magnitudo(VIA));
-    memcpy(c->siccum, VIA, magnitudo(VIA));
+    _viam_tingere(regio);
 
     _formam_ponere(locus, f, regio->aqua);
     redde VERUM;
@@ -425,6 +434,12 @@ oppidum_in_terra_ponere (
     regio->loca.pondera  = _loca_terrae;
     regio->loca.datum    = locus;
     regio->locus_nudus   = LOCUS_TERRAE_VIAE + I;
+    /* formulae plenae: via sine colore suo manet */
+    si (terrenum_minorem_loci_addere(regio, TERRENUM_LOCUS_RUPES,
+        LOCUS_TERRAE_VIAE))
+    {
+        _viam_tingere(regio);
+    }
     redde VERUM;
 }
 

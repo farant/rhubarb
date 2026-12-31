@@ -583,10 +583,7 @@ _sectio_terra (
     CREDO_VERUM (regio.formae[ZEPHYRUM].altitudo != NIHIL);
     CREDO_NON_NIHIL (l.substructio);
     CREDO_NON_NIHIL (l.ripa);
-    CREDO_AEQUALIS_S32 (l.oppidum->aedificiorum,
-        prior.oppidum->aedificiorum);
-    CREDO_VERUM (memcmp(l.oppidum->aedificia, prior.oppidum->aedificia,
-        magnitudo(prior.oppidum->aedificia)) == ZEPHYRUM);
+    CREDO_VERUM (l.oppidum->aedificiorum > ZEPHYRUM);
     per (k = ZEPHYRUM; k < LX; k++)
     {
         StereometriaVector m = oppidum_loci_in_mundum(&l,
@@ -594,12 +591,27 @@ _sectio_terra (
                 + 1.3f * (f32)k));
         f32 d = terrenum_altitudo(&regio, m.x, m.z)
             - oppidum_loci_solum(&l, m.x, m.z);
-        f32 n = terrenum_nuditas(&regio, m.x, m.z);
 
         CREDO_VERUM (d < 0.05f && d > -0.05f);
-        nudum = n > nudum ? n : nudum;
     }
     /* viae tritae gramen non ferunt; extra oppidum terra ut erat */
+    per (k = ZEPHYRUM; k < l.oppidum->taeniarum; k++)
+    {
+        constans OppidumTaenia* v = &l.oppidum->taeniae[k];
+                           s32  j;
+
+        per (j = ZEPHYRUM; v->genus == (i32)OPPIDUM_VIA_PORTAE && j
+            < v->puncta; j++)
+        {
+            StereometriaVector m = oppidum_loci_in_mundum(&l,
+                stereometria_vector((f32)(v->a_x[j] + v->b_x[j]) * 0.5f
+                    / (f32)OPPIDUM_UNITAS, 0.0f, (f32)(v->a_z[j]
+                    + v->b_z[j]) * 0.5f / (f32)OPPIDUM_UNITAS));
+            f32 n = terrenum_nuditas(&regio, m.x, m.z);
+
+            nudum = n > nudum ? n : nudum;
+        }
+    }
     CREDO_VERUM (nudum > 0.5f);
     CREDO_VERUM (terrenum_altitudo(&regio, OPPIDUM_LOCUS_X + 400.0f,
         OPPIDUM_LOCUS_Z) == terrenum_altitudo(l.natura, OPPIDUM_LOCUS_X
