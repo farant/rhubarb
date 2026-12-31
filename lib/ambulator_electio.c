@@ -2,6 +2,7 @@
 
 #include "ambulator_electio.h"
 #include "chorda.h"
+#include "experientia.h"
 #include "harena_fenestra.h"
 #include "personae_ludi.h"
 #include <stdio.h>
@@ -634,12 +635,15 @@ _spectatam_pingere (
     {
         redde;
     }
-    _medium(p, SCAENAE_MEDIUM, 137, AURUM,
-        ambulator_electio_titulus(s));
     si (!c)
     {
+        _medium(p, SCAENAE_MEDIUM, 137, AURUM,
+            ambulator_electio_titulus(s));
         redde;
     }
+    sprintf(textus, "%.20s, level %d", ambulator_electio_titulus(s),
+        experientia_gradus(&s->visum.p.artes));
+    _medium(p, SCAENAE_MEDIUM, 137, AURUM, textus);
     k = (i32)sprintf(textus, "%ld %s", (longus)c->nummi,
         peculium_nummi_titulus(c->nummi));
     si (c->res[PECULIUM_ASSECLA] > ZEPHYRUM)

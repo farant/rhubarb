@@ -93,7 +93,7 @@ ambulator_constitutionem_creare (
     a->visor        = ambulator_visor_mores_ordinarii();
     a->acies        = acies_visus_mores_ordinarii();
     a->pictura      = pictura_mores_ordinarii();
-    a->artes        = artes_mores_ordinarii();
+    a->artes        = experientia_mores_ordinarii();
     a->visus        = harena_mores_ordinarii();
     a->incolarum    = hypogeum_mores_ordinarii();
     a->truces       = trux_mores_ordinarii();
@@ -250,7 +250,7 @@ ambulator_constitutionem_creare (
             causa.textus);
         redde FALSUM;
     }
-    si (!artes_mores_instituere(a->tabula, &a->artes, &causa))
+    si (!experientia_mores_instituere(a->tabula, &a->artes, &causa))
     {
         constitutio_vitium_addere(*vitia, piscina, "artes",
             causa.textus);

@@ -436,9 +436,9 @@ _sectio_furtum (
                s32  k;
 
     (vacuum)c;
-    l->mores.furtum_per  = XVIII;
-    l->mores.carrus_per  = II;
-    l->mores.asseclae    = I;
+    l->mores.furtum_per = XVIII;
+    l->mores.carrus_per = II;
+    l->mores.asseclae = I;
     semen = _semen_loci(&l->mores, HARENA_DESCENSUS_FURTUM, XIV);
     per (k = I; k < XL; k++)
     {
@@ -530,18 +530,18 @@ _sectio_ordo (
         Ludus* l = _ludum_parare(semen);
           i32  k;
 
-        l->mores.vehiculorum  = &vehiculi;
-        l->mores.circus_per   = visus.circus_per;
-        l->mores.saltus_per   = visus.saltus_per;
-        l->mores.carrus_per   = visus.carrus_per;
-        l->mores.vorago_per   = visus.vorago_per;
-        l->mores.bellum_per   = visus.bellum_per;
-        l->mores.furtum_per   = visus.furtum_per;
-        l->mores.ludicrum_per = visus.ludicrum_per;
-        l->mores.turba_per    = visus.turba_per;
-        l->mores.turba_puncta = visus.turba_puncta;
-        l->mores.asseclae     = (s32)(semen % IV);
-        l->mores.puncta       = semen % II ? XX : ZEPHYRUM;
+        l->mores.vehiculorum   = &vehiculi;
+        l->mores.circus_per    = visus.circus_per;
+        l->mores.saltus_per    = visus.saltus_per;
+        l->mores.carrus_per    = visus.carrus_per;
+        l->mores.vorago_per    = visus.vorago_per;
+        l->mores.bellum_per    = visus.bellum_per;
+        l->mores.furtum_per    = visus.furtum_per;
+        l->mores.ludicrum_per  = visus.ludicrum_per;
+        l->mores.turba_per     = visus.turba_per;
+        l->mores.turba_puncta  = visus.turba_puncta;
+        l->mores.asseclae      = (s32)(semen % IV);
+        l->mores.puncta        = semen % II ? XX : ZEPHYRUM;
         per (k = ZEPHYRUM; k < CD
             && harena_descensus_profunditas(&l->d) < XIX; k++)
         {
@@ -654,12 +654,12 @@ _sectio_bellum_altum (
                    i32  j;
 
     (vacuum)c;
-    l->mores.bellum_per = VI;
-    l->mores.iactus     = &iactuum;
-    l->mores.gigantis   = &lapidei;
-    l->mores.truces     = &truces;
-    l->d.persona        = II;
-    l->d.personarum     = VII;
+    l->mores.bellum_per  = VI;
+    l->mores.iactus      = &iactuum;
+    l->mores.gigantis    = &lapidei;
+    l->mores.truces      = &truces;
+    l->d.persona         = II;
+    l->d.personarum      = VII;
     harena_hypogeum_viaticum(&l->d.hypogeum, &l->p, &v);
     v.profunditas = XII;
     CREDO_VERUM(harena_descensus_ex_viatico(&l->d, &l->p, &l->mores, IV,
@@ -699,6 +699,32 @@ _sectio_bellum_altum (
     CREDO_AEQUALIS_I32(l->p.athletarum, I);
     CREDO_FALSUM(harena_descensus_commilito_adest(&l->d));
     CREDO_AEQUALIS_I32(l->d.iactus.modi[I], ZEPHYRUM);
+}
+
+/* turba: casus quisque semel, et fonte suo, docet */
+interior vacuum
+_sectio_turba_docet (
+    CredoContextus* c)
+{
+    Ludus* l = _ludum_parare(III);
+      i32  k;
+
+    (vacuum)c;
+    CREDO_VERUM(harena_descensus_in_turbam(&l->d, &l->p, &l->mores, X));
+    per (k = ZEPHYRUM; k < XX * CD && l->d.in_turba; k++)
+    {
+        l->p.athletae[ZEPHYRUM].vita = C;
+        si (_gradus(l, harena_descensus_automaton(&l->d, &l->p,
+            ZEPHYRUM)) == HARENA_DESCENSUS_FRACTUS)
+        {
+            frange;
+        }
+    }
+    CREDO_VERUM(l->d.merces.victi[EXPERIENTIA_TURBA] > L);
+    CREDO_AEQUALIS_I32(l->d.merces.victi[EXPERIENTIA_TURBA],
+        l->d.turba->victi / V);
+    CREDO_AEQUALIS_I32(l->d.merces.victi[EXPERIENTIA_LIMAX]
+        + l->d.merces.victi[EXPERIENTIA_SPORA], ZEPHYRUM);
 }
 
 /* glans: copia, refectio, petitio, dolia; sine numeris eius nihil */
@@ -986,6 +1012,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "vorago", _sectio_vorago, _parare, _purgare, NIHIL, NIHIL },
     { "ordo", _sectio_ordo, _parare, _purgare, NIHIL, NIHIL },
     { "bellum", _sectio_bellum, _parare, _purgare, NIHIL, NIHIL },
+    { "turba docet", _sectio_turba_docet, _parare, _purgare, NIHIL,
+      NIHIL },
     { "bellum_altum", _sectio_bellum_altum, _parare, _purgare, NIHIL,
         NIHIL },
     { "cursus", _sectio_cursus, _parare, _purgare, NIHIL, NIHIL },

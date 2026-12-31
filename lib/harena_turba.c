@@ -1028,7 +1028,7 @@ _offerre (
         laesus, &t->sors, t->oblati);
     t->electus          = t->oblatorum > I ? I : ZEPHYRUM;
     t->eligendi_gradus  = ZEPHYRUM;
-    t->tenentur         = VII;
+    t->tenetur          = VERUM;
     t->baculus          = VERUM;
     t->eligit           = t->oblatorum > ZEPHYRUM;
     /* pictori: lumina stant */
@@ -1103,12 +1103,10 @@ harena_turba_eligere (
               HarenaTurba* t,
                     Pugna* pugna,
       constans PugnaMores* mores,
-   constans PugnaVoluntas* voluntates,
-  constans IactusVoluntas* iactus)
+   constans PugnaVoluntas* voluntates)
 {
-    f32 directio   = 0.0f;
-    i32 premuntur  = ZEPHYRUM;
-    i32 novae;
+    f32 directio = 0.0f;
+    b32 premitur = FALSUM;
     i32 k;
 
     t->captae        = ZEPHYRUM;
@@ -1120,10 +1118,8 @@ harena_turba_eligere (
     per (k = ZEPHYRUM; k < pugna->athletarum; k++)
     {
         /* schirmi dextrum in mundo (1, 1) est: oculus obliquus */
-        directio   += voluntates[k].x - voluntates[k].z;
-        premuntur  |= voluntates[k].ictus ? I : ZEPHYRUM;
-        premuntur  |= voluntates[k].saltus ? II : ZEPHYRUM;
-        premuntur  |= iactus[k].iacit ? IV : ZEPHYRUM;
+        directio += voluntates[k].x + voluntates[k].z;
+        premitur = premitur || voluntates[k].saltus;
     }
     si (directio < BACULUS && directio > -BACULUS)
     {
@@ -1135,13 +1131,13 @@ harena_turba_eligere (
         t->electus  = (t->electus + (directio > 0.0f ? I
             : t->oblatorum - I)) % t->oblatorum;
     }
-    /* bulla quae iam tenebatur tacet, alias non impedit */
-    novae        = premuntur & ~t->tenentur;
-    t->tenentur  = premuntur;
-    si (novae != ZEPHYRUM && t->eligendi_gradus > ELIGENDI_MORA)
+    /* saltus solus eligit; qui iam tenebatur tacet */
+    si (   premitur && !t->tenetur
+        && t->eligendi_gradus > ELIGENDI_MORA)
     {
         _sumere(t, pugna, mores);
     }
+    t->tenetur = premitur;
 }
 
 
@@ -1243,8 +1239,8 @@ harena_turba_automaton (
     memset(&v, ZEPHYRUM, magnitudo(v));
     si (t->eligit || pugna->exitus == PUGNA_PERDITA)
     {
-        v.ictus = (t->eligit ? t->eligendi_gradus : pugna->passus) % XL
-            > XXX;
+        v.saltus  = t->eligit && t->eligendi_gradus % XL > XXX;
+        v.ictus   = !t->eligit && pugna->passus % XL > XXX;
         redde v;
     }
     si (   t->gigas.adest && !t->gigas.cecidit
