@@ -25,3 +25,9 @@ hid the town behind a dozen options.
 - The town has no saved place (`AMBULATOR_MUNDUS_ALIUS`), so it never
   touches the places on the islands. Remove its line in MUNDI when the
   town stands on the new island.
+- Two walkers of one folder can be open together: the second one reads the
+  memory too (tried on macOS). A fixed-step hidden picture is byte for byte
+  the same with no memory, with a contrary memory (`-hora 3 -insula 0`)
+  and with `-editiones 0`.
+- `chorda_ut_cstr` returns NIHIL for an empty chorda, not "". `_exemplar`
+  in the library covers it; the first test run crashed there.
