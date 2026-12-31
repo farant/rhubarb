@@ -87,12 +87,12 @@ interior vacuum
 _sectio_campus (
     CredoContextus* c)
 {
-    Res r = _campus(c);
-    OrbisViarumFinis f[III];
-    OrbisViae* v;
+                 Res  r = _campus(c);
+    OrbisViarumFinis  f[III];
+           OrbisViae* v;
 
-    f[ZEPHYRUM]  = _finis(X, LX, XXX);
-    f[I]         = _finis(C, LX, XXX);
+    f[ZEPHYRUM] = _finis(X, LX, XXX);
+    f[I] = _finis(C, LX, XXX);
     v = orbis_vias_computare(c->piscina, &r.terra, &r.mores, f, II);
     CREDO_NECESSE (v != NIHIL);
     CREDO_GRADUS ("in campo via recta, una, sine biviis mediis");
@@ -120,8 +120,8 @@ _sectio_clivus (
     OrbisViarumFinis f[II];
     OrbisViae* v;
     s32 k;
-    s32 arduae      = ZEPHYRUM;
-    s32 longitudo   = ZEPHYRUM;      /* ab x et z separatim: |dx| + |dz| */
+    s32 arduae     = ZEPHYRUM;
+    s32 longitudo  = ZEPHYRUM;      /* ab x et z separatim: |dx| + |dz| */
 
     /* clivus 30/100 secundum z: ascensus rectus vetitus fere */
     per (k = ZEPHYRUM; k < LATUS * LATUS; k++)
@@ -129,16 +129,19 @@ _sectio_clivus (
         r.altitudo[k] = k / LATUS * PASSUS * ORBIS_VIARUM_UNITAS * III
             / X;
     }
-    f[ZEPHYRUM]  = _finis(LX, XX, XXX);
-    f[I]         = _finis(LX, C, XXX);
+    f[ZEPHYRUM] = _finis(LX, XX, XXX);
+    f[I] = _finis(LX, C, XXX);
     v = orbis_vias_computare(c->piscina, &r.terra, &r.mores, f, II);
     CREDO_NECESSE (v != NIHIL);
     per (k = ZEPHYRUM; k + I < v->punctorum; k++)
     {
-        constans OrbisViaePunctum* a = &v->puncta[k];
-        s64 d_x = (s64)(a[I].x - a->x);
-        s64 d_z = (s64)(a[I].z - a->z);
-        s64 h   = (s64)(a[I].y - a->y);
+        constans OrbisViaePunctum* a   = &v->puncta[k];
+                              s64  d_x  =
+                                  (s64)(a[I].x - a->x);
+                              s64 d_z  =
+                                  (s64)(a[I].z - a->z);
+                              s64 h    =
+                                  (s64)(a[I].y - a->y);
 
         /* 22/100 aut plus */
         longitudo += (s32)((d_x < ZEPHYRUM ? -d_x : d_x)
@@ -155,11 +158,11 @@ interior vacuum
 _sectio_sella (
     CredoContextus* c)
 {
-    Res r = _campus(c);
-    OrbisViarumFinis f[II];
-    OrbisViae* v;
-    s32 k;
-    s32 per_sellam = ZEPHYRUM;
+                 Res  r = _campus(c);
+    OrbisViarumFinis  f[II];
+           OrbisViae* v;
+                 s32  k;
+                 s32  per_sellam = ZEPHYRUM;
 
     /* iugum LX unitates altum in x = 64, sella ad z = 100 */
     per (k = ZEPHYRUM; k < LATUS * LATUS; k++)
@@ -177,8 +180,8 @@ _sectio_sella (
                 * ORBIS_VIARUM_UNITAS;
         }
     }
-    f[ZEPHYRUM]  = _finis(XX, LX, XXX);
-    f[I]         = _finis(CX, LX, XXX);
+    f[ZEPHYRUM] = _finis(XX, LX, XXX);
+    f[I] = _finis(CX, LX, XXX);
     v = orbis_vias_computare(c->piscina, &r.terra, &r.mores, f, II);
     CREDO_NECESSE (v != NIHIL);
     per (k = ZEPHYRUM; k < v->punctorum; k++)
@@ -197,10 +200,10 @@ interior vacuum
 _sectio_flumen (
     CredoContextus* c)
 {
-    Res r = _campus(c);
-    OrbisViarumFinis f[II];
-    OrbisViae* v;
-    s32 k;
+                 Res  r = _campus(c);
+    OrbisViarumFinis  f[II];
+           OrbisViae* v;
+                 s32  k;
 
     /* flumen latum XX, sed ad z = 70 .. 74 latum IV */
     per (k = ZEPHYRUM; k < LATUS; k++)
@@ -208,8 +211,8 @@ _sectio_flumen (
         r.aqua[k * LATUS + LXIV] = (k >= LXX && k <= LXXIV ? IV : XX)
             * ORBIS_VIARUM_UNITAS;
     }
-    f[ZEPHYRUM]  = _finis(XX, LX, XXX);
-    f[I]         = _finis(CX, LX, XXX);
+    f[ZEPHYRUM] = _finis(XX, LX, XXX);
+    f[I] = _finis(CX, LX, XXX);
     v = orbis_vias_computare(c->piscina, &r.terra, &r.mores, f, II);
     CREDO_NECESSE (v != NIHIL);
     CREDO_GRADUS ("ad vadum flectitur");
@@ -245,15 +248,15 @@ interior vacuum
 _sectio_semitae (
     CredoContextus* c)
 {
-    Res r = _campus(c);
-    OrbisViarumFinis f[IV];
-    OrbisViae* v;
+                 Res  r = _campus(c);
+    OrbisViarumFinis  f[IV];
+           OrbisViae* v;
 
     r.mores.semita_longissima = 200;
-    f[ZEPHYRUM]  = _finis(X, LX, XXX);
-    f[I]         = _finis(C, LX, XXX);
-    f[II]        = _finis(LV, LXX, ZEPHYRUM);
-    f[III]       = _finis(LV, CXX, ZEPHYRUM);
+    f[ZEPHYRUM] = _finis(X, LX, XXX);
+    f[I] = _finis(C, LX, XXX);
+    f[II] = _finis(LV, LXX, ZEPHYRUM);
+    f[III] = _finis(LV, CXX, ZEPHYRUM);
     v = orbis_vias_computare(c->piscina, &r.terra, &r.mores, f, IV);
     CREDO_NECESSE (v != NIHIL);
     CREDO_AEQUALIS_S32 (v->relicti, I);
@@ -265,12 +268,12 @@ interior vacuum
 _sectio_trames (
     CredoContextus* c)
 {
-    Res r = _campus(c);
-    OrbisViarumFinis f[II];
-    OrbisViae* v;
-    s32 k;
-    s32 calles  = ZEPHYRUM;
-    s32 viae    = ZEPHYRUM;
+                 Res  r = _campus(c);
+    OrbisViarumFinis  f[II];
+           OrbisViae* v;
+                 s32  k;
+                 s32  calles  = ZEPHYRUM;
+                 s32  viae    = ZEPHYRUM;
 
     /* iugum clivo 28/100, a z = 0 ad 110: plaustrum circumit, iumentum
      * transit */
@@ -286,8 +289,8 @@ _sectio_trames (
         }
     }
     r.mores.circuitus_iumentis = 1100;
-    f[ZEPHYRUM]        = _finis(XL, XX, XXX);
-    f[I]               = _finis(LXXXVIII, XX, XXX);
+    f[ZEPHYRUM] = _finis(XL, XX, XXX);
+    f[I] = _finis(LXXXVIII, XX, XXX);
     v = orbis_vias_computare(c->piscina, &r.terra, &r.mores, f, II);
     CREDO_NECESSE (v != NIHIL);
     CREDO_AEQUALIS_S32 (v->nexuum, II);
@@ -304,7 +307,7 @@ interior vacuum
 _sectio_vitia (
     CredoContextus* c)
 {
-    Res r = _campus(c);
+                 Res r = _campus(c);
     OrbisViarumFinis f[II];
 
     f[ZEPHYRUM]  = _finis(X, LX, XXX);

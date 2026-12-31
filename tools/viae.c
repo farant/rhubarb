@@ -130,12 +130,12 @@ _insulam_parare (
                      s32  semen;
      AmbulatorSedesMores  mores;
 
-    t->datum  = ambulator_mundus_datum(ambulator_mundus_petitus(I));
-    latus     = t->datum->latus;
-    semen     = t->o.semen > ZEPHYRUM ? t->o.semen : t->datum->semen;
-    t->mundus                        = orbis_mundus(semen);
-    t->mundus.formula.insulae_latus  = latus;
-    t->regio  = ambulator_regio((i32)semen, TERRENUM_PLAGA_PINETUM);
+    t->datum = ambulator_mundus_datum(ambulator_mundus_petitus(I));
+    latus = t->datum->latus;
+    semen = t->o.semen > ZEPHYRUM ? t->o.semen : t->datum->semen;
+    t->mundus = orbis_mundus(semen);
+    t->mundus.formula.insulae_latus = latus;
+    t->regio = ambulator_regio((i32)semen, TERRENUM_PLAGA_PINETUM);
     t->orbis  = orbis_terrenum_insulam_parare(t->piscina, &t->mundus,
         latus + latus / XVI * II, &t->regio, &vitium);
     si (!t->orbis)
@@ -198,10 +198,10 @@ _flumina_ponere (
 
         per (j = ZEPHYRUM; j < f->cursus[k].numerus * IV - III; j++)
         {
-            s32 a       = j / IV;
-            f32 pars    = (f32)(j % IV) * 0.25f;
-            constans OrbisFluminisPunctum* u = &q[a];
-            constans OrbisFluminisPunctum* v = pars > 0.0f ? u + I : u;
+            s32 a                             = j / IV;
+            f32 pars                          = (f32)(j % IV) * 0.25f;
+            constans OrbisFluminisPunctum* u  = &q[a];
+            constans OrbisFluminisPunctum* v  = pars > 0.0f ? u + I : u;
             f32 x       = ((f32)u->x + (f32)(v->x - u->x) * pars)
                 / (f32)ORBIS_FLUMINIS_UNITAS;
             f32 z       = ((f32)u->z + (f32)(v->z - u->z) * pars)
@@ -261,11 +261,11 @@ _craticulam_struere (
     t->terra.genus     = t->genus;
     per (k = ZEPHYRUM; k < n; k++)
     {
-        f32 x = (f32)(t->terra.x0 + k % latus * PASSUS);
-        f32 z = (f32)(t->terra.z0 + k / latus * PASSUS);
-        s32 c_x = k % latus * PASSUS / ORBIS_CELLA;
-        s32 c_z = k / latus * PASSUS / ORBIS_CELLA;
-        s32 c   = c_z * t->orbis->aqua->latus + c_x;
+        f32 x    = (f32)(t->terra.x0 + k % latus * PASSUS);
+        f32 z    = (f32)(t->terra.z0 + k / latus * PASSUS);
+        s32 c_x  = k % latus * PASSUS / ORBIS_CELLA;
+        s32 c_z  = k / latus * PASSUS / ORBIS_CELLA;
+        s32 c    = c_z * t->orbis->aqua->latus + c_x;
         f32 h;
         f32 w;
 
@@ -285,14 +285,14 @@ _craticulam_struere (
         {
             t->aqua[k] = ORBIS_VIARUM_MARE;
         }
-        alioquin si (t->orbis->solum && (t->orbis->solum->plaga[c]
-            == ORBIS_PLAGA_PALUS || t->orbis->solum->plaga[c]
-            == ORBIS_PLAGA_LITUS))
+        alioquin si (   t->orbis->solum && (t->orbis->solum->plaga[c]
+                     == ORBIS_PLAGA_PALUS || t->orbis->solum->plaga[c]
+                     == ORBIS_PLAGA_LITUS))
         {
             t->genus[k] = ORBIS_TERRA_UDA;
         }
         alioquin si (orbis_insulae_tofus_in(t->orbis->insula, x, z)
-            > 0.0f)
+                     > 0.0f)
         {
             t->genus[k] = ORBIS_TERRA_MOLLIS;
         }
@@ -347,13 +347,13 @@ _oppida_ponere (
     per (k = ZEPHYRUM; k < OPPIDORUM; k++)
     {
         constans Oppidulum* o = &OPPIDA[k];
-        f32 x;
-        f32 z;
-        f32 a;
-        f32 b;
-        s32 latus;
-        s32 i;
-        s32 j;
+                       f32  x;
+                       f32  z;
+                       f32  a;
+                       f32  b;
+                       s32  latus;
+                       s32  i;
+                       s32  j;
 
         _in_oppido(o, 90, 50, &x, &z);
         _in_oppido(o, -90, 50, &a, &b);
@@ -414,8 +414,8 @@ _locum_quaerere (
      s32  genus,
      s32  pondus)
 {
-    f64 optimum = 1.0e9;
-    s32 locus   = -I;
+    f64 optimum  = 1.0e9;
+    s32 locus    = -I;
     s32 k;
     s32 j;
 
@@ -450,9 +450,10 @@ _locum_quaerere (
                 perge;
             }
         }
-        alioquin si (!t->orbis->solum || (t->orbis->solum->plaga[c]
-            != ORBIS_PLAGA_ALPINA && !(t->orbis->solum->plaga[c]
-            == ORBIS_PLAGA_PRATUM && h > 150)))
+        alioquin si (   !t->orbis->solum || (t->orbis->solum->plaga[c]
+                     != ORBIS_PLAGA_ALPINA
+                     && !(t->orbis->solum->plaga[c]
+                     == ORBIS_PLAGA_PRATUM && h > 150)))
         {
             perge;
         }
@@ -540,8 +541,8 @@ _enumerare (
     f64 mollis[ORBIS_VIARUM_GENERA];
     f64 cava      = 0.0;
     f64 ardua[ORBIS_VIARUM_GENERA];
-    s32 vada      = ZEPHYRUM;
-    i32 summa     = 2166136261U;
+    s32 vada   = ZEPHYRUM;
+    i32 summa  = 2166136261U;
     s32 k;
     s32 j;
 
@@ -565,10 +566,10 @@ _enumerare (
         {
             constans OrbisViaePunctum* a = &v->puncta[w->primum + j];
             constans OrbisViaePunctum* b = a + I;
-            f64 d_x  = (f64)(b->x - a->x) / 64.0;
-            f64 d_z  = (f64)(b->z - a->z) / 64.0;
-            f64 l    = sqrt(d_x * d_x + d_z * d_z);
-            f64 h    = fabs((f64)(b->y - a->y)) / 64.0;
+            f64 d_x = (f64)(b->x - a->x) / 64.0;
+            f64 d_z = (f64)(b->z - a->z) / 64.0;
+            f64 l = sqrt(d_x * d_x + d_z * d_z);
+            f64 h = fabs((f64)(b->y - a->y)) / 64.0;
             s32 n    = _punctum(t, (f32)a->x / 64.0f, (f32)a->z
                 / 64.0f);
 
@@ -622,11 +623,11 @@ _enumerare (
  * ================================================== */
 
 nomen structura {
-      Imago imago;
-        i8* tegmen;       /* stratum unum, 0 .. 255 */
-        f32 scala;
-        f32 x0;
-        f32 z0;
+      Imago  imago;
+         i8* tegmen;       /* stratum unum, 0 .. 255 */
+        f32  scala;
+        f32  x0;
+        f32  z0;
 } Tabula;
 
 nomen structura {
@@ -649,10 +650,10 @@ _segmentum (
 {
     f32 l    = (f32)sqrt((f64)((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1
         - y0)));
-    s32 i0   = (s32)floor((f64)((x0 < x1 ? x0 : x1) - semi - 1.0f));
-    s32 i1   = (s32)ceil((f64)((x0 > x1 ? x0 : x1) + semi + 1.0f));
-    s32 j0   = (s32)floor((f64)((y0 < y1 ? y0 : y1) - semi - 1.0f));
-    s32 j1   = (s32)ceil((f64)((y0 > y1 ? y0 : y1) + semi + 1.0f));
+    s32 i0 = (s32)floor((f64)((x0 < x1 ? x0 : x1) - semi - 1.0f));
+    s32 i1 = (s32)ceil((f64)((x0 > x1 ? x0 : x1) + semi + 1.0f));
+    s32 j0 = (s32)floor((f64)((y0 < y1 ? y0 : y1) - semi - 1.0f));
+    s32 j1 = (s32)ceil((f64)((y0 > y1 ? y0 : y1) + semi + 1.0f));
     s32 i;
     s32 j;
 
@@ -668,19 +669,19 @@ _segmentum (
     {
         per (i = i0; i <= i1; i++)
         {
-            f32 u   = (f32)i + 0.5f - x0;
-            f32 v   = (f32)j + 0.5f - y0;
-            f32 p   = (u * (x1 - x0) + v * (y1 - y0)) / (l * l);
-            f32 d;
-            f32 c;
-            i8* q   = &m->tegmen[(memoriae_index)j * m->imago.latitudo
-                + (memoriae_index)i];
+            f32  u = (f32)i + 0.5f - x0;
+            f32  v = (f32)j + 0.5f - y0;
+            f32  p = (u * (x1 - x0) + v * (y1 - y0)) / (l * l);
+            f32  d;
+            f32  c;
+             i8* q   = &m->tegmen[(memoriae_index)j * m->imago.latitudo
+                 + (memoriae_index)i];
 
-            p  = p < 0.0f ? 0.0f : p > 1.0f ? 1.0f : p;
+            p = p < 0.0f ? 0.0f : p > 1.0f ? 1.0f : p;
             u -= p * (x1 - x0);
             v -= p * (y1 - y0);
-            d  = (f32)sqrt((f64)(u * u + v * v));
-            c  = semi + 0.5f - d;
+            d = (f32)sqrt((f64)(u * u + v * v));
+            c = semi + 0.5f - d;
             si (s->plenum > 0.0f)
             {
                 f32 w = (f32)fmod((f64)(via + p * l), (f64)(s->plenum
@@ -715,14 +716,14 @@ _colorare (
     {
         si (m->tegmen[k])
         {
-            f32 a = (f32)m->tegmen[k] / 255.0f * vis;
-            i8* p = m->imago.pixela + k * IV;
+            f32  a = (f32)m->tegmen[k] / 255.0f * vis;
+             i8* p = m->imago.pixela + k * IV;
 
             p[ZEPHYRUM]  = (i8)((f32)p[ZEPHYRUM] * (1.0f - a) + (f32)r
                 * a);
-            p[I]         = (i8)((f32)p[I] * (1.0f - a) + (f32)g * a);
-            p[II]        = (i8)((f32)p[II] * (1.0f - a) + (f32)b * a);
-            m->tegmen[k] = ZEPHYRUM;
+            p[I]          = (i8)((f32)p[I] * (1.0f - a) + (f32)g * a);
+            p[II]         = (i8)((f32)p[II] * (1.0f - a) + (f32)b * a);
+            m->tegmen[k]  = ZEPHYRUM;
         }
     }
 }
@@ -741,8 +742,8 @@ _genus_ducere (
 
     per (k = ZEPHYRUM; k < v->viarum; k++)
     {
-        constans OrbisVia* w = &v->viae[k];
-                      f32  via = 0.0f;
+        constans OrbisVia* w    = &v->viae[k];
+                      f32  via  = 0.0f;
 
         si (w->genus != genus)
         {
@@ -751,10 +752,10 @@ _genus_ducere (
         per (j = ZEPHYRUM; j + I < w->numerus; j++)
         {
             constans OrbisViaePunctum* a = &v->puncta[w->primum + j];
-            f32 x0  = ((f32)a->x / 64.0f - m->x0) * m->scala;
-            f32 y0  = ((f32)a->z / 64.0f - m->z0) * m->scala;
-            f32 x1  = ((f32)a[I].x / 64.0f - m->x0) * m->scala;
-            f32 y1  = ((f32)a[I].z / 64.0f - m->z0) * m->scala;
+            f32 x0 = ((f32)a->x / 64.0f - m->x0) * m->scala;
+            f32 y0 = ((f32)a->z / 64.0f - m->z0) * m->scala;
+            f32 x1 = ((f32)a[I].x / 64.0f - m->x0) * m->scala;
+            f32 y1 = ((f32)a[I].z / 64.0f - m->z0) * m->scala;
 
             _segmentum(m, s, s->semi + additum, x0, y0, x1, y1, via);
             via += (f32)sqrt((f64)((x1 - x0) * (x1 - x0) + (y1 - y0)
@@ -850,8 +851,8 @@ _pingere (
     s.plenum       = 13.0f * u;
     s.vacuum_post  = 7.0f * u;
     _genus_ducere(t, &m, ORBIS_VIA_CALLIS, &s, 0.0f);
-    s.semi         = 2.6f * u;
-    s.plenum       = 0.0f;
+    s.semi    = 2.6f * u;
+    s.plenum  = 0.0f;
     _genus_ducere(t, &m, ORBIS_VIA_COMMUNIS, &s, 0.0f);
     s.semi         = 5.2f * u;
     _genus_ducere(t, &m, ORBIS_VIA_STRATA, &s, 0.0f);
@@ -955,8 +956,8 @@ principale (
     character** argv)
 {
     hic_manens Opus t;
-   OrbisViarumMores mores = orbis_viarum_mores_ordinarii();
-            clock_t hora  = clock();
+   OrbisViarumMores mores  = orbis_viarum_mores_ordinarii();
+            clock_t hora   = clock();
 
     si (!_optiones_legere(argc, argv, &t.o))
     {

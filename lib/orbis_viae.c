@@ -81,9 +81,9 @@ orbis_viarum_clivus (
     constans OrbisViarumTerra* t,
                           s32  index)
 {
-    s32 x = index % t->latus;
-    s32 z = index / t->latus;
-    s32 maior = ZEPHYRUM;
+    s32 x      = index % t->latus;
+    s32 z      = index / t->latus;
+    s32 maior  = ZEPHYRUM;
     s32 k;
 
     per (k = ZEPHYRUM; k < DIRECTIONES_UNAE; k++)
@@ -92,7 +92,7 @@ orbis_viarum_clivus (
         s32 b = z + GRADUS_Z[k];
         s64 c;
 
-        si (a < ZEPHYRUM || b < ZEPHYRUM || a >= t->latus || b
+        si (   a < ZEPHYRUM || b < ZEPHYRUM || a >= t->latus || b
             >= t->latus || t->aqua[b * t->latus + a] != ZEPHYRUM)
         {
             perge;
@@ -203,9 +203,9 @@ _laborem (
               s32  d,
               s32  clivus_viae)
 {
-    constans OrbisViarumTerra* t = p->terra;
-                          s32  x1 = x + GRADUS_X[d];
-                          s32  z1 = z + GRADUS_Z[d];
+    constans OrbisViarumTerra* t   = p->terra;
+                          s32  x1  = x + GRADUS_X[d];
+                          s32  z1  = z + GRADUS_Z[d];
                           s32  b;
                           s32  longitudo;
                           s32  dh;
@@ -247,8 +247,8 @@ _laborem (
     }
     c = (s64)dh * 1000000 / ((s64)ORBIS_VIARUM_UNITAS * t->passus
         * longitudo);
-    c = c > CLIVUS_SUMMUS ? CLIVUS_SUMMUS : c;
-    factor = 1000 + c * c * 1000 / ((s64)clivus_viae * clivus_viae);
+    c       = c > CLIVUS_SUMMUS ? CLIVUS_SUMMUS : c;
+    factor  = 1000 + c * c * 1000 / ((s64)clivus_viae * clivus_viae);
     si (d < DIRECTIONES_UNAE)
     {
         factor += (p->additus[a] + p->additus[b]) / II;
@@ -263,12 +263,12 @@ _laborem (
         per (k = I; k < n; k++)
         {
             /* per puncta utrimque proxima lineae */
-            s32 i0 = x + (GRADUS_X[d] * k) / n;
-            s32 j0 = z + (GRADUS_Z[d] * k) / n;
-            s32 i1 = x1 - (GRADUS_X[d] * (n - k)) / n;
-            s32 j1 = z1 - (GRADUS_Z[d] * (n - k)) / n;
-            s32 u  = j0 * t->latus + i0;
-            s32 v  = j1 * t->latus + i1;
+            s32 i0  = x + (GRADUS_X[d] * k) / n;
+            s32 j0  = z + (GRADUS_Z[d] * k) / n;
+            s32 i1  = x1 - (GRADUS_X[d] * (n - k)) / n;
+            s32 j1  = z1 - (GRADUS_Z[d] * (n - k)) / n;
+            s32 u   = j0 * t->latus + i0;
+            s32 v   = j1 * t->latus + i1;
 
             si (t->aqua[u] != ZEPHYRUM || t->aqua[v] != ZEPHYRUM)
             {
@@ -301,8 +301,8 @@ _ponere (
      s32  sedes,
      s32  punctum)
 {
-    p->acervus[sedes]  = punctum;
-    p->sedes[punctum]  = sedes;
+    p->acervus[sedes] = punctum;
+    p->sedes[punctum] = sedes;
 }
 
 interior vacuum
@@ -371,9 +371,9 @@ _quaestionem_vacare (
 
     per (k = ZEPHYRUM; k < p->punctorum; k++)
     {
-        p->labor[k]  = LABOR_INFINITUS;
-        p->origo[k]  = NULLUS;
-        p->sedes[k]  = NULLUS;
+        p->labor[k] = LABOR_INFINITUS;
+        p->origo[k] = NULLUS;
+        p->sedes[k] = NULLUS;
     }
     p->acervi = ZEPHYRUM;
 }
@@ -474,8 +474,8 @@ _iter_legere (
     Opus* p,
      s32  meta)
 {
-    s32 latus = p->terra->latus;
-    s32 k     = meta;
+    s32 latus  = p->terra->latus;
+    s32 k      = meta;
 
     p->iterum = ZEPHYRUM;
     si (p->labor[meta] >= LABOR_INFINITUS)
@@ -489,13 +489,13 @@ _iter_legere (
 
         si (d >= DIRECTIONES_UNAE)
         {
-            s32 n     = d < XVI ? II : III;
-            s32 s_x   = GRADUS_X[d];
-            s32 s_z   = GRADUS_Z[d];
-            s32 u_x   = _absolutus(s_x) > I ? s_x / n : ZEPHYRUM;
-            s32 u_z   = _absolutus(s_z) > I ? s_z / n : ZEPHYRUM;
-            s32 prior = k - s_z * latus - s_x;
-            s32 rectum = k - u_z * latus - u_x;
+            s32 n       = d < XVI ? II : III;
+            s32 s_x     = GRADUS_X[d];
+            s32 s_z     = GRADUS_Z[d];
+            s32 u_x     = _absolutus(s_x) > I ? s_x / n : ZEPHYRUM;
+            s32 u_z     = _absolutus(s_z) > I ? s_z / n : ZEPHYRUM;
+            s32 prior   = k - s_z * latus - s_x;
+            s32 rectum  = k - u_z * latus - u_x;
 
             si (n == II)
             {
@@ -570,12 +570,12 @@ _iungere (
     }
     si (semita)
     {
-        p->pedestres[a]  = (i8)(p->pedestres[a] | I << d);
-        p->pedestres[b]  = (i8)(p->pedestres[b] | I << (d ^ IV));
+        p->pedestres[a] = (i8)(p->pedestres[a] | I << d);
+        p->pedestres[b] = (i8)(p->pedestres[b] | I << (d ^ IV));
         redde;
     }
-    p->iuncta[a]  = (i8)(p->iuncta[a] | I << d);
-    p->iuncta[b]  = (i8)(p->iuncta[b] | I << (d ^ IV));
+    p->iuncta[a] = (i8)(p->iuncta[a] | I << d);
+    p->iuncta[b] = (i8)(p->iuncta[b] | I << (d ^ IV));
     si (d < IV)
     {
         p->usus[a * IV + d] += usus;
@@ -609,8 +609,8 @@ _nodum_quaerere (
               s32  z)
 {
     constans OrbisViarumTerra* t = p->terra;
-    s32 c_x     = (x - t->x0 + t->passus / II) / t->passus;
-    s32 c_z     = (z - t->z0 + t->passus / II) / t->passus;
+    s32 c_x = (x - t->x0 + t->passus / II) / t->passus;
+    s32 c_z = (z - t->z0 + t->passus / II) / t->passus;
     s32 optimus = NULLUS;
     s32 spatium = LABOR_INFINITUS;
     s32 r;
@@ -636,8 +636,8 @@ _nodum_quaerere (
                     && b < t->latus && t->aqua[b * t->latus + a]
                     == ZEPHYRUM && i * i + j * j < spatium)
                 {
-                    spatium  = i * i + j * j;
-                    optimus  = b * t->latus + a;
+                    spatium = i * i + j * j;
+                    optimus = b * t->latus + a;
                 }
             }
         }
@@ -711,8 +711,8 @@ _distantias_computare (
     {
         constans Nexus* n = &p->nexus[c];
 
-        e->spatium[n->a][n->b]  = n->labor;
-        e->spatium[n->b][n->a]  = n->labor;
+        e->spatium[n->a][n->b] = n->labor;
+        e->spatium[n->b][n->a] = n->labor;
     }
     per (c = ZEPHYRUM; c < finium; c++)
     {
@@ -746,12 +746,12 @@ _nexus_eligere (
 {
     Nexus* oblati = (Nexus*)piscina_conari_allocare(p->piscina,
         (memoriae_index)NEXUS_MAXIMI * magnitudo(Nexus));
-      s32  numerus = ZEPHYRUM;
-      s32  latus   = p->terra->latus;
-      s32  clivus  = iumentis ? _clivus_callis(p)
+      s32 numerus  = ZEPHYRUM;
+      s32 latus    = p->terra->latus;
+      s32 clivus  = iumentis ? _clivus_callis(p)
           : p->mores->clivus_viae;
-      s32  k;
-      s32  j;
+      s32 k;
+      s32 j;
 
     si (!oblati)
     {
@@ -760,7 +760,8 @@ _nexus_eligere (
     _quaestionem_vacare(p);
     per (k = ZEPHYRUM; k < finium; k++)
     {
-        si (fines[k].pondus >= p->mores->pondus_viae && p->nodi[k] != NULLUS)
+        si (   fines[k].pondus >= p->mores->pondus_viae
+            && p->nodi[k]      != NULLUS)
         {
             _offerre(p, p->nodi[k], ZEPHYRUM, k, ZEPHYRUM);
         }
@@ -776,7 +777,7 @@ _nexus_eligere (
             s32 z = k / latus + GRADUS_Z[d];
             s32 b = z * latus + x;
 
-            si (   x >= ZEPHYRUM && x < latus && z < latus
+            si (   x           >= ZEPHYRUM && x < latus && z < latus
                 && p->origo[k] != NULLUS && p->origo[b] != NULLUS
                 && p->origo[k] != p->origo[b])
             {
@@ -839,7 +840,8 @@ _usus_computare (
             s32 c = a;
 
             si (   fines[a].pondus < p->mores->pondus_viae
-                || fines[b].pondus < p->mores->pondus_viae || e->spatium[a][b] >= LABOR_INFINITUS)
+                || fines[b].pondus < p->mores->pondus_viae
+                || e->spatium[a][b] >= LABOR_INFINITUS)
             {
                 perge;
             }
@@ -940,7 +942,8 @@ _minores_struere (
         {
             perge;
         }
-        si (p->labor[p->nodi[k]] > limes || !_iter_legere(p, p->nodi[k]))
+        si (   p->labor[p->nodi[k]] > limes
+            || !_iter_legere(p, p->nodi[k]))
         {
             relicti++;
             perge;
@@ -964,17 +967,20 @@ _altitudinem (
               s32  x,
               s32  z)
 {
-    constans OrbisViarumTerra* t = p->terra;
-    s32 u    = t->passus * ORBIS_VIARUM_UNITAS;
-    s32 a    = x - t->x0 * ORBIS_VIARUM_UNITAS;
-    s32 b    = z - t->z0 * ORBIS_VIARUM_UNITAS;
-    s32 i    = a / u;
-    s32 j    = b / u;
-    s64 f_x;
-    s64 f_z;
-    s64 h0;
-    s64 h1;
-    constans s32* h;
+    constans OrbisViarumTerra* t  = p->terra;
+                          s32  u   =
+                              t->passus * ORBIS_VIARUM_UNITAS;
+                          s32 a   = x
+                              - t->x0 * ORBIS_VIARUM_UNITAS;
+                          s32 b   = z
+                              - t->z0 * ORBIS_VIARUM_UNITAS;
+                          s32  i = a / u;
+                          s32  j = b / u;
+                          s64  f_x;
+                          s64  f_z;
+                          s64  h0;
+                          s64  h1;
+                 constans s32* h;
 
     i    = i > t->latus - II ? t->latus - II : i;
     j    = j > t->latus - II ? t->latus - II : j;
@@ -1048,13 +1054,13 @@ _rete_scribere (
     s32* bivium = (s32*)piscina_conari_allocare(p->piscina,
         (memoriae_index)p->punctorum * magnitudo(s32));
      i8* visa   = (i8*)piscina_conari_allocare(p->piscina,
-        (memoriae_index)p->punctorum);
-    s64  maximus = I;
-    s32  extrema = ZEPHYRUM;
-    s32  puncta  = ZEPHYRUM;
-    s32  udae    = ZEPHYRUM;
-    s32  k;
-    s32  d;
+         (memoriae_index)p->punctorum);
+    s64 maximus  = I;
+    s32 extrema  = ZEPHYRUM;
+    s32 puncta   = ZEPHYRUM;
+    s32 udae     = ZEPHYRUM;
+    s32 k;
+    s32 d;
 
     si (!bivium || !visa)
     {
@@ -1067,8 +1073,8 @@ _rete_scribere (
     }
     per (k = ZEPHYRUM; k < p->punctorum; k++)
     {
-        s32 omnes = (s32)(p->iuncta[k] | p->pedestres[k]);
-        s32 gradus = ZEPHYRUM;
+        s32 omnes   = (s32)(p->iuncta[k] | p->pedestres[k]);
+        s32 gradus  = ZEPHYRUM;
         i32 genera[DIRECTIONES_UNAE];
         s32 usus;
 
@@ -1089,8 +1095,8 @@ _rete_scribere (
         udae    += p->terra->aqua[k] != ZEPHYRUM;
         si (gradus != II || genera[ZEPHYRUM] != genera[I])
         {
-            bivium[k] = v->biviorum++;
-            extrema  += gradus;
+            bivium[k]  = v->biviorum++;
+            extrema    += gradus;
         }
     }
     per (k = ZEPHYRUM; k < finium; k++)
@@ -1100,8 +1106,8 @@ _rete_scribere (
         si (   q != NULLUS && bivium[q] == NULLUS && (p->iuncta[q]
             | p->pedestres[q]) != ZEPHYRUM)
         {
-            bivium[q] = v->biviorum++;
-            extrema  += II;
+            bivium[q]  = v->biviorum++;
+            extrema    += II;
         }
     }
     v->bivia = (OrbisBivium*)piscina_conari_allocare(p->piscina,
@@ -1148,24 +1154,24 @@ _rete_scribere (
         per (d = ZEPHYRUM; d < DIRECTIONES_UNAE; d++)
         {
             OrbisVia* w;
-                 s32  a = k;
-                 s32  e = d;
-                 s32  uda = ZEPHYRUM;      /* aqua in qua iter nunc est */
+                 s32  a    = k;
+                 s32  e    = d;
+                 s32  uda  = ZEPHYRUM;      /* aqua in qua iter nunc est */
 
             si (   ((s32)(p->iuncta[k] | p->pedestres[k]) >> d & I)
                 == ZEPHYRUM || ((s32)visa[k] >> d & I) != ZEPHYRUM)
             {
                 perge;
             }
-            w          = &v->viae[v->viarum++];
-            w->primum  = v->punctorum;
-            w->numerus = ZEPHYRUM;
-            w->genus   = _genus_nexus(p, k, d, maximus, &w->usus);
-            w->caput   = bivium[k];
+            w           = &v->viae[v->viarum++];
+            w->primum   = v->punctorum;
+            w->numerus  = ZEPHYRUM;
+            w->genus    = _genus_nexus(p, k, d, maximus, &w->usus);
+            w->caput    = bivium[k];
             per (;;)
             {
-                OrbisViaePunctum* q = &v->puncta[v->punctorum++];
-                             s32  aqua = p->terra->aqua[a];
+                OrbisViaePunctum* q     = &v->puncta[v->punctorum++];
+                             s32  aqua  = p->terra->aqua[a];
                              s32  f;
 
                 q->x = (p->terra->x0 + a % p->terra->latus
@@ -1215,7 +1221,7 @@ _rete_scribere (
                     e = f;
                 }
                 visa[a]  = (i8)(visa[a] | I << e);
-                a       += GRADUS_Z[e] * p->terra->latus + GRADUS_X[e];
+                a        += GRADUS_Z[e] * p->terra->latus + GRADUS_X[e];
                 visa[a]  = (i8)(visa[a] | I << (e ^ IV));
             }
             w->finis = bivium[a];
@@ -1238,24 +1244,24 @@ orbis_viarum_mores_ordinarii (
 {
     OrbisViarumMores m;
 
-    m.clivus_viae        = 140;
-    m.clivus_semitae     = 320;
-    m.latus_arduum       = 450;
-    m.rupes              = 1000;
-    m.rupis_labor        = XXX;
-    m.vetus_pars         = 400;
-    m.vetus_iumentis     = 800;
-    m.flexus_labor       = XXX;
-    m.vadum_latissimum   = VI;
-    m.vadi_labor         = XXV;
-    m.pontis_labor       = CXX;
-    m.pontis_unitas      = VIII;
-    m.circuitus          = 1700;
-    m.circuitus_iumentis = 1500;
-    m.semita_longissima  = 1500;
-    m.pondus_viae        = XX;
-    m.usus_viae          = 1;
-    m.usus_stratae       = 450;
+    m.clivus_viae         = 140;
+    m.clivus_semitae      = 320;
+    m.latus_arduum        = 450;
+    m.rupes               = 1000;
+    m.rupis_labor         = XXX;
+    m.vetus_pars          = 400;
+    m.vetus_iumentis      = 800;
+    m.flexus_labor        = XXX;
+    m.vadum_latissimum    = VI;
+    m.vadi_labor          = XXV;
+    m.pontis_labor        = CXX;
+    m.pontis_unitas       = VIII;
+    m.circuitus           = 1700;
+    m.circuitus_iumentis  = 1500;
+    m.semita_longissima   = 1500;
+    m.pondus_viae         = XX;
+    m.usus_viae           = 1;
+    m.usus_stratae        = 450;
     redde m;
 }
 
@@ -1282,12 +1288,12 @@ orbis_vias_computare (
     constans OrbisViarumFinis* fines,
                           s32  finium)
 {
-      OrbisViae* v;
-           Opus* p;
-     Distantiae* e;
-    memoriae_index n;
-            s32  k;
-            s32  j;
+         OrbisViae* v;
+              Opus* p;
+        Distantiae* e;
+    memoriae_index  n;
+               s32  k;
+               s32  j;
 
     si (   !piscina || !_argumenta_valent(terra, mores, fines, finium))
     {
@@ -1353,8 +1359,8 @@ orbis_vias_computare (
     }
     _usus_computare(p, fines, finium, e);
     _nexus_struere(p);
-    p->vetus    = mores->vetus_pars;
-    v->nexuum   = p->nexuum;
+    p->vetus   = mores->vetus_pars;
+    v->nexuum  = p->nexuum;
     (vacuum)_minores_struere(p, FALSUM, fines, finium);
     v->relicti  = _minores_struere(p, VERUM, fines, finium);
     per (k = ZEPHYRUM; k < finium; k++)
