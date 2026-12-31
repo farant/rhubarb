@@ -6,7 +6,7 @@
 #include <string.h>
 
 #define GRADUS        (STEREOMETRIA_PI / 180.0f)
-#define VERSIO        46.0f     /* gradus trunci, arcu pleno */
+#define VERSIO        60.0f     /* gradus trunci, arcu pleno */
 #define VERSIO_PRIMA  0.80f     /* pars eius arcu laxo */
 #define ORIENS        16.0f     /* celeritates lenitatum, per s */
 #define OCCIDENS      7.0f
@@ -282,7 +282,7 @@ heros_sagittarium_locare (
         0.7f, -0.7f, -0.2f), s->pondus, mensurae.scala,
         mensurae.pugnus);
     _bracchium_ducere(m, I, nervus, ante, stereometria_vector(-0.8f,
-        0.25f, -0.6f), s->pondus, mensurae.scala, mensurae.pugnus);
+        0.80f, -0.45f), s->pondus, mensurae.scala, mensurae.pugnus);
     /* manus nervum tenet: baculum in ea latet, in sarcina manet */
     si (s->pondus > 0.3f)
     {

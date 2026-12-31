@@ -28,9 +28,10 @@
 #define NERVI_Z        (-0.14f)    /* nervus laxus */
 #define NERVI_Y        0.68f
 #define NERVI_TRACTUS  0.42f
-#define ARCUS_DEXTER   0.16f       /* figurae domi factae: addita */
+#define ARCUS_DEXTER   0.32f       /* figurae domi factae: addita */
 #define ARCUS_LONGE    0.04f       /* bracchium sinistrum extenditur */
-#define ARCUS_SUPRA    0.12f
+#define ARCUS_SUPRA    0.15f
+#define ARCUS_INCLINIS 0.50f       /* radiantes: cornu summum dextrorsum */
 #define TRACTUS_LONGE  0.12f
 
 /* glans simplex 0.9, magna 1.8: hae ipsae */
@@ -582,6 +583,9 @@ _arcum_invenire (
         locus->z += ad_z * ante + ad_x * dextra;
         *z_nervi  = NERVI_Z - (NERVI_TRACTUS + TRACTUS_LONGE * pars_d)
             * l->manus.tensio;
+        *gyrus = stereometria_quaternio_multiplicare(*gyrus,
+            stereometria_quaternio_ex_axe(_v(0.0f, 0.0f, 1.0f),
+                ARCUS_INCLINIS * pars_d));
         redde VERUM;
     }
     locus->x -= ad_x * 0.3f;
