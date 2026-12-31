@@ -301,8 +301,15 @@ terrenum_tesserae_saxa_ponere (
  * Ante tesseras structas vocetur: tessera iam structa tabulam suam
  * non rescribit. Statuae vivant quamdiu copia NEC MUTENTUR.
  *
- * @numerus: 0 (aut opera NIHIL): opera tolluntur
- * Redde: numerus acceptorum (summum TERRENUM_TESSERAE_OPERA_MAXIMA)
+ * DUAE PARTES: haec FIXA est (oppidum, coni, castellum unum);
+ * terrenum_tesserae_opera_mutare partem MOBILEM ponit (antra, castra,
+ * lapides scripti, castella situum). Quaeque suam solam substituit;
+ * fixa prior stat, ordo ergo semper idem est, utra prius posita sit.
+ * Ambae simul TERRENUM_TESSERAE_OPERA_MAXIMA locos habent: fixa locos
+ * suos primum capit.
+ *
+ * @numerus: 0 (aut opera NIHIL): opera fixa tolluntur
+ * Redde: numerus acceptorum huius partis
  */
 #define TERRENUM_TESSERAE_OPERA_MAXIMA LXIV
 

@@ -1,0 +1,13 @@
+<interrogationes unitas="fumarium">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make smoke come out of a chimney?
+    <responsum symbolum="fumarium_initiare fumarium_fontes_ponere fumarium_curare fumarium_vapores" via="lib/ambulator_fumaria.c">Give
+      one FumariumFons per chimney (its mouth in world units) to
+      fumarium_fontes_ponere. Every frame set .vis to the strength of
+      the fire (0 cold, 1 full), call fumarium_curare with the viewer's
+      place, the wind and the elapsed time, then fumarium_vapores and
+      hand its puffs to the renderer (StatuaPictrixLux.vapores).</responsum>
+  </interrogatio>
+
+</interrogationes>

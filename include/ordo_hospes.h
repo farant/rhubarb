@@ -63,6 +63,12 @@ ordo_hospes_finitum (
     OrdoProles* proles,
            i32* codex_out);
 
+/* Tempus processoris quod arbor cursus adhuc consumpsit (finiti
+ * inclusi), in millesimis secundae; -I si ignotum (POSIX semper). */
+s64
+ordo_hospes_labor (
+    OrdoProles* proles);
+
 /* Arborem monere (POSIX: SIGTERM) aut, si vi, occidere. Windows
  * monitum non habet: semper vi. */
 vacuum

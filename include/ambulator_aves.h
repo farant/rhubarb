@@ -1,4 +1,4 @@
-/* ambulator_aves.h - TURDI ET GARRULI circa personam in terra infinita
+/* ambulator_aves.h - AVES PARVAE circa personam in terra infinita
  *
  * aves.h terram, ramos arborum pictarum (aves_rami.h), tempus anni,
  * horam et umorem soli dat; aves pingit et voces earum sonat, unde

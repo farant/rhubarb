@@ -33,6 +33,8 @@ hic_manens constans character* constans PRAEAMBULUM =
     "truncus Quadrum : quadrum {\n"
     "    m4 pm;\n"
     "    f4 pv;\n"
+    "    f4 vs[4];\n"
+    "    m4 ms[2];\n"
     "}\n"
     "textura2 tex : 0;\n"
     "captor   cap : 0;\n"
@@ -165,6 +167,11 @@ hic_manens constans character* constans SANAE[] = {
     "f4 a = quadrum.pv;",
     "f4 a = quadrum.pm * v4;",
     "f32 a = quadrum.pv.w;",
+    "f4 a = quadrum.vs[0];",
+    "f4 a = quadrum.vs[n + 1];",
+    "f3 a = quadrum.vs[i32(x)].xyz;",
+    "f4 a = quadrum.ms[1] * quadrum.vs[3];",
+    "i32 i; per (i = 0; i < 4; i++) { x += quadrum.vs[i].w; }",
     "f2 a = vx.uv;",
     "f32 a = vx.locus.z;",
     "f32 a = (v3 + v3).x;",
@@ -399,6 +406,14 @@ hic_manens constans Prava PRAVAE[] = {
         "f4 a = quadrum.abest;", MEMBRUM_IGNOTUM, "abest"),
     PRAVA("f2 a = vx.abest;", MEMBRUM_IGNOTUM, "abest"),
     PRAVA("f4 a = quadrum.pv.pv;", PERMUTATIO, "pv;"),
+    PRAVA("f4 a = quadrum.vs;", NON_VALOR, "quadrum"),
+    PRAVA("f32 a = quadrum.vs.x;", ACCESSUS, ".x"),
+    PRAVA("f4 a = quadrum.vs[4];", INDEX_EXTRA, "4]"),
+    PRAVA("f4 a = quadrum.vs[1.0];", INDEX_TYPUS, "1.0"),
+    PRAVA("f4 a = quadrum.vs[x];", INDEX_TYPUS, "x]"),
+    PRAVA("f4 a = quadrum.pv[0];", INDICATIO, "[0]"),
+    PRAVA("f32 a = v4[0];", INDICATIO, "[0]"),
+    PRAVA("quadrum.vs[0] = v4;", ASSIGNATIO_SCOPUS, "quadrum"),
 
     /* quae valores non sunt */
     PRAVA("f4 a = quadrum;", NON_VALOR, "quadrum"),
@@ -655,6 +670,10 @@ hic_manens constans Prava PRAVAE[] = {
         "truncus T : quadrum { f4 a; }", SEDES_OCCUPATA, "quadrum"),
     PLENA("truncus T : propria { }", CORPUS_VACUUM, "T"),
     PLENA("structura S { }", CORPUS_VACUUM, "S"),
+    PLENA("truncus T : propria { f4 a[0]; }", SERIES_LONGITUDO, "0"),
+    PLENA("truncus T : propria { f4 a[257]; }", SERIES_LONGITUDO,
+        "257"),
+    PLENA("structura S { f4 a[2]; }", SERIES_LOCUS, "[2]"),
     PLENA(
         "truncus T : propria { f4 a; f4 a; }", MEMBRUM_DUPLEX,
         "a; }"),
@@ -707,7 +726,7 @@ hic_manens constans Prava PRAVAE[] = {
         SENSUS_NON_LICET, ": positio"),
     PLENA("f4 r : 0;", RES_TYPUS, "f4"),
     PLENA("Vertex r : 1;", RES_TYPUS, "Vertex"),
-    PLENA("textura2 r : 4;", RES_INDEX, "4"),
+    PLENA("textura2 r : 8;", RES_INDEX, "8"),
     PLENA(
         "captor r : 99999999999;", RES_INDEX, "99999999999"),
     PLENA("textura2 r : 0;", RES_INDEX_OCCUPATUS, "0"),
@@ -1247,7 +1266,7 @@ _cocta_probare (
     truncus = (UmbratorTruncus*)xar_obtinere(x->trunci, ZEPHYRUM);
     CREDO_VERUM(chorda_aequalis_literis(truncus->titulus, "Quadrum"));
     CREDO_AEQUALIS_I32(truncus->sedes, ZEPHYRUM);
-    CREDO_AEQUALIS_I32(xar_numerus(truncus->membra), II);
+    CREDO_AEQUALIS_I32(xar_numerus(truncus->membra), IV);
     m = (UmbratorMembrum*)xar_obtinere(truncus->membra, ZEPHYRUM);
     CREDO_VERUM(chorda_aequalis_literis(m->titulus, "pm"));
     CREDO_AEQUALIS_I32(m->typus, (i32)UMBRATOR_TYPUS_M4);

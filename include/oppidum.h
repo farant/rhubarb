@@ -44,6 +44,8 @@
 #define OPPIDUM_TAENIAE_PUNCTA      CC
 #define OPPIDUM_MURI_MAXIMI         512
 #define OPPIDUM_ARCUS_MAXIMI        XVI
+#define OPPIDUM_SOLES               III
+#define OPPIDUM_VIA_ULTIMA          168
 
 /* craticula soli: puncta per unitatem I mundi */
 #define OPPIDUM_SOLI_SINISTRA       (-176)
@@ -74,6 +76,11 @@ nomen structura {
     s32 frons_maxima;
     s32 turris;          /* altitudo eius, unitates mundi */
     s32 suburbium;       /* domus extra portam, 0 .. III */
+    /* via carraria: usque ad hanc x (a turri utrimque) aut hanc
+     * altitudinem supra 0 consilii, unitates mundi. Infra ordinarium
+     * finis ille pro valle habetur: ibi viae regionis excipiunt */
+    s32 via_ultima;      /* LX .. OPPIDUM_VIA_ULTIMA */
+    s32 via_ima;
 } OppidumPraecepta;
 
 enumeratio {
@@ -213,7 +220,13 @@ nomen structura {
          OppidumCella cellae[OPPIDUM_CELLAE_MAXIMAE];
     /* post oppidum_struere: nulla; vocans addit */
                   s32 occupatorum;
+    /* ad solem mane, meridie, post meridiem, in axibus OPPIDI (x, y, z,
+     * longitudo 1024): qui oppidum in mundo vertit hos vertit antequam
+     * supellex ponitur (oppidum_apparatus.h) */
+                  s32 soles[OPPIDUM_SOLES][III];
      OppidumOccupatum occupata[OPPIDUM_OCCUPATORUM_MAXIMUM];
+    /* chors ab alio in solo calcata (oppidum_munia.h): arbores cedunt */
+                  b32 calcatum;
     /* SOLUM: altitudines punctorum, ordo z primus; spatium ad opus
      * proximum (negativum intra opus) */
                   s32* altitudines;

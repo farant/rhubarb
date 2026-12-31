@@ -181,6 +181,9 @@ nomen structura {
                     s32 gradus;           /* VITA_GRADUS_* */
                     b32 perfecta;         /* pars mandati */
                     s32 res;              /* INCOLAE_INSTRUMENTUM_* */
+                    f32 funis;            /* haurientis: quantum situla
+                                           * putei infra locum suum sit,
+                                           * unitates */
 
     /* mores */
                     s32 socius;           /* -I: nullus */
@@ -244,6 +247,13 @@ incola_vitae_praescriptum (
                     s32  index,
     IncolaePraescriptum* p,
                     s32* munus);
+
+/* ars eiusdem: "raedarius", "pistor" ...; "corvus" sine arte.
+ * Tituli oppidanorum: incola_oppidanus */
+constans character*
+incola_vitae_ars (
+    i32 semen,
+    s32 index);
 
 /* primus, numerus, vicini, longitudines, latitudines itinerum ex
  * punctis et finibus itinerum computare; @r->vicini locum II * iterum

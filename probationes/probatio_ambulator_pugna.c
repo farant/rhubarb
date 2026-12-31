@@ -290,6 +290,27 @@ _sectio_vita (
     _quadra(&l, 10 * LX);
     CREDO_AEQUALIS_S32(p->vita, l.mores.vita);
 
+    CREDO_GRADUS("nox ad focum corda statim implet et monstrat");
+    _incipere(&l, contextus->piscina, _nusquam);
+    p->vita = I;
+    ambulator_pugna_corda_implere(&l.a, &l.mores);
+    CREDO_AEQUALIS_S32(p->vita, l.mores.vita);
+    CREDO_VERUM(l.a.conspicua > 0.0f);
+    _quadra(&l, LX);
+    CREDO_AEQUALIS_S32(p->vita, l.mores.vita);
+
+    CREDO_GRADUS("corda plena manent, nihil monstratur");
+    _incipere(&l, contextus->piscina, _nusquam);
+    ambulator_pugna_corda_implere(&l.a, &l.mores);
+    CREDO_AEQUALIS_S32(p->vita, l.mores.vita);
+    CREDO_VERUM(l.a.conspicua == 0.0f);
+
+    CREDO_GRADUS("qui iacet a nocte non sanatur: ipse surgit");
+    p->actus  = PUGNA_IACET;
+    p->vita   = ZEPHYRUM;
+    ambulator_pugna_corda_implere(&l.a, &l.mores);
+    CREDO_AEQUALIS_S32(p->vita, ZEPHYRUM);
+
     CREDO_GRADUS("persona quae pugnare non potest nec ferit nec laeditur");
     _incipere(&l, contextus->piscina, _nusquam);
     l.q.licet = FALSUM;

@@ -5,6 +5,7 @@
 #include "credo.h"
 #include "oppidum.h"
 #include "oppidum_clivus.h"
+#include "oppidum_caminus.h"
 #include "oppidum_munia.h"
 #include "oppidum_munia_statua.h"
 #include "oppidum_rete.h"
@@ -12,6 +13,7 @@
 #include <string.h>
 
 #define SEMINA     XXIV
+#define OPPIDUM_RETIS_PROBATA  D
 
 interior Oppidum*
 _oppidum (
@@ -121,6 +123,15 @@ _sectio_semina (
             }
             oppidum_munia_occupare(o, m);
             CREDO_VERUM(o->occupatorum >= (l ? III : I));
+            si (l)
+            {
+                OppidumCaminus fumarium;
+
+                /* pistrinum semper caminum habet, supra tectum */
+                CREDO_VERUM(oppidum_caminum_locare(
+                    &o->aedificia[m->aedificia[l->sedes]], &fumarium));
+                CREDO_VERUM(fumarium.os > fumarium.pes);
+            }
         }
         piscina_reficere(piscina, ante);
     }
@@ -160,9 +171,78 @@ _sectio_statuae (
     piscina_destruere(piscina);
 }
 
+/* chors extra portam: solum sub ea planum et calcatum; via ipsa manet */
+interior vacuum
+_sectio_chors (
+    CredoContextus* c)
+{
+    Piscina* piscina  = piscina_generare_dynamicum("munia", I << XX);
+        s32  chortes  = ZEPHYRUM;
+        s32  prava    = ZEPHYRUM;
+        s32  motae    = ZEPHYRUM;
+        i32  k;
+
+    (vacuum)c;
+    per (k = I; k <= SEMINA; k++)
+    {
+        PiscinaNotatio  ante = piscina_notare(piscina);
+         OppidumClivus  clivus;
+               Oppidum* o = _oppidum(piscina, k, &clivus);
+           OppidumRete* r = oppidum_rete_nudum_struere(piscina, o);
+          OppidumMunia* m = oppidum_munia_struere(piscina, o, r,
+              oppidum_munia_formae());
+        constans MuniaLocus* l = m ? _locus(m, MUNIA_CHORS) : NIHIL;
+
+        si (l)
+        {
+            constans MuniaSedes* s = &m->sedes[l->sedes];
+                            s32  altitudines[OPPIDUM_RETIS_PROBATA];
+                            s32  i;
+                            s32  t;
+                            s32  d;
+
+            per (i = ZEPHYRUM; i < r->punctorum && i
+                 < OPPIDUM_RETIS_PROBATA; i++)
+            {
+                altitudines[i] = oppidum_solum(o, r->puncta[i].x,
+                    r->puncta[i].z);
+            }
+            oppidum_munia_occupare(o, m);
+            per (i = ZEPHYRUM; i < r->punctorum && i
+                 < OPPIDUM_RETIS_PROBATA; i++)
+            {
+                motae += altitudines[i] != oppidum_solum(o,
+                    r->puncta[i].x, r->puncta[i].z);
+            }
+            per (t = LXIV; t <= s->longitudo - LXIV; t += LXIV)
+            {
+                per (d = LXIV; d <= s->profunditas - LXIV; d += LXIV)
+                {
+                    s32 x;
+                    s32 z;
+
+                    munia_ad_mundum(s, t, d, &x, &z);
+                    prava += oppidum_solum(o, x, z) < s->y - II
+                        || oppidum_solum(o, x, z) > s->y + II;
+                    prava += oppidum_tritum(o, x, z) == ZEPHYRUM;
+                }
+            }
+            chortes++;
+        }
+        piscina_reficere(piscina, ante);
+    }
+    imprimere("  chortes %d, prava %d, puncta mota %d\n",
+        (integer)chortes, (integer)prava, (integer)motae);
+    CREDO_VERUM(chortes >= SEMINA * III / IV);
+    CREDO_AEQUALIS_S32(prava, ZEPHYRUM);
+    CREDO_AEQUALIS_S32(motae, ZEPHYRUM);
+    piscina_destruere(piscina);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "argumenta", _sectio_argumenta, NIHIL, NIHIL, NIHIL, NIHIL },
     { "semina", _sectio_semina, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "chors", _sectio_chors, NIHIL, NIHIL, NIHIL, NIHIL },
     { "statuae", _sectio_statuae, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

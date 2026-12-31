@@ -320,6 +320,23 @@ ordo_hospes_finitum (
     redde VERUM;
 }
 
+s64
+ordo_hospes_labor (
+    OrdoProles* proles)
+{
+    JOBOBJECT_BASIC_ACCOUNTING_INFORMATION ratio;
+
+    si (!QueryInformationJobObject(proles->opus,
+            JobObjectBasicAccountingInformation, &ratio,
+            (DWORD)magnitudo(ratio), NIHIL))
+    {
+        redde -I;
+    }
+    /* partes centenae nanosecundarum */
+    redde (s64)((ratio.TotalUserTime.QuadPart
+        + ratio.TotalKernelTime.QuadPart) / 10000);
+}
+
 vacuum
 ordo_hospes_terminare (
     OrdoProles* proles,

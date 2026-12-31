@@ -31,3 +31,10 @@ next frame counted its 16 ms from that late moment. `debitum` keeps the
 schedule: a frame less than one delay late leaves the next one due at its
 old time; one delay or more late restarts the schedule. The reported
 `transacta` is still the true time since the last frame.
+
+Simulated in the suite (section `schirma`): 60 Hz screen, 600 frames per
+10 s as the screen gives; 120 Hz screen, never faster than one frame per
+16 ms on average; frames of 25 ms, no burst afterwards (at most one frame
+comes early); an hour of sleep, one frame, then the normal delay. The
+schedule can never be more than one delay behind, so there is at most one
+early frame to catch up.

@@ -88,7 +88,7 @@ incola_vitam_locare (
                         f32 d = (f32)sqrt((f64)(d_x * d_x
                             + d_z * d_z));
 
-        si (d > INCOLA_VITAE_VISUS)
+        si (d > INCOLA_VITAE_VISUS || d < INCOLA_VITAE_AD_OCULUM)
         {
             perge;
         }

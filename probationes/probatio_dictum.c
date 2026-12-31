@@ -124,7 +124,7 @@ _probare_tabulam (
     DictaTabula t;
             i32 mala;
 
-    CREDO_AEQUALIS_I32(tabula.verborum, XV);
+    CREDO_AEQUALIS_I32(tabula.verborum, XLII);
     CREDO_AEQUALIS_I32(tabula.linearum, VII);
     CREDO_VERUM(chorda_aequalis(tabula.verba[XIII].sensus,
         _ch("high; expensive")));

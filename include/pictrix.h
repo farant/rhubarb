@@ -24,6 +24,7 @@
 #include "piscina.h"
 #include "fenestra.h"
 #include "tabula_pixelorum.h"
+#include "commentarius.h"
 
 nomen structura Pictrix Pictrix;
 
@@ -246,6 +247,12 @@ nomen enumeratio {
     PICTRIX_PROFUNDITAS_NULLA = ZEPHYRUM,
     PICTRIX_PROFUNDITAS_PROBAT_SCRIBIT,
     PICTRIX_PROFUNDITAS_PROBAT,     /* tegitur sed ipsa non tegit */
+    PICTRIX_PROFUNDITAS_SCRIBIT,    /* SEMPER vincit et tegit: partem
+                                     * metae purgat */
+    PICTRIX_PROFUNDITAS_PROBAT_AEQUAM,  /* aequa quoque vincit, non
+                                     * scribitur: res quarum
+                                     * profunditas praevia iam picta
+                                     * est (sola_profunditas) */
     PICTRIX_PROFUNDITATES
 } PictrixProfunditas;
 
@@ -259,7 +266,7 @@ nomen enumeratio {
 } PictrixFacies;
 
 #define PICTRIX_ATTRIBUTA_MAXIMA  VIII
-#define PICTRIX_TEXTURAE_MAXIMAE  IV
+#define PICTRIX_TEXTURAE_MAXIMAE  VIII
 #define PICTRIX_TRUNCI            III     /* quadrum, transitus,
                                            * materia (regula IV) */
 #define PICTRIX_PROPRIA_MAXIMA    4096    /* octeti pictionis */
@@ -281,7 +288,7 @@ nomen structura {
  * Trunci parametrorum: b0 quadrum, b1 transitus, b2 materia, b3
  * propria pictionis (Metal: sedes buffer 0..III utriusque gradus;
  * data verticum corpus Metal in sede IV et V ligat). Texturae
- * t0..t3, captores s0..s3. */
+ * t0..t7, captores s0..s7. */
 nomen structura {
      constans character* titulus;
      constans character* fons_hlsl;
@@ -301,6 +308,11 @@ nomen structura {
                                          * in transitu profunditatis
                                          * solius currit, ut per
                                          * alpha excidat */
+                    b32 sola_profunditas;  /* umbrator pixelorum
+                                         * NUMQUAM currit et color
+                                         * non mutatur: profunditas
+                                         * praevia in transitu qui
+                                         * colorem habet */
 } PictrixApparatusDescriptio;
 
 /* PICTIO (regula III): res una, in se plena. Nihil a pictione priore
@@ -521,6 +533,27 @@ f64
 pictrix_horologium_ms (
     constans Pictrix* pictrix,
                  i32  locus);
+
+/* quo titulo locus in commentario notetur (copiatur) */
+vacuum
+pictrix_horologium_nominare (
+               Pictrix* pictrix,
+                   i32  locus,
+    constans character* titulus);
+
+/* COMMENTARIUS (commentarius.h): missa, umbratores versi, exspectatio
+ * schirmi et tempora transituum ibi notantur. Ponatur ante quadrum
+ * primum; commentarius pictricem superet. */
+vacuum
+pictrix_commentarium_ponere (
+         Pictrix* pictrix,
+    Commentarius* commentarius);
+
+/* linea fili domini, ut quod super pictricem stat (statua_pictrix.h)
+ * partes suas notet. NIHIL sine commentario */
+CommentariiLinea*
+pictrix_commentarii_linea (
+    constans Pictrix* pictrix);
 
 /* Umbratores quos compilator re vera vertit (non ex condito lecti);
  * ad initium lentum explicandum et probandum */

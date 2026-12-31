@@ -127,8 +127,8 @@ apparatus_obstat (
     per (k = ZEPHYRUM; p && k < p->numerus; k++)
     {
         constans ApparatusPositio* e = &p->res[k];
-        s32 q_x[II];
-        s32 q_z[II];
+                              s32  q_x[II];
+                              s32  q_z[II];
 
         si (   !_stat(e->usus) || _absolutum(e->x - x) > VIII * U
             || _absolutum(e->z - z) > VIII * U)
@@ -192,10 +192,11 @@ _cedit (
     per (k = ZEPHYRUM; k < l->aperturarum; k++)
     {
         constans ApparatusApertura* a = &l->aperturae[k];
-        constans ApparatusParies* w = &l->parietes[a->paries];
+          constans ApparatusParies* w = &l->parietes[a->paries];
 
         si (   a->genus == APPARATUS_IANUA
-            && _ad_segmentum(e, a->x, a->z, a->x + w->d_x * U / DIRECTIO, a->z
+            && _ad_segmentum(e, a->x, a->z, a->x + w->d_x * U
+                / DIRECTIO, a->z
                    + w->d_z * U / DIRECTIO) < a->latitudo / II + VI)
         {
             redde FALSUM;
@@ -257,10 +258,10 @@ _ponere (
     ApparatusPositio* e)
 {
     constans ApparatusLocus* l = p->l;
-    s32 x[II];
-    s32 z[II];
-    s32 h[II];
-    s32 k;
+                        s32  x[II];
+                        s32  z[II];
+                        s32  h[II];
+                        s32  k;
 
     _axem_legere(e, x, z);
     per (k = ZEPHYRUM; k < III; k++)
@@ -278,7 +279,8 @@ _ponere (
     {
         s32 s = k ? -e->semi : e->semi;
 
-        h[k] = l->solum(l->datum, e->x + e->d_z * s / DIRECTIO, e->z - e->d_x
+        h[k] = l->solum(l->datum, e->x + e->d_z * s / DIRECTIO, e->z
+            - e->d_x
             * s / DIRECTIO);
     }
     e->y = _minor(l->solum(l->datum, e->x, e->z), _minor(h[ZEPHYRUM],
@@ -348,15 +350,16 @@ apparatus_sol (
 
     per (k = ZEPHYRUM; locus && k < APPARATUS_SOLES; k++)
     {
-        constans s32* s = locus->soles[k];
-        s32 vis = (d_x * s[ZEPHYRUM] + d_z * s[II]) / DIRECTIO;
+        constans s32* s  = locus->soles[k];
+        s32 vis          = (d_x * s[ZEPHYRUM] + d_z * s[II]) / DIRECTIO;
 
         per (i = ZEPHYRUM; vis > ZEPHYRUM && i < locus->parietum; i++)
         {
             constans ApparatusParies* w = &locus->parietes[i];
-            s64 t;
+                                 s64  t;
 
-            si (   _radium_secare(w, x + d_x * IV / DIRECTIO, z + d_z * IV / DIRECTIO,
+            si (   _radium_secare(w, x + d_x * IV / DIRECTIO, z
+                + d_z * IV / DIRECTIO,
                        s[ZEPHYRUM], s[II], &t)
                 && w->summum > y + (s32)(t * s[I] / DIRECTIO))
             {
@@ -419,18 +422,22 @@ _ad_parietem (
                           s32  t,
              ApparatusPositio* e)
 {
-    constans ApparatusParies* w = &l->parietes[paries];
-    s32 d_x     = w->x[I] - w->x[ZEPHYRUM];
-    s32 d_z     = w->z[I] - w->z[ZEPHYRUM];
-    s32 longa   = _maior(I, _longitudo(d_x, d_z));
-    s32 ante    = e->radius + PARIETI_PROPE;
+    constans ApparatusParies* w     = &l->parietes[paries];
+                         s32  d_x    = w->x[I]
+                             - w->x[ZEPHYRUM];
+                         s32 d_z    = w->z[I]
+                             - w->z[ZEPHYRUM];
+                         s32 longa  = _maior(I,
+                             _longitudo(d_x, d_z));
+                         s32 ante   = e->radius
+                             + PARIETI_PROPE;
 
     si (   t < e->semi + IV || t > longa - e->semi - IV)
     {
         redde FALSUM;
     }
-    e->d_x    = w->d_x;
-    e->d_z    = w->d_z;
+    e->d_x = w->d_x;
+    e->d_z = w->d_z;
     e->x      = w->x[ZEPHYRUM] + (s32)((s64)d_x * t / longa) + w->d_x
         * ante / DIRECTIO;
     e->z      = w->z[ZEPHYRUM] + (s32)((s64)d_z * t / longa) + w->d_z
@@ -514,25 +521,25 @@ _ianuam_ornare (
     Opus* p,
      s32  k)
 {
-     constans ApparatusLocus* l = p->l;
+       constans ApparatusLocus* l = p->l;
     constans ApparatusApertura* a = &l->aperturae[k];
-     constans ApparatusParies* w = &l->parietes[a->paries];
-      constans ApparatusDomus* domus;
-             ApparatusPositio  e;
-                          i32  semen;
-                          s32  latus;
-                          s32  sol;
-                          s32  horae[APPARATUS_SOLES];
-                          s32  ollae;
-                          s32  i;
+      constans ApparatusParies* w = &l->parietes[a->paries];
+       constans ApparatusDomus* domus;
+              ApparatusPositio  e;
+                           i32  semen;
+                           s32  latus;
+                           s32  sol;
+                           s32  horae[APPARATUS_SOLES];
+                           s32  ollae;
+                           s32  i;
 
     si (w->domus < ZEPHYRUM || !l->domus[w->domus].habitata)
     {
         redde;
     }
-    domus  = &l->domus[w->domus];
-    semen  = fixus_dispersio(domus->semen, (i32)k, RIVUS);
-    latus  = _sors(semen, ZEPHYRUM, II) ? I : -I;
+    domus = &l->domus[w->domus];
+    semen = fixus_dispersio(domus->semen, (i32)k, RIVUS);
+    latus = _sors(semen, ZEPHYRUM, II) ? I : -I;
     sol    = apparatus_sol(l, a->x, a->y + U, a->z, w->d_x, w->d_z,
         horae);
     /* ollae ad ianuam ipsam: planta solem petit, limen umbrosum raro
@@ -573,11 +580,12 @@ _funem_tendere (
      s32  k,
      i32  semen)
 {
-     constans ApparatusLocus* l = p->l;
-    constans ApparatusApertura* a = &l->aperturae[k];
-     constans ApparatusParies* w = &l->parietes[a->paries];
+     constans ApparatusLocus* l    = p->l;
+    constans ApparatusApertura* a  = &l->aperturae[k];
+     constans ApparatusParies* w   = &l->parietes[a->paries];
     ApparatusPositio e;
-    s32 solum = l->solum(l->datum, a->x + w->d_x * U / DIRECTIO, a->z + w->d_z
+    s32 solum = l->solum(l->datum, a->x + w->d_x * U / DIRECTIO, a->z
+        + w->d_z
         * U / DIRECTIO);
     s32 y       = a->y - U / IV;
     s64 minima  = V * U;
@@ -591,9 +599,9 @@ _funem_tendere (
     per (i = ZEPHYRUM; i < l->parietum; i++)
     {
         constans ApparatusParies* v = &l->parietes[i];
-        s64 t;
+                             s64  t;
 
-        si (   i != a->paries && v->domus >= ZEPHYRUM
+        si (   i        != a->paries && v->domus >= ZEPHYRUM
             && v->domus != w->domus
             && v->d_x * w->d_x + v->d_z * w->d_z < ZEPHYRUM
             && _radium_secare(v, a->x, a->z, w->d_x, w->d_z, &t)
@@ -646,12 +654,12 @@ _fenestram_ornare (
     Opus* p,
      s32  k)
 {
-     constans ApparatusLocus* l = p->l;
+       constans ApparatusLocus* l = p->l;
     constans ApparatusApertura* a = &l->aperturae[k];
-     constans ApparatusParies* w = &l->parietes[a->paries];
-    ApparatusPositio e;
-    i32 semen;
-    s32 sol;
+      constans ApparatusParies* w = &l->parietes[a->paries];
+              ApparatusPositio  e;
+                           i32  semen;
+                           s32  sol;
 
     si (w->domus < ZEPHYRUM || !l->domus[w->domus].habitata)
     {
@@ -698,7 +706,7 @@ _paries_vacat (
     per (k = ZEPHYRUM; k < l->aperturarum; k++)
     {
         constans ApparatusApertura* a = &l->aperturae[k];
-        s32 q;
+                               s32  q;
 
         si (a->paries != paries)
         {
@@ -726,8 +734,8 @@ _parietem_ornare (
     Opus* p,
      s32  k)
 {
-    constans ApparatusLocus* l = p->l;
-    constans ApparatusParies* w = &l->parietes[k];
+    constans ApparatusLocus* l   = p->l;
+    constans ApparatusParies* w  = &l->parietes[k];
     ApparatusPositio e;
     s32 longa = _longitudo(w->x[I] - w->x[ZEPHYRUM], w->z[I]
         - w->z[ZEPHYRUM]);
@@ -756,7 +764,8 @@ _parietem_ornare (
         e.y = l->solum(l->datum, e.x, e.z);
         _lucem_legere(l, &e);
         si (   e.sol > SOL_UMBROSUS
-            || l->spatium(l->datum, e.x + w->d_x * XVI / DIRECTIO, e.z + w->d_z
+            || l->spatium(l->datum, e.x + w->d_x * XVI / DIRECTIO, e.z
+                + w->d_z
                    * XVI / DIRECTIO) < XVI
             || apparatus_obstat(p->p, e.x, e.z) < e.semi
             || !_paries_vacat(l, k, t, e.semi, e.y, &summum))
@@ -804,20 +813,21 @@ interior vacuum
 _arbores_ponere (
     Opus* p)
 {
-    constans ApparatusLocus* l = p->l;
-    s32 via    = IV * U;
-    s32 latus  = I;
-    s32 k;
+    constans ApparatusLocus* l      = p->l;
+                        s32  via    = IV * U;
+                        s32  latus  = I;
+                        s32  k;
 
     per (k = ZEPHYRUM; k < l->viarum; k++)
     {
-        constans ApparatusVia* v = &l->viae[k];
-        s32 d_x   = v->b_x - v->a_x;
-        s32 d_z   = v->b_z - v->a_z;
-        s32 longa = _maior(I, _longitudo(d_x, d_z));
-        ApparatusPositio e;
-        i32 semen;
-        s32 ante;
+        constans ApparatusVia* v    = &l->viae[k];
+                          s32  d_x  = v->b_x - v->a_x;
+                          s32  d_z  = v->b_z - v->a_z;
+                          s32  longa  = _maior(I,
+                              _longitudo(d_x, d_z));
+             ApparatusPositio e;
+                          i32 semen;
+                          s32 ante;
 
         si (!v->rustica)
         {
@@ -847,7 +857,7 @@ _arbores_ponere (
 
 ApparatusPositiones*
 apparatus_struere (
-                  Piscina* piscina,
+                    Piscina* piscina,
     constans ApparatusLocus* locus)
 {
     Opus p;
@@ -943,7 +953,8 @@ apparatus_causam_scribere (
     commutatio (e->usus)
     {
         casus APPARATUS_LIGNA:
-            cur = e->sicca ? ", house has a chimney, dry under the eaves"
+            cur =
+                e->sicca ? ", house has a chimney, dry under the eaves"
                 : ", house has a chimney";
             frange;
         casus APPARATUS_SEDES:
@@ -981,11 +992,11 @@ apparatus_causam_scribere (
 
 s32
 apparatus_pingere (
-           constans ApparatusStilus* stilus,
-         constans ApparatusPositio* e,
-                                 s32 numerus,
-                    StatuaStructor* pictura,
-                    StatuaStructor* gressus)
+            constans ApparatusStilus* stilus,
+           constans ApparatusPositio* e,
+                                 s32  numerus,
+                      StatuaStructor* pictura,
+                      StatuaStructor* gressus)
 {
     s32 responsa = ZEPHYRUM;
     s32 k;

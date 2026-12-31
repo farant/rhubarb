@@ -25,6 +25,7 @@
 #include "harena_elementa_pictura.h"
 #include "harena_fauces_pictura.h"
 #include "harena_iactus_pictura.h"
+#include "harena_lumen.h"
 #include "harena_machinae_pictura.h"
 #include "harena_ictus_pictura.h"
 #include "harena_merces_pictura.h"
@@ -60,6 +61,7 @@ nomen structura {
             constans Pugna* pugna;       /* gradus ultimi; NIHIL ante */
   constans HarenaDescensus* descensus;
                        b32  gigas_pingitur;
+               HarenaLumen* lumen;       /* vocantis; NIHIL: solita */
 } HarenaDescensusPictura;
 
 /* @gigantis: vocantis (statuas eius ipse legit). FALSUM: memoria
@@ -71,6 +73,13 @@ harena_descensus_picturam_creare (
              HarenaPictura* pictura,
              StatuaPictrix* pictrix,
         HarenaGigasPictura* gigantis);
+
+/* lux vera in solis hypogei (non in saltu, carro, ceteris); vocantis
+ * est. NIHIL: lux solita */
+vacuum
+harena_descensus_picturam_illuminare (
+    HarenaDescensusPictura* p,
+               HarenaLumen* lumen);
 
 /* locus novus; @d vivat dum pingitur. FALSUM: memoria deest */
 b32

@@ -76,6 +76,8 @@ ambulator_vicorum_rete (
                  VitaRete* rete)
 {
     f32 mundi[III];
+    s32 d_x;
+    s32 d_z;
     s32 k;
 
     si (!piscina || !locus || !oppidi || !rete)
@@ -127,11 +129,14 @@ ambulator_vicorum_rete (
                          VitaStatio* q = &rete->stationes[k];
 
         oppidum_retis_locus(locus, p->x, p->y, p->z, mundi);
-        q->x        = mundi[ZEPHYRUM];
-        q->y        = mundi[I];
-        q->z        = mundi[II];
-        q->d_x      = (f32)p->d_x / (f32)OPPIDUM_RETIS_DIRECTIO;
-        q->d_z      = (f32)p->d_z / (f32)OPPIDUM_RETIS_DIRECTIO;
+        q->x  = mundi[ZEPHYRUM];
+        q->y  = mundi[I];
+        q->z  = mundi[II];
+        d_x   = p->d_x;
+        d_z   = p->d_z;
+        oppidum_loci_directionem(locus, &d_x, &d_z);
+        q->d_x      = (f32)d_x / (f32)OPPIDUM_RETIS_DIRECTIO;
+        q->d_z      = (f32)d_z / (f32)OPPIDUM_RETIS_DIRECTIO;
         q->genus    = _stationis_genus(p->genus);
         q->punctum  = p->punctum;
         q->par      = p->par;
@@ -150,11 +155,14 @@ ambulator_vicorum_rete (
         q = &rete->stationes[rete->stationum++];
         oppidum_retis_locus(locus, p->statio.x, p->statio.y,
             p->statio.z, mundi);
-        q->x    = mundi[ZEPHYRUM];
-        q->y    = mundi[I];
-        q->z    = mundi[II];
-        q->d_x  = (f32)p->statio.d_x / (f32)MUNIA_DIRECTIO;
-        q->d_z  = (f32)p->statio.d_z / (f32)MUNIA_DIRECTIO;
+        q->x  = mundi[ZEPHYRUM];
+        q->y  = mundi[I];
+        q->z  = mundi[II];
+        d_x   = p->statio.d_x;
+        d_z   = p->statio.d_z;
+        oppidum_loci_directionem(locus, &d_x, &d_z);
+        q->d_x = (f32)d_x / (f32)MUNIA_DIRECTIO;
+        q->d_z = (f32)d_z / (f32)MUNIA_DIRECTIO;
         q->genus    = opus == VITA_OPUS_HAURIT ? VITA_STATIO_PUTEUS
             : VITA_STATIO_IANUA;
         q->punctum  = p->punctum;
@@ -173,11 +181,12 @@ ambulator_vicanos_parare (
                       i32  semen,
                       s32  numerus)
 {
-    constans OppidumRete* oppidi;
+             OppidumRete* oppidi;
                 VitaRete  rete;
 
     memset(v, ZEPHYRUM, magnitudo(*v));
     oppidi = oppidum_rete_struere(piscina, locus->oppidum);
+    (vacuum)oppidum_munia_stationes_liberare(oppidi, munia);
     si (   !oppidi
         || !ambulator_vicorum_rete(piscina, locus, oppidi, munia,
             &rete))
