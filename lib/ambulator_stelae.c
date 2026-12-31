@@ -85,7 +85,12 @@ hic_manens constans ConstitutioMos MORES[] = {
     { "stelae.castra", CONSTITUTIO_FRACTUS,
       offsetof(StelaeMores, castra),
       "0", "1", "0.05",
-      "How many merchant camps have a carved stone beside them" }
+      "How many merchant camps have a carved stone beside them" },
+    { "stelae.pampini", CONSTITUTIO_FRACTUS,
+      offsetof(StelaeMores, pampini),
+      "0", "1", "0.05",
+      "How many characters have vines carved around them (stones "
+      "already seen keep their look)" }
 };
 
 b32
@@ -255,6 +260,11 @@ ambulator_stelas_machinae_ligare (
     }
     bona = bona && lapis_ludum_incipere(&a->lapis.ludus,
         a->lapis.facies, 0x3059);
+    /* vites deficere licet: lapides sine eis stant */
+    si (bona)
+    {
+        (vacuum)lapis_pampinum_ligare(&a->pampinus, a->lapis.facies);
+    }
     a->pingitur = bona;
     si (!bona)
     {
@@ -274,6 +284,7 @@ ambulator_stelas_solvere (
     {
         redde;
     }
+    lapis_pampinum_solvere(&a->pampinus);
     lapis_scaenam_solvere(&a->lapis);
     si (a->imagines.pictrix)
     {
@@ -434,6 +445,10 @@ _facies_fabricare (
     }
     si (a->fabricanda < KANA_SIGNA)
     {
+        si (!lapis_pampinum_curare(&a->pampinus))
+        {
+            redde;
+        }
         si (lapis_faciem_renovare(a->lapis.facies, TEGULAE_PER_QUADRUM,
             mutatae) < TEGULAE_PER_QUADRUM)
         {
@@ -829,9 +844,10 @@ ambulator_stelae_agere (
     }
     secundae      = secundae > PASSUS_MAXIMUS ? PASSUS_MAXIMUS
         : secundae;
-    a->mundi      += secundae;
-    a->persona_x  = x;
-    a->persona_z  = z;
+    a->mundi          += secundae;
+    a->persona_x      = x;
+    a->persona_z      = z;
+    a->pampinus.pars  = a->index.mores.pampini;
     si (a->modus == AMBULATOR_STELAE_QUIES)
     {
         _notas_renovare(a, notae);
@@ -851,6 +867,8 @@ ambulator_stelae_agere (
         }
         redde exitus;
     }
+    /* sub musco: antequam manus quidquam detegit */
+    (vacuum)lapis_pampinum_curare(&a->pampinus);
     si (a->modus == AMBULATOR_STELAE_LUDITUR)
     {
         LapisLudus* l = &a->lapis.ludus;

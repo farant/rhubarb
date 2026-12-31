@@ -96,6 +96,13 @@ pannus_gradi (
              StereometriaVector  ventus,
                             f32  dt);
 
+/* pannus infra planum horizontale @altitudo (in mundo) non cadit; ante
+ * pannus_gradi, quoque quadro quo solum mutatur */
+vacuum
+pannus_solum_ponere (
+    Pannus* p,
+       f32  altitudo);
+
 /* proxima vocatio rete in quiete ponit */
 vacuum
 pannus_quiescere (

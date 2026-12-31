@@ -2849,6 +2849,14 @@
   <vocabulum lemma="fasciatus" lingua="latina" classis="adiectivum" nota="fascia cinctus (a fasciare): linea cum ora obscura; rota_iussuum_pictura.c 2026-12-31">
     <forma textus="fasciatam"/>
   </vocabulum>
+  <vocabulum lemma="cunicula" lingua="latina" classis="substantivum" nota="cuniculus femina (Latinum recentius); heros_cunicula.h 2026-12-31">
+    <forma textus="cunicula"/>
+    <forma textus="cuniculae"/>
+    <forma textus="cuniculam"/>
+  </vocabulum>
+  <vocabulum lemma="maeander" lingua="latina" classis="substantivum" nota="ornamentum flexuosum (Verg. Aen. V); heros_cunicula.c 2026-12-31">
+    <forma textus="maeander"/>
+  </vocabulum>
   <vocabulum lemma="indicatio" lingua="latina" classis="substantivum" nota="index inter uncos: a[i]; umbrator_iudex.c 2026-12-31"/>
   <vocabulum lemma="cascada" lingua="latina" classis="substantivum" nota="vox domus: gradus umbrae solis, propior subtilior (anglice cascade); conclave_lumen.h 2026-12-31">
     <forma textus="cascadae"/>

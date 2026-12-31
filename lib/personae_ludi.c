@@ -4,13 +4,13 @@
 #include <string.h>
 
 /* portata: telum vulpis et cuniculae 1.6 attingit, ceterorum manus aut
- * tela 1.0 ad 1.4. Vulpes, procyon, fungus domi facti sunt
- * (heros_plagula.h) */
+ * tela 1.0 ad 1.4. Vulpes, cunicula, procyon, fungus domi
+ * facti sunt (heros_plagula.h) */
 hic_manens constans PersonaLudi PERSONAE[PERSONAE_LUDI] = {
     { "fox", "Fox tinkerer", "statuae/fox-remade.glb", 0.0f,
       "fox-remade" },
-    { "rabbit", "Rabbit seamstress", "statuae/rabbit-seamstress.glb",
-      0.0f, "rabbit-seamstress" },
+    { "rabbit", "Rabbit seamstress", "statuae/rabbit-remade.glb",
+      0.0f, "rabbit-remade" },
     { "golem", "Stone golem", "statuae/stone-golem.glb", -0.4f,
       "stone-golem" },
     { "raccoon", "Raccoon wizard", "statuae/raccoon-remade.glb",

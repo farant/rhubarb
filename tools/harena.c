@@ -208,7 +208,9 @@ nomen structura {
     constans character* modi;          /* iactus */
     constans character* qualitas;      /* pictura_qualitas.h */
                    s32  lumen;         /* 0: solitum; 1 .. 5: verum,
-                                        * claritate crescente */
+                                        * claritate crescente; -I:
+                                        * "pictura.lumen" valet, nisi
+                                        * cursus certus est */
                    i32 charta;        /* graphica; 0: ordinaria */
                    i32 pannus;        /* 0: laxa nisi -fixus; I laxa;
                                         * II rigida */
@@ -346,7 +348,7 @@ _usus (vacuum)
         "               [-artes SKILLS] [-arcus SKILLS]\n"
         "               [-ictus SKILLS] [-pagina 1|2|3|4|5]\n"
         "               [-asseclae N [-formae]]"
-        " [-lumen 0..5 (real light, F7 F8 F9)]]\n");
+        " [-lumen 0..5 (0 old, else real light; F7 F8 F9)]]\n");
     fprintf(stderr,
         "              [-gigas [-duo]] [-truces 1..3 [-duo]]"
         " [-insidiae]\n"
@@ -521,6 +523,7 @@ _optiones_legere (
     o->rogationes  = VERUM;
     o->portus      = ROGATIONUM_VIA;
     o->volumen     = 0.6f;
+    o->lumen       = -I;
     per (k = I; k < argc; k++)
     {
         si (strcmp(argv[k], "-fixus") == ZEPHYRUM)
@@ -2314,8 +2317,9 @@ _pingere (
     _picturam_curare(cursus);
     si (cursus->lumen)
     {
-        harena_lumen_mores_ponere(cursus->lumen, cursus->picturae.lumen,
-            cursus->picturae.claritas);
+        /* pictura simplex veterem servat */
+        harena_lumen_mores_ponere(cursus->lumen, cursus->picturae.lumen
+            && !cursus->picturae.tuber, cursus->picturae.claritas);
     }
     si (!pictrix_quadrum_incipere(cursus->fenestra.pro.pictrix,
         RGB(X, XVI, XX)))
@@ -3491,15 +3495,19 @@ _ludere (
     }
     cursus->gigantis_pictura   = apparatus.gigantis;
     cursus->descensus_pictura  = apparatus.descensus;
-    si (o->lumen > ZEPHYRUM && cursus->in_hypogeo)
+    si (   cursus->in_hypogeo && (o->lumen > ZEPHYRUM
+        || (o->lumen < ZEPHYRUM && !o->fixus && !o->acta)))
     {
         /* certo cursu opera statim finiuntur: pictura eadem semper */
         cursus->opifices = o->fixus ? NIHIL : opifices_creare(I,
             cursus->piscina);
         cursus->lumen = harena_lumen_creare(cursus->piscina,
             cursus->fenestra.pro.pictrix, cursus->opifices);
-        cursus->picturae.lumen     = VERUM;
-        cursus->picturae.claritas  = (f32)(o->lumen - I) * 0.25f;
+        si (o->lumen > ZEPHYRUM)
+        {
+            cursus->picturae.lumen     = VERUM;
+            cursus->picturae.claritas  = (f32)(o->lumen - I) * 0.25f;
+        }
         harena_descensus_picturam_illuminare(&cursus->descensus_pictura,
             cursus->lumen);
         si (!cursus->lumen)

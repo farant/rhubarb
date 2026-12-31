@@ -412,6 +412,23 @@ _sectio_ponere (
             20.0f, 20.0f));
     }
 
+    /* SCANDENS: scopus sub mole ipsa (z 22.3, moles a 22); oculus
+     * retro ad -z aerem videt. Qui non scandit impeditur, qui scandit
+     * distantiam plenam habet; murus ultra SCANDENTIS semper valet */
+    {
+        MundusOculiSitus retro = mundus_oculi_situs(180.0f);
+
+        t->corpus.z = 22.3f;
+        CREDO_F32_PROXIMUS (mundus_oculi_distantia_libera(&t->mundus,
+            ZEPHYRUM, 2.0f, &retro), 0.0f, 0.0001f);
+        t->corpus.scandit = VERUM;
+        CREDO_F32_PROXIMUS (mundus_oculi_distantia_libera(&t->mundus,
+            ZEPHYRUM, 2.0f, &retro), MUNDUS_OCULI_DISTANTIA, 0.0001f);
+        t->corpus.scandit = FALSUM;
+        CREDO_VERUM (mundus_corpus_ponere(&t->mundus, &t->corpus,
+            20.0f, 20.0f));
+    }
+
     /* LENITIO: propius statim; longius leniter, numquam ultra
      * liberam; post tempus REDITUS circa 63 centesimas itineris;
      * tempus non positivum: manet; multis quadris ad liberam venit */

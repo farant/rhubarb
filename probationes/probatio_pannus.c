@@ -7,6 +7,7 @@
 #include "heros_pannus.h"
 #include "heros_plagula.h"
 #include "heros_procyon.h"
+#include "heros_cunicula.h"
 #include "heros_fungus.h"
 #include "heros_vulpes.h"
 #include "pannus.h"
@@ -265,16 +266,25 @@ _a_rigida (
     StereometriaMatrix quies[HEROIS_ARTICULI];
                    f32 maxima  = 0.0f;
                    i32 n       = ZEPHYRUM;
+                   b32 stola   = heros_nodus_pingitur(s,
+                       (i32)HEROIS_STOLA_ANTERIOR);
+                   i32 nodi[IV];
+                   i32 m;
                    i32 j;
                    i32 k;
                    i32 i;
 
     statua_positura(s, -1, 0.0f, quies);
-    per (j = (i32)HEROIS_LACINIA_SINISTRA; j <= (i32)
-        HEROIS_LACINIA_DEXTRA; j++)
+    /* ordine quo heros_pannus eos sumit */
+    nodi[ZEPHYRUM]              = (i32)HEROIS_STOLA_ANTERIOR;
+    nodi[stola ? I : ZEPHYRUM]  = (i32)HEROIS_LACINIA_SINISTRA;
+    nodi[stola ? III : I]       = (i32)HEROIS_LACINIA_DEXTRA;
+    nodi[II]                    = (i32)HEROIS_STOLA_POSTERIOR;
+    per (m = ZEPHYRUM; m < (i32)(stola ? IV : II); m++)
     {
-        constans StatuaRete* r = &s->retia[s->nodi[j].rete];
+        constans StatuaRete* r = &s->retia[s->nodi[nodi[m]].rete];
 
+        j = nodi[m];
         per (k = r->pars_prima; k < r->pars_prima + r->partium; k++)
         {
             per (i = ZEPHYRUM; i < s->partes[k].indicum; i++, n++)
@@ -367,6 +377,38 @@ _figuram_probare (
 }
 
 interior vacuum
+_sectio_solum (
+    CredoContextus* ctx)
+{
+                Pannus* p = _velum(NIHIL, ZEPHYRUM);
+    StereometriaMatrix  s;
+                   f32  imum = 1.0f;
+                   i32  k;
+                   i32  n;
+
+    (vacuum)ctx;
+    CREDO_NON_NIHIL(p);
+    CREDO_GRADUS("velum descendit: ora in solo iacet, summum haeret");
+    per (k = ZEPHYRUM; k < 180u; k++)
+    {
+        s = stereometria_translatio(_v(0.0f, k < 90u ? 50.0f
+            - (f32)k * 0.004f : 49.64f, 0.0f));
+        pannus_solum_ponere(p, 50.0f);
+        pannus_gradi(p, s, NIHIL, _v(0.0f, 0.0f, 0.0f), QUADRUM);
+        per (n = COLUMNAE; n < PUNCTA; n++)
+        {
+            f32 y = pannus_puncta(p)[n].y + pannus_origo(p).y - 50.0f;
+
+            imum = y < imum ? y : imum;
+        }
+    }
+    CREDO_VERUM(_infra(-0.001f, imum));
+    CREDO_VERUM(_infra(imum, 0.05f));
+    CREDO_VERUM(_infra((f32)fabs((f64)(pannus_puncta(p)[ZEPHYRUM].y
+        - 1.0f)), 0.001f));
+}
+
+interior vacuum
 _sectio_procyon (
     CredoContextus* ctx)
 {
@@ -427,6 +469,15 @@ _sectio_fungus (
 }
 
 interior vacuum
+_sectio_cunicula (
+    CredoContextus* ctx)
+{
+    (vacuum)ctx;
+    _figuram_probare(heros_cunicula(piscina_suitae),
+        HEROIS_CUNICULAE_VESTIS);
+}
+
+interior vacuum
 _sectio_prava (
     CredoContextus* ctx)
 {
@@ -450,8 +501,10 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "quies", _sectio_quies, NIHIL, NIHIL, NIHIL, NIHIL },
     { "membrum", _sectio_membrum, NIHIL, NIHIL, NIHIL, NIHIL },
     { "saltus", _sectio_saltus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "solum", _sectio_solum, NIHIL, NIHIL, NIHIL, NIHIL },
     { "procyon", _sectio_procyon, NIHIL, NIHIL, NIHIL, NIHIL },
     { "fungus", _sectio_fungus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "cunicula", _sectio_cunicula, NIHIL, NIHIL, NIHIL, NIHIL },
     { "prava", _sectio_prava, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

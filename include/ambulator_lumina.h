@@ -31,7 +31,8 @@
 
 #define AMBULATOR_LUCERNAE_MAXIMAE  OPPIDUM_LUMINA_MAXIMA
 #define AMBULATOR_FLAMMAE           IV
-#define AMBULATOR_FOCULI            IX   /* castrorum vicinorum */
+#define AMBULATOR_FOCULI            X    /* castrorum vicinorum et
+                                          * lusoris ipsius */
 
 /* -lumina-foris */
 enumeratio {

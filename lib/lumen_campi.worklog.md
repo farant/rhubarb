@@ -70,3 +70,12 @@ only for measuring):
   makes them while loading. A fixed-step run (-passus) with bounced
   light still shows a long frame at dusk: there the walker WAITS for the
   job that fills the cells, which real play does not.
+
+## 2026-12-31 - on by default, prepared during loading
+
+`pictura.nox` is 3 by default (Potato still stops at 1). The lamp
+shaders, shadow atlas and cells are now made in `_initiare`, while the
+loading picture stands, not in the first frame. Mac mini, 1280x720, town
+lane at 20:00, longest frame: 68 ms without lamps, 71 to 77 ms with
+(858 to 1019 ms before). Whole start-up time did not change measurably.
+At noon the picture differs only where an unlit lantern hangs.
