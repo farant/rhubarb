@@ -371,8 +371,8 @@ _lacunam_struere (
     StereometriaVector p[LACUNA_LATERA];
     StereometriaVector limus[LACUNA_LATERA];
     StereometriaVector medium;
-                   f32 libra  = 1.0e9f;
-                   f32 summa  = -1.0e9f;
+                   f32 libra = 1.0e9f;
+                   f32 summa = -1.0e9f;
                    i32 k;
 
     per (k = ZEPHYRUM; k < LACUNA_LATERA; k++)
