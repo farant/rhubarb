@@ -26,13 +26,14 @@
 #define TEMPTATIO_RUPIS    LX
 /* quot simul: initio, per incrementum; ne sedes omnes impleantur (robusti
  * partiuntur) */
-#define COPIA_PRIMA        16.0f
-#define COPIAE_GRADUS      16.0f
+#define COPIA_PRIMA        28.0f
+#define COPIAE_GRADUS      18.0f
 #define COPIA_SUMMA        200.0f
 #define COPIA_GIGANTIS     24.0f
 #define COPIA_DUORUM       1.3f
 #define EMISSIO_PRIMA      5.0f      /* per secundam */
 #define EMISSIONIS_GRADUS  1.8f
+#define EMISSIO_DESUNT     0.45f     /* per secundam, pro quaque absente */
 #define ROBUSTI_MORA       30.0f
 #define ROBUSTI_SCALA      1.9f
 #define ROBUSTI_PRETIUM    V
@@ -62,6 +63,7 @@
 #define SCALAE_RADIUS      1.3f
 #define SCALAE_MORA        1.0f
 #define ICTUS_PROPE        2.1f
+#define RUPES_VITATUR      2.4f      /* automaton circumit */
 #define OMNIA_NECAT        9999
 
 
@@ -553,8 +555,10 @@ _turbam_mittere (
         t->emissio = 0.0f;
         redde;
     }
-    t->emissio += (EMISSIO_PRIMA + EMISSIONIS_GRADUS * (f32)altum)
-        * PUGNA_DT;
+    /* quo plures desunt, eo celerius veniunt: lusor validus campum
+     * vacuum non videt */
+    t->emissio += (EMISSIO_PRIMA + EMISSIONIS_GRADUS * (f32)altum
+        + EMISSIO_DESUNT * (f32)(copia - vivae)) * PUGNA_DT;
     dum (t->emissio >= 1.0f)
     {
         b32 spora = altum >= SPORARUM_AB
@@ -1283,6 +1287,23 @@ harena_turba_automaton (
     {
         v.x = x / l;
         v.z = z / l;
+    }
+    per (k = ZEPHYRUM; k < t->rupium; k++)
+    {
+        f32 rx  = t->rupes[k].x - a->x;
+        f32 rz  = t->rupes[k].z - a->z;
+        f32 q   = (f32)sqrt((f64)_quadratum(rx, rz));
+        f32 latus;
+
+        si (   q > RUPES_VITATUR || q <= 0.0f
+            || v.x * rx + v.z * rz <= 0.0f)
+        {
+            perge;
+        }
+        latus  = v.z * rx - v.x * rz < 0.0f ? -1.0f : 1.0f;
+        v.x    = -latus * rz / q;
+        v.z    = latus * rx / q;
+        frange;
     }
     v.ictus = hostis < ICTUS_PROPE * ICTUS_PROPE
         && pugna->passus % XII < VI;
