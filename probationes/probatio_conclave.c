@@ -15,6 +15,7 @@
 #include "oppidum_munia.h"
 #include "oppidum_munia_statua.h"
 #include "oppidum_rete.h"
+#include "statua_concursus.h"
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -450,12 +451,157 @@ _sectio_statuae (
     piscina_destruere(piscina);
 }
 
+#define CONCURSUS_DISTANTIA  0.003f
+#define CONCURSUS_AREA       0.002f
+#define CONCURSUS_CAPACITAS  4096
+#define CONCURSUS_SEMINA     III
+
+nomen structura {
+    s32 materiae[II];
+    s32 axis;
+    b32 positiva;
+} ConcursusVisus;
+
+/* facies conclavis quae in eodem plano contendunt (vacillant dum oculus
+ * movetur). Eadem materia, quae deorsum spectant et quae intra solidum
+ * latent, non videntur. Redde: numerus */
+interior s32
+_contendentes (
+              Piscina* piscina,
+    constans Conclave* q,
+                  s32  semen,
+                  s32  domus)
+{
+    hic_manens ConcursusVisus  visi[C];
+    hic_manens            s32  visorum = ZEPHYRUM;
+              ConclaveStatuae  statuae;
+              StatuaConcursus* c;
+             constans Statua* omnes[IV];
+                          b32  memoria;
+                          i32  n;
+                          i32  k;
+                          i32  statuarum = ZEPHYRUM;
+                          s32  numerus   = ZEPHYRUM;
+
+    si (!conclave_statuas_struere(piscina, q, NIHIL, &statuae))
+    {
+        redde I;
+    }
+    omnes[statuarum++] = statuae.fixa;
+    c = (StatuaConcursus*)piscina_allocare(piscina, CONCURSUS_CAPACITAS
+        * magnitudo(StatuaConcursus));
+    n = statua_concursus_quaerere(piscina, omnes, statuarum,
+        CONCURSUS_DISTANTIA, CONCURSUS_AREA, c, CONCURSUS_CAPACITAS,
+        &memoria);
+    si (!memoria || n > CONCURSUS_CAPACITAS)
+    {
+        redde I;
+    }
+    per (k = ZEPHYRUM; k < n; k++)
+    {
+        constans StatuaMateria* a = &statuae.fixa->materiae[
+            c[k].materiae[ZEPHYRUM]];
+        constans StatuaMateria* b = &statuae.fixa->materiae[
+            c[k].materiae[I]];
+                           s32  j;
+
+        si (   a == b
+            || (c[k].axis == I && !c[k].positiva) || c[k].tectus
+            || a->umbra_sola || b->umbra_sola)
+        {
+            perge;
+        }
+        numerus++;
+        per (j = ZEPHYRUM; j < visorum; j++)
+        {
+            si (   visi[j].materiae[ZEPHYRUM]
+                       == c[k].materiae[ZEPHYRUM]
+                && visi[j].materiae[I] == c[k].materiae[I]
+                && visi[j].axis == c[k].axis
+                && visi[j].positiva == c[k].positiva)
+            {
+                frange;
+            }
+        }
+        si (j < visorum || visorum >= C)
+        {
+            perge;
+        }
+        visi[visorum].materiae[ZEPHYRUM]  = c[k].materiae[ZEPHYRUM];
+        visi[visorum].materiae[I]         = c[k].materiae[I];
+        visi[visorum].axis                = c[k].axis;
+        visi[visorum].positiva            = c[k].positiva;
+        visorum++;
+        imprimere("  oppidum %d domus %d munus %d: materiae %d %d axis"
+            " %d%c ad %.2f %.2f %.2f area %.4f\n", (integer)semen,
+            (integer)domus, (integer)q->petitio.munus,
+            (integer)c[k].materiae[ZEPHYRUM],
+            (integer)c[k].materiae[I], (integer)c[k].axis,
+            c[k].positiva ? '+' : '-', (f64)c[k].locus.x,
+            (f64)c[k].locus.y, (f64)c[k].locus.z, (f64)c[k].area);
+    }
+    redde numerus;
+}
+
+interior vacuum
+_sectio_contendentes (
+    CredoContextus* c)
+{
+    s32 numerus  = ZEPHYRUM;
+    s32 domuum   = ZEPHYRUM;
+    i32 semen;
+
+    (vacuum)c;
+    per (semen = I; semen <= CONCURSUS_SEMINA; semen++)
+    {
+             Piscina* piscina = piscina_generare_dynamicum("conclave", I
+                 << XX);
+      OppidumPraecepta  praecepta = oppidum_praecepta_ordinaria();
+         OppidumClivus  clivus;
+               Oppidum* o;
+           OppidumRete* r;
+          OppidumMunia* m;
+       OppidumConclave  domus[OPPIDUM_AEDIFICIA_MAXIMA];
+                   s32  n;
+                   s32  k;
+
+        praecepta.semen  = semen;
+        clivus.semen     = semen;
+        o = oppidum_struere(piscina, &praecepta, oppidum_clivi_altitudo,
+            &clivus);
+        r = oppidum_rete_nudum_struere(piscina, o);
+        m = oppidum_munia_struere(piscina, o, r,
+            oppidum_munia_formae());
+        oppidum_munia_occupare(o, m);
+        n = oppidum_conclavia_legere(o, r, m, domus,
+            OPPIDUM_AEDIFICIA_MAXIMA);
+        per (k = ZEPHYRUM; k < n; k++)
+        {
+             Piscina* intra = piscina_generare_dynamicum("domus", I
+                 << XX);
+            Conclave  q;
+
+            numerus += conclave_disponere(&domus[k].petitio, &q)
+                ? _contendentes(intra, &q, (s32)semen, k) : I;
+            domuum++;
+            piscina_destruere(intra);
+        }
+        piscina_destruere(piscina);
+    }
+    imprimere("  domus %d, facies contendentes %d\n", (integer)domuum,
+        (integer)numerus);
+    CREDO_MAIOR_S32(domuum, XXX);
+    CREDO_AEQUALIS_S32(numerus, ZEPHYRUM);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "argumenta", _sectio_argumenta, NIHIL, NIHIL, NIHIL, NIHIL },
     { "mensurae", _sectio_mensurae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "domus", _sectio_domus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "oppida", _sectio_oppida, NIHIL, NIHIL, NIHIL, NIHIL },
     { "statuae", _sectio_statuae, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "contendentes", _sectio_contendentes, NIHIL, NIHIL, NIHIL,
+        NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

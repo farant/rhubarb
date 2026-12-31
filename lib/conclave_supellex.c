@@ -315,7 +315,7 @@ _plutei (
         f32 y = 0.12f + (alta - 0.12f) * (f32)k / 4.0f;
         s32 n = (s32)(semi * 2.0f / 0.27f);
 
-        conclave_capsa(f, TINCTA_LIGNUM, -semi + 0.03f, semi - 0.03f, y,
+        conclave_capsa(f, TINCTA_LIGNUM, -semi + 0.06f, semi - 0.06f, y,
             y + 0.04f, -prof, prof);
         si (libri)
         {
@@ -525,7 +525,7 @@ _cunae (
             0.06f, k < ZEPHYRUM ? alta : alta - 0.14f, -prof, prof);
         conclave_capsa(f, TINCTA_LIGNUM_VETUS, t - 0.03f, t + 0.03f,
             0.0f, 0.06f, -prof - 0.06f, prof + 0.06f);
-        conclave_capsa(f, TINCTA_LIGNUM, -semi + 0.04f, semi - 0.04f,
+        conclave_capsa(f, TINCTA_LIGNUM, -semi + 0.07f, semi - 0.07f,
             0.12f, 0.42f, (f32)k * (prof - 0.02f) - 0.02f, (f32)k
             * (prof - 0.02f) + 0.02f);
     }
@@ -556,10 +556,10 @@ _sella (
         f32 t = (k ? 1.0f : -1.0f) * (semi - 0.03f);
 
         conclave_capsa(f, TINCTA_LIGNUM_VETUS, t - 0.03f, t + 0.03f,
-            0.44f, alta, -semi, -semi + 0.06f);
-        conclave_capsa(f, TINCTA_LIGNUM, -semi, semi, alta - 0.12f
-            - 0.18f * (f32)k, alta - 0.03f - 0.18f * (f32)k, -semi
-            + 0.01f, -semi + 0.05f);
+            0.49f, alta, -semi, -semi + 0.06f);
+        conclave_capsa(f, TINCTA_LIGNUM, -semi + 0.06f, semi - 0.06f,
+            alta - 0.12f - 0.18f * (f32)k, alta - 0.03f
+            - 0.18f * (f32)k, -semi + 0.01f, -semi + 0.05f);
     }
 }
 

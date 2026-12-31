@@ -1023,13 +1023,21 @@ A small Italian hill town on a steep slope: a watchtower on top, rows of houses 
 | `oppidum_materia` | Makes the town's textures: tuff courses, worn plaster, roof tiles, paving, wood. | `oppidum_materiam_generare(piscina, &petra, semen, &materia)` |
 | `oppidum_munia` | Puts the well, the bakery and the smithy (`munia`) into the town: which house fronts are fit, what must stay free, and where people stand to work. | `oppidum_munia_struere(piscina, oppidum, rete, oppidum_munia_formae())` |
 | `oppidum_munia_statua` | How those places look in this town: stone well, trough, brick oven, firewood, sacks, counter with awning and sign. On in the walker with -oppidum N; -munia 0 leaves them out. | `oppidum_munia_statuas_struere(piscina, munia, &materia, &rupes, &fixae, &vivae)` |
-| `oppidum_conclave` | Turns a house of the town into the request for its room: door, windows, oven and counter sit where they are seen from the street. In the walker: `-conclavia 1`. | `oppidum_conclavia_legere(oppidum, rete, munia, domus, maximae)` |
-| `conclave_statua` | How rooms look in this town: plaster, terracotta floor, oven, table, shelves, bed; four color sets by house. Pictures without the game: `bin/conclave -domus 0..7` (0-5 homes, 6 smithy, 7 tavern). | `conclave_statuas_struere(piscina, &c, &texturae, &statuae)` |
-| `conclave_supellex` | The furniture of homes, smithy and tavern: hearth, loom, bookshelves, forge, anvil, bar and more. `conclave_statua` calls it for each thing in the plan. | `conclave_supellectilem_struere(&f, r, tectum)` |
-| `ambulator_conclave` | The room while the game runs: prepared in small steps as you come near, entered, walked, drawn and left. | `ambulator_conclave_parare(a, domus, &petitio, &texturae)` |
+| `oppidum_conclave` | Turns a house of the town into the request for its room: door, windows, oven and counter sit where they are seen from the street. In the walker: -conclavia 1. | `oppidum_conclavia_legere(oppidum, rete, munia, domus, maximae)` |
 | `oppidum_rete` | The walkways as a network: points, ways, doors and places to stand, for the people who live there. | `oppidum_rete_struere(piscina, oppidum)` |
 | `oppidum_statua` | Builds the shapes, and a simpler set to walk on. Roofs, eaves and gate tops are walked on as drawn. | `oppidum_statuas_struere(piscina, oppidum, &materia, &rupes, gradus, partes)` |
 | `tools/oppidum` | The program: draws the plan from above and checks many seeds. | `bin/oppidum pingere -o plan.png -semen 1` |
+
+### `conclave_italicum`
+
+How the rooms of the hill town look. Another town would bring its own style and keep `conclave` as it is.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `conclave_statua` | How rooms look in this town: plaster, terracotta floor, oven, table, shelves, bed; four color sets by house. | `conclave_statuas_struere(piscina, &c, &texturae, &statuae)` |
+| `conclave_supellex` | The furniture of homes, smithy and tavern: hearth, loom, bookshelves, forge, anvil, bar and more. conclave_statua calls it for each thing in the plan. | `conclave_supellectilem_struere(&f, r, tectum)` |
+| `conclave_tinctae` | The list of colors the two style files share. | `TINCTA_LIGNUM` |
+| `tools/conclave` | The program: pictures of a room without the game. Houses 0-5 are homes, 6 the smithy, 7 the tavern. | `bin/conclave -domus 6 -semen 1 -hora vesper -exitus smithy.png` |
 
 ### `castra`
 
@@ -1059,6 +1067,7 @@ The walker itself.
 | `ambulator_asseclae` | The pets bought in the dungeon, following and fighting in the overworld: they wait ashore while you swim and leap back to you. | `ambulator_asseclas_gradui(&a, &peculium, &pugna, &mores, speed, licet, dt)` after each fight step |
 | `ambulator_praeda` | Acorns from beaten creatures in the overworld: a few from slimes, many from the rare golem, with amounts in the settings panel. | `ambulator_praedam_gradui(&a, &mores, &gigas, &pugna, dt)` after each fight step |
 | `ambulator_castra` | The merchant camps near the walking player: a tent of its own shape for each, the badger, fire and crate, three tables with wares to buy, and boxes that stop the walker. | `ambulator_castra_curare(&a, &regio, x, z)` each frame, then `ambulator_castra_locare(&a, index)` |
+| `ambulator_conclave` | The room while the game runs: prepared in small steps as you come near, entered, walked, drawn and left. | `ambulator_conclave_parare(a, domus, &petitio, &texturae)` |
 | `ambulator_stelae` | The carved stones near the walking player: mossy or lit, solid, and the tracing game at one of them while the world stands still. | `ambulator_stelae_curare(&a, &regio, &castra, x, z)` and `ambulator_stelae_agere(&a, &notae, &eruditio, x, z, ms)` each frame |
 | `ambulator_campana` | The town's two bells in the walker: strokes, sound that gets softer and duller with distance, swinging. Settings `campana.*`. | `ambulator_campanam_gradui(&a, &mores, &listener, hour, day_seconds, dt)` |
 | `ambulator_corvi` | A flock of crows over every dungeon entrance and nowhere else, up to 700 units away, so that an entrance is found by looking at the sky. | `ambulator_corvi_curare(&a, &regio, &antra.antra, x, z, puncta)`, `ambulator_corvi_gradui(&a, &mores, x, z, hora, secundae)`, then `ambulator_corvi_locare` |
