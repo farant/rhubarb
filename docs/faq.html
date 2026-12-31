@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2591 questions in 724 units · quomodo 1469 · cur 352 · quid 359 · possumne 411</p>
+<p class="nota">2599 questions in 728 units · quomodo 1474 · cur 352 · quid 359 · possumne 413 · quando 1</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -54,6 +54,7 @@
 <li><a href="#ambulator_pugna_pictura">ambulator_pugna_pictura</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_pugna_sonus">ambulator_pugna_sonus</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_puteus">ambulator_puteus</a> <span class="nota">1</span></li>
+<li><a href="#ambulator_scansio">ambulator_scansio</a> <span class="nota">3</span></li>
 <li><a href="#ambulator_sedes">ambulator_sedes</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_vicani">ambulator_vicani</a> <span class="nota">2</span></li>
 <li><a href="#ambulator_visor">ambulator_visor</a> <span class="nota">2</span></li>
@@ -583,6 +584,9 @@
 <li><a href="#scaena_latus">scaena_latus</a> <span class="nota">3</span></li>
 <li><a href="#scaena_repositorium">scaena_repositorium</a> <span class="nota">3</span></li>
 <li><a href="#scaena_titulus">scaena_titulus</a> <span class="nota">1</span></li>
+<li><a href="#scansio">scansio</a> <span class="nota">2</span></li>
+<li><a href="#scansio_ansae">scansio_ansae</a> <span class="nota">2</span></li>
+<li><a href="#scansor_figura">scansor_figura</a> <span class="nota">1</span></li>
 <li><a href="#sceletus">sceletus</a> <span class="nota">3</span></li>
 <li><a href="#scriba_actiones">scriba_actiones</a> <span class="nota">2</span></li>
 <li><a href="#scriba_applicatio">scriba_applicatio</a> <span class="nota">8</span></li>
@@ -1146,6 +1150,17 @@
 <ol class="quaestiones">
 <li id="ambulator_puteus-1"><span class="status">quomodo</span>how does the well's bucket know where to be?
 <div class="responsum">It follows VitaIncola.funis of the villager who draws water, which comes from the curve of the hands themselves (incola_funis_tractus). When nobody holds the rope, the bucket goes back up by itself.<br><span class="nota">symbolum <code>ambulator_puteum_gradui</code></span></div></li>
+</ol>
+
+<h2 id="ambulator_scansio">ambulator_scansio</h2>
+<p class="nota"><a href="../include/ambulator_scansio.h"><code>include/ambulator_scansio.h</code></a> · <a href="../lib/ambulator_scansio.interrogationes.stml"><code>lib/ambulator_scansio.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="ambulator_scansio-1"><span class="status">quando</span>when does the player grab a wall in the walker?
+<div class="responsum">Only in the air and no longer rising, while the jump button is still held, the stick points at the wall, and a hold is above the shoulders. Walking, running, walking off an edge and short jumps never grab. After letting go the button must be pressed again. The walker needs the option -scansio 1.<br><span class="nota">symbolum <code>ambulator_scansionem_curare</code></span></div></li>
+<li id="ambulator_scansio-2"><span class="status">possumne</span>must I mark the places that can be climbed?
+<div class="responsum">No. The pictured triangles round the player are copied and their edges are read as holds. Rock and ground can be held anywhere, buildings only at their edges. Plants and other works without a walking surface are left out.<br><span class="nota">symbolum <code>ambulator_scansionem_curare</code></span></div></li>
+<li id="ambulator_scansio-3"><span class="status">quomodo</span>how is the climbing figure drawn with its cloth and feet?
+<div class="responsum">Call ambulator_scansionis_personam after the other poses and before ambulator_pedes_aptare and pannus_lusoris_vestire. It replaces the matrices in the figure's own space, so the cloth follows as in every other pose.<br><span class="nota">symbolum <code>ambulator_scansionis_personam</code></span></div></li>
 </ol>
 
 <h2 id="ambulator_sedes">ambulator_sedes</h2>
@@ -7553,6 +7568,31 @@
 <ol class="quaestiones">
 <li id="scaena_titulus-1"><span class="status">possumne</span>can a scene view be called &quot;mundus&quot;, or have capitals or spaces?
 <div class="responsum">No. A view title is 1 to 64 characters of a-z, 0-9, - and _, and &quot;mundus&quot; is reserved for the exit back to the world. Doorways use the same rule.<br><span class="nota">symbolum <code>scaena_titulus_validus</code></span></div></li>
+</ol>
+
+<h2 id="scansio">scansio</h2>
+<p class="nota"><a href="../include/scansio.h"><code>include/scansio.h</code></a> · <a href="../lib/scansio.interrogationes.stml"><code>lib/scansio.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="scansio-1"><span class="status">quomodo</span>how do I let a character climb with its hands on real holds?
+<div class="responsum">Set up a Scansor on a ScansioFacies, put it in the air near a wall with scansor_ponere, call scansor_gradi with the player's input every step, and draw the pose that scansor_positura gives. A complete small program is tools/scansor.c (bin/scansor).<br><span class="nota">symbolum <code>scansor_initiare</code> <code>scansor_ponere</code> <code>scansor_gradi</code> <code>scansor_positura</code></span></div></li>
+<li id="scansio-2"><span class="status">possumne</span>can I use this climbing in the walker?
+<div class="responsum">Yes, with the option -scansio 1. The module ambulator_scansio joins the climber to the player, the camera and the terrain. The test scene bin/scansor shows it without a game.<br><span class="nota">symbolum <code>scansor_gradi</code></span></div></li>
+</ol>
+
+<h2 id="scansio_ansae">scansio_ansae</h2>
+<p class="nota"><a href="../include/scansio_ansae.h"><code>include/scansio_ansae.h</code></a> · <a href="../lib/scansio_ansae.interrogationes.stml"><code>lib/scansio_ansae.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="scansio_ansae-1"><span class="status">quomodo</span>how do I find ledges and sills that a character can hold on any model?
+<div class="responsum">Give the finished Statua to scansio_facies_struere. It marks every nearly level edge that sticks out and has room for fingers above it. scansio_ansas_quaerere lists the holds near a point. Nothing is placed by hand.<br><span class="nota">symbolum <code>scansio_facies_struere</code> <code>scansio_ansae</code> <code>scansio_ansas_quaerere</code></span></div></li>
+<li id="scansio_ansae-2"><span class="status">quomodo</span>how do I make rock climbable everywhere but a plaster wall only by its ledges?
+<div class="responsum">Pass one flag per material in liberae. On a material marked VERUM the hands may grip the plain surface. On others only holds count.<br><span class="nota">symbolum <code>scansio_facies_struere</code></span></div></li>
+</ol>
+
+<h2 id="scansor_figura">scansor_figura</h2>
+<p class="nota"><a href="../include/scansor_figura.h"><code>include/scansor_figura.h</code></a> · <a href="../lib/scansor_figura.interrogationes.stml"><code>lib/scansor_figura.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="scansor_figura-1"><span class="status">quomodo</span>how do I make a character of ours climb?
+<div class="responsum">Read the Statua once with scansor_figuram_legere: it finds the joints by title and measures arms, legs, fists and soles itself. Copy its corpus into the Scansor after scansor_initiare, and every frame call scansor_positura and then scansor_figuram_ponere, which fills one world matrix per node.<br><span class="nota">symbolum <code>scansor_figuram_legere</code> <code>scansor_figuram_ponere</code> <code>scansor_positura</code></span></div></li>
 </ol>
 
 <h2 id="sceletus">sceletus</h2>

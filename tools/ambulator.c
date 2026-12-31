@@ -512,6 +512,7 @@
 #include "ambulator_lumina.h"
 #include "ambulator_vicani.h"
 #include "ambulator_aliger.h"
+#include "ambulator_scansio.h"
 #include "ambulator_visor.h"
 #include "ambulator_visor_pictura.h"
 #include "harena_ictus_pictura.h"
@@ -713,6 +714,8 @@ nomen structura {
    constans character* kana;
    constans character* programma;   /* argv[0] */
                    s64 aliger;      /* -aliger 1: volans incipit */
+                   s64 scansio;     /* -scansio 1: domos, rupes manibus
+                                     * scandit */
                    s64 mappa;       /* -mappa: gradus chartae; 0 nulla */
                    s64 pedes;       /* -pedes: 0 positura nuda; -I: I
                                      * nisi passus fixus */
@@ -1216,6 +1219,10 @@ nomen structura {
             AmbulatorUnda unda;
           AmbulatorPedes* pedes;      /* NIHIL: -pedes 0 */
            PannusLusoris* pannus;     /* NIHIL: -pannus 0 */
+    /* SCANSIO (ambulator_scansio.h): in aere, bulla saltus tenta,
+     * versus murum */
+                      b32 scansio_valet;
+         AmbulatorScansio scansio;
     /* MACHINA VOLANS (ambulator_aliger.h): crux dextra aut G eam
      * vocat; A aut E ascendit, B aut E in solo descendit. aliger_vocandus: -aliger 1, persona ab
      * initio vehitur */
@@ -1260,7 +1267,8 @@ usum_imprimere (vacuum)
         " [-verba LIST|all] [-kana LIST|all]"
         " [-mappa 0..4]\n"
         " [-corvi 0|1] [-aves 0|1]\n"
-        "                 [-aliger 0|1] [-lampyrides 0|1|2]\n"
+        "                 [-aliger 0|1] [-scansio 0|1]"
+        " [-lampyrides 0|1|2]\n"
         "                 [-pannus 0|1] [-pedes 0|1]\n"
         "                 [-moderamen 0|1]\n"
         "                 [-pulvis 0|1] [-cadentia 0|1]"
@@ -1555,6 +1563,10 @@ _undam_premere (
     {
         redde;
     }
+    si (ambulator_scansio_tenet(&cursus->scansio))
+    {
+        redde;
+    }
     ambulator_undam_premere(&cursus->unda, &m->lusor);
 }
 
@@ -1569,7 +1581,8 @@ _aliger_licet (
         && !mundus_latus_intus(m) && !cursus->saltus_pendet
         && cursus->veli_status        != VELUM_CLAUDITUR
         && m->iactor.tormentum.status == TORMENTUM_QUIES
-        && !ambulator_unda_tenet(&cursus->unda);
+        && !ambulator_unda_tenet(&cursus->unda)
+        && !ambulator_scansio_tenet(&cursus->scansio);
 }
 
 /* machina a tergo ad personam venit */
@@ -1613,13 +1626,14 @@ interior vacuum
 _possessiones_condere (
     Cursus* cursus);
 
-/* in unda aut in machina volante: nec emit nec mercem spectat */
+/* in unda, in machina volante, in muro: nec emit nec mercem spectat */
 interior b32
 _vehitur (
     constans Cursus* cursus)
 {
     redde ambulator_unda_tenet(&cursus->unda)
-        || ambulator_aliger_tenet(&cursus->aliger);
+        || ambulator_aliger_tenet(&cursus->aliger)
+        || ambulator_scansio_tenet(&cursus->scansio);
 }
 
 interior vacuum
@@ -5243,7 +5257,8 @@ _pugnam_curare (
     cursus->visor.adducit  = cursus->adductus_bulla
         || cursus->adductus_clavis;
     cursus->visor.vehitur  = ambulator_unda_tenet(&cursus->unda)
-        || ambulator_aliger_tenet(&cursus->aliger);
+        || ambulator_aliger_tenet(&cursus->aliger)
+        || ambulator_scansio_tenet(&cursus->scansio);
     corda  = ambulator_visor_curare(&cursus->visor,
         &cursus->constitutio.visor, &m->lusor, &cursus->pugna.pugna,
         q.licet && cursus->veli_status == VELUM_NULLUM, q.secundae);
@@ -5323,6 +5338,8 @@ _corpus_locare (
     }
     alioquin si (origo->statua == cursus->ambulator.latus.persona)
     {
+        ambulator_scansionis_personam(&cursus->scansio,
+            &cursus->ambulator.latus.lusor, _nunc(cursus), l);
         (vacuum)ambulator_pedes_aptare(cursus->pedes,
             &cursus->ambulator.latus.lusor.corpus,
             cursus->ambulator.latus.lusor.mundus.solum,
@@ -5787,6 +5804,51 @@ _aligerum_curare (
     }
     si (!ambulator_aligerum_curare(&cursus->aliger, &m->lusor,
             &cursus->constitutio.aliger, (f32)ms / 1000.0f))
+    {
+        redde FALSUM;
+    }
+    ambulator_pingendum_ponere(&cursus->ambulator);
+    redde VERUM;
+}
+
+/* manus in muro, post machinam et ante mundum. Redde: pingendum */
+interior b32
+_scansionem_curare (
+    Cursus* cursus,
+       s64  ms)
+{
+    MundusLatusMontatio* m = &cursus->ambulator.latus;
+                    b32  tenuit;
+                    b32  actum;
+
+    si (!cursus->scansio_valet)
+    {
+        redde FALSUM;
+    }
+    si (   !_in_terra(cursus) || mundus_latus_intus(m)
+        || cursus->saltus_pendet
+        || ambulator_pernox_tenet(&cursus->pernox)
+        || m->iactor.tormentum.status != TORMENTUM_QUIES)
+    {
+        ambulator_scansionem_purgare(&cursus->scansio, &m->lusor);
+        redde FALSUM;
+    }
+    ambulator_scansionem_personae(&cursus->scansio, m->persona,
+        m->tituli_personae, m->generatio_statuarum);
+    tenuit  = ambulator_scansio_tenet(&cursus->scansio);
+    actum   = ambulator_scansionem_curare(&cursus->scansio, &m->lusor,
+        (f32)ms / 1000.0f);
+    si (   cursus->fictum.series
+        && tenuit != ambulator_scansio_tenet(&cursus->scansio))
+    {
+        imprimere("scansio: %s %.2f %.2f %.2f quadro %lu\n", tenuit
+            ? cursus->scansio.scansor.status == SCANSOR_STAT
+            ? "stat" : "solvit" : "prehendit",
+            (duplex)m->lusor.corpus.x, (duplex)m->lusor.corpus.y,
+            (duplex)m->lusor.corpus.z,
+            (insignatus longus)cursus->census.quadra);
+    }
+    si (!actum)
     {
         redde FALSUM;
     }
@@ -7195,6 +7257,10 @@ _terrenum_parare (
     (vacuum)ambulator_undam_initiare(&cursus->unda, cursus->piscina,
         &cursus->regio_limacum);
     cursus->undae_valet = VERUM;
+    cursus->scansio_valet = optiones->scansio > ZEPHYRUM
+        && ambulator_scansionem_initiare(&cursus->scansio,
+               cursus->piscina, cursus->terra.tesserae,
+               optiones->passus.activus ? ZEPHYRUM : I);
     {
         StatuaFructus machina = _statuam_gigantis_legere(cursus,
             ALIGERI_STATUA);
@@ -7406,6 +7472,7 @@ _saltum_curare (
         }
         unda_lusor_purgare(&cursus->unda.lusor, &m->lusor);
         ambulator_aligerum_purgare(&cursus->aliger, &m->lusor);
+        ambulator_scansionem_purgare(&cursus->scansio, &m->lusor);
         cursus->saltus_fractus = !mundus_latus_locum_dare(m,
             terrenum_tesserae_locus_vacuus(cursus->terra.tesserae),
             solum, cursus->saltus_x, cursus->saltus_z);
@@ -10291,6 +10358,8 @@ _hypogeum_intrare (
         &cursus->ambulator.latus.lusor);
     ambulator_aligerum_purgare(&cursus->aliger,
         &cursus->ambulator.latus.lusor);
+    ambulator_scansionem_purgare(&cursus->scansio,
+        &cursus->ambulator.latus.lusor);
     mundus_latus_focus_amissus(&cursus->ambulator.latus);
     ambulator_visor_purgare(&cursus->visor);
     pugna_ictus_purgare(&cursus->ictus);
@@ -11797,6 +11866,8 @@ _ad_electionem_redire (
         &cursus->ambulator.latus.lusor);
     ambulator_aligerum_purgare(&cursus->aliger,
         &cursus->ambulator.latus.lusor);
+    ambulator_scansionem_purgare(&cursus->scansio,
+        &cursus->ambulator.latus.lusor);
     mundus_latus_focus_amissus(&cursus->ambulator.latus);
     ambulator_visor_purgare(&cursus->visor);
     pugna_ictus_purgare(&cursus->ictus);
@@ -12400,6 +12471,7 @@ _gradum_facere (
     eventa = _victoriam_curare(cursus, victus, ms) || eventa;
     eventa = _undam_curare(cursus, ms) || eventa;
     eventa = _aligerum_curare(cursus, ms) || eventa;
+    eventa = _scansionem_curare(cursus, ms) || eventa;
     commentarius_incipere(cursus->notae, "persona");
     _personam_promovere(cursus);
     si (   cursus->oppidum_valet
@@ -12711,6 +12783,22 @@ _vivere (
     rogationes_claudere(&cursus->rogationes);
     _commentarium_notare(cursus);
     _finire(cursus, optiones);
+    si (cursus->scansio_valet)
+    {
+        constans AmbulatorScansioNumeri* n = &cursus->scansio.numeri;
+
+        imprimere("scansio: finis: prehensiones %u, emersiones %u,"
+            " lapsus %u, regiones %u, frustra %u, collectio"
+            " maxima %ld ms, opus maximum %ld ms\n",
+            (insignatus integer)n->prehensiones,
+            (insignatus integer)n->emersiones,
+            (insignatus integer)n->lapsus,
+            (insignatus integer)n->regiones,
+            (insignatus integer)n->frustra,
+            (longus)n->collectio_summa,
+            (longus)n->opus_summum);
+    }
+    ambulator_scansionem_destruere(&cursus->scansio);
     ambulator_pedes_destruere(cursus->pedes);
     pannus_lusoris_destruere(cursus->pannus, cursus->pro.sp);
     (vacuum)proscaenium_claudere(&cursus->pro);
@@ -13350,6 +13438,11 @@ _optiones_legere (
         {
             bene = _numerum_legere(valor, ZEPHYRUM, I,
                 &optiones->aliger);
+        }
+        alioquin si (strcmp(argv[k], "-scansio") == ZEPHYRUM)
+        {
+            bene = _numerum_legere(valor, ZEPHYRUM, I,
+                &optiones->scansio);
         }
         alioquin si (strcmp(argv[k], "-lampyrides") == ZEPHYRUM)
         {
