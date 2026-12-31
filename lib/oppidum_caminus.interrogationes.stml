@@ -1,0 +1,12 @@
+<interrogationes unitas="oppidum_caminus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>where does the chimney of a town house stand?
+    <responsum symbolum="oppidum_caminum_locare" via="lib/ambulator_fumaria.c">oppidum_caminum_locare
+      gives its middle, foot, top and the point where smoke leaves, in
+      town units from the town's origin. It returns FALSUM for a house
+      without a chimney. The town model draws the chimney from the same
+      numbers.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -379,6 +379,10 @@ hic_manens constans Casus SANAE[] = {
     { "!-a;", "sententia(unarium(! unarium(- a)) ;)", 0, 0 },
     { "-a.x;", "sententia(unarium(- accessus(a . x)) ;)", 0, 0 },
     { "a.b.c;", "sententia(accessus(accessus(a . b) . c) ;)", 0, 0 },
+    { "a.b[i + 1].x;", "sententia(accessus(indicatio(accessus(a . b) "
+        "[ binarium(i + 1) ]) . x) ;)", 0, 0 },
+    { "a[b[0]];", "sententia(indicatio(a [ indicatio(b [ 0 ]) ]) ;)",
+        0, 0 },
     { "i++;", "sententia(postfixum(i ++) ;)", 0, 0 },
     { "i--;", "sententia(postfixum(i --) ;)", 0, 0 },
     { "f();", "sententia(vocatio(f argumenta(( [] ))) ;)", 0, 0 },
@@ -431,6 +435,8 @@ hic_manens constans Casus PRAVAE[] = {
     { "-;", "sententia(unarium(- _) ;)", 0, 1 },
     { "x = ;", "sententia(assignatio(x = _) ;)", 0, 1 },
     { "f4 c = ;", "declaratio(f4 c initium(= _) ;)", 0, 1 },
+    { "a[;", "sententia(indicatio(a [ _ _) ;)", 0, 2 },
+    { "a[1;", "sententia(indicatio(a [ 1 _) ;)", 0, 1 },
     { "a.;", "sententia(accessus(a . _) ;)", 0, 1 },
     { "a ? b;", "sententia(ternarium(a ? b _ _) ;)", 0, 2 },
     { "a ? : c;", "sententia(ternarium(a ? _ : c) ;)", 0, 1 },
@@ -505,10 +511,12 @@ hic_manens constans Casus SUMMAE[] = {
         "inclusio(includere \"communis.umbrator\")", 0, 0 },
     { "truncus Q : quadrum { m4 visus; f4 lux; }",
         "truncus(truncus Q : "
-        "quadrum { [membrum(m4 visus _ ;) membrum(f4 lux _ ;)] })",
+        "quadrum { [membrum(m4 visus _ _ ;) membrum(f4 lux _ _ ;)] })",
         0, 0 },
     { "structura V { f4 locus : positio; }", "structura(structura V { "
-        "[membrum(f4 locus sensus(: positio) ;)] })", 0, 0 },
+        "[membrum(f4 locus _ sensus(: positio) ;)] })", 0, 0 },
+    { "truncus Q : quadrum { f4 a[4]; }", "truncus(truncus Q : "
+        "quadrum { [membrum(f4 a series([ 4 ]) _ ;)] })", 0, 0 },
     { "textura2 color : 0;", "res(textura2 color : 0 ;)", 0, 0 },
     { "vertex V princeps(i32 i : index_verticis) { }",
         "functio(vertex V princeps parametra(( [parametrum(i32 i "
@@ -525,25 +533,28 @@ hic_manens constans Casus SUMMAE[] = {
     { "includere", "inclusio(includere _)", 0, 1 },
     { "includere x", "inclusio(includere _) malum[x]", 1, 1 },
     { "truncus Q { f4 a; }",
-        "truncus(truncus Q _ _ { [membrum(f4 a _ ;)] })", 0, 2 },
+        "truncus(truncus Q _ _ { [membrum(f4 a _ _ ;)] })", 0, 2 },
+    { "truncus Q : quadrum { f4 a[; f4 b[2; }", "truncus(truncus Q : "
+        "quadrum { [membrum(f4 a series([ _ _) _ ;) "
+        "membrum(f4 b series([ 2 _) _ ;)] })", 0, 3 },
     { "truncus Q : quadrum", "truncus(truncus Q : quadrum _ [] _)",
         0, 2 },
     { "truncus", "truncus(truncus _ _ _ _ [] _)", 0, 5 },
     { "structura V", "structura(structura V _ [] _)", 0, 2 },
     { "structura V { f4 a f4 b; }", "structura(structura V { "
-        "[membrum(f4 a _ _) membrum(f4 b _ ;)] })", 0, 1 },
+        "[membrum(f4 a _ _ _) membrum(f4 b _ _ ;)] })", 0, 1 },
     { "structura V { f4; }",
-        "structura(structura V { [membrum(f4 _ _ ;)] })", 0, 1 },
+        "structura(structura V { [membrum(f4 _ _ _ ;)] })", 0, 1 },
     { "structura V { f4 a : ; }",
-        "structura(structura V { [membrum(f4 a sensus(: _) ;)] })",
+        "structura(structura V { [membrum(f4 a _ sensus(: _) ;)] })",
         0, 1 },
     { "structura V { 3 x; f4 a; }", "structura(structura V { "
-        "[malum[3 x ;] membrum(f4 a _ ;)] })", 1, 0 },
+        "[malum[3 x ;] membrum(f4 a _ _ ;)] })", 1, 0 },
     { "structura V { ; }", "structura(structura V { [malum[;]] })",
         1, 0 },
     /* verbum summum claudit quod apertum mansit */
     { "structura V { f4 a;\nvertex f4 g() { }",
-        "structura(structura V { [membrum(f4 a _ ;)] _) functio(vertex "
+        "structura(structura V { [membrum(f4 a _ _ ;)] _) functio(vertex "
         "f4 g parametra(( [] )) clausus({ [] }))", 0, 1 },
     { "f32 f() { a;\npixelum f4 g() { }", "functio(_ f32 f parametra(( "
         "[] )) clausus({ [sententia(a ;)] _)) functio(pixelum f4 g "

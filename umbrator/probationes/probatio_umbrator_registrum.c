@@ -36,6 +36,7 @@ hic_manens constans character* constans GENERA_EXSPECTATA[] = {
     "truncus",
     "structura",
     "membrum",
+    "series",
     "sensus",
     "res",
     "functio",
@@ -59,6 +60,7 @@ hic_manens constans character* constans GENERA_EXSPECTATA[] = {
     "vocatio",
     "argumenta",
     "accessus",
+    "indicatio",
     "grex",
     "titulus",
     "numerus",
@@ -105,9 +107,17 @@ hic_manens constans LocusNominatus LOCI_NOMINATI[] = {
     { (s32)UMBRATOR_GENUS_MEMBRUM,
         (i32)UMBRATOR_MEMBRUM_TOK_TITULUS, "tok_titulus" },
     { (s32)UMBRATOR_GENUS_MEMBRUM,
+        (i32)UMBRATOR_MEMBRUM_SERIES, "series" },
+    { (s32)UMBRATOR_GENUS_MEMBRUM,
         (i32)UMBRATOR_MEMBRUM_SENSUS, "sensus" },
     { (s32)UMBRATOR_GENUS_MEMBRUM,
         (i32)UMBRATOR_MEMBRUM_TOK_FINIS, "tok_finis" },
+    { (s32)UMBRATOR_GENUS_SERIES,
+        (i32)UMBRATOR_SERIES_TOK_APERTURA, "tok_apertura" },
+    { (s32)UMBRATOR_GENUS_SERIES,
+        (i32)UMBRATOR_SERIES_TOK_NUMERUS, "tok_numerus" },
+    { (s32)UMBRATOR_GENUS_SERIES,
+        (i32)UMBRATOR_SERIES_TOK_CLAUSURA, "tok_clausura" },
     { (s32)UMBRATOR_GENUS_SENSUS,
         (i32)UMBRATOR_SENSUS_TOK_COLON, "tok_colon" },
     { (s32)UMBRATOR_GENUS_SENSUS,
@@ -258,6 +268,14 @@ hic_manens constans LocusNominatus LOCI_NOMINATI[] = {
         (i32)UMBRATOR_ACCESSUS_TOK_PUNCTUM, "tok_punctum" },
     { (s32)UMBRATOR_GENUS_ACCESSUS,
         (i32)UMBRATOR_ACCESSUS_TOK_TITULUS, "tok_titulus" },
+    { (s32)UMBRATOR_GENUS_INDICATIO,
+        (i32)UMBRATOR_INDICATIO_OPERANDUS, "operandus" },
+    { (s32)UMBRATOR_GENUS_INDICATIO,
+        (i32)UMBRATOR_INDICATIO_TOK_APERTURA, "tok_apertura" },
+    { (s32)UMBRATOR_GENUS_INDICATIO,
+        (i32)UMBRATOR_INDICATIO_INDEX, "index" },
+    { (s32)UMBRATOR_GENUS_INDICATIO,
+        (i32)UMBRATOR_INDICATIO_TOK_CLAUSURA, "tok_clausura" },
     { (s32)UMBRATOR_GENUS_GREX,
         (i32)UMBRATOR_GREX_TOK_APERTURA, "tok_apertura" },
     { (s32)UMBRATOR_GENUS_GREX,
@@ -314,8 +332,8 @@ _registrum_probare (
     CREDO_GRADUS("genera ordine declarationis");
     CREDO_AEQUALIS_I32(UMBRATOR_REGISTRUM.numerus_generum,
         (i32)UMBRATOR_GENUS_NUMERUS_GENERUM);
-    CREDO_AEQUALIS_I32((i32)UMBRATOR_GENUS_NUMERUS_GENERUM, XXXII);
-    CREDO_AEQUALIS_I32(UMBRATOR_REGISTRUM.numerus_locorum, CI);
+    CREDO_AEQUALIS_I32((i32)UMBRATOR_GENUS_NUMERUS_GENERUM, XXXIV);
+    CREDO_AEQUALIS_I32(UMBRATOR_REGISTRUM.numerus_locorum, 109u);
     CREDO_AEQUALIS_I32((i32)(magnitudo(GENERA_EXSPECTATA)
         / magnitudo(GENERA_EXSPECTATA[0])),
         (i32)UMBRATOR_GENUS_NUMERUS_GENERUM);
@@ -367,8 +385,8 @@ _registrum_probare (
             n->titulus) == ZEPHYRUM);
     }
 
-    CREDO_GRADUS("diagnostica declarata: L absentiae et malum");
-    CREDO_AEQUALIS_I32(UMBRATOR_DIAGNOSTICA.numerus, LI);
+    CREDO_GRADUS("diagnostica declarata: LIV absentiae et malum");
+    CREDO_AEQUALIS_I32(UMBRATOR_DIAGNOSTICA.numerus, LV);
     CREDO_AEQUALIS_I32(UMBRATOR_DIAGNOSTICA.numerus_inanium, II);
 }
 

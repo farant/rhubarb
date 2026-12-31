@@ -10,6 +10,8 @@
 
 includere "communis.umbrator"
 includere "vertices.umbrator"
+includere "focus.umbrator"
+includere "resultus.umbrator"
 
 captor lenis : 2;
 
@@ -92,6 +94,15 @@ pixelum f4 pixela (Vertex v)
     f3  lucidum;
 
     /* signa et foramina: ut in lucidus.umbrator */
+    si (signa > 63.5)
+    {
+        si (velo_excisum(v.oculi, pixeli)
+            + domibus_excisum(v.oculi, mundi, pixeli) > 0.5)
+        {
+            excide;
+        }
+        signa = signa - 64.0;
+    }
     si (signa > 31.5)
     {
         ubique = 1.0;
@@ -194,6 +205,14 @@ pixelum f4 pixela (Vertex v)
     lucidum = albedo * (directa
         + misce(quadrum.humus.rgb, quadrum.caelum.rgb,
             0.5 + 0.5 * sursum));
+    si (quadrum.resultus_numeri.w > 0.0)
+    {
+        lucidum += albedo * resultus_attingit(v.oculi, n);
+    }
+    si (quadrum.foci_modus.x > 0.5)
+    {
+        lucidum += albedo * foci_attingunt(v.oculi, n);
+    }
     redde f4(misce(lucidum, quadrum.horizontis_caligo.rgb, caligo),
         1.0 + 2.0 * ubique);
 }

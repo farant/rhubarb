@@ -57,7 +57,12 @@ enumeratio {
     TINCTA_VELUM = 26,     /* II, utrimque */
     TINCTA_FERRUM_CLARUM = 28,
     TINCTA_CARBO,
-    TINCTAE = 30
+    TINCTA_FRONDES,        /* II */
+    TINCTA_FICTILE = 32,
+    TINCTA_LUMEN,
+    TINCTA_FAENUM = 34,    /* II */
+    TINCTA_FIMUS = 36,
+    TINCTAE = 37
 };
 
 nomen structura {
@@ -99,7 +104,16 @@ hic_manens constans MuniaForma FORMAE[MUNIA_PARTIUM] = {
     { XXVIII, XXVIII, 240 },     /* incus, cum armis et signo */
     { XVI, XXVIII, XL },         /* lacus */
     { XXX, XXVIII, XXXII },      /* carbones */
-    { XXX, VI, 150 }             /* arma */
+    { XXX, VI, 150 },            /* arma */
+    { XLII, XXVIII, 240 },       /* dolia, cum signo */
+    { LVI, XXVIII, 170 },        /* mensula et sellae, cum lucerna */
+    { XVI, XVI, XX },            /* pocula */
+    { VI, XII, XXX },            /* lucerna */
+    { 320, 512, 75 },            /* saepes: chors tota */
+    { 96, 192, 260 },            /* meta */
+    { 60, 90, 130 },             /* gallinarium */
+    { XLVIII, 80, 45 },          /* fimus */
+    { 90, 90, 90 }               /* carrus */
 };
 
 constans MuniaForma*
@@ -764,7 +778,30 @@ _solea (
     }
 }
 
-/* bracchium ferreum et tabula, supra velum: panis aut solea */
+/* ramus laureus suspensus: hic vinum venditur */
+interior vacuum
+_frondes (
+    constans Forma* f)
+{
+    s32 k;
+
+    _tubus(f, TINCTA_FUNIS, 0.0f, 3.3f, 0.53f, 0.05f, 0.0f, 3.46f,
+        0.53f, 0.035f, VI, VERUM);
+    per (k = ZEPHYRUM; k < XVIII; k++)
+    {
+        i32 q = (i32)k * III + LX;
+        f32 a = DUO_PI * (f32)k * 0.382f;
+        f32 u = (f32)k / 17.0f;
+        f32 r = 0.06f + 0.17f * (f32)sin(PI * (0.15f + 0.8f * u));
+
+        _gleba(f, TINCTA_FRONDES + (k & I), r * (f32)cos(a), 3.34f
+            - 0.5f * u, 0.53f + r * (f32)sin(a), 0.075f + 0.03f
+            * _fors(f->semen, q), 0.13f, 0.075f + 0.03f
+            * _fors(f->semen, q + I), 0.3f, f->semen + q);
+    }
+}
+
+/* bracchium ferreum: panis, solea, aut ramus */
 interior vacuum
 _signum (
     constans Forma* f)
@@ -781,6 +818,11 @@ _signum (
 
         _tubus(f, TINCTA_FERRUM, 0.0f, 3.5f, d, 0.01f, 0.0f, 3.66f, d,
             0.01f, IV, FALSUM);
+    }
+    si (f->locus == MUNIA_TABERNA)
+    {
+        _frondes(f);
+        redde;
     }
     _capsa(f, TINCTA_LIGNUM_VETUS, -0.035f, 0.035f, 2.98f, 3.52f, 0.2f,
         0.86f);
@@ -1147,6 +1189,424 @@ _arma (
 
 
 /* ==================================================
+ * Taberna
+ * ================================================== */
+
+/* dolium iacens, fronte ad viam */
+interior vacuum
+_dolium (
+    constans Forma* f,
+               f32  t,
+               f32  y,
+               f32  r,
+               b32  canalis)
+{
+    hic_manens constans f32 FORIS[IV] = { 0.02f, 0.14f, 0.3f, 0.41f };
+    hic_manens constans f32 RADII[IV] = { 0.86f, 1.0f, 1.0f, 0.86f };
+                        s32 k;
+
+    per (k = ZEPHYRUM; k < III; k++)
+    {
+        _tubus(f, TINCTA_LIGNUM, t, y, FORIS[k], r * RADII[k], t, y,
+            FORIS[k + I], r
+            * RADII[k + I], XII, FALSUM);
+    }
+    /* circuli ferrei */
+    per (k = ZEPHYRUM; k < II; k++)
+    {
+        f32 d = k ? 0.32f : 0.09f;
+
+        _tubus(f, TINCTA_FERRUM, t, y, d, r * 0.985f, t, y, d + 0.045f,
+            r * 0.965f, XII, FALSUM);
+    }
+    _tubus(f, TINCTA_FERRUM, t, y, 0.385f, r * 0.9f, t, y, 0.418f, r
+        * 0.88f, XII, FALSUM);
+    _tubus(f, TINCTA_LIGNUM, t, y, 0.3f, r * 0.8f, t, y, 0.4f,
+        r * 0.84f,
+        XII, VERUM);
+    si (canalis)
+    {
+        _tubus(f, TINCTA_LIGNUM_VETUS, t, y - r * 0.55f, 0.39f, 0.022f,
+            t, y - r * 0.6f, 0.5f, 0.018f, VI, VERUM);
+        _tubus(f, TINCTA_LIGNUM_VETUS, t, y - r * 0.6f, 0.46f, 0.012f,
+            t, y - r * 0.6f + 0.08f, 0.46f, 0.016f, V, VERUM);
+    }
+}
+
+interior vacuum
+_dolia (
+    constans Forma* f)
+{
+    s32 k;
+
+    per (k = -I; k <= I; k += II)
+    {
+        /* tigna sub doliis */
+        _capsa(f, TINCTA_LIGNUM_VETUS, -0.65f, 0.65f, -0.3f, 0.17f,
+            0.21f + 0.12f * (f32)k - 0.04f, 0.21f + 0.12f * (f32)k
+            + 0.04f);
+        _dolium(f, 0.32f * (f32)k, 0.46f, 0.31f, VERUM);
+        _capsa(f, TINCTA_LIGNUM_VETUS, 0.64f * (f32)k - 0.05f, 0.64f
+            * (f32)k + 0.05f, 0.1f, 0.26f, 0.06f, 0.36f);
+    }
+    _dolium(f, 0.0f, 0.99f, 0.3f, FALSUM);
+}
+
+interior vacuum
+_mensula (
+    constans Forma* f)
+{
+    s32 k;
+    s32 i;
+
+    _capsa(f, TINCTA_LIGNUM, -0.34f, 0.34f, 0.72f, 0.77f, 0.02f, 0.43f);
+    per (k = -I; k <= I; k += II)
+    {
+        f32 t = 0.66f * (f32)k;
+
+        per (i = ZEPHYRUM; i < II; i++)
+        {
+            f32 d = 0.07f + 0.31f * (f32)i;
+
+            _capsa(f, TINCTA_LIGNUM_VETUS, 0.29f * (f32)k - 0.025f,
+                0.29f * (f32)k + 0.025f, -0.2f, 0.72f, d - 0.025f, d
+                + 0.025f);
+        }
+        /* sella: orbis in tribus cruribus */
+        _tubus(f, TINCTA_LIGNUM, t, 0.4f, 0.22f, 0.17f, t, 0.45f, 0.22f,
+            0.18f, X, VERUM);
+        per (i = ZEPHYRUM; i < III; i++)
+        {
+            f32 a = DUO_PI * ((f32)i / 3.0f + _fors(f->semen, XXX
+                + (i32)k + I));
+
+            _tubus(f, TINCTA_LIGNUM_VETUS, t + 0.17f * (f32)cos(a),
+                -0.1f, 0.22f + 0.17f * (f32)sin(a), 0.018f, t + 0.1f
+                * (f32)cos(a), 0.41f, 0.22f + 0.1f * (f32)sin(a),
+                0.022f, V, FALSUM);
+        }
+    }
+}
+
+/* urceus et pocula in mensula */
+interior vacuum
+_pocula (
+    constans Forma* f)
+{
+    f32 t = -0.06f + 0.12f * _fors(f->semen, XL);
+    f32 y = 0.77f;
+    s32 n = I + (s32)(f->vis * 2.4f);
+    s32 k;
+
+    _tubus(f, TINCTA_FICTILE, t, y, 0.16f, 0.05f, t, y + 0.1f, 0.16f,
+        0.08f, X, FALSUM);
+    _tubus(f, TINCTA_FICTILE, t, y + 0.1f, 0.16f, 0.08f, t, y + 0.2f,
+        0.16f, 0.04f, X, FALSUM);
+    _tubus(f, TINCTA_FICTILE, t, y + 0.2f, 0.16f, 0.04f, t, y + 0.25f,
+        0.16f, 0.055f, X, FALSUM);
+    _tubus(f, TINCTA_FICTILE, t + 0.05f, y + 0.22f, 0.16f, 0.012f, t
+        + 0.12f, y + 0.16f, 0.16f, 0.012f, V, VERUM);
+    _tubus(f, TINCTA_FICTILE, t + 0.12f, y + 0.16f, 0.16f, 0.012f, t
+        + 0.07f, y + 0.08f, 0.16f, 0.012f, V, VERUM);
+    per (k = ZEPHYRUM; k < n; k++)
+    {
+        f32 q = (k & I ? 0.22f : -0.22f) + 0.04f * _fors(f->semen, L
+            + (i32)k);
+        f32 d = 0.26f + 0.06f * _fors(f->semen, LX + (i32)k) - 0.1f
+            * (f32)(k / II);
+
+        _tubus(f, TINCTA_FICTILE, q, y, d, 0.028f, q, y + 0.075f, d,
+            0.04f, VIII, FALSUM);
+        _discus(f, TINCTA_ATRUM, q, y + 0.066f, d, 0.036f, 0.036f, 0.0f,
+            ZEPHYRUM);
+    }
+}
+
+interior vacuum
+_lucerna (
+    constans Forma* f)
+{
+    f32 d = 0.2f;
+    s32 k;
+
+    _tubus(f, TINCTA_FERRUM, 0.0f, 2.5f, 0.0f, 0.014f, 0.0f, 2.5f, d,
+        0.014f, V, VERUM);
+    _tubus(f, TINCTA_FERRUM, 0.0f, 2.42f, d, 0.008f, 0.0f, 2.5f, d,
+        0.008f, IV, FALSUM);
+    _cuneus(f, TINCTA_FERRUM, -0.09f, 0.09f, 2.36f, 2.42f, d - 0.09f, d
+        + 0.09f, d + 0.03f);
+    _capsa(f, TINCTA_LUMEN, -0.06f, 0.06f, 2.14f, 2.36f, d - 0.06f, d
+        + 0.06f);
+    _capsa(f, TINCTA_FERRUM, -0.085f, 0.085f, 2.1f, 2.14f, d - 0.085f, d
+        + 0.085f);
+    per (k = ZEPHYRUM; k < IV; k++)
+    {
+        f32 t = k & I ? 0.07f : -0.07f;
+        f32 q = d + (k & II ? 0.07f : -0.07f);
+
+        _capsa(f, TINCTA_FERRUM, t - 0.01f, t + 0.01f, 2.14f, 2.36f, q
+            - 0.01f, q + 0.01f);
+    }
+}
+
+
+/* ==================================================
+ * Chors
+ * ================================================== */
+
+/* palus unus; trabes duae ad proximum */
+interior vacuum
+_saepis_latus (
+    constans Forma* f,
+               f32  t0,
+               f32  d0,
+               f32  t1,
+               f32  d1,
+               i32  rivus)
+{
+    f32 l = (f32)sqrt((t1 - t0) * (t1 - t0) + (d1 - d0) * (d1 - d0));
+    s32 n = (s32)(l / 1.7f + 0.5f);
+    s32 k;
+    s32 i;
+
+    n = n < I ? I : n;
+    per (k = ZEPHYRUM; k <= n; k++)
+    {
+        f32 u = (f32)k / (f32)n;
+        f32 t = t0 + (t1 - t0) * u;
+        f32 d = d0 + (d1 - d0) * u;
+        i32 q = rivus + (i32)k * V;
+        f32 y = 1.08f + 0.12f * _fors(f->semen, q);
+
+        _tubus(f, TINCTA_CORTEX, t, -0.5f, d, 0.06f, t + 0.05f
+            * (_fors(f->semen, q + I) - 0.5f), y, d + 0.05f
+            * (_fors(f->semen, q + II) - 0.5f), 0.05f, VI, VERUM);
+        per (i = ZEPHYRUM; k < n && i < II; i++)
+        {
+            f32 v   = (f32)(k + I) / (f32)n;
+            f32 y0  = 0.45f + 0.42f * (f32)i;
+
+            _tubus(f, TINCTA_LIGNUM_VETUS, t, y0 + 0.08f
+                * (_fors(f->semen, q + III) - 0.5f), d, 0.035f, t0
+                + (t1 - t0) * v, y0 + 0.08f * (_fors(f->semen, q + IV)
+                - 0.5f), d0 + (d1 - d0) * v, 0.032f, V, VERUM);
+        }
+    }
+}
+
+interior vacuum
+_saepes (
+    constans Forma* f)
+{
+    f32 t = 5.0f;
+    f32 d = 4.0f;
+    f32 o = 1.1f;     /* ostium dimidium */
+
+    _saepis_latus(f, -t, -d, t, -d, C);
+    _saepis_latus(f, -t, -d, -t, d, CC);
+    _saepis_latus(f, t, -d, t, d, CCC);
+    _saepis_latus(f, -t, d, -o, d, CD);
+    _saepis_latus(f, o, d, t, d, D);
+}
+
+/* limites graves saepis: capsae tenues, ostio patente */
+interior vacuum
+_saepis_gressus (
+    constans Forma* f)
+{
+    _capsa(f, ZEPHYRUM, -5.06f, 5.06f, -0.5f, 1.05f, -4.06f, -3.94f);
+    _capsa(f, ZEPHYRUM, -5.06f, -4.94f, -0.5f, 1.05f, -4.0f, 4.0f);
+    _capsa(f, ZEPHYRUM, 4.94f, 5.06f, -0.5f, 1.05f, -4.0f, 4.0f);
+    _capsa(f, ZEPHYRUM, -5.0f, -1.1f, -0.5f, 1.05f, 3.94f, 4.06f);
+    _capsa(f, ZEPHYRUM, 1.1f, 5.0f, -0.5f, 1.05f, 3.94f, 4.06f);
+}
+
+/* faenum circa malum pressum, ut in Tuscia: imum angustius */
+interior vacuum
+_meta (
+    constans Forma* f)
+{
+    hic_manens constans f32 ALTAE[VI]  = { -0.2f, 0.5f, 1.4f, 2.2f,
+        3.0f,
+        3.5f };
+    hic_manens constans f32 RADII[VI]  = { 1.22f, 1.36f, 1.44f, 1.2f,
+        0.62f, 0.1f };
+    s32 k;
+    s32 i;
+
+    per (k = ZEPHYRUM; k < V; k++)
+    {
+        per (i = ZEPHYRUM; i < XII; i++)
+        {
+            i32 q    = (i32)(k * XII + i);
+            i32 q_i  = (i32)(k * XII + (i + I) % XII);
+            f32 a    = DUO_PI * (f32)i / 12.0f;
+            f32 b    = DUO_PI * (f32)(i + I) / 12.0f;
+            f32 r0   = RADII[k] * (0.94f + 0.12f * _fors(f->semen, q));
+            f32 r1 = RADII[k] * (0.94f + 0.12f * _fors(f->semen,
+                q_i));
+            f32 r2   = RADII[k + I] * (0.94f + 0.12f * _fors(f->semen, q
+                + XII));
+            f32 r3   = RADII[k + I] * (0.94f + 0.12f * _fors(f->semen,
+                q_i + XII));
+
+            _quadrangulum(f, TINCTA_FAENUM + ((i + k) & I), _ad(f, r0
+                * (f32)cos(a), ALTAE[k], r0 * (f32)sin(a)), _ad(f, r1
+                * (f32)cos(b), ALTAE[k], r1 * (f32)sin(b)), _ad(f, r3
+                * (f32)cos(b), ALTAE[k + I], r3 * (f32)sin(b)), _ad(f,
+                r2 * (f32)cos(a), ALTAE[k + I], r2 * (f32)sin(a)),
+                _ad(f, 0.0f, ALTAE[k], 0.0f));
+        }
+    }
+    _tubus(f, TINCTA_CORTEX, 0.0f, 3.0f, 0.0f, 0.06f, 0.04f, 4.1f, 0.0f,
+        0.045f, VI, VERUM);
+    /* faenum delapsum */
+    per (k = ZEPHYRUM; k < VII; k++)
+    {
+        f32 a = DUO_PI * _fors(f->semen, C + (i32)k);
+        f32 r = 1.32f + 0.15f * _fors(f->semen, CX + (i32)k);
+
+        _gleba(f, TINCTA_FAENUM + (k & I), r * (f32)cos(a), 0.0f, r
+            * (f32)sin(a), 0.3f, 0.12f, 0.26f, 0.3f, f->semen + (i32)k);
+    }
+}
+
+/* casula in pedibus quattuor cum scala; ostium ad viam */
+interior vacuum
+_gallinarium (
+    constans Forma* f)
+{
+    f32 t = 0.85f;
+    f32 d = 0.55f;
+    s32 k;
+    s32 i;
+
+    per (k = -I; k <= I; k += II)
+    {
+        per (i = -I; i <= I; i += II)
+        {
+            _capsa(f, TINCTA_LIGNUM_VETUS, 0.75f * (f32)k - 0.05f, 0.75f
+                * (f32)k + 0.05f, -0.3f, 0.5f, 0.45f * (f32)i - 0.05f,
+                0.45f * (f32)i + 0.05f);
+        }
+    }
+    _capsa(f, TINCTA_LIGNUM, -t, t, 0.5f, 1.3f, -d, d);
+    /* tectum pronum: antice altius */
+    _quadrangulum(f, TINCTA_LATER, _ad(f, -t - 0.15f, 1.32f, -d
+        - 0.15f), _ad(f, t + 0.15f, 1.32f, -d - 0.15f), _ad(f, t
+        + 0.15f, 1.78f, d + 0.18f), _ad(f, -t - 0.15f, 1.78f, d
+        + 0.18f), _ad(f, 0.0f, 0.0f, 0.0f));
+    _quadrangulum(f, TINCTA_LIGNUM_VETUS, _ad(f, -t - 0.15f, 1.25f, -d
+        - 0.15f), _ad(f, t + 0.15f, 1.25f, -d - 0.15f), _ad(f, t
+        + 0.15f, 1.71f, d + 0.18f), _ad(f, -t - 0.15f, 1.71f, d
+        + 0.18f), _ad(f, 0.0f, 4.0f, 0.0f));
+    _quadrangulum(f, TINCTA_LIGNUM_VETUS, _ad(f, -t - 0.15f, 1.71f, d
+        + 0.18f), _ad(f, t + 0.15f, 1.71f, d + 0.18f), _ad(f, t + 0.15f,
+        1.78f, d + 0.18f), _ad(f, -t - 0.15f, 1.78f, d + 0.18f), _ad(f,
+        0.0f, 1.7f, 0.0f));
+    /* parietes usque ad tectum */
+    _quadrangulum(f, TINCTA_LIGNUM, _ad(f, -t, 1.3f, d), _ad(f, t, 1.3f,
+        d), _ad(f, t, 1.68f, d), _ad(f, -t, 1.68f, d), _ad(f, 0.0f,
+        1.4f,
+        0.0f));
+    per (k = -I; k <= I; k += II)
+    {
+        f32 q = t * (f32)k;
+
+        _quadrangulum(f, TINCTA_LIGNUM, _ad(f, q, 1.29f, -d), _ad(f, q,
+            1.29f, d), _ad(f, q, 1.68f, d), _ad(f, q, 1.31f, -d), _ad(f,
+            0.0f, 1.3f, 0.0f));
+    }
+    _tabula(f, TINCTA_ATRUM, -0.2f, 0.2f, 0.6f, 1.08f, d + 0.012f);
+    /* scala: assis cum gradibus */
+    _quadrangulum(f, TINCTA_LIGNUM_VETUS, _ad(f, -0.16f, 0.0f, 1.3f),
+        _ad(f, 0.16f, 0.0f, 1.3f), _ad(f, 0.16f, 0.6f, d), _ad(f,
+        -0.16f, 0.6f, d), _ad(f, 0.0f, -2.0f, 0.0f));
+    per (k = I; k < VI; k++)
+    {
+        f32 u = (f32)k / 6.0f;
+
+        _capsa(f, TINCTA_LIGNUM, -0.16f, 0.16f, 0.6f * u, 0.6f * u
+            + 0.03f, 1.3f + (d - 1.3f) * u - 0.015f, 1.3f + (d - 1.3f)
+            * u + 0.015f);
+    }
+}
+
+interior vacuum
+_fimus (
+    constans Forma* f)
+{
+    s32 k;
+
+    per (k = ZEPHYRUM; k < X; k++)
+    {
+        f32 a = DUO_PI * (f32)k * 0.382f;
+        f32 r = 0.42f * (f32)k / 9.0f;
+
+        _gleba(f, k % IV == III ? TINCTA_FAENUM + I : TINCTA_FIMUS, r
+            * (f32)cos(a), 0.3f - 0.42f * r, r * (f32)sin(a), 0.32f,
+            0.24f, 0.3f, 0.35f, f->semen + (i32)k);
+    }
+    /* furca infixa */
+    _tubus(f, TINCTA_LIGNUM, 0.1f, 0.4f, 0.0f, 0.018f, 0.45f, 1.7f,
+        0.1f, 0.02f, VI, VERUM);
+}
+
+/* carrus rotis duabus, temone in terra: secundum axem t iacet */
+interior vacuum
+_carrus (
+    constans Forma* f)
+{
+    s32 k;
+    s32 i;
+
+    per (k = -I; k <= I; k += II)
+    {
+        f32 d = 0.62f * (f32)k;
+        f32 r = 0.48f;
+
+        /* rota in plano (t, y) */
+        per (i = ZEPHYRUM; i < XII; i++)
+        {
+            f32 a = DUO_PI * (f32)i / 12.0f;
+            f32 b = DUO_PI * (f32)(i + I) / 12.0f;
+
+            _tubus(f, TINCTA_LIGNUM_VETUS, r * (f32)cos(a), r + 0.02f
+                + r * (f32)sin(a), d, 0.045f, r * (f32)cos(b), r + 0.02f
+                + r * (f32)sin(b), d, 0.045f, V, FALSUM);
+            si (i & I)
+            {
+                _tubus(f, TINCTA_LIGNUM, 0.0f, r + 0.02f, d, 0.028f, r
+                    * (f32)cos(a), r + 0.02f + r * (f32)sin(a), d,
+                    0.024f, V, FALSUM);
+            }
+        }
+        _tubus(f, TINCTA_LIGNUM, 0.0f, 0.5f, d - 0.09f, 0.09f, 0.0f,
+            0.5f, d + 0.09f, 0.09f, VIII, VERUM);
+        /* temo: ad terram descendit */
+        _tubus(f, TINCTA_LIGNUM, 0.9f, 0.62f, 0.36f * (f32)k, 0.04f,
+            2.0f, 0.06f, 0.3f * (f32)k, 0.032f, VI, VERUM);
+        /* latera */
+        _capsa(f, TINCTA_LIGNUM, -1.0f, 0.95f, 0.66f, 0.98f, 0.46f
+            * (f32)k - 0.02f, 0.46f * (f32)k + 0.02f);
+    }
+    _tubus(f, TINCTA_FERRUM, 0.0f, 0.5f, -0.6f, 0.03f, 0.0f, 0.5f, 0.6f,
+        0.03f, VI, FALSUM);
+    _capsa(f, TINCTA_LIGNUM_VETUS, -1.0f, 0.95f, 0.58f, 0.66f, -0.48f,
+        0.48f);
+    _capsa(f, TINCTA_LIGNUM, 0.91f, 0.95f, 0.66f, 0.98f, -0.44f, 0.44f);
+    /* faenum in eo */
+    per (k = ZEPHYRUM; k < IX; k++)
+    {
+        _gleba(f, TINCTA_FAENUM + (k & I), -0.7f + 0.17f * (f32)k, 0.88f
+            + 0.14f * _fors(f->semen, (i32)k + XX), -0.18f + 0.36f
+            * _fors(f->semen, (i32)k + XL), 0.3f, 0.22f, 0.26f, 0.3f,
+            f->semen + (i32)k);
+    }
+}
+
+
+/* ==================================================
  * Materiae
  * ================================================== */
 
@@ -1187,7 +1647,14 @@ _colores (
         { FONS_NULLUS, { 178.0f, 66.0f, 52.0f } },
         { FONS_NULLUS, { 240.0f, 226.0f, 196.0f } },
         { FONS_NULLUS, { 132.0f, 126.0f, 122.0f } },
-        { FONS_NULLUS, { 50.0f, 44.0f, 42.0f } }
+        { FONS_NULLUS, { 50.0f, 44.0f, 42.0f } },
+        { FONS_NULLUS, { 66.0f, 98.0f, 52.0f } },
+        { FONS_NULLUS, { 92.0f, 126.0f, 64.0f } },
+        { FONS_NULLUS, { 186.0f, 104.0f, 68.0f } },
+        { FONS_NULLUS, { 250.0f, 206.0f, 122.0f } },
+        { FONS_NULLUS, { 208.0f, 172.0f, 88.0f } },
+        { FONS_NULLUS, { 182.0f, 146.0f, 72.0f } },
+        { FONS_NULLUS, { 84.0f, 62.0f, 44.0f } }
     };
     s32 fontes[FONTIUM];
     s32 prima = -I;
@@ -1232,6 +1699,7 @@ _colores (
         }
         prima = k == ZEPHYRUM ? m : prima;
         (vacuum)statua_structor_materia_ubique(s, m, VERUM);
+        (vacuum)statua_structor_materia_cedens(s, m, VERUM);
         si (k == TINCTA_AQUA || k == TINCTA_HUMOR)
         {
             (vacuum)statua_structor_materiam_polire(s, m, 0.85f, 0.0f);
@@ -1297,6 +1765,34 @@ _pingere (
         casus MUNIA_PARS_SITULA:
             _situla(&f, 0.0f, 0.0f, 0.0f, FALSUM);
             frange;
+        casus MUNIA_PARS_SAEPES:
+            _saepes(&f);
+            si (gressus)
+            {
+                f.s        = gressus;
+                f.materia  = ZEPHYRUM;
+                _saepis_gressus(&f);
+            }
+            redde;
+        casus MUNIA_PARS_META:
+            _meta(&f);
+            si (gressus)
+            {
+                f.s        = gressus;
+                f.materia  = ZEPHYRUM;
+                _anulus(&f, ZEPHYRUM, ZEPHYRUM, VIII, 1.4f, 0.0f, -0.3f,
+                    3.0f, 0.0f);
+            }
+            redde;
+        casus MUNIA_PARS_GALLINARIUM:
+            _gallinarium(&f);
+            frange;
+        casus MUNIA_PARS_FIMUS:
+            _fimus(&f);
+            frange;
+        casus MUNIA_PARS_CARRUS:
+            _carrus(&f);
+            frange;
         casus MUNIA_PARS_CINIS:
             _cinis(&f);
             redde;
@@ -1352,15 +1848,31 @@ _pingere (
         casus MUNIA_PARS_CARBONES:
             _carbones(&f);
             frange;
+        casus MUNIA_PARS_DOLIA:
+            _dolia(&f);
+            frange;
+        casus MUNIA_PARS_MENSULA:
+            _mensula(&f);
+            frange;
+        casus MUNIA_PARS_POCULA:
+            _pocula(&f);
+            redde;
+        casus MUNIA_PARS_LUCERNA:
+            _lucerna(&f);
+            redde;
         ordinarius:
             frange;
     }
     si (gressus && p->genus != MUNIA_PARS_FUMUS)
     {
         b32 libera = p->genus == MUNIA_PARS_ALVEUS || p->genus
-            == MUNIA_PARS_SITULA;
+            == MUNIA_PARS_SITULA || p->genus == MUNIA_PARS_GALLINARIUM
+            || p->genus == MUNIA_PARS_FIMUS || p->genus
+                   == MUNIA_PARS_CARRUS;
         f32 alta   = p->genus == MUNIA_PARS_MENSA ? MENSAE_SUMMUM
-            : p->genus == MUNIA_PARS_INCUS ? 0.85f : _f(p->altitudo);
+            : p->genus == MUNIA_PARS_INCUS ? 0.85f
+            : p->genus == MUNIA_PARS_DOLIA ? 1.25f
+            : p->genus == MUNIA_PARS_MENSULA ? 0.77f : _f(p->altitudo);
 
         f.s        = gressus;
         f.materia  = ZEPHYRUM;

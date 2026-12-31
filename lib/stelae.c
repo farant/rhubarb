@@ -33,6 +33,8 @@
                                       * possit, aut umbra faciem
                                       * premat */
 #define SILVA_SUMMA        0.55f
+#define AB_OPERE           1.5f      /* pes a muris formae positae */
+#define VIA_SUMMA          0.25f     /* in via trita lapis non stat */
 #define A_CASTRIS          17.0f
 #define A_CASTELLO         5.0f
 #define A_CASTELLO_SUMMUM  46.0f
@@ -176,7 +178,9 @@ stelae_locus_aptus (
 
     si (   !_siccum(regio, x, z, medium)
         || terrenum_silva(regio, x, z) > SILVA_SUMMA
-        || !terrenum_sedes_vacat(regio, x, z, PEDIS_RADIUS))
+        || !terrenum_sedes_vacat(regio, x, z, PEDIS_RADIUS)
+        || terrenum_formae_spatium(regio, x, z) < AB_OPERE
+        || terrenum_nuditas(regio, x, z) > VIA_SUMMA)
     {
         redde FALSUM;
     }
@@ -201,6 +205,7 @@ stelae_locus_aptus (
 
             si (   altum - medium > FRONS_SURSUM
                 || medium - altum > FRONS_DEORSUM
+                || terrenum_formae_spatium(regio, p_x, z + t) < 0.0f
                 || !_siccum(regio, p_x, z + t, altum))
             {
                 redde FALSUM;

@@ -343,6 +343,12 @@ umbrator_c_caput_scribere (
                 {
                     _car(&s, (character)pars->titulus.datum[n]);
                 }
+                si (pars->series > ZEPHYRUM)
+                {
+                    _lit(&s, "[");
+                    _num(&s, pars->series);
+                    _lit(&s, "]");
+                }
                 _lit(&s, pars->typus == (i32)UMBRATOR_TYPUS_M4
                     ? "[XVI];\n" : "[IV];\n");
             }

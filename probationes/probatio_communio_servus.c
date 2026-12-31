@@ -1046,6 +1046,23 @@ pulsare (
     }
 }
 
+/* Reactorem agere donec finitum, ad XXX secundas HOROLOGII: gyri ipsi
+ * tempus non mensurant (eventus gyrum statim finit, machina onerata
+ * eum extendit). */
+interior b32
+pulsare_donec (
+             Rete* r,
+    constans  b32* finitum)
+{
+    s64 initium = fenestra_tempus_ms();
+
+    dum (!*finitum && fenestra_tempus_ms() - initium < 30000)
+    {
+        (vacuum)reactor_poll(r->reactor, X);
+    }
+    redde *finitum;
+}
+
 /* actorum numerus responsi exspectationis finitae (-1 si non CC) */
 interior s32
 acta_responsi (
@@ -1074,7 +1091,7 @@ _sectio_exspectat (
     Exspectatio  x;
       character  tessera_quarta[XLIV];
         Volumen* volumen_quartum;
-            i32  gyri;
+            s64  initium;
 
     m = (Mundus*)c->datum;
     CREDO_NECESSE(m && m->servus);
@@ -1088,9 +1105,9 @@ _sectio_exspectat (
     CREDO_NECESSE(acta_addere(r->vx, III) > ZEPHYRUM);
 
     CREDO_GRADUS("exspectat donec X mittit; duo exspectantes");
-    CREDO_NECESSE(exspectare(r, "/communio/acta?post=0&mora=5", r->ty,
+    CREDO_NECESSE(exspectare(r, "/communio/acta?post=0&mora=25", r->ty,
         &y));
-    CREDO_NECESSE(exspectare(r, "/communio/acta?post=0&mora=5",
+    CREDO_NECESSE(exspectare(r, "/communio/acta?post=0&mora=25",
         tessera_quarta,
         &w));
     pulsare(r, X);
@@ -1098,30 +1115,23 @@ _sectio_exspectat (
     CREDO_FALSUM(w.finita);
     CREDO_AEQUALIS_I32(rogare(r, HTTP_POST, "/communio/acta", r->tx,
         corpus_actorum(r->vx, ZEPHYRUM)).status, CC);
-    per (gyri = ZEPHYRUM; (!y.finita || !w.finita) && gyri < C; gyri++)
-    {
-        pulsare(r, I);
-    }
-    CREDO_VERUM(y.finita);
-    CREDO_VERUM(w.finita);
+    CREDO_VERUM(pulsare_donec(r, &y.finita));
+    CREDO_VERUM(pulsare_donec(r, &w.finita));
     CREDO_AEQUALIS_S64((s64)acta_responsi(&y), (s64)xar_numerus(
         volumen_acta_propria_legere(r->vx, ZEPHYRUM, piscina)));
     CREDO_AEQUALIS_S64((s64)acta_responsi(&w), (s64)acta_responsi(&y));
 
     CREDO_GRADUS("propria non excitat");
-    CREDO_NECESSE(exspectare(r, "/communio/acta?post=0&mora=1", r->tx,
+    initium = fenestra_tempus_ms();
+    CREDO_NECESSE(exspectare(r, "/communio/acta?post=0&mora=2", r->tx,
         &x));
     pulsare(r, V);
     CREDO_NECESSE(acta_addere(r->vx, I) > ZEPHYRUM);
     CREDO_AEQUALIS_I32(rogare(r, HTTP_POST, "/communio/acta", r->tx,
         corpus_actorum(r->vx, ZEPHYRUM)).status, CC);
-    pulsare(r, V);
-    CREDO_FALSUM(x.finita);
-    per (gyri = ZEPHYRUM; !x.finita && gyri < CC; gyri++)
-    {
-        pulsare(r, I);
-    }
-    CREDO_VERUM(x.finita);
+    /* excitata statim finiret; horologium, non gyri, iudicat */
+    CREDO_VERUM(pulsare_donec(r, &x.finita));
+    CREDO_VERUM(fenestra_tempus_ms() - initium >= 1900);
     CREDO_AEQUALIS_S64((s64)acta_responsi(&x), ZEPHYRUM);
 
     CREDO_GRADUS("mora mala");
@@ -1138,21 +1148,17 @@ _sectio_tempus (
          Mundus* m;
            Rete* r;
     Exspectatio  y;
-            i32  gyri;
+            s64  initium;
 
     m = (Mundus*)c->datum;
     CREDO_NECESSE(m && m->servus);
     r = rete_parare(m);
     CREDO_NECESSE_NON_NIHIL(r);
+    initium = fenestra_tempus_ms();
     CREDO_NECESSE(exspectare(r, "/communio/acta?post=0&mora=1", r->ty,
         &y));
-    pulsare(r, L);
-    CREDO_FALSUM(y.finita);
-    per (gyri = ZEPHYRUM; !y.finita && gyri < CCC; gyri++)
-    {
-        pulsare(r, I);
-    }
-    CREDO_VERUM(y.finita);
+    CREDO_VERUM(pulsare_donec(r, &y.finita));
+    CREDO_VERUM(fenestra_tempus_ms() - initium >= 900);
     CREDO_AEQUALIS_S64((s64)acta_responsi(&y), ZEPHYRUM);
     rete_purgare(r);
 }
@@ -1760,11 +1766,10 @@ epistulas_exspectare (
     Epistularius* e,
              i32  n)
 {
-    i32 gyri;
+    s64 initium = fenestra_tempus_ms();
 
-    per (gyri = ZEPHYRUM; epistularius_fictus_numerus(e) < n
-        && gyri < C;
-         gyri++)
+    dum (   epistularius_fictus_numerus(e) < n
+         && fenestra_tempus_ms() - initium < 30000)
     {
         (vacuum)reactor_poll(r->reactor, X);
     }

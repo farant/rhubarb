@@ -43,6 +43,14 @@
  * tools/windows/probationes.sh. Monetur solum, nihil occiditur. */
 #define ORDO_SILENTIUM_S    1800
 
+/* OTIUM: ex quo arbor cursus vix processorem tetigit. Per fenestram
+ * unam laborat si centesimas has nuclei unius consumpsit; minus est
+ * exspectatio, etiam cum scriptum identidem aliquid rogat (ordo.sh
+ * -quis et tasklist per V secundas: X centesimae, mensum). */
+#define ORDO_OTIUM_S          600
+#define ORDO_LABOR_FENESTRA_S LX
+#define ORDO_LABOR_CENTESIMAE XX
+
 /* cursus cum nominibus qui plures suitas tangit gravis est */
 #define ORDO_SUITAE_LEVES   XX
 
@@ -269,6 +277,29 @@ ordo_silentium (
       constans character* sedes,
     constans OrdoTessera* tessera,
                      s64  nunc,
+                 Piscina* piscina);
+
+/* secundae ex quo cursus currens novissime laboravit (cursus/n/labor);
+ * ZEPHYRUM si non currit aut ignotum (custos prior, POSIX) */
+s64
+ordo_otium (
+      constans character* sedes,
+    constans OrdoTessera* tessera,
+                     s64  nunc,
+                 Piscina* piscina);
+
+/* Quid de cursu currente monendum sit; "" = nihil. Solum monetur,
+ * nihil occiditur. limes_silentii, limes_otii: secundae.
+ *   otium ultra limitem     exspectat aut pendet, locum tenens
+ *   silentium ultra limitem et labor notus   laborat sed nihil scribit
+ *   silentium, labor ignotus                 fortasse pendet */
+constans character*
+ordo_monitum (
+      constans character* sedes,
+    constans OrdoTessera* tessera,
+                     s64  nunc,
+                     s64  limes_silentii,
+                     s64  limes_otii,
                  Piscina* piscina);
 
 /* Mora hominibus: "3h04m", "4m09s", "12s" */

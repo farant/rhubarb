@@ -433,6 +433,71 @@ _sectio_ludus (
     CREDO_VERUM (ordo_ludus_observatur(sedes, p));
 }
 
+interior vacuum
+_horam (
+    constans character* sedes,
+    constans character* titulus,
+                   s64  hora,
+               Piscina* p)
+{
+    character t[XXXII];
+
+    sprintf(t, "%lld\n", hora);
+    CREDO_VERUM (ordo_plagulam_scribere(
+        ordo_via(sedes, "cursus", VII, titulus, p), t, p));
+}
+
+interior vacuum
+_sectio_monitum (
+    CredoContextus* c)
+{
+               Piscina* p      = c->piscina;
+    constans character* sedes  = credo_area(c);
+           OrdoTessera  t;
+                   s64  nunc   = 100000;
+                   i32  k;
+
+    CREDO_NECESSE_NON_NIHIL (sedes);
+    CREDO_NECESSE (ordo_sedem_parare(sedes, p));
+    memset(&t, ZEPHYRUM, magnitudo(t));
+    t.arbor    = t.scopus = t.fixae = t.causa = "";
+    t.petitum  = t.coeptum = "";
+    /* tesserae I ad VII: directorium cursus VII sic nascitur */
+    per (k = ZEPHYRUM; k < VII; k++)
+    {
+        CREDO_NECESSE (ordo_tesseram_creare(sedes, &t, p) != ZEPHYRUM);
+    }
+    t.numerus  = VII;
+    t.currit   = VERUM;
+    t.coepta   = nunc - 1500;
+    /* labor ignotus (custos prior): solum silentium */
+    CREDO_VERUM (ordo_otium(sedes, &t, nunc, p) == ZEPHYRUM);
+    CREDO_VERUM (ordo_monitum(sedes, &t, nunc, 1800, 600, p)[0]
+        == '\0');
+    CREDO_VERUM (strstr(ordo_monitum(sedes, &t, nunc, 600, 600, p),
+        "fortasse pendet") != NIHIL);
+    /* laborat sed tacet */
+    _horam(sedes, "labor", nunc - X, p);
+    CREDO_VERUM (ordo_otium(sedes, &t, nunc, p) == X);
+    CREDO_VERUM (strstr(ordo_monitum(sedes, &t, nunc, 600, 600, p),
+        "in circulo") != NIHIL);
+    CREDO_VERUM (ordo_monitum(sedes, &t, nunc, 1800, 600, p)[0]
+        == '\0');
+    /* scribit sed vix laborat */
+    _horam(sedes, "ultimum", nunc - I, p);
+    _horam(sedes, "labor", nunc - 599, p);
+    CREDO_VERUM (ordo_monitum(sedes, &t, nunc, 600, 600, p)[0]
+        == '\0');
+    _horam(sedes, "labor", nunc - 600, p);
+    CREDO_VERUM (strstr(ordo_monitum(sedes, &t, nunc, 600, 600, p),
+        "vix laborat (10m00s)") != NIHIL);
+    /* exspectans numquam monetur */
+    t.currit = FALSUM;
+    CREDO_VERUM (ordo_otium(sedes, &t, nunc, p) == ZEPHYRUM);
+    CREDO_VERUM (ordo_monitum(sedes, &t, nunc, 600, 600, p)[0]
+        == '\0');
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "licet", _sectio_licet, NIHIL, NIHIL, NIHIL, NIHIL },
     { "transitus", _sectio_transitus, NIHIL, NIHIL, NIHIL, NIHIL },
@@ -444,6 +509,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "putatio", _sectio_putatio, NIHIL, NIHIL, NIHIL, NIHIL },
     { "mora", _sectio_mora, NIHIL, NIHIL, NIHIL, NIHIL },
     { "ludus", _sectio_ludus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "monitum", _sectio_monitum, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

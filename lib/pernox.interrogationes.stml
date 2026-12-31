@@ -1,0 +1,13 @@
+<interrogationes unitas="pernox">
+
+  <interrogatio genus="quando">
+    <quaestio! (>when does the world clock move on while the player camps?
+    <responsum symbolum="pernox_promovere pernoctis_horae pernoctis_dies" via="probationes/probatio_pernox.c">Once,
+      when pernox_promovere returns PERNOX_MANE_FIT, while the screen is
+      black. The caller then sets the hour, counts one day and saves. A
+      game closed before that moment has changed nothing. Waking is
+      always at the next sunrise: from 2 in the night the same morning,
+      from noon the next one. pernoctis_dies counts the day as waiting
+      would: the game's day starts at 5, not at midnight.</responsum>
+  </interrogatio>
+</interrogationes>

@@ -333,6 +333,25 @@ hic_manens constans Nota NOTAE_PENDET[] = {
     FINIS
 };
 
+/* humi ad focum sedet, genibus flexis, manibus in genibus; ignem
+ * spectat, interdum caelum. Cyclum qui nominat ambulator_pernox est */
+hic_manens constans Nota NOTAE_SEDET[] = {
+    { 0.0f, PARS_PELVIS, { 0.0f, -0.900f, -0.10f, 0.0f } },
+    { 2.0f, PARS_PELVIS, { 0.0f, -0.912f, -0.10f, 0.0f } },
+    { 0.0f, PARS_VOLUTIO, { -6.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.0f, PARS_TRUNCUS, { 13.0f, 0.0f, 0.0f, 0.0f } },
+    { 2.0f, PARS_TRUNCUS, { 16.0f, 0.0f, 0.0f, 0.0f } },
+    { 0.0f, PARS_CAPUT, { 4.0f, 0.0f, 0.0f, 0.0f } },
+    { 1.3f, PARS_CAPUT, { 6.0f, 10.0f, 2.0f, 0.0f } },
+    { 2.2f, PARS_CAPUT, { -14.0f, 4.0f, 0.0f, 0.0f } },
+    { 3.0f, PARS_CAPUT, { -14.0f, -8.0f, 0.0f, 0.0f } },
+    { 0.0f, PARS_MANUS_S, { 0.34f, 1.62f, 0.62f, -10.0f } },
+    { 0.0f, PARS_MANUS_D, { -0.34f, 1.62f, 0.62f, -10.0f } },
+    { 0.0f, PARS_PES_S, { 0.30f, 0.18f, 0.56f, 0.0f } },
+    { 0.0f, PARS_PES_D, { -0.26f, 0.18f, 0.66f, 0.0f } },
+    FINIS
+};
+
 hic_manens constans Nota NOTAE_PREHENDIT[] = {
     { 0.0f, PARS_PELVIS, { 0.0f, -0.06f, -0.14f, 0.0f } },
     { 0.2f, PARS_PELVIS, { 0.0f, -0.10f, 0.08f, 0.0f } },
@@ -921,7 +940,8 @@ hic_manens constans Cursus CYCLI[] = {
     { "down", 0.80f, FALSUM, FALSUM, FALSUM, -1.0f, NOTAE_IACET,
         NIHIL },
     { "get_up", 0.80f, FALSUM, FALSUM, FALSUM, -1.0f, NOTAE_SURGIT,
-        NIHIL }
+        NIHIL },
+    { "sit", 4.0f, VERUM, FALSUM, FALSUM, -1.0f, NOTAE_SEDET, NIHIL }
 };
 
 #define CYCLORUM  ((i32)(magnitudo(CYCLI) / magnitudo(CYCLI[0])))

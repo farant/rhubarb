@@ -75,6 +75,21 @@ gramen_copia (
                        f32  clivus);
 
 /*
+ * gramen_tegimen - quantum gramen loco rem parvam in humo stantem
+ * tegat: pars caespitum (copia et maculae) per altitudinem laminarum
+ *
+ * 0 solum nudum; circa 0.5 pratum medium; supra I gramen altum et
+ * densum (fascia laeta ad pedem operis). Eadem regula qua gramen ipsum
+ * seritur, sed inter angulos faciei linealis non est: aestimatio, non
+ * numerus caespitum. Tempus anni et GramenMores non videt. Regio NIHIL: 0.
+ */
+f32
+gramen_tegimen (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z);
+
+/*
  * gramen_tesseram_struere - gramen quadrati unius ut statua
  *
  * @x0, @z0, @latus: quadratum in mundo (statua in unitatibus mundi,

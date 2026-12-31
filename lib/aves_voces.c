@@ -7,7 +7,12 @@
 #include <string.h>
 
 interior constans character* constans TITULI[VOCUM_AVIUM] = {
-    "turdi_cantus", "turdi_metus", "garruli_clamor", "garruli_campana"
+    "turdi_cantus", "turdi_metus", "garruli_clamor", "garruli_campana",
+    "cardinalis_cantus", "carduelis_volatus", "pari_cantus",
+    "pari_vocatio", "lari_clamor", "pici_tympanum", "pici_vocatio",
+        "gaviae_ululatus", "gaviae_tremor",
+    "gaviae_iubilus", "gaviae_echo", "anatis_tetrinnitus",
+    "anatis_murmur", "ardeae_clamor", "alcedinis_crepitus"
 };
 
 b32

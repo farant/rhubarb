@@ -109,6 +109,18 @@ proscaenium_notitiam_haurire (
          Proscaenium* p,
     ModeramenNotitia* notitia);
 
+/* AD COMPARATIONEM, ex ambitu: I - systema cursum occultum sopire
+ * potest */
+#define PROSCAENIUM_AMBITUS_SOPOR    "PROSCAENIUM_SOPOR"
+
+/* VIGILIA (insomnia.h): systema rogandum est ne ludum tardet. Cursus
+ * occultus solus, ut mensura vera sit; ab apertura fenestrae tenetur,
+ * proscaenium_claudere solvit. Fenestra visa numquam: schirmus et
+ * accumulator systematis sunt */
+b32
+proscaenium_vigilandum (
+    constans Proscaenium* p);
+
 /* fontem solum claudere; notitiae ultimae (omnia soluta) adhuc
  * hauriri possunt */
 vacuum
