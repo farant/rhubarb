@@ -600,6 +600,7 @@ declare -a SOURCE_FILES=(
     "lib/oppidum_apparatus.c"
     "lib/oppidum_caminus.c"
     "lib/oppidum_campana.c"
+    "lib/oppidum_cedens.c"
     "lib/oppidum_clivus.c"
     "lib/oppidum_conclave.c"
     "lib/oppidum_facies.c"

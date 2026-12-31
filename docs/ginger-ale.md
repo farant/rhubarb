@@ -236,6 +236,7 @@ Time, background work, and tools for testing a running game.
 | `captura` | Saves pictures of a running game when asked or at set frames. | `captura_petitioni_respondere(&c, scriptor, ctx)` |
 | `passus_fixus` | Counts time in frames, so that a test run is always the same. | `passus_fixus_promovere(&p)` |
 | `horologium_ludi` | The game clock: when the next frame starts, equal steps, frame statistics. | `horologium_ludi_quadrum(&h, &ms)` |
+| `insomnia` | Asks the system not to slow the program down while a game is played (macOS App Nap); does nothing elsewhere. | `insomnia_ponere("game", VERUM)` |
 | `acta_ludi` | Records what the player wanted at each step and plays it back. | `acta_ludi_addere(&acta, &voluntas)` |
 | `rogationes` | Gives a game its own question words on the local port. | `rogationes_curare(&r)` |
 
@@ -1031,6 +1032,7 @@ A small Italian hill town on a steep slope: a watchtower on top, rows of houses 
 | `oppidum_apparatus` | Describes the town as a plain place (walls, doors, lanes, sun) and asks the household rules (`apparatus`) what stands where. | `oppidum_apparatum_struere(piscina, oppidum, rete, NIHIL)` |
 | `oppidum_campana` | Where the bells hang: the two arches of the church front. | `oppidum_campanam_locare(oppidum, 0, &place)` |
 | `oppidum_caminus` | Where the chimney of a house stands, for the model and for its smoke. | `oppidum_caminum_locare(house, &place)` |
+| `oppidum_cedens` | Which houses fade while they stand between the camera and the player, and how far each has faded. | `oppidum_cedentes_curare(&c, &locus, &solum, camera, &body, height, seconds)` |
 | `oppidum_clivus` | The test hill: a steady slope above a tuff cliff and a stream. | `oppidum_clivi_altitudo(&clivus, x, z)` |
 | `oppidum_facies` | Where a house front has windows, so that walls, props and works agree. | `oppidum_fenestras_legere(oppidum, aedificium, superior, &facies)` |
 | `oppidum_iudicium` | Counts faults in a plan: floating or buried houses, blocked lanes, doors nobody can reach. | `oppidum_iudicare(piscina, oppidum, &iudicium)` |

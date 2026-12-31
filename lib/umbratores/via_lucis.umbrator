@@ -185,7 +185,8 @@ f4 via_lucis (Vertex v, f32 plena)
     /* RES CEDENS: inter oculum et personam abest */
     si (signa > 63.5)
     {
-        si (plena > 0.5 && velo_excisum(v.oculi, pixeli) > 0.5)
+        si (plena > 0.5 && velo_excisum(v.oculi, pixeli)
+            + domibus_excisum(v.oculi, mundi, pixeli) > 0.5)
         {
             excide;
         }

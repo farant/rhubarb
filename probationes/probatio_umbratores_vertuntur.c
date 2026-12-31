@@ -76,7 +76,7 @@ _sectio_omnes (
     ADDE("summa", UMBRATOR_SUMMA_HLSL);
     ADDE("reticulum", UMBRATOR_RETICULUM_HLSL);
 #undef ADDE
-    CREDO_AEQUALIS_I32(n, XVIII);
+    CREDO_AEQUALIS_I32(n, XIX);
     per (k = ZEPHYRUM; k < n; k++)
     {
         CREDO_GRADUS(u[k].titulus);

@@ -112,3 +112,27 @@ another rule set, in `mundus_oculi_vici_*`:
 
 `probatio_oppidum_tecta`, section `vicus`, measures all this from every
 door of five towns. `-oculus-vici 0` in the walker brings the old one back.
+
+## 2026-12-31 - town camera: no jumps, whole houses give way
+
+The first town camera cut to a new place whenever it was stuck (up to 482
+units/s in one frame). Now:
+
+- `MundusOculiArcus`: when the straight way is blocked, a path of three
+  segments (rise, turn, descend) round the player. Tested point by point.
+- A cut only if neither way is open for 0.6 s and the view is really bad
+  (too far, too near, or the player hidden). `oculi_caligo` darkens the
+  picture 0.075 s before and after it.
+- `rectam_patere`: the straight way may not pass through the player's own
+  head either. Leaving a house used to fill the view with the hat.
+- View turning is limited to 240 degrees/s.
+- `oppidum_cedens`: the WHOLE house between camera and player fades
+  (0.22 s in, 0.35 s out). It also looks 0.4 s ahead along the smoothed
+  motion, so a house is mostly gone when it comes into the line. Arches
+  and town walls are not houses: they keep the round hole.
+
+`probatio_oppidum_tecta`, section `motus`: speed, turning, walls, and the
+picture (share of the screen covered by a near wall, a 12 x 7 ray grid with
+the same house geometry as the shader). Its routes that leave the test
+ground (x beyond +-79) are skipped; they used to count as "stuck".
+Remaining leaps are close corners: at most 15 per kind of walk, under 0.4.

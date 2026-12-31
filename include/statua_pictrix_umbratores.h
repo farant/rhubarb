@@ -35,6 +35,15 @@ nomen structura {
     f32 horizontis_caligo[IV];
     f32 puteus[IV];
     f32 velum[IV];
+    f32 cedens_a_i[IV];
+    f32 cedens_a_ii[IV];
+    f32 cedens_a_planum[IV];
+    f32 cedens_b_i[IV];
+    f32 cedens_b_ii[IV];
+    f32 cedens_b_planum[IV];
+    f32 cedens_c_i[IV];
+    f32 cedens_c_ii[IV];
+    f32 cedens_c_planum[IV];
     f32 foci_modus[IV];
     f32 foci[32][IV];
     f32 foci_lux[32][IV];
