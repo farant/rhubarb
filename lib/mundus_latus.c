@@ -287,7 +287,7 @@ _successor (
 
     per (k = ZEPHYRUM; k < m->propriarum; k++)
     {
-        si (m->priores[k] && chorda_aequalis_literis(titulus,
+        si (   m->priores[k] && chorda_aequalis_literis(titulus,
             m->priores[k]))
         {
             redde m->propriae[k];
@@ -303,8 +303,9 @@ interior s32
 locus_personae (
     constans MundusLatusMontatio* m)
 {
-                 chorda* a = insula_ramus_attributum(&m->ramus, "persona");
-    constans character*  successor;
+                 chorda* a = insula_ramus_attributum(&m->ramus,
+                     "persona");
+     constans character* successor;
                     i32  k;
 
     si (personarum_numerus(m) == ZEPHYRUM)
