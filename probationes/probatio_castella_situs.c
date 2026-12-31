@@ -12,7 +12,7 @@
 #include "castella.h"
 #include "castella_herbae.h"
 #include "castella_situs.h"
-#include "castella_statua.h"
+#include "muri_statua.h"
 #include "castella_terra.h"
 #include "mundus_solum.h"
 #include "piscina.h"
@@ -622,7 +622,7 @@ _statuarum_praecepta (vacuum)
     CastellaSitusStatuaePraecepta p;
 
     memset(&p, ZEPHYRUM, magnitudo(p));
-    p.lapis   = CASTELLA_LAPIS_GRANITUM;
+    (vacuum)muri_statua_colores(MURI_LAPIS_GRANITUM, &p.colores);
     p.rudera  = LV;
     redde p;
 }
@@ -663,7 +663,7 @@ _sectio_statuae (
     iuvenis.adest  = FALSUM;
     CREDO_VERUM(castella_situs_statuas_struere(c->piscina, &iuvenis,
         &p) == NIHIL);
-    p.lapis = CASTELLA_LAPIDES;
+    p.colores.angulus[I] = 1.5;
     CREDO_VERUM(castella_situs_statuas_struere(c->piscina, &s, &p)
         == NIHIL);
     p = _statuarum_praecepta();
@@ -1158,6 +1158,7 @@ _sectio_longinqua (
                       s32  materia;
                       i32  facies  = ZEPHYRUM;
                       i32  supra   = ZEPHYRUM;
+              MuriColores  lapidis;
                       f32  imum    = 0.0f;
                       f32  summum  = 0.0f;
                       f32  humus;
@@ -1170,22 +1171,24 @@ _sectio_longinqua (
         CREDO_NECESSE_NON_NIHIL(castellum);
         CREDO_NECESSE_NON_NIHIL(structor);
         CREDO_NECESSE(castellum->porta);
-        materia = castella_statua_materia_longinqua(structor,
-            CASTELLA_LAPIS_GRANITUM, NIHIL);
+        CREDO_NECESSE(muri_statua_colores(MURI_LAPIS_GRANITUM,
+            &lapidis));
+        materia = muri_statua_materia_longinqua(structor,
+            &lapidis, NIHIL);
         CREDO_VERUM(materia >= ZEPHYRUM);
-        CREDO_AEQUALIS_S32(castella_statua_materia_longinqua(NIHIL,
-            CASTELLA_LAPIS_GRANITUM, NIHIL), -I);
-        CREDO_AEQUALIS_S32(castella_statua_materia_longinqua(structor,
-            CASTELLA_LAPIDES, NIHIL), -I);
-        CREDO_FALSUM(castella_statua_murum_longinquum_addere(NIHIL,
+        CREDO_AEQUALIS_S32(muri_statua_materia_longinqua(NIHIL,
+            &lapidis, NIHIL), -I);
+        CREDO_AEQUALIS_S32(muri_statua_materia_longinqua(structor,
+            NIHIL, NIHIL), -I);
+        CREDO_FALSUM(muri_statua_murum_longinquum_addere(NIHIL,
             materia, castellum->opera[ZEPHYRUM].murus, NIHIL));
-        CREDO_FALSUM(castella_statua_murum_longinquum_addere(structor,
+        CREDO_FALSUM(muri_statua_murum_longinquum_addere(structor,
             materia, NIHIL, NIHIL));
-        CREDO_FALSUM(castella_statua_murum_longinquum_addere(structor,
+        CREDO_FALSUM(muri_statua_murum_longinquum_addere(structor,
             -I, castellum->opera[ZEPHYRUM].murus, NIHIL));
         per (i = ZEPHYRUM; i < castellum->opera_numerus; i++)
         {
-            CREDO_VERUM(castella_statua_murum_longinquum_addere(
+            CREDO_VERUM(muri_statua_murum_longinquum_addere(
                 structor, materia, castellum->opera[i].murus, &facies));
         }
         f = statua_structor_finire(structor);
@@ -1474,6 +1477,58 @@ _sectio_opera_mutare (
         gressus, ZEPHYRUM), ZEPHYRUM);
     CREDO_AEQUALIS_I32(terrenum_tesserae_opera_locatas(murata, locatae,
         TERRENUM_TESSERAE_OPERA_MAXIMA), ZEPHYRUM);
+
+    CREDO_GRADUS("duae partes: neutra alteram tollit, ordo idem");
+    {
+         TerrenumTesseraeOpus  fixa[II];
+             TerrenumTesserae* altera = terrenum_tesserae_creare(
+                 &posita, I, I, c->piscina);
+                          i32 prior;
+
+        CREDO_NECESSE(altera != NIHIL);
+        per (i = ZEPHYRUM; i < II; i++)
+        {
+            fixa[i].pictura = picturae[ZEPHYRUM].statua;
+            fixa[i].gressus = NIHIL;
+            fixa[i].locatio  = stereometria_translatio(
+                stereometria_vector((f32)i + 1.0f, 0.0f, 0.0f));
+        }
+        CREDO_NECESSE(fixa[ZEPHYRUM].pictura != NIHIL);
+        /* fixa, dein mobilia; et ordine inverso */
+        CREDO_AEQUALIS_I32(terrenum_tesserae_opera_ponere(murata, fixa,
+            II), II);
+        CREDO_AEQUALIS_I32(terrenum_tesserae_opera_mutare(murata,
+            picturae, NIHIL, (i32)numerus), (i32)pictae);
+        CREDO_AEQUALIS_I32(terrenum_tesserae_opera_mutare(altera,
+            picturae, NIHIL, (i32)numerus), (i32)pictae);
+        CREDO_AEQUALIS_I32(terrenum_tesserae_opera_ponere(altera, fixa,
+            II), II);
+        prior = terrenum_tesserae_opera_locatas(murata, locatae,
+            TERRENUM_TESSERAE_OPERA_MAXIMA);
+        CREDO_AEQUALIS_I32(prior, (i32)pictae + II);
+        per (i = ZEPHYRUM; i < II; i++)
+        {
+            CREDO_VERUM(memcmp(&locatae[i].locatio, &fixa[i].locatio,
+                magnitudo(StereometriaMatrix)) == ZEPHYRUM);
+        }
+        CREDO_AEQUALIS_I32(terrenum_tesserae_opera_locatas(altera,
+            locatae, TERRENUM_TESSERAE_OPERA_MAXIMA), prior);
+        per (i = ZEPHYRUM; i < II; i++)
+        {
+            CREDO_VERUM(memcmp(&locatae[i].locatio, &fixa[i].locatio,
+                magnitudo(StereometriaMatrix)) == ZEPHYRUM);
+        }
+        /* mobilia mutata aut sublata: fixa manent; et contra */
+        CREDO_AEQUALIS_I32(terrenum_tesserae_opera_mutare(murata,
+            NIHIL, NIHIL, ZEPHYRUM), ZEPHYRUM);
+        CREDO_AEQUALIS_I32(terrenum_tesserae_opera_locatas(murata,
+            locatae, TERRENUM_TESSERAE_OPERA_MAXIMA), II);
+        CREDO_AEQUALIS_I32(terrenum_tesserae_opera_ponere(altera,
+            NIHIL, ZEPHYRUM), ZEPHYRUM);
+        CREDO_AEQUALIS_I32(terrenum_tesserae_opera_locatas(altera,
+            locatae, TERRENUM_TESSERAE_OPERA_MAXIMA), (i32)pictae);
+        terrenum_tesserae_destruere(altera);
+    }
 
     terrenum_tesserae_destruere(nuda);
     terrenum_tesserae_destruere(murata);

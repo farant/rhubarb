@@ -634,6 +634,7 @@ _indicem_probare (
       Genitor alius;
       Genitor multi[GENITORES_MAXIMI + I];
     character tituli[GENITORES_MAXIMI + I][VIII];
+    character causa[GENITORES_CAUSA];
           i32 k;
 
     (vacuum)c;
@@ -670,6 +671,14 @@ _indicem_probare (
             k < GENITORES_MAXIMI ? VERUM : FALSUM);
     }
     CREDO_AEQUALIS_I32 (genitores_numerus(&index), GENITORES_MAXIMI);
+    /* index plenus clamat: numeri ambo in causa */
+    CREDO_FALSUM (genitores_omnes(&index, causa));
+    CREDO_VERUM (strstr(causa, "petiti 65, recepti 64, loca 64")
+        != NIHIL);
+    CREDO_FALSUM (genitores_omnes(NIHIL, causa));
+    /* genitores domus omnes recepti */
+    CREDO_VERUM (genitores_omnes(&index_domus, causa));
+    CREDO_AEQUALIS_S32 ((s32)causa[ZEPHYRUM], ZEPHYRUM);
     CREDO_AEQUALIS_I32 (genitores_numerus(NIHIL), ZEPHYRUM);
 }
 

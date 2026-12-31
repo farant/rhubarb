@@ -55,9 +55,42 @@ insidiam_ponere (
         s->ad_z    = z;
         s->axis_x  = l > 0.0001f ? axis_x / l : 1.0f;
         s->axis_z  = l > 0.0001f ? axis_z / l : 0.0f;
+        s->meta    = INSIDIA_NULLA;
         redde k;
     }
     redde INSIDIA_NULLA;
+}
+
+i32
+insidiam_lineam_ponere (
+    Insidiae* i,
+         i32  meta,
+         f32  x,
+         f32  z)
+{
+             i32  k;
+         Insidia* s;
+constans Insidia* m;
+             b32  alter;
+
+    si (   meta                     >= INSIDIAE_MAXIMAE
+        || i->singulae[meta].status != INSIDIA_STAT)
+    {
+        redde INSIDIA_NULLA;
+    }
+    k = insidiam_ponere(i, INSIDIA_LINEA, x, z, 0.0f, 0.0f);
+    si (k == INSIDIA_NULLA)
+    {
+        redde k;
+    }
+    s = &i->singulae[k];
+    m = &i->singulae[meta];
+    alter    = (m->ad_x - x) * (m->ad_x - x) + (m->ad_z - z) * (m->ad_z
+        - z) < (m->x - x) * (m->x - x) + (m->z - z) * (m->z - z);
+    s->meta = meta;
+    s->ad_x = alter ? m->ad_x : m->x;
+    s->ad_z = alter ? m->ad_z : m->z;
+    redde k;
 }
 
 i32
@@ -118,14 +151,14 @@ insidiae_ad_funem (
                  f32  z,
                  f32* pars)
 {
-    f32 fx = funis->ad_x - funis->x;
-    f32 fz = funis->ad_z - funis->z;
-    f32 q  = fx * fx + fz * fz;
-    f32 t  = q > 0.0001f ? _limitatum(((x - funis->x) * fx
-        + (z - funis->z) * fz) / q) : 0.0f;
+    f32 via_x  = funis->ad_x - funis->x;
+    f32 via_z  = funis->ad_z - funis->z;
+    f32 q      = via_x * via_x + via_z * via_z;
+    f32 t  = q > 0.0001f ? _limitatum(((x - funis->x) * via_x
+        + (z - funis->z) * via_z) / q) : 0.0f;
 
-    x -= funis->x + fx * t;
-    z -= funis->z + fz * t;
+    x -= funis->x + via_x * t;
+    z -= funis->z + via_z * t;
     si (pars)
     {
         *pars = t;
@@ -142,12 +175,16 @@ _porrectio (
                  f32  d_z,
     constans Insidia* s)
 {
-    f32 x     = s->x - a->x;
-    f32 z     = s->z - a->z;
-    f32 ante  = x * d_x + z * d_z;
-    f32 latus = (f32)fabs((f64)(x * d_z - z * d_x));
+    f32 x      = s->x - a->x;
+    f32 z      = s->z - a->z;
+    f32 ante   = x * d_x + z * d_z;
+    f32 latus  = (f32)fabs((f64)(x * d_z - z * d_x));
     f32 l;
 
+    si (s->genus == INSIDIA_LINEA)
+    {
+        redde -1.0f;
+    }
     si (s->genus == INSIDIA_FUNIS)
     {
         /* funis infimus: saxum prope solum eum tangit */
@@ -220,7 +257,7 @@ insidiam_agere (
     Insidia* s;
         f32  signum;
 
-    si (   index >= INSIDIAE_MAXIMAE
+    si (   index                     >= INSIDIAE_MAXIMAE
         || i->singulae[index].status != INSIDIA_STAT)
     {
         redde FALSUM;
@@ -240,8 +277,8 @@ insidiam_agere (
 
             signum = ante == post ? signum : ante ? 1.0f : -1.0f;
         }
-        s->casus_x    = s->axis_x * signum;
-        s->casus_z    = s->axis_z * signum;
+        s->casus_x = s->axis_x * signum;
+        s->casus_z = s->axis_z * signum;
         s->velocitas  = IMPULSUS + IMPULSUS_NEXUS
             * (f32)(s->ordo < NEXUS_CELERES ? s->ordo : NEXUS_CELERES);
     }
@@ -294,6 +331,25 @@ _saxum_gradi (
     }
 }
 
+interior b32
+_intra (
+    constans Insidia* v,
+                 f32  x,
+                 f32  z,
+                 f32  radius)
+{
+    f32 d_x = v->x - x;
+    f32 d_z = v->z - z;
+
+    si (v->genus == INSIDIA_LINEA)
+    {
+        redde FALSUM;
+    }
+    redde v->genus == INSIDIA_FUNIS
+        ? insidiae_ad_funem(v, x, z, NIHIL) <= radius
+        : d_x * d_x + d_z * d_z <= radius * radius;
+}
+
 /* omnia stantia intra @radium puncti agere */
 interior vacuum
 _circum_agere (
@@ -306,17 +362,13 @@ _circum_agere (
 
     per (k = ZEPHYRUM; k < INSIDIAE_MAXIMAE; k++)
     {
-        constans Insidia* v = &i->singulae[k];
-                     f32  d_x = v->x - x;
-                     f32  d_z = v->z - z;
+        constans Insidia* v    = &i->singulae[k];
 
         si (v->status != INSIDIA_STAT)
         {
             perge;
         }
-        si (v->genus == INSIDIA_FUNIS
-            ? insidiae_ad_funem(v, x, z, NIHIL) <= radius
-            : d_x * d_x + d_z * d_z <= radius * radius)
+        si (_intra(v, x, z, radius))
         {
             (vacuum)insidiam_agere(i, k, x, z, FALSUM);
         }
@@ -329,13 +381,13 @@ _funem_gradi (
          i32  index,
          f32  dt)
 {
-    Insidia* s      = &i->singulae[index];
-        f32  x      = s->ad_x - s->x;
-        f32  z      = s->ad_z - s->z;
-        f32  l      = (f32)sqrt((f64)(x * x + z * z));
-        f32  prior  = s->cursus;
-        f32  primus = s->rupta * l;
-        f32  alter  = l - primus;
+    Insidia* s       = &i->singulae[index];
+        f32  x       = s->ad_x - s->x;
+        f32  z       = s->ad_z - s->z;
+        f32  l       = (f32)sqrt((f64)(x * x + z * z));
+        f32  prior   = s->cursus;
+        f32  primus  = s->rupta * l;
+        f32  alter   = l - primus;
 
     s->cursus += FLAMMAE_CELERITAS * dt;
     /* primo gradu prior 0 est: palus in ipso tactu quoque agit */
@@ -350,6 +402,24 @@ _funem_gradi (
     si (s->cursus >= primus && s->cursus >= alter)
     {
         s->status = INSIDIA_IACET;
+    }
+}
+
+interior vacuum
+_lineam_gradi (
+    Insidiae* i,
+         i32  index,
+         f32  dt)
+{
+    Insidia* s = &i->singulae[index];
+        f32  x = s->ad_x - s->x;
+        f32  z = s->ad_z - s->z;
+
+    s->cursus += FLAMMAE_CELERITAS * dt;
+    si (s->cursus * s->cursus >= x * x + z * z)
+    {
+        s->status = INSIDIA_IACET;
+        (vacuum)insidiam_agere(i, s->meta, s->x, s->z, VERUM);
     }
 }
 
@@ -394,6 +464,9 @@ insidiae_gradi (
             casus INSIDIA_FUNIS:
                 _funem_gradi(i, k, dt);
                 frange;
+            casus INSIDIA_LINEA:
+                _lineam_gradi(i, k, dt);
+                frange;
             casus INSIDIARUM_GENERA:
             ordinarius:
                 frange;
@@ -436,6 +509,46 @@ insidiae_praevidere (
     redde ludens.nexus;
 }
 
+i32
+insidiae_attingere (
+    constans Insidiae* i,
+                  i32  index,
+                  b32* vicinae)
+{
+    constans Insidia* s;
+                 i32  numerus = ZEPHYRUM;
+                 i32  k;
+
+    memset(vicinae, ZEPHYRUM, INSIDIAE_MAXIMAE * magnitudo(*vicinae));
+    si (index >= INSIDIAE_MAXIMAE)
+    {
+        redde ZEPHYRUM;
+    }
+    s = &i->singulae[index];
+    per (k = ZEPHYRUM; k < INSIDIAE_MAXIMAE; k++)
+    {
+        constans Insidia* v = &i->singulae[k];
+                     b32  ita;
+
+        si (k == index || v->status != INSIDIA_STAT)
+        {
+            perge;
+        }
+        ita = s->genus == INSIDIA_SAXUM
+            ? _porrectio(s, s->axis_x, s->axis_z, v) >= 0.0f
+                || _porrectio(s, -s->axis_x, -s->axis_z, v) >= 0.0f
+            : s->genus == INSIDIA_DOLIUM
+            ? _intra(v, s->x, s->z, INSIDIAE_DOLII_RADIUS)
+            : s->genus == INSIDIA_FUNIS
+            ? _intra(v, s->x, s->z, INSIDIAE_PALI_RADIUS)
+                || _intra(v, s->ad_x, s->ad_z, INSIDIAE_PALI_RADIUS)
+            : k == s->meta;
+        vicinae[k]  = ita;
+        numerus     += ita ? I : ZEPHYRUM;
+    }
+    redde numerus;
+}
+
 vacuum
 insidiae_colligere (
     Insidiae* i)
@@ -447,6 +560,17 @@ insidiae_colligere (
         si (i->singulae[k].status == INSIDIA_IACET)
         {
             i->singulae[k].status = INSIDIA_ABEST;
+        }
+    }
+    per (k = ZEPHYRUM; k < INSIDIAE_MAXIMAE; k++)
+    {
+        Insidia* s = &i->singulae[k];
+
+        si (   s->status == INSIDIA_STAT && s->genus == INSIDIA_LINEA
+            && (s->meta >= INSIDIAE_MAXIMAE
+            || i->singulae[s->meta].status != INSIDIA_STAT))
+        {
+            s->status = INSIDIA_ABEST;
         }
     }
     i->nexus = ZEPHYRUM;

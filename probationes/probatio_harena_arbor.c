@@ -325,26 +325,35 @@ _sectio_bulla (
     CREDO_FALSUM(a.patet);
 }
 
+hic_manens HarenaMerces _merces;
+
+interior vacuum
+_victos_parare (
+    CredoContextus* c)
+{
+    (vacuum)c;
+    memset(&_merces, ZEPHYRUM, magnitudo(_merces));
+}
+
 /* victi semel numerantur */
 interior vacuum
 _sectio_victi (
     CredoContextus* c)
 {
-hic_manens HarenaMerces merces;
           ArtesPraemium p;
              ArtesMores m = artes_mores_ordinarii();
                   Artes artes;
 
     (vacuum)c;
     memset(&p, ZEPHYRUM, magnitudo(p));
-    harena_merces_incipere(&merces, ZEPHYRUM, I);
+    harena_merces_incipere(&_merces, ZEPHYRUM, I);
     artes_incipere(&artes);
     CREDO_FALSUM(harena_arbor_victos_curare(&p, &artes, &m,
-        &merces));
-    merces.victi[ARTES_VICTUS_GIGAS] = II;
-    CREDO_VERUM(harena_arbor_victos_curare(&p, &artes, &m, &merces));
+        &_merces));
+    _merces.victi[ARTES_VICTUS_GIGAS] = II;
+    CREDO_VERUM(harena_arbor_victos_curare(&p, &artes, &m, &_merces));
     CREDO_FALSUM(harena_arbor_victos_curare(&p, &artes, &m,
-        &merces));
+        &_merces));
     CREDO_AEQUALIS_S32(artes.merita, II);
 }
 
@@ -436,7 +445,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
         NIHIL },
     { "reddere", _sectio_reddere, NIHIL, NIHIL, NIHIL, NIHIL },
     { "lineae", _sectio_lineae, NIHIL, NIHIL, NIHIL, NIHIL },
-    { "victi", _sectio_victi, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "victi", _sectio_victi, _victos_parare, NIHIL, NIHIL, NIHIL },
     { "caelum", _sectio_caelum, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

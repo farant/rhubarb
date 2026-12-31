@@ -484,14 +484,25 @@ _sectio_tabella (
     CREDO_VERUM(t.pagina == ARTES_PAGINA_ARBOR);
 }
 
+/* magna: non in acervo */
+hic_manens Missilia _missilia;
+hic_manens PugnaElementa _elementa;
+
+interior vacuum
+_librum_parare (
+    CredoContextus* c)
+{
+    (vacuum)c;
+    memset(&_missilia, ZEPHYRUM, magnitudo(_missilia));
+    memset(&_elementa, ZEPHYRUM, magnitudo(_elementa));
+}
+
 interior vacuum
 _sectio_liber (
     CredoContextus* c)
 {
              HarenaArtes h;
                    Artes a;
-     hic_manens Missilia m;
-hic_manens PugnaElementa e;
                      i32 k;
 
     (vacuum)c;
@@ -508,29 +519,31 @@ hic_manens PugnaElementa e;
     CREDO_GRADUS("sine eventibus nihil invenitur");
     harena_artes_incipere(&h);
     artes_incipere(&a);
-    missilia_incipere(&m);
-    pugna_elementa_incipere(&e);
-    harena_artes_gradi(&h, &a, &m, &e);
+    missilia_incipere(&_missilia);
+    pugna_elementa_incipere(&_elementa);
+    harena_artes_gradi(&h, &a, &_missilia, &_elementa);
     CREDO_AEQUALIS_I32(a.inventa, ZEPHYRUM);
 
     CREDO_GRADUS("una fracta: fractura; tres celeres: ruina");
-    e.eventuum                 = I;
-    e.eventus[ZEPHYRUM].genus  = PUGNA_ELEMENTA_EVENTUS_FRANGITUR;
-    harena_artes_gradi(&h, &a, &m, &e);
+    _elementa.eventuum = I;
+    _elementa.eventus[ZEPHYRUM].genus =
+        PUGNA_ELEMENTA_EVENTUS_FRANGITUR;
+    harena_artes_gradi(&h, &a, &_missilia, &_elementa);
     CREDO_VERUM(artes_inventum(&a, ARTES_CONCURSUS_FRANGIT));
     CREDO_VERUM(h.novus_restat > ZEPHYRUM);
-    harena_artes_gradi(&h, &a, &m, &e);
+    harena_artes_gradi(&h, &a, &_missilia, &_elementa);
     CREDO_FALSUM(artes_inventum(&a, ARTES_CONCURSUS_RUINA));
-    harena_artes_gradi(&h, &a, &m, &e);
+    harena_artes_gradi(&h, &a, &_missilia, &_elementa);
     CREDO_VERUM(artes_inventum(&a, ARTES_CONCURSUS_RUINA));
 
     CREDO_GRADUS("glans turris cum elemento, in volantem");
-    e.eventuum                                        = ZEPHYRUM;
-    m.tactorum                                        = I;
-    m.tacti[ZEPHYRUM].ex_turri                        = VERUM;
-    m.tacti[ZEPHYRUM].in_aere                         = VERUM;
-    m.tacti[ZEPHYRUM].forma.campi[IACTUS_ONUS_IGNIS]  = 1.0f;
-    harena_artes_gradi(&h, &a, &m, &e);
+    _elementa.eventuum =
+        ZEPHYRUM;
+    _missilia.tactorum                                        = I;
+    _missilia.tacti[ZEPHYRUM].ex_turri                        = VERUM;
+    _missilia.tacti[ZEPHYRUM].in_aere                         = VERUM;
+    _missilia.tacti[ZEPHYRUM].forma.campi[IACTUS_ONUS_IGNIS]  = 1.0f;
+    harena_artes_gradi(&h, &a, &_missilia, &_elementa);
     CREDO_VERUM(artes_inventum(&a, ARTES_CONCURSUS_HORTUS));
     CREDO_VERUM(artes_inventum(&a, ARTES_CONCURSUS_IN_AERE));
     CREDO_FALSUM(artes_inventum(&a, ARTES_CONCURSUS_TRIAS));
@@ -544,7 +557,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "ictus", _sectio_ictus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "conciliare", _sectio_conciliare, NIHIL, NIHIL, NIHIL, NIHIL },
     { "tabella", _sectio_tabella, NIHIL, NIHIL, NIHIL, NIHIL },
-    { "liber", _sectio_liber, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "liber", _sectio_liber, _librum_parare, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

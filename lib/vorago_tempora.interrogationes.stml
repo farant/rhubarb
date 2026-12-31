@@ -1,0 +1,23 @@
+<interrogationes unitas="vorago_tempora">
+
+  <interrogatio genus="quid">
+    <quaestio! (>where does the hole game keep its best times?
+    <responsum symbolum="vorago_tempora_aperire">In .rhubarb/servata/vorago/tempora.ludus in the home folder,
+      or in the folder given with -servata. Each time is saved with the
+      hash of its level, so a changed level starts without one.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>what happens when the best times cannot be saved?
+    <responsum symbolum="vorago_tempora_addere">The file stays as it is, the game goes on, and times are
+      kept in memory until it is closed.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>which run is recorded for the ghost?
+    <responsum symbolum="vorago_tempora_addere">The shortest one that has a recording. It can be slower than the
+      best time, if that was set before recordings existed; then the
+      ghost is the slower run until a faster one is recorded.</responsum>
+  </interrogatio>
+
+</interrogationes>

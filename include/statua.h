@@ -82,6 +82,9 @@ nomen structura {
                          * infra limen est exciditur */
     b32 emissiva;       /* lucem neglegit */
     b32 bilateralis;    /* tergum quoque pingitur */
+    b32 translucida;    /* tenuis (petalum): facies a sole aversa per
+                         * lucem transmissam fere ut adversa lucet
+                         * (via lucis sola); emissiva praevalet */
     b32 nivalis;        /* NIVEM accipit: cum scaena nivem habet
                          * (StatuaPictrixLux.nix) facies sursum
                          * spectantes albescunt. Structor omnibus
@@ -164,6 +167,10 @@ nomen structura {
     /* UMBRAM NON IACIT (res parvae cadentes: nix, folia): in via
      * lucis sola. Lucem et umbram aliarum rerum accipit ut ceterae */
     b32 sine_umbra;
+    /* UMBRA SOLA: non videtur, sed umbram iacit (cortex conclavis:
+     * sol per fenestras solas intrat, quamquam visor parietes
+     * proximos non videt). In via lucis sola */
+    b32 umbra_sola;
     /* RES HORIZONTIS (orbis-spec gradus IV b): terra ultra terram
      * longinquam. Pixela eius intra FORAMEN HORIZONTIS scaenae
      * (StatuaPictrixLux.foramen_horizontis: quadratum ubi terra
@@ -180,6 +187,22 @@ nomen structura {
      * caelo legibile maneat). Perforabilem vincit; cum longinqua aut
      * horizontis non iungitur. In via lucis sola */
     b32 ubique;
+    /* RES CEDENS (domus): pixela eius inter oculum et VELUM scaenae
+     * (StatuaPictrixLux.velum: persona) non pinguntur; umbram totam
+     * servat. Sine velo pictura eadem. In via lucis sola */
+    b32 cedens;
+    /* AQUA FLUENS (rivus, lapsus): umbram non iacit; ubi scaena
+     * taenias fluminum habet (StatuaPictrixLux.fluminum_*), in via
+     * lucis non pingitur: vocans eam ut flumen dat
+     * (statua_fluentum.h). Aliter color planus eius manet.
+     * Coordinatae verticum UNITATES sunt: s trans cursum, t via
+     * secundum cursum */
+    b32 fluens;
+    /* TEGMEN (tabula gressus operum, terrenum_tesserae.h): lamina
+     * tenuis (subgrunda, arcus, corona turris). Corpus cuius pedes
+     * supra sunt in ea stat; quod infra est sub ea ambulat. In
+     * pictura nihil valet */
+    b32 tegmen;
 } StatuaMateria;
 
 
@@ -227,6 +250,10 @@ nomen structura {
                                        * II alta); FALSUM: mensura
                                        * ignota, mundus statuam ad
                                        * altitudinem suam aptat */
+   structura StatuaTextus* textus;     /* geometria pictrici parata
+                                       * (statua_texere), NIHIL si
+                                       * nondum: pictrix eam ipsa
+                                       * parat */
 } Statua;
 
 /*

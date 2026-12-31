@@ -49,6 +49,7 @@ nomen structura {
     f32 latitudo;       /* a ripa ad ripam */
     f32 altitudo;       /* labrum supra pedem */
     f32 proiectum;      /* labrum tantum contra fluxum a pede */
+    f32 raritas;        /* 0 nebula plena .. 1 nulla (guttae manent) */
 } AspergoFons;
 
 /* campi lecti a vocante, scripti a bibliotheca sola. @particulae

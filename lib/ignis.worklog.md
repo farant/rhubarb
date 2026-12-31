@@ -30,3 +30,18 @@
   PNG writer overwrote the picture. Roll back BEFORE the capture (as
   tools/vorago.c does). Screen output was never affected. Check: a picture
   taken third in a series equals the same picture taken alone.
+
+## 2026-12-30 Barrels that roll farther
+
+- Measured on an open floor (radius 3.2, push 420, barrel 0.6 x 0.9 m).
+  Lying across the push at 2.8 m: 7.1 m before, 17.9 m now. At 3.3 m:
+  3.8 -> 9.9. Standing at 2.8: 2.8 -> 10.3, at 3.3: 1.8 -> 4.8.
+- What held them: (1) the fuse. Every barrel a blast could reach was lit
+  and gone 10 steps later, so the survivors were the ones hardly touched.
+  (2) The barrel had 8 sides, not 16: each facet it rolls over costs
+  about a third of the spin's energy. (3) Its weight. There is no
+  damping, and sleep came at the right time.
+- Sixteen sides alone roll on for 7 to 10 seconds, as on ice. So the
+  barrel has rolling resistance (0.15 of its radius): 3 to 5 seconds.
+  The two together make a slow push feel as before.
+- Settings live in IgnisDolium (ignis.h); yard and dungeon share it.

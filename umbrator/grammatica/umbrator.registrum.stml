@@ -52,11 +52,18 @@
     <locus titulus="tok_clausura"  species="token" absentia="'}' deest"/>
   </genus>
 
-  <genus titulus="membrum" nota="typus titulus [: sensus] ; intra truncum aut structuram">
+  <genus titulus="membrum" nota="typus titulus [series] [: sensus] ; intra truncum aut structuram">
     <locus titulus="tok_typus"   species="token"/>
     <locus titulus="tok_titulus" species="token" absentia="nomen membri deest"/>
+    <locus titulus="series"      species="nodus"/>
     <locus titulus="sensus"      species="nodus"/>
     <locus titulus="tok_finis"   species="token" absentia="';' deest"/>
+  </genus>
+
+  <genus titulus="series" nota="[ numerus ]: membrum trunci seriem esse">
+    <locus titulus="tok_apertura" species="token"/>
+    <locus titulus="tok_numerus"  species="token" absentia="longitudo seriei deest"/>
+    <locus titulus="tok_clausura" species="token" absentia="']' deest"/>
   </genus>
 
   <genus titulus="sensus" nota=": titulus - sensus a machina datus (positio, index_verticis)">
@@ -201,6 +208,13 @@
     <locus titulus="operandus"   species="nodus"/>
     <locus titulus="tok_punctum" species="token"/>
     <locus titulus="tok_titulus" species="token" absentia="nomen post '.' deest"/>
+  </genus>
+
+  <genus titulus="indicatio" nota="operandus [ index ]: elementum seriei trunci">
+    <locus titulus="operandus"    species="nodus"/>
+    <locus titulus="tok_apertura" species="token"/>
+    <locus titulus="index"        species="nodus" absentia="index intra '[ ]' deest"/>
+    <locus titulus="tok_clausura" species="token" absentia="']' deest"/>
   </genus>
 
   <genus titulus="grex" nota="( expressio )">

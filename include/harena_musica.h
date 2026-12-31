@@ -1,13 +1,16 @@
 /* harena_musica.h - QUOD CARMEN locus descensus velit
  *
- * Purus: descensum legit, titulum libri (carmina.stml) dat; sonus_musicus
- * mutationem ipse lenit.
+ * Purus: descensum legit, titulum libri (carmina.stml) dat;
+ * sonus_musicus mutationem ipse lenit.
  *
  * Sola hypogei: thema soli (cella, cisterna, caverna). Dum custos aulae
  * vigilat: carmen custodis (gigas lapideus, truces). Custode victo aut
  * iterum dormiente carmen soli redit, ubi intermissum est
- * (sonus_musicus.h INTERMISSUM). Bellum suum habet; sola a latere,
- * vorago, circus: nullum.
+ * (sonus_musicus.h INTERMISSUM).
+ *
+ * Bellum, sola a latere, carrus suum quodque habent. Vorago donec
+ * foramen clauditur; circus a signo initii usque ad metam: ante et
+ * post silent.
  *
  * USUS:
  *   quoque gradu: harena_sonum_musicae(sonus, harena_musica_carmen(d),
@@ -23,7 +26,8 @@
 #include "harena_descensus.h"
 
 #define HARENA_MUSICAE_TRANSITUS          DCCC   /* ms */
-#define HARENA_MUSICAE_TRANSITUS_VICTIS   MMDC   /* custos cadit */
+/* custos cadit, foramen clauditur, meta */
+#define HARENA_MUSICAE_TRANSITUS_VICTIS   MMDC
 
 /* litterae staticae; NIHIL: silentium */
 constans character*

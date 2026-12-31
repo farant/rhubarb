@@ -3,14 +3,17 @@
 #
 # Ex lib/umbratores/*.umbrator per tools/umbrator.c (aedilis struit;
 # project-specs/umbrator-spec.md VI) structurae C truncorum, nomina
-# introituum, larvae rerum et textus HLSL, in quattuor paria plagularum
+# introituum, larvae rerum et textus HLSL, in quinque paria plagularum
 # (include/T.h, lib/T.c):
 #
 #   statua_pictrix_umbratores    umbratores scaenae
 #   pictrix_ordo_umbratores      monstrator metarum
+#   lux_resultans_umbratores     lux resultans in locis clausis
 #   pictrix_specimen_umbratores  statua speciminis
+#   imagines_schirmi_umbratores  imagines super scaenam
 #   pictrix_probatio_umbratores  umbratores probationum machinae
 #                                (ex probationes/fixa/pictrix)
+#   lamina_umbratores            rectangulum in schirmo manens
 #
 # Usus: ./tools/umbratores_generare.sh            # scribit
 #       ./tools/umbratores_generare.sh -probare   # recens? 0/1 (2 fractum)
@@ -24,7 +27,9 @@ RADIX_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$RADIX_DIR"
 
 PARIA="statua_pictrix_umbratores pictrix_ordo_umbratores
-pictrix_specimen_umbratores pictrix_probatio_umbratores"
+pictrix_specimen_umbratores imagines_schirmi_umbratores
+pictrix_probatio_umbratores lamina_umbratores
+lux_resultans_umbratores"
 FONTES="lib/umbratores"
 FIXA="probationes/fixa/pictrix"
 PROBARE=0
@@ -60,27 +65,46 @@ generare () {
             "$BIN" generare -caput "$2/$1.h" -corpus "$3/$1.c" \
                 planus="$FONTES/planus.umbrator" \
                 umbrosus="$FONTES/umbrosus.umbrator" \
+                purgator="$FONTES/purgator.umbrator" \
                 lucidus="$FONTES/lucidus.umbrator" \
+                antrum="$FONTES/antrum.umbrator" \
+                apertus="$FONTES/apertus.umbrator" \
+                simplex="$FONTES/simplex.umbrator" \
                 herbosus="$FONTES/herbosus.umbrator" \
+                herba_focorum="$FONTES/herba_focorum.umbrator" \
                 caelum="$FONTES/caelum.umbrator" \
                 nebula="$FONTES/nebula.umbrator" \
                 aqua="$FONTES/aqua.umbrator" \
                 flumen="$FONTES/flumen.umbrator" \
                 vapor="$FONTES/vapor.umbrator" \
+                scintilla="$FONTES/scintilla.umbrator" \
                 acies="$FONTES/acies.umbrator" \
                 tonus="$FONTES/tonus.umbrator" >/dev/null ;;
+        lux_resultans_umbratores)
+            "$BIN" generare -caput "$2/$1.h" -corpus "$3/$1.c" \
+                facies="$FONTES/cascadae_facies.umbrator" \
+                radii="$FONTES/cascadae_radii.umbrator" \
+                summa="$FONTES/cascadae_summa.umbrator" \
+                reticulum="$FONTES/reticulum.umbrator" >/dev/null ;;
         pictrix_ordo_umbratores)
             "$BIN" generare -caput "$2/$1.h" -corpus "$3/$1.c" \
                 monstrator="$FONTES/monstrator.umbrator" >/dev/null ;;
         pictrix_specimen_umbratores)
             "$BIN" generare -caput "$2/$1.h" -corpus "$3/$1.c" \
                 specimen="$FONTES/specimen.umbrator" >/dev/null ;;
+        imagines_schirmi_umbratores)
+            "$BIN" generare -caput "$2/$1.h" -corpus "$3/$1.c" \
+                imago_schirmi="$FONTES/imago_schirmi.umbrator" \
+                >/dev/null ;;
         pictrix_probatio_umbratores)
             "$BIN" generare -caput "$2/$1.h" -corpus "$3/$1.c" \
                 basis="$FIXA/basis.umbrator" \
                 excisor="$FIXA/excisor.umbrator" \
                 instantiae="$FIXA/instantiae.umbrator" \
                 ordinis="$FIXA/ordinis.umbrator" >/dev/null ;;
+        lamina_umbratores)
+            "$BIN" generare -caput "$2/$1.h" -corpus "$3/$1.c" \
+                lamina="$FONTES/lamina.umbrator" >/dev/null ;;
         *) return 2 ;;
     esac
 }

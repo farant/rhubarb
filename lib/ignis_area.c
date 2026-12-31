@@ -6,8 +6,6 @@
 #include <string.h>
 
 #define LUSOR             VI
-#define DOLII_LATERA      VIII
-#define DOLII_DENSITAS    170.0f
 #define CISTAE_DENSITAS   280.0f
 #define LUSORIS_CELERITAS 4.5f
 #define IACTUS_CELERITAS  8.0f
@@ -75,6 +73,9 @@ ignis_aream_creare (
     area->mores           = ignis_mores_ordinarii();
     area->mores.radius    = 3.2f;
     area->mores.impulsus  = 420.0f;
+    /* ora tacta non accenditur: volvitur */
+    area->mores.limen             = 0.4f;
+    area->mores.celeritas_maxima  = 9.0f;
     redde area->mundus && ignis_aream_incipere(area);
 }
 
@@ -84,17 +85,15 @@ _corpus_ponere (
          CorporaCorporisGenus  genus,
            StereometriaVector  locus,
         constans CorporaForma* forma,
-                          f32  densitas,
+      constans CorporaMateria* materia,
                           b32* bene)
 {
-      CorporaMateria materia  = corpora_materia_ordinaria();
-        CorporaSitus situs    = corpora_situs_identitas();
+        CorporaSitus situs = corpora_situs_identitas();
     CorporaManubrium m;
 
-    materia.densitas  = densitas;
-    situs.positio     = locus;
-    m                 = corpora_addere(mundus, genus, &situs);
-    *bene = corpora_formam_addere(mundus, m, forma, NIHIL, &materia)
+    situs.positio  = locus;
+    m              = corpora_addere(mundus, genus, &situs);
+    *bene = corpora_formam_addere(mundus, m, forma, NIHIL, materia)
         && *bene;
     redde m;
 }
@@ -103,28 +102,15 @@ interior b32
 _dolia_ponere (
     IgnisArea* a)
 {
-    StereometriaVector puncta[DOLII_LATERA * II];
-       CorporaConvexum solidum;
-          CorporaForma forma;
-                   b32 bene = VERUM;
-                   i32 k;
+         IgnisDolium dolium = ignis_dolium_ordinarium(
+             IGNIS_DOLII_RADIUS, IGNIS_DOLII_ALTITUDO);
+     CorporaConvexum solidum;
+      CorporaMateria materia;
+        CorporaForma forma;
+                 b32 bene = VERUM;
+                 i32 k;
 
-    per (k = ZEPHYRUM; k < DOLII_LATERA; k++)
-    {
-        /* octagonum: sinus et cosinus computati, non ex math.h */
-        hic_manens constans f32 COS[DOLII_LATERA] = {
-            0.92388f, 0.38268f, -0.38268f, -0.92388f,
-            -0.92388f, -0.38268f, 0.38268f, 0.92388f
-        };
-        f32 x = COS[k] * IGNIS_DOLII_RADIUS;
-        f32 z = COS[(k + VI) % DOLII_LATERA] * IGNIS_DOLII_RADIUS;
-
-        puncta[k] = _v(x, IGNIS_DOLII_ALTITUDO * 0.5f, z);
-        puncta[k + DOLII_LATERA] = _v(x, -IGNIS_DOLII_ALTITUDO * 0.5f,
-            z);
-    }
-    si (corpora_convexum_struere(puncta, DOLII_LATERA * II, &solidum)
-        != CORPORA_CONVEXUM_BONUM)
+    si (!ignis_dolium_struere(&dolium, &solidum, &materia))
     {
         redde FALSUM;
     }
@@ -133,7 +119,7 @@ _dolia_ponere (
     {
         ignis_ponere(&a->dolia[k], _corpus_ponere(a->mundus,
             CORPORA_MOBILE, _v(DOLIA[k][0], IGNIS_DOLII_ALTITUDO * 0.5f,
-            DOLIA[k][I]), &forma, DOLII_DENSITAS, &bene));
+            DOLIA[k][I]), &forma, &materia, &bene));
     }
     redde bene;
 }
@@ -144,10 +130,12 @@ _cistas_ponere (
     IgnisArea* a)
 {
     CorporaConvexum solidum;
+     CorporaMateria materia = corpora_materia_ordinaria();
        CorporaForma forma;
                 b32 bene = VERUM;
                 i32 k;
 
+    materia.densitas = CISTAE_DENSITAS;
     si (corpora_convexum_capsa(_v(IGNIS_CISTAE_DIMIDIUM,
         IGNIS_CISTAE_DIMIDIUM, IGNIS_CISTAE_DIMIDIUM), &solidum)
         != CORPORA_CONVEXUM_BONUM)
@@ -163,7 +151,7 @@ _cistas_ponere (
         a->cistae[k] = _corpus_ponere(a->mundus, CORPORA_MOBILE,
             _v(strues + 0.64f * (f32)(k % III), IGNIS_CISTAE_DIMIDIUM
             * (1.0f + 2.0f * (f32)(k % IX / III)), z), &forma,
-            CISTAE_DENSITAS, &bene);
+            &materia, &bene);
     }
     redde bene;
 }
@@ -201,7 +189,7 @@ ignis_aream_incipere (
         }
         forma = corpora_forma_convexum(&solidum);
         (vacuum)_corpus_ponere(a->mundus, CORPORA_FIXUM, MURI[k].medium,
-            &forma, 1000.0f, &bene);
+            &forma, NIHIL, &bene);
     }
     bene = bene && _dolia_ponere(a) && _cistas_ponere(a);
     per (k = ZEPHYRUM; k < IGNIS_AREAE_METAE; k++)
@@ -213,7 +201,7 @@ ignis_aream_incipere (
         p->z     = PERSONAE[k][I];
         p->vita  = IGNIS_AREAE_VITA;
         p->corpus  = _corpus_ponere(a->mundus, CORPORA_DUCTUM, _v(p->x,
-            0.0f, p->z), &capsula, 1000.0f, &bene);
+            0.0f, p->z), &capsula, NIHIL, &bene);
     }
     redde bene;
 }

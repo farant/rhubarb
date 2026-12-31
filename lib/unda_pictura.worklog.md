@@ -11,3 +11,9 @@ is taken as an egg of 1.9 x 1.3 x 1.1. A slab beyond the character hides
 nothing and stays, so the crest still rises. The first version pushed the slab
 down instead: after a jump the crest hangs in the air over a cliff, and it sank
 right into the view. That the crest can hang in the air is not changed.
+
+Checked from the surfing side the same day (seed 7, start 129 1386, the wave
+left with its button while running on): before, the camera ended inside the
+crest; now the slabs in the line vanish and the ones beside it stay, so the
+burst is still there. A second fix (crest open in the middle) was written and
+thrown away: one mechanism is enough.

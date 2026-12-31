@@ -1,0 +1,27 @@
+<interrogationes unitas="sceletus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I ask any two-legged model where its knees and elbows are?
+    <responsum symbolum="sceletus_legere sceletus_habitum_metiri">sceletus_legere
+      finds the joints by their names, house names or the English ones of
+      bought models. sceletus_habitum_metiri then turns one frame of
+      matrices into joint positions, angles, the height of each sole and
+      the centre of weight.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>which way does a knee or a foot point, and how far may it go?
+    <responsum symbolum="sceletus_fines">For knee and foot direction 0 is
+      forward, plus is outward and 180 is backward. sceletus_fines gives
+      the smallest and largest value of every measure in degrees.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why are the angles measured from joint positions and not read from the rotations of the nodes?
+    <responsum symbolum="sceletus_habitum_metiri">A shin can be twisted
+      about its own length without anyone seeing it, and every model
+      builds its rest pose differently. Positions show what the eye
+      sees.</responsum>
+  </interrogatio>
+
+</interrogationes>

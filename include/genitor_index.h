@@ -12,7 +12,11 @@
 #include "latina.h"
 #include "mandatum.h"
 
-#define GENITOR_INDEX_ORDINES   XXIV
+/* plures quam genitores registri (GENITORES_MAXIMI) cum reditu */
+#define GENITOR_INDEX_ORDINES   CXXVIII
+/* tot ordines simul visi sufficiunt: index longior volvitur, non
+ * minuitur */
+#define GENITOR_INDEX_COMMODI   XVI
 #define GENITOR_INDEX_COLUMNAE  XL
 
 nomen structura {
@@ -22,6 +26,11 @@ nomen structura {
           i32 numerus;
           s32 electus;   /* -I: nullus (nota sola) */
           b32 apertus;
+    /* ordines simul visi (0: omnes); plures circa electum volvuntur.
+     * genitor_index_aptare ponit */
+          i32 fenestra;
+    /* tot ordines ULTIMI (reditus) semper videntur */
+          i32 fixi;
     /* linea auxilii sub ordinibus */
     character auxilium[GENITOR_INDEX_COLUMNAE + I];
 } GenitorIndex;
@@ -68,6 +77,20 @@ genitor_index_scala (
     constans GenitorIndex* x,
                       s32  altitudo_picturae,
                       s32  margo);
+
+/* scalam (non supra @scala_summa) et fenestram ad altitudinem picturae
+ * aptare: index brevis totus videtur, longus volvitur. Redde: scala */
+i32
+genitor_index_aptare (
+    GenitorIndex* x,
+             s32  altitudo_picturae,
+             s32  margo,
+             i32  scala_summa);
+
+/* ordo primus partis volubilis qui nunc videtur */
+i32
+genitor_index_primus (
+    constans GenitorIndex* x);
 
 /* indicem apertum in angulo (x, y) pingere; clausus: nihil */
 vacuum

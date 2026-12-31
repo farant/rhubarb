@@ -759,6 +759,21 @@ _aqua_est (
     redde FALSUM;
 }
 
+/* magna: non in acervo */
+hic_manens s32 _agmen[CAMPUS];
+hic_manens i8 _visae[CAMPUS];
+hic_manens Ludus _natans;
+
+interior vacuum
+_aquam_parare (
+    CredoContextus* c)
+{
+    (vacuum)c;
+    memset(_agmen, ZEPHYRUM, magnitudo(_agmen));
+    memset(_visae, ZEPHYRUM, magnitudo(_visae));
+    memset(&_natans, ZEPHYRUM, magnitudo(_natans));
+}
+
 /* quo lusor a scala natans, scandens, ambulans pervenire possit;
  * altitudines humiles omnes ascendi posse sumit */
 interior vacuum
@@ -766,7 +781,6 @@ _inundare (
     constans Ludus* l,
                 i8* visae)
 {
-    hic_manens s32 agmen[CAMPUS];
                s32 caput = ZEPHYRUM;
                s32 cauda = ZEPHYRUM;
                s32 k;
@@ -776,13 +790,13 @@ _inundare (
     k = (s32)((l->p.athletae[ZEPHYRUM].z + (f32)CAMPI_Z * 0.25f) * 2.0f)
         * CAMPI_X + (s32)((l->p.athletae[ZEPHYRUM].x
             + (f32)CAMPI_X * 0.25f) * 2.0f);
-    visae[k]        = I;
-    agmen[cauda++]  = k;
+    visae[k]         = I;
+    _agmen[cauda++]  = k;
     dum (caput < cauda)
     {
         f32 y;
 
-        k = agmen[caput++];
+        k = _agmen[caput++];
         (vacuum)_aqua_est(l, _campi_x(k), _campi_z(k), &y);
         per (j = ZEPHYRUM; j < IV; j++)
         {
@@ -807,8 +821,8 @@ _inundare (
             si (   fabs((f64)(x - _campi_x(n))) < 0.02
                 && fabs((f64)(z - _campi_z(n))) < 0.02)
             {
-                visae[n]        = I;
-                agmen[cauda++]  = n;
+                visae[n]         = I;
+                _agmen[cauda++]  = n;
             }
         }
     }
@@ -824,7 +838,7 @@ _attingitur (
 
     per (k = ZEPHYRUM; k < CAMPUS; k++)
     {
-        si (visae[k] && harena_hypogeum_cubiculum(&l->h, _campi_x(k),
+        si (   visae[k] && harena_hypogeum_cubiculum(&l->h, _campi_x(k),
             _campi_z(k), 0.5f) == cubiculum)
         {
             redde VERUM;
@@ -841,7 +855,6 @@ _ex_aqua_exire (
                f32  x,
                f32  z)
 {
-    hic_manens Ludus l;
                i32 j;
                i32 k;
 
@@ -849,14 +862,15 @@ _ex_aqua_exire (
     {
         PugnaVoluntas v = _quies();
 
-        v.x  = j == ZEPHYRUM ? 1.0f : (j == I ? -1.0f : 0.0f);
-        v.z  = j == II ? 1.0f : (j == III ? -1.0f : 0.0f);
-        l    = *initium;
+        v.x      = j == ZEPHYRUM ? 1.0f : (j == I ? -1.0f : 0.0f);
+        v.z      = j == II ? 1.0f : (j == III ? -1.0f : 0.0f);
+        _natans  = *initium;
         si (j == IV)
         {
             f32 d;
 
-            harena_hypogeum_medium(&l.h, harena_hypogeum_cubiculum(&l.h,
+            harena_hypogeum_medium(&_natans.h,
+                harena_hypogeum_cubiculum(&_natans.h,
                 x, z, 0.0f), &v.x, &v.z);
             v.x  -= x;
             v.z  -= z;
@@ -864,13 +878,13 @@ _ex_aqua_exire (
             v.x  /= d;
             v.z  /= d;
         }
-        _athletam_ponere(&l, x, z);
-        l.p.athletae[ZEPHYRUM].y = HARENA_HYPOGEUM_NATANS;
+        _athletam_ponere(&_natans, x, z);
+        _natans.p.athletae[ZEPHYRUM].y = HARENA_HYPOGEUM_NATANS;
         per (k = ZEPHYRUM; k < CCC; k++)
         {
-            _gradus(&l, v, I);
-            si (   l.p.athletae[ZEPHYRUM].in_solo
-                && l.p.athletae[ZEPHYRUM].y > -0.01f)
+            _gradus(&_natans, v, I);
+            si (   _natans.p.athletae[ZEPHYRUM].in_solo
+                && _natans.p.athletae[ZEPHYRUM].y > -0.01f)
             {
                 redde VERUM;
             }
@@ -883,25 +897,24 @@ interior vacuum
 _sectio_natat (
     CredoContextus* c)
 {
-    hic_manens constans s32 SOLA_AQUOSA[III] = { 3, 7, 12 };
-    hic_manens i8  visae[CAMPUS];
-            Ludus  l;
-     PugnaAthleta* a = &l.p.athletae[ZEPHYRUM];
-    PugnaVoluntas  v = _quies();
-              f32  x         = 0.0f;
-              f32  z         = 0.0f;
-              f32  y;
-              f32  altissima = -9.0f;
-              i32  lacus     = ZEPHYRUM;
-              i32  clausi    = ZEPHYRUM;
-              i32  transiti  = ZEPHYRUM;
-              i32  sine_clave = ZEPHYRUM;
-              i32  sine_fine = ZEPHYRUM;
-              i32  vigiles   = ZEPHYRUM;
-              i32  laesi     = ZEPHYRUM;
-              i32  haerent   = ZEPHYRUM;
-              i32  k;
-              s32  j;
+    hic_manens constans s32  SOLA_AQUOSA[III] = { 3, 7, 12 };
+                      Ludus  l;
+               PugnaAthleta* a = &l.p.athletae[ZEPHYRUM];
+              PugnaVoluntas  v = _quies();
+                        f32  x = 0.0f;
+                        f32  z = 0.0f;
+                        f32  y;
+                        f32  altissima   = -9.0f;
+                        i32  lacus       = ZEPHYRUM;
+                        i32  clausi      = ZEPHYRUM;
+                        i32  transiti    = ZEPHYRUM;
+                        i32  sine_clave  = ZEPHYRUM;
+                        i32  sine_fine   = ZEPHYRUM;
+                        i32  vigiles     = ZEPHYRUM;
+                        i32  laesi       = ZEPHYRUM;
+                        i32  haerent     = ZEPHYRUM;
+                        i32  k;
+                        s32  j;
 
     (vacuum)c;
     CREDO_GRADUS("sola aquosa: III, VII, XII; cetera non");
@@ -919,14 +932,14 @@ _sectio_natat (
         CREDO_VERUM(_cisterna(&l, (i64)k + I,
             SOLA_AQUOSA[k % III]));
         l.h.gigantis = NIHIL;
-        _inundare(&l, visae);
-        transiti    += _attingitur(&l, visae, l.h.solum.trochlea) ? I
+        _inundare(&l, _visae);
+        transiti    += _attingitur(&l, _visae, l.h.solum.trochlea) ? I
             : ZEPHYRUM;
-        sine_clave  += _attingitur(&l, visae, l.h.solum.clavis)
+        sine_clave  += _attingitur(&l, _visae, l.h.solum.clavis)
             ? ZEPHYRUM : I;
         per (j = ZEPHYRUM; j < CAMPUS; j += 7)
         {
-            si (!visae[j] || !_aqua_est(&l, _campi_x(j), _campi_z(j),
+            si (!_visae[j] || !_aqua_est(&l, _campi_x(j), _campi_z(j),
                 &y))
             {
                 perge;
@@ -955,8 +968,8 @@ _sectio_natat (
             _gradus(&l, _quies(), I);
             _athletam_ponere(&l, tutus_x, tutus_z);
         }
-        _inundare(&l, visae);
-        sine_fine += l.h.porta && _attingitur(&l, visae,
+        _inundare(&l, _visae);
+        sine_fine += l.h.porta && _attingitur(&l, _visae,
             l.h.solum.trochlea) ? ZEPHYRUM : I;
     }
     imprimere("natatio: %u loci in aqua\n", lacus);
@@ -970,10 +983,11 @@ _sectio_natat (
     per (k = I, j = CAMPUS; k < C && j == CAMPUS; k++)
     {
         (vacuum)_cisterna(&l, (i64)k, (s32)III);
-        _inundare(&l, visae);
+        _inundare(&l, _visae);
         per (j = ZEPHYRUM; j < CAMPUS; j++)
         {
-            si (visae[j] && _aqua_est(&l, _campi_x(j), _campi_z(j), &y))
+            si (   _visae[j]
+                && _aqua_est(&l, _campi_x(j), _campi_z(j), &y))
             {
                 frange;
             }
@@ -983,8 +997,8 @@ _sectio_natat (
     x = _campi_x(j);
     z = _campi_z(j);
     _athletam_ponere(&l, x, z);
-    a->y = 1.0f;
-    k    = (i32)a->vita;
+    a->y  = 1.0f;
+    k     = (i32)a->vita;
     _gradus(&l, _quies(), CC);
     CREDO_AEQUALIS_S32(a->vita, (s32)k);
     CREDO_VERUM(a->natat && a->in_solo);
@@ -1082,10 +1096,11 @@ _sectio_natat (
     per (k = I, j = CAMPUS; k < C && j == CAMPUS; k++)
     {
         (vacuum)_cisterna(&l, (i64)k, (s32)III);
-        _inundare(&l, visae);
+        _inundare(&l, _visae);
         per (j = ZEPHYRUM; j < CAMPUS; j++)
         {
-            si (visae[j] && _aqua_est(&l, _campi_x(j), _campi_z(j), &y))
+            si (   _visae[j]
+                && _aqua_est(&l, _campi_x(j), _campi_z(j), &y))
             {
                 frange;
             }
@@ -1355,7 +1370,7 @@ _sectio_dolia (
     CREDO_GRADUS("dolium vicinum paulo post sequitur");
     CREDO_AEQUALIS_S32((s32)l.h.dolia[hic + I].status,
         (s32)HARENA_DOLIUM_ARDET);
-    _gradus(&l, _quies(), XIV);
+    _gradus(&l, _quies(), XXX);
     CREDO_AEQUALIS_S32((s32)l.h.dolia[hic + I].status,
         (s32)HARENA_DOLIUM_ABEST);
 
@@ -1667,7 +1682,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "duo", _sectio_duo, NIHIL, NIHIL, NIHIL, NIHIL },
     { "saltus", _sectio_saltus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "hiatus", _sectio_hiatus, NIHIL, NIHIL, NIHIL, NIHIL },
-    { "natatio", _sectio_natat, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "natatio", _sectio_natat, _aquam_parare, NIHIL, NIHIL,
+        NIHIL },
     { "addita", _sectio_addita, NIHIL, NIHIL, NIHIL, NIHIL },
     { "dolia", _sectio_dolia, NIHIL, NIHIL, NIHIL, NIHIL },
     { "dolia mota", _sectio_dolia_mota, NIHIL, NIHIL, NIHIL, NIHIL },

@@ -9,6 +9,7 @@
 #define TRANSITUS_INTUS  0.35f     /* a limine foras: corpus portae fundum
                                    * ad 0 tangit, hic iam nigro proximum */
 #define TRANSITUS_LATUS  1.3f      /* inter postes */
+#define PUNCTA_QUADRI    VIII      /* cellae examinandae per quadrum */
 
 b32
 ambulator_antra_incipere (
@@ -28,8 +29,8 @@ ambulator_antra_incipere (
         {
             redde FALSUM;
         }
-        a->formae[k]    = s.pictura;
-        a->solida[k]    = s.gressus;
+        a->formae[k] = s.pictura;
+        a->solida[k] = s.gressus;
         a->matrices[k]  = (StereometriaMatrix*)piscina_allocare(piscina,
             (memoriae_index)s.pictura->nodorum
                 * magnitudo(StereometriaMatrix));
@@ -84,27 +85,87 @@ _colligere (
     redde mutata || a->numerus != prior;
 }
 
+/* cellam unam examinare, si castella eius iam nota sunt */
+interior vacuum
+_cellam_curare (
+            AmbulatorAntra* a,
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z)
+{
+    s32 c_x;
+    s32 c_z;
+
+    si (!antra_cellam_petere(&a->antra, x, z, &c_x, &c_z))
+    {
+        redde;
+    }
+    regio = castella_loca_cellae(a->sedes, regio, ANTRUM_CELLA, c_x,
+        c_z);
+    si (regio)
+    {
+        (vacuum)antra_curare(&a->antra, regio, x, z);
+    }
+}
+
 vacuum
 ambulator_antra_omnia (
-           AmbulatorAntra* a,
+            AmbulatorAntra* a,
     constans TerrenumRegio* regio,
                        f32  x,
                        f32  z)
 {
     i32 k;
 
-    per (k = ZEPHYRUM; a->valet && k < ANTRA_VICINA
+    /* cella una per vocatum, aut castellum unum ante eam */
+    per (k = ZEPHYRUM; a->valet && k < ANTRA_VICINA * V
         && !antra_quieta(&a->antra); k++)
     {
-        /* cella una per vocatum */
-        (vacuum)antra_curare(&a->antra, regio, x, z);
+        _cellam_curare(a, regio, x, z);
     }
     (vacuum)_colligere(a);
 }
 
+/* idem per gradus: cella pars parva quadro quoque examinatur, ne unum
+ * quadrum totam ferat. Responsum idem est ac _cellam_curare */
+interior vacuum
+_cellam_gradui (
+            AmbulatorAntra* a,
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z)
+{
+    s32 c_x;
+    s32 c_z;
+
+    si (!antra_cellam_petere(&a->antra, x, z, &c_x, &c_z))
+    {
+        a->quaeritur = FALSUM;
+        redde;
+    }
+    regio = castella_loca_cellae(a->sedes, regio, ANTRUM_CELLA, c_x,
+        c_z);
+    si (!regio)
+    {
+        redde;               /* castellum unum lectum est: satis */
+    }
+    si (   !a->quaeritur || a->quaestio.cella_x != c_x
+        || a->quaestio.cella_z != c_z)
+    {
+        antrum_quaestionem_incipere(&a->quaestio, a->antra.semen,
+            a->antra.pars, c_x, c_z);
+        a->quaeritur = VERUM;
+    }
+    si (antrum_quaestionem_gradui(&a->quaestio, regio, PUNCTA_QUADRI))
+    {
+        (vacuum)antra_responsum_ponere(&a->antra, &a->quaestio);
+        a->quaeritur = FALSUM;
+    }
+}
+
 b32
 ambulator_antra_curare (
-           AmbulatorAntra* a,
+            AmbulatorAntra* a,
     constans TerrenumRegio* regio,
                        f32  x,
                        f32  z)
@@ -113,7 +174,7 @@ ambulator_antra_curare (
     {
         redde FALSUM;
     }
-    (vacuum)antra_curare(&a->antra, regio, x, z);
+    _cellam_gradui(a, regio, x, z);
     redde _colligere(a);
 }
 
@@ -159,9 +220,9 @@ ambulator_antra_propinquum (
     {
         redde NIHIL;
     }
-    d_x  = x - os->x;
-    d_y  = y - os->y;
-    d_z  = z - os->z;
+    d_x = x - os->x;
+    d_y = y - os->y;
+    d_z = z - os->z;
     si (   d_x * d_x + d_z * d_z > LIMINIS_RADIUS * LIMINIS_RADIUS
         || d_y > LIMINIS_ALTUM || d_y < -LIMINIS_ALTUM)
     {
@@ -185,8 +246,8 @@ ambulator_antra_transitum (
     {
         redde NIHIL;
     }
-    foras  = (x - os->x) * os->foras_x + (z - os->z) * os->foras_z;
-    latus  = (x - os->x) * os->foras_z - (z - os->z) * os->foras_x;
+    foras = (x - os->x) * os->foras_x + (z - os->z) * os->foras_z;
+    latus = (x - os->x) * os->foras_z - (z - os->z) * os->foras_x;
     redde foras < TRANSITUS_INTUS && latus < TRANSITUS_LATUS
         && latus > -TRANSITUS_LATUS ? os : NIHIL;
 }

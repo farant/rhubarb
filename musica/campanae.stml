@@ -1,0 +1,70 @@
+<!-- campanae.stml - campanae ex partibus evanescentibus (grammatica:
+     include/campana_liber.h).
+
+     Audire sine aedificatione:
+       bin/campana_audire musica/campanae.stml -via x.wav
+
+     FORMA ecclesiae: rationes quinque primae (murmur, prima, tertia
+     minor, quinta, nominalis) campanae verae sunt (tonus D5); acutiores
+     et morae notitia communi positae, non ex inscriptione mensuratae.
+     Formae ceterae ad aurem positae: homo eas nondum probavit. -->
+<campanae>
+
+  <forma titulus="ecclesiae" tonus="410" diametrum="0.7" pondus="620">
+    <pars ratio="0.500" vis="0.55" mora="26"/>
+    <pars ratio="1.000" vis="0.75" mora="13"/>
+    <pars ratio="1.183" vis="0.90" mora="12"/>
+    <pars ratio="1.506" vis="0.16" mora="6"/>
+    <pars ratio="2.000" vis="1.00" mora="5"/>
+    <pars ratio="2.514" vis="0.30" mora="2.4"/>
+    <pars ratio="2.662" vis="0.26" mora="2.8"/>
+    <pars ratio="3.011" vis="0.75" mora="3.2"/>
+    <pars ratio="4.166" vis="0.62" mora="2.2"/>
+    <pars ratio="5.433" vis="0.50" mora="1.5"/>
+    <pars ratio="6.796" vis="0.40" mora="1.1"/>
+    <pars ratio="8.215" vis="0.30" mora="0.8"/>
+    <pars ratio="9.710" vis="0.22" mora="0.55"/>
+    <pars ratio="11.28" vis="0.16" mora="0.4"/>
+  </forma>
+
+  <!-- campana manualis: nota et duodecima solae, dulcis -->
+  <forma titulus="manualis" tonus="115" diametrum="0.13" pondus="230">
+    <pars ratio="1.000" vis="1.00" mora="5.5"/>
+    <pars ratio="3.000" vis="0.55" mora="2.4"/>
+    <pars ratio="4.230" vis="0.07" mora="0.8"/>
+    <pars ratio="5.930" vis="0.12" mora="0.6"/>
+    <pars ratio="8.900" vis="0.06" mora="0.3"/>
+  </forma>
+
+  <!-- lamina ferrea plicata: brevis, sine nota certa -->
+  <forma titulus="laminae" tonus="85" diametrum="0.13" pondus="260">
+    <pars ratio="1.00" vis="1.00" mora="0.55"/>
+    <pars ratio="1.47" vis="0.85" mora="0.45"/>
+    <pars ratio="2.09" vis="0.50" mora="0.34"/>
+    <pars ratio="2.56" vis="0.62" mora="0.30"/>
+    <pars ratio="3.39" vis="0.45" mora="0.22"/>
+    <pars ratio="4.18" vis="0.35" mora="0.18"/>
+    <pars ratio="5.60" vis="0.28" mora="0.12"/>
+    <pars ratio="7.35" vis="0.18" mora="0.09"/>
+  </forma>
+
+  <!-- in campanili oppidi: maior horas, minor preces -->
+  <campana titulus="oppidi" forma="ecclesiae" tonus="440"
+      duritia="0.70" inaequalitas="0.7" semen="1571" amplitudo="1"/>
+  <campana titulus="oppidi_minor" forma="ecclesiae" tonus="587.3"
+      duritia="0.66" inaequalitas="0.9" semen="1604" amplitudo="0.95"/>
+
+  <campana titulus="magna" forma="ecclesiae" tonus="196"
+      duritia="0.74" inaequalitas="0.35" semen="11" amplitudo="1"/>
+  <campana titulus="sacelli" forma="ecclesiae" tonus="932.3"
+      duritia="0.70" inaequalitas="1.4" semen="23" amplitudo="0.85"/>
+  <campana titulus="fissa" forma="ecclesiae" tonus="440"
+      duritia="0.75" inaequalitas="0.7" fissura="0.75" semen="1571"
+      amplitudo="0.7"/>
+  <campana titulus="manualis" forma="manualis" tonus="1046.5"
+      duritia="0.35" inaequalitas="0.4" semen="5" amplitudo="0.5"/>
+  <campana titulus="vaccae" forma="laminae" tonus="540" duritia="0.8"
+      inaequalitas="5" semen="7" amplitudo="0.5"/>
+  <campana titulus="ovis" forma="laminae" tonus="1350" duritia="0.8"
+      resonantia="1.8" inaequalitas="8" semen="9" amplitudo="0.4"/>
+</campanae>

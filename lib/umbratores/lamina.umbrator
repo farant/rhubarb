@@ -1,0 +1,9 @@
+/* lamina.umbrator - rectangulum picturae (lib/lamina.c) in visum
+ * suum: pixelum in pixelum, alpha servata */
+
+includere "triangulum.umbrator"
+
+pixelum f4 pixela (Vertex v)
+{
+    redde lege_gradu(imago, proximus, v.uv, 0.0);
+}

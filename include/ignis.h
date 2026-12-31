@@ -37,6 +37,9 @@
 nomen structura {
     i32 mora;                /* gradus ab accensu ludi */
     i32 mora_catenae;        /* ab accensu per vim, >= I */
+    i32 mora_remota;         /* vicini ad limen ipsum tacti; fortius
+                              * tacti inter hanc et mora_catenae.
+                              * Minor quam illa: mora_catenae omnibus */
     f32 limen;               /* pars vis minima quae accendit */
     f32 radius;              /* cetera: corpora_vis.h */
     f32 impulsus;
@@ -66,6 +69,30 @@ nomen structura {
                    i32 omissi;      /* capacitas defuit: pulsi sunt,
                                        non scripti */
 } IgnisExplosio;
+
+/* DOLIUM: prisma sedecim laterum, ut iacens volvatur neque in latere
+ * haereat; resistentia volutationis id intra paucas secundas sistit.
+ * Pulsum lente (a persona) tam longe it quam octagonum sine ea */
+nomen structura {
+    f32 radius;
+    f32 altitudo;
+    f32 densitas;
+    f32 frictio;
+    f32 volutatio;           /* metra: corpora.h */
+} IgnisDolium;
+
+/* densitas 95, frictio 0.6, volutatio 0.15 radii */
+IgnisDolium
+ignis_dolium_ordinarium (
+    f32 radius,
+    f32 altitudo);
+
+/* axis y, origo in medio. FALSUM: mensurae pravae */
+b32
+ignis_dolium_struere (
+    constans IgnisDolium* dolium,
+         CorporaConvexum* solidum,
+          CorporaMateria* materia);
 
 /* mora II secundarum, catena X graduum, radius 3.5, impulsus 700 */
 IgnisMores

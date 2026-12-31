@@ -196,8 +196,8 @@ _socios_quaerere (
                            i32  loquens,
                            i32* socii)
 {
-    constans PugnaCreatura* c     = _creatura(visa, loquens);
-                       i32  signa = ZEPHYRUM;
+    constans PugnaCreatura* c      = _creatura(visa, loquens);
+                       i32  signa  = ZEPHYRUM;
                        f32  proxima[LOQUENTIUM];
                        i32  k;
 
@@ -206,10 +206,10 @@ _socios_quaerere (
         constans PugnaCreatura* d;
                            b32  magnus  = k >= HARENA_VOX_GIGANTIS
                                || loquens >= HARENA_VOX_GIGANTIS;
-                           i32  signum;
-                           i32  j = ZEPHYRUM;
-                           f32  x;
-                           f32  z;
+                           i32 signum;
+                           i32 j = ZEPHYRUM;
+                           f32 x;
+                           f32 z;
 
         si (k == loquens || !_stat(v, visa, k))
         {
@@ -276,12 +276,12 @@ _vocem_ponere (
         v->colloquium.sermo = NIHIL;     /* alius interrupit */
     }
     memset(vox, ZEPHYRUM, magnitudo(*vox));
-    vox->adest     = VERUM;
-    vox->cogitat   = _signum(visa, loquens) == HARENA_LOQUITUR_LIMAX;
-    vox->causa     = causa;
-    vox->loquens   = loquens;
-    vox->textus    = textus;
-    vox->duratio   = DURATIO + (i32)strlen(textus) * DURATIO_LITTERAE;
+    vox->adest    = VERUM;
+    vox->cogitat  = _signum(visa, loquens) == HARENA_LOQUITUR_LIMAX;
+    vox->causa    = causa;
+    vox->loquens  = loquens;
+    vox->textus   = textus;
+    vox->duratio  = DURATIO + (i32)strlen(textus) * DURATIO_LITTERAE;
     _locare(vox, visa);
     v->mora = MORA;
     si (loquens < HARENA_VOX_GIGANTIS)
@@ -299,9 +299,9 @@ _loqui (
               HarenaVoxCausa  causa,
                          i32  res)
 {
-    constans PugnaCreatura* c      = _creatura(visa, loquens);
-                       b32  magnus = loquens >= HARENA_VOX_GIGANTIS;
-                       b32  gravis = causa >= HARENA_VOX_TIMET;
+    constans PugnaCreatura* c       = _creatura(visa, loquens);
+                       b32  magnus  = loquens >= HARENA_VOX_GIGANTIS;
+                       b32  gravis  = causa >= HARENA_VOX_TIMET;
             constans Sermo* tabula;
            SermonesPetitum  petitum;
                        i32  socii[LOQUENTIUM];
@@ -344,12 +344,12 @@ _loqui (
         {
             j++;
         }
-        v->colloquium.sermo                 = &tabula[index];
-        v->colloquium.pars                  = I;
-        v->colloquium.sedes                 = sedes;
-        v->colloquium.causa                 = causa;
-        v->colloquium.loquentes[ZEPHYRUM]   = loquens;
-        v->colloquium.loquentes[I]          = socii[j];
+        v->colloquium.sermo = &tabula[index];
+        v->colloquium.pars = I;
+        v->colloquium.sedes = sedes;
+        v->colloquium.causa = causa;
+        v->colloquium.loquentes[ZEPHYRUM] = loquens;
+        v->colloquium.loquentes[I] = socii[j];
         v->mora = v->singulae[sedes].duratio + INTERVALLUM;
     }
     redde VERUM;
@@ -361,10 +361,10 @@ _respondere (
            HarenaVoragoVoces* v,
     constans HarenaVocesVisa* visa)
 {
-        HarenaColloquium  colloquium = v->colloquium;
-                     i32  loquens;
-                     i32  sedes;
-      constans character* textus;
+          HarenaColloquium  colloquium = v->colloquium;
+                       i32  loquens;
+                       i32  sedes;
+        constans character* textus;
     constans PugnaCreatura* c;
 
     si (!colloquium.sermo || v->singulae[colloquium.sedes].adest)
@@ -372,7 +372,7 @@ _respondere (
         redde;
     }
     v->colloquium.sermo  = NIHIL;
-    loquens  = colloquium.loquentes[colloquium.pars % II];
+    loquens              = colloquium.loquentes[colloquium.pars % II];
     textus   = colloquium.pars < SERMONES_PARTES
         ? colloquium.sermo->partes[colloquium.pars] : NIHIL;
     si (!textus || !_stat(v, visa, loquens))
@@ -390,7 +390,7 @@ _respondere (
     colloquium.pars++;
     colloquium.sedes  = sedes;
     v->colloquium     = colloquium;
-    v->mora = v->singulae[sedes].duratio + INTERVALLUM;
+    v->mora           = v->singulae[sedes].duratio + INTERVALLUM;
 }
 
 /* stans et foramini proxima, sed non ipsa cadens */
@@ -570,9 +570,9 @@ harena_voces_gradi (
            HarenaVoragoVoces* v,
     constans HarenaVocesVisa* visa)
 {
-    f32 x = visa->x - v->foramen_x;
-    f32 z = visa->z - v->foramen_z;
-    b32 finitae = FALSUM;
+    f32 x        = visa->x - v->foramen_x;
+    f32 z        = visa->z - v->foramen_z;
+    b32 finitae  = FALSUM;
     i32 k;
 
     v->mora -= v->mora > ZEPHYRUM;

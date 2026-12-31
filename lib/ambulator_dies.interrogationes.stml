@@ -1,0 +1,20 @@
+<interrogationes unitas="ambulator_dies">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I change how long a day or a season lasts in the walker?
+    <responsum symbolum="ambulator_dies_mores_ordinarii">Settings
+      dies.secundae (seconds a whole day lasts, 1200) and dies.tempori
+      (days in each season, 3). For one run, -dies N and -tempus-dies N
+      win over them; -dies 0 stops the clock. Without -dies the clock
+      only runs by itself when a person plays in endless ground.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does the walker ignore -hora or -tempus-anni?
+    <responsum symbolum="ambulator_diem_legere">The saved character has
+      its own time of day, season and day, and they win. The two options
+      are the start for a character that has none yet. In play, t and T
+      move the clock and X changes the season. Runs with -passus never
+      read the saved day.</responsum>
+  </interrogatio>
+</interrogationes>

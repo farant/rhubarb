@@ -4,6 +4,7 @@
 #include "latina.h"
 #include "constitutio.h"
 #include "constitutio_tabella.h"
+#include "delineare_mandata.h"
 #include "harena_acta.h"
 #include "telum.h"
 #include "harena_sonus.h"
@@ -202,6 +203,7 @@ _sectio_tabella (
     CREDO_FALSUM(constitutio_tabella_initiare(&t, tabula, "nemo"));
     CREDO_VERUM(constitutio_tabella_initiare(&t, tabula,
         "pugna harena"));
+    CREDO_VERUM(t.inscriptiones == NIHIL);
 
     CREDO_GRADUS("numerus integer: gradus, fines, ordinarius");
     CREDO_VERUM(_eligere(&t, "pugna.limax.vita"));
@@ -236,6 +238,35 @@ _sectio_tabella (
     CREDO_VERUM(constitutio_tabella_mutare(&t, I, I, c->piscina));
     (vacuum)constitutio_ligata_scribere(tabula, FALSUM);
     CREDO_VERUM(visus.candor != candor);
+
+    CREDO_GRADUS("verba lusoris pinguntur; acta nomen commune servant");
+    {
+        hic_manens constans TabellaInscriptio VERBA[] = {
+            { "harena.candor", "Flash", "no", "yes" }
+        };
+        TabulaPixelorum* ante  = tabula_pixelorum_creare_nuda(
+            c->piscina, CCCXX, CLXXX);
+        TabulaPixelorum* post  = tabula_pixelorum_creare_nuda(
+            c->piscina, CCCXX, CLXXX);
+        memoriae_index octeti  = (memoriae_index)CCCXX * CLXXX
+            * magnitudo(i32);
+
+        CREDO_NECESSE(ante && post);
+        tabula_pixelorum_vacare(ante, ZEPHYRUM);
+        tabula_pixelorum_vacare(post, ZEPHYRUM);
+        constitutio_tabella_pingere(&t, ante, XVIII, XIII, c->piscina);
+        constitutio_tabella_inscribere(&t, VERBA, I);
+        constitutio_tabella_pingere(&t, post, XVIII, XIII, c->piscina);
+        CREDO_VERUM(memcmp(ante->pixela, post->pixela, octeti)
+            != ZEPHYRUM);
+        constitutio_tabella_inscribere(&t, NIHIL, ZEPHYRUM);
+        tabula_pixelorum_vacare(post, ZEPHYRUM);
+        constitutio_tabella_pingere(&t, post, XVIII, XIII, c->piscina);
+        CREDO_VERUM(memcmp(ante->pixela, post->pixela, octeti)
+            == ZEPHYRUM);
+        CREDO_VERUM(strncmp(t.mutata, "harena.candor ", XIV)
+            == ZEPHYRUM);
+    }
 
     CREDO_GRADUS("saltus inter partes");
     CREDO_VERUM(_eligere(&t, "pugna.limax.vita"));
@@ -274,23 +305,32 @@ _sectio_personae (
     constitutio_destruere(tabula);
 }
 
+hic_manens HarenaSonus _sonus;
+hic_manens Pugna _pugna;
+
+interior vacuum
+_tacitam_parare (
+    CredoContextus* c)
+{
+    (vacuum)c;
+    memset(&_sonus, ZEPHYRUM, magnitudo(_sonus));
+    memset(&_pugna, ZEPHYRUM, magnitudo(_pugna));
+}
+
 /* ludus sine sono: exitus numquam apertus omnia tacens accipit */
 interior vacuum
 _sectio_tacita (
     CredoContextus* c)
 {
-    hic_manens HarenaSonus sonus;
-    hic_manens       Pugna pugna;
-
     (vacuum)c;
     CREDO_GRADUS("sonus non apertus tacet nec ruit");
-    pugna.eventuum = I;
-    harena_sonum_rei(&sonus, HARENA_SONUS_ASPERGO);
-    harena_sonum_gradui(&sonus, &pugna);
-    harena_sonum_claudere(&sonus);
-    CREDO_FALSUM(harena_sonum_in_alieno(&sonus, NIHIL));
-    harena_sonum_rei(&sonus, HARENA_SONUS_NUMMUS);
-    CREDO_FALSUM(sonus.proprius.apertus);
+    _pugna.eventuum = I;
+    harena_sonum_rei(&_sonus, HARENA_SONUS_ASPERGO);
+    harena_sonum_gradui(&_sonus, &_pugna);
+    harena_sonum_claudere(&_sonus);
+    CREDO_FALSUM(harena_sonum_in_alieno(&_sonus, NIHIL));
+    harena_sonum_rei(&_sonus, HARENA_SONUS_NUMMUS);
+    CREDO_FALSUM(_sonus.proprius.apertus);
 }
 
 hic_manens constans CredoSectio SECTIONES[] = {
@@ -298,7 +338,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "acta", _sectio_acta, NIHIL, NIHIL, NIHIL, NIHIL },
     { "tabella", _sectio_tabella, NIHIL, NIHIL, NIHIL, NIHIL },
     { "personae", _sectio_personae, NIHIL, NIHIL, NIHIL, NIHIL },
-    { "sonum tacitum", _sectio_tacita, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "sonum tacitum", _sectio_tacita, _tacitam_parare, NIHIL, NIHIL,
+        NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

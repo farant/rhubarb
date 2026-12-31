@@ -1,0 +1,38 @@
+<interrogationes unitas="muri_pes">
+
+  <interrogatio genus="quid">
+    <quaestio! (>what does muri_pes add to the wall kit?
+    <responsum symbolum="MuriPes muri_pedem_ponere" via="include/muri_pes.h">walls
+      on a slope. Courses stay level, each stone begins where the
+      ground meets it, and the foot stones are cut to the slope a
+      little below the ground. Off while pes.sequitur is
+      0.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I put a house on a slope with one level top?
+    <responsum symbolum="MuriPes MuriPraecepta" via="tools/muri_specimen.c">set
+      pes.sequitur and pes.libratus, and pes.y to the height of the
+      floor: courses count from there on every side. Give enough
+      ordines for the wall above that height; the courses below it
+      are added down to the ground. Doors and windows count from
+      the same height.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how steep may the ground be?
+    <responsum symbolum="MuriPraecepta" via="probationes/probatio_muri_pes.c">tested
+      up to 3.5 units of rise per unit. Give enough ordines for the
+      wall to reach over its highest ground: at 3.5 a house of ten
+      units needs about 70 courses.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how deep does the wall go into the ground?
+    <responsum symbolum="muri_humus MuriPes" via="lib/muri_pes.c">pes.mersio
+      below the ground, half a course if 0. The ground is read along
+      four lines through the thickness, so the uphill and the
+      downhill face each have their own foot.</responsum>
+  </interrogatio>
+
+</interrogationes>

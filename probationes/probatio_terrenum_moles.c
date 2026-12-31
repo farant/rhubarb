@@ -382,11 +382,99 @@ _sectio_apertura (
     piscina_destruere(piscina);
 }
 
+/* SCHISTUS (terrenum_petra.h): petra per triangulum notatur, facies
+ * foras spectant, granitum sine petris idem manet */
+interior vacuum
+_sectio_schistus (
+    CredoContextus* c)
+{
+                  Piscina* piscina = piscina_generare_dynamicum(
+                      "probatio_moles_schisti", M * M);
+            TerrenumRegio regio   = ambulator_regio(VII,
+                TERRENUM_PLAGA_PINETUM);
+           TerrenumPetrae petrae;
+       TerrenumMolesForma forma = terrenum_moles_forma_ordinaria();
+   TerrenumMolesReticulum granitum;
+   TerrenumMolesReticulum moles;
+   TerrenumMolesReticulum iterum;
+        GranitumIuncturae iuncturae;
+                      f32 x0 = 0.0f;
+                      f32 z0 = 0.0f;
+                      i32 numeri[TERRENUM_MOLES_GENERA];
+                      i32 sursum   = ZEPHYRUM;
+                      i32 deorsum  = ZEPHYRUM;
+                      i32 k;
+
+    (vacuum)c;
+    CREDO_NECESSE (piscina != NIHIL);
+    CREDO_NECESSE (_tesseram_rupis_invenire(&regio, &x0, &z0));
+    CREDO_NECESSE (terrenum_molem_struere(&regio, x0, z0, 32.0f, &forma,
+        piscina, &granitum));
+    CREDO_VERUM (granitum.genera == NIHIL);
+
+    petrae           = terrenum_petrae_ordinariae(VII);
+    petrae.schistus  = 1.0f;
+    CREDO_VERUM (terrenum_petrae_confinium(&petrae,
+        stereometria_vector(x0, 0.0f, z0)) > 0.0f);
+    forma.petrae = &petrae;
+    CREDO_NECESSE (terrenum_molem_struere(&regio, x0, z0, 32.0f, &forma,
+        piscina, &moles));
+    CREDO_NECESSE (moles.genera != NIHIL);
+    terrenum_petrae_iuncturae(&petrae, &iuncturae);
+    memset(numeri, ZEPHYRUM, magnitudo(numeri));
+    per (k = ZEPHYRUM; k < moles.triangula; k++)
+    {
+        constans StereometriaVector* a = moles.anguli + k * III;
+                 StereometriaVector  n = stereometria_crux(
+                     stereometria_subtrahere(a[I], a[ZEPHYRUM]),
+                     stereometria_subtrahere(a[II], a[ZEPHYRUM]));
+
+        CREDO_NECESSE (moles.genera[k] < TERRENUM_MOLES_GENERA);
+        numeri[moles.genera[k]]++;
+        si (moles.genera[k] == TERRENUM_MOLES_LAMINA)
+        {
+            si (stereometria_productum(n, iuncturae.normales[II])
+                > 0.0f)
+            {
+                sursum++;
+            }
+            alioquin
+            {
+                deorsum++;
+            }
+        }
+    }
+    CREDO_AEQUALIS_I32 (numeri[TERRENUM_MOLES_GRANITUM], ZEPHYRUM);
+    CREDO_AEQUALIS_I32 (numeri[TERRENUM_MOLES_VENA], ZEPHYRUM);
+    CREDO_VERUM (numeri[TERRENUM_MOLES_LAMINA] > C);
+    CREDO_VERUM (numeri[TERRENUM_MOLES_FRACTURA] > C);
+    /* tabulae super se iacent: plana superiora plura patent */
+    CREDO_VERUM (sursum > deorsum);
+
+    CREDO_NECESSE (terrenum_molem_struere(&regio, x0, z0, 32.0f, &forma,
+        piscina, &iterum));
+    CREDO_AEQUALIS_I32 (iterum.triangula, moles.triangula);
+    CREDO_VERUM (memcmp(iterum.anguli, moles.anguli,
+        (memoriae_index)moles.triangula * III
+        * magnitudo(StereometriaVector)) == ZEPHYRUM);
+
+    /* pars nulla: granitum ipsum, triangula eadem */
+    petrae.schistus = 0.0f;
+    CREDO_NECESSE (terrenum_molem_struere(&regio, x0, z0, 32.0f, &forma,
+        piscina, &iterum));
+    CREDO_AEQUALIS_I32 (iterum.triangula, granitum.triangula);
+    CREDO_VERUM (memcmp(iterum.anguli, granitum.anguli,
+        (memoriae_index)granitum.triangula * III
+        * magnitudo(StereometriaVector)) == ZEPHYRUM);
+    piscina_destruere(piscina);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "recusationes", _sectio_recusationes, NIHIL, NIHIL, NIHIL,
       NIHIL },
     { "molem", _sectio_moles, NIHIL, NIHIL, NIHIL, NIHIL },
     { "aperturam", _sectio_apertura, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "schistum", _sectio_schistus, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

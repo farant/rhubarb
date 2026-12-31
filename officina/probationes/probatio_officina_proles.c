@@ -117,6 +117,22 @@ hic_manens constans character* constans FONS_GYRUS =
     "    return 0;\n"
     "}\n";
 
+/* argumenta programmatis: argc, quodque argv in parenthesibus, finis
+ * NIHIL; scriptio in argv licet (C89 5.1.2.2.1); exitus = argc */
+hic_manens constans character* constans FONS_ARGUMENTA =
+    "#include <stdio.h>\n"
+    "#include <string.h>\n"
+    "int main(int argc, char** argv)\n"
+    "{\n"
+    "    int i;\n"
+    "    for (i = 1; i < argc; i++) { printf(\"[%s]\", argv[i]); }\n"
+    "    printf(\" %d %s\", argc, strrchr(argv[0], '/') + 1);\n"
+    "    if (argv[argc] == NULL) { printf(\" finis\"); }\n"
+    "    if (argc > 1) { argv[1][0] = 'X'; "
+    "printf(\" %s\", argv[1]); }\n"
+    "    return argc - 1;\n"
+    "}\n";
+
 interior constans character*
 _radix (vacuum)
 {
@@ -512,6 +528,50 @@ _sectio_absens (
         chorda_ex_literis("plagula deest", piscina));
 }
 
+/* '--' argumenta programmatis incipit: spatia, vacuum, virgulae et
+ * verba quae optiones instrumenti sunt integra perveniunt */
+interior vacuum
+_sectio_argumenta (
+    CredoContextus* c)
+{
+               Piscina* piscina = c->piscina;
+             character  via[DXII];
+     ProcessusResultus  r;
+    constans character* argumenta[XII];
+
+    CREDO_VERUM(_programma_scribere(c, "argumenta.c", FONS_ARGUMENTA,
+        via));
+    argumenta[ZEPHYRUM]  = VIA_INSTRUMENTI;
+    argumenta[I]         = "-cursus";
+    argumenta[II]        = via;
+    argumenta[III]       = NIHIL;
+    /* sine '--': argc 1, titulus programmatis solus */
+    r = _instrumentum_currere(piscina, argumenta);
+    CREDO_VERUM(r.successus);
+    CREDO_AEQUALIS_I32(r.codex_exitus, ZEPHYRUM);
+    CREDO_CHORDA_CONTINET(r.effusio,
+        chorda_ex_literis(" 1 argumenta.c finis", piscina));
+
+    argumenta[III]   = "--";
+    argumenta[IV]    = "unum";
+    argumenta[V]     = "duo tria";
+    argumenta[VI]    = "";
+    argumenta[VII]   = "ait \"salve\"\\";
+    argumenta[VIII]  = "-mora";
+    argumenta[IX]    = "--";
+    argumenta[X]     = NIHIL;
+    r                = _instrumentum_currere(piscina, argumenta);
+    CREDO_VERUM(r.successus);
+    CREDO_CHORDA_CONTINET(r.effusio, chorda_ex_literis(
+        "[unum][duo tria][][ait \"salve\"\\][-mora][--]"
+        " 7 argumenta.c finis Xnum", piscina));
+    CREDO_CHORDA_CONTINET(r.erratum,
+        chorda_ex_literis("EXITUS 6", piscina));
+    /* programma UNUM: argumenta non sunt programmata */
+    CREDO_CHORDA_CONTINET(r.erratum,
+        chorda_ex_literis("/ 1 suites", piscina));
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "salve", _sectio_salve, NIHIL, NIHIL, NIHIL, NIHIL },
     { "caput domus", _sectio_caput_domus, NIHIL, NIHIL, NIHIL, NIHIL },
@@ -522,6 +582,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "suita domus", _sectio_suita_domus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "suita ruens", _sectio_suita_ruens, NIHIL, NIHIL, NIHIL, NIHIL },
     { "sistentia", _sectio_sistentia, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "argumenta", _sectio_argumenta, NIHIL, NIHIL, NIHIL, NIHIL },
     { "exitus", _sectio_exitus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "ruina", _sectio_ruina, NIHIL, NIHIL, NIHIL, NIHIL },
     { "tempus", _sectio_tempus, NIHIL, NIHIL, NIHIL, NIHIL },

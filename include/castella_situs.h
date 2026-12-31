@@ -33,8 +33,10 @@
 
 #include "latina.h"
 #include "castella.h"
+#include "opifices.h"
 #include "castella_herbae.h"
-#include "castella_materia.h"
+#include "muri_materia.h"
+#include "muri_statua.h"
 #include "statua.h"
 #include "statua_pictura.h"
 #include "stereometria.h"
@@ -87,9 +89,9 @@ nomen structura {
 /* locus indicis: situs cum castello structo et forma posita */
 /* quid statuae murorum gerant (castella_terra.h) */
 nomen structura {
-                         s32  lapis;     /* CASTELLA_LAPIS_* */
+                 MuriColores  colores;   /* lapidis */
                          s32  rudera;    /* 0 .. C */
-    constans CastellaMateria* texturae;  /* aut NIHIL; vivant dum
+        constans MuriMateria* texturae;  /* aut NIHIL; vivant dum
                                           * statuae */
     /* VERUM: FORMA LONGINQUA sola (castella_terra.h): statua una
      * (numerus I, muri I), sine superficie ambulanda, sine plantis
@@ -323,5 +325,13 @@ castella_situs_index_dimissionem_ponere (
        CastellaSitusIndex* index,
     CastellaSitusDimissio  dimissio,
                    vacuum* contextus);
+
+/* opera statuarum in commentario (commentarius.h) notare; @titulus
+ * lineas operariorum nominat. Post castella_situs_index_statuas_parare */
+vacuum
+castella_situs_index_commentarium_ponere (
+     CastellaSitusIndex* index,
+           Commentarius* commentarius,
+     constans character* titulus);
 
 #endif /* CASTELLA_SITUS_H */

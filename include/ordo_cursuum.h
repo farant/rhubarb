@@ -16,6 +16,8 @@
  *                       pid, nulla aetas.
  *   cursus/<n>/         tessera, status, ultimum, argumenta,
  *                       effusio.txt, erratum.txt, exitus
+ *   ludus               ludus apertus qui ordinem tenet (OrdoLudus)
+ *   ludus.observa       si adest, ludi quaeruntur (aliter non)
  *
  * Hic tabula et regulae solae; processus et serae in ordo_hospes.h,
  * ansae in tools/ordo.c, usus in tools/ordo.sh. */
@@ -41,6 +43,14 @@
  * tools/windows/probationes.sh. Monetur solum, nihil occiditur. */
 #define ORDO_SILENTIUM_S    1800
 
+/* OTIUM: ex quo arbor cursus vix processorem tetigit. Per fenestram
+ * unam laborat si centesimas has nuclei unius consumpsit; minus est
+ * exspectatio, etiam cum scriptum identidem aliquid rogat (ordo.sh
+ * -quis et tasklist per V secundas: X centesimae, mensum). */
+#define ORDO_OTIUM_S          600
+#define ORDO_LABOR_FENESTRA_S LX
+#define ORDO_LABOR_CENTESIMAE XX
+
 /* cursus cum nominibus qui plures suitas tangit gravis est */
 #define ORDO_SUITAE_LEVES   XX
 
@@ -65,7 +75,11 @@ nomen structura {
      constans character* fixae;       /* suitae quae "/tmp/" manu
                                       * scribunt: ' a b ' aut "" */
      constans character* causa;       /* cur exspectet */
-                    b32  transit;    /* custos eius transitum novit;
+                    b32  mensura;    /* tempora metitur: gravis, et
+                                      * aedificationes ei cedunt
+                                      * (ordo.sh -quies); programma
+                                      * prius: FALSUM */
+                    b32 transit;    /* custos eius transitum novit;
                                       * programma prius: FALSUM */
     constans character* petitum;    /* commissum cum petita est; "" =
                                       * ignotum */
@@ -79,6 +93,32 @@ nomen structura {
      constans character* arbor;
      constans character* fixae;
 } OrdoPondus;
+
+/* LUDUS APERTUS (Windows solum). Ordinarie NON observatur: onus
+ * Francisco non obstat (2026-12-30). Ubi observatur: dum ludus domus
+ * fenestram visibilem habet, cursus novus non incipit; qui currit
+ * pergit. Ludus oblitus, qui
+ * ORDO_LUDUS_OBLITUS_S in fronte non fuit, neminem tenet. */
+#define ORDO_LUDUS_OBLITUS_S 900
+
+/* ORDO_LUDUS=II: ludus apertus non omnes tenet, sed unum solum simul
+ * currere sinit (tools/aedifica.sh) */
+#define ORDO_LUDUS_UNUS II
+
+/* secundae inter duas inspectiones */
+#define ORDO_LUDUS_PAUSA_S  XV
+
+/* post tot secundas sine inspectione ignoratur quid interim fuerit */
+#define ORDO_LUDUS_LACUNA_S LX
+
+/* sedes/ludus: quod custos ultimus vidit, omnibus commune */
+nomen structura {
+                    b32  apertus;
+                    s64  ab;         /* ex quo apertus visus est */
+                    s64  fronte;     /* novissime in fronte */
+                    s64  visum;      /* inspectio ultima */
+     constans character* programma;  /* "ambulator.exe" */
+} OrdoLudus;
 
 /* Licetne tesserae 'ego' (index) nunc incipere? tesserae: vivae omnes,
  * ordine quolibet. FALSUM: *obstat_out = index tesserae quae obstat.
@@ -239,10 +279,73 @@ ordo_silentium (
                      s64  nunc,
                  Piscina* piscina);
 
+/* secundae ex quo cursus currens novissime laboravit (cursus/n/labor);
+ * ZEPHYRUM si non currit aut ignotum (custos prior, POSIX) */
+s64
+ordo_otium (
+      constans character* sedes,
+    constans OrdoTessera* tessera,
+                     s64  nunc,
+                 Piscina* piscina);
+
+/* Quid de cursu currente monendum sit; "" = nihil. Solum monetur,
+ * nihil occiditur. limes_silentii, limes_otii: secundae.
+ *   otium ultra limitem     exspectat aut pendet, locum tenens
+ *   silentium ultra limitem et labor notus   laborat sed nihil scribit
+ *   silentium, labor ignotus                 fortasse pendet */
+constans character*
+ordo_monitum (
+      constans character* sedes,
+    constans OrdoTessera* tessera,
+                     s64  nunc,
+                     s64  limes_silentii,
+                     s64  limes_otii,
+                 Piscina* piscina);
+
 /* Mora hominibus: "3h04m", "4m09s", "12s" */
 constans character*
 ordo_mora_scribere (
         s64  secundae,
     Piscina* piscina);
+
+/* ---- ludus apertus ---------------------------------------------- */
+
+/* Status novus ex priore et ex eo quod NUNC videtur. Ludus primum visus
+ * (aut post lacunam, nisi iam oblitus erat) pro in fronte habetur:
+ * aliter nesciremus, et ludentem turbare peius est quam exspectare. */
+OrdoLudus
+ordo_ludum_promovere (
+      constans OrdoLudus* prior,
+                     b32  apertus,
+                     b32  in_fronte,
+      constans character* programma,
+                     s64  nunc,
+                     s64  oblitus);
+
+/* Tenetne ludus cursus novos? */
+b32
+ordo_ludus_tenet (
+    constans OrdoLudus* ludus,
+                   s64  nunc,
+                   s64  oblitus);
+
+/* sedes/ludus; plagula absens = nullus ludus */
+vacuum
+ordo_ludum_legere (
+    constans character* sedes,
+             OrdoLudus* ludus,
+               Piscina* piscina);
+
+b32
+ordo_ludum_scribere (
+    constans character* sedes,
+    constans OrdoLudus* ludus,
+               Piscina* piscina);
+
+/* Plagula sedes/ludus.observa adest? Aliter ludi non quaeruntur. */
+b32
+ordo_ludus_observatur (
+    constans character* sedes,
+               Piscina* piscina);
 
 #endif /* ORDO_CURSUUM_H */

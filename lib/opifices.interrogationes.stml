@@ -44,4 +44,14 @@
       from then on.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I see what the background threads were doing?
+    <responsum symbolum="opifices_commentarium_ponere opifices_opus_nominare opificis_linea">opifices_commentarium_ponere(o,
+      commentarius, "name") gives every worker its own line in the
+      flight recorder. opifices_opus_nominare names the jobs of a
+      function; inside a job, opificis_linea(contextus) is the line
+      for finer marks. Nothing is shared: each worker writes only its
+      own line.</responsum>
+  </interrogatio>
+
 </interrogationes>

@@ -52,7 +52,10 @@
 
 hic_manens constans Sermo SERMONES[] = {
 
-    /* ==================== SPORAE: garrulae ==================== */
+
+    /* ==================================================
+     * SPORAE: garrulae
+     * ================================================== */
 
     DICTUM(SPORA, OTIUM, SEMPER, "La la la"),
     DICTUM(SPORA, OTIUM, SEMPER, "Is it snack|time?"),
@@ -281,7 +284,10 @@ hic_manens constans Sermo SERMONES[] = {
     DICTUM(SPORA, CADIT, RARUM, "Oh! There's my|sock!"),
     DICTUM(SPORA, CADIT, RARUM, "It's bigger on|the inside!"),
 
-    /* ==================== LIMACES: cogitant ==================== */
+
+    /* ==================================================
+     * LIMACES: cogitant
+     * ================================================== */
 
     DICTUM(LIMAX, OTIUM, SEMPER, "blob"),
     DICTUM(LIMAX, OTIUM, SEMPER, "bounce,|bounce"),
@@ -456,7 +462,10 @@ hic_manens constans Sermo SERMONES[] = {
     DICTUM(LIMAX, CADIT, SOLUS, "coming,|blobs!"),
     DICTUM(LIMAX, CADIT, RARUM, "now I know|everything"),
 
-    /* ==================== GIGAS: de saxis ==================== */
+
+    /* ==================================================
+     * GIGAS: de saxis
+     * ================================================== */
 
     DICTUM(GIGAS, NOTAT, SEMPER, "WHO DUG|THAT?"),
     DICTUM(GIGAS, NOTAT, SEMPER, "HOLE? IN|MY HALL?"),
@@ -490,7 +499,10 @@ hic_manens constans Sermo SERMONES[] = {
     DICTUM(GIGAS, CADIT, SEMPER, "GOOD HOLE.|WELL DUG"),
     DICTUM(GIGAS, CADIT, RARUM, "FINALLY, A|HOLIDAY"),
 
-    /* ==================== TRUCES: fratres ==================== */
+
+    /* ==================================================
+     * TRUCES: fratres
+     * ================================================== */
 
     DICTUM(TRUX, NOTAT, SEMPER, "ME SMASH|HOLE!"),
     DICTUM(TRUX, NOTAT, SEMPER, "WHO ATE|FLOOR?"),
@@ -534,7 +546,10 @@ hic_manens constans Sermo SERMONES[] = {
     DICTUM(TRUX, CADIT, SEMPER, "TELL MAMA|ME BRAVE"),
     DICTUM(TRUX, CADIT, RARUM, "ME FOUND|PICKLES!"),
 
-    /* ==================== COLLOQUIA ==================== */
+
+    /* ==================================================
+     * COLLOQUIA
+     * ================================================== */
 
     COLLOQUIUM(SPORA, SPORA, OTIUM, SEMPER,
         "Knock knock!", "Who's there?", "I forgot"),

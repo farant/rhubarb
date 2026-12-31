@@ -1,0 +1,4 @@
+<mundus titulus="lopsided schist ridge: smooth ramp, broken side" latus="128" tumuli="0" semen="1" tempus="1">
+  <vacuum x="6" z="36" radius="3"/>
+  <res genitor="iugum_schisti" x="0" z="-4" obstaculum="8" forma="1"/>
+</mundus>

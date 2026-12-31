@@ -1,0 +1,69 @@
+/* scintilla.umbrator - SCINTILLAE: puncta lucentia (cicindelae,
+ * favillae) quae lucem scaenae ADDUNT, semper ad oculum versa. Meta
+ * profunditatis LEGITUR: res propior punctum tegit; et res intra
+ * ambitum puncti ab eo leniter illuminantur (locus earum ex
+ * profunditate restituitur), sine lampade ulla.
+ *
+ * data: x y angulus quadrati (-1 .. 1), z radius corporis lucentis,
+ * w ambitus lucis in res (0: nullus); lux: color linearis cum vi */
+
+textura2 imago    : 0;
+captor   proximus : 0;
+
+includere "undae.umbrator"
+
+structura Vertex {
+    f4 locus : positio;
+    f4 data;            /* xy locus in quadrato (unitates mundi),
+                         * z radius corporis, w ambitus */
+    f4 tabula;
+    f4 centrum;         /* xyz mundi, w dimidium quadrati */
+    f4 lux;
+}
+
+vertex Vertex vertices (f3 locus, f4 data, f4 lux)
+{
+    Vertex v;
+    f4  c = propria.mundi_proiectio * f4(locus, 1.0);
+    /* procul punctum numquam minus pixelo fit, ne tremat; vis eius
+     * tum cadit, sed lentius quam area */
+    f32 r = maximum(data.z, c.w * 0.0016);
+    f32 latus = maximum(r * 6.0, data.w);
+    f3  p = locus + norma(propria.dexter.xyz) * (data.x * latus)
+        + norma(propria.sursum.xyz) * (data.y * latus);
+
+    v.locus    = propria.mundi_proiectio * f4(p, 1.0);
+    v.data     = f4(data.x * latus, data.y * latus, r, data.w);
+    v.tabula   = v.locus;
+    v.centrum  = f4(locus, latus);
+    v.lux      = f4(lux.rgb * (data.z / r), 1.0);
+    redde v;
+}
+
+pixelum f4 pixela (Vertex v)
+{
+    f32 t   = v.tabula.w;
+    f2  p   = f2(v.tabula.x / t, v.tabula.y / t);
+    f32 d   = lege_gradu(imago, proximus,
+        f2(p.x * 0.5 + 0.5, 0.5 - p.y * 0.5), 0.0).r;
+    f32 z   = d > 0.0 ? propria.ante.w / d : 100000.0;
+    f32 r   = v.data.z;
+    f32 via = scalare(v.data.xy, v.data.xy) / (r * r);
+    f32 margo = satura(1.0 - via / 36.0);
+    /* corpus parvum clarum, circa id nimbus tenuis */
+    f32 vis = exp(-via) + 0.03 * margo * margo;
+
+    vis = vis * satura((z - t) * 8.0 + 0.6);
+    si (v.data.w > 0.0 && d > 0.0)
+    {
+        f3 q = propria.oculus.xyz + (propria.ante.xyz
+            + propria.dexter.xyz * (p.x * propria.dexter.w)
+            + propria.sursum.xyz * (p.y * propria.sursum.w)) * z
+            - v.centrum.xyz;
+        f32 s = scalare(q, q);
+        f32 finis = satura(1.0 - s / (v.data.w * v.data.w));
+
+        vis += 0.035 * finis * finis / (1.0 + s * 14.0);
+    }
+    redde f4(v.lux.rgb * vis, 0.0);
+}

@@ -19,6 +19,10 @@ nomen structura {
                                * quam vera: res celeriter cadunt */
     f32 volutatio;            /* resistentia volutationis, metra:
                                * saxa pulsa mox stant */
+    /* iactus: quod ultimum devoratum est sursum redit */
+    f32 iactus;               /* metra per secundam sursum; 0: campus
+                               * iactum non habet */
+    f32 iactus_maximus;       /* secundum solum, cum res alta petitur */
     /* oculus */
     f32 oculi_inclinatio;     /* deorsum */
     f32 oculi_campus;         /* angulus verticalis */

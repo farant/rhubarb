@@ -19,6 +19,7 @@
 #define TENTORII_Z      (-1.2f)   /* a medio castrorum, retro */
 #define IMUM            (-1.0f)   /* corpora in clivum descendunt */
 #define EMPTURUS        12.0f     /* nummi in schirmo */
+#define CAPUT_Y         1.95f     /* mercatoris, super pilleum */
 #define SIGNI_LITTERA   VI
 #define SIGNI_LINEA     XII
 
@@ -248,6 +249,27 @@ _colligere (
     redde mutata || a->numerus != prior;
 }
 
+/* gradus unus, si castella cellae quaesitae iam nota sunt */
+interior vacuum
+_indicem_curare (
+           AmbulatorCastra* a,
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z)
+{
+    constans CastraCella* c = &a->index.cellae[a->index.quaesita];
+
+    si (a->index.quaeritur)
+    {
+        regio = castella_loca_cellae(a->sedes, regio, CASTRA_CELLA,
+            c->cella_x, c->cella_z);
+    }
+    si (regio)
+    {
+        (vacuum)castra_indicem_curare(&a->index, regio, x, z);
+    }
+}
+
 vacuum
 ambulator_castra_omnia (
            AmbulatorCastra* a,
@@ -262,7 +284,7 @@ ambulator_castra_omnia (
     a->regio = regio;
     dum (!castra_index_quietus(&a->index))
     {
-        (vacuum)castra_indicem_curare(&a->index, regio, x, z);
+        _indicem_curare(a, regio, x, z);
     }
     (vacuum)_colligere(a, x, z);
 }
@@ -279,7 +301,7 @@ ambulator_castra_curare (
         redde FALSUM;
     }
     a->regio = regio;
-    (vacuum)castra_indicem_curare(&a->index, regio, x, z);
+    _indicem_curare(a, regio, x, z);
     redde _colligere(a, x, z);
 }
 
@@ -401,6 +423,43 @@ ambulator_castra_gradui (
     redde VERUM;
 }
 
+vacuum
+ambulator_castra_sermo (
+    constans AmbulatorCastra* a,
+           constans Peculium* peculium,
+      constans PeculiumMores* mores,
+                 SermoStatus* status)
+{
+    constans Castra* c = a->valet && a->proxima != ZEPHYRUM
+        ? castra_proxima(&a->index, a->persona_x, a->persona_z)
+        : NIHIL;
+                f32 d_x;
+                f32 d_z;
+
+    memset(status, ZEPHYRUM, magnitudo(*status));
+    si (!c || c->semen != a->proxima)
+    {
+        redde;
+    }
+    _in_mundum(c, RES[RES_MERCATOR].x, RES[RES_MERCATOR].z,
+        &status->caput.x, &status->caput.z);
+    d_x = a->persona_x - status->caput.x;
+    d_z = a->persona_z - status->caput.z;
+    status->caput.y    = terrenum_altitudo(a->regio, status->caput.x,
+        status->caput.z) + CAPUT_Y;
+    status->locus      = c->semen;
+    status->distantia  = (f32)sqrt((f64)(d_x * d_x + d_z * d_z));
+    status->nummi      = peculium->nummi;
+    status->venditae   = mercatura_venditae(&a->mercatura);
+    si (a->mercatura.ad_mercem != MERCATURA_NULLA)
+    {
+        status->ad_mercem  = VERUM;
+        status->merx       = a->mercatura.taberna.merx[
+            a->mercatura.ad_mercem];
+        status->pretium    = mores->pretium[status->merx];
+    }
+}
+
 /* mensa et, si castra proxima sunt, merx eius nondum vendita */
 interior vacuum
 _mensam_locare (
@@ -437,6 +496,37 @@ _mensam_locare (
             == (s32)k, k, x, y + (stat ? MERCIUM_MENSA_ALTUM : 0.0f), z,
             basis, a->mundi);
     }
+}
+
+i32
+ambulator_castra_foci (
+    constans AmbulatorCastra* a,
+                         f32  loci[][III],
+                         i32  maximum)
+{
+    i32 n = ZEPHYRUM;
+    i32 k;
+
+    si (!a || !a->valet || !a->regio || !loci)
+    {
+        redde ZEPHYRUM;
+    }
+    per (k = ZEPHYRUM; k < CASTRA_VICINA && n < maximum; k++)
+    {
+        constans Castra* c = &a->index.cellae[k].castra;
+
+        si (   !a->index.cellae[k].adsunt
+            || !_propinqua(c, a->persona_x, a->persona_z, MOVENTUR))
+        {
+            perge;
+        }
+        _in_mundum(c, RES[RES_FOCUS].x, RES[RES_FOCUS].z,
+            &loci[n][ZEPHYRUM], &loci[n][II]);
+        loci[n][I] = terrenum_altitudo(a->regio, loci[n][ZEPHYRUM],
+            loci[n][II]);
+        n++;
+    }
+    redde n;
 }
 
 vacuum

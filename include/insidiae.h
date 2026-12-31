@@ -3,8 +3,10 @@
  *
  * Machina sola: nec pugna, nec pictura, nec sors. Saxum in axem suum
  * cadit, ab eo aversum qui impulit; dolium post funem brevem displodit;
- * funis tactus ad ambos palos flammam mittit. Quod attingitur ipsum
- * agit, et numerus catenae crescit.
+ * funis tactus ad ambos palos flammam mittit. LINEA a cista ad unam
+ * insidiam per solum iacet: cistam nihil nisi insidiam_agere agit;
+ * deinde flamma ad illam currit. Quod attingitur ipsum agit, et numerus
+ * catenae crescit.
  *
  * LEX EXACTA: corpora physica non sunt. Ergo quod insidiae_praevidere
  * promittit, id ipsum fit; ordo recte positus numquam casu sistit.
@@ -36,6 +38,7 @@ nomen enumeratio {
     INSIDIA_SAXUM = ZEPHYRUM,
     INSIDIA_DOLIUM,
     INSIDIA_FUNIS,
+    INSIDIA_LINEA,               /* cista a lusore sola percussa */
     INSIDIARUM_GENERA
 } InsidiaGenus;
 
@@ -63,6 +66,7 @@ nomen structura {
               b32 innititur;     /* in saxum proximum cecidit */
               f32 rupta;         /* funis: 0 .. 1 ubi tactus */
               f32 cursus;        /* funis: iter flammae utrimque */
+              i32 meta;          /* linea: quam agat */
               i32 gradus;        /* ex quo agit */
               i32 ordo;          /* quota in catena, ab I */
 } Insidia;
@@ -101,6 +105,15 @@ insidiam_ponere (
              f32  axis_x,
              f32  axis_z);
 
+/* cista in (@x, @z), linea ad @meta stantem. INSIDIA_NULLA: plena, aut
+ * @meta non stat */
+i32
+insidiam_lineam_ponere (
+    Insidiae* i,
+         i32  meta,
+         f32  x,
+         f32  z);
+
 /* quot generis huius non absint */
 i32
 insidiae_quot (
@@ -136,7 +149,15 @@ insidiae_praevidere (
                   i32  index,
                   b32* tactae);
 
-/* distantia puncti a funis segmento; @pars (NIHIL licet): ubi, 0 .. 1 */
+/* quas @index agens IPSA attingat, sine catena; saxum utrovis versu.
+ * @vicinae: INSIDIAE_MAXIMAE vexilla. Reddit quot sint */
+i32
+insidiae_attingere (
+    constans Insidiae* i,
+                  i32  index,
+                  b32* vicinae);
+
+/* distantia puncti a funis segmento; @pars (NIHIL licet) ubi: 0..1 */
 f32
 insidiae_ad_funem (
     constans Insidia* funis,
@@ -144,7 +165,8 @@ insidiae_ad_funem (
                  f32  z,
                  f32* pars);
 
-/* peractas tollere (in manum redeunt); stantes manent */
+/* peractas tollere (in manum redeunt), et lineas quarum meta iam non
+ * stat; ceterae stantes manent */
 vacuum
 insidiae_colligere (
     Insidiae* i);

@@ -13,4 +13,6 @@
 - Checked in the running game with a temporary print of every change (hidden,
   `-fixus -automaton -cubiculum boss`): floors 1 to 11, both bosses, victory
   and defeat, warzone and minecart.
-- Side-on floors, the hole level and karts have no piece yet: NIHIL, silence.
+- Later the same day: side-on floors, the hole level and karts got pieces.
+  The countdown of a race and the walk to the stairs after the hole closes
+  stay silent on purpose.

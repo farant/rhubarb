@@ -341,3 +341,37 @@ genitor_scaena_plagula_applicare (
         }
     }
 }
+
+vacuum
+genitor_scaena_plagula_fixa (
+    constans GenitorScaenaPlagula* plagula,
+                 constans Genitor* g,
+                              b32* fixa)
+{
+    i32 regulae = ZEPHYRUM;
+    i32 k;
+    i32 q;
+
+    si (!fixa)
+    {
+        redde;
+    }
+    per (q = ZEPHYRUM; q < GENITOR_PARAMETRA_MAXIMA; q++)
+    {
+        fixa[q] = FALSUM;
+    }
+    per (k = ZEPHYRUM; plagula && g
+        && k < plagula->descriptio.regularum; k++)
+    {
+        si (plagula->descriptio.regulae[k].genitor != g)
+        {
+            perge;
+        }
+        per (q = ZEPHYRUM; q < GENITOR_PARAMETRA_MAXIMA; q++)
+        {
+            fixa[q] = plagula->fixa[k][q]
+                && (regulae == ZEPHYRUM || fixa[q]);
+        }
+        regulae++;
+    }
+}

@@ -510,6 +510,7 @@ _postfixa (
         g = _genus(p, ZEPHYRUM);
         si (   g != (s32)UMBRATOR_LEX_PARENTHESIS_APERTA
             && g != (s32)UMBRATOR_LEX_PUNCTUM
+            && g != (s32)UMBRATOR_LEX_QUADRATUM_APERTUM
             && g != (s32)UMBRATOR_LEX_INCREMENTUM
             && g != (s32)UMBRATOR_LEX_DECREMENTUM)
         {
@@ -536,6 +537,17 @@ _postfixa (
                 _sumere(p));
             _exspectare(p, n, (i32)UMBRATOR_ACCESSUS_TOK_TITULUS,
                 (s32)UMBRATOR_LEX_IDENTIFICATOR);
+        }
+        alioquin si (g == (s32)UMBRATOR_LEX_QUADRATUM_APERTUM)
+        {
+            n = _nodus(p, UMBRATOR_GENUS_INDICATIO);
+            _ponere_nodum(p, n, (i32)UMBRATOR_INDICATIO_OPERANDUS, e);
+            _ponere_token(p, n, (i32)UMBRATOR_INDICATIO_TOK_APERTURA,
+                _sumere(p));
+            _nodum_aut_absentiam(p, n, (i32)UMBRATOR_INDICATIO_INDEX,
+                _expressio(p));
+            _exspectare(p, n, (i32)UMBRATOR_INDICATIO_TOK_CLAUSURA,
+                (s32)UMBRATOR_LEX_QUADRATUM_CLAUSUM);
         }
         alioquin
         {
@@ -951,6 +963,27 @@ _sensus (
 }
 
 /* membra trunci aut structurae usque ad '}' */
+/* '[' numerus ']' post nomen membri */
+interior vacuum
+_seriem (
+    UmbratorStructio* p,
+        MateriaNodus* nodus)
+{
+    MateriaNodus* s;
+
+    si (_genus(p, ZEPHYRUM) != (s32)UMBRATOR_LEX_QUADRATUM_APERTUM)
+    {
+        redde;
+    }
+    s = _nodus(p, UMBRATOR_GENUS_SERIES);
+    _ponere_token(p, s, (i32)UMBRATOR_SERIES_TOK_APERTURA, _sumere(p));
+    _exspectare(p, s, (i32)UMBRATOR_SERIES_TOK_NUMERUS,
+        (s32)UMBRATOR_LEX_NUMERUS_INTEGER);
+    _exspectare(p, s, (i32)UMBRATOR_SERIES_TOK_CLAUSURA,
+        (s32)UMBRATOR_LEX_QUADRATUM_CLAUSUM);
+    _ponere_nodum(p, nodus, (i32)UMBRATOR_MEMBRUM_SERIES, s);
+}
+
 interior vacuum
 _membra (
     UmbratorStructio* p,
@@ -980,6 +1013,7 @@ _membra (
                 _sumere(p));
             _exspectare(p, m, (i32)UMBRATOR_MEMBRUM_TOK_TITULUS,
                 (s32)UMBRATOR_LEX_IDENTIFICATOR);
+            _seriem(p, m);
             _sensus(p, m, (i32)UMBRATOR_MEMBRUM_SENSUS);
             _exspectare(p, m, (i32)UMBRATOR_MEMBRUM_TOK_FINIS,
                 (s32)UMBRATOR_LEX_SEMICOLON);

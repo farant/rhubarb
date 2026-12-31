@@ -28,6 +28,7 @@
 /* <aedilis corpus="lib/ambulator_castra.c"/> */
 
 #include "latina.h"
+#include "castella_loca.h"
 #include "castra.h"
 #include "constitutio.h"
 #include "forma_locanda.h"
@@ -36,6 +37,7 @@
 #include "merces_pictura.h"
 #include "mercator_pictura.h"
 #include "peculium.h"
+#include "sermo_mercatoris.h"
 #include "piscina.h"
 #include "statua.h"
 #include "statua_locatae.h"
@@ -63,6 +65,9 @@ nomen structura {
                     b32  valet;
                 Piscina* piscina;
             CastraIndex  index;
+    /* castella ex semine: loca ab itinere non pendent (aut NIHIL:
+     * regio data ipsa) */
+           CastellaLoca* sedes;
      AmbulatorTentorium  tentoria[AMBULATOR_CASTRA_TENTORIA];
         MercatorPictura  mercator;
           MercesPictura  merces;
@@ -166,10 +171,27 @@ ambulator_castra_pingere (
                          s32  altitudo,
           constans character* bulla);
 
+/* quod mercator proximus de lusore videt, post ambulator_castra_gradui;
+ * nullus prope: locus 0. pluit vocans addit */
+vacuum
+ambulator_castra_sermo (
+    constans AmbulatorCastra* a,
+           constans Peculium* peculium,
+      constans PeculiumMores* mores,
+                 SermoStatus* status);
+
 /* mercatores, foci, cistae, mensae in conspectu */
 vacuum
 ambulator_castra_locare (
     constans AmbulatorCastra* a,
                StatuaLocatae* index);
+
+/* foci qui nunc prope personam ardent (qui ab ambulator_castra_locare
+ * pinguntur): locus foci in humo. Redde: quot, @maximum summum */
+i32
+ambulator_castra_foci (
+    constans AmbulatorCastra* a,
+                         f32  loci[][III],
+                         i32  maximum);
 
 #endif /* AMBULATOR_CASTRA_H */

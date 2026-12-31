@@ -1,0 +1,21 @@
+<interrogationes unitas="vorago_soni">
+
+  <interrogatio genus="quid">
+    <quaestio! (>where do the sounds of the hole game come from?
+    <responsum symbolum="vorago_soni_exempla">They are made by the code from a table of numbers when the
+      game starts. There is no sound file and nothing was downloaded.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>how do I check the sounds without playing them?
+    <responsum imperium="bin/vorago_specimen soni">It prints length, peak and loudness of each; with -basis PATH
+      it also writes WAV files. Nothing is played.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>why does a big heap not turn into noise?
+    <responsum symbolum="VORAGO_SONI_GRADUS">The same kind of sound waits a few steps before it sounds again,
+      and one step gives at most six sounds.</responsum>
+  </interrogatio>
+
+</interrogationes>

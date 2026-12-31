@@ -22,4 +22,24 @@ vorago_oculus (
                      f32  z,
                      f32  distantia);
 
+/* oculus qui per foramen cadit; @lapsus 0: @oculus ipse, 1: in fundo
+ * putei, ubi nihil videtur */
+StatuaOculus
+vorago_oculus_cadens (
+    constans StatuaOculus* oculus,
+                      f32  x,
+                      f32  z,
+                      f32  radius,
+                      f32  lapsus);
+
+/* gradus donec oculus cavernae in loco suo sit */
+#define VORAGO_OCULI_INTROITUS  CL
+
+/* oculus acervum spectans (vorago_caverna.h): desuper intrat.
+ * @radius: fundi; @tempus: gradus ab introitu (cum parte) */
+StatuaOculus
+vorago_oculus_cavernae (
+    f32 radius,
+    f32 tempus);
+
 #endif /* VORAGO_OCULUS_H */

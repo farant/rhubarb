@@ -65,6 +65,9 @@ hic_manens constans Ligamen LIGAMINA[] = {
     { HARENA_ACTIO_PERSONA_I + V, LIGAMEN_RUNA, '6' },
     { HARENA_ACTIO_PERSONA_I + VI, LIGAMEN_RUNA, '7' },
     { HARENA_ACTIO_TABELLA, LIGAMEN_CLAVIS, CLAVIS_TABULA },
+    { HARENA_ACTIO_LUMEN, LIGAMEN_CLAVIS, CLAVIS_F7 },
+    { HARENA_ACTIO_CLARITAS, LIGAMEN_CLAVIS, CLAVIS_F8 },
+    { HARENA_ACTIO_ACUMEN, LIGAMEN_CLAVIS, CLAVIS_F9 },
     { HARENA_ACTIO_TABELLA, LIGAMEN_BULLA, MODERAMEN_BULLA_SELECTIO },
     { HARENA_ACTIO_ORDINARIUS, LIGAMEN_RUNA, 'o' },
     { HARENA_ACTIO_ARBOR, LIGAMEN_RUNA, 't' },
@@ -95,7 +98,8 @@ harena_fenestra_aperire (
                    i32  latitudo,
                    i32  altitudo,
                    b32  occulta,
-                   b32  initus)
+                   b32  initus,
+                   i32  charta)
 {
     FenestraConfiguratio configuratio;
      ProscaeniumOptiones optiones;
@@ -109,6 +113,7 @@ harena_fenestra_aperire (
     configuratio.vexilla   = occulta ? FENESTRA_OCCULTA
         : (FENESTRA_ORDINARIA | FENESTRA_CENTRATA);
     optiones.pictrix.umbratorum_sedes  = PROSCAENII_UMBRATORES;
+    optiones.pictrix.charta            = charta;
     optiones.pictiones                 = HARENA_FENESTRA_PICTIONES;
     optiones.locatae                   = HARENA_FENESTRA_LOCATAE;
     si (occulta)

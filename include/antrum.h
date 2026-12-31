@@ -72,14 +72,31 @@ antra_incipere (
     Antra* a,
       i64  semen);
 
+/* cella quam antra_curare nunc examinaret. FALSUM: omnes lectae */
+b32
+antra_cellam_petere (
+    constans Antra* a,
+               f32  x,
+               f32  z,
+               s32* cella_x,
+               s32* cella_z);
+
 /* cellam unam nondum lectam circa (x, z) examinare; longinquae
  * obliviscuntur. VERUM: os novum patet */
 b32
 antra_curare (
-                    Antra* a,
+                     Antra* a,
     constans TerrenumRegio* regio,
                        f32  x,
                        f32  z);
+
+/* quaestionem FINITAM cellae memoriae mandare, ut antra_curare eam
+ * legisset: sic cella per quadra multa examinari potest. VERUM: os
+ * patet */
+b32
+antra_responsum_ponere (
+                      Antra* a,
+    constans AntrumQuaestio* q);
 
 /* cellae vicinae omnes iam lectae */
 b32
@@ -116,7 +133,7 @@ antrum_quaestionem_incipere (
 /* VERUM: finita */
 b32
 antrum_quaestionem_gradui (
-           AntrumQuaestio* q,
+            AntrumQuaestio* q,
     constans TerrenumRegio* regio,
                        i32  puncta);
 

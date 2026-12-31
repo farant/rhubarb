@@ -1,0 +1,30 @@
+<interrogationes unitas="ambulator_scansio">
+
+  <interrogatio genus="quando">
+    <quaestio! (>when does the player grab a wall in the walker?
+    <responsum symbolum="ambulator_scansionem_curare">Only in the air and no longer
+      rising, while the jump button is still held, the stick points at the
+      wall, and a hold is above the shoulders. Walking, running, walking
+      off an edge and short jumps never grab. After letting go the button
+      must be pressed again. The walker needs the option
+      -scansio 1.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>must I mark the places that can be climbed?
+    <responsum symbolum="ambulator_scansionem_curare">No. The pictured triangles
+      round the player are copied and their edges are read as holds. Rock
+      and ground can be held anywhere, buildings only at their edges.
+      Plants and other works without a walking surface are left
+      out.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how is the climbing figure drawn with its cloth and feet?
+    <responsum symbolum="ambulator_scansionis_personam">Call ambulator_scansionis_personam
+      after the other poses and before ambulator_pedes_aptare and
+      pannus_lusoris_vestire. It replaces the matrices in the figure's own
+      space, so the cloth follows as in every other pose.</responsum>
+  </interrogatio>
+
+</interrogationes>

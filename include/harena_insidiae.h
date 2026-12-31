@@ -6,7 +6,13 @@
  *
  * POSITIO: bulla pressa unam ponit, iuxta proximam ad spatium iustum
  * adhaerentem; TENTA seriem post lusorem ducit. Funis a pressu ad
- * remissionem tenditur; brevi pressu trans viam iacet.
+ * remissionem tenditur; brevi pressu trans viam iacet. LINEA iuxta
+ * insidiam pressa cum lusore exit; ubi remittitur cista stat, qua
+ * percussa insidia illa e longinquo agit (detonator).
+ *
+ * PROPOSITUM: quoque gradu, quid pressus aut remissio NUNC poneret, et
+ * quas id ageret. Positio ipsa ex eodem consilio fit: quod ostenditur,
+ * id ponitur.
  *
  * CURIOSAE: res nova iuxta posita creaturas vicinas allicit; spectant,
  * cogitant, obliviscuntur. Ceteras neglegunt.
@@ -74,6 +80,22 @@ nomen structura {
 } HarenaInsidiarumEventus;
 
 nomen structura {
+        b32 adest;                   /* aliquid in manu est */
+        b32 licet;                   /* poni potest */
+        b32 summa;                   /* funis aut linea ad finem */
+        b32 cistae_locus;            /* res.x, res.z valent */
+    Insidia res;
+        i32 prior;                   /* cui haeret, aut INSIDIA_NULLA */
+        b32 flectit;                 /* axem prioris mutat */
+        f32 prior_x;
+        f32 prior_z;
+        i32 meta;                    /* lineae */
+        i32 quot;                    /* quas ageret, tota catena */
+        b32 tactae[INSIDIAE_MAXIMAE];
+        b32 vicinae[INSIDIAE_MAXIMAE];     /* quas ipsa */
+} HarenaInsidiaePropositum;
+
+nomen structura {
                   Insidiae machina;
                       Sors sors;
                        i32 circuitus;              /* ab I */
@@ -87,6 +109,8 @@ nomen structura {
                        b32 tenditur;           /* funis in manu */
                        f32 palus_x;
                        f32 palus_z;
+                       i32 meta;               /* lineae in manu */
+  HarenaInsidiaePropositum propositum;
                        b32 percussit;          /* hic ictus iam egit */
     HarenaInsidiarumPhasis phasis;
                        i32 gradus;             /* in phasi */

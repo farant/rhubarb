@@ -17,6 +17,7 @@
 nomen structura {
     i32 meta;       /* index rei + I; ZEPHYRUM: nulla */
     i32 morae;      /* gradus in meta hac consumpti */
+    i32 pendens;      /* gradus ex quo meta in ore pendet */
     i32 vitata;     /* index + I: modo relicta */
 } VoragoDux;
 

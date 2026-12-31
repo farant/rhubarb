@@ -31,6 +31,9 @@
 #   acta/<probatio>.txt      effusio cursus
 #   acta/<probatio>.cl.txt   effusio compilationis et nexus
 #   fontes/<dir>.txt         effusio compilationis fontium
+#   ../fractae/<probatio>.<commissum>.<tempus>.txt   effusio cursus
+#                      fracti: EXTRA fructus, qui initio delentur, ne
+#                      iteratio causam prioris deleat
 # Exitus: 0 omnes virides | 1 aliqua fracta aut non aedificata |
 #         2 apparatus
 #
@@ -80,6 +83,7 @@ msvc_ambitum_capere "$EX/ambitus.txt" || exit 2
 # ceterorum systematum eas legant)
 PROPRIAE="tools/windows/probationes"
 : > "$EX/electae.txt"
+NOMINA_VACUA=0
 if [ "$#" -eq 0 ]; then
     ls probationes/probatio_*.c $PROPRIAE/probatio_*.c \
         >> "$EX/electae.txt"
@@ -91,10 +95,19 @@ else
             echo "$nomen_datum" >> "$EX/electae.txt"
             continue
         fi
-        ls probationes/probatio_*"$nomen_datum"*.c \
-            $PROPRIAE/probatio_*"$nomen_datum"*.c 2>/dev/null \
-            >> "$EX/electae.txt"
+        inventae="$(ls probationes/probatio_*"$nomen_datum"*.c \
+            $PROPRIAE/probatio_*"$nomen_datum"*.c 2>/dev/null)"
+        # nomen quod nihil invenit olim tacite praeteribatur: cursus
+        # viridis minus probabat quam nominatum erat
+        if [ -z "$inventae" ]; then
+            echo "probationes.sh: nomen '$nomen_datum' nullam" \
+                "probationem invenit" >&2
+            NOMINA_VACUA=1
+            continue
+        fi
+        echo "$inventae" >> "$EX/electae.txt"
     done
+    [ "$NOMINA_VACUA" -eq 0 ] || exit 2
 fi
 sort -u -o "$EX/electae.txt" "$EX/electae.txt"
 # facultas="fenestra": demonstrationes quas homo claudit (hic usque ad
@@ -228,6 +241,15 @@ export VEXILLA_PROBATIONIS NUMERUS
 xargs -P "$OPERARII" -I{} bash -c 'probatio_nuntiata {}' < "$EX/electae.txt"
 
 cat "$EX"/acta/*.res | sort > "$EX/summa.txt"
+# effusiones fractarum servantur: cursus proximus $EX initio delet
+SERVATAE="build/porta_windows/fractae"
+COMMISSUM="$(git rev-parse --short HEAD 2>/dev/null || echo ignotum)"
+TEMPUS="$(date +%Y%m%d-%H%M%S)"
+while read -r t status _; do
+    [ "$status" = "FRACTA" ] || continue
+    mkdir -p "$SERVATAE"
+    cp "$EX/acta/$t.txt" "$SERVATAE/$t.$COMMISSUM.$TEMPUS.txt"
+done < "$EX/summa.txt"
 VIRIDES="$(grep -c ' VIRIDIS$' "$EX/summa.txt")"
 FRACTAE="$(grep -c ' FRACTA ' "$EX/summa.txt")"
 NON="$(grep -c ' NON_AEDIFICATA ' "$EX/summa.txt")"
