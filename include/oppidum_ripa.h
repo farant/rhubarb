@@ -45,11 +45,11 @@ nomen structura {
  */
 OppidumRipa*
 oppidum_viam_ripae_ducere (
-             Piscina* piscina,
-    constans Oppidum* o,
+                        Piscina* piscina,
+               constans Oppidum* o,
     constans OppidumSubstructio* murus,
-     OppidumAltitudo  aqua,
-     constans vacuum* datum);
+                OppidumAltitudo  aqua,
+                constans vacuum* datum);
 
 /* gradus, muri sustinentes et plutei; unitates mundi, axes oppidi.
  * @ambulanda: superficies plana sine gradibus et pluteis */

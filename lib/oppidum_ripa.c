@@ -4,16 +4,13 @@
 #include "oppidum_materia.h"
 #include "stereometria.h"
 #include <string.h>
-#ifdef EXPLORATIO
-#include <stdio.h>
-#endif
 
 #define U            OPPIDUM_UNITAS
 #define PASSUS       (U * II)
 #define LATUS        81              /* cellae craticulae */
 #define CELLAE       (LATUS * LATUS)
 #define GRADUS_Y     (U / II)        /* altitudinum gradus */
-#define LIBRAE       VIII
+#define LIBRAE       XX
 #define DIRECTIONES  XVI
 #define STATUS       (CELLAE * LIBRAE * DIRECTIONES)
 #define SEMI         (U * VII / V)
@@ -451,15 +448,12 @@ _ab_statu (
                 perge;
             }
         }
-        per (k = ZEPHYRUM; k < LIBRAE; k++)
+        per (k = _maior(ZEPHYRUM, y - casus_summus - q->basis);
+             k < LIBRAE && k <= y + casus_summus - q->basis; k++)
         {
             s32 cadit    = y - (q->basis + k);
             s32 fulcrum  = (q->basis + k) * GRADUS_Y - q->solum;
 
-            si (cadit < -casus_summus || cadit > casus_summus)
-            {
-                perge;
-            }
             _proponere(t, _status(z * LATUS + x, k, d),
                 t->pretia[status] + longa * (VIII + fulcrum / U * II)
                 + (f < ZEPHYRUM ? -f : f) * XL + (cadit < ZEPHYRUM
@@ -542,19 +536,73 @@ _iter_legere (
     _taeniam_implere(t->o, x, z, r);
 }
 
+/* series quaestionis in @opus, quae post eam perit. Redde: FALSUM si
+ * memoria deficit; iter non inventum: r->adest FALSUM */
+interior b32
+_quaerere (
+                       Piscina* opus,
+                          Iter* t,
+        constans OppidumTaenia* v,
+               OppidumAltitudo  aqua,
+               constans vacuum* datum,
+                   OppidumRipa* r)
+{
+    s32 k;
+
+    t->cellae   = (Cella*)piscina_conari_allocare(opus, CELLAE
+        * magnitudo(Cella));
+    t->pretia   = (s32*)piscina_conari_allocare(opus, STATUS
+        * magnitudo(s32));
+    t->ab       = (s32*)piscina_conari_allocare(opus, STATUS
+        * magnitudo(s32));
+    t->acervus  = (s32*)piscina_conari_allocare(opus, STATUS
+        * magnitudo(s32));
+    t->loci     = (s32*)piscina_conari_allocare(opus, STATUS
+        * magnitudo(s32));
+    si (!t->cellae || !t->pretia || !t->ab || !t->acervus || !t->loci)
+    {
+        redde FALSUM;
+    }
+    k      = _minor(v->puncta - I, XXIV);
+    t->x0  = (v->a_x[k] / PASSUS - LATUS / II) * PASSUS;
+    t->z0  = (v->a_z[k] / PASSUS - LATUS / II + XVI) * PASSUS;
+    per (k = ZEPHYRUM; k < STATUS; k++)
+    {
+        t->pretia[k]  = INFINITUM;
+        t->ab[k]      = -I;
+        t->loci[k]    = -I;
+    }
+    _cellas_legere(t, aqua, datum);
+    _initia_ponere(t, v);
+    dum (t->numerus > ZEPHYRUM)
+    {
+        s32 s = _minimum_tollere(t);
+
+        si (   t->cellae[s / (LIBRAE * DIRECTIONES)].ripa
+            && s / DIRECTIONES % LIBRAE == ZEPHYRUM)
+        {
+            _iter_legere(t, s, r);
+            frange;
+        }
+        _ab_statu(t, s);
+    }
+    redde VERUM;
+}
+
 OppidumRipa*
 oppidum_viam_ripae_ducere (
-             Piscina* piscina,
-    constans Oppidum* o,
+                        Piscina* piscina,
+               constans Oppidum* o,
     constans OppidumSubstructio* murus,
-     OppidumAltitudo  aqua,
-     constans vacuum* datum)
+                OppidumAltitudo  aqua,
+                constans vacuum* datum)
 {
     constans OppidumTaenia* v = NIHIL;
                OppidumRipa* r;
+                   Piscina* opus;
                       Iter  t;
                        s32  k;
-                       s32  finis = -I;
+                       b32  bene;
 
     si (!piscina || !o || !aqua)
     {
@@ -562,17 +610,7 @@ oppidum_viam_ripae_ducere (
     }
     r = (OppidumRipa*)piscina_conari_allocare(piscina,
         magnitudo(OppidumRipa));
-    t.cellae   = (Cella*)piscina_conari_allocare(piscina, CELLAE
-        * magnitudo(Cella));
-    t.pretia   = (s32*)piscina_conari_allocare(piscina, STATUS
-        * magnitudo(s32));
-    t.ab       = (s32*)piscina_conari_allocare(piscina, STATUS
-        * magnitudo(s32));
-    t.acervus  = (s32*)piscina_conari_allocare(piscina, STATUS
-        * magnitudo(s32));
-    t.loci     = (s32*)piscina_conari_allocare(piscina, STATUS
-        * magnitudo(s32));
-    si (!r || !t.cellae || !t.pretia || !t.ab || !t.acervus || !t.loci)
+    si (!r)
     {
         redde NIHIL;
     }
@@ -588,45 +626,18 @@ oppidum_viam_ripae_ducere (
     {
         redde r;
     }
-    t.murus = murus;
-    t.o = o;
+    opus = piscina_generare_dynamicum("oppidum_ripa",
+        (memoriae_index)STATUS * magnitudo(s32) * V);
+    si (!opus)
+    {
+        redde NIHIL;
+    }
+    t.o        = o;
+    t.murus    = murus;
     t.numerus  = ZEPHYRUM;
-    k          = _minor(v->puncta - I, XXIV);
-    t.x0       = (v->a_x[k] / PASSUS - LATUS / II) * PASSUS;
-    t.z0       = (v->a_z[k] / PASSUS - LATUS / II + XVI) * PASSUS;
-    per (k = ZEPHYRUM; k < STATUS; k++)
-    {
-        t.pretia[k]  = INFINITUM;
-        t.ab[k]      = -I;
-        t.loci[k]    = -I;
-    }
-    _cellas_legere(&t, aqua, datum);
-    _initia_ponere(&t, v);
-    dum (t.numerus > ZEPHYRUM)
-    {
-        s32 s = _minimum_tollere(&t);
-
-        si (t.cellae[s / (LIBRAE * DIRECTIONES)].ripa && s / DIRECTIONES
-                % LIBRAE == ZEPHYRUM)
-        {
-            finis = s;
-            frange;
-        }
-        _ab_statu(&t, s);
-    }
-    #ifdef EXPLORATIO
-    { s32 i; s32 n[4]; n[0]=n[1]=n[2]=n[3]=0; per (i = 0; i < CELLAE; i++) { n[0] += t.cellae[i].libera; n[1] += t.cellae[i].ripa; }
-    per (i = 0; i < STATUS; i++) { n[2] += t.pretia[i] < INFINITUM; n[3] += t.pretia[i] == 0; }
-    printf("liberae %d ripae %d attacti %d initia %d; x0 %d z0 %d\n", n[0], n[1], n[2], n[3], t.x0 / U, t.z0 / U);
-    per (i = 0; i < CELLAE; i++) { s32 j; s32 a = 0; per (j = 0; j < LIBRAE * DIRECTIONES; j++) { a |= t.pretia[i * LIBRAE * DIRECTIONES + j] < INFINITUM; }
-      si (i % LATUS == 0) printf("\n%4d ", (t.z0 + i / LATUS * PASSUS) / U);
-      printf("%c", t.cellae[i].ripa ? (a ? 82 : 114) : a ? 42 : t.cellae[i].libera ? 46 : 35); } printf("\n"); }
-    #endif
-    si (finis >= ZEPHYRUM)
-    {
-        _iter_legere(&t, finis, r);
-    }
-    redde r;
+    bene       = _quaerere(opus, &t, v, aqua, datum, r);
+    piscina_destruere(opus);
+    redde bene ? r : NIHIL;
 }
 
 

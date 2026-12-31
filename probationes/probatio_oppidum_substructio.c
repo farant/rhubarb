@@ -28,9 +28,9 @@ _altitudo (
                 s32  x,
                 s32  z)
 {
-    constans Terra* t = (constans Terra*)datum;
-                s32 lateris = (x < ZEPHYRUM ? -x : x) - U * XL;
-                s32 y = U * CIV - z * III / X;
+     constans Terra* t        = (constans Terra*)datum;
+                s32  lateris  = (x < ZEPHYRUM ? -x : x) - U * XL;
+                s32  y        = U * CIV - z * III / X;
 
     y -= lateris > ZEPHYRUM ? lateris / V : ZEPHYRUM;
     si (t->rupes && z > ORA)
@@ -54,7 +54,7 @@ _aqua (
 
 interior Oppidum*
 _oppidum (
-          Piscina* p,
+           Piscina* p,
     constans Terra* t)
 {
     OppidumPraecepta q = oppidum_praecepta_ordinaria();
@@ -95,8 +95,9 @@ _sectio_murus (
     per (k = ZEPHYRUM; k < m->pilarum; k++)
     {
         constans OppidumPila* p = &m->pilae[k];
-                         s32  e = oppidum_substructionis_foras(p->summum,
-            p->imum, OPPIDUM_SUBSTRUCTIO_PILA);
+                         s32  e =
+                             oppidum_substructionis_foras(p->summum,
+                             p->imum, OPPIDUM_SUBSTRUCTIO_PILA);
 
         CREDO_MAIOR_S32(oppidum_solum(o, p->x + p->n_x * e / NORMA,
                 p->z + p->n_z * e / NORMA), p->imum);
@@ -129,14 +130,14 @@ interior vacuum
 _sectio_ripa (
     CredoContextus* c)
 {
-                   Terra  t;
-                 Oppidum* o;
-      OppidumSubstructio* m;
-             OppidumRipa* r;
-             OppidumRipa* s;
+                     Terra  t;
+                   Oppidum* o;
+        OppidumSubstructio* m;
+               OppidumRipa* r;
+               OppidumRipa* s;
     constans OppidumTaenia* v;
-                     s32  k;
-                     s32  finis;
+                       s32  k;
+                       s32  finis;
 
     t.rupes = VERUM;
     CREDO_NECESSE_NON_NIHIL(o = _oppidum(c->piscina, &t));

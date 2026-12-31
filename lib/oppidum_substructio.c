@@ -105,15 +105,15 @@ _normalis (
     {
         redde FALSUM;
     }
-    *n_x  = -d_z * NORMA / l;
-    *n_z  = d_x * NORMA / l;
+    *n_x = -d_z * NORMA / l;
+    *n_z = d_x * NORMA / l;
     /* a pariete superiore */
     si (  (s64)*n_x * (a->x[III] - a->x[ZEPHYRUM]) + (s64)*n_z
             * (a->z[III] - a->z[ZEPHYRUM])
         < ZEPHYRUM)
     {
-        *n_x  = -*n_x;
-        *n_z  = -*n_z;
+        *n_x = -*n_x;
+        *n_z = -*n_z;
     }
     redde VERUM;
 }
@@ -465,6 +465,7 @@ _arcum_pingere (
     f32 r       = _f(c->radius);
     s32 tergum  = OPPIDUM_SUBSTRUCTIO_TERGUM;
     s32 frons   = OPPIDUM_SUBSTRUCTIO_FRONS;
+    Punctum supra = P(0.5f, y1 + 50.0f, frons);
     s32 k;
 
     /* super pilas ipsas */
@@ -485,7 +486,7 @@ _arcum_pingere (
                 frons), P(u0, y1, frons), intus);
         /* intrados: a centro aversus */
         _quadrangulum(p, P(u0, h0, tergum), P(u1, h1, tergum), P(u1, h1,
-                frons), P(u0, h0, frons), P(0.5f, y1 + 50.0f, frons).v);
+                frons), P(u0, h0, frons), supra.v);
     }
 }
 
