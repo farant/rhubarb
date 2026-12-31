@@ -393,8 +393,13 @@ Stone walls that fall into ruin. They know nothing of castles.
 | `terrenum_tofus` | Tuff on steep ground: level hard and soft beds, fallen blocks, sand at the foot. | `terrenum_tofum_struere(&tofus, &campus, x0, z0, latus, labor, piscina, &exitus)` |
 | `terrenum_umor` | Moss in the gaps of schist cliffs, wet streaks, and small springs. | `terrenum_umorem_struere(&regio, &petrae, &moles, piscina, &umor)` |
 | `terrenum_viae` | Roads in the ground: level across, cut into the uphill side, banked on the downhill side, never steeper than the land forces them. Gives `terrenum` the nearest road at any point, and it colours the road and keeps plants and stones off it. | `terrenum_vias_parare(piscina, &regio, viae, x0, z0, latus)`, then set `regio.via` |
-| `viae_opera` | What a road needs where it meets water, and its milestones: stone arch bridges for carts, timber bridges for mule tracks, stepping stones at fords, a Roman column with its number. Each comes as a picture and a plain shape to walk on. | `viae_pontem_struere(piscina, &transitus, texturae, &opus)` |
 | `terrenum_vivum` | Keeps near tiles, far land and horizon ready around a moving player. | `terrenum_vivum_parare(&v, &regio, radius)` |
+
+### `viae_opera`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `viae_opera` | What a road needs where it meets water, and its milestones: stone arch bridges for carts, timber bridges for mule tracks, stepping stones at fords, a Roman column with its number. Each comes as a picture and a plain shape to walk on. | `viae_pontem_struere(piscina, &transitus, texturae, &opus)` |
 
 ### `orbis_terrenum`
 

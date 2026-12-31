@@ -39,11 +39,11 @@ StereometriaMatrix  locatio;
 } AmbulatorViaeOpus;
 
 nomen structura {
-    AmbulatorViaeOpus  opera[AMBULATOR_VIAE_OPERUM_MAXIMA];
-                  i32  operum;
-                  i32  pontium;
-                  i32  vadorum;
-                  i32  miliariorum;
+    AmbulatorViaeOpus opera[AMBULATOR_VIAE_OPERUM_MAXIMA];
+                  i32 operum;
+                  i32 pontium;
+                  i32 vadorum;
+                  i32 miliariorum;
     /* quae nunc prope sunt; paralleli */
          StatuaLocata  picturae[AMBULATOR_VIAE_OPERA_PROPE];
       constans Statua* gressus[AMBULATOR_VIAE_OPERA_PROPE];

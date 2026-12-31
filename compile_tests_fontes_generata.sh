@@ -955,6 +955,7 @@ declare -a SOURCE_FILES=(
     "lib/vehiculum.c"
     "lib/veredarius_domesticus.c"
     "lib/via.c"
+    "lib/viae_opera.c"
     "lib/vicipaedia.c"
     "lib/vicus.c"
     "lib/vicus_applicatio.c"

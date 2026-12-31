@@ -422,11 +422,11 @@ interior vacuum
 _transitus_imprimere (
     constans Opus* t)
 {
-    constans OrbisViae* v = t->v.viae;
-                   s32  k;
-                   s32  j;
-                   s32  i;
-                   s32  n;
+                constans OrbisViae* v = t->v.viae;
+                               s32  k;
+                               s32  j;
+                               s32  i;
+                               s32  n;
     constans TerrenumViaeTransitus* u = terrenum_vias_transitus(
         t->v.solum, &n);
 
@@ -474,7 +474,7 @@ _transitus_imprimere (
             per (i = j - V; i < j + V; i++)
             {
                 constans OrbisViaePunctum* a;
-                s32 q;
+                                      s32  q;
 
                 si (i < ZEPHYRUM || i + I >= w->numerus)
                 {
@@ -684,9 +684,9 @@ _opera_imprimere (
 {
     AmbulatorViaeOpera* o = (AmbulatorViaeOpera*)piscina_allocare(
         t->piscina, magnitudo(*o));
-                   i32  k;
+                   i32 k;
 
-    si (!o || !ambulator_viae_opera_parare(o, t->piscina, &t->v,
+    si (   !o || !ambulator_viae_opera_parare(o, t->piscina, &t->v,
         &t->regio, NIHIL))
     {
         imprimere("opera viarum desunt\n");

@@ -26,8 +26,8 @@ _locare (
         angulus);
     q->sphaerae  = statua_sphaerae_partium(opus->pictura.statua,
         piscina);
-    q->x         = x + (f32)sin((f64)angulus) * medium;
-    q->z         = z + (f32)cos((f64)angulus) * medium;
+    q->x = x + (f32)sin((f64)angulus) * medium;
+    q->z = z + (f32)cos((f64)angulus) * medium;
     o->operum++;
     redde q->sphaerae != NIHIL;
 }
@@ -41,9 +41,9 @@ _transitus_struere (
                                i32  semen)
 {
     ViaeOpus opus;
-         f32 d_x        = t->x1 - t->x0;
-         f32 d_z        = t->z1 - t->z0;
-         f32 angulus    = viae_operis_angulus(d_x, d_z);
+         f32 d_x      = t->x1 - t->x0;
+         f32 d_z      = t->z1 - t->z0;
+         f32 angulus  = viae_operis_angulus(d_x, d_z);
          f32 dimidium   = (f32)sqrt((f64)(d_x * d_x + d_z * d_z))
              * 0.5f;
          b32 pons       = t->genus == ORBIS_TRANSITUS_PONS;
@@ -68,15 +68,15 @@ _transitus_struere (
 /* distantiae biviorum a fine primo per vias plaustrorum */
 interior f32*
 _distantias_computare (
-                Piscina* piscina,
+                   Piscina* piscina,
     constans AmbulatorViae* viae)
 {
     constans OrbisViae* v = viae->viae;
                    f32* d = (f32*)piscina_allocare(piscina,
                        (memoriae_index)(v->biviorum + I)
                        * magnitudo(f32));
-                   s32  k;
-                   b32  mutata  = VERUM;
+                   s32 k;
+                   b32 mutata  = VERUM;
 
     si (!d)
     {
@@ -155,10 +155,10 @@ _miliarium_ponere (
         {
             perge;
         }
-        a   = (via.dimidium + ORA_LAPIDIS) * (f32)latus;
-        x   += -d_z * a;
-        z   += d_x * a;
-        y   = terrenum_altitudo_nuda(regio, x, z);
+        a = (via.dimidium + ORA_LAPIDIS) * (f32)latus;
+        x += -d_z * a;
+        z += d_x * a;
+        y = terrenum_altitudo_nuda(regio, x, z);
         si (   (f32)fabs((f64)(y - via.altitudo)) > 1.0f
             || terrenum_aqua_loci(regio, x, z) > y - 0.3f
             || !terrenum_vias_quaerere(viae->solum, x, z, &via)

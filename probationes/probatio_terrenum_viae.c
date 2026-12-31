@@ -267,19 +267,21 @@ _caespites_in_via (
     constans TerrenumRegio* cum_via,
                        s32* omnes)
 {
-    hic_manens i8 PIXELA[XVI];
-     GramenMores mores    = gramen_mores_ordinarii();
-         Piscina* piscina = piscina_generare_dynamicum("gramen", 1 << 20);
-         Statua* s;
-           Imago solum;
-             i32 k;
-             s32 n = ZEPHYRUM;
+    hic_manens i8  PIXELA[XVI];
+      GramenMores  mores = gramen_mores_ordinarii();
+          Piscina* piscina = piscina_generare_dynamicum("gramen", 1
+              << 20);
+          Statua* s;
+           Imago  solum;
+             i32  k;
+             s32  n = ZEPHYRUM;
 
     memset(&solum, ZEPHYRUM, magnitudo(solum));
     solum.latitudo  = II;
     solum.altitudo  = II;
     solum.pixela    = PIXELA;
-    s = gramen_tesseram_struere(regio, 64.0f, 32.0f, 32.0f, 1.0f, &mores,
+    s = gramen_tesseram_struere(regio, 64.0f, 32.0f, 32.0f, 1.0f,
+        &mores,
         &solum, piscina, NIHIL);
     *omnes = s ? (s32)s->verticum : ZEPHYRUM;
     per (k = ZEPHYRUM; s && k < s->verticum; k++)
@@ -384,7 +386,7 @@ interior vacuum
 _sectio_pons (
     CredoContextus* c)
 {
-                     TerrenumRegio  nuda   = _regio(_cum_amne,
+                     TerrenumRegio nuda   = _regio(_cum_amne,
                          _aqua_amnis);
                      TerrenumRegio  regio  = nuda;
                  TerrenumViaeLocus  locus;
@@ -433,7 +435,7 @@ interior vacuum
 _sectio_vadum (
     CredoContextus* c)
 {
-                     TerrenumRegio  regio = _regio(_cum_rivulo,
+                     TerrenumRegio regio = _regio(_cum_rivulo,
                          _aqua_rivuli);
     constans TerrenumViaeTransitus* t;
                               Rete  r;

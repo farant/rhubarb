@@ -198,13 +198,13 @@ _solum_minutum (
     constans Statio* a = &s[k / PARTES_STATIONIS];
                 f32  t = (f32)(k % PARTES_STATIONIS)
                     / (f32)PARTES_STATIONIS;
-                f32  x = a->x;
-                f32  z = a->z;
+                f32 x = a->x;
+                f32 z = a->z;
 
     si (t > 0.0f)
     {
-        x  += (a[I].x - a->x) * t;
-        z  += (a[I].z - a->z) * t;
+        x += (a[I].x - a->x) * t;
+        z += (a[I].z - a->z) * t;
     }
     si (aqua)
     {
@@ -230,8 +230,8 @@ _labrum (
                        f32  passus,
                        f32* altitudo)
 {
-    f32 h  = _solum_minutum(regio, s, k, NIHIL);
-    f32 it = 0.0f;
+    f32 h   = _solum_minutum(regio, s, k, NIHIL);
+    f32 it  = 0.0f;
 
     dum (k != ultimum && it < RIPA_LONGISSIMA)
     {
@@ -308,8 +308,8 @@ _transitus_quaerere (
                        i32  genus,
                        s32  via)
 {
-    s32 ultimum = (n - I) * PARTES_STATIONIS;
-    s32 k       = ZEPHYRUM;
+    s32 ultimum  = (n - I) * PARTES_STATIONIS;
+    s32 k        = ZEPHYRUM;
 
     dum (k <= ultimum && v->transituum < TERRENUM_VIAE_TRANSITUS_MAXIMI)
     {
@@ -324,8 +324,8 @@ _transitus_quaerere (
                           f32 d_z;
                           s32 a;
                           s32 b;
-                          s32 siccum  = ZEPHYRUM;
-                          s32 madida  = ZEPHYRUM;
+                          s32 siccum = ZEPHYRUM;
+                          s32 madida = ZEPHYRUM;
                           s32 j;
 
         si (aqua <= h || aqua <= TERRENUM_VIAE_SINE_AQUA)
@@ -333,10 +333,10 @@ _transitus_quaerere (
             k++;
             perge;
         }
-        j       = k / PARTES_STATIONIS;
-        j       = j > n - II ? n - II : j;
-        d_x     = s[j + I].x - s[j].x;
-        d_z     = s[j + I].z - s[j].z;
+        j    = k / PARTES_STATIONIS;
+        j    = j > n - II ? n - II : j;
+        d_x  = s[j + I].x - s[j].x;
+        d_z  = s[j + I].z - s[j].z;
         passus  = (f32)sqrt((f64)(d_x * d_x + d_z * d_z))
             / (f32)PARTES_STATIONIS;
         passus  = passus < 0.05f ? 0.05f : passus;
@@ -357,17 +357,17 @@ _transitus_quaerere (
                 b       = k;
                 siccum  = ZEPHYRUM;
                 madida++;
-                t.aqua  = aqua > t.aqua ? aqua : t.aqua;
-                t.imum  = h < t.imum ? h : t.imum;
+                t.aqua = aqua > t.aqua ? aqua : t.aqua;
+                t.imum = h < t.imum ? h : t.imum;
             }
             alioquin
             {
                 siccum++;
             }
         }
-        t.madida = (f32)madida * passus;
-        a = _labrum(regio, s, a, -I, ZEPHYRUM, passus, &h_a);
-        b = _labrum(regio, s, b, I, ultimum, passus, &h_b);
+        t.madida  = (f32)madida * passus;
+        a         = _labrum(regio, s, a, -I, ZEPHYRUM, passus, &h_a);
+        b         = _labrum(regio, s, b, I, ultimum, passus, &h_b);
         si (   genus != (i32)ORBIS_VIA_SEMITA
             && (   (t.aqua - t.imum > VADUM_ALTUM
                     && t.madida > VADUM_LONGUM)
@@ -395,21 +395,21 @@ _transitus_quaerere (
                 }
             }
         }
-        a  = a / PARTES_STATIONIS;
-        b  = (b + PARTES_STATIONIS - I) / PARTES_STATIONIS;
-        b  = b > n - I ? n - I : b;
+        a = a / PARTES_STATIONIS;
+        b = (b + PARTES_STATIONIS - I) / PARTES_STATIONIS;
+        b = b > n - I ? n - I : b;
         si (t.genus == ORBIS_TRANSITUS_PONS)
         {
             _pontem_ponere(s, a, b, n, forma->pondus, &t);
         }
         alioquin
         {
-            t.x0  = s[a].x;
-            t.z0  = s[a].z;
-            t.y0  = s[a].y;
-            t.x1  = s[b].x;
-            t.z1  = s[b].z;
-            t.y1  = s[b].y;
+            t.x0 = s[a].x;
+            t.z0 = s[a].z;
+            t.y0 = s[a].y;
+            t.x1 = s[b].x;
+            t.z1 = s[b].z;
+            t.y1 = s[b].y;
         }
         v->transitus[v->transituum++] = t;
         k = b * PARTES_STATIONIS > k ? b * PARTES_STATIONIS : k;
@@ -577,7 +577,7 @@ terrenum_vias_parare (
     v->transitus = (TerrenumViaeTransitus*)piscina_allocare_ordinatum(
         piscina, TERRENUM_VIAE_TRANSITUS_MAXIMI
         * magnitudo(TerrenumViaeTransitus), VIII);
-    si (!v->segmenta || !v->solum || !v->via_primum || !stationes
+    si (   !v->segmenta || !v->solum || !v->via_primum || !stationes
         || !v->transitus)
     {
         redde NIHIL;
@@ -702,8 +702,8 @@ terrenum_vias_quaerere (
         d    = (f32)sqrt((f64)(p_x * p_x + p_z * p_z));
         si (d - f->dimidium < optima)
         {
-            optima           = d - f->dimidium;
-            inventa          = VERUM;
+            optima   = d - f->dimidium;
+            inventa  = VERUM;
             /* lorica et capita pontis paulo latiora sunt quam via */
             locus->spatium   = s->pons ? optima - 1.0f : optima;
             locus->a_media   = d;

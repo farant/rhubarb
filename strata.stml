@@ -139,7 +139,7 @@
              utitur="fixus gramen granitum orbis polyhedrum schistus solidum tofus"/>
     <familia titulus="viae_opera" moduli="viae_opera"
              descriptio="pontes, vada, miliaria viarum ut statuae; terram non legit"
-             utitur="muri orbis terrenum"/>
+             utitur="mercator_pictura muri terrenum"/>
     <familia titulus="orbis_terrenum" moduli="orbis_terrenum"
              descriptio="mundus latus terram generatam regit"
              utitur="orbis terrenum"/>
