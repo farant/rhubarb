@@ -69,6 +69,9 @@
                      statua_structor statua_concursus statua_mensura
                      statua_iunctio statua_copia statua_locatae
                      statua_pictrix statua_pictrix_umbratores stereometria"/>
+    <familia titulus="lux" moduli="focus_electio lux_cellae lux_memoria lux_resultans lux_resultans_umbratores"
+             descriptio="lucernae umbris mollibus et flamma; lux a parietibus reddita, duabus viis"
+             plagulae="tools/lumen.c"/>
     <familia titulus="particulae" moduli="particulae"/>
     <familia titulus="auditus" moduli="mixtura auditus"/>
     <familia titulus="musica" moduli="concentus cantor carmen carmina_infixum cantus comitatus acordum"

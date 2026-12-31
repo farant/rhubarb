@@ -4,6 +4,7 @@
  * accumulantur. Meta: columna x + y * nx, linea z + facies * nz. */
 
 includere "cascadae.umbrator"
+includere "ordo.umbrator"
 
 textura2 resultus        : 1;
 captor   resultus_captor : 1;
@@ -36,22 +37,24 @@ f3 prior (f3 locus, f3 n)
         / propria.intima_origo.w + n * 0.5, f3(0.0, 0.0, 0.0),
         numeri - 1.0);
     f32 y = minimum(pavimentum(g.y), numeri.y - 2.0);
-    f2  m = f2(1.0 / (numeri.x * numeri.y), 1.0 / (numeri.z * 3.0));
+    f2  m = f2(1.0 / (numeri.x * numeri.y), 1.0 / (numeri.z * 4.0));
     f2  a = f2(g.x + 0.5 + y * numeri.x, g.z + 0.5) * m;
     f2  b = f2(a.x + numeri.x * m.x, a.y);
     f2  canalis = f2(0.0, numeri.z * m.y);
-    f4  t = f4(1.0, n);
     f32 f = g.y - y;
-    f32 r = scalare(t, misce(lege_gradu(resultus, resultus_captor, a,
-        0.0), lege_gradu(resultus, resultus_captor, b, 0.0), f));
-    f32 v = scalare(t, misce(lege_gradu(resultus, resultus_captor,
+    f32 r = ordinem_legere(misce(lege_gradu(resultus, resultus_captor, a,
+        0.0), lege_gradu(resultus, resultus_captor, b, 0.0), f), n);
+    f32 v = ordinem_legere(misce(lege_gradu(resultus, resultus_captor,
         a + canalis, 0.0), lege_gradu(resultus, resultus_captor,
-        b + canalis, 0.0), f));
-    f32 c = scalare(t, misce(lege_gradu(resultus, resultus_captor,
+        b + canalis, 0.0), f), n);
+    f32 c = ordinem_legere(misce(lege_gradu(resultus, resultus_captor,
         a + canalis * 2.0, 0.0), lege_gradu(resultus, resultus_captor,
-        b + canalis * 2.0, 0.0), f));
+        b + canalis * 2.0, 0.0), f), n);
+    f32 pondus = maximum(0.001, misce(lege_gradu(resultus,
+        resultus_captor, a + canalis * 3.0, 0.0).x, lege_gradu(resultus,
+        resultus_captor, b + canalis * 3.0, 0.0).x, f));
 
-    redde maximum(f3(r, v, c), 0.0) * propria.intima_numeri.w;
+    redde f3(r, v, c) * (propria.intima_numeri.w / pondus);
 }
 
 pixelum f4 pixela (Vertex v)

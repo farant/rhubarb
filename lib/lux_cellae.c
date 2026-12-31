@@ -6,7 +6,7 @@
 #include <string.h>
 
 /* area superficiei quae cellam implet, pars quadrati eius */
-#define AREA_MINIMA    0.75f
+#define AREA_MINIMA    0.4f
 /* exemplum paulum sub superficiem premitur, ne inter cellas dubitet */
 #define PRESSIO        0.25f
 #define PIXELA_MEDIA   4096u
@@ -217,7 +217,7 @@ _triangulum_spargere (
         maxima  = d > maxima ? d : maxima;
         n[k]    /= area;
     }
-    gradus = (i32)(maxima / (c->latus * 0.4f)) + I;
+    gradus = (i32)(maxima / (c->latus * 0.25f)) + I;
     gradus = gradus < 1024u ? gradus : 1024u;
     /* gradus^II triangula minora paria: medium cuiusque exemplum est */
     pars = area * 0.5f / (f32)(gradus * gradus);
@@ -266,6 +266,7 @@ _statuam_spargere (
                  Piscina* piscina,
                LuxCellae* c,
                      f32* areae,
+             constans f32* cortex,
     constans StatuaLocata* l)
 {
      constans Statua* s = l->statua;
@@ -288,6 +289,11 @@ _statuam_spargere (
     per (k = ZEPHYRUM; k < s->materiarum; k++)
     {
         _colorem_mediare(s, &s->materiae[k], &materiae[k]);
+        si (s->materiae[k].umbra_sola)
+        {
+            memcpy(materiae[k].color, cortex, magnitudo(
+                materiae[k].color));
+        }
     }
     per (nodus = ZEPHYRUM; nodus < s->nodorum; nodus++)
     {
@@ -439,7 +445,8 @@ lux_cellas_struere (
     memset(areae, ZEPHYRUM, omnes * magnitudo(f32));
     per (k = ZEPHYRUM; k < numerus; k++)
     {
-        si (!_statuam_spargere(piscina, c, areae, &locatae[k]))
+        si (!_statuam_spargere(piscina, c, areae, arca->cortex,
+            &locatae[k]))
         {
             redde NIHIL;
         }

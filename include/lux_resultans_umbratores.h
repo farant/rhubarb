@@ -74,7 +74,7 @@ externus constans character* constans UMBRATOR_RADII_METAL;
 #define UMBRATOR_SUMMA_PIXELUM "pixela"
 /* larvae: bitus k = sedes k, textura indicis k, captor indicis k */
 #define UMBRATOR_SUMMA_TRUNCI 8
-#define UMBRATOR_SUMMA_TEXTURAE 3
+#define UMBRATOR_SUMMA_TEXTURAE 6
 #define UMBRATOR_SUMMA_CAPTORES 0
 externus constans character* constans UMBRATOR_SUMMA_HLSL;
 externus constans character* constans UMBRATOR_SUMMA_METAL;

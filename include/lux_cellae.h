@@ -33,6 +33,9 @@ nomen structura {
     f32 maximum[III];
     f32 latus;
     f32 intimum[III];
+    /* color (linearis) parietum non visorum (StatuaMateria.umbra_sola):
+     * tectum et parietes domus sectae, quae tamen lucem reddunt */
+    f32 cortex[III];
 } LuxArca;
 
 nomen structura {

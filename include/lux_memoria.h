@@ -13,7 +13,8 @@
  * (repercussio), et sic iterum.
  *
  * EXITUS: XII f32 per explorantem: r g b, quisque (c, vx, vy, vz);
- * irradiantia per pi ad normalem n est c + v . n (resultus.umbrator).
+ * c media lux ab omni parte, v media lux per directionem; irradiantia per
+ * pi inde legitur (ordo.umbrator, lux_reticulum_legere).
  *
  * FONTES: foci (unitates et casus ut focus.umbrator), sol, caelum
  * (quod radius foras egressus videt).
@@ -32,6 +33,7 @@
 #include "piscina.h"
 
 #define LUX_MEMORIAE_FOCI       VIII
+#define LUX_PONDUS_SOLIDI       0.02f
 #define LUX_MEMORIAE_NUMERI     XII      /* f32 per explorantem */
 
 nomen structura {
@@ -69,6 +71,15 @@ lux_reticulum_ponere (
     constans f32* maximum,
              f32  spatium,
     LuxReticulum* exitus);
+
+/* explorans in solido nihil videt: proximus validus pro eo legitur.
+ * @proximi: unus per explorantem; validus se ipsum, nullo valido
+ * quisque se ipsum. Redde: quot validi sint */
+i32
+lux_reticulum_proximos (
+       constans LuxCellae* cellae,
+    constans LuxReticulum* r,
+                      i32* proximi);
 
 /* Redde: NIHIL si argumentum NIHIL, foci nimii aut memoria deficit.
  * @cellae teneantur dum memoria vivit */
@@ -111,10 +122,12 @@ lux_memoriae_facies (
     constans LuxMemoria* m);
 
 /* irradiantia per pi in loco ex exitu (probationes, facies): idem ac
- * resultus.umbrator */
+ * resultus.umbrator. @proximi: lux_reticulum_proximos, ut solidi
+ * pondere LUX_PONDUS_SOLIDI legantur; NIHIL: omnes pares */
 vacuum
 lux_reticulum_legere (
     constans LuxReticulum* r,
+             constans i32* proximi,
              constans f32* numeri,
              constans f32* locus,
              constans f32* n,

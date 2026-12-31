@@ -12,6 +12,7 @@
  *   sine-acie          acies visus numquam
  *   sine-tabulis       relevum et asperitas numquam
  *   simplex            umbrator vilis
+ *   foci=2             quot lucernae umbras iaciant (0 .. 4)
  *
  * USUS:
  *   StatuaPictrixQualitas q;

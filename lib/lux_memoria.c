@@ -27,7 +27,7 @@ structura LuxMemoria {
                  Facies* facies;
                     i32* ictus;        /* RADII per explorantem: index
                                         * faciei aut FORAS */
-                    i8*  valet;        /* explorans in aere */
+                    i32* proximi;      /* lux_reticulum_proximos */
                     f32  directiones[RADII][III];
                     f32* lux;          /* III per faciem: exiens */
                     f32* directa;      /* I per faciem */
@@ -71,9 +71,37 @@ _locus_explorantis (
         * (f32)(k / (r->numeri[ZEPHYRUM] * r->numeri[I]));
 }
 
+/* idem ac ordo.umbrator: ordo primus non linearis (Geomerics), qui
+ * lucem negativam numquam dat et directam fere veram */
+interior f32
+_ordinem_legere (
+    constans f32* q,
+    constans f32* n)
+{
+    f32 r = (f32)sqrt((f64)(q[I] * q[I] + q[II] * q[II]
+        + q[III] * q[III]));
+    f32 k;
+    f32 a;
+    f32 u;
+
+    si (!(q[ZEPHYRUM] > 1.0e-8f))
+    {
+        redde 0.0f;
+    }
+    k  = r / q[ZEPHYRUM];
+    k  = k < 1.0f ? k : 1.0f;
+    a  = (1.0f - k) / (1.0f + k);
+    u  = r > 1.0e-9f ? 0.5f + 0.5f * (q[I] * n[ZEPHYRUM] + q[II] * n[I]
+        + q[III] * n[II]) / r : 0.5f;
+    u  = u > 0.0f ? u : 0.0f;
+    redde q[ZEPHYRUM] * (a + (1.0f - a) * (2.0f + 2.0f * k)
+        * (f32)pow((f64)u, (f64)(1.0f + 2.0f * k)));
+}
+
 vacuum
 lux_reticulum_legere (
     constans LuxReticulum* r,
+             constans i32* proximi,
              constans f32* numeri,
              constans f32* locus,
              constans f32* n,
@@ -82,6 +110,7 @@ lux_reticulum_legere (
     i32 basis[III];
     f32 f[III];
     f32 summa[LUX_MEMORIAE_NUMERI];
+    f32 pondera = 0.0f;
     i32 k;
     i32 j;
 
@@ -102,11 +131,16 @@ lux_reticulum_legere (
         f32 pondus = (k & I ? f[ZEPHYRUM] : 1.0f - f[ZEPHYRUM])
             * (k & II ? f[I] : 1.0f - f[I])
             * (k & IV ? f[II] : 1.0f - f[II]);
-        constans f32* q = numeri + LUX_MEMORIAE_NUMERI
-            * (basis[ZEPHYRUM] + (k & I)
-                + r->numeri[ZEPHYRUM] * (basis[I] + ((k >> I) & I)
-                    + r->numeri[I] * (basis[II] + (k >> II))));
+                 i32  e = basis[ZEPHYRUM] + (k & I)
+                     + r->numeri[ZEPHYRUM] * (basis[I] + ((k >> I) & I)
+                         + r->numeri[I] * (basis[II] + (k >> II)));
+        constans f32* q = numeri + LUX_MEMORIAE_NUMERI * e;
 
+        si (proximi && proximi[e] != e)
+        {
+            pondus *= LUX_PONDUS_SOLIDI;
+        }
+        pondera += pondus;
         per (j = ZEPHYRUM; j < LUX_MEMORIAE_NUMERI; j++)
         {
             summa[j] += q[j] * pondus;
@@ -114,10 +148,8 @@ lux_reticulum_legere (
     }
     per (j = ZEPHYRUM; j < III; j++)
     {
-        f32 v = summa[j * IV] + summa[j * IV + I] * n[ZEPHYRUM]
-            + summa[j * IV + II] * n[I] + summa[j * IV + III] * n[II];
-
-        color[j] = v > 0.0f ? v : 0.0f;
+        color[j] = _ordinem_legere(summa + j * IV, n)
+            / (pondera > 0.001f ? pondera : 0.001f);
     }
 }
 
@@ -218,77 +250,60 @@ _ex_foco (
     redde q * q / (0.35f + d) * (cosinus / via * 0.85f + 0.15f);
 }
 
-/* explorantes in solido lucem a vicinis validis sumunt, ne parietes
- * nigro misceantur */
-interior vacuum
-_solidos_implere (
-    constans LuxMemoria* m,
-                    f32* numeri)
+i32
+lux_reticulum_proximos (
+       constans LuxCellae* cellae,
+    constans LuxReticulum* r,
+                      i32* proximi)
 {
-    constans i32* n = m->reticulum.numeri;
-             i32  k;
+    i32 omnes = r->numeri[ZEPHYRUM] * r->numeri[I] * r->numeri[II];
+    i32 validi = ZEPHYRUM;
+    i32 k;
+    i32 i;
+    i32 j;
 
-    per (k = ZEPHYRUM; k < m->explorantes; k++)
+    per (k = ZEPHYRUM; k < omnes; k++)
     {
-        s32 q[III];
-        s32 d[III];
-        f32 pondera = 0.0f;
-        f32* scopus = numeri + k * LUX_MEMORIAE_NUMERI;
-        i32 j;
+        f32 p[III];
 
-        si (m->valet[k])
+        _locus_explorantis(r, k, p);
+        proximi[k]  = lux_cella_plena(cellae, p) ? FORAS : k;
+        validi      += proximi[k] == k ? I : ZEPHYRUM;
+    }
+    per (k = ZEPHYRUM; k < omnes; k++)
+    {
+        f32 minima = 1.0e20f;
+        f32 a[III];
+
+        si (proximi[k] == k)
         {
             perge;
         }
-        q[ZEPHYRUM]  = (s32)(k % n[ZEPHYRUM]);
-        q[I]         = (s32)(k / n[ZEPHYRUM] % n[I]);
-        q[II]        = (s32)(k / (n[ZEPHYRUM] * n[I]));
-        memset(scopus, ZEPHYRUM, LUX_MEMORIAE_NUMERI * magnitudo(f32));
-        per (d[II] = -I; d[II] <= I; d[II]++)
+        proximi[k] = k;
+        _locus_explorantis(r, k, a);
+        per (i = ZEPHYRUM; i < omnes; i++)
         {
-            per (d[I] = -I; d[I] <= I; d[I]++)
-            {
-                per (d[ZEPHYRUM] = -I; d[ZEPHYRUM] <= I; d[ZEPHYRUM]++)
-                {
-                    b32 intra = VERUM;
-                    i32 vicinus;
-                    f32 pondus;
+            f32 b[III];
+            f32 d = 0.0f;
 
-                    per (j = ZEPHYRUM; j < III; j++)
-                    {
-                        intra = intra && q[j] + d[j] >= ZEPHYRUM
-                            && q[j] + d[j] < (s32)n[j];
-                    }
-                    si (!intra)
-                    {
-                        perge;
-                    }
-                    vicinus = (i32)(q[ZEPHYRUM] + d[ZEPHYRUM])
-                        + n[ZEPHYRUM] * ((i32)(q[I] + d[I])
-                            + n[I] * (i32)(q[II] + d[II]));
-                    si (!m->valet[vicinus])
-                    {
-                        perge;
-                    }
-                    pondus = 1.0f / (f32)(d[ZEPHYRUM] * d[ZEPHYRUM]
-                        + d[I] * d[I] + d[II] * d[II]);
-                    pondera += pondus;
-                    per (j = ZEPHYRUM; j < LUX_MEMORIAE_NUMERI; j++)
-                    {
-                        scopus[j] += pondus
-                            * numeri[vicinus * LUX_MEMORIAE_NUMERI + j];
-                    }
-                }
-            }
-        }
-        si (pondera > 0.0f)
-        {
-            per (j = ZEPHYRUM; j < LUX_MEMORIAE_NUMERI; j++)
+            /* solidi priores iam alium monstrant, posteriores FORAS */
+            si (proximi[i] != i || i == k)
             {
-                scopus[j] /= pondera;
+                perge;
+            }
+            _locus_explorantis(r, i, b);
+            per (j = ZEPHYRUM; j < III; j++)
+            {
+                d += (a[j] - b[j]) * (a[j] - b[j]);
+            }
+            si (d < minima)
+            {
+                minima      = d;
+                proximi[k]  = i;
             }
         }
     }
+    redde validi;
 }
 
 /* m->lux facierum (et caelum) in explorantes */
@@ -307,7 +322,7 @@ _colligere (
         constans i32* ictus = m->ictus + k * RADII;
                  f32  s[LUX_MEMORIAE_NUMERI];
 
-        si (!m->valet[k])
+        si (m->proximi[k] != k)
         {
             perge;
         }
@@ -339,27 +354,22 @@ _colligere (
         }
         per (j = ZEPHYRUM; j < III; j++)
         {
-            f32* q = s + j * IV;
-            f32  v;
-
-            q[ZEPHYRUM]  /= (f32)RADII;
-            q[I]         *= 2.0f / (f32)RADII;
-            q[II]        *= 2.0f / (f32)RADII;
-            q[III]       *= 2.0f / (f32)RADII;
-            /* ordo primus lucem negativam dare non debet */
-            v = (f32)sqrt((f64)(q[I] * q[I] + q[II] * q[II]
-                + q[III] * q[III]));
-            si (v > q[ZEPHYRUM] && v > 0.0f)
-            {
-                v       = q[ZEPHYRUM] / v;
-                q[I]    *= v;
-                q[II]   *= v;
-                q[III]  *= v;
-            }
+            s[j * IV]        /= (f32)RADII;
+            s[j * IV + I]    /= (f32)RADII;
+            s[j * IV + II]   /= (f32)RADII;
+            s[j * IV + III]  /= (f32)RADII;
         }
         memcpy(numeri + k * LUX_MEMORIAE_NUMERI, s, magnitudo(s));
     }
-    _solidos_implere(m, numeri);
+    per (k = ZEPHYRUM; k < m->explorantes; k++)
+    {
+        si (m->proximi[k] != k)
+        {
+            memcpy(numeri + k * LUX_MEMORIAE_NUMERI, numeri
+                + m->proximi[k] * LUX_MEMORIAE_NUMERI,
+                LUX_MEMORIAE_NUMERI * magnitudo(f32));
+        }
+    }
 }
 
 /* m->directa et caelum per repercussiones in fontem */
@@ -391,7 +401,8 @@ _fontem_computare (
             e[ZEPHYRUM] = e[I] = e[II] = 0.0f;
             si (b > ZEPHYRUM)
             {
-                lux_reticulum_legere(&m->reticulum, numeri, f->locus,
+                lux_reticulum_legere(&m->reticulum, m->proximi, numeri,
+                    f->locus,
                     lux_facies_normalis(f->facies), e);
             }
             per (j = ZEPHYRUM; j < III; j++)
@@ -475,8 +486,7 @@ _radios_iacere (
         f32 p[III];
 
         _locus_explorantis(&m->reticulum, k, p);
-        m->valet[k] = (i8)(lux_cella_plena(m->cellae, p) ? ZEPHYRUM : I);
-        per (i = ZEPHYRUM; i < RADII && m->valet[k]; i++)
+        per (i = ZEPHYRUM; i < RADII && m->proximi[k] == k; i++)
         {
             LuxIctus ictus;
 
@@ -526,12 +536,13 @@ lux_memoriam_creare (
         omnes * VI * magnitudo(i32), IV);
     m->ictus   = (i32*)piscina_allocare_ordinatum(piscina,
         m->explorantes * RADII * magnitudo(i32), IV);
-    m->valet   = (i8*)piscina_allocare(piscina, m->explorantes);
+    m->proximi = (i32*)piscina_allocare_ordinatum(piscina,
+        m->explorantes * magnitudo(i32), IV);
     m->lux     = (f32*)piscina_allocare_ordinatum(piscina,
         (m->faciarum + I) * III * magnitudo(f32), IV);
     m->directa = (f32*)piscina_allocare_ordinatum(piscina,
         (m->faciarum + I) * magnitudo(f32), IV);
-    si (   !m->facies || !indices || !m->ictus || !m->valet || !m->lux
+    si (   !m->facies || !indices || !m->ictus || !m->proximi || !m->lux
         || !m->directa)
     {
         redde NIHIL;
@@ -552,6 +563,7 @@ lux_memoriam_creare (
         }
     }
     (vacuum)_facies_numerare(cellae, m->facies, indices);
+    (vacuum)lux_reticulum_proximos(cellae, reticulum, m->proximi);
     _radios_iacere(m, indices);
     repercussiones = petitio->repercussiones ? petitio->repercussiones
         : REPERCUSSIONES;

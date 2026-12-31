@@ -6,6 +6,7 @@
 
 #define NUMERI_PER_TEXELLUM  VI      /* texellum (II) et valor (IV) */
 #define DIRECTIONES          IV      /* latus tegulae cascadae infimae */
+#define PONDUS_OCTETI        5u      /* LUX_PONDUS_SOLIDI * 255 */
 #define INTERVALLUM          1.5f    /* cascadae infimae, per spatium */
 #define IMMANE               1.0e4f
 
@@ -24,7 +25,9 @@ structura LuxResultans {
                  i32  texellorum_capacitas;
                  f32* numeri;
                  i32  numerorum_capacitas;    /* texella */
+                  i8* solidi;                 /* per explorantem */
       PictrixTextura  cellae;
+      PictrixTextura  proximi;
       PictrixTextura  meta_facierum;
       PictrixTextura  cascadae[LUX_CASCADAE];
       PictrixTextura  exitus;
@@ -141,6 +144,7 @@ _locum_solvere (
     i32 k;
 
     _texturam_solvere(r, &r->cellae);
+    _texturam_solvere(r, &r->proximi);
     _texturam_solvere(r, &r->meta_facierum);
     _texturam_solvere(r, &r->exitus);
     per (k = ZEPHYRUM; k < LUX_CASCADAE; k++)
@@ -260,6 +264,45 @@ _cellas_mittere (
     redde r->cellae.ansa != ZEPHYRUM;
 }
 
+/* pro quoque explorante quis legendus sit, numeris reticuli */
+interior b32
+_proximos_mittere (
+             LuxResultans* r,
+       constans LuxCellae* c,
+    constans LuxReticulum* reticulum)
+{
+    constans i32* n = reticulum->numeri;
+             i32  omnes = n[ZEPHYRUM] * n[I] * n[II];
+         Piscina* p = piscina_generare_dynamicum(
+             "lux resultans: proximi", omnes * IV + 4096u);
+             i32* pixela = p ? (i32*)piscina_allocare_ordinatum(p,
+                 omnes * IV, IV) : NIHIL;
+             i32  k;
+
+    si (pixela && n[ZEPHYRUM] < 256u && n[I] < 256u && n[II] < 256u)
+    {
+        (vacuum)lux_reticulum_proximos(c, reticulum, pixela);
+        per (k = ZEPHYRUM; k < omnes; k++)
+        {
+            i32 q = pixela[k];
+            i32 a = q == k ? 255u : PONDUS_OCTETI;
+
+            r->solidi[k] = (i8)(q != k);
+            pixela[k] = q % n[ZEPHYRUM]
+                | (q / n[ZEPHYRUM] % n[I]) << VIII
+                | (q / (n[ZEPHYRUM] * n[I])) << XVI | a << 24;
+        }
+        r->proximi = pictrix_texturam_creare(r->pictrix,
+            "lux resultans: proximi", n[ZEPHYRUM] * n[I], n[II],
+            PICTRIX_TEXTURA_RGBA8, FALSUM, pixela);
+    }
+    si (p)
+    {
+        piscina_destruere(p);
+    }
+    redde r->proximi.ansa != ZEPHYRUM;
+}
+
 b32
 lux_resultantis_locum_ponere (
               LuxResultans* r,
@@ -280,10 +323,23 @@ lux_resultantis_locum_ponere (
     }
     _locum_solvere(r);
     n        = reticulum->numeri;
-    texella  = n[ZEPHYRUM] * n[I] * n[II] * III;
-    bene     = _cellas_mittere(r, cellae);
+    texella  = n[ZEPHYRUM] * n[I] * n[II] * IV;
+    si (texella > r->numerorum_capacitas)
+    {
+        r->numeri  = (f32*)piscina_allocare_ordinatum(r->piscina,
+            texella * NUMERI_PER_TEXELLUM * IV, IV);
+        r->solidi  = (i8*)piscina_allocare(r->piscina, texella / IV);
+        r->numerorum_capacitas = r->numeri && r->solidi ? texella
+            : ZEPHYRUM;
+    }
+    si (!r->numerorum_capacitas)
+    {
+        redde FALSUM;
+    }
+    bene     = _cellas_mittere(r, cellae)
+        && _proximos_mittere(r, cellae, reticulum);
     r->exitus = pictrix_metam_creare(r->pictrix, "lux resultans",
-        n[ZEPHYRUM] * n[I], n[II] * III, PICTRIX_META_RGBA16F);
+        n[ZEPHYRUM] * n[I], n[II] * IV, PICTRIX_META_RGBA16F);
     r->meta_facierum = pictrix_metam_creare(r->pictrix,
         "lux resultans: facies", cellae->numeri[ZEPHYRUM]
             * cellae->numeri[I], cellae->numeri[II] * VI,
@@ -320,13 +376,7 @@ lux_resultantis_locum_ponere (
             texella * NUMERI_PER_TEXELLUM * IV, VERUM);
         r->texellorum_capacitas = r->texella.ansa ? texella : ZEPHYRUM;
     }
-    si (texella > r->numerorum_capacitas)
-    {
-        r->numeri = (f32*)piscina_allocare_ordinatum(r->piscina,
-            texella * NUMERI_PER_TEXELLUM * IV, IV);
-        r->numerorum_capacitas = r->numeri ? texella : ZEPHYRUM;
-    }
-    si (!bene || !r->texellorum_capacitas || !r->numerorum_capacitas)
+    si (!bene || !r->texellorum_capacitas)
     {
         _locum_solvere(r);
         redde FALSUM;
@@ -363,17 +413,22 @@ lux_resultantem_mittere (
     p            = r->numeri;
     per (k = ZEPHYRUM; k < explorantes; k++)
     {
-        per (j = ZEPHYRUM; j < III; j++)
+        constans f32* q = numeri + k * LUX_MEMORIAE_NUMERI;
+                 f32  a = r->solidi[k] ? LUX_PONDUS_SOLIDI : 1.0f;
+
+        per (j = ZEPHYRUM; j < IV; j++)
         {
             p[ZEPHYRUM]  = (f32)(k % (n[ZEPHYRUM] * n[I]));
             p[I]         = (f32)(k / (n[ZEPHYRUM] * n[I]) + j * n[II]);
-            memcpy(p + II, numeri + k * LUX_MEMORIAE_NUMERI + j * IV,
-                IV * magnitudo(f32));
+            p[II]   = j < III ? a * q[j * IV] : a;
+            p[III]  = j < III ? a * q[j * IV + I] : 0.0f;
+            p[IV]   = j < III ? a * q[j * IV + II] : 0.0f;
+            p[V]    = j < III ? a * q[j * IV + III] : 0.0f;
             p += NUMERI_PER_TEXELLUM;
         }
     }
     si (   !pictrix_copiam_renovare(r->pictrix, r->texella, r->numeri,
-               explorantes * III * NUMERI_PER_TEXELLUM * IV)
+               explorantes * IV * NUMERI_PER_TEXELLUM * IV)
         || !pictrix_metam_ponere(r->pictrix, r->exitus,
                _nulla_textura(), NIHIL,
                FALSUM))
@@ -382,14 +437,14 @@ lux_resultantem_mittere (
     }
     memset(&propria, ZEPHYRUM, magnitudo(propria));
     propria.meta[ZEPHYRUM]  = (f32)(n[ZEPHYRUM] * n[I]);
-    propria.meta[I]         = (f32)(n[II] * III);
+    propria.meta[I]         = (f32)(n[II] * IV);
     memset(&pictio, ZEPHYRUM, magnitudo(pictio));
     pictio.apparatus        = r->reticulum;
     pictio.vertices         = r->anguli;
     pictio.indices          = r->indices;
     pictio.numerus          = VI;
     pictio.instantiae       = r->texella;
-    pictio.instantiarum     = explorantes * III;
+    pictio.instantiarum     = explorantes * IV;
     pictio.propria          = &propria;
     pictio.propria_mensura  = (i32)magnitudo(propria);
     r->purgandus            = FALSUM;
@@ -515,9 +570,9 @@ lux_resultantem_currere (
     }
     n                 = r->reticula[ZEPHYRUM].numeri;
     t.meta[ZEPHYRUM]  = (f32)(n[ZEPHYRUM] * n[I]);
-    t.meta[I]         = (f32)(n[II] * III);
+    t.meta[I]         = (f32)(n[II] * IV);
     bene = bene && _transitum(r, r->summa, r->exitus,
-        r->cascadae[ZEPHYRUM], r->cellae, &t);
+        r->cascadae[ZEPHYRUM], r->proximi, &t);
     r->purgandus = r->purgandus && !bene;
     redde bene;
 }

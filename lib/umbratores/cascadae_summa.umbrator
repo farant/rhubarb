@@ -1,10 +1,12 @@
 /* cascadae_summa.umbrator - transitus III: XVI directiones cascadae
  * infimae in ordinem primum sphaericum (forma: resultus.umbrator).
- * Explorans in solido a sex vicinis sumit. */
+ * Linea quarta: pondera. proximi (RGBA8): pro explorante in solido quis legendus sit, numeris
+ * reticuli, et a pondus eius; semel a machina computatrice paratur. */
 
 includere "cascadae.umbrator"
 
-textura2 infima : 1;
+textura2 infima  : 1;
+textura2 proximi : 2;
 
 f4 proicere (f3 q, f32 canalis)
 {
@@ -27,62 +29,22 @@ f4 proicere (f3 q, f32 canalis)
         pondus = 1.0 / (m * m * m);
         lux = onera(infima, i2(basis + t)).rgb;
         l   = canalis < 0.5 ? lux.r : (canalis < 1.5 ? lux.g : lux.b);
-        summa   += f4(1.0, d * (2.0 / m)) * (l * pondus);
+        summa   += f4(1.0, d / m) * (l * pondus);
         pondera += pondus;
     }
-    summa = summa / pondera;
-    m     = mensura(summa.yzw);
-    redde m > summa.x ? f4(summa.x, summa.yzw
-        * (summa.x / maximum(m, 0.0000001))) : summa;
-}
-
-f4 vicinus (f3 q, f32 canalis)
-{
-    si (intra(q, propria.intima_numeri.xyz) < 0.5)
-    {
-        redde f4(0.0, 0.0, 0.0, 0.0);
-    }
-    si (solidus(propria.intima_origo.xyz + q * propria.intima_origo.w)
-        > 0.5)
-    {
-        redde f4(0.0, 0.0, 0.0, 0.0);
-    }
-    redde proicere(q, canalis);
-}
-
-f32 validus (f3 q)
-{
-    si (intra(q, propria.intima_numeri.xyz) < 0.5)
-    {
-        redde 0.0;
-    }
-    redde 1.0 - solidus(propria.intima_origo.xyz
-        + q * propria.intima_origo.w);
+    redde summa / pondera;
 }
 
 pixelum f4 pixela (Vertex v)
 {
     f2  t = pavimentum(v.uv * propria.meta.xy);
-    f3  numeri = propria.intima_numeri.xyz;
-    f32 canalis = pavimentum(t.y / numeri.z);
-    f32 y = pavimentum(t.x / numeri.x);
-    f3  q = f3(t.x - y * numeri.x, y, t.y - canalis * numeri.z);
-    f3  dx = f3(1.0, 0.0, 0.0);
-    f3  dy = f3(0.0, 1.0, 0.0);
-    f3  dz = f3(0.0, 0.0, 1.0);
-    f32 n;
+    f32 linea = propria.intima_numeri.z;
+    f32 canalis = pavimentum(t.y / linea);
+    f4  q = onera(proximi, i2(t.x, t.y - canalis * linea));
 
-    si (validus(q) > 0.5)
+    si (canalis > 2.5)
     {
-        redde proicere(q, canalis);
+        redde f4(q.a, 0.0, 0.0, 0.0);
     }
-    n = validus(q + dx) + validus(q - dx) + validus(q + dy)
-        + validus(q - dy) + validus(q + dz) + validus(q - dz);
-    si (n < 0.5)
-    {
-        redde f4(0.0, 0.0, 0.0, 0.0);
-    }
-    redde (vicinus(q + dx, canalis) + vicinus(q - dx, canalis)
-        + vicinus(q + dy, canalis) + vicinus(q - dy, canalis)
-        + vicinus(q + dz, canalis) + vicinus(q - dz, canalis)) / n;
+    redde q.a * proicere(pavimentum(q.xyz * 255.0 + 0.5), canalis);
 }

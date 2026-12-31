@@ -68,8 +68,10 @@ pixelum f4 pixela (Vertex v)
     {
         redde f4(0.0, 0.0, 0.0, 0.0);
     }
-    ictus = radium_iacere(locus + d * propria.intervallum.x, d,
-        propria.intervallum.y - propria.intervallum.x);
+    /* ab ipso explorante, non ab initio intervalli: ibi radius iam post
+     * parietem esset et caelum videret. Paries propior pro eo valet quem
+     * radius cascadae inferioris ferire debuit */
+    ictus = radium_iacere(locus, d, propria.intervallum.y);
     si (ictus.w < -0.5)
     {
         redde f4(propria.caelum.rgb, 1.0);

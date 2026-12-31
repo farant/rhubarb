@@ -54,6 +54,7 @@ _capsa (
     arca.latus  = 0.25f;
     per (k = ZEPHYRUM; k < III; k++)
     {
+        arca.cortex[k]   = 0.0f;
         arca.minimum[k]  = -0.5f;
         arca.maximum[k]  = LATUS + 0.5f;
         arca.intimum[k]  = 2.1f;
@@ -111,7 +112,7 @@ _ad_solum (
     hic_manens constans f32 SURSUM[III]  = { 0.0f, 1.0f, 0.0f };
     f32 color[III];
 
-    lux_reticulum_legere(r, numeri, LOCUS, SURSUM, color);
+    lux_reticulum_legere(r, NIHIL, numeri, LOCUS, SURSUM, color);
     redde color[I];
 }
 
@@ -120,7 +121,7 @@ _sectio_memoria (
     CredoContextus* c)
 {
        LuxCellae* clausae  = _capsa(c->piscina, 128.0f, FALSUM);
-       LuxCellae* apertae  = _capsa(c->piscina, 128.0f, VERUM);
+       LuxCellae* apertae  = _capsa(c->piscina, 220.0f, VERUM);
        LuxCellae* nigrae   = _capsa(c->piscina, 0.0f, VERUM);
     LuxReticulum  r;
       LuxPetitio  p;
@@ -156,7 +157,7 @@ _sectio_memoria (
     m = lux_memoriam_creare(c->piscina, nigrae, &r, &p);
     lux_memoriam_summare(m, &colores, a);
     una = _ad_solum(&r, a);
-    CREDO_VERUM(una > 0.15f && una < 0.33f);
+    CREDO_VERUM(una > 0.20f && una < 0.28f);
     CREDO_GRADUS("parietes clari plus reddunt");
     m = lux_memoriam_creare(c->piscina, apertae, &r, &p);
     lux_memoriam_summare(m, &colores, b);
