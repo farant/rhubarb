@@ -58,8 +58,8 @@ _rem (
         r->profunda  = profunda;
         r->altitudo  = altitudo;
         r->solida    = solida;
-        r->semen     = fixus_fortuitum((i32)c->rerum, RIVUS_CONCLAVIS
-            + I, c->petitio.semen);
+        r->semen     = (i32)fixus_fortuitum((i32)c->rerum,
+            RIVUS_CONCLAVIS + I, c->petitio.semen);
     }
     c->rerum++;
 }
