@@ -173,11 +173,12 @@ ambulator_vicanos_parare (
                       i32  semen,
                       s32  numerus)
 {
-    constans OppidumRete* oppidi;
+             OppidumRete* oppidi;
                 VitaRete  rete;
 
     memset(v, ZEPHYRUM, magnitudo(*v));
     oppidi = oppidum_rete_struere(piscina, locus->oppidum);
+    (vacuum)oppidum_munia_stationes_liberare(oppidi, munia);
     si (   !oppidi
         || !ambulator_vicorum_rete(piscina, locus, oppidi, munia,
             &rete))

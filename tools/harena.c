@@ -98,6 +98,7 @@
 #include "harena_artes.h"
 #include "harena_conclave.h"
 #include "harena_fenestra.h"
+#include "harena_lumen.h"
 #include "gigantes.h"
 #include "gigas.h"
 #include "harena_gigas_pictura.h"
@@ -115,6 +116,7 @@
 #include "horologium_ludi.h"
 #include "hypogeum_constitutio.h"
 #include "lectiones.h"
+#include "opifices.h"
 #include "pictura_constitutio.h"
 #include "pictura_qualitas.h"
 #include "piscina.h"
@@ -147,9 +149,12 @@ externus constans ProvenientiaRelatio provenientia_harena;
 
 /* quae lusor in tabella Anglice legit */
 hic_manens constans TabellaInscriptio INSCRIPTIONES[] = {
-    { PICTURA_TUBERIS_VALOR, "Picture", "full", "potato" }
+    { PICTURA_TUBERIS_VALOR, "Picture", "full", "potato" },
+    { PICTURA_ACUMINIS_VALOR, "Sharpness", NIHIL, NIHIL }
 };
 #define IUSSUM_MAXIMUM        CC
+/* nota acuminis in schirmate */
+#define ACUMINIS_QUADRA       CXX
 /* post finem: tot gradus antequam bulla iterum incipiat */
 #define FINIS_GRADUS          XLV
 /* mus tot gradus immotus: via glandis evanescit */
@@ -202,8 +207,10 @@ nomen structura {
     constans character* cubiculum;     /* ubi incipiendum; NIHIL */
     constans character* modi;          /* iactus */
     constans character* qualitas;      /* pictura_qualitas.h */
-                   i32  charta;        /* graphica; 0: ordinaria */
-                   i32  pannus;        /* 0: laxa nisi -fixus; I laxa;
+                   s32  lumen;         /* 0: solitum; 1 .. 5: verum,
+                                        * claritate crescente */
+                   i32 charta;        /* graphica; 0: ordinaria */
+                   i32 pannus;        /* 0: laxa nisi -fixus; I laxa;
                                         * II rigida */
                    i32 artes;         /* vexilla; 0: nullae */
                    i32 arcus;         /* idem, arcus */
@@ -220,6 +227,8 @@ nomen structura {
            HarenaMores  visus;
           PicturaMores  picturae;
                    b32  tuber;           /* pictura simplex valet */
+                   f32  scala;           /* quae in pictrice valet */
+                   i32  acuminis_quadra; /* nota clavis F9 manet */
                    b32  qualitas_data;   /* -qualitas vincit */
          HypogeumMores  incolarum;
                    b32  in_hypogeo;     /* pro conclavi */
@@ -257,6 +266,9 @@ HarenaInsidiarumPictura* insidiarum_pictura;
                     f32  recessus;       /* oculi, cum duo distant */
             Constitutio* tabula;
         ConstitutioActa* numeri;
+                    /* umbrae focorum omnium quadrorum */
+                    f64  facies_focorum;
+                    f64  trianguli_focorum;
                 Volumen* volumen;
      ConstitutioTabella  tabella;
          HarenaFenestra  fenestra;
@@ -265,6 +277,10 @@ HarenaInsidiarumPictura* insidiarum_pictura;
                     i32  omissae_dictae;
                     i32  omissae_priores;  /* summa quadri prioris */
           HarenaPictura* pictura;
+            HarenaLumen* lumen;          /* NIHIL: sine -lumen */
+                    f64  machinae_ms[PICTRIX_HOROLOGIA];
+                    i32  machinae_lecta;
+               Opifices* opifices;
             HarenaSonus  sonus;
                ActaLudi  acta;
                     b32  acta_dantur;
@@ -329,7 +345,8 @@ _usus (vacuum)
         "                frost,fire,electric,frost-barrels]\n"
         "               [-artes SKILLS] [-arcus SKILLS]\n"
         "               [-ictus SKILLS] [-pagina 1|2|3|4|5]\n"
-        "               [-asseclae N [-formae]]]\n");
+        "               [-asseclae N [-formae]]"
+        " [-lumen 0..5 (real light, F7 F8 F9)]]\n");
     fprintf(stderr,
         "              [-gigas [-duo]] [-truces 1..3 [-duo]]"
         " [-insidiae]\n"
@@ -441,6 +458,11 @@ _numerus_optionis (
     {
         o->ictus = (i32)a;
         redde a > ZEPHYRUM;
+    }
+    si (strcmp(titulus, "-lumen") == ZEPHYRUM)
+    {
+        o->lumen = (s32)a;
+        redde a >= ZEPHYRUM && a <= V;
     }
     si (strcmp(titulus, "-pagina") == ZEPHYRUM)
     {
@@ -2056,6 +2078,29 @@ _fundum_obscurare (
 }
 
 interior vacuum
+_acumen_scribere (
+    Cursus* cursus)
+{
+    character textus[LXXX];
+          i32 latitudo;
+          i32 altitudo;
+
+    pictrix_magnitudo(cursus->fenestra.pro.pictrix, &latitudo,
+        &altitudo);
+    si (latitudo * altitudo < PICTURA_DENSA_PIXELA)
+    {
+        sprintf(textus, "Sharpness 100%% (this window is small)");
+    }
+    alioquin
+    {
+        sprintf(textus, "Sharpness %.0f%%   F9 changes it",
+            (f64)cursus->picturae.acumen * 100.0);
+    }
+    harena_scriptura_linea(&cursus->scriptor, CLXVIII, VERUM,
+        RGB(CC, CCVIII, CCXII), textus);
+}
+
+interior vacuum
 _scripturam_pingere (
     Cursus* cursus)
 {
@@ -2100,6 +2145,14 @@ _scripturam_pingere (
         harena_scriptura_linea(s, CLXVIII, FALSUM,
             RGB(CC, CCVIII, CCXII),
             "Up Down   Left Right change   O default   Tab plays");
+    }
+    si (cursus->acuminis_quadra > ZEPHYRUM)
+    {
+        cursus->acuminis_quadra--;
+        si (!cursus->tabella_patet)
+        {
+            _acumen_scribere(cursus);
+        }
     }
     (vacuum)pictrix_tabulam_pingere(cursus->fenestra.pro.pictrix,
         cursus->scriptura, VERUM);
@@ -2174,6 +2227,8 @@ _defectus_curare (
     {
         redde;
     }
+    cursus->facies_focorum     += (f64)n->facies_focorum;
+    cursus->trianguli_focorum  += (f64)n->trianguli_focorum;
     ambulator_defectus_quadrum(&cursus->defectus,
         (s64)fenestra_tempus_ms());
     _defectum_nuntiare(cursus, AMBULATOR_DEFECTUS_PICTIONES, "pieces",
@@ -2193,21 +2248,55 @@ _defectus_curare (
 }
 
 /* @pars: ubi inter gradum priorem et praesentem */
-/* numerus "pictura.tuber" mutatus in pictricem; ludus idem manet */
+/* acumen ad novum lumen antri solum pertinet; tuber suum habet */
+interior b32
+_acumen_valet (
+    constans Cursus* cursus)
+{
+    redde cursus->lumen && cursus->picturae.lumen
+        && !cursus->picturae.tuber;
+}
+
+/* numeri "pictura.tuber" et "pictura.acumen" mutati in pictricem;
+ * ludus idem manet */
 interior vacuum
 _picturam_curare (
     Cursus* cursus)
 {
-    StatuaPictrixQualitas qualitas = pictura_tuberis_qualitas();
+    StatuaPictrixQualitas qualitas;
+                      i32 latitudo;
+                      i32 altitudo;
+                      f32 scala = 1.0f;
 
-    si (   cursus->qualitas_data
-        || cursus->tuber == cursus->picturae.tuber)
+    si (cursus->qualitas_data)
     {
         redde;
     }
-    cursus->tuber = cursus->picturae.tuber;
+    si (_acumen_valet(cursus))
+    {
+        pictrix_magnitudo(cursus->fenestra.pro.pictrix, &latitudo,
+            &altitudo);
+        scala = pictura_acuminis_scala(&cursus->picturae, latitudo,
+            altitudo);
+    }
+    si (   cursus->tuber == cursus->picturae.tuber
+        && cursus->scala == scala)
+    {
+        redde;
+    }
+    cursus->tuber  = cursus->picturae.tuber;
+    cursus->scala  = scala;
+    qualitas       = statua_pictrix_qualitas_ordinaria();
+    si (cursus->tuber)
+    {
+        qualitas = pictura_tuberis_qualitas();
+    }
+    alioquin
+    {
+        qualitas.scala = scala;
+    }
     statua_pictrix_qualitatem_ponere(cursus->fenestra.pro.sp,
-        cursus->tuber ? &qualitas : NIHIL);
+        &qualitas);
 }
 
 interior vacuum
@@ -2223,6 +2312,11 @@ _pingere (
     HarenaMores visus = _visus(cursus);
 
     _picturam_curare(cursus);
+    si (cursus->lumen)
+    {
+        harena_lumen_mores_ponere(cursus->lumen, cursus->picturae.lumen,
+            cursus->picturae.claritas);
+    }
     si (!pictrix_quadrum_incipere(cursus->fenestra.pro.pictrix,
         RGB(X, XVI, XX)))
     {
@@ -2248,6 +2342,19 @@ _pingere (
     praesentatio  = (s64)fenestra_tempus_ms();
     initium       += praesentatio - capturae; /* imaginem scribere ludi non est */
     (vacuum)pictrix_praesentare(cursus->fenestra.pro.pictrix);
+    si (cursus->census.quadra > LX)
+    {
+        i32 k;
+
+        per (k = ZEPHYRUM; k < PICTRIX_HOROLOGIA; k++)
+        {
+            f64 ms = pictrix_horologium_ms(cursus->fenestra.pro.pictrix,
+                k);
+
+            cursus->machinae_ms[k] += ms > 0.0 ? ms : 0.0;
+        }
+        cursus->machinae_lecta++;
+    }
     quadrorum_census_addere(&cursus->census,
         (s64)fenestra_tempus_ms() - initium,
         (s64)fenestra_tempus_ms() - praesentatio);
@@ -3059,6 +3166,30 @@ _socium_curare (
     }
 }
 
+/* F9: gradus proximus in tabulam, ut tabella eundem monstret */
+interior vacuum
+_acumen_mutare (
+    Cursus* cursus)
+{
+    ConstitutioAuctor auctor;
+     ConstitutioCausa causa;
+
+    si (cursus->qualitas_data || !_acumen_valet(cursus))
+    {
+        redde;
+    }
+    memset(&auctor, ZEPHYRUM, magnitudo(auctor));
+    auctor.auctor = chorda_ex_literis("homo", cursus->piscina);
+    auctor.tempus = _nunc();
+    si (constitutio_ponere(cursus->tabula, CONSTITUTIO_MANUS, &auctor,
+        PICTURA_ACUMINIS_VALOR, constitutio_valor_fractus(
+            pictura_acumen_proximum(cursus->picturae.acumen)), &causa))
+    {
+        (vacuum)constitutio_ligata_scribere(cursus->tabula, FALSUM);
+        cursus->acuminis_quadra = ACUMINIS_QUADRA;
+    }
+}
+
 /* FALSUM: exeundum */
 interior b32
 _iussa_curare (
@@ -3080,6 +3211,19 @@ _iussa_curare (
     {
         _arborem_curare(cursus);
         redde VERUM;
+    }
+    si (ligamina_ictum(&f->ligamina, HARENA_ACTIO_LUMEN))
+    {
+        cursus->picturae.lumen = !cursus->picturae.lumen;
+    }
+    si (ligamina_ictum(&f->ligamina, HARENA_ACTIO_CLARITAS))
+    {
+        cursus->picturae.claritas = cursus->picturae.claritas > 0.99f
+            ? 0.0f : cursus->picturae.claritas + 0.25f;
+    }
+    si (ligamina_ictum(&f->ligamina, HARENA_ACTIO_ACUMEN))
+    {
+        _acumen_mutare(cursus);
     }
     si (ligamina_ictum(&f->ligamina, HARENA_ACTIO_ARBOR))
     {
@@ -3248,6 +3392,28 @@ _machinam_nuntiare (
         m.texturae >> X, m.metae >> X, m.fenestrae >> X);
     imprimere("harena: cauda: quadra ultima %.2f ms\n",
         quadrorum_cauda_medium(&cursus->cauda));
+    si (cursus->machinae_lecta > ZEPHYRUM)
+    {
+        constans PictrixOrdo* ordo  = statua_pictrix_ordo(
+            cursus->fenestra.pro.sp);
+                 f64 summa = 0.0;
+                 i32 k;
+
+        imprimere("harena: machina ms:");
+        per (k = ZEPHYRUM; k < PICTRIX_HOROLOGIA; k++)
+        {
+            f64 ms = cursus->machinae_ms[k]
+                / (f64)cursus->machinae_lecta;
+
+            summa += ms;
+            si (ms > 0.0005)
+            {
+                imprimere(" %s %.3f", k == ZEPHYRUM ? "resultus"
+                    : pictrix_ordo_transitus_titulus(ordo, k - I), ms);
+            }
+        }
+        imprimere(" summa %.3f\n", summa);
+    }
 }
 
 interior integer
@@ -3325,6 +3491,22 @@ _ludere (
     }
     cursus->gigantis_pictura   = apparatus.gigantis;
     cursus->descensus_pictura  = apparatus.descensus;
+    si (o->lumen > ZEPHYRUM && cursus->in_hypogeo)
+    {
+        /* certo cursu opera statim finiuntur: pictura eadem semper */
+        cursus->opifices = o->fixus ? NIHIL : opifices_creare(I,
+            cursus->piscina);
+        cursus->lumen = harena_lumen_creare(cursus->piscina,
+            cursus->fenestra.pro.pictrix, cursus->opifices);
+        cursus->picturae.lumen     = VERUM;
+        cursus->picturae.claritas  = (f32)(o->lumen - I) * 0.25f;
+        harena_descensus_picturam_illuminare(&cursus->descensus_pictura,
+            cursus->lumen);
+        si (!cursus->lumen)
+        {
+            fprintf(stderr, "harena: no real light on this card\n");
+        }
+    }
     si (cursus->in_insidiis)
     {
         cursus->insidiarum_pictura = harena_insidiarum_pictura_creare(
@@ -3443,6 +3625,20 @@ _ludere (
     {
         imprimere("harena: lusores II vita %d\n",
             cursus->pugna.athletae[I].vita);
+    }
+    si (cursus->lumen)
+    {
+        constans HarenaLuminisNumeri* n = harena_lumen_numeri(
+            cursus->lumen);
+
+        imprimere("harena: lumen fontes %u electi %u cellae %u latus"
+            " %.2f explorantes %u structurae %u umbrae: facies %.0f"
+            " trianguli %.0f mutationes %u\n", n->fontes,
+            n->electi, n->cellarum, (f64)n->cella, n->explorantium,
+            n->structurae, cursus->facies_focorum,
+            cursus->trianguli_focorum, n->mutationes);
+        harena_lumen_destruere(cursus->lumen);
+        opifices_destruere(cursus->opifices);
     }
     harena_picturam_exuere(cursus->pictura, cursus->fenestra.pro.sp);
     (vacuum)proscaenium_claudere(&cursus->fenestra.pro);

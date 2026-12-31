@@ -70,6 +70,11 @@ _verbum_ponere (
     {
         q->res_minima = (f32)v;
     }
+    alioquin si (_numerum(verbum, "foci", 0.0,
+                 (f64)STATUA_PICTRIX_FOCI_UMBRAE, &v, &bene))
+    {
+        q->focorum_umbrae = (i32)v;
+    }
     alioquin si (_numerum(verbum, "umbra-parva", 0.0, 1.0, &v, &bene))
     {
         q->umbra_minima = (f32)v;

@@ -53,7 +53,8 @@ ambulator_vicanis_cedere (
         constans MundusSolum* solum,
                 MundusCorpus* corpus);
 
-/* FALSUM: rete aut memoria deest; vicani nulli */
+/* @munia: loca quorum partes in stationibus stare possunt, aut NIHIL.
+ * FALSUM: rete aut memoria deest; vicani nulli */
 b32
 ambulator_vicanos_parare (
           AmbulatorVicani* v,

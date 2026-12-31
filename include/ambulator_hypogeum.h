@@ -35,6 +35,7 @@
 #include "piscina.h"
 #include "possessiones.h"
 #include "pugna.h"
+#include "sermo_mercatoris.h"
 #include "sonus_ambiens.h"
 #include "statua_locatae.h"
 #include "statua_pictrix.h"
@@ -89,6 +90,13 @@ vacuum
 ambulator_hypogeum_automaton_ponere (
     AmbulatorHypogeum* h,
                   b32  automaton);
+
+/* mercator castrorum loquitur: idem sermo qui foris, vocantis. NIHIL:
+ * tacet. Eruditionem vocans ipse ponit */
+vacuum
+ambulator_hypogeum_sermonem_ponere (
+    AmbulatorHypogeum* h,
+      SermoMercatoris* sermo);
 
 /* persona foras est: musica hypogei desinit (sonus ambulatoris est) */
 vacuum

@@ -1,0 +1,64 @@
+# villagers: who	where	when	marked line	meaning. '-' is anywhere,
+# any time. Names of people, places and times: include/sermo_vicanorum.h.
+# salus:NAME greets, colloquium:ID:PART is overheard (the same talks, part
+# by part, stand in every pack: each speaker answers in their own tongue)
+salus:omnes	-	dies	[ave|こんにちは{wa}]！	Hello!
+salus:omnes	-	dies+serenum	[ave|こんにちは{wa}]！いい[tempestas|てんき]ですね。	Hello! Nice weather, isn't it?
+salus:omnes	-	mane	おはようございます！	Good morning!
+salus:omnes	-	nox	こんばんは{wa}！	Good evening!
+salus:omnes	-	pluvia	[pluvia|雨|あめ]ですね。	It's raining, isn't it?
+salus:puer	-	dies	ねえ、あそぼう！	Hey, let's play!
+omnes	-	-	この[oppidum|まち]は{wa}、[gradus|かいだん]がおおいですよ。	This town has a lot of stairs.
+omnes	puteus	-	この[puteus|いど]の[aqua|みず]は{wa}、つめたいですよ。	The water of this well is cold.
+omnes	puteus	-	お[aqua|みず]をどうぞ。	Please, have some water.
+omnes	ecclesia	-	ここは{wa}、[ecclesia|きょうかい]です。	This is the church.
+omnes	ecclesia	-	[ecclesia|きょうかい]は{wa}、しずかですね。	The church is quiet.
+omnes	porta	-	この[porta|もん]は{wa}、ふるいですよ。	This gate is old.
+omnes	porta	-	[porta|もん]のそとに、[via|みち]がありますよ。	Outside the gate there is a road.
+omnes	specula	-	ここから、[via|みち]がみえますよ。	You can see the road from here.
+omnes	ianua	-	ここは{wa}、わたしの[domus|いえ]です。	This is my house.
+omnes	area	-	ここは{wa}、[oppidum|まち]の[area|ひろば]です。	This is the town square.
+omnes	-	nox	もう[nox|よる]ですね。	It's night already.
+omnes	-	pluvia	[pluvia|雨|あめ]で、[via|みち]がすべりやすいですよ。	The road is slippery from the rain.
+omnes	-	hiems	[ventus|かぜ]がつめたいですね。	The wind is cold.
+pistor	-	-	[panis|パン]は{wa}、すきですか。	Do you like bread?
+pistor	-	-	わたしは{wa}、まいにち[panis|パン]をやきます。	I bake bread every day.
+faber	-	-	[ferrum|てつ]は{wa}、[ignis|火|ひ]でやわらかくなりますよ。	Iron gets soft in the fire.
+faber	-	-	わたしは{wa}、[ferrum|てつ]をうちます。	I hammer iron.
+molitor	-	-	[farina|こむぎこ]で、[panis|パン]をつくりますよ。	Bread is made with flour.
+molitor	-	-	[farina|こむぎこ]で、[vestis|ふく]がまっしろです。	My clothes are all white with flour.
+senex	-	-	むかし、この[oppidum|まち]は{wa}、ちいさかったんですよ。	Long ago, this town was small.
+senex	-	-	[gradus|かいだん]は{wa}、つらいですね。	The stairs are hard on me.
+hortulana	-	-	[flos|はな]は{wa}、すきですか。	Do you like flowers?
+hortulana	-	-	まいにち、[flos|はな]に[aqua|みず]をやります。	I water the flowers every day.
+piscator	-	-	きょうは{wa}、[piscis|さかな]がいませんでした。	There were no fish today.
+piscator	-	pluvia	[piscis|さかな]は{wa}、[pluvia|雨|あめ]がすきですよ。	Fish like the rain.
+tabellarius	-	-	あなたへ{e}の[epistula|てがみ]は{wa}、ありません。	There is no letter for you.
+tabellarius	-	-	この[via|みち]を、まいにちあるきます。	I walk this road every day.
+puer	-	-	[limax|スライム]、みたことある？	Have you ever seen a slime?
+puer	-	-	[currere|はしる]の、とくいだよ！	I'm good at running!
+agricola	-	-	[carota|にんじん]が、おおきくなりましたよ。	The carrots have grown big.
+agricola	-	pluvia	[pluvia|雨|あめ]は{wa}、[ager|はたけ]にいいですね。	Rain is good for the field.
+olitrix	-	-	[carota|にんじん]は{wa}、あまいですよ。	The carrots are sweet.
+olitrix	-	-	この[carota|にんじん]は{wa}、わたしの[ager|はたけ]のです。	These carrots are from my field.
+mercator	-	-	[glans|どんぐり]を[|持|も]っていますか。	Do you have any acorns?
+vidua	-	-	[ecclesia|きょうかい]へ{e}いきます。	I am going to church.
+vidua	-	-	しずかな[oppidum|まち]ですね。	It's a quiet town, isn't it?
+colloquium:panis:1	-	-	[panis|パン]を[emere|買いました|かいました]か。	Did you buy bread?
+colloquium:panis:2	-	-	はい、ふたつ[emere|買いました|かいました]。	Yes, I bought two.
+colloquium:panis:3	-	-	いいですね。いっしょにたべましょう。	Good! Let's eat together.
+colloquium:cras:1	-	dies+serenum	[cras|あした]は{wa}、[pluvia|雨|あめ]ですか。	Will it rain tomorrow?
+colloquium:cras:2	-	dies+serenum	わかりません。[corvus|カラス]にきいてください。	I don't know. Ask the crows.
+colloquium:cras:3	-	dies+serenum	[corvus|カラス]は{wa}、いつも「[cras|あした]」といいますよ。	The crows always say "tomorrow".
+colloquium:gradus:1	-	-	[gradus|かいだん]がおおすぎますよ。	There are too many stairs.
+colloquium:gradus:2	-	-	[pes|あし]にいいですよ。	They are good for the feet.
+colloquium:gradus:3	-	-	わたしの[pes|あし]は{wa}、いやだといっています。	My feet say no.
+colloquium:somnium:1	-	-	[limax|スライム]をみましたよ！	I saw a slime!
+colloquium:somnium:2	-	-	どこで？	Where?
+colloquium:somnium:3	-	-	[somnium|ゆめ]で。	In a dream.
+colloquium:cena:1	-	-	[cena|ばんごはん]は{wa}、なんですか。	What's for supper?
+colloquium:cena:2	-	-	[piscis|さかな]です。	Fish.
+colloquium:cena:3	-	-	また[piscis|さかな]ですか。	Fish again?
+colloquium:nox:1	-	nox	もうおそいですね。	It's late.
+colloquium:nox:2	-	nox	はい。おやすみなさい。	Yes. Good night.
+colloquium:nox:3	-	nox	おやすみなさい。	Good night.
