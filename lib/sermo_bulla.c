@@ -30,7 +30,7 @@ sermo_bullam_incipere (
     b->officina   = piscina_generare_dynamicum("sermo_bulla.officina",
         LXIV * M);
     b->modulus  = SERMO_BULLAE_MAGNITUDO;
-    b->valet      = VERUM;
+    b->valet    = VERUM;
     redde VERUM;
 }
 

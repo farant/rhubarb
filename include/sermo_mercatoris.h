@@ -67,11 +67,11 @@ nomen structura {
 } SermoStatus;
 
 nomen structura {
-                b32  valet;
-        DictaTabula  dicta;
-           Eruditio  eruditio;       /* ut ultimo data est */
-          KanaScita  kana;
-         SermoBulla  bulla;
+                b32 valet;
+        DictaTabula dicta;
+           Eruditio eruditio;       /* ut ultimo data est */
+          KanaScita kana;
+         SermoBulla bulla;
     /* sermo */
          SermoLinea linea;          /* NULLA: tacet */
         SermoStatus status;         /* ultimus */

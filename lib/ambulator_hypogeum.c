@@ -260,18 +260,18 @@ interior SermoStatus
 _sermonis_status (
     constans AmbulatorHypogeum* h)
 {
-    constans HarenaDescensus* d = &h->descensus;
-       constans HarenaMerces* m = &d->merces;
+     constans HarenaDescensus* d = &h->descensus;
+        constans HarenaMerces* m = &d->merces;
         constans PugnaAthleta* c = &h->pugna.athletae[ZEPHYRUM];
-         HypogeumCastraLocus  l;
-                 SermoStatus  q;
-                         f32  d_x;
-                         f32  d_z;
-                         i32  k;
+          HypogeumCastraLocus  l;
+                  SermoStatus  q;
+                          f32  d_x;
+                          f32  d_z;
+                          i32  k;
 
     memset(&q, ZEPHYRUM, magnitudo(q));
     si (   harena_descensus_extra_hypogeum(d)
-        || m->cubiculum == HYPOGEUM_ABEST
+        || m->cubiculum   == HYPOGEUM_ABEST
         || m->profunditas != d->hypogeum.solum.profunditas
         || !harena_hypogeum_patet(&d->hypogeum, m->cubiculum))
     {

@@ -30,11 +30,11 @@
 #include "statua_pictura.h"
 
 nomen structura {
-               b32  valet;
-    SermoVicanorum  sermo;
-      SermoVicanus  vicani[INCOLA_VITA_MAXIMI];
-               f32  capita[INCOLA_VITA_MAXIMI];   /* supra pedes */
-               i32  numerus;
+               b32 valet;
+    SermoVicanorum sermo;
+      SermoVicanus vicani[INCOLA_VITA_MAXIMI];
+               f32 capita[INCOLA_VITA_MAXIMI];   /* supra pedes */
+               i32 numerus;
 } AmbulatorSermones;
 
 /* @semen: idem quo @vita creata est (artes inde sciuntur). @pictrix:

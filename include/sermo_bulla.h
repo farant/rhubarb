@@ -62,12 +62,12 @@ nomen structura {
              Lamina  lamina;
                 b32  machina;
     /* linea */
-                b32  patet;
-          character  textus[II][SERMONIS_LITTERAE];
-                i32  textus_currens;
-                i32  evanescit;      /* ms restantes; ZEPHYRUM: non */
+                b32 patet;
+          character textus[II][SERMONIS_LITTERAE];
+                i32 textus_currens;
+                i32 evanescit;      /* ms restantes; ZEPHYRUM: non */
     /* pictura */
-                i32  modulus;        /* in SERMO_BULLAE_MAGNITUDO; vocans
+                i32 modulus;        /* in SERMO_BULLAE_MAGNITUDO; vocans
                                       * post initium mutet */
     TabulaPixelorum* tabula;
                 b32  componenda;

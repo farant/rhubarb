@@ -95,7 +95,7 @@ _quis_legere (
         r->ars.mensura  = ZEPHYRUM;
         si (   !_secare(&campus, (i8)':', &r->titulus)
             || !_secare(&campus, (i8)':', &pars)
-            || pars.mensura != I || pars.datum[ZEPHYRUM] < '1'
+            || pars.mensura         != I || pars.datum[ZEPHYRUM] < '1'
             || pars.datum[ZEPHYRUM] >= '1' + SERMO_PARTES)
         {
             redde FALSUM;
@@ -241,13 +241,13 @@ sermo_vicanorum_linguam_addere (
     SermoLinguae* l;
           chorda  verba  = sermo_plagulam_legere(sarcina, "verba.tsv",
               piscina);
-          chorda  dicta  = sermo_plagulam_legere(sarcina, "vicani.tsv",
+          chorda dicta  = sermo_plagulam_legere(sarcina, "vicani.tsv",
               piscina);
-          chorda  fons   = sermo_plagulam_legere(sarcina, litterae,
+          chorda fons   = sermo_plagulam_legere(sarcina, litterae,
               piscina);
-          chorda  nulla;
-             i32  mala;
-             i32  k;
+          chorda nulla;
+             i32 mala;
+             i32 k;
 
     si (   !s->valet || s->linguarum >= SERMO_LINGUAE || !verba.datum
         || !dicta.datum || !fons.datum)
@@ -259,7 +259,8 @@ sermo_vicanorum_linguam_addere (
     nulla.mensura  = ZEPHYRUM;
     memset(l, ZEPHYRUM, magnitudo(*l));
     l->lingua = lingua;
-    si (   !dicta_tabulam_legere(&l->dicta, verba, nulla, &mala, piscina)
+    si (   !dicta_tabulam_legere(&l->dicta, verba, nulla, &mala,
+        piscina)
         || !_regulas_legere(l, dicta, piscina))
     {
         redde FALSUM;
@@ -398,7 +399,7 @@ _eligere (
                SermoGenus  genus,
                       i32  tempora)
 {
-    SermoLinguae* l     = _lingua(s, v->lingua);
+    SermoLinguae* l       = _lingua(s, v->lingua);
      SermoRegula* electa  = NIHIL;
              i32  pares   = ZEPHYRUM;
              i32  k;
@@ -407,7 +408,7 @@ _eligere (
     {
         SermoRegula* r = &l->regulae[k];
 
-        si (   r->genus != genus || r->pars > I
+        si (   r->genus               != genus || r->pars > I
             || (r->ars.mensura > ZEPHYRUM && !_aequalis(r->ars, v->ars))
             || (r->locus != SERMO_LOCUS_NULLUS && r->locus != v->locus)
             || (r->tempora & tempora) != r->tempora)
@@ -421,7 +422,7 @@ _eligere (
             electa  = r;
             pares   = I;
         }
-        alioquin si (   r->ultimum == electa->ultimum
+        alioquin si (   r->ultimum     == electa->ultimum
                      && _proprietas(r) == _proprietas(electa))
         {
             pares++;
@@ -571,7 +572,7 @@ _solum_curare (
     {
         s32 quis = s->solus.vox->quis;
 
-        si (   quis >= (s32)numerus
+        si (   quis          >= (s32)numerus
             || !_potest_alloqui(&vicani[quis], AUDITUR)
             || s->solus.mora >= MANET)
         {
@@ -664,7 +665,7 @@ _colloquium_incipere (
 {
     SermoRegula* r = _eligere(s, &vicani[a], SERMO_GENUS_COLLOQUIUM,
         tempora);
-            i32  pars;
+            i32 pars;
 
     si (!r)
     {
@@ -701,7 +702,8 @@ _colloquium_curare (
 
     si (a < ZEPHYRUM)
     {
-        per (k = ZEPHYRUM; s->colloquii_pausa == ZEPHYRUM && k < numerus;
+        per (k = ZEPHYRUM; s->colloquii_pausa == ZEPHYRUM
+            && k < numerus;
              k++)
         {
             b = vicani[k].socius;
@@ -864,7 +866,7 @@ sermo_vicani_textus (
         {
             constans SermoVox* v = &s->linguae[k].voces[j];
 
-            si (   v->quis == index && v->bulla.patet
+            si (   v->quis            == index && v->bulla.patet
                 && v->bulla.evanescit == ZEPHYRUM)
             {
                 redde sermo_bullae_textus(&v->bulla);

@@ -110,13 +110,13 @@ nomen structura {
 } SermoVox;
 
 nomen structura {
-            b32 valet;
-         Lingua lingua;
-    DictaTabula dicta;               /* verba tantum */
-      KanaScita kana;
+            b32  valet;
+         Lingua  lingua;
+    DictaTabula  dicta;               /* verba tantum */
+      KanaScita  kana;
     SermoRegula* regulae;
-            i32 regularum;
-       SermoVox voces[SERMO_VOCES];
+            i32  regularum;
+       SermoVox  voces[SERMO_VOCES];
 } SermoLinguae;
 
 /* linea quae nunc dicitur */

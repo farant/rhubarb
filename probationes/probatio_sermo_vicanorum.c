@@ -195,12 +195,12 @@ _sectio_colloquium (
                i32 responsa = ZEPHYRUM;
 
     CREDO_NECESSE(_parare(&s, c->piscina));
-    v[ZEPHYRUM]        = _vicanus("senex", LINGUA_IAPONICA, 6.0f);
-    v[I]               = _vicanus("vidua", LINGUA_LATINA, 6.5f);
-    v[II]              = _vicanus("puer", LINGUA_IAPONICA, 12.0f);
-    v[ZEPHYRUM].socius = I;
-    v[I].socius        = ZEPHYRUM;
-    v[I].dicit         = VERUM;
+    v[ZEPHYRUM]         = _vicanus("senex", LINGUA_IAPONICA, 6.0f);
+    v[I]                = _vicanus("vidua", LINGUA_LATINA, 6.5f);
+    v[II]               = _vicanus("puer", LINGUA_IAPONICA, 12.0f);
+    v[ZEPHYRUM].socius  = I;
+    v[I].socius         = ZEPHYRUM;
+    v[I].dicit          = VERUM;
 
     CREDO_GRADUS("qui gestum facit incipit; alter lingua sua respondet");
     _agere(&s, v, III, SERMO_TEMPUS_DIES, C);
@@ -285,9 +285,9 @@ _sectio_plagulae (
                         : ZEPHYRUM;
                 }
                 si (!(partes == SERMO_PARTES))
-        {
+                {
             CREDO_VERUM(FALSUM);
-        }
+                }
             }
         }
     }

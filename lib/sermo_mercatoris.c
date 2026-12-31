@@ -22,9 +22,12 @@ sermo_mercatoris_incipere (
     constans character* sarcina,
                Piscina* piscina)
 {
-    chorda verba  = sermo_plagulam_legere(sarcina, "verba.tsv", piscina);
-    chorda dicta  = sermo_plagulam_legere(sarcina, "mercator.tsv", piscina);
-    chorda fons   = sermo_plagulam_legere(sarcina, "iaponica.otf", piscina);
+    chorda verba = sermo_plagulam_legere(sarcina, "verba.tsv",
+        piscina);
+    chorda dicta = sermo_plagulam_legere(sarcina, "mercator.tsv",
+        piscina);
+    chorda fons = sermo_plagulam_legere(sarcina, "iaponica.otf",
+        piscina);
        i32 mala;
 
     memset(s, ZEPHYRUM, magnitudo(*s));
@@ -160,8 +163,8 @@ _consilium (
 {
     hic_manens constans SermoLinea INTUS[] = { SERMO_TENEBRAE,
         SERMO_FORAMEN, SERMO_GIGAS };
-    b32 pluviae = s->status.pluit && s->consilia % II == ZEPHYRUM;
-    i32 k = s->consilia++;
+    b32 pluviae  = s->status.pluit && s->consilia % II == ZEPHYRUM;
+    i32 k        = s->consilia++;
 
     si (s->status.in_hypogeo)
     {

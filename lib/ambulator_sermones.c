@@ -56,8 +56,9 @@ ambulator_sermones_parare (
     }
     per (k = 0; k < vita->incolarum && k < (s32)INCOLA_VITA_MAXIMI; k++)
     {
-        constans IncolaePraescriptum* p = &vita->incolae[k].praescriptum;
-                     IncolaeMensurae  m;
+        constans IncolaePraescriptum* p =
+            &vita->incolae[k].praescriptum;
+                     IncolaeMensurae m;
 
         incola_mensurae(p, &m);
         a->vicani[k].ars     = incola_vitae_ars(semen, k);
@@ -138,11 +139,11 @@ ambulator_sermones_gradui (
     }
     per (k = ZEPHYRUM; vita && k < a->numerus; k++)
     {
-        constans VitaIncola* i = &vita->incolae[k];
-               SermoVicanus* v = &a->vicani[k];
-                        f32  d_x = i->x - x;
-                        f32  d_y = i->y - y;
-                        f32  d_z = i->z - z;
+        constans VitaIncola* i    = &vita->incolae[k];
+               SermoVicanus* v    = &a->vicani[k];
+                        f32  d_x  = i->x - x;
+                        f32  d_y  = i->y - y;
+                        f32  d_z  = i->z - z;
 
         v->locus      = _locus(vita, i);
         v->caput      = stereometria_vector(i->x, i->y + a->capita[k],
@@ -150,9 +151,9 @@ ambulator_sermones_gradui (
         /* gradus supra aut infra: longius est quam videtur */
         v->distantia  = (f32)sqrt((f64)(d_x * d_x + 2.0f * d_y * d_y
             + d_z * d_z));
-        v->socius     = i->status == VITA_LOQUITUR ? i->socius : -I;
-        v->dicit      = i->dicit;
-        v->tacet      = i->status == VITA_CANIT;
+        v->socius  = i->status == VITA_LOQUITUR ? i->socius : -I;
+        v->dicit   = i->dicit;
+        v->tacet   = i->status == VITA_CANIT;
     }
     sermo_vicanorum_eruditionem_ponere(&a->sermo, eruditio);
     sermo_vicanorum_gradui(&a->sermo, a->vicani, vita ? a->numerus

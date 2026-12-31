@@ -24,9 +24,9 @@ _sectio_artes (
     CREDO_GRADUS("ars ad vestes convenit: puer parvus est");
     per (k = 0; k < NUMERUS; k++)
     {
-        constans character* ars = incola_vitae_ars(SEMEN, k);
-        IncolaePraescriptum p;
-                       s32  munus;
+         constans character* ars = incola_vitae_ars(SEMEN, k);
+        IncolaePraescriptum  p;
+                        s32  munus;
 
         incola_vitae_praescriptum(SEMEN, k, &p, &munus);
         pistores += strcmp(ars, "pistor") == ZEPHYRUM ? I : ZEPHYRUM;
@@ -56,16 +56,17 @@ interior vacuum
 _sectio_vicus (
     CredoContextus* c)
 {
-    AmbulatorSermones* a = (AmbulatorSermones*)piscina_allocare_ordinatum(
+    AmbulatorSermones* a =
+        (AmbulatorSermones*)piscina_allocare_ordinatum(
         c->piscina, magnitudo(AmbulatorSermones), VIII);
              VitaRete  rete;
            IncolaVita* v;
              Eruditio  e;
         VitaSpectator  spectator;
-                  i32  iaponice = ZEPHYRUM;
-                  i32  latine   = ZEPHYRUM;
-                  i32  maxima   = ZEPHYRUM;
-                  b32  aliena   = FALSUM;
+                  i32  iaponice  = ZEPHYRUM;
+                  i32  latine    = ZEPHYRUM;
+                  i32  maxima    = ZEPHYRUM;
+                  b32  aliena    = FALSUM;
                   i32  t;
                   i32  k;
                   i32  j;
@@ -83,11 +84,12 @@ _sectio_vicus (
         constans VitaIncola* i = &v->incolae[t / 400 % NUMERUS];
                         i32  n = ZEPHYRUM;
 
-        spectator.x  = i->x + 2.0f;
-        spectator.y  = i->y;
-        spectator.z  = i->z;
+        spectator.x = i->x + 2.0f;
+        spectator.y = i->y;
+        spectator.z = i->z;
         incola_vitam_agere(v, 0.05f, &spectator);
-        (vacuum)ambulator_sermones_gradui(a, v, spectator.x, spectator.y,
+        (vacuum)ambulator_sermones_gradui(a, v, spectator.x,
+            spectator.y,
             spectator.z, &e, SERMO_TEMPUS_DIES, FALSUM, QUADRUM);
         per (k = ZEPHYRUM; k < a->sermo.linguarum; k++)
         {
@@ -109,8 +111,9 @@ _sectio_vicus (
                 aliena = aliena || (l->lingua == LINGUA_LATINA)
                     != (v->incolae[x->quis].praescriptum.genus
                     == INCOLAE_GENUS_CORVUS);
-                iaponice  += l->lingua == LINGUA_IAPONICA ? I : ZEPHYRUM;
-                latine    += l->lingua == LINGUA_LATINA ? I : ZEPHYRUM;
+                iaponice += l->lingua
+                    == LINGUA_IAPONICA ? I : ZEPHYRUM;
+                latine += l->lingua == LINGUA_LATINA ? I : ZEPHYRUM;
             }
         }
         maxima = n > maxima ? n : maxima;
