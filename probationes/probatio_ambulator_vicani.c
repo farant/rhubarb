@@ -250,7 +250,8 @@ _condicio (
 
         si (   j > 0 && j + 1 < a->viae && (l->x - a->x) * (l->x - a->x)
             + (l->z - a->z) * (l->z - a->z) < 2.25f
-            && fabs((f64)_angulus_brevis((f32)atan2((f64)(l[1].x - l->x),
+            && fabs((f64)_angulus_brevis((f32)atan2((f64)(l[1].x
+                - l->x),
             (f64)(l[1].z - l->z)) - (f32)atan2((f64)(l->x - l[-1].x),
             (f64)(l->z - l[-1].z)))) > 0.5)
         {
@@ -371,8 +372,8 @@ _personam_ducere (
 
     si (!persona->adest || d > 12.0f)
     {
-        hic_x = -(f32)sin((f64)a->angulus);
-        hic_z = -(f32)cos((f64)a->angulus);
+        hic_x           = -(f32)sin((f64)a->angulus);
+        hic_z           = -(f32)cos((f64)a->angulus);
         persona->adest  = VERUM;
         persona->x      = a->x + 4.0f * (f32)sin((f64)a->angulus);
         persona->z      = a->z + 4.0f * (f32)cos((f64)a->angulus);

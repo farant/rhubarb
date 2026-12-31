@@ -312,9 +312,9 @@ _viam_ponere (
     {
         redde FALSUM;
     }
-    a->viae         = 0;
-    a->locus        = 0;
-    a->progressus   = 0.0f;
+    a->viae        = 0;
+    a->locus       = 0;
+    a->progressus  = 0.0f;
     /* locus primus spatium nullum habet: statim ad morem, sine saltu */
     a->latus        = MOS_LATERIS;
     a->latus_velox  = 0.0f;
@@ -943,15 +943,15 @@ _locus_praevisus (
                     f32* x,
                     f32* z)
 {
-    f32 l  = a->progressus + longe;
-    s32 k  = a->locus;
+                   f32  l = a->progressus + longe;
+                   s32  k = a->locus;
     constans VitaLocus* p;
-    f32 n_x;
-    f32 n_z;
-    f32 m_x;
-    f32 m_z;
-    f32 u;
-    f32 w;
+                   f32  n_x;
+                   f32  n_z;
+                   f32  m_x;
+                   f32  m_z;
+                   f32  u;
+                   f32  w;
 
     dum (k + II < a->viae && l > _partis_longitudo(a, k))
     {
@@ -989,10 +989,10 @@ _proportio (
 
     _normalis(a, a->locus, &n_x, &n_z);
     _normalis(a, a->locus + 1, &m_x, &m_z);
-    d_x  = q->x + m_x * w - p->x - n_x * u;
-    d_y  = q->y - p->y;
-    d_z  = q->z + m_z * w - p->z - n_z * u;
-    d_x  = (f32)sqrt((f64)(d_x * d_x + d_y * d_y + d_z * d_z)) + 0.01f;
+    d_x = q->x + m_x * w - p->x - n_x * u;
+    d_y = q->y - p->y;
+    d_z = q->z + m_z * w - p->z - n_z * u;
+    d_x = (f32)sqrt((f64)(d_x * d_x + d_y * d_y + d_z * d_z)) + 0.01f;
     redde _cogere(_partis_longitudo(a, a->locus) / d_x, 0.0f, 3.0f);
 }
 
@@ -1086,14 +1086,14 @@ _cavere (
                     f32  media[VITANDI_MAXIMI];
                     f32  longe[VITANDI_MAXIMI];
                     f32  artissima  = INFINITUM;
-                    f32  mos       = _cogere(*latus, 0.0f, spatium);
+                    f32  mos        = _cogere(*latus, 0.0f, spatium);
                     f32  suum      = _cogere(a->latus, -spatium,
                         spatium);
-                    f32  t_x;
-                    f32  t_z;
-                    s32  numerus    = 0;
-                    s32  propinqui  = 0;
-                    s32  j;
+                    f32 t_x;
+                    f32 t_z;
+                    s32 numerus    = 0;
+                    s32 propinqui  = 0;
+                    s32 j;
 
     *impedit = -1;
     _tangens(a, &t_x, &t_z);
@@ -1154,10 +1154,10 @@ _cavere (
             perge;
         }
         /* persona currens: nemo ei praecurrit; stat et transire sinit */
-        si (numerus < VITANDI_MAXIMI && (b || v->personae_velox
+        si (   numerus < VITANDI_MAXIMI && (b || v->personae_velox
             < PERSONA_CITA))
         {
-            media[numerus]  = l + suum;
+            media[numerus] = l + suum;
             longe[numerus] = f;
             numerus++;
         }
@@ -1482,7 +1482,8 @@ _ambulare (
             /* haerent: minor prior transit, maior serius. Inter plures
              * clausus post secundas sex omnes transit, ne licentia
              * inter eos erret. Personam nemo transit */
-            si (impedit < v->incolarum && a->patientia > (index < impedit
+            si (   impedit < v->incolarum
+                && a->patientia > (index < impedit
                 ? 1.5f : 4.0f))
             {
                 a->transit = a->patientia > 6.0f ? v->incolarum
@@ -1532,13 +1533,13 @@ _ambulare (
     d    = (f32)sqrt((f64)(t_x * t_x + t_z * t_z));
     si (d > 0.15f)
     {
-        t_x  /= d;
-        t_z  /= d;
+        t_x /= d;
+        t_z /= d;
     }
     alioquin
     {
-        t_x  = (f32)sin((f64)a->angulus);
-        t_z  = (f32)cos((f64)a->angulus);
+        t_x = (f32)sin((f64)a->angulus);
+        t_z = (f32)cos((f64)a->angulus);
     }
     d = a->velox > 0.5f ? a->velox : 0.5f;
     si (a->velox > 0.02f || _modulus(a->latus_velox) > 0.05f)
@@ -2033,16 +2034,16 @@ incola_vitam_agere (
     dt = dt > 0.1f ? 0.1f : dt;
     si (spectator && spectator->adest)
     {
-        f32 d_x = spectator->x - v->personae_x;
-        f32 d_z = spectator->z - v->personae_z;
-        f32 d   = (f32)sqrt((f64)(d_x * d_x + d_z * d_z)) / dt;
+        f32 d_x  = spectator->x - v->personae_x;
+        f32 d_z  = spectator->z - v->personae_z;
+        f32 d    = (f32)sqrt((f64)(d_x * d_x + d_z * d_z)) / dt;
 
         /* longius: posita est, non ambulavit */
         d = d > 40.0f ? 0.0f : d;
         v->personae_velox += (d - v->personae_velox) * _cogere(dt
             * (d > v->personae_velox ? 12.0f : 3.0f), 0.0f, 1.0f);
-        v->personae_x  = spectator->x;
-        v->personae_z  = spectator->z;
+        v->personae_x = spectator->x;
+        v->personae_z = spectator->z;
     }
     per (k = 0; k < v->incolarum; k++)
     {
