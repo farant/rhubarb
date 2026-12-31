@@ -1411,28 +1411,56 @@ harena_furtum_gradi (
  * Automaton
  * ================================================== */
 
-/* custos vigil prope locum */
-interior b32
-_custoditur (
-    constans HarenaFurtum* f,
-           constans Pugna* p,
-                      f32  x,
-                      f32  z,
-                      f32  radius)
+/* iter a re ad tapetum: quam prope custos ei nunc sit */
+interior f32
+_periculum (
+      HarenaFurtum* f,
+    constans Pugna* p,
+               f32  x,
+               f32  z)
 {
+    f32 minima  = 1000.0f;
+    f32 meta_x  = f->campus.tapetum[I].x;
+    f32 meta_z  = f->campus.tapetum[I].z;
+    i32 iter;
     i32 k;
 
-    per (k = ZEPHYRUM; k < FURTI_CUSTODES; k++)
+    per (iter = ZEPHYRUM; iter < LX; iter++)
     {
-        constans FurtiCustos* g = &f->custodes[k];
+        f32 ad_x;
+        f32 ad_z;
+        f32 l;
 
-        si (   g->adest && _distantia(p->creaturae[g->creatura].x - x,
-            p->creaturae[g->creatura].z - z) < radius)
+        si (furti_in_angulo(&f->campus, x, z))
         {
-            redde VERUM;
+            frange;
         }
+        per (k = ZEPHYRUM; k < FURTI_CUSTODES; k++)
+        {
+            constans FurtiCustos* g = &f->custodes[k];
+            constans PugnaCreatura* c = &p->creaturae[g->creatura];
+
+            si (g->adest)
+            {
+                l       = _distantia(c->x - x, c->z - z);
+                /* aversus minus nocet */
+                l       += c->ante_x * (x - c->x) + c->ante_z * (z
+                    - c->z) < 0.0f ? 2.5f : 0.0f;
+                minima  = l < minima ? l : minima;
+            }
+        }
+        si (!furti_viam_petere(&f->campus, &f->automati, FALSUM, x, z,
+            meta_x, meta_z, &ad_x, &ad_z))
+        {
+            frange;
+        }
+        ad_x  -= x;
+        ad_z  -= z;
+        l     = _normare(&ad_x, &ad_z);
+        x     += ad_x * (l < 1.0f ? l : 1.0f);
+        z     += ad_z * (l < 1.0f ? l : 1.0f);
     }
-    redde FALSUM;
+    redde minima;
 }
 
 PugnaVoluntas
@@ -1465,7 +1493,7 @@ harena_furtum_automaton (
     }
     alioquin si (f->phasis == FURTUM_AGITUR)
     {
-        i32 prima = (f->automati_mora / M) % FURTI_RES;
+        i32 prima = (f->automati_mora / MMMDC) % FURTI_RES;
 
         /* si una diu custoditur, alia temptatur */
         per (k = ZEPHYRUM; k < FURTI_RES; k++)
@@ -1487,13 +1515,12 @@ harena_furtum_automaton (
         l = _distantia(x - a->x, z - a->z);
         si (l < 1.2f)
         {
-            v.ictus = !f->prior_ictus && !_custoditur(f, pugna, x, z,
-                3.0f);
+            /* patientia minuitur: 7.5 ad 3.5 per minutum */
+            l        = 7.5f - 4.0f * (f32)(f->automati_mora % MMMDC)
+                / 3600.0f;
+            v.ictus  = !f->prior_ictus && f->automati_mora % XV
+                == ZEPHYRUM && _periculum(f, pugna, x, z) > l;
             redde v;
-        }
-        si (l < 6.0f && _custoditur(f, pugna, x, z, 3.5f))
-        {
-            redde v;                   /* exspectat dum abeat */
         }
     }
     si (!furti_viam_petere(&f->campus, &f->automati, FALSUM, a->x, a->z,
