@@ -9,8 +9,8 @@ hic_manens Pernox NOX;
 interior s64
 _currere (
      s64  gradus,
-    i32* sedere,
-    i32* mane,
+     i32* sedere,
+     i32* mane,
      b32* velum_nigrum)
 {
     s64 ms = 0;
@@ -71,10 +71,10 @@ _sectio_cursus (
     CredoContextus* c)
 {
     hic_manens constans s64 GRADUS[III] = { 1, 16, 100 };
-    i32 k;
-    i32 sedere;
-    i32 mane;
-    b32 nigrum;
+                        i32 k;
+                        i32 sedere;
+                        i32 mane;
+                        b32 nigrum;
 
     (vacuum)c;
     CREDO_GRADUS("gradus quivis: focus semel, mane semel, sub nigro");

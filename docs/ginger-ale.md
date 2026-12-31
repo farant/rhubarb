@@ -683,15 +683,29 @@ The first of four parts of a tower defence map (with `caterva`, `turres` and
 | `praeda_pictura` | Dropped acorns as models that spin on the ground and fly to you, smooth between fight steps. | `praedae_picturam_struere(&p, piscina)`, then `praedam_locare` each frame |
 | `merces_pictura` | The wares as models (crystal, boots, feather, shoes, berry), with a rug and a small table to lie on. | `merces_picturam_struere(&p, piscina)`, then `mercem_locare` |
 
+### `rota_iussuum`
+
+A wheel of commands to choose from by pointing.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `rota_iussuum` | A wheel of rare commands: hold a button, point, let go; a short tap keeps it open. Knows names, icons and why something is not possible now, not what a command does. | `rota_addere(&r, "Camp", ICON, NIHIL, ACTIO)` for each command, `rota_aperire(&r)`, then `rota_solvere(&r)` when the button is let go |
+| `rota_iussuum_pictura` | Draws that wheel, its icons and the reason a command is refused, on a 320 x 180 sheet. | `rota_iussuum_pingere(&r, tabula, piscina, help)` |
+
+### `pernox`
+
+A night skipped at a campfire.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `pernox` | Skipping the night at a campfire: question, fade, night, fade, morning. Says exactly once when the world must move on. Numbers only. | `pernoctem_rogare(&v)`, then `pernox_promovere(&v, ms)` each frame |
+
 ### `sermo_mercatoris`
 
 What a merchant says and when, in his own language.
 
 | Module | What it is for | Start with |
 |---|---|---|
-| `rota_iussuum` | A wheel of rare commands: hold a button, point, let go; a short tap keeps it open. Knows names, icons and why something is not possible now, not what a command does. | `rota_addere(&r, "Camp", ICON, NIHIL, ACTIO)` for each command, `rota_aperire(&r)`, then `rota_solvere(&r)` when the button is let go |
-| `rota_iussuum_pictura` | Draws that wheel, its icons and the reason a command is refused, on a 320 x 180 sheet. | `rota_iussuum_pingere(&r, tabula, piscina, help)` |
-| `pernox` | Skipping the night at a campfire: question, fade, night, fade, morning. Says exactly once when the world must move on. Numbers only. | `pernoctem_rogare(&v)`, then `pernox_promovere(&v, ms)` each frame |
 | `sermo_mercatoris` | He greets, names the real price, advises a poor customer, gives thanks, and talks when idle. Words and letters get English and sounds only once learned. Text comes from a language pack (`linguae/iaponica`). | `sermo_mercatoris_incipere(&s, "linguae/iaponica", piscina)`, `sermo_mercatoris_gradui(&s, &status, ms)`, then `sermo_mercatoris_pingere` after the scene |
 
 ### `nidi`
@@ -1078,7 +1092,7 @@ The walker itself.
 | `ambulator` | The `$world` pane of the desktop app as a program of its own. | `ambulator_pulsare(&ambulator)` |
 | `ambulator_artes` | The skill tree in the open world: the world stands still under it; also shows the message about new skill points. | `ambulator_artes_aperire(&a, NIHIL, &notitia)`, then `ambulator_artes_agere(&a, &artes, ms)` |
 | `ambulator_pernox` | Camping in the open world: finds level ground for the fire and a free view for the camera, seats the character and the pets around it, asks "Do you want to camp?". | `ambulator_pernoctis_locum_quaerere(&a, solum, x, y, z, facies)`, then `ambulator_pernoctem_rogare(&a, per_moderamen)` |
-| `ambulator_rota` | The command wheel in the open world: D-pad left or Tab, sticks, mouse, arrows and number keys. The list of commands is in `_iussa_rotae_ponere` (`tools/ambulator.c`), one line each. | `ambulator_rotam_aperire(&a, per_moderamen)`, then `ambulator_rotam_agere(&a, ms)` each frame |
+| `ambulator_rota` | The command wheel in the open world: D-pad left or Tab, sticks, mouse, arrows and number keys. The walker lists its commands in _iussa_rotae_ponere, one line each. | `ambulator_rotam_aperire(&a, per_moderamen)`, then `ambulator_rotam_agere(&a, ms)` each frame |
 | `ambulator_antra` | The cave entrances near the walking player, ready to draw, and the one the player stands in front of. | `ambulator_antra_propinquum(&a, x, y, z)` |
 | `ambulator_mundi` | The two islands a player can walk without naming a world, the old one and the new one, and the place where the character last stood on each. One line says which is the default. | `ambulator_mundus_datum(ambulator_mundus_petitus(insula))` |
 | `ambulator_sedes` | Which castles, camps and caves may stand on the new island: spread evenly, best sites first, never where a rock shape or mountain bowl belongs. | `ambulator_sedes_parare(&sedes, piscina, orbis, &mores, &regio)` before anything looks for a place |

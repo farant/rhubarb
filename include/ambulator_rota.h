@@ -36,11 +36,11 @@ nomen structura {
                  b32  per_moderamen;   /* unde aperta est */
                  b32  sagittae[IV];    /* sursum, dextra, deorsum,
                                         * sinistra */
-                 b32  mus_visus;
-                 s32  mus_x;
-                 s32  mus_y;
-                 i32  bullae;          /* lectionis prioris */
-                 s32  actio;           /* electa, nondum reddita */
+                 b32 mus_visus;
+                 s32 mus_x;
+                 s32 mus_y;
+                 i32 bullae;          /* lectionis prioris */
+                 s32 actio;           /* electa, nondum reddita */
 } AmbulatorRota;
 
 b32

@@ -32,11 +32,11 @@
 #define ROTA_NULLA          (-1)
 
 nomen structura {
-    constans character*           titulus;
+    constans character* titulus;
     /* XVI lineae XVI litterarum: '#' lucet, 'o' dimidia, cetera
      * vacant; NIHIL: sine icone */
     constans character* constans* icon;
-    constans character*           negatio;   /* cur non liceat; NIHIL:
+    constans character* negatio;   /* cur non liceat; NIHIL:
                                               * licet */
                               s32 actio;     /* vocantis, non negativa */
 } RotaIussum;
@@ -57,7 +57,7 @@ nomen structura {
                     b32  inclinatus;         /* baculus nunc */
                     f32  mus_x;              /* manus fictae muris */
                     f32  mus_y;
-    constans character*  monitum;            /* recusatio; NIHIL */
+     constans character* monitum;            /* recusatio; NIHIL */
                     s64  moniti_ms;          /* quamdiu adhuc videtur */
 } RotaIussuum;
 

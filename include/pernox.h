@@ -50,7 +50,7 @@ nomen enumeratio {
 } PernoxEventum;
 
 nomen structura {
-    PernoxStatus status;
+     PernoxStatus status;
               b32 ita;            /* responsum nunc electum */
               s64 ms;             /* in hoc statu */
               s64 finis_ms;       /* SEDET: quando finiatur */
@@ -66,14 +66,14 @@ pernoctem_rogare (
 
 vacuum
 pernoctem_eligere (
-    Pernox* v,
+     Pernox* v,
         b32  ita);
 
 /* responsum electum valet; @hora mundi, 0 .. XXIV. Redde: VERUM si
  * castra ponuntur */
 b32
 pernoctem_confirmare (
-    Pernox* v,
+     Pernox* v,
         f32  hora);
 
 vacuum
@@ -88,7 +88,7 @@ pernoctem_transilire (
 
 PernoxEventum
 pernox_promovere (
-    Pernox* v,
+     Pernox* v,
         s64  ms);
 
 /* horae ab hora prima ad mane proximum, plus quam 0, summum XXIV */

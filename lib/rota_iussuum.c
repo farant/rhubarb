@@ -117,14 +117,14 @@ rota_murem_movere (
     {
         redde;
     }
-    r->mus_x  += dx;
-    r->mus_y  += dy;
+    r->mus_x += dx;
+    r->mus_y += dy;
     longe     = (f32)sqrt((f64)(r->mus_x * r->mus_x
         + r->mus_y * r->mus_y));
     si (longe > 1.0f)
     {
-        r->mus_x  /= longe;
-        r->mus_y  /= longe;
+        r->mus_x /= longe;
+        r->mus_y /= longe;
     }
     r->electum = longe >= BACULI_LIMEN
         ? _sectio(r, r->mus_x, r->mus_y) : ROTA_NULLA;
@@ -164,9 +164,9 @@ rota_promovere (
     r->ms += ms;
     /* dum bulla tenetur, medium est "nihil"; in rota fixa electio
      * manet, ut baculus solutus confirmari possit */
-    si (   r->status == ROTA_TENTA && !r->inclinatus
+    si (   r->status  == ROTA_TENTA && !r->inclinatus
         && r->electum != ROTA_NULLA
-        && r->mus_x == 0.0f && r->mus_y == 0.0f)
+        && r->mus_x   == 0.0f && r->mus_y == 0.0f)
     {
         r->medii_ms += ms;
         si (r->medii_ms > MEDII_MEMORIA)

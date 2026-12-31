@@ -198,14 +198,14 @@ _iussa_pingere (
         constans RotaIussum* q       = &r->iussa[k];
                         f64  gyrus   = GYRUS * (f64)k
                             / (f64)r->numerus;
-                        s32  x       = medium_x
+                        s32 x       = medium_x
                             + (s32)floor(sin(gyrus)
                                 * (f64)ICONIS_LONGE + 0.5);
-                        s32  y       = medium_y
+                        s32 y       = medium_y
                             - (s32)floor(cos(gyrus)
                                 * (f64)ICONIS_LONGE + 0.5);
-                        b32  electa  = (s32)k == r->electum;
-                        i32  color   = q->negatio ? PALLIDUS
+                        b32 electa  = (s32)k == r->electum;
+                        i32 color   = q->negatio ? PALLIDUS
                             : electa ? AURUM : ALBUS;
 
         _iconem_pingere(t, q->icon, x - (s32)ROTAE_ICONIS_LATUS / II,

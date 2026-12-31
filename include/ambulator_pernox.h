@@ -41,17 +41,17 @@
 nomen structura {
                 Piscina* piscina;
         TabulaPixelorum* tabula;
-                Pernox  pernox;
+                 Pernox  pernox;
         MercatorPictura  focus;
                     b32  focus_valet;
     /* locus */
-                    f32  x;            /* persona */
-                    f32  y;
-                    f32  z;
-                    f32  facies;       /* gradus, ad focum */
-     StereometriaVector  foci_locus;
-     StereometriaVector  oculi_locus;
-                Assecla  asseclae[ASSECLAE_MAXIMUS];
+                    f32 x;            /* persona */
+                    f32 y;
+                    f32 z;
+                    f32 facies;       /* gradus, ad focum */
+     StereometriaVector foci_locus;
+     StereometriaVector oculi_locus;
+                Assecla asseclae[ASSECLAE_MAXIMUS];
     /* positura personae: matrices propriae, quia mundus stat */
         constans Statua* statua;
      StereometriaMatrix* matrices;
@@ -60,21 +60,21 @@ nomen structura {
                     b32  sedet;        /* cyclum "sit" habet */
                     f32  mundi;        /* secundae: flammae, cycli */
     /* quaestio */
-                    b32  per_moderamen;
-                    b32  baculus_tentus;
-                    i32  bullae;
-                    b32  confirmata;
+                    b32 per_moderamen;
+                    b32 baculus_tentus;
+                    i32 bullae;
+                    b32 confirmata;
 } AmbulatorPernox;
 
 b32
 ambulator_pernoctem_creare (
-    AmbulatorPernox* a,
+     AmbulatorPernox* a,
              Piscina* piscina);
 
 /* FALSUM: circa (x, z) solum aequum foco et oculo deest */
 b32
 ambulator_pernoctis_locum_quaerere (
-        AmbulatorPernox* a,
+         AmbulatorPernox* a,
     constans MundusSolum* solum,
                      f32  x,
                      f32  y,
@@ -83,7 +83,7 @@ ambulator_pernoctis_locum_quaerere (
 
 vacuum
 ambulator_pernoctem_rogare (
-    AmbulatorPernox* a,
+     AmbulatorPernox* a,
                  b32  per_moderamen);
 
 /* quaestio aut scaena: mundus stat, claves huc veniunt. Mane iam
@@ -99,31 +99,31 @@ ambulator_pernox_sedet (
 
 vacuum
 ambulator_pernoctem_clavis (
-    AmbulatorPernox* a,
+     AmbulatorPernox* a,
     constans Eventus* eventus);
 
 vacuum
 ambulator_pernoctem_notitia (
-             AmbulatorPernox* a,
+              AmbulatorPernox* a,
     constans ModeramenNotitia* notitia);
 
 /* @hora mundi, nota si modo confirmatur */
 PernoxEventum
 ambulator_pernoctem_agere (
-    AmbulatorPernox* a,
+     AmbulatorPernox* a,
                  f32  hora,
                  s64  ms);
 
 /* persona sedens (aut stans spirans) in @locata, quae personae est */
 vacuum
 ambulator_pernoctis_personam (
-    AmbulatorPernox* a,
+     AmbulatorPernox* a,
         StatuaLocata* locata);
 
 /* focus et asseclae; @peculium: quae asseclae sint */
 vacuum
 ambulator_pernoctem_locare (
-     AmbulatorPernox* a,
+      AmbulatorPernox* a,
     constans Peculium* peculium,
       AsseclaePictura* asseclae,
         StatuaLocatae* index);
@@ -131,14 +131,14 @@ ambulator_pernoctem_locare (
 /* locum, gyrum, inclinationem, campum; lux manet */
 vacuum
 ambulator_pernoctis_oculum (
-    constans AmbulatorPernox* a,
+     constans AmbulatorPernox* a,
                  StatuaOculus* oculus);
 
 /* quaestio sola; velum (a.pernox.velum) vocans suo pingit, quia
  * tabula parva schirmum totum non semper tegit */
 vacuum
 ambulator_pernoctem_pingere (
-    AmbulatorPernox* a,
+     AmbulatorPernox* a,
              Pictrix* pictrix);
 
 #endif /* AMBULATOR_PERNOX_H */

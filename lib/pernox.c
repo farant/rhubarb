@@ -26,7 +26,7 @@ pernoctem_rogare (
 
 vacuum
 pernoctem_eligere (
-    Pernox* v,
+     Pernox* v,
         b32  ita)
 {
     si (v->status == PERNOX_ROGAT)
@@ -37,7 +37,7 @@ pernoctem_eligere (
 
 b32
 pernoctem_confirmare (
-    Pernox* v,
+     Pernox* v,
         f32  hora)
 {
     si (v->status != PERNOX_ROGAT)
@@ -112,7 +112,7 @@ _sedere_incipere (
 /* velum et hora dum persona sedet */
 interior vacuum
 _sessionem_curare (
-    Pernox* v,
+     Pernox* v,
         s64  ms)
 {
     f32 aperitur   = 1.0f - _pars(v->ms, APERIENDI_MS);
@@ -128,7 +128,7 @@ _sessionem_curare (
 
 PernoxEventum
 pernox_promovere (
-    Pernox* v,
+     Pernox* v,
         s64  ms)
 {
     si (v->status == PERNOX_ABEST || v->status == PERNOX_ROGAT)
