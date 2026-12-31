@@ -8907,7 +8907,8 @@ _pictricem_parare (
     {
         _sarcinam_invenire(cursus, optiones);
     }
-    si (cursus->castra.valet && cursus->pro.pictrix)
+    si (   (cursus->castra.valet || cursus->antra.valet)
+        && cursus->pro.pictrix)
     {
         _sermonem_parare(cursus, optiones);
     }
