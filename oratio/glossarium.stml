@@ -2725,4 +2725,6 @@
   <vocabulum lemma="dya" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: coordinata aut differentia puncti per axem; atramentum.c, lapis_facies.c, hortus.c 2026-12-30"/>
   <vocabulum lemma="dyb" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: coordinata aut differentia puncti per axem; atramentum.c, lapis_facies.c, hortus.c 2026-12-30"/>
   <vocabulum lemma="dyc" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: coordinata aut differentia puncti per axem; atramentum.c, lapis_facies.c, hortus.c 2026-12-30"/>
+  <vocabulum lemma="lampyris" lingua="latina" classis="substantivum" nota="musca lucens (cicindela), nomen Plinii; lampyrides.h 2026-12-31"><forma textus="lampyris"/><forma textus="lampyrides"/><forma textus="lampyridum"/></vocabulum>
+  <vocabulum lemma="micatio" lingua="latina" classis="substantivum" nota="actus micandi; lampyrides.c 2026-12-31"><forma textus="micatio"/></vocabulum>
 </glossarium>
