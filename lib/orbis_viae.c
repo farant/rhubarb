@@ -48,6 +48,7 @@ nomen structura {
                           s32  vetus;        /* pars viae iam stratae */
                           b32  solae;        /* per vias structas solas */
                           s32  flexus[DIRECTIONES][DIRECTIONES];
+                          s32  gradus_minimus[DIRECTIONES];
                           s32* additus;      /* labor additus, millesimae */
                           s32* labor;
                           s32* origo;        /* index finis */
@@ -166,6 +167,20 @@ _transitus_labor (
 
     redde latitudo <= m->vadum_latissimum * ORBIS_VIARUM_UNITAS
         ? m->vadi_labor : m->pontis_labor;
+}
+
+/* quod gradus per solum constat saltem: planus, sine additis */
+interior vacuum
+_gradus_computare (
+    Opus* p)
+{
+    s32 d;
+
+    per (d = ZEPHYRUM; d < DIRECTIONES; d++)
+    {
+        p->gradus_minimus[d] = (s32)((s64)p->terra->passus
+            * GRADUS_LONGITUDO[d / VIII][d & I] * LABORIS_UNITAS / 1000);
+    }
 }
 
 /* quid flexus ab una directione in alteram constet */
@@ -415,14 +430,32 @@ _diffundere (
         s32 x = a % p->terra->latus;
         s32 z = a / p->terra->latus;
         s32 d;
+        s32 iam;
 
         si (a == meta || p->labor[a] > limes)
         {
             redde;
         }
+        iam = p->labor[a];
         per (d = ZEPHYRUM; d < DIRECTIONES; d++)
         {
             s32 labor;
+            s32 x1 = x + GRADUS_X[d];
+            s32 z1 = z + GRADUS_Z[d];
+            s32 meta_gradus;
+
+            si (   x1 < ZEPHYRUM || z1 < ZEPHYRUM
+                || x1 >= p->terra->latus || z1 >= p->terra->latus)
+            {
+                perge;
+            }
+            /* quod iam vilius est quam ullus gradus hinc, non computatur:
+             * exitus idem, tempus minus */
+            meta_gradus = p->labor[z1 * p->terra->latus + x1];
+            si (meta_gradus <= iam)
+            {
+                perge;
+            }
 
             si (   d < DIRECTIONES_UNAE
                 && ((s32)p->iuncta[a] >> d & I) != ZEPHYRUM)
@@ -438,6 +471,10 @@ _diffundere (
                 labor = (s32)((s64)labor * p->vetus / 1000) + I;
             }
             alioquin si (p->solae)
+            {
+                perge;
+            }
+            alioquin si (iam + p->gradus_minimus[d] >= meta_gradus)
             {
                 perge;
             }
@@ -1374,6 +1411,7 @@ orbis_vias_computare (
     memset(p->usus, ZEPHYRUM, n * IV * magnitudo(s64));
     _additos_computare(p);
     _flexus_computare(p);
+    _gradus_computare(p);
     per (k = ZEPHYRUM; k < finium; k++)
     {
         p->nodi[k] = _nodum_quaerere(p, fines[k].x, fines[k].z);
