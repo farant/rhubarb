@@ -230,11 +230,20 @@ _latus_fulcire (
                          /* foras: a sinistra sinistrorsum */
                          s32  n_x = signum * d_z * NORMA / l;
                          s32  n_z = -signum * d_x * NORMA / l;
-                         s32  summum = a->limen_inferum - U * II;
+                         s32  limen = o->aedificia[q->vicina[
+                             dextrum]].limen_inferum;
+                         s32  summum;
               OppidumCampus* c;
                          s32  pila;
                          s32  b;
 
+    /* summum vicinae sequitur, ne in angulo cavo gradus stet */
+    si (   limen > a->limen_inferum + U / II
+        || limen < a->limen_inferum - U * III)
+    {
+        limen = a->limen_inferum;
+    }
+    summum = limen - U * II;
     si (!dextrum)
     {
         pila = _pilam_addere(m, q->angulus_x[ZEPHYRUM],
@@ -256,7 +265,7 @@ _latus_fulcire (
     c->a           = pila;
     c->b           = b;
     c->aedificium  = index;
-    c->summum      = a->limen_inferum - U;
+    c->summum      = limen - U;
     redde b;
 }
 
