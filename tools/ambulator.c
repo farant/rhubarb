@@ -7714,11 +7714,12 @@ _foculum_ponere (
         f32 x;
         f32 z;
 
-        /* si truncus obstat: paulum ad latera quaeritur */
-        ante = statua_oculi_axis(l->oculi_gyrus + (f32)((k + I) / II)
+        /* ad latus, ne persona ignem tegat; si truncus obstat, paulum
+         * ultra quaeritur */
+        ante = statua_oculi_axis(l->oculi_gyrus + 30.0f + (f32)((k + I) / II)
             * (k & I ? 14.0f : -14.0f), 0.0f);
-        x    = l->corpus.x + ante.x * 4.5f;
-        z    = l->corpus.z + ante.z * 4.5f;
+        x    = l->corpus.x + ante.x * 5.0f;
+        z    = l->corpus.z + ante.z * 5.0f;
         si (terrenum_tesserae_descensus(cursus->terra.tesserae, x, z,
             &y))
         {
