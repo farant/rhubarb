@@ -1,6 +1,6 @@
 <interrogationes unitas="pernox">
 
-  <interrogatio genus="quando">
+  <interrogatio genus="quid">
     <quaestio! (>when does the world clock move on while the player camps?
     <responsum symbolum="pernox_promovere pernoctis_horae pernoctis_dies" via="probationes/probatio_pernox.c">Once,
       when pernox_promovere returns PERNOX_MANE_FIT, while the screen is

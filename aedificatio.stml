@@ -1974,6 +1974,8 @@
     <exitus via="lib/pictrix_probatio_umbratores.c" provenientia="regeneratio"/>
     <exitus via="include/lamina_umbratores.h" provenientia="regeneratio"/>
     <exitus via="lib/lamina_umbratores.c" provenientia="regeneratio"/>
+    <exitus via="include/lux_resultans_umbratores.h" provenientia="regeneratio"/>
+    <exitus via="lib/lux_resultans_umbratores.c" provenientia="regeneratio"/>
   </actio>
   <actio titulus="registrum_xml" genus="generator">
     <mandatum>

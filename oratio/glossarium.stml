@@ -2842,11 +2842,9 @@
     <forma textus="fumarium" casus="nominativus" numerus="singularis" genus="neutrum"/>
     <forma textus="fumaria" casus="nominativus" numerus="pluralis" genus="neutrum"/>
   </vocabulum>
-  <vocabulum lemma="aq" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: differentia punctorum a et q; pannus.c 2026-12-31"/>
   <vocabulum lemma="wa" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: pondus puncti a; pannus.c 2026-12-31"/>
   <vocabulum lemma="wb" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: pondus puncti b; pannus.c 2026-12-31"/>
   <vocabulum lemma="gy" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: clivus functionis per axem y, ut gx; charta_insulae.c 2026-12-31"/>
-  <vocabulum lemma="az" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: coordinata puncti a per axem z; charta_insulae.c 2026-12-31"/>
   <vocabulum lemma="bz" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: coordinata puncti b per axem z; charta_insulae.c 2026-12-31"/>
   <vocabulum lemma="fasciatus" lingua="latina" classis="adiectivum" nota="fascia cinctus (a fasciare): linea cum ora obscura; rota_iussuum_pictura.c 2026-12-31">
     <forma textus="fasciatam"/>
