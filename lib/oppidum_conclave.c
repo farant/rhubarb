@@ -59,7 +59,6 @@ _profunditas (
 {
     s32 x = (a->x[ZEPHYRUM] + a->x[I] - a->x[II] - a->x[III]) / II;
     s32 z = (a->z[ZEPHYRUM] + a->z[I] - a->z[II] - a->z[III]) / II;
-
     s32 q = (x * e->d_x + z * e->d_z) / OPPIDUM_RETIS_DIRECTIO;
 
     redde q < ZEPHYRUM ? -q : q;

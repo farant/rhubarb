@@ -16,7 +16,7 @@
  *               medium; cum -orbis finis per insulam it, 50 per
  *               medium, meridies calida]
  *              [-locus-tofi vallis|lingua|mons|cava|coni]
- *              [-oppidum SEMEN [-munia 0|1 [-conclavia 0..2]] [-vicani NUMERUS]:
+ *              [-oppidum SEMEN [-munia 0|1 [-conclavia 0..3]] [-vicani NUMERUS]:
  *               oppidum Italicum; ordinarie cum puteo, pistrino,
  *               fabro (munia 1) et vicanis XX]
  *              [-operarii N] [-oves N] [-acies N] [-acies-vis N]
@@ -571,7 +571,8 @@ nomen structura {
                    s64  oppidum;    /* -oppidum: semen; 0: nullum */
                    s64  munia;      /* 1: puteus et pistrinum in eo */
                    s64  conclavia;  /* 1: domus intrantur; 2: persona
-                                     * ipsa intrat et exit (probatio) */
+                                     * ipsa intrat et exit; 3: omnes
+                                     * domus ordine (probationes) */
                    s64  vicani;     /* -vicani: quot in oppido */
                    /* fila operaria molibus rupium: -1 = quot nuclei
                     * minus unus; 0 = nulla (moles in quadro ipso) */
@@ -1045,7 +1046,7 @@ usum_imprimere (vacuum)
         "                 [-initium-x X] [-initium-z Z] [-vestita]\n"
         "                 [-schistus 0..100] [-tofus 0..100] [-calor 0..100]\n"
         "                 [-locus-tofi vallis|lingua|mons|cava|coni]\n"
-        "                 [-oppidum SEMEN [-munia 0|1 [-conclavia 0..2]]"
+        "                 [-oppidum SEMEN [-munia 0|1 [-conclavia 0..3]]"
         " [-vicani NUMERUS]]\n"
         "                 [-operarii N] [-oves N] [-acies N]"
         " [-acies-vis N]\n"
@@ -8280,6 +8281,11 @@ _ostium_curare (
             proximum  = k;
         }
     }
+    si (   cursus->conclavium_modus == III && cursus->census.quadra > LX
+        && cursus->conclavis_introitus < cursus->conclaviorum)
+    {
+        proximum = cursus->conclavis_introitus;
+    }
     si (proximum < ZEPHYRUM)
     {
         redde FALSUM;
@@ -8308,14 +8314,17 @@ _ostium_curare (
         }
         imprimere("ambulator: conclave %d %s: %ld ms\n",
             (integer)proximum, ambulator_conclave_paratum(
-                cursus->conclave) == proximum ? "paratum" : "paratur", (longus)(fenestra_tempus_ms() - ante));
+                cursus->conclave) == proximum ? "paratum" : "paratur",
+            (longus)(fenestra_tempus_ms() - ante));
         redde FALSUM;
     }
-    si (cursus->conclavium_modus == II && cursus->census.quadra > LX
-        && cursus->conclavis_introitus < III)
+    si (   cursus->conclavium_modus >= II && cursus->census.quadra > LX
+        && cursus->conclavis_introitus < (cursus->conclavium_modus == II
+               ? III : cursus->conclaviorum))
     {
         _ante_ianuam_ponere(cursus, proximum);
-        ambulator_conclave_automaton_ponere(cursus->conclave, 4.0f);
+        ambulator_conclave_automaton_ponere(cursus->conclave,
+            cursus->conclavium_modus == II ? 4.0f : 0.5f);
         _ostium_tangere(cursus, proximum);
         redde VERUM;
     }
@@ -8979,6 +8988,7 @@ _campanam_curare (
     constans MundusLatusMontatio* m     = &cursus->ambulator.latus;
                              f32  gyrus = MUNDUS_GYRUS;
          AmbulatorCampanaAuditor  auditor;
+           AmbulatorCampanaMores  mores = cursus->constitutio.campana;
 
     si (!_in_terra(cursus) || !cursus->campana.valet)
     {
@@ -8993,8 +9003,14 @@ _campanam_curare (
     auditor.z       = m->lusor.corpus.z;
     auditor.ante_x  = (f32)sin((f64)gyrus);
     auditor.ante_z  = -(f32)cos((f64)gyrus);
+    si (cursus->in_conclavi)
+    {
+        /* per parietes: languet, et acuta fere pereunt */
+        mores.vox  *= 0.45f;
+        mores.aer  *= 4.0f;
+    }
     si (ambulator_campanam_gradui(&cursus->campana,
-        &cursus->constitutio.campana, &auditor, cursus->hora,
+        &mores, &auditor, cursus->hora,
         cursus->horologium ? cursus->dies_secundae : 0.0f,
         (f32)ms / 1000.0f) > ZEPHYRUM)
     {
@@ -9490,6 +9506,7 @@ _gradum_facere (
         _constitutionem_curare(cursus);
         _auram_curare(cursus, ms);
         _sonum_curare(cursus, ms);
+        (vacuum)_campanam_curare(cursus, ms);
         si (cursus->pro.fons)
         {
             proscaenium_moderamen_colligere(&cursus->pro);
@@ -10358,7 +10375,7 @@ _optiones_legere (
         }
         alioquin si (strcmp(argv[k], "-conclavia") == ZEPHYRUM)
         {
-            bene = _numerum_legere(valor, ZEPHYRUM, II,
+            bene = _numerum_legere(valor, ZEPHYRUM, III,
                 &optiones->conclavia);
         }
         alioquin si (strcmp(argv[k], "-tofus") == ZEPHYRUM)

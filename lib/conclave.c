@@ -340,12 +340,17 @@ _domum (
     _rem(c, CONCLAVE_MENSA_CENAE, x, ZEPHYRUM, z, ZEPHYRUM, 52, 28, 50,
         VERUM);
     _lucem(c, CONCLAVE_LUX_LUCERNA, x + intro * XXIV, 76, z, 400);
+    si (_fors(c, X, III))
+    {
+        _rem(c, CONCLAVE_TAPETE, x, ZEPHYRUM, z, ZEPHYRUM, 84, 56, I,
+            FALSUM);
+    }
     k = p->habitator == CONCLAVE_FAMILIA ? IV : I + _fors(c, III, III);
     dum (k-- > ZEPHYRUM)
     {
         _rem(c, CONCLAVE_SCAMNUM, x + (k & II ? -26 : 26) * (k & I ? -I
-            : I) + _fors(c, IV + (i32)k, VI), ZEPHYRUM, z + (k & I ? 44
-            : -44), ZEPHYRUM, XII, XII, 30, VERUM);
+            : I) + _fors(c, IV + (i32)k, VI), ZEPHYRUM, z + (k & I ? -44
+            : 44), ZEPHYRUM, XII, XII, 30, VERUM);
     }
 
     /* paries sectus */
