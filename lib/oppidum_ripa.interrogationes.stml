@@ -1,0 +1,14 @@
+<interrogationes unitas="oppidum_ripa">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get a walkable way from a cliff town down to the river?
+    <responsum symbolum="oppidum_viam_ripae_ducere oppidum_ripam_pingere OppidumRipa OPPIDUM_RIPA_SICCA" via="include/oppidum_ripa.h">Call
+      oppidum_viam_ripae_ducere with the town, its supporting wall and a
+      function that tells the height of the water. It searches the
+      cheapest stepped way from the cart road outside the lower gate to
+      the bank, never cutting into the ground and keeping clear of
+      houses, walls and roads. If no way exists, adest is FALSUM. The
+      way is an OppidumTaenia like all other stairs of the town.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -370,6 +370,13 @@ Stone walls that fall into ruin. They know nothing of castles.
 |---|---|---|
 | `orbis_terrenum` | Lets the coarse world shape the generated ground: height, lakes, rivers and biomes. Also gives an island its climate: warm south coast, cool north and mountains. `orbis_terrenum_insulam_parare` takes the shape from `orbis_insula` instead, and `orbis_terrenum_saxa_dare` then puts schist and tuff where that island has them. | `orbis_terrenum_parare(piscina, &mundus, latus, &regio, &vitium)` |
 
+### `oppidum_situs`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `oppidum_locatio` | Places a town in the world and turns it to one of 16 directions. The only spot where town axes and world axes meet: points, statues, sun and ground height. | `oppidum_locatio(x, z, libra, directio)` |
+| `oppidum_situs` | Where hill towns could stand on a generated island: finds places, scores each one (slope, tower knob, cliff, tuff, water, road, fields) and gives the direction the town goes down. The town generator still has to judge the place. | `oppidum_situs_quaerere(piscina, &terra, &mores, tenentur, numerus, loca, capacitas)` |
+
 ### `pictura_qualitas`
 
 | Module | What it is for | Start with |
@@ -1120,6 +1127,8 @@ A small Italian hill town on a steep slope: a watchtower on top, rows of houses 
 | `tools/lumen` | The program: the bakery with lamps, shadows and bounced light, as pictures, film frames or timings. | `bin/lumen -h` |
 | `oppidum_rete` | The walkways as a network: points, ways, doors and places to stand, for the people who live there. | `oppidum_rete_struere(piscina, oppidum)` |
 | `oppidum_statua` | Builds the shapes, and a simpler set to walk on. Roofs, eaves and gate tops are walked on as drawn. | `oppidum_statuas_struere(piscina, oppidum, &materia, &rupes, gradus, partes)` |
+| `oppidum_ripa` | Finds and draws the stepped way from the lower gate over the cliff to the water. | `oppidum_viam_ripae_ducere(piscina, oppidum, murus, aqua, datum)` |
+| `oppidum_substructio` | The supporting wall with piers and arches where the lowest houses stand over a cliff. | `oppidum_substruere(piscina, oppidum)` |
 | `tools/oppidum` | The program: draws the plan from above and checks many seeds. | `bin/oppidum pingere -o plan.png -semen 1` |
 
 ### `conclave_italicum`
