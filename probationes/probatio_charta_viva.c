@@ -383,7 +383,7 @@ _sectio_propior (
             /* aperta antequam fundus paratus est: nihil perit */
             charta_vivam_aperire(v[j], VERUM, IX, IX, XII, XI);
             (vacuum)charta_vivam_curare(v[j], 0.0f, 0.0f);
-            fenestra_dormire(j * M);
+            fenestra_dormire((i32)j * M);
         }
         CREDO_VERUM(charta_viva_quieta(v[j]));
     }

@@ -5,7 +5,7 @@
  *              [-partes X0,Y0,X1,Y1] [-operarii N]
  *
  *   -insula    1 nova (ordinaria), 0 vetus (sine saxis suis)
- *   -gradus    1 insula in 3072 pixelis, 3 in 9216 (ordinarie 1)
+ *   -gradus    1 charta in 3584 pixelis, 3 in 10752 (ordinarie 1)
  *   -iter      charta ex parte nota: via ambulata, unitates. Prope viam
  *              atramentum plenum; quod inde conspicitur tenue; cetera
  *              papyrus

@@ -191,7 +191,7 @@
  * -mappa N       CHARTA INSULAE manu ducta post ludum pingitur dum
  *                persona ambulat (ambulator_charta.h): homini 1, cursui
  *                occulto 0 (ordinaria). M aut bulla "view" eam aperit.
- *                0 nulla, 1 insula tota in 3072 pixelis .. 4. In
+ *                0 nulla, 1 charta tota in 3584 pixelis .. 4. In
  *                fine tempus fili ludi nuntiatur
  * -aves N        TURDI ET GARRULI: I (ordinarium; cum -passus 0) turdi
  *                in prato currunt, garruli in arboribus clamant.
