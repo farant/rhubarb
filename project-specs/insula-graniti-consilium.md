@@ -98,3 +98,15 @@ bowl without a lake gets none.
 A dome 180 units long is a hill of its own (360 ft). If the first picture
 looks too big beside the island's mountains, the places get smaller; the
 generators can go down to 80 ft.
+
+## Added after review (2026-12-31)
+
+- The town's ground (x 120 to 340, z 1260 to 1612) stays free: no shape
+  there, and no tree or camp moved there because of a shape.
+- Collision before looks: the gentle side of a dome must be walkable to
+  the top. Shell edges that stop a walker are solved in step 1.
+- Changing from the far figure to the near shape must not jump: same way
+  as the fins, checked with a series of pictures while approaching.
+- Big shapes get their own workers, one job at a time, so they never
+  hold up near ground.
+- Domes keep their size until the first picture has been judged.
