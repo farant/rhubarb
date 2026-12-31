@@ -164,19 +164,20 @@ charta_montem (
               Charta* c,
  constans ChartaMons* mons)
 {
-    f32 ora[CHARTA_PROFILI_PUNCTA * II + IV];
-    f32 dorsum[XII * II];
-    f32 umbra[(CHARTA_PROFILI_PUNCTA + XXIV) * II];
-    ChartaStilus stilus = charta_stilus(CHARTA_FUSCUM, 3.4f);
-    f32 grandis = mons->altitudo / 110.0f;
-    s32 cacumen = ZEPHYRUM;
-    s32 n       = ZEPHYRUM;
-    f32 cx;
-    f32 cy;
-    s32 k;
-    s32 hachurae;
+             f32 ora[CHARTA_PROFILI_PUNCTA * II + IV];
+             f32 dorsum[XII * II];
+             f32 umbra[(CHARTA_PROFILI_PUNCTA + XXIV) * II];
+    ChartaStilus stilus   = charta_stilus(CHARTA_FUSCUM, 3.4f);
+             f32 grandis  = mons->altitudo / 110.0f;
+             s32 cacumen  = ZEPHYRUM;
+             s32 n        = ZEPHYRUM;
+             f32 cx;
+             f32 cy;
+             s32 k;
+             s32 hachurae;
 
-    grandis = grandis < 0.42f ? 0.42f : grandis > 1.25f ? 1.25f : grandis;
+    grandis = grandis < 0.42f ? 0.42f : grandis
+        > 1.25f ? 1.25f : grandis;
     per (k = ZEPHYRUM; k < CHARTA_PROFILI_PUNCTA; k++)
     {
         f32 u = (f32)k / (f32)(CHARTA_PROFILI_PUNCTA - I) * 2.0f - 1.0f;
@@ -191,8 +192,8 @@ charta_montem (
             cacumen = k;
         }
     }
-    cx  = ora[cacumen * II];
-    cy  = ora[cacumen * II + I];
+    cx = ora[cacumen * II];
+    cy = ora[cacumen * II + I];
     si (mons->tenuis)
     {
         stilus                 = charta_stilus(CHARTA_FUSCUM, 2.3f);
@@ -237,9 +238,9 @@ charta_montem (
     hachurae = (s32)(mons->altitudo / (4.6f + grandis * 2.4f));
     per (k = I; k < hachurae; k++)
     {
-        f32 t      = (f32)k / (f32)hachurae;
-        f32 i      = t * 11.0f;
-        s32 j      = (s32)i;
+        f32 t = (f32)k / (f32)hachurae;
+        f32 i = t * 11.0f;
+        s32 j = (s32)i;
         f32 x0     = dorsum[j * II] + (dorsum[j * II + II]
             - dorsum[j * II]) * (i - (f32)j);
         f32 y0     = dorsum[j * II + I] + (dorsum[j * II + III]
@@ -259,7 +260,7 @@ charta_montem (
             x1  = x0 + longa;
             y1  = y0 + longa * clivus;
             u   = (x1 - mons->x) / mons->semilatus;
-            si (longa < 5.0f || (y1 <= mons->y - 1.0f
+            si (   longa < 5.0f || (y1 <= mons->y - 1.0f
                 && mons->y - _profilum(mons, u) * mons->altitudo
                     < y1 - 1.0f))
             {
@@ -273,9 +274,9 @@ charta_montem (
         }
         stilus                  = charta_stilus(CHARTA_FUSCUM,
             1.5f + grandis * 0.9f);
-        stilus.acumen_ultimum   = 0.15f;
-        stilus.acumen_primum    = 0.9f;
-        stilus.tremor           = 0.8f;
+        stilus.acumen_ultimum  = 0.15f;
+        stilus.acumen_primum   = 0.9f;
+        stilus.tremor          = 0.8f;
         charta_lineam(c, &stilus, x0 + 1.0f, y0, x1, y1);
     }
     /* latus luce plenum: pauca vestigia */
@@ -304,7 +305,8 @@ charta_montem (
     stilus.acumen_ultimum  = 0.2f;
     si (mons->altitudo > 40.0f)
     {
-        charta_ducere(c, &stilus, dorsum, (s32)(VII + (mons->semen & III)));
+        charta_ducere(c, &stilus, dorsum, (s32)(VII
+            + (mons->semen & III)));
     }
     /* ora: sinistra tenuis, dextra gravis */
     stilus                 = charta_stilus(CHARTA_FUSCUM,
@@ -377,9 +379,9 @@ _frondosam (
     Signum* g)
 {
     f32 p[XXXII * II];
-    f32 r      = _sors(g, 0.33f, 0.40f);
-    f32 lobi   = (f32)(V + (s32)(_sors(g, 0.0f, 2.9f)));
-    f32 phasis = _sors(g, 0.0f, 6.0f);
+    f32 r       = _sors(g, 0.33f, 0.40f);
+    f32 lobi    = (f32)(V + (s32)(_sors(g, 0.0f, 2.9f)));
+    f32 phasis  = _sors(g, 0.0f, 6.0f);
     s32 k;
 
     _recta(g, CHARTA_FUSCUM, 2.1f, 0.0f, 0.0f, 0.0f, 0.34f);
@@ -454,13 +456,13 @@ _paludem (
     {
         f32 x = (f32)k * 0.17f;
 
-        _recta(g, CHARTA_FUSCUM, 1.6f, x, 0.0f, x * 1.5f, _sors(g, 0.45f,
+        _recta(g, CHARTA_FUSCUM, 1.6f, x, 0.0f, x * 1.5f, _sors(g,
+            0.45f,
             0.85f));
     }
     _recta(g, CHARTA_CAERULEUM, 1.9f, -0.75f, -0.05f, 0.7f, -0.05f);
     _recta(g, CHARTA_CAERULEUM, 1.6f, -0.35f, -0.22f, 0.95f, -0.22f);
 }
-
 
 interior vacuum
 _herbam (
@@ -619,8 +621,8 @@ _pinnas (
         _tegere(g, p, IV);
         _stilo(g, CHARTA_FUSCUM, 2.4f, 0.6f, p, III);
         _recta(g, CHARTA_FUSCUM, 3.3f, p[IV], p[V], p[VI], p[VII]);
-        p[ZEPHYRUM] = x + 0.30f;
-        p[I]        = 0.0f;
+        p[ZEPHYRUM]  = x + 0.30f;
+        p[I]         = 0.0f;
         _lavare(g, CHARTA_LAVATIO_FUSCA, 0.75f, p, IV);
         _recta(g, CHARTA_FUSCUM, 1.6f, x + 0.43f, h * 0.76f, x + 0.33f,
             h * 0.20f);
@@ -694,7 +696,7 @@ _igniferum (
     p[II]       = -1.15f; p[III] = 0.30f;
     p[IV]       = -r;     p[V]   = 0.86f;
     n = III + _arcus(p + VI, XV, 0.0f, 0.86f, r, 0.20f, 0.5f, 0.0f);
-    p[n * II]     = 1.12f; p[n * II + I] = 0.32f; n++;
+    p[n * II] = 1.12f; p[n * II + I] = 0.32f; n++;
     p[n * II]     = 1.75f;  p[n * II + I] = 0.0f;  n++;
     _tegere(g, p, n);
     _stilo(g, CHARTA_FUSCUM, 2.4f, 1.2f, p, III);
@@ -702,11 +704,11 @@ _igniferum (
     /* latera radiata */
     per (k = ZEPHYRUM; k < XXII; k++)
     {
-        f32 t  = (f32)k / 21.0f;
-        f64 a  = (f64)(PI_BIS * (0.53f + 0.44f * t));
-        f32 x0 = r * (f32)cos(a);
-        f32 y0 = 0.86f + 0.20f * (f32)sin(a) - 0.03f;
-        f32 l  = _sors(g, 0.25f, 0.55f) * (t > 0.5f ? 1.35f : 0.7f);
+        f32 t   = (f32)k / 21.0f;
+        f64 a   = (f64)(PI_BIS * (0.53f + 0.44f * t));
+        f32 x0  = r * (f32)cos(a);
+        f32 y0  = 0.86f + 0.20f * (f32)sin(a) - 0.03f;
+        f32 l   = _sors(g, 0.25f, 0.55f) * (t > 0.5f ? 1.35f : 0.7f);
 
         _recta(g, CHARTA_FUSCUM, t > 0.5f ? 2.3f : 1.6f, x0, y0,
             x0 * (1.0f + l * 1.35f), y0 - l * (0.80f

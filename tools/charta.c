@@ -57,17 +57,17 @@ nomen structura {
 } Optiones;
 
 nomen structura {
-              Piscina* piscina;
-              Optiones o;
+                      Piscina* piscina;
+                     Optiones  o;
 constans AmbulatorMundusDatum* datum;
-           OrbisMundus mundus;
-         TerrenumRegio regio;
-        OrbisTerrenum* orbis;
-        TerrenumPetrae petrae;
-         TerrenumTofus tofus;
-            OrbisClima clima;
-        AmbulatorSedes sedes;
-         ChartaNotitia notitia;
+                  OrbisMundus  mundus;
+                TerrenumRegio  regio;
+                OrbisTerrenum* orbis;
+               TerrenumPetrae  petrae;
+                TerrenumTofus  tofus;
+                   OrbisClima  clima;
+               AmbulatorSedes  sedes;
+                ChartaNotitia  notitia;
 } Tabula;
 
 /* ingressus operum */
@@ -92,6 +92,7 @@ _horam (
     *ante = nunc;
 }
 
+
 /* ==================================================
  * Insula: ut ambulator eam facit
  * ================================================== */
@@ -106,9 +107,9 @@ _insulam_parare (
 
     t->datum   = ambulator_mundus_datum(ambulator_mundus_petitus(
         t->o.insula));
-    latus      = t->datum->latus;
-    t->mundus  = orbis_mundus(t->datum->semen);
-    t->mundus.formula.insulae_latus = latus;
+    latus                            = t->datum->latus;
+    t->mundus                        = orbis_mundus(t->datum->semen);
+    t->mundus.formula.insulae_latus  = latus;
     t->regio   = ambulator_regio((i32)t->datum->semen,
         TERRENUM_PLAGA_PINETUM);
     t->orbis   = t->datum->ex_saxis
@@ -118,7 +119,8 @@ _insulam_parare (
               &t->regio, &vitium);
     si (!t->orbis)
     {
-        fprintf(stderr, "charta: %s\n", vitium ? vitium : "orbis deest");
+        fprintf(stderr, "charta: %s\n",
+            vitium ? vitium : "orbis deest");
         redde FALSUM;
     }
     t->regio.calor = (f32)t->datum->calor * 0.01f;
@@ -145,6 +147,7 @@ _insulam_parare (
         &mores, &t->regio);
     redde VERUM;
 }
+
 /* iter in puncta aequalia, paulum errans ut pes hominis */
 interior s32
 _iter_legere (
@@ -154,8 +157,8 @@ _iter_legere (
     constans character* p = t->o.iter;
              character* finis;
                    f32  prior[II];
-                   s32  n    = ZEPHYRUM;
-                   s32  viae = ZEPHYRUM;
+                   s32  n     = ZEPHYRUM;
+                   s32  viae  = ZEPHYRUM;
 
     dum (*p)
     {
@@ -166,14 +169,14 @@ _iter_legere (
         {
             frange;
         }
-        p  = finis + I;
-        z  = (f32)strtod(p, &finis);
+        p = finis + I;
+        z = (f32)strtod(p, &finis);
         si (n++ > ZEPHYRUM)
         {
-            f32 d_x   = x - prior[ZEPHYRUM];
-            f32 d_z   = z - prior[I];
+            f32 d_x = x - prior[ZEPHYRUM];
+            f32 d_z = z - prior[I];
             f32 longa = (f32)sqrt((f64)(d_x * d_x + d_z * d_z)) + 0.01f;
-            s32 m     = (s32)(longa / VIAE_PASSUS) + I;
+            s32 m = (s32)(longa / VIAE_PASSUS) + I;
             s32 k;
 
             per (k = ZEPHYRUM; k < m && viae < VIAE_MAXIMA; k++)
@@ -219,8 +222,8 @@ _tesseram (
     constans OpificisContextus* contextus)
 {
     constans Pensum* p = (constans Pensum*)ingressus;
-             Imago*  i = (Imago*)piscina_allocare(piscina,
-                 magnitudo(Imago));
+              Imago* i = (Imago*)piscina_allocare(piscina,
+                  magnitudo(Imago));
 
     (vacuum)contextus;
     si (i)
@@ -259,12 +262,12 @@ _componere (
 {
     hic_manens constans ChartaSilva* silvae[LATUS_MAXIMUM]
         [LATUS_MAXIMUM];
-    hic_manens OpificisTessera tesserae[LATUS_MAXIMUM * LATUS_MAXIMUM];
-    s32  n = charta_consilii_latus(consilium);
-    s32* q = t->o.partes;
-    s32  gyrus;
-    s32  k;
-    s32  arbores = ZEPHYRUM;
+    hic_manens OpificisTessera  tesserae[LATUS_MAXIMUM * LATUS_MAXIMUM];
+                           s32  n = charta_consilii_latus(consilium);
+                           s32* q = t->o.partes;
+                           s32  gyrus;
+                           s32  k;
+                           s32  arbores = ZEPHYRUM;
 
     per (gyrus = ZEPHYRUM; gyrus < II; gyrus++)
     {
@@ -276,11 +279,11 @@ _componere (
 
             per (; missa < n * n && missa < k + C; missa++)
             {
-                s32    x     = missa % n;
-                s32    y     = missa / n;
-                s32    margo = gyrus == ZEPHYRUM ? I : ZEPHYRUM;
+                   s32 x      = missa % n;
+                   s32 y      = missa / n;
+                   s32 margo  = gyrus == ZEPHYRUM ? I : ZEPHYRUM;
                 Pensum p;
-                s32    j;
+                   s32 j;
 
                 tesserae[missa] = ZEPHYRUM;
                 si (   x < q[ZEPHYRUM] - margo || x >= q[II] + margo
@@ -324,8 +327,10 @@ _componere (
                 si (gyrus == ZEPHYRUM)
                 {
                     /* piscina cum programmate vivit */
-                    silvae[k / n][k % n] = (constans ChartaSilva*)exitus;
-                    arbores += charta_silvae_numerus(silvae[k / n][k % n]);
+                    silvae[k / n][k % n] =
+                        (constans ChartaSilva*)exitus;
+                    arbores += charta_silvae_numerus(silvae[k / n][k
+                        % n]);
                     perge;
                 }
                 _imponere(tota, (constans Imago*)exitus,
@@ -378,7 +383,8 @@ _optiones_legere (
         {
             integer p[IV];
 
-            si (sscanf(valor, "%d,%d,%d,%d", &p[ZEPHYRUM], &p[I], &p[II],
+            si (sscanf(valor, "%d,%d,%d,%d", &p[ZEPHYRUM], &p[I],
+                &p[II],
                 &p[III]) != IV)
             {
                 redde FALSUM;
@@ -402,7 +408,8 @@ _optiones_legere (
         o->partes[II] = o->partes[III] = o->gradus
             * CHARTA_TESSERAE_LATUS;
     }
-    redde k == argc && o->via && (o->insula == ZEPHYRUM || o->insula == I)
+    redde k == argc && o->via
+        && (o->insula == ZEPHYRUM || o->insula == I)
         && o->partes[ZEPHYRUM] >= ZEPHYRUM && o->partes[I] >= ZEPHYRUM
         && o->partes[II] > o->partes[ZEPHYRUM]
         && o->partes[III] > o->partes[I]
@@ -415,14 +422,14 @@ principale (
       integer   argc,
     character** argv)
 {
-    hic_manens  Tabula t;
+    hic_manens  Tabula  t;
                Piscina* p;
                clock_t  hora = clock();
             PngFructus  png;
                  Imago  imago;
             ChartaFons  fons;
-         ChartaFundus*  fundus;
-      ChartaConsilium*  consilium;
+          ChartaFundus* fundus;
+       ChartaConsilium* consilium;
               Opifices* o;
 
     si (!_optiones_legere(argc, argv, &t.o))
@@ -445,13 +452,13 @@ principale (
         redde I;
     }
     _horam("insula", &hora);
-    fons.regio  = &t.regio;
-    fons.orbis  = t.orbis;
-    fons.semen  = t.datum->semen;
-    fons.latus  = t.datum->latus;
+    fons.regio     = &t.regio;
+    fons.orbis     = t.orbis;
+    fons.semen     = t.datum->semen;
+    fons.latus     = t.datum->latus;
     fons.abruptum  = NIHIL;
     fons.datum     = NIHIL;
-    fundus      = charta_fundum_facere(p, &fons);
+    fundus         = charta_fundum_facere(p, &fons);
     _horam("fundus", &hora);
     consilium = charta_consilium_facere(p, fundus, t.o.gradus);
     _horam("consilium", &hora);

@@ -76,11 +76,11 @@ _rotula (
     Eventus e;
 
     memset(&e, ZEPHYRUM, magnitudo(e));
-    e.genus                = EVENTUS_MUS_ROTULA;
-    e.datum.rotula.x       = x;
-    e.datum.rotula.y       = y;
-    e.datum.rotula.dy      = dy;
-    e.datum.rotula.genus   = EVENTUS_ROTULA_GRADATA;
+    e.genus               = EVENTUS_MUS_ROTULA;
+    e.datum.rotula.x      = x;
+    e.datum.rotula.y      = y;
+    e.datum.rotula.dy     = dy;
+    e.datum.rotula.genus  = EVENTUS_ROTULA_GRADATA;
     charta_visus_eventum(v, &e);
 }
 
@@ -109,9 +109,9 @@ _parare (
     b32 bona = charta_visum_ligare(v, c->piscina, NIHIL, NIHIL);
 
     charta_visum_pingere(v, NIHIL, META_LATA, META_ALTA);
-    bona      = bona && charta_visum_aperire(v);
-    v->scala  = scala;
-    v->petita = scala;
+    bona       = bona && charta_visum_aperire(v);
+    v->scala   = scala;
+    v->petita  = scala;
     _exspectare(v, XX);
     redde bona;
 }

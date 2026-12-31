@@ -2572,6 +2572,7 @@
   </vocabulum>
   <vocabulum lemma="propior" lingua="latina" classis="adiectivum" nota="comparativus sine positivo (Anglice 'nearer'); nidi.c 2026-12-28">
     <forma textus="propior" casus="nominativus" numerus="singularis"/>
+    <forma textus="propiores"/>
   </vocabulum>
   <vocabulum lemma="ux" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: latus primum trianguli, axis x; partes_faber.c, partes_cella.c 2026-12-28"/>
   <vocabulum lemma="uy" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: latus primum trianguli, axis y; partes_faber.c, partes_cella.c 2026-12-28"/>
@@ -2623,6 +2624,7 @@
     <forma textus="petalum" casus="nominativus" numerus="singularis" genus="neutrum"/>
     <forma textus="petala" casus="nominativus" numerus="pluralis" genus="neutrum"/>
     <forma textus="petalorum" casus="genitivus" numerus="pluralis" genus="neutrum"/>
+    <forma textus="petali"/>
   </vocabulum>
   <vocabulum lemma="tardatio" lingua="latina" classis="substantivum" nota="actus tardandi (ex tardare; Cic. tarditas); saltator_lusor.c 2026-12-29">
     <forma textus="tardatio" casus="nominativus" numerus="singularis" genus="femininum"/>
@@ -2836,4 +2838,10 @@
   <vocabulum lemma="aq" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: differentia punctorum a et q; pannus.c 2026-12-31"/>
   <vocabulum lemma="wa" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: pondus puncti a; pannus.c 2026-12-31"/>
   <vocabulum lemma="wb" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: pondus puncti b; pannus.c 2026-12-31"/>
+  <vocabulum lemma="gy" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: clivus functionis per axem y, ut gx; charta_insulae.c 2026-12-31"/>
+  <vocabulum lemma="az" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: coordinata puncti a per axem z; charta_insulae.c 2026-12-31"/>
+  <vocabulum lemma="bz" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: coordinata puncti b per axem z; charta_insulae.c 2026-12-31"/>
+  <vocabulum lemma="fasciatus" lingua="latina" classis="adiectivum" nota="fascia cinctus (a fasciare): linea cum ora obscura; rota_iussuum_pictura.c 2026-12-31">
+    <forma textus="fasciatam"/>
+  </vocabulum>
 </glossarium>
