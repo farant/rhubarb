@@ -21,3 +21,16 @@
 The struct now also carries ivy leaves (HEDERA_*), written by
 terrenum_hedera.c on tuff walls. One struct, so the cliff job and
 _umorem_vestire did not need a second path.
+
+## 2026-12-31 - patches on slab tops
+
+- A wet streak was cut to the stretch between its seam and the end of
+  its run, measured along the sheet normal. A slab's top lies exactly IN
+  such a seam, so the cut ran parallel to the face it was cutting, and
+  the mesh's tiny unevenness (about 0.02) decided triangle by triangle
+  what stayed. The result was rows of small dark diamonds.
+- Now a face parallel to the sheets and lying in a seam is taken whole
+  or not at all. The top of the slab the water comes out under stays
+  dry. All other faces are cut as before.
+- The suite's `tremor` section shakes a slab top by 0.02 and expects the
+  same wet area. The old code fails it.

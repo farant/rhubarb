@@ -4,6 +4,7 @@
 
 #include "latina.h"
 #include "credo.h"
+#include "granitum_iuncturae.h"
 #include "piscina.h"
 #include "terrenum.h"
 #include "terrenum_umor.h"
@@ -174,8 +175,114 @@ _sectio_umor (
     piscina_destruere(piscina);
 }
 
+/* summum tabulae in rima @index ipsa; puncta quaeque 'tremor' supra
+ * aut infra, ut reticulum rupis ea ponit */
+interior vacuum
+_tabulam_facere (
+    constans GranitumIuncturae* iuncturae,
+                           s32  index,
+                           f32  tremor,
+                       Piscina* piscina,
+       TerrenumMolesReticulum* moles)
+{
+    f32 locus = granitum_iuncturae_locus(iuncturae, II, index);
+    i32 k;
+
+    memset(moles, ZEPHYRUM, magnitudo(*moles));
+    moles->triangula = LATUS_MURI * ALTUS_MURI * II;
+    moles->anguli = (StereometriaVector*)piscina_allocare(piscina,
+        (memoriae_index)moles->triangula * III
+            * magnitudo(StereometriaVector));
+    moles->genera = (i8*)piscina_allocare(piscina,
+        (memoriae_index)moles->triangula);
+    CREDO_NECESSE (moles->anguli && moles->genera);
+    memset(moles->genera, TERRENUM_MOLES_LAMINA,
+        (memoriae_index)moles->triangula);
+    per (k = ZEPHYRUM; k < moles->triangula * III; k++)
+    {
+        hic_manens constans i32 LATERE[VI] = { 0, 1, 1, 0, 1, 0 };
+        hic_manens constans i32 ALTE[VI] = { 0, 0, 1, 0, 1, 1 };
+        i32 cella = k / VI;
+        s32 d;
+        s32 a;
+
+        d                 = (s32)(cella % LATUS_MURI + LATERE[k % VI]);
+        a                 = (s32)(cella / LATUS_MURI + ALTE[k % VI]);
+        moles->anguli[k] = stereometria_addere(stereometria_scalare(
+            iuncturae->normales[ZEPHYRUM], CELLA_MURI * (f32)d),
+            stereometria_addere(stereometria_scalare(
+                iuncturae->normales[I], CELLA_MURI * (f32)a),
+                stereometria_scalare(iuncturae->normales[II],
+                    locus + ((d * VII + a * III) % V < II ? tremor
+                        : -tremor))));
+    }
+    /* facies sursum spectet */
+    si (stereometria_productum(stereometria_crux(
+        stereometria_subtrahere(moles->anguli[I],
+            moles->anguli[ZEPHYRUM]), stereometria_subtrahere(
+            moles->anguli[II], moles->anguli[ZEPHYRUM])),
+        iuncturae->normales[II]) < 0.0f)
+    {
+        per (k = ZEPHYRUM; k < moles->triangula; k++)
+        {
+            StereometriaVector p = moles->anguli[k * III + I];
+
+            moles->anguli[k * III + I]   = moles->anguli[k * III + II];
+            moles->anguli[k * III + II]  = p;
+        }
+    }
+}
+
+/* summum tabulae in rima iacens: reticuli tremor vittam in maculas
+ * non frangit */
+interior vacuum
+_sectio_tremor (
+    CredoContextus* contextus)
+{
+      Piscina* piscina  = _piscina();
+TerrenumRegio  regio    = terrenum_regio(VII, ZEPHYRUM);
+          f32  tota     = 0.0f;
+          s32  semen;
+          s32  j;
+
+    (vacuum)contextus;
+    CREDO_NECESSE (piscina != NIHIL);
+    per (semen = I; semen <= IV; semen++)
+    {
+           TerrenumPetrae petrae = terrenum_petrae_ordinariae(
+                              (i32)semen);
+        GranitumIuncturae iuncturae;
+
+        petrae.inclinatio = 45.0f;
+        terrenum_petrae_iuncturae(&petrae, &iuncturae);
+        per (j = -X; j <= X; j++)
+        {
+            TerrenumMolesReticulum moles;
+                      TerrenumUmor u;
+                               f32 plana;
+
+            _tabulam_facere(&iuncturae, j, 0.0f, piscina, &moles);
+            CREDO_VERUM (terrenum_umorem_struere(&regio, &petrae,
+                &moles, piscina, &u));
+            plana = _area(&u, TERRENUM_UMOR_MADOR_LAMINAE,
+                TERRENUM_UMOR_MADOR_LAMINAE);
+            _tabulam_facere(&iuncturae, j, 0.02f, piscina, &moles);
+            CREDO_VERUM (terrenum_umorem_struere(&regio, &petrae,
+                &moles, piscina, &u));
+            CREDO_VERUM (fabs((f64)(_area(&u,
+                TERRENUM_UMOR_MADOR_LAMINAE,
+                TERRENUM_UMOR_MADOR_LAMINAE) - plana))
+                <= 0.02 * (f64)plana);
+            tota += plana;
+        }
+    }
+    CREDO_VERUM (tota > 10.0f);
+    piscina_destruere(piscina);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "umor", _sectio_umor, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "tremor", _sectio_tremor, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 
