@@ -21,6 +21,7 @@
 #define ALTITUDO_SUMMA    (U * XC)
 #define SUPER_ARCUM       (U * II)
 #define SUB_ARCU          (U * VI)
+#define SUB_ARCU_ANGULARI (U * III)     /* crura arcum ferunt */
 #define ARCUS_PARTES      XII
 #define ANGULI_SINUS      320     /* partes ex NORMA */
 /* ordo arcuum inferior ubi murus altus est: tot infra summum infimum */
@@ -400,7 +401,8 @@ _campum_finire (
             * latitudo / _maior(I, l));
     }
     c->ortus   = _ad_semissem(c->summum - SUPER_ARCUM - c->radius);
-    c->arcus   = c->radius >= U && c->ortus - altissimum >= SUB_ARCU;
+    c->arcus   = c->radius >= U && c->ortus - altissimum >= (c->angularis
+        ? SUB_ARCU_ANGULARI : SUB_ARCU);
     redde altissimum;
 }
 
