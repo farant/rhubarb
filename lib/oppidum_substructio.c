@@ -22,6 +22,7 @@
 #define SUPER_ARCUM       (U * II)
 #define SUB_ARCU          (U * VI)
 #define ARCUS_PARTES      XII
+#define ANGULI_QUADRATUM  0.1f
 /* ordo arcuum inferior ubi murus altus est: tot infra summum infimum */
 #define ZONA_INFERIOR     (U * XVIII)
 #define ZONA_ALTITUDO     (U * XII)
@@ -590,6 +591,58 @@ _arcum_pingere (
     }
 }
 
+/* campus ad angulum speculae: pila oblique stat, ergo crura arcus non
+ * tegit */
+interior b32
+_angularis (
+    constans OppidumSubstructio* m,
+         constans OppidumCampus* c)
+{
+    constans OppidumPila* a = &m->pilae[c->a];
+    constans OppidumPila* b = &m->pilae[c->b];
+                     f32  d_x = _f(b->x) - _f(a->x);
+                     f32  d_z = _f(b->z) - _f(a->z);
+                     f32  l   = (f32)sqrt((f64)(d_x * d_x + d_z * d_z));
+                     f32  s_a = (d_x * (f32)a->n_x + d_z * (f32)a->n_z)
+                         / (f32)NORMA;
+                     f32  s_b = (d_x * (f32)b->n_x + d_z * (f32)b->n_z)
+                         / (f32)NORMA;
+
+    /* sinus anguli inter normam pilae et campum rectum */
+    redde s_a * s_a > l * l * ANGULI_QUADRATUM
+        || s_b * s_b > l * l * ANGULI_QUADRATUM;
+}
+
+/* crura arcus a solo ad ortum: frons et latus ad vanum versum */
+interior vacuum
+_crura_pingere (
+      constans Penicillus* p,
+     constans OppidumPila* a,
+     constans OppidumPila* b,
+   constans OppidumCampus* c,
+                      f32  t0,
+       StereometriaVector  intus)
+{
+    f32 y0      = _f(c->imum);
+    f32 h       = _f(c->ortus);
+    s32 tergum  = OPPIDUM_SUBSTRUCTIO_TERGUM;
+    s32 frons   = OPPIDUM_SUBSTRUCTIO_FRONS;
+    s32 k;
+
+    per (k = ZEPHYRUM; k < II; k++)
+    {
+                       f32 t_e    = (f32)k;
+                       f32 t_i    = k == ZEPHYRUM ? t0 : 1.0f - t0;
+        StereometriaVector medium = P(t_e, (y0 + h) * 0.5f, tergum).v;
+
+        _quadrangulum(p, P(t_e, y0, frons), P(t_i, y0, frons), P(t_i, h,
+                frons), P(t_e, h, frons), intus);
+        _quadrangulum(p, P(t_i, y0, tergum), P(t_i, y0, frons), P(t_i,
+                h, frons), P(t_i, h, tergum), medium);
+    }
+}
+
+
 interior vacuum
 _campum_pingere (
              constans Penicillus* p,
@@ -623,6 +676,10 @@ _campum_pingere (
         _quadrangulum(p, P(0.0f, y0, tergum), P(1.0f, y0, tergum),
             P(1.0f, y1, tergum), P(0.0f, y1, tergum), intus);
         _arcum_pingere(p, a, b, c, h, y1, t0, intus);
+        si (_angularis(m, c))
+        {
+            _crura_pingere(p, a, b, c, t0, intus);
+        }
         si (c->inferior)
         {
             f32 z = _f(m->zona);
