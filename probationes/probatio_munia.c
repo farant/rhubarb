@@ -55,7 +55,8 @@ _munia (
     MuniaSedes* sedes,
     MuniaForma* formae,
            s32  putei,
-           s32  fabri)
+           s32  fabri,
+           s32  cauponae)
 {
     MuniaPetitio p;
 
@@ -69,6 +70,7 @@ _munia (
     p.copia[MUNIA_PUTEUS]     = putei;
     p.copia[MUNIA_PISTRINUM]  = I;
     p.copia[MUNIA_FERRARIA]   = fabri;
+    p.copia[MUNIA_TABERNA]    = cauponae;
     p.domuum                  = DOMUS;
     redde munia_struere(piscina, &p);
 }
@@ -140,11 +142,12 @@ _sectio_sedes (
        Piscina* piscina = piscina_generare_dynamicum("munia", I << XVI);
     MuniaSedes  sedes[SEDES];
     MuniaForma  formae[MUNIA_PARTIUM];
-         Munia* m = _munia(piscina, sedes, formae, I, ZEPHYRUM);
+         Munia* m = _munia(piscina, sedes, formae, I, ZEPHYRUM,
+             ZEPHYRUM);
     constans MuniaLocus* l;
-           s32  mala = ZEPHYRUM;
-           s32  k;
-           s32  i;
+                    s32  mala = ZEPHYRUM;
+                    s32  k;
+                    s32  i;
 
     (vacuum)c;
     CREDO_NON_NIHIL(m);
@@ -197,8 +200,9 @@ _sectio_copiae (
     MuniaSedes  sedes[SEDES];
     MuniaForma  formae[MUNIA_PARTIUM];
     /* puteus non petitur: pistrinum eum poscit */
-         Munia* m = _munia(piscina, sedes, formae, ZEPHYRUM, ZEPHYRUM);
-           s32  k;
+         Munia* m = _munia(piscina, sedes, formae, ZEPHYRUM, ZEPHYRUM,
+             ZEPHYRUM);
+           s32 k;
 
     (vacuum)c;
     CREDO_AEQUALIS_S32(m->locorum, II);
@@ -211,7 +215,7 @@ _sectio_copiae (
     CREDO_VERUM(m->aliunde[MUNIA_RES_FARINA]);
     CREDO_VERUM(m->aliunde[MUNIA_RES_LIGNA]);
     CREDO_FALSUM(m->aliunde[MUNIA_RES_AQUA]);
-    CREDO_AEQUALIS_S32(m->nexuum, VI);
+    CREDO_AEQUALIS_S32(m->nexuum, VII);
     per (k = ZEPHYRUM; k < m->nexuum; k++)
     {
         CREDO_VERUM(m->nexus[k].fluit);
@@ -231,7 +235,7 @@ _sectio_exstinctio (
     MuniaSedes  sedes[SEDES];
     MuniaForma  formae[MUNIA_PARTIUM];
          Munia* m = _munia(piscina, sedes, formae, I,
-             ZEPHYRUM);
+             ZEPHYRUM, ZEPHYRUM);
     constans MuniaLocus* l      = &m->loci[I];
                     s32  panes  = -I;
                     s32  k;
@@ -280,11 +284,12 @@ _sectio_mandata (
        Piscina* piscina = piscina_generare_dynamicum("munia", I << XVI);
     MuniaSedes  sedes[SEDES];
     MuniaForma  formae[MUNIA_PARTIUM];
-         Munia* m      = _munia(piscina, sedes, formae, I, ZEPHYRUM);
-           s32  aquae  = ZEPHYRUM;
-           s32  panes  = ZEPHYRUM;
-           s32  mala   = ZEPHYRUM;
-           s32  k;
+         Munia* m      = _munia(piscina, sedes, formae, I, ZEPHYRUM,
+             ZEPHYRUM);
+           s32 aquae  = ZEPHYRUM;
+           s32 panes  = ZEPHYRUM;
+           s32 mala   = ZEPHYRUM;
+           s32 k;
 
     (vacuum)c;
     per (k = ZEPHYRUM; k < m->mandatorum; k++)
@@ -317,9 +322,10 @@ _sectio_ferraria (
        Piscina* piscina = piscina_generare_dynamicum("munia", I << XVI);
     MuniaSedes  sedes[SEDES];
     MuniaForma  formae[MUNIA_PARTIUM];
-         Munia* m         = _munia(piscina, sedes, formae, I, I);
-           s32  petentes  = ZEPHYRUM;
-           s32  k;
+         Munia* m         = _munia(piscina, sedes, formae, I, I,
+             ZEPHYRUM);
+           s32 petentes  = ZEPHYRUM;
+           s32 k;
 
     (vacuum)c;
     CREDO_AEQUALIS_S32(m->locorum, III);
@@ -342,6 +348,58 @@ _sectio_ferraria (
     piscina_destruere(piscina);
 }
 
+/* sedentes alter alterum trans mensulam spectant; panis pistrini ad
+ * tabernam it, et sine pane taberna quiescit */
+interior vacuum
+_sectio_taberna (
+    CredoContextus* c)
+{
+       Piscina* piscina = piscina_generare_dynamicum("munia", I << XVI);
+    MuniaSedes  sedes[SEDES];
+    MuniaForma  formae[MUNIA_PARTIUM];
+         Munia* m = _munia(piscina, sedes, formae, I, ZEPHYRUM, I);
+    constans MuniaLocus* l = &m->loci[II];
+                    s32  a = -I;
+                    s32  b = -I;
+                    s32  k;
+
+    (vacuum)c;
+    CREDO_AEQUALIS_S32(m->locorum, III);
+    CREDO_AEQUALIS_S32(l->genus, MUNIA_TABERNA);
+    CREDO_VERUM(l->viget);
+    per (k = ZEPHYRUM; k < l->stationum; k++)
+    {
+        si (l->stationes[k].actio == MUNIA_ACTIO_SEDET)
+        {
+            b = a < ZEPHYRUM || b >= ZEPHYRUM ? b : k;
+            a = a < ZEPHYRUM ? k : a;
+        }
+    }
+    CREDO_VERUM(a >= ZEPHYRUM && b >= ZEPHYRUM);
+    si (a >= ZEPHYRUM && b >= ZEPHYRUM)
+    {
+        constans MuniaStatio* p = &l->stationes[a];
+        constans MuniaStatio* q = &l->stationes[b];
+
+        CREDO_VERUM(p->d_x * (q->x - p->x) + p->d_z * (q->z - p->z)
+            > ZEPHYRUM);
+        CREDO_VERUM(q->d_x * (p->x - q->x) + q->d_z * (p->z - q->z)
+            > ZEPHYRUM);
+    }
+    per (k = ZEPHYRUM; k < m->mandatorum; k++)
+    {
+        si (m->mandata[k].res == MUNIA_RES_CENA)
+        {
+            CREDO_AEQUALIS_S32(m->mandata[k].a, II);
+            CREDO_AEQUALIS_S32(l->stationes[m->mandata[k].a_statio]
+                .actio, MUNIA_ACTIO_SEDET);
+        }
+    }
+    CREDO_VERUM(munia_accendere(m, I, FALSUM) > ZEPHYRUM);
+    CREDO_FALSUM(l->viget);
+    piscina_destruere(piscina);
+}
+
 interior vacuum
 _sectio_idem_semen (
     CredoContextus* c)
@@ -349,8 +407,10 @@ _sectio_idem_semen (
        Piscina* piscina = piscina_generare_dynamicum("munia", I << XVI);
     MuniaSedes  sedes[SEDES];
     MuniaForma  formae[MUNIA_PARTIUM];
-         Munia* a = _munia(piscina, sedes, formae, I, ZEPHYRUM);
-         Munia* b = _munia(piscina, sedes, formae, I, ZEPHYRUM);
+         Munia* a = _munia(piscina, sedes, formae, I, ZEPHYRUM,
+             ZEPHYRUM);
+         Munia* b = _munia(piscina, sedes, formae, I, ZEPHYRUM,
+             ZEPHYRUM);
 
     (vacuum)c;
     CREDO_AEQUALIS_S32(a->locorum, b->locorum);
@@ -371,6 +431,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "exstinctio", _sectio_exstinctio, NIHIL, NIHIL, NIHIL, NIHIL },
     { "mandata", _sectio_mandata, NIHIL, NIHIL, NIHIL, NIHIL },
     { "ferraria", _sectio_ferraria, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "taberna", _sectio_taberna, NIHIL, NIHIL, NIHIL, NIHIL },
     { "idem_semen", _sectio_idem_semen, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

@@ -20,3 +20,12 @@ Third kind of place, only data in `munia.c` plus props in `oppidum_munia_statua.
 - Charcoal and iron come from outside, water from the well, ironware goes to the houses. `Vectura.raritas` is new: one house in five wants ironware on a given day, every house wants water and bread.
 - Siting: near a gate (carts, animals), pushed away from the square (noise, fire). 190 of 200 seeds have one; the rest have no free wall for it.
 - Work spots next to a house corner: a face can be long enough for the anvil while the smith would stand pressed against the neighbour's corner (seed 188). Rejecting such faces cost a bakery in other towns, so the worker steps aside along the wall instead, at most 24 parts (`_a_muro_cedere`).
+
+## 2026-12-30 - tavern
+
+Barrels, one or two small tables with stools, jug and cups while it runs, a lantern, and a laurel branch over the lane: that branch is how a house selling wine was marked in Italy, so no lettered sign.
+
+- Needs wine and firewood (from outside), bread (from the bakery), water. Gives meals; one house in three eats there in the evening. When the bakery stops, the tavern stops.
+- `MuniaOpus.aversus` became `vultus` with three values: to the part, to the lane, along the wall to the middle of the part. The last one is for guests who face each other over the table.
+- Whoever sits is nearer the wall than a standing body allows, so `MUNIA_ACTIO_SEDET` is exempt from stepping aside and from the wall check.
+- 151 of 200 seeds have one: it is placed after bakery and smithy, and small towns run out of free fronts.

@@ -44,11 +44,11 @@ hic_manens constans MuniaDescriptio DESCRIPTIONES[MUNIA_GENERUM] = {
                 1024 }
         },
         II, {
-            /* munus, actio, instrumentum, pars, t, d, aversus, manus */
+            /* munus, actio, instrumentum, pars, t, d, vultus, manus */
             { MUNIA_MUNUS_VICINUS, MUNIA_ACTIO_HAURIT,
-                MUNIA_INSTRUMENTUM_SITULA, 0, 0, 34, FALSUM, 112 },
+                MUNIA_INSTRUMENTUM_SITULA, 0, 0, 34, 0, 112 },
             { MUNIA_MUNUS_VICINUS, MUNIA_ACTIO_STAT,
-                MUNIA_INSTRUMENTUM_SITULA, 0, 104, 34, FALSUM, 0 }
+                MUNIA_INSTRUMENTUM_SITULA, 0, 104, 34, 0, 0 }
         }
     },
     {
@@ -77,11 +77,11 @@ hic_manens constans MuniaDescriptio DESCRIPTIONES[MUNIA_GENERUM] = {
         },
         III, {
             { MUNIA_MUNUS_PISTOR, MUNIA_ACTIO_COQUIT,
-                MUNIA_INSTRUMENTUM_PALA, 0, 0, 36, FALSUM, 72 },
+                MUNIA_INSTRUMENTUM_PALA, 0, 0, 36, 0, 72 },
             { MUNIA_MUNUS_PISTOR, MUNIA_ACTIO_VENDIT,
-                MUNIA_INSTRUMENTUM_NULLUM, 1, 0, 0, VERUM, 64 },
+                MUNIA_INSTRUMENTUM_NULLUM, 1, 0, 0, I, 64 },
             { MUNIA_MUNUS_VICINUS, MUNIA_ACTIO_EMIT,
-                MUNIA_INSTRUMENTUM_CORBIS, 1, 0, 32, FALSUM, 64 }
+                MUNIA_INSTRUMENTUM_CORBIS, 1, 0, 32, 0, 64 }
         }
     },
     {
@@ -111,18 +111,57 @@ hic_manens constans MuniaDescriptio DESCRIPTIONES[MUNIA_GENERUM] = {
         },
         III, {
             { MUNIA_MUNUS_FABER, MUNIA_ACTIO_CALEFACIT,
-                MUNIA_INSTRUMENTUM_FORCEPS, 0, 0, 24, FALSUM, 64 },
+                MUNIA_INSTRUMENTUM_FORCEPS, 0, 0, 24, 0, 64 },
             { MUNIA_MUNUS_FABER, MUNIA_ACTIO_TUNDIT,
-                MUNIA_INSTRUMENTUM_MALLEUS, 1, 0, 24, FALSUM, 56 },
+                MUNIA_INSTRUMENTUM_MALLEUS, 1, 0, 24, 0, 56 },
             { MUNIA_MUNUS_VICINUS, MUNIA_ACTIO_EMIT,
-                MUNIA_INSTRUMENTUM_CORBIS, 1, 0, 62, FALSUM, 64 }
+                MUNIA_INSTRUMENTUM_CORBIS, 1, 0, 62, 0, 64 }
+        }
+    },
+    {
+        /* ubi homines sunt: iuxta forum, et viatoribus prope portam */
+        "tavern", MUNIA_SEDES_PARIES,
+        IV, { MUNIA_RES_VINUM, MUNIA_RES_PANIS, MUNIA_RES_AQUA,
+            MUNIA_RES_LIGNA },
+        I, { MUNIA_RES_CENA, 0, 0, 0 },
+        III, {
+            { MUNIA_AB_AREA, 60 * U, 900 },
+            { MUNIA_A_PORTA, 60 * U, 300 },
+            { MUNIA_A_COMPITO, 16 * U, 400 },
+            { 0, 0, 0 }
+        },
+        VII, {
+            { MUNIA_PARS_DOLIA, PARIES, -I, 0, 0, VERUM, FALSUM, 1024 },
+            { MUNIA_PARS_MENSULA, PARIES, -I, 0, 0, VERUM, FALSUM,
+                1024 },
+            { MUNIA_PARS_MENSULA, PARIES, 1, 0, 0, FALSUM, FALSUM,
+                1024 },
+            { MUNIA_PARS_SIGNUM, HAERET, 0, 0, 0, FALSUM, FALSUM,
+                1024 },
+            { MUNIA_PARS_LUCERNA, HAERET, 1, 0, 0, FALSUM, FALSUM,
+                1024 },
+            { MUNIA_PARS_POCULA, HAERET, 1, 0, 0, FALSUM, VERUM, 800 },
+            { MUNIA_PARS_POCULA, HAERET, 2, 0, 0, FALSUM, VERUM, 500 }
+        },
+        IV, {
+            { MUNIA_MUNUS_CAUPO, MUNIA_ACTIO_MINISTRAT,
+                MUNIA_INSTRUMENTUM_NULLUM, 0, 0, 30, 0, 40 },
+            { MUNIA_MUNUS_VICINUS, MUNIA_ACTIO_SEDET,
+                MUNIA_INSTRUMENTUM_NULLUM, 1, -40, 0,
+                MUNIA_VULTUS_LATERI, 50 },
+            { MUNIA_MUNUS_VICINUS, MUNIA_ACTIO_SEDET,
+                MUNIA_INSTRUMENTUM_NULLUM, 1, 40, 0,
+                MUNIA_VULTUS_LATERI, 50 },
+            { MUNIA_MUNUS_VICINUS, MUNIA_ACTIO_SEDET,
+                MUNIA_INSTRUMENTUM_NULLUM, 2, 40, 0,
+                MUNIA_VULTUS_LATERI, 50 }
         }
     }
 };
 
 hic_manens constans character* constans TITULI_RERUM[MUNIA_RERUM] = {
     "water", "firewood", "flour", "bread", "ash", "charcoal", "iron",
-    "ironware"
+    "ironware", "wine", "meals"
 };
 
 hic_manens constans character* constans TITULI_PARTIUM[MUNIA_PARTIUM] =
@@ -130,7 +169,8 @@ hic_manens constans character* constans TITULI_PARTIUM[MUNIA_PARTIUM] =
     "well head", "trough", "bucket", "oven", "counter", "loaves",
         "sign",
     "woodpile", "sacks", "ash heap", "soot", "damp ground", "smoke",
-    "forge", "anvil", "quenching tub", "charcoal heap", "tools"
+    "forge", "anvil", "quenching tub", "charcoal heap", "tools",
+    "barrels", "table with stools", "jug and cups", "lantern"
 };
 
 /* quomodo quaeque res feratur */
@@ -139,17 +179,20 @@ nomen structura {
     s32 vices;
     s32 hora;           /* prima, minuta */
     s32 raritas;        /* una ex tot domibus rem cotidie petit */
+    s32 actio;          /* quid ad fontem fiat */
 } Vectura;
 
 hic_manens constans Vectura VECTURAE[MUNIA_RERUM] = {
-    { MUNIA_INSTRUMENTUM_SITULA, IV, 330, I },
-    { MUNIA_INSTRUMENTUM_FASCIS, I, 420, I },
-    { MUNIA_INSTRUMENTUM_SACCUS, I, 480, I },
-    { MUNIA_INSTRUMENTUM_CORBIS, I, 420, I },
-    { MUNIA_INSTRUMENTUM_SITULA, I, 660, I },
-    { MUNIA_INSTRUMENTUM_SACCUS, I, 450, I },
-    { MUNIA_INSTRUMENTUM_SACCUS, I, 510, I },
-    { MUNIA_INSTRUMENTUM_CORBIS, I, 600, V }
+    { MUNIA_INSTRUMENTUM_SITULA, IV, 330, I, MUNIA_ACTIO_HAURIT },
+    { MUNIA_INSTRUMENTUM_FASCIS, I, 420, I, MUNIA_ACTIO_EMIT },
+    { MUNIA_INSTRUMENTUM_SACCUS, I, 480, I, MUNIA_ACTIO_EMIT },
+    { MUNIA_INSTRUMENTUM_CORBIS, I, 420, I, MUNIA_ACTIO_EMIT },
+    { MUNIA_INSTRUMENTUM_SITULA, I, 660, I, MUNIA_ACTIO_EMIT },
+    { MUNIA_INSTRUMENTUM_SACCUS, I, 450, I, MUNIA_ACTIO_EMIT },
+    { MUNIA_INSTRUMENTUM_SACCUS, I, 510, I, MUNIA_ACTIO_EMIT },
+    { MUNIA_INSTRUMENTUM_CORBIS, I, 600, V, MUNIA_ACTIO_EMIT },
+    { MUNIA_INSTRUMENTUM_NULLUM, I, 540, I, MUNIA_ACTIO_EMIT },
+    { MUNIA_INSTRUMENTUM_NULLUM, I, 1080, III, MUNIA_ACTIO_SEDET }
 };
 
 constans MuniaDescriptio*
@@ -391,22 +434,33 @@ _stationes_ponere (
             perge;
         }
         /* venditor iuxta mensam, tergo ad parietem */
-        si (q->aversus)
+        si (q->vultus == MUNIA_VULTUS_VIAE)
         {
             s32 latus = p->t * II > s->longitudo ? -I : I;
 
             munia_ad_mundum(s, p->t + latus * (p->semi + XXX), XXXII,
                 &e->x, &e->z);
         }
+        alioquin si (q->vultus == MUNIA_VULTUS_LATERI)
+        {
+            munia_ad_mundum(s, p->t + q->t, p->d + q->d, &e->x, &e->z);
+        }
         alioquin
         {
             munia_ad_mundum(s, p->t + q->t, p->d + p->profunditas / II
                 + q->d, &e->x, &e->z);
         }
-        signum           = q->aversus ? I : -I;
-        e->y             = s->y;
-        e->d_x           = signum * s->d_x;
-        e->d_z           = signum * s->d_z;
+        signum  = q->vultus == MUNIA_VULTUS_VIAE ? I : -I;
+        e->y    = s->y;
+        e->d_x  = signum * s->d_x;
+        e->d_z  = signum * s->d_z;
+        si (q->vultus == MUNIA_VULTUS_LATERI)
+        {
+            /* t crescit per (d_z, -d_x) */
+            signum = q->t > ZEPHYRUM ? -I : I;
+            e->d_x = signum * s->d_z;
+            e->d_z = -signum * s->d_x;
+        }
         e->munus         = q->munus;
         e->actio         = q->actio;
         e->instrumentum  = q->instrumentum;
@@ -667,11 +721,10 @@ _mandare (
     e->instrumentum  = v->instrumentum;
     e->nexus         = nexus;
     e->a             = n->a;
-    e->a_statio      = _stationem_petere(m, n->a, n->res
-        == MUNIA_RES_AQUA ? MUNIA_ACTIO_HAURIT : MUNIA_ACTIO_EMIT);
-    e->ad         = n->ad;
-    e->ad_statio  = _stationem_petere(m, n->ad, MUNIA_ACTIO_COQUIT);
-    e->domus      = domus;
+    e->a_statio      = _stationem_petere(m, n->a, v->actio);
+    e->ad            = n->ad;
+    e->ad_statio     = _stationem_petere(m, n->ad, MUNIA_ACTIO_COQUIT);
+    e->domus         = domus;
     /* domus aliae mane, aliae serius */
     e->hora          = v->hora + _sors(m->semen, RIVUS_MANDATI,
         (i32)m->mandatorum, domus >= ZEPHYRUM ? 240 : XXX);
@@ -774,10 +827,11 @@ munia_struere (
     }
     si (petitio->domuum > ZEPHYRUM)
     {
-        hic_manens constans s32 DOMI[III] = { MUNIA_RES_AQUA,
-            MUNIA_RES_PANIS, MUNIA_RES_FERRAMENTA };
+        hic_manens constans s32 DOMI[IV] = { MUNIA_RES_AQUA,
+            MUNIA_RES_PANIS, MUNIA_RES_FERRAMENTA,
+            MUNIA_RES_CENA };
 
-        per (i = ZEPHYRUM; i < III; i++)
+        per (i = ZEPHYRUM; i < IV; i++)
         {
             s32 fons = MUNIA_FORIS;
 

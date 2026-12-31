@@ -231,7 +231,9 @@ _stat (
         || p->genus == MUNIA_PARS_LIGNA || p->genus
                == MUNIA_PARS_SACCI || p->genus == MUNIA_PARS_FORNAX
         || p->genus == MUNIA_PARS_INCUS || p->genus == MUNIA_PARS_LACUS
-        || p->genus == MUNIA_PARS_CARBONES;
+        || p->genus == MUNIA_PARS_CARBONES
+        || p->genus == MUNIA_PARS_DOLIA || p->genus
+               == MUNIA_PARS_MENSULA;
 }
 
 /* an pars libere in area stet: viis, muris, colloquentibus cedit */
@@ -409,7 +411,10 @@ _locum_transferre (
                MuniaStatio* q       = &l->stationes[k];
                        s32  minima  = LONGINQUUM;
 
-        _a_muro_cedere(o, &m->sedes[l->sedes], q);
+        si (q->actio != MUNIA_ACTIO_SEDET)
+        {
+            _a_muro_cedere(o, &m->sedes[l->sedes], q);
+        }
         q->y        = _altitudo(o, m, l->sedes, q->x, q->z);
         e->locus    = locus;
         e->pars     = -I;
@@ -500,6 +505,7 @@ oppidum_munia_struere (
     p.copia[MUNIA_PUTEUS]     = o->area.adest ? I : ZEPHYRUM;
     p.copia[MUNIA_PISTRINUM]  = I;
     p.copia[MUNIA_FERRARIA]   = I;
+    p.copia[MUNIA_TABERNA]    = I;
     p.domuum                  = m->domuum;
     m->munia                  = munia_struere(piscina, &p);
     si (!m->munia)
@@ -582,8 +588,8 @@ oppidum_munia_iudicare (
         constans MuniaStatio* e = &m->stationes[k].statio;
 
         vitia += m->stationes[k].punctum < ZEPHYRUM;
-        vitia += oppidum_obstaculum(o, e->x, e->z)
-            < OPPIDUM_MUNIA_CORPUS - II;
+        vitia += e->actio != MUNIA_ACTIO_SEDET && oppidum_obstaculum(o,
+            e->x, e->z) < OPPIDUM_MUNIA_CORPUS - II;
         vitia += oppidum_in_scalis(o, e->x, e->z, OPPIDUM_MUNIA_CORPUS
             / II);
     }
