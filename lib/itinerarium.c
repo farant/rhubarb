@@ -503,6 +503,7 @@ _stationem_finire (
         it->bonae++;
         imprimere("itinerarium: BENE   %s (%.1f s)\n", it->statio,
             (f64)(nunc - it->stationis_initium) / 1000.0);
+        (vacuum)fflush(stdout);
     }
     it->statio            = NIHIL;
     it->stationis_fracta  = FALSUM;
@@ -520,6 +521,7 @@ _frangere (
     it->stationis_fracta = VERUM;
     imprimere("itinerarium: FRACTA %s: linea %u: %s\n", _statio(it),
         (insignatus integer)g->linea, causa);
+    (vacuum)fflush(stdout);
     sprintf(it->imago, "fracta_%u", (insignatus integer)it->fractae);
     fac
     {
@@ -708,6 +710,7 @@ _agere (
     casus GRADUS_NOTA:
         _valorem_rogare(ludus, g->titulus, valor);
         imprimere("itinerarium: VALOR  %s %s\n", g->titulus, valor);
+        (vacuum)fflush(stdout);
         redde VERUM;
     casus GRADUS_IMAGO:
         si (primum)
@@ -764,6 +767,7 @@ itinerarium_gradi (
         imprimere("itinerarium: FINIS  %u bonae, %u fractae\n",
             (insignatus integer)it->bonae,
             (insignatus integer)it->fractae);
+        (vacuum)fflush(stdout);
     }
 }
 
@@ -799,6 +803,7 @@ itinerarium_abrumpere (
     imprimere("itinerarium: FINIS  %u bonae, %u fractae (%u non"
         " temptatae)\n", (insignatus integer)it->bonae,
         (insignatus integer)it->fractae, (insignatus integer)omissae);
+    (vacuum)fflush(stdout);
 }
 
 i32
