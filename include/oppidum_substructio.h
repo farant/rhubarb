@@ -49,6 +49,9 @@ nomen structura {
     s32 ortus;           /* arcus: unde curvatur; radius ad pilas */
     s32 radius;
     b32 inferior;        /* arcus alter, summo ad zonam */
+    b32 angularis;       /* ad angulum speculae: pila oblique stat, ergo
+                          * arcus crura sua habet et latior est quam
+                          * intervallum pilarum in fronte domorum */
 } OppidumCampus;
 
 nomen structura {
@@ -71,6 +74,17 @@ oppidum_substructionis_foras (
     s32 summum,
     s32 y,
     s32 facies);
+
+/* medium campi et directio (longitudo 1024) in fronte muri ad
+ * altitudinem @y: ubi cunei arcus ponuntur. Redde: latitudo frontis
+ * ibi */
+s32
+oppidum_campi_frons (
+    constans OppidumSubstructio* m,
+         constans OppidumCampus* c,
+                            s32  y,
+                            s32* medium,
+                            s32* directio);
 
 /* unde arcus ordinis inferioris curvetur (c->inferior) */
 s32

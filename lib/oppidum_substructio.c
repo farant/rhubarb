@@ -22,7 +22,7 @@
 #define SUPER_ARCUM       (U * II)
 #define SUB_ARCU          (U * VI)
 #define ARCUS_PARTES      XII
-#define ANGULI_QUADRATUM  0.1f
+#define ANGULI_SINUS      320     /* partes ex NORMA */
 /* ordo arcuum inferior ubi murus altus est: tot infra summum infimum */
 #define ZONA_INFERIOR     (U * XVIII)
 #define ZONA_ALTITUDO     (U * XII)
@@ -323,6 +323,44 @@ _domum_fulcire (
     }
 }
 
+/* norma pilae a recta campi declinat? */
+interior b32
+_declinat (
+    constans OppidumPila* p,
+                     s32  d_x,
+                     s32  d_z,
+                     s32  l)
+{
+    s32 s = (d_x * p->n_x + d_z * p->n_z) / _maior(I, l);
+
+    redde s > ANGULI_SINUS || s < -ANGULI_SINUS;
+}
+
+s32
+oppidum_campi_frons (
+    constans OppidumSubstructio* m,
+         constans OppidumCampus* c,
+                            s32  y,
+                            s32* medium,
+                            s32* directio)
+{
+    constans OppidumPila* a = &m->pilae[c->a];
+    constans OppidumPila* b = &m->pilae[c->b];
+    s32 foras  = oppidum_substructionis_foras(c->summum, y,
+        OPPIDUM_SUBSTRUCTIO_FRONS);
+    s32 a_x    = a->x + a->n_x * foras / NORMA;
+    s32 a_z    = a->z + a->n_z * foras / NORMA;
+    s32 b_x    = b->x + b->n_x * foras / NORMA;
+    s32 b_z    = b->z + b->n_z * foras / NORMA;
+    s32 l      = _maior(I, _longitudo(b_x - a_x, b_z - a_z));
+
+    medium[ZEPHYRUM]    = (a_x + b_x) / II;
+    medium[I]           = (a_z + b_z) / II;
+    directio[ZEPHYRUM]  = (b_x - a_x) * NORMA / l;
+    directio[I]         = (b_z - a_z) * NORMA / l;
+    redde l;
+}
+
 /* Redde: pes altissimus */
 interior s32
 _campum_finire (
@@ -348,6 +386,19 @@ _campum_finire (
         altissimum  = _maior(altissimum, y);
     }
     c->radius  = _maior(ZEPHYRUM, l / II - PILAE_SEMI);
+    c->angularis = _declinat(a, b->x - a->x, b->z - a->z, l)
+        || _declinat(b, b->x - a->x, b->z - a->z, l);
+    /* ortus ex radio pendet, latitudo ex ortu */
+    per (k = ZEPHYRUM; c->angularis && k < III; k++)
+    {
+        s32 medium[II];
+        s32 directio[II];
+        s32 latitudo = oppidum_campi_frons(m, c, c->summum
+            - SUPER_ARCUM - c->radius, medium, directio);
+
+        c->radius = _maior(ZEPHYRUM, latitudo / II - PILAE_SEMI
+            * latitudo / _maior(I, l));
+    }
     c->ortus   = _ad_semissem(c->summum - SUPER_ARCUM - c->radius);
     c->arcus   = c->radius >= U && c->ortus - altissimum >= SUB_ARCU;
     redde altissimum;
@@ -379,8 +430,8 @@ _zonam_ponere (
     {
         OppidumCampus* c = &m->campi[k];
 
-        c->inferior = c->arcus && m->zona - SUPER_ARCUM - c->radius
-            - pedes[k] >= SUB_ARCU;
+        c->inferior = c->arcus && !c->angularis && m->zona
+            - SUPER_ARCUM - c->radius - pedes[k] >= SUB_ARCU;
     }
 }
 
@@ -591,28 +642,6 @@ _arcum_pingere (
     }
 }
 
-/* campus ad angulum speculae: pila oblique stat, ergo crura arcus non
- * tegit */
-interior b32
-_angularis (
-    constans OppidumSubstructio* m,
-         constans OppidumCampus* c)
-{
-    constans OppidumPila* a = &m->pilae[c->a];
-    constans OppidumPila* b = &m->pilae[c->b];
-                     f32  d_x = _f(b->x) - _f(a->x);
-                     f32  d_z = _f(b->z) - _f(a->z);
-                     f32  l   = (f32)sqrt((f64)(d_x * d_x + d_z * d_z));
-                     f32  s_a = (d_x * (f32)a->n_x + d_z * (f32)a->n_z)
-                         / (f32)NORMA;
-                     f32  s_b = (d_x * (f32)b->n_x + d_z * (f32)b->n_z)
-                         / (f32)NORMA;
-
-    /* sinus anguli inter normam pilae et campum rectum */
-    redde s_a * s_a > l * l * ANGULI_QUADRATUM
-        || s_b * s_b > l * l * ANGULI_QUADRATUM;
-}
-
 /* crura arcus a solo ad ortum: frons et latus ad vanum versum */
 interior vacuum
 _crura_pingere (
@@ -676,7 +705,7 @@ _campum_pingere (
         _quadrangulum(p, P(0.0f, y0, tergum), P(1.0f, y0, tergum),
             P(1.0f, y1, tergum), P(0.0f, y1, tergum), intus);
         _arcum_pingere(p, a, b, c, h, y1, t0, intus);
-        si (_angularis(m, c))
+        si (c->angularis)
         {
             _crura_pingere(p, a, b, c, t0, intus);
         }

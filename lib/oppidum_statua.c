@@ -2702,38 +2702,80 @@ _texturam_ponere (
 /* Materiae ordine COLOR_*. Quisque fons primum additur
  * (sine textura: color planus, ne indices moveantur) et per materiam
  * similem tingitur; fontes ipsi nihil pingunt */
+hic_manens constans Tinctura TINCTURAE[COLORUM] = {
+    { FONS_OPUS, { 208.0f, 146.0f, 92.0f } },
+    { FONS_OPUS, { 216.0f, 157.0f, 101.0f } },
+    { FONS_OPUS, { 224.0f, 169.0f, 111.0f } },
+    { FONS_OPUS, { 232.0f, 181.0f, 121.0f } },
+    { FONS_OPUS, { 240.0f, 194.0f, 132.0f } },
+    { FONS_OPUS, { 248.0f, 206.0f, 144.0f } },
+    { FONS_TECTORIUM, { 255.0f, 255.0f, 255.0f } },
+    { FONS_TECTORIUM + I, { 255.0f, 255.0f, 255.0f } },
+    { FONS_TECTORIUM + II, { 255.0f, 255.0f, 255.0f } },
+    { FONS_TEGULAE, { 255.0f, 255.0f, 255.0f } },
+    { FONS_TEGULAE, { 238.0f, 224.0f, 214.0f } },
+    { FONS_TEGULAE, { 255.0f, 238.0f, 214.0f } },
+    { FONS_TEGULAE, { 224.0f, 214.0f, 206.0f } },
+    { FONS_TEGULAE, { 246.0f, 246.0f, 232.0f } },
+    { FONS_VIA, { 204.0f, 170.0f, 128.0f } },
+    { FONS_VIA, { 212.0f, 178.0f, 134.0f } },
+    { FONS_MOENIA, { 210.0f, 154.0f, 94.0f } },
+    { FONS_NULLUS, { 34.0f, 26.0f, 20.0f } },
+    { FONS_NULLUS, { 206.0f, 176.0f, 132.0f } },
+    { FONS_RUPES, { 214.0f, 158.0f, 96.0f } },
+    { FONS_LIGNUM, { 84.0f, 112.0f, 78.0f } },
+    { FONS_LIGNUM, { 116.0f, 138.0f, 142.0f } },
+    { FONS_LIGNUM, { 142.0f, 104.0f, 70.0f } },
+    { FONS_OPUS, { 196.0f, 164.0f, 124.0f } }
+};
+
+/* quid quaeque imago (OppidumMateria) in medio reddat, partes ex I:
+ * color cuiusque fontis e longinquo, ubi texturae absunt */
+hic_manens constans f32 FONTES_MEDII[FONTIUM][III] = {
+    { 0.80f, 0.78f, 0.74f },
+    { 0.80f, 0.78f, 0.74f },
+    { 0.86f, 0.80f, 0.68f },
+    { 0.86f, 0.70f, 0.44f },
+    { 0.80f, 0.56f, 0.42f },
+    { 0.62f, 0.38f, 0.26f },
+    { 0.80f, 0.78f, 0.74f },
+    { 0.62f, 0.54f, 0.46f },
+    { 0.80f, 0.78f, 0.74f }
+};
+
+/* ut _colores, sine texturis: fontes vacui, colores medii */
+interior b32
+_colores_longinqui (
+    StatuaStructor* s)
+{
+    s32 k;
+
+    per (k = ZEPHYRUM; k < FONTIUM + COLORUM; k++)
+    {
+        constans Tinctura* t = &TINCTURAE[k < FONTIUM ? ZEPHYRUM : k
+            - FONTIUM];
+        constans f32* m = FONTES_MEDII[t->fons < FONTIUM ? t->fons
+            : ZEPHYRUM];
+        b32 medius = t->fons != FONS_NULLUS;
+
+        si (statua_structor_materia(s,
+            t->color[ZEPHYRUM] * (medius ? m[ZEPHYRUM] : 1.0f),
+            t->color[I] * (medius ? m[I] : 1.0f),
+            t->color[II] * (medius ? m[II] : 1.0f), FALSUM) != k)
+        {
+            redde FALSUM;
+        }
+        (vacuum)statua_structor_materia_ubique(s, k, VERUM);
+    }
+    redde VERUM;
+}
+
 interior b32
 _colores (
              StatuaStructor* s,
     constans OppidumMateria* t,
      constans TexturaGenita* rupes)
 {
-    hic_manens constans Tinctura TINCTURAE[COLORUM] = {
-        { FONS_OPUS, { 208.0f, 146.0f, 92.0f } },
-        { FONS_OPUS, { 216.0f, 157.0f, 101.0f } },
-        { FONS_OPUS, { 224.0f, 169.0f, 111.0f } },
-        { FONS_OPUS, { 232.0f, 181.0f, 121.0f } },
-        { FONS_OPUS, { 240.0f, 194.0f, 132.0f } },
-        { FONS_OPUS, { 248.0f, 206.0f, 144.0f } },
-        { FONS_TECTORIUM, { 255.0f, 255.0f, 255.0f } },
-        { FONS_TECTORIUM + I, { 255.0f, 255.0f, 255.0f } },
-        { FONS_TECTORIUM + II, { 255.0f, 255.0f, 255.0f } },
-        { FONS_TEGULAE, { 255.0f, 255.0f, 255.0f } },
-        { FONS_TEGULAE, { 238.0f, 224.0f, 214.0f } },
-        { FONS_TEGULAE, { 255.0f, 238.0f, 214.0f } },
-        { FONS_TEGULAE, { 224.0f, 214.0f, 206.0f } },
-        { FONS_TEGULAE, { 246.0f, 246.0f, 232.0f } },
-        { FONS_VIA, { 204.0f, 170.0f, 128.0f } },
-        { FONS_VIA, { 212.0f, 178.0f, 134.0f } },
-        { FONS_MOENIA, { 210.0f, 154.0f, 94.0f } },
-        { FONS_NULLUS, { 34.0f, 26.0f, 20.0f } },
-        { FONS_NULLUS, { 206.0f, 176.0f, 132.0f } },
-        { FONS_RUPES, { 214.0f, 158.0f, 96.0f } },
-        { FONS_LIGNUM, { 84.0f, 112.0f, 78.0f } },
-        { FONS_LIGNUM, { 116.0f, 138.0f, 142.0f } },
-        { FONS_LIGNUM, { 142.0f, 104.0f, 70.0f } },
-        { FONS_OPUS, { 196.0f, 164.0f, 124.0f } }
-    };
     Fons petitiones[FONTIUM];
      s32 k;
 
@@ -3161,6 +3203,23 @@ _campum_cuneare (
     f.d           = _locus(-n_z, n_x);
     f.m           = _locus(_f(a->x + b->x) * 0.5f + n_x * foras,
         _f(a->z + b->z) * 0.5f + n_z * foras);
+    si (c->angularis)
+    {
+        s32 medium[II];
+        s32 directio[II];
+
+        (vacuum)oppidum_campi_frons(m, c, ortus, medium, directio);
+        /* latus ad quod murus intro it idem maneat */
+        si ((f32)directio[ZEPHYRUM] * f.d.x + (f32)directio[I] * f.d.z
+            < 0.0f)
+        {
+            directio[ZEPHYRUM]  = -directio[ZEPHYRUM];
+            directio[I]         = -directio[I];
+        }
+        f.d  = _locus((f32)directio[ZEPHYRUM] / 1024.0f,
+            (f32)directio[I] / 1024.0f);
+        f.m  = _locus(_f(medium[ZEPHYRUM]), _f(medium[I]));
+    }
     f.radius      = _f(c->radius);
     f.anulus      = (f32)ANULUS_PORTAE;
     f.crassitudo  = 1.2f;
@@ -3237,4 +3296,99 @@ oppidum_rupis_statuas_struere (
     pars->pictura  = statua_structor_finire(pictura);
     pars->gressus  = statua_structor_finire(gressus);
     redde pars->pictura && pars->gressus;
+}
+
+/* domus aut turris e longinquo: corpus et tectum */
+interior vacuum
+_longe_aedificare (
+                           Opus* p,
+     constans OppidumAedificium* a)
+{
+    Locus l[IV];
+      f32 imum[IV];
+      f32 summum[IV];
+      s32 paries;
+      s32 tegulae = COLOR_TECTUM + (s32)(_fors(a->semen, RIVUS_COLORUM,
+          II) * ((f32)TECTORUM_GRADUS - 0.01f));
+      s32 k;
+
+    paries = a->genus == OPPIDUM_DOMUS ? _parietem_eligere(p->oppidum,
+        a) : a->genus == OPPIDUM_ECCLESIA
+            || a->genus == OPPIDUM_SACELLUM ? COLOR_TECTORIUM
+        : COLOR_MOENIA;
+    _loca_legere(a->x, a->z, l);
+    per (k = ZEPHYRUM; k < IV; k++)
+    {
+        imum[k]    = _f(a->pes[k]);
+        summum[k]  = _f(a->cornix);
+    }
+    _prisma(p->pictura, paries, l, imum, summum);
+    _tectum(p->pictura, p->gressus, l, tegulae, paries, l,
+        _f(a->cornix), _f(a->fastigium), a->tectum, 0.12f);
+}
+
+Statua*
+oppidum_longinquam_struere (
+                      Piscina* piscina,
+             constans Oppidum* o,
+  constans OppidumSubstructio* murus)
+{
+    Opus opus;
+     s32 k;
+
+    si (!piscina || !o)
+    {
+        redde NIHIL;
+    }
+    memset(&opus, ZEPHYRUM, magnitudo(opus));
+    opus.oppidum  = o;
+    opus.piscina  = piscina;
+    opus.pictura  = statua_structor_creare(piscina);
+    opus.gressus  = statua_structor_creare(piscina);
+    si (   !opus.pictura || !opus.gressus
+        || !_colores_longinqui(opus.pictura)
+        || !_colores_longinqui(opus.gressus))
+    {
+        redde NIHIL;
+    }
+    per (k = ZEPHYRUM; k < o->aedificiorum; k++)
+    {
+        constans OppidumAedificium* a = &o->aedificia[k];
+
+        si (a->genus != OPPIDUM_PORTA && a->genus != OPPIDUM_SPECULA)
+        {
+            _longe_aedificare(&opus, a);
+        }
+    }
+    per (k = ZEPHYRUM; k < o->murorum; k++)
+    {
+        constans OppidumMurus* m = &o->muri[k];
+        Locus l[IV];
+
+        _trabs_loca(_locus(_f(m->x[ZEPHYRUM]), _f(m->z[ZEPHYRUM])),
+            _locus(_f(m->x[I]), _f(m->z[I])), _f(m->crassitudo) * 0.5f,
+            l);
+        _prisma_planum(opus.pictura, COLOR_MOENIA, l,
+            _f(m->imum[ZEPHYRUM] < m->imum[I] ? m->imum[ZEPHYRUM]
+                : m->imum[I]), _f(m->summum[ZEPHYRUM]));
+    }
+    si (murus)
+    {
+        oppidum_substructionem_pingere(opus.pictura, FONTIUM
+            + COLOR_MOENIA, murus);
+    }
+    redde statua_structor_finire(opus.pictura);
+}
+
+b32
+oppidum_statua_fons_medius (
+    s32  fons,
+    f32* color)
+{
+    si (fons < ZEPHYRUM || fons >= FONTIUM || !color)
+    {
+        redde FALSUM;
+    }
+    memcpy(color, FONTES_MEDII[fons], III * magnitudo(f32));
+    redde VERUM;
 }

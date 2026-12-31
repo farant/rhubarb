@@ -94,4 +94,27 @@ oppidum_rupis_statuas_struere (
        constans TexturaGenita* rupes,
                   OppidumPars* pars);
 
+/* color medius fontis texturae @fons (ordo materiarum primarum), quo
+ * oppidum longinquum tingitur, partes ex I. FALSUM extra fines */
+b32
+oppidum_statua_fons_medius (
+    s32  fons,
+    f32* color);
+
+/*
+ * oppidum_longinquam_struere - oppidum e LONGINQUO: corpora domuum,
+ * tecta, moenia et murus sustinens in statua una, coloribus mediis
+ * texturarum, sine texturis. Pingitur dum partes verae absunt; non
+ * calcatur
+ *
+ * @murus: aut NIHIL
+ *
+ * Redde: NIHIL si argumentum NIHIL aut memoria deficit
+ */
+Statua*
+oppidum_longinquam_struere (
+                      Piscina* piscina,
+             constans Oppidum* o,
+  constans OppidumSubstructio* murus);
+
 #endif /* OPPIDUM_STATUA_H */

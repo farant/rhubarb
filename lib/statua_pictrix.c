@@ -378,6 +378,23 @@ statua_pictrix_observare (
     redde VERUM;
 }
 
+vacuum
+statua_pictrix_neglegere (
+      StatuaPictrix* sp,
+    constans Statua* statua)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; sp && k < sp->observatarum; k++)
+    {
+        si (sp->observatae[k] == statua)
+        {
+            sp->observatae[k] = sp->observatae[--sp->observatarum];
+            redde;
+        }
+    }
+}
+
 interior b32
 _observatur (
     constans StatuaPictrix* sp,

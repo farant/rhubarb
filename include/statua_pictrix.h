@@ -240,6 +240,12 @@ statua_pictrix_observare (
       StatuaPictrix* sp,
     constans Statua* statua);
 
+/* non iam observare (statua mox moritur) */
+vacuum
+statua_pictrix_neglegere (
+      StatuaPictrix* sp,
+    constans Statua* statua);
+
 /* Statuam dimittere: res quas nulla alia statua parata tenet
  * solvuntur. Non parata: nihil fit. */
 vacuum
