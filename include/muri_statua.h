@@ -68,6 +68,31 @@ enumeratio {
     MURI_LAPIDES
 };
 
+/*
+ * CLAUSURA: murus aedis quam nemo intrat (domus procul aut clausa).
+ * Quod foris videri non potest non pingitur: strata interiora, latera
+ * lapidum in angulis iunctis, et si petitur summa sub tecto. Post
+ * strata picta TABULA una obscura per cursum stat: per fenestram aut
+ * ostium recessus obscurus videtur, numquam foramen.
+ *
+ * RUINA: clausura murum INTEGRUM solum tangit. Lapis primus ubi cadit
+ * (aut aetas prima ubi agitur) murus TOTUS pingitur, sine tabula, ut
+ * sine clausura: lapides soluti et margines quos relinquunt solidi
+ * manent. Vocans statuam muri iterum struit cum lapis cadit, ut
+ * semper; nihil aliud mutat. Vocans tectum tum tollat aut relinquat.
+ * Murus apertus (non clausus) semper totus pingitur: utrimque
+ * videtur. Omnia 0: murus ut sine hac.
+ */
+nomen structura {
+    s32 strata;     /* quot strata a facie: I (0.2 crassitudinis), II
+                     * (0.8), III (tota); 0: nulla clausura */
+    b32 tecta;      /* summum muri sub tecto vocantis latet */
+    b32 iuncta;     /* pauciora triangula, iuncturae paulo inaequales:
+                     * lapides vicini eiusdem toni quadratum unum sunt,
+                     * et tegula per lapidem sectum tota tenditur */
+    s32 tabula;     /* materia tabularum in structore */
+} MuriStatuaClausura;
+
 /* materiae in structore, semel paratae, omnibus muris communes */
 nomen structura {
     s32 genera[MURI_STATUA_GENERA][MURI_STATUA_UMBRAE];
@@ -90,10 +115,12 @@ nomen structura {
                          * coordinatae cellulas sequuntur */
     /* CUNEI arcuum (muri_statua_cuneos_parare); nisi parati, lapides
      * angulorum sine iuncturis sunt */
-    s32 cunei[III];
-    s32 iuncturae;
-    f64 iunctura;       /* latitudo tota */
-    b32 cunei_parati;
+                   s32 cunei[III];
+                   s32 iuncturae;
+                   f64 iunctura;       /* latitudo tota */
+                   b32 cunei_parati;
+    MuriStatuaClausura clausura;    /* 0: nulla; muris omnibus his
+                                     * materiis pictis communis */
     b32 gressus;        /* VERUM: superficies AMBULANDA, non pictura
                          * (muri_statua_materias_gressus) */
 } MuriStatuaMateriae;
@@ -108,6 +135,8 @@ nomen structura {
     i32 lichenosae;     /* cellulae lichene tinctae */
     i32 cacumina;       /* summa fracta muscosa */
     i32 cunei;          /* strata cuneorum picta */
+    i32 tabulae;        /* quadrata tabularum clausurae; 0: murus
+                         * totus pictus est */
 } MuriStatuaSumma;
 
 /*
