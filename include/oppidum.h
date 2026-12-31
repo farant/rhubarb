@@ -183,7 +183,8 @@ nomen structura {
 
 /* PARS PARIETIS ab alio petita (officina, taberna): res domesticae et
  * fenestrae absunt, viae minuuntur. t0, t1: partes ab angulo sinistro
- * faciei (0 superioris, III inferioris); altitudo supra limen */
+ * faciei (0 superioris, III inferioris); altitudo supra limen.
+ * aedificium -I: puteus areae ab alio pingitur (oppidum_munia.h) */
 #define OPPIDUM_OCCUPATORUM_MAXIMUM XVI
 
 nomen structura {

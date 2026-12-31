@@ -13,7 +13,7 @@
 #include <string.h>
 
 #define U        APPARATUS_UNITAS
-#define D        APPARATUS_DIRECTIO
+#define DIRECTIO APPARATUS_DIRECTIO
 #define SEMINA   CC
 
 nomen structura {
@@ -75,8 +75,8 @@ _vicum_parare (
         w->x[I]         = latus == III ? -VI * U : VI * U;
         w->z[ZEPHYRUM]  = latus == II ? z1 : z0;
         w->z[I]         = latus == ZEPHYRUM ? z0 : z1;
-        w->d_x          = latus == I ? D : latus == III ? -D : ZEPHYRUM;
-        w->d_z          = latus == II ? D : latus == ZEPHYRUM ? -D
+        w->d_x          = latus == I ? DIRECTIO : latus == III ? -DIRECTIO : ZEPHYRUM;
+        w->d_z          = latus == II ? DIRECTIO : latus == ZEPHYRUM ? -DIRECTIO
             : ZEPHYRUM;
         w->summum       = VIII * U;
         w->subgrunda    = latus & I ? ZEPHYRUM : XXXVIII;
@@ -165,23 +165,23 @@ _sectio_sol (
     _vicum_parare(&v, I);
     /* paries meridianus domus secundae patet: sol totus */
     CREDO_VERUM(apparatus_sol(&v.locus, ZEPHYRUM, U, XIV * U, ZEPHYRUM,
-        D, horae) > D / III);
+        DIRECTIO, horae) > DIRECTIO / III);
     per (k = ZEPHYRUM; k < APPARATUS_SOLES; k++)
     {
         CREDO_VERUM(horae[k] > ZEPHYRUM);
     }
     /* septentrio numquam */
     CREDO_AEQUALIS_S32(apparatus_sol(&v.locus, ZEPHYRUM, U, -X * U,
-        ZEPHYRUM, -D, horae), ZEPHYRUM);
+        ZEPHYRUM, -DIRECTIO, horae), ZEPHYRUM);
     /* domus adversa meridie viam angustam obumbrat, donec tollitur */
-    (vacuum)apparatus_sol(&v.locus, ZEPHYRUM, U, ZEPHYRUM, ZEPHYRUM, D,
+    (vacuum)apparatus_sol(&v.locus, ZEPHYRUM, U, ZEPHYRUM, ZEPHYRUM, DIRECTIO,
         horae);
     CREDO_AEQUALIS_S32(horae[I], ZEPHYRUM);
     v.locus.parietum = IV;
     CREDO_VERUM(apparatus_sol(&v.locus, ZEPHYRUM, U, ZEPHYRUM, ZEPHYRUM,
-        D, horae) > D / III);
+        DIRECTIO, horae) > DIRECTIO / III);
     /* oriens mane, occidens post meridiem */
-    CREDO_VERUM(apparatus_sol(&v.locus, VI * U, U, -V * U, D, ZEPHYRUM,
+    CREDO_VERUM(apparatus_sol(&v.locus, VI * U, U, -V * U, DIRECTIO, ZEPHYRUM,
         horae) > ZEPHYRUM);
     CREDO_VERUM(horae[ZEPHYRUM] > ZEPHYRUM && horae[II] == ZEPHYRUM);
 }
@@ -258,6 +258,10 @@ _sectio_occupata (
     piscina_destruere(piscina);
 }
 
+nomen structura {
+    s32* vocata;
+} Numerator;
+
 /* stilus alius: ligna solum novit */
 interior b32
 _ligna_sola (
@@ -268,7 +272,7 @@ _ligna_sola (
 {
     (vacuum)pictura;
     (vacuum)gressus;
-    (*(s32*)datum)++;
+    (*((constans Numerator*)datum)->vocata)++;
     redde e->usus == APPARATUS_LIGNA;
 }
 
@@ -324,6 +328,7 @@ _sectio_oppida (
             ApparatusStilus  stilus;
                         s32  vocata  = ZEPHYRUM;
                         s32  ligna   = ZEPHYRUM;
+                  Numerator  numerator;
 
             per (k = ZEPHYRUM; k < p->numerus; k++)
             {
@@ -332,7 +337,8 @@ _sectio_oppida (
             memset(&stilus, ZEPHYRUM, magnitudo(stilus));
             CREDO_AEQUALIS_S32(apparatus_pingere(&stilus, p->res,
                 p->numerus, s, NIHIL), ZEPHYRUM);
-            stilus.datum                      = &vocata;
+            numerator.vocata = &vocata;
+            stilus.datum                      = &numerator;
             stilus.responsa[APPARATUS_LIGNA]  = _ligna_sola;
             CREDO_AEQUALIS_S32(apparatus_pingere(&stilus, p->res,
                 p->numerus, s, NIHIL), ligna);

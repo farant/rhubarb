@@ -2219,8 +2219,8 @@ _supellectilem_addere (
         {
             perge;
         }
-        p->pictura  = statua_structor_finire(pictura);
-        p->gressus  = statua_structor_finire(gressus);
+        p->pictura = statua_structor_finire(pictura);
+        p->gressus = statua_structor_finire(gressus);
         si (!p->pictura)
         {
             redde FALSUM;
