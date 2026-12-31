@@ -382,7 +382,8 @@ _cellas_tectas_tollere (
 
 /* petra vestita ad pedem muri non emergit, ne crepidines lapides
  * secent: cellae sub muro et paulo ante eum ut intra oppidum
- * notantur (tofus: forma->tofus_vetatur) */
+ * notantur (tofus: forma->tofus_vetatur). Inter domum et summum muri
+ * solum deprimitur, ne gramen per lapides emergat */
 #define PETRAE_ABSUNT  (-XL * OPPIDUM_UNITAS)
 #define PEDIS_AMBITUS  (III * OPPIDUM_UNITAS)
 #define PEDIS_LATUS    (II * OPPIDUM_UNITAS)
@@ -427,11 +428,20 @@ _petram_ad_murum_tollere (
             pes    = (f32)oppidum_substructionis_foras(
                 m->campi[c].summum, oppidum_solum(o, x, z),
                 OPPIDUM_SUBSTRUCTIO_PILA);
+            si (   iuxta >= 0.0f && iuxta <= longa
+                && foras > -(f32)PEDIS_AMBITUS
+                && foras < (f32)oppidum_substructionis_foras(
+                    m->campi[c].summum, m->campi[c].summum,
+                    OPPIDUM_SUBSTRUCTIO_FRONS)
+                && o->altitudines[k] > m->campi[c].summum
+                    - OPPIDUM_UNITAS)
+            {
+                o->altitudines[k] = m->campi[c].summum - OPPIDUM_UNITAS;
+            }
             si (foras > -(f32)PEDIS_AMBITUS && foras < pes
                 + (f32)PEDIS_AMBITUS)
             {
                 o->spatia[k] = PETRAE_ABSUNT;
-                frange;
             }
         }
     }

@@ -474,6 +474,20 @@ _quadrangulum (
         st[k][ZEPHYRUM]  = q[k].s / OPPIDUM_OPERIS_TEGULA_S;
         st[k][I]         = -q[k].v.y / OPPIDUM_OPERIS_TEGULA_T;
     }
+    /* facies declivis (summum muri): t secundum clivum, ne lapides
+     * extendantur */
+    {
+        StereometriaVector v = stereometria_subtrahere(d.v, a.v);
+                       f32 alta   = v.y < 0.0f ? -v.y : v.y;
+                       f32 longa  = stereometria_longitudo(v);
+
+        si (alta < longa * 0.7f)
+        {
+            st[II][I] = st[III][I] = st[ZEPHYRUM][I] - longa
+                / OPPIDUM_OPERIS_TEGULA_T;
+            st[I][I] = st[ZEPHYRUM][I];
+        }
+    }
     per (k = ZEPHYRUM; k < II; k++)
     {
         c_i[k]       = st[ZEPHYRUM][k];
