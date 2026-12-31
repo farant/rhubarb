@@ -797,6 +797,7 @@ nomen structura {
              OppidumLocus  oppidum;        /* regio eum monstrat */
                       b32  oppidum_valet;
           AmbulatorVicani  vicani;
+             OppidumMunia* oppidi_munia;    /* NIHIL: nulla */
                       f32  rupis_tegula;    /* latus eius in unitatibus;
                                            * ZEPHYRUM nondum genita */
                     s64 iter;         /* centrum tesserarum orientem
@@ -3156,7 +3157,8 @@ _oppidum_parare (
         (longus)(fenestra_tempus_ms() - ante));
     si (optiones->munia)
     {
-        munia = _munia_parare(cursus);
+        munia                 = _munia_parare(cursus);
+        cursus->oppidi_munia  = munia;
     }
     numerus  = oppidum_statuas_struere(cursus->piscina,
         cursus->oppidum.oppidum, materia, rupes, OPPIDUM_GRADUUM,
@@ -3202,7 +3204,8 @@ _vicanos_parare (
         redde;
     }
     si (!ambulator_vicanos_parare(&cursus->vicani, cursus->piscina,
-        &cursus->oppidum, (i32)optiones->oppidum, (s32)optiones->vicani))
+        &cursus->oppidum, cursus->oppidi_munia, (i32)optiones->oppidum,
+        (s32)optiones->vicani))
     {
         imprimere("ambulator: vicani: nulli\n");
         redde;

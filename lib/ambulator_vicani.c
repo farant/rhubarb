@@ -32,11 +32,47 @@ _stationis_genus (
     }
 }
 
+/* quid vicani in statione operis agant; VITA_OPUS_NULLUM: praeteritur
+ * (faber proprios motus nondum habet) */
+interior s32
+_opus (
+          constans OppidumMunia* munia,
+    constans OppidumMuniaStatio* s)
+{
+    s32 genus = munia->munia->loci[s->locus].genus;
+
+    si (s->punctum < 0)
+    {
+        redde VITA_OPUS_NULLUM;
+    }
+    si (genus == MUNIA_PUTEUS)
+    {
+        redde s->statio.actio == MUNIA_ACTIO_HAURIT ? VITA_OPUS_HAURIT
+            : VITA_OPUS_NULLUM;
+    }
+    si (genus != MUNIA_PISTRINUM)
+    {
+        redde VITA_OPUS_NULLUM;
+    }
+    commutatio (s->statio.actio)
+    {
+        casus MUNIA_ACTIO_COQUIT:
+            redde VITA_OPUS_COQUIT;
+        casus MUNIA_ACTIO_VENDIT:
+            redde VITA_OPUS_VENDIT;
+        casus MUNIA_ACTIO_EMIT:
+            redde VITA_OPUS_EMIT;
+        ordinarius:
+            redde VITA_OPUS_NULLUM;
+    }
+}
+
 b32
 ambulator_vicorum_rete (
                   Piscina* piscina,
     constans OppidumLocus* locus,
      constans OppidumRete* oppidi,
+    constans OppidumMunia* munia,
                  VitaRete* rete)
 {
     f32 mundi[III];
@@ -57,8 +93,8 @@ ambulator_vicorum_rete (
     rete->itinera    = (VitaIter*)piscina_allocare_ordinatum(piscina,
         (memoriae_index)(oppidi->iterum + 1) * magnitudo(VitaIter), IV);
     rete->stationes  = (VitaStatio*)piscina_allocare_ordinatum(piscina,
-        (memoriae_index)(oppidi->stationum + 1) * magnitudo(VitaStatio),
-        IV);
+        (memoriae_index)(oppidi->stationum + (munia ? munia->stationum
+            : 0) + 1) * magnitudo(VitaStatio), IV);
     si (!rete->puncta || !rete->itinera || !rete->stationes)
     {
         redde FALSUM;
@@ -101,6 +137,30 @@ ambulator_vicorum_rete (
         q->par      = p->par;
         q->opus     = VITA_OPUS_NULLUM;
     }
+    per (k = 0; munia && k < munia->stationum; k++)
+    {
+        constans OppidumMuniaStatio* p     = &munia->stationes[k];
+                                s32  opus  = _opus(munia, p);
+                         VitaStatio* q;
+
+        si (!opus)
+        {
+            perge;
+        }
+        q = &rete->stationes[rete->stationum++];
+        oppidum_retis_locus(locus, p->statio.x, p->statio.y,
+            p->statio.z, mundi);
+        q->x        = mundi[ZEPHYRUM];
+        q->y        = mundi[I];
+        q->z        = mundi[II];
+        q->d_x      = (f32)p->statio.d_x / (f32)MUNIA_DIRECTIO;
+        q->d_z      = (f32)p->statio.d_z / (f32)MUNIA_DIRECTIO;
+        q->genus    = opus == VITA_OPUS_HAURIT ? VITA_STATIO_PUTEUS
+            : VITA_STATIO_IANUA;
+        q->punctum  = p->punctum;
+        q->par      = -1;
+        q->opus     = opus;
+    }
     redde VERUM;
 }
 
@@ -109,6 +169,7 @@ ambulator_vicanos_parare (
           AmbulatorVicani* v,
                   Piscina* piscina,
     constans OppidumLocus* locus,
+    constans OppidumMunia* munia,
                       i32  semen,
                       s32  numerus)
 {
@@ -118,7 +179,8 @@ ambulator_vicanos_parare (
     memset(v, ZEPHYRUM, magnitudo(*v));
     oppidi = oppidum_rete_struere(piscina, locus->oppidum);
     si (   !oppidi
-        || !ambulator_vicorum_rete(piscina, locus, oppidi, &rete))
+        || !ambulator_vicorum_rete(piscina, locus, oppidi, munia,
+            &rete))
     {
         redde FALSUM;
     }
