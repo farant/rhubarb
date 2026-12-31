@@ -2377,6 +2377,11 @@ _colligere (
                 {
                     perge;
                 }
+                /* cortex qui umbram solam iacit non videtur */
+                si (!c->umbrans && materia && materia->umbra_sola)
+                {
+                    perge;
+                }
                 /* aqua fluens ut flumen pingitur; umbram non iacit */
                 si (   materia && materia->fluens
                     && (c->umbrans || sp->fluentia))
@@ -2694,7 +2699,9 @@ statua_pictrix_lux_ordinaria (vacuum)
         ZEPHYRUM,
         NIHIL,                      /* vapores: nulli */
         ZEPHYRUM,
-        { 0.0f, 0.0f, 0.0f }        /* puteus: nullus */
+        { 0.0f, 0.0f, 0.0f },       /* puteus: nullus */
+        { { { 0.0f, 0.0f, 0.0f }, 0.0f, { 0.0f, 0.0f, 0.0f } } },
+        ZEPHYRUM                    /* foci: nulli */
     };
 
     redde ORDINARIA;
@@ -2710,6 +2717,56 @@ _puteum_ponere (
     truncus->puteus[I]         = l->puteus[II] > 0.0f
         ? l->puteus[II] : 0.0f;
     truncus->puteus[II]        = l->puteus[I];
+}
+
+/* FOCI in truncum quadri: loci mundi in spatium oculi eunt. Truncus
+ * eos singulos nominat (lingua umbratorum series non habet) */
+interior vacuum
+_focos_ponere (
+                  TruncusQuadri* truncus,
+      constans StatuaPictrixLux* l,
+             StereometriaMatrix  visus)
+{
+    f32* loci[STATUA_PICTRIX_FOCI];
+    f32* luces[STATUA_PICTRIX_FOCI];
+    i32  k;
+    i32  j;
+
+    loci[ZEPHYRUM]   = truncus->focus_a;
+    loci[I]          = truncus->focus_b;
+    loci[II]         = truncus->focus_c;
+    loci[III]        = truncus->focus_d;
+    loci[IV]         = truncus->focus_e;
+    loci[V]          = truncus->focus_f;
+    loci[VI]         = truncus->focus_g;
+    loci[VII]        = truncus->focus_h;
+    luces[ZEPHYRUM]  = truncus->foci_lux_a;
+    luces[I]         = truncus->foci_lux_b;
+    luces[II]        = truncus->foci_lux_c;
+    luces[III]       = truncus->foci_lux_d;
+    luces[IV]        = truncus->foci_lux_e;
+    luces[V]         = truncus->foci_lux_f;
+    luces[VI]        = truncus->foci_lux_g;
+    luces[VII]       = truncus->foci_lux_h;
+    per (k = ZEPHYRUM;
+         k < l->foci_numerus && k < STATUA_PICTRIX_FOCI; k++)
+    {
+        constans StatuaPictrixFocus* focus = &l->foci[k];
+         StereometriaVector  locus;
+
+        locus = stereometria_punctum_transformare(visus,
+            stereometria_vector(focus->locus[ZEPHYRUM],
+                focus->locus[I], focus->locus[II]), NIHIL);
+        loci[k][ZEPHYRUM]  = locus.x;
+        loci[k][I]         = locus.y;
+        loci[k][II]        = locus.z;
+        loci[k][III]       = focus->radius;
+        per (j = ZEPHYRUM; j < III; j++)
+        {
+            luces[k][j] = focus->lux[j];
+        }
+    }
+    truncus->foci_modus[ZEPHYRUM] = (f32)k;
 }
 
 interior vacuum
@@ -2952,6 +3009,7 @@ statua_pictrix_scaenam_pingere (
     _umbras_nubium_ponere(&truncus, &l, sol);
     _ventum_ponere(&truncus, &l, visus, inversa);
     _puteum_ponere(&truncus, &l);
+    _focos_ponere(&truncus, &l, visus);
     si (   l.umbrarum_distantia > 0.0f && oculus->illuminatum
         && !_umbras_parare(sp, locatae, numerus, oculus,
                (f32)latitudo / (f32)altitudo, inversa, sol,
