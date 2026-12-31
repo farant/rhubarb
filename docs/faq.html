@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2587 questions in 723 units · quomodo 1466 · cur 346 · quid 356 · possumne 411 · quando 3 · quare 5</p>
+<p class="nota">2587 questions in 723 units · quomodo 1466 · cur 351 · quid 359 · possumne 411</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -1113,7 +1113,7 @@
 <h2 id="ambulator_pedes">ambulator_pedes</h2>
 <p class="nota"><a href="../include/ambulator_pedes.h"><code>include/ambulator_pedes.h</code></a> · <a href="../lib/ambulator_pedes.interrogationes.stml"><code>lib/ambulator_pedes.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
-<li id="ambulator_pedes-1"><span class="status">quando</span>when do the player's feet follow the ground in the walker?
+<li id="ambulator_pedes-1"><span class="status">quid</span>when do the player's feet follow the ground in the walker?
 <div class="responsum">While the player stands, walks, runs or has just landed, and also during the short drop from one stair to the next. In a jump, a dash, deep water, on a wall or on a flying machine the plain movement shows. The option -pedes 0 turns it off; with -passus it is off unless you ask for it.<br><span class="nota">symbolum <code>ambulator_pedes_aptare</code></span></div></li>
 <li id="ambulator_pedes-2"><span class="status">quomodo</span>what must I do when the player changes into another figure?
 <div class="responsum">Call ambulator_pedes_exuere when the old model is freed. The next ambulator_pedes_aptare reads the new skeleton. Figures without our skeleton stay as they are.<br><span class="nota">symbolum <code>ambulator_pedes_exuere</code></span></div></li>
@@ -3759,7 +3759,7 @@
 <ol class="quaestiones">
 <li id="gressus-1"><span class="status">quomodo</span>how do I give a new figure a walk without drawing one?
 <div class="responsum">gressum_parare with the skeleton and a speed works out the length and the pace of the steps. Each frame add dt / g.duratio to the phase, put the figure in its rest pose and call gressum_ponere. Move the figure at the same speed and its feet stay put.<br><span class="nota">symbolum <code>gressum_parare</code> <code>gressum_ponere</code></span></div></li>
-<li id="gressus-2"><span class="status">quando</span>when does the walk turn into a run?
+<li id="gressus-2"><span class="status">quid</span>when does the walk turn into a run?
 <div class="responsum">By the Froude number, speed squared over gravity times leg length, as in animals: around 0.5. So short legs start to run at a lower speed. g.cursus says how much of a run it is, from 0 to 1.<br><span class="nota">symbolum <code>gressum_parare</code></span></div></li>
 <li id="gressus-3"><span class="status">possumne</span>can I use gressus for the villagers, whose legs have no knees?
 <div class="responsum">No, it returns FALSUM without a shin joint. They keep the cycles of incola_motus.<br><span class="nota">symbolum <code>gressum_parare</code></span></div></li>
@@ -4111,7 +4111,7 @@
 <ol class="quaestiones">
 <li id="heros_motus-1"><span class="status">quomodo</span>how do I give a player figure its animations?
 <div class="responsum">Call heros_motus_addere once on the Statua from heros_vulpes. It writes every cycle the walker and the dungeon look up by name: idle, walk, run, attack_1 and so on.<br><span class="nota">symbolum <code>heros_motus_addere</code></span></div></li>
-<li id="heros_motus-2"><span class="status">quare</span>why is there no table for the tail, the pack and the sack?
+<li id="heros_motus-2"><span class="status">cur</span>why is there no table for the tail, the pack and the sack?
 <div class="responsum">They follow the body as pendulums, worked out while the cycles are written. Change the body's movement and they follow by themselves.<br><span class="nota">symbolum <code>heros_motus_addere</code></span></div></li>
 </ol>
 
@@ -5119,7 +5119,7 @@
 <ol class="quaestiones">
 <li id="lumen_campi-1"><span class="status">quomodo</span>how do I give a campfire or a street lamp real light outdoors?
 <div class="responsum">Give lumen_campi_fontes_ponere the list of flames (place, colour, radius, flame size, kind of flicker), and call lumen_campi_accendere each frame before the scene with the parts of the scene list that stand still. By day (nox 0) it leaves the light alone and builds nothing.<br><span class="nota">symbolum <code>lumen_campi_fontes_ponere</code> <code>lumen_campi_accendere</code> · via <a href="../lib/lumen_campi.c"><code>lib/lumen_campi.c</code></a></span></div></li>
-<li id="lumen_campi-2"><span class="status">quare</span>why are there two bounced light grids outdoors?
+<li id="lumen_campi-2"><span class="status">cur</span>why are there two bounced light grids outdoors?
 <div class="responsum">The box travels with the player in steps of four units. The new box warms up unseen for a few frames in the second grid, and only then do the two change places, so the light never jumps.<br><span class="nota">symbolum <code>CALESCENTIA</code> · via <a href="../lib/lumen_campi.c"><code>lib/lumen_campi.c</code></a></span></div></li>
 </ol>
 
@@ -5634,7 +5634,7 @@
 <ol class="quaestiones">
 <li id="motus_acta-1"><span class="status">quomodo</span>how do I record a movement that is not a cycle of a Statua, such as climbing?
 <div class="responsum">Call motus_acta_parare, then motus_acta_addere with the matrices of every frame, then motus_acta_finire. For a cycle, motus_acta_ex_cyclo does all of it.<br><span class="nota">symbolum <code>motus_acta_parare</code> <code>motus_acta_addere</code> <code>motus_acta_finire</code></span></div></li>
-<li id="motus_acta-2"><span class="status">quare</span>why does a walk that stays in place not count as sliding feet?
+<li id="motus_acta-2"><span class="status">cur</span>why does a walk that stays in place not count as sliding feet?
 <div class="responsum">For a gait the ground is taken to move backwards under the figure. Its speed is the median speed of the feet that stand; only what a foot does beyond that is sliding. A foot that travels forward close to the ground is counted as swinging, not standing.<br><span class="nota">symbolum <code>motus_acta_finire</code> <code>MOTUS_ITER</code></span></div></li>
 </ol>
 
@@ -6551,7 +6551,7 @@
 <ol class="quaestiones">
 <li id="pedes-1"><span class="status">quomodo</span>how do I stop a walking figure's feet from sinking into a slope?
 <div class="responsum">Keep one Pedes per figure. Each frame, after the walk cycle and after the arms, call pedes_aptare with the skeleton, the matrices, the figure's place in the world and a function that gives the ground's height at a point. The soles tilt, the knees bend and the hips follow. Tail, bag and cloth come after it.<br><span class="nota">symbolum <code>pedes_initiare</code> <code>pedes_aptare</code></span></div></li>
-<li id="pedes-2"><span class="status">quare</span>why does the ground function get asked for two kinds of height?
+<li id="pedes-2"><span class="status">cur</span>why does the ground function get asked for two kinds of height?
 <div class="responsum">On a hillside the height must be smooth, or the foot trembles over the ground table's cells. On stairs it must be the real, abrupt step, or the foot stands on a ramp that is not there. pedes_aptare looks at a few points around each foot, decides how much of a staircase it is, and mixes the two.<br><span class="nota">symbolum <code>PedesSolum</code></span></div></li>
 <li id="pedes-3"><span class="status">possumne</span>does it change how fast the figure moves or what it bumps into?
 <div class="responsum">No. It only changes the matrices it is given. Where the figure is, its speed, its jump and its collisions belong to the caller and are only read.<br><span class="nota">symbolum <code>pedes_aptare</code></span></div></li>
@@ -6582,7 +6582,7 @@
 <h2 id="pernox">pernox</h2>
 <p class="nota"><a href="../include/pernox.h"><code>include/pernox.h</code></a> · <a href="../lib/pernox.interrogationes.stml"><code>lib/pernox.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
-<li id="pernox-1"><span class="status">quando</span>when does the world clock move on while the player camps?
+<li id="pernox-1"><span class="status">quid</span>when does the world clock move on while the player camps?
 <div class="responsum">Once, when pernox_promovere returns PERNOX_MANE_FIT, while the screen is black. The caller then sets the hour, counts one day and saves. A game closed before that moment has changed nothing. Waking is always at the next sunrise: from 2 in the night the same morning, from noon the next one. pernoctis_dies counts the day as waiting would: the game's day starts at 5, not at midnight.<br><span class="nota">symbolum <code>pernox_promovere</code> <code>pernoctis_horae</code> <code>pernoctis_dies</code> · via <a href="../probationes/probatio_pernox.c"><code>probationes/probatio_pernox.c</code></a></span></div></li>
 </ol>
 
@@ -7548,7 +7548,7 @@
 <div class="responsum">sceletus_legere finds the joints by their names, house names or the English ones of bought models. sceletus_habitum_metiri then turns one frame of matrices into joint positions, angles, the height of each sole and the centre of weight.<br><span class="nota">symbolum <code>sceletus_legere</code> <code>sceletus_habitum_metiri</code></span></div></li>
 <li id="sceletus-2"><span class="status">quid</span>which way does a knee or a foot point, and how far may it go?
 <div class="responsum">For knee and foot direction 0 is forward, plus is outward and 180 is backward. sceletus_fines gives the smallest and largest value of every measure in degrees.<br><span class="nota">symbolum <code>sceletus_fines</code></span></div></li>
-<li id="sceletus-3"><span class="status">quare</span>why are the angles measured from joint positions and not read from the rotations of the nodes?
+<li id="sceletus-3"><span class="status">cur</span>why are the angles measured from joint positions and not read from the rotations of the nodes?
 <div class="responsum">A shin can be twisted about its own length without anyone seeing it, and every model builds its rest pose differently. Positions show what the eye sees.<br><span class="nota">symbolum <code>sceletus_habitum_metiri</code></span></div></li>
 </ol>
 
