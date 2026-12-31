@@ -401,8 +401,8 @@ _sectio_copia (
                     siccum = siccum && v == 0.0f;
                     perge;
                 }
-                minimum  = v < minimum ? v : minimum;
-                maximum  = v > maximum ? v : maximum;
+                minimum = v < minimum ? v : minimum;
+                maximum = v > maximum ? v : maximum;
             }
         }
         imprimere("    tegimen %.2f .. %.2f\n", (f64)minimum,

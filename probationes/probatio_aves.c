@@ -14,6 +14,7 @@
 #include "piscina.h"
 #include "statua.h"
 #include <math.h>
+#include <stdio.h>
 #include <string.h>
 
 #define TEMPUS   (1.0f / 60.0f)
@@ -517,14 +518,37 @@ _gramen (
     redde ((s32)floor((f64)(x / 6.0f)) & I) ? 1.0f : 0.1f;
 }
 
+/* litus declive: harena nuda fascia angusta ad aquam est */
+interior f32
+_clivus_litoris (
+    vacuum* contextus,
+       f32  x,
+       f32  z)
+{
+    (vacuum)contextus;
+    (vacuum)z;
+    redde x < LITUS_AB ? 0.0f : (x - LITUS_AB) * 0.1f;
+}
+
+interior f32
+_gramen_litoris (
+    vacuum* contextus,
+       f32  x,
+       f32  z)
+{
+    (vacuum)contextus;
+    (vacuum)z;
+    redde x > LITUS_AB + 2.0f ? 1.0f : 0.0f;
+}
+
 /* aves humi loca nuda praeferunt */
 interior vacuum
 _sectio_gramen (
     CredoContextus* c)
 {
          Aves a;
-    AvesMores m = aves_mores_ordinarii();
-    AvesLocus l = _locus();
+    AvesMores m      = aves_mores_ordinarii();
+    AvesLocus l      = _locus();
           i32 nudi   = ZEPHYRUM;
           i32 tecti  = ZEPHYRUM;
           i32 k;
@@ -559,6 +583,34 @@ _sectio_gramen (
         (insignatus integer)nudi, (insignatus integer)tecti);
     CREDO_VERUM(nudi + tecti > MINUTUM);
     CREDO_VERUM(nudi > III * tecti);
+
+    CREDO_GRADUS("lari ad aquam descendunt");
+    l.terra.gramen    = _gramen_litoris;
+    l.terra.altitudo  = _clivus_litoris;
+    l.terra.litus     = _litus;
+    l.tempus_anni     = I;
+    nudi              = ZEPHYRUM;
+    tecti             = ZEPHYRUM;
+    aves_incipere(&a, SEMEN);
+    per (n = ZEPHYRUM; n < II * MINUTUM; n++)
+    {
+        (vacuum)_currere(&a, &m, &l, I);
+        per (k = ZEPHYRUM; k < AVIUM_MAXIMAE; k++)
+        {
+            constans Avis* b = &a.aves[k];
+
+            si (   b->vivit && b->genus == AVIS_LARUS
+                && b->sedes == AVIS_IN_HUMO)
+            {
+                nudi  += b->x <= LITUS_AB + 2.0f;
+                tecti += b->x > LITUS_AB + 2.0f;
+            }
+        }
+    }
+    imprimere("    lari: in harena nuda %u, in gramine %u\n",
+        (insignatus integer)nudi, (insignatus integer)tecti);
+    CREDO_VERUM(nudi > II * tecti);
+    CREDO_VERUM(nudi > MINUTUM);
 }
 
 interior vacuum

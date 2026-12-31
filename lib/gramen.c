@@ -196,9 +196,9 @@ gramen_tegimen (
     {
         redde 0.0f;
     }
-    semen   = (i32)regio->semen ^ SEMEN_LOCI;
-    copia  *= _macula(x, z, semen);
-    laeta   = terrenum_formae_luxuria(regio, x, z);
+    semen = (i32)regio->semen ^ SEMEN_LOCI;
+    copia *= _macula(x, z, semen);
+    laeta = terrenum_formae_luxuria(regio, x, z);
     si (copia < laeta)
     {
         copia = laeta;

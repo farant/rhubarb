@@ -19,6 +19,7 @@
 #define LITORIS_IMUM       0.10f     /* supra mare */
 #define LITORIS_SUMMUM     3.0f
 #define LITORIS_CLIVUS     0.45f
+#define LITORIS_BONITAS    0.4f      /* infra quam turdus poscit */
 #define MARE_PROPE         16.0f
 #define MARE_LONGE         42.0f
 #define TEMPESTAS          0.35f     /* pluvia: nemo cantat */
@@ -256,6 +257,7 @@ _bonitas (
        f32  z)
 {
     constans TerrenumRegio* regio = (constans TerrenumRegio*)contextus;
+                       f32  bonitas;
 
     si (   terrenum_aqua_loci(regio, x, z) > terrenum_altitudo(regio, x,
                z) - 0.1f
@@ -264,7 +266,13 @@ _bonitas (
     {
         redde 0.0f;
     }
-    redde 1.0f - SILVA_DENSA * terrenum_silva(regio, x, z);
+    bonitas = 1.0f - SILVA_DENSA * terrenum_silva(regio, x, z);
+    /* litus laris relinquitur */
+    si (bonitas > LITORIS_BONITAS && _litus(contextus, x, z) > 0.0f)
+    {
+        redde LITORIS_BONITAS;
+    }
+    redde bonitas;
 }
 
 interior f32

@@ -24,6 +24,8 @@
 #define TYMPANI_MORA      1.4f
 #define LARI_LONGE        1.8f      /* litus longinquum quaerunt */
 #define GRAMEN_LEVE       0.25f     /* hic avis satis videtur */
+#define DESCENSUS_GRADUS  X         /* per litus ad aquam */
+#define DESCENSUS_PASSUS  1.5f
 #define LITORIS           (-0.5f)   /* bonitas negativa: litus */
 #define MARIS_ALTUM       6.0f      /* larus labens supra litus */
 #define GREGIS_RADIUS     11.0f
@@ -291,6 +293,46 @@ _idoneus (
     redde _bonitas(l, x, z) >= bonitas;
 }
 
+/* a loco litoris graminoso deorsum versus aquam, donec harena nuda sit
+ * aut litus desinat: fascia nuda angusta est et sorte raro tangitur */
+interior vacuum
+_ad_aquam_descendere (
+    constans AvesLocus* l,
+             AvisLocus* locus,
+                   f32  tegimen)
+{
+    f32 x = locus->x;
+    f32 z = locus->z;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < DESCENSUS_GRADUS && tegimen > GRAMEN_LEVE;
+        k++)
+    {
+        f32 d_x  = _altitudo(l, x + 1.0f, z) - _altitudo(l, x - 1.0f, z);
+        f32 d_z  = _altitudo(l, x, z + 1.0f) - _altitudo(l, x, z - 1.0f);
+        f32 r    = (f32)sqrt((f64)(d_x * d_x + d_z * d_z));
+        f32 hic_gramen;
+
+        si (r < 0.001f)
+        {
+            redde;
+        }
+        x -= d_x / r * DESCENSUS_PASSUS;
+        z -= d_z / r * DESCENSUS_PASSUS;
+        si (!_idoneus(l, LITORIS, x, z))
+        {
+            redde;
+        }
+        hic_gramen = l->terra.gramen(l->terra.contextus, x, z);
+        si (hic_gramen < tegimen)
+        {
+            tegimen   = hic_gramen;
+            locus->x  = x;
+            locus->z  = z;
+        }
+    }
+}
+
 /* locus in humo circa (x, z), inter @imum et @summum, in directione
  * @angulus +- @latus: primus ubi gramen leve est, aliter inter
  * temptatos minime tectus (avis in gramine alto vix videtur) */
@@ -343,6 +385,10 @@ _humum_eligere (
     }
     si (inventus)
     {
+        si (bonitas < 0.0f && l->terra.gramen)
+        {
+            _ad_aquam_descendere(l, locus, optimum);
+        }
         locus->y = _altitudo(l, locus->x, locus->z);
     }
     redde inventus;
