@@ -135,6 +135,7 @@ under the words a player has found and sounds over the letters learned.
 | `statua_mensura` | Measures a model, scales it to a height and finds an animation by name. | `statua_cyclum_invenire(statua, "run", NIHIL)` |
 | `statua_iunctio` | Joins several models into one. | `statua_coniungere(basis, addendae, n, piscina)` |
 | `statua_copia` | Copies a finished model into one compact block, so the memory its builder used can be freed. | `statua_copiare(statua, communia, n, piscina)` |
+| `statua_lenitas` | Blends the normals of nearly flat neighbouring triangles, so big smooth rock shades smoothly while real edges stay sharp. | `statua_normales_lenire(statua, 0.9f, labor)` |
 | `statua_textus` | Gets a finished model ready for the graphics card on a worker thread, so uploading it takes less time in a frame. | `statua_texere(statua, piscina)` |
 | `statua_locatae` | The list of everything to draw this frame. | `statua_locatae_addere(l, &locata)` |
 | `statua_praeparatio` | Hands new models to the graphics card a few per frame, nearest first. A model in view never waits. | `statua_locatas_paulatim_parare(l, sp, &oculus, latitudo, altitudo, &mores, &numeri)` |
@@ -939,6 +940,7 @@ The walker itself.
 | `ambulator_mundi` | The two islands a player can walk without naming a world, the old one and the new one, and the place where the character last stood on each. One line says which is the default. | `ambulator_mundus_datum(ambulator_mundus_petitus(insula))` |
 | `ambulator_sedes` | Which castles, camps and caves may stand on the new island: spread evenly, best sites first, never where a rock shape or mountain bowl belongs. | `ambulator_sedes_parare(&sedes, piscina, orbis, &mores, &regio)` before anything looks for a place |
 | `ambulator_schisti` | The schist fins and ridges near the walking player: set in the ground, built on worker threads, drawn and walked on. | `ambulator_schisti_curare(&s, x, z, quieta)` |
+| `ambulator_graniti` | The big granite domes of the island: grown out of the real slope, built on one worker of their own, drawn and climbed. | `ambulator_graniti_incipere(&g, piscina, loca, n, &regio, radius, 1, dimissio, ctx)` |
 | `ambulator_servata` | The list of saved characters: one file each, in one folder, the first being the file the walker always had. Nothing is deleted; a removed one is renamed. | `ambulator_servata_legere(&s, prima)` |
 | `ambulator_electio` | The start menu: choose a saved character, create one (figure and name), put one away. Rules and text. | `ambulator_electio_aperire(&e, prima, NIHIL)`, then `ambulator_electio_curare(&e, &ligamina, tempus)` each step |
 | `ambulator_electio_scaena` | The picture behind the start menu: the chosen character at a campfire in the woods with its seedlings around it. | `ambulator_electio_scaenam_pingere(s, sp, index, &q)` |

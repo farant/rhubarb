@@ -77,6 +77,9 @@
 #define AMBULATOR_SCHISTI_PARS          32.0f
 #define AMBULATOR_SCHISTI_PARTES        VI
 
+/* orae tholi: anguli circum, ab axe dextro versus cursum */
+#define AMBULATOR_SCHISTI_ORAE          XLVIII
+
 nomen structura {
     b32 valet;         /* FALSUM: hic nulla forma stat */
     b32 probatus;      /* castella vicina iam nota sunt */
@@ -109,6 +112,11 @@ nomen structura {
     b32 ovatus;
     f32 via;
     f32 clivus;
+    /* tholus integer: solum ex quo surgit (vivat dum locus), et ora
+     * ubi petra ex eo exit, pars semiaxis per angulum; NIHIL: ora
+     * ellipsis ipsa */
+    constans TerrenumRegio* regio;
+              constans f32* ora;
 } AmbulatorSchistiLocus;
 
 enumeratio {

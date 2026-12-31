@@ -247,6 +247,8 @@ _sectio_loca (
         /* solum oppidi liberum */
         CREDO_VERUM (q.x < 40.0f || q.x > 420.0f || q.z < 1180.0f
             || q.z > 1692.0f);
+        CREDO_VERUM (ambulator_graniti_solum_dare(&q, &insula.regio,
+            insula.piscina));
         s = ambulator_graniti_struere(&q, NIHIL, ZEPHYRUM, VERUM,
             insula.piscina);
         CREDO_NECESSE (s != NIHIL);
@@ -292,6 +294,8 @@ _sectio_ascensus (
         labor = piscina_generare_dynamicum("tholus",
             (memoriae_index)XVI * MXXIV * MXXIV);
         CREDO_NECESSE (labor != NIHIL);
+        CREDO_VERUM (ambulator_graniti_solum_dare(&q, &insula.regio,
+            labor));
         s = ambulator_graniti_struere(&q, NIHIL, ZEPHYRUM, FALSUM,
             labor);
         t = terrenum_tesserae_creare(&insula.regio, I, I, labor);
@@ -381,13 +385,15 @@ _sectio_opera (
     per (k = ZEPHYRUM; k < II; k++)
     {
         AmbulatorGraniti g;
+           TerrenumRegio periens = regio;
                      i32 i;
                      i32 n;
 
         CREDO_NECESSE (ambulator_graniti_incipere(&g, piscina, loca,
-            III,
-            &regio, 60.0f, (s32)k, NIHIL, NIHIL));
+            III, &periens, 60.0f, (s32)k, NIHIL, NIHIL));
         CREDO_AEQUALIS_I32 (g.formae.locorum, III);
+        /* regio vocantis perit antequam forma struitur, ut in ludo */
+        memset(&periens, 0x5A, magnitudo(periens));
         ambulator_schisti_omnia(&g.formae, 150.0f, 0.0f);
         CREDO_AEQUALIS_I32 (g.formae.numerus, III);
         notae[k] = 2166136261U;

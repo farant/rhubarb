@@ -110,3 +110,17 @@ generators can go down to 80 ft.
 - Big shapes get their own workers, one job at a time, so they never
   hold up near ground.
 - Domes keep their size until the first picture has been judged.
+
+## Domes, second pass (2026-12-31)
+
+- Whole domes are built IN the slope: `genitor_tholum_in_solo` gets a
+  table of ground heights. The rock joins the ground smoothly, slabs lie
+  on the slope, scars are measured from the ground (measured from the
+  buried foot most of them were underground: the "egg").
+- `statua_lenitas` blends normals of nearly flat neighbours; flat
+  shading made a saw at the edge of the light.
+- The table is read on the worker, long after start-up, so
+  AmbulatorGraniti keeps its own copy of the region. The first version
+  kept a pointer to a local of the walker and crashed for every dome not
+  built at once; the suite now destroys the caller's region first.
+- Half domes keep their shape (shading smoother only).

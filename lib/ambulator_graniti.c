@@ -5,6 +5,7 @@
 #include "genitor_tholus_graniti.h"
 #include "mathematica.h"
 #include "statua_copia.h"
+#include "statua_lenitas.h"
 #include <math.h>
 #include <string.h>
 
@@ -26,6 +27,18 @@
 #define DORSI_ORA      3.0f    /* tanto ante oram terram tangit */
 #define CLIVUS_MINIMUS 0.5f
 #define CLIVUS_SUMMUS  3.0f
+#define TABULAE_LATUS  CXXIX
+/* profilum ordinarium genitoris (convexitas 0.45, planities 0.15) */
+#define PROFILI_POTENTIA  2.79
+#define PROFILI_ALTERA    1.2625
+#define PLANTAE_AB_ORA    2.0f
+#define VIAE_ANGULUS      0.4     /* radiantes, utrimque */
+#define ACIES_COSINUS     0.76f
+
+#define CRUSTAE        2.0f    /* paucae et crassae */
+#define CRASSITUDO     11.0f   /* pedes: crustae a longe legendae */
+#define CICATRICES     0.85f
+#define RUINA_THOLI    0.6f
 #define PISCINA_LABORIS ((memoriae_index)VIII * MXXIV * MXXIV)
 
 /* solum sub ellipsi: infimum et summum */
@@ -180,6 +193,112 @@ ambulator_graniti_locum_ponere (
     redde VERUM;
 }
 
+b32
+ambulator_graniti_solum_dare (
+    AmbulatorSchistiLocus* locus,
+   constans TerrenumRegio* regio,
+                  Piscina* piscina)
+{
+    f32* ora;
+    s32  k;
+
+    si (!locus || !regio || !piscina)
+    {
+        redde FALSUM;
+    }
+    si (locus->genus != ORBIS_LOCUS_THOLUS)
+    {
+        redde VERUM;
+    }
+    ora     = (f32*)piscina_allocare(piscina,
+        (memoriae_index)AMBULATOR_SCHISTI_ORAE * magnitudo(f32));
+    si (!ora)
+    {
+        redde FALSUM;
+    }
+    per (k = ZEPHYRUM; k < AMBULATOR_SCHISTI_ORAE; k++)
+    {
+        f64 a = (f64)k * 6.283185307179586
+            / (f64)AMBULATOR_SCHISTI_ORAE;
+        f32 r = (f32)mathematica_cosinus(a) * locus->dextra;
+        f32 p = (f32)mathematica_sinus(a) * locus->semilonga;
+        f32 pars;
+
+        per (pars = 1.0f; pars > 0.35f; pars -= 0.02f)
+        {
+            f32 h = locus->altitudo * (f32)mathematica_potentia(1.0
+                - mathematica_potentia((f64)pars, PROFILI_POTENTIA),
+                1.0 / PROFILI_ALTERA);
+
+            si (h > terrenum_altitudo(regio, locus->x + (locus->cursus_x
+                    * p - locus->cursus_z * r) * pars, locus->z
+                    + (locus->cursus_z * p + locus->cursus_x * r)
+                    * pars) - locus->pes)
+            {
+                frange;
+            }
+        }
+        pars    += PLANTAE_AB_ORA / (f32)sqrt((f64)(r * r + p * p));
+        {
+            /* ad pedem viae nihil crescit: cursus = -z genitoris */
+            f64 v = (f64)locus->via * 0.017453292519943295;
+            f64 d = a - mathematica_arcus_tangens(
+                -mathematica_sinus(v) / (f64)locus->semilonga,
+                mathematica_cosinus(v) / (f64)locus->dextra);
+
+            d     = d - 6.283185307179586
+                * floor(d / 6.283185307179586 + 0.5);
+            pars  = d < VIAE_ANGULUS && d > -VIAE_ANGULUS ? 1.0f : pars;
+        }
+        ora[k]  = pars > 1.0f ? 1.0f : pars;
+    }
+    locus->regio  = regio;
+    locus->ora    = ora;
+    redde VERUM;
+}
+
+/* in operario: solum sub tholo in tabulam, axibus genitoris */
+interior b32
+_solum_legere (
+    constans AmbulatorSchistiLocus* locus,
+                               s32  latus,
+                           Piscina* labor,
+                        TholiSolum* solum)
+{
+    f32* tabula = (f32*)piscina_allocare(labor, (memoriae_index)(
+        latus * latus) * magnitudo(f32));
+    f32 dimidium;
+    s32 i;
+    s32 k;
+
+    si (!tabula)
+    {
+        redde FALSUM;
+    }
+    dimidium = (locus->dextra > locus->semilonga ? locus->dextra
+        : locus->semilonga) * 1.15f + locus->altitudo * 0.13f + 16.0f;
+    /* axes genitoris: x = dextra, z = contra cursum */
+    per (k = ZEPHYRUM; k < latus; k++)
+    {
+        per (i = ZEPHYRUM; i < latus; i++)
+        {
+            f32 v = dimidium * (2.0f * (f32)i / (f32)(latus - I)
+                - 1.0f);
+            f32 u = -dimidium * (2.0f * (f32)k / (f32)(latus
+                - I) - 1.0f);
+
+            tabula[k * latus + i] = terrenum_altitudo(locus->regio,
+                locus->x + locus->cursus_x * u - locus->cursus_z * v,
+                locus->z + locus->cursus_z * u + locus->cursus_x * v)
+                - locus->pes;
+        }
+    }
+    solum->altitudines  = tabula;
+    solum->latus        = latus;
+    solum->dimidium     = dimidium;
+    redde VERUM;
+}
+
 interior vacuum
 _valorem_ponere (
         GenitorPetitio* petitio,
@@ -202,6 +321,7 @@ ambulator_graniti_struere (
 {
        constans i8* communia[AMBULATOR_SCHISTI_TEXTURAE];
     GenitorPetitio  petitio;
+        TholiSolum  solum;
            Piscina* labor;
             Statua* statua;
                i32  communium = ZEPHYRUM;
@@ -228,6 +348,14 @@ ambulator_graniti_struere (
     _valorem_ponere(&petitio, "clivus", locus->clivus);
     /* saxa genitoris in plano iacent: in clivo penderent */
     _valorem_ponere(&petitio, "ruina", 0.0f);
+    si (locus->regio)
+    {
+        _valorem_ponere(&petitio, "crustae", CRUSTAE);
+        _valorem_ponere(&petitio, "crassitudo", CRASSITUDO);
+        _valorem_ponere(&petitio, "cicatrices", CICATRICES);
+        _valorem_ponere(&petitio, "ruina", procul ? 0.0f
+            : RUINA_THOLI);
+    }
     si (procul)
     {
         _valorem_ponere(&petitio, "rimae", 0.0f);
@@ -239,7 +367,16 @@ ambulator_graniti_struere (
     {
         redde NIHIL;
     }
-    statua = genitor_gignere(genitor_tholus_graniti(), &petitio, labor);
+    si (   locus->regio && !_solum_legere(locus, procul
+            ? TABULAE_LATUS / II : TABULAE_LATUS, labor, &solum))
+    {
+        piscina_destruere(labor);
+        redde NIHIL;
+    }
+    statua = locus->regio ? genitor_tholum_in_solo(&petitio, &solum,
+        labor) : genitor_gignere(genitor_tholus_graniti(), &petitio,
+        labor);
+    (vacuum)statua_normales_lenire(statua, ACIES_COSINUS, labor);
     /* pixela communia: figura propria, imago semel in memoria */
     per (k = ZEPHYRUM; statua && texturae && k < texturarum
         && k < statua->texturarum && k < AMBULATOR_SCHISTI_TEXTURAE;
@@ -287,7 +424,8 @@ ambulator_graniti_incipere (
     {
         redde FALSUM;
     }
-    s        = &g->formae;
+    g->solum  = *regio;
+    s         = &g->formae;
     s->loca  = (AmbulatorSchistiLocus*)piscina_allocare(piscina,
         (memoriae_index)locorum * magnitudo(AmbulatorSchistiLocus));
     s->procul = (AmbulatorSchistiLoculus*)piscina_allocare(piscina,
@@ -303,6 +441,11 @@ ambulator_graniti_incipere (
         si (ambulator_graniti_locum_ponere(&loca[k], regio,
                 &s->loca[s->locorum]))
         {
+            si (!ambulator_graniti_solum_dare(&s->loca[s->locorum],
+                    &g->solum, piscina))
+            {
+                redde FALSUM;
+            }
             s->locorum++;
         }
     }

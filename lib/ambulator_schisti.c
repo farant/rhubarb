@@ -872,6 +872,19 @@ _spatium_loci (
         f32 r     = v / q->dextra;
         f32 pars  = (f32)sqrt((f64)(p * p + r * r));
 
+        si (q->ora && pars > 0.01f)
+        {
+            f32 a = (f32)(mathematica_arcus_tangens((f64)p, (f64)r)
+                / 6.283185307179586) * (f32)AMBULATOR_SCHISTI_ORAE;
+            s32 k;
+
+            a = a < 0.0f ? a + (f32)AMBULATOR_SCHISTI_ORAE : a;
+            k = (s32)a % AMBULATOR_SCHISTI_ORAE;
+            a -= (f32)floor((f64)a);
+            pars /= q->ora[k] * (1.0f - a)
+                + q->ora[(k + I) % AMBULATOR_SCHISTI_ORAE] * a;
+        }
+
         /* secundum radium: supra veram distantiam paulum */
         redde pars > 0.01f ? (f32)sqrt((f64)(u * u + v * v))
             * (1.0f - 1.0f / pars) : -q->semilonga;

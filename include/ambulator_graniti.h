@@ -38,6 +38,8 @@
 nomen structura {
              AmbulatorSchisti  formae;
     constans AmbulatorSchisti* schisti;   /* nudum commune; aut NIHIL */
+                TerrenumRegio  solum;     /* copia: operarii eam diu
+                                           * post initium legunt */
 } AmbulatorGraniti;
 
 /* functio pura. FALSUM: genus alienum, aut mons ipse cristam superat */
@@ -46,6 +48,15 @@ ambulator_graniti_locum_ponere (
     constans OrbisInsulaLocus* locus,
        constans TerrenumRegio* regio,
         AmbulatorSchistiLocus* exitus);
+
+/* tholo integro solum verum dare: petra ex clivo surgit, tabulae in eo
+ * iacent, plantae usque ad petram crescunt. Dimidius idem manet.
+ * Tabulae in . FALSUM: memoria deest */
+b32
+ambulator_graniti_solum_dare (
+    AmbulatorSchistiLocus* locus,
+   constans TerrenumRegio* regio,
+                  Piscina* piscina);
 
 /* ut AmbulatorSchistiStructor (ambulator_schisti.h) */
 Statua*

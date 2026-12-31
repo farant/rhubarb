@@ -32,12 +32,18 @@
 #define LONGE               100000.0f
 #define CRESCIT             1.45f    /* 3.2.3 */
 
-#define VIAE_LATITUDO       11.0f    /* dimidia, unitates */
-#define VIAE_CACUMEN        15.0f    /* radius integer in vertice */
+#define VIAE_LATITUDO       8.0f     /* dimidia, unitates */
+#define VIAE_CACUMEN        10.0f    /* radius integer in vertice */
 #define DORSI_INITIUM       0.45f    /* pars radii ubi tholum linquit */
 #define DORSI_FINIS         1.2f     /* clivus ultra oram tholi */
-#define DORSI_CONVEXITAS    0.045f   /* trans dorsum: t * t * hoc */
-#define DORSI_MIXTURA       5.0f     /* transitus in tholum */
+#define DORSI_CONVEXITAS    0.09f   /* trans dorsum: t * t * hoc */
+#define DORSI_MIXTURA       4.0f     /* transitus in tholum */
+#define MARGO_ROTUNDUS      3.5f     /* crustae labrum detritum */
+
+#define SOLI_MIXTURA        20.0f    /* transitus tholi in solum */
+#define SOLI_ORA            24.0f    /* solum ultra tholum notum */
+#define SOLI_FUNDUS         0.7f     /* infra solum verum: latet */
+#define TABULAE_LAPSAE      150.0f
 
 #define RIVUS_CICATRICUM    1031u
 #define RIVUS_VENTRIS       1033u
@@ -45,6 +51,7 @@
 #define RIVUS_RIMARUM       1049u
 #define RIVUS_FRONTIS       1051u
 #define RIVUS_SAXORUM       1061u
+#define RIVUS_LAMINARUM     1063u
 
 hic_manens constans GenitorParametrum PARAMETRA_THOLI[PROPRIA] = {
     { "latitudo", "7.1.1 width across the foot (ft)",
@@ -109,6 +116,7 @@ nomen structura {
          f32 directio_s;
          f32 directio_c;
          i32 semen;
+    constans TholiSolum* solum;  /* aut NIHIL */
 } Tholus;
 
 interior f32
@@ -319,6 +327,34 @@ _a_via (
         RIVUS_MARGINIS + II);
 }
 
+/* altitudo soli supra pedem, inter puncta lenis; in clivo praerupto
+ * inferior, ne inter puncta solum verum superet */
+interior f32
+_solum (
+    constans TholiSolum* s,
+                    f32  x,
+                    f32  z)
+{
+    f32 gradus  = 2.0f * s->dimidium / (f32)(s->latus - I);
+    f32 u       = _maior(0.0f, _minor((f32)(s->latus - I) - 0.001f,
+        (x + s->dimidium) / gradus));
+    f32 w       = _maior(0.0f, _minor((f32)(s->latus - I) - 0.001f,
+        (z + s->dimidium) / gradus));
+    s32 i            = (s32)u;
+    s32 j            = (s32)w;
+    constans f32* p  = s->altitudines + j * s->latus + i;
+    f32 imum    = _minor(_minor(p[ZEPHYRUM], p[I]), _minor(p[s->latus],
+        p[s->latus + I]));
+    f32 summum  = _maior(_maior(p[ZEPHYRUM], p[I]), _maior(p[s->latus],
+        p[s->latus + I]));
+
+    u -= (f32)i;
+    w -= (f32)j;
+    redde (p[ZEPHYRUM] * (1.0f - u) + p[I] * u) * (1.0f - w)
+        + (p[s->latus] * (1.0f - u) + p[s->latus + I] * u) * w
+        - 0.35f * (summum - imum);
+}
+
 interior f32
 _extra (
        constans vacuum* contextus,
@@ -335,13 +371,21 @@ _extra (
                 f32  via;
                 i32  k;
 
-    si (d > q->alta * 0.35f + 8.0f && !q->via)
+    si (d > q->alta * 0.35f + 8.0f && !q->via && !q->solum)
     {
         redde d;
     }
     angulus = r > 0.02f ? (f32)mathematica_arcus_tangens(
         (f64)(z / q->b), (f64)(x / q->a)) : 0.0f;
     via = _a_via(q, x, z);
+    si (q->solum)
+    {
+        /* cicatrices supra solum verum metiuntur, non in sepulta */
+        f32 s = _maior(0.0f, _solum(q->solum, x, z));
+
+        h = _maior(0.0f, p.y - s) / _maior(q->alta * 0.25f, q->alta
+            - s);
+    }
     /* rivuli: angusti, deorsum per latera ardua */
     si (q->rimae > 0.0f && r > 0.3f && via > 0.0f)
     {
@@ -372,8 +416,14 @@ _extra (
                 + 0.02f * _strepitus(q, x * m * 2.3f, p.y * m * 2.3f,
                     z * m * 2.3f, RIVUS_MARGINIS + I);
 
-            exitus = _minor(exitus, _maior(d + q->crustae[k],
-                _minor(via, _in_cicatrice(q, angulus, h, ora, k))));
+            f32 intra = _minor(via, _in_cicatrice(q, angulus, h, ora,
+                k));
+
+            /* in insula labra rotundantur: acies tenuis in reticulo
+             * dentes facit */
+            exitus = _minor(exitus, q->solum ? -_unio(-(d
+                    + q->crustae[k]), -0.6f * intra, MARGO_ROTUNDUS)
+                : _maior(d + q->crustae[k], intra));
         }
     }
     si (q->via)
@@ -413,6 +463,21 @@ _extra (
         }
         exitus = _maior(exitus, scala);
     }
+    si (q->solum)
+    {
+        f32 alta = _solum(q->solum, x, z);
+        /* prope pedem formae solum evanescit: ibi petra sola est */
+        f32 g = (p.y - alta + SOLI_FUNDUS + 7.0f * (1.0f
+            - _gradatio(1.0f, 8.0f, alta))) * 0.6f;
+        /* ubi solum ad pedem descendit transitus perit: aliter ora
+         * eius supra solum penderet */
+        f32 mixtura = 0.01f + SOLI_MIXTURA * _gradatio(2.0f, 9.0f, alta)
+            * (1.0f + 0.5f * _strepitus(q, x * 0.045f, 2.2f,
+                z * 0.045f, RIVUS_LAMINARUM + I));
+
+        exitus = _maior(_unio(exitus, g, mixtura), _minor(exitus,
+            exitus - SOLI_ORA));
+    }
     redde exitus;
 }
 
@@ -426,6 +491,71 @@ _saxa (
                 i32  k;
 
     si (!(q->ruina > 0.0f))
+    {
+        redde;
+    }
+    /* in solo vero: tabulae planae in clivo, ad petram densae */
+    per (k = ZEPHYRUM; q->solum && k < (i32)(q->ruina
+        * TABULAE_LAPSAE); k++)
+    {
+        f32 f = granitum_moles_fortuna(q->semen, (s32)k, ZEPHYRUM,
+            RIVUS_SAXORUM);
+        f32 w = granitum_moles_fortuna(q->semen, (s32)k, I,
+            RIVUS_SAXORUM);
+        f32 m = mensura * (0.35f + 0.8f * w * w * w);
+        f32 a = 2.0f * PI_VERUS * f;
+        f32 c = (f32)mathematica_cosinus((f64)a);
+        f32 s = (f32)mathematica_sinus((f64)a);
+        f32 longe = granitum_moles_fortuna(q->semen, (s32)k, II,
+            RIVUS_SAXORUM);
+        f32 t;
+
+        m = _maior(m, 1.3f * solidum->gradus);
+        per (t = 1.2f; t > 0.3f; t -= 0.01f)
+        {
+            f32 x = q->a * c * t;
+            f32 z = q->b * s * t;
+            f32 r;
+
+            si (_integrum(q, x, _solum(q->solum, x, z), z, &r) < m
+                    * 0.8f)
+            {
+                frange;
+            }
+        }
+        {
+            f32 r = 1.0f / (f32)sqrt((f64)(c * c / (q->a * q->a)
+                + s * s / (q->b * q->b)));
+            f32 g_x  = q->a * c * t + c * 14.0f * longe * longe;
+            f32 g_z  = q->b * s * t + s * 14.0f * longe * longe;
+            f32 y    = _solum(q->solum, g_x, g_z);
+            i32 n;
+
+            /* in solo infimo sub se iacet: ora ad vallem non pendet */
+            per (n = ZEPHYRUM; n < VIII; n++)
+            {
+                f64 e = (f64)n * 0.7853981633974483;
+
+                y = _minor(y, _solum(q->solum, g_x + 1.25f * m
+                    * (f32)mathematica_cosinus(e), g_z + 1.25f * m
+                    * (f32)mathematica_sinus(e)));
+            }
+
+            /* via libera manet; quod craticulam excedit omittitur */
+            si (   t < 0.31f || r <= 0.0f || y < m + 1.0f
+                || _a_via(q, g_x, g_z) < m + 5.0f)
+            {
+                perge;
+            }
+            granitum_moles_lapidem(solidum, stereometria_vector(
+                g_x * q->directio_c - g_z * q->directio_s, y
+                    + m * 0.12f,
+                g_z * q->directio_c + g_x * q->directio_s),
+                stereometria_vector(m * 1.5f, m * 0.5f, m * 1.1f),
+                q->semen * XXIX + k);
+        }
+    }
+    si (q->solum)
     {
         redde;
     }
@@ -532,9 +662,10 @@ _tholum_parare (
     }
 }
 
-interior Statua*
-_gignere (
+Statua*
+genitor_tholum_in_solo (
     constans GenitorPetitio* petitio,
+        constans TholiSolum* solum,
                     Piscina* piscina)
 {
     hic_manens constans f32 CELLAE[V] = {
@@ -550,6 +681,7 @@ _gignere (
         redde NIHIL;
     }
     _tholum_parare(&q, petitio);
+    q.solum = solum;
     memset(&m, ZEPHYRUM, magnitudo(m));
     ultra        = q.a * 1.12f + 4.0f + (q.ruina > 0.0f
         ? q.alta * 0.12f + 8.0f : 0.0f);
@@ -580,6 +712,14 @@ _gignere (
     m.contextus  = &q;
     redde granitum_molem_struere(&m, structor)
         ? statua_structor_finire(structor) : NIHIL;
+}
+
+interior Statua*
+_gignere (
+    constans GenitorPetitio* petitio,
+                    Piscina* piscina)
+{
+    redde genitor_tholum_in_solo(petitio, NIHIL, piscina);
 }
 
 constans Genitor*
