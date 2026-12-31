@@ -15,7 +15,7 @@ _continuare (
 {
     constans insignatus character* p =
         (constans insignatus character*)datum;
-                              i32  k;
+                              i32 k;
 
     per (k = ZEPHYRUM; k < octeti; k++)
     {
@@ -74,8 +74,8 @@ signatura_quadrum_claudere (
     Signatura* s)
 {
     insignatus character octeti[IV];
-                    i32  k;
-                    i32  j;
+                     i32 k;
+                     i32 j;
 
     /* ordo octetorum hic figitur: summa eadem in omni machina */
     per (k = ZEPHYRUM; k < s->partium; k++)

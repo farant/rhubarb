@@ -60,8 +60,8 @@ _sectio_valores (
     CREDO_LITERAE_AEQUALES(u.b, "5");
 
     CREDO_GRADUS("numerus negativus");
-    B = A;
-    B.locus_insulae.x = -CC;
+    B                  = A;
+    B.locus_insulae.x  = -CC;
     CREDO_AEQUALIS_I32(_conferre(&u), I);
     CREDO_LITERAE_AEQUALES(u.clavis, "locus_insulae.x");
     CREDO_LITERAE_AEQUALES(u.b, "-200");
@@ -73,8 +73,8 @@ _sectio_valores (
     CREDO_LITERAE_AEQUALES(u.b, "Anna");
 
     CREDO_GRADUS("charta: quadrata mutata numerantur");
-    B = A;
-    B.charta_insulae.bini[X] = 0x05;
+    B                         = A;
+    B.charta_insulae.bini[X]  = 0x05;
     CREDO_AEQUALIS_I32(_conferre(&u), I);
     CREDO_LITERAE_AEQUALES(u.clavis, "charta_insulae.quadrata.mutata");
     CREDO_LITERAE_AEQUALES(u.b, "2");

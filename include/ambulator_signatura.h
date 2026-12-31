@@ -34,9 +34,9 @@
 /* NIHIL ubique licet: pars illa tacet */
 nomen structura {
        constans MundusLusor* lusor;
-                       f32   hora;
-                       i32   tempus_anni;
-                       i32   dies;
+                        f32  hora;
+                        i32  tempus_anni;
+                        i32  dies;
              constans Pugna* pugna;
               constans Grex* oves;
         constans IncolaVita* vicani;

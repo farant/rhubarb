@@ -1,5 +1,5 @@
-/* probatio_ambulator_signatura.c - quid ambulatoris signaturam mutet, et
- * in qua parte */
+/* probatio_ambulator_signatura.c - quid ambulatoris signaturam mutet,
+ * et in qua parte */
 #include "latina.h"
 #include "ambulator_signatura.h"
 #include "credo.h"
@@ -62,7 +62,7 @@ _sectio_partes (
     CredoContextus* c)
 {
     AmbulatorSignaturaeFontes f;
-    Signatura                 prior;
+                    Signatura prior;
 
     (vacuum)c;
     _fontes(&f);
@@ -74,11 +74,11 @@ _sectio_partes (
     CREDO_GRADUS("lusor");
     PERSONA.corpus.x = 0.001f;
     CREDO_AEQUALIS_I32(_mutatae(&prior, &f), I << LUSOR);
-    PERSONA.corpus.x      = 0.0f;
-    PERSONA.oculi_gyrus   = 1.0f;
+    PERSONA.corpus.x     = 0.0f;
+    PERSONA.oculi_gyrus  = 1.0f;
     CREDO_AEQUALIS_I32(_mutatae(&prior, &f), I << LUSOR);
-    PERSONA.oculi_gyrus   = 0.0f;
-    CERTAMEN.athletae[ZEPHYRUM].vita = III;
+    PERSONA.oculi_gyrus               = 0.0f;
+    CERTAMEN.athletae[ZEPHYRUM].vita  = III;
     CREDO_AEQUALIS_I32(_mutatae(&prior, &f), I << LUSOR);
     CERTAMEN.athletae[ZEPHYRUM].vita = ZEPHYRUM;
 
@@ -92,11 +92,11 @@ _sectio_partes (
     CREDO_AEQUALIS_I32(_mutatae(&prior, &f), ZEPHYRUM);
     CERTAMEN.creaturae[V].adest = VERUM;
     CREDO_AEQUALIS_I32(_mutatae(&prior, &f), I << CREATURAE);
-    CERTAMEN.creaturae[V].adest = FALSUM;
-    ALITES.aves[II].vivit = VERUM;
+    CERTAMEN.creaturae[V].adest  = FALSUM;
+    ALITES.aves[II].vivit        = VERUM;
     CREDO_AEQUALIS_I32(_mutatae(&prior, &f), I << CREATURAE);
-    ALITES.aves[II].vivit = FALSUM;
-    GREGES.greges[I].corvi.numerus = I;
+    ALITES.aves[II].vivit           = FALSUM;
+    GREGES.greges[I].corvi.numerus  = I;
     CREDO_AEQUALIS_I32(_mutatae(&prior, &f), ZEPHYRUM);
     GREGES.greges[I].vivit = VERUM;
     CREDO_AEQUALIS_I32(_mutatae(&prior, &f), I << CREATURAE);
@@ -112,7 +112,7 @@ _sectio_vacui (
     CredoContextus* c)
 {
     AmbulatorSignaturaeFontes f;
-    Signatura                 s;
+                    Signatura s;
 
     (vacuum)c;
     memset(&f, ZEPHYRUM, magnitudo(f));

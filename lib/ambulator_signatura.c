@@ -141,7 +141,7 @@ ambulator_signaturam_addere (
     }
     si (fontes->oves)
     {
-                       i32  numerus;
+                        i32  numerus;
         constans GrexAnimal* oves = grex_animalia(fontes->oves,
             &numerus);
 

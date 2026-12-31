@@ -8,7 +8,8 @@
 
 hic_manens constans character* constans PARTES[] = { "a", "b" };
 
-/* quadra tria; @mutatum: quadrum cuius pars b alia est (ultra: nullum) */
+/* quadra tria; @mutatum: quadrum cuius pars b alia est (ultra:
+ * nullum) */
 interior vacuum
 _cursus (
     Signatura* s,

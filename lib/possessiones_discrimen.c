@@ -180,10 +180,10 @@ _eruditio (
 
     per (k = ZEPHYRUM; k < (i32)LINGUAE; k++)
     {
-        constans EruditioLinguae* la = &a->linguae[k];
-        constans EruditioLinguae* lb = &b->linguae[k];
-                             i32  ordo        = ZEPHYRUM;
-                             i32  exercitia   = ZEPHYRUM;
+        constans EruditioLinguae* la         = &a->linguae[k];
+        constans EruditioLinguae* lb         = &b->linguae[k];
+                             i32  ordo       = ZEPHYRUM;
+                             i32  exercitia  = ZEPHYRUM;
 
         _campus(c, "eruditio", k, "signorum", (s64)la->signorum,
             (s64)lb->signorum);
@@ -294,7 +294,7 @@ possessiones_discernere (
     _charta(&c, "charta", &a->charta, &b->charta);
     _charta(&c, "charta_insulae", &a->charta_insulae,
         &b->charta_insulae);
-    si (   c.numerus == ZEPHYRUM
+    si (   c.numerus                   == ZEPHYRUM
         && memcmp(a, b, magnitudo(*a)) != ZEPHYRUM)
     {
         _textus(&c, "aliud", "", "differt (campus hic ignotus)");

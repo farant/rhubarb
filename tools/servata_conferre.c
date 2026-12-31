@@ -61,7 +61,7 @@ _legere (
 
 s32
 principale (
-     integer argc,
+      integer   argc,
     character** argv)
 {
     i32 discrimina;
