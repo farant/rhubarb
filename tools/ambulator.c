@@ -10057,6 +10057,34 @@ _scaenae_titulus (
     redde _in_terra(cursus) ? "terra" : "locus";
 }
 
+/* creatura proxima quae pugnare potest, aut NIHIL */
+interior constans PugnaCreatura*
+_hostis_proximus (
+    constans Cursus* cursus)
+{
+            constans Pugna* pugna = cursus->in_hypogeo
+        ? ambulator_hypogeum_pugna(cursus->hypogeum)
+        : &cursus->pugna.pugna;
+    constans PugnaCreatura* electa = NIHIL;
+     constans PugnaAthleta* a      = &pugna->athletae[ZEPHYRUM];
+                       f32  minima = 0.0f;
+                       i32  k;
+
+    per (k = ZEPHYRUM; k < PUGNA_CREATURAE; k++)
+    {
+        constans PugnaCreatura* c = &pugna->creaturae[k];
+                           f32  d = (c->x - a->x) * (c->x - a->x)
+            + (c->z - a->z) * (c->z - a->z);
+
+        si (c->adest && !c->aliena && (!electa || d < minima))
+        {
+            electa  = c;
+            minima  = d;
+        }
+    }
+    redde electa;
+}
+
 /* ItinerariumLudus.valor */
 interior b32
 _valorem_itineri (
@@ -10075,7 +10103,7 @@ _valorem_itineri (
     structura {
         constans character* titulus;
                        f64  valor;
-    } numeri[XX];
+    } numeri[XXV];
     i32 n = ZEPHYRUM;
     i32 k;
 
@@ -10111,6 +10139,12 @@ _valorem_itineri (
     NUMERUM_DARE("lumen_fontes", lumen ? lumen->fontes : ZEPHYRUM);
     NUMERUM_DARE("lumen_electi", lumen ? lumen->electi : ZEPHYRUM);
     NUMERUM_DARE("corda", pugna->athletae[ZEPHYRUM].vita);
+    NUMERUM_DARE("hostes", _hostis_proximus(cursus) ? I : ZEPHYRUM);
+    NUMERUM_DARE("sermo", (cursus->sermones.valet
+        && (cursus->sermones.sermo.solus.vox
+        || cursus->sermones.sermo.colloquium.vox))
+        || (cursus->sermo.valet && cursus->sermo.linea != SERMO_NULLA)
+        ? I : ZEPHYRUM);
     NUMERUM_DARE("volat", ambulator_aliger_tenet(&cursus->aliger) ? I
         : ZEPHYRUM);
     NUMERUM_DARE("in_unda", ambulator_unda_tenet(&cursus->unda) ? I
@@ -10137,7 +10171,7 @@ _valorem_itineri (
 
 /* ItinerariumLudus.locus: scala (hypogei); os antri et ianua domus
  * proxima: "antrum_foras", "antrum_intra", "domus_foras",
- * "domus_intra" */
+ * "domus_intra"; "hostis", "mercator", "vicanus" proximi */
 interior b32
 _locum_itineri (
                 vacuum* datum,
@@ -10179,6 +10213,52 @@ _locum_itineri (
         *x = os->x + os->foras_x * longe;
         *z = os->z + os->foras_z * longe;
         redde VERUM;
+    }
+    si (strcmp(titulus, "hostis") == ZEPHYRUM)
+    {
+        constans PugnaCreatura* h = _hostis_proximus(cursus);
+
+        si (!h)
+        {
+            redde FALSUM;
+        }
+        *x = h->x;
+        *z = h->z;
+        redde VERUM;
+    }
+    si (strcmp(titulus, "mercator") == ZEPHYRUM)
+    {
+        constans Castra* castra = cursus->castra.valet
+            ? castra_proxima(&cursus->castra.index, c->x, c->z)
+            : NIHIL;
+
+        si (!castra)
+        {
+            redde FALSUM;
+        }
+        *x = castra->x;
+        *z = castra->z;
+        redde VERUM;
+    }
+    si (strcmp(titulus, "vicanus") == ZEPHYRUM)
+    {
+        constans IncolaVita* vita = cursus->vicani.vita;
+
+        per (k = ZEPHYRUM; vita && k < vita->incolarum; k++)
+        {
+            constans VitaIncola* q = &vita->incolae[k];
+                            f32  d = (c->x - q->x) * (c->x - q->x)
+                + (c->z - q->z) * (c->z - q->z);
+
+            si (!notus || d < minima)
+            {
+                minima  = d;
+                notus   = VERUM;
+                *x      = q->x;
+                *z      = q->z;
+            }
+        }
+        redde notus;
     }
     si (   strcmp(titulus, "domus_foras") != ZEPHYRUM
         && strcmp(titulus, "domus_intra") != ZEPHYRUM)

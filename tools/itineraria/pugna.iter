@@ -1,0 +1,13 @@
+# pugna.iter - scaena: limax proxima petitur et feritur
+statio find a slime and fight
+exspecta hostes = 1 20
+ambula hostis 30 2.5
+preme X
+0 0 0 0 0 0.2
+preme X
+0 0 0 0 0 0.2
+preme X
+0 0 0 0 0 0.5
+ambula hostis 6 2
+preme X
+0 0 0 0 0 1

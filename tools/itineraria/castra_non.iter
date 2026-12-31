@@ -1,0 +1,12 @@
+# castra_non.iter - scaena: castra rogantur et negantur
+statio camp, answer No
+0 0 0 0 0 1
+preme sinistra
+exspecta scaena = rota 3
+0 1 0 0 0 0.4
+0 1 0 0 1 0.15
+exspecta scaena = quaestio 3
+0 0 0 0 0 0.5
+preme B
+exspecta scaena = terra 5
+0 1 0 0 0 1

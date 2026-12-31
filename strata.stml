@@ -83,7 +83,7 @@
     <familia titulus="musica" moduli="concentus cantor carmen carmina_infixum cantus comitatus acordum"
              descriptio="carmen scriptum in voces mixturae legitur"/>
     <familia titulus="moderamen"
-             moduli="moderamen moderamen_fictum moderamen_fons
+             moduli="moderamen moderamen_fictum itinerarium moderamen_fons
                      moderamen_fons_forma moderamen_fons_xinput moderamen_instrumentum
                      moderamen_frons moderamen_intentum moderamen_introitus moderamen_lusor
                      moderamen_sedes moderamen_stml moderamen_zona"/>

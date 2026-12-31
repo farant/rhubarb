@@ -201,6 +201,7 @@ these.
 |---|---|---|
 | `moderamen` | What a gamepad reports: sticks, triggers, buttons, connected or not. | `moderamen_lectio_bulla(&lectio, MODERAMEN_BULLA_INFERA)` |
 | `moderamen_fictum` | A pretend gamepad played from a line of text, for tests. | `moderamen_fictum_ponere(&f, "1 0 0 0 0 2")` |
+| `itinerarium` | A tour through a game played by the computer: named stops, walking to a place, waiting, checking, pictures. | `itinerarium_legere(piscina, textus, &linea)` |
 | `moderamen_fons` | Reads the real gamepads of this computer. | `moderamen_fons_aperire(&moderamen, piscina, FALSUM)` |
 | `moderamen_fons_forma` | Converts each system's numbers into one common form. | `moderamen_forma_axis(valor)` |
 | `moderamen_fons_xinput` | The testable half of the Windows reader. | `moderamen_xinput_lectio(&status)` |
