@@ -279,7 +279,8 @@ _sectio_oppidum (
     CREDO_NECESSE(m != NIHIL);
     CREDO_GRADUS("in insula communi oppidum primum servatur, in alia nullum");
     CREDO_AEQUALIS_I32(mores.oppidorum, ZEPHYRUM);
-    CREDO_AEQUALIS_I32(ambulator_sedes_mores_ordinarii((s32)I, (s32)DXII)
+    CREDO_AEQUALIS_I32(ambulator_sedes_mores_ordinarii((s32)I,
+        (s32)DXII)
         .oppidorum, I);
 
     CREDO_GRADUS("castellum cedit ubi oppidum stabit");
@@ -297,10 +298,10 @@ _sectio_oppidum (
     CREDO_NECESSE(inventum);
     CREDO_VERUM(terrenum_sedes_vacat(&m->regio, situs.x, situs.z,
         0.0f));
-    mores.oppidorum                 = I;
-    mores.oppida[ZEPHYRUM].x        = (s32)situs.x;
-    mores.oppida[ZEPHYRUM].z        = (s32)situs.z;
-    mores.oppida[ZEPHYRUM].directio = IV;
+    mores.oppidorum                  = I;
+    mores.oppida[ZEPHYRUM].x         = (s32)situs.x;
+    mores.oppida[ZEPHYRUM].z         = (s32)situs.z;
+    mores.oppida[ZEPHYRUM].directio  = IV;
     CREDO_NECESSE(ambulator_sedes_parare(&m->sedes, m->piscina,
         m->orbis, &mores, &m->regio));
     CREDO_AEQUALIS_S32(_opera_intra(m, SEMEN), ZEPHYRUM);

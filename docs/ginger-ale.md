@@ -333,6 +333,7 @@ Stone walls that fall into ruin. They know nothing of castles.
 
 | Module | What it is for | Start with |
 |---|---|---|
+| `oppidum_locatio` | Places a town in the world and turns it to one of 16 directions. The only spot where town axes and world axes meet: points, statues, sun and ground height. | `oppidum_locatio(x, z, libra, directio)` |
 | `oppidum_situs` | Where hill towns could stand on a generated island: finds places, scores each one (slope, tower knob, cliff, tuff, water, road, fields) and gives the direction the town goes down. The town generator still has to judge the place. | `oppidum_situs_quaerere(piscina, &terra, &mores, tenentur, numerus, loca, capacitas)` |
 
 ### `pictura_qualitas`

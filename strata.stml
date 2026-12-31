@@ -128,9 +128,9 @@
     <familia titulus="orbis_terrenum" moduli="orbis_terrenum"
              descriptio="mundus latus terram generatam regit"
              utitur="orbis terrenum"/>
-    <familia titulus="oppidum_situs" moduli="oppidum_situs"
-             descriptio="ubi oppida in insula generata stent: loca quaerere et aestimare"
-             utitur="fixus orbis orbis_terrenum"/>
+    <familia titulus="oppidum_situs" moduli="oppidum_locatio oppidum_situs"
+             descriptio="ubi oppida in insula generata stent, et quo versa: loca quaerere, oppidum in mundo ponere"
+             utitur="fixus orbis_terrenum"/>
     <familia titulus="gramen" moduli="gramen" utitur="terrenum"/>
     <familia titulus="pictura_qualitas" moduli="pictura_qualitas pictura_constitutio"
              descriptio="quantum operae pictura poscat: optio lineae et pictura simplex tabulae communis"/>

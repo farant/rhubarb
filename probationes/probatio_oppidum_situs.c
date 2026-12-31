@@ -52,14 +52,22 @@ _planities (
     redde XX * OPPIDUM_SITUS_UNITAS;
 }
 
+/* NIHIL ubi memoria deest: orbis tunc deest, et suita cadit */
 interior OppidumSitusTerra
 _fingere (
-                  Fictum* f,
+                 Piscina* piscina,
     OppidumSitusAltitudo  altitudo)
 {
+    Fictum* f = (Fictum*)piscina_allocare(piscina,
+        magnitudo(Fictum));
     OppidumSitusTerra t;
                   s32 k;
 
+    memset(&t, ZEPHYRUM, magnitudo(t));
+    si (!f)
+    {
+        redde t;
+    }
     memset(f, ZEPHYRUM, magnitudo(*f));
     per (k = ZEPHYRUM; k < CELLAE; k++)
     {
@@ -130,8 +138,7 @@ interior vacuum
 _sectio_clivus (
     CredoContextus* c)
 {
-    hic_manens Fictum f;
-    OppidumSitusTerra terra = _fingere(&f, _altitudo);
+    OppidumSitusTerra terra = _fingere(c->piscina, _altitudo);
     OppidumSitusMores mores = _mores();
          OppidumSitus loca[XX];
                   s32 n;
@@ -179,8 +186,7 @@ interior vacuum
 _sectio_tenentur (
     CredoContextus* c)
 {
-    hic_manens Fictum f;
-    OppidumSitusTerra terra = _fingere(&f, _altitudo);
+    OppidumSitusTerra terra = _fingere(c->piscina, _altitudo);
     OppidumSitusMores mores = _mores();
    OppidumSitusTentus opus;
          OppidumSitus libera[I];
@@ -214,8 +220,7 @@ interior vacuum
 _sectio_constantia (
     CredoContextus* c)
 {
-    hic_manens Fictum f;
-    OppidumSitusTerra terra = _fingere(&f, _altitudo);
+    OppidumSitusTerra terra = _fingere(c->piscina, _altitudo);
     OppidumSitusMores mores = _mores();
          OppidumSitus prima[VIII];
          OppidumSitus altera[VIII];
@@ -234,8 +239,7 @@ interior vacuum
 _sectio_nihil (
     CredoContextus* c)
 {
-    hic_manens Fictum f;
-    OppidumSitusTerra terra = _fingere(&f, _planities);
+    OppidumSitusTerra terra = _fingere(c->piscina, _planities);
     OppidumSitusMores mores = _mores();
     OppidumSitusTerra manca;
          OppidumSitus locus;
@@ -243,7 +247,7 @@ _sectio_nihil (
     /* campus planus: nullum oppidum in clivo */
     CREDO_AEQUALIS_S32(oppidum_situs_quaerere(c->piscina, &terra,
         &mores, NIHIL, ZEPHYRUM, &locus, I), ZEPHYRUM);
-    terra = _fingere(&f, _altitudo);
+    terra = _fingere(c->piscina, _altitudo);
     CREDO_AEQUALIS_S32(oppidum_situs_quaerere(NIHIL, &terra, &mores,
         NIHIL, ZEPHYRUM, &locus, I), ZEPHYRUM);
     CREDO_AEQUALIS_S32(oppidum_situs_quaerere(c->piscina, NIHIL, &mores,

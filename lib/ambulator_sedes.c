@@ -114,10 +114,10 @@ _spatium_oppidi (
                                f32  x,
                                f32  z)
 {
-    s32 v_x = ZEPHYRUM;
-    s32 v_z = 1024;
-    f32 a   = x - (f32)o->x;
-    f32 b   = z - (f32)o->z;
+    s32 v_x  = ZEPHYRUM;
+    s32 v_z  = 1024;
+    f32 a    = x - (f32)o->x;
+    f32 b    = z - (f32)o->z;
     f32 deorsum;
     f32 trans;
 
