@@ -164,8 +164,8 @@ _sectio_angelus (
     CREDO_VERUM(r.precum_primus > r.ultimus + 1.5f);
 
     CREDO_GRADUS("quaeque hora pulsata: preces citius, non in proximam");
-    m.intervallum = I;
-    r = _horas_currere(&m, XII, I, 1200.0f);
+    m.intervallum  = I;
+    r              = _horas_currere(&m, XII, I, 1200.0f);
     CREDO_AEQUALIS_I32(r.ictus, XII);
     CREDO_AEQUALIS_I32(r.preces, XVIII);
     CREDO_VERUM(r.precum_primus > r.ultimus + 3.0f);
@@ -182,8 +182,8 @@ _sectio_angelus (
     m.angelus = VERUM;
 
     CREDO_GRADUS("hora tacente preces solae");
-    m.intervallum = V;
-    r = _horam_currere(&m, XII, 1200.0f);
+    m.intervallum  = V;
+    r              = _horam_currere(&m, XII, 1200.0f);
     CREDO_AEQUALIS_I32(r.ictus, ZEPHYRUM);
     CREDO_AEQUALIS_I32(r.preces, XVIII);
 }
@@ -251,18 +251,18 @@ interior vacuum
 _sectio_ambulator (
     CredoContextus* c)
 {
-           AmbulatorCampana* a;
-      AmbulatorCampanaMores  m = ambulator_campanae_mores_ordinarii();
-    AmbulatorCampanaAuditor  auditor;
+            AmbulatorCampana* a;
+       AmbulatorCampanaMores  m = ambulator_campanae_mores_ordinarii();
+     AmbulatorCampanaAuditor  auditor;
                StatuaLocatae* index;
-                        f32  gravis;
-                        f32  acuta;
-                        f32  positio;
-                        f32  prior  = 1.0f;
-                        f32  ratio  = 2.0f;
-                        f32  maxima = 0.0f;
-                        i32  ictus  = ZEPHYRUM;
-                        i32  k;
+                         f32  gravis;
+                         f32  acuta;
+                         f32  positio;
+                         f32  prior   = 1.0f;
+                         f32  ratio   = 2.0f;
+                         f32  maxima  = 0.0f;
+                         i32  ictus   = ZEPHYRUM;
+                         i32  k;
 
     a = (AmbulatorCampana*)piscina_allocare(c->piscina, magnitudo(*a));
     CREDO_NECESSE(a != NIHIL);
@@ -278,8 +278,8 @@ _sectio_ambulator (
         ambulator_campanae_lucra(&m, 100.0f * (f32)k, 0.0f, &auditor,
             &gravis, &acuta, &positio);
         CREDO_VERUM(gravis < prior && acuta / gravis < ratio);
-        prior  = gravis;
-        ratio  = acuta / gravis;
+        prior = gravis;
+        ratio = acuta / gravis;
     }
     ambulator_campanae_lucra(&m, 950.0f, 0.0f, &auditor, &gravis,
         &acuta, &positio);

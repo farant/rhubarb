@@ -90,7 +90,8 @@ campana_parare (
      i32 k;
 
     memset(c, ZEPHYRUM, magnitudo(*c));
-    si (   forma->numerus == ZEPHYRUM || forma->numerus > CAMPANAE_PARTES
+    si (   forma->numerus == ZEPHYRUM
+        || forma->numerus > CAMPANAE_PARTES
         || !(forma->tonus > 0.0f) || !(forma->diametrum > 0.0f)
         || !(tonus > 0.0 || diametrum > 0.0))
     {
@@ -125,9 +126,9 @@ campana_parare (
             * diametrum / (f64)forma->diametrum;
         f64 divisio    = (f64)mores->inaequalitas
             * (0.6 + 0.4 * _fors(&sors));
-        f64 partitio   = 0.5 + 0.22 * _fors(&sors);
-        f64 deviatio   = _fors(&sors);
-        f64 signum     = _fors(&sors) < 0.0 ? -1.0 : 1.0;
+        f64 partitio  = 0.5 + 0.22 * _fors(&sors);
+        f64 deviatio  = _fors(&sors);
+        f64 signum    = _fors(&sors) < 0.0 ? -1.0 : 1.0;
         f64 f;
 
         si (ratio > 1.0)
@@ -154,8 +155,8 @@ campana_parare (
     {
         f64 r = (f64)c->modi[k].frequentia / (f64)c->malleus;
 
-        c->modi[k].vis = (f32)((f64)c->modi[k].vis / (1.0 + r * r));
-        summa += (f64)c->modi[k].vis;
+        c->modi[k].vis  = (f32)((f64)c->modi[k].vis / (1.0 + r * r));
+        summa           += (f64)c->modi[k].vis;
     }
     per (k = ZEPHYRUM; k < c->numerus && summa > 0.0; k++)
     {
@@ -208,8 +209,8 @@ campana_mora (
     constans CampanaIctus* ictus,
                       f32  decibella)
 {
-    f64 limen  = pow(10.0, (f64)decibella / 20.0);
-    f64 longa  = 0.0;
+    f64 limen = pow(10.0, (f64)decibella / 20.0);
+    f64 longa = 0.0;
     i32 k;
 
     per (k = ZEPHYRUM; k < c->numerus; k++)
@@ -260,9 +261,9 @@ _modum_reddere (
     {
         f64 x_novum = x * a - y * b;
 
-        exempla[k] += (f32)y;
-        y  = x * b + y * a;
-        x  = x_novum;
+        exempla[k]  += (f32)y;
+        y           = x * b + y * a;
+        x           = x_novum;
     }
 }
 
@@ -291,8 +292,8 @@ _stridorem_addere (
         f64 s = (f64)sonus_resonans_proximum(&colum,
             (f32)_fors(sors));
 
-        phasis  += passus;
-        phasis  -= floor(phasis);
+        phasis += passus;
+        phasis -= floor(phasis);
         si (phasis < 0.18)
         {
             exempla[k] += (f32)(s * vis);
@@ -308,8 +309,9 @@ campana_ictum_addere (
                       f32* exempla,
                       i32  longitudo)
 {
-              f64 initium  = (f64)ictus->initium * (f64)SONUS_FREQUENTIA;
-              f64 vis      = _cogere((f64)ictus->vis, 0.0, 1.0);
+              f64 initium =
+                  (f64)ictus->initium * (f64)SONUS_FREQUENTIA;
+              f64 vis = _cogere((f64)ictus->vis, 0.0, 1.0);
              Sors sors;
     SonusResonans colum;
               f64 tactus;

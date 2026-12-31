@@ -71,7 +71,8 @@ _optiones_legere (
         {
             o->metitur = VERUM;
         }
-        alioquin si (strcmp(argv[k], "-via") == ZEPHYRUM && k + I < argc)
+        alioquin si (   strcmp(argv[k], "-via") == ZEPHYRUM
+                     && k + I < argc)
         {
             k++;
             o->via = argv[k];
@@ -82,7 +83,8 @@ _optiones_legere (
             k++;
             o->spatium = atof(argv[k]);
         }
-        alioquin si (strcmp(argv[k], "-finis") == ZEPHYRUM && k + I < argc)
+        alioquin si (   strcmp(argv[k], "-finis") == ZEPHYRUM
+                     && k + I < argc)
         {
             k++;
             o->finis = atof(argv[k]);
@@ -179,25 +181,25 @@ _partem_metiri (
           duplex  mora,
           duplex  tonus)
 {
-       i32 fenestra  = SONUS_FREQUENTIA / II;
-    duplex optima    = 0.0;
-    duplex frequentia = exspectata;
+       i32 fenestra    = SONUS_FREQUENTIA / II;
+    duplex optima      = 0.0;
+    duplex frequentia  = exspectata;
     duplex vis_i;
     duplex vis_ii;
     duplex spatium   = mora * 0.35;
        i32 passus;
        i32 k;
 
-    fenestra = mora < 1.5 ? SONUS_FREQUENTIA / VIII : fenestra;
-    passus   = (i32)(spatium * (duplex)SONUS_FREQUENTIA);
+    fenestra  = mora < 1.5 ? SONUS_FREQUENTIA / VIII : fenestra;
+    passus    = (i32)(spatium * (duplex)SONUS_FREQUENTIA);
     si (passus + fenestra > n)
     {
         redde;
     }
     per (k = ZEPHYRUM; k <= CXX; k++)
     {
-        duplex f  = exspectata * (0.97 + 0.0005 * (duplex)k);
-        duplex v  = _correlatio(x, fenestra, f);
+        duplex f = exspectata * (0.97 + 0.0005 * (duplex)k);
+        duplex v = _correlatio(x, fenestra, f);
 
         si (v > optima)
         {

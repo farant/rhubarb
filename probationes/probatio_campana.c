@@ -60,14 +60,14 @@ interior vacuum
 _sectio_partes (
     CredoContextus* c)
 {
-                 CampanaLiber* liber = _librum(c);
+                    CampanaLiber* liber = _librum(c);
     constans CampanaLibriCampana* l;
-                 CampanaMores  mores;
-                 CampanaIctus  ictus;
-                      Campana  campana;
-                          f32* x;
-                          i32  k;
-                          i32  n = SONUS_FREQUENTIA / II;
+                    CampanaMores  mores;
+                    CampanaIctus  ictus;
+                         Campana  campana;
+                             f32* x;
+                             i32  k;
+                             i32  n = SONUS_FREQUENTIA / II;
 
     CREDO_NECESSE(liber != NIHIL);
     l = campana_libri_invenire(liber, "oppidi");
@@ -85,8 +85,8 @@ _sectio_partes (
     CREDO_GRADUS("quinque partes graves in altitudine sua sonant");
     per (k = ZEPHYRUM; k < V; k++)
     {
-        duplex f  = (duplex)campana.modi[k * II].frequentia;
-        duplex v  = _vis(x, n, f);
+        duplex f = (duplex)campana.modi[k * II].frequentia;
+        duplex v = _vis(x, n, f);
 
         CREDO_VERUM(v > 4.0 * _vis(x, n, f * 0.98));
         CREDO_VERUM(v > 4.0 * _vis(x, n, f * 1.02));
@@ -115,8 +115,8 @@ interior vacuum
 _sectio_mores (
     CredoContextus* c)
 {
-    CampanaLiber* liber = _librum(c);
-    CampanaMores  m     = campanae_mores_ordinarii();
+    CampanaLiber* liber  = _librum(c);
+    CampanaMores  m      = campanae_mores_ordinarii();
     CampanaMores  a;
          Campana  prima;
          Campana  altera;

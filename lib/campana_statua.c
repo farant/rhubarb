@@ -44,11 +44,11 @@ _aes_tornare (
 
     per (k = ZEPHYRUM; k + I < CIRCULI; k++)
     {
-        f32 r0    = CIRCULUS[k][ZEPHYRUM] * diametrum;
-        f32 y0    = CIRCULUS[k][I] * diametrum;
-        f32 r1    = CIRCULUS[k + I][ZEPHYRUM] * diametrum;
-        f32 y1    = CIRCULUS[k + I][I] * diametrum;
-        b32 foras = k < VI;
+        f32 r0     = CIRCULUS[k][ZEPHYRUM] * diametrum;
+        f32 y0     = CIRCULUS[k][I] * diametrum;
+        f32 r1     = CIRCULUS[k + I][ZEPHYRUM] * diametrum;
+        f32 y1     = CIRCULUS[k + I][I] * diametrum;
+        b32 foras  = k < VI;
 
         per (j = ZEPHYRUM; j < LATERA; j++)
         {
@@ -74,10 +74,10 @@ _aes_tornare (
 
 interior b32
 _finire (
-           Piscina* piscina,
-    StatuaStructor* s,
-      FormaLocanda* forma,
-    StatuaSphaera** sphaerae)
+           Piscina*  piscina,
+    StatuaStructor*  s,
+      FormaLocanda*  forma,
+     StatuaSphaera** sphaerae)
 {
     si (!forma_locanda_finire(piscina, s, forma))
     {
@@ -104,8 +104,9 @@ campana_statuam_struere (
     {
         redde FALSUM;
     }
-    materia  = statua_structor_materia(s, 126.0f, 108.0f, 66.0f, FALSUM);
-    lignum   = statua_structor_materia(s, 92.0f, 70.0f, 50.0f, FALSUM);
+    materia = statua_structor_materia(s, 126.0f, 108.0f, 66.0f,
+        FALSUM);
+    lignum = statua_structor_materia(s, 92.0f, 70.0f, 50.0f, FALSUM);
     (vacuum)statua_structor_materiam_polire(s, materia, 0.45f, 0.75f);
     (vacuum)statua_structor_materia_nivalis(s, materia, FALSUM);
     _aes_tornare(s, materia, diametrum);
@@ -127,7 +128,8 @@ campana_statuam_struere (
     (vacuum)statua_structor_materia_nivalis(s, materia, FALSUM);
     statua_structor_tubus(s, materia, stereometria_vector(0.0f, -0.3f
         * diametrum, 0.0f), 0.02f * diametrum, stereometria_vector(0.0f,
-            -0.98f * diametrum, 0.0f), 0.03f * diametrum, VI, 0.0f, 1.0f,
+            -0.98f * diametrum, 0.0f), 0.03f * diametrum, VI, 0.0f,
+            1.0f,
         VERUM);
     statua_structor_gleba(s, materia, stereometria_vector(0.0f, -0.86f
         * diametrum, 0.0f), stereometria_vector(0.075f * diametrum,
@@ -144,7 +146,7 @@ _locare (
                        f32  oscillatio,
              StatuaLocatae* index)
 {
-            StatuaLocata l;
+             StatuaLocata l;
     StereometriaQuaternio q;
 
     si (!forma->statua)

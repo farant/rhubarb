@@ -3097,6 +3097,12 @@ _campanas_suspendere (
             (vacuum)ambulator_campanam_suspendere(&cursus->campana, k,
                 s.x + OPPIDUM_LOCUS_X, s.y + cursus->oppidum.libra,
                 s.z + OPPIDUM_LOCUS_Z, s.d_x, s.d_z, s.latitudo);
+            imprimere("ambulator: campana %u: %.1f %.1f %.1f, axis %.2f "
+                "%.2f\n", (insignatus integer)k,
+                (duplex)(s.x + OPPIDUM_LOCUS_X),
+                (duplex)(s.y + cursus->oppidum.libra),
+                (duplex)(s.z + OPPIDUM_LOCUS_Z), (duplex)s.d_x,
+                (duplex)s.d_z);
         }
     }
 }

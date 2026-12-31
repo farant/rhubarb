@@ -217,13 +217,13 @@ ambulator_campanam_suspendere (
 
 vacuum
 ambulator_campanae_lucra (
-    constans AmbulatorCampanaMores* mores,
-                               f32  d_x,
-                               f32  d_z,
+      constans AmbulatorCampanaMores* mores,
+                                 f32  d_x,
+                                 f32  d_z,
     constans AmbulatorCampanaAuditor* auditor,
-                               f32* gravis,
-                               f32* acuta,
-                               f32* positio)
+                                 f32* gravis,
+                                 f32* acuta,
+                                 f32* positio)
 {
     f32 lucrum     = 0.0f;
     f32 distantia  = (f32)sqrt((f64)(d_x * d_x + d_z * d_z));
@@ -303,10 +303,10 @@ _lucra_curare (
     {
                AmbulatorCampanaVox* v = &a->voces[k];
     constans AmbulatorCampanaSedes* s = &a->sedes[v->campana];
-                     MixturaIussum iussum;
-                               f32 gravis;
-                               f32 acuta;
-                               f32 positio;
+                     MixturaIussum  iussum;
+                               f32  gravis;
+                               f32  acuta;
+                               f32  positio;
 
         si (   mixtura_ansa_nulla(v->ansa)
             || !mixtura_rector_vivit(a->ambiens->rector, v->ansa))
@@ -323,8 +323,8 @@ _lucra_curare (
         iussum.positio  = positio;
         iussum.missio   = a->ambiens->loci.aula.missio + AULA_PROCUL
             * (1.0f - gravis);
-        iussum.missio   = iussum.missio > 1.0f ? 1.0f : iussum.missio;
-        iussum.clivus   = SONUS_FREQUENTIA / VIII;
+        iussum.missio = iussum.missio > 1.0f ? 1.0f : iussum.missio;
+        iussum.clivus = SONUS_FREQUENTIA / VIII;
         (vacuum)auditus_iubere(&iussum);
     }
 }
@@ -334,7 +334,8 @@ _pendulum_promovere (
     AmbulatorCampanaSedes* s,
                       f32  secundae)
 {
-    secundae       = secundae > GRADUS_MAXIMUS ? GRADUS_MAXIMUS : secundae;
+    secundae       = secundae
+        > GRADUS_MAXIMUS ? GRADUS_MAXIMUS : secundae;
     s->celeritas   -= (s->oscillatio * PENDULI_QUADRATUM
         + s->celeritas * PENDULI_FRENUM) * secundae;
     s->oscillatio  += s->celeritas * secundae;
@@ -364,9 +365,9 @@ ambulator_campanam_gradui (
         i32 index = ictus[k].campana == CAMPANA_PRECUM ? I : ZEPHYRUM;
 
         AmbulatorCampanaSedes* s = &a->sedes[index];
-                          f32 gravis;
-                          f32 acuta;
-                          f32 positio;
+                          f32  gravis;
+                          f32  acuta;
+                          f32  positio;
 
         si (!s->pendet)
         {

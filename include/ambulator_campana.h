@@ -127,13 +127,13 @@ ambulator_campanam_suspendere (
 /* lucra fasciarum ex distantia (pura): @gravis, @acuta 0 .. I */
 vacuum
 ambulator_campanae_lucra (
-    constans AmbulatorCampanaMores* mores,
-                               f32  d_x,
-                               f32  d_z,
+      constans AmbulatorCampanaMores* mores,
+                                 f32  d_x,
+                                 f32  d_z,
     constans AmbulatorCampanaAuditor* auditor,
-                               f32* gravis,
-                               f32* acuta,
-                               f32* positio);
+                                 f32* gravis,
+                                 f32* acuta,
+                                 f32* positio);
 
 /* @hora [0, XXIV); @secundae_diei ZEPHYRUM: horologium stat. Redde:
  * numerus ictuum qui nunc ceciderunt */

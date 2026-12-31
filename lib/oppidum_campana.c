@@ -48,23 +48,24 @@ oppidum_campanam_locare (
     {
         redde FALSUM;
     }
-    k      = a->frons < ZEPHYRUM ? ZEPHYRUM : I;
-    x0     = _f(a->x[k]);
-    z0     = _f(a->z[k]);
-    k      = a->frons < ZEPHYRUM ? III : II;
-    x1     = _f(a->x[k]);
-    z1     = _f(a->z[k]);
+    k   = a->frons < ZEPHYRUM ? ZEPHYRUM : I;
+    x0  = _f(a->x[k]);
+    z0  = _f(a->z[k]);
+    k   = a->frons < ZEPHYRUM ? III : II;
+    x1  = _f(a->x[k]);
+    z1  = _f(a->z[k]);
     longa  = (f32)sqrt((f64)((x1 - x0) * (x1 - x0) + (z1 - z0) * (z1
         - z0)));
     si (!(longa > 0.0f))
     {
         redde FALSUM;
     }
-    situs->d_x  = (x1 - x0) / longa;
-    situs->d_z  = (z1 - z0) / longa;
-    latus       = index == ZEPHYRUM ? -FORNICIS_MEDIUM : FORNICIS_MEDIUM;
-    situs->x    = (x0 + x1) * 0.5f;
-    situs->z    = (z0 + z1) * 0.5f;
+    situs->d_x = (x1 - x0) / longa;
+    situs->d_z = (z1 - z0) / longa;
+    latus = index
+        == ZEPHYRUM ? -FORNICIS_MEDIUM : FORNICIS_MEDIUM;
+    situs->x = (x0 + x1) * 0.5f;
+    situs->z = (z0 + z1) * 0.5f;
     /* in media crassitudine: a fronte ad medium ecclesiae */
     intus_x      = (_f(a->x[ZEPHYRUM]) + _f(a->x[I]) + _f(a->x[II])
         + _f(a->x[III])) * 0.25f - situs->x;
@@ -82,7 +83,7 @@ oppidum_campanam_locare (
         * CRASSITUDO * 0.5f;
     situs->y         = _f(a->cornix) + _f(a->fastigium) + BASIS
         + FORNICIS_CAPUT;
-    situs->latitudo  = FORNICIS_LATUS;
-    situs->altitudo  = FORNICIS_CAPUT;
+    situs->latitudo = FORNICIS_LATUS;
+    situs->altitudo = FORNICIS_CAPUT;
     redde VERUM;
 }

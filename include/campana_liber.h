@@ -42,10 +42,10 @@ nomen structura {
 
 nomen structura {
              CampanaForma  formae[CAMPANAE_LIBRI_FORMAE];
-               character* formarum_tituli[CAMPANAE_LIBRI_FORMAE];
-                     i32  formarum;
-    CampanaLibriCampana   campanae[CAMPANAE_LIBRI_MAXIMAE];
-                     i32  campanarum;
+                character* formarum_tituli[CAMPANAE_LIBRI_FORMAE];
+                      i32  formarum;
+      CampanaLibriCampana  campanae[CAMPANAE_LIBRI_MAXIMAE];
+                      i32  campanarum;
 } CampanaLiber;
 
 nomen structura {

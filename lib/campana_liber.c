@@ -162,9 +162,9 @@ _attributa_probare (
 
 interior b32
 _titulum_legere (
-                Lector* l,
-    constans StmlNodus* nodus,
-            character** titulus)
+                Lector*  l,
+    constans StmlNodus*  nodus,
+             character** titulus)
 {
     chorda* c = stml_attributum_capere(nodus, "titulus");
 
@@ -302,7 +302,8 @@ _campanam_legere (
     }
     si (!campana_parare(&c->campana, &liber->formae[k], &mores))
     {
-        redde _recusare(l, nodus->linea, "tonus or diametrum missing in",
+        redde _recusare(l, nodus->linea,
+            "tonus or diametrum missing in",
             *nodus->titulus);
     }
     liber->campanarum++;
@@ -364,7 +365,8 @@ campana_librum_legere (
         {
             bene = _formam_legere(&l, nodus, liber);
         }
-        alioquin si (chorda_aequalis_literis(*nodus->titulus, "campana"))
+        alioquin si (chorda_aequalis_literis(*nodus->titulus,
+                     "campana"))
         {
             bene = _campanam_legere(&l, nodus, liber);
         }

@@ -18,12 +18,12 @@ campana_horae_mores_ordinarii (vacuum)
 {
     CampanaHoraeMores m;
 
-    m.pulsat   = VERUM;
-    m.prima    = VI;
-    m.ultima   = XXI;
-    m.passus   = 2.4f;
-    m.intervallum = III;
-    m.angelus  = VERUM;
+    m.pulsat       = VERUM;
+    m.prima        = VI;
+    m.ultima       = XXI;
+    m.passus       = 2.4f;
+    m.intervallum  = III;
+    m.angelus      = VERUM;
     redde m;
 }
 
@@ -89,7 +89,8 @@ _hora_precum (
     constans CampanaHoraeMores* mores,
                            s32  hora)
 {
-    redde mores->angelus && (hora == VI || hora == XII || hora == XVIII);
+    redde mores->angelus
+        && (hora == VI || hora == XII || hora == XVIII);
 }
 
 /* horae post @hora usque ad proximam in qua aliquid pulsatur */
@@ -221,8 +222,8 @@ campana_horae_gradui (
     i32 n      = ZEPHYRUM;
     i32 ordo;
 
-    h->hora_prior = hora;
-    motus = motus < -12.0f ? motus + 24.0f : motus;
+    h->hora_prior  = hora;
+    motus          = motus < -12.0f ? motus + 24.0f : motus;
     si (   !mores->pulsat
         || (prior >= 0.0f && (motus < 0.0f || motus > SALTUS)))
     {
@@ -231,7 +232,7 @@ campana_horae_gradui (
         memset(&h->preces, ZEPHYRUM, magnitudo(h->preces));
         redde ZEPHYRUM;
     }
-    si (   prior >= 0.0f && secundae_diei > 0.0f
+    si (   prior     >= 0.0f && secundae_diei > 0.0f
         && (s32)hora != (s32)prior)
     {
         _seriem_incipere(h, mores, (s32)hora, secundae_diei / 24.0f);
