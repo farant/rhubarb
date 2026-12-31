@@ -17,9 +17,12 @@
 #include "latina.h"
 #include "charta_stilus.h"
 #include "pampinus.h"
+#include "pampinus_ora.h"
 
 nomen structura {
-    f32 stilus;              /* pixela, linea media */
+    f32 scala;               /* pixela per unitatem pampini: planta
+                              * eadem, quantacumque charta */
+    f32 stilus;              /* pixela, linea media; scala non mutat */
     f32 lavatio;             /* 0 .. 1: folia et caules tincti */
     f32 color;               /* 0 .. 1: flores rubri, acini caerulei */
 } PampinusChartaMores;
@@ -27,7 +30,9 @@ nomen structura {
 PampinusChartaMores
 pampinus_chartae_mores (vacuum);
 
-/* (x, y): ubi origo pampini in charta iaceat */
+/* (x, y): ubi origo pampini in charta iaceat, pixela. Fenestra quaevis
+ * chartae eadem pixela dat ac charta tota; pampinus solum legitur,
+ * nihil statici: ex pluribus filis simul licet */
 vacuum
 pampinum_in_charta_ducere (
                           Charta* c,
@@ -35,5 +40,14 @@ pampinum_in_charta_ducere (
     constans PampinusChartaMores* mores,
                              f32  x,
                              f32  y);
+
+/* limbus chartae totus (pampinus_oram_facere cum eisdem moribus):
+ * vites et extra eas regulae duae */
+vacuum
+pampinus_oram_ducere (
+                          Charta* c,
+               constans Pampinus* p,
+       constans PampinusOraMores* ora,
+    constans PampinusChartaMores* mores);
 
 #endif /* PAMPINUS_CHARTA_H */

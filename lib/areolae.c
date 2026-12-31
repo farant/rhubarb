@@ -8,6 +8,7 @@
 #define ANGULI_MAXIMI   96       /* areolae unius, dum secatur */
 #define CRATIS          96       /* puncta per latus: area aestimatur */
 #define TENTAMINA       64       /* punctum intra formam quaerendum */
+#define FASCIAE         64       /* lineae formae per altitudinem */
 #define SECTIONES_ORAE  48
 #define PARTES_SPATII   6.0      /* lineae orae per spatium medium */
 #define PARVUM          1.0e-9
@@ -48,6 +49,9 @@ nomen structura {
   AreolaePunctum  imum;
   AreolaePunctum  summum;
              f64  spatium;
+           Linea* in_fasciis;      /* lineae formae, per fascias */
+             i32  fasciae[FASCIAE + I];
+             f64  per_fasciam;
 } Opus;
 
 
@@ -132,18 +136,19 @@ areolae_ambitum_addere (
     redde VERUM;
 }
 
-b32
-areolae_intra (
-    constans AreolaeForma* forma,
-                      f64  x,
-                      f64  y)
+interior b32
+_intra_lineas (
+    constans Linea* lineae,
+               i32  numerus,
+               f64  x,
+               f64  y)
 {
     s32 summa = ZEPHYRUM;
     i32 k;
 
-    per (k = ZEPHYRUM; k < forma->numerus; k++)
+    per (k = ZEPHYRUM; k < numerus; k++)
     {
-        constans Linea* l = &forma->lineae[k];
+        constans Linea* l = &lineae[k];
 
         si ((l->a.y <= y) != (l->b.y <= y))
         {
@@ -161,6 +166,15 @@ areolae_intra (
         }
     }
     redde summa == I;
+}
+
+b32
+areolae_intra (
+    constans AreolaeForma* forma,
+                      f64  x,
+                      f64  y)
+{
+    redde _intra_lineas(forma->lineae, forma->numerus, x, y);
 }
 
 AreolaeMores
@@ -487,11 +501,87 @@ _fines_quaerere (
     }
 }
 
+/* crescit cum y, ergo linea per y transiens in fascia eius stat */
+interior i32
+_fascia (
+    constans Opus* o,
+              f64  y)
+{
+    f64 f = (y - o->imum.y) * o->per_fasciam;
+
+    redde f <= 0.0 ? ZEPHYRUM : f >= (f64)(FASCIAE - I) ? FASCIAE - I
+        : (i32)f;
+}
+
+/* forma multas lineas habet, punctum paucas in altitudine sua */
+interior b32
+_fascias_facere (
+    constans AreolaeForma* forma,
+                     Opus* o)
+{
+    f64 altitudo = o->summum.y - o->imum.y;
+    i32 summa    = ZEPHYRUM;
+    i32 k;
+    i32 f;
+
+    o->per_fasciam = altitudo > 0.0 ? (f64)FASCIAE / altitudo : 0.0;
+    per (f = ZEPHYRUM; f < FASCIAE; f++)
+    {
+        o->fasciae[f] = ZEPHYRUM;
+    }
+    per (k = ZEPHYRUM; k < forma->numerus; k++)
+    {
+        i32 a = _fascia(o, forma->lineae[k].a.y);
+        i32 b = _fascia(o, forma->lineae[k].b.y);
+
+        per (f = a < b ? a : b; f <= (a < b ? b : a); f++)
+        {
+            o->fasciae[f]++;
+        }
+    }
+    /* fines, deinde retro implentur donec initia fiant */
+    per (f = ZEPHYRUM; f < FASCIAE; f++)
+    {
+        summa         += o->fasciae[f];
+        o->fasciae[f]  = summa;
+    }
+    o->fasciae[FASCIAE]  = summa;
+    o->in_fasciis        = (Linea*)piscina_allocare_ordinatum(o->piscina,
+        (summa + I) * magnitudo(Linea), VIII);
+    si (!o->in_fasciis)
+    {
+        redde FALSUM;
+    }
+    per (k = ZEPHYRUM; k < forma->numerus; k++)
+    {
+        i32 a = _fascia(o, forma->lineae[k].a.y);
+        i32 b = _fascia(o, forma->lineae[k].b.y);
+
+        per (f = a < b ? a : b; f <= (a < b ? b : a); f++)
+        {
+            o->in_fasciis[--o->fasciae[f]] = forma->lineae[k];
+        }
+    }
+    redde VERUM;
+}
+
+/* idem ac areolae_intra, celerius */
+interior b32
+_intra (
+    constans Opus* o,
+              f64  x,
+              f64  y)
+{
+    i32 f = _fascia(o, y);
+
+    redde _intra_lineas(o->in_fasciis + o->fasciae[f],
+        o->fasciae[f + I] - o->fasciae[f], x, y);
+}
+
 /* area formae per cratem punctorum */
 interior f64
 _area_aestimata (
-    constans AreolaeForma* forma,
-             constans Opus* o)
+    constans Opus* o)
 {
     f64 dx    = (o->summum.x - o->imum.x) / (f64)CRATIS;
     f64 dy    = (o->summum.y - o->imum.y) / (f64)CRATIS;
@@ -503,7 +593,7 @@ _area_aestimata (
     {
         per (x = ZEPHYRUM; x < CRATIS; x++)
         {
-            intus += areolae_intra(forma, o->imum.x + ((f64)x + 0.5)
+            intus += _intra(o, o->imum.x + ((f64)x + 0.5)
                 * dx, o->imum.y + ((f64)y + 0.5) * dy) ? I : ZEPHYRUM;
         }
     }
@@ -553,8 +643,8 @@ _oram_facere (
             f64 nx  = -dy / longa * parvum;
             f64 ny  = dx / longa * parvum;
 
-            si (   areolae_intra(forma, mx + nx, my + ny)
-                && !areolae_intra(forma, mx - nx, my - ny))
+            si (   _intra(o, mx + nx, my + ny)
+                && !_intra(o, mx - nx, my - ny))
             {
                 Linea* e = &o->ora[o->orae++];
 
@@ -570,10 +660,9 @@ _oram_facere (
 
 interior b32
 _punctum_sortiri (
-    constans AreolaeForma* forma,
-             constans Opus* o,
-                     Sors* sors,
-           AreolaePunctum* p)
+      constans Opus* o,
+              Sors* sors,
+    AreolaePunctum* p)
 {
     i32 k;
 
@@ -581,7 +670,7 @@ _punctum_sortiri (
     {
         p->x  = o->imum.x + (o->summum.x - o->imum.x) * sors_f64(sors);
         p->y  = o->imum.y + (o->summum.y - o->imum.y) * sors_f64(sors);
-        si (areolae_intra(forma, p->x, p->y))
+        si (_intra(o, p->x, p->y))
         {
             redde VERUM;
         }
@@ -591,7 +680,6 @@ _punctum_sortiri (
 
 interior b32
 _spargere (
-    constans AreolaeForma* forma,
     constans AreolaeMores* mores,
                      Opus* o)
 {
@@ -617,7 +705,7 @@ _spargere (
                        f64 minimum = 1.0e300;
                        i32 j;
 
-            si (!_punctum_sortiri(forma, o, &sors, &p))
+            si (!_punctum_sortiri(o, &sors, &p))
             {
                 redde FALSUM;
             }
@@ -647,8 +735,7 @@ _spargere (
 /* puncta in media areolarum suarum */
 interior b32
 _puncta_laxare (
-    constans AreolaeForma* forma,
-                     Opus* o)
+    Opus* o)
 {
     AreolaePunctum* nova = (AreolaePunctum*)piscina_allocare_ordinatum(
         o->piscina, o->numerus * magnitudo(AreolaePunctum), VIII);
@@ -669,7 +756,7 @@ _puncta_laxare (
         _ora_secare(o, s.x, s.y, &cella);
         si (   cella.numerus < III
             || !_centrum(cella.puncta, cella.numerus, &nova[k], &area)
-            || !areolae_intra(forma, nova[k].x, nova[k].y))
+            || !_intra(o, nova[k].x, nova[k].y))
         {
             nova[k] = s;
         }
@@ -1213,7 +1300,11 @@ areolae_facere (
     memset(&o, ZEPHYRUM, magnitudo(o));
     o.piscina = piscina;
     _fines_quaerere(forma, &o);
-    area     = _area_aestimata(forma, &o);
+    si (!_fascias_facere(forma, &o))
+    {
+        redde NIHIL;
+    }
+    area     = _area_aestimata(&o);
     rete     = (Areolae*)piscina_allocare_ordinatum(piscina,
         magnitudo(*rete), VIII);
     o.sedes  = (Sedes*)piscina_allocare_ordinatum(piscina,
@@ -1225,13 +1316,13 @@ areolae_facere (
     memset(rete, ZEPHYRUM, magnitudo(*rete));
     o.spatium      = sqrt(area / (f64)mores->numerus);
     rete->spatium  = o.spatium;
-    si (!_oram_facere(forma, &o) || !_spargere(forma, mores, &o))
+    si (!_oram_facere(forma, &o) || !_spargere(mores, &o))
     {
         redde NIHIL;
     }
     per (k = ZEPHYRUM; k < mores->gradus_punctorum; k++)
     {
-        si (!_puncta_laxare(forma, &o))
+        si (!_puncta_laxare(&o))
         {
             redde NIHIL;
         }

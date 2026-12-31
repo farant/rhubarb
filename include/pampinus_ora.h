@@ -32,6 +32,12 @@ pampinus_orae_mores (
     f64 extra,
     f64 intra);
 
+/* Mensurae limbi chartae insulae ad gradum I: charta 3584, quadrum
+ * chartae ipsius a 322. Gradus maiores: ora EADEM, scala maior */
+#define PAMPINUS_ORA_LATUS   3584.0
+#define PAMPINUS_ORA_EXTRA     56.0
+#define PAMPINUS_ORA_INTRA    306.0
+
 /* NIHIL: limbus nullus (extra >= intra, intra ultra medium) aut memoria
  * deest. @rete NIHIL licet */
 Pampinus*

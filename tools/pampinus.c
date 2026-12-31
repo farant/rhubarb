@@ -225,12 +225,7 @@ _oram_pingere (
     }
     _nuntiare(rete, p);
     mores_chartae = pampinus_chartae_mores();
-    pampinum_in_charta_ducere(c, p, &mores_chartae, 0.0f, 0.0f);
-    _regulam(c, CHARTA_FUSCUM, 5.0f, (f32)extra - 8.0f, (f32)extra - 8.0f,
-        (f32)(latus - extra) + 8.0f, (f32)(latus - extra) + 8.0f);
-    _regulam(c, CHARTA_FUSCUM, 2.0f, (f32)extra - 18.0f,
-        (f32)extra - 18.0f, (f32)(latus - extra) + 18.0f,
-        (f32)(latus - extra) + 18.0f);
+    pampinus_oram_ducere(c, p, &mores, &mores_chartae);
     nova = charta_imaginem_facere(c, piscina);
     si (!nova.pixela)
     {
