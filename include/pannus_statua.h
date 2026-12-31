@@ -61,7 +61,7 @@ nomen structura {
           PannusStatuaInnixum  innixum;
                           b32  humi;       /* vestis longa: ora infra
                                             * plantas non cadit */
-                  PannusMores  mores;
+                  PannusMores mores;
 } PannusStatuaForma;
 
 nomen structura PannusStatua PannusStatua;

@@ -276,10 +276,10 @@ _a_rigida (
 
     statua_positura(s, -1, 0.0f, quies);
     /* ordine quo heros_pannus eos sumit */
-    nodi[ZEPHYRUM]                  = (i32)HEROIS_STOLA_ANTERIOR;
-    nodi[stola ? I : ZEPHYRUM]      = (i32)HEROIS_LACINIA_SINISTRA;
-    nodi[stola ? III : I]           = (i32)HEROIS_LACINIA_DEXTRA;
-    nodi[II] = (i32)HEROIS_STOLA_POSTERIOR;
+    nodi[ZEPHYRUM]              = (i32)HEROIS_STOLA_ANTERIOR;
+    nodi[stola ? I : ZEPHYRUM]  = (i32)HEROIS_LACINIA_SINISTRA;
+    nodi[stola ? III : I]       = (i32)HEROIS_LACINIA_DEXTRA;
+    nodi[II]                    = (i32)HEROIS_STOLA_POSTERIOR;
     per (m = ZEPHYRUM; m < (i32)(stola ? IV : II); m++)
     {
         constans StatuaRete* r = &s->retia[s->nodi[nodi[m]].rete];
@@ -380,11 +380,11 @@ interior vacuum
 _sectio_solum (
     CredoContextus* ctx)
 {
-               Pannus* p = _velum(NIHIL, ZEPHYRUM);
-    StereometriaMatrix s;
-                   f32 imum = 1.0f;
-                   i32 k;
-                   i32 n;
+                Pannus* p = _velum(NIHIL, ZEPHYRUM);
+    StereometriaMatrix  s;
+                   f32  imum = 1.0f;
+                   i32  k;
+                   i32  n;
 
     (vacuum)ctx;
     CREDO_NON_NIHIL(p);

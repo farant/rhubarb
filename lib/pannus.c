@@ -836,8 +836,8 @@ pannus_gradi (
         _gradum_facere(p, haec, vis, p->solum_prius * (1.0f - u) + solum
             * u, h);
     }
-    p->solum_prius = solum;
-    p->sedes = sedes;
+    p->solum_prius  = solum;
+    p->sedes        = sedes;
     memcpy(p->priora, nova, magnitudo(StereometriaMatrix)
         * p->forma.membrorum);
     _normales_ponere(p, p->loci, p->normales);

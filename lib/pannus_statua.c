@@ -20,19 +20,19 @@ nomen structura {
 } Ligatura;
 
 structura PannusStatua {
-     PannusStatuaForma  forma;
-                Pannus* pannus;
-                Statua* statua;
-              Ligatura* ligaturae;
-    StereometriaMatrix  identitas;
-    StereometriaMatrix  sedes;            /* nunc: quies -> mundus */
-    StereometriaMatrix  inversa_sedis;    /* matrix quietis inversa */
-    StereometriaMatrix  membra[PANNUS_MEMBRA_MAXIMA];
-    StereometriaMatrix  inversae[PANNUS_MEMBRA_MAXIMA];
+      PannusStatuaForma  forma;
+                 Pannus* pannus;
+                 Statua* statua;
+               Ligatura* ligaturae;
+     StereometriaMatrix  identitas;
+     StereometriaMatrix  sedes;            /* nunc: quies -> mundus */
+     StereometriaMatrix  inversa_sedis;    /* matrix quietis inversa */
+     StereometriaMatrix  membra[PANNUS_MEMBRA_MAXIMA];
+     StereometriaMatrix  inversae[PANNUS_MEMBRA_MAXIMA];
     PannusStatuaMembrum  loca_membrorum[PANNUS_MEMBRA_MAXIMA];
-    StereometriaMatrix  inversa_innixi;
-                   i32* sub_innixo;       /* puncta retis */
-                   f32* altitudines;      /* eorum in quiete, supra
+     StereometriaMatrix  inversa_innixi;
+                    i32* sub_innixo;       /* puncta retis */
+                    f32* altitudines;      /* eorum in quiete, supra
                                            * faciem innixi; >= 0 */
                    i32 sub_innixo_numerus;
     StereometriaVector centrum;          /* in quiete */
@@ -831,9 +831,9 @@ _solum (
     constans PannusStatua* p,
                       f32  locus)
 {
-    constans PannusStatuaMembrum* m = p->loca_membrorum;
-                              i32 k;
-                              i32 j;
+     constans PannusStatuaMembrum* m = p->loca_membrorum;
+                              i32  k;
+                              i32  j;
 
     per (k = ZEPHYRUM; k < p->forma.membrorum; k++)
     {

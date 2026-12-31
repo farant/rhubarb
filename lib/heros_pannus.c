@@ -38,9 +38,9 @@ nomen structura {
                f32  medium_z;
                f32  vagatio;    /* pars ordinariae: vestis brevis minus
                                  * vagatur */
-               f32  recessus;   /* item */
-               b32  humi;       /* vide PannusStatuaForma */
-               Res  res;
+               f32 recessus;   /* item */
+               b32 humi;       /* vide PannusStatuaForma */
+               Res res;
 } Habitus;
 
 hic_manens constans Moles MOLES_PROCYONIS[] = {
@@ -205,11 +205,12 @@ heros_pannus_creare (
     {
         f.nodi[k] = _nodus(statua, tituli, h->nodi[k]);
     }
-    f.nodorum         = h->nodorum;
-    f.sedes           = _nodus(statua, tituli, (i32)HEROIS_CORPUS);
-    f.ordines         = h->ordines;
-    f.columnae        = h->columnae;
-    f.medium          = stereometria_vector(0.0f, 0.0f, h->medium_z * s);
+    f.nodorum   = h->nodorum;
+    f.sedes     = _nodus(statua, tituli, (i32)HEROIS_CORPUS);
+    f.ordines   = h->ordines;
+    f.columnae  = h->columnae;
+    f.medium = stereometria_vector(0.0f, 0.0f,
+        h->medium_z * s);
     f.sutura          = SUTURA * s;
     f.humi            = h->humi;
     f.membra          = membra;
