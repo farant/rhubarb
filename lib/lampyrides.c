@@ -32,7 +32,7 @@ nomen structura {
 } Genus;
 
 hic_manens constans Genus GENERA[LAMPYRIDUM_GENERA] = {
-    { XII, 5.8f, 0.85f, 0.45f, 1.7f, 2.2f, 0.33f,
+    { XVI, 5.8f, 0.85f, 0.45f, 1.7f, 2.2f, 0.33f,
       { 0.80f, 1.00f, 0.10f }, 0.10f, 1.0f, 2.3f, 5.0f, 0.35f },
     { VI,  3.4f, 1.15f, 0.40f, 2.0f, 1.4f, 0.27f,
       { 1.00f, 0.66f, 0.08f }, 0.40f, 1.3f, 3.0f, 6.5f, 0.60f },
