@@ -185,7 +185,7 @@ lampyrides_concentus (
     f64 aetas  = floor(t);
     f32 u      = (f32)((t - aetas) * CONCENTUS_MORA);
 
-    si (_unitas(_miscere(a, b, (i32)(s32)aetas + CIII))
+    si (_unitas(_miscere(a, b, (i32)(s32)aetas + CXXXIX))
         >= mores->concentus)
     {
         redde 0.0f;
@@ -375,7 +375,7 @@ _addere (
     s->x        = x;
     s->y        = y;
     s->z        = z;
-    s->radius   = 0.037f;
+    s->radius   = 0.032f;
     s->ambitus  = 1.3f * (1.0f - _gradus_lenis(10.0f, 24.0f, d));
     si (s->ambitus < 0.3f)
     {
@@ -383,7 +383,7 @@ _addere (
     }
     per (k = ZEPHYRUM; k < III; k++)
     {
-        s->lux[k] = 7.0f * vis * o->mores->claritas * color[k];
+        s->lux[k] = 6.5f * vis * o->mores->claritas * color[k];
     }
 }
 
@@ -420,9 +420,10 @@ _lampyris (
         redde;
     }
     o->l->adsunt++;
-    /* in concentu phases omnes ad unam eunt; unda tenuis per pratum
-     * currit, ut in grege vero */
-    s  = concentus;
+    /* in concentu phases ad unam eunt; unda tenuis per pratum currit,
+     * ut in grege vero. Paucae suum tempus servant, ne pratum inter
+     * micationes omnino vacuum sit */
+    s  = _unitas(_miscere(h, IX, CXIII)) < 0.15f ? 0.0f : concentus;
     t  = o->tempus / (f64)g->periodus + (f64)(phasis * (1.0f - s)
         + s * (0.02f * (u + v) + 0.02f * phasis));
     vices  = floor(t);

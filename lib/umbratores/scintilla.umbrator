@@ -51,7 +51,7 @@ pixelum f4 pixela (Vertex v)
     f32 via = scalare(v.data.xy, v.data.xy) / (r * r);
     f32 margo = satura(1.0 - via / 36.0);
     /* corpus parvum clarum, circa id nimbus tenuis */
-    f32 vis = exp(-via) + 0.05 * margo * margo;
+    f32 vis = exp(-via) + 0.03 * margo * margo;
 
     vis = vis * satura((z - t) * 8.0 + 0.6);
     si (v.data.w > 0.0 && d > 0.0)
