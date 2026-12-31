@@ -5216,6 +5216,11 @@ interior vacuum
 _sectio_velum (
     CredoContextus* c)
 {
+    /* latera domus: a secundo ad tertium, a quarto ad primum */
+    hic_manens constans f32 POST[VIII] = { 9.0f, -5.0f, 9.0f, 0.25f,
+        -9.0f, 0.25f, -9.0f, -5.0f };
+    hic_manens constans f32 ANTE[VIII] = { -9.0f, 5.0f, -9.0f, -0.25f,
+        9.0f, -0.25f, 9.0f, 5.0f };
                  Scaena  s;
                  Statua* q = _statuam_parare(c, I, Z_UNUM);
           StatuaMateria* m = &q->materiae[ZEPHYRUM];
@@ -5225,6 +5230,7 @@ _sectio_velum (
                     i32  plena;
                     i32  vacua;
                     i32  summa;
+                    i32  k;
 
     si (!_scaenam(c, &s, C))
     {
@@ -5269,6 +5275,29 @@ _sectio_velum (
     lux.velum[II]  = -0.4f;
     CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
     CREDO_AEQUALIS_I32(MEDIUM(&s), plena);
+
+    CREDO_GRADUS("domus cedens: paries eius abest, paries vicini manet");
+    lux.velum[I]                      = 0.0f;
+    lux.velum[II]                     = -4.0f;
+    lux.velum[III]                    = 0.0f;
+    lux.cedentes[ZEPHYRUM].vis        = 1.0f;
+    lux.cedentes[ZEPHYRUM].planum[II] = -100.0f;
+    /* domus post planum: paries foras spectat */
+    per (k = ZEPHYRUM; k < VIII; k++)
+    {
+        lux.cedentes[ZEPHYRUM].anguli[k] = POST[k];
+    }
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(MEDIUM(&s), vacua);
+    /* domus ante planum: paries vicini, in domum spectat */
+    per (k = ZEPHYRUM; k < VIII; k++)
+    {
+        lux.cedentes[ZEPHYRUM].anguli[k] = ANTE[k];
+    }
+    CREDO_NECESSE(_lucem_pingere(&s, l, I, &o, &lux, NIHIL));
+    CREDO_AEQUALIS_I32(_summa(&s), summa);
+    lux.cedentes[ZEPHYRUM].vis        = 0.0f;
+    lux.velum[III]                    = 1.0f;
 
     CREDO_GRADUS("materia non cedens manet");
     lux.velum[I]   = 0.0f;

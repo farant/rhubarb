@@ -26,7 +26,6 @@
  *              [-oppidum SEMEN [-munia 0|1 [-conclavia 0..5]]
  *               [-vicani NUMERUS] [-fumaria 0|1]
  *               [-lumina-foris 0..3 [-foculus 0|1]]
- *               [-insomnia 0|1]: 0 macOS ludum occultum tardare sinit
  *               [-oculus-vici 0|1]:
  *               oppidum Italicum; ordinarie cum locis operum
  *               (munia 1), domibus apertis (conclavia 1), vicanis XX
@@ -395,7 +394,6 @@
 #include "internamentum.h"
 #include "filum.h"
 #include "thema.h"
-#include "insomnia.h"
 #include "volumen.h"
 #include "fenestra.h"
 #include "fenestra_tempus.h"
@@ -655,7 +653,6 @@ nomen structura {
                    s64  oppidi_directio;    /* 0 .. 15; 0: +z */
                    s64  munia;      /* 1: puteus et pistrinum in eo */
                    s64  oculus_vici; /* 0: oculus vetus in vicis */
-                   s64  insomnia;     /* 0: macOS sopire licet */
                    s64  conclavia;  /* 1: domus intrantur; 2: persona
                                      * ipsa intrat et exit; 3: omnes
                                      * domus ordine; 4: prima, et manet;
@@ -926,7 +923,6 @@ nomen structura {
                       i32  domus_nullae;   /* ex his: nulla domus */
                       i32  domus_ultimae;  /* trianguli quadri ultimi */
                       b32  oculus_vetus;   /* -oculus-vici 0 */
-                      b32  sine_insomnia;   /* -insomnia 0 */
                       s64  secunda_prima;
                       i32  per_secundam[CXXVIII];
              OppidumMunia* oppidi_munia;   /* NIHIL: -munia 0 */
@@ -6407,7 +6403,6 @@ _terrenum_parare (
     }
     cursus->oppidum_valet = optiones->oppidum > ZEPHYRUM;
     cursus->oculus_vetus  = optiones->oculus_vici == ZEPHYRUM;
-    cursus->sine_insomnia  = optiones->insomnia == ZEPHYRUM;
     si (cursus->oppidum_valet)
     {
         OppidumPraecepta praecepta = oppidum_praecepta_ordinaria();
@@ -11683,9 +11678,6 @@ _vivere (
         {
             perge;
         }
-        /* dum luditur, macOS ludum ne sopiat; in electione licet */
-        (vacuum)insomnia_ponere("ambulator", !cursus->sine_insomnia
-            && !cursus->in_electione);
         commentarius_quadrum(cursus->commentarius);
         commentarius_onus_curare(&cursus->onus, cursus->commentarius,
             cursus->terra.opifices);
@@ -11714,7 +11706,6 @@ _vivere (
         _moderamina_haurire(cursus);
     }
     rogationes_claudere(&cursus->rogationes);
-    (vacuum)insomnia_ponere(NIHIL, FALSUM);
     _commentarium_notare(cursus);
     _finire(cursus, optiones);
     ambulator_pedes_destruere(cursus->pedes);
@@ -11933,7 +11924,6 @@ _optiones_legere (
     optiones->locus_tofi          = TERRENUM_TOFI_LOCORUM;
     optiones->munia               = I;
     optiones->oculus_vici         = I;
-    optiones->insomnia             = I;
     optiones->conclavia           = I;
     optiones->vicani              = XX;
     optiones->fumaria             = I;
@@ -12550,11 +12540,6 @@ _optiones_legere (
         {
             bene = _numerum_legere(valor, ZEPHYRUM, I,
                 &optiones->oculus_vici);
-        }
-        alioquin si (strcmp(argv[k], "-insomnia") == ZEPHYRUM)
-        {
-            bene = _numerum_legere(valor, ZEPHYRUM, I,
-                &optiones->insomnia);
         }
         alioquin si (strcmp(argv[k], "-munia") == ZEPHYRUM)
         {

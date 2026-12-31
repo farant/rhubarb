@@ -392,15 +392,19 @@ oppidum_cedentem_describere (
     }
     si (area < 0.0f)
     {
-        /* anguli I et III permutantur: circuitus vertitur */
-        f32 t;
+        /* circuitus vertitur: 0 I II III fit I 0 III II, ut latera
+         * secundum et quartum maneant (umbrator ea ita legit) */
+        per (n = ZEPHYRUM; n < II; n++)
+        {
+            f32 t;
 
-        t            = anguli[II];
-        anguli[II]   = anguli[VI];
-        anguli[VI]   = t;
-        t            = anguli[III];
-        anguli[III]  = anguli[VII];
-        anguli[VII]  = t;
+            t               = anguli[n];
+            anguli[n]       = anguli[n + II];
+            anguli[n + II]  = t;
+            t               = anguli[n + IV];
+            anguli[n + IV]  = anguli[n + VI];
+            anguli[n + VI]  = t;
+        }
     }
     summum            = _mundi(a->limen_superum, locus->libra);
     imum              = _mundi(a->limen_inferum, locus->libra);
