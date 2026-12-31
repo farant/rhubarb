@@ -120,10 +120,10 @@ _sectio_horae (
 {
     /* hora, horae ad mane, dies numerati */
     hic_manens constans f32 HORAE[VIII]     = {
-        2.0f, 12.0f, 23.5f, 0.0f, 4.99f, 5.0f, 5.5f, 6.1f
+        2.0f, 12.0f, 23.5f, 0.0f, 4.99f, 5.0f, 5.5f, 7.0f
     };
     hic_manens constans f32 AD_MANE[VIII]   = {
-        4.1f, 18.1f, 6.6f, 6.1f, 1.11f, 1.1f, 0.6f, 24.0f
+        5.0f, 19.0f, 7.5f, 7.0f, 2.01f, 2.0f, 1.5f, 24.0f
     };
     hic_manens constans i32 NUMERATI[VIII]  = {
         I, I, I, I, I, ZEPHYRUM, ZEPHYRUM, I

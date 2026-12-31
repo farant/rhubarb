@@ -31,7 +31,7 @@
 
 #include "latina.h"
 
-#define PERNOCTIS_MANE  6.1f       /* sol modo ortus est */
+#define PERNOCTIS_MANE  7.0f       /* sol iam lucet, umbrae longae */
 #define PERNOCTIS_DIES  5.0f       /* hac hora dies novus numeratur */
 
 nomen enumeratio {
