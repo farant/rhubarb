@@ -1,7 +1,7 @@
 /* statua_pictrix_umbratores.h - GENERATUM, NE MANU EDITES
  *
  * Ab bin/umbrator ex fontibus linguae umbratorum:
- * planus umbrosus purgator lucidus simplex herbosus caelum nebula aqua flumen vapor acies tonus.
+ * planus umbrosus purgator lucidus antrum simplex herbosus caelum nebula aqua flumen vapor acies tonus.
  */
 
 #ifndef STATUA_PICTRIX_UMBRATORES_H
@@ -42,7 +42,6 @@ nomen structura {
     f32 resultus_numeri[IV];
     f32 foci_reticulum[IV];
     f32 foci_cellae[256][IV];
-    f32 foci_cellae_alterae[256][IV];
 } UmbratorCommunisQuadrum;
 
 /* sedes propria (b3) */
@@ -103,6 +102,21 @@ externus constans character* constans UMBRATOR_PURGATOR_METAL;
 #define UMBRATOR_LUCIDUS_CAPTORES 7
 externus constans character* constans UMBRATOR_LUCIDUS_HLSL;
 externus constans character* constans UMBRATOR_LUCIDUS_METAL;
+
+/* ---- antrum ---- */
+
+/* sedes quadrum (b0): UmbratorCommunisQuadrum (supra) */
+
+/* sedes propria (b3): UmbratorCommunisPropria (supra) */
+
+#define UMBRATOR_ANTRUM_VERTEX "vertices"
+#define UMBRATOR_ANTRUM_PIXELUM "pixela"
+/* larvae: bitus k = sedes k, textura indicis k, captor indicis k */
+#define UMBRATOR_ANTRUM_TRUNCI 9
+#define UMBRATOR_ANTRUM_TEXTURAE 63
+#define UMBRATOR_ANTRUM_CAPTORES 7
+externus constans character* constans UMBRATOR_ANTRUM_HLSL;
+externus constans character* constans UMBRATOR_ANTRUM_METAL;
 
 /* ---- simplex ---- */
 

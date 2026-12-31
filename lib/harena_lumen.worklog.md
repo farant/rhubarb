@@ -111,3 +111,34 @@ window has 4 million pixels or more (`PICTURA_DENSA_PIXELA`), so
 enlargement and stay sharp. F9 or the settings panel changes it;
 `-qualitas` and potato win over it. Mac mini 2880x1864, 900 frames,
 two runs each: hall 14.98 to 11.72 ms, cellar 12.09 to 9.42.
+
+## 2026-12-31: a lean dungeon shader (`antrum.umbrator`)
+
+Taking the hall apart on the Mac mini (2880x1864, 12.7 ms): lamps 7.0,
+of which shadows 3.6; sun and its shadow 0.6; bounced light 0.8. But
+walking the lamp grid seemed to cost 2.7 ms on its own. It was not the
+walking. Code that never runs still takes registers in the shader, and
+the lit shader carries projected rock, weathering, snow, wetness, grass,
+the horizon and the foramen, plus a second copy of the lamp loop.
+
+`via_lucis.umbrator` now holds the body as a function with a constant
+argument `plena`; `lucidus` calls it with 1 and `antrum` with 0, and the
+compiler removes the rest. `antrum` draws what already had a depth-only
+pass, and only without snow, wetness, grass colour or projected material;
+everything else still goes through `lucidus`. DXBC: 85100 and 30852 bytes.
+
+The lamp grid holds bit masks (4 masks of 8 lamps per cell) in place of
+packed indices, so a lamp always sits at the same step of the loop: about
+2%, and half the memory. One flat loop with a running state was much
+slower (12.7 to 17 ms).
+
+Mean ms, 300 frames, 2880x1864, before and after: hall 12.7 / 10.3,
+cellar 10.0 / 8.0, cave 11.1 / 9.1, fire 13.3 / 10.7. Pictures identical
+bit for bit (three rooms, two frames each).
+
+Windows trap: bcd92331c and 269a4c6d3 cannot draw there at all. fxc
+reports a return in the middle of `foci_umbrosi` as X4000 (value possibly
+not set), and warnings are errors. Metal says nothing.
+`umbrator/probationes/probatio_umbrator_hlsl` compiles the shaders with
+D3DCompile, without a graphics card: run it on Windows after every
+shader change, before handing out a hash.

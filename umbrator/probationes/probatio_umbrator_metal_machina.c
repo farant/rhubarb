@@ -41,6 +41,7 @@ hic_manens constans Casus CASUS[] = {
     { "lib/umbratores/planus.umbrator", "vertices", "pixela" },
     { "lib/umbratores/umbrosus.umbrator", "vertices", "pixela" },
     { "lib/umbratores/lucidus.umbrator", "vertices", "pixela" },
+    { "lib/umbratores/antrum.umbrator", "vertices", "pixela" },
     { "lib/umbratores/caelum.umbrator", "vertices", "pixela" },
     { "lib/umbratores/nebula.umbrator", "vertices", "pixela" },
     { "lib/umbratores/tonus.umbrator", "vertices", "pixela" },

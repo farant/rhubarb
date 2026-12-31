@@ -20,8 +20,25 @@
 
 textura2 umbrae_focorum : 4;
 
-/* vis: quantum focus hic luceat */
-f32 focus_apertus (f3 ad, f3 plana, f32 signum, f2 pixeli, f32 vis)
+/* quod omnibus focis pixeli commune est, semel computatur */
+f3 planum_mundi (f3 plana)
+{
+    redde f3(scalare(quadrum.mundi_x.xyz, plana),
+             scalare(quadrum.sursum.xyz, plana),
+             scalare(quadrum.mundi_z.xyz, plana));
+}
+
+/* discus Vogelii: angulus aureus per gyrum iteratum, initium per
+ * pixelum variatum */
+f2 gyrus_primus (f2 pixeli)
+{
+    f32 angulus = 6.2831853 * tremor_pixeli(pixeli);
+
+    redde f2(cosinus(angulus), sinus(angulus));
+}
+
+/* n: planum_mundi; gyrus: gyrus_primus; vis: quantum focus luceat */
+f32 focus_apertus (f3 ad, f3 n, f32 signum, f2 gyrus, f32 vis)
 {
     f32 locus    = pavimentum(signum) - 1.0;
     f32 flamma   = signum - pavimentum(signum);
@@ -30,9 +47,6 @@ f32 focus_apertus (f3 ad, f3 plana, f32 signum, f2 pixeli, f32 vis)
     f3  p = f3(-scalare(quadrum.mundi_x.xyz, ad),
                -scalare(quadrum.sursum.xyz, ad),
                -scalare(quadrum.mundi_z.xyz, ad));
-    f3  n = f3(scalare(quadrum.mundi_x.xyz, plana),
-               scalare(quadrum.sursum.xyz, plana),
-               scalare(quadrum.mundi_z.xyz, plana));
     f3  a = absolutum(p);
     f3  q;              /* locus in axibus faciei: dexter, sursum, ante */
     f3  m;              /* normalis item */
@@ -43,8 +57,6 @@ f32 focus_apertus (f3 ad, f3 plana, f32 signum, f2 pixeli, f32 vis)
     f32 pn;
     f2  basis;
     f2  c;
-    f32 angulus;
-    f2  gyrus;
     f2  g;
     f32 r;
     f2  t;
@@ -83,10 +95,6 @@ f32 focus_apertus (f3 ad, f3 plana, f32 signum, f2 pixeli, f32 vis)
     c     = q.xy / d;
     basis = f2((facies + columna * 6.0) * latus,
         (locus - columna * 16.0) * latus);
-    /* discus Vogelii: angulus aureus per gyrum iteratum, initium per
-     * pixelum variatum */
-    angulus = 6.2831853 * tremor_pixeli(pixeli);
-    gyrus   = f2(cosinus(angulus), sinus(angulus));
     radius  = minimum(flamma * 2.2 / d, 0.16);
     g = gyrus;
     /* lectiones pares, deinde impares eiusdem disci: ubi focus parum
@@ -187,8 +195,8 @@ f32 focus_apertus (f3 ad, f3 plana, f32 signum, f2 pixeli, f32 vis)
     redde summa / 10.0;
 }
 
-f3 focus_umbrosus (f4 focus, f4 lux_foci, f3 locus, f3 n, f3 plana,
-    f2 pixeli)
+f3 focus_umbrosus (f4 focus, f4 lux_foci, f3 locus, f3 n, f3 planum,
+    f2 gyrus)
 {
     f3 via = focus.xyz - locus;
     f3 lux;
@@ -201,8 +209,8 @@ f3 focus_umbrosus (f4 focus, f4 lux_foci, f3 locus, f3 n, f3 plana,
 
     si (lux_foci.w > 0.5 && lux.r + lux.g + lux.b > 0.006)
     {
-        lux = lux * focus_apertus(focus.xyz - locus, plana,
-            lux_foci.w, pixeli, maximum(lux.r, maximum(lux.g, lux.b)));
+        lux = lux * focus_apertus(focus.xyz - locus, planum,
+            lux_foci.w, gyrus, maximum(lux.r, maximum(lux.g, lux.b)));
     }
     redde lux;
 }
@@ -211,6 +219,8 @@ f3 focus_umbrosus (f4 focus, f4 lux_foci, f3 locus, f3 n, f3 plana,
 f3 foci_cellae (f3 locus, f3 n, f3 plana, f2 pixeli, f2 mundi)
 {
     f3  summa = f3(0.0, 0.0, 0.0);
+    f3  planum = planum_mundi(plana);
+    f2  gyrus = gyrus_primus(pixeli);
     f2  q = pavimentum((mundi - quadrum.foci_reticulum.xy)
         * quadrum.foci_reticulum.z);
     f32 columnae = quadrum.foci_reticulum.w;
@@ -219,53 +229,58 @@ f3 foci_cellae (f3 locus, f3 n, f3 plana, f2 pixeli, f2 mundi)
             pavimentum(256.0 / columnae) - 1.0));
     f4  reliqua = quadrum.foci_cellae[cella];
     f32 p;
-    f32 index;
     i32 k;
     i32 j;
 
-    per (k = 0; k < 8; k++)
+    /* focus j semper in eodem gradu circuitus stat: pixela vicina,
+     * etiam cellarum diversarum, eundem focum simul computant */
+    per (k = 0; k < 4; k++)
     {
-        si (k == 4)
-        {
-            reliqua = quadrum.foci_cellae_alterae[cella];
-        }
         p       = reliqua.x;
         reliqua = f4(reliqua.yzw, 0.0);
         si (p > 0.5)
         {
-            per (j = 0; j < 4; j++)
+            per (j = 0; j < 8; j++)
             {
-                /* dimidium: quotiens integer deorsum non labatur */
-                index = p - 33.0 * pavimentum((p + 0.5) / 33.0);
-                p     = pavimentum((p + 0.5) / 33.0);
-                si (index > 0.5)
+                p = p * 0.5;
+                si (p - pavimentum(p) > 0.25)
                 {
-                    summa += focus_umbrosus(
-                        quadrum.foci[i32(index) - 1],
-                        quadrum.foci_lux[i32(index) - 1], locus, n,
-                        plana, pixeli);
+                    summa += focus_umbrosus(quadrum.foci[k * 8 + j],
+                        quadrum.foci_lux[k * 8 + j], locus, n, planum,
+                        gyrus);
                 }
+                p = pavimentum(p);
             }
         }
     }
     redde summa;
 }
 
-f3 foci_umbrosi (f3 locus, f3 n, f3 plana, f2 pixeli, f2 mundi)
+/* unus exitus: compilator Direct3D reditum medium pro valore non posito
+ * habet et umbratorem recusat. @plena: via_lucis.umbrator */
+f3 foci_umbrosi (f3 locus, f3 n, f3 plana, f2 pixeli, f2 mundi,
+    f32 plena)
 {
     f3  summa = f3(0.0, 0.0, 0.0);
+    f3  planum;
+    f2  gyrus;
     i32 i;
 
-    si (quadrum.foci_reticulum.w > 0.5)
+    si (plena <= 0.5 || quadrum.foci_reticulum.w > 0.5)
     {
-        redde foci_cellae(locus, n, plana, pixeli, mundi);
+        summa = foci_cellae(locus, n, plana, pixeli, mundi);
     }
-    per (i = 0; i < 8; i++)
+    alioquin
     {
-        si (f32(i) < quadrum.foci_modus.x)
+        planum = planum_mundi(plana);
+        gyrus  = gyrus_primus(pixeli);
+        per (i = 0; i < 8; i++)
         {
-            summa += focus_umbrosus(quadrum.foci[i],
-                quadrum.foci_lux[i], locus, n, plana, pixeli);
+            si (f32(i) < quadrum.foci_modus.x)
+            {
+                summa += focus_umbrosus(quadrum.foci[i],
+                    quadrum.foci_lux[i], locus, n, planum, gyrus);
+            }
         }
     }
     redde summa;

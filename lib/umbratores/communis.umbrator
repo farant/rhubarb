@@ -74,12 +74,11 @@ truncus Quadrum : quadrum {
     f4 foci_reticulum;  /* FOCI DENSI per cellas soli: xy angulus
                          * minimus (x, z mundi), z cellae per
                          * unitatem, w columnae. Cella quaeque IV
-                         * numeros habet, numerus quisque IV indices
-                         * (index + 1, basis 33; 0 finis); alterae
-                         * indices ultra XVI. ULTIMAE manent: facies
-                         * umbrarum eas non mittunt */
+                         * LARVAS habet, larva quaeque VIII focos
+                         * (bitus j: focus 8 k + j cellam attingit).
+                         * ULTIMAE manent: facies umbrarum eas non
+                         * mittunt */
     f4 foci_cellae[256];
-    f4 foci_cellae_alterae[256];
 }
 
 truncus Propria : propria {

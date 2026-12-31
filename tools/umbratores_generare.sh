@@ -64,6 +64,7 @@ generare () {
                 umbrosus="$FONTES/umbrosus.umbrator" \
                 purgator="$FONTES/purgator.umbrator" \
                 lucidus="$FONTES/lucidus.umbrator" \
+                antrum="$FONTES/antrum.umbrator" \
                 simplex="$FONTES/simplex.umbrator" \
                 herbosus="$FONTES/herbosus.umbrator" \
                 caelum="$FONTES/caelum.umbrator" \

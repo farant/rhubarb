@@ -1663,7 +1663,7 @@ _solidos_parare (
         si (sp->solidi[k].ansa == ZEPHYRUM)
         {
             _apparatum_describere(&d, TITULI[ZEPHYRUM][k],
-                UMBRATOR_LUCIDUS_HLSL, UMBRATOR_LUCIDUS_METAL,
+                UMBRATOR_ANTRUM_HLSL, UMBRATOR_ANTRUM_METAL,
                 FACIES[k], FALSUM);
             d.sola_profunditas  = VERUM;
             sp->praevii[k]      = pictrix_apparatum_creare(
@@ -2267,6 +2267,7 @@ _pictionem_componere (
                  && propria->varia[0] <= 0.0f
                  && propria->color[3] >= 0.0f
                  && !(materia && (materia->horizontis
+                 || materia->proiecta > 0.0f
                  || (materia->perforabilis && sp->puteus_apertus))))
     {
         pictio->apparatus  = sp->solidi[facies];
@@ -3023,7 +3024,6 @@ _focos_cellare (
     i32 columnae;
     i32 k;
     i32 j;
-    i32 i;
 
     per (j = ZEPHYRUM; j < II; j++)
     {
@@ -3057,14 +3057,11 @@ _focos_cellare (
     {
         f32 x       = minima[ZEPHYRUM] + (f32)(k % columnae) * latus;
         f32 z       = minima[I] + (f32)(k / columnae) * latus;
-        i32 n       = ZEPHYRUM;
-        f32 gradus  = 1.0f;
 
         per (j = ZEPHYRUM; j < numerus; j++)
         {
             f32  u = foci[j].locus[ZEPHYRUM];
             f32  v = foci[j].locus[II];
-            f32* cella;
 
             u = u < x ? x - u : u > x + latus ? u - x - latus : 0.0f;
             v = v < z ? z - v : v > z + latus ? v - z - latus : 0.0f;
@@ -3072,12 +3069,7 @@ _focos_cellare (
             {
                 perge;
             }
-            cella = n < XVI ? truncus->foci_cellae[k]
-                : truncus->foci_cellae_alterae[k];
-            i         = n % XVI / IV;
-            gradus    = n % IV == ZEPHYRUM ? 1.0f : gradus * 33.0f;
-            cella[i]  += (f32)(j + I) * gradus;
-            n++;
+            truncus->foci_cellae[k][j / VIII] += (f32)(I << (j % VIII));
         }
     }
 }
@@ -3961,6 +3953,9 @@ statua_pictrix_scaenam_pingere (
         sp->solidis_utendum = lux && lux->foci_densi
             && lux->foci_numerus > ZEPHYRUM
             && lux->foramen[II] <= lux->foramen[ZEPHYRUM]
+            /* umbrator antri partes terrae et caeli non habet */
+            && lux->nix <= 0.0f && lux->umor <= 0.0f
+            && lux->herbae_vis <= 0.0f
             && sp->pictrix && _solidos_parare(sp);
     }
     si (   !_argumenta_valent(sp, locatae, numerus, oculus, latitudo,
