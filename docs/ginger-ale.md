@@ -231,6 +231,7 @@ Time, background work, and tools for testing a running game.
 | `horologium_ludi` | The game clock: when the next frame starts, equal steps, frame statistics. | `horologium_ludi_quadrum(&h, &ms)` |
 | `acta_ludi` | Records what the player wanted at each step and plays it back. | `acta_ludi_addere(&acta, &voluntas)` |
 | `rogationes` | Gives a game its own question words on the local port. | `rogationes_curare(&r)` |
+| `insomnia` | Asks macOS not to slow the program down, or let the screen go dark, while a game is played; does nothing elsewhere. Games call `proscaenium_vigilare` instead. | `insomnia_ponere("game", INSOMNIA_LUDUS)` |
 
 ### `res`
 

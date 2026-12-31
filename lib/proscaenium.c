@@ -2,6 +2,7 @@
 
 #include "proscaenium.h"
 #include "filum.h"
+#include "insomnia.h"
 #include "lectiones.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -32,7 +33,13 @@ proscaenium_fenestram_aperire (
     p->occulta = (configuratio->vexilla & FENESTRA_OCCULTA)
         != ZEPHYRUM;
     p->amissio   = PICTRIX_AMISSIO_NULLA;
+    p->fronte    = ZEPHYRUM;
     p->fenestra  = fenestra_creare(piscina, configuratio);
+    si (p->fenestra && p->occulta)
+    {
+        (vacuum)proscaenium_vigilare(p, configuratio->titulus, VERUM,
+            ZEPHYRUM);
+    }
     redde p->fenestra != NIHIL;
 }
 
@@ -118,6 +125,44 @@ proscaenium_machina_amissa (
         p->amissio = pictrix_amissa(p->pictrix);
     }
     redde p->amissio != PICTRIX_AMISSIO_NULLA;
+}
+
+i32
+proscaenii_vigilia (
+    b32 occulta,
+    b32 luditur,
+    b32 visibilis,
+    s64 tergum)
+{
+    si (occulta)
+    {
+        redde INSOMNIA_LUDUS;
+    }
+    redde luditur && visibilis && tergum < PROSCAENII_TERGUM
+        ? INSOMNIA_SPECTACULUM : INSOMNIA_NULLA;
+}
+
+i32
+proscaenium_vigilare (
+           Proscaenium* p,
+    constans character* ludus,
+                   b32  luditur,
+                   s64  nunc)
+{
+    i32 gradus = INSOMNIA_NULLA;
+
+    si (   p->fenestra
+        && _ambitum_legere(PROSCAENIUM_AMBITUS_SOPOR) == ZEPHYRUM)
+    {
+        si (p->fronte == ZEPHYRUM || fenestra_habet_focus(p->fenestra))
+        {
+            p->fronte = nunc;
+        }
+        gradus = proscaenii_vigilia(p->occulta, luditur,
+            fenestra_est_visibilis(p->fenestra), nunc - p->fronte);
+    }
+    (vacuum)insomnia_ponere(ludus, gradus);
+    redde gradus;
 }
 
 interior constans character*
@@ -259,6 +304,7 @@ proscaenium_claudere (
     relictae = proscaenium_pictricem_claudere(p);
     si (p->fenestra)
     {
+        (vacuum)insomnia_ponere(NIHIL, INSOMNIA_NULLA);
         fenestra_destruere(p->fenestra);
         p->fenestra = NIHIL;
     }
