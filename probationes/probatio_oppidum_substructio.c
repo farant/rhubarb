@@ -36,7 +36,7 @@ _altitudo (
     si (t->rupes && z > ORA)
     {
         /* extra oppidum lenior: ibi scalae descendunt */
-        y -= (z - ORA) * (x < U * -100 ? I : III);
+        y -= (z - ORA) * (lateris > U * LX ? I : III);
         y = y < FUNDUS ? FUNDUS : y;
     }
     redde y;
