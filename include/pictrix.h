@@ -53,6 +53,11 @@ nomen structura {
      * systematis (a I). Ad mensuram in charta debili. Direct3D solum;
      * charta quae deest: creare NIHIL reddit */
     i32 charta;
+    /* AMISSIO FICTA, ad probationes solum: post praesentationem N-tam
+     * pictrix se gerit quasi machina amissa sit (pictrix_amissa =
+     * PICTRIX_AMISSIO_FICTA); charta vera non tangitur. ZEPHYRUM:
+     * numquam */
+    i32 amissio_ficta;
 } PictrixOptiones;
 
 #define PICTRIX_META_FIXA_MAXIMA  8192
@@ -112,6 +117,30 @@ pictrix_monitum_legere (
     character* meta,
           i32  capacitas);
 
+/* MACHINA AMISSA: rector chartae restitutus, charta sublata aut
+ * suspensa. Pictrix amissa numquam redit: quadrum_incipere FALSUM
+ * reddit, nihil pingitur, nihil creatur; solvere et destruere licet.
+ * Res quas ansae nominant numerantur ut vivae donec solvuntur.
+ * Corpus Metal amissionem veram non novit (fictam solum). */
+nomen enumeratio {
+    PICTRIX_AMISSIO_NULLA = ZEPHYRUM,
+    PICTRIX_AMISSIO_SUSPENSA,    /* mandata HUIUS programmatis chartam
+                                  * suspenderunt */
+    PICTRIX_AMISSIO_SUBLATA,     /* charta remota aut rector
+                                  * renovatus vel restitutus */
+    PICTRIX_AMISSIO_RESTITUTA,   /* charta restituta, plerumque culpa
+                                  * programmatis alterius */
+    PICTRIX_AMISSIO_RECTORIS,    /* rector ipse defecit */
+    PICTRIX_AMISSIO_IGNOTA,      /* codex in pictrix_error_ultimus */
+    PICTRIX_AMISSIO_FICTA,       /* PictrixOptiones.amissio_ficta */
+    PICTRIX_AMISSIONES
+} PictrixAmissio;
+
+/* Reddit: causam (PictrixAmissio); ZEPHYRUM dum machina adest */
+i32
+pictrix_amissa (
+    constans Pictrix* pictrix);
+
 /* Quadrum incipere: meta ad aream fenestrae aptatur et colore
  * (RGBA, ut tabula_pixelorum.h) purgatur.
  *
@@ -134,7 +163,8 @@ pictrix_tabulam_pingere (
     constans TabulaPixelorum* tabula,
                          b32  miscere);
 
-/* Quadrum in schirmum mittere */
+/* Quadrum in schirmum mittere. FALSUM: non missum est; an machina
+ * amissa sit pictrix_amissa dicit */
 b32
 pictrix_praesentare (
     Pictrix* pictrix);

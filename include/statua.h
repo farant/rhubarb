@@ -82,6 +82,9 @@ nomen structura {
                          * infra limen est exciditur */
     b32 emissiva;       /* lucem neglegit */
     b32 bilateralis;    /* tergum quoque pingitur */
+    b32 translucida;    /* tenuis (petalum): facies a sole aversa per
+                         * lucem transmissam fere ut adversa lucet
+                         * (via lucis sola); emissiva praevalet */
     b32 nivalis;        /* NIVEM accipit: cum scaena nivem habet
                          * (StatuaPictrixLux.nix) facies sursum
                          * spectantes albescunt. Structor omnibus

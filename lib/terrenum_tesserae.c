@@ -564,11 +564,8 @@ _in_clivum (
 }
 
 /* SAXUM POSITUM: forma, gyrus et magnitudo ex cella rerum et semine
- * regionis (eadem semper eodem loco). Radius saxi in plano
- * SAXI_RADIUS_MINIMUS .. + SAXI_RADIUS_AUCTUS per scalam rei, parva
- * saepius quam magna; pars radii in humum mergitur. */
-#define SAXI_RADIUS_MINIMUS  0.45f
-#define SAXI_RADIUS_AUCTUS   1.6f
+ * regionis (eadem semper eodem loco); radius: terrenum_saxi_radius.
+ * Pars radii in humum mergitur. */
 #define SAXI_SEPULTURA       0.12f
 
 interior vacuum
@@ -584,7 +581,6 @@ _saxum_locare (
                           ^ (i32)c_z * 19349663u
                           ^ t->regio.semen * 83492791u;
                       f32 gyrus;
-                      f32 pars;
                       f32 radius;
                       f32 scala;
                       b32 in_schisto;
@@ -595,10 +591,8 @@ _saxum_locare (
     in_schisto  = t->tabularum > ZEPHYRUM && _schistus_adest(t, res);
     exitus->forma = in_schisto ? TERRENUM_TESSERAE_SAXA_MAXIMA
         + h % t->tabularum : h % t->formarum;
-    gyrus  = (f32)((h >> VIII) & 0xFFFFu) / 65536.0f * 6.2831853f;
-    pars   = (f32)((h >> XXIV) & 0xFFu) / 255.0f;
-    radius = (SAXI_RADIUS_MINIMUS + SAXI_RADIUS_AUCTUS * pars * pars)
-        * res->scala;
+    gyrus      = (f32)((h >> VIII) & 0xFFFFu) / 65536.0f * 6.2831853f;
+    radius     = terrenum_saxi_radius(&t->regio, cx, c_z, res->scala);
     scala      = radius / t->formae[exitus->forma].radius;
     rotatio.x  = 0.0f;
     rotatio.y  = (f32)sin((f64)(gyrus * 0.5f));
@@ -2878,14 +2872,14 @@ terrenum_tesserae_curare_circa (
                  f32  gressus_z,
                  i32  struendae)
 {
-    s32 tx;
-    s32 t_z;
-    s32 r;
-    s32 optima_x = ZEPHYRUM;
     CommentariiLinea* linea;
-    s32 optima_z = ZEPHYRUM;
-    i32 structae = ZEPHYRUM;
-    i32 k;
+                 s32  tx;
+                 s32  t_z;
+                 s32  r;
+                 s32  optima_x  = ZEPHYRUM;
+                 s32  optima_z  = ZEPHYRUM;
+                 i32  structae  = ZEPHYRUM;
+                 i32  k;
 
     si (!t)
     {

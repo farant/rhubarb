@@ -50,7 +50,20 @@ nomen structura {
               f32 medius[III];  /* color medius petrae, sRGB 0 .. 255;
                                  * sine petra cinereus */
               b32 petra;        /* imago petrae data est */
+              s32 lapides;      /* opus quadratum: lapides aequi per
+                                 * ordinem tegulae, quisque cellula una
+                                 * muri; 0: latitudines fortuitae */
 } MuriMateria;
+
+/* OPUS QUADRATUM: lapides aequi in ordinibus aequis, impares dimidio
+ * moti, ut cellulae muri. Qui videtur lapis is est qui cadit */
+nomen structura {
+    s32 lapides;        /* per latus tegulae, II .. XVI */
+    f64 iunctura;       /* latitudo tota, unitates muri */
+    f64 cellula;        /* mensura lapidis, unitates muri */
+    f64 ordo_altitudo;
+    f64 inaequalitas;   /* 0 .. 1: quantum toni lapidum differant */
+} MuriMateriaQuadrata;
 
 /*
  * muri_materia_generare - tegulas in piscina facere
@@ -70,5 +83,20 @@ muri_materia_generare (
                 f32  tegula,
                 i32  semen,
         MuriMateria* exitus);
+
+/*
+ * muri_materia_quadrata_generare - ut muri_materia_generare, sed
+ * tegula STRATA opere quadrato
+ *
+ * Redde: FALSUM ut illa, aut si forma prava
+ */
+b32
+muri_materia_quadrata_generare (
+                         Piscina* piscina,
+                  constans Imago* petra,
+                             f32  tegula,
+                             i32  semen,
+    constans MuriMateriaQuadrata* forma,
+                     MuriMateria* exitus);
 
 #endif /* MURI_MATERIA_H */

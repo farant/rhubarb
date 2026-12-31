@@ -60,7 +60,7 @@ nomen structura {
 
 /* materia arborum longinquarum generis g in statua longinqua
  * arborea: haec plus g */
-#define TERRENUM_STATUAE_MATERIA_LONGINQUA XIII
+#define TERRENUM_STATUAE_MATERIA_LONGINQUA XIV
 
 /* MATERIA RUPIS: tegula (color, relevum, tabula physica) quae in
  * facies praeruptas proicitur. Imagines NON copiantur: pixela

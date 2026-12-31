@@ -221,6 +221,75 @@ _sectio_subruti (
     CREDO_AEQUALIS_I32 (vorago_ludus_sigillum(&ludus), prima);
 }
 
+/* porta rotunda: cunei in terra non iacent, foramen sub pila altera
+ * venit et arcus totus cadit, pila altera stat */
+interior vacuum
+_sectio_arcus (
+    Piscina* piscina)
+{
+    constans character* textus = "<campus titulus=\"t\""
+        " aspectus=\"turris\" radius=\"20\"><foramen x=\"3\" z=\"9\""
+        " radius=\"2.2\" incrementum=\"0.01\"/><murus x=\"-6\" z=\"0\""
+        " x_finis=\"6\" z_finis=\"0\" crassitudo=\"1.5\""
+        " altitudo=\"0.6\" passus=\"1.2\" ordines=\"10\" pinnae=\"0\""
+        " porta=\"3\" portae_ordines=\"4\" arcus=\"verum\"/></campus>";
+    i32 cunei[II];      /* stantes initio et in fine */
+    i32 longe   = ZEPHYRUM;
+    i32 formae  = ZEPHYRUM;
+    i32 omnes;
+    i32 k;
+    i32 j;
+    i32 sigilla[II];
+
+    imprimere("--- arcus ---\n");
+    CREDO_NECESSE (vorago_campus_legere(chorda_ex_literis(textus,
+        piscina), &campus, piscina));
+    per (k = ZEPHYRUM; k < campus.formarum; k++)
+    {
+        formae += strncmp(campus.formae[k].titulus, "lapis_a", VII)
+            == ZEPHYRUM ? I : ZEPHYRUM;
+    }
+    CREDO_VERUM (formae > X);
+    CREDO_NECESSE (vorago_ludus_creare(&ludus, &campus, NIHIL,
+        piscina));
+    omnes = _stantes();
+    _gradi(0.0f, 0.0f, CC);
+    CREDO_AEQUALIS_I32 (_stantes(), omnes);
+    per (j = ZEPHYRUM; j < II; j++)
+    {
+        vorago_ludus_incipere(&ludus);
+        cunei[ZEPHYRUM]  = cunei[I] = ZEPHYRUM;
+        longe            = ZEPHYRUM;
+        dum (ludus.fauces.z > 0.1f && ludus.gradus < MM)
+        {
+            _gradi(0.0f, -1.0f, I);
+        }
+        _gradi(0.0f, 0.0f, CCC);
+        per (k = ZEPHYRUM; k < campus.numerus; k++)
+        {
+            constans Murus* w = campus.muri[ZEPHYRUM].murus;
+
+            si (campus.res[k].cellula
+                >= (i32)(w->ordines * w->loci * MURI_STRATA))
+            {
+                cunei[ZEPHYRUM]++;
+                cunei[I] += ludus.stantes[k] ? I : ZEPHYRUM;
+            }
+            longe += campus.res[k].x < -3.5f && !ludus.stantes[k] ? I
+                : ZEPHYRUM;
+        }
+        sigilla[j] = vorago_ludus_sigillum(&ludus);
+    }
+    imprimere("  lapides %u, formae sectorum %u, cunei %u, stant %u,"
+        " sigillum %08x\n", omnes, formae, cunei[ZEPHYRUM], cunei[I],
+        sigilla[ZEPHYRUM]);
+    CREDO_VERUM (cunei[ZEPHYRUM] >= V * III);
+    /* imi solius pilae stantis */
+    CREDO_VERUM (cunei[I] <= cunei[ZEPHYRUM] / VI);
+    CREDO_AEQUALIS_I32 (longe, ZEPHYRUM);
+    CREDO_AEQUALIS_I32 (sigilla[ZEPHYRUM], sigilla[I]);
+}
+
 /* iudicium vorago_mensurae.h: foramen minimum, per fundamenta omnia
  * ductum, murum quemque totum solvit */
 interior vacuum
@@ -364,6 +433,7 @@ principale (vacuum)
     _sectio_lapidum(piscina);
     _sectio_stantis(piscina);
     _sectio_subruti(piscina);
+    _sectio_arcus(piscina);
     _sectio_minimi(piscina);
     _sectio_incerti(piscina);
     _sectio_recusati(piscina);

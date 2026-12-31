@@ -178,6 +178,10 @@ structura Pictrix {
                             b32  purgare_profundum;
                              id* solvendae;
                             i32  solvendarum;
+                            i32  amissio;          /* PictrixAmissio;
+                                                    * hic ficta sola */
+                            i32  amissio_ficta;    /* restant tot
+                                                    * praesentationes */
 };
 
 hic_manens constans character UMBRATORES[] =
@@ -267,6 +271,20 @@ _errorem (
     }
     memcpy(p->error + longitudo, additum, reliquum);
     p->error[longitudo + reliquum] = '\0';
+}
+
+/* res nova creari licet? Machina amissa: negatur, error numeratur */
+interior b32
+_adest (
+               Pictrix* p,
+    constans character* titulus)
+{
+    si (p->amissio == PICTRIX_AMISSIO_NULLA)
+    {
+        redde VERUM;
+    }
+    _errorem(p, "machina amissa, res non creatur", titulus);
+    redde FALSUM;
 }
 
 /* error cum titulo rei et textu machinae: "nuntius: titulus: textus" */
@@ -1063,6 +1081,7 @@ pictrix_creare (
     memset(p, ZEPHYRUM, magnitudo(Pictrix));
     p->piscina    = piscina;
     p->sine_mora  = optiones->sine_mora;
+    p->amissio_ficta  = optiones->amissio_ficta;
     p->fixa_latitudo  = optiones->latitudo;
     p->fixa_altitudo  = optiones->altitudo;
     p->solvendae  = (id*)piscina_allocare_ordinatum(piscina,
@@ -1219,7 +1238,7 @@ pictrix_quadrum_incipere (
 {
     i32 k;
 
-    si (!p || !p->machina)
+    si (!p || !p->machina || p->amissio != PICTRIX_AMISSIO_NULLA)
     {
         redde FALSUM;
     }
@@ -1383,7 +1402,18 @@ pictrix_praesentare (
          * (mandata missa eas ipsa tenent donec perfecta) */
         _solvendas_solvere(p);
     }
-    redde VERUM;
+    si (p->amissio_ficta > ZEPHYRUM && --p->amissio_ficta == ZEPHYRUM)
+    {
+        p->amissio = PICTRIX_AMISSIO_FICTA;
+    }
+    redde p->amissio == PICTRIX_AMISSIO_NULLA;
+}
+
+i32
+pictrix_amissa (
+    constans Pictrix* p)
+{
+    redde p ? p->amissio : PICTRIX_AMISSIO_NULLA;
 }
 
 vacuum
@@ -1414,7 +1444,8 @@ pictrix_quadrum_legere (
     i32 numerus;
     i32 k;
 
-    si (!p || !p->meta || !pixela || !latitudo || !altitudo
+    si (!p || !p->meta || p->amissio != PICTRIX_AMISSIO_NULLA
+        || !pixela || !latitudo || !altitudo
         || p->latitudo * p->altitudo > capacitas)
     {
         redde FALSUM;
@@ -1466,7 +1497,7 @@ pictrix_copiam_creare (
              s32  index;
 
     copia.ansa = ZEPHYRUM;
-    si (!p || !p->copiae)
+    si (!p || !p->copiae || !_adest(p, titulus))
     {
         redde copia;
     }
@@ -1534,7 +1565,7 @@ pictrix_copiam_renovare (
             Copia* c;
               s32  index;
 
-    si (!p || !p->copiae)
+    si (!p || !p->copiae || p->amissio != PICTRIX_AMISSIO_NULLA)
     {
         redde FALSUM;
     }
@@ -1683,7 +1714,7 @@ pictrix_texturam_creare (
                i32  octeti;
 
     textura.ansa = ZEPHYRUM;
-    si (!p || !p->texturae)
+    si (!p || !p->texturae || !_adest(p, titulus))
     {
         redde textura;
     }
@@ -1907,7 +1938,7 @@ pictrix_apparatum_creare (
                  b32  bene = FALSUM;
 
     apparatus.ansa = ZEPHYRUM;
-    si (!p || !p->apparatus)
+    si (!p || !p->apparatus || !_adest(p, d ? d->titulus : NIHIL))
     {
         redde apparatus;
     }
@@ -2208,7 +2239,8 @@ pictrix_pingere (
                i32 pictae = ZEPHYRUM;
                i32 k;
 
-    si (!p || !p->meta || !pictiones || numerus == ZEPHYRUM)
+    si (   !p || !p->meta || !pictiones || numerus == ZEPHYRUM
+        || p->amissio != PICTRIX_AMISSIO_NULLA)
     {
         redde ZEPHYRUM;
     }
@@ -2305,7 +2337,7 @@ pictrix_metam_creare (
                s32  index;
 
     textura.ansa = ZEPHYRUM;
-    si (!p || !p->texturae)
+    si (!p || !p->texturae || !_adest(p, titulus))
     {
         redde textura;
     }

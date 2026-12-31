@@ -7,7 +7,7 @@
 # programma mutatur: novae post eas veniunt, prioribus mixtae.
 # Probatur: omnis cursus semel; gravis semper sola; leves duae ad summum;
 # nulla gravis plus quam ter transita; tesserae priores currunt; ordo
-# postea liber.
+# postea liber; mensura (-mensura, -quies) inter programmata mixta.
 # Exitus 0 sanum | 1 FRACTUM.
 set -u
 RADIX="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -19,6 +19,7 @@ RANDOM="${2:-7}"
 T="$(mktemp -d)"
 export ORDO_SEDES="$T/sedes" SERA_MACHINAE_VIA="$T/vetus.sera" ACTA="$T/acta"
 unset ORDO_INTUS SERA_MACHINAE_TENTA PROBATIONES_FILA
+export ORDO_LUDUS=0
 trap 'rm -rf "$T"' EXIT
 fracta=0
 credo () { if [ "$1" -eq 0 ]; then echo "  ok   $2"; else echo "  FRACTUM $2"; fracta=1; fi; }
@@ -69,7 +70,18 @@ printf "#!/bin/bash\nexec \"%s\" \"\$@\"\n" "$NOVUM" > "$V.nova"; chmod +x "$V.n
 mittere_v 5 levis 105 1
 wait "$sequens"; fin=$((SECONDS + 60)); until "$NOVUM" -quis | grep -q liber || [ $SECONDS -ge $fin ]; do sleep 0.5; done
 [ "$(cat "$T/sequens")" = 0 ] && [ "$(grep -c "^F" "$ACTA")" -eq 5 ] && [ "$(grep -c "^I" "$ACTA")" -eq 5 ]; credo $? "translatio: quinque cursus, quisque semel, vocans exspectans pergit"
-[ "$(sed -n "s/^I \(10[1-4]\) .*/\1/p" "$ACTA" | tr "\n" " ")" = "101 102 103 104 " ]; credo $? "priores ordine suo: $(awk "/^I/" "$ACTA" | cut -d" " -f2 | tr "\n" " ")"
+[ "$(sed -n "s/^I \(10[124]\) .*/\1/p" "$ACTA" | tr "\n" " ")" = "101 102 104 " ]; credo $? "graves priores ordine suo (levis 103 transire licet): $(awk "/^I/" "$ACTA" | cut -d" " -f2 | tr "\n" " ")"
 grep -q "^transit=1" "$ORDO_SEDES/cursus/$n/tessera"; credo $? "post translationem programma novum"
+# mensura: programma prius signum ignorat, sed ordinem servat; cursus
+# prioris programmatis aedificationem numquam tenet
+: > "$ACTA"
+mitte () { ( cd "$T/a$2" && "$1" -tace -dimitte "$3" bash "$T/opus.sh" "$4" "$5" "$6" ); }
+currit () { local k=$((SECONDS + 40)); until "$NOVUM" -quis | grep -q "CURRIT    $1 "; do [ $SECONDS -ge $k ] && return 1; sleep 0.2; done; }
+p="$(mitte "$PRIUS" 1 -gravis 201 gravis 8)"; m="$(mitte "$NOVUM" 2 -mensura 202 gravis 8)"
+currit "$p"; "$NOVUM" -quies 2> "$T/q"; [ $? -eq 0 ] && [ ! -s "$T/q" ] && ! grep -q '^F 201' "$ACTA"; credo $? "gravis programmatis prioris aedificationem non tenet"
+currit "$m"; l="$(mitte "$PRIUS" 3 -levis 203 levis 1)"; "$PRIUS" -quis > "$T/q"; grep -q "CURRIT    $m gravis " "$T/q" && grep -q "EXSPECTAT $l levis" "$T/q"; credo $? "programma prius mensuram gravem videt et ei cedit"
+"$NOVUM" -quies 2> "$T/q"; [ $? -eq 0 ] && grep -q "mensura $m currit" "$T/q" && grep -q '^F 202' "$ACTA"; credo $? "-quies mensuram inter cursus priores exspectat"
+fin=$((SECONDS + 60)); until "$NOVUM" -quis | grep -q liber || [ $SECONDS -ge $fin ]; do sleep 0.5; done
+[ "$(tr '\n' ' ' < "$ACTA")" = "I 201 gravis F 201 gravis I 202 gravis F 202 gravis I 203 levis F 203 levis " ]; credo $? "quisque semel, ordine suo, mensura sola"
 [ "$fracta" -eq 0 ] && echo "fumus ordo mixtus: sanum" || echo "fumus ordo mixtus: FRACTUM"
 exit "$fracta"
