@@ -1317,7 +1317,11 @@ stone golem and the rubble over the stairs; `-vorago` starts there, `-alchemista
 (`harena.bellum.per`), you cross a battlefield: an endless stream of enemies
 walks down three lanes, friendly towers shoot at them, and halfway you defend
 a crystal for 30 seconds before the way to the stairs opens; `-bellum` starts
-there. With `-gigas` you
+there. The deeper battlefields (floor 13 and on; `-hypogeum -solum 13`) ask for
+something else: trolls and rock golems come down the lanes, and ten of them
+must fall before the barrier drops. Alone you have an ally there: a character
+you didn't pick, with ten skill points placed by chance under the rules of the
+skill trees. With `-gigas` you
 fight one huge mossy golem instead; it also waits in the boss hall on every
 third floor. A second player can join there too.
 
@@ -1362,7 +1366,8 @@ down, so `-solum 7` is the battlefield.
 | `sermones` | Picks a line from any table and remembers what was heard, so nothing comes again soon. | `sermones_eligere(tabula, numerus, &memoria, &petitum, &sors)` |
 | `harena_vorago_campus` | Lays the table and furnishes the room (dining room or alchemist's lab) from a seed; the solid shape of every thing. | `harena_vorago_mensam_instruere(res, camera, semen)` |
 | `harena_vorago_pictura` | Draws it: cups, plates, potions, furniture, the shaft, and the camera that moves back from the table. | `harena_vorago_picturam_incipere(p, pictrix, &vorago)` |
-| `harena_bellum` | The rules of a battlefield floor: cross to the crystal, defend it, get to the stairs. | `harena_bellum_incipere(&bellum, &pugna, &mores, semen, profunditas)` |
+| `harena_bellum` | The rules of a battlefield floor: cross to the crystal, defend it, get to the stairs; deeper: beat ten bosses beside an ally. | `harena_bellum_incipere(&bellum, &pugna, &mores, semen, profunditas)` |
+| `commilito` | An ally the computer plays, on any floor: who it is and its skill build come from a seed, and each step it says what it wants to do. | `commilito_incipere(&c, semen, personarum, vetita, COMMILITO_PUNCTA)`, then `commilito_velle` and `commilito_gradi` each step |
 | `harena_bellum_campus` | Its map from a seed: lanes, ridges, towers. | `harena_bellum_campum_generare(semen, profunditas, &campus)` |
 | `harena_bellum_pictura` | Draws it: ground, towers and their shots, crystal, barrier, nests. | `harena_bellum_picturam_incipere(p, pictrix, &bellum)` |
 | `insidiae` | The chain machine alone: standing stones that topple, barrels, tripwires, and which of them sets off which. Exact rules, no physics, so the forecast is always what happens. | `insidiam_ponere(&i, INSIDIA_SAXUM, x, z, 1.0f, 0.0f)`, `insidiam_agere`, then `insidiae_gradi` each step |

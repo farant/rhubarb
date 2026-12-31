@@ -2655,6 +2655,13 @@ _descensum_agere (
         cursus->fractum = VERUM;
         redde;
     }
+    si (d->in_bello && d->bellum->victus)
+    {
+        imprimere("harena: dux %u victus, solum %d, gradus %u, vitae"
+            " %d %d\n", d->bellum->victi, d->bellum->profunditas,
+            d->adventus, cursus->pugna.athletae[ZEPHYRUM].vita,
+            cursus->pugna.athletae[I].vita);
+    }
     si (eventus == HARENA_DESCENSUS_LOCUS_NOVUS)
     {
         _picturam_novam(cursus);

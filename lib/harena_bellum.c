@@ -32,8 +32,10 @@
 #define ALTI_MORA        0.85f    /* inter globos turbae */
 #define ALTI_SUMMA       50u      /* locus ducibus et filiis restat */
 #define DUCIS_MOLES      0.8f
-#define LAPIDEI_VITA     XV       /* pars gigantis aulae */
-#define TRUCIS_VITA      XX
+#define LAPIDEI_VITA     XXII     /* pars gigantis aulae */
+#define TRUCIS_VITA      XXVIII
+#define DUX_LUSOREM      12.0f    /* commilito tanto longior videtur:
+                                   * duces lusorem petunt */
 #define DUCIS_PRIMI_MORA 2.0f
 #define DUCIS_MORA       7.0f     /* post ducem missum */
 #define DUCIS_SOLI_MORA  2.0f     /* campus ducibus vacuus */
@@ -555,7 +557,8 @@ _ducem_ducere (
                           f32  d    = (f32)sqrt((f64)(d_x * d_x
                               + d_z * d_z));
 
-        *spatium = k ? *spatium : d;
+        *spatium  = k ? *spatium : d;
+        d         += k && b->commilito.adest ? DUX_LUSOREM : 0.0f;
         si (a->actus != PUGNA_IACET && d < minima)
         {
             minima = d;

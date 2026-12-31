@@ -727,13 +727,16 @@ _duces_scribere (
 {
     character textus[C];
           b32 apertus  = FALSUM;
+          i32 visi     = ZEPHYRUM;
+          i32 x;
           i32 k;
 
+    /* supra lineas praemiorum, quae ab XXII incipiunt */
     si (b->patet)
     {
         si (b->patet_tempus < 5.0f)
         {
-            harena_scriptura_linea(s, XXII, VERUM, RGB(CCLV, CCXX,
+            harena_scriptura_linea(s, VI, VERUM, RGB(CCLV, CCXX,
                 CXX), "The barrier is down. Get to the stairs!");
         }
     }
@@ -741,15 +744,21 @@ _duces_scribere (
     {
         sprintf(textus, "Bosses beaten  %u of %u", b->victi,
             HARENA_BELLI_VINCENDI);
-        harena_scriptura_linea(s, XXII, VERUM, RGB(CCLV, CCXX, CXX),
+        harena_scriptura_linea(s, VI, VERUM, RGB(CCLV, CCXX, CXX),
             adventus < COMMILITONIS_GRADUS
             ? "Beat 10 bosses to drop the barrier" : textus);
         si (adventus >= COMMILITONIS_GRADUS)
         {
-            _partem_pingere(s, XXXIV, (f32)b->victi
+            _partem_pingere(s, XVI, (f32)b->victi
                 / (f32)HARENA_BELLI_VINCENDI, RGB(CCLV, CLXXX, LXXX));
         }
     }
+    per (k = ZEPHYRUM; k < HARENA_BELLI_DUCES; k++)
+    {
+        visi += harena_bellum_dux_auditur(b, k) ? I : ZEPHYRUM;
+    }
+    x = (LATITUDO + LINEARUM_SPATIUM - visi * (LINEAE_PLURIUM
+        + LINEARUM_SPATIUM)) / II;
     per (k = ZEPHYRUM; k < HARENA_BELLI_DUCES; k++)
     {
         si (!harena_bellum_dux_auditur(b, k))
@@ -759,10 +768,9 @@ _duces_scribere (
         }
         apertus = apertus || gigas_apertus(&b->duces[k]);
         _vitam_gigantis_pingere(s, &b->duces[k], p,
-            harena_bellum_ducis_mores(b, k), &s->vitae_visae[k],
-            (LATITUDO - II * LINEAE_PLURIUM - LINEARUM_SPATIUM) / II
-            + k * (LINEAE_PLURIUM + LINEARUM_SPATIUM), ALTITUDO - XII,
-            LINEAE_PLURIUM);
+            harena_bellum_ducis_mores(b, k), &s->vitae_visae[k], x,
+            ALTITUDO - XII, LINEAE_PLURIUM);
+        x += LINEAE_PLURIUM + LINEARUM_SPATIUM;
     }
     si (apertus)
     {

@@ -13,7 +13,7 @@
 #define EMPTIONES       CC        /* sortes summae: finis certus */
 #define PRINCIPALIS     0.6f      /* sors arboris principalis */
 #define VIDET           9.5f      /* hostem petit */
-#define CATENA          9.0f      /* ultra: ad ducem redit */
+#define CATENA          6.5f      /* ultra: ad ducem redit */
 #define COMITATUR       2.6f      /* iuxta ducem quiescit */
 #define ICTUS_PROPE     1.5f      /* praeter dimidiam scalam hostis */
 #define E_SPATIO        5.0f      /* unde iacit */
@@ -199,7 +199,7 @@ _hostis (
         si (   !c->adest || c->dormit || c->motus == PUGNA_MORITUR
             || c->motus == PUGNA_PARTITUR
             || _distantia(c->x - dux->x, c->z - dux->z) > CATENA
-            + E_SPATIO)
+            + 0.5f * E_SPATIO)
         {
             perge;
         }
