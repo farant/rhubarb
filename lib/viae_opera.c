@@ -268,7 +268,7 @@ _accessus_struere (
                        f32 z0    = k == ZEPHYRUM ? 0.0f : c->longitudo;
                        f32 z1    = k == ZEPHYRUM ? -ACCESSUS
                            : c->longitudo + ACCESSUS;
-                       f32 a     = _dorsum(c, z0) - 0.03f;
+                       f32 a     = _dorsum(c, z0);
                        f32 b     = _dorsum(c, z0) - ACCESSUS_IMUS;
         StereometriaVector intus = _v(0.0f, a - 50.0f, z0);
 
