@@ -566,7 +566,6 @@ _sectio_genera (
     CredoContextus* c)
 {
     (vacuum)c;
-    /* sine optione: nullum castellum */
     CREDO_AEQUALIS_I32((i32)harena_vorago_camerae_genus(IV, FALSUM),
         (i32)HARENA_CAMERA_CONVIVII);
     CREDO_AEQUALIS_I32((i32)harena_vorago_camerae_genus(XVI, FALSUM),
@@ -576,9 +575,7 @@ _sectio_genera (
     CREDO_AEQUALIS_I32((i32)harena_vorago_camerae_genus(IV, VERUM),
         (i32)HARENA_CAMERA_LUDI);
     CREDO_AEQUALIS_I32((i32)harena_vorago_camerae_genus(X, VERUM),
-        (i32)HARENA_CAMERA_OFFICINAE);
-    CREDO_AEQUALIS_I32((i32)harena_vorago_camerae_genus(XVI, VERUM),
-        (i32)HARENA_CAMERA_CONVIVII);
+        (i32)HARENA_CAMERA_LUDI);
 }
 
 hic_manens constans CredoSectio SECTIONES[] = {

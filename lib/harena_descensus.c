@@ -9,6 +9,8 @@
 #define EXITUS_VERSUS 0.5f     /* cosinus: scalam spectat */
 #define BELLI_PRAEDAE 0.3f     /* pars solita: turres semper necant */
 #define BELLI_NUMMI   40       /* solum unum: ultra nihil cadit */
+#define TURBAE_PRAEDAE 0.08f
+#define TURBAE_NUMMI  60
 
 
 /* ==================================================
@@ -49,6 +51,12 @@ harena_descensus_creare (
         magnitudo(HarenaBellum), VIII);
     d->circus   = (HarenaCircus*)piscina_allocare_ordinatum(piscina,
         magnitudo(HarenaCircus), VIII);
+    d->turba    = (HarenaTurba*)piscina_allocare_ordinatum(piscina,
+        magnitudo(HarenaTurba), VIII);
+    si (d->turba)
+    {
+        memset(d->turba, ZEPHYRUM, magnitudo(*d->turba));
+    }
     d->furtum   = (HarenaFurtum*)piscina_allocare_ordinatum(piscina,
         magnitudo(HarenaFurtum), VIII);
     si (d->furtum)
@@ -72,7 +80,8 @@ harena_descensus_creare (
     d->fauces    = harena_fauces_creare(piscina);
     redde d->saltus != NIHIL && d->carrus != NIHIL
         && d->vorago != NIHIL && d->bellum != NIHIL
-        && d->circus != NIHIL && d->furtum != NIHIL
+        && d->circus != NIHIL && d->turba != NIHIL
+        && d->furtum != NIHIL
         && d->dolia != NIHIL && d->machinae != NIHIL
         && d->fauces != NIHIL;
 }
@@ -110,6 +119,7 @@ harena_descensus_incipere (
                               i64  semen,
                               i32  athletarum)
 {
+    harena_ordo_incipere(&d->ordo, semen);
     d->semen             = semen;
     d->socius_exspectat  = FALSUM;
     d->in_bello          = FALSUM;
@@ -118,6 +128,7 @@ harena_descensus_incipere (
     d->in_circo          = FALSUM;
     d->in_furto          = FALSUM;
     d->in_voragine       = FALSUM;
+    d->in_turba          = FALSUM;
     _locum_novum(d);
     si (!harena_hypogeum_incipere(&d->hypogeum, pugna, mores->pugnae,
         mores->incolarum, athletarum, semen))
@@ -173,6 +184,7 @@ harena_descensus_profunditas (
         : d->in_furto ? d->furtum->profunditas
         : d->in_voragine ? d->vorago->profunditas
         : d->in_bello ? d->bellum->profunditas
+        : d->in_turba ? d->turba->profunditas
         : d->hypogeum.solum.profunditas;
 }
 
@@ -188,40 +200,52 @@ b32
 harena_descensus_extra_hypogeum (
     constans HarenaDescensus* d)
 {
-    redde harena_descensus_oculo_alio(d) || d->in_bello || d->in_furto;
+    redde harena_descensus_oculo_alio(d) || d->in_bello || d->in_turba
+        || d->in_furto;
+}
+
+/* genus cuius intervalla[] hic non ponitur numquam sua sponte venit */
+interior HarenaOrdoMores
+_mores_ordinis (
+    constans HarenaDescensusMores* mores,
+                              i32  athletarum)
+{
+    HarenaOrdoMores m;
+                s32 carri = mores->carrus_per;
+
+    memset(&m, ZEPHYRUM, magnitudo(m));
+    m.saltus_per = mores->saltus_per;
+    m.carrus_per = carri;
+    m.athletarum = athletarum;
+    /* solis a latere carri partem suam demunt */
+    m.intervalla[HARENA_DESCENSUS_SALTUS]   = carri > I
+        ? mores->saltus_per * carri / (carri - I)
+        : carri == I ? ZEPHYRUM : mores->saltus_per;
+    m.intervalla[HARENA_DESCENSUS_CIRCUS]   = mores->vehiculorum
+        ? mores->saltus_per * mores->circus_per : ZEPHYRUM;
+    m.intervalla[HARENA_DESCENSUS_VORAGO]   = mores->vorago_per;
+    m.intervalla[HARENA_DESCENSUS_BELLUM]   = mores->bellum_per;
+    m.intervalla[HARENA_DESCENSUS_FURTUM]   = mores->furtum_per;
+    m.intervalla[HARENA_DESCENSUS_LUDICRUM] = mores->ludicrum_per;
+    m.intervalla[HARENA_DESCENSUS_TURBA]    = mores->turba_per;
+    m.asseclae     = mores->asseclae;
+    m.puncta       = mores->puncta;
+    m.turba_puncta = mores->turba_puncta;
+    redde m;
 }
 
 HarenaDescensusLocus
 harena_descensus_locus (
     constans HarenaDescensusMores* mores,
+                              i64  semen,
+                              i32  athletarum,
                               s32  profunditas)
 {
-    si (   mores->asseclae > ZEPHYRUM
-        && harena_furti_solum_est(mores->furtum_per, profunditas)
-        /* carri ubique suos locos tenent */
-        && !harena_carrus_solum_est(mores->saltus_per,
-            mores->carrus_per, profunditas))
-    {
-        redde HARENA_DESCENSUS_FURTUM;
-    }
-    si (harena_saltus_solum_est(mores->saltus_per, profunditas))
-    {
-        si (   mores->vehiculorum && harena_circus_solum_est(
-            mores->saltus_per, mores->carrus_per, mores->circus_per,
-            profunditas))
-        {
-            redde HARENA_DESCENSUS_CIRCUS;
-        }
-        redde harena_carrus_solum_est(mores->saltus_per,
-            mores->carrus_per, profunditas)
-            ? HARENA_DESCENSUS_CARRUS : HARENA_DESCENSUS_SALTUS;
-    }
-    si (harena_vorago_solum_est(mores->vorago_per, profunditas))
-    {
-        redde HARENA_DESCENSUS_VORAGO;
-    }
-    redde harena_bellum_solum_est(mores->bellum_per, profunditas)
-        ? HARENA_DESCENSUS_BELLUM : HARENA_DESCENSUS_HYPOGEUM;
+      HarenaOrdoMores m = _mores_ordinis(mores, athletarum);
+    HarenaOrdoSolorum o;
+
+    harena_ordo_incipere(&o, semen);
+    redde harena_ordo_locus(&o, &m, profunditas);
 }
 
 interior PugnaMores
@@ -282,6 +306,12 @@ _pro_hypogeo_incipere (
             profunditas);
         d->in_bello = VERUM;
     }
+    alioquin si (locus == HARENA_DESCENSUS_TURBA)
+    {
+        harena_turba_incipere(d->turba, pugna, &saltantium,
+            mores->gigantis, d->semen, profunditas);
+        d->in_turba = VERUM;
+    }
     alioquin si (locus == HARENA_DESCENSUS_FURTUM)
     {
         si (pugna->athletarum == I)
@@ -292,8 +322,10 @@ _pro_hypogeo_incipere (
             d->in_furto = VERUM;
         }
     }
-    alioquin si (locus == HARENA_DESCENSUS_VORAGO)
+    alioquin si (locus == HARENA_DESCENSUS_VORAGO
+        || locus == HARENA_DESCENSUS_LUDICRUM)
     {
+        d->vorago->ludicra  = locus == HARENA_DESCENSUS_LUDICRUM;
         d->in_voragine = harena_vorago_incipere(d->vorago, pugna,
             &saltantium, d->semen, profunditas);
     }
@@ -371,6 +403,17 @@ harena_descensus_in_voraginem (
 }
 
 b32
+harena_descensus_in_ludicrum (
+                  HarenaDescensus* d,
+                            Pugna* pugna,
+    constans HarenaDescensusMores* mores,
+                              s32  profunditas)
+{
+    redde _pro_hypogeo_incipere(d, pugna, mores, profunditas,
+        HARENA_DESCENSUS_LUDICRUM);
+}
+
+b32
 harena_descensus_in_bellum (
                   HarenaDescensus* d,
                             Pugna* pugna,
@@ -379,6 +422,17 @@ harena_descensus_in_bellum (
 {
     redde _pro_hypogeo_incipere(d, pugna, mores, profunditas,
         HARENA_DESCENSUS_BELLUM);
+}
+
+b32
+harena_descensus_in_turbam (
+                  HarenaDescensus* d,
+                            Pugna* pugna,
+    constans HarenaDescensusMores* mores,
+                              s32  profunditas)
+{
+    redde _pro_hypogeo_incipere(d, pugna, mores, profunditas,
+        HARENA_DESCENSUS_TURBA);
 }
 
 b32
@@ -402,14 +456,12 @@ _locum_proprium_incipere (
     constans HarenaDescensusMores* mores,
                               s32  profunditas)
 {
-    HarenaDescensusMores solita = *mores;
-    HarenaDescensusLocus locus;
+         HarenaOrdoMores m      = _mores_ordinis(mores,
+             pugna->athletarum);
+    HarenaDescensusLocus locus  = harena_ordo_locus(&d->ordo, &m,
+        profunditas);
 
-    si (pugna->athletarum > I)
-    {
-        solita.asseclae = ZEPHYRUM;    /* furtum uni tantum est */
-    }
-    locus = harena_descensus_locus(&solita, profunditas);
+    harena_ordo_notare(&d->ordo, &m, profunditas, locus);
     redde locus != HARENA_DESCENSUS_HYPOGEUM
         && (_pro_hypogeo_incipere(d, pugna, mores, profunditas, locus)
         || ((locus == HARENA_DESCENSUS_CARRUS
@@ -430,6 +482,7 @@ _infra_pergere (
 
     /* amuleta et corda addita hypogeum interim servavit */
     d->in_bello     = FALSUM;
+    d->in_turba     = FALSUM;
     d->in_saltu     = FALSUM;
     d->in_carro     = FALSUM;
     d->in_circo     = FALSUM;
@@ -620,6 +673,116 @@ _bellum_agere (
         si (d->post_casum > HARENA_DESCENSUS_CASUS && petitur)
         {
             harena_bellum_resurgere(b, pugna, &leges);
+            d->post_casum = ZEPHYRUM;
+        }
+    }
+    redde HARENA_DESCENSUS_PERGIT;
+}
+
+/* modi in turba electi modis cuiusque adduntur; vocans suos ante gradum
+ * reponit */
+interior vacuum
+_auctus_addere (
+    HarenaDescensus* d)
+{
+    constans i32* modi = d->turba->aucta.modi;
+             i32  k;
+
+    per (k = ZEPHYRUM; k < PUGNA_ATHLETAE; k++)
+    {
+        d->iactus.modi[k]         |= modi[TURBA_AUCTUS_GLANS];
+        d->iactus.arci[k]         |= modi[TURBA_AUCTUS_ARCUS];
+        d->ictus.lusores[k].modi  |= modi[TURBA_AUCTUS_ICTUS];
+    }
+}
+
+/* mundus stat dum eligitur: nihil novi pingitur aut sonat */
+interior vacuum
+_eventus_vacare (
+    HarenaDescensus* d,
+              Pugna* pugna)
+{
+    pugna->eventuum              = ZEPHYRUM;
+    d->iactus.missilia.eventuum  = ZEPHYRUM;
+    d->ictus.eventuum            = ZEPHYRUM;
+    d->merces.capti              = ZEPHYRUM;
+    d->merces.emit               = FALSUM;
+    d->merces.negat              = FALSUM;
+    pugna_elementa_eventus_vacare(&d->elementa.leges);
+}
+
+interior HarenaDescensusEventus
+_turbam_agere (
+                  HarenaDescensus* d,
+                            Pugna* pugna,
+    constans HarenaDescensusMores* mores,
+           constans PugnaVoluntas* voluntates,
+                              b32  petitur)
+{
+       HarenaTurba* t      = d->turba;
+        PugnaMores  leges  = _mores_saltus(d, mores);
+      PugnaAthleta  priores[PUGNA_ATHLETAE];
+ HarenaMercesMores  mercium;
+               i32  habiti[TURBA_AUCTUS_NODORUM];
+
+    si (t->eligit)
+    {
+        harena_turba_eligere(t, pugna, &leges, voluntates,
+            d->iactus.voluntates);
+        _eventus_vacare(d, pugna);
+        redde HARENA_DESCENSUS_PERGIT;
+    }
+    habiti[TURBA_AUCTUS_GLANS]  = d->iactus.modi[ZEPHYRUM];
+    habiti[TURBA_AUCTUS_ARCUS]  = d->iactus.arci[ZEPHYRUM];
+    habiti[TURBA_AUCTUS_ICTUS]  = d->ictus.lusores[ZEPHYRUM].modi;
+    t->facies.vita_addita       = d->hypogeum.vita_addita;
+    t->facies.amuleta           = d->hypogeum.amuleta;
+    memcpy(priores, pugna->athletae, magnitudo(priores));
+    si (mores->mercium)
+    {
+        mercium              = *mores->mercium;
+        mercium.praeda.pars  *= t->nummi < TURBAE_NUMMI
+            ? TURBAE_PRAEDAE : 0.0f;
+        harena_merces_ante(&d->merces, &mercium, &t->facies, pugna);
+    }
+    harena_turba_gradi(t, pugna, &leges, voluntates);
+    si (mores->mercium)
+    {
+        harena_merces_post(&d->merces, &mercium, &t->facies, pugna,
+            mores->pugnae, voluntates, priores, PUGNA_DT);
+        t->nummi += d->merces.capti;
+        si (t->gigas_victus)
+        {
+            d->merces.victi[EXPERIENTIA_GIGAS]++;
+            praeda_spargere(&d->merces.praeda, t->scala_x, 0.0f,
+                t->scala_z, mores->mercium->gigantis);
+        }
+    }
+    _ictus_agere(d, pugna, mores);
+    si (mores->iactus)
+    {
+        harena_iactus_gradi(&d->iactus, mores->iactus, &t->facies,
+            pugna, mores->pugnae, mores->incolarum, PUGNA_DT);
+    }
+    si (mores->elementa)
+    {
+        harena_elementa_gradi(&d->elementa, mores->elementa, &t->facies,
+            mores->iactus ? &d->iactus.missilia : NIHIL, pugna,
+            mores->pugnae, PUGNA_DT);
+    }
+    harena_turba_post(t, pugna, &leges, habiti,
+        d->iactus.voluntates[ZEPHYRUM].telum
+            ? (i32)TURBA_AUCTUS_ARCUS : (i32)TURBA_AUCTUS_GLANS);
+    si (harena_turba_peractum(t))
+    {
+        redde _infra_pergere(d, pugna, mores, t->profunditas);
+    }
+    si (pugna->exitus == PUGNA_PERDITA)
+    {
+        d->post_casum++;
+        si (d->post_casum > HARENA_DESCENSUS_CASUS && petitur)
+        {
+            harena_turba_resurgere(t, pugna, &leges);
             d->post_casum = ZEPHYRUM;
         }
     }
@@ -838,6 +1001,10 @@ _locum_agere (
             && !pugna->athletae[k].prior_ictus);
     }
     d->adventus++;
+    si (d->in_turba)
+    {
+        _auctus_addere(d);
+    }
     pugna_ictus_ante(&d->ictus, pugna);
     si (mores->fauces && harena_descensus_extra_hypogeum(d))
     {
@@ -859,6 +1026,10 @@ _locum_agere (
     {
         redde _bellum_agere(d, pugna, mores, voluntates, petitur);
     }
+    si (d->in_turba)
+    {
+        redde _turbam_agere(d, pugna, mores, voluntates, petitur);
+    }
     si (d->in_voragine)
     {
         redde _voraginem_agere(d, pugna, mores, voluntates);
@@ -876,14 +1047,23 @@ harena_descensus_gradi (
            constans PugnaVoluntas* voluntates,
                               f32  dimidium)
 {
+                      b32 turba = d->in_turba;
                       b32 docet = d->in_bello
                           || !harena_descensus_extra_hypogeum(d);
+                      i32 victi[EXPERIENTIAE_FONTES];
    HarenaDescensusEventus eventus = _locum_agere(d, pugna, mores,
        voluntates, dimidium);
 
     /* post damna omnia. In circo et saltu limaces redeunt: nihil
      * docent */
-    si (docet && eventus == HARENA_DESCENSUS_PERGIT)
+    si (turba && eventus == HARENA_DESCENSUS_PERGIT)
+    {
+        memset(victi, ZEPHYRUM, magnitudo(victi));
+        experientia_victos_numerare(pugna, victi);
+        d->merces.victi[EXPERIENTIA_TURBA] += victi[EXPERIENTIA_LIMAX]
+            + victi[EXPERIENTIA_SPORA];
+    }
+    alioquin si (docet && eventus == HARENA_DESCENSUS_PERGIT)
     {
         experientia_victos_numerare(pugna, d->merces.victi);
     }
@@ -915,6 +1095,11 @@ harena_descensus_socium_ponere (
     {
         harena_bellum_socium_ponere(d->bellum, pugna, &saltantium,
             adest);
+        redde;
+    }
+    si (d->in_turba)
+    {
+        harena_turba_socium_ponere(d->turba, pugna, &saltantium, adest);
         redde;
     }
     si (d->in_voragine)
@@ -961,6 +1146,10 @@ harena_descensus_automaton (
     si (d->in_bello)
     {
         redde harena_bellum_automaton(d->bellum, pugna, athleta);
+    }
+    si (d->in_turba)
+    {
+        redde harena_turba_automaton(d->turba, pugna, athleta);
     }
     si (d->in_voragine)
     {

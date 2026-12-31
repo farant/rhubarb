@@ -12,8 +12,9 @@
 
   <interrogatio genus="quid">
     <quaestio! (>which dungeon floors are hole floors?
-    <responsum symbolum="harena_vorago_solum_est" via="lib/harena_vorago.c">Floor 4 and then every so many floors
-      (setting harena.vorago.per), but never a floor with the golem
-      boss.</responsum>
+    <responsum symbolum="harena_ordo_locus" via="lib/harena_ordo.c">The seed decides, see harena_ordo: about one in
+      harena.vorago.per floors, but never a floor with a boss or a
+      minecart. The toy castle takes turns with the other
+      holes.</responsum>
   </interrogatio>
 </interrogationes>

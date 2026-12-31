@@ -4,6 +4,7 @@
 #include "credo.h"
 #include "possessiones.h"
 #include "possessiones_discrimen.h"
+#include <stddef.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -99,6 +100,19 @@ _sectio_octeti (
     possessiones_incipere(&A);
     B = A;
     per (k = ZEPHYRUM; k < (i32)magnitudo(B); k += XIII)
+    {
+        character prior = octeti[k];
+
+        octeti[k]  = (character)(prior ^ I);
+        taciti    += possessiones_discernere(&A, &B, NIHIL, NIHIL)
+            == ZEPHYRUM;
+        octeti[k]  = prior;
+    }
+    /* gradus XIII campum quattuor octetorum transilire potest: artes
+     * dense */
+    per (k = (i32)offsetof(Possessiones, artes);
+        k < (i32)(offsetof(Possessiones, artes) + magnitudo(B.artes));
+        k += IV)
     {
         character prior = octeti[k];
 

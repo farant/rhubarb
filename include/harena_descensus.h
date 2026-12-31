@@ -34,7 +34,9 @@
 #include "harena_iactus.h"
 #include "harena_machinae.h"
 #include "harena_merces.h"
+#include "harena_ordo.h"
 #include "harena_saltus.h"
+#include "harena_turba.h"
 #include "harena_vorago.h"
 #include "piscina.h"
 #include "pugna.h"
@@ -63,21 +65,14 @@ nomen structura {
                            s32  bellum_per;
                            s32  circus_per;
                            s32  furtum_per;
+                           s32  ludicrum_per;
                            s32  asseclae;     /* quot lusor habeat: sine
                                                * eis furtum abest */
+                           s32 turba_per;
+                           s32 turba_puncta; /* minimum */
+                           s32 puncta;       /* lusoris primi impensa */
                            s32 machinae;     /* harena.machinae */
 } HarenaDescensusMores;
-
-/* qualia sola descensus habeat */
-nomen enumeratio {
-    HARENA_DESCENSUS_HYPOGEUM = ZEPHYRUM,
-    HARENA_DESCENSUS_SALTUS,
-    HARENA_DESCENSUS_CARRUS,
-    HARENA_DESCENSUS_VORAGO,
-    HARENA_DESCENSUS_BELLUM,
-    HARENA_DESCENSUS_CIRCUS,
-    HARENA_DESCENSUS_FURTUM
-} HarenaDescensusLocus;
 
 nomen enumeratio {
     HARENA_DESCENSUS_PERGIT = ZEPHYRUM,
@@ -109,6 +104,9 @@ nomen structura {
                                      * hypogeo, potentiae lusoris manent */
       HarenaCircus* circus;
                b32  in_circo;       /* item; oculus post vehiculum */
+        HarenaOrdoSolorum  ordo;           /* quae sola iam fuerint */
+       HarenaTurba* turba;
+               b32  in_turba;       /* item, ut in_bello */
       HarenaFurtum* furtum;
                b32  in_furto;       /* item; oculus obliquus, lusor ipse
                                      * assecla sua est */
@@ -180,6 +178,14 @@ harena_descensus_in_voraginem (
     constans HarenaDescensusMores* mores,
                               s32  profunditas);
 
+/* idem in castello ligneo, quo bestiae ludunt */
+b32
+harena_descensus_in_ludicrum (
+                  HarenaDescensus* d,
+                            Pugna* pugna,
+    constans HarenaDescensusMores* mores,
+                              s32  profunditas);
+
 /* idem in circo vehiculorum (harena_circus.h) */
 b32
 harena_descensus_in_circum (
@@ -196,15 +202,26 @@ harena_descensus_in_furtum (
     constans HarenaDescensusMores* mores,
                               s32  profunditas);
 
-/* quale solum  sit cum ex superiore descenditur */
+/* quale solum sit cum ex superiore descenditur (harena_ordo.h), quasi
+ * lusor idem a primo venisset */
 HarenaDescensusLocus
 harena_descensus_locus (
     constans HarenaDescensusMores* mores,
+                              i64  semen,
+                              i32  athletarum,
                               s32  profunditas);
 
 /* idem in campo belli (harena_bellum.h) */
 b32
 harena_descensus_in_bellum (
+                  HarenaDescensus* d,
+                            Pugna* pugna,
+    constans HarenaDescensusMores* mores,
+                              s32  profunditas);
+
+/* idem in campo turbae (harena_turba.h) */
+b32
+harena_descensus_in_turbam (
                   HarenaDescensus* d,
                             Pugna* pugna,
     constans HarenaDescensusMores* mores,

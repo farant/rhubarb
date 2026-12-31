@@ -1355,17 +1355,29 @@ and how much trouble each way holds (`-divisae`). Now and then a heart floats
 at the top of a high jump or on the hardest way, more often when you are hurt.
 Every
 second one that is left is a kart race of three laps against five of the other
-characters (`harena.circus.per`; floors 8, 20 and 32, `-circus`): A drives, X
-brakes, B or a trigger hops and drifts, and a long drift gives a boost. On floor 4, and
-then every few floors (`harena.vorago.per`), you are a hole instead: you
+characters (`harena.circus.per`, `-circus`): A drives, X
+brakes, B or a trigger hops and drifts, and a long drift gives a boost. On some
+floors (`harena.vorago.per`) you are a hole instead: you
 swallow the things on a table, then the whole room, then a hall with a
-stone golem and the rubble over the stairs; `-vorago` starts there, `-alchemista` in the alchemist's lab with two trolls (every second hole floor), `-ludicrum` in the courtyard of a wooden toy castle that two monsters have set up on their table (every third hole floor, only with this option). On floor 7, and then every few floors
-(`harena.bellum.per`), you cross a battlefield: an endless stream of enemies
+stone golem and the rubble over the stairs; `-vorago` starts there, `-alchemista` in the alchemist's lab with two trolls (floors 7 to 10, 19 to 22 and so on), `-ludicrum` in the courtyard of a wooden toy castle that two monsters have set up on their table (`harena.ludicrum.per`; it takes turns with the other holes). From floor 7 on, some floors
+(`harena.bellum.per`) are a warzone: you cross a battlefield: an endless stream of enemies
 walks down three lanes, friendly towers shoot at them, and halfway you defend
 a crystal for 30 seconds before the way to the stairs opens; `-bellum` starts
-there. With `-gigas` you
+there. On a swarm floor monsters
+stream in from every side of an open field for five minutes. The fallen leave lights,
+and each full bar offers three powers that last for this floor; then a giant
+comes. `-turba` starts there; in an ordinary descent it turns up from floor 8 on
+(`harena.turba.per`), once the first player has spent 10 skill points
+(`harena.turba.puncta`). With `-gigas` you
 fight one huge mossy golem instead; it also waits in the boss hall on every
 third floor. A second player can join there too.
+
+Which floor is which: floor 1 and every third floor (the bosses) are ordinary
+ones, and minecarts are on floors 5, 11, 17 and so on. All other floors are drawn
+with the seed (`harena_ordo`): never the same kind twice in a row, and a kind you
+have not met for a while becomes more likely. Another `-semen` gives another
+order. With one or two seedlings in your purse the stealing level comes on floor
+2 or 4. A `per` setting of 0 removes a kind.
 
 With `-insidiae` you start in a trap room, for one player: vanish (F, or Y
 on a gamepad), place standing stones, barrels and tripwires (L or a trigger;
@@ -1430,6 +1442,9 @@ down, so `-solum 7` is the battlefield.
 | `harena_bellum` | The rules of a battlefield floor: cross to the crystal, defend it, get to the stairs. | `harena_bellum_incipere(&bellum, &pugna, &mores, semen, profunditas)` |
 | `harena_bellum_campus` | Its map from a seed: lanes, ridges, towers. | `harena_bellum_campum_generare(semen, profunditas, &campus)` |
 | `harena_bellum_pictura` | Draws it: ground, towers and their shots, crystal, barrier, nests. | `harena_bellum_picturam_incipere(p, pictrix, &bellum)` |
+| `harena_turba` | The rules of a swarm floor: hold out five minutes, collect lights, beat the giant. | `harena_turba_gradi(&turba, &pugna, &mores, voluntates)` |
+| `harena_turba_pictura` | Draws it: the field, the lights, the blasts, the stairs. | `harena_turba_picturam_incipere(p, pictrix, &turba)` |
+| `turba_auctus` | Which three power-ups a full bar offers, and which are already taken. | `turba_auctus_offerre(&aucta, habiti, telum, laesus, &sors, oblati)` |
 | `insidiae` | The chain machine alone: standing stones that topple, barrels, tripwires, and which of them sets off which. Exact rules, no physics, so the forecast is always what happens. | `insidiam_ponere(&i, INSIDIA_SAXUM, x, z, 1.0f, 0.0f)`, `insidiam_agere`, then `insidiae_gradi` each step |
 | `harena_insidiae` | The trap room: being unseen, placing pieces in lines, curious monsters, what a chain does to them and the wave at its end. | `harena_insidiae_gradi(&h, &pugna, &mores, voluntates, &struens)` in place of `pugna_gradi` |
 | `harena_insidiae_pictura` | Draws and sounds it: hall, pieces, fire on the wire, thought bubbles, supplies, the count. | `harena_insidiarum_picturam_gradui(p, pictura, &pugna)` |
@@ -1457,6 +1472,7 @@ down, so `-solum 7` is the battlefield.
 | `harena_machinae_pictura` | Draws doors, lanterns, chains, brackets, lifts and mills, smoothly between two steps; throws sparks and plays the sounds. | `harena_machinae_locare(p, machinae, hypogeum, index, pars)` |
 | `harena_ictus_pictura` | Draws what the melee skills do: flying blades, the whirlwind, the frost ring, the shaken ground, and swings in the colour of their element. The dungeon and the open world both use it. | `harena_ictus_locare(p, &ictus, &pugna, index, pars)` |
 | `harena_mores` | Numbers of camera and effects, as settings. | `harena_mores_instituere(tabula, &mores, &causa)` |
+| `harena_ordo` | Which kind of floor comes next in the dungeon. Boss floors and minecarts are fixed; every other floor is drawn with the seed from a table of kinds that this depth and this player allow, never the same kind twice in a row. A new kind is one line in the table. | `harena_ordo_locus(&o, &mores, floor)`, then `harena_ordo_notare(...)` |
 | `harena_musica` | Which piece of music the place wants: one for each look of the floors, for each boss while it is awake, and for each special kind of floor. | `harena_musica_carmen(&d)` |
 | `harena_sonus` | A sound for each event of the fight. | `harena_sonum_gradui(&sonus, &pugna)` |
 | `harena_acta` | Records and replays the player's input. | `harena_acta_addere(&acta, voluntates)` |

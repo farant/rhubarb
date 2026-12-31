@@ -28,6 +28,9 @@ hic_manens constans ConstitutioMos MORES[] = {
     { "artes.experientia.trux", CONSTITUTIO_NUMERUS,
       FONS(EXPERIENTIA_TRUX), "0", "10000", "5",
       "XP for a troll" },
+    { "artes.experientia.turba", CONSTITUTIO_NUMERUS,
+      FONS(EXPERIENTIA_TURBA), "0", "10000", "1",
+      "XP for each monster on a swarm floor" },
     { "artes.gradus.primus", CONSTITUTIO_NUMERUS,
       offsetof(ExperientiaMores, primus), "1", "10000", "5",
       "XP from level 1 to level 2" },
@@ -46,6 +49,7 @@ experientia_mores_ordinarii (vacuum)
     m.fontes[EXPERIENTIA_SPORA]  = V;
     m.fontes[EXPERIENTIA_GIGAS]  = C;
     m.fontes[EXPERIENTIA_TRUX]   = C;
+    m.fontes[EXPERIENTIA_TURBA]  = I;     /* centeni cadunt */
     m.primus                     = LX;
     m.crescit                    = XL;
     redde m;

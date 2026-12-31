@@ -73,6 +73,27 @@ _ludum_parare (
     redde l;
 }
 
+/* semen primum quo @profunditas @locus est */
+interior i64
+_semen_loci (
+    constans HarenaDescensusMores* mores,
+             HarenaDescensusLocus  locus,
+                              s32  profunditas)
+{
+    i64 semen;
+
+    per (semen = I; semen < M; semen++)
+    {
+        si (harena_descensus_locus(mores, semen, I, profunditas)
+            == locus)
+        {
+            redde semen;
+        }
+    }
+    CREDO_VERUM(FALSUM);
+    redde I;
+}
+
 interior HarenaDescensusEventus
 _gradus (
             Ludus* l,
@@ -322,8 +343,9 @@ _sectio_circus (
     l->mores.circus_per   = II;
     harena_hypogeum_viaticum(&l->d.hypogeum, &l->p, &v);
     v.profunditas        = VII;
-    CREDO_VERUM(harena_descensus_ex_viatico(&l->d, &l->p, &l->mores, IV,
-        &v));
+    CREDO_VERUM(harena_descensus_ex_viatico(&l->d, &l->p, &l->mores,
+        _semen_loci(&l->mores, HARENA_DESCENSUS_CIRCUS, VIII), &v));
+    l->d.hypogeum.transitus = I;         /* solum VII ipsum non luditur */
     per (k = ZEPHYRUM; k < GRADUS_MAXIMI
         && harena_descensus_profunditas(&l->d) < IX; k++)
     {
@@ -352,7 +374,7 @@ _sectio_circus (
     CREDO_FALSUM(l->p.athletae[ZEPHYRUM].alienus);
 }
 
-/* ex solo tertio in voraginem, inde in quintum; nummi mensae in
+/* ex solo primo in voraginem, inde in tertium; nummi mensae in
  * peculium eunt, vita manet */
 interior vacuum
 _sectio_vorago (
@@ -367,13 +389,13 @@ _sectio_vorago (
 
     (vacuum)c;
     l->mores.vorago_per = VI;
-    l->mores.saltus_per = ZEPHYRUM;     /* V hypogeum sit */
+    l->mores.saltus_per = ZEPHYRUM;     /* II nihil aliud sit */
     harena_hypogeum_viaticum(&l->d.hypogeum, &l->p, &v);
-    v.profunditas        = III;
+    v.profunditas        = I;
     CREDO_VERUM(harena_descensus_ex_viatico(&l->d, &l->p, &l->mores, IV,
         &v));
     per (k = ZEPHYRUM; k < GRADUS_MAXIMI
-        && harena_descensus_profunditas(&l->d) < V; k++)
+        && harena_descensus_profunditas(&l->d) < III; k++)
     {
         si (_gradus(l, harena_descensus_automaton(&l->d, &l->p,
             ZEPHYRUM)) == HARENA_DESCENSUS_FRACTUS)
@@ -386,20 +408,20 @@ _sectio_vorago (
             ante     = l->d.merces.peculium.nummi;
             vita     = (f32)l->p.athletae[ZEPHYRUM].vita;
             CREDO_AEQUALIS_S32(harena_descensus_profunditas(&l->d),
-                (s32)IV);
+                (s32)II);
             CREDO_VERUM(harena_descensus_extra_hypogeum(&l->d));
         }
     }
     CREDO_VERUM(devorat);
     CREDO_FALSUM(harena_descensus_extra_hypogeum(&l->d));
-    CREDO_AEQUALIS_S32(harena_descensus_profunditas(&l->d), (s32)V);
+    CREDO_AEQUALIS_S32(harena_descensus_profunditas(&l->d), (s32)III);
     CREDO_VERUM(l->d.merces.peculium.nummi > ante + VI);
     CREDO_VERUM((f32)l->p.athletae[ZEPHYRUM].vita >= vita);
     CREDO_FALSUM(l->p.athletae[ZEPHYRUM].alienus);
     CREDO_VERUM(l->p.athletae[ZEPHYRUM].y > -1.0f);
 }
 
-/* furtum: solo XIV primum, bestiolam habenti, uni lusori; vita et
+/* furtum: bestiolam habenti, uni lusori; vita et
  * auctus manent, glandes corvi in peculium eunt, solum XV sequitur */
 interior vacuum
 _sectio_furtum (
@@ -410,33 +432,34 @@ _sectio_furtum (
                b32  furatus  = FALSUM;
                s32  ante     = ZEPHYRUM;
                s32  vita     = ZEPHYRUM;
+               i64  semen;
                s32  k;
 
     (vacuum)c;
     l->mores.furtum_per  = XVIII;
     l->mores.carrus_per  = II;
     l->mores.asseclae    = I;
+    semen = _semen_loci(&l->mores, HARENA_DESCENSUS_FURTUM, XIV);
     per (k = I; k < XL; k++)
     {
-        CREDO_VERUM((harena_descensus_locus(&l->mores, k)
-            == HARENA_DESCENSUS_FURTUM)
-            == (k == XIV || k == XXXII));
-        CREDO_VERUM((harena_descensus_locus(&l->mores, k)
+        CREDO_VERUM((harena_descensus_locus(&l->mores, semen, I, k)
             == HARENA_DESCENSUS_CARRUS) == (k % VI == V));
+        CREDO_VERUM(harena_descensus_locus(&l->mores, semen, II, k)
+            != HARENA_DESCENSUS_FURTUM);
     }
     l->mores.asseclae = ZEPHYRUM;
-    CREDO_VERUM(harena_descensus_locus(&l->mores, XIV)
+    CREDO_VERUM(harena_descensus_locus(&l->mores, semen, I, XIV)
         != HARENA_DESCENSUS_FURTUM);
-    l->mores.asseclae    = II;
+    l->mores.asseclae    = I;
     l->mores.furtum_per  = ZEPHYRUM;
-    CREDO_VERUM(harena_descensus_locus(&l->mores, XIV)
+    CREDO_VERUM(harena_descensus_locus(&l->mores, semen, I, XIV)
         != HARENA_DESCENSUS_FURTUM);
     l->mores.furtum_per  = XVIII;
 
     harena_hypogeum_viaticum(&l->d.hypogeum, &l->p, &v);
     v.profunditas = XIII;
-    CREDO_VERUM(harena_descensus_ex_viatico(&l->d, &l->p, &l->mores, IV,
-        &v));
+    CREDO_VERUM(harena_descensus_ex_viatico(&l->d, &l->p, &l->mores,
+        semen, &v));
     l->d.merces.peculium.res[PECULIUM_ASSECLA]  = II;
     l->d.merces.peculium.formae[ZEPHYRUM]       = ASSECLA_FLOS;
     l->d.merces.peculium.formae[I]              = ASSECLA_FLOS;
@@ -490,7 +513,8 @@ _sectio_furtum (
 }
 
 /* quis locus in quoque solo sit, cum mores ordinarii OMNES valent:
- * carrus semper post voraginem venit, quae scalam hypogei non habet */
+ * quem harena_descensus_locus dicit, undecumque venitur (vorago scalam
+ * hypogei non habet) */
 interior vacuum
 _sectio_ordo (
     CredoContextus* c)
@@ -512,22 +536,41 @@ _sectio_ordo (
         l->mores.carrus_per   = visus.carrus_per;
         l->mores.vorago_per   = visus.vorago_per;
         l->mores.bellum_per   = visus.bellum_per;
+        l->mores.furtum_per   = visus.furtum_per;
+        l->mores.ludicrum_per = visus.ludicrum_per;
+        l->mores.turba_per    = visus.turba_per;
+        l->mores.turba_puncta = visus.turba_puncta;
+        l->mores.asseclae     = (s32)(semen % IV);
+        l->mores.puncta       = semen % II ? XX : ZEPHYRUM;
         per (k = ZEPHYRUM; k < CD
             && harena_descensus_profunditas(&l->d) < XIX; k++)
         {
             s32 solum = harena_descensus_profunditas(&l->d);
 
+            HarenaDescensusLocus locus = harena_descensus_locus(
+                &l->mores, semen, I, solum);
+
             CREDO_AEQUALIS_S32((s32)l->d.in_carro,
                 (s32)(solum % VI == V));
-            CREDO_AEQUALIS_S32((s32)l->d.in_voragine,
-                (s32)(solum % VI == IV));
-            CREDO_AEQUALIS_S32((s32)l->d.in_saltu,
-                (s32)(solum % VI == II && solum != VIII));
-            CREDO_AEQUALIS_S32((s32)l->d.in_circo,
-                (s32)(solum == VIII));
-            CREDO_AEQUALIS_S32((s32)l->d.in_bello,
-                (s32)(solum % VI == I && solum > I));
+            CREDO_VERUM(l->d.in_carro
+                == (locus == HARENA_DESCENSUS_CARRUS));
             CREDO_VERUM(l->d.in_voragine
+                == (locus == HARENA_DESCENSUS_VORAGO
+                || locus == HARENA_DESCENSUS_LUDICRUM));
+            CREDO_VERUM(!l->d.in_voragine
+                || (l->d.vorago->genus == HARENA_CAMERA_LUDI)
+                == (locus == HARENA_DESCENSUS_LUDICRUM));
+            CREDO_VERUM(l->d.in_saltu
+                == (locus == HARENA_DESCENSUS_SALTUS));
+            CREDO_VERUM(l->d.in_circo
+                == (locus == HARENA_DESCENSUS_CIRCUS));
+            CREDO_VERUM(l->d.in_bello
+                == (locus == HARENA_DESCENSUS_BELLUM));
+            CREDO_VERUM(l->d.in_furto
+                == (locus == HARENA_DESCENSUS_FURTUM));
+            CREDO_VERUM(l->d.in_turba
+                == (locus == HARENA_DESCENSUS_TURBA));
+            CREDO_VERUM(l->d.in_voragine || l->d.in_furto
                 || !l->p.athletae[ZEPHYRUM].alienus);
             /* finis cuiusque loci cogitur */
             l->p.exitus             = PUGNA_PUGNATUR;
@@ -536,6 +579,8 @@ _sectio_ordo (
             l->d.vorago->descendit  = CD;
             l->d.bellum->finis      = CD;
             l->d.circus->finis      = CD;
+            l->d.furtum->finis      = CD;
+            l->d.turba->finis       = CD;
             si (!harena_descensus_extra_hypogeum(&l->d))
             {
                 l->d.hypogeum.transitus = I;
@@ -558,28 +603,24 @@ _sectio_bellum (
 {
              Ludus* l       = _ludum_parare(IV);
     HarenaViaticum  v;
+               i64  semen;
                i32  k;
 
     (vacuum)c;
     l->mores.carrus_per = II;
     l->mores.vorago_per = VI;
     l->mores.bellum_per = VI;
-    CREDO_AEQUALIS_I32((i32)harena_descensus_locus(&l->mores, I),
-        (i32)HARENA_DESCENSUS_HYPOGEUM);
-    CREDO_AEQUALIS_I32((i32)harena_descensus_locus(&l->mores, II),
-        (i32)HARENA_DESCENSUS_SALTUS);
-    CREDO_AEQUALIS_I32((i32)harena_descensus_locus(&l->mores, IV),
-        (i32)HARENA_DESCENSUS_VORAGO);
-    CREDO_AEQUALIS_I32((i32)harena_descensus_locus(&l->mores, V),
-        (i32)HARENA_DESCENSUS_CARRUS);
-    CREDO_AEQUALIS_I32((i32)harena_descensus_locus(&l->mores, VI),
-        (i32)HARENA_DESCENSUS_HYPOGEUM);
-    CREDO_AEQUALIS_I32((i32)harena_descensus_locus(&l->mores, VII),
-        (i32)HARENA_DESCENSUS_BELLUM);
+    semen = _semen_loci(&l->mores, HARENA_DESCENSUS_BELLUM, VII);
+    CREDO_AEQUALIS_I32((i32)harena_descensus_locus(&l->mores, semen, I,
+        I), (i32)HARENA_DESCENSUS_HYPOGEUM);
+    CREDO_AEQUALIS_I32((i32)harena_descensus_locus(&l->mores, semen, I,
+        V), (i32)HARENA_DESCENSUS_CARRUS);
+    CREDO_AEQUALIS_I32((i32)harena_descensus_locus(&l->mores, semen, I,
+        VI), (i32)HARENA_DESCENSUS_HYPOGEUM);
     harena_hypogeum_viaticum(&l->d.hypogeum, &l->p, &v);
     v.profunditas = VI;
-    CREDO_VERUM(harena_descensus_ex_viatico(&l->d, &l->p, &l->mores, IV,
-        &v));
+    CREDO_VERUM(harena_descensus_ex_viatico(&l->d, &l->p, &l->mores,
+        semen, &v));
     per (k = ZEPHYRUM; k < GRADUS_MAXIMI
         && harena_descensus_profunditas(&l->d) < VII; k++)
     {
@@ -593,6 +634,37 @@ _sectio_bellum (
     CREDO_AEQUALIS_S32(harena_descensus_profunditas(&l->d), (s32)VII);
     CREDO_VERUM(l->d.in_bello);
     CREDO_VERUM(harena_descensus_extra_hypogeum(&l->d));
+}
+
+/* turba: casus quisque semel, et fonte suo, docet */
+interior vacuum
+_sectio_turba_docet (
+    CredoContextus* c)
+{
+    Ludus* l = _ludum_parare(III);
+      i32  k;
+
+    (vacuum)c;
+    CREDO_VERUM(harena_descensus_in_turbam(&l->d, &l->p, &l->mores, X));
+    per (k = ZEPHYRUM; k < GRADUS_MAXIMI && l->d.in_turba; k++)
+    {
+        l->p.athletae[ZEPHYRUM].vita = C;
+        si (_gradus(l, harena_descensus_automaton(&l->d, &l->p,
+            ZEPHYRUM)) == HARENA_DESCENSUS_FRACTUS)
+        {
+            frange;
+        }
+        si (k % MMM == ZEPHYRUM)
+        {
+            imprimere("MENSURA %u victi %u turba %u gigantes %u\n", k,
+                l->d.turba->victi,
+                l->d.merces.victi[EXPERIENTIA_TURBA],
+                l->d.merces.victi[EXPERIENTIA_GIGAS]);
+        }
+    }
+    CREDO_VERUM(l->d.merces.victi[EXPERIENTIA_TURBA] > L);
+    CREDO_AEQUALIS_I32(l->d.merces.victi[EXPERIENTIA_TURBA],
+        l->d.turba->victi);
 }
 
 /* glans: copia, refectio, petitio, dolia; sine numeris eius nihil */
@@ -880,6 +952,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "vorago", _sectio_vorago, _parare, _purgare, NIHIL, NIHIL },
     { "ordo", _sectio_ordo, _parare, _purgare, NIHIL, NIHIL },
     { "bellum", _sectio_bellum, _parare, _purgare, NIHIL, NIHIL },
+    { "turba docet", _sectio_turba_docet, _parare, _purgare, NIHIL,
+      NIHIL },
     { "cursus", _sectio_cursus, _parare, _purgare, NIHIL, NIHIL },
     { "exitus", _sectio_exitus, _parare, _purgare, NIHIL, NIHIL },
     { "casus", _sectio_casus, _parare, _purgare, NIHIL, NIHIL },
