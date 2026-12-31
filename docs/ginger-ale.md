@@ -383,6 +383,29 @@ sizes, clothes and colours.
 | `incola_vita` | Where villagers go, when they stop, step aside and chat. Draws nothing. | `incola_vitam_creare(piscina, &rete, semen, 20)` |
 | `incola_vita_pictura` | Puts the villagers of `incola_vita` into the scene. | `incola_vitam_locare(pictura, index, x, z)` |
 
+### `motus`
+
+Watching and judging how two-legged figures move. `bin/motus_inspector FIGURE`
+lists what is broken in every animation; `-charta OUT.html` writes a page to
+watch it from all sides, `-tabula OUT.png` a picture sheet.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `sceletus` | Finds the joints of any two-legged model; angles, limits, soles, centre of weight. | `sceletus_legere(&s, statua, tituli, piscina)` |
+| `motus_acta` | Records a movement frame by frame and works out when each foot stands. | `motus_acta_ex_cyclo(&a, &s, 0, "walk", natura, piscina)` |
+| `motus_iudex` | Finds what is broken: backward knees, sliding feet, hands inside the body, jerks. | `motus_iudicare(&acta, vitia, 128)` |
+| `motus_charta` | One HTML page to scrub through the movements from all sides. | `motus_chartam_incipere(&c, &s, "fox", piscina)` |
+| `motus_tabula` | One picture of a movement: eight moments from the side and the front. | `motus_tabulam_pingere(&imago, &acta, vitia, numerus, piscina)` |
+| `pendula` | Tail, ears, bag and pan swing behind any posture. | `pendula_agere(&p, matrices, &locatio, ventus, dt)` |
+| `artus` | Hand to a point, feet onto uneven ground, head towards a target, within the limits of the joints. | `artus_bracchium_tendere(&s, matrices, 0, meta, 1.0f)` |
+| `gressus` | Walking and running worked out from leg length and speed; the standing foot never slides. | `gressum_parare(&g, &s, 1.2f, NIHIL)` |
+
+### `motus_figurae`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `motus_figurae` | The list of all figures built in code, so that each is checked. | `motus_figuram_struere(0, &figura, piscina)` |
+
 ### `pulvis`
 
 | Module | What it is for | Start with |

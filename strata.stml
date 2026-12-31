@@ -24,7 +24,7 @@
   <stratum titulus="systema"
            descriptio="bibliothecae generales rhubarb: nihil de machina ludorum sciunt">
     <familia titulus="fundamentum"
-             moduli="latina piscina chorda chorda_aedificator xar tabula_dispersa
+             moduli="latina piscina chorda base64 chorda_aedificator xar tabula_dispersa
                      internamentum utf8 via friatio fortuita sors selectio ansae
                      circulus atomus memoria_custodita"/>
     <familia titulus="hospes" descriptio="capita systematum operativorum"
@@ -249,6 +249,10 @@
              descriptio="athletae qui eligi possunt: titulus, statua, portata"/>
     <familia titulus="heros" moduli="heros heros_motus heros_plagula heros_vulpes membrum_flexum" utitur="incola"
              descriptio="figurae lusorum domi factae: ossa, corpus, motus"/>
+    <familia titulus="motus" utitur="heros" moduli="sceletus motus_acta motus_iudex motus_charta motus_tabula pendula artus gressus"
+             descriptio="motus figurarum inspecti: ossa cum finibus, acta, iudex, charta"/>
+    <familia titulus="motus_figurae" utitur="heros incola" moduli="motus_figurae"
+             descriptio="omnes figurae domi factae, ut motus earum iudicentur"/>
     <familia titulus="incola" moduli="incola incola_fabrica incola_instrumenta incola_motus incola_vita incola_vita_pictura"
              descriptio="incolae ex praescripto: corpus, vestes, res, motus communes"/>
     <familia titulus="partes_hypogei"
