@@ -424,6 +424,13 @@ ambulator_scansionem_curare (
     {
         redde FALSUM;
     }
+    /* scansio altera (mundus.c, per cellas soli, bulla tenta, cyclis
+     * figurae) tacet dum haec valet: aliter quod haec recusat aut
+     * dimittit illa statim prehenderet */
+    si (s->figura_valet)
+    {
+        lusor->forma.cyclus_pendendi = -I;
+    }
     si (!bulla)
     {
         s->soluta = VERUM;
