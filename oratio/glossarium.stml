@@ -1,6 +1,7 @@
 <glossarium versio="1" nota="glossarium domus: fons primus quaesitionis (oratio-spec par. IV); canon oratio/grammatica/glossarium.canon; iudicium bin/canon_examen oratio/glossarium.stml">
 
-  <!-- ================= LATINA ==========       Formae explicitae cum accidentibus universalibus (spec par. V):
+  <!-- ================= LATINA =================
+       Formae explicitae cum accidentibus universalibus (spec par. V):
        persona I II III, numerus singularis/pluralis, tempus, modus, vox.
        Formae plicatae ut in tabula WORDS (minusculae, u/v, i/j) quaeruntur. -->
 
@@ -2694,8 +2695,24 @@
   </vocabulum>
   <vocabulum lemma="plicatio" lingua="latina" classis="substantivum" nota="actus plicandi (Vitr.); incola.c 2026-12-30">
     <forma textus="plicatio" casus="nominativus" numerus="singularis" genus="femininum"/>
-=======
+  </vocabulum>
   <vocabulum lemma="carrarius" lingua="latina" classis="adiectivum" nota="ad carros pertinens (Latinum medium): via carraria = via qua carri vehuntur (Anglice 'cart road'); oppidum_rete.h 2026-12-30">
     <forma textus="carraria" casus="nominativus" numerus="singularis" genus="femininum"/>
+  </vocabulum>
+  <vocabulum lemma="procyon" lingua="latina" classis="substantivum" nota="Procyon lotor, bestia larvata (Linnaeus); heros_procyon.h 2026-12-30">
+    <forma textus="procyon"/>
+    <forma textus="procyonis"/>
+  </vocabulum>
+  <vocabulum lemma="torsus" lingua="latina" classis="substantivum" nota="truncus corporis (Latinum recens); heros_procyon.c 2026-12-30">
+    <forma textus="torsus"/>
+  </vocabulum>
+  <vocabulum lemma="vibrissa" lingua="latina" classis="substantivum" nota="pilus narium aut rostri (Fest. vibrissae); heros_procyon.c 2026-12-30">
+    <forma textus="vibrissa"/>
+  </vocabulum>
+  <vocabulum lemma="tessello" lingua="latina" classis="verbum" nota="tessellis distinguo (cf. Suet. tessellatus); heros_vulpes.c 2026-12-30">
+    <forma textus="tessellare"/>
+  </vocabulum>
+  <vocabulum lemma="carpus" lingua="latina" classis="substantivum" nota="iunctura manus (Cels.); heros.h 2026-12-30">
+    <forma textus="carpus"/>
   </vocabulum>
 </glossarium>

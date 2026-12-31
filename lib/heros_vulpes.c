@@ -415,11 +415,11 @@ _rem_pingere (
         casus P_SACCUS:
         {
             /* linteum plicatum, pannus viridis insutus */
-            StereometriaVector q   = t->locus;
-                           f32 dz  = q.z + 0.60f;
-                           f32 dy  = q.y - 1.38f;
-                           f32 a   = dz * 0.92f + dy * 0.38f;
-                           f32 b   = dy * 0.92f - dz * 0.38f;
+            StereometriaVector q = t->locus;
+                           f32 discessus_z = q.z + 0.60f;
+                           f32 dy = q.y - 1.38f;
+                           f32 a = discessus_z * 0.92f + dy * 0.38f;
+                           f32 b = dy * 0.92f - discessus_z * 0.38f;
 
             si (   q.x > 0.55f && _modulus(a) < 0.085f
                 && _modulus(b) < 0.095f)
@@ -939,18 +939,19 @@ _tunicam (
         c.columnae  = III;
         per (o = ZEPHYRUM; o < IV; o++)
         {
-            hic_manens constans f32 LAPELLA[IV][III] = {
+            hic_manens constans f32 MARGINES[IV][III] = {
                 /* y, gradus interior, exterior */
                 { 2.44f, 40.0f, 62.0f }, { 2.33f, 37.0f, 66.0f },
                 { 2.16f, 35.0f, 52.0f }, { 2.00f, 33.0f, 36.0f }
             };
-            f32 y = LAPELLA[o][ZEPHYRUM];
+            f32 y = MARGINES[o][ZEPHYRUM];
             i32 j;
 
             c.centra[o] = _v(0.0f, y, 0.0f);
             per (j = ZEPHYRUM; j < III; j++)
             {
-                f32 g = LAPELLA[o][I] + (LAPELLA[o][II] - LAPELLA[o][I])
+                f32 g = MARGINES[o][I] + (MARGINES[o][II]
+                    - MARGINES[o][I])
                     * (f32)j * 0.5f;
                 f32 r = j == I ? 0.045f : 0.012f;
                 f32 x = y > 2.4f ? 0.405f : 0.437f;
