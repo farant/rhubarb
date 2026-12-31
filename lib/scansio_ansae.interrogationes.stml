@@ -1,0 +1,19 @@
+<interrogationes unitas="scansio_ansae">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I find ledges and sills that a character can hold on any model?
+    <responsum symbolum="scansio_facies_struere scansio_ansae scansio_ansas_quaerere">Give
+      the finished Statua to scansio_facies_struere. It marks every
+      nearly level edge that sticks out and has room for fingers above
+      it. scansio_ansas_quaerere lists the holds near a point. Nothing
+      is placed by hand.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make rock climbable everywhere but a plaster wall only by its ledges?
+    <responsum symbolum="scansio_facies_struere">Pass one flag per
+      material in liberae. On a material marked VERUM the hands may grip
+      the plain surface. On others only holds count.</responsum>
+  </interrogatio>
+
+</interrogationes>

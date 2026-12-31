@@ -607,16 +607,8 @@ _apertum (
                             f32  x,
                             f32  z)
 {
-    f32 altissimum = -1.0e9f;
-    i32 k;
-
-    per (k = ZEPHYRUM; f->aperturae && k < f->aperturarum; k++)
-    {
-        f32 d = terrenum_aperturae_altitudo(&f->aperturae[k], x, z);
-
-        altissimum = d > altissimum ? d : altissimum;
-    }
-    redde altissimum;
+    redde terrenum_aperturarum_altitudo(f->aperturae, f->aperturarum,
+        x, z);
 }
 
 /* centrum in granito (aut nullae petrae datae sunt) */
@@ -1137,6 +1129,46 @@ _extensum (
         + (d < 0.0f ? -d : d) * dimidium_d;
 }
 
+/* viae ostiorum e solido schisti: tabula cuius medium extra viam iacet
+ * in eam tamen longe porrigitur, ergo ad marginem praeciditur */
+interior vacuum
+_vias_aperire (
+     constans TerrenumMolesForma* f,
+      constans GranitumIuncturae* iuncturae,
+                         Solidum* s)
+{
+    s32 i;
+    s32 j;
+    s32 k;
+
+    si (!f->aperturae || f->aperturarum == ZEPHYRUM)
+    {
+        redde;
+    }
+    per (k = ZEPHYRUM; k < s->longa; k++)
+    {
+        per (j = ZEPHYRUM; j < s->alta; j++)
+        {
+            f32* ordo = s->valores + ((memoriae_index)k
+                * (memoriae_index)s->alta + (memoriae_index)j)
+                * (memoriae_index)s->lata;
+
+            per (i = ZEPHYRUM; i < s->lata; i++)
+            {
+                StereometriaVector p = _ex_petra(iuncturae,
+                    stereometria_vector(
+                        s->origo.x + (f32)i * SCHISTI_CELLA,
+                        s->origo.y + (f32)j * SCHISTI_CELLA,
+                        s->origo.z + (f32)k * SCHISTI_CELLA));
+                               f32 apertum = _apertum(f, p.x, p.z)
+                                   + TERRENUM_APERTURAE_LAXITAS;
+
+                ordo[i] = apertum > ordo[i] ? apertum : ordo[i];
+            }
+        }
+    }
+}
+
 /* SCHISTUS tesserae: solidum proprium in axibus PETRAE (tabulae
  * craticulam sequuntur, ergo margines acuti sunt); craticula in
  * multiplis cellae, eadem omnibus tesseris */
@@ -1403,6 +1435,7 @@ _schistum_struere (
             }
         }
     }
+    _vias_aperire(f, &iuncturae, solidum);
     si (!solidum_reticulum_acutum(solidum, labor, 1.0f, &anguli,
         &triangula))
     {
@@ -1548,6 +1581,11 @@ _ruinam_struere (
                 XXV + k * XVI, RIVUS_RUINAE, semen);
             gyrus = 6.2831853f * _fortuna(a, b, XXVI + k * XVI,
                 RIVUS_RUINAE, semen);
+            /* tabula iuxta viam ostii iacens in eam porrigeretur */
+            si (_apertum(f, x, z) > -dimidia_longa)
+            {
+                perge;
+            }
             _tabulam_delapsam(stereometria_vector(x, solum - 0.12f
                 + 0.42f * (f32)k, z), gyrus, dimidia_longa,
                 dimidia_longa * 0.62f, crassa, fortunae, e);
@@ -1684,8 +1722,8 @@ _tofum_vestire (
     campus.n            = c->n;
     campus.origo_x      = c->origo_x;
     campus.origo_z      = c->origo_z;
-    si (!terrenum_tofum_struere(f->tofus, &campus, x0, z0, latus, labor,
-        labor, &tofi))
+    si (!terrenum_tofum_struere(f->tofus, &campus, x0, z0, latus,
+        f->aperturae, f->aperturarum, labor, labor, &tofi))
     {
         redde FALSUM;
     }

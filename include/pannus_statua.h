@@ -59,7 +59,9 @@ nomen structura {
     constans PannusStatuaMembrum* membra;
                           i32  membrorum;
           PannusStatuaInnixum  innixum;
-                  PannusMores  mores;
+                          b32  humi;       /* vestis longa: ora infra
+                                            * plantas non cadit */
+                  PannusMores mores;
 } PannusStatuaForma;
 
 nomen structura PannusStatua PannusStatua;

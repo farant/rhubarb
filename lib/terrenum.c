@@ -2388,6 +2388,25 @@ terrenum_aperturae_altitudo (
     redde margo < intus ? margo : intus;
 }
 
+f32
+terrenum_aperturarum_altitudo (
+    constans TerrenumApertura* aperturae,
+                          i32  numerus,
+                          f32  x,
+                          f32  z)
+{
+    f32 altissimum = -1.0e9f;
+    i32 k;
+
+    per (k = ZEPHYRUM; aperturae && k < numerus; k++)
+    {
+        f32 d = terrenum_aperturae_altitudo(&aperturae[k], x, z);
+
+        altissimum = d > altissimum ? d : altissimum;
+    }
+    redde altissimum;
+}
+
 b32
 terrenum_apertura_tangit (
     constans TerrenumApertura* a,

@@ -16,7 +16,7 @@
 /* locus: unitates; persona II alta est */
 #define FOCI_DISTANTIA    1.75f
 #define FOCI_RADIUS       0.6f
-#define FOCI_AREA         0.7f      /* sine herba */
+#define FOCI_AREA         1.05f     /* sine herba */
 #define FOCI_GRADUS       0.35f     /* quantum supra aut infra pedes */
 #define PARTES_FOCI       VIII
 #define OCULI_LONGE       5.4f /* a medio inter focum et personam*/
