@@ -14,6 +14,7 @@
 #define RIVUS_SCALARUM   17u
 #define RIVUS_FRONTIUM   19u
 #define RIVUS_DOMORUM    23u
+#define RIVUS_CAMINORUM   71u
 #define RIVUS_LIMITUM    29u
 #define RIVUS_ARCUUM     31u
 #define RIVUS_VIAE_TRITAE 37u
@@ -489,6 +490,9 @@ _aedificium (
     a->series  = series;
     a->semen   = fixus_dispersio(p->semen, (i32)p->o->aedificiorum,
         RIVUS_DOMORUM);
+    /* domus quattuor tres caminum habent */
+    a->caminus = genus == OPPIDUM_DOMUS && fixus_fortuitum(ZEPHYRUM,
+        RIVUS_CAMINORUM, a->semen) < FIXUS_UNUM * III / IV;
     p->o->aedificiorum++;
     redde a;
 }

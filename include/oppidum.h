@@ -111,6 +111,7 @@ nomen structura {
     s32 hiatus;          /* porta: latitudo viae sub ea */
     s32 fornix;          /* porta: altitudo viae sub ea */
     s32 frons;           /* ecclesia: -I aut I, quo area iaceat */
+    b32 caminus;         /* domus: focus intus, fumarium in tecto */
     i32 semen;           /* minutiae (fenestrae, caminus) */
 } OppidumAedificium;
 
@@ -180,10 +181,11 @@ nomen structura {
     s32 y;
 } OppidumCella;
 
-/* pars faciei ab alio modulo occupata: t0 .. t1 ab angulo sinistro (0
- * superioris, III inferioris), altitudo a limine. aedificium -I: puteus
- * alibi pingitur */
-#define OPPIDUM_OCCUPATA_MAXIMA     XVI
+/* PARS PARIETIS ab alio petita (officina, taberna): res domesticae et
+ * fenestrae absunt, viae minuuntur. t0, t1: partes ab angulo sinistro
+ * faciei (0 superioris, III inferioris); altitudo supra limen.
+ * aedificium -I: puteus areae ab alio pingitur (oppidum_munia.h) */
+#define OPPIDUM_OCCUPATORUM_MAXIMUM XVI
 
 nomen structura {
     s32 aedificium;
@@ -209,6 +211,9 @@ nomen structura {
                   s32 latus_portae;
                   s32 cellarum;
          OppidumCella cellae[OPPIDUM_CELLAE_MAXIMAE];
+    /* post oppidum_struere: nulla; vocans addit */
+                  s32 occupatorum;
+     OppidumOccupatum occupata[OPPIDUM_OCCUPATORUM_MAXIMUM];
     /* SOLUM: altitudines punctorum, ordo z primus; spatium ad opus
      * proximum (negativum intra opus) */
                   s32* altitudines;
@@ -217,9 +222,6 @@ nomen structura {
                   s32* trita;
       OppidumAltitudo  altitudo;
       constans vacuum* datum;
-    /* vacua post oppidum_struere; vocans implet */
-                  s32 occupatorum;
-     OppidumOccupatum occupata[OPPIDUM_OCCUPATA_MAXIMA];
 } Oppidum;
 
 /* CX x XC, viae IV, frontes VI .. X, turris XXX, suburbium III */

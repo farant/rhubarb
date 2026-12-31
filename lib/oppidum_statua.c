@@ -1,8 +1,9 @@
 /* oppidum_statua.c - vide oppidum_statua.h */
 #include "oppidum_statua.h"
 #include "oppidum_rete.h"
-#include "oppidum_supellex.h"
-#include "oppidum_supellex_statua.h"
+#include "oppidum_apparatus.h"
+#include "oppidum_facies.h"
+#include "apparatus_italicus.h"
 #include "fixus.h"
 #include "muri.h"
 #include "muri_statua.h"
@@ -835,139 +836,45 @@ _ostium (
 }
 
 /* fenestrae et ianua faciei a ad b, a limine ad cornicem */
-/* an apertura in situ q arcum viae tangat (oppidum_rete.h) */
-interior b32
-_sub_arcu (
-    constans Oppidum* o,
-               Locus  q,
-                 f32  semi,
-                 f32  imum,
-                 f32  summum)
-{
-    f32 u = (f32)OPPIDUM_UNITAS;
-
-    redde oppidum_sub_arcu(o, (s32)(q.x * u), (s32)(q.z * u),
-        (s32)(semi * u), (s32)(imum * u), (s32)(summum * u));
-}
-
-/* an apertura faciei ab alio modulo occupata sit (Oppidum.occupata) */
-interior b32
-_occupatur (
-              constans Oppidum* o,
-    constans OppidumAedificium* a,
-                           b32  superior,
-                           f32  medium,
-                           f32  semi,
-                           f32  imum)
-{
-    s32 k;
-
-    per (k = ZEPHYRUM; k < o->occupatorum; k++)
-    {
-        constans OppidumOccupatum* e = &o->occupata[k];
-
-        si (   e->aedificium >= ZEPHYRUM
-            && &o->aedificia[e->aedificium] == a
-            && !e->superior == !superior && imum < _f(e->altitudo)
-            && medium + semi > _f(e->t0) && medium - semi < _f(e->t1))
-        {
-            redde VERUM;
-        }
-    }
-    redde FALSUM;
-}
-
 interior vacuum
 _faciem_pingere (
-           constans Oppidum* o,
- constans OppidumAedificium* a_domus,
-             StatuaStructor* s,
-                      Locus  a,
-                      Locus  b,
-                      Locus  intus,
-                        f32  limen,
-                        f32  cornix,
-                        b32  ianua,
-                        i32  semen,
-                        i32  facies)
+              constans Oppidum* o,
+    constans OppidumAedificium* a,
+                StatuaStructor* s,
+                         Locus  p,
+                         Locus  q,
+                         Locus  intus,
+                           b32  superior)
 {
-    f32 lata      = _longitudo(a, b);
-    s32 columnae  = (s32)(lata / 2.9f);
-    s32 tabulata  = (s32)((cornix - limen + 0.8f) / TABULATUM);
-    s32 locus_ianuae;
+    OppidumFenestra fenestrae[OPPIDUM_FENESTRAE_MAXIMAE];
     OppidumIanuaSitus situs;
-    /* alia domus multas fenestras habet, alia paucas */
-    f32 copia   = 0.42f + 0.4f * _fors(semen, RIVUS_FENESTRAE, 9000);
-    /* valvae: dimidia fere pars domuum, color unus cuique */
-    b32 habet_valvas = _fors(semen, RIVUS_VALVAE, ZEPHYRUM) < 0.55f;
-    s32 lignum  = COLOR_LIGNUM + (_fors(semen, RIVUS_VALVAE, I) < 0.55f
-        ? ZEPHYRUM : I);
-    f32 d       = lata > 0.01f ? lata : 0.01f;
+    f32 limen  = _f(superior ? a->limen_superum : a->limen_inferum);
+    s32 lignum = COLOR_LIGNUM + (_fors(a->semen, RIVUS_VALVAE, I)
+        < 0.55f ? ZEPHYRUM : I);
+    f32 d      = _longitudo(p, q);
+    s32 numerus = oppidum_fenestras_legere(o, a, superior, fenestrae);
     s32 k;
-    s32 i;
 
-    si (columnae < I)
+    d = d > 0.01f ? d : 0.01f;
+    si (oppidum_ianuam_locare(o, a, superior, &situs))
     {
-        columnae = I;
+        _ostium(s, _fors(a->semen, RIVUS_VALVAE, II) < 0.6f
+            ? COLOR_LIGNUM + II : lignum, p, q, intus, (f32)situs.pars
+            / (f32)FIXUS_UNUM, 1.5f, limen - 0.3f, limen + 3.0f);
     }
-    si (tabulata < I)
+    per (k = ZEPHYRUM; k < numerus; k++)
     {
-        tabulata = I;
-    }
-    /* ianua ex consilio: eadem quam incolae petunt */
-    ianua = ianua && oppidum_ianuam_locare(o, a_domus, facies == II,
-        &situs);
-    si (ianua)
-    {
-        columnae = situs.columnae;
-    }
-    locus_ianuae = ianua ? situs.columna : -I;
-    per (k = ZEPHYRUM; k < tabulata; k++)
-    {
-        /* tabulata sursum dividuntur: summum sub cornice */
-        f32 y = limen + (cornix - limen) * (f32)k / (f32)tabulata;
+        f32 t       = (f32)fenestrae[k].pars / (f32)FIXUS_UNUM;
+        f32 imum    = _f(fenestrae[k].imum);
+        f32 summum  = imum + _f(fenestrae[k].altitudo);
 
-        per (i = ZEPHYRUM; i < columnae; i++)
+        _foramen(s, p, q, intus, t, 0.85f, imum, summum);
+        si (fenestrae[k].valvae)
         {
-            i32 n  = facies * C + (i32)(k * X + i) + I;
-            f32 t  = ((f32)i + 0.5f + 0.42f * (_fors(semen,
-                RIVUS_FENESTRAE, n + 1000) - 0.5f)) / (f32)columnae;
-
-            si (k == ZEPHYRUM && ianua && i == locus_ianuae)
-            {
-                _ostium(s, _fors(semen, RIVUS_VALVAE, II) < 0.6f
-                    ? COLOR_LIGNUM + II : lignum, a, b, intus,
-                    (f32)situs.pars / (f32)FIXUS_UNUM, 1.5f,
-                    limen - 0.3f, limen + 3.0f);
-            }
-            alioquin si (_fors(semen, RIVUS_FENESTRAE, n)
-                         < (k == ZEPHYRUM ? copia * 0.4f : copia))
-            {
-                f32 alta = k == tabulata - I && tabulata > I ? 0.9f
-                    : 1.45f;
-                f32 imum = y + 1.5f + 0.5f * _fors(semen,
-                    RIVUS_FENESTRAE, n + 2000);
-
-                si (   _sub_arcu(o, _inter(a, b, t), habet_valvas ? 1.2f
-                    : 0.7f, imum, imum + alta)
-                    || _occupatur(o, a_domus, facies == II, t * d,
-                           habet_valvas ? 0.95f : 0.65f, imum - limen))
-                {
-                    perge;
-                }
-
-                _foramen(s, a, b, intus, t, 0.85f, imum, imum + alta);
-                si (   habet_valvas && alta > 1.0f
-                    && _fors(semen, RIVUS_VALVAE, n + C) < 0.7f)
-                {
-                    _tabulam(s, lignum, a, b, intus, t - 0.66f / d,
-                        0.44f, imum - 0.04f, imum + alta + 0.04f,
-                        VALVAE_ANTE);
-                    _tabulam(s, lignum, a, b, intus, t + 0.66f / d,
-                        0.44f, imum - 0.04f, imum + alta + 0.04f,
-                        VALVAE_ANTE);
-                }
-            }
+            _tabulam(s, lignum, p, q, intus, t - 0.66f / d, 0.44f, imum
+                - 0.04f, summum + 0.04f, VALVAE_ANTE);
+            _tabulam(s, lignum, p, q, intus, t + 0.66f / d, 0.44f, imum
+                - 0.04f, summum + 0.04f, VALVAE_ANTE);
         }
     }
 }
@@ -1474,14 +1381,14 @@ _domum (
     _tectum(p->pictura, tegulae, paries, l, cornix, _f(a->fastigium),
         a->tectum, 0.12f);
     _faciem_pingere(p->oppidum, a, p->pictura, l[III], l[II], intus,
-        _f(a->limen_inferum), cornix, a->ianua_inferior, a->semen, I);
+        FALSUM);
     _faciem_pingere(p->oppidum, a, p->pictura, l[ZEPHYRUM], l[I], intus,
-        _f(a->limen_superum), cornix, a->ianua_superior, a->semen, II);
+        VERUM);
     si (a->series == p->oppidum->praecepta.viae)
     {
         _pedem_rupis(p, a, l, intus);
     }
-    si (_fors(a->semen, RIVUS_CAMINI, ZEPHYRUM) < 0.75f)
+    si (a->caminus)
     {
         /* caminus in declivi superiore */
         Locus c = _inter(_inter(l[ZEPHYRUM], l[I], 0.25f + 0.5f
@@ -2264,58 +2171,6 @@ oppidum_solum_statua (
     redde statua_structor_finire(s);
 }
 
-/* an res loco cedat quem alius modulus occupavit (Oppidum.occupata):
- * puteus alienus, aut quod ante partem occupatam faciei staret */
-interior b32
-_res_cedit (
-       constans Oppidum* o,
-    constans OppidumRes* e)
-{
-    s32 k;
-
-    per (k = ZEPHYRUM; k < o->occupatorum; k++)
-    {
-         constans OppidumOccupatum* q = &o->occupata[k];
-        constans OppidumAedificium* a;
-                               f32  a_x;
-                               f32  a_z;
-                               f32  d_x;
-                               f32  d_z;
-                               f32  l;
-                               f32  t;
-                               f32  d;
-
-        si (q->aedificium < ZEPHYRUM)
-        {
-            si (e->genus == OPPIDUM_RES_PUTEUS)
-            {
-                redde VERUM;
-            }
-            perge;
-        }
-        si (e->genus == OPPIDUM_RES_LINTEA || q->superior)
-        {
-            perge;
-        }
-        a    = &o->aedificia[q->aedificium];
-        a_x  = _f(a->x[III]);
-        a_z  = _f(a->z[III]);
-        d_x  = _f(a->x[II]) - a_x;
-        d_z  = _f(a->z[II]) - a_z;
-        l    = (f32)sqrt((f64)(d_x * d_x + d_z * d_z));
-        t    = ((_f(e->x) - a_x) * d_x + (_f(e->z) - a_z) * d_z) / l;
-        d    = ((_f(e->x) - a_x) * d_z - (_f(e->z) - a_z) * d_x) / l;
-        si (   fabs((f64)d) < (f64)(_f(q->profunditas) + _f(e->radius))
-            && fabs((f64)(_f(e->y) - _f(a->limen_inferum))) < 2.0
-            && t + _f(e->semi) > _f(q->t0)
-            && t - _f(e->semi) < _f(q->t1))
-        {
-            redde VERUM;
-        }
-    }
-    redde FALSUM;
-}
-
 /* res minores: partes duae (sinistra, dextra) post opera; FALSUM si
  * memoria deficit */
 interior b32
@@ -2325,9 +2180,9 @@ _supellectilem_addere (
          OppidumPars* partes,
                  i32* numerus)
 {
-        OppidumRete* rete = oppidum_rete_nudum_struere(piscina, o);
-    OppidumSupellex* t = oppidum_supellectilem_struere(piscina, o,
-        rete);
+    OppidumRete* rete = oppidum_rete_nudum_struere(piscina, o);
+    ApparatusPositiones* t = oppidum_apparatum_struere(piscina, o,
+        rete, NIHIL);
     s32 latus;
     s32 k;
 
@@ -2339,23 +2194,23 @@ _supellectilem_addere (
     {
         StatuaStructor* pictura  = statua_structor_creare(piscina);
         StatuaStructor* gressus  = statua_structor_creare(piscina);
-           OppidumPars* p        = &partes[*numerus];
-                   s32  materia              = pictura
-                       ? oppidum_supellectilis_colores(pictura) : -I;
+        OppidumPars* p           = &partes[*numerus];
+        ApparatusItalicus datum;
+          ApparatusStilus stilus;
 
-        si (   materia < ZEPHYRUM || !gressus
+        si (   !gressus || !apparatus_italicum_instituere(pictura,
+                   &datum, &stilus)
             || statua_structor_materia(gressus, 200.0f, 200.0f, 200.0f,
                    FALSUM) != ZEPHYRUM)
         {
             redde FALSUM;
         }
-        per (k = ZEPHYRUM; k < t->rerum; k++)
+        per (k = ZEPHYRUM; k < t->numerus; k++)
         {
-            si (   (t->res[k].x >= ZEPHYRUM) == latus
-                && !_res_cedit(o, &t->res[k]))
+            si ((t->res[k].x >= ZEPHYRUM) == latus)
             {
-                oppidum_rem_pingere(pictura, materia, gressus,
-                    &t->res[k]);
+                (vacuum)apparatus_pingere(&stilus, &t->res[k], I,
+                    pictura, gressus);
             }
         }
         p->triangula        = statua_structor_triangula(pictura);

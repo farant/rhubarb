@@ -31,7 +31,7 @@
 #include "imago_png.h"
 #include "oppidum.h"
 #include "oppidum_statua.h"
-#include "oppidum_supellex.h"
+#include "oppidum_apparatus.h"
 #include "oppidum_clivus.h"
 #include "oppidum_iudicium.h"
 #include "oppidum_rete.h"
@@ -963,7 +963,7 @@ _rete (
 {
     s32 summa      = ZEPHYRUM;
     s32 stationes[VI];
-    s32 res[OPPIDUM_RERUM_GENERA];
+    s32 res[APPARATUS_USUUM];
     s32 obstantes = ZEPHYRUM;
     s32 angusta   = ZEPHYRUM;
     s32 malae     = ZEPHYRUM;
@@ -1030,17 +1030,25 @@ _rete (
             stationes[r->stationes[i].genus]++;
         }
         {
-            OppidumSupellex* t = oppidum_supellectilem_struere(piscina,
-                o, oppidum_rete_nudum_struere(piscina, o));
+            ApparatusLocus locus;
+            ApparatusPositiones* t = oppidum_apparatum_struere(piscina,
+                o, oppidum_rete_nudum_struere(piscina, o), &locus);
 
             si (!t)
             {
                 redde I;
             }
-            obstantes += oppidum_supellectilem_iudicare(r, t);
-            per (i = ZEPHYRUM; i < t->rerum; i++)
+            obstantes += apparatus_iudicare(&locus, t);
+            per (i = ZEPHYRUM; i < t->numerus; i++)
             {
-                res[t->res[i].genus]++;
+                character linea[APPARATUS_LINEA];
+
+                res[t->res[i].usus]++;
+                si (q->semina == I)
+                {
+                    apparatus_causam_scribere(&t->res[i], linea);
+                    printf("  %s\n", linea);
+                }
             }
         }
         numerus = oppidum_statuas_struere(piscina, o, NIHIL, NIHIL,
@@ -1088,11 +1096,12 @@ _rete (
         (integer)stationes[I], (integer)stationes[II],
         (integer)stationes[III], (integer)stationes[IV],
         (integer)stationes[V]);
-    printf("res: ollae %d  scamna %d  strues %d  hederae %d  cupressi "
-        "%d  putei %d  lintea %d; obstantes %d\n",
-        (integer)res[ZEPHYRUM], (integer)res[I], (integer)res[II],
-        (integer)res[III], (integer)res[IV], (integer)res[V],
-        (integer)res[VI], (integer)obstantes);
+    per (i = ZEPHYRUM; i < APPARATUS_USUUM; i++)
+    {
+        printf("%s %d  ", apparatus_usus_titulus((i32)i),
+            (integer)res[i]);
+    }
+    printf("| obstantes %d\n", (integer)obstantes);
     redde summa + malae + obstantes;
 }
 

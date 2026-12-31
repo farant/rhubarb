@@ -263,11 +263,13 @@
     <familia titulus="castella"
              moduli="castella castella_herbae castella_loca castella_situs castella_terra
                       genitor_turris"/>
+    <familia titulus="apparatus"
+             descriptio="regulae rerum cotidianarum (usus, locus, causa) sine formis; stilus formas dat"
+             moduli="apparatus apparatus_italicus"/>
     <familia titulus="oppidum"
              descriptio="oppidum in clivo: consilium ex semine et terra, statuae, texturae, iudicium, mundus probationis"
              moduli="oppidum oppidum_clivus oppidum_iudicium oppidum_locus
-                     oppidum_materia oppidum_munia oppidum_munia_statua oppidum_rete oppidum_statua oppidum_supellex
-                     oppidum_supellex_statua"
+                     oppidum_materia oppidum_munia oppidum_munia_statua oppidum_rete oppidum_statua oppidum_facies oppidum_apparatus"
              plagulae="tools/oppidum.c"/>
     <familia titulus="castra" moduli="castra"
              descriptio="ubi mercatores vagi tentoria ponant, ex semine"/>

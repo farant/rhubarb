@@ -489,7 +489,7 @@ oppidum_munia_occupare (
     }
     o->occupatorum = ZEPHYRUM;
     per (k = ZEPHYRUM; k < m->rerum
-         && o->occupatorum < OPPIDUM_OCCUPATA_MAXIMA; k++)
+         && o->occupatorum < OPPIDUM_OCCUPATORUM_MAXIMUM; k++)
     {
         constans MuniaPositura* p = &m->res[k].positura;
         s32 sedes = m->munia->loci[m->res[k].locus].sedes;
