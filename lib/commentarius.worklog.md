@@ -51,3 +51,14 @@ The 29 captured frames with one took 1.6 ms on average, 17.8 at most:
 GetSystemTimes / GetProcessTimes can block on a busy PC. The question
 is now asked on a worker (commentarius_onus.c), one job at a time, four
 times a second; the recorder itself never asks the system.
+
+### Standing still is not working long (2026-12-30)
+
+A flight on the PC while other programs used 80 % of it blamed the
+character, the menu and the recorder in turn: Windows had taken the core
+away while they happened to run. The main thread's own processor time is
+now read once per frame (QueryThreadCycleTime, CLOCK_THREAD_CPUTIME_ID).
+What is neither waiting nor processor time is "stetit". A slow frame that
+mostly stood still while others used more than half of the computer is
+blamed on them; the parts stay listed beside it. The rate of the Windows
+counter is not documented, so it is measured once at the start (1 ms).

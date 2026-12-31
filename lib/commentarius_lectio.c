@@ -132,6 +132,15 @@ _tardum_legere (
     t->alienum   = (f64)_numerum(linea) / 10.0;
     t->proprium  = (f64)_numerum(linea) / 10.0;
     t->missa     = (i32)_numerum(linea);
+    dum (linea->nunc < linea->finis && *linea->nunc == ' ')
+    {
+        linea->nunc++;
+    }
+    /* plagulae priores stetit non habent */
+    si (linea->nunc < linea->finis && *linea->nunc != '|')
+    {
+        t->stetit = (f64)_numerum(linea) / 1000.0;
+    }
     dum (linea->nunc < linea->finis && *linea->nunc != '|')
     {
         linea->nunc++;

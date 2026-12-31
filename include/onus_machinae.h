@@ -32,5 +32,16 @@ b32
 onus_machinae_legere (
     OnusMachinae* onus);
 
+/* TEMPUS PROCESSORIS fili vocantis: crescit solum dum filum re vera
+ * currit. Quod inter duas lectiones deest, filum stetit (exspectans aut
+ * nucleo ab aliis occupato). Pulsus unitas systematis est; ZEPHYRUM si
+ * ignotum */
+i64
+onus_fili_pulsus (vacuum);
+
+/* ms per pulsum; in Windows metiendo quaeritur (circa ms I): semel, ad
+ * initium. 0.0 si ignotum */
+f64
+onus_fili_ms_per_pulsum (vacuum);
 
 #endif /* ONUS_MACHINAE_H */

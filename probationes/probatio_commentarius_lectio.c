@@ -35,7 +35,7 @@ hic_manens constans character CORPUS[] =
     "i 1 10000 6\n"
     "f 1 20000 6\n"
     "k\n"
-    "d 11 18000 42000 16000 6 26000 9000 125 300 2048 |"
+    "d 11 18000 42000 16000 6 26000 9000 125 300 2048 7500 |"
     " 6 25900 40000 5 100 300\n"
     "d 40 500000 30000 16000 7 14000 9000 125 300 0 | 7 14000 20000\n"
     "d 41 530000 31000 16000 7 15000 9000 125 300 0 |\n";
@@ -77,6 +77,8 @@ _sectio_lectionis (
     CREDO_AEQUALIS_I32 (l->tarda[ZEPHYRUM].quadrum, XI);
     CREDO_VERUM (l->tarda[ZEPHYRUM].ms == 42.0);
     CREDO_VERUM (l->tarda[ZEPHYRUM].alienum == 12.5);
+    CREDO_VERUM (l->tarda[ZEPHYRUM].stetit == 7.5);
+    CREDO_VERUM (l->tarda[II].stetit == 0.0);
     CREDO_AEQUALIS_I32 (l->tarda[ZEPHYRUM].culparum, II);
     CREDO_AEQUALIS_I32 (l->tarda[II].culparum, ZEPHYRUM);
 

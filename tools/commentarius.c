@@ -129,15 +129,18 @@ _index (
             l->tituli[c->titulus]);
     }
     imprimere("\nQUADRA PESSIMA\n   quadrum        s      ms  charta"
-        "  missa KiB  aliena  proprium  causa: partes supra solitum\n");
+        "  missa KiB  aliena  proprium  stetit  causa: partes supra"
+        " solitum\n");
     per (k = ZEPHYRUM; pessima && k < l->tardorum && k < PESSIMA; k++)
     {
         constans LectioTardum* t = pessima[k];
 
-        imprimere("  %8u %8.1f %7.1f %7.1f %10u %6.0f%% %8.0f%%  %s:",
+        imprimere("  %8u %8.1f %7.1f %7.1f %10u %6.0f%% %8.0f%%"
+            " %7.1f  %s:",
             (insignatus integer)t->quadrum, (f64)t->initium / 1.0e6,
             t->ms, t->charta, (insignatus integer)(t->missa / MXXIV),
-            t->alienum, t->proprium, l->tituli[t->causa]);
+            t->alienum, t->proprium, t->stetit,
+            l->tituli[t->causa]);
         per (j = ZEPHYRUM; j < t->culparum; j++)
         {
             imprimere("%s %s +%.1f", j ? "," : "",
@@ -220,11 +223,11 @@ _tempora (
     imprimere("quadrum %u ad %.3f s: %.1f ms (solitum %.1f), causa:"
         " %s\n"
         "charta graphica %.1f ms, missa %u KiB, programmata aliena"
-        " %.0f%%, ludus ipse %.0f%%\n",
+        " %.0f%%, ludus ipse %.0f%%, filum stetit %.1f ms\n",
         (insignatus integer)t->quadrum, (f64)t->initium / 1.0e6, t->ms,
         t->typicum, l->tituli[t->causa], t->charta,
         (insignatus integer)(t->missa / MXXIV), t->alienum,
-        t->proprium);
+        t->proprium, t->stetit);
     per (k = ZEPHYRUM; k < numerus; k++)
     {
         constans LectioSpatium* s = &spatia[k];

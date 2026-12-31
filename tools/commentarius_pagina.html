@@ -49,7 +49,7 @@ canvas{display:block;width:100%;touch-action:none;cursor:grab;outline-offset:2px
 <div class='tiles' id='tiles'></div>
 <div class='two'>
 <section><h2>What made them slow</h2><div id='causes' class='scroll'></div></section>
-<section><h2>Slow frames, longest first</h2><div class='scroll'><table id='slow'><thead><tr><th class='n'>ms</th><th>Cause</th><th class='n'>extra</th><th class='n'>card ms</th><th class='n'>sent MB</th><th class='n' title='Share of the computer used by other programs'>others</th><th class='n'>at s</th></tr></thead><tbody></tbody></table></div></section>
+<section><h2>Slow frames, longest first</h2><div class='scroll'><table id='slow'><thead><tr><th class='n'>ms</th><th>Cause</th><th class='n'>extra</th><th class='n'>card ms</th><th class='n'>sent MB</th><th class='n' title='Share of the computer used by other programs'>others</th><th class='n' title='How long the main thread was ready but had no processor, or was blocked'>stood ms</th><th class='n'>at s</th></tr></thead><tbody></tbody></table></div></section>
 </div>
 <section>
 <div class='row'><h2 style='margin:0;flex:1'>Timeline <span class='sub' id='where'></span></h2>
@@ -81,7 +81,7 @@ for(const line of raw){
  else if(k==='m'&&cap)cap.m.push([n(2),n(3)]);
  else if(k==='q'&&cap)cap.q.push([n(2),n(3)]);
  else if(k==='g'&&cap)cap.g.push({q:n(1),t:p[2],s:n(3),a:n(4)/1000,b:n(5)/1000});
- else if(k==='d'){const h=line.indexOf('|');slow.push({q:n(1),us:n(2),ms:n(3)/1000,typ:n(4)/1000,c:p[5],ex:n(6)/1000,card:n(7)/1000,other:n(8)/10,own:n(9)/10,sent:n(10)/1048576,why:line.slice(h+1).trim()});}
+ else if(k==='d'){const h=line.indexOf('|');slow.push({q:n(1),us:n(2),ms:n(3)/1000,typ:n(4)/1000,c:p[5],ex:n(6)/1000,card:n(7)/1000,other:n(8)/10,own:n(9)/10,sent:n(10)/1048576,st:p[11]==='|'?0:n(11)/1000,why:line.slice(h+1).trim()});}
  else if(k==='s'&&p[1]==='quadra')sum=p.slice(2).map(Number);
 }
 const f1=x=>x.toFixed(1);
@@ -98,7 +98,7 @@ function drawCauses(){const box=$('causes');box.textContent='';const top=causes.
  if(!causes.length){box.textContent='No slow frames.';box.className='empty';}}
 let sel=null;
 function cell(tr,v,num){const td=document.createElement('td');td.textContent=v;if(num)td.className='n';tr.append(td);}
-function drawSlow(){const b=$('slow').tBodies[0];b.textContent='';for(const s of slow.filter(x=>!only||x.c===only).slice(0,400)){const tr=document.createElement('tr');tr.className='go'+(s===sel?' on':'');tr.tabIndex=0;cell(tr,f1(s.ms),1);cell(tr,T[s.c]);cell(tr,'+'+f1(s.ex),1);cell(tr,f1(s.card),1);cell(tr,s.sent.toFixed(2),1);cell(tr,Math.round(s.other)+'%',1);cell(tr,f1(s.us/1e6),1);tr.onclick=()=>pick(s);tr.onkeydown=e=>{if(e.key==='Enter')pick(s);};b.append(tr);}}
+function drawSlow(){const b=$('slow').tBodies[0];b.textContent='';for(const s of slow.filter(x=>!only||x.c===only).slice(0,400)){const tr=document.createElement('tr');tr.className='go'+(s===sel?' on':'');tr.tabIndex=0;cell(tr,f1(s.ms),1);cell(tr,T[s.c]);cell(tr,'+'+f1(s.ex),1);cell(tr,f1(s.card),1);cell(tr,s.sent.toFixed(2),1);cell(tr,Math.round(s.other)+'%',1);cell(tr,f1(s.st),1);cell(tr,f1(s.us/1e6),1);tr.onclick=()=>pick(s);tr.onkeydown=e=>{if(e.key==='Enter')pick(s);};b.append(tr);}}
 // spans
 const total={};
 function build(c){if(c.lanes)return;c.lanes={};const st={};

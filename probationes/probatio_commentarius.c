@@ -167,6 +167,36 @@ _sectio_causae (
     CREDO_VERUM (commentarius_causa(c, ZEPHYRUM, &causa));
     CREDO_AEQUALIS_S32 (strcmp(causa.titulus,
         "charta graphica occupata"), ZEPHYRUM);
+
+    CREDO_GRADUS("pars quae stetit culpam fert dum nemo alius laborat");
+    commentarius_quadrum(c);
+    commentarius_incipere(l, "stans");
+    fenestra_dormire(400000);
+    commentarius_finire(l);
+    _quadra_agere(c, XX);
+    CREDO_VERUM (commentarius_causa(c, ZEPHYRUM, &causa));
+    CREDO_AEQUALIS_S32 (strcmp(causa.titulus, "stans"), ZEPHYRUM);
+
+    CREDO_GRADUS("machina ab aliis plena: qui stetit innocens est,"
+        " qui laboravit non");
+    {
+        OnusMachinae onus;
+
+        memset(&onus, ZEPHYRUM, magnitudo(onus));
+        commentarius_onus_dare(c, &onus);
+        onus.totum      = 1000000u;
+        onus.occupatum  = 950000u;
+        onus.proprium   = 50000u;
+        commentarius_onus_dare(c, &onus);
+    }
+    commentarius_quadrum(c);
+    commentarius_incipere(l, "innocens");
+    fenestra_dormire(800000);
+    commentarius_finire(l);
+    _quadra_agere(c, XX);
+    CREDO_VERUM (commentarius_causa(c, ZEPHYRUM, &causa));
+    CREDO_AEQUALIS_S32 (strcmp(causa.titulus, "programmata aliena"),
+        ZEPHYRUM);
     commentarius_claudere(c);
     piscina_destruere(piscina);
 }
@@ -370,11 +400,29 @@ _sectio_finium (
         CREDO_VERUM (b.proprium > a.proprium);
     }
 
+    CREDO_GRADUS("tempus fili: laborando crescit, dormiendo non");
+    {
+        f64 ms_per_pulsum  = onus_fili_ms_per_pulsum();
+        i64 ab             = onus_fili_pulsus();
+        i64 medium;
+        i64 ad;
+
+        CREDO_VERUM (ms_per_pulsum > 0.0);
+        _laborare(60.0);
+        medium = onus_fili_pulsus();
+        fenestra_dormire(100000);
+        ad = onus_fili_pulsus();
+        /* limes inferior laxus: nucleus ab aliis rapi potest */
+        CREDO_VERUM ((f64)(medium - ab) * ms_per_pulsum > 5.0);
+        CREDO_VERUM ((f64)(medium - ab) * ms_per_pulsum < 66.0);
+        CREDO_VERUM ((f64)(ad - medium) * ms_per_pulsum < 30.0);
+    }
+
     CREDO_GRADUS("onus per operarium lectum in commentarium venit");
     {
         CommentariusOnus  onus;
-                Opifices* o  = opifices_creare(I, piscina);
-                     b32  venit = FALSUM;
+                Opifices* o      = opifices_creare(I, piscina);
+                     b32  venit  = FALSUM;
 
         memset(&onus, ZEPHYRUM, magnitudo(onus));
         c = _creare(piscina, SEDES);

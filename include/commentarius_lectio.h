@@ -33,6 +33,7 @@ nomen structura {
             f64 alienum;       /* centesimae machinae */
             f64 proprium;
             i32 missa;         /* octeti */
+            f64 stetit;        /* ms quibus filum principale stetit */
     LectioCulpa culpae[LECTIO_CULPAE];
             i32 culparum;
 } LectioTardum;

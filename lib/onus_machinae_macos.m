@@ -7,6 +7,7 @@
 #include <mach/mach.h>
 #include <string.h>
 #include <sys/resource.h>
+#include <time.h>
 
 /* pulsus C per secundam: Darwin (CLK_TCK) et Linux (USER_HZ) */
 #define PULSUS_UNUS   ((i64)10000)
@@ -48,4 +49,22 @@ onus_machinae_legere (
             * (i64)1000000
         + (i64)usus.ru_utime.tv_usec + (i64)usus.ru_stime.tv_usec;
     redde VERUM;
+}
+
+i64
+onus_fili_pulsus (vacuum)
+{
+    structura timespec t;
+
+    si (clock_gettime(CLOCK_THREAD_CPUTIME_ID, &t) != ZEPHYRUM)
+    {
+        redde ZEPHYRUM;
+    }
+    redde (i64)t.tv_sec * (i64)1000000000 + (i64)t.tv_nsec;
+}
+
+f64
+onus_fili_ms_per_pulsum (vacuum)
+{
+    redde 1.0e-6;
 }

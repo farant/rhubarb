@@ -11,6 +11,8 @@
 #include "onus_machinae.h"
 #include <string.h>
 
+#define TENTAMINA  V
+
 /* intervalla centum nanosecundarum in microsecundas */
 interior i64
 _microsecundae (
@@ -50,6 +52,57 @@ onus_machinae_legere (
     }
     onus->proprium = _microsecundae(&nucleus) + _microsecundae(&usor);
     redde VERUM;
+}
+
+i64
+onus_fili_pulsus (vacuum)
+{
+    ULONG64 pulsus = 0;
+
+    si (!QueryThreadCycleTime(GetCurrentThread(), &pulsus))
+    {
+        redde ZEPHYRUM;
+    }
+    redde (i64)pulsus;
+}
+
+/* pulsus fili celeritate constanti currunt, quam systema non dicit:
+ * laborando quaeritur. Filum interim fortasse stetit, ergo celeritas
+ * MAXIMA ex pluribus vera est */
+f64
+onus_fili_ms_per_pulsum (vacuum)
+{
+    LARGE_INTEGER frequentia;
+              f64 maxima = 0.0;
+              i32 k;
+
+    si (!QueryPerformanceFrequency(&frequentia))
+    {
+        redde 0.0;
+    }
+    per (k = ZEPHYRUM; k < TENTAMINA; k++)
+    {
+        LARGE_INTEGER ab;
+        LARGE_INTEGER ad;
+                  i64 pulsus;
+                  f64 ms;
+
+        (vacuum)QueryPerformanceCounter(&ab);
+        pulsus = onus_fili_pulsus();
+        fac
+        {
+            (vacuum)QueryPerformanceCounter(&ad);
+            ms = (f64)(ad.QuadPart - ab.QuadPart) * 1000.0
+                / (f64)frequentia.QuadPart;
+        }
+        dum (ms < 0.2);
+        pulsus = onus_fili_pulsus() - pulsus;
+        (vacuum)QueryPerformanceCounter(&ad);
+        ms = (f64)(ad.QuadPart - ab.QuadPart) * 1000.0
+            / (f64)frequentia.QuadPart;
+        maxima = (f64)pulsus / ms > maxima ? (f64)pulsus / ms : maxima;
+    }
+    redde maxima > 0.0 ? 1.0 / maxima : 0.0;
 }
 
 #else

@@ -20,7 +20,8 @@
  *   g QUADRUM ID SUBMISSIO_US INITIUM_NS FINIS_NS   charta graphica
  *   k                             captura finita
  *   d QUADRUM US MS_US TYPICUM_US CAUSA EXCESSUS_US CHARTA_US
- *     ALIENUM PROPRIUM OCTETI | CAUSA EXCESSUS_US PROPRIUM_US ...
+ *     ALIENUM PROPRIUM OCTETI STETIT_US |
+ *     CAUSA EXCESSUS_US PROPRIUM_US ...
  *                                 quadrum tardum; CAUSA est ID
  *   s ...                         summae ad finem (_summam_scribere)
  */
@@ -139,6 +140,8 @@ nomen structura {
       i32 missa;         /* octeti, hoc quadro et priore */
       i32 alienum;
       i32 proprium;
+      f64 stetit;        /* ms supra solitum quibus filum principale nec
+                          * exspectavit nec cucurrit */
 } Tardum;
 
 nomen structura {
@@ -172,6 +175,10 @@ structura Commentarius {
                            i32 quadri_index;     /* in anulo domini */
                            f64 typicum;
                            f64 propria[COMMENTARII_TITULI_MAXIMI];
+                           f64 fili_ms_per_pulsum;
+                           i64 fili_pulsus;     /* ad initium quadri */
+                           f64 stetit;
+                           f64 stetit_solita;
                            i32 missa;
                            i32 missa_priora;
                            f64 missa_solita;
@@ -690,9 +697,10 @@ commentarius_creare (
         redde NIHIL;
     }
     memset(c, ZEPHYRUM, magnitudo(*c));
-    c->ms_per_pulsum  = 1000.0 / frequentia;
-    c->origo          = fenestra_tempus_obtinere_pulsus();
-    c->typicum        = 16.7;
+    c->ms_per_pulsum       = 1000.0 / frequentia;
+    c->fili_ms_per_pulsum  = onus_fili_ms_per_pulsum();
+    c->origo               = fenestra_tempus_obtinere_pulsus();
+    c->typicum             = 16.7;
     c->transitus      = (Transitus*)piscina_allocare_ordinatum(piscina,
         (memoriae_index)ANULUS_CHARTAE * magnitudo(Transitus), VIII);
     si (   !c->transitus
@@ -1002,6 +1010,32 @@ _captura_digna (
     redde digna;
 }
 
+/* quot ms filum principale nec in spatio exspectationis fuit nec
+ * processorem habuit */
+interior f64
+_stetisse (
+    Commentarius* c,
+             f64  ms)
+{
+    i64 pulsus    = onus_fili_pulsus();
+    f64 cucurrit  = (f64)(pulsus - c->fili_pulsus)
+        * c->fili_ms_per_pulsum;
+    i32 k;
+
+    si (c->fili_pulsus == ZEPHYRUM || pulsus <= c->fili_pulsus)
+    {
+        redde 0.0;
+    }
+    per (k = ZEPHYRUM; k < c->titulorum; k++)
+    {
+        si (c->tituli[k].exspectatio)
+        {
+            ms -= c->propria[k];
+        }
+    }
+    redde ms > cucurrit ? ms - cucurrit : 0.0;
+}
+
 interior vacuum
 _quadrum_iudicare (
     Commentarius* c,
@@ -1018,7 +1052,8 @@ _quadrum_iudicare (
     c->propria[TITULUS_NON_NOTATUM] += ms > tecta ? ms - tecta : 0.0;
     c->tituli[TITULUS_NON_NOTATUM].propria +=
         ms > tecta ? ms - tecta : 0.0;
-    vas = (i32)(ms * 2.0);
+    c->stetit  = _stetisse(c, ms);
+    vas        = (i32)(ms * 2.0);
     c->vasa[vas < VASA ? vas : VASA]++;
     c->numerus++;
     c->totum += ms;
@@ -1050,6 +1085,8 @@ _quadrum_iudicare (
             t->missa     = c->missa + c->missa_priora;
             t->alienum   = c->alienum;
             t->proprium  = c->proprium;
+            t->stetit    = c->stetit > c->stetit_solita
+                ? c->stetit - c->stetit_solita : 0.0;
             _culpas_quaerere(c, t);
             c->tardorum_caput++;
         }
@@ -1068,7 +1105,8 @@ _quadrum_iudicare (
             t->solita += (c->propria[k] - t->solita)
                 * (c->numerus < XXXII ? 0.2 : 0.03);
         }
-        c->missa_solita += ((f64)c->missa - c->missa_solita) * 0.03;
+        c->missa_solita   += ((f64)c->missa - c->missa_solita) * 0.03;
+        c->stetit_solita  += (c->stetit - c->stetit_solita) * 0.03;
     }
     /* medium currens lente it: quadra longa pauca id non movent */
     {
@@ -1091,6 +1129,13 @@ _causam_eligere (
     i32 causa = t->culparum > ZEPHYRUM ? t->culpae[ZEPHYRUM].titulus
         : TITULUS_NON_NOTATUM;
 
+    /* filum nucleum amisit dum alii machinam tenent: pars in qua id
+     * accidit casu nominatur, culpam non habet */
+    si (   t->alienum > ALIENUM_GRAVE
+        && t->stetit > (t->ms - t->typicum) * 0.5)
+    {
+        redde TITULUS_ALIENA;
+    }
     /* non notatum numquam alii imputatur, etiam machina onerata */
     si (causa == TITULUS_NON_NOTATUM || !c->tituli[causa].exspectatio)
     {
@@ -1148,6 +1193,7 @@ _tardum_finire (
     _numerum_scribere(c, (s64)t->alienum);
     _numerum_scribere(c, (s64)t->proprium);
     _numerum_scribere(c, (s64)t->missa);
+    _numerum_scribere(c, (s64)(t->stetit * 1000.0));
     _litterae(c, " |");
     per (k = ZEPHYRUM; k < t->culparum; k++)
     {
@@ -1440,6 +1486,7 @@ commentarius_quadrum (
     }
     c->quadrum++;
     c->quadri_initium  = nunc;
+    c->fili_pulsus     = onus_fili_pulsus();
     c->quadri_index    = linea->caput;
     _notare(linea, EVENTUM_QUADRUM, NIHIL, (s32)c->quadrum);
     commentarius_incipere(linea, "commentarius ipse");
