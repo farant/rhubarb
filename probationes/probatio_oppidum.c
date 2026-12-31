@@ -50,6 +50,67 @@ _sectio_argumenta (
     piscina_destruere(piscina);
 }
 
+/* clivus cui ultra RUPIS_LATUS solum utrimque cadit */
+#define RUPIS_LATUS  (100 * LXIV)
+
+interior s32
+_rupes_altitudo (
+    constans vacuum* datum,
+                s32  x,
+                s32  z)
+{
+    s32 y      = oppidum_clivi_altitudo(datum, x, z);
+    s32 ultra  = (x < ZEPHYRUM ? -x : x) - RUPIS_LATUS;
+
+    redde ultra <= ZEPHYRUM ? y
+        : y - (ultra * III > XL * LXIV ? XL * LXIV : ultra * III);
+}
+
+/* sacellum super rupem non pendet: semita ante eam desinit */
+interior vacuum
+_sectio_sacellum (
+    CredoContextus* c)
+{
+             Piscina* piscina = piscina_generare_dynamicum("oppidum",
+                 M * M);
+    OppidumPraecepta q        = oppidum_praecepta_ordinaria();
+       OppidumClivus clivus;
+                 i32 semen;
+
+    (vacuum)c;
+    per (semen = I; semen <= SEMINA; semen++)
+    {
+        PiscinaNotatio  ante     = piscina_notare(piscina);
+               Oppidum* o;
+                   s32  k;
+                   s32  i;
+                   s32  inventa  = ZEPHYRUM;
+
+        q.semen = semen;
+        clivus.semen = semen;
+        o = oppidum_struere(piscina, &q, _rupes_altitudo, &clivus);
+        CREDO_NECESSE (o != NIHIL);
+        per (k = ZEPHYRUM; k < o->aedificiorum; k++)
+        {
+            constans OppidumAedificium* a = &o->aedificia[k];
+
+            si (a->genus != OPPIDUM_SACELLUM)
+            {
+                perge;
+            }
+            inventa++;
+            per (i = ZEPHYRUM; i < IV; i++)
+            {
+                CREDO_VERUM (_rupes_altitudo(&clivus, a->x[i], a->z[i])
+                    >= a->limen_inferum - V * LXIV);
+            }
+        }
+        CREDO_AEQUALIS_S32 (inventa, I);
+        piscina_reficere(piscina, ante);
+    }
+    piscina_destruere(piscina);
+}
+
 /* via carraria ubi iussum est desinit; pars prior non mutatur */
 interior vacuum
 _sectio_via_ultima (
@@ -498,6 +559,7 @@ _sectio_directio (
 hic_manens constans CredoSectio SECTIONES[] = {
     { "argumenta", _sectio_argumenta, NIHIL, NIHIL, NIHIL, NIHIL },
     { "via_ultima", _sectio_via_ultima, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "sacellum", _sectio_sacellum, NIHIL, NIHIL, NIHIL, NIHIL },
     { "idem_semen", _sectio_idem_semen, NIHIL, NIHIL, NIHIL, NIHIL },
     { "semina", _sectio_semina, NIHIL, NIHIL, NIHIL, NIHIL },
     { "iudex", _sectio_iudex, NIHIL, NIHIL, NIHIL, NIHIL },
