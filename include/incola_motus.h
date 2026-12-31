@@ -75,6 +75,7 @@ nomen enumeratio {
 #define INCOLAE_EMPTIO_DURATIO   5.2f     /* secundae */
 #define INCOLAE_MENSAE_ALTITUDO  1.02f
 #define INCOLAE_ONERIS_ALTITUDO  0.47f    /* manus onus portantis */
+#define INCOLAE_FUNIS_DURATIO  1.9f     /* secundae: cyclus HAURIT */
 #define INCOLAE_FUNIS_IMUM       0.84f    /* quo manus trahendo it */
 #define INCOLAE_FUNIS_SUMMUM     1.27f
 /* funis ab his manibus ad trochleam putei: altitudo 2.55, 1.365 ante
@@ -102,6 +103,12 @@ incola_opera_addere (
 s32
 incola_opus_cyclus (
     s32 opus);
+
+/* quantum funis (unitates mundi) manus cycli HAURIT inde a tempore 0
+ * traxerint; ipsa curva manuum est, ergo situla cum eis it */
+f32
+incola_funis_tractus (
+    f32 tempus);
 
 /* unitates Statuae per secundam */
 f32

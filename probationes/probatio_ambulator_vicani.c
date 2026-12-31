@@ -2,6 +2,7 @@
  * muros non intrant; vide ambulator_vicani.h */
 
 #include "latina.h"
+#include "ambulator_puteus.h"
 #include "ambulator_vicani.h"
 #include "credo.h"
 #include "incola_motus.h"
@@ -566,9 +567,93 @@ _sectio_cedere (
     CREDO_VERUM(corpus.z > 2.0f);
 }
 
+/* situla descendit, impletur, ascendit, numquam salit */
+interior vacuum
+_sectio_puteus (
+    CredoContextus* c)
+{
+     OppidumPraecepta  praecepta = oppidum_praecepta_ordinaria();
+         OppidumLocus* locus;
+         OppidumMunia* munia;
+              Oppidum* o;
+             VitaRete  rete;
+           IncolaVita* v;
+      AmbulatorPuteus  p;
+                  i32  haustus   = ZEPHYRUM;
+                  i32  saltus    = ZEPHYRUM;
+                  i32  inanes    = ZEPHYRUM;
+                  f32  prior     = 0.0f;
+                  f32  imum      = 0.0f;
+                  f32  velox     = 0.0f;
+                  s32  q;
+
+    praecepta.semen = I;
+    locus = (OppidumLocus*)piscina_allocare_ordinatum(c->piscina,
+        magnitudo(OppidumLocus), VIII);
+    CREDO_NECESSE(locus != NIHIL);
+    memset(locus, ZEPHYRUM, magnitudo(*locus));
+    locus->clivus.semen = I;
+    o = oppidum_struere(c->piscina, &praecepta, oppidum_clivi_altitudo,
+        &locus->clivus);
+    CREDO_NECESSE(o != NIHIL);
+    locus->oppidum = o;
+    munia = oppidum_munia_struere(c->piscina, o,
+        oppidum_rete_nudum_struere(c->piscina, o),
+        oppidum_munia_formae());
+    CREDO_NECESSE(munia != NIHIL);
+    oppidum_munia_occupare(o, munia);
+    CREDO_NECESSE(ambulator_vicorum_rete(c->piscina, locus,
+        oppidum_rete_struere(c->piscina, o), munia, &rete));
+    v = incola_vitam_creare(c->piscina, &rete, I, INCOLARUM);
+    CREDO_NECESSE(v != NIHIL);
+    CREDO_GRADUS("argumenta vana");
+    CREDO_FALSUM(ambulator_puteum_parare(&p, c->piscina, locus, NIHIL,
+        NIHIL, NIHIL));
+    ambulator_puteum_gradui(&p, v, DT);
+    CREDO_NECESSE(ambulator_puteum_parare(&p, c->piscina, locus, munia,
+        NIHIL, NIHIL));
+    CREDO_AEQUALIS_S32(p.numerus, 1);
+    per (q = 0; q < QUADRA; q++)
+    {
+        constans AmbulatorPuteusSedes* s = &p.sedes[ZEPHYRUM];
+                                  f32  d;
+
+        incola_vitam_agere(v, DT, NIHIL);
+        ambulator_puteum_gradui(&p, v, DT);
+        d        = s->funis - prior;
+        velox    = (f32)fabs((f64)d) > velox ? (f32)fabs((f64)d)
+            : velox;
+        saltus   += fabs((f64)d) > 0.06 ? (i32)I : (i32)ZEPHYRUM;
+        haustus  += prior > 0.0f && s->funis <= 0.0f ? (i32)I
+            : (i32)ZEPHYRUM;
+        /* quae ascendit plena est, quae descendit vacua */
+        inanes   += (d < 0.0f && s->funis > 0.01f && !s->plena)
+            || (d > 0.0f && s->plena) ? (i32)I : (i32)ZEPHYRUM;
+        imum     = s->funis > imum ? s->funis : imum;
+        prior    = s->funis;
+    }
+    imprimere("  aquae: haustus %u, imum %.2f, velocitas %.2f\n",
+        (insignatus integer)haustus, (duplex)imum, (duplex)(velox
+            / DT));
+    CREDO_GRADUS("saepe hauritur, sub aquam et sursum");
+    CREDO_VERUM(haustus >= II);
+    CREDO_VERUM(imum > 2.5f && imum < 3.5f);
+    CREDO_GRADUS("nec salit nec vacua ascendit");
+    CREDO_AEQUALIS_I32(saltus, ZEPHYRUM);
+    CREDO_AEQUALIS_I32(inanes, ZEPHYRUM);
+    CREDO_GRADUS("hauriente ablato ad locum redit");
+    p.sedes[ZEPHYRUM].funis = 2.0f;
+    per (q = 0; q < 60; q++)
+    {
+        ambulator_puteum_gradui(&p, NIHIL, DT);
+    }
+    CREDO_VERUM(p.sedes[ZEPHYRUM].funis <= 0.0f);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "oppida", _sectio_oppida, NIHIL, NIHIL, NIHIL, NIHIL },
     { "tremor", _sectio_tremor, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "puteus", _sectio_puteus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "cedere", _sectio_cedere, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

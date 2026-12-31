@@ -65,6 +65,7 @@ declare -a SOURCE_FILES=(
     "lib/ambulator_stelae.c"
     "lib/ambulator_unda.c"
     "lib/ambulator_vallis.c"
+    "lib/ambulator_puteus.c"
     "lib/ambulator_vicani.c"
     "lib/ambulator_visor.c"
     "lib/ambulator_visor_pictura.c"
