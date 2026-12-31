@@ -75,8 +75,8 @@ nomen structura {
       HarenaVoragoAula  aula;
      HarenaVoragoVoces  voces;           /* quid creaturae dicant */
        SermonesMemoria  memoria;         /* sola omnia superat */
-                   b32  ludicra;         /* vocantis; sola omnia
-                                          * superat: castella quoque */
+                   b32  ludicra;         /* vocans ante initium ponit:
+                                          * in castello ligneo */
                    b32  in_atrio;        /* foramen intra muros manet */
                    i32  apertio;         /* gradus ex atrio aperto */
     HarenaVoragoPhasis  phasis;
@@ -97,8 +97,8 @@ harena_vorago_solum_est (
     s32 per_sola,
     s32 profunditas);
 
-/* convivium et officina alternant: IV, XVI ... et X, XXII. Cum
- * @ludicra: ludus, officina, convivium */
+/* convivium et officina alternant, sena sola quaeque: II, IV, XIII ..
+ * et VII, VIII, X ..; @ludicra: ludus, ubicumque est */
 HarenaCameraGenus
 harena_vorago_camerae_genus (
     s32 profunditas,
