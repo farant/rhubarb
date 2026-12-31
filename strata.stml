@@ -123,8 +123,8 @@
              moduli="terrenum terrenum_hedera terrenum_longinqua terrenum_moles
                      terrenum_petra
                      terrenum_graniti_locus terrenum_statua terrenum_tesserae terrenum_tofi_loca
-                     terrenum_tofi_solum terrenum_tofus terrenum_umor terrenum_vivum"
-             utitur="fixus gramen granitum polyhedrum schistus solidum tofus"/>
+                     terrenum_tofi_solum terrenum_tofus terrenum_umor terrenum_viae terrenum_vivum"
+             utitur="fixus gramen granitum orbis polyhedrum schistus solidum tofus"/>
     <familia titulus="orbis_terrenum" moduli="orbis_terrenum"
              descriptio="mundus latus terram generatam regit"
              utitur="orbis terrenum"/>
@@ -330,7 +330,7 @@
     <familia titulus="ambulator"
              descriptio="genitor_index et genitor_tabella: indices picti, per figuram applicationum, soli ambulatori"
              moduli="ambulator ambulator_antra ambulator_artes ambulator_asseclae ambulator_castella ambulator_castra ambulator_constitutio ambulator_corvi ambulator_aves ambulator_dies ambulator_lampyrides ambulator_silva
-                     ambulator_mundi ambulator_sedes ambulator_stelae
+                     ambulator_mundi ambulator_sedes ambulator_stelae ambulator_viae
                      ambulator_defectus ambulator_electio ambulator_electio_scaena
                      ambulator_iussum ambulator_officina ambulator_servata
                      ambulator_gigas ambulator_hypogeum ambulator_pugna ambulator_unda ambulator_aliger ambulator_vallis

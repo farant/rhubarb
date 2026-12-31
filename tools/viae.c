@@ -2,13 +2,15 @@
  * ipsa quaerere, vias computare, super chartam pingere
  *
  * Usus: viae [-charta VIA -imago VIA] [-gradus G] [-px P -py P]
- *            [-semen N] [-castella 0|1]
+ *            [-semen N] [-castella 0|1] [-lineae 0|1]
  *
  *   -charta    imago insulae (tools/charta.c) super quam viae ducuntur;
  *              -imago exitus eius
  *   -gradus    ut in charta (ordinarie I: tota in 3072 pixelis)
  *   -px -py    angulus imaginis in charta tota, si pars sola est
  *   -castella  0: castella non quaeruntur (celerius)
+ *   -lineae    I: puncta viarum in unitatibus, et quam alte quaeque
+ *              fodiatur
  *
  * Oppida nondum in mundo stant: primum locus electus est, tria cetera
  * ex tabula oppidum_situs proposita. Cetera (portus, fodinae, pascua,
@@ -22,7 +24,7 @@
 #include "ambulator_mundi.h"
 #include "ambulator_sedes.h"
 #include "ambulator_silva.h"
-#include "castella_situs.h"
+#include "ambulator_viae.h"
 #include "imago.h"
 #include "imago_png.h"
 #include "orbis.h"
@@ -39,10 +41,8 @@
 #include <string.h>
 #include <time.h>
 
-#define PASSUS          VIII
 #define MARGO_MARIS     0.085f       /* tools/charta.c */
 #define CHARTA_LATUS    3072
-#define OPPIDORUM       IV
 
 nomen structura {
     constans character* charta;
@@ -52,39 +52,12 @@ nomen structura {
                    s32  py;
                    s32  semen;
                    s32  castella;
+                   s32  lineae;
 } Optiones;
 
-enumeratio {
-    FINIS_OPPIDUM = 0,
-    FINIS_PORTUS,
-    FINIS_FODINA,
-    FINIS_PASCUA,
-    FINIS_CRATER,
-    FINIS_CASTELLUM,
-    FINIS_SACELLUM,
-    FINIUM_GENERA
-};
-
-hic_manens constans character* constans TITULI[FINIUM_GENERA] = {
+hic_manens constans character* constans TITULI[AMBULATOR_FINIUM_GENERA] = {
     "oppidum", "portus", "fodina", "pascua", "crater", "castellum",
     "semita_oppidi"
-};
-
-nomen structura {
-    s32 x;
-    s32 z;
-    s32 d_x;           /* quo descendit, partes ex 1024 */
-    s32 d_z;
-    s32 pondus;
-} Oppidulum;
-
-/* I: locus a Frano electus; ceteri ex oppidum_situs (loca VI, XIII,
- * IV tabulae) */
-hic_manens constans Oppidulum OPPIDA[OPPIDORUM] = {
-    {  292,  1436, -1024,     0, 100 },
-    { 2364,  2636,   392,   946,  60 },
-    {  948, -1796,   724,  -724,  45 },
-    { 1072, -2488,   724,  -724,  45 }
 };
 
 nomen structura {
@@ -98,14 +71,7 @@ nomen structura {
                   TerrenumTofus  tofus;
                      OrbisClima  clima;
                  AmbulatorSedes  sedes;
-               OrbisViarumTerra  terra;
-                            s32* altitudo;
-                            s32* aqua;
-                             i8* genus;
-               OrbisViarumFinis  fines[ORBIS_VIARUM_FINES];
-                            s32  genera[ORBIS_VIARUM_FINES];
-                            s32  finium;
-                      OrbisViae* viae;
+                  AmbulatorViae  v;
 } Opus;
 
 interior vacuum
@@ -165,368 +131,6 @@ _insulam_parare (
 
 
 /* ==================================================
- * Craticula
- * ================================================== */
-
-interior s32
-_punctum (
-    constans Opus* t,
-              f32  x,
-              f32  z)
-{
-    s32 a = (s32)floor((f64)(x - (f32)t->terra.x0) / PASSUS + 0.5);
-    s32 b = (s32)floor((f64)(z - (f32)t->terra.z0) / PASSUS + 0.5);
-
-    redde a < ZEPHYRUM || b < ZEPHYRUM || a >= t->terra.latus || b
-        >= t->terra.latus ? -I : b * t->terra.latus + a;
-}
-
-/* flumina ut catenae sine hiatu: gradus obliquus angulum quoque tenet */
-interior vacuum
-_flumina_ponere (
-    Opus* t)
-{
-    constans OrbisFlumina* f = t->orbis->flumina;
-                      s32  k;
-                      s32  j;
-
-    per (k = ZEPHYRUM; f && k < f->cursuum; k++)
-    {
-        constans OrbisFluminisPunctum* q =
-            &f->puncta[f->cursus[k].primum];
-        s32 prior = -I;
-
-        per (j = ZEPHYRUM; j < f->cursus[k].numerus * IV - III; j++)
-        {
-            s32 a                             = j / IV;
-            f32 pars                          = (f32)(j % IV) * 0.25f;
-            constans OrbisFluminisPunctum* u  = &q[a];
-            constans OrbisFluminisPunctum* v  = pars > 0.0f ? u + I : u;
-            f32 x       = ((f32)u->x + (f32)(v->x - u->x) * pars)
-                / (f32)ORBIS_FLUMINIS_UNITAS;
-            f32 z       = ((f32)u->z + (f32)(v->z - u->z) * pars)
-                / (f32)ORBIS_FLUMINIS_UNITAS;
-            s32 lata    = (s32)((f32)u->latitudo / (f32)FIXUS_UNUM
-                * (f32)ORBIS_VIARUM_UNITAS);
-            s32 n       = _punctum(t, x, z);
-            s32 m;
-
-            lata = lata < I ? I : lata;
-            si (n < ZEPHYRUM)
-            {
-                perge;
-            }
-            si (t->aqua[n] >= ZEPHYRUM && t->aqua[n] < lata)
-            {
-                t->aqua[n] = lata;
-            }
-            m = prior >= ZEPHYRUM ? prior / t->terra.latus
-                * t->terra.latus + n % t->terra.latus : n;
-            si (t->aqua[m] >= ZEPHYRUM && t->aqua[m] < lata)
-            {
-                t->aqua[m] = lata;
-            }
-            prior = n;
-        }
-    }
-}
-
-interior b32
-_craticulam_struere (
-    Opus* t)
-{
-    s32 latus = t->orbis->aqua->latus * ORBIS_CELLA / PASSUS;
-    s32 n;
-    s32 k;
-
-    latus = latus > ORBIS_VIARUM_LATUS_MAXIMUM
-        ? ORBIS_VIARUM_LATUS_MAXIMUM : latus;
-    n             = latus * latus;
-    t->altitudo   = (s32*)piscina_allocare(t->piscina,
-        (memoriae_index)n * magnitudo(s32));
-    t->aqua       = (s32*)piscina_allocare(t->piscina,
-        (memoriae_index)n * magnitudo(s32));
-    t->genus      = (i8*)piscina_allocare(t->piscina,
-        (memoriae_index)n);
-    si (!t->altitudo || !t->aqua || !t->genus)
-    {
-        redde FALSUM;
-    }
-    t->terra.x0        = t->orbis->aqua->x0 * ORBIS_CELLA;
-    t->terra.z0        = t->orbis->aqua->z0 * ORBIS_CELLA;
-    t->terra.latus     = latus;
-    t->terra.passus    = PASSUS;
-    t->terra.altitudo  = t->altitudo;
-    t->terra.aqua      = t->aqua;
-    t->terra.genus     = t->genus;
-    per (k = ZEPHYRUM; k < n; k++)
-    {
-        f32 x    = (f32)(t->terra.x0 + k % latus * PASSUS);
-        f32 z    = (f32)(t->terra.z0 + k / latus * PASSUS);
-        s32 c_x  = k % latus * PASSUS / ORBIS_CELLA;
-        s32 c_z  = k / latus * PASSUS / ORBIS_CELLA;
-        s32 c    = c_z * t->orbis->aqua->latus + c_x;
-        f32 h;
-        f32 w;
-
-        t->genus[k]  = ORBIS_TERRA_COMMUNIS;
-        t->aqua[k]   = ZEPHYRUM;
-        si (t->orbis->aqua->lacus[c] == ORBIS_MARE)
-        {
-            /* mare apertum: solum non legitur */
-            t->altitudo[k]  = ZEPHYRUM;
-            t->aqua[k]      = ORBIS_VIARUM_MARE;
-            perge;
-        }
-        h = terrenum_altitudo_nuda(&t->regio, x, z);
-        w = orbis_aquae_planae_in(t->orbis->libra, x, z);
-        t->altitudo[k] = (s32)floor((f64)h * ORBIS_VIARUM_UNITAS + 0.5);
-        si (w > h + 0.1f || h < 0.2f)
-        {
-            t->aqua[k] = ORBIS_VIARUM_MARE;
-        }
-        alioquin si (   t->orbis->solum && (t->orbis->solum->plaga[c]
-                     == ORBIS_PLAGA_PALUS || t->orbis->solum->plaga[c]
-                     == ORBIS_PLAGA_LITUS))
-        {
-            t->genus[k] = ORBIS_TERRA_UDA;
-        }
-        alioquin si (orbis_insulae_tofus_in(t->orbis->insula, x, z)
-                     > 0.0f)
-        {
-            t->genus[k] = ORBIS_TERRA_MOLLIS;
-        }
-    }
-    _flumina_ponere(t);
-    redde VERUM;
-}
-
-
-/* ==================================================
- * Fines
- * ================================================== */
-
-interior vacuum
-_finem_addere (
-    Opus* t,
-     s32  genus,
-     f32  x,
-     f32  z,
-     s32  pondus)
-{
-    si (t->finium < ORBIS_VIARUM_FINES)
-    {
-        t->fines[t->finium].x       = (s32)floor((f64)x + 0.5);
-        t->fines[t->finium].z       = (s32)floor((f64)z + 0.5);
-        t->fines[t->finium].pondus  = pondus;
-        t->genera[t->finium++]      = genus;
-    }
-}
-
-/* punctum oppidi: @dextra trans clivum, @infra secundum eum */
-interior vacuum
-_in_oppido (
-    constans Oppidulum* o,
-                   s32  dextra,
-                   s32  infra,
-                   f32* x,
-                   f32* z)
-{
-    *x = (f32)(o->x + (dextra * o->d_z + infra * o->d_x) / 1024);
-    *z = (f32)(o->z + (-dextra * o->d_x + infra * o->d_z) / 1024);
-}
-
-/* portae ut in oppidum.c: via carraria in latere humiliore, semita in
- * altero; terra ipsa oppidi vetita */
-interior vacuum
-_oppida_ponere (
-    Opus* t)
-{
-    s32 k;
-
-    per (k = ZEPHYRUM; k < OPPIDORUM; k++)
-    {
-        constans Oppidulum* o = &OPPIDA[k];
-                       f32  x;
-                       f32  z;
-                       f32  a;
-                       f32  b;
-                       s32  latus;
-                       s32  i;
-                       s32  j;
-
-        _in_oppido(o, 90, 50, &x, &z);
-        _in_oppido(o, -90, 50, &a, &b);
-        latus = terrenum_altitudo_nuda(&t->regio, x, z)
-            < terrenum_altitudo_nuda(&t->regio, a, b) ? I : -I;
-        per (j = -12; j <= 100; j += IV)
-        {
-            per (i = -80; i <= 80; i += IV)
-            {
-                s32 n;
-
-                _in_oppido(o, i, j, &x, &z);
-                n = _punctum(t, x, z);
-                si (n >= ZEPHYRUM)
-                {
-                    t->genus[n] = ORBIS_TERRA_VETITA;
-                }
-            }
-        }
-        _in_oppido(o, latus * 104, 92, &x, &z);
-        _finem_addere(t, FINIS_OPPIDUM, x, z, o->pondus);
-        _in_oppido(o, -latus * 96, 40, &x, &z);
-        _finem_addere(t, FINIS_SACELLUM, x, z, ZEPHYRUM);
-    }
-}
-
-/* ostium fluminis maioris insulae, quod sub oppido primo currit */
-interior vacuum
-_portum_ponere (
-    Opus* t)
-{
-    constans OrbisInsulaPunctum* q = &t->orbis->insula->forma.flumen[V];
-
-    _finem_addere(t, FINIS_PORTUS, (f32)q->x / ORBIS_INSULAE_MINUTA
-        * ORBIS_CELLA, (f32)q->z / ORBIS_INSULAE_MINUTA * ORBIS_CELLA,
-        XL);
-}
-
-interior f64
-_spatium (
-    f32 x,
-    f32 z,
-    s32 a,
-    s32 b)
-{
-    f64 u = (f64)x - (f64)a;
-    f64 v = (f64)z - (f64)b;
-
-    redde sqrt(u * u + v * v);
-}
-
-/* locus oppido @o proximus qui @genus convenit, ab aliis finibus eiusdem
- * generis procul */
-interior vacuum
-_locum_quaerere (
-    Opus* t,
-     s32  oppidum,
-     s32  genus,
-     s32  pondus)
-{
-    f64 optimum  = 1.0e9;
-    s32 locus    = -I;
-    s32 k;
-    s32 j;
-
-    per (k = ZEPHYRUM; k < t->terra.latus * t->terra.latus; k++)
-    {
-        f32 x = (f32)(t->terra.x0 + k % t->terra.latus * PASSUS);
-        f32 z = (f32)(t->terra.z0 + k / t->terra.latus * PASSUS);
-        s32 h = t->altitudo[k] / ORBIS_VIARUM_UNITAS;
-        s32 c = k / t->terra.latus * PASSUS / ORBIS_CELLA
-            * t->orbis->aqua->latus + k % t->terra.latus * PASSUS
-            / ORBIS_CELLA;
-        f64 d;
-
-        si (t->aqua[k] != ZEPHYRUM || t->genus[k] == ORBIS_TERRA_VETITA)
-        {
-            perge;
-        }
-        d = _spatium(x, z, OPPIDA[oppidum].x, OPPIDA[oppidum].z);
-        si (d >= optimum || orbis_viarum_clivus(&t->terra, k) > 350)
-        {
-            perge;
-        }
-        si (genus == FINIS_FODINA)
-        {
-            f32 s = orbis_insulae_schistus_in(t->orbis->insula, x, z);
-
-            /* vena in contactu graniti novi et schisti */
-            si (   s < 0.0f || s > 24.0f || h < XL
-                || t->orbis->insula->granum[c] < ORBIS_GRANI_GRANITUM
-                - FIXUS_UNUM / V)
-            {
-                perge;
-            }
-        }
-        alioquin si (   !t->orbis->solum || (t->orbis->solum->plaga[c]
-                     != ORBIS_PLAGA_ALPINA
-                     && !(t->orbis->solum->plaga[c]
-                     == ORBIS_PLAGA_PRATUM && h > 150)))
-        {
-            perge;
-        }
-        per (j = ZEPHYRUM; j < t->finium; j++)
-        {
-            si (_spatium(x, z, t->fines[j].x, t->fines[j].z)
-                < (t->genera[j] == genus ? 900.0 : 400.0))
-            {
-                frange;
-            }
-        }
-        si (j == t->finium)
-        {
-            optimum  = d;
-            locus    = k;
-        }
-    }
-    si (locus >= ZEPHYRUM)
-    {
-        _finem_addere(t, genus, (f32)(t->terra.x0 + locus
-            % t->terra.latus * PASSUS), (f32)(t->terra.z0 + locus
-            / t->terra.latus * PASSUS), pondus);
-    }
-}
-
-/* ora lacus crateris versus oppidum primum */
-interior vacuum
-_craterem_ponere (
-    Opus* t)
-{
-    constans OrbisInsulaForma* f = &t->orbis->insula->forma;
-    f32 x = (f32)f->ignifer.x / ORBIS_INSULAE_MINUTA * ORBIS_CELLA;
-    f32 z = (f32)f->ignifer.z / ORBIS_INSULAE_MINUTA * ORBIS_CELLA;
-    f32 r = (f32)f->crater / ORBIS_INSULAE_MINUTA * ORBIS_CELLA;
-    f64 d = _spatium(x, z, OPPIDA[ZEPHYRUM].x, OPPIDA[ZEPHYRUM].z);
-
-    si (d > 1.0)
-    {
-        x += (f32)(((f64)OPPIDA[ZEPHYRUM].x - (f64)x) / d) * r;
-        z += (f32)(((f64)OPPIDA[ZEPHYRUM].z - (f64)z) / d) * r;
-        _finem_addere(t, FINIS_CRATER, x, z, ZEPHYRUM);
-    }
-}
-
-interior vacuum
-_castella_ponere (
-    Opus* t)
-{
-    s32 n = (s32)ceil((f64)(t->datum->latus * ORBIS_CELLA) * 0.5
-        / (f64)CASTELLA_SITUS_CELLA);
-    s32 j;
-    s32 k;
-
-    per (j = -n; j < n; j++)
-    {
-        per (k = -n; k < n; k++)
-        {
-            CastellaSitus situs;
-
-            si (   terrenum_sedes_licet(&t->regio,
-                (i32)TERRENUM_SEDES_CASTELLUM, k, j)
-                && castella_situs_quaerere(&t->regio, NIHIL, k, j,
-                &situs))
-            {
-                _finem_addere(t, FINIS_CASTELLUM, situs.x, situs.z,
-                    ZEPHYRUM);
-            }
-        }
-    }
-}
-
-
-/* ==================================================
  * Tabula
  * ================================================== */
 
@@ -534,7 +138,7 @@ interior vacuum
 _enumerare (
     constans Opus* t)
 {
-    constans OrbisViae* v = t->viae;
+    constans OrbisViae* v = t->v.viae;
     hic_manens constans character* constans GENERA[ORBIS_VIARUM_GENERA]
         = { "semita", "callis", "via", "strata" };
     f64 longitudo[ORBIS_VIARUM_GENERA];
@@ -552,11 +156,11 @@ _enumerare (
         mollis[k]     = 0.0;
         ardua[k]      = 0.0;
     }
-    per (k = ZEPHYRUM; k < t->finium; k++)
+    per (k = ZEPHYRUM; k < t->v.finium; k++)
     {
         printf("finis %2d %-14s %6d %6d pondus %d\n", k,
-            TITULI[t->genera[k]], t->fines[k].x, t->fines[k].z,
-            t->fines[k].pondus);
+            TITULI[t->v.genera[k]], t->v.fines[k].x, t->v.fines[k].z,
+            t->v.fines[k].pondus);
     }
     per (k = ZEPHYRUM; k < v->viarum; k++)
     {
@@ -570,18 +174,18 @@ _enumerare (
             f64 d_z = (f64)(b->z - a->z) / 64.0;
             f64 l = sqrt(d_x * d_x + d_z * d_z);
             f64 h = fabs((f64)(b->y - a->y)) / 64.0;
-            s32 n    = _punctum(t, (f32)a->x / 64.0f, (f32)a->z
+            s32 n    = ambulator_viae_punctum(&t->v, (f32)a->x / 64.0f, (f32)a->z
                 / 64.0f);
 
             longitudo[w->genus] += l;
-            si (l > 0.0 && h / l > 0.25 && t->aqua[n] == ZEPHYRUM)
+            si (l > 0.0 && h / l > 0.25 && t->v.aqua[n] == ZEPHYRUM)
             {
                 ardua[w->genus] += l;
             }
-            si (t->genus[n] == ORBIS_TERRA_MOLLIS)
+            si (t->v.genus[n] == ORBIS_TERRA_MOLLIS)
             {
                 mollis[w->genus] += l;
-                si (orbis_viarum_clivus(&t->terra, n) > 700)
+                si (orbis_viarum_clivus(&t->v.terra, n) > 700)
                 {
                     cava += l;
                 }
@@ -736,7 +340,7 @@ _genus_ducere (
     constans Stilus* s,
                 f32  additum)
 {
-    constans OrbisViae* v = t->viae;
+    constans OrbisViae* v = t->v.viae;
                    s32  k;
                    s32  j;
 
@@ -779,12 +383,42 @@ _punctum_ducere (
     _segmentum(m, &s, semi, a - 0.01f, b, a + 0.01f, b, 0.0f);
 }
 
+interior vacuum
+_lineas_imprimere (
+    constans AmbulatorViae* a)
+{
+    s32 k;
+    s32 j;
+
+    per (k = ZEPHYRUM; k < a->viae->viarum; k++)
+    {
+        constans OrbisVia* w = &a->viae->viae[k];
+                      f32  fossum  = 0.0f;
+                      f32  agger   = 0.0f;
+                      f32  clivus  = 0.0f;
+
+        (vacuum)terrenum_vias_mensurare(a->solum, k, &fossum, &agger,
+            &clivus);
+        printf("linea %d genus %u usus %d fossa %.2f agger %.2f"
+            " clivus %.2f\n",
+            k, w->genus, w->usus, (f64)fossum, (f64)agger, (f64)clivus);
+        per (j = ZEPHYRUM; j < w->numerus; j++)
+        {
+            constans OrbisViaePunctum* p =
+                &a->viae->puncta[w->primum + j];
+
+            printf("  %.1f %.1f %.1f\n", (f64)p->x / 64.0,
+                (f64)p->z / 64.0, (f64)p->y / 64.0);
+        }
+    }
+}
+
 interior b32
 _pingere (
     Opus* t)
 {
     constans OrbisAqua* a = t->orbis->aqua;
-    constans OrbisViae* v = t->viae;
+    constans OrbisViae* v = t->v.viae;
           ImagoFructus  lecta;
                 Tabula  m;
                 Stilus  s;
@@ -888,11 +522,11 @@ _pingere (
         }
     }
     _colorare(&m, 40, 100, 150, 1.0f);
-    per (k = ZEPHYRUM; k < t->finium; k++)
+    per (k = ZEPHYRUM; k < t->v.finium; k++)
     {
-        printf("signum %s %d %.0f %.0f\n", TITULI[t->genera[k]], k,
-            (f64)(((f32)t->fines[k].x - m.x0) * m.scala),
-            (f64)(((f32)t->fines[k].z - m.z0) * m.scala));
+        printf("signum %s %d %.0f %.0f\n", TITULI[t->v.genera[k]], k,
+            (f64)(((f32)t->v.fines[k].x - m.x0) * m.scala),
+            (f64)(((f32)t->v.fines[k].z - m.z0) * m.scala));
     }
     redde imago_png_scribere_rgb(&m.imago, t->o.imago,
         t->piscina).successus;
@@ -938,6 +572,10 @@ _optiones_legere (
         {
             o->semen = n;
         }
+        alioquin si (strcmp(q, "-lineae") == ZEPHYRUM)
+        {
+            o->lineae = n;
+        }
         alioquin si (strcmp(q, "-castella") == ZEPHYRUM)
         {
             o->castella = n;
@@ -956,13 +594,13 @@ principale (
     character** argv)
 {
     hic_manens Opus t;
-   OrbisViarumMores mores  = orbis_viarum_mores_ordinarii();
-            clock_t hora   = clock();
+    clock_t hora = clock();
 
     si (!_optiones_legere(argc, argv, &t.o))
     {
         fprintf(stderr, "usus: viae [-charta VIA -imago VIA]"
-            " [-gradus G] [-px P -py P] [-semen N] [-castella 0|1]\n");
+            " [-gradus G] [-px P -py P] [-semen N] [-castella 0|1]"
+            " [-lineae 0|1]\n");
         redde II;
     }
     t.piscina = piscina_generare_dynamicum("viae",
@@ -972,31 +610,23 @@ principale (
         redde I;
     }
     _horam("insula", &hora);
-    si (!_craticulam_struere(&t))
-    {
-        redde I;
-    }
-    _horam("craticula", &hora);
-    _oppida_ponere(&t);
-    _portum_ponere(&t);
-    _craterem_ponere(&t);
-    _locum_quaerere(&t, ZEPHYRUM, FINIS_FODINA, XII);
-    _locum_quaerere(&t, II, FINIS_FODINA, XII);
-    _locum_quaerere(&t, ZEPHYRUM, FINIS_PASCUA, V);
-    si (t.o.castella)
-    {
-        _castella_ponere(&t);
-    }
-    _horam("fines", &hora);
-    t.viae = orbis_vias_computare(t.piscina, &t.terra, &mores, t.fines,
-        t.finium);
-    _horam("viae", &hora);
-    si (!t.viae)
+    si (!ambulator_vias_parare(&t.v, t.piscina, t.orbis, &t.regio,
+        t.datum->latus, t.o.castella != ZEPHYRUM))
     {
         fprintf(stderr, "viae: rete computari non potest\n");
         redde I;
     }
+    _horam("viae", &hora);
+    si (!ambulator_vias_regioni_dare(&t.v, &t.regio))
+    {
+        redde I;
+    }
+    _horam("solum", &hora);
     _enumerare(&t);
+    si (t.o.lineae)
+    {
+        _lineas_imprimere(&t.v);
+    }
     si (t.o.charta && !_pingere(&t))
     {
         redde I;

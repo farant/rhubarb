@@ -146,6 +146,16 @@ gramen_copia (
             redde 0.0f;
         }
     }
+    /* via trita: gramen a margine paulatim crescit */
+    si (regio->via.quaerere)
+    {
+        c *= _gradus_lenis(-0.2f, 1.4f, terrenum_viae_spatium(regio,
+            x, z));
+        si (c <= 0.0f)
+        {
+            redde 0.0f;
+        }
+    }
     redde c * _copia_larvarum(terrenum_saxetum(regio, x, z),
         terrenum_silva(regio, x, z));
 }

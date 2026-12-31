@@ -55,6 +55,8 @@
 /* quam prope faciem praeruptam (in unitatibus) petra struitur:
  * cellula iuncturarum latissima et paulo plus */
 #define PROPINQUITAS  V
+/* a margine viae tritae (TerrenumRegio.via) rupes nuda manet */
+#define VIAE_SPATIUM 1.5f
 /* margo craticulae altitudinum ultra propinquitatem */
 #define MARGO  (PROPINQUITAS + III)
 /* petra numquam altior quam summum rupis vicinae MINUS tantum: in
@@ -341,6 +343,12 @@ _campum_parare (
                 si (   posita && posita->spatium
                     && posita->spatium(posita->datum, p_x - posita->x,
                         p_z - posita->z) < posita->spatium_rupis)
+                {
+                    praerupta = FALSUM;
+                }
+                /* nec saxa vestitus in viam tritam prominent */
+                si (terrenum_viae_spatium(c->regio, p_x, p_z)
+                    < VIAE_SPATIUM)
                 {
                     praerupta = FALSUM;
                 }

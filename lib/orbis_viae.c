@@ -1296,7 +1296,7 @@ orbis_viarum_mores_ordinarii (
     m.semita_longissima   = 1500;
     m.pondus_viae         = XX;
     m.usus_viae           = 1;
-    m.usus_stratae        = 450;
+    m.usus_stratae        = 350;
     redde m;
 }
 

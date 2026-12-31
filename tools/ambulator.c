@@ -206,6 +206,9 @@
  *                Sine optione: I, sed 0 cum -occulta aut -ficta (homo
  *                fortasse eodem moderamine alibi ludit). Cum -passus
  *                numquam legitur
+ * -viae N        VIAE (ambulator_viae.h) in insula nova: I viae inter
+ *                oppida, portum, fodinas, castella in solo iacent; 0
+ *                (ordinarium) nullae
  * -lampyrides N  LAMPYRIDES (lampyrides.h) vesperis veris exeuntis et
  *                aestatis super prata, ripas, margines silvarum: I
  *                (ordinarium; cum -passus 0) adsunt; 0 nullae;
@@ -435,6 +438,7 @@
 #include "sermo_mercatoris.h"
 #include "ambulator_corvi.h"
 #include "ambulator_lampyrides.h"
+#include "ambulator_viae.h"
 #include "ambulator_electio.h"
 #include "ambulator_electio_scaena.h"
 #include "ambulator_hypogeum.h"
@@ -635,6 +639,7 @@ nomen structura {
                    s64 aliger;      /* -aliger 1: volans incipit */
                    s64 corvi;       /* -corvi: 0 nulli; -I: I nisi
                                      * passus fixus */
+                   s64 viae;        /* -viae: 0 aut I */
                    s64 lampyrides;  /* -lampyrides: 0 nullae, I, II
                                      * semper in concentu */
                    s64 aves;        /* -aves: 0 nullae; -I: I nisi
@@ -1005,6 +1010,7 @@ nomen structura {
     /* CORVI SUPRA ORA (-corvi) */
            AmbulatorCorvi  corvi;
       AmbulatorLampyrides  lampyrides;     /* -lampyrides */
+            AmbulatorViae  viae;           /* -viae */
     /* AVES PARVAE (-aves) */
             AmbulatorAves  aves;
              StatuaLocata  aliena[ALIENA_MAXIMA];
@@ -1099,7 +1105,7 @@ usum_imprimere (vacuum)
         " [-stelae 0|1]"
         " [-verba LIST|all] [-kana LIST|all]"
         " [-corvi 0|1] [-aves 0|1]\n"
-        "                 [-aliger 0|1] [-lampyrides 0|1|2]\n"
+        "                 [-aliger 0|1] [-lampyrides 0|1|2] [-viae 0|1]\n"
         "                 [-moderamen 0|1]\n"
         "                 [-pulvis 0|1] [-cadentia 0|1]"
         " [-aura 0..4] [-nubes 0..100]\n"
@@ -5799,6 +5805,22 @@ _terrenum_parare (
 
         (vacuum)ambulator_sedes_parare(&cursus->sedes,
             cursus->piscina, cursus->orbis, &mores, &regio);
+    }
+    /* post sedes (castella fines sunt), ante quam solum struitur */
+    si (optiones->viae > ZEPHYRUM && cursus->orbis)
+    {
+        si (   ambulator_vias_parare(&cursus->viae, cursus->piscina,
+                cursus->orbis, &regio, (s32)optiones->orbis, VERUM)
+            && ambulator_vias_regioni_dare(&cursus->viae, &regio))
+        {
+            cursus->pulveris_regio.via = regio.via;
+            printf("viae: %d, puncta %d\n", cursus->viae.viae->viarum,
+                cursus->viae.viae->punctorum);
+        }
+        alioquin
+        {
+            fprintf(stderr, "ambulator: viae computari non possunt\n");
+        }
     }
     _castella_parare(cursus, optiones, &regio);
 
@@ -10691,6 +10713,11 @@ _optiones_legere (
         {
             bene = _numerum_legere(valor, ZEPHYRUM, II,
                 &optiones->lampyrides);
+        }
+        alioquin si (strcmp(argv[k], "-viae") == ZEPHYRUM)
+        {
+            bene = _numerum_legere(valor, ZEPHYRUM, I,
+                &optiones->viae);
         }
         alioquin si (strcmp(argv[k], "-corvi") == ZEPHYRUM)
         {
