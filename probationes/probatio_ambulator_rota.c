@@ -53,6 +53,7 @@ _rotam_aperire (
     };
     i32 k;
 
+    (vacuum)c;
     rota_vacare(&a->rota);
     per (k = ZEPHYRUM; k < IUSSA; k++)
     {
