@@ -82,9 +82,8 @@ nomen structura {
                  character  via[AMBULATOR_SERVATORUM_VIA];
                        b32  per_moderamen; /* monita: bullae */
         constans character* pictura;      /* qualitas picturae, a
-                                           * vocante data: ELECTIO_ACTIO_
-                                           * PICTURA in indice mutat;
-                                           * NIHIL: tacetur */
+                                           * vocante data; in indice
+                                           * mutatur; NIHIL: tacetur */
         constans character* mundi[AMBULATOR_ELECTIONIS_MUNDI];
                        i32  mundorum;     /* ZEPHYRUM: tacetur */
                        i32  mundus;       /* electus */
