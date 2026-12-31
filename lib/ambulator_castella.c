@@ -681,3 +681,14 @@ ambulator_castella_proximum (
     }
     redde FALSUM;
 }
+
+vacuum
+ambulator_castella_commentarium_ponere (
+    AmbulatorCastella* c,
+         Commentarius* commentarius)
+{
+    castella_situs_index_commentarium_ponere(c->situs, commentarius,
+        "castella");
+    castella_situs_index_commentarium_ponere(c->longe, commentarius,
+        "castella longe");
+}

@@ -2662,6 +2662,10 @@ terrenum_tesserae_opifices_ponere (
     t->operum_limes  = I;
     si (opifices)
     {
+        opifices_opus_nominare(opifices, _soli_opus, "solum struere");
+        opifices_opus_nominare(opifices, _molis_opus, "rupem struere");
+        opifices_opus_nominare(opifices, _graminis_opus,
+            "gramen struere");
         opifices_numeri(opifices, &numeri);
         t->operum_limes = numeri.operarii > I ? numeri.operarii : I;
     }

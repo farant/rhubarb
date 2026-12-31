@@ -1,0 +1,35 @@
+# commentarius: worklog
+
+## 2026-12-30: first version
+
+The flight recorder for slow frames. Design notes that the header does
+not carry:
+
+- One lane per thread, passed explicitly. No thread-local storage and no
+  globals: the lane pointer travels in the job context of `opifices`
+  (`opificis_linea`) and inside `Pictrix`. A job therefore never shares
+  data with the main thread because of the recorder; the ring of a lane
+  has one writer, and the main thread reads it behind the write mark.
+- Slow is relative to the usual frame (1.5 times, and at least 5 ms
+  more), so a game held at 30 frames a second is not all red.
+- The cause is the mark whose own time (without its children) exceeds
+  its own usual time the most, not the longest mark. A wait for the
+  display is a symptom: then the graphics card, large uploads and other
+  programs are asked before the wait itself is blamed.
+- Graphics card times arrive some frames late, in the card's own clock.
+  They are stored as they came plus the moment the command was given;
+  the reader shifts them so that no pass starts before its command. The
+  position is therefore an upper bound of earliness, the lengths are
+  exact. Passes overlap on Macs: the card time of a frame is the union.
+- The file is plain text, one event per line, so that `grep` and `awk`
+  work on it. Format: head of `lib/commentarius.c`.
+
+### Own cost
+
+- One mark (begin and end): 19 ns on the Mac mini; without a recorder
+  (NULL line) 2 ns. Suite `commentarius`, section `sumptus`, prints it.
+- A 40 s walk on the Mac mini (2237 frames, 37 marks per frame): the
+  recorder's own part, judging frames and writing 0.7 MB, was 6.6
+  microseconds per frame on average and 1.3 ms at most.
+- macOS renews its load counters only about once a second. A sample
+  whose total did not grow is skipped.
