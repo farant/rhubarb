@@ -774,8 +774,8 @@ _pelliculam_panni (
 {
     Piscina* piscina = piscina_generare_dynamicum("heros_quadra",
         XVI << XX);
-      UndaPositura* unda = NIHIL;
-    SessorPositura* sessor = NIHIL;
+      UndaPositura* unda    = NIHIL;
+    SessorPositura* sessor  = NIHIL;
        SessorSedes  sedes;
          UndaLusor  u;
                f32  angulus    = o->gyrus * PI / 180.0f;
