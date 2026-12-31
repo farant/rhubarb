@@ -68,8 +68,8 @@ ambulator_sermones_parare (
         a->vicani[k].ars     = incola_vitae_ars(semen, k);
         a->vicani[k].lingua  = p->genus == INCOLAE_GENUS_CORVUS
             ? LINGUA_LATINA : LINGUA_IAPONICA;
-        a->occultus[k] = OCCULTUS_MORA;
-        a->capita[k]         = STATURA * m.scala + SUPRA_CAPUT;
+        a->occultus[k]  = OCCULTUS_MORA;
+        a->capita[k]    = STATURA * m.scala + SUPRA_CAPUT;
     }
     a->numerus  = (i32)k;
     a->valet    = VERUM;
@@ -133,11 +133,11 @@ ambulator_sermonum_conspectus (
                      f32  y_ii,
                      f32  z_ii)
 {
-    f32 d_x      = x_ii - x;
-    f32 d_y      = y_ii - y;
-    f32 d_z      = z_ii - z;
-    f32 longa    = (f32)sqrt((f64)(d_x * d_x + d_z * d_z));
-    f32 summum   = 0.0f;
+    f32 d_x     = x_ii - x;
+    f32 d_y     = y_ii - y;
+    f32 d_z     = z_ii - z;
+    f32 longa   = (f32)sqrt((f64)(d_x * d_x + d_z * d_z));
+    f32 summum  = 0.0f;
     f32 d;
     f32 t;
 

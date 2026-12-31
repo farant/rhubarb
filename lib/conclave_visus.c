@@ -351,8 +351,8 @@ conclave_ad_ostium (
     {
         redde FALSUM;
     }
-    *i_x  = d_x / longa * magna;
-    *i_z  = d_z / longa * magna;
+    *i_x = d_x / longa * magna;
+    *i_z = d_z / longa * magna;
     redde VERUM;
 }
 
@@ -361,9 +361,9 @@ conclave_lusorem_ducere (
     constans Conclave* c,
           MundusLusor* l)
 {
-    f32 angulus = l->oculi_gyrus * STEREOMETRIA_PI / 180.0f;
-    f32 cosinus = (f32)cos((f64)angulus);
-    f32 sinus   = (f32)sin((f64)angulus);
+    f32 angulus  = l->oculi_gyrus * STEREOMETRIA_PI / 180.0f;
+    f32 cosinus  = (f32)cos((f64)angulus);
+    f32 sinus    = (f32)sin((f64)angulus);
     f32 x;
     f32 z;
 

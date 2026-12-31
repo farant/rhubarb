@@ -50,6 +50,115 @@ _sectio_argumenta (
     piscina_destruere(piscina);
 }
 
+/* clivus cui ultra RUPIS_LATUS solum utrimque cadit */
+#define RUPIS_LATUS  (100 * LXIV)
+
+interior s32
+_rupes_altitudo (
+    constans vacuum* datum,
+                s32  x,
+                s32  z)
+{
+    s32 y      = oppidum_clivi_altitudo(datum, x, z);
+    s32 ultra  = (x < ZEPHYRUM ? -x : x) - RUPIS_LATUS;
+
+    redde ultra <= ZEPHYRUM ? y
+        : y - (ultra * III > XL * LXIV ? XL * LXIV : ultra * III);
+}
+
+/* sacellum super rupem non pendet: semita ante eam desinit */
+interior vacuum
+_sectio_sacellum (
+    CredoContextus* c)
+{
+             Piscina* piscina = piscina_generare_dynamicum("oppidum",
+                 M * M);
+    OppidumPraecepta q        = oppidum_praecepta_ordinaria();
+       OppidumClivus clivus;
+                 i32 semen;
+
+    (vacuum)c;
+    per (semen = I; semen <= SEMINA; semen++)
+    {
+        PiscinaNotatio  ante     = piscina_notare(piscina);
+               Oppidum* o;
+                   s32  k;
+                   s32  i;
+                   s32  inventa  = ZEPHYRUM;
+
+        q.semen = semen;
+        clivus.semen = semen;
+        o = oppidum_struere(piscina, &q, _rupes_altitudo, &clivus);
+        CREDO_NECESSE (o != NIHIL);
+        per (k = ZEPHYRUM; k < o->aedificiorum; k++)
+        {
+            constans OppidumAedificium* a = &o->aedificia[k];
+
+            si (a->genus != OPPIDUM_SACELLUM)
+            {
+                perge;
+            }
+            inventa++;
+            per (i = ZEPHYRUM; i < IV; i++)
+            {
+                CREDO_VERUM (_rupes_altitudo(&clivus, a->x[i], a->z[i])
+                    >= a->limen_inferum - V * LXIV);
+            }
+        }
+        CREDO_AEQUALIS_S32 (inventa, I);
+        piscina_reficere(piscina, ante);
+    }
+    piscina_destruere(piscina);
+}
+
+/* via carraria ubi iussum est desinit; pars prior non mutatur */
+interior vacuum
+_sectio_via_ultima (
+    CredoContextus* c)
+{
+    hic_manens constans s32 FINES[III] = { 70, 90, 120 };
+             Piscina* piscina = piscina_generare_dynamicum("oppidum",
+                 M * M);
+    OppidumPraecepta q        = oppidum_praecepta_ordinaria();
+       OppidumClivus clivus;
+                 s32 n;
+
+    (vacuum)c;
+    clivus.semen = I;
+    per (n = ZEPHYRUM; n < III; n++)
+    {
+         Oppidum* o;
+             s32  k;
+             s32  inventae = ZEPHYRUM;
+
+        q.via_ultima = FINES[n];
+        o = oppidum_struere(piscina, &q, oppidum_clivi_altitudo,
+            &clivus);
+        CREDO_NECESSE (o != NIHIL);
+        per (k = ZEPHYRUM; k < o->taeniarum; k++)
+        {
+            constans OppidumTaenia* t = &o->taeniae[k];
+                               s32  x;
+
+            si (t->genus != OPPIDUM_VIA_PORTAE)
+            {
+                perge;
+            }
+            inventae++;
+            CREDO_VERUM (t->puncta >= III);
+            x = (t->a_x[t->puncta - I] + t->b_x[t->puncta - I]) / II;
+            x = x < ZEPHYRUM ? -x : x;
+            CREDO_VERUM (x <= FINES[n] * LXIV + II);
+            CREDO_VERUM (x > (FINES[n] - III) * LXIV);
+        }
+        CREDO_AEQUALIS_S32 (inventae, I);
+    }
+    q.via_ultima = 40;
+    CREDO_NIHIL (oppidum_struere(piscina, &q, oppidum_clivi_altitudo,
+        &clivus));
+    piscina_destruere(piscina);
+}
+
 interior vacuum
 _sectio_idem_semen (
     CredoContextus* c)
@@ -370,7 +479,8 @@ _sectio_locus (
     s32 k;
 
     (vacuum)c;
-    CREDO_VERUM (oppidum_locum_ponere(piscina, &q, I, &regio, &l));
+    CREDO_VERUM (oppidum_locum_ponere(piscina, &q, I, ZEPHYRUM, &regio,
+        &l));
     /* regio solum incisum ipsum dat */
     per (k = ZEPHYRUM; k < LX; k++)
     {
@@ -384,8 +494,72 @@ _sectio_locus (
     piscina_destruere(piscina);
 }
 
+/* oppidum idem quocumque versum; terra, sol, puncta cum eo vertuntur */
+interior vacuum
+_sectio_directio (
+    CredoContextus* c)
+{
+    hic_manens constans s32 DIRECTIONES[V] = { 0, 3, 4, 8, 12 };
+    Piscina* piscina    = piscina_generare_dynamicum("oppidum",
+        M * M);
+    OppidumPraecepta q  = oppidum_praecepta_ordinaria();
+        OppidumLocus prior;
+                 s32 n;
+                 s32 k;
+
+    (vacuum)c;
+    memset(&prior, ZEPHYRUM, magnitudo(prior));
+    per (n = ZEPHYRUM; n < V; n++)
+    {
+        TerrenumRegio regio = terrenum_regio(VII,
+            TERRENUM_PLAGA_PINETUM);
+        OppidumLocus* l = (OppidumLocus*)piscina_allocare_ordinatum(
+            piscina, magnitudo(OppidumLocus), VIII);
+
+        CREDO_NECESSE (l != NIHIL);
+        CREDO_NECESSE (oppidum_locum_ponere(piscina, &q, I,
+            DIRECTIONES[n], &regio, l));
+        si (n == ZEPHYRUM)
+        {
+            prior = *l;
+        }
+        CREDO_AEQUALIS_S32 (l->oppidum->aedificiorum,
+            prior.oppidum->aedificiorum);
+        CREDO_VERUM (memcmp(l->oppidum->aedificia,
+            prior.oppidum->aedificia,
+            magnitudo(prior.oppidum->aedificia)) == ZEPHYRUM);
+        per (k = ZEPHYRUM; k < OPPIDUM_SOLES; k++)
+        {
+            s32 d_x = l->oppidum->soles[k][ZEPHYRUM];
+            s32 d_z = l->oppidum->soles[k][II];
+
+            oppidum_loci_directionem(l, &d_x, &d_z);
+            CREDO_VERUM (d_x - prior.oppidum->soles[k][ZEPHYRUM] <= I
+                && prior.oppidum->soles[k][ZEPHYRUM] - d_x <= I);
+            CREDO_VERUM (d_z - prior.oppidum->soles[k][II] <= I
+                && prior.oppidum->soles[k][II] - d_z <= I);
+        }
+        per (k = ZEPHYRUM; k < LX; k++)
+        {
+            StereometriaVector p = stereometria_vector(-45.0f + 1.5f
+                * (f32)k, 0.0f, 5.0f + 1.3f * (f32)k);
+            StereometriaVector m = oppidum_loci_in_mundum(l, p);
+                           f32 d = terrenum_altitudo(&regio, m.x, m.z)
+                               - oppidum_loci_solum(l, m.x, m.z);
+
+            CREDO_VERUM (d < 0.05f && d > -0.05f);
+            d = oppidum_loci_solum(l, m.x, m.z) - oppidum_loci_solum(
+                &prior, p.x + OPPIDUM_LOCUS_X, p.z + OPPIDUM_LOCUS_Z);
+            CREDO_VERUM (d < 0.1f && d > -0.1f);
+        }
+    }
+    piscina_destruere(piscina);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "argumenta", _sectio_argumenta, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "via_ultima", _sectio_via_ultima, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "sacellum", _sectio_sacellum, NIHIL, NIHIL, NIHIL, NIHIL },
     { "idem_semen", _sectio_idem_semen, NIHIL, NIHIL, NIHIL, NIHIL },
     { "semina", _sectio_semina, NIHIL, NIHIL, NIHIL, NIHIL },
     { "iudex", _sectio_iudex, NIHIL, NIHIL, NIHIL, NIHIL },
@@ -393,6 +567,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "materia", _sectio_materia, NIHIL, NIHIL, NIHIL, NIHIL },
     { "pavimenta", _sectio_pavimenta, NIHIL, NIHIL, NIHIL, NIHIL },
     { "locus", _sectio_locus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "directio", _sectio_directio, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

@@ -1,0 +1,16 @@
+<interrogationes unitas="oppidum_locatio">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I place a town on the island and turn it to face any way?
+    <responsum symbolum="oppidum_locatio oppidum_locatio_in_mundum oppidum_locatio_in_oppidum oppidum_locatio_matrix oppidum_locatio_solem_in_oppidum oppidum_locatio_altitudo OppidumLocatio" via="include/oppidum_locatio.h">Make
+      an OppidumLocatio from the tower's point, the height that counts
+      as zero, and one of 16 directions. The town generator never knows
+      about the turn: give it oppidum_locatio_altitudo as its ground,
+      draw its statues with oppidum_locatio_matrix, and turn the sun
+      into the town's axes with oppidum_locatio_solem_in_oppidum before
+      any props are planned. Points go there and back with
+      oppidum_locatio_in_mundum and oppidum_locatio_in_oppidum: exact
+      for the four quarter turns, at most 1/64 off for the others.</responsum>
+  </interrogatio>
+
+</interrogationes>

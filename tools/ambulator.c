@@ -26,7 +26,6 @@
  *              [-oppidum SEMEN [-munia 0|1 [-conclavia 0..5]]
  *               [-vicani NUMERUS] [-fumaria 0|1]
  *               [-lumina-foris 0..3 [-foculus 0|1]]
- *               [-insomnia 0|1]: 0 macOS ludum occultum tardare sinit
  *               [-oculus-vici 0|1]:
  *               oppidum Italicum; ordinarie cum locis operum
  *               (munia 1), domibus apertis (conclavia 1), vicanis XX
@@ -400,7 +399,6 @@
 #include "internamentum.h"
 #include "filum.h"
 #include "thema.h"
-#include "insomnia.h"
 #include "volumen.h"
 #include "fenestra.h"
 #include "fenestra_tempus.h"
@@ -508,6 +506,7 @@
 #include "ambulator_unda.h"
 #include "ambulator_sermones.h"
 #include "ambulator_fumaria.h"
+#include "ambulator_puteus.h"
 #include "ambulator_lumina.h"
 #include "ambulator_vicani.h"
 #include "ambulator_aliger.h"
@@ -661,9 +660,9 @@ nomen structura {
                    s64  tofus;      /* idem */
                    i32  locus_tofi; /* TERRENUM_TOFI_*; LOCORUM: non */
                    s64  oppidum;    /* -oppidum: semen; 0: nullum */
+                   s64  oppidi_directio;    /* 0 .. 15; 0: +z */
                    s64  munia;      /* 1: puteus et pistrinum in eo */
                    s64  oculus_vici; /* 0: oculus vetus in vicis */
-                   s64  insomnia;     /* 0: macOS sopire licet */
                    s64  conclavia;  /* 1: domus intrantur; 2: persona
                                      * ipsa intrat et exit; 3: omnes
                                      * domus ordine; 4: prima, et manet;
@@ -935,7 +934,6 @@ nomen structura {
                       i32  domus_nullae;   /* ex his: nulla domus */
                       i32  domus_ultimae;  /* trianguli quadri ultimi */
                       b32  oculus_vetus;   /* -oculus-vici 0 */
-                      b32  sine_insomnia;   /* -insomnia 0 */
                       s64  secunda_prima;
                       i32  per_secundam[CXXVIII];
              OppidumMunia* oppidi_munia;   /* NIHIL: -munia 0 */
@@ -944,6 +942,7 @@ nomen structura {
      TerrenumGranitiLocus  locus_graniti;  /* regio eum monstrat */
                       b32  locus_graniti_valet;
           AmbulatorVallis* vallis;    /* NIHIL: nulla */
+          AmbulatorPuteus  puteus;          /* situla et funes */
         AmbulatorSermones  sermones;       /* vicanorum */
          AmbulatorFumaria  fumaria;        /* camini oppidi */
           AmbulatorLumina  lumina;         /* -lumina-foris */
@@ -4158,15 +4157,17 @@ _campanas_suspendere (
 
         si (oppidum_campanam_locare(cursus->oppidum.oppidum, k, &s))
         {
+            StereometriaVector p = oppidum_loci_in_mundum(
+                &cursus->oppidum, stereometria_vector(s.x, s.y, s.z));
+            StereometriaVector d = stereometria_directionem_transformare(
+                oppidum_loci_matrix(&cursus->oppidum),
+                stereometria_vector(s.d_x, 0.0f, s.d_z));
+
             (vacuum)ambulator_campanam_suspendere(&cursus->campana, k,
-                s.x + OPPIDUM_LOCUS_X, s.y + cursus->oppidum.libra,
-                s.z + OPPIDUM_LOCUS_Z, s.d_x, s.d_z, s.latitudo);
+                p.x, p.y, p.z, d.x, d.z, s.latitudo);
             imprimere("ambulator: campana %u: %.1f %.1f %.1f, axis %.2f "
-                "%.2f\n", (insignatus integer)k,
-                (duplex)(s.x + OPPIDUM_LOCUS_X),
-                (duplex)(s.y + cursus->oppidum.libra),
-                (duplex)(s.z + OPPIDUM_LOCUS_Z), (duplex)s.d_x,
-                (duplex)s.d_z);
+                "%.2f\n", (insignatus integer)k, (duplex)p.x,
+                (duplex)p.y, (duplex)p.z, (duplex)d.x, (duplex)d.z);
         }
     }
 }
@@ -4197,17 +4198,19 @@ _munia_parare (
     per (k = ZEPHYRUM; k < munia->stationum; k++)
     {
         constans MuniaStatio* s = &munia->stationes[k].statio;
+        f32 p[III];
+        s32 d_x = s->d_x;
+        s32 d_z = s->d_z;
 
+        oppidum_retis_locus(&cursus->oppidum, s->x, s->y, s->z, p);
+        oppidum_loci_directionem(&cursus->oppidum, &d_x, &d_z);
         imprimere("ambulator: munia: genus %d, statio %d: actio %d, "
             "%.2f %.2f %.2f, directio %.2f %.2f\n",
             (integer)munia->munia->loci[munia->stationes[k].locus].genus,
             (integer)k, (integer)s->actio,
-            (duplex)s->x / (duplex)OPPIDUM_UNITAS + OPPIDUM_LOCUS_X,
-            (duplex)s->y / (duplex)OPPIDUM_UNITAS
-                + (duplex)cursus->oppidum.libra,
-            (duplex)s->z / (duplex)OPPIDUM_UNITAS + OPPIDUM_LOCUS_Z,
-            (duplex)s->d_x / (duplex)MUNIA_DIRECTIO,
-            (duplex)s->d_z / (duplex)MUNIA_DIRECTIO);
+            (duplex)p[ZEPHYRUM], (duplex)p[I], (duplex)p[II],
+            (duplex)d_x / (duplex)MUNIA_DIRECTIO,
+            (duplex)d_z / (duplex)MUNIA_DIRECTIO);
     }
     redde munia;
 }
@@ -4243,10 +4246,12 @@ _conclavia_parare (
     cursus->conclavis_texturae.tectorium  = &cursus->conclavis_tectorium;
     per (k = ZEPHYRUM; k < cursus->conclaviorum; k++)
     {
-        constans OppidumConclave* q = &cursus->conclavia[k];
-                             f32  p[III];
+        OppidumConclave* q = &cursus->conclavia[k];
+                    f32  p[III];
 
         oppidum_retis_locus(&cursus->oppidum, q->x, q->y, q->z, p);
+        /* hinc directio ianuae in mundo est, locus adhuc in oppido */
+        oppidum_loci_directionem(&cursus->oppidum, &q->d_x, &q->d_z);
         imprimere("ambulator: conclave %d: ianua %.2f %.2f %.2f, ante"
             " eam %.2f %.2f\n", (integer)k, (duplex)p[ZEPHYRUM],
             (duplex)p[I], (duplex)p[II], (duplex)p[ZEPHYRUM] + 2.0
@@ -4301,6 +4306,11 @@ _oppidum_parare (
     {
         numerus += partes[numerus + I].pictura ? II : I;
     }
+    si (munia)
+    {
+        (vacuum)ambulator_puteum_parare(&cursus->puteus,
+            cursus->piscina, &cursus->oppidum, munia, materia, rupes);
+    }
     opera    = (TerrenumTesseraeOpus*)piscina_allocare(cursus->piscina,
         (OPPIDUM_PARTES_MAXIMAE + II) * magnitudo(TerrenumTesseraeOpus));
     per (k = ZEPHYRUM; k < numerus; k++)
@@ -4308,8 +4318,7 @@ _oppidum_parare (
         opera[k].pictura  = partes[k].pictura;
         opera[k].gressus  = partes[k].gressus;
         cursus->oppidi_picturae[k] = partes[k].pictura;
-        opera[k].locatio  = stereometria_translatio(stereometria_vector(
-            OPPIDUM_LOCUS_X, cursus->oppidum.libra, OPPIDUM_LOCUS_Z));
+        opera[k].locatio  = oppidum_loci_matrix(&cursus->oppidum);
         triangula += partes[k].triangula;
         simplices += partes[k].arcus_simplices;
     }
@@ -5496,12 +5505,16 @@ _in_vico (
     constans Cursus* cursus)
 {
     constans MundusCorpus* c = &cursus->ambulator.latus.lusor.corpus;
-                      f32  x = c->x - OPPIDUM_LOCUS_X;
-                      f32  z = c->z - OPPIDUM_LOCUS_Z;
+       StereometriaVector  p;
 
-    redde cursus->oppidum_valet && !cursus->oculus_vetus
-        && x > -VICI_SEMI && x < VICI_SEMI && z > VICI_SUPRA
-        && z < VICI_INFRA;
+    si (!cursus->oppidum_valet || cursus->oculus_vetus)
+    {
+        redde FALSUM;
+    }
+    p = oppidum_loci_in_oppidum(&cursus->oppidum, stereometria_vector(
+        c->x, c->y, c->z));
+    redde p.x > -VICI_SEMI && p.x < VICI_SEMI && p.z > VICI_SUPRA
+        && p.z < VICI_INFRA;
 }
 
 /* semel per quadrum, ante passum: valores tabulae communis mutati in
@@ -6950,14 +6963,14 @@ _terrenum_parare (
     }
     cursus->oppidum_valet = optiones->oppidum > ZEPHYRUM;
     cursus->oculus_vetus  = optiones->oculus_vici == ZEPHYRUM;
-    cursus->sine_insomnia  = optiones->insomnia == ZEPHYRUM;
     si (cursus->oppidum_valet)
     {
         OppidumPraecepta praecepta = oppidum_praecepta_ordinaria();
 
         praecepta.semen = (i32)optiones->oppidum;
         si (!oppidum_locum_ponere(cursus->piscina, &praecepta,
-            praecepta.semen, &regio, &cursus->oppidum))
+            praecepta.semen, (s32)optiones->oppidi_directio, &regio,
+            &cursus->oppidum))
         {
             redde FALSUM;
         }
@@ -8865,6 +8878,8 @@ _scaenam_implere (
             &cursus->constitutio.aves, scaena->oculus.locus, l);
         ambulator_pernoctem_locare(&cursus->pernox,
             &cursus->possessiones.peculium, cursus->asseclarum_pictura,
+            l);
+        ambulator_puteum_locare(&cursus->puteus, scaena->oculus.locus,
             l);
     }
     _partem_finire(cursus, PARS_PARTICULAE);
@@ -11400,6 +11415,8 @@ _aves_curare (
     {
         redde FALSUM;
     }
+    ambulator_puteum_gradui(&cursus->puteus, cursus->vicani.vita,
+        (f32)ms / 1000.0f);
     ambulator_pingendum_ponere(&cursus->ambulator);
     redde VERUM;
 }
@@ -12547,9 +12564,6 @@ _vivere (
         {
             perge;
         }
-        /* dum luditur, macOS ludum ne sopiat; in electione licet */
-        (vacuum)insomnia_ponere("ambulator", !cursus->sine_insomnia
-            && !cursus->in_electione);
         commentarius_quadrum(cursus->commentarius);
         commentarius_onus_curare(&cursus->onus, cursus->commentarius,
             cursus->terra.opifices);
@@ -12578,7 +12592,6 @@ _vivere (
         _moderamina_haurire(cursus);
     }
     rogationes_claudere(&cursus->rogationes);
-    (vacuum)insomnia_ponere(NIHIL, FALSUM);
     _commentarium_notare(cursus);
     _finire(cursus, optiones);
     ambulator_pedes_destruere(cursus->pedes);
@@ -12797,7 +12810,6 @@ _optiones_legere (
     optiones->locus_tofi          = TERRENUM_TOFI_LOCORUM;
     optiones->munia               = I;
     optiones->oculus_vici         = I;
-    optiones->insomnia             = I;
     optiones->conclavia           = I;
     optiones->vicani              = XX;
     optiones->fumaria             = I;
@@ -13411,15 +13423,15 @@ _optiones_legere (
             bene = _numerum_legere(valor, ZEPHYRUM, 9999,
                 &optiones->oppidum);
         }
+        alioquin si (strcmp(argv[k], "-oppidi-directio") == ZEPHYRUM)
+        {
+            bene = _numerum_legere(valor, ZEPHYRUM, XV,
+                &optiones->oppidi_directio);
+        }
         alioquin si (strcmp(argv[k], "-oculus-vici") == ZEPHYRUM)
         {
             bene = _numerum_legere(valor, ZEPHYRUM, I,
                 &optiones->oculus_vici);
-        }
-        alioquin si (strcmp(argv[k], "-insomnia") == ZEPHYRUM)
-        {
-            bene = _numerum_legere(valor, ZEPHYRUM, I,
-                &optiones->insomnia);
         }
         alioquin si (strcmp(argv[k], "-munia") == ZEPHYRUM)
         {

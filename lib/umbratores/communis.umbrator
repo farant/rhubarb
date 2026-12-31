@@ -254,9 +254,29 @@ f32 a_latere (f2 p, f2 a, f2 b)
     redde (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x);
 }
 
+/* 1 si locus ad latus a-b domus cedentis est et facies intro spectat:
+ * paries vicini tangentis, non domus ipsius. Latus domus 0.25 intra
+ * a-b est (oppidum_cedens.c) */
+f32 paries_vicini (f2 m, f2 n, f2 a, f2 b)
+{
+    f2  e = b - a;
+    f32 longa = e.x * e.x + e.y * e.y;
+    f32 intus = a_latere(m, a, b);
+    f32 versus = e.x * n.y - e.y * n.x;
+
+    si (   intus * intus < 0.0841 * longa && versus > 0.0
+        && versus * versus > 0.5 * longa)
+    {
+        redde 1.0;
+    }
+    redde 0.0;
+}
+
 /* 1 si locus intra domum cedentem supra planum eius est et tremor vi
- * cedit. Vis 1: domus tota abest, sine punctis */
-f32 domo_excisum (f2 m, f32 altum, f32 tremor, f4 prima, f4 altera,
+ * cedit. Vis 1: domus tota abest, sine punctis. Latera domus: secundum
+ * et quartum quadranguli; paries vicini ibi manet. n: normalis plana
+ * in mundo */
+f32 domo_excisum (f2 m, f2 n, f32 altum, f32 tremor, f4 prima, f4 altera,
     f4 planum)
 {
     si (   planum.w <= tremor
@@ -264,15 +284,23 @@ f32 domo_excisum (f2 m, f32 altum, f32 tremor, f4 prima, f4 altera,
         || a_latere(m, prima.xy, prima.zw) < 0.0
         || a_latere(m, prima.zw, altera.xy) < 0.0
         || a_latere(m, altera.xy, altera.zw) < 0.0
-        || a_latere(m, altera.zw, prima.xy) < 0.0)
+        || a_latere(m, altera.zw, prima.xy) < 0.0
+        || paries_vicini(m, n, prima.zw, altera.xy) > 0.5
+        || paries_vicini(m, n, altera.zw, prima.xy) > 0.5)
     {
         redde 0.0;
     }
     redde 1.0;
 }
 
-f32 domibus_excisum (f3 oculi, f2 mundi, f2 pixeli)
+/* normalis: faciei planae in spatio oculi, longitudinis cuiusvis, ad
+ * oculum aut ab eo; posteriores parietum non pinguntur, ergo quae
+ * videtur foras spectat */
+f32 domibus_excisum (f3 oculi, f3 normalis, f2 mundi, f2 pixeli)
 {
+    f3  plana = normalis / maximum(mensura(normalis), 0.0000000001);
+    f2  n = f2(scalare(quadrum.mundi_x.xyz, plana),
+        scalare(quadrum.mundi_z.xyz, plana));
     f32 altum;
     f32 tremor;
 
@@ -281,14 +309,18 @@ f32 domibus_excisum (f3 oculi, f2 mundi, f2 pixeli)
     {
         redde 0.0;
     }
+    si (scalare(plana, oculi) > 0.0)
+    {
+        n = -n;
+    }
     altum  = scalare(oculi - quadrum.velum.xyz, quadrum.sursum.xyz);
     tremor = satura(tremor_pixeli(pixeli)) * 0.999;
     redde maximum(maximum(
-        domo_excisum(mundi, altum, tremor, quadrum.cedens_a_i,
+        domo_excisum(mundi, n, altum, tremor, quadrum.cedens_a_i,
             quadrum.cedens_a_ii, quadrum.cedens_a_planum),
-        domo_excisum(mundi, altum, tremor, quadrum.cedens_b_i,
+        domo_excisum(mundi, n, altum, tremor, quadrum.cedens_b_i,
             quadrum.cedens_b_ii, quadrum.cedens_b_planum)),
-        domo_excisum(mundi, altum, tremor, quadrum.cedens_c_i,
+        domo_excisum(mundi, n, altum, tremor, quadrum.cedens_c_i,
             quadrum.cedens_c_ii, quadrum.cedens_c_planum));
 }
 

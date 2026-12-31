@@ -1350,6 +1350,35 @@ _vitare (
     v->clausum  = -1;
 }
 
+/* situla putei demittitur (cyclus manuum retro currit), impletur,
+ * trahitur. Tempus cycli ex mora sola pendet, ergo situla semper eo
+ * redit unde venit */
+#define HAUSTUS_CYCLI     3.0f
+#define HAUSTUS_DEMISSIO  1.7f    /* quanto celerius quam trahitur */
+#define HAUSTUS_MERSIO    0.8f    /* secundae sub aqua */
+#define HAUSTUS_TRACTUS   (HAUSTUS_CYCLI * INCOLAE_FUNIS_DURATIO)
+#define HAUSTUS_DURATIO   (HAUSTUS_TRACTUS / HAUSTUS_DEMISSIO \
+    + HAUSTUS_MERSIO + HAUSTUS_TRACTUS)
+
+interior vacuum
+_haurire (
+    VitaIncola* a)
+{
+    f32 t = HAUSTUS_DURATIO - a->mora;
+
+    si (t < HAUSTUS_TRACTUS / HAUSTUS_DEMISSIO)
+    {
+        a->tempus = HAUSTUS_TRACTUS - t * HAUSTUS_DEMISSIO;
+    }
+    alioquin
+    {
+        a->tempus = _cogere(HAUSTUS_TRACTUS - a->mora, 0.0f,
+            HAUSTUS_TRACTUS);
+    }
+    a->funis = incola_funis_tractus(HAUSTUS_TRACTUS)
+        - incola_funis_tractus(a->tempus);
+}
+
 interior vacuum
 _operari (
     IncolaVita* v,
@@ -1362,8 +1391,9 @@ _operari (
     commutatio (v->rete.stationes[a->statio].opus)
     {
         casus VITA_OPUS_HAURIT:
-            a->mora = _inter(&v->sors, 9.0f, 14.0f);
+            a->mora = HAUSTUS_DURATIO;
             _cyclum_mutare(a, incola_opus_cyclus(INCOLAE_OPUS_HAURIT));
+            _haurire(a);
             frange;
         casus VITA_OPUS_COQUIT:
             a->mora = 6.0f * (f32)(II + sors_intra(&v->sors, III));
@@ -1620,9 +1650,15 @@ _in_statione (
 {
     VitaIncola* a = &v->incolae[index];
 
-    a->mora -= dt;
+    a->mora   -= dt;
+    a->funis  = 0.0f;
     si (a->mora > 0.0f)
     {
+        si (   a->status                         == VITA_OPERATUR
+            && v->rete.stationes[a->statio].opus == VITA_OPUS_HAURIT)
+        {
+            _haurire(a);
+        }
         redde;
     }
     si (a->status == VITA_OPERATUR && a->mandatum)

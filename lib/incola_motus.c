@@ -874,6 +874,19 @@ _haurit (
     h->oculus = 1.0f - 0.92f * _ictus(p, 0.3f, 0.06f);
 }
 
+f32
+incola_funis_tractus (
+    f32 tempus)
+{
+    /* manus altera alteram dimidio cyclo sequitur; quaeque obliqua it */
+    f32 tractus  = (INCOLAE_FUNIS_SUMMUM - INCOLAE_FUNIS_IMUM) * 1.186f;
+    f32 p        = 2.0f * tempus / INCOLAE_FUNIS_DURATIO;
+    f32 plenae   = (f32)floor((f64)p);
+
+    redde tractus * (plenae + _lenire((p - plenae) * 0.5f / 0.56f)
+        / _lenire(0.5f / 0.56f));
+}
+
 /* pondus corporis in massam, deinde massa volvitur */
 interior vacuum
 _subigit (
@@ -1489,7 +1502,8 @@ incola_opera_addere (
     };
     /* 0: quanta gressus aut quies generis */
     hic_manens constans f32 DURATIONES[INCOLAE_OPERUM] = {
-        1.9f, 1.5f, 6.0f, -1.0f, INCOLAE_EMPTIO_DURATIO, 0.0f, -2.0f,
+        INCOLAE_FUNIS_DURATIO, 1.5f, 6.0f, -1.0f,
+            INCOLAE_EMPTIO_DURATIO, 0.0f, -2.0f,
             0.0f, -2.0f
     };
              Natura  n;

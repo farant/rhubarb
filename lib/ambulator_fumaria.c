@@ -60,16 +60,19 @@ ambulator_fumaria_parare (
     f->munia = munia;
     per (k = ZEPHYRUM; k < o->aedificiorum; k++)
     {
-        OppidumCaminus  c;
-          FumariumFons* q = &f->fontes[f->numerus];
+            OppidumCaminus  c;
+              FumariumFons* q = &f->fontes[f->numerus];
+        StereometriaVector  os;
 
         si (!oppidum_caminum_locare(&o->aedificia[k], &c))
         {
             perge;
         }
-        q->x                   = c.x + OPPIDUM_LOCUS_X;
-        q->y                   = c.os + locus->libra;
-        q->z                   = c.z + OPPIDUM_LOCUS_Z;
+        os = oppidum_loci_in_mundum(locus, stereometria_vector(c.x,
+            c.os, c.z));
+        q->x                   = os.x;
+        q->y                   = os.y;
+        q->z                   = os.z;
         q->vis                 = 0.0f;
         f->loci[f->numerus]    = _locus_domus(munia, k);
         f->semina[f->numerus]  = o->aedificia[k].semen;

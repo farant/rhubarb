@@ -1480,16 +1480,16 @@ _sectio_opera_mutare (
 
     CREDO_GRADUS("duae partes: neutra alteram tollit, ordo idem");
     {
-        TerrenumTesseraeOpus  fixa[II];
+         TerrenumTesseraeOpus  fixa[II];
              TerrenumTesserae* altera = terrenum_tesserae_creare(
                  &posita, I, I, c->piscina);
-                          i32  prior;
+                          i32 prior;
 
         CREDO_NECESSE(altera != NIHIL);
         per (i = ZEPHYRUM; i < II; i++)
         {
-            fixa[i].pictura  = picturae[ZEPHYRUM].statua;
-            fixa[i].gressus  = NIHIL;
+            fixa[i].pictura = picturae[ZEPHYRUM].statua;
+            fixa[i].gressus = NIHIL;
             fixa[i].locatio  = stereometria_translatio(
                 stereometria_vector((f32)i + 1.0f, 0.0f, 0.0f));
         }

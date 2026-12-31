@@ -186,9 +186,11 @@ _vas (
 {
     IncolaAnulus a[V];
 
-    a[ZEPHYRUM]  = _anulus(0.0f, imum, 0.0f, 0.0f, 0.0f);
-    a[I]         = _anulus(0.0f, imum, 0.0f, radius_fundi, radius_fundi);
-    a[II]        = _anulus(0.0f, (imum + ora) * 0.5f, 0.0f, (radius_fundi
+    a[ZEPHYRUM] = _anulus(0.0f, imum, 0.0f, 0.0f, 0.0f);
+    a[I] = _anulus(0.0f, imum, 0.0f, radius_fundi,
+        radius_fundi);
+    a[II]        = _anulus(0.0f, (imum + ora) * 0.5f, 0.0f,
+        (radius_fundi
         + radius_orae) * 0.51f, (radius_fundi + radius_orae) * 0.51f);
     a[III]       = _anulus(0.0f, ora, 0.0f, radius_orae, radius_orae);
     a[IV]        = _anulus(0.0f, ora, 0.0f, radius_orae - 0.035f,
