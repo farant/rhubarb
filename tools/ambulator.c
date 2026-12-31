@@ -5814,6 +5814,8 @@ _terrenum_parare (
             && ambulator_vias_regioni_dare(&cursus->viae, &regio))
         {
             cursus->pulveris_regio.via = regio.via;
+            /* regio localis hic perit; haec manet */
+            cursus->viae.regio = &cursus->pulveris_regio;
             printf("viae: %d, puncta %d\n", cursus->viae.viae->viarum,
                 cursus->viae.viae->punctorum);
         }
