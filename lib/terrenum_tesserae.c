@@ -172,6 +172,7 @@ structura TerrenumTesserae {
     /* ordo operum molium (NIHIL: in vocatu ipso) et quot simul */
                     Opifices* opifices;
                          i32  operum_limes;
+                         i32  molium_limes; /* 0: operum_limes */
     /* gramen: radius 0 = nullum */
                  GramenMores gramen_mores;
                          s32 gramen_radius;
@@ -2872,6 +2873,17 @@ terrenum_tesserae_opifices_ponere (
     }
 }
 
+vacuum
+terrenum_tesserae_molium_limitem_ponere (
+    TerrenumTesserae* t,
+                 i32  limes)
+{
+    si (t)
+    {
+        t->molium_limes = limes;
+    }
+}
+
 i32
 terrenum_tesserae_saxa_ponere (
              TerrenumTesserae* t,
@@ -3161,8 +3173,11 @@ terrenum_tesserae_curare_circa (
          * metuntur (summum duo: quaeque statuam novam fert) */
         s32 g_x = terrenum_tesserae_index(gressus_x);
         s32 g_z = terrenum_tesserae_index(gressus_z);
+        i32 limes = t->molium_limes > ZEPHYRUM
+            && t->molium_limes < t->operum_limes ? t->molium_limes
+            : t->operum_limes;
 
-        dum (t->numeri.pendentes < t->operum_limes)
+        dum (t->numeri.pendentes < limes)
         {
             Tessera* optima = _molem_eligere(t, tx, t_z, g_x, g_z,
                 VERUM);

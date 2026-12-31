@@ -3001,6 +3001,8 @@ _picturam_curare (
         (vacuum)terrenum_tesserae_radium_ponere(cursus->terra.tesserae,
             _radium_tuberis(cursus, cursus->picturae_radius,
                 PICTURA_TUBERIS_RADIUS));
+        terrenum_tesserae_molium_limitem_ponere(cursus->terra.tesserae,
+            tuber ? PICTURA_TUBERIS_MOLES : ZEPHYRUM);
         _gramen_temporis_ponere(cursus);
     }
     ambulator_pingendum_ponere(&cursus->ambulator);

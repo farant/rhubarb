@@ -247,6 +247,18 @@ terrenum_tesserae_opifices_ponere (
             Opifices* opifices);
 
 /*
+ * terrenum_tesserae_molium_limitem_ponere - quot moles rupium SIMUL
+ * in ordine operum sint: quaeque memoriam operis sui tenet dum
+ * struitur. Mundus idem est, solum tardius vestitur.
+ *
+ * @limes: ZEPHYRUM: quot operarii (ordinarie)
+ */
+vacuum
+terrenum_tesserae_molium_limitem_ponere (
+    TerrenumTesserae* t,
+                 i32  limes);
+
+/*
  * terrenum_tesserae_saxa_ponere - FORMAE SAXORUM: statuae (saxa
  * graniti generata) quae pro saxis terreni ponuntur
  *
