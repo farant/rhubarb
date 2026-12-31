@@ -569,7 +569,7 @@ _rapulum_vestire (
       BibliothecaRerum* bibliotheca)
 {
         character via[BIBLIOTHECA_RERUM_VIA_MAXIMA];
-  StatuaGlbFructus fructus;
+     StatuaFructus fructus;
 
     si (!bibliotheca_rerum_invenire(bibliotheca, COLLECTIO,
         asseclae_statuae_via(ASSECLA_SIMPLEX), NIHIL, via,

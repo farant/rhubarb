@@ -97,6 +97,7 @@ _sectio_mappae (
             f32 x;
             f32 z;
 
+    (vacuum)c;
     per (mappa = ZEPHYRUM; mappa < FURTI_MAPPAE * II; mappa++)
     {
         furti_campum_facere(&campus, mappa / II, mappa % II
