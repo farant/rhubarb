@@ -24,7 +24,9 @@ hic_manens constans PersonaLudi PERSONAE[PERSONAE_LUDI] = {
     { "vulpes", "New fox", "statuae/fox-remade.glb", 0.0f,
       "fox-remade" },
     { "procyon", "New raccoon", "statuae/raccoon-remade.glb",
-      -0.3f, "raccoon-remade" }
+      -0.3f, "raccoon-remade" },
+    { "fungus", "New mushroom", "statuae/mushroom-remade.glb", -0.3f,
+      "mushroom-remade" }
 };
 
 constans PersonaLudi*

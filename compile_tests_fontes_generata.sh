@@ -379,6 +379,7 @@ declare -a SOURCE_FILES=(
     "lib/herbarium.c"
     "lib/heros.c"
     "lib/heros_formae.c"
+    "lib/heros_fungus.c"
     "lib/heros_motus.c"
     "lib/heros_pannus.c"
     "lib/heros_plagula.c"

@@ -52,7 +52,8 @@ hic_manens constans Os OSSA[HEROIS_ARTICULI] = {
     { "perspicilla", HEROIS_CAPUT, { 0.0f, 2.87f, 0.45f } },
     { "petasi_apex", HEROIS_PILLEUS, { 0.12f, 3.44f, -0.19f } },
     { "scintilla", HEROIS_BACULUM,
-        { -0.42f, 1.42f - HEROIS_VIRGAE_LONGITUDO, 0.0f } }
+        { -0.42f, 1.42f - HEROIS_VIRGAE_LONGITUDO, 0.0f } },
+    { "pera", HEROIS_CORPUS, { 0.775f, 1.36f, 0.02f } }
 };
 
 constans character*
@@ -118,6 +119,10 @@ heros_partes_celare (
     si (partes & HEROS_PARS_PERSPICILLA)
     {
         _contrahere(&matrices[HEROIS_PERSPICILLA]);
+    }
+    si (partes & HEROS_PARS_PERA)
+    {
+        _contrahere(&matrices[HEROIS_PERA]);
     }
     si (partes & HEROS_PARS_SARCINA)
     {

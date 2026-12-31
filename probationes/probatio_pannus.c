@@ -7,6 +7,7 @@
 #include "heros_pannus.h"
 #include "heros_plagula.h"
 #include "heros_procyon.h"
+#include "heros_fungus.h"
 #include "heros_vulpes.h"
 #include "pannus.h"
 #include "statua_glb.h"
@@ -380,6 +381,9 @@ _sectio_prava (
     CREDO_GRADUS("tunica vulpis idem patitur");
     CREDO_NON_NIHIL(heros_pannus_creare(piscina_suitae,
         heros_vulpes(piscina_suitae), NIHIL));
+    CREDO_GRADUS("fungus: laciniae vacuae, tunica rigida manet");
+    CREDO_NIHIL(heros_pannus_creare(piscina_suitae,
+        heros_fungus(piscina_suitae), NIHIL));
     CREDO_GRADUS("figura sine laciniis");
     CREDO_NIHIL(heros_pannus_creare(piscina_suitae,
         heros_vulpes(piscina_suitae), tituli));
