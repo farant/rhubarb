@@ -1236,6 +1236,7 @@ Ruined castles.
 | `castella_herbae` | Turf, ferns, climbers and shrubs on the ruins. | `castella_herbae_struere(piscina, castellum, aetas, semen, &numeri)` |
 | `castella_situs` | Decides where castles stand in endless ground. | `castella_situs_quaerere(&regio, &praecepta, cella_x, cella_z, &situs)` |
 | `castella_loca` | Gives the castles around a spot from the seed, so cave and camp places never depend on which castles are loaded. | `castella_loca_regio(loca, x0, z0, x1, z1)` |
+| `quaestio_operis` | Runs a whole search for a cave, a camp, a stone or a nest on a background thread while frames are drawn. The answer is the same as when it is searched step by step on the game's own thread. | `quaestio_operis_gradui(&q, opifices, loca, functio, &status, octeti, regio)` each frame until it says yes |
 | `castella_terra` | Sets a castle into generated ground. | `castella_terra_ponere(piscina, &praecepta, &regio, x, z)` |
 | `genitor_turris` | A generator for a single ruined tower. | `genitor_turris()` |
 

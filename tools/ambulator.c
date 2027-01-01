@@ -5410,6 +5410,8 @@ _castella_curare (
         ambulator_castella_nuntiare(&cursus->castella);
     }
     ante = fenestra_tempus_ms();
+    cursus->castella.tenentur = ambulator_stelae_quaerit(
+        &cursus->stelae);
     si (ambulator_castella_muros_curare(&cursus->castella,
         cursus->tempus_anni, x, z, alter_x, alter_z))
     {
@@ -6335,6 +6337,27 @@ _oppidum_locare (
     redde VERUM;
 }
 
+/* CLAMAT si operarii adsunt sed loca in filo ludi quaeruntur: nihil
+ * aliud id prodit, nam responsa eadem sunt (accidit 2026-12-31) */
+interior vacuum
+_quaestiones_probare (
+    Cursus* cursus)
+{
+    OpificesNumeri operum;
+
+    si (   !cursus->terra.opifices || !cursus->castella_loca
+        || castella_loca_opifices(cursus->castella_loca))
+    {
+        redde;
+    }
+    opifices_numeri(cursus->terra.opifices, &operum);
+    si (operum.operarii > ZEPHYRUM)
+    {
+        fprintf(stderr, "ambulator: VITIUM: operarii adsunt, sed loca"
+            " in filo ludi quaeruntur\n");
+    }
+}
+
 interior b32
 _terrenum_parare (
                Cursus* cursus,
@@ -6736,10 +6759,21 @@ _terrenum_parare (
             OpificesNumeri operum;
 
             opifices_numeri(cursus->terra.opifices, &operum);
-            imprimere("ambulator: operarii: %u\n",
-                (insignatus integer)operum.operarii);
+            /* ab hinc loca in filis operariis quaeruntur; sine filis
+             * per gradus, ut ordo quadrorum idem maneat */
+            si (operum.operarii > ZEPHYRUM)
+            {
+                castella_loca_opifices_ponere(cursus->castella_loca,
+                    cursus->terra.opifices);
+                cursus->stelae.opifices = cursus->terra.opifices;
+            }
+            imprimere("ambulator: operarii: %u%s\n",
+                (insignatus integer)operum.operarii,
+                castella_loca_opifices(cursus->castella_loca)
+                ? ", loca in eis quaeruntur" : "");
         }
     }
+    _quaestiones_probare(cursus);
     /* meta tormenti extra fenestram gressus iacere potest */
     mundus_latus_solum_procul_ponere(&cursus->ambulator.latus,
         _solum_procul, cursus->terra.tesserae);

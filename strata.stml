@@ -343,7 +343,7 @@
 
   <stratum titulus="ludus" conspectus="docs/ginger-ale.md" descriptio="ambulator: ludus unus et quae eius sola sunt">
     <familia titulus="castella"
-             moduli="castella castella_herbae castella_loca castella_situs castella_terra
+             moduli="castella castella_herbae castella_loca castella_situs castella_terra quaestio_operis
                       genitor_turris"/>
     <familia titulus="apparatus"
              descriptio="regulae rerum cotidianarum (usus, locus, causa) sine formis; stilus formas dat"

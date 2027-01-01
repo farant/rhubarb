@@ -39,6 +39,7 @@
 #include "piscina.h"
 #include "statua_locatae.h"
 #include "stereometria.h"
+#include "quaestio_operis.h"
 #include "terrenum.h"
 
 #define AMBULATOR_CORVI_LATUS   XI     /* cellae antrorum, impar */
@@ -67,6 +68,7 @@ nomen structura {
                        i64 semen;
                AntrumCella cellae[AMBULATOR_CORVI_CELLAE];
             AntrumQuaestio quaestio;
+            QuaestioOperis opus;
                        b32 quaeritur;
     /* castella ex semine: loca ab itinere non pendent (aut NIHIL:
      * regio data ipsa) */
