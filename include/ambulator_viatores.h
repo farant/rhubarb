@@ -1,4 +1,4 @@
-/* ambulator_viatores.h - VIATORES in ludo ambulatoris: corpora vicanorum
+/* ambulator_viatores.h - VIATORES in ludo: corpora vicanorum
  * (incola.h) in viis insulae, ubi viatores.h eos ponit
  *
  * Tabula temporis locum dat; hic tantum quod oculus videt: in dextra
@@ -33,7 +33,7 @@
 
 #define AMBULATOR_VIATORUM_FORMAE   X
 #define AMBULATOR_VIATORES_VISUS    150.0f
-#define AMBULATOR_VIATORES_SPATIUM  0.62f    /* persona propius non it */
+#define AMBULATOR_VIATORES_SPATIUM  0.62f    /* persona non propius */
 
 nomen structura {
                 Statua* statua;
@@ -62,6 +62,10 @@ nomen structura {
     s32 directio;         /* itineris; mutata: viam transit */
     b32 videtur;
     b32 parata;
+    /* locus proprius in fine: [0] originis, [I] metae. Nemo alius ibi
+     * stat, quotquot simul morantur */
+    f32 recessus[II];     /* unitates viae ante finem */
+    f32 ora[II];          /* ultra marginem viae */
 } AmbulatorViatorVisus;
 
 nomen structura {
@@ -74,7 +78,7 @@ nomen structura {
        StereometriaMatrix* matrices;     /* INCOLAE_ARTICULI cuique */
                       i32  quadrum;
                       i32  propinqui;    /* gradu ultimo visi */
-                      f32  additum;      /* horae, dum horologium stat */
+                      f32  additum;      /* horae horologio stante */
 } AmbulatorViatores;
 
 /* FALSUM: argumentum aut memoria deest; nulli viatores */

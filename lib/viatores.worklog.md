@@ -20,3 +20,18 @@
   walks across the road instead of jumping.
 - Not done: greetings, carts, overtaking (two walkers of different speed
   in the same direction can pass through each other).
+
+## 2027-01-01 - a waiting place of one's own
+
+- Found by the town thread: at a road's end the waiting place was chosen
+  by `k % 3`, so two travelers could stand in exactly the same spot
+  (438 pair-hours a year on island seed 1, all ends together).
+- Now everyone gets a place of their own at both ends when the travelers
+  are made: three side by side, then rows further back along the road.
+  PLACES are compared, not numbers, because several roads can end at the
+  same junction. On seed 1 nobody waits closer than 1.08 units to another
+  and the furthest place is 5.9 units before the end.
+- The timetable is squeezed by those few units over the whole trip
+  (`_contrahere`), so arriving and leaving stay smooth.
+- At night beside the road the old `k % 3` offset stays: it is only met
+  by chance there (checked over the year, every 0.1 hour).
