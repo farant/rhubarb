@@ -143,6 +143,16 @@ hic_manens constans Habitus CUNICULA = {
         0.16f, 0.17f, 0.20f }, 0.51f, FALSUM, FALSUM
 };
 
+/* stola eadem, sed nodi caudae tricam ferunt: nihil in panno iacet */
+hic_manens constans Habitus UNICORNIS = {
+    MOLES_CUNICULAE, NUMERUS(MOLES_CUNICULAE),
+    { HEROIS_STOLA_ANTERIOR, HEROIS_LACINIA_SINISTRA,
+        HEROIS_STOLA_POSTERIOR, HEROIS_LACINIA_DEXTRA }, IV, IX, IX,
+    -0.04f, 1.0f, 0.50f, VERUM,
+    { 0, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, 0.0f, 0.0f, 0.0f },
+    0.47f, FALSUM, FALSUM
+};
+
 hic_manens constans Habitus SALAMANDRA = {
     MOLES_SALAMANDRAE, NUMERUS(MOLES_SALAMANDRAE),
     { HEROIS_LACINIA_SINISTRA, HEROIS_LACINIA_DEXTRA, 0, 0 }, II, VIII,
@@ -247,7 +257,8 @@ _habitus (
      constans HerosCorpus* corpus,
                       i32  stola,
                       i32  pera,
-                      i32  rutabulum)
+                      i32  rutabulum,
+                      i32  pallium)
 {
     HerosVestisForma v;
                  f32 lata;
@@ -265,7 +276,8 @@ _habitus (
         v.longa   = heros_nodus_pingitur(statua, rutabulum);
         v.clausa  = v.longa || heros_nodus_pingitur(statua, pera);
     }
-    *h = v.stola ? CUNICULA : !v.clausa ? PROCYON : v.longa
+    *h = v.stola ? heros_nodus_pingitur(statua, pallium) ? UNICORNIS
+        : CUNICULA : !v.clausa ? PROCYON : v.longa
         ? SALAMANDRA : FUNGUS;
     si (!v.stola)
     {
@@ -405,7 +417,8 @@ heros_pannus_creare (
     _habitus(&h, statua, &c, _nodus(statua, tituli,
         (i32)HEROIS_STOLA_ANTERIOR), _nodus(statua, tituli,
             (i32)HEROIS_PERA), _nodus(statua, tituli,
-                (i32)HEROIS_RUTABULUM));
+                (i32)HEROIS_RUTABULUM), _nodus(statua, tituli,
+                    (i32)HEROIS_PALLIUM));
     si (h.res.limes > 0.0f)
     {
         constans Res* q = &h.res;
