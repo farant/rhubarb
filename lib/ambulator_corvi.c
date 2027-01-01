@@ -168,6 +168,7 @@ ambulator_corvi_curare (
     }
     si (a->quaeritur)
     {
+           Opifices* opifices = castella_loca_opifices(a->sedes);
         AntrumCella* c = _cella(a, a->quaestio.cella_x,
             a->quaestio.cella_z);
 
@@ -175,7 +176,12 @@ ambulator_corvi_curare (
         regio = castella_loca_cellae(a->sedes, regio, ANTRUM_CELLA,
             a->quaestio.cella_x, a->quaestio.cella_z);
         si (   !regio
-            || !antrum_quaestionem_gradui(&a->quaestio, regio, puncta))
+            || !(opifices || quaestio_operis_currit(&a->opus)
+                ? quaestio_operis_gradui(&a->opus, opifices, a->sedes,
+                    antrum_quaestionem_finire, &a->quaestio,
+                    magnitudo(a->quaestio), regio)
+                : antrum_quaestionem_gradui(&a->quaestio, regio,
+                    puncta)))
         {
             redde VERUM;
         }

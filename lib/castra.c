@@ -464,6 +464,33 @@ castra_indicem_incipere (
     index->mores = castra_mores_ordinarii();
 }
 
+vacuum
+castra_responsum_quaerere (
+                    vacuum* status,
+    constans TerrenumRegio* regio)
+{
+    CastraResponsum* r = (CastraResponsum*)status;
+
+    fac
+    {
+        r->exitus = castra_quaestionem_gradui(&r->quaesitio, regio);
+    } dum (r->exitus == CASTRA_QUAERUNTUR);
+}
+
+b32
+castra_responsum_ponere (
+                 CastraIndex* index,
+    constans CastraResponsum* responsum)
+{
+    CastraCella* c = &index->cellae[index->quaesita];
+
+    index->quaeritur  = FALSUM;
+    c->lecta          = VERUM;
+    c->adsunt         = responsum->exitus == CASTRA_INVENTA;
+    c->castra         = responsum->quaesitio.castra;
+    redde c->adsunt;
+}
+
 b32
 castra_indicem_curare (
                CastraIndex* index,
@@ -479,19 +506,15 @@ castra_indicem_curare (
 
     si (index->quaeritur)
     {
-         CastraCella* c       = &index->cellae[index->quaesita];
-        CastraExitus  exitus  = castra_quaestionem_gradui(
-            &index->quaesitio, regio);
+        CastraResponsum r;
 
-        si (exitus == CASTRA_QUAERUNTUR)
+        r.exitus = castra_quaestionem_gradui(&index->quaesitio, regio);
+        si (r.exitus == CASTRA_QUAERUNTUR)
         {
             redde FALSUM;
         }
-        index->quaeritur  = FALSUM;
-        c->lecta          = VERUM;
-        c->adsunt         = exitus == CASTRA_INVENTA;
-        c->castra         = index->quaesitio.castra;
-        redde c->adsunt;
+        r.quaesitio = index->quaesitio;
+        redde castra_responsum_ponere(index, &r);
     }
 
     per (ordo = ZEPHYRUM; ordo <= I; ordo++)
