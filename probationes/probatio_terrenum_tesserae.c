@@ -2940,7 +2940,8 @@ _sectio_gramen_lacunae (
     CREDO_AEQUALIS_I32 (prius.auditae, ZEPHYRUM);
 
     CREDO_GRADUS ("gramen prius: tesserae lacunae semel renovantur");
-    _renovationem_experiri(piscina, &r, &petrae, LACUNAE_X, LACUNAE_Z, VERUM,
+    _renovationem_experiri(piscina, &r, &petrae, LACUNAE_X, LACUNAE_Z,
+        VERUM,
         ZEPHYRUM, &sero);
     imprimere("    renovata %u, dimissa %u, herbosae %u -> %u\n",
         sero.numeri.graminis_renovata, sero.auditae,
@@ -2964,7 +2965,8 @@ _sectio_gramen_lacunae (
     CREDO_AEQUALIS_I32 (sero.nota, prius.nota);
 
     CREDO_GRADUS ("in filis: idem, et semel");
-    _renovationem_experiri(piscina, &r, &petrae, LACUNAE_X, LACUNAE_Z, VERUM, III,
+    _renovationem_experiri(piscina, &r, &petrae, LACUNAE_X, LACUNAE_Z,
+        VERUM, III,
         &filis);
     CREDO_VERUM (filis.quieta);
     CREDO_AEQUALIS_I32 (filis.numeri.graminis_renovata,
