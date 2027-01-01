@@ -71,6 +71,10 @@ nomen structura {
     f32 progressus;       /* unitates ab origine */
     s32 directio;         /* I ad metam; -I ad originem */
     i32 status;           /* VIATOR_* */
+    /* VIATOR_MORATUR: horae verae, noctibus numeratis */
+    f32 mora;             /* ex quo advenit */
+    f32 mora_tota;        /* donec abeat */
+    f32 unitates;         /* ambulatae in hora */
 } ViatorIter;
 
 nomen structura {

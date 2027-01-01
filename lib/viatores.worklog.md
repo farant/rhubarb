@@ -35,3 +35,29 @@
   (`_contrahere`), so arriving and leaving stay smooth.
 - At night beside the road the old `k % 3` offset stays: it is only met
   by chance there (checked over the year, every 0.1 hour).
+
+## 2027-01-01: visits to the town
+
+Travelers whose road ends at a town can walk in, rest, and leave again.
+`ambulator_deversoria` picks the places (square, tavern, well in turn)
+and the way from the road's end along the town's own walkway map.
+
+- Still no state: how far someone is inside the town follows from the
+  time since arrival and until departure (`mora`, `mora_tota` in
+  `ViatorIter`, true hours with the nights counted). So a loaded save
+  and a fresh start agree. In town they also walk at night, otherwise
+  someone would sleep in the middle of a lane.
+- One visits only when there is time for both ways and two hours of
+  rest. In the river cliff town (island seed 1, about 275 units each
+  way) 9 of 16 do so within a year, mostly in its second half. Between
+  hours 30 and 96 and between 103 and 142 nobody rests there. More
+  visits would need a change in the timetable, not here.
+- The way begins at the road's end itself and the direction is taken
+  across the joint. The first version started at the nearest town point
+  and people jumped 1.4 units at the gate.
+- A place must also stay clear of the straight line from a lane to each
+  villager's station. Without that rule a villager walked through a
+  resting visitor (distance 0.01), because his own goal lay behind.
+- Villagers avoid visitors through `incola_vitae_hospites_dare`: the
+  visitors have indexes above the player's (`incolarum`), so the rules
+  "like a villager" now ask `!= incolarum`, not `< incolarum`.
