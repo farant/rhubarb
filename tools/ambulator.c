@@ -6407,6 +6407,10 @@ _terrenum_parare (
                 (i32)optiones->terrenum.semen);
             (vacuum)orbis_terrenum_saxa_dare(cursus->orbis,
                 &cursus->petrae, &cursus->tofus, &regio);
+            si (optiones->terrenum.fontes_clari)
+            {
+                cursus->petrae.fontes_obscuri = FALSUM;
+            }
             printf("insula: laminae schisti ad %.0f gradus cadunt\n",
                 (f64)cursus->petrae.directio);
         }
