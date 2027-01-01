@@ -156,6 +156,8 @@ nomen structura {
     i32 tarda;        /* supra XXV ms */
     f64 machinae_ms;
     i32 machinae;
+    f64 processor_ante;       /* tempus processoris, filorum omnium */
+    f64 processoris_ms;
 } AmbulatorMensura;
 
 /* caput scribit; @initium: quando programma coepit */

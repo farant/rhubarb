@@ -7,6 +7,7 @@
 #include "telephoni_status.h"
 #include <stdio.h>
 #include <string.h>
+#include <time.h>
 
 #define VIRIDIS    RGBA(XLV, CX, LXX, CL)
 #define RUBER      RGBA(CLXX, LX, L, CL)
@@ -416,18 +417,24 @@ ambulator_mensuram_addere (
     MemoriaProcessus memoria;
      TelephoniStatus status;
                  s64 ms = m->ante ? nunc - m->ante : ZEPHYRUM;
+                 f64 processor = (f64)clock() * 1000.0
+                     / (f64)CLOCKS_PER_SEC;
+                 f64 labor;
 
     si (!m->activa)
     {
         redde;
     }
-    m->ante = nunc;
+    m->ante            = nunc;
+    labor              = processor - m->processor_ante;
+    m->processor_ante  = processor;
     si (ms <= ZEPHYRUM || ms > MENSURAE_HIATUS)
     {
         redde;
     }
     m->spatium += ms;
     m->quadra++;
+    m->processoris_ms += labor;
     m->tarda    += ms > QUADRUM_TARDUM ? I : ZEPHYRUM;
     m->pessimum  = ms > m->pessimum ? ms : m->pessimum;
     si (machinae_ms > 0.0)
@@ -442,12 +449,13 @@ ambulator_mensuram_addere (
     (vacuum)memoria_processus_legere(ZEPHYRUM, &memoria);
     (vacuum)telephoni_statum_legere(&status);
     sprintf(linea, "%4ld s %s fps %.1f worst %ld ms slow %u gpu %.2f ms"
-        " mem %d peak %d left %d MB heat %d at %.0f %.0f\n",
+        " cpu %.2f ms mem %d peak %d left %d MB heat %d at %.0f %.0f\n",
         (longus)((nunc - m->initium) / (s64)M),
         pictura,
         (f64)m->quadra * 1000.0 / (f64)m->spatium,
         (longus)m->pessimum, (insignatus integer)m->tarda,
         m->machinae ? m->machinae_ms / (f64)m->machinae : 0.0,
+        m->processoris_ms / (f64)m->quadra,
         _mebi(memoria.vestigium), _mebi(memoria.vestigium_apex),
         _mebi(status.reliqua), (integer)status.calor,
         (duplex)x, (duplex)z);
@@ -458,4 +466,5 @@ ambulator_mensuram_addere (
     m->tarda        = ZEPHYRUM;
     m->machinae_ms  = 0.0;
     m->machinae     = ZEPHYRUM;
+    m->processoris_ms = 0.0;
 }
