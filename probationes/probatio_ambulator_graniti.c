@@ -384,13 +384,53 @@ _tabulas_scrutari (
         == ZEPHYRUM);
     per (k = ZEPHYRUM; k < s->texturarum; k++)
     {
-        constans Imago* t = &s->texturae[k];
-
+        /* pixela propria semen sequuntur, communia non */
         CREDO_VERUM (alia->texturae[k].pixela
             == prima->texturae[k].pixela);
-        CREDO_VERUM (memcmp(alia->texturae[k].pixela, t->pixela,
-            (memoriae_index)(t->latitudo * t->altitudo * IV))
-            == ZEPHYRUM);
+    }
+}
+
+/* tholi et strues tabulas easdem habent (semen I): sic una copia
+ * utrisque sufficit */
+interior vacuum
+_tabulas_conferre (
+    constans Insula* insula)
+{
+    Statua* formae[II];
+       i32  k;
+       s32  i;
+
+    formae[ZEPHYRUM] = formae[I] = NIHIL;
+    per (i = ZEPHYRUM; i < insula->orbis->locorum; i++)
+    {
+        constans OrbisInsulaLocus* l = &insula->orbis->loca[i];
+            AmbulatorSchistiLocus  q;
+                              i32  f = l->genus == ORBIS_LOCUS_STRUES
+                                  ? I : ZEPHYRUM;
+
+        si (   (l->genus != ORBIS_LOCUS_STRUES
+                && l->genus != ORBIS_LOCUS_THOLUS)
+            || formae[f]
+            || !ambulator_graniti_locum_ponere(l, &insula->regio, &q))
+        {
+            perge;
+        }
+        q.semen    = I;
+        formae[f]  = ambulator_graniti_struere(&q, NIHIL, ZEPHYRUM,
+            VERUM, insula->piscina);
+    }
+    CREDO_NECESSE (formae[ZEPHYRUM] != NIHIL && formae[I] != NIHIL);
+    CREDO_VERUM (formae[ZEPHYRUM]->texturarum == III);
+    CREDO_VERUM (formae[I]->texturarum == III);
+    per (k = ZEPHYRUM; k < III; k++)
+    {
+        constans Imago* a = &formae[ZEPHYRUM]->texturae[k];
+        constans Imago* b = &formae[I]->texturae[k];
+
+        CREDO_NECESSE (a->latitudo == b->latitudo
+            && a->altitudo == b->altitudo);
+        CREDO_VERUM (memcmp(a->pixela, b->pixela, (memoriae_index)(
+            a->latitudo * a->altitudo * IV)) == ZEPHYRUM);
     }
 }
 
@@ -484,6 +524,7 @@ _sectio_loca (
             _circum_scrutari(&insula.regio, &q, s);
         }
     }
+    _tabulas_conferre(&insula);
     imprimere("tholi: %u stant ex %u\n", (insignatus integer)stant,
         (insignatus integer)petita);
     CREDO_VERUM (stant * IV >= petita * III);
