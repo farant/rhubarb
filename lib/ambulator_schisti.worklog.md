@@ -103,3 +103,58 @@ two recorder spans "schisti" (after the crows) and "schisti longe" (after
 the distant ground); the summary line; ambulator_schisti_procul_locare
 where the scene is filled; ambulator_schisti_finire twice at the end.
 Waterfalls add no place of their own: they are forms like the others.
+
+## 2027-01-01 - places where a dropped figure cannot get out
+
+Figures were dropped on grids (2 to 3 units apart) over seed 1 of the new
+island and then tried 16 directions for 4 s each, walking, jumping and
+climbing. "Stuck" means less than 3 units of way in every direction.
+
+  ordinary schist cliffs, no shape near   14 of 3044 landings (12 places)
+  four grids round the waterfall 1743,-745   19 of 2531
+  round -560,-430                          1 of  961
+  fins (3 sets)                            1 of 1882
+  ridges, spires, tor                      0 of 2444
+  dome, half dome, bowl                    0 of 5985
+
+The 19 are not in the waterfall: all lie in the plain cliff, 7 to 19 units
+beside it, and are stuck without the shape as well (then 22). They are
+slots between slabs, older than the shapes. Not tried: walking in, landing
+with the flying machine, loading a saved place.
+
+For a rescue (put a body that cannot move on the nearest free spot) these
+are the test places, x y z of the figure:
+
+  cliff              -1312.00  144.55  -1800.00
+  cliff              -1312.00  145.56  -1798.00
+  cliff               2768.00   16.78  -1820.00
+  cliff               2770.00    7.40  -1814.00
+  cliff               2754.00   20.59  -1786.00
+  cliff               2738.00   23.82  -1782.00
+  cliff               2742.00   20.56  -1782.00
+  cliff               2740.00   20.44  -1778.00
+  cliff              -1318.00  161.25  -1764.00
+  cliff              -1338.00  168.00  -1762.00
+  cliff              -1340.00  170.35  -1760.00
+  cliff              -1340.00  170.45  -1758.00
+  ledge               -536.00   40.29   -434.00
+  fins                1298.96   62.63  -2329.04
+  beside waterfall    1725.38  121.22   -733.90
+  beside waterfall    1729.38  119.23   -731.90
+  beside waterfall    1729.38  120.29   -729.90
+  beside waterfall    1733.38  118.86   -723.90
+  beside waterfall    1735.38  119.53   -721.90
+  beside waterfall    1729.22  119.23   -733.03
+  beside waterfall    1729.22  120.29   -729.03
+  beside waterfall    1735.22  119.53   -719.03
+  beside waterfall    1733.22  128.73   -717.03
+  beside waterfall    1735.22  128.73   -717.03
+  beside waterfall    1739.22  117.89   -717.03
+  beside waterfall    1743.22  113.12   -711.03
+  beside waterfall    1741.22  123.15   -709.03
+  beside waterfall    1740.39  115.17   -715.83
+  beside waterfall    1736.39  128.73   -713.83
+  beside waterfall    1740.39  125.17   -709.83
+  beside waterfall    1746.39  111.56   -705.83
+  beside waterfall    1740.39  132.73   -699.83
+  beside waterfall    1740.39  132.04   -697.83
