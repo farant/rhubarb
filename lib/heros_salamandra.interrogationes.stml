@@ -1,0 +1,19 @@
+<interrogationes unitas="heros_salamandra">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I build the salamander smith?
+    <responsum symbolum="heros_salamandra heros_motus_vestiti_addere">Call heros_salamandra with
+      an arena, then heros_motus_vestiti_addere on the result with
+      HEROIS_SALAMANDRAE_VESTIS, so that the hands clear the apron. Goggles,
+      tools and the shoulder creature come off with heros_partes_celare.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does the salamander have two materials when other figures have one?
+    <responsum symbolum="incola_fabrica_lucere heros_salamandra">Its spots and the flame light themselves.
+      incola_fabrica_lucere tells the builder from which paint kind on a surface
+      glows; those surfaces get a second, emissive material on the same
+      texture, which costs one more draw for each joint that has any.</responsum>
+  </interrogatio>
+
+</interrogationes>

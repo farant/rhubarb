@@ -75,12 +75,19 @@ _modus (
             redde MODUS_PES;
         casus HEROIS_CAUDA:
         casus HEROIS_CAUDA_APEX:
+        casus HEROIS_CAUDA_CUSPIS:
             *cardo = (i32)HEROIS_CAUDA;
             redde MODUS_CAUDA;
         casus HEROIS_BACULUM:
         casus HEROIS_SCINTILLA:
             *cardo = (i32)HEROIS_BACULUM;
             redde MODUS_IN_MANU;
+        casus HEROIS_RUTABULUM:
+            redde MODUS_IN_MANU;
+        casus HEROIS_FAVILLA:
+        casus HEROIS_FLAMMA:
+            *cardo = (i32)HEROIS_FAVILLA;
+            redde MODUS_RIGIDUM;
         casus HEROIS_SARCINA:
         casus HEROIS_SACCUS:
         casus HEROIS_PATINA:
@@ -202,10 +209,10 @@ heros_corpus_punctum (
                 == (s32)HEROIS_MANUS_DEXTRA), punctum, r, c->p.manus,
                 c->p.manus, c->p.manus);
         casus MODUS_IN_MANU:
-            r = heros_articuli_locus(HEROIS_MANUS_DEXTRA);
+            r = heros_articuli_locus((i32)heros_articuli_parens(cardo));
             s = heros_articuli_locus(cardo);
-            s = _circa(_carpus(c, VERUM), s, r, c->p.manus, c->p.manus,
-                c->p.manus);
+            s = _circa(_carpus(c, cardo == (i32)HEROIS_BACULUM), s, r,
+                c->p.manus, c->p.manus, c->p.manus);
             redde _circa(s, punctum, heros_articuli_locus(cardo), 1.0f,
                 1.0f, 1.0f);
         casus MODUS_CRUS:
@@ -382,5 +389,15 @@ heros_corpus_ex_statua (
         }
         memcpy(&p, v, magnitudo(p));
     }
-    redde heros_corpus_computare(c, &p);
+    si (!heros_corpus_computare(c, &p))
+    {
+        redde FALSUM;
+    }
+    si (!c->commune)
+    {
+        /* cauda longa flexus suos ubi vult habet */
+        c->loci[HEROIS_CAUDA_APEX]    = l[HEROIS_CAUDA_APEX];
+        c->loci[HEROIS_CAUDA_CUSPIS]  = l[HEROIS_CAUDA_CUSPIS];
+    }
+    redde VERUM;
 }

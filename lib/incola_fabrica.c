@@ -8,6 +8,7 @@
 #define TABULAE_ALTITUDO     MXXIV    /* summa; quanta opus est servatur */
 #define TRIANGULA_MAXIMA     12288u
 #define MARGO                II
+#define GENUS_NULLUM         0xFFFFFFFFu
 #define GRADUS               (STEREOMETRIA_PI / 180.0f)
 
 nomen structura {
@@ -22,6 +23,7 @@ nomen structura {
     StereometriaVector normalis;
                    f32 st[VI];
                    s32 articulus;
+                   b32 lucet;
 } Triangulum;
 
 structura IncolaFabrica {
@@ -30,6 +32,7 @@ structura IncolaFabrica {
      constans vacuum* ctx;
     IncolaDeformator  deformator;
      constans vacuum* deformatoris;
+     constans vacuum* notae;           /* partis quae nunc fit */
            Articulus  articuli[INCOLA_ARTICULI_MAXIMI];
                  i32  articulorum;
           Triangulum* triangula;
@@ -39,6 +42,9 @@ structura IncolaFabrica {
                  i32  pluteus_y;
                  i32  pluteus_altitudo;
                  b32  fracta;
+                 b32  lucentia;        /* genera lucentia data sunt */
+                 i32  genus_lucens;    /* primum eorum */
+                 b32  lucet;           /* cancellus qui nunc fit */
 };
 
 IncolaFabrica*
@@ -72,6 +78,37 @@ incola_fabrica_creare (
 }
 
 vacuum
+incola_fabrica_lucere (
+    IncolaFabrica* f,
+              i32  genus)
+{
+    f->lucentia      = VERUM;
+    f->genus_lucens  = genus;
+}
+
+vacuum
+incola_fabrica_notare (
+       IncolaFabrica* f,
+     constans vacuum* notae)
+{
+    f->notae = notae;
+}
+
+vacuum
+incola_fabrica_cardinem_ponere (
+         IncolaFabrica* f,
+                   s32  articulus,
+    StereometriaVector  locus)
+{
+    si (articulus < ZEPHYRUM || articulus >= (s32)f->articulorum)
+    {
+        redde;
+    }
+    f->articuli[articulus].locus = f->deformator ? f->deformator(
+        f->deformatoris, articulus, locus) : locus;
+}
+
+vacuum
 incola_fabrica_deformare (
            IncolaFabrica* f,
         IncolaDeformator  deformator,
@@ -87,8 +124,10 @@ incola_fabrica_pictorem_ponere (
         IncolaPictor  pictor,
      constans vacuum* ctx)
 {
-    f->pictor  = pictor;
-    f->ctx     = ctx;
+    f->pictor        = pictor;
+    f->ctx           = ctx;
+    f->notae         = NIHIL;
+    f->genus_lucens  = GENUS_NULLUM;
 }
 
 s32
@@ -270,6 +309,7 @@ _regionem_pingere (
                     - e->u[o][c->columnae - I]) * m) * 2.0f
                 * INCOLA_DENSITAS);
             texellum.altitudo  = (s32)r->altitudo;
+            texellum.notae     = f->notae;
             f->pictor(f->ctx, genus, &texellum, pixelum);
         }
     }
@@ -305,6 +345,7 @@ _triangulum (
     }
     t             = &f->triangula[f->triangulorum++];
     t->articulus  = articulus;
+    t->lucet      = f->lucet;
     memcpy(t->st, st, magnitudo(t->st));
     t->p[ZEPHYRUM]  = a;
     t->p[I]         = b;
@@ -394,6 +435,7 @@ incola_fabrica_cancellum (
                       i32  o;
                       i32  k;
 
+    f->lucet = f->lucentia && genus >= f->genus_lucens;
     si (f->deformator)
     {
         _deformare(f, articulus, communis, &tractus);
@@ -625,21 +667,21 @@ _articulum_implere (
                      Statua* statua,
                         i32  k,
                         f32  scala,
-                        f32  plicatio)
+                        f32  plicatio,
+                        b32  lucet)
 {
-    StatuaPars* pars = &statua->partes[k];
+    StatuaPars* pars = &statua->partes[statua->partium++];
            i32  t;
            i32  j;
 
-    statua->retia[k].pars_prima  = k;
-    statua->retia[k].partium     = I;
-    pars->index_primus           = statua->verticum;
-    pars->materia                = ZEPHYRUM;
+    statua->retia[k].partium++;
+    pars->index_primus  = statua->verticum;
+    pars->materia       = lucet ? I : ZEPHYRUM;
     per (t = ZEPHYRUM; t < f->triangulorum; t++)
     {
         constans Triangulum* o = &f->triangula[t];
 
-        si (o->articulus != (s32)k)
+        si (o->articulus != (s32)k || o->lucet != lucet)
         {
             perge;
         }
@@ -666,6 +708,24 @@ _articulum_implere (
         }
     }
     pars->indicum = statua->verticum - pars->index_primus;
+}
+
+interior b32
+_articulus_lucet (
+    constans IncolaFabrica* f,
+                       i32  k)
+{
+    i32 t;
+
+    per (t = ZEPHYRUM; f->lucentia && t < f->triangulorum; t++)
+    {
+        si (   f->triangula[t].lucet
+            && f->triangula[t].articulus == (s32)k)
+        {
+            redde VERUM;
+        }
+    }
+    redde FALSUM;
 }
 
 interior vacuum*
@@ -714,14 +774,14 @@ incola_fabrica_finire (
         * magnitudo(StatuaNodus));
     s->retia        = (StatuaRete*)_vacuatum(p, n
         * magnitudo(StatuaRete));
-    s->partes       = (StatuaPars*)_vacuatum(p, n
+    s->partes       = (StatuaPars*)_vacuatum(p, II * n
         * magnitudo(StatuaPars));
     s->positiones   = (f32*)_vacuatum(p, v * III * magnitudo(f32));
     s->normales     = (f32*)_vacuatum(p, v * III * magnitudo(f32));
     s->coordinatae  = (f32*)_vacuatum(p, v * II * magnitudo(f32));
     s->indices      = (i32*)_vacuatum(p, v * magnitudo(i32));
     s->materiae     = (StatuaMateria*)_vacuatum(p,
-        magnitudo(StatuaMateria));
+        II * magnitudo(StatuaMateria));
     s->texturae     = (Imago*)_vacuatum(p, magnitudo(Imago));
     si (   !s->nodi || !s->retia || !s->partes || !s->positiones
         || !s->normales || !s->coordinatae || !s->indices
@@ -731,8 +791,7 @@ incola_fabrica_finire (
     }
     s->nodorum             = f->articulorum;
     s->retium              = f->articulorum;
-    s->partium             = f->articulorum;
-    s->materiarum          = I;
+    s->materiarum          = f->lucentia ? II : I;
     s->texturarum          = I;
     s->unitates_mundi      = VERUM;
     s->texturae->pixela    = f->pixela;
@@ -744,11 +803,19 @@ incola_fabrica_finire (
     {
         materia->color[k] = 1.0f;
     }
+    s->materiae[I]           = *materia;
+    s->materiae[I].emissiva  = VERUM;
     per (k = ZEPHYRUM; k < f->articulorum; k++)
     {
         _nodum_ponere(f, s, k, scala);
+        s->retia[k].pars_prima = s->partium;
         _articulum_implere(f, s, k, scala, (f32)TABULAE_LATUS
-            / (f32)s->texturae->altitudo);
+            / (f32)s->texturae->altitudo, FALSUM);
+        si (_articulus_lucet(f, k))
+        {
+            _articulum_implere(f, s, k, scala, (f32)TABULAE_LATUS
+                / (f32)s->texturae->altitudo, VERUM);
+        }
     }
     s->indicum = s->verticum;
     redde statua_finire(s, p) ? s : NIHIL;

@@ -64,18 +64,27 @@ nomen enumeratio {
     HEROIS_SCINTILLA,           /* cuspis virgae: scala 0, nisi cum
                                  * magus ferit; lux hic nasci potest */
     HEROIS_PERA,                /* ad coxam sinistram pendet */
+    HEROIS_CAUDA_CUSPIS,        /* caudae longae pars tertia */
+    HEROIS_FAVILLA,             /* bestiola in umero sinistro */
+    HEROIS_FLAMMA,              /* ex favilla ardet; scala = vis */
+    HEROIS_RUTABULUM,           /* instrumentum manus sinistrae */
     HEROIS_ARTICULI
 } HeroisArticulus;
 
 /* partes demendae */
 #define HEROS_PARS_PILLEUS  I
 #define HEROS_PARS_SARCINA  II     /* cum sacco et baculo alligato */
-#define HEROS_PARS_BACULUM  IV     /* et in manu et in sarcina */
+#define HEROS_PARS_BACULUM  IV     /* et in manu et in sarcina; cum
+                                    * rutabulo */
 #define HEROS_PARS_PERSPICILLA  VIII
 #define HEROS_PARS_PERA     XVI    /* lorum eius in corpore manet */
+#define HEROS_PARS_FAVILLA  XXXII  /* cum flamma */
 
 /* a manu ad cuspidem virgae magicae */
 #define HEROIS_VIRGAE_LONGITUDO  0.62f
+
+/* quo rutabulum e manu stante spectet: x, y, z */
+#define HEROIS_RUTABULI_DIRECTIO  -0.42f, -0.72f, 0.62f
 
 /* loca figurae stantis in unitatibus fabricae (pedes in y 0, latus
  * sinistrum +x) et scala quae ea in Statuam ducit */

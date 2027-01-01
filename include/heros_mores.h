@@ -27,6 +27,7 @@ nomen enumeratio {
     PARS_PES_D,
     PARS_BACULUM,             /* vector, modus */
     PARS_VENTUS,              /* vis in pendula */
+    PARS_RUTABULUM,           /* vector, modus */
     PARTES
 } HerosMotusPars;
 

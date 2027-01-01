@@ -493,6 +493,7 @@ declare -a SOURCE_FILES=(
     "lib/heros_plagula.c"
     "lib/heros_procyon.c"
     "lib/heros_sagittarius.c"
+    "lib/heros_salamandra.c"
     "lib/heros_scaenae.c"
     "lib/heros_tractus.c"
     "lib/heros_vulpes.c"

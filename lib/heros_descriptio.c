@@ -1431,6 +1431,7 @@ _struere (
     }
     figura->statua->nodi[HEROIS_BACULUM].scala    = nulla;
     figura->statua->nodi[HEROIS_SCINTILLA].scala  = nulla;
+    figura->statua->nodi[HEROIS_RUTABULUM].scala  = nulla;
     si (!heros_motus_morati_addere(figura->statua,
         figura->latus_vestis, &l->mores, l->gestus, l->gestuum,
         l->piscina))

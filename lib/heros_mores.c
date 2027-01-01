@@ -14,7 +14,7 @@
 
 hic_manens constans character* constans TITULI[PARTES] = {
     "pelvis", "volutio", "truncus", "caput", "manus_sin", "manus_dex",
-    "pes_sin", "pes_dex", "baculum", "ventus"
+    "pes_sin", "pes_dex", "baculum", "ventus", "rutabulum"
 };
 
 interior f32

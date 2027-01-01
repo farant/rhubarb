@@ -412,39 +412,6 @@ _pingere (
  * Formae communes
  * ================================================== */
 
-/* taenia plana per @viam; @normae: quo facies spectet */
-interior vacuum
-_taeniam (
-                   IncolaFabrica* f,
-                             s32  articulus,
-                             i32  genus,
-     constans StereometriaVector* via,
-     constans StereometriaVector* normae,
-                             i32  numerus,
-                             f32  lata,
-                             f32  crassa)
-{
-    IncolaAnulus a[VIAE_MAXIMAE];
-             i32 k;
-
-    per (k = ZEPHYRUM; k < numerus; k++)
-    {
-        StereometriaVector t = stereometria_normalizare(
-            stereometria_subtrahere(via[k + I < numerus ? k + I : k],
-                via[k ? k - I : k]));
-        StereometriaVector w = stereometria_normalizare(
-            stereometria_crux(t, normae[k]));
-
-        a[k].centrum  = via[k];
-        a[k].u        = stereometria_scalare(w, lata);
-        a[k].v        = stereometria_scalare(stereometria_crux(w, t),
-            crassa);
-        a[k].dentes   = 0.0f;
-    }
-    incola_fabrica_anulos(f, articulus, genus, a, numerus, VI, -180.0f,
-        180.0f, NIHIL);
-}
-
 /* cirrus: conus acutus ab @a versus @b */
 interior vacuum
 _cirrum (
@@ -466,34 +433,6 @@ _cirrum (
     radii[I]         = radius * 0.72f;
     radii[II]        = 0.0f;
     heros_tubum(f, articulus, genus, via, radii, III, IV, regio);
-}
-
-/* circulus clausus circa @medium in plano @u @v */
-interior vacuum
-_circulum (
-         IncolaFabrica* f,
-                   s32  articulus,
-                   i32  genus,
-    StereometriaVector  medium,
-    StereometriaVector  u,
-    StereometriaVector  v,
-                   f32  crassus)
-{
-    StereometriaVector via[XI];
-                   f32 radii[XI];
-                   i32 k;
-
-    per (k = ZEPHYRUM; k < XI; k++)
-    {
-        f64 a = (f64)((f32)k * 36.0f * GRADUS);
-
-        via[k] = stereometria_addere(medium, stereometria_addere(
-            stereometria_scalare(u, (f32)sin(a)),
-            stereometria_scalare(v,
-                (f32)cos(a))));
-        radii[k] = crassus;
-    }
-    heros_tubum(f, articulus, genus, via, radii, XI, IV, NIHIL);
 }
 
 
@@ -705,7 +644,7 @@ _taeniam_capitis (
                 CUSPIDES[j][k][II]);
             normae[k] = _v(0.10f, 0.15f * (f32)k, 1.0f);
         }
-        _taeniam(f, HEROIS_PETASI_APEX, P_TAENIA, via, normae, V, j
+        heros_taeniam(f, HEROIS_PETASI_APEX, P_TAENIA, via, normae, V, j
             ? 0.058f : 0.054f, 0.014f);
     }
 }
@@ -915,7 +854,7 @@ _mensuram (
         via[k]     = _v(0.335f * (f32)sin(a), 2.475f - 0.035f
             * (f32)cos(a), 0.0f + 0.330f * (f32)cos(a));
     }
-    _taeniam(f, HEROIS_CORPUS, P_MENSURA, via, normae, XIII, 0.052f,
+    heros_taeniam(f, HEROIS_CORPUS, P_MENSURA, via, normae, XIII, 0.052f,
         0.014f);
     per (k = ZEPHYRUM; k < IX; k++)
     {
@@ -925,14 +864,14 @@ _mensuram (
             * (0.55f + 0.45f * u * u), 0.485f - 0.170f * u * u);
         normae[k] = _v(0.25f * u, 0.20f, 1.0f);
     }
-    _taeniam(f, HEROIS_CORPUS, P_MENSURA, via, normae, IX, 0.046f,
+    heros_taeniam(f, HEROIS_CORPUS, P_MENSURA, via, normae, IX, 0.046f,
         0.013f);
     per (k = ZEPHYRUM; k < VII; k++)
     {
         via[k] = _v(VOLANS[k][ZEPHYRUM], VOLANS[k][I], VOLANS[k][II]);
         normae[k] = _v(0.15f, 0.55f - 0.10f * (f32)k, 1.0f);
     }
-    _taeniam(f, HEROIS_FOCALE, P_MENSURA, via, normae, VII, 0.050f,
+    heros_taeniam(f, HEROIS_FOCALE, P_MENSURA, via, normae, VII, 0.050f,
         0.013f);
 }
 
@@ -959,7 +898,7 @@ _instrumenta (
             stereometria_scalare(n, 0.008f * s));
 
         /* acies ab ansa opposita per clavum descendit */
-        _circulum(f, HEROIS_CORPUS, P_AES, stereometria_addere(
+        heros_circulum(f, HEROIS_CORPUS, P_AES, stereometria_addere(
             stereometria_addere(m, stereometria_scalare(u, s * 0.022f)),
             stereometria_scalare(b, 0.155f)), stereometria_scalare(l,
             0.046f), stereometria_scalare(b, 0.058f), 0.017f);
@@ -1090,7 +1029,7 @@ _pulvinum (
     f32 y      = 1.600f;
     i32 k;
 
-    _circulum(f, nodus, P_AES, _v(-0.42f, y, 0.0f), _v(0.112f, 0.0f,
+    heros_circulum(f, nodus, P_AES, _v(-0.42f, y, 0.0f), _v(0.112f, 0.0f,
         0.0f), _v(0.0f, 0.0f, 0.118f), 0.018f);
     incola_fabrica_globum(f, nodus, P_AES, _v(x, y, 0.0f), _v(0.0f,
         0.0f, 0.125f), _v(0.0f, 0.125f, 0.0f), _v(-0.055f, 0.0f, 0.0f),

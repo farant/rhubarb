@@ -4,6 +4,7 @@
 #include "heros_cunicula.h"
 #include "heros_fungus.h"
 #include "heros_procyon.h"
+#include "heros_salamandra.h"
 #include "heros_vulpes.h"
 #include <string.h>
 
@@ -17,6 +18,7 @@ heros_genus (
         casus I:        redde heros_procyonis_genus();
         casus II:       redde heros_fungi_genus();
         casus III:      redde heros_cuniculae_genus();
+        casus IV:       redde heros_salamandrae_genus();
         ordinarius:     redde NIHIL;
     }
 }

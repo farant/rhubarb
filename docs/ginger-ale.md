@@ -547,6 +547,7 @@ The player figures made by us, and the way their limbs bend.
 | `heros_formae` | Tubes, cloth, buttons and raised stars from which player figures are made. | `heros_lineas(f, articulus, genus, x, lineae, n, latera, 0.0f, NIHIL)` |
 | `heros_fungus` | The mushroom traveller. | `heros_fungus(piscina)` |
 | `heros_mores` | How one animal carries the shared moves: bouncy, heavy, sneaky, arm swing, lean, tail. | `heros_mores_adhibere(&mores, incessus, phasis, &habitus)` |
+| `heros_salamandra` | The salamander smith: glowing spots, long tail, ember creature. Not yet in any game. | `heros_salamandra(piscina)` |
 | `heros_motus` | Every animation the walker and the dungeon ask for. | `heros_motus_addere(statua, piscina)` |
 | `heros_pannus` | The loose clothes of the player's figures as cloth (the raccoon's, fox's and mushroom's jacket, the rabbit's long skirt): which joints and limb sizes. | `heros_pannus_creare(piscina, statua, tituli)` |
 | `heros_officina` | Watches one character file and rebuilds the figure when it is saved, while the game runs. | `heros_officina_curare(o, ms)` |

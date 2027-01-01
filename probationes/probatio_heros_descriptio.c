@@ -14,6 +14,7 @@
 #include "heros_partes.h"
 #include "heros_plagula.h"
 #include "heros_procyon.h"
+#include "heros_salamandra.h"
 #include "heros_vulpes.h"
 #include "statua_glb.h"
 #include <math.h>
@@ -358,7 +359,7 @@ _sectio_partes (
     CredoContextus* ctx)
 {
     hic_manens constans character* constans FIGURAE[] = {
-        "fox", "raccoon", "mushroom", "rabbit"
+        "fox", "raccoon", "mushroom", "rabbit", "salamander"
     };
                character  heroes[] = "heroes";
              HerosFigura  f;
@@ -367,8 +368,8 @@ _sectio_partes (
                      i32  j;
 
     (vacuum)ctx;
-    CREDO_GRADUS("plagulae quattuor figuras notas reddunt");
-    per (k = ZEPHYRUM; k < IV; k++)
+    CREDO_GRADUS("plagulae figuras notas reddunt");
+    per (k = ZEPHYRUM; k < V; k++)
     {
         f = heros_descriptionem_legere(heros_fons_directorii(heroes,
             chorda_ex_literis(FIGURAE[k], piscina_suitae),
@@ -378,7 +379,8 @@ _sectio_partes (
         s = k == ZEPHYRUM ? heros_vulpes(piscina_suitae)
             : k == I ? heros_procyon(piscina_suitae)
             : k == II ? heros_fungus(piscina_suitae)
-            : heros_cunicula(piscina_suitae);
+            : k == III ? heros_cunicula(piscina_suitae)
+            : heros_salamandra(piscina_suitae);
         CREDO_AEQUALIS_I32(f.statua->verticum, s->verticum);
         per (j = ZEPHYRUM; j < (i32)HEROIS_ARTICULI; j++)
         {
@@ -391,6 +393,23 @@ _sectio_partes (
         CREDO_VERUM(memcmp(f.statua->positiones, s->positiones,
             (memoriae_index)s->verticum * III * magnitudo(f32))
             == ZEPHYRUM);
+    }
+    CREDO_GRADUS("lucent quae lucere debent, in figura mixta quoque");
+    f = _legere("<figura titulus=\"x\" ex=\"fox\">"
+        "<corpus crura=\"0.8\" cauda=\"1.2\"/>"
+        "<pars genus=\"salamandra.cauda\"/>"
+        "<pars genus=\"cunicula.vestis\"/></figura>");
+    CREDO_NON_NIHIL(f.statua);
+    CREDO_AEQUALIS_I32(f.statua->materiarum, II);
+    per (k = ZEPHYRUM; k < f.statua->nodorum; k++)
+    {
+        constans StatuaRete* rete = &f.statua->retia[
+            f.statua->nodi[k].rete];
+                         b32 caudae = k == (i32)HEROIS_CAUDA
+                             || k == (i32)HEROIS_CAUDA_APEX
+                             || k == (i32)HEROIS_CAUDA_CUSPIS;
+
+        CREDO_AEQUALIS_I32(rete->partium, caudae ? II : I);
     }
     CREDO_GRADUS("partes aliunde sumptae, aliae expulsae");
     f = _legere("<figura titulus=\"x\" ex=\"fox\">"
