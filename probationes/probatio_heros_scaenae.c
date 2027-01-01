@@ -2,6 +2,7 @@
 
 #include "credo.h"
 #include "heros.h"
+#include "heros_motus.h"
 #include "heros_scaenae.h"
 #include "heros_vulpes.h"
 #include "sceletus.h"
@@ -24,6 +25,7 @@ _parare (
        i32 k;
 
     f->vulpes  = heros_vulpes(c->piscina);
+    CREDO_VERUM(heros_motus_addere(f->vulpes, c->piscina));
     f->tituli  = (chorda*)piscina_allocare(c->piscina,
         (memoriae_index)HEROIS_ARTICULI * magnitudo(chorda));
     per (k = ZEPHYRUM; k < (i32)HEROIS_ARTICULI; k++)

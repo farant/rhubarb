@@ -114,3 +114,16 @@ with the stiff skirt both shins come through the front from the knee
 down; the cloth lies over them and only the feet look out. No seated
 shape of the panel is needed. Cost on the Alienware: 696 us per step for
 the skirt, 315 for the raccoon's jacket.
+
+2027-01-01. Trousers (`tubi`). Each leg is a closed tube whose rows follow
+the seat above the hip, then the femur, then the shin (`PannusDuctus`).
+Found with a running figure whose knee stuck out:
+- blending two bone matrices linearly shrinks a ring at a bent knee to
+  about half; `_ductum_miscere` keeps its width.
+- threads must not hold the length of the standing shape: the front of a
+  bent leg is longer. A thread may be as long as its target asks.
+- the DRAWN garment needs rings near the knee too (every 0.08 from 0.94 to
+  0.54), otherwise one flat piece of mesh cuts the corner although the
+  lattice under it is right.
+- `heros_theatrum` still reports "goes right through the clothes" for every
+  leg in trousers: its judge was made for skirts. Look at pictures instead.

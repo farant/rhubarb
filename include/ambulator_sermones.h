@@ -88,6 +88,13 @@ ambulator_sermones_gradui (
                     b32  alius,
                     i32  ms);
 
+/* quis nunc audiatur: oculi eius in @oculi. Qui lusorem ipsum alloquitur
+ * ante colloquium. FALSUM: nemo */
+b32
+ambulator_sermonum_loquens (
+    constans AmbulatorSermones* a,
+            StereometriaVector* oculi);
+
 vacuum
 ambulator_sermones_pingere (
         AmbulatorSermones* a,

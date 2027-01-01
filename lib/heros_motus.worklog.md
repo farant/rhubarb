@@ -141,3 +141,9 @@ What the test stage (tools/heros_theatrum.sh) found on other bodies:
   target too), and the more it is lifted, the more it is turned backward.
 - Cloth capsules came from a table of ordinary limbs. `heros_pannus` measures
   the painted limb and uses it where it is clearly thicker.
+
+2027-01-01. `bin/motus_officina heroes/X.stml` serves the motion inspector
+with a button "Change this move"; each change is written into the
+character's own `<gestus>` (only the changed part), and a game started with
+`-figura heroes/X.stml` shows it at once. Mirrored moves are stored as their
+left original, so the page swaps sides when it writes.

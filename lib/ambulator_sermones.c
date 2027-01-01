@@ -7,6 +7,7 @@
 
 #define STATURA      3.65f      /* a pedibus ad verticem, ut in Statua */
 #define SUPRA_CAPUT  0.35f      /* petasus */
+#define INFRA_BULLAM 0.70f      /* oculi sub puncto bullae */
 #define OCULI        2.6f       /* linea conspectus supra pedes */
 #define GRADUS_LINEAE  0.25f
 #define CONSPICITUR  14.0f      /* ultra: nemo loquitur, nihil quaeritur */
@@ -237,6 +238,28 @@ ambulator_sermones_gradui (
         }
     }
     redde FALSUM;
+}
+
+b32
+ambulator_sermonum_loquens (
+    constans AmbulatorSermones* a,
+            StereometriaVector* oculi)
+{
+    constans SermoVox* vox;
+
+    si (!a->valet)
+    {
+        redde FALSUM;
+    }
+    vox = a->sermo.solus.vox ? a->sermo.solus.vox
+        : a->sermo.colloquium.vox;
+    si (!vox || !vox->bulla.patet)
+    {
+        redde FALSUM;
+    }
+    *oculi    = vox->caput;
+    oculi->y  -= INFRA_BULLAM;
+    redde VERUM;
 }
 
 vacuum
