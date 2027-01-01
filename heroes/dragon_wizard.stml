@@ -1,0 +1,20 @@
+<figura titulus="dragon_wizard">
+  <corpus umeri="0.88" caput="1.1"/>
+  <pars genus="draco.caput"/>
+  <pars genus="draco.perspicilla"/>
+  <pars genus="draco.pilleus"/>
+  <pars genus="draco.truncus"/>
+  <pars genus="draco.toga"/>
+  <pars genus="draco.cingulum"/>
+  <pars genus="draco.vestis"/>
+  <pars genus="draco.bracchia"/>
+  <pars genus="draco.manicae_latae"/>
+  <pars genus="draco.crura"/>
+  <pars genus="draco.cauda"/>
+  <pars genus="draco.baculum"/>
+
+  <gestus titulus="idle">
+    <nota pars="manus_sin" tempus="0" v="0.43 1.50 0.02 0"/>
+    <nota pars="manus_sin" tempus="1.6" v="0.43 1.51 0.03 0"/>
+  </gestus>
+</figura>
