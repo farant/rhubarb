@@ -161,3 +161,13 @@ left original, so the page swaps sides when it writes.
   `otium_lusoris` (0.45 s in, 0.22 s out) covers that case.
 - `focale` v[3] is a weight, not a mode, so it may be blended.
 - Checked: the five figures without `<otium>` lines are byte for byte as before.
+
+## 2027-01-01: the fox's jacket swung too high (lib/heros_pannus.c)
+
+- The kit measures the painted legs and lets them replace the table when they
+  are clearly thicker (`CRASSIUS`). At 1.06 the fox's knee (1.075 of the table)
+  replaced 0.300 by 0.3225, so the legs pushed the jacket up in attack and climb.
+- Now 1.09: the approved four use their tables exactly. Checked against the
+  playtest 6f826f3af: 496 frames (four figures; idle, run, attack_1, climb; 31
+  each, `heros_specimen -pannus -gyrus 60`), byte for byte equal.
+- Salamander: right knee 0.1775 -> 0.1696; the stage reports the same spots.
