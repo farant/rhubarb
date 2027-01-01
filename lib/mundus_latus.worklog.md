@@ -277,3 +277,15 @@ Turning before reading the intent makes W follow this frame's camera.
 The camera distance is spring-like state (`oculi_distantia`), 0 means
 "jump straight to the wanted distance". Tests that check the distance
 set it to 0 first.
+
+## 2027-01-01 - freed figure drawn for one frame (crash on a new character)
+
+`quadrum_curare` only put `sigillum_personae` in the frame key when it was
+64 letters long. Our own figures have short seals ("domi:fox-remade"), so a
+switch between two of them while standing still left the key unchanged:
+`machinae_locatae` kept the old Statua after `piscina_personae` had been
+emptied, and the game crashed in `_texturam_tenere`. Since 58b17551b. The key
+now takes the seal at any length. Do not clear `quadri_clavis` instead:
+`quadrum_tollere` uses the empty key as "nothing to remove".
+Whether it crashes depends on what the allocator writes there, so a build that
+survives proves nothing; the test (section `propriae`) checks the key.

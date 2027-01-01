@@ -9,6 +9,7 @@
 #include "personae_ludi.h"
 #include "statua.h"
 #include "statua_glb.h"
+#include "statua_mensura.h"
 #include <math.h>
 #include <string.h>
 
@@ -76,6 +77,99 @@ _quadrum (
     }
     redde deiectus < 0.01f && auris < 0.01f && sursum > 0.9f
         && sursum < 1.1f ? I : II;
+}
+
+/* ut servatum lectum: statim */
+interior vacuum
+_ponere (
+    b32 sursum)
+{
+    ludus.sursum  = sursum;
+    ludus.modo    = FALSUM;
+    (vacuum)_quadrum(FALSUM);
+}
+
+interior vacuum
+_eligere (
+    b32 sursum)
+{
+    ludus.sursum  = sursum;
+    ludus.modo    = VERUM;
+}
+
+interior vacuum
+_sectio_habet (
+    CredoContextus* ctx)
+{
+    (vacuum)ctx;
+    CREDO_NON_NIHIL(ludus.figura);
+    CREDO_VERUM(heros_cucullum_habet(ludus.figura));
+    CREDO_GRADUS("suricata cucullum alterum non habet");
+    CREDO_FALSUM(heros_cucullum_habet(_figuram("meerkat")));
+    CREDO_FALSUM(heros_cucullum_habet(NIHIL));
+}
+
+interior vacuum
+_sectio_motus (
+    CredoContextus* ctx)
+{
+    i32 vices;
+    i32 k;
+
+    (vacuum)ctx;
+    _ponere(FALSUM);
+    CREDO_AEQUALIS_I32(_quadrum(VERUM), ZEPHYRUM);
+    per (vices = ZEPHYRUM; vices < II; vices++)
+    {
+        i32 sursum   = vices ? ZEPHYRUM : I;
+        i32 mutatum  = ZEPHYRUM;
+        i32 confusa  = ZEPHYRUM;
+
+        _eligere((b32)sursum);
+        per (k = I; k <= CXX; k++)
+        {
+            i32 r = _quadrum(VERUM);
+
+            confusa  += r == II ? I : ZEPHYRUM;
+            mutatum  = !mutatum && r == sursum ? k : mutatum;
+        }
+        CREDO_GRADUS("medio motu, post tres quartas secundae");
+        CREDO_VERUM(mutatum * PASSUS >= 740 && mutatum * PASSUS <= 780);
+        CREDO_AEQUALIS_I32(confusa, ZEPHYRUM);
+        CREDO_MINOR_S32(otium_lusoris_cyclus(ludus.otium), ZEPHYRUM);
+    }
+    CREDO_GRADUS("bis celeriter: cucullus ubi erat manet");
+    _eligere(VERUM);
+    (vacuum)_quadrum(VERUM);
+    _eligere(FALSUM);
+    per (k = ZEPHYRUM; k < CXX; k++)
+    {
+        CREDO_AEQUALIS_I32(_quadrum(VERUM), ZEPHYRUM);
+    }
+}
+
+interior vacuum
+_sectio_statim (
+    CredoContextus* ctx)
+{
+    i32 k;
+
+    (vacuum)ctx;
+    _ponere(FALSUM);
+    CREDO_GRADUS("ambulans: statim, sine motu");
+    _eligere(VERUM);
+    CREDO_AEQUALIS_I32(_quadrum(FALSUM), I);
+    CREDO_GRADUS("motu incepto ambulat: mutatio tamen perficitur");
+    _eligere(FALSUM);
+    CREDO_AEQUALIS_I32(_quadrum(VERUM), I);
+    per (k = ZEPHYRUM; k < XX; k++)
+    {
+        (vacuum)_quadrum(FALSUM);
+    }
+    CREDO_AEQUALIS_I32(_quadrum(FALSUM), ZEPHYRUM);
+    CREDO_GRADUS("servatum lectum dum stat: sine motu");
+    ludus.sursum = VERUM;
+    CREDO_AEQUALIS_I32(_quadrum(VERUM), I);
 }
 
 /* decem minutae: otia veniunt, motus cuculli numquam */
