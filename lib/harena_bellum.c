@@ -45,6 +45,7 @@
 #define DUCIS_MORA       7.0f     /* post ducem missum */
 #define DUCIS_SOLI_MORA  2.0f     /* campus ducibus vacuus */
 #define DUCIS_VICTI_MORA 0.4f     /* duce victo; deinde rugit, venit */
+#define DUCIS_TECTUM     6.5f     /* nondum visus laedi nequit, tamdiu */
 #define DUCIS_VARIETAS   5.0f     /* ne semper via proxima veniat */
 #define DUCIS_PROPE      9.0f     /* numquam propius nascitur */
 #define VIAE_GRADUS      0.5f
@@ -742,6 +743,7 @@ _ducem_mittere (
     /* statim surgit et rugit: lusor eum audit antequam videat */
     b->duces[locus].tempus    = GIGAS_DORMIT_TEMPUS;
     b->ducum_tramites[locus]  = trames;
+    b->ducum_tecti[locus]     = DUCIS_TECTUM;
     b->cadavera[locus]        = 0.0f;
     b->ducis_mora             = DUCIS_MORA;
     b->missi++;
@@ -845,6 +847,16 @@ _duces_curare (
         _ducem_ducere(b, p, g, b->ducum_tramites[k],
             &b->ducum_spatia[k]);
         gigas_curare(g, p, mores, &b->ducum_mores[g->genus], PUGNA_DT);
+        si (b->ducum_tecti[k] > 0.0f)
+        {
+            /* ne turres et ignes eum necent antequam videatur */
+            b->ducum_tecti[k] = !harena_bellum_extra_visum(b, p,
+                p->creaturae[g->index].x, p->creaturae[g->index].z,
+                b->ducum_mores[g->genus].altitudo) ? 0.0f
+                : b->ducum_tecti[k] - PUGNA_DT;
+            g->vita = g->actus == GIGAS_MORITUR ? g->vita
+                : g->vita_summa;
+        }
         si (!ceciderat && g->actus == GIGAS_MORITUR)
         {
             b->victi++;

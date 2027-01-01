@@ -71,6 +71,8 @@ nomen structura {
                    b32 altum;          /* duces, non signum */
                  Gigas duces[HARENA_BELLI_DUCES];
                    i32 ducum_tramites[HARENA_BELLI_DUCES];
+                   f32 ducum_tecti[HARENA_BELLI_DUCES];   /* secundae:
+                                    * extra schirmum nihil patitur */
                    f32 ducum_spatia[HARENA_BELLI_DUCES];  /* a lusore
                                         * primo */
                    f32 cadavera[HARENA_BELLI_DUCES];  /* secundae */
