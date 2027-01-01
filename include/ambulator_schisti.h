@@ -169,6 +169,10 @@ nomen structura {
                          f32 ante;      /* quanto ultra radium forma
                                           * iam struatur */
                          f32 latissima; /* a medio loci ad oram */
+    /* ubi cura ultima erat: inde longe saltum est? */
+                         b32 locus_notus;
+                         f32 locus_x;
+                         f32 locus_z;
      AmbulatorSchistiLoculus loculi[AMBULATOR_SCHISTI_LOCULI];
     /* figurae procul, una per locum (index idem) */
      AmbulatorSchistiLoculus* procul;

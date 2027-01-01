@@ -1247,24 +1247,58 @@ _curare (
     redde mutata;
 }
 
+/* donec de loco quoque prope iudicatum est; formae intra radium tum
+ * adsunt, ulteriores ab operario struuntur */
+interior b32
+_prope_perficere (
+    AmbulatorSchisti* s,
+                 f32  x,
+                 f32  z)
+{
+    b32 perfecta  = FALSUM;
+    b32 mutata    = FALSUM;
+    i32 k;
+
+    /* castellum unum per vocatum notum fit */
+    per (k = ZEPHYRUM; !perfecta && k < CCLVI; k++)
+    {
+        mutata = _curare(s, x, z, FALSUM, &perfecta) || mutata;
+    }
+    redde mutata;
+}
+
+/* locum curae notare. VERUM: nihil circa eum adhuc structum est */
+interior b32
+_saltus_est (
+    AmbulatorSchisti* s,
+                 f32  x,
+                 f32  z)
+{
+    f32 d_x = x - s->locus_x;
+    f32 d_z = z - s->locus_z;
+    b32 longe = !s->locus_notus
+        || d_x * d_x + d_z * d_z > s->radius * s->radius * 0.25f;
+
+    s->locus_notus  = VERUM;
+    s->locus_x      = x;
+    s->locus_z      = z;
+    redde longe;
+}
+
 vacuum
 ambulator_schisti_omnia (
     AmbulatorSchisti* s,
                  f32  x,
                  f32  z)
 {
-    b32 perfecta = FALSUM;
-    i32 k;
+    b32 perfecta;
 
     si (!s || !s->valet)
     {
         redde;
     }
-    /* castellum unum per vocatum notum fit */
-    per (k = ZEPHYRUM; !perfecta && k < CCLVI; k++)
-    {
-        (vacuum)_curare(s, x, z, FALSUM, &perfecta);
-    }
+    (vacuum)_saltus_est(s, x, z);
+    (vacuum)_prope_perficere(s, x, z);
     (vacuum)_curare(s, x, z, VERUM, &perfecta);
 }
 
@@ -1288,6 +1322,13 @@ ambulator_schisti_curare (
         {
             _loculum_delere(s, &s->loculi[k]);
         }
+    }
+    /* post saltum (servatum apertum, antrum relictum) corpus in tesseras
+     * primas ponitur: forma nondum iudicata deesset, et postea circa
+     * corpus nasceretur */
+    si (_saltus_est(s, x, z))
+    {
+        redde _prope_perficere(s, x, z);
     }
     redde _curare(s, x, z, FALSUM, &perfecta);
 }

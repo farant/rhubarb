@@ -158,3 +158,21 @@ are the test places, x y z of the figure:
   beside waterfall    1746.39  111.56   -705.83
   beside waterfall    1740.39  132.73   -699.83
   beside waterfall    1740.39  132.04   -697.83
+
+## 2027-01-01 - a save that lies on a rock shape opened inside the rock
+
+Found with throwaway saves (52 places on and in the granite shapes). The
+figure stood at the old ground height under a dome or a bowl's wall.
+
+A shape is set up only after castella_loca has said that no castle lies
+on it, and that takes several calls. When a save is opened, the figure is
+put down on the first ground tiles that exist at the saved place. A shape
+still undecided at that moment counted as absent: the tiles were built
+without it, the figure stood on bare ground, and a few frames later the
+rock appeared around it. The same for every other jump (leaving a
+dungeon, `salta`), and for slate fins as well as granite.
+
+Now the first ambulator_schisti_curare after a jump (more than half the
+near radius from the last place) goes on until all shapes near the new
+place are decided and the near ones are built, before any tile there is.
+This runs while the screen is black. Test: section `saltus`.
