@@ -23,6 +23,8 @@
 /* sedes "Hole" in tabula prima */
 #define FAUCIUM_INDEX  IV
 #define IACTUS_INDEX   III
+/* sedes "Characters" in tabula pausae */
+#define ABITUS_INDEX   V
 
 hic_manens constans ModeramenTactileBulla LUDI[] = {
     { "Attack", MODERAMEN_BULLA_SINISTRA, FALSUM, MAGNA, RUBER },
@@ -36,8 +38,8 @@ hic_manens constans ModeramenTactileBulla LUDI[] = {
       PILULA(-58.0f, 62.0f), ATER },
     { "Weapon", MODERAMEN_BULLA_UMERUS_DEXTER, FALSUM,
       PILULA(14.0f, 66.0f), ATER },
-    { "Character", MODERAMEN_BULLA_SUPERA, FALSUM,
-      PILULA(98.0f, 86.0f), ATER }
+    { "Figure", MODERAMEN_BULLA_SUPERA, FALSUM,
+      PILULA(88.0f, 66.0f), ATER }
 };
 
 hic_manens constans ModeramenTactileBulla CIRCI[] = {
@@ -120,12 +122,14 @@ hic_manens constans ModeramenTactileBulla ARBORIS[] = {
 hic_manens constans ModeramenTactileBulla PAUSAE[] = {
     { "Play on", MODERAMEN_BULLA_INITIUM, FALSUM, MAGNA, VIRIDIS },
     { "Skills", MODERAMEN_BULLA_SINISTRA, FALSUM, SUMMA, CAERULUS },
-    { "Character", MODERAMEN_BULLA_SUPERA, FALSUM,
-      PILULA(-100.0f, 86.0f), ATER },
+    { "Figure", MODERAMEN_BULLA_SUPERA, FALSUM,
+      PILULA(-90.0f, 66.0f), ATER },
     { "Numbers", MODERAMEN_BULLA_SELECTIO, FALSUM,
       PILULA(0.0f, 76.0f), ATER },
     { "New run", HARENA_TACTUS_ITERUM, FALSUM,
-      PILULA(96.0f, 76.0f), RUBER }
+      PILULA(96.0f, 76.0f), RUBER },
+    { "Characters", HARENA_TACTUS_ABITUS, FALSUM,
+      PILULA(-184.0f, 94.0f), ATER }
 };
 
 /* neutra ibi stat ubi "New run": ictus geminus nihil delet */
@@ -141,6 +145,30 @@ hic_manens constans ModeramenTactileBulla TABELLAE[] = {
       -66.0f, -234.0f, 26.0f, 0.0f, ATER },
     { "Next part", MODERAMEN_BULLA_DEXTRA, FALSUM,
       TACTILE_ANCORA_DEXTRA, -66.0f, -166.0f, 14.0f, 30.0f, ATER }
+};
+
+/* sub figura, a sinistra tabellae personarum. Bulla quae nihil mutat ibi
+ * stat ubi "Remove": ictus geminus nihil tollit */
+#define PRIMARIA   TACTILE_ANCORA_MEDIA, -105.0f, -38.0f, 22.0f, 40.0f
+#define ALTERA     TACTILE_ANCORA_MEDIA, -232.0f, -38.0f, 18.0f, 28.0f
+
+hic_manens constans ModeramenTactileBulla PERSONARUM[] = {
+    { "Play", MODERAMEN_BULLA_INFERA, FALSUM, PRIMARIA, VIRIDIS },
+    { "Remove", MODERAMEN_BULLA_SINISTRA, FALSUM, ALTERA, ATER }
+};
+
+hic_manens constans ModeramenTactileBulla NOVAE[] = {
+    { "Create", MODERAMEN_BULLA_INFERA, FALSUM, PRIMARIA, VIRIDIS }
+};
+
+hic_manens constans ModeramenTactileBulla CREATIONIS[] = {
+    { "Start", MODERAMEN_BULLA_INFERA, FALSUM, PRIMARIA, VIRIDIS },
+    { "Back", MODERAMEN_BULLA_DEXTRA, FALSUM, ALTERA, CAERULUS }
+};
+
+hic_manens constans ModeramenTactileBulla SEPONENDAE[] = {
+    { "Remove", MODERAMEN_BULLA_INFERA, FALSUM, PRIMARIA, RUBER },
+    { "Keep", MODERAMEN_BULLA_DEXTRA, FALSUM, ALTERA, VIRIDIS }
 };
 
 #define NUMERUS(tabula)  ((i32)(magnitudo(tabula) \
@@ -266,6 +294,21 @@ harena_tactus_bullae (
         casus HARENA_TACTUS_TABELLA:
             *numerus = NUMERUS(TABELLAE);
             redde TABELLAE;
+        casus HARENA_TACTUS_PERSONAE:
+            *numerus = NUMERUS(PERSONARUM);
+            redde PERSONARUM;
+        casus HARENA_TACTUS_PERSONA_NOVA:
+            *numerus = NUMERUS(NOVAE);
+            redde NOVAE;
+        casus HARENA_TACTUS_CREATIO:
+            *numerus = NUMERUS(CREATIONIS);
+            redde CREATIONIS;
+        casus HARENA_TACTUS_CREATIO_PRIMA:
+            *numerus = I;
+            redde CREATIONIS;
+        casus HARENA_TACTUS_SEPONENDA:
+            *numerus = NUMERUS(SEPONENDAE);
+            redde SEPONENDAE;
         casus HARENA_TACTUS_LUDUS:
         casus HARENA_TACTUS_MODI:
         ordinarius:
@@ -278,12 +321,18 @@ i32
 harena_tactus_latentes (
     HarenaTactusModus modus,
                   b32 iacit,
-                  b32 fauces)
+                  b32 fauces,
+                  b32 personae)
 {
     si (   modus == HARENA_TACTUS_ARBOR || modus == HARENA_TACTUS_SERMO
-        || modus == HARENA_TACTUS_ELECTIO)
+        || modus == HARENA_TACTUS_ELECTIO
+        || modus >= HARENA_TACTUS_PERSONAE)
     {
         redde MODERAMEN_TACTILE_BACULUS_LATET;     /* artes tegeret */
+    }
+    si (modus == HARENA_TACTUS_PAUSA)
+    {
+        redde personae ? ZEPHYRUM : (i32)I << ABITUS_INDEX;
     }
     si (modus != HARENA_TACTUS_LUDUS)
     {

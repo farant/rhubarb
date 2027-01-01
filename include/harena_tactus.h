@@ -2,8 +2,8 @@
  * stent, et monita quae clavem nominant pro digitis versa
  *
  * Data mera: moderamen_tactile.h bullas ut moderamen verum reddit, ergo
- * ligamina harenae (harena_fenestra.c) eadem manent. Bulla quam
- * moderamen verum non habet: HARENA_TACTUS_ITERUM.
+ * ligamina harenae (harena_fenestra.c) eadem manent. Bullae
+ * quas moderamen verum non habet: HARENA_TACTUS_ITERUM, _ABITUS.
  */
 #ifndef HARENA_TACTUS_H
 #define HARENA_TACTUS_H
@@ -14,8 +14,9 @@
 #include "latina.h"
 #include "moderamen_tactile.h"
 
-/* ultima extra: moderamen verum tot bullas non habet */
+/* ultimae extra: moderamen verum tot bullas non habet */
 #define HARENA_TACTUS_ITERUM  (MODERAMEN_BULLAE_OMNES - I)
+#define HARENA_TACTUS_ABITUS  (MODERAMEN_BULLAE_OMNES - II)
 
 nomen enumeratio {
     HARENA_TACTUS_LUDUS = ZEPHYRUM,
@@ -35,6 +36,13 @@ nomen enumeratio {
     HARENA_TACTUS_CERTUS,        /* "New run" tacta: cursus servatus
                                   * periret, ergo semel rogatur */
     HARENA_TACTUS_TABELLA,       /* numeri mutandi */
+    /* ab hoc usque ad finem: index personarum (harena_electio.h), ubi
+     * baculus non videtur */
+    HARENA_TACTUS_PERSONAE,
+    HARENA_TACTUS_PERSONA_NOVA,  /* linea "nova" electa */
+    HARENA_TACTUS_CREATIO,
+    HARENA_TACTUS_CREATIO_PRIMA, /* nulla adhuc est: non reditur */
+    HARENA_TACTUS_SEPONENDA,
     HARENA_TACTUS_MODI
 } HarenaTactusModus;
 
@@ -45,13 +53,14 @@ harena_tactus_bullae (
                   i32* numerus);
 
 /* quid non videatur: "Throw" ubi nemo iacit (!@iacit), "Hole" dum res
- * empta non est (!@fauces); baculus super
- * tabellam artium */
+ * empta non est (!@fauces), "Characters" sine indice personarum
+ * (!@personae); baculus super tabellas */
 i32
 harena_tactus_latentes (
     HarenaTactusModus modus,
                   b32 iacit,
-                  b32 fauces);
+                  b32 fauces,
+                  b32 personae);
 
 /* monitum pro digitis; @textus ipse si clavem non nominat. Vacuum: in
  * vitro nihil dicendum est */

@@ -48,6 +48,7 @@ nomen enumeratio {
     HARENA_ACTIO_LUMEN = HARENA_ACTIO_PERSONA_ULTIMA + I,
     HARENA_ACTIO_CLARITAS,       /* lucis: gradus proximus */
     HARENA_ACTIO_ACUMEN,         /* picturae: gradus proximus */
+    HARENA_ACTIO_ABITUS,         /* in pausa: ad indicem personarum */
     HARENA_ACTIONES
 } HarenaActio;
 

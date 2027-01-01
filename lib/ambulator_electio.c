@@ -35,16 +35,6 @@
 #define PAGINA      RGBA(12, 16, 24, 176)
 #define ELECTA      RGBA(70, 84, 104, 230)
 
-hic_manens constans character* constans TITULI[] = {
-    "Hazel", "Juniper", "Bramble", "Clover", "Pip", "Moss", "Willow",
-    "Barnaby", "Poppy", "Fergus", "Nettle", "Otis", "Marigold", "Rowan",
-    "Thistle", "Basil", "Maple", "Finn", "Clementine", "Bertram",
-    "Fern", "Humphrey", "Sorrel", "Tilly", "Gus", "Primrose", "Wren",
-    "Oakley", "Biscuit", "Felix", "Daisy", "Bartholomew"
-};
-
-#define TITULORUM  ((i32)(magnitudo(TITULI) / magnitudo(TITULI[0])))
-
 
 /* ==================================================
  * Status
@@ -83,11 +73,11 @@ _titulus_liber (
     i32 t;
     i32 k;
 
-    per (t = ZEPHYRUM; t < TITULORUM; t++)
+    per (t = ZEPHYRUM; t < PERSONARUM_NOMINA; t++)
     {
         per (k = ZEPHYRUM; k < s->numerus; k++)
         {
-            si (strcmp(s->servata[k].visum.p.titulus, TITULI[t])
+            si (strcmp(s->servata[k].visum.p.titulus, nomen_personae(t))
                 == ZEPHYRUM)
             {
                 frange;
@@ -171,7 +161,7 @@ _creare (
     si (factum)
     {
         possessiones_nominare(&p, persona_ludi(e->persona)->titulus,
-            TITULI[e->titulus]);
+            nomen_personae(e->titulus));
         factum = possessiones_servare(s, &p, tempus);
         possessiones_claudere(s);
     }
@@ -200,10 +190,10 @@ _in_creatione (
             e->persona = (e->persona + I) % PERSONAE_LUDI;
             frange;
         casus ELECTIO_ACTIO_PRIOR:
-            e->titulus = (e->titulus + TITULORUM - I) % TITULORUM;
+            e->titulus = (e->titulus + PERSONARUM_NOMINA - I) % PERSONARUM_NOMINA;
             frange;
         casus ELECTIO_ACTIO_PROXIMA:
-            e->titulus = (e->titulus + I) % TITULORUM;
+            e->titulus = (e->titulus + I) % PERSONARUM_NOMINA;
             frange;
         casus ELECTIO_ACTIO_ELIGERE:
             si (_creare(e, tempus))
@@ -727,14 +717,14 @@ _creationem_pingere (
             persona_ludi(k)->monstrandus);
     }
     _medium(p, medium, NOMINIS_Y, PALLIDUS, "Name");
-    sprintf(textus, "< %s >", TITULI[e->titulus]);
+    sprintf(textus, "< %s >", nomen_personae(e->titulus));
     _medium(p, medium, 128, AURUM, textus);
     si (e->vetus)
     {
         _medium(p, medium, 148, PALLIDUS, "Acorns, seedlings");
         _medium(p, medium, 157, PALLIDUS, "and skills stay");
     }
-    _medium(p, SCAENAE_MEDIUM, 137, AURUM, TITULI[e->titulus]);
+    _medium(p, SCAENAE_MEDIUM, 137, AURUM, nomen_personae(e->titulus));
     _medium(p, SCAENAE_MEDIUM, 146, CLARUS,
         persona_ludi(e->persona)->monstrandus);
 }

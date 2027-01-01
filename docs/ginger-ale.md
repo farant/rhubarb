@@ -1533,6 +1533,8 @@ down, so `-solum 7` is the battlefield.
 | `harena_descensus_pictura` | Picture and sound for that visit: decides which place is drawn now. | `harena_descensus_picturam_locare(&dp, &d)` |
 | `harena_gigas_pictura` | The boss's mossy room, dust, shaking and camera; the golem itself is drawn by gigas_pictura. | `harena_gigas_pictura_creare(piscina, &gigas_glb, &saxum_glb)` |
 | `harena_reditus` | Saves a dungeon run at the start of each floor and starts that same floor again. | `harena_reditus_agere(&saved, &descent, &fight, &rules)` |
+| `harena_personae` | Keeps up to eight dungeon characters, each with its own figure, name, skills and run. The first one is the folder older versions already used. | `harena_personam_creare(&p, figure, "Hazel", &slot, piscina)` |
+| `harena_electio` | The list of those characters: choose, create, put away, by touch, keys or gamepad. | `harena_electio_aperire(&e, "build/harena", piscina)`, then `harena_electio_curare(&e, &ligamina, piscina)` each step |
 | `harena_sedes` | Decides which gamepad belongs to which player. | `harena_sedes_accipere(&sedes, &notitia, VERUM)` |
 | `harena_tactus` | Which on-screen buttons the dungeon shows when, and its hints reworded for fingers. | `harena_tactus_bullae(HARENA_TACTUS_LUDUS, &count)` |
 | `harena_merces` | Joins `merces` to the dungeon: buying, what is kept after a fall, the golem's reward, all numbers as settings. | `harena_merces_ante` before and `harena_merces_post` after `harena_hypogeum_gradi` |

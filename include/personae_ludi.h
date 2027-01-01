@@ -30,4 +30,12 @@ i32
 personam_ludi_invenire (
     constans character* titulus);
 
+/* nomina quae personae novae dari possunt, Anglice */
+#define PERSONARUM_NOMINA  XXXII
+
+/* NIHIL si @index >= PERSONARUM_NOMINA */
+constans character*
+nomen_personae (
+    i32 index);
+
 #endif /* PERSONAE_LUDI_H */
