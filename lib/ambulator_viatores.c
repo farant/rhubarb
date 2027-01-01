@@ -25,6 +25,11 @@
 #define LATERIS          1.2f        /* unitates in secunda */
 
 
+#define MANSIONIS        0.95f       /* duo stantes non propius */
+#define ORDINIS          1.1f        /* unitates viae inter ordines */
+#define MANSIONES        256         /* locorum numerus temptatus */
+
+
 /* ==================================================
  * Formae
  * ================================================== */
@@ -71,6 +76,127 @@ _onus_eligere (
     q->opus  = q->res == (s32)INCOLAE_INSTRUMENTUM_FASCIS
         || q->res == (s32)INCOLAE_INSTRUMENTUM_SACCUS
         ? (s32)INCOLAE_OPUS_GERIT : (s32)INCOLAE_OPUS_PORTAT;
+}
+
+/* locus in media via, directio itineris lenita */
+interior b32
+_locum_computare (
+    constans AmbulatorViatores* v,
+                           s32  k,
+                           f32  progressus,
+                           s32  directio,
+                           f32* x,
+                           f32* z,
+                           f32* d_x,
+                           f32* d_z,
+                           f32* dimidium)
+{
+    ViatorLocus l;
+            f32 p[II][II];
+            f32 u;
+            f32 w;
+            f32 m;
+            s32 j;
+
+    per (j = ZEPHYRUM; j < II; j++)
+    {
+        si (   !viatores_locus(v->viatores, k, progressus
+            + (j ? PROSPECTUS
+                : -PROSPECTUS), &l)
+            || !terrenum_vias_iter(v->solum, l.via, l.iter, &p[j][0],
+                &p[j][I], &u, &w, &m))
+        {
+            redde FALSUM;
+        }
+    }
+    si (   !viatores_locus(v->viatores, k, progressus, &l)
+        || !terrenum_vias_iter(v->solum, l.via, l.iter, x, z, &u, &w,
+            dimidium))
+    {
+        redde FALSUM;
+    }
+    u     = p[I][0] - p[0][0];
+    w     = p[I][I] - p[0][I];
+    m     = (f32)sqrt((f64)(u * u + w * w));
+    m     = m > 0.001f ? (f32)directio / m : 0.0f;
+    *d_x  = u * m;
+    *d_z  = w * m;
+    redde VERUM;
+}
+
+/* iter tabulae inter mansiones duas paulum contrahitur: sic ad locum
+ * suum pervenit et inde abit sine saltu et sine mora */
+interior f32
+_contrahere (
+    constans AmbulatorViatores* v,
+                           s32  k,
+                           f32  progressus)
+{
+    constans AmbulatorViatorVisus* q = &v->visus[k];
+                              f32  l = v->viatores->viatores[k]
+                                  .longitudo;
+
+    redde l <= 0.0f ? progressus : q->recessus[ZEPHYRUM] + progressus
+        * (l - q->recessus[ZEPHYRUM] - q->recessus[I]) / l;
+}
+
+/* cuique in utroque fine locus proprius, quam proximus fini: terni
+ * iuxta viam, ordines retro. Loci comparantur, non numeri, quia viae
+ * plures in eodem bivio desinunt */
+interior vacuum
+_mansiones_dare (
+    AmbulatorViatores* v)
+{
+    f32 x[VIATORES_MAXIMI * II];
+    f32 z[VIATORES_MAXIMI * II];
+    s32 n = ZEPHYRUM;
+    s32 k;
+    s32 f;
+    s32 j;
+    s32 i;
+
+    per (k = ZEPHYRUM; k < v->viatores->viatorum * II; k++)
+    {
+        AmbulatorViatorVisus* q  = &v->visus[k / II];
+                         f32  l  = v->viatores->viatores[k / II]
+                             .longitudo;
+
+        f = k % II;
+        per (j = ZEPHYRUM; j < MANSIONES; j++)
+        {
+            f32 recessus = (f32)(j / III) * ORDINIS + (f32)(j % III)
+                * 0.4f;
+            f32 ora      = ORA_QUIETIS + (f32)(j % III);
+            f32 d_x;
+            f32 d_z;
+            f32 dimidium;
+
+            si (   recessus > l * 0.25f
+                || !_locum_computare(v, k / II, f ? l - recessus
+                    : recessus, f ? I : -I, &x[n], &z[n], &d_x, &d_z,
+                    &dimidium))
+            {
+                frange;
+            }
+            x[n] -= d_z * (dimidium + ora);
+            z[n] += d_x * (dimidium + ora);
+            per (i = ZEPHYRUM; i < n; i++)
+            {
+                si ((x[i] - x[n]) * (x[i] - x[n]) + (z[i] - z[n])
+                    * (z[i] - z[n]) < MANSIONIS * MANSIONIS)
+                {
+                    frange;
+                }
+            }
+            q->recessus[f]  = recessus;
+            q->ora[f]       = ora;
+            si (i == n)
+            {
+                n++;
+                frange;
+            }
+        }
+    }
 }
 
 b32
@@ -144,6 +270,7 @@ ambulator_viatores_parare (
 _onus_eligere(q, a);
     }
     v->viatores = w;
+    _mansiones_dare(v);
     redde VERUM;
 }
 
@@ -165,52 +292,6 @@ ambulator_viatorum_tempus (
 /* ==================================================
  * Gradus
  * ================================================== */
-
-/* locus in media via, directio itineris lenita */
-interior b32
-_locum_computare (
-    constans AmbulatorViatores* v,
-                           s32  k,
-                           f32  progressus,
-                           s32  directio,
-                           f32* x,
-                           f32* z,
-                           f32* d_x,
-                           f32* d_z,
-                           f32* dimidium)
-{
-    ViatorLocus l;
-            f32 p[II][II];
-            f32 u;
-            f32 w;
-            f32 m;
-            s32 j;
-
-    per (j = ZEPHYRUM; j < II; j++)
-    {
-        si (   !viatores_locus(v->viatores, k, progressus
-            + (j ? PROSPECTUS
-                : -PROSPECTUS), &l)
-            || !terrenum_vias_iter(v->solum, l.via, l.iter, &p[j][0],
-                &p[j][I], &u, &w, &m))
-        {
-            redde FALSUM;
-        }
-    }
-    si (   !viatores_locus(v->viatores, k, progressus, &l)
-        || !terrenum_vias_iter(v->solum, l.via, l.iter, x, z, &u, &w,
-            dimidium))
-    {
-        redde FALSUM;
-    }
-    u     = p[I][0] - p[0][0];
-    w     = p[I][I] - p[0][I];
-    m     = (f32)sqrt((f64)(u * u + w * w));
-    m     = m > 0.001f ? (f32)directio / m : 0.0f;
-    *d_x  = u * m;
-    *d_z  = w * m;
-    redde VERUM;
-}
 
 interior f32
 _angulum_ducere (
@@ -330,7 +411,8 @@ _viatorem_gradui (
         ambulat = VERUM;
     }
     q->mora = q->mora < 0.0f || q->mora > MORA_MAXIMA ? 0.0f : q->mora;
-    progressus = iter->progressus - (f32)iter->directio * q->mora;
+    progressus = _contrahere(v, k, iter->progressus)
+        - (f32)iter->directio * q->mora;
     si (!_locum_computare(v, k, progressus, iter->directio, &c_x, &c_z,
         &d_x, &d_z, &q->dimidium))
     {
@@ -341,9 +423,10 @@ _viatorem_gradui (
     {
         redde FALSUM;
     }
-    /* in fine plures stant: alius alibi */
-    latus = ambulat ? q->dimidium * 0.5f
-        : q->dimidium + ORA_QUIETIS + (f32)(k % III) * 0.8f;
+    latus = ambulat ? q->dimidium * 0.5f : q->dimidium
+        + (iter->status == (i32)VIATOR_MORATUR
+            ? q->ora[iter->directio > ZEPHYRUM ? I : ZEPHYRUM]
+            : ORA_QUIETIS + (f32)(k % III) * 0.8f);
     si (!q->videtur)
     {
         q->latus    = latus;
@@ -582,8 +665,9 @@ ambulator_viator_proximus (
 
         si (   !viatores_iter(v->viatores, k, tempus + v->additum,
                 _dies(secundae_diei), dies_anni, &iter)
-            || !_locum_computare(v, k, iter.progressus, iter.directio,
-                &a_x, &a_z, &u, &w, &d))
+            || !_locum_computare(v, k, _contrahere(v, k,
+                iter.progressus), iter.directio, &a_x, &a_z, &u, &w,
+                &d))
         {
             perge;
         }
