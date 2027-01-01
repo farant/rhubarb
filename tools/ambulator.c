@@ -1087,10 +1087,7 @@ _iussa_rotae_ponere (
             : ambulator_aliger_tenet(&cursus->aliger)
                 ? "You are flying already" : NIHIL, IUSSUM_ALIGER);
     }
-    (vacuum)rota_addere(r, "Skills", ICON_ARTIUM, NIHIL, IUSSUM_ARTES);
-    (vacuum)rota_addere(r, "Cannon", ICON_TORMENTI, occupatio
-        ? occupatio : _vehitur(cursus) ? "Not while riding" : NIHIL,
-        IUSSUM_TORMENTUM);
+    /* novem iussis duo ima iuxta stant: alterum verbum breve sit */
     si (cursus->undae_valet)
     {
         (vacuum)rota_addere(r, "Surf", ICON_UNDAE, occupatio
@@ -1098,6 +1095,10 @@ _iussa_rotae_ponere (
                 && ambulator_aliger_tenet(&cursus->aliger)
                 ? "Land first" : NIHIL, IUSSUM_UNDA);
     }
+    (vacuum)rota_addere(r, "Cannon", ICON_TORMENTI, occupatio
+        ? occupatio : _vehitur(cursus) ? "Not while riding" : NIHIL,
+        IUSSUM_TORMENTUM);
+    (vacuum)rota_addere(r, "Skills", ICON_ARTIUM, NIHIL, IUSSUM_ARTES);
     si (cursus->ornatus.forma)
     {
         (vacuum)rota_addere(r, ornatus_iussum(&cursus->ornatus),
