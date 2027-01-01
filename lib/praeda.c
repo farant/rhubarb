@@ -158,14 +158,14 @@ _nummum_gradi (
 {
     constans PugnaAthleta* a = n->tempus < MORA_CAPIENDI ? NIHIL
         : _captor(pugna, n, mores->trahit);
-                      f32  y;
+                      f32 y;
 
     n->tempus += dt;
     si (a)
     {
-        f32 ad_x  = a->x - n->x;
-        f32 ad_y  = a->y + MEDIUM_CORPORIS - n->y;
-        f32 ad_z  = a->z - n->z;
+        f32 ad_x = a->x - n->x;
+        f32 ad_y = a->y + MEDIUM_CORPORIS - n->y;
+        f32 ad_z = a->z - n->z;
         f32 l     = (f32)sqrt((f64)(ad_x * ad_x + ad_y * ad_y
             + ad_z * ad_z));
         f32 iter = VOLAT * dt;
@@ -258,4 +258,40 @@ praeda_numerus (
         numerus += praeda->nummi[k].adest ? I : ZEPHYRUM;
     }
     redde numerus;
+}
+
+b32
+praeda_volantem_legere (
+    constans Praeda* praeda,
+                f32  x,
+                f32  y,
+                f32  z,
+                f32  radius,
+                f32* locus)
+{
+    f32 minima    = radius * radius;
+    b32 inventus  = FALSUM;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < PRAEDA_NUMMI; k++)
+    {
+        constans PraedaNummus* n = &praeda->nummi[k];
+                          f32  d;
+
+        si (!n->adest || n->tempus < MORA_CAPIENDI)
+        {
+            perge;
+        }
+        d = (n->x - x) * (n->x - x) + (n->y - y) * (n->y - y)
+            + (n->z - z) * (n->z - z);
+        si (d < minima)
+        {
+            minima           = d;
+            inventus         = VERUM;
+            locus[ZEPHYRUM]  = n->x;
+            locus[I]         = n->y;
+            locus[II]        = n->z;
+        }
+    }
+    redde inventus;
 }
