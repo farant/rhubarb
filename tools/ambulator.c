@@ -3925,17 +3925,6 @@ _auram_in_lucem (
     }
 }
 
-/* corpus personae; NIHIL si non posita est aut intus est */
-interior constans MundusCorpus*
-_corpus_foris (
-    constans Cursus* cursus)
-{
-    constans MundusLatusMontatio* m = &cursus->ambulator.latus;
-
-    redde !m->lusor.positum || mundus_latus_intus(m) ? NIHIL
-        : &m->lusor.corpus;
-}
-
 /* genus pulveris sub persona: nix si scaena nivalis, aqua si pedes
  * sub aqua, aliter color soli proximus */
 interior s32
@@ -3980,7 +3969,7 @@ _pulverem_curare (
     {
         redde FALSUM;
     }
-    q = _corpus_foris(cursus);
+    q = ambulator_corpus_foris(cursus);
     si (q)
     {
         genus = _pulveris_genus(cursus, q->x, q->y, q->z);
@@ -4070,7 +4059,7 @@ _cadentia_curare (
     }
     memset(&status, ZEPHYRUM, magnitudo(status));
     status.ventus  = cursus->ventus;
-    q              = _corpus_foris(cursus);
+    q              = ambulator_corpus_foris(cursus);
     si (q)
     {
         status.adest  = VERUM;
@@ -5083,26 +5072,6 @@ _castra_parare (
     ambulator_nexus_terrenum_aliena_tradere(cursus);
 }
 
-/* corvi ab initio etiam longe adsint: cellae omnes statim */
-interior vacuum
-_corvos_parare (
-    Cursus* cursus,
-       f32  x,
-       f32  z)
-{
-    si (!ambulator_corvi_incipere(&cursus->corvi, cursus->piscina,
-        cursus->antra.antra.semen))
-    {
-        redde;
-    }
-    cursus->corvi.sedes = cursus->castella_loca;
-    dum (ambulator_corvi_curare(&cursus->corvi, &cursus->regio_limacum,
-        &cursus->antra.antra, x, z, C))
-    {
-        /* pars cellae per vocatum */
-    }
-}
-
 interior f32
 _hora_initii (
     constans Optiones* optiones);
@@ -5513,7 +5482,8 @@ _terrenum_parare (
             &cursus->ambulator.latus, _superiora_pingere, cursus);
         si (optiones->alites.corvi > ZEPHYRUM)
         {
-            _corvos_parare(cursus, (f32)optiones->terrenum.initium_x,
+            ambulator_nexus_alites_corvos_parare(cursus,
+                (f32)optiones->terrenum.initium_x,
                 (f32)optiones->terrenum.initium_z);
         }
     }
@@ -6853,39 +6823,6 @@ _aquam_in_lucem (
     }
 }
 
-/* lampyrides vesperis aestivi: punctis lucentibus lux additur */
-interior vacuum
-_lampyrides_in_lucem (
-                   Cursus* cursus,
-    constans StatuaOculus* oculus,
-         StatuaPictrixLux* lux)
-{
-    constans MundusCorpus* q = _corpus_foris(cursus);
-         LampyridumCaelum  caelum;
-      LampyridumSpectator  spectator;
-             AuraEffectus  aura;
-
-    si (!cursus->horologium || !ambulator_in_terra(cursus) || !q)
-    {
-        redde;
-    }
-    aura = aura_effectus(cursus->aura_valet ? &cursus->aura : NIHIL);
-    caelum.hora         = cursus->hora;
-    caelum.tempus_anni  = (s32)cursus->tempus_anni;
-    caelum.pluvia       = aura.pluvia + aura.nix;
-    caelum.ventus       = aura.ventus;
-    spectator.x         = q->x;
-    spectator.y         = q->y;
-    spectator.z         = q->z;
-    spectator.oculus_x  = oculus->locus.x;
-    spectator.oculus_z  = oculus->locus.z;
-    ambulator_lampyrides_in_lucem(&cursus->lampyrides,
-        &cursus->regio_limacum, &caelum, &spectator,
-        (f64)(ambulator_nunc(cursus) - cursus->tempus.ludi_initium)
-            / 1000.0,
-        lux);
-}
-
 /* lux quadri tota. Oculus quoque directionem lucis accipit */
 interior StatuaPictrixLux
 _lucem_quadri (
@@ -6950,7 +6887,7 @@ _lucem_quadri (
             }
         }
     }
-    _lampyrides_in_lucem(cursus, oculus, &lux);
+    ambulator_nexus_alites_in_lucem(cursus, oculus, &lux);
     redde lux;
 }
 
@@ -9983,26 +9920,6 @@ _victoriam_curare (
     redde cursus->artium.experientia.restat > 0.0f;
 }
 
-/* corvi supra ora volant; persona proxima sedentes fugat */
-interior b32
-_corvos_curare (
-    Cursus* cursus,
-       s64  ms)
-{
-    constans MundusCorpus* c = &cursus->ambulator.latus.lusor.corpus;
-
-    si (   !ambulator_in_terra(cursus)
-        || !ambulator_corvi_gradui(&cursus->corvi,
-               &cursus->constitutio.corvi, c->x, c->z,
-               cursus->horologium ? cursus->hora : -1.0f,
-               (f32)ms / 1000.0f))
-    {
-        redde FALSUM;
-    }
-    ambulator_pingendum_ponere(&cursus->ambulator);
-    redde VERUM;
-}
-
 /* tempus viatorum: annus ludi, ergo et dormientem sequitur */
 interior f32
 _viatorum_tempus (
@@ -10074,33 +9991,6 @@ _sermones_curare (
         ? cursus->hora : -1.0f, pluvia > PLUVIA_SERMONIS, serenum,
         cursus->tempus_anni == III), cursus->sermo.linea != SERMO_NULLA
         && cursus->sermo.valet, (i32)ms))
-    {
-        redde FALSUM;
-    }
-    ambulator_pingendum_ponere(&cursus->ambulator);
-    redde VERUM;
-}
-
-/* aves parvae circa personam */
-interior b32
-_aves_curare (
-    Cursus* cursus,
-       s64  ms)
-{
-    constans MundusCorpus* c = &cursus->ambulator.latus.lusor.corpus;
-      AmbulatorAvesTempus tempus;
-
-    tempus.tempus_anni  = cursus->tempus_anni;
-    tempus.hora         = cursus->horologium ? cursus->hora : -1.0f;
-    tempus.umor         = cursus->aura_valet
-        ? cursus->aura.status.umor : 0.0f;
-    tempus.pluvia       = cursus->aura_valet
-        ? aura_effectus(&cursus->aura).pluvia : 0.0f;
-    si (   !ambulator_in_terra(cursus)
-        || !ambulator_aves_gradui(&cursus->aves,
-               &cursus->constitutio.aves, &tempus,
-               &cursus->regio_limacum, c->x, c->y, c->z,
-               (f32)ms / 1000.0f))
     {
         redde FALSUM;
     }
@@ -11077,7 +10967,7 @@ _gradum_facere (
         commentarius_finire(cursus->notae);
     }
     commentarius_incipere(cursus->notae, "corvi");
-    eventa = _corvos_curare(cursus, ms) || eventa;
+    eventa = ambulator_nexus_alites_corvos_curare(cursus, ms) || eventa;
     commentarius_finire(cursus->notae);
     commentarius_incipere(cursus->notae, "vicani");
     eventa = ambulator_nexus_oppidum_campanam_curare(cursus, ms)
@@ -11094,7 +10984,7 @@ _gradum_facere (
     eventa = _sermones_curare(cursus, ms) || eventa;
     commentarius_finire(cursus->notae);
     commentarius_incipere(cursus->notae, "aves");
-    eventa = _aves_curare(cursus, ms) || eventa;
+    eventa = ambulator_nexus_alites_aves_curare(cursus, ms) || eventa;
     commentarius_finire(cursus->notae);
     si (ambulator_in_terra(cursus)
         && cursus->lampyrides.lampyrides.adsunt > ZEPHYRUM)

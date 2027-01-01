@@ -694,4 +694,9 @@ f64
 ambulator_secundae_ludi (
     Cursus* cursus);
 
+/* corpus personae; NIHIL si non posita est aut intus est */
+constans MundusCorpus*
+ambulator_corpus_foris (
+    constans Cursus* cursus);
+
 #endif /* AMBULATOR_CURSUS_H */

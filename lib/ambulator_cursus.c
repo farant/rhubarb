@@ -140,3 +140,13 @@ ambulator_secundae_ludi (
     redde (f64)(ambulator_nunc(cursus) - cursus->tempus.ludi_initium)
         / 1000.0;
 }
+
+constans MundusCorpus*
+ambulator_corpus_foris (
+    constans Cursus* cursus)
+{
+    constans MundusLatusMontatio* m = &cursus->ambulator.latus;
+
+    redde !m->lusor.positum || mundus_latus_intus(m) ? NIHIL
+        : &m->lusor.corpus;
+}
