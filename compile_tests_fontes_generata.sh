@@ -496,6 +496,7 @@ declare -a SOURCE_FILES=(
     "lib/heros_salamandra.c"
     "lib/heros_scaenae.c"
     "lib/heros_tractus.c"
+    "lib/heros_vestiarium.c"
     "lib/heros_vulpes.c"
     "lib/historia.c"
     "lib/hora_hybrida.c"

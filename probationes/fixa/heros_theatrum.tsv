@@ -13,7 +13,6 @@ get_up	limit	foot pitch	77.7
 get_up	sink	foot	6.6
 get_up	slide	foot	19.1
 hurt	slide	foot	8.5
-jump_takeoff	clothes	shin	1.7
 stomp_windup	inside	hand	7.7
 walk	sink	foot	2.3
 walk_up_stairs	ground	foot	5.9

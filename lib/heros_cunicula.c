@@ -854,7 +854,8 @@ _mensuram (
         via[k]     = _v(0.335f * (f32)sin(a), 2.475f - 0.035f
             * (f32)cos(a), 0.0f + 0.330f * (f32)cos(a));
     }
-    heros_taeniam(f, HEROIS_CORPUS, P_MENSURA, via, normae, XIII, 0.052f,
+    heros_taeniam(f, HEROIS_CORPUS, P_MENSURA, via, normae, XIII,
+        0.052f,
         0.014f);
     per (k = ZEPHYRUM; k < IX; k++)
     {
@@ -962,6 +963,7 @@ interior vacuum
 _bracchium (
     IncolaFabrica* f,
               i32  latus,
+              i32  quid,
       IncolaRegio* regiones)
 {
     hic_manens constans HerosLinea MANICA[VI] = {
@@ -1000,23 +1002,30 @@ _bracchium (
     StereometriaVector via[IV];
                    f32 radii[IV];
 
-    heros_lineas(f, superior, P_LANA, x, MANICA, VI, XIV, 0.0f,
-        &regiones[ZEPHYRUM]);
-    heros_lineas(f, superior + I, P_LANA, x, ORA, VI, XIV, 0.0f,
-        &regiones[I]);
-    heros_lineas(f, superior + I, P_PILI, h, CUBITUS, VI, X, 0.0f,
-        &regiones[II]);
-    heros_lineas(f, manus, P_PILI, h, PALMA, VII, X, 0.0f,
-        &regiones[III]);
-    via[ZEPHYRUM]    = _v(h - s * 0.030f, 1.500f, 0.060f);
-    via[I]           = _v(h - s * 0.045f, 1.435f, 0.125f);
-    via[II]          = _v(h - s * 0.045f, 1.380f, 0.145f);
-    via[III]         = _v(h - s * 0.040f, 1.345f, 0.140f);
-    radii[ZEPHYRUM]  = 0.040f;
-    radii[I]         = 0.040f;
-    radii[II]        = 0.032f;
-    radii[III]       = 0.0f;
-    heros_tubum(f, manus, P_PILI, via, radii, IV, VI, &regiones[IV]);
+    si (quid & HEROS_MANICAE)
+    {
+        heros_lineas(f, superior, P_LANA, x, MANICA, VI, XIV, 0.0f,
+            &regiones[ZEPHYRUM]);
+        heros_lineas(f, superior + I, P_LANA, x, ORA, VI, XIV, 0.0f,
+            &regiones[I]);
+    }
+    si (quid & HEROS_MANUS)
+    {
+        heros_lineas(f, superior + I, P_PILI, h, CUBITUS, VI, X, 0.0f,
+            &regiones[II]);
+        heros_lineas(f, manus, P_PILI, h, PALMA, VII, X, 0.0f,
+            &regiones[III]);
+        via[ZEPHYRUM]    = _v(h - s * 0.030f, 1.500f, 0.060f);
+        via[I]           = _v(h - s * 0.045f, 1.435f, 0.125f);
+        via[II]          = _v(h - s * 0.045f, 1.380f, 0.145f);
+        via[III]         = _v(h - s * 0.040f, 1.345f, 0.140f);
+        radii[ZEPHYRUM]  = 0.040f;
+        radii[I]         = 0.040f;
+        radii[II]        = 0.032f;
+        radii[III]       = 0.0f;
+        heros_tubum(f, manus, P_PILI, via, radii, IV, VI,
+            &regiones[IV]);
+    }
 }
 
 /* acus in pulvino rotundo ad carpum dextrum */
@@ -1029,7 +1038,8 @@ _pulvinum (
     f32 y      = 1.600f;
     i32 k;
 
-    heros_circulum(f, nodus, P_AES, _v(-0.42f, y, 0.0f), _v(0.112f, 0.0f,
+    heros_circulum(f, nodus, P_AES, _v(-0.42f, y, 0.0f), _v(0.112f,
+        0.0f,
         0.0f), _v(0.0f, 0.0f, 0.118f), 0.018f);
     incola_fabrica_globum(f, nodus, P_AES, _v(x, y, 0.0f), _v(0.0f,
         0.0f, 0.125f), _v(0.0f, 0.125f, 0.0f), _v(-0.055f, 0.0f, 0.0f),
@@ -1151,7 +1161,8 @@ heros_cunicula (
     _instrumenta(f);
     per (k = ZEPHYRUM; k < II; k++)
     {
-        _bracchium(f, k, regiones);
+        _bracchium(f, k, HEROS_MANICAE | HEROS_MANUS,
+            regiones);
         _crus(f, k, regiones + V);
     }
     _pulvinum(f);
@@ -1177,8 +1188,32 @@ _pars_bracchiorum (
     IncolaRegio regiones[VIII];
 
     memset(regiones, ZEPHYRUM, magnitudo(regiones));
-    _bracchium(f, ZEPHYRUM, regiones);
-    _bracchium(f, I, regiones);
+    _bracchium(f, ZEPHYRUM, HEROS_MANICAE | HEROS_MANUS,
+        regiones);
+    _bracchium(f, I, HEROS_MANICAE | HEROS_MANUS,
+        regiones);
+}
+
+interior vacuum
+_pars_manicarum (
+    IncolaFabrica* f)
+{
+    IncolaRegio regiones[VIII];
+
+    memset(regiones, ZEPHYRUM, magnitudo(regiones));
+    _bracchium(f, ZEPHYRUM, HEROS_MANICAE, regiones);
+    _bracchium(f, I, HEROS_MANICAE, regiones);
+}
+
+interior vacuum
+_pars_manuum (
+    IncolaFabrica* f)
+{
+    IncolaRegio regiones[VIII];
+
+    memset(regiones, ZEPHYRUM, magnitudo(regiones));
+    _bracchium(f, ZEPHYRUM, HEROS_MANUS, regiones);
+    _bracchium(f, I, HEROS_MANUS, regiones);
 }
 
 interior vacuum
@@ -1203,6 +1238,8 @@ hic_manens constans HerosPars PARTES[] = {
         0.150f } },
     { "instrumenta", _instrumenta, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
     { "bracchia", _pars_bracchiorum, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
+    { "manicae", _pars_manicarum, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
+    { "manus", _pars_manuum, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
     { "crura", _pars_crurum, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
     { "cauda", _caudam, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
     { "pulvinus", _pulvinum, 0.0f, -1, { 0.0f, 0.0f, 0.0f } }
