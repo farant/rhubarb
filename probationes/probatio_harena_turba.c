@@ -296,6 +296,7 @@ _sectio_duo (
     CredoContextus* c)
 {
     Res* r = _parare(c, III, I, HARENA_TURBAE_SECUNDAE);
+    i32  plena;
 
     CREDO_AEQUALIS_S32(r->pugna.athletae[ZEPHYRUM].vita, II);
     harena_turba_socium_ponere(&r->turba, &r->pugna, &r->mores, VERUM);
@@ -308,7 +309,13 @@ _sectio_duo (
     r->pugna.athletae[ZEPHYRUM].vita   = ZEPHYRUM;
     _gradus(r);
     CREDO_VERUM(r->pugna.exitus == PUGNA_PERDITA);
+    plena           = harena_turba_copia(&r->turba, II);
+    r->turba.lucis  = I;
     harena_turba_resurgere(&r->turba, &r->pugna, &r->mores);
+    /* clementia: vis nova statim, turba minor */
+    CREDO_AEQUALIS_I32(r->turba.lapsus, I);
+    CREDO_AEQUALIS_I32(r->turba.lucis, r->turba.opus);
+    CREDO_MINOR_I32(harena_turba_copia(&r->turba, II), plena);
     CREDO_VERUM(r->pugna.athletae[ZEPHYRUM].actus != PUGNA_IACET);
     harena_turba_socium_ponere(&r->turba, &r->pugna, &r->mores, FALSUM);
     CREDO_AEQUALIS_I32(r->pugna.athletarum, I);

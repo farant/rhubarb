@@ -47,3 +47,23 @@ Decisions
 - Only jump (A, Space) takes a card. Strike and throw are held in a fight, so
   they took cards by accident.
 - The common lights are purple, like the bar: blue was lost among the slimes.
+
+## 2026-12-31 - any floor from 2 on; mercy after a fall
+
+Fran: "its probably safe to show up any time since the level itself has all
+the upgrades right?" So `harena_ordo` draws it from floor 2 and
+`harena.turba.puncta` is 0. Checked with robots without skill points, eight
+whole levels each (throwaway program, falls per level on floors 2, 4, 8, 16):
+
+| robot | before | after |
+|---|---|---|
+| sword and acorns | 0.1, 1.0, 1.1, 3.8 | 0.1, 0.9, 0.6, 2.0 |
+| same, steps back from a crowd | 0.5, 0.3, 1.3, 1.4 | 0.1, 0.3, 0.6, 1.5 |
+| sword only | 12, 16, 16, 16 | 5.5, 5.4, 7.8, 11 |
+| sword only, steps back | 13, 20, 12, 15 | 6.1, 6.3, 6.3, 9.4 |
+
+- A smaller crowd alone did NOT help: fewer monsters give fewer lights, so
+  the weak player stays weak. What helps: a power at once after each of the
+  first five falls, and monsters as they were earlier in the level. The
+  giant gets fewer hearts, and loses an eighth when the player gets up.
+- Who never falls sees no difference at all.

@@ -39,7 +39,7 @@ hic_manens constans structura {
     { FAMILIA_BELLUM, VII, HARENA_DESCENSUS_HYPOGEUM },   /* BELLUM */
     { FAMILIA_CIRCUS, IV, HARENA_DESCENSUS_HYPOGEUM },    /* CIRCUS */
     { FAMILIA_FURTUM, II, HARENA_DESCENSUS_HYPOGEUM },    /* FURTUM */
-    { FAMILIA_TURBA, VIII, HARENA_DESCENSUS_HYPOGEUM },   /* TURBA */
+    { FAMILIA_TURBA, II, HARENA_DESCENSUS_HYPOGEUM },     /* TURBA */
     { FAMILIA_VORAGO, IV, HARENA_DESCENSUS_HYPOGEUM },   /* LUDICRUM */
     { FAMILIA_BELLUM, X, HARENA_DESCENSUS_BELLUM }   /* BELLUM_ALTUM */
 };
@@ -66,11 +66,11 @@ _intervallum (
 interior b32
 _licet (
          constans HarenaOrdoSolorum* o,
-    constans HarenaOrdoMores* mores,
-                         i32  locus,
-                         s32  profunditas)
+           constans HarenaOrdoMores* mores,
+                                i32  locus,
+                                s32  profunditas)
 {
-    si (   TABULA[locus].familia == FAMILIA_NULLA
+    si (   TABULA[locus].familia      == FAMILIA_NULLA
         || _intervallum(mores, locus) <= ZEPHYRUM
         || profunditas < TABULA[locus].primum
         || (TABULA[locus].post != HARENA_DESCENSUS_HYPOGEUM
@@ -90,9 +90,9 @@ _licet (
 interior b32
 _rapulum_festinat (
          constans HarenaOrdoSolorum* o,
-    constans HarenaOrdoMores* mores,
-                         s32  profunditas,
-                        Sors* sors)
+           constans HarenaOrdoMores* mores,
+                                s32  profunditas,
+                               Sors* sors)
 {
     redde _licet(o, mores, HARENA_DESCENSUS_FURTUM, profunditas)
         && !o->visa[HARENA_DESCENSUS_FURTUM]
@@ -104,8 +104,8 @@ _rapulum_festinat (
 interior HarenaDescensusLocus
 _vicem_eligere (
          constans HarenaOrdoSolorum* o,
-    constans HarenaOrdoMores* mores,
-                         s32  profunditas)
+           constans HarenaOrdoMores* mores,
+                                s32  profunditas)
 {
      i32 pondera[FAMILIAE];
      i32 visae[FAMILIAE];
@@ -132,7 +132,7 @@ _vicem_eligere (
         s32 p = _intervallum(mores, k);
 
         visae[f] = o->visa[k] > visae[f] ? o->visa[k] : visae[f];
-        si (_licet(o, mores, k, profunditas)
+        si (   _licet(o, mores, k, profunditas)
             && (!pers[f] || p < pers[f]))
         {
             pers[f] = p;
@@ -170,8 +170,8 @@ _vicem_eligere (
         }
         si (!pares || o->visa[k] < o->visa[locus])
         {
-            pares  = I;
-            locus  = k;
+            pares = I;
+            locus = k;
         }
         alioquin si (o->visa[k] == o->visa[locus])
         {
@@ -185,8 +185,8 @@ _vicem_eligere (
 interior HarenaDescensusLocus
 _eligere (
          constans HarenaOrdoSolorum* o,
-    constans HarenaOrdoMores* mores,
-                         s32  profunditas)
+           constans HarenaOrdoMores* mores,
+                                s32  profunditas)
 {
     si (harena_ordo_vicis_est(mores, profunditas))
     {
@@ -200,9 +200,9 @@ _eligere (
 interior vacuum
 _scribere (
                   HarenaOrdoSolorum* o,
-    constans HarenaOrdoMores* mores,
-                         s32  profunditas,
-        HarenaDescensusLocus  locus)
+           constans HarenaOrdoMores* mores,
+                                s32  profunditas,
+               HarenaDescensusLocus  locus)
 {
     o->usque = profunditas;
     si (harena_ordo_vicis_est(mores, profunditas))
@@ -217,8 +217,8 @@ _scribere (
 interior vacuum
 _implere (
                   HarenaOrdoSolorum* o,
-    constans HarenaOrdoMores* mores,
-                         s32  profunditas)
+           constans HarenaOrdoMores* mores,
+                                s32  profunditas)
 {
     si (profunditas <= o->usque)
     {
@@ -234,7 +234,7 @@ _implere (
 vacuum
 harena_ordo_incipere (
     HarenaOrdoSolorum* o,
-           i64  semen)
+                  i64  semen)
 {
     memset(o, ZEPHYRUM, magnitudo(*o));
     o->semen = semen;
@@ -243,8 +243,8 @@ harena_ordo_incipere (
 HarenaDescensusLocus
 harena_ordo_locus (
          constans HarenaOrdoSolorum* o,
-    constans HarenaOrdoMores* mores,
-                         s32  profunditas)
+           constans HarenaOrdoMores* mores,
+                                s32  profunditas)
 {
     HarenaOrdoSolorum fictus = *o;
 
@@ -255,9 +255,9 @@ harena_ordo_locus (
 vacuum
 harena_ordo_notare (
                   HarenaOrdoSolorum* o,
-    constans HarenaOrdoMores* mores,
-                         s32  profunditas,
-        HarenaDescensusLocus  locus)
+           constans HarenaOrdoMores* mores,
+                                s32  profunditas,
+               HarenaDescensusLocus  locus)
 {
     _implere(o, mores, profunditas);
     _scribere(o, mores, profunditas, locus);
