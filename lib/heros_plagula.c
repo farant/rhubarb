@@ -21,7 +21,7 @@ nomen structura {
     constans character* vetus;           /* empta cui successit */
                 Statua* (*struere)(Piscina*);   /* NIHIL: ex plagula
                                           * heroes_infixi.h */
-                   f32 latus_vestis;    /* heros_motus.h */
+                   f32  latus_vestis;    /* heros_motus.h */
     constans character* genus;          /* heros_otia.h */
 } FiguraDomestica;
 
@@ -38,7 +38,8 @@ hic_manens constans FiguraDomestica FIGURAE[] = {
       "cunicula" },
     { "meerkat", "statuae/meerkat.glb", NIHIL, NIHIL, 0.0f, NIHIL },
     { "salamander", "statuae/salamander.glb", NIHIL, NIHIL, 0.0f,
-      NIHIL }
+      NIHIL },
+    { "unicorn", "statuae/unicorn.glb", NIHIL, NIHIL, 0.0f, NIHIL }
 };
 
 #define FIGURARUM  ((i32)(magnitudo(FIGURAE) / magnitudo(FIGURAE[0])))

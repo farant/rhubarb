@@ -635,11 +635,11 @@ _pendentia_sumere (
 /* numeros per plagam (aut plagam et ordinem) in puncta dispergere */
 interior b32
 _dispergere (
-     constans Pannus* p,
-             Piscina* piscina,
-        constans f32* dati,
-                 i32  per_plagam,
-                 f32**  exitus)
+     constans Pannus*  p,
+             Piscina*  piscina,
+        constans f32*  dati,
+                 i32   per_plagam,
+                 f32** exitus)
 {
     i32 plaga = p->forma.ordines * p->forma.columnae;
     i32 n;
@@ -860,8 +860,8 @@ _metas_ponere (
 
         si (p->pendentia && p->suspensum > 0.0f)
         {
-            q  = _plus(q, p->pendentia[n], p->suspensum);
-            d  = _plus(d, p->frontes_pendentes[n], p->suspensum);
+            q = _plus(q, p->pendentia[n], p->suspensum);
+            d = _plus(d, p->frontes_pendentes[n], p->suspensum);
         }
         p->metae[n]  = _punctum(sedes, q);
         p->foras[n]  = _plus(_v(0.0f, 0.0f, 0.0f), _directio(sedes, d),

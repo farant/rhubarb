@@ -104,9 +104,9 @@ _cutem_pingere (
      constans IncolaTexellum* t,
                           i8* rgb)
 {
-    f32 x    = _modulus(t->locus.x);
-    f32 y    = t->locus.y;
-    f32 z    = t->locus.z;
+    f32 x = _modulus(t->locus.x);
+    f32 y = t->locus.y;
+    f32 z = t->locus.z;
     f32 lux  = 0.97f + 0.05f * (heros_pili(t->x, t->y, XI) - 1.0f)
         + 0.06f * (_nubes((f32)t->x * 0.2f + 40.0f, (f32)t->y * 0.2f
             + 40.0f, V) - 0.5f);
@@ -118,12 +118,12 @@ _cutem_pingere (
         f32 dy = y - 2.965f;
 
         /* rostrum et genae rosea */
-        rosa = (z - 0.36f) * 6.0f;
-        rosa = rosa < 0.0f ? 0.0f : rosa > 0.85f ? 0.85f : rosa;
-        dz   = 0.50f * (1.0f - (dz * dz + dy * dy) * 210.0f);
-        rosa = x > 0.08f && dz > rosa ? dz : rosa;
-        dz   = z - 0.468f;
-        dy   = y - 2.890f;
+        rosa  = (z - 0.36f) * 6.0f;
+        rosa  = rosa < 0.0f ? 0.0f : rosa > 0.85f ? 0.85f : rosa;
+        dz    = 0.50f * (1.0f - (dz * dz + dy * dy) * 210.0f);
+        rosa  = x > 0.08f && dz > rosa ? dz : rosa;
+        dz    = z - 0.468f;
+        dy    = y - 2.890f;
         si (x > 0.030f && dz * dz + dy * dy * 2.2f < 0.00045f)
         {
             heros_tingere(rgb, 92.0f, 52.0f, 56.0f, 1.0f);
@@ -140,12 +140,12 @@ _togam_pingere (
     constans IncolaTexellum* t,
                          i8* rgb)
 {
-    s32 cx  = (t->x + 8192) / VII;
-    s32 cy  = (t->y + 8192) / VII;
-    i32 h   = heros_sors(cx, cy, LXXI);
-    s32 dx  = (t->x + 8192) % VII - (s32)(I + h % V);
-    s32 dy  = (t->y + 8192) % VII - (s32)(I + (h / V) % V);
-    f32 lux = heros_granum(t->x, t->y, P_TOGA);
+    s32 cx   = (t->x + 8192) / VII;
+    s32 cy   = (t->y + 8192) / VII;
+    i32 h    = heros_sors(cx, cy, LXXI);
+    s32 dx   = (t->x + 8192) % VII - (s32)(I + h % V);
+    s32 dy   = (t->y + 8192) % VII - (s32)(I + (h / V) % V);
+    f32 lux  = heros_granum(t->x, t->y, P_TOGA);
     f32 n   = _nubes((f32)t->x * 0.30f + 60.0f, (f32)t->y * 0.012f
         + 60.0f, LXI);
 
@@ -184,19 +184,19 @@ _crinem_pingere (
         { 252.0f, 208.0f, 36.0f }, { 52.0f, 172.0f, 82.0f },
         { 52.0f, 108.0f, 220.0f }, { 146.0f, 84.0f, 204.0f }
     };
-    constans Crinis* c = (constans Crinis*)t->notae;
+    constans Crinis* c     = (constans Crinis*)t->notae;
                 i32  fila  = c ? c->fila : VI;
                 f32  lata  = (f32)(t->latitudo > ZEPHYRUM ? t->latitudo
                     : I);
-                f32  u     = ((f32)t->x + 0.5f) / lata + 0.5f;
-                i32  k;
-                f32  m;
+                f32 u     = ((f32)t->x + 0.5f) / lata + 0.5f;
+                i32 k;
+                f32 m;
 
-    u  = u < 0.0f ? 0.0f : u > 0.999f ? 0.999f : u;
-    u  *= (f32)fila;
-    k  = (i32)u;
-    m  = u - (f32)k;
-    k  = (k + (c ? c->color : ZEPHYRUM)) % COLORES;
+    u = u < 0.0f ? 0.0f : u > 0.999f ? 0.999f : u;
+    u *= (f32)fila;
+    k = (i32)u;
+    m = u - (f32)k;
+    k = (k + (c ? c->color : ZEPHYRUM)) % COLORES;
     /* filum quodque medio clarius; sulcus ubi texella sufficiunt */
     m  = 1.0f - _modulus(m - 0.5f) * 0.44f;
     heros_tingere(rgb, ARCUS[k][ZEPHYRUM], ARCUS[k][I], ARCUS[k][II], m
@@ -235,7 +235,7 @@ _pingere (
                 heros_tingere(rgb, 255.0f, 255.0f, 255.0f, 1.0f);
                 redde;
             }
-            si (x * x + h * h >= V && x * x + h * h <= XIII
+            si (   x * x + h * h >= V && x * x + h * h <= XIII
                 && h > -II)
             {
                 heros_tingere(rgb, 150.0f, 92.0f, 40.0f, lux);
@@ -253,8 +253,8 @@ _pingere (
             f32 u = ((f32)x / (f32)(t->latitudo > ZEPHYRUM ? t->latitudo
                 : I) + 0.5f) * 3.0f;
 
-            u -= (f32)floor((f64)u);
-            lux *= u < 0.26f ? 0.66f : 0.90f + 0.14f * u;
+            u    -= (f32)floor((f64)u);
+            lux  *= u < 0.26f ? 0.66f : 0.90f + 0.14f * u;
             heros_tingere(rgb, 236.0f, 222.0f, 192.0f, lux);
             redde;
         }
@@ -418,14 +418,14 @@ _in_cancello (
     i32 a;
     i32 b;
 
-    o  = o < 0.0f ? 0.0f : o;
-    k  = k < 0.0f ? 0.0f : k;
-    a  = (i32)o;
-    b  = (i32)k;
-    a  = a + II > c->ordines ? c->ordines - II : a;
-    b  = b + II > c->columnae ? c->columnae - II : b;
-    o  -= (f32)a;
-    k  -= (f32)b;
+    o = o < 0.0f ? 0.0f : o;
+    k = k < 0.0f ? 0.0f : k;
+    a = (i32)o;
+    b = (i32)k;
+    a = a + II > c->ordines ? c->ordines - II : a;
+    b = b + II > c->columnae ? c->columnae - II : b;
+    o -= (f32)a;
+    k -= (f32)b;
     redde stereometria_miscere(stereometria_miscere(c->puncta[a][b],
         c->puncta[a][b + I], k), stereometria_miscere(
             c->puncta[a + I][b], c->puncta[a + I][b + I], k), o);
@@ -445,14 +445,15 @@ _stellam (
                  IncolaRegio* regio)
 {
     StereometriaVector medium = _in_cancello(c, o, k);
-    StereometriaVector dk = stereometria_subtrahere(_in_cancello(c, o, k
+    StereometriaVector latus_cellae =
+        stereometria_subtrahere(_in_cancello(c, o, k
         + 0.5f), _in_cancello(c, o, k - 0.5f));
     StereometriaVector ad = stereometria_subtrahere(_in_cancello(c, o
         + 0.5f, k), _in_cancello(c, o - 0.5f, k));
-    StereometriaVector n     = stereometria_crux(ad, dk);
+    StereometriaVector n     = stereometria_crux(ad, latus_cellae);
        IncolaCancellus s;
-                   f32 lk    = stereometria_longitudo(dk);
-                   f32 lo    = stereometria_longitudo(ad);
+                   f32 lk = stereometria_longitudo(latus_cellae);
+                   f32 lo = stereometria_longitudo(ad);
                    i32 j;
 
     si (lk < 0.001f || lo < 0.001f)
@@ -549,7 +550,7 @@ _cincinnum (
         f32 t = (f32)k / 11.0f;
         f64 a = (f64)(t * (11.0f + 2.0f * _casus(semen, III))
             + (f32)semen);
-        f32 r = 0.040f * (t < 0.25f ? t * 4.0f : 1.0f);
+                       f32 r = 0.040f * (t < 0.25f ? t * 4.0f : 1.0f);
         StereometriaVector q = stereometria_addere(radix,
             stereometria_addere(stereometria_scalare(foras, ambitus
                 * (f32)sin((f64)(t * 1.75f)) + r * (f32)cos(a)),
@@ -652,8 +653,8 @@ _aurem (
                    i32 j;
                    i32 k;
 
-    u  = stereometria_normalizare(stereometria_crux(axis, n));
-    n  = stereometria_crux(u, axis);
+    u = stereometria_normalizare(stereometria_crux(axis, n));
+    n = stereometria_crux(u, axis);
     incola_fabrica_cardinem_ponere(f, nodus, o);
     per (j = ZEPHYRUM; j < II; j++)
     {
@@ -685,8 +686,8 @@ _cornu (
     StereometriaVector o     = _v(0.0f, 3.190f, 0.130f);
     StereometriaVector axis  = stereometria_normalizare(_v(0.0f, 0.88f,
         0.47f));
-    StereometriaVector x     = _v(1.0f, 0.0f, 0.0f);
-    StereometriaVector z     = stereometria_crux(x, axis);
+    StereometriaVector x = _v(1.0f, 0.0f, 0.0f);
+    StereometriaVector z = stereometria_crux(x, axis);
        IncolaCancellus c;
                    i32 k;
                    i32 j;
@@ -771,17 +772,18 @@ _comam (
     /* cincinni circa frontem */
     per (k = ZEPHYRUM; k < XVII; k++)
     {
-        f32 g = -104.0f + 13.0f * (f32)k;
-        f64 a = (f64)(g * GRADUS);
-        f32 s = (f32)sin(a);
-        f32 q = (f32)cos(a);
+                       f32 g = -104.0f + 13.0f * (f32)k;
+                       f64 a = (f64)(g * GRADUS);
+                       f32 s = (f32)sin(a);
+                       f32 q = (f32)cos(a);
         StereometriaVector foras = stereometria_normalizare(_v(s, 0.0f,
             q * 1.1f + 0.1f));
 
         /* super oculos breviores */
         _cincinnum(f, HEROIS_CAPUT, _v(0.105f * s, 3.255f, 0.050f
             + 0.075f * q), foras, (_modulus(g) < 30.0f ? 0.255f
-                : 0.175f) + 0.030f * _casus(k, XVII), (_modulus(g) > 24.0f
+                : 0.175f) + 0.030f * _casus(k, XVII), (_modulus(g)
+                    > 24.0f
                     && _modulus(g) < 80.0f ? 0.085f : 0.165f) + 0.045f
                 * _casus(k, XXIII) + (_modulus(g) < 24.0f ? 0.03f
                     : 0.0f), 0.038f, k * V + II);
@@ -1018,10 +1020,10 @@ heros_unicornis_toga (
     i32 ordo,
     i32 columna)
 {
-    f32 u    = (f32)ordo / (f32)(TOGAE_ORDINES - I);
-    f32 y    = TOGAE_SUMMUM - (TOGAE_SUMMUM - TOGAE_IMUM) * u;
-    f32 t    = (f32)pow((f64)u, 1.02);
-    f32 ruga = 0.016f + 0.030f * u;
+    f32 u     = (f32)ordo / (f32)(TOGAE_ORDINES - I);
+    f32 y     = TOGAE_SUMMUM - (TOGAE_SUMMUM - TOGAE_IMUM) * u;
+    f32 t     = (f32)pow((f64)u, 1.02);
+    f32 ruga  = 0.016f + 0.030f * u;
     f64 a    = (f64)(((f32)plaga * 90.0f - 45.0f + (f32)columna
         * 11.25f) * GRADUS);
     f32 q    = columna % II ? 1.0f - ruga : 1.0f + ruga;
@@ -1059,9 +1061,9 @@ _togam (
 
         per (o = ZEPHYRUM; o < TOGAE_ORDINES; o++)
         {
-            f32 u     = (f32)o / (f32)(TOGAE_ORDINES - I);
-            f32 y     = TOGAE_SUMMUM - (TOGAE_SUMMUM - TOGAE_IMUM) * u;
-            f32 z     = -0.085f * u;
+            f32 u = (f32)o / (f32)(TOGAE_ORDINES - I);
+            f32 y = TOGAE_SUMMUM - (TOGAE_SUMMUM - TOGAE_IMUM) * u;
+            f32 z = -0.085f * u;
 
             extra.centra[o]  = _v(0.0f, y, z);
             intus.centra[o]  = _v(ULTRA * (f32)sin(g), y, ULTRA
@@ -1148,8 +1150,8 @@ heros_unicornis_syrma_pendens (
     f32 latus)
 {
     /* ultimus ordo ante solum; deinde secundum declivitatem eandem */
-    constans f32 limes = 7.0f;
-    StereometriaVector a = heros_unicornis_syrma(ordo, latus);
+          constans f32 limes  = 7.0f;
+    StereometriaVector a      = heros_unicornis_syrma(ordo, latus);
     StereometriaVector b;
     StereometriaVector c;
                    f32 l = 0.0f;
@@ -1171,8 +1173,8 @@ heros_unicornis_syrma_pendens (
     c = stereometria_addere(b, stereometria_scalare(
         stereometria_normalizare(stereometria_subtrahere(b,
             heros_unicornis_syrma(limes - 1.0f, 0.0f))), l));
-    c.x  = a.x;
-    c.z  += 0.10f * latus * latus;
+    c.x = a.x;
+    c.z += 0.10f * latus * latus;
     redde c;
 }
 
@@ -1212,7 +1214,8 @@ _pallium (
     {
         f32 m = o < IX ? 0.0f : (f32)(o - VIII) / 4.0f;
         /* ab verticali ad planum: crassitudo et rugae vertuntur */
-        StereometriaVector n = stereometria_normalizare(_v(0.0f, m * 1.4f
+        StereometriaVector n = stereometria_normalizare(_v(0.0f,
+            m * 1.4f
             + 0.15f, m - 1.05f));
 
         per (k = ZEPHYRUM; k < XIII; k++)
@@ -1226,8 +1229,8 @@ _pallium (
             intus.puncta[o][k] = stereometria_addere(p,
                 stereometria_scalare(n, r - 0.004f));
         }
-        extra.centra[o]  = _v(0.0f, 1.0f - m * 4.0f, 2.0f);
-        intus.centra[o]  = _v(0.0f, 2.0f, -ULTRA);
+        extra.centra[o] = _v(0.0f, 1.0f - m * 4.0f, 2.0f);
+        intus.centra[o] = _v(0.0f, 2.0f, -ULTRA);
     }
     incola_fabrica_cancellum(f, HEROIS_PALLIUM, P_PALLIUM, &extra,
         NIHIL);
@@ -1256,7 +1259,7 @@ _pallium (
     /* fibulae */
     per (k = ZEPHYRUM; k < II; k++)
     {
-        f32 s = k ? -1.0f : 1.0f;
+                       f32 s = k ? -1.0f : 1.0f;
         StereometriaVector n = stereometria_normalizare(_v(s * 0.42f,
             0.45f, 1.0f));
         StereometriaVector p = _v(s * 0.300f, 2.500f, 0.222f);
@@ -1307,16 +1310,18 @@ _sinum (
 
         per (o = ZEPHYRUM; o < SINUS_ORDINES; o++)
         {
-            f32 u   = (f32)o / (f32)(SINUS_ORDINES - I);
-            f32 y   = SINUS_SUMMUM + (im - SINUS_SUMMUM) * u;
-            f32 m   = (SINUS_SUMMUM - y) / 1.45f;
-            f32 rx  = 0.152f + 0.120f * m;
-            f32 rz  = 0.172f + 0.130f * m;
+            f32 u      = (f32)o / (f32)(SINUS_ORDINES - I);
+            f32 y      = SINUS_SUMMUM + (im - SINUS_SUMMUM) * u;
+            f32 m      = (SINUS_SUMMUM - y) / 1.45f;
+            f32 rx     = 0.152f + 0.120f * m;
+            f32 altum  = 0.172f + 0.130f * m;
 
-            extra.puncta[o][k] = _v(h + s * 0.300f * m + rx * sa, y, rz * ca
+            extra.puncta[o][k] = _v(h + s * 0.300f * m + rx * sa, y,
+                altum * ca
                 + 0.030f * m);
-            intus.puncta[o][k] = _v(h + s * 0.300f * m + (rx - 0.016f) * sa,
-                y, (rz - 0.016f) * ca + 0.030f * m);
+            intus.puncta[o][k] = _v(h + s * 0.300f * m + (rx
+                - 0.016f) * sa,
+                y, (altum - 0.016f) * ca + 0.030f * m);
         }
         ora.puncta[ZEPHYRUM][k]  = extra.puncta[SINUS_ORDINES - I][k];
         ora.puncta[I][k]         = intus.puncta[SINUS_ORDINES - I][k];
@@ -1546,7 +1551,7 @@ _nodus_tricae (
         ? (s32)HEROIS_CAUDA_APEX : (s32)HEROIS_CAUDA_CUSPIS;
 }
 
-/* globi obliqui alterni, ut spica: quisque ab ora ad medium descendit */
+/* globi obliqui alterni, ut spica: ab ora ad medium descendunt */
 interior vacuum
 _tricam (
      IncolaFabrica* f,
@@ -1582,14 +1587,15 @@ _tricam (
         _in_trica(q, t, p);
         _in_trica(q, t > 0.1f ? t - 0.1f : 0.0f, a);
         _in_trica(q, t + 0.1f, b);
-        d  = _v(b[ZEPHYRUM] - a[ZEPHYRUM], b[I] - a[I], b[II] - a[II]);
-        l  = stereometria_longitudo(d) / (t > 0.1f ? 0.2f : 0.1f + t);
-        d  = stereometria_normalizare(d);
+        d = _v(b[ZEPHYRUM] - a[ZEPHYRUM], b[I] - a[I], b[II] - a[II]);
+        l = stereometria_longitudo(d) / (t > 0.1f ? 0.2f : 0.1f + t);
+        d = stereometria_normalizare(d);
         /* facies a corpore et in umero sursum spectat */
-        n = stereometria_normalizare(_v(p[ZEPHYRUM] * 0.25f, p[I] > 2.45f
+        n = stereometria_normalizare(_v(p[ZEPHYRUM] * 0.25f, p[I]
+            > 2.45f
             && p[II] > -0.25f ? 0.60f : 0.0f, p[II]));
-        w  = stereometria_normalizare(stereometria_crux(n, d));
-        n  = stereometria_crux(d, w);
+        w = stereometria_normalizare(stereometria_crux(n, d));
+        n = stereometria_crux(d, w);
         v  = stereometria_normalizare(stereometria_subtrahere(
             stereometria_scalare(d, -0.78f), stereometria_scalare(w, -s
                 * 0.62f)));
@@ -1625,9 +1631,9 @@ _tricam (
     per (k = ZEPHYRUM; k < IX; k++)
     {
         f32 v[XI][IV];
-        f64 g = (f64)((f32)k * 40.0f * GRADUS);
-        f32 r = k % II ? 0.085f : 0.045f;
-        f32 longa = 0.50f + 0.09f * _casus(k, LXVII);
+        f64 g      = (f64)((f32)k * 40.0f * GRADUS);
+        f32 r      = k % II ? 0.085f : 0.045f;
+        f32 longa  = 0.50f + 0.09f * _casus(k, LXVII);
      Crinis c;
         i32 j;
 
@@ -1756,7 +1762,8 @@ _pars_siderum (
     IncolaFabrica* f)
 {
     hic_manens constans f32 PARVA[VII][IV] = {
-        { 0.34f, 0.24f, 0.06f, 0.13f }, { -0.30f, 0.32f, -0.04f, 0.10f },
+        { 0.34f, 0.24f, 0.06f, 0.13f }, { -0.30f, 0.32f, -0.04f,
+            0.10f },
         { -0.40f, -0.08f, 0.10f, 0.12f }, { 0.26f, -0.30f, 0.12f,
             0.10f }, { -0.14f, -0.38f, -0.06f, 0.08f },
         { 0.04f, 0.50f, 0.10f, 0.09f }, { 0.50f, -0.06f, -0.08f, 0.08f }

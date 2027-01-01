@@ -76,7 +76,7 @@ nomen structura {
                                             * tubi sedem sequuntur */
                           f32 lenitas;    /* quanta altitudine circa
                                             * flexum misceantur */
-                  PannusMores mores;
+                  PannusMores  mores;
   constans StereometriaVector* retia[PANNUS_NODI_MAXIMI];
                                    /* ordines x columnae puncta quietis ipsa
                                     * data, ut secta essent (angulo
@@ -90,8 +90,8 @@ nomen structura {
                           f32 vagationes[PANNUS_NODI_MAXIMI];
                                            /* quoties vagatio; 0: I */
                  constans f32* iacentes;   /* vide PannusForma */
-                          b32 consuta;     /* item */
-                          f32 margo_soli;  /* unitates; 0: ordinaria */
+                          b32  consuta;     /* item */
+                          f32  margo_soli;  /* unitates; 0: ordinaria */
 } PannusStatuaForma;
 
 nomen structura PannusStatua PannusStatua;

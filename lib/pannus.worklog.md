@@ -127,3 +127,16 @@ Found with a running figure whose knee stuck out:
   lattice under it is right.
 - `heros_theatrum` still reports "goes right through the clothes" for every
   leg in trousers: its judge was made for skirts. Look at pictures instead.
+
+## 2027-01-01 seams, second rest shape, weight on the floor
+
+For the unicorn's gown and train, all optional; six other figures compared
+picture by picture (384) and identical.
+
+- `consuta`: points of different sheets that coincide at rest are one point.
+  They are averaged after every pass, and so are their normals.
+- `pendentia` + `pannus_suspendere(p, 0..1)`: blends to a second rest shape.
+- `iacentes`: part of a row's weight carried by the floor. `vagationes`: how
+  far each sheet may stray.
+- pannus_statua: a sheet used as a limb of another sheet must not count as a
+  foot when the floor is searched, or the hem pulls the floor down.

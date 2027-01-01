@@ -383,7 +383,7 @@ _usus (vacuum)
         " -fixus]\n"
         "       harena -rogare WORDS\n"
         "characters: fox rabbit golem raccoon giraffe mushroom aviator"
-        " meerkat salamander\n");
+        " meerkat salamander unicorn\n");
     redde II;
 }
 
@@ -2350,7 +2350,7 @@ _scripturam_pingere (
     constans HarenaDescensus* d = &cursus->descensus;
               PiscinaNotatio  nota  =
                   piscina_notare(cursus->piscina);
-    ScaenaSermonisFenestella  fenestella;
+    ScaenaSermonisFenestella fenestella;
 
     s->tabula   = cursus->scriptura;
     s->piscina  = cursus->piscina;

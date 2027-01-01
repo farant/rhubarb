@@ -2569,6 +2569,7 @@
   <vocabulum lemma="vagatio" lingua="latina" classis="substantivum" nota="actus vagandi (Anglice 'wandering'); pugna.c, ambulator_pugna.c 2026-12-28">
     <forma textus="vagatio" casus="nominativus" numerus="singularis" genus="femininum"/>
     <forma textus="vagationis" casus="genitivus" numerus="singularis" genus="femininum"/>
+    <forma textus="vagationes" casus="nominativus" numerus="pluralis" genus="femininum"/>
   </vocabulum>
   <vocabulum lemma="propior" lingua="latina" classis="adiectivum" nota="comparativus sine positivo (Anglice 'nearer'); nidi.c 2026-12-28">
     <forma textus="propior" casus="nominativus" numerus="singularis"/>

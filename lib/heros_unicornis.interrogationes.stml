@@ -1,0 +1,22 @@
+<interrogationes unitas="heros_unicornis">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I build the unicorn, or take its cape off?
+    <responsum symbolum="heros_unicornis_genus heros_partem_invenire">Read heroes/unicorn.stml with
+      heros_descriptionem_legere; there is no builder function of its own.
+      Without "unicornis.pallium" the cape is gone and the gown stays.
+      "unicornis.trica" wears the braid in front over the shoulder,
+      "unicornis.trica_tergi" down the back; take one of them.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>why does the gown have its own rest grid instead of being measured from the mesh?
+    <responsum symbolum="heros_unicornis_toga heros_unicornis_syrma heros_unicornis_syrma_pendens">The
+      four panels must share the points of their seams exactly, or the
+      gown opens when it folds. heros_unicornis_toga gives the same point
+      to both neighbours. heros_unicornis_syrma is the cape with its train
+      on the floor, heros_unicornis_syrma_pendens the same cape hanging
+      straight when there is no floor.</responsum>
+  </interrogatio>
+
+</interrogationes>

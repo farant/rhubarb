@@ -12,6 +12,7 @@
 #include "heros_mores.h"
 #include "heros_motus.h"
 #include "heros_officina.h"
+#include "heros_pannus.h"
 #include "heros_partes.h"
 #include "heros_plagula.h"
 #include "heros_procyon.h"
@@ -523,6 +524,63 @@ _sectio_draco (
 }
 
 interior vacuum
+_sectio_unicornis (
+    CredoContextus* ctx)
+{
+    hic_manens constans i32 PICTI[] = {
+        HEROIS_CORPUS, HEROIS_CAPUT, HEROIS_PILLEUS,
+        HEROIS_MANUS_SINISTRA, HEROIS_MANUS_DEXTRA,
+        HEROIS_STOLA_ANTERIOR, HEROIS_STOLA_POSTERIOR,
+        HEROIS_LACINIA_SINISTRA, HEROIS_LACINIA_DEXTRA,
+        HEROIS_SINUS_SINISTER, HEROIS_SINUS_DEXTER, HEROIS_PALLIUM,
+        HEROIS_PES_SINISTER, HEROIS_PES_DEXTER, HEROIS_CAUDA,
+        HEROIS_CAUDA_APEX, HEROIS_CAUDA_CUSPIS, HEROIS_SCINTILLA
+    };
+      character heroes[]   = "heroes";
+      character titulus[]  = "unicorn";
+      character draco[]    = "dragon_wizard";
+    HerosFigura f;
+    HerosFigura d;
+    HerosCorpus c;
+            i32 k;
+
+    (vacuum)ctx;
+    f = heros_descriptionem_legere(heros_fons_directorii(heroes,
+        chorda_ex_literis(titulus, piscina_suitae), piscina_suitae),
+        heros_fons_directorii, heroes, piscina_suitae);
+    d = heros_descriptionem_legere(heros_fons_directorii(heroes,
+        chorda_ex_literis(draco, piscina_suitae), piscina_suitae),
+        heros_fons_directorii, heroes, piscina_suitae);
+    CREDO_NON_NIHIL(f.statua);
+    CREDO_NON_NIHIL(d.statua);
+    CREDO_GRADUS("omnia adsunt, otia duo");
+    per (k = ZEPHYRUM; k < (i32)(magnitudo(PICTI)
+        / magnitudo(PICTI[ZEPHYRUM])); k++)
+    {
+        CREDO_VERUM(heros_nodus_pingitur(f.statua, PICTI[k]));
+    }
+    CREDO_AEQUALIS_I32(f.otiorum, II);
+    CREDO_GRADUS("trica non cauda est; cauda draconis non trica");
+    CREDO_VERUM(heros_tricam_gerit(f.statua, HEROIS_CAUDA,
+        HEROIS_CAUDA_CUSPIS, HEROIS_BRACCHIUM_SINISTRUM));
+    CREDO_FALSUM(heros_tricam_gerit(d.statua, HEROIS_CAUDA,
+        HEROIS_CAUDA_CUSPIS, HEROIS_BRACCHIUM_SINISTRUM));
+    CREDO_GRADUS("ambitus corporis ex trica non legitur");
+    CREDO_VERUM(heros_corpus_ex_statua(&c, f.statua));
+    CREDO_VERUM(_prope(c.p.ambitus, 1.0f, 0.01f));
+    CREDO_GRADUS("ictu cornu prorsum tendit, stella ante caput micat");
+    CREDO_VERUM(_sedes(f.statua, "attack_1", 0.22f,
+        HEROIS_SCINTILLA).z > _sedes(f.statua, "attack_1", 0.22f,
+            HEROIS_CAPUT).z + 0.5f);
+    CREDO_GRADUS("sine solo: scandit, non currit");
+    CREDO_VERUM(heros_pannus_sine_solo(f.statua, (s32)_cyclus(f.statua,
+        "climb")));
+    CREDO_FALSUM(heros_pannus_sine_solo(f.statua, (s32)_cyclus(
+        f.statua, "run")));
+    CREDO_FALSUM(heros_pannus_sine_solo(f.statua, -1));
+}
+
+interior vacuum
 _sectio_formae (
     CredoContextus* ctx)
 {
@@ -954,6 +1012,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "partes", _sectio_partes, NIHIL, NIHIL, NIHIL, NIHIL },
     { "suricata", _sectio_suricata, NIHIL, NIHIL, NIHIL, NIHIL },
     { "draco", _sectio_draco, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "unicornis", _sectio_unicornis, NIHIL, NIHIL, NIHIL, NIHIL },
     { "formae", _sectio_formae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "vestiarium", _sectio_vestiarium, NIHIL, NIHIL, NIHIL, NIHIL },
     { "caput", _sectio_caput, NIHIL, NIHIL, NIHIL, NIHIL },

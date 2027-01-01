@@ -580,7 +580,78 @@ _sectio_bracae (
     }
 }
 
+/* plagae duae oram x = 0 communem habentes; pendentia: eadem, imo
+ * sursum sublato */
+interior vacuum
+_sectio_sutura (
+    CredoContextus* ctx)
+{
+    StereometriaVector  puncta[PUNCTA * II];
+    StereometriaVector  pendentia[PUNCTA * II];
+           PannusForma  f;
+                Pannus* p;
+    StereometriaMatrix  s       = stereometria_identitas();
+                   f32  hiatus  = 0.0f;
+                   i32  k;
+                   i32  j;
+
+    (vacuum)ctx;
+    per (k = ZEPHYRUM; k < PUNCTA * II; k++)
+    {
+        i32 n = k % PUNCTA;
+
+        puncta[k] = _v((f32)(n % COLUMNAE) / (f32)(COLUMNAE - I)
+            - (k < PUNCTA ? 1.0f : 0.0f), 1.0f - (f32)(n / COLUMNAE)
+            / (f32)(ORDINES - I), 0.0f);
+        pendentia[k]    = puncta[k];
+        pendentia[k].z  = 0.5f * (1.0f - puncta[k].y);
+    }
+    memset(&f, ZEPHYRUM, magnitudo(f));
+    f.puncta     = puncta;
+    f.pendentia  = pendentia;
+    f.consuta    = VERUM;
+    f.plagae     = II;
+    f.ordines    = ORDINES;
+    f.columnae   = COLUMNAE;
+    f.medium     = _v(0.0f, 0.0f, -0.5f);
+    f.mores      = pannus_mores_ordinarii();
+    p            = pannus_creare(piscina_suitae, &f);
+    CREDO_NON_NIHIL(p);
+    CREDO_GRADUS("sutura in motu et vento numquam hiat");
+    per (k = ZEPHYRUM; k < 120u; k++)
+    {
+        s = stereometria_rotatio_y(0.8f * (f32)sin((f64)k * 0.2));
+        pannus_gradi(p, s, NIHIL, _v(4.0f, 0.0f, 6.0f), QUADRUM);
+        per (j = ZEPHYRUM; j < ORDINES; j++)
+        {
+            f32 d = stereometria_longitudo(stereometria_subtrahere(
+                pannus_puncta(p)[j * COLUMNAE + COLUMNAE - I],
+                pannus_puncta(p)[PUNCTA + j * COLUMNAE]));
+
+            hiatus = d <= hiatus ? hiatus : d;
+        }
+    }
+    CREDO_VERUM(_infra(hiatus, 0.00001f));
+    CREDO_GRADUS("suspensus in quietem alteram transit et redit");
+    s = stereometria_identitas();
+    pannus_quiescere(p);
+    pannus_suspendere(p, 1.0f);
+    per (k = ZEPHYRUM; k < 300u; k++)
+    {
+        pannus_gradi(p, s, NIHIL, _v(0.0f, 0.0f, 0.0f), QUADRUM);
+    }
+    CREDO_VERUM(_infra(0.1f, pannus_puncta(p)[PUNCTA - IV].z));
+    pannus_suspendere(p, 0.0f);
+    per (k = ZEPHYRUM; k < 600u; k++)
+    {
+        pannus_gradi(p, s, NIHIL, _v(0.0f, 0.0f, 0.0f), QUADRUM);
+    }
+    CREDO_VERUM(_infra((f32)fabs((f64)pannus_puncta(p)[PUNCTA
+        - IV].z), 0.01f));
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
+    { "sutura", _sectio_sutura, NIHIL, NIHIL, NIHIL, NIHIL },
     { "quies", _sectio_quies, NIHIL, NIHIL, NIHIL, NIHIL },
     { "membrum", _sectio_membrum, NIHIL, NIHIL, NIHIL, NIHIL },
     { "saltus", _sectio_saltus, NIHIL, NIHIL, NIHIL, NIHIL },

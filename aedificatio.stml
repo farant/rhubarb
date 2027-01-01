@@ -1333,6 +1333,7 @@
     <ingressus genus="fasciculus" via="heroes/rabbit.stml"/>
     <ingressus genus="fasciculus" via="heroes/raccoon.stml"/>
     <ingressus genus="fasciculus" via="heroes/salamander.stml"/>
+    <ingressus genus="fasciculus" via="heroes/unicorn.stml"/>
     <exitus via="lib/heroes_infixi.c" provenientia="regeneratio"/>
   </actio>
   <!-- liber carminum et instrumentarium infixi (sonus S6b, mos

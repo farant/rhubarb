@@ -613,7 +613,7 @@ heros_pannus_creare (
     f.mores.vagatio   *= h.vagatio * (c.p.crura > 1.0f ? c.p.crura
         : 1.0f);
     f.mores.recessus  *= h.recessus;
-    pallium = _nodus(statua, tituli, (i32)HEROIS_PALLIUM);
+    pallium           = _nodus(statua, tituli, (i32)HEROIS_PALLIUM);
     si (h.togata)
     {
         _togam_dare(&c, &f, &retia);

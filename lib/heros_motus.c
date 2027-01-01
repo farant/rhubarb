@@ -93,7 +93,7 @@ nomen structura {
                   b32 trica;      /* ossa caudae tricam ferunt */
                   b32 cornuta;          /* stella sine baculo: in
                                          * cornus apice micat */
-   StereometriaVector  apex;            /* cornus, a cardine capitis */
+   StereometriaVector apex;            /* cornus, a cardine capitis */
                   b32 fabrilis;         /* rutabulum et pala */
 StereometriaQuaternio caudae[CLAVES];   /* quod solum parti priori
                                          * addidit, inversum */
@@ -1777,7 +1777,7 @@ _corpus_ponere (
             stereometria_quaternio_vertere(caput->rotatio, o->apex));
     }
     s[HEROIS_PALLIUM] = _ex_parente(&o->corpus, s, HEROIS_PALLIUM);
-    s[HEROIS_FAVILLA]    = _ex_parente(&o->corpus, s, HEROIS_FAVILLA);
+    s[HEROIS_FAVILLA] = _ex_parente(&o->corpus, s, HEROIS_FAVILLA);
     s[HEROIS_RUTABULUM]  = _ex_parente(&o->corpus, s,
         HEROIS_RUTABULUM);
     si (h->v[PARS_RUTABULUM][III] > 0.5f)
@@ -2552,7 +2552,7 @@ _cyclum_coquere (
             redde FALSUM;
         }
     }
-    si (o->cornuta && !_canalem_scribere(cyclus, o, tempora,
+    si (   o->cornuta && !_canalem_scribere(cyclus, o, tempora,
         HEROIS_SCINTILLA, STATUA_TRANSLATIO, scala, piscina))
     {
         redde FALSUM;
@@ -2588,7 +2588,7 @@ _apicem_quaerere (
                 i32  nodus,
                 f32  scala)
 {
-    StereometriaVector summum = stereometria_vector(0.0f, 0.0f, 0.0f);
+     StereometriaVector  summum = stereometria_vector(0.0f, 0.0f, 0.0f);
     constans StatuaRete* rete;
                     i32  k;
                     i32  j;
