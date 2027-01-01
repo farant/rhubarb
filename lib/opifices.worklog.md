@@ -88,3 +88,27 @@ two alternating rounds, frames over 25 ms, flight and run:
 
 Utility overlaps with today and may move work to the efficiency cores,
 so ground could appear later; not taken. Linux: not measured.
+
+## 2027-01-01 - measured again with the granite: priority AND searches
+
+Split version c6b102338 against the same with lower worker priority and
+the place searches on workers (quaestio_operis), new island, granite on,
+hidden, 60 Hz, one drive of about 65 s per round. Rule and discards were
+written down before looking at any number. Sum over the valid rounds,
+frames of 19 ms and more / 35 ms and more / over 25 ms:
+
+    route (rounds)      today            with both
+    running (2 3 4)     255 / 22 / 71     98 / 4 / 15
+    walking (1 2 4)     107 / 15 / 34     76 / 7 / 17
+    flying (1 2 4 5 6)   46 /  7 / 18     43 / 7 / 18
+
+Running and walking gain, flying is equal. Rounds differ much among
+themselves (running with both: 8, 18, 72), so a single round says little.
+Longest frame: 82 ms today, 51 ms with both.
+Discarded: running 1 (own suite overlapped), walking 3 (a compiler),
+flying 3 (a compiler, a game), flying 7 (another walker and a build).
+Caves, camps, stones, nests, castles: each cell gives the same answer and
+is found at the same distance (mean difference below one unit).
+
+Earlier, before the granite, same comparison in frames of 19 ms and more:
+flying 452 -> 117, running 101 -> 48, walking 70 -> 15.
