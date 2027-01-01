@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2657 questions in 756 units · quomodo 1514 · cur 361 · quid 365 · possumne 417</p>
+<p class="nota">2658 questions in 756 units · quomodo 1514 · cur 362 · quid 365 · possumne 417</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -488,7 +488,7 @@
 <li><a href="#nuntium">nuntium</a> <span class="nota">3</span></li>
 <li><a href="#nuntium_schema">nuntium_schema</a> <span class="nota">2</span></li>
 <li><a href="#oceanus">oceanus</a> <span class="nota">3</span></li>
-<li><a href="#opifices">opifices</a> <span class="nota">5</span></li>
+<li><a href="#opifices">opifices</a> <span class="nota">6</span></li>
 <li><a href="#oppidum_caminus">oppidum_caminus</a> <span class="nota">1</span></li>
 <li><a href="#oppidum_locatio">oppidum_locatio</a> <span class="nota">1</span></li>
 <li><a href="#oppidum_ripa">oppidum_ripa</a> <span class="nota">1</span></li>
@@ -6441,6 +6441,8 @@
 <div class="responsum">opifices_abicere(o, ticket). A job that has not started never runs; a running job finishes (or stops early if it polls opificis_abruptum on its context) and its result is thrown away. The ticket is unknown from then on.<br><span class="nota">symbolum <code>opifices_abicere</code> <code>opificis_abruptum</code></span></div></li>
 <li id="opifices-5"><span class="status">quomodo</span>how do I see what the background threads were doing?
 <div class="responsum">opifices_commentarium_ponere(o, commentarius, &quot;name&quot;) gives every worker its own line in the flight recorder. opifices_opus_nominare names the jobs of a function; inside a job, opificis_linea(contextus) is the line for finer marks. Nothing is shared: each worker writes only its own line.<br><span class="nota">symbolum <code>opifices_commentarium_ponere</code> <code>opifices_opus_nominare</code> <code>opificis_linea</code></span></div></li>
+<li id="opifices-6"><span class="status">cur</span>do background jobs slow the game down, and can I give them a higher priority?
+<div class="responsum">On Windows every queue starts its threads one priority step below the game, so that a frame does not wait for a free core when all of them are busy. Nothing has to be called for this. While the caller sleeps in opifices_exspectare, or in opifices_destruere, the threads run at the normal level, because nobody is held up then. If the game only polls and has nothing better to do, as on a loading screen, call opifices_summittere(o, FALSUM) and afterwards opifices_summittere(o, VERUM). Results never depend on the level. On Mac and Linux the call does nothing: macOS already runs such threads below the main thread, and a lower class gave no clear gain (measured, see lib/opifices.worklog.md).<br><span class="nota">symbolum <code>opifices_summittere</code> <code>opifices_exspectare</code> <code>stamen_summittere</code></span></div></li>
 </ol>
 
 <h2 id="oppidum_caminus">oppidum_caminus</h2>
