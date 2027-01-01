@@ -41,3 +41,16 @@ a long-idle move once the kit has them; until then its notes are only here:
     manus_dex -.22 2.95 .55 -60   manus_sin .60 1.74 .10 0
     pes_sin/dex x +-.25, 0: y .21 grad 6   .5/2.6: y .34 grad 32
     baculum 0: -.21 .03 .98 1   1.6: .24 .08 .97 1    volutio, caput 0
+
+## 2027-01-01 - into the game, trousers as cloth
+
+- The game has no heroes folder beside it, so the sheets travel in the
+  binary: tools/heroes_infigere.sh writes lib/heroes_infixi.c. Run it
+  again after every change of a sheet.
+- Each trouser leg is one tube on HEROIS_LACINIA_*, hip to hem, so
+  heros_pannus moves it. The rings near the knee are 0.08 apart; with
+  fewer the knee pokes through.
+- heros_theatrum then reports about six "shin goes right through the
+  clothes" (somersault, sit, get_up, ledge_climb, wall_lunge_up). It
+  measures the stiff tube, not the cloth. The pictures of somersault,
+  sit and get_up show no leg through the cloth.
