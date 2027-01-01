@@ -62,3 +62,18 @@ colloquium:cena:3	-	-	また[piscis|さかな]ですか。	Fish again?
 colloquium:nox:1	-	nox	もうおそいですね。	It's late.
 colloquium:nox:2	-	nox	はい。おやすみなさい。	Yes. Good night.
 colloquium:nox:3	-	nox	おやすみなさい。	Good night.
+# travelers on the roads (ambulator_viatores_sermones.h)
+viator-moratur	-	-	よいたびを！	Have a good journey!
+viator-intus	-	-	よいたびを！	Have a good journey!
+viator-it-ad	-	-	[oppidum|まち]へ{e}いきます。	I'm going to town.
+viator-it-ad	-	-	[oppidum|まち]でやすみます。	I'll rest in town.
+viator-it-ab	-	-	[oppidum|まち]からきました。	I come from the town.
+viator-it	-	-	[via|みち]は{wa}ながいですが、あしは{wa}じょうぶです。	The road is long, but my feet are good.
+viator-it	-	-	いしが、みちのりをおしえてくれます。	The stones count the miles.
+viator-it	-	mane	あさの[via|みち]は{wa}、しずかですね。	The road is quiet in the morning.
+viator-it	-	pluvia	[pluvia|雨|あめ]でも、あるきます。	Rain is falling, but I walk on.
+viator-it	-	hiems	[via|みち]は{wa}、[ventus|かぜ]がつめたいですね。	The wind is cold on the road.
+viator-nocte	-	-	ここでやすみます。あした、またあるきます。	I'll rest here. Tomorrow I walk on.
+viator-quiescit	-	-	やっと、あしがやすめます。	My feet are resting at last.
+viator-quiescit-taberna	-	-	このみせは{wa}、いいですね。	This tavern is good.
+viator-quiescit-puteus	-	-	ながい[via|みち]のあと、[puteus|いど]の[aqua|みず]は{wa}おいしいです。	Well water tastes good after a long road.

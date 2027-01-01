@@ -26,6 +26,9 @@
  *                cum -terrenum et -orbis N, N >= 256: insula ex ordine
  *                saxorum (orbis_insula.h), schistus et tofus ubi ea
  *                ponit; mundo nominato sine ea 0
+ * -fontes-clari  fontes schisti insulae novae ut ante 2027: lacunae
+ *                clarae in solo, non aqua obscura librata
+ *                (terrenum_petra.h: fontes_obscuri)
  */
 #ifndef AMBULATOR_NEXUS_TERRENUM_H
 #define AMBULATOR_NEXUS_TERRENUM_H
@@ -51,6 +54,7 @@ nomen structura {
     s64 calor;  /* centesimae: 0 frigida, C calida */
     constans character* locus_tofi_dictus;
     b32 locus_graniti;
+    b32 fontes_clari;  /* fontes schisti insulae novae ut olim */
     s64 gramen;  /* radius in tesseris */
     s64 gramen_densitas;
     s64 longinqua;  /* radius terrae longinquae */

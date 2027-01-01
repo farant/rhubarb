@@ -38,6 +38,10 @@ nomen structura {
      * est quam granitum, nullae sunt. NIHIL: aliena nulla */
     TerrenumFormaAltitudo  aliena;
           constans vacuum* alienae_datum;
+    /* fontes schisti petram obscurant et lacuna librata est
+     * (terrenum_umor.h). FALSUM: filum et lacuna clara, ut in mundis
+     * probationis; insula VERUM ponit (orbis_terrenum_saxa_dare) */
+    b32 fontes_obscuri;
 } TerrenumPetrae;
 
 /* inclinatio et directio ex semine, dimidia pars schistus */
