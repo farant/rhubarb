@@ -221,6 +221,8 @@ printf 'APPL????' > "$APP/PkgInfo"
 # (icones_amplificare) -> catalogus
 # AppIcon -> Assets.car per actool (Apple; D6) -> claves in Info.plist
 ICON="$(dirname "$FONS")/icon.png"
+# ludus sine directorio proprio (tools/X.c): tools/ios/icones/X.png
+[ "$LUDUS" = 1 ] && ICON="tools/ios/icones/$TITULUS.png"
 if [ -f "$ICON" ]; then
     if ! bin/icones_instrumentum 2>&1 | grep -q amplificare; then
         ./compile_tools.sh icones_instrumentum > "$D/icones.log" 2>&1 \
