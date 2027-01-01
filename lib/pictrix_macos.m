@@ -2074,10 +2074,26 @@ _copiam_quaerere (
     redde VERUM;
 }
 
+/* quid pictio PRIOR EIUSDEM pictrix_pingere ligaverit: idem iterum non
+ * ligatur (ut pictrix_windows.c). Quaeque vocatio a vacuo incipit:
+ * scriptor inter vocationes novus esse potest */
+nomen structura {
+      constans Apparatus* apparatus;   /* NIHIL: nihil ligatum */
+           id<MTLBuffer>  vertices;
+           id<MTLBuffer>  instantiae;
+           id<MTLBuffer>  trunci[PICTRIX_TRUNCI];
+          id<MTLTexture>  texturae[PICTRIX_TEXTURAE_MAXIMAE];
+                     i32  captores[PICTRIX_TEXTURAE_MAXIMAE];
+         constans vacuum* propria;     /* pictionis: dum vocatio currit
+                                        * vivunt */
+                     i32  propria_mensura;
+} Ligatura;
+
 interior b32
 _pictionem_pingere (
                    Pictrix* p,
-    constans PictrixPictio* pictio)
+    constans PictrixPictio* pictio,
+                  Ligatura* prior)
 {
                 id<MTLTexture>  texturae[PICTRIX_TEXTURAE_MAXIMAE];
                  id<MTLBuffer>  trunci[PICTRIX_TRUNCI];
@@ -2088,6 +2104,7 @@ _pictionem_pingere (
                      Apparatus* a;
            constans character* titulus;
                            i32  instantiarum;
+                           b32  nova;
                            s32  index;
                            i32  k;
 
@@ -2156,65 +2173,95 @@ _pictionem_pingere (
         }
         texturae[k] = p->texturae[index].res;
     }
-    status = _statum_apparatus(p, a, titulus,
-        p->color_currens ? p->currens_forma : COLOR_NULLUS,
-        p->profundum_currens != nil);
-    si (!status)
+    /* status TOTUS valet, loci vacui quoque (regula III): quod prior
+     * idem ligavit manet */
+    nova = prior->apparatus != a;
+    si (nova)
     {
-        redde FALSUM;
+        status = _statum_apparatus(p, a, titulus,
+            p->color_currens ? p->currens_forma : COLOR_NULLUS,
+            p->profundum_currens != nil);
+        si (!status)
+        {
+            redde FALSUM;
+        }
+        [p->scriptor setRenderPipelineState:status];
+        [p->scriptor setDepthStencilState:p->profunditates[
+            p->profundum_currens ? a->profunditas
+                : PICTRIX_PROFUNDITAS_NULLA]];
+        /* facies anterior: ordo contra horas (ut glTF et
+         * stereometria) */
+        [p->scriptor setFrontFacingWinding:
+            MTLWindingCounterClockwise];
+        [p->scriptor setCullMode:a->facies == PICTRIX_FACIES_AMBAE
+            ? MTLCullModeNone
+            : a->facies == PICTRIX_FACIES_POSTERIOR ? MTLCullModeFront
+            : MTLCullModeBack];
     }
-
-    /* status TOTUS ponitur, loci vacui quoque (regula III) */
-    [p->scriptor setRenderPipelineState:status];
-    [p->scriptor setDepthStencilState:p->profunditates[
-        p->profundum_currens ? a->profunditas
-            : PICTRIX_PROFUNDITAS_NULLA]];
-    /* facies anterior: ordo contra horas (ut glTF et stereometria) */
-    [p->scriptor setFrontFacingWinding:MTLWindingCounterClockwise];
-    [p->scriptor setCullMode:a->facies == PICTRIX_FACIES_AMBAE
-        ? MTLCullModeNone
-        : a->facies == PICTRIX_FACIES_POSTERIOR ? MTLCullModeFront
-        : MTLCullModeBack];
-    si (vertices)
+    si (vertices && (nova || vertices != prior->vertices))
     {
         [p->scriptor setVertexBuffer:vertices offset:ZEPHYRUM
             atIndex:SEDES_VERTICUM];
+        prior->vertices = vertices;
     }
-    si (instantiae)
+    si (instantiae && (nova || instantiae != prior->instantiae))
     {
         [p->scriptor setVertexBuffer:instantiae offset:ZEPHYRUM
             atIndex:SEDES_INSTANTIAE];
+        prior->instantiae = instantiae;
     }
     per (k = ZEPHYRUM; k < PICTRIX_TRUNCI; k++)
     {
         id<MTLBuffer> truncus = trunci[k] ? trunci[k] : p->nulla;
 
-        [p->scriptor setVertexBuffer:truncus offset:ZEPHYRUM atIndex:k];
-        [p->scriptor setFragmentBuffer:truncus offset:ZEPHYRUM
-            atIndex:k];
+        si (nova || truncus != prior->trunci[k])
+        {
+            [p->scriptor setVertexBuffer:truncus offset:ZEPHYRUM
+                atIndex:k];
+            [p->scriptor setFragmentBuffer:truncus offset:ZEPHYRUM
+                atIndex:k];
+            prior->trunci[k] = truncus;
+        }
     }
-    si (pictio->propria_mensura > ZEPHYRUM)
+    si (   nova || pictio->propria_mensura != prior->propria_mensura
+        || (pictio->propria != prior->propria
+            && memcmp(pictio->propria, prior->propria,
+                pictio->propria_mensura) != ZEPHYRUM))
     {
-        [p->scriptor setVertexBytes:pictio->propria
-            length:(NSUInteger)pictio->propria_mensura
-            atIndex:PICTRIX_TRUNCI];
-        [p->scriptor setFragmentBytes:pictio->propria
-            length:(NSUInteger)pictio->propria_mensura
-            atIndex:PICTRIX_TRUNCI];
-    }
-    alioquin
-    {
-        [p->scriptor setVertexBuffer:p->nulla offset:ZEPHYRUM
-            atIndex:PICTRIX_TRUNCI];
-        [p->scriptor setFragmentBuffer:p->nulla offset:ZEPHYRUM
-            atIndex:PICTRIX_TRUNCI];
+        si (pictio->propria_mensura > ZEPHYRUM)
+        {
+            [p->scriptor setVertexBytes:pictio->propria
+                length:(NSUInteger)pictio->propria_mensura
+                atIndex:PICTRIX_TRUNCI];
+            [p->scriptor setFragmentBytes:pictio->propria
+                length:(NSUInteger)pictio->propria_mensura
+                atIndex:PICTRIX_TRUNCI];
+        }
+        alioquin
+        {
+            [p->scriptor setVertexBuffer:p->nulla offset:ZEPHYRUM
+                atIndex:PICTRIX_TRUNCI];
+            [p->scriptor setFragmentBuffer:p->nulla offset:ZEPHYRUM
+                atIndex:PICTRIX_TRUNCI];
+        }
+        prior->propria          = pictio->propria;
+        prior->propria_mensura  = pictio->propria_mensura;
     }
     per (k = ZEPHYRUM; k < PICTRIX_TEXTURAE_MAXIMAE; k++)
     {
-        [p->scriptor setFragmentTexture:texturae[k] atIndex:k];
-        [p->scriptor setFragmentSamplerState:
-            p->captores[pictio->captores[k]] atIndex:k];
+        si (nova || texturae[k] != prior->texturae[k])
+        {
+            [p->scriptor setFragmentTexture:texturae[k] atIndex:k];
+            prior->texturae[k] = texturae[k];
+        }
+        si (nova || pictio->captores[k] != prior->captores[k])
+        {
+            [p->scriptor setFragmentSamplerState:
+                p->captores[pictio->captores[k]] atIndex:k];
+            prior->captores[k] = pictio->captores[k];
+        }
     }
+    prior->apparatus = a;
     si (indices)
     {
         [p->scriptor drawIndexedPrimitives:MTLPrimitiveTypeTriangle
@@ -2245,6 +2292,7 @@ pictrix_pingere (
 {
         MTLViewport visus;
     MTLScissorRect sectio;
+               Ligatura prior;
                i32 pictae = ZEPHYRUM;
                i32 k;
 
@@ -2290,9 +2338,10 @@ pictrix_pingere (
         visus.zfar     = 1.0;
         [p->scriptor setViewport:visus];
         [p->scriptor setScissorRect:sectio];
+        memset(&prior, ZEPHYRUM, magnitudo(prior));
         per (k = ZEPHYRUM; k < numerus; k++)
         {
-            si (_pictionem_pingere(p, &pictiones[k]))
+            si (_pictionem_pingere(p, &pictiones[k], &prior))
             {
                 pictae++;
             }
