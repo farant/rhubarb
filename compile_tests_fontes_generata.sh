@@ -479,6 +479,7 @@ declare -a SOURCE_FILES=(
     "lib/harena_vorago_voces.c"
     "lib/harmonia.c"
     "lib/herbarium.c"
+    "lib/heroes_infixi.c"
     "lib/heros.c"
     "lib/heros_corpus.c"
     "lib/heros_cunicula.c"

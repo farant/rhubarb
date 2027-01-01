@@ -254,6 +254,15 @@ _sectio_plagula (
         personam_ludi_invenire("mushroom"));
     CREDO_AEQUALIS_I32((i32)strcmp(persona_ludi(personam_ludi_invenire(
         "mushroom"))->statua, "mushroom-remade"), ZEPHYRUM);
+    CREDO_GRADUS("figura sola plagula descripta ex binario fit");
+    p = persona_ludi(personam_ludi_invenire("meerkat"));
+    CREDO_NON_NIHIL(p);
+    octeti = heros_plagula(p->via, piscina_suitae);
+    CREDO_VERUM(octeti.mensura > ZEPHYRUM);
+    f = statua_glb_legere(octeti, piscina_suitae);
+    CREDO_VERUM(f.successus);
+    CREDO_AEQUALIS_I32(f.statua->nodorum, (i32)HEROIS_ARTICULI);
+    CREDO_AEQUALIS_I32(f.statua->cyclorum, _vulpes()->cyclorum);
 }
 
 interior vacuum

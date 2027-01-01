@@ -778,26 +778,30 @@ _coxas (
     }
 }
 
-/* tubi ampli recti, ora versa; ad genu alter in alterum intrat */
+/* tubus unus a coxa ad oram versam in articulo laciniae: heros_pannus
+ * eum ut pannum movet. Anuli circa genu crebri, ne genu exstet; infra
+ * apertus */
 interior vacuum
 _bracam (
     IncolaFabrica* f,
               i32  latus,
       IncolaRegio* regiones)
 {
-    hic_manens constans HerosLinea FEMUR[VII] = {
+    hic_manens constans HerosLinea TUBUS[XV] = {
         { 1.600f, 0.0f, 0.0f, 0.0f }, { 1.540f, 0.140f, 0.240f, 0.0f },
-        { 1.360f, 0.225f, 0.318f, 0.0f }, { 1.100f, 0.252f, 0.318f,
+        { 1.360f, 0.225f, 0.318f, 0.0f }, { 1.220f, 0.246f, 0.319f,
             0.0f },
-        { 0.860f, 0.262f, 0.308f, 0.0f }, { 0.720f, 0.266f, 0.306f,
+        { 1.080f, 0.254f, 0.317f, 0.0f }, { 0.940f, 0.259f, 0.313f,
             0.0f },
-        { 0.620f, 0.0f, 0.0f, 0.0f }
-    };
-    hic_manens constans HerosLinea TIBIA[VI] = {
-        { 0.960f, 0.0f, 0.0f, 0.0f }, { 0.900f, 0.195f, 0.235f, 0.0f },
-        { 0.760f, 0.246f, 0.288f, 0.0f }, { 0.640f, 0.271f, 0.307f,
+        { 0.860f, 0.262f, 0.311f, 0.0f }, { 0.780f, 0.265f, 0.310f,
             0.0f },
-        { 0.320f, 0.284f, 0.318f, 0.0f }, { 0.300f, 0.0f, 0.0f, 0.0f }
+        { 0.700f, 0.268f, 0.310f, 0.0f }, { 0.620f, 0.271f, 0.311f,
+            0.0f },
+        { 0.540f, 0.274f, 0.312f, 0.0f }, { 0.440f, 0.278f, 0.314f,
+            0.0f },
+        { 0.340f, 0.283f, 0.317f, 0.0f }, { 0.240f, 0.284f, 0.318f,
+            0.0f },
+        { 0.150f, 0.284f, 0.318f, 0.0f }
     };
     hic_manens constans HerosLinea ORA[V] = {
         { 0.345f, 0.276f, 0.310f, 0.0f }, { 0.340f, 0.304f, 0.338f,
@@ -806,20 +810,13 @@ _bracam (
             0.0f },
         { 0.140f, 0.280f, 0.314f, 0.0f }
     };
-    hic_manens constans HerosLinea INTUS[II] = {
-        { 0.142f, 0.284f, 0.318f, 0.0f }, { 0.144f, 0.0f, 0.0f, 0.0f }
-    };
-    s32 femur  = (s32)(HEROIS_CRUS_SINISTRUM + latus);
-    s32 tibia  = (s32)(HEROIS_TIBIA_SINISTRA + latus);
-    f32 x      = (latus ? -1.0f : 1.0f) * 0.272f;
+    s32 lacinia  = (s32)(HEROIS_LACINIA_SINISTRA + latus);
+    f32 x        = (latus ? -1.0f : 1.0f) * 0.272f;
 
-    heros_lineas(f, femur, P_TUBUS, x, FEMUR, VII, XVI, 0.0f,
+    heros_lineas(f, lacinia, P_TUBUS, x, TUBUS, XV, XVI, 0.0f,
         &regiones[ZEPHYRUM]);
-    heros_lineas(f, tibia, P_TUBUS, x, TIBIA, VI, XVI, 0.0f,
+    heros_lineas(f, lacinia, P_ORA, x, ORA, V, XVI, 0.0f,
         &regiones[I]);
-    heros_lineas(f, tibia, P_ORA, x, ORA, V, XVI, 0.0f, &regiones[II]);
-    heros_lineas(f, tibia, P_CINGULUM, x, INTUS, II, XVI, 0.0f,
-        &regiones[III]);
 }
 
 interior vacuum
