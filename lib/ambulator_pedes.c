@@ -94,8 +94,9 @@ _induere (
         (StereometriaMatrix*)piscina_conari_allocare_ordinatum(
         p->piscina, (memoriae_index)figura->nodorum
             * magnitudo(StereometriaMatrix), VIII);
-    p->valet = tituli && p->matrices && sceletus_ossa_legere(&p->sceletus,
-        figura, tituli, p->piscina)
+    p->valet = tituli && p->matrices
+        && sceletus_ossa_legere(&p->sceletus, figura, tituli,
+            p->piscina)
         && p->sceletus.nodi[SCELETUS_TIBIA] >= ZEPHYRUM
         && p->sceletus.nodi[SCELETUS_TIBIA_DEXTRA] >= ZEPHYRUM;
 }
