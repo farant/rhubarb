@@ -222,8 +222,8 @@ _sectio_loca (
                 proximi = s < proximi ? s : proximi;
             }
         }
-        imprimere("  semen %u: loca %d (area %d, taberna %d, puteus %d),"
-            " a muro %d/64, inter se %.2f, via %.0f\n",
+        imprimere("  semen %u: loca %d (area %d, taberna %d, puteus %d)"
+            ", a muro %d/64, inter se %.2f, via %.0f\n",
             (insignatus integer)semen, d.numerus,
             genera[DEVERSORIUM_AREA], genera[DEVERSORIUM_TABERNA],
             genera[DEVERSORIUM_PUTEUS], minimum, (f64)proximi,
@@ -335,8 +335,8 @@ _sectio_annus (
                 d        = (f32)sqrt((f64)(d_x * d_x + d_z * d_z));
                 si (d > 0.15f && d > maximus)
                 {
-                    imprimere("  %d hora %.2f: %.3f ad %.1f %.1f a porta,"
-                        " directio %d\n", k, (f64)t, (f64)d,
+                    imprimere("  %d hora %.2f: %.3f ad %.1f %.1f"
+                        " a porta, directio %d\n", k, (f64)t, (f64)d,
                         (f64)(q->x - villa.porta_x),
                         (f64)(q->z - villa.porta_z), q->directio);
                 }

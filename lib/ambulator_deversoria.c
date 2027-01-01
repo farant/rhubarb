@@ -21,6 +21,7 @@
 #define AMBITUS_MINIMUS (U * 13 / X)
 #define PASSUS         (U / II)
 #define GRADUS_SUMMUS  (U * 3 / II)     /* altitudinis inter vicina */
+#define GRADUS_PASSUS  (U * 3 / X)      /* per quartam unitatis */
 #define MURO           0.55f            /* unitates a margine viae */
 
 nomen structura {
@@ -87,6 +88,66 @@ _spatium (
     redde optima;
 }
 
+/* pavimentum ad @y proximum sub (x, z), non plus @summum remotum.
+ * FALSUM: nullum, aut gradus interest */
+interior b32
+_pavimentum (
+    constans Inquisitio* q,
+                    s32  x,
+                    s32  z,
+                    s32  summum,
+                    s32* y)
+{
+    constans OppidumArea* a         = &q->o->area;
+                     s32  minima    = summum + I;
+                     s32  optimum   = ZEPHYRUM;
+                     s32  positiva  = ZEPHYRUM;
+                     s32  negativa  = ZEPHYRUM;
+                     s32  k;
+                     s32  h;
+
+    per (k = ZEPHYRUM; a->adest && k < IV; k++)
+    {
+        s32 j  = (k + I) % IV;
+        f64 c  = (f64)(a->x[j] - a->x[k]) * (f64)(z - a->z[k])
+            - (f64)(a->z[j] - a->z[k]) * (f64)(x - a->x[k]);
+
+        positiva += c >= 0.0 ? I : ZEPHYRUM;
+        negativa += c <= 0.0 ? I : ZEPHYRUM;
+    }
+    si (positiva == IV || negativa == IV)
+    {
+        h = a->y - *y;
+        h = h < ZEPHYRUM ? -h : h;
+        si (h < minima)
+        {
+            minima   = h;
+            optimum  = a->y;
+        }
+    }
+    per (k = ZEPHYRUM; k < q->o->taeniarum; k++)
+    {
+        s32 d;
+
+        si (!oppidum_viam_legere(q->o, k, x, z, &h))
+        {
+            perge;
+        }
+        d = h < *y ? *y - h : h - *y;
+        si (d < minima)
+        {
+            minima   = d;
+            optimum  = h;
+        }
+    }
+    si (minima > summum)
+    {
+        redde FALSUM;
+    }
+    *y = optimum;
+    redde VERUM;
+}
+
 /* punctum retis unde @x, @z recta attingatur; -I nullum */
 interior s32
 _punctum_vicinum (
@@ -107,6 +168,7 @@ _punctum_vicinum (
                                  s32 h = p->y - y;
                                  s32 n = d / (U / IV) + I;
                                  s32 i;
+                                 s32 pes = p->y;
 
         si (   d >= minima || q->distantiae[k] >= LONGINQUUM
             || (h < ZEPHYRUM ? -h : h) > GRADUS_SUMMUS)
@@ -116,7 +178,9 @@ _punctum_vicinum (
         per (i = ZEPHYRUM; i <= n; i++)
         {
             si (_spatium(q, p->x + (x - p->x) * i / n, p->z + (z - p->z)
-                * i / n) < TRANSITUS)
+                * i / n) < TRANSITUS
+                || !_pavimentum(q, p->x + (x - p->x) * i / n, p->z
+                    + (z - p->z) * i / n, GRADUS_PASSUS, &pes))
             {
                 frange;
             }
@@ -414,21 +478,23 @@ _locum_quaerere (
                 s32 d = _longitudo(a, b);
                 s32 x = ancorae[k].x + a;
                 s32 z = ancorae[k].z + b;
+                s32 y = ancorae[k].y;
                 s32 p;
 
                 si (   d < AMBITUS_MINIMUS || d >= minima
-                    || !_vacat(q, x, ancorae[k].y, z))
+                    || !_pavimentum(q, x, z, GRADUS_SUMMUS, &y)
+                    || !_vacat(q, x, y, z))
                 {
                     perge;
                 }
-                p = _punctum_vicinum(q, x, ancorae[k].y, z);
+                p = _punctum_vicinum(q, x, y, z);
                 si (p < ZEPHYRUM)
                 {
                     perge;
                 }
                 minima            = d;
                 exitus[ZEPHYRUM]  = x;
-                exitus[I]         = ancorae[k].y;
+                exitus[I]         = y;
                 exitus[II]        = z;
                 exitus[III]       = p;
                 *spectat          = ancorae[k];
