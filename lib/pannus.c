@@ -19,6 +19,7 @@
 #define AERIS_MAXIMUS        26.0f    /* celeritas quam pannus sentit */
 #define CELERITAS_MAXIMA     14.0f    /* puncti contra figuram */
 #define MINIMUM              0.000001f
+#define COINCIDENTIA         0.0005f
 
 nomen structura {
     i32 a;
@@ -44,6 +45,11 @@ structura Pannus {
     StereometriaVector* metae;       /* quies nunc, axes mundi */
     StereometriaVector* foras;       /* frontes nunc */
                    f32* profunda;    /* 0 in ordine affixo .. 1 */
+    StereometriaVector* pendentia;   /* minus quies; NIHIL: nulla */
+    StereometriaVector* frontes_pendentes;     /* minus frontes */
+                   f32  suspensum;
+                   i32* paria;       /* puncta coincidentia, bina */
+                   i32  parium;
                    f32* vagationes;  /* per punctum; NIHIL: ubique I */
                    f32* iacentes;    /* per punctum; NIHIL: ubique 0 */
                    f32* laxitates;   /* per membrum et punctum: spatium
@@ -546,6 +552,86 @@ _ductus_sumere (
     redde p->ductus != NIHIL;
 }
 
+/* puncta plagarum diversarum quae in quiete coincidunt */
+interior b32
+_paria_quaerere (
+     Pannus* p,
+    Piscina* piscina)
+{
+    i32 plaga = p->forma.ordines * p->forma.columnae;
+    i32 a;
+    i32 b;
+
+    si (!p->forma.consuta)
+    {
+        redde VERUM;
+    }
+    /* columna ultima cum prima alterius: unum par per punctum orae */
+    p->paria = (i32*)piscina_conari_allocare_ordinatum(piscina,
+        (memoriae_index)(p->punctorum * II) * magnitudo(i32), VIII);
+    per (a = ZEPHYRUM; p->paria && a < p->punctorum; a++)
+    {
+        per (b = (a / plaga + I) * plaga; b < p->punctorum; b++)
+        {
+            si (   p->parium < p->punctorum
+                && _longitudo(_plus(p->quies[a], p->quies[b], -1.0f))
+                    < COINCIDENTIA)
+            {
+                p->paria[p->parium * II]      = a;
+                p->paria[p->parium * II + I]  = b;
+                p->parium++;
+            }
+        }
+    }
+    redde p->paria != NIHIL;
+}
+
+interior vacuum
+_paria_iungere (
+         constans Pannus* p,
+      StereometriaVector* v)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < p->parium; k++)
+    {
+        StereometriaVector* a = &v[p->paria[k * II]];
+        StereometriaVector* b = &v[p->paria[k * II + I]];
+
+        *a = _plus(_plus(_v(0.0f, 0.0f, 0.0f), *a, 0.5f), *b, 0.5f);
+        *b = *a;
+    }
+}
+
+/* quies altera: differentiae servantur; post _frontes_ponere */
+interior b32
+_pendentia_sumere (
+                          Pannus* p,
+                         Piscina* piscina,
+     constans StereometriaVector* dati)
+{
+    i32 n;
+
+    si (!dati)
+    {
+        redde VERUM;
+    }
+    p->pendentia          = _vectores(piscina, p->punctorum);
+    p->frontes_pendentes  = _vectores(piscina, p->punctorum);
+    si (!p->pendentia || !p->frontes_pendentes)
+    {
+        redde FALSUM;
+    }
+    _normales_ponere(p, dati, p->frontes_pendentes);
+    per (n = ZEPHYRUM; n < p->punctorum; n++)
+    {
+        p->pendentia[n] = _plus(dati[n], p->quies[n], -1.0f);
+        p->frontes_pendentes[n] = _plus(p->frontes_pendentes[n],
+            p->frontes[n], -1.0f);
+    }
+    redde VERUM;
+}
+
 /* numeros per plagam (aut plagam et ordinem) in puncta dispergere */
 interior b32
 _dispergere (
@@ -662,7 +748,13 @@ pannus_creare (
             / (f32)(forma->ordines - I);
     }
     _frontes_ponere(p);
-    p->forma.media = NIHIL;
+    si (   !_pendentia_sumere(p, piscina, forma->pendentia)
+        || !_paria_quaerere(p, piscina))
+    {
+        redde NIHIL;
+    }
+    p->forma.media      = NIHIL;
+    p->forma.pendentia  = NIHIL;
     _laxitates_ponere(p);
     _fila_nectere(p);
     memcpy(p->loci, p->quies, (memoriae_index)numerus
@@ -763,9 +855,17 @@ _metas_ponere (
     }
     per (n = ZEPHYRUM; !p->ductus && n < p->punctorum; n++)
     {
-        p->metae[n]  = _punctum(sedes, p->quies[n]);
-        p->foras[n]  = _plus(_v(0.0f, 0.0f, 0.0f), _directio(sedes,
-            p->frontes[n]), s);
+        StereometriaVector q = p->quies[n];
+        StereometriaVector d = p->frontes[n];
+
+        si (p->pendentia && p->suspensum > 0.0f)
+        {
+            q  = _plus(q, p->pendentia[n], p->suspensum);
+            d  = _plus(d, p->frontes_pendentes[n], p->suspensum);
+        }
+        p->metae[n]  = _punctum(sedes, q);
+        p->foras[n]  = _plus(_v(0.0f, 0.0f, 0.0f), _directio(sedes, d),
+            s);
     }
 }
 
@@ -933,6 +1033,7 @@ _gradum_facere (
         _terminos_servare(p);
         _solum_servare(p, solum);
         _membra_vitare(p, membra);
+        _paria_iungere(p, p->loci);
     }
     _solum_servare(p, solum);
     per (n = ZEPHYRUM; n < p->punctorum; n++)
@@ -1032,6 +1133,7 @@ pannus_gradi (
     memcpy(p->priora, nova, magnitudo(StereometriaMatrix)
         * p->forma.membrorum);
     _normales_ponere(p, p->loci, p->normales);
+    _paria_iungere(p, p->normales);
 }
 
 vacuum
@@ -1043,6 +1145,18 @@ pannus_solum_ponere (
     {
         p->solum     = altitudo;
         p->cum_solo  = VERUM;
+    }
+}
+
+vacuum
+pannus_suspendere (
+    Pannus* p,
+       f32  quantum)
+{
+    si (p)
+    {
+        p->suspensum = quantum < 0.0f ? 0.0f : quantum > 1.0f ? 1.0f
+            : quantum;
     }
 }
 

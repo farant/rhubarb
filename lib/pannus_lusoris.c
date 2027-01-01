@@ -16,6 +16,7 @@ structura PannusLusoris {
            PannusStatua* vestis;     /* NIHIL: figura caret */
      StereometriaMatrix* matrices;
                     s64  prius;
+                    b32  suspensa;
 };
 
 PannusLusoris*
@@ -117,6 +118,7 @@ pannus_lusoris_vestire (
     mora      = ms - p->prius;
     mora      = mora < 0 ? 0 : mora > MORA_MAXIMA ? MORA_MAXIMA : mora;
     p->prius  = ms;
+    pannus_statua_suspendere(p->vestis, p->suspensa);
     pannus_statua_gradi(p->vestis, l->matrices, &l->locatio,
         stereometria_vector(0.0f, 0.0f, 0.0f), (f32)mora / 1000.0f);
     pannus_statua_tingere(p->vestis, l->statua);
@@ -131,4 +133,15 @@ pannus_lusoris_vestire (
     pannus_statua_celare(p->vestis, p->matrices);
     l->matrices = p->matrices;
     redde VERUM;
+}
+
+vacuum
+pannus_lusoris_suspendere (
+    PannusLusoris* p,
+              b32  suspensa)
+{
+    si (p)
+    {
+        p->suspensa = suspensa;
+    }
 }

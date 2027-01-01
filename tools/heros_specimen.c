@@ -898,6 +898,9 @@ _pelliculam_panni (
         {
             f64 ante = tempus_nunc();
 
+            pannus_statua_suspendere(cursus->pannus, !saltat
+                && heros_pannus_sine_solo(f->statua, cursus->cycli[
+                    cursus->heros]));
             pannus_statua_gradi(cursus->pannus, l.matrices, &verum,
                 stereometria_vector(0.0f, 0.0f, 0.0f), dt);
             opus += tempus_nunc() - ante;

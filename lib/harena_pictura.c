@@ -4,6 +4,7 @@
 #include "fauces_pictura.h"
 #include "harena_conclave.h"
 #include "particulae.h"
+#include "heros_pannus.h"
 #include "pannus_lusoris.h"
 #include "plastica_motus.h"
 #include "sors.h"
@@ -2080,6 +2081,8 @@ _athletas_locare (
         }
         heros_sagittarium_locare(&p->sagittarii[k],
             &p->arcus_athletarum[k], mundi, &locata);
+        pannus_lusoris_suspendere(p->panni[k], heros_pannus_sine_solo(
+            persona->statua, persona->cycli[cyclus]));
         /* post omnes flexus; vestis colores tinctae (alba, spectrum)
          * sumit */
         locata.statua = alba ? persona->alba : p->spectra[k]

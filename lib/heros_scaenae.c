@@ -656,6 +656,9 @@ heros_scaenam_gradi (
     memset(velum, ZEPHYRUM, magnitudo(*velum));
     si (s->pannus)
     {
+        pannus_statua_suspendere(s->pannus, x->genus
+            == (i32)HEROS_SCAENA_CYCLUS && heros_pannus_sine_solo(
+                s->statua, x->cyclus));
         pannus_statua_gradi(s->pannus, s->matrices, &l->locatio,
             stereometria_vector(0.0f, 0.0f, 0.0f), GRADUS_TEMPORIS);
         pannus_statua_locare(s->pannus, velum);

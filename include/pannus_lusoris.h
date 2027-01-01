@@ -47,6 +47,13 @@ pannus_lusoris_vestire (
         StatuaLocata* l,
         StatuaLocata* velum);
 
+/* ante pannus_lusoris_vestire: figura solum non tangit, syrma pendet
+ * (vide heros_pannus_sine_solo) */
+vacuum
+pannus_lusoris_suspendere (
+    PannusLusoris* p,
+              b32  suspensa);
+
 /* statua figurae mortua est aut mutata, etsi locum eundem tenet */
 vacuum
 pannus_lusoris_exuere (

@@ -94,6 +94,13 @@ nomen structura {
                                             * pars ponderis in solo iaceat
                                             * (syrma); solo absente cadit;
                                             * NIHIL: 0 */
+     constans StereometriaVector* pendentia;   /* quies altera, punctis
+                                            * ut @puncta: syrma a solo
+                                            * sublatum; NIHIL: nulla.
+                                            * Vide pannus_suspendere */
+                            b32 consuta;  /* puncta plagarum quae in quiete
+                                            * coincidunt unum sunt: sutura
+                                            * numquam hiat */
                     PannusMores mores;
 } PannusForma;
 
@@ -127,6 +134,13 @@ vacuum
 pannus_solum_ponere (
     Pannus* p,
        f32  altitudo);
+
+/* @quantum 0 .. 1: quies inter @puncta et @pendentia formae; ante
+ * pannus_gradi. Sine pendentibus nihil */
+vacuum
+pannus_suspendere (
+    Pannus* p,
+       f32  quantum);
 
 /* proxima vocatio rete in quiete ponit */
 vacuum

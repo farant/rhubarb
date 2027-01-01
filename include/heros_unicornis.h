@@ -37,6 +37,24 @@ heros_unicornis_syrma (
     f32 ordo,
     f32 latus);
 
+/* idem, syrma sublato: pallium a cervice recta pendet, longitudo
+ * eadem */
+StereometriaVector
+heros_unicornis_syrma_pendens (
+    f32 ordo,
+    f32 latus);
+
+#define HEROIS_TOGAE_ORDINES   9
+#define HEROIS_TOGAE_COLUMNAE  9
+
+/* punctum extimum togae: @plaga 0 ante, 1 sinistra, 2 tergo, 3 dextra;
+ * columnae angulo crescente */
+StereometriaVector
+heros_unicornis_toga (
+    i32 plaga,
+    i32 ordo,
+    i32 columna);
+
 constans HerosGenus*
 heros_unicornis_genus (vacuum);
 

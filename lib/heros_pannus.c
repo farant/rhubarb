@@ -58,6 +58,7 @@ nomen structura {
                f32 latitudo;   /* ad summas lacinias, ut secta est */
                b32 longa;      /* et tibias tangit, sine stola */
                b32 bracae;     /* tubi duo: femora, deinde tibiae */
+               b32 togata;     /* toga unicornis: retia dantur */
 } Habitus;
 
 hic_manens constans Moles MOLES_PROCYONIS[] = {
@@ -131,7 +132,7 @@ hic_manens constans Habitus PROCYON = {
     { HEROIS_LACINIA_SINISTRA, HEROIS_LACINIA_DEXTRA, 0, 0 }, II, VII,
     X, -0.05f, 1.0f, 1.0f, FALSUM,
     { 0, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, 0.0f, 0.0f, 0.0f },
-    0.61f, FALSUM, FALSUM
+    0.61f, FALSUM, FALSUM, FALSUM
 };
 /* pera: facies interior (heros_fungus.c) */
 hic_manens constans Habitus FUNGUS = {
@@ -139,7 +140,7 @@ hic_manens constans Habitus FUNGUS = {
     { HEROIS_LACINIA_SINISTRA, HEROIS_LACINIA_DEXTRA, 0, 0 }, II, VII,
     X, -0.05f, 0.60f, 0.60f, FALSUM,
     { HEROIS_PERA, { 0.767f, 1.215f, 0.02f }, { 1.0f, 0.13f, 0.0f },
-        0.20f, 0.32f, 0.25f }, 0.71f, FALSUM, FALSUM
+        0.20f, 0.32f, 0.25f }, 0.71f, FALSUM, FALSUM, FALSUM
 };
 /* columnae in ipsis rugis: inter rariores tibia exiret. Recessus
  * parvus: stola plena manet. Cauda rotunda in ea sedet */
@@ -149,7 +150,7 @@ hic_manens constans Habitus CUNICULA = {
         HEROIS_STOLA_POSTERIOR, HEROIS_LACINIA_DEXTRA }, IV, IX, IX,
     -0.04f, 1.0f, 0.50f, VERUM,
     { HEROIS_CAUDA, { 0.0f, 1.64f, -0.47f }, { 0.0f, 0.0f, -1.0f },
-        0.16f, 0.17f, 0.20f }, 0.51f, FALSUM, FALSUM
+        0.16f, 0.17f, 0.20f }, 0.51f, FALSUM, FALSUM, FALSUM
 };
 
 /* stola eadem, sed nodi caudae tricam ferunt: nihil in panno iacet */
@@ -159,7 +160,7 @@ hic_manens constans Habitus UNICORNIS = {
         HEROIS_STOLA_POSTERIOR, HEROIS_LACINIA_DEXTRA }, IV, IX, IX,
     -0.04f, 1.0f, 0.50f, VERUM,
     { 0, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, 0.0f, 0.0f, 0.0f },
-    0.47f, FALSUM, FALSUM
+    0.47f, FALSUM, FALSUM, VERUM
 };
 
 hic_manens constans Habitus SALAMANDRA = {
@@ -167,7 +168,7 @@ hic_manens constans Habitus SALAMANDRA = {
     { HEROIS_LACINIA_SINISTRA, HEROIS_LACINIA_DEXTRA, 0, 0 }, II, VIII,
     X, 0.0f, 1.6f, 0.60f, VERUM,
     { 0, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, 0.0f, 0.0f, 0.0f },
-    0.49f, FALSUM, FALSUM
+    0.49f, FALSUM, FALSUM, FALSUM
 };
 
 
@@ -176,7 +177,7 @@ hic_manens constans Habitus BRACAE = {
     { HEROIS_LACINIA_SINISTRA, HEROIS_LACINIA_DEXTRA, 0, 0 }, II, XIII,
     XI, 0.0f, 0.35f, 0.60f, FALSUM,
     { 0, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, 0.0f, 0.0f, 0.0f },
-    0.0f, FALSUM, VERUM
+    0.0f, FALSUM, VERUM, FALSUM
 };
 
 /* index nodi; nodorum si abest */
@@ -392,15 +393,47 @@ _tumor (
     redde summus;
 }
 
-/* pallium unicornis plaga ultima fit, rete ex tabula eius datum; toga
- * membrum solius pallii */
+/* retia unicornis data, non secta */
+nomen structura {
+    StereometriaVector toga[IV][LXXXI];
+    StereometriaVector pallium[LXXXI];
+    StereometriaVector pendens[LXXXI];
+                   f32 iacentes[PANNUS_NODI_MAXIMI * IX];
+} Retia;
+
+/* plagae togae consutae: puncta orarum ipsa eadem, ne rimae pateant */
+interior vacuum
+_togam_dare (
+    constans HerosCorpus* c,
+       PannusStatuaForma* f,
+                   Retia* r)
+{
+    hic_manens constans i32 OSSA_TOGAE[IV] = {
+        HEROIS_STOLA_ANTERIOR, HEROIS_LACINIA_SINISTRA,
+        HEROIS_STOLA_POSTERIOR, HEROIS_LACINIA_DEXTRA
+    };
+    i32 g;
+    i32 k;
+
+    per (g = ZEPHYRUM; g < IV; g++)
+    {
+        per (k = ZEPHYRUM; k < LXXXI; k++)
+        {
+            r->toga[g][k] = _punctum(c, OSSA_TOGAE[g],
+                heros_unicornis_toga(g, k / HEROIS_TOGAE_COLUMNAE, k
+                    % HEROIS_TOGAE_COLUMNAE));
+        }
+        f->retia[g] = r->toga[g];
+    }
+}
+
+/* pallium plaga ultima fit; toga membrum solius pallii */
 interior vacuum
 _pallium_addere (
        constans HerosCorpus* c,
           PannusStatuaForma* f,
         PannusStatuaMembrum* m,
-         StereometriaVector* rete,
-                        f32* iacentes)
+                      Retia* r)
 {
     i32 o;
     i32 k;
@@ -413,16 +446,21 @@ _pallium_addere (
         per (k = ZEPHYRUM; k < f->columnae; k++)
         {
             /* angulo crescente: a tergo sinistra dextram praecedit */
-            rete[o * f->columnae + k] = _punctum(c, HEROIS_PALLIUM,
-                heros_unicornis_syrma(ordo, 1.0f - 2.0f * (f32)k
-                    / (f32)(f->columnae - I)));
+            f32 latus = 1.0f - 2.0f * (f32)k / (f32)(f->columnae - I);
+
+            r->pallium[o * f->columnae + k] = _punctum(c,
+                HEROIS_PALLIUM, heros_unicornis_syrma(ordo, latus));
+            r->pendens[o * f->columnae + k] = _punctum(c,
+                HEROIS_PALLIUM, heros_unicornis_syrma_pendens(ordo,
+                    latus));
         }
-        iacentes[f->nodorum * f->ordines + o] = ordo
+        r->iacentes[f->nodorum * f->ordines + o] = ordo
             >= (f32)HEROIS_SYRMATIS_SOLUM ? 1.0f : 0.0f;
     }
-    f->retia[f->nodorum]       = rete;
+    f->retia[f->nodorum]       = r->pallium;
+    f->pendentia[f->nodorum]   = r->pendens;
     f->vagationes[f->nodorum]  = PALLII_VAGATIO;
-    f->iacentes                = iacentes;
+    f->iacentes                = r->iacentes;
     m->sola                    = ++f->nodorum;
     m->forma.a = _punctum(c, TOGA.articulus, stereometria_vector(0.0f,
         TOGA.a[ZEPHYRUM], TOGA.a[I]));
@@ -457,8 +495,7 @@ heros_pannus_creare (
                     i32 j;
                     i32 n = ZEPHYRUM;
                     i32 pallium;
-     StereometriaVector rete[LXXXI];
-                    f32 iacentes[PANNUS_NODI_MAXIMI * IX];
+                  Retia retia;
 
     si (!piscina || !statua)
     {
@@ -577,15 +614,49 @@ heros_pannus_creare (
         : 1.0f);
     f.mores.recessus  *= h.recessus;
     pallium = _nodus(statua, tituli, (i32)HEROIS_PALLIUM);
-    si (   heros_nodus_pingitur(statua, pallium) && f.ordines == IX
-        && f.columnae == IX && n < PANNUS_MEMBRA_MAXIMA)
+    si (h.togata)
     {
-        memset(iacentes, ZEPHYRUM, magnitudo(iacentes));
+        _togam_dare(&c, &f, &retia);
+        f.consuta     = VERUM;
+        f.margo_soli  = 0.035f * s;
+    }
+    si (   h.togata && heros_nodus_pingitur(statua, pallium)
+        && n < PANNUS_MEMBRA_MAXIMA)
+    {
+        memset(retia.iacentes, ZEPHYRUM, magnitudo(retia.iacentes));
         f.nodi[f.nodorum]  = pallium;
         membra[n].nodus    = f.sedes;
-        _pallium_addere(&c, &f, &membra[n], rete, iacentes);
+        _pallium_addere(&c, &f, &membra[n], &retia);
         f.membrorum = ++n;
     }
     /* nodus qui abest ibi agnoscitur */
     redde pannus_statua_creare(piscina, statua, &f);
+}
+
+b32
+heros_pannus_sine_solo (
+    constans Statua* statua,
+                s32  cyclus)
+{
+    hic_manens constans character* constans AERII[] = {
+        "fall", "tread_water", "breaststroke", "wall_hang", "wall_grab",
+        "climb", "wall_shuffle_left", "wall_shuffle_right",
+        "wall_lunge_up", "ledge_climb"
+    };
+    i32 k;
+
+    si (!statua || cyclus < 0 || (i32)cyclus >= statua->cyclorum)
+    {
+        redde FALSUM;
+    }
+    per (k = ZEPHYRUM; k < (i32)(magnitudo(AERII) / magnitudo(
+        AERII[ZEPHYRUM])); k++)
+    {
+        si (chorda_aequalis_literis(statua->cycli[cyclus].titulus,
+            AERII[k]))
+        {
+            redde VERUM;
+        }
+    }
+    redde FALSUM;
 }

@@ -320,6 +320,7 @@ heros_corpus_ex_statua (
                    f32 scala;
                    i32 k;
                    s32 parens;
+                   b32 trica;
 
     heros_proportiones_ordinariae(&p);
     (vacuum)heros_corpus_computare(c, &p);
@@ -353,7 +354,12 @@ heros_corpus_ex_statua (
         }
     }
     o          = heros_articuli_locus(HEROIS_CAUDA);
-    p.ambitus  = _ratio(l[HEROIS_CAUDA].z, o.z);
+    /* trica supra umeros nascitur et ambitum mentitur: tum focale, quod
+     * truncum sequitur */
+    trica      = l[HEROIS_CAUDA].y > l[HEROIS_BRACCHIUM_SINISTRUM].y;
+    p.ambitus  = trica ? _ratio(l[HEROIS_FOCALE].z,
+        heros_articuli_locus(HEROIS_FOCALE).z)
+        : _ratio(l[HEROIS_CAUDA].z, o.z);
     p.statura  = scala / c->scala;
     p.pedes    = l[HEROIS_PES_SINISTER].y / TALUS_Y;
     p.crura    = (l[HEROIS_CRUS_SINISTRUM].y - l[HEROIS_PES_SINISTER].y)
@@ -374,7 +380,8 @@ heros_corpus_ex_statua (
     p.manus = _ratio(l[HEROIS_MANUS_DEXTRA].y - l[HEROIS_BACULUM].y,
         heros_articuli_locus(HEROIS_MANUS_DEXTRA).y
             - heros_articuli_locus(HEROIS_BACULUM).y);
-    p.cauda = _ratio(l[HEROIS_CAUDA].y - l[HEROIS_CAUDA_APEX].y, o.y
+    p.cauda = trica ? 1.0f : _ratio(l[HEROIS_CAUDA].y
+        - l[HEROIS_CAUDA_APEX].y, o.y
         - heros_articuli_locus(HEROIS_CAUDA_APEX).y);
     {
         /* rotunda ad millesimas: divisio et additio corpus commune
@@ -398,6 +405,10 @@ heros_corpus_ex_statua (
     si (!c->commune)
     {
         /* cauda longa flexus suos ubi vult habet */
+        si (trica)
+        {
+            c->loci[HEROIS_CAUDA] = l[HEROIS_CAUDA];
+        }
         c->loci[HEROIS_CAUDA_APEX]    = l[HEROIS_CAUDA_APEX];
         c->loci[HEROIS_CAUDA_CUSPIS]  = l[HEROIS_CAUDA_CUSPIS];
     }

@@ -83,9 +83,15 @@ nomen structura {
                                     * crescente): plaga quae et in solo iacet
                                     * (syrma) altitudine secari non potest;
                                     * NIHIL: secatur */
+ constans StereometriaVector* pendentia[PANNUS_NODI_MAXIMI];
+                                   /* retis eiusdem quies altera, ubi solum
+                                    * deest aut corpus prostratum est;
+                                    * NIHIL: eadem */
                           f32 vagationes[PANNUS_NODI_MAXIMI];
                                            /* quoties vagatio; 0: I */
                  constans f32* iacentes;   /* vide PannusForma */
+                          b32 consuta;     /* item */
+                          f32 margo_soli;  /* unitates; 0: ordinaria */
 } PannusStatuaForma;
 
 nomen structura PannusStatua PannusStatua;
@@ -107,6 +113,13 @@ pannus_statua_gradi (
     constans StereometriaMatrix* locatio,
              StereometriaVector  ventus,
                             f32  dt);
+
+/* figura solum non tangit (scandit, volat): syrma recta pendet, et
+ * infra plantas. Manet donec mutetur */
+vacuum
+pannus_statua_suspendere (
+    PannusStatua* p,
+             b32  suspensa);
 
 vacuum
 pannus_statua_quiescere (

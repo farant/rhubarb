@@ -26,4 +26,11 @@ heros_pannus_creare (
     constans Statua* statua,
     constans chorda* tituli);
 
+/* in hoc motu pedes solum non tangunt: syrma pendet
+ * (pannus_statua_suspendere). @cyclus negativus: FALSUM */
+b32
+heros_pannus_sine_solo (
+    constans Statua* statua,
+                s32  cyclus);
+
 #endif /* HEROS_PANNUS_H */

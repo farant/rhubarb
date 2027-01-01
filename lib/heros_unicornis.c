@@ -18,8 +18,8 @@
 #define ULTRA            20.0f
 #define TOGAE_SUMMUM     1.93f
 #define TOGAE_IMUM       0.05f
-#define TOGAE_ORDINES    IX
-#define TOGAE_LATERA     VIII     /* cuiusque plagae */
+#define TOGAE_ORDINES    HEROIS_TOGAE_ORDINES
+#define TOGAE_LATERA     (HEROIS_TOGAE_COLUMNAE - I)
 #define COLORES          VI
 #define SINUS_SUMMUM     1.95f
 #define SINUS_LATERA     XX
@@ -1012,6 +1012,24 @@ _cingulum (
         0.036f, 0.042f, 0.022f, X, NIHIL);
 }
 
+StereometriaVector
+heros_unicornis_toga (
+    i32 plaga,
+    i32 ordo,
+    i32 columna)
+{
+    f32 u    = (f32)ordo / (f32)(TOGAE_ORDINES - I);
+    f32 y    = TOGAE_SUMMUM - (TOGAE_SUMMUM - TOGAE_IMUM) * u;
+    f32 t    = (f32)pow((f64)u, 1.02);
+    f32 ruga = 0.016f + 0.030f * u;
+    f64 a    = (f64)(((f32)plaga * 90.0f - 45.0f + (f32)columna
+        * 11.25f) * GRADUS);
+    f32 q    = columna % II ? 1.0f - ruga : 1.0f + ruga;
+
+    redde _v((0.322f + 0.418f * t) * q * (f32)sin(a), y, -0.085f * u
+        + (0.264f + 0.386f * t) * q * (f32)cos(a));
+}
+
 interior vacuum
 _togam (
     IncolaFabrica* f)
@@ -1044,10 +1062,6 @@ _togam (
             f32 u     = (f32)o / (f32)(TOGAE_ORDINES - I);
             f32 y     = TOGAE_SUMMUM - (TOGAE_SUMMUM - TOGAE_IMUM) * u;
             f32 z     = -0.085f * u;
-            f32 t     = (f32)pow((f64)u, 1.02);
-            f32 rx    = 0.322f + 0.418f * t;
-            f32 rz    = 0.264f + 0.386f * t;
-            f32 ruga  = 0.016f + 0.030f * u;
 
             extra.centra[o]  = _v(0.0f, y, z);
             intus.centra[o]  = _v(ULTRA * (f32)sin(g), y, ULTRA
@@ -1056,16 +1070,17 @@ _togam (
             {
                 f64 a = (f64)(((f32)p * 90.0f - 45.0f + (f32)k
                     * 11.25f) * GRADUS);
-                f32 q = k % II ? 1.0f - ruga : 1.0f + ruga;
                 f32 s = (f32)sin(a);
                 f32 c = (f32)cos(a);
                 f32 h = o + I == TOGAE_ORDINES ? (k % II ? 0.022f
                     : 0.0f) : 0.0f;
 
-                extra.puncta[o][k] = _v(rx * q * s, y + h, z + rz * q
-                    * c);
-                intus.puncta[o][k] = _v((rx * q - 0.022f) * s, y + h, z
-                    + (rz * q - 0.022f) * c);
+                StereometriaVector r = heros_unicornis_toga(p, o, k);
+
+                r.y                 += h;
+                extra.puncta[o][k]  = r;
+                intus.puncta[o][k] = _v(r.x - 0.022f * s, r.y, r.z
+                    - 0.022f * c);
             }
         }
         ora.centra[ZEPHYRUM]  = _v(0.0f, ULTRA, 0.0f);
@@ -1125,6 +1140,40 @@ heros_unicornis_syrma (
     }
     redde _v(q[II] * latus * (1.0f - 0.10f * latus * latus),
         q[ZEPHYRUM], q[I] + q[III] * latus * latus);
+}
+
+StereometriaVector
+heros_unicornis_syrma_pendens (
+    f32 ordo,
+    f32 latus)
+{
+    /* ultimus ordo ante solum; deinde secundum declivitatem eandem */
+    constans f32 limes = 7.0f;
+    StereometriaVector a = heros_unicornis_syrma(ordo, latus);
+    StereometriaVector b;
+    StereometriaVector c;
+                   f32 l = 0.0f;
+                   i32 k;
+
+    si (ordo <= limes)
+    {
+        redde a;
+    }
+    b = heros_unicornis_syrma(limes, 0.0f);
+    per (k = (i32)limes; (f32)k < ordo; k++)
+    {
+        f32 o = (f32)(k + I) < ordo ? (f32)(k + I) : ordo;
+
+        l += stereometria_longitudo(stereometria_subtrahere(
+            heros_unicornis_syrma(o, 0.0f), heros_unicornis_syrma(
+                (f32)k, 0.0f)));
+    }
+    c = stereometria_addere(b, stereometria_scalare(
+        stereometria_normalizare(stereometria_subtrahere(b,
+            heros_unicornis_syrma(limes - 1.0f, 0.0f))), l));
+    c.x  = a.x;
+    c.z  += 0.10f * latus * latus;
+    redde c;
 }
 
 interior vacuum
