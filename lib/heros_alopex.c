@@ -22,7 +22,7 @@
 nomen enumeratio {
     P_CALVA = ZEPHYRUM, P_ROSTRUM, P_NASUS, P_OCULUS, P_AURIS,
     P_AURIS_INTUS, P_PILUS, P_CAUDA,
-    P_PAENULA, P_PAENULAE_INTUS, P_CUCULLUS, P_MANICA, P_VILLUS, P_ZONA,
+    P_PAENULA, P_PAENULAE_INTUS, P_CUCULLUS, P_CUCULLUS_SURSUM, P_MANICA, P_VILLUS, P_ZONA,
     P_LANA, P_GLOBULUS, P_CHIROTHECA,
     P_FOCALE, P_FOCALIS_FINIS, P_FIMBRIA,
     P_ARMILLA, P_VITRUM, P_LORUM_VITRI,
@@ -223,6 +223,16 @@ _vestem_pingere (
             /* a tergo spectatus */
             _acu_pingere(rgb, q.x * INCOLA_DENSITAS, q.y
                 * INCOLA_DENSITAS, lux);
+            redde;
+        casus P_CUCULLUS_SURSUM:
+            si (q.z < -0.36f)
+            {
+                _acu_pingere(rgb, q.x * INCOLA_DENSITAS, q.y
+                    * INCOLA_DENSITAS, lux);
+                redde;
+            }
+            _acu_pingere(rgb, (f32)atan2((f64)q.x, (f64)(q.y - 3.0f))
+                * 28.65f, q.z * INCOLA_DENSITAS, lux);
             redde;
         casus P_ZONA:
             /* clausura metallica ad oram */
@@ -848,10 +858,40 @@ _paenulam (
     }
 }
 
-/* cuspides villi circa oram cuculli; @sensus -I: frons, I: tergum */
+/* ora cuculli: via est centrum + u sin + v cos, n extra ad frontem */
+nomen structura {
+    StereometriaVector centrum;
+    StereometriaVector u;
+    StereometriaVector v;
+    StereometriaVector n;
+                   f32 arcus;     /* gradus ab apice utrimque */
+                   f32 crassitudo;
+} Ora;
+
 interior vacuum
-_villos_cuculli (
+_oram_locare (
+             constans Ora* ora,
+                      f32  gradus,
+       StereometriaVector* locus,
+       StereometriaVector* extra)
+{
+    f32 s = (f32)sin((f64)(gradus * GRADUS));
+    f32 c = (f32)cos((f64)(gradus * GRADUS));
+
+    *locus = stereometria_addere(ora->centrum, stereometria_addere(
+        stereometria_scalare(ora->u, s), stereometria_scalare(ora->v,
+            c)));
+    *extra = stereometria_normalizare(stereometria_addere(
+        stereometria_scalare(stereometria_normalizare(ora->u), s),
+        stereometria_scalare(stereometria_normalizare(ora->v), c)));
+}
+
+/* cuspides villi circa oram; @sensus -I: frons, I: tergum */
+interior vacuum
+_villos_orae (
     IncolaFabrica* f,
+              s32  articulus,
+     constans Ora* ora,
               f32  ante,
               f32  foras,
               f32  sensus)
@@ -864,30 +904,54 @@ _villos_cuculli (
     c.columnae  = XXVII;
     per (k = ZEPHYRUM; k < XXVII; k++)
     {
-        f32 g = sensus * (-122.0f + 244.0f * (f32)k / 26.0f) * GRADUS;
-        f32 h = 0.43f * (f32)cos((f64)g);
-        StereometriaVector centrum = _v(0.665f * (f32)sin((f64)g), 3.07f
-            + h * 0.97f, -0.24f - h * 0.64f);
-        StereometriaVector extra = stereometria_normalizare(_v(
-            (f32)sin((f64)g), (f32)cos((f64)g) * 0.84f, -0.54f
-                * (f32)cos((f64)g)));
+        StereometriaVector locus;
+        StereometriaVector extra;
 
+        _oram_locare(ora, sensus * ora->arcus * (-1.0f + (f32)k
+            / 13.0f), &locus, &extra);
         per (o = ZEPHYRUM; o < III; o++)
         {
-            f32 d  = o == ZEPHYRUM ? 0.03f : o == I ? 0.125f
+            f32 d = o == ZEPHYRUM ? 0.03f : o == I ? 0.125f
                 : k % II ? foras + (f32)((k * XI + III) % XIII)
                     * 0.009f - 0.04f : 0.145f;
-            f32 n  = o == ZEPHYRUM ? ante * 2.6f : o == I ? ante * 1.7f
+            f32 n = o == ZEPHYRUM ? ante * 2.6f : o == I ? ante * 1.7f
                 : ante * 0.4f;
 
-            c.centra[o]     = _v(0.0f, 3.07f - 5.4f * ante, -0.24f - 8.4f
-                * ante);
-            c.puncta[o][k]  = stereometria_addere(centrum,
+            c.centra[o] = stereometria_addere(ora->centrum,
+                stereometria_scalare(ora->n, -10.0f * ante));
+            c.puncta[o][k] = stereometria_addere(locus,
                 stereometria_addere(stereometria_scalare(extra, d),
-                _v(0.0f, 0.54f * n, 0.84f * n)));
+                    stereometria_scalare(ora->n, n)));
         }
     }
-    incola_fabrica_cancellum(f, HEROIS_CORPUS, P_VILLUS, &c, NIHIL);
+    incola_fabrica_cancellum(f, articulus, P_VILLUS, &c, NIHIL);
+}
+
+interior vacuum
+_oram_villosam (
+    IncolaFabrica* f,
+              s32  articulus,
+     constans Ora* ora)
+{
+    IncolaAnulus a[XV];
+             i32 k;
+
+    per (k = ZEPHYRUM; k < XV; k++)
+    {
+        f32 r = k == ZEPHYRUM || k == XIV ? 0.0f : k == I || k == XIII
+            ? 0.75f * ora->crassitudo : ora->crassitudo;
+        StereometriaVector extra;
+
+        _oram_locare(ora, (ora->arcus + 6.0f) * (-1.0f + (f32)k / 7.0f),
+            &a[k].centrum, &extra);
+        a[k].u       = stereometria_scalare(extra, r);
+        a[k].v       = stereometria_scalare(ora->n, r * 1.05f);
+        a[k].dentes  = k % II ? 0.34f : -0.16f;
+    }
+    incola_fabrica_anulos(f, articulus, P_VILLUS, a, XV, XIV, -180.0f,
+        180.0f, NIHIL);
+    _villos_orae(f, articulus, ora, 0.045f, 0.225f, -1.0f);
+    _villos_orae(f, articulus, ora, -0.045f, 0.205f, 1.0f);
 }
 
 /* cucullus deiectus: saccus a tergo, ora villosa caput cingit */
@@ -902,7 +966,8 @@ _cucullum (
         { 0.33f, 0.430f, 0.330f }, { 0.39f, 0.220f, 0.170f },
         { 0.41f, 0.0f, 0.0f }
     };
-    IncolaAnulus a[XV];
+    IncolaAnulus a[VII];
+             Ora ora;
              i32 k;
 
     /* discus interior, deinde saccus retro tumens in apicem */
@@ -917,30 +982,67 @@ _cucullum (
             SACCUS[k][II]);
         a[k].dentes = 0.0f;
     }
-    incola_fabrica_anulos(f, HEROIS_CORPUS, P_CUCULLUS, a, VII, XX,
+    incola_fabrica_anulos(f, HEROIS_CUCULLUS, P_CUCULLUS, a, VII, XX,
         -180.0f, 180.0f, NIHIL);
-    per (k = ZEPHYRUM; k < XV; k++)
-    {
-        f32 g = (-128.0f + 256.0f * (f32)k / 14.0f) * GRADUS;
-        f32 h = 0.43f * (f32)cos((f64)g);
-        f32 r = k == ZEPHYRUM || k == XIV ? 0.0f : k == I || k == XIII
-            ? 0.095f : 0.128f;
-        StereometriaVector extra = stereometria_normalizare(_v(
-            (f32)sin((f64)g), (f32)cos((f64)g) * 0.84f, -0.54f
-                * (f32)cos((f64)g)));
-
-        a[k].centrum  = _v(0.665f * (f32)sin((f64)g), 3.07f + h * 0.97f,
-            -0.24f - h * 0.64f);
-        a[k].u        = stereometria_scalare(extra, r);
-        a[k].v        = stereometria_scalare(_v(0.0f, 0.54f, 0.84f), r
-            * 1.05f);
-        a[k].dentes = k % II ? 0.34f : -0.16f;
-    }
-    incola_fabrica_anulos(f, HEROIS_CORPUS, P_VILLUS, a, XV, XIV,
-        -180.0f, 180.0f, NIHIL);
-    _villos_cuculli(f, 0.045f, 0.225f, -1.0f);
-    _villos_cuculli(f, -0.045f, 0.205f, 1.0f);
+    ora.centrum     = _v(0.0f, 3.07f, -0.24f);
+    ora.u           = _v(0.665f, 0.0f, 0.0f);
+    ora.v           = _v(0.0f, 0.417f, -0.275f);
+    ora.n           = _v(0.0f, 0.54f, 0.84f);
+    ora.arcus       = 122.0f;
+    ora.crassitudo  = 0.128f;
+    _oram_villosam(f, HEROIS_CUCULLUS, &ora);
 }
+
+/* idem sursum tractus: caput totum tegit, aures intus sub tumoribus */
+interior vacuum
+_cucullum_sursum (
+    IncolaFabrica* f)
+{
+    hic_manens constans f32 TECTUM[VIII][IV] = {
+        /* z, latitudo, altitudo, y medii; primus: discus
+         * interior, per quem caput exit */
+        { -0.04f, 0.0f, 0.0f, 3.00f }, { 0.31f, 0.620f, 0.520f,
+            3.00f }, { 0.16f, 0.690f, 0.585f, 3.00f },
+        { -0.06f, 0.715f, 0.610f, 2.99f }, { -0.27f, 0.660f, 0.575f,
+            2.97f },
+        { -0.43f, 0.510f, 0.460f, 2.94f }, { -0.53f, 0.270f, 0.250f,
+            2.92f },
+        { -0.56f, 0.0f, 0.0f, 2.91f }
+    };
+    hic_manens constans HerosLinea AURIS[V] = {
+        { 3.85f, 0.0f, 0.0f, 0.02f }, { 3.81f, 0.060f, 0.050f,
+            0.02f },
+        { 3.69f, 0.135f, 0.100f, 0.01f }, { 3.54f, 0.205f, 0.145f,
+            0.0f },
+        { 3.34f, 0.215f, 0.165f, 0.0f }
+    };
+    IncolaAnulus a[VIII];
+             Ora ora;
+             i32 k;
+
+    per (k = ZEPHYRUM; k < VIII; k++)
+    {
+        a[k].centrum  = _v(0.0f, TECTUM[k][III], TECTUM[k][ZEPHYRUM]);
+        a[k].u        = _v(TECTUM[k][I], 0.0f, 0.0f);
+        a[k].v        = _v(0.0f, TECTUM[k][II], 0.0f);
+        a[k].dentes   = 0.0f;
+    }
+    incola_fabrica_anulos(f, HEROIS_PILLEUS, P_CUCULLUS_SURSUM, a, VIII,
+        XX, -180.0f, 180.0f, NIHIL);
+    per (k = ZEPHYRUM; k < II; k++)
+    {
+        heros_lineas(f, HEROIS_PILLEUS, P_CUCULLUS, k ? -0.39f : 0.39f,
+            AURIS, V, XII, 0.0f, NIHIL);
+    }
+    ora.centrum     = _v(0.0f, 3.00f, 0.33f);
+    ora.u           = _v(0.615f, 0.0f, 0.0f);
+    ora.v           = _v(0.0f, 0.525f, 0.0f);
+    ora.n           = _v(0.0f, 0.0f, 1.0f);
+    ora.arcus       = 142.0f;
+    ora.crassitudo  = 0.105f;
+    _oram_villosam(f, HEROIS_PILLEUS, &ora);
+}
+
 
 
 /* ==================================================
@@ -1347,6 +1449,7 @@ hic_manens constans HerosPars PARTES[] = {
     { "vestis", _paenulam, HEROIS_ALOPECIS_VESTIS, -1, { 0.0f, 0.0f,
         0.0f } },
     { "collare", _cucullum, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
+    { "pilleus", _cucullum_sursum, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
     { "focale", _focale, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
     { "pera", _peram, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
     { "bracchia", _pars_bracchiorum, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },

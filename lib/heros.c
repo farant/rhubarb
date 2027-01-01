@@ -57,7 +57,8 @@ hic_manens constans Os OSSA[HEROIS_ARTICULI] = {
     { "cauda_cuspis", HEROIS_CAUDA_APEX, { 0.0f, 0.62f, -0.53f } },
     { "favilla", HEROIS_CORPUS, { 0.42f, 2.50f, -0.02f } },
     { "flamma", HEROIS_FAVILLA, { 0.43f, 2.60f, -0.07f } },
-    { "rutabulum", HEROIS_MANUS_SINISTRA, { 0.42f, 1.42f, 0.0f } }
+    { "rutabulum", HEROIS_MANUS_SINISTRA, { 0.42f, 1.42f, 0.0f } },
+    { "cucullus", HEROIS_CORPUS, { 0.0f, 2.60f, -0.30f } }
 };
 
 constans character*
@@ -172,5 +173,22 @@ heros_partes_celare (
     si (partes & (HEROS_PARS_SARCINA | HEROS_PARS_BACULUM))
     {
         _contrahere(&matrices[HEROIS_BACULUM_SARCINAE]);
+    }
+}
+
+vacuum
+heros_cucullum_ponere (
+    StereometriaMatrix* matrices,
+                   b32  sursum)
+{
+    si (sursum)
+    {
+        _contrahere(&matrices[HEROIS_CUCULLUS]);
+        _contrahere(&matrices[HEROIS_AURIS_SINISTRA]);
+        _contrahere(&matrices[HEROIS_AURIS_DEXTRA]);
+    }
+    alioquin
+    {
+        _contrahere(&matrices[HEROIS_PILLEUS]);
     }
 }

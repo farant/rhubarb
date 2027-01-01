@@ -79,6 +79,7 @@ nomen structura {
                    i32  latitudo;
                    i32  altitudo;
                    i32  mensura;
+                   b32  cucullus;    /* ordines: deiectus, sursum */
                    b32  ludus;       /* oculus ludi: a tergo */
                    b32  caput;
                    b32  pannus;
@@ -105,7 +106,7 @@ _usus (vacuum)
         "usage: heros_specimen [-exemplar GLB] [-caput] [-cyclus NAME]"
         " [-tempus S]\n"
         "                      [-quadra N] [-gyrus DEG] [-tabula PATH]\n"
-        "                      [-ludus] [-mensura FRAMES] [-habitus unda|sella|arcus]\n"
+        "                      [-ludus] [-cucullus] [-mensura FRAMES] [-habitus unda|sella|arcus]\n"
         "                      [-scribe GLB]"
         " [-figura vulpes|procyon|fungus|cunicula|salamandra|FILE.stml]\n"
         "                      [-magnitudo WxH] [-basis PATH]"
@@ -146,6 +147,11 @@ _optiones_legere (
         si (strcmp(argv[k], "-pannus") == ZEPHYRUM)
         {
             o->pannus = VERUM;
+            perge;
+        }
+        si (strcmp(argv[k], "-cucullus") == ZEPHYRUM)
+        {
+            o->cucullus = VERUM;
             perge;
         }
         si (strcmp(argv[k], "-ludus") == ZEPHYRUM)
@@ -411,8 +417,18 @@ _formas_parare (
         statua_positura(f->statua, cursus->cycli[k], o->tempus,
             f->matrices);
     }
-    heros_partes_celare(cursus->formae[cursus->heros + I].matrices,
-        HEROS_PARS_SARCINA | HEROS_PARS_BACULUM);
+    si (o->cucullus)
+    {
+        heros_cucullum_ponere(cursus->formae[cursus->heros].matrices,
+            FALSUM);
+        heros_cucullum_ponere(cursus->formae[cursus->heros + I]
+            .matrices, VERUM);
+    }
+    alioquin
+    {
+        heros_partes_celare(cursus->formae[cursus->heros + I].matrices,
+            HEROS_PARS_SARCINA | HEROS_PARS_BACULUM);
+    }
     si (o->tabula)
     {
         (vacuum)imago_png_scribere(statua->texturae, o->tabula,

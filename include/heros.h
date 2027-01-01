@@ -68,6 +68,8 @@ nomen enumeratio {
     HEROIS_FAVILLA,             /* bestiola in umero sinistro */
     HEROIS_FLAMMA,              /* ex favilla ardet; scala = vis */
     HEROIS_RUTABULUM,           /* instrumentum manus sinistrae */
+    HEROIS_CUCULLUS,            /* deiectus, a tergo; sursum tractus in
+                                 * HEROIS_PILLEO est */
     HEROIS_ARTICULI
 } HeroisArticulus;
 
@@ -128,5 +130,12 @@ vacuum
 heros_partes_celare (
     StereometriaMatrix* matrices,
                    i32  partes);
+
+/* cucullum gerenti: @sursum: deiectus et aures celantur; aliter is qui
+ * caput tegit. Aliis noli vocare: pilleum celat */
+vacuum
+heros_cucullum_ponere (
+    StereometriaMatrix* matrices,
+                   b32  sursum);
 
 #endif /* HEROS_H */
