@@ -1,6 +1,7 @@
 /* ambulator_nexus_charta.c - vide ambulator_nexus_charta.h */
 
 #include "ambulator_nexus_charta.h"
+#include "ambulator_cursus.h"
 #include <stddef.h>
 #include <string.h>
 
@@ -24,4 +25,14 @@ ambulator_nexus_charta_optiones (
     pars.numerus  = OPTIONES_NUMERUS(OPTIONES);
     pars.sedes    = o;
     redde pars;
+}
+
+ChartaMemoria*
+ambulator_nexus_charta_memoria (
+    Cursus* cursus)
+{
+    redde cursus->mundus_communis == AMBULATOR_MUNDUS_NOVUS
+        ? &cursus->possessiones.charta_insulae
+        : cursus->mundus_communis == AMBULATOR_MUNDUS_VETUS
+        ? &cursus->possessiones.charta : NIHIL;
 }
