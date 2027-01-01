@@ -232,7 +232,9 @@ _sectio_plagula (
     CREDO_VERUM(f.successus);
     CREDO_GRADUS("ossa et cycli lectorem transeunt");
     CREDO_AEQUALIS_I32(f.statua->nodorum, (i32)HEROIS_ARTICULI);
-    CREDO_AEQUALIS_I32(f.statua->cyclorum, _vulpes()->cyclorum);
+    /* et otia duo (heros_otia.h) */
+    CREDO_AEQUALIS_I32(f.statua->cyclorum, _vulpes()->cyclorum
+        + II);
     per (k = ZEPHYRUM; k < f.statua->nodorum; k++)
     {
         CREDO_VERUM(chorda_aequalis_literis(f.tituli[k],
