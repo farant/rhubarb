@@ -1,0 +1,80 @@
+<figura titulus="arctic_fox">
+  <corpus caput="1.1"/>
+  <pars genus="alopex.caput"/>
+  <pars genus="alopex.perspicilla"/>
+  <pars genus="alopex.truncus"/>
+  <pars genus="alopex.vestis"/>
+  <pars genus="alopex.collare"/>
+  <pars genus="alopex.pilleus"/>
+  <pars genus="alopex.focale"/>
+  <pars genus="alopex.pera"/>
+  <pars genus="alopex.bracchia"/>
+  <pars genus="alopex.crura"/>
+  <pars genus="alopex.cauda"/>
+  <otium titulus="nivem_excutit" duratio="3.2">
+    <nota tempus="0.5" pars="truncus" v="5 8 1 0"/>
+    <nota tempus="1.9" pars="truncus" v="7 10 1 0"/>
+    <nota tempus="0.5" pars="caput" v="14 -16 -3 0"/>
+    <nota tempus="1.9" pars="caput" v="16 -14 -2 0"/>
+    <nota tempus="2.3" pars="caput" v="-4 6 4 0"/>
+    <nota tempus="0.25" pars="manus_sin" v="0.34 2.02 0.60 0"/>
+    <nota tempus="0.5" pars="manus_sin" v="-0.14 2.24 0.56 10"/>
+    <nota tempus="0.75" pars="manus_sin" v="0.00 2.04 0.80 10"/>
+    <nota tempus="1.0" pars="manus_sin" v="-0.14 2.24 0.56 10"/>
+    <nota tempus="1.25" pars="manus_sin" v="0.00 2.04 0.80 10"/>
+    <nota tempus="1.5" pars="manus_sin" v="-0.14 2.24 0.56 10"/>
+    <nota tempus="1.75" pars="manus_sin" v="0.12 1.98 0.82 10"/>
+    <nota tempus="0.45" pars="manus_dex" v="-0.24 1.84 0.58 0"/>
+    <nota tempus="1.9" pars="manus_dex" v="-0.24 1.84 0.58 0"/>
+    <nota tempus="2.1" pars="manus_dex" v="-0.50 1.66 0.50 20"/>
+  </otium>
+  <otium titulus="focale_stringit" duratio="3.2">
+    <nota tempus="0.6" pars="truncus" v="4 0 0 0"/>
+    <nota tempus="1.0" pars="truncus" v="9 0 0 0"/>
+    <nota tempus="2.2" pars="truncus" v="8 0 0 0"/>
+    <nota tempus="0.5" pars="caput" v="-8 0 0 0"/>
+    <nota tempus="1.0" pars="caput" v="12 0 0 0"/>
+    <nota tempus="1.3" pars="caput" v="12 5 0 0"/>
+    <nota tempus="1.45" pars="caput" v="12 -5 0 0"/>
+    <nota tempus="1.6" pars="caput" v="12 5 0 0"/>
+    <nota tempus="1.75" pars="caput" v="12 -5 0 0"/>
+    <nota tempus="1.9" pars="caput" v="12 0 0 0"/>
+    <nota tempus="0.5" pars="manus_sin" v="0.16 2.42 0.62 0"/>
+    <nota tempus="1.0" pars="manus_sin" v="0.34 2.34 0.62 0"/>
+    <nota tempus="2.1" pars="manus_sin" v="0.32 2.34 0.62 0"/>
+    <nota tempus="0.5" pars="manus_dex" v="-0.16 2.42 0.62 0"/>
+    <nota tempus="1.0" pars="manus_dex" v="-0.34 2.34 0.62 0"/>
+    <nota tempus="2.1" pars="manus_dex" v="-0.32 2.34 0.62 0"/>
+  </otium>
+  <otium titulus="iussu_cucullum_tollit" duratio="1.5">
+    <nota tempus="0.58" pars="truncus" v="-3 0 0 0"/>
+    <nota tempus="0.83" pars="truncus" v="8 0 0 0"/>
+    <nota tempus="0.58" pars="manus_sin" v="0.74 2.92 -0.12 0"/>
+    <nota tempus="0.78" pars="manus_sin" v="0.68 3.06 0.22 0"/>
+    <nota tempus="0.93" pars="manus_sin" v="0.60 2.84 0.48 0"/>
+    <nota tempus="1.13" pars="manus_sin" v="0.58 2.70 0.50 0"/>
+    <nota tempus="0.58" pars="manus_dex" v="-0.74 2.92 -0.12 0"/>
+    <nota tempus="0.78" pars="manus_dex" v="-0.68 3.06 0.22 0"/>
+    <nota tempus="0.93" pars="manus_dex" v="-0.60 2.84 0.48 0"/>
+    <nota tempus="1.13" pars="manus_dex" v="-0.58 2.70 0.50 0"/>
+    <nota tempus="0.58" pars="caput" v="4 0 0 0"/>
+    <nota tempus="0.78" pars="caput" v="18 0 0 0"/>
+    <nota tempus="1.08" pars="caput" v="10 0 0 0"/>
+  </otium>
+  <otium titulus="iussu_cucullum_deicit" duratio="1.5">
+    <nota tempus="0.67" pars="truncus" v="8 0 0 0"/>
+    <nota tempus="0.92" pars="truncus" v="-3 0 0 0"/>
+    <nota tempus="0.37" pars="manus_sin" v="0.58 2.70 0.50 0"/>
+    <nota tempus="0.57" pars="manus_sin" v="0.60 2.84 0.48 0"/>
+    <nota tempus="0.72" pars="manus_sin" v="0.68 3.06 0.22 0"/>
+    <nota tempus="0.92" pars="manus_sin" v="0.74 2.92 -0.12 0"/>
+    <nota tempus="0.37" pars="manus_dex" v="-0.58 2.70 0.50 0"/>
+    <nota tempus="0.57" pars="manus_dex" v="-0.60 2.84 0.48 0"/>
+    <nota tempus="0.72" pars="manus_dex" v="-0.68 3.06 0.22 0"/>
+    <nota tempus="0.92" pars="manus_dex" v="-0.74 2.92 -0.12 0"/>
+    <nota tempus="0.42" pars="caput" v="10 0 0 0"/>
+    <nota tempus="0.72" pars="caput" v="18 0 0 0"/>
+    <nota tempus="0.92" pars="caput" v="4 0 0 0"/>
+  </otium>
+</figura>
+

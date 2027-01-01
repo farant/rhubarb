@@ -15,6 +15,7 @@
 #include "personae_ludi.h"
 #include "statua_glb.h"
 #include <math.h>
+#include <stdio.h>
 #include <string.h>
 
 hic_manens Piscina* piscina_suitae;
@@ -128,7 +129,7 @@ _sectio_cycli (
     CREDO_VERUM(heros_motus_ictus(s, -I) < 0.0f);
 }
 
-/* ossa numquam extenduntur; pes humum non penetrat; circulus clauditur */
+/* ossa non extenduntur; pes humum non penetrat; circulus clauditur */
 interior vacuum
 _sectio_motus (
     CredoContextus* ctx)
@@ -232,9 +233,8 @@ _sectio_plagula (
     CREDO_VERUM(f.successus);
     CREDO_GRADUS("ossa et cycli lectorem transeunt");
     CREDO_AEQUALIS_I32(f.statua->nodorum, (i32)HEROIS_ARTICULI);
-    /* et otia duo (heros_otia.h) */
     CREDO_AEQUALIS_I32(f.statua->cyclorum, _vulpes()->cyclorum
-        + II);
+        + II);                       /* otia */
     per (k = ZEPHYRUM; k < f.statua->nodorum; k++)
     {
         CREDO_VERUM(chorda_aequalis_literis(f.tituli[k],
@@ -266,6 +266,16 @@ _sectio_plagula (
     CREDO_AEQUALIS_I32(f.statua->nodorum, (i32)HEROIS_ARTICULI);
     CREDO_AEQUALIS_I32(f.statua->cyclorum, _vulpes()->cyclorum
         + II);
+    CREDO_GRADUS("salamandra in ludo lucet et otia duo habet");
+    p = persona_ludi(personam_ludi_invenire("salamander"));
+    CREDO_NON_NIHIL(p);
+    octeti = heros_plagula(p->via, piscina_suitae);
+    CREDO_VERUM(octeti.mensura > ZEPHYRUM);
+    f = statua_glb_legere(octeti, piscina_suitae);
+    CREDO_VERUM(f.successus);
+    CREDO_AEQUALIS_I32(f.statua->nodorum, (i32)HEROIS_ARTICULI);
+    CREDO_AEQUALIS_I32(f.statua->materiarum, II);
+    CREDO_AEQUALIS_I32(f.statua->cyclorum, _vulpes()->cyclorum + II);
 }
 
 interior vacuum
@@ -547,12 +557,44 @@ _sectio_sagittarius (
     CREDO_VERUM(h->tractus < tarde * 0.2f);
 }
 
+/* ludus figuram ex titulo petit ("statuae/TITULUS.glb"); via alia
+ * personam in electione bonam, in mundo absentem facit */
+interior vacuum
+_sectio_viae (
+    CredoContextus* ctx)
+{
+    character via[C];
+          i32 visae = ZEPHYRUM;
+          i32 n;
+          i32 k;
+
+    (vacuum)ctx;
+    per (n = ZEPHYRUM; n < PERSONAE_LUDI; n++)
+    {
+        constans PersonaLudi* p = persona_ludi(n);
+
+        per (k = ZEPHYRUM; heros_plagulae_titulus(k); k++)
+        {
+            si (strcmp(heros_plagulae_titulus(k), p->statua) != ZEPHYRUM)
+            {
+                perge;
+            }
+            sprintf(via, "statuae/%s.glb", p->statua);
+            CREDO_AEQUALIS_I32((i32)strcmp(via, p->via), ZEPHYRUM);
+            visae++;
+        }
+    }
+    CREDO_GRADUS("omnis figura domestica eligi potest");
+    CREDO_AEQUALIS_I32(visae, k);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "ossa", _sectio_ossa, NIHIL, NIHIL, NIHIL, NIHIL },
     { "cycli", _sectio_cycli, NIHIL, NIHIL, NIHIL, NIHIL },
     { "motus", _sectio_motus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "partes", _sectio_partes, NIHIL, NIHIL, NIHIL, NIHIL },
     { "plagula", _sectio_plagula, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "viae", _sectio_viae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "procyon", _sectio_procyon, NIHIL, NIHIL, NIHIL, NIHIL },
     { "fungus", _sectio_fungus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "cunicula", _sectio_cunicula, NIHIL, NIHIL, NIHIL, NIHIL },

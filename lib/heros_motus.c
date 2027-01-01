@@ -940,13 +940,15 @@ hic_manens constans Nota NOTAE_PUNCTIO[] = {
     { 0.5f, PARS_MANUS_D, { -0.86f, 2.16f, -0.08f, 0.0f } },
     { 0.0f, PARS_PES_S, { 0.28f, 0.18f, 0.0f, 0.0f } },
     { 0.10f, PARS_PES_S, { 0.28f, 0.28f, 0.10f, -8.0f } },
+    { 0.15f, PARS_PES_S, { 0.27f, 0.34f, 0.34f, -6.0f } },
     { 0.20f, PARS_PES_S, { 0.26f, 0.18f, 0.52f, 0.0f } },
     { 0.32f, PARS_PES_S, { 0.26f, 0.18f, 0.52f, 0.0f } },
+    { 0.41f, PARS_PES_S, { 0.27f, 0.30f, 0.34f, 0.0f } },
     { 0.5f, PARS_PES_S, { 0.28f, 0.18f, 0.16f, 0.0f } },
-    { 0.0f, PARS_PES_D, { -0.29f, 0.18f, -0.10f, 0.0f } },
-    { 0.20f, PARS_PES_D, { -0.31f, 0.24f, -0.24f, 28.0f } },
-    { 0.30f, PARS_PES_D, { -0.31f, 0.24f, -0.24f, 28.0f } },
-    { 0.5f, PARS_PES_D, { -0.30f, 0.18f, -0.18f, 8.0f } },
+    { 0.0f, PARS_PES_D, { -0.31f, 0.18f, -0.22f, 0.0f } },
+    { 0.20f, PARS_PES_D, { -0.31f, 0.24f, -0.22f, 28.0f } },
+    { 0.30f, PARS_PES_D, { -0.31f, 0.24f, -0.22f, 28.0f } },
+    { 0.5f, PARS_PES_D, { -0.31f, 0.18f, -0.22f, 8.0f } },
     { 0.0f, PARS_BACULUM, { -0.5f, 0.8f, 0.2f, BACULUM_DIRECTIO } },
     { 0.20f, PARS_BACULUM, { -0.6f, 0.7f, -0.5f, BACULUM_DIRECTIO } },
     { 0.5f, PARS_BACULUM, { -0.7f, 0.5f, -0.6f, BACULUM_DIRECTIO } },
@@ -993,13 +995,13 @@ hic_manens constans Nota NOTAE_PALAE_ICTUS[] = {
     { 0.26f, PARS_MANUS_S, { 0.88f, 1.96f, -0.34f, 0.0f } },
     { 0.5f, PARS_MANUS_S, { 0.56f, 1.70f, 0.18f, 0.0f } },
     { 0.0f, PARS_PES_S, { 0.30f, 0.18f, 0.18f, 0.0f } },
-    { 0.13f, PARS_PES_S, { 0.30f, 0.18f, 0.18f, 0.0f } },
-    { 0.34f, PARS_PES_S, { 0.34f, 0.18f, 0.02f, 0.0f } },
-    { 0.5f, PARS_PES_S, { 0.27f, 0.18f, -0.03f, 0.0f } },
+    { 0.5f, PARS_PES_S, { 0.30f, 0.18f, 0.18f, 0.0f } },
     { 0.0f, PARS_PES_D, { -0.30f, 0.18f, -0.18f, 10.0f } },
-    { 0.13f, PARS_PES_D, { -0.32f, 0.24f, -0.16f, 20.0f } },
+    { 0.12f, PARS_PES_D, { -0.32f, 0.24f, -0.16f, 20.0f } },
+    { 0.17f, PARS_PES_D, { -0.34f, 0.38f, 0.14f, 6.0f } },
     { 0.23f, PARS_PES_D, { -0.34f, 0.18f, 0.42f, 0.0f } },
     { 0.34f, PARS_PES_D, { -0.34f, 0.18f, 0.42f, 0.0f } },
+    { 0.42f, PARS_PES_D, { -0.30f, 0.32f, 0.26f, 0.0f } },
     { 0.5f, PARS_PES_D, { -0.27f, 0.18f, 0.08f, 0.0f } },
     { 0.0f, PARS_BACULUM, { -0.7f, 0.5f, -0.6f, BACULUM_DIRECTIO } },
     { 0.13f, PARS_BACULUM, { -0.4f, 0.4f, -0.9f, BACULUM_DIRECTIO } },
@@ -2212,7 +2214,7 @@ _ardor (
 }
 
 /* cauda longa humi iacet: @finis, ubi pars proxima incipit, infra solum
- * non descendit. Partes sequentes inclinationem additam non accipiunt */
+ * non descendit. Partes sequentes inclinationem novam non accipiunt */
 interior vacuum
 _in_solo (
     constans Cursus* c,
