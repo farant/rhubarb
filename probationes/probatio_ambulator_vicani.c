@@ -1,7 +1,8 @@
-/* probatio_ambulator_vicani.c - vicani in oppidis veris: in viis manent,
+/* probatio_ambulator_vicani.c - vicani in oppidis veris: viis manent,
  * muros non intrant; vide ambulator_vicani.h */
 
 #include "latina.h"
+#include "ambulator_oppidum.h"
 #include "ambulator_puteus.h"
 #include "ambulator_vicani.h"
 #include "credo.h"
@@ -115,8 +116,9 @@ _sectio_oppida (
         {
             eunt += viae[k] > 4.0f ? (i32)I : (i32)ZEPHYRUM;
         }
-        imprimere("  semen %u: puncta %ld, stationes %ld, in muro %u ex "
-            "%u, eunt %u, raedarius %ld\n", (insignatus integer)semen,
+        imprimere("  semen %u: puncta %ld, stationes %ld, in muro %u"
+            " ex %u, eunt %u, raedarius %ld\n",
+            (insignatus integer)semen,
             (longus)rete.punctorum, (longus)rete.stationum,
             (insignatus integer)in_muro, (insignatus integer)exempla,
             (insignatus integer)eunt, (longus)v->incolae[0].munus);
@@ -682,11 +684,186 @@ _sectio_puteus (
     CREDO_VERUM(p.sedes[ZEPHYRUM].funis <= 0.0f);
 }
 
+/* statuae ad octetum eaedem: in operario structa et hic structa */
+interior b32
+_statua_eadem (
+    constans Statua* a,
+    constans Statua* b)
+{
+    i32 k;
+    i32 j;
+
+    si (   a->nodorum != b->nodorum || a->verticum != b->verticum
+        || a->indicum != b->indicum || a->partium != b->partium
+        || a->cyclorum != b->cyclorum || a->texturarum != b->texturarum
+        || a->materiarum != b->materiarum || a->radius != b->radius
+        || memcmp(a->positiones, b->positiones, (memoriae_index)
+            a->verticum * III * magnitudo(f32)) != ZEPHYRUM
+        || memcmp(a->normales, b->normales, (memoriae_index)
+            a->verticum * III * magnitudo(f32)) != ZEPHYRUM
+        || memcmp(a->indices, b->indices, (memoriae_index)
+            a->indicum * magnitudo(i32)) != ZEPHYRUM)
+    {
+        redde FALSUM;
+    }
+    per (k = ZEPHYRUM; k < a->texturarum; k++)
+    {
+        si (   a->texturae[k].latitudo != b->texturae[k].latitudo
+            || a->texturae[k].altitudo != b->texturae[k].altitudo
+            || memcmp(a->texturae[k].pixela, b->texturae[k].pixela,
+                   (memoriae_index)a->texturae[k].latitudo
+                   * a->texturae[k].altitudo * IV) != ZEPHYRUM)
+        {
+            redde FALSUM;
+        }
+    }
+    per (k = ZEPHYRUM; k < a->cyclorum; k++)
+    {
+        constans StatuaCyclus* p = &a->cycli[k];
+        constans StatuaCyclus* q = &b->cycli[k];
+
+        si (p->canalium != q->canalium || p->duratio != q->duratio)
+        {
+            redde FALSUM;
+        }
+        per (j = ZEPHYRUM; j < p->canalium; j++)
+        {
+            i32 n = p->canales[j].clavium * (p->canales[j].proprietas
+                == STATUA_ROTATIO ? IV : III);
+
+            si (   p->canales[j].clavium != q->canales[j].clavium
+                || memcmp(p->canales[j].valores, q->canales[j].valores,
+                       (memoriae_index)n * magnitudo(f32)) != ZEPHYRUM)
+            {
+                redde FALSUM;
+            }
+        }
+    }
+    redde VERUM;
+}
+
+/* procul nihil struitur; prope semel, in operario aut sine eo */
+interior vacuum
+_sectio_dilatae (
+    CredoContextus* c)
+{
+          Piscina* piscina = piscina_generare_dynamicum("dilatae", I
+              << XX);
+    StatuaLocatae* index   = statua_locatae_creare(piscina, D);
+         VitaRete  rete;
+       IncolaVita* vita;
+              s32  modus;
+
+    (vacuum)c;
+    CREDO_NECESSE(_oppidum_parare(piscina, I, &rete));
+    vita = incola_vitam_creare(piscina, &rete, I, XII);
+    CREDO_NECESSE(vita != NIHIL);
+    per (modus = ZEPHYRUM; modus < II; modus++)
+    {
+                 Opifices* o = modus ? opifices_creare(I, piscina)
+                     : NIHIL;
+          AmbulatorVicani v;
+                      s32 k;
+
+        memset(&v, ZEPHYRUM, magnitudo(v));
+        v.vita     = vita;
+        v.pictura  = incola_vitae_picturam_differre(piscina, vita);
+        CREDO_NECESSE(v.pictura != NIHIL);
+        ambulator_vicanos_curare(&v, o, 2000.0f);
+        CREDO_NIHIL(v.piscina);
+        statua_locatae_vacare(index);
+        incola_vitam_locare(v.pictura, index, vita->incolae[ZEPHYRUM].x
+            + 2.0f, vita->incolae[ZEPHYRUM].z);
+        CREDO_AEQUALIS_I32(v.pictura->locatae, ZEPHYRUM);
+        ambulator_vicanos_curare(&v, o, AMBULATOR_OPPIDUM_INCIPIT
+            - 1.0f);
+        ambulator_vicanos_curare(&v, o, 0.0f);
+        CREDO_NON_NIHIL(v.piscina);
+        per (k = ZEPHYRUM; k < vita->incolarum; k++)
+        {
+            CREDO_NON_NIHIL(v.pictura->statuae[k]);
+        }
+        incola_vitam_locare(v.pictura, index, vita->incolae[ZEPHYRUM].x
+            + 2.0f, vita->incolae[ZEPHYRUM].z);
+        CREDO_VERUM(v.pictura->locatae > ZEPHYRUM);
+        ambulator_vicanos_finire(&v, o);
+        opifices_destruere(o);
+    }
+    CREDO_NON_NIHIL(incola_vitae_picturam_creare(piscina, vita));
+    piscina_destruere(piscina);
+}
+
+/* abit, servat, claudit dum struuntur: nihil pendet, nihil perit */
+interior vacuum
+_sectio_abruptae (
+    CredoContextus* c)
+{
+            Piscina* piscina = piscina_generare_dynamicum("abruptae", I
+                << XX);
+           VitaRete  rete;
+         IncolaVita* vita;
+    AmbulatorVicani  v;
+             Statua* hic[INCOLA_VITA_MAXIMI];
+                s32  k;
+                s32  modus;
+
+    (vacuum)c;
+    CREDO_NECESSE(_oppidum_parare(piscina, I, &rete));
+    vita = incola_vitam_creare(piscina, &rete, I, XII);
+    CREDO_NECESSE(vita != NIHIL);
+    memset(&v, ZEPHYRUM, magnitudo(v));
+    v.pictura = incola_vitae_picturam_creare(piscina, vita);
+    CREDO_NECESSE(v.pictura != NIHIL);
+    per (k = ZEPHYRUM; k < vita->incolarum; k++)
+    {
+        hic[k] = v.pictura->statuae[k];
+    }
+    per (modus = ZEPHYRUM; modus < III; modus++)
+    {
+        Opifices* o      = opifices_creare(I, piscina);
+             s32  vices  = ZEPHYRUM;
+
+        memset(&v, ZEPHYRUM, magnitudo(v));
+        v.pictura = incola_vitae_picturam_differre(piscina, vita);
+        CREDO_NECESSE(o != NIHIL && v.pictura != NIHIL);
+        ambulator_vicanos_curare(&v, o, AMBULATOR_OPPIDUM_INCIPIT
+            - 1.0f);
+        CREDO_VERUM(v.tessera != ZEPHYRUM);
+        si (modus == ZEPHYRUM)
+        {
+            /* abiit: opus longe quoque metitur, statuae eaedem */
+            (vacuum)opifices_exspectare(o, v.tessera, ZEPHYRUM);
+            dum (!v.piscina && vices++ < X)
+            {
+                ambulator_vicanos_curare(&v, o, 2000.0f);
+            }
+            CREDO_NECESSE(v.piscina != NIHIL);
+            per (k = ZEPHYRUM; k < vita->incolarum; k++)
+            {
+                CREDO_VERUM(_statua_eadem(hic[k],
+                    v.pictura->statuae[k]));
+            }
+        }
+        si (modus == II)
+        {
+            /* ut ambulator claudit: ordo prius, deinde vicani */
+            opifices_destruere(o);
+            o = NIHIL;
+        }
+        ambulator_vicanos_finire(&v, o);
+        CREDO_VERUM(v.tessera == ZEPHYRUM && !v.piscina);
+        opifices_destruere(o);
+    }
+    piscina_destruere(piscina);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "oppida", _sectio_oppida, NIHIL, NIHIL, NIHIL, NIHIL },
     { "tremor", _sectio_tremor, _tremorem_parare, NIHIL, NIHIL, NIHIL },
     { "puteus", _sectio_puteus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "cedere", _sectio_cedere, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "dilatae", _sectio_dilatae, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "abruptae", _sectio_abruptae, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

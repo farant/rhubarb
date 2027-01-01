@@ -731,6 +731,21 @@ _sectio_loci (
     _lineam_crudam(c, via, "possessiones.locus", NIHIL, linea);
     CREDO_LITERAE_AEQUALES(linea, "1 7 256 5 6 7");
 
+    CREDO_GRADUS("oppidum iam stabat: numerus ultimus, et redit");
+    s = possessiones_aperire(via, c->piscina, &lecta, &status);
+    CREDO_NECESSE(s != NIHIL);
+    CREDO_AEQUALIS_S32(lecta.locus_insulae.oppidum, ZEPHYRUM);
+    lecta.locus_insulae.oppidum = I;
+    CREDO_VERUM(possessiones_servare(s, &lecta, (s64)M));
+    possessiones_claudere(s);
+    _lineam_crudam(c, via, "possessiones.locus_insulae", NIHIL, linea);
+    CREDO_LITERAE_AEQUALES(linea, "1 1 -512 100 173500 330 1");
+    s = possessiones_aperire(via, c->piscina, &lecta, &status);
+    CREDO_NECESSE(s != NIHIL);
+    CREDO_AEQUALIS_S32(lecta.locus_insulae.oppidum, I);
+    CREDO_AEQUALIS_S32(lecta.locus_insulae.gyrus, (s32)330);
+    possessiones_claudere(s);
+
     CREDO_GRADUS("linea prava: locus nullus, cetera manent");
     per (k = ZEPHYRUM; k < (i32)(magnitudo(PRAVAE)
         / magnitudo(PRAVAE[ZEPHYRUM])); k++)
