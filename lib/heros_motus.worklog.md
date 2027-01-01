@@ -147,3 +147,17 @@ with a button "Change this move"; each change is written into the
 character's own `<gestus>` (only the changed part), and a game started with
 `-figura heroes/X.stml` shows it at once. Mirrored moves are stored as their
 left original, so the page swaps sides when it writes.
+
+## 2027-01-01 Otia (flavor idle moves)
+
+- An idle move is one more cycle in the statue, titled `otium_NAME`, after the
+  shared ones. The game file needs nothing else: `otium_lusoris` finds them by
+  the prefix, so a character from disk, from C or from `-figura` all work.
+- Parts without notes follow "idle". The idle clock is stretched so that a whole
+  number of idle rounds fits the move, else the breathing would jump at the end.
+- Parts with notes get an idle note at 0 and at the end by themselves. Not for
+  the staff and the poker when their mode differs (planted against direction):
+  halfway between the two modes the vector means nothing. The pose blend in
+  `otium_lusoris` (0.45 s in, 0.22 s out) covers that case.
+- `focale` v[3] is a weight, not a mode, so it may be blended.
+- Checked: the five figures without `<otium>` lines are byte for byte as before.

@@ -5,6 +5,7 @@
 #include "heros.h"
 #include "heros_formae.h"
 #include "heros_motus.h"
+#include "heros_otia.h"
 #include "heros_partes.h"
 #include "heros_vestiarium.h"
 #include "incola_fabrica.h"
@@ -21,6 +22,7 @@
 #define GRADUS_MAXIMI      IV       /* "ex" intra "ex" */
 #define GESTUS_MAXIMI      LXIV
 #define NOTAE_MAXIMAE      CC
+#define OTIA_MAXIMA        XVI
 #define ERRORIS_MENSURA    CC
 
 /* tinctura: differentia coloris quae adhuc eadem habetur */
@@ -79,6 +81,8 @@ nomen structura {
            HerosMores  mores;
           HerosGestus  gestus[GESTUS_MAXIMI];
                   i32  gestuum;
+           HerosOtium  otia[OTIA_MAXIMA];
+                  i32  otiorum;
                   b32  fractum;
             character  error[ERRORIS_MENSURA];
                   i32  linea;
@@ -796,6 +800,107 @@ _mores_legere (
 
 /* notae partes contiguas et tempora crescentia habere debent
  * (heros_mores.h) */
+interior constans HerosNota*
+_notas_legere (
+                 Lector* l,
+     constans StmlNodus* nodus,
+                    f32  duratio)
+{
+    hic_manens constans character* constans NOTAE[] = {
+        "tempus", "pars", "v", NIHIL
+    };
+    HerosNota* notae;
+          i32  n = ZEPHYRUM;
+          i32  k;
+
+    notae = (HerosNota*)piscina_allocare_ordinatum(l->piscina,
+        (memoriae_index)(NOTAE_MAXIMAE + I) * magnitudo(HerosNota), IV);
+    si (!notae)
+    {
+        (vacuum)_recusare(l, ZEPHYRUM, "out of memory", NIHIL, "");
+        redde NIHIL;
+    }
+    per (k = ZEPHYRUM; k < _liberorum(nodus); k++)
+    {
+        constans StmlNodus* x = _liber(nodus, k);
+           constans chorda* pars;
+                 HerosNota  nota;
+
+        si (x->genus != STML_NODUS_ELEMENTUM)
+        {
+            perge;
+        }
+        si (!_est(x->titulus, "nota"))
+        {
+            (vacuum)_recusare(l, x->linea, "unknown element <",
+                x->titulus, ">");
+            redde NIHIL;
+        }
+        pars = stml_attributum_capere(x, "pars");
+        si (!_licita(l, x, NOTAE))
+        {
+            redde NIHIL;
+        }
+        si (n == NOTAE_MAXIMAE)
+        {
+            (vacuum)_recusare(l, x->linea,
+                "too many notes in this move",
+                NIHIL, "");
+            redde NIHIL;
+        }
+        nota.pars = pars ? heros_mores_partem_invenire(
+            (constans character*)pars->datum, pars->mensura)
+            : (i32)PARTES;
+        si (nota.pars == (i32)PARTES)
+        {
+            (vacuum)_recusare(l, x->linea, "there is no body part '",
+                pars, "'");
+            redde NIHIL;
+        }
+        si (   !_numeri(l, x, "tempus", I, VERUM, "needs 1 number",
+                &nota.tempus)
+            || !_numeri(l, x, "v", IV, VERUM, "needs 4 numbers",
+                nota.v))
+        {
+            redde NIHIL;
+        }
+        si (!(nota.tempus >= 0.0f && nota.tempus <= duratio))
+        {
+            character causa[LXIV];
+
+            sprintf(causa, "must be from 0 to %.2f", (f64)duratio);
+            (vacuum)_recusare_attributum(l, x, "tempus", causa);
+            redde NIHIL;
+        }
+        si (   n && notae[n - I].pars == nota.pars
+            && !(nota.tempus > notae[n - I].tempus))
+        {
+            (vacuum)_recusare_attributum(l, x, "tempus",
+                "must be later than the note before it");
+            redde NIHIL;
+        }
+        si (!n || notae[n - I].pars != nota.pars)
+        {
+            i32 j;
+
+            per (j = ZEPHYRUM; j < n; j++)
+            {
+                si (notae[j].pars == nota.pars)
+                {
+                    (vacuum)_recusare(l, x->linea, "the notes of '",
+                        pars, "' must stand together");
+            redde NIHIL;
+                }
+            }
+        }
+        notae[n++] = nota;
+    }
+    memset(&notae[n], ZEPHYRUM, magnitudo(HerosNota));
+    notae[n].tempus  = -1.0f;
+    notae[n].pars    = (i32)PARTES;
+    redde notae;
+}
+
 interior b32
 _gestum_legere (
                  Lector* l,
@@ -804,15 +909,12 @@ _gestum_legere (
     hic_manens constans character* constans LICITA[] = {
         "titulus", NIHIL
     };
-    hic_manens constans character* constans NOTAE[] = {
-        "tempus", "pars", "v", NIHIL
-    };
-    constans chorda* titulus = stml_attributum_capere(nodus, "titulus");
-          HerosNota* notae;
-          character* litterae;
-                f32  duratio;
-                i32  n = ZEPHYRUM;
-                i32  k;
+       constans chorda* titulus = stml_attributum_capere(nodus,
+           "titulus");
+    constans HerosNota* notae;
+             character* litterae;
+                   f32  duratio;
+                   i32  k;
 
     si (!_licita(l, nodus, LICITA))
     {
@@ -829,83 +931,11 @@ _gestum_legere (
         redde _recusare(l, nodus->linea, "there is no move '", titulus,
             "'");
     }
-    notae = (HerosNota*)piscina_allocare_ordinatum(l->piscina,
-        (memoriae_index)(NOTAE_MAXIMAE + I) * magnitudo(HerosNota), IV);
+    notae = _notas_legere(l, nodus, duratio);
     si (!notae)
     {
-        redde _recusare(l, ZEPHYRUM, "out of memory", NIHIL, "");
+        redde FALSUM;
     }
-    per (k = ZEPHYRUM; k < _liberorum(nodus); k++)
-    {
-        constans StmlNodus* x = _liber(nodus, k);
-           constans chorda* pars;
-                 HerosNota  nota;
-
-        si (x->genus != STML_NODUS_ELEMENTUM)
-        {
-            perge;
-        }
-        si (!_est(x->titulus, "nota"))
-        {
-            redde _recusare(l, x->linea, "unknown element <",
-                x->titulus, ">");
-        }
-        pars = stml_attributum_capere(x, "pars");
-        si (!_licita(l, x, NOTAE))
-        {
-            redde FALSUM;
-        }
-        si (n == NOTAE_MAXIMAE)
-        {
-            redde _recusare(l, x->linea, "too many notes in this move",
-                NIHIL, "");
-        }
-        nota.pars = pars ? heros_mores_partem_invenire(
-            (constans character*)pars->datum, pars->mensura)
-            : (i32)PARTES;
-        si (nota.pars == (i32)PARTES)
-        {
-            redde _recusare(l, x->linea, "there is no body part '",
-                pars, "'");
-        }
-        si (   !_numeri(l, x, "tempus", I, VERUM, "needs 1 number",
-                &nota.tempus)
-            || !_numeri(l, x, "v", IV, VERUM, "needs 4 numbers",
-                nota.v))
-        {
-            redde FALSUM;
-        }
-        si (!(nota.tempus >= 0.0f && nota.tempus <= duratio))
-        {
-            character causa[LXIV];
-
-            sprintf(causa, "must be from 0 to %.2f", (f64)duratio);
-            redde _recusare_attributum(l, x, "tempus", causa);
-        }
-        si (   n && notae[n - I].pars == nota.pars
-            && !(nota.tempus > notae[n - I].tempus))
-        {
-            redde _recusare_attributum(l, x, "tempus",
-                "must be later than the note before it");
-        }
-        si (!n || notae[n - I].pars != nota.pars)
-        {
-            i32 j;
-
-            per (j = ZEPHYRUM; j < n; j++)
-            {
-                si (notae[j].pars == nota.pars)
-                {
-                    redde _recusare(l, x->linea, "the notes of '",
-                        pars, "' must stand together");
-                }
-            }
-        }
-        notae[n++] = nota;
-    }
-    memset(&notae[n], ZEPHYRUM, magnitudo(HerosNota));
-    notae[n].tempus  = -1.0f;
-    notae[n].pars    = (i32)PARTES;
     per (k = ZEPHYRUM; k < l->gestuum && strcmp(l->gestus[k].titulus,
         litterae) != ZEPHYRUM; k++)
     {
@@ -917,6 +947,77 @@ _gestum_legere (
     l->gestus[k].titulus  = litterae;
     l->gestus[k].notae    = notae;
     l->gestuum            = k == l->gestuum ? k + I : l->gestuum;
+    redde VERUM;
+}
+
+/* otium aut ex tabula (genus) aut hic scriptum: titulus, duratio
+ * cum notis; eiusdem tituli prius vincitur */
+interior b32
+_otium_legere (
+                 Lector* l,
+     constans StmlNodus* nodus)
+{
+    hic_manens constans character* constans LICITA[] = {
+        "titulus", "duratio", "genus", NIHIL
+    };
+      constans chorda* titulus = stml_attributum_capere(nodus,
+          "titulus");
+      constans chorda* genus = stml_attributum_capere(nodus, "genus");
+           HerosOtium  otium;
+                  i32  k;
+
+    si (!_licita(l, nodus, LICITA))
+    {
+        redde FALSUM;
+    }
+    si (genus)
+    {
+        constans HerosOtium* commune = heros_otium_invenire(
+            (constans character*)genus->datum, genus->mensura);
+
+        si (!commune)
+        {
+            redde _recusare(l, nodus->linea, "there is no idle move '",
+                genus, "'");
+        }
+        otium = *commune;
+    }
+    alioquin
+    {
+        si (!titulus || !titulus->mensura || titulus->mensura > XXXII)
+        {
+            redde _recusare_attributum(l, nodus, "titulus",
+                "needs 1 to 32 letters");
+        }
+        otium.titulus = chorda_ut_cstr(*titulus, l->piscina);
+        si (!_numeri(l, nodus, "duratio", I, VERUM, "needs 1 number",
+            &otium.duratio))
+        {
+            redde FALSUM;
+        }
+        si (!(   otium.duratio >= HEROIS_OTII_BREVISSIMUM
+              && otium.duratio <= HEROIS_OTII_LONGISSIMUM))
+        {
+            redde _recusare_attributum(l, nodus, "duratio",
+                "must be from 1.5 to 12 seconds");
+        }
+        otium.notae = _notas_legere(l, nodus, otium.duratio);
+        si (!otium.notae)
+        {
+            redde FALSUM;
+        }
+    }
+    per (k = ZEPHYRUM; k < l->otiorum && strcmp(l->otia[k].titulus,
+        otium.titulus) != ZEPHYRUM; k++)
+    {
+    }
+    si (k == OTIA_MAXIMA)
+    {
+        redde _recusare(l, nodus->linea, "too many idle moves", NIHIL,
+            "");
+    }
+    l->otia[k] = otium;
+    l->otiorum = k == l->otiorum ? k + I : l->otiorum;
     redde VERUM;
 }
 
@@ -1010,6 +1111,10 @@ _figuram_legere (
         alioquin si (_est(n->titulus, "gestus"))
         {
             bene = _gestum_legere(l, n);
+        }
+        alioquin si (_est(n->titulus, "otium"))
+        {
+            bene = _otium_legere(l, n);
         }
         alioquin si (_est(n->titulus, "pictura"))
         {
@@ -1646,7 +1751,9 @@ _struere (
         figura->gestus   = g;
         figura->gestuum  = l->gestuum;
     }
-    figura->statua = incola_fabrica_finire(f, figura->corpus.scala);
+    figura->otia     = l->otia;
+    figura->otiorum  = l->otiorum;
+    figura->statua   = incola_fabrica_finire(f, figura->corpus.scala);
     si (!figura->statua)
     {
         redde _recusare(l, ZEPHYRUM,
@@ -1656,9 +1763,9 @@ _struere (
     figura->statua->nodi[HEROIS_BACULUM].scala    = nulla;
     figura->statua->nodi[HEROIS_SCINTILLA].scala  = nulla;
     figura->statua->nodi[HEROIS_RUTABULUM].scala  = nulla;
-    si (!heros_motus_morati_addere(figura->statua,
+    si (!heros_motus_otiosi_addere(figura->statua,
         figura->latus_vestis, &l->mores, l->gestus, l->gestuum,
-        l->piscina))
+        l->otia, l->otiorum, l->piscina))
     {
         figura->statua = NIHIL;
         redde _recusare(l, ZEPHYRUM, "the moves do not fit this body",

@@ -27,4 +27,15 @@ heros_gestum_scribere (
                    i32  numerus,
                Piscina* piscina);
 
+/* idem pro <otium titulus="..." duratio="...">; post communia positum
+ * (<otium genus=.../>) eiusdem tituli commune vincit */
+chorda
+heros_otium_scribere (
+                chorda  textus,
+    constans character* titulus,
+                   f32  duratio,
+    constans HerosNota* notae,
+                   i32  numerus,
+               Piscina* piscina);
+
 #endif /* HEROS_GESTUS_H */

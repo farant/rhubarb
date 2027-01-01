@@ -198,6 +198,8 @@ const AX=(n,lo,hi,s)=>({n,lo,hi,s:s||.01}),PS={
  pes_dex:['Right foot',AX('sideways',-1,1),AX('up',0,2),AX('forward',-1.4,1.4),AX('toes down',-90,90,1)],
  baculum:['Stick',AX('points sideways',-1,1),AX('points up',-1,1),AX('points forward',-1,1)],
  rutabulum:['Poker',AX('points sideways',-1,1),AX('points up',-1,1),AX('points forward',-1,1)],
+ focale:['Scarf or whistle',AX('points sideways',-1,1),AX('points up',-1,1),AX('points forward',-1,1),AX('how much',0,1)],
+ flamma:['Flame',AX('bigger',-1,2)],
  ventus:['Wind on tail and clothes',AX('sideways',-20,20,.5),AX('up',-20,20,.5),AX('forward',-20,20,.5)]};
 /* wall_shuffle_right and the like are wall_shuffle_left seen in a mirror: show what the eye sees */
 const swap={manus_sin:'manus_dex',manus_dex:'manus_sin',pes_sin:'pes_dex',pes_dex:'pes_sin'},nt=()=>NT&&NT[D.moves[mv].n],

@@ -45,6 +45,18 @@ heros_motus_morati_addere (
                      i32  gestuum,
                  Piscina* piscina);
 
+/* idem; otia post cyclos communes adduntur */
+b32
+heros_motus_otiosi_addere (
+                  Statua* statua,
+                     f32  latus_vestis,
+     constans HerosMores* mores,
+    constans HerosGestus* gestus,
+                     i32  gestuum,
+     constans HerosOtium* otia,
+                     i32  otiorum,
+                 Piscina* piscina);
+
 /* secundae cycli communis; -1: nullus ita vocatur */
 f32
 heros_motus_duratio (

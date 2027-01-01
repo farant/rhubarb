@@ -654,6 +654,38 @@ _sectio_tinctura (
 }
 
 interior vacuum
+_sectio_otium (
+    CredoContextus* ctx)
+{
+    HerosFigura a = _legere("<figura titulus=\"x\" ex=\"fox\">"
+        "<otium titulus=\"salutat\" duratio=\"5\">"
+        "<nota tempus=\"2\" pars=\"manus_sin\""
+        " v=\"0.8 3 0.1 0\"/>"
+        "<nota tempus=\"2\" pars=\"focale\" v=\"0 1 0 1\"/>"
+        "</otium></figura>");
+    s32 c;
+
+    (vacuum)ctx;
+    CREDO_NON_NIHIL(a.statua);
+    CREDO_GRADUS("otium proprium; otia vulpis manent");
+    c = _cyclus(a.statua, "otium_salutat");
+    CREDO_MAIOR_AUT_AEQUALIS_S32(c, ZEPHYRUM);
+    CREDO_MAIOR_AUT_AEQUALIS_S32(_cyclus(a.statua, "otium_prospicit"),
+        ZEPHYRUM);
+    CREDO_VERUM(_prope(a.statua->cycli[c].duratio, 5.0f, 0.0001f));
+    CREDO_GRADUS("a quiete incipit, manum tollit, in quietem redit");
+    CREDO_VERUM(_prope(_sedes(a.statua, "otium_salutat", 0.0f,
+        HEROIS_MANUS_SINISTRA).y, _sedes(a.statua, "idle", 0.0f,
+            HEROIS_MANUS_SINISTRA).y, 0.001f));
+    CREDO_VERUM(_sedes(a.statua, "otium_salutat", 2.0f,
+        HEROIS_MANUS_SINISTRA).y > 1.3f * _sedes(a.statua, "idle",
+            0.0f, HEROIS_MANUS_SINISTRA).y);
+    CREDO_VERUM(_prope(_sedes(a.statua, "otium_salutat", 4.99f,
+        HEROIS_MANUS_SINISTRA).y, _sedes(a.statua, "idle", 0.0f,
+            HEROIS_MANUS_SINISTRA).y, 0.01f));
+}
+
+interior vacuum
 _sectio_recusat (
     CredoContextus* ctx)
 {
@@ -689,6 +721,12 @@ _sectio_recusat (
         { "<figura titulus=\"x\"/>", "no shapes", ZEPHYRUM },
         { "<figura titulus=\"x\"><mores saltus=\"2\"/></figura>",
           "must be from 0 to 1", I },
+        { "<figura titulus=\"x\"><otium genus=\"vulpes.salit\"/>"
+          "</figura>", "there is no idle move 'vulpes.salit'", I },
+        { "<figura titulus=\"x\"><otium titulus=\"a\" duratio=\"1\"/>"
+          "</figura>", "must be from 1.5 to 12 seconds", I },
+        { "<figura titulus=\"x\"><otium duratio=\"4\"/></figura>",
+          "needs 1 to 32 letters", I },
         { "<figura titulus=\"x\"><gestus titulus=\"salta\"/></figura>",
           "there is no move 'salta'", I },
         { "<figura titulus=\"x\"><gestus titulus=\"idle\">\n"
@@ -832,6 +870,21 @@ _sectio_gestus (
         piscina_suitae), "idle", UNA, I, piscina_suitae);
     CREDO_AEQUALIS_I32(c.mensura, ZEPHYRUM);
 
+    CREDO_GRADUS("otium proprium post commune, durationem suam tenet");
+    c = heros_otium_scribere(chorda_ex_literis(
+        "<figura titulus=\"p\" ex=\"fox\">\n"
+        "  <otium genus=\"vulpes.prospicit\"/>\n</figura>",
+        piscina_suitae), "prospicit", 5.6f, UNA, I, piscina_suitae);
+    CREDO_VERUM(_idem(c, "<figura titulus=\"p\" ex=\"fox\">\n"
+        "  <otium genus=\"vulpes.prospicit\"/>\n"
+        "  <otium titulus=\"prospicit\" duratio=\"5.6\">\n"
+        "    <nota pars=\"caput\" tempus=\"0\" v=\"10 20 0 0\"/>\n"
+        "  </otium>\n</figura>"));
+    f = heros_descriptionem_legere(c, heros_fons_directorii,
+        heroes, piscina_suitae);
+    CREDO_NON_NIHIL(f.statua);
+    CREDO_AEQUALIS_I32(f.otiorum, II);
+
     CREDO_GRADUS("notae communes cuique parti, tempore crescentes");
     n = heros_motus_notas_legere(NIHIL, "walk", (i32)PARS_PES_S, notae,
         XXXII);
@@ -863,6 +916,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "gestus", _sectio_gestus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "tinctura", _sectio_tinctura, NIHIL, NIHIL, NIHIL, NIHIL },
     { "officina", _sectio_officina, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "otium", _sectio_otium, NIHIL, NIHIL, NIHIL, NIHIL },
     { "recusat", _sectio_recusat, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

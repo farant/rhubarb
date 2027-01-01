@@ -104,7 +104,9 @@ _titulum_habet (
 interior vacuum
 _notas_scribere (
      ChordaAedificator* a,
+    constans character* elementum,
     constans character* titulus,
+                   f32  duratio,
     constans HerosNota* notae,
                    i32  numerus,
     constans character* finis)
@@ -112,8 +114,15 @@ _notas_scribere (
     character linea[CCLVI];
           i32 k;
 
-    sprintf(linea, "  <gestus titulus=\"%.64s\">%s", titulus, finis);
+    sprintf(linea, "  <%.16s titulus=\"%.64s\"", elementum, titulus);
     (vacuum)chorda_aedificator_appendere_literis(a, linea);
+    si (duratio > 0.0f)
+    {
+        sprintf(linea, " duratio=\"%.4g\"", (f64)duratio);
+        (vacuum)chorda_aedificator_appendere_literis(a, linea);
+    }
+    (vacuum)chorda_aedificator_appendere_literis(a, ">");
+    (vacuum)chorda_aedificator_appendere_literis(a, finis);
     per (k = ZEPHYRUM; k < numerus; k++)
     {
         constans HerosNota* n = &notae[k];
@@ -125,14 +134,16 @@ _notas_scribere (
             (f64)n->v[III], finis);
         (vacuum)chorda_aedificator_appendere_literis(a, linea);
     }
-    sprintf(linea, "  </gestus>%s", finis);
+    sprintf(linea, "  </%.16s>%s", elementum, finis);
     (vacuum)chorda_aedificator_appendere_literis(a, linea);
 }
 
-chorda
-heros_gestum_scribere (
+interior chorda
+_elementum_scribere (
                 chorda  textus,
+    constans character* elementum,
     constans character* titulus,
+                   f32  duratio,
     constans HerosNota* notae,
                    i32  numerus,
                Piscina* piscina)
@@ -142,12 +153,16 @@ heros_gestum_scribere (
                 chorda  pars;
      ChordaAedificator* a;
     constans character* finis;
+             character  caput[XXXII];
+             character  clausum[XXXII];
                    i32  ab;
                    i32  ad;
                    i32  k;
                    b32  clausa = FALSUM;   /* "<figura .../>" */
 
     memset(&nulla, ZEPHYRUM, magnitudo(nulla));
+    sprintf(caput, "<%.16s", elementum);
+    sprintf(clausum, "</%.16s>", elementum);
     x.t = (constans character*)textus.datum;
     x.n = textus.mensura;
     per (k = ZEPHYRUM; k < numerus; k++)
@@ -158,24 +173,24 @@ heros_gestum_scribere (
         }
     }
     finis  = _quaerere(&x, ZEPHYRUM, "\r\n") < x.n ? "\r\n" : "\n";
-    /* gestus eiusdem tituli, cum linea sua tota */
-    ab = _quaerere(&x, ZEPHYRUM, "<gestus");
+    /* elementum eiusdem tituli, cum linea sua tota */
+    ab = _quaerere(&x, ZEPHYRUM, caput);
     dum (   ab < x.n && !_titulum_habet(&x, ab, _post_caput(&x, ab),
         titulus))
     {
-        ab = _quaerere(&x, ab + I, "<gestus");
+        ab = _quaerere(&x, ab + I, caput);
     }
     si (ab < x.n)
     {
         ad = _post_caput(&x, ab);
         si (x.t[ad - II] != '/')
         {
-            ad = _quaerere(&x, ad, "</gestus>");
+            ad = _quaerere(&x, ad, clausum);
             si (ad == x.n)
             {
                 redde nulla;
             }
-            ad += IX;
+            ad += (i32)strlen(clausum);
         }
         dum (ab && (x.t[ab - I] == ' ' || x.t[ab - I] == '\t'))
         {
@@ -229,7 +244,8 @@ heros_gestum_scribere (
     }
     si (numerus)
     {
-        _notas_scribere(a, titulus, notae, numerus, finis);
+        _notas_scribere(a, elementum, titulus, duratio, notae,
+            numerus, finis);
     }
     si (clausa)
     {
@@ -242,4 +258,29 @@ heros_gestum_scribere (
         redde nulla;
     }
     redde chorda_aedificator_finire(a);
+}
+
+chorda
+heros_gestum_scribere (
+                chorda  textus,
+    constans character* titulus,
+    constans HerosNota* notae,
+                   i32  numerus,
+               Piscina* piscina)
+{
+    redde _elementum_scribere(textus, "gestus", titulus, 0.0f, notae,
+        numerus, piscina);
+}
+
+chorda
+heros_otium_scribere (
+                chorda  textus,
+    constans character* titulus,
+                   f32  duratio,
+    constans HerosNota* notae,
+                   i32  numerus,
+               Piscina* piscina)
+{
+    redde _elementum_scribere(textus, "otium", titulus, duratio, notae,
+        numerus, piscina);
 }
