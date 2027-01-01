@@ -136,9 +136,9 @@
  * -tuber S       PICTURA SIMPLEX ("potato"): S est series quadrorum
  *                ("0", "100,200") in quibus vertitur, ut clavis F3.
  *                Sine optione valet quod homo elegit: clavis F3
- *                ubique, aut in indice personarum sinistrorsum et
- *                dextrorsum. In tabula communi "pictura.tuber" est
- *                et servatur. -qualitas eam vincit
+ *                ubique, aut in indice personarum Tab (View).
+ *                In tabula communi "pictura.tuber" est et servatur.
+ *                -qualitas eam vincit
  * -charta N      charta graphica N-ta systematis (Direct3D, a I)
  * -ficta S       MODERAMEN FICTUM in fenestra (ad imagines sine
  *                manu capiendas): S est series segmentorum puncto
@@ -249,8 +249,8 @@
  *                persona paulum iacet, deinde ibidem surgit. Tempus
  *                anni tunc crux sursum mutat (aut clavis
  *                k), aciem clavis b. Baculus dexter pressus aut U
- *                tabellam artium aperit; gigas victus punctum dat
- *                (artes.puncta.*). Raro, in locis solis sub rupibus,
+ *                tabellam artium aperit; victi experientiam dant
+ *                (artes.experientia.*). Raro, in locis solis sub rupibus,
  *                GIGAS muscosus ut acervus saxorum iacet et surgit si
  *                accedis (mores gigas.*; quam crebro: gigantes.pars).
  *                0: nulla, claves ut antea. Cum
@@ -4940,6 +4940,7 @@ _pugnae_gradum_ornare (
 {
     Cursus* cursus = (Cursus*)contextus;
 
+    experientia_victos_numerare(pugna, cursus->artium.victi);
     ambulator_pugna_picturam_gradui(cursus->pugnae_pictura, pugna);
     si (cursus->pugnae_sonant)
     {
@@ -9050,6 +9051,17 @@ _lucem_quadri (
     _foramina_in_lucem(cursus, &lux);
     _aciem_in_lucem(cursus, oculus, &lux);
     _aquam_in_lucem(cursus, &lux);
+    si (cursus->undae_valet && _in_terra(cursus))
+    {
+        constans MundusLusor* l = &cursus->ambulator.latus.lusor;
+
+        /* oculus undae per comas arborum celeriter fertur */
+        lux.frondes[ZEPHYRUM]  = l->corpus.x;
+        lux.frondes[I]         = l->corpus.y + l->forma.altitudo
+            * MUNDUS_OCULI_SCOPUS;
+        lux.frondes[II]        = l->corpus.z;
+        lux.frondes[III]       = unda_lusor_frondes(&cursus->unda.lusor);
+    }
     si (cursus->ambulator.latus.lusor.oculi_locatus)
     {
         constans MundusLusor* l = &cursus->ambulator.latus.lusor;
@@ -12377,28 +12389,37 @@ _artes_agere (
     ambulator_pingendum_ponere(&cursus->ambulator);
 }
 
-/* gigas sub caelo victus: puncta artium, statim servata */
+/* experientia sub caelo collecta; gradus novus statim servatur */
 interior b32
 _victoriam_curare (
     Cursus* cursus,
        b32  victus_prior,
        s64  ms)
 {
-    si (cursus->artium.praemium.restat > 0.0f)
+    b32 patebat  = cursus->artium.experientia.restat > 0.0f;
+    s32 prior    = experientia_gradus(&cursus->possessiones.artes);
+
+    si (cursus->pugna.gigas.victus && !victus_prior)
     {
-        artes_praemium_promovere(&cursus->artium.praemium,
-            (f32)ms / 1000.0f);
-        ambulator_pingendum_ponere(&cursus->ambulator);
+        cursus->artium.victi[EXPERIENTIA_GIGAS]++;
     }
-    si (   cursus->pugna.gigas.victus && !victus_prior
-        && artes_praemium_dare(&cursus->artium.praemium,
-            &cursus->possessiones.artes, &cursus->constitutio.artes,
-            ARTES_VICTUS_GIGAS))
+    si (ambulator_artes_victos_curare(&cursus->artium,
+        &cursus->possessiones.artes, &cursus->constitutio.artes,
+        (f32)ms / 1000.0f))
     {
         _possessiones_condere(cursus);
+    }
+    si (   cursus->pugnae_sonant
+        && experientia_gradus(&cursus->possessiones.artes) > prior)
+    {
+        ambulator_pugna_nummum_sonare(&cursus->pugnae_soni,
+            &cursus->sonus);
+    }
+    si (patebat || cursus->artium.experientia.restat > 0.0f)
+    {
         ambulator_pingendum_ponere(&cursus->ambulator);
     }
-    redde cursus->artium.praemium.restat > 0.0f;
+    redde cursus->artium.experientia.restat > 0.0f;
 }
 
 /* campanae: hora ludi, auditor quo oculus spectat (ut _sonum_curare) */

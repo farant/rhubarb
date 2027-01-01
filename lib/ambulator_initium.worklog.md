@@ -31,3 +31,13 @@ hid the town behind a dozen options.
   and with `-editiones 0`.
 - `chorda_ut_cstr` returns NIHIL for an empty chorda, not "". `_exemplar`
   in the library covers it; the first test run crashed there.
+
+## 2026-12-31 (evening) - Potato by accident
+
+Fran, first evening with the short command: "is it possible it's in
+potato mode or something". The settings log showed `pictura.tuber`
+flipped seven times in seven seconds in the start menu. Left and right
+changed the picture, while the World line below it wanted LB/RB. Now left
+and right (and LB/RB, `,` and `.`) change the world; the picture has View
+or Tab. A value that is stored and changes the whole look must not sit on
+the direction keys.

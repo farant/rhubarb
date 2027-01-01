@@ -102,6 +102,14 @@ pixelum f4 pixela (Vertex v)
             v.uv, f4(uv_x, uv_y)).rgb), procul(uv_x, uv_y));
     }
     /* signa et foramina: ut in lucidus.umbrator */
+    si (signa > 255.5)
+    {
+        si (fronde_excisum(v.oculi, pixeli) > 0.5)
+        {
+            excide;
+        }
+        signa = signa - 256.0;
+    }
     si (signa > 127.5)
     {
         si (parvo_excisum(v.oculi, pixeli) > 0.5)

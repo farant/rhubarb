@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2643 questions in 751 units · quomodo 1505 · cur 357 · quid 364 · possumne 417</p>
+<p class="nota">2645 questions in 752 units · quomodo 1507 · cur 357 · quid 364 · possumne 417</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -228,6 +228,7 @@
 <li><a href="#excerptum">excerptum</a> <span class="nota">3</span></li>
 <li><a href="#exemplar">exemplar</a> <span class="nota">3</span></li>
 <li><a href="#exemplaria">exemplaria</a> <span class="nota">5</span></li>
+<li><a href="#experientia">experientia</a> <span class="nota">2</span></li>
 <li><a href="#explicatio">explicatio</a> <span class="nota">3</span></li>
 <li><a href="#explosio">explosio</a> <span class="nota">2</span></li>
 <li><a href="#extensio">extensio</a> <span class="nota">3</span></li>
@@ -294,6 +295,7 @@
 <li><a href="#harena_merces_pictura">harena_merces_pictura</a> <span class="nota">1</span></li>
 <li><a href="#harena_merces_scriptura">harena_merces_scriptura</a> <span class="nota">1</span></li>
 <li><a href="#harena_musica">harena_musica</a> <span class="nota">2</span></li>
+<li><a href="#harena_ordo">harena_ordo</a> <span class="nota">2</span></li>
 <li><a href="#harena_pictura">harena_pictura</a> <span class="nota">1</span></li>
 <li><a href="#harena_saltus">harena_saltus</a> <span class="nota">3</span></li>
 <li><a href="#harena_saltus_campus">harena_saltus_campus</a> <span class="nota">1</span></li>
@@ -3276,6 +3278,15 @@
 <div class="responsum">It was moved verbatim out of lib/delineare.c on 2026-10-09 so the command rasterizers (the vicus focus indicator) could use the same patterns without the legacy painter. delineare still reads it through exemplar_obtinere. Adding a library the legacy painter uses means updating three hand-written or generated build lists (ludus_tessera and tessera compile_probationes.sh, tessera/musivum_fontes_generata.sh).<br><span class="nota">symbolum <code>exemplar_obtinere</code> <code>exemplar_punctum</code> · via <a href="../lib/exemplaria.worklog.md"><code>lib/exemplaria.worklog.md</code></a></span></div></li>
 </ol>
 
+<h2 id="experientia">experientia</h2>
+<p class="nota"><a href="../include/experientia.h"><code>include/experientia.h</code></a> · <a href="../lib/experientia.interrogationes.stml"><code>lib/experientia.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="experientia-1"><span class="status">quomodo</span>how do I award experience points for something the player did?
+<div class="responsum">Call experientia_dare with one of the ExperientiaFons values and how many, or experientia_addere with a number of your own for something that is not a monster. Both return VERUM when the level rose: save then. Small gains are saved when experientia_curare returns VERUM, as the bar goes away. Monsters that die in a pugna are counted already.<br><span class="nota">symbolum <code>experientia_dare</code> <code>experientia_addere</code> <code>experientia_curare</code> · via <a href="../probationes/probatio_experientia.c"><code>probationes/probatio_experientia.c</code></a></span></div></li>
+<li id="experientia-2"><span class="status">quomodo</span>how do I find out the character's level?
+<div class="responsum">experientia_gradus with the character's Artes. The level is not stored: it is the number of skill points earned plus one.<br><span class="nota">symbolum <code>experientia_gradus</code> · via <a href="../probationes/probatio_experientia.c"><code>probationes/probatio_experientia.c</code></a></span></div></li>
+</ol>
+
 <h2 id="explicatio">explicatio</h2>
 <p class="nota"><a href="../include/explicatio.h"><code>include/explicatio.h</code></a> · <a href="../lib/explicatio.interrogationes.stml"><code>lib/explicatio.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -4062,6 +4073,15 @@
 <div class="responsum">sonus_musicus remembers the piece it interrupted and the bar it was in. When the same piece is asked for next, it goes on from the start of that bar.<br><span class="nota">symbolum <code>sonus_musicus_petere</code></span></div></li>
 </ol>
 
+<h2 id="harena_ordo">harena_ordo</h2>
+<p class="nota"><a href="../include/harena_ordo.h"><code>include/harena_ordo.h</code></a> · <a href="../lib/harena_ordo.interrogationes.stml"><code>lib/harena_ordo.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="harena_ordo-1"><span class="status">quid</span>which kind of level comes on which dungeon floor?
+<div class="responsum">Floor 1 and every third floor (boss) are ordinary ones, minecarts are on 5, 11, 17 and so on. Every other floor is drawn with the seed from the kinds that this depth and this player allow, never the same family twice in a row; a kind not seen for long becomes more likely.<br><span class="nota">symbolum <code>harena_ordo_locus</code> · via <a href="../lib/harena_ordo.c"><code>lib/harena_ordo.c</code></a></span></div></li>
+<li id="harena_ordo-2"><span class="status">quomodo</span>how do I add a new kind of dungeon level?
+<div class="responsum">Add a value to HarenaDescensusLocus, a line to TABULA in lib/harena_ordo.c (family, first floor, which kind must come before it) and, in _mores_ordinis of lib/harena_descensus.c, about how many floors lie between two of them. Start the level in _pro_hypogeo_incipere there.<br><span class="nota">symbolum <code>harena_ordo_locus</code> · via <a href="../lib/harena_ordo.c"><code>lib/harena_ordo.c</code></a></span></div></li>
+</ol>
+
 <h2 id="harena_pictura">harena_pictura</h2>
 <p class="nota"><a href="../include/harena_pictura.h"><code>include/harena_pictura.h</code></a> · <a href="../lib/harena_pictura.interrogationes.stml"><code>lib/harena_pictura.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -4075,7 +4095,7 @@
 <li id="harena_saltus-1"><span class="status">quomodo</span>how do I play a dungeon floor from the side, as a platformer?
 <div class="responsum">Start with harena_saltus_incipere, then call harena_saltus_gradi once per step instead of pugna_gradi. The Pugna keeps the hearts and tells the picture and the sounds what happened. When harena_saltus_peractum is true, go on to the next floor.<br><span class="nota">symbolum <code>harena_saltus_incipere</code> · via <a href="../lib/harena_saltus.c"><code>lib/harena_saltus.c</code></a></span></div></li>
 <li id="harena_saltus-2"><span class="status">quomodo</span>which dungeon floors are played from the side?
-<div class="responsum">Floor 2 and then one in every harena.saltus.per floors, but never a floor whose number divides by three, because the boss lives there. Zero means none.<br><span class="nota">symbolum <code>harena_saltus_solum_est</code> · via <a href="../lib/harena_saltus.c"><code>lib/harena_saltus.c</code></a></span></div></li>
+<div class="responsum">The seed decides, see harena_ordo: about one in twice harena.saltus.per floors, but never a floor whose number divides by three, because the boss lives there. Zero means none.<br><span class="nota">symbolum <code>harena_ordo_locus</code> · via <a href="../lib/harena_ordo.c"><code>lib/harena_ordo.c</code></a></span></div></li>
 <li id="harena_saltus-3"><span class="status">quomodo</span>what happens when a player falls on a platforming floor?
 <div class="responsum">A fall or spikes cost one heart, and the player comes back at the last lantern that anyone reached. With no hearts left the player lies there until the other stands beside them for two seconds. When nobody stands, call harena_saltus_resurgere.<br><span class="nota">symbolum <code>harena_saltus_gradi</code> · via <a href="../lib/harena_saltus.c"><code>lib/harena_saltus.c</code></a></span></div></li>
 </ol>
@@ -4109,7 +4129,7 @@
 <li id="harena_vorago-1"><span class="status">quomodo</span>how do I play a floor where the player is a hole?
 <div class="responsum">Start with harena_vorago_incipere, call harena_vorago_gradi once per step with the wishes of the players (x and z move the hole; in the last room they move the players again, see harena_vorago_persona), and when harena_vorago_peractum is true, go on to the next floor. Free it with harena_vorago_dimittere.<br><span class="nota">symbolum <code>harena_vorago_incipere</code> · via <a href="../lib/harena_vorago.c"><code>lib/harena_vorago.c</code></a></span></div></li>
 <li id="harena_vorago-2"><span class="status">quid</span>which dungeon floors are hole floors?
-<div class="responsum">Floor 4 and then every so many floors (setting harena.vorago.per), but never a floor with the golem boss.<br><span class="nota">symbolum <code>harena_vorago_solum_est</code> · via <a href="../lib/harena_vorago.c"><code>lib/harena_vorago.c</code></a></span></div></li>
+<div class="responsum">The seed decides, see harena_ordo: about one in harena.vorago.per floors, but never a floor with a boss or a minecart. The toy castle takes turns with the other holes.<br><span class="nota">symbolum <code>harena_ordo_locus</code> · via <a href="../lib/harena_ordo.c"><code>lib/harena_ordo.c</code></a></span></div></li>
 </ol>
 
 <h2 id="harena_vorago_aula">harena_vorago_aula</h2>
@@ -6400,8 +6420,47 @@
 <div class="responsum">Make an OppidumLocatio from the tower's point, the height that counts as zero, and one of 16 directions. The town generator never knows about the turn: give it oppidum_locatio_altitudo as its ground, draw its statues with oppidum_locatio_matrix, and turn the sun into the town's axes with oppidum_locatio_solem_in_oppidum before any props are planned. Points go there and back with oppidum_locatio_in_mundum and oppidum_locatio_in_oppidum: exact for the four quarter turns, at most 1/64 off for the others.<br><span class="nota">symbolum <code>oppidum_locatio</code> <code>oppidum_locatio_in_mundum</code> <code>oppidum_locatio_in_oppidum</code> <code>oppidum_locatio_matrix</code> <code>oppidum_locatio_solem_in_oppidum</code> <code>oppidum_locatio_altitudo</code> <code>OppidumLocatio</code> · via <a href="../include/oppidum_locatio.h"><code>include/oppidum_locatio.h</code></a></span></div></li>
 </ol>
 
+<h2 id="oppidum_ripa">oppidum_ripa</h2>
+<p class="nota"><a href="../include/oppidum_ripa.h"><code>include/oppidum_ripa.h</code></a> · <a href="../lib/oppidum_ripa.interrogationes.stml"><code>lib/oppidum_ripa.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="oppidum_ripa-1"><span class="status">quomodo</span>how do I get a walkable way from a cliff town down to the river?
+<div class="responsum">Call oppidum_viam_ripae_ducere with the town, its supporting wall and a function that tells the height of the water. It searches the cheapest stepped way from the cart road outside the lower gate to the bank, never cutting into the ground and keeping clear of houses, walls and roads. If no way exists, adest is FALSUM. The way is an OppidumTaenia like all other stairs of the town.<br><span class="nota">symbolum <code>oppidum_viam_ripae_ducere</code> <code>oppidum_ripam_pingere</code> <code>OppidumRipa</code> <code>OPPIDUM_RIPA_SICCA</code> · via <a href="../include/oppidum_ripa.h"><code>include/oppidum_ripa.h</code></a></span></div></li>
 </ol>
 
+<h2 id="oppidum_situs">oppidum_situs</h2>
+<p class="nota"><a href="../include/oppidum_situs.h"><code>include/oppidum_situs.h</code></a> · <a href="../lib/oppidum_situs.interrogationes.stml"><code>lib/oppidum_situs.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="oppidum_situs-1"><span class="status">quomodo</span>how do I find where a hill town could stand on the island?
+<div class="responsum">Call oppidum_situs_quaerere with the island, a function that gives the ground's height, and circles that are already taken (castles, camps, caves). Each place has the tower's point, the direction in which the town goes down the slope, and nine scores from 0 to 1000 that say why it was chosen: slope, even ground, a knob for the tower, a spur, a cliff foot, tuff, water, a way up for carts, and fields or fish. The best place comes first. The spacing and the weights are in OppidumSitusMores. The tool tools/oppidum_situs.c prints the table and marks the places on a map. The scores look only at the ground: let the town generator judge a place before you build there.<br><span class="nota">symbolum <code>oppidum_situs_quaerere</code> <code>oppidum_situs_mores_ordinarii</code> <code>oppidum_situs_directio</code> <code>OppidumSitus</code> · via <a href="../include/oppidum_situs.h"><code>include/oppidum_situs.h</code></a></span></div></li>
+</ol>
+
+<h2 id="oppidum_specula">oppidum_specula</h2>
+<p class="nota"><a href="../include/oppidum_specula.h"><code>include/oppidum_specula.h</code></a> · <a href="../lib/oppidum_specula.interrogationes.stml"><code>lib/oppidum_specula.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="oppidum_specula-1"><span class="status">quomodo</span>how do I give a hill town a lookout over the valley?
+<div class="responsum">Set praecepta.specula before oppidum_struere. One house of the lowest row becomes a paved terrace with a low wall and a bench, where the most river and far land can be seen. The house keeps its number, so no other house, room or save changes. Without the flag the town is the same as before.<br><span class="nota">symbolum <code>oppidum_speculam_ponere</code> <code>OppidumPraecepta</code> · via <a href="../include/oppidum_specula.h"><code>include/oppidum_specula.h</code></a></span></div></li>
+</ol>
+
+<h2 id="oppidum_substructio">oppidum_substructio</h2>
+<p class="nota"><a href="../include/oppidum_substructio.h"><code>include/oppidum_substructio.h</code></a> · <a href="../lib/oppidum_substructio.interrogationes.stml"><code>lib/oppidum_substructio.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="oppidum_substructio-1"><span class="status">quomodo</span>how do I put a supporting wall under a town that stands on a cliff?
+<div class="responsum">Make the town first, then call oppidum_substruere with it. It only reads the plan: where the ground drops away in front of the lowest houses it plans piers, and between them one or two rows of arches, all leaning back against the rock. On ground without a cliff it plans nothing (camporum is 0). oppidum_substructionem_pingere adds the triangles to a StatuaStructor in town axes.<br><span class="nota">symbolum <code>oppidum_substruere</code> <code>oppidum_substructionem_pingere</code> <code>oppidum_substructionis_foras</code> <code>OppidumSubstructio</code> · via <a href="../include/oppidum_substructio.h"><code>include/oppidum_substructio.h</code></a></span></div></li>
+</ol>
+
+<h2 id="optiones_ludi">optiones_ludi</h2>
+<p class="nota"><a href="../include/optiones_ludi.h"><code>include/optiones_ludi.h</code></a> · <a href="../lib/optiones_ludi.interrogationes.stml"><code>lib/optiones_ludi.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="optiones_ludi-1"><span class="status">quomodo</span>how do I add a start option to a game?
+<div class="responsum">Add one line to the table of the part it belongs to: name, kind, offsetof, smallest, largest, default, argument name, help line. The reader, the default and the -usus help all come from that line. A new part is one more OptionesPars in the list the game gives to optiones_ludi_legere.<br><span class="nota">symbolum <code>OptioLudi</code> <code>optiones_ludi_legere</code> · via <a href="../probationes/probatio_optiones_ludi.c"><code>probationes/probatio_optiones_ludi.c</code></a></span></div></li>
+<li id="optiones_ludi-2"><span class="status">possumne</span>can I put remembered or shortened options in front of the typed ones?
+<div class="responsum">Yes. The words are read in order and a later word wins, so put them before the typed words and read the whole list once. Repeatable options (OPTIO_SERIES) add up instead.<br><span class="nota">symbolum <code>optiones_ludi_legere</code></span></div></li>
+<li id="optiones_ludi-3"><span class="status">cur</span>why are the numbers in the table written as text?
+<div class="responsum">So that one column serves whole numbers, fractions and window sizes, the help shows the default exactly as written, and NIHIL can mean &quot;no limit&quot; or &quot;keep what the struct holds&quot;. optiones_ludi_probare checks them.<br><span class="nota">symbolum <code>OptioLudi</code></span></div></li>
+<li id="optiones_ludi-4"><span class="status">possumne</span>can a limit in the table come from a constant?
+<div class="responsum">Yes, with OPTIONES_TEXTUS(NAME), if the constant is a bare number. A sum, a value in brackets or an enum name does not become a number that way, and optiones_ludi_probare refuses it. Write those as numbers and compare them with the constant in a suite.<br><span class="nota">symbolum <code>OPTIONES_TEXTUS</code> <code>optiones_ludi_probare</code></span></div></li>
+<li id="optiones_ludi-5"><span class="status">quomodo</span>how do I let a later word undo a switch that was remembered?
+<div class="responsum">Give the opposite word its own line with the kind OPTIO_NEGATIO and the offset of the same field. It writes FALSUM; the switch itself keeps the default.<br><span class="nota">symbolum <code>OPTIO_NEGATIO</code></span></div></li>
 </ol>
 
 <h2 id="orbis">orbis</h2>

@@ -44,6 +44,7 @@ nomen structura {
     f32 cedens_c_i[IV];
     f32 cedens_c_ii[IV];
     f32 cedens_c_planum[IV];
+    f32 frondes[IV];
     f32 foci_modus[IV];
     f32 foci[32][IV];
     f32 foci_lux[32][IV];
