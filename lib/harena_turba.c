@@ -31,6 +31,13 @@
 #define COPIA_SUMMA        200.0f
 #define COPIA_GIGANTIS     24.0f
 #define COPIA_DUORUM       1.3f
+/* CLEMENTIA: lusor qui cecidit vim novam statim eligit, turbam mitiorem
+ * (non multo minorem: lumina ex ea sunt) et gigantem debiliorem invenit;
+ * qui numquam cadit nihil mutatum videt */
+#define CLEMENTIAE_GRADUS  0.13f     /* pro casu quoque */
+#define CLEMENTIA_TURBAE   0.5f      /* pars eius in numero turbae */
+#define CLEMENTIAE_SUMMA   V         /* casus qui valent */
+#define GIGANTIS_PLAGA     8         /* pars vitae, cum lusor resurgit */
 #define EMISSIO_PRIMA      5.0f      /* per secundam */
 #define EMISSIONIS_GRADUS  1.8f
 #define EMISSIO_DESUNT     0.45f     /* per secundam, pro quaque absente */
@@ -312,6 +319,16 @@ _incrementum (
     redde k < HARENA_TURBAE_GRADUS ? k : HARENA_TURBAE_GRADUS - I;
 }
 
+/* 1: numquam cecidit */
+interior f32
+_clementia (
+    constans HarenaTurba* t)
+{
+    i32 n = t->lapsus < CLEMENTIAE_SUMMA ? t->lapsus : CLEMENTIAE_SUMMA;
+
+    redde 1.0f - CLEMENTIAE_GRADUS * (f32)n;
+}
+
 /* singuli debiles, multi simul audent */
 interior PugnaMores
 _mores_turbae (
@@ -319,7 +336,9 @@ _mores_turbae (
      constans PugnaMores* mores)
 {
     PugnaMores m      = *mores;
-           s32 altum  = (s32)_incrementum(t);
+           s32 totum  = (s32)_incrementum(t);
+           s32 altum  = totum > (s32)t->lapsus ? totum - (s32)t->lapsus
+               : ZEPHYRUM;
            s32 vita   = I + (altum >= IV) + (altum >= VIII)
                + t->profunditas / XII;
 
@@ -333,7 +352,8 @@ _mores_turbae (
     m.limax_mora        *= 0.45f;
     m.limax_mora_varia  *= 0.6f;
     m.spora_celeritas   *= 1.15f + 0.04f * (f32)altum;
-    m.oppugnantes       = II + altum / II;
+    m.oppugnantes       = (s32)((f32)(II + altum / II) * _clementia(t)
+        + 0.5f);
     m.celeritas         *= 1.0f + PEDUM_GRADUS
         * (f32)t->aucta.gradus[TURBA_AUCTUS_PEDES];
     redde m;
@@ -351,7 +371,8 @@ harena_turba_copia (
     {
         redde ZEPHYRUM;
     }
-    copia *= athletarum > I ? COPIA_DUORUM : 1.0f;
+    copia *= (athletarum > I ? COPIA_DUORUM : 1.0f) * (1.0f
+        - (1.0f - _clementia(t)) * CLEMENTIA_TURBAE);
     redde (i32)(copia < COPIA_SUMMA ? copia : COPIA_SUMMA);
 }
 
@@ -806,6 +827,8 @@ _gigantem_curare (
         }
         _versus_medium(p, GIGAS_DISTAT, &x, &z);
         t->phasis = HARENA_TURBA_GIGAS;
+        t->gigantis.vita = (s32)((f32)t->gigantis.vita * _clementia(t)
+            + 0.5f);
         si (   !t->cum_gigante || !gigas_ponere(&t->gigas, p, m,
             &t->gigantis, x, z, x > p->athletae[ZEPHYRUM].x ? -1.0f
             : 1.0f, 0.0f))
@@ -1163,7 +1186,14 @@ harena_turba_resurgere (
     pugna->exitus  = PUGNA_PUGNATUR;
     t->finis       = ZEPHYRUM;
     t->levatio     = 0.0f;
-    t->lucis       = ZEPHYRUM;
+    t->lucis       = t->lapsus < CLEMENTIAE_SUMMA ? t->opus
+        : t->lucis / II;
+    t->lapsus++;
+    si (   t->gigas.adest && !t->gigas.cecidit
+        && t->gigas.vita > t->gigas.vita_summa / GIGANTIS_PLAGA)
+    {
+        t->gigas.vita -= t->gigas.vita_summa / GIGANTIS_PLAGA;
+    }
     per (k = ZEPHYRUM; k < pugna->athletarum; k++)
     {
         pugna_athletam_erigere(pugna, mores, k, TUTUM_REDITUS);
@@ -1287,19 +1317,19 @@ harena_turba_automaton (
     }
     per (k = ZEPHYRUM; k < t->rupium; k++)
     {
-        f32 rx  = t->rupes[k].x - a->x;
-        f32 rz  = t->rupes[k].z - a->z;
-        f32 q   = (f32)sqrt((f64)_quadratum(rx, rz));
+        f32 ad_x  = t->rupes[k].x - a->x;
+        f32 ad_z  = t->rupes[k].z - a->z;
+        f32 q     = (f32)sqrt((f64)_quadratum(ad_x, ad_z));
         f32 latus;
 
         si (   q > RUPES_VITATUR || q <= 0.0f
-            || v.x * rx + v.z * rz <= 0.0f)
+            || v.x * ad_x + v.z * ad_z <= 0.0f)
         {
             perge;
         }
-        latus  = v.z * rx - v.x * rz < 0.0f ? -1.0f : 1.0f;
-        v.x    = -latus * rz / q;
-        v.z    = latus * rx / q;
+        latus  = v.z * ad_x - v.x * ad_z < 0.0f ? -1.0f : 1.0f;
+        v.x    = -latus * ad_z / q;
+        v.z    = latus * ad_x / q;
         frange;
     }
     v.ictus = hostis < ICTUS_PROPE * ICTUS_PROPE
