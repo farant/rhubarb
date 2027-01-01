@@ -520,7 +520,7 @@
   <vocabulum lemma="glb" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="nomen formae: GLB, glTF 2.0 binarium - plagula simulacri trium dimensionum (statua_glb_legere)"/>
   <vocabulum lemma="gressibilis" lingua="latina" classis="adiectivum" nota="gressibilis, -e (Latinitas sera, ex gradi): qui gradi potest; hic sensu passivo - pars loci in qua corpus ambulare potest (STATUA_SIGNUM_GRESSIBILE, include/statua.h; mundus-plan)"><forma textus="gressibilis"/><forma textus="gressibile"/><forma textus="gressibilem"/><forma textus="gressibiles"/></vocabulum>
   <vocabulum lemma="extrusio" lingua="latina" classis="substantivum" nota="extrusio, -onis f. (Latina nova, ex extrudere): solidum ex lineamento plano sursum extruso; elementum descriptionis plasticae (include/plastica.h, _extrusio)"><forma textus="extrusio"/><forma textus="extrusionis"/><forma textus="extrusionem"/></vocabulum>
-  <vocabulum lemma="sparsio" lingua="latina" classis="substantivum" nota="sparsio, -onis f. (ex spargere): res per aream fortuito sparsae; repetitor descriptionis plasticae (include/plastica.h, _sparsio)"><forma textus="sparsio"/><forma textus="sparsionis"/><forma textus="sparsionem"/></vocabulum>
+  <vocabulum lemma="sparsio" lingua="latina" classis="substantivum" nota="sparsio, -onis f. (ex spargere): res per aream fortuito sparsae; repetitor descriptionis plasticae (include/plastica.h, _sparsio)"><forma textus="sparsio"/><forma textus="sparsionis"/><forma textus="sparsionem"/><forma textus="sparsiones"/></vocabulum>
   <vocabulum lemma="texellum" lingua="latina" classis="substantivum" nota="texellum, -i n. (Latina nova, deminutivum ex textura; Anglice 'texel'): pixelum texturae; PLASTICA_TEXELLA_PER_UNITATEM = densitas texturae in superficie (include/plastica_textura.h)"><forma textus="texellum"/><forma textus="texella"/><forma textus="texelli"/><forma textus="texellorum"/></vocabulum>
   <vocabulum lemma="accessor" lingua="latina" classis="substantivum" nota="accessor, -oris m. (qui accedit): terminus glTF - descriptio tabulae numerorum intra plagulam (genus, numerus, locus); lib/statua_glb.c"><forma textus="accessor"/><forma textus="accessorem"/><forma textus="accessores"/></vocabulum>
   <vocabulum lemma="normalis" lingua="latina" classis="adiectivum" nota="normalis, -e (ad normam rectus): vector superficiei perpendicularis; normales = pluralis (statua.h, statua_glb.c)"><forma textus="normalis"/><forma textus="normales"/><forma textus="normalium"/></vocabulum>
@@ -2853,11 +2853,6 @@
     <forma textus="salamandra"/>
     <forma textus="salamandrae"/>
     <forma textus="salamandram"/>
-  </vocabulum>
-  <vocabulum lemma="sparsio" lingua="latina" classis="substantivum" nota="sparsio f. (sparsionis): macularum dispositio in cute; heros_salamandra.c 2027-01-01">
-    <forma textus="sparsio"/>
-    <forma textus="sparsiones"/>
-    <forma textus="sparsionis"/>
   </vocabulum>
   <vocabulum lemma="cunicula" lingua="latina" classis="substantivum" nota="cuniculus femina (Latinum recentius); heros_cunicula.h 2026-12-31">
     <forma textus="cunicula"/>
