@@ -79,3 +79,19 @@ the town gives the drawn tile triangles themselves
 (`_tegmen` in lib/oppidum_statua.c), once as a plate and once clipped to
 the walls as full ground. Tables without plates behave bit for bit as
 before.
+
+## 2027-01-01 - a place where nobody can stand: nearest way out, not the table's middle
+
+`mundus_latus_locum_dare` puts the figure at a saved place, after `salta`
+and after leaving a dungeon. When the point itself was too steep to stand
+on, the fallback was `mundus_solum_initium`: the walkable cell nearest to
+the MIDDLE of the loaded table, whatever is there. With rock shapes that
+middle can be a slot between two fins (seen: saves on the fins at
+(-232, -2408) all ended in the slot at (-240, -2416), no step possible).
+
+Now `mundus_solum_proximum` looks in rings of 0.5 around the point, up to
+32 units, for a cell to stand on from which one can walk 8 units away
+(steps of at most 0.6 per half unit, as in the town: with the looser
+mundus_solum_licet a wall too steep to walk counted as a way out).
+Only slots near: the nearest slot. Nothing near: the old middle. A point
+where one can stand is never moved, so existing saves keep their place.

@@ -4,6 +4,7 @@
 
 #include "latina.h"
 #include "ambulator_schisti.h"
+#include "castella_loca.h"
 #include "credo.h"
 #include "piscina.h"
 #include "terrenum.h"
@@ -483,11 +484,71 @@ _sectio_nudum (
     ambulator_schisti_finire(s);
 }
 
+/* formae paratae quarum medium prope @x est */
+interior i32
+_prope_paratae (
+    constans AmbulatorSchisti* s,
+                          f32  x)
+{
+    i32 numerus = ZEPHYRUM;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < AMBULATOR_SCHISTI_LOCULI; k++)
+    {
+        f32 d;
+
+        si (s->loculi[k].status != AMBULATOR_SCHISTI_PARATUS)
+        {
+            perge;
+        }
+        d        = s->loca[s->loculi[k].locus].x - x;
+        numerus  += d * d < 250.0f * 250.0f ? I : ZEPHYRUM;
+    }
+    redde numerus;
+}
+
+/* servatum apertum: corpus in tesseras ponitur quae post curam PRIMAM
+ * struuntur. Forma quae postea demum adesset circa corpus nasceretur */
+interior vacuum
+_sectio_saltus (
+    CredoContextus* c)
+{
+       TerrenumRegio regio = terrenum_regio(I, TERRENUM_PLAGA_PINETUM);
+    OrbisInsulaLocus loca[LOCA_PROBATA];
+                 s32 operarii;
+
+    _loca_parare(loca, LOCA_PROBATA, 120.0f);
+    per (operarii = ZEPHYRUM; operarii <= I; operarii++)
+    {
+        AmbulatorSchisti s;
+                     i32 prima;
+
+        CREDO_NECESSE (ambulator_schisti_incipere(&s, c->piscina, loca,
+            LOCA_PROBATA, NIHIL, &regio, CADUNT, INCLINATIO, 300.0f,
+            operarii, NIHIL, NIHIL));
+        s.sedes = castella_loca_creare(c->piscina, &regio);
+        CREDO_NECESSE (s.sedes != NIHIL);
+        ambulator_schisti_omnia(&s, 9000.0f, 9000.0f);
+        CREDO_AEQUALIS_I32 (s.numerus, ZEPHYRUM);
+        /* de castellis circa hunc locum nihil adhuc notum est */
+        CREDO_VERUM (ambulator_schisti_curare(&s, 800.0f, 0.0f,
+            FALSUM));
+        prima = _prope_paratae(&s, 800.0f);
+        CREDO_VERUM (prima > ZEPHYRUM);
+        ambulator_schisti_omnia(&s, 800.0f, 0.0f);
+        prima -= _prope_paratae(&s, 800.0f);
+        CREDO_AEQUALIS_I32 (prima, ZEPHYRUM);
+        ambulator_schisti_finire(&s);
+        castella_loca_destruere(s.sedes);
+    }
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "locus", _sectio_locus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "forma", _sectio_forma, NIHIL, NIHIL, NIHIL, NIHIL },
     { "operarii", _sectio_operarii, NIHIL, NIHIL, NIHIL, NIHIL },
     { "nudum", _sectio_nudum, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "saltus", _sectio_saltus, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

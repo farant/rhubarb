@@ -565,12 +565,66 @@ _sectio_planum (
     CREDO_AEQUALIS_I32 (summae, ZEPHYRUM);
 }
 
+/* proximum: rima clausa propior est, sed inde non exitur */
+interior vacuum
+_sectio_proximum (
+    CredoContextus* c)
+{
+      Quadratum  q[II];
+    MundusSolum* s;
+            f32  x = 8.0f;
+            f32  z = 19.5f;
+
+    q[ZEPHYRUM] = _quadratum(4.0f, 7.0f, 18.0f, 21.0f, 0.0f, 0.0f,
+        GRESSIBILE);
+    q[I] = _quadratum(11.0f, 60.0f, 0.0f, 40.0f, 0.0f, 0.0f,
+        GRESSIBILE);
+    s = mundus_solum_struere(_statuam_struere(c, q, II), c->piscina);
+    CREDO_NECESSE (s != NIHIL);
+    CREDO_FALSUM (mundus_solum_stare(s, x, z, 0.5f));
+    CREDO_VERUM (mundus_solum_proximum(s, 0.5f, &x, &z));
+    CREDO_VERUM (mundus_solum_stare(s, x, z, 0.5f));
+    /* in campo, prope marginem: nec in rima nec medio tabulae */
+    CREDO_VERUM (x > 11.0f && x < 13.0f);
+    CREDO_VERUM (z > 17.0f && z < 22.0f);
+    /* clivus nimis arduus (III in I): inde non exitur */
+    q[ZEPHYRUM] = _quadratum(4.0f, 11.0f, 18.0f, 21.0f, 21.0f, 0.0f,
+        GRESSIBILE);
+    s = mundus_solum_struere(_statuam_struere(c, q, II), c->piscina);
+    CREDO_NECESSE (s != NIHIL);
+    x = 5.0f;
+    z = 23.0f;
+    CREDO_VERUM (mundus_solum_proximum(s, 0.5f, &x, &z));
+    CREDO_VERUM (x > 11.0f);
+    q[ZEPHYRUM] = _quadratum(4.0f, 7.0f, 18.0f, 21.0f, 0.0f, 0.0f,
+        GRESSIBILE);
+    /* locus bonus manet */
+    x = 30.0f;
+    z = 20.0f;
+    CREDO_VERUM (mundus_solum_proximum(s, 0.5f, &x, &z));
+    CREDO_VERUM (x == 30.0f && z == 20.0f);
+    /* sola rima: in ea saltem statur */
+    s = mundus_solum_struere(_statuam_struere(c, q, I), c->piscina);
+    CREDO_NECESSE (s != NIHIL);
+    x = 8.0f;
+    z = 19.5f;
+    CREDO_VERUM (mundus_solum_proximum(s, 0.5f, &x, &z));
+    CREDO_VERUM (x > 4.0f && x < 7.0f);
+    /* nihil intra spatium */
+    x = 100.0f;
+    CREDO_FALSUM (mundus_solum_proximum(s, 0.5f, &x, &z));
+    CREDO_VERUM (x == 100.0f);
+    CREDO_FALSUM (mundus_solum_proximum(NIHIL, 0.5f, &x, &z));
+    CREDO_FALSUM (mundus_solum_proximum(s, 0.5f, NIHIL, &z));
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "genera", _sectio_genera, NIHIL, NIHIL, NIHIL, NIHIL },
     { "altitudo", _sectio_altitudo, NIHIL, NIHIL, NIHIL, NIHIL },
     { "licet", _sectio_licet, NIHIL, NIHIL, NIHIL, NIHIL },
     { "radius", _sectio_radius, NIHIL, NIHIL, NIHIL, NIHIL },
     { "initium", _sectio_initium, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "proximum", _sectio_proximum, NIHIL, NIHIL, NIHIL, NIHIL },
     { "vacua", _sectio_vacua, NIHIL, NIHIL, NIHIL, NIHIL },
         { "attingere", _sectio_attingere, NIHIL, NIHIL, NIHIL, NIHIL },
 { "planum", _sectio_planum, NIHIL, NIHIL, NIHIL, NIHIL },
