@@ -1,6 +1,7 @@
 /* heros_partes.c - vide heros_partes.h */
 
 #include "heros_partes.h"
+#include "heros_alopex.h"
 #include "heros_cunicula.h"
 #include "heros_fungus.h"
 #include "heros_procyon.h"
@@ -19,6 +20,7 @@ heros_genus (
         casus II:       redde heros_fungi_genus();
         casus III:      redde heros_cuniculae_genus();
         casus IV:       redde heros_salamandrae_genus();
+        casus V:        redde heros_alopecis_genus();
         ordinarius:     redde NIHIL;
     }
 }

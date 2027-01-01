@@ -1,0 +1,13 @@
+<figura titulus="arctic_fox">
+  <corpus caput="1.1"/>
+  <pars genus="alopex.caput"/>
+  <pars genus="alopex.perspicilla"/>
+  <pars genus="alopex.truncus"/>
+  <pars genus="alopex.vestis"/>
+  <pars genus="alopex.collare"/>
+  <pars genus="alopex.focale"/>
+  <pars genus="alopex.pera"/>
+  <pars genus="alopex.bracchia"/>
+  <pars genus="alopex.crura"/>
+  <pars genus="alopex.cauda"/>
+</figura>
