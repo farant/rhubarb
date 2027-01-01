@@ -3608,7 +3608,7 @@ _manui_petendum (
         redde VERUM;
     }
     si (   !cursus->pugna_valet || c->in_aere || c->scandit
-        || c->fertur || _vehitur(cursus)
+        || c->fertur || ambulator_vehitur(cursus)
         || cursus->pugna.pugna.athletae[ZEPHYRUM].actus != PUGNA_LIBER
         || !praeda_volantem_legere(&cursus->pugna.praeda.praeda, c->x,
             c->y + 0.8f, c->z, cursus->constitutio.praeda.praeda.trahit,
