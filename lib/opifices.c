@@ -56,6 +56,8 @@ structura Opifices {
       CommentariiLinea* linea_domini;
          OperisTitulus  tituli[OPIFICES_TITULI_MAXIMI];
                    i32  titulorum;
+               b32  summissi;     /* quod usor petivit */
+               b32  nunc_summissi;
     /* omnia infra sub sera */
                b32  claudendum;
                i32  numerati;     /* fila quae numerum acceperunt */
@@ -195,6 +197,25 @@ _dominus (
     redde o && o->dominus == stamen_currens();
 }
 
+/* a domino solo, extra seram aut sub ea */
+interior vacuum
+_gradum_dare (
+    Opifices* o,
+         b32  summissi)
+{
+    i32 k;
+
+    si (o->nunc_summissi == summissi)
+    {
+        redde;
+    }
+    o->nunc_summissi = summissi;
+    per (k = ZEPHYRUM; k < o->operarii; k++)
+    {
+        (vacuum)stamen_summittere(o->fila[k], summissi);
+    }
+}
+
 b32
 opificis_abruptum (
     constans OpificisContextus* contextus)
@@ -265,7 +286,20 @@ opifices_creare (
     stamen_sera_claudere(o->sera);
     o->numeri.operarii = o->operarii;
     stamen_sera_aperire(o->sera);
+    opifices_summittere(o, VERUM);
     redde o;
+}
+
+vacuum
+opifices_summittere (
+    Opifices* o,
+         b32  summissi)
+{
+    si (_dominus(o))
+    {
+        o->summissi = summissi;
+        _gradum_dare(o, summissi);
+    }
 }
 
 vacuum
@@ -278,6 +312,7 @@ opifices_destruere (
     {
         redde;
     }
+    _gradum_dare(o, FALSUM);
     stamen_sera_claudere(o->sera);
     o->claudendum = VERUM;
     dum (o->ordinis_numerus > ZEPHYRUM)
@@ -630,6 +665,8 @@ opifices_exspectare (
             finitum = VERUM;
             frange;
         }
+        /* dominus dormit: operarii nihil morantur */
+        _gradum_dare(o, FALSUM);
         si (!stamen_signum_exspectare(o->finis, o->sera, ms))
         {
             /* tempus exiit: semel adhuc inspice */
@@ -641,6 +678,7 @@ opifices_exspectare (
         }
     }
     stamen_sera_aperire(o->sera);
+    _gradum_dare(o, o->summissi);
     redde finitum;
 }
 

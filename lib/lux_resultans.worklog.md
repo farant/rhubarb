@@ -46,3 +46,7 @@ the moving torch. Lamp shadows on the Alienware were noisy, 0.06 to 1.9 ms
 Two of nine runs returned no graphics times (all zeros or -1); not looked
 into. A door that moves changes the CELLS, so BOTH ways must rebuild them
 (about 45 ms on the mini); only moving lamps are free in the cascades.
+
+## 2027-01-01 - LuxParatum: the nearest probes are computed by the caller's worker
+
+`lux_paratum_facere` is pure (no graphics calls) and `lux_resultantis_paratum_ponere` only uploads. `lux_resultantis_locum_ponere` still does both, for rooms. Why and the numbers: lib/lumen_campi.worklog.md, same date.

@@ -32,8 +32,11 @@ structura LuxResultans {
       PictrixTextura  cascadae[LUX_CASCADAE];
       PictrixTextura  exitus;
         LuxReticulum  reticula[LUX_CASCADAE];
-             Truncus  truncus;               /* partes loci */
-                 b32  purgandus;             /* exitus nondum scriptus */
+                 i32  mensurae[LUX_CASCADAE + II][II];  /* metarum:
+                                                 * cascadae, exitus,
+                                                 * facies */
+             Truncus truncus;               /* partes loci */
+                 b32 purgandus;             /* exitus nondum scriptus */
 };
 
 interior PictrixTextura
@@ -137,6 +140,30 @@ _texturam_solvere (
     t->ansa = ZEPHYRUM;
 }
 
+/* META eiusdem mensurae manet: omnes quoque quadro totae iterum
+ * scribuntur, et exitus ante primam scripturam (purgandus) non legitur.
+ * Ergo locus novus eiusdem formae metas novas non petit */
+interior vacuum
+_metam_ponere (
+          LuxResultans* r,
+        PictrixTextura* meta,
+                   i32* mensura,
+    constans character* titulus,
+                   i32  latitudo,
+                   i32  altitudo)
+{
+    si (   meta->ansa && mensura[ZEPHYRUM] == latitudo
+        && mensura[I] == altitudo)
+    {
+        redde;
+    }
+    _texturam_solvere(r, meta);
+    *meta = pictrix_metam_creare(r->pictrix, titulus, latitudo,
+        altitudo, PICTRIX_META_RGBA16F);
+    mensura[ZEPHYRUM]  = latitudo;
+    mensura[I]         = altitudo;
+}
+
 interior vacuum
 _locum_solvere (
     LuxResultans* r)
@@ -234,84 +261,109 @@ _latus_tegulae (
     redde (i32)DIRECTIONES << cascada;
 }
 
-interior b32
-_cellas_mittere (
-          LuxResultans* r,
-    constans LuxCellae* c)
-{
-     i32 omnes = c->numeri[ZEPHYRUM] * c->numeri[I] * c->numeri[II];
-    /* intra locum solum: piscina propria ne crescat */
-    Piscina* p = piscina_generare_dynamicum("lux resultans: cellae",
-        omnes * IV + 4096u);
-     i32* pixela = p ? (i32*)piscina_allocare_ordinatum(p, omnes * IV,
-         IV)
-         : NIHIL;
-     i32 k;
-     i32 j;
-
-    si (pixela)
-    {
-        per (k = ZEPHYRUM; k < omnes; k++)
-        {
-            i32 v = c->plenae[k] ? 0xFF000000u : ZEPHYRUM;
-
-            per (j = ZEPHYRUM; j < III; j++)
-            {
-                f32 a = c->albedo[k * III + j];
-
-                a = a < 0.0f ? 0.0f : a > 1.0f ? 1.0f : a;
-                v |= (i32)(a * 255.0f + 0.5f) << (j * VIII);
-            }
-            pixela[k] = v;
-        }
-        r->cellae = pictrix_texturam_creare(r->pictrix,
-            "lux resultans: cellae", c->numeri[ZEPHYRUM] * c->numeri[I],
-            c->numeri[II], PICTRIX_TEXTURA_RGBA8, FALSUM, pixela);
-    }
-    si (p)
-    {
-        piscina_destruere(p);
-    }
-    redde r->cellae.ansa != ZEPHYRUM;
-}
-
-/* pro quoque explorante quis legendus sit, numeris reticuli */
-interior b32
-_proximos_mittere (
-             LuxResultans* r,
+/* ubi explorans in solido legitur, et quomodo cellae colorantur, pixelis:
+ * sine machina, ergo et operarius hoc facere potest */
+LuxParatum*
+lux_paratum_facere (
+                  Piscina* piscina,
        constans LuxCellae* c,
     constans LuxReticulum* reticulum)
 {
-    constans i32* n      = reticulum->numeri;
-             i32  omnes  = n[ZEPHYRUM] * n[I] * n[II];
-         Piscina* p = piscina_generare_dynamicum(
-             "lux resultans: proximi", omnes * IV + 4096u);
-             i32* pixela = p ? (i32*)piscina_allocare_ordinatum(p,
-                 omnes * IV, IV) : NIHIL;
-             i32 k;
+    LuxParatum* q;
+  constans i32* n;
+           i32  cellarum;
+           i32  omnes;
+           i32  k;
+           i32  j;
 
-    si (pixela && n[ZEPHYRUM] < 256u && n[I] < 256u && n[II] < 256u)
+    si (!piscina || !c || !reticulum)
     {
-        (vacuum)lux_reticulum_proximos(c, reticulum, pixela);
-        per (k = ZEPHYRUM; k < omnes; k++)
-        {
-            i32 q = pixela[k];
-            i32 a = q == k ? 255u : PONDUS_OCTETI;
-
-            r->solidi[k] = (i8)(q != k);
-            pixela[k] = q % n[ZEPHYRUM]
-                | (q / n[ZEPHYRUM] % n[I]) << VIII
-                | (q / (n[ZEPHYRUM] * n[I])) << XVI | a << 24;
-        }
-        r->proximi = pictrix_texturam_creare(r->pictrix,
-            "lux resultans: proximi", n[ZEPHYRUM] * n[I], n[II],
-            PICTRIX_TEXTURA_RGBA8, FALSUM, pixela);
+        redde NIHIL;
     }
+    n         = reticulum->numeri;
+    omnes     = n[ZEPHYRUM] * n[I] * n[II];
+    cellarum  = c->numeri[ZEPHYRUM] * c->numeri[I] * c->numeri[II];
+    q         = (LuxParatum*)piscina_allocare_ordinatum(piscina,
+        magnitudo(*q), VIII);
+    si (!q || n[ZEPHYRUM] >= 256u || n[I] >= 256u || n[II] >= 256u)
+    {
+        redde NIHIL;
+    }
+    q->cellae   = (i32*)piscina_allocare_ordinatum(piscina,
+        cellarum * IV, IV);
+    q->proximi  = (i32*)piscina_allocare_ordinatum(piscina, omnes * IV,
+        IV);
+    q->solidi   = (i8*)piscina_allocare(piscina, omnes);
+    si (!q->cellae || !q->proximi || !q->solidi)
+    {
+        redde NIHIL;
+    }
+    per (k = ZEPHYRUM; k < cellarum; k++)
+    {
+        i32 v = c->plenae[k] ? 0xFF000000u : ZEPHYRUM;
+
+        per (j = ZEPHYRUM; j < III; j++)
+        {
+            f32 a = c->albedo[k * III + j];
+
+            a = a < 0.0f ? 0.0f : a > 1.0f ? 1.0f : a;
+            v |= (i32)(a * 255.0f + 0.5f) << (j * VIII);
+        }
+        q->cellae[k] = v;
+    }
+    /* pro quoque explorante quis legendus sit, numeris reticuli */
+    (vacuum)lux_reticulum_proximos(c, reticulum, q->proximi);
+    per (k = ZEPHYRUM; k < omnes; k++)
+    {
+        i32 p = q->proximi[k];
+        i32 a = p == k ? 255u : PONDUS_OCTETI;
+
+        q->solidi[k]   = (i8)(p != k);
+        q->proximi[k]  = p % n[ZEPHYRUM]
+            | (p / n[ZEPHYRUM] % n[I]) << VIII
+            | (p / (n[ZEPHYRUM] * n[I])) << XVI | a << 24;
+    }
+    redde q;
+}
+
+interior b32
+_paratum_mittere (
+              LuxResultans* r,
+        constans LuxCellae* c,
+     constans LuxReticulum* reticulum,
+       constans LuxParatum* q)
+{
+    constans i32* n = reticulum->numeri;
+
+    memcpy(r->solidi, q->solidi, n[ZEPHYRUM] * n[I] * n[II]);
+    r->cellae  = pictrix_texturam_creare(r->pictrix,
+        "lux resultans: cellae", c->numeri[ZEPHYRUM] * c->numeri[I],
+        c->numeri[II], PICTRIX_TEXTURA_RGBA8, FALSUM, q->cellae);
+    r->proximi = pictrix_texturam_creare(r->pictrix,
+        "lux resultans: proximi", n[ZEPHYRUM] * n[I], n[II],
+        PICTRIX_TEXTURA_RGBA8, FALSUM, q->proximi);
+    redde r->cellae.ansa != ZEPHYRUM && r->proximi.ansa != ZEPHYRUM;
+}
+
+interior b32
+_cellas_mittere (
+              LuxResultans* r,
+        constans LuxCellae* c,
+     constans LuxReticulum* reticulum)
+{
+    constans i32* n = reticulum->numeri;
+    /* intra locum solum: piscina propria ne crescat */
+         Piscina* p = piscina_generare_dynamicum("lux resultans: locus",
+             (c->numeri[ZEPHYRUM] * c->numeri[I] * c->numeri[II]
+                 + n[ZEPHYRUM] * n[I] * n[II] * II) * IV + 4096u);
+      LuxParatum* q = p ? lux_paratum_facere(p, c, reticulum) : NIHIL;
+             b32  bene = q && _paratum_mittere(r, c, reticulum, q);
+
     si (p)
     {
         piscina_destruere(p);
     }
-    redde r->proximi.ansa != ZEPHYRUM;
+    redde bene;
 }
 
 b32
@@ -319,6 +371,16 @@ lux_resultantis_locum_ponere (
               LuxResultans* r,
         constans LuxCellae* cellae,
      constans LuxReticulum* reticulum)
+{
+    redde lux_resultantis_paratum_ponere(r, cellae, reticulum, NIHIL);
+}
+
+b32
+lux_resultantis_paratum_ponere (
+              LuxResultans* r,
+        constans LuxCellae* cellae,
+     constans LuxReticulum* reticulum,
+       constans LuxParatum* paratum)
 {
     constans i32* n;
              i32  texella;
@@ -332,7 +394,8 @@ lux_resultantis_locum_ponere (
     {
         redde FALSUM;
     }
-    _locum_solvere(r);
+    _texturam_solvere(r, &r->cellae);
+    _texturam_solvere(r, &r->proximi);
     n        = reticulum->numeri;
     texella  = n[ZEPHYRUM] * n[I] * n[II] * IV;
     si (texella > r->numerorum_capacitas)
@@ -345,16 +408,16 @@ lux_resultantis_locum_ponere (
     }
     si (!r->numerorum_capacitas)
     {
+        _locum_solvere(r);
         redde FALSUM;
     }
-    bene     = _cellas_mittere(r, cellae)
-        && _proximos_mittere(r, cellae, reticulum);
-    r->exitus = pictrix_metam_creare(r->pictrix, "lux resultans",
-        n[ZEPHYRUM] * n[I], n[II] * IV, PICTRIX_META_RGBA16F);
-    r->meta_facierum = pictrix_metam_creare(r->pictrix,
+    bene     = paratum ? _paratum_mittere(r, cellae, reticulum, paratum)
+        : _cellas_mittere(r, cellae, reticulum);
+    _metam_ponere(r, &r->exitus, r->mensurae[LUX_CASCADAE],
+        "lux resultans", n[ZEPHYRUM] * n[I], n[II] * IV);
+    _metam_ponere(r, &r->meta_facierum, r->mensurae[LUX_CASCADAE + I],
         "lux resultans: facies", cellae->numeri[ZEPHYRUM]
-            * cellae->numeri[I], cellae->numeri[II] * VI,
-        PICTRIX_META_RGBA16F);
+            * cellae->numeri[I], cellae->numeri[II] * VI);
     bene = bene && r->exitus.ansa && r->meta_facierum.ansa;
     per (j = ZEPHYRUM; j < III; j++)
     {
@@ -370,10 +433,10 @@ lux_resultantis_locum_ponere (
                 * (f32)((i32)I << k), &r->reticula[k]);
         }
         n = r->reticula[k].numeri;
-        r->cascadae[k] = pictrix_metam_creare(r->pictrix,
+        _metam_ponere(r, &r->cascadae[k], r->mensurae[k],
             "lux resultans: cascada",
             n[ZEPHYRUM] * n[I] * _latus_tegulae(k),
-            n[II] * _latus_tegulae(k), PICTRIX_META_RGBA16F);
+            n[II] * _latus_tegulae(k));
         bene = bene && r->cascadae[k].ansa;
     }
     si (texella > r->texellorum_capacitas)
@@ -432,8 +495,7 @@ lux_resultantis_cellas_mutare (
     proximi_priores  = r->proximi;
     r->cellae        = _nulla_textura();
     r->proximi       = _nulla_textura();
-    bene = _cellas_mittere(r, cellae)
-        && _proximos_mittere(r, cellae, reticulum);
+    bene             = _cellas_mittere(r, cellae, reticulum);
     _texturam_solvere(r, &cellae_priores);
     _texturam_solvere(r, &proximi_priores);
     redde bene;
