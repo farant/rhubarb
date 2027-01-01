@@ -39,6 +39,7 @@ structura PannusStatua {
                    i32 sub_innixo_numerus;
     StereometriaVector centrum;          /* in quiete */
                    f32 radius;
+                   f32 via;              /* quantum pannus vagari possit */
 };
 
 /* sectio nodi plano y */
@@ -363,6 +364,64 @@ _cella (
     redde c;
 }
 
+/* @q in cella proxima retis dati: u et v in plano cellae */
+interior vacuum
+_cellam_proximam (
+     constans PannusStatua* p,
+                       i32  plaga,
+        StereometriaVector  q,
+                  Ligatura* l)
+{
+    constans PannusStatuaForma* f = &p->forma;
+    constans StereometriaVector* loci = pannus_puncta(p->pannus);
+    f32 optima = -1.0f;
+    i32 o;
+    i32 k;
+
+    per (o = ZEPHYRUM; o + I < f->ordines; o++)
+    {
+        per (k = ZEPHYRUM; k + I < f->columnae; k++)
+        {
+            i32 n = (plaga * f->ordines + o) * f->columnae + k;
+            StereometriaVector a = stereometria_subtrahere(loci[n + I],
+                loci[n]);
+            StereometriaVector b = stereometria_subtrahere(loci[n
+                + f->columnae], loci[n]);
+            StereometriaVector d = stereometria_subtrahere(q, loci[n]);
+            f32 aa   = stereometria_productum(a, a);
+            f32 ab   = stereometria_productum(a, b);
+            f32 bb   = stereometria_productum(b, b);
+            f32 da   = stereometria_productum(d, a);
+            f32 db   = stereometria_productum(d, b);
+            f32 det  = aa * bb - ab * ab;
+            f32 u;
+            f32 v;
+            f32 s;
+
+            si (det < MINIMUM * MINIMUM)
+            {
+                perge;
+            }
+            u  = (da * bb - db * ab) / det;
+            v  = (db * aa - da * ab) / det;
+            u  = u < 0.0f ? 0.0f : u > 1.0f ? 1.0f : u;
+            v  = v < 0.0f ? 0.0f : v > 1.0f ? 1.0f : v;
+            s = stereometria_longitudo(stereometria_subtrahere(d,
+                stereometria_miscere(stereometria_scalare(a, u),
+                    stereometria_addere(b, stereometria_scalare(
+                        stereometria_subtrahere(loci[n + f->columnae
+                            + I], loci[n + f->columnae]), u)), v)));
+            si (optima < 0.0f || s < optima)
+            {
+                optima      = s;
+                l->punctum  = n;
+                l->u        = u;
+                l->v        = v;
+            }
+        }
+    }
+}
+
 interior vacuum
 _ligare (
             PannusStatua* p,
@@ -382,6 +441,18 @@ _ligare (
     i32 k;
     Cella cella;
 
+    si (f->retia[plaga])
+    {
+        _cellam_proximam(p, plaga, q, l);
+        cella = _cella(pannus_puncta(p->pannus),
+            pannus_normales(p->pannus), l, f->columnae);
+        q = stereometria_subtrahere(q, cella.locus);
+        l->reliquum[ZEPHYRUM] = stereometria_productum(q,
+            cella.tangens);
+        l->reliquum[I] = stereometria_productum(q, cella.transversa);
+        l->reliquum[II] = stereometria_productum(q, cella.normalis);
+        redde;
+    }
     r     = r < 0.0f ? 0.0f : r;
     o     = (i32)r;
     o     = o > f->ordines - II ? f->ordines - II : o;
@@ -790,6 +861,9 @@ pannus_statua_creare (
          PannusMembrum  membra[PANNUS_MEMBRA_MAXIMA];
     StereometriaVector  media[PANNUS_NODI_MAXIMI];
                    i32  solis[PANNUS_MEMBRA_MAXIMA];
+                   f32  vagationes[PANNUS_NODI_MAXIMI];
+                   f32  latissima = 1.0f;
+                   b32  laxior = FALSUM;
           PannusDuctus* ductus = NIHIL;
            PannusForma  f;
           PannusStatua* p;
@@ -833,10 +907,21 @@ pannus_statua_creare (
     }
     per (k = ZEPHYRUM; k < forma->nodorum; k++)
     {
+        vagationes[k]  = forma->vagationes[k] > 0.0f
+            ? forma->vagationes[k] : 1.0f;
+        laxior         = laxior || forma->vagationes[k] > 0.0f;
+        latissima      = vagationes[k] > latissima ? vagationes[k]
+            : latissima;
         si (   !_plagam_metiri(forma, piscina, &plagae[k])
-            || !_plagam_secare(forma, &plagae[k], puncta + k * plaga))
+            || (!forma->retia[k] && !_plagam_secare(forma, &plagae[k],
+                puncta + k * plaga)))
         {
             redde NIHIL;
+        }
+        si (forma->retia[k])
+        {
+            memcpy(puncta + k * plaga, forma->retia[k],
+                (memoriae_index)plaga * magnitudo(StereometriaVector));
         }
         media[k] = plagae[k].medium;
     }
@@ -859,6 +944,8 @@ pannus_statua_creare (
     f.mores      = forma->mores;
     f.solis      = solis;
     f.media      = media;
+    f.vagationes  = laxior ? vagationes : NIHIL;
+    f.iacentes    = forma->iacentes;
     si (forma->tubi)
     {
         ductus = (PannusDuctus*)_allocare(piscina,
@@ -893,6 +980,7 @@ pannus_statua_creare (
             * magnitudo(PannusStatuaMembrum));
         p->forma.membra = m;
     }
+    p->via = forma->mores.vagatio * 1.5f * latissima;
     per (k = ZEPHYRUM; k < p->statua->verticum; k++)
     {
         constans f32* q = p->statua->positiones + k * III;
@@ -901,6 +989,9 @@ pannus_statua_creare (
             stereometria_vector(q[ZEPHYRUM], q[I], q[II]),
             &p->ligaturae[k]);
     }
+    /* vocantis erant */
+    memset(p->forma.retia, ZEPHYRUM, magnitudo(p->forma.retia));
+    p->forma.iacentes = NIHIL;
     p->centrum    = p->statua->centrum;
     p->radius     = p->statua->radius;
     p->sedes      = stereometria_identitas();
@@ -976,8 +1067,7 @@ pannus_statua_gradi (
     c = stereometria_punctum_transformare(p->sedes, p->centrum, NIHIL);
     o = pannus_origo(p->pannus);
     p->statua->centrum = stereometria_subtrahere(c, o);
-    p->statua->radius   = (p->radius + p->forma.mores.vagatio * 1.5f)
-        * scala;
+    p->statua->radius   = (p->radius + p->via) * scala;
 }
 
 vacuum

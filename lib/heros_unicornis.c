@@ -1091,6 +1091,42 @@ _togam (
  * Pallium
  * ================================================== */
 
+/* syrma: y, z medii, dimidia latitudo, quantum orae antrorsum */
+hic_manens constans f32 SYRMA[HEROIS_SYRMATIS_ORDINES][IV] = {
+    { 2.420f, -0.270f, 0.310f, 0.090f },
+    { 2.220f, -0.350f, 0.350f, 0.130f },
+    { 1.980f, -0.420f, 0.340f, 0.120f },
+    { 1.700f, -0.485f, 0.330f, 0.110f },
+    { 1.400f, -0.560f, 0.335f, 0.105f },
+    { 1.100f, -0.645f, 0.350f, 0.105f },
+    { 0.800f, -0.735f, 0.385f, 0.110f },
+    { 0.500f, -0.835f, 0.440f, 0.130f },
+    { 0.240f, -0.960f, 0.490f, 0.140f },
+    { 0.085f, -1.130f, 0.520f, 0.110f },
+    { 0.040f, -1.340f, 0.500f, 0.050f },
+    { 0.034f, -1.560f, 0.420f, -0.040f },
+    { 0.030f, -1.740f, 0.260f, -0.120f }
+};
+
+StereometriaVector
+heros_unicornis_syrma (
+    f32 ordo,
+    f32 latus)
+{
+    i32 o = ordo > 0.0f ? (i32)ordo : ZEPHYRUM;
+    f32 q[IV];
+    i32 k;
+
+    o = o > HEROIS_SYRMATIS_ORDINES - II ? HEROIS_SYRMATIS_ORDINES - II
+        : o;
+    per (k = ZEPHYRUM; k < IV; k++)
+    {
+        q[k] = _miscere(SYRMA[o][k], SYRMA[o + I][k], ordo - (f32)o);
+    }
+    redde _v(q[II] * latus * (1.0f - 0.10f * latus * latus),
+        q[ZEPHYRUM], q[I] + q[III] * latus * latus);
+}
+
 interior vacuum
 _pallium (
     IncolaFabrica* f)
@@ -1105,22 +1141,6 @@ _pallium (
         { 2.180f, 0.580f, 0.400f, -0.025f, 108.0f, 252.0f },
         { 2.010f, 0.540f, 0.450f, -0.030f, 139.0f, 221.0f },
         { 1.800f, 0.480f, 0.490f, -0.035f, 174.0f, 186.0f }
-    };
-    /* syrma: y, z medii, dimidia latitudo, quantum orae antrorsum */
-    hic_manens constans f32 SYRMA[XIII][IV] = {
-        { 2.420f, -0.270f, 0.310f, 0.090f },
-        { 2.220f, -0.350f, 0.350f, 0.130f },
-        { 1.980f, -0.420f, 0.340f, 0.120f },
-        { 1.700f, -0.485f, 0.330f, 0.110f },
-        { 1.400f, -0.560f, 0.335f, 0.105f },
-        { 1.100f, -0.645f, 0.350f, 0.105f },
-        { 0.800f, -0.735f, 0.385f, 0.110f },
-        { 0.500f, -0.835f, 0.440f, 0.130f },
-        { 0.240f, -0.960f, 0.490f, 0.140f },
-        { 0.085f, -1.130f, 0.520f, 0.110f },
-        { 0.040f, -1.340f, 0.500f, 0.050f },
-        { 0.034f, -1.560f, 0.420f, -0.040f },
-        { 0.030f, -1.740f, 0.260f, -0.120f }
     };
     IncolaCancellus extra;
     IncolaCancellus intus;
@@ -1141,8 +1161,7 @@ _pallium (
     intus.columnae  = XIII;
     per (o = ZEPHYRUM; o < XIII; o++)
     {
-        constans f32* q = SYRMA[o];
-                 f32  m = o < IX ? 0.0f : (f32)(o - VIII) / 4.0f;
+        f32 m = o < IX ? 0.0f : (f32)(o - VIII) / 4.0f;
         /* ab verticali ad planum: crassitudo et rugae vertuntur */
         StereometriaVector n = stereometria_normalizare(_v(0.0f, m * 1.4f
             + 0.15f, m - 1.05f));
@@ -1151,8 +1170,7 @@ _pallium (
         {
             f32 s = (f32)k / 6.0f - 1.0f;
             f32 r = (k % II ? 0.022f : 0.0f) * (o ? 1.0f : 0.3f);
-            StereometriaVector p = _v(q[II] * s * (1.0f - 0.10f * s
-                * s), q[ZEPHYRUM], q[I] + q[III] * s * s);
+            StereometriaVector p = heros_unicornis_syrma((f32)o, s);
 
             extra.puncta[o][k] = stereometria_addere(p,
                 stereometria_scalare(n, r + 0.016f));

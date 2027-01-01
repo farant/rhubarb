@@ -199,3 +199,31 @@ heros_partes_celare (
         _contrahere(&matrices[HEROIS_BACULUM_SARCINAE]);
     }
 }
+
+interior f32
+_altitudo_nodi (
+    constans Statua* statua,
+                i32  nodus)
+{
+    f32 y = 0.0f;
+    s32 k;
+
+    per (k = (s32)nodus; k >= ZEPHYRUM; k = statua->nodi[k].parens)
+    {
+        y += statua->nodi[k].translatio.y;
+    }
+    redde y;
+}
+
+b32
+heros_tricam_gerit (
+    constans Statua* statua,
+                i32  cauda,
+                i32  cuspis,
+                i32  bracchium)
+{
+    redde heros_nodus_pingitur(statua, cauda)
+        && heros_nodus_pingitur(statua, cuspis)
+        && bracchium < statua->nodorum && _altitudo_nodi(statua, cauda)
+            > _altitudo_nodi(statua, bracchium);
+}

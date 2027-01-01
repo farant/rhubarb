@@ -3,6 +3,7 @@
 #include "heros_pannus.h"
 #include "heros.h"
 #include "heros_corpus.h"
+#include "heros_unicornis.h"
 #include "heros_vestiarium.h"
 #include <math.h>
 #include <string.h>
@@ -113,6 +114,14 @@ hic_manens constans Moles MOLES_BRACARUM[] = {
     { HEROIS_TIBIA_SINISTRA, VERUM, 0.225f, { 0.70f, 0.0f, 0.145f },
         { 0.24f, 0.0f, 0.125f }, 0.95f }
 };
+
+/* toga ipsa sub pallio: conus quem solum pallium tangit */
+hic_manens constans Moles TOGA = {
+    HEROIS_CORPUS, FALSUM, 0.0f, { 1.90f, -0.01f, 0.290f },
+    { 0.20f, -0.08f, 0.640f }, 1.12f
+};
+/* pallium latius vagatur quam ora togae */
+#define PALLII_VAGATIO   2.4f
 
 #define NUMERUS(tabula)  \
     ((i32)(magnitudo(tabula) / magnitudo((tabula)[ZEPHYRUM])))
@@ -258,7 +267,7 @@ _habitus (
                       i32  stola,
                       i32  pera,
                       i32  rutabulum,
-                      i32  pallium)
+                      b32  trica)
 {
     HerosVestisForma v;
                  f32 lata;
@@ -276,7 +285,7 @@ _habitus (
         v.longa   = heros_nodus_pingitur(statua, rutabulum);
         v.clausa  = v.longa || heros_nodus_pingitur(statua, pera);
     }
-    *h = v.stola ? heros_nodus_pingitur(statua, pallium) ? UNICORNIS
+    *h = v.stola ? trica ? UNICORNIS
         : CUNICULA : !v.clausa ? PROCYON : v.longa
         ? SALAMANDRA : FUNGUS;
     si (!v.stola)
@@ -383,6 +392,47 @@ _tumor (
     redde summus;
 }
 
+/* pallium unicornis plaga ultima fit, rete ex tabula eius datum; toga
+ * membrum solius pallii */
+interior vacuum
+_pallium_addere (
+       constans HerosCorpus* c,
+          PannusStatuaForma* f,
+        PannusStatuaMembrum* m,
+         StereometriaVector* rete,
+                        f32* iacentes)
+{
+    i32 o;
+    i32 k;
+
+    per (o = ZEPHYRUM; o < f->ordines; o++)
+    {
+        f32 ordo = (f32)(o * (HEROIS_SYRMATIS_ORDINES - I))
+            / (f32)(f->ordines - I);
+
+        per (k = ZEPHYRUM; k < f->columnae; k++)
+        {
+            /* angulo crescente: a tergo sinistra dextram praecedit */
+            rete[o * f->columnae + k] = _punctum(c, HEROIS_PALLIUM,
+                heros_unicornis_syrma(ordo, 1.0f - 2.0f * (f32)k
+                    / (f32)(f->columnae - I)));
+        }
+        iacentes[f->nodorum * f->ordines + o] = ordo
+            >= (f32)HEROIS_SYRMATIS_SOLUM ? 1.0f : 0.0f;
+    }
+    f->retia[f->nodorum]       = rete;
+    f->vagationes[f->nodorum]  = PALLII_VAGATIO;
+    f->iacentes                = iacentes;
+    m->sola                    = ++f->nodorum;
+    m->forma.a = _punctum(c, TOGA.articulus, stereometria_vector(0.0f,
+        TOGA.a[ZEPHYRUM], TOGA.a[I]));
+    m->forma.b = _punctum(c, TOGA.articulus, stereometria_vector(0.0f,
+        TOGA.b[ZEPHYRUM], TOGA.b[I]));
+    m->forma.radius_a  = TOGA.a[II] * c->scala;
+    m->forma.radius_b  = TOGA.b[II] * c->scala;
+    m->forma.latus     = TOGA.latus;
+}
+
 /* radius tabulae, nisi membrum pictum manifeste crassius est */
 interior f32
 _radius (
@@ -406,6 +456,9 @@ heros_pannus_creare (
                     i32 k;
                     i32 j;
                     i32 n = ZEPHYRUM;
+                    i32 pallium;
+     StereometriaVector rete[LXXXI];
+                    f32 iacentes[PANNUS_NODI_MAXIMI * IX];
 
     si (!piscina || !statua)
     {
@@ -417,8 +470,11 @@ heros_pannus_creare (
     _habitus(&h, statua, &c, _nodus(statua, tituli,
         (i32)HEROIS_STOLA_ANTERIOR), _nodus(statua, tituli,
             (i32)HEROIS_PERA), _nodus(statua, tituli,
-                (i32)HEROIS_RUTABULUM), _nodus(statua, tituli,
-                    (i32)HEROIS_PALLIUM));
+                (i32)HEROIS_RUTABULUM), heros_tricam_gerit(
+                    statua, _nodus(statua, tituli, (i32)HEROIS_CAUDA),
+                    _nodus(statua, tituli, (i32)HEROIS_CAUDA_CUSPIS),
+                    _nodus(statua, tituli,
+                        (i32)HEROIS_BRACCHIUM_SINISTRUM)));
     si (h.res.limes > 0.0f)
     {
         constans Res* q = &h.res;
@@ -520,6 +576,16 @@ heros_pannus_creare (
     f.mores.vagatio   *= h.vagatio * (c.p.crura > 1.0f ? c.p.crura
         : 1.0f);
     f.mores.recessus  *= h.recessus;
+    pallium = _nodus(statua, tituli, (i32)HEROIS_PALLIUM);
+    si (   heros_nodus_pingitur(statua, pallium) && f.ordines == IX
+        && f.columnae == IX && n < PANNUS_MEMBRA_MAXIMA)
+    {
+        memset(iacentes, ZEPHYRUM, magnitudo(iacentes));
+        f.nodi[f.nodorum]  = pallium;
+        membra[n].nodus    = f.sedes;
+        _pallium_addere(&c, &f, &membra[n], rete, iacentes);
+        f.membrorum = ++n;
+    }
     /* nodus qui abest ibi agnoscitur */
     redde pannus_statua_creare(piscina, statua, &f);
 }

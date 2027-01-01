@@ -137,4 +137,13 @@ heros_partes_celare (
     StereometriaMatrix* matrices,
                    i32  partes);
 
+/* ossa caudae non caudam ferunt sed TRICAM: pinguntur et supra umeros
+ * nascuntur. Indices nodorum statuae */
+b32
+heros_tricam_gerit (
+    constans Statua* statua,
+                i32  cauda,
+                i32  cuspis,
+                i32  bracchium);
+
 #endif /* HEROS_H */

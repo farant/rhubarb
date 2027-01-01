@@ -87,6 +87,13 @@ nomen structura {
                                             * 0 aut NIHIL: omnes */
                             b32 tubi;     /* columna ultima cuiusque
                                             * plagae in prima iacet */
+                   constans f32* vagationes;   /* per plagam: quoties
+                                            * vagatio et recessus; NIHIL:
+                                            * I */
+                   constans f32* iacentes;     /* plagae x ordines: quanta
+                                            * pars ponderis in solo iaceat
+                                            * (syrma); solo absente cadit;
+                                            * NIHIL: 0 */
                     PannusMores mores;
 } PannusForma;
 

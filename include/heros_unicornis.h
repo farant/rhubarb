@@ -20,9 +20,22 @@
 
 #include "latina.h"
 #include "heros_partes.h"
+#include "stereometria.h"
 
 /* dimidia latitudo togae ad manus demissas */
 #define HEROIS_UNICORNIS_VESTIS  0.47f
+
+/* ordines tabulae syrmatis: primus in cervice haeret, ab ORDINE_SOLI
+ * humi iacet */
+#define HEROIS_SYRMATIS_ORDINES  13
+#define HEROIS_SYRMATIS_SOLUM    9
+
+/* punctum medii pallii (crassitudine neglecta) in corpore communi:
+ * @ordo fractus 0 .. ORDINES - I, @latus -1 (dextra) .. 1 */
+StereometriaVector
+heros_unicornis_syrma (
+    f32 ordo,
+    f32 latus);
 
 constans HerosGenus*
 heros_unicornis_genus (vacuum);

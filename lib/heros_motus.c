@@ -90,6 +90,7 @@ nomen structura {
                                          * deorsum passui */
                   f32 pedum_y;          /* pedes cum ea */
                   b32 cauda_longa;
+                  b32 trica;      /* ossa caudae tricam ferunt */
                   b32 fabrilis;         /* rutabulum et pala */
 StereometriaQuaternio caudae[CLAVES];   /* quod solum parti priori
                                          * addidit, inversum */
@@ -1844,6 +1845,34 @@ hic_manens constans Pendulum CAUDA_LONGA[III] = {
         0.45f, 30.0f }
 };
 
+/* trica per tergum pendens (vide heros_unicornis.c): brachia a cardine
+ * ad cardinem */
+hic_manens constans Pendulum TRICA[III] = {
+    { HEROIS_CAUDA, { -0.05f, -0.62f, -0.13f }, 110.0f, 7.0f, 0.45f,
+        0.60f, 75.0f },
+    { HEROIS_CAUDA_APEX, { -0.01f, -0.49f, -0.10f }, 80.0f, 5.5f, 0.45f,
+        0.70f, 75.0f },
+    { HEROIS_CAUDA_CUSPIS, { 0.0f, -0.80f, -0.19f }, 60.0f, 4.5f, 0.45f,
+        0.80f, 75.0f }
+};
+
+/* trica tergum et pallium non intrat: in spatio trunci non magis
+ * prorsum spectat quam in quiete */
+interior StereometriaVector
+_extra_tergum (
+       StereometriaVector b,
+       StereometriaVector brachium,
+    StereometriaQuaternio truncus)
+{
+    StereometriaVector retro = stereometria_quaternio_vertere(truncus,
+        stereometria_vector(0.0f, 0.0f, -1.0f));
+                   f32 a = stereometria_productum(b, retro)
+                       + stereometria_normalizare(brachium).z;
+
+    redde a >= 0.0f ? b : stereometria_normalizare(
+        stereometria_subtrahere(b, stereometria_scalare(retro, a)));
+}
+
 /* patina in tabulas arcae non intrat: a tergo eius semper manet */
 interior StereometriaVector
 _extra_arcam (
@@ -1942,7 +1971,9 @@ _pendulum_agere (
     constans Pendulum* p)
 {
                    b32 cauda = p->articulus == (i32)HEROIS_CAUDA
-                       || p->articulus == (i32)HEROIS_CAUDA_APEX;
+                       || p->articulus == (i32)HEROIS_CAUDA_APEX
+                       || (o->trica && p->articulus
+                           == (i32)HEROIS_CAUDA_CUSPIS);
                    b32 humi = cauda && !o->corpus.commune
                        && !o->cauda_longa
                        && _situs(c) == SITUS_HUMUS;
@@ -2030,6 +2061,11 @@ _pendulum_agere (
                 {
                     b = _supra_humum(b, s->locus.y, longitudo, _retro(
                         o->sedes[k], p->articulus));
+                }
+                si (cauda && o->trica)
+                {
+                    b = _extra_tergum(b, p->brachium,
+                        o->sedes[k][HEROIS_CORPUS].rotatio);
                 }
                 si (p->articulus == (i32)HEROIS_PATINA)
                 {
@@ -2468,7 +2504,8 @@ _cyclum_coquere (
         / magnitudo(PENDULA[ZEPHYRUM])); j++)
     {
         _pendulum_agere(c, o, o->cauda_longa && j < III
-            ? &CAUDA_LONGA[j] : &PENDULA[j]);
+            ? &CAUDA_LONGA[j] : o->trica && j < III ? &TRICA[j]
+            : &PENDULA[j]);
         si (PENDULA[j].articulus == (i32)HEROIS_FOCALE)
         {
             _focale_tollere(o, &PENDULA[j]);
@@ -2571,7 +2608,9 @@ heros_motus_otiosi_addere (
         o->tunica_clausa = vestis.clausa;
         o->fabrilis = heros_nodus_pingitur(statua,
             (i32)HEROIS_RUTABULUM);
-        o->cauda_longa = heros_nodus_pingitur(statua,
+        o->trica = heros_tricam_gerit(statua, (i32)HEROIS_CAUDA,
+            (i32)HEROIS_CAUDA_CUSPIS, (i32)HEROIS_BRACCHIUM_SINISTRUM);
+        o->cauda_longa = !o->trica && heros_nodus_pingitur(statua,
             (i32)HEROIS_CAUDA_CUSPIS);
     }
     per (k = ZEPHYRUM; bene && k < CYCLORUM; k++)

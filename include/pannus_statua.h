@@ -28,7 +28,7 @@
 #include "statua_pictura.h"
 #include "stereometria.h"
 
-#define PANNUS_NODI_MAXIMI  IV
+#define PANNUS_NODI_MAXIMI  V
 
 /* omnia in spatio statuae quiescentis */
 nomen structura {
@@ -77,6 +77,15 @@ nomen structura {
                           f32 lenitas;    /* quanta altitudine circa
                                             * flexum misceantur */
                   PannusMores mores;
+  constans StereometriaVector* retia[PANNUS_NODI_MAXIMI];
+                                   /* ordines x columnae puncta quietis ipsa
+                                    * data, ut secta essent (angulo
+                                    * crescente): plaga quae et in solo iacet
+                                    * (syrma) altitudine secari non potest;
+                                    * NIHIL: secatur */
+                          f32 vagationes[PANNUS_NODI_MAXIMI];
+                                           /* quoties vagatio; 0: I */
+                 constans f32* iacentes;   /* vide PannusForma */
 } PannusStatuaForma;
 
 nomen structura PannusStatua PannusStatua;

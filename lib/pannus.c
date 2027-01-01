@@ -44,6 +44,8 @@ structura Pannus {
     StereometriaVector* metae;       /* quies nunc, axes mundi */
     StereometriaVector* foras;       /* frontes nunc */
                    f32* profunda;    /* 0 in ordine affixo .. 1 */
+                   f32* vagationes;  /* per punctum; NIHIL: ubique I */
+                   f32* iacentes;    /* per punctum; NIHIL: ubique 0 */
                    f32* laxitates;   /* per membrum et punctum: spatium
                                       * quod in quiete adest, non ultra
                                       * marginem (negativum: quies ipsa
@@ -544,6 +546,32 @@ _ductus_sumere (
     redde p->ductus != NIHIL;
 }
 
+/* numeros per plagam (aut plagam et ordinem) in puncta dispergere */
+interior b32
+_dispergere (
+     constans Pannus* p,
+             Piscina* piscina,
+        constans f32* dati,
+                 i32  per_plagam,
+                 f32**  exitus)
+{
+    i32 plaga = p->forma.ordines * p->forma.columnae;
+    i32 n;
+
+    si (!dati)
+    {
+        redde VERUM;
+    }
+    *exitus = (f32*)piscina_conari_allocare_ordinatum(piscina,
+        (memoriae_index)p->punctorum * magnitudo(f32), VIII);
+    per (n = ZEPHYRUM; *exitus && n < p->punctorum; n++)
+    {
+        (*exitus)[n] = dati[n / plaga * per_plagam + (per_plagam > I
+            ? n % plaga / p->forma.columnae : ZEPHYRUM)];
+    }
+    redde *exitus != NIHIL;
+}
+
 Pannus*
 pannus_creare (
                  Piscina* piscina,
@@ -612,6 +640,15 @@ pannus_creare (
     {
         redde NIHIL;
     }
+    si (   !_dispergere(p, piscina, forma->vagationes, I,
+            &p->vagationes)
+        || !_dispergere(p, piscina, forma->iacentes, forma->ordines,
+            &p->iacentes))
+    {
+        redde NIHIL;
+    }
+    p->forma.vagationes  = NIHIL;
+    p->forma.iacentes    = NIHIL;
     memcpy(p->quies, forma->puncta, (memoriae_index)numerus
         * magnitudo(StereometriaVector));
     per (n = ZEPHYRUM; n < forma->membrorum; n++)
@@ -820,6 +857,8 @@ _terminos_servare (
     {
         StereometriaVector d;
                        f32 intro;
+                       f32 via = p->vagationes
+                           ? p->scala * p->vagationes[n] : p->scala;
 
         si (p->profunda[n] <= 0.0f)
         {
@@ -827,9 +866,9 @@ _terminos_servare (
             perge;
         }
         d      = _cogere(_plus(p->loci[n], p->metae[n], -1.0f),
-            p->forma.mores.vagatio * p->scala * p->profunda[n]);
+            p->forma.mores.vagatio * via * p->profunda[n]);
         intro  = -_productum(d, p->foras[n]) - p->forma.mores.recessus
-            * p->scala * p->profunda[n];
+            * via * p->profunda[n];
         si (intro > 0.0f)
         {
             d = _plus(d, p->foras[n], intro);
@@ -880,6 +919,10 @@ _gradum_facere (
             perge;
         }
         v = _plus(v, vis, h);
+        si (p->iacentes)
+        {
+            v.y -= m->gravitas * p->iacentes[n] * h;
+        }
         v = _plus(v, _plus(p->metae[n], p->loci[n], -1.0f), m->rigor
             * (1.0f - 0.75f * p->profunda[n]) * h);
         p->loci[n] = _plus(p->loci[n], v, retentio * h);
