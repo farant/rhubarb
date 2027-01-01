@@ -15,6 +15,7 @@
 /* <aedilis corpus="lib/heros_motus.c"/> */
 
 #include "latina.h"
+#include "heros_mores.h"
 #include "piscina.h"
 #include "statua.h"
 
@@ -33,6 +34,21 @@ heros_motus_vestiti_addere (
      Statua* statua,
         f32  latus_vestis,
     Piscina* piscina);
+
+/* idem ingenio et gestibus propriis (heros_mores.h); NIHIL: communes */
+b32
+heros_motus_morati_addere (
+                  Statua* statua,
+                     f32  latus_vestis,
+     constans HerosMores* mores,
+    constans HerosGestus* gestus,
+                     i32  gestuum,
+                 Piscina* piscina);
+
+/* secundae cycli communis; -1: nullus ita vocatur */
+f32
+heros_motus_duratio (
+    constans character* titulus);
 
 /* momentum ictus cycli, secundae; -1 = nullum */
 f32

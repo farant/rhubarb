@@ -546,6 +546,7 @@ The player figures made by us, and the way their limbs bend.
 | `heros_descriptio` | Reads one character file (`heroes/fox.stml`) into a finished figure with all its moves. | `heros_descriptionem_legere(textus, heros_fons_directorii, "heroes", piscina)` |
 | `heros_formae` | Tubes, cloth, buttons and raised stars from which player figures are made. | `heros_lineas(f, articulus, genus, x, lineae, n, latera, 0.0f, NIHIL)` |
 | `heros_fungus` | The mushroom traveller. | `heros_fungus(piscina)` |
+| `heros_mores` | How one animal carries the shared moves: bouncy, heavy, sneaky, arm swing, lean, tail. | `heros_mores_adhibere(&mores, incessus, phasis, &habitus)` |
 | `heros_motus` | Every animation the walker and the dungeon ask for. | `heros_motus_addere(statua, piscina)` |
 | `heros_pannus` | The loose clothes of the player's figures as cloth (the raccoon's, fox's and mushroom's jacket, the rabbit's long skirt): which joints and limb sizes. | `heros_pannus_creare(piscina, statua, tituli)` |
 | `heros_officina` | Watches one character file and rebuilds the figure when it is saved, while the game runs. | `heros_officina_curare(o, ms)` |
@@ -587,6 +588,7 @@ watch it from all sides, `-tabula OUT.png` a picture sheet.
 | `sceletus` | Finds the joints of any two-legged model; angles, limits, soles, centre of weight. | `sceletus_legere(&s, statua, tituli, piscina)` |
 | `motus_acta` | Records a movement frame by frame and works out when each foot stands. | `motus_acta_ex_cyclo(&a, &s, 0, "walk", natura, piscina)` |
 | `motus_iudex` | Finds what is broken: backward knees, sliding feet, hands inside the body, jerks. | `motus_iudicare(&acta, vitia, 128)` |
+| `vestis_iudex` | Finds a thigh or shin that pokes through cloth. | `vestis_iudicare(&sceletus, matrices, &locatio, &rete, vitia)` |
 | `motus_charta` | One HTML page to scrub through the movements from all sides. | `motus_chartam_incipere(&c, &s, "fox", piscina)` |
 | `motus_tabula` | One picture of a movement: eight moments from the side and the front. | `motus_tabulam_pingere(&imago, &acta, vitia, numerus, piscina)` |
 | `pendula` | Tail, ears, bag and pan swing behind any posture. | `pendula_agere(&p, matrices, &locatio, ventus, dt)` |
@@ -1413,6 +1415,18 @@ game out of it; [new-game.md](new-game.md) goes on from there.
 | `tiro_scaena` | The floor, the boxes, the lights and the figure. | `tiro_scaenam_struere(&scaena, "none", "", piscina)` |
 | `tiro_servata` | What a saved game holds. | `tiro_servata_aperire(&servata, via, &progressus, &status)` |
 | `tools/tiro` | The program: keys, sounds, menus and the loop. | `bin/tiro -usus` |
+
+### `scaenae_heroum`
+
+The test stage for a character. `tools/heros_theatrum.sh heroes/NAME.stml OUTDIR [ART...]` makes the test stage:
+a page with all 33 situations playing next to the concept art, problems circled.
+Problems the approved characters have too (`probationes/fixa/heros_theatrum.tsv`)
+are not counted.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `tools/heros_theatrum` | Draws the scenes as picture sheets and writes the page. | `tools/heros_theatrum.sh heroes/fox.stml OUTDIR` |
+| `heros_scaenae` | Puts one character through every situation of the games (all moves, slope, stairs, cart, surfboard, bow) and lists what is broken. | `heros_scaenas_creare(statua, tituli, piscina)` |
 
 ### `saltator`
 

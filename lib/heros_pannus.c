@@ -3,9 +3,14 @@
 #include "heros_pannus.h"
 #include "heros.h"
 #include "heros_corpus.h"
+#include <math.h>
 #include <string.h>
 
 #define SUTURA     0.03f
+/* quanta altitudine circa punctum membrum mensum sit */
+#define FASCIA     0.10f
+/* quanto membrum pictum tabulam superet ut ipsum valeat */
+#define CRASSIUS   1.06f
 
 /* unitates fabricae (heros.h), latus sinistrum; @par: et dextrum.
  * a: y z radius; b: y z radius */
@@ -196,6 +201,60 @@ _ratio_radii (
         heros_corpus_punctum(c, (s32)articulus, p))) * 10.0f;
 }
 
+/* radius membri ut vere pictum est, circa @p, ut capsulae: @latus
+ * ut in PannusMembrum. Os quod non pingitur: 0 */
+interior f32
+_radius_pictus (
+    constans HerosCorpus* c,
+         constans Statua* statua,
+                     i32  nodus,
+                     i32  articulus,
+      StereometriaVector  p,
+                     f32  latus)
+{
+    constans StatuaRete* r;
+     StereometriaVector  sedes = stereometria_scalare(
+         c->loci[articulus], c->scala);
+                    f32 summus = 0.0f;
+                    i32 j;
+                    i32 k;
+
+    si (   nodus >= statua->nodorum || statua->nodi[nodus].rete
+        < ZEPHYRUM)
+    {
+        redde 0.0f;
+    }
+    r = &statua->retia[statua->nodi[nodus].rete];
+    per (j = r->pars_prima; j < r->pars_prima + r->partium; j++)
+    {
+        per (k = ZEPHYRUM; k < statua->partes[j].indicum; k++)
+        {
+            constans f32* v = statua->positiones + (memoriae_index)III
+                * statua->indices[statua->partes[j].index_primus + k];
+                     f32 x = (v[ZEPHYRUM] + sedes.x - p.x) / latus;
+                     f32 y = v[I] + sedes.y - p.y;
+                     f32 z = v[II] + sedes.z - p.z;
+
+            si (y < -FASCIA * c->scala || y > FASCIA * c->scala)
+            {
+                perge;
+            }
+            x       = (f32)sqrt((f64)(x * x + z * z));
+            summus  = x > summus ? x : summus;
+        }
+    }
+    redde summus;
+}
+
+/* radius tabulae, nisi membrum pictum manifeste crassius est */
+interior f32
+_radius (
+    f32 tabulae,
+    f32 pictus)
+{
+    redde pictus > tabulae * CRASSIUS ? pictus : tabulae;
+}
+
 PannusStatua*
 heros_pannus_creare (
             Piscina* piscina,
@@ -260,6 +319,19 @@ heros_pannus_creare (
             membra[n].forma.radius_b  = o->b[II] * s
                 * _ratio_radii(&c, os, b);
             membra[n].forma.latus     = o->latus;
+            /* truncus tabulae manet: caro sub veste latet */
+            si (   os != (i32)HEROIS_CORPUS && os
+                != (i32)HEROIS_CAUDA_APEX)
+            {
+                membra[n].forma.radius_a = _radius(
+                    membra[n].forma.radius_a, _radius_pictus(&c,
+                        statua, membra[n].nodus, os, membra[n].forma.a,
+                            o->latus));
+                membra[n].forma.radius_b = _radius(
+                    membra[n].forma.radius_b, _radius_pictus(&c,
+                        statua, membra[n].nodus, os, membra[n].forma.b,
+                            o->latus));
+            }
             n++;
         }
     }
@@ -273,12 +345,14 @@ heros_pannus_creare (
     f.columnae  = h->columnae;
     f.medium = stereometria_vector(0.0f, 0.0f,
         h->medium_z * s);
-    f.sutura          = SUTURA * s;
-    f.humi            = h->humi;
-    f.membra          = membra;
-    f.membrorum       = n;
-    f.mores           = pannus_mores_ordinarii();
-    f.mores.vagatio   *= h->vagatio;
+    f.sutura     = SUTURA * s;
+    f.humi       = h->humi;
+    f.membra     = membra;
+    f.membrorum  = n;
+    f.mores      = pannus_mores_ordinarii();
+    /* vestis infra coxas cum cruribus crescit: et via eius */
+    f.mores.vagatio   *= h->vagatio * (c.p.crura > 1.0f ? c.p.crura
+        : 1.0f);
     f.mores.recessus  *= h->recessus;
     /* nodus qui abest ibi agnoscitur */
     redde pannus_statua_creare(piscina, statua, &f);

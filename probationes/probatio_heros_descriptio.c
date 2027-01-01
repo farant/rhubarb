@@ -8,6 +8,7 @@
 #include "heros_cunicula.h"
 #include "heros_descriptio.h"
 #include "heros_fungus.h"
+#include "heros_mores.h"
 #include "heros_motus.h"
 #include "heros_officina.h"
 #include "heros_partes.h"
@@ -24,7 +25,7 @@ interior HerosFigura
 _legere (
     constans character* textus)
 {
-    hic_manens character heroes[] = "heroes";
+    character heroes[] = "heroes";
 
     redde heros_descriptionem_legere(chorda_ex_literis(textus,
         piscina_suitae), heros_fons_directorii, heroes, piscina_suitae);
@@ -233,6 +234,125 @@ _sectio_motus (
     }
 }
 
+interior s32
+_cyclus (
+             Statua* s,
+ constans character* titulus)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < s->cyclorum; k++)
+    {
+        si (chorda_aequalis_literis(s->cycli[k].titulus, titulus))
+        {
+            redde (s32)k;
+        }
+    }
+    CREDO_VERUM(FALSUM);
+    redde ZEPHYRUM;
+}
+
+/* locus articuli in mundo */
+interior StereometriaVector
+_sedes (
+                Statua* s,
+    constans character* cyclus,
+                   f32  tempus,
+                   i32  articulus)
+{
+    StereometriaMatrix m[HEROIS_ARTICULI];
+                   f32 w;
+
+    statua_positura(s, _cyclus(s, cyclus), tempus, m);
+    redde stereometria_punctum_transformare(m[articulus],
+        stereometria_vector(0.0f, 0.0f, 0.0f), &w);
+}
+
+/* quam celeriter pes stans retro currat: celeritas ambulantis */
+interior f32
+_celeritas (
+                Statua* s,
+    constans character* cyclus)
+{
+    f32 d = s->cycli[_cyclus(s, cyclus)].duratio;
+    f32 a = _sedes(s, cyclus, d * 0.10f, HEROIS_PES_SINISTER).z;
+    f32 b = _sedes(s, cyclus, d * 0.20f, HEROIS_PES_SINISTER).z;
+
+    redde (a - b) / (d * 0.10f);
+}
+
+interior vacuum
+_sectio_mundus (
+    CredoContextus* ctx)
+{
+    HerosFigura a = _legere("<figura titulus=\"x\" ex=\"fox\"/>");
+    HerosFigura b = _legere("<figura titulus=\"x\" ex=\"fox\">"
+        "<corpus crura=\"0.55\" bracchia=\"0.8\" cauda=\"2\"/>"
+        "</figura>");
+    HerosFigura c = _legere("<figura titulus=\"x\" ex=\"fox\">"
+        "<corpus statura=\"0.8\" crura=\"1.3\" bracchia=\"1.2\"/>"
+        "</figura>");
+            i32 k;
+            i32 j;
+
+    (vacuum)ctx;
+    CREDO_NON_NIHIL(a.statua);
+    per (k = ZEPHYRUM; k < II; k++)
+    {
+                Statua* s = k ? c.statua : b.statua;
+    StereometriaVector  p;
+    StereometriaVector  q;
+
+        CREDO_NON_NIHIL(s);
+        CREDO_GRADUS("pes stans non labitur: celeritas omnium eadem");
+        CREDO_VERUM(_prope(_celeritas(s, "walk") / _celeritas(a.statua,
+            "walk"), 1.0f, 0.08f));
+        CREDO_GRADUS("manus marginem et murum mundi tenet");
+        p = _sedes(a.statua, "wall_hang", 0.5f, HEROIS_MANUS_SINISTRA);
+        q = _sedes(s, "wall_hang", 0.5f, HEROIS_MANUS_SINISTRA);
+        CREDO_VERUM(_prope(p.y, q.y, 0.06f));
+        CREDO_VERUM(_prope(p.z, q.z, 0.06f));
+    }
+    CREDO_GRADUS("cauda longa supra humum manet");
+    per (j = ZEPHYRUM; j < X; j++)
+    {
+        CREDO_VERUM(_sedes(b.statua, "walk", (f32)j * 0.04f,
+            HEROIS_CAUDA_APEX).y > 0.05f);
+    }
+}
+
+interior vacuum
+_sectio_mores (
+    CredoContextus* ctx)
+{
+    HerosFigura a = _legere("<figura titulus=\"x\" ex=\"fox\"/>");
+    HerosFigura b = _legere("<figura titulus=\"x\" ex=\"fox\">"
+        "<mores furtum=\"1\" cauda=\"60\"/></figura>");
+    HerosFigura c = _legere("<figura titulus=\"x\" ex=\"fox\">"
+        "<gestus titulus=\"idle\"><nota tempus=\"0\" pars=\"pelvis\""
+        " v=\"0 -0.4 0 0\"/></gestus></figura>");
+
+    (vacuum)ctx;
+    CREDO_NON_NIHIL(b.statua);
+    CREDO_NON_NIHIL(c.statua);
+    CREDO_GRADUS("furtivus humilior est, cauda sublata");
+    CREDO_VERUM(_sedes(b.statua, "walk", 0.1f, HEROIS_CAPUT).y
+        < _sedes(a.statua, "walk", 0.1f, HEROIS_CAPUT).y - 0.05f);
+    CREDO_VERUM(_sedes(b.statua, "idle", 0.1f, HEROIS_CAUDA_APEX).z
+        < _sedes(a.statua, "idle", 0.1f, HEROIS_CAUDA_APEX).z);
+    CREDO_GRADUS("pugna eadem: ictus et durationes non mutantur");
+    CREDO_VERUM(_prope(b.statua->cycli[_cyclus(b.statua, "attack_1")
+        ].duratio, heros_motus_duratio("attack_1"), 0.0001f));
+    CREDO_GRADUS("gestus partem suam solam mutat");
+    CREDO_VERUM(_sedes(c.statua, "idle", 0.1f, HEROIS_CAPUT).y
+        < _sedes(a.statua, "idle", 0.1f, HEROIS_CAPUT).y - 0.1f);
+    CREDO_VERUM(_prope(_sedes(c.statua, "idle", 0.1f,
+        HEROIS_PES_SINISTER).y, _sedes(a.statua, "idle", 0.1f,
+            HEROIS_PES_SINISTER).y, 0.001f));
+    CREDO_VERUM(_prope(_sedes(c.statua, "run", 0.1f, HEROIS_CAPUT).y,
+        _sedes(a.statua, "run", 0.1f, HEROIS_CAPUT).y, 0.0001f));
+}
+
 interior vacuum
 _sectio_partes (
     CredoContextus* ctx)
@@ -240,7 +360,7 @@ _sectio_partes (
     hic_manens constans character* constans FIGURAE[] = {
         "fox", "raccoon", "mushroom", "rabbit"
     };
-    hic_manens character  heroes[] = "heroes";
+               character  heroes[] = "heroes";
              HerosFigura  f;
                   Statua* s;
                      i32  k;
@@ -274,14 +394,16 @@ _sectio_partes (
     }
     CREDO_GRADUS("partes aliunde sumptae, aliae expulsae");
     f = _legere("<figura titulus=\"x\" ex=\"fox\">"
-        "<pars genus=\"cunicula.vestis\"/><pars genus=\"procyon.cauda\"/>"
+        "<pars genus=\"cunicula.vestis\"/>"
+        "<pars genus=\"procyon.cauda\"/>"
         "<sine pars=\"sarcina\"/></figura>");
     CREDO_NON_NIHIL(f.statua);
     CREDO_VERUM(f.statua->partes[HEROIS_STOLA_ANTERIOR].indicum
         > ZEPHYRUM);
     CREDO_AEQUALIS_I32(f.statua->partes[HEROIS_SARCINA].indicum,
         ZEPHYRUM);
-    CREDO_AEQUALIS_I32(f.statua->partes[HEROIS_LACINIA_SINISTRA].indicum,
+    CREDO_AEQUALIS_I32(f.statua->partes[
+        HEROIS_LACINIA_SINISTRA].indicum,
         heros_cunicula(piscina_suitae)->partes[HEROIS_LACINIA_SINISTRA
             ].indicum);
     CREDO_VERUM(f.latus_vestis > 0.0f);
@@ -395,6 +517,16 @@ _sectio_recusat (
         { "<figura titulus=\"x\"><ala/></figura>",
           "unknown element <ala>", I },
         { "<figura titulus=\"x\"/>", "no shapes", ZEPHYRUM },
+        { "<figura titulus=\"x\"><mores saltus=\"2\"/></figura>",
+          "must be from 0 to 1", I },
+        { "<figura titulus=\"x\"><gestus titulus=\"salta\"/></figura>",
+          "there is no move 'salta'", I },
+        { "<figura titulus=\"x\"><gestus titulus=\"idle\">\n"
+          "<nota tempus=\"9\" pars=\"caput\" v=\"0 0 0 0\"/></gestus>"
+          "</figura>", "must be from 0 to 3.20", II },
+        { "<figura titulus=\"x\"><gestus titulus=\"idle\">"
+          "<nota tempus=\"1\" pars=\"nasus\" v=\"0 0 0 0\"/></gestus>"
+          "</figura>", "there is no body part 'nasus'", I },
         { "<res titulus=\"x\"/>", "must be <figura>", I }
     };
     i32 k;
@@ -471,6 +603,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "corpus", _sectio_corpus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "iter", _sectio_iter, NIHIL, NIHIL, NIHIL, NIHIL },
     { "motus", _sectio_motus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "mundus", _sectio_mundus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "mores", _sectio_mores, NIHIL, NIHIL, NIHIL, NIHIL },
     { "partes", _sectio_partes, NIHIL, NIHIL, NIHIL, NIHIL },
     { "formae", _sectio_formae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "tinctura", _sectio_tinctura, NIHIL, NIHIL, NIHIL, NIHIL },

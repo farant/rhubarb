@@ -1,0 +1,10 @@
+<interrogationes unitas="heros_mores">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make a character walk bouncy, heavy or sneaky?
+    <responsum symbolum="heros_mores_adhibere">Write a mores element in
+      heroes/name.stml: saltus, pondus or furtum from 0 to 1. cauda and cuspis
+      lift the tail and its tip in degrees, vibratio wags it.</responsum>
+  </interrogatio>
+
+</interrogationes>
