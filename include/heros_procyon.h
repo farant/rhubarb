@@ -10,6 +10,7 @@
 /* <aedilis corpus="lib/heros_procyon.c"/> */
 
 #include "latina.h"
+#include "heros_partes.h"
 #include "piscina.h"
 #include "statua.h"
 
@@ -22,5 +23,9 @@
 Statua*
 heros_procyon (
     Piscina* piscina);
+
+/* partes eius, ab aliis quoque figuris sumendae */
+constans HerosGenus*
+heros_procyonis_genus (vacuum);
 
 #endif /* HEROS_PROCYON_H */

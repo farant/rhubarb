@@ -1,0 +1,11 @@
+<interrogationes unitas="vultus_lusoris">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make the player's figure look at somebody?
+    <responsum symbolum="vultus_lusoris_aptare">Give the place of the other
+      one's eyes every frame, after the feet and before the cloth, and NIHIL
+      when nobody speaks. The head turns and comes back by itself; what is
+      behind the body is ignored.</responsum>
+  </interrogatio>
+
+</interrogationes>

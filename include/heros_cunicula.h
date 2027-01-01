@@ -15,6 +15,7 @@
 /* <aedilis corpus="lib/heros_cunicula.c"/> */
 
 #include "latina.h"
+#include "heros_partes.h"
 #include "piscina.h"
 #include "statua.h"
 
@@ -27,5 +28,9 @@
 Statua*
 heros_cunicula (
     Piscina* piscina);
+
+/* partes eius, ab aliis quoque figuris sumendae */
+constans HerosGenus*
+heros_cuniculae_genus (vacuum);
 
 #endif /* HEROS_CUNICULA_H */

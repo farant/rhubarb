@@ -10,6 +10,8 @@
 #define MINIMUM    0.000001f
 #define SECTIO_MINIMA  0.5f    /* pars sectionis latissimae */
 #define SOLI_MARGO     0.015f
+#define TUBI_SUMMA     0.10f   /* pars tubi super ordinem primum: ibi in
+                                * tholum coit */
 
 /* vertex in cella retis: reliquum in axibus cellae */
 nomen structura {
@@ -52,6 +54,8 @@ nomen structura {
                    f32  imum;
                    f32  summum;
                    f32  angulus;    /* medius plagae */
+    StereometriaVector  medium;     /* axis */
+                   b32  tubus;
                 Sectio* sectiones;  /* ordines */
 } Plaga;
 
@@ -113,9 +117,10 @@ _altitudo_ordinis (
                i32  ordo,
                i32  ordines)
 {
-    f32 h = g->summum - g->imum;
+    f32 h      = g->summum - g->imum;
+    f32 supra  = g->tubus ? TUBI_SUMMA : ORA;
 
-    redde g->summum - h * (ORA + (1.0f - 2.0f * ORA) * (f32)ordo
+    redde g->summum - h * (supra + (1.0f - ORA - supra) * (f32)ordo
         / (f32)(ordines - I));
 }
 
@@ -148,6 +153,11 @@ _sectionem_metiri (
                 ? a : s->angulus_maximus;
             s->adest = VERUM;
         }
+    }
+    si (g->tubus)
+    {
+        s->angulus_minimus = -PI;
+        s->angulus_maximus = PI;
     }
 }
 
@@ -207,7 +217,7 @@ _plagam_secare (
            i32  vacuae  = ZEPHYRUM;
         Sectio* s       = &g->sectiones[o];
 
-        _sectionem_metiri(g, f->medium, y, s);
+        _sectionem_metiri(g, g->medium, y, s);
         si (!s->adest)
         {
             redde FALSUM;
@@ -220,7 +230,7 @@ _plagam_secare (
                 - s->angulus_minimus) * t;
             f32 b = s->angulus_minimus + (s->angulus_maximus
                 - s->angulus_minimus) * (0.01f + 0.98f * t);
-            f32 r = _radius_sectionis(g, f->medium, y, b);
+            f32 r = _radius_sectionis(g, g->medium, y, b);
             i32 j;
 
             si (r <= 0.0f)
@@ -236,8 +246,8 @@ _plagam_secare (
                     StereometriaVector* q = &puncta[o * f->columnae
                         + j];
 
-                    q->x = f->medium.x + q->x * r;
-                    q->z = f->medium.z + q->z * r;
+                    q->x = g->medium.x + q->x * r;
+                    q->z = g->medium.z + q->z * r;
                 }
                 vacuae = ZEPHYRUM;
             }
@@ -247,8 +257,8 @@ _plagam_secare (
                 f32 dz = (f32)cos((f64)(a + g->angulus));
 
                 puncta[o * f->columnae + k] = r > 0.0f
-                    ? stereometria_vector(f->medium.x + dx * r, y,
-                        f->medium.z + dz * r)
+                    ? stereometria_vector(g->medium.x + dx * r, y,
+                        g->medium.z + dz * r)
                     : stereometria_vector(dx, y, dz);
             }
         }
@@ -380,7 +390,7 @@ _ligare (
         + g->sectiones[o + I].angulus_minimus * l->v;
     maximus  = g->sectiones[o].angulus_maximus * (1.0f - l->v)
         + g->sectiones[o + I].angulus_maximus * l->v;
-    c        = (_angulus(q, f->medium, g->angulus) - minimus) / (maximus
+    c        = (_angulus(q, g->medium, g->angulus) - minimus) / (maximus
         - minimus) * (f32)(f->columnae - I);
     c           = c < 0.0f ? 0.0f : c;
     k           = (i32)c;
@@ -619,8 +629,30 @@ _plagam_metiri (
     }
     medium        = stereometria_scalare(medium, 1.0f
         / (f32)g->numerus);
-    g->angulus    = (f32)atan2((f64)(medium.x - f->medium.x),
-        (f64)(medium.z - f->medium.z));
+    g->medium  = f->medium;
+    g->tubus   = f->tubi;
+    si (g->tubus)
+    {
+        StereometriaVector a = *g->loci;
+        StereometriaVector b = a;
+
+        per (k = ZEPHYRUM; k < g->numerus; k++)
+        {
+            StereometriaVector q = g->loci[k];
+
+            a.x = q.x < a.x ? q.x : a.x;
+            a.z = q.z < a.z ? q.z : a.z;
+            b.x = q.x > b.x ? q.x : b.x;
+            b.z = q.z > b.z ? q.z : b.z;
+        }
+        g->medium    = stereometria_miscere(a, b, 0.5f);
+        /* commissura retro latet */
+        g->angulus   = 0.0f;
+        medium       = stereometria_addere(g->medium,
+            stereometria_vector(0.0f, 0.0f, 1.0f));
+    }
+    g->angulus    = (f32)atan2((f64)(medium.x - g->medium.x),
+        (f64)(medium.z - g->medium.z));
     g->sectiones  = (Sectio*)_allocare(piscina,
         (memoriae_index)f->ordines * magnitudo(Sectio));
     redde g->sectiones != NIHIL;
@@ -649,7 +681,16 @@ _formam_probare (
     }
     per (k = ZEPHYRUM; k < f->membrorum; k++)
     {
-        si (f->membra[k].nodus >= s->nodorum)
+        si (   f->membra[k].nodus >= s->nodorum
+            || f->membra[k].sola > f->nodorum)
+        {
+            redde FALSUM;
+        }
+    }
+    per (k = ZEPHYRUM; f->tubi && k < f->nodorum; k++)
+    {
+        si (   f->superius[k] >= f->membrorum
+            || f->inferius[k] >= f->membrorum)
         {
             redde FALSUM;
         }
@@ -712,6 +753,33 @@ _innixum_parare (
     redde VERUM;
 }
 
+/* ordo quisque tubi quae ossa sequatur */
+interior vacuum
+_ductus_ponere (
+    constans PannusStatuaForma* f,
+                constans Plaga* plagae,
+                  PannusDuctus* ductus)
+{
+    i32 g;
+    i32 o;
+
+    per (g = ZEPHYRUM; g < f->nodorum; g++)
+    {
+        per (o = ZEPHYRUM; o < f->ordines; o++, ductus++)
+        {
+            f32 y      = _altitudo_ordinis(&plagae[g], o, f->ordines);
+            b32 supra  = y > 0.5f * (f->coxa + f->flexus);
+            f32 u = 0.5f + ((supra ? f->coxa : f->flexus) - y)
+                / (f->lenitas > MINIMUM ? f->lenitas : MINIMUM);
+
+            u               = u < 0.0f ? 0.0f : u > 1.0f ? 1.0f : u;
+            ductus->a       = supra ? f->membrorum : f->superius[g];
+            ductus->b       = supra ? f->superius[g] : f->inferius[g];
+            ductus->pondus  = u * u * (3.0f - 2.0f * u);
+        }
+    }
+}
+
 PannusStatua*
 pannus_statua_creare (
                        Piscina* piscina,
@@ -720,6 +788,9 @@ pannus_statua_creare (
 {
                  Plaga  plagae[PANNUS_NODI_MAXIMI];
          PannusMembrum  membra[PANNUS_MEMBRA_MAXIMA];
+    StereometriaVector  media[PANNUS_NODI_MAXIMI];
+                   i32  solis[PANNUS_MEMBRA_MAXIMA];
+          PannusDuctus* ductus = NIHIL;
            PannusForma  f;
           PannusStatua* p;
     StereometriaMatrix* quies;
@@ -767,11 +838,13 @@ pannus_statua_creare (
         {
             redde NIHIL;
         }
+        media[k] = plagae[k].medium;
     }
     per (k = ZEPHYRUM; k < forma->membrorum; k++)
     {
         membra[k]       = forma->membra[k].forma;
         p->inversae[k]  = _inversa(quies[forma->membra[k].nodus]);
+        solis[k]        = forma->membra[k].sola;
     }
     p->inversa_sedis = _inversa(quies[forma->sedes]);
     memset(&f, ZEPHYRUM, magnitudo(f));
@@ -784,6 +857,21 @@ pannus_statua_creare (
     f.membra     = membra;
     f.membrorum  = forma->membrorum;
     f.mores      = forma->mores;
+    f.solis      = solis;
+    f.media      = media;
+    si (forma->tubi)
+    {
+        ductus = (PannusDuctus*)_allocare(piscina,
+            (memoriae_index)(forma->nodorum * forma->ordines)
+                * magnitudo(PannusDuctus));
+        si (!ductus)
+        {
+            redde NIHIL;
+        }
+        _ductus_ponere(forma, plagae, ductus);
+        f.tubi    = VERUM;
+        f.ductus  = ductus;
+    }
     p->pannus    = pannus_creare(piscina, &f);
     p->ligaturae = (Ligatura*)_allocare(piscina,
         (memoriae_index)p->statua->verticum * magnitudo(Ligatura));

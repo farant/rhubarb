@@ -1,0 +1,13 @@
+<figura titulus="raccoon">
+  <pars genus="procyon.caput"/>
+  <pars genus="procyon.perspicilla"/>
+  <pars genus="procyon.pilleus"/>
+  <pars genus="procyon.truncus"/>
+  <pars genus="procyon.vestis"/>
+  <pars genus="procyon.bracchia"/>
+  <pars genus="procyon.crura"/>
+  <pars genus="procyon.cauda"/>
+  <pars genus="procyon.baculum"/>
+  <otium genus="procyon.vitra_aptat"/>
+  <otium genus="procyon.pede_pulsat"/>
+</figura>
