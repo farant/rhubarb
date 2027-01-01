@@ -25,9 +25,9 @@ hic_manens constans PersonaLudi PERSONAE[PERSONAE_LUDI] = {
       "meerkat" },
     { "salamander", "Salamander smith", "statuae/salamander.glb", 0.0f,
       "salamander" },
-    { "arctic-fox", "Arctic fox", "statuae/arctic-fox.glb", 0.0f,
+    { "arctic-fox", "Arctic fox", "statuae/arctic_fox.glb", 0.0f,
       "arctic_fox" },
-    { "dragon-wizard", "Dragon wizard", "statuae/dragon-wizard.glb",
+    { "dragon-wizard", "Dragon wizard", "statuae/dragon_wizard.glb",
       0.0f, "dragon_wizard" }
 };
 
