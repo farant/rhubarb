@@ -489,8 +489,8 @@ heros_vestis_est (
     constans character* titulus)
 {
     hic_manens constans character* constans TITULI[] = {
-        "vestis", "tunica", "funes", "focale", "sarcina", "pera",
-            "instrumenta"
+        "vestis", "tunica", "collare", "sibilus", "funes", "focale",
+            "sarcina", "pera", "instrumenta"
     };
     i32 k;
 
