@@ -48,4 +48,34 @@ sonus_brevis_sonare (
                      f32  lucrum,
                      f32  positio);
 
+
+/* ==================================================
+ * CONCURSUS: soni multi simul
+ * ==================================================
+ *
+ * Ictus unus plene sonat; ubi multi eiusdem generis concurrunt,
+ * quisque proximus lenior fit et idem sonus statim iteratus tacet, ne
+ * turba clamor fiat. Tempus in exemplis (auditus_momentum).
+ *
+ * USUS:
+ *   f32 lucrum = sonus_concursus_lucrum(&c, &licet, momentum, 1.0f);
+ *   (vacuum)sonus_brevis_sonare(&s, &sonus, lucrum, 0.0f);
+ */
+
+/* nullatus: silentium fuit */
+nomen structura {
+    s64 momentum;      /* soni proximi */
+    f32 congeries;     /* sonorum recentium pondera, evanescentia */
+} SonusConcursus;
+
+/* lucrum 0 .. 1 soni qui @momentum sonare vult; 0: taceat. @licet: soni
+ * huius proprium, quando iterari possit (initio 0). @pondus: quantum
+ * concursui addat, 1 solitum. Horologium retro actum: denuo incipit */
+f32
+sonus_concursus_lucrum (
+    SonusConcursus* concursus,
+               s64* licet,
+               s64  momentum,
+               f32  pondus);
+
 #endif /* SONUS_BREVIS_H */

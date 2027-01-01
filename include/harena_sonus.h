@@ -22,6 +22,7 @@
 
 #define HARENA_SONUS_ILLISUS_VARIAE  III
 #define HARENA_SONUS_SCALAE          XVI
+#define HARENA_SONUS_ALIAE           II     /* formae praeter primam */
 
 #define HARENA_SONI  XXIV              /* index: genus eventus, plus
                                       * ictus tertius */
@@ -61,13 +62,18 @@ nomen structura {
         SonusAmbiens  proprius;
          SonusBrevis  breves[HARENA_SONI];
          SonusBrevis  rerum[HARENA_SONI_RERUM];
-          GigasSonus  gigantis;
-    BibliothecaRerum  bibliotheca;
-                 f32  aqua;           /* 0 .. 1: rivus in fundo */
-      SonusPerpetuus  rotae;          /* in ferro volvuntur */
-                 f32  rotarum_vis[PUGNA_ATHLETAE];
-                 f32  rotarum_x[PUGNA_ATHLETAE];
-                 i32  volatus[PUGNA_ATHLETAE];     /* gradus in aere */
+    /* telorum: formae ceterae eiusdem soni, et quando iteretur */
+         SonusBrevis formae[HARENA_SONI_RERUM][HARENA_SONUS_ALIAE];
+                 i32 vicis[HARENA_SONI_RERUM];
+                 s64 licet[HARENA_SONI_RERUM];
+      SonusConcursus telorum;
+          GigasSonus gigantis;
+    BibliothecaRerum bibliotheca;
+                 f32 aqua;           /* 0 .. 1: rivus in fundo */
+      SonusPerpetuus rotae;          /* in ferro volvuntur */
+                 f32 rotarum_vis[PUGNA_ATHLETAE];
+                 f32 rotarum_x[PUGNA_ATHLETAE];
+                 i32 volatus[PUGNA_ATHLETAE];     /* gradus in aere */
          /* carrus in ferrum recidit: formae tres, una eligitur */
          SonusBrevis illisus[HARENA_SONUS_ILLISUS_VARIAE];
                  i32 illisus_electus;
