@@ -149,6 +149,28 @@ _sectio_tempus (
             }
             origo  = origo || i.progressus <= 0.0f;
             meta   = meta || i.progressus >= 1599.99f;
+            si (i.status == (i32)VIATOR_MORATUR)
+            {
+                /* horae verae, noctibus numeratis, ab adventu */
+                CREDO_VERUM(i.mora >= -0.001f && i.mora
+                    <= i.mora_tota + 0.01f);
+                si (   prior.status   == (i32)VIATOR_MORATUR
+                    && prior.directio == i.directio)
+                {
+                    CREDO_VERUM(fabs((f64)(i.mora - prior.mora)
+                        - 0.1) < 0.002);
+                    CREDO_VERUM(fabs((f64)(i.mora_tota
+                        - prior.mora_tota)) < 0.002);
+                }
+                alioquin
+                {
+                    CREDO_VERUM(i.mora < 0.11f);
+                }
+            }
+            alioquin si (prior.status == (i32)VIATOR_MORATUR)
+            {
+                CREDO_VERUM(prior.mora_tota - prior.mora < 0.11f);
+            }
             prior  = i;
         }
         CREDO_VERUM(maximus <= celeritas * 0.1f + 0.5f);

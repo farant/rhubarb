@@ -6112,6 +6112,13 @@ _viatores_parare (
         fprintf(stderr, "ambulator: viatores desunt\n");
         redde;
     }
+    si (cursus->oppidum_valet)
+    {
+        imprimere("viatores: %d in oppido locum habent\n",
+            ambulator_viatores_oppido_dare(&cursus->viatores,
+                cursus->piscina, &cursus->oppidum,
+                cursus->oppidi_munia, cursus->vicani.vita));
+    }
     (vacuum)ambulator_viator_proximus(&cursus->viatores,
         ambulator_viatorum_tempus((i32)optiones->tempus.tempus_anni,
         ZEPHYRUM,
