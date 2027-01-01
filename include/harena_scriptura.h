@@ -231,4 +231,17 @@ harena_scripturae_vis (
       constans HarenaSaltus* saltus,
                         i32  adventus);
 
+/* textus medius in summo: sub bullis in vitro, si patent */
+i32
+harena_scriptura_summum (
+    constans HarenaScriptura* s,
+                         i32  y);
+
+/* charta auctus in loco tabulae; oblatorum si nulla */
+i32
+harena_scriptura_charta (
+    constans HarenaTurba* turba,
+                     s32  x,
+                     s32  y);
+
 #endif /* HARENA_SCRIPTURA_H */

@@ -69,6 +69,12 @@ moderamen_tactile_bullas_ponere (
             _bullam_liberare(m, k);
         }
     }
+    si (bullae != m->bullae)
+    {
+        m->ictus  = FALSUM;
+        m->vetus  = m->sinister.tentus;
+        baculus_digiti_initiare(&m->otiosus);
+    }
     m->bullae    = bullae;
     m->numerus   = numerus;
     m->latentes  = latentes;
@@ -140,12 +146,13 @@ _deprimere (
 
     si (k == m->numerus)
     {
-        si (x < (f32)latitudo * PARS_BACULI)
+        si (   x < (f32)latitudo * PARS_BACULI
+            && baculus_digiti_deprimere(&m->sinister, indicator, x, y,
+                tempus))
         {
-            (vacuum)baculus_digiti_deprimere(&m->sinister, indicator,
-                x, y, tempus);
+            m->vetus = FALSUM;
         }
-        alioquin
+        alioquin    /* aut baculus alium digitum habet */
         {
             (vacuum)baculus_digiti_deprimere(&m->otiosus, indicator,
                 x, y, tempus);
@@ -188,7 +195,7 @@ _solvere (
         y, tempus);
     i32 k;
 
-    si (sinister || otiosus)
+    si ((sinister && !m->vetus) || otiosus)
     {
         m->ictus    = VERUM;
         m->ictus_x  = x;

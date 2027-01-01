@@ -62,6 +62,8 @@
 #define CATENAE_SORS       0.2f
 #define CATENAE_RADIUS     1.9f
 #define CATENAE_MORA       0.12f
+#define TANGENDI_MORA      XXXV      /* gradus: pollex qui feriebat
+                                      * chartam non tangit */
 #define ELIGENDI_MORA      XVIII     /* gradus: bullae nondum valent */
 #define BACULUS            0.5f
 #define GIGAS_DISTAT       9.0f
@@ -1054,6 +1056,7 @@ _offerre (
     t->tenetur          = VERUM;
     t->baculus          = VERUM;
     t->eligit           = t->oblatorum > ZEPHYRUM;
+    t->tacta            = ZEPHYRUM;
     /* pictori: lumina stant */
     per (k = ZEPHYRUM; k < t->luminum; k++)
     {
@@ -1160,7 +1163,31 @@ harena_turba_eligere (
     {
         _sumere(t, pugna, mores);
     }
-    t->tenetur = premitur;
+    alioquin si (t->tacta)
+    {
+        t->electus = t->tacta - I;
+        _sumere(t, pugna, mores);
+    }
+    t->tacta    = ZEPHYRUM;
+    t->tenetur  = premitur;
+}
+
+vacuum
+harena_turba_tangere (
+    HarenaTurba* t,
+            i32  index)
+{
+    si (harena_turba_tangenda(t) && index < t->oblatorum)
+    {
+        t->tacta = index + I;
+    }
+}
+
+b32
+harena_turba_tangenda (
+    constans HarenaTurba* t)
+{
+    redde t->eligit && t->eligendi_gradus > TANGENDI_MORA;
 }
 
 

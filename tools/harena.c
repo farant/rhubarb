@@ -357,6 +357,8 @@ ModeramenTactilePictura  tactus;       /* bullae in vitro */
                     s64  mensurae_ms;
                     s64  mensurae_pessimum;
                     i32  mensurae_quadra;
+                    b32  iterum_petitur; /* digitus "New run" semel
+                                         * tetigit */
                     b32  cursus_manet;  /* -pergere: solum quodque novum
                                          * in CURSUS_VIA */
                     i32  finis_gradus;  /* post exitum pugnae */
@@ -2235,7 +2237,8 @@ _statum_scribere (
     {
         harena_scriptura_linea(s, LX, VERUM, albus, "Paused");
         harena_scriptura_linea(s, LXXV, VERUM, albus,
-            "P goes on   R starts again   Tab numbers   Q quits");
+            cursus->iterum_petitur ? "Start over? This run will be gone"
+            : "P goes on   R starts again   Tab numbers   Q quits");
         harena_scriptura_linea(s, LXXXVI, VERUM, albus,
             cursus->in_insidiis ? "Character: 1 to 7"
             : cursus->in_furto ? "You are the turnip"
@@ -2252,8 +2255,7 @@ _statum_scribere (
         si (cursus->in_furto)
         {
             harena_scriptura_linea(s, CIII, VERUM, albus,
-                "Take or let go: strike   Squeak: jump"
-                "   Sing: hold dash");
+            "Take or let go: strike   Squeak: jump   Sing: hold dash");
             harena_scriptura_linea(s, CXIV, VERUM, albus,
                 "Hide: sit still among the turnips,");
             harena_scriptura_linea(s, CXXV, VERUM, albus,
@@ -3606,13 +3608,23 @@ _acumen_mutare (
     }
 }
 
-/* FALSUM: exeundum */
-/* ictus digiti extra bullas: in tabella artium artem eligit */
+interior b32
+_modus_chartarum (
+    constans Cursus* cursus)
+{
+    redde !cursus->arbor.patet && !cursus->tabella_patet
+        && !cursus->pausa && cursus->in_hypogeo
+        && cursus->descensus.in_turba && cursus->descensus.turba->eligit;
+}
+
+/* ictus digiti extra bullas: artem in tabella, auctum in charta */
 interior vacuum
 _ictum_digiti_curare (
     Cursus* cursus)
 {
     constans Pictrix* p = cursus->fenestra.pro.pictrix;
+         HarenaTurba* t = cursus->descensus.turba;
+                 b32  eligit    = _modus_chartarum(cursus);
                  f32  x;
                  f32  y;
                  i32  latitudo  = ZEPHYRUM;
@@ -3625,7 +3637,7 @@ _ictum_digiti_curare (
                  i32  ma;
 
     si (   !moderamen_tactile_ictum(&cursus->fenestra.tactile, &x, &y)
-        || !cursus->arbor.patet)
+        || (!cursus->arbor.patet && !eligit))
     {
         redde;
     }
@@ -3644,8 +3656,29 @@ _ictum_digiti_curare (
         * (f32)cursus->scriptura->latitudo / (f32)ml;
     y = (y * (f32)linearum / (f32)altitudo - (f32)my)
         * (f32)cursus->scriptura->altitudo / (f32)ma;
+    si (eligit)
+    {
+        harena_turba_tangere(t, harena_scriptura_charta(t,
+            (s32)floor((f64)x), (s32)floor((f64)y)));
+        redde;
+    }
     (vacuum)artes_tabella_tangere(&cursus->arbor.tabella,
         (s32)floor((f64)x), (s32)floor((f64)y));
+}
+
+/* rapulum: bullae quod nunc faciunt dicunt */
+interior HarenaTactusModus
+_modus_furti (
+    constans HarenaFurtum* f,
+           constans Pugna* p)
+{
+    si (f->tenet >= 0)
+    {
+        redde HARENA_TACTUS_ONUS;
+    }
+    /* cantans stat: bulla "Sing" sub digito manet */
+    redde !f->cantat && harena_furti_machina_proxima(f, p) >= 0
+        ? HARENA_TACTUS_MACHINA : HARENA_TACTUS_FURTUM;
 }
 
 /* bullae quas hoc tempus poscit */
@@ -3668,7 +3701,12 @@ constans ModeramenTactileBulla* bullae;
     }
     alioquin si (cursus->pausa)
     {
-        modus = HARENA_TACTUS_PAUSA;
+        modus = cursus->iterum_petitur ? HARENA_TACTUS_CERTUS
+            : HARENA_TACTUS_PAUSA;
+    }
+    alioquin si (cursus->pugna.exitus == PUGNA_PERDITA)
+    {
+        modus = HARENA_TACTUS_CASUS;
     }
     alioquin si (cursus->in_hypogeo
                  && harena_descensus_scaena_agitur(d))
@@ -3679,14 +3717,41 @@ constans ModeramenTactileBulla* bullae;
     {
         modus = HARENA_TACTUS_CIRCUS;
     }
+    alioquin si (cursus->in_hypogeo && d->in_saltu)
+    {
+        modus = HARENA_TACTUS_SALTUS;
+    }
+    alioquin si (cursus->in_hypogeo && d->in_carro)
+    {
+        modus = HARENA_TACTUS_VIA;
+    }
+    alioquin si (   cursus->in_hypogeo && d->in_voragine
+                 && d->vorago->phasis != HARENA_VORAGO_SCALAE)
+    {
+        modus = HARENA_TACTUS_FORAMEN;
+    }
+    alioquin si (_rapulum_est(cursus))
+    {
+        modus = _modus_furti(cursus->in_furto ? &cursus->furtum
+            : d->furtum, &cursus->pugna);
+    }
+    alioquin si (   cursus->in_hypogeo && d->in_turba
+                 && d->turba->eligit)
+    {
+        /* tabula nova ictus veteres abicit: pollices adhuc feriebant */
+        modus = harena_turba_tangenda(d->turba) ? HARENA_TACTUS_ELECTIO
+            : HARENA_TACTUS_FORAMEN;
+    }
     cursus->arbor.tabella.vertere = cursus->fenestra.tactus
         ? harena_tactus_textus : NIHIL;
     bullae = harena_tactus_bullae(modus, &numerus);
     moderamen_tactile_bullas_ponere(&cursus->fenestra.tactile, bullae,
         numerus, harena_tactus_latentes(modus,
+        cursus->in_hypogeo && !harena_descensus_oculo_alio(d),
         d->merces.peculium.res[PECULIUM_FAUCES] > ZEPHYRUM));
 }
 
+/* FALSUM: exeundum */
 interior b32
 _iussa_curare (
     Cursus* cursus)
@@ -3761,7 +3826,18 @@ _iussa_curare (
     si (   ligamina_ictum(&f->ligamina, HARENA_ACTIO_ITERUM)
         && !cursus->acta_dantur)
     {
-        _incipere(cursus);
+        b32 rogandum = f->tactus && !cursus->iterum_petitur;
+
+        cursus->iterum_petitur = rogandum;
+        si (!rogandum)
+        {
+            _incipere(cursus);
+        }
+    }
+    si (   !cursus->pausa || !f->tactus || (cursus->iterum_petitur
+        && ligamina_ictum(&f->ligamina, HARENA_ACTIO_FUGA)))
+    {
+        cursus->iterum_petitur = FALSUM;
     }
     si (ligamina_ictum(&f->ligamina, HARENA_ACTIO_EXI) && cursus->pausa)
     {

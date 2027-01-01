@@ -12,6 +12,8 @@
 
 #define LATITUDO         HARENA_SCRIPTURAE_LATITUDO
 #define ALTITUDO         HARENA_SCRIPTURAE_ALTITUDO
+#define SUMMI_FINIS      XL      /* textus medii summi bullis cedunt */
+#define SUMMI_TACTUS     XIV
 #define CHARTA_TACTUS_Y  XXIX    /* sub cordibus: pollex dexter imum
                                   * tenet */
 #define LINEA            CLXX    /* vitae gigantis pixela */
@@ -55,8 +57,17 @@ harena_scriptura_linea (
         textus = harena_tactus_textus(textus);
     }
     longitudo = (i32)strlen(textus) * VI;
+    y = medium ? harena_scriptura_summum(s, y) : y;
     harena_scriptura_textum(s, medium ? (LATITUDO - longitudo) / II
         : VI, y, color, textus);
+}
+
+i32
+harena_scriptura_summum (
+    constans HarenaScriptura* s,
+                         i32  y)
+{
+    redde s->tactus && y < SUMMI_FINIS ? y + SUMMI_TACTUS : y;
 }
 
 /* cor septem pixelorum */
@@ -629,7 +640,9 @@ harena_scriptura_circus (
     }
     alioquin
     {
-        _magnum_pingere(s, VI, ALTITUDO - XXXVI, III, color,
+        /* imum sinistrum baculus tenet */
+        _magnum_pingere(s, VI, s->tactus ? LXXXV
+            : ALTITUDO - XXXVI, III, color,
             ORDINES[q->ordo]);
     }
     si (adventus < HARENA_CIRCI_PRAELUDIUM + CL)
@@ -671,6 +684,7 @@ _partem_pingere (
     i32 x;
     i32 j;
 
+    y = harena_scriptura_summum(s, y);
     per (j = ZEPHYRUM; j < V; j++)
     {
         per (x = ZEPHYRUM; x < LINEA_SIGNI + II; x++)
@@ -1444,22 +1458,56 @@ _auctum_pingere (
         turba_auctus_descriptio(a));
 }
 
+/* margo sinister chartae @k */
+interior i32
+_chartae_x (
+    constans HarenaTurba* t,
+                     i32  k)
+{
+    i32 lata = t->oblatorum * (CHARTAE_LATITUDO + CHARTAE_INTER)
+        - CHARTAE_INTER;
+
+    redde (LATITUDO - lata) / II
+        + k * (CHARTAE_LATITUDO + CHARTAE_INTER);
+}
+
+i32
+harena_scriptura_charta (
+    constans HarenaTurba* turba,
+                     s32  x,
+                     s32  y)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < turba->oblatorum; k++)
+    {
+        s32 x0 = (s32)_chartae_x(turba, k);
+
+        si (   x >= x0 && x < x0 + CHARTAE_LATITUDO
+            && y >= CHARTAE_SUMMUM - IV
+            && y < CHARTAE_SUMMUM + CHARTAE_ALTITUDO)
+        {
+            redde k;
+        }
+    }
+    redde turba->oblatorum;
+}
+
 interior vacuum
 _auctus_pingere (
          HarenaScriptura* s,
     constans HarenaTurba* t)
 {
-    i32 lata = t->oblatorum * (CHARTAE_LATITUDO + CHARTAE_INTER)
-        - CHARTAE_INTER;
     i32 k;
 
-    harena_scriptura_linea(s, XL, VERUM, RGB(CCLV, CCXX, CXX),
+    harena_scriptura_linea(s, s->tactus ? XLVII : XL, VERUM,
+        RGB(CCLV, CCXX, CXX),
         "Choose one for this floor");
     per (k = ZEPHYRUM; k < t->oblatorum; k++)
     {
         _auctum_pingere(s, &t->oblati[k],
-            t->aucta.gradus[t->oblati[k].genus], (LATITUDO - lata) / II
-            + k * (CHARTAE_LATITUDO + CHARTAE_INTER), k == t->electus);
+            t->aucta.gradus[t->oblati[k].genus], _chartae_x(t, k),
+            !s->tactus && k == t->electus);
     }
     harena_scriptura_linea(s, CXXXVI, VERUM, RGB(CCL, CCL, CCXL),
         "Left or right, then A or Space");
@@ -1502,7 +1550,8 @@ harena_scriptura_turba (
 
         sprintf(textus, "%d:%02d", restat / LX, restat % LX);
         _magnum_pingere(s, (LATITUDO - (i32)strlen(textus) * XII) / II,
-            V, II, restat <= X ? RGB(CCXL, C, C) : albus, textus);
+            harena_scriptura_summum(s, V), II,
+            restat <= X ? RGB(CCXL, C, C) : albus, textus);
     }
     alioquin si (turba->phasis == HARENA_TURBA_GIGAS)
     {

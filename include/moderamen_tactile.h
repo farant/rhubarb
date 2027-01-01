@@ -81,6 +81,8 @@ nomen structura {
                      BaculusDigiti  dexter;
                      BaculusDigiti  otiosus;    /* extra bullas: ictum
                                                  * solum notat */
+                               b32  vetus;      /* sinister ante tabulam
+                                                 * hanc positus */
                                b32  ictus;      /* nondum lectus */
                                f32  ictus_x;
                                f32  ictus_y;
@@ -132,7 +134,8 @@ moderamen_tactile_haurire (
     ModeramenNotitia* notitia);
 
 /* Ictus brevis extra bullas (rem in tabella tangere): VERUM semel, loco
- * in punctis fenestrae */
+ * in punctis fenestrae. Digitus ante tabulam bullarum hanc depressus
+ * ictum non facit: nemo tangit quod nondum vidit */
 b32
 moderamen_tactile_ictum (
     ModeramenTactile* m,

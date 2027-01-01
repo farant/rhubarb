@@ -166,6 +166,23 @@ _sectio_ictus (
     (vacuum)_tangere(&m, &l, EVENTUS_MUS_LIBERATUS, I, 838, 338,
         M + C);
     CREDO_FALSUM(moderamen_tactile_ictum(&m, &x, &y));
+    CREDO_GRADUS("digitus ante tabulam novam positus nihil tangit");
+    (vacuum)_tangere(&m, &l, EVENTUS_MUS_DEPRESSUS, I, 100, 200, M);
+    (vacuum)_tangere(&m, &l, EVENTUS_MUS_DEPRESSUS, II, 600, 200, M);
+    moderamen_tactile_bullas_ponere(&m, NIHIL, ZEPHYRUM, ZEPHYRUM);
+    (vacuum)_tangere(&m, &l, EVENTUS_MUS_LIBERATUS, II, 600, 200,
+        M + L);
+    CREDO_FALSUM(moderamen_tactile_ictum(&m, &x, &y));
+    CREDO_GRADUS("pollex in baculo manet, alius digitus iuxta tangit");
+    (vacuum)_tangere(&m, &l, EVENTUS_MUS_DEPRESSUS, II, 120, 180,
+        M + LX);
+    (vacuum)_tangere(&m, &l, EVENTUS_MUS_LIBERATUS, II, 120, 180,
+        M + C);
+    CREDO_VERUM(moderamen_tactile_ictum(&m, &x, &y));
+    CREDO_VERUM(x == 120.0f && y == 180.0f);
+    (vacuum)_tangere(&m, &l, EVENTUS_MUS_LIBERATUS, I, 100, 200,
+        M + CX);
+    CREDO_FALSUM(moderamen_tactile_ictum(&m, &x, &y));
 }
 
 interior vacuum
