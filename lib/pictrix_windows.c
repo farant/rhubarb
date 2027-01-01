@@ -2313,7 +2313,7 @@ _copiam_quaerere (
  * ligatur. Inter vocationes nihil fidendum est (metae mutatae texturas
  * solvunt), ergo quaeque vocatio a vacuo incipit */
 nomen structura {
-             constans Apparatus* apparatus;    /* NIHIL: nihil ligatum */
+             constans Apparatus* apparatus;   /* NIHIL: nihil ligatum */
                    ID3D11Buffer* vertices[II];
                    ID3D11Buffer* indices;
                    ID3D11Buffer* trunci[PICTRIX_TRUNCI + I];
