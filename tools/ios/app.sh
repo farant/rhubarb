@@ -237,6 +237,11 @@ if [ "$LUDUS" = 1 ] && [ -f "$CATALOGUS_LUDI" ]; then
                 mkdir -p "$APP/res/$(dirname "$quid")" \
                     && cp "$RES_RADIX/$quid" "$APP/res/$quid" \
                     || apparatus "res $RES_RADIX/$quid deest" ;;
+            copia)
+                mkdir -p "$APP/copia/$(dirname "$quid")" \
+                    && cp "$RES_RADIX/$quid" "$APP/copia/$quid" \
+                    && chmod u+w "$APP/copia/$quid" \
+                    || apparatus "copia $RES_RADIX/$quid deest" ;;
             sonus)
                 mkdir -p "$APP/res/$(dirname "$quid")" \
                     && afconvert -f WAVE -d LEI16@24000 -c 1 --mix \

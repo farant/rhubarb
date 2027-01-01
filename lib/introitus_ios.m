@@ -40,6 +40,63 @@ _sedem_parare (
     redde via;
 }
 
+/* res quas ludus ipsas aperit ut scribat (volumen SQLite acta iuxta se
+ * ponit): in telephono applicatio ipsa SOLUM LEGITUR. Ergo "copia" in
+ * Caches/res exscribitur, collectiones ceterae ex "res" ibi per nexum
+ * apparent; collectio una aut tota in "copia" est aut tota in "res".
+ * Simulator hoc vitium non ostendit: applicatio ibi scribi potest.
+ * Redde: radicem rerum; nil si exscribi non potest */
+interior NSString*
+_copiam_ponere (
+    NSString* fasces,
+    NSString* res)
+{
+    NSFileManager* plagulae  = [NSFileManager defaultManager];
+         NSString* copia     = [fasces
+        stringByAppendingPathComponent:@"copia"];
+     NSDictionary* potestates;
+         NSString* radix;
+         NSString* titulus;
+
+    si (![plagulae fileExistsAtPath:copia])
+    {
+        redde res;
+    }
+    radix = [_sedem_parare(NSCachesDirectory)
+        stringByAppendingPathComponent:@"res"];
+    si (!radix)
+    {
+        redde nil;
+    }
+    (vacuum)[plagulae removeItemAtPath:radix error:NULL];
+    si (![plagulae copyItemAtPath:copia toPath:radix error:NULL])
+    {
+        redde nil;
+    }
+    /* potestates fontis cum copia veniunt */
+    potestates = [NSDictionary dictionaryWithObject:
+        [NSNumber numberWithInt:0755] forKey:NSFilePosixPermissions];
+    (vacuum)[plagulae setAttributes:potestates ofItemAtPath:radix
+        error:NULL];
+    per (titulus in [plagulae subpathsAtPath:radix])
+    {
+        (vacuum)[plagulae setAttributes:potestates
+            ofItemAtPath:[radix stringByAppendingPathComponent:titulus]
+            error:NULL];
+    }
+    per (titulus in [plagulae contentsOfDirectoryAtPath:res error:NULL])
+    {
+        si (![plagulae createSymbolicLinkAtPath:[radix
+                stringByAppendingPathComponent:titulus]
+            withDestinationPath:[res
+                stringByAppendingPathComponent:titulus] error:NULL])
+        {
+            redde nil;
+        }
+    }
+    redde radix;
+}
+
 /* res in applicatione (tools/ios/ludi): "res" radix bibliothecae rerum
  * est; quidquid in "radix" iacet per nexum in directorio currente
  * apparet. Nexus quoque initio renovatur: via applicationis cum
@@ -56,6 +113,11 @@ _res_ponere (
         stringByAppendingPathComponent:@"radix"];
          NSString* titulus;
 
+    res = _copiam_ponere(fasces, res);
+    si (!res)
+    {
+        redde FALSUM;
+    }
     si (   [plagulae fileExistsAtPath:res]
         && setenv(BIBLIOTHECA_RERUM_AMBITUS,
             [res fileSystemRepresentation], ZEPHYRUM) != ZEPHYRUM)
@@ -78,6 +140,18 @@ _res_ponere (
         }
     }
     redde VERUM;
+}
+
+/* applicatio tacta terminale non habet: causa exitus in plagula manet */
+interior vacuum
+_errores_dirigere (
+    vacuum)
+{
+    si (introitus_argv && !isatty(STDERR_FILENO)
+        && freopen("nuntii.txt", "w", stderr))
+    {
+        (vacuum)setvbuf(stderr, NIHIL, _IONBF, ZEPHYRUM);
+    }
 }
 
 interior b32
@@ -211,6 +285,10 @@ introitus_currere (
         {
             fprintf(stderr, "introitus: sedes applicationis desunt\n");
             redde I;
+        }
+        si (argc == I)
+        {
+            _errores_dirigere();
         }
         redde UIApplicationMain(argc, argv, nil,
             NSStringFromClass([IntroitusDelegatus class]));

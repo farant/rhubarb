@@ -29,7 +29,6 @@ argumentum -tactus
 radix linguae/iaponica
 radix plastica/figurae
 radix apps/organum_commune.stml
-res assets__ambulator/volumina/mundus.volumen
 res assets__harena/statuae/child-aviator.glb
 res assets__harena/statuae/dragon-giraffe.glb
 res assets__harena/statuae/fox-tinkerer.glb
@@ -47,3 +46,5 @@ res assets__harena/statuae/sporeling.glb
 res assets__harena/statuae/stone-golem.glb
 res assets__harena/statuae/troll.glb
 res assets__harena/statuae/volans.glb
+# volumen SQLite scribi vult: extra applicationem exscribitur
+copia assets__ambulator/volumina/mundus.volumen

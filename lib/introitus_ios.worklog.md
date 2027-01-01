@@ -21,3 +21,12 @@
 - Wifi install: `tools/ios/app.sh tools/vorago.c -tabula`, then
   `xcrun devicectl device install app`. The first try can fail with
   "connection reset by peer" while the phone wakes; try again.
+
+## 2026-12-31 The app folder is read only on a phone, not in the simulator
+
+The overworld trial ended at once on Fran's phone, with no crash report: the
+walker opens mundus.volumen (SQLite, WAL) read-write, and the bundle cannot be
+written there. Reproduced in the simulator with `chmod -R a-w` on the installed
+app; do that before any first install on a phone. New kind `copia` in
+tools/ios/ludi: copied to Caches/res at every start. When the app is started by
+a tap, stderr goes to nuntii.txt in Application Support.

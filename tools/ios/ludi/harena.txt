@@ -4,6 +4,7 @@
 #   argumentum <verbum>     si applicatio sine argumentis lanceatur
 #   radix <via>             via huius repositorii, sub directorio currente
 #   res <collectio/via>     exscribitur ut est
+#   copia <collectio/via>   item, sed scribi potest (collectio tota hic)
 #   sonus <collectio/via>   WAV -> mono 24 kHz (pars octava)
 argumentum -hypogeum
 argumentum -rogationes
