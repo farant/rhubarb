@@ -138,6 +138,72 @@ _formam_probare (
     CREDO_AEQUALIS_S32(aurigae, I);
 }
 
+/* puncta viae inferioris quae murum aream retinentem tangunt aut
+ * sub area iacent */
+interior s32
+_ad_murum_areae (
+        constans Oppidum* o,
+    constans OppidumRete* r)
+{
+    constans OppidumArea* a = &o->area;
+                     s32  n = ZEPHYRUM;
+                     s32  k;
+
+    per (k = ZEPHYRUM; a->adest && k < r->punctorum; k++)
+    {
+        constans OppidumRetisPunctum* q = &r->puncta[k];
+                                 s32  linea;
+
+        si (   q->y >= a->y - OPPIDUM_UNITAS || q->x <= a->x[III]
+            || q->x >= a->x[II] || q->z < a->z[ZEPHYRUM])
+        {
+            perge;
+        }
+        linea = a->z[III] + (a->z[II] - a->z[III]) * (q->x - a->x[III])
+            / (a->x[II] - a->x[III]);
+        n += q->z < linea || oppidum_a_segmento(q->x, q->z, a->x[III],
+            a->z[III], a->x[II], a->z[II]) < 29 ? I : ZEPHYRUM;
+    }
+    redde n;
+}
+
+/* oppidum supra rupem viam angustiorem habet: murus areae linea mediam
+ * viae premit. Hic area ad viam promovetur */
+interior vacuum
+_sectio_murus_areae (
+    CredoContextus* c)
+{
+    Piscina* piscina  = piscina_generare_dynamicum("rete", I << XX);
+        s32  premit   = ZEPHYRUM;
+        i32  k;
+
+    (vacuum)c;
+    per (k = I; k <= XX; k++)
+    {
+        OppidumClivus  clivus;
+              Oppidum* o = _oppidum(piscina, k, &clivus);
+          OppidumRete* r;
+
+        si (!o || !o->area.adest)
+        {
+            perge;
+        }
+        r               = oppidum_rete_struere(piscina, o);
+        o->area.z[II]   += OPPIDUM_UNITAS * III / II;
+        o->area.z[III]  += OPPIDUM_UNITAS * III / II;
+        premit          += r ? _ad_murum_areae(o, r) : ZEPHYRUM;
+        r               = oppidum_rete_struere(piscina, o);
+        CREDO_NON_NIHIL(r);
+        si (r)
+        {
+            CREDO_AEQUALIS_S32(_ad_murum_areae(o, r), ZEPHYRUM);
+        }
+    }
+    /* sine motu linea mediam murum tangeret */
+    CREDO_VERUM(premit > ZEPHYRUM);
+    piscina_destruere(piscina);
+}
+
 interior vacuum
 _sectio_semina (
     CredoContextus* c)
@@ -222,6 +288,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "idem_semen", _sectio_idem_semen, NIHIL, NIHIL, NIHIL, NIHIL },
     { "semina", _sectio_semina, NIHIL, NIHIL, NIHIL, NIHIL },
     { "iudex", _sectio_iudex, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "murus_areae", _sectio_murus_areae, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 
