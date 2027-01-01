@@ -53,6 +53,7 @@ nomen structura {
     constans character* locus_tofi_dictus;
     b32 locus_graniti;
     b32 fontes_clari;  /* fontes schisti insulae novae ut olim */
+    b32 rupes_durae;   /* solum insulae novae in rupem ut olim */
     s64 gramen;  /* radius in tesseris */
     s64 gramen_densitas;
     s64 longinqua;  /* radius terrae longinquae */

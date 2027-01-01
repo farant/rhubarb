@@ -102,6 +102,7 @@ terrenum_petrae_ordinariae (
     p.aliena = NIHIL;
     p.alienae_datum = NIHIL;
     p.fontes_obscuri = FALSUM;
+    p.rupes_lenes = FALSUM;
     redde p;
 }
 

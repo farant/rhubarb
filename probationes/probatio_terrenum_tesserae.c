@@ -2579,6 +2579,131 @@ _vestigium_soli (
     stamen_sera_destruere(sera);
 }
 
+/* SOLUM LENE (terrenum_statuam_lenis_struere): color solus mutatur */
+nomen structura {
+    i32 gressus;      /* tabula gressus */
+    i32 moles;        /* rupes vestitae */
+    i32 gramen;
+    i32 facies;       /* positiones triangulorum soli et arborum */
+    i32 praeruptae;   /* triangula tegulae proiectae (petra) */
+    b32 parata;
+} VestigiumLene;
+
+interior vacuum
+_vestigium_lene (
+          Piscina* piscina,
+              b32  lene,
+    VestigiumLene* v)
+{
+             TerrenumRegio r = ambulator_regio(VII,
+                 TERRENUM_PLAGA_PINETUM);
+            TerrenumPetrae  petrae  = terrenum_petrae_ordinariae(VII);
+             TerrenumTofus  tofus   = terrenum_tofus_ordinarius(VII);
+               GramenMores  mores   = gramen_mores_ordinarii();
+          TerrenumTesserae* t;
+              StatuaLocata  locatae[TERRENUM_TESSERAE_MAXIMAE];
+      constans MundusSolum* solum;
+            memoriae_index  cellae;
+                       i32  n;
+                       i32  k;
+                       i32  j;
+                       i32  q;
+
+    memset(v, ZEPHYRUM, magnitudo(*v));
+    petrae.schistus     = 1.0f;
+    petrae.rupes_lenes  = lene;
+    terrenum_petrae_regioni_dare(&petrae, &r);
+    t = terrenum_tesserae_creare(&r, I, I, piscina);
+    si (!t)
+    {
+        redde;
+    }
+    _petram_vestire(t, PETRA_SCHISTUS, &petrae, &tofus);
+    terrenum_tesserae_vestitum_ponere(t, VERUM);
+    (vacuum)terrenum_tesserae_gramen_ponere(t, &mores, I);
+    per (k = ZEPHYRUM; k < LX; k++)
+    {
+        (vacuum)terrenum_tesserae_curare(t, -35.0f, -70.0f, IX);
+    }
+    n = terrenum_tesserae_moles_locatas(t, locatae,
+        TERRENUM_TESSERAE_MAXIMAE);
+    per (k = ZEPHYRUM; k < n; k++)
+    {
+        v->moles = _notam_statuae(v->moles, &locatae[k]);
+    }
+    n = terrenum_tesserae_gramen_locatas(t, locatae,
+        TERRENUM_TESSERAE_MAXIMAE);
+    per (k = ZEPHYRUM; k < n; k++)
+    {
+        /* locus laminarum solus: color ex textura SOLI venit */
+        v->gramen = _notam_addere(v->gramen,
+            locatae[k].statua->positiones,
+            (memoriae_index)locatae[k].statua->verticum * III
+                * magnitudo(f32));
+    }
+    /* triangula ab acervo in acervum migrant: summa ordine libera */
+    n = terrenum_tesserae_locatas(t, locatae,
+        TERRENUM_TESSERAE_MAXIMAE);
+    per (k = ZEPHYRUM; k < n; k++)
+    {
+        constans Statua* s = locatae[k].statua;
+
+        per (j = ZEPHYRUM; j < s->partium; j++)
+        {
+            constans StatuaPars* p = &s->partes[j];
+
+            per (q = ZEPHYRUM; q < p->indicum; q++)
+            {
+                v->facies += _notam_addere(k + I,
+                    &s->positiones[s->indices[p->index_primus + q]
+                        * III], III * magnitudo(f32));
+            }
+            v->praeruptae += p->materia >= ZEPHYRUM
+                && s->materiae[p->materia].proiecta > 0.0f
+                ? p->indicum / III : ZEPHYRUM;
+        }
+    }
+    solum = terrenum_tesserae_solum(t);
+    si (solum)
+    {
+        cellae = (memoriae_index)solum->latitudo * solum->altitudo;
+        v->gressus = _notam_addere(v->gressus, solum->genera, cellae);
+        v->gressus = _notam_addere(v->gressus, solum->scandibilia,
+            cellae);
+        v->gressus = _notam_addere(v->gressus, solum->altitudines,
+            cellae * magnitudo(f32));
+        v->parata = VERUM;
+    }
+    terrenum_tesserae_destruere(t);
+}
+
+interior vacuum
+_sectio_solum_lene (
+    CredoContextus* c)
+{
+          Piscina* piscina = piscina_generare_dynamicum("tesserae lenes",
+              (memoriae_index)IV * MXXIV * MXXIV);
+    VestigiumLene  durum;
+    VestigiumLene  lene;
+
+    (vacuum)c;
+    CREDO_GRADUS ("gressus, moles, gramen, arbores: eadem");
+    _vestigium_lene(piscina, FALSUM, &durum);
+    _vestigium_lene(piscina, VERUM, &lene);
+    CREDO_VERUM (durum.parata);
+    CREDO_VERUM (lene.parata);
+    CREDO_VERUM (durum.moles != ZEPHYRUM);
+    CREDO_VERUM (durum.gramen != ZEPHYRUM);
+    CREDO_AEQUALIS_I32 (lene.gressus, durum.gressus);
+    CREDO_AEQUALIS_I32 (lene.moles, durum.moles);
+    CREDO_AEQUALIS_I32 (lene.gramen, durum.gramen);
+    CREDO_AEQUALIS_I32 (lene.facies, durum.facies);
+    CREDO_GRADUS ("alia triangula petram induunt");
+    CREDO_MAIOR_I32 (durum.praeruptae, ZEPHYRUM);
+    CREDO_VERUM (lene.praeruptae != durum.praeruptae);
+    piscina_destruere(piscina);
+}
+
 /* SOLUM ET GRAMEN PER ORDINEM OPERUM: exitus idem ac sine ordine
  * (opifices.h R8); tesserae fenestrae gressus in vocatu ipso; opera
  * pendentia exspectantur ubi oportet */
@@ -2995,6 +3120,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "gramen", _sectio_gramen, NIHIL, NIHIL, NIHIL, NIHIL },
     { "gramen_lacunae", _sectio_gramen_lacunae, NIHIL, NIHIL, NIHIL,
       NIHIL },
+    { "solum lene", _sectio_solum_lene, NIHIL, NIHIL, NIHIL, NIHIL },
     { "opera_soli", _sectio_opera_soli, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

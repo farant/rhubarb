@@ -129,6 +129,8 @@ nomen structura {
            TerrenumRegio regio;
     TerrenumRupesMateria rupes;
                      b32 rupes_valet;
+    /* colores medii soli praerupti: rupes, schistus, tofus */
+                     f32 medii[III][III];
     /* schistus (terrenum_petra.h): superficies per genus
      * (TERRENUM_MOLES_*; index 0 vacat) */
           TerrenumPetrae petrae;
@@ -1105,6 +1107,20 @@ _rupes_tesserae (
     redde t->rupes_valet ? &t->rupes : NIHIL;
 }
 
+/* color medius eius; NIHIL: solum non leniter transit */
+interior constans f32*
+_rupis_medius (
+               constans SoliMores* t,
+    constans TerrenumRupesMateria* m)
+{
+    si (!m || !t->petrae_valent || !t->petrae.rupes_lenes)
+    {
+        redde NIHIL;
+    }
+    redde t->medii[m == &t->rupes ? ZEPHYRUM
+        : m == &t->tofi[TOFI_NUDUM] ? II : I];
+}
+
 /* OPUS SOLI (opifices.h): functio pura ingressus sui. Tessera TOTA -
  * statua soli, tabula gressus, saxa et arbores posita - in piscina
  * operis, quae in messe piscina tesserae fit. Vocat terrenum_statua,
@@ -1122,6 +1138,7 @@ _soli_opus (
                        magnitudo(Tessera));
                    Piscina* labor;
                        b32  arboreta;
+    constans TerrenumRupesMateria* rupes;
 
     (vacuum)contextus;
     si (!q)
@@ -1138,10 +1155,11 @@ _soli_opus (
     {
         redde NIHIL;
     }
-    q->statua  = terrenum_statuam_rupis_struere(&t->regio,
+    rupes      = _rupes_tesserae(t, p->tx, p->t_z);
+    q->statua  = terrenum_statuam_lenis_struere(&t->regio,
         (f32)p->tx * TERRENUM_TESSERAE_LATUS,
         (f32)p->t_z * TERRENUM_TESSERAE_LATUS, TERRENUM_TESSERAE_LATUS,
-        1.0f, _rupes_tesserae(t, p->tx, p->t_z), labor);
+        1.0f, rupes, _rupis_medius(t, rupes), labor);
     q->statua       = _compactam_servare(t->rupes_valet ? &t->rupes
         : NIHIL, t->schistus, t->tofi, q->statua, labor, piscina);
     q->scandibilia  = (i8*)piscina_allocare(piscina,
@@ -2869,6 +2887,8 @@ terrenum_tesserae_rupem_ponere (
     si (rupes)
     {
         t->mores.rupes = *rupes;
+        (vacuum)terrenum_rupis_color_medius(rupes,
+            t->mores.medii[ZEPHYRUM]);
     }
 }
 
@@ -3013,6 +3033,7 @@ terrenum_tesserae_petras_ponere (
     si (fractura)
     {
         t->mores.schistus[TERRENUM_MOLES_FRACTURA] = *fractura;
+        (vacuum)terrenum_rupis_color_medius(fractura, t->mores.medii[I]);
     }
     _tabulas_solutas_parare(t);
 }
@@ -3047,6 +3068,7 @@ terrenum_tesserae_tofum_ponere (
     si (nuda)
     {
         t->mores.tofi[TOFI_NUDUM] = *nuda;
+        (vacuum)terrenum_rupis_color_medius(nuda, t->mores.medii[II]);
     }
 }
 
