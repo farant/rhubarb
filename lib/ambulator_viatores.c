@@ -28,6 +28,8 @@
 #define MANSIONIS        0.95f       /* duo stantes non propius */
 #define ORDINIS          1.1f        /* unitates viae inter ordines */
 #define MANSIONES        256         /* locorum numerus temptatus */
+#define VISITATIONIS_HORAE 13.0f     /* dies ambulandi: ire, quiescere,
+                                      * redire */
 #define QUIES_MINIMA     2.0f        /* horae in oppido, sine via */
 
 
@@ -375,6 +377,18 @@ ambulator_viatores_oppido_dare (
             q->porta        = k % II;
         }
     }
+    /* per annum disponuntur: sic fere semper aliquis adest */
+    per (k = ZEPHYRUM; k < v->viatores->viatorum; k++)
+    {
+        constans AmbulatorViatorVisus* q = &v->visus[k];
+
+        si (q->deversorium >= ZEPHYRUM)
+        {
+            (vacuum)viatores_hospitium_dare(v->viatores, k, q->porta,
+                VISITATIONIS_HORAE, ((f32)q->deversorium + 0.5f)
+                    / (f32)n);
+        }
+    }
     incola_vitae_hospites_dare(vita, v->corpora,
         v->viatores->viatorum);
     redde n;
@@ -495,8 +509,11 @@ _visitatio (
 
     *quiescit  = FALSUM;
     *redit     = FALSUM;
+    /* iter nimis longum ad portam ipsam non pervenit */
     si (   q->deversorium < ZEPHYRUM
         || iter->status != (i32)VIATOR_MORATUR
+        || (q->porta ? v->viatores->viatores[k].longitudo
+            - iter->progressus : iter->progressus) > 0.5f
         || (iter->directio > ZEPHYRUM ? I : ZEPHYRUM) != q->porta)
     {
         redde 0.0f;
