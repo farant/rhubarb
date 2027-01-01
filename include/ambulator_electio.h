@@ -5,6 +5,11 @@
  * Persona ipsa et asseclae eius in scaena a vocante pinguntur
  * (ambulator_electio_scaena.h); hic solum dicitur quae spectentur.
  *
+ * Ambo indices (personae servatae, figurae) longiores esse possunt quam
+ * pagina: fenestra linearum eam quae electa est sequitur, virgula ad
+ * dextram dicit ubi sit. Cum loculi omnes pleni sunt, linea ultima id
+ * dicit pro "+ New character", et electa monet.
+ *
  * Servatum ante hunc indicem factum figuram non nominat: cum primum
  * eligitur, figura et nomen semel quaeruntur, cetera manent.
  *
@@ -37,6 +42,10 @@
 #include "tabula_pixelorum.h"
 
 #define AMBULATOR_ELECTIONIS_MUNDI  VIII
+
+/* quot lineae simul videantur */
+#define AMBULATOR_ELECTIONIS_ORDINES  VIII     /* personae servatae */
+#define AMBULATOR_ELECTIONIS_FIGURAE  VIII     /* figurae, dum creatur */
 
 nomen enumeratio {
     AMBULATOR_ELECTIO_INDEX = ZEPHYRUM,   /* servata, deinde "nova" */
@@ -76,6 +85,8 @@ nomen structura {
                                            * persona nova */
                        i32 persona;       /* dum creatur */
                        i32 titulus;       /* index nominum */
+                       i32 ordo_primus;   /* linea summa quae videtur */
+                       i32 figura_prima;  /* item in figuris */
                        b32 vetus;         /* creatio servato veteri
                                            * figuram dat */
         constans character* monitum;      /* aut NIHIL */

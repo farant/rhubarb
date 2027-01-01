@@ -60,7 +60,8 @@ interior vacuum
 _sectio_primum (
     CredoContextus* c)
 {
-    AmbulatorServata s;
+    /* magna: non in acervo */
+    hic_manens AmbulatorServata s;
            character via[DCCC];
               chorda ante;
               chorda post;
@@ -95,7 +96,8 @@ interior vacuum
 _sectio_plura (
     CredoContextus* c)
 {
-        AmbulatorServata  s;
+    /* magna: non in acervo */
+    hic_manens AmbulatorServata s;
                character  via[DCCC];
             Possessiones  p;
      LudusServatusStatus  status;
@@ -135,7 +137,8 @@ interior vacuum
 _sectio_seponere (
     CredoContextus* c)
 {
-    AmbulatorServata s;
+    /* magna: non in acervo */
+    hic_manens AmbulatorServata s;
            character via[DCCC];
 
     _viam(via, "persona-2.volumen");
@@ -171,7 +174,8 @@ interior vacuum
 _sectio_plenum (
     CredoContextus* c)
 {
-    AmbulatorServata s;
+    /* magna: non in acervo */
+    hic_manens AmbulatorServata s;
            character longa[AMBULATOR_SERVATORUM_VIA + I];
                  i32 k;
 
@@ -187,6 +191,11 @@ _sectio_plenum (
     CREDO_VERUM(ambulator_servata_legere(&s, PRIMA));
     CREDO_AEQUALIS_I32(s.numerus, AMBULATOR_SERVATA_MAXIMA);
     CREDO_VERUM(s.libera[ZEPHYRUM] == '\0');
+    /* loculi post octavum: nomina certa, programma vetus ea non tangit */
+    _viam(longa, "persona-9.volumen");
+    CREDO_VERUM(strcmp(s.servata[VIII].via, longa) == ZEPHYRUM);
+    _viam(longa, "persona-32.volumen");
+    CREDO_VERUM(strcmp(s.servata[XXXI].via, longa) == ZEPHYRUM);
 
     memset(longa, 'a', magnitudo(longa));
     longa[AMBULATOR_SERVATORUM_VIA] = '\0';

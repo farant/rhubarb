@@ -4,6 +4,7 @@
 #include "chorda.h"
 #include "experientia.h"
 #include "harena_fenestra.h"
+#include "index_volvendus.h"
 #include "personae_ludi.h"
 #include <stdio.h>
 #include <string.h>
@@ -24,6 +25,9 @@
 #define NOMINIS_Y         116          /* figurae omnes supra */
 #define ORDINIS_SPATIUM   19
 #define ORDINIS_LITTERAE  17           /* quot in linea capiantur */
+#define FIGURAE_SPATIUM   11
+#define VIRGULAE_X        (PAGINA_X + PAGINA_LATITUDO - III)
+#define VIRGULAE_LATITUDO II
 #define SCAENAE_MEDIUM    100
 
 #define ALBUS       RGB(250, 250, 240)
@@ -34,6 +38,7 @@
 #define UMBRA       RGB(20, 24, 32)
 #define PAGINA      RGBA(12, 16, 24, 176)
 #define ELECTA      RGBA(70, 84, 104, 230)
+#define VIRGULA     RGB(150, 160, 172)
 
 hic_manens constans character* constans TITULI[] = {
     "Hazel", "Juniper", "Bramble", "Clover", "Pip", "Moss", "Willow",
@@ -76,6 +81,24 @@ _persona_servati (
     redde k < PERSONAE_LUDI ? k : personam_ludi_invenire(PERSONA_VETUS);
 }
 
+/* lineae: servata, deinde una: "nova", aut plenum esse */
+interior i32
+_linearum (
+    constans AmbulatorElectio* e)
+{
+    redde e->servata.numerus + I;
+}
+
+interior vacuum
+_fenestras_sequi (
+    AmbulatorElectio* e)
+{
+    e->ordo_primus   = index_volvendus_sequi(e->ordo_primus, e->electa,
+        AMBULATOR_ELECTIONIS_ORDINES, _linearum(e));
+    e->figura_prima  = index_volvendus_sequi(e->figura_prima, e->persona,
+        AMBULATOR_ELECTIONIS_FIGURAE, PERSONAE_LUDI);
+}
+
 /* nomen primum quo nemo adhuc utitur */
 interior i32
 _titulus_liber (
@@ -111,6 +134,7 @@ _creationem_aperire (
     e->vetus    = vetus;
     e->persona  = vetus ? _persona_servati(_servatum(e)) : ZEPHYRUM;
     e->titulus  = _titulus_liber(&e->servata);
+    _fenestras_sequi(e);
 }
 
 b32
@@ -128,6 +152,8 @@ ambulator_electio_aperire (
     e->modus          = AMBULATOR_ELECTIO_INDEX;
     e->persona        = ZEPHYRUM;
     e->titulus        = ZEPHYRUM;
+    e->ordo_primus    = ZEPHYRUM;
+    e->figura_prima   = ZEPHYRUM;
     e->vetus          = FALSUM;
     e->monitum        = NIHIL;
     e->via[ZEPHYRUM]  = '\0';
@@ -141,6 +167,7 @@ ambulator_electio_aperire (
     {
         e->electa = e->servata.novissimum;
     }
+    _fenestras_sequi(e);
     si (e->servata.numerus == ZEPHYRUM)
     {
         _creationem_aperire(e, FALSUM);
@@ -240,6 +267,10 @@ _lineam_eligere (
         {
             _creationem_aperire(e, FALSUM);
         }
+        alioquin
+        {
+            e->monitum = "No room left. Remove one first";
+        }
         redde AMBULATOR_ELECTIO_MANET;
     }
     si (s->visum.status == LUDUS_SERVATUS_OCCUPATUS)
@@ -259,15 +290,6 @@ _lineam_eligere (
     }
     strcpy(e->via, s->via);
     redde AMBULATOR_ELECTIO_INTRAT;
-}
-
-/* lineae: servata, et "nova" si loculus liber est */
-interior i32
-_linearum (
-    constans AmbulatorElectio* e)
-{
-    redde e->servata.numerus + (e->servata.libera[ZEPHYRUM] ? I
-        : ZEPHYRUM);
 }
 
 interior vacuum
@@ -356,13 +378,12 @@ _seponere (
     }
 }
 
-AmbulatorElectioExitus
-ambulator_electio_agere (
+interior AmbulatorElectioExitus
+_in_modo (
     AmbulatorElectio* e,
         ElectioActio  actio,
                  s64  tempus)
 {
-    e->monitum = NIHIL;
     commutatio (e->modus)
     {
         casus AMBULATOR_ELECTIO_CREATIO:
@@ -382,6 +403,20 @@ ambulator_electio_agere (
         ordinarius:
             redde _in_indice(e, actio);
     }
+}
+
+AmbulatorElectioExitus
+ambulator_electio_agere (
+    AmbulatorElectio* e,
+        ElectioActio  actio,
+                 s64  tempus)
+{
+    AmbulatorElectioExitus exitus;
+
+    e->monitum = NIHIL;
+    exitus     = _in_modo(e, actio, tempus);
+    _fenestras_sequi(e);
+    redde exitus;
 }
 
 i32
@@ -594,6 +629,27 @@ _status_titulus (
     redde persona_ludi(_persona_servati(s))->monstrandus;
 }
 
+/* ubi fenestra in indice sit; index qui totus videtur nullam habet */
+interior vacuum
+_virgulam_pingere (
+    Penicillus* p,
+           i32  y,
+           i32  altitudo,
+           i32  prima,
+           i32  visae,
+           i32  omnes)
+{
+    i32 virgulae_y;
+    i32 alta;
+
+    si (index_volvendus_virgula(prima, visae, omnes, altitudo,
+        &virgulae_y, &alta))
+    {
+        _campum(p, VIRGULAE_X, y + virgulae_y, VIRGULAE_LATITUDO, alta,
+            VIRGULA);
+    }
+}
+
 interior vacuum
 _indicem_pingere (
                     Penicillus* p,
@@ -607,9 +663,11 @@ _indicem_pingere (
         PAGINA);
     _medium(p, PAGINA_X + PAGINA_LATITUDO / II, PAGINA_Y + IV, ALBUS,
         "Characters");
-    per (k = ZEPHYRUM; k < n; k++)
+    per (k = e->ordo_primus; k < n
+        && k < e->ordo_primus + AMBULATOR_ELECTIONIS_ORDINES; k++)
     {
-        i32 y      = ORDO_PRIMUS + k * ORDINIS_SPATIUM;
+        i32 y      = ORDO_PRIMUS + (k - e->ordo_primus)
+            * ORDINIS_SPATIUM;
         i32 color  = k == e->electa ? AURUM : CLARUS;
 
         si (k == e->electa)
@@ -617,10 +675,19 @@ _indicem_pingere (
             _campum(p, PAGINA_X + II, y - II, PAGINA_LATITUDO - IV,
                 ORDINIS_SPATIUM, ELECTA);
         }
-        si (k == e->servata.numerus)
+        si (k == e->servata.numerus && e->servata.libera[ZEPHYRUM])
         {
             _textum(p, PAGINA_X + VI, y + III, color,
                 "+ New character");
+            perge;
+        }
+        si (k == e->servata.numerus)
+        {
+            sprintf(linea, "List is full (%u)",
+                (insignatus integer)AMBULATOR_SERVATA_MAXIMA);
+            _textum(p, PAGINA_X + VI, y, color, linea);
+            _textum(p, PAGINA_X + VI, y + VIII, PALLIDUS,
+                "remove one first");
             perge;
         }
         sprintf(linea, "%.*s", (integer)ORDINIS_LITTERAE,
@@ -630,6 +697,9 @@ _indicem_pingere (
             _status_titulus(&e->servata.servata[k]));
         _textum(p, PAGINA_X + VI, y + VIII, PALLIDUS, linea);
     }
+    _virgulam_pingere(p, ORDO_PRIMUS - II,
+        AMBULATOR_ELECTIONIS_ORDINES * ORDINIS_SPATIUM, e->ordo_primus,
+        AMBULATOR_ELECTIONIS_ORDINES, n);
 }
 
 /* sub figura: nomen, figura, quid habeat */
@@ -708,25 +778,27 @@ _creationem_pingere (
           i32 medium = PAGINA_X + PAGINA_LATITUDO / II;
     character textus[LXXX];
           i32 k;
-          i32 spatium = (NOMINIS_Y - III - ORDO_PRIMUS)
-              / PERSONAE_LUDI;
 
     _campum(p, PAGINA_X, PAGINA_Y, PAGINA_LATITUDO, PAGINA_ALTITUDO,
         PAGINA);
     _medium(p, medium, PAGINA_Y + IV, ALBUS, e->vetus
         ? "Who is this?" : "New character");
-    per (k = ZEPHYRUM; k < PERSONAE_LUDI; k++)
+    per (k = e->figura_prima; k < PERSONAE_LUDI
+        && k < e->figura_prima + AMBULATOR_ELECTIONIS_FIGURAE; k++)
     {
-        i32 y = ORDO_PRIMUS + k * spatium;
+        i32 y = ORDO_PRIMUS + (k - e->figura_prima) * FIGURAE_SPATIUM;
 
         si (k == e->persona)
         {
             _campum(p, PAGINA_X + II, y - I, PAGINA_LATITUDO - IV,
-                spatium, ELECTA);
+                FIGURAE_SPATIUM, ELECTA);
         }
         _textum(p, PAGINA_X + VI, y, k == e->persona ? AURUM : CLARUS,
             persona_ludi(k)->monstrandus);
     }
+    _virgulam_pingere(p, ORDO_PRIMUS - I, AMBULATOR_ELECTIONIS_FIGURAE
+        * FIGURAE_SPATIUM, e->figura_prima, AMBULATOR_ELECTIONIS_FIGURAE,
+        PERSONAE_LUDI);
     _medium(p, medium, NOMINIS_Y, PALLIDUS, "Name");
     sprintf(textus, "< %s >", TITULI[e->titulus]);
     _medium(p, medium, 128, AURUM, textus);
@@ -785,7 +857,9 @@ _monita_pingere (
         }
         _medium(p, SCAENAE_MEDIUM, 157, CLARUS, linea);
     }
-    _medium(p, SCAENAE_MEDIUM, 167, CLARUS, !_servatum(e)
+    _medium(p, SCAENAE_MEDIUM, 167, CLARUS,
+        !_servatum(e) && !e->servata.libera[ZEPHYRUM]
+        ? (b ? "Menu quit" : "Esc quit") : !_servatum(e)
         ? (b ? "A create   Menu quit" : "Enter create   Esc quit")
         : b ? "A play   X remove   Menu quit"
         : "Enter play  X remove  Esc quit");

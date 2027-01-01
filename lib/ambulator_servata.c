@@ -5,7 +5,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#define NOMINIS_MENSURA  XXXII     /* "persona-8.volumen", ".prior-1" */
+#define NOMINIS_MENSURA  XXXII     /* "persona-32.volumen", ".prior-1" */
 
 /* loculus @k (0: prima ipsa) */
 interior vacuum
