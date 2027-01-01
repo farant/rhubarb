@@ -3914,6 +3914,58 @@ _sectio_pictor_superior (
     _finire(w);
 }
 
+/* figurae domi factae sigilla brevia habent ("domi:..."): una in
+ * alteram stans mutata scaenam tamen renovat, ne dimissa pingatur */
+interior chorda
+_fons_fungorum (
+     vacuum* ctx,
+     chorda  titulus,
+    Piscina* piscina)
+{
+    (vacuum)ctx;
+    (vacuum)titulus;
+    redde filum_legere_totum(VIA_FUNGI, piscina);
+}
+
+interior vacuum
+_sectio_propriae (
+    CredoContextus* c)
+{
+                        Orbis* w = _orbem(c, _volumen(c,
+                            "mundus_propriae", VERUM, II), LATITUDO,
+                            ALTITUDO);
+    MundusLatusScaenaMachinae  scaena;
+                        Fines  pictura = { ZEPHYRUM, CAPUT_LATERIS,
+                            LATITUDO, ALTITUDO - CAPUT_LATERIS };
+                          i32  imagines = ZEPHYRUM;
+                          i32  k;
+
+    CREDO_NECESSE (w != NIHIL);
+    (vacuum)_pulsus(w, ZEPHYRUM);
+    mundus_latus_fontem_personae_ponere(&w->m, _fons_fungorum, NIHIL);
+    mundus_latus_personam_propriam_addere(&w->m, "fungus primus",
+        NIHIL);
+    mundus_latus_personam_propriam_addere(&w->m, "fungus alter", NIHIL);
+    mundus_latus_machinam_ponere(&w->m, VERUM);
+    _premere(w, 'v');
+    (vacuum)_pulsus(w, MUNDUS_LATUS_MORA_MOTUS);
+    per (k = ZEPHYRUM; k < IV; k++)
+    {
+        CREDO_VERUM (mundus_latus_personam_ponere(&w->m, k & I
+            ? "fungus alter" : "fungus primus"));
+        (vacuum)_pulsus(w, ZEPHYRUM);
+        (vacuum)_foramen_pictum(c, w, pictura, &imagines);
+        CREDO_NECESSE (mundus_latus_scaena_machinae(&w->m, &scaena));
+        CREDO_VERUM (chorda_aequalis_literis(w->m.sigillum_personae,
+            k & I ? "domi:fungus alter" : "domi:fungus primus"));
+        CREDO_VERUM (chorda_aequalis(w->m.sigillum_personae,
+            chorda_ex_buffer((i8*)w->m.quadri_clavis,
+            w->m.sigillum_personae.mensura)));
+        CREDO_VERUM (scaena.locatae[I].statua == w->m.persona);
+    }
+    _finire(w);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
 
     { "primum", _sectio_primum, NIHIL, NIHIL, NIHIL, NIHIL },
@@ -3925,6 +3977,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "manus", _sectio_manus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "persona", _sectio_persona, NIHIL, NIHIL, NIHIL, NIHIL },
     { "successio", _sectio_successio, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "propriae", _sectio_propriae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "humus", _sectio_humus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "vacuum", _sectio_vacuum, NIHIL, NIHIL, NIHIL, NIHIL },
     { "substitutus", _sectio_substitutus, NIHIL, NIHIL, NIHIL,
