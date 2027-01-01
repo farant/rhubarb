@@ -443,8 +443,8 @@ incola_instrumenta_creare (
     i->matrix = stereometria_identitas();
     per (k = I; k < (s32)INCOLAE_INSTRUMENTORUM; k++)
     {
-        IncolaFabrica* f = incola_fabrica_creare(piscina, _pingere,
-            NIHIL);
+        IncolaFabrica* f = incola_fabrica_parvam_creare(piscina,
+            _pingere, NIHIL);
 
         si (!f)
         {

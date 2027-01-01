@@ -5190,7 +5190,7 @@ incola_struere (
             i32  k;
 
     f.p = p;
-    f.f = incola_fabrica_creare(piscina, _pingere, p);
+    f.f = incola_fabrica_parvam_creare(piscina, _pingere, p);
     si (!f.f)
     {
         redde NIHIL;
