@@ -395,6 +395,7 @@ nomen structura Cursus {
      * personarum, -tuber) */
                     b32  tuber;           /* nunc valet */
                     b32  media;           /* item, si non tuber */
+                    b32  media_levis;     /* optio: media telephoni */
                     f32  acuminis_scala;  /* nunc valet; I: plena */
                     s32  luminis_datum;   /* -lumen; -I: ex tabula */
                     b32  qualitas_data;   /* -qualitas vincit */

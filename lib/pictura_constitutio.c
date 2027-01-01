@@ -15,7 +15,7 @@ hic_manens constans ConstitutioMos MORES[] = {
     { PICTURA_MEDIAE_VALOR, CONSTITUTIO_VERITAS,
       offsetof(PicturaMores, media),
       NIHIL, NIHIL, NIHIL,
-      "Between Potato and full: nearer detail, drawn at 75%" },
+      "Between Potato and full: no far blur, drawn at 75%" },
     { PICTURA_LUMINIS_VALOR, CONSTITUTIO_VERITAS,
       offsetof(PicturaMores, lumen),
       NIHIL, NIHIL, NIHIL,
@@ -72,11 +72,19 @@ pictura_media_qualitas (vacuum)
 {
     StatuaPictrixQualitas q = statua_pictrix_qualitas_ordinaria();
 
-    q.scala           = 0.75f;
+    q.scala      = 0.75f;
+    q.sine_acie  = VERUM;
+    redde q;
+}
+
+StatuaPictrixQualitas
+pictura_media_levis_qualitas (vacuum)
+{
+    StatuaPictrixQualitas q = pictura_media_qualitas();
+
     q.umbrarum_latus  = II * MXXIV;
     q.res_minima      = 0.01f;
     q.umbra_minima    = 0.02f;
-    q.sine_acie       = VERUM;
     redde q;
 }
 

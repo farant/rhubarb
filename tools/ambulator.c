@@ -1868,6 +1868,10 @@ _qualitas_praesens (
 {
     PicturaMores m = pictura_mores_ordinarii();
 
+    si (!cursus->tuber && cursus->media && cursus->media_levis)
+    {
+        redde pictura_media_levis_qualitas();
+    }
     m.tuber  = cursus->tuber;
     m.media  = cursus->media;
     redde pictura_qualitas_morum(&m);
@@ -2814,16 +2818,17 @@ hic_manens constans f32 HERBAE_TEMPORIS[IV][IV] = {
     { 1.60f, 0.86f, 0.55f, 0.90f }
 };
 
-/* quod optio dicit; pictura simplex et media id minuunt: tesserae longae
- * dimidium triangulorum et CD M memoriae tenent */
+/* quod optio dicit; pictura simplex id minuit, in telephono media quoque */
 interior i32
 _radium_tuberis (
     constans Cursus* cursus,
                 i32  radius,
                 i32  tuberis)
 {
-    redde (cursus->tuber || cursus->media) && radius > tuberis
-        ? tuberis : radius;
+    b32 levis = cursus->tuber
+        || (cursus->media && cursus->media_levis);
+
+    redde levis && radius > tuberis ? tuberis : radius;
 }
 
 /* gramen temporis anni: hieme STIPULAE (rarae, breves, paucarum
@@ -10823,6 +10828,7 @@ _mores_ponere (
     cursus->umbrarum_radius  = (f32)optiones->pictura.umbrae;
     cursus->picturae_radius  = (i32)optiones->terrenum.radius;
     cursus->tuberis_series   = optiones->pictura.tuber;
+    cursus->media_levis      = optiones->pictura.media_levis;
     cursus->luminis_datum    = (s32)optiones->pictura.lumen;
     cursus->qualitas_data    = optiones->pictura.qualitas != NIHIL;
     /* ab initio: mundus plenus numquam struitur */

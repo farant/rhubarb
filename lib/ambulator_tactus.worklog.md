@@ -115,3 +115,11 @@ memory 400 to 750 MB less. Times drift on a warm or busy Mac; of the paired runs
 most were faster, by 7 to 35 %, not all. Simulator: 1675 to 1211 MB outdoors,
 1879 to 1425 MB in a cave. Seen: far trees and river banks take the simple form
 sooner. To measure on the phone. Next lever if it is still slow: scale 0.65.
+
+## 2027-01-01, eighth note: the lighter medium is for the phone only
+
+Fran wants the computers to look the same as before, so `pictura_media_qualitas`
+is back to what it was, and the lighter one is `pictura_media_levis_qualitas`,
+chosen by the flag `-media-levis`, which only tools/ios/ludi/ambulator.txt
+passes. The same flag also caps the land tiles and grass in medium. Numbers in
+the seventh note hold for the flag.
