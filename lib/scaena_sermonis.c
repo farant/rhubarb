@@ -22,7 +22,7 @@ _copiare (
 }
 
 interior vacuum
-_phasim_ponere (
+_statum_ponere (
           ScaenaSermonis* s,
     ScaenaSermonisPhasis  phasis)
 {
@@ -77,7 +77,7 @@ scaena_sermonis_incitare (
     {
         redde;
     }
-    _phasim_ponere(s, s->partium ? SCAENA_SERMONIS_LOQUITUR
+    _statum_ponere(s, s->partium ? SCAENA_SERMONIS_LOQUITUR
         : SCAENA_SERMONIS_NULLA);
 }
 
@@ -87,11 +87,11 @@ scaena_sermonis_omittere (
 {
     si (s->phasis == SCAENA_SERMONIS_INTRAT)
     {
-        _phasim_ponere(s, SCAENA_SERMONIS_NULLA);
+        _statum_ponere(s, SCAENA_SERMONIS_NULLA);
     }
     alioquin si (s->phasis == SCAENA_SERMONIS_LOQUITUR)
     {
-        _phasim_ponere(s, SCAENA_SERMONIS_EXIT);
+        _statum_ponere(s, SCAENA_SERMONIS_EXIT);
     }
 }
 
@@ -106,7 +106,7 @@ _pergere (
     }
     si (s->currens + I >= s->partium)
     {
-        _phasim_ponere(s, SCAENA_SERMONIS_EXIT);
+        _statum_ponere(s, SCAENA_SERMONIS_EXIT);
         redde;
     }
     s->currens++;
@@ -134,7 +134,7 @@ scaena_sermonis_gradi (
     {
         si (s->gradus >= SCAENAE_SERMONIS_APERITUR)
         {
-            _phasim_ponere(s, SCAENA_SERMONIS_NULLA);
+            _statum_ponere(s, SCAENA_SERMONIS_NULLA);
         }
         redde;
     }

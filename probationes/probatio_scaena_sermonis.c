@@ -11,6 +11,7 @@
 #include "scaena_sermonis.h"
 #include "scaena_sermonis_tabula.h"
 #include "tabula_pixelorum.h"
+#include "delineare_mandata.h"
 #include <string.h>
 
 #define LATITUDO   320u
@@ -180,7 +181,8 @@ _sectio_tabula (
     ScaenaSermonisFenestella  f;
                          i32  k;
 
-    si (!CREDO_NON_NIHIL(t))
+    CREDO_NON_NIHIL(t);
+    si (!t)
     {
         redde;
     }
