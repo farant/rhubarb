@@ -54,7 +54,8 @@ nomen structura {
                      b32  lecta;     /* rete ex plagula, non computatum */
 } AmbulatorViae;
 
-/* rete computare; regio SINE viis sit. 'castella': semitae ad ea
+/* rete computare; regio SINE viis sit. Ubi regio->nudum rem
+ * formatam dicit, via circum eam it. 'castella': semitae ad ea
  * quoque. FALSUM: insula aut memoria deest.
  *
  * @condita: plagula ubi rete inter cursus manet (orbis_viae_condita.h);

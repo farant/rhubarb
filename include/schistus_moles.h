@@ -43,6 +43,15 @@ nomen i32 (*SchistusSectio)(
                  s32  iunctura,
     PolyhedrumPlanum* plana);
 
+/* LIMA: aqua petram finxit. @extra: quantum @punctum mundi extra formam
+ * limatam sit (illic nihil manet); @intus: negativum ubi petra sine cavo
+ * esse debet. Redde: FALSUM si hic nihil limatur */
+nomen b32 (*SchistusLima)(
+       constans vacuum* contextus,
+    StereometriaVector  punctum,
+                   f32* extra,
+                   f32* intus);
+
 nomen structura {
     /* a vocante ponuntur */
          SchistusPetra petra;
@@ -53,12 +62,17 @@ nomen structura {
                    f32 alta;
                    f32 transversa;  /* spatium iuncturarum per
                                       * ascensum */
-                   f32  fractura;    /* 0 .. 1: ora inaequalis */
-                   f32  folia;       /* 0 .. 1: margines soluti */
-                   f32  commissurae; /* pars commissurarum aperta */
-                   f32  cella;       /* 0 .. 3 */
+                   f32 fractura;    /* 0 .. 1: ora inaequalis */
+                   f32 folia;       /* 0 .. 1: margines soluti */
+                   f32 commissurae; /* pars commissurarum aperta */
+                   f32 cella;       /* 0 .. 3 */
+                   f32 solae_supra; /* tabula SOLA (nulla vicina in
+                                      * fasciculo suo) altior quam
+                                      * hoc cadit; 0: nulla */
         SchistusCorpus  extra;
         SchistusSectio  sectio;      /* aut NIHIL: tabulae integrae */
+          SchistusLima  lima;        /* aut NIHIL */
+                   f32  fundus;      /* y ubi petra incipit */
        constans vacuum* contextus;
     /* a bibliotheca ponuntur */
                    s32  primus;      /* fasciculi */
