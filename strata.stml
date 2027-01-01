@@ -58,13 +58,17 @@
              descriptio="tabula communis: valores declarati, strata, editiones, acta"
              moduli="constitutio constitutio_valor constitutio_acta
                      constitutio_lectio constitutio_additamenta constitutio_canon constitutio_mores
-                     constitutio_rogatio constitutio_tabella ludus_servatus"/>
+                     constitutio_rogatio constitutio_tabella ludus_servatus
+                     optiones_ludi"/>
     <familia titulus="pictrix"
              moduli="pictrix pictrix_notae pictrix_ordo pictrix_ordo_umbratores
                      umbratores_conditi imagines_schirmi
                      imagines_schirmi_umbratores"/>
     <familia titulus="scaena ludi"
              moduli="proscaenium ligamina"/>
+    <familia titulus="initia ludi"
+             descriptio="quod omnis ludus iterat: optiones fenestrae, indices, mores lusoris, loculi; ludus ansam suam tenet"
+             moduli="cursus_ludi index_ludi loculi_ludi mores_ludi"/>
     <familia titulus="lamina" moduli="lamina lamina_umbratores"
              descriptio="rectangulum picturae quod in schirmo manet"/>
     <familia titulus="textus"
@@ -112,6 +116,10 @@
              descriptio="persona in unda terrae vehitur"
              moduli="unda_lusor unda_lusor_constitutio unda_pictura unda_positura
                       unda_scintillae"/>
+    <familia titulus="circuli_undae" utitur="mundus unda"
+             descriptio="circuli ante undam: via, catena, puncta optima"
+             moduli="circuli_nota circuli_undae circuli_undae_constitutio circuli_pictura
+                      circuli_dux"/>
     <familia titulus="aliger" utitur="mundus"
              descriptio="persona machina alata pedibus acta volat"
              moduli="aliger aliger_constitutio aliger_lusor aliger_statua aliger_vocatio sessor_positura
@@ -129,17 +137,23 @@
              descriptio="munia locorum sine forma: quid locus poscat, det, ubi stet, quis quid ibi agat; nec oppidum nec statuas noscit"/>
     <familia titulus="conclave" moduli="conclave conclave_forma conclave_lumen conclave_visus" utitur="mundus fixus"
              descriptio="domus intus ut mundus parvus: consilium ex mensuris et munere, oculus, lux, gressus; nec oppidum nec stilum noscit"/>
-    <familia titulus="orbis" moduli="orbis orbis_alveus orbis_cataractae orbis_flumen orbis_insula orbis_insulae_loca orbis_taenia" utitur="fixus"
+    <familia titulus="orbis" moduli="orbis orbis_alveus orbis_cataractae orbis_flumen orbis_insula orbis_insulae_loca orbis_taenia orbis_viae orbis_viae_condita" utitur="fixus"
              descriptio="strata lata mundi generati (project-specs/orbis-spec.md): elevatio, terra et mare, altitudo lata"/>
     <familia titulus="terrenum"
              moduli="terrenum terrenum_hedera terrenum_longinqua terrenum_moles
                      terrenum_petra
                      terrenum_graniti_locus terrenum_statua terrenum_tesserae terrenum_tofi_loca
-                     terrenum_tofi_solum terrenum_tofus terrenum_umor terrenum_vivum"
-             utitur="fixus gramen granitum polyhedrum schistus solidum tofus"/>
+                     terrenum_tofi_solum terrenum_tofus terrenum_umor terrenum_viae terrenum_vivum"
+             utitur="fixus gramen granitum orbis polyhedrum schistus solidum tofus"/>
+    <familia titulus="viae_opera" moduli="viae_opera"
+             descriptio="pontes, vada, miliaria viarum ut statuae; terram non legit"
+             utitur="mercator_pictura muri terrenum"/>
     <familia titulus="orbis_terrenum" moduli="orbis_terrenum"
              descriptio="mundus latus terram generatam regit"
              utitur="orbis terrenum"/>
+    <familia titulus="oppidum_situs" moduli="oppidum_locatio oppidum_situs"
+             descriptio="ubi oppida in insula generata stent, et quo versa: loca quaerere, oppidum in mundo ponere"
+             utitur="fixus orbis_terrenum"/>
     <familia titulus="gramen" moduli="gramen" utitur="terrenum"/>
     <familia titulus="pictura_qualitas" moduli="pictura_qualitas pictura_constitutio"
              descriptio="quantum operae pictura poscat: optio lineae et pictura simplex tabulae communis"/>
@@ -163,7 +177,7 @@
     <familia titulus="merces" utitur="pugna pedisequi"
              descriptio="nummi, taberna mercatoris, res emptae, praeda, asseclae qui sequuntur et pugnant; sine pictura"
              moduli="peculium praeda asseclae mercatura"/>
-    <familia titulus="possessiones" utitur="merces artes lapides_scripti charta" moduli="possessiones possessiones_discrimen"
+    <familia titulus="possessiones" utitur="merces artes lapides_scripti charta circuli_undae" moduli="possessiones possessiones_discrimen"
              descriptio="quidquid lusor in omni parte ludi secum fert, et plagula eius"/>
     <familia titulus="iactus" moduli="iactus"
              descriptio="quid iactus faciat et quomodo modi eum mutent: numeri et regulae solae"/>
@@ -173,8 +187,10 @@
              descriptio="artes XXI ictuum comminus: tituli et numeri soli"/>
     <familia titulus="telum" utitur="iactus arcus" moduli="telum"
              descriptio="quod telum in manu est, quando mittat: copia, mora, arcus tensio"/>
-    <familia titulus="artes" utitur="iactus arcus ictus telum" moduli="artes artes_praemium artes_tabella"
+    <familia titulus="artes" utitur="iactus arcus ictus telum" moduli="artes artes_tabella"
              descriptio="arbores artium glandis, arcus, ictuum: puncta, series servatae, liber concursuum, tabella eius"/>
+    <familia titulus="experientia" utitur="artes pugna" moduli="experientia"
+             descriptio="quid victi doceant, quando gradus personae crescat, linea eius; sine pictura"/>
     <familia titulus="pugna_ictus" utitur="pugna iactus ictus" moduli="pugna_ictus"
              descriptio="quid artes ictuum in pugna faciant: falces, turbo, anulus, linea ignis; sine pictura"/>
     <familia titulus="missilia" utitur="pugna iactus" moduli="missilia"
@@ -185,6 +201,10 @@
              descriptio="locus per tempus certum defendendus; quid laedat vocans dicit"/>
     <familia titulus="caterva" utitur="pugna trames" moduli="caterva"
              descriptio="flumen hostium per tramites, sine fine; sine pictura"/>
+    <familia titulus="scaena_sermonis" moduli="scaena_sermonis scaena_sermonis_tabula"
+             descriptio="ludus stat, aliquis intrat et in tabula magna loquitur: status et pictura capsae; imaginem vocans ponit"/>
+    <familia titulus="commilito" utitur="pugna iactus arcus ictus telum artes scaena_sermonis personae_ludi" moduli="commilito commilito_sermones"
+             descriptio="athleta socius quem machina regit, artibus ex semine sortitis; sine pictura"/>
     <familia titulus="turres" utitur="pugna iactus missilia" moduli="turres"
              descriptio="machinae sociae quae hostes petunt: genus tabula morum est; sine pictura"/>
     <familia titulus="pedisequi" moduli="pedisequi"
@@ -224,7 +244,9 @@
     <familia titulus="pulvis" moduli="pulvis pulvis_mundus" utitur="mundus"/>
     <familia titulus="campanae" moduli="campana_horae campana_statua campanae_infixum" utitur="mercator_pictura"
              descriptio="campana oppidi: quando pulset, qualis videatur, liber campanarum infixus"/>
-    <familia titulus="sonus_loci" moduli="sonus_loci sonus_ambiens sonus_brevis sonus_ignis sonus_musicus sonus_perpetuus"/>
+    <familia titulus="sonus_loci" moduli="sonus_loci cantus_virgae sonus_ambiens sonus_brevis sonus_ignis sonus_musicus sonus_perpetuus"/>
+    <familia titulus="soni_ludi" moduli="soni_ludi" utitur="sonus_loci"
+             descriptio="tabula sonituum brevium et carmen unum, cum lucris quae per ludum mutantur"/>
     <familia titulus="sonus_terrae" moduli="sonus_terrae"
              utitur="sonus_loci terrenum"/>
     <familia titulus="grex" moduli="grex grex_constitutio"/>
@@ -325,8 +347,8 @@
              moduli="apparatus apparatus_italicus"/>
     <familia titulus="oppidum"
              descriptio="oppidum in clivo: consilium ex semine et terra, statuae, texturae, iudicium, mundus probationis"
-             moduli="oppidum oppidum_clivus oppidum_iudicium oppidum_locatio oppidum_locus
-                     oppidum_materia oppidum_munia oppidum_munia_statua oppidum_rete oppidum_statua oppidum_facies oppidum_lumina oppidum_apparatus oppidum_campana oppidum_conclave oppidum_caminus oppidum_cedens"
+             moduli="oppidum oppidum_clivus oppidum_iudicium oppidum_locus
+                     oppidum_materia oppidum_munia oppidum_munia_statua oppidum_rete oppidum_statua oppidum_facies oppidum_lumina oppidum_apparatus oppidum_campana oppidum_conclave oppidum_caminus oppidum_cedens oppidum_ripa oppidum_specula oppidum_substructio"
              plagulae="tools/oppidum.c"/>
     <familia titulus="conclave_italicum" moduli="conclave_statua conclave_supellex conclave_tinctae"
              descriptio="stilus conclavium oppidi Italici"
@@ -335,6 +357,10 @@
              descriptio="ubi mercatores vagi tentoria ponant, ex semine"/>
     <familia titulus="stelae" moduli="stelae"
              descriptio="ubi in mundo lapides scripti stent, ex semine"/>
+    <familia titulus="tiro"
+             descriptio="ludus exemplaris: parvus sed integer, ex quo tools/ludum_novum.sh ludos novos transcribit"
+             moduli="tiro_ludus tiro_scaena tiro_servata"
+             plagulae="tools/tiro.c"/>
     <familia titulus="saltator"
              descriptio="ludus alter: saltus in plano, oculus lateralis; ambulatorem et compagem applicationum nescit"
              moduli="saltator_constitutio saltator_editio saltator_servata
@@ -344,6 +370,7 @@
              descriptio="ludus tertius: conclave certaminis, oculus fixus obliquus; ambulatorem et compagem applicationum nescit"
              moduli="explosio harena_dolia harena_acta harena_apparatus harena_arbor harena_artes
                      harena_bellum harena_bellum_campus harena_bellum_pictura
+                     harena_turba harena_turba_pictura turba_auctus
                      harena_carrus harena_carrus_campus
                      harena_carrus_pictura
                      harena_circus harena_circus_campus harena_circus_pictura
@@ -351,16 +378,19 @@
                      harena_descensus_pictura harena_elementa
                      harena_elementa_pictura harena_fauces
                      harena_fauces_pictura harena_fenestra
+                     harena_furti_campus harena_furti_pictura
+                     harena_furtum
                      harena_gigas_pictura harena_hypogeum harena_hypogeum_pictura
                      harena_iactus harena_iactus_pictura harena_ictus_pictura
                      harena_insidiae harena_insidiae_pictura
                      harena_lateris_formae harena_lumen
                      harena_machinae harena_machinae_pictura
                      harena_merces harena_merces_pictura harena_merces_scriptura harena_mores
-                     harena_musica
+                     harena_musica harena_ordo
                      harena_pictura harena_saltus harena_saltus_campus
                      harena_saltus_pictura harena_scriptura harena_sedes harena_semitae
                      harena_sonus
+                     harena_ludicrum harena_ludicrum_pictura
                      harena_vorago harena_vorago_aula harena_vorago_campus
                      harena_vorago_pictura harena_vorago_scaena
                      harena_vorago_sermones sermones
@@ -380,11 +410,11 @@
              descriptio="genitor_index et genitor_tabella: indices picti, per figuram applicationum, soli ambulatori"
              moduli="ambulator ambulator_lampyrides ambulator_antra ambulator_artes ambulator_asseclae ambulator_campana ambulator_castella ambulator_castra ambulator_conclave ambulator_constitutio ambulator_corvi ambulator_aves ambulator_dies ambulator_fumaria ambulator_lumina ambulator_silva
                      ambulator_mundi ambulator_initium ambulator_sedes ambulator_schisti ambulator_graniti
-                     ambulator_stelae
+                     ambulator_stelae ambulator_viae ambulator_viae_opera
                      ambulator_charta charta_insulae charta_visus charta_viva
                      ambulator_defectus ambulator_electio ambulator_electio_scaena
                      ambulator_iussum ambulator_officina ambulator_rota ambulator_servata ambulator_signatura
-                     ambulator_gigas ambulator_hypogeum ambulator_pedes ambulator_pernox ambulator_pugna ambulator_scansio ambulator_unda ambulator_aliger ambulator_vallis ambulator_vicani ambulator_puteus ambulator_sermones
+                     ambulator_gigas ambulator_hypogeum ambulator_pedes ambulator_pernox ambulator_pugna ambulator_scansio ambulator_unda ambulator_circuli ambulator_aliger ambulator_vallis ambulator_vicani ambulator_puteus ambulator_oppidum ambulator_sermones
                      ambulator_pugna_pictura ambulator_pugna_sonus ambulator_praeda
                      ambulator_visor ambulator_visor_pictura
                      genitor_index genitor_tabella"

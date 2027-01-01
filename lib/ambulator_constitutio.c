@@ -7,6 +7,7 @@
 #include "ambulator_initium.h"
 #include "aura_constitutio.h"
 #include "cadentia_constitutio.h"
+#include "circuli_undae_constitutio.h"
 #include "grex_constitutio.h"
 #include "hypogeum_constitutio.h"
 #include "mundus_lusor_constitutio.h"
@@ -77,6 +78,7 @@ ambulator_constitutionem_creare (
     a->lusor        = mundus_lusor_mores_ordinarii();
     a->tormentum    = tormentum_lusor_mores_ordinarii();
     a->unda         = unda_lusor_mores_ordinarii();
+    a->circuli      = circuli_undae_mores_ordinarii();
     a->aliger       = aliger_lusor_mores_ordinarii();
     a->pugna        = pugna_mores_ordinarii();
     a->gigantis     = gigas_mores_ordinarii();
@@ -91,7 +93,7 @@ ambulator_constitutionem_creare (
     a->visor        = ambulator_visor_mores_ordinarii();
     a->acies        = acies_visus_mores_ordinarii();
     a->pictura      = pictura_mores_ordinarii();
-    a->artes        = artes_mores_ordinarii();
+    a->artes        = experientia_mores_ordinarii();
     a->visus        = harena_mores_ordinarii();
     a->incolarum    = hypogeum_mores_ordinarii();
     a->truces       = trux_mores_ordinarii();
@@ -143,6 +145,13 @@ ambulator_constitutionem_creare (
             &causa))
     {
         constitutio_vitium_addere(*vitia, piscina, "unda",
+            causa.textus);
+        redde FALSUM;
+    }
+    si (!circuli_undae_constitutio_instituere(a->tabula, &a->circuli,
+            &causa))
+    {
+        constitutio_vitium_addere(*vitia, piscina, "circuli",
             causa.textus);
         redde FALSUM;
     }
@@ -241,7 +250,7 @@ ambulator_constitutionem_creare (
             causa.textus);
         redde FALSUM;
     }
-    si (!artes_mores_instituere(a->tabula, &a->artes, &causa))
+    si (!experientia_mores_instituere(a->tabula, &a->artes, &causa))
     {
         constitutio_vitium_addere(*vitia, piscina, "artes",
             causa.textus);

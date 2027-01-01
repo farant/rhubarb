@@ -430,11 +430,11 @@ _sectio_victi (
     (vacuum)c;
     CREDO_NECESSE(_incipere(&l, I, ZEPHYRUM, ZEPHYRUM));
     _gradus(&l, _quies(), II);
-    CREDO_AEQUALIS_I32(l.merces.victi[ARTES_VICTUS_GIGAS], ZEPHYRUM);
+    CREDO_AEQUALIS_I32(l.merces.victi[EXPERIENTIA_GIGAS], ZEPHYRUM);
     l.h.gigantes.numerus  = I;
     l.h.gigas_victus      = VERUM;
     _gradus(&l, _quies(), V);
-    CREDO_AEQUALIS_I32(l.merces.victi[ARTES_VICTUS_GIGAS], I);
+    CREDO_AEQUALIS_I32(l.merces.victi[EXPERIENTIA_GIGAS], I);
     CREDO_AEQUALIS_S32(l.merces.peculium.res[PECULIUM_FAUCES],
         ZEPHYRUM);
 
@@ -446,8 +446,8 @@ _sectio_victi (
     CREDO_AEQUALIS_S32(l.merces.peculium.res[PECULIUM_FAUCES], (s32)I);
     CREDO_VERUM(l.merces.nuntii_tempus > 0.0f
         && l.merces.res == PECULIUM_FAUCES);
-    l.mores.faucium                     = ZEPHYRUM;
-    l.merces.victi[ARTES_VICTUS_GIGAS]  = I;
+    l.mores.faucium                    = ZEPHYRUM;
+    l.merces.victi[EXPERIENTIA_GIGAS]  = I;
 
     l.merces.gigas         = FALSUM;
     l.h.gigantis           = &gigantis;
@@ -455,8 +455,8 @@ _sectio_victi (
     l.h.solum.profunditas  = IX;
     l.h.gigantes.numerus   = II;
     _gradus(&l, _quies(), V);
-    CREDO_AEQUALIS_I32(l.merces.victi[ARTES_VICTUS_TRUX], II);
-    CREDO_AEQUALIS_I32(l.merces.victi[ARTES_VICTUS_GIGAS], I);
+    CREDO_AEQUALIS_I32(l.merces.victi[EXPERIENTIA_TRUX], II);
+    CREDO_AEQUALIS_I32(l.merces.victi[EXPERIENTIA_GIGAS], I);
 }
 
 hic_manens constans CredoSectio SECTIONES[] = {

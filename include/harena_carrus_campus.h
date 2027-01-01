@@ -38,8 +38,9 @@
 #define HARENA_CARRUS_OBICES      96u
 #define HARENA_CARRUS_SALTUS      96u
 #define HARENA_CARRUS_STATIONES   12u
-#define HARENA_CARRUS_GLANDES     60u
+#define HARENA_CARRUS_GLANDES     144u
 #define HARENA_CARRUS_SEMITAE     2u
+#define HARENA_CARRUS_CORDA       5u
 #define HARENA_CARRUS_FENESTRA    8u       /* gradus: 0.13 secundae */
 #define HARENA_CARRUS_TENENDI_SUMMUM 46u   /* ultra: nihil additur */
 #define HARENA_CARRUS_INTERVALLUM 2.5f     /* carrus alter post primum */
@@ -101,6 +102,9 @@ nomen structura {
                     i32 saltuum;
       HarenaCarrusLocus glandes[HARENA_CARRUS_GLANDES];
                     i32 glandium;
+      HarenaCarrusLocus corda[HARENA_CARRUS_CORDA];   /* ubi esse
+                                                       * possint */
+                    i32 cordium;
                     i32 fenestra;       /* angustissima, gradus */
 } HarenaCarrusCampus;
 
@@ -131,7 +135,9 @@ harena_carrus_campum_generare (
     HarenaCarrusCampus* campus);
 
 /* viam quaerit, ab initio et ab omni lucerna, pro carro utroque; saltus
- * et glandes (in arcu saltuum) scribit. @piscina: vocans vacat */
+ * et glandes (in arcu saltuum) et loca cordium scribit: in summo saltu
+ * altissimo, et in via divisa quae gravissima est post impedimenta.
+ *  @piscina: vocans vacat */
 b32
 harena_carrus_campum_probare (
     HarenaCarrusCampus* campus,

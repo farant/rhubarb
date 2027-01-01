@@ -63,6 +63,12 @@
  *                    scriptibilis, memoria ex piscina data, nulla
  *                    impressio.
  *
+ *   orbis (aquae planae), orbis_insula (tofus_in), orbis_terrenum (lectio),
+ *   terrenum_altitudo_nuda cum orbe
+ *                    2026-12-31: lectae; nulla variabilis communis
+ *                    scriptibilis. Orbis, regio, libra LEGUNTUR solum
+ *                    et per operis vitam manent.
+ *
  *   orbis_insula (ordines terrae), orbis_moles, fixus
  *                    2026-12-30: lectae; numeri integri soli, nulla
  *                    variabilis communis scriptibilis, nullum malloc.

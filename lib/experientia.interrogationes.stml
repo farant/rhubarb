@@ -1,0 +1,20 @@
+<interrogationes unitas="experientia">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I award experience points for something the player did?
+    <responsum symbolum="experientia_dare experientia_addere experientia_curare" via="probationes/probatio_experientia.c">Call
+      experientia_dare with one of the ExperientiaFons values and how many,
+      or experientia_addere with a number of your own for something that is
+      not a monster. Both return VERUM when the level rose: save then. Small
+      gains are saved when experientia_curare returns VERUM, as the bar goes
+      away. Monsters that die in a pugna are counted already.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I find out the character's level?
+    <responsum symbolum="experientia_gradus" via="probationes/probatio_experientia.c">experientia_gradus
+      with the character's Artes. The level is not stored: it is the
+      number of skill points earned plus one.</responsum>
+  </interrogatio>
+
+</interrogationes>

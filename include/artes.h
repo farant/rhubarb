@@ -47,7 +47,7 @@
 #define ARTES_ARBORES    (ARTES_GENERA * ARTES_LUSORES)
 #define ARTES_ARCUS(lusor)  ((lusor) + ARTES_LUSORES)
 #define ARTES_ICTUS(lusor)  ((lusor) + II * ARTES_LUSORES)
-#define ARTES_PUNCTA     I          /* initio; vide artes_praemium.h */
+#define ARTES_PUNCTA     I          /* initio; vide experientia.h */
 #define ARTES_PUNCTA_ARBORIS  XXVIII    /* arbor tota */
 #define ARTES_PUNCTA_SUMMA  (ARTES_GENERA * ARTES_PUNCTA_ARBORIS)
 #define ARTES_SERVATAE   VIII
@@ -66,7 +66,10 @@ nomen structura {
 
 nomen structura {
              s32 initium;           /* puncta gratis data */
-             s32 merita;            /* puncta parta: victoriis */
+             s32 merita;            /* puncta parta: gradus ultra I */
+             s32 experientia;       /* in gradum proximum iam collecta
+                                     * (experientia.h); lineae artium
+                                     * eam non tenent */
              i32 nodi[ARTES_ARBORES];
     ArtesServata servatae[ARTES_SERVATAE];
              i32 inventa;           /* vexilla ArtesConcursus */
@@ -138,6 +141,13 @@ artes_pretium (
 s32
 artes_sumptus (
     i32 nodi);
+
+/* puncta in arbores omnes @lusoris (ZEPHYRUM aut I) impensa: quam
+ * validus sit */
+s32
+artes_impensa (
+    constans Artes* a,
+               i32  lusor);
 
 /* puncta nondum impensa: eadem in arboribus omnibus lusoris eiusdem.
  * @lusor: numerus arboris quilibet */

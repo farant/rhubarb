@@ -157,3 +157,20 @@
 - A panel (skill tree, workshop) shows the walker an empty reading, so B used
   to close it would look newly pressed one reading later:
   `ambulator_undam_exitum_tacere` keeps that press from ending the ride.
+
+## 2026-12-31: the camera inside tree crowns
+
+At surfing speed the follow camera flew through crowns and the picture went
+solid green for a moment: the walk table knows only a tree's trunk. Pulling the
+camera in for every crown would make it jump, so trees give way instead, as
+houses do in town: `StatuaPictrixLux.frondes` (xyz the player, w strength).
+Everything the wind bends (`StatuaMateria.ventosa`, not grass) dissolves in a
+narrow cone between eye and player and within 4 to 6.5 units of the eye.
+
+- Shadows stay. Strength follows the camera's retreat (`unda_lusor_frondes`),
+  so it is 0 unless someone surfs.
+- `apertus` cannot dissolve anything (cost, see harena_lumen.worklog). Only
+  parts whose sphere is near the eye or the line go to `lucidus`; they get a
+  bit in the sort key (CLAVIS_FRONS), so parts per statue are at most 131,072.
+- Still there: a trunk right behind the player pulls the camera close for an
+  instant, as on foot.

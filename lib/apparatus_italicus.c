@@ -216,8 +216,8 @@ _struem (
                 _ad(f, t, y, -radius), r, _ad(f, t, y, d), r, VI, 0.0f,
                 1.0f, FALSUM);
             statua_structor_tubus(f->s, f->materia + TINCTA_SECTUM,
-                _ad(f, t, y, d - 0.03f), r * 0.97f, _ad(f, t, y, d
-                + 0.004f), r * 0.93f, VI, 0.0f, 1.0f, VERUM);
+                _ad(f, t, y, d), r, _ad(f, t, y, d + 0.02f), r * 0.86f,
+                VI, 0.0f, 1.0f, VERUM);
         }
     }
 }

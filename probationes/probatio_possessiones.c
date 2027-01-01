@@ -5,6 +5,7 @@
 #include "chorda.h"
 #include "credo.h"
 #include "constitutio.h"
+#include "experientia.h"
 #include "filum.h"
 #include "iter_directoria.h"
 #include "ludus_servatus.h"
@@ -114,6 +115,7 @@ _implere (
     p->peculium.formae[III]               = ASSECLA_FLOS;
     (vacuum)artes_mutare(&p->artes, ZEPHYRUM, IACTUS_FRIGIDA);
     (vacuum)artes_punctum_addere(&p->artes);
+    p->artes.experientia = CXXXVII;
     (vacuum)artes_invenire(&p->artes, ARTES_CONCURSUS_VAPOR);
     artes_servare(&p->artes, ZEPHYRUM, V);
     possessiones_nominare(p, "fox", "Crazy Hazel");
@@ -133,6 +135,8 @@ _implere (
     p->tempus.minuta           = 1439;
     p->tempus.anni             = III;
     p->tempus.dies             = II;
+    p->circuli.puncta          = 12340;
+    p->circuli.catena          = LVII;
     _eruditionem_implere(&p->eruditio);
     _chartas_implere(p);
     _stelas_implere(p);
@@ -924,6 +928,8 @@ _sectio_aedificatio_vetus (
     CREDO_NECESSE(s != NIHIL);
     CREDO_FALSUM(possessiones_artes_ignotae(s));
     CREDO_AEQUALIS_S32(lecta.artes.merita, (s32)IX);
+    CREDO_AEQUALIS_S32(experientia_gradus(&lecta.artes), X);
+    CREDO_AEQUALIS_S32(lecta.artes.experientia, ZEPHYRUM);
     CREDO_AEQUALIS_I32(lecta.artes.nodi[ARTES_ICTUS(ZEPHYRUM)], XVI);
     CREDO_AEQUALIS_I32(lecta.artes.nodi[ARTES_ARCUS(ZEPHYRUM)], XVI);
     CREDO_AEQUALIS_I32(lecta.artes.tela[ZEPHYRUM], (i32)TELUM_ARCUS);

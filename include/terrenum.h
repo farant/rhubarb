@@ -337,6 +337,12 @@ nomen structura {
      * densius, viridius (calx ex caemento solum acidum dulcat); 0:
      * nulla */
                       f32 luxuria;
+    /* VERUM: forma semper stat (oppidum): index situum, qui formas suas
+     * mutat dum ambulatur, eam non tollit */
+                      b32 perpetua;
+    /* VERUM: intra spatium_rupis tofus quoque non vestitur (murus in
+     * rupe stat). FALSUM: tofus formam ignorat */
+                      b32 tofus_vetatur;
 } TerrenumForma;
 
 /* FUNDAMENTUM (orbis-spec, gradus IV): altitudo LATA quam hospes dat
@@ -455,6 +461,44 @@ nomen structura {
           constans vacuum* datum;
 } TerrenumOpera;
 
+/* VIA TRITA (terrenum_viae.h): solum ad libram viae trans viam planum
+ * est, in latere superiore fossum, in inferiore aggeratum; color et
+ * plantae eam sequuntur. Vocatio PURA sit, datum non mutetur dum regio
+ * vivit */
+#define TERRENUM_VIAE_SPATIUM  12.0f
+
+enumeratio {
+    TERRENUM_VIAE_SEMITA = 0,     /* trita tantum: solum manet */
+    TERRENUM_VIAE_CALLIS,
+    TERRENUM_VIAE_HERBOSA,        /* sulci rotarum, medium herbosum */
+    TERRENUM_VIAE_TRITA,          /* sulci in terra nuda */
+    TERRENUM_VIAE_PONS            /* solum nec formatur nec pingitur
+                                   * (pondus 0); saxa et plantae absunt */
+};
+
+nomen structura {
+    f32 spatium;        /* a margine viae; infra 0: in via */
+    f32 a_media;        /* a media via */
+    f32 dimidium;
+    f32 altitudo;       /* libra viae ibi */
+    f32 pondus;         /* 0 .. 1: quantum solum formetur */
+    i32 genus;          /* TERRENUM_VIAE_* */
+    f32 laxamentum;     /* saxa et plantae tanto longius absunt */
+} TerrenumViaeLocus;
+
+/* via proxima; FALSUM (locus intactus) si nulla intra
+ * TERRENUM_VIAE_SPATIUM */
+nomen b32 (*TerrenumViamQuaerere)(
+       constans vacuum* datum,
+                   f32  x,
+                   f32  z,
+     TerrenumViaeLocus* locus);
+
+nomen structura {
+    TerrenumViamQuaerere  quaerere;      /* NIHIL: viae nullae */
+         constans vacuum* datum;
+} TerrenumVia;
+
 /* species regioni addita, seminibus et parente iam inventis */
 nomen structura {
     constans TerrenumSpecies* species;
@@ -515,6 +559,7 @@ nomen structura {
         TerrenumColorSaxi  color_saxi;
           constans vacuum* color_saxi_datum;
             TerrenumOpera  opera;
+              TerrenumVia  via;
     /* NUDUM: spatium a proxima re quam hospes posuit et terra ipsa
      * nescit (formae schisti insulae), infra 0 intra vestigium eius.
      * Arbores, saxa, herbae: non propius TERRENUM_NUDUM_RERUM; gramen:
@@ -653,6 +698,14 @@ terrenum_sedes_vacat (
                        f32  z,
                        f32  radius);
 
+/* spatium a margine viae proximae, infra 0 in ea; numerus magnus si
+ * nulla prope est */
+f32
+terrenum_viae_spatium (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z);
+
 /* superficies aquae quae in puncto valet: regio.aqua, aut cum
  * fundamento quod libram loci dat (fundamentum.aqua) libra eius */
 f32
@@ -697,6 +750,13 @@ terrenum_altitudo (
     constans TerrenumRegio* regio,
                        f32  x,
                        f32  z);
+
+/* formas perpetuas in initium seriei colligere, ceteras delere. Redde:
+ * numerus manentium */
+i32
+terrenum_formas_perpetuas_tenere (
+    TerrenumForma* formae,
+              i32  capacitas);
 
 /* altitudo NUDA: sine forma posita (qui formam ponit basim eius hinc
  * sumit) */

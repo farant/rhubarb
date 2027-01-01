@@ -24,6 +24,10 @@ the layers below it, never one above.
    room `harena`, and `vorago`, where a hole in a meadow swallows
    everything. Each has only what it needs itself.
 
+To start a game of your own, read [new-game.md](new-game.md): one command
+copies the starter game `tiro`, which already has menus, settings, sound
+and saved games.
+
 Each header starts with its purpose and, for most modules, a block
 called `USUS` with a longer example. Five small programs show whole
 games without the walker:
@@ -70,6 +74,7 @@ with undo and saved games.
 | `constitutio_mores` | Declares the fields of a module's settings struct and keeps the struct up to date. | `constitutio_mores_instituere(tabula, "aura", I, MORES, n, &mores, &causa)` |
 | `constitutio_rogatio` | Answers text questions about the table (list, one value, why). | `constitutio_rogationi_respondere(tabula, linea, responsum, capacitas)` |
 | `constitutio_tabella` | A panel in the game for choosing settings and changing them while playing. | `constitutio_tabella_mutare(&tabella, I, tempus, piscina)` |
+| `optiones_ludi` | Reads the words of the start command. Each part of a game declares its options in a table; reader, defaults and help text all come from it. | `optiones_ludi_legere(partes, n, argc, argv, &causa)` |
 | `ludus_servatus` | Saved games: one file per save, written all or nothing, damage detected. | `ludus_servatus_aperire(via, &forma, tabula, piscina, &notitia)` |
 
 ### `pictrix`
@@ -94,6 +99,20 @@ What a game opens at the start, and its controls.
 |---|---|---|
 | `proscaenium` | Opens window, graphics and gamepad in the right order, and closes them again. | `proscaenium_fenestram_aperire(&p, piscina, &configuratio)` |
 | `ligamina` | Binds keys and buttons to named actions: held, or just pressed. | `ligamina_ictum(&l, ACTIO_SALIT)` |
+
+### `initia ludi`
+
+What every game needs around its rules: start options, menus, the
+player's settings and save slots. The game keeps its own loop and calls
+these; sound is in the family `soni_ludi`. [new-game.md](new-game.md) shows them
+together.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `cursus_ludi` | The start options every game shares (window size, hidden test runs, pictures at given frames, recording), opening the window with them, and where a player's files live. | `cursus_ludi_initiare(&c, "tiro")`, then `cursus_ludi_pars(&c)` in the option list |
+| `index_ludi` | Menu pages: buttons, values and lines of text, the same with keys, mouse and gamepad. | `index_ludi_bullam(&page, COMMAND, "Play")`, then `index_ludi_curare(...)` each frame |
+| `mores_ludi` | The player's settings, remembered between runs: sound, music, full screen and the game's own, each one line on a menu page. | `mores_ludi_aperire(&m, via, TABLE, n, &mine, piscina)` |
+| `loculi_ludi` | Save slots for a menu page: what is in each, whether it can be opened, emptying one (the old file is kept). | `loculi_ludi_initiare(&l, folder, &form, III)` |
 
 ### `lamina`
 
@@ -294,6 +313,16 @@ A character in a level.
 | `unda_scintillae` | The charge made visible: glowing shards circle the rider, more and closer as the charge grows, with a golden ring when it is full. | `unda_scintillas_gradui(s, &u, x, y, z, altitudo, dt)` |
 | `unda_positura` | The surfing pose for any character: sideways, knees bent, arms out, with a throw and a landing. | `unda_posituram_locare(p, &u, &locata)` |
 
+### `circuli_undae`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `circuli_undae` | Rings to surf through: an invisible second surfer rides ahead under the same rules and rings are laid where it went, gold ones on the arc of its charged jump. Keeps the combo, its timer and multiplier, and the score. | `circuli_undae_curare(&c, &nota, &u, &l, dt)` |
+| `circuli_undae_constitutio` | Its settings (`circuli.*`): rings on or off, combos on or off, how long the timer is. | `circuli_undae_constitutio_instituere(tabula, &mores, &causa)` |
+| `circuli_pictura` | The rings themselves: glowing blue and gold hoops that grow in, pulse when next, and burst into sparks when taken. | `circuli_picturam_locare(p, &c, index)` |
+| `circuli_nota` | A character's best score and longest combo as one line of text for the save. | `circuli_notam_legere(&nota, linea)` |
+| `circuli_dux` | An automatic rider that follows the rings and makes the charged jumps, for tests and films. | `circuli_dux_agere(&d, &c, &u, &l)` |
+
 ### `aliger`
 
 | Module | What it is for | Start with |
@@ -380,6 +409,8 @@ Stone walls that fall into ruin. They know nothing of castles.
 | `orbis_insula` | A whole island built in the order the rocks formed: granite range, schist flanks, one volcano with a crater lake, tuff ravines. Says which rock is where. | `orbis_insulam_creare(piscina, &mundus, latus)` |
 | `orbis_insulae_loca` | Where the big rock shapes stand on such an island: schist fins, ridges and waterfalls, granite domes, spires, tors and mountain bowls (whose hollow it also digs). | `orbis_insulae_loca_schisti(insula, aqua, loca, capacitas)` |
 | `orbis_taenia` | The river water as triangles for the renderer. | `orbis_taenias_facere(piscina, flumina)` |
+| `orbis_viae` | A road network between the places people go to: least-effort ways over slopes, fords, bridges and passes that join up, from busy road to footpath. Whole numbers only; it reads a height table and changes no ground. | `orbis_vias_computare(piscina, &terra, &mores, fines, n)` |
+| `orbis_viae_condita` | Keeps a computed road network as bytes, with a fingerprint of the land and places it came from, so that later starts are quick. | `orbis_vias_ex_octetis(piscina, octeti, signum)` |
 
 ### `terrenum`
 
@@ -397,13 +428,27 @@ Stone walls that fall into ruin. They know nothing of castles.
 | `terrenum_tofi_solum` | Lets tuff decide what grows: dry tops, damp ravine floors. | `terrenum_tofi_regioni_dare(&tofus, &regio)` |
 | `terrenum_tofus` | Tuff on steep ground: level hard and soft beds, fallen blocks, sand at the foot. | `terrenum_tofum_struere(&tofus, &campus, x0, z0, latus, labor, piscina, &exitus)` |
 | `terrenum_umor` | Moss in the gaps of schist cliffs, wet streaks, and small springs. | `terrenum_umorem_struere(&regio, &petrae, &moles, piscina, &umor)` |
+| `terrenum_viae` | Roads in the ground: level across, cut into the uphill side, banked on the downhill side, never steeper than the land forces them. Gives `terrenum` the nearest road at any point, and it colours the road and keeps plants and stones off it. | `terrenum_vias_parare(piscina, &regio, viae, x0, z0, latus)`, then set `regio.via` |
 | `terrenum_vivum` | Keeps near tiles, far land and horizon ready around a moving player. | `terrenum_vivum_parare(&v, &regio, radius)` |
+
+### `viae_opera`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `viae_opera` | What a road needs where it meets water, and its milestones: stone arch bridges for carts, timber bridges for mule tracks, stepping stones at fords, a Roman column with its number. Each comes as a picture and a plain shape to walk on. | `viae_pontem_struere(piscina, &transitus, texturae, &opus)` |
 
 ### `orbis_terrenum`
 
 | Module | What it is for | Start with |
 |---|---|---|
 | `orbis_terrenum` | Lets the coarse world shape the generated ground: height, lakes, rivers and biomes. Also gives an island its climate: warm south coast, cool north and mountains. `orbis_terrenum_insulam_parare` takes the shape from `orbis_insula` instead, and `orbis_terrenum_saxa_dare` then puts schist and tuff where that island has them. | `orbis_terrenum_parare(piscina, &mundus, latus, &regio, &vitium)` |
+
+### `oppidum_situs`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `oppidum_locatio` | Places a town in the world and turns it to one of 16 directions. The only spot where town axes and world axes meet: points, statues, sun and ground height. | `oppidum_locatio(x, z, libra, directio)` |
+| `oppidum_situs` | Where hill towns could stand on a generated island: finds places, scores each one (slope, tower knob, cliff, tuff, water, road, fields) and gives the direction the town goes down. The town generator still has to judge the place. | `oppidum_situs_quaerere(piscina, &terra, &mores, tenentur, numerus, loca, capacitas)` |
 
 ### `pictura_qualitas`
 
@@ -664,8 +709,19 @@ a player who spent more than the pool holds gets every point back, once.
 | Module | What it is for | Start with |
 |---|---|---|
 | `artes` | Points to spend, seven branches of three skills, free respec, eight saved builds with names, a notebook of synergies, and all of it as one line of text. | `artes_incipere(&a)`, `artes_mutare(&a, player, IACTUS_FRIGIDA)`, then `iactus.modi[player] = a.nodi[player]` |
-| `artes_praemium` | Skill points for beating a boss, how many points there are at the start, and the message about them. The numbers are settings: `artes.puncta.initium`, `artes.puncta.gigas`. | `artes_praemium_dare(&p, &artes, &mores, ARTES_VICTUS_GIGAS)` |
 | `artes_tabella` | The screen for it: five pages (acorn, bow, melee, builds, notebook) drawn into a 320 x 180 pixel table, worked with four directions and a few buttons. | `artes_tabella_agere(&t, &a, ARTES_ACTIO_ELIGERE)`, `artes_tabella_pingere(&t, &a, pixels, piscina)` |
+
+### `experientia`
+
+The character's level. Everything beaten gives experience points (XP), and
+each level gives one skill point for the shared pool of `artes`. Any part of a
+game needs two calls: `experientia_dare` to award XP and `experientia_gradus`
+to ask the level. The level is not stored by itself: it is the number of points
+earned plus one, so an old save has the level its points deserve.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `experientia` | What each monster gives, how much each level needs, the state of the XP bar. One table, all of it settings: `artes.experientia.*` for the monsters, `artes.gradus.primus` and `artes.gradus.crescit` for the curve. | `experientia_dare(&visus, &artes, &mores, EXPERIENTIA_LIMAX, 1)`, `experientia_gradus(&artes)`; after a fight step `experientia_victos_numerare(&pugna, victi)` and `experientia_curare(&visus, &artes, &mores, victi, dt)` |
 
 ### `iactus`
 
@@ -734,6 +790,20 @@ The first of four parts of a tower defence map (with `caterva`, `turres` and
 | Module | What it is for | Start with |
 |---|---|---|
 | `caterva` | An endless stream of enemies along lanes. They turn on a player who comes near, and can be lured to a point. | `caterva_gradi(&c, &mores, lanes, count, &pugna, &pugnae, dt)` before `pugna_gradi` |
+
+### `commilito`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `commilito` | An ally the computer plays, on any floor: who it is and its skill build come from a seed, and each step it says what it wants to do. | `commilito_incipere(&c, semen, personarum, vetita, COMMILITO_PUNCTA)`, then `commilito_velle` and `commilito_gradi` each step |
+| `commilito_sermones` | What each character says when they join you, their skills as one line of text, and their background colour. | `commilito_sermones_addere(&scene, &ally, seed)` |
+
+### `scaena_sermonis`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `scaena_sermonis` | A short scene where someone walks in and talks: lines that type themselves out, one press for the next, another to skip. Any speaker. | `scaena_sermonis_incipere(&s)`, `scaena_sermonis_addere(&s, who, name, text, extra)`, then `scaena_sermonis_gradi(&s, next, skip)` each step |
+| `scaena_sermonis_tabula` | Draws that scene: dimmed surroundings, a large box and the place for a portrait. | `scaena_sermonis_pingere(&s, table, arena, colour, hint, &window)`; draw the character in `window` with `harena_picturam_effigiem_pingere` |
 
 ### `turres`
 
@@ -830,10 +900,19 @@ Bells, computed as sums of fading tones: no recordings. A bell is a line in `mus
 |---|---|---|
 | `sonus_loci` | How loud each background sound should be, from season, hour and place. | `sonus_loci_promovere(&s, &locus, dt)` |
 | `sonus_ambiens` | Plays the background sounds, and calls placed in the world. | `sonus_ambiens_curare(&s, tempus_anni, hora, ms, legere, ctx)` |
+| `cantus_virgae` | A theremin for one stick: the pitch glides and leans towards a five-note scale. | `cantus_virgae_moderari(&a, held, x, y)` |
 | `sonus_brevis` | Plays one short sound: a jump, a coin, a landing. | `sonus_brevis_sonare(&s, &nummus, 1.0f, 0.0f)` |
 | `sonus_musicus` | Plays a piece of music from the song book while the game runs, in a loop, and fades when the place changes. | `sonus_musicus_petere(&m, "fodina")` |
 | `sonus_perpetuus` | A sound that lasts as long as something happens, such as wheels on a rail. | `sonus_perpetuus_ponere(&p, 0.5f, 0.0f)` |
 | `sonus_ignis` | A burning fire you can hear: a low murmur without end and wood that crackles at random. Falls silent by itself when the game stops asking for it. | `sonus_ignis_ponere(&ignis, 0.8f, 0.0f)` |
+
+### `soni_ludi`
+
+Sound effects and music for a game, from one table and song titles.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `soni_ludi` | A table of short sounds and one song at a time, with volumes that can change while playing. | `soni_ludi_aperire(&s, "tiro", TABLE, n, NIHIL, NIHIL, piscina)` |
 
 ### `sonus_terrae`
 
@@ -1178,7 +1257,6 @@ A small Italian hill town on a steep slope: a watchtower on top, rows of houses 
 | `oppidum_facies` | Where a house front has windows, so that walls, props and works agree. | `oppidum_fenestras_legere(oppidum, aedificium, superior, &facies)` |
 | `oppidum_lumina` | Where the town shines at night, as data: lanterns at gates, well, stairs, arches and square, the tavern lamp, forge and oven, and which windows are lit until when. | `oppidum_lumina_legere(oppidum, munia, lumina, maxima)` |
 | `oppidum_iudicium` | Counts faults in a plan: floating or buried houses, blocked lanes, doors nobody can reach. | `oppidum_iudicare(piscina, oppidum, &iudicium)` |
-| `oppidum_locatio` | Places a town in the world and turns it to one of 16 directions. The only spot where town axes and world axes meet: points, statues, sun and ground height. | `oppidum_locatio(x, z, libra, directio)` |
 | `oppidum_locus` | Puts the town and its hill into generated ground. | `oppidum_locum_ponere(piscina, &praecepta, semen, &regio, &locus)` |
 | `oppidum_materia` | Makes the town's textures: tuff courses, worn plaster, roof tiles, paving, wood. | `oppidum_materiam_generare(piscina, &petra, semen, &materia)` |
 | `oppidum_munia` | Puts the well, the bakery and the smithy (`munia`) into the town: which house fronts are fit, what must stay free, and where people stand to work. | `oppidum_munia_struere(piscina, oppidum, rete, oppidum_munia_formae())` |
@@ -1186,6 +1264,9 @@ A small Italian hill town on a steep slope: a watchtower on top, rows of houses 
 | `oppidum_conclave` | Turns a house of the town into the request for its room: door, windows, oven and counter sit where they are seen from the street. In the walker: -conclavia 1. | `oppidum_conclavia_legere(oppidum, rete, munia, domus, maximae)` |
 | `oppidum_rete` | The walkways as a network: points, ways, doors and places to stand, for the people who live there. | `oppidum_rete_struere(piscina, oppidum)` |
 | `oppidum_statua` | Builds the shapes, and a simpler set to walk on. Roofs, eaves and gate tops are walked on as drawn. | `oppidum_statuas_struere(piscina, oppidum, &materia, &rupes, gradus, partes)` |
+| `oppidum_ripa` | Finds and draws the stepped way from the lower gate over the cliff to the water. | `oppidum_viam_ripae_ducere(piscina, oppidum, murus, aqua, datum)` |
+| `oppidum_specula` | The lookout: one house of the lowest row becomes a terrace with a low wall and a bench, where the view over the river is best. Only for towns that ask for it. | `praecepta.specula = VERUM`, then `oppidum_struere` |
+| `oppidum_substructio` | The supporting wall with piers and arches where the lowest houses stand over a cliff. | `oppidum_substruere(piscina, oppidum)` |
 | `tools/oppidum` | The program: draws the plan from above and checks many seeds. | `bin/oppidum pingere -o plan.png -semen 1` |
 
 ### `conclave_italicum`
@@ -1226,6 +1307,8 @@ The walker itself.
 | `ambulator_mundi` | The two islands a player can walk without naming a world, the old one and the new one, and the place where the character last stood on each. One line says which is the default. | `ambulator_mundus_datum(ambulator_mundus_petitus(insula))` |
 | `ambulator_initium` | How the walker starts: the options this folder remembers (run it once with the usual options and -memora) and the worlds the start menu offers. Both are plain option words put in front of the typed ones, so typed options win. Only when a person plays. | `ambulator_initium_dilatare(&d, mundus, memoria, argc, argv, piscina)` |
 | `ambulator_sedes` | Which castles, camps and caves may stand on the new island: spread evenly, best sites first, never where a rock shape or mountain bowl belongs. | `ambulator_sedes_parare(&sedes, piscina, orbis, &mores, &regio)` before anything looks for a place |
+| `ambulator_viae` | The roads of the new island: where they go (towns, port, mines, castles), and putting them into the ground. | `ambulator_vias_parare(&viae, piscina, orbis, &regio, latus, VERUM)`, then `ambulator_vias_regioni_dare(&viae, &regio)` |
+| `ambulator_viae_opera` | All bridges, fords and milestones of the island, built once; the ones near the player are handed to the ground tiles. A milestone's number is its true distance to the first town by cart road. | `ambulator_viae_opera_parare(&o, piscina, &viae, &regio, texturae)`, then `ambulator_viae_opera_curare(&o, x, z)` every frame |
 | `ambulator_schisti` | The schist fins and ridges near the walking player: set in the ground, built on worker threads, drawn and walked on. | `ambulator_schisti_curare(&s, x, z, quieta)` |
 | `ambulator_graniti` | The big granite domes of the island: grown out of the real slope, built on one worker of their own, drawn and climbed. | `ambulator_graniti_incipere(&g, piscina, loca, n, &regio, radius, 1, dimissio, ctx)` |
 | `ambulator_charta` | The filling-in map inside the walker, what each character has explored, and the time it costs the game thread. | `ambulator_chartam_curare(&a, piscina, opifices, &regio, orbis, x, z)` every frame |
@@ -1259,6 +1342,7 @@ The walker itself.
 | `ambulator_visor_pictura` | Draws those shots, their sparks, the crosshair, the ammunition and the held weapon. | `ambulator_visor_signum_pingere(&v, md, x, y, w, h)` |
 | `ambulator_aliger` | The flying machine in the walker: generated ground, the model, sounds. | `ambulator_aligerum_vocare(&a, &lusor)`, `ambulator_aligerum_agere(&a, &lusor)`, `ambulator_aligerum_curare(&a, &lusor, &mores, dt)` |
 | `ambulator_unda` | Earth surfing in the walker: ground kind, dust, sounds, slimes thrown aside, B to get off. | `ambulator_undam_curare(&a, &lusor, &q)` |
+| `ambulator_circuli` | Surfing rings in the walker: where the ground allows them, notes that climb with the combo, the score with the high score fading in beside it. | `ambulator_circulos_curare(&a, &q)`, `ambulator_circulos_pingere(&a, x, y, latitudo, altitudo)` |
 | `ambulator_scansio` | The player climbs houses, castles and cliffs: jump, keep the button held, push towards the wall. | `ambulator_scansionem_curare(&s, &lusor, dt)`, `ambulator_scansionis_personam(&s, &lusor, ms, &l)` |
 | `ambulator_pedes` | The player's feet on the walker's ground, slopes and stairs; never changes how the player moves. | `ambulator_pedes_aptare(p, &corpus, solum, tituli, ms, &l)` |
 | `ambulator_vicani` | Puts villagers into the hill town of the walker (20 with -oppidum 1; -vicani 0 for none). | `ambulator_vicanos_parare(&v, piscina, &locus, munia, semen, 20)` |
@@ -1266,6 +1350,7 @@ The walker itself.
 | `ambulator_sermones` | Lets the villagers of the walker speak: badgers Japanese, crows Latin. | `ambulator_sermones_parare(&a, vita, semen, argv[0], pictrix, piscina)` |
 | `ambulator_fumaria` | Which chimney of the hill town smokes at which hour: bakery before dawn, smithy while working, homes toward evening (-fumaria 0 for none). | `ambulator_fumaria_curare(&f, hora, x, z, ventus, ms)` |
 | `ambulator_puteus` | The town well's bucket and rope: down, filled and up again in time with the hands of the villager who draws water. | `ambulator_puteum_gradui(&p, vita, seconds)`, then `ambulator_puteum_locare(&p, eye, index)` |
+| `ambulator_oppidum` | Loads the town as the player walks up and gives its memory back afterwards; from afar a simple town without textures. | `ambulator_oppidum_curare(&a, workers, x, z)` each frame, then `ambulator_oppidum_opera` |
 | `ambulator_lumina` | The hill town and the merchants' camps at night: lanterns, lit windows, forge and oven, and a halo for far lights. On by default (3); setting pictura.nox or -lumina-foris: 0 off, 1 glow, 2 light and shadow, 3 bounced light. The Potato picture never goes above 1. | `ambulator_lumina_locare(&a, elevatio, minuta, tempus, index)` |
 | `ambulator_pugna_pictura` | Draws the slimes, swings, sparks and hearts, and poses the character while it fights. | `ambulator_pugna_pictura_creare(piscina, limax)` |
 | `ambulator_pugna_sonus` | A sound for each combat event, through the walker's ambient sound. | `ambulator_pugna_sonum_gradui(&s, &ambiens, &pugna)` |
@@ -1274,6 +1359,19 @@ The walker itself.
 | `tools/ambulator` | The program: its options, loop and drawing. | `bin/ambulator -h` |
 | `tools/charta` | The program: draws the inked map of the island as a picture, whole or as known after a walk. | `bin/charta -imago map.png -iter 0,0,500,300` |
 | `tools/servata_conferre` | The program: lists what differs between two saved characters. | `bin/servata_conferre a.volumen b.volumen` |
+
+### `tiro`
+
+The starter: a tiny complete game to copy. A figure gathers lights on a
+plain floor against the clock. `./tools/ludum_novum.sh NAME` makes a new
+game out of it; [new-game.md](new-game.md) goes on from there.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `tiro_ludus` | The rules: where the lights are, what is caught, when a round ends. | `tiro_ludus_gradi(&ludus, x, z)` |
+| `tiro_scaena` | The floor, the boxes, the lights and the figure. | `tiro_scaenam_struere(&scaena, "none", "", piscina)` |
+| `tiro_servata` | What a saved game holds. | `tiro_servata_aperire(&servata, via, &progressus, &status)` |
+| `tools/tiro` | The program: keys, sounds, menus and the loop. | `bin/tiro -usus` |
 
 ### `saltator`
 
@@ -1316,19 +1414,42 @@ Once or twice in a ride the camera swings behind the cart and there are three
 rails side by side: left and right change rails, rocks are jumped, beams are
 ducked under (hold down, or the dodge button), and wagons have to be steered
 around. Then it swings back. `-semitae` starts right before such a stretch.
+After the first obstacles a stretch goes on with two or three of these, in an
+order the level decides: the whole bed of rails bends left and right
+(`-flexae`), rails break off and only one or two go on (`-fractae`), or the
+rails part, each on its own fast curve, with signs that show how many acorns
+and how much trouble each way holds (`-divisae`). Now and then a heart floats
+at the top of a high jump or on the hardest way, more often when you are hurt.
 Every
 second one that is left is a kart race of three laps against five of the other
-characters (`harena.circus.per`; floors 8, 20 and 32, `-circus`): A drives, X
-brakes, B or a trigger hops and drifts, and a long drift gives a boost. On floor 4, and
-then every few floors (`harena.vorago.per`), you are a hole instead: you
+characters (`harena.circus.per`, `-circus`): A drives, X
+brakes, B or a trigger hops and drifts, and a long drift gives a boost. On some
+floors (`harena.vorago.per`) you are a hole instead: you
 swallow the things on a table, then the whole room, then a hall with a
-stone golem and the rubble over the stairs; `-vorago` starts there, `-alchemista` in the alchemist's lab with two trolls (every second hole floor). On floor 7, and then every few floors
-(`harena.bellum.per`), you cross a battlefield: an endless stream of enemies
+stone golem and the rubble over the stairs; `-vorago` starts there, `-alchemista` in the alchemist's lab with two trolls (floors 7 to 10, 19 to 22 and so on), `-ludicrum` in the courtyard of a wooden toy castle that two monsters have set up on their table (`harena.ludicrum.per`; it takes turns with the other holes). From floor 7 on, some floors
+(`harena.bellum.per`) are a warzone: you cross a battlefield: an endless stream of enemies
 walks down three lanes, friendly towers shoot at them, and halfway you defend
 a crystal for 30 seconds before the way to the stairs opens; `-bellum` starts
-there. With `-gigas` you
+there. From floor 10 on, after a plain battlefield, a deeper one can come
+(`-bellum-altum` starts there). It asks for
+something else: trolls and rock golems come down the lanes, and ten of them
+must fall before the barrier drops. Alone you have an ally there: a character
+you didn't pick, with ten skill points placed by chance under the rules of the
+skill trees. On a swarm floor monsters
+stream in from every side of an open field for five minutes. The fallen leave lights,
+and each full bar offers three powers that last for this floor; then a giant
+comes. `-turba` starts there; in an ordinary descent it can turn up from floor 2 on
+(`harena.turba.per`), whatever the build, since the floor brings its own powers
+(`harena.turba.puncta` can ask for skill points first). With `-gigas` you
 fight one huge mossy golem instead; it also waits in the boss hall on every
 third floor. A second player can join there too.
+
+Which floor is which: floor 1 and every third floor (the bosses) are ordinary
+ones, and minecarts are on floors 5, 11, 17 and so on. All other floors are drawn
+with the seed (`harena_ordo`): never the same kind twice in a row, and a kind you
+have not met for a while becomes more likely. Another `-semen` gives another
+order. With one or two seedlings in your purse the stealing level comes on floor
+2 or 4. A `per` setting of 0 removes a kind.
 
 With `-insidiae` you start in a trap room, for one player: vanish (F, or Y
 on a gamepad), place standing stones, barrels and tripwires (L or a trigger;
@@ -1336,6 +1457,23 @@ held while walking it lays a line; E or RB takes the next kind), then strike
 one end. Every link hits harder than the one before, and a chain of five or
 more ends in a wave that grows with its length. Pieces that hang together
 glow, so a gap can be seen before it matters.
+
+With `-furtum` you are the turnip, in a level about stealing. A crow has a rug
+with pictures of three things; monsters own them. Take a thing (strike), drag it
+to the rug, or drop it (strike again). Monsters only chase you when they see you
+with a thing: whoever catches you carries it back home, and nothing else is
+lost. Among the turnips in a garden bed you are just another turnip while you sit
+still, and nobody looks under a table. A squeak (jump) lures them. With all three
+things on the rug the crow pushes its bookshelf aside. A sprinkler, a kettle or a
+music box (two of them in every room) can be turned on with a strike: the nearest
+monster with nothing better to do has to walk over and turn it off again. Hold
+dash to sing (up and down bends the note): every monster in the room slowly drifts
+over, harmless and dreamy, for as long as you sing and four seconds longer.
+
+Once you own a seedling, the dungeon can have this level too: with the
+setting `harena.furtum.per` 18 it takes floors 14, 32 and 50 (0, the default: none;
+one player only). You are one of your own seedlings there, and the crow pays ten
+acorns for every thing. `-furtum` alone always starts the level by itself.
 
 Trolls guard the hoist from floor 6: one on floor 6, two on 9, three on 12 and below
 (`harena_hypogeum_trucum`). `-truces 1`, `-truces 2` and `-truces 3` start in a room with
@@ -1358,7 +1496,7 @@ down, so `-solum 7` is the battlefield.
 | `harena_saltus_pictura` | Draws it: stones, planks, spikes, lanterns, and the camera from the side. | `harena_saltus_picturam_incipere(p, pictrix, &saltus)` |
 | `harena_carrus` | The rules of a minecart floor: hearts, lanterns to come back to, acorns, two carts. | `harena_carrus_incipere(&carrus, &pugna, &mores, semen, profunditas, piscina)` |
 | `harena_carrus_campus` | Makes the track from a seed and a depth, moves a cart on it, and proves that it can be finished. | `harena_carrus_campum_generare(semen, profunditas, 0, &campus)` |
-| `harena_semitae` | The stretch seen from behind the cart: three rails, rocks to jump, beams to duck under, wagons to steer around, and a path that is always free. | `harena_semitas_generare(&sors, x, y, celeritas, difficultas, docet, &semitae)` |
+| `harena_semitae` | The stretch seen from behind the cart: three rails, rocks to jump, beams to duck under, wagons to steer around, bends, broken rails and a parting of the ways, and a path that is always free. | `harena_semitas_generare(&sors, x, y, celeritas, difficultas, docet, &semitae)` |
 | `harena_carrus_pictura` | Draws it: rails on trestles, carts, rocks, stalactites, acorns. | `harena_carrus_picturam_incipere(p, pictrix, &carrus)` |
 | `harena_circus` | The rules of a race floor: start, three laps, places, five rivals, acorns, slimes on the road, coming back after a fall. Nobody can lose. | `harena_circus_incipere(&circus, &pugna, &mores, &vehiculi, semen, profunditas, piscina)` |
 | `harena_circus_campus` | Makes the track of a race floor from a seed and a depth, with ramps, boost pads, acorns and slimes. | `harena_circus_campum_generare(&campus, semen, profunditas, piscina)` |
@@ -1366,17 +1504,25 @@ down, so `-solum 7` is the battlefield.
 | `harena_vorago` | The rules of a hole floor, phase by phase: table, room, golem hall, rubble, then your own character walks down the stairs. Cannot be lost. | `harena_vorago_incipere(&vorago, &pugna, &mores, semen, profunditas)` |
 | `harena_vorago_scaena` | One set of things with its physics and its hole; what every phase shares. | `harena_scaena_agere(&scaena, &devoratio)` |
 | `harena_vorago_aula` | The last hall: thrown boulders feed the hole until the golem fits; in the lab two trolls stand there instead. | `harena_aula_gradi(&aula, &pugna, &mores, NIHIL, x, z, &devoratio)` |
+| `harena_ludicrum` | The toy castle on the table: loose wooden blocks, figures on stands, and the courtyard in which the hole starts. | `harena_ludicrum_instruere(res, semen)` |
+| `harena_ludicrum_pictura` | The models of the toys: blocks painted like stone but bare wood underneath, trees, a die, painted grass. | `harena_ludicrum_fingere(&faber, genus, varietas)` |
 | `harena_vorago_voces` | What the creatures say or think about the hole: short lines by cause, at most three at a time. | `harena_voces_gradi(&voces, &visa)` |
 | `harena_vorago_sermones` | All the lines, one per row, by speaker, cause, room and thing; add yours here. | `harena_vorago_sermones(&numerus)` |
 | `sermones` | Picks a line from any table and remembers what was heard, so nothing comes again soon. | `sermones_eligere(tabula, numerus, &memoria, &petitum, &sors)` |
 | `harena_vorago_campus` | Lays the table and furnishes the room (dining room or alchemist's lab) from a seed; the solid shape of every thing. | `harena_vorago_mensam_instruere(res, camera, semen)` |
 | `harena_vorago_pictura` | Draws it: cups, plates, potions, furniture, the shaft, and the camera that moves back from the table. | `harena_vorago_picturam_incipere(p, pictrix, &vorago)` |
-| `harena_bellum` | The rules of a battlefield floor: cross to the crystal, defend it, get to the stairs. | `harena_bellum_incipere(&bellum, &pugna, &mores, semen, profunditas)` |
+| `harena_bellum` | The rules of a battlefield floor: cross to the crystal, defend it, get to the stairs; deeper: beat ten bosses beside an ally. | `harena_bellum_incipere(&bellum, &pugna, &mores, semen, profunditas)` |
 | `harena_bellum_campus` | Its map from a seed: lanes, ridges, towers. | `harena_bellum_campum_generare(semen, profunditas, &campus)` |
 | `harena_bellum_pictura` | Draws it: ground, towers and their shots, crystal, barrier, nests. | `harena_bellum_picturam_incipere(p, pictrix, &bellum)` |
+| `harena_turba` | The rules of a swarm floor: hold out five minutes, collect lights, beat the giant. | `harena_turba_gradi(&turba, &pugna, &mores, voluntates)` |
+| `harena_turba_pictura` | Draws it: the field, the lights, the blasts, the stairs. | `harena_turba_picturam_incipere(p, pictrix, &turba)` |
+| `turba_auctus` | Which three power-ups a full bar offers, and which are already taken. | `turba_auctus_offerre(&aucta, habiti, telum, laesus, &sors, oblati)` |
 | `insidiae` | The chain machine alone: standing stones that topple, barrels, tripwires, and which of them sets off which. Exact rules, no physics, so the forecast is always what happens. | `insidiam_ponere(&i, INSIDIA_SAXUM, x, z, 1.0f, 0.0f)`, `insidiam_agere`, then `insidiae_gradi` each step |
 | `harena_insidiae` | The trap room: being unseen, placing pieces in lines, curious monsters, what a chain does to them and the wave at its end. | `harena_insidiae_gradi(&h, &pugna, &mores, voluntates, &struens)` in place of `pugna_gradi` |
 | `harena_insidiae_pictura` | Draws and sounds it: hall, pieces, fire on the wire, thought bubbles, supplies, the count. | `harena_insidiarum_picturam_gradui(p, pictura, &pugna)` |
+| `harena_furtum` | The stealing level: the turnip, three things, what monsters see and hear, the crow and its bookshelf. Cannot be lost. | `harena_furtum_gradi(&f, &pugna, &mores, &voluntas)` in place of `pugna_gradi` |
+| `harena_furti_campus` | Its two maps, drawn in letters, and what they mean for walking, seeing and finding a way. Add a map there. | `furti_campum_facere(&campus, mappa, FALSUM)` |
+| `harena_furti_pictura` | Draws and sounds it: garden beds, tables, the six things, crow, sight dots, speech bubbles. | `harena_furti_picturam_gradui(p, pictura, &pugna)` |
 | `harena_lateris_formae` | Shapes that both kinds of side-scrolling floor use: lantern, stairs, tinted stone. | `harena_formam_lucernae(piscina, &forma, VERUM)` |
 | `harena_lumen` | Experiment, off by default: everything that glows in the dungeon really lights the room. | `harena_lumen_accendere(l, pictura, h, index, locus, mundi, &lux)` |
 | `harena_scriptura` | Writes over the picture: hearts, map, key, golem health, hints, the fade on the stairs. Knows no window. | `harena_scriptura_hypogeum(&s, &h, &pugna, &gigantis)` |
@@ -1389,7 +1535,7 @@ down, so `-solum 7` is the battlefield.
 | `harena_merces_pictura` | Draws the camp, the merchant, wares, acorns and pets, all built from code. | `harena_merces_locare(mp, &merces, &h, index, mundi)` |
 | `harena_merces_scriptura` | Writes the acorn count, dash charges, prices and messages. | `harena_merces_scribere(&merces, &mores, &pugna, tabula, piscina, VERUM)` |
 | `harena_artes` | Watches the fight for combinations of skills and elements and writes new ones into the notebook of `artes`. | after each step: `harena_artes_gradi(&h, &artes, &d->iactus.missilia, &d->elementa.leges)` |
-| `harena_arbor` | Works the skill tree screen with the dungeon's keys and left stick, and writes the "New in your notebook" message. Used by the dungeon game and by the walker's caves. | `harena_arborem_aperire(&a, &ligamina, player)`, then every step `harena_arborem_curare(&a, &ligamina, &artes)`; after a fight step `harena_arbor_victos_curare(&p, &artes, &mores, &merces)` |
+| `harena_arbor` | Works the skill tree screen with the dungeon's keys and left stick, and writes the "New in your notebook" message. Also draws the XP bar and the level-up message. Used by the dungeon game and by the walker's caves. | `harena_arborem_aperire(&a, &ligamina, player)`, then every step `harena_arborem_curare(&a, &ligamina, &artes)`; after a fight step `harena_arbor_victos_curare(&visus, &artes, &mores, &merces, dt)` |
 | `harena_iactus` | Joins the thrown acorn to the dungeon: throws in hand that come back one by one, the nearest enemy when nobody aims, barrels, the switches as settings. | put `d->iactus.voluntates[k]` (with `telum`), `modi[k]` and `arci[k]` before `harena_descensus_gradi` |
 | `harena_elementa` | Joins the elements to the dungeon; with the setting `elementa.dolia` every barrel is a frost barrel, and a thrown acorn with `iactus.frigida`, `iactus.ignea` or `iactus.fulgens` brings its element to whoever it hits and to the floor. | `harena_elementa_gradi` last, after everything that hurts |
 | `harena_elementa_pictura` | Draws frozen enemies' crystals, ice and fire on the floor, flames on burning enemies, lightning, what an acorn or sprout carries, and frosted barrels; throws shards, plays the sounds. It reads only the state of `pugna_elementa`, so frost from any source looks the same. | `harena_elementa_locare(p, &elementa, hypogeum, missilia, pugna, index, mundi, pars)` |
@@ -1398,6 +1544,7 @@ down, so `-solum 7` is the battlefield.
 | `harena_machinae_pictura` | Draws doors, lanterns, chains, brackets, lifts and mills, smoothly between two steps; throws sparks and plays the sounds. | `harena_machinae_locare(p, machinae, hypogeum, index, pars)` |
 | `harena_ictus_pictura` | Draws what the melee skills do: flying blades, the whirlwind, the frost ring, the shaken ground, and swings in the colour of their element. The dungeon and the open world both use it. | `harena_ictus_locare(p, &ictus, &pugna, index, pars)` |
 | `harena_mores` | Numbers of camera and effects, as settings. | `harena_mores_instituere(tabula, &mores, &causa)` |
+| `harena_ordo` | Which kind of floor comes next in the dungeon. Boss floors and minecarts are fixed; every other floor is drawn with the seed from a table of kinds that this depth and this player allow, never the same kind twice in a row. A new kind is one line in the table. | `harena_ordo_locus(&o, &mores, floor)`, then `harena_ordo_notare(...)` |
 | `harena_musica` | Which piece of music the place wants: one for each look of the floors, for each boss while it is awake, and for each special kind of floor. | `harena_musica_carmen(&d)` |
 | `harena_sonus` | A sound for each event of the fight. | `harena_sonum_gradui(&sonus, &pugna)` |
 | `harena_acta` | Records and replays the player's input. | `harena_acta_addere(&acta, voluntates)` |

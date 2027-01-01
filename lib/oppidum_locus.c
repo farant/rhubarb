@@ -141,6 +141,83 @@ _formae_spatium (
         / (f32)OPPIDUM_UNITAS;
 }
 
+interior TerrenumForma*
+_formam_vacuam (
+    TerrenumRegio* regio)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < TERRENUM_FORMAE_MAXIMAE; k++)
+    {
+        si (!regio->formae[k].altitudo)
+        {
+            redde &regio->formae[k];
+        }
+    }
+    redde NIHIL;
+}
+
+/* sol mundi in axes oppidi, antequam res ponuntur */
+interior vacuum
+_soles_vertere (
+    OppidumLocus* locus)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < OPPIDUM_SOLES; k++)
+    {
+        s32* sol = locus->oppidum->soles[k];
+
+        oppidum_locatio_vectorem_in_oppidum(&locus->locatio,
+            sol[ZEPHYRUM], sol[II], &sol[ZEPHYRUM], &sol[II]);
+    }
+}
+
+interior vacuum
+_formam_ponere (
+    constans OppidumLocus* locus,
+            TerrenumForma* f,
+                      f32  basis)
+{
+    StereometriaVector centrum = oppidum_locatio_punctum_in_mundum(
+        &locus->locatio, stereometria_vector(0.0f, 0.0f, MEDIUM_Z));
+
+    memset(f, ZEPHYRUM, magnitudo(*f));
+    f->altitudo          = _formae_altitudo;
+    f->spatium           = _formae_spatium;
+    f->datum             = locus;
+    f->x                 = centrum.x;
+    f->z                 = centrum.z;
+    f->radius            = RADIUS;
+    f->margo             = MARGO;
+    f->basis             = basis;
+    f->perpetua          = VERUM;
+    f->tofus_vetatur     = VERUM;
+    f->spatium_rerum     = 6.0f;
+    f->spatium_graminis  = 0.4f;
+    /* intra oppidum spatium multo infra hoc est (oppidum.c) */
+    f->spatium_rupis     = -20.0f;
+    /* clivus nudus: formae solae iudicantur */
+    f->area_rerum        = RADIUS;
+}
+
+/* via trita: terra calcata (ut in terrenum_tofi_loca.c); formula
+ * ultima regionis eam pingit */
+interior vacuum
+_viam_tingere (
+    TerrenumRegio* regio)
+{
+    hic_manens constans f32  VIA[III] = { 206.0f, 176.0f, 134.0f };
+            TerrenumColores* c = &regio->minores[
+                regio->minorum_numerus - I].formula.colores;
+
+    memcpy(c->saxum, VIA, magnitudo(VIA));
+    memcpy(c->harena, VIA, magnitudo(VIA));
+    memcpy(c->gramen, VIA, magnitudo(VIA));
+    memcpy(c->pratum, VIA, magnitudo(VIA));
+    memcpy(c->siccum, VIA, magnitudo(VIA));
+}
+
 b32
 oppidum_locum_ponere (
                       Piscina* piscina,
@@ -151,20 +228,14 @@ oppidum_locum_ponere (
                  OppidumLocus* locus)
 {
     hic_manens constans f32  SAXUM[III]  = { 184.0f, 140.0f, 92.0f };
-    hic_manens constans f32  VIA[III]    = { 206.0f, 176.0f, 134.0f };
-            TerrenumColores* c;
-              TerrenumForma* f = NIHIL;
-         StereometriaVector  centrum;
-                        i32  k;
+              TerrenumForma* f;
 
     si (!piscina || !praecepta || !regio || !locus)
     {
         redde FALSUM;
     }
-    per (k = ZEPHYRUM; k < TERRENUM_FORMAE_MAXIMAE && !f; k++)
-    {
-        f = regio->formae[k].altitudo ? NIHIL : &regio->formae[k];
-    }
+    f                    = _formam_vacuam(regio);
+    memset(locus, ZEPHYRUM, magnitudo(*locus));
     locus->clivus.semen  = semen_collis;
     locus->libra         = regio->aqua;
     locus->locatio       = oppidum_locatio((s32)OPPIDUM_LOCUS_X,
@@ -175,16 +246,7 @@ oppidum_locum_ponere (
     {
         redde FALSUM;
     }
-    /* sol mundi in axes oppidi, antequam res ponuntur */
-    per (k = ZEPHYRUM; k < OPPIDUM_SOLES; k++)
-    {
-        s32* sol = locus->oppidum->soles[k];
-
-        oppidum_locatio_vectorem_in_oppidum(&locus->locatio,
-            sol[ZEPHYRUM], sol[II], &sol[ZEPHYRUM], &sol[II]);
-    }
-    centrum = oppidum_locatio_punctum_in_mundum(&locus->locatio,
-        stereometria_vector(0.0f, 0.0f, MEDIUM_Z));
+    _soles_vertere(locus);
 
     /* ut loca tofi (terrenum_tofi_loca.c) */
     regio->minorum_numerus          = ZEPHYRUM;
@@ -208,29 +270,249 @@ oppidum_locum_ponere (
     memcpy(regio->formula.colores.saxum, SAXUM, magnitudo(SAXUM));
     memcpy(regio->minores[ZEPHYRUM].formula.colores.saxum, SAXUM,
         magnitudo(SAXUM));
-    /* via trita: terra calcata (ut in terrenum_tofi_loca.c) */
-    c = &regio->minores[I].formula.colores;
-    memcpy(c->saxum, VIA, magnitudo(VIA));
-    memcpy(c->harena, VIA, magnitudo(VIA));
-    memcpy(c->gramen, VIA, magnitudo(VIA));
-    memcpy(c->pratum, VIA, magnitudo(VIA));
-    memcpy(c->siccum, VIA, magnitudo(VIA));
+    _viam_tingere(regio);
 
-    memset(f, ZEPHYRUM, magnitudo(*f));
-    f->altitudo          = _formae_altitudo;
-    f->spatium           = _formae_spatium;
-    f->datum             = locus;
-    f->x                 = centrum.x;
-    f->z                 = centrum.z;
-    f->radius            = RADIUS;
-    f->margo             = MARGO;
-    f->basis             = regio->aqua;
-    f->spatium_rerum     = 6.0f;
-    f->spatium_graminis  = 0.4f;
-    /* intra oppidum spatium multo infra hoc est (oppidum.c) */
-    f->spatium_rupis     = -20.0f;
-    /* clivus nudus: formae solae iudicantur */
-    f->area_rerum        = RADIUS;
+    _formam_ponere(locus, f, regio->aqua);
+    redde VERUM;
+}
+
+
+/* ==================================================
+ * In terra vera
+ * ================================================== */
+
+/* locus viarum tritarum inter loca regionis: ultimus, quem orbis non
+ * tenet (ORBIS_PLAGAE_NUMERUS minor est) */
+#define LOCUS_TERRAE_VIAE  (TERRENUM_LOCI_MAXIMI - I)
+
+/* solum nudum mundi in axibus et partibus oppidi, supra libram */
+interior s32
+_natura_altitudo (
+    constans vacuum* datum,
+                s32  x,
+                s32  z)
+{
+    constans OppidumLocus* l = (constans OppidumLocus*)datum;
+                      s32  m_x;
+                      s32  m_z;
+
+    oppidum_locatio_in_mundum(&l->locatio, x, z, &m_x, &m_z);
+    redde _partes(terrenum_altitudo_nuda(l->natura, (f32)m_x
+        / (f32)OPPIDUM_UNITAS, (f32)m_z / (f32)OPPIDUM_UNITAS)
+        - l->libra);
+}
+
+interior s32
+_natura_aqua (
+    constans vacuum* datum,
+                s32  x,
+                s32  z)
+{
+    constans OppidumLocus* l = (constans OppidumLocus*)datum;
+                      s32  m_x;
+                      s32  m_z;
+                      f32  y;
+
+    oppidum_locatio_in_mundum(&l->locatio, x, z, &m_x, &m_z);
+    y = terrenum_aqua_loci(l->natura, (f32)m_x / (f32)OPPIDUM_UNITAS,
+        (f32)m_z / (f32)OPPIDUM_UNITAS);
+    /* longe sub terra: nulla (TerrenumFundamentum.aqua) */
+    redde y < -900.0f ? OPPIDUM_RIPA_SICCA : _partes(y - l->libra);
+}
+
+/* loca regionis ut erant, et viae tritae oppidi in loco vacuo: gramen
+ * in eis non crescit (terrenum_nuditas) */
+interior vacuum
+_loca_terrae (
+    constans vacuum* datum,
+                f32  x,
+                f32  z,
+                f32* pondera)
+{
+    constans OppidumLocus* l = (constans OppidumLocus*)datum;
+                      s32  p_x;
+                      s32  p_z;
+
+    si (l->natura->loca.pondera)
+    {
+        l->natura->loca.pondera(l->natura->loca.datum, x, z, pondera);
+    }
+    _punctum(l, x, z, &p_x, &p_z);
+    pondera[LOCUS_TERRAE_VIAE] = (f32)oppidum_tritum(l->oppidum, p_x,
+        p_z) / (f32)FIXUS_UNUM;
+}
+
+/* ostia cellarum in rupe: ubi murus sustinens rupem tegit, nulla */
+interior vacuum
+_cellas_tectas_tollere (
+                        Oppidum* o,
+    constans OppidumSubstructio* m)
+{
+    s32 manent = ZEPHYRUM;
+    s32 k;
+    s32 c;
+
+    per (k = ZEPHYRUM; k < o->cellarum; k++)
+    {
+        b32 tecta = FALSUM;
+
+        per (c = ZEPHYRUM; c < m->camporum && !tecta; c++)
+        {
+            constans OppidumPila* a  = &m->pilae[m->campi[c].a];
+            constans OppidumPila* b  = &m->pilae[m->campi[c].b];
+            f32 d_x                  = (f32)(b->x - a->x);
+            f32 d_z                  = (f32)(b->z - a->z);
+            f32 q                    = d_x * d_x + d_z * d_z + 1.0f;
+            f32 p_x                  = (f32)(o->cellae[k].x - a->x);
+            f32 p_z                  = (f32)(o->cellae[k].z - a->z);
+            f32 t                    = (p_x * d_x + p_z * d_z) / q;
+            f32 foras  = (f32)fabs((f64)(p_x * d_z - p_z * d_x))
+                / (f32)sqrt((f64)q);
+
+            /* murus deorsum foras inclinat */
+            tecta = t > -0.2f && t < 1.2f
+                && foras < 12.0f * (f32)OPPIDUM_UNITAS;
+        }
+        si (!tecta)
+        {
+            o->cellae[manent++] = o->cellae[k];
+        }
+    }
+    o->cellarum = manent;
+}
+
+/* petra vestita ad pedem muri non emergit, ne crepidines lapides
+ * secent: cellae sub muro et paulo ante eum ut intra oppidum
+ * notantur (tofus: forma->tofus_vetatur). Inter domum et summum muri
+ * solum deprimitur, ne gramen per lapides emergat */
+#define PETRAE_ABSUNT  (-XL * OPPIDUM_UNITAS)
+#define PEDIS_AMBITUS  (III * OPPIDUM_UNITAS)
+#define PEDIS_LATUS    (II * OPPIDUM_UNITAS)
+
+interior vacuum
+_petram_ad_murum_tollere (
+                       Oppidum* o,
+    constans OppidumSubstructio* m)
+{
+    s32 c;
+    s32 k;
+
+    per (k = ZEPHYRUM; k < OPPIDUM_SOLI_LATITUDO
+        * OPPIDUM_SOLI_LONGITUDO; k++)
+    {
+        s32 x = (k % OPPIDUM_SOLI_LATITUDO + OPPIDUM_SOLI_SINISTRA)
+            * OPPIDUM_UNITAS;
+        s32 z = (k / OPPIDUM_SOLI_LATITUDO + OPPIDUM_SOLI_SUMMUM)
+            * OPPIDUM_UNITAS;
+
+        per (c = ZEPHYRUM; c < m->camporum; c++)
+        {
+            constans OppidumPila* a = &m->pilae[m->campi[c].a];
+            constans OppidumPila* b = &m->pilae[m->campi[c].b];
+            f32 d_x = (f32)(b->x - a->x);
+            f32 d_z = (f32)(b->z - a->z);
+            f32 longa = (f32)sqrt((f64)(d_x * d_x + d_z * d_z + 1.0f));
+            f32 p_x = (f32)(x - a->x);
+            f32 p_z = (f32)(z - a->z);
+            f32 iuxta = (p_x * d_x + p_z * d_z) / longa;
+            f32 foras = (p_x * d_z - p_z * d_x) / longa;
+            f32 pes;
+
+            si (   iuxta < -(f32)PEDIS_LATUS
+                || iuxta > longa + (f32)PEDIS_LATUS)
+            {
+                perge;
+            }
+            /* normalis pilarum foras spectat */
+            foras  = d_z * (f32)a->n_x - d_x * (f32)a->n_z < 0.0f
+                ? -foras : foras;
+            pes    = (f32)oppidum_substructionis_foras(
+                m->campi[c].summum, oppidum_solum(o, x, z),
+                OPPIDUM_SUBSTRUCTIO_PILA);
+            si (   iuxta >= 0.0f && iuxta <= longa
+                && foras > -(f32)PEDIS_AMBITUS
+                && foras < (f32)oppidum_substructionis_foras(
+                    m->campi[c].summum, m->campi[c].summum,
+                    OPPIDUM_SUBSTRUCTIO_FRONS)
+                && o->altitudines[k] > m->campi[c].summum
+                    - OPPIDUM_UNITAS)
+            {
+                o->altitudines[k] = m->campi[c].summum - OPPIDUM_UNITAS;
+            }
+            si (   foras > -(f32)PEDIS_AMBITUS && foras < pes
+                + (f32)PEDIS_AMBITUS)
+            {
+                o->spatia[k] = PETRAE_ABSUNT;
+            }
+        }
+    }
+}
+
+b32
+oppidum_in_terra_ponere (
+                      Piscina* piscina,
+    constans OppidumPraecepta* praecepta,
+                          s32  x,
+                          s32  z,
+                          s32  directio,
+                TerrenumRegio* regio,
+                 OppidumLocus* locus)
+{
+    OppidumPraecepta  cum_aqua;
+       TerrenumRegio* natura;
+       TerrenumForma* f;
+
+    si (!piscina || !praecepta || !regio || !locus)
+    {
+        redde FALSUM;
+    }
+    cum_aqua       = *praecepta;
+    cum_aqua.aqua  = _natura_aqua;
+    memset(locus, ZEPHYRUM, magnitudo(*locus));
+    f       = _formam_vacuam(regio);
+    natura  = (TerrenumRegio*)piscina_allocare(piscina,
+        magnitudo(TerrenumRegio));
+    si (!f || !natura)
+    {
+        redde FALSUM;
+    }
+    *natura        = *regio;
+    locus->natura  = natura;
+    /* ut in probatione: finis viae (via_ima) supra aquam numeratur */
+    locus->libra    = regio->aqua;
+    locus->locatio  = oppidum_locatio(x, z, ZEPHYRUM, directio);
+    locus->oppidum  = oppidum_struere(piscina, &cum_aqua,
+        _natura_altitudo, locus);
+    si (!locus->oppidum)
+    {
+        redde FALSUM;
+    }
+    _soles_vertere(locus);
+    locus->substructio = oppidum_substruere(piscina, locus->oppidum);
+    si (!locus->substructio)
+    {
+        redde FALSUM;
+    }
+    locus->ripa = oppidum_viam_ripae_ducere(piscina, locus->oppidum,
+        locus->substructio, _natura_aqua, locus);
+    si (!locus->ripa)
+    {
+        redde FALSUM;
+    }
+    _cellas_tectas_tollere(locus->oppidum, locus->substructio);
+    _petram_ad_murum_tollere(locus->oppidum, locus->substructio);
+    _formam_ponere(locus, f, locus->libra);
+    /* silva insulae usque ad muros: spatium solum iudicat */
+    f->area_rerum        = 0.0f;
+    regio->loca.pondera  = _loca_terrae;
+    regio->loca.datum    = locus;
+    regio->locus_nudus   = LOCUS_TERRAE_VIAE + I;
+    /* formulae plenae: via sine colore suo manet */
+    si (terrenum_minorem_loci_addere(regio, TERRENUM_LOCUS_RUPES,
+        LOCUS_TERRAE_VIAE))
+    {
+        _viam_tingere(regio);
+    }
     redde VERUM;
 }
 

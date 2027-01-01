@@ -31,6 +31,15 @@ statua_mensuram_capere (
     constans StereometriaMatrix* matrices,
                   StatuaMensura* mensura);
 
+/* idem, sed solum nodi @radix et qui ab eo pendent (caput cum auribus);
+ * @radix < 0: statua tota */
+b32
+statua_mensuram_rami_capere (
+                constans Statua* statua,
+    constans StereometriaMatrix* matrices,
+                            s32  radix,
+                  StatuaMensura* mensura);
+
 /* scala qua capsa @altitudo alta fit; 1 si plana est */
 f32
 statua_scala_ad_altitudinem (

@@ -165,6 +165,24 @@ harena_picturam_personam_locare (
     constans StereometriaMatrix* locus,
                             f32  tempus);
 
+/* EFFIGIES: persona @persona viva, caput et umeri, super quadrum iam
+ * pictum in rectangulum fenestrae (pixela metae). Fundum non pingit;
+ * quod rectangulum excedit praeciditur. @loquitur: caput movetur. Post
+ * harena_pictura_pingere et ante pictrix_praesentare. FALSUM: pingi non
+ * potest */
+b32
+harena_picturam_effigiem_pingere (
+    HarenaPictura* pictura,
+    StatuaPictrix* sp,
+          Pictrix* pictrix,
+              i32  persona,
+              f32  tempus,
+              b32  loquitur,
+              i32  x,
+              i32  y,
+              i32  latitudo,
+              i32  altitudo);
+
 /* persona athletae in quadro ultimo picto (index personae) */
 i32
 harena_picturae_persona (
@@ -192,6 +210,13 @@ harena_picturam_fauces_ponere (
               f32  x,
               f32  z,
               f32  radius);
+
+/* VERUM: oculus athletam primum solum sequitur (alter commilito est),
+ * non medium amborum */
+vacuum
+harena_picturam_primum_sequi (
+    HarenaPictura* p,
+              b32  solum);
 
 /* oculus ad (x, z) parte @pars 0 .. I trahitur, ultra athletas; 0
  * (initio): solos athletas spectat */

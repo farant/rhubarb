@@ -115,6 +115,32 @@ _copia_larvarum (
         * (1.0f - 0.7f * silva);
 }
 
+/* via trita: gramen a margine paulatim crescit; inter orbitas viae
+ * plaustrorum rarum manet */
+interior f32
+_copia_viae (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z)
+{
+    TerrenumViaeLocus via;
+    f32 c;
+
+    si (   !regio->via.quaerere
+        || !regio->via.quaerere(regio->via.datum, x, z, &via))
+    {
+        redde 1.0f;
+    }
+    c = _gradus_lenis(-0.2f, 1.6f, via.spatium);
+    si (via.genus == TERRENUM_VIAE_HERBOSA)
+    {
+        f32 m = 0.35f * (1.0f - _gradus_lenis(0.3f, 0.8f, via.a_media));
+
+        c = c > m ? c : m;
+    }
+    redde c;
+}
+
 f32
 gramen_copia (
     constans TerrenumRegio* regio,
@@ -151,6 +177,11 @@ gramen_copia (
         {
             redde 0.0f;
         }
+    }
+    c *= _copia_viae(regio, x, z);
+    si (c <= 0.0f)
+    {
+        redde 0.0f;
     }
     redde c * _copia_larvarum(terrenum_saxetum(regio, x, z),
         terrenum_silva(regio, x, z));
@@ -231,6 +262,8 @@ nomen structura {
                     Statua* statua;   /* NIHIL: numerat solum */
                        i32  cursor;   /* vertices scripti */
                        i32  caespites;
+              constans f32* viae;     /* pars graminis iuxta vias in
+                                       * angulis, aut NIHIL */
               constans f32* laetae;   /* fascia laeta in angulis,
                                        * aut NIHIL (regio sine ea) */
 } Opus;
@@ -391,6 +424,20 @@ _percurrere (
             {
                 perge;
             }
+            si (o->viae)
+            {
+                constans f32* l = &o->viae[(memoriae_index)c_z * m
+                    + (memoriae_index)cx];
+                         f32 u = fx - (f32)cx;
+                         f32 v = f_z - (f32)c_z;
+
+                copia *= (l[ZEPHYRUM] + (l[I] - l[ZEPHYRUM]) * u)
+                    * (1.0f - v) + (l[m] + (l[m + I] - l[m]) * u) * v;
+                si (copia <= 0.0f)
+                {
+                    perge;
+                }
+            }
             copia *= _macula(x, z, semen);
             /* fascia laeta ad pedem operis (castella-spec C24):
              * densius et altius */
@@ -519,6 +566,33 @@ gramen_tesseram_struere (
             }
         }
         o.laetae = ulla ? laetae : NIHIL;
+    }
+    /* via angusta est: in quoque angulo rogatur, non rarius */
+    si (regio->via.quaerere)
+    {
+        f32* viae = (f32*)piscina_allocare(piscina,
+            (memoriae_index)(o.n + I) * (o.n + I) * magnitudo(f32));
+        b32 ulla = FALSUM;
+
+        si (!viae)
+        {
+            redde NIHIL;
+        }
+        per (i_z = ZEPHYRUM; i_z <= o.n; i_z++)
+        {
+            per (ix = ZEPHYRUM; ix <= o.n; ix++)
+            {
+                f32 l = _copia_viae(regio, x0 + (f32)ix * o.passus,
+                    z0 + (f32)i_z * o.passus);
+
+                viae[(memoriae_index)i_z * (o.n + I) + ix] = l;
+                si (l < 1.0f)
+                {
+                    ulla = VERUM;
+                }
+            }
+        }
+        o.viae = ulla ? viae : NIHIL;
     }
     rarae = o.n % LARVAE_PASSUS == ZEPHYRUM ? LARVAE_PASSUS : I;
     per (i_z = ZEPHYRUM; i_z <= o.n; i_z++)

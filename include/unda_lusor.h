@@ -224,4 +224,11 @@ f32
 unda_lusor_recessus (
     constans UndaLusor* u);
 
+/* quantum frondes ante oculum cedant (StatuaPictrixLux.frondes), 0 ..
+ * 1: oculus undae per comas arborum fertur. Cum recessu oculi lente
+ * venit et abit */
+f32
+unda_lusor_frondes (
+    constans UndaLusor* u);
+
 #endif /* UNDA_LUSOR_H */
