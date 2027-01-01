@@ -23,7 +23,7 @@
 nomen structura {
     constans character* persona;     /* PersonaLudi.titulus */
     /* quid bulla FACIAT, ex figura ut facta est et ex altera; litterae
-     * non plus VIII (rota_iussuum.h) */
+     * non plus IX, ut in rota stent */
     constans character* iussa[II];
     constans character* constans* icon;
                     s32 mora;        /* mutationis, ms */

@@ -11997,6 +11997,8 @@ _hortum_e_mundo_intrare (
     }
     _personam_sistere(cursus);
     _hortum_incipere(cursus, _index_personae(cursus));
+    hortus_per_moderamen_ponere(cursus->hortus,
+        cursus->rota.per_moderamen);
     cursus->veli_status = VELUM_NULLUM;
     _cursorem_ponere(cursus, VERUM);
 }
