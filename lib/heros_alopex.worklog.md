@@ -63,3 +63,32 @@ Tugging the scarf tighter, with a shiver:
     <nota tempus="2.8" pars="manus_dex" v="-0.62 1.72 0.26 20"/>
   </gestus>
 ```
+
+- Hood: HEROIS_CUCULLUS carries it down, HEROIS_PILLEUS carries it up (part alopex.pilleus), heros_cucullum_ponere picks one. The part is not in heroes/arctic_fox.stml yet: without the switch both hoods would be drawn.
+- Hood move, drafted as an `idle` gestus (preview only). Pulling up: swap at 0.57 s, done at 1.35 s. Pulling down: the same backwards.
+
+```
+  <gestus titulus="idle">
+    <nota tempus="0.0" pars="truncus" v="1 -2 1.5 0"/>
+    <nota tempus="0.4" pars="truncus" v="-3 0 0 0"/>
+    <nota tempus="0.65" pars="truncus" v="8 0 0 0"/>
+    <nota tempus="1.3" pars="truncus" v="2 -2 1 0"/>
+    <nota tempus="0.0" pars="caput" v="-1 0 -4 0"/>
+    <nota tempus="0.4" pars="caput" v="4 0 0 0"/>
+    <nota tempus="0.6" pars="caput" v="18 0 0 0"/>
+    <nota tempus="0.9" pars="caput" v="10 0 0 0"/>
+    <nota tempus="1.3" pars="caput" v="-4 0 -2 0"/>
+    <nota tempus="0.0" pars="manus_sin" v="0.52 1.70 0.20 -10"/>
+    <nota tempus="0.4" pars="manus_sin" v="0.74 2.92 -0.12 0"/>
+    <nota tempus="0.6" pars="manus_sin" v="0.68 3.06 0.22 0"/>
+    <nota tempus="0.75" pars="manus_sin" v="0.60 2.84 0.48 0"/>
+    <nota tempus="0.95" pars="manus_sin" v="0.58 2.70 0.50 0"/>
+    <nota tempus="1.35" pars="manus_sin" v="0.52 1.70 0.20 -10"/>
+    <nota tempus="0.0" pars="manus_dex" v="-0.62 1.72 0.26 20"/>
+    <nota tempus="0.4" pars="manus_dex" v="-0.74 2.92 -0.12 0"/>
+    <nota tempus="0.6" pars="manus_dex" v="-0.68 3.06 0.22 0"/>
+    <nota tempus="0.75" pars="manus_dex" v="-0.60 2.84 0.48 0"/>
+    <nota tempus="0.95" pars="manus_dex" v="-0.58 2.70 0.50 0"/>
+    <nota tempus="1.35" pars="manus_dex" v="-0.62 1.72 0.26 20"/>
+  </gestus>
+```
