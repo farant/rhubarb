@@ -77,3 +77,6 @@ recording made on one screen would play differently on another. If the
 camera of these floors changes, change these numbers too. A corpse no
 longer counts as present, and the new boss skips the rubble sleep and
 gets up with its roar at once, which is the warning.
+A new boss cannot be hurt until it is well inside the picture (or 9 s
+have passed): towers and fire pools otherwise killed it at the edge, and
+the gap the player felt stayed as long as before.

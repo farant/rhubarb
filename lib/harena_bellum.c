@@ -45,7 +45,7 @@
 #define DUCIS_MORA       7.0f     /* post ducem missum */
 #define DUCIS_SOLI_MORA  2.0f     /* campus ducibus vacuus */
 #define DUCIS_VICTI_MORA 0.4f     /* duce victo; deinde rugit, venit */
-#define DUCIS_TECTUM     6.5f     /* nondum visus laedi nequit, tamdiu */
+#define DUCIS_TECTUM     9.0f     /* nondum visus laedi nequit, tamdiu */
 #define DUCIS_VARIETAS   5.0f     /* ne semper via proxima veniat */
 #define DUCIS_PROPE      9.0f     /* numquam propius nascitur */
 #define VIAE_GRADUS      0.5f
@@ -57,6 +57,7 @@
 #define VISUS_COSINUS    0.81915f
 #define VISUS_LATIOR     1.9f       /* latitudo / altitudo */
 #define VISUS_MARGO      1.2f       /* oculus lusorem tarde sequitur */
+#define VISUS_INTUS      2.2f       /* totus in schirmo */
 #define VISUS_RECEDIT_AB 7.0f       /* duo distantes */
 #define VISUS_RECEDIT    0.05f
 #define BINI_POST        II       /* tot victis bini veniunt */
@@ -563,13 +564,15 @@ harena_bellum_dux_auditur (
 }
 
 /* lapideus unus tantum simul: figura eius una est */
-b32
-harena_bellum_extra_visum (
+/* @margo: supra schirmum; negativa: corpus iam penitus intus */
+interior b32
+_extra_visum (
     constans HarenaBellum* b,
            constans Pugna* pugna,
                       f32  x,
                       f32  z,
-                      f32  altitudo)
+                      f32  altitudo,
+                      f32  margo)
 {
     constans PugnaAthleta* a        = pugna->athletae;
                       b32  duo      = pugna->athletarum > I
@@ -607,9 +610,20 @@ harena_bellum_extra_visum (
     imum       = sursum * VISUS_SINUS;
     summum     = imum + altitudo * VISUS_COSINUS;
     redde dextra > dimidium * VISUS_LATIOR + altitudo * 0.5f
-            + VISUS_MARGO
-        || imum > dimidium + VISUS_MARGO
-        || summum < -dimidium - VISUS_MARGO;
+            + margo
+        || imum > dimidium + margo
+        || summum < -dimidium - margo;
+}
+
+b32
+harena_bellum_extra_visum (
+    constans HarenaBellum* b,
+           constans Pugna* pugna,
+                      f32  x,
+                      f32  z,
+                      f32  altitudo)
+{
+    redde _extra_visum(b, pugna, x, z, altitudo, VISUS_MARGO);
 }
 
 /* unde dux novus intret: via quaeque a lusore adversus flumen legitur
@@ -850,9 +864,9 @@ _duces_curare (
         si (b->ducum_tecti[k] > 0.0f)
         {
             /* ne turres et ignes eum necent antequam videatur */
-            b->ducum_tecti[k] = !harena_bellum_extra_visum(b, p,
+            b->ducum_tecti[k] = !_extra_visum(b, p,
                 p->creaturae[g->index].x, p->creaturae[g->index].z,
-                b->ducum_mores[g->genus].altitudo) ? 0.0f
+                b->ducum_mores[g->genus].altitudo, -VISUS_INTUS) ? 0.0f
                 : b->ducum_tecti[k] - PUGNA_DT;
             g->vita = g->actus == GIGAS_MORITUR ? g->vita
                 : g->vita_summa;
