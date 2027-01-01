@@ -38,8 +38,8 @@ index_volvendus_trahere (
     i32 visae,
     i32 omnes)
 {
-    s32 maxima  = (s32)_maxima(visae, omnes);
-    s32 medium  = (s32)(spatium / II);
+    s32 maxima = (s32)_maxima(visae, omnes);
+    s32 medium = (s32)(spatium / II);
     s32 lineae;
     s32 prima;
 

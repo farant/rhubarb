@@ -600,6 +600,7 @@ declare -a SOURCE_FILES=(
     "lib/indagatio_genera.c"
     "lib/indagatio_visus.c"
     "lib/index_ludi.c"
+    "lib/index_volvendus.c"
     "lib/infixum_instrumentum.c"
     "lib/insidiae.c"
     "lib/insula.c"
