@@ -23,12 +23,12 @@ _omnia (vacuum)
     }
     m.intervalla[HARENA_DESCENSUS_FURTUM]  = IX;
     m.intervalla[HARENA_DESCENSUS_TURBA]   = IX;
-    m.saltus_per                    = III;
-    m.carrus_per                    = II;
-    m.athletarum                    = I;
-    m.asseclae                      = V;
-    m.puncta                        = XX;
-    m.turba_puncta                  = X;
+    m.saltus_per                           = III;
+    m.carrus_per                           = II;
+    m.athletarum                           = I;
+    m.asseclae                             = V;
+    m.puncta                               = XX;
+    m.turba_puncta                         = X;
     redde m;
 }
 
@@ -51,7 +51,7 @@ _descendere (
         HarenaDescensusLocus* sola)
 {
     HarenaOrdoSolorum o;
-           s32 k;
+                  s32 k;
 
     harena_ordo_incipere(&o, semen);
     per (k = I; k <= IMUM; k++)
@@ -77,8 +77,8 @@ HarenaDescensusLocus sola[IMUM + I];
         _descendere(semen, &m, sola);
         per (k = I; k <= IMUM; k++)
         {
-            b32 carrus    = k % VI == V;
-            b32 solitum   = k == I || k % III == ZEPHYRUM;
+            b32 carrus   = k % VI == V;
+            b32 solitum  = k == I || k % III == ZEPHYRUM;
 
             mala += (sola[k] == HARENA_DESCENSUS_CARRUS) != carrus;
             mala += solitum && sola[k] != HARENA_DESCENSUS_HYPOGEUM;
@@ -128,7 +128,6 @@ HarenaDescensusLocus sola[IMUM + I];
             continua  += _familia(sola[k]) == prior;
             prior     = _familia(sola[k]);
             praecox   += sola[k] == HARENA_DESCENSUS_BELLUM && k < VII;
-            praecox   += sola[k] == HARENA_DESCENSUS_TURBA && k < VIII;
             praecox   += sola[k] == HARENA_DESCENSUS_CIRCUS && k < IV;
             praecox   += sola[k] == HARENA_DESCENSUS_LUDICRUM && k < IV;
             praecox   += sola[k] == HARENA_DESCENSUS_HYPOGEUM
@@ -169,8 +168,10 @@ _sectio_condiciones (
 {
 HarenaDescensusLocus sola[IMUM + I];
      HarenaOrdoMores m;
-                 i32 mala    = ZEPHYRUM;
-                 i32 secunda = ZEPHYRUM;
+                 i32 mala     = ZEPHYRUM;
+                 i32 secunda  = ZEPHYRUM;
+                 i32 turbae   = ZEPHYRUM;
+                 i32 primae   = ZEPHYRUM;
                  i64 semen;
                  s32 k;
 
@@ -186,6 +187,15 @@ HarenaDescensusLocus sola[IMUM + I];
         {
             mala += sola[k] == HARENA_DESCENSUS_FURTUM;
             mala += sola[k] == HARENA_DESCENSUS_TURBA;
+        }
+        /* turba puncta non petit: venit, et iam in solo II */
+        m.turba_puncta  = ZEPHYRUM;
+        m.puncta        = ZEPHYRUM;
+        _descendere(semen, &m, sola);
+        primae += sola[II] == HARENA_DESCENSUS_TURBA;
+        per (k = I; k <= X; k++)
+        {
+            turbae += sola[k] == HARENA_DESCENSUS_TURBA;
         }
         /* duo ludunt */
         m             = _omnia();
@@ -204,6 +214,8 @@ HarenaDescensusLocus sola[IMUM + I];
         secunda  += sola[II] == HARENA_DESCENSUS_FURTUM;
     }
     CREDO_AEQUALIS_I32(mala, ZEPHYRUM);
+    CREDO_MAIOR_I32(primae, SEMINA / XX);
+    CREDO_MAIOR_I32(turbae, SEMINA / III);
     CREDO_MAIOR_I32(secunda, SEMINA / III);
     CREDO_MINOR_I32(secunda, II * SEMINA / III);
 }
@@ -213,13 +225,13 @@ interior vacuum
 _sectio_mutatus (
     CredoContextus* c)
 {
-     HarenaOrdoMores sine     = _omnia();
-     HarenaOrdoMores cum      = _omnia();
-HarenaDescensusLocus sola[IMUM + I];
+            HarenaOrdoMores sine  = _omnia();
+            HarenaOrdoMores cum   = _omnia();
+       HarenaDescensusLocus sola[IMUM + I];
           HarenaOrdoSolorum o;
-                 i32 mala     = ZEPHYRUM;
-                 i64 semen;
-                 s32 k;
+                        i32 mala     = ZEPHYRUM;
+                        i64 semen;
+                        s32 k;
 
     (vacuum)c;
     sine.asseclae  = ZEPHYRUM;
@@ -240,8 +252,8 @@ HarenaDescensusLocus sola[IMUM + I];
             harena_ordo_notare(&o, m, k, l);
             si (harena_ordo_vicis_est(m, k))
             {
-                mala  += _familia(l) == prior;
-                prior = _familia(l);
+                mala   += _familia(l) == prior;
+                prior  = _familia(l);
             }
         }
     }
@@ -253,14 +265,14 @@ interior vacuum
 _sectio_idem (
     CredoContextus* c)
 {
-     HarenaOrdoMores m     = _omnia();
-HarenaDescensusLocus sola[IMUM + I];
-HarenaDescensusLocus altera[IMUM + I];
+            HarenaOrdoMores m     = _omnia();
+       HarenaDescensusLocus sola[IMUM + I];
+       HarenaDescensusLocus altera[IMUM + I];
           HarenaOrdoSolorum o;
-                 i32 mala  = ZEPHYRUM;
-                 i32 alia  = ZEPHYRUM;
-                 i64 semen;
-                 s32 k;
+                        i32 mala = ZEPHYRUM;
+                        i32 alia = ZEPHYRUM;
+                        i64 semen;
+                        s32 k;
 
     (vacuum)c;
     per (semen = I; semen <= C; semen++)

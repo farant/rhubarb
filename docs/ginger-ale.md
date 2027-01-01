@@ -801,6 +801,14 @@ The first of four parts of a tower defence map (with `caterva`, `turres` and
 | Module | What it is for | Start with |
 |---|---|---|
 | `commilito` | An ally the computer plays, on any floor: who it is and its skill build come from a seed, and each step it says what it wants to do. | `commilito_incipere(&c, semen, personarum, vetita, COMMILITO_PUNCTA)`, then `commilito_velle` and `commilito_gradi` each step |
+| `commilito_sermones` | What each character says when they join you, their skills as one line of text, and their background colour. | `commilito_sermones_addere(&scene, &ally, seed)` |
+
+### `scaena_sermonis`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `scaena_sermonis` | A short scene where someone walks in and talks: lines that type themselves out, one press for the next, another to skip. Any speaker. | `scaena_sermonis_incipere(&s)`, `scaena_sermonis_addere(&s, who, name, text, extra)`, then `scaena_sermonis_gradi(&s, next, skip)` each step |
+| `scaena_sermonis_tabula` | Draws that scene: dimmed surroundings, a large box and the place for a portrait. | `scaena_sermonis_pingere(&s, table, arena, colour, hint, &window)`; draw the character in `window` with `harena_picturam_effigiem_pingere` |
 
 ### `turres`
 
@@ -1434,9 +1442,9 @@ you didn't pick, with ten skill points placed by chance under the rules of the
 skill trees. On a swarm floor monsters
 stream in from every side of an open field for five minutes. The fallen leave lights,
 and each full bar offers three powers that last for this floor; then a giant
-comes. `-turba` starts there; in an ordinary descent it turns up from floor 8 on
-(`harena.turba.per`), once the first player has spent 10 skill points
-(`harena.turba.puncta`). With `-gigas` you
+comes. `-turba` starts there; in an ordinary descent it can turn up from floor 2 on
+(`harena.turba.per`), whatever the build, since the floor brings its own powers
+(`harena.turba.puncta` can ask for skill points first). With `-gigas` you
 fight one huge mossy golem instead; it also waits in the boss hall on every
 third floor. A second player can join there too.
 

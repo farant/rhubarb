@@ -1,6 +1,7 @@
 /* harena_scriptura.c - vide harena_scriptura.h */
 
 #include "harena_scriptura.h"
+#include "commilito_sermones.h"
 #include "personae_ludi.h"
 #include "chorda.h"
 #include "harena_merces_scriptura.h"
@@ -15,8 +16,7 @@
 #define LINEARUM_SPATIUM VIII
 #define MONITI_GRADUS    240u
 #define LINEA_SIGNI      LXXX     /* vitae signi pixela */
-#define LINEAE_LITTERAE  50u      /* linea artium commilitonis */
-#define COMMILITONIS_GRADUS CDLXXX  /* quamdiu artes eius legantur */
+#define COMMILITONIS_GRADUS CDLXXX  /* quamdiu munus legatur */
 /* loquens tot pixelis extra schirmum adhuc iuxta oram auditur */
 #define EXTRA            70
 /* in solo novo tenebrae recedunt */
@@ -674,71 +674,18 @@ _partem_pingere (
     }
 }
 
-/* artes commilitonis in lineas divisae, in medio ab @y */
-interior vacuum
-_artes_commilitonis (
-         HarenaScriptura* s,
-      constans Commilito* c,
-                     i32  y)
-{
-    constans character* tituli[COMMILITO_TITULI];
-        CommilitoGenus  genera[COMMILITO_TITULI];
-             character  linea[C];
-                   i32  numerus = commilito_artes_enumerare(c, tituli,
-                       genera);
-                   i32 k;
-
-    linea[ZEPHYRUM] = '\0';
-    per (k = ZEPHYRUM; k < numerus; k++)
-    {
-        b32 novum = k == ZEPHYRUM || genera[k] != genera[k - I];
-
-        /* arma quaeque lineam suam habent; longa dividitur */
-        si (   linea[ZEPHYRUM] && (novum || strlen(linea)
-            + strlen(tituli[k]) + II > LINEAE_LITTERAE))
-        {
-            harena_scriptura_linea(s, y, VERUM, RGB(CCL, CCL, CCXL),
-                linea);
-            linea[ZEPHYRUM]  = '\0';
-            y                += XI;
-        }
-        si (novum)
-        {
-            sprintf(linea, "%s:", commilito_generis_titulus(genera[k]));
-        }
-        si (linea[ZEPHYRUM])
-        {
-            strcat(linea, " ");
-        }
-        strcat(linea, tituli[k]);
-        si (k + I < numerus && genera[k + I] == genera[k])
-        {
-            strcat(linea, ",");
-        }
-    }
-    harena_scriptura_linea(s, y, VERUM, RGB(CCL, CCL, CCXL), linea);
-}
-
 /* VERUM: aliquid de commilitone in linea media scriptum est */
 interior b32
 _commilitonem_scribere (
                HarenaScriptura* s,
          constans HarenaBellum* b,
-                constans Pugna* p,
-                           i32  adventus)
+                constans Pugna* p)
 {
       constans Commilito* c       = &b->commilito;
       constans character* titulus = persona_ludi(c->persona)
           ? persona_ludi(c->persona)->monstrandus : "";
                character textus[C];
 
-    si (adventus < COMMILITONIS_GRADUS)
-    {
-        sprintf(textus, "%s fights beside you", titulus);
-        harena_scriptura_linea(s, CXVIII, VERUM, RGB(CXXX, CXC, CCLV),
-            textus);
-        _artes_commilitonis(s, c, CXXX);
-    }
     si (p->athletae[ZEPHYRUM].actus == PUGNA_IACET)
     {
         sprintf(textus, "%s is coming to help you up", titulus);
@@ -822,6 +769,23 @@ _duces_scribere (
 }
 
 vacuum
+harena_scriptura_scaenam (
+             HarenaScriptura* s,
+     constans ScaenaSermonis* scaena,
+    ScaenaSermonisFenestella* fenestella)
+{
+    constans ScaenaSermonisPars* p = scaena_sermonis_pars(scaena);
+
+    memset(fenestella, ZEPHYRUM, magnitudo(*fenestella));
+    si (p && !s->pausa && !s->tacet)
+    {
+        scaena_sermonis_pingere(scaena, s->tabula, s->piscina,
+            commilito_color(p->quis), "J or A next  K or B skip",
+            fenestella);
+    }
+}
+
+vacuum
 harena_scriptura_bellum (
                HarenaScriptura* s,
          constans HarenaBellum* bellum,
@@ -879,7 +843,7 @@ harena_scriptura_bellum (
         harena_scriptura_linea(s, L, VERUM, color, "Helping up...");
     }
     alioquin si (   bellum->commilito.adest
-                 && _commilitonem_scribere(s, bellum, p, adventus))
+                 && _commilitonem_scribere(s, bellum, p))
     {
         redde;
     }

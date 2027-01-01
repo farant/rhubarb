@@ -2349,6 +2349,7 @@ _scripturam_pingere (
     constans HarenaDescensus* d = &cursus->descensus;
               PiscinaNotatio  nota  =
                   piscina_notare(cursus->piscina);
+    ScaenaSermonisFenestella  fenestella;
 
     s->tabula   = cursus->scriptura;
     s->piscina  = cursus->piscina;
@@ -2377,7 +2378,16 @@ _scripturam_pingere (
         harena_descensus_voces_scribere(&cursus->descensus_pictura,
             cursus->fenestra.pro.pictrix, s);
     }
-    _statum_scribere(cursus);
+    memset(&fenestella, ZEPHYRUM, magnitudo(fenestella));
+    si (   cursus->in_hypogeo && !cursus->pausa
+        && harena_descensus_scaena_agitur(d))
+    {
+        harena_scriptura_scaenam(s, &d->bellum->scaena, &fenestella);
+    }
+    alioquin
+    {
+        _statum_scribere(cursus);
+    }
     si (cursus->arbor.patet)
     {
         harena_arborem_pingere(&cursus->arbor, &cursus->artes, s);
@@ -2401,6 +2411,8 @@ _scripturam_pingere (
     }
     (vacuum)pictrix_tabulam_pingere(cursus->fenestra.pro.pictrix,
         cursus->scriptura, VERUM);
+    harena_descensus_effigiem_pingere(&cursus->descensus_pictura,
+        cursus->fenestra.pro.pictrix, cursus->scriptura, &fenestella);
     piscina_reficere(cursus->piscina, nota);
 }
 

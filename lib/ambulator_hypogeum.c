@@ -725,6 +725,7 @@ ambulator_hypogeum_pingere (
                i32 altitudo;
                i32 personae[PUGNA_ATHLETAE];
                b32 bene;
+    ScaenaSermonisFenestella fenestella;
 
     pictrix_magnitudo(pictrix, &latitudo, &altitudo);
     personae[ZEPHYRUM]  = h->persona[ZEPHYRUM];
@@ -752,7 +753,17 @@ ambulator_hypogeum_pingere (
         harena_descensus_voces_scribere(&h->apparatus.descensus,
             pictrix, &h->scriptor);
     }
-    _scribere(h);
+    memset(&fenestella, ZEPHYRUM, magnitudo(fenestella));
+    si (   harena_descensus_scaena_agitur(&h->descensus) && !h->pausa
+        && !h->arbor.patet)
+    {
+        harena_scriptura_scaenam(&h->scriptor,
+            &h->descensus.bellum->scaena, &fenestella);
+    }
+    alioquin
+    {
+        _scribere(h);
+    }
     si (h->descensus.in_furto && !h->arbor.patet)
     {
         harena_furtum_scribere(h->apparatus.descensus.furtum,
@@ -760,6 +771,8 @@ ambulator_hypogeum_pingere (
             &h->scriptor);
     }
     (vacuum)pictrix_tabulam_pingere(pictrix, h->scriptura, VERUM);
+    harena_descensus_effigiem_pingere(&h->apparatus.descensus, pictrix,
+        h->scriptura, &fenestella);
     piscina_reficere(h->piscina, nota);
     redde bene;
 }

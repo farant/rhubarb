@@ -34,6 +34,7 @@
 #include "harena_saltus.h"
 #include "piscina.h"
 #include "pugna.h"
+#include "scaena_sermonis_tabula.h"
 #include "tabula_pixelorum.h"
 
 #define HARENA_SCRIPTURAE_LATITUDO  320u
@@ -145,6 +146,14 @@ harena_scriptura_vocem (
     constans HarenaVox* vox,
                    s32  x,
                    s32  y);
+
+/* scaena belli: ceteris omissis haec sola scribuntur. @fenestella:
+ * ubi effigies loquentis postea ponatur */
+vacuum
+harena_scriptura_scaenam (
+             HarenaScriptura* s,
+     constans ScaenaSermonis* scaena,
+    ScaenaSermonisFenestella* fenestella);
 
 /* solum belli; @merces NIHIL licet */
 vacuum

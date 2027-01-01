@@ -20,10 +20,14 @@
  *
  * Exitus: 0 bene; 1 forma illegibilis; 2 usus.
  */
+
+/* <aedilis obiectum="build/fabrica/provenientia/scansio_iudicare.c"/> */
+
 #include "postulata_posix.h"
 #include "latina.h"
 #include "filum.h"
 #include "piscina.h"
+#include "provenientia.h"
 #include "scansio.h"
 #include "scansio_ansae.h"
 #include "statua_glb.h"
@@ -33,6 +37,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+
+externus constans ProvenientiaRelatio provenientia_scansio_iudicare;
 
 #define FORMAE_MAXIMAE   64
 #define LOCI_MAXIMI      20000
@@ -276,13 +282,14 @@ _ascendere (
              f64 summa = 0.0;
              i32 g;
              i32 profectus  = ZEPHYRUM;
-             f32 ab         = l->humus.y + SCANSOR_STATURA;
+             f32 ab;
 
     memset(&iussa, ZEPHYRUM, magnitudo(iussa));
     iussa.sursum = 1.0f;
     scansor_initiare(&s, f);
+    ab = l->humus.y + s.corpus.statura;
     scansor_ponere(&s, ADDERE(l->humus, stereometria_vector(0.0f,
-        SCANSOR_STATURA, 0.0f)), l->foras);
+        s.corpus.statura, 0.0f)), l->foras);
     l->ascensus  = 0.0f;
     l->stetit    = FALSUM;
     per (g = ZEPHYRUM; g < GRADUS_MAXIMI; g++)
@@ -464,9 +471,11 @@ _optimos_referre (
       i32  n,
       i32  optimi)
 {
-    i32 i;
-    i32 k;
+    ScansorCorpus corpus;
+              i32 i;
+              i32 k;
 
+    scansor_corpus_ordinarium(&corpus);
     per (i = ZEPHYRUM; i < optimi; i++)
     {
         Locus* l = NIHIL;
@@ -484,7 +493,7 @@ _optimos_referre (
             redde;
         }
         printf("  -initium %.2f,%.2f,%.2f,%.2f,%.2f  climbed %.1f\n",
-            (f64)l->humus.x, (f64)(l->humus.y + SCANSOR_STATURA),
+            (f64)l->humus.x, (f64)(l->humus.y + corpus.statura),
             (f64)l->humus.z, (f64)l->foras.x, (f64)l->foras.z,
             (f64)l->ascensus);
         l->stetit = FALSUM;
@@ -520,6 +529,12 @@ principale (
                   i32  k;
               integer  a;
 
+    si (provenientia_respondere((s32)argc, argv,
+        &provenientia_scansio_iudicare))
+    {
+        piscina_destruere(piscina);
+        redde ZEPHYRUM;
+    }
     memset(&sumptus, ZEPHYRUM, magnitudo(sumptus));
     fines[ZEPHYRUM]  = fines[II] = fines[IV] = 1.0e9f;
     fines[I]         = fines[III] = fines[V] = -1.0e9f;

@@ -243,6 +243,11 @@ harena_descensus_in_bellum_altum (
     constans HarenaDescensusMores* mores,
                               s32  profunditas);
 
+/* commilito advenit et loquitur: mundus stat, cetera non scribuntur */
+b32
+harena_descensus_scaena_agitur (
+    constans HarenaDescensus* d);
+
 /* idem in campo turbae (harena_turba.h) */
 b32
 harena_descensus_in_turbam (

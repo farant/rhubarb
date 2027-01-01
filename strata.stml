@@ -204,7 +204,9 @@
              descriptio="locus per tempus certum defendendus; quid laedat vocans dicit"/>
     <familia titulus="caterva" utitur="pugna trames" moduli="caterva"
              descriptio="flumen hostium per tramites, sine fine; sine pictura"/>
-    <familia titulus="commilito" utitur="pugna iactus arcus ictus telum artes" moduli="commilito"
+    <familia titulus="scaena_sermonis" moduli="scaena_sermonis scaena_sermonis_tabula"
+             descriptio="ludus stat, aliquis intrat et in tabula magna loquitur: status et pictura capsae; imaginem vocans ponit"/>
+    <familia titulus="commilito" utitur="pugna iactus arcus ictus telum artes scaena_sermonis personae_ludi" moduli="commilito commilito_sermones"
              descriptio="athleta socius quem machina regit, artibus ex semine sortitis; sine pictura"/>
     <familia titulus="turres" utitur="pugna iactus missilia" moduli="turres"
              descriptio="machinae sociae quae hostes petunt: genus tabula morum est; sine pictura"/>

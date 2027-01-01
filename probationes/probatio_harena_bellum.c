@@ -259,6 +259,11 @@ _altum_perficere (
            i32 casuum   = ZEPHYRUM;
            i32 simul    = ZEPHYRUM;
            i32 patuit   = ZEPHYRUM;
+           i32 victus   = ZEPHYRUM;      /* gradus ducis ultimi victi */
+           i32 summa    = ZEPHYRUM;      /* gradus sine duce viso */
+           i32 numerus  = ZEPHYRUM;
+           i32 maxima   = ZEPHYRUM;
+           i32 missi    = ZEPHYRUM;
            i32 n;
            i32 k;
 
@@ -270,6 +275,14 @@ _altum_perficere (
     CREDO_AEQUALIS_I32(r->pugna.athletarum, II);
     CREDO_VERUM(r->bellum.commilito.adest == (athletarum < II));
     CREDO_VERUM(r->bellum.commilito.persona != III);
+    per (n = ZEPHYRUM; n < GRADUS_MAXIMI
+        && harena_bellum_scaena_agitur(&r->bellum); n++)
+    {
+        harena_bellum_scaenam_gradi(&r->bellum, &r->pugna, &r->mores,
+            harena_bellum_automaton(&r->bellum, &r->pugna, ZEPHYRUM)
+            .ictus, FALSUM);
+    }
+    CREDO_VERUM(n < GRADUS_MAXIMI);
     per (n = ZEPHYRUM; n < II * GRADUS_MAXIMI
         && !harena_bellum_peractum(&r->bellum); n++)
     {
@@ -306,6 +319,36 @@ _altum_perficere (
         simul = praesentes > simul ? praesentes : simul;
         CREDO_VERUM(lapideorum <= I);
         _gradus(r);
+        victus = r->bellum.victus ? n : victus;
+        per (k = ZEPHYRUM; k < HARENA_BELLI_DUCES; k++)
+        {
+            constans Gigas* g = &r->bellum.duces[k];
+                       b32  celatur;
+
+            si (!g->adest || g->actus == GIGAS_MORITUR)
+            {
+                perge;
+            }
+            celatur = harena_bellum_extra_visum(&r->bellum, &r->pugna,
+                r->pugna.creaturae[g->index].x,
+                r->pugna.creaturae[g->index].z, r->bellum
+                .ducum_mores[g->genus].altitudo);
+            si (r->bellum.missi > missi
+                && g->tempus < GIGAS_DORMIT_TEMPUS + 0.05f
+                && g->actus == GIGAS_DORMIT)
+            {
+                /* dux novus numquam in schirmo nascitur */
+                CREDO_VERUM(celatur);
+            }
+            si (!celatur && victus)
+            {
+                numerus++;
+                summa   += n - victus;
+                maxima  = n - victus > maxima ? n - victus : maxima;
+                victus  = ZEPHYRUM;
+            }
+        }
+        missi = r->bellum.missi;
         CREDO_VERUM(!r->bellum.patet || r->bellum.victi
             == HARENA_BELLI_VINCENDI);
         patuit = r->bellum.patet && !patuit ? n : patuit;
@@ -322,6 +365,9 @@ _altum_perficere (
     printf("\n  altum semen %u lusores %u: gradus %u, patuit %u, casus"
         " %u, victi %u, missi %u\n", (i32)semen, athletarum, n, patuit,
         casuum, r->bellum.victi, r->bellum.missi);
+    printf("  a duce victo ad proximum visum: gradus medii %u, summi %u"
+        " (%u)\n", numerus ? summa / numerus : ZEPHYRUM, maxima,
+        numerus);
     CREDO_VERUM(harena_bellum_peractum(&r->bellum));
     CREDO_AEQUALIS_I32(r->bellum.missi, HARENA_BELLI_VINCENDI);
     CREDO_AEQUALIS_I32(simul, HARENA_BELLI_DUCES);
@@ -338,6 +384,85 @@ _sectio_altum (
     (vacuum)_altum_perficere(c, II, I);
     (vacuum)_altum_perficere(c, III, II);
 
+}
+
+/* quae in schirmo sunt non celantur; quae longe, celantur */
+interior vacuum
+_sectio_visus (
+    CredoContextus* c)
+{
+    Res* r = _parare(c, III, I);
+    f32  x;
+    f32  z;
+
+    r->pugna.athletae[ZEPHYRUM].x  = 0.0f;
+    r->pugna.athletae[ZEPHYRUM].z  = 0.0f;
+    per (x = -6.0f; x <= 6.0f; x += 1.0f)
+    {
+        per (z = -6.0f; z <= 6.0f; z += 1.0f)
+        {
+            CREDO_FALSUM(harena_bellum_extra_visum(&r->bellum,
+                &r->pugna, x, z, 3.6f));
+        }
+    }
+    CREDO_VERUM(harena_bellum_extra_visum(&r->bellum, &r->pugna, 26.0f,
+        0.0f, 3.6f));
+    CREDO_VERUM(harena_bellum_extra_visum(&r->bellum, &r->pugna,
+        -26.0f, 0.0f, 3.6f));
+    /* duo: medium spectatur, et oculus recedit */
+    r->pugna.athletarum = II;
+    r->pugna.athletae[I] = r->pugna.athletae[ZEPHYRUM];
+    r->pugna.athletae[I].x = 20.0f;
+    CREDO_FALSUM(harena_bellum_extra_visum(&r->bellum, &r->pugna,
+        24.0f, 0.0f, 3.6f));
+}
+
+/* commilito e longinquo accurrit, iuxta stans loquitur; campus interim
+ * integer manet; bulla quae finivit nihil ferit */
+interior vacuum
+_sectio_scaena (
+    CredoContextus* c)
+{
+          Res* r       = _parare(c, III, I);
+    GigasMores lapidei = gigas_mores_ordinarii();
+           f32 x;
+           f32 d;
+           i32 vivae;
+           i32 n;
+
+    harena_bellum_altum_facere(&r->bellum, &lapidei, NIHIL);
+    harena_bellum_commilitonem_vocare(&r->bellum, &r->pugna, &r->mores,
+        VII, ZEPHYRUM);
+    CREDO_VERUM(harena_bellum_scaena_agitur(&r->bellum));
+    x      = r->pugna.athletae[ZEPHYRUM].x;
+    vivae  = pugna_vivae(&r->pugna);
+    CREDO_VERUM(r->pugna.athletae[I].z
+        - r->pugna.athletae[ZEPHYRUM].z > 5.0f);
+    per (n = ZEPHYRUM; n < CC && r->bellum.scaena.phasis
+        == SCAENA_SERMONIS_INTRAT; n++)
+    {
+        harena_bellum_scaenam_gradi(&r->bellum, &r->pugna, &r->mores,
+            FALSUM, FALSUM);
+    }
+    CREDO_VERUM(n < CL);
+    d = r->pugna.athletae[I].z - r->pugna.athletae[ZEPHYRUM].z;
+    CREDO_VERUM(d > 0.5f && d < 2.5f);
+    harena_bellum_scaenam_gradi(&r->bellum, &r->pugna, &r->mores,
+        FALSUM, VERUM);
+    per (n = ZEPHYRUM; n < CC
+        && harena_bellum_scaena_agitur(&r->bellum); n++)
+    {
+        harena_bellum_scaenam_gradi(&r->bellum, &r->pugna, &r->mores,
+            VERUM, VERUM);
+    }
+    CREDO_FALSUM(harena_bellum_scaena_agitur(&r->bellum));
+    CREDO_AEQUALIS_I32(pugna_vivae(&r->pugna), vivae);
+    CREDO_AEQUALIS_I32(r->bellum.missi, ZEPHYRUM);
+    d = r->pugna.athletae[ZEPHYRUM].x - x;
+    CREDO_VERUM(d > -0.1f && d < 0.1f);
+    r->v[ZEPHYRUM].ictus = VERUM;
+    _gradus(r);
+    CREDO_VERUM(r->pugna.athletae[ZEPHYRUM].actus != PUGNA_FERIT);
 }
 
 /* lusor secundus locum commilitonis capit et reddit */
@@ -361,6 +486,8 @@ _sectio_commilito (
         FALSUM);
     CREDO_VERUM(r->bellum.commilito.adest);
     CREDO_AEQUALIS_I32(r->pugna.athletarum, II);
+    /* scaena semel tantum */
+    CREDO_FALSUM(harena_bellum_scaena_agitur(&r->bellum));
 }
 
 hic_manens constans CredoSectio SECTIONES[] = {
@@ -371,6 +498,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "duo", _sectio_duo, NIHIL, NIHIL, NIHIL, NIHIL },
     { "frequentia", _sectio_frequentia, NIHIL, NIHIL, NIHIL, NIHIL },
     { "altum", _sectio_altum, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "visus", _sectio_visus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "scaena", _sectio_scaena, NIHIL, NIHIL, NIHIL, NIHIL },
     { "commilito", _sectio_commilito, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

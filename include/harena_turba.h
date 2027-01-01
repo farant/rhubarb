@@ -111,6 +111,8 @@ nomen structura {
                   f32 scala_z;
                   i32 finis;            /* gradus in scala; 0: nondum */
                   f32 levatio;
+                  i32 lapsus;          /* quotiens omnes ceciderint:
+                                        * turba clementior fit */
                   s32 nummi;            /* vocans numerat */
                                         /* eventus gradus huius: */
                   i32 captae;
@@ -194,7 +196,9 @@ harena_turba_peractum (
     constans HarenaTurba* t);
 
 /* post PUGNA_PERDITA: ubi ceciderunt surgunt, turba repellitur, linea
- * vacatur; tempus pergit */
+ * quinquies impletur (vis nova statim eligitur), postea dimidiatur;
+ * tempus pergit. Turba mitior fit, et gigas debilior: lusor infirmus ad
+ * finem venire potest */
 vacuum
 harena_turba_resurgere (
            HarenaTurba* t,

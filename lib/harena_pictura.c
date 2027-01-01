@@ -37,6 +37,14 @@
 #define DEMISSI_ELASTICA   (-0.45f)
 #define TENEBRARUM_DENSITAS 0.022f
 
+/* effigies: quantum videatur (in altitudinibus capitis), spatium supra */
+#define EFFIGIEI_VISUM       1.55f
+#define EFFIGIEI_LATUM       1.15f
+#define EFFIGIEI_MARGO       0.06f
+#define EFFIGIEI_CAMPUS      24.0f
+#define EFFIGIEI_INCLINATIO  4.0f
+#define EFFIGIEI_GYRUS       0.42f     /* ad textum spectat */
+
 nomen enumeratio {
     CYCLUS_QUIES = ZEPHYRUM,
     CYCLUS_CURSUS,
@@ -78,6 +86,11 @@ nomen structura {
     constans Statua* spectrum;            /* invisi */
                 f32  scala;
                 f32  pes;
+                s32  caput;                /* nodus; -1 ignotus */
+  StereometriaVector  capitis_medium;      /* a nodo capitis (sine eo ab
+                                            * origine), sine scala */
+                f32  capitis_altum;
+                f32  capitis_latum;
                 s32  cycli[CYCLI];
                 f32  ictus[III];           /* momenta in cyclis */
     constans chorda* tituli;               /* nodorum */
@@ -172,6 +185,7 @@ HarenaOculusLateralis  oculus_lateralis;
                   i32  liberi;
     HarenaOculusLiber  oculi_liberi[HARENA_PICTURAE_OCULI];
              Positura  sedentes[HARENA_PICTURAE_SEDENTES];
+             Positura  effigies;
                   i32  electae[PUGNA_ATHLETAE];
                   b32  athletae_celantur;
                   b32  celati[PUGNA_ATHLETAE];
@@ -592,6 +606,47 @@ _momentum (
     redde aliter;
 }
 
+/* ubi cervix et summum caput in quiete sint, imaginis causa */
+interior vacuum
+_caput_metiri (
+               Persona* q,
+    StereometriaMatrix* matrices)
+{
+    StatuaMensura m;
+              i32 k;
+
+    statua_positura(q->statua, q->cycli[CYCLUS_QUIES], 0.0f, matrices);
+    q->caput = -1;
+    per (k = ZEPHYRUM; q->tituli && k < q->statua->nodorum; k++)
+    {
+        si (chorda_aequalis_literis(q->tituli[k], "head"))
+        {
+            q->caput = (s32)k;
+            frange;
+        }
+    }
+    si (   q->caput < ZEPHYRUM || !statua_mensuram_rami_capere(q->statua,
+        matrices, q->caput, &m))
+    {
+        /* sine nodo: pars summa corporis */
+        q->caput = -1;
+        (vacuum)statua_mensuram_capere(q->statua, matrices, &m);
+        m.minimum.y += (m.maximum.y - m.minimum.y) * 0.6f;
+    }
+    q->capitis_medium = stereometria_scalare(stereometria_addere(
+        m.minimum, m.maximum), 0.5f);
+    si (q->caput >= ZEPHYRUM)
+    {
+        q->capitis_medium.x  -= matrices[q->caput].e[XII];
+        q->capitis_medium.y  -= matrices[q->caput].e[XIII];
+        q->capitis_medium.z  -= matrices[q->caput].e[XIV];
+    }
+    q->capitis_altum = m.maximum.y - m.minimum.y;
+    q->capitis_latum = m.maximum.x - m.minimum.x > m.maximum.z
+        - m.minimum.z ? m.maximum.x - m.minimum.x : m.maximum.z
+        - m.minimum.z;
+}
+
 interior b32
 _personam_parare (
              HarenaPictura* p,
@@ -634,6 +689,7 @@ _personam_parare (
         persona->cycli[k] = statua_cyclum_invenire(persona->statua,
             TITULI[k], NIHIL);
     }
+    _caput_metiri(persona, matrices);
     per (k = ZEPHYRUM; k < III; k++)
     {
         s32 c = persona->cycli[CYCLUS_ICTUS_I + k];
@@ -901,6 +957,13 @@ harena_pictura_creare (
         {
             redde NIHIL;
         }
+    }
+    p->effigies.matrices = (StereometriaMatrix*)
+        piscina_allocare_ordinatum(piscina, nodi
+            * magnitudo(StereometriaMatrix), VIII);
+    si (!p->effigies.matrices)
+    {
+        redde NIHIL;
     }
     nodi = p->bestiae[PUGNA_LIMAX].statua->nodorum;
     si (p->bestiae[PUGNA_SPORA].statua->nodorum > nodi)
@@ -1834,6 +1897,78 @@ harena_picturam_personam_locare (
         *locus, stereometria_ex_trs(_v(0.0f, -q->pes * q->scala, 0.0f),
         stereometria_quaternio_identitas(), _v(q->scala, q->scala,
         q->scala))));
+}
+
+b32
+harena_picturam_effigiem_pingere (
+    HarenaPictura* p,
+    StatuaPictrix* sp,
+          Pictrix* pictrix,
+              i32  persona,
+              f32  tempus,
+              b32  loquitur,
+              i32  x,
+              i32  y,
+              i32  latitudo,
+              i32  altitudo)
+{
+      constans Persona* q      = &p->personae[persona % PERSONAE_LUDI];
+              Positura* s      = &p->effigies;
+                   f32  altum  = q->capitis_altum * q->scala;
+                   f32  latum  = q->capitis_latum * q->scala
+                       * EFFIGIEI_LATUM * (f32)altitudo / (f32)latitudo;
+                   f32  visum  = altum * EFFIGIEI_VISUM > latum
+                       ? altum * EFFIGIEI_VISUM : latum;
+                   f32  medium = altum * 0.5f + visum * (EFFIGIEI_MARGO
+                       - 0.5f);           /* a medio capitis */
+    StereometriaVector  centrum = q->capitis_medium;
+  StereometriaQuaternio versio;
+                   f32  nutus  = loquitur ? (f32)sin((f64)(tempus
+                       * 19.0f)) : 0.0f;
+          StatuaOculus  oculus;
+          StatuaLocata  l;
+    StereometriaVector  axis   = statua_oculi_axis(0.0f,
+        EFFIGIEI_INCLINATIO);
+                   f32  distantia = visum * 0.5f
+                       / (f32)tan((f64)(EFFIGIEI_CAMPUS * 0.5f * PI
+                       / 180.0f));
+                   b32 bene;
+
+    _posituram_ponere(s, q->statua, persona + I, q->cycli[CYCLUS_QUIES],
+        tempus, tempus, 0.0f);
+    memset(&l, ZEPHYRUM, magnitudo(l));
+    l.statua    = q->statua;
+    l.matrices  = s->matrices;
+    si (q->caput >= ZEPHYRUM)
+    {
+        centrum.x += s->matrices[q->caput].e[XII];
+        centrum.y += s->matrices[q->caput].e[XIII];
+        centrum.z += s->matrices[q->caput].e[XIV];
+    }
+    versio    = stereometria_quaternio_ex_axe(_v(0.0f, 1.0f, 0.0f),
+        EFFIGIEI_GYRUS + nutus * 0.03f);
+    centrum   = stereometria_quaternio_vertere(versio,
+        stereometria_scalare(centrum, -q->scala));
+    centrum.y += nutus * altum * 0.02f;
+    l.locatio = stereometria_ex_trs(centrum, versio, _v(q->scala,
+        q->scala, q->scala));
+    memset(&oculus, ZEPHYRUM, magnitudo(oculus));
+    oculus.locus        = _v(-axis.x * distantia, medium - axis.y
+        * distantia, -axis.z * distantia);
+    oculus.inclinatio   = EFFIGIEI_INCLINATIO;
+    oculus.campus       = EFFIGIEI_CAMPUS;
+    oculus.prope        = 0.05f;
+    oculus.illuminatum  = VERUM;
+    si (!statua_pictrix_parare(sp, q->statua))
+    {
+        redde FALSUM;
+    }
+    pictrix_visum_ponere(pictrix, x, y, latitudo, altitudo);
+    bene = statua_pictrix_pingere(sp, &l, I, &oculus, latitudo,
+        altitudo, NIHIL);
+    pictrix_visum_ponere(pictrix, ZEPHYRUM, ZEPHYRUM, ZEPHYRUM,
+        ZEPHYRUM);
+    redde bene;
 }
 
 /* tempus actus inter gradus; gelu: stat */
