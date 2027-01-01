@@ -49,11 +49,6 @@ nomen structura {
     StereometriaMatrix matrices[HEROIS_ARTICULI];
 } HerosSagittarius;
 
-/* VERUM si @statua ossa heros.h habet */
-b32
-heros_figura_est (
-    constans Statua* statua);
-
 /* @mundi: secundae. @locata: persona iam locata; si figura domi facta
  * est et arcum tenet, matrices eius per matrices huius moduli
  * substituuntur (@s vivat dum pingitur) */

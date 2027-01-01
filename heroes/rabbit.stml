@@ -9,4 +9,6 @@
   <pars genus="cunicula.bracchia"/>
   <pars genus="cunicula.crura"/>
   <pars genus="cunicula.pulvinus"/>
+  <otium genus="cunicula.auscultat"/>
+  <otium genus="cunicula.stolam_agitat"/>
 </figura>

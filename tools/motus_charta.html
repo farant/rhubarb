@@ -28,6 +28,7 @@ aside h2{font-size:15px;margin:0 0 6px}aside h2+*{margin-bottom:16px}
 .bar.out{background:var(--bad);color:#fff}.bar.none{opacity:.35}
 footer{grid-column:1/-1;padding:8px 16px 12px;border-top:1px solid var(--line)}
 .sl{display:grid;grid-template-columns:104px 1fr 40px;gap:8px;align-items:center;font-size:13px;min-height:34px}.sl[hidden]{display:none}.sl input{width:100%;height:30px;accent-color:var(--ink)}.sl output{text-align:right;font-variant-numeric:tabular-nums}.sl.out{color:var(--bad);font-weight:600}.sl.out input{accent-color:var(--bad)}
+#edit .sl{grid-template-columns:104px 1fr 52px}#edit select{width:100%;margin-bottom:8px}#keys{cursor:pointer}#keys b{top:3px;width:10px;height:10px;margin-left:-5px;border-radius:0;transform:rotate(45deg);background:var(--soft)}#keys.own b{background:var(--ink)}#keys b.on{outline:2px solid var(--left);outline-offset:1px}#say.no{color:var(--bad)}
 .same{display:flex;gap:8px;align-items:center;min-height:40px}.same input{width:20px;height:20px}#rig textarea{width:100%;font:13px monospace}
 .ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
 #time{font-variant-numeric:tabular-nums;min-width:112px}
@@ -49,9 +50,20 @@ footer{grid-column:1/-1;padding:8px 16px 12px;border-top:1px solid var(--line)}
 <button id="paths" aria-pressed="false">Paths</button>
 <button id="weight" aria-pressed="true">Weight</button>
 <button id="bend" aria-pressed="false">Bend joints</button>
+<button id="pose" aria-pressed="false" hidden>Change this move</button>
 </header>
 <div id="stage"><canvas id="under"></canvas><canvas id="gl"></canvas><canvas id="over"></canvas></div>
 <aside>
+<section id="edit" hidden>
+<h2>Change this move</h2>
+<p class="soft">Stop at a moment, pick a body part and move the sliders. The change is saved in the character file at once, and the running game shows it. Diamonds in the timeline are the poses of that part.</p>
+<select id="part" aria-label="Body part"></select>
+<div id="vals"></div>
+<div class="ctl"><button id="kprev">Pose before</button><button id="knext">Pose after</button></div>
+<div class="ctl"><button id="kdel">Remove this pose</button><button id="undo">Undo</button></div>
+<div class="ctl"><button id="share">Use the shared move for this part</button></div>
+<p class="soft" id="say" role="status"></p>
+</section>
 <section id="rig" hidden>
 <h2>Bend joints</h2>
 <p class="soft">Each slider adds degrees to the whole movement, so it can keep playing. Red: past what the joint allows.</p>
@@ -74,7 +86,7 @@ footer{grid-column:1/-1;padding:8px 16px 12px;border-top:1px solid var(--line)}
 <label>Speed <select id="speed"><option value="1">full</option><option value=".5">1/2</option><option value=".25">1/4</option><option value=".1">1/10</option></select></label>
 <span id="time"></span><span id="ground" class="soft"></span>
 </div>
-<div id="line"><div class="lane" id="lf"></div><div class="lane" id="rf"></div><div class="lane" id="bd"></div><div id="head"></div></div>
+<div id="line"><div class="lane" id="lf"></div><div class="lane" id="rf"></div><div class="lane" id="bd"></div><div class="lane" id="keys" hidden></div><div id="head"></div></div>
 </footer>
 <script id="data" type="application/json">/*DATA*/</script>
 <script>{
@@ -83,7 +95,7 @@ const raw=s=>{const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;
 const N=D.nodes,H=D.height;
 let mv=0,t=0,playing=false,mode=0,yaw=.6,pitch=.15,zoom=1,dirty=true,last=0;
 const show={joints:true,paths:false,weight:true};
-for(const m of D.moves){m.M=new Int16Array(raw(m.m));m.V=new Int16Array(raw(m.v));m.G=new Int16Array(raw(m.g));m.dur=m.dt*(m.f-1)||1e-3}
+const unpack=m=>{m.M=new Int16Array(raw(m.m));m.V=new Int16Array(raw(m.v));m.G=new Int16Array(raw(m.g));m.dur=m.dt*(m.f-1)||1e-3;return m};D.moves.forEach(unpack);
 /* current pose: N matrices of 12, blended between two frames */
 const P=new Float32Array(N*12);
 function pose(m,time){const x=Math.min(Math.max(time/m.dt,0),m.f-1),a=Math.floor(x),b=Math.min(a+1,m.f-1),u=x-a;
@@ -137,7 +149,7 @@ function meshes(C){gl.uniformMatrix4fv(U.v,false,mat(C));for(const e of D.meshes
  gl.bindTexture(gl.TEXTURE_2D,a.t<0?tex.white:tex[a.t]);a.d?gl.disable(gl.CULL_FACE):gl.enable(gl.CULL_FACE);
  gl.bindBuffer(gl.ARRAY_BUFFER,e.bp);gl.vertexAttribPointer(U.ap,3,gl.SHORT,true,8,0);gl.bindBuffer(gl.ARRAY_BUFFER,e.bn);gl.vertexAttribPointer(U.an,3,gl.BYTE,true,4,0);
  gl.bindBuffer(gl.ARRAY_BUFFER,e.bu);gl.vertexAttribPointer(U.au,2,gl.FLOAT,false,8,0);gl.drawArrays(gl.TRIANGLES,0,e.c)}}
-function draw(){const m=D.moves[mv];pose(m,t);bendAll();rigShow(m,fr0());const L=views(),fr=Math.min(Math.round(t/m.dt),m.f-1);
+function draw(){const m=D.moves[mv];pose(m,t);bendAll();rigShow(m,fr0());editShow();const L=views(),fr=Math.min(Math.round(t/m.dt),m.f-1);
  if(gl){gl.disable(gl.SCISSOR_TEST);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.enable(gl.SCISSOR_TEST);
  if(mode<2)for(const v of L){const b=[v.x*dpr,(Q-v.y-v.h)*dpr,v.w*dpr,v.h*dpr].map(Math.round);gl.viewport(...b);gl.scissor(...b);const C=cam(v);
   if(mode==1){gl.colorMask(false,false,false,false);meshes(C);gl.colorMask(true,true,true,true);gl.depthFunc(gl.LEQUAL);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);meshes(C);gl.disable(gl.BLEND);gl.depthFunc(gl.LESS)}else meshes(C)}}
@@ -173,6 +185,58 @@ $('both').onchange=()=>{dirty=true};
 $('reset').onclick=()=>{for(const r of RIG)r.v=[0,0];dirty=true};
 $('copy').onclick=()=>{const m=D.moves[mv],f=fr0(),L=[`${D.name}, ${m.n} at ${t.toFixed(2)} s`];for(const r of RIG)for(let s=0;s<(r.two?2:1);s++)if(r.v[s]){const x=now(r,s,m,f);L.push(`${title(r,s)} ${r.v[s]>0?'+':''}${r.v[s]}${x==null?'':` (now ${Math.round(x)})`}`)}
  const s=L.length>1?L.join('\n'):L[0]+'\nnothing bent';$('text').value=s;const say=o=>{$('copied').textContent=o?'Copied.':'Copy it from here:';$('text').hidden=o};try{navigator.clipboard.writeText(s).then(()=>say(1),()=>say(0))}catch(e){say(0)}};
+/* ---------- changing a move: only when bin/motus_officina serves the page ---------- */
+let NT=null,past=[],timer=0,busy=false,again=false;
+const AX=(n,lo,hi,s)=>({n,lo,hi,s:s||.01}),PS={
+ pelvis:['Hips',AX('sideways',-1,1),AX('up',-1.6,1),AX('forward',-1,1)],
+ volutio:['Whole body',AX('tip forward',-360,360,1),AX('turn',-180,180,1),AX('tip sideways',-180,180,1)],
+ truncus:['Chest',AX('bend forward',-60,80,1),AX('turn',-70,70,1),AX('lean',-50,50,1)],
+ caput:['Head',AX('nod',-50,50,1),AX('turn',-70,70,1),AX('tilt',-40,40,1)],
+ manus_sin:['Left hand',AX('sideways',-1.5,1.8),AX('up',.6,4.4),AX('forward',-1.3,1.7),AX('twist',-180,180,1)],
+ manus_dex:['Right hand',AX('sideways',-1.8,1.5),AX('up',.6,4.4),AX('forward',-1.3,1.7),AX('twist',-180,180,1)],
+ pes_sin:['Left foot',AX('sideways',-1,1),AX('up',0,2),AX('forward',-1.4,1.4),AX('toes down',-90,90,1)],
+ pes_dex:['Right foot',AX('sideways',-1,1),AX('up',0,2),AX('forward',-1.4,1.4),AX('toes down',-90,90,1)],
+ baculum:['Stick',AX('points sideways',-1,1),AX('points up',-1,1),AX('points forward',-1,1)],
+ rutabulum:['Poker',AX('points sideways',-1,1),AX('points up',-1,1),AX('points forward',-1,1)],
+ focale:['Scarf or whistle',AX('points sideways',-1,1),AX('points up',-1,1),AX('points forward',-1,1),AX('how much',0,1)],
+ flamma:['Flame',AX('bigger',-1,2)],
+ ventus:['Wind on tail and clothes',AX('sideways',-20,20,.5),AX('up',-20,20,.5),AX('forward',-20,20,.5)]};
+/* wall_shuffle_right and the like are wall_shuffle_left seen in a mirror: show what the eye sees */
+const swap={manus_sin:'manus_dex',manus_dex:'manus_sin',pes_sin:'pes_dex',pes_dex:'pes_sin'},nt=()=>NT&&NT[D.moves[mv].n],
+ part=()=>{const p=$('part').value;return nt().mirror&&swap[p]||p},
+ flip=i=>nt().mirror&&(/volutio|truncus|caput/.test(part())?i==1||i==2:i==0)?-1:1,
+ nowT=()=>t/D.moves[mv].dur*nt().dur;
+/* the same curve through the poses as heros_motus.c */
+function curve(ks,x,dur,loop){const n=ks.length;let a=-1;ks.forEach((k,i)=>{if(k[0]<=x)a=i});let b=a+1<n?a+1:-1;
+ if(n==1||(!loop&&(a<0||b<0)))return ks[a<0?0:a].slice(1);
+ const at=i=>{const q=Math.floor(i/n),k=ks[i-q*n];return{t:k[0]+q*dur,v:k.slice(1)}},i1=a,i2=a+1,p=at(i1),q=at(i2),o=i1>0||loop?at(i1-1):p,r=i2<n-1||loop?at(i2+1):q,h=q.t-p.t,u=h>0?(x-p.t)/h:0;
+ return p.v.map((A,j)=>{const B=q.v[j];let m=0,w=0;if((B-A)*(A-o.v[j])>0&&q.t>o.t)m=(B-o.v[j])/(q.t-o.t)*h;if((B-A)*(r.v[j]-B)>0&&r.t>p.t)w=(r.v[j]-A)/(r.t-p.t)*h;
+  return A*(1+2*u)*(1-u)**2+B*u*u*(3-2*u)+m*u*(1-u)**2-w*u*u*(1-u)})}
+const near=ks=>{const x=nowT(),e=Math.max(.02,D.moves[mv].dt/2);let b=-1;ks.forEach((k,i)=>{if(Math.abs(k[0]-x)<=e&&(b<0||Math.abs(k[0]-x)<Math.abs(ks[b][0]-x)))b=i});return b};
+const shot=()=>JSON.stringify(nt().parts),say=(s,no)=>{$('say').textContent=s;$('say').className='soft'+(no?' no':'')};
+function keep(){const s=shot(),l=past[past.length-1];if(!l||l.s!=s||l.m!=mv)past.push({m:mv,s})}
+function editShow(){if($('edit').hidden||!nt())return;const P=nt().parts[part()],S=PS[part()],m=D.moves[mv],v=curve(P.keys,nowT(),nt().dur,m.loop),on=near(P.keys);
+ [...$('vals').children].forEach((e,i)=>{const a=S[i+1];e.hidden=!a;if(!a)return;const f=flip(i),x=v[i]*f,r=e.children[1];e.children[0].textContent=a.n;r.min=f<0?-a.hi:a.lo;r.max=f<0?-a.lo:a.hi;r.step=a.s;if(document.activeElement!=r||!r.held)r.value=x;e.children[2].textContent=a.s>=.5?Math.round(x)+'\u00b0':x.toFixed(2)});
+ const k=$('keys');k.className='lane'+(P.own?' own':'');k.textContent='';P.keys.forEach((q,i)=>{const b=put(k,'b','');b.style.left=100*q[0]/nt().dur+'%';if(i==on)b.className='on'});
+ $('kdel').disabled=on<0||P.keys.length<2;$('undo').disabled=!past.length;$('share').disabled=!P.own}
+function send(){clearTimeout(timer);timer=setTimeout(async()=>{if(busy){again=true;return}busy=true;const i=mv,n=D.moves[i].n;let b='';
+ for(const p in NT[n].parts)if(NT[n].parts[p].own)for(const k of NT[n].parts[p].keys)b+=p+' '+k.map(x=>+x.toFixed(4)).join(' ')+'\n';
+ try{const r=await fetch('/gestus?motus='+encodeURIComponent(n),{method:'POST',headers:{'X-Motus':'1','Content-Type':'text/plain'},body:b}),s=await r.text();
+  if(!r.ok)say('Not saved: '+s,1);else{const o=JSON.parse(s);D.moves[i]=unpack(o.move);if(!again)NT[n]=o.notes;$('move').options[i].textContent=n+(o.move.bad.length?` (${o.move.bad.length})`:'');if(i==mv){const a=t;choose(i,a)}say('Saved.')}}
+ catch(e){say('Not saved: bin/motus_officina is not running.',1)}
+ busy=false;dirty=true;if(again){again=false;send()}},90)}
+function change(f){playing=false;lab();keep();f(nt().parts[part()]);nt().parts[part()].own=1;dirty=true;send()}
+for(let i=0;i<4;i++){const e=put($('vals'),'label','');e.className='sl';put(e,'span','');const r=put(e,'input','');r.type='range';put(e,'output','');
+ r.onpointerdown=()=>{r.held=true};r.onpointerup=r.onblur=r.onchange=()=>{r.held=false};
+ r.oninput=()=>change(P=>{let k=near(P.keys);if(k<0){const x=nowT(),v=curve(P.keys,x,nt().dur,D.moves[mv].loop);P.keys.push([x,...v]);P.keys.sort((a,b)=>a[0]-b[0]);k=P.keys.findIndex(q=>q[0]==x)}P.keys[k][i+1]=+r.value*flip(i)})}
+const jump=d=>{const x=nowT(),ks=nt().parts[part()].keys.map(k=>k[0]),c=d>0?ks.filter(k=>k>x+.011):ks.filter(k=>k<x-.011).reverse();if(c.length){playing=false;t=c[0]/nt().dur*D.moves[mv].dur;lab();dirty=true}};
+$('kprev').onclick=()=>jump(-1);$('knext').onclick=()=>jump(1);
+$('kdel').onclick=()=>{const k=near(nt().parts[part()].keys);if(k>=0)change(P=>P.keys.splice(k,1))};
+$('share').onclick=()=>{playing=false;keep();nt().parts[part()].own=0;dirty=true;send()};
+$('undo').onclick=()=>{const l=past.pop();if(!l)return;playing=false;if(l.m!=mv)choose(l.m,0);nt().parts=JSON.parse(l.s);lab();dirty=true;send()};
+$('part').onchange=()=>{dirty=true};
+$('pose').onclick=()=>{const h=$('edit').hidden=$('keys').hidden=!$('edit').hidden;$('pose').setAttribute('aria-pressed',!h);if(!h&&!$('rig').hidden)$('bend').click();dirty=true};
+if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))fetch('/notae').then(r=>r.ok?r.json():null).then(o=>{if(!o)return;NT=o;for(const p in PS){const e=put($('part'),'option',PS[p][0]);e.value=p}$('part').value='manus_dex';$('pose').hidden=false;dirty=true}).catch(()=>{});
 function choose(i,at){mv=i;const m=D.moves[i];t=Math.min(at||0,m.dur);$('move').value=i;$('ground').textContent=m.ground&&Math.hypot(m.gx,m.gz)>.05?`ground passes at ${Math.hypot(m.gx,m.gz).toFixed(2)} per second`:'';
  [['lf',0,'left foot down','--left'],['rf',1,'right foot down','--right']].forEach(([id,s,n,c])=>{const e=$(id);e.textContent='';e.hidden=!m.ground;if(!m.ground)return;let a=-1;const f=m.foot[s];for(let k=0;k<=f.length;k++){if(f[k]=='1'&&a<0)a=k;if(f[k]!='1'&&a>=0){const b=put(e,'b','');b.style.cssText=`left:${100*a/(m.f-1)}%;width:${100*(k-a)/(m.f-1)}%;background:var(${c});opacity:.45`;a=-1}}put(e,'span',n)});
  const e=$('bd');e.textContent='';$('finds').textContent='';m.bad.forEach(b=>{const o=put(e,'b','');o.style.cssText=`left:${100*b.a/m.dur}%;width:max(4px,${100*(b.b-b.a)/m.dur}%);background:var(--bad)`;const l=put($('finds'),'li',''),q=put(l,'button',b.t);q.onclick=()=>{playing=false;t=b.w;lab();dirty=true}});put(e,'span',m.bad.length?'problems':'no problems found');

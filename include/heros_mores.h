@@ -28,6 +28,8 @@ nomen enumeratio {
     PARS_BACULUM,             /* vector, modus */
     PARS_VENTUS,              /* vis in pendula */
     PARS_RUTABULUM,           /* vector, modus */
+    PARS_FOCALE,              /* vector in spatio trunci, pondus 0 .. 1 */
+    PARS_FLAMMA,              /* quanto maior; 0: ut solet */
     PARTES
 } HerosMotusPars;
 
@@ -49,6 +51,20 @@ nomen structura {
     constans character* titulus;
     constans HerosNota* notae;
 } HerosGestus;
+
+/* OTIUM: cyclus proprius quem ludus lusori diu stanti dat
+ * (otium_lusoris.h). In statua "otium_TITULUS" vocatur. Pars sine notis
+ * ut in quiete movetur; ceterae a quiete ad notam primam, ab ultima ad
+ * quietem ipsae transeunt */
+nomen structura {
+    constans character* titulus;
+                   f32  duratio;
+    constans HerosNota* notae;      /* ut in HerosGestus */
+} HerosOtium;
+
+#define HEROIS_OTIUM_PRAEFIXUM  "otium_"
+#define HEROIS_OTII_BREVISSIMUM 1.5f
+#define HEROIS_OTII_LONGISSIMUM 12.0f
 
 /* omnia 0 (agitatio 1): motus communes intacti */
 nomen structura {
@@ -93,5 +109,10 @@ i32
 heros_mores_partem_invenire (
     constans character* titulus,
                    i32  longitudo);
+
+/* inversum */
+constans character*
+heros_mores_partis_titulus (
+    i32 pars);
 
 #endif /* HEROS_MORES_H */

@@ -45,9 +45,38 @@ heros_motus_morati_addere (
                      i32  gestuum,
                  Piscina* piscina);
 
+/* idem; otia post cyclos communes adduntur */
+b32
+heros_motus_otiosi_addere (
+                  Statua* statua,
+                     f32  latus_vestis,
+     constans HerosMores* mores,
+    constans HerosGestus* gestus,
+                     i32  gestuum,
+     constans HerosOtium* otia,
+                     i32  otiorum,
+                 Piscina* piscina);
+
 /* secundae cycli communis; -1: nullus ita vocatur */
 f32
 heros_motus_duratio (
+    constans character* titulus);
+
+/* unde pars cycli communis habitum suum sumat: notae eius, tempore
+ * crescentes. Cyclus ex lege (walk, run) per partes octavas legitur.
+ * @statua: rutabulum gerit? suos ictus habet. Redde numerum; 0: cyclus
+ * ignotus. @capacitas ad minimum XII */
+i32
+heros_motus_notas_legere (
+       constans Statua* statua,
+    constans character* titulus,
+                   i32  pars,
+             HerosNota* exitus,
+                   i32  capacitas);
+
+/* latera permutantur, postquam notae lectae sunt (wall_shuffle_right ...) */
+b32
+heros_motus_speculum (
     constans character* titulus);
 
 /* momentum ictus cycli, secundae; -1 = nullum */

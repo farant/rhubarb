@@ -32,6 +32,8 @@ nomen structura {
 structura Pannus {
            PannusForma  forma;
          PannusMembrum  membra[PANNUS_MEMBRA_MAXIMA];
+                   i32  solis[PANNUS_MEMBRA_MAXIMA];
+          PannusDuctus* ductus;
                    i32  punctorum;
     StereometriaVector* quies;
     StereometriaVector* frontes;     /* normales quietis */
@@ -231,6 +233,20 @@ _spatium (
     redde d - r;
 }
 
+/* puncta quae membrum tangit: [@ab, redditum) */
+interior i32
+_plagas_membri (
+    constans Pannus* p,
+                i32  membrum,
+                i32* ab)
+{
+    i32 plaga  = p->forma.ordines * p->forma.columnae;
+    i32 sola   = p->solis[membrum];
+
+    *ab = sola ? (sola - I) * plaga : ZEPHYRUM;
+    redde sola ? sola * plaga : p->punctorum;
+}
+
 interior vacuum
 _membra_vitare (
                          Pannus* p,
@@ -238,6 +254,7 @@ _membra_vitare (
 {
     i32 k;
     i32 n;
+    i32 finis;
 
     per (k = ZEPHYRUM; k < p->forma.membrorum; k++)
     {
@@ -256,8 +273,9 @@ _membra_vitare (
         r  *= m->latus > 1.0f ? m->latus : 1.0f;
         r  += 0.5f * _longitudo(_plus(m->a, m->b, -1.0f))
             + p->forma.mores.margo;
-        r  *= r * s2;
-        per (n = p->forma.columnae; n < p->punctorum; n++)
+        r      *= r * s2;
+        finis  = _plagas_membri(p, k, &n);
+        per (; n < finis; n++)
         {
             constans StereometriaVector* l = &p->loci[n];
                                     f32  dx =
@@ -377,6 +395,13 @@ _fila_nectere (
                 {
                     _filum_addere(p, n, n + II, 0.2f);
                 }
+                alioquin si (p->forma.tubi)
+                {
+                    /* ultima in prima iacet: trans commissuram ad
+                     * secundam, ipsa ad primam */
+                    _filum_addere(p, n, n - k + (k + I < columnae ? I
+                        : ZEPHYRUM), k + I < columnae ? 0.2f : 1.0f);
+                }
             }
         }
     }
@@ -418,8 +443,10 @@ _normales_ponere (
             {
                 i32 ante = k ? I : ZEPHYRUM;
                 i32 post = k + I < columnae ? I : ZEPHYRUM;
-                StereometriaVector c = _crux(_plus(loci[n + post],
-                    loci[n - ante], -1.0f), _plus(loci[n + infra],
+                i32 alia = p->forma.tubi ? columnae - II : ZEPHYRUM;
+                StereometriaVector c = _crux(_plus(loci[post ? n + I
+                    : n - alia], loci[ante ? n - I : n + alia], -1.0f),
+                    _plus(loci[n + infra],
                         loci[n - supra], -1.0f));
                 f32 l = _longitudo(c);
 
@@ -436,6 +463,7 @@ _frontes_ponere (
     Pannus* p)
 {
     f32 summa = 0.0f;
+    i32 plaga = p->forma.ordines * p->forma.columnae;
     i32 n;
 
     p->signum = 1.0f;
@@ -444,8 +472,8 @@ _frontes_ponere (
     _normales_ponere(p, p->quies, p->frontes);
     per (n = ZEPHYRUM; n < p->punctorum; n++)
     {
-        StereometriaVector d = _plus(p->quies[n], p->forma.medium,
-            -1.0f);
+        StereometriaVector d = _plus(p->quies[n], p->forma.media
+            ? p->forma.media[n / plaga] : p->forma.medium, -1.0f);
 
         d.y    = 0.0f;
         summa  += _productum(d, p->frontes[n]);
@@ -487,6 +515,35 @@ _vectores (
         (memoriae_index)numerus * magnitudo(StereometriaVector), VIII);
 }
 
+interior b32
+_ductus_sumere (
+                  Pannus* p,
+                 Piscina* piscina,
+    constans PannusForma* forma)
+{
+    i32 numerus = forma->plagae * forma->ordines;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        si (   forma->ductus[k].a > forma->membrorum
+            || forma->ductus[k].b > forma->membrorum)
+        {
+            redde FALSUM;
+        }
+    }
+    p->ductus = (PannusDuctus*)piscina_conari_allocare_ordinatum(
+        piscina, (memoriae_index)numerus * magnitudo(PannusDuctus),
+        VIII);
+    p->forma.ductus = NIHIL;
+    si (p->ductus)
+    {
+        memcpy(p->ductus, forma->ductus, (memoriae_index)numerus
+            * magnitudo(PannusDuctus));
+    }
+    redde p->ductus != NIHIL;
+}
+
 Pannus*
 pannus_creare (
                  Piscina* piscina,
@@ -506,7 +563,8 @@ pannus_creare (
     }
     per (n = ZEPHYRUM; n < forma->membrorum; n++)
     {
-        si (forma->membra[n].latus <= 0.0f)
+        si (   forma->membra[n].latus <= 0.0f
+            || (forma->solis && forma->solis[n] > forma->plagae))
         {
             redde NIHIL;
         }
@@ -521,6 +579,7 @@ pannus_creare (
     p->forma         = *forma;
     p->forma.puncta  = NIHIL;
     p->forma.membra  = NIHIL;
+    p->forma.solis   = NIHIL;
     p->scala         = 1.0f;
     numerus          = forma->plagae * forma->ordines * forma->columnae;
     p->punctorum     = numerus;
@@ -549,11 +608,16 @@ pannus_creare (
     {
         redde NIHIL;
     }
+    si (forma->ductus && !_ductus_sumere(p, piscina, forma))
+    {
+        redde NIHIL;
+    }
     memcpy(p->quies, forma->puncta, (memoriae_index)numerus
         * magnitudo(StereometriaVector));
     per (n = ZEPHYRUM; n < forma->membrorum; n++)
     {
-        p->membra[n] = forma->membra[n];
+        p->membra[n]  = forma->membra[n];
+        p->solis[n]   = forma->solis ? forma->solis[n] : ZEPHYRUM;
     }
     per (n = ZEPHYRUM; n < numerus; n++)
     {
@@ -561,6 +625,7 @@ pannus_creare (
             / (f32)(forma->ordines - I);
     }
     _frontes_ponere(p);
+    p->forma.media = NIHIL;
     _laxitates_ponere(p);
     _fila_nectere(p);
     memcpy(p->loci, p->quies, (memoriae_index)numerus
@@ -575,17 +640,91 @@ pannus_creare (
  * Gradus
  * ================================================== */
 
+/* matrix media inter ossa duo, ordini cui medium quiescens @q est:
+ * mixtura linearis anulum genu flexo contraheret, hic latus manet */
+interior StereometriaMatrix
+_ductum_miscere (
+    constans StereometriaMatrix* a,
+    constans StereometriaMatrix* b,
+                            f32  u,
+             StereometriaVector  q)
+{
+    StereometriaMatrix m = _miscere(a, b, u);
+    StereometriaVector c = _punctum(&m, q);
+    StereometriaVector x = _v(m.e[ZEPHYRUM], m.e[I], m.e[II]);
+    StereometriaVector y = _v(m.e[IV], m.e[V], m.e[VI]);
+    StereometriaVector z;
+                   f32 s = (f32)sqrt((f64)_scala_quadrata(a));
+                   f32 l = _longitudo(y);
+
+    si (u <= 0.0f || u >= 1.0f || l < MINIMUM)
+    {
+        redde m;
+    }
+    y = _plus(_v(0.0f, 0.0f, 0.0f), y, 1.0f / l);
+    x = _plus(x, y, -_productum(x, y));
+    l = _longitudo(x);
+    si (l < MINIMUM)
+    {
+        redde m;
+    }
+    x              = _plus(_v(0.0f, 0.0f, 0.0f), x, 1.0f / l);
+    z              = _crux(x, y);
+    m.e[ZEPHYRUM]  = x.x * s;
+    m.e[I]         = x.y * s;
+    m.e[II]        = x.z * s;
+    m.e[IV]        = y.x * s;
+    m.e[V]         = y.y * s;
+    m.e[VI]        = y.z * s;
+    m.e[VIII]      = z.x * s;
+    m.e[IX]        = z.y * s;
+    m.e[X]         = z.z * s;
+    c              = _plus(c, _punctum(&m, q), -1.0f);
+    m.e[XII]       += c.x;
+    m.e[XIII]      += c.y;
+    m.e[XIV]       += c.z;
+    redde m;
+}
+
 interior vacuum
 _metas_ponere (
                          Pannus* p,
-    constans StereometriaMatrix* sedes)
+    constans StereometriaMatrix* sedes,
+    constans StereometriaMatrix* membra)
 {
+    i32 k;
     f32 s = (f32)sqrt((f64)_scala_quadrata(sedes));
     i32 n;
 
     p->scala  = s;
     s         = s > MINIMUM ? 1.0f / s : 0.0f;
-    per (n = ZEPHYRUM; n < p->punctorum; n++)
+    per (n = ZEPHYRUM; p->ductus && n < p->punctorum; n++)
+    {
+        constans PannusDuctus* d = &p->ductus[n / p->forma.columnae];
+           StereometriaMatrix  m;
+           StereometriaVector  medium;
+
+        si (n % p->forma.columnae)
+        {
+            perge;
+        }
+        medium = _v(0.0f, 0.0f, 0.0f);
+        per (k = n; k < n + p->forma.columnae; k++)
+        {
+            medium = _plus(medium, p->quies[k], 1.0f
+                / (f32)p->forma.columnae);
+        }
+        m = _ductum_miscere(d->a < p->forma.membrorum ? &membra[d->a]
+            : sedes, d->b < p->forma.membrorum ? &membra[d->b] : sedes,
+            d->pondus, medium);
+        per (k = n; k < n + p->forma.columnae; k++)
+        {
+            p->metae[k]  = _punctum(&m, p->quies[k]);
+            p->foras[k]  = _plus(_v(0.0f, 0.0f, 0.0f), _directio(&m,
+                p->frontes[k]), s);
+        }
+    }
+    per (n = ZEPHYRUM; !p->ductus && n < p->punctorum; n++)
     {
         p->metae[n]  = _punctum(sedes, p->quies[n]);
         p->foras[n]  = _plus(_v(0.0f, 0.0f, 0.0f), _directio(sedes,
@@ -616,7 +755,7 @@ _in_quiete_ponere (
         p->priora[k].e[XIV]   -= p->origo.z;
     }
     p->solum_prius = p->solum - p->origo.y;
-    _metas_ponere(p, &p->sedes);
+    _metas_ponere(p, &p->sedes, p->priora);
     memcpy(p->loci, p->metae, (memoriae_index)p->punctorum
         * magnitudo(StereometriaVector));
     memset(p->velocitates, ZEPHYRUM, (memoriae_index)p->punctorum
@@ -641,6 +780,7 @@ _fila_tendere (
                     f32  dz  = b->z - a->z;
                     f32  l = (f32)sqrt((f64)(dx * dx + dy * dy + dz
                         * dz));
+                    f32 longa = f->longitudo * p->scala;
                     f32 c;
                     f32 s;
 
@@ -648,7 +788,15 @@ _fila_tendere (
         {
             perge;
         }
-        c     = (l - f->longitudo * p->scala) / l;
+        si (p->ductus)
+        {
+            /* genu flexo frons tubi longior fit quam in quiete */
+            f32 meta = _longitudo(_plus(p->metae[f->a], p->metae[f->b],
+                -1.0f));
+
+            longa = meta > longa ? meta : longa;
+        }
+        c     = (l - longa) / l;
         c     *= c < 0.0f ? f->compressio : 1.0f;
         s     = c * f->pondus_a;
         a->x  += dx * s;
@@ -828,11 +976,11 @@ pannus_gradi (
 
         u = (f32)g / (f32)graduum;
         s = _miscere(&p->sedes, &sedes, u);
-        _metas_ponere(p, &s);
         per (k = ZEPHYRUM; k < p->forma.membrorum; k++)
         {
             haec[k] = _miscere(&p->priora[k], &nova[k], u);
         }
+        _metas_ponere(p, &s, haec);
         _gradum_facere(p, haec, vis, p->solum_prius * (1.0f - u) + solum
             * u, h);
     }
@@ -901,6 +1049,7 @@ pannus_penetratio (
     f32 summa = 0.0f;
     i32 k;
     i32 n;
+    i32 finis;
 
     per (k = ZEPHYRUM; k < p->forma.membrorum; k++)
     {
@@ -910,7 +1059,8 @@ pannus_penetratio (
         t.e[XII]   -= p->origo.x;
         t.e[XIII]  -= p->origo.y;
         t.e[XIV]   -= p->origo.z;
-        per (n = ZEPHYRUM; s2 > MINIMUM && n < p->punctorum; n++)
+        finis      = s2 > MINIMUM ? _plagas_membri(p, k, &n) : ZEPHYRUM;
+        per (n = finis ? n : ZEPHYRUM; n < finis; n++)
         {
             StereometriaVector q = _contra(&t, _plus(p->loci[n],
                 _v(t.e[XII], t.e[XIII], t.e[XIV]), -1.0f));

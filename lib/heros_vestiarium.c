@@ -16,6 +16,8 @@
 #define RATIO_MAXIMA   1.80f
 #define PILLEI_MAXIMUS 1.30f
 #define FISSURA        0.40f    /* tangens: angustior fissura non est */
+#define INTUS_Z        0.10f    /* axi cruris quam prope, ut braca sit */
+#define MEDIA_Z        0.26f
 #define CAMPANA        0.66f    /* dimidia latitudo */
 
 
@@ -526,6 +528,8 @@ heros_vestem_agnoscere (
 {
     f32 ima  = 1000.0f;
     f32 lata[II];
+    b32 intus  = FALSUM;
+    b32 ante   = FALSUM;
     i32 n;
     i32 k;
     i32 j;
@@ -564,6 +568,19 @@ heros_vestem_agnoscere (
                 f32 z = q[II] / corpus->scala + sedes.z;
 
                 ima = y < ima ? y : ima;
+                /* lacinia latus corporis tegit, braca et interius crus */
+                si (   y < corpus->coxa_y && z < INTUS_Z && z > -INTUS_Z
+                    && (n ? -x : x) < corpus->loci[
+                        HEROIS_CRUS_SINISTRUM].x * 0.5f)
+                {
+                    intus = VERUM;
+                }
+                /* ante et post corpus medium: vestis, non crus */
+                si (   y < corpus->coxa_y && (n ? -x : x) < 0.03f
+                    && (z > MEDIA_Z || z < -MEDIA_Z))
+                {
+                    ante = VERUM;
+                }
                 si (z > 0.0f && x < z * FISSURA && x > -z * FISSURA)
                 {
                     v->clausa = VERUM;
@@ -574,6 +591,14 @@ heros_vestem_agnoscere (
                 }
             }
         }
+    }
+    si (   intus && !ante && !v->stola
+        && ima < corpus->talus_y + (corpus->coxa_y
+        - corpus->talus_y) * 0.45f)
+    {
+        memset(v, ZEPHYRUM, magnitudo(*v));
+        v->bracae = VERUM;
+        redde;
     }
     /* pera ab uno latere pendens non numeratur */
     v->latitudo = lata[ZEPHYRUM] < lata[I] ? lata[ZEPHYRUM] : lata[I];

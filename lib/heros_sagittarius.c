@@ -20,26 +20,6 @@ _ad_unum (
     redde v < 0.0f ? 0.0f : v > 1.0f ? 1.0f : v;
 }
 
-b32
-heros_figura_est (
-    constans Statua* statua)
-{
-    i32 k;
-
-    si (!statua || statua->nodorum != (i32)HEROIS_ARTICULI)
-    {
-        redde FALSUM;
-    }
-    per (k = ZEPHYRUM; k < (i32)HEROIS_ARTICULI; k++)
-    {
-        si (statua->nodi[k].parens != heros_articuli_parens(k))
-        {
-            redde FALSUM;
-        }
-    }
-    redde VERUM;
-}
-
 interior StereometriaVector
 _locus (
     constans StereometriaMatrix* m)

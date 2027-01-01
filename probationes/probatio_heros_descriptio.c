@@ -8,6 +8,7 @@
 #include "heros_cunicula.h"
 #include "heros_descriptio.h"
 #include "heros_fungus.h"
+#include "heros_gestus.h"
 #include "heros_mores.h"
 #include "heros_motus.h"
 #include "heros_officina.h"
@@ -19,6 +20,7 @@
 #include "heros_vulpes.h"
 #include "statua_glb.h"
 #include <math.h>
+#include <stdio.h>
 #include <string.h>
 
 hic_manens Piscina* piscina_suitae;
@@ -480,9 +482,9 @@ _sectio_vestiarium (
     HerosFigura gracilis =
         _legere("<figura titulus=\"x\" ex=\"rabbit\">"
         "<pars genus=\"salamandra.vestis\"/></figura>");
-    HerosFigura lata = _legere("<figura titulus=\"x\" ex=\"rabbit\">"
-        "<pars genus=\"procyon.truncus\"/>"
-        "<pars genus=\"procyon.crura\"/>"
+    HerosFigura sua = _legere(
+        "<figura titulus=\"x\" ex=\"salamander\"/>");
+    HerosFigura lata = _legere("<figura titulus=\"x\" ex=\"mushroom\">"
         "<pars genus=\"salamandra.vestis\"/></figura>");
     HerosFigura manicata = _legere("<figura titulus=\"x\" ex=\"fox\">"
         "<pars genus=\"salamandra.truncus\"/>"
@@ -490,23 +492,29 @@ _sectio_vestiarium (
     HerosFigura nuda = _legere("<figura titulus=\"x\" ex=\"fox\">"
         "<sine pars=\"bracchia\"/>"
         "<pars genus=\"vulpes.manus\"/></figura>");
-    HerosVestisForma  forma;
-              Statua* v = heros_vulpes(piscina_suitae);
+     HerosVestisForma  forma;
+               Statua* v = heros_vulpes(piscina_suitae);
+               Statua* c = heros_cunicula(piscina_suitae);
+          HerosCorpus  corpus;
 
     (vacuum)ctx;
     CREDO_NON_NIHIL(gracilis.statua);
     CREDO_NON_NIHIL(lata.statua);
     CREDO_GRADUS("vestis lati corporis latior est");
     CREDO_VERUM(_latitudo_vestis(&gracilis) > 0.1f);
-    CREDO_VERUM(_latitudo_vestis(&lata) > _latitudo_vestis(&gracilis)
+    imprimere("  latitudines %.3f %.3f\n",
+        (duplex)_latitudo_vestis(&sua),
+        (duplex)_latitudo_vestis(&lata));
+    CREDO_VERUM(_latitudo_vestis(&lata) > _latitudo_vestis(&sua)
         + 0.02f);
     CREDO_GRADUS("genus vestis ex laciniis: limus, stola, tunica");
     heros_vestem_agnoscere(&forma, gracilis.statua, &gracilis.corpus);
     CREDO_VERUM(forma.adest && forma.clausa && forma.longa);
-    heros_vestem_agnoscere(&forma, heros_cunicula(piscina_suitae),
-        NIHIL);
+    (vacuum)heros_corpus_ex_statua(&corpus, c);
+    heros_vestem_agnoscere(&forma, c, &corpus);
     CREDO_VERUM(forma.adest && forma.stola);
-    heros_vestem_agnoscere(&forma, v, NIHIL);
+    (vacuum)heros_corpus_ex_statua(&corpus, v);
+    heros_vestem_agnoscere(&forma, v, &corpus);
     CREDO_VERUM(forma.adest && !forma.stola && !forma.clausa);
     CREDO_GRADUS("manicae alienae: a bracchio solum manus manet");
     CREDO_NON_NIHIL(manicata.statua);
@@ -598,6 +606,38 @@ _sectio_tinctura (
 }
 
 interior vacuum
+_sectio_otium (
+    CredoContextus* ctx)
+{
+    HerosFigura a = _legere("<figura titulus=\"x\" ex=\"fox\">"
+        "<otium titulus=\"salutat\" duratio=\"5\">"
+        "<nota tempus=\"2\" pars=\"manus_sin\""
+        " v=\"0.8 3 0.1 0\"/>"
+        "<nota tempus=\"2\" pars=\"focale\" v=\"0 1 0 1\"/>"
+        "</otium></figura>");
+    s32 c;
+
+    (vacuum)ctx;
+    CREDO_NON_NIHIL(a.statua);
+    CREDO_GRADUS("otium proprium; otia vulpis manent");
+    c = _cyclus(a.statua, "otium_salutat");
+    CREDO_MAIOR_AUT_AEQUALIS_S32(c, ZEPHYRUM);
+    CREDO_MAIOR_AUT_AEQUALIS_S32(_cyclus(a.statua, "otium_prospicit"),
+        ZEPHYRUM);
+    CREDO_VERUM(_prope(a.statua->cycli[c].duratio, 5.0f, 0.0001f));
+    CREDO_GRADUS("a quiete incipit, manum tollit, in quietem redit");
+    CREDO_VERUM(_prope(_sedes(a.statua, "otium_salutat", 0.0f,
+        HEROIS_MANUS_SINISTRA).y, _sedes(a.statua, "idle", 0.0f,
+            HEROIS_MANUS_SINISTRA).y, 0.001f));
+    CREDO_VERUM(_sedes(a.statua, "otium_salutat", 2.0f,
+        HEROIS_MANUS_SINISTRA).y > 1.3f * _sedes(a.statua, "idle",
+            0.0f, HEROIS_MANUS_SINISTRA).y);
+    CREDO_VERUM(_prope(_sedes(a.statua, "otium_salutat", 4.99f,
+        HEROIS_MANUS_SINISTRA).y, _sedes(a.statua, "idle", 0.0f,
+            HEROIS_MANUS_SINISTRA).y, 0.01f));
+}
+
+interior vacuum
 _sectio_recusat (
     CredoContextus* ctx)
 {
@@ -633,6 +673,12 @@ _sectio_recusat (
         { "<figura titulus=\"x\"/>", "no shapes", ZEPHYRUM },
         { "<figura titulus=\"x\"><mores saltus=\"2\"/></figura>",
           "must be from 0 to 1", I },
+        { "<figura titulus=\"x\"><otium genus=\"vulpes.salit\"/>"
+          "</figura>", "there is no idle move 'vulpes.salit'", I },
+        { "<figura titulus=\"x\"><otium titulus=\"a\" duratio=\"1\"/>"
+          "</figura>", "must be from 1.5 to 12 seconds", I },
+        { "<figura titulus=\"x\"><otium duratio=\"4\"/></figura>",
+          "needs 1 to 32 letters", I },
         { "<figura titulus=\"x\"><gestus titulus=\"salta\"/></figura>",
           "there is no move 'salta'", I },
         { "<figura titulus=\"x\"><gestus titulus=\"idle\">\n"
@@ -713,6 +759,101 @@ _sectio_officina (
     (vacuum)filum_delere(PARENS);
 }
 
+interior b32
+_idem (
+                chorda  c,
+    constans character* quid)
+{
+    redde c.mensura == (i32)strlen(quid) && memcmp(c.datum, quid,
+        (memoriae_index)c.mensura) == ZEPHYRUM;
+}
+
+interior vacuum
+_sectio_gestus (
+    CredoContextus* ctx)
+{
+                        character heroes[] = "heroes";
+    hic_manens constans HerosNota UNA[] = {
+        { 0.0f, PARS_CAPUT, { 10.0f, 20.0f, 0.0f, 0.0f } },
+        { 0.25f, PARS_CAPUT, { -5.0f, 0.0f, 0.0f, 0.0f } }
+    };
+    constans character* PRIUS = "<figura titulus=\"p\">\r\n"
+        "  <!-- <gestus titulus=\"idle\"/> -->\r\n"
+        "  <gestus titulus=\"talk\"></gestus>\r\n"
+        "  <pars genus=\"vulpes.caput\"/>\r\n</figura>\r\n";
+    constans character* POST = "<figura titulus=\"p\">\r\n"
+        "  <!-- <gestus titulus=\"idle\"/> -->\r\n"
+        "  <gestus titulus=\"talk\"></gestus>\r\n"
+        "  <pars genus=\"vulpes.caput\"/>\r\n"
+        "  <gestus titulus=\"idle\">\r\n"
+        "    <nota pars=\"caput\" tempus=\"0\" v=\"10 20 0 0\"/>\r\n"
+        "    <nota pars=\"caput\" tempus=\"0.25\" v=\"-5 0 0 0\"/>\r\n"
+        "  </gestus>\r\n</figura>\r\n";
+      HerosNota notae[XXXII];
+    HerosFigura f;
+         chorda prius = chorda_ex_literis(PRIUS, piscina_suitae);
+         chorda c;
+            i32 n;
+            i32 k;
+
+    (vacuum)ctx;
+    CREDO_GRADUS("gestus novus additur, notae hominis manent");
+    c = heros_gestum_scribere(prius, "idle", UNA, II, piscina_suitae);
+    CREDO_VERUM(_idem(c, POST));
+    CREDO_GRADUS("iterum idem: nihil crescit; sublatus: ut prius");
+    c = heros_gestum_scribere(c, "idle", UNA, II, piscina_suitae);
+    CREDO_VERUM(_idem(c, POST));
+    c = heros_gestum_scribere(c, "idle", NIHIL, ZEPHYRUM,
+        piscina_suitae);
+    CREDO_VERUM(_idem(c, PRIUS));
+    CREDO_GRADUS("figura sine liberis; textus alienus recusatur");
+    c = heros_gestum_scribere(chorda_ex_literis(
+        "<figura titulus=\"p\" ex=\"fox\"/>", piscina_suitae), "idle",
+        UNA, I, piscina_suitae);
+    CREDO_VERUM(_idem(c, "<figura titulus=\"p\" ex=\"fox\">\n"
+        "  <gestus titulus=\"idle\">\n"
+        "    <nota pars=\"caput\" tempus=\"0\" v=\"10 20 0 0\"/>\n"
+        "  </gestus>\n</figura>"));
+    f = heros_descriptionem_legere(c, heros_fons_directorii,
+        heroes, piscina_suitae);
+    CREDO_NON_NIHIL(f.statua);
+    CREDO_AEQUALIS_I32(f.gestuum, I);
+    c = heros_gestum_scribere(chorda_ex_literis("salve",
+        piscina_suitae), "idle", UNA, I, piscina_suitae);
+    CREDO_AEQUALIS_I32(c.mensura, ZEPHYRUM);
+
+    CREDO_GRADUS("otium proprium post commune, durationem suam tenet");
+    c = heros_otium_scribere(chorda_ex_literis(
+        "<figura titulus=\"p\" ex=\"fox\">\n"
+        "  <otium genus=\"vulpes.prospicit\"/>\n</figura>",
+        piscina_suitae), "prospicit", 5.6f, UNA, I, piscina_suitae);
+    CREDO_VERUM(_idem(c, "<figura titulus=\"p\" ex=\"fox\">\n"
+        "  <otium genus=\"vulpes.prospicit\"/>\n"
+        "  <otium titulus=\"prospicit\" duratio=\"5.6\">\n"
+        "    <nota pars=\"caput\" tempus=\"0\" v=\"10 20 0 0\"/>\n"
+        "  </otium>\n</figura>"));
+    f = heros_descriptionem_legere(c, heros_fons_directorii,
+        heroes, piscina_suitae);
+    CREDO_NON_NIHIL(f.statua);
+    CREDO_AEQUALIS_I32(f.otiorum, II);
+
+    CREDO_GRADUS("notae communes cuique parti, tempore crescentes");
+    n = heros_motus_notas_legere(NIHIL, "walk", (i32)PARS_PES_S, notae,
+        XXXII);
+    CREDO_AEQUALIS_I32(n, VIII);
+    n = heros_motus_notas_legere(NIHIL, "attack_1", (i32)PARS_MANUS_D,
+        notae, XXXII);
+    CREDO_MAIOR_I32(n, I);
+    per (k = I; k < n; k++)
+    {
+        CREDO_VERUM(notae[k].tempus > notae[k - I].tempus);
+    }
+    CREDO_AEQUALIS_I32(heros_motus_notas_legere(NIHIL, "nusquam",
+        ZEPHYRUM, notae, XXXII), ZEPHYRUM);
+    CREDO_VERUM(heros_motus_speculum("wall_shuffle_right")
+        != heros_motus_speculum("wall_shuffle_left"));
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "corpus", _sectio_corpus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "iter", _sectio_iter, NIHIL, NIHIL, NIHIL, NIHIL },
@@ -723,8 +864,10 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "formae", _sectio_formae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "vestiarium", _sectio_vestiarium, NIHIL, NIHIL, NIHIL, NIHIL },
     { "caput", _sectio_caput, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "gestus", _sectio_gestus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "tinctura", _sectio_tinctura, NIHIL, NIHIL, NIHIL, NIHIL },
     { "officina", _sectio_officina, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "otium", _sectio_otium, NIHIL, NIHIL, NIHIL, NIHIL },
     { "recusat", _sectio_recusat, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

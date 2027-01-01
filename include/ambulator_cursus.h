@@ -91,6 +91,7 @@
 #include "oppidum_locus.h"
 #include "oppidum_munia.h"
 #include "orbis_terrenum.h"
+#include "otium_lusoris.h"
 #include "pannus_lusoris.h"
 #include "piscina.h"
 #include "praeda_pictura.h"
@@ -114,10 +115,12 @@
 #include "terrenum_vivum.h"
 #include "tofus_superficies.h"
 #include "volumen.h"
+#include "vultus_lusoris.h"
 
 /* volumen ordinarium in bibliotheca rerum */
 #define SARCINA_LINGUAE    "linguae/iaponica"
 #define PLUVIA_SERMONIS    0.2f   /* mercator de pluvia loquitur */
+#define MERCATORIS_OCULI   0.4f   /* sub puncto bullae eius */
 #define VOLUMEN_COLLECTIO    "assets__ambulator"
 #define VOLUMEN_ORDINARIUM   "volumina/mundus.volumen"
 #define MORA_QUADRI          XVI      /* ms */
@@ -609,6 +612,9 @@ nomen structura {
          AmbulatorCirculi  circuli;    /* ante undam: puncta */
            AmbulatorPedes* pedes;      /* NIHIL: -pedes 0 */
             PannusLusoris* pannus;     /* NIHIL: -pannus 0 */
+            VultusLusoris* vultus;     /* loquentem aspicit */
+             OtiumLusoris* otium;      /* diu stans aliquid agit */
+       StereometriaVector  mercatoris_oculi;
     /* SCANSIO (ambulator_scansio.h): in aere, bulla saltus tenta,
      * versus murum */
                       b32 scansio_valet;
