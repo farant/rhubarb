@@ -864,6 +864,7 @@ hic_manens constans s32 VICINI[VIII] = {
 #define PROXIMI_PASSUS  0.5f      /* inter anulos et inter cellas */
 #define EXITUS_LATUS    XXXIII    /* octo unitates utrimque */
 #define EXITUS_MEDIUM   XVI
+#define GRADUS_EXITUS   0.6f      /* inter cellas: clivus vere ambulandus */
 
 /* ab (x, z) ambulando usque ad marginem quadrati exitur */
 interior b32
@@ -889,6 +890,7 @@ _exitur (
         s32 b    = q / EXITUS_LATUS;
         f32 a_x  = x + (f32)(a - EXITUS_MEDIUM) * PROXIMI_PASSUS;
         f32 a_z  = z + (f32)(b - EXITUS_MEDIUM) * PROXIMI_PASSUS;
+        f32 y    = 0.0f;
         s32 d;
 
         si (   a == ZEPHYRUM || b == ZEPHYRUM
@@ -896,15 +898,18 @@ _exitur (
         {
             redde VERUM;
         }
+        (vacuum)mundus_solum_altitudo(s, a_x, a_z, &y);
         per (d = ZEPHYRUM; d < VIII; d += II)
         {
-            s32 p = q + VICINI[d] + VICINI[d + I] * EXITUS_LATUS;
+            s32 p    = q + VICINI[d] + VICINI[d + I] * EXITUS_LATUS;
+            f32 p_x  = a_x + (f32)VICINI[d] * PROXIMI_PASSUS;
+            f32 p_z  = a_z + (f32)VICINI[d + I] * PROXIMI_PASSUS;
+            f32 h    = 0.0f;
 
             si (   !visa[p]
-                && mundus_solum_licet(s, a_x, a_z,
-                       a_x + (f32)VICINI[d] * PROXIMI_PASSUS,
-                       a_z + (f32)VICINI[d + I] * PROXIMI_PASSUS,
-                       radius))
+                && mundus_solum_stare(s, p_x, p_z, radius)
+                && mundus_solum_altitudo(s, p_x, p_z, &h)
+                && fabs((f64)(h - y)) < GRADUS_EXITUS)
             {
                 visa[p]         = I;
                 agmen[cauda++]  = p;

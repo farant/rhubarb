@@ -90,6 +90,8 @@ middle can be a slot between two fins (seen: saves on the fins at
 (-232, -2408) all ended in the slot at (-240, -2416), no step possible).
 
 Now `mundus_solum_proximum` looks in rings of 0.5 around the point, up to
-32 units, for a cell to stand on from which one can walk 8 units away.
+32 units, for a cell to stand on from which one can walk 8 units away
+(steps of at most 0.6 per half unit, as in the town: with the looser
+mundus_solum_licet a wall too steep to walk counted as a way out).
 Only slots near: the nearest slot. Nothing near: the old middle. A point
 where one can stand is never moved, so existing saves keep their place.

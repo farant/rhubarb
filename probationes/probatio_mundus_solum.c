@@ -587,6 +587,17 @@ _sectio_proximum (
     /* in campo, prope marginem: nec in rima nec medio tabulae */
     CREDO_VERUM (x > 11.0f && x < 13.0f);
     CREDO_VERUM (z > 17.0f && z < 22.0f);
+    /* clivus nimis arduus (III in I): inde non exitur */
+    q[ZEPHYRUM] = _quadratum(4.0f, 11.0f, 18.0f, 21.0f, 21.0f, 0.0f,
+        GRESSIBILE);
+    s = mundus_solum_struere(_statuam_struere(c, q, II), c->piscina);
+    CREDO_NECESSE (s != NIHIL);
+    x = 5.0f;
+    z = 23.0f;
+    CREDO_VERUM (mundus_solum_proximum(s, 0.5f, &x, &z));
+    CREDO_VERUM (x > 11.0f);
+    q[ZEPHYRUM] = _quadratum(4.0f, 7.0f, 18.0f, 21.0f, 0.0f, 0.0f,
+        GRESSIBILE);
     /* locus bonus manet */
     x = 30.0f;
     z = 20.0f;
