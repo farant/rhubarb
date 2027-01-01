@@ -204,7 +204,9 @@ _formas_legere (
     }
 }
 
-/* linea "I terrenum orbis x z gyrus"; vacua, laesa aut versionis
+/* linea "I terrenum orbis x z gyrus [I]"; numerus ultimus
+ * (oppidum) deesse potest, et aedificationes veteres eum neglegunt.
+ * Vacua, laesa aut versionis
  * alterius: nullus, et lusor in loco initii incipit */
 interior vacuum
 _locum_legere (
@@ -214,6 +216,8 @@ _locum_legere (
      character linea[LOCI_MENSURA];
        integer versio;
        integer n[V];
+       integer oppidum = ZEPHYRUM;
+       integer lecta;
 
     memset(locus, ZEPHYRUM, magnitudo(*locus));
     si (textus.mensura <= ZEPHYRUM || textus.mensura >= LOCI_MENSURA)
@@ -222,9 +226,9 @@ _locum_legere (
     }
     memcpy(linea, textus.datum, (size_t)textus.mensura);
     linea[textus.mensura] = '\0';
-    si (   sscanf(linea, "%d %d %d %d %d %d", &versio, &n[ZEPHYRUM],
-               &n[I], &n[II], &n[III], &n[IV]) != VI
-        || versio != I)
+    lecta = sscanf(linea, "%d %d %d %d %d %d %d", &versio, &n[ZEPHYRUM],
+        &n[I], &n[II], &n[III], &n[IV], &oppidum);
+    si (lecta < VI || versio != I)
     {
         redde;
     }
@@ -234,6 +238,7 @@ _locum_legere (
     locus->x         = (s32)n[II];
     locus->z         = (s32)n[III];
     locus->gyrus     = (s32)n[IV];
+    locus->oppidum   = lecta > VI && oppidum == I ? I : ZEPHYRUM;
 }
 
 interior vacuum
@@ -244,9 +249,10 @@ _locum_scribere (
     linea[ZEPHYRUM] = '\0';
     si (locus->notus)
     {
-        sprintf(linea, "1 %d %d %d %d %d", (integer)locus->terrenum,
+        sprintf(linea, "1 %d %d %d %d %d%s", (integer)locus->terrenum,
             (integer)locus->orbis, (integer)locus->x,
-            (integer)locus->z, (integer)locus->gyrus);
+            (integer)locus->z, (integer)locus->gyrus,
+            locus->oppidum ? " 1" : "");
     }
 }
 

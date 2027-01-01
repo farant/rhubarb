@@ -36,9 +36,10 @@ nomen structura {
     OppidumLocatio  locatio;   /* sine libra (0): aqua non semper in
                                 * partes integras cadit */
     /* in TERRA VERA (oppidum_in_terra_ponere); NIHIL in probatione */
-    constans TerrenumRegio* natura;       /* regio sine oppido */
-        OppidumSubstructio* substructio;
-               OppidumRipa* ripa;
+     constans TerrenumRegio* natura;       /* regio sine oppido */
+         OppidumSubstructio* substructio;
+                OppidumRipa* ripa;
+                TerrenumVia  alienae;      /* oppidum_vias_alienas_dare */
 } OppidumLocus;
 
 /*
@@ -79,6 +80,13 @@ oppidum_in_terra_ponere (
                           s32  directio,
                 TerrenumRegio* regio,
                  OppidumLocus* locus);
+
+/* viae regionis, post oppidum computatae: chors et arbores eis cedunt
+ * (Oppidum.alienae). Ante oppidum_munia_struere */
+vacuum
+oppidum_vias_alienas_dare (
+             OppidumLocus* locus,
+     constans TerrenumVia* viae);
 
 /* altitudo soli incisi in mundo */
 f32

@@ -47,7 +47,7 @@ _liber (
 {
     redde terrenum_altitudo(r, x, z)
             > terrenum_aqua_loci(r, x, z) + SICCUM
-        && !(terrenum_formae_pondus(r, x, z) > 0.0f);
+        && !terrenum_formae_arcent(r, x, z);
 }
 
 f32

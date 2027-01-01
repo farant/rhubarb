@@ -1838,6 +1838,69 @@ _in_oppido (
             / II;
 }
 
+/* solum sub quadrangulis taeniae ipsis: media via et latitudo (infra) in
+ * flexibus, ad portas et ad pedem scalarum pavimentum totum non tenent */
+interior s32
+_sub_taenia (
+    constans OppidumTaenia* t,
+                       s32  x,
+                       s32  z,
+                       s32  h)
+{
+    s32 i;
+
+    per (i = ZEPHYRUM; i + I < t->strata; i++)
+    {
+        s32 q_x[IV];
+        s32 q_z[IV];
+        s32 pars = ZEPHYRUM;
+        s32 p_x;
+        s32 p_z;
+        b32 retro;
+
+        q_x[ZEPHYRUM]  = t->a_x[i];
+        q_x[I]         = t->b_x[i];
+        q_x[II]        = t->b_x[i + I];
+        q_x[III]       = t->a_x[i + I];
+        si (   x < _minor(_minor(q_x[ZEPHYRUM], q_x[I]), _minor(q_x[II],
+                q_x[III])) - II * U
+            || x > _maior(_maior(q_x[ZEPHYRUM], q_x[I]), _maior(q_x[II],
+                q_x[III])) + II * U)
+        {
+            perge;
+        }
+        q_z[ZEPHYRUM]  = t->a_z[i];
+        q_z[I]         = t->b_z[i];
+        q_z[II]        = t->b_z[i + I];
+        q_z[III]       = t->a_z[i + I];
+        /* _intra angulos sinistrorsum poscit */
+        retro = (s64)(q_x[I] - q_x[ZEPHYRUM]) * (q_z[III]
+            - q_z[ZEPHYRUM])
+            < (s64)(q_z[I] - q_z[ZEPHYRUM]) * (q_x[III]
+                - q_x[ZEPHYRUM]);
+        si (retro)
+        {
+            p_x       = q_x[I];
+            p_z       = q_z[I];
+            q_x[I]    = q_x[III];
+            q_z[I]    = q_z[III];
+            q_x[III]  = p_x;
+            q_z[III]  = p_z;
+        }
+        si (!_intra(q_x, q_z, x, z, ORA))
+        {
+            perge;
+        }
+        (vacuum)_a_segmento(x, z, (t->a_x[i] + t->b_x[i]) / II,
+            (t->a_z[i] + t->b_z[i]) / II, (t->a_x[i + I]
+            + t->b_x[i + I]) / II, (t->a_z[i + I] + t->b_z[i + I]) / II,
+            &pars);
+        h = _minor(h, fixus_misce(t->y[i], t->y[i + I], pars)
+            - DEPRESSIO);
+    }
+    redde h;
+}
+
 interior vacuum
 _punctum_incidere (
     Opus* p,
@@ -1898,7 +1961,12 @@ _punctum_incidere (
             }
             perge;
         }
-        si (t->genus == OPPIDUM_VIA || intra)
+        si (t->genus == OPPIDUM_VIA)
+        {
+            h = _sub_taenia(t, x, z, h);
+            perge;
+        }
+        si (intra)
         {
             perge;
         }
@@ -2379,6 +2447,16 @@ oppidum_spatium (
         redde SPATIUM_MAGNUM;
     }
     redde _legere(o->spatia, i, k, u, v);
+}
+
+s32
+oppidum_ab_alienis (
+    constans Oppidum* o,
+                 s32  x,
+                 s32  z)
+{
+    redde o && o->alienae ? o->alienae(o->alienarum_datum, x, z)
+        : OPPIDUM_ALIENAE_PROCUL;
 }
 
 s32

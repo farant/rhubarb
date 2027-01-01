@@ -352,6 +352,21 @@
     <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
     <exitus via="bin/servata_conferre" provenientia="relatio"/>
   </actio>
+  <!-- servatum_adde (tools/servatum_adde.c): persona ex servato
+       separato in loculum liberum ludi -->
+  <actio titulus="servatum_adde" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/servatum_adde_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/servatum_adde"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/servatum_adde/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/servatum_adde_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/servatum_adde" provenientia="relatio"/>
+  </actio>
   <!-- genitor (include/genitor.h): res genitas (betula) pingere et
        enumerare -->
   <actio titulus="genitor" genus="institutio">

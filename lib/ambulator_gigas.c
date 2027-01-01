@@ -102,7 +102,7 @@ ambulator_gigantis_locum_aestimare (
 
     si (   !_siccus(regio, x, z, 0.6f)
         || terrenum_silva(regio, x, z)  >= SILVA_SUMMA
-        || terrenum_formae_pondus(regio, x, z) > 0.0f
+        || terrenum_formae_arcent(regio, x, z)
         || terrenum_clivus(regio, x, z) >= CLIVUS_MEDII
         || !terrenum_sedes_vacat(regio, x, z, CIRCULUS))
     {

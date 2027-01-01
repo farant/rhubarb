@@ -44,6 +44,8 @@ _spatium (
                 s32  z)
 {
     constans Oppidum* o = (constans Oppidum*)datum;
+                 s32  a_viis;
+                 s32  ab_opere;
 
     /* chors extra muros (oppidum_munia.h) et aditus eius calcati sunt:
      * arbores ibi non stant */
@@ -51,8 +53,10 @@ _spatium (
     {
         redde ZEPHYRUM;
     }
-    redde oppidum_in_scalis(o, x, z, XX) ? ZEPHYRUM
+    a_viis  = oppidum_ab_alienis(o, x, z);
+    ab_opere = oppidum_in_scalis(o, x, z, XX) ? ZEPHYRUM
         : oppidum_obstaculum(o, x, z);
+    redde a_viis < ab_opere ? a_viis : ab_opere;
 }
 
 interior vacuum

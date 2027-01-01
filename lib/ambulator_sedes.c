@@ -19,6 +19,7 @@
 #define PARTES            256.0f
 #define SORTIS_CLAVIS     9101
 #define CASTRA_A_CASTELLO 260.0f   /* medium cellae apud castellum */
+#define CASTELLI_A_OPPIDO 30.0f    /* radius castelli cum margine */
 #define GIGAS_A_CASTELLO  150.0f   /* forma castelli gigantem abigit */
 #define CATARACTAE_DIMIDIUM 16.0f  /* trans cursum */
 #define TENENDAE_ORDO     (-2147483647)
@@ -477,6 +478,35 @@ _gigantes_legere (
     redde VERUM;
 }
 
+/* castellum cuius locus in terra oppidi erat abest, nec in cella sua
+ * iuxta oppidum locum alium quaerit */
+interior vacuum
+_oppidis_cedere (
+        AmbulatorSedes* sedes,
+    constans Candidata* castella,
+                   i32  castellorum)
+{
+    AmbulatorSedesGenus* g = &sedes->genera[TERRENUM_SEDES_CASTELLUM];
+                    i32  k;
+                    s32  j;
+
+    per (k = ZEPHYRUM; k < castellorum; k++)
+    {
+        per (j = ZEPHYRUM; j < (s32)sedes->oppidorum; j++)
+        {
+            i8* licet = &g->licet[(castella[k].cella_z + g->semis)
+                * g->semis * II + castella[k].cella_x + g->semis];
+
+            si (   *licet && _spatium_oppidi(&sedes->oppida[j],
+                    castella[k].x, castella[k].z) < CASTELLI_A_OPPIDO)
+            {
+                *licet = ZEPHYRUM;
+                g->numerus--;
+            }
+        }
+    }
+}
+
 b32
 ambulator_sedes_parare (
                    AmbulatorSedes* sedes,
@@ -506,8 +536,6 @@ ambulator_sedes_parare (
     m = *mores;
     memset(sedes, ZEPHYRUM, magnitudo(*sedes));
     sedes->orbis = orbis;
-    sedes->oppidorum = m.oppidorum < AMBULATOR_SEDES_OPPIDA
-        ? m.oppidorum : AMBULATOR_SEDES_OPPIDA;
     memcpy(sedes->oppida, m.oppida, magnitudo(sedes->oppida));
     per (g = ZEPHYRUM; g < (i32)TERRENUM_SEDIUM_GENERA; g++)
     {
@@ -571,8 +599,13 @@ ambulator_sedes_parare (
     }
     _eligere(&q, (i32)TERRENUM_SEDES_GIGAS,
         m.distantia[TERRENUM_SEDES_GIGAS]);
-    piscina_destruere(labor);
+    /* oppida POST electionem: quod in terra eorum staret cedit, cetera
+     * insulae eadem manent quae sine oppido essent */
+    sedes->oppidorum = m.oppidorum < AMBULATOR_SEDES_OPPIDA
+        ? m.oppidorum : AMBULATOR_SEDES_OPPIDA;
+    _oppidis_cedere(sedes, castella, castellorum);
     regio->opera        = nuda.opera;
     regio->opera.licet  = _licet;
+    piscina_destruere(labor);
     redde VERUM;
 }
