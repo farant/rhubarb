@@ -88,6 +88,10 @@
  *                    scriptibilis, memoria ex piscina data, nulla
  *                    impressio. CastellaLoca cuique operi SUA.
  *
+ *   genitor_saxum, granitum_superficies
+ *                    2027-01-01: lectae; tabulae constantes solum,
+ *                    memoria ex piscina data, nulla impressio.
+ *
  *   lux_cellae, lux_memoria (per conclave_lumen)
  *                    2026-12-30: lectae; tabulae constantes solum,
  *                    memoria ex piscina data, nulla impressio. Statuae

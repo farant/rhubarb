@@ -7,6 +7,7 @@
 #include "genitor_strues_graniti.h"
 #include "genitor_tholus_graniti.h"
 #include "mathematica.h"
+#include "opifices.h"
 #include "statua_copia.h"
 #include <math.h>
 #include <string.h>
@@ -63,6 +64,7 @@
 #define CICATRICES     0.85f
 #define RUINA_THOLI    0.6f
 #define PISCINA_LABORIS ((memoriae_index)VIII * MXXIV * MXXIV)
+#define PISCINA_LOCI    ((memoriae_index)XVI * MXXIV)
 
 /* solum sub ellipsi: infimum et summum */
 interior vacuum
@@ -687,6 +689,140 @@ _generis_est (
     redde (genus == ORBIS_LOCUS_STRUES) == strues;
 }
 
+nomen structura {
+      constans OrbisInsulaLocus* locus;
+         constans TerrenumRegio* regio;
+} IngressusLoci;
+
+nomen structura {
+                      b32 valet;
+    AmbulatorSchistiLocus locus;
+                      f32 ora[AMBULATOR_SCHISTI_ORAE];
+} ExitusLoci;
+
+/* locus unus positus et ora eius; regio LEGITUR solum */
+interior vacuum*
+_opus_loci (
+               constans vacuum* ingressus,
+                       Piscina* piscina,
+    constans OpificisContextus* contextus)
+{
+    constans IngressusLoci* i = (constans IngressusLoci*)ingressus;
+                ExitusLoci* e = (ExitusLoci*)piscina_allocare(piscina,
+                    magnitudo(ExitusLoci));
+
+    (vacuum)contextus;
+    si (!e)
+    {
+        redde NIHIL;
+    }
+    memset(e, ZEPHYRUM, magnitudo(*e));
+    si (ambulator_graniti_locum_ponere(i->locus, i->regio, &e->locus))
+    {
+        si (!ambulator_graniti_solum_dare(&e->locus, i->regio, piscina))
+        {
+            redde NIHIL;
+        }
+        si (e->locus.ora)
+        {
+            memcpy(e->ora, e->locus.ora, magnitudo(e->ora));
+        }
+        e->valet = VERUM;
+    }
+    redde e;
+}
+
+/* loci ordine suo positi, quotcumque operarii computant. FALSUM:
+ * memoria deest */
+interior b32
+_locos_ponere (
+    constans AmbulatorGraniti* g,
+             AmbulatorSchisti* s,
+                          b32  strues,
+                      Piscina* piscina,
+    constans OrbisInsulaLocus* loca,
+                          s32  locorum,
+                          s32  operarii)
+{
+            Piscina* laboris;
+           Opifices* ordo;
+    OpificisTessera* tesserae;
+                b32  bene = VERUM;
+                s32  k;
+
+    laboris = piscina_generare_dynamicum("ambulator_graniti_loci",
+        PISCINA_LOCI);
+    si (!laboris)
+    {
+        redde FALSUM;
+    }
+    ordo      = opifices_creare(operarii ? AMBULATOR_SCHISTI_INITIO
+        : ZEPHYRUM, laboris);
+    tesserae  = (OpificisTessera*)piscina_allocare(laboris,
+        (memoriae_index)locorum * magnitudo(OpificisTessera));
+    bene      = ordo && tesserae && locorum <= OPIFICES_OPERA_MAXIMA;
+    per (k = ZEPHYRUM; bene && k < locorum; k++)
+    {
+        IngressusLoci i;
+
+        tesserae[k] = ZEPHYRUM;
+        si (!_generis_est(loca[k].genus, strues))
+        {
+            perge;
+        }
+        memset(&i, ZEPHYRUM, magnitudo(i));
+        i.locus = &loca[k];
+        i.regio = &g->solum;
+        tesserae[k]  = opifices_mittere(ordo, _opus_loci, &i,
+            magnitudo(i), PISCINA_LOCI);
+        bene         = tesserae[k] != ZEPHYRUM;
+    }
+    per (k = ZEPHYRUM; bene && k < locorum; k++)
+    {
+                     vacuum* exitus  = NIHIL;
+                    Piscina* eius    = NIHIL;
+        constans ExitusLoci* e;
+
+        si (!tesserae[k])
+        {
+            perge;
+        }
+        (vacuum)opifices_exspectare(ordo, tesserae[k], ZEPHYRUM);
+        bene  = opifices_metere(ordo, tesserae[k], &exitus, &eius);
+        e     = (constans ExitusLoci*)exitus;
+        bene  = bene && e;
+        si (bene && e->valet)
+        {
+            AmbulatorSchistiLocus* q = &s->loca[s->locorum];
+
+            *q = e->locus;
+            si (q->ora)
+            {
+                f32* ora = (f32*)piscina_allocare(piscina,
+                    magnitudo(e->ora));
+
+                si (ora)
+                {
+                    memcpy(ora, e->ora, magnitudo(e->ora));
+                }
+                bene    = ora != NIHIL;
+                q->ora  = ora;
+            }
+            s->locorum++;
+        }
+        si (eius)
+        {
+            piscina_destruere(eius);
+        }
+    }
+    si (ordo)
+    {
+        opifices_destruere(ordo);
+    }
+    piscina_destruere(laboris);
+    redde bene;
+}
+
 interior b32
 _copiam_incipere (
              AmbulatorGraniti* g,
@@ -701,7 +837,6 @@ _copiam_incipere (
                        vacuum* contextus)
 {
     AmbulatorSchistiLocus minima;
-                      s32 k;
 
     s->loca  = (AmbulatorSchistiLocus*)piscina_allocare(piscina,
         (memoriae_index)locorum * magnitudo(AmbulatorSchistiLocus));
@@ -713,19 +848,9 @@ _copiam_incipere (
     }
     memset(s->procul, ZEPHYRUM,
         (memoriae_index)locorum * magnitudo(AmbulatorSchistiLoculus));
-    per (k = ZEPHYRUM; k < locorum; k++)
+    si (!_locos_ponere(g, s, strues, piscina, loca, locorum, operarii))
     {
-        si (   _generis_est(loca[k].genus, strues)
-            && ambulator_graniti_locum_ponere(&loca[k], &g->solum,
-                   &s->loca[s->locorum]))
-        {
-            si (!ambulator_graniti_solum_dare(&s->loca[s->locorum],
-                    &g->solum, piscina))
-            {
-                redde FALSUM;
-            }
-            s->locorum++;
-        }
+        redde FALSUM;
     }
     memset(&minima, ZEPHYRUM, magnitudo(minima));
     minima.genus      = strues ? ORBIS_LOCUS_STRUES
@@ -771,12 +896,7 @@ ambulator_graniti_incipere (
     formae = _copiam_incipere(g, &g->formae, FALSUM, piscina, loca,
         locorum, radius, operarii, dimissio, contextus);
     /* petra eadem: tabulae semel in memoria */
-    si (formae)
-    {
-        g->strues.texturarum = g->formae.texturarum;
-        memcpy(g->strues.texturae, g->formae.texturae,
-            magnitudo(g->formae.texturae));
-    }
+    g->strues.texturae_ab = formae ? &g->formae : NIHIL;
     strues = _copiam_incipere(g, &g->strues, VERUM, piscina, loca,
         locorum, radius, operarii, dimissio, contextus);
     redde formae || strues;
