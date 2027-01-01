@@ -462,6 +462,7 @@ ambulator_graniti_struere (
         redde NIHIL;
     }
     si (   locus->regio && !_solum_legere(locus, procul
+            && locus->genus != ORBIS_LOCUS_STRUES
             ? TABULAE_LATUS / II : TABULAE_LATUS, labor, &solum))
     {
         piscina_destruere(labor);
@@ -593,6 +594,40 @@ ambulator_graniti_incipere (
     redde formae || strues;
 }
 
+/* STRUES: herbae anulum totum vitant, rupes vestita solum pilas: aliter
+ * gradus terrae iuxta eas nudus et planus staret */
+interior f32
+_spatium_struum (
+    constans AmbulatorGraniti* g,
+                          f32  x,
+                          f32  z)
+{
+    f32 d = ambulator_schisti_spatium(&g->strues, x, z);
+    s32 k;
+
+    si (d >= TERRENUM_NUDUM_RUPIS)
+    {
+        redde d;
+    }
+    per (k = ZEPHYRUM; k < (s32)g->strues.locorum; k++)
+    {
+        constans AmbulatorSchistiLocus* q = &g->strues.loca[k];
+                                   f32  a = x - q->x;
+                                   f32  b = z - q->z;
+                                   f32  u  = a * q->cursus_x + b
+                                       * q->cursus_z;
+                                   f32 v  = b * q->cursus_x - a
+                                       * q->cursus_z;
+
+        si (   fabs((f64)u) < (f64)(q->semilonga - STRUIS_ORA)
+            && fabs((f64)v) < (f64)(q->dextra - STRUIS_ORA))
+        {
+            redde d;
+        }
+    }
+    redde TERRENUM_NUDUM_RUPIS;
+}
+
 /* datum: AmbulatorGraniti */
 interior f32
 _spatium (
@@ -603,8 +638,7 @@ _spatium (
     constans AmbulatorGraniti* g = (constans AmbulatorGraniti*)datum;
                           f32  a = ambulator_schisti_spatium(&g->formae,
                               x, z);
-                          f32 c = ambulator_schisti_spatium(&g->strues,
-                              x, z);
+                          f32 c = _spatium_struum(g, x, z);
                           f32 b = g->schisti
                               ? ambulator_schisti_spatium(g->schisti, x,
                               z) : a;

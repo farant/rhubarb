@@ -186,6 +186,99 @@ _formam_scrutari (
     CREDO_VERUM (extra * L < s->verticum);
 }
 
+/* strues in collo non stat: facies quae deorsum spectant prope terram
+ * (supra eam COLLI_IMUM .. COLLI_SUMMUM) parvae sint; unitates
+ * quadratae.
+ * Iuncturae rotundae inter saxa et saxa lapsa semper aliquid dant */
+#define COLLI_IMUM    0.6f
+#define COLLI_SUMMUM  5.0f
+#define COLLUM_LICET  12.0f
+
+/* iunctura tenuis inter duo saxa non est collum: infra faciem spatium
+ * COLLI_IMUM sine saxo pateat */
+interior b32
+_apertum_infra (
+       constans Statua* s,
+    StereometriaMatrix  m,
+                   f32  x,
+                   f32  y,
+                   f32  z)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < s->verticum; k++)
+    {
+              constans f32* o = s->positiones + k * III;
+        StereometriaVector  p = stereometria_punctum_transformare(m,
+            stereometria_vector(o[ZEPHYRUM], o[I], o[II]), NIHIL);
+        f32 a = p.x - x;
+        f32 b = p.z - z;
+
+        si (   a * a + b * b < 0.5f && p.y > y - COLLI_IMUM * II
+            && p.y < y - 0.05f && s->normales[k * III + I] > 0.3f)
+        {
+            redde FALSUM;
+        }
+    }
+    redde VERUM;
+}
+
+interior vacuum
+_collum_scrutari (
+            constans TerrenumRegio* regio,
+    constans AmbulatorSchistiLocus* q,
+                  constans Statua* s)
+{
+    StereometriaMatrix m      = ambulator_schisti_locatio(q);
+                   f32 summa  = 0.0f;
+                   i32 k;
+
+    per (k = ZEPHYRUM; k + II < s->indicum; k += III)
+    {
+        StereometriaVector p[III];
+        StereometriaVector a;
+        StereometriaVector b;
+                       f32 n_y;
+                       f32 n;
+                       f32 supra;
+                       i32 i;
+
+        per (i = ZEPHYRUM; i < III; i++)
+        {
+            constans f32* o = s->positiones + s->indices[k + i] * III;
+
+            p[i] = stereometria_punctum_transformare(m,
+                stereometria_vector(o[ZEPHYRUM], o[I], o[II]), NIHIL);
+        }
+        a      = stereometria_vector(p[I].x - p[ZEPHYRUM].x, p[I].y
+            - p[ZEPHYRUM].y, p[I].z - p[ZEPHYRUM].z);
+        b      = stereometria_vector(p[II].x - p[ZEPHYRUM].x, p[II].y
+            - p[ZEPHYRUM].y, p[II].z - p[ZEPHYRUM].z);
+        n_y    = a.z * b.x - a.x * b.z;
+        /* area facierum, signum ex normalibus */
+        n_y    = s->normales[s->indices[k] * III + I]
+            < 0.0f ? -(f32)fabs((f64)n_y)
+            : (f32)fabs((f64)n_y);
+        n      = (a.y * b.z - a.z * b.y) * (a.y * b.z - a.z * b.y)
+            + n_y * n_y + (a.x * b.y - a.y * b.x) * (a.x * b.y - a.y
+                * b.x);
+        supra  = (p[ZEPHYRUM].y + p[I].y + p[II].y) / 3.0f
+            - terrenum_altitudo(regio, (p[ZEPHYRUM].x + p[I].x
+                + p[II].x) / 3.0f, (p[ZEPHYRUM].z + p[I].z + p[II].z)
+                / 3.0f);
+        si (   n_y < 0.0f && n_y * n_y > 0.5f * n && supra > COLLI_IMUM
+            && supra < COLLI_SUMMUM
+            && _apertum_infra(s, m, (p[ZEPHYRUM].x + p[I].x + p[II].x)
+                / 3.0f, (p[ZEPHYRUM].y + p[I].y + p[II].y) / 3.0f,
+                (p[ZEPHYRUM].z + p[I].z + p[II].z) / 3.0f))
+        {
+            summa -= n_y * 0.5f;
+        }
+    }
+    imprimere("   collum: facies inferae %.1f\n", (f64)summa);
+    CREDO_VERUM (summa < COLLUM_LICET);
+}
+
 interior vacuum
 _sectio_loca (
     CredoContextus* c)
@@ -261,6 +354,10 @@ _sectio_loca (
         CREDO_NECESSE (s != NIHIL);
         CREDO_VERUM (s->materiae[ZEPHYRUM].longinqua);
         _formam_scrutari(c, &insula.regio, &q, s, VERUM);
+        si (q.genus == ORBIS_LOCUS_STRUES)
+        {
+            _collum_scrutari(&insula.regio, &q, s);
+        }
     }
     imprimere("tholi: %u stant ex %u\n", (insignatus integer)stant,
         (insignatus integer)petita);

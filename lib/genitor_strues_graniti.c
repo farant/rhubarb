@@ -23,6 +23,7 @@
 
 #define PILAE_MAXIMAE   V
 #define STRATA_MAXIMA   XVI
+#define PES_LIBER       6.0f    /* supra terram: nullum collum */
 #define SAXA_MAXIMA     320
 #define PI_VERUS        3.14159265f
 
@@ -218,6 +219,31 @@ _extra (
     redde optimum;
 }
 
+/* solum summum sub pila; sine solo infra omnia */
+interior f32
+_solum_pilae (
+    constans GranitumSolum* solum,
+                       f32  x,
+                       f32  z,
+                       f32  semi_x,
+                       f32  semi_z)
+{
+    f32 summum = -1000.0f;
+    s32 i;
+    s32 k;
+
+    per (k = -II; solum && k <= II; k++)
+    {
+        per (i = -II; i <= II; i++)
+        {
+            summum = _maior(summum, granitum_moles_solum_datum(solum,
+                x + semi_x * 0.55f * (f32)i, z + semi_z * 0.55f
+                    * (f32)k));
+        }
+    }
+    redde summum;
+}
+
 /* pila una: strata a pede sursum. Iunctura erecta stratum in saxa
  * secat; eadem per duo tria strata manet */
 interior vacuum
@@ -229,12 +255,15 @@ _pilam_addere (
                 f32  z,
                 f32  semi_x,
                 f32  semi_z,
-                f32  alta)
+                f32  alta,
+                f32  solum_summum)
 {
     f32 erosio  = v[PAR_EROSIO];
     f32 hiatus  = granitum_unitates(v[PAR_HIATUS]);
     f32 gyrus   = 0.16f * (_fortuna(q, pila, I, RIVUS_PILARUM) - 0.5f);
     f32 y       = -0.35f * q->stratum;
+    f32 ante_a  = semi_x * 1.1f;
+    f32 ante_b  = semi_z * 1.1f;
     s32 n;
 
     per (n = ZEPHYRUM; n < STRATA_MAXIMA && y < alta; n++)
@@ -257,7 +286,8 @@ _pilam_addere (
 
         /* stratum molle interdum recedit: collum sub mole lata */
         recessus *= 1.0f - 0.34f * erosio * (_fortuna(q, clavis, II,
-            RIVUS_STRATI) < 0.3f && n > ZEPHYRUM ? 1.0f : 0.0f);
+            RIVUS_STRATI) < 0.3f && n > ZEPHYRUM && y >= solum_summum
+                + PES_LIBER ? 1.0f : 0.0f);
         a = semi_x * recessus * (0.86f + 0.24f * _fortuna(q, clavis,
             III, RIVUS_STRATI));
         b = semi_z * recessus * (0.86f + 0.24f * _fortuna(q, clavis,
@@ -266,6 +296,26 @@ _pilam_addere (
             RIVUS_STRATI) - 0.5f);
         motus_z = semi_z * 0.2f * pars * (_fortuna(q, clavis, VI,
             RIVUS_STRATI) - 0.5f);
+        si (y < solum_summum)
+        {
+            /* in clivo a latere inferiore videtur: numquam angustius
+             * quam strata supra, aliter pila in collo staret */
+            a        = semi_x * 1.1f;
+            b        = semi_z * 1.1f;
+            motus_x  = 0.0f;
+            motus_z  = 0.0f;
+        }
+        alioquin si (y < solum_summum + PES_LIBER)
+        {
+            /* iuxta terram nihil pendet: nullum latius quam quod infra
+             * est, neque loco motum */
+            a        = _minor(a, ante_a);
+            b        = _minor(b, ante_b);
+            motus_x  = 0.0f;
+            motus_z  = 0.0f;
+        }
+        ante_a = a;
+        ante_b = b;
         partes_x = a > crassum * 1.5f ? (_fortuna(q, clavis, VII,
             RIVUS_STRATI) < 0.35f + 0.1f * a / crassum ? II : I) : I;
         partes_z = b > crassum * 1.6f ? (_fortuna(q, clavis, VIII,
@@ -291,8 +341,10 @@ _pilam_addere (
                 {
                     perge;
                 }
-                /* saxum quod cecidit: numquam ex imo, rarum */
-                si (   partes_x * partes_z > I && n > I && _fortuna(q,
+                /* saxum quod cecidit: rarum, numquam iuxta terram
+                 * (moles supra foramen penderet) */
+                si (   partes_x * partes_z > I && n > I
+                    && y >= solum_summum + PES_LIBER && _fortuna(q,
                     clavis * IV + i * II + j, XI, RIVUS_STRATI)
                     < 0.22f * erosio)
                 {
@@ -359,10 +411,15 @@ _struem_parare (
             / II ? 0.94f : 0.5f + 0.36f * _fortuna(q, k, VI,
                 RIVUS_PILARUM));
 
-        _pilam_addere(q, v, k, margo + pars * 0.5f, lata * 0.3f
-            * (_fortuna(q, k, VII, RIVUS_PILARUM) - 0.5f), pars * 0.5f
-                - hiatus, lata * (0.75f + 0.25f * _fortuna(q, k, VIII,
-                    RIVUS_PILARUM)), alta);
+        f32 x       = margo + pars * 0.5f;
+        f32 z       = lata * 0.3f * (_fortuna(q, k, VII, RIVUS_PILARUM)
+            - 0.5f);
+        f32 semi_x  = pars * 0.5f - hiatus;
+        f32 semi_z  = lata * (0.75f + 0.25f * _fortuna(q, k, VIII,
+            RIVUS_PILARUM));
+
+        _pilam_addere(q, v, k, x, z, semi_x, semi_z, alta,
+            _solum_pilae(solum, x, z, semi_x, semi_z));
         margo += pars;
     }
     /* saxa iacentia, rotunda ut pilae */
