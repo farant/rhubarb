@@ -161,6 +161,16 @@ sceletus_legere (
              chorda* tituli,
             Piscina* piscina);
 
+/* ut sceletus_legere sine tonnis corporis et capitis, quae pretium fere
+ * totum sunt (radii CCLVI per omnia triangula, bis). sceletus_intra
+ * tum nihil intus invenit. Dum luditur haec vocetur */
+b32
+sceletus_ossa_legere (
+           Sceletus* s,
+    constans Statua* statua,
+             chorda* tituli,
+            Piscina* piscina);
+
 /* @matrices: statua->nodorum, ut statua_positura dat */
 vacuum
 sceletus_habitum_metiri (

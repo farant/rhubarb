@@ -572,7 +572,7 @@ _tonnam_legere (
 }
 
 b32
-sceletus_legere (
+sceletus_ossa_legere (
            Sceletus* s,
     constans Statua* statua,
              chorda* tituli,
@@ -659,6 +659,20 @@ sceletus_legere (
     }
     _plantam_legere(s, ZEPHYRUM);
     _plantam_legere(s, I);
+    redde VERUM;
+}
+
+b32
+sceletus_legere (
+           Sceletus* s,
+    constans Statua* statua,
+             chorda* tituli,
+            Piscina* piscina)
+{
+    si (!sceletus_ossa_legere(s, statua, tituli, piscina))
+    {
+        redde FALSUM;
+    }
     _tonnam_legere(s, s->nodi[SCELETUS_CORPUS], &s->corpus);
     _tonnam_legere(s, s->nodi[SCELETUS_CAPUT], &s->caput);
     redde VERUM;
