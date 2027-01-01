@@ -36,6 +36,7 @@
 /* latitudo minima crepidinis inter duos gradus rupis, in unitatibus:
  * corpus (radius 0.5) in ea stare et ex pariete emergere potest */
 #define TERRENUM_RUPIS_CREPIDO 3.0f
+#define TERRENUM_RUPIS_PARS_SUMMA VIII
 
 /* quot genera rupium una formula habet (humiles, altae) */
 #define TERRENUM_RUPIUM_GENERA II
@@ -549,6 +550,11 @@ nomen structura {
     /* species arborum: terrenum_speciem_addere sola scribit */
                    i32 specierum;
          TerrenumArbor species[TERRENUM_ARBORES_MAXIMAE];
+    /* locus rupium altus qui paucioribus punctis reticuli (unitatum
+     * integrarum) constat ad oram suam deprimitur, ne ut aculeus ex
+     * terra emineat. 0: omnes manent; summum
+     * TERRENUM_RUPIS_PARS_SUMMA */
+                   i32 rupis_pars_minima;
     /* VERUM: in terra longinqua facies praerupta tota saxum est
      * (rupes recta angustior est quam pixelum eius) */
                    b32 rupes_procul;
