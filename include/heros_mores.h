@@ -63,6 +63,8 @@ nomen structura {
 } HerosOtium;
 
 #define HEROIS_OTIUM_PRAEFIXUM  "otium_"
+/* otium sic incipiens sorte numquam venit: iussu tantum */
+#define HEROIS_IUSSU_PRAEFIXUM  "iussu_"
 #define HEROIS_OTII_BREVISSIMUM 1.5f
 #define HEROIS_OTII_LONGISSIMUM 12.0f
 

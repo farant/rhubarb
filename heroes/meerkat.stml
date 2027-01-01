@@ -1,0 +1,12 @@
+<figura titulus="meerkat">
+  <corpus caput="0.9"/>
+  <pars genus="suricata.caput"/>
+  <pars genus="suricata.truncus"/>
+  <pars genus="suricata.collare"/>
+  <pars genus="suricata.sibilus"/>
+  <pars genus="suricata.bracchia"/>
+  <pars genus="suricata.bracae"/>
+  <pars genus="suricata.crura"/>
+  <pars genus="suricata.cauda"/>
+  <pars genus="suricata.telescopium"/>
+</figura>

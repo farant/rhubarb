@@ -279,7 +279,8 @@ _usus (vacuum)
         stderr);
     fprintf(stderr,
         "-hortus starts in the garden of learned stones. -persona:\n"
-        "fox, rabbit, golem, raccoon, giraffe, mushroom, aviator.\n"
+        "fox, rabbit, golem, raccoon, giraffe, mushroom, aviator,"
+        " meerkat, arctic_fox.\n"
         "Learned characters are kept in " VIA_SERVATI "\n"
         "or in -possessiones PATH. -nota pretends that characters\n"
         "are learned, and saves nothing.\n"

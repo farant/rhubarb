@@ -1320,6 +1320,22 @@
     <ingressus genus="fasciculus" via="cantuale.stml"/>
     <exitus via="lib/cantuale_infixum.c" provenientia="regeneratio"/>
   </actio>
+  <!-- plagulae figurarum infixae: heroes/*.stml -> lib/heroes_infixi.c,
+       ludus figuras novas ex eis struit (heros_plagula) -->
+  <actio titulus="heroes_infixi" genus="generator">
+    <mandatum>
+      <verbum! (>./tools/heroes_infigere.sh
+    </mandatum>
+    <ingressus genus="fasciculus" via="tools/heroes_infigere.sh"/>
+    <ingressus genus="fasciculus" via="heroes/arctic_fox.stml"/>
+    <ingressus genus="fasciculus" via="heroes/fox.stml"/>
+    <ingressus genus="fasciculus" via="heroes/meerkat.stml"/>
+    <ingressus genus="fasciculus" via="heroes/mushroom.stml"/>
+    <ingressus genus="fasciculus" via="heroes/rabbit.stml"/>
+    <ingressus genus="fasciculus" via="heroes/raccoon.stml"/>
+    <ingressus genus="fasciculus" via="heroes/salamander.stml"/>
+    <exitus via="lib/heroes_infixi.c" provenientia="regeneratio"/>
+  </actio>
   <!-- liber carminum et instrumentarium infixi (sonus S6b, mos
        cantuale_infixum): carmina.stml + instrumentarium.stml ->
        lib/carmina_infixum.c -->
