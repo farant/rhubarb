@@ -5718,6 +5718,13 @@ _viatores_parare (
         fprintf(stderr, "ambulator: viatores desunt\n");
         redde;
     }
+    si (cursus->oppidum_valet)
+    {
+        imprimere("viatores: %d in oppido locum habent\n",
+            ambulator_viatores_oppido_dare(&cursus->viatores,
+                cursus->piscina, &cursus->oppidum,
+                cursus->oppidi_munia, cursus->vicani.vita));
+    }
     (vacuum)ambulator_viator_proximus(&cursus->viatores,
         ambulator_viatorum_tempus((i32)optiones->tempus.tempus_anni,
         ZEPHYRUM,
@@ -7920,7 +7927,11 @@ _terram_locare (
     }
     ambulator_castra_locare(&cursus->castra, cursus->pro.index);
     ambulator_stelas_locare(&cursus->stelae, cursus->pro.index);
-    ambulator_lapides_locare(&cursus->oppidi_lapides, cursus->pro.index);
+    si (!cursus->tuber)
+    {
+        ambulator_lapides_locare(&cursus->oppidi_lapides,
+            cursus->pro.index);
+    }
     _partem_finire(cursus, PARS_OPERA);
     _longinquam_addere(cursus, cursus->terra.longinqua);
     _longinquam_addere(cursus, cursus->terra.horizon);
@@ -7956,9 +7967,12 @@ _scaenam_implere (
         magnitudo(cursus->partium_fines));
     si (ambulator_in_terra(cursus))
     {
-        ambulator_lapides_curare(&cursus->oppidi_lapides,
-            cursus->terra.opifices, cursus->pro.sp,
-            scaena->oculus.locus);
+        si (!cursus->tuber)
+        {
+            ambulator_lapides_curare(&cursus->oppidi_lapides,
+                cursus->terra.opifices, cursus->pro.sp,
+                scaena->oculus.locus);
+        }
         _terram_locare(cursus);
         prima = I;
     }

@@ -226,11 +226,11 @@ viatores_creare (
             }
         }
         memset(q, ZEPHYRUM, magnitudo(*q));
-        a = par / finium;
-        b = par % finium;        q->phasis     =
-                                                 sors_f32(&sors);
+        a             = par / finium;
+        b             = par % finium;
+        q->phasis     = sors_f32(&sors);
         q->pars       = sors_f32(&sors);
-q->mane               = sors_f32(&sors) * MANE_MAXIMUM;
+        q->mane       = sors_f32(&sors) * MANE_MAXIMUM;
         q->semen      = (i32)(sors_f32(&sors) * 1048576.0f);
         q->celeritas  = 2.0f;
         q->origo      = a;
@@ -248,6 +248,17 @@ q->mane               = sors_f32(&sors) * MANE_MAXIMUM;
 /* ==================================================
  * Tempus
  * ================================================== */
+
+/* horae ambulatae in horas veras, ab eadem origine */
+interior f64
+_hora_vera (
+    f64 acta,
+    f64 horae_dies)
+{
+    f64 dies = floor(acta / horae_dies);
+
+    redde dies * 24.0 + acta - dies * horae_dies;
+}
 
 b32
 viatores_iter (
@@ -288,36 +299,42 @@ viatores_iter (
     dies   = fmod(dies, (f64)dies_anni);
     acta   = dies * horae_dies + (hora < 0.0 ? 0.0
         : hora > horae_dies ? horae_dies : hora);
-    annus     = (f64)dies_anni * horae_dies;    unitates  =
-                                                    (f64)a->celeritas * (f64)secundae_diei
-                                                        / 24.0;
-    longitudo = (annus * 0.5 - (f64)VIATORES_MORA) * unitates;
-    longitudo = longitudo > (f64)a->longitudo ? (f64)a->longitudo
+    annus      = (f64)dies_anni * horae_dies;
+    unitates   = (f64)a->celeritas * (f64)secundae_diei / 24.0;
+    longitudo  = (annus * 0.5 - (f64)VIATORES_MORA) * unitates;
+    longitudo  = longitudo > (f64)a->longitudo ? (f64)a->longitudo
         : longitudo;
-    itineris  = longitudo / unitates;
-/* quot circuitus toti in annum cadant; quod superest, mora est */
+    itineris   = longitudo / unitates;
+    /* quot circuitus toti in annum cadant; quod superest, mora est */
     circuitus  = floor(annus / (2.0 * (itineris + (f64)VIATORES_MORA)));
     circuitus  = annus / (circuitus < 1.0 ? 1.0 : circuitus);
     p          = fmod(acta + (f64)a->phasis * circuitus, circuitus);
 
     iter->directio = p < circuitus * 0.5 ? I : -I;
-    p -= iter->directio
-        > ZEPHYRUM ? 0.0 : circuitus * 0.5;iter->status   = p
-                                               >= itineris ? VIATOR_MORATUR
-                                                               : hora
-                                                                   < 0.0
-                                                                   || hora
-                                                                       > horae_dies ? VIATOR_PERNOCTAT
-                                                               : VIATOR_AMBULAT;
-    p              = p >= itineris ? 1.0 : p
-        / itineris;    iter->progressus = (f32)(((f64)a->longitudo
-                           - longitudo)
-                                                                * (f64)a->pars
-                                                                    + (iter->directio
-                                                                    > ZEPHYRUM ? p : 1.0
-                                                                        - p)
-                                                                * longitudo);
-redde VERUM;
+    p -= iter->directio > ZEPHYRUM ? 0.0 : circuitus * 0.5;
+    iter->unitates = (f32)unitates;
+    iter->mora = 0.0f;
+    iter->mora_tota = 0.0f;
+    si (p >= itineris)
+    {
+        f64 adventus = _hora_vera(acta - (p - itineris), horae_dies);
+
+        iter->status  = VIATOR_MORATUR;
+        iter->mora    = (f32)(dies * 24.0 + hora - adventus);
+        iter->mora_tota  = (f32)(_hora_vera(acta + circuitus * 0.5 - p,
+            horae_dies) - adventus);
+        p = 1.0;
+    }
+    alioquin
+    {
+        iter->status = hora < 0.0 || hora > horae_dies
+            ? VIATOR_PERNOCTAT : VIATOR_AMBULAT;
+        p /= itineris;
+    }
+    p = iter->directio > ZEPHYRUM ? p : 1.0 - p;
+    iter->progressus = (f32)(((f64)a->longitudo - longitudo)
+        * (f64)a->pars + p * longitudo);
+    redde VERUM;
 }
 
 b32
