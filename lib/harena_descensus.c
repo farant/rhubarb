@@ -7,6 +7,7 @@
 #define EXITUS_PROPE  2.4f     /* a medio scalae: iuxta capsam eius;
                                 * qui advenit paulo ultra stat */
 #define EXITUS_VERSUS 0.5f     /* cosinus: scalam spectat */
+#define SCAENAE_ADVENTUS XXX   /* tenebrae initii iam cesserunt */
 #define BELLI_PRAEDAE 0.3f     /* pars solita: turres semper necant */
 #define BELLI_NUMMI   40       /* solum unum: ultra nihil cadit */
 #define DUCIS_NUMMI   VI
@@ -196,6 +197,13 @@ harena_descensus_commilito_adest (
     constans HarenaDescensus* d)
 {
     redde d->in_bello && d->bellum->commilito.adest;
+}
+
+b32
+harena_descensus_scaena_agitur (
+    constans HarenaDescensus* d)
+{
+    redde d->in_bello && harena_bellum_scaena_agitur(d->bellum);
 }
 
 i32
@@ -702,6 +710,21 @@ _furtum_agere (
     redde _infra_pergere(d, pugna, mores, d->furtum->profunditas);
 }
 
+/* mundus stat dum eligitur aut scaena agitur: nihil novi pingitur aut sonat */
+interior vacuum
+_eventus_vacare (
+    HarenaDescensus* d,
+              Pugna* pugna)
+{
+    pugna->eventuum              = ZEPHYRUM;
+    d->iactus.missilia.eventuum  = ZEPHYRUM;
+    d->ictus.eventuum            = ZEPHYRUM;
+    d->merces.capti              = ZEPHYRUM;
+    d->merces.emit               = FALSUM;
+    d->merces.negat              = FALSUM;
+    pugna_elementa_eventus_vacare(&d->elementa.leges);
+}
+
 /* potentiae lusoris ut in hypogeo, 'facie' pro hypogeo data */
 interior HarenaDescensusEventus
 _bellum_agere (
@@ -716,6 +739,18 @@ _bellum_agere (
       PugnaAthleta  priores[PUGNA_ATHLETAE];
  HarenaMercesMores  mercium;
 
+    si (harena_bellum_scaena_agitur(b))
+    {
+        harena_bellum_scaenam_gradi(b, pugna, &leges,
+            voluntates[ZEPHYRUM].ictus || voluntates[ZEPHYRUM].saltus
+            || d->iactus.voluntates[ZEPHYRUM].iacit,
+            voluntates[ZEPHYRUM].fuga);
+        /* monita ab initio campi numerantur, non scaenae */
+        d->adventus = d->adventus > SCAENAE_ADVENTUS ? SCAENAE_ADVENTUS
+            : d->adventus;
+        _eventus_vacare(d, pugna);
+        redde HARENA_DESCENSUS_PERGIT;
+    }
     b->facies.vita_addita  = d->hypogeum.vita_addita;
     b->facies.amuleta      = d->hypogeum.amuleta;
     memcpy(priores, pugna->athletae, magnitudo(priores));
@@ -790,21 +825,6 @@ _auctus_addere (
         d->iactus.arci[k]         |= modi[TURBA_AUCTUS_ARCUS];
         d->ictus.lusores[k].modi  |= modi[TURBA_AUCTUS_ICTUS];
     }
-}
-
-/* mundus stat dum eligitur: nihil novi pingitur aut sonat */
-interior vacuum
-_eventus_vacare (
-    HarenaDescensus* d,
-              Pugna* pugna)
-{
-    pugna->eventuum              = ZEPHYRUM;
-    d->iactus.missilia.eventuum  = ZEPHYRUM;
-    d->ictus.eventuum            = ZEPHYRUM;
-    d->merces.capti              = ZEPHYRUM;
-    d->merces.emit               = FALSUM;
-    d->merces.negat              = FALSUM;
-    pugna_elementa_eventus_vacare(&d->elementa.leges);
 }
 
 interior HarenaDescensusEventus
