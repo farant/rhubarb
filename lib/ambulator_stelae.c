@@ -410,8 +410,31 @@ ambulator_stelae_curare (
         redde FALSUM;
     }
     a->regio = regio;
-    (vacuum)stelarum_indicem_curare(&a->index, regio, castra, x, z);
+    si (   a->index.quaeritur
+        && (a->opifices || quaestio_operis_currit(&a->opus)))
+    {
+        StelaeResponsum r;
+
+        stelae_responsum_incipere(&r, &a->index);
+        si (quaestio_operis_gradui(&a->opus, a->opifices, NIHIL,
+            stelae_responsum_quaerere, &r, magnitudo(r), regio))
+        {
+            (vacuum)stelae_responsum_ponere(&a->index, &r);
+        }
+    }
+    alioquin
+    {
+        (vacuum)stelarum_indicem_curare(&a->index, regio, castra, x,
+            z);
+    }
     redde _colligere(a, x, z);
+}
+
+b32
+ambulator_stelae_quaerit (
+    constans AmbulatorStelae* a)
+{
+    redde quaestio_operis_currit(&a->opus);
 }
 
 

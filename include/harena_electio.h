@@ -24,6 +24,10 @@
 #include "piscina.h"
 #include "tabula_pixelorum.h"
 
+/* quot lineae simul videantur: index_volvendus.h */
+#define HARENA_ELECTIONIS_ORDINES  IX          /* personae servatae */
+#define HARENA_ELECTIONIS_FIGURAE  VII         /* dum creatur */
+
 nomen enumeratio {
     HARENA_ELECTIO_INDEX = ZEPHYRUM,   /* servatae, deinde "nova" */
     HARENA_ELECTIO_SEPONENDA,          /* certusne es? */
@@ -54,6 +58,10 @@ nomen structura {
                     i32 linea;         /* servatae.numerus: nova */
                     i32 persona;       /* dum creatur */
                     i32 titulus;       /* index nominum */
+                    i32 ordo_primus;   /* linea summa quae videtur */
+                    i32 figura_prima;  /* item in figuris */
+                    b32 trahitur;      /* digitus indicem volvit */
+                    i32 tracta_ab;     /* linea summa, cum coepit */
                     b32 vetus;         /* creatio loculo veteri figuram
                                         * et nomen dat */
                     i32 locus;         /* electus */
@@ -90,6 +98,16 @@ harena_electio_tangere (
     HarenaElectio* e,
               s32  x,
               s32  y);
+
+/* digitus indicem volvit: tetigit ubi (@x, @y) et a tactu @deorsum motus
+ * est. Nihil eligitur. @tentus FALSUM cum nemo trahit */
+vacuum
+harena_electio_trahere (
+    HarenaElectio* e,
+              b32  tentus,
+              s32  x,
+              s32  y,
+              s32  deorsum);
 
 /* figura spectata; PERSONAE_LUDI: nemo */
 i32

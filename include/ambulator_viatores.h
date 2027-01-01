@@ -40,7 +40,23 @@
 nomen structura {
                 Statua* statua;
                    f32  celeritas;
+                   f32  scala;
+                   b32  corvus;       /* aliter meles */
 } AmbulatorViatoris;
+
+/* quid agat, ut de eo loquatur */
+enumeratio {
+    VIATORIS_VIA = 0,         /* ambulat in via insulae */
+    VIATORIS_AD_OPPIDUM,      /* item, et ad portam it */
+    VIATORIS_AB_OPPIDO,
+    VIATORIS_NOX,             /* iuxta viam pernoctat */
+    VIATORIS_FINIS,           /* in fine itineris moratur */
+    VIATORIS_INTUS,           /* ambulat in oppido */
+    VIATORIS_AREA,            /* quiescit, ordo DEVERSORIUM_* */
+    VIATORIS_TABERNA,
+    VIATORIS_PUTEUS,
+    VIATORIS_ACTIONES
+};
 
 nomen structura {
     /* quod pingitur */
@@ -71,6 +87,8 @@ nomen structura {
     /* in oppido: ubi satis diu moratur, portam intrat */
     s32 deversorium;      /* index; -I nullum */
     s32 porta;            /* finis eius: 0 originis, I metae */
+    s32 actio;            /* VIATORIS_* */
+    b32 loquitur;         /* vocans ponit: consistit, lusorem spectat */
 } AmbulatorViatorVisus;
 
 nomen structura {

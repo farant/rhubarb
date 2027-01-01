@@ -3,7 +3,7 @@
  *
  * Loculus primus est ipsum directorium harenae: qui ante hos loculos
  * ludebat, ibi artes et cursum iam habet, et nihil eius movetur. Ceteri
- * iuxta: <radix>/persona-2 ... persona-8. In quoque:
+ * iuxta: <radix>/persona-2 ... persona-32. In quoque:
  *   persona.txt                          figura et nomen
  *   artes.txt arcus.txt ictus.txt experientia.txt    (artes.h)
  *   cursus.txt                           (harena_reditus.h)
@@ -25,7 +25,7 @@
 #include "latina.h"
 #include "piscina.h"
 
-#define HARENA_PERSONARUM_LOCULI   VIII
+#define HARENA_PERSONARUM_LOCULI   XXXII
 #define HARENA_PERSONAE_VIA        C       /* octeti, fine incluso */
 #define HARENA_PERSONAE_RADIX      LXIV
 #define HARENA_PERSONAE_NOMEN      XXIV

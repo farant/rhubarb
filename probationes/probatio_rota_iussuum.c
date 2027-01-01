@@ -30,7 +30,7 @@ _sectio_iussa (
     i32 k;
 
     (vacuum)c;
-    CREDO_GRADUS("sine iussis non patet; nona recusatur");
+    CREDO_GRADUS("sine iussis non patet; undecimum recusatur");
     rota_vacare(&R);
     CREDO_FALSUM(rota_aperire(&R));
     CREDO_FALSUM(rota_patet(&R));

@@ -135,8 +135,9 @@ _cellam_gradui (
                        f32  x,
                        f32  z)
 {
-    s32 c_x;
-    s32 c_z;
+    Opifices* opifices;
+         s32  c_x;
+         s32  c_z;
 
     si (!antra_cellam_petere(&a->antra, x, z, &c_x, &c_z))
     {
@@ -156,7 +157,12 @@ _cellam_gradui (
             a->antra.pars, c_x, c_z);
         a->quaeritur = VERUM;
     }
-    si (antrum_quaestionem_gradui(&a->quaestio, regio, PUNCTA_QUADRI))
+    opifices = castella_loca_opifices(a->sedes);
+    si (opifices || quaestio_operis_currit(&a->opus)
+        ? quaestio_operis_gradui(&a->opus, opifices, a->sedes,
+            antrum_quaestionem_finire, &a->quaestio,
+            magnitudo(a->quaestio), regio)
+        : antrum_quaestionem_gradui(&a->quaestio, regio, PUNCTA_QUADRI))
     {
         (vacuum)antra_responsum_ponere(&a->antra, &a->quaestio);
         a->quaeritur = FALSUM;

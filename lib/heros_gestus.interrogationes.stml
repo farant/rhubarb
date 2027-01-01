@@ -1,0 +1,21 @@
+<interrogationes unitas="heros_gestus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I change the poses of a move while watching it?
+    <responsum symbolum="heros_gestum_scribere">bin/motus_officina
+      heroes/NAME.stml serves the page of bin/motus_inspector for one
+      character, with sliders for the poses. Every change goes into the
+      character file at once; a walker started with -figura and the same
+      file shows it.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I write one move into a character file without
+      touching the rest?
+    <responsum symbolum="heros_gestum_scribere">Give the text, the name of
+      the move and its poses. Only that one gestus element changes; comments
+      and spacing stay as they were. No poses at all takes the element away,
+      and the character uses the shared move again.</responsum>
+  </interrogatio>
+
+</interrogationes>

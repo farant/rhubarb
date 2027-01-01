@@ -10,6 +10,7 @@
 /* <aedilis corpus="lib/heros_vulpes.c"/> */
 
 #include "latina.h"
+#include "heros_partes.h"
 #include "piscina.h"
 #include "statua.h"
 
@@ -19,5 +20,9 @@
 Statua*
 heros_vulpes (
     Piscina* piscina);
+
+/* partes eius, ab aliis quoque figuris sumendae */
+constans HerosGenus*
+heros_vulpis_genus (vacuum);
 
 #endif /* HEROS_VULPES_H */

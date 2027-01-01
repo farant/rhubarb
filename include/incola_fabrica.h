@@ -8,7 +8,9 @@
  * et rostrum sine sutura currit, et tela ubique eiusdem grani est.
  *
  * Figura tota materiam UNAM et tabulam UNAM habet: pictio una per
- * articulum. Articuli nodi nudi sunt (statua.h: pelles nullae).
+ * articulum. Genera LUCENTIA (incola_fabrica_lucere) materiam alteram
+ * habent, quae lumen suum dat: pictio altera articulis eis solis.
+ * Articuli nodi nudi sunt (statua.h: pelles nullae).
  *
  * Puncta in spatio FIGURAE stantis scribuntur; fabrica ea in spatium
  * articuli redigit. Rotatio quietis articuli postea additur: figura
@@ -26,7 +28,7 @@
 
 #define INCOLA_ORDINES_MAXIMI    XVI
 #define INCOLA_COLUMNAE_MAXIMAE  XL
-#define INCOLA_ARTICULI_MAXIMI   XL
+#define INCOLA_ARTICULI_MAXIMI   XLVIII
 #define INCOLA_DENSITAS          44.0f  /* texella per unitatem */
 
 nomen structura IncolaFabrica IncolaFabrica;
@@ -47,6 +49,7 @@ nomen structura {
                    s32 y;         /* a summo regionis */
                    s32 latitudo;  /* ordinis huius, in texellis */
                    s32 altitudo;  /* regionis */
+       constans vacuum* notae;    /* incola_fabrica_notare; aut NIHIL */
 } IncolaTexellum;
 
 /* @rgb: III octeti scribendi */
@@ -55,6 +58,12 @@ nomen vacuum (*IncolaPictor)(
                                i32  genus,
           constans IncolaTexellum* texellum,
                                i8* rgb);
+
+/* punctum corporis communis ad corpus figurae trahit */
+nomen StereometriaVector (*IncolaDeformator)(
+       constans vacuum* ctx,
+                   s32  articulus,
+    StereometriaVector  punctum);
 
 /* regio tabulae iam picta, a superficie simili iterum adhibenda;
  * memset ZEPHYRUM = nondum picta */
@@ -78,6 +87,44 @@ nomen structura {
 IncolaFabrica*
 incola_fabrica_creare (
              Piscina* piscina,
+        IncolaPictor  pictor,
+     constans vacuum* ctx);
+
+/* genera picturae @genus et ultra LUCENT: materia emissiva, tabula
+ * eadem. Ante superficies vocetur; sine hoc nihil lucet, et pictor novus
+ * (incola_fabrica_pictorem_ponere) id finit */
+vacuum
+incola_fabrica_lucere (
+    IncolaFabrica* f,
+              i32  genus);
+
+/* quae pars pictori suo dicit, etiam si pictor tinctus interest: in
+ * texello quoque abhinc picto. Vivat dum pars fit */
+vacuum
+incola_fabrica_notare (
+       IncolaFabrica* f,
+     constans vacuum* notae);
+
+/* cardo articuli iam additi, a parte quae alium vult */
+vacuum
+incola_fabrica_cardinem_ponere (
+         IncolaFabrica* f,
+                   s32  articulus,
+    StereometriaVector  locus);
+
+/* Articuli et superficies abhinc additae per @deformatorem trahuntur;
+ * pictor locum communem videt, textura ad densitatem suam fit. NIHIL:
+ * ut scriptae sunt */
+vacuum
+incola_fabrica_deformare (
+           IncolaFabrica* f,
+        IncolaDeformator  deformator,
+         constans vacuum* ctx);
+
+/* superficies abhinc additas @pictor pingit */
+vacuum
+incola_fabrica_pictorem_ponere (
+       IncolaFabrica* f,
         IncolaPictor  pictor,
      constans vacuum* ctx);
 

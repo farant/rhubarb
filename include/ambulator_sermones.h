@@ -30,14 +30,30 @@
 #include "sermo_vicanorum.h"
 #include "statua_pictura.h"
 
+#define SERMO_HOSPITES_MAXIMI  LXIV
+
+/* HOSPES: viator. Index eius quadro in quadrum idem maneat */
+nomen structura {
+                   b32  adest;
+                Lingua  lingua;
+    constans character* ars;
+                   f32  x;            /* pedes */
+                   f32  y;
+                   f32  z;
+                   f32  scala;        /* corporis */
+} SermoHospes;
+
 nomen structura {
                b32 valet;
     SermoVicanorum sermo;
-      SermoVicanus vicani[INCOLA_VITA_MAXIMI];
-               f32 capita[INCOLA_VITA_MAXIMI];   /* supra pedes */
-               i32 occultus[INCOLA_VITA_MAXIMI]; /* ms post parietem */
+      SermoVicanus vicani[SERMO_VICANI_MAXIMI];
+               f32 capita[INCOLA_VITA_MAXIMI];    /* supra pedes */
+               i32 occultus[SERMO_VICANI_MAXIMI]; /* ms post parietem */
                i32 numerus;
+       SermoHospes hospites[SERMO_HOSPITES_MAXIMI];
+               i32 hospitum;
 } AmbulatorSermones;
+
 
 /* @semen: idem quo @vita creata est (artes inde sciuntur). @pictrix:
  * NIHIL licet (probationes). FALSUM: gens nulla loquitur */
@@ -49,6 +65,14 @@ ambulator_sermones_parare (
      constans character* programma,
                 Pictrix* pictrix,
                 Piscina* piscina);
+
+/* hospites huius quadri, ante ambulator_sermones_gradui; valent donec
+ * iterum dentur. @numerus ZEPHYRUM: nulli */
+vacuum
+ambulator_sermones_hospites_dare (
+       AmbulatorSermones* a,
+    constans SermoHospes* hospites,
+                     i32  numerus);
 
 /* SERMO_TEMPUS_* iuncta. @hora: 0 .. 24; infra 0: horologium nullum,
  * dies habetur */
@@ -87,6 +111,13 @@ ambulator_sermones_gradui (
                     i32  tempora,
                     b32  alius,
                     i32  ms);
+
+/* quis nunc audiatur: oculi eius in @oculi. Qui lusorem ipsum alloquitur
+ * ante colloquium. FALSUM: nemo */
+b32
+ambulator_sermonum_loquens (
+    constans AmbulatorSermones* a,
+            StereometriaVector* oculi);
 
 vacuum
 ambulator_sermones_pingere (

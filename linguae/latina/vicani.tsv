@@ -61,3 +61,18 @@ colloquium:cena:3	-	-	[piscis|Pisces] íterum?	Fish again?
 colloquium:nox:1	-	nox	Hora sera est.	The hour is late.
 colloquium:nox:2	-	nox	Ita. Bonam [nox|noctem].	Yes. Good night.
 colloquium:nox:3	-	nox	Bonam [nox|noctem].	Good night.
+# travelers on the roads (ambulator_viatores_sermones.h)
+viator-moratur	-	-	Bonum iter!	Have a good journey!
+viator-intus	-	-	Bonum iter!	Have a good journey!
+viator-it-ad	-	-	Ad [oppidum|óppidum] eo.	I'm going to town.
+viator-it-ad	-	-	In [oppidum|óppido] quiéscam.	I'll rest in town.
+viator-it-ab	-	-	Ex [oppidum|óppido] vénio.	I come from the town.
+viator-it	-	-	[via|Via] longa est, sed [pes|pedes] boni sunt.	The road is long, but my feet are good.
+viator-it	-	-	Lápides mília númerant.	The stones count the miles.
+viator-it	-	mane	Mane [via|via] quiéta est.	The road is quiet in the morning.
+viator-it	-	pluvia	[pluvia|Plúvia] cadit, sed eo.	Rain is falling, but I walk on.
+viator-it	-	hiems	[ventus|Ventus] in [via|via] frígidus est.	The wind is cold on the road.
+viator-nocte	-	-	Hic quiéscam. [cras|Cras] íterum eo.	I'll rest here. Tomorrow I walk on.
+viator-quiescit	-	-	[pes|Pedes] mei tandem quiéscunt.	My feet are resting at last.
+viator-quiescit-taberna	-	-	Bona est hæc tabérna.	This tavern is good.
+viator-quiescit-puteus	-	-	Post longam [via|viam] [aqua|aqua] [puteus|pútei] bona est.	Well water tastes good after a long road.

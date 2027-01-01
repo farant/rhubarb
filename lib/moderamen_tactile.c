@@ -447,6 +447,21 @@ moderamen_tactile_ictum (
 }
 
 b32
+moderamen_tactile_tractum (
+    constans ModeramenTactile* m,
+                          f32* ab_x,
+                          f32* ab_y,
+                          f32* x,
+                          f32* y)
+{
+    *ab_x  = m->otiosus.origo_x;
+    *ab_y  = m->otiosus.origo_y;
+    *x     = m->otiosus.x;
+    *y     = m->otiosus.y;
+    redde m->otiosus.tentus && m->otiosus.tractus;
+}
+
+b32
 moderamen_tactile_pressa (
     constans ModeramenTactile* m,
                           i32  index)

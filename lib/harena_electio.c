@@ -3,6 +3,7 @@
 #include "harena_electio.h"
 #include "chorda.h"
 #include "harena_fenestra.h"
+#include "index_volvendus.h"
 #include "peculium.h"
 #include "personae_ludi.h"
 #include <stdio.h>
@@ -16,7 +17,9 @@
 #define PAGINA_Y          4
 #define PAGINA_ALTITUDO   172
 #define ORDO_PRIMUS       19
-#define ORDINIS_SPATIUM   17           /* IX lineae capiuntur */
+#define ORDINIS_SPATIUM   17
+#define VIRGULAE_X        (PAGINA_X + PAGINA_LATITUDO - III)
+#define VIRGULAE_LATITUDO II
 #define ORDINIS_LITTERAE  17
 #define FIGURAE_SPATIUM   15
 #define NOMINIS_Y         126          /* figurae omnes supra */
@@ -35,6 +38,7 @@
 #define UMBRA       RGB(20, 24, 32)
 #define PAGINA      RGBA(12, 16, 24, 176)
 #define ELECTA      RGBA(70, 84, 104, 230)
+#define VIRGULA     RGB(150, 160, 172)
 
 
 /* ==================================================
@@ -68,14 +72,29 @@ _spectata (
     redde k < HARENA_PERSONARUM_LOCULI ? &e->servatae.loculi[k] : NIHIL;
 }
 
-/* servatae, et "nova" si loculus liber est */
+/* servatae, deinde una: "nova", aut plenum esse */
 interior i32
 _linearum (
     constans HarenaElectio* e)
 {
-    redde e->servatae.numerus
-        + (e->servatae.numerus < HARENA_PERSONARUM_LOCULI ? I
-        : ZEPHYRUM);
+    redde e->servatae.numerus + I;
+}
+
+interior b32
+_plenum (
+    constans HarenaElectio* e)
+{
+    redde e->servatae.numerus >= HARENA_PERSONARUM_LOCULI;
+}
+
+interior vacuum
+_fenestras_sequi (
+    HarenaElectio* e)
+{
+    e->ordo_primus   = index_volvendus_sequi(e->ordo_primus, e->linea,
+        HARENA_ELECTIONIS_ORDINES, _linearum(e));
+    e->figura_prima  = index_volvendus_sequi(e->figura_prima, e->persona,
+        HARENA_ELECTIONIS_FIGURAE, PERSONAE_LUDI);
 }
 
 /* nomen primum quo nemo adhuc utitur */
@@ -110,6 +129,19 @@ _creationem_aperire (
     e->vetus    = vetus;
     e->persona  = vetus ? _spectata(e)->persona : ZEPHYRUM;
     e->titulus  = _titulus_liber(&e->servatae);
+    _fenestras_sequi(e);
+}
+
+interior vacuum
+_novam_aperire (
+    HarenaElectio* e)
+{
+    si (_plenum(e))
+    {
+        e->monitum = "No room left. Remove one first";
+        redde;
+    }
+    _creationem_aperire(e, FALSUM);
 }
 
 b32
@@ -134,6 +166,7 @@ harena_electio_aperire (
             e->linea = k;
         }
     }
+    _fenestras_sequi(e);
     si (e->servatae.numerus == ZEPHYRUM)
     {
         _creationem_aperire(e, FALSUM);
@@ -216,9 +249,14 @@ _in_indice (
             e->linea = (e->linea + I) % n;
             frange;
         casus HARENA_ELECTIO_ELIGERE:
-            si (!s || s->vetus)
+            si (!s)
             {
-                _creationem_aperire(e, s != NIHIL);
+                _novam_aperire(e);
+                frange;
+            }
+            si (s->vetus)
+            {
+                _creationem_aperire(e, VERUM);
                 frange;
             }
             redde _intrare(e, _loculus(&e->servatae, e->linea),
@@ -266,13 +304,12 @@ _in_seponenda (
     }
 }
 
-HarenaElectioExitus
-harena_electio_agere (
+interior HarenaElectioExitus
+_in_modo (
          HarenaElectio* e,
     HarenaElectioActio  actio,
                Piscina* piscina)
 {
-    e->monitum = NIHIL;
     si (e->modus == HARENA_ELECTIO_CREATIO)
     {
         redde _in_creatione(e, actio, piscina);
@@ -283,6 +320,20 @@ harena_electio_agere (
         redde HARENA_ELECTIO_MANET;
     }
     redde _in_indice(e, actio, piscina);
+}
+
+HarenaElectioExitus
+harena_electio_agere (
+         HarenaElectio* e,
+    HarenaElectioActio  actio,
+               Piscina* piscina)
+{
+    HarenaElectioExitus exitus;
+
+    e->monitum  = NIHIL;
+    exitus      = _in_modo(e, actio, piscina);
+    _fenestras_sequi(e);
+    redde exitus;
 }
 
 i32
@@ -411,20 +462,24 @@ harena_electio_tangere (
     si (e->modus == HARENA_ELECTIO_INDEX)
     {
         linea = y / ORDINIS_SPATIUM;
-        si (linea < (s32)_linearum(e))
+        si (linea < (s32)HARENA_ELECTIONIS_ORDINES
+            && (i32)linea + e->ordo_primus < _linearum(e))
         {
-            e->linea = (i32)linea;
+            e->linea = (i32)linea + e->ordo_primus;
             si (e->linea == e->servatae.numerus)
             {
-                _creationem_aperire(e, FALSUM);
+                _novam_aperire(e);
             }
         }
         redde;
     }
     linea = y / FIGURAE_SPATIUM;
-    si (linea < (s32)PERSONAE_LUDI)
+    si (linea < (s32)HARENA_ELECTIONIS_FIGURAE)
     {
-        e->persona = (i32)linea;
+        si ((i32)linea + e->figura_prima < PERSONAE_LUDI)
+        {
+            e->persona = (i32)linea + e->figura_prima;
+        }
         redde;
     }
     y += ORDO_PRIMUS - II;
@@ -433,6 +488,39 @@ harena_electio_tangere (
         e->titulus = (e->titulus + (x < PAGINA_X + PAGINA_LATITUDO / II
             ? PERSONARUM_NOMINA - I : I)) % PERSONARUM_NOMINA;
     }
+}
+
+vacuum
+harena_electio_trahere (
+    HarenaElectio* e,
+              b32  tentus,
+              s32  x,
+              s32  y,
+              s32  deorsum)
+{
+    b32 creatio = e->modus == HARENA_ELECTIO_CREATIO;
+    s32 finis   = creatio ? NOMINIS_Y : PAGINA_Y + PAGINA_ALTITUDO;
+
+    si (   !tentus || e->modus == HARENA_ELECTIO_SEPONENDA
+        || x < PAGINA_X || x >= PAGINA_X + PAGINA_LATITUDO
+        || y < PAGINA_Y || y >= finis)
+    {
+        e->trahitur = FALSUM;
+        redde;
+    }
+    si (!e->trahitur)
+    {
+        e->trahitur   = VERUM;
+        e->tracta_ab  = creatio ? e->figura_prima : e->ordo_primus;
+    }
+    si (creatio)
+    {
+        e->figura_prima = index_volvendus_trahere(e->tracta_ab, deorsum,
+            FIGURAE_SPATIUM, HARENA_ELECTIONIS_FIGURAE, PERSONAE_LUDI);
+        redde;
+    }
+    e->ordo_primus = index_volvendus_trahere(e->tracta_ab, deorsum,
+        ORDINIS_SPATIUM, HARENA_ELECTIONIS_ORDINES, _linearum(e));
 }
 
 
@@ -525,6 +613,26 @@ _quid_habeat (
     sprintf(textus, "Level %d", s->gradus);
 }
 
+/* ubi fenestra in indice sit; index qui totus videtur nullam habet */
+interior vacuum
+_virgulam_pingere (
+    Penicillus* p,
+           i32  altitudo,
+           i32  prima,
+           i32  visae,
+           i32  omnes)
+{
+    i32 y;
+    i32 alta;
+
+    si (index_volvendus_virgula(prima, visae, omnes, altitudo, &y,
+        &alta))
+    {
+        _campum(p, VIRGULAE_X, ORDO_PRIMUS - II + y, VIRGULAE_LATITUDO,
+            alta, VIRGULA);
+    }
+}
+
 interior vacuum
 _indicem_pingere (
                  Penicillus* p,
@@ -535,9 +643,11 @@ _indicem_pingere (
           i32 k;
 
     _paginam(p, "Characters");
-    per (k = ZEPHYRUM; k < n; k++)
+    per (k = e->ordo_primus; k < n
+        && k < e->ordo_primus + HARENA_ELECTIONIS_ORDINES; k++)
     {
-        i32 y      = ORDO_PRIMUS + k * ORDINIS_SPATIUM;
+        i32 y      = ORDO_PRIMUS + (k - e->ordo_primus)
+            * ORDINIS_SPATIUM;
         i32 color  = k == e->linea ? AURUM : CLARUS;
         constans HarenaPersonaServata* s;
 
@@ -545,6 +655,15 @@ _indicem_pingere (
         {
             _campum(p, PAGINA_X + II, y - II, PAGINA_LATITUDO - IV,
                 ORDINIS_SPATIUM, ELECTA);
+        }
+        si (k == e->servatae.numerus && _plenum(e))
+        {
+            sprintf(linea, "List is full (%u)",
+                (insignatus integer)HARENA_PERSONARUM_LOCULI);
+            _textum(p, PAGINA_X + VI, y - II, color, linea);
+            _textum(p, PAGINA_X + VI, y + VI, PALLIDUS,
+                "remove one first");
+            perge;
         }
         si (k == e->servatae.numerus)
         {
@@ -558,6 +677,8 @@ _indicem_pingere (
         _quid_habeat(s, linea);
         _textum(p, PAGINA_X + VI, y + VI, PALLIDUS, linea);
     }
+    _virgulam_pingere(p, HARENA_ELECTIONIS_ORDINES * ORDINIS_SPATIUM,
+        e->ordo_primus, HARENA_ELECTIONIS_ORDINES, n);
 }
 
 interior vacuum
@@ -594,9 +715,10 @@ _creationem_pingere (
           i32 k;
 
     _paginam(p, e->vetus ? "Who is this?" : "New character");
-    per (k = ZEPHYRUM; k < PERSONAE_LUDI; k++)
+    per (k = e->figura_prima; k < PERSONAE_LUDI
+        && k < e->figura_prima + HARENA_ELECTIONIS_FIGURAE; k++)
     {
-        i32 y = ORDO_PRIMUS + k * FIGURAE_SPATIUM;
+        i32 y = ORDO_PRIMUS + (k - e->figura_prima) * FIGURAE_SPATIUM;
 
         si (k == e->persona)
         {
@@ -606,6 +728,8 @@ _creationem_pingere (
         _textum(p, PAGINA_X + VI, y + II, k == e->persona ? AURUM
             : CLARUS, persona_ludi(k)->monstrandus);
     }
+    _virgulam_pingere(p, HARENA_ELECTIONIS_FIGURAE * FIGURAE_SPATIUM,
+        e->figura_prima, HARENA_ELECTIONIS_FIGURAE, PERSONAE_LUDI);
     _medium(p, medium, NOMINIS_Y, PALLIDUS, "Name");
     _campum(p, PAGINA_X + II, NOMINIS_Y + IX, PAGINA_LATITUDO - IV,
         XVI, ELECTA);
@@ -638,6 +762,7 @@ _claves (
         casus HARENA_ELECTIO_INDEX:
         ordinarius:
             redde _spectata(e) ? "Enter play   J remove   Esc quit"
+                : _plenum(e) ? "Esc quit"
                 : "Enter create   Esc quit";
     }
 }

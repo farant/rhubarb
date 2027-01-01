@@ -432,6 +432,147 @@ _sectio_tangere (
     CREDO_VERUM(E.modus == AMBULATOR_ELECTIO_CREATIO);
 }
 
+/* loculi omnes pleni. Ante XXXII personas VIII erant: servata VIII
+ * prima ut tum scripta hic quoque stant et manent */
+interior vacuum
+_sectio_plenum (
+    CredoContextus* c)
+{
+    TabulaPixelorum* t = tabula_pixelorum_creare_nuda(c->piscina, CCCXX,
+        CLXXX);
+          character  via[DCCC];
+                i32  k;
+
+    per (k = ZEPHYRUM; k < AMBULATOR_SERVATA_MAXIMA; k++)
+    {
+               Possessiones  p;
+        LudusServatusStatus  status;
+       PossessionesServatae* s;
+                  character  nomen_eius[XVI];
+
+        si (k == ZEPHYRUM)
+        {
+            strcpy(via, PRIMA);
+        }
+        alioquin
+        {
+            sprintf(via, "%.400s/persona-%u.volumen", credo_area(c),
+                (insignatus integer)(k + I));
+        }
+        sprintf(nomen_eius, "Proba %u", (insignatus integer)(k + I));
+        s = possessiones_aperire(via, c->piscina, &p, &status);
+        CREDO_NON_NIHIL(s);
+        possessiones_nominare(&p, "fox", nomen_eius);
+        p.peculium.nummi = (s32)k;
+        CREDO_VERUM(possessiones_servare(s, &p, (s64)(M + k)));
+        possessiones_claudere(s);
+
+        si (k == VII)
+        {
+            CREDO_GRADUS("VIII servata: locus novae manet");
+            CREDO_VERUM(ambulator_electio_aperire(&E, PRIMA, NIHIL));
+            CREDO_AEQUALIS_I32(E.servata.numerus, VIII);
+            CREDO_AEQUALIS_I32(E.electa, VII);
+            CREDO_AEQUALIS_I32(E.ordo_primus, ZEPHYRUM);
+            (vacuum)_agere(ELECTIO_ACTIO_DEORSUM);
+            CREDO_AEQUALIS_I32(E.ordo_primus, I);
+            (vacuum)_agere(ELECTIO_ACTIO_ELIGERE);
+            CREDO_VERUM(E.modus == AMBULATOR_ELECTIO_CREATIO);
+        }
+    }
+
+    CREDO_GRADUS("novissima electa videtur, etsi ultima est");
+    CREDO_VERUM(ambulator_electio_aperire(&E, PRIMA, NIHIL));
+    CREDO_AEQUALIS_I32(E.servata.numerus, AMBULATOR_SERVATA_MAXIMA);
+    CREDO_AEQUALIS_I32(E.electa, AMBULATOR_SERVATA_MAXIMA - I);
+    CREDO_AEQUALIS_I32(E.ordo_primus, AMBULATOR_SERVATA_MAXIMA
+        - AMBULATOR_ELECTIONIS_ORDINES);
+    per (k = ZEPHYRUM; k < AMBULATOR_SERVATA_MAXIMA; k++)
+    {
+        CREDO_AEQUALIS_S32(E.servata.servata[k].visum.p.peculium.nummi,
+            (s32)k);
+    }
+
+    CREDO_GRADUS("linea ultima plenum esse dicit, nihil creat");
+    (vacuum)_agere(ELECTIO_ACTIO_DEORSUM);
+    CREDO_AEQUALIS_I32(E.electa, AMBULATOR_SERVATA_MAXIMA);
+    CREDO_NIHIL(E.monitum);
+    CREDO_VERUM(_agere(ELECTIO_ACTIO_ELIGERE)
+        == AMBULATOR_ELECTIO_MANET);
+    CREDO_VERUM(E.modus == AMBULATOR_ELECTIO_INDEX);
+    CREDO_NON_NIHIL(E.monitum);
+    (vacuum)_agere(ELECTIO_ACTIO_SEPONERE);
+    CREDO_VERUM(E.modus == AMBULATOR_ELECTIO_INDEX);
+
+    CREDO_GRADUS("fenestra electam semper tenet, in utramque partem");
+    per (k = ZEPHYRUM; k < II * AMBULATOR_SERVATA_MAXIMA + V; k++)
+    {
+        (vacuum)_agere(ELECTIO_ACTIO_DEORSUM);
+        CREDO_VERUM(E.electa >= E.ordo_primus && E.electa
+            < E.ordo_primus + AMBULATOR_ELECTIONIS_ORDINES);
+    }
+    per (k = ZEPHYRUM; k < II * AMBULATOR_SERVATA_MAXIMA + V; k++)
+    {
+        (vacuum)_agere(ELECTIO_ACTIO_SURSUM);
+        CREDO_VERUM(E.electa >= E.ordo_primus && E.electa
+            < E.ordo_primus + AMBULATOR_ELECTIONIS_ORDINES);
+    }
+    tabula_pixelorum_vacare(t, ZEPHYRUM);
+    ambulator_electio_pingere(&E, t, c->piscina);
+
+    CREDO_GRADUS("digitus volvit: electa manet, linea visa tangitur");
+    CREDO_VERUM(ambulator_electio_aperire(&E, PRIMA, PRIMA));
+    ambulator_electio_trahere(&E, VERUM, 250, 150, -38);
+    ambulator_electio_trahere(&E, VERUM, 250, 150, -57);
+    CREDO_AEQUALIS_I32(E.ordo_primus, III);
+    ambulator_electio_trahere(&E, FALSUM, ZEPHYRUM, ZEPHYRUM, ZEPHYRUM);
+    CREDO_AEQUALIS_I32(E.ordo_primus, III);
+    CREDO_AEQUALIS_I32(E.electa, ZEPHYRUM);
+    CREDO_VERUM(E.modus == AMBULATOR_ELECTIO_INDEX);
+    ambulator_electio_tangere(&E, 250, 44);
+    CREDO_AEQUALIS_I32(E.electa, IV);
+    ambulator_electio_trahere(&E, VERUM, 100, 150, -57);
+    CREDO_AEQUALIS_I32(E.ordo_primus, III);
+    (vacuum)_agere(ELECTIO_ACTIO_SEPONERE);
+    ambulator_electio_trahere(&E, VERUM, 250, 150, -57);
+    CREDO_AEQUALIS_I32(E.ordo_primus, III);
+    (vacuum)_agere(ELECTIO_ACTIO_REDIRE);
+    CREDO_AEQUALIS_I32(E.servata.numerus, AMBULATOR_SERVATA_MAXIMA);
+
+    CREDO_GRADUS("linea plena tacta monet, creationem non aperit");
+    ambulator_electio_trahere(&E, VERUM, 250, 150, -9000);
+    ambulator_electio_trahere(&E, FALSUM, ZEPHYRUM, ZEPHYRUM, ZEPHYRUM);
+    ambulator_electio_tangere(&E, 250, 19 + 19 * 7 + 4);
+    CREDO_AEQUALIS_I32(E.electa, AMBULATOR_SERVATA_MAXIMA);
+    CREDO_VERUM(E.modus == AMBULATOR_ELECTIO_INDEX);
+    CREDO_NON_NIHIL(E.monitum);
+
+    CREDO_GRADUS("una seposita, nova iterum licet, in loco vacuo");
+    CREDO_VERUM(ambulator_electio_aperire(&E, PRIMA, via));
+    (vacuum)_agere(ELECTIO_ACTIO_SEPONERE);
+    (vacuum)_agere(ELECTIO_ACTIO_ELIGERE);
+    CREDO_AEQUALIS_I32(E.servata.numerus, AMBULATOR_SERVATA_MAXIMA - I);
+    CREDO_VERUM(strcmp(E.servata.libera, via) == ZEPHYRUM);
+    (vacuum)_agere(ELECTIO_ACTIO_DEORSUM);
+    (vacuum)_agere(ELECTIO_ACTIO_ELIGERE);
+    CREDO_VERUM(E.modus == AMBULATOR_ELECTIO_CREATIO);
+    CREDO_VERUM(_agere(ELECTIO_ACTIO_ELIGERE)
+        == AMBULATOR_ELECTIO_INTRAT);
+    CREDO_VERUM(strcmp(E.via, via) == ZEPHYRUM);
+
+    CREDO_GRADUS("figura electa quoque semper videtur");
+    (vacuum)_agere(ELECTIO_ACTIO_REDIRE);
+    E.modus = AMBULATOR_ELECTIO_CREATIO;
+    per (k = ZEPHYRUM; k < II * PERSONAE_LUDI + V; k++)
+    {
+        (vacuum)_agere(ELECTIO_ACTIO_SURSUM);
+        CREDO_VERUM(E.persona >= E.figura_prima && E.persona
+            < E.figura_prima + AMBULATOR_ELECTIONIS_FIGURAE);
+        CREDO_VERUM(E.figura_prima + AMBULATOR_ELECTIONIS_FIGURAE
+            <= PERSONAE_LUDI);
+    }
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "creatio", _sectio_creatio, _locum_parare, NIHIL, NIHIL, NIHIL },
     { "vetus", _sectio_vetus, _locum_parare, NIHIL, NIHIL, NIHIL },
@@ -439,6 +580,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
         NIHIL },
     { "seponere", _sectio_seponere, _locum_parare, NIHIL, NIHIL,
         NIHIL },
+    { "plenum", _sectio_plenum, _locum_parare, NIHIL, NIHIL, NIHIL },
     { "claves", _sectio_claves, _locum_parare, NIHIL, NIHIL, NIHIL },
     { "tangere", _sectio_tangere, _locum_parare, NIHIL, NIHIL, NIHIL },
     { "pictura", _sectio_pictura, _locum_parare, NIHIL, NIHIL, NIHIL },

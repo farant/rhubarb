@@ -9,6 +9,12 @@
  * eligit: aqua, arbores, locus ignotus et quod vocans negat (domus)
  * vitantur, crepidines amantur. Nulla licet: nulli circuli.
  *
+ * SPATIUM ET VERSURA: persona plene versa gyrum facit cuius radius est
+ * celeritas / versura (18 / 2.6 = 7 unitates; 30: XII). Umbra triplo
+ * latius vertitur, et circuli tam procul inter se stant ut persona quae
+ * post circulum 0.6 s recta pergit (celeriter vecta 0.3 s) proximum
+ * tamen capiat.
+ *
  * AUREI: ubi crepido in via est, umbra eam iterum adit onere pleno et
  * paulo ante eam emisso; tres circuli in arcu illo stant, tam alte ut
  * unda sine onere eos non attingat.
@@ -67,6 +73,7 @@ nomen structura {
 nomen structura {
     b32 activi;
     b32 catenae;           /* tempus et multiplicator */
+    f32 spatium;           /* unitates viae inter circulos */
     f32 tempus;            /* secundae inter circulos, initio */
     f32 tempus_minimum;
     f32 tempus_decrementum; /* per circulum catenae */

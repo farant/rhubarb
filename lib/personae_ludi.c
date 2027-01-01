@@ -4,8 +4,8 @@
 #include <string.h>
 
 /* portata: telum vulpis et cuniculae 1.6 attingit, ceterorum manus aut
- * tela 1.0 ad 1.4. Vulpes, cunicula, procyon, fungus domi
- * facti sunt (heros_plagula.h) */
+ * tela 1.0 ad 1.4. Vulpes, cunicula, procyon, fungus, suricata
+ * domi facti sunt (heros_plagula.h) */
 hic_manens constans PersonaLudi PERSONAE[PERSONAE_LUDI] = {
     { "fox", "Fox tinkerer", "statuae/fox-remade.glb", 0.0f,
       "fox-remade" },
@@ -20,7 +20,9 @@ hic_manens constans PersonaLudi PERSONAE[PERSONAE_LUDI] = {
     { "mushroom", "Mushroom man", "statuae/mushroom-remade.glb", -0.3f,
       "mushroom-remade" },
     { "aviator", "Child aviator", "statuae/child-aviator.glb", -0.6f,
-      "child-aviator" }
+      "child-aviator" },
+    { "meerkat", "Meerkat lookout", "statuae/meerkat.glb", 0.0f,
+      "meerkat" }
 };
 
 nomen structura {
@@ -40,7 +42,8 @@ hic_manens constans character* constans NOMINA[PERSONARUM_NOMINA] = {
     "Barnaby", "Poppy", "Fergus", "Nettle", "Otis", "Marigold", "Rowan",
     "Thistle", "Basil", "Maple", "Finn", "Clementine", "Bertram",
     "Fern", "Humphrey", "Sorrel", "Tilly", "Gus", "Primrose", "Wren",
-    "Oakley", "Biscuit", "Felix", "Daisy", "Bartholomew"
+    "Oakley", "Biscuit", "Felix", "Daisy", "Bartholomew", "Flow",
+    "Turnip", "Rutabaga", "Crumbles", "Freckles", "Hockey", "Nubs"
 };
 
 constans character*

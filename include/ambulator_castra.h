@@ -42,6 +42,7 @@
 #include "statua.h"
 #include "statua_locatae.h"
 #include "statua_pictura.h"
+#include "quaestio_operis.h"
 #include "terrenum.h"
 
 /* tentoria diversa: struuntur cum primum opus est, deinde manent */
@@ -70,6 +71,7 @@ nomen structura {
     /* castella ex semine: loca ab itinere non pendent (aut NIHIL:
      * regio data ipsa) */
            CastellaLoca* sedes;
+         QuaestioOperis  opus;
      AmbulatorTentorium  tentoria[AMBULATOR_CASTRA_TENTORIA];
         MercatorPictura  mercator;
           MercesPictura  merces;

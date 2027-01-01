@@ -198,6 +198,32 @@ _hypogeum_curare (
         &cursus->tactus.tactile, cursus->tactus.activus);
 }
 
+/* digitus indicem personarum volvit */
+interior vacuum
+_electionem_trahere (
+    Cursus* cursus)
+{
+    f32 ab_x;
+    f32 ab_y;
+    f32 x;
+    f32 y;
+    b32 tentus;
+
+    tentus = moderamen_tactile_tractum(&cursus->tactus.tactile, &ab_x,
+            &ab_y, &x, &y)
+        && cursus->pro.pictrix
+        && _in_tabulam(cursus, cursus->artium.scriptura, &ab_x, &ab_y)
+        && _in_tabulam(cursus, cursus->artium.scriptura, &x, &y);
+    si (!tentus && !cursus->electio->trahitur)
+    {
+        redde;
+    }
+    ambulator_electio_trahere(cursus->electio, tentus,
+        tentus ? (s32)ab_x : ZEPHYRUM, tentus ? (s32)ab_y : ZEPHYRUM,
+        tentus ? (s32)(y - ab_y) : ZEPHYRUM);
+    ambulator_pingendum_ponere(&cursus->ambulator);
+}
+
 vacuum
 ambulator_nexus_tactus_curare (
     Cursus* cursus)
@@ -228,6 +254,10 @@ ambulator_nexus_tactus_curare (
             _statum_legere(cursus, &status);
         }
         ambulator_pingendum_ponere(&cursus->ambulator);
+    }
+    si (status.personae && !status.rota)
+    {
+        _electionem_trahere(cursus);
     }
     si (status.rota)
     {

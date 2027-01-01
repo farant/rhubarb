@@ -34,6 +34,8 @@
 nomen structura {
               i32 nodus;       /* os quod membrum fert */
     PannusMembrum forma;
+              i32 sola;        /* I + index nodi quem solum tangit; 0:
+                                * omnes */
 } PannusStatuaMembrum;
 
 /* res rigida (pera) quae in panno iacet: pannus tumens eam foras
@@ -61,6 +63,19 @@ nomen structura {
           PannusStatuaInnixum  innixum;
                           b32  humi;       /* vestis longa: ora infra
                                             * plantas non cadit */
+                          b32 tubi;       /* nodus quisque tubus clausus est
+                                            * cum axe suo (braca); medium
+                                            * neglegitur */
+                          i32 superius[PANNUS_NODI_MAXIMI];
+                          i32 inferius[PANNUS_NODI_MAXIMI];
+                                           /* tubi: membra (indices) quae
+                                            * supra et infra flexum
+                                            * sequitur */
+                          f32 flexus;     /* altitudo genus */
+                          f32 coxa;       /* altitudo coxae: supra eam
+                                            * tubi sedem sequuntur */
+                          f32 lenitas;    /* quanta altitudine circa
+                                            * flexum misceantur */
                   PannusMores mores;
 } PannusStatuaForma;
 

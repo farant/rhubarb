@@ -1063,6 +1063,7 @@ interior vacuum
 _bracchium (
     IncolaFabrica* f,
               i32  latus,
+              i32  quid,
       IncolaRegio* regiones)
 {
     hic_manens constans HerosLinea MANICA[VI] = {
@@ -1097,25 +1098,36 @@ _bracchium (
     StereometriaVector pollex[III];
     f32 radii[III];
 
-    heros_lineas(f, superior, P_TUNICA, x, MANICA, VI, XII, 0.0f,
-        &regiones[ZEPHYRUM]);
-    heros_lineas(f, superior + I, P_TUNICA, x, INFERIOR, VII, XII, 0.0f,
-        &regiones[I]);
-    heros_lineas(f, superior + I, P_PILUS_NIGER, x, CARPUS, III, X,
-        0.10f,
-        &regiones[II]);
-    heros_lineas(f, manus, P_PILUS_NIGER, x, MANUS, VI, X, 0.10f,
-        &regiones[III]);
-    pollex[ZEPHYRUM]  = _v(x - s * 0.02f, 1.50f, 0.09f);
-    pollex[I]         = _v(x - s * 0.05f, 1.44f, 0.150f);
-    pollex[II]        = _v(x - s * 0.06f, 1.38f, 0.160f);
-    radii[ZEPHYRUM]   = 0.045f;
-    radii[I]          = 0.040f;
-    radii[II]         = 0.0f;
-    heros_tubum(f, manus, P_PILUS_NIGER, pollex, radii, III, VI,
-        &regiones[IV]);
-    _ungues(f, manus, x, 1.325f, 0.03f, 0.055f, IV, VERUM,
-        &regiones[V]);
+    si (quid & HEROS_MANICAE)
+    {
+        heros_lineas(f, superior, P_TUNICA, x, MANICA, VI, XII, 0.0f,
+            &regiones[ZEPHYRUM]);
+        heros_lineas(f, superior + I, P_TUNICA, x, INFERIOR, VII, XII,
+            0.0f,
+            &regiones[I]);
+    }
+    si (quid & HEROS_MANUS)
+    {
+        si (quid == HEROS_MANUS)
+        {
+            heros_cubitum(f, superior + I, P_PILUS_NIGER, latus);
+        }
+        heros_lineas(f, superior + I, P_PILUS_NIGER, x, CARPUS, III, X,
+            0.10f,
+            &regiones[II]);
+        heros_lineas(f, manus, P_PILUS_NIGER, x, MANUS, VI, X, 0.10f,
+            &regiones[III]);
+        pollex[ZEPHYRUM]  = _v(x - s * 0.02f, 1.50f, 0.09f);
+        pollex[I]         = _v(x - s * 0.05f, 1.44f, 0.150f);
+        pollex[II]        = _v(x - s * 0.06f, 1.38f, 0.160f);
+        radii[ZEPHYRUM]   = 0.045f;
+        radii[I]          = 0.040f;
+        radii[II]         = 0.0f;
+        heros_tubum(f, manus, P_PILUS_NIGER, pollex, radii, III, VI,
+            &regiones[IV]);
+        _ungues(f, manus, x, 1.325f, 0.03f, 0.055f, IV, VERUM,
+            &regiones[V]);
+    }
 }
 
 interior vacuum
@@ -1657,7 +1669,8 @@ heros_vulpes (
     _focale(f);
     per (k = ZEPHYRUM; k < II; k++)
     {
-        _bracchium(f, k, regiones);
+        _bracchium(f, k, HEROS_MANICAE | HEROS_MANUS,
+            regiones);
         _crus(f, k, regiones + VI);
     }
     _caudam(f);
@@ -1681,4 +1694,113 @@ heros_vulpes (
         statua->nodi[HEROIS_BACULUM].scala = _v(0.0f, 0.0f, 0.0f);
     }
     redde statua;
+}
+
+
+/* ==================================================
+ * Partes
+ * ================================================== */
+
+interior vacuum
+_pars_bracchiorum (
+    IncolaFabrica* f)
+{
+    IncolaRegio regiones[VIII];
+
+    memset(regiones, ZEPHYRUM, magnitudo(regiones));
+    _bracchium(f, ZEPHYRUM, HEROS_MANICAE | HEROS_MANUS,
+        regiones);
+    _bracchium(f, I, HEROS_MANICAE | HEROS_MANUS,
+        regiones);
+}
+
+interior vacuum
+_pars_manicarum (
+    IncolaFabrica* f)
+{
+    IncolaRegio regiones[VIII];
+
+    memset(regiones, ZEPHYRUM, magnitudo(regiones));
+    _bracchium(f, ZEPHYRUM, HEROS_MANICAE, regiones);
+    _bracchium(f, I, HEROS_MANICAE, regiones);
+}
+
+interior vacuum
+_pars_manuum (
+    IncolaFabrica* f)
+{
+    IncolaRegio regiones[VIII];
+
+    memset(regiones, ZEPHYRUM, magnitudo(regiones));
+    _bracchium(f, ZEPHYRUM, HEROS_MANUS, regiones);
+    _bracchium(f, I, HEROS_MANUS, regiones);
+}
+
+interior vacuum
+_pars_crurum (
+    IncolaFabrica* f)
+{
+    IncolaRegio regiones[VIII];
+
+    memset(regiones, ZEPHYRUM, magnitudo(regiones));
+    _crus(f, ZEPHYRUM, regiones);
+    _crus(f, I, regiones);
+}
+
+interior vacuum
+_pars_sarcinae (
+    IncolaFabrica* f)
+{
+    IncolaRegio baculum;
+
+    memset(&baculum, ZEPHYRUM, magnitudo(baculum));
+    _arcam(f);
+    _suspensa(f);
+    _sartaginem(f, 2.36f, -0.62f, 0.150f);
+    _sartaginem(f, 2.14f, -0.88f, 0.125f);
+    _tabulas(f);
+    _onera(f);
+    _patinam(f);
+    _lora(f);
+    _saccum(f);
+    /* baculum sarcinae alligatum cum ea venit et abit */
+    _baculum(f, HEROIS_BACULUM_SARCINAE, _v(-0.60f, 3.02f, -0.94f),
+        _v(0.0f, -1.0f, 0.0f), &baculum);
+}
+
+interior vacuum
+_pars_baculi (
+    IncolaFabrica* f)
+{
+    IncolaRegio baculum;
+
+    memset(&baculum, ZEPHYRUM, magnitudo(baculum));
+    _baculum(f, HEROIS_BACULUM, heros_articuli_locus(HEROIS_BACULUM),
+        _v(0.0f, -1.0f, 0.0f), &baculum);
+}
+
+hic_manens constans HerosPars PARTES[] = {
+    { "caput", _caput, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
+    { "pilleus", _pilleum, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
+    { "truncus", _truncum, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
+    { "vestis", _tunicam, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
+    { "focale", _focale, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
+    { "bracchia", _pars_bracchiorum, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
+    { "manicae", _pars_manicarum, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
+    { "manus", _pars_manuum, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
+    { "crura", _pars_crurum, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
+    { "cauda", _caudam, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
+    { "sarcina", _pars_sarcinae, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
+    { "baculum", _pars_baculi, 0.0f, -1, { 0.0f, 0.0f, 0.0f } }
+};
+
+hic_manens constans HerosGenus GENUS = {
+    "vulpes", _pingere, PARTES,
+    (i32)(magnitudo(PARTES) / magnitudo(PARTES[ZEPHYRUM]))
+};
+
+constans HerosGenus*
+heros_vulpis_genus (vacuum)
+{
+    redde &GENUS;
 }
