@@ -267,3 +267,9 @@ the test counts them. Rivers and lakes moved a little and the pinned
 numbers changed: on the 1024 island 248 counted lakes became 130 (38503
 cells to 32897), 368 rivers became 337. Coast, ranges and the main
 rivers are as before.
+
+## 2027-01-01 - the flood's heap carries its keys
+
+`_inundare` runs four times at the start of the walker and was the largest single function of the start (570 of 2,600 samples). Each heap comparison read two island-wide arrays through the cell number. The key (water level above, 16-bit order number below) now lies in the heap itself. The heap's steps are unchanged on purpose: two cells can have equal keys, and then the shape of the heap decides which comes first. A 4-way heap or a different tie-break would move rivers.
+
+Together with `fixus_radix` (two divisions instead of 32 steps, corrected with the squares, no floating point) the start to the first frame on the mini goes from 5.90 to 5.24 s (three pairs, run in turn). 18 pictures byte-identical.
