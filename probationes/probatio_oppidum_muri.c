@@ -180,7 +180,16 @@ _sectio_eadem (
 
             si (a)
             {
+                i32 picta = ZEPHYRUM;
+                i32 j;
+
                 n++;
+                per (j = ZEPHYRUM; j < a->partium; j++)
+                {
+                    picta += a->partes[j].indicum;
+                }
+                /* tabulae obscurae non pinguntur */
+                CREDO_VERUM(picta > ZEPHYRUM && picta < a->indicum);
                 CREDO_VERUM(b && a->verticum == b->verticum
                     && memcmp(a->positiones, b->positiones,
                            (memoriae_index)a->verticum * III
