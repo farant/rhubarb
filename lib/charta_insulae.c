@@ -13,6 +13,8 @@
 #include "orbis_flumen.h"
 #include "orbis_insula.h"
 #include "orbis_insulae_loca.h"
+#include "orbis_viae.h"
+#include "terrenum_viae.h"
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
@@ -36,6 +38,8 @@
 #define ANTRUM_NOTUM     130.0f
 /* undae maris ad CXXX pixela a litore: tantum extra tesseram legitur */
 #define MARGO_CAMPI      160
+#define VIAE_GRADUS      3.0f      /* pixela inter puncta viae ductae */
+#define VIAE_MAXIMAE     D
 #define LATUS_CAMPI      (CHARTA_TESSERA + II * MARGO_CAMPI)
 #define SEMIS_CAMPI      (LATUS_CAMPI / II + VI)
 
@@ -81,6 +85,14 @@ nomen structura {
     Arca  arca;
 } Rupes;
 
+/* viae in chartam: puncta per VIAE_GRADUS */
+nomen structura {
+     f32* puncta;
+     s32  numerus;
+     s32  genus;       /* ORBIS_VIA_* */
+    Arca  arca;
+} Semita;
+
 nomen structura ChartaTabula Tabula;
 
 structura ChartaTabula {
@@ -125,6 +137,8 @@ structura ChartaTabula {
                       s32  ducendorum_maxima;
                    Flumen* flumina;
                       s32  fluminum;
+                   Semita* viae;
+                      s32  viarum;
                     Rupes* rupes;
                       s32  rupium;
                       f32  cataractae[CATARACTAE_MAXIMAE * II];
@@ -723,6 +737,33 @@ _campos_parare (
     redde VERUM;
 }
 
+/* NIHIL: insula sine viis */
+interior constans TerrenumVias*
+_viae_regionis (
+    constans Tabula* t)
+{
+    redde t->regio->via.quaerere == terrenum_vias_quaerere
+        ? (constans TerrenumVias*)t->regio->via.datum : NIHIL;
+}
+
+interior vacuum
+_loca_viarum_addere (
+    Tabula* t)
+{
+                            s32  n;
+    constans TerrenumViarumLocus* l =
+        terrenum_vias_loca(_viae_regionis(t), &n);
+                            s32  k;
+
+    per (k = ZEPHYRUM; l && k < n; k++)
+    {
+        _opus_addere(t, l[k].x, l[k].z,
+            l[k].genus == (i32)TERRENUM_VIARUM_PORTUS
+                ? (i32)CHARTA_SIGNUM_PORTUS
+                : (i32)CHARTA_SIGNUM_OPPIDUM, (i32)k + LXXXIX);
+    }
+}
+
 ChartaFundus*
 charta_fundum_facere (
                 Piscina* piscina,
@@ -761,6 +802,7 @@ charta_fundum_facere (
     {
         redde NIHIL;
     }
+    _loca_viarum_addere(t);
     _prospectum_ponere(t);
     si (!_campos_parare(t))
     {
@@ -1164,6 +1206,68 @@ _flumina_parare (
         r->acumen       = u->origo == ORBIS_FINIS_LACUS ? 0.8f : 0.30f;
         r->arca         = _arcam(q, n);
     }
+}
+
+/* viae in puncta; arbores et rupes locum eis dant */
+interior b32
+_vias_parare (
+    Tabula* t)
+{
+    constans TerrenumVias* v = _viae_regionis(t);
+                      f32  gradus = VIAE_GRADUS / t->scala;
+                      s32  k;
+
+    t->viae = (Semita*)piscina_allocare(t->piscina, VIAE_MAXIMAE
+        * magnitudo(Semita));
+    si (!t->viae)
+    {
+        redde FALSUM;
+    }
+    per (k = ZEPHYRUM; t->viarum < VIAE_MAXIMAE
+        && terrenum_vias_genus(v, k) >= ZEPHYRUM;
+        k++)
+    {
+           f32  longa  = terrenum_vias_longitudo(v, k);
+           s32  n      = (s32)(longa / gradus) + II;
+        Semita* s      = &t->viae[t->viarum];
+           s32  j;
+
+        s->genus    = terrenum_vias_genus(v, k);
+        s->numerus  = ZEPHYRUM;
+        s->puncta   = (f32*)piscina_allocare(t->piscina,
+            (memoriae_index)(n * II) * magnitudo(f32));
+        si (!s->puncta)
+        {
+            redde FALSUM;
+        }
+        per (j = ZEPHYRUM; j < n; j++)
+        {
+            f32 iter = longa * (f32)j / (f32)(n - I);
+            f32 x;
+            f32 z;
+            f32 d_x;
+            f32 d_z;
+            f32 dimidium;
+
+            si (terrenum_vias_iter(v, k, iter, &x, &z, &d_x, &d_z,
+                &dimidium))
+            {
+                f32* p = s->puncta + s->numerus * II;
+
+                p[ZEPHYRUM]  = _px(t, x);
+                p[I]         = _py(t, z);
+                _tenere(t, p[ZEPHYRUM], p[I] + 7.0f * t->magnum, 7.0f,
+                    10.0f * t->magnum);
+                s->numerus++;
+            }
+        }
+        si (s->numerus > I)
+        {
+            s->arca = _arcam(s->puncta, s->numerus);
+            t->viarum++;
+        }
+    }
+    redde VERUM;
 }
 
 nomen structura {
@@ -1689,7 +1793,9 @@ charta_consilium_facere (
     per (k = ZEPHYRUM; k < t->operum; k++)
     {
         constans Opus* o = &t->opera[k];
-                  f32  r = o->signum == CHARTA_SIGNUM_CASTELLUM ? 34.0f
+                  f32  r = o->signum == CHARTA_SIGNUM_CASTELLUM
+                      || o->signum == CHARTA_SIGNUM_OPPIDUM ? 34.0f
+                      : o->signum == CHARTA_SIGNUM_PORTUS ? 20.0f
                       : o->signum
                           == CHARTA_SIGNUM_CASTRA ? 18.0f : 0.0f;
 
@@ -1723,6 +1829,10 @@ charta_consilium_facere (
             _tenere(t, _px(t, t->opera[k].x), _py(t, t->opera[k].z)
                 + 8.0f, 13.0f * t->magnum, 12.0f * t->magnum);
         }
+    }
+    si (!_vias_parare(t))
+    {
+        redde NIHIL;
     }
     _rupes_parare(t);
     redde t;
@@ -2360,6 +2470,180 @@ _flumina_ducere (
     }
 }
 
+/* puncta a .. b viae: plena linea, aut partes 'plena' cum hiatu. Post
+ * quodque punctum unum, ut puncta acuta ne fiant */
+interior vacuum
+_lineam_viae (
+                Tabula* t,
+      constans  Semita* v,
+ constans ChartaStilus* s,
+                   s32  plena,
+                   s32  vacua)
+{
+    s32 a;
+
+    si (plena == ZEPHYRUM)
+    {
+        charta_ducere(t->charta, s, v->puncta, v->numerus);
+        redde;
+    }
+    per (a = ZEPHYRUM; a + I < v->numerus; a += plena + vacua)
+    {
+                 f32* p = v->puncta + a * II;
+                 s32  n = a + plena < v->numerus ? plena + I
+                     : v->numerus - a;
+                Arca  q = _arcam(p, n);
+
+        si (_tangit(t->charta, &q, 12.0f))
+        {
+            charta_ducere(t->charta, s, p, n);
+        }
+    }
+}
+
+/* medium, directio, semis longitudinis in pixelis: signum etiam ponti
+ * brevi legi debet */
+interior f32
+_transitum_locare (
+                   constans Tabula* t,
+    constans TerrenumViaeTransitus* u,
+                               f32  imum,
+                               f32* c,
+                               f32* d)
+{
+    f32 d_x    = (u->x1 - u->x0) * t->scala * 0.5f;
+    f32 d_y    = (u->z1 - u->z0) * t->scala * 0.5f;
+    f32 longa  = (f32)sqrt((f64)(d_x * d_x + d_y * d_y)) + 0.0001f;
+
+    c[ZEPHYRUM]  = _px(t, (u->x0 + u->x1) * 0.5f);
+    c[I]         = _py(t, (u->z0 + u->z1) * 0.5f);
+    d[ZEPHYRUM]  = d_x / longa;
+    d[I]         = d_y / longa;
+    redde longa > imum ? longa : imum;
+}
+
+/* quadrangulum circa medium: semis longus l, semis latus w */
+interior vacuum
+_quadrangulum (
+    constans f32* c,
+    constans f32* d,
+             f32  l,
+             f32  w,
+             f32* p)
+{
+    s32 k;
+
+    per (k = ZEPHYRUM; k < IV; k++)
+    {
+        f32 a = k == ZEPHYRUM || k == III ? -l : l;
+        f32 b = k < II ? -w : w;
+
+        p[k * II]      = c[ZEPHYRUM] + d[ZEPHYRUM] * a - d[I] * b;
+        p[k * II + I]  = c[I] + d[I] * a + d[ZEPHYRUM] * b;
+    }
+}
+
+interior vacuum
+_transitus_ducere (
+                            Tabula* t,
+    constans TerrenumViaeTransitus* u)
+{
+             f32  m     = t->magnum;
+             b32  pons  = u->genus == (i32)ORBIS_TRANSITUS_PONS;
+             f32  c[II];
+             f32  d[II];
+             f32  p[VIII];
+             f32  l = _transitum_locare(t, u, (pons ? 8.0f : 7.0f) * m,
+                 c, d);
+             f32  w = (u->via_genus == (i32)ORBIS_VIA_SEMITA ? 3.2f
+                 : 4.6f) * m;
+            Arca  a;
+    ChartaStilus  s = charta_stilus(CHARTA_RUBRUM, 2.5f);
+             s32  k;
+
+    a.x0 = a.x1 = c[ZEPHYRUM];
+    a.y0 = a.y1 = c[I];
+    si (!_tangit(t->charta, &a, l + 24.0f * m))
+    {
+        redde;
+    }
+    s.tremor          = 0.3f;
+    s.acumen_primum   = s.acumen_ultimum = 0.9f;
+    si (!pons)
+    {
+        /* VADUM: via in aqua puncta tantum */
+        _quadrangulum(c, d, l, 3.0f * m, p);
+        charta_tegere(t->charta, p, IV);
+        s.latitudo = 3.2f;
+        per (k = -I; k <= I; k++)
+        {
+            f32 x = c[ZEPHYRUM] + d[ZEPHYRUM] * l * 0.62f * (f32)k;
+            f32 y = c[I] + d[I] * l * 0.62f * (f32)k;
+
+            charta_lineam(t->charta, &s, x - d[ZEPHYRUM] * 1.3f,
+                y - d[I] * 1.3f, x + d[ZEPHYRUM] * 1.3f,
+                y + d[I] * 1.3f);
+        }
+        redde;
+    }
+    _quadrangulum(c, d, l, w, p);
+    charta_tegere(t->charta, p, IV);
+    charta_lineam(t->charta, &s, c[ZEPHYRUM] - d[ZEPHYRUM] * (l + 3.0f),
+        c[I] - d[I] * (l + 3.0f), c[ZEPHYRUM] + d[ZEPHYRUM] * (l
+        + 3.0f), c[I] + d[I] * (l + 3.0f));
+    per (k = -I; k <= I; k += II)
+    {
+        /* latus pontis, alae foras */
+        f32 q[VIII];
+        s32 j;
+
+        per (j = ZEPHYRUM; j < IV; j++)
+        {
+            f32 x = j == ZEPHYRUM ? -l - 3.4f * m : j == I ? -l
+                : j == II ? l : l + 3.4f * m;
+            f32 y = (f32)k * (j == I || j == II ? w : w + 3.4f * m);
+
+            q[j * II]      = c[ZEPHYRUM] + d[ZEPHYRUM] * x - d[I] * y;
+            q[j * II + I]  = c[I] + d[I] * x + d[ZEPHYRUM] * y;
+        }
+        charta_ducere(t->charta, &s, q, IV);
+    }
+}
+
+/* VIA plena; CALLIS secta; SEMITA punctis */
+interior vacuum
+_vias_ducere (
+    Tabula* t)
+{
+    constans TerrenumViaeTransitus* u;
+                               s32  n = ZEPHYRUM;
+                               s32  k;
+
+    per (k = ZEPHYRUM; k < t->viarum; k++)
+    {
+        constans Semita* v = &t->viae[k];
+           ChartaStilus  s = charta_stilus(CHARTA_RUBRUM,
+               v->genus == (s32)ORBIS_VIA_STRATA ? 3.8f
+               : v->genus == (s32)ORBIS_VIA_COMMUNIS ? 3.3f
+               : v->genus == (s32)ORBIS_VIA_CALLIS ? 2.7f : 2.3f);
+           b32  plena = v->genus >= (s32)ORBIS_VIA_COMMUNIS;
+
+        si (!_tangit(t->charta, &v->arca, 12.0f))
+        {
+            perge;
+        }
+        s.tremor          = plena ? 0.8f : 0.3f;
+        s.acumen_primum   = s.acumen_ultimum = 0.9f;
+        _lineam_viae(t, v, &s, plena ? ZEPHYRUM
+            : v->genus == (s32)ORBIS_VIA_CALLIS ? III : I, II);
+    }
+    u = terrenum_vias_transitus(_viae_regionis(t), &n);
+    per (k = ZEPHYRUM; u && k < n; k++)
+    {
+        _transitus_ducere(t, &u[k]);
+    }
+}
+
 interior vacuum
 _rupes_ducere (
     Tabula* t)
@@ -2482,16 +2766,22 @@ interior vacuum
 _opera_ducere (
     Tabula* t)
 {
+    hic_manens constans i32 SIGNA[V] = {
+        CHARTA_SIGNUM_ANTRUM, CHARTA_SIGNUM_CASTRA,
+        CHARTA_SIGNUM_CASTELLUM, CHARTA_SIGNUM_PORTUS,
+        CHARTA_SIGNUM_OPPIDUM
+    };
+    hic_manens constans f32 ALTA[V] = {
+        15.0f, 27.0f, 50.0f, 34.0f, 46.0f
+    };
     s32 gyrus;
     s32 k;
 
-    /* antra, deinde castra, deinde castella: maius supra */
-    per (gyrus = II; gyrus >= ZEPHYRUM; gyrus--)
+    /* antra, castra, castella, portus, oppidum: maius supra */
+    per (gyrus = ZEPHYRUM; gyrus < V; gyrus++)
     {
-        i32 signum = gyrus == II ? CHARTA_SIGNUM_ANTRUM : gyrus == I
-            ? CHARTA_SIGNUM_CASTRA : CHARTA_SIGNUM_CASTELLUM;
-        f32 h      = (gyrus == II ? 15.0f : gyrus == I ? 27.0f : 50.0f)
-            * t->magnum;
+        i32 signum = SIGNA[gyrus];
+        f32 h      = ALTA[gyrus] * t->magnum;
 
         per (k = ZEPHYRUM; k < t->operum; k++)
         {
@@ -2607,6 +2897,7 @@ constans ChartaSilva* constans* silvae,
         }
         _mare_ducere(t, campi[ZEPHYRUM], campi[I]);
         _flumina_ducere(t);
+        _vias_ducere(t);
         _ignota_tollere(t);
         _rupes_ducere(t);
         n = _ducenda_colligere(t, silvae, ducenda);

@@ -758,6 +758,15 @@ terrenum_formas_perpetuas_tenere (
     TerrenumForma* formae,
               i32  capacitas);
 
+/* forma posita opera alia (antra, gigantes) a puncto arcet: ubi pondus
+ * habet. Forma PERPETUA (oppidum) circulum latiorem tenet quam terra eius:
+ * ubi sedes servantur (opera.servatum), terra servata sola arcet */
+b32
+terrenum_formae_arcent (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z);
+
 /* altitudo NUDA: sine forma posita (qui formam ponit basim eius hinc
  * sumit) */
 f32

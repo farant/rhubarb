@@ -1255,6 +1255,7 @@ A small Italian hill town on a steep slope: a watchtower on top, rows of houses 
 | Module | What it is for | Start with |
 |---|---|---|
 | `oppidum` | Plans the town from a seed and the real ground: lanes, stairs, houses, church, gates. No shapes. | `oppidum_struere(piscina, &praecepta, altitudo, datum)` |
+| `oppidum_muri` | One house of the town as a wall of real stones (courses, corners, doors and windows). | `oppidum_domum_lapidare(piscina, oppidum, &house, 0.05, &out)` |
 | `oppidum_apparatus` | Describes the town as a plain place (walls, doors, lanes, sun) and asks the household rules (`apparatus`) what stands where. | `oppidum_apparatum_struere(piscina, oppidum, rete, NIHIL)` |
 | `oppidum_campana` | Where the bells hang: the two arches of the church front. | `oppidum_campanam_locare(oppidum, 0, &place)` |
 | `oppidum_caminus` | Where the chimney of a house stands, for the model and for its smoke. | `oppidum_caminum_locare(house, &place)` |
@@ -1319,7 +1320,7 @@ The walker itself.
 | `ambulator_schisti` | The schist fins and ridges near the walking player: set in the ground, built on worker threads, drawn and walked on. | `ambulator_schisti_curare(&s, x, z, quieta)` |
 | `ambulator_graniti` | The big granite domes of the island: grown out of the real slope, built on one worker of their own, drawn and climbed. | `ambulator_graniti_incipere(&g, piscina, loca, n, &regio, radius, 1, dimissio, ctx)` |
 | `ambulator_charta` | The filling-in map inside the walker, what each character has explored, and the time it costs the game thread. | `ambulator_chartam_curare(&a, piscina, opifices, &regio, orbis, x, z)` every frame |
-| `charta_insulae` | The inked map of the island in square pieces that join exactly: what goes where, what the traveller has seen, and one piece as a picture. | `charta_fundum_facere(piscina, &fons)`, then `charta_consilium_facere`, `charta_silvam_facere`, `charta_tesseram_facere` |
+| `charta_insulae` | The inked map of the island in square pieces that join exactly: what goes where (also roads, bridges, fords, the town and the port), what the traveller has seen, and one piece as a picture. | `charta_fundum_facere(piscina, &fons)`, then `charta_consilium_facere`, `charta_silvam_facere`, `charta_tesseram_facere` |
 | `charta_visus` | The map on screen: opens over the game, drag and zoom by gamepad, keyboard and mouse, an arrow where you stand. | `charta_visum_aperire(&v)`, `charta_visum_agere(&v, viva, ms)`, `charta_visum_pingere(&v, viva, latitudo, altitudo)` |
 | `charta_viva` | The same map filling in as you walk: all drawing in background jobs, one at a time, only the pieces that changed. | `charta_vivam_curare(v, x, z)` every frame |
 | `ambulator_servata` | The list of saved characters: one file each, in one folder, the first being the file the walker always had. Nothing is deleted; a removed one is renamed. | `ambulator_servata_legere(&s, prima)` |
@@ -1356,6 +1357,7 @@ The walker itself.
 | `ambulator_vallis` | Makes the big granite shapes of the test valley, several at once, and places them. | `ambulator_vallem_gignere(&locus, -1, piscina, NIHIL, NIHIL)` |
 | `ambulator_sermones` | Lets the villagers of the walker speak: badgers Japanese, crows Latin. | `ambulator_sermones_parare(&a, vita, semen, argv[0], pictrix, piscina)` |
 | `ambulator_fumaria` | Which chimney of the hill town smokes at which hour: bakery before dawn, smithy while working, homes toward evening (-fumaria 0 for none). | `ambulator_fumaria_curare(&f, hora, x, z, ventus, ms)` |
+| `ambulator_lapides` | Real stones on the town houses nearest to the eye: built by a worker, given back when far. | `ambulator_lapides_curare(&a, opifices, sp, eye)`, then `ambulator_lapides_locare(&a, index)` |
 | `ambulator_puteus` | The town well's bucket and rope: down, filled and up again in time with the hands of the villager who draws water. | `ambulator_puteum_gradui(&p, vita, seconds)`, then `ambulator_puteum_locare(&p, eye, index)` |
 | `ambulator_oppidum` | Loads the town as the player walks up and gives its memory back afterwards; from afar a simple town without textures. | `ambulator_oppidum_curare(&a, workers, x, z)` each frame, then `ambulator_oppidum_opera` |
 | `ambulator_lumina` | The hill town and the merchants' camps at night: lanterns, lit windows, forge and oven, and a halo for far lights. On by default (3); setting pictura.nox or -lumina-foris: 0 off, 1 glow, 2 light and shadow, 3 bounced light. The Potato picture never goes above 1. | `ambulator_lumina_locare(&a, elevatio, minuta, tempus, index)` |
@@ -1366,6 +1368,7 @@ The walker itself.
 | `tools/ambulator` | The program: its options, loop and drawing. | `bin/ambulator -h` |
 | `tools/charta` | The program: draws the inked map of the island as a picture, whole or as known after a walk. | `bin/charta -imago map.png -iter 0,0,500,300` |
 | `tools/servata_conferre` | The program: lists what differs between two saved characters. | `bin/servata_conferre a.volumen b.volumen` |
+| `tools/servatum_adde` | The program: copies a character from a separate save into a free slot of the game's saves; the source and the full slots stay as they are. | `bin/servatum_adde separate.volumen possessiones.volumen` |
 
 ### `tiro`
 

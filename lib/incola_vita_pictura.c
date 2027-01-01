@@ -6,7 +6,7 @@
 #include <string.h>
 
 IncolaVitaPictura*
-incola_vitae_picturam_creare (
+incola_vitae_picturam_differre (
                 Piscina* piscina,
     constans IncolaVita* vita)
 {
@@ -39,27 +39,83 @@ incola_vitae_picturam_creare (
     {
         redde NIHIL;
     }
+    p->figurae = (IncolaVitaeFigura*)piscina_allocare_ordinatum(
+        piscina, (memoriae_index)vita->incolarum
+            * magnitudo(IncolaVitaeFigura), VIII);
+    si (!p->figurae)
+    {
+        redde NIHIL;
+    }
     per (k = 0; k < vita->incolarum; k++)
     {
-        constans IncolaePraescriptum* q
-            = &vita->incolae[k].praescriptum;
+        constans VitaIncola* a = &vita->incolae[k];
 
-        p->paratae[k] = FALSUM;
-        p->statuae[k] = incola_struere(q, piscina);
-        si (   !p->statuae[k]
-            || !incola_motus_addere(p->statuae[k], q, piscina))
-        {
-            redde NIHIL;
-        }
+        p->paratae[k]               = FALSUM;
+        p->figurae[k].praescriptum  = a->praescriptum;
         /* soli laborantes opera sciunt: ceteris memoria parcitur */
-        si (   (vita->incolae[k].operarius || vita->incolae[k].munus
-            == VITA_MUNUS_PISTOR)
-            && !incola_opera_addere(p->statuae[k], q, piscina))
+        p->figurae[k].opera         = a->operarius || a->munus
+            == VITA_MUNUS_PISTOR;
+    }
+    redde p;
+}
+
+Statua**
+incola_vitae_statuas_struere (
+    constans IncolaVitaPictura* p,
+                       Piscina* piscina)
+{
+     Statua** s;
+        s32   k;
+
+    si (!p || !piscina)
+    {
+        redde NIHIL;
+    }
+    s = (Statua**)piscina_conari_allocare_ordinatum(piscina,
+        (memoriae_index)INCOLA_VITA_MAXIMI * magnitudo(Statua*), VIII);
+    per (k = 0; s && k < p->vita->incolarum; k++)
+    {
+        constans IncolaePraescriptum* q = &p->figurae[k].praescriptum;
+
+        s[k] = incola_struere(q, piscina);
+        si (   !s[k] || !incola_motus_addere(s[k], q, piscina)
+            || (p->figurae[k].opera
+                && !incola_opera_addere(s[k], q, piscina)))
         {
             redde NIHIL;
         }
     }
-    redde p;
+    redde s;
+}
+
+vacuum
+incola_vitae_statuas_dare (
+    IncolaVitaPictura*  p,
+               Statua** statuae)
+{
+    s32 k;
+
+    si (p && statuae)
+    {
+        per (k = 0; k < p->vita->incolarum; k++)
+        {
+            p->statuae[k] = statuae[k];
+        }
+        p->structae = VERUM;
+    }
+}
+
+IncolaVitaPictura*
+incola_vitae_picturam_creare (
+                Piscina* piscina,
+    constans IncolaVita* vita)
+{
+    IncolaVitaPictura* p = incola_vitae_picturam_differre(piscina,
+        vita);
+
+    incola_vitae_statuas_dare(p, incola_vitae_statuas_struere(p,
+        piscina));
+    redde p && p->structae ? p : NIHIL;
 }
 
 vacuum
@@ -71,7 +127,7 @@ incola_vitam_locare (
 {
     s32 k;
 
-    si (!p || !index)
+    si (!p || !index || !p->structae)
     {
         redde;
     }

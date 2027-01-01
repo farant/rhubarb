@@ -20,6 +20,7 @@
 /* <aedilis corpus="lib/ambulator_mundi.c"/> */
 
 #include "latina.h"
+#include "mundus_solum.h"
 #include "possessiones.h"
 #include "terrenum.h"
 
@@ -43,6 +44,7 @@ nomen structura {
     s32 initium_x;
     s32 initium_z;
     s32 gyrus;
+    s32 oppidum;         /* semen oppidi in rupe fluminis; 0: nullum */
 } AmbulatorMundusDatum;
 
 /* @insula: optio -insula, aut AMBULATOR_INSULA_TACITA: ordinarius */
@@ -81,7 +83,8 @@ ambulator_mundi_locum_notare (
        Possessiones* p,
                 f32  x,
                 f32  z,
-                s32  gyrus);
+                s32  gyrus,
+                b32  oppidum);
 
 /* locus servatus postquam terra mutata est: si nunc sub aqua aut in
  * praerupto est, ad solum siccum planumque proximum movetur; aliter
@@ -92,6 +95,34 @@ ambulator_mundi_locum_notare (
 b32
 ambulator_mundi_solum_tutum (
     constans TerrenumRegio* regio,
+                       f32* x,
+                       f32* z);
+
+/*
+ * ambulator_mundi_locum_liberum - locus proximus ubi corpus stet
+ *
+ * Servatum ex terra priore nunc in pariete, in domo, in fossa viae aut
+ * in aere iacere potest. Locus bonus intactus manet; aliter proximus
+ * intra AMBULATOR_MUNDI_LIBERUM quaeritur: primum in solo ipso (via,
+ * hortus) unde in octo unitates exiri potest, deinde in quolibet.
+ *
+ * @solum: tabula gressus circa locum
+ * @regio: solum nudum
+ * @vetus: VERUM si oppidum nondum stabat: tum tectum super locum
+ *         natum locus bonus non est. Praeruptum aut aqua quae ante
+ *         oppidum iam ibi erat locum bonum non tollit, nec quidquam
+ *         extra terram oppidi
+ *
+ * Redde: FALSUM si nusquam prope stari potest (@x, @z manent)
+ */
+#define AMBULATOR_MUNDI_LIBERUM  32.0f
+
+b32
+ambulator_mundi_locum_liberum (
+      constans MundusSolum* solum,
+    constans TerrenumRegio* regio,
+                       f32  radius,
+                       b32  vetus,
                        f32* x,
                        f32* z);
 

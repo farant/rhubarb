@@ -13,6 +13,7 @@
 #define CHORTIS_CLIVUS       320     /* soli a via, maxime */
 #define CHORTIS_MARGO        640     /* ubi solum in clivum redit */
 #define CHORTIS_TRITUM       (FIXUS_UNUM / VIII)
+#define CHORTIS_A_VIIS       (III * U) /* ab aliena via */
 #define PASSUS_FACIEI  XVI
 #define SUB_ARCU       (U * XIX / V)
 #define PARIETES       IV          /* sedes liberae: directiones */
@@ -251,6 +252,7 @@ _chortem_probare (
                 || z >= (OPPIDUM_SOLI_SUMMUM + OPPIDUM_SOLI_LONGITUDO
                        - III) * U
                 || oppidum_tritum(o, x, z) >= CHORTIS_TRITUM
+                || oppidum_ab_alienis(o, x, z) < CHORTIS_A_VIIS
                 || oppidum_obstaculum(o, x, z) < II * U)
             {
                 redde FALSUM;

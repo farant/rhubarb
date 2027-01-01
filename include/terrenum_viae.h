@@ -111,6 +111,40 @@ terrenum_vias_punctum (
                       f32* d_x,
                       f32* d_z);
 
+/* ORBIS_VIA_*; -I si index pravus (viae: 0, 1 .. donec -I) */
+s32
+terrenum_vias_genus (
+    constans TerrenumVias* viae,
+                      s32  index);
+
+/* LOCA ad quae viae ferunt, chartae nota: nihil in terra mutant */
+enumeratio {
+    TERRENUM_VIARUM_OPPIDUM = 0,
+    TERRENUM_VIARUM_PORTUS
+};
+
+#define TERRENUM_VIARUM_LOCI_MAXIMI  XVI
+
+nomen structura {
+    f32 x;             /* unitates */
+    f32 z;
+    i32 genus;         /* TERRENUM_VIARUM_* */
+} TerrenumViarumLocus;
+
+/* antequam operarii legant. FALSUM: plena */
+b32
+terrenum_vias_locum_addere (
+    TerrenumVias* viae,
+             f32  x,
+             f32  z,
+             i32  genus);
+
+/* NIHIL et 0 si nulla */
+constans TerrenumViarumLocus*
+terrenum_vias_loca (
+    constans TerrenumVias* viae,
+                      s32* numerus);
+
 /* quantum via (orbis: viae[index]) summum fodiatur et aggeretur, et
  * clivus eius maximus; ad probandum. FALSUM: index pravus */
 b32

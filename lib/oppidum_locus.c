@@ -593,3 +593,36 @@ oppidum_retis_locus (
         mundi[II]        = v.z;
     }
 }
+
+/* OppidumAltitudo: spatium ab alienis */
+interior s32
+_ab_alienis (
+    constans vacuum* datum,
+                s32  x,
+                s32  z)
+{
+    constans OppidumLocus* locus = (constans OppidumLocus*)datum;
+        TerrenumViaeLocus  via;
+                      f32  p[III];
+
+    oppidum_retis_locus(locus, x, ZEPHYRUM, z, p);
+    si (!locus->alienae.quaerere(locus->alienae.datum, p[ZEPHYRUM],
+        p[II], &via))
+    {
+        redde OPPIDUM_ALIENAE_PROCUL;
+    }
+    redde (s32)(via.spatium * (f32)OPPIDUM_UNITAS);
+}
+
+vacuum
+oppidum_vias_alienas_dare (
+             OppidumLocus* locus,
+     constans TerrenumVia* viae)
+{
+    si (locus && locus->oppidum && viae && viae->quaerere)
+    {
+        locus->alienae                   = *viae;
+        locus->oppidum->alienae          = _ab_alienis;
+        locus->oppidum->alienarum_datum  = locus;
+    }
+}

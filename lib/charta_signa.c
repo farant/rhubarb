@@ -802,6 +802,74 @@ _antrum (
     _lavare(g, CHARTA_FUSCUM, 1.0f, p, XI);
 }
 
+/* domus cum fastigio, medium pedis ad (x, y) */
+interior vacuum
+_domum (
+    Signum* g,
+       f32  x,
+       f32  y,
+       f32  semis,
+       f32  altitudo)
+{
+    f32 p[XII];
+
+    p[ZEPHYRUM] = x - semis;  p[I]   = y;
+    p[II]       = x - semis;  p[III] = y + altitudo * 0.55f;
+    p[IV]       = x;          p[V]   = y + altitudo;
+    p[VI]       = x + semis;  p[VII] = y + altitudo * 0.55f;
+    p[VIII]     = x + semis;  p[IX]  = y;
+    p[X]        = x - semis;  p[XI]  = y;
+    _tegere(g, p, V);
+    _stilo(g, CHARTA_RUBRUM, 2.4f, 0.4f, p, VI);
+    _recta(g, CHARTA_RUBRUM, 2.0f, x - semis * 1.2f,
+        y + altitudo * 0.48f, x, y + altitudo * 1.03f);
+    _recta(g, CHARTA_RUBRUM, 2.8f, x + semis * 1.2f,
+        y + altitudo * 0.48f, x, y + altitudo * 1.03f);
+    _recta(g, CHARTA_RUBRUM, 2.4f, x, y + 0.02f, x,
+        y + altitudo * 0.26f);
+}
+
+interior vacuum
+_oppidum (
+    Signum* g)
+{
+    f32 p[X];
+
+    /* turris post domos */
+    p[ZEPHYRUM] = -0.13f; p[I]   = 0.20f;
+    p[II]       = -0.13f; p[III] = 0.84f;
+    p[IV]       = 0.0f;   p[V]   = 1.16f;
+    p[VI]       = 0.13f;  p[VII] = 0.84f;
+    p[VIII]     = 0.13f;  p[IX]  = 0.20f;
+    _tegere(g, p, V);
+    _stilo(g, CHARTA_RUBRUM, 2.8f, 0.4f, p, V);
+    _recta(g, CHARTA_RUBRUM, 2.4f, -0.17f, 0.84f, 0.17f, 0.84f);
+    _recta(g, CHARTA_RUBRUM, 2.6f, 0.0f, 0.72f, 0.0f, 0.60f);
+    _domum(g, -0.54f, 0.16f, 0.20f, 0.46f);
+    _domum(g, 0.53f, 0.18f, 0.21f, 0.48f);
+    _domum(g, -0.22f, 0.0f, 0.23f, 0.50f);
+    _domum(g, 0.28f, 0.0f, 0.21f, 0.44f);
+}
+
+interior vacuum
+_portum (
+    Signum* g)
+{
+    f32 p[XIV * II];
+
+    /* nihil tegit: litus sub ancora manet */
+    (vacuum)_arcus(p, IX, 0.0f, 0.96f, 0.10f, 0.10f, 0.0f, 1.0f);
+    _stilo(g, CHARTA_RUBRUM, 2.4f, 0.2f, p, IX);
+    _recta(g, CHARTA_RUBRUM, 3.2f, 0.0f, 0.86f, 0.0f, 0.02f);
+    _recta(g, CHARTA_RUBRUM, 2.8f, -0.24f, 0.72f, 0.24f, 0.72f);
+    (vacuum)_arcus(p, XI, 0.0f, 0.44f, 0.42f, 0.42f, 0.53f, 0.97f);
+    _stilo(g, CHARTA_RUBRUM, 3.2f, 0.3f, p, XI);
+    _recta(g, CHARTA_RUBRUM, 2.4f, -0.55f, 0.26f, -0.41f, 0.46f);
+    _recta(g, CHARTA_RUBRUM, 2.4f, -0.25f, 0.34f, -0.41f, 0.46f);
+    _recta(g, CHARTA_RUBRUM, 2.4f, 0.55f, 0.26f, 0.41f, 0.46f);
+    _recta(g, CHARTA_RUBRUM, 2.4f, 0.25f, 0.34f, 0.41f, 0.46f);
+}
+
 vacuum
 charta_signum (
     Charta* c,
@@ -839,6 +907,8 @@ charta_signum (
         casus CHARTA_SIGNUM_CASTELLUM:  _castellum(&g);       frange;
         casus CHARTA_SIGNUM_CASTRA:     _castra(&g);          frange;
         casus CHARTA_SIGNUM_ANTRUM:     _antrum(&g);          frange;
+        casus CHARTA_SIGNUM_OPPIDUM:    _oppidum(&g);         frange;
+        casus CHARTA_SIGNUM_PORTUS:     _portum(&g);          frange;
         ordinarius:                                           frange;
     }
 }

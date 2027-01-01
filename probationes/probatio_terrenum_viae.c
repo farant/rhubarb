@@ -429,6 +429,11 @@ _sectio_pons (
         &d_z));
     CREDO_VERUM(fabs((f64)(d_x * d_x + d_z * d_z - 1.0f)) < 0.001);
     CREDO_VERUM(terrenum_vias_longitudo(v, ZEPHYRUM) > 80.0f);
+    /* quod charta legit */
+    CREDO_VERUM(terrenum_vias_genus(v, ZEPHYRUM) >= ZEPHYRUM);
+    CREDO_AEQUALIS_S32(terrenum_vias_genus(v, -I), -I);
+    CREDO_AEQUALIS_S32(terrenum_vias_genus(v, M), -I);
+    CREDO_AEQUALIS_S32(terrenum_vias_genus(NIHIL, ZEPHYRUM), -I);
 }
 
 interior vacuum
@@ -449,6 +454,34 @@ _sectio_vadum (
     regio = _regio(_clivus, NIHIL);
     CREDO_NIHIL(terrenum_vias_transitus(_dare(c, &regio, &r), &n));
     CREDO_AEQUALIS_S32(n, ZEPHYRUM);
+}
+
+interior vacuum
+_sectio_loca (
+    CredoContextus* c)
+{
+                    TerrenumRegio regio = _regio(_clivus, NIHIL);
+                             Rete r;
+                     TerrenumVias* v = _dare(c, &regio, &r);
+    constans TerrenumViarumLocus* l;
+                              s32 n = V;
+                              s32 k;
+
+    CREDO_NIHIL(terrenum_vias_loca(v, &n));
+    CREDO_AEQUALIS_S32(n, ZEPHYRUM);
+    per (k = ZEPHYRUM; k < (s32)TERRENUM_VIARUM_LOCI_MAXIMI; k++)
+    {
+        CREDO_VERUM(terrenum_vias_locum_addere(v, (f32)k, 2.0f,
+            TERRENUM_VIARUM_PORTUS));
+    }
+    CREDO_FALSUM(terrenum_vias_locum_addere(v, 0.0f, 0.0f,
+        TERRENUM_VIARUM_PORTUS));
+    l = terrenum_vias_loca(v, &n);
+    CREDO_NECESSE(l != NIHIL);
+    CREDO_AEQUALIS_S32(n, (s32)TERRENUM_VIARUM_LOCI_MAXIMI);
+    CREDO_VERUM(l[III].x > 2.5f && l[III].x < 3.5f);
+    CREDO_AEQUALIS_I32(l[III].genus, (i32)TERRENUM_VIARUM_PORTUS);
+    CREDO_NIHIL(terrenum_vias_loca(NIHIL, &n));
 }
 
 interior vacuum
@@ -478,6 +511,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "aqua", _sectio_aqua, NIHIL, NIHIL, NIHIL, NIHIL },
     { "pons", _sectio_pons, NIHIL, NIHIL, NIHIL, NIHIL },
     { "vadum", _sectio_vadum, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "loca", _sectio_loca, NIHIL, NIHIL, NIHIL, NIHIL },
     { "prava", _sectio_prava, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

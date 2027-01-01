@@ -21,6 +21,7 @@
 #include "ambulator_mundi.h"
 #include "ambulator_sedes.h"
 #include "ambulator_silva.h"
+#include "ambulator_viae.h"
 #include "charta_insulae.h"
 #include "charta_stilus.h"
 #include "imago_opus.h"
@@ -67,6 +68,7 @@ constans AmbulatorMundusDatum* datum;
                 TerrenumTofus  tofus;
                    OrbisClima  clima;
                AmbulatorSedes  sedes;
+                AmbulatorViae  viae;
                 ChartaNotitia  notitia;
 } Tabula;
 
@@ -145,6 +147,13 @@ _insulam_parare (
     mores = ambulator_sedes_mores_ordinarii(t->datum->semen, latus);
     (vacuum)ambulator_sedes_parare(&t->sedes, t->piscina, t->orbis,
         &mores, &t->regio);
+    /* insula sine viis adhuc charta est */
+    si (   t->datum->ex_saxis
+        && ambulator_vias_parare(&t->viae, t->piscina, t->orbis,
+               &t->regio, latus, VERUM, "build/viae/insula.viae"))
+    {
+        (vacuum)ambulator_vias_regioni_dare(&t->viae, &t->regio);
+    }
     redde VERUM;
 }
 

@@ -1,6 +1,7 @@
 /* ambulator_vicani.c - vide ambulator_vicani.h */
 
 #include "ambulator_vicani.h"
+#include "ambulator_oppidum.h"
 #include <math.h>
 #include <string.h>
 
@@ -194,12 +195,100 @@ ambulator_vicanos_parare (
         redde FALSUM;
     }
     v->vita     = incola_vitam_creare(piscina, &rete, semen, numerus);
-    v->pictura  = incola_vitae_picturam_creare(piscina, v->vita);
+    v->pictura  = incola_vitae_picturam_differre(piscina, v->vita);
     si (!v->pictura)
     {
         v->vita = NIHIL;
     }
     redde v->vita != NIHIL;
+}
+
+/* OpificisOpus: ingressus index picturae est */
+interior vacuum*
+_statuas_facere (
+               constans vacuum* ingressus,
+                       Piscina* piscina,
+    constans OpificisContextus* contextus)
+{
+    (vacuum)contextus;
+    redde incola_vitae_statuas_struere(
+        *(constans IncolaVitaPictura* constans*)ingressus, piscina);
+}
+
+interior vacuum
+_statuas_accipere (
+    AmbulatorVicani* v,
+             vacuum* exitus,
+            Piscina* piscina)
+{
+    si (!exitus)
+    {
+        si (piscina)
+        {
+            piscina_destruere(piscina);
+        }
+        v->defecit = VERUM;
+        redde;
+    }
+    v->piscina = piscina;
+    incola_vitae_statuas_dare(v->pictura, (Statua**)exitus);
+}
+
+vacuum
+ambulator_vicanos_curare (
+    AmbulatorVicani* v,
+           Opifices* opifices,
+                f32  distantia)
+{
+    constans IncolaVitaPictura* p;
+                        vacuum* exitus   = NIHIL;
+                       Piscina* piscina  = NIHIL;
+
+    si (   !v || !v->pictura || v->piscina || v->defecit
+        || (!v->tessera && distantia >= AMBULATOR_OPPIDUM_INCIPIT))
+    {
+        redde;
+    }
+    p = v->pictura;
+    si (!opifices)
+    {
+        piscina = piscina_generare_dynamicum("vicanorum statuae", I
+            << XX);
+        _statuas_accipere(v, piscina ? _statuas_facere(&p, piscina,
+            NIHIL) : NIHIL, piscina);
+        redde;
+    }
+    si (!v->tessera)
+    {
+        v->tessera = opifices_mittere(opifices, _statuas_facere, &p,
+            magnitudo(p), I << XX);
+    }
+    si (v->tessera && distantia < AMBULATOR_OPPIDUM_PARATUM)
+    {
+        (vacuum)opifices_exspectare(opifices, v->tessera, ZEPHYRUM);
+    }
+    si (   v->tessera && opifices_metere(opifices, v->tessera, &exitus,
+        &piscina))
+    {
+        v->tessera = ZEPHYRUM;
+        _statuas_accipere(v, exitus, piscina);
+    }
+}
+
+vacuum
+ambulator_vicanos_finire (
+    AmbulatorVicani* v,
+           Opifices* opifices)
+{
+    si (v->tessera && opifices)
+    {
+        opifices_abicere(opifices, v->tessera);
+    }
+    si (v->piscina)
+    {
+        piscina_destruere(v->piscina);
+    }
+    memset(v, ZEPHYRUM, magnitudo(*v));
 }
 
 b32

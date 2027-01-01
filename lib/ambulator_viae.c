@@ -640,6 +640,34 @@ ambulator_vias_parare (
     redde _rete_parare(t, &mores, condita);
 }
 
+/* oppidum primum et portus signa in charta habent; oppida nondum
+ * aedificata non monstrantur */
+interior vacuum
+_loca_notare (
+    AmbulatorViae* t)
+{
+    s32 k;
+
+    per (k = ZEPHYRUM; k < OPPIDORUM; k++)
+    {
+        si (OPPIDA[k].nota)
+        {
+            (vacuum)terrenum_vias_locum_addere(t->solum,
+                (f32)OPPIDA[k].x, (f32)OPPIDA[k].z,
+                TERRENUM_VIARUM_OPPIDUM);
+        }
+    }
+    per (k = ZEPHYRUM; k < t->finium; k++)
+    {
+        si (t->genera[k] == AMBULATOR_FINIS_PORTUS)
+        {
+            (vacuum)terrenum_vias_locum_addere(t->solum,
+                (f32)t->fines[k].x, (f32)t->fines[k].z,
+                TERRENUM_VIARUM_PORTUS);
+        }
+    }
+}
+
 b32
 ambulator_vias_regioni_dare (
     AmbulatorViae* t,
@@ -657,5 +685,6 @@ ambulator_vias_regioni_dare (
     }
     regio->via.quaerere  = terrenum_vias_quaerere;
     regio->via.datum     = t->solum;
+    _loca_notare(t);
     redde VERUM;
 }
