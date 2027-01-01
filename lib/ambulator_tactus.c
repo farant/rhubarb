@@ -9,6 +9,8 @@
 #include <string.h>
 
 #define VIRIDIS    RGBA(XLV, CX, LXX, CL)
+#define RUBER      RGBA(CLXX, LX, L, CL)
+#define FULVUS     RGBA(CLXV, CXV, XXX, CL)
 #define CAERULUS   RGBA(XLV, LXXXV, CL, CL)
 #define ATER       RGBA(XX, XXVI, XXXVIII, CXXXV)
 
@@ -21,28 +23,199 @@
 /* applicatio in tergo stetit: quadrum tardum non est */
 #define MENSURAE_HIATUS       3000
 
-hic_manens constans ModeramenTactileBulla BULLAE[] = {
-    { "Look\ndrag", BULLA_OCULI, VERUM,
-      TACTILE_ANCORA_DEXTRA, -118.0f, -170.0f, 56.0f, 0.0f, ATER },
-    { "Jump", MODERAMEN_BULLA_INFERA, FALSUM,
-      TACTILE_ANCORA_DEXTRA, -98.0f, -62.0f, 38.0f, 0.0f, VIRIDIS },
-    { "Run", MODERAMEN_BULLA_TRAHENS_DEXTER, FALSUM,
-      TACTILE_ANCORA_DEXTRA, -196.0f, -62.0f, 33.0f, 0.0f, CAERULUS },
-    { "Simple", BULLA_TUBERIS, FALSUM,
-      TACTILE_ANCORA_DEXTRA, -66.0f, 36.0f, 15.0f, 20.0f, ATER }
+/* LOCI: pollex dexter; in summo quae raro tanguntur. Margo LX punctorum
+ * incisurae telephoni vacat */
+#define MAGNA   TACTILE_ANCORA_DEXTRA, -112.0f, -93.0f, 48.0f, 0.0f
+#define IMA     TACTILE_ANCORA_DEXTRA, -226.0f, -66.0f, 36.0f, 0.0f
+#define MEDIA   TACTILE_ANCORA_DEXTRA, -276.0f, -152.0f, 33.0f, 0.0f
+#define OCULI   TACTILE_ANCORA_DEXTRA, -160.0f, -250.0f, 52.0f, 0.0f
+#define SUMMA(x, latus) \
+    TACTILE_ANCORA_DEXTRA, (x), 37.0f, 16.0f, (latus)
+
+#define OCULUS  { "Look\ndrag", BULLA_OCULI, VERUM, OCULI, ATER }
+#define PICTURA { "Picture", BULLA_TUBERIS, FALSUM, \
+    SUMMA(-92.0f, 33.0f), ATER }
+#define CHARTAE { "Map", MODERAMEN_BULLA_SELECTIO, FALSUM, \
+    SUMMA(-199.0f, 26.0f), ATER }
+#define ROTAE   { "More", MODERAMEN_BULLA_CRUX_SINISTRA, FALSUM, \
+    SUMMA(-299.0f, 26.0f), ATER }
+
+/* in omnibus tabulis corporis index chartae idem est */
+#define CHARTAE_INDEX     II
+#define SALTUS_INDEX      IV
+#define ASCENDENDI_INDEX  V
+#define DESCENDENDI_INDEX V
+
+/* "Jump" et "Get on" eodem loco: semper altera latet. In tabula una
+ * stant ne currens iuxta machinam cursum amittat */
+hic_manens constans ModeramenTactileBulla PEDIBUS[] = {
+    OCULUS, PICTURA, CHARTAE, ROTAE,
+    { "Jump", MODERAMEN_BULLA_INFERA, FALSUM, MAGNA, VIRIDIS },
+    { "Get on", MODERAMEN_BULLA_INFERA, FALSUM, MAGNA, FULVUS },
+    { "Run", MODERAMEN_BULLA_TRAHENS_DEXTER, FALSUM, IMA, CAERULUS },
+    { "Dash", MODERAMEN_BULLA_DEXTRA, FALSUM, MEDIA, CAERULUS }
 };
 
-#define BULLARUM  ((i32)(magnitudo(BULLAE) / magnitudo(BULLAE[ZEPHYRUM])))
+hic_manens constans ModeramenTactileBulla UNDAE[] = {
+    OCULUS, PICTURA, CHARTAE, ROTAE,
+    { "Charge\nhold", MODERAMEN_BULLA_INFERA, FALSUM, MAGNA, VIRIDIS },
+    { "Stop", MODERAMEN_BULLA_DEXTRA, FALSUM, IMA, RUBER }
+};
+
+/* pedes tenti manent cum machina surgit: eadem tabula in solo */
+hic_manens constans ModeramenTactileBulla VOLATUS[] = {
+    OCULUS, PICTURA, CHARTAE, ROTAE,
+    { "Pedal\nhold", MODERAMEN_BULLA_INFERA, FALSUM, MAGNA, VIRIDIS },
+    { "Get off", MODERAMEN_BULLA_DEXTRA, FALSUM, IMA, RUBER }
+};
+
+hic_manens constans ModeramenTactileBulla SCANSIONIS[] = {
+    OCULUS, PICTURA, CHARTAE, ROTAE,
+    { "Leap", MODERAMEN_BULLA_INFERA, FALSUM, MAGNA, VIRIDIS },
+    { "Let go", MODERAMEN_BULLA_DEXTRA, FALSUM, IMA, RUBER }
+};
+
+hic_manens constans ModeramenTactileBulla ROTA_APERTA[] = {
+    { "Close", MODERAMEN_BULLA_DEXTRA, FALSUM, SUMMA(-92.0f, 33.0f),
+      ATER }
+};
+
+hic_manens constans ModeramenTactileBulla CHARTA_APERTA[] = {
+    { "Close", MODERAMEN_BULLA_DEXTRA, FALSUM, SUMMA(-92.0f, 33.0f),
+      ATER },
+    { "Find me", MODERAMEN_BULLA_INFERA, FALSUM, TACTILE_ANCORA_DEXTRA,
+      -96.0f, -44.0f, 17.0f, 36.0f, VIRIDIS }
+};
+
+/* quaestio "ita" proposita incipit et baculus tacet: INFERA ita est */
+hic_manens constans ModeramenTactileBulla QUAESTIONIS[] = {
+    { "Yes", MODERAMEN_BULLA_INFERA, FALSUM, MAGNA, VIRIDIS },
+    { "No", MODERAMEN_BULLA_DEXTRA, FALSUM, IMA, RUBER }
+};
+
+/* digitus tabellam tegere non debet: parva, in marginibus */
+#define ELIGE  { "Choose", MODERAMEN_BULLA_INFERA, FALSUM, \
+    TACTILE_ANCORA_DEXTRA, -72.0f, -84.0f, 36.0f, 0.0f, VIRIDIS }
+#define REDI   { "Back", MODERAMEN_BULLA_DEXTRA, FALSUM, \
+    TACTILE_ANCORA_DEXTRA, -72.0f, -166.0f, 28.0f, 0.0f, CAERULUS }
+
+hic_manens constans ModeramenTactileBulla ARTIUM[] = {
+    ELIGE, REDI,
+    { "Reset", MODERAMEN_BULLA_SUPERA, FALSUM, TACTILE_ANCORA_DEXTRA,
+      -72.0f, -234.0f, 26.0f, 0.0f, ATER },
+    { "Page >", MODERAMEN_BULLA_UMERUS_DEXTER, FALSUM,
+      TACTILE_ANCORA_DEXTRA, -72.0f, 90.0f, 14.0f, 16.0f, ATER },
+    { "< Page", MODERAMEN_BULLA_UMERUS_SINISTER, FALSUM,
+      TACTILE_ANCORA_SINISTRA, 72.0f, 90.0f, 14.0f, 16.0f, ATER }
+};
+
+hic_manens constans ModeramenTactileBulla TABELLAE[] = {
+    ELIGE, REDI
+};
+
+#define NUMERUS(t) ((i32)(magnitudo(t) / magnitudo(t[ZEPHYRUM])))
+
+nomen structura {
+    constans ModeramenTactileBulla* bullae;
+                               i32  numerus;
+} TactusTabula;
+
+/* ordine AmbulatorTactusModus */
+hic_manens constans TactusTabula TABULAE[AMBULATOR_TACTUS_MODI] = {
+    { PEDIBUS, NUMERUS(PEDIBUS) },
+    { UNDAE, NUMERUS(UNDAE) },
+    { VOLATUS, NUMERUS(VOLATUS) },
+    { SCANSIONIS, NUMERUS(SCANSIONIS) },
+    { ROTA_APERTA, NUMERUS(ROTA_APERTA) },
+    { CHARTA_APERTA, NUMERUS(CHARTA_APERTA) },
+    { QUAESTIONIS, NUMERUS(QUAESTIONIS) },
+    { ARTIUM, NUMERUS(ARTIUM) },
+    { TABELLAE, NUMERUS(TABELLAE) }
+};
+
+AmbulatorTactusModus
+ambulator_tactus_modus (
+    constans AmbulatorTactusStatus* status)
+{
+    redde status->rota ? AMBULATOR_TACTUS_ROTA
+        : status->quaestio ? AMBULATOR_TACTUS_QUAESTIO
+        : status->charta ? AMBULATOR_TACTUS_CHARTA
+        : status->artes ? AMBULATOR_TACTUS_ARTES
+        : status->tabella ? AMBULATOR_TACTUS_TABELLA
+        : status->in_unda ? AMBULATOR_TACTUS_UNDA
+        : status->volat ? AMBULATOR_TACTUS_VOLAT
+        : status->scandit ? AMBULATOR_TACTUS_SCANDIT
+        : AMBULATOR_TACTUS_PEDIBUS;
+}
+
+constans ModeramenTactileBulla*
+ambulator_tactus_bullae (
+    AmbulatorTactusModus modus,
+                     i32* numerus)
+{
+    *numerus = TABULAE[modus].numerus;
+    redde TABULAE[modus].bullae;
+}
+
+/* modi in quibus baculus nihil ducit */
+interior b32
+_sine_baculo (
+    AmbulatorTactusModus modus)
+{
+    redde modus == AMBULATOR_TACTUS_ROTA
+        || modus == AMBULATOR_TACTUS_CHARTA
+        || modus == AMBULATOR_TACTUS_QUAESTIO;
+}
+
+i32
+ambulator_tactus_latentes (
+    constans AmbulatorTactusStatus* status)
+{
+    AmbulatorTactusModus modus    = ambulator_tactus_modus(status);
+                     i32 latentes = ZEPHYRUM;
+
+    si (_sine_baculo(modus))
+    {
+        redde MODERAMEN_TACTILE_BACULUS_LATET;
+    }
+    si (modus <= AMBULATOR_TACTUS_SCANDIT && status->sine_charta)
+    {
+        latentes |= (i32)I << CHARTAE_INDEX;
+    }
+    si (modus == AMBULATOR_TACTUS_PEDIBUS)
+    {
+        latentes |= (i32)I << (status->iuxta_aligerum ? SALTUS_INDEX
+            : ASCENDENDI_INDEX);
+    }
+    si (modus == AMBULATOR_TACTUS_VOLAT && !status->in_solo)
+    {
+        latentes |= (i32)I << DESCENDENDI_INDEX;
+    }
+    redde latentes;
+}
+
+vacuum
+ambulator_tactum_modum_ponere (
+                    AmbulatorTactus* t,
+    constans AmbulatorTactusStatus* status)
+{
+    t->modus = ambulator_tactus_modus(status);
+    moderamen_tactile_bullas_ponere(&t->tactile,
+        TABULAE[t->modus].bullae, TABULAE[t->modus].numerus,
+        ambulator_tactus_latentes(status));
+}
 
 vacuum
 ambulator_tactum_initiare (
     AmbulatorTactus* t,
             Pictrix* pictrix)
 {
+    AmbulatorTactusStatus status;
+
+    memset(&status, ZEPHYRUM, magnitudo(status));
     memset(t, ZEPHYRUM, magnitudo(*t));
     moderamen_tactile_initiare(&t->tactile);
-    moderamen_tactile_bullas_ponere(&t->tactile, BULLAE, BULLARUM,
-        ZEPHYRUM);
+    ambulator_tactum_modum_ponere(t, &status);
     (vacuum)moderamen_tactile_picturam_initiare(&t->pictura, pictrix);
 }
 
@@ -60,9 +233,18 @@ ambulator_tactus_eventum (
                  i32  latitudo,
                  i32  altitudo)
 {
+    b32 chartae;
+
     si (e->genus == EVENTUS_DEFOCUS)
     {
         moderamen_tactile_liberare(&t->tactile);
+    }
+    /* digitus chartae moderamini non traditur: baculus nasceretur */
+    chartae = t->modus == AMBULATOR_TACTUS_CHARTA
+        && !moderamen_tactile_tangit(&t->tactile, e, latitudo, altitudo);
+    si (chartae && e->genus == EVENTUS_MUS_DEPRESSUS)
+    {
+        redde FALSUM;
     }
     si (!moderamen_tactile_eventum_accipere(&t->tactile, e, latitudo,
         altitudo))
@@ -70,7 +252,7 @@ ambulator_tactus_eventum (
         redde FALSUM;
     }
     t->activus = VERUM;
-    redde VERUM;
+    redde !chartae;
 }
 
 b32
@@ -99,6 +281,11 @@ ambulator_tactum_haurire (
         t->tuber_tentum = FALSUM;
     }
     notitia->lectio.bullae &= ~propriae;
+    si (_sine_baculo(t->modus))
+    {
+        notitia->lectio.sinister_x  = ZEPHYRUM;
+        notitia->lectio.sinister_y  = ZEPHYRUM;
+    }
     redde VERUM;
 }
 

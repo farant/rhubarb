@@ -40,6 +40,7 @@ ambulator_rotam_aperire (
     }
     memset(a->sagittae, ZEPHYRUM, magnitudo(a->sagittae));
     a->per_moderamen  = per_moderamen;
+    a->per_digitum    = FALSUM;
     a->mus_visus      = FALSUM;
     a->actio          = ROTA_NULLA;
     /* omnia tenta habentur: solum quod postea premitur valet */
@@ -56,6 +57,28 @@ _accipere (
     {
         a->actio = actio;
     }
+}
+
+vacuum
+ambulator_rotam_tangere (
+    AmbulatorRota* a,
+              s32  x,
+              s32  y)
+{
+    s32 index;
+
+    si (!rota_patet(&a->rota))
+    {
+        redde;
+    }
+    index = rota_iussuum_locus(&a->rota, LATITUDO, ALTITUDO, x, y);
+    si (index == ROTA_NULLA)
+    {
+        rota_claudere(&a->rota);
+        redde;
+    }
+    rota_eligere(&a->rota, index);
+    _accipere(a, rota_confirmare(&a->rota));
 }
 
 /* index sagittae aut litterae WASD; IV: alia */
@@ -278,7 +301,8 @@ ambulator_rotam_pingere (
     nota = piscina_notare(a->piscina);
     tabula_pixelorum_vacare(a->tabula, ZEPHYRUM);
     si (rota_iussuum_pingere(&a->rota, a->tabula, a->piscina,
-        a->per_moderamen ? "[A] choose   [B] back"
+        a->per_digitum ? "Tap a command"
+            : a->per_moderamen ? "[A] choose   [B] back"
             : "[Enter] choose   [Esc] back"))
     {
         (vacuum)pictrix_tabulam_pingere(pictrix, a->tabula, VERUM);

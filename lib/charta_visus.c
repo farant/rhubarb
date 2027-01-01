@@ -401,6 +401,7 @@ charta_visum_aperire (
     v->patet        = VERUM;
     v->trahitur     = FALSUM;
     v->ad_viatorem  = FALSUM;
+    memset(v->digiti, ZEPHYRUM, magnitudo(v->digiti));
     redde VERUM;
 }
 
@@ -430,6 +431,109 @@ _petere (
     v->ancora_y = y;
 }
 
+/* medium digitorum tentorum et distantia eorum (0: unus). Redde:
+ * numerum eorum */
+interior i32
+_digitos_metiri (
+    constans ChartaVisus* v,
+                     f32* x,
+                     f32* y,
+                     f32* longe)
+{
+    constans ChartaVisusDigitus* a = &v->digiti[ZEPHYRUM];
+    constans ChartaVisusDigitus* b = &v->digiti[I];
+                            f32  dx;
+                            f32  dy;
+
+    *longe = 0.0f;
+    si (!a->tentus || !b->tentus)
+    {
+        a   = a->tentus ? a : b;
+        *x  = a->x;
+        *y  = a->y;
+        redde a->tentus ? I : ZEPHYRUM;
+    }
+    dx      = a->x - b->x;
+    dy      = a->y - b->y;
+    *x      = (a->x + b->x) * 0.5f;
+    *y      = (a->y + b->y) * 0.5f;
+    *longe  = (f32)sqrt((f64)(dx * dx + dy * dy));
+    redde II;
+}
+
+/* quod sub digitis erat sub eis manet, statim: magnitudo digitos sine
+ * mora sequitur */
+interior vacuum
+_digitum_movere (
+           ChartaVisus* v,
+    ChartaVisusDigitus* d,
+                   f32  x,
+                   f32  y)
+{
+    f32 ante_x;
+    f32 ante_y;
+    f32 ante_longe;
+    f32 post_x;
+    f32 post_y;
+    f32 post_longe;
+    f32 u;
+    f32 w;
+
+    (vacuum)_digitos_metiri(v, &ante_x, &ante_y, &ante_longe);
+    d->x = x;
+    d->y = y;
+    (vacuum)_digitos_metiri(v, &post_x, &post_y, &post_longe);
+    si (v->altitudo == ZEPHYRUM)
+    {
+        redde;
+    }
+    u = v->medium_x + (ante_x - (f32)v->latitudo * 0.5f) / _latus(v);
+    w = v->medium_y + (ante_y - (f32)v->altitudo * 0.5f) / _latus(v);
+    si (ante_longe > 1.0f && post_longe > 1.0f)
+    {
+        v->scala   = _in_finibus(v->scala * post_longe / ante_longe,
+            1.0f, MAGNITUDO_MAXIMA);
+        v->petita  = v->scala;
+    }
+    v->medium_x = u - (post_x - (f32)v->latitudo * 0.5f) / _latus(v);
+    v->medium_y = w - (post_y - (f32)v->altitudo * 0.5f) / _latus(v);
+}
+
+interior vacuum
+_digitum_accipere (
+         ChartaVisus* v,
+    constans Eventus* e)
+{
+    s32 indicator  = e->datum.mus.indicator;
+    f32 x          = (f32)e->datum.mus.x;
+    f32 y          = (f32)e->datum.mus.y;
+    s32 k;
+
+    per (k = ZEPHYRUM; k < CHARTA_VISUS_DIGITI; k++)
+    {
+        ChartaVisusDigitus* d = &v->digiti[k];
+
+        si (e->genus == EVENTUS_MUS_DEPRESSUS && !d->tentus)
+        {
+            d->tentus         = VERUM;
+            d->indicator      = indicator;
+            d->x              = x;
+            d->y              = y;
+            v->per_digitum    = VERUM;
+            v->per_moderamen  = FALSUM;
+            v->ad_viatorem    = FALSUM;
+            redde;
+        }
+        si (   e->genus != EVENTUS_MUS_DEPRESSUS && d->tentus
+            && d->indicator == indicator)
+        {
+            _digitum_movere(v, d, x, y);
+            d->tentus = e->genus == EVENTUS_MUS_MOTUS;
+            redde;
+        }
+    }
+}
+
 vacuum
 charta_visus_eventum (
          ChartaVisus* v,
@@ -439,13 +543,23 @@ charta_visus_eventum (
     {
         redde;
     }
+    si (   (e->genus == EVENTUS_MUS_DEPRESSUS
+            || e->genus == EVENTUS_MUS_MOTUS
+            || e->genus == EVENTUS_MUS_LIBERATUS)
+        && e->datum.mus.indicator_genus == EVENTUS_INDICATOR_TACTUS)
+    {
+        _digitum_accipere(v, e);
+        redde;
+    }
     (vacuum)ligamina_eventum_accipere(&v->ligamina, e);
     commutatio (e->genus)
     {
         casus EVENTUS_CLAVIS_DEPRESSUS:
-            v->per_moderamen = FALSUM;
+            v->per_moderamen  = FALSUM;
+            v->per_digitum    = FALSUM;
             frange;
         casus EVENTUS_DEFOCUS:
+            memset(v->digiti, ZEPHYRUM, magnitudo(v->digiti));
             v->trahitur = FALSUM;
             frange;
         casus EVENTUS_MUS_DEPRESSUS:
@@ -940,7 +1054,12 @@ charta_visum_pingere (
         _monitum_pingere(v, II, "Unrolling the map...",
             (f32)altitudo * 0.5f, vis);
     }
-    si (v->per_moderamen)
+    si (v->per_digitum)
+    {
+        _monitum_pingere(v, III, "One finger  move      Two fingers"
+            "  closer, farther", (f32)altitudo * 0.965f, vis);
+    }
+    alioquin si (v->per_moderamen)
     {
         _monitum_pingere(v, ZEPHYRUM, "Stick  move      RT LT  closer,"
             " farther      A  find me      B  close",

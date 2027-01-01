@@ -227,6 +227,45 @@ _solvere (
     }
 }
 
+interior b32
+_digiti_eventus (
+    constans Eventus* e)
+{
+    redde (e->genus == EVENTUS_MUS_MOTUS
+            || e->genus == EVENTUS_MUS_DEPRESSUS
+            || e->genus == EVENTUS_MUS_LIBERATUS)
+        && e->datum.mus.indicator_genus == EVENTUS_INDICATOR_TACTUS;
+}
+
+b32
+moderamen_tactile_tangit (
+    constans ModeramenTactile* m,
+             constans Eventus* eventus,
+                          i32  latitudo,
+                          i32  altitudo)
+{
+    i32 k;
+
+    si (!_digiti_eventus(eventus))
+    {
+        redde FALSUM;
+    }
+    si (eventus->genus == EVENTUS_MUS_DEPRESSUS)
+    {
+        redde _bullam_invenire(m, (f32)eventus->datum.mus.x,
+            (f32)eventus->datum.mus.y, latitudo, altitudo)
+            != m->numerus;
+    }
+    per (k = ZEPHYRUM; k < m->numerus; k++)
+    {
+        si (m->tenentes[k] == eventus->datum.mus.indicator)
+        {
+            redde VERUM;
+        }
+    }
+    redde FALSUM;
+}
+
 b32
 moderamen_tactile_eventum_accipere (
     ModeramenTactile* m,
@@ -238,11 +277,7 @@ moderamen_tactile_eventum_accipere (
     f32 x;
     f32 y;
 
-    si (   (eventus->genus != EVENTUS_MUS_MOTUS
-        && eventus->genus != EVENTUS_MUS_DEPRESSUS
-        && eventus->genus != EVENTUS_MUS_LIBERATUS)
-        || eventus->datum.mus.indicator_genus
-            != EVENTUS_INDICATOR_TACTUS)
+    si (!_digiti_eventus(eventus))
     {
         redde FALSUM;
     }

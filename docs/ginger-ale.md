@@ -1349,7 +1349,7 @@ The walker itself.
 | `ambulator_vicani` | Puts villagers into the hill town of the walker (20 with -oppidum 1; -vicani 0 for none). | `ambulator_vicanos_parare(&v, piscina, &locus, munia, semen, 20)` |
 | `ambulator_vallis` | Makes the big granite shapes of the test valley, several at once, and places them. | `ambulator_vallem_gignere(&locus, -1, piscina, NIHIL, NIHIL)` |
 | `ambulator_sermones` | Lets the villagers of the walker speak: badgers Japanese, crows Latin. | `ambulator_sermones_parare(&a, vita, semen, argv[0], pictrix, piscina)` |
-| `ambulator_tactus` | On-screen buttons for the walker's phone trial, and the log it keeps there: frame rate, memory, heat. | `ambulator_tactum_haurire(&t, now, &notice)` |
+| `ambulator_tactus` | On-screen buttons for the walker on a phone. Which ones are there depends on what you are doing (walking, surfing, flying, climbing, wheel, map, menus); also the log it keeps there: frame rate, memory, heat. | `ambulator_tactum_modum_ponere(&t, &status)`, `ambulator_tactum_haurire(&t, now, &notice)` |
 | `ambulator_fumaria` | Which chimney of the hill town smokes at which hour: bakery before dawn, smithy while working, homes toward evening (-fumaria 0 for none). | `ambulator_fumaria_curare(&f, hora, x, z, ventus, ms)` |
 | `ambulator_puteus` | The town well's bucket and rope: down, filled and up again in time with the hands of the villager who draws water. | `ambulator_puteum_gradui(&p, vita, seconds)`, then `ambulator_puteum_locare(&p, eye, index)` |
 | `ambulator_oppidum` | Loads the town as the player walks up and gives its memory back afterwards; from afar a simple town without textures. | `ambulator_oppidum_curare(&a, workers, x, z)` each frame, then `ambulator_oppidum_opera` |

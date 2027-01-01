@@ -1,9 +1,14 @@
 /* ambulator_tactus.h - ambulator SUB DIGITIS, et acta mensurae eius
  *
- * PERICULUM primum in telephono (2026-12-31): baculus sinister
- * ambulat, "Look" oculum vertit, "Jump" salit, "Run" currit; cetera
- * (natatio in undis, aliger, scansio, charta) bullas nondum habent.
- * Digiti ut moderamen verum loquuntur (moderamen_tactile.h).
+ * Digiti ut moderamen verum loquuntur (moderamen_tactile.h): quaeque
+ * bulla vitri bulla moderaminis est, ergo ludus eadem facit. Quae
+ * bullae adsint ex eo pendet quid persona faciat (MODUS): quod nunc
+ * nihil agit non videtur. Figura a Frano probata 2026-12-31.
+ *
+ * ROTA ET CHARTA digito ipsae tanguntur: ictum rotae vocans ex
+ * moderamen_tactile_ictum legit (ambulator_rotam_tangere); dum charta
+ * patet, digiti extra bullas eventus manent et ad chartam eunt
+ * (charta_visus_eventum). Baculus tunc tacet.
  *
  * MENSURA: linea quaque X secundarum in AMBULATOR_MENSURAE_VIA, quia
  * in telephono nemo terminale videt.
@@ -11,7 +16,8 @@
  * USUS:
  *   ambulator_tactum_initiare(&t, pictrix);
  *   eventu quoque:  si (ambulator_tactus_eventum(&t, &e, l, a)) perge;
- *   per gradum:     dum (ambulator_tactum_haurire(&t, nunc, &n)) ...
+ *   per gradum:     ambulator_tactum_modum_ponere(&t, &status);
+ *                   dum (ambulator_tactum_haurire(&t, nunc, &n)) ...
  *   per quadrum:    ambulator_tactum_pingere(&t, l, a, piscina);
  *                   ambulator_mensuram_addere(&m, ...);
  */
@@ -32,11 +38,41 @@
 #define AMBULATOR_MENSURAE_VIA      "build/ambulator/mensura.txt"
 #define AMBULATOR_MENSURAE_SPATIUM  10000     /* ms per lineam */
 
+nomen enumeratio {
+    AMBULATOR_TACTUS_PEDIBUS = ZEPHYRUM,
+    AMBULATOR_TACTUS_UNDA,
+    AMBULATOR_TACTUS_VOLAT,
+    AMBULATOR_TACTUS_SCANDIT,
+    AMBULATOR_TACTUS_ROTA,
+    AMBULATOR_TACTUS_CHARTA,
+    AMBULATOR_TACTUS_QUAESTIO,       /* castra: manere aut non */
+    AMBULATOR_TACTUS_ARTES,          /* tabella artium */
+    AMBULATOR_TACTUS_TABELLA,        /* index quilibet: elige, redi */
+    AMBULATOR_TACTUS_MODI
+} AmbulatorTactusModus;
+
+/* quid nunc fiat; vocans quoque gradu implet. Quod supra alia patet
+ * vincit: rota, quaestio, charta, artes, tabella, deinde corpus */
+nomen structura {
+    b32 rota;
+    b32 quaestio;
+    b32 charta;
+    b32 artes;
+    b32 tabella;
+    b32 in_unda;
+    b32 volat;           /* machina volante vehitur ... */
+    b32 in_solo;         /* ... quae in terra stat: descendi potest */
+    b32 iuxta_aligerum;  /* bulla saltus ascendit */
+    b32 scandit;
+    b32 sine_charta;     /* hic charta nulla est */
+} AmbulatorTactusStatus;
+
 nomen structura {
            ModeramenTactile tactile;
     ModeramenTactilePictura pictura;
+       AmbulatorTactusModus modus;
                         b32 activus;          /* digitus hic fuit */
-                        b32 tuber_petitum;    /* "Simple" tacta;
+                        b32 tuber_petitum;    /* "Picture" tacta;
                                                * vocans legit et delet */
                         b32 tuber_tentum;
 } AmbulatorTactus;
@@ -46,11 +82,32 @@ ambulator_tactum_initiare (
     AmbulatorTactus* t,
             Pictrix* pictrix);
 
+AmbulatorTactusModus
+ambulator_tactus_modus (
+    constans AmbulatorTactusStatus* status);
+
+/* bullae modi huius */
+constans ModeramenTactileBulla*
+ambulator_tactus_bullae (
+    AmbulatorTactusModus modus,
+                     i32* numerus);
+
+/* bullae quae in statu hoc absunt, et baculus (MODERAMEN_TACTILE_*) */
+i32
+ambulator_tactus_latentes (
+    constans AmbulatorTactusStatus* status);
+
+vacuum
+ambulator_tactum_modum_ponere (
+                    AmbulatorTactus* t,
+    constans AmbulatorTactusStatus* status);
+
 vacuum
 ambulator_tactum_solvere (
     AmbulatorTactus* t);
 
-/* VERUM si eventus digiti est: vocans eum ultra non tradit */
+/* VERUM si eventus digiti est: vocans eum ultra non tradit. Dum charta
+ * patet: FALSUM si digitus extra bullas est, charta eum accipiat */
 b32
 ambulator_tactus_eventum (
      AmbulatorTactus* t,

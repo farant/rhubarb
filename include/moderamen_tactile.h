@@ -126,6 +126,16 @@ moderamen_tactile_eventum_accipere (
                  i32  latitudo,
                  i32  altitudo);
 
+/* Estne eventus hic digiti qui bullam tangit: depressus super bullam
+ * quae adest, aut motus et solutus qui bullam iam tenet? Nihil
+ * mutat */
+b32
+moderamen_tactile_tangit (
+    constans ModeramenTactile* m,
+             constans Eventus* eventus,
+                          i32  latitudo,
+                          i32  altitudo);
+
 /* notitiam proximam, si quid mutatum est */
 b32
 moderamen_tactile_haurire (

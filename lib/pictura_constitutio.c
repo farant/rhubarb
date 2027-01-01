@@ -12,6 +12,10 @@ hic_manens constans ConstitutioMos MORES[] = {
       offsetof(PicturaMores, tuber),
       NIHIL, NIHIL, NIHIL,
       "Potato is simpler, for slow machines; same game" },
+    { PICTURA_MEDIAE_VALOR, CONSTITUTIO_VERITAS,
+      offsetof(PicturaMores, media),
+      NIHIL, NIHIL, NIHIL,
+      "Between Potato and full: no far blur, drawn at 75%" },
     { PICTURA_LUMINIS_VALOR, CONSTITUTIO_VERITAS,
       offsetof(PicturaMores, lumen),
       NIHIL, NIHIL, NIHIL,
@@ -36,6 +40,7 @@ pictura_mores_ordinarii (vacuum)
     PicturaMores m;
 
     m.tuber     = FALSUM;
+    m.media     = FALSUM;
     m.lumen     = VERUM;
     m.claritas  = 0.25f;
     m.acumen    = 0.85f;
@@ -60,6 +65,37 @@ pictura_tuberis_qualitas (vacuum)
     q.umbrator_simplex  = VERUM;
     q.focorum_umbrae    = ZEPHYRUM;
     redde q;
+}
+
+StatuaPictrixQualitas
+pictura_media_qualitas (vacuum)
+{
+    StatuaPictrixQualitas q = statua_pictrix_qualitas_ordinaria();
+
+    q.scala      = 0.75f;
+    q.sine_acie  = VERUM;
+    redde q;
+}
+
+StatuaPictrixQualitas
+pictura_qualitas_morum (
+    constans PicturaMores* mores)
+{
+    redde mores->tuber ? pictura_tuberis_qualitas()
+        : mores->media ? pictura_media_qualitas()
+        : statua_pictrix_qualitas_ordinaria();
+}
+
+vacuum
+pictura_gradum_proximum (
+    b32* tuber,
+    b32* media)
+{
+    b32 erat_tuber = *tuber;
+    b32 erat_media = *media && !*tuber;
+
+    *tuber  = !erat_tuber && !erat_media;
+    *media  = erat_tuber;
 }
 
 s32
