@@ -69,3 +69,11 @@ Fran found the rings a little too hard. The numbers behind the change:
 - Fewer rings fit in the same distance, so the timer grew with them: 5.5 s at
   the start, 3.4 s at the least, which still forgives one missed ring.
 - The distance is a setting: `circuli.spatium`.
+
+Six places on the island, 60 s each, rings taken / blue rings missed (rides with
+gold jumps, so often faster than 18 units/s):
+
+| rider | before | now |
+|---|---|---|
+| turns at once | 359 / 24 | 235 / 17 |
+| turns 0.5 s late at every ring | 86 / 160 | 122 / 55 |
