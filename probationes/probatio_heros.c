@@ -404,8 +404,11 @@ _sectio_salamandra (
     CREDO_AEQUALIS_I32(lucentes, XI);
     CREDO_GRADUS("flamma tota lucet");
     rete = &s->retia[s->nodi[HEROIS_FLAMMA].rete];
-    CREDO_AEQUALIS_I32(rete->partium, I);
-    CREDO_AEQUALIS_I32((i32)s->partes[rete->pars_prima].materia, I);
+    /* pars communis semper adest, hic vacua */
+    CREDO_AEQUALIS_I32(rete->partium, II);
+    CREDO_AEQUALIS_I32(s->partes[rete->pars_prima].indicum, ZEPHYRUM);
+    CREDO_AEQUALIS_I32((i32)s->partes[rete->pars_prima + I].materia, I);
+    CREDO_VERUM(s->partes[rete->pars_prima + I].indicum > ZEPHYRUM);
     CREDO_GRADUS("rutabulum cum pala in manu est, scandenti neutrum");
     statua_positura(s, _cyclus(s, "idle"), 0.4f, m);
     statua_positura(s, _cyclus(s, "climb"), 0.3f, n);
