@@ -2212,7 +2212,7 @@ _ardor (
 }
 
 /* cauda longa humi iacet: @finis, ubi pars proxima incipit, infra solum
- * non descendit. Partes sequentes inclinationem additam non accipiunt */
+ * non descendit. Partes sequentes inclinationem novam non accipiunt */
 interior vacuum
 _in_solo (
     constans Cursus* c,

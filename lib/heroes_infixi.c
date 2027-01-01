@@ -1,4 +1,4 @@
-/* GENERATUM a tools/heroes_infigere.sh ex heroes/*.stml - noli manu mutare */
+/* GENERATUM a tools/heroes_infigere.sh ex heroes/NAME.stml - noli manu mutare */
 #include "heroes_infixi.h"
 
 hic_manens constans character* constans _fox[] = {

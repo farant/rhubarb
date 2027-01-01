@@ -128,7 +128,7 @@ _sectio_cycli (
     CREDO_VERUM(heros_motus_ictus(s, -I) < 0.0f);
 }
 
-/* ossa numquam extenduntur; pes humum non penetrat; circulus clauditur */
+/* ossa non extenduntur; pes humum non penetrat; circulus clauditur */
 interior vacuum
 _sectio_motus (
     CredoContextus* ctx)
