@@ -444,8 +444,8 @@ _sectio_suricata (
         HEROIS_CAUDA, HEROIS_CAUDA_APEX, HEROIS_CAUDA_CUSPIS,
         HEROIS_FOCALE, HEROIS_BACULUM, HEROIS_BACULUM_SARCINAE
     };
-      character heroes[] = "heroes";
-      character titulus[] = "meerkat";
+      character heroes[]   = "heroes";
+      character titulus[]  = "meerkat";
     HerosFigura f;
     HerosFigura mixta;
             i32 k;

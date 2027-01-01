@@ -22,7 +22,7 @@ nomen structura {
                 Statua* (*struere)(Piscina*);   /* NIHIL: ex plagula
                                           * heroes_infixi.h */
                    f32 latus_vestis;    /* heros_motus.h */
-    constans character* genus;          /* heros_otia.h; cum struere */
+    constans character* genus;          /* heros_otia.h */
 } FiguraDomestica;
 
 hic_manens constans FiguraDomestica FIGURAE[] = {
@@ -37,6 +37,8 @@ hic_manens constans FiguraDomestica FIGURAE[] = {
       "rabbit-seamstress", heros_cunicula, HEROIS_CUNICULAE_VESTIS,
       "cunicula" },
     { "meerkat", "statuae/meerkat.glb", NIHIL, NIHIL, 0.0f, NIHIL },
+    { "salamander", "statuae/salamander.glb", NIHIL, NIHIL, 0.0f,
+      NIHIL },
     { "arctic_fox", "statuae/arctic-fox.glb", NIHIL, NIHIL, 0.0f,
       NIHIL }
 };
@@ -148,9 +150,9 @@ _figuram_struere (
     constans FiguraDomestica* figura,
                      Piscina* piscina)
 {
-    constans HerosOtium* otia;
                  Statua* statua;
                  chorda  titulus;
+    constans HerosOtium* otia;
                     i32  otiorum;
 
     si (!figura->struere)

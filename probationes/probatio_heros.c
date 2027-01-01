@@ -128,7 +128,7 @@ _sectio_cycli (
     CREDO_VERUM(heros_motus_ictus(s, -I) < 0.0f);
 }
 
-/* ossa numquam extenduntur; pes humum non penetrat; circulus clauditur */
+/* ossa non extenduntur; pes humum non penetrat; circulus clauditur */
 interior vacuum
 _sectio_motus (
     CredoContextus* ctx)
@@ -232,7 +232,8 @@ _sectio_plagula (
     CREDO_VERUM(f.successus);
     CREDO_GRADUS("ossa et cycli lectorem transeunt");
     CREDO_AEQUALIS_I32(f.statua->nodorum, (i32)HEROIS_ARTICULI);
-    CREDO_AEQUALIS_I32(f.statua->cyclorum, _vulpes()->cyclorum);
+    CREDO_AEQUALIS_I32(f.statua->cyclorum, _vulpes()->cyclorum
+        + II);                       /* otia */
     per (k = ZEPHYRUM; k < f.statua->nodorum; k++)
     {
         CREDO_VERUM(chorda_aequalis_literis(f.tituli[k],
@@ -263,6 +264,16 @@ _sectio_plagula (
     CREDO_VERUM(f.successus);
     CREDO_AEQUALIS_I32(f.statua->nodorum, (i32)HEROIS_ARTICULI);
     CREDO_AEQUALIS_I32(f.statua->cyclorum, _vulpes()->cyclorum);
+    CREDO_GRADUS("salamandra in ludo lucet et otia duo habet");
+    p = persona_ludi(personam_ludi_invenire("salamander"));
+    CREDO_NON_NIHIL(p);
+    octeti = heros_plagula(p->via, piscina_suitae);
+    CREDO_VERUM(octeti.mensura > ZEPHYRUM);
+    f = statua_glb_legere(octeti, piscina_suitae);
+    CREDO_VERUM(f.successus);
+    CREDO_AEQUALIS_I32(f.statua->nodorum, (i32)HEROIS_ARTICULI);
+    CREDO_AEQUALIS_I32(f.statua->materiarum, II);
+    CREDO_AEQUALIS_I32(f.statua->cyclorum, _vulpes()->cyclorum + II);
 }
 
 interior vacuum
@@ -398,7 +409,7 @@ _sectio_salamandra (
     CREDO_AEQUALIS_I32(s->nodorum, (i32)HEROIS_ARTICULI);
     CREDO_VERUM(heros_motus_vestiti_addere(s, HEROIS_SALAMANDRAE_VESTIS,
         piscina_suitae));
-    CREDO_GRADUS("maculae materiam lucentem habent, ceterae figurae non");
+    CREDO_GRADUS("maculae materiam lucentem habent, ceterae non");
     CREDO_AEQUALIS_I32(s->materiarum, II);
     CREDO_FALSUM(s->materiae[ZEPHYRUM].emissiva);
     CREDO_VERUM(s->materiae[I].emissiva);
@@ -413,8 +424,11 @@ _sectio_salamandra (
     CREDO_AEQUALIS_I32(lucentes, XI);
     CREDO_GRADUS("flamma tota lucet");
     rete = &s->retia[s->nodi[HEROIS_FLAMMA].rete];
-    CREDO_AEQUALIS_I32(rete->partium, I);
-    CREDO_AEQUALIS_I32((i32)s->partes[rete->pars_prima].materia, I);
+    /* pars communis semper adest, hic vacua */
+    CREDO_AEQUALIS_I32(rete->partium, II);
+    CREDO_AEQUALIS_I32(s->partes[rete->pars_prima].indicum, ZEPHYRUM);
+    CREDO_AEQUALIS_I32((i32)s->partes[rete->pars_prima + I].materia, I);
+    CREDO_VERUM(s->partes[rete->pars_prima + I].indicum > ZEPHYRUM);
     CREDO_GRADUS("rutabulum cum pala in manu est, scandenti neutrum");
     statua_positura(s, _cyclus(s, "idle"), 0.4f, m);
     statua_positura(s, _cyclus(s, "climb"), 0.3f, n);

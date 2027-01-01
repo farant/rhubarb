@@ -5,7 +5,7 @@
 
 /* portata: telum vulpis et cuniculae 1.6 attingit, ceterorum manus aut
  * tela 1.0 ad 1.4. Vulpes, cunicula, procyon, fungus, suricata,
- * alopex domi facti sunt (heros_plagula.h) */
+ * salamandra, alopex domi facti sunt (heros_plagula.h) */
 hic_manens constans PersonaLudi PERSONAE[PERSONAE_LUDI] = {
     { "fox", "Fox tinkerer", "statuae/fox-remade.glb", 0.0f,
       "fox-remade" },
@@ -23,6 +23,8 @@ hic_manens constans PersonaLudi PERSONAE[PERSONAE_LUDI] = {
       "child-aviator" },
     { "meerkat", "Meerkat lookout", "statuae/meerkat.glb", 0.0f,
       "meerkat" },
+    { "salamander", "Salamander smith", "statuae/salamander.glb", 0.0f,
+      "salamander" },
     { "arctic_fox", "Arctic fox", "statuae/arctic-fox.glb", 0.0f,
       "arctic_fox" }
 };

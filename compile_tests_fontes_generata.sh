@@ -612,6 +612,7 @@ declare -a SOURCE_FILES=(
     "lib/mandatum.c"
     "lib/manus.c"
     "lib/manus_ludus.c"
+    "lib/manus_lusoris.c"
     "lib/mathematica.c"
     "lib/matrix.c"
     "lib/mcp_servus.c"
