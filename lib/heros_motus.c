@@ -17,11 +17,13 @@
 #include "heros_vestiarium.h"
 #include "membrum_flexum.h"
 #include <math.h>
+#include <stdio.h>
 #include <string.h>
 
 #define GRADUS       (STEREOMETRIA_PI / 180.0f)
 #define FREQUENTIA   30.0f
 #define CLAVES       CXXVIII    /* maximae per cyclum */
+#define OTII_NOTAE   C          /* partis unius */
 #define MINUTIAE     VI         /* gradus simulationis per clavem */
 #define PROPRIETATES III
 #define CAUDAE_SOLUM 0.28f      /* axis caudae longae iacentis */
@@ -81,6 +83,7 @@ nomen structura {
            HerosMores  mores;
                   b32  morati;           /* mores non ordinarii */
  constans HerosGestus* gestus;          /* cycli huius; NIHIL: nullus */
+  constans HerosOtium* otium;           /* cyclus otium est */
                   f32  passus;           /* ad z pedum */
                   f32  ratio_scalae;     /* communis ad hanc */
    StereometriaVector  adductio;         /* pelvis ad murum, aut
@@ -102,6 +105,8 @@ hic_manens constans f32 QUIES[PARTES][IV] = {
     { 0.25f, 0.18f, 0.0f, 0.0f },
     { -0.25f, 0.18f, 0.0f, 0.0f },
     { 0.0f, -1.0f, 0.0f, BACULUM_SARCINAE },
+    { 0.0f, 0.0f, 0.0f, 0.0f },
+    { 0.0f, 0.0f, 0.0f, 0.0f },
     { 0.0f, 0.0f, 0.0f, 0.0f },
     { 0.0f, 0.0f, 0.0f, 0.0f }
 };
@@ -2055,6 +2060,31 @@ _pendulum_agere (
     }
 }
 
+/* manu aut labris tentum (sibilus) a pendulo ad directionem suam it */
+interior vacuum
+_focale_tollere (
+             Officina* o,
+    constans Pendulum* p)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < o->clavium; k++)
+    {
+        constans f32* v = o->habitus[k].v[PARS_FOCALE];
+               Sedes* s = &o->sedes[k][HEROIS_FOCALE];
+
+        si (v[III] > 0.0f)
+        {
+            StereometriaVector ad = stereometria_quaternio_vertere(
+                o->sedes[k][HEROIS_CORPUS].rotatio, _v(v));
+
+            s->rotatio = stereometria_quaternio_slerp(s->rotatio,
+                _arcus(p->brachium, ad, 180.0f), v[III] > 1.0f ? 1.0f
+                    : v[III]);
+        }
+    }
+}
+
 
 /* ==================================================
  * Coctio
@@ -2241,6 +2271,102 @@ _cyclum_eligere (
     redde &CYCLI[index];
 }
 
+/* notae otii partium quas nominat, a quiete et ad quietem ductae */
+interior vacuum
+_otium_legere (
+     constans Officina* o,
+       constans Cursus* c,
+                   f32  t,
+      constans Habitus* quies,
+               Habitus* h)
+{
+    constans HerosNota* notae = o->otium->notae;
+                  Nota  plenae[OTII_NOTAE + III];
+                Cursus  g = *c;
+                   i32  k = ZEPHYRUM;
+
+    dum (notae[k].tempus >= 0.0f)
+    {
+        i32 pars = notae[k].pars;
+        /* modus in medio cursu non mutatur */
+        b32 modo = pars == (i32)PARS_BACULUM
+            || pars == (i32)PARS_RUTABULUM;
+        i32 n = ZEPHYRUM;
+
+        si (   notae[k].tempus > 0.0f
+            && (!modo || notae[k].v[III] == quies->v[pars][III]))
+        {
+            plenae[n].tempus  = 0.0f;
+            plenae[n].pars    = pars;
+            memcpy(plenae[n].v, quies->v[pars],
+                magnitudo(plenae[n].v));
+            n++;
+        }
+        per (; notae[k].tempus >= 0.0f && notae[k].pars == pars; k++)
+        {
+            si (n <= OTII_NOTAE)
+            {
+                plenae[n++] = notae[k];
+            }
+        }
+        si (   notae[k - I].tempus < c->duratio
+            && (!modo || notae[k - I].v[III] == quies->v[pars][III]))
+        {
+            plenae[n].tempus  = c->duratio;
+            plenae[n].pars    = pars;
+            memcpy(plenae[n].v, quies->v[pars],
+                magnitudo(plenae[n].v));
+            n++;
+        }
+        plenae[n].tempus  = -1.0f;
+        plenae[n].pars    = (i32)PARTES;
+        g.notae           = plenae;
+        g.circulus        = FALSUM;
+        _notas_legere(&g, pars, t, h->v[pars]);
+    }
+}
+
+/* habitus cycli ad tempus, gestibus propriis iam impositis */
+interior vacuum
+_habitum_legere (
+    constans Officina* o,
+      constans Cursus* c,
+                  f32  t,
+              Habitus* h)
+{
+    i32 j;
+
+    memcpy(h->v, QUIES, magnitudo(QUIES));
+    si (c->lex)
+    {
+        c->lex(t / c->duratio, h);
+    }
+    alioquin
+    {
+        per (j = ZEPHYRUM; j < PARTES; j++)
+        {
+            _notas_legere(c, j, t, h->v[j]);
+        }
+    }
+    per (j = ZEPHYRUM; o->gestus && o->gestus->notae[j].tempus
+        >= 0.0f; j++)
+    {
+        i32 pars = o->gestus->notae[j].pars;
+
+        si (!j || o->gestus->notae[j - I].pars != pars)
+        {
+            Cursus g = *c;
+
+            /* tempora gestus cycli communis sunt, etsi corpus
+             * passus breviores facit */
+            g.notae    = o->gestus->notae;
+            g.duratio  = heros_motus_duratio(c->titulus);
+            _notas_legere(&g, pars, g.duratio == c->duratio ? t
+                : t * g.duratio / c->duratio, h->v[pars]);
+        }
+    }
+}
+
 interior b32
 _cyclum_coquere (
          StatuaCyclus* cyclus,
@@ -2249,10 +2375,19 @@ _cyclum_coquere (
                   f32  scala,
               Piscina* piscina)
 {
-    f32* tempora;
-    i32  k;
-    i32  j;
+    constans Cursus* quies = _cyclum_eligere(o, ZEPHYRUM);
+            Habitus  initium;
+                f32  vices = (f32)floor((f64)(c->duratio
+                    / quies->duratio + 0.5f));
+                f32* tempora;
+                i32  k;
+                i32  j;
 
+    vices = vices < 1.0f ? 1.0f : vices;
+    si (o->otium)
+    {
+        _habitum_legere(o, quies, 0.0f, &initium);
+    }
     /* crura brevia sub coxis transeunt: tibia inter claves saliret */
     o->clavium = (i32)(c->duratio * FREQUENTIA * ((!o->corpus.commune
         || o->morati) && c->duratio < 2.0f ? 2.0f : 1.0f) + 0.5f) + I;
@@ -2274,6 +2409,7 @@ _cyclum_coquere (
     {
         Habitus* h = &o->habitus[k];
             f32  t = c->duratio * (f32)k / (f32)(o->clavium - I);
+            f32  phasis;
             b32  manu;
 
         tempora[k] = t;
@@ -2282,39 +2418,22 @@ _cyclum_coquere (
         {
             t = 0.0f;
         }
-        memcpy(h->v, QUIES, magnitudo(QUIES));
-        si (c->lex)
+        /* otium: quies integris vicibus currit, ut circulus claudatur */
+        phasis = t / c->duratio;
+        si (o->otium)
         {
-            c->lex(t / c->duratio, h);
+            phasis  = phasis * vices
+                - (f32)floor((f64)(phasis * vices));
+            _habitum_legere(o, quies, phasis * quies->duratio, h);
+            _otium_legere(o, c, t, &initium, h);
         }
         alioquin
         {
-            per (j = ZEPHYRUM; j < PARTES; j++)
-            {
-                _notas_legere(c, j, t, h->v[j]);
-            }
-        }
-        per (j = ZEPHYRUM; o->gestus && o->gestus->notae[j].tempus
-            >= 0.0f; j++)
-        {
-            i32 pars = o->gestus->notae[j].pars;
-
-            si (!j || o->gestus->notae[j - I].pars != pars)
-            {
-                Cursus g = *c;
-
-                /* tempora gestus cycli communis sunt, etsi corpus
-                 * passus breviores facit */
-                g.notae    = o->gestus->notae;
-                g.duratio  = heros_motus_duratio(c->titulus);
-                _notas_legere(&g, pars, g.duratio == c->duratio ? t
-                    : t * g.duratio / c->duratio, h->v[pars]);
-            }
+            _habitum_legere(o, c, t, h);
         }
         si (o->morati)
         {
-            heros_mores_adhibere(&o->mores, _incessus(c), t
-                / c->duratio, h);
+            heros_mores_adhibere(&o->mores, _incessus(c), phasis, h);
         }
         si (c->speculum)
         {
@@ -2328,7 +2447,8 @@ _cyclum_coquere (
         o->scalae[k][HEROIS_BACULUM]           = manu ? 1.0f : 0.0f;
         o->scalae[k][HEROIS_BACULUM_SARCINAE]  = manu ? 0.0f : 1.0f;
         o->scalae[k][HEROIS_RUTABULUM]         = manu ? 1.0f : 0.0f;
-        o->scalae[k][HEROIS_FLAMMA]            = _ardor(c, t);
+        o->scalae[k][HEROIS_FLAMMA]            = _ardor(c, t)
+            * (1.0f + h->v[PARS_FLAMMA][ZEPHYRUM]);
         o->scalae[k][HEROIS_SCINTILLA]          = _coruscatio(c,
             tempora[k]);
         o->scalae[k][HEROIS_OCULUS_SINISTER]    = _palpebra(tempora[k],
@@ -2343,6 +2463,10 @@ _cyclum_coquere (
     {
         _pendulum_agere(c, o, o->cauda_longa && j < III
             ? &CAUDA_LONGA[j] : &PENDULA[j]);
+        si (PENDULA[j].articulus == (i32)HEROIS_FOCALE)
+        {
+            _focale_tollere(o, &PENDULA[j]);
+        }
         si (o->cauda_longa && j < II)
         {
             _in_solo(c, o, CAUDA_LONGA[j].articulus,
@@ -2387,12 +2511,14 @@ _cyclum_coquere (
  * ================================================== */
 
 b32
-heros_motus_morati_addere (
+heros_motus_otiosi_addere (
                  Statua* statua,
                     f32  latus_vestis,
      constans HerosMores* mores,
     constans HerosGestus* gestus,
                     i32  gestuum,
+     constans HerosOtium* otia,
+                    i32  otiorum,
                 Piscina* piscina)
 {
              Officina* o;
@@ -2408,7 +2534,8 @@ heros_motus_morati_addere (
         redde FALSUM;
     }
     statua->cycli = (StatuaCyclus*)piscina_allocare_ordinatum(piscina,
-        (memoriae_index)CYCLORUM * magnitudo(StatuaCyclus), VIII);
+        (memoriae_index)(CYCLORUM + otiorum)
+            * magnitudo(StatuaCyclus), VIII);
     opus = piscina_generare_dynamicum("heros_motus", I << XX);
     si (!statua->cycli || !opus)
     {
@@ -2450,7 +2577,8 @@ heros_motus_morati_addere (
             /* passus brevior, ergo crebrior: pes humi non labitur */
             c.duratio *= _passus_ratio(&o->corpus) / o->ratio_scalae;
         }
-        o->gestus = NIHIL;
+        o->gestus  = NIHIL;
+        o->otium   = NIHIL;
         per (j = ZEPHYRUM; gestus && j < gestuum; j++)
         {
             si (strcmp(gestus[j].titulus, c.titulus) == ZEPHYRUM)
@@ -2461,9 +2589,45 @@ heros_motus_morati_addere (
         bene = _cyclum_coquere(&statua->cycli[k], &c, o,
             o->corpus.scala, piscina);
     }
-    statua->cyclorum = bene ? CYCLORUM : ZEPHYRUM;
+    per (k = ZEPHYRUM; bene && k < otiorum; k++)
+    {
+           Cursus c;
+        character titulus[LXXX];
+
+        memset(&c, ZEPHYRUM, magnitudo(c));
+        sprintf(titulus, HEROIS_OTIUM_PRAEFIXUM "%.64s",
+            otia[k].titulus);
+        c.titulus   = titulus;
+        c.duratio   = otia[k].duratio;
+        c.circulus  = VERUM;
+        c.ictus     = -1.0f;
+        c.notae     = NOTAE_QUIES;
+        o->otium    = &otia[k];
+        o->gestus   = NIHIL;
+        per (j = ZEPHYRUM; gestus && j < gestuum; j++)
+        {
+            o->gestus = strcmp(gestus[j].titulus, "idle") == ZEPHYRUM
+                ? &gestus[j] : o->gestus;
+        }
+        bene = _cyclum_coquere(&statua->cycli[CYCLORUM + k], &c, o,
+            o->corpus.scala, piscina);
+    }
+    statua->cyclorum = bene ? CYCLORUM + otiorum : ZEPHYRUM;
     piscina_destruere(opus);
     redde bene && statua_finire(statua, piscina);
+}
+
+b32
+heros_motus_morati_addere (
+                  Statua* statua,
+                     f32  latus_vestis,
+     constans HerosMores* mores,
+    constans HerosGestus* gestus,
+                     i32  gestuum,
+                 Piscina* piscina)
+{
+    redde heros_motus_otiosi_addere(statua, latus_vestis, mores, gestus,
+        gestuum, NIHIL, ZEPHYRUM, piscina);
 }
 
 b32

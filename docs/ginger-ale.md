@@ -548,6 +548,7 @@ The player figures made by us, and the way their limbs bend.
 | `heros_fungus` | The mushroom traveller. | `heros_fungus(piscina)` |
 | `heros_gestus` | Writes one move into a character file and leaves the rest as it was. The move editor below uses it. | `heros_gestum_scribere(textus, "attack_1", notae, n, piscina)` |
 | `heros_mores` | How one animal carries the shared moves: bouncy, heavy, sneaky, arm swing, lean, tail. | `heros_mores_adhibere(&mores, incessus, phasis, &habitus)` |
+| `heros_otia` | Table of short idle moves any character can borrow: look far, stretch, doze off, tap a foot. | `heros_otia_generis("vulpes", &n)` |
 | `heros_salamandra` | The salamander smith: glowing spots, long tail, ember creature. Not yet in any game. | `heros_salamandra(piscina)` |
 | `heros_motus` | Every animation the walker and the dungeon ask for. | `heros_motus_addere(statua, piscina)` |
 | `heros_pannus` | The loose clothes of the player's figures as cloth (the raccoon's, fox's and mushroom's jacket, the rabbit's long skirt): which joints and limb sizes. | `heros_pannus_creare(piscina, statua, tituli)` |
@@ -602,6 +603,7 @@ that file follows.
 | `gressus` | Walking and running worked out from leg length and speed; the standing foot never slides. | `gressum_parare(&g, &s, 1.2f, NIHIL)` |
 | `pedes` | Feet follow slopes and stairs under any walking movement: soles tilt, knees bend, the hips follow softly. Looks only. | `pedes_aptare(&p, &s, matrices, &locatio, solum, ctx, in_solo, dt)` |
 | `vultus_lusoris` | Turns the head of the player's figure to whoever is talking, smoothly and within its neck limits. | `vultus_lusoris_aptare(v, tituli, ms, &oculi, &l)` |
+| `otium_lusoris` | After the player has stood still a while, plays one of the character's own idle moves, never the same twice in a row, and stops at once without a jump. | `otium_lusoris_aptare(o, ms, vacat, &l)` |
 
 ### `sagittarius`
 

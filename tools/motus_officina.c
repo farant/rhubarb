@@ -238,6 +238,38 @@ _paginam_dare (
     colloquium_respondere(c, CC, "text/html; charset=utf-8", pagina);
 }
 
+interior b32
+_nominatur (
+    constans HerosNota* notae,
+                   i32  pars)
+{
+    dum (notae->tempus >= 0.0f && notae->pars != pars)
+    {
+        notae++;
+    }
+    redde notae->tempus >= 0.0f;
+}
+
+/* otium figurae cuius cyclus ita vocatur; NIHIL: motus communis */
+interior constans HerosOtium*
+_otium_cycli (
+       constans Officina* o,
+      constans character* titulus)
+{
+    memoriae_index l = strlen(HEROIS_OTIUM_PRAEFIXUM);
+               i32 k;
+
+    per (k = ZEPHYRUM; strncmp(titulus, HEROIS_OTIUM_PRAEFIXUM, l)
+        == ZEPHYRUM && k < o->figura.otiorum; k++)
+    {
+        si (strcmp(o->figura.otia[k].titulus, titulus + l) == ZEPHYRUM)
+        {
+            redde &o->figura.otia[k];
+        }
+    }
+    redde NIHIL;
+}
+
 /* {"dur":..,"mirror":0,"parts":{"caput":{"own":0,
  * "keys":[[t,a,b,c,d]]}}} */
 interior vacuum
@@ -246,37 +278,40 @@ _notas_motus (
       constans character* titulus,
        ChordaAedificator* a)
 {
-    constans HerosGestus* g = NIHIL;
+     constans HerosOtium* otium  = _otium_cycli(o, titulus);
+      constans HerosNota* g      = otium ? otium->notae : NIHIL;
                HerosNota  notae[NOTAE_MAXIMAE];
                character  t[CCLVI];
                      i32  pars;
                      i32  n;
                      i32  k;
 
-    per (k = ZEPHYRUM; k < o->figura.gestuum; k++)
+    per (k = ZEPHYRUM; !otium && k < o->figura.gestuum; k++)
     {
         g = strcmp(o->figura.gestus[k].titulus, titulus) == ZEPHYRUM
-            ? &o->figura.gestus[k] : g;
+            ? o->figura.gestus[k].notae : g;
     }
     sprintf(t, "{\"dur\":%.5g,\"mirror\":%d,\"parts\":{",
-        (f64)heros_motus_duratio(titulus),
+        (f64)(otium ? otium->duratio : heros_motus_duratio(titulus)),
         heros_motus_speculum(titulus) ? I : ZEPHYRUM);
     (vacuum)chorda_aedificator_appendere_literis(a, t);
     per (pars = ZEPHYRUM; pars < (i32)PARTES; pars++)
     {
         n = ZEPHYRUM;
-        per (k = ZEPHYRUM; g && g->notae[k].tempus >= 0.0f; k++)
+        per (k = ZEPHYRUM; g && g[k].tempus >= 0.0f; k++)
         {
-            si (g->notae[k].pars == pars && n < NOTAE_MAXIMAE)
+            si (g[k].pars == pars && n < NOTAE_MAXIMAE)
             {
-                notae[n++] = g->notae[k];
+                notae[n++] = g[k];
             }
         }
         sprintf(t, "%s\"%s\":{\"own\":%d,\"keys\":[", pars ? "," : "",
             heros_mores_partis_titulus(pars), n ? I : ZEPHYRUM);
         (vacuum)chorda_aedificator_appendere_literis(a, t);
-        n = n ? n : heros_motus_notas_legere(o->figura.statua, titulus,
-            pars, notae, NOTAE_MAXIMAE);
+        n = n ? n : heros_motus_notas_legere(o->figura.statua,
+            otium ? "idle" : titulus, pars, notae, NOTAE_MAXIMAE);
+        /* pars otii tacita: unde incipiat, quo ipsa redeat */
+        n = otium && !(g && _nominatur(g, pars)) ? I : n;
         per (k = ZEPHYRUM; k < n; k++)
         {
             sprintf(t, "%s[%.5g,%.5g,%.5g,%.5g,%.5g]", k ? "," : "",
@@ -382,20 +417,22 @@ interior vacuum
 _gestum_accipere (
     HospitiumColloquium* c)
 {
-             Officina* o        = &officina;
-              Piscina* p        = colloquium_piscina(c);
-               chorda  titulus  = colloquium_quaestio(c, "motus");
-               chorda  signum   = colloquium_caput(c, "X-Motus");
-            HerosNota  notae[NOTAE_MAXIMAE];
-            MotusActa  acta;
-          MotusVitium  vitia[VITIA_MAXIMA];
-            character  causa[CCLVI];
-    ChordaAedificator* a;
-               chorda  textus;
-               chorda  motus;
-                  s32  cyclus;
-                  s32  n;
-                  i32  vitiorum;
+              Officina* o        = &officina;
+               Piscina* p        = colloquium_piscina(c);
+                chorda  titulus  = colloquium_quaestio(c, "motus");
+                chorda  signum   = colloquium_caput(c, "X-Motus");
+             HerosNota  notae[NOTAE_MAXIMAE];
+             MotusActa  acta;
+           MotusVitium  vitia[VITIA_MAXIMA];
+             character  causa[CCLVI];
+     ChordaAedificator* a;
+   constans HerosOtium* otium;
+                chorda  vetus;
+                chorda  textus;
+                chorda  motus;
+                   s32  cyclus;
+                   s32  n;
+                   i32  vitiorum;
 
     si (!_domesticum(c))
     {
@@ -417,8 +454,12 @@ _gestum_accipere (
             : "the poses are badly written");
         redde;
     }
-    textus = heros_gestum_scribere(filum_legere_totum(o->via, p),
-        chorda_ut_cstr(titulus, p), notae, (i32)n, p);
+    otium = _otium_cycli(o, chorda_ut_cstr(titulus, p));
+    vetus = filum_legere_totum(o->via, p);
+    textus  = otium ? heros_otium_scribere(vetus, otium->titulus,
+        otium->duratio, notae, (i32)n, p)
+        : heros_gestum_scribere(vetus, chorda_ut_cstr(titulus, p),
+            notae, (i32)n, p);
     si (!textus.mensura)
     {
         _recusare(c, 400, "the character file cannot be changed");
@@ -427,6 +468,14 @@ _gestum_accipere (
     si (!_figuram_struere(o, textus, causa))
     {
         _recusare(c, 400, causa);
+        redde;
+    }
+    /* otium solius huius figurae notis omnibus ablatis periret */
+    cyclus = _cyclum_invenire(o, titulus);
+    si (cyclus < 0)
+    {
+        (vacuum)_figuram_struere(o, vetus, causa);
+        _recusare(c, 400, "an idle move needs at least one pose");
         redde;
     }
     si (!filum_scribere(o->via, textus))

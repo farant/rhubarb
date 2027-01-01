@@ -9,4 +9,6 @@
   <pars genus="vulpes.cauda"/>
   <pars genus="vulpes.sarcina"/>
   <pars genus="vulpes.baculum"/>
+  <otium genus="vulpes.prospicit"/>
+  <otium genus="vulpes.extendit"/>
 </figura>
