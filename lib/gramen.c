@@ -171,6 +171,12 @@ gramen_copia (
         {
             redde 0.0f;
         }
+        si (   !posita && regio->nudum
+            && regio->nudum(regio->nudi_datum, x, z)
+                < TERRENUM_NUDUM_GRAMINIS)
+        {
+            redde 0.0f;
+        }
     }
     c *= _copia_viae(regio, x, z);
     si (c <= 0.0f)

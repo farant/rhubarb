@@ -27,6 +27,7 @@
 #include "latina.h"
 #include "orbis.h"
 #include "orbis_alveus.h"
+#include "orbis_cataractae.h"
 #include "orbis_flumen.h"
 #include "orbis_insula.h"
 #include "orbis_insulae_loca.h"
@@ -49,6 +50,9 @@ nomen structura {
      * graniti, deinde schisti. Sine insula NIHIL */
     constans OrbisInsulaLocus* loca;
                           s32  locorum;
+    /* ubi flumen insulae per petram gradatam cadit; sine insula
+     * NIHIL */
+    constans OrbisCataractae* cataractae;
 } OrbisTerrenum;
 
 /* fenestram 'latus' x 'latus' cellarum circa initium computare et
