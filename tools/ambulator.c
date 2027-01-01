@@ -4954,90 +4954,6 @@ _viatores_parare (
         (longus)(fenestra_tempus_ms() - ante));
 }
 
-<<<<<<< HEAD
-=======
-#define OPPIDI_VIA_CADIT  LXV
-
-/* qui ad murum speculae stat flumen videt, non parietem */
-interior vacuum
-_prospectum_ponere (
-    Cursus* cursus)
-{
-    constans OppidumLocus* locus = &cursus->oppidum;
-    constans OppidumSpecula* q   = &locus->oppidum->specula;
-              MundusLusor* lusor = &cursus->ambulator.latus.lusor;
-                      s32  x;
-                      s32  z;
-                      s32  f_x;
-                      s32  f_z;
-                      f64  g;
-
-    si (!q->adest)
-    {
-        redde;
-    }
-    oppidum_locatio_in_mundum(&locus->locatio, q->x, q->z, &x, &z);
-    oppidum_locatio_in_mundum(&locus->locatio, q->x + q->despectus_x,
-        q->z + q->despectus_z, &f_x, &f_z);
-    g = atan2((f64)(f_x - x), (f64)(z - f_z)) * 180.0 / 3.14159265;
-    lusor->prospectus_x       = (f32)x / (f32)OPPIDUM_UNITAS;
-    lusor->prospectus_z       = (f32)z / (f32)OPPIDUM_UNITAS;
-    lusor->prospectus_radius      = 2.6f;
-    lusor->prospectus_inclinatio  = q->aqua_visa ? 28.0f : 10.0f;
-    lusor->prospectus_gyrus   = (f32)(g < 0.0 ? g + 360.0 : g);
-    imprimere("ambulator: specula: %.1f %.1f, gyrus %.0f, visus %d\n",
-        (duplex)lusor->prospectus_x, (duplex)lusor->prospectus_z, g,
-        (integer)q->visus);
-}
-
-/* -oppidum: consilium et solum eius, antequam terra vivit. Sine
- * -oppidi-sedes mundus probationis; aliter locus oppidi primi in
- * insula (ambulator_sedes), postquam regio tota parata est */
-interior b32
-_oppidum_locare (
-               Cursus* cursus,
-    constans Optiones* optiones,
-        TerrenumRegio* regio)
-{
-    OppidumPraecepta praecepta = oppidum_praecepta_ordinaria();
-
-    praecepta.semen = (i32)optiones->oppidum.semen;
-    si (optiones->oppidum.sedes)
-    {
-        /* via carraria in planum eminens exit, non in rupem */
-        constans AmbulatorSedesOppidum* sedes = cursus->sedes.oppida;
-                                   s64  ante  = fenestra_tempus_ms();
-
-        praecepta.via_cadit  = OPPIDI_VIA_CADIT;
-        praecepta.specula    = VERUM;
-        si (   cursus->sedes.oppidorum == ZEPHYRUM
-            || !oppidum_in_terra_ponere(cursus->piscina, &praecepta,
-                   sedes->x, sedes->z, sedes->directio, regio,
-                   &cursus->oppidum))
-        {
-            fprintf(stderr, "ambulator: -oppidi-sedes: hic mundus"
-                " locum oppidi non habet\n");
-            redde FALSUM;
-        }
-        imprimere("ambulator: oppidum in insula: turris %d %d, "
-            "directio %d; campi muri %d, scalae ad ripam %s, %ld ms\n",
-            (integer)sedes->x, (integer)sedes->z,
-            (integer)sedes->directio,
-            (integer)cursus->oppidum.substructio->camporum,
-            cursus->oppidum.ripa->adest ? "adsunt" : "desunt",
-            (longus)(fenestra_tempus_ms() - ante));
-        _prospectum_ponere(cursus);
-    }
-    alioquin si (!oppidum_locum_ponere(cursus->piscina, &praecepta,
-        praecepta.semen, (s32)optiones->oppidum.directio, regio,
-        &cursus->oppidum))
-    {
-        redde FALSUM;
-    }
-    cursus->fumaria_accensa = optiones->oppidum.fumaria != ZEPHYRUM;
-    redde VERUM;
-}
-
 /* CLAMAT si operarii adsunt sed loca in filo ludi quaeruntur: nihil
  * aliud id prodit, nam responsa eadem sunt (accidit 2026-12-31) */
 interior vacuum
@@ -5059,7 +4975,6 @@ _quaestiones_probare (
     }
 }
 
->>>>>>> 42acf84e8ad6786bca990e80a549f711a5a58819
 interior b32
 _terrenum_parare (
                Cursus* cursus,
