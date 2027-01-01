@@ -14,6 +14,7 @@
 #include "heros.h"
 #include "heros_corpus.h"
 #include "heros_mores.h"
+#include "heros_vestiarium.h"
 #include "membrum_flexum.h"
 #include <math.h>
 #include <string.h>
@@ -2391,6 +2392,7 @@ heros_motus_morati_addere (
                 Piscina* piscina)
 {
              Officina* o;
+     HerosVestisForma  vestis;
               Piscina* opus;
         HerosMensurae  m;
                   b32  bene;
@@ -2428,10 +2430,8 @@ heros_motus_morati_addere (
             o->morati = FALSUM;
         }
         o->latus_vestis   = latus_vestis;
-        o->tunica_clausa  = heros_nodus_pingitur(statua,
-            (i32)HEROIS_PERA) || heros_nodus_pingitur(statua,
-                (i32)HEROIS_STOLA_ANTERIOR)
-            || heros_nodus_pingitur(statua, (i32)HEROIS_RUTABULUM);
+        heros_vestem_agnoscere(&vestis, statua, &o->corpus);
+        o->tunica_clausa = vestis.clausa;
         o->fabrilis = heros_nodus_pingitur(statua,
             (i32)HEROIS_RUTABULUM);
         o->cauda_longa = heros_nodus_pingitur(statua,

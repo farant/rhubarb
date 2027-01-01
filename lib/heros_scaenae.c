@@ -17,6 +17,8 @@
 #define PRAEPARATIO      1.0f      /* secundae ante circulum: vestis et
                                     * cauda in numerum veniunt */
 #define PRAEPARATIO_BREVIS  0.4f   /* stat, deinde semel agit */
+#define TRANSITUS        0.25f   /* ab una positura in aliam */
+#define IACENDI          0.79f    /* fere finis cycli "down" */
 #define MIXTIO           0.10f
 #define QUADRA_MAXIMA    D
 #define RETE_MAXIMUM     20000
@@ -577,8 +579,24 @@ heros_scaenam_gradi (
     alioquin si (   x->genus == (i32)HEROS_SCAENA_CYCLUS && t < 0.0f
                  && !(x->natura & MOTUS_CIRCULUS))
     {
-        statua_positura(s->statua, _cyclus(s->statua, x->murus
-            ? "wall_hang" : "idle"), -t, s->matrices);
+        b32 iacet = x->cyclus == _cyclus(s->statua, "get_up");
+
+        /* ut in ludo: positura prior in novam miscetur, ne crura per
+         * pannum saliant */
+        statua_positura_mixta(s->statua, _cyclus(s->statua, iacet
+            ? "down" : x->murus ? "wall_hang" : "idle"), iacet
+            ? IACENDI : -t, x->cyclus, 0.0f,
+            (t + TRANSITUS) / TRANSITUS, s->matrices);
+    }
+    alioquin si (   x->genus == (i32)HEROS_SCAENA_CYCLUS && t < 0.0f
+                 && !x->murus)
+    {
+        f32 d = s->statua->cycli[x->cyclus].duratio;
+
+        statua_positura_mixta(s->statua, _cyclus(s->statua, "idle"),
+            0.0f, x->cyclus, t + d * (f32)ceil((f64)(PRAEPARATIO / d)),
+            (t + PRAEPARATIO - GRADUS_TEMPORIS) / TRANSITUS,
+            s->matrices);
     }
     alioquin
     {

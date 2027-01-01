@@ -6,6 +6,7 @@
 #include "heros_formae.h"
 #include "heros_motus.h"
 #include "heros_partes.h"
+#include "heros_vestiarium.h"
 #include "incola_fabrica.h"
 #include "internamentum.h"
 #include "stml.h"
@@ -627,7 +628,9 @@ _partem_legere (
     {
         redde _recusare(l, nodus->linea, "there is no part '", v, "'");
     }
-    p = _locum_parare(l, chorda_ex_literis(pars->titulus, l->piscina));
+    /* tunica vestis est: altera alteram expellit */
+    p = _locum_parare(l, chorda_ex_literis(strcmp(pars->titulus,
+        "tunica") ? pars->titulus : "vestis", l->piscina));
     si (!p)
     {
         redde _recusare(l, nodus->linea, "too many parts", NIHIL, "");
@@ -1338,6 +1341,203 @@ _formas_struere (
 
 
 /* ==================================================
+ * Vestiarium
+ * ================================================== */
+
+/* mensurae solae quaeruntur: color nullus */
+interior vacuum
+_non_pingere (
+              constans vacuum* ctx,
+                          i32  genus,
+      constans IncolaTexellum* texellum,
+                           i8* rgb)
+{
+    (vacuum)ctx;
+    (vacuum)genus;
+    (vacuum)texellum;
+    rgb[ZEPHYRUM]  = ZEPHYRUM;
+    rgb[I]         = ZEPHYRUM;
+    rgb[II]        = ZEPHYRUM;
+}
+
+interior b32
+_corporis_est (
+    constans character* titulus,
+                   b32  caput)
+{
+    redde caput ? strcmp(titulus, "caput") == ZEPHYRUM
+        : strcmp(titulus, "truncus") == ZEPHYRUM
+        || strcmp(titulus, "crura") == ZEPHYRUM;
+}
+
+interior constans ParsFigurae*
+_in_loco (
+       constans Lector* l,
+    constans character* locus)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < l->partium; k++)
+    {
+        si (chorda_aequalis_literis(l->partes[k].locus, locus))
+        {
+            redde &l->partes[k];
+        }
+    }
+    redde NIHIL;
+}
+
+/* corpus figurae ipsum, aut generis @genus; aut pars @vestis sola */
+interior b32
+_ambitum_struere (
+                 Lector* l,
+    constans HerosGenus* genus,
+     constans HerosPars* vestis,
+           HerosAmbitus* ambitus,
+            HerosVultus* vultus)
+{
+          Piscina* opus = piscina_generare_dynamicum("heros_ambitus",
+              (memoriae_index)I << XX);
+    IncolaFabrica* f = opus ? incola_fabrica_creare(opus,
+        _non_pingere, NIHIL) : NIHIL;
+              b32 bene = f != NIHIL;
+              i32 k;
+
+    per (k = ZEPHYRUM; bene && k < (i32)HEROIS_ARTICULI; k++)
+    {
+        (vacuum)incola_fabrica_articulus(f, heros_articuli_titulus(k),
+            heros_articuli_parens(k), heros_articuli_locus(k),
+            stereometria_quaternio_identitas());
+    }
+    si (bene && vestis)
+    {
+        vestis->struere(f);
+    }
+    per (k = ZEPHYRUM; bene && !vestis && genus && k < genus->partium;
+        k++)
+    {
+        si (_corporis_est(genus->partes[k].titulus, vultus != NIHIL))
+        {
+            genus->partes[k].struere(f);
+        }
+    }
+    per (k = ZEPHYRUM; bene && !vestis && !genus
+        && k < (vultus ? I : II);
+        k++)
+    {
+        constans ParsFigurae* p = _in_loco(l, vultus ? "caput"
+            : k ? "crura" : "truncus");
+
+        si (p && p->pars)
+        {
+            p->pars->struere(f);
+        }
+        si (p && p->forma)
+        {
+            bene = _formas_struere(l, f, p->forma);
+        }
+    }
+    si (bene && vultus)
+    {
+        heros_vultum_metiri(vultus, incola_fabrica_finire(f, 1.0f));
+    }
+    si (bene && ambitus)
+    {
+        heros_ambitum_metiri(ambitus, incola_fabrica_finire(f, 1.0f),
+            vestis != NIHIL);
+    }
+    si (opus)
+    {
+        piscina_destruere(opus);
+    }
+    redde bene;
+}
+
+interior constans HerosPars*
+_partem_generis (
+    constans HerosGenus* genus,
+     constans character* titulus)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < genus->partium; k++)
+    {
+        si (strcmp(genus->partes[k].titulus, titulus) == ZEPHYRUM)
+        {
+            redde &genus->partes[k];
+        }
+    }
+    redde NIHIL;
+}
+
+interior b32
+_eiusdem_generis (
+         constans Lector* l,
+     constans HerosGenus* genus)
+{
+    constans ParsFigurae* t = _in_loco(l, "truncus");
+    constans ParsFigurae* c = _in_loco(l, "crura");
+
+    redde t && t->genus == genus && c && c->genus == genus;
+}
+
+/* vestem @p ad corpus eius qui induit laxat aut stringit */
+interior b32
+_aptare (
+                   Lector* l,
+     constans ParsFigurae* p,
+              HerosFigura* figura,
+            IncolaFabrica* f)
+{
+    HerosAptatio* a;
+    HerosAmbitus  vestis;
+    HerosAmbitus  scissa;
+    HerosAmbitus  nova;
+             f32  latus = p->pars->latus_vestis;
+
+    incola_fabrica_deformare(f, figura->corpus.commune ? NIHIL
+        : heros_corpus_deformator, &figura->corpus);
+    si (   heros_vestis_est(p->pars->titulus)
+        && !_eiusdem_generis(l, p->genus))
+    {
+        a = (HerosAptatio*)piscina_allocare_ordinatum(l->piscina,
+            magnitudo(HerosAptatio), VIII);
+        si (!a || !_ambitum_struere(l, p->genus, NIHIL, &scissa, NIHIL)
+            || !_ambitum_struere(l, NIHIL, NIHIL, &nova, NIHIL)
+            || !_ambitum_struere(l, NIHIL, p->pars, &vestis, NIHIL))
+        {
+            redde _recusare(l, ZEPHYRUM, "out of memory", NIHIL, "");
+        }
+        heros_vestem_aptare(a, &vestis, &scissa, &nova,
+            &figura->corpus);
+        incola_fabrica_deformare(f, heros_aptatio_deformator, a);
+        latus *= heros_aptatio_coxarum(a);
+    }
+    si (   heros_capitis_est(p->pars->titulus) && _in_loco(l, "caput")
+        && _in_loco(l, "caput")->genus != p->genus)
+    {
+        HerosVultus scissus;
+        HerosVultus novus;
+
+        a = (HerosAptatio*)piscina_allocare_ordinatum(l->piscina,
+            magnitudo(HerosAptatio), VIII);
+        si (!a || !_ambitum_struere(l, p->genus, NIHIL, NIHIL, &scissus)
+            || !_ambitum_struere(l, NIHIL, NIHIL, NIHIL, &novus))
+        {
+            redde _recusare(l, ZEPHYRUM, "out of memory", NIHIL, "");
+        }
+        heros_pilleum_aptare(a, &scissus, &novus, &figura->corpus);
+        incola_fabrica_deformare(f, heros_aptatio_deformator, a);
+    }
+    si (latus > figura->latus_vestis)
+    {
+        figura->latus_vestis = latus;
+    }
+    redde VERUM;
+}
+
+
+/* ==================================================
  * Figura
  * ================================================== */
 
@@ -1391,8 +1591,15 @@ _struere (
     _articulos_ponere(l, f);
     per (k = ZEPHYRUM; k < l->partium; k++)
     {
-        constans ParsFigurae* p = &l->partes[k];
+        constans ParsFigurae* p     = &l->partes[k];
+        constans   HerosPars* pars  = p->pars;
 
+        si (   pars && strcmp(pars->titulus, "bracchia") == ZEPHYRUM
+            && _in_loco(l, "manicae"))
+        {
+            /* manicae alienae: a bracchiis manus tantum */
+            pars = _partem_generis(p->genus, "manus");
+        }
         si (p->pars)
         {
             Tinctor* t = (Tinctor*)piscina_allocare_ordinatum(
@@ -1407,14 +1614,16 @@ _struere (
             t->propriae  = &p->tincturae;
             t->communes  = &l->tincturae;
             incola_fabrica_pictorem_ponere(f, _tinctum_pingere, t);
-            p->pars->struere(f);
-            si (p->pars->latus_vestis > figura->latus_vestis)
+            si (!_aptare(l, p, figura, f))
             {
-                figura->latus_vestis = p->pars->latus_vestis;
+                redde FALSUM;
             }
+            pars->struere(f);
         }
         si (p->forma)
         {
+            incola_fabrica_deformare(f, figura->corpus.commune ? NIHIL
+                : heros_corpus_deformator, &figura->corpus);
             incola_fabrica_pictorem_ponere(f, _pingere, l->picturae);
             si (!_formas_struere(l, f, p->forma))
             {

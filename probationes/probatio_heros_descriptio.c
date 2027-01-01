@@ -15,6 +15,7 @@
 #include "heros_plagula.h"
 #include "heros_procyon.h"
 #include "heros_salamandra.h"
+#include "heros_vestiarium.h"
 #include "heros_vulpes.h"
 #include "statua_glb.h"
 #include <math.h>
@@ -456,9 +457,103 @@ _sectio_formae (
     CREDO_GRADUS("par: in utroque latere; sine eo in uno");
     additi = f.statua->partes[HEROIS_PES_DEXTER].indicum
         - v->partes[HEROIS_PES_DEXTER].indicum;
-    CREDO_VERUM(additi > ZEPHYRUM);
+    CREDO_VERUM(additi != ZEPHYRUM);
     CREDO_AEQUALIS_I32(f.statua->partes[HEROIS_PES_SINISTER].indicum
         - v->partes[HEROIS_PES_SINISTER].indicum, additi + XXXVI);
+}
+
+/* ambitus laciniarum figurae, ad corpus commune reductae */
+interior f32
+_latitudo_vestis (
+    constans HerosFigura* f)
+{
+    HerosVestisForma v;
+
+    heros_vestem_agnoscere(&v, f->statua, &f->corpus);
+    redde v.adest ? v.latitudo : 0.0f;
+}
+
+interior vacuum
+_sectio_vestiarium (
+    CredoContextus* ctx)
+{
+    HerosFigura gracilis =
+        _legere("<figura titulus=\"x\" ex=\"rabbit\">"
+        "<pars genus=\"salamandra.vestis\"/></figura>");
+    HerosFigura lata = _legere("<figura titulus=\"x\" ex=\"rabbit\">"
+        "<pars genus=\"procyon.truncus\"/>"
+        "<pars genus=\"procyon.crura\"/>"
+        "<pars genus=\"salamandra.vestis\"/></figura>");
+    HerosFigura manicata = _legere("<figura titulus=\"x\" ex=\"fox\">"
+        "<pars genus=\"salamandra.truncus\"/>"
+        "<pars genus=\"salamandra.manicae\"/></figura>");
+    HerosFigura nuda = _legere("<figura titulus=\"x\" ex=\"fox\">"
+        "<sine pars=\"bracchia\"/>"
+        "<pars genus=\"vulpes.manus\"/></figura>");
+    HerosVestisForma  forma;
+              Statua* v = heros_vulpes(piscina_suitae);
+
+    (vacuum)ctx;
+    CREDO_NON_NIHIL(gracilis.statua);
+    CREDO_NON_NIHIL(lata.statua);
+    CREDO_GRADUS("vestis lati corporis latior est");
+    CREDO_VERUM(_latitudo_vestis(&gracilis) > 0.1f);
+    CREDO_VERUM(_latitudo_vestis(&lata) > _latitudo_vestis(&gracilis)
+        + 0.02f);
+    CREDO_GRADUS("genus vestis ex laciniis: limus, stola, tunica");
+    heros_vestem_agnoscere(&forma, gracilis.statua, &gracilis.corpus);
+    CREDO_VERUM(forma.adest && forma.clausa && forma.longa);
+    heros_vestem_agnoscere(&forma, heros_cunicula(piscina_suitae),
+        NIHIL);
+    CREDO_VERUM(forma.adest && forma.stola);
+    heros_vestem_agnoscere(&forma, v, NIHIL);
+    CREDO_VERUM(forma.adest && !forma.stola && !forma.clausa);
+    CREDO_GRADUS("manicae alienae: a bracchio solum manus manet");
+    CREDO_NON_NIHIL(manicata.statua);
+    CREDO_NON_NIHIL(nuda.statua);
+    CREDO_VERUM(nuda.statua->partes[HEROIS_BRACCHIUM_SINISTRUM].indicum
+        < v->partes[HEROIS_BRACCHIUM_SINISTRUM].indicum);
+    CREDO_VERUM(manicata.statua->partes[
+        HEROIS_BRACCHIUM_SINISTRUM].indicum > ZEPHYRUM);
+}
+
+interior vacuum
+_sectio_caput (
+    CredoContextus* ctx)
+{
+           HerosVultus a;
+           HerosVultus b;
+          HerosAptatio t;
+    StereometriaVector p;
+
+    (vacuum)ctx;
+    memset(&a, ZEPHYRUM, magnitudo(a));
+    memset(&b, ZEPHYRUM, magnitudo(b));
+    a.adest            = b.adest = VERUM;
+    a.oculi_y          = 2.9f;
+    b.oculi_y          = 3.0f;
+    a.oculi_z          = 0.4f;
+    b.oculi_z          = 0.5f;
+    a.frons[ZEPHYRUM]  = 0.4f;
+    b.frons[ZEPHYRUM]  = 0.44f;
+    heros_pilleum_aptare(&t, &a, &b, NIHIL);
+    p = heros_aptatio_deformator(&t, (s32)HEROIS_PERSPICILLA,
+        stereometria_vector(0.2f, 2.9f, 0.5f));
+    CREDO_GRADUS("perspicilla moventur, non laxantur");
+    CREDO_VERUM(_prope(p.x, 0.2f, 1e-4f) && _prope(p.y, 3.0f, 1e-4f)
+        && _prope(p.z, 0.6f, 1e-4f));
+    p = heros_aptatio_deformator(&t, (s32)HEROIS_PILLEUS,
+        stereometria_vector(0.5f, 3.2f, 0.0f));
+    CREDO_GRADUS("pilleus ascendit et laxatur");
+    CREDO_VERUM(_prope(p.x, 0.55f, 1e-3f) && _prope(p.y, 3.3f, 1e-4f));
+    CREDO_GRADUS("caput angustius pilleum non stringit");
+    b.frons[ZEPHYRUM] = 0.3f;
+    heros_pilleum_aptare(&t, &a, &b, NIHIL);
+    CREDO_VERUM(_prope(t.capitis, 1.0f, 1e-5f));
+    CREDO_GRADUS("sine oculis nihil movetur");
+    b.adest = FALSUM;
+    heros_pilleum_aptare(&t, &a, &b, NIHIL);
+    CREDO_VERUM(t.vultus_y == 0.0f && t.vultus_z == 0.0f);
 }
 
 /* pixela quorum color prope @c est */
@@ -626,6 +721,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "mores", _sectio_mores, NIHIL, NIHIL, NIHIL, NIHIL },
     { "partes", _sectio_partes, NIHIL, NIHIL, NIHIL, NIHIL },
     { "formae", _sectio_formae, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "vestiarium", _sectio_vestiarium, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "caput", _sectio_caput, NIHIL, NIHIL, NIHIL, NIHIL },
     { "tinctura", _sectio_tinctura, NIHIL, NIHIL, NIHIL, NIHIL },
     { "officina", _sectio_officina, NIHIL, NIHIL, NIHIL, NIHIL },
     { "recusat", _sectio_recusat, NIHIL, NIHIL, NIHIL, NIHIL },

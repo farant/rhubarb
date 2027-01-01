@@ -3,6 +3,7 @@
 #include "heros_pannus.h"
 #include "heros.h"
 #include "heros_corpus.h"
+#include "heros_vestiarium.h"
 #include <math.h>
 #include <string.h>
 
@@ -11,6 +12,9 @@
 #define FASCIA     0.10f
 /* quanto membrum pictum tabulam superet ut ipsum valeat */
 #define CRASSIUS   1.06f
+/* quanto vestis latior ut truncus quoque latior credatur */
+#define LAXIOR     1.06f
+#define CINGULUM_Y 1.60f
 
 /* unitates fabricae (heros.h), latus sinistrum; @par: et dextrum.
  * a: y z radius; b: y z radius */
@@ -47,6 +51,8 @@ nomen structura {
                f32 recessus;   /* item */
                b32 humi;       /* vide PannusStatuaForma */
                Res res;
+               f32 latitudo;   /* ad summas lacinias, ut secta est */
+               b32 longa;      /* et tibias tangit, sine stola */
 } Habitus;
 
 hic_manens constans Moles MOLES_PROCYONIS[] = {
@@ -103,7 +109,8 @@ hic_manens constans Habitus PROCYON = {
     MOLES_PROCYONIS, NUMERUS(MOLES_PROCYONIS),
     { HEROIS_LACINIA_SINISTRA, HEROIS_LACINIA_DEXTRA, 0, 0 }, II, VII,
     X, -0.05f, 1.0f, 1.0f, FALSUM,
-    { 0, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, 0.0f, 0.0f, 0.0f }
+    { 0, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, 0.0f, 0.0f, 0.0f },
+    0.61f, FALSUM
 };
 /* pera: facies interior (heros_fungus.c) */
 hic_manens constans Habitus FUNGUS = {
@@ -111,7 +118,7 @@ hic_manens constans Habitus FUNGUS = {
     { HEROIS_LACINIA_SINISTRA, HEROIS_LACINIA_DEXTRA, 0, 0 }, II, VII,
     X, -0.05f, 0.60f, 0.60f, FALSUM,
     { HEROIS_PERA, { 0.767f, 1.215f, 0.02f }, { 1.0f, 0.13f, 0.0f },
-        0.20f, 0.32f, 0.25f }
+        0.20f, 0.32f, 0.25f }, 0.71f, FALSUM
 };
 /* columnae in ipsis rugis: inter rariores tibia exiret. Recessus
  * parvus: stola plena manet. Cauda rotunda in ea sedet */
@@ -121,29 +128,17 @@ hic_manens constans Habitus CUNICULA = {
         HEROIS_STOLA_POSTERIOR, HEROIS_LACINIA_DEXTRA }, IV, IX, IX,
     -0.04f, 1.0f, 0.50f, VERUM,
     { HEROIS_CAUDA, { 0.0f, 1.64f, -0.47f }, { 0.0f, 0.0f, -1.0f },
-        0.16f, 0.17f, 0.20f }
+        0.16f, 0.17f, 0.20f }, 0.51f, FALSUM
 };
 
 hic_manens constans Habitus SALAMANDRA = {
     MOLES_SALAMANDRAE, NUMERUS(MOLES_SALAMANDRAE),
     { HEROIS_LACINIA_SINISTRA, HEROIS_LACINIA_DEXTRA, 0, 0 }, II, VIII,
-    X, 0.0f, 1.0f, 0.60f, VERUM,
-    { 0, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, 0.0f, 0.0f, 0.0f }
+    X, 0.0f, 1.6f, 0.60f, VERUM,
+    { 0, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, 0.0f, 0.0f, 0.0f },
+    0.49f, FALSUM
 };
 
-/* res propria figuram prodit; ceteris nodus vacuus est */
-interior constans Habitus*
-_habitus (
-    constans Statua* statua,
-                i32  stola,
-                i32  pera,
-                i32  rutabulum)
-{
-    redde heros_nodus_pingitur(statua, stola) ? &CUNICULA
-        : heros_nodus_pingitur(statua, pera) ? &FUNGUS
-        : heros_nodus_pingitur(statua, rutabulum) ? &SALAMANDRA
-        : &PROCYON;
-}
 
 /* index nodi; nodorum si abest */
 interior i32
@@ -223,6 +218,41 @@ _ratio_radii (
         heros_corpus_punctum(c, (s32)articulus, p))) * 10.0f;
 }
 
+/* qualis vestis sit ipsae laciniae produnt; figurae alienae nodi
+ * tantum. Pera in quolibet animali pannum premit */
+interior vacuum
+_habitus (
+                  Habitus* h,
+         constans  Statua* statua,
+     constans HerosCorpus* corpus,
+                      i32  stola,
+                      i32  pera,
+                      i32  rutabulum)
+{
+    HerosVestisForma v;
+                 f32 lata;
+
+    heros_vestem_agnoscere(&v, statua, corpus);
+    si (!v.adest)
+    {
+        v.stola   = heros_nodus_pingitur(statua, stola);
+        v.longa   = heros_nodus_pingitur(statua, rutabulum);
+        v.clausa  = v.longa || heros_nodus_pingitur(statua, pera);
+    }
+    *h = v.stola ? CUNICULA : !v.clausa ? PROCYON : v.longa
+        ? SALAMANDRA : FUNGUS;
+    si (!v.stola)
+    {
+        h->res = heros_nodus_pingitur(statua, pera) ? FUNGUS.res
+            : PROCYON.res;
+    }
+    lata = h->latitudo * _ratio_radii(corpus, (i32)HEROIS_CORPUS,
+        stereometria_vector(0.0f, CINGULUM_Y, 0.0f));
+    h->longa = v.longa && !v.stola;
+    h->latitudo = v.latitudo > lata * LAXIOR ? v.latitudo / lata
+        : 1.0f;
+}
+
 /* radius membri ut vere pictum est, circa @p, ut capsulae: @latus
  * ut in PannusMembrum. Os quod non pingitur: 0 */
 interior f32
@@ -268,6 +298,53 @@ _radius_pictus (
     redde summus;
 }
 
+/* quantum membrum pictum inter extrema sua ultra capsulam tumeat; I:
+ * nusquam */
+interior f32
+_tumor (
+           constans HerosCorpus* c,
+                constans Statua* statua,
+                            i32  nodus,
+                            i32  articulus,
+         constans PannusMembrum* m)
+{
+    constans StatuaRete* r;
+     StereometriaVector  sedes = stereometria_scalare(
+         c->loci[articulus], c->scala);
+                    f32 summus = 1.0f;
+                    i32 j;
+                    i32 k;
+
+    si (   nodus >= statua->nodorum || statua->nodi[nodus].rete
+        < ZEPHYRUM || m->a.y - m->b.y < 0.0001f)
+    {
+        redde 1.0f;
+    }
+    r = &statua->retia[statua->nodi[nodus].rete];
+    per (j = r->pars_prima; j < r->pars_prima + r->partium; j++)
+    {
+        per (k = ZEPHYRUM; k < statua->partes[j].indicum; k++)
+        {
+            constans f32* v = statua->positiones + (memoriae_index)III
+                * statua->indices[statua->partes[j].index_primus + k];
+                     f32 t = (m->a.y - v[I] - sedes.y) / (m->a.y
+                         - m->b.y);
+                     f32 x = (v[ZEPHYRUM] + sedes.x - m->a.x
+                         + (m->a.x - m->b.x) * t) / m->latus;
+                     f32 z = v[II] + sedes.z - m->a.z
+                         + (m->a.z - m->b.z) * t;
+
+            si (t > 0.0f && t < 1.0f)
+            {
+                x = (f32)sqrt((f64)(x * x + z * z)) / (m->radius_a
+                    + (m->radius_b - m->radius_a) * t);
+                summus = x > summus ? x : summus;
+            }
+        }
+    }
+    redde summus;
+}
+
 /* radius tabulae, nisi membrum pictum manifeste crassius est */
 interior f32
 _radius (
@@ -283,14 +360,14 @@ heros_pannus_creare (
     constans Statua* statua,
     constans chorda* tituli)
 {
-    PannusStatuaMembrum  membra[PANNUS_MEMBRA_MAXIMA];
-      PannusStatuaForma  f;
-       constans Habitus* h;
-            HerosCorpus  c;
-                    f32  s;
-                    i32  k;
-                    i32  j;
-                    i32  n = ZEPHYRUM;
+    PannusStatuaMembrum membra[PANNUS_MEMBRA_MAXIMA];
+      PannusStatuaForma f;
+                Habitus h;
+            HerosCorpus c;
+                    f32 s;
+                    i32 k;
+                    i32 j;
+                    i32 n = ZEPHYRUM;
 
     si (!piscina || !statua)
     {
@@ -299,13 +376,13 @@ heros_pannus_creare (
     _corpus(&c, statua, tituli);
     s = c.scala;
     memset(&f, ZEPHYRUM, magnitudo(f));
-    h = _habitus(statua, _nodus(statua, tituli,
+    _habitus(&h, statua, &c, _nodus(statua, tituli,
         (i32)HEROIS_STOLA_ANTERIOR), _nodus(statua, tituli,
             (i32)HEROIS_PERA), _nodus(statua, tituli,
                 (i32)HEROIS_RUTABULUM));
-    si (h->res.limes > 0.0f)
+    si (h.res.limes > 0.0f)
     {
-        constans Res* q = &h->res;
+        constans Res* q = &h.res;
 
         f.innixum.nodus   = _nodus(statua, tituli, q->articulus);
         f.innixum.medium  = _punctum(&c, q->articulus,
@@ -317,9 +394,9 @@ heros_pannus_creare (
         f.innixum.dimidia_lata  = q->dimidia_lata * s;
         f.innixum.limes         = q->limes * s;
     }
-    per (k = ZEPHYRUM; k < h->molium; k++)
+    per (k = ZEPHYRUM; k < h.molium; k++)
     {
-        constans Moles* o = &h->moles[k];
+        constans Moles* o = &h.moles[k];
 
         per (j = ZEPHYRUM; j < (o->par ? II : I)
             && n < PANNUS_MEMBRA_MAXIMA; j++)
@@ -343,6 +420,11 @@ heros_pannus_creare (
                 * _ratio_radii(&c, os, b);
             membra[n].forma.latus     = o->latus;
             /* truncus tabulae manet: caro sub veste latet */
+            si (os == (i32)HEROIS_CORPUS)
+            {
+                membra[n].forma.radius_a *= h.latitudo;
+                membra[n].forma.radius_b *= h.latitudo;
+            }
             si (   os != (i32)HEROIS_CORPUS && os
                 != (i32)HEROIS_CAUDA_APEX)
             {
@@ -354,29 +436,37 @@ heros_pannus_creare (
                     membra[n].forma.radius_b, _radius_pictus(&c,
                         statua, membra[n].nodus, os, membra[n].forma.b,
                             o->latus));
+                si (h.longa)
+                {
+                    f32 tumor = _tumor(&c, statua, membra[n].nodus, os,
+                        &membra[n].forma);
+
+                    membra[n].forma.radius_a *= tumor;
+                    membra[n].forma.radius_b *= tumor;
+                }
             }
             n++;
         }
     }
-    per (k = ZEPHYRUM; k < h->nodorum; k++)
+    per (k = ZEPHYRUM; k < h.nodorum; k++)
     {
-        f.nodi[k] = _nodus(statua, tituli, h->nodi[k]);
+        f.nodi[k] = _nodus(statua, tituli, h.nodi[k]);
     }
-    f.nodorum   = h->nodorum;
+    f.nodorum   = h.nodorum;
     f.sedes     = _nodus(statua, tituli, (i32)HEROIS_CORPUS);
-    f.ordines   = h->ordines;
-    f.columnae  = h->columnae;
+    f.ordines   = h.ordines;
+    f.columnae  = h.columnae;
     f.medium = stereometria_vector(0.0f, 0.0f,
-        h->medium_z * s);
+        h.medium_z * s);
     f.sutura     = SUTURA * s;
-    f.humi       = h->humi;
+    f.humi       = h.humi;
     f.membra     = membra;
     f.membrorum  = n;
     f.mores      = pannus_mores_ordinarii();
     /* vestis infra coxas cum cruribus crescit: et via eius */
-    f.mores.vagatio   *= h->vagatio * (c.p.crura > 1.0f ? c.p.crura
+    f.mores.vagatio   *= h.vagatio * (c.p.crura > 1.0f ? c.p.crura
         : 1.0f);
-    f.mores.recessus  *= h->recessus;
+    f.mores.recessus  *= h.recessus;
     /* nodus qui abest ibi agnoscitur */
     redde pannus_statua_creare(piscina, statua, &f);
 }

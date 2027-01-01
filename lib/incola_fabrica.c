@@ -5,8 +5,8 @@
 #include <string.h>
 
 #define TABULAE_LATUS        DXII
-#define TABULAE_ALTITUDO     MXXIV    /* summa; quanta opus est servatur */
-#define TRIANGULA_MAXIMA     12288u
+#define TABULAE_ALTITUDO     MMXLVIII   /* summa; quod opus servatur */
+#define TRIANGULA_MAXIMA     16384u
 #define MARGO                II
 #define GENUS_NULLUM         0xFFFFFFFFu
 #define GRADUS               (STEREOMETRIA_PI / 180.0f)

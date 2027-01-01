@@ -554,6 +554,7 @@ The player figures made by us, and the way their limbs bend.
 | `heros_partes` | The ready parts of every figure by name ("vulpes.cauda"), for any other animal to borrow. | `heros_partem_invenire("vulpes.cauda", XII, &genus)` |
 | `heros_plagula` | Hands our own figures to the games as if they were model files. | `heros_plagula("statuae/fox-remade.glb", piscina)` |
 | `heros_procyon` | The raccoon wizard. | `heros_procyon(piscina)` |
+| `heros_vestiarium` | The wardrobe: fits any garment, hat or goggles to any animal by measuring both bodies, and tells cloth what kind of garment it is. | `heros_vestem_aptare(&aptatio, &vestis, &scissa, &nova, &corpus)` |
 | `heros_vulpes` | The fox tinkerer. | `heros_vulpes(piscina)` |
 | `pannus_lusoris` | Lets the player's figure wear its cloth in a game, whichever figure it is now. | `pannus_lusoris_vestire(p, sp, tituli, ms, &l, &velum)` |
 | `membrum_flexum` | Bends an arm or a leg so that its end reaches a point. | `membrum_flectere(radix, meta, a, b, polus)` |

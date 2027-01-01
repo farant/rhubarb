@@ -928,6 +928,7 @@ interior vacuum
 _bracchium (
     IncolaFabrica* f,
               i32  latus,
+              i32  quid,
       IncolaRegio* regiones)
 {
     hic_manens constans HerosLinea MANICA[VI] = {
@@ -971,51 +972,68 @@ _bracchium (
     i32 k;
     i32 j;
 
-    heros_lineas(f, superior, P_LAENA, x, MANICA, VI, XIV, 0.0f,
-        &regiones[ZEPHYRUM]);
-    heros_lineas(f, superior + I, P_LAENA, x, INFERIOR, VI, XIV, 0.0f,
-        &regiones[I]);
-    heros_lineas(f, superior + I, P_COSTAE, x - s * 0.02f, COSTAE, V,
-        XII, 0.0f, &regiones[II]);
-    heros_lineas(f, manus, P_MANUS, h, PALMA, VI, X, 0.0f,
-        &regiones[III]);
-    per (j = ZEPHYRUM; j < V; j++)
+    si (quid & HEROS_MANICAE)
     {
-        /* digiti quattuor et pollex, in manum clausam flexi */
-        StereometriaVector via[IV];
-                       f32 radii[IV];
-                       f32 z = -0.055f + 0.052f * (f32)j;
-
-        per (k = ZEPHYRUM; k < IV; k++)
-        {
-            radii[k] = k == III ? 0.0f : 0.027f - 0.003f * (f32)k;
-        }
-        via[ZEPHYRUM]  = _v(h + s * 0.045f, 1.39f, z);
-        via[I]         = _v(h + s * 0.055f, 1.32f, z + 0.005f);
-        via[II]        = _v(h + s * 0.020f, 1.275f, z + 0.015f);
-        via[III]       = _v(h - s * 0.030f, 1.275f, z + 0.018f);
-        si (j == IV)
-        {
-            via[ZEPHYRUM]  = _v(h - s * 0.03f, 1.49f, 0.09f);
-            via[I]         = _v(h - s * 0.05f, 1.43f, 0.140f);
-            via[II]        = _v(h - s * 0.05f, 1.38f, 0.150f);
-            via[III]       = _v(h - s * 0.04f, 1.345f, 0.140f);
-        }
-        heros_tubum(f, manus, P_MANUS, via, radii, IV, V, &regiones[j
-            == IV ? V : IV]);
+        heros_lineas(f, superior, P_LAENA, x, MANICA, VI, XIV, 0.0f,
+            &regiones[ZEPHYRUM]);
+        heros_lineas(f, superior + I, P_LAENA, x, INFERIOR, VI, XIV,
+            0.0f,
+            &regiones[I]);
+        heros_lineas(f, superior + I, P_COSTAE, x - s * 0.02f, COSTAE,
+            V,
+            XII, 0.0f, &regiones[II]);
     }
-    per (k = ZEPHYRUM; k < V; k++)
+    si (quid & HEROS_MANUS)
     {
-        constans HerosLinea* l = k < III ? MANICA : INFERIOR;
-
-        per (j = ZEPHYRUM; j < VI; j++)
+        si (quid == HEROS_MANUS)
         {
-            a[j] = heros_anulus(x, l[j].y, l[j].z, l[j].rx,
-                l[j].radius_z);
+            heros_cubitum(f, superior + I, P_MANUS, latus);
         }
-        heros_stellam(f, k < III ? superior : superior + I, P_STELLA, a,
-            VI, STELLAE[k][ZEPHYRUM], s * (90.0f + STELLAE[k][I]),
-            STELLAE[k][II], (f32)(k * XXIX % XXXVI) - 18.0f, NIHIL);
+        heros_lineas(f, manus, P_MANUS, h, PALMA, VI, X, 0.0f,
+            &regiones[III]);
+        per (j = ZEPHYRUM; j < V; j++)
+        {
+            /* digiti quattuor et pollex, in manum clausam flexi */
+            StereometriaVector via[IV];
+                           f32 radii[IV];
+                           f32 z = -0.055f + 0.052f * (f32)j;
+
+            per (k = ZEPHYRUM; k < IV; k++)
+            {
+                radii[k] = k == III ? 0.0f : 0.027f - 0.003f * (f32)k;
+            }
+            via[ZEPHYRUM]  = _v(h + s * 0.045f, 1.39f, z);
+            via[I]         = _v(h + s * 0.055f, 1.32f, z + 0.005f);
+            via[II]        = _v(h + s * 0.020f, 1.275f, z + 0.015f);
+            via[III]       = _v(h - s * 0.030f, 1.275f, z + 0.018f);
+            si (j == IV)
+            {
+                via[ZEPHYRUM]  = _v(h - s * 0.03f, 1.49f, 0.09f);
+                via[I]         = _v(h - s * 0.05f, 1.43f, 0.140f);
+                via[II]        = _v(h - s * 0.05f, 1.38f, 0.150f);
+                via[III]       = _v(h - s * 0.04f, 1.345f, 0.140f);
+            }
+            heros_tubum(f, manus, P_MANUS, via, radii, IV, V,
+                &regiones[j
+                == IV ? V : IV]);
+        }
+    }
+    si (quid & HEROS_MANICAE)
+    {
+        per (k = ZEPHYRUM; k < V; k++)
+        {
+            constans HerosLinea* l = k < III ? MANICA : INFERIOR;
+
+            per (j = ZEPHYRUM; j < VI; j++)
+            {
+                a[j] = heros_anulus(x, l[j].y, l[j].z, l[j].rx,
+                    l[j].radius_z);
+            }
+            heros_stellam(f, k < III ? superior : superior + I,
+                P_STELLA, a,
+                VI, STELLAE[k][ZEPHYRUM], s * (90.0f + STELLAE[k][I]),
+                STELLAE[k][II], (f32)(k * XXIX % XXXVI) - 18.0f, NIHIL);
+        }
     }
 }
 
@@ -1238,7 +1256,8 @@ heros_procyon (
     _laenam(f);
     per (k = ZEPHYRUM; k < II; k++)
     {
-        _bracchium(f, k, regiones);
+        _bracchium(f, k, HEROS_MANICAE | HEROS_MANUS,
+            regiones);
         _crus(f, k, regiones + VI);
     }
     _caudam(f);
@@ -1265,8 +1284,32 @@ _pars_bracchiorum (
     IncolaRegio regiones[VIII];
 
     memset(regiones, ZEPHYRUM, magnitudo(regiones));
-    _bracchium(f, ZEPHYRUM, regiones);
-    _bracchium(f, I, regiones);
+    _bracchium(f, ZEPHYRUM, HEROS_MANICAE | HEROS_MANUS,
+        regiones);
+    _bracchium(f, I, HEROS_MANICAE | HEROS_MANUS,
+        regiones);
+}
+
+interior vacuum
+_pars_manicarum (
+    IncolaFabrica* f)
+{
+    IncolaRegio regiones[VIII];
+
+    memset(regiones, ZEPHYRUM, magnitudo(regiones));
+    _bracchium(f, ZEPHYRUM, HEROS_MANICAE, regiones);
+    _bracchium(f, I, HEROS_MANICAE, regiones);
+}
+
+interior vacuum
+_pars_manuum (
+    IncolaFabrica* f)
+{
+    IncolaRegio regiones[VIII];
+
+    memset(regiones, ZEPHYRUM, magnitudo(regiones));
+    _bracchium(f, ZEPHYRUM, HEROS_MANUS, regiones);
+    _bracchium(f, I, HEROS_MANUS, regiones);
 }
 
 interior vacuum
@@ -1288,6 +1331,8 @@ hic_manens constans HerosPars PARTES[] = {
     { "vestis", _laenam, HEROIS_PROCYONIS_VESTIS, -1, { 0.0f, 0.0f,
         0.0f } },
     { "bracchia", _pars_bracchiorum, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
+    { "manicae", _pars_manicarum, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
+    { "manus", _pars_manuum, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
     { "crura", _pars_crurum, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
     { "cauda", _caudam, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
     { "baculum", _virgam, 0.0f, -1, { 0.0f, 0.0f, 0.0f } }

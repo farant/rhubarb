@@ -520,7 +520,8 @@ heros_stellam (
                      f32  versio,
              IncolaRegio* regio)
 {
-    StereometriaVector medium = heros_in_anulis(anuli, numerus, t, gradus);
+    StereometriaVector medium = heros_in_anulis(anuli, numerus, t,
+        gradus);
     StereometriaVector n;
        IncolaCancellus c;
                    f32 per_gradum;
@@ -555,4 +556,22 @@ heros_stellam (
         }
     }
     incola_fabrica_cancellum(f, articulus, genus, &c, regio);
+}
+
+vacuum
+heros_cubitum (
+    IncolaFabrica* f,
+              s32  articulus,
+              i32  genus,
+              i32  latus)
+{
+    hic_manens constans HerosLinea CUBITUS[VI] = {
+        { 1.90f, 0.0f, 0.0f, 0.0f }, { 1.84f, 0.100f, 0.102f, 0.0f },
+        { 1.70f, 0.096f, 0.100f, 0.0f }, { 1.58f, 0.084f, 0.090f,
+            0.0f },
+        { 1.49f, 0.078f, 0.084f, 0.0f }, { 1.45f, 0.0f, 0.0f, 0.0f }
+    };
+
+    heros_lineas(f, articulus, genus, latus ? -0.42f : 0.42f, CUBITUS,
+        VI, X, 0.0f, NIHIL);
 }

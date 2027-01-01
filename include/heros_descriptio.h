@@ -22,6 +22,9 @@
  *           1 = corpus commune
  * pars      pars parata (heros_partes.h), "vulpes.cauda"; partem
  *           eiusdem loci ("cauda") expellit
+ *           vestis aliena corpori aptatur (heros_vestiarium.h), pilleus
+ *           et perspicilla oculis; "manicae" alienae bracchia in
+ *           "manus" vertunt; "fungus.tunica" locum vestis tenet
  * sine      locus vacuus relinquitur
  * tinctura  color @ex (et propinqui, umbris servatis) in @ad vertitur;
  *           intra <pars> huius partis, aliter omnium paratarum

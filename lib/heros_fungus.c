@@ -814,6 +814,7 @@ interior vacuum
 _bracchium (
     IncolaFabrica* f,
               i32  latus,
+              i32  quid,
       IncolaRegio* regiones)
 {
     hic_manens constans HerosLinea MANICA[VI] = {
@@ -852,23 +853,34 @@ _bracchium (
     StereometriaVector via[IV];
                    f32 radii[IV];
 
-    heros_lineas(f, superior, P_TUNICA, x, MANICA, VI, XIV, 0.0f,
-        &regiones[ZEPHYRUM]);
-    heros_lineas(f, superior + I, P_TUNICA, x, INFERIOR, VII, XVI,
-        0.035f, &regiones[I]);
-    heros_lineas(f, superior + I, P_COLLARE, h, ORA, III, XIV, 0.0f,
-        &regiones[II]);
-    heros_lineas(f, manus, P_CUTIS, h, PALMA, VII, X, 0.0f,
-        &regiones[III]);
-    via[ZEPHYRUM]    = _v(h - s * 0.030f, 1.50f, 0.060f);
-    via[I]           = _v(h - s * 0.045f, 1.44f, 0.130f);
-    via[II]          = _v(h - s * 0.045f, 1.385f, 0.150f);
-    via[III]         = _v(h - s * 0.040f, 1.350f, 0.145f);
-    radii[ZEPHYRUM]  = 0.036f;
-    radii[I]         = 0.036f;
-    radii[II]        = 0.030f;
-    radii[III]       = 0.0f;
-    heros_tubum(f, manus, P_CUTIS, via, radii, IV, VI, &regiones[IV]);
+    si (quid & HEROS_MANICAE)
+    {
+        heros_lineas(f, superior, P_TUNICA, x, MANICA, VI, XIV, 0.0f,
+            &regiones[ZEPHYRUM]);
+        heros_lineas(f, superior + I, P_TUNICA, x, INFERIOR, VII, XVI,
+            0.035f, &regiones[I]);
+        heros_lineas(f, superior + I, P_COLLARE, h, ORA, III, XIV, 0.0f,
+            &regiones[II]);
+    }
+    si (quid & HEROS_MANUS)
+    {
+        si (quid == HEROS_MANUS)
+        {
+            heros_cubitum(f, superior + I, P_CUTIS, latus);
+        }
+        heros_lineas(f, manus, P_CUTIS, h, PALMA, VII, X, 0.0f,
+            &regiones[III]);
+        via[ZEPHYRUM]    = _v(h - s * 0.030f, 1.50f, 0.060f);
+        via[I]           = _v(h - s * 0.045f, 1.44f, 0.130f);
+        via[II]          = _v(h - s * 0.045f, 1.385f, 0.150f);
+        via[III]         = _v(h - s * 0.040f, 1.350f, 0.145f);
+        radii[ZEPHYRUM]  = 0.036f;
+        radii[I]         = 0.036f;
+        radii[II]        = 0.030f;
+        radii[III]       = 0.0f;
+        heros_tubum(f, manus, P_CUTIS, via, radii, IV, VI,
+            &regiones[IV]);
+    }
 }
 
 interior vacuum
@@ -962,7 +974,8 @@ heros_fungus (
     _peram(f);
     per (k = ZEPHYRUM; k < II; k++)
     {
-        _bracchium(f, k, regiones);
+        _bracchium(f, k, HEROS_MANICAE | HEROS_MANUS,
+            regiones);
         _crus(f, k, regiones + V);
     }
     statua = incola_fabrica_finire(f, m.scala);
@@ -987,8 +1000,32 @@ _pars_bracchiorum (
     IncolaRegio regiones[VIII];
 
     memset(regiones, ZEPHYRUM, magnitudo(regiones));
-    _bracchium(f, ZEPHYRUM, regiones);
-    _bracchium(f, I, regiones);
+    _bracchium(f, ZEPHYRUM, HEROS_MANICAE | HEROS_MANUS,
+        regiones);
+    _bracchium(f, I, HEROS_MANICAE | HEROS_MANUS,
+        regiones);
+}
+
+interior vacuum
+_pars_manicarum (
+    IncolaFabrica* f)
+{
+    IncolaRegio regiones[VIII];
+
+    memset(regiones, ZEPHYRUM, magnitudo(regiones));
+    _bracchium(f, ZEPHYRUM, HEROS_MANICAE, regiones);
+    _bracchium(f, I, HEROS_MANICAE, regiones);
+}
+
+interior vacuum
+_pars_manuum (
+    IncolaFabrica* f)
+{
+    IncolaRegio regiones[VIII];
+
+    memset(regiones, ZEPHYRUM, magnitudo(regiones));
+    _bracchium(f, ZEPHYRUM, HEROS_MANUS, regiones);
+    _bracchium(f, I, HEROS_MANUS, regiones);
 }
 
 interior vacuum
@@ -1022,10 +1059,14 @@ hic_manens constans HerosPars PARTES[] = {
     { "caput", _caput, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
     { "pilleus", _pileum, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
     { "truncus", _truncum, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
+    { "tunica", _tunicam, HEROIS_FUNGI_VESTIS, -1, { 0.0f, 0.0f,
+        0.0f } },
     { "vestis", _pars_vestis, HEROIS_FUNGI_VESTIS, -1, { 0.0f, 0.0f,
         0.0f } },
     { "pera", _pars_perae, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
     { "bracchia", _pars_bracchiorum, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
+    { "manicae", _pars_manicarum, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
+    { "manus", _pars_manuum, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
     { "crura", _pars_crurum, 0.0f, -1, { 0.0f, 0.0f, 0.0f } }
 };
 
