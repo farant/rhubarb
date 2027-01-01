@@ -19,6 +19,7 @@
 #define ALACRITAS        1.7f        /* via longa est: citius quam
                                       * specimen ambulat */
 #define FESTINATIO 0.3f        /* pars celeritatis */
+#define MORA_SERMONIS    45.0f       /* tardior loquens non consistit */
 #define MORA_MAXIMA      60.0f       /* longius: tabula vincit */
 #define ORA_QUIETIS      0.9f        /* a margine viae, stantibus */
 #define VERTENDI         5.0f        /* radiani in secunda */
@@ -280,10 +281,14 @@ ambulator_viatores_parare (
     per (k = ZEPHYRUM; k < (s32)AMBULATOR_VIATORUM_FORMAE; k++)
     {
         IncolaePraescriptum p;
+            IncolaeMensurae m;
 
         _formam_describere((i32)k, &p);
         v->formae[k].statua     = incola_struere(&p, piscina);
         v->formae[k].celeritas  = incola_motus_celeritas(&p);
+        incola_mensurae(&p, &m);
+        v->formae[k].scala   = m.scala;
+        v->formae[k].corvus  = p.genus == INCOLAE_GENUS_CORVUS;
         si (   !v->formae[k].statua
             || !incola_motus_addere(v->formae[k].statua, &p, piscina)
             || !incola_opera_addere(v->formae[k].statua, &p, piscina))
@@ -532,6 +537,39 @@ _visitatio (
     redde *quiescit ? longitudo : ad < ab ? ad : ab;
 }
 
+/* @directio: gressus; @quiescit: in deversorio */
+interior s32
+_actionem_legere (
+    constans AmbulatorViatores* v,
+                           s32  k,
+                           i32  status,
+                           s32  directio,
+                           b32  in_oppido,
+                           b32  quiescit)
+{
+    constans AmbulatorViatorVisus* q = &v->visus[k];
+
+    si (quiescit)
+    {
+        redde VIATORIS_AREA + v->deversoria.loca[q->deversorium].genus;
+    }
+    si (in_oppido)
+    {
+        redde VIATORIS_INTUS;
+    }
+    si (status == (i32)VIATOR_PERNOCTAT)
+    {
+        redde VIATORIS_NOX;
+    }
+    si (status == (i32)VIATOR_MORATUR)
+    {
+        redde VIATORIS_FINIS;
+    }
+    redde q->deversorium < ZEPHYRUM ? VIATORIS_VIA
+        : (directio > ZEPHYRUM) == (q->porta != ZEPHYRUM)
+        ? VIATORIS_AD_OPPIDUM : VIATORIS_AB_OPPIDO;
+}
+
 /* unus viator. FALSUM: procul est aut solum deest */
 interior b32
 _viatorem_gradui (
@@ -567,10 +605,12 @@ _viatorem_gradui (
                      f32 loci_y;
                      f32 motus;
                      b32 impeditus  = FALSUM;
+                     b32 loquitur   = FALSUM;
 
     si (q->videtur && ambulat)
     {
-        impeditus  = _impeditur(q, x, y, z);
+        loquitur   = q->loquitur && q->mora < MORA_SERMONIS;
+        impeditus  = loquitur || _impeditur(q, x, y, z);
         q->mora   += impeditus ? celeritas * secundae
             : -celeritas * FESTINATIO * secundae;
     }
@@ -645,15 +685,19 @@ _viatorem_gradui (
         (f64)v->deversoria.loca[q->deversorium].d_x,
         (f64)v->deversoria.loca[q->deversorium].d_z)
         : (f32)atan2((f64)d_z, (f64)-d_x);
-    q->angulus = _angulum_ducere(q->angulus, ambulat || impeditus
+    q->angulus = _angulum_ducere(q->angulus, loquitur
+        ? (f32)atan2((f64)(x - q->x), (f64)(z - q->z))
+        : ambulat || impeditus
         ? (f32)atan2((f64)d_x, (f64)d_z) : statio, VERTENDI * secundae);
     _cyclum_ponere(q, ambulat);    /* pes stans terram tenet */
     q->tempus += ambulat && motus < 3.0f * celeritas * secundae
         ? motus / v->formae[q->forma].celeritas : secundae;
-q->tempus_prior  += secundae;
-    q->mixtio    += secundae / MIXTIO;
-    q->mixtio    = q->mixtio > 1.0f ? 1.0f : q->mixtio;
+    q->tempus_prior  += secundae;
+    q->mixtio        += secundae / MIXTIO;
+    q->mixtio        = q->mixtio > 1.0f ? 1.0f : q->mixtio;
     _caput_ducere(q, x, z, secundae);
+    q->actio = _actionem_legere(v, k, iter->status, directio, in_oppido,
+        quiescit);
     redde VERUM;
 }
 

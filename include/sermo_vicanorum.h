@@ -17,7 +17,8 @@
  *
  * PLAGULA vicani.tsv, campi quinque: quis, ubi, quando, textus (notis
  * dicti, dictum.h), sensus Anglice.
- *   quis:    ars aut "omnes"; "salus:ARS"; "colloquium:TITULUS:PARS"
+ *   quis:    ars aut "omnes"; "salus:ARS"; "colloquium:TITULUS:PARS".
+ *            Ars "viator-it" et ei convenit qui "viator-it-ad" est
  *   ubi:     - area ianua ecclesia specula puteus porta
  *   quando:  - aut mane dies nox pluvia serenum hiems, per '+' iuncta
  *
@@ -50,7 +51,7 @@
 #include "statua_pictura.h"
 #include "stereometria.h"
 
-#define SERMO_VICANI_MAXIMI   LXIV
+#define SERMO_VICANI_MAXIMI   CXXVIII
 #define SERMO_VOCES           III     /* bullae linguae cuiusque */
 #define SERMO_LINGUAE         II
 #define SERMO_PARTES          III     /* colloquii */
@@ -85,6 +86,8 @@ nomen structura {
                    b32  dicit;       /* gestus: nunc ipse loquitur */
                    b32  tacet;       /* bucina in ore */
                    b32  latet;       /* paries inter eum et lusorem */
+                   b32  peregrinus;  /* viator: salutat ut omnes, sed
+                                      * quae de oppido dicunt tacet */
 } SermoVicanus;
 
 nomen enumeratio {
@@ -140,6 +143,9 @@ nomen structura {
              b32 salutatus[SERMO_VICANI_MAXIMI];
      SermoDictio solus;
              i32 pausa;
+             b32 salus;      /* solus nunc salutat */
+             s32 narraturus; /* peregrinus: salutavit, statim de se
+                              * narrabit; -I nullus */
     /* colloquium */
      SermoDictio colloquium;
              s32 socii[II];          /* [0] incepit; -I: nullum */
@@ -203,6 +209,12 @@ sermo_vicanorum_pingere (
 /* quid vicanus @index nunc dicat, cum notis; "" si tacet */
 constans character*
 sermo_vicani_textus (
+    constans SermoVicanorum* s,
+                        s32  index);
+
+/* peregrinus salutavit et post momentum narrabit: maneat */
+b32
+sermo_vicani_exspectat (
     constans SermoVicanorum* s,
                         s32  index);
 

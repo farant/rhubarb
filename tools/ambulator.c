@@ -114,6 +114,7 @@
 #include "commentarius_graphum.h"
 #include "particulae.h"
 #include "ambulator_initium.h"
+#include "ambulator_viatores_sermones.h"
 #include "heros_plagula.h"
 #include "personae_ludi.h"
 #include "ambulator_signatura.h"
@@ -11393,6 +11394,8 @@ _sermones_curare (
         redde FALSUM;
     }
     eruditio_unire(&e, &cursus->eruditio_addita);
+    ambulator_viatores_sermoni_dare(&cursus->viatores,
+        &cursus->sermones, ambulator_in_terra(cursus));
     si (!ambulator_sermones_gradui(&cursus->sermones,
         ambulator_in_terra(cursus) ? cursus->vicani.vita : NIHIL,
         terrenum_tesserae_solum(cursus->terra.tesserae), c->x, c->y,
