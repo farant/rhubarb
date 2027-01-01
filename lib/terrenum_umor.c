@@ -33,9 +33,9 @@
 #define RIMAE_TREMOR    0.15f
 
 #define ANGULI_MAXIMI   X
-#define LACUNAE_MAXIMAE VIII
+#define LACUNAE_MAXIMAE TERRENUM_LACUNAE_MAXIMAE
 #define LACUNA_CLARA_LATERA  IX
-#define LACUNA_LATERA   XII
+#define LACUNA_LATERA   TERRENUM_LACUNAE_LATERA
 #define LACUNAE_ALTUM   0.02f   /* aqua supra solum summum sub ea */
 #define LIMI_AGGER      0.05f   /* agger supra aquam */
 #define LIMI_LATITUDO   1.45f   /* radius limi per radium lacunae */
@@ -44,6 +44,15 @@
 /* ora altius surgens: clivus est, aqua ibi non stat */
 #define LACUNAE_CLIVUS  0.30f
 #define LACUNAE_MINORES III
+/* ora limi in solum abiens: latitudo per radium limi */
+#define ORAE_MINIMA     0.10f
+#define ORAE_VARIA      0.34f
+/* gramen: aqua paulum trans marginem nuda; pars in ora ima limi */
+#define GRAMINIS_MARGO  0.08f
+#define GRAMEN_LIMI     0.45f
+/* solum madidum: quantum ex limo, quantum soli obscuretur */
+#define MADIDI_LIMUS    0.35f
+#define MADIDI_UMBRA    0.72f
 
 nomen structura {
      Piscina* piscina;
@@ -359,6 +368,91 @@ _lacunam_claram_struere (
     c->exitus->lacunae++;
 }
 
+/* color MADIDI: solum loci udum, limo mixtum. Primus fons tesserae
+ * eum dat */
+interior vacuum
+_madidum_colorare (
+                 Collector* c,
+    constans TerrenumRegio* regio,
+        StereometriaVector  centrum)
+{
+    hic_manens constans f32 LIMI[III] = { 96.0f, 92.0f, 82.0f };
+                        f32 solum[III];
+                        i32 k;
+
+    si (c->exitus->madidum[ZEPHYRUM] > 0.0f)
+    {
+        redde;
+    }
+    terrenum_color_soli(regio, centrum.x, centrum.z, solum);
+    per (k = ZEPHYRUM; k < III; k++)
+    {
+        c->exitus->madidum[k] = MADIDI_LIMUS * LIMI[k]
+            + (1.0f - MADIDI_LIMUS) * MADIDI_UMBRA * solum[k];
+    }
+}
+
+/* punctum in solo, radio 'r' a centro */
+interior StereometriaVector
+_in_solo (
+    constans TerrenumRegio* regio,
+        StereometriaVector  centrum,
+                       f64  angulus,
+                       f32  r)
+{
+    StereometriaVector p;
+
+    p.x = centrum.x + r * (f32)cos(angulus);
+    p.z = centrum.z + r * (f32)sin(angulus);
+    p.y = terrenum_altitudo(regio, p.x, p.z);
+    redde p;
+}
+
+/* clivus ubi aqua non stat: solum udum sub filo, ora inaequalis */
+interior vacuum
+_madidum_struere (
+                 Collector* c,
+    constans TerrenumRegio* regio,
+        StereometriaVector  centrum,
+                       s32  columna,
+                       i32  semen)
+{
+    StereometriaVector supra = stereometria_vector(0.0f, LIMI_ANTE,
+        0.0f);
+    i32 k;
+
+    _madidum_colorare(c, regio, centrum);
+    centrum.y = terrenum_altitudo(regio, centrum.x, centrum.z);
+    per (k = ZEPHYRUM; k < LACUNA_LATERA; k++)
+    {
+        StereometriaVector p[II][II];
+        StereometriaVector t[III];
+                       i32 j;
+
+        per (j = ZEPHYRUM; j < II; j++)
+        {
+            i32 l = (k + j) % LACUNA_LATERA;
+            f64 a = -6.28318530718 * (f64)l / (f64)LACUNA_LATERA;
+            f32 r = 0.45f + 0.75f * _fortuna(columna, (s32)l,
+                RIVUS_LOCI, semen);
+
+            p[j][ZEPHYRUM]  = _in_solo(regio, centrum, a, 0.5f * r);
+            p[j][I]         = _in_solo(regio, centrum, a, r);
+        }
+        t[ZEPHYRUM]  = centrum;
+        t[I]         = p[ZEPHYRUM][ZEPHYRUM];
+        t[II]        = p[I][ZEPHYRUM];
+        _polygonum_addere(c, t, III, supra, TERRENUM_UMOR_MADIDUM);
+        t[ZEPHYRUM]  = p[ZEPHYRUM][ZEPHYRUM];
+        t[I]         = p[ZEPHYRUM][I];
+        t[II]        = p[I][I];
+        _polygonum_addere(c, t, III, supra, TERRENUM_UMOR_MADIDUM);
+        t[I]   = p[I][I];
+        t[II]  = p[I][ZEPHYRUM];
+        _polygonum_addere(c, t, III, supra, TERRENUM_UMOR_MADIDUM);
+    }
+}
+
 /* lacuna: aqua LIBRATA est et solum totum sub se tegit, ne herba intra
  * marginem exstet. Qua solum cadit, agger limi humilis et latus eam
  * tenet. FALSUM si in clivo est: aqua ibi non stat, et agger ut dolium
@@ -374,6 +468,8 @@ _lacunam_struere (
 {
     StereometriaVector p[LACUNA_LATERA];
     StereometriaVector limus[LACUNA_LATERA];
+    StereometriaVector ora[LACUNA_LATERA];
+        TerrenumLacuna locus;
                    f32 libra = 1.0e9f;
                    f32 summa = -1.0e9f;
                    i32 k;
@@ -384,11 +480,12 @@ _lacunam_struere (
         f32 r = magnitudo_eius * (0.65f + 0.45f * _fortuna(columna,
             (s32)k, RIVUS_LOCI, semen));
 
-        p[k].x  = centrum.x + r * (f32)cos(a);
-        p[k].z  = centrum.z + r * (f32)sin(a);
-        p[k].y  = terrenum_altitudo(regio, p[k].x, p[k].z);
-        libra   = p[k].y < libra ? p[k].y : libra;
-        summa   = p[k].y > summa ? p[k].y : summa;
+        locus.aqua[k]  = r;
+        p[k].x         = centrum.x + r * (f32)cos(a);
+        p[k].z         = centrum.z + r * (f32)sin(a);
+        p[k].y         = terrenum_altitudo(regio, p[k].x, p[k].z);
+        libra          = p[k].y < libra ? p[k].y : libra;
+        summa          = p[k].y > summa ? p[k].y : summa;
 
         r           *= LIMI_LATITUDO;
         limus[k].x  = centrum.x + r * (f32)cos(a);
@@ -426,6 +523,25 @@ _lacunam_struere (
         }
         p[k].y = libra + LIMI_AGGER;
     }
+    _madidum_colorare(c, regio, centrum);
+    per (k = ZEPHYRUM; k < LACUNA_LATERA; k++)
+    {
+        f64 a   = -6.28318530718 * (f64)k / (f64)LACUNA_LATERA;
+        f32 dx  = limus[k].x - centrum.x;
+        f32 dz  = limus[k].z - centrum.z;
+        f32 r   = (f32)sqrt((f64)(dx * dx + dz * dz))
+            * (1.0f + ORAE_MINIMA + ORAE_VARIA * _fortuna(columna,
+                (s32)k, RIVUS_COLORIS, semen));
+
+        ora[k]          = _in_solo(regio, centrum, a, r);
+        locus.limus[k]  = r;
+    }
+    locus.x = centrum.x;
+    locus.z = centrum.z;
+    si (c->exitus->locorum < TERRENUM_LACUNAE_MAXIMAE)
+    {
+        c->exitus->loca[c->exitus->locorum++] = locus;
+    }
     per (k = ZEPHYRUM; k < LACUNA_LATERA; k++)
     {
                        i32 l = (k + I) % LACUNA_LATERA;
@@ -440,6 +556,13 @@ _lacunam_struere (
         t[I]   = limus[l];
         t[II]  = p[l];
         _polygonum_addere(c, t, III, supra, TERRENUM_UMOR_LIMUS);
+        t[ZEPHYRUM]  = limus[k];
+        t[I]         = ora[k];
+        t[II]        = ora[l];
+        _polygonum_addere(c, t, III, supra, TERRENUM_UMOR_MADIDUM);
+        t[I]   = ora[l];
+        t[II]  = limus[l];
+        _polygonum_addere(c, t, III, supra, TERRENUM_UMOR_MADIDUM);
         t[ZEPHYRUM]  = centrum;
         t[I]         = p[k];
         t[II]        = p[l];
@@ -450,6 +573,69 @@ _lacunam_struere (
     }
     c->exitus->lacunae++;
     redde VERUM;
+}
+
+/* radius in directione (dx, dz) inter latera: linealiter */
+interior f32
+_radius_lacunae (
+    constans f32* radii,
+             f32  dx,
+             f32  dz)
+{
+    f64 a = -atan2((f64)dz, (f64)dx) / 6.28318530718;
+    f32 u;
+    i32 k;
+
+    si (a < 0.0)
+    {
+        a += 1.0;
+    }
+    u = (f32)a * (f32)LACUNA_LATERA;
+    k = (i32)u % LACUNA_LATERA;
+    u -= (f32)floor((f64)u);
+    redde radii[k] + (radii[(k + I) % LACUNA_LATERA] - radii[k]) * u;
+}
+
+f32
+terrenum_lacunae_gramen (
+    constans TerrenumLacuna* lacuna,
+                        f32  x,
+                        f32  z)
+{
+    f32 dx;
+    f32 dz;
+    f32 r;
+    f32 aqua;
+    f32 limus;
+
+    si (!lacuna)
+    {
+        redde 1.0f;
+    }
+    dx     = x - lacuna->x;
+    dz     = z - lacuna->z;
+    r      = (f32)sqrt((f64)(dx * dx + dz * dz));
+    aqua   = _radius_lacunae(lacuna->aqua, dx, dz) + GRAMINIS_MARGO;
+    limus  = _radius_lacunae(lacuna->limus, dx, dz);
+    si (r >= limus)
+    {
+        redde 1.0f;
+    }
+    redde r <= aqua ? 0.0f : GRAMEN_LIMI * (r - aqua) / (limus - aqua);
+}
+
+f32
+terrenum_lacunae_radius (
+    constans TerrenumLacuna* lacuna)
+{
+    f32 r = 0.0f;
+    i32 k;
+
+    per (k = ZEPHYRUM; lacuna && k < LACUNA_LATERA; k++)
+    {
+        r = lacuna->limus[k] > r ? lacuna->limus[k] : r;
+    }
+    redde r;
 }
 
 /* lineae musci: fascia angusta ad quamque rimam */
@@ -654,6 +840,11 @@ terrenum_umorem_struere (
                                 1.0f - 0.25f * (f32)l, columna,
                                 semen); l++)
                         {
+                        }
+                        si (l == LACUNAE_MINORES)
+                        {
+                            _madidum_struere(&c, regio, pes, columna,
+                                semen);
                         }
                     }
                     alioquin

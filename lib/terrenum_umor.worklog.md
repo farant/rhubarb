@@ -61,3 +61,23 @@ _umorem_vestire did not need a second path.
   was a sliver in a mud patch, because even gentle ground rises 0.3
   across it. The water now stands 65 % up the rim and a low mud bank
   holds it on the downhill side. Limit for the rise is 0.55.
+
+## 2027-01-01 - springs: thread, grass, sheen, edge
+
+- The thread (FILUM_*) was the wet rock again, only darker, and could
+  not be seen: a spring without a source. It is now a plain blue-grey
+  material, darker than the old light blue, lit and shaded as the rock.
+- Grass: the pool is known only once the tile's rock is built, and the
+  grass is another job. Every dark pool now writes down its outline
+  (TerrenumLacuna), the rock job hands it over, and the grass job asks
+  GramenMores.pars for each tuft: none in the water, few on the mud,
+  more towards its edge. All other tufts keep their place, size and
+  order. If the grass was built first, it is built once more and the
+  old grass stays until the new one is ready (gramen_renovandum).
+- Water: seen from above, glass reflects 4 % of the sky, so the pool was
+  black. It now has a coloured reflection (metal 0.85), its own body
+  stays as dark as before.
+- Edge: a second, uneven ring (MADIDUM) lies outside the mud. Its colour
+  is the ground's own colour at that place, darkened, with some mud.
+- Slopes: where no pool can stand, an uneven damp patch of the same
+  material follows the ground below the thread.

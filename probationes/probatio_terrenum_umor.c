@@ -166,6 +166,7 @@ _sectio_umor (
                        b32 prisca     = VERUM;
                        b32 tecta      = VERUM;
                        b32 humilis    = VERUM;
+                       b32 notae      = VERUM;
                        i32 lacunae    = ZEPHYRUM;
                        i32 obscurae   = ZEPHYRUM;
                        i32 semen;
@@ -206,6 +207,9 @@ _sectio_umor (
             piscina, &iterum));
         petrae.fontes_obscuri  = FALSUM;
         obscurae               += iterum.lacunae;
+        notae = notae && iterum.locorum == iterum.lacunae
+            && (iterum.locorum == ZEPHYRUM
+                || iterum.madidum[ZEPHYRUM] > 0.0f);
         per (k = ZEPHYRUM; k < iterum.triangula; k++)
         {
             constans StereometriaVector* t = iterum.anguli + k * III;
@@ -256,6 +260,7 @@ _sectio_umor (
     CREDO_VERUM (librata);
     CREDO_VERUM (tecta);
     CREDO_VERUM (humilis);
+    CREDO_VERUM (notae);
 
     CREDO_GRADUS("granitum nudum; argumenta prava");
     _murum_facere(&petrae, 1.0f, TERRENUM_MOLES_GRANITUM, piscina,
@@ -376,7 +381,54 @@ TerrenumRegio  regio    = terrenum_regio(VII, ZEPHYRUM);
     piscina_destruere(piscina);
 }
 
+/* gramen lacunam vitat: in aqua nullum, in limo pauci, extra omnes */
+interior vacuum
+_sectio_gramen (
+    CredoContextus* contextus)
+{
+    TerrenumLacuna l;
+               f32 prior = 0.0f;
+               i32 k;
+
+    (vacuum)contextus;
+    memset(&l, ZEPHYRUM, magnitudo(l));
+    l.x = 10.0f;
+    l.z = -20.0f;
+    per (k = ZEPHYRUM; k < TERRENUM_LACUNAE_LATERA; k++)
+    {
+        l.aqua[k]   = 1.0f;
+        l.limus[k]  = 2.0f;
+    }
+    /* lutus longior uno latere: -k * 2 pi / LATERA, ergo versus -z */
+    l.limus[TERRENUM_LACUNAE_LATERA / IV] = 3.0f;
+    CREDO_VERUM (terrenum_lacunae_radius(&l) == 3.0f);
+    CREDO_VERUM (terrenum_lacunae_radius(NIHIL) == 0.0f);
+    CREDO_VERUM (terrenum_lacunae_gramen(NIHIL, 0.0f, 0.0f) == 1.0f);
+    per (k = ZEPHYRUM; k < XXXII; k++)
+    {
+        f64 a = (f64)k * 0.19634954;
+        f32 c = (f32)cos(a);
+        f32 s = (f32)sin(a);
+
+        CREDO_VERUM (terrenum_lacunae_gramen(&l, l.x + 0.99f * c,
+            l.z + 0.99f * s) == 0.0f);
+        CREDO_VERUM (terrenum_lacunae_gramen(&l, l.x + 3.01f * c,
+            l.z + 3.01f * s) == 1.0f);
+    }
+    per (k = XI; k < XX; k++)
+    {
+        f32 v = terrenum_lacunae_gramen(&l, l.x + 0.1f * (f32)k, l.z);
+
+        CREDO_VERUM (v >= prior && v < 0.5f);
+        prior = v;
+    }
+    CREDO_VERUM (prior > 0.3f);
+    CREDO_VERUM (terrenum_lacunae_gramen(&l, l.x, l.z - 2.5f) < 1.0f);
+    CREDO_VERUM (terrenum_lacunae_gramen(&l, l.x, l.z + 2.5f) == 1.0f);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
+    { "gramen", _sectio_gramen, NIHIL, NIHIL, NIHIL, NIHIL },
     { "umor", _sectio_umor, NIHIL, NIHIL, NIHIL, NIHIL },
     { "tremor", _sectio_tremor, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
