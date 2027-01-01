@@ -14,7 +14,7 @@ EXITUS="$RADIX/lib/heroes_infixi.c"
 mkdir -p "$RADIX/lib" || exit 2
 awk '
     BEGIN {
-        print "/* GENERATUM a tools/heroes_infigere.sh ex heroes/*.stml - noli manu mutare */"
+        print "/* GENERATUM a tools/heroes_infigere.sh ex heroes/NAME.stml - noli manu mutare */"
         print "#include \"heroes_infixi.h\"\n"
     }
     FNR == 1 {
