@@ -10,8 +10,9 @@
 #define SUTURA     0.03f
 /* quanta altitudine circa punctum membrum mensum sit */
 #define FASCIA     0.10f
-/* quanto membrum pictum tabulam superet ut ipsum valeat */
-#define CRASSIUS   1.06f
+/* quanto membrum pictum tabulam superet ut ipsum valeat; genu vulpis
+ * 1.075 est, et tunica eius cum tabula probata */
+#define CRASSIUS   1.09f
 /* quanto vestis latior ut truncus quoque latior credatur */
 #define LAXIOR     1.06f
 #define CINGULUM_Y 1.60f
