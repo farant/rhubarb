@@ -18,6 +18,10 @@
 /* memset ZEPHYRUM: initium */
 nomen structura {
     b32 sine_onere;     /* aureos neglegit */
+    f32 mora;           /* secundae: circulo novo petendo tam sero
+                         * vertitur, interim recta pergit */
+    i32 petitus;        /* ordo circuli qui petitur, + I */
+    f32 petendi_locus[III];   /* unda cum peti inciperet */
     b32 onerat;
     i32 saltus;         /* CirculiUndae.saltus iam actus */
     f32 propius;        /* minimum spatium a loco emissionis */

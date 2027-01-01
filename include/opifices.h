@@ -97,11 +97,24 @@
  *                    memoria ex piscina data, nulla impressio. Statuae
  *                    et imagines earum LEGUNTUR solum.
  *
+ *   antrum, castra, stelae (quaestiones cellae), castella_situs
+ *   (struere), per quaestio_operis et castella_loca
+ *                    2026-12-31: lectae; nulla variabilis communis
+ *                    scriptibilis, nullum malloc praeter piscinam
+ *                    datam, nulla impressio. Status et regio
+ *                    COPIANTUR; castella quae regio monstrat vocans
+ *                    tenet.
+ *
  * NON licet sine opere: internamentum (tabula communis), filum et
  * lectiones (canalis), pictrix et quidquid machinam graphicam
  * tangit, assertiones credo (in filo domini, post messem),
  * memoria_exsecutabilis et interpres, quidquid processum gignit dum
  * operarii vivunt (POSIX).
+ *
+ * GRADUS: operarii infra filum domini currunt (stamen_summittere), ne
+ * ludum morentur cum nuclei omnes occupati sunt; dum dominus in
+ * opifices_exspectare aut opifices_destruere eos exspectat, gradu
+ * ordinario. Exitus idem (R8), solum tempus aliud.
  *
  * Ordo: primum missum primum currit. Nullae prioritates: usor cui
  * ordo curae est pauca opera simul mittit et quid deinde mittat ipse
@@ -163,6 +176,14 @@ Opifices*
 opifices_creare (
         s32  operarii,
     Piscina* piscina);
+
+/* VERUM (ab initio): operarii infra dominum. FALSUM: gradu ordinario,
+ * dum dominus nihil aliud agit quam exitus eorum exspectat, sed per
+ * quadra interrogat. Dominus solus. */
+vacuum
+opifices_summittere (
+    Opifices* o,
+         b32  summissi);
 
 /* opera currentia finiuntur (abruptum vident), exspectantia
  * abiciuntur, fila iunguntur; piscinae operum non messorum

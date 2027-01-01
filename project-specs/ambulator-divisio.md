@@ -20,6 +20,9 @@ framework: no hidden registration, no callback table that runs the loop.
   (`ambulator`, `pro`, `piscina`, `terra`, `constitutio`,
   `possessiones`, hour and season, `tempus`). A feature's own state
   becomes one member struct declared by the feature.
+  `ambulator_nexus_oves` is the pattern: the header names the walker's
+  struct only as `structura Cursus`, the C file includes
+  `ambulator_cursus.h`.
 - Options: each feature declares a table (name, kind, limits, default,
   target field, help line); the walker lists the tables, one line each.
 - Touch input (the walker on the iPhone, `claude/ambulator-iphone`) plugs in

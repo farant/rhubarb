@@ -255,7 +255,7 @@ Time, background work, and tools for testing a running game.
 
 | Module | What it is for | Start with |
 |---|---|---|
-| `opifices` | Runs work on background threads, with no shared memory. | `opifices_mittere(o, opus, &ingressus, octeti, memoria)` |
+| `opifices` | Runs work on background threads, with no shared memory. The threads run one step below the game, so a busy computer does not hold up a frame; while the game waits for them they run at normal level. This is set on Windows only: macOS does it by itself, and a lower class there gave no clear gain (numbers in lib/opifices.worklog.md). | `opifices_mittere(o, opus, &ingressus, octeti, memoria)` |
 | `commentarius` | The flight recorder: notes how long every part of every frame takes, on every thread and on the graphics card, and saves the seconds around a slow frame. | `commentarius_creare(&optiones, piscina)`, then `commentarius_quadrum(c)` once per frame |
 | `commentarius_graphum` | Draws the last frames as a small graph over the game, slow ones red, with the last cause. | `commentarius_graphum_pingere(c, tabula)` |
 | `commentarius_lectio` | Reads those files: causes, slow frames, what ran in one frame. Used by bin/commentarius. | `commentarius_legere(via, piscina)` |
@@ -318,7 +318,7 @@ A character in a level.
 | Module | What it is for | Start with |
 |---|---|---|
 | `circuli_undae` | Rings to surf through: an invisible second surfer rides ahead under the same rules and rings are laid where it went, gold ones on the arc of its charged jump. Keeps the combo, its timer and multiplier, and the score. | `circuli_undae_curare(&c, &nota, &u, &l, dt)` |
-| `circuli_undae_constitutio` | Its settings (`circuli.*`): rings on or off, combos on or off, how long the timer is. | `circuli_undae_constitutio_instituere(tabula, &mores, &causa)` |
+| `circuli_undae_constitutio` | Its settings (`circuli.*`): rings on or off, combos on or off, how far apart the rings stand, how long the timer is. | `circuli_undae_constitutio_instituere(tabula, &mores, &causa)` |
 | `circuli_pictura` | The rings themselves: glowing blue and gold hoops that grow in, pulse when next, and burst into sparks when taken. | `circuli_picturam_locare(p, &c, index)` |
 | `circuli_nota` | A character's best score and longest combo as one line of text for the save. | `circuli_notam_legere(&nota, linea)` |
 | `circuli_dux` | An automatic rider that follows the rings and makes the charged jumps, for tests and films. | `circuli_dux_agere(&d, &c, &u, &l)` |
@@ -1254,6 +1254,7 @@ Ruined castles.
 | `castella_herbae` | Turf, ferns, climbers and shrubs on the ruins. | `castella_herbae_struere(piscina, castellum, aetas, semen, &numeri)` |
 | `castella_situs` | Decides where castles stand in endless ground. | `castella_situs_quaerere(&regio, &praecepta, cella_x, cella_z, &situs)` |
 | `castella_loca` | Gives the castles around a spot from the seed, so cave and camp places never depend on which castles are loaded. | `castella_loca_regio(loca, x0, z0, x1, z1)` |
+| `quaestio_operis` | Runs a whole search for a cave, a camp, a stone or a nest on a background thread while frames are drawn. The answer is the same as when it is searched step by step on the game's own thread. | `quaestio_operis_gradui(&q, opifices, loca, functio, &status, octeti, regio)` each frame until it says yes |
 | `castella_terra` | Sets a castle into generated ground. | `castella_terra_ponere(piscina, &praecepta, &regio, x, z)` |
 | `genitor_turris` | A generator for a single ruined tower. | `genitor_turris()` |
 
@@ -1362,6 +1363,8 @@ The walker itself.
 | `ambulator_viae` | The roads of the new island: where they go (towns, port, mines, castles), and putting them into the ground. | `ambulator_vias_parare(&viae, piscina, orbis, &regio, latus, VERUM)`, then `ambulator_vias_regioni_dare(&viae, &regio)` |
 | `ambulator_viae_opera` | All bridges, fords and milestones of the island, built once; the ones near the player are handed to the ground tiles. A milestone's number is its true distance to the first town by cart road. | `ambulator_viae_opera_parare(&o, piscina, &viae, &regio, texturae)`, then `ambulator_viae_opera_curare(&o, x, z)` every frame |
 | `ambulator_viatores` | Gives the travelers near the player a villager's body: they keep right, stop for the player, rest beside the road at night. | `ambulator_viatores_parare(&v, piscina, &viae, semen, 48)`, each frame `ambulator_viatores_gradui` and `ambulator_viatores_locare` |
+| `ambulator_deversoria` | Finds free places by the square, the tavern and the well of a town where travelers can rest, and the way to each from the end of the island road. | `ambulator_deversoria_parare(&d, piscina, locus, munia, x, z, 16)` |
+| `ambulator_viatores_sermones` | Lets the travelers near the player speak with the villagers' speech bubbles. | each frame `ambulator_viatores_sermoni_dare(&v, &sermones, VERUM)` before `ambulator_sermones_gradui` |
 | `ambulator_schisti` | The schist fins and ridges near the walking player: set in the ground, built on worker threads, drawn and walked on. | `ambulator_schisti_curare(&s, x, z, quieta)` |
 | `ambulator_graniti` | The big granite domes of the island: grown out of the real slope, built on one worker of their own, drawn and climbed. | `ambulator_graniti_incipere(&g, piscina, loca, n, &regio, radius, 1, dimissio, ctx)` |
 | `ambulator_charta` | The filling-in map inside the walker, what each character has explored, and the time it costs the game thread. | `ambulator_chartam_curare(&a, piscina, opifices, &regio, orbis, x, z)` every frame |

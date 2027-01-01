@@ -255,6 +255,32 @@ oppidum_obstaculum (
     redde optima;
 }
 
+/* dimidia crassitudo muri areae; facies eius in linea areae ipsa stat
+ * (oppidum_statua.c: _aream) */
+#define AREAE_MURUS      22
+
+/* paries propior quam hoc viam premit */
+#define VIAE_LIBERUM     LXXX
+
+/* ut oppidum_obstaculum, et murus qui aream supra viam retinet */
+interior s32
+_liberum (
+    constans Oppidum* o,
+                 s32  x,
+                 s32  z)
+{
+    constans OppidumArea* a = &o->area;
+                     s32  d = oppidum_obstaculum(o, x, z);
+
+    si (a->adest)
+    {
+        d = _minor(d, _maior(ZEPHYRUM, oppidum_a_segmento(x, z,
+            a->x[III], a->z[III] - AREAE_MURUS, a->x[II], a->z[II]
+                - AREAE_MURUS) - AREAE_MURUS));
+    }
+    redde d;
+}
+
 /* distantia minima secundum rectam, fine ultimo 'omissum' praetermisso */
 interior s32
 _angustiae (
@@ -271,7 +297,7 @@ _angustiae (
 
     per (t = ZEPHYRUM; t <= l - omissum; t += U / IV)
     {
-        optima = _minor(optima, oppidum_obstaculum(o, x0
+        optima = _minor(optima, _liberum(o, x0
             + (s32)((s64)(x1 - x0) * t / l), z0 + (s32)((s64)(z1 - z0)
             * t / l)));
     }
@@ -403,7 +429,7 @@ _punctum (
     q->y         = y;
     q->z         = z;
     q->gradus    = (s32)gradus;
-    q->latitudo  = II * oppidum_obstaculum(p->o, x, z);
+    q->latitudo  = II * _liberum(p->o, x, z);
     q->primus    = q->numerus = ZEPHYRUM;
     redde p->r->punctorum++;
 }
@@ -587,6 +613,37 @@ _eventum (
     }
 }
 
+/* ubi murus areae viam premit, medium LIBERUM eius quaeritur:
+ * deorsum tantum, nam supra murum area est */
+interior s32
+_medium_liberum (
+    constans Oppidum* o,
+                 s32  x,
+                 s32  z,
+                 s32  lata)
+{
+    s32 optima = _liberum(o, x, z);
+    s32 medium = z;
+    s32 n;
+
+    si (   optima >= VIAE_LIBERUM
+        || optima >= oppidum_obstaculum(o, x, z))
+    {
+        redde z;
+    }
+    per (n = U / VIII; n <= lata / II; n += U / VIII)
+    {
+        s32 infra = _liberum(o, x, z + n);
+
+        si (infra > optima)
+        {
+            optima = infra;
+            medium = z + n;
+        }
+    }
+    redde medium;
+}
+
 /* puncta viae: iuncturae, ianuae, deinde passus aequi */
 interior vacuum
 _viam_ponere (
@@ -711,6 +768,10 @@ _viam_ponere (
                     z = altera;
                 }
             }
+        }
+        alioquin
+        {
+            z = _medium_liberum(o, eventa[i], z, lata);
         }
         q = _punctum(p, eventa[i], y, z, t->gradus);
         si (i > ZEPHYRUM)

@@ -166,7 +166,7 @@ nomen structura {
                    b32  memoranda;
 } OptionesConstitutionis;
 
-nomen structura {
+nomen structura Optiones {
         constans character*  programma;     /* argv[0] */
                    integer   argumentorum;  /* linea mandati tota */
                  character** argumenta;

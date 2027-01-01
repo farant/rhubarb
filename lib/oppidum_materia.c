@@ -20,6 +20,10 @@
 #define RIVUS_LICHEN   109u
 #define RIVUS_VIAE     113u
 #define RIVUS_LIGNI    127u
+#define RIVUS_TESTAE   137u
+#define RIVUS_CALCIS   139u
+
+#define TESTAE_LATUS   CXXVIII
 
 /* pars centesima FIXUS_UNUM */
 #define C_PARTES(n)    ((s32)(n) * FIXUS_UNUM / C)
@@ -126,8 +130,77 @@ _petram_legere (
     }
 }
 
+/* fines lapidum ordinis in pixelis; redde motum ordinis */
+interior s32
+_fines_ordinis (
+    i32  semen,
+    s32  ordo,
+    s32* fines)
+{
+    s32 c;
+
+    /* aequales, quisque suo motu */
+    per (c = ZEPHYRUM; c <= LAPIDES; c++)
+    {
+        fines[c] = c * LATUS / LAPIDES;
+        si (c > ZEPHYRUM && c < LAPIDES)
+        {
+            fines[c] += (s32)(fixus_dispersio((i32)ordo, (i32)c, semen
+                + RIVUS_LAPIDUM) % XXXVI) - XVIII;
+        }
+    }
+    redde (s32)(fixus_dispersio((i32)ordo, XCIX, semen + RIVUS_LAPIDUM)
+        % XL) + (ordo & I ? XLII : ZEPHYRUM);
+}
+
+vacuum
+oppidum_operis_lapidem (
+     i32  semen,
+     s32  ordo,
+     f32  latitudo,
+     i32  sors,
+     f32* s0,
+     f32* s1)
+{
+    s32 fines[LAPIDES + I];
+    s32 motus;
+    s32 minima   = (s32)(latitudo / OPPIDUM_OPERIS_TEGULA_S
+        * (f32)LATUS);
+    s32 electus  = ZEPHYRUM;
+    s32 satis    = ZEPHYRUM;
+    s32 c;
+
+    ordo   = (ordo % ORDINES + ORDINES) % ORDINES;
+    motus  = _fines_ordinis(semen, ordo, fines);
+    per (c = ZEPHYRUM; c < LAPIDES; c++)
+    {
+        s32 lata = fines[c + I] - fines[c];
+
+        satis += lata >= minima ? I : ZEPHYRUM;
+        si (lata > fines[electus + I] - fines[electus])
+        {
+            electus = c;
+        }
+    }
+    si (satis > ZEPHYRUM)
+    {
+        s32 k = (s32)(sors % (i32)satis);
+
+        per (c = ZEPHYRUM; c < LAPIDES; c++)
+        {
+            si (fines[c + I] - fines[c] >= minima && k-- == ZEPHYRUM)
+            {
+                electus = c;
+            }
+        }
+    }
+    *s0 = (f32)(fines[electus] - motus) / (f32)LATUS;
+    *s1 = (f32)(fines[electus + I] - motus) / (f32)LATUS;
+}
+
 interior b32
 _opus_generare (
+
            Piscina* piscina,
     constans Imago* petra,
                i32  semen,
@@ -174,19 +247,8 @@ _opus_generare (
         s32 ordo  = y / ORDO_ALTUS;
         s32 v     = y % ORDO_ALTUS;
         s32 fines[LAPIDES + I];
-        s32 motus = (s32)(fixus_dispersio((i32)ordo, XCIX, semen
-            + RIVUS_LAPIDUM) % XL) + (ordo & I ? XLII : ZEPHYRUM);
+        s32 motus = _fines_ordinis(semen, ordo, fines);
 
-        /* fines lapidum: aequales, quisque suo motu */
-        per (c = ZEPHYRUM; c <= LAPIDES; c++)
-        {
-            fines[c] = c * LATUS / LAPIDES;
-            si (c > ZEPHYRUM && c < LAPIDES)
-            {
-                fines[c] += (s32)(fixus_dispersio((i32)ordo, (i32)c,
-                    semen + RIVUS_LAPIDUM) % XXXVI) - XVIII;
-            }
-        }
         per (x = ZEPHYRUM; x < LATUS; x++)
         {
             s32 u      = (x + motus) & (LATUS - I);
@@ -666,8 +728,65 @@ _lignum_generare (
     redde superficies_finire(s, FIXUS_UNUM * VIII / M, piscina, exitus);
 }
 
+
+/* ==================================================
+ * Testa: argilla tornata et cocta. Levis, paulum inaequalis; digiti
+ * figuli lineas tenues librata reliquerunt (textura proiecta: t
+ * deorsum), calx ex aqua maculas pallidas
+ * ================================================== */
+
+interior b32
+_testam_generare (
+          Piscina* piscina,
+              i32  semen,
+    TexturaGenita* exitus)
+{
+    Superficies* s = superficies_creare(piscina, TESTAE_LATUS);
+            s32  x;
+            s32  y;
+
+    si (!s)
+    {
+        redde FALSUM;
+    }
+    per (y = ZEPHYRUM; y < TESTAE_LATUS; y++)
+    {
+        /* lineae: sulci inaequaliter alti */
+        s32 sulcus = fixus_dispersio((i32)(y / IV), V, semen
+            + RIVUS_TESTAE) % III == ZEPHYRUM && y % IV == ZEPHYRUM
+            ? FIXUS_UNUM : ZEPHYRUM;
+
+        per (x = ZEPHYRUM; x < TESTAE_LATUS; x++)
+        {
+            s32 p_x = x * (FIXUS_UNUM / TESTAE_LATUS);
+            s32 p_y = y * (FIXUS_UNUM / TESTAE_LATUS);
+            s32 unda  = fixus_moles(p_x, p_y, IV, III, semen
+                + RIVUS_TESTAE);
+            s32 calx  = fixus_gradatio(C_PARTES(58), C_PARTES(82),
+                fixus_moles(p_x, p_y, III, III, semen + RIVUS_CALCIS));
+            s32 tonus = C_PARTES(92) + unda / X - sulcus / XIV;
+            s32 color[III];
+
+            color[ZEPHYRUM]  = fixus_duc(C_PARTES(82), tonus);
+            color[I]         = fixus_duc(C_PARTES(72), tonus);
+            color[II]        = fixus_duc(C_PARTES(68), tonus);
+            superficies_miscere(s, (i32)x, (i32)y, color, C_PARTES(50)
+                + unda / V - sulcus / V, C_PARTES(88), FIXUS_UNUM,
+                FIXUS_UNUM);
+            color[ZEPHYRUM]  = C_PARTES(90);
+            color[I]         = C_PARTES(96);
+            color[II]        = FIXUS_UNUM;
+            superficies_miscere(s, (i32)x, (i32)y, color, C_PARTES(50)
+                + unda / V - sulcus / V, C_PARTES(96), FIXUS_UNUM,
+                calx * V / X);
+        }
+    }
+    redde superficies_finire(s, FIXUS_UNUM * VI / M, piscina, exitus);
+}
+
 b32
 oppidum_materiam_generare (
+
             Piscina* piscina,
      constans Imago* petra,
                 i32  semen,
@@ -706,7 +825,10 @@ oppidum_materiam_generare (
     bene = bene && _tegulas_generare(labor, semen, &t)
         && _texturam_transcribere(piscina, &t, &exitus->tegulae)
         && _lignum_generare(labor, semen, &t)
-        && _texturam_transcribere(piscina, &t, &exitus->lignum);
+        && _texturam_transcribere(piscina, &t, &exitus->lignum)
+        && _testam_generare(labor, semen, &t)
+        && _texturam_transcribere(piscina, &t, &exitus->testa);
+    exitus->semen = semen;
     piscina_destruere(labor);
     redde bene;
 }

@@ -56,8 +56,29 @@ nomen structura {
     TexturaGenita tegulae;
             Imago via;       /* color solus: relevum operis valet */
     TexturaGenita lignum;
+    TexturaGenita testa;       /* argilla cocta: levis, sine foveis */
+              i32 semen;       /* quo opus factum est */
       MuriMateria arcuum;          /* lapides arcuum (muri_statua.h) */
 } OppidumMateria;
+
+/*
+ * oppidum_operis_lapidem - lapidem unum in textura operis invenire
+ *
+ * @ordo:     ordo in tegula, a summo; quivis numerus (repetit)
+ * @latitudo: minima in unitatibus mundi; ordo quisque lapidem unitatis
+ *            I habet. Nullus tam latus: latissimus
+ * @sors:     quis ex satis latis
+ * @s0, @s1:  fines in coordinatis texturae (I = tegula tota), in
+ *            mediis iuncturis
+ */
+vacuum
+oppidum_operis_lapidem (
+     i32  semen,
+     s32  ordo,
+     f32  latitudo,
+     i32  sors,
+     f32* s0,
+     f32* s1);
 
 /*
  * oppidum_materiam_generare - texturas omnes in piscina facere

@@ -263,7 +263,8 @@ _sectio_plagula (
     f = statua_glb_legere(octeti, piscina_suitae);
     CREDO_VERUM(f.successus);
     CREDO_AEQUALIS_I32(f.statua->nodorum, (i32)HEROIS_ARTICULI);
-    CREDO_AEQUALIS_I32(f.statua->cyclorum, _vulpes()->cyclorum);
+    CREDO_AEQUALIS_I32(f.statua->cyclorum, _vulpes()->cyclorum
+        + II);
     CREDO_GRADUS("salamandra in ludo lucet et otia duo habet");
     p = persona_ludi(personam_ludi_invenire("salamander"));
     CREDO_NON_NIHIL(p);

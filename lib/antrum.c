@@ -251,6 +251,19 @@ antrum_quaestionem_gradui (
     redde q->finita;
 }
 
+vacuum
+antrum_quaestionem_finire (
+                    vacuum* status,
+    constans TerrenumRegio* regio)
+{
+    AntrumQuaestio* q = (AntrumQuaestio*)status;
+
+    dum (!antrum_quaestionem_gradui(q, regio, CONATUS))
+    {
+        /* post locum aptum gradus finitur, quaestio pergit */
+    }
+}
+
 b32
 antrum_cellae (
                        i64  semen,
