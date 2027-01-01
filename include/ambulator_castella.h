@@ -75,6 +75,8 @@ nomen structura {
                         i32 alienorum;
     i32 operum_petita;    /* ultima opera_dare: quot pingenda, etiam
                            * ultra TERRENUM_TESSERAE_OPERA_MAXIMA */
+                        b32 tenentur;         /* formas opus alienum legit: situs
+                           * dimissi nondum delentur */
 } AmbulatorCastella;
 
 /* @operarii: fila operibus situum (0: opus in mittendo perficitur).

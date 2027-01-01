@@ -9,7 +9,7 @@
  * castella_situs_struere (mundus et cella sola) structa.
  *
  * Situs memoria tenentur (pretiosi: circa X ms); vetustissimus cedit.
- * In filo uno; nemo formas regionis redditae retineat.
+ * In filo uno (situs ipsi in operariis struantur licet); nemo formas regionis redditae retineat.
  *
  * USUS:
  *   loca = castella_loca_creare(piscina, &regio);
@@ -22,6 +22,7 @@
 /* <aedilis corpus="lib/castella_loca.c"/> */
 
 #include "latina.h"
+#include "opifices.h"
 #include "piscina.h"
 #include "terrenum.h"
 
@@ -44,12 +45,36 @@ vacuum
 castella_loca_destruere (
     CastellaLoca* loca);
 
+/* castella ab hoc vocatu in filis operariis struuntur: castella_loca_regio
+ * NIHIL reddit donec parata sunt. NIHIL: iterum in ipso vocatu. Ordo
+ * ante loca destruatur */
+vacuum
+castella_loca_opifices_ponere (
+    CastellaLoca* loca,
+        Opifices* opifices);
+
+/* ordo positus, aut NIHIL */
+Opifices*
+castella_loca_opifices (
+    constans CastellaLoca* loca);
+
+/* statim post castella_loca_regio: castella eius regionis e memoria non
+ * cedunt donec dimittantur (opera formas legunt). Quot tenere, tot
+ * dimittere. NIHIL: nihil fit */
+vacuum
+castella_loca_tenere (
+    CastellaLoca* loca);
+
+vacuum
+castella_loca_dimittere (
+    CastellaLoca* loca);
+
 /*
  * castella_loca_regio - regio cuius formae sunt castella omnia cellarum
  * quas quadratum (margine auctum) tangit
  *
- * Situs novus ad summum UNUS per vocatum struitur: NIHIL dum aliqui
- * adhuc desunt (denuo voca), aut si quadratum plures quam
+ * Situs novus ad summum UNUS per vocatum struitur aut mittitur: NIHIL dum
+ * aliqui adhuc desunt (denuo voca), aut si quadratum plures quam
  * TERRENUM_FORMAE_MAXIMAE cellas tangit. Valet usque ad vocatum
  * proximum.
  */

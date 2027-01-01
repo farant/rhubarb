@@ -228,6 +228,7 @@ sermo_vicanorum_incipere (
     s->socii[ZEPHYRUM]  = -I;
     s->socii[I]         = -I;
     s->valet            = VERUM;
+    s->narraturus       = -I;
 }
 
 b32
@@ -390,6 +391,18 @@ _proprietas (
         + (r->tempora != ZEPHYRUM ? I : ZEPHYRUM);
 }
 
+/* ars eadem, aut genus eius: "viator-it" pro "viator-it-ad" */
+interior b32
+_ars_convenit (
+                chorda  regulae,
+    constans character* ars)
+{
+    memoriae_index n = (memoriae_index)regulae.mensura;
+
+    redde strlen(ars) >= n && memcmp(ars, regulae.datum, n) == ZEPHYRUM
+        && (ars[n] == '\0' || ars[n] == '-');
+}
+
 /* linea vicani apta minime nuper dicta; pares: propria, deinde sors.
  * NIHIL: nulla */
 interior SermoRegula*
@@ -409,7 +422,10 @@ _eligere (
         SermoRegula* r = &l->regulae[k];
 
         si (   r->genus               != genus || r->pars > I
-            || (r->ars.mensura > ZEPHYRUM && !_aequalis(r->ars, v->ars))
+            || (r->ars.mensura > ZEPHYRUM
+            && !_ars_convenit(r->ars, v->ars))
+            || (r->ars.mensura == ZEPHYRUM && v->peregrinus
+            && genus == SERMO_GENUS_SOLUS)
             || (r->locus != SERMO_LOCUS_NULLUS && r->locus != v->locus)
             || (r->tempora & tempora) != r->tempora)
         {
@@ -577,9 +593,14 @@ _solum_curare (
             || !_potest_alloqui(&vicani[quis], AUDITUR)
             || s->solus.mora >= MANET)
         {
+            b32 narrabit = s->salus && quis < (s32)numerus
+                && vicani[quis].peregrinus
+                && _potest_alloqui(&vicani[quis], AUDITUR);
+
             _desinere(&s->solus);
-            s->requies[quis]  = REQUIES;
+            s->requies[quis]  = narrabit ? ZEPHYRUM : REQUIES;
             s->pausa          = PAUSA;
+            s->narraturus     = narrabit ? quis : -I;
         }
         redde;
     }
@@ -604,7 +625,9 @@ _solum_curare (
     }
     r = _eligere(s, &vicani[proximus], s->salutatus[proximus]
         ? SERMO_GENUS_SOLUS : SERMO_GENUS_SALUS, tempora);
-    s->salutatus[proximus] = VERUM;
+    s->salus                = !s->salutatus[proximus];
+    s->narraturus           = -I;
+    s->salutatus[proximus]  = VERUM;
     si (r)
     {
         _dicere(s, &s->solus, vicani, proximus, r);
@@ -876,4 +899,13 @@ sermo_vicani_textus (
         }
     }
     redde "";
+}
+
+b32
+sermo_vicani_exspectat (
+    constans SermoVicanorum* s,
+                        s32  index)
+{
+    redde index >= ZEPHYRUM && s->narraturus == index
+        && s->pausa > ZEPHYRUM;
 }

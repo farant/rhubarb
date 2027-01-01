@@ -29,7 +29,8 @@
 #define FACIES_PRIMA       IV
 #define FACIES_ULTIMA      VIII
 #define FACIES_OMNES       XV
-#define ANGULARIS_ALTITUDO 0.84f
+#define OPERIS_ORDO      0.5f    /* ordo operis picti et veri */
+#define ANGULARIS_ALTITUDO 0.84f  /* in tectorio */
 #define ANGULARIS_LONGUS   0.95f
 #define ANGULARIS_BREVIS   0.55f
 #define ANGULARIS_ANTE     0.035f
@@ -41,6 +42,7 @@
 #define RIVUS_VALVAE     79u
 #define RIVUS_RUPIS      83u
 #define RIVUS_ORNATUS    89u
+#define RIVUS_ANGULARIUM 149u
 
 enumeratio {
     COLOR_PARIES    = 0,      /* opus nudum: VI gradus, a fusco ad
@@ -1333,15 +1335,73 @@ _vicinus_adest (
     redde FALSUM;
 }
 
+/* lapis angularis unus in muro nudo, ordinem picturae unum altus: lapis
+ * texturae integer, iunctura ad finem ab angulo remotum; ad angulum
+ * secatur, ut lapis ipse circumire videatur */
+interior vacuum
+_lapidem_angularem (
+    StatuaStructor* s,
+               s32  materia,
+               i32  semen,
+             Locus  a,
+             Locus  b,
+             Locus  intus,
+               f32  d,
+               f32  longitudo,
+               s32  ordo,
+               i32  sors)
+{
+                   f32 y0  = (f32)ordo * OPERIS_ORDO;
+                   f32 y1  = y0 + OPERIS_ORDO;
+                 Locus m   = _inter(a, b, -ANGULARIS_ANTE / d);
+                 Locus n   = _inter(a, b, longitudo / d);
+    StereometriaVector medium;
+                 Locus l[IV];
+                   f32 st[IV][II];
+                   f32 s0;
+                   f32 s1;
+                   f32 motus;
+                   s32 e = ZEPHYRUM;
+                   s32 f = I;
+                   s32 k;
+
+    _trabs_loca(m, n, ANGULARIS_ANTE, l);
+    si (   (l[ZEPHYRUM].x - m.x) * (intus.x - m.x)
+        + (l[ZEPHYRUM].z - m.z) * (intus.z - m.z) > 0.0f)
+    {
+        e = III;
+        f = II;
+    }
+    medium = _v(_inter(_inter(m, n, 0.5f), _inter(l[e], l[f], 0.5f),
+        0.5f), (y0 + y1) * 0.5f);
+    _coordinatas_ponere(materia, _v(l[e], y0), _v(l[f], y0), _v(l[f],
+        y1), _v(l[e], y1), medium, st);
+    /* t deorsum crescit: ordo mundi n est ordo tegulae -n - I */
+    oppidum_operis_lapidem(semen, -ordo - I, longitudo + ANGULARIS_ANTE,
+        sors, &s0, &s1);
+    motus = (st[I][ZEPHYRUM] > st[ZEPHYRUM][ZEPHYRUM] ? s1 : s0)
+        - st[I][ZEPHYRUM];
+    per (k = ZEPHYRUM; k < IV; k++)
+    {
+        st[k][ZEPHYRUM] += motus;
+    }
+    _quadrangulum_textum(s, materia, _v(l[e], y0), _v(l[f], y0),
+        _v(l[f], y1), _v(l[e], y1), medium, st);
+    _quadrangulum(s, materia, _v(n, y0), _v(l[f], y0), _v(l[f], y1),
+        _v(n, y1), medium);
+}
+
 /* LAPIDES ANGULARES: ad angulum k domus, longi et breves alternis, in
  * facie aliter quam in latere. Ubi domus vicina adhaeret, ubi solum
- * tegit, ubi ianua aut fenestra prope angulum est absunt */
+ * tegit, ubi ianua aut fenestra prope angulum est absunt. In muro nudo
+ * ordines picturae sequuntur: aliter iuncturae duplices apparent */
 interior vacuum
 _angulares_pingere (
     constans Oppidum* o,
                  s32  propria,
       StatuaStructor* s,
                  s32  materia,
+                 i32  semen,
       constans Locus* l,
                  s32  angulus,
                  f32  y0,
@@ -1351,6 +1411,7 @@ _angulares_pingere (
     /* facies: 0-1 superior, 3-2 inferior; latera 0-3, 1-2 */
       b32 superior  = angulus < II;
       b32 ultimus   = angulus == I || angulus == II;
+      b32 nudus     = materia < COLOR_TECTORIUM;
     Locus a         = l[angulus];
     Locus b         = l[superior ? I - angulus : V - angulus];
     Locus c         = l[III - angulus];
@@ -1360,6 +1421,7 @@ _angulares_pingere (
       f32 solum = _f(oppidum_solum(o, (s32)(a.x * (f32)OPPIDUM_UNITAS),
           (s32)(a.z * (f32)OPPIDUM_UNITAS)));
     f32 altum;
+    s32 primus = ZEPHYRUM;
     s32 numerus;
     s32 k;
 
@@ -1367,18 +1429,29 @@ _angulares_pingere (
     {
         redde;
     }
-    y0       = solum - 0.3f > y0 ? solum - 0.3f : y0;
-    numerus  = (s32)((y1 - y0) / ANGULARIS_ALTITUDO + 0.5f);
+    y0 = solum - 0.3f > y0 ? solum - 0.3f : y0;
+    si (nudus)
+    {
+        altum    = OPERIS_ORDO;
+        primus   = (s32)floor((f64)(y0 / altum));
+        numerus  = (s32)floor((f64)(y1 / altum)) - primus;
+        y0       = (f32)primus * altum;
+    }
+    alioquin
+    {
+        numerus  = (s32)((y1 - y0) / ANGULARIS_ALTITUDO + 0.5f);
+        altum    = (y1 - y0) / (f32)(numerus > ZEPHYRUM ? numerus : I);
+    }
     si (numerus < II)
     {
         redde;
     }
-    altum = (y1 - y0) / (f32)numerus;
     per (k = ZEPHYRUM; k < numerus; k++)
     {
         f32 imum      = y0 + altum * (f32)k;
-        f32 longus_b  = (k & I) ? ANGULARIS_LONGUS : ANGULARIS_BREVIS;
-        f32 longus_c  = (k & I) ? ANGULARIS_BREVIS : ANGULARIS_LONGUS;
+        b32 impar     = ((primus + k) & I) != ZEPHYRUM;
+        f32 longus_b  = impar ? ANGULARIS_LONGUS : ANGULARIS_BREVIS;
+        f32 longus_c  = impar ? ANGULARIS_BREVIS : ANGULARIS_LONGUS;
         f32 vacat    = _ab_angulo_vacat(o, domus, superior, d_b,
             ultimus, imum, imum + altum) - 0.05f;
         /* infra oculum summa facies videtur, supra ima */
@@ -1393,6 +1466,17 @@ _angulares_pingere (
             || _vicinus_adest(o, propria, _inter(a, c, 0.9f / d_c),
                    imum))
         {
+            perge;
+        }
+        si (nudus)
+        {
+            i32 sors = fixus_dispersio((i32)(primus + k), (i32)angulus,
+                domus->semen + RIVUS_ANGULARIUM);
+
+            _lapidem_angularem(s, materia, semen, a, b, intus, d_b,
+                longus_b, primus + k, sors);
+            _lapidem_angularem(s, materia, semen, a, c, intus, d_c,
+                longus_c, primus + k, sors >> VIII);
             perge;
         }
         _projecturam(s, materia, a, b, intus, -ANGULARIS_ANTE / d_b,
@@ -2113,8 +2197,8 @@ _domum (
         }
         per (k = ZEPHYRUM; k < IV; k++)
         {
-            _angulares_pingere(p->oppidum, index, p->pictura, margo, l,
-                k, pes,
+            _angulares_pingere(p->oppidum, index, p->pictura, lapis,
+                p->materia ? p->materia->semen : ZEPHYRUM, l, k, pes,
                 cornix - 0.1f);
         }
         _columbaria_pingere(p->oppidum, index, p->pictura, lapis,
@@ -3143,10 +3227,12 @@ oppidum_solum_statua (
  * memoria deficit */
 interior b32
 _supellectilem_addere (
-             Piscina* piscina,
-    constans Oppidum* o,
-         OppidumPars* partes,
-                 i32* numerus)
+                    Piscina* piscina,
+           constans Oppidum* o,
+    constans OppidumMateria* materia,
+     constans TexturaGenita* rupes,
+                OppidumPars* partes,
+                        i32* numerus)
 {
             OppidumRete* rete = oppidum_rete_nudum_struere(piscina, o);
     ApparatusPositiones* t = oppidum_apparatum_struere(piscina, o,
@@ -3167,6 +3253,8 @@ _supellectilem_addere (
           ApparatusStilus  stilus;
 
         si (   !gressus || !apparatus_italicum_instituere(pictura,
+                   rupes, materia ? &materia->testa : NIHIL,
+                   materia ? &materia->lignum : NIHIL,
                    &datum, &stilus)
             || statua_structor_materia(gressus, 200.0f, 200.0f, 200.0f,
                    FALSUM) != ZEPHYRUM)
@@ -3357,7 +3445,8 @@ oppidum_statuas_struere (
         numerus++;
     }
     si (   gradus >= OPPIDUM_GRADUS_SUBURBIUM
-        && !_supellectilem_addere(piscina, o, partes, &numerus))
+        && !_supellectilem_addere(piscina, o, materia, rupes, partes,
+               &numerus))
     {
         redde ZEPHYRUM;
     }
@@ -3619,6 +3708,30 @@ _lapides_parare (
     redde VERUM;
 }
 
+/* tabulas obscuras clausurae tollere: paries planus post crustam stat,
+ * et ubi oculus in parietem intrat tabula taenia nigra pareret */
+interior vacuum
+_tabulas_tollere (
+    Statua* statua,
+       s32  tabula)
+{
+    i32 numerus = ZEPHYRUM;
+    i32 k;
+
+    per (k = ZEPHYRUM; statua && k < statua->partium; k++)
+    {
+        si (statua->partes[k].materia != tabula)
+        {
+            statua->partes[numerus++] = statua->partes[k];
+        }
+    }
+    si (statua && numerus > ZEPHYRUM)
+    {
+        statua->partium                  = numerus;
+        statua->retia[ZEPHYRUM].partium  = numerus;
+    }
+}
+
 /* ante parietem planum, post tabulas fenestrarum (ANTE_PARIETEM) */
 #define LAPIDES_ANTE     0.05
 
@@ -3634,6 +3747,7 @@ oppidum_lapides_struere (
             OppidumDomusMurata  murata;
             MuriStatuaMateriae  m;
                 StatuaStructor* s;
+                        Statua* statua;
                            s32  paries;
                            s32  k;
 
@@ -3669,5 +3783,7 @@ oppidum_lapides_struere (
     {
         (vacuum)statua_structor_materia_cedens(s, k, VERUM);
     }
-    redde statua_structor_finire(s);
+    statua = statua_structor_finire(s);
+    _tabulas_tollere(statua, m.clausura.tabula);
+    redde statua;
 }

@@ -553,10 +553,117 @@ _sectio_fila (
     piscina_destruere(piscina);
 }
 
+/* gradum fili notat: statim, et donec ordinarius fiat (aut CC
+ * inspectiones per portam clausam) */
+nomen structura {
+    b32 initio;
+    b32 postea;
+} GradusExitus;
+
+interior vacuum*
+_opus_gradus (
+               constans vacuum* ingressus,
+                       Piscina* piscina,
+    constans OpificisContextus* contextus)
+{
+    constans Ingressus* p = (constans Ingressus*)ingressus;
+          GradusExitus* e = (GradusExitus*)piscina_allocare(piscina,
+              magnitudo(GradusExitus));
+                   i32 k;
+
+    (vacuum)contextus;
+    si (!e)
+    {
+        redde NIHIL;
+    }
+    e->initio = stamen_summissum();
+    e->postea = e->initio;
+    stamen_sera_claudere(p->porta->sera);
+    p->porta->intraverunt++;
+    stamen_signum_omnes(p->porta->signum);
+    per (k = ZEPHYRUM; k < p->numerus && e->postea; k++)
+    {
+        (vacuum)stamen_signum_exspectare(p->porta->signum,
+            p->porta->sera, X);
+        e->postea = stamen_summissum();
+    }
+    stamen_sera_aperire(p->porta->sera);
+    redde e;
+}
+
+/* paretne systema? */
+interior vacuum
+_filum_vacuum (
+    vacuum* ctx)
+{
+    (vacuum)ctx;
+}
+
+interior b32
+_systema_paret (
+    vacuum)
+{
+    Stamen* s = stamen_incipere(_filum_vacuum, NIHIL);
+       b32  paret;
+
+    paret = stamen_summittere(s, VERUM);
+    stamen_iungere(s);
+    redde paret;
+}
+
+interior vacuum
+_sectio_gradus (
+    CredoContextus* c)
+{
+           Porta  porta;
+       Ingressus  ingressus;
+         Piscina* piscina = piscina_generare_dynamicum("gradus",
+             PISCINA_OPERIS);
+        Opifices* o      = opifices_creare(I, piscina);
+             b32  paret  = _systema_paret();
+             i32  k;
+
+    (vacuum)c;
+    CREDO_NECESSE (o != NIHIL && _portam(&porta));
+    memset(&ingressus, ZEPHYRUM, magnitudo(ingressus));
+    ingressus.porta = &porta;
+    opifices_summittere(NIHIL, VERUM);
+
+    /* 0: ab initio summissi; I: ordinarii iussi; II: iterum summissi.
+     * Dum dominus exspectat semper ordinarii */
+    per (k = ZEPHYRUM; k < III; k++)
+    {
+        OpificisTessera  t;
+                 vacuum* exitus    = NIHIL;
+                Piscina* p         = NIHIL;
+                    b32  summissi  = paret && k != I;
+
+        si (k > ZEPHYRUM)
+        {
+            opifices_summittere(o, k != I);
+        }
+        ingressus.numerus = CC;
+        t = opifices_mittere(o, _opus_gradus, &ingressus,
+            magnitudo(ingressus), PISCINA_OPERIS);
+        CREDO_VERUM (_intraverunt(&porta, k + I));
+        CREDO_VERUM (opifices_exspectare(o, t, ZEPHYRUM));
+        CREDO_VERUM (opifices_metere(o, t, &exitus, &p));
+        CREDO_NECESSE (exitus != NIHIL);
+        CREDO_VERUM (((GradusExitus*)exitus)->initio == summissi);
+        CREDO_VERUM (!((GradusExitus*)exitus)->postea);
+        piscina_destruere(p);
+    }
+    CREDO_VERUM (!stamen_summissum());
+    opifices_destruere(o);
+    _portam_solvere(&porta);
+    piscina_destruere(piscina);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "exitus", _sectio_exitus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "status", _sectio_status, NIHIL, NIHIL, NIHIL, NIHIL },
     { "fila", _sectio_fila, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "gradus", _sectio_gradus, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 
