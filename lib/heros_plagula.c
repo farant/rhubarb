@@ -5,6 +5,7 @@
 #include "heros_cunicula.h"
 #include "heros_fungus.h"
 #include "heros_motus.h"
+#include "heros_otia.h"
 #include "heros_procyon.h"
 #include "heros_vulpes.h"
 #include "statua_glb_scriptor.h"
@@ -17,18 +18,21 @@ nomen structura {
     constans character* via;
     constans character* vetus;           /* empta cui successit */
                 Statua* (*struere)(Piscina*);
-                   f32 latus_vestis;    /* heros_motus.h */
+                   f32  latus_vestis;    /* heros_motus.h */
+    constans character* genus;          /* heros_otia.h */
 } FiguraDomestica;
 
 hic_manens constans FiguraDomestica FIGURAE[IV] = {
     { "fox-remade", "statuae/fox-remade.glb", "fox-tinkerer",
-      heros_vulpes, 0.0f },
+      heros_vulpes, 0.0f, "vulpes" },
     { "raccoon-remade", "statuae/raccoon-remade.glb",
-      "raccoon-wizard", heros_procyon, HEROIS_PROCYONIS_VESTIS },
+      "raccoon-wizard", heros_procyon, HEROIS_PROCYONIS_VESTIS,
+      "procyon" },
     { "mushroom-remade", "statuae/mushroom-remade.glb",
-      "mushroom", heros_fungus, HEROIS_FUNGI_VESTIS },
+      "mushroom", heros_fungus, HEROIS_FUNGI_VESTIS, "fungus" },
     { "rabbit-remade", "statuae/rabbit-remade.glb",
-      "rabbit-seamstress", heros_cunicula, HEROIS_CUNICULAE_VESTIS }
+      "rabbit-seamstress", heros_cunicula, HEROIS_CUNICULAE_VESTIS,
+      "cunicula" }
 };
 
 #define FIGURARUM  ((i32)(magnitudo(FIGURAE) / magnitudo(FIGURAE[0])))
@@ -152,10 +156,12 @@ heros_plagula (
     constans character* via,
                Piscina* piscina)
 {
-     chorda  octeti;
-    Piscina* opus;
-     Statua* statua;
-        i32  k;
+                 chorda  octeti;
+                Piscina* opus;
+                 Statua* statua;
+    constans HerosOtium* otia;
+                    i32  otiorum;
+                    i32  k;
 
     memset(&octeti, ZEPHYRUM, magnitudo(octeti));
     per (k = ZEPHYRUM; k < FIGURARUM; k++)
@@ -169,9 +175,11 @@ heros_plagula (
         {
             redde octeti;
         }
-        statua = FIGURAE[k].struere(opus);
-        si (   statua && heros_motus_vestiti_addere(statua,
-            FIGURAE[k].latus_vestis, opus))
+        statua  = FIGURAE[k].struere(opus);
+        otia    = heros_otia_generis(FIGURAE[k].genus, &otiorum);
+        si (   statua && heros_motus_otiosi_addere(statua,
+            FIGURAE[k].latus_vestis, NIHIL, NIHIL, ZEPHYRUM, otia,
+            otiorum, opus))
         {
             octeti = chorda_transcribere(heros_plagulam_scribere(statua,
                 opus), piscina);

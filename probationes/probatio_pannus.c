@@ -3,6 +3,7 @@
 
 #include "credo.h"
 #include "heros.h"
+#include "heros_descriptio.h"
 #include "heros_motus.h"
 #include "heros_pannus.h"
 #include "heros_plagula.h"
@@ -311,11 +312,11 @@ _a_rigida (
     redde maxima;
 }
 
-/* figura nuda faber fecit,  manui additur */
 interior vacuum
 _figuram_probare (
     Statua* s,
-       f32  latus)
+       f32  latus,
+       f32  limes)
 {
     hic_manens constans character* constans CYCLI[] = { "idle", "walk",
         "run", "jump_takeoff", "fall", "attack_1" };
@@ -361,7 +362,7 @@ _figuram_probare (
         }
         imprimere("  %s: penetratio maxima %.4f\n", CYCLI[c],
             (duplex)pessima);
-        CREDO_VERUM(_infra(pessima, 0.05f));
+        CREDO_VERUM(_infra(pessima, limes));
     }
     CREDO_GRADUS("partes rigidae celantur");
     pannus_statua_celare(p, matrices);
@@ -415,7 +416,7 @@ _sectio_procyon (
 {
     (vacuum)ctx;
     _figuram_probare(heros_procyon(piscina_suitae),
-        HEROIS_PROCYONIS_VESTIS);
+        HEROIS_PROCYONIS_VESTIS, 0.05f);
 }
 
 /* quam longe nodus a loco rigido foras (x) motus sit */
@@ -450,7 +451,7 @@ _sectio_fungus (
           HerosMensurae  m;
 
     (vacuum)ctx;
-    _figuram_probare(s, HEROIS_FUNGI_VESTIS);
+    _figuram_probare(s, HEROIS_FUNGI_VESTIS, 0.05f);
     heros_mensurae(&m);
     p = heros_pannus_creare(piscina_suitae, s, NIHIL);
     CREDO_NON_NIHIL(p);
@@ -475,7 +476,7 @@ _sectio_cunicula (
 {
     (vacuum)ctx;
     _figuram_probare(heros_cunicula(piscina_suitae),
-        HEROIS_CUNICULAE_VESTIS);
+        HEROIS_CUNICULAE_VESTIS, 0.05f);
 }
 
 /* praecinctorium: cauda inter oras posteriores */
@@ -485,7 +486,7 @@ _sectio_salamandra (
 {
     (vacuum)ctx;
     _figuram_probare(heros_salamandra(piscina_suitae),
-        HEROIS_SALAMANDRAE_VESTIS);
+        HEROIS_SALAMANDRAE_VESTIS, 0.05f);
 }
 
 interior vacuum
@@ -508,6 +509,77 @@ _sectio_prava (
         heros_vulpes(piscina_suitae), tituli));
 }
 
+/* medium puncti imi tubi a talo cruris, in plano xz et altitudine;
+ * crure elato tubus sequi debet */
+interior vacuum
+_sectio_bracae (
+    CredoContextus* ctx)
+{
+    constans character* TEXTUS = "<figura titulus=\"b\">"
+        "<pars genus=\"salamandra.truncus\"/>"
+        "<pars genus=\"salamandra.crura\"/>"
+        "<pictura titulus=\"i\" modus=\"maculae\" color=\"#223\""
+        " alter=\"#446\" magnitudo=\"8\"/><forma pars=\"bracae\">"
+        "<tubus articulus=\"lacinia_sin\" pictura=\"i\" par=\"verum\""
+        " via=\"0.262 1.6 0 0, 0.262 1.54 0 0.22, 0.262 1.1 0 0.29,"
+        " 0.262 0.6 0 0.29, 0.262 0.16 0 0.32, 0.262 0.15 0 0\"/>"
+        "</forma></figura>";
+    HerosFigura f = heros_descriptionem_legere(chorda_ex_literis(TEXTUS,
+        piscina_suitae), NIHIL, NIHIL, piscina_suitae);
+     StereometriaMatrix  matrices[HEROIS_ARTICULI];
+     StereometriaMatrix  locatio = stereometria_identitas();
+     StereometriaMatrix  flexa;
+           PannusStatua* p;
+        constans Pannus* rete;
+                    i32  k;
+                    i32  g;
+
+    (vacuum)ctx;
+    CREDO_NON_NIHIL(f.statua);
+    /* genu flexo pannus inter femur et suram premitur */
+    _figuram_probare(f.statua, 0.0f, 0.08f);
+    p = heros_pannus_creare(piscina_suitae, f.statua, NIHIL);
+    CREDO_NON_NIHIL(p);
+    rete = pannus_statua_pannus(p);
+    CREDO_GRADUS("femur elatum: ora ima tibiam sequitur, alterum"
+        " crus manet");
+    statua_positura(f.statua, -1, 0.0f, matrices);
+    flexa = stereometria_multiplicare(stereometria_multiplicare(
+        matrices[HEROIS_CRUS_SINISTRUM], stereometria_rotatio_x(
+            -1.2f)), stereometria_identitas());
+    matrices[HEROIS_TIBIA_SINISTRA] = stereometria_multiplicare(flexa,
+        stereometria_translatio(stereometria_vector(0.0f,
+            matrices[HEROIS_TIBIA_SINISTRA].e[XIII]
+                - matrices[HEROIS_CRUS_SINISTRUM].e[XIII], 0.0f)));
+    matrices[HEROIS_CRUS_SINISTRUM] = flexa;
+    per (k = ZEPHYRUM; k < 120u; k++)
+    {
+        pannus_statua_gradi(p, matrices, &locatio, _v(0.0f, 0.0f, 0.0f),
+            QUADRUM);
+    }
+    per (g = ZEPHYRUM; g < II; g++)
+    {
+                       i32 n         = pannus_punctorum(rete) / II;
+                       i32 columnae  = n / VIII;
+        StereometriaVector m         = _v(0.0f, 0.0f, 0.0f);
+        StereometriaVector talus = stereometria_punctum_transformare(
+            matrices[HEROIS_TIBIA_SINISTRA + g], _v(0.0f, 0.0f, 0.0f),
+            NIHIL);
+
+        per (k = ZEPHYRUM; k < columnae; k++)
+        {
+            m = stereometria_addere(m, pannus_puncta(rete)[(g + I) * n
+                - columnae + k]);
+        }
+        m = stereometria_addere(stereometria_scalare(m, 1.0f
+            / (f32)columnae), pannus_origo(rete));
+        m = stereometria_subtrahere(m, talus);
+        imprimere("  latus %u: ora a genu %.3f %.3f %.3f\n", g,
+            (duplex)m.x, (duplex)m.y, (duplex)m.z);
+        CREDO_VERUM(g ? m.z < 0.05f && m.z > -0.05f : m.z > 0.10f);
+    }
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "quies", _sectio_quies, NIHIL, NIHIL, NIHIL, NIHIL },
     { "membrum", _sectio_membrum, NIHIL, NIHIL, NIHIL, NIHIL },
@@ -517,6 +589,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "fungus", _sectio_fungus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "cunicula", _sectio_cunicula, NIHIL, NIHIL, NIHIL, NIHIL },
     { "salamandra", _sectio_salamandra, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "bracae", _sectio_bracae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "prava", _sectio_prava, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

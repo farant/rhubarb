@@ -14,7 +14,8 @@
 
 hic_manens constans character* constans TITULI[PARTES] = {
     "pelvis", "volutio", "truncus", "caput", "manus_sin", "manus_dex",
-    "pes_sin", "pes_dex", "baculum", "ventus", "rutabulum"
+    "pes_sin", "pes_dex", "baculum", "ventus", "rutabulum",
+    "focale", "flamma"
 };
 
 interior f32
@@ -152,4 +153,11 @@ heros_mores_partem_invenire (
         }
     }
     redde (i32)PARTES;
+}
+
+constans character*
+heros_mores_partis_titulus (
+    i32 pars)
+{
+    redde pars < (i32)PARTES ? TITULI[pars] : NIHIL;
 }

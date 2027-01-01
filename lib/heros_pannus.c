@@ -15,6 +15,9 @@
 /* quanto vestis latior ut truncus quoque latior credatur */
 #define LAXIOR     1.06f
 #define CINGULUM_Y 1.60f
+#define COXA_Y     1.22f
+#define GENU_Y     0.70f
+#define GENU_LENITAS  0.30f
 
 /* unitates fabricae (heros.h), latus sinistrum; @par: et dextrum.
  * a: y z radius; b: y z radius */
@@ -53,6 +56,7 @@ nomen structura {
                Res res;
                f32 latitudo;   /* ad summas lacinias, ut secta est */
                b32 longa;      /* et tibias tangit, sine stola */
+               b32 bracae;     /* tubi duo: femora, deinde tibiae */
 } Habitus;
 
 hic_manens constans Moles MOLES_PROCYONIS[] = {
@@ -102,6 +106,14 @@ hic_manens constans Moles MOLES_SALAMANDRAE[] = {
         { 0.95f, -0.58f, 0.320f }, 1.0f }
 };
 
+/* crura sub bracis latis; femora ante tibias (vide heros_pannus_creare) */
+hic_manens constans Moles MOLES_BRACARUM[] = {
+    { HEROIS_CRUS_SINISTRUM, VERUM, 0.225f, { 1.14f, 0.0f, 0.185f },
+        { 0.74f, 0.0f, 0.150f }, 0.90f },
+    { HEROIS_TIBIA_SINISTRA, VERUM, 0.225f, { 0.70f, 0.0f, 0.145f },
+        { 0.24f, 0.0f, 0.125f }, 0.95f }
+};
+
 #define NUMERUS(tabula)  \
     ((i32)(magnitudo(tabula) / magnitudo((tabula)[ZEPHYRUM])))
 
@@ -110,7 +122,7 @@ hic_manens constans Habitus PROCYON = {
     { HEROIS_LACINIA_SINISTRA, HEROIS_LACINIA_DEXTRA, 0, 0 }, II, VII,
     X, -0.05f, 1.0f, 1.0f, FALSUM,
     { 0, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, 0.0f, 0.0f, 0.0f },
-    0.61f, FALSUM
+    0.61f, FALSUM, FALSUM
 };
 /* pera: facies interior (heros_fungus.c) */
 hic_manens constans Habitus FUNGUS = {
@@ -118,7 +130,7 @@ hic_manens constans Habitus FUNGUS = {
     { HEROIS_LACINIA_SINISTRA, HEROIS_LACINIA_DEXTRA, 0, 0 }, II, VII,
     X, -0.05f, 0.60f, 0.60f, FALSUM,
     { HEROIS_PERA, { 0.767f, 1.215f, 0.02f }, { 1.0f, 0.13f, 0.0f },
-        0.20f, 0.32f, 0.25f }, 0.71f, FALSUM
+        0.20f, 0.32f, 0.25f }, 0.71f, FALSUM, FALSUM
 };
 /* columnae in ipsis rugis: inter rariores tibia exiret. Recessus
  * parvus: stola plena manet. Cauda rotunda in ea sedet */
@@ -128,7 +140,7 @@ hic_manens constans Habitus CUNICULA = {
         HEROIS_STOLA_POSTERIOR, HEROIS_LACINIA_DEXTRA }, IV, IX, IX,
     -0.04f, 1.0f, 0.50f, VERUM,
     { HEROIS_CAUDA, { 0.0f, 1.64f, -0.47f }, { 0.0f, 0.0f, -1.0f },
-        0.16f, 0.17f, 0.20f }, 0.51f, FALSUM
+        0.16f, 0.17f, 0.20f }, 0.51f, FALSUM, FALSUM
 };
 
 hic_manens constans Habitus SALAMANDRA = {
@@ -136,9 +148,17 @@ hic_manens constans Habitus SALAMANDRA = {
     { HEROIS_LACINIA_SINISTRA, HEROIS_LACINIA_DEXTRA, 0, 0 }, II, VIII,
     X, 0.0f, 1.6f, 0.60f, VERUM,
     { 0, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, 0.0f, 0.0f, 0.0f },
-    0.49f, FALSUM
+    0.49f, FALSUM, FALSUM
 };
 
+
+hic_manens constans Habitus BRACAE = {
+    MOLES_BRACARUM, NUMERUS(MOLES_BRACARUM),
+    { HEROIS_LACINIA_SINISTRA, HEROIS_LACINIA_DEXTRA, 0, 0 }, II, XIII,
+    XI, 0.0f, 0.35f, 0.60f, FALSUM,
+    { 0, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, 0.0f, 0.0f, 0.0f },
+    0.0f, FALSUM, VERUM
+};
 
 /* index nodi; nodorum si abest */
 interior i32
@@ -233,6 +253,12 @@ _habitus (
                  f32 lata;
 
     heros_vestem_agnoscere(&v, statua, corpus);
+    si (v.bracae)
+    {
+        *h           = BRACAE;
+        h->latitudo  = 1.0f;
+        redde;
+    }
     si (!v.adest)
     {
         v.stola   = heros_nodus_pingitur(statua, stola);
@@ -412,6 +438,7 @@ heros_pannus_creare (
 
             /* os dextrum sinistrum sequitur (heros.h) */
             membra[n].nodus    = _nodus(statua, tituli, os);
+            membra[n].sola     = h.bracae ? I + j : ZEPHYRUM;
             membra[n].forma.a  = _punctum(&c, os, a);
             membra[n].forma.b  = _punctum(&c, os, b);
             membra[n].forma.radius_a  = o->a[II] * s
@@ -425,8 +452,10 @@ heros_pannus_creare (
                 membra[n].forma.radius_a *= h.latitudo;
                 membra[n].forma.radius_b *= h.latitudo;
             }
+            /* pes longus est, non crassus: tabulae manet */
             si (   os != (i32)HEROIS_CORPUS && os
-                != (i32)HEROIS_CAUDA_APEX)
+                != (i32)HEROIS_CAUDA_APEX && o->articulus
+                != (i32)HEROIS_PES_SINISTER)
             {
                 membra[n].forma.radius_a = _radius(
                     membra[n].forma.radius_a, _radius_pictus(&c,
@@ -452,6 +481,17 @@ heros_pannus_creare (
     {
         f.nodi[k] = _nodus(statua, tituli, h.nodi[k]);
     }
+    f.tubi = h.bracae;
+    per (k = ZEPHYRUM; h.bracae && k < II; k++)
+    {
+        f.superius[k] = k;
+        f.inferius[k] = II + k;
+    }
+    f.flexus   = _punctum(&c, (i32)HEROIS_TIBIA_SINISTRA,
+        stereometria_vector(0.0f, GENU_Y, 0.0f)).y;
+    f.coxa     = _punctum(&c, (i32)HEROIS_CRUS_SINISTRUM,
+        stereometria_vector(0.0f, COXA_Y, 0.0f)).y;
+    f.lenitas   = GENU_LENITAS * s;
     f.nodorum   = h.nodorum;
     f.sedes     = _nodus(statua, tituli, (i32)HEROIS_CORPUS);
     f.ordines   = h.ordines;

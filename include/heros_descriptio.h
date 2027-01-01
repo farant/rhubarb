@@ -46,6 +46,11 @@
  *           <nota tempus="0.5" pars="caput" v="-10 20 0 0"/>; partes
  *           tacitae ut in cyclo communi
  *
+ * otium     quid diu stans agat (otium_lusoris.h), plura licent:
+ *           <otium genus="vulpes.prospicit"/> (heros_otia.h) aut
+ *           titulus="..." duratio="1.5 .. 12" cum notis ut in gestu;
+ *           a quiete ad notam primam, ab ultima ad quietem ipsum it
+ *
  * Omnia in corpore COMMUNI scribuntur: proportiones ea postea trahunt.
  * Plagula mala recusatur, causa Anglice et linea.
  */
@@ -57,6 +62,7 @@
 #include "latina.h"
 #include "chorda.h"
 #include "heros_corpus.h"
+#include "heros_mores.h"
 #include "piscina.h"
 #include "statua.h"
 
@@ -70,6 +76,10 @@ nomen structura {
          Statua* statua;          /* cum cyclis; NIHIL: recusata */
     HerosCorpus  corpus;
             f32  latus_vestis;
+    constans HerosGestus* gestus;     /* proprii, etiam ex @ex */
+                    i32  gestuum;
+     constans HerosOtium* otia;       /* ordine cyclorum in statua */
+                    i32  otiorum;
          chorda  causa;           /* Anglice, si recusata */
             i32  linea;
 } HerosFigura;
