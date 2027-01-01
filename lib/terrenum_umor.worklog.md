@@ -81,3 +81,12 @@ _umorem_vestire did not need a second path.
   is the ground's own colour at that place, darkened, with some mud.
 - Slopes: where no pool can stand, an uneven damp patch of the same
   material follows the ground below the thread.
+- Second look the same day: without grass the mud rim stood there as a
+  bare cone. The mud is now a narrow ring around the water and the rest
+  of the bank has the colour of the grass ground (asked with slope 0,
+  because right beside the cliff the ground itself is rock-coloured).
+  Pools stand only where the ground rises at most 0.22 below them; half
+  size pools on steeper ground needed a bank larger than the pool.
+- The thread is left out on faces that look along the strike: the cut
+  has a fixed width along the strike and covered such faces whole, which
+  gave blue stars on rough cliffs. It is 0.11 of the wet streak wide.

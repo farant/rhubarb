@@ -419,10 +419,10 @@ _sectio_gramen (
     {
         f32 v = terrenum_lacunae_gramen(&l, l.x + 0.1f * (f32)k, l.z);
 
-        CREDO_VERUM (v >= prior && v < 0.5f);
+        CREDO_VERUM (v >= prior && v < 1.0f);
         prior = v;
     }
-    CREDO_VERUM (prior > 0.3f);
+    CREDO_VERUM (prior > 0.5f);
     CREDO_VERUM (terrenum_lacunae_gramen(&l, l.x, l.z - 2.5f) < 1.0f);
     CREDO_VERUM (terrenum_lacunae_gramen(&l, l.x, l.z + 2.5f) == 1.0f);
 }
