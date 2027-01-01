@@ -3,10 +3,10 @@
 # Legitur a tools/ambulator_rami.sh. "manet": in tools/ambulator.c manet.
 # gradus I factus est (2027-01-01): optiones in ambulator_optiones et ambulator_nexus_*
 # gradus II factus est (2027-01-01): structura Cursus et munia communia in ambulator_cursus
+# gradus III: facti (in ambulator_nexus_X): oves
 VIII ambulator_cursus: _personam_sistere
 XI ambulator_cursus: _mundum_stantem_curare
 III ambulator_nexus_charta: _charta_licet _cursorem_ponere _chartam_aperire _eventum_chartae _clavem_chartae _notitiam_chartae _chartae_memoria _chartam_agere _chartam_ludere _chartam_reddere
-III ambulator_nexus_oves: _ovis_cyclus _locus_ovibus_aptus _mores_ovium _oves_parare _oves_curare _oves_locare
 III ambulator_nexus_stelae: _lapis_licet _lapis_incipit _clavem_lapidis _notitiam_lapidis _stelas_parare _stelas_agere _lapidem_ludere _lapides_pingere _kana_addere _eruditionem_addere _eruditionem_dare
 III ambulator_nexus_conclavia: _conclavia_parare _conclave_pingere _conclave_agere _texturis_conclavium_fidere _bullam_intus_tentam_tacere
 III ambulator_nexus_aliger: _aliger_licet _aligerum_vocare _aligerum_agere _vehitur _bullas_aligeri _clavem_aligeri _aligerum_curare

@@ -2784,7 +2784,8 @@ _sonum_curare (
     }
     gyrus *= STEREOMETRIA_PI / 180.0f;
 
-    n = cursus->oves ? grex_voces_haurire(cursus->oves, balatus, IV)
+    n = cursus->oves.greges
+        ? grex_voces_haurire(cursus->oves.greges, balatus, IV)
         : ZEPHYRUM;
     per (k = ZEPHYRUM; k < n; k++)
     {
@@ -3464,135 +3465,6 @@ _saxa_parare (
     imprimere("ambulator: saxa graniti: formae %u, %ld ms\n",
         (insignatus integer)numerus,
         (longus)(fenestra_tempus_ms() - ante));
-}
-
-
-/* ============================================================
- * OVES (grex.h): greges in terra infinita
- * ============================================================ */
-
-interior s32
-_ovis_cyclus (
-                Cursus* cursus,
-    constans character* titulus)
-{
-    chorda t = chorda_ex_literis(titulus, cursus->piscina);
-       i32 k;
-
-    per (k = ZEPHYRUM; k < cursus->ovis->cyclorum; k++)
-    {
-        si (chorda_aequalis(cursus->ovis->cycli[k].titulus, t))
-        {
-            redde (s32)k;
-        }
-    }
-    redde -I;
-}
-
-/* grex domum habet in campo: non in aqua, non in silva densa, non
- * in clivo arduo aut saxeto, non iuxta formas petrae */
-interior b32
-_locus_ovibus_aptus (
-    vacuum* contextus,
-       f32  x,
-       f32  z)
-{
-           constans Cursus* cursus  = (constans Cursus*)contextus;
-    constans TerrenumRegio* r       = &cursus->regio_ovium;
-
-    redde terrenum_altitudo(r, x, z) > r->aqua + 0.6f
-        && terrenum_silva(r, x, z) < 0.35f
-        && terrenum_saxetum(r, x, z) < 0.5f
-        && terrenum_clivus(r, x, z) < 0.45f
-        && (!r->nudum || r->nudum(r->nudi_datum, x, z)
-            > cursus->constitutio.oves.radius_gregis);
-}
-
-/* mores ex tabula communi; MENSURA (-oves 2): grex plenus in omni
- * cella parva */
-interior GrexMores
-_mores_ovium (
-    constans Cursus* cursus)
-{
-    GrexMores mores = cursus->constitutio.oves;
-
-    si (cursus->oves_plenae)
-    {
-        mores.frequentia     = 1.0f;
-        mores.spatium_sedis  = 30.0f;
-        mores.minima         = XII;
-        mores.maxima         = XII;
-    }
-    redde mores;
-}
-
-/* statua "sheep" ex volumine et copia gregum. Sine statua: nullae
- * oves (nihil monetur praeter lineam unam) */
-interior vacuum
-_oves_parare (
-                   Cursus* cursus,
-        constans Optiones* optiones,
-    constans TerrenumRegio* regio)
-{
-       GrexMores mores;
-          chorda titulus = chorda_ex_literis("sheep",
-              cursus->piscina);
-          chorda  octeti;
-   StatuaFructus  f;
-             Xar* index;
-             b32  inventum = FALSUM;
-             i32  k;
-
-    si (optiones->oves.oves <= ZEPHYRUM || !cursus->volumen)
-    {
-        redde;
-    }
-    index = statuae_enumerare(cursus->volumen, cursus->piscina);
-    per (k = ZEPHYRUM; index && k < xar_numerus(index); k++)
-    {
-        StatuaeInscriptio* x = (StatuaeInscriptio*)xar_obtinere(index,
-            k);
-
-        si (!chorda_aequalis(x->titulus, titulus))
-        {
-            perge;
-        }
-        octeti = volumen_massam_promere(cursus->volumen,
-            x->sigillum_hex, cursus->piscina, &inventum);
-        si (!inventum)
-        {
-            frange;
-        }
-        f = statua_glb_legere(octeti, cursus->piscina);
-        si (f.successus)
-        {
-            cursus->ovis = f.statua;
-        }
-        frange;
-    }
-    si (!cursus->ovis)
-    {
-        imprimere("ambulator: oves: statua 'sheep' in volumine"
-            " deest\n");
-        redde;
-    }
-    cursus->ovis_forma = mundus_forma(cursus->ovis, cursus->piscina);
-    cursus->ovis_matrices = (StereometriaMatrix*)piscina_allocare(
-        cursus->piscina, (memoriae_index)GREX_ANIMALIA_MAXIMA
-            * ((memoriae_index)cursus->ovis->nodorum + I)
-            * magnitudo(StereometriaMatrix));
-    cursus->ovis_cycli[GREX_LATET]     = -I;
-    cursus->ovis_cycli[GREX_STAT]      = _ovis_cyclus(cursus, "idle");
-    cursus->ovis_cycli[GREX_PASCITUR]  = _ovis_cyclus(cursus, "graze");
-    cursus->ovis_cycli[GREX_AMBULAT]   = _ovis_cyclus(cursus, "walk");
-    cursus->ovis_cycli[GREX_BIBIT]     = _ovis_cyclus(cursus, "graze");
-    cursus->ovis_cycli[GREX_FUGIT]     = _ovis_cyclus(cursus, "run");
-
-    cursus->oves_plenae  = optiones->oves.oves >= II;
-    mores                = _mores_ovium(cursus);
-    cursus->regio_ovium  = *regio;
-    cursus->oves         = grex_creare(cursus->piscina,
-        (i32)optiones->terrenum.semen, &mores);
 }
 
 
@@ -4600,13 +4472,7 @@ _constitutionem_curare (
     }
     cursus->ambulator.latus.iactor.mores =
         cursus->constitutio.tormentum;
-    si (cursus->constitutio.oves_mutatae && cursus->oves)
-    {
-        GrexMores mores = _mores_ovium(cursus);
-
-        grex_mores_ponere(cursus->oves, &mores);
-        cursus->oves_mora = ZEPHYRUM;
-    }
+    ambulator_nexus_oves_mores_ponere(cursus);
     si (cursus->constitutio.aura_mutata && cursus->aura_coacta)
     {
         si (cursus->aura_fluit)
@@ -4974,97 +4840,6 @@ _cadentia_locare (
     redde cadentia_viva_locare(&cursus->cadentia,
         &cursus->constitutio.cadentia, cursus->ventus, &lux,
         &sub_nubibus, locatae, capacitas);
-}
-
-/* quoque quadro: greges circa personam, tempus promotum. VERUM si
- * animalia adsunt (quadrum denuo pingendum) */
-interior b32
-_oves_curare (
-    Cursus* cursus,
-       s64  ms)
-{
-    constans MundusLatusMontatio* m        = &cursus->ambulator.latus;
-                             i32  numerus  = ZEPHYRUM;
-
-    si (!cursus->oves || !ambulator_in_terra(cursus))
-    {
-        redde FALSUM;
-    }
-    cursus->oves_mora -= ms;
-    si (cursus->oves_mora <= ZEPHYRUM)
-    {
-        (vacuum)grex_curare(cursus->oves, m->lusor.corpus.x,
-            m->lusor.corpus.z,
-            OVIUM_RADIUS, _locus_ovibus_aptus, cursus);
-        cursus->oves_mora = M;
-    }
-    grex_gradus(cursus->oves,
-        terrenum_tesserae_solum(cursus->terra.tesserae),
-        (f32)ms / 1000.0f, VERUM, m->lusor.corpus.x, m->lusor.corpus.z,
-        cursus->horologium ? cursus->hora : -1.0f);
-    (vacuum)grex_animalia(cursus->oves, &numerus);
-    redde numerus > ZEPHYRUM;
-}
-
-/* oves visae ut locatae. Redde: numerus scriptarum */
-interior i32
-_oves_locare (
-          Cursus* cursus,
-    StatuaLocata* locatae,
-             i32  capacitas)
-{
-    constans GrexAnimal* a;
-                    i32  numerus  = ZEPHYRUM;
-                    i32  n        = ZEPHYRUM;
-                    i32  k;
-                    f32  scala;
-
-    si (!cursus->oves)
-    {
-        redde ZEPHYRUM;
-    }
-    a      = grex_animalia(cursus->oves, &numerus);
-    scala  = cursus->ovis_forma.scala * OVIS_SCALA;
-    per (k = ZEPHYRUM; k < numerus && n < capacitas; k++)
-    {
-        StereometriaMatrix* matrices;
-     StereometriaQuaternio  rotatio;
-                       f32  dimidium;
-
-        si (a[k].status == GREX_LATET)
-        {
-            perge;
-        }
-        matrices = cursus->ovis_matrices + (memoriae_index)n
-            * ((memoriae_index)cursus->ovis->nodorum + I);
-        /* quaeque ovis in cyclo suo alibi est */
-        statua_positura(cursus->ovis,
-            cursus->ovis_cycli[a[k].status],
-            a[k].tempus + (f32)(a[k].index * VII + a[k].grex * III)
-                * 0.37f, matrices);
-        dimidium             = a[k].gyrus * STEREOMETRIA_PI / 360.0f;
-        rotatio.x            = 0.0f;
-        rotatio.y            = (f32)sin((f64)dimidium);
-        rotatio.z            = 0.0f;
-        rotatio.w            = (f32)cos((f64)dimidium);
-        locatae[n].statua    = cursus->ovis;
-        locatae[n].matrices  = matrices;
-        locatae[n].sphaerae  = NIHIL;
-        locatae[n].locatio   = stereometria_multiplicare(
-            stereometria_ex_trs(
-                stereometria_vector(a[k].x, a[k].y, a[k].z), rotatio,
-                stereometria_vector(scala, scala, scala)),
-            stereometria_translatio(stereometria_vector(
-                -cursus->ovis_forma.medium_x, -cursus->ovis_forma.imum,
-                -cursus->ovis_forma.medium_z)));
-        n++;
-    }
-    cursus->oves_pictae = n;
-    si (n > cursus->oves_maximae)
-    {
-        cursus->oves_maximae = n;
-    }
-    redde n;
 }
 
 /* linea imaginis (ordo y, aut columna x si columna) fere tota alba:
@@ -5493,7 +5268,7 @@ _castella_curare (
     TerrenumRegio* regiones[III];
               s64  ante = fenestra_tempus_ms();
 
-    regiones[ZEPHYRUM]  = &cursus->regio_ovium;
+    regiones[ZEPHYRUM]  = &cursus->oves.regio;
     regiones[I]         = &cursus->sonus_terrae.regio;
     regiones[II]        = &cursus->regio_limacum;
     si (ambulator_castella_cellas_curare(&cursus->castella,
@@ -6662,7 +6437,7 @@ _terrenum_parare (
     /* formae arborum nunc adsunt: betulae castellorum poni possunt */
     ambulator_castella_opera_dare(&cursus->castella,
         cursus->tempus_anni);
-    _oves_parare(cursus, optiones, &regio);
+    ambulator_nexus_oves_parare(cursus, optiones, &regio);
     cursus->regio_limacum = regio;
     si (cursus->viae.solum)
     {
@@ -7208,7 +6983,7 @@ _signaturam_addere (
     f.pugna        = cursus->in_hypogeo
         ? ambulator_hypogeum_pugna(cursus->hypogeum)
         : cursus->pugna_valet ? &cursus->pugna.pugna : NIHIL;
-    f.oves         = cursus->oves;
+    f.oves         = cursus->oves.greges;
     f.vicani       = cursus->vicani.vita;
     f.aves         = cursus->aves.valet ? &cursus->aves.aves : NIHIL;
     f.corvi        = cursus->corvi.valet ? &cursus->corvi : NIHIL;
@@ -7769,29 +7544,7 @@ _terrenum_notare (
             (insignatus integer)cursus->aves.rami.truncorum);
         ambulator_aves_imprimere(&cursus->aves);
     }
-    si (cursus->oves)
-    {
-        i32 numerus = ZEPHYRUM;
-
-        (vacuum)grex_animalia(cursus->oves, &numerus);
-        imprimere("ambulator: oves: greges %u, animalia %u, picta"
-            " quadro ultimo %u, maxime %u\n",
-            (insignatus integer)grex_greges(cursus->oves),
-            (insignatus integer)numerus,
-            (insignatus integer)cursus->oves_pictae,
-            (insignatus integer)cursus->oves_maximae);
-        per (numerus = ZEPHYRUM;
-            numerus < grex_greges(cursus->oves); numerus++)
-        {
-            f32 x = 0.0f;
-            f32 z = 0.0f;
-
-            (vacuum)grex_centrum(cursus->oves, numerus, &x, &z, NIHIL,
-                NIHIL);
-            imprimere("ambulator: oves: grex %u circa %.0f,%.0f\n",
-                (insignatus integer)numerus, (f64)x, (f64)z);
-        }
-    }
+    ambulator_nexus_oves_notare(cursus);
     si (cursus->terra.tesserae)
     {
         sprintf(linea, "index picturae: saxa maxime %u ex %u (tesserae"
@@ -8545,7 +8298,7 @@ _terram_locare (
     locus = statua_locatae_spatium(cursus->pro.index,
         GREX_ANIMALIA_MAXIMA, &liberae);
     (vacuum)statua_locatae_capere(cursus->pro.index,
-        _oves_locare(cursus,
+        ambulator_nexus_oves_locare(cursus,
         locus, liberae));
     _partem_finire(cursus, PARS_OVES);
     cursus->operum_primum   = cursus->partium_fines[PARS_OVES];
@@ -12620,7 +12373,7 @@ _gradum_facere (
     eventa = _tempus_curare(cursus, ms) || eventa;
     commentarius_finire(cursus->notae);
     commentarius_incipere(cursus->notae, "oves");
-    eventa = _oves_curare(cursus, ms) || eventa;
+    eventa = ambulator_nexus_oves_curare(cursus, ms) || eventa;
     commentarius_finire(cursus->notae);
     eventa = _pulverem_curare(cursus, ms) || eventa;
     eventa = aspergo_curare(&cursus->aspergo,
