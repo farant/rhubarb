@@ -9,7 +9,6 @@
 interior constans character* constans EXCLUDENDA_PISCINAE[] = {
     "piscina_generare_certae_magnitudinis",
     "piscina_numerus_allocationum",
-    "piscina_numerus_alveorum",
     "piscina_potesne_allocare",
     "piscina_reliqua_antequam_cresca_alvei",
     "piscina_summa_inutilis_allocatus",
