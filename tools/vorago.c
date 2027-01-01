@@ -21,6 +21,8 @@
  * umbram cursus optimi ostendit aut celat, M sonum tollit aut reddit.
  * Moderamen: baculus aut crux, initium, selectio, bulla infera, bulla
  * supera (umbra).
+ * Digitus (telephonum): tractus ubique foramen ducit, pulsus brevis
+ * iacit, etiam digito altero dum prior ducit.
  *
  * Tempora optima in DOMUS/.rhubarb/servata/vorago iacent, aut in
  * -servata DIR; -sine-servatis ea non tangit. -occulta, -quadra et
@@ -60,6 +62,7 @@
 #include "filum.h"
 #include "hora_hybrida.h"
 #include "horologium_ludi.h"
+#include "introitus.h"
 #include "lectiones.h"
 #include "ligamina.h"
 #include "piscina.h"
@@ -1004,6 +1007,11 @@ _tabellam_curare (
         sub    = vorago_tabellam_solvere(&cursus->tabella, x, y);
         bulla  = sub ? sub : bulla;
     }
+    /* pulsus digiti iacit, nisi bullam tetigit */
+    si (f->pulsus && !bulla && cursus->modus == MODUS_LUDI)
+    {
+        cursus->iacit = VERUM;
+    }
     si (bulla)
     {
         VoragoBulla electa = *bulla;     /* tabella mutabitur */
@@ -1363,21 +1371,27 @@ _scripturam_pingere (
         si (   _descenditur(cursus) && cursus->fenestra.initus
             && cursus->nuntii_quadra == ZEPHYRUM)
         {
-            _scribere(cursus, CLXVI, VERUM, "Space or a tap: go on");
+            _scribere(cursus, CLXVI, VERUM,
+                cursus->fenestra.digito_regitur ? "Tap to go on"
+                : "Space or a tap: go on");
         }
     }
     alioquin si (   l->gradus_ludi < CLXXX && !cursus->acta_dantur
                  && !o->dux)
     {
         _scribere(cursus, CXL, VERUM,
-            "Arrows or W A S D move the hole");
+            cursus->fenestra.digito_regitur
+                ? "Drag anywhere to move the hole"
+                : "Arrows or W A S D move the hole");
     }
     alioquin si (   l->mores.iactus > 0.0f && l->ultima
                  && l->gradus_ludi < 900u && !cursus->acta_dantur
                  && !o->dux)
     {
         _scribere(cursus, CXL, VERUM,
-            "Space throws the last thing back up");
+            cursus->fenestra.digito_regitur
+                ? "Tap to throw the last thing back up"
+                : "Space throws the last thing back up");
     }
     si (cursus->nuntii_quadra > ZEPHYRUM)
     {
@@ -1701,8 +1715,8 @@ _ludere (
     redde cursus->fractum ? I : ZEPHYRUM;
 }
 
-s32
-principale (
+interior integer
+_ludum_agere (
       integer   argc,
     character** argv)
 {
@@ -1746,4 +1760,12 @@ principale (
     }
     piscina_destruere(piscina);
     redde exitus;
+}
+
+integer
+principale (
+      integer   argc,
+    character** argv)
+{
+    redde introitus_currere(argc, argv, _ludum_agere);
 }

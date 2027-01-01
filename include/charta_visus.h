@@ -9,6 +9,7 @@
  *
  * MANUS: baculus aut W A S D et sagittae movent, mus trahit; trahentia
  * (LT, RT), crux sursum et deorsum, + et -, rotula magnitudinem mutant;
+ * DIGITUS unus trahit, duo magnitudinem mutant et simul trahunt;
  * A aut spatium ad viatorem redit; B, Esc, M, bulla "view" claudunt.
  *
  * MUNDUS interim stare debet (vocans curat).
@@ -38,7 +39,8 @@
 
 #define CHARTA_VISUS_PLAGAE     XVI    /* directiones signi viatoris */
 #define CHARTA_VISUS_SUBTILITATES III  /* D, CCLVI, CXXVIII pixela */
-#define CHARTA_VISUS_MONITA     III
+#define CHARTA_VISUS_MONITA     IV
+#define CHARTA_VISUS_DIGITI     II
 
 nomen structura {
     PictrixTextura textura[CHARTA_VISUS_SUBTILITATES];
@@ -46,6 +48,13 @@ nomen structura {
                i32 aetas;
                f32 apparitio;      /* 0 .. 1 */
 } ChartaVisusTessera;
+
+nomen structura {
+    b32 tentus;
+    s32 indicator;
+    f32 x;
+    f32 y;
+} ChartaVisusDigitus;
 
 nomen structura {
                  b32  ligatus;
@@ -74,6 +83,8 @@ nomen structura {
                  s32 mus_x;
                  s32 mus_y;
                  b32 per_moderamen;
+  ChartaVisusDigitus digiti[CHARTA_VISUS_DIGITI];
+                 b32 per_digitum;
     /* viator */
                  b32 notus;
                  f32 viator_x;        /* mundi */

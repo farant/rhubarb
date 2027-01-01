@@ -148,8 +148,9 @@ ambulator_aligerum_arbores (
     constans StatuaLocata* arbores,
                       i32  numerus);
 
-/* "[A] Ride" ubi persona ascendere potest; "No room here" paulisper
- * ubi machina vocata locum non invenit */
+/* "[A] Ride" ubi persona ascendere potest (@bulla NIHIL: tacet, quia
+ * digitus bullam suam iam videt); "No room here" paulisper ubi
+ * machina vocata locum non invenit */
 vacuum
 ambulator_aligerum_signum_pingere (
     constans AmbulatorAliger* a,

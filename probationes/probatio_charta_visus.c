@@ -232,6 +232,64 @@ _sectio_claves (
 }
 
 interior vacuum
+_digitus (
+        ChartaVisus* v,
+    eventus_genus_t  genus,
+                s32  indicator,
+                s32  x,
+                s32  y)
+{
+    Eventus e;
+
+    memset(&e, ZEPHYRUM, magnitudo(e));
+    e.genus                      = genus;
+    e.datum.mus.x                = x;
+    e.datum.mus.y                = y;
+    e.datum.mus.indicator        = indicator;
+    e.datum.mus.indicator_genus  = EVENTUS_INDICATOR_TACTUS;
+    charta_visus_eventum(v, &e);
+}
+
+interior vacuum
+_sectio_digiti (
+    CredoContextus* c)
+{
+    ChartaVisus v;
+            f32 sub;
+
+    CREDO_NECESSE(_parare(c, &v, 2.0f));
+    CREDO_GRADUS("digitus unus trahit");
+    sub = _sub_mure(&v, 900.0f);
+    _digitus(&v, EVENTUS_MUS_DEPRESSUS, V, 900, 500);
+    _digitus(&v, EVENTUS_MUS_MOTUS, V, 800, 500);
+    CREDO_VERUM(_prope(_sub_mure(&v, 800.0f), sub, 0.0005f));
+    CREDO_VERUM(v.per_digitum);
+
+    CREDO_GRADUS("duo dupla distantia: magnitudo dupla, idem sub eis");
+    _digitus(&v, EVENTUS_MUS_DEPRESSUS, VI, 1000, 500);
+    sub = _sub_mure(&v, 900.0f);
+    _digitus(&v, EVENTUS_MUS_MOTUS, V, 700, 500);
+    _digitus(&v, EVENTUS_MUS_MOTUS, VI, 1100, 500);
+    CREDO_VERUM(_prope(v.scala, 4.0f, 0.001f));
+    CREDO_VERUM(_prope(_sub_mure(&v, 900.0f), sub, 0.0005f));
+    _exspectare(&v, XXX);
+    CREDO_VERUM(_prope(v.scala, 4.0f, 0.001f));
+
+    CREDO_GRADUS("unus solutus: charta non salit");
+    sub = _sub_mure(&v, 1100.0f);
+    _digitus(&v, EVENTUS_MUS_LIBERATUS, V, 700, 500);
+    _digitus(&v, EVENTUS_MUS_MOTUS, VI, 1050, 500);
+    CREDO_VERUM(_prope(_sub_mure(&v, 1050.0f), sub, 0.0005f));
+    _digitus(&v, EVENTUS_MUS_LIBERATUS, VI, 1050, 500);
+
+    CREDO_GRADUS("digitus ignotus (bullae) nihil movet");
+    sub = v.medium_x;
+    _digitus(&v, EVENTUS_MUS_MOTUS, IX, 100, 100);
+    CREDO_VERUM(v.medium_x == sub);
+    charta_visum_solvere(&v);
+}
+
+interior vacuum
 _sectio_moderamen (
     CredoContextus* c)
 {
@@ -261,6 +319,7 @@ _sectio_moderamen (
 hic_manens constans CredoSectio SECTIONES[] = {
     { "mus", _sectio_mus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "claves", _sectio_claves, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "digiti", _sectio_digiti, NIHIL, NIHIL, NIHIL, NIHIL },
     { "moderamen", _sectio_moderamen, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

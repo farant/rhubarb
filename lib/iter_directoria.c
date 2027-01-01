@@ -13,7 +13,14 @@
 #include <sys/stat.h>
 #include <stdlib.h>
 #include <string.h>
+/* iOS <sys/vnode.h> non habet: bracchium portabile agit */
 #ifdef __APPLE__
+#include <TargetConditionals.h>
+#if !TARGET_OS_IPHONE
+#define ENUMERATIO_ACERVATA
+#endif
+#endif
+#ifdef ENUMERATIO_ACERVATA
 #include <fcntl.h>
 #include <unistd.h>
 #include <sys/attr.h>
@@ -47,7 +54,7 @@ nomen insignatus brevis mode_t;
  * velocius frigide, ~II x calide; aequalitas cum lstat super CCCXLIX
  * milia introituum (directoria et socketa incluso) octetim
  * (sonda_aequalitas.c). Nexus symbolici stat() vocant ut antea (status
- * SECUTUS servatur). Bracchium __APPLE__ silva non examinat (vernaculum
+ * SECUTUS servatur). Bracchium ENUMERATIO_ACERVATA silva non examinat (vernaculum
  * Darwin, mos uuid.c / machina_posix.c); bracchium portabile examinat. */
 #define _MASSA_ENUMERATIONIS (XXXII * MXXIV)
 
@@ -57,7 +64,7 @@ nomen insignatus brevis mode_t;
  * ================================================== */
 
 structura DirectoriumIterator {
-#ifdef __APPLE__
+#ifdef ENUMERATIO_ACERVATA
                   integer  fd;               /* open(O_DIRECTORY) */
                character* massa;            /* getattrlistbulk (malloc) */
                character* cursor;           /* introitus proximus in massa */
@@ -199,7 +206,7 @@ _statum_secutum_implere (
     }
 }
 
-#ifdef __APPLE__
+#ifdef ENUMERATIO_ACERVATA
 /* attributa petita: nomen, genus, mtime; mensura directorii et fili */
 hic_manens vacuum
 _attributa_parare (
@@ -225,7 +232,7 @@ directorium_iterator_aperire (
                Piscina* piscina)
 {
     DirectoriumIterator* iterator;
-#ifdef __APPLE__
+#ifdef ENUMERATIO_ACERVATA
     integer  fd;
     character* massa;
 #elif defined(_WIN32)
@@ -242,7 +249,7 @@ directorium_iterator_aperire (
         redde NIHIL;
     }
 
-#ifdef __APPLE__
+#ifdef ENUMERATIO_ACERVATA
     /* lectiones: notatur */
     fd = open(via, O_RDONLY | O_DIRECTORY);
     si (fd < 0)
@@ -294,7 +301,7 @@ directorium_iterator_aperire (
         magnitudo(DirectoriumIterator)
         );
 
-#ifdef __APPLE__
+#ifdef ENUMERATIO_ACERVATA
     iterator->fd       = fd;
     iterator->massa    = massa;
     iterator->cursor   = massa;
@@ -331,7 +338,7 @@ DirectoriumIntroitus*
 directorium_iterator_proximum (
     DirectoriumIterator* iterator)
 {
-#ifdef __APPLE__
+#ifdef ENUMERATIO_ACERVATA
     structura attrlist  attributa;
 
     si (iterator == NIHIL || iterator->massa == NIHIL)
@@ -539,7 +546,7 @@ vacuum
 directorium_iterator_claudere (
     DirectoriumIterator* iterator)
 {
-#ifdef __APPLE__
+#ifdef ENUMERATIO_ACERVATA
     si (iterator != NIHIL && iterator->massa != NIHIL)
     {
         close(iterator->fd);

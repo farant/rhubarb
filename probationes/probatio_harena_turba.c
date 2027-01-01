@@ -242,6 +242,43 @@ _sectio_electio (
 }
 
 /* omnes auctus sumi possunt: nullus bis nodus, nihil iam habitum */
+/* digitus chartam ipsam tangit, sed non statim cum apparuit */
+interior vacuum
+_sectio_digitus (
+    CredoContextus* c)
+{
+            Res* r = _parare(c, VII, I, BREVES);
+    TurbaAuctus  media;
+            i32  n;
+
+    per (n = ZEPHYRUM; n < GRADUS_MAXIMI && !r->turba.eligit; n++)
+    {
+        r->turba.lucis = r->turba.opus;
+        _gradus(r);
+    }
+    CREDO_VERUM(r->turba.eligit);
+    CREDO_AEQUALIS_I32(r->turba.oblatorum, III);
+    memset(r->v, ZEPHYRUM, magnitudo(r->v));
+    CREDO_GRADUS("tactus primus nimis mature venit");
+    harena_turba_tangere(&r->turba, I);
+    _gradus(r);
+    CREDO_VERUM(r->turba.eligit);
+    dum (!harena_turba_tangenda(&r->turba))
+    {
+        _gradus(r);
+    }
+    CREDO_GRADUS("extra chartas nihil eligitur");
+    harena_turba_tangere(&r->turba, r->turba.oblatorum);
+    _gradus(r);
+    CREDO_VERUM(r->turba.eligit);
+    media = r->turba.oblati[I];
+    harena_turba_tangere(&r->turba, I);
+    _gradus(r);
+    CREDO_FALSUM(r->turba.eligit);
+    CREDO_VERUM(media.genus == r->turba.oblati[r->turba.electus].genus);
+    CREDO_AEQUALIS_I32(r->turba.electus, I);
+}
+
 interior vacuum
 _sectio_auctus (
     CredoContextus* c)
@@ -344,6 +381,7 @@ _sectio_frequentia (
 }
 
 hic_manens constans CredoSectio SECTIONES[] = {
+    { "digitus", _sectio_digitus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "iter", _sectio_iter, NIHIL, NIHIL, NIHIL, NIHIL },
     { "copia", _sectio_copia, NIHIL, NIHIL, NIHIL, NIHIL },
     { "electio", _sectio_electio, NIHIL, NIHIL, NIHIL, NIHIL },

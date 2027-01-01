@@ -36,6 +36,8 @@ nomen structura {
                  b32  per_moderamen;   /* unde aperta est */
                  b32  sagittae[IV];    /* sursum, dextra, deorsum,
                                         * sinistra */
+                 b32 per_digitum;     /* vocans post aperire ponit:
+                                       * auxilium digitis loquitur */
                  b32 mus_visus;
                  s32 mus_x;
                  s32 mus_y;
@@ -54,6 +56,15 @@ b32
 ambulator_rotam_aperire (
     AmbulatorRota* a,
               b32  per_moderamen);
+
+/* digitus rotam tetigit, loco in pixelis tabulae rotae (CCCXX x CLXXX;
+ * pictrix_tabulae_locus dicit ubi iaceat): iussum statim fit; in medio
+ * aut extra orbem rota clauditur */
+vacuum
+ambulator_rotam_tangere (
+    AmbulatorRota* a,
+              s32  x,
+              s32  y);
 
 vacuum
 ambulator_rotam_clavis (

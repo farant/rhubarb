@@ -81,6 +81,8 @@ nomen structura {
         constans character* monitum;      /* aut NIHIL */
                  character  via[AMBULATOR_SERVATORUM_VIA];
                        b32  per_moderamen; /* monita: bullae */
+                       b32  per_digitum;   /* vocans ponit: bullae in
+                                            * vitro monita sunt */
         constans character* pictura;      /* qualitas picturae, a
                                            * vocante data; in indice
                                            * mutatur; NIHIL: tacetur */
@@ -114,6 +116,13 @@ ambulator_electio_curare (
     AmbulatorElectio* e,
             Ligamina* l,
                  s64  tempus);
+
+/* digitus tabulam (CCCXX x CLXXX) ibi tetigit: lineam, figuram, nomen */
+vacuum
+ambulator_electio_tangere (
+    AmbulatorElectio* e,
+                 s32  x,
+                 s32  y);
 
 /* index figurae quae nunc spectatur (personae_ludi.h); PERSONAE_LUDI:
  * nemo */

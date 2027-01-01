@@ -43,6 +43,22 @@ hic_manens constans TitulusPrior PRIORES[III] = {
     { "fungus", "mushroom" }
 };
 
+hic_manens constans character* constans NOMINA[PERSONARUM_NOMINA] = {
+    "Hazel", "Juniper", "Bramble", "Clover", "Pip", "Moss", "Willow",
+    "Barnaby", "Poppy", "Fergus", "Nettle", "Otis", "Marigold", "Rowan",
+    "Thistle", "Basil", "Maple", "Finn", "Clementine", "Bertram",
+    "Fern", "Humphrey", "Sorrel", "Tilly", "Gus", "Primrose", "Wren",
+    "Oakley", "Biscuit", "Felix", "Daisy", "Bartholomew", "Flow",
+    "Turnip", "Rutabaga", "Crumbles", "Freckles", "Hockey", "Nubs"
+};
+
+constans character*
+nomen_personae (
+    i32 index)
+{
+    redde index < PERSONARUM_NOMINA ? NOMINA[index] : NIHIL;
+}
+
 constans PersonaLudi*
 persona_ludi (
     i32 index)
