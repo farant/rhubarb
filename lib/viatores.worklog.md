@@ -61,3 +61,33 @@ and the way from the road's end along the town's own walkway map.
 - Villagers avoid visitors through `incola_vitae_hospites_dare`: the
   visitors have indexes above the player's (`incolarum`), so the rules
   "like a villager" now ask `!= incolarum`, not `< incolarum`.
+
+### Later the same day: somebody is in town on every day
+
+Nine visits a year were too few. Now `viatores_hospitium_dare` gives a
+traveler a minimum stay at one end (13 walking hours: a full day for
+both ways and the rest) and the part of the year in which the middle of
+that stay falls. `ambulator_viatores_oppido_dare` spreads the 16 who
+have a place evenly over the year.
+
+- Seven of the 16 never reached the gate: their road is longer than a
+  year allows, so they only walked a stretch of it, chosen by `pars`.
+  That stretch now ends at the town.
+- Seed 1, 12-day year: all 16 come, at most 3 at once, nobody rests in
+  49 of 288 hours, and in all but 5 hours someone is resting or walking
+  in the upper half of the way.
+- The stretch of a long road near its far end loses these seven.
+
+## 2027-01-01: travelers talk
+
+Travelers use the villagers' speech (`sermo_vicanorum`), passed in as
+guests (`ambulator_sermones_hospites_dare`, glue in
+`ambulator_viatores_sermones`). Their indexes follow the villagers'.
+A traveler greets with the common greetings, then tells one thing
+about the journey at once; villagers wait 9 s between lines, which a
+walker would have used to leave. While speaking, the traveler stands
+and faces the player; the delay goes into `mora`, like being blocked,
+and is walked off afterwards (at most 45 units late, the timetable
+wins at 60). Lines for everybody ("omnes") that are not greetings are
+about the town and are not said by travelers. "Bonum iter!" stood under
+plain `viator` at first and crowded out the better lines.

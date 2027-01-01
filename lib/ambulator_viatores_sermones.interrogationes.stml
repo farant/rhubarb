@@ -1,0 +1,11 @@
+<interrogationes unitas="ambulator_viatores_sermones">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I give the travelers a new line to say?
+    <responsum symbolum="ambulator_viatoris_ars">Add a row to vicani.tsv
+      of both languages. The first field says who: "viator" is every
+      traveler, "viator-it" one who walks, "viator-it-ad" one on the way
+      to the town, "viator-quiescit-taberna" one at the tavern.</responsum>
+  </interrogatio>
+
+</interrogationes>

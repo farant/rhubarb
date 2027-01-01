@@ -265,6 +265,8 @@ _sectio_annus (
                  s32  intus     = ZEPHYRUM;
                  s32  quieti    = ZEPHYRUM;
                  s32  visitant  = ZEPHYRUM;
+                 s32  horae_diei[ANNUS];   /* hora VII .. XIX */
+                 s32  dies_vacui = ZEPHYRUM;
                  s32  n;
                  s32  k;
                  s32  j;
@@ -313,6 +315,25 @@ _sectio_annus (
         villa.munia, NIHIL);
     imprimere("  loca viatoribus data: %d\n", k);
     CREDO_VERUM(k >= VI);
+    memset(horae_diei, ZEPHYRUM, magnitudo(horae_diei));
+    per (n = ZEPHYRUM; n < ANNUS * XXIV; n++)
+    {
+        per (k = ZEPHYRUM; n % XXIV >= VII && n % XXIV < XX
+            && k < VIATORUM; k++)
+        {
+            ViatorIter e;
+
+            CREDO_NECESSE(viatores_iter(v->viatores, k, (f32)n,
+                SECUNDAE, ANNUS, &e));
+            si (   e.status == (i32)VIATOR_MORATUR && e.directio
+                == (v->visus[k].porta ? I : -I)
+                && e.mora > 4.0f && e.mora_tota - e.mora > 4.0f)
+            {
+                horae_diei[n / XXIV]++;
+                frange;
+            }
+        }
+    }
     memset(visi, ZEPHYRUM, magnitudo(visi));
     memset(intravit, ZEPHYRUM, magnitudo(intravit));
     per (n = ZEPHYRUM; n < (s32)((f32)ANNUS * SECUNDAE / DT); n++)
@@ -389,6 +410,11 @@ _sectio_annus (
             }
         }
     }
+    per (k = ZEPHYRUM; k < ANNUS; k++)
+    {
+        dies_vacui += horae_diei[k] ? ZEPHYRUM : I;
+        imprimere("  dies %d: quieti per %d horas\n", k, horae_diei[k]);
+    }
     per (k = ZEPHYRUM; k < VIATORUM; k++)
     {
         visitant += intravit[k] ? I : ZEPHYRUM;
@@ -398,7 +424,8 @@ _sectio_annus (
         intus, quieti, (f64)proximi);
     CREDO_VERUM(maximus < 0.4f);
     CREDO_VERUM(a_muro >= OPPIDUM_UNITAS / V);
-    CREDO_VERUM(visitant >= III);
+    CREDO_AEQUALIS_S32(visitant, VIATORUM);
+    CREDO_VERUM(dies_vacui == ZEPHYRUM);
     CREDO_VERUM(quieti > ZEPHYRUM);
     CREDO_VERUM(proximi > 0.9f);
 }

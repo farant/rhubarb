@@ -120,6 +120,7 @@ declare -a SOURCE_FILES=(
     "lib/ambulator_viae.c"
     "lib/ambulator_viae_opera.c"
     "lib/ambulator_viatores.c"
+    "lib/ambulator_viatores_sermones.c"
     "lib/ambulator_vicani.c"
     "lib/ambulator_visor.c"
     "lib/ambulator_visor_pictura.c"
