@@ -76,7 +76,15 @@ hic_manens constans CommilitoSermo SERMONES[] = {
       { "Payload today: acorns. Bombs away!",
         "Bow's loaded, goggles on. I never miss twice.",
         "No plane, no problem. I'll ram them on foot." },
-      "The mission: ten big ones, then the barrier drops. Follow me!" }
+      "The mission: ten big ones, then the barrier drops. Follow me!" },
+    { "dragon-wizard", 0x00C8702Eu,
+      { "I followed my lantern, and it led me to you. Curious.",
+        "Two hundred years of study, and it still comes to this." },
+      { "Acorns. Older magic than mine, and cheaper.",
+        "A bow will do. My fire is being saved for winter.",
+        "This staff lights the way. It also makes dents." },
+      "Ten great ones hold that barrier. Stay near the light, and we"
+      " will see them fall." }
 };
 
 interior constans CommilitoSermo*
@@ -157,7 +165,7 @@ commilito_sermones_addere (
 {
     constans CommilitoSermo* m = _sermo(c->persona);
                   character  artes[SCAENAE_SERMONIS_LITTERAE];
-        constans character* titulus;
+         constans character* titulus;
                        Sors  sors;
 
     si (!m)

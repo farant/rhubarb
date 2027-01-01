@@ -636,6 +636,7 @@ declare -a SOURCE_FILES=(
     "lib/lineamenta.c"
     "lib/loculi_ludi.c"
     "lib/loquela.c"
+    "lib/lucerna_lusoris.c"
     "lib/ludus_fenestra.c"
     "lib/ludus_servatus.c"
     "lib/lumen_campi.c"

@@ -27,8 +27,8 @@ hic_manens constans LucernaForma LUCERNAE[] = {
 /* medium verticum lucentium nodi, in spatio eius */
 interior b32
 _medium_lucis (
-      constans Statua* statua,
-                  i32  nodus,
+       constans Statua* statua,
+                   i32  nodus,
     StereometriaVector* medium)
 {
     constans StatuaRete* rete;
@@ -94,7 +94,7 @@ lucernam_lusoris_locare (
         }
         per (j = ZEPHYRUM; j < II; j++)
         {
-                          i32  nodus = forma->articuli[j];
+                           i32 nodus = forma->articuli[j];
             StereometriaMatrix m;
             StereometriaVector p;
 
@@ -110,10 +110,10 @@ lucernam_lusoris_locare (
             }
             p = stereometria_punctum_transformare(m, p, NIHIL);
             p = stereometria_punctum_transformare(l->locatio, p, NIHIL);
-            q->locus[ZEPHYRUM]  = p.x;
-            q->locus[I]         = p.y;
-            q->locus[II]        = p.z;
-            q->forma            = forma;
+            q->locus[ZEPHYRUM] = p.x;
+            q->locus[I] = p.y;
+            q->locus[II] = p.z;
+            q->forma = forma;
             redde VERUM;
         }
     }

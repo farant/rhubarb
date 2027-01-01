@@ -8,6 +8,7 @@
 #include "personae_ludi.h"
 #include "statua.h"
 #include "statua_glb.h"
+#include "statua_mensura.h"
 #include <string.h>
 
 hic_manens Piscina* piscina_suitae;
@@ -39,11 +40,11 @@ _sectio_locus (
 
     (vacuum)ctx;
     CREDO_NON_NIHIL(draco);
-    CREDO_GRADUS("in manu dextra, supra humeros, in mundo");
+    CREDO_GRADUS("ad dextram manum, ante corpus, in mundo");
     CREDO_VERUM(lucernam_lusoris_locare(&q, "dragon-wizard", &l));
-    CREDO_VERUM(q.locus[ZEPHYRUM] < 9.5f && q.locus[ZEPHYRUM] > 8.0f);
-    CREDO_VERUM(q.locus[I] > 1.5f && q.locus[I] < 3.5f);
-    CREDO_VERUM(q.locus[II] > -5.5f && q.locus[II] < -4.0f);
+    CREDO_VERUM(q.locus[ZEPHYRUM] < 9.8f && q.locus[ZEPHYRUM] > 9.0f);
+    CREDO_VERUM(q.locus[I] > 1.0f && q.locus[I] < 1.8f);
+    CREDO_VERUM(q.locus[II] > -5.0f && q.locus[II] < -4.3f);
     CREDO_GRADUS("baculum in tergo: lucerna altera valet");
     l = _locata("climb");
     CREDO_VERUM(lucernam_lusoris_locare(&q, "dragon-wizard", &l));
