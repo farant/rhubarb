@@ -101,6 +101,8 @@ What a game opens at the start, and its controls.
 | `proscaenium` | Opens window, graphics and gamepad in the right order, and closes them again. | `proscaenium_fenestram_aperire(&p, piscina, &configuratio)` |
 | `ligamina` | Binds keys and buttons to named actions: held, or just pressed. | `ligamina_ictum(&l, ACTIO_SALIT)` |
 | `baculus_digiti` | A stick under one finger on a touch screen: it starts where the finger lands, a drag steers, a short tap is reported apart. | `baculus_digiti_legere(&b, &dextrorsum, &deorsum)` |
+| `moderamen_tactile` | An on-screen gamepad: a stick and buttons under the fingers that report like a real gamepad, so a game's gamepad controls work on a touch screen. | `moderamen_tactile_eventum_accipere(&m, &event, width, height)`, then `moderamen_tactile_haurire(&m, time, &notice)` |
+| `moderamen_tactile_pictura` | Draws the on-screen gamepad over the game. | `moderamen_tactile_picturam_pingere(&p, &m, width, height, piscina)` |
 
 ### `initia ludi`
 
@@ -1529,7 +1531,9 @@ down, so `-solum 7` is the battlefield.
 | `harena_descensus` | One visit to the dungeon: floors in order, falls, the way back out. Knows no window, so another game can run it. | `harena_descensus_gradi(&d, &pugna, &mores, voluntates, dimidium)` |
 | `harena_descensus_pictura` | Picture and sound for that visit: decides which place is drawn now. | `harena_descensus_picturam_locare(&dp, &d)` |
 | `harena_gigas_pictura` | The boss's mossy room, dust, shaking and camera; the golem itself is drawn by gigas_pictura. | `harena_gigas_pictura_creare(piscina, &gigas_glb, &saxum_glb)` |
+| `harena_reditus` | Saves a dungeon run at the start of each floor and starts that same floor again. | `harena_reditus_agere(&saved, &descent, &fight, &rules)` |
 | `harena_sedes` | Decides which gamepad belongs to which player. | `harena_sedes_accipere(&sedes, &notitia, VERUM)` |
+| `harena_tactus` | Which on-screen buttons the dungeon shows when, and its hints reworded for fingers. | `harena_tactus_bullae(HARENA_TACTUS_LUDUS, &count)` |
 | `harena_merces` | Joins `merces` to the dungeon: buying, what is kept after a fall, the golem's reward, all numbers as settings. | `harena_merces_ante` before and `harena_merces_post` after `harena_hypogeum_gradi` |
 | `harena_merces_pictura` | Draws the camp, the merchant, wares, acorns and pets, all built from code. | `harena_merces_locare(mp, &merces, &h, index, mundi)` |
 | `harena_merces_scriptura` | Writes the acorn count, dash charges, prices and messages. | `harena_merces_scribere(&merces, &mores, &pugna, tabula, piscina, VERUM)` |

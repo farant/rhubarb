@@ -10,6 +10,7 @@
 #include "personae_ludi.h"
 #include "harena_sedes.h"
 #include "ligamina.h"
+#include "moderamen_tactile.h"
 #include "piscina.h"
 #include "proscaenium.h"
 
@@ -65,6 +66,9 @@ nomen structura {
             b32 mus_tentus;      /* bulla sinistra */
             b32 mus_ictus;       /* pressa ab ultima lectione */
             b32 mus_motus;       /* item: motus aut pressus */
+    ModeramenTactile tactile;    /* digiti in vitro: lusor primus */
+            b32 tactus;          /* bullae videntur: digitus ultimus
+                                  * tetigit, non clavis aut moderamen */
 } HarenaFenestra;
 
 /* ut saltator_fenestra_aperire */
@@ -84,7 +88,8 @@ b32
 harena_ligamina_initiare (
     Ligamina* l);
 
-/* eventus haurire. FALSUM si fenestra clauditur */
+/* eventus haurire. FALSUM si fenestra clauditur. Digitus mus non est:
+ * @f.tactile eum accipit, cuius bullas vocans ponit (harena_tactus.h) */
 b32
 harena_fenestra_curare (
     HarenaFenestra* f);

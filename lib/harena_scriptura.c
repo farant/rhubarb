@@ -1,6 +1,7 @@
 /* harena_scriptura.c - vide harena_scriptura.h */
 
 #include "harena_scriptura.h"
+#include "harena_tactus.h"
 #include "commilito_sermones.h"
 #include "personae_ludi.h"
 #include "chorda.h"
@@ -11,6 +12,8 @@
 
 #define LATITUDO         HARENA_SCRIPTURAE_LATITUDO
 #define ALTITUDO         HARENA_SCRIPTURAE_ALTITUDO
+#define CHARTA_TACTUS_Y  XXIX    /* sub cordibus: pollex dexter imum
+                                  * tenet */
 #define LINEA            CLXX    /* vitae gigantis pixela */
 #define LINEAE_PLURIUM   LXX      /* cuiusque, cum plures sunt */
 #define LINEARUM_SPATIUM VIII
@@ -45,8 +48,13 @@ harena_scriptura_linea (
                     i32  color,
      constans character* textus)
 {
-    i32 longitudo = (i32)strlen(textus) * VI;
+    i32 longitudo;
 
+    si (s->tactus)
+    {
+        textus = harena_tactus_textus(textus);
+    }
+    longitudo = (i32)strlen(textus) * VI;
     harena_scriptura_textum(s, medium ? (LATITUDO - longitudo) / II
         : VI, y, color, textus);
 }
@@ -97,8 +105,10 @@ _chartam_pingere (
     constans HarenaHypogeum* h,
     s32 castra)
 {
-                        i32 origo_x = LATITUDO - XLVIII;
-                        i32 origo_y = ALTITUDO - XXXVI;
+                        i32 origo_x = s->tactus ? VI
+                            : LATITUDO - XLVIII;
+                        i32 origo_y = s->tactus ? CHARTA_TACTUS_Y
+                            : ALTITUDO - XXXVI;
                         i32 x;
                         i32 y;
                         s32 k;
@@ -517,9 +527,10 @@ _punctum_chartae (
     {
         per (k = ZEPHYRUM; k < radius; k++)
         {
-            tabula_pixelorum_ponere_pixelum(s->tabula, LATITUDO - LX
-                + (i32)(u * 50.0f) + k, ALTITUDO - LX + (i32)(v * 50.0f)
-                + j, color);
+            tabula_pixelorum_ponere_pixelum(s->tabula, (s->tactus
+                ? VI : LATITUDO - LX) + (i32)(u * 50.0f) + k,
+                (s->tactus ? CHARTA_TACTUS_Y : ALTITUDO - LX)
+                + (i32)(v * 50.0f) + j, color);
         }
     }
 }
@@ -780,8 +791,8 @@ harena_scriptura_scaenam (
     si (p && !s->pausa && !s->tacet)
     {
         scaena_sermonis_pingere(scaena, s->tabula, s->piscina,
-            commilito_color(p->quis), "J or A next  K or B skip",
-            fenestella);
+            commilito_color(p->quis), s->tactus ? ""
+            : "J or A next  K or B skip", fenestella);
     }
 }
 

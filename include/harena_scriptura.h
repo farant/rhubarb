@@ -46,6 +46,9 @@ nomen structura {
                 b32  tacet;       /* alia tabula patet: monita et
                                    * charta omittuntur */
                 b32 pausa;       /* monita omittuntur */
+                b32 tactus;      /* bullae in vitro: monita pro digitis
+                                  * (harena_tactus.h), charta sub
+                                  * cordibus */
                 s32 vitae_visae[GIGANTES_MAXIMI];
                                   /* gigantum: lente sequuntur. Vocans
                                    * vitas eorum initio ponit */

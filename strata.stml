@@ -65,7 +65,8 @@
                      umbratores_conditi imagines_schirmi
                      imagines_schirmi_umbratores"/>
     <familia titulus="scaena ludi"
-             moduli="introitus proscaenium ligamina baculus_digiti"/>
+             moduli="introitus proscaenium ligamina baculus_digiti
+                      moderamen_tactile moderamen_tactile_pictura"/>
     <familia titulus="initia ludi"
              descriptio="quod omnis ludus iterat: optiones fenestrae, indices, mores lusoris, loculi; ludus ansam suam tenet"
              moduli="cursus_ludi index_ludi loculi_ludi mores_ludi"/>
@@ -388,8 +389,8 @@
                      harena_merces harena_merces_pictura harena_merces_scriptura harena_mores
                      harena_musica harena_ordo
                      harena_pictura harena_saltus harena_saltus_campus
-                     harena_saltus_pictura harena_scriptura harena_sedes harena_semitae
-                     harena_sonus
+                     harena_reditus harena_saltus_pictura harena_scriptura harena_sedes harena_semitae
+                     harena_sonus harena_tactus
                      harena_ludicrum harena_ludicrum_pictura
                      harena_vorago harena_vorago_aula harena_vorago_campus
                      harena_vorago_pictura harena_vorago_scaena

@@ -8,6 +8,8 @@
 argumentum -hypogeum
 argumentum -rogationes
 argumentum 0
+argumentum -tactus
+argumentum -pergere
 radix plastica/figurae
 res assets__harena/statuae/child-aviator.glb
 res assets__harena/statuae/dragon-giraffe.glb
