@@ -10,6 +10,11 @@
  *   MADOR    vitta obscura nitens sub rima ex qua aqua stillat
  *   AQUA     fons: filum aquae in medio madore, et ad pedem rupis
  *            lacuna parva
+ *   FILUM, AQUA_OBSCURA, LIMUS
+ *            idem fons cum petrae.fontes_obscuri: filum petra ipsa
+ *            est, obscura et polita (aqua tenuis colorem suum non
+ *            habet); lacunae superficies LIBRATA est, quam solum
+ *            surgens secat, in limo madido
  *
  * Functio pura loci mundi et seminis petrae: tesserae vicinae vittam
  * eandem in margine vident. Triangula reticuli rupis secantur et
@@ -37,7 +42,11 @@
 #define TERRENUM_UMOR_HEDERA_CLARA      V
 #define TERRENUM_UMOR_HEDERA            VI
 #define TERRENUM_UMOR_HEDERA_OBSCURA    VII
-#define TERRENUM_UMOR_GENERA            VIII
+#define TERRENUM_UMOR_FILUM_LAMINAE     VIII  /* aqua currens */
+#define TERRENUM_UMOR_FILUM_FRACTURAE   IX
+#define TERRENUM_UMOR_LIMUS             X     /* solum circa lacunam */
+#define TERRENUM_UMOR_AQUA_OBSCURA      XI
+#define TERRENUM_UMOR_GENERA            XII
 
 nomen structura {
     StereometriaVector* anguli;   /* tres per triangulum, in mundo;

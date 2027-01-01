@@ -34,3 +34,30 @@ _umorem_vestire did not need a second path.
   dry. All other faces are cut as before.
 - The suite's `tremor` section shakes a slab top by 0.02 and expects the
   same wet area. The old code fails it.
+
+## 2026-12-31 - spring water no longer light blue
+
+- The light-blue strips on schist cliffs were the springs: one opaque
+  bright colour on the thread and on the pool. Thin water has no colour
+  of its own, it makes the rock dark and shiny. The thread now repeats
+  the rock's own material, darker and glossier than the wet streak
+  around it (FILUM_LAMINAE, FILUM_FRACTURAE).
+- The pool lay 0.05 above the ground at every corner, so on a slope the
+  water sloped too, with a hard edge. Now it is level, 0.10 above the
+  lowest point of its rim: rising ground cuts it and makes the bank. It
+  is dark, smaller, and sits in a ring of wet earth (LIMUS) that
+  follows the ground.
+- All of this only with `petrae.fontes_obscuri`, which only the new
+  island sets (orbis_terrenum_saxa_dare). The test worlds with schist
+  keep the old springs triangle for triangle until Fran has seen both.
+- Grass still grows through the pool: grass is built by another job
+  that does not know the pools.
+- Seen in the walker the same day: on steep ground the level water
+  disappears into the slope and only a brown patch of mud stays. A pool
+  whose rim rises more than 0.7 is now built at half size, and left out
+  if that is still too steep. The mud is greyer (it lies in
+  pale scree) and the thread less glossy (0.95 made it a white line).
+- With a camera that finally shows pools: water at the lowest rim point
+  was a sliver in a mud patch, because even gentle ground rises 0.3
+  across it. The water now stands 65 % up the rim and a low mud bank
+  holds it on the downhill side. Limit for the rise is 0.55.
