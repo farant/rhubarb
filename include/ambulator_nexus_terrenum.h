@@ -35,6 +35,8 @@
 #include "latina.h"
 #include "optiones_ludi.h"
 
+structura Cursus;
+
 nomen structura {
     s64 semen;  /* -I: nullum */
     s64 orbis;  /* latus insulae in cellis latis */
@@ -70,5 +72,10 @@ b32
 ambulator_nexus_terrenum_perficere (
     OptionesTerreni* o,
       OptionesCausa* causa);
+
+/* portae antrorum et tentoria ad opera tesserarum */
+vacuum
+ambulator_nexus_terrenum_aliena_tradere (
+    structura Cursus* cursus);
 
 #endif /* AMBULATOR_NEXUS_TERRENUM_H */

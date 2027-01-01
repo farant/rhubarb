@@ -1,6 +1,7 @@
 /* ambulator_nexus_terrenum.c - vide ambulator_nexus_terrenum.h */
 
 #include "ambulator_nexus_terrenum.h"
+#include "ambulator_cursus.h"
 #include "ambulator_mundi.h"
 #include "terrenum.h"
 #include "terrenum_tofi_loca.h"
@@ -129,4 +130,68 @@ ambulator_nexus_terrenum_perficere (
         }
     }
     redde VERUM;
+}
+
+vacuum
+ambulator_nexus_terrenum_aliena_tradere (
+    Cursus* cursus)
+{
+    TerrenumApertura viae[ANTRA_VICINA + AMBULATOR_VIAE_APERTURAE];
+                 i32 n = ZEPHYRUM;
+                 i32 k;
+                 i32 j;
+
+    /* rupes vestitae ostia et pontes vacuos servant */
+    k = ambulator_antra_aperturae(&cursus->antra, viae, ANTRA_VICINA);
+    per (j = ZEPHYRUM; j < cursus->viae_opera.aperturarum; j++)
+    {
+        viae[k++] = cursus->viae_opera.aperturae[j];
+    }
+    (vacuum)terrenum_tesserae_aperturas_mutare(cursus->terra.tesserae,
+        viae, k);
+    /* oppidum primum: locos suos semper habet */
+    n = ambulator_oppidum_opera(&cursus->oppidi_onus, cursus->aliena,
+        cursus->alienorum_gressus, AMBULATOR_OPPIDUM_PARTES);
+    /* magnae quoque: ubi hae adsunt figura procul omitti potest */
+    per (k = ZEPHYRUM; k < cursus->graniti.formae.numerus; k++, n++)
+    {
+        cursus->aliena[n] = cursus->graniti.formae.picturae[k];
+        cursus->alienorum_gressus[n]
+            = cursus->graniti.formae.gressus[k];
+    }
+    per (k = ZEPHYRUM; k < cursus->antra.numerus; k++, n++)
+    {
+        cursus->aliena[n]             = cursus->antra.picturae[k];
+        cursus->alienorum_gressus[n]  = cursus->antra.gressus[k];
+    }
+    per (k = ZEPHYRUM; k < cursus->castra.numerus; k++, n++)
+    {
+        cursus->aliena[n]             = cursus->castra.picturae[k];
+        cursus->alienorum_gressus[n]  = cursus->castra.gressus[k];
+    }
+    per (k = ZEPHYRUM; k < cursus->stelae.numerus; k++, n++)
+    {
+        cursus->aliena[n]             = cursus->stelae.picturae[k];
+        cursus->alienorum_gressus[n]  = cursus->stelae.gressus[k];
+    }
+    per (k = ZEPHYRUM; k < cursus->viae_opera.numerus; k++, n++)
+    {
+        cursus->aliena[n]             = cursus->viae_opera.picturae[k];
+        cursus->alienorum_gressus[n]  = cursus->viae_opera.gressus[k];
+    }
+    per (k = ZEPHYRUM; k < cursus->schisti.numerus; k++, n++)
+    {
+        cursus->aliena[n]             = cursus->schisti.picturae[k];
+        cursus->alienorum_gressus[n]  = cursus->schisti.gressus[k];
+    }
+    per (k = ZEPHYRUM; k < cursus->graniti.strues.numerus; k++, n++)
+    {
+        cursus->aliena[n] = cursus->graniti.strues.picturae[k];
+        cursus->alienorum_gressus[n]
+            = cursus->graniti.strues.gressus[k];
+    }
+    ambulator_castella_aliena_ponere(&cursus->castella, cursus->aliena,
+        cursus->alienorum_gressus, n);
+    ambulator_castella_opera_dare(&cursus->castella,
+        cursus->tempus_anni);
 }

@@ -91,3 +91,32 @@ ambulator_quietem_numerare (
         cursus->quadra_quieta++;
     }
 }
+
+vacuum
+ambulator_cursorem_ponere (
+    Cursus* cursus,
+       b32  videtur)
+{
+    si (!cursus->cursor_occultus || videtur == cursus->cursor_lapidis)
+    {
+        redde;
+    }
+    cursus->cursor_lapidis = videtur;
+    si (videtur)
+    {
+        fenestra_ostendere_cursorem(cursus->pro.fenestra);
+    }
+    alioquin
+    {
+        fenestra_occultare_cursorem(cursus->pro.fenestra);
+    }
+}
+
+b32
+ambulator_vehitur (
+    constans Cursus* cursus)
+{
+    redde ambulator_unda_tenet(&cursus->unda)
+        || ambulator_aliger_tenet(&cursus->aliger)
+        || ambulator_scansio_tenet(&cursus->scansio);
+}

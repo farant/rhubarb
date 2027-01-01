@@ -120,6 +120,7 @@
 #define PLUVIA_SERMONIS    0.2f   /* mercator de pluvia loquitur */
 #define VOLUMEN_COLLECTIO    "assets__ambulator"
 #define VOLUMEN_ORDINARIUM   "volumina/mundus.volumen"
+#define NUMMI_CONSPICUI      4.0f     /* secundae post captas */
 #define MORA_QUADRI          XVI      /* ms */
 #define VIA_MAXIMA           M
 #define MENSURA_PISCINAE     (XVI * MXXIV * MXXIV)
@@ -657,5 +658,16 @@ vacuum
 ambulator_quietem_numerare (
     Cursus* cursus,
        b32  structum);
+
+/* mus videtur dum lapis luditur aut charta patet */
+vacuum
+ambulator_cursorem_ponere (
+    Cursus* cursus,
+       b32  videtur);
+
+/* in unda, in machina volante, in muro: nec emit nec mercem spectat */
+b32
+ambulator_vehitur (
+    constans Cursus* cursus);
 
 #endif /* AMBULATOR_CURSUS_H */
