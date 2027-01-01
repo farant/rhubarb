@@ -120,3 +120,15 @@ ambulator_vehitur (
         || ambulator_aliger_tenet(&cursus->aliger)
         || ambulator_scansio_tenet(&cursus->scansio);
 }
+
+b32
+ambulator_nix_adest (
+    constans Cursus* cursus)
+{
+    redde    cursus->nix_coacta > 0.5f
+          || (cursus->nix_coacta < 0.0f && cursus->officina.scaena
+              && cursus->officina.plagula_valet
+              && cursus->officina.plagula.descriptio.nix > 0.5f)
+          || (cursus->nix_coacta < 0.0f && ambulator_in_terra(cursus)
+              && cursus->tempus_anni == III);
+}

@@ -392,83 +392,6 @@ _tempus_mutare_incipere (
     cursus->veli_status = VELUM_CLAUDITUR;
 }
 
-/* unda terrae incipit aut finitur, ubi persona libera est */
-interior vacuum
-_undam_premere (
-    Cursus* cursus)
-{
-    MundusLatusMontatio* m = &cursus->ambulator.latus;
-
-    si (   !cursus->undae_valet || !ambulator_in_terra(cursus)
-        || mundus_latus_intus(m) || cursus->saltus_pendet
-        || cursus->veli_status        == VELUM_CLAUDITUR
-        || m->iactor.tormentum.status != TORMENTUM_QUIES)
-    {
-        redde;
-    }
-    si (cursus->aliger_valet && ambulator_aliger_tenet(&cursus->aliger))
-    {
-        redde;
-    }
-    si (ambulator_scansio_tenet(&cursus->scansio))
-    {
-        redde;
-    }
-    ambulator_undam_premere(&cursus->unda, &m->lusor);
-}
-
-/* persona libera est: machina volans vocari et ascendi potest */
-interior b32
-_aliger_licet (
-    constans Cursus* cursus)
-{
-    constans MundusLatusMontatio* m = &cursus->ambulator.latus;
-
-    redde cursus->aliger_valet && ambulator_in_terra(cursus)
-        && !mundus_latus_intus(m) && !cursus->saltus_pendet
-        && cursus->veli_status        != VELUM_CLAUDITUR
-        && m->iactor.tormentum.status == TORMENTUM_QUIES
-        && !ambulator_unda_tenet(&cursus->unda)
-        && !ambulator_scansio_tenet(&cursus->scansio);
-}
-
-/* machina a tergo ad personam venit */
-interior vacuum
-_aligerum_vocare (
-    Cursus* cursus)
-{
-    MundusLusor* lusor = &cursus->ambulator.latus.lusor;
-
-    si (   !_aliger_licet(cursus)
-        || ambulator_aliger_tenet(&cursus->aliger)
-        || ambulator_aliger_propinquus(&cursus->aliger, lusor))
-    {
-        redde;
-    }
-    si (ambulator_aligerum_vocare(&cursus->aliger, lusor))
-    {
-        ambulator_notare(cursus, "machina volans venit");
-    }
-    ambulator_pingendum_ponere(&cursus->ambulator);
-}
-
-/* bulla agendi iuxta machinam ascendit (ostium propinquum praecedit);
- * vehens descendit. Redde: VERUM si bulla consumpta est */
-interior b32
-_aligerum_agere (
-    Cursus* cursus)
-{
-    MundusLatusMontatio* m = &cursus->ambulator.latus;
-
-    si (   !_aliger_licet(cursus)
-        || (!ambulator_aliger_tenet(&cursus->aliger)
-            && m->ostium_propinquum >= ZEPHYRUM))
-    {
-        redde FALSUM;
-    }
-    redde ambulator_aligerum_agere(&cursus->aliger, &m->lusor);
-}
-
 /* bulla ictus: apud mercem emit, ad lapidem scriptum eum aperit, alibi
  * ferit */
 interior vacuum
@@ -1069,12 +992,11 @@ _telum_aliud (
     ambulator_pingendum_ponere(&cursus->ambulator);
 }
 
-#define BITUM(b)  ((i32)I << MODERAMEN_BULLA_##b)
 
 /* BULLAE SUB CAELO, quas ambulator aliter legit (@pressae: modo
  * depressae). Y telum promit et condit, LB et RB telum mutant; crux
  * deorsum tormentum est (Y ambulatori), crux dextra machinam volantem
- * vocat (_bullas_aligeri), crux sinistra rotam
+ * vocat (ambulator_nexus_aliger_bullas), crux sinistra rotam
  * iussuum aperit (_bullam_temporis_capere). Telo prompto RT iacit et LT
  * adducit: tum persona sponte currit nisi iacit aut adducit */
 interior i32
@@ -1245,44 +1167,6 @@ _clavem_personae_tacere (
         && (e->datum.clavis.runa == '[' || e->datum.clavis.runa == ']');
 }
 
-/* A iuxta machinam ascendit, B vehentem in solo dimittit (vehens B
- * numquam ferit). Bulla consumpta ambulatori non traditur donec
- * solvitur. Crux dextra machinam vocat */
-interior i32
-_bullas_aligeri (
-    Cursus* cursus,
-       i32  bullae,
-       i32  pressae)
-{
-    b32 vehitur = cursus->aliger_valet
-        && ambulator_aliger_tenet(&cursus->aliger);
-
-    cursus->aligeri_bullae &= bullae;
-    pressae ^= pressae & cursus->aligeri_bullae;
-    si (   !vehitur && (pressae & BITUM(INFERA))
-        && _aligerum_agere(cursus))
-    {
-        cursus->aligeri_bullae |= BITUM(INFERA);
-    }
-    si (vehitur && (bullae & BITUM(DEXTRA)))
-    {
-        si (pressae & BITUM(DEXTRA))
-        {
-            (vacuum)_aligerum_agere(cursus);
-        }
-        cursus->aligeri_bullae |= BITUM(DEXTRA);
-    }
-    si (cursus->aliger_valet)
-    {
-        si (pressae & BITUM(CRUX_DEXTRA))
-        {
-            _aligerum_vocare(cursus);
-        }
-        bullae ^= bullae & BITUM(CRUX_DEXTRA);
-    }
-    redde bullae ^ (bullae & cursus->aligeri_bullae);
-}
-
 /* X in terra infinita: tempus anni proximum. Bulla ex notitia
  * tollitur (ambulatori non traditur: visum non mutat). Baculus dexter
  * pressus: tabella artium, ut in hypogeis */
@@ -1314,7 +1198,7 @@ _bullam_temporis_capere (
         && !(cursus->bullae_temporis
             & ((i32)I << MODERAMEN_BULLA_BACULUS_SINISTER)))
     {
-        _undam_premere(cursus);
+        ambulator_nexus_unda_premere(cursus);
     }
     si (ambulator_undam_exitum_capere(&cursus->unda,
         (notitia->lectio.bullae & exitus) != ZEPHYRUM,
@@ -1361,7 +1245,7 @@ _bullam_temporis_capere (
     pressae                  = notitia->lectio.bullae
         ^ (notitia->lectio.bullae & cursus->bullae_temporis);
     cursus->bullae_temporis  = notitia->lectio.bullae | capta;
-    notitia->lectio.bullae   = _bullas_aligeri(cursus,
+    notitia->lectio.bullae   = ambulator_nexus_aliger_bullas(cursus,
         notitia->lectio.bullae, pressae);
     notitia->lectio.bullae   ^= notitia->lectio.bullae
         & (signum | ictus | arbor | rota);
@@ -1579,28 +1463,6 @@ _clavem_pugnae (
     redde VERUM;
 }
 
-/* R: unda terrae. Redde: VERUM si clavis consumpta */
-interior b32
-_clavem_undae (
-              Cursus* cursus,
-    constans Eventus* e)
-{
-    si (   !cursus->undae_valet || !ambulator_in_terra(cursus)
-        || mundus_latus_intus(&cursus->ambulator.latus)
-        || e->genus != EVENTUS_CLAVIS_DEPRESSUS
-        || (e->datum.clavis.modificantes
-            & (MOD_SUPER | MOD_IMPERIUM | MOD_ALT))
-        || (e->datum.clavis.runa != 'r' && e->datum.clavis.runa != 'R'))
-    {
-        redde FALSUM;
-    }
-    si (e->datum.clavis.actio != EVENTUS_ACTIO_ITERATA)
-    {
-        _undam_premere(cursus);
-    }
-    redde VERUM;
-}
-
 /* quid homo de pictura simplici elegerit */
 interior b32
 _tuber_electum (
@@ -1784,43 +1646,6 @@ _clavem_picturae (
     si (e->datum.clavis.actio != EVENTUS_ACTIO_ITERATA)
     {
         _tuber_vertere(cursus);
-    }
-    redde VERUM;
-}
-
-/* G machinam volantem vocat; E ascendit et descendit. Redde: VERUM si
- * clavis consumpta */
-interior b32
-_clavem_aligeri (
-              Cursus* cursus,
-    constans Eventus* e)
-{
-    i32 runa;
-    b32 nova;
-
-    si (   !cursus->aliger_valet || !ambulator_in_terra(cursus)
-        || mundus_latus_intus(&cursus->ambulator.latus)
-        || e->genus != EVENTUS_CLAVIS_DEPRESSUS
-        || (e->datum.clavis.modificantes
-            & (MOD_SUPER | MOD_IMPERIUM | MOD_ALT)))
-    {
-        redde FALSUM;
-    }
-    runa  = (i32)e->datum.clavis.runa;
-    nova  = e->datum.clavis.actio != EVENTUS_ACTIO_ITERATA;
-    si (runa == 'e' || runa == 'E')
-    {
-        /* in aere E tacet: ante descendendum est */
-        redde (nova && _aligerum_agere(cursus))
-            || ambulator_aliger_tenet(&cursus->aliger);
-    }
-    si (runa != 'g' && runa != 'G')
-    {
-        redde FALSUM;
-    }
-    si (nova)
-    {
-        _aligerum_vocare(cursus);
     }
     redde VERUM;
 }
@@ -3504,7 +3329,7 @@ _superiora_pingere (
             x, y, latitudo, altitudo, cursus->ambulator.per_moderamen
             ? "[X]" : "[J]");
     }
-    si (!nummi && _aliger_licet(cursus))
+    si (!nummi && ambulator_nexus_aliger_licet(cursus))
     {
         ambulator_aligerum_signum_pingere(&cursus->aliger,
             &cursus->ambulator.latus.lusor, (Mandata*)mandata, x, y,
@@ -3867,28 +3692,6 @@ _pugnae_personam_ponere (
     }
 }
 
-/* si @origo persona est, @locata in clivum undae inclinatur aut in
- * sella machinae volantis ponitur */
-interior vacuum
-_personam_undae_inclinare (
-          constans Cursus* cursus,
-    constans StatuaLocata* origo,
-             StatuaLocata* locata)
-{
-    si (   cursus->unda.positura
-        && origo->statua == cursus->ambulator.latus.persona)
-    {
-        unda_posituram_locare(cursus->unda.positura,
-            &cursus->unda.lusor, locata);
-    }
-    si (   cursus->aliger_valet
-        && origo->statua == cursus->ambulator.latus.persona)
-    {
-        ambulator_aligeri_personam(&cursus->aliger,
-            cursus->ambulator.latus.lusor.corpus.facies, locata);
-    }
-}
-
 /* figura in indicem; persona, in posituram ultimam iam flexa, cum
  * tunica laxa */
 interior vacuum
@@ -3945,7 +3748,8 @@ _pugnam_locare (
             &a->pugna, &a->prior, &cursus->constitutio.pugna, a->pars,
             &l))
         {
-            _personam_undae_inclinare(cursus, &locatae[k], &l);
+            ambulator_nexus_unda_personam_inclinare(cursus,
+                &locatae[k], &l);
             si (locatae[k].statua == cursus->ambulator.latus.persona)
             {
                 ambulator_visor_personam(cursus->visoris_pictura,
@@ -4036,20 +3840,6 @@ _pugnae_vapores_addere (
  * hic solum quod ludus de eis scit
  * ==================================================== */
 
-/* VERUM si scaena nunc nivalis est (-nix coacta, scaena praevia
- * nivalis, aut hiems in terra) */
-interior b32
-_nix_adest (
-    constans Cursus* cursus)
-{
-    redde    cursus->nix_coacta > 0.5f
-          || (cursus->nix_coacta < 0.0f && cursus->officina.scaena
-              && cursus->officina.plagula_valet
-              && cursus->officina.plagula.descriptio.nix > 0.5f)
-          || (cursus->nix_coacta < 0.0f && ambulator_in_terra(cursus)
-              && cursus->tempus_anni == III);
-}
-
 /* nix CADIT: in terra infinita solum cum aura ningit; alibi ubi nix
  * adest */
 interior f32
@@ -4062,7 +3852,7 @@ _nix_cadens (
 
         redde vis > 1.0f ? 1.0f : vis;
     }
-    redde _nix_adest(cursus) ? 1.0f : 0.0f;
+    redde ambulator_nix_adest(cursus) ? 1.0f : 0.0f;
 }
 
 /* quae pars diei nunc est (aura per partem manet) */
@@ -4292,7 +4082,7 @@ _pulveris_genus (
     {
         redde PULVIS_AQUA;
     }
-    si (_nix_adest(cursus))
+    si (ambulator_nix_adest(cursus))
     {
         redde PULVIS_NIX;
     }
@@ -4303,155 +4093,6 @@ _pulveris_genus (
     }
     terrenum_color_soli(&cursus->pulveris_regio, x, z, rgb);
     redde pulvis_genus_proximum(rgb);
-}
-
-/* circuli post undam. Redde: pingendum */
-interior b32
-_circulos_curare (
-    Cursus* cursus,
-       s64  ms)
-{
-    AmbulatorCirculorumQuadrum q;
-                           b32 fit;
-
-    q.mores     = &cursus->constitutio.circuli;
-    q.unda      = &cursus->unda.lusor;
-    q.lusor     = &cursus->ambulator.latus.lusor;
-    q.nota      = &cursus->possessiones.circuli;
-    q.secundae  = (f32)ms / 1000.0f;
-    fit         = ambulator_circulos_curare(&cursus->circuli, &q);
-    si (cursus->circuli.circuli.nota_mutata)
-    {
-        ambulator_nexus_servata_condere(cursus);
-    }
-    redde fit;
-}
-
-/* unda terrae, post pugnam et ante mundum. Redde: pingendum */
-interior b32
-_undam_curare (
-    Cursus* cursus,
-       s64  ms)
-{
-      MundusLatusMontatio* m = &cursus->ambulator.latus;
-    AmbulatorUndaeQuadrum  q;
-                      b32  fit;
-
-    si (!cursus->undae_valet)
-    {
-        redde FALSUM;
-    }
-    si (!ambulator_in_terra(cursus) || mundus_latus_intus(m))
-    {
-        unda_lusor_purgare(&cursus->unda.lusor, &m->lusor);
-        si (circuli_undae_finire(&cursus->circuli.circuli,
-            &cursus->possessiones.circuli))
-        {
-            ambulator_nexus_servata_condere(cursus);
-        }
-        ambulator_circulos_purgare(&cursus->circuli);
-        redde FALSUM;
-    }
-    q.mores         = &cursus->constitutio.unda;
-    q.pugnae_mores  = &cursus->constitutio.pugna;
-    q.pugna         = cursus->pugna_valet ? &cursus->pugna : NIHIL;
-    q.nivalis       = _nix_adest(cursus);
-    q.secundae      = (f32)ms / 1000.0f;
-    ambulator_undam_personae(&cursus->unda, m->persona,
-        m->tituli_personae, m->generatio_statuarum);
-    ambulator_circulos_ducere(&cursus->circuli, &cursus->unda.lusor,
-        &m->lusor);
-    fit  = ambulator_undam_curare(&cursus->unda, &m->lusor, &q);
-    fit  = _circulos_curare(cursus, ms) || fit;
-    si (!fit)
-    {
-        redde FALSUM;
-    }
-    ambulator_pingendum_ponere(&cursus->ambulator);
-    redde VERUM;
-}
-
-/* machina volans, post undam et ante mundum. Redde: pingendum */
-interior b32
-_aligerum_curare (
-    Cursus* cursus,
-       s64  ms)
-{
-    MundusLatusMontatio* m = &cursus->ambulator.latus;
-
-    si (!cursus->aliger_valet)
-    {
-        redde FALSUM;
-    }
-    si (!ambulator_in_terra(cursus) || mundus_latus_intus(m))
-    {
-        ambulator_aligerum_purgare(&cursus->aliger, &m->lusor);
-        redde FALSUM;
-    }
-    ambulator_aligerum_personae(&cursus->aliger, m->persona,
-        m->tituli_personae, m->generatio_statuarum);
-    si (   cursus->aliger_vocandus && m->lusor.positum
-        && !cursus->saltus_pendet && !cursus->in_electione)
-    {
-        si (_aliger_licet(cursus))
-        {
-            ambulator_aligerum_evocare(&cursus->aliger, &m->lusor);
-        }
-        cursus->aliger_vocandus =
-            !ambulator_aliger_tenet(&cursus->aliger);
-    }
-    si (!ambulator_aligerum_curare(&cursus->aliger, &m->lusor,
-            &cursus->constitutio.aliger, (f32)ms / 1000.0f))
-    {
-        redde FALSUM;
-    }
-    ambulator_pingendum_ponere(&cursus->ambulator);
-    redde VERUM;
-}
-
-/* manus in muro, post machinam et ante mundum. Redde: pingendum */
-interior b32
-_scansionem_curare (
-    Cursus* cursus,
-       s64  ms)
-{
-    MundusLatusMontatio* m = &cursus->ambulator.latus;
-                    b32  tenuit;
-                    b32  actum;
-
-    si (!cursus->scansio_valet)
-    {
-        redde FALSUM;
-    }
-    si (   !ambulator_in_terra(cursus) || mundus_latus_intus(m)
-        || cursus->saltus_pendet
-        || ambulator_pernox_tenet(&cursus->pernox)
-        || m->iactor.tormentum.status != TORMENTUM_QUIES)
-    {
-        ambulator_scansionem_purgare(&cursus->scansio, &m->lusor);
-        redde FALSUM;
-    }
-    ambulator_scansionem_personae(&cursus->scansio, m->persona,
-        m->tituli_personae, m->generatio_statuarum);
-    tenuit  = ambulator_scansio_tenet(&cursus->scansio);
-    actum   = ambulator_scansionem_curare(&cursus->scansio, &m->lusor,
-        (f32)ms / 1000.0f);
-    si (   cursus->fictum.series
-        && tenuit != ambulator_scansio_tenet(&cursus->scansio))
-    {
-        imprimere("scansio: %s %.2f %.2f %.2f quadro %lu\n", tenuit
-            ? cursus->scansio.scansor.status == SCANSOR_STAT
-            ? "stat" : "solvit" : "prehendit",
-            (duplex)m->lusor.corpus.x, (duplex)m->lusor.corpus.y,
-            (duplex)m->lusor.corpus.z,
-            (insignatus longus)cursus->census.quadra);
-    }
-    si (!actum)
-    {
-        redde FALSUM;
-    }
-    ambulator_pingendum_ponere(&cursus->ambulator);
-    redde VERUM;
 }
 
 /* quoque quadro. VERUM si particulae vivunt (quadrum denuo
@@ -8056,7 +7697,8 @@ _scaenam_implere (
         {
             StatuaLocata corpus = scaena->locatae[k];
 
-            _personam_undae_inclinare(cursus, &scaena->locatae[k],
+            ambulator_nexus_unda_personam_inclinare(cursus,
+                &scaena->locatae[k],
                 &corpus);
             _corpus_locare(cursus, &scaena->locatae[k], &corpus);
         }
@@ -10210,11 +9852,11 @@ _eventum_tractare (
     {
         redde;
     }
-    si (_clavem_undae(cursus, e))
+    si (ambulator_nexus_unda_clavem(cursus, e))
     {
         redde;
     }
-    si (_clavem_aligeri(cursus, e))
+    si (ambulator_nexus_aliger_clavem(cursus, e))
     {
         redde;
     }
@@ -11651,14 +11293,14 @@ _iussum_rotae_perficere (
         _personam_sistere(cursus);
         frange;
     casus IUSSUM_ALIGER:
-        _aligerum_vocare(cursus);
+        ambulator_nexus_aliger_vocare(cursus);
         frange;
     casus IUSSUM_TORMENTUM:
         (vacuum)mundus_latus_tormentum_incipere(
             &cursus->ambulator.latus);
         frange;
     casus IUSSUM_UNDA:
-        _undam_premere(cursus);
+        ambulator_nexus_unda_premere(cursus);
         frange;
     casus IUSSUM_ARTES:
         _arborem_aperire(cursus, NIHIL, NIHIL);
@@ -11975,9 +11617,9 @@ _gradum_facere (
     eventa = _pugnam_curare(cursus, ms) || eventa;
     commentarius_finire(cursus->notae);
     eventa = _victoriam_curare(cursus, victus, ms) || eventa;
-    eventa = _undam_curare(cursus, ms) || eventa;
-    eventa = _aligerum_curare(cursus, ms) || eventa;
-    eventa = _scansionem_curare(cursus, ms) || eventa;
+    eventa = ambulator_nexus_unda_curare(cursus, ms) || eventa;
+    eventa = ambulator_nexus_aliger_curare(cursus, ms) || eventa;
+    eventa = ambulator_nexus_scansio_curare(cursus, ms) || eventa;
     commentarius_incipere(cursus->notae, "persona");
     _personam_promovere(cursus);
     si (   cursus->oppidum_valet
