@@ -93,5 +93,8 @@ Now `mundus_solum_proximum` looks in rings of 0.5 around the point, up to
 32 units, for a cell to stand on from which one can walk 8 units away
 (steps of at most 0.6 per half unit, as in the town: with the looser
 mundus_solum_licet a wall too steep to walk counted as a way out).
-Only slots near: the nearest slot. Nothing near: the old middle. A point
+The spot must also be open: 3 units straight ahead in at least 4 of 8
+directions. A slanting slot between fins has a way out that someone
+pushing a stick hardly finds (save at (-219, -2408)). Else the nearest
+spot with any way out, else the nearest spot, else the old middle. A point
 where one can stand is never moved, so existing saves keep their place.
