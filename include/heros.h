@@ -83,6 +83,9 @@ nomen enumeratio {
 /* a manu ad cuspidem virgae magicae */
 #define HEROIS_VIRGAE_LONGITUDO  0.62f
 
+/* quo rutabulum e manu stante spectet: x, y, z */
+#define HEROIS_RUTABULI_DIRECTIO  -0.42f, -0.72f, 0.62f
+
 /* loca figurae stantis in unitatibus fabricae (pedes in y 0, latus
  * sinistrum +x) et scala quae ea in Statuam ducit */
 nomen structura {

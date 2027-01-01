@@ -157,7 +157,7 @@ _cutem_pingere (
     f32 y      = t->locus.y;
     i32 k;
 
-    per (k = ZEPHYRUM; k < m->numerus; k++)
+    per (k = ZEPHYRUM; m && k < m->numerus; k++)
     {
         StereometriaVector d = stereometria_subtrahere(t->locus,
             m->singulae[k].locus);
@@ -269,10 +269,11 @@ _pingere (
     f32 lux  = heros_granum(x, y, genus);
     f32 u    = (f32)y / (f32)(t->altitudo > I ? t->altitudo - I : I);
 
+    (vacuum)ctx;
     commutatio (genus)
     {
         casus P_CUTIS:
-            _cutem_pingere((constans Maculae*)ctx, t, rgb);
+            _cutem_pingere((constans Maculae*)t->notae, t, rgb);
             redde;
         casus P_OCULUS:
             si (x >= -I && x <= ZEPHYRUM)
@@ -1360,87 +1361,172 @@ _nodus_caudae (
 }
 
 /* quae in corpore communi aliter sedent */
-interior StereometriaVector
-_cardo (
-    i32 articulus)
+/* ==================================================
+ * Partes
+ * ================================================== */
+
+/* maculae partis unius: pictor eas per notas texelli legit */
+interior vacuum
+_maculas_incipere (
+    IncolaFabrica* f,
+          Maculae* m)
 {
-    commutatio (articulus)
-    {
-        casus HEROIS_OCULUS_SINISTER:
-            redde _v(0.225f, 3.030f, 0.325f);
-        casus HEROIS_OCULUS_DEXTER:
-            redde _v(-0.225f, 3.030f, 0.325f);
-        casus HEROIS_CAUDA_APEX:
-            redde _nodus_caudae(NODUS_APICIS);
-        casus HEROIS_CAUDA_CUSPIS:
-            redde _nodus_caudae(NODUS_CUSPIDIS);
-        casus HEROIS_BACULUM_SARCINAE:
-            redde _v(0.050f, 2.100f, -0.520f);
-        casus HEROIS_FAVILLA:
-            redde _v(0.480f, 2.440f, 0.020f);
-        casus HEROIS_FLAMMA:
-            redde _v(0.500f, 2.480f, -0.120f);
-        ordinarius:
-            redde heros_articuli_locus(articulus);
-    }
+    memset(m, ZEPHYRUM, magnitudo(*m));
+    incola_fabrica_notare(f, m);
+    incola_fabrica_lucere(f, P_MACULA);
+}
+
+interior vacuum
+_pars_capitis (
+    IncolaFabrica* f)
+{
+    Maculae m;
+
+    _maculas_incipere(f, &m);
+    incola_fabrica_cardinem_ponere(f, HEROIS_OCULUS_SINISTER, _v(0.225f,
+        3.030f, 0.325f));
+    incola_fabrica_cardinem_ponere(f, HEROIS_OCULUS_DEXTER, _v(-0.225f,
+        3.030f, 0.325f));
+    _caput(f, &m);
+    incola_fabrica_notare(f, NIHIL);
+}
+
+interior vacuum
+_pars_bracchiorum (
+    IncolaFabrica* f)
+{
+    IncolaRegio regiones[VI];
+
+    memset(regiones, ZEPHYRUM, magnitudo(regiones));
+    _bracchium(f, ZEPHYRUM, regiones);
+    _bracchium(f, I, regiones);
+}
+
+/* coxae sub vestimento, crura, pedes */
+interior vacuum
+_pars_crurum (
+    IncolaFabrica* f)
+{
+    Maculae m;
+
+    _maculas_incipere(f, &m);
+    _coxas(f, &m);
+    _crus(f, &m, ZEPHYRUM);
+    _crus(f, &m, I);
+    incola_fabrica_notare(f, NIHIL);
+}
+
+interior vacuum
+_pars_caudae (
+    IncolaFabrica* f)
+{
+    Maculae m;
+
+    _maculas_incipere(f, &m);
+    incola_fabrica_cardinem_ponere(f, HEROIS_CAUDA_APEX, _nodus_caudae(
+        NODUS_APICIS));
+    incola_fabrica_cardinem_ponere(f, HEROIS_CAUDA_CUSPIS, _nodus_caudae(
+        NODUS_CUSPIDIS));
+    _caudam(f, &m);
+    incola_fabrica_notare(f, NIHIL);
+}
+
+interior vacuum
+_pars_vestis (
+    IncolaFabrica* f)
+{
+    _praecinctorium(f);
+    _lora(f);
+}
+
+interior vacuum
+_pars_favillae (
+    IncolaFabrica* f)
+{
+    incola_fabrica_lucere(f, P_MACULA);
+    incola_fabrica_cardinem_ponere(f, HEROIS_FAVILLA, _v(0.480f, 2.440f,
+        0.020f));
+    incola_fabrica_cardinem_ponere(f, HEROIS_FLAMMA, _v(0.500f, 2.480f,
+        -0.120f));
+    _favillam(f);
+}
+
+/* in manu; quiescens in tergo oblique, ansa ad coxam sinistram ante
+ * caudam */
+interior vacuum
+_pars_palae (
+    IncolaFabrica* f)
+{
+    StereometriaVector tergum = _v(0.050f, 2.100f, -0.520f);
+                 Sedes s = _sedes(heros_articuli_locus(HEROIS_BACULUM),
+                     _v(0.0f, 1.0f, 0.0f), _v(0.0f, 0.0f, 1.0f));
+
+    _palam(f, HEROIS_BACULUM, &s);
+    incola_fabrica_cardinem_ponere(f, HEROIS_BACULUM_SARCINAE, tergum);
+    s = _sedes(tergum, _v(-0.75f, 1.0f, 0.0f), _v(0.0f, 0.0f, -1.0f));
+    _palam(f, HEROIS_BACULUM_SARCINAE, &s);
+}
+
+/* cubito flexo fere iacet, intro versum */
+interior vacuum
+_pars_rutabuli (
+    IncolaFabrica* f)
+{
+    Sedes s = _sedes(heros_articuli_locus(HEROIS_RUTABULUM), _v(
+        HEROIS_RUTABULI_DIRECTIO), _v(0.0f, 0.62f, 0.72f));
+
+    _rutabulum(f, HEROIS_RUTABULUM, &s);
+}
+
+hic_manens constans HerosPars PARTES[] = {
+    { "caput", _pars_capitis, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
+    { "perspicilla", _perspicilla, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
+    { "truncus", _camisiam, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
+    { "vestis", _pars_vestis, HEROIS_SALAMANDRAE_VESTIS, -1, { 0.0f,
+        0.0f, 0.0f } },
+    { "bracchia", _pars_bracchiorum, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
+    { "crura", _pars_crurum, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
+    { "cauda", _pars_caudae, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
+    { "favilla", _pars_favillae, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
+    { "pala", _pars_palae, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
+    { "rutabulum", _pars_rutabuli, 0.0f, -1, { 0.0f, 0.0f, 0.0f } }
+};
+
+hic_manens constans HerosGenus GENUS = {
+    "salamandra", _pingere, PARTES,
+    (i32)(magnitudo(PARTES) / magnitudo(PARTES[ZEPHYRUM]))
+};
+
+constans HerosGenus*
+heros_salamandrae_genus (vacuum)
+{
+    redde &GENUS;
 }
 
 Statua*
 heros_salamandra (
     Piscina* piscina)
 {
-          Maculae* m = (Maculae*)piscina_allocare_ordinatum(piscina,
-              magnitudo(Maculae), VIII);
-    IncolaFabrica* f;
-      IncolaRegio  regiones[VI];
-            Sedes  s;
+    IncolaFabrica* f = incola_fabrica_creare(piscina, _pingere, NIHIL);
            Statua* statua;
     HerosMensurae  mensurae;
               i32  k;
 
-    si (!m)
-    {
-        redde NIHIL;
-    }
-    memset(m, ZEPHYRUM, magnitudo(*m));
-    f = incola_fabrica_creare(piscina, _pingere, m);
     si (!f)
     {
         redde NIHIL;
     }
-    incola_fabrica_lucere(f, P_MACULA);
     heros_mensurae(&mensurae);
     per (k = ZEPHYRUM; k < (i32)HEROIS_ARTICULI; k++)
     {
         (vacuum)incola_fabrica_articulus(f, heros_articuli_titulus(k),
-            heros_articuli_parens(k), _cardo(k),
+            heros_articuli_parens(k), heros_articuli_locus(k),
             stereometria_quaternio_identitas());
     }
-    memset(regiones, ZEPHYRUM, magnitudo(regiones));
-    _caput(f, m);
-    _perspicilla(f);
-    _camisiam(f);
-    _coxas(f, m);
-    _praecinctorium(f);
-    _lora(f);
-    per (k = ZEPHYRUM; k < II; k++)
+    per (k = ZEPHYRUM; k < GENUS.partium; k++)
     {
-        _bracchium(f, k, regiones);
-        _crus(f, m, k);
+        PARTES[k].struere(f);
     }
-    _caudam(f, m);
-    _favillam(f);
-    s = _sedes(heros_articuli_locus(HEROIS_BACULUM), _v(0.0f, 1.0f,
-        0.0f), _v(0.0f, 0.0f, 1.0f));
-    _palam(f, HEROIS_BACULUM, &s);
-    /* in tergo oblique, ansa ad coxam sinistram ante caudam */
-    s = _sedes(_cardo(HEROIS_BACULUM_SARCINAE), _v(-0.75f, 1.0f, 0.0f),
-        _v(0.0f, 0.0f, -1.0f));
-    _palam(f, HEROIS_BACULUM_SARCINAE, &s);
-    /* cubito flexo fere iacet, intro versum */
-    s = _sedes(heros_articuli_locus(HEROIS_RUTABULUM), _v(-0.42f, -0.72f,
-        0.62f), _v(0.0f, 0.62f, 0.72f));
-    _rutabulum(f, HEROIS_RUTABULUM, &s);
     statua = incola_fabrica_finire(f, mensurae.scala);
     si (statua)
     {

@@ -1,0 +1,11 @@
+<interrogationes unitas="heros_officina">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I change a character while the game is running?
+    <responsum symbolum="heros_officina_curare">Start the walker with -figura
+      heroes/name.stml and save the file: the figure is rebuilt within a
+      quarter second. A mistake in the file is named with its line, and the
+      figure before it stays.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -49,6 +49,7 @@ nomen structura {
                    s32 y;         /* a summo regionis */
                    s32 latitudo;  /* ordinis huius, in texellis */
                    s32 altitudo;  /* regionis */
+       constans vacuum* notae;    /* incola_fabrica_notare; aut NIHIL */
 } IncolaTexellum;
 
 /* @rgb: III octeti scribendi */
@@ -57,6 +58,12 @@ nomen vacuum (*IncolaPictor)(
                                i32  genus,
           constans IncolaTexellum* texellum,
                                i8* rgb);
+
+/* punctum corporis communis ad corpus figurae trahit */
+nomen StereometriaVector (*IncolaDeformator)(
+       constans vacuum* ctx,
+                   s32  articulus,
+    StereometriaVector  punctum);
 
 /* regio tabulae iam picta, a superficie simili iterum adhibenda;
  * memset ZEPHYRUM = nondum picta */
@@ -84,11 +91,42 @@ incola_fabrica_creare (
      constans vacuum* ctx);
 
 /* genera picturae @genus et ultra LUCENT: materia emissiva, tabula
- * eadem. Ante superficies vocetur; sine hoc nihil lucet */
+ * eadem. Ante superficies vocetur; sine hoc nihil lucet, et pictor novus
+ * (incola_fabrica_pictorem_ponere) id finit */
 vacuum
 incola_fabrica_lucere (
     IncolaFabrica* f,
               i32  genus);
+
+/* quae pars pictori suo dicit, etiam si pictor tinctus interest: in
+ * texello quoque abhinc picto. Vivat dum pars fit */
+vacuum
+incola_fabrica_notare (
+       IncolaFabrica* f,
+     constans vacuum* notae);
+
+/* cardo articuli iam additi, a parte quae alium vult */
+vacuum
+incola_fabrica_cardinem_ponere (
+         IncolaFabrica* f,
+                   s32  articulus,
+    StereometriaVector  locus);
+
+/* Articuli et superficies abhinc additae per @deformatorem trahuntur;
+ * pictor locum communem videt, textura ad densitatem suam fit. NIHIL:
+ * ut scriptae sunt */
+vacuum
+incola_fabrica_deformare (
+           IncolaFabrica* f,
+        IncolaDeformator  deformator,
+         constans vacuum* ctx);
+
+/* superficies abhinc additas @pictor pingit */
+vacuum
+incola_fabrica_pictorem_ponere (
+       IncolaFabrica* f,
+        IncolaPictor  pictor,
+     constans vacuum* ctx);
 
 /* @parens: -I radix; articulus posterior licet (tibia post pedem
  * numerata). @locus: cardo in spatio figurae. Redde: index */

@@ -1,0 +1,12 @@
+<figura titulus="fox">
+  <pars genus="vulpes.caput"/>
+  <pars genus="vulpes.pilleus"/>
+  <pars genus="vulpes.truncus"/>
+  <pars genus="vulpes.vestis"/>
+  <pars genus="vulpes.focale"/>
+  <pars genus="vulpes.bracchia"/>
+  <pars genus="vulpes.crura"/>
+  <pars genus="vulpes.cauda"/>
+  <pars genus="vulpes.sarcina"/>
+  <pars genus="vulpes.baculum"/>
+</figura>

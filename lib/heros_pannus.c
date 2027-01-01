@@ -2,6 +2,7 @@
 
 #include "heros_pannus.h"
 #include "heros.h"
+#include "heros_corpus.h"
 #include <string.h>
 
 #define SUTURA     0.03f
@@ -164,6 +165,59 @@ _nodus (
     redde statua->nodorum;
 }
 
+/* proportiones figurae; ordinariae si nodi alieni aut alio ordine sunt
+ * (figura empta) */
+interior vacuum
+_corpus (
+         HerosCorpus* c,
+     constans Statua* statua,
+     constans chorda* tituli)
+{
+    HerosProportiones p;
+                  i32 k;
+
+    heros_proportiones_ordinariae(&p);
+    (vacuum)heros_corpus_computare(c, &p);
+    per (k = ZEPHYRUM; k < (i32)HEROIS_ARTICULI; k++)
+    {
+        si (_nodus(statua, tituli, k) != k)
+        {
+            redde;
+        }
+    }
+    (vacuum)heros_corpus_ex_statua(c, statua);
+}
+
+/* punctum corporis communis in figura quiescente, unitates statuae */
+interior StereometriaVector
+_punctum (
+    constans HerosCorpus* c,
+                     i32  articulus,
+      StereometriaVector  p)
+{
+    redde stereometria_scalare(heros_corpus_punctum(c, (s32)articulus,
+        p), c->scala);
+}
+
+/* quanto radius circa  in animali latior sit quam in communi */
+interior f32
+_ratio_radii (
+    constans HerosCorpus* c,
+                     i32  articulus,
+      StereometriaVector  p)
+{
+    StereometriaVector q = p;
+
+    si (c->commune)
+    {
+        redde 1.0f;
+    }
+    q.x += 0.1f;
+    redde stereometria_longitudo(stereometria_subtrahere(
+        heros_corpus_punctum(c, (s32)articulus, q),
+        heros_corpus_punctum(c, (s32)articulus, p))) * 10.0f;
+}
+
 PannusStatua*
 heros_pannus_creare (
             Piscina* piscina,
@@ -173,7 +227,7 @@ heros_pannus_creare (
     PannusStatuaMembrum  membra[PANNUS_MEMBRA_MAXIMA];
       PannusStatuaForma  f;
        constans Habitus* h;
-          HerosMensurae  m;
+            HerosCorpus  c;
                     f32  s;
                     i32  k;
                     i32  j;
@@ -183,8 +237,8 @@ heros_pannus_creare (
     {
         redde NIHIL;
     }
-    heros_mensurae(&m);
-    s = m.scala;
+    _corpus(&c, statua, tituli);
+    s = c.scala;
     memset(&f, ZEPHYRUM, magnitudo(f));
     h = _habitus(statua, _nodus(statua, tituli,
         (i32)HEROIS_STOLA_ANTERIOR), _nodus(statua, tituli,
@@ -195,8 +249,9 @@ heros_pannus_creare (
         constans Res* q = &h->res;
 
         f.innixum.nodus   = _nodus(statua, tituli, q->articulus);
-        f.innixum.medium  = stereometria_vector(q->medium[ZEPHYRUM] * s,
-            q->medium[I] * s, q->medium[II] * s);
+        f.innixum.medium  = _punctum(&c, q->articulus,
+            stereometria_vector(q->medium[ZEPHYRUM], q->medium[I],
+                q->medium[II]));
         f.innixum.foras = stereometria_normalizare(stereometria_vector(
             q->foras[ZEPHYRUM], q->foras[I], q->foras[II]));
         f.innixum.dimidia_alta  = q->dimidia_alta * s;
@@ -210,16 +265,23 @@ heros_pannus_creare (
         per (j = ZEPHYRUM; j < (o->par ? II : I)
             && n < PANNUS_MEMBRA_MAXIMA; j++)
         {
-            f32 x = (j ? -o->x : o->x) * s;
+                           f32 x   = j ? -o->x : o->x;
+                           i32 os  = o->articulus + j;
+            StereometriaVector a = stereometria_vector(x,
+                o->a[ZEPHYRUM],
+                o->a[I]);
+            StereometriaVector b = stereometria_vector(x,
+                o->b[ZEPHYRUM],
+                o->b[I]);
 
             /* os dextrum sinistrum sequitur (heros.h) */
-            membra[n].nodus = _nodus(statua, tituli, o->articulus + j);
-            membra[n].forma.a = stereometria_vector(x,
-                o->a[ZEPHYRUM] * s, o->a[I] * s);
-            membra[n].forma.b = stereometria_vector(x,
-                o->b[ZEPHYRUM] * s, o->b[I] * s);
-            membra[n].forma.radius_a  = o->a[II] * s;
-            membra[n].forma.radius_b  = o->b[II] * s;
+            membra[n].nodus    = _nodus(statua, tituli, os);
+            membra[n].forma.a  = _punctum(&c, os, a);
+            membra[n].forma.b  = _punctum(&c, os, b);
+            membra[n].forma.radius_a  = o->a[II] * s
+                * _ratio_radii(&c, os, a);
+            membra[n].forma.radius_b  = o->b[II] * s
+                * _ratio_radii(&c, os, b);
             membra[n].forma.latus     = o->latus;
             n++;
         }

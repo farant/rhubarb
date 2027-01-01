@@ -541,12 +541,16 @@ The player figures made by us, and the way their limbs bend.
 | Module | What it is for | Start with |
 |---|---|---|
 | `heros` | The joints of a player figure; takes off cap, pack or stick. | `heros_partes_celare(matrices, HEROS_PARS_SARCINA)` |
+| `heros_corpus` | Body proportions of one animal: leg, arm and tail length, widths, head size; bends points of the common body to it. | `heros_corpus_computare(&corpus, &proportiones)` |
 | `heros_cunicula` | The rabbit seamstress. | `heros_cunicula(piscina)` |
+| `heros_descriptio` | Reads one character file (`heroes/fox.stml`) into a finished figure with all its moves. | `heros_descriptionem_legere(textus, heros_fons_directorii, "heroes", piscina)` |
 | `heros_formae` | Tubes, cloth, buttons and raised stars from which player figures are made. | `heros_lineas(f, articulus, genus, x, lineae, n, latera, 0.0f, NIHIL)` |
 | `heros_fungus` | The mushroom traveller. | `heros_fungus(piscina)` |
 | `heros_salamandra` | The salamander smith: glowing spots, long tail, ember creature. Not yet in any game. | `heros_salamandra(piscina)` |
 | `heros_motus` | Every animation the walker and the dungeon ask for. | `heros_motus_addere(statua, piscina)` |
 | `heros_pannus` | The loose clothes of the player's figures as cloth (the raccoon's, fox's and mushroom's jacket, the rabbit's long skirt): which joints and limb sizes. | `heros_pannus_creare(piscina, statua, tituli)` |
+| `heros_officina` | Watches one character file and rebuilds the figure when it is saved, while the game runs. | `heros_officina_curare(o, ms)` |
+| `heros_partes` | The ready parts of every figure by name ("vulpes.cauda"), for any other animal to borrow. | `heros_partem_invenire("vulpes.cauda", XII, &genus)` |
 | `heros_plagula` | Hands our own figures to the games as if they were model files. | `heros_plagula("statuae/fox-remade.glb", piscina)` |
 | `heros_procyon` | The raccoon wizard. | `heros_procyon(piscina)` |
 | `heros_vulpes` | The fox tinkerer. | `heros_vulpes(piscina)` |

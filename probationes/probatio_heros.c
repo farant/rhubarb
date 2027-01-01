@@ -422,6 +422,24 @@ _sectio_salamandra (
     statua_positura(s, _cyclus(s, "idle"), 0.4f, m);
     CREDO_VERUM(m[HEROIS_CAUDA_CUSPIS].e[XIII] > 0.10f);
     CREDO_VERUM(m[HEROIS_CAUDA_CUSPIS].e[XIII] < 0.30f);
+    CREDO_GRADUS("nec sedenti");
+    statua_positura(s, _cyclus(s, "sit"), 1.0f, m);
+    CREDO_VERUM(m[HEROIS_CAUDA_APEX].e[XIII] > 0.10f);
+    CREDO_VERUM(m[HEROIS_CAUDA_CUSPIS].e[XIII] > 0.10f);
+    CREDO_GRADUS("rutabulum protensum pungit");
+    statua_positura(s, _cyclus(s, "attack_1"), 0.25f, m);
+    statua_positura(s, _cyclus(s, "attack_1"), 0.10f, n);
+    CREDO_VERUM(m[HEROIS_RUTABULUM].e[XIV] > n[HEROIS_RUTABULUM].e[XIV]
+        + 0.35f);
+    CREDO_GRADUS("palae lamina, non ansa, ferit");
+    statua_positura(s, _cyclus(s, "attack_2"), heros_motus_ictus(s,
+        _cyclus(s, "attack_2")), m);
+    CREDO_VERUM(m[HEROIS_BACULUM].e[VI] > 0.5f * (f32)_dilatatio(
+        &m[HEROIS_BACULUM]));
+    statua_positura(s, _cyclus(s, "attack_3"), heros_motus_ictus(s,
+        _cyclus(s, "attack_3")), m);
+    CREDO_VERUM(m[HEROIS_BACULUM].e[VI] > 0.5f * (f32)_dilatatio(
+        &m[HEROIS_BACULUM]));
 }
 
 interior StereometriaVector

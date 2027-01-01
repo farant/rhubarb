@@ -25,6 +25,7 @@
 #include "forma_locanda.h"
 #include "harena_iactus_pictura.h"
 #include "heros_cunicula.h"
+#include "heros_descriptio.h"
 #include "heros_fungus.h"
 #include "heros_procyon.h"
 #include "heros_sagittarius.h"
@@ -106,7 +107,7 @@ _usus (vacuum)
         "                      [-quadra N] [-gyrus DEG] [-tabula PATH]\n"
         "                      [-ludus] [-mensura FRAMES] [-habitus unda|sella|arcus]\n"
         "                      [-scribe GLB]"
-        " [-figura vulpes|procyon|fungus|cunicula|salamandra]\n"
+        " [-figura vulpes|procyon|fungus|cunicula|salamandra|FILE.stml]\n"
         "                      [-magnitudo WxH] [-basis PATH]"
         " [-pannus] [-cursus SPEED]\n"
         "Draws the player figure from four sides to PATH.png, below the"
@@ -302,6 +303,38 @@ _glb_scribere (
     redde octeti.mensura > ZEPHYRUM && filum_scribere(via, octeti);
 }
 
+/* figura ex plagula heroes/X.stml, "ex" iuxta eam quaesita */
+interior Statua*
+_ex_plagula (
+                 Cursus* cursus,
+     constans character* via)
+{
+    character directorium[CCLVI];
+  HerosFigura f;
+          i32 n      = ZEPHYRUM;
+          i32 k;
+
+    per (k = ZEPHYRUM; via[k] && k + I < CCLVI; k++)
+    {
+        directorium[k] = via[k];
+        si (via[k] == '/')
+        {
+            n = k;
+        }
+    }
+    directorium[n] = '\0';
+    f = heros_descriptionem_legere(filum_legere_totum(via,
+        cursus->piscina), heros_fons_directorii, directorium,
+        cursus->piscina);
+    si (!f.statua)
+    {
+        fprintf(stderr, "%s:%u: %.*s\n", via,
+            (insignatus integer)f.linea, (integer)f.causa.mensura,
+            (constans character*)f.causa.datum);
+    }
+    redde f.statua;
+}
+
 interior b32
 _formas_parare (
                Cursus* cursus,
@@ -328,7 +361,9 @@ _formas_parare (
         cursus->formarum          = I;
     }
     cursus->heros  = cursus->formarum;
-    statua         = strcmp(o->figura, "procyon") == ZEPHYRUM
+    statua         = strstr(o->figura, ".stml")
+        ? _ex_plagula(cursus, o->figura)
+        : strcmp(o->figura, "procyon") == ZEPHYRUM
         ? heros_procyon(cursus->piscina)
         : strcmp(o->figura, "fungus") == ZEPHYRUM
         ? heros_fungus(cursus->piscina)
@@ -336,7 +371,8 @@ _formas_parare (
         ? heros_salamandra(cursus->piscina)
         : strcmp(o->figura, "cunicula") == ZEPHYRUM
         ? heros_cunicula(cursus->piscina) : heros_vulpes(cursus->piscina);
-    si (   !statua || !heros_motus_vestiti_addere(statua,
+    si (   !statua || (!strstr(o->figura, ".stml")
+        && !heros_motus_vestiti_addere(statua,
         strcmp(o->figura, "procyon") == ZEPHYRUM
         ? HEROIS_PROCYONIS_VESTIS
         : strcmp(o->figura, "fungus") == ZEPHYRUM ? HEROIS_FUNGI_VESTIS
@@ -344,7 +380,7 @@ _formas_parare (
         ? HEROIS_CUNICULAE_VESTIS
         : strcmp(o->figura, "salamandra") == ZEPHYRUM
         ? HEROIS_SALAMANDRAE_VESTIS
-        : 0.0f, cursus->piscina))
+        : 0.0f, cursus->piscina)))
     {
         fprintf(stderr, "heros_specimen: cannot build the figure\n");
         redde FALSUM;

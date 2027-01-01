@@ -974,3 +974,68 @@ heros_fungus (
     }
     redde statua;
 }
+
+
+/* ==================================================
+ * Partes
+ * ================================================== */
+
+interior vacuum
+_pars_bracchiorum (
+    IncolaFabrica* f)
+{
+    IncolaRegio regiones[VIII];
+
+    memset(regiones, ZEPHYRUM, magnitudo(regiones));
+    _bracchium(f, ZEPHYRUM, regiones);
+    _bracchium(f, I, regiones);
+}
+
+interior vacuum
+_pars_crurum (
+    IncolaFabrica* f)
+{
+    IncolaRegio regiones[VIII];
+
+    memset(regiones, ZEPHYRUM, magnitudo(regiones));
+    _crus(f, ZEPHYRUM, regiones);
+    _crus(f, I, regiones);
+}
+
+interior vacuum
+_pars_perae (
+    IncolaFabrica* f)
+{
+    _lorum(f);
+    _peram(f);
+}
+
+interior vacuum
+_pars_vestis (
+    IncolaFabrica* f)
+{
+    _funes(f);
+    _tunicam(f);
+}
+
+hic_manens constans HerosPars PARTES[] = {
+    { "caput", _caput, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
+    { "pilleus", _pileum, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
+    { "truncus", _truncum, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
+    { "vestis", _pars_vestis, HEROIS_FUNGI_VESTIS, -1, { 0.0f, 0.0f,
+        0.0f } },
+    { "pera", _pars_perae, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
+    { "bracchia", _pars_bracchiorum, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
+    { "crura", _pars_crurum, 0.0f, -1, { 0.0f, 0.0f, 0.0f } }
+};
+
+hic_manens constans HerosGenus GENUS = {
+    "fungus", _pingere, PARTES,
+    (i32)(magnitudo(PARTES) / magnitudo(PARTES[ZEPHYRUM]))
+};
+
+constans HerosGenus*
+heros_fungi_genus (vacuum)
+{
+    redde &GENUS;
+}

@@ -15,6 +15,7 @@
 /* <aedilis corpus="lib/heros_salamandra.c"/> */
 
 #include "latina.h"
+#include "heros_partes.h"
 #include "piscina.h"
 #include "statua.h"
 
@@ -26,5 +27,9 @@
 Statua*
 heros_salamandra (
     Piscina* piscina);
+
+/* partes eius, ab aliis quoque figuris sumendae */
+constans HerosGenus*
+heros_salamandrae_genus (vacuum);
 
 #endif /* HEROS_SALAMANDRA_H */

@@ -1682,3 +1682,86 @@ heros_vulpes (
     }
     redde statua;
 }
+
+
+/* ==================================================
+ * Partes
+ * ================================================== */
+
+interior vacuum
+_pars_bracchiorum (
+    IncolaFabrica* f)
+{
+    IncolaRegio regiones[VIII];
+
+    memset(regiones, ZEPHYRUM, magnitudo(regiones));
+    _bracchium(f, ZEPHYRUM, regiones);
+    _bracchium(f, I, regiones);
+}
+
+interior vacuum
+_pars_crurum (
+    IncolaFabrica* f)
+{
+    IncolaRegio regiones[VIII];
+
+    memset(regiones, ZEPHYRUM, magnitudo(regiones));
+    _crus(f, ZEPHYRUM, regiones);
+    _crus(f, I, regiones);
+}
+
+interior vacuum
+_pars_sarcinae (
+    IncolaFabrica* f)
+{
+    IncolaRegio baculum;
+
+    memset(&baculum, ZEPHYRUM, magnitudo(baculum));
+    _arcam(f);
+    _suspensa(f);
+    _sartaginem(f, 2.36f, -0.62f, 0.150f);
+    _sartaginem(f, 2.14f, -0.88f, 0.125f);
+    _tabulas(f);
+    _onera(f);
+    _patinam(f);
+    _lora(f);
+    _saccum(f);
+    /* baculum sarcinae alligatum cum ea venit et abit */
+    _baculum(f, HEROIS_BACULUM_SARCINAE, _v(-0.60f, 3.02f, -0.94f),
+        _v(0.0f, -1.0f, 0.0f), &baculum);
+}
+
+interior vacuum
+_pars_baculi (
+    IncolaFabrica* f)
+{
+    IncolaRegio baculum;
+
+    memset(&baculum, ZEPHYRUM, magnitudo(baculum));
+    _baculum(f, HEROIS_BACULUM, heros_articuli_locus(HEROIS_BACULUM),
+        _v(0.0f, -1.0f, 0.0f), &baculum);
+}
+
+hic_manens constans HerosPars PARTES[] = {
+    { "caput", _caput, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
+    { "pilleus", _pilleum, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
+    { "truncus", _truncum, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
+    { "vestis", _tunicam, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
+    { "focale", _focale, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
+    { "bracchia", _pars_bracchiorum, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
+    { "crura", _pars_crurum, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
+    { "cauda", _caudam, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
+    { "sarcina", _pars_sarcinae, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
+    { "baculum", _pars_baculi, 0.0f, -1, { 0.0f, 0.0f, 0.0f } }
+};
+
+hic_manens constans HerosGenus GENUS = {
+    "vulpes", _pingere, PARTES,
+    (i32)(magnitudo(PARTES) / magnitudo(PARTES[ZEPHYRUM]))
+};
+
+constans HerosGenus*
+heros_vulpis_genus (vacuum)
+{
+    redde &GENUS;
+}
