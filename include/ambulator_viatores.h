@@ -22,9 +22,11 @@
 /* <aedilis corpus="lib/ambulator_viatores.c"/> */
 
 #include "latina.h"
+#include "ambulator_deversoria.h"
 #include "ambulator_viae.h"
 #include "incola.h"
 #include "incola_instrumenta.h"
+#include "incola_vita.h"
 #include "mundus.h"
 #include "piscina.h"
 #include "statua_locatae.h"
@@ -59,13 +61,16 @@ nomen structura {
     f32 mora;             /* unitates post tabulam */
     f32 latus;            /* a media via ad dextram */
     f32 dimidium;         /* viae ultimae */
-    s32 directio;         /* itineris; mutata: viam transit */
+    s32 directio;         /* gressus; mutata: viam transit */
     b32 videtur;
     b32 parata;
     /* locus proprius in fine: [0] originis, [I] metae. Nemo alius ibi
      * stat, quotquot simul morantur */
     f32 recessus[II];     /* unitates viae ante finem */
     f32 ora[II];          /* ultra marginem viae */
+    /* in oppido: ubi satis diu moratur, portam intrat */
+    s32 deversorium;      /* index; -I nullum */
+    s32 porta;            /* finis eius: 0 originis, I metae */
 } AmbulatorViatorVisus;
 
 nomen structura {
@@ -79,6 +84,8 @@ nomen structura {
                       i32  quadrum;
                       i32  propinqui;    /* gradu ultimo visi */
                       f32  additum;      /* horae horologio stante */
+      AmbulatorDeversoria  deversoria;
+            VitaSpectator  corpora[VIATORES_MAXIMI];   /* vicanis */
 } AmbulatorViatores;
 
 /* FALSUM: argumentum aut memoria deest; nulli viatores */
@@ -89,6 +96,19 @@ ambulator_viatores_parare (
      constans AmbulatorViae* viae,
                         i32  semen,
                         s32  numerus);
+
+/* VISITANT: qui in fine ad portam oppidi satis diu morantur, ad aream,
+ * tabernam, puteum eunt, ibi quiescunt, redeunt. Post parare vocetur,
+ * semel. : vicani qui eis cedant, aut NIHIL.
+ *
+ * Redde: quot viatores locum in oppido habeant */
+s32
+ambulator_viatores_oppido_dare (
+        AmbulatorViatores* v,
+                  Piscina* piscina,
+    constans OppidumLocus* locus,
+    constans OppidumMunia* munia,
+               IncolaVita* vita);
 
 /* horae ab anno ludi incepto; dies hora V numeratur */
 f32
