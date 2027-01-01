@@ -3,7 +3,7 @@
 #include "harena_descensus_pictura.h"
 
 /* oculus in scaena: deorsum in schirmo est -x +z */
-#define SCAENAE_FOCUS 3.0f
+#define SCAENAE_FOCUS 3.4f
 #include "harena_ludicrum.h"
 #include "harena_musica.h"
 #include "partes_forma.h"

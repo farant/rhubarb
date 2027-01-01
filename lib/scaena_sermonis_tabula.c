@@ -5,7 +5,7 @@
 #include <string.h>
 
 #define MARGO            VIII
-#define CAPSAE_ALTITUDO  LXXVIII
+#define CAPSAE_ALTITUDO  XC
 #define IMAGINIS_LATUM   XCII
 #define IMAGO_EMINET     XXXIV     /* supra capsam */
 #define LINEA_ALTA       XI

@@ -15,10 +15,10 @@
 
 #define LATITUDO   320u
 #define ALTITUDO   180u
-#define SEMINA     60u
+#define SEMINA     2000u
 /* litterae in linea capsae; lineae supra monitum */
 #define LINEA      XXXII
-#define LINEAE     IV
+#define LINEAE     V
 
 interior vacuum
 _duas_partes (
