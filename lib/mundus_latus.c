@@ -1670,6 +1670,12 @@ mundus_latus_locum_dare (
     m->locus        = locus;
     m->solum        = solum;
     mundus_lusor_solum_ponere(&m->lusor, solum);
+    /* in pariete aut rupe: proximus unde exitur, non medium tabulae */
+    si (!mundus_solum_stare(solum, x, z, m->lusor.corpus.radius))
+    {
+        (vacuum)mundus_solum_proximum(solum, m->lusor.corpus.radius,
+            &x, &z);
+    }
     si (!mundus_lusor_ponere(&m->lusor, x, z))
     {
         m->locus               = NIHIL;
