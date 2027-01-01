@@ -1,0 +1,25 @@
+# harena in telephono: argumenta ordinaria et res quae in applicationem
+# eunt (tools/ios/app.sh). Fontes rerum in rhubarb-assets, extra hoc
+# repositorium; RHUBARB_ASSETS aut ../rhubarb-assets.
+#   argumentum <verbum>     si applicatio sine argumentis lanceatur
+#   radix <via>             via huius repositorii, sub directorio currente
+#   res <collectio/via>     exscribitur ut est
+#   sonus <collectio/via>   WAV -> mono 24 kHz (pars octava)
+argumentum -hypogeum
+argumentum -rogationes
+argumentum 0
+radix plastica/figurae
+res assets__harena/statuae/child-aviator.glb
+res assets__harena/statuae/dragon-giraffe.glb
+res assets__harena/statuae/golem-boulder.glb
+res assets__harena/statuae/merchant-badger.glb
+res assets__harena/statuae/mossy-golem.glb
+res assets__harena/statuae/pet-bloomling.glb
+res assets__harena/statuae/pet-puffling.glb
+res assets__harena/statuae/pet-sproutling.glb
+res assets__harena/statuae/pet-thornling.glb
+res assets__harena/statuae/sporeling.glb
+res assets__harena/statuae/stone-golem.glb
+res assets__harena/statuae/troll.glb
+sonus assets__communia/soni/rivus.wav
+sonus assets__communia/soni/ventus.wav

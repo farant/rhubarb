@@ -124,6 +124,7 @@
 #include "hora_hybrida.h"
 #include "horologium_ludi.h"
 #include "hypogeum_constitutio.h"
+#include "introitus.h"
 #include "lectiones.h"
 #include "opifices.h"
 #include "pictura_constitutio.h"
@@ -4011,8 +4012,8 @@ _ludere (
     redde cursus->fractum ? I : ZEPHYRUM;
 }
 
-s32
-principale (
+interior integer
+_ludum_agere (
       integer   argc,
     character** argv)
 {
@@ -4064,4 +4065,12 @@ principale (
     }
     piscina_destruere(piscina);
     redde exitus;
+}
+
+integer
+principale (
+      integer   argc,
+    character** argv)
+{
+    redde introitus_currere(argc, argv, _ludum_agere);
 }

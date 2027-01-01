@@ -214,6 +214,35 @@ if [ "$LUDUS" = 1 ]; then
         -c "Add :UIStatusBarHidden bool true" "$APP/Info.plist" > /dev/null \
         || fractum "claves ludi in Info.plist poni nequeunt"
 fi
+# res et argumenta ludi (tools/ios/ludi/<X>.txt): introitus_ios.m radicem
+# rerum (RHUBARB_ASSETS) et directoria 'radix' inde ponit
+CATALOGUS_LUDI="tools/ios/ludi/$TITULUS.txt"
+if [ "$LUDUS" = 1 ] && [ -f "$CATALOGUS_LUDI" ]; then
+    RES_RADIX="${RHUBARB_ASSETS:-../rhubarb-assets}"
+    "$PB" -c "Add :IntroitusArgumenta array" "$APP/Info.plist" > /dev/null \
+        || fractum "IntroitusArgumenta poni nequeunt"
+    while read -r genus quid; do
+        case "$genus" in
+            ""|"#"*) ;;
+            argumentum)
+                "$PB" -c "Add :IntroitusArgumenta: string $quid" "$APP/Info.plist" \
+                    > /dev/null || fractum "argumentum $quid" ;;
+            radix)
+                mkdir -p "$APP/radix/$(dirname "$quid")" \
+                    && cp -R "$quid" "$APP/radix/$quid" || fractum "radix $quid" ;;
+            res)
+                mkdir -p "$APP/res/$(dirname "$quid")" \
+                    && cp "$RES_RADIX/$quid" "$APP/res/$quid" \
+                    || apparatus "res $RES_RADIX/$quid deest" ;;
+            sonus)
+                mkdir -p "$APP/res/$(dirname "$quid")" \
+                    && afconvert -f WAVE -d LEI16@24000 -c 1 --mix \
+                        "$RES_RADIX/$quid" "$APP/res/$quid" > /dev/null \
+                    || apparatus "sonus $RES_RADIX/$quid" ;;
+            *) fractum "$CATALOGUS_LUDI: genus '$genus' ignotum" ;;
+        esac
+    done < "$CATALOGUS_LUDI"
+fi
 plutil -lint "$APP/Info.plist" > /dev/null || fractum "Info.plist invalidum"
 printf 'APPL????' > "$APP/PkgInfo"
 # icon (testa-ios C2 T3): apps/<app>/icon.png (quadratum; latus MXXIV

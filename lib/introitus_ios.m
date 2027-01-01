@@ -11,9 +11,11 @@
 #import <UIKit/UIKit.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <unistd.h>
 
 #include "introitus.h"
+#include "bibliotheca_rerum.h"
 #include "fenestra_ios.h"
 
 hic_manens IntroitusFunctio introitus_functio = NIHIL;
@@ -38,17 +40,89 @@ _sedem_parare (
     redde via;
 }
 
+/* res in applicatione (tools/ios/ludi): "res" radix bibliothecae rerum
+ * est; quidquid in "radix" iacet per nexum in directorio currente
+ * apparet. Nexus quoque initio renovatur: via applicationis cum
+ * institutione nova mutatur */
+interior b32
+_res_ponere (
+    NSString* sedes)
+{
+    NSFileManager* plagulae  = [NSFileManager defaultManager];
+         NSString* fasces    = [[NSBundle mainBundle] resourcePath];
+         NSString* res       = [fasces
+        stringByAppendingPathComponent:@"res"];
+         NSString* radix     = [fasces
+        stringByAppendingPathComponent:@"radix"];
+         NSString* titulus;
+
+    si (   [plagulae fileExistsAtPath:res]
+        && setenv(BIBLIOTHECA_RERUM_AMBITUS,
+            [res fileSystemRepresentation], ZEPHYRUM) != ZEPHYRUM)
+    {
+        redde FALSUM;
+    }
+    per (titulus in [plagulae contentsOfDirectoryAtPath:radix
+        error:NULL])
+    {
+        NSString* nexus = [sedes
+            stringByAppendingPathComponent:titulus];
+
+        /* unlink directorium verum numquam delet */
+        (vacuum)unlink([nexus fileSystemRepresentation]);
+        si (![plagulae createSymbolicLinkAtPath:nexus
+            withDestinationPath:[radix
+                stringByAppendingPathComponent:titulus] error:NULL])
+        {
+            redde FALSUM;
+        }
+    }
+    redde VERUM;
+}
+
 interior b32
 _sedes_ponere (
     vacuum)
 {
-    NSString* servata  = _sedem_parare(NSApplicationSupportDirectory);
-    NSString* caduca   = _sedem_parare(NSCachesDirectory);
+    NSString* servata = _sedem_parare(NSApplicationSupportDirectory);
 
-    redde servata && caduca
+    redde servata
         && setenv("HOME", [servata fileSystemRepresentation], I)
             == ZEPHYRUM
-        && chdir([caduca fileSystemRepresentation]) == ZEPHYRUM;
+        && chdir([servata fileSystemRepresentation]) == ZEPHYRUM
+        && _res_ponere(servata);
+}
+
+/* applicatio tacta argumenta nulla habet: ea quae Info.plist dat */
+interior vacuum
+_argumenta_ponere (
+      integer   argc,
+    character** argv)
+{
+       NSArray* data = [[NSBundle mainBundle]
+        objectForInfoDictionaryKey:@"IntroitusArgumenta"];
+    NSUInteger  k;
+
+    introitus_argc  = argc;
+    introitus_argv  = argv;
+    si (argc > I || [data count] == ZEPHYRUM)
+    {
+        redde;
+    }
+    introitus_argv = (character**)calloc((size_t)[data count] + II,
+        magnitudo(character*));
+    si (!introitus_argv)
+    {
+        introitus_argv = argv;
+        redde;
+    }
+    introitus_argv[ZEPHYRUM] = argv[ZEPHYRUM];
+    per (k = ZEPHYRUM; k < [data count]; k++)
+    {
+        introitus_argv[k + I] = strdup([[data objectAtIndex:k]
+            UTF8String]);
+    }
+    introitus_argc = (integer)[data count] + I;
 }
 
 @interface IntroitusScaena : UIResponder <UIWindowSceneDelegate>
@@ -130,10 +204,9 @@ introitus_currere (
     IntroitusFunctio   functio)
 {
     (vacuum)setvbuf(stdout, NIHIL, _IOLBF, BUFSIZ);
-    introitus_functio  = functio;
-    introitus_argc     = argc;
-    introitus_argv     = argv;
+    introitus_functio = functio;
     @autoreleasepool {
+        _argumenta_ponere(argc, argv);
         si (!_sedes_ponere())
         {
             fprintf(stderr, "introitus: sedes applicationis desunt\n");

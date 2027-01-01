@@ -8,9 +8,11 @@
  *
  * iOS (lib/introitus_ios.m): functio semel vocatur, scaena parata.
  * HOME = <app>/Library/Application Support (servata ibi, copia
- * securitatis comprehensa), directorium currens = <app>/Library/Caches
- * (build/umbratores et similia: systema ea delere potest). Cum functio
- * redit, processus exit.
+ * securitatis comprehensa), et directorium currens idem est: via
+ * relativa qua ludus servat numquam a systemate deletur. Res
+ * applicationis (tools/ios/ludi/<X>.txt): RHUBARB_ASSETS nisi datum,
+ * argumenta ordinaria nisi ulla data. Cum functio redit, processus
+ * exit.
  *
  * USUS:
  *   integer principale (integer argc, character** argv)
