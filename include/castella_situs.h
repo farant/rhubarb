@@ -249,7 +249,7 @@ castella_situs_index_formas_omnes (
                             s32  capacitas);
 
 /* formas positas situum praesentium in regionem scribere (formae
- * priores regionis tolluntur). Redde: numerus formarum */
+ * priores regionis tolluntur, perpetuae manent). Redde: numerus formarum */
 s32
 castella_situs_index_formas (
     constans CastellaSitusIndex* index,

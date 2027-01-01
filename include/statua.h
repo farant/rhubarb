@@ -128,6 +128,12 @@ nomen structura {
      * utrimque repetuntur; coordinatae texturae reticuli
      * neglegantur. Pictor punctatus (statua_pictura) id neglegit */
     f32 proiecta;
+    /* COLOR E LONGINQUO LENIS: textura coloris materiae non proiectae
+     * prope pixelum proximum dat (ut semper), sed ubi texellum
+     * pixelo minus fit leniter et cum gradibus legitur, ne puncta
+     * parva (pori lapidum) vacillent dum oculus movetur. In via
+     * lucis et simplici; pictor punctatus id neglegit */
+    b32 procul_lenis;
     /* MIXTIO MENSURARUM materiae proiectae: ZEPHYRUM = nulla.
      * Aliter ratio (maior uno) lectionis alterius, maioris, eiusdem
      * texturae coloris; strepitu lento in statua cum prima miscetur
@@ -167,6 +173,10 @@ nomen structura {
     /* UMBRAM NON IACIT (res parvae cadentes: nix, folia): in via
      * lucis sola. Lucem et umbram aliarum rerum accipit ut ceterae */
     b32 sine_umbra;
+    /* UMBRA SOLA: non videtur, sed umbram iacit (cortex conclavis:
+     * sol per fenestras solas intrat, quamquam visor parietes
+     * proximos non videt). In via lucis sola */
+    b32 umbra_sola;
     /* RES HORIZONTIS (orbis-spec gradus IV b): terra ultra terram
      * longinquam. Pixela eius intra FORAMEN HORIZONTIS scaenae
      * (StatuaPictrixLux.foramen_horizontis: quadratum ubi terra
@@ -183,6 +193,14 @@ nomen structura {
      * caelo legibile maneat). Perforabilem vincit; cum longinqua aut
      * horizontis non iungitur. In via lucis sola */
     b32 ubique;
+    /* RES CEDENS (domus): pixela eius inter oculum et VELUM scaenae
+     * (StatuaPictrixLux.velum: persona) non pinguntur; umbram totam
+     * servat. Sine velo pictura eadem. In via lucis sola */
+    b32 cedens;
+    /* RES PARVA (lucerna, signum, velum tabernae): ubi oculo propior est
+     * quam scaena iubet (StatuaPictrixLux.parvis_cedendum), evanescit; umbram
+     * servat. Sine iussu pictura eadem */
+    b32 parva;
     /* AQUA FLUENS (rivus, lapsus): umbram non iacit; ubi scaena
      * taenias fluminum habet (StatuaPictrixLux.fluminum_*), in via
      * lucis non pingitur: vocans eam ut flumen dat
@@ -190,6 +208,11 @@ nomen structura {
      * Coordinatae verticum UNITATES sunt: s trans cursum, t via
      * secundum cursum */
     b32 fluens;
+    /* TEGMEN (tabula gressus operum, terrenum_tesserae.h): lamina
+     * tenuis (subgrunda, arcus, corona turris). Corpus cuius pedes
+     * supra sunt in ea stat; quod infra est sub ea ambulat. In
+     * pictura nihil valet */
+    b32 tegmen;
 } StatuaMateria;
 
 

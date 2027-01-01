@@ -1,0 +1,17 @@
+<interrogationes unitas="loculi_ludi">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I offer several saved games in a menu?
+    <responsum symbolum="loculi_ludi_initiare loculi_ludi_lineas_addere" via="probationes/probatio_loculi_ludi.c">Open
+      a folder of slots with loculi_ludi_initiare, add their lines to a
+      page, and open loculi_ludi_via of the chosen one with
+      ludus_servatus.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can a player lose a save by emptying a slot?
+    <responsum symbolum="loculi_ludi_vacare">Not by one press: the first call
+      only marks the slot and its line asks again. The second moves the
+      file aside; it is never deleted.</responsum>
+  </interrogatio>
+</interrogationes>

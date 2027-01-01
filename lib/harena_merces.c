@@ -477,7 +477,7 @@ harena_merces_post (
             praeda_spargere(&merces->praeda, g->x, 0.0f, g->z,
                 mores->gigantis);
             merces->victi[custodes && custodes->genus == GIGAS_TRUX
-                ? ARTES_VICTUS_TRUX : ARTES_VICTUS_GIGAS]++;
+                ? EXPERIENTIA_TRUX : EXPERIENTIA_GIGAS]++;
         }
     }
     merces->nuntii_tempus  = merces->nuntii_tempus > dt

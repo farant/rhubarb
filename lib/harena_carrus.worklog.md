@@ -141,3 +141,29 @@ its loop is started three times, so 180 steps/s at 60 Hz.
   with 5, 7, 9 and 11 alike, and the generated tracks are identical, since
   the robot never uses the grace.
 - Not changed: their landing is more generous (the front corner is enough).
+
+## 2026-12-31 - bends, broken rails, parting ways, floating hearts (Fran)
+
+- A stretch is now a list of `partes`: three plain rows, then two (floors
+  1 to 3) or three of FLEXAE, FRACTAE, DIVISAE in an order from the seed,
+  each opened by 1.1 s of calm.
+- The rules stay on a straight line (x along the way, z by rail).
+  `harena_semitarum_locus` alone knows the bends: rails, obstacles, acorns,
+  walls, camera, sparks and the players' places ask it. So collisions, the
+  robot and the generator proof did not have to learn curves.
+- FRACTAE: old and new rail overlap 0.78 s, so there is time to change.
+  Over a gap a cart holds 6 steps, and does not fall while still sliding to
+  another rail. A fall costs a heart and returns to the start of that part,
+  not to the lantern.
+- DIVISAE: the rail chosen at the split is kept. 1, 2 and 3 obstacles, with
+  3 acorns each; speed up to 1.3 times. Never wagons there, as nobody could
+  steer around them. The generator proof rides all three ways.
+- The main rail under a stretch is still physics, but is no longer drawn:
+  the picture builds the three rails per 24 units from the same function.
+- Signs hang above the arch: below it they hid the cart as the camera
+  passed.
+- Hearts: places are fixed by the track (highest jump of each third of the
+  ride, and after the last obstacle of the hardest way). Whether one floats
+  is decided once, 120 units ahead: 22 in 100, plus 18 for each heart
+  missing, at most 76. Heals the taker, else the friend, else 5 acorns.
+- Rides on floors with two stretches now take about 3 minutes.

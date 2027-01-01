@@ -139,6 +139,23 @@ pictrix_ordo_metam_mensurare (
                    i32  latitudo,
                    i32  altitudo);
 
+/* Meta FIXA quae a quadro in quadrum MANET: ordo eam nec purgat nec
+ * cum pictura magnitudinem mutante denuo creat, et lector eam legit
+ * etiam cum scriptor eius vacat. Vacua est donec primum scribitur.
+ *
+ * Reddit: FALSUM si meta ignota aut fixa non est */
+b32
+pictrix_ordo_metam_servare (
+           PictrixOrdo* ordo,
+    constans character* titulus);
+
+/* VERUM: meta servata adhuc tenet quod in ea pictum est. FALSUM: nondum
+ * picta, aut denuo creata: scriptor omnia iterum pingat */
+b32
+pictrix_ordo_meta_integra (
+    constans PictrixOrdo* ordo,
+      constans character* titulus);
+
 /* SCALA picturae: metae quae picturam sequuntur latus eius per scalam
  * multiplicatum habent; transitus qui in fenestram scribit rectangulum
  * TOTUM pingit (picturam ergo amplificat). Extra (0, 1): I, ut

@@ -186,4 +186,12 @@ ambulator_castra_locare (
     constans AmbulatorCastra* a,
                StatuaLocatae* index);
 
+/* foci qui nunc prope personam ardent (qui ab ambulator_castra_locare
+ * pinguntur): locus foci in humo. Redde: quot, @maximum summum */
+i32
+ambulator_castra_foci (
+    constans AmbulatorCastra* a,
+                         f32  loci[][III],
+                         i32  maximum);
+
 #endif /* AMBULATOR_CASTRA_H */

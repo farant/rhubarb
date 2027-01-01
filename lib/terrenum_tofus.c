@@ -39,6 +39,8 @@
 
 /* quantum foras a pariete soli */
 #define FRONS_DURI     1.3f
+/* quantum solidum infra solum recedat ubi petra vetatur */
+#define VETITI_DEPRESSIO 3.0f
 #define FRONS_MOLLIS   0.3f
 #define CLIVUS_MOLLIS  0.7f
 #define MOTUS_TRACTUS  0.5f
@@ -266,6 +268,18 @@ _altitudo (
 
     redde terrenum_faciei_altitudo(a[ZEPHYRUM], a[I], a[c->n + I],
         a[c->n], fx - (f32)i, f_z - (f32)k, NIHIL, NIHIL);
+}
+
+interior f32
+_vetitum (
+    constans TerrenumTofiCampus* c,
+                            f32  x,
+                            f32  z)
+{
+    TerrenumTofiCampus vetita = *c;
+
+    vetita.altitudines = c->vetita;
+    redde _altitudo(&vetita, x, z);
 }
 
 /* solum altissimum (signum 1) aut infimum (-1) intra radium */
@@ -746,7 +760,9 @@ _molem_addere (
 
 interior vacuum
 _moles_spargere (
-    Opus* o)
+                         Opus* o,
+    constans TerrenumApertura* aperturae,
+                          i32  aperturarum)
 {
     Solidum* s      = o->s;
         i32  semen  = o->tofus->semen;
@@ -789,13 +805,81 @@ _moles_spargere (
                 semen);
         }
         /* multae parvae, paucae magnae */
-        magna              = _fortuna(a, b, RIVUS_MOLIUM + III, semen);
-        magna              = 0.5f + 0.85f * magna * magna;
+        magna = _fortuna(a, b, RIVUS_MOLIUM + III, semen);
+        magna = 0.5f + 0.85f * magna * magna;
+        /* moles iuxta viam ostii iacens in eam porrigeretur */
+        si (terrenum_aperturarum_altitudo(aperturae, aperturarum, x, z)
+            > -magna * 1.4f)
+        {
+            perge;
+        }
         dimidia[ZEPHYRUM]  = magna * (0.9f + 0.5f * fortunae[III]);
         dimidia[I]         = magna * (0.6f + 0.35f * fortunae[IV]);
         dimidia[II]        = magna * (0.8f + 0.35f * fortunae[V]);
         _molem_addere(o, stereometria_vector(x, solum + 0.45f
             * dimidia[I] + 0.25f * vis, z), dimidia, fortunae);
+    }
+}
+
+/* ubi petra vetatur nec arena nec moles manet: aliter solum ipsum
+ * tenuiter tegerent et cum eo micarent */
+interior vacuum
+_vetita_tollere (
+    Opus* o)
+{
+    Solidum* s = o->s;
+        s32  i;
+        s32  j;
+        s32  k;
+
+    per (k = ZEPHYRUM; o->campus->vetita && k < s->longa; k++)
+    {
+        per (i = ZEPHYRUM; i < s->lata; i++)
+        {
+            f32 vetitum = _vetitum(o->campus, s->origo.x + (f32)i
+                * CELLA, s->origo.z + (f32)k * CELLA);
+
+            per (j = ZEPHYRUM; vetitum > 0.0f && j < s->alta; j++)
+            {
+                s->valores[(k * s->alta + j) * s->lata + i] += vetitum
+                    * VETITI_DEPRESSIO;
+            }
+        }
+    }
+}
+
+/* viae ostiorum: columnae totae vacuae, ad marginem praecisae */
+interior vacuum
+_vias_aperire (
+                      Solidum* s,
+    constans TerrenumApertura* aperturae,
+                          i32  aperturarum)
+{
+    s32 i;
+    s32 j;
+    s32 k;
+
+    si (!aperturae || aperturarum == ZEPHYRUM)
+    {
+        redde;
+    }
+    per (k = ZEPHYRUM; k < s->longa; k++)
+    {
+        per (i = ZEPHYRUM; i < s->lata; i++)
+        {
+            f32 apertum = terrenum_aperturarum_altitudo(aperturae,
+                aperturarum, s->origo.x + (f32)i * CELLA,
+                s->origo.z + (f32)k * CELLA)
+                + TERRENUM_APERTURAE_LAXITAS;
+
+            per (j = ZEPHYRUM; j < s->alta; j++)
+            {
+                f32* valor = &s->valores[(k * s->alta + j) * s->lata
+                    + i];
+
+                *valor = apertum > *valor ? apertum : *valor;
+            }
+        }
     }
 }
 
@@ -1100,6 +1184,8 @@ terrenum_tofum_struere (
                             f32  x0,
                             f32  z0,
                             f32  latus,
+      constans TerrenumApertura* aperturae,
+                            i32  aperturarum,
                         Piscina* labor,
                         Piscina* piscina,
           TerrenumTofiReticulum* exitus)
@@ -1166,6 +1252,10 @@ terrenum_tofum_struere (
             o.arena[index]  = LONGITUDO;
             o.rupes[index]  = _gradatio(RUPIS_INITIUM, RUPIS_PLENA,
                 altum - infimum);
+            si (campus->vetita)
+            {
+                o.rupes[index] *= 1.0f - _vetitum(campus, x, z);
+            }
             si (   o.rupes[index] > 0.0f
                 && terrenum_tofus_confinium(tofus,
                     stereometria_vector(x, o.solum[index], z)) > -2.0f)
@@ -1213,7 +1303,9 @@ terrenum_tofum_struere (
             }
         }
     }
-    _moles_spargere(&o);
+    _moles_spargere(&o, aperturae, aperturarum);
+    _vias_aperire(o.s, aperturae, aperturarum);
+    _vetita_tollere(&o);
     si (!solidum_reticulum_acutum(o.s, labor, 0.6f, &anguli,
         &triangula))
     {

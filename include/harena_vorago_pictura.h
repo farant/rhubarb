@@ -69,6 +69,16 @@ harena_vorago_punctum_visum (
                              f32* x,
                              f32* y);
 
+/* figura herois @index-i in mensa ludi, unitatibus mundi: locus
+ * personae in basi stantis, iam minutae. @varietas: 0 .. HARENA_HEROES - I. FALSUM: non
+ * videtur */
+b32
+harena_vorago_heros_visus (
+    constans HarenaVoragoPictura* pictura,
+                             i32  index,
+              StereometriaMatrix* locus,
+                             i32* varietas);
+
 /* HarenaLocator; @datum: HarenaVoragoPictura* */
 vacuum
 harena_vorago_locare (

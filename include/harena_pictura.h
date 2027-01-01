@@ -16,6 +16,7 @@
 /* <aedilis corpus="lib/harena_pictura.c"/> */
 
 #include "latina.h"
+#include "heros_sagittarius.h"
 #include "chorda.h"
 #include "harena_mores.h"
 #include "personae_ludi.h"
@@ -77,6 +78,35 @@ harena_picturam_locum_ponere (
     HarenaLocator  locator,
            vacuum* datum);
 
+/* lux scaenae ultimo mutanda, cum index iam plenus est (harena_lumen.h);
+ * NIHIL (initio): lux solita */
+nomen vacuum (*HarenaIlluminator) (
+                    vacuum* datum,
+    constans StatuaLocatae* index,
+                       f32  mundi,
+          StatuaPictrixLux* lux);
+
+vacuum
+harena_picturam_lucem_ponere (
+        HarenaPictura* pictura,
+    HarenaIlluminator  illuminator,
+               vacuum* datum);
+/* ex HarenaLocator, quadro quoque: manus figurae domi factae arcum
+ * sequuntur. Sine vocatione: habitus nullus */
+vacuum
+harena_picturam_arcum_ponere (
+          HarenaPictura* pictura,
+                    i32  athleta,
+    constans HerosArcus* arcus);
+
+/* statua personae @athletae hoc quadro; @scala: ab unitatibus eius ad
+ * mundum. NIHIL extra fines */
+constans Statua*
+harena_picturae_statua (
+    constans HarenaPictura* pictura,
+                       i32  athleta,
+                       f32* scala);
+
 /* oculus a latere, plano z obversus: x dextrorsum, y sursum */
 nomen structura {
     f32 x;               /* medium picturae */
@@ -135,6 +165,24 @@ harena_picturam_personam_locare (
     constans StereometriaMatrix* locus,
                             f32  tempus);
 
+/* EFFIGIES: persona @persona viva, caput et umeri, super quadrum iam
+ * pictum in rectangulum fenestrae (pixela metae). Fundum non pingit;
+ * quod rectangulum excedit praeciditur. @loquitur: caput movetur. Post
+ * harena_pictura_pingere et ante pictrix_praesentare. FALSUM: pingi non
+ * potest */
+b32
+harena_picturam_effigiem_pingere (
+    HarenaPictura* pictura,
+    StatuaPictrix* sp,
+          Pictrix* pictrix,
+              i32  persona,
+              f32  tempus,
+              b32  loquitur,
+              i32  x,
+              i32  y,
+              i32  latitudo,
+              i32  altitudo);
+
 /* persona athletae in quadro ultimo picto (index personae) */
 i32
 harena_picturae_persona (
@@ -162,6 +210,13 @@ harena_picturam_fauces_ponere (
               f32  x,
               f32  z,
               f32  radius);
+
+/* VERUM: oculus athletam primum solum sequitur (alter commilito est),
+ * non medium amborum */
+vacuum
+harena_picturam_primum_sequi (
+    HarenaPictura* p,
+              b32  solum);
 
 /* oculus ad (x, z) parte @pars 0 .. I trahitur, ultra athletas; 0
  * (initio): solos athletas spectat */
@@ -279,6 +334,19 @@ harena_picturae_punctum (
                        f32* x,
                        f32* z);
 
+/* athletae vestes laxas gerant (pannus_lusoris.h): sola pictura. Sine
+ * hac vocatione rigidae manent */
+vacuum
+harena_picturam_vestire (
+    HarenaPictura* pictura);
+
+/* vestes laxas reddit; post harena_picturam_vestire, ante finem
+ * pictricis. @pictura NIHIL licet */
+vacuum
+harena_picturam_exuere (
+    HarenaPictura* pictura,
+    StatuaPictrix* sp);
+
 /* scaenam totam pingere, inter pictrix_quadrum_incipere et
  * praesentare. @prior: status gradus prioris; @pars 0 .. 1 inter
  * eos. @personae_index: index personae cuiusque athletae */
@@ -300,6 +368,12 @@ harena_pictura_pingere (
  * NIHIL si pictura NIHIL */
 constans StatuaPictrixNumeri*
 harena_picturae_numeri (
+    constans HarenaPictura* pictura);
+
+/* oculus quadri ultimi picti: quae post scaenam super capita scribuntur.
+ * NIHIL si nihil pictum est aut oculi duo erant */
+constans StatuaOculus*
+harena_picturae_oculus (
     constans HarenaPictura* pictura);
 
 #endif /* HARENA_PICTURA_H */

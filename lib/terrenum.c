@@ -1048,11 +1048,92 @@ terrenum_altitudo_regulae (
         : supra_fundamentum);
 }
 
+f32
+terrenum_viae_spatium (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z)
+{
+    TerrenumViaeLocus via;
+
+    si (   !regio->via.quaerere
+        || !regio->via.quaerere(regio->via.datum, x, z, &via))
+    {
+        redde 1.0e9f;
+    }
+    redde via.spatium - via.laxamentum;
+}
+
+/* VIA: trans viam planum; extra eam solum nec citius surgit nec citius
+ * cadit quam margo sinit, qui a via crescit, ut in
+ * TERRENUM_VIAE_SPATIUM solum integrum attingatur. 'libra': aqua
+ * vicina, quam nec agger implet nec fossa subit */
+interior f32
+_solum_viae (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z,
+                       f32  solum,
+                       f32  libra)
+{
+    TerrenumViaeLocus via;
+                  f32 formatum;
+                  f32 d;
+
+    si (   !regio->via.quaerere
+        || !regio->via.quaerere(regio->via.datum, x, z, &via)
+        || via.pondus <= 0.0f)
+    {
+        redde solum;
+    }
+    d         = via.spatium;
+    formatum  = via.altitudo;
+    si (d > 0.0f)
+    {
+        f32 summum  = via.altitudo + 0.8f * d + 0.12f * d * d;
+        f32 imum    = via.altitudo - 0.5f * d - 0.12f * d * d;
+
+        formatum = solum > summum ? summum : solum < imum ? imum
+            : solum;
+    }
+    si (formatum > solum)
+    {
+        formatum = solum + (formatum - solum)
+            * _gradus_lenis(libra, libra + 1.5f, solum);
+    }
+    alioquin si (formatum < libra + 0.4f)
+    {
+        formatum = solum < libra + 0.4f ? solum : libra + 0.4f;
+    }
+    redde solum + (formatum - solum) * via.pondus;
+}
+
 interior f32
 _altitudo_formularum (
     constans TerrenumRegio* regio,
                        f32  x,
                        f32  z);
+
+i32
+terrenum_formas_perpetuas_tenere (
+    TerrenumForma* formae,
+              i32  capacitas)
+{
+    i32 manent = ZEPHYRUM;
+    i32 k;
+
+    per (k = ZEPHYRUM; formae && k < capacitas; k++)
+    {
+        TerrenumForma f = formae[k];
+
+        memset(&formae[k], ZEPHYRUM, magnitudo(TerrenumForma));
+        si (f.altitudo && f.perpetua)
+        {
+            formae[manent++] = f;
+        }
+    }
+    redde manent;
+}
 
 f32
 terrenum_altitudo_nuda (
@@ -1066,7 +1147,8 @@ terrenum_altitudo_nuda (
 
     si (!regio->fundamentum.altitudo)
     {
-        redde _altitudo_formularum(regio, x, z);
+        redde _solum_viae(regio, x, z,
+            _altitudo_formularum(regio, x, z), regio->aqua);
     }
     fundamentum = regio->fundamentum.altitudo(regio->fundamentum.datum,
         x, z);
@@ -1079,8 +1161,9 @@ terrenum_altitudo_nuda (
     {
         redde fundamentum;
     }
-    redde fundamentum + pondus * (_altitudo_formularum(regio, x, z)
-        - regio->fundamentum.libra);
+    redde _solum_viae(regio, x, z, fundamentum + pondus
+        * (_altitudo_formularum(regio, x, z)
+            - regio->fundamentum.libra), libra);
 }
 
 interior f32
@@ -1446,6 +1529,28 @@ terrenum_silva (
 }
 
 f32
+terrenum_nuditas (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z)
+{
+    f32 loca[TERRENUM_LOCI_MAXIMI];
+    i32 k;
+
+    si (   regio->locus_nudus == ZEPHYRUM || !regio->loca.pondera
+        || regio->locus_nudus > TERRENUM_LOCI_MAXIMI)
+    {
+        redde 0.0f;
+    }
+    per (k = ZEPHYRUM; k < TERRENUM_LOCI_MAXIMI; k++)
+    {
+        loca[k] = 0.0f;
+    }
+    regio->loca.pondera(regio->loca.datum, x, z, loca);
+    redde loca[regio->locus_nudus - I];
+}
+
+f32
 terrenum_saxetum (
     constans TerrenumRegio* regio,
                        f32  x,
@@ -1464,19 +1569,7 @@ terrenum_saxetum (
     /* in clivis, et sparsim in terra alta */
     v = _gradus_lenis(0.50f, 1.00f, c);
     v += 0.35f * _gradus_lenis(8.0f, 16.0f, h);
-    si (   regio->locus_nudus > ZEPHYRUM && regio->loca.pondera
-        && regio->locus_nudus <= TERRENUM_LOCI_MAXIMI)
-    {
-        f32 loca[TERRENUM_LOCI_MAXIMI];
-        i32 k;
-
-        per (k = ZEPHYRUM; k < TERRENUM_LOCI_MAXIMI; k++)
-        {
-            loca[k] = 0.0f;
-        }
-        regio->loca.pondera(regio->loca.datum, x, z, loca);
-        v += loca[regio->locus_nudus - I];
-    }
+    v += terrenum_nuditas(regio, x, z);
     redde v > 1.0f ? 1.0f : v;
 }
 
@@ -1957,6 +2050,10 @@ _copiam_nasci (
     redde FALSUM;
 }
 
+/* a margine viae: flores proximi, trunci et saxa longius */
+#define VIAE_SPATIUM_FLORUM   0.2f
+#define VIAE_SPATIUM_RERUM    1.5f
+
 b32
 terrenum_res_cellae (
     constans TerrenumRegio* regio,
@@ -1980,6 +2077,7 @@ terrenum_res_cellae (
     f32 silva;
     f32 saxa;
     f32 scala;
+    f32 in_via;
 
     constans TerrenumFormula* f;
       constans TerrenumForma* posita;
@@ -2021,6 +2119,14 @@ terrenum_res_cellae (
         }
     }
 
+    /* via trita: nihil in ea; arbores comam supra eam extendunt, sed
+     * truncus et saxa a margine absunt */
+    in_via = terrenum_viae_spatium(regio, x, z);
+    si (in_via < VIAE_SPATIUM_FLORUM)
+    {
+        redde FALSUM;
+    }
+
     /* harundines: in ora, paulum sub aqua aut supra */
     si (   f->copia_harundinum > 0.0f && y > regio->aqua - 0.45f
         && y < regio->aqua + f->fascia_harundinum)
@@ -2058,7 +2164,8 @@ terrenum_res_cellae (
         * (1.0f + tofus * (situs > 0.0f ? TOFI_SILVA_VALLIS * situs
             : TOFI_SILVA_TABULAE * _siccitas(situs))))
     {
-        si (_praeruptum(regio, x, z))
+        si (   in_via < VIAE_SPATIUM_RERUM
+            || _praeruptum(regio, x, z))
         {
             redde FALSUM;
         }
@@ -2079,7 +2186,8 @@ terrenum_res_cellae (
     q.schistus    = schistus;
     q.petra_nota  = regio->petra.quota != NIHIL;
     _tofum_loci_ponere(regio, tofus, situs, fons, &q);
-    si (_copiam_nasci(regio, f, &q, y - regio->aqua, scala, res))
+    si (   in_via >= VIAE_SPATIUM_RERUM
+        && _copiam_nasci(regio, f, &q, y - regio->aqua, scala, res))
     {
         redde VERUM;
     }
@@ -2093,7 +2201,8 @@ terrenum_res_cellae (
     }
     si (u < saxa)
     {
-        si (_praeruptum(regio, x, z))
+        si (   in_via < VIAE_SPATIUM_RERUM
+            || _praeruptum(regio, x, z))
         {
             redde FALSUM;
         }
@@ -2139,6 +2248,76 @@ _colorem_miscere (
     {
         c[k] += (b[k] - c[k]) * t;
     }
+}
+
+/* terra trita: color inter humum et saxum loci; sulci rotarum obscuri
+ * et leviter vagantes, medium viae minoris herbosum, margines laceri */
+#define SULCUS_A_MEDIA   1.2f
+#define SULCI_DIMIDIUM   0.5f
+
+interior vacuum
+_viam_pingere (
+      constans TerrenumRegio* regio,
+    constans TerrenumColores* col,
+                         f32  x,
+                         f32  z,
+                         f32  supra_aquam,
+                         f32* rgb)
+{
+    hic_manens constans f32 HUMUS[III] = { 150.0f, 122.0f, 88.0f };
+          TerrenumViaeLocus via;
+                        f32 humus[III];
+                        f32 w;
+                        f32 s;
+                        f32 g;
+                        i32 k;
+
+    si (   !regio->via.quaerere
+        || !regio->via.quaerere(regio->via.datum, x, z, &via)
+        || via.genus == TERRENUM_VIAE_PONS || via.spatium > 1.2f)
+    {
+        redde;
+    }
+    w = (1.0f - _gradus_lenis(-0.5f, 0.5f, via.spatium + 0.55f
+            * _strepitus(x / 1.9f, z / 1.9f, regio->semen + 7001U)))
+        * _gradus_lenis(0.0f, 0.5f, supra_aquam);
+    si (via.genus == TERRENUM_VIAE_SEMITA)
+    {
+        w *= 0.7f;
+    }
+    si (w <= 0.0f)
+    {
+        redde;
+    }
+    /* maculae latae et grana parva */
+    g = 1.0f + 0.10f * _strepitus(x / 6.0f, z / 6.0f,
+            regio->semen + 7002U)
+        + 0.10f * _strepitus(x / 0.7f, z / 0.7f, regio->semen + 7003U);
+    per (k = ZEPHYRUM; k < III; k++)
+    {
+        humus[k] = (HUMUS[k] * 0.65f + col->saxum[k] * 0.35f) * g;
+    }
+    si (   via.genus == TERRENUM_VIAE_HERBOSA
+        || via.genus == TERRENUM_VIAE_TRITA)
+    {
+        f32 m = via.a_media + 0.35f * _strepitus(x / 11.0f, z / 11.0f,
+            regio->semen + 7004U);
+
+        s = (f32)fabs((f64)(m - SULCUS_A_MEDIA)) / SULCI_DIMIDIUM;
+        s = 1.0f - 0.30f * (1.0f - _gradus_lenis(0.2f, 1.0f, s));
+        per (k = ZEPHYRUM; k < III; k++)
+        {
+            humus[k] *= s;
+        }
+        si (via.genus == TERRENUM_VIAE_HERBOSA)
+        {
+            _colorem_miscere(humus, col->gramen, 0.75f
+                * (1.0f - _gradus_lenis(0.35f, 0.80f, m + 0.35f
+                    * _strepitus(x / 1.3f, z / 1.3f,
+                        regio->semen + 7005U))));
+        }
+    }
+    _colorem_miscere(rgb, humus, w);
 }
 
 vacuum
@@ -2203,6 +2382,7 @@ terrenum_color_altitudinis (
             _colorem_miscere(rgb, laeta, 0.75f * l);
         }
     }
+    _viam_pingere(regio, &col, x, z, a, rgb);
 }
 
 
@@ -2227,6 +2407,25 @@ terrenum_aperturae_altitudo (
 
     intus = finis < intus ? finis : intus;
     redde margo < intus ? margo : intus;
+}
+
+f32
+terrenum_aperturarum_altitudo (
+    constans TerrenumApertura* aperturae,
+                          i32  numerus,
+                          f32  x,
+                          f32  z)
+{
+    f32 altissimum = -1.0e9f;
+    i32 k;
+
+    per (k = ZEPHYRUM; aperturae && k < numerus; k++)
+    {
+        f32 d = terrenum_aperturae_altitudo(&aperturae[k], x, z);
+
+        altissimum = d > altissimum ? d : altissimum;
+    }
+    redde altissimum;
 }
 
 b32

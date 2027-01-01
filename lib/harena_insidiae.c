@@ -1389,7 +1389,7 @@ harena_insidiae_gradi (
     _ictum_curare(h, pugna, mores);
     /* ictus qui catenam incipit non prodit, etsi creaturam ferit */
     si (   h->invisus && h->phasis == HARENA_INSIDIAE_STRUIT
-        && (a->percussae[ZEPHYRUM] || a->percussae[I]))
+        && pugna_ulla_percussa(a))
     {
         h->invisus           = FALSUM;
         h->eventus.apparuit  = VERUM;

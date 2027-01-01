@@ -1,0 +1,10 @@
+# unda.iter - scaena: unda terrae vehit
+statio surf
+0 0 0 0 0 1
+preme L3 0.2
+exspecta in_unda = 1 5
+0 1 0 0 0 4
+0.5 1 0 0 0 2
+preme L3 0.2
+exspecta in_unda = 0 5
+0 0 0 0 0 1

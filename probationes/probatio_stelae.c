@@ -7,7 +7,9 @@
 #include "credo.h"
 #include "ductus.h"
 #include "eruditio.h"
+#include "fixus.h"
 #include "hortus.h"
+#include "oppidum_locus.h"
 #include "piscina.h"
 #include "stelae.h"
 #include "stelae_notae.h"
@@ -433,6 +435,83 @@ probare_verba (
     CREDO_AEQUALIS_I32(numerus, XLIV);
 }
 
+/* vites litteras tangunt, non loca: cellae lectae manent */
+interior vacuum
+probare_mores (vacuum)
+{
+    StelaeIndex index;
+    StelaeMores mores = stelae_mores_ordinarii();
+
+    CREDO_VERUM(mores.pampini > 0.2f && mores.pampini < 0.3f);
+    stelarum_indicem_incipere(&index, VII);
+    stelae_mores_ponere(&index, &mores);
+    index.cellae[ZEPHYRUM].lecta  = VERUM;
+    mores.pampini                 = 1.0f;
+    stelae_mores_ponere(&index, &mores);
+    CREDO_VERUM(index.mores.pampini >= 1.0f);
+    CREDO_VERUM(index.cellae[ZEPHYRUM].lecta);
+    mores.pars = 0.5f;
+    stelae_mores_ponere(&index, &mores);
+    CREDO_FALSUM(index.cellae[ZEPHYRUM].lecta);
+}
+
+/* oppidum in clivo: lapis nec in viis eius nec in domibus stat, sed in
+ * agris circa id stare potest */
+interior vacuum
+probare_oppidum (
+    vacuum)
+{
+    i32 semen;
+    i32 apta     = ZEPHYRUM;
+    i32 in_via   = ZEPHYRUM;
+    i32 in_domo  = ZEPHYRUM;
+
+    imprimere("--- Probans oppidum ---\n");
+    per (semen = I; semen <= X; semen++)
+    {
+                 Piscina* piscina = piscina_generare_dynamicum(
+                     "stelae_oppidi", 1048576);
+           TerrenumRegio regio   = ambulator_regio(VII,
+               TERRENUM_PLAGA_PINETUM);
+        OppidumPraecepta praecepta = oppidum_praecepta_ordinaria();
+            OppidumLocus locus;
+                     s32 i;
+                     s32 j;
+
+        memset(&locus, ZEPHYRUM, magnitudo(locus));
+        praecepta.semen = semen;
+        CREDO_VERUM (oppidum_locum_ponere(piscina, &praecepta, semen,
+            ZEPHYRUM, &regio, &locus));
+        per (j = -XXX; j <= CCXL; j += III)
+        {
+            per (i = -CCXL; i <= CCXL; i += III)
+            {
+                f32 x = OPPIDUM_LOCUS_X + (f32)i;
+                f32 z = OPPIDUM_LOCUS_Z + (f32)j;
+                f32 y;
+
+                si (!stelae_locus_aptus(&regio, x, z, &y))
+                {
+                    perge;
+                }
+                apta++;
+                in_via += oppidum_tritum(locus.oppidum, i
+                    * OPPIDUM_UNITAS, j * OPPIDUM_UNITAS)
+                    > FIXUS_UNUM / II;
+                in_domo += oppidum_spatium(locus.oppidum, i
+                    * OPPIDUM_UNITAS, j * OPPIDUM_UNITAS)
+                    < OPPIDUM_UNITAS;
+            }
+        }
+        piscina_destruere(piscina);
+    }
+    imprimere("oppidum: %u loca apta, %u in viis, %u in domibus\n",
+        apta, in_via, in_domo);
+    CREDO_VERUM (apta > ZEPHYRUM);
+    CREDO_AEQUALIS_I32 (in_via, ZEPHYRUM);
+    CREDO_AEQUALIS_I32 (in_domo, ZEPHYRUM);
+}
+
 s32
 principale (
     vacuum)
@@ -444,12 +523,14 @@ principale (
     credo_aperire(piscina);
     probare_loca();
     probare_index();
+    probare_mores();
     probare_electio();
     probare_reservata();
     probare_plena();
     probare_textus();
     probare_insulas();
     probare_verba();
+    probare_oppidum();
     credo_imprimere_compendium();
     praeteritus = credo_omnia_praeterierunt();
     credo_claudere();

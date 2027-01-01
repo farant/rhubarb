@@ -1,0 +1,50 @@
+/* cascadae_summa.umbrator - transitus III: XVI directiones cascadae
+ * infimae in ordinem primum sphaericum (forma: resultus.umbrator).
+ * Linea quarta: pondera. proximi (RGBA8): pro explorante in solido quis legendus sit, numeris
+ * reticuli, et a pondus eius; semel a machina computatrice paratur. */
+
+includere "cascadae.umbrator"
+
+textura2 infima  : 1;
+textura2 proximi : 2;
+
+f4 proicere (f3 q, f32 canalis)
+{
+    f4  summa = f4(0.0, 0.0, 0.0, 0.0);
+    f32 pondera = 0.0;
+    f2  basis = f2(q.x + q.y * propria.intima_numeri.x, q.z) * 4.0;
+    f2  t;
+    f3  d;
+    f3  lux;
+    f32 m;
+    f32 l;
+    f32 pondus;
+    i32 i;
+
+    per (i = 0; i < 16; i++)
+    {
+        t   = f2(i & 3, i >> 2);
+        d   = octaedrum((t + 0.5) * 0.5 - 1.0);
+        m   = mensura(d);
+        pondus = 1.0 / (m * m * m);
+        lux = onera(infima, i2(basis + t)).rgb;
+        l   = canalis < 0.5 ? lux.r : (canalis < 1.5 ? lux.g : lux.b);
+        summa   += f4(1.0, d / m) * (l * pondus);
+        pondera += pondus;
+    }
+    redde summa / pondera;
+}
+
+pixelum f4 pixela (Vertex v)
+{
+    f2  t = pavimentum(v.uv * propria.meta.xy);
+    f32 linea = propria.intima_numeri.z;
+    f32 canalis = pavimentum(t.y / linea);
+    f4  q = onera(proximi, i2(t.x, t.y - canalis * linea));
+
+    si (canalis > 2.5)
+    {
+        redde f4(q.a, 0.0, 0.0, 0.0);
+    }
+    redde q.a * proicere(pavimentum(q.xyz * 255.0 + 0.5), canalis);
+}

@@ -1067,6 +1067,49 @@ _sectio_persona (
     _finire(w);
 }
 
+/* figura domi facta personae voluminis succedit: locum eius in indice
+ * tenet, status priorem nominans hanc dat */
+interior chorda
+_fons_fungi (
+     vacuum* ctx,
+     chorda  titulus,
+    Piscina* piscina)
+{
+    chorda vacua;
+
+    (vacuum)ctx;
+    memset(&vacua, ZEPHYRUM, magnitudo(vacua));
+    redde chorda_aequalis_literis(titulus, "fungus novus")
+        ? filum_legere_totum(VIA_FUNGI, piscina) : vacua;
+}
+
+interior vacuum
+_sectio_successio (
+    CredoContextus* c)
+{
+    Orbis* w = _orbem(c, _volumen(c, "mundus_successio", VERUM, II),
+        LATITUDO, ALTITUDO);
+
+    CREDO_NECESSE (w != NIHIL);
+    (vacuum)_pulsus(w, ZEPHYRUM);
+    _premere(w, ']');
+    _premere(w, ']');
+    CREDO_VERUM (_campus(w, "persona", "mushroom man"));
+    mundus_latus_fontem_personae_ponere(&w->m, _fons_fungi, NIHIL);
+    mundus_latus_personam_propriam_addere(&w->m, "fungus novus",
+        "mushroom man");
+    (vacuum)_pulsus(w, MUNDUS_LATUS_MORA_MOTUS);
+    CREDO_VERUM (_textus_pictus(c, w, "2/2"));
+    CREDO_VERUM (_textus_pictus(c, w, "fungus novus"));
+    CREDO_FALSUM (_textus_pictus(c, w, "mushroom man"));
+    CREDO_VERUM (_quadrum(w) != NIHIL);
+    _premere(w, ']');
+    CREDO_VERUM (_campus(w, "persona", "lapis"));
+    _premere(w, '[');
+    CREDO_VERUM (_campus(w, "persona", "fungus novus"));
+    _finire(w);
+}
+
 /* dithering humi: 'g' et globulus commutant; regiones veteres
  * abiciuntur, persona manet; retro ad Atkinson quadrum pristinum */
 interior vacuum
@@ -3881,6 +3924,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "claves", _sectio_claves, NIHIL, NIHIL, NIHIL, NIHIL },
     { "manus", _sectio_manus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "persona", _sectio_persona, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "successio", _sectio_successio, NIHIL, NIHIL, NIHIL, NIHIL },
     { "humus", _sectio_humus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "vacuum", _sectio_vacuum, NIHIL, NIHIL, NIHIL, NIHIL },
     { "substitutus", _sectio_substitutus, NIHIL, NIHIL, NIHIL,

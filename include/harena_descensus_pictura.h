@@ -24,7 +24,9 @@
 #include "harena_hypogeum_pictura.h"
 #include "harena_elementa_pictura.h"
 #include "harena_fauces_pictura.h"
+#include "harena_furti_pictura.h"
 #include "harena_iactus_pictura.h"
+#include "harena_lumen.h"
 #include "harena_machinae_pictura.h"
 #include "harena_ictus_pictura.h"
 #include "harena_merces_pictura.h"
@@ -35,6 +37,7 @@
 #include "harena_saltus_pictura.h"
 #include "harena_scriptura.h"
 #include "harena_sonus.h"
+#include "harena_turba_pictura.h"
 #include "harena_vorago_pictura.h"
 #include "pictrix.h"
 #include "piscina.h"
@@ -50,6 +53,8 @@ nomen structura {
        HarenaVoragoPictura* vorago;
        HarenaCircusPictura* circus;
        HarenaBellumPictura* bellum;
+        HarenaTurbaPictura* turba;
+        HarenaFurtiPictura* furtum;
         HarenaGigasPictura* gigantis;
        HarenaMercesPictura* mercium;
        HarenaIactusPictura* iactuum;
@@ -60,6 +65,8 @@ nomen structura {
             constans Pugna* pugna;       /* gradus ultimi; NIHIL ante */
   constans HarenaDescensus* descensus;
                        b32  gigas_pingitur;
+                       b32  scaena_spectatur;
+               HarenaLumen* lumen;       /* vocantis; NIHIL: solita */
 } HarenaDescensusPictura;
 
 /* @gigantis: vocantis (statuas eius ipse legit). FALSUM: memoria
@@ -72,11 +79,20 @@ harena_descensus_picturam_creare (
              StatuaPictrix* pictrix,
         HarenaGigasPictura* gigantis);
 
-/* locus novus; @d vivat dum pingitur. FALSUM: memoria deest */
+/* lux vera in solis hypogei (non in saltu, carro, ceteris); vocantis
+ * est. NIHIL: lux solita */
+vacuum
+harena_descensus_picturam_illuminare (
+    HarenaDescensusPictura* p,
+               HarenaLumen* lumen);
+
+/* locus novus; @d et @pugna vivant dum pinguntur. FALSUM: memoria
+ * deest */
 b32
 harena_descensus_picturam_locare (
       HarenaDescensusPictura* p,
-    constans HarenaDescensus* d);
+    constans HarenaDescensus* d,
+              constans Pugna* pugna);
 
 /* muri, porta, scala: post harena_descensus_gradi */
 vacuum
@@ -123,10 +139,21 @@ harena_descensus_voces_scribere (
                    constans Pictrix* pictrix,
                     HarenaScriptura* s);
 
-/* duo distantes: oculus lente recedit donec ambo videntur */
+/* loquens in scaena: post tabulam pictam. @tabula ea est in qua
+ * @fenestella (harena_scriptura_scaenam) numeratur */
+vacuum
+harena_descensus_effigiem_pingere (
+             HarenaDescensusPictura* p,
+                            Pictrix* pictrix,
+           constans TabulaPixelorum* tabula,
+    constans ScaenaSermonisFenestella* fenestella);
+
+/* duo distantes: oculus lente recedit donec ambo videntur. @duo FALSUM:
+ * lusor unus est (etiam cum commilitone), oculus redit */
 vacuum
 harena_recessum_curare (
                f32* recessus,
-    constans Pugna* pugna);
+    constans Pugna* pugna,
+               b32  duo);
 
 #endif /* HARENA_DESCENSUS_PICTURA_H */

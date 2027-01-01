@@ -39,6 +39,7 @@
 #define ROTATUS_ORBIS    0.48f        /* secundae per gyrum */
 #define CURSUS_MINIMUS   4.0f         /* brevior non curritur */
 #define CEDENS           3.2f         /* qui exspectat hinc spectat */
+#define DUCTI_CELERITAS  1.5f         /* in via: vocans eum ducit */
 #define SCANSIO          2.0f         /* undae ultra gradum non currunt */
 
 
@@ -1052,19 +1053,27 @@ _ambulare (
               f32  distantia;
               f32  passus;
 
+    si (g->ducitur)
+    {
+        x = g->dux_x - c->x;
+        z = g->dux_z - c->z;
+    }
     _convertere(c, x, z, m->gyrus * dt);
     (vacuum)_normare(&x, &z, &distantia);
-    si (g->visus_finis > 0.0f && distantia > g->visus_finis)
+    si (   g->visus_finis > 0.0f && !g->ducitur
+        && distantia > g->visus_finis)
     {
         _actum_ponere(g, GIGAS_DORMIT);
         redde;
     }
     distantia  -= 0.5f * c->scala;
     g->mora    -= dt;
-    si (   distantia > (g->cedit ? CEDENS : ACCESSUS) * m->moles
+    si (   distantia > (g->ducitur ? 0.0f : g->cedit ? CEDENS
+        : ACCESSUS) * m->moles
         && x * c->ante_x + z * c->ante_z > 0.5f)
     {
-        passus = m->celeritas * dt;
+        passus = m->celeritas * (g->ducitur ? DUCTI_CELERITAS : 1.0f)
+            * dt;
         (vacuum)pugna_corpus_movere(p, &c->x, &c->y, &c->z,
             CORPUS_AMBULANTIS, m->altitudo * 0.9f, c->ante_x * passus,
             0.0f, c->ante_z * passus);
@@ -1078,7 +1087,8 @@ _ambulare (
                 (f32)(g->passuum % II));
         }
     }
-    si (   g->mora <= 0.0f && !g->cedit && p->exitus == PUGNA_PUGNATUR
+    si (   g->mora <= 0.0f && !g->cedit && !g->ducitur
+        && p->exitus == PUGNA_PUGNATUR
         && x * c->ante_x + z * c->ante_z > 0.8f)
     {
         _oppugnare(g, p, m, g->genus == GIGAS_TRUX

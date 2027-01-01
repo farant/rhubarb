@@ -9,7 +9,11 @@
  * eligitur, figura et nomen semel quaeruntur, cetera manent.
  *
  * In indice linea "Picture" quoque stat, si vocans eam nominat
- * (e.pictura; manet cum index denuo aperitur).
+ * (e.pictura; manet cum index denuo aperitur). Item linea "World", si
+ * vocans mundos nominat (e.mundi, e.mundorum, e.mundus): index mundum
+ * solum notat, vocans persona intrante eum aperit. Sinistrorsum et
+ * dextrorsum MUNDUM mutant; pictura bullam suam habet, ne quis eam
+ * invitus simplicem faciat (homo sic errabat 2026-12-31).
  *
  * USUS:
  *   ambulator_electio_aperire(&e, prima, NIHIL);
@@ -32,6 +36,8 @@
 #include "piscina.h"
 #include "tabula_pixelorum.h"
 
+#define AMBULATOR_ELECTIONIS_MUNDI  VIII
+
 nomen enumeratio {
     AMBULATOR_ELECTIO_INDEX = ZEPHYRUM,   /* servata, deinde "nova" */
     AMBULATOR_ELECTIO_SEPONENDA,          /* certusne es? */
@@ -48,6 +54,9 @@ nomen enumeratio {
     ELECTIO_ACTIO_SEPONERE,
     ELECTIO_ACTIO_EXIRE,                  /* in indice: finis ludi */
     ELECTIO_ACTIO_HORTUS,                 /* in indice: lapides eius */
+    ELECTIO_ACTIO_MUNDUS,                 /* in indice: proximus */
+    ELECTIO_ACTIO_MUNDUS_PRIOR,
+    ELECTIO_ACTIO_PICTURA,                /* in indice: qualitas */
     ELECTIO_ACTIONES
 } ElectioActio;
 
@@ -73,9 +82,11 @@ nomen structura {
                  character  via[AMBULATOR_SERVATORUM_VIA];
                        b32  per_moderamen; /* monita: bullae */
         constans character* pictura;      /* qualitas picturae, a
-                                           * vocante data: in indice
-                                           * sinistrorsum aut dextrorsum
+                                           * vocante data; in indice
                                            * mutatur; NIHIL: tacetur */
+        constans character* mundi[AMBULATOR_ELECTIONIS_MUNDI];
+                       i32  mundorum;     /* ZEPHYRUM: tacetur */
+                       i32  mundus;       /* electus */
     /* directio tenta repetitur */
                        i32 tenta;
                        i32 tenta_gradus;

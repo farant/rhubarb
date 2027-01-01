@@ -17,14 +17,14 @@ HLSL text, Metal text and the C structs of the parameter blocks.
 
 ## What exists
 
-- `fontes/umbrator_lexicon.{h,c}` — the token kinds (55, prefix
+- `fontes/umbrator_lexicon.{h,c}` — the token kinds (57, prefix
   `umbrator-`). `UmbratorLexGenus` in the header is the source of
   truth; the table in the `.c` follows its order.
 - `fontes/umbrator_lector.{h,c}` — the tokenizer. One mode; every byte
   lands in a token; the tokens joined give back the source.
 - `probationes/probatio_umbrator_lector.c` — the tokenizer gate.
-- `grammatica/umbrator.registrum.stml` — the node declaration: 32
-  node kinds, 101 slots, every "missing" message. Cooked into
+- `grammatica/umbrator.registrum.stml` — the node declaration: 34
+  node kinds, 109 slots, every "missing" message. Cooked into
   `fontes/umbrator_registrum_coctum.{h,c}` by `./materia/coquere.sh
   umbrator/grammatica/umbrator.registrum.stml -scribere` (needs clang:
   run it on a Mac; never edit the cooked files). The build action is
@@ -50,7 +50,7 @@ HLSL text, Metal text and the C structs of the parameter blocks.
   spellings are NOT verified until the emitters use them (steps 4, 6).
 - `fontes/umbrator_iudex.{h,c}` — the checker. `umbrator_iudicare`
   takes a table of sources (path + text) and the root's path; it reads
-  no files. It returns the located errors (`UmbratorCulpa`, 55 codes)
+  no files. It returns the located errors (`UmbratorCulpa`, 60 codes)
   and, for a sound unit, the cooked blocks, structs, resources and
   functions, the type of every expression
   (`umbrator_iudicium_typus`), and per function the blocks, textures
@@ -126,6 +126,11 @@ HLSL text, Metal text and the C structs of the parameter blocks.
 - **Not checked:** use before assignment (D3DCompile refuses it, with
   our line number); that a vertex entry's struct matches the pixel
   entry's parameter.
+- **Arrays** exist only as `truncus` members (`f4 foci[32];`, `m4 x[N]`,
+  1 to 256): read `block.name[i]` with an i32 index. A written index is
+  checked; a computed one is the author's duty (put it under a `per` with
+  the same bound). An array is no value and cannot be assigned. No other
+  element types: smaller ones pack differently in HLSL and Metal.
 - Limits: 256 locals in scope, 16 arguments in a call, 1024 loop
   steps.
 

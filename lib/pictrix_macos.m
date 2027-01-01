@@ -100,6 +100,7 @@ nomen structura {
                            i32  profunditas;
                            i32  facies;
                            b32  sine_colore;
+                           b32  sola_profunditas;
 } Apparatus;
 
 /* exempla temporis unius quadri (vide Horologia machinae) */
@@ -703,9 +704,13 @@ _profunditatem_creare (
         [[MTLDepthStencilDescriptor alloc] init];
 
     [d setDepthCompareFunction:locus == PICTRIX_PROFUNDITAS_NULLA
-        ? MTLCompareFunctionAlways : MTLCompareFunctionGreater];
+        || locus == PICTRIX_PROFUNDITAS_SCRIBIT
+        ? MTLCompareFunctionAlways
+        : locus == PICTRIX_PROFUNDITAS_PROBAT_AEQUAM
+        ? MTLCompareFunctionGreaterEqual : MTLCompareFunctionGreater];
     [d setDepthWriteEnabled:
-        locus == PICTRIX_PROFUNDITAS_PROBAT_SCRIBIT];
+        locus == PICTRIX_PROFUNDITAS_PROBAT_SCRIBIT
+        || locus == PICTRIX_PROFUNDITAS_SCRIBIT];
     p->profunditates[locus] =
         [p->machina newDepthStencilStateWithDescriptor:d];
     [d release];
@@ -1989,8 +1994,11 @@ _statum_apparatus (
          * tantum excidit) */
         commentarius_incipere(p->notae.linea, "apparatum parare");
         a->status[color][z] = _statum_creare(p, titulus, a->vertices,
-            color != COLOR_NULLUS || a->sine_colore ? a->pixela : nil,
-            a->forma, color, profundum, a->mixtio, a->sine_colore);
+            !a->sola_profunditas
+                && (color != COLOR_NULLUS || a->sine_colore)
+                ? a->pixela : nil,
+            a->forma, color, profundum, a->mixtio,
+            a->sine_colore || a->sola_profunditas);
         commentarius_finire(p->notae.linea);
     }
     redde a->status[color][z];
@@ -2053,6 +2061,7 @@ pictrix_apparatum_creare (
                 a->profunditas         = d->profunditas;
                 a->facies              = d->facies;
                 a->sine_colore         = d->sine_colore;
+                a->sola_profunditas    = d->sola_profunditas;
                 /* status unus STATIM creatur, ut forma verticum
                  * prava hic negetur, non in pictione prima */
                 bene = _statum_apparatus(p, a, d->titulus,

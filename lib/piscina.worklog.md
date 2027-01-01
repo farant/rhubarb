@@ -218,3 +218,25 @@ rebuilding fabrica, regenerating. Final form: `interior PISCINA_TARDA_GENUS
 _allocare_tarde (` with the macro carrying the RETURN TYPE
 (`__attribute__((noinline)) vacuum*` / `vacuum*`) — never empty, storage
 class visible. Silva suite 57/57.
+
+## 2026-12-31 - a small request after a big one reserved the big size again
+
+The capacity of a new alveus was taken from `necessaria`, which is the
+request PLUS the offset of the full alveus before it. After one 3 MB
+statue the next few bytes therefore got a 3 MB alveus. Every terrain tile
+and every rock form does exactly that (statue in one block, then its
+woven copy, spheres, matrices).
+
+The same slip had a good side: arenas filled by small requests got alvei
+of 1, 2, 3, 4 ... bases, so a large arena had few of them, and
+piscina_reficere walks them all. Taking 2 bases always would have made
+about ten times as many in a big parse. So the growth stays, but is
+counted (alveus n holds n bases), and a request larger than that gets its
+own size plus one base.
+
+Peak memory of the walker on the new island, Mac, 40 s, MB:
+  route A  before 3010, after 2716 and 2713 (without rock forms, before: 2754)
+  route B  before 2820, after 2428 and 2436 (without rock forms, before: 2613)
+probatio_piscina: the unused rest after a full 4 KB alveus and an 8 byte
+request must stay under 1 KB. The amalgams are not regenerated here: on
+this branch they were already stale.

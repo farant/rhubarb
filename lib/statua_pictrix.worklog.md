@@ -1152,3 +1152,17 @@ On a weak chip pixels cost more than triangles: scale and shadows lead. Fire 7 E
 Mac mini, 1024x600, 400 frames, peak footprint, two runs each: normal 1,313 -> 1,153 MB, Potato 732-736 -> 575-584 MB; frame time unchanged. What the Potato run still holds (malloc_history): tree models 112 MB, distant land 111 MB, castle surface textures 32 MB, grass 22 MB, castles 15 MB, ground 21 MB. The tree and distant-land blocks are the processor-side copies of geometry the graphics card already has. Dropping them after upload is the next big saving, but models are uploaded again when they are re-prepared, so that path must be able to rebuild them first.
 
 Two traps on the mini: switching a checkout between versions left stale objects (walker crashed in dispensator until everything was rebuilt), and `cp` over an existing signed binary makes macOS kill it (`rm` first).
+
+## 2026-12-31 - lamp shadows were redrawn in full, all the time
+
+Town square at 21:00, 14 lamps: 84 shadow faces, 30 of them redrawn per frame on average, 3.6 million triangles. The time showed up under "caelum" in the walker's `tempus machinae` line (the lamp pass has no line of its own and counts to the next one). It was the same at 1280x720 and 2560x1440, which is what gave it away. Three causes, each hiding the next:
+
+1. `statua_pictrix_parare` cleared every stored face whenever ANY model was prepared (landscape tiles stream in constantly), because the signature named a model by its address and an address can be used again. Now each prepared or renewed model gets a number (`Inscriptio.numerus`), and the signature uses that. Renewed cloth gets a new number too; its shadow used to be right only thanks to the constant clearing.
+2. One windblown leaf made its whole model count as "everywhere", so all faces of all lamps were stale. Now each windblown part is its own thing with its true reach (`_venti_motus`). Things that cast no shadow (flames, lit glass, water) no longer count (`_umbram_iacit`, shared with the drawing).
+3. People carry no spheres (`StatuaLocata.sphaerae` NIHIL), so each of them touched, and was drawn into, all faces. The lamp code now asks `statua_pictrix_sphaerae` itself.
+
+Also: a lamp whose whole sphere is out of view keeps its old faces, and gets all stale ones redrawn at once in the frame it comes back.
+
+Result: about 7 faces and 0.29 million triangles per frame. Mac mini, 1280x720, mean frame 9.7 -> 5.4 ms.
+
+How the picture was checked: a reference build of the old code with `FOCI_MOROSAE` raised to all faces redraws every shadow every frame. 60 pictures of a walk with a turning camera (15 frames, square and lane, with and without wind) are bit-identical to it. The walker's "onus:" line now prints faces and triangles per frame: look there first, it needs no quiet machine.

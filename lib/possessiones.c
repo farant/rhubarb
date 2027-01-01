@@ -11,6 +11,7 @@
 #define FORMAE_TITULUS   "possessiones.formae"
 #define FORMAE_MENSURA   LXIV
 #define ARTES_TITULUS    "possessiones.artes"
+#define EXPERIENTIAE_TITULUS "possessiones.experientia"
 #define PERSONAE_TITULUS "possessiones.persona"
 #define NOMINIS_TITULUS  "possessiones.titulus"
 #define LOCI_TITULUS     "possessiones.locus"
@@ -29,6 +30,9 @@
 #define VERBA_HEBRAICA   "possessiones.verba_hebraica"
 #define VERBA_GRAECA     "possessiones.verba_graeca"
 #define STELARUM_TITULUS "possessiones.stelae"
+#define CHARTAE_TITULUS  "possessiones.charta"
+#define CHARTAE_INSULAE_TITULUS "possessiones.charta_insulae"
+#define CIRCULORUM_TITULUS "possessiones.circuli"
 #define EXEMPLARIA_MAXIMA  CXXVIII
 #define SCHEDA           LXIV
 #define VIA_MENSURA      (LUDUS_SERVATUS_VIA_MAXIMA + XXXII)
@@ -70,6 +74,14 @@ hic_manens constans ConstitutioDeclaratio VALORES[] = {
     VALOR_TEXTUS(VERBA_GRAECA, "4095", "Greek words found"),
     VALOR_TEXTUS(STELARUM_TITULUS, "32767",
         "Which letter each carved stone in the world holds"),
+    VALOR_TEXTUS(CHARTAE_TITULUS, "32767",
+        "What the player has seen of the island"),
+    VALOR_TEXTUS(CHARTAE_INSULAE_TITULUS, "32767",
+        "What the player has seen of the new island"),
+    VALOR_TEXTUS(CIRCULORUM_TITULUS, "47",
+        "Best score in the surfing rings"),
+    VALOR_NUMERUS(EXPERIENTIAE_TITULUS,
+        "Experience collected towards the next level"),
     VALOR_NUMERUS(GRADUS_TITULUS, "Which additions this save has seen")
 };
 
@@ -378,6 +390,12 @@ _legere (
             VERBA_TITULI[k]));
     }
     stelae_notas_legere(&p->stelae, _textus(s, STELARUM_TITULUS));
+    (vacuum)charta_memoriam_legere(&p->charta, _textus(s,
+        CHARTAE_TITULUS));
+    (vacuum)charta_memoriam_legere(&p->charta_insulae, _textus(s,
+        CHARTAE_INSULAE_TITULUS));
+    (vacuum)circuli_notam_legere(&p->circuli, _textus(s,
+        CIRCULORUM_TITULUS));
     artes      = _textus(s, ARTES_TITULUS);
     arcus      = _textus(s, ARCUS_TITULUS);
     ictus      = _textus(s, ICTUS_TITULUS);
@@ -396,6 +414,12 @@ _legere (
         || !_artes_legere(&p->artes, ictus, artes_ictus_legere))
     {
         s->ictus_ignoti = chorda_transcribere(ictus, piscina);
+    }
+    /* post artes: linea earum omnia ab initio ponit */
+    p->artes.experientia = _numerus(s, EXPERIENTIAE_TITULUS);
+    si (p->artes.experientia < ZEPHYRUM)
+    {
+        p->artes.experientia = ZEPHYRUM;
     }
 }
 
@@ -652,7 +676,9 @@ possessiones_servare (
               character  locus_insulae[LOCI_MENSURA];
               character  signa[LINGUAE][ERUDITIO_LITTERAE];
               character* stelae;
+              character* chartae[II];
               character  hora[LOCI_MENSURA];
+              character  circuli[CIRCULI_NOTAE_LITTERAE];
               character  summa[CXXVIII];
                     b32  factum;
                     i32  k;
@@ -668,7 +694,12 @@ possessiones_servare (
     }
     stelae = (character*)piscina_allocare(scheda,
         STELAE_NOTAE_LITTERAE);
-    si (!stelae)
+    per (k = ZEPHYRUM; k < II; k++)
+    {
+        chartae[k] = (character*)piscina_allocare(scheda,
+            CHARTA_MEMORIAE_LITTERAE);
+    }
+    si (!stelae || !chartae[ZEPHYRUM] || !chartae[I])
     {
         piscina_destruere(scheda);
         redde FALSUM;
@@ -714,6 +745,15 @@ possessiones_servare (
     stelae_notas_scribere(&p->stelae, stelae);
     constitutio_grex_ponere(grex, STELARUM_TITULUS,
         constitutio_valor_crudus(_ch(stelae)));
+    charta_memoriam_scribere(&p->charta, chartae[ZEPHYRUM]);
+    constitutio_grex_ponere(grex, CHARTAE_TITULUS,
+        constitutio_valor_crudus(_ch(chartae[ZEPHYRUM])));
+    charta_memoriam_scribere(&p->charta_insulae, chartae[I]);
+    constitutio_grex_ponere(grex, CHARTAE_INSULAE_TITULUS,
+        constitutio_valor_crudus(_ch(chartae[I])));
+    circuli_notam_scribere(&p->circuli, circuli);
+    constitutio_grex_ponere(grex, CIRCULORUM_TITULUS,
+        constitutio_valor_crudus(_ch(circuli)));
     si (!possessiones_artes_ignotae(s))
     {
         artes_arcum_scribere(&p->artes, arcus);
@@ -722,6 +762,8 @@ possessiones_servare (
         artes_ictus_scribere(&p->artes, ictus);
         constitutio_grex_ponere(grex, ICTUS_TITULUS,
             constitutio_valor_crudus(_ch(ictus)));
+        constitutio_grex_ponere(grex, EXPERIENTIAE_TITULUS,
+            constitutio_valor_numerus(p->artes.experientia));
     }
     constitutio_grex_ponere(grex, GRADUS_TITULUS,
         constitutio_valor_numerus(s->gradus > (s32)POSSESSIONES_GRADUS

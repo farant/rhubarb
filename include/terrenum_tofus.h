@@ -54,6 +54,9 @@ nomen structura {
              s32  n;
              s32  origo_x;
              s32  origo_z;
+    /* n x n: I ubi petra abest (murus ibi stat), 0 ubi licet; NIHIL:
+     * ubique licet */
+    constans f32* vetita;
 } TerrenumTofiCampus;
 
 nomen structura {
@@ -92,6 +95,8 @@ terrenum_tofus_stratum (
 /*
  * terrenum_tofum_struere - petram quadrati unius sculpere
  *
+ * @aperturae: viae ostiorum (ora antrorum): ibi nec petra nec arena nec
+ *         moles stat, usque ad caelum. NIHIL et 0: nullae
  * @labor: memoria temporaria (vocans eam reficit)
  * @piscina: reticulum in ea manet
  *
@@ -108,6 +113,8 @@ terrenum_tofum_struere (
                             f32  x0,
                             f32  z0,
                             f32  latus,
+      constans TerrenumApertura* aperturae,
+                            i32  aperturarum,
                         Piscina* labor,
                         Piscina* piscina,
           TerrenumTofiReticulum* exitus);

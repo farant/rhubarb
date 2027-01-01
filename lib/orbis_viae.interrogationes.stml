@@ -1,0 +1,23 @@
+<interrogationes unitas="orbis_viae">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get roads between the towns of a generated world?
+    <responsum symbolum="orbis_vias_computare OrbisViarumTerra OrbisViarumFinis" via="tools/viae.c">orbis_vias_computare
+      takes a table of heights, the width of water at each point and a
+      list of places. A place with a weight above 0 is joined to the
+      others by roads; a place with weight 0 gets a footpath to the
+      nearest road if that is not too far. The result is a list of
+      polylines with a class, the junctions, and every ford and
+      bridge.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make roads less steep, or avoid bridges?
+    <responsum symbolum="orbis_viarum_mores_ordinarii OrbisViarumMores">orbis_viarum_mores_ordinarii
+      gives the numbers; change them before the call. clivus_viae is the
+      slope in thousandths above which a road starts to wind;
+      pontis_labor is how many units of level road a bridge is
+      worth.</responsum>
+  </interrogatio>
+
+</interrogationes>

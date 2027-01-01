@@ -1,10 +1,12 @@
 /* harena_vorago_scaena.c - vide harena_vorago_scaena.h */
 
 #include "harena_vorago_scaena.h"
+#include "harena_ludicrum.h"
 #include <math.h>
 #include <string.h>
 
 #define GRAVITAS          16.0f
+#define PAUCAE            LXIV      /* res; plures: mundus maior */
 #define VOLUTATIO         0.02f
 #define GRADUS_QUIETIS    M
 #define MURI_ALTI         12.0f     /* nihil evadit */
@@ -40,6 +42,11 @@ harena_scaena_incipere (
     capacitas.formae     = CCC;
     capacitas.convexa    = CL;
     capacitas.tactus     = M;
+    si (s->numerus > PAUCAE)
+    {
+        capacitas.corpora  = CCXL;
+        capacitas.tactus   = 4000u;
+    }
     leges.gravitas       = stereometria_vector(0.0f, -GRAVITAS, 0.0f);
     leges.limes_cadendi  = -fauces_mores_ordinarii().profunditas;
     s->mundus            = corpora_creare(piscina, &capacitas, &leges);
@@ -144,7 +151,7 @@ harena_scaena_rem_ponere (
     }
     s->cibi[k].corpus    = s->corpora[k];
     s->cibi[k].volumen   = corpora_moles(s->mundus, s->corpora[k]).moles
-        / f->densitas;
+        / f->densitas * harena_ludicri_alimentum(r->genus);
     s->cibi[k].extensio  = harena_res_extensio(r->genus);
     redde VERUM;
 }
@@ -430,6 +437,7 @@ harena_scaena_proximam_quaerere (
     constans HarenaVoragoScaena* s,
                  constans Pugna* p,
                             i32  vices,
+                            b32  in_atrio,
              StereometriaVector* locus)
 {
     f32 prior    = -1.0f;
@@ -448,7 +456,8 @@ harena_scaena_proximam_quaerere (
 
             si (   harena_res_latitudo(s->res[k].genus) * LAXITAS
                 >= s->fauces.radius
-                || !harena_scaena_petenda(s, p, k, &l))
+                || !harena_scaena_petenda(s, p, k, &l)
+                || (in_atrio && !harena_ludicri_in_atrio(l.x, l.z)))
             {
                 perge;
             }

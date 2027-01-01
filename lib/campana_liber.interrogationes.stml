@@ -1,0 +1,11 @@
+<interrogationes unitas="campana_liber">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I add a new bell without changing code?
+    <responsum symbolum="campana_librum_legere campana_libri_invenire" via="musica/campanae.stml">Add
+      a campana line to the sheet with a titulus, a forma and either
+      tonus or diametrum. Hear it with bin/campana_audire. The reader
+      refuses the whole sheet and names the line if an attribute is
+      misspelled.</responsum>
+  </interrogatio>
+</interrogationes>

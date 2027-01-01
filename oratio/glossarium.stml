@@ -2507,7 +2507,7 @@
     <forma textus="prehensio" casus="nominativus" numerus="singularis" genus="femininum"/>
     <forma textus="prehensionis" casus="genitivus" numerus="singularis" genus="femininum"/>
     <forma textus="prehensionem" casus="accusativus" numerus="singularis" genus="femininum"/>
-    <forma textus="prehensione" casus="ablativus" numerus="singularis" genus="femininum"/>
+    <forma textus="prehensione" casus="ablativus" numerus="singularis" genus="femininum"/><forma textus="prehensiones"/>
   </vocabulum>
   <vocabulum lemma="prosilitio" lingua="latina" classis="substantivum" nota="Latina facta (a prosilire, ut 'saltus' a salire): saltus sursum corporis quod murum tenet (Anglice 'lunge'), mundus.h 2026-12-21">
     <forma textus="prosilitio" casus="nominativus" numerus="singularis" genus="femininum"/>
@@ -2572,6 +2572,7 @@
   </vocabulum>
   <vocabulum lemma="propior" lingua="latina" classis="adiectivum" nota="comparativus sine positivo (Anglice 'nearer'); nidi.c 2026-12-28">
     <forma textus="propior" casus="nominativus" numerus="singularis"/>
+    <forma textus="propiores"/>
   </vocabulum>
   <vocabulum lemma="ux" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: latus primum trianguli, axis x; partes_faber.c, partes_cella.c 2026-12-28"/>
   <vocabulum lemma="uy" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: latus primum trianguli, axis y; partes_faber.c, partes_cella.c 2026-12-28"/>
@@ -2623,6 +2624,7 @@
     <forma textus="petalum" casus="nominativus" numerus="singularis" genus="neutrum"/>
     <forma textus="petala" casus="nominativus" numerus="pluralis" genus="neutrum"/>
     <forma textus="petalorum" casus="genitivus" numerus="pluralis" genus="neutrum"/>
+    <forma textus="petali"/>
   </vocabulum>
   <vocabulum lemma="tardatio" lingua="latina" classis="substantivum" nota="actus tardandi (ex tardare; Cic. tarditas); saltator_lusor.c 2026-12-29">
     <forma textus="tardatio" casus="nominativus" numerus="singularis" genus="femininum"/>
@@ -2657,6 +2659,80 @@
   </vocabulum>
   <vocabulum lemma="semilatus" lingua="latina" classis="substantivum" nota="dimidia latitudo (compositum domus: semi + latus); terrenum_umor.c 2026-12-30">
     <forma textus="semilatus" casus="nominativus" numerus="singularis" genus="neutrum"/>
+  </vocabulum>
+  <vocabulum lemma="meles" lingua="latina" classis="substantivum" nota="Meles meles, bestia (Var., Plin.); incola.h 2026-12-30">
+    <forma textus="meles" casus="nominativus" numerus="singularis" genus="femininum"/>
+  </vocabulum>
+  <vocabulum lemma="nictus" lingua="latina" classis="substantivum" nota="oculi motus celer (Gell.); incola_motus.c 2026-12-30">
+    <forma textus="nictus" casus="nominativus" numerus="singularis" genus="masculinum"/>
+  </vocabulum>
+  <vocabulum lemma="antebracchium" lingua="latina" classis="substantivum" nota="pars bracchii infra cubitum (anat.); incola.h 2026-12-30">
+    <forma textus="antebracchium" casus="nominativus" numerus="singularis" genus="neutrum"/>
+  </vocabulum>
+  <vocabulum lemma="olitrix" lingua="latina" classis="substantivum" nota="mulier holera vendens (olitor + -trix); incola.h 2026-12-30">
+    <forma textus="olitrix" casus="nominativus" numerus="singularis" genus="femininum"/>
+  </vocabulum>
+  <vocabulum lemma="subuculatus" lingua="latina" classis="adiectivum" nota="subucula vestitus (Hor. subucula); incola.h 2026-12-30">
+    <forma textus="subuculatus" casus="nominativus" numerus="singularis" genus="masculinum"/>
+  </vocabulum>
+  <vocabulum lemma="praecinctorium" lingua="latina" classis="substantivum" nota="vestis quae praecingitur (Vulg.; Anglice 'apron'); incola.h 2026-12-30">
+    <forma textus="praecinctorium" casus="nominativus" numerus="singularis" genus="neutrum"/>
+    <forma textus="praecinctorii" casus="genitivus" numerus="singularis" genus="neutrum"/>
+  </vocabulum>
+  <vocabulum lemma="cucupha" lingua="latina" classis="substantivum" nota="pileus medicatus mulierum (Latine nova; hic Anglice 'bonnet'); incola.h 2026-12-30">
+    <forma textus="cucupha" casus="nominativus" numerus="singularis" genus="femininum"/>
+    <forma textus="cucuphae" casus="genitivus" numerus="singularis" genus="femininum"/>
+    <forma textus="cucupham" casus="nominativus" numerus="singularis" genus="femininum"/>
+  </vocabulum>
+  <vocabulum lemma="pectorale" lingua="latina" classis="substantivum" nota="quod pectus tegit (Plin., Vulg.); incola.c 2026-12-30">
+    <forma textus="pectorale" casus="nominativus" numerus="singularis" genus="neutrum"/>
+  </vocabulum>
+  <vocabulum lemma="pileolus" lingua="latina" classis="substantivum" nota="pileus parvus (Hor.); incola.h 2026-12-30">
+    <forma textus="pileolus" casus="nominativus" numerus="singularis" genus="masculinum"/>
+    <forma textus="pileolum" casus="accusativus" numerus="singularis" genus="masculinum"/>
+  </vocabulum>
+  <vocabulum lemma="femorale" lingua="latina" classis="substantivum" nota="quod femora tegit (Vulg. femoralia); incola.c 2026-12-30">
+    <forma textus="femoralia" casus="nominativus" numerus="pluralis" genus="neutrum"/>
+  </vocabulum>
+  <vocabulum lemma="fascio" lingua="latina" classis="verbum" nota="fasciis involvo (Mart. fasciatus); incola.c 2026-12-30">
+    <forma textus="fasciata"/>
+  </vocabulum>
+  <vocabulum lemma="imus" lingua="latina" classis="adiectivum" nota="infimus (Cic.); incola.c 2026-12-30">
+    <forma textus="ima"/>
+  </vocabulum>
+  <vocabulum lemma="plicatio" lingua="latina" classis="substantivum" nota="actus plicandi (Vitr.); incola.c 2026-12-30">
+    <forma textus="plicatio" casus="nominativus" numerus="singularis" genus="femininum"/>
+  </vocabulum>
+  <vocabulum lemma="subgrunda" lingua="latina" classis="substantivum" nota="pars tecti extra parietem prominens (Varro); oppidum_apparatus.c 2026-12-30">
+    <forma textus="subgrunda" casus="nominativus" numerus="singularis" genus="femininum"/>
+  </vocabulum>
+  <vocabulum lemma="sceletus" lingua="latina" classis="substantivum" nota="ossa corporis coniuncta (Apul. sceletus, Graece skeletos); sceletus.c 2026-12-30">
+    <forma textus="sceletus" casus="nominativus" numerus="singularis" genus="masculinum"/>
+  </vocabulum>
+  <vocabulum lemma="carrarius" lingua="latina" classis="adiectivum" nota="ad carros pertinens (Latinum medium): via carraria = via qua carri vehuntur (Anglice 'cart road'); oppidum_rete.h 2026-12-30">
+    <forma textus="carraria" casus="nominativus" numerus="singularis" genus="femininum"/>
+  </vocabulum>
+  <vocabulum lemma="decibellum" lingua="latina" classis="substantivum" nota="Latine de Anglico decibel (dB); lib/campana.c 2026-12-30">
+    <forma textus="decibella" casus="nominativus" numerus="pluralis" genus="neutrum"/>
+  </vocabulum>
+  <vocabulum lemma="oscillatio" lingua="latina" classis="substantivum" nota="motus penduli (oscillare); lib/campana_statua.c 2026-12-30">
+    <forma textus="oscillatio" casus="nominativus" numerus="singularis" genus="femininum"/>
+  </vocabulum>
+  <vocabulum lemma="procyon" lingua="latina" classis="substantivum" nota="Procyon lotor, bestia larvata (Linnaeus); heros_procyon.h 2026-12-30">
+    <forma textus="procyon"/>
+    <forma textus="procyonis"/>
+  </vocabulum>
+  <vocabulum lemma="torsus" lingua="latina" classis="substantivum" nota="truncus corporis (Latinum recens); heros_procyon.c 2026-12-30">
+    <forma textus="torsus"/>
+  </vocabulum>
+  <vocabulum lemma="vibrissa" lingua="latina" classis="substantivum" nota="pilus narium aut rostri (Fest. vibrissae); heros_procyon.c 2026-12-30">
+    <forma textus="vibrissa"/>
+  </vocabulum>
+  <vocabulum lemma="tessello" lingua="latina" classis="verbum" nota="tessellis distinguo (cf. Suet. tessellatus); heros_vulpes.c 2026-12-30">
+    <forma textus="tessellare"/>
+  </vocabulum>
+  <vocabulum lemma="carpus" lingua="latina" classis="substantivum" nota="iunctura manus (Cels.); heros.h 2026-12-30">
+    <forma textus="carpus"/>
   </vocabulum>
   <vocabulum lemma="elongatio" lingua="latina" classis="substantivum" nota="quanto longior quam latior res est (Latina media; geologice: moles graniti); genitor_tholus_graniti.c 2026-12-30">
     <forma textus="elongatio" casus="nominativus" numerus="singularis" genus="femininum"/>
@@ -2742,5 +2818,90 @@
   <vocabulum lemma="submissio" lingua="latina" classis="substantivum"
     nota="submissio, submissionis N 3 F (actus submittendi, a submittere): pictura machinae graphicae tradita (lib/pictrix_notae.c, 2026-12-31)">
     <forma textus="submissio" casus="nominativus" numerus="singularis"/>
+  </vocabulum>
+  <vocabulum lemma="sarcinatrix" lingua="latina" classis="substantivum" nota="mulier vestes sarciens (Plaut.); incola.h 2026-12-31">
+    <forma textus="sarcinatrix"/>
+    <forma textus="sarcinatricis"/>
+  </vocabulum>
+  <vocabulum lemma="mitella" lingua="latina" classis="substantivum" nota="fascia capitis parva (Cic.); incola.h 2026-12-31">
+    <forma textus="mitella"/>
+    <forma textus="mitellam"/>
+  </vocabulum>
+  <vocabulum lemma="mensorius" lingua="latina" classis="adiectivum" nota="ad mensuram pertinens (Latinum recentius): taenia mensoria; incola.h 2026-12-31">
+    <forma textus="mensoria"/>
+    <forma textus="mensoriae"/>
+    <forma textus="mensoriam"/>
+  </vocabulum>
+  <vocabulum lemma="tunicula" lingua="latina" classis="substantivum" nota="tunica parva (Plaut., Varro); incola.h 2026-12-31">
+    <forma textus="tunicula"/>
+  </vocabulum>
+  <vocabulum lemma="perpendicularis" lingua="latina" classis="adiectivum" nota="ad perpendiculum directus (Latinum mensorum); membrum_flexum.c 2026-12-31">
+    <forma textus="perpendicularis"/>
+  </vocabulum>
+  <vocabulum lemma="fumarium" lingua="latina" classis="substantivum" nota="exitus fumi in tecto (Colum., Mart.); fumarium.h 2026-12-31">
+    <forma textus="fumarium" casus="nominativus" numerus="singularis" genus="neutrum"/>
+    <forma textus="fumaria" casus="nominativus" numerus="pluralis" genus="neutrum"/>
+  </vocabulum>
+  <vocabulum lemma="wa" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: pondus puncti a; pannus.c 2026-12-31"/>
+  <vocabulum lemma="wb" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: pondus puncti b; pannus.c 2026-12-31"/>
+  <vocabulum lemma="gy" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: clivus functionis per axem y, ut gx; charta_insulae.c 2026-12-31"/>
+  <vocabulum lemma="bz" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: coordinata puncti b per axem z; charta_insulae.c 2026-12-31"/>
+  <vocabulum lemma="fasciatus" lingua="latina" classis="adiectivum" nota="fascia cinctus (a fasciare): linea cum ora obscura; rota_iussuum_pictura.c 2026-12-31">
+    <forma textus="fasciatam"/>
+  </vocabulum>
+  <vocabulum lemma="cunicula" lingua="latina" classis="substantivum" nota="cuniculus femina (Latinum recentius); heros_cunicula.h 2026-12-31">
+    <forma textus="cunicula"/>
+    <forma textus="cuniculae"/>
+    <forma textus="cuniculam"/>
+  </vocabulum>
+  <vocabulum lemma="maeander" lingua="latina" classis="substantivum" nota="ornamentum flexuosum (Verg. Aen. V); heros_cunicula.c 2026-12-31">
+    <forma textus="maeander"/>
+  </vocabulum>
+  <vocabulum lemma="indicatio" lingua="latina" classis="substantivum" nota="index inter uncos: a[i]; umbrator_iudex.c 2026-12-31"/>
+  <vocabulum lemma="cascada" lingua="latina" classis="substantivum" nota="vox domus: gradus umbrae solis, propior subtilior (anglice cascade); conclave_lumen.h 2026-12-31">
+    <forma textus="cascadae"/>
+    <forma textus="cascadas"/>
+  </vocabulum>
+  <vocabulum lemma="proximus" lingua="latina" classis="adiectivum" nota="maxime propinquus; lumen_campi.c 2026-12-31">
+    <forma textus="proximae"/>
+  </vocabulum>
+  <vocabulum lemma="intimus" lingua="latina" classis="adiectivum" nota="maxime interior; lux_cellae.c 2026-12-31">
+    <forma textus="intimum"/>
+  </vocabulum>
+  <vocabulum lemma="impeditio" lingua="latina" classis="substantivum" nota="quod visum oculi impedit; mundus_lusor.c 2026-12-31"/>
+  <vocabulum lemma="celatio" lingua="latina" classis="substantivum" nota="actus celandi: persona post parietem; mundus_oculi_situs.c 2026-12-31">
+    <forma textus="celationis"/>
+  </vocabulum>
+  <vocabulum lemma="praedictio" lingua="latina" classis="substantivum" nota="locus oculi ante computatus; oppidum_cedens.c 2026-12-31">
+    <forma textus="praedictiones"/>
+  </vocabulum>
+  <vocabulum lemma="purgator" lingua="latina" classis="substantivum" nota="qui purgat: umbrator tabulam vacuans; statua_pictrix.c 2026-12-31">
+    <forma textus="purgatorem"/>
+  </vocabulum>
+  <vocabulum lemma="sph" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="abbreviatio: sphaera partis; lumen_campi.c 2026-12-31"/>
+  <vocabulum lemma="xl" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="numerus Romanus 40 in titulo MATERIAE_XL; tools/oppidum.c 2026-12-31"/>
+  <vocabulum lemma="scansor" lingua="latina" classis="substantivum" nota="qui scandit (scandere): corpus lusoris in rupe; include/scansio.h 2026-12-31">
+    <forma textus="scansor"/>
+  </vocabulum>
+  <vocabulum lemma="quivis" lingua="latina" classis="pronomen" nota="quivis, quaevis, quodvis: quaelibet ansa sufficit; lib/scansio.c 2026-12-31">
+    <forma textus="quaevis"/>
+  </vocabulum>
+  <vocabulum lemma="idem" lingua="latina" classis="pronomen" nota="idem, eadem, idem: ansa eadem post motum; lib/scansio.c 2026-12-31">
+    <forma textus="eandem"/>
+  </vocabulum>
+  <vocabulum lemma="haesio" lingua="latina" classis="substantivum" nota="actus haerendi: tempus via clausa; lib/scansio.c 2026-12-31">
+    <forma textus="haesio"/>
+  </vocabulum>
+  <vocabulum lemma="itinerarium" lingua="latina" classis="substantivum" nota="index viae cum stationibus (ut Itinerarium Antonini): iter quod machina per ludum facit; include/itinerarium.h 2026-12-31">
+    <forma textus="itinerarium"/><forma textus="itinerarii"/>
+  </vocabulum>
+  <vocabulum lemma="aspersorium" lingua="latina" classis="substantivum" nota="instrumentum quod aquam spargit (ab aspergere); harena_furtum.h 2026-12-31">
+    <forma textus="aspersorium"/>
+  </vocabulum>
+  <vocabulum lemma="pipitus" lingua="latina" classis="substantivum" nota="vox pulli aut rapuli (a pipire); harena_furtum.c 2026-12-31">
+    <forma textus="pipitus"/>
+  </vocabulum>
+  <vocabulum lemma="pipire" lingua="latina" classis="verbum" nota="pipitum edere (Columella: pulli pipiunt); harena_furtum.c 2026-12-31">
+    <forma textus="pipire"/>
   </vocabulum>
 </glossarium>

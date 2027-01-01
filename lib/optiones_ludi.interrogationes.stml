@@ -1,0 +1,45 @@
+<interrogationes unitas="optiones_ludi">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I add a start option to a game?
+    <responsum symbolum="OptioLudi optiones_ludi_legere" via="probationes/probatio_optiones_ludi.c">Add
+      one line to the table of the part it belongs to: name, kind,
+      offsetof, smallest, largest, default, argument name, help line.
+      The reader, the default and the -usus help all come from that
+      line. A new part is one more OptionesPars in the list the game
+      gives to optiones_ludi_legere.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I put remembered or shortened options in front of the typed ones?
+    <responsum symbolum="optiones_ludi_legere">Yes. The words are read in
+      order and a later word wins, so put them before the typed words
+      and read the whole list once. Repeatable options (OPTIO_SERIES)
+      add up instead.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why are the numbers in the table written as text?
+    <responsum symbolum="OptioLudi">So that one column serves whole
+      numbers, fractions and window sizes, the help shows the default
+      exactly as written, and NIHIL can mean "no limit" or "keep what
+      the struct holds". optiones_ludi_probare checks them.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can a limit in the table come from a constant?
+    <responsum symbolum="OPTIONES_TEXTUS optiones_ludi_probare">Yes, with
+      OPTIONES_TEXTUS(NAME), if the constant is a bare number. A sum, a
+      value in brackets or an enum name does not become a number that
+      way, and optiones_ludi_probare refuses it. Write those as numbers
+      and compare them with the constant in a suite.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I let a later word undo a switch that was remembered?
+    <responsum symbolum="OPTIO_NEGATIO">Give the opposite word its own line
+      with the kind OPTIO_NEGATIO and the offset of the same field. It
+      writes FALSUM; the switch itself keeps the default.</responsum>
+  </interrogatio>
+</interrogationes>
+

@@ -79,6 +79,7 @@ nomen structura {
                    i32  profunditas;
                    i32  facies;
                    b32  sine_colore;
+                   b32  sola_profunditas;
 } Apparatus;
 
 /* par signorum temporis loci unius in quadro uno */
@@ -782,8 +783,12 @@ _profunditatem_creare (
     descriptio.DepthEnable     = locus != PICTRIX_PROFUNDITAS_NULLA;
     descriptio.DepthWriteMask  =
         locus == PICTRIX_PROFUNDITAS_PROBAT_SCRIBIT
+            || locus == PICTRIX_PROFUNDITAS_SCRIBIT
         ? D3D11_DEPTH_WRITE_MASK_ALL : D3D11_DEPTH_WRITE_MASK_ZERO;
-    descriptio.DepthFunc       = D3D11_COMPARISON_GREATER;
+    descriptio.DepthFunc       = locus == PICTRIX_PROFUNDITAS_SCRIBIT
+        ? D3D11_COMPARISON_ALWAYS
+        : locus == PICTRIX_PROFUNDITAS_PROBAT_AEQUAM
+        ? D3D11_COMPARISON_GREATER_EQUAL : D3D11_COMPARISON_GREATER;
     redde SUCCEEDED(ID3D11Device_CreateDepthStencilState(p->machina,
         &descriptio, &p->profunditates[locus])) ? VERUM : FALSUM;
 }
@@ -2239,6 +2244,7 @@ pictrix_apparatum_creare (
     a->profunditas  = d->profunditas;
     a->facies       = d->facies;
     a->sine_colore  = d->sine_colore;
+    a->sola_profunditas  = d->sola_profunditas;
     _nominare((ID3D11DeviceChild*)a->umbrator_verticum, d->titulus);
     _nominare((ID3D11DeviceChild*)a->umbrator_pixelorum, d->titulus);
     redde apparatus;
@@ -2424,8 +2430,8 @@ _pictionem_pingere (
      * non currit - nisi apparatus sine colore est (umbrator eius
      * nihil reddit et tantum excidit) */
     ID3D11DeviceContext_PSSetShader(p->contextus,
-        p->meta_currens || a->sine_colore ? a->umbrator_pixelorum
-            : NIHIL, NIHIL, ZEPHYRUM);
+        !a->sola_profunditas && (p->meta_currens || a->sine_colore)
+            ? a->umbrator_pixelorum : NIHIL, NIHIL, ZEPHYRUM);
     ID3D11DeviceContext_VSSetConstantBuffers(p->contextus, ZEPHYRUM,
         PICTRIX_TRUNCI + I, trunci);
     ID3D11DeviceContext_PSSetConstantBuffers(p->contextus, ZEPHYRUM,

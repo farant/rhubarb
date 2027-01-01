@@ -1,6 +1,7 @@
 /* harena_sonus.c - vide harena_sonus.h */
 
 #include "harena_sonus.h"
+#include "auditus.h"
 #include "lectiones.h"
 #include "sonitus.h"
 #include <math.h>
@@ -223,48 +224,50 @@ hic_manens constans structura {
         0.01f, 0.12f, 0.2f, 0.3f, 300.0f, 4.0f, 0.0f, 0.0f,
         0.0f, 1.5f, 0.08f, 0.5f, 0.0f, 3600.0f, 90.0f, 0.0f, 0.0f,
         0.42f, 0.03f } },
-    /* crepitus vitreus ascendens */
-    { "harena_riget", 0.5f, { 3.0f,
-        0.002f, 0.05f, 0.4f, 0.32f, 1250.0f, 1.2f, 0.0f, 0.3f,
-        38.0f, 1.5f, 0.05f, 0.5f, 0.0f, 9000.0f, 700.0f, 0.0f, 0.0f,
+    /* ELEMENTA: mollia de industria (acuta infra 3.2 kHz, impetus
+     * lenis), quia multa simul sonant: harena_sonus.worklog.md */
+    /* tinnitus vitreus ascendens */
+    { "harena_riget", 0.42f, { 3.0f,
+        0.008f, 0.05f, 0.1f, 0.34f, 880.0f, 0.8f, 0.0f, 0.12f,
+        11.0f, 1.5f, 0.06f, 0.5f, 0.0f, 3200.0f, 260.0f, 0.0f, 0.0f,
         0.42f, 0.08f } },
     /* vitrum frangitur */
-    { "harena_frangitur", 0.75f, { 4.0f,
-        0.001f, 0.05f, 0.8f, 0.34f, 3600.0f, -3.0f, 0.0f, 0.0f,
-        0.0f, 1.0f, 0.0f, 0.5f, 0.0f, 9500.0f, 1300.0f, 0.0f, 0.0f,
-        0.60f, 0.08f } },
-    { "harena_solvitur", 0.3f, { 3.0f,
-        0.004f, 0.04f, 0.1f, 0.16f, 900.0f, -3.0f, 0.0f, 0.0f,
-        0.0f, 0.75f, 0.06f, 0.5f, 0.0f, 6000.0f, 400.0f, 0.0f, 0.0f,
+    { "harena_frangitur", 0.62f, { 4.0f,
+        0.003f, 0.05f, 0.4f, 0.30f, 1300.0f, -3.0f, 0.0f, 0.0f,
+        0.0f, 1.0f, 0.0f, 0.5f, 0.0f, 2800.0f, 420.0f, 0.0f, 0.0f,
+        0.62f, 0.08f } },
+    { "harena_solvitur", 0.28f, { 3.0f,
+        0.006f, 0.04f, 0.0f, 0.18f, 700.0f, -3.0f, 0.0f, 0.0f,
+        0.0f, 0.75f, 0.06f, 0.5f, 0.0f, 2600.0f, 200.0f, 0.0f, 0.0f,
         0.36f, 0.08f } },
     /* aura gelida per solum currit */
-    { "harena_glacies", 0.6f, { 4.0f,
-        0.02f, 0.16f, 0.3f, 0.7f, 2400.0f, 0.8f, 0.0f, 0.0f,
-        0.0f, 1.0f, 0.0f, 0.5f, 0.0f, 7000.0f, 1100.0f, 0.0f, 0.0f,
-        0.50f, 0.05f } },
+    { "harena_glacies", 0.5f, { 4.0f,
+        0.05f, 0.12f, 0.0f, 0.5f, 900.0f, 0.8f, 0.0f, 0.0f,
+        0.0f, 1.0f, 0.0f, 0.5f, 0.0f, 2000.0f, 420.0f, 0.0f, 0.0f,
+        0.55f, 0.06f } },
     /* flamma subito capit */
-    { "harena_accenditur", 0.55f, { 4.0f,
-        0.03f, 0.08f, 0.3f, 0.38f, 700.0f, 2.5f, -6.0f, 0.0f,
-        0.0f, 1.0f, 0.0f, 0.5f, 0.0f, 2600.0f, 120.0f, 0.0f, 0.0f,
-        0.55f, 0.08f } },
+    { "harena_accenditur", 0.5f, { 4.0f,
+        0.04f, 0.07f, 0.1f, 0.34f, 340.0f, 2.2f, -6.0f, 0.0f,
+        0.0f, 1.0f, 0.0f, 0.5f, 0.0f, 1200.0f, 90.0f, 0.0f, 0.0f,
+        0.60f, 0.08f } },
     /* sibilus brevis */
-    { "harena_exstinguitur", 0.35f, { 4.0f,
-        0.005f, 0.06f, 0.1f, 0.4f, 5200.0f, -1.2f, 0.0f, 0.0f,
-        0.0f, 1.0f, 0.0f, 0.5f, 0.0f, 9000.0f, 2200.0f, 0.0f, 0.0f,
-        0.42f, 0.06f } },
-    { "harena_vapor", 0.7f, { 4.0f,
-        0.004f, 0.14f, 0.6f, 0.6f, 3400.0f, -1.5f, 0.0f, 0.0f,
-        0.0f, 1.0f, 0.0f, 0.5f, 0.0f, 8000.0f, 500.0f, 0.0f, 0.0f,
-        0.58f, 0.06f } },
-    { "harena_flagrat", 0.8f, { 4.0f,
-        0.001f, 0.09f, 0.8f, 0.5f, 620.0f, -2.5f, 0.0f, 0.0f,
-        0.0f, 1.0f, 0.0f, 0.5f, 0.0f, 2400.0f, 45.0f, 0.0f, 0.0f,
-        0.65f, 0.06f } },
+    { "harena_exstinguitur", 0.26f, { 4.0f,
+        0.03f, 0.05f, 0.0f, 0.30f, 1700.0f, -1.2f, 0.0f, 0.0f,
+        0.0f, 1.0f, 0.0f, 0.5f, 0.0f, 2600.0f, 700.0f, 0.0f, 0.0f,
+        0.50f, 0.06f } },
+    { "harena_vapor", 0.6f, { 4.0f,
+        0.015f, 0.14f, 0.2f, 0.55f, 1300.0f, -1.5f, 0.0f, 0.0f,
+        0.0f, 1.0f, 0.0f, 0.5f, 0.0f, 2200.0f, 220.0f, 0.0f, 0.0f,
+        0.60f, 0.06f } },
+    { "harena_flagrat", 0.75f, { 4.0f,
+        0.004f, 0.09f, 0.5f, 0.5f, 420.0f, -2.5f, 0.0f, 0.0f,
+        0.0f, 1.0f, 0.0f, 0.5f, 0.0f, 1400.0f, 40.0f, 0.0f, 0.0f,
+        0.70f, 0.06f } },
     /* crepitus electricus */
-    { "harena_fulmen", 0.5f, { 1.0f,
-        0.001f, 0.05f, 0.7f, 0.16f, 1500.0f, -9.0f, 0.0f, 9.0f,
-        46.0f, 0.5f, 0.03f, 0.2f, 0.0f, 9000.0f, 400.0f, 0.0f, 0.0f,
-        0.46f, 0.08f } },
+    { "harena_fulmen", 0.45f, { 1.0f,
+        0.004f, 0.04f, 0.2f, 0.16f, 620.0f, -6.0f, 0.0f, 4.0f,
+        34.0f, 0.6f, 0.03f, 0.2f, 0.0f, 2200.0f, 160.0f, 0.0f, 0.0f,
+        0.46f, 0.10f } },
     /* cardo stridet */
     { "harena_stridor", 0.22f, { 2.0f,
         0.04f, 0.16f, 0.0f, 0.18f, 210.0f, 1.8f, 0.0f, 0.8f,
@@ -300,13 +303,38 @@ _exitus (
     redde s->ambiens ? s->ambiens : &s->proprius;
 }
 
+/* soni telorum in turba cumulantur; ceteri semper plene sonant */
+#define CUMULATUR(res) ((res) == HARENA_SONUS_RUMPITUR \
+    || (res) == HARENA_SONUS_RESILIT \
+    || ((res) >= HARENA_SONUS_RIGET && (res) <= HARENA_SONUS_FULMEN))
+
 vacuum
 harena_sonum_rei (
        HarenaSonus* s,
     HarenaSonusRei  res)
 {
-    (vacuum)sonus_brevis_sonare(_exitus(s), &s->rerum[res],
-        RERUM[res].lucrum, 0.0f);
+    constans SonusBrevis* sonus   = &s->rerum[res];
+                     f32  lucrum  = RERUM[res].lucrum;
+
+    si (CUMULATUR(res) && _exitus(s)->apertus)
+    {
+        i32 forma;
+
+        lucrum *= sonus_concursus_lucrum(&s->telorum,
+            &s->licet[res], auditus_momentum(), 1.0f);
+        si (!(lucrum > 0.0f))
+        {
+            redde;
+        }
+        forma          = s->vicis[res];
+        s->vicis[res]  = (forma + I) % (HARENA_SONUS_ALIAE + I);
+        si (   forma > ZEPHYRUM
+            && s->formae[res][forma - I].exempla)
+        {
+            sonus = &s->formae[res][forma - I];
+        }
+    }
+    (vacuum)sonus_brevis_sonare(_exitus(s), sonus, lucrum, 0.0f);
 }
 
 vacuum
@@ -441,6 +469,7 @@ _effectus_parare (
     HarenaSonus* s)
 {
     i32 k;
+    i32 j;
 
     per (k = ZEPHYRUM; k < (i32)(magnitudo(EFFECTUS)
         / magnitudo(EFFECTUS[ZEPHYRUM])); k++)
@@ -453,6 +482,12 @@ _effectus_parare (
     {
         (vacuum)sonus_brevis_parare(s->ambiens, RERUM[k].titulus,
             &RERUM[k].p, (i64)(k + L), &s->rerum[k]);
+        per (j = ZEPHYRUM; CUMULATUR(k)
+            && j < HARENA_SONUS_ALIAE; j++)
+        {
+            (vacuum)sonus_brevis_parare(s->ambiens, RERUM[k].titulus,
+                &RERUM[k].p, (i64)(k + CD + j * C), &s->formae[k][j]);
+        }
     }
     gigas_sonum_parare(&s->gigantis, s->ambiens);
     (vacuum)sonus_brevis_parare(s->ambiens, "harena_magnus", &MAGNUS,
@@ -479,6 +514,7 @@ _effectus_parare (
     }
     (vacuum)sonus_perpetuus_parare(&s->rotae, s->ambiens,
         "harena_rotae", ROTAE, II, CI);
+    cantus_virgae_parare(&s->cantus, s->ambiens);
     (vacuum)sonus_musicus_parare(&s->musica, s->ambiens,
         s->ambiens->piscina, NIHIL);
 }
@@ -660,6 +696,16 @@ harena_sonum_rotarum (
 }
 
 vacuum
+harena_sonum_cantus (
+    HarenaSonus* s,
+            b32  sonat,
+            f32  dextrorsum,
+            f32  sursum)
+{
+    cantus_virgae_moderari(&s->cantus, sonat, dextrorsum, sursum);
+}
+
+vacuum
 harena_sonum_musicae (
            HarenaSonus* s,
     constans character* titulus,
@@ -687,6 +733,7 @@ harena_sonum_fovere (
         redde;
     }
     sonus_perpetuus_curare(&s->rotae, ms);
+    cantus_virgae_curare(&s->cantus, ms);
     sonus_musicus_curare(&s->musica, ms);
 }
 

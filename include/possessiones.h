@@ -26,6 +26,8 @@
 /* <aedilis corpus="lib/possessiones.c"/> */
 
 #include "artes.h"
+#include "charta_notitia.h"
+#include "circuli_nota.h"
 #include "eruditio.h"
 #include "latina.h"
 #include "ludus_servatus.h"
@@ -44,8 +46,12 @@
  * (possessiones.ictus) iuncti: plagula IV sine ictu esse potest; VI:
  * tempus; VII: eruditio; VIII: lapides scripti mundi
  * (possessiones.stelae); IX: locus in insula nova
- * (possessiones.locus_insulae) */
-#define POSSESSIONES_GRADUS  IX
+ * (possessiones.locus_insulae); X: quid in charta notum sit
+ * (possessiones.charta, possessiones.charta_insulae); XI: optima in
+ * circulis undae (possessiones.circuli); XII: experientia in gradum
+ * proximum (possessiones.experientia; gradus ipse in
+ * possessiones.artes est) */
+#define POSSESSIONES_GRADUS  XII
 
 /* ubi lusor in mundo ultimum stetit. Centesimae et gradus integri: idem
  * locus eandem lineam dat */
@@ -85,6 +91,9 @@ nomen structura {
           StelaeNotae stelae;      /* quae littera in quo lapide */
     PossessionesLocus locus_insulae;   /* in insula nova; locus: in
                             * vetere (ambulator_mundi.h) */
+        ChartaMemoria charta;          /* quid in insula vetere notum */
+        ChartaMemoria charta_insulae;  /* et in nova */
+          CirculiNota circuli;         /* optima in circulis undae */
 } Possessiones;
 
 nomen structura PossessionesServatae PossessionesServatae;   /* opacum */

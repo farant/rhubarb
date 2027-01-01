@@ -1,0 +1,14 @@
+<interrogationes unitas="oppidum_substructio">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I put a supporting wall under a town that stands on a cliff?
+    <responsum symbolum="oppidum_substruere oppidum_substructionem_pingere oppidum_substructionis_foras OppidumSubstructio" via="include/oppidum_substructio.h">Make
+      the town first, then call oppidum_substruere with it. It only reads
+      the plan: where the ground drops away in front of the lowest
+      houses it plans piers, and between them one or two rows of
+      arches, all leaning back against the rock. On ground without a
+      cliff it plans nothing (camporum is 0). oppidum_substructionem_pingere
+      adds the triangles to a StatuaStructor in town axes.</responsum>
+  </interrogatio>
+
+</interrogationes>
