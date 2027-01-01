@@ -678,4 +678,8 @@ b32
 ambulator_nix_adest (
     constans Cursus* cursus);
 
+f64
+ambulator_secundae_ludi (
+    Cursus* cursus);
+
 #endif /* AMBULATOR_CURSUS_H */

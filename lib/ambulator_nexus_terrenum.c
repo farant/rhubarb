@@ -199,3 +199,17 @@ ambulator_nexus_terrenum_aliena_tradere (
     ambulator_castella_opera_dare(&cursus->castella,
         cursus->tempus_anni);
 }
+
+vacuum
+ambulator_nexus_terrenum_tessera_dimissa (
+             vacuum* ctx,
+    constans Statua* statua)
+{
+    Cursus* cursus = (Cursus*)ctx;
+
+    si (cursus->pro.sp)
+    {
+        statua_pictrix_dimittere(cursus->pro.sp, statua);
+    }
+    lumen_campi_statuam_dimittere(cursus->lumina.campi, statua);
+}

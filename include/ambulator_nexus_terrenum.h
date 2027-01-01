@@ -36,6 +36,7 @@
 /* <aedilis corpus="lib/ambulator_nexus_terrenum.c"/> */
 
 #include "latina.h"
+#include "statua.h"
 #include "optiones_ludi.h"
 
 structura Cursus;
@@ -81,5 +82,12 @@ ambulator_nexus_terrenum_perficere (
 vacuum
 ambulator_nexus_terrenum_aliena_tradere (
     structura Cursus* cursus);
+
+/* tessera dimittitur: res eius in machina solvuntur dum statua
+ * adhuc vivit */
+vacuum
+ambulator_nexus_terrenum_tessera_dimissa (
+             vacuum* ctx,
+    constans Statua* statua);
 
 #endif /* AMBULATOR_NEXUS_TERRENUM_H */

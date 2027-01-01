@@ -132,3 +132,11 @@ ambulator_nix_adest (
           || (cursus->nix_coacta < 0.0f && ambulator_in_terra(cursus)
               && cursus->tempus_anni == III);
 }
+
+f64
+ambulator_secundae_ludi (
+    Cursus* cursus)
+{
+    redde (f64)(ambulator_nunc(cursus) - cursus->tempus.ludi_initium)
+        / 1000.0;
+}
