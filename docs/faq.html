@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2654 questions in 755 units · quomodo 1512 · cur 360 · quid 365 · possumne 417</p>
+<p class="nota">2657 questions in 756 units · quomodo 1514 · cur 361 · quid 365 · possumne 417</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -51,6 +51,7 @@
 <li><a href="#ambulator_mundi">ambulator_mundi</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_officina">ambulator_officina</a> <span class="nota">3</span></li>
 <li><a href="#ambulator_oppidum">ambulator_oppidum</a> <span class="nota">2</span></li>
+<li><a href="#ambulator_optiones">ambulator_optiones</a> <span class="nota">3</span></li>
 <li><a href="#ambulator_pedes">ambulator_pedes</a> <span class="nota">2</span></li>
 <li><a href="#ambulator_pugna">ambulator_pugna</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_pugna_pictura">ambulator_pugna_pictura</a> <span class="nota">1</span></li>
@@ -1158,6 +1159,17 @@
 <div class="responsum">Call ambulator_oppidum_curare every frame with the player's place. Within INCIPIT of the town's edge a worker builds the textures and statues while a simple far town is still drawn; within PARATUM they have to be there, so it waits if they are not. When it returns VERUM, hand ambulator_oppidum_opera's statues to the terrain again.<br><span class="nota">symbolum <code>ambulator_oppidum_curare</code> <code>ambulator_oppidum_opera</code> <code>AMBULATOR_OPPIDUM_INCIPIT</code> <code>AMBULATOR_OPPIDUM_PARATUM</code> · via <a href="../include/ambulator_oppidum.h"><code>include/ambulator_oppidum.h</code></a></span></div></li>
 <li id="ambulator_oppidum-2"><span class="status">quid</span>what happens to the town's memory when the player walks away?
 <div class="responsum">Beyond ABEST the far town is drawn at once and the statues are only set aside, because terrain jobs may still read them. Call ambulator_oppidum_purgare when no terrain job runs: it frees them and calls the dimissio for each statue. The textures are kept, so the next visit is quick.<br><span class="nota">symbolum <code>ambulator_oppidum_purgare</code> <code>AMBULATOR_OPPIDUM_ABEST</code></span></div></li>
+</ol>
+
+<h2 id="ambulator_optiones">ambulator_optiones</h2>
+<p class="nota"><a href="../include/ambulator_optiones.h"><code>include/ambulator_optiones.h</code></a> · <a href="../lib/ambulator_optiones.interrogationes.stml"><code>lib/ambulator_optiones.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="ambulator_optiones-1"><span class="status">quomodo</span>how do I add a start option to the walker?
+<div class="responsum">Find the feature it belongs to, include/ambulator_nexus_X.h. Add a field to its options struct and one line to the table in lib/ambulator_nexus_X.c. If &quot;not given&quot; has to be told apart from every allowed value, leave the default out of the table and set the field in ambulator_nexus_X_optiones. tools/ambulator.c and the -usus help need no change.<br><span class="nota">symbolum <code>OptioLudi</code> <code>ambulator_optiones_legere</code> · via <a href="../lib/ambulator_nexus_viae.c"><code>lib/ambulator_nexus_viae.c</code></a></span></div></li>
+<li id="ambulator_optiones-2"><span class="status">quomodo</span>how do I give a new feature of the walker its own options?
+<div class="responsum">Copy a small pair such as ambulator_nexus_viae, then add one line to struct Optiones and one line to _partes. Name both files in strata.stml and docs/ginger-ale.md.<br><span class="nota">symbolum <code>Optiones</code> · via <a href="../include/ambulator_optiones.h"><code>include/ambulator_optiones.h</code></a> <a href="../lib/ambulator_optiones.c"><code>lib/ambulator_optiones.c</code></a></span></div></li>
+<li id="ambulator_optiones-3"><span class="status">cur</span>why are some options settled only after all words have been read?
+<div class="responsum">Their value follows from several parts at once: a fixed time step switches most living things off, and somebody who names no world gets the usual island. The walker calls these four in this order.<br><span class="nota">symbolum <code>ambulator_optiones_passum</code> <code>ambulator_optiones_electionem</code> <code>ambulator_optiones_oppidum</code> <code>ambulator_optiones_pictorem</code></span></div></li>
 </ol>
 
 <h2 id="ambulator_pedes">ambulator_pedes</h2>

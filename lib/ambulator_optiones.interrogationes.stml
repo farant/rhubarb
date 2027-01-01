@@ -1,0 +1,31 @@
+<interrogationes unitas="ambulator_optiones">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I add a start option to the walker?
+    <responsum symbolum="OptioLudi ambulator_optiones_legere" via="lib/ambulator_nexus_viae.c">Find
+      the feature it belongs to, include/ambulator_nexus_X.h. Add a
+      field to its options struct and one line to the table in
+      lib/ambulator_nexus_X.c. If "not given" has to be told apart from
+      every allowed value, leave the default out of the table and set
+      the field in ambulator_nexus_X_optiones. tools/ambulator.c and the
+      -usus help need no change.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I give a new feature of the walker its own options?
+    <responsum symbolum="Optiones" via="include/ambulator_optiones.h lib/ambulator_optiones.c">Copy
+      a small pair such as ambulator_nexus_viae, then add one line to
+      struct Optiones and one line to _partes. Name both files in
+      strata.stml and docs/ginger-ale.md.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why are some options settled only after all words have been read?
+    <responsum symbolum="ambulator_optiones_passum ambulator_optiones_electionem ambulator_optiones_oppidum ambulator_optiones_pictorem">Their
+      value follows from several parts at once: a fixed time step
+      switches most living things off, and somebody who names no world
+      gets the usual island. The walker calls these four in this
+      order.</responsum>
+  </interrogatio>
+
+</interrogationes>
