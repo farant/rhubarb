@@ -2350,11 +2350,16 @@ _gramen_struere (
     GraminisIngressus  ingressus;
               Piscina* piscina;
 
-    q->gramen_tentatum    = VERUM;
-    q->gramen_renovandum  = FALSUM;
+    q->gramen_tentatum = VERUM;
     si (!q->statua || q->statua->texturarum < I)
     {
+        q->gramen_renovandum = FALSUM;
         redde;
+    }
+    si (q->gramen_renovandum)
+    {
+        q->gramen_renovandum = FALSUM;
+        t->numeri.graminis_renovata++;
     }
     piscina = piscina_generare_dynamicum("terrenum_tessera_gramen",
         PISCINA_GRAMINIS);
@@ -2382,7 +2387,11 @@ _gramen_mittere (
         redde;
     }
     _graminis_ingressum(t, q, &ingressus);
-    q->gramen_renovandum = FALSUM;
+    si (q->gramen_renovandum)
+    {
+        q->gramen_renovandum = FALSUM;
+        t->numeri.graminis_renovata++;
+    }
     q->gramen_opus = opifices_mittere(t->opifices, _graminis_opus,
         &ingressus, magnitudo(ingressus), PISCINA_GRAMINIS);
     si (!q->gramen_opus)
@@ -2414,6 +2423,30 @@ _gramen_metere (
     t->numeri.graminis_pendentes--;
 }
 
+/* moles tesserarum vicinarum vivarum omnes receptae: lacuna nova non
+ * iam advenit. Gramen renovandum id exspectat, ut duae lacunae idem
+ * gramen non bis renovent */
+interior b32
+_vicinae_paratae (
+    constans TerrenumTesserae* t,
+             constans Tessera* q)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; t->vestita && k < TERRENUM_TESSERAE_MAXIMAE;
+        k++)
+    {
+        constans Tessera* v = &t->tesserae[k];
+
+        si (   v->vivit && (!v->moles_tentata || v->moles_opus)
+            && _distantia(v->tx - q->tx, v->t_z - q->t_z) <= I)
+        {
+            redde FALSUM;
+        }
+    }
+    redde VERUM;
+}
+
 /* tessera viva intra radium graminis cuius gramen nondum temptatum
  * est aut renovandum, proxima mediae; aut NIHIL */
 interior Tessera*
@@ -2432,7 +2465,8 @@ _gramen_eligere (
             s32  d;
 
         si (   !q->vivit || q->gramen_opus
-            || (q->gramen_tentatum && !q->gramen_renovandum))
+            || (q->gramen_tentatum && (!q->gramen_renovandum
+                || !_vicinae_paratae(t, q))))
         {
             perge;
         }
@@ -4007,6 +4041,7 @@ terrenum_tesserae_numeri (
             {
                 numeri->arborum += t->tesserae[k].arborum;
                 numeri->saxorum += t->tesserae[k].saxorum;
+                numeri->lacunae += t->tesserae[k].lacunarum;
             }
         }
     }

@@ -90,3 +90,18 @@ _umorem_vestire did not need a second path.
 - The thread is left out on faces that look along the strike: the cut
   has a fixed width along the strike and covered such faces whole, which
   gave blue stars on rough cliffs. It is 0.11 of the wet streak wide.
+
+## 2027-01-01 - no pool beside a drop; the grass test found it
+
+- Rebuilding grass near a pool was only seen in pictures. The new section
+  `gramen_lacunae` of probatio_terrenum_tesserae builds the same tiles
+  twice, cliffs first and grass first, and wants the same grass in the
+  end, every touched tile rebuilt once, and the old grass kept until the
+  new one is ready.
+- It failed: 7 of 9 tiles were rebuilt because one pool had a mud rim of
+  47 units. The rim grows with the drop of the ground beside the pool
+  (LIMI_CLIVUS), and there the ground fell off a ledge. Such a place is no
+  level ground: damp patch instead of a pool (LIMI_SUMMUS).
+- Two pools of neighbouring tiles can touch the same tile (1213, -70).
+  Its grass now waits until the cliffs of all living neighbours are there
+  and is rebuilt once (_vicinae_paratae in terrenum_tesserae.c).

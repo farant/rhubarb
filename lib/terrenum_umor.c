@@ -55,6 +55,8 @@
 #define FILI_CLARI      0.14f
 #define FILI_OBSCURI    0.11f
 #define FILI_OBLIQUA    0.75f
+/* agger latior: iuxta lacunam praecipitium est, ergo clivus */
+#define LIMI_SUMMUS     2.0f
 #define GRAMINIS_MARGO  0.08f
 /* solum madidum: quantum ex limo, quantum soli obscuretur */
 #define MADIDI_LIMUS    0.20f
@@ -515,6 +517,14 @@ _lacunam_struere (
     }
     libra      = summa + LACUNAE_ALTUM;
     centrum.y  = libra;
+    per (k = ZEPHYRUM; k < LACUNA_LATERA; k++)
+    {
+        si ((libra + LIMI_AGGER - limus[k].y) * LIMI_CLIVUS
+            > LIMI_SUMMUS)
+        {
+            redde FALSUM;
+        }
+    }
     per (k = ZEPHYRUM; k < LACUNA_LATERA; k++)
     {
         f32 lapsus  = libra + LIMI_AGGER - limus[k].y;
