@@ -16,7 +16,7 @@
 #include "heros_partes.h"
 
 /* dimidia latitudo bracarum ad manus demissas */
-#define HEROIS_SURICATAE_VESTIS  0.50f
+#define HEROIS_SURICATAE_VESTIS  0.62f
 
 constans HerosGenus*
 heros_suricatae_genus (vacuum);

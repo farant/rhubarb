@@ -430,6 +430,53 @@ _sectio_partes (
 }
 
 interior vacuum
+_sectio_suricata (
+    CredoContextus* ctx)
+{
+    /* quae pingi debent */
+    hic_manens constans i32 PICTI[] = {
+        HEROIS_CORPUS, HEROIS_CAPUT, HEROIS_AURIS_SINISTRA,
+        HEROIS_AURIS_DEXTRA, HEROIS_MANUS_SINISTRA, HEROIS_MANUS_DEXTRA,
+        HEROIS_CRUS_SINISTRUM, HEROIS_TIBIA_DEXTRA, HEROIS_PES_SINISTER,
+        HEROIS_CAUDA, HEROIS_CAUDA_APEX, HEROIS_CAUDA_CUSPIS,
+        HEROIS_FOCALE
+    };
+      character heroes[] = "heroes";
+      character titulus[] = "meerkat";
+    HerosFigura f;
+    HerosFigura mixta;
+            i32 k;
+
+    (vacuum)ctx;
+    f = heros_descriptionem_legere(heros_fons_directorii(heroes,
+        chorda_ex_literis(titulus, piscina_suitae), piscina_suitae),
+        heros_fons_directorii, heroes, piscina_suitae);
+    CREDO_NON_NIHIL(f.statua);
+    CREDO_GRADUS("omnia adsunt, nihil lucet, bracae manus foras tenent");
+    per (k = ZEPHYRUM; k < (i32)(magnitudo(PICTI)
+        / magnitudo(PICTI[ZEPHYRUM])); k++)
+    {
+        CREDO_VERUM(heros_nodus_pingitur(f.statua, PICTI[k]));
+    }
+    CREDO_AEQUALIS_I32(f.statua->materiarum, I);
+    CREDO_VERUM(f.latus_vestis > 0.0f);
+    CREDO_GRADUS("nihil sub solo iacet");
+    per (k = ZEPHYRUM; k < (i32)HEROIS_ARTICULI; k++)
+    {
+        StereometriaMatrix m[HEROIS_ARTICULI];
+
+        statua_positura(f.statua, -1, 0.0f, m);
+        CREDO_VERUM(m[k].e[XIII] > -0.001f);
+    }
+    CREDO_GRADUS("collare et sibilum vulpes quoque fert");
+    mixta = _legere("<figura titulus=\"x\" ex=\"fox\">"
+        "<sine pars=\"focale\"/><pars genus=\"suricata.collare\"/>"
+        "<pars genus=\"suricata.sibilus\"/></figura>");
+    CREDO_NON_NIHIL(mixta.statua);
+    CREDO_VERUM(heros_nodus_pingitur(mixta.statua, HEROIS_FOCALE));
+}
+
+interior vacuum
 _sectio_formae (
     CredoContextus* ctx)
 {
@@ -720,6 +767,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "mundus", _sectio_mundus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "mores", _sectio_mores, NIHIL, NIHIL, NIHIL, NIHIL },
     { "partes", _sectio_partes, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "suricata", _sectio_suricata, NIHIL, NIHIL, NIHIL, NIHIL },
     { "formae", _sectio_formae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "vestiarium", _sectio_vestiarium, NIHIL, NIHIL, NIHIL, NIHIL },
     { "caput", _sectio_caput, NIHIL, NIHIL, NIHIL, NIHIL },
