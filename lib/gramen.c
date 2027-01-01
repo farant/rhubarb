@@ -88,10 +88,12 @@ gramen_mores_ordinarii (
 {
     GramenMores m;
 
-    m.densitas  = 9.0f;
-    m.laminae   = V;
-    m.altitudo  = 0.38f;
-    m.latitudo  = 0.07f;
+    m.densitas      = 9.0f;
+    m.laminae       = V;
+    m.altitudo      = 0.38f;
+    m.latitudo      = 0.07f;
+    m.pars          = NIHIL;
+    m.partis_datum  = NIHIL;
     redde m;
 }
 
@@ -124,7 +126,7 @@ _copia_viae (
                        f32  z)
 {
     TerrenumViaeLocus via;
-    f32 c;
+                  f32 c;
 
     si (   !regio->via.quaerere
         || !regio->via.quaerere(regio->via.datum, x, z, &via))
@@ -457,6 +459,10 @@ _percurrere (
             si (laeta > 0.0f && copia < laeta)
             {
                 copia = laeta;
+            }
+            si (o->mores->pars)
+            {
+                copia *= o->mores->pars(o->mores->partis_datum, x, z);
             }
             si (_unitas(_miscere(sors, II, semen)) >= copia)
             {
