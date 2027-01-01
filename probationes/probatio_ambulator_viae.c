@@ -37,9 +37,9 @@ _genus (
 /* spatium proximum formae et forma ipsa */
 interior f32
 _proxima (
-        constans AmbulatorSchisti* s,
-                              f32  x,
-                              f32  z,
+         constans AmbulatorSchisti*  s,
+                               f32   x,
+                               f32   z,
     constans AmbulatorSchistiLocus** locus)
 {
     f32 optimum = 1.0e9f;
@@ -68,10 +68,10 @@ _insulam_probare (
 {
                  Piscina* piscina = piscina_generare_dynamicum(
                      "probatio_ambulator_viae", (memoriae_index)M * M);
-             OrbisMundus  mundus  = orbis_mundus((i32)semen);
-           TerrenumRegio  regio   = terrenum_regio((i32)semen,
+             OrbisMundus mundus  = orbis_mundus((i32)semen);
+           TerrenumRegio regio   = terrenum_regio((i32)semen,
                TERRENUM_PLAGA_PINETUM);
-     AmbulatorSedesMores  mores   = ambulator_sedes_mores_ordinarii(
+     AmbulatorSedesMores mores   = ambulator_sedes_mores_ordinarii(
          semen, (s32)LATUS_INSULAE);
       constans character* vitium;
            OrbisTerrenum* orbis;
@@ -139,8 +139,8 @@ _insulam_probare (
                         c = g;
                         q = w;
                     }
-                    g  = _proxima(&graniti.strues, x, z, &w);
-                    q  = g < c ? w : q;
+                    g = _proxima(&graniti.strues, x, z, &w);
+                    q = g < c ? w : q;
                     imprimere("  via %d (%.0f %.0f): %.1f a forma %s\n",
                         (integer)r, (f64)x, (f64)z, (f64)d,
                         q ? _genus(q->genus) : "?");
