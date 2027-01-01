@@ -94,6 +94,13 @@ hic_manens constans CommilitoSermo SERMONES[] = {
         "This telescope is brass. It works up close, too." },
       "Ten big ones, and the barrier comes down. I'll whistle if more"
       " come!" },
+    { "salamander", 0x00B04A20u,
+      { "Forge is banked, apron is on. I'm here to help you fight!",
+        "We saw your smoke. My ember wanted to come and look." },
+      { "Acorns. I warmed them up a little. Throw quickly.",
+        "Strung this bow myself. The arrowheads too. Mind the points.",
+        "Shovel in one hand, poker in the other. That'll do." },
+      "Ten big ones, and the barrier cracks. Strike while it's hot!" },
     { "dragon-wizard", 0x00C8702Eu,
       { "I followed my lantern, and it led me to you. Curious.",
         "Two hundred years of study, and it still comes to this." },
