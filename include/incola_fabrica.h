@@ -8,7 +8,9 @@
  * et rostrum sine sutura currit, et tela ubique eiusdem grani est.
  *
  * Figura tota materiam UNAM et tabulam UNAM habet: pictio una per
- * articulum. Articuli nodi nudi sunt (statua.h: pelles nullae).
+ * articulum. Genera LUCENTIA (incola_fabrica_lucere) materiam alteram
+ * habent, quae lumen suum dat: pictio altera articulis eis solis.
+ * Articuli nodi nudi sunt (statua.h: pelles nullae).
  *
  * Puncta in spatio FIGURAE stantis scribuntur; fabrica ea in spatium
  * articuli redigit. Rotatio quietis articuli postea additur: figura
@@ -26,7 +28,7 @@
 
 #define INCOLA_ORDINES_MAXIMI    XVI
 #define INCOLA_COLUMNAE_MAXIMAE  XL
-#define INCOLA_ARTICULI_MAXIMI   XL
+#define INCOLA_ARTICULI_MAXIMI   XLVIII
 #define INCOLA_DENSITAS          44.0f  /* texella per unitatem */
 
 nomen structura IncolaFabrica IncolaFabrica;
@@ -80,6 +82,13 @@ incola_fabrica_creare (
              Piscina* piscina,
         IncolaPictor  pictor,
      constans vacuum* ctx);
+
+/* genera picturae @genus et ultra LUCENT: materia emissiva, tabula
+ * eadem. Ante superficies vocetur; sine hoc nihil lucet */
+vacuum
+incola_fabrica_lucere (
+    IncolaFabrica* f,
+              i32  genus);
 
 /* @parens: -I radix; articulus posterior licet (tibia post pedem
  * numerata). @locus: cardo in spatio figurae. Redde: index */
