@@ -91,10 +91,16 @@ nomen structura {
                   f32 pedum_y;          /* pedes cum ea */
                   b32 cauda_longa;
                   b32 trica;      /* ossa caudae tricam ferunt */
+                  b32 cornuta;          /* stella sine baculo: in
+                                         * cornus apice micat */
+   StereometriaVector  apex;            /* cornus, a cardine capitis */
                   b32 fabrilis;         /* rutabulum et pala */
 StereometriaQuaternio caudae[CLAVES];   /* quod solum parti priori
                                          * addidit, inversum */
 } Officina;
+
+/* praeter rotationes: radicis et stellae locus, scalae septem */
+#define CANALES_ALII  IX
 
 hic_manens constans f32 QUIES[PARTES][IV] = {
     { 0.0f, 0.0f, 0.0f, 0.0f },
@@ -1762,6 +1768,14 @@ _corpus_ponere (
         HEROIS_PERSPICILLA);
     s[HEROIS_SCINTILLA] = _ex_parente(&o->corpus, s,
         HEROIS_SCINTILLA);
+    si (o->cornuta)
+    {
+        constans Sedes* caput = &s[HEROIS_CAPUT];
+
+        s[HEROIS_SCINTILLA].rotatio = caput->rotatio;
+        s[HEROIS_SCINTILLA].locus = stereometria_addere(caput->locus,
+            stereometria_quaternio_vertere(caput->rotatio, o->apex));
+    }
     s[HEROIS_PALLIUM] = _ex_parente(&o->corpus, s, HEROIS_PALLIUM);
     s[HEROIS_FAVILLA]    = _ex_parente(&o->corpus, s, HEROIS_FAVILLA);
     s[HEROIS_RUTABULUM]  = _ex_parente(&o->corpus, s,
@@ -2196,6 +2210,14 @@ _canalem_scribere (
             }
             perge;
         }
+        si (parens >= ZEPHYRUM)
+        {
+            constans Sedes* p = &o->sedes[k][parens];
+
+            t = stereometria_quaternio_vertere(
+                stereometria_quaternio_coniugare(p->rotatio),
+                stereometria_subtrahere(t, p->locus));
+        }
         v[ZEPHYRUM]  = t.x * scala;
         v[I]         = t.y * scala;
         v[II]        = t.z * scala;
@@ -2438,7 +2460,7 @@ _cyclum_coquere (
     tempora = (f32*)piscina_allocare_ordinatum(piscina,
         (memoriae_index)o->clavium * magnitudo(f32), IV);
     cyclus->canales = (StatuaCanalis*)piscina_allocare_ordinatum(
-        piscina, (memoriae_index)(HEROIS_ARTICULI + VIII)
+        piscina, (memoriae_index)(HEROIS_ARTICULI + CANALES_ALII)
             * magnitudo(StatuaCanalis), VIII);
     si (!tempora || !cyclus->canales)
     {
@@ -2530,6 +2552,11 @@ _cyclum_coquere (
             redde FALSUM;
         }
     }
+    si (o->cornuta && !_canalem_scribere(cyclus, o, tempora,
+        HEROIS_SCINTILLA, STATUA_TRANSLATIO, scala, piscina))
+    {
+        redde FALSUM;
+    }
     redde _canalem_scribere(cyclus, o, tempora, HEROIS_RADIX,
             STATUA_TRANSLATIO, scala, piscina)
         && _canalem_scribere(cyclus, o, tempora, HEROIS_BACULUM,
@@ -2552,6 +2579,43 @@ _cyclum_coquere (
 /* ==================================================
  * Exposita
  * ================================================== */
+
+/* punctum nodi summum, a cardine eius. Magnitudo capitis ex ossibus non
+ * legitur: pilleus cardinem suum movere potest */
+interior StereometriaVector
+_apicem_quaerere (
+    constans Statua* statua,
+                i32  nodus,
+                f32  scala)
+{
+    StereometriaVector summum = stereometria_vector(0.0f, 0.0f, 0.0f);
+    constans StatuaRete* rete;
+                    i32  k;
+                    i32  j;
+
+    si (!heros_nodus_pingitur(statua, nodus) || scala <= 0.0f)
+    {
+        redde summum;
+    }
+    rete = &statua->retia[statua->nodi[nodus].rete];
+    per (k = ZEPHYRUM; k < rete->partium; k++)
+    {
+        constans StatuaPars* p = &statua->partes[rete->pars_prima + k];
+
+        per (j = ZEPHYRUM; j < p->indicum; j++)
+        {
+            constans f32* q = statua->positiones + (memoriae_index)III
+                * statua->indices[p->index_primus + j];
+
+            si (q[I] > summum.y * scala)
+            {
+                summum = stereometria_vector(q[ZEPHYRUM] / scala, q[I]
+                    / scala, q[II] / scala);
+            }
+        }
+    }
+    redde summum;
+}
 
 b32
 heros_motus_otiosi_addere (
@@ -2610,6 +2674,11 @@ heros_motus_otiosi_addere (
             (i32)HEROIS_RUTABULUM);
         o->trica = heros_tricam_gerit(statua, (i32)HEROIS_CAUDA,
             (i32)HEROIS_CAUDA_CUSPIS, (i32)HEROIS_BRACCHIUM_SINISTRUM);
+        o->cornuta = heros_nodus_pingitur(statua,
+            (i32)HEROIS_SCINTILLA) && !heros_nodus_pingitur(statua,
+                (i32)HEROIS_BACULUM);
+        o->apex = _apicem_quaerere(statua, (i32)HEROIS_CAPUT,
+            o->corpus.scala);
         o->cauda_longa = !o->trica && heros_nodus_pingitur(statua,
             (i32)HEROIS_CAUDA_CUSPIS);
     }

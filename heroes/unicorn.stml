@@ -9,4 +9,140 @@
   <pars genus="unicornis.bracchia"/>
   <pars genus="unicornis.crura"/>
   <pars genus="unicornis.trica_tergi"/>
+  <pars genus="unicornis.sidera"/>
+
+  <gestus titulus="attack_1">
+    <nota pars="pelvis" tempus="0" v="0 -0.03 -0.03 0"/>
+    <nota pars="pelvis" tempus="0.11" v="0 -0.06 -0.12 0"/>
+    <nota pars="pelvis" tempus="0.20" v="0 -0.16 0.24 0"/>
+    <nota pars="pelvis" tempus="0.30" v="0 -0.16 0.24 0"/>
+    <nota pars="pelvis" tempus="0.5" v="0 -0.03 0 0"/>
+    <nota pars="volutio" tempus="0" v="0 0 0 0"/>
+    <nota pars="volutio" tempus="0.11" v="-4 0 0 0"/>
+    <nota pars="volutio" tempus="0.20" v="14 0 0 0"/>
+    <nota pars="volutio" tempus="0.30" v="14 0 0 0"/>
+    <nota pars="volutio" tempus="0.5" v="2 0 0 0"/>
+    <nota pars="truncus" tempus="0" v="0 0 0 0"/>
+    <nota pars="truncus" tempus="0.11" v="-8 0 0 0"/>
+    <nota pars="truncus" tempus="0.20" v="20 0 0 0"/>
+    <nota pars="truncus" tempus="0.30" v="20 0 0 0"/>
+    <nota pars="truncus" tempus="0.5" v="4 0 0 0"/>
+    <nota pars="caput" tempus="0" v="6 0 0 0"/>
+    <nota pars="caput" tempus="0.11" v="16 0 0 0"/>
+    <nota pars="caput" tempus="0.20" v="24 0 0 0"/>
+    <nota pars="caput" tempus="0.27" v="26 0 0 0"/>
+    <nota pars="caput" tempus="0.5" v="2 0 0 0"/>
+    <nota pars="manus_sin" tempus="0" v="0.58 1.66 0.16 0"/>
+    <nota pars="manus_sin" tempus="0.11" v="0.56 1.72 0.30 0"/>
+    <nota pars="manus_sin" tempus="0.20" v="0.86 1.94 -0.40 0"/>
+    <nota pars="manus_sin" tempus="0.30" v="0.86 1.94 -0.40 0"/>
+    <nota pars="manus_sin" tempus="0.5" v="0.58 1.68 0.12 0"/>
+    <nota pars="manus_dex" tempus="0" v="-0.58 1.66 0.16 0"/>
+    <nota pars="manus_dex" tempus="0.11" v="-0.56 1.72 0.30 0"/>
+    <nota pars="manus_dex" tempus="0.20" v="-0.86 1.94 -0.40 0"/>
+    <nota pars="manus_dex" tempus="0.30" v="-0.86 1.94 -0.40 0"/>
+    <nota pars="manus_dex" tempus="0.5" v="-0.58 1.68 0.12 0"/>
+  </gestus>
+  <gestus titulus="attack_2">
+    <nota pars="pelvis" tempus="0" v="0 -0.10 0.06 0"/>
+    <nota pars="pelvis" tempus="0.12" v="0 -0.18 0.04 0"/>
+    <nota pars="pelvis" tempus="0.24" v="0 0 0.14 0"/>
+    <nota pars="pelvis" tempus="0.5" v="0 -0.03 0 0"/>
+    <nota pars="volutio" tempus="0" v="10 14 0 0"/>
+    <nota pars="volutio" tempus="0.12" v="12 20 0 0"/>
+    <nota pars="volutio" tempus="0.24" v="2 -16 0 0"/>
+    <nota pars="volutio" tempus="0.5" v="2 -4 0 0"/>
+    <nota pars="truncus" tempus="0" v="14 14 0 0"/>
+    <nota pars="truncus" tempus="0.12" v="30 24 0 0"/>
+    <nota pars="truncus" tempus="0.24" v="2 -20 0 0"/>
+    <nota pars="truncus" tempus="0.32" v="-4 -24 0 0"/>
+    <nota pars="truncus" tempus="0.5" v="2 -4 0 0"/>
+    <nota pars="caput" tempus="0" v="12 10 0 0"/>
+    <nota pars="caput" tempus="0.12" v="18 16 0 0"/>
+    <nota pars="caput" tempus="0.22" v="18 -14 0 0"/>
+    <nota pars="caput" tempus="0.32" v="-14 -26 -8 0"/>
+    <nota pars="caput" tempus="0.5" v="0 -4 0 0"/>
+    <nota pars="manus_sin" tempus="0" v="0.70 1.72 -0.10 0"/>
+    <nota pars="manus_sin" tempus="0.12" v="0.66 1.70 -0.24 0"/>
+    <nota pars="manus_sin" tempus="0.24" v="0.92 2.20 0.20 0"/>
+    <nota pars="manus_sin" tempus="0.5" v="0.58 1.68 0.12 0"/>
+    <nota pars="manus_dex" tempus="0" v="-0.70 1.72 -0.10 0"/>
+    <nota pars="manus_dex" tempus="0.12" v="-0.66 1.70 0.20 0"/>
+    <nota pars="manus_dex" tempus="0.24" v="-0.92 2.10 -0.26 0"/>
+    <nota pars="manus_dex" tempus="0.5" v="-0.58 1.68 0.12 0"/>
+  </gestus>
+  <gestus titulus="attack_3">
+    <nota pars="pelvis" tempus="0" v="0 -0.04 0 0"/>
+    <nota pars="pelvis" tempus="0.20" v="0 0 -0.16 0"/>
+    <nota pars="pelvis" tempus="0.34" v="0 -0.22 0.34 0"/>
+    <nota pars="pelvis" tempus="0.50" v="0 -0.22 0.34 0"/>
+    <nota pars="pelvis" tempus="0.75" v="0 -0.03 0 0"/>
+    <nota pars="volutio" tempus="0" v="0 0 0 0"/>
+    <nota pars="volutio" tempus="0.20" v="-10 0 0 0"/>
+    <nota pars="volutio" tempus="0.34" v="20 0 0 0"/>
+    <nota pars="volutio" tempus="0.50" v="20 0 0 0"/>
+    <nota pars="volutio" tempus="0.75" v="0 0 0 0"/>
+    <nota pars="truncus" tempus="0" v="0 0 0 0"/>
+    <nota pars="truncus" tempus="0.20" v="-16 0 0 0"/>
+    <nota pars="truncus" tempus="0.34" v="22 0 0 0"/>
+    <nota pars="truncus" tempus="0.50" v="22 0 0 0"/>
+    <nota pars="truncus" tempus="0.75" v="2 0 0 0"/>
+    <nota pars="caput" tempus="0" v="0 0 0 0"/>
+    <nota pars="caput" tempus="0.20" v="-20 0 0 0"/>
+    <nota pars="caput" tempus="0.34" v="22 0 0 0"/>
+    <nota pars="caput" tempus="0.50" v="20 0 0 0"/>
+    <nota pars="caput" tempus="0.75" v="0 0 0 0"/>
+    <nota pars="manus_sin" tempus="0" v="0.60 1.76 0.20 0"/>
+    <nota pars="manus_sin" tempus="0.20" v="0.80 2.76 0.30 0"/>
+    <nota pars="manus_sin" tempus="0.34" v="0.92 2.16 -0.44 0"/>
+    <nota pars="manus_sin" tempus="0.50" v="0.92 2.16 -0.44 0"/>
+    <nota pars="manus_sin" tempus="0.75" v="0.58 1.68 0.12 0"/>
+    <nota pars="manus_dex" tempus="0" v="-0.60 1.76 0.20 0"/>
+    <nota pars="manus_dex" tempus="0.20" v="-0.80 2.76 0.30 0"/>
+    <nota pars="manus_dex" tempus="0.34" v="-0.92 2.16 -0.44 0"/>
+    <nota pars="manus_dex" tempus="0.50" v="-0.92 2.16 -0.44 0"/>
+    <nota pars="manus_dex" tempus="0.75" v="-0.58 1.68 0.12 0"/>
+  </gestus>
+
+  <otium titulus="tricam_iactat" duratio="5.5">
+    <nota pars="truncus" tempus="0.9" v="2 10 4 0"/>
+    <nota pars="truncus" tempus="2.0" v="2 14 6 0"/>
+    <nota pars="truncus" tempus="2.5" v="-3 -16 -4 0"/>
+    <nota pars="truncus" tempus="3.4" v="0 -6 0 0"/>
+    <nota pars="caput" tempus="0.9" v="6 -16 14 0"/>
+    <nota pars="caput" tempus="2.0" v="8 -22 18 0"/>
+    <nota pars="caput" tempus="2.5" v="-14 34 -16 0"/>
+    <nota pars="caput" tempus="3.1" v="-12 26 -10 0"/>
+    <nota pars="caput" tempus="4.3" v="-2 -10 0 0"/>
+    <nota pars="manus_dex" tempus="0.9" v="-0.46 2.50 0.20 0"/>
+    <nota pars="manus_dex" tempus="1.4" v="-0.34 2.62 0.02 0"/>
+    <nota pars="manus_dex" tempus="2.0" v="-0.36 2.56 0.06 0"/>
+    <nota pars="manus_dex" tempus="2.5" v="-0.98 2.50 -0.20 0"/>
+    <nota pars="manus_dex" tempus="3.3" v="-0.80 1.90 0.10 0"/>
+    <nota pars="ventus" tempus="0" v="0 0 0 0"/>
+    <nota pars="ventus" tempus="1.9" v="0 0 0 0"/>
+    <nota pars="ventus" tempus="2.3" v="-26 8 -6 0"/>
+    <nota pars="ventus" tempus="2.7" v="0 0 0 0"/>
+  </otium>
+  <otium titulus="coronam_corrigit" duratio="6">
+    <nota pars="caput" tempus="0.9" v="14 0 0 0"/>
+    <nota pars="caput" tempus="1.7" v="14 0 9 0"/>
+    <nota pars="caput" tempus="2.4" v="14 0 -9 0"/>
+    <nota pars="caput" tempus="3.1" v="12 0 0 0"/>
+    <nota pars="caput" tempus="3.9" v="-12 0 0 0"/>
+    <nota pars="caput" tempus="4.9" v="-8 12 0 0"/>
+    <nota pars="truncus" tempus="0.9" v="4 0 0 0"/>
+    <nota pars="truncus" tempus="3.1" v="4 0 0 0"/>
+    <nota pars="truncus" tempus="3.9" v="-4 0 0 0"/>
+    <nota pars="manus_sin" tempus="0.9" v="0.32 3.12 0.14 0"/>
+    <nota pars="manus_sin" tempus="1.7" v="0.30 3.08 0.14 0"/>
+    <nota pars="manus_sin" tempus="2.4" v="0.34 3.16 0.14 0"/>
+    <nota pars="manus_sin" tempus="3.1" v="0.32 3.12 0.14 0"/>
+    <nota pars="manus_sin" tempus="4.0" v="0.74 1.90 0.20 0"/>
+    <nota pars="manus_dex" tempus="0.9" v="-0.32 3.12 0.14 0"/>
+    <nota pars="manus_dex" tempus="1.7" v="-0.34 3.16 0.14 0"/>
+    <nota pars="manus_dex" tempus="2.4" v="-0.30 3.08 0.14 0"/>
+    <nota pars="manus_dex" tempus="3.1" v="-0.32 3.12 0.14 0"/>
+    <nota pars="manus_dex" tempus="4.0" v="-0.74 1.90 0.20 0"/>
+  </otium>
 </figura>

@@ -1715,6 +1715,63 @@ _pars_tricae_tergi (
     _tricam(f, &TRICA_TERGI);
 }
 
+/* fusi tres decussati */
+interior vacuum
+_sidus (
+         IncolaFabrica* f,
+    StereometriaVector  c,
+                   f32  l)
+{
+    i32 k;
+    i32 j;
+
+    per (k = ZEPHYRUM; k < III; k++)
+    {
+              IncolaAnulus a[III];
+        StereometriaVector w = k == ZEPHYRUM ? _v(0.0f, 1.0f, 0.0f)
+            : k == I ? _v(1.0f, 0.0f, 0.0f) : _v(0.0f, 0.0f, 1.0f);
+        StereometriaVector u = k == ZEPHYRUM ? _v(1.0f, 0.0f, 0.0f)
+            : _v(0.0f, 1.0f, 0.0f);
+
+        per (j = ZEPHYRUM; j < III; j++)
+        {
+            f32 r = j == I ? l * 0.20f : 0.0f;
+
+            a[j].centrum  = stereometria_addere(c, stereometria_scalare(
+                w, l * (1.0f - (f32)j)));
+            a[j].u        = stereometria_scalare(u, r);
+            a[j].v        = stereometria_scalare(stereometria_crux(w,
+                u), r);
+            a[j].dentes   = 0.0f;
+        }
+        incola_fabrica_anulos(f, HEROIS_SCINTILLA, P_STELLA, a, III, IV,
+            -180.0f, 180.0f, NIHIL);
+    }
+}
+
+/* ictu cornus: stella magna et parvae quae cum ea crescente
+ * disperguntur. In apicem heros_motus eas ponit */
+interior vacuum
+_pars_siderum (
+    IncolaFabrica* f)
+{
+    hic_manens constans f32 PARVA[VII][IV] = {
+        { 0.34f, 0.24f, 0.06f, 0.13f }, { -0.30f, 0.32f, -0.04f, 0.10f },
+        { -0.40f, -0.08f, 0.10f, 0.12f }, { 0.26f, -0.30f, 0.12f,
+            0.10f }, { -0.14f, -0.38f, -0.06f, 0.08f },
+        { 0.04f, 0.50f, 0.10f, 0.09f }, { 0.50f, -0.06f, -0.08f, 0.08f }
+    };
+    StereometriaVector c = heros_articuli_locus(HEROIS_SCINTILLA);
+                   i32 k;
+
+    _sidus(f, c, 0.30f);
+    per (k = ZEPHYRUM; k < VII; k++)
+    {
+        _sidus(f, stereometria_addere(c, _v(PARVA[k][ZEPHYRUM],
+            PARVA[k][I], PARVA[k][II])), PARVA[k][III]);
+    }
+}
+
 hic_manens constans HerosPars PARTES[] = {
     { "caput", _caput, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
     { "pilleus", _coronam, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
@@ -1729,7 +1786,8 @@ hic_manens constans HerosPars PARTES[] = {
     { "crura", _pars_crurum, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
     { "trica", _pars_tricae, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
     { "trica_tergi", _pars_tricae_tergi, 0.0f, -1, { 0.0f, 0.0f,
-        0.0f } }
+        0.0f } },
+    { "sidera", _pars_siderum, 0.0f, -1, { 0.0f, 0.0f, 0.0f } }
 };
 
 hic_manens constans HerosGenus GENUS = {
