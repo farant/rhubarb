@@ -90,8 +90,10 @@ What a game opens at the start, and its controls.
 
 | Module | What it is for | Start with |
 |---|---|---|
+| `introitus` | Starts the game from `principale`. On the iPhone it waits for the system to give a window, then runs the same function. | `redde introitus_currere(argc, argv, _ludus);` |
 | `proscaenium` | Opens window, graphics and gamepad in the right order, and closes them again. | `proscaenium_fenestram_aperire(&p, piscina, &configuratio)` |
 | `ligamina` | Binds keys and buttons to named actions: held, or just pressed. | `ligamina_ictum(&l, ACTIO_SALIT)` |
+| `baculus_digiti` | A stick under one finger on a touch screen: it starts where the finger lands, a drag steers, a short tap is reported apart. | `baculus_digiti_legere(&b, &dextrorsum, &deorsum)` |
 
 ### `lamina`
 
@@ -1168,7 +1170,7 @@ Its sounds are made by the code; there are no sound files.
 | `vorago_pictura` | Draws the level, the hole and its shaft, and the ghost. | `vorago_pictura_pingere(pictura, index, sp, &ludus, &prior, pars, &umbra, lapsus, latitudo, altitudo, NIHIL)` |
 | `vorago_oculus` | The camera that looks at the level, falls through the hole and looks at the pile. | `vorago_oculus(&mores, x, z, distantia)` |
 | `vorago_sagitta` | An arrow at the edge of the screen to the last things, when none is in view. | `vorago_sagittam_quaerere(&ludus, &oculus, latitudo, altitudo, &area, &sagitta)` |
-| `vorago_fenestra` | The window and which key does what. | `vorago_fenestra_aperire(&f, piscina, "Vorago", latitudo, altitudo, FALSUM, VERUM)` |
+| `vorago_fenestra` | The window, which key does what, and one-finger steering. | `vorago_fenestra_aperire(&f, piscina, "Vorago", latitudo, altitudo, FALSUM, VERUM)` |
 | `vorago_tabella` | The large buttons for choosing a level, pausing, ghost, sound and going on: the same for a finger, the mouse, keys and gamepad. | `vorago_tabellam_electionis(&tabella, tituli, optima, numerus, campus)` |
 | `vorago_tempora` | Best time per level, the recording of the best run, and the ghost and sound settings, kept in a saved game. | `vorago_tempora_addere(&tempora, campus, gradus, hora, acta, &servatum)` |
 | `vorago_soni` | Which sounds a step of the game makes, how loud and from which side, and the sounds themselves, made from numbers. Opens no sound device. | `vorago_soni_ludi(&auris, &ludus, iussa)` |

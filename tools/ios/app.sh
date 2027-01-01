@@ -3,7 +3,8 @@
 # aedilis (--varians ios,posix: lib/testa_ios.m per testa.h) -> xcrun
 # clang -> <X>.app (Info.plist ex tools/ios/Info.forma.plist) -> codesign
 # -> simctl (simulator) aut devicectl (telephonum). Sine projecto Xcode
-# (D3). Frater apk.sh.
+# (D3). Frater apk.sh. LUDI machinae (introitus.h loco testa.h, ut
+# tools/vorago.c): eadem via, situs transversus, -fumus nullus.
 #
 # Usus: ./tools/ios/app.sh <apps/X/X.c> [-simulator | -tabula] [-currere]
 #                          [-fumus] [-servare]
@@ -137,6 +138,12 @@ VFLAGS=(-O2 -DBR_ENABLE_INTRINSICS=1 -DSQLITE_ENABLE_FTS5 -DSQLITE_THREADSAFE=0
     -DSQLITE_OMIT_DEPRECATED -DSQLITE_DEFAULT_WAL_SYNCHRONOUS=1)
 
 # --- constructio -------------------------------------------------------
+# plagula provenientiae generata est (clonus novus eam non habet)
+if grep -q "build/fabrica/provenientia/$TITULUS.c" "$FONS"; then
+    ./tools/provenientia_scribere.sh "$TITULUS" "bin/$TITULUS" \
+        > "$D/provenientia.log" 2>&1 \
+        || { tail -5 "$D/provenientia.log" >&2; apparatus "provenientia $TITULUS"; }
+fi
 PARTES=$(bin/aedilis "$FONS" --varians ios,posix --partes 2>&1) \
     || apparatus "aedilis fracta: $PARTES"
 NEXUS=$(bin/aedilis "$FONS" --varians ios,posix --nexus 2>&1) \
@@ -155,16 +162,30 @@ if [ "$SCOPUS" = divulgatio ]; then
 fi
 OBIECTA=$(printf '%s\n' "$PARTES" | awk -F'\t' '$1 == "O" {print $2}')
 VENDITI=$(printf '%s\n' "$PARTES" | awk -F'\t' '$1 == "V" {print $2}')
-printf '%s\n' "$OBIECTA" | grep -qx 'lib/testa_ios.m' \
-    || fractum "lib/testa_ios.m non in clausura ($FONS testa.h includit?)"
+# LUDUS: principale per introitus.h (ansa propria, Metal), non testa
+LUDUS=0
+if printf '%s\n' "$OBIECTA" | grep -qx 'lib/introitus_ios.m'; then
+    LUDUS=1
+    [ "$FUMUS" = 0 ] || apparatus "-fumus testae est, non ludi ($FONS)"
+else
+    printf '%s\n' "$OBIECTA" | grep -qx 'lib/testa_ios.m' \
+        || fractum "nec lib/testa_ios.m nec lib/introitus_ios.m in clausura ($FONS testa.h aut introitus.h includit?)"
+fi
 OBJ=()
 # OBIECTA: viae sine spatiis (aedilis), ergo verba nuda
+# simul IOS_SIMUL (ordinarium IV): clausura ludi CCC plagulas habet
+{
+    echo '#!/bin/bash'
+    echo 'o="$1/obiecta/$(printf %s "$2" | tr / _).o"'
+    printf '%q ' "${CC[@]}" "${VEXILLA[@]}"
+    echo '-c "$2" -o "$o" > "$o.log" 2>&1 || { tail -15 "$o.log" >&2; echo "compilatio $2" >&2; exit 255; }'
+} > "$D/compilare.sh"
 for f in "$FONS" $OBIECTA; do
-    o="$D/obiecta/$(printf '%s' "$f" | tr '/' '_').o"
-    "${CC[@]}" "${VEXILLA[@]}" -c "$f" -o "$o" >> "$D/compilatio.log" 2>&1 \
-        || { tail -15 "$D/compilatio.log" >&2; fractum "compilatio $f"; }
-    OBJ+=("$o")
-done
+    printf '%s\n' "$f"
+    OBJ+=("$D/obiecta/$(printf '%s' "$f" | tr '/' '_').o")
+done > "$D/fontes.txt"
+xargs -P "${IOS_SIMUL:-4}" -n 1 bash "$D/compilare.sh" "$D" < "$D/fontes.txt" \
+    || fractum "compilatio (vide supra)"
 for v in $VENDITI; do
     o="$D/obiecta/v_$(basename "$v" .c).o"
     "${CC[@]}" "${VFLAGS[@]}" -c "$v" -o "$o" >> "$D/compilatio.log" 2>&1 \
@@ -184,6 +205,15 @@ done <<< "$NEXUS"
 sed -e "s/@TITULUS@/$TITULUS/g" -e "s/@INVOLUCRUM@/$INVOLUCRUM/g" \
     -e "s/@PLATFORMA@/$PLATFORMA/g" -e "s/@VERSIO@/$VERSIO/g" \
     -e "s/@AEDIFICATIO@/$AEDIFICATIO/g" tools/ios/Info.forma.plist > "$APP/Info.plist"
+if [ "$LUDUS" = 1 ]; then
+    # ludus: situs transversus uterque, scaena propria, sine linea status
+    PB=/usr/libexec/PlistBuddy
+    "$PB" -c "Set :UISupportedInterfaceOrientations:0 UIInterfaceOrientationLandscapeRight" \
+        -c "Add :UISupportedInterfaceOrientations:1 string UIInterfaceOrientationLandscapeLeft" \
+        -c "Set :UIApplicationSceneManifest:UISceneConfigurations:UIWindowSceneSessionRoleApplication:0:UISceneDelegateClassName IntroitusScaena" \
+        -c "Add :UIStatusBarHidden bool true" "$APP/Info.plist" > /dev/null \
+        || fractum "claves ludi in Info.plist poni nequeunt"
+fi
 plutil -lint "$APP/Info.plist" > /dev/null || fractum "Info.plist invalidum"
 printf 'APPL????' > "$APP/PkgInfo"
 # icon (testa-ios C2 T3): apps/<app>/icon.png (quadratum; latus MXXIV

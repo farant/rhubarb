@@ -518,3 +518,17 @@ renderer did not look, so the game went on drawing nothing.
 - Windows' own record is the LiveKernelEvent 141 entry. It showed the
   same hang 16 times BEFORE this renderer existed (9 to 16 December), so
   the renderer is not needed to cause it.
+
+## 2026-12-31: Metal on the iPhone
+
+- `lib/pictrix_ios.m` only includes `lib/pictrix_macos.m`; the few
+  places that differ are `TARGET_OS_IPHONE` inside that file. Edit the
+  Mac file, both follow.
+- On iOS the view's own layer IS the CAMetalLayer (`layerClass` in
+  `lib/fenestra_ios.m`); it is retained, not replaced. Its
+  contentScaleFactor is capped at 2 there (native is 3) for heat.
+- The 2D table keeps its own shape on iOS, centred at full height,
+  instead of being stretched over the whole target as on the Mac. A
+  phone is 19.5:9 and has a camera cutout at one end, so stretching
+  put buttons under it. `pictrix_tabulae_locus` answers accordingly,
+  so callers that ask it (touch, arrows) need nothing.

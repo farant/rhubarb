@@ -28,7 +28,7 @@
                      internamentum utf8 via friatio fortuita sors selectio ansae
                      circulus atomus memoria_custodita"/>
     <familia titulus="hospes" descriptio="capita systematum operativorum"
-             moduli="postulata_posix postulata_macos postulata_atomica
+             moduli="postulata_posix postulata_macos postulata_ios postulata_atomica
                      postulata_neon systema_windows systema_pictrix"/>
     <familia titulus="plagulae"
              moduli="filum iter_directoria lectiones flatura stml json tcp stml_stricte
@@ -64,7 +64,7 @@
                      umbratores_conditi imagines_schirmi
                      imagines_schirmi_umbratores"/>
     <familia titulus="scaena ludi"
-             moduli="proscaenium ligamina"/>
+             moduli="introitus proscaenium ligamina baculus_digiti"/>
     <familia titulus="lamina" moduli="lamina lamina_umbratores"
              descriptio="rectangulum picturae quod in schirmo manet"/>
     <familia titulus="textus"

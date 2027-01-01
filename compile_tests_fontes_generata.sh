@@ -112,6 +112,7 @@ declare -a SOURCE_FILES=(
     "lib/aves_pictura.c"
     "lib/aves_rami.c"
     "lib/aves_voces.c"
+    "lib/baculus_digiti.c"
     "lib/base64.c"
     "lib/biblia.c"
     "lib/biblia_dr.c"

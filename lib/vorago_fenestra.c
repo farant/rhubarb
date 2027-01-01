@@ -135,6 +135,49 @@ _tactum_accipere (
     f->solutum_y  = y;
 }
 
+/* digitus ubique in fenestra: tractus foramen ducit. Alter digitus
+ * simul pulsare potest. */
+interior vacuum
+_digitum_accipere (
+      VoragoFenestra* f,
+    constans Eventus* e)
+{
+    f32 x          = (f32)e->datum.mus.x;
+    f32 y          = (f32)e->datum.mus.y;
+    s32 indicator  = e->datum.mus.indicator;
+    i32 k;
+
+    si (   e->datum.mus.indicator_genus != EVENTUS_INDICATOR_TACTUS
+        || (e->genus != EVENTUS_MUS_DEPRESSUS
+            && e->genus != EVENTUS_MUS_MOTUS
+            && e->genus != EVENTUS_MUS_LIBERATUS))
+    {
+        redde;
+    }
+    f->digito_regitur = VERUM;
+    per (k = ZEPHYRUM; k < II; k++)
+    {
+        BaculusDigiti* b = &f->digiti[k];
+
+        si (e->genus == EVENTUS_MUS_DEPRESSUS)
+        {
+            si (baculus_digiti_deprimere(b, indicator, x, y, e->tempus))
+            {
+                redde;
+            }
+        }
+        alioquin si (e->genus == EVENTUS_MUS_MOTUS)
+        {
+            baculus_digiti_movere(b, indicator, x, y);
+        }
+        alioquin si (baculus_digiti_solvere(b, indicator, x, y,
+            e->tempus))
+        {
+            f->pulsus = VERUM;
+        }
+    }
+}
+
 b32
 vorago_fenestra_curare (
     VoragoFenestra* f)
@@ -145,6 +188,7 @@ vorago_fenestra_curare (
 
     f->pressum = FALSUM;
     f->solutum = FALSUM;
+    f->pulsus  = FALSUM;
     fenestra_perscrutari_eventus(f->pro.fenestra);
     dum (fenestra_obtinere_eventus(f->pro.fenestra, &e))
     {
@@ -155,17 +199,24 @@ vorago_fenestra_curare (
         si (e.genus == EVENTUS_DEFOCUS)
         {
             f->focus_amissus = VERUM;
+            baculus_digiti_initiare(&f->digiti[ZEPHYRUM]);
+            baculus_digiti_initiare(&f->digiti[I]);
         }
         si (f->initus)
         {
-            (vacuum)ligamina_eventum_accipere(&f->ligamina, &e);
+            si (ligamina_eventum_accipere(&f->ligamina, &e))
+            {
+                f->digito_regitur = FALSUM;
+            }
             _tactum_accipere(f, &e);
+            _digitum_accipere(f, &e);
         }
     }
     proscaenium_moderamen_colligere(&f->pro);
     dum (proscaenium_notitiam_haurire(&f->pro, &notitia))
     {
         ligamina_notitiam_accipere(&f->ligamina, &notitia);
+        f->digito_regitur = FALSUM;
     }
     redde manet && !fenestra_debet_claudere(f->pro.fenestra);
 }
@@ -204,11 +255,19 @@ vorago_fenestra_voluntas (
 {
     ModeramenIntentum baculus = ligamina_baculus(&f->ligamina);
        VoragoVoluntas v;
+                  f32 x;
+                  f32 z;
 
     v.x = ligamina_axis(&f->ligamina, VORAGO_ACTIO_SINISTRORSUM,
         VORAGO_ACTIO_DEXTRORSUM, baculus.dextrorsum);
     v.z = ligamina_axis(&f->ligamina, VORAGO_ACTIO_SURSUM,
         VORAGO_ACTIO_DEORSUM, -baculus.sursum);
+    baculus_digiti_legere(&f->digiti[ZEPHYRUM], &x, &z);
+    si (x != 0.0f || z != 0.0f)
+    {
+        v.x = x;
+        v.z = z;
+    }
     v.iacit = FALSUM;
     redde v;
 }

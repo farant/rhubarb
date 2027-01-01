@@ -36,7 +36,12 @@
 /* capita systematis ANTE latina.h: macra eius ('character', numeri
  * Romani) capita Apple alioquin corrumpunt */
 #include "postulata_macos.h"   /* PRIMUM: ante capita Apple */
+#include <TargetConditionals.h>
+#if TARGET_OS_IPHONE
+#import <UIKit/UIKit.h>
+#else
 #import <Cocoa/Cocoa.h>
+#endif
 #import <Metal/Metal.h>
 #import <QuartzCore/CAMetalLayer.h>
 #include <string.h>
@@ -111,8 +116,12 @@ nomen structura {
 
 structura Pictrix {
                         Piscina* piscina;
+#if TARGET_OS_IPHONE
+                         UIView* visus;      /* stratum eius CAMetalLayer */
+#else
                        NSWindow* fenestra;
                          NSView* visus;
+#endif
                    CAMetalLayer* stratum;
                   id<MTLDevice>  machina;
             id<MTLCommandQueue>  agmen;
@@ -449,8 +458,12 @@ _aream_legere (
                  i32* latitudo,
                  i32* altitudo)
 {
-     NSRect area  = [p->visus bounds];
+     CGRect area  = [p->visus bounds];
+#if TARGET_OS_IPHONE
+    CGFloat scala = [p->visus contentScaleFactor];
+#else
     CGFloat scala = [p->fenestra backingScaleFactor];
+#endif
 
     si (scala <= 0.0)
     {
@@ -1087,9 +1100,14 @@ pictrix_creare (
     p->solvendae  = (id*)piscina_allocare_ordinatum(piscina,
         (memoriae_index)SOLVENDAE_MAXIMAE * magnitudo(id), VIII);
     @autoreleasepool {
+#if TARGET_OS_IPHONE
+        p->visus    = (UIView*)
+            fenestra_obtinere_tractationem_nativam(fenestra);
+#else
         p->fenestra = (NSWindow*)
             fenestra_obtinere_tractationem_nativam(fenestra);
         p->visus    = p->fenestra ? [p->fenestra contentView] : nil;
+#endif
         p->machina  = MTLCreateSystemDefaultDevice();
         si (p->visus && p->machina && p->solvendae)
         {
@@ -1098,16 +1116,22 @@ pictrix_creare (
            * propria pingitur et relegitur */
           si (p->fixa_latitudo == ZEPHYRUM)
           {
+#if TARGET_OS_IPHONE
+            p->stratum  = [(CAMetalLayer*)[p->visus layer] retain];
+#else
             p->stratum  = [[CAMetalLayer alloc] init];
+#endif
             [p->stratum setDevice:p->machina];
             [p->stratum setPixelFormat:MTLPixelFormatBGRA8Unorm];
             /* quadrum strati meta copiae est, non picturae */
             [p->stratum setFramebufferOnly:NO];
+#if !TARGET_OS_IPHONE       /* iOS: schirmus semper expectatur */
             [p->stratum setDisplaySyncEnabled:!p->sine_mora];
             [p->stratum setContentsScale:
                 [p->fenestra backingScaleFactor]];
             [p->visus setLayer:p->stratum];
             [p->visus setWantsLayer:YES];
+#endif
           }
             bene = p->agmen
                 && (p->stratum || p->fixa_latitudo > ZEPHYRUM)
@@ -1180,9 +1204,11 @@ pictrix_destruere (
         _metam_solvere(p);
         si (p->stratum)
         {
+#if !TARGET_OS_IPHONE
             /* visus ad picturam fenestrae propriam redit */
             [p->visus setLayer:nil];
             [p->visus setWantsLayer:NO];
+#endif
             [p->stratum release];
             p->stratum = nil;
         }
@@ -1276,6 +1302,43 @@ pictrix_quadrum_incipere (
     redde VERUM;
 }
 
+/* Ubi tabula in meta cadat. macOS: metam totam implet. iOS: schirmus
+ * forma alia est (XIX.V : IX) et incisuram in margine habet; tabula
+ * formam suam servat, altitudinem aut latitudinem implet, media est. */
+interior vacuum
+_tabulae_aream (
+             constans Pictrix* p,
+    constans TabulaPixelorum* tabula,
+                         i32* x,
+                         i32* y,
+                         i32* latitudo,
+                         i32* altitudo)
+{
+    *x         = ZEPHYRUM;
+    *y         = ZEPHYRUM;
+    *latitudo  = (i32)p->latitudo;
+    *altitudo  = (i32)p->altitudo;
+#if TARGET_OS_IPHONE
+    {
+        i32 l = (i32)tabula->latitudo;
+        i32 a = (i32)tabula->altitudo;
+
+        si (*latitudo * a > *altitudo * l)
+        {
+            *latitudo  = *altitudo * l / a;
+            *x         = ((i32)p->latitudo - *latitudo) / II;
+        }
+        alioquin
+        {
+            *altitudo  = *latitudo * a / l;
+            *y         = ((i32)p->altitudo - *altitudo) / II;
+        }
+    }
+#else
+    (vacuum)tabula;
+#endif
+}
+
 b32
 pictrix_tabulam_pingere (
                      Pictrix* p,
@@ -1283,6 +1346,10 @@ pictrix_tabulam_pingere (
                          b32  miscere)
 {
     MTLViewport visus;
+            i32 area_x;
+            i32 area_y;
+            i32 area_latitudo;
+            i32 area_altitudo;
 
     si (!p || !p->meta || !p->in_quadro || !tabula || !tabula->pixela
         || tabula->latitudo == ZEPHYRUM || tabula->altitudo == ZEPHYRUM)
@@ -1333,10 +1400,12 @@ pictrix_tabulam_pingere (
             redde FALSUM;
         }
         p->scriptor_usus  = VERUM;
-        visus.originX     = 0.0;
-        visus.originY  = 0.0;
-        visus.width    = (double)p->latitudo;
-        visus.height   = (double)p->altitudo;
+        _tabulae_aream(p, tabula, &area_x, &area_y, &area_latitudo,
+            &area_altitudo);
+        visus.originX  = (double)area_x;
+        visus.originY  = (double)area_y;
+        visus.width    = (double)area_latitudo;
+        visus.height   = (double)area_altitudo;
         visus.znear    = 0.0;
         visus.zfar     = 1.0;
         [p->scriptor setViewport:visus];
@@ -2502,6 +2571,10 @@ pictrix_tabulae_locus (
 {
     i32 dexter;
     i32 imus_margo;
+    i32 area_x;
+    i32 area_y;
+    i32 area_latitudo;
+    i32 area_altitudo;
 
     si (   !p || !tabula || !metae_x || !metae_y || !metae_latitudo
         || !metae_altitudo || p->latitudo == ZEPHYRUM
@@ -2510,12 +2583,17 @@ pictrix_tabulae_locus (
     {
         redde FALSUM;
     }
-    /* tabula totam metam implet; margines singuli feruntur, ne
-     * rectangula vicina hient */
-    dexter      = (x + latitudo) * p->latitudo / (i32)tabula->latitudo;
-    imus_margo  = (y + altitudo) * p->altitudo / (i32)tabula->altitudo;
-    *metae_x         = x * p->latitudo / (i32)tabula->latitudo;
-    *metae_y         = y * p->altitudo / (i32)tabula->altitudo;
+    _tabulae_aream(p, tabula, &area_x, &area_y, &area_latitudo,
+        &area_altitudo);
+    /* margines singuli feruntur, ne rectangula vicina hient */
+    dexter      = area_x
+        + (x + latitudo) * area_latitudo / (i32)tabula->latitudo;
+    imus_margo  = area_y
+        + (y + altitudo) * area_altitudo / (i32)tabula->altitudo;
+    *metae_x         = area_x
+        + x * area_latitudo / (i32)tabula->latitudo;
+    *metae_y         = area_y
+        + y * area_altitudo / (i32)tabula->altitudo;
     *metae_latitudo  = dexter - *metae_x;
     *metae_altitudo  = imus_margo - *metae_y;
     redde VERUM;

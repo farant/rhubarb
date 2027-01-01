@@ -89,3 +89,13 @@ Smoke run on the Alienware 2026-12-23, twice: clock 5856 -> 141696
 (2.83 s), 8/8 commands, 8/8 voices finished, census tarda 0 / irrita 0
 / amissa 0 / nuntii amissi 0, apex 0.836 (the same apex as the Mac
 run). Claude cannot hear: whether it sounds right is Fran's to judge.
+
+## 2026-12-31: sound on the iPhone
+
+- `lib/auditus_ios.m` includes `lib/auditus_macos.m`; differences are
+  `TARGET_OS_IPHONE`: RemoteIO unit, AVAudioSession "ambient" (obeys
+  the silent switch, does not stop other music), latency from the
+  session.
+- The unit is stopped when the app goes to the background and started
+  again when it is active, and after an interruption such as a call.
+- Checked in the simulator with `-sonus 0`: device opens, 485 frames.
