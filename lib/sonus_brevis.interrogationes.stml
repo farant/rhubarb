@@ -16,4 +16,14 @@
       effect's name is found later it is used instead, with no code
       change.</responsum>
   </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I keep many short sounds at once from getting overwhelming?
+    <responsum symbolum="sonus_concursus_lucrum" via="lib/harena_sonus.c">Keep
+      one SonusConcursus for the family of sounds and one s64 per sound.
+      Before playing, call sonus_concursus_lucrum with
+      auditus_momentum(): a single hit gets 1, each further one in a
+      crowd gets less, and the same sound repeated within an eighth of a
+      second gets 0, so do not play it.</responsum>
+  </interrogatio>
 </interrogationes>
