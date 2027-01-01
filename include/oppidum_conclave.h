@@ -63,6 +63,23 @@ oppidum_conclave_intratur (
                          f32  i_z,
                          b32* tacet);
 
+/* ansa valvae foris: a medio ad sinistram intrantis, supra limen, ante
+ * parietem. Et statua oppidi et manus personae hanc legunt */
+#define OPPIDUM_ANSAE_LATUS      0.5f
+#define OPPIDUM_ANSAE_ALTITUDO   1.0f
+#define OPPIDUM_ANSAE_ANTE       0.16f
+
+/* an persona ad ianuam  iens iam ansam petat; argumenta ut supra.
+ * @ansa: x y z in mundo */
+b32
+oppidum_conclave_ansam_petit (
+    constans OppidumConclave* q,
+                constans f32* p,
+                constans f32* corpus,
+                         f32  i_x,
+                         f32  i_z,
+                         f32* ansa);
+
 /* gyrus oculi (gradus) quo "deorsum" a domo ducit, ut in conclavi */
 f32
 oppidum_conclave_gyrus_foris (

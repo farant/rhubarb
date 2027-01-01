@@ -604,6 +604,7 @@ that file follows.
 | `pedes` | Feet follow slopes and stairs under any walking movement: soles tilt, knees bend, the hips follow softly. Looks only. | `pedes_aptare(&p, &s, matrices, &locatio, solum, ctx, in_solo, dt)` |
 | `vultus_lusoris` | Turns the head of the player's figure to whoever is talking, smoothly and within its neck limits. | `vultus_lusoris_aptare(v, tituli, ms, &oculi, &l)` |
 | `otium_lusoris` | After the player has stood still a while, plays one of the character's own idle moves, never the same twice in a row, and stops at once without a jump. | `otium_lusoris_aptare(o, ms, vacat, &l)` |
+| `manus_lusoris` | Lets the player's figure reach for a thing in the world, such as a door handle: the hand goes there smoothly and the elbow follows. | `manus_lusoris_aptare(m, tituli, ms, 0, &ansa, &l)` |
 
 ### `sagittarius`
 
