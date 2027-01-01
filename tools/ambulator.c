@@ -799,7 +799,9 @@ nomen enumeratio {
     IUSSUM_UNDA,
     IUSSUM_ARTES,
     IUSSUM_INDEX,
-    IUSSUM_CHARTA
+    IUSSUM_CHARTA,
+    IUSSUM_HORTUS,
+    IUSSUM_ORNATUS
 } IussumRotae;
 
 hic_manens constans character* constans ICON_CASTRORUM[XVI] = {
@@ -935,6 +937,25 @@ hic_manens constans character* constans ICON_INDICIS[XVI] = {
     "................"
 };
 
+hic_manens constans character* constans ICON_HORTI[XVI] = {
+    "................",
+    "......####......",
+    "....########....",
+    "...##########...",
+    "...####oo####...",
+    "..###oooooo###..",
+    "..#####oo#####..",
+    "..####oooo####..",
+    "..###oo##oo###..",
+    "..###o####o###..",
+    "..############..",
+    ".o############o.",
+    ".oo##########oo.",
+    "oooooo####oooooo",
+    "..oooooooooooo..",
+    "................"
+};
+
 /* hostis tam prope est ut nemo dormiat */
 interior b32
 _hostis_prope (
@@ -1008,6 +1029,36 @@ _castrorum_negatio (
         : "No level ground for a fire here";
 }
 
+/* cur hortus lapidum inventorum nunc adiri non possit; NIHIL: potest */
+interior constans character*
+_horti_negatio (
+    constans Cursus* cursus)
+{
+    constans character* causa = ambulator_occupatio(cursus);
+
+    si (causa)
+    {
+        redde causa;
+    }
+    si (ambulator_unda_tenet(&cursus->unda))
+    {
+        redde "Stop surfing first";
+    }
+    si (ambulator_aliger_tenet(&cursus->aliger))
+    {
+        redde "Land first";
+    }
+    si (!cursus->litterae)
+    {
+        redde "The garden is closed";
+    }
+    redde eruditio_signa_numerare(&cursus->possessiones.eruditio,
+            LINGUA_IAPONICA) > ZEPHYRUM
+        || eruditio_signa_numerare(&cursus->eruditio_addita,
+            LINGUA_IAPONICA) > ZEPHYRUM ? NIHIL
+        : "Find a mossy stone first";
+}
+
 /* iussa quae rota ostendit: linea una per iussum. Titulus brevis
  * (VIII litterae), causa cur nunc non liceat aut NIHIL */
 interior vacuum
@@ -1027,6 +1078,8 @@ _iussa_rotae_ponere (
     (vacuum)rota_addere(r, "Map", ICON_CHARTAE,
         _charta_licet(cursus) ? NIHIL : "No map of this place",
         IUSSUM_CHARTA);
+    (vacuum)rota_addere(r, "Garden", ICON_HORTI, _horti_negatio(cursus),
+        IUSSUM_HORTUS);
     si (cursus->aliger_valet)
     {
         (vacuum)rota_addere(r, "Flyer", ICON_ALIGERI, occupatio
@@ -1034,16 +1087,22 @@ _iussa_rotae_ponere (
             : ambulator_aliger_tenet(&cursus->aliger)
                 ? "You are flying already" : NIHIL, IUSSUM_ALIGER);
     }
-    (vacuum)rota_addere(r, "Skills", ICON_ARTIUM, NIHIL, IUSSUM_ARTES);
-    (vacuum)rota_addere(r, "Cannon", ICON_TORMENTI, occupatio
-        ? occupatio : _vehitur(cursus) ? "Not while riding" : NIHIL,
-        IUSSUM_TORMENTUM);
+    /* novem iussis duo ima iuxta stant: alterum verbum breve sit */
     si (cursus->undae_valet)
     {
         (vacuum)rota_addere(r, "Surf", ICON_UNDAE, occupatio
             ? occupatio : cursus->aliger_valet
                 && ambulator_aliger_tenet(&cursus->aliger)
                 ? "Land first" : NIHIL, IUSSUM_UNDA);
+    }
+    (vacuum)rota_addere(r, "Cannon", ICON_TORMENTI, occupatio
+        ? occupatio : _vehitur(cursus) ? "Not while riding" : NIHIL,
+        IUSSUM_TORMENTUM);
+    (vacuum)rota_addere(r, "Skills", ICON_ARTIUM, NIHIL, IUSSUM_ARTES);
+    si (cursus->ornatus.forma)
+    {
+        (vacuum)rota_addere(r, ornatus_iussum(&cursus->ornatus),
+            cursus->ornatus.forma->icon, NIHIL, IUSSUM_ORNATUS);
     }
     /* index mundorum et generum, quem Tab olim aperiebat */
     (vacuum)rota_addere(r, "Worlds", ICON_INDICIS, NIHIL, IUSSUM_INDEX);
@@ -1058,6 +1117,23 @@ _personam_sistere (
     mundus_latus_focus_amissus(&cursus->ambulator.latus);
     cursus->longe_tenta = FALSUM;
     ambulator_pingendum_ponere(&cursus->ambulator);
+}
+
+/* crux deorsum aut rota: ornatus personae, si quem habet. Statim in
+ * plagulam */
+interior vacuum
+_ornatum_mutare (
+    Cursus* cursus)
+{
+    si (!ornatus_mutare(&cursus->ornatus))
+    {
+        redde;
+    }
+    cursus->possessiones.ornatus = cursus->ornatus.alter ? I : ZEPHYRUM;
+    _possessiones_condere(cursus);
+    ambulator_pingendum_ponere(&cursus->ambulator);
+    ambulator_notare(cursus, cursus->ornatus.alter ? "ornatus: alter"
+        : "ornatus: primus");
 }
 
 interior vacuum
@@ -1202,9 +1278,9 @@ _telum_aliud (
 
 /* BULLAE SUB CAELO, quas ambulator aliter legit (@pressae: modo
  * depressae). Y telum promit et condit, LB et RB telum mutant; crux
- * deorsum tormentum est (Y ambulatori), crux dextra machinam volantem
- * vocat (_bullas_aligeri), crux sinistra rotam
- * iussuum aperit (_bullam_temporis_capere). Telo prompto RT iacit et LT
+ * dextra machinam volantem vocat (_bullas_aligeri), crux sinistra rotam
+ * iussuum aperit, crux deorsum ornatum personae mutat
+ * (_bullam_temporis_capere); tormentum in rota est. Telo prompto RT iacit et LT
  * adducit: tum persona sponte currit nisi iacit aut adducit */
 interior i32
 _bullas_teli (
@@ -1214,8 +1290,8 @@ _bullas_teli (
                         i32  pressae)
 {
     i32 aliae = bullae & (BITUM(SUPERA) | BITUM(UMERUS_SINISTER)
-        | BITUM(UMERUS_DEXTER) | BITUM(CRUX_DEORSUM)
-        | BITUM(CRUX_SINISTRA) | BITUM(CRUX_DEXTRA));
+        | BITUM(UMERUS_DEXTER) | BITUM(CRUX_SINISTRA)
+        | BITUM(CRUX_DEXTRA));
     i32 fructus = bullae ^ aliae;
 
     si (pressae & BITUM(SUPERA))
@@ -1227,7 +1303,6 @@ _bullas_teli (
         _telum_aliud(cursus,
             (pressae & BITUM(UMERUS_SINISTER)) != ZEPHYRUM);
     }
-    fructus |= (aliae & BITUM(CRUX_DEORSUM)) ? BITUM(SUPERA) : ZEPHYRUM;
     fructus |= (aliae & BITUM(CRUX_SINISTRA)) ? BITUM(UMERUS_SINISTER)
         : ZEPHYRUM;
     fructus |= (aliae & BITUM(CRUX_DEXTRA)) ? BITUM(UMERUS_DEXTER)
@@ -1320,14 +1395,14 @@ _clavem_electionis (
               Cursus* cursus,
     constans Eventus* e)
 {
-    si (!cursus->in_electione)
-    {
-        redde FALSUM;
-    }
     si (cursus->in_horto)
     {
         hortus_eventum(cursus->hortus, e);
         redde VERUM;
+    }
+    si (!cursus->in_electione)
+    {
+        redde FALSUM;
     }
     si (e->genus == EVENTUS_CLAVIS_DEPRESSUS)
     {
@@ -1342,16 +1417,16 @@ _notitiam_electionis (
                        Cursus* cursus,
     constans ModeramenNotitia* n)
 {
-    si (!cursus->in_electione)
-    {
-        redde FALSUM;
-    }
     si (cursus->in_horto)
     {
         hortus_notitia(cursus->hortus, n);
         cursus->bulla_intus      = VERUM;
         cursus->bullae_temporis  = n->lectio.bullae;
         redde VERUM;
+    }
+    si (!cursus->in_electione)
+    {
+        redde FALSUM;
     }
     si (   n->genus         == MODERAMEN_NOTITIA_MUTATA
         && n->lectio.bullae != ZEPHYRUM)
@@ -1424,6 +1499,7 @@ _bullam_temporis_capere (
     i32 ictus   = signum;
     i32 arbor   = (i32)I << MODERAMEN_BULLA_BACULUS_DEXTER;
     i32 rota    = (i32)I << MODERAMEN_BULLA_CRUX_SINISTRA;
+    i32 ornatus = (i32)I << MODERAMEN_BULLA_CRUX_DEORSUM;
     i32 exitus  = (i32)I << MODERAMEN_BULLA_DEXTRA;
     i32 capta   = ZEPHYRUM;
     i32 pressae;
@@ -1469,6 +1545,11 @@ _bullam_temporis_capere (
     {
         _tempus_mutare_incipere(cursus);
     }
+    si (   (notitia->lectio.bullae & ornatus)
+        && !(cursus->bullae_temporis & ornatus))
+    {
+        _ornatum_mutare(cursus);
+    }
     si (   (notitia->lectio.bullae & arbor)
         && !(cursus->bullae_temporis & arbor))
     {
@@ -1493,7 +1574,7 @@ _bullam_temporis_capere (
     notitia->lectio.bullae   = _bullas_aligeri(cursus,
         notitia->lectio.bullae, pressae);
     notitia->lectio.bullae   ^= notitia->lectio.bullae
-        & (signum | ictus | arbor | rota);
+        & (signum | ictus | arbor | rota | ornatus);
     si (cursus->pugna_valet)
     {
         notitia->lectio.bullae = _bullas_teli(cursus, &notitia->lectio,
@@ -1524,6 +1605,11 @@ _hypogeum_intrare (
 /* sub velo nigro: in conclave aut foras */
 interior vacuum
 _ostium_transire (
+    Cursus* cursus);
+
+/* sub velo nigro: e mundo in hortum lapidum */
+interior vacuum
+_hortum_e_mundo_intrare (
     Cursus* cursus);
 
 /* velum et dies per 'ms' promovet. Redde: VERUM si quadrum denuo
@@ -1581,6 +1667,12 @@ _tempus_curare (
             {
                 cursus->intrandum = FALSUM;
                 _hypogeum_intrare(cursus);
+                redde VERUM;
+            }
+            si (cursus->hortus_petitur)
+            {
+                cursus->hortus_petitur = FALSUM;
+                _hortum_e_mundo_intrare(cursus);
                 redde VERUM;
             }
             si (cursus->conclave_intrandum || cursus->conclave_exeundum)
@@ -9331,7 +9423,7 @@ _quadrum (
     s64 praesentationis  = ZEPHYRUM;
 
     b32 stat             = cursus->in_hypogeo || cursus->in_electione
-        || cursus->in_conclavi;
+        || cursus->in_horto || cursus->in_conclavi;
 
     _loci_tempus_numerare(cursus, ante);
     si (cursus->quadri_singuli)
@@ -11546,6 +11638,8 @@ _servatum_aperire (
             " est; hoc cursu artes novae non servantur\n", via);
     }
     _chartam_reddere(cursus);
+    ornatus_ponere(&cursus->ornatus, cursus->ornatus.forma,
+        cursus->possessiones.ornatus != ZEPHYRUM);
     redde cursus->servatae != NIHIL;
 }
 
@@ -11564,6 +11658,8 @@ _personam_ludi_ponere (
         fprintf(stderr, "ambulator: persona '%s' in volumine deest\n",
             p->statua);
     }
+    ornatus_ponere(&cursus->ornatus, ornatus_forma(p ? p->titulus
+        : NIHIL), cursus->possessiones.ornatus != ZEPHYRUM);
 }
 
 /* locus in quo lusor ultimum stetit huius mundi est */
@@ -11854,6 +11950,60 @@ _electum_intrare (
     _velum_electi_aperire(cursus);
 }
 
+/* FALSUM: pictura aut fons deest */
+interior b32
+_hortum_parare (
+    Cursus* cursus)
+{
+    si (!cursus->hortus && cursus->litterae)
+    {
+        cursus->hortus = hortus_picturam_creare(cursus->piscina,
+            cursus->pro.pictrix, cursus->pro.sp, &cursus->bibliotheca,
+            cursus->sonus.apertus ? &cursus->sonus : NIHIL,
+            cursus->litterae);
+    }
+    si (!cursus->hortus)
+    {
+        fprintf(stderr, "ambulator: hortus parari non potest\n");
+        redde FALSUM;
+    }
+    redde VERUM;
+}
+
+/* possessiones iam personae huius sunt */
+interior vacuum
+_hortum_incipere (
+    Cursus* cursus,
+       i32  persona)
+{
+    cursus->eruditio_horti = cursus->possessiones.eruditio;
+    eruditio_unire(&cursus->eruditio_horti, &cursus->eruditio_addita);
+    hortum_intrare(cursus->hortus,
+        eruditio_signa_numerare(&cursus->eruditio_addita,
+            LINGUA_IAPONICA) > ZEPHYRUM ? &cursus->eruditio_horti
+            : &cursus->possessiones.eruditio, persona);
+    cursus->hortus_petitur  = FALSUM;
+    cursus->in_horto        = VERUM;
+    cursus->velum           = 0.0f;    /* hortus velum suum habet */
+    ambulator_notare(cursus, "hortus: intus");
+}
+
+interior vacuum
+_hortum_e_mundo_intrare (
+    Cursus* cursus)
+{
+    si (!_hortum_parare(cursus))
+    {
+        redde;                         /* velum iterum aperitur */
+    }
+    _personam_sistere(cursus);
+    _hortum_incipere(cursus, _index_personae(cursus));
+    hortus_per_moderamen_ponere(cursus->hortus,
+        cursus->rota.per_moderamen);
+    cursus->veli_status = VELUM_NULLUM;
+    _cursorem_ponere(cursus, VERUM);
+}
+
 /* sub velo nigro: servatum personae electae aperitur, hortus lapidum
  * eius patet. Cum -kana hortus litteras quoque additas monstrat, sed
  * tum nihil horti servatur */
@@ -11866,34 +12016,14 @@ _hortum_intrare (
 
     strcpy(via, cursus->electio->via);
     persona = ambulator_electio_persona(cursus->electio);
-    si (!cursus->hortus && cursus->litterae)
+    si (!_hortum_parare(cursus) || !_servatum_aperire(cursus, via))
     {
-        cursus->hortus = hortus_picturam_creare(cursus->piscina,
-            cursus->pro.pictrix, cursus->pro.sp, &cursus->bibliotheca,
-            cursus->sonus.apertus ? &cursus->sonus : NIHIL,
-            cursus->litterae);
-    }
-    si (!cursus->hortus || !_servatum_aperire(cursus, via))
-    {
-        si (!cursus->hortus)
-        {
-            fprintf(stderr, "ambulator: hortus parari non potest\n");
-        }
         _servatum_claudere(cursus);
         _electionem_monstrare(cursus, via);
         redde;
     }
-    cursus->eruditio_horti = cursus->possessiones.eruditio;
-    eruditio_unire(&cursus->eruditio_horti, &cursus->eruditio_addita);
-    hortum_intrare(cursus->hortus,
-        eruditio_signa_numerare(&cursus->eruditio_addita,
-            LINGUA_IAPONICA) > ZEPHYRUM ? &cursus->eruditio_horti
-            : &cursus->possessiones.eruditio, persona);
-    cursus->electio_intrat  = FALSUM;
-    cursus->hortus_petitur  = FALSUM;
-    cursus->in_horto        = VERUM;
-    cursus->velum           = 0.0f;    /* hortus velum suum habet */
-    ambulator_notare(cursus, "hortus: intus");
+    cursus->electio_intrat = FALSUM;
+    _hortum_incipere(cursus, persona);
 }
 
 interior vacuum
@@ -11915,10 +12045,21 @@ _hortum_agere (
     {
         redde;
     }
+    ambulator_notare(cursus, "hortus: foras");
+    si (!cursus->in_electione)
+    {
+        /* in mundum: persona ubi stetit adhuc stat */
+        cursus->in_horto      = FALSUM;
+        cursus->velum         = 1.0f;
+        cursus->velum_celere  = VERUM;
+        cursus->veli_status   = VELUM_APERITUR;
+        _cursorem_ponere(cursus, FALSUM);
+        _personam_sistere(cursus);
+        redde;
+    }
     _servatum_claudere(cursus);
     _electionem_monstrare(cursus, cursus->electio->via);
     cursus->velum = 1.0f;              /* _electionem_agere aperit */
-    ambulator_notare(cursus, "hortus: foras");
 }
 
 /* gradus quadri dum index patet; terra circa locum initii interim
@@ -12098,6 +12239,17 @@ _iussum_rotae_perficere (
                 = cursus->rota.per_moderamen;
         }
         frange;
+    casus IUSSUM_HORTUS:
+        si (!_horti_negatio(cursus))
+        {
+            cursus->hortus_petitur  = VERUM;
+            cursus->velum_celere    = VERUM;
+            cursus->veli_status     = VELUM_CLAUDITUR;
+        }
+        frange;
+    casus IUSSUM_ORNATUS:
+        _ornatum_mutare(cursus);
+        frange;
     casus IUSSUM_INDEX:
         memset(&e, ZEPHYRUM, magnitudo(e));
         e.genus               = EVENTUS_CLAVIS_DEPRESSUS;
@@ -12254,6 +12406,16 @@ _gradum_facere (
     si (cursus->in_electione)
     {
         _electionem_agere(cursus, optiones, ms);
+        redde VERUM;
+    }
+    si (ornatus_gradui(&cursus->ornatus, ms))
+    {
+        ambulator_pingendum_ponere(&cursus->ambulator);
+    }
+    si (cursus->in_horto)
+    {
+        _mundum_stantem_curare(cursus, ms);
+        _hortum_agere(cursus, ms);
         redde VERUM;
     }
     si (cursus->in_hypogeo)

@@ -664,6 +664,12 @@ overworld keeps, a dungeon borrows and gives back, and one file remembers.
 |---|---|---|
 | `personae_ludi` | The characters you can play, in the fight room and in the walker: name, model file, reach. | `personam_ludi_invenire("golem")` |
 
+### `ornatus_lusoris`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `ornatus_lusoris` | The one change of looks a character can have, such as a hood up or down: one row per character, D-pad down and the command wheel switch it, the save keeps it. The character's own drawing reads `pars`, 0 to 1. | `ornatus_ponere(&o, ornatus_forma("arctic-fox"), saved)`, then `ornatus_gradui(&o, ms)` each frame |
+
 ### `gigas_pictura`
 
 | Module | What it is for | Start with |

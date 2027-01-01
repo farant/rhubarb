@@ -33,6 +33,7 @@
 #define CHARTAE_TITULUS  "possessiones.charta"
 #define CHARTAE_INSULAE_TITULUS "possessiones.charta_insulae"
 #define CIRCULORUM_TITULUS "possessiones.circuli"
+#define ORNATUS_TITULUS  "possessiones.ornatus"
 #define EXEMPLARIA_MAXIMA  CXXVIII
 #define SCHEDA           LXIV
 #define VIA_MENSURA      (LUDUS_SERVATUS_VIA_MAXIMA + XXXII)
@@ -82,6 +83,8 @@ hic_manens constans ConstitutioDeclaratio VALORES[] = {
         "Best score in the surfing rings"),
     VALOR_NUMERUS(EXPERIENTIAE_TITULUS,
         "Experience collected towards the next level"),
+    VALOR_NUMERUS(ORNATUS_TITULUS,
+        "Whether the character's costume is changed, such as the hood"),
     VALOR_NUMERUS(GRADUS_TITULUS, "Which additions this save has seen")
 };
 
@@ -402,6 +405,8 @@ _legere (
         CHARTAE_INSULAE_TITULUS));
     (vacuum)circuli_notam_legere(&p->circuli, _textus(s,
         CIRCULORUM_TITULUS));
+    p->ornatus = _numerus(s, ORNATUS_TITULUS) != ZEPHYRUM ? I
+        : ZEPHYRUM;
     artes      = _textus(s, ARTES_TITULUS);
     arcus      = _textus(s, ARCUS_TITULUS);
     ictus      = _textus(s, ICTUS_TITULUS);
@@ -760,6 +765,8 @@ possessiones_servare (
     circuli_notam_scribere(&p->circuli, circuli);
     constitutio_grex_ponere(grex, CIRCULORUM_TITULUS,
         constitutio_valor_crudus(_ch(circuli)));
+    constitutio_grex_ponere(grex, ORNATUS_TITULUS,
+        constitutio_valor_numerus(p->ornatus));
     si (!possessiones_artes_ignotae(s))
     {
         artes_arcum_scribere(&p->artes, arcus);
