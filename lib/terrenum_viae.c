@@ -64,6 +64,8 @@ structura TerrenumVias {
           s32  viarum;
 TerrenumViaeTransitus* transitus;
           s32  transituum;
+TerrenumViarumLocus  loca[TERRENUM_VIARUM_LOCI_MAXIMI];
+          s32  locorum;
 };
 
 nomen structura {
@@ -565,6 +567,7 @@ terrenum_vias_parare (
     v->z0           = (f32)z0;
     v->latus        = (latus + CELLA - I) / CELLA;
     v->viarum       = o->viarum;
+    v->locorum      = ZEPHYRUM;
     v->segmentorum  = ZEPHYRUM;
     v->segmenta = (Segmentum*)piscina_allocare_ordinatum(piscina,
         (memoriae_index)(summa + I) * magnitudo(Segmentum), VIII);
@@ -765,6 +768,49 @@ terrenum_vias_transitus (
         *numerus = v ? v->transituum : ZEPHYRUM;
     }
     redde v && v->transituum > ZEPHYRUM ? v->transitus : NIHIL;
+}
+
+s32
+terrenum_vias_genus (
+    constans TerrenumVias* v,
+                      s32  index)
+{
+    si (   !v || index < ZEPHYRUM || index >= v->viarum
+        || v->via_primum[index] >= v->via_primum[index + I])
+    {
+        redde -I;
+    }
+    redde v->segmenta[v->via_primum[index]].genus;
+}
+
+b32
+terrenum_vias_locum_addere (
+    TerrenumVias* v,
+             f32  x,
+             f32  z,
+             i32  genus)
+{
+    si (!v || v->locorum >= (s32)TERRENUM_VIARUM_LOCI_MAXIMI)
+    {
+        redde FALSUM;
+    }
+    v->loca[v->locorum].x      = x;
+    v->loca[v->locorum].z      = z;
+    v->loca[v->locorum].genus  = genus;
+    v->locorum++;
+    redde VERUM;
+}
+
+constans TerrenumViarumLocus*
+terrenum_vias_loca (
+    constans TerrenumVias* v,
+                      s32* numerus)
+{
+    si (numerus)
+    {
+        *numerus = v ? v->locorum : ZEPHYRUM;
+    }
+    redde v && v->locorum > ZEPHYRUM ? v->loca : NIHIL;
 }
 
 f32

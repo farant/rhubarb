@@ -59,6 +59,8 @@ enumeratio {
     CHARTA_SIGNUM_CASTELLUM,
     CHARTA_SIGNUM_CASTRA,
     CHARTA_SIGNUM_ANTRUM,
+    CHARTA_SIGNUM_OPPIDUM,      /* domus circa turrim */
+    CHARTA_SIGNUM_PORTUS,       /* ancora */
     CHARTA_SIGNA
 };
 
