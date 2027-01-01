@@ -57,6 +57,7 @@
  * numerantur: 'omissae' */
 #define AMBULATOR_SCHISTI_VICINAE   XII
 #define AMBULATOR_SCHISTI_LOCULI    XXIV
+#define AMBULATOR_SCHISTI_INITIO    IV  /* operarii ante ludum */
 #define AMBULATOR_SCHISTI_TEXTURAE  VI
 
 /* quanto ultra radium tesserarum forma iam struatur, et quanto
@@ -150,7 +151,9 @@ nomen vacuum (*AmbulatorSchistiDimissio)(
              vacuum* contextus,
     constans Statua* statua);
 
-nomen structura {
+nomen structura AmbulatorSchisti AmbulatorSchisti;
+
+structura AmbulatorSchisti {
                          b32  valet;
        AmbulatorSchistiLocus* loca;
                          i32  locorum;
@@ -159,6 +162,13 @@ nomen structura {
                          f32  radius;    /* tesserarum, unitates */
                        Imago  texturae[AMBULATOR_SCHISTI_TEXTURAE];
                          i32  texturarum;
+    /* imagines ab operario fiunt dum ludus cetera parat; ante opus
+     * primum accipiuntur (et ante: texturarum ZEPHYRUM) */
+             OpificisTessera  texturae_petitae;
+            AmbulatorSchisti* texturae_ab;   /* petra eadem, aut NIHIL */
+                         b32  texturae_desunt;
+       AmbulatorSchistiLocus  minima;
+                     Piscina* piscina;
                          f32  saxum[III]; /* color saxi terrae per
                                            * colorem schisti medium */
     AmbulatorSchistiDimissio  dimissio;
@@ -184,7 +194,7 @@ nomen structura {
              constans Statua* gressus[AMBULATOR_SCHISTI_VICINAE];
                          i32  numerus;
                          i32  omissae;   /* prope, sed loculus deest */
-} AmbulatorSchisti;
+};
 
 /*
  * ambulator_schisti_locum_ponere - locum insulae in solo statuere

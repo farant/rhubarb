@@ -102,3 +102,25 @@ without granite:
 What is left is the shapes themselves: a near one has 70 000 to 160 000
 triangles (7 to 16 MB) and keeps its woven copy for the renderer beside
 the original, which the collision reads.
+
+## 2027-01-01 - the start: three things that ran one after another
+
+Seconds spent before the game appears, found with a small timer:
+
+- the rock textures (most of ambulator_graniti_incipere) were made while
+  everything waited, although 2 to 6 s of other preparation follow before
+  anyone needs them. Now a worker makes them (_texturas_petere) and the
+  first use collects them (_texturas_accipere). The tors take the
+  textures of the domes (`texturae_ab`). With 0 workers all as before.
+- each shape's place was worked out in turn; now by four workers, results
+  taken in the old order.
+- at the start the near shapes were built one by one, because _curare
+  waited for each before sending the next. Now all are sent first, and
+  ambulator_schisti_omnia uses four workers of its own for that moment;
+  in the game it stays at one.
+- arboretum_saxa_gignere (granite boulders, older than the shapes) made
+  its 8 boulders in turn; now side by side. Geometry and textures are the
+  same byte for byte (compared once on the Mac).
+
+Mac: ambulator_graniti_incipere 830 ms -> 62 ms. One single large shape
+still takes 0.5 to 1.5 s; that is its own building time.

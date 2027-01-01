@@ -628,20 +628,29 @@ _lucem (
     redde pow(v / 255.0, 2.2);
 }
 
-/* color saxi terrae per colorem medium schisti: media omnium
- * materiarum @statua ex texturis suis, contra saxum in loco primo */
+nomen structura {
+        AmbulatorSchistiLocus minima;
+                        Imago texturae[AMBULATOR_SCHISTI_TEXTURAE];
+                          i32 texturarum;
+     AmbulatorSchistiStructor structor;
+} IngressusTexturarum;
+
+nomen structura {
+    Statua* statua;
+       f64  medius[III];    /* color linearis; 0: nullus */
+} ExitusTexturarum;
+
+/* media omnium materiarum @statua ex texturis suis */
 interior vacuum
-_saxum_mensurare (
-           AmbulatorSchisti* s,
-            constans Statua* statua,
-     constans TerrenumRegio* regio)
+_medium_mensurare (
+    constans Statua* statua,
+                f64* medius)
 {
-    TerrenumColores colores;
-                f64 summa[III];
-                f64 pondus = 0.0;
-                f64 lux[CCLVI];
-                i32 k;
-                i32 j;
+    f64 summa[III];
+    f64 pondus = 0.0;
+    f64 lux[CCLVI];
+    i32 k;
+    i32 j;
 
     summa[ZEPHYRUM] = summa[I] = summa[II] = 0.0;
     per (k = ZEPHYRUM; k < CCLVI; k++)
@@ -672,39 +681,127 @@ _saxum_mensurare (
         }
         pondus += (f64)pixela;
     }
-    terrenum_colores(regio, s->loca[ZEPHYRUM].x, s->loca[ZEPHYRUM].z,
-        &colores);
     per (k = ZEPHYRUM; k < III; k++)
     {
-        s->saxum[k] = summa[k] > 0.0
-            ? (f32)(_lucem((f64)colores.saxum[k]) * pondus / summa[k])
-            : 1.0f;
+        medius[k] = summa[k] > 0.0 ? summa[k] / pondus : 0.0;
     }
 }
 
-/* imagines schisti semel: forma minima gignitur, texturae servantur */
-interior b32
-_texturas_parare (
-                  AmbulatorSchisti* s,
-    constans AmbulatorSchistiLocus* minima,
-            constans TerrenumRegio* regio,
-                           Piscina* piscina)
+/* forma minima gignitur: imagines eius ceterae omnes habent */
+interior vacuum*
+_opus_texturarum (
+               constans vacuum* ingressus,
+                       Piscina* piscina,
+    constans OpificisContextus* contextus)
 {
-    Statua* statua = s->structor(minima, s->texturarum ? s->texturae
-        : NIHIL, s->texturarum, FALSUM, piscina);
-       i32 k;
+    constans IngressusTexturarum* i
+        = (constans IngressusTexturarum*)ingressus;
+    ExitusTexturarum* e = (ExitusTexturarum*)piscina_allocare(piscina,
+        magnitudo(ExitusTexturarum));
 
-    si (!statua || statua->texturarum > AMBULATOR_SCHISTI_TEXTURAE)
+    (vacuum)contextus;
+    si (!e)
     {
-        redde FALSUM;
+        redde NIHIL;
     }
-    s->texturarum = statua->texturarum;
-    per (k = ZEPHYRUM; k < statua->texturarum; k++)
+    e->statua = i->structor(&i->minima, i->texturarum ? i->texturae
+        : NIHIL, i->texturarum, FALSUM, piscina);
+    si (   !e->statua || e->statua->texturarum
+        > AMBULATOR_SCHISTI_TEXTURAE)
     {
-        s->texturae[k] = statua->texturae[k];
+        redde NIHIL;
     }
-    _saxum_mensurare(s, statua, regio);
-    redde VERUM;
+    _medium_mensurare(e->statua, e->medius);
+    redde e;
+}
+
+interior b32
+_texturas_petere (
+    AmbulatorSchisti* s)
+{
+    IngressusTexturarum ingressus;
+
+    memset(&ingressus, ZEPHYRUM, magnitudo(ingressus));
+    ingressus.minima      = s->minima;
+    ingressus.structor    = s->structor;
+    ingressus.texturarum  = s->texturarum;
+    memcpy(ingressus.texturae, s->texturae, magnitudo(s->texturae));
+    s->texturae_petitae   = opifices_mittere(s->opifices,
+        _opus_texturarum, &ingressus, magnitudo(ingressus),
+        PISCINA_EXITUS);
+    redde s->texturae_petitae != ZEPHYRUM;
+}
+
+/* imagines in piscinam nostram (vivunt quamdiu ludus), et color saxi
+ * terrae, 'saxum' iam linearis, per colorem medium earum */
+interior b32
+_texturas_metere (
+    AmbulatorSchisti* s)
+{
+                       vacuum* exitus   = NIHIL;
+                      Piscina* piscina  = NIHIL;
+    constans ExitusTexturarum* e;
+                          b32  bene;
+                          i32  k;
+
+    (vacuum)opifices_exspectare(s->opifices, s->texturae_petitae,
+        ZEPHYRUM);
+    bene = opifices_metere(s->opifices, s->texturae_petitae, &exitus,
+        &piscina) && exitus;
+    s->texturae_petitae  = ZEPHYRUM;
+    e                    = (constans ExitusTexturarum*)exitus;
+    per (k = ZEPHYRUM; bene && k < III; k++)
+    {
+        s->saxum[k] = e->medius[k] > 0.0
+            ? (f32)((f64)s->saxum[k] / e->medius[k]) : 1.0f;
+    }
+    per (k = s->texturarum; bene && k < e->statua->texturarum; k++)
+    {
+         constans Imago* t = &e->statua->texturae[k];
+         memoriae_index  n = (memoriae_index)t->latitudo
+             * (memoriae_index)t->altitudo * IV;
+
+        s->texturae[k]         = *t;
+        s->texturae[k].pixela  = (i8*)piscina_allocare(s->piscina, n);
+        bene                   = s->texturae[k].pixela != NIHIL;
+        si (bene)
+        {
+            memcpy(s->texturae[k].pixela, t->pixela, n);
+        }
+    }
+    si (bene)
+    {
+        s->texturarum = e->statua->texturarum;
+    }
+    si (piscina)
+    {
+        piscina_destruere(piscina);
+    }
+    redde bene;
+}
+
+/* ante opus primum. FALSUM: imagines desunt, copia valere desinit */
+interior b32
+_texturas_accipere (
+    AmbulatorSchisti* s)
+{
+    si (!s->texturae_desunt)
+    {
+        redde VERUM;
+    }
+    s->texturae_desunt = FALSUM;
+    si (s->texturae_ab && _texturas_accipere(s->texturae_ab))
+    {
+        s->texturarum = s->texturae_ab->texturarum;
+        memcpy(s->texturae, s->texturae_ab->texturae,
+            magnitudo(s->texturae));
+    }
+    si (   (!s->texturae_petitae && !_texturas_petere(s))
+        || !_texturas_metere(s))
+    {
+        s->valet = FALSUM;
+    }
+    redde s->valet;
 }
 
 b32
@@ -719,13 +816,22 @@ ambulator_schisti_inchoare (
           AmbulatorSchistiDimissio  dimissio,
                             vacuum* contextus)
 {
-    i32 k;
+    TerrenumColores colores;
+     OpificesNumeri numeri;
+                i32 k;
 
-    s->structor = structor;
-    si (   s->locorum == ZEPHYRUM
-        || !_texturas_parare(s, minima, regio, piscina))
+    s->structor  = structor;
+    s->minima    = *minima;
+    s->piscina   = piscina;
+    si (s->locorum == ZEPHYRUM)
     {
         redde FALSUM;
+    }
+    terrenum_colores(regio, s->loca[ZEPHYRUM].x, s->loca[ZEPHYRUM].z,
+        &colores);
+    per (k = ZEPHYRUM; k < III; k++)
+    {
+        s->saxum[k] = (f32)_lucem((f64)colores.saxum[k]);
     }
     per (k = ZEPHYRUM; k < s->locorum; k++)
     {
@@ -736,14 +842,22 @@ ambulator_schisti_inchoare (
 
         s->latissima = a > s->latissima ? a : s->latissima;
     }
-    s->vicinae    = s->vicinae ? s->vicinae : AMBULATOR_SCHISTI_VICINAE;
-    s->ante       = s->ante > 0.0f ? s->ante : AMBULATOR_SCHISTI_ANTE;
-    s->opifices   = opifices_creare(operarii, piscina);
-    s->radius     = radius;
-    s->dimissio   = dimissio;
-    s->contextus  = contextus;
-    s->valet      = s->opifices != NIHIL;
-    redde s->valet;
+    s->vicinae = s->vicinae ? s->vicinae : AMBULATOR_SCHISTI_VICINAE;
+    s->ante = s->ante > 0.0f ? s->ante : AMBULATOR_SCHISTI_ANTE;
+    s->opifices = opifices_creare(operarii, piscina);
+    s->radius = radius;
+    s->dimissio = dimissio;
+    s->contextus = contextus;
+    s->valet = s->opifices != NIHIL;
+    s->texturae_desunt = VERUM;
+    si (!s->valet || (!s->texturae_ab && !_texturas_petere(s)))
+    {
+        s->valet = FALSUM;
+        redde FALSUM;
+    }
+    /* sine filis opus iam factum est */
+    opifices_numeri(s->opifices, &numeri);
+    redde numeri.operarii > ZEPHYRUM || _texturas_accipere(s);
 }
 
 b32
@@ -1228,6 +1342,12 @@ _curare (
         {
             l = _loculus_loci(s, electa[i]);
         }
+    }
+    /* omnes missae antequam ulla exspectatur: operarii simul struunt */
+    per (i = ZEPHYRUM; i < numerus; i++)
+    {
+        AmbulatorSchistiLoculus* l = _loculus_loci(s, electa[i]);
+
         si (   l && l->status == AMBULATOR_SCHISTI_LABORAT
             && (omnes || spatia[i] < s->radius))
         {
@@ -1285,21 +1405,69 @@ _saltus_est (
     redde longe;
 }
 
+/* nullum opus in ordine: ordo mutari potest */
+interior b32
+_otiosa (
+    constans AmbulatorSchisti* s)
+{
+    OpificesNumeri numeri;
+               i32 k;
+
+    per (k = ZEPHYRUM; k < AMBULATOR_SCHISTI_LOCULI; k++)
+    {
+        si (s->loculi[k].status == AMBULATOR_SCHISTI_LABORAT)
+        {
+            redde FALSUM;
+        }
+    }
+    per (k = ZEPHYRUM; k < s->locorum; k++)
+    {
+        si (s->procul[k].status == AMBULATOR_SCHISTI_LABORAT)
+        {
+            redde FALSUM;
+        }
+    }
+    opifices_numeri(s->opifices, &numeri);
+    redde numeri.operarii > ZEPHYRUM;
+}
+
 vacuum
 ambulator_schisti_omnia (
     AmbulatorSchisti* s,
                  f32  x,
                  f32  z)
 {
-    b32 perfecta;
+    Opifices* proprii;
+     Piscina* piscina;
+         b32  perfecta;
 
-    si (!s || !s->valet)
+    si (!s || !s->valet || !_texturas_accipere(s))
     {
         redde;
     }
     (vacuum)_saltus_est(s, x, z);
+    /* lusor exspectat: operarii plures, in ludo pauci */
+    proprii  = s->opifices;
+    piscina  = _otiosa(s) ? piscina_generare_dynamicum(
+        "ambulator_schisti_omnia", PISCINA_EXITUS) : NIHIL;
+    si (piscina)
+    {
+        Opifices* multi = opifices_creare(AMBULATOR_SCHISTI_INITIO,
+            piscina);
+
+        s->opifices = multi ? multi : proprii;
+    }
     (vacuum)_prope_perficere(s, x, z);
     (vacuum)_curare(s, x, z, VERUM, &perfecta);
+    si (s->opifices != proprii)
+    {
+        opifices_destruere(s->opifices);
+        s->opifices = proprii;
+    }
+    si (piscina)
+    {
+        piscina_destruere(piscina);
+    }
 }
 
 b32
@@ -1312,7 +1480,7 @@ ambulator_schisti_curare (
     b32 perfecta;
     i32 k;
 
-    si (!s || !s->valet)
+    si (!s || !s->valet || !_texturas_accipere(s))
     {
         redde FALSUM;
     }
@@ -1428,7 +1596,7 @@ ambulator_schisti_procul_curare (
 {
     i32 k;
 
-    si (!s || !s->valet)
+    si (!s || !s->valet || !_texturas_accipere(s))
     {
         redde;
     }

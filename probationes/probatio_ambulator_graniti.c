@@ -741,6 +741,22 @@ _sectio_opera (
                 notae[k] = (notae[k] ^ (i32)o[i]) * 16777619U;
             }
         }
+        per (n = ZEPHYRUM; n < III; n++)
+        {
+            constans AmbulatorSchistiLocus* q = &g.formae.loca[n];
+
+            CREDO_VERUM (q->x == (f32)n * 150.0f);
+            CREDO_AEQUALIS_I32 (q->ora ? I : ZEPHYRUM,
+                q->genus == ORBIS_LOCUS_THOLUS ? I : ZEPHYRUM);
+            per (i = ZEPHYRUM; q->ora && i < AMBULATOR_SCHISTI_ORAE;
+                i++)
+            {
+                notae[k] = (notae[k] ^ (i32)(q->ora[i] * 1.0e6f))
+                    * 16777619U;
+            }
+            notae[k] = (notae[k] ^ (i32)(q->via * 100.0f)
+                ^ (i32)(q->clivus * 1.0e6f)) * 16777619U;
+        }
         CREDO_VERUM (g.formae.vicinae <= AMBULATOR_SCHISTI_VICINAE);
         ambulator_schisti_finire(&g.formae);
         ambulator_schisti_finire(&g.strues);
