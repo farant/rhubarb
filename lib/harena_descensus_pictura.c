@@ -1,15 +1,14 @@
 /* harena_descensus_pictura.c - vide harena_descensus_pictura.h */
 
 #include "harena_descensus_pictura.h"
-
-/* oculus in scaena: deorsum in schirmo est -x +z */
-#define SCAENAE_FOCUS 3.4f
 #include "harena_ludicrum.h"
 #include "harena_musica.h"
 #include "partes_forma.h"
 #include <math.h>
 #include <string.h>
 
+/* oculus in scaena: deorsum in schirmo est -x +z */
+#define SCAENAE_FOCUS 3.4f
 /* duo: ultra distantiam hanc oculus recedit */
 #define RECESSUS_AB   7.0f
 #define RECESSUS_PER  0.05f

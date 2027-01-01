@@ -44,6 +44,20 @@
 #define DUCIS_PRIMI_MORA 2.0f
 #define DUCIS_MORA       7.0f     /* post ducem missum */
 #define DUCIS_SOLI_MORA  2.0f     /* campus ducibus vacuus */
+#define DUCIS_VICTI_MORA 0.4f     /* duce victo; deinde rugit, venit */
+#define DUCIS_VARIETAS   5.0f     /* ne semper via proxima veniat */
+#define DUCIS_PROPE      9.0f     /* numquam propius nascitur */
+#define VIAE_GRADUS      0.5f
+/* quid oculus ludi videat (tools/harena.c, harena_mores.c): altitudo
+ * mundi visa, angulus, inclinatio. Paulo latius quam vere */
+#define VISUS_ALTUM      11.6f
+#define VISUS_SEMITANGENS 0.14054f  /* tan(8 gradus) */
+#define VISUS_SINUS      0.57358f   /* inclinatio 35 gradus */
+#define VISUS_COSINUS    0.81915f
+#define VISUS_LATIOR     1.9f       /* latitudo / altitudo */
+#define VISUS_MARGO      2.0f       /* oculus lusorem tarde sequitur */
+#define VISUS_RECEDIT_AB 7.0f       /* duo distantes */
+#define VISUS_RECEDIT    0.05f
 #define BINI_POST        II       /* tot victis bini veniunt */
 #define DUX_VIDET        11.0f
 #define DUX_AMITTIT      17.0f
@@ -548,6 +562,110 @@ harena_bellum_dux_auditur (
 }
 
 /* lapideus unus tantum simul: figura eius una est */
+b32
+harena_bellum_extra_visum (
+    constans HarenaBellum* b,
+           constans Pugna* pugna,
+                      f32  x,
+                      f32  z,
+                      f32  altitudo)
+{
+    constans PugnaAthleta* a        = pugna->athletae;
+                      b32  duo      = pugna->athletarum > I
+                          && !b->commilito.adest;
+                      f32  medium_x = a[ZEPHYRUM].x;
+                      f32  medium_z = a[ZEPHYRUM].z;
+                      f32  amplius  = 1.0f;
+                      f32  dextra;
+                      f32  sursum;
+                      f32  altum;
+                      f32  imum;
+                      f32  summum;
+                      f32  semialtum;
+
+    si (duo)
+    {
+        f32 d_x = a[I].x - a[ZEPHYRUM].x;
+        f32 d_z = a[I].z - a[ZEPHYRUM].z;
+        f32 d   = (f32)sqrt((f64)(d_x * d_x + d_z * d_z));
+
+        medium_x  += d_x * 0.5f;
+        medium_z  += d_z * 0.5f;
+        amplius   += d > VISUS_RECEDIT_AB ? (d - VISUS_RECEDIT_AB)
+            * VISUS_RECEDIT : 0.0f;
+    }
+    x       -= medium_x;
+    z       -= medium_z;
+    /* in schirmo: dextrorsum +x +z, sursum +x -z */
+    dextra  = (x + z) * 0.70711f;
+    sursum  = (x - z) * 0.70711f;
+    dextra  = dextra < 0.0f ? -dextra : dextra;
+    /* remotiora plus mundi ostendunt */
+    altum      = VISUS_ALTUM * amplius * 0.5f;
+    semialtum  = altum + sursum * VISUS_COSINUS * VISUS_SEMITANGENS;
+    imum       = sursum * VISUS_SINUS;
+    summum     = imum + altitudo * VISUS_COSINUS;
+    redde dextra > semialtum * VISUS_LATIOR + altitudo * 0.5f
+            + VISUS_MARGO
+        || imum > semialtum + VISUS_MARGO
+        || summum < -semialtum - VISUS_MARGO;
+}
+
+/* unde dux novus intret: via quaeque a lusore adversus flumen legitur
+ * donec schirmus finiatur; proxima fere eligitur, sed non @occupatus.
+ * Si nusquam, caput viae */
+interior i32
+_introitum_ducis (
+      HarenaBellum* b,
+    constans Pugna* p,
+               i32  occupatus,
+               f32  altitudo,
+               f32* x,
+               f32* z)
+{
+    i32 electus = HARENA_BELLI_TRAMITES;
+    f32 optimum = 1.0e6f;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < HARENA_BELLI_TRAMITES; k++)
+    {
+        constans Trames* t     = &b->campus.tramites[k];
+                    f32  iter  = trames_proximum(t, p->athletae[
+                        ZEPHYRUM].x, p->athletae[ZEPHYRUM].z, NIHIL);
+                    f32  favor = sors_f32(&b->sors) * DUCIS_VARIETAS;
+                    f32  loci_x;
+                    f32  loci_z;
+                    f32  d;
+
+        per (;;)
+        {
+            f32 d_x;
+            f32 d_z;
+
+            iter = iter < 1.0f ? 1.0f : iter;
+            trames_locus(t, iter, 0.0f, &loci_x, &loci_z);
+            d_x  = loci_x - p->athletae[ZEPHYRUM].x;
+            d_z  = loci_z - p->athletae[ZEPHYRUM].z;
+            d    = (f32)sqrt((f64)(d_x * d_x + d_z * d_z));
+            si (iter <= 1.0f || (d > DUCIS_PROPE
+                && harena_bellum_extra_visum(b, p, loci_x, loci_z,
+                    altitudo)))
+            {
+                frange;
+            }
+            iter -= VIAE_GRADUS;
+        }
+        si (k != occupatus && d + favor < optimum)
+        {
+            optimum  = d + favor;
+            electus  = k;
+            *x       = loci_x;
+            *z       = loci_z;
+        }
+    }
+    redde electus;
+}
+
 interior GigasGenus
 _genus_ducis (
     HarenaBellum* b)
@@ -570,6 +688,7 @@ _ducem_mittere (
     constans PugnaMores* mores)
 {
            i32 praesentes = ZEPHYRUM;
+           i32 cadavera   = ZEPHYRUM;
            i32 locus      = HARENA_BELLI_DUCES;
            i32 occupatus  = HARENA_BELLI_TRAMITES;
            i32 trames;
@@ -580,7 +699,11 @@ _ducem_mittere (
 
     per (k = ZEPHYRUM; k < HARENA_BELLI_DUCES; k++)
     {
-        si (b->duces[k].adest)
+        si (b->duces[k].adest && b->duces[k].actus == GIGAS_MORITUR)
+        {
+            cadavera++;
+        }
+        alioquin si (b->duces[k].adest)
         {
             praesentes++;
             occupatus = b->ducum_tramites[k];
@@ -596,20 +719,19 @@ _ducem_mittere (
         b->ducis_mora = DUCIS_SOLI_MORA;
     }
     si (   b->missi >= HARENA_BELLI_VINCENDI || b->ducis_mora > 0.0f
+        || locus == HARENA_BELLI_DUCES
         || praesentes >= (b->victi < BINI_POST ? I
         : HARENA_BELLI_DUCES))
     {
         redde;
     }
     genus   = _genus_ducis(b);
-    si (praesentes > ZEPHYRUM && !b->truces_licent)
+    si (praesentes + cadavera > ZEPHYRUM && !b->truces_licent)
     {
         redde;
     }
-    trames  = sors_intra(&b->sors, HARENA_BELLI_TRAMITES);
-    trames  = trames == occupatus ? (trames + I) % HARENA_BELLI_TRAMITES
-        : trames;
-    trames_locus(&b->campus.tramites[trames], 1.0f, 0.0f, &x, &z);
+    trames  = _introitum_ducis(b, p, occupatus,
+        b->ducum_mores[genus].altitudo, &x, &z);
     si (!gigas_ponere(&b->duces[locus], p, mores,
         &b->ducum_mores[genus], x, z, -1.0f, 0.0f))
     {
@@ -617,6 +739,8 @@ _ducem_mittere (
     }
     gigas_fines_ponere(&b->duces[locus], -HARENA_BELLI_LONGUM,
         HARENA_BELLI_LONGUM, -HARENA_BELLI_LATUM, HARENA_BELLI_LATUM);
+    /* statim surgit et rugit: lusor eum audit antequam videat */
+    b->duces[locus].tempus    = GIGAS_DORMIT_TEMPUS;
     b->ducum_tramites[locus]  = trames;
     b->cadavera[locus]        = 0.0f;
     b->ducis_mora             = DUCIS_MORA;
@@ -724,7 +848,9 @@ _duces_curare (
         si (!ceciderat && g->actus == GIGAS_MORITUR)
         {
             b->victi++;
-            b->victus = k + I;
+            b->victus      = k + I;
+            b->ducis_mora  = b->ducis_mora > DUCIS_VICTI_MORA
+                ? DUCIS_VICTI_MORA : b->ducis_mora;
         }
     }
     b->signum.eventus = PROPOSITUM_EVENTUS_NULLUS;

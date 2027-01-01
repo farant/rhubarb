@@ -219,10 +219,13 @@ scaena_sermonis_pingere (
             SCAENAE_SERMONIS_LITTERAE, textus_x, k + II, textus_latum,
             RGB(CXXX, CXC, CCLV));
     }
+    /* monitum in ora ima: textui locus totus manet */
     k = (i32)strlen(monitum) * LITTERA_LATA;
-    tabula_pixelorum_pingere_chordam(tabula, x + latum - VI - k,
-        y + CAPSAE_ALTITUDO - LITTERA_ALTA - V,
-        chorda_ex_literis(monitum, piscina), RGB(CL, CXL, CXXX));
+    _rectangulum(tabula, x + latum - XIV - k, y + CAPSAE_ALTITUDO - VII,
+        k + VI, LITTERA_ALTA + IV, RGB(XXVI, XXII, XXXII));
+    tabula_pixelorum_pingere_chordam(tabula, x + latum - XI - k,
+        y + CAPSAE_ALTITUDO - V, chorda_ex_literis(monitum, piscina),
+        RGB(CLXX, CLX, CL));
     si (y + CAPSAE_ALTITUDO - III > tabula->altitudo)
     {
         redde;                         /* adhuc ascendit: nulla imago */

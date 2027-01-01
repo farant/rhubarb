@@ -19,7 +19,7 @@
 #define SEMINA     2000u
 /* litterae in linea capsae; lineae supra monitum */
 #define LINEA      XXXII
-#define LINEAE     V
+#define LINEAE     VI
 
 interior vacuum
 _duas_partes (

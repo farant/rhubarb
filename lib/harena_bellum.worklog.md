@@ -64,3 +64,16 @@ the text table (`harena_picturam_effigiem_pingere`). It is framed by the
 box of everything hanging from the node "head"
 (`statua_mensuram_rami_capere`), not by the head node alone: a giraffe's
 head is far in front of its feet, and a hat is much wider than a face.
+
+## 2026-12-31 - the next boss steps in from just outside the picture
+
+Fran: less downtime after a kill. A new boss no longer starts at the top
+of the lane (up to 20 s of walking) but at the first point of a lane,
+walking upstream from the player, that the camera cannot see.
+`harena_bellum_extra_visum` is the camera's own projection with its
+numbers copied in (height 11.6, field 16 degrees, pitch 35 degrees,
+16:9 plus a margin): the step must not read the real window, or a
+recording made on one screen would play differently on another. If the
+camera of these floors changes, change these numbers too. A corpse no
+longer counts as present, and the new boss skips the rubble sleep and
+gets up with its roar at once, which is the warning.

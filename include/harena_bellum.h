@@ -135,6 +135,17 @@ harena_bellum_commilito_velle (
      PugnaVoluntas* voluntas,
     IactusVoluntas* iactus);
 
+/* VERUM si corpus @altitudo altum in (@x, @z) a lusoribus videri
+ * nequit: extra schirmum (16:9 aut paulo latiorem) cum margine, ubicumque
+ * lusor (aut duo) stat. Dux novus tali loco intrat */
+b32
+harena_bellum_extra_visum (
+    constans HarenaBellum* b,
+           constans Pugna* pugna,
+                      f32  x,
+                      f32  z,
+                      f32  altitudo);
+
 /* scaena agitur: pro harena_bellum_gradi. Lusor stat, commilito
  * accurrit, hostes absunt a gradu (locus et vita manent). @pergit,
  * @omittit: bullae tentae */
