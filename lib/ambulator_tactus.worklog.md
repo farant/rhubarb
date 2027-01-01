@@ -94,3 +94,13 @@ Simulator, hidden and silent: in through the door by stick, skill tapped, out by
 the stairs and by the pause. First entry: one frame of 370 to 470 ms, +140 MB
 in the simple picture, +205 MB in the medium one. Medium on the 15 Pro Max had
 only 364 MB left outdoors, so caves there are tight; not measured on the phone.
+
+## 2027-01-01, sixth note: processor time in the log, and the faster drawing
+
+The log has `cpu`: process time of all threads per presented frame (clock()).
+Joined ffdc26ac6 (Metal binds only what changed; whole models judged once per
+frame). pictrix_ios.m includes pictrix_macos.m, so nothing else was needed.
+Simulator, simple picture at the cave door, three runs each: 6.8 to 5.1 ms per
+frame. Not measured: medium and full; the phone.
+Phone, Fran's caves in the simple picture, 28 minutes: 60 fps, graphics 3.5 to
+5 ms, 2.3 to 2.45 GB, at least 929 MB left, one 400 ms frame on entry.
