@@ -191,6 +191,16 @@ f4 via_lucis (Vertex v, f32 plena, f32 lumina)
         albedo = misce(albedo, in_lucem(lege_derivatis(imago, lenis,
             v.uv, f4(d1, d2)).rgb) * propria.color.rgb, procul(d1, d2));
     }
+    /* FRONDES: ut res cedens, umbrator idem */
+    si (signa > 255.5)
+    {
+        si (   plena > 0.5 && lumina > 0.5
+            && fronde_excisum(v.oculi, pixeli) > 0.5)
+        {
+            excide;
+        }
+        signa = signa - 256.0;
+    }
     /* RES PARVA prope oculum abest (item) */
     si (signa > 127.5)
     {
