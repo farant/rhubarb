@@ -15,7 +15,10 @@
 /* <aedilis corpus="lib/ambulator_nexus_charta.c"/> */
 
 #include "latina.h"
+#include "charta_notitia.h"
 #include "optiones_ludi.h"
+
+structura Cursus;
 
 nomen structura {
     s64 mappa;  /* gradus; -I: I homini, aliter 0 */
@@ -25,5 +28,10 @@ nomen structura {
 OptionesPars
 ambulator_nexus_charta_optiones (
     OptionesChartae* o);
+
+/* quid in charta huius mundi notum sit; mundus alius: NIHIL */
+ChartaMemoria*
+ambulator_nexus_charta_memoria (
+    structura Cursus* cursus);
 
 #endif /* AMBULATOR_NEXUS_CHARTA_H */

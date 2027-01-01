@@ -128,6 +128,9 @@
 #define MERCATORIS_OCULI   0.4f   /* sub puncto bullae eius */
 #define VOLUMEN_COLLECTIO    "assets__ambulator"
 #define VOLUMEN_ORDINARIUM   "volumina/mundus.volumen"
+/* bulla moderaminis ut signum: BITUM(INFERA) */
+#define BITUM(b)  ((i32)I << MODERAMEN_BULLA_##b)
+#define NUMMI_CONSPICUI      4.0f     /* secundae post captas */
 #define MORA_QUADRI          XVI      /* ms */
 #define VIA_MAXIMA           M
 #define MENSURA_PISCINAE     (XVI * MXXIV * MXXIV)
@@ -678,5 +681,26 @@ vacuum
 ambulator_quietem_numerare (
     Cursus* cursus,
        b32  structum);
+
+/* mus videtur dum lapis luditur aut charta patet */
+vacuum
+ambulator_cursorem_ponere (
+    Cursus* cursus,
+       b32  videtur);
+
+/* in unda, in machina volante, in muro: nec emit nec mercem spectat */
+b32
+ambulator_vehitur (
+    constans Cursus* cursus);
+
+/* VERUM si scaena nunc nivalis est (-nix coacta, scaena praevia
+ * nivalis, aut hiems in terra) */
+b32
+ambulator_nix_adest (
+    constans Cursus* cursus);
+
+f64
+ambulator_secundae_ludi (
+    Cursus* cursus);
 
 #endif /* AMBULATOR_CURSUS_H */
