@@ -85,6 +85,7 @@ nomen structura {
                         b32 tuber_petitum;    /* "Picture" tacta;
                                                * vocans legit et delet */
                         b32 tuber_tentum;
+                        b32 currit;           /* baculo inclinato */
 } AmbulatorTactus;
 
 vacuum

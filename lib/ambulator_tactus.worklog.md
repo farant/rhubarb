@@ -72,3 +72,12 @@ SONUS_VOCUM_MAXIMA; change both together). 648 MB became 48 MB. Loop lengths and
 voice counts are the same as from the originals, loudness within a few percent.
 In the simulator: +190 MB memory, same frame rate. nox_hiemis is amplified 100
 times, so its 16 bits may add a little hiss; nobody has listened yet.
+
+## 2027-01-01, fourth note: the stick alone runs (Fran)
+
+No Run button by touch. On foot, a stick pushed past 0.70 also reports the right
+trigger (the walker's run), until it falls under 0.55; less is a walk. Only the
+touch layer does this, so the computers are unchanged. Dash moved to Run's place.
+Measured on the 15 Pro Max: simple picture 60 fps for 10 minutes, heat 1, 1.2 to
+2.3 GB; medium 29 to 47 fps in most places, heat 2, up to 3.1 GB with as little
+as 364 MB left.

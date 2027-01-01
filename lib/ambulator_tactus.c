@@ -23,11 +23,15 @@
 /* applicatio in tergo stetit: quadrum tardum non est */
 #define MENSURAE_HIATUS       3000
 
+/* BACULUS SOLUS CURRIT (bulla "Run" nulla): multum inclinatus currit,
+ * paulum ambulat. Solvitur tardius quam incipit, ne in limine tremat */
+#define CURSUS_INCIPIT  0.70f
+#define CURSUS_DESINIT  0.55f
+
 /* LOCI: pollex dexter; in summo quae raro tanguntur. Margo LX punctorum
  * incisurae telephoni vacat */
 #define MAGNA   TACTILE_ANCORA_DEXTRA, -112.0f, -93.0f, 48.0f, 0.0f
 #define IMA     TACTILE_ANCORA_DEXTRA, -226.0f, -66.0f, 36.0f, 0.0f
-#define MEDIA   TACTILE_ANCORA_DEXTRA, -276.0f, -152.0f, 33.0f, 0.0f
 #define OCULI   TACTILE_ANCORA_DEXTRA, -160.0f, -250.0f, 52.0f, 0.0f
 #define SUMMA(x, latus) \
     TACTILE_ANCORA_DEXTRA, (x), 37.0f, 16.0f, (latus)
@@ -52,8 +56,7 @@ hic_manens constans ModeramenTactileBulla PEDIBUS[] = {
     OCULUS, PICTURA, CHARTAE, ROTAE,
     { "Jump", MODERAMEN_BULLA_INFERA, FALSUM, MAGNA, VIRIDIS },
     { "Get on", MODERAMEN_BULLA_INFERA, FALSUM, MAGNA, FULVUS },
-    { "Run", MODERAMEN_BULLA_TRAHENS_DEXTER, FALSUM, IMA, CAERULUS },
-    { "Dash", MODERAMEN_BULLA_DEXTRA, FALSUM, MEDIA, CAERULUS }
+    { "Dash", MODERAMEN_BULLA_DEXTRA, FALSUM, IMA, CAERULUS }
 };
 
 hic_manens constans ModeramenTactileBulla UNDAE[] = {
@@ -300,6 +303,25 @@ ambulator_tactus_eventum (
     redde !chartae;
 }
 
+interior vacuum
+_cursum_ponere (
+    AmbulatorTactus* t,
+    ModeramenLectio* lectio)
+{
+    f32 x      = (f32)lectio->sinister_x / (f32)MODERAMEN_AXIS_MAXIMUS;
+    f32 y      = (f32)lectio->sinister_y / (f32)MODERAMEN_AXIS_MAXIMUS;
+    f32 limen  = t->currit ? CURSUS_DESINIT : CURSUS_INCIPIT;
+
+    t->currit = t->modus == AMBULATOR_TACTUS_PEDIBUS
+        && x * x + y * y > limen * limen;
+    si (t->currit)
+    {
+        lectio->bullae          |= (i32)I
+            << MODERAMEN_BULLA_TRAHENS_DEXTER;
+        lectio->trahens_dexter  = (i8)MODERAMEN_TRAHENS_MAXIMUS;
+    }
+}
+
 b32
 ambulator_tactum_haurire (
       AmbulatorTactus* t,
@@ -331,6 +353,7 @@ ambulator_tactum_haurire (
         notitia->lectio.sinister_x  = ZEPHYRUM;
         notitia->lectio.sinister_y  = ZEPHYRUM;
     }
+    _cursum_ponere(t, &notitia->lectio);
     redde VERUM;
 }
 

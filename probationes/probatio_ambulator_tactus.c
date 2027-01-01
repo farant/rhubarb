@@ -208,12 +208,28 @@ _lectio (
     redde t->tactile.lectio;
 }
 
+/* notitia ultima ut ludus eam accipit (cursus additus) */
+interior vacuum
+_haurire (
+     AmbulatorTactus* t,
+    ModeramenNotitia* n)
+{
+    ModeramenNotitia proxima;
+
+    dum (ambulator_tactum_haurire(t, M, &proxima))
+    {
+        *n = proxima;
+    }
+}
+
 interior vacuum
 _sectio_tenta (
     CredoContextus* c)
 {
           AmbulatorTactus t;
     AmbulatorTactusStatus s;
+                  Eventus e;
+         ModeramenNotitia n;
                       i32 salit = (i32)I << MODERAMEN_BULLA_INFERA;
                       i32 currit
                           = (i32)I << MODERAMEN_BULLA_TRAHENS_DEXTER;
@@ -237,12 +253,37 @@ _sectio_tenta (
     CREDO_GRADUS("currens iuxta machinam currere pergit");
     memset(&s, ZEPHYRUM, magnitudo(s));
     ambulator_tactum_modum_ponere(&t, &s);
-    CREDO_VERUM(_tangere(&t, EVENTUS_MUS_DEPRESSUS, II, "Run"));
-    CREDO_VERUM((_lectio(&t).bullae & currit) != ZEPHYRUM);
+    e = _digitus(EVENTUS_MUS_DEPRESSUS, II, 150.0f, 300.0f);
+    CREDO_VERUM(ambulator_tactus_eventum(&t, &e, LATA, ALTA));
+    e = _digitus(EVENTUS_MUS_MOTUS, II, 172.0f, 300.0f);
+    CREDO_VERUM(ambulator_tactus_eventum(&t, &e, LATA, ALTA));
+    _haurire(&t, &n);
+    CREDO_VERUM(n.lectio.sinister_x > ZEPHYRUM);
+    CREDO_VERUM((n.lectio.bullae & currit) == ZEPHYRUM);
+    e = _digitus(EVENTUS_MUS_MOTUS, II, 200.0f, 300.0f);
+    CREDO_VERUM(ambulator_tactus_eventum(&t, &e, LATA, ALTA));
+    _haurire(&t, &n);
+    CREDO_VERUM((n.lectio.bullae & currit) != ZEPHYRUM);
+    CREDO_VERUM(n.lectio.trahens_dexter == MODERAMEN_TRAHENS_MAXIMUS);
     s.iuxta_aligerum = VERUM;
     ambulator_tactum_modum_ponere(&t, &s);
-    CREDO_VERUM((_lectio(&t).bullae & currit) != ZEPHYRUM);
-    CREDO_VERUM(_tangere(&t, EVENTUS_MUS_LIBERATUS, II, "Run"));
+    CREDO_VERUM(t.currit);
+    e = _digitus(EVENTUS_MUS_MOTUS, II, 166.0f, 300.0f);
+    CREDO_VERUM(ambulator_tactus_eventum(&t, &e, LATA, ALTA));
+    _haurire(&t, &n);
+    CREDO_VERUM((n.lectio.bullae & currit) == ZEPHYRUM);
+
+    CREDO_GRADUS("volans baculo toto inclinato non currit");
+    s.volat = VERUM;
+    ambulator_tactum_modum_ponere(&t, &s);
+    e = _digitus(EVENTUS_MUS_MOTUS, II, 210.0f, 300.0f);
+    CREDO_VERUM(ambulator_tactus_eventum(&t, &e, LATA, ALTA));
+    _haurire(&t, &n);
+    CREDO_VERUM(n.lectio.sinister_x > ZEPHYRUM);
+    CREDO_VERUM((n.lectio.bullae & currit) == ZEPHYRUM);
+    s.volat = FALSUM;
+    e = _digitus(EVENTUS_MUS_LIBERATUS, II, 210.0f, 300.0f);
+    CREDO_VERUM(ambulator_tactus_eventum(&t, &e, LATA, ALTA));
 
     CREDO_GRADUS("murum prehendens bullam saltus solvit");
     s.iuxta_aligerum = FALSUM;
