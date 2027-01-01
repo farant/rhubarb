@@ -242,6 +242,67 @@ heros_bullam (
     incola_fabrica_cancellum(f, articulus, genus, &c, regio);
 }
 
+/* taenia plana per @viam; @normae: quo facies spectet */
+vacuum
+heros_taeniam (
+                   IncolaFabrica* f,
+                             s32  articulus,
+                             i32  genus,
+     constans StereometriaVector* via,
+     constans StereometriaVector* normae,
+                             i32  numerus,
+                             f32  lata,
+                             f32  crassa)
+{
+    IncolaAnulus a[INCOLA_ORDINES_MAXIMI];
+             i32 k;
+
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        StereometriaVector t = stereometria_normalizare(
+            stereometria_subtrahere(via[k + I < numerus ? k + I : k],
+                via[k ? k - I : k]));
+        StereometriaVector w = stereometria_normalizare(
+            stereometria_crux(t, normae[k]));
+
+        a[k].centrum  = via[k];
+        a[k].u        = stereometria_scalare(w, lata);
+        a[k].v        = stereometria_scalare(stereometria_crux(w, t),
+            crassa);
+        a[k].dentes   = 0.0f;
+    }
+    incola_fabrica_anulos(f, articulus, genus, a, numerus, VI, -180.0f,
+        180.0f, NIHIL);
+}
+
+/* circulus clausus circa @medium in plano @u @v */
+vacuum
+heros_circulum (
+         IncolaFabrica* f,
+                   s32  articulus,
+                   i32  genus,
+    StereometriaVector  medium,
+    StereometriaVector  u,
+    StereometriaVector  v,
+                   f32  crassus)
+{
+    StereometriaVector via[XI];
+                   f32 radii[XI];
+                   i32 k;
+
+    per (k = ZEPHYRUM; k < XI; k++)
+    {
+        f64 a = (f64)((f32)k * 36.0f * GRADUS);
+
+        via[k] = stereometria_addere(medium, stereometria_addere(
+            stereometria_scalare(u, (f32)sin(a)),
+            stereometria_scalare(v,
+                (f32)cos(a))));
+        radii[k] = crassus;
+    }
+    heros_tubum(f, articulus, genus, via, radii, XI, IV, NIHIL);
+}
+
 /* PANNUS: superficies exterior, interior, et margines omnes. Ordines
  * inter angulos suos currunt, ergo ora libere secantur */
 vacuum
@@ -337,8 +398,8 @@ heros_pannum (
  * Stella
  * ================================================== */
 
-interior StereometriaVector
-_in_anulis (
+StereometriaVector
+heros_in_anulis (
     constans IncolaAnulus* a,
                       i32  numerus,
                       f32  t,
@@ -363,6 +424,89 @@ _in_anulis (
     redde stereometria_miscere(p[ZEPHYRUM], p[I], t - (f32)k);
 }
 
+/* normalis superficiei et longitudo gradus ordinisque; FALSUM in polo */
+interior b32
+_tangere (
+    constans IncolaAnulus* anuli,
+                      i32  numerus,
+                      f32  t,
+                      f32  gradus,
+       StereometriaVector* n,
+                      f32* per_gradum,
+                      f32* per_ordinem)
+{
+    StereometriaVector medium = heros_in_anulis(anuli, numerus, t,
+        gradus);
+    StereometriaVector da;
+    StereometriaVector dt;
+
+    da = stereometria_scalare(stereometria_subtrahere(heros_in_anulis(
+        anuli, numerus, t, gradus + 3.0f), heros_in_anulis(anuli,
+            numerus, t, gradus - 3.0f)), 1.0f / 6.0f);
+    dt = stereometria_scalare(stereometria_subtrahere(heros_in_anulis(
+        anuli, numerus, t + 0.05f, gradus), heros_in_anulis(anuli,
+            numerus, t - 0.05f, gradus)), 10.0f);
+    *per_gradum   = stereometria_longitudo(da);
+    *per_ordinem  = stereometria_longitudo(dt);
+    si (*per_gradum < 0.0001f || *per_ordinem < 0.0001f)
+    {
+        redde FALSUM;
+    }
+    *n = stereometria_normalizare(stereometria_crux(dt, da));
+    si (stereometria_productum(*n, stereometria_subtrahere(medium,
+        anuli[(i32)t].centrum)) < 0.0f)
+    {
+        *n = stereometria_scalare(*n, -1.0f);
+    }
+    redde VERUM;
+}
+
+vacuum
+heros_maculam (
+           IncolaFabrica* f,
+                     s32  articulus,
+                     i32  genus,
+    constans IncolaAnulus* anuli,
+                     i32  numerus,
+                     f32  t,
+                     f32  gradus,
+                     f32  radius,
+             IncolaRegio* regio)
+{
+    StereometriaVector medium = heros_in_anulis(anuli, numerus, t,
+        gradus);
+    StereometriaVector n;
+       IncolaCancellus c;
+                   f32 per_gradum;
+                   f32 per_ordinem;
+                   i32 o;
+                   i32 k;
+
+    si (!_tangere(anuli, numerus, t, gradus, &n, &per_gradum,
+        &per_ordinem))
+    {
+        redde;
+    }
+    c.ordines   = II;
+    c.columnae  = IX;
+    per (o = ZEPHYRUM; o < II; o++)
+    {
+        c.centra[o] = stereometria_subtrahere(medium,
+            stereometria_scalare(n, radius));
+        per (k = ZEPHYRUM; k < IX; k++)
+        {
+            f32 g = (f32)k * 45.0f * GRADUS;
+            f32 r = o ? radius : 0.0f;
+
+            c.puncta[o][k] = stereometria_addere(heros_in_anulis(anuli,
+                numerus, t - r * (f32)cos((f64)g) / per_ordinem, gradus
+                    + r * (f32)sin((f64)g) / per_gradum),
+                stereometria_scalare(n, o ? 0.004f : radius * 0.28f));
+        }
+    }
+    incola_fabrica_cancellum(f, articulus, genus, &c, regio);
+}
+
 vacuum
 heros_stellam (
            IncolaFabrica* f,
@@ -376,9 +520,7 @@ heros_stellam (
                      f32  versio,
              IncolaRegio* regio)
 {
-    StereometriaVector medium = _in_anulis(anuli, numerus, t, gradus);
-    StereometriaVector da;
-    StereometriaVector dt;
+    StereometriaVector medium = heros_in_anulis(anuli, numerus, t, gradus);
     StereometriaVector n;
        IncolaCancellus c;
                    f32 per_gradum;
@@ -386,23 +528,10 @@ heros_stellam (
                    i32 o;
                    i32 k;
 
-    da = stereometria_scalare(stereometria_subtrahere(_in_anulis(anuli,
-        numerus, t, gradus + 3.0f), _in_anulis(anuli, numerus, t,
-            gradus - 3.0f)), 1.0f / 6.0f);
-    dt = stereometria_scalare(stereometria_subtrahere(_in_anulis(anuli,
-        numerus, t + 0.05f, gradus), _in_anulis(anuli, numerus, t
-            - 0.05f, gradus)), 10.0f);
-    per_gradum   = stereometria_longitudo(da);
-    per_ordinem  = stereometria_longitudo(dt);
-    si (per_gradum < 0.0001f || per_ordinem < 0.0001f)
+    si (!_tangere(anuli, numerus, t, gradus, &n, &per_gradum,
+        &per_ordinem))
     {
         redde;
-    }
-    n = stereometria_normalizare(stereometria_crux(dt, da));
-    si (stereometria_productum(n, stereometria_subtrahere(medium,
-        anuli[(i32)t].centrum)) < 0.0f)
-    {
-        n = stereometria_scalare(n, -1.0f);
     }
     /* medium altum, ora cuspidum humilior, crepido sub pannum */
     c.ordines   = III;
@@ -416,7 +545,7 @@ heros_stellam (
             f32 g = ((f32)k * 36.0f + versio) * GRADUS;
             f32 r = o == ZEPHYRUM ? 0.0f : k % II ? radius * 0.46f
                 : radius;
-            StereometriaVector q = _in_anulis(anuli, numerus, t - r
+            StereometriaVector q = heros_in_anulis(anuli, numerus, t - r
                 * (f32)cos((f64)g) / per_ordinem, gradus + r
                 * (f32)sin((f64)g) / per_gradum);
 
