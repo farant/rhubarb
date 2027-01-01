@@ -1531,7 +1531,8 @@ _sectio_statua_lenis (
     CREDO_NECESSE_NON_NIHIL (lenis);
     n = (memoriae_index)dura->texturae[ZEPHYRUM].latitudo
         * dura->texturae[ZEPHYRUM].altitudo * IV;
-    CREDO_AEQUALIS_I32 (_triangula_rupis(lenis), _triangula_rupis(dura));
+    CREDO_AEQUALIS_I32 (_triangula_rupis(lenis),
+        _triangula_rupis(dura));
     CREDO_VERUM (memcmp(lenis->texturae[ZEPHYRUM].pixela,
         dura->texturae[ZEPHYRUM].pixela, n) == ZEPHYRUM);
 

@@ -706,20 +706,20 @@ _clivos_quadrati (
              f32  passus,
              f32* clivi)
 {
-    f32 ha  = h[ZEPHYRUM];
-    f32 h_b = h[I];
-    f32 h_d = h[ordo];
-    f32 h_c = h[ordo + I];
+    f32 ha   = h[ZEPHYRUM];
+    f32 h_b  = h[I];
+    f32 h_d  = h[ordo];
+    f32 h_c  = h[ordo + I];
     f32 g_x;
     f32 g_z;
     b32 secat = terrenum_faciei_diagonalis(ha, h_b, h_c, h_d);
 
-    g_x = h_b - ha;
-    g_z = secat ? h_c - h_b : h_d - ha;
-    clivi[ZEPHYRUM] = (f32)sqrt((f64)(g_x * g_x + g_z * g_z)) / passus;
-    g_x = h_c - h_d;
-    g_z = secat ? h_d - ha : h_c - h_b;
-    clivi[I] = (f32)sqrt((f64)(g_x * g_x + g_z * g_z)) / passus;
+    g_x              = h_b - ha;
+    g_z              = secat ? h_c - h_b : h_d - ha;
+    clivi[ZEPHYRUM]  = (f32)sqrt((f64)(g_x * g_x + g_z * g_z)) / passus;
+    g_x              = h_c - h_d;
+    g_z              = secat ? h_d - ha : h_c - h_b;
+    clivi[I]         = (f32)sqrt((f64)(g_x * g_x + g_z * g_z)) / passus;
 }
 
 /* @clivi: n * n * II. Altitudines uno quadrato ultra marginem rogantur:
@@ -740,9 +740,9 @@ _clivos_lenes (
         (memoriae_index)(m + I) * (m + I) * magnitudo(f32));
     f32* asper = (f32*)piscina_allocare(piscina,
         (memoriae_index)m * m * II * magnitudo(f32));
-    i32  x;
-    i32  y;
-    i32  k;
+    i32 x;
+    i32 y;
+    i32 k;
 
     si (!h || !asper)
     {
@@ -773,8 +773,8 @@ _clivos_lenes (
     {
         per (x = ZEPHYRUM; x < n; x++)
         {
-            f32  summa = 0.0f;
-            f32* c     = &clivi[((memoriae_index)y * n + x) * II];
+            f32  summa  = 0.0f;
+            f32* c      = &clivi[((memoriae_index)y * n + x) * II];
 
             per (k = ZEPHYRUM; k < IX; k++)
             {
@@ -785,7 +785,8 @@ _clivos_lenes (
             }
             per (k = ZEPHYRUM; k < II; k++)
             {
-                c[k] = 0.5f * asper[((memoriae_index)(y + I) * m + x + I)
+                c[k] = 0.5f * asper[((memoriae_index)(y + I) * m + x
+                    + I)
                     * II + k] + summa / 36.0f;
             }
         }
@@ -1413,10 +1414,10 @@ terrenum_rupis_color_medius (
     constans TerrenumRupesMateria* rupes,
                               f32* rgb)
 {
-               f64  summa[III];
-    memoriae_index  n;
-    memoriae_index  j;
-               i32  k;
+               f64 summa[III];
+    memoriae_index n;
+    memoriae_index j;
+               i32 k;
 
     si (!_tegula_adest(rupes) || !rgb)
     {

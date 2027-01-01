@@ -2666,8 +2666,8 @@ _vestigium_lene (
     solum = terrenum_tesserae_solum(t);
     si (solum)
     {
-        cellae = (memoriae_index)solum->latitudo * solum->altitudo;
-        v->gressus = _notam_addere(v->gressus, solum->genera, cellae);
+        cellae      = (memoriae_index)solum->latitudo * solum->altitudo;
+        v->gressus  = _notam_addere(v->gressus, solum->genera, cellae);
         v->gressus = _notam_addere(v->gressus, solum->scandibilia,
             cellae);
         v->gressus = _notam_addere(v->gressus, solum->altitudines,
@@ -2681,10 +2681,11 @@ interior vacuum
 _sectio_solum_lene (
     CredoContextus* c)
 {
-          Piscina* piscina = piscina_generare_dynamicum("tesserae lenes",
+          Piscina* piscina =
+              piscina_generare_dynamicum("tesserae lenes",
               (memoriae_index)IV * MXXIV * MXXIV);
-    VestigiumLene  durum;
-    VestigiumLene  lene;
+    VestigiumLene durum;
+    VestigiumLene lene;
 
     (vacuum)c;
     CREDO_GRADUS ("gressus, moles, gramen, arbores: eadem");

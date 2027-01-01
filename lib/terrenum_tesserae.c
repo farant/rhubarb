@@ -1136,8 +1136,8 @@ _soli_opus (
         constans SoliMores* t = &p->mores;
                    Tessera* q = (Tessera*)piscina_allocare(piscina,
                        magnitudo(Tessera));
-                   Piscina* labor;
-                       b32  arboreta;
+                          Piscina* labor;
+                              b32  arboreta;
     constans TerrenumRupesMateria* rupes;
 
     (vacuum)contextus;
@@ -3033,7 +3033,8 @@ terrenum_tesserae_petras_ponere (
     si (fractura)
     {
         t->mores.schistus[TERRENUM_MOLES_FRACTURA] = *fractura;
-        (vacuum)terrenum_rupis_color_medius(fractura, t->mores.medii[I]);
+        (vacuum)terrenum_rupis_color_medius(fractura,
+            t->mores.medii[I]);
     }
     _tabulas_solutas_parare(t);
 }
