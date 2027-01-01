@@ -81,6 +81,7 @@ nomen structura {
                   i32 clavium;
                   f32 latus_vestis;
                   b32 tunica_clausa;    /* fungi, cunicula: sine fissura */
+                  b32 cauda_longa;
 } Officina;
 
 hic_manens constans f32 QUIES[PARTES][IV] = {
@@ -1299,6 +1300,8 @@ _corpus_ponere (
     }
     s[HEROIS_PERSPICILLA]  = _ex_parente(s, HEROIS_PERSPICILLA);
     s[HEROIS_SCINTILLA]    = _ex_parente(s, HEROIS_SCINTILLA);
+    s[HEROIS_FAVILLA]      = _ex_parente(s, HEROIS_FAVILLA);
+    s[HEROIS_RUTABULUM]    = _ex_parente(s, HEROIS_RUTABULUM);
 }
 
 
@@ -1323,6 +1326,8 @@ hic_manens constans Pendulum PENDULA[] = {
         70.0f },
     { HEROIS_CAUDA_APEX, { 0.0f, -0.53f, 0.05f }, 70.0f, 7.0f, 0.10f,
         1.0f, 50.0f },
+    { HEROIS_CAUDA_CUSPIS, { 0.0f, -0.40f, 0.05f }, 60.0f, 6.0f, 0.05f,
+        1.0f, 40.0f },
     { HEROIS_SARCINA, { 0.0f, -0.60f, -0.36f }, 420.0f, 16.0f, 0.03f,
         0.10f, 7.0f },
     { HEROIS_SACCUS, { 0.04f, -0.55f, 0.04f }, 60.0f, 4.0f, 0.75f,
@@ -1348,7 +1353,21 @@ hic_manens constans Pendulum PENDULA[] = {
     { HEROIS_AURIS_DEXTRA, { -0.12f, 0.46f, 0.0f }, 500.0f, 20.0f,
         0.0f, 0.45f, 22.0f },
     { HEROIS_PILLEUS, { 0.0f, 0.35f, 0.0f }, 900.0f, 26.0f, 0.0f, 0.10f,
-        5.0f }
+        5.0f },
+    /* flamma sursum stat et a cursu retro flectitur */
+    { HEROIS_FLAMMA, { 0.0f, 0.42f, 0.0f }, 120.0f, 9.0f, 0.75f, 2.2f,
+        55.0f }
+};
+
+/* cauda longa in solo iacens: non pendet, sed trans et sursum parum
+ * sequitur; pro tribus primis PENDULIS */
+hic_manens constans Pendulum CAUDA_LONGA[III] = {
+    { HEROIS_CAUDA, { 0.0f, -0.30f, -0.60f }, 130.0f, 12.0f, 0.10f,
+        0.10f, 12.0f },
+    { HEROIS_CAUDA_APEX, { 0.25f, 0.0f, -0.60f }, 90.0f, 9.0f, 0.0f,
+        0.15f, 22.0f },
+    { HEROIS_CAUDA_CUSPIS, { 0.20f, 0.60f, 0.0f }, 80.0f, 6.0f, 0.0f,
+        0.45f, 30.0f }
 };
 
 /* rotatio brevissima ab @a ad @b (normales), non ultra @limitem */
@@ -1593,6 +1612,21 @@ _coruscatio (
     redde v <= 0.0f ? 0.0f : v * (1.0f + 0.22f * _sin(t * 11.0f));
 }
 
+/* flamma favillae: in pugna alta, alias humilis; vices integrae, ut
+ * circulus claudatur */
+interior f32
+_ardor (
+    constans Cursus* c,
+                f32  t)
+{
+    f32 u = t / c->duratio;
+    f32 a = (f32)floor((f64)(c->duratio * 2.5f + 1.0f));
+    f32 b = (f32)floor((f64)(c->duratio * 5.5f + 1.0f));
+
+    redde (c->ictus < 0.0f ? 0.62f : 1.10f) * (1.0f + 0.10f * _sin(a
+        * u) + 0.07f * _sin(b * u));
+}
+
 interior b32
 _cyclum_coquere (
          StatuaCyclus* cyclus,
@@ -1611,7 +1645,7 @@ _cyclum_coquere (
     tempora = (f32*)piscina_allocare_ordinatum(piscina,
         (memoriae_index)o->clavium * magnitudo(f32), IV);
     cyclus->canales = (StatuaCanalis*)piscina_allocare_ordinatum(
-        piscina, (memoriae_index)(HEROIS_ARTICULI + VI)
+        piscina, (memoriae_index)(HEROIS_ARTICULI + VIII)
             * magnitudo(StatuaCanalis), VIII);
     si (!tempora || !cyclus->canales)
     {
@@ -1655,6 +1689,8 @@ _cyclum_coquere (
         }
         o->scalae[k][HEROIS_BACULUM]           = manu ? 1.0f : 0.0f;
         o->scalae[k][HEROIS_BACULUM_SARCINAE]  = manu ? 0.0f : 1.0f;
+        o->scalae[k][HEROIS_RUTABULUM]         = manu ? 1.0f : 0.0f;
+        o->scalae[k][HEROIS_FLAMMA]            = _ardor(c, t);
         o->scalae[k][HEROIS_SCINTILLA]          = _coruscatio(c,
             tempora[k]);
         o->scalae[k][HEROIS_OCULUS_SINISTER]    = _palpebra(tempora[k],
@@ -1666,7 +1702,8 @@ _cyclum_coquere (
     per (j = ZEPHYRUM; j < (i32)(magnitudo(PENDULA)
         / magnitudo(PENDULA[ZEPHYRUM])); j++)
     {
-        _pendulum_agere(c, o, &PENDULA[j]);
+        _pendulum_agere(c, o, o->cauda_longa && j < III
+            ? &CAUDA_LONGA[j] : &PENDULA[j]);
     }
     per (k = ZEPHYRUM; k < o->clavium; k++)
     {
@@ -1688,6 +1725,10 @@ _cyclum_coquere (
         && _canalem_scribere(cyclus, o, tempora,
             HEROIS_BACULUM_SARCINAE, STATUA_SCALA, scala, piscina)
         && _canalem_scribere(cyclus, o, tempora, HEROIS_SCINTILLA,
+            STATUA_SCALA, scala, piscina)
+        && _canalem_scribere(cyclus, o, tempora, HEROIS_RUTABULUM,
+            STATUA_SCALA, scala, piscina)
+        && _canalem_scribere(cyclus, o, tempora, HEROIS_FLAMMA,
             STATUA_SCALA, scala, piscina)
         && _canalem_scribere(cyclus, o, tempora, HEROIS_OCULUS_SINISTER,
             STATUA_SCALA, scala, piscina)
@@ -1732,7 +1773,10 @@ heros_motus_vestiti_addere (
         o->latus_vestis   = latus_vestis;
         o->tunica_clausa  = heros_nodus_pingitur(statua,
             (i32)HEROIS_PERA) || heros_nodus_pingitur(statua,
-                (i32)HEROIS_STOLA_ANTERIOR);
+                (i32)HEROIS_STOLA_ANTERIOR)
+            || heros_nodus_pingitur(statua, (i32)HEROIS_RUTABULUM);
+        o->cauda_longa = heros_nodus_pingitur(statua,
+            (i32)HEROIS_CAUDA_CUSPIS);
     }
     per (k = ZEPHYRUM; bene && k < CYCLORUM; k++)
     {
