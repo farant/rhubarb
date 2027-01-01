@@ -91,6 +91,7 @@
 #include "oppidum_locus.h"
 #include "oppidum_munia.h"
 #include "orbis_terrenum.h"
+#include "ornatus_lusoris.h"
 #include "pannus_lusoris.h"
 #include "piscina.h"
 #include "praeda_pictura.h"
@@ -538,11 +539,13 @@ nomen structura Cursus {
      * ludi non possunt, hortus clausus est */
        constans character* sarcina;
        constans character* litterae;     /* fons in ea */
-    /* HORTUS LAPIDUM (hortus_pictura.h): ex indice aperitur, in
-     * indicem reditur. Dum in_horto et in_electione verum manet */
+    /* HORTUS LAPIDUM (hortus_pictura.h): ex indice aperitur et in
+     * indicem reditur (tum in_electione quoque verum manet), aut e
+     * mundo per rotam, et in mundum: persona interim stat */
                       b32  hortus_petitur;
                       b32  in_horto;
             HortusPictura* hortus;
+           OrnatusLusoris  ornatus;     /* cucullus et similia */
                  Eruditio  eruditio_horti;     /* cum -kana: ficta */
                       b32  electio_lusa;       /* mundus iam ab alia
                                                 * persona calcatus */
