@@ -114,6 +114,7 @@
 #include "commentarius_graphum.h"
 #include "particulae.h"
 #include "ambulator_initium.h"
+#include "heros_officina.h"
 #include "heros_plagula.h"
 #include "personae_ludi.h"
 #include "ambulator_signatura.h"
@@ -3564,6 +3565,12 @@ _personam_pugnantem_legere (
 
     memset(&octeti, ZEPHYRUM, magnitudo(octeti));
     cursus->personae_portata = 0.0f;
+    octeti = cursus->figurae_officina ? heros_officina_octeti(
+        cursus->figurae_officina) : octeti;
+    si (octeti.mensura > ZEPHYRUM)
+    {
+        redde chorda_transcribere(octeti, piscina);
+    }
     si (titulus.mensura > LXIV)
     {
         redde octeti;
@@ -4124,6 +4131,30 @@ _pugnam_curare (
     }
     agitur = _nummos_curare(cursus, q.secundae) || agitur;
     redde _lineam_gigantis_curare(cursus) || agitur;
+}
+
+/* -figura: plagula mutata est; latus personam denuo legit, et cum ea
+ * pannus, pedes, pugna (_scaenam_pingere) */
+interior b32
+_figuram_curare (
+    Cursus* cursus)
+{
+    constans character* nuntius;
+
+    si (heros_officina_curare(cursus->figurae_officina,
+        (i64)fenestra_tempus_ms()))
+    {
+        mundus_latus_fontem_personae_ponere(&cursus->ambulator.latus,
+            _personam_pugnantem_legere, cursus);
+        ambulator_pingendum_ponere(&cursus->ambulator);
+    }
+    nuntius = heros_officina_nuntium_sumere(cursus->figurae_officina);
+    si (nuntius)
+    {
+        fprintf(stderr, "ambulator: %s\n", nuntius);
+    }
+    /* dum plagula spectatur ludus non dormit */
+    redde cursus->figurae_officina != NIHIL;
 }
 
 /* statuae quadri aliae: persona denuo legenda (priores mortuae) */
@@ -11077,6 +11108,11 @@ _mundum_parare (
     mundus_latus_pictorem_superiorem_ponere(&cursus->ambulator.latus,
         _superiora_pingere, cursus);
     _pugnam_parare(cursus, optiones);
+    si (optiones->electio.figura)
+    {
+        cursus->figurae_officina = heros_officina_creare(
+            optiones->electio.figura, cursus->piscina);
+    }
     _personas_parare(cursus);
     si (optiones->officina.genitor && !_officinam_aperire(cursus,
         optiones))
@@ -12597,6 +12633,7 @@ _gradum_facere (
     eventa = _undam_curare(cursus, ms) || eventa;
     eventa = _aligerum_curare(cursus, ms) || eventa;
     eventa = _scansionem_curare(cursus, ms) || eventa;
+    eventa = _figuram_curare(cursus) || eventa;
     commentarius_incipere(cursus->notae, "persona");
     _personam_promovere(cursus);
     si (   cursus->oppidum_valet
@@ -12949,6 +12986,7 @@ _vivere (
     }
     ambulator_scansionem_destruere(&cursus->scansio);
     ambulator_pedes_destruere(cursus->pedes);
+    heros_officina_destruere(cursus->figurae_officina);
     pannus_lusoris_destruere(cursus->pannus, cursus->pro.sp);
     (vacuum)proscaenium_claudere(&cursus->pro);
     commentarius_claudere(cursus->commentarius);

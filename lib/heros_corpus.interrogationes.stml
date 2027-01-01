@@ -1,0 +1,18 @@
+<interrogationes unitas="heros_corpus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I give a player figure shorter legs or a bigger head?
+    <responsum symbolum="heros_corpus_computare">Fill a HerosProportiones with
+      heros_proportiones_ordinariae, change crura or caput, and call
+      heros_corpus_computare. Parts stay written in the common body;
+      incola_fabrica_deformare with heros_corpus_deformator bends them.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I find the proportions of a figure that is already built?
+    <responsum symbolum="heros_corpus_ex_statua">heros_corpus_ex_statua reads them
+      from the joints. Thickness of trunk tail and limbs is not in the joints:
+      only the trunk's is recovered.</responsum>
+  </interrogatio>
+
+</interrogationes>

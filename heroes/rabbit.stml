@@ -1,0 +1,12 @@
+<figura titulus="rabbit">
+  <pars genus="cunicula.caput"/>
+  <pars genus="cunicula.pilleus"/>
+  <pars genus="cunicula.truncus"/>
+  <pars genus="cunicula.cauda"/>
+  <pars genus="cunicula.vestis"/>
+  <pars genus="cunicula.focale"/>
+  <pars genus="cunicula.instrumenta"/>
+  <pars genus="cunicula.bracchia"/>
+  <pars genus="cunicula.crura"/>
+  <pars genus="cunicula.pulvinus"/>
+</figura>

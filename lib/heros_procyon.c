@@ -1252,3 +1252,54 @@ heros_procyon (
     }
     redde statua;
 }
+
+
+/* ==================================================
+ * Partes
+ * ================================================== */
+
+interior vacuum
+_pars_bracchiorum (
+    IncolaFabrica* f)
+{
+    IncolaRegio regiones[VIII];
+
+    memset(regiones, ZEPHYRUM, magnitudo(regiones));
+    _bracchium(f, ZEPHYRUM, regiones);
+    _bracchium(f, I, regiones);
+}
+
+interior vacuum
+_pars_crurum (
+    IncolaFabrica* f)
+{
+    IncolaRegio regiones[VIII];
+
+    memset(regiones, ZEPHYRUM, magnitudo(regiones));
+    _crus(f, ZEPHYRUM, regiones);
+    _crus(f, I, regiones);
+}
+
+hic_manens constans HerosPars PARTES[] = {
+    { "caput", _caput, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
+    { "perspicilla", _perspicilla, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
+    { "pilleus", _petasum, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
+    { "truncus", _truncum, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
+    { "vestis", _laenam, HEROIS_PROCYONIS_VESTIS, -1, { 0.0f, 0.0f,
+        0.0f } },
+    { "bracchia", _pars_bracchiorum, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
+    { "crura", _pars_crurum, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
+    { "cauda", _caudam, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
+    { "baculum", _virgam, 0.0f, -1, { 0.0f, 0.0f, 0.0f } }
+};
+
+hic_manens constans HerosGenus GENUS = {
+    "procyon", _pingere, PARTES,
+    (i32)(magnitudo(PARTES) / magnitudo(PARTES[ZEPHYRUM]))
+};
+
+constans HerosGenus*
+heros_procyonis_genus (vacuum)
+{
+    redde &GENUS;
+}

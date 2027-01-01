@@ -56,6 +56,12 @@ nomen vacuum (*IncolaPictor)(
           constans IncolaTexellum* texellum,
                                i8* rgb);
 
+/* punctum corporis communis ad corpus figurae trahit */
+nomen StereometriaVector (*IncolaDeformator)(
+       constans vacuum* ctx,
+                   s32  articulus,
+    StereometriaVector  punctum);
+
 /* regio tabulae iam picta, a superficie simili iterum adhibenda;
  * memset ZEPHYRUM = nondum picta */
 nomen structura {
@@ -78,6 +84,22 @@ nomen structura {
 IncolaFabrica*
 incola_fabrica_creare (
              Piscina* piscina,
+        IncolaPictor  pictor,
+     constans vacuum* ctx);
+
+/* Articuli et superficies abhinc additae per @deformatorem trahuntur;
+ * pictor locum communem videt, textura ad densitatem suam fit. NIHIL:
+ * ut scriptae sunt */
+vacuum
+incola_fabrica_deformare (
+           IncolaFabrica* f,
+        IncolaDeformator  deformator,
+         constans vacuum* ctx);
+
+/* superficies abhinc additas @pictor pingit */
+vacuum
+incola_fabrica_pictorem_ponere (
+       IncolaFabrica* f,
         IncolaPictor  pictor,
      constans vacuum* ctx);
 

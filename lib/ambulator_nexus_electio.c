@@ -14,7 +14,12 @@ hic_manens constans OptioLudi OPTIONES[] = {
     { "-persona", OPTIO_TEXTUS,
       offsetof(OptionesElectionis, persona),
       NIHIL, NIHIL, NIHIL, "NAME",
-      "the character to look like" }
+      "the character to look like" },
+    { "-figura", OPTIO_TEXTUS,
+      offsetof(OptionesElectionis, figura),
+      NIHIL, NIHIL, NIHIL, "FILE",
+      "wear the character in heroes/NAME.stml; saved changes show at"
+      " once" }
 };
 
 OptionesPars

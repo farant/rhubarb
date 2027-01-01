@@ -58,6 +58,7 @@
 #include "ambulator_vicani.h"
 #include "ambulator_visor.h"
 #include "ambulator_visor_pictura.h"
+#include "heros_officina.h"
 #include "arboretum.h"
 #include "aspergo.h"
 #include "aura.h"
@@ -490,6 +491,8 @@ nomen structura {
     /* loca antrorum, castrorum, corvorum; NIHIL sine sitibus */
              CastellaLoca* castella_loca;
                       f32  personae_portata;    /* ad vulpem addita */
+    /* -figura: plagula in ludo mutabilis; NIHIL: nulla */
+            HerosOfficina* figurae_officina;
                       b32  corda_picta;
                       s32  cordum_pictorum;
     /* ORA ANTRORUM ET HYPOGEA (-antra). hypogeum primo introitu

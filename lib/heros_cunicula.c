@@ -793,6 +793,14 @@ _truncum (
         heros_tubum(f, HEROIS_CORPUS, P_LANA, via, radii, VI, VI,
             NIHIL);
     }
+}
+
+interior vacuum
+_caudam (
+    IncolaFabrica* f)
+{
+    i32 k;
+
     heros_globum(f, HEROIS_CAUDA, P_CAUDA, 0.0f, 1.640f, -0.640f,
         0.160f, 0.155f, 0.140f, XII, NIHIL);
     {
@@ -1198,6 +1206,7 @@ heros_cunicula (
     _caput(f);
     _taeniam_capitis(f);
     _truncum(f);
+    _caudam(f);
     _stolam(f);
     _mensuram(f);
     _instrumenta(f);
@@ -1215,4 +1224,58 @@ heros_cunicula (
         statua->nodi[HEROIS_SCINTILLA].scala  = _v(0.0f, 0.0f, 0.0f);
     }
     redde statua;
+}
+
+
+/* ==================================================
+ * Partes
+ * ================================================== */
+
+interior vacuum
+_pars_bracchiorum (
+    IncolaFabrica* f)
+{
+    IncolaRegio regiones[VIII];
+
+    memset(regiones, ZEPHYRUM, magnitudo(regiones));
+    _bracchium(f, ZEPHYRUM, regiones);
+    _bracchium(f, I, regiones);
+}
+
+interior vacuum
+_pars_crurum (
+    IncolaFabrica* f)
+{
+    IncolaRegio regiones[VIII];
+
+    memset(regiones, ZEPHYRUM, magnitudo(regiones));
+    _crus(f, ZEPHYRUM, regiones);
+    _crus(f, I, regiones);
+}
+
+hic_manens constans HerosPars PARTES[] = {
+    { "caput", _caput, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
+    { "pilleus", _taeniam_capitis, 0.0f, HEROIS_PETASI_APEX, { 0.420f,
+        3.040f, -0.050f } },
+    { "truncus", _truncum, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
+    { "vestis", _stolam, HEROIS_CUNICULAE_VESTIS, -1, { 0.0f, 0.0f,
+        0.0f } },
+    { "focale", _mensuram, 0.0f, HEROIS_FOCALE, { 0.300f, 2.480f,
+        0.150f } },
+    { "instrumenta", _instrumenta, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
+    { "bracchia", _pars_bracchiorum, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
+    { "crura", _pars_crurum, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
+    { "cauda", _caudam, 0.0f, -1, { 0.0f, 0.0f, 0.0f } },
+    { "pulvinus", _pulvinum, 0.0f, -1, { 0.0f, 0.0f, 0.0f } }
+};
+
+hic_manens constans HerosGenus GENUS = {
+    "cunicula", _pingere, PARTES,
+    (i32)(magnitudo(PARTES) / magnitudo(PARTES[ZEPHYRUM]))
+};
+
+constans HerosGenus*
+heros_cuniculae_genus (vacuum)
+{
+    redde &GENUS;
 }
