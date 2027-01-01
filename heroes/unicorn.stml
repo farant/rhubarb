@@ -1,0 +1,12 @@
+<figura titulus="unicorn">
+  <corpus caput="1.12"/>
+  <pars genus="unicornis.caput"/>
+  <pars genus="unicornis.pilleus"/>
+  <pars genus="unicornis.truncus"/>
+  <pars genus="unicornis.cingulum"/>
+  <pars genus="unicornis.toga"/>
+  <pars genus="unicornis.pallium"/>
+  <pars genus="unicornis.bracchia"/>
+  <pars genus="unicornis.crura"/>
+  <pars genus="unicornis.trica"/>
+</figura>

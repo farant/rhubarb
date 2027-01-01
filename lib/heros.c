@@ -57,7 +57,12 @@ hic_manens constans Os OSSA[HEROIS_ARTICULI] = {
     { "cauda_cuspis", HEROIS_CAUDA_APEX, { 0.0f, 0.62f, -0.53f } },
     { "favilla", HEROIS_CORPUS, { 0.42f, 2.50f, -0.02f } },
     { "flamma", HEROIS_FAVILLA, { 0.43f, 2.60f, -0.07f } },
-    { "rutabulum", HEROIS_MANUS_SINISTRA, { 0.42f, 1.42f, 0.0f } }
+    { "rutabulum", HEROIS_MANUS_SINISTRA, { 0.42f, 1.42f, 0.0f } },
+    { "pallium", HEROIS_CORPUS, { 0.0f, 2.42f, -0.27f } },
+    { "sinus_sin", HEROIS_ANTEBRACCHIUM_SINISTRUM,
+        { 0.42f, 1.78f, 0.0f } },
+    { "sinus_dex", HEROIS_ANTEBRACCHIUM_DEXTRUM,
+        { -0.42f, 1.78f, 0.0f } }
 };
 
 constans character*

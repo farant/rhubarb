@@ -1761,6 +1761,7 @@ _corpus_ponere (
         HEROIS_PERSPICILLA);
     s[HEROIS_SCINTILLA] = _ex_parente(&o->corpus, s,
         HEROIS_SCINTILLA);
+    s[HEROIS_PALLIUM] = _ex_parente(&o->corpus, s, HEROIS_PALLIUM);
     s[HEROIS_FAVILLA]    = _ex_parente(&o->corpus, s, HEROIS_FAVILLA);
     s[HEROIS_RUTABULUM]  = _ex_parente(&o->corpus, s,
         HEROIS_RUTABULUM);
@@ -1824,7 +1825,12 @@ hic_manens constans Pendulum PENDULA[] = {
         5.0f },
     /* flamma sursum stat et a cursu retro flectitur */
     { HEROIS_FLAMMA, { 0.0f, 0.42f, 0.0f }, 120.0f, 9.0f, 0.75f, 2.2f,
-        55.0f }
+        55.0f },
+    /* sinus a bracchio elato recte deorsum cadunt */
+    { HEROIS_SINUS_SINISTER, { 0.0f, -0.60f, 0.0f }, 120.0f, 8.0f,
+        0.92f, 0.45f, 130.0f },
+    { HEROIS_SINUS_DEXTER, { 0.0f, -0.60f, 0.0f }, 120.0f, 8.0f,
+        0.92f, 0.45f, 130.0f }
 };
 
 /* cauda longa in solo iacens: non pendet, sed trans et sursum parum

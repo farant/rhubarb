@@ -1,0 +1,30 @@
+/* heros_unicornis.h - unicornis regina: cornu tortum, corona, cincinni
+ * et trica colorum caelestis arcus, toga stellata, manicae acutae
+ * intus virgatae, pallium longum cum syrmate
+ *
+ * Partes solae (heros_partes.h); figura ipsa ex heroes/unicorn.stml
+ * fit. "pallium" demi potest: toga sub eo integra est. Trica duplex
+ * est: "trica" trans umerum sinistrum ante pectus cadit, "trica_tergi"
+ * per tergum; figura unam earum sumat.
+ *
+ * Trica ossa caudae gerit (figura caudam non ostendit): in motibus ut
+ * cauda trahitur.
+ *
+ * USUS:
+ *   heros_partem_invenire("unicornis.pallium", XVII, &genus);
+ */
+#ifndef HEROS_UNICORNIS_H
+#define HEROS_UNICORNIS_H
+
+/* <aedilis corpus="lib/heros_unicornis.c"/> */
+
+#include "latina.h"
+#include "heros_partes.h"
+
+/* dimidia latitudo togae ad manus demissas */
+#define HEROIS_UNICORNIS_VESTIS  0.47f
+
+constans HerosGenus*
+heros_unicornis_genus (vacuum);
+
+#endif /* HEROS_UNICORNIS_H */

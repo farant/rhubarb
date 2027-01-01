@@ -7,6 +7,7 @@
 #include "heros_procyon.h"
 #include "heros_salamandra.h"
 #include "heros_suricata.h"
+#include "heros_unicornis.h"
 #include "heros_vulpes.h"
 #include <string.h>
 
@@ -23,6 +24,7 @@ heros_genus (
         casus IV:       redde heros_salamandrae_genus();
         casus V:        redde heros_suricatae_genus();
         casus VI:       redde heros_draconis_genus();
+        casus VII:      redde heros_unicornis_genus();
         ordinarius:     redde NIHIL;
     }
 }

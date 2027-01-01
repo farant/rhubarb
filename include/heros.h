@@ -68,6 +68,9 @@ nomen enumeratio {
     HEROIS_FAVILLA,             /* bestiola in umero sinistro */
     HEROIS_FLAMMA,              /* ex favilla ardet; scala = vis */
     HEROIS_RUTABULUM,           /* instrumentum manus sinistrae */
+    HEROIS_PALLIUM,             /* pallium longum, in umeris pendet */
+    HEROIS_SINUS_SINISTER,      /* manicae amplae pars pendens */
+    HEROIS_SINUS_DEXTER,
     HEROIS_ARTICULI
 } HeroisArticulus;
 

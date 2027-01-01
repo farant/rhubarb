@@ -53,10 +53,12 @@ _modus (
             redde MODUS_CAPUT;
         casus HEROIS_BRACCHIUM_SINISTRUM:
         casus HEROIS_ANTEBRACCHIUM_SINISTRUM:
+        casus HEROIS_SINUS_SINISTER:
             *cardo = (i32)HEROIS_BRACCHIUM_SINISTRUM;
             redde MODUS_BRACCHIUM;
         casus HEROIS_BRACCHIUM_DEXTRUM:
         casus HEROIS_ANTEBRACCHIUM_DEXTRUM:
+        casus HEROIS_SINUS_DEXTER:
             *cardo = (i32)HEROIS_BRACCHIUM_DEXTRUM;
             redde MODUS_BRACCHIUM;
         casus HEROIS_MANUS_SINISTRA:
