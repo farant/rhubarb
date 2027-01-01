@@ -255,6 +255,66 @@ _sectio_obstat (
     CREDO_VERUM(q->mora < 0.5f);
 }
 
+/* toto anno: qui simul in fine stant, numquam eodem loco stant */
+interior vacuum
+_sectio_mansiones (
+    CredoContextus* c)
+{
+               Campus  m;
+    AmbulatorViatores* v = (AmbulatorViatores*)
+        piscina_allocare_ordinatum(c->piscina,
+            magnitudo(AmbulatorViatores), XVI);
+                  f32 minima  = 1000.0f;
+                  s32 paria   = ZEPHYRUM;
+                  s32 h;
+                  s32 k;
+                  s32 j;
+
+    CREDO_NECESSE(v != NIHIL);
+    _campum(c, &m);
+    CREDO_NECESSE(ambulator_viatores_parare(v, c->piscina,
+        &m.viae_ludi, III, XLVIII));
+    CREDO_AEQUALIS_S32(v->viatores->viatorum, XLVIII);
+    per (h = ZEPHYRUM; h < 288; h++)
+    {
+        b32 stat[XLVIII];
+
+        per (k = ZEPHYRUM; k < XLVIII; k++)
+        {
+            v->visus[k].videtur  = FALSUM;
+            v->visus[k].mora     = 0.0f;
+        }
+        per (k = ZEPHYRUM; k < XVI; k++)
+        {
+            (vacuum)ambulator_viatores_gradui(v, m.solum, (f32)h,
+                SECUNDAE, XII, PROCUL, 5.0f, PROCUL, 0.0001f);
+        }
+        per (k = ZEPHYRUM; k < XLVIII; k++)
+        {
+            ViatorIter iter;
+
+            stat[k] = v->visus[k].videtur
+                && viatores_iter(v->viatores, k, (f32)h, SECUNDAE, XII,
+                    &iter) && iter.status == (i32)VIATOR_MORATUR;
+            per (j = ZEPHYRUM; stat[k] && j < k; j++)
+            {
+                f32 d_x  = v->visus[j].x - v->visus[k].x;
+                f32 d_z  = v->visus[j].z - v->visus[k].z;
+                f32 d    = (f32)sqrt((f64)(d_x * d_x + d_z * d_z));
+
+                si (stat[j])
+                {
+                    paria++;
+                    minima = d < minima ? d : minima;
+                }
+            }
+        }
+    }
+    imprimere("paria %d, minima %.3f\n", paria, (f64)minima);
+    CREDO_VERUM(paria > 100);
+    CREDO_VERUM(minima > 0.9f);
+}
+
 interior vacuum
 _sectio_tempus (
     CredoContextus* c)
@@ -279,6 +339,7 @@ _sectio_tempus (
 hic_manens constans CredoSectio SECTIONES[] = {
     { "gradus", _sectio_gradus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "obstat", _sectio_obstat, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "mansiones", _sectio_mansiones, NIHIL, NIHIL, NIHIL, NIHIL },
     { "tempus", _sectio_tempus, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

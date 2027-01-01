@@ -22,6 +22,10 @@ framework: no hidden registration, no callback table that runs the loop.
   becomes one member struct declared by the feature.
 - Options: each feature declares a table (name, kind, limits, default,
   target field, help line); the walker lists the tables, one line each.
+- Touch input (the walker on the iPhone, `claude/ambulator-iphone`) plugs in
+  after the split as a feature of its own: its layout, struct and options
+  live in an `ambulator_nexus_X` file. Where the loop calls it is settled
+  when it is wired in.
 - The save format does not change.
 - Neighbouring one-line entries of two branches simply keep both.
 

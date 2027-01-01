@@ -17,3 +17,13 @@
   is `SCELETUS_CRUS`.
 - Downstairs the body really falls from each step (0.15 s in the air), so
   ambulator_pedes keeps working in short drops without a jump.
+
+## 2027-01-01 - the first frame, 100 ms
+
+On the Alienware the walker's first frame, and every change of character,
+took about 100 ms in `ambulator_pedes_aptare`. It was `sceletus_legere`: the
+"barrels" of chest and head cast 256 rays each through all triangles. Feet
+never use them (`sceletus_intra` is for the motion judge and the film
+makers). They call `sceletus_ossa_legere` now, which is the same without
+barrels; section `ossa` of probatio_ambulator_pedes compares the two byte
+for byte on all four characters. Use it for anything that runs in play.
