@@ -92,3 +92,11 @@ Tugging the scarf tighter, with a shiver:
     <nota tempus="1.35" pars="manus_dex" v="-0.62 1.72 0.26 20"/>
   </gestus>
 ```
+
+## 2027-01-01 - in the game
+
+- The hood: `ornatus_lusoris` (command wheel) owns the choice, button and save;
+  `cucullus_lusoris` only draws it and plays the `iussu_cucullum_*` move.
+- The path in FIGURAE and PERSONAE must be `statuae/<titulus>.glb`, because the
+  game builds the path from the title. The persona title is `arctic-fox`
+  (option, save, ORNATUS table), the figure title `arctic_fox`.
