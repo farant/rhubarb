@@ -78,6 +78,18 @@ hic_manens constans Moles MOLES_CUNICULAE[] = {
         { 0.10f, 0.27f, 0.125f }, 1.0f }
 };
 
+/* crura nuda sub praecinctorio; cauda inter oras posteriores exit */
+hic_manens constans Moles MOLES_SALAMANDRAE[] = {
+    { HEROIS_CORPUS, FALSUM, 0.0f, { 1.58f, 0.0f, 0.385f },
+        { 1.30f, 0.0f, 0.380f }, 1.12f },
+    { HEROIS_CRUS_SINISTRUM, VERUM, 0.225f, { 1.14f, 0.0f, 0.205f },
+        { 0.74f, 0.0f, 0.160f }, 0.90f },
+    { HEROIS_TIBIA_SINISTRA, VERUM, 0.225f, { 0.70f, 0.0f, 0.155f },
+        { 0.24f, 0.0f, 0.135f }, 0.95f },
+    { HEROIS_CAUDA, FALSUM, 0.0f, { 1.45f, -0.31f, 0.290f },
+        { 0.95f, -0.58f, 0.320f }, 1.0f }
+};
+
 #define NUMERUS(tabula)  \
     ((i32)(magnitudo(tabula) / magnitudo((tabula)[ZEPHYRUM])))
 
@@ -106,15 +118,25 @@ hic_manens constans Habitus CUNICULA = {
         0.16f, 0.17f, 0.20f }
 };
 
+hic_manens constans Habitus SALAMANDRA = {
+    MOLES_SALAMANDRAE, NUMERUS(MOLES_SALAMANDRAE),
+    { HEROIS_LACINIA_SINISTRA, HEROIS_LACINIA_DEXTRA, 0, 0 }, II, VIII,
+    X, 0.0f, 1.0f, 0.60f, VERUM,
+    { 0, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, 0.0f, 0.0f, 0.0f }
+};
+
 /* res propria figuram prodit; ceteris nodus vacuus est */
 interior constans Habitus*
 _habitus (
     constans Statua* statua,
                 i32  stola,
-                i32  pera)
+                i32  pera,
+                i32  rutabulum)
 {
     redde heros_nodus_pingitur(statua, stola) ? &CUNICULA
-        : heros_nodus_pingitur(statua, pera) ? &FUNGUS : &PROCYON;
+        : heros_nodus_pingitur(statua, pera) ? &FUNGUS
+        : heros_nodus_pingitur(statua, rutabulum) ? &SALAMANDRA
+        : &PROCYON;
 }
 
 /* index nodi; nodorum si abest */
@@ -166,7 +188,8 @@ heros_pannus_creare (
     memset(&f, ZEPHYRUM, magnitudo(f));
     h = _habitus(statua, _nodus(statua, tituli,
         (i32)HEROIS_STOLA_ANTERIOR), _nodus(statua, tituli,
-            (i32)HEROIS_PERA));
+            (i32)HEROIS_PERA), _nodus(statua, tituli,
+                (i32)HEROIS_RUTABULUM));
     si (h->res.limes > 0.0f)
     {
         constans Res* q = &h->res;

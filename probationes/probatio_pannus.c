@@ -8,6 +8,7 @@
 #include "heros_plagula.h"
 #include "heros_procyon.h"
 #include "heros_cunicula.h"
+#include "heros_salamandra.h"
 #include "heros_fungus.h"
 #include "heros_vulpes.h"
 #include "pannus.h"
@@ -477,6 +478,16 @@ _sectio_cunicula (
         HEROIS_CUNICULAE_VESTIS);
 }
 
+/* praecinctorium: cauda inter oras posteriores */
+interior vacuum
+_sectio_salamandra (
+    CredoContextus* ctx)
+{
+    (vacuum)ctx;
+    _figuram_probare(heros_salamandra(piscina_suitae),
+        HEROIS_SALAMANDRAE_VESTIS);
+}
+
 interior vacuum
 _sectio_prava (
     CredoContextus* ctx)
@@ -505,6 +516,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "procyon", _sectio_procyon, NIHIL, NIHIL, NIHIL, NIHIL },
     { "fungus", _sectio_fungus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "cunicula", _sectio_cunicula, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "salamandra", _sectio_salamandra, NIHIL, NIHIL, NIHIL, NIHIL },
     { "prava", _sectio_prava, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
