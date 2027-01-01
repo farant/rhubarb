@@ -121,6 +121,14 @@ incola_fabrica_deformare (
         IncolaDeformator  deformator,
          constans vacuum* ctx);
 
+/* superficies abhinc additae @densitas texella per unitatem habent;
+ * INCOLA_DENSITAS = ut ab initio. Tela subtilis duplum poscit. Regio
+ * communis in una densitate maneat */
+vacuum
+incola_fabrica_densare (
+    IncolaFabrica* f,
+              f32  densitas);
+
 /* superficies abhinc additas @pictor pingit */
 vacuum
 incola_fabrica_pictorem_ponere (

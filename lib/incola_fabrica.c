@@ -41,6 +41,7 @@ structura IncolaFabrica {
                  i32  pluteus_x;
                  i32  pluteus_y;
                  i32  pluteus_altitudo;
+                 f32  densitas;        /* texella per unitatem */
                  b32  fracta;
                  b32  lucentia;        /* genera lucentia data sunt */
                  i32  genus_lucens;    /* primum eorum */
@@ -61,9 +62,10 @@ incola_fabrica_creare (
         redde NIHIL;
     }
     memset(f, ZEPHYRUM, magnitudo(*f));
-    f->piscina  = piscina;
-    f->pictor   = pictor;
-    f->ctx      = ctx;
+    f->piscina   = piscina;
+    f->pictor    = pictor;
+    f->ctx       = ctx;
+    f->densitas  = INCOLA_DENSITAS;
     f->triangula  = (Triangulum*)piscina_allocare_ordinatum(piscina,
         TRIANGULA_MAXIMA * magnitudo(Triangulum), VIII);
     f->pixela     = (i8*)piscina_allocare(piscina,
@@ -92,6 +94,19 @@ incola_fabrica_notare (
      constans vacuum* notae)
 {
     f->notae = notae;
+}
+
+vacuum
+incola_fabrica_densare (
+    IncolaFabrica* f,
+              f32  densitas)
+{
+    si (!(densitas > 0.0f))
+    {
+        f->fracta = VERUM;
+        redde;
+    }
+    f->densitas = densitas;
 }
 
 vacuum
@@ -276,7 +291,7 @@ _regionem_pingere (
         {
             IncolaTexellum texellum;
                        f32 u = ((f32)x + 0.5f - (f32)r->latitudo * 0.5f)
-                           / INCOLA_DENSITAS;
+                           / f->densitas;
                        f32  a = 0.0f;
                        f32  b = 0.0f;
                        f32  n;
@@ -307,7 +322,7 @@ _regionem_pingere (
             texellum.latitudo  = (s32)((e->u[o][c->columnae - I]
                 + (e->u[o + I][c->columnae - I]
                     - e->u[o][c->columnae - I]) * m) * 2.0f
-                * INCOLA_DENSITAS);
+                * f->densitas);
             texellum.altitudo  = (s32)r->altitudo;
             texellum.notae     = f->notae;
             f->pictor(f->ctx, genus, &texellum, pixelum);
@@ -446,8 +461,8 @@ incola_fabrica_cancellum (
     _explicare(c, &e);
     si (!regio || !regio->latitudo)
     {
-        i32 l = (i32)(e.dimidia * 2.0f * INCOLA_DENSITAS + 0.99f);
-        i32 a = (i32)(e.t[c->ordines - I] * INCOLA_DENSITAS + 0.5f);
+        i32 l = (i32)(e.dimidia * 2.0f * f->densitas + 0.99f);
+        i32 a = (i32)(e.t[c->ordines - I] * f->densitas + 0.5f);
 
         si (!_regionem_petere(f, l ? l : I, a ? a : I, r))
         {
@@ -473,7 +488,7 @@ incola_fabrica_cancellum (
             per (j = ZEPHYRUM; j < IV; j++)
             {
                 u[j] = ((f32)r->x + (f32)r->latitudo * 0.5f + u[j]
-                    * INCOLA_DENSITAS) / (f32)TABULAE_LATUS;
+                    * f->densitas) / (f32)TABULAE_LATUS;
             }
             per (j = ZEPHYRUM; j < II; j++)
             {

@@ -17,6 +17,14 @@ back; cape (draped collar, long train) as built.
 - **Gown**: a closed skirt opens at its seams when it folds (sitting), unless
   both panels share the points. So the grid is given, seams are welded
   (`consuta`), and the lining is tied to the seam points.
+- **Fabric** (Fran: "more like this fabric inspired by unicorn tapestry"):
+  the gold stars are gone; whole little plants are drawn as text pictures in
+  the source, scattered over a jittered grid, with a dim second layer in the
+  gaps. Three things made it read as tapestry and not as stripes: every column
+  of the grid starts at its own height, the flowers of one plant sit at
+  different heights, and the sleeve takes its height from the place and not
+  from the texel (the cut is slanted). The house grain of 44 texels is too
+  coarse for a flower, so `incola_fabrica_densare` weaves this cloth at 88.
 - **Train**: part of its weight is carried by the floor (`iacentes`). In the
   air or lying flat it goes over to a second rest shape (`pendentia`).
 - **Spark without a wand**: a figure with a painted `scintilla` and no

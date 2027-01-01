@@ -2917,4 +2917,10 @@
   <vocabulum lemma="cranium" lingua="latina" classis="substantivum" nota="calvaria, os capitis (Graece kranion); lib/heros_draco.c 2027-01-01">
     <forma textus="cranium"/>
   </vocabulum>
+  <vocabulum lemma="dianthus" lingua="latina" classis="substantivum" nota="flos (Latine botanice, Linnaeus; Anglice carnation); lib/heros_unicornis.c 2027-01-01">
+    <forma textus="dianthus"/>
+  </vocabulum>
+  <vocabulum lemma="rosula" lingua="latina" classis="substantivum" nota="rosa parva, deminutivum; lib/heros_unicornis.c 2027-01-01">
+    <forma textus="rosula"/>
+  </vocabulum>
 </glossarium>

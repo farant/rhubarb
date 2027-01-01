@@ -25,6 +25,7 @@
 #define SINUS_LATERA     XX
 #define SINUS_ORDINES    VIII
 #define TRICAE_NODI      XI
+#define TELAE_DENSITAS   88.0f   /* herbae texella XV altae */
 
 nomen enumeratio {
     P_CUTIS = ZEPHYRUM, P_COLLUM, P_MEMBRUM, P_ROSA, P_OCULUS, P_CILIUM,
@@ -134,44 +135,309 @@ _cutem_pingere (
         176.0f, rosa), _miscere(236.0f, 172.0f, rosa), lux);
 }
 
-/* nox: stellulae sparsae, rugae caeruleae tenues */
+hic_manens constans character* constans BELLIS[] = {
+    ".......PpP.....",
+    "......PpcpP....",
+    "......pcccp....",
+    "......PpcpP....",
+    ".PpP...PpP.....",
+    "PpcpP...g......",
+    "pcccp...g.PpP..",
+    "PpcpP..g.PpcpP.",
+    ".PpP...g.pcccp.",
+    "..g....g.PpcpP.",
+    "...g..g...PpP..",
+    "...d..g...g....",
+    "....g.g..g..GG.",
+    ".GGg.gg.g.gGg..",
+    "...gGgdgggg....",
+    ".....gGggGg....",
+    "..GGGgggGggGGG.",
+    ".gg..dgGgd...gg",
+    "....dG.g.Gd....",
+    "....g..g..g....",
+    NIHIL
+};
+
+hic_manens constans character* constans DIANTHUS[] = {
+    "...........qPp...",
+    "..........pPPPp..",
+    "..........qpPpq..",
+    "..qPp......qpq...",
+    ".pPPPp......g....",
+    ".qpPpq.....g.....",
+    "..qpq......g.qPp.",
+    "...g..qPp.g.pPPPp",
+    "...g.pPPPpg.qpPpq",
+    "....gqpPpqg..qpq.",
+    "....g.qpq.g..g...",
+    ".....g.g.g..g....",
+    "..G..d.g.g.d..G..",
+    "...G..dgggd..G...",
+    "...gGg.ggg.gGg...",
+    ".....ggGGGgg.....",
+    "...ggd.gGg.dgg...",
+    ".gGd...gGg...dGg.",
+    "Gg....dg.gd....gG",
+    "......g...g......",
+    NIHIL
+};
+
+hic_manens constans character* constans GRAMEN[] = {
+    ".....G.....",
+    "..G..g...G.",
+    "..g..g..Gg.",
+    "...g.G..g..",
+    ".G.g.g.Gg..",
+    "..gGg.gg..G",
+    "...gg.gg.Gg",
+    "....gGg.gg.",
+    ".....gGgg..",
+    ".....ggg...",
+    NIHIL
+};
+
+hic_manens constans character* constans LILIUM[] = {
+    "..........P..P.",
+    "..........pcp..",
+    ".........Ppcp..",
+    "..........p.pP.",
+    ".P..P......g...",
+    "..pcp.....g....",
+    ".Ppcp.....g....",
+    "..p.pP...g.....",
+    "....g..P..P....",
+    "....g...pcp....",
+    ".....g.Ppcp....",
+    ".G...d..p.pP.G.",
+    ".gG..g.g.g..Gg.",
+    "..gG..ggg..Gg..",
+    "...gGg.g.gGg...",
+    ".....gGgGg.....",
+    "....dggGggd....",
+    "...Gg..g..gG...",
+    "..G....g....G..",
+    NIHIL
+};
+
+hic_manens constans character* constans RACEMUS[] = {
+    "......Pp.......",
+    "......qp.......",
+    "...Pp.g..Pp....",
+    "...qp.g..qp....",
+    "....g.gPpg.....",
+    ".Pp..ggqg......",
+    ".qpg..g...Pp...",
+    "...gPpg..gqp...",
+    "....qpg.g...Pp.",
+    ".Pp..ggg...gqp.",
+    ".qpgg.g..gg....",
+    "....gggGg...G..",
+    ".GGg.dgg.gGG...",
+    "...gGgggGg.....",
+    "....dgGgd......",
+    "..GGg.g.gGG....",
+    ".Gg..dg...gG...",
+    ".....g.g.......",
+    NIHIL
+};
+
+hic_manens constans character* constans ROSULA[] = {
+    "......Pp......",
+    "......qp......",
+    ".Pp....g......",
+    ".qp....g...Pp.",
+    "..g.Pp.g...qp.",
+    "..d.qp.g..g...",
+    "...g.g.g.g.Pp.",
+    "....dg.g.g.qp.",
+    ".GGg..ggg.gGG.",
+    "GgggGg.g.gGggG",
+    ".dd.ggGgGgg.dd",
+    "..GGggGgGggGG.",
+    ".Ggdd.gGg.ddgG",
+    ".....Gg.gG....",
+    NIHIL
+};
+
+hic_manens constans character* constans SPICA[] = {
+    "........P....",
+    ".......pP....",
+    ".......qp....",
+    "......pPp....",
+    "..P....qpP...",
+    ".pP...pPg....",
+    ".qp....gp....",
+    "pPp..G.g...P.",
+    ".qpP.g.g..pP.",
+    ".pg..gg...qp.",
+    "..gp.gg..pPp.",
+    "..d..g....qp.",
+    "...g.g...gg..",
+    ".GG.g.g.g.GG.",
+    "..gGgggGggg..",
+    "...dggGggd...",
+    "..GGggGgggGG.",
+    ".Gg..dgd..gG.",
+    ".....g.g.....",
+    NIHIL
+};
+
+/* quid pictor telae sciat */
+nomen structura {
+    i32 semen;
+    b32 ex_loco;   /* altitudo ex loco: tela oblique secta */
+} Tela;
+
+#define HERBARUM         VII
+#define CELLAE_LATITUDO  XIV
+#define CELLAE_ALTITUDO  XVI
+
+/* Mille flores (tapete Unicornis captivi): herbae totae cum caulibus
+ * foliisque, in cancello paulo turbato; inferior superiorem tegit.
+ * Notae: q p P petala, d g G folia, c medium. Redde: nota aut '.' */
+interior character
+_herbam_quaerere (
+    s32  x,
+    s32  y,
+    i32  semen,
+    i32* sors)
+{
+    hic_manens constans character* constans* constans HERBAE[HERBARUM]
+        = { DIANTHUS, BELLIS, RACEMUS, LILIUM, ROSULA, SPICA, GRAMEN };
+    s32 cx = (x + 8192) / (s32)CELLAE_LATITUDO;
+    s32 a;
+    s32 b;
+
+    per (b = II; b >= ZEPHYRUM; b--)
+    {
+        per (a = -I; a <= I; a++)
+        {
+            constans character* constans* herba;
+            /* columna quaeque suo casu descendit, ne ordines fiant */
+            s32 alta = y + 8192 + (s32)(heros_sors(cx + a, -I, semen)
+                % CELLAE_ALTITUDO);
+            s32 cy    = alta / (s32)CELLAE_ALTITUDO;
+            i32 h     = heros_sors(cx + a, cy + b, semen);
+            i32 m     = heros_sors(cx + a, cy + b, semen + I);
+            s32 imum  = (cy + b) * (s32)CELLAE_ALTITUDO + (s32)(m % IX);
+            s32 ordo;
+            s32 columna;
+            s32 latitudo;
+            s32 altitudo = ZEPHYRUM;
+
+            herba = HERBAE[h % HERBARUM];
+            dum (herba[altitudo])
+            {
+                altitudo++;
+            }
+            latitudo  = (s32)strlen(herba[ZEPHYRUM]);
+            ordo      = alta - imum + altitudo;
+            columna   = x + 8192 - (cx + a) * (s32)CELLAE_LATITUDO
+                - (s32)((m / IX) % VIII) + latitudo / (s32)II - (s32)IV;
+            si (m & CXXVIII)
+            {
+                columna = latitudo - I - columna;
+            }
+            si (   ordo >= ZEPHYRUM && ordo < altitudo
+                && columna >= ZEPHYRUM && columna < latitudo
+                && herba[ordo][columna] != '.')
+            {
+                *sors = heros_sors(cx + a, cy + b, semen + II);
+                redde herba[ordo][columna];
+            }
+        }
+    }
+    redde '.';
+}
+
 interior vacuum
 _togam_pingere (
     constans IncolaTexellum* t,
                          i8* rgb)
 {
-    s32 cx   = (t->x + 8192) / VII;
-    s32 cy   = (t->y + 8192) / VII;
-    i32 h    = heros_sors(cx, cy, LXXI);
-    s32 dx   = (t->x + 8192) % VII - (s32)(I + h % V);
-    s32 dy   = (t->y + 8192) % VII - (s32)(I + (h / V) % V);
-    f32 lux  = heros_granum(t->x, t->y, P_TOGA);
-    f32 n   = _nubes((f32)t->x * 0.30f + 60.0f, (f32)t->y * 0.012f
-        + 60.0f, LXI);
+    /* petala: umbra, medium, lumen; ruber, roseus, eburneus, flavus,
+     * caeruleus */
+    hic_manens constans f32 PETALA[V][III][III] = {
+        { { 96.0f, 30.0f, 34.0f }, { 148.0f, 50.0f, 48.0f },
+          { 184.0f, 88.0f, 76.0f } },
+        { { 122.0f, 66.0f, 54.0f }, { 174.0f, 108.0f, 86.0f },
+          { 204.0f, 150.0f, 122.0f } },
+        { { 122.0f, 108.0f, 72.0f }, { 172.0f, 156.0f, 110.0f },
+          { 206.0f, 194.0f, 152.0f } },
+        { { 126.0f, 84.0f, 34.0f }, { 172.0f, 128.0f, 56.0f },
+          { 202.0f, 166.0f, 92.0f } },
+        { { 38.0f, 60.0f, 80.0f }, { 66.0f, 96.0f, 116.0f },
+          { 112.0f, 138.0f, 146.0f } }
+    };
+    hic_manens constans f32 FOLIA[II][III][III] = {
+        { { 28.0f, 44.0f, 34.0f }, { 50.0f, 70.0f, 44.0f },
+          { 92.0f, 104.0f, 60.0f } },
+        { { 24.0f, 43.0f, 43.0f }, { 38.0f, 64.0f, 58.0f },
+          { 68.0f, 94.0f, 76.0f } }
+    };
+    hic_manens constans i8 COLORUM[XVI] = {
+        ZEPHYRUM, I, II, ZEPHYRUM, I, II, III, ZEPHYRUM, I, II,
+        ZEPHYRUM, IV, I, III, II, ZEPHYRUM
+    };
+    constans Tela* tela = (constans Tela*)t->notae;
+     constans f32* color;
+              f32  lux    = heros_granum(t->x, t->y, P_TOGA);
+              i32  sors   = ZEPHYRUM;
+              i32  semen  = LXXI + (tela ? tela->semen : ZEPHYRUM);
+              s32  y     = tela && tela->ex_loco ? (s32)((TOGAE_SUMMUM
+                  - t->locus.y) * TELAE_DENSITAS) : t->y;
+       character c;
 
-    si (   t->locus.y < TOGAE_IMUM + 0.045f
-        || (h < CXXX && dx == ZEPHYRUM && dy == ZEPHYRUM))
+    si (t->locus.y < TOGAE_IMUM + 0.045f)
     {
-        si (t->locus.y < TOGAE_IMUM + 0.045f)
+        heros_tingere(rgb, 52.0f, 82.0f, 66.0f, lux);
+        redde;
+    }
+    c = _herbam_quaerere(t->x, y, semen, &sors);
+    si (c == '.')
+    {
+        /* herbae remotae, obscurae, lacunas implent */
+        c = _herbam_quaerere(t->x + XL, y + XXV, semen + L, &sors);
+        si (c != '.')
         {
-            heros_tingere(rgb, 52.0f, 92.0f, 84.0f, lux);
+            color = FOLIA[(sors >> IV) & I][ZEPHYRUM];
+            heros_tingere(rgb, color[ZEPHYRUM], color[I], color[II], lux
+                * (c == 'd' ? 0.72f : 0.94f));
             redde;
         }
-        heros_tingere(rgb, 226.0f, 172.0f, 74.0f, h % II ? 1.0f
-            : 0.72f);
-        redde;
     }
-    si (h < XXVI && dx * dx + dy * dy == I)
+    commutatio (c)
     {
-        heros_tingere(rgb, 196.0f, 146.0f, 62.0f, 1.0f);
-        redde;
+        casus 'q':
+            color = PETALA[COLORUM[sors & XV]][ZEPHYRUM];
+            frange;
+        casus 'p':
+            color = PETALA[COLORUM[sors & XV]][I];
+            frange;
+        casus 'P':
+            color = PETALA[COLORUM[sors & XV]][II];
+            frange;
+        casus 'd':
+            color = FOLIA[(sors >> IV) & I][ZEPHYRUM];
+            frange;
+        casus 'g':
+            color = FOLIA[(sors >> IV) & I][I];
+            frange;
+        casus 'G':
+            color = FOLIA[(sors >> IV) & I][II];
+            frange;
+        casus 'c':
+            heros_tingere(rgb, 166.0f, 118.0f, 48.0f, lux);
+            redde;
+        ordinarius:
+            heros_tingere(rgb, 15.0f, 24.0f, 25.0f, lux * (0.85f
+                + 0.35f * _nubes((f32)t->x * 0.10f + 90.0f, (f32)t->y
+                    * 0.06f + 90.0f, LXI)));
+            redde;
     }
-    si (n > 0.46f && n < 0.54f && (h & VII) != III)
-    {
-        heros_tingere(rgb, 26.0f, 47.0f, 54.0f, lux);
-        redde;
-    }
-    heros_tingere(rgb, 17.0f, 29.0f, 35.0f, lux * (0.80f + 0.45f * n));
+    heros_tingere(rgb, color[ZEPHYRUM], color[I], color[II], lux
+        * 1.12f);
 }
 
 interior vacuum
@@ -381,7 +647,7 @@ _fistulam (
         -180.0f, 180.0f, NIHIL);
 }
 
-/* anuli horizontales in cancellum, ut stellae in eo poni possint */
+/* anuli horizontales in cancellum */
 interior vacuum
 _cancellare (
     constans HerosLinea* l,
@@ -405,117 +671,6 @@ _cancellare (
 
             c->puncta[o][k] = _v(x + l[o].rx * (f32)sin(a), l[o].y,
                 l[o].z + l[o].radius_z * (f32)cos(a));
-        }
-    }
-}
-
-interior StereometriaVector
-_in_cancello (
-    constans IncolaCancellus* c,
-                         f32  o,
-                         f32  k)
-{
-    i32 a;
-    i32 b;
-
-    o = o < 0.0f ? 0.0f : o;
-    k = k < 0.0f ? 0.0f : k;
-    a = (i32)o;
-    b = (i32)k;
-    a = a + II > c->ordines ? c->ordines - II : a;
-    b = b + II > c->columnae ? c->columnae - II : b;
-    o -= (f32)a;
-    k -= (f32)b;
-    redde stereometria_miscere(stereometria_miscere(c->puncta[a][b],
-        c->puncta[a][b + I], k), stereometria_miscere(
-            c->puncta[a + I][b], c->puncta[a + I][b + I], k), o);
-}
-
-/* stella quattuor cuspidum, verticalis longior, superficiem sequens;
- * ordo @o et columna @k cancelli, fractae */
-interior vacuum
-_stellam (
-               IncolaFabrica* f,
-                         s32  articulus,
-    constans IncolaCancellus* c,
-                         f32  o,
-                         f32  k,
-                         f32  radius,
-                         f32  versio,
-                 IncolaRegio* regio)
-{
-    StereometriaVector medium = _in_cancello(c, o, k);
-    StereometriaVector latus_cellae =
-        stereometria_subtrahere(_in_cancello(c, o, k
-        + 0.5f), _in_cancello(c, o, k - 0.5f));
-    StereometriaVector ad = stereometria_subtrahere(_in_cancello(c, o
-        + 0.5f, k), _in_cancello(c, o - 0.5f, k));
-    StereometriaVector n     = stereometria_crux(ad, latus_cellae);
-       IncolaCancellus s;
-                   f32 lk = stereometria_longitudo(latus_cellae);
-                   f32 lo = stereometria_longitudo(ad);
-                   i32 j;
-
-    si (lk < 0.001f || lo < 0.001f)
-    {
-        redde;
-    }
-    n = stereometria_normalizare(n);
-    si (stereometria_productum(n, stereometria_subtrahere(medium,
-        c->centra[(i32)o])) < 0.0f)
-    {
-        n = stereometria_scalare(n, -1.0f);
-    }
-    s.ordines   = II;
-    s.columnae  = IX;
-    per (j = ZEPHYRUM; j < IX; j++)
-    {
-        f64 g = (f64)((versio + 45.0f * (f32)j) * GRADUS);
-        f32 r = radius * (j % II ? 0.25f : j % IV ? 0.74f : 1.0f);
-
-        s.puncta[ZEPHYRUM][j] = stereometria_addere(medium,
-            stereometria_scalare(n, 0.024f));
-        s.puncta[I][j] = stereometria_addere(_in_cancello(c, o - r
-            * (f32)cos(g) / lo, k + r * (f32)sin(g) / lk),
-            stereometria_scalare(n, 0.012f));
-    }
-    s.centra[ZEPHYRUM] = stereometria_subtrahere(medium,
-        stereometria_scalare(n, 1.0f));
-    s.centra[I] = s.centra[ZEPHYRUM];
-    incola_fabrica_cancellum(f, articulus, P_STELLA, &s, regio);
-}
-
-/* stellae per cancellum sparsae: ordo quisque paulo mutatus */
-interior vacuum
-_stellas (
-               IncolaFabrica* f,
-                         s32  articulus,
-    constans IncolaCancellus* c,
-                         f32  primus,
-                         f32  ultimus,
-                         i32  series,
-                         i32  in_serie,
-                         f32  radius,
-                         i32  semen,
-                 IncolaRegio* regio)
-{
-    i32 a;
-    i32 b;
-
-    per (a = ZEPHYRUM; a < series; a++)
-    {
-        per (b = ZEPHYRUM; b < in_serie; b++)
-        {
-            i32 q = a * XXXI + b;
-            f32 o = primus + (ultimus - primus) * ((f32)a + 0.5f + 0.34f
-                * _casus(q, semen)) / (f32)series;
-            f32 k = (f32)(c->columnae - I) * ((f32)b + 0.25f + (a % II
-                ? 0.5f : 0.0f) + 0.20f * _casus(q, semen + I))
-                / (f32)in_serie;
-
-            _stellam(f, articulus, c, o, k, radius * (1.0f + 0.38f
-                * _casus(q, semen + II)), 10.0f * _casus(q, semen
-                    + III), regio);
         }
     }
 }
@@ -962,6 +1117,26 @@ _coronam (
  * Toga
  * ================================================== */
 
+/* tela florida, subtilior ceteris; @semen: aliae herbae */
+interior vacuum
+_telam (
+               IncolaFabrica* f,
+                         s32  articulus,
+    constans IncolaCancellus* c,
+                         i32  semen,
+                         b32  ex_loco)
+{
+    Tela tela;
+
+    tela.semen    = semen;
+    tela.ex_loco  = ex_loco;
+    incola_fabrica_densare(f, TELAE_DENSITAS);
+    incola_fabrica_notare(f, &tela);
+    incola_fabrica_cancellum(f, articulus, P_TOGA, c, NIHIL);
+    incola_fabrica_notare(f, NIHIL);
+    incola_fabrica_densare(f, INCOLA_DENSITAS);
+}
+
 interior vacuum
 _truncum (
     IncolaFabrica* f)
@@ -983,13 +1158,9 @@ _truncum (
             0.0f }
     };
     IncolaCancellus c;
-        IncolaRegio regio;
 
-    memset(&regio, ZEPHYRUM, magnitudo(regio));
     _cancellare(TORSUS, IX, 0.0f, XX, &c);
-    incola_fabrica_cancellum(f, HEROIS_CORPUS, P_TOGA, &c, NIHIL);
-    _stellas(f, HEROIS_CORPUS, &c, 2.3f, 5.2f, III, VII, 0.046f, XLI,
-        &regio);
+    _telam(f, HEROIS_CORPUS, &c, I, FALSUM);
     heros_lineas(f, HEROIS_CORPUS, P_LIMBUS, 0.0f, LIMBUS, IV, XX, 0.0f,
         NIHIL);
 }
@@ -1043,7 +1214,7 @@ _togam (
     IncolaCancellus extra;
     IncolaCancellus intus;
     IncolaCancellus ora;
-        IncolaRegio regiones[III];
+        IncolaRegio regiones[II];
                 i32 p;
                 i32 o;
                 i32 k;
@@ -1094,12 +1265,10 @@ _togam (
             ora.puncta[I][k]         = intus.puncta[TOGAE_ORDINES
                 - I][k];
         }
-        incola_fabrica_cancellum(f, NODI[p], P_TOGA, &extra, NIHIL);
+        _telam(f, NODI[p], &extra, p + II, FALSUM);
         incola_fabrica_cancellum(f, NODI[p], P_TOGA_INTUS, &intus,
             &regiones[ZEPHYRUM]);
         incola_fabrica_cancellum(f, NODI[p], P_ORA, &ora, &regiones[I]);
-        _stellas(f, NODI[p], &extra, 0.5f, 7.8f, VII, III, 0.064f,
-            C + p * VII, &regiones[II]);
     }
 }
 
@@ -1282,8 +1451,7 @@ _pallium (
 interior vacuum
 _sinum (
     IncolaFabrica* f,
-              i32  latus,
-      IncolaRegio* stellarum)
+              i32  latus)
 {
     IncolaCancellus extra;
     IncolaCancellus intus;
@@ -1330,9 +1498,7 @@ _sinum (
     {
         extra.centra[o] = _v(h, 1.5f, 0.0f);
     }
-    incola_fabrica_cancellum(f, nodus, P_TOGA, &extra, NIHIL);
-    _stellas(f, nodus, &extra, 0.8f, 6.4f, IV, V, 0.052f, CL + latus,
-        stellarum);
+    _telam(f, nodus, &extra, latus + VI, VERUM);
     per (q = ZEPHYRUM; q < IV; q++)
     {
         IncolaCancellus d;
@@ -1363,8 +1529,7 @@ interior vacuum
 _bracchium (
     IncolaFabrica* f,
               i32  latus,
-              i32  quid,
-      IncolaRegio* stellarum)
+              i32  quid)
 {
     hic_manens constans HerosLinea SUPERIOR[VII] = {
         { 2.500f, 0.0f, 0.0f, 0.0f }, { 2.475f, 0.078f, 0.084f, 0.0f },
@@ -1391,10 +1556,8 @@ _bracchium (
         IncolaCancellus c;
 
         _cancellare(SUPERIOR, VII, h, XIV, &c);
-        incola_fabrica_cancellum(f, superior, P_TOGA, &c, NIHIL);
-        _stellas(f, superior, &c, 3.0f, 4.9f, II, V, 0.046f, CLXX
-            + latus, stellarum);
-        _sinum(f, latus, stellarum);
+        _telam(f, superior, &c, latus + VIII, FALSUM);
+        _sinum(f, latus);
     }
     si (!(quid & HEROS_MANUS))
     {
@@ -1668,11 +1831,8 @@ _bracchia (
     IncolaFabrica* f,
               i32  quid)
 {
-    IncolaRegio stellarum;
-
-    memset(&stellarum, ZEPHYRUM, magnitudo(stellarum));
-    _bracchium(f, ZEPHYRUM, quid, &stellarum);
-    _bracchium(f, I, quid, &stellarum);
+    _bracchium(f, ZEPHYRUM, quid);
+    _bracchium(f, I, quid);
 }
 
 interior vacuum
