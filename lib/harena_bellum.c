@@ -52,11 +52,11 @@
 /* quid oculus ludi videat (tools/harena.c, harena_mores.c): altitudo
  * mundi visa, angulus, inclinatio. Paulo latius quam vere */
 #define VISUS_ALTUM      11.6f
-#define VISUS_SEMITANGENS 0.14054f  /* tan(8 gradus) */
+#define VISUS_TANGENS    0.14054f   /* tan(8 gradus) */
 #define VISUS_SINUS      0.57358f   /* inclinatio 35 gradus */
 #define VISUS_COSINUS    0.81915f
 #define VISUS_LATIOR     1.9f       /* latitudo / altitudo */
-#define VISUS_MARGO      2.0f       /* oculus lusorem tarde sequitur */
+#define VISUS_MARGO      1.2f       /* oculus lusorem tarde sequitur */
 #define VISUS_RECEDIT_AB 7.0f       /* duo distantes */
 #define VISUS_RECEDIT    0.05f
 #define BINI_POST        II       /* tot victis bini veniunt */
@@ -582,7 +582,7 @@ harena_bellum_extra_visum (
                       f32  altum;
                       f32  imum;
                       f32  summum;
-                      f32  semialtum;
+                      f32  dimidium;
 
     si (duo)
     {
@@ -603,13 +603,13 @@ harena_bellum_extra_visum (
     dextra  = dextra < 0.0f ? -dextra : dextra;
     /* remotiora plus mundi ostendunt */
     altum      = VISUS_ALTUM * amplius * 0.5f;
-    semialtum  = altum + sursum * VISUS_COSINUS * VISUS_SEMITANGENS;
+    dimidium  = altum + sursum * VISUS_COSINUS * VISUS_TANGENS;
     imum       = sursum * VISUS_SINUS;
     summum     = imum + altitudo * VISUS_COSINUS;
-    redde dextra > semialtum * VISUS_LATIOR + altitudo * 0.5f
+    redde dextra > dimidium * VISUS_LATIOR + altitudo * 0.5f
             + VISUS_MARGO
-        || imum > semialtum + VISUS_MARGO
-        || summum < -semialtum - VISUS_MARGO;
+        || imum > dimidium + VISUS_MARGO
+        || summum < -dimidium - VISUS_MARGO;
 }
 
 /* unde dux novus intret: via quaeque a lusore adversus flumen legitur

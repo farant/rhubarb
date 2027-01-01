@@ -405,10 +405,10 @@ _sectio_visus (
                 &r->pugna, x, z, 3.6f));
         }
     }
-    CREDO_VERUM(harena_bellum_extra_visum(&r->bellum, &r->pugna, 24.0f,
+    CREDO_VERUM(harena_bellum_extra_visum(&r->bellum, &r->pugna, 26.0f,
         0.0f, 3.6f));
     CREDO_VERUM(harena_bellum_extra_visum(&r->bellum, &r->pugna,
-        -24.0f, 0.0f, 3.6f));
+        -26.0f, 0.0f, 3.6f));
     /* duo: medium spectatur, et oculus recedit */
     r->pugna.athletarum = II;
     r->pugna.athletae[I] = r->pugna.athletae[ZEPHYRUM];
