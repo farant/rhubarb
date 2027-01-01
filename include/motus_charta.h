@@ -50,6 +50,15 @@ motus_chartae_addere (
     constans MotusVitium* vitia,
                      i32  vitiorum);
 
+/* motus unus sine charta, ut JSON: pagina eum pro priore ponit */
+chorda
+motus_chartae_motus (
+       constans Sceletus* sceletus,
+      constans MotusActa* acta,
+    constans MotusVitium* vitia,
+                     i32  vitiorum,
+                 Piscina* piscina);
+
 /* Vacua: memoria defuit aut exemplar locum datorum non habet */
 chorda
 motus_chartam_finire (

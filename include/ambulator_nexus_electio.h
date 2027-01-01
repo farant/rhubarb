@@ -14,6 +14,9 @@
  *                viam dat
  * -persona T     figura lusoris (fox rabbit golem raccoon giraffe
  *                mushroom aviator); nihil in servato mutat
+ * -figura VIA    figura ex plagula heroes/NOMEN.stml
+ *                (heros_descriptio.h) pro quacumque electa; plagula mutata statim in ludo
+ *                mutatur (heros_officina.h)
  */
 #ifndef AMBULATOR_NEXUS_ELECTIO_H
 #define AMBULATOR_NEXUS_ELECTIO_H
@@ -26,6 +29,7 @@
 nomen structura {
                    s64  electio;  /* -I ordinarie */
     constans character* persona;  /* NIHIL: servati */
+    constans character* figura;   /* NIHIL: persona electa */
 } OptionesElectionis;
 
 /* pars optionum; @o nullatur, et quod homo tacet ponitur */

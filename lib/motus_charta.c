@@ -1,5 +1,6 @@
 /* motus_charta.c - vide motus_charta.h */
 
+#include "postulata_posix.h"
 #include "motus_charta.h"
 #include "base64.h"
 #include "imago_png.h"
@@ -295,16 +296,14 @@ _sceletum_scribere (
     }
 }
 
-b32
-motus_chartam_incipere (
-            MotusCharta* c,
-      constans Sceletus* sceletus,
-     constans character* titulus,
-                Piscina* piscina)
+/* qui nodi in charta sint */
+interior b32
+_indicem_parare (
+           MotusCharta* c,
+    constans  Sceletus* sceletus,
+               Piscina* piscina)
 {
     constans Statua* s = sceletus->statua;
-          character  t[CXXVIII];
-                b32  prima = VERUM;
                 i32  k;
                 i32  j;
 
@@ -328,6 +327,26 @@ motus_chartam_incipere (
             opus = opus || sceletus->nodi[j] == (s32)k;
         }
         c->index[k] = opus ? (s32)c->nodorum++ : -I;
+    }
+    redde VERUM;
+}
+
+b32
+motus_chartam_incipere (
+            MotusCharta* c,
+      constans Sceletus* sceletus,
+     constans character* titulus,
+                Piscina* piscina)
+{
+    constans Statua* s = sceletus->statua;
+          character  t[CXXVIII];
+                b32  prima = VERUM;
+                i32  k;
+                i32  j;
+
+    si (!_indicem_parare(c, sceletus, piscina))
+    {
+        redde FALSUM;
     }
     _textus(c, "{\"name\":");
     _literae(c, titulus);
@@ -505,6 +524,26 @@ motus_chartae_addere (
     }
     _textus(c, "]}");
     piscina_destruere(p);
+}
+
+chorda
+motus_chartae_motus (
+       constans Sceletus* sceletus,
+      constans MotusActa* acta,
+    constans MotusVitium* vitia,
+                     i32  vitiorum,
+                 Piscina* piscina)
+{
+    MotusCharta c;
+         chorda nulla;
+
+    memset(&nulla, ZEPHYRUM, magnitudo(nulla));
+    si (!_indicem_parare(&c, sceletus, piscina))
+    {
+        redde nulla;
+    }
+    motus_chartae_addere(&c, acta, vitia, vitiorum);
+    redde c.fracta ? nulla : chorda_aedificator_finire(c.a);
 }
 
 chorda

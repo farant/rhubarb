@@ -1,0 +1,11 @@
+<interrogationes unitas="heros_scaenae">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I check a new character in every situation at once?
+    <responsum symbolum="heros_scaenas_creare">Run tools/heros_theatrum.sh
+      heroes/name.stml OUTDIR and open index.html. The library itself draws
+      nothing: step each scene with heros_scaenam_gradi, then ask
+      heros_scaenam_iudicare for the problems.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -1,0 +1,11 @@
+<figura titulus="mushroom">
+  <pars genus="fungus.caput"/>
+  <pars genus="fungus.pilleus"/>
+  <pars genus="fungus.truncus"/>
+  <pars genus="fungus.vestis"/>
+  <pars genus="fungus.pera"/>
+  <pars genus="fungus.bracchia"/>
+  <pars genus="fungus.crura"/>
+  <otium genus="fungus.dormitat"/>
+  <otium genus="fungus.librat"/>
+</figura>
