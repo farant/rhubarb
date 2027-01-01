@@ -1,0 +1,93 @@
+/* ambulator_cursus.c - vide ambulator_cursus.h */
+
+#include "ambulator_cursus.h"
+#include "filum.h"
+#include <stdio.h>
+
+b32
+ambulator_in_terra (
+    constans Cursus* cursus)
+{
+    redde cursus->terra.tesserae != NIHIL && !cursus->officina.scaena;
+}
+
+s64
+ambulator_nunc (
+    vacuum* ctx)
+{
+    Cursus* cursus = (Cursus*)ctx;
+
+    redde horologium_ludi_nunc(&cursus->tempus);
+}
+
+vacuum
+ambulator_notare (
+                Cursus* cursus,
+    constans character* nuntius)
+{
+    character via[VIA_MAXIMA];
+    character linea[CCLVI];
+
+    si (!cursus->acta)
+    {
+        redde;
+    }
+    sprintf(via, "%s/ambulator.acta", cursus->acta);
+    sprintf(linea, "[%8lu] %.200s\n",
+        (insignatus longus)horologium_ludi_transacta(&cursus->tempus),
+        nuntius);
+    (vacuum)filum_appendere_literis(via, linea);
+}
+
+b32
+ambulator_maiuscula (
+    constans Eventus* e)
+{
+    redde (e->datum.clavis.modificantes & (MOD_SHIFT
+        | MOD_SHIFT_SINISTER | MOD_SHIFT_DEXTER)) != ZEPHYRUM;
+}
+
+b32
+ambulator_index_patet (
+    constans Cursus* cursus)
+{
+    redde cursus->officina.index.apertus
+        || cursus->officina.tabella.aperta;
+}
+
+constans character*
+ambulator_occupatio (
+    constans Cursus* cursus)
+{
+    constans MundusLatusMontatio* m = &cursus->ambulator.latus;
+
+    si (mundus_latus_intus(m))
+    {
+        redde "Not indoors";
+    }
+    si (cursus->saltus_pendet || cursus->veli_status != VELUM_NULLUM)
+    {
+        redde "Not right now";
+    }
+    si (m->iactor.tormentum.status != TORMENTUM_QUIES)
+    {
+        redde "Not while aiming the cannon";
+    }
+    redde NIHIL;
+}
+
+vacuum
+ambulator_quietem_numerare (
+    Cursus* cursus,
+       b32  structum)
+{
+    si (   structum
+        || terrenum_vivum_opera_pendentia(&cursus->terra) > ZEPHYRUM)
+    {
+        cursus->quadra_quieta = ZEPHYRUM;
+    }
+    alioquin si (cursus->quadra_quieta < 1000000)
+    {
+        cursus->quadra_quieta++;
+    }
+}
