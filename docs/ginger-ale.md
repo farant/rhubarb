@@ -551,6 +551,7 @@ The player figures made by us, and the way their limbs bend.
 | `heros_otia` | Table of short idle moves any character can borrow: look far, stretch, doze off, tap a foot. | `heros_otia_generis("vulpes", &n)` |
 | `heros_salamandra` | The salamander smith: glowing spots, long tail, ember creature, shovel and poker; in the game as "Salamander smith". | `heros_salamandra(piscina)` |
 | `heros_suricata` | The meerkat: striped shirt, sailor collar with hood, whistle, very wide cloth trousers, telescope. Parts only; the figure is `heroes/meerkat.stml`, in the game as "Meerkat lookout". | `heros_suricatae_genus()` |
+| `heros_draco` | The dragon wizard: crooked hat, gold glasses with colored lenses, starry robe, denim jacket, striped tail, staff with a lantern. Parts only; the figure is `heroes/dragon_wizard.stml`, not in the game yet. | `heros_draconis_genus()` |
 | `heros_motus` | Every animation the walker and the dungeon ask for. | `heros_motus_addere(statua, piscina)` |
 | `heros_pannus` | The loose clothes of the player's figures as cloth (the raccoon's, fox's and mushroom's jacket, the rabbit's long skirt): which joints and limb sizes. | `heros_pannus_creare(piscina, statua, tituli)` |
 | `heros_officina` | Watches one character file and rebuilds the figure when it is saved, while the game runs. | `heros_officina_curare(o, ms)` |

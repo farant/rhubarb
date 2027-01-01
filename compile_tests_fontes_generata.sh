@@ -484,6 +484,7 @@ declare -a SOURCE_FILES=(
     "lib/heros_corpus.c"
     "lib/heros_cunicula.c"
     "lib/heros_descriptio.c"
+    "lib/heros_draco.c"
     "lib/heros_formae.c"
     "lib/heros_fungus.c"
     "lib/heros_gestus.c"

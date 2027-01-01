@@ -134,10 +134,10 @@ _cutem_pingere (
      constans IncolaTexellum* t,
                           i8* rgb)
 {
-    f32 s    = _squamae(t->x, t->y);
-    f32 x    = _modulus(t->locus.x);
-    f32 y    = t->locus.y;
-    f32 z    = t->locus.z;
+    f32 s = _squamae(t->x, t->y);
+    f32 x = _modulus(t->locus.x);
+    f32 y = t->locus.y;
+    f32 z = t->locus.z;
     f32 lux  = (0.86f + 0.17f * s) * (0.88f + 0.24f * _nubes((f32)t->x
         * 0.22f + 40.0f, (f32)t->y * 0.22f + 40.0f, XI));
 
@@ -154,8 +154,8 @@ _cutem_pingere (
         /* risus: a naso recta, ad genas sursum */
         f32 o   = z < 0.24f ? OS_ALTITUDO + (0.24f - z) * 0.30f
             : OS_ALTITUDO + 0.010f * (f32)cos((f64)(z * 30.0f));
-        f32 dx  = x - 0.050f;
-        f32 dy  = y - 2.985f;
+        f32 dx = x - 0.050f;
+        f32 dy = y - 2.985f;
 
         si (dx * dx + dy * dy < 0.00042f && z > 0.53f)
         {
@@ -215,8 +215,8 @@ _iaccum_pingere (
     constans IncolaTexellum* t,
                          i8* rgb)
 {
-    f32 y    = t->locus.y;
-    f32 a    = (f32)atan2((f64)t->locus.x, (f64)t->locus.z) / GRADUS;
+    f32 y = t->locus.y;
+    f32 a = (f32)atan2((f64)t->locus.x, (f64)t->locus.z) / GRADUS;
     f32 n    = _nubes(a * 0.09f + 30.0f, y * 5.0f, XLI) * 0.6f + _nubes(
         a * 0.30f + 90.0f, y * 16.0f, XLIII) * 0.4f;
     f32 lux  = ((t->x + t->y + 8192) % II ? 1.04f : 0.96f) * (0.78f
@@ -226,14 +226,15 @@ _iaccum_pingere (
     /* sutura umerorum, ora ima, suturae longae a tergo et a fronte */
     si (_modulus(y - 2.150f) < 0.012f || _modulus(y - 1.175f) < 0.012f)
     {
-        filum = _suturam(t->x);
-        lux *= 0.72f;
+        filum  = _suturam(t->x);
+        lux    *= 0.72f;
     }
-    alioquin si (y < 2.15f && y > 1.175f && (_modulus(_modulus(a)
-        - 148.0f) < 1.6f || _modulus(_modulus(a) - 62.0f) < 1.6f))
+    alioquin si (   y < 2.15f && y > 1.175f && (_modulus(_modulus(a)
+                 - 148.0f) < 1.6f
+                 || _modulus(_modulus(a) - 62.0f) < 1.6f))
     {
-        filum = _suturam(t->y);
-        lux *= 0.72f;
+        filum  = _suturam(t->y);
+        lux    *= 0.72f;
     }
     si (filum)
     {
@@ -331,10 +332,10 @@ _pingere (
                 { 152.0f, 116.0f, 66.0f }, { 120.0f, 98.0f, 74.0f },
                 { 196.0f, 178.0f, 146.0f }, { 172.0f, 138.0f, 84.0f }
             };
-            i32 q  = t->notae ? *(constans i32*)t->notae : ZEPHYRUM;
-            s32 h  = y - (s32)(t->altitudo / II);
-            b32 a  = h == ZEPHYRUM && x > -II && x < II;
-            b32 c  = x == ZEPHYRUM && h > -II && h < II;
+            i32 q = t->notae ? *(constans i32*)t->notae : ZEPHYRUM;
+            s32 h = y - (s32)(t->altitudo / II);
+            b32 a = h == ZEPHYRUM && x > -II && x < II;
+            b32 c = x == ZEPHYRUM && h > -II && h < II;
 
             si (q % III == ZEPHYRUM ? (a || c) : q % III == I ? a
                 : (a && c))
@@ -352,8 +353,8 @@ _pingere (
         casus P_CAUDA:
         {
             /* notae: quot texella a radice caudae ad partem hanc */
-            s32 a = t->notae ? *(constans s32*)t->notae : ZEPHYRUM;
-            b32 niger = (i32)(y + a + 4096) / FASCIA_CAUDAE % II;
+            s32 a      = t->notae ? *(constans s32*)t->notae : ZEPHYRUM;
+            b32 niger  = (i32)(y + a + 4096) / FASCIA_CAUDAE % II;
 
             lux = 0.84f + 0.20f * _squamae(x, y);
             si (niger)
@@ -408,9 +409,9 @@ _fistulam_struere (
 
     per (k = ZEPHYRUM; k < numerus; k++)
     {
-        constans f32* q = p[k ? k - I : k];
-        constans f32* r = p[k + I < numerus ? k + I : k];
-        StereometriaVector n = stereometria_normalizare(_v(r[ZEPHYRUM]
+              constans f32* q = p[k ? k - I : k];
+              constans f32* r = p[k + I < numerus ? k + I : k];
+        StereometriaVector  n = stereometria_normalizare(_v(r[ZEPHYRUM]
             - q[ZEPHYRUM], r[I] - q[I], r[II] - q[II]));
 
         u = stereometria_normalizare(stereometria_subtrahere(u,
@@ -567,7 +568,7 @@ _caput (
         { 0.637f, 2.938f, 0.0f, 0.0f }
     };
     IncolaAnulus a[XI];
-    IncolaRegio  regiones[II];
+     IncolaRegio regiones[II];
              i32 k;
 
     memset(regiones, ZEPHYRUM, magnitudo(regiones));
@@ -603,13 +604,14 @@ _caput (
                 c[ZEPHYRUM]);
             radii[j]  = j == VI ? 0.004f : 0.011f;
         }
-        heros_tubum(f, HEROIS_CAPUT, P_UNGUIS, via, radii, VII, V, NIHIL);
+        heros_tubum(f, HEROIS_CAPUT, P_UNGUIS, via, radii, VII, V,
+            NIHIL);
     }
     per (k = ZEPHYRUM; k < II; k++)
     {
-                       f32 s = k ? -1.0f : 1.0f;
-                       s32 nodus = (s32)(HEROIS_OCULUS_SINISTER + k);
-        StereometriaVector o = _v(s * 0.138f, VITRI_Y, 0.200f);
+                       f32 s      = k ? -1.0f : 1.0f;
+                       s32 nodus  = (s32)(HEROIS_OCULUS_SINISTER + k);
+        StereometriaVector o      = _v(s * 0.138f, VITRI_Y, 0.200f);
 
         /* supercilium osseum */
         incola_fabrica_globum(f, HEROIS_CAPUT, P_BRACCHIUM, _v(s
@@ -656,9 +658,9 @@ _perspicilla (
 
             a[j].centrum  = stereometria_addere(o,
                 stereometria_scalare(n, h));
-            a[j].u        = stereometria_scalare(u, r);
-            a[j].v        = stereometria_scalare(v, r);
-            a[j].dentes   = 0.0f;
+            a[j].u       = stereometria_scalare(u, r);
+            a[j].v       = stereometria_scalare(v, r);
+            a[j].dentes  = 0.0f;
         }
         incola_fabrica_anulos(f, nodus, P_AURUM, a, V, XVIII, -180.0f,
             180.0f, &regiones[ZEPHYRUM]);
@@ -745,8 +747,8 @@ _petasum (
     {
         cuspis[k] = conus[V + k];
     }
-    cuspis[ZEPHYRUM].u  = stereometria_scalare(conus[V].u, 0.86f);
-    cuspis[ZEPHYRUM].v  = stereometria_scalare(conus[V].v, 0.86f);
+    cuspis[ZEPHYRUM].u = stereometria_scalare(conus[V].u, 0.86f);
+    cuspis[ZEPHYRUM].v = stereometria_scalare(conus[V].v, 0.86f);
     incola_fabrica_anulos(f, HEROIS_PILLEUS, P_PETASUS, conus, VII,
         XVIII, -180.0f, 180.0f, NIHIL);
     incola_fabrica_anulos(f, HEROIS_PETASI_APEX, P_PETASUS, cuspis,
@@ -757,9 +759,9 @@ _petasum (
 
         ala[k].centrum  = stereometria_addere(o, _v(0.0f, ALA[k][I],
             0.0f));
-        ala[k].u        = _v(0.630f * r, 0.095f * r, 0.0f);
-        ala[k].v        = _v(0.0f, 0.205f * r, 0.590f * r);
-        ala[k].dentes   = 0.0f;
+        ala[k].u       = _v(0.630f * r, 0.095f * r, 0.0f);
+        ala[k].v       = _v(0.0f, 0.205f * r, 0.590f * r);
+        ala[k].dentes  = 0.0f;
     }
     incola_fabrica_anulos(f, HEROIS_PILLEUS, P_PETASUS, ala, VI, XXIV,
         -180.0f, 180.0f, NIHIL);
@@ -809,7 +811,7 @@ _truncum (
         { 2.190f, 0.349f, 0.281f, 0.0f, -1.5f, 1.5f }
     };
     IncolaAnulus a[IX];
-    IncolaRegio  regio;
+     IncolaRegio regio;
              i32 k;
 
     memset(&regio, ZEPHYRUM, magnitudo(regio));
@@ -927,7 +929,8 @@ _togam (
 
             heros_stellam(f, NODI[p], P_STELLA, anuli, TOGAE_ORDINES,
                 STELLAE[k][ZEPHYRUM] + m * 0.25f, (f32)p * 90.0f
-                    + (p % II ? -1.0f : 1.0f) * STELLAE[k][I] + m * 6.0f,
+                    + (p % II ? -1.0f : 1.0f) * STELLAE[k][I]
+                    + m * 6.0f,
                     STELLAE[k][II], m * 72.0f, &regiones[II]);
         }
     }
@@ -1003,20 +1006,20 @@ _cingulum (
     incola_fabrica_cardinem_ponere(f, nodus, _v(0.0f, 1.752f, 0.280f));
     per (k = ZEPHYRUM; k < II; k++)
     {
-        constans f32* p = FUNES[k][IV];
-           HerosLinea cirrus[V];
+         constans f32* p = FUNES[k][IV];
+           HerosLinea  cirrus[V];
 
         _fistulam(f, nodus, P_FUNIS, FUNES[k], V, VI, _v(0.0f, 0.0f,
             0.0f), NIHIL);
         memset(cirrus, ZEPHYRUM, magnitudo(cirrus));
-        cirrus[ZEPHYRUM].y = p[I] + 0.030f;
-        cirrus[I].y        = p[I] + 0.020f;
-        cirrus[I].rx       = 0.032f;
-        cirrus[II].y       = p[I] - 0.030f;
-        cirrus[II].rx      = 0.028f;
-        cirrus[III].y      = p[I] - 0.135f;
-        cirrus[III].rx     = 0.046f;
-        cirrus[IV].y       = p[I] - 0.130f;
+        cirrus[ZEPHYRUM].y  = p[I] + 0.030f;
+        cirrus[I].y         = p[I] + 0.020f;
+        cirrus[I].rx        = 0.032f;
+        cirrus[II].y        = p[I] - 0.030f;
+        cirrus[II].rx       = 0.028f;
+        cirrus[III].y       = p[I] - 0.135f;
+        cirrus[III].rx      = 0.046f;
+        cirrus[IV].y        = p[I] - 0.130f;
         {
             i32 j;
 
@@ -1117,7 +1120,8 @@ _iaccum (
     memset(regiones, ZEPHYRUM, magnitudo(regiones));
     heros_pannum(f, HEROIS_CORPUS, P_IACCUS, P_IACCUS_INTUS, IACCUS,
         IACCI_ORDINES, XXVI, 0.026f, FALSUM);
-    heros_pannum(f, HEROIS_CORPUS, P_LIMBUS, P_LIMBUS, COLLARE, IV, XXII,
+    heros_pannum(f, HEROIS_CORPUS, P_LIMBUS, P_LIMBUS, COLLARE, IV,
+        XXII,
         0.020f, FALSUM);
     per (k = ZEPHYRUM; k < II; k++)
     {
@@ -1137,7 +1141,7 @@ _iaccum (
             -180.0f, 180.0f, NIHIL);
         per (j = ZEPHYRUM; j < IV; j++)
         {
-            ora[j] = a[V];
+            ora[j]            = a[V];
             ora[j].centrum.y  += j < II ? 0.110f : -0.004f;
             ora[j].u.x        += j == I || j == II ? 0.014f : -0.010f;
             ora[j].v.z        += j == I || j == II ? 0.014f : -0.010f;
@@ -1216,7 +1220,8 @@ _bracchium (
 
     heros_lineas(f, superior, P_BRACCHIUM, h, LACERTUS, VII, XII, 0.0f,
         &regiones[ZEPHYRUM]);
-    heros_lineas(f, superior + I, P_BRACCHIUM, h, CUBITUS, VI, XII, 0.0f,
+    heros_lineas(f, superior + I, P_BRACCHIUM, h, CUBITUS, VI, XII,
+        0.0f,
         &regiones[I]);
     heros_globum(f, manus, P_BRACCHIUM, h, 1.440f, -0.020f, 0.072f,
         0.110f, 0.084f, XII, &regiones[II]);
@@ -1284,13 +1289,14 @@ _manicam (
     };
     IncolaAnulus a[VII];
  IncolaCancellus os;
-    IncolaRegio  regio;
-             s32 superior = (s32)(HEROIS_BRACCHIUM_SINISTRUM + II);
-             f32 h     = -0.42f;
+     IncolaRegio regio;
+             s32 superior  = (s32)(HEROIS_BRACCHIUM_SINISTRUM + II);
+             f32 h         = -0.42f;
              i32 k;
 
     memset(&regio, ZEPHYRUM, magnitudo(regio));
-    heros_lineas(f, superior, P_TOGA, h, SUPERIOR, VI, XII, 0.0f, NIHIL);
+    heros_lineas(f, superior, P_TOGA, h, SUPERIOR, VI, XII, 0.0f,
+        NIHIL);
     per (k = ZEPHYRUM; k < VII; k++)
     {
         a[k] = heros_anulus(h, SINUS[k][ZEPHYRUM], SINUS[k][III],
@@ -1353,14 +1359,16 @@ _crus (
             0.080f }
     };
     hic_manens constans f32 DIGITI[III] = { -24.0f, 4.0f, 32.0f };
-    f32 signum  = latus ? -1.0f : 1.0f;
-    f32 x       = signum * 0.225f;
-    s32 pes     = (s32)(HEROIS_PES_SINISTER + latus);
-    i32 k;
+                        f32 signum = latus ? -1.0f : 1.0f;
+                        f32 x = signum * 0.225f;
+                        s32 pes = (s32)(HEROIS_PES_SINISTER + latus);
+                        i32 k;
 
-    heros_lineas(f, (s32)(HEROIS_CRUS_SINISTRUM + latus), P_BRACCHIUM, x,
+    heros_lineas(f, (s32)(HEROIS_CRUS_SINISTRUM + latus), P_BRACCHIUM,
+        x,
         FEMUR, VI, XII, 0.0f, &regiones[ZEPHYRUM]);
-    heros_lineas(f, (s32)(HEROIS_TIBIA_SINISTRA + latus), P_BRACCHIUM, x,
+    heros_lineas(f, (s32)(HEROIS_TIBIA_SINISTRA + latus), P_BRACCHIUM,
+        x,
         TIBIA, VI, XII, 0.0f, &regiones[I]);
     heros_lineas(f, pes, P_BRACCHIUM, x, PES, VI, XII, 0.0f,
         &regiones[II]);
@@ -1503,10 +1511,10 @@ _partem_caudae (
 
 interior StereometriaVector
 _in_sede (
-    StereometriaVector o,
-    StereometriaVector x,
-    StereometriaVector y,
-    StereometriaVector z,
+    StereometriaVector  o,
+    StereometriaVector  x,
+    StereometriaVector  y,
+    StereometriaVector  z,
           constans f32* p)
 {
     redde stereometria_addere(o, stereometria_addere(
@@ -1622,11 +1630,12 @@ _baculum (
         { -0.045f, 1.130f, 0.045f, 0.038f },
         { 0.018f, 0.700f, 0.030f, 0.032f }
     };
-    hic_manens constans f32 UNCUS[III] = { -0.212f, 1.085f, 0.0f };
-    StereometriaVector n = stereometria_normalizare(y);
-    StereometriaVector x = stereometria_normalizare(
-        stereometria_subtrahere(_v(1.0f, 0.0f, 0.0f),
-            stereometria_scalare(n, n.x)));
+    hic_manens constans f32 UNCUS[III]  = { -0.212f, 1.085f, 0.0f };
+         StereometriaVector n           =
+             stereometria_normalizare(y);
+         StereometriaVector x = stereometria_normalizare(
+             stereometria_subtrahere(_v(1.0f, 0.0f, 0.0f),
+             stereometria_scalare(n, n.x)));
     StereometriaVector z = stereometria_crux(x, n);
                    f32 p[XVI][IV];
                    i32 k;
@@ -1690,9 +1699,9 @@ interior vacuum
 _pars_caudae (
     IncolaFabrica* f)
 {
-    constans f32* a = CAUDA[NODUS_APICIS];
-    constans f32* c = CAUDA[NODUS_CUSPIDIS];
-             s32  initium = ZEPHYRUM;
+    constans f32* a        = CAUDA[NODUS_APICIS];
+    constans f32* c        = CAUDA[NODUS_CUSPIDIS];
+             s32  initium  = ZEPHYRUM;
 
     incola_fabrica_cardinem_ponere(f, HEROIS_CAUDA_APEX, _v(a[ZEPHYRUM],
         a[I], a[II]));
