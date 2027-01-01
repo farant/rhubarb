@@ -1579,6 +1579,7 @@ down, so `-solum 7` is the battlefield.
 | `harena_electio` | The list of those characters: choose, create, put away, by touch, keys or gamepad. | `harena_electio_aperire(&e, "build/harena", piscina)`, then `harena_electio_curare(&e, &ligamina, piscina)` each step |
 | `harena_sedes` | Decides which gamepad belongs to which player. | `harena_sedes_accipere(&sedes, &notitia, VERUM)` |
 | `harena_tactus` | Which on-screen buttons the dungeon shows when, and its hints reworded for fingers. | `harena_tactus_bullae(HARENA_TACTUS_LUDUS, &count)` |
+| `harena_tactus_descensus` | Which of those buttons the descent needs right now; the dungeon and the walker's caves share it. | `harena_tactus_descensus(&descent, &fight)` |
 | `harena_merces` | Joins `merces` to the dungeon: buying, what is kept after a fall, the golem's reward, all numbers as settings. | `harena_merces_ante` before and `harena_merces_post` after `harena_hypogeum_gradi` |
 | `harena_merces_pictura` | Draws the camp, the merchant, wares, acorns and pets, all built from code. | `harena_merces_locare(mp, &merces, &h, index, mundi)` |
 | `harena_merces_scriptura` | Writes the acorn count, dash charges, prices and messages. | `harena_merces_scribere(&merces, &mores, &pugna, tabula, piscina, VERUM)` |

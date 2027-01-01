@@ -507,6 +507,7 @@ declare -a SOURCE_FILES=(
     "lib/harena_semitae.c"
     "lib/harena_sonus.c"
     "lib/harena_tactus.c"
+    "lib/harena_tactus_descensus.c"
     "lib/harena_turba.c"
     "lib/harena_turba_pictura.c"
     "lib/harena_vorago.c"

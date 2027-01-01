@@ -6,6 +6,7 @@
 #include "filum.h"
 #include "harena_fenestra.h"
 #include "harena_tactus.h"
+#include "harena_tactus_descensus.h"
 #include "piscina.h"
 #include <math.h>
 #include <stdio.h>
@@ -109,15 +110,15 @@ _sectio_monita (
 {
     hic_manens constans character* constans FONTES[] = {
         "tools/harena.c", "lib/harena_scriptura.c",
-        "lib/artes_tabella.c"
+        "lib/artes_tabella.c", "lib/ambulator_hypogeum.c"
     };
       Piscina* piscina = piscina_generare_dynamicum("tactus", M * M);
-    character* fontes[III];
+    character* fontes[IV];
           i32 k;
           i32 j;
 
     (vacuum)c;
-    per (k = ZEPHYRUM; k < III; k++)
+    per (k = ZEPHYRUM; k < IV; k++)
     {
         fontes[k] = chorda_ut_cstr(filum_legere_totum(FONTES[k],
             piscina), piscina);
@@ -127,7 +128,7 @@ _sectio_monita (
         constans character* m = harena_tactus_monitum(j);
                        b32  adest = FALSUM;
 
-        per (k = ZEPHYRUM; k < III; k++)
+        per (k = ZEPHYRUM; k < IV; k++)
         {
             adest = adest || strstr(fontes[k], m) != NIHIL;
         }
@@ -144,10 +145,52 @@ _sectio_monita (
     piscina_destruere(piscina);
 }
 
+/* descensus regula communis: harena et antrum ambulatoris */
+interior vacuum
+_sectio_descensus (
+    CredoContextus* c)
+{
+    hic_manens HarenaDescensus d;
+    hic_manens           Pugna p;
+                           i32 numerus;
+                           i32 k;
+    constans ModeramenTactileBulla* b;
+
+    (vacuum)c;
+    memset(&d, ZEPHYRUM, magnitudo(d));
+    memset(&p, ZEPHYRUM, magnitudo(p));
+    p.exitus = PUGNA_PUGNATUR;
+    CREDO_AEQUALIS_I32(harena_tactus_descensus(&d, &p),
+        HARENA_TACTUS_LUDUS);
+    d.ad_exitum = VERUM;
+    CREDO_AEQUALIS_I32(harena_tactus_descensus(&d, &p),
+        HARENA_TACTUS_EXITUS);
+    d.in_carro = VERUM;
+    CREDO_AEQUALIS_I32(harena_tactus_descensus(&d, &p),
+        HARENA_TACTUS_VIA);
+    d.in_carro = FALSUM;
+    d.in_circo = VERUM;
+    CREDO_AEQUALIS_I32(harena_tactus_descensus(&d, &p),
+        HARENA_TACTUS_CIRCUS);
+    p.exitus = PUGNA_PERDITA;
+    CREDO_AEQUALIS_I32(harena_tactus_descensus(&d, &p),
+        HARENA_TACTUS_CASUS);
+
+    /* in antro figura non mutatur, et pausa foras ducit */
+    b = harena_tactus_bullae(HARENA_TACTUS_ANTRUM, &numerus);
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        CREDO_VERUM(strcmp(b[k].titulus, "Figure") != ZEPHYRUM);
+    }
+    b = harena_tactus_bullae(HARENA_TACTUS_PAUSA_ANTRI, &numerus);
+    CREDO_VERUM(strcmp(b[numerus - I].titulus, "Leave") == ZEPHYRUM);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "loci", _sectio_loci, NIHIL, NIHIL, NIHIL, NIHIL },
     { "ligamina", _sectio_ligamina, NIHIL, NIHIL, NIHIL, NIHIL },
     { "monita", _sectio_monita, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "descensus", _sectio_descensus, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

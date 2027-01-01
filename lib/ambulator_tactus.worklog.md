@@ -81,3 +81,16 @@ touch layer does this, so the computers are unchanged. Dash moved to Run's place
 Measured on the 15 Pro Max: simple picture 60 fps for 10 minutes, heat 1, 1.2 to
 2.3 GB; medium 29 to 47 fps in most places, heat 2, up to 3.1 GB with as little
 as 364 MB left.
+
+## 2027-01-01, fifth note: the cave doors are open on the phone
+
+`-antra 1` in tools/ios/ludi/ambulator.txt. Inside a cave the walker's touch mode
+is AMBULATOR_TACTUS_ALIENUS and ambulator_hypogeum_tactum_ponere sets the
+dungeon's own buttons. Which buttons the descent needs is now decided once, in
+harena_tactus_descensus, for the dungeon app and the walker. Differences in a
+cave: no Figure button, Jump says Leave by the stairs up, and the pause has
+Play on, Skills and Leave. No new models or sounds: the app already had them.
+Simulator, hidden and silent: in through the door by stick, skill tapped, out by
+the stairs and by the pause. First entry: one frame of 370 to 470 ms, +140 MB
+in the simple picture, +205 MB in the medium one. Medium on the 15 Pro Max had
+only 364 MB left outdoors, so caves there are tight; not measured on the phone.

@@ -42,6 +42,24 @@ hic_manens constans ModeramenTactileBulla LUDI[] = {
       PILULA(88.0f, 66.0f), ATER }
 };
 
+/* antrum ambulatoris eandem tabulam habet, sine "Figure" (ultima) */
+#define ANTRI_NUMERUS  (NUMERUS(LUDI) - I)
+
+/* eadem bulla quae salit foras ducit: ambulator_hypogeum.c */
+hic_manens constans ModeramenTactileBulla EXITUS[] = {
+    { "Attack", MODERAMEN_BULLA_SINISTRA, FALSUM, MAGNA, RUBER },
+    { "Leave", MODERAMEN_BULLA_INFERA, FALSUM, IMA, FULVUS },
+    { "Dash", MODERAMEN_BULLA_DEXTRA, FALSUM, MEDIA, CAERULUS },
+    { "Throw\ndrag aims", MODERAMEN_BULLA_TRAHENS_DEXTER, VERUM, SUMMA,
+      FULVUS },
+    { "Hole", MODERAMEN_BULLA_BACULUS_SINISTER, FALSUM, PARVA, ATER },
+    { "II", MODERAMEN_BULLA_INITIUM, FALSUM, ANGULUS, ATER },
+    { "Skills", MODERAMEN_BULLA_BACULUS_DEXTER, FALSUM,
+      PILULA(-58.0f, 62.0f), ATER },
+    { "Weapon", MODERAMEN_BULLA_UMERUS_DEXTER, FALSUM,
+      PILULA(14.0f, 66.0f), ATER }
+};
+
 hic_manens constans ModeramenTactileBulla CIRCI[] = {
     { "Drive", MODERAMEN_BULLA_INFERA, FALSUM, MAGNA, VIRIDIS },
     { "Brake", MODERAMEN_BULLA_SINISTRA, FALSUM, IMA, RUBER },
@@ -130,6 +148,13 @@ hic_manens constans ModeramenTactileBulla PAUSAE[] = {
       PILULA(96.0f, 76.0f), RUBER },
     { "Characters", HARENA_TACTUS_ABITUS, FALSUM,
       PILULA(-184.0f, 94.0f), ATER }
+};
+
+hic_manens constans ModeramenTactileBulla PAUSAE_ANTRI[] = {
+    { "Play on", MODERAMEN_BULLA_INITIUM, FALSUM, MAGNA, VIRIDIS },
+    { "Skills", MODERAMEN_BULLA_SINISTRA, FALSUM, SUMMA, CAERULUS },
+    { "Leave", MODERAMEN_BULLA_SELECTIO, FALSUM,
+      PILULA(0.0f, 76.0f), RUBER }
 };
 
 /* neutra ibi stat ubi "New run": ictus geminus nihil delet */
@@ -242,7 +267,19 @@ hic_manens constans structura {
       "Stomp: attack in the air" },
     { "Shoot: mouse or L   Bow: E   Skill tree: T", "" },
     { "Up Down   Left Right change   O default   Tab plays",
-      "Left thumb: up and down, left and right change" }
+      "Left thumb: up and down, left and right change" },
+    /* ambulator_hypogeum.c */
+    { "P goes on   Q climbs back out of the cave",
+      "Leave takes you back outside" },
+    { "Gamepad: Start goes on, View climbs out",
+      "Your next visit starts on floor 1" },
+    { "Acorn or bow: E, or LB and RB", "Weapon at the top: acorn or bow" },
+    { "Press A to leave the dungeon", "Tap Leave to go outside" },
+    { "Press E to leave the dungeon", "Tap Leave to go outside" },
+    { "WASD move  J strike  Space jump  K dash",
+      "Drag on the left to move" },
+    { "L throws an acorn, T skills, P pauses or leaves",
+      "II pauses, or leaves the cave" }
 };
 
 constans ModeramenTactileBulla*
@@ -288,6 +325,15 @@ harena_tactus_bullae (
         casus HARENA_TACTUS_PAUSA:
             *numerus = NUMERUS(PAUSAE);
             redde PAUSAE;
+        casus HARENA_TACTUS_ANTRUM:
+            *numerus = ANTRI_NUMERUS;
+            redde LUDI;
+        casus HARENA_TACTUS_EXITUS:
+            *numerus = NUMERUS(EXITUS);
+            redde EXITUS;
+        casus HARENA_TACTUS_PAUSA_ANTRI:
+            *numerus = NUMERUS(PAUSAE_ANTRI);
+            redde PAUSAE_ANTRI;
         casus HARENA_TACTUS_CERTUS:
             *numerus = NUMERUS(CERTI);
             redde CERTI;
@@ -334,7 +380,8 @@ harena_tactus_latentes (
     {
         redde personae ? ZEPHYRUM : (i32)I << ABITUS_INDEX;
     }
-    si (modus != HARENA_TACTUS_LUDUS)
+    si (   modus != HARENA_TACTUS_LUDUS && modus != HARENA_TACTUS_ANTRUM
+        && modus != HARENA_TACTUS_EXITUS)
     {
         redde ZEPHYRUM;
     }

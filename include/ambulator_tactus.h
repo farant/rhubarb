@@ -53,7 +53,9 @@ nomen enumeratio {
     AMBULATOR_TACTUS_CREATIO_PRIMA,  /* nulla servata: nemo redit */
     AMBULATOR_TACTUS_SEPONENDA,      /* tollere aut servare */
     AMBULATOR_TACTUS_TABELLA,        /* index quilibet: elige, redi */
-    AMBULATOR_TACTUS_MODI
+    AMBULATOR_TACTUS_MODI,
+    AMBULATOR_TACTUS_ALIENUS         /* ludus alius (hypogeum) bullas
+                                      * suas ponit */
 } AmbulatorTactusModus;
 
 /* quid nunc fiat; vocans quoque gradu implet. Quod supra alia patet
@@ -112,6 +114,11 @@ vacuum
 ambulator_tactum_modum_ponere (
                     AmbulatorTactus* t,
     constans AmbulatorTactusStatus* status);
+
+/* ludus alius bullas in @t->tactile ponit: lectio tota eius est */
+vacuum
+ambulator_tactum_alienum_ponere (
+    AmbulatorTactus* t);
 
 vacuum
 ambulator_tactum_solvere (

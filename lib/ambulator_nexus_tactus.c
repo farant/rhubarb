@@ -1,6 +1,8 @@
 /* ambulator_nexus_tactus.c - vide ambulator_nexus_tactus.h */
 
 #include "ambulator_nexus_tactus.h"
+#include "ambulator_hypogeum.h"
+#include <math.h>
 #include <stddef.h>
 #include <string.h>
 
@@ -147,6 +149,26 @@ _in_tabulam (
     redde VERUM;
 }
 
+/* hypogeum bullas suas et ictus suos habet */
+interior vacuum
+_hypogeum_curare (
+    Cursus* cursus)
+{
+    f32 x;
+    f32 y;
+
+    si (   moderamen_tactile_ictum(&cursus->tactus.tactile, &x, &y)
+        && cursus->pro.pictrix && _in_tabulam(cursus,
+            ambulator_hypogeum_scriptura(cursus->hypogeum), &x, &y))
+    {
+        ambulator_hypogeum_tangere(cursus->hypogeum,
+            (s32)floor((f64)x), (s32)floor((f64)y));
+    }
+    ambulator_tactum_alienum_ponere(&cursus->tactus);
+    ambulator_hypogeum_tactum_ponere(cursus->hypogeum,
+        &cursus->tactus.tactile, cursus->tactus.activus);
+}
+
 vacuum
 ambulator_nexus_tactus_curare (
     Cursus* cursus)
@@ -155,6 +177,11 @@ ambulator_nexus_tactus_curare (
                       f32 x;
                       f32 y;
 
+    si (cursus->in_hypogeo && !cursus->in_electione)
+    {
+        _hypogeum_curare(cursus);
+        redde;
+    }
     _statum_legere(cursus, &status);
     /* ictus semper hauritur: vetus rotam postea apertam non tangit */
     si (   moderamen_tactile_ictum(&cursus->tactus.tactile, &x, &y)
@@ -208,10 +235,13 @@ ambulator_nexus_tactus_mensurare (
     Cursus* cursus)
 {
     constans MundusCorpus* c = &cursus->ambulator.latus.lusor.corpus;
+      constans character* pictura = cursus->in_hypogeo
+        ? (cursus->tuber ? "cave-simple" : cursus->media ? "cave-medium"
+            : "cave-full")
+        : cursus->tuber ? "simple" : cursus->media ? "medium" : "full";
 
     ambulator_mensuram_addere(&cursus->mensura, fenestra_tempus_ms(),
         cursus->quadri_tempus ? pictrix_horologium_ms(
             cursus->pro.pictrix, HOROLOGIUM_QUADRI) : -1.0,
-        cursus->tuber ? "simple" : cursus->media ? "medium" : "full",
-        c->x, c->z);
+        pictura, c->x, c->z);
 }

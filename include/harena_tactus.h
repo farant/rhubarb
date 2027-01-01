@@ -33,6 +33,10 @@ nomen enumeratio {
     HARENA_TACTUS_SERMO,         /* scaena loquitur */
     HARENA_TACTUS_ARBOR,         /* tabella artium */
     HARENA_TACTUS_PAUSA,
+    /* antrum ambulatoris: figura foris electa est, et foras licet */
+    HARENA_TACTUS_ANTRUM,        /* ut _LUDUS, sine "Figure" */
+    HARENA_TACTUS_EXITUS,        /* idem ad scalam sursum: "Leave" */
+    HARENA_TACTUS_PAUSA_ANTRI,
     HARENA_TACTUS_CERTUS,        /* "New run" tacta: cursus servatus
                                   * periret, ergo semel rogatur */
     HARENA_TACTUS_TABELLA,       /* numeri mutandi */

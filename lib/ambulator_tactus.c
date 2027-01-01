@@ -268,6 +268,13 @@ ambulator_tactum_initiare (
 }
 
 vacuum
+ambulator_tactum_alienum_ponere (
+    AmbulatorTactus* t)
+{
+    t->modus = AMBULATOR_TACTUS_ALIENUS;
+}
+
+vacuum
 ambulator_tactum_solvere (
     AmbulatorTactus* t)
 {

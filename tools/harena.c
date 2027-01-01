@@ -126,6 +126,7 @@
 #include "harena_electio.h"
 #include "harena_personae.h"
 #include "harena_tactus.h"
+#include "harena_tactus_descensus.h"
 #include "hora_hybrida.h"
 #include "horologium_ludi.h"
 #include "hypogeum_constitutio.h"
@@ -3710,21 +3711,6 @@ _ictum_digiti_curare (
     (vacuum)artes_tabella_tangere(&cursus->arbor.tabella, x, y);
 }
 
-/* rapulum: bullae quod nunc faciunt dicunt */
-interior HarenaTactusModus
-_modus_furti (
-    constans HarenaFurtum* f,
-           constans Pugna* p)
-{
-    si (f->tenet >= 0)
-    {
-        redde HARENA_TACTUS_ONUS;
-    }
-    /* cantans stat: bulla "Sing" sub digito manet */
-    redde !f->cantat && harena_furti_machina_proxima(f, p) >= 0
-        ? HARENA_TACTUS_MACHINA : HARENA_TACTUS_FURTUM;
-}
-
 /* bullae quas hoc tempus poscit */
 interior vacuum
 _tactum_curare (
@@ -3748,43 +3734,17 @@ constans ModeramenTactileBulla* bullae;
         modus = cursus->iterum_petitur ? HARENA_TACTUS_CERTUS
             : HARENA_TACTUS_PAUSA;
     }
+    alioquin si (cursus->in_hypogeo)
+    {
+        modus = harena_tactus_descensus(d, &cursus->pugna);
+    }
     alioquin si (cursus->pugna.exitus == PUGNA_PERDITA)
     {
         modus = HARENA_TACTUS_CASUS;
     }
-    alioquin si (cursus->in_hypogeo
-                 && harena_descensus_scaena_agitur(d))
+    alioquin si (cursus->in_furto)
     {
-        modus = HARENA_TACTUS_SERMO;
-    }
-    alioquin si (cursus->in_hypogeo && d->in_circo)
-    {
-        modus = HARENA_TACTUS_CIRCUS;
-    }
-    alioquin si (cursus->in_hypogeo && d->in_saltu)
-    {
-        modus = HARENA_TACTUS_SALTUS;
-    }
-    alioquin si (cursus->in_hypogeo && d->in_carro)
-    {
-        modus = HARENA_TACTUS_VIA;
-    }
-    alioquin si (   cursus->in_hypogeo && d->in_voragine
-                 && d->vorago->phasis != HARENA_VORAGO_SCALAE)
-    {
-        modus = HARENA_TACTUS_FORAMEN;
-    }
-    alioquin si (_rapulum_est(cursus))
-    {
-        modus = _modus_furti(cursus->in_furto ? &cursus->furtum
-            : d->furtum, &cursus->pugna);
-    }
-    alioquin si (   cursus->in_hypogeo && d->in_turba
-                 && d->turba->eligit)
-    {
-        /* tabula nova ictus veteres abicit: pollices adhuc feriebant */
-        modus = harena_turba_tangenda(d->turba) ? HARENA_TACTUS_ELECTIO
-            : HARENA_TACTUS_FORAMEN;
+        modus = harena_tactus_furti(&cursus->furtum, &cursus->pugna);
     }
     cursus->arbor.tabella.vertere = cursus->fenestra.tactus
         ? harena_tactus_textus : NIHIL;
