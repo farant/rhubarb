@@ -60,6 +60,31 @@ lux_resultantis_locum_ponere (
         constans LuxCellae* cellae,
      constans LuxReticulum* reticulum);
 
+/* locus pixelis descriptus, antequam in machinam eat */
+nomen structura {
+    i32* cellae;     /* RGBA8 per cellam */
+    i32* proximi;    /* RGBA8 per explorantem: quis legendus sit */
+     i8* solidi;
+} LuxParatum;
+
+/* Labor longus loci novi, SINE machina: in opere (opifices.h) fiat, ne
+ * quadrum haereat. Redde: NIHIL si reticulum nimium est aut memoria
+ * deficit */
+LuxParatum*
+lux_paratum_facere (
+                  Piscina* piscina,
+       constans LuxCellae* cellae,
+    constans LuxReticulum* reticulum);
+
+/* ut lux_resultantis_locum_ponere. @paratum: ex iisdem @cellae et
+ * @reticulum; NIHIL: hic fit */
+b32
+lux_resultantis_paratum_ponere (
+              LuxResultans* r,
+        constans LuxCellae* cellae,
+     constans LuxReticulum* reticulum,
+       constans LuxParatum* paratum);
+
 /* idem locus, cellae mutatae (ianua mota): lux prior manet et in novam
  * per quadra pauca transit. Redde: FALSUM si mensurae non eaedem sunt
  * (tum lux_resultantis_locum_ponere) */
