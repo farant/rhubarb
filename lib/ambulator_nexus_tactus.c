@@ -45,13 +45,38 @@ ambulator_nexus_tactus_eventum (
               Cursus* cursus,
     constans Eventus* e)
 {
-    i32 latitudo = ZEPHYRUM;
-    i32 altitudo = ZEPHYRUM;
+    Eventus suus;
+        i32 latitudo = ZEPHYRUM;
+        i32 altitudo = ZEPHYRUM;
+        i32 lata;
+        i32 alta;
 
     fenestra_obtinere_magnitudinem(cursus->pro.fenestra, &latitudo,
         &altitudo);
-    redde ambulator_tactus_eventum(&cursus->tactus, e, latitudo,
-        altitudo);
+    si (ambulator_tactus_eventum(&cursus->tactus, e, latitudo,
+        altitudo))
+    {
+        redde VERUM;
+    }
+    si (   cursus->tactus.modus != AMBULATOR_TACTUS_LAPIS
+        || (e->genus != EVENTUS_MUS_DEPRESSUS
+            && e->genus != EVENTUS_MUS_MOTUS
+            && e->genus != EVENTUS_MUS_LIBERATUS)
+        || e->datum.mus.indicator_genus != EVENTUS_INDICATOR_TACTUS
+        || latitudo == ZEPHYRUM || altitudo == ZEPHYRUM
+        || !cursus->pro.pictrix)
+    {
+        redde FALSUM;
+    }
+    /* puncta fenestrae -> pixela metae, in quibus lapis pictus est */
+    pictrix_magnitudo(cursus->pro.pictrix, &lata, &alta);
+    suus = *e;
+    suus.datum.mus.x = (s32)((f32)e->datum.mus.x * (f32)lata
+        / (f32)latitudo);
+    suus.datum.mus.y = (s32)((f32)e->datum.mus.y * (f32)alta
+        / (f32)altitudo);
+    ambulator_stelae_eventum(&cursus->stelae, &suus);
+    redde VERUM;
 }
 
 b32
@@ -87,14 +112,18 @@ _statum_legere (
     {
         redde;
     }
+    s->lapis     = ambulator_stelae_tenet(&cursus->stelae);
+    s->ad_mercem = ambulator_castra_ad_mercem(&cursus->castra);
+    /* in aere ludus lapidem non aperit */
+    s->ad_lapidem = ambulator_stelae_ad_lapidem(&cursus->stelae)
+        && !cursus->ambulator.latus.lusor.corpus.in_aere;
     s->rota      = rota_patet(&cursus->rota.rota);
     s->quaestio  = cursus->pernox.pernox.status == PERNOX_ROGAT;
     s->castra    = !s->quaestio
         && ambulator_pernox_tenet(&cursus->pernox);
     s->charta    = cursus->chartae_visus.patet;
     s->artes     = cursus->artium.arbor.patet;
-    s->tabella   = cursus->in_horto || ambulator_index_patet(cursus)
-        || ambulator_stelae_tenet(&cursus->stelae);
+    s->tabella   = cursus->in_horto || ambulator_index_patet(cursus);
     s->in_unda   = ambulator_unda_tenet(&cursus->unda);
     s->scandit   = cursus->scansio_valet
         && ambulator_scansio_tenet(&cursus->scansio);
@@ -209,6 +238,7 @@ ambulator_nexus_tactus_curare (
         cursus->electio->per_digitum = cursus->tactus.activus;
     }
     cursus->pernox.per_digitum = cursus->tactus.activus;
+    cursus->stelae.per_digitum = cursus->tactus.activus;
     si (   status.charta && cursus->tactus.activus
         && cursus->tactus.modus != AMBULATOR_TACTUS_CHARTA)
     {

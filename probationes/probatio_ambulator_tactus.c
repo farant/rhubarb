@@ -121,6 +121,18 @@ _sectio_status (
     CREDO_FALSUM(_bitus(l, _index(AMBULATOR_TACTUS_PEDIBUS, "Get on")));
     CREDO_VERUM(_bitus(l, _index(AMBULATOR_TACTUS_PEDIBUS, "Map")));
 
+    CREDO_GRADUS("emit et legit solum ubi res adest; merx lapidi praeit");
+    CREDO_VERUM(_bitus(l, _index(AMBULATOR_TACTUS_PEDIBUS, "Buy")));
+    CREDO_VERUM(_bitus(l, _index(AMBULATOR_TACTUS_PEDIBUS, "Read")));
+    s.ad_lapidem = VERUM;
+    l = ambulator_tactus_latentes(&s);
+    CREDO_VERUM(_bitus(l, _index(AMBULATOR_TACTUS_PEDIBUS, "Buy")));
+    CREDO_FALSUM(_bitus(l, _index(AMBULATOR_TACTUS_PEDIBUS, "Read")));
+    s.ad_mercem = VERUM;
+    l = ambulator_tactus_latentes(&s);
+    CREDO_FALSUM(_bitus(l, _index(AMBULATOR_TACTUS_PEDIBUS, "Buy")));
+    CREDO_VERUM(_bitus(l, _index(AMBULATOR_TACTUS_PEDIBUS, "Read")));
+
     CREDO_GRADUS("volans in solo tantum descendit");
     memset(&s, ZEPHYRUM, magnitudo(s));
     s.volat = VERUM;
@@ -381,12 +393,68 @@ _sectio_charta (
     CREDO_VERUM(_lectio(&t).sinister_x > ZEPHYRUM);
 }
 
+interior vacuum
+_sectio_lapis (
+    CredoContextus* c)
+{
+          AmbulatorTactus t;
+    AmbulatorTactusStatus s;
+                  Eventus e;
+          ModeramenLectio l;
+
+    (vacuum)c;
+    memset(&t, ZEPHYRUM, magnitudo(t));
+    memset(&s, ZEPHYRUM, magnitudo(s));
+    moderamen_tactile_initiare(&t.tactile);
+    s.ad_lapidem = VERUM;
+    ambulator_tactum_modum_ponere(&t, &s);
+    CREDO_VERUM(_tangere(&t, EVENTUS_MUS_DEPRESSUS, I, "Read"));
+    l = _lectio(&t);
+    CREDO_VERUM((l.bullae & ((i32)I << MODERAMEN_BULLA_SINISTRA))
+        != ZEPHYRUM);
+
+    CREDO_GRADUS("digitus qui aperuit lapidem non ducit");
+    s.lapis = VERUM;
+    ambulator_tactum_modum_ponere(&t, &s);
+    CREDO_VERUM(t.modus == AMBULATOR_TACTUS_LAPIS);
+    e = _digitus(EVENTUS_MUS_MOTUS, I, 400.0f, 200.0f);
+    CREDO_VERUM(ambulator_tactus_eventum(&t, &e, LATA, ALTA));
+    e.genus = EVENTUS_MUS_LIBERATUS;
+    CREDO_VERUM(ambulator_tactus_eventum(&t, &e, LATA, ALTA));
+
+    CREDO_GRADUS("digitus primus ducit, alter nihil facit");
+    e = _digitus(EVENTUS_MUS_DEPRESSUS, II, 400.0f, 200.0f);
+    CREDO_FALSUM(ambulator_tactus_eventum(&t, &e, LATA, ALTA));
+    e = _digitus(EVENTUS_MUS_DEPRESSUS, III, 500.0f, 200.0f);
+    CREDO_VERUM(ambulator_tactus_eventum(&t, &e, LATA, ALTA));
+    e = _digitus(EVENTUS_MUS_LIBERATUS, III, 500.0f, 200.0f);
+    CREDO_VERUM(ambulator_tactus_eventum(&t, &e, LATA, ALTA));
+
+    CREDO_GRADUS("super bullam tractus ducere pergit, bullam non premit");
+    e = _digitus(EVENTUS_MUS_MOTUS, II, (f32)LATA - 72.0f,
+        (f32)ALTA - 84.0f);
+    CREDO_FALSUM(ambulator_tactus_eventum(&t, &e, LATA, ALTA));
+    l = _lectio(&t);
+    CREDO_VERUM(l.bullae == ZEPHYRUM && l.sinister_x == ZEPHYRUM);
+    e.genus = EVENTUS_MUS_LIBERATUS;
+    CREDO_FALSUM(ambulator_tactus_eventum(&t, &e, LATA, ALTA));
+    CREDO_FALSUM(t.ducitur);
+
+    CREDO_GRADUS("bulla moderaminis est, lapidem non ducit");
+    CREDO_VERUM(_tangere(&t, EVENTUS_MUS_DEPRESSUS, IV, "Back"));
+    CREDO_FALSUM(t.ducitur);
+    l = _lectio(&t);
+    CREDO_VERUM((l.bullae & ((i32)I << MODERAMEN_BULLA_DEXTRA))
+        != ZEPHYRUM);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "loci", _sectio_loci, NIHIL, NIHIL, NIHIL, NIHIL },
     { "status", _sectio_status, NIHIL, NIHIL, NIHIL, NIHIL },
     { "tenta", _sectio_tenta, NIHIL, NIHIL, NIHIL, NIHIL },
     { "nova", _sectio_nova, NIHIL, NIHIL, NIHIL, NIHIL },
     { "charta", _sectio_charta, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "lapis", _sectio_lapis, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

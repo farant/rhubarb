@@ -10,6 +10,9 @@
  * patet, digiti extra bullas eventus manent et ad chartam eunt
  * (charta_visus_eventum). Baculus tunc tacet.
  *
+ * LAPIS SCRIPTUS item, sed digitus UNUS eum ducit: primus qui extra
+ * bullas tangit. Ceteri nihil faciunt, ne linea saliat.
+ *
  * MENSURA: linea quaque X secundarum in AMBULATOR_MENSURAE_VIA, quia
  * in telephono nemo terminale videt.
  *
@@ -45,6 +48,7 @@ nomen enumeratio {
     AMBULATOR_TACTUS_SCANDIT,
     AMBULATOR_TACTUS_ROTA,
     AMBULATOR_TACTUS_CHARTA,
+    AMBULATOR_TACTUS_LAPIS,          /* lapis scriptus luditur */
     AMBULATOR_TACTUS_QUAESTIO,       /* castra: manere aut non */
     AMBULATOR_TACTUS_CASTRA,         /* nox ad focum */
     AMBULATOR_TACTUS_ARTES,          /* tabella artium */
@@ -65,6 +69,7 @@ nomen structura {
     b32 quaestio;
     b32 castra;
     b32 charta;
+    b32 lapis;
     b32 artes;
     b32 tabella;
     b32 personae;        /* index personarum ante mundum ... */
@@ -77,6 +82,8 @@ nomen structura {
     b32 iuxta_aligerum;  /* bulla saltus ascendit */
     b32 scandit;
     b32 sine_charta;     /* hic charta nulla est */
+    b32 ad_mercem;       /* emi potest */
+    b32 ad_lapidem;      /* lapis scriptus legi potest */
 } AmbulatorTactusStatus;
 
 nomen structura {
@@ -88,6 +95,8 @@ nomen structura {
                                                * vocans legit et delet */
                         b32 tuber_tentum;
                         b32 currit;           /* baculo inclinato */
+                        b32 ducitur;          /* digitus lapidem ducit */
+                        s32 ducens;           /* ... hic */
 } AmbulatorTactus;
 
 vacuum
@@ -125,7 +134,8 @@ ambulator_tactum_solvere (
     AmbulatorTactus* t);
 
 /* VERUM si eventus digiti est: vocans eum ultra non tradit. Dum charta
- * patet: FALSUM si digitus extra bullas est, charta eum accipiat */
+ * patet aut lapis luditur: FALSUM si digitus (lapidi: unus) extra bullas
+ * est, charta aut lapis eum accipiat */
 b32
 ambulator_tactus_eventum (
      AmbulatorTactus* t,

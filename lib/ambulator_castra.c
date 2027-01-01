@@ -356,6 +356,14 @@ _tabernam_aperire (
 }
 
 b32
+ambulator_castra_ad_mercem (
+    constans AmbulatorCastra* a)
+{
+    redde a->valet && a->proxima != ZEPHYRUM
+        && a->mercatura.ad_mercem != MERCATURA_NULLA;
+}
+
+b32
 ambulator_castra_emere (
            AmbulatorCastra* a,
                   Peculium* peculium,
@@ -367,8 +375,7 @@ ambulator_castra_emere (
     b32 nova;
 
     *emptum = FALSUM;
-    si (   !a->valet || a->proxima == ZEPHYRUM
-        || a->mercatura.ad_mercem == MERCATURA_NULLA)
+    si (!ambulator_castra_ad_mercem(a))
     {
         redde FALSUM;
     }
@@ -640,11 +647,12 @@ ambulator_castra_pingere (
     {
         redde FALSUM;
     }
-    ambulator_nummos_pingere(peculium, md, x, y, latitudo);
+    ambulator_nummos_pingere(peculium, md, x, bulla ? y
+        : y + AMBULATOR_NUMMI_SUB_BULLIS, latitudo);
     lineae = mercatura_textus(&a->mercatura, peculium, mores, &t);
     per (k = ZEPHYRUM; k < lineae; k++)
     {
-        si (k == I)
+        si (k == I && bulla)
         {
             sprintf(linea, "%s. %s Buy", t.lineae[k], bulla);
         }

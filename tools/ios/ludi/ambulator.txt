@@ -1,8 +1,8 @@
 # ambulator in telephono: PERICULUM (2026-12-31) - curritne insula nova,
 # et quam bene? Forma ut in harena.txt. Semper pictura simplici incipit
 # (-editiones 0, -tuber 0): si plena memoriam excedit, applicatio iterum
-# aperiri potest. Antra patent (bullae harenae intus); castra, lapides,
-# pugna foris bullas poscunt quae nondum sunt. Soni ex DCXLVIII M ad circiter XLV M contracti: circuli
+# aperiri potest. Antra patent (bullae harenae intus), castra ("Buy") et lapides
+# ("Read", digito ducti); pugna foris bullas poscit quae nondum sunt. Soni ex DCXLVIII M ad circiter XLV M contracti: circuli
 # XLV secundae, voces CXX, quantum sonus_ambiens.c legit.
 argumentum -insula
 argumentum 1
@@ -16,9 +16,9 @@ argumentum -media-levis
 argumentum -antra
 argumentum 1
 argumentum -castra
-argumentum 0
+argumentum 1
 argumentum -stelae
-argumentum 0
+argumentum 1
 argumentum -pugna
 argumentum 0
 argumentum -rogationes

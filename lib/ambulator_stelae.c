@@ -1244,10 +1244,14 @@ _monitum_ludi (
     {
         redde a->summa;
     }
+    si (a->lapis.ludus.gradus == LAPIS_DUCITUR && a->per_digitum)
+    {
+        redde "Trace with a finger from the glowing dot";
+    }
     commutatio (a->lapis.ludus.gradus)
     {
         casus LAPIS_MUSCUS:
-            redde a->baculo ? "Brush the moss off with the left stick"
+            redde a->baculo && !a->per_digitum ? "Brush the moss off with the left stick"
                 : "Brush the moss off";
         casus LAPIS_MONSTRATUR:
             redde "Watch the spark";
@@ -1310,10 +1314,13 @@ ambulator_stelas_pingere (
         _taeniam_pingere(a, &a->monitum, a->textus_moniti,
             (f32)latitudo * 0.5f, (f32)altitudo * 0.045f, altitudo
             / XXVI, vis);
-        _taeniam_pingere(a, &a->claves, a->baculo
-            ? "Y  again      B  step back"
-            : "R  again      Esc  step back", (f32)latitudo * 0.5f,
-            (f32)altitudo * 0.965f, altitudo / XXXVI, vis);
+        si (!a->per_digitum)
+        {
+            _taeniam_pingere(a, &a->claves, a->baculo
+                ? "Y  again      B  step back"
+                : "R  again      Esc  step back", (f32)latitudo * 0.5f,
+                (f32)altitudo * 0.965f, altitudo / XXXVI, vis);
+        }
         redde;
     }
     si (a->modus == AMBULATOR_STELAE_RECEDIT)
@@ -1325,7 +1332,8 @@ ambulator_stelas_pingere (
     {
         constans AmbulatorStela* p = &a->prope_stantes[a->ad_lapidem];
 
-        sprintf(linea, "%.8s  %s", bulla, p->notata
+        sprintf(linea, "%.8s%s%s", a->per_digitum ? "" : bulla,
+            a->per_digitum ? "" : "  ", p->notata
             && p->nota.perfecta ? "Trace this stone again"
             : "Brush the moss off this stone");
         _textum_ponere(a, &a->monitum, a->textus_moniti, LXXX, linea);

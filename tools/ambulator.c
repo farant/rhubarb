@@ -534,6 +534,15 @@ _lapis_incipit (
     ambulator_pingendum_ponere(&cursus->ambulator);
 }
 
+/* pugna absente bulla ictus tamen emit et lapides aperit */
+interior b32
+_bulla_ictus_valet (
+    constans Cursus* cursus)
+{
+    redde cursus->pugna_valet || cursus->castra.valet
+        || cursus->stelae.valet;
+}
+
 /* bulla ictus: apud mercem emit, ad lapidem scriptum eum aperit, alibi
  * ferit */
 interior vacuum
@@ -556,7 +565,10 @@ _ferire (
             _lapis_incipit(cursus);
             redde;
         }
-        ambulator_pugna_ferire(&cursus->pugna);
+        si (cursus->pugna_valet)
+        {
+            ambulator_pugna_ferire(&cursus->pugna);
+        }
         redde;
     }
     si (emptum)
@@ -1494,7 +1506,7 @@ _bullam_temporis_capere (
         notitia->lectio.bullae  ^= exitus;
         capta                   = exitus;
     }
-    si (cursus->pugna_valet)
+    si (_bulla_ictus_valet(cursus))
     {
         /* X ferit; tempus anni crux sursum mutat */
         signum = (i32)I << MODERAMEN_BULLA_CRUX_SURSUM;
@@ -1745,7 +1757,7 @@ _clavem_pugnae (
     constans MundusLatusMontatio* m     = &cursus->ambulator.latus;
                              i32  runa;
 
-    si (   !cursus->pugna_valet || mundus_latus_intus(m)
+    si (   !_bulla_ictus_valet(cursus) || mundus_latus_intus(m)
         || e->genus != EVENTUS_CLAVIS_DEPRESSUS
         || (e->datum.clavis.modificantes
             & (MOD_SUPER | MOD_IMPERIUM | MOD_ALT)))
@@ -3749,8 +3761,8 @@ _superiora_pingere (
         nummi = ambulator_castra_pingere(&cursus->castra,
             &cursus->possessiones.peculium,
             &cursus->constitutio.mercium.peculium, (Mandata*)mandata,
-            x, y, latitudo, altitudo, cursus->ambulator.per_moderamen
-            ? "[X]" : "[J]");
+            x, y, latitudo, altitudo, cursus->tactus.activus ? NIHIL
+            : cursus->ambulator.per_moderamen ? "[X]" : "[J]");
     }
     si (!nummi && _aliger_licet(cursus))
     {
@@ -3762,7 +3774,8 @@ _superiora_pingere (
     si (!nummi && cursus->nummi_conspicui > 0.0f)
     {
         ambulator_nummos_pingere(&cursus->possessiones.peculium,
-            (Mandata*)mandata, x, y, latitudo);
+            (Mandata*)mandata, x, cursus->tactus.activus
+            ? y + AMBULATOR_NUMMI_SUB_BULLIS : y, latitudo);
     }
     si (_telum_licet(cursus))
     {

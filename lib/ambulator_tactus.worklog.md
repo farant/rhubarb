@@ -123,3 +123,23 @@ is back to what it was, and the lighter one is `pictura_media_levis_qualitas`,
 chosen by the flag `-media-levis`, which only tools/ios/ludi/ambulator.txt
 passes. The same flag also caps the land tiles and grass in medium. Numbers in
 the seventh note hold for the flag.
+
+## 2027-01-01, ninth note: badgers and carved stones outdoors
+
+Fran wanted both. The phone file now passes `-castra 1 -stelae 1`; `-pugna` stays
+0. "Buy" and "Read" are the attack button (SINISTRA) in one place on foot, and
+show only where the thing can be done; goods win over a stone, as in `_ferire`.
+That button used to be read only with fighting on, so `_bulla_ictus_valet` opens
+it when camps or stones are on, and then it never strikes.
+
+Stone mode (AMBULATOR_TACTUS_LAPIS): ONE finger draws, the first to go down off
+the buttons; the finger that pressed "Read" does not. Its event is turned from
+window points into picture pixels in ambulator_nexus_tactus and goes straight to
+the stone. Key hints hide when `per_digitum`. The acorn count moves below the
+buttons.
+
+Tried in the simulator: too few acorns, a purchase (prices 0 through an
+-additamentum file), moss, both strokes of a letter, Back. Cave camp bought from
+in the dungeon app (-cubiculum camp -glandes 60), same buttons; not in a cave of
+the overworld app. Cost on the Mac at a camp: 35 to 65 MB, about 0.2 ms. Known: in
+caves "Attack to buy" runs under the buttons at the right.
