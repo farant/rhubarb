@@ -1,6 +1,7 @@
 /* lumen_campi.c - vide lumen_campi.h */
 
 #include "lumen_campi.h"
+#include "commentarius.h"
 #include "focus_electio.h"
 #include "lux_cellae.h"
 #include "lux_memoria.h"
@@ -45,8 +46,14 @@ nomen structura {
     constans StatuaLocata* locatae;
                       i32  numerus;
                   LuxArca  arca;
+             LuxReticulum  reticulum;
                       f32  summum[III];   /* semen alterum: sub caelo */
 } CampiIngressus;
+
+nomen structura {
+     LuxCellae* cellae;
+    LuxParatum* paratum;
+} CampiFructus;
 
 structura LumenCampi {
                  Piscina* piscina;
@@ -69,8 +76,8 @@ structura LumenCampi {
                      b32  petita;           /* petitum valet */
                      b32  mutatum;          /* aliquid quod stat venit aut
                                              * abiit */
-                     i32  sigillum;         /* locatarum arcae petitae */
-        LumenCampiNumeri  numeri;
+                     i32 sigillum;         /* locatarum arcae petitae */
+        LumenCampiNumeri numeri;
 };
 
 
@@ -97,9 +104,9 @@ lumen_campi_creare (
         redde NIHIL;
     }
     memset(l, ZEPHYRUM, magnitudo(*l));
-    l->piscina  = piscina;
-    l->pictrix  = pictrix;
-    l->opifices = opifices;
+    l->piscina   = piscina;
+    l->pictrix   = pictrix;
+    l->opifices  = opifices;
     l->locatae  = (StatuaLocata*)piscina_allocare_ordinatum(piscina,
         LOCATAE * magnitudo(StatuaLocata), VIII);
     l->machinae[ZEPHYRUM]  = lux_resultantem_creare(piscina, pictrix);
@@ -238,6 +245,7 @@ _opus (
     constans CampiIngressus* q = (constans CampiIngressus*)ingressus;
                     LuxArca  arca = q->arca;
                   LuxCellae* c;
+               CampiFructus* f;
 
     c = lux_cellas_struere(piscina, q->locatae, q->numerus, &arca);
     si (!c && !opificis_abruptum(contextus))
@@ -246,7 +254,15 @@ _opus (
         memcpy(arca.intimum, q->summum, magnitudo(arca.intimum));
         c = lux_cellas_struere(piscina, q->locatae, q->numerus, &arca);
     }
-    redde c;
+    f = c ? (CampiFructus*)piscina_allocare_ordinatum(piscina,
+        magnitudo(*f), VIII) : NIHIL;
+    si (!f)
+    {
+        redde NIHIL;
+    }
+    f->cellae   = c;
+    f->paratum  = lux_paratum_facere(piscina, c, &q->reticulum);
+    redde f;
 }
 
 /* sphaera aliqua locatae arcam attingit? Sine sphaeris: VERUM */
@@ -333,8 +349,8 @@ _sigillare (
     constans vacuum* datum,
      memoriae_index  mensura)
 {
-     constans i8* p = (constans i8*)datum;
-    memoriae_index k;
+       constans i8* p = (constans i8*)datum;
+    memoriae_index  k;
 
     per (k = ZEPHYRUM; k < mensura; k++)
     {
@@ -405,6 +421,8 @@ _petere (
     }
     memset(&l->ingressus, ZEPHYRUM, magnitudo(l->ingressus));
     l->ingressus.arca = arca;
+    lux_reticulum_ponere(arca.minimum, arca.maximum, SPATIUM,
+        &l->ingressus.reticulum);
     per (j = ZEPHYRUM; j < III; j++)
     {
         l->ingressus.summum[j] = medium[j];
@@ -426,7 +444,6 @@ _metere (
 {
           vacuum* exitus   = NIHIL;
          Piscina* piscina  = NIHIL;
-    LuxReticulum  reticulum;
              i32  altera   = l->praesens ^ I;
 
     si (   !l->opus
@@ -438,13 +455,11 @@ _metere (
     l->numeri.structurae++;
     si (exitus)
     {
-        constans LuxCellae* c = (constans LuxCellae*)exitus;
+        constans CampiFructus* f = (constans CampiFructus*)exitus;
 
-        lux_reticulum_ponere(l->ingressus.arca.minimum,
-            l->ingressus.arca.maximum, SPATIUM, &reticulum);
-        l->numeri.plenarum = c->plenarum;
-        si (lux_resultantis_locum_ponere(l->machinae[altera], c,
-            &reticulum))
+        l->numeri.plenarum = f->cellae->plenarum;
+        si (lux_resultantis_paratum_ponere(l->machinae[altera],
+            f->cellae, &l->ingressus.reticulum, f->paratum))
         {
             memcpy(l->medium[altera], l->petitum,
                 magnitudo(l->petitum));
@@ -500,9 +515,12 @@ _arcam_curare (
                      i32  serierum,
             constans f32* locus)
 {
-    f32 medium[III];
+    CommentariiLinea* notae = pictrix_commentarii_linea(l->pictrix);
+                 f32  medium[III];
 
+    commentarius_incipere(notae, "lumen campi: cellas ponere");
     _metere(l);
+    commentarius_finire(notae);
     /* arca altera struitur aut calescit: exspecta */
     si (l->opus || l->calescit > ZEPHYRUM)
     {
@@ -520,7 +538,9 @@ _arcam_curare (
     {
         _medium(locus, medium);
     }
+    commentarius_incipere(notae, "lumen campi: arcam petere");
     _petere(l, series, serierum, locus, medium);
+    commentarius_finire(notae);
 }
 
 
@@ -557,7 +577,7 @@ _conspectus (
     {
         i32 j;
 
-        si (viae[k] >= CONSPECTUS || (n > STATUA_PICTRIX_FOCI_MAXIMI
+        si (   viae[k] >= CONSPECTUS || (n > STATUA_PICTRIX_FOCI_MAXIMI
             && viae[k] >= proximae[STATUA_PICTRIX_FOCI_MAXIMI]))
         {
             perge;
@@ -598,8 +618,8 @@ _accendere (
 
     per (k = ZEPHYRUM; k < l->fontium; k++)
     {
-        constans LumenFons* q = &l->fontes[k];
-                       f32  via = omnes[k];
+        constans LumenFons* q    = &l->fontes[k];
+                       f32  via  = omnes[k];
                        f32  vis = l->vires[k]
                            * lumen_campi_fontis_nox(nox, q->mora)
                            * _cadere(via, conspectus * EVANESCIT,
@@ -616,8 +636,8 @@ _accendere (
             f->locus[j]  = q->locus[j];
             f->lux[j]    = q->lux[j] * vis;
         }
-        f->radius = q->radius;
-        f->semidiametrum = q->semidiametrum;
+        f->radius         = q->radius;
+        f->semidiametrum  = q->semidiametrum;
         focus_micare(f, q->genus, k * 97u + 11u, tempus);
         si (!q->mobilis)
         {
@@ -633,12 +653,12 @@ interior vacuum
 _reddere (
            LumenCampi* l,
          constans f32* viae,
-    StatuaPictrixLux* lux)
+     StatuaPictrixLux* lux)
 {
     LuxPetitio petitio;
     LuxColores colores;
-           i32 altera = l->praesens ^ I;
-           i32 n = ZEPHYRUM;
+           i32 altera  = l->praesens ^ I;
+           i32 n       = ZEPHYRUM;
            i32 k;
            i32 j;
 
