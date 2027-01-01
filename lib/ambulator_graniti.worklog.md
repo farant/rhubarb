@@ -51,3 +51,35 @@ The ground table of a tor has full resolution in the far figure too.
 Cliff cladding is left out only where the stacks stand, no longer in the
 whole ring of fallen blocks: a cliff step beside the tor at 1208 -2424
 stood bare with its lawn cut off. Grass still avoids the whole ring.
+
+## 2026-12-31 - mountain bowls
+
+The generator made a bowl on flat ground. In the island it stands in a
+real slope, so `in_solo` changes four things: the walls carry short,
+broken ledges and upright joints (continuous ledges looked like a wedding
+cake, and `lenitas 1` melted the facets away); the rim has larger,
+irregular steps; the outer side is steep only near the rim and then runs
+out into the slope, far beyond it (footprint up to 2.1 rim radii); the
+lip on the open side is gentle and the gap where the lake drains is wide
+enough to walk through.
+
+AmbulatorSedes reserves that whole footprint, not only the rim, so no
+camp or cave ends up on the outer side with another seed. Seed 1 has
+nothing within 200 units of a bowl but one carved stone at 199.
+
+White dots in the walls: near and far figure were mixed pixel by pixel
+along the edge of the near ground, and that edge runs across a bowl 300
+units wide for as long as the player stands there. Drawing both in part of
+the edge helped a little only. Now the near figure is drawn whole
+(`ubique`) as soon as it is there, and the far one is left out meanwhile.
+
+Flocks do not choose a home next to rock shapes.
+
+The test looks at the highest rock per 4-unit cell: it must cover the
+ground inside the rim and must leave the lake free; a walker starts at 16
+bearings and must reach the lake from more than one.
+
+The far figure is tinted towards the far rock with distance; the near
+bowl now gets the same tint, or the wall would turn lighter at the swap.
+Mean colour of one piece of wall, same camera: far 47 53 65, near 52 59 72
+before and 49 56 68 now.

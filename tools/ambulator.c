@@ -4599,7 +4599,7 @@ _ovis_cyclus (
 }
 
 /* grex domum habet in campo: non in aqua, non in silva densa, non
- * in clivo arduo aut saxeto */
+ * in clivo arduo aut saxeto, non iuxta formas petrae */
 interior b32
 _locus_ovibus_aptus (
     vacuum* contextus,
@@ -4612,7 +4612,9 @@ _locus_ovibus_aptus (
     redde terrenum_altitudo(r, x, z) > r->aqua + 0.6f
         && terrenum_silva(r, x, z) < 0.35f
         && terrenum_saxetum(r, x, z) < 0.5f
-        && terrenum_clivus(r, x, z) < 0.45f;
+        && terrenum_clivus(r, x, z) < 0.45f
+        && (!r->nudum || r->nudum(r->nudi_datum, x, z)
+            > cursus->constitutio.oves.radius_gregis);
 }
 
 /* mores ex tabula communi; MENSURA (-oves 2): grex plenus in omni

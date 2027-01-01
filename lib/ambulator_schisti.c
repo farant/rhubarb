@@ -51,7 +51,7 @@ nomen structura {
                 Statua* statua;
     StereometriaMatrix* matrices;
          StatuaSphaera* sphaerae;
-         StatuaMateria* materiae;   /* procul: integrae */
+         StatuaMateria* materiae;   /* integrae; aut NIHIL */
 } Exitus;
 
 interior f32
@@ -601,7 +601,9 @@ _opus (
         redde NIHIL;
     }
     e->materiae = NIHIL;
-    si (i->procul)
+    /* color earum distantia mutatur, ergo integrae quoque serventur */
+    si (   i->procul || (e->statua->materiarum > ZEPHYRUM
+        && e->statua->materiae[ZEPHYRUM].ubique))
     {
         memoriae_index m = (memoriae_index)e->statua->materiarum
             * magnitudo(StatuaMateria);
@@ -1371,7 +1373,7 @@ _colorem_ponere (
         materiae[k].obscuratio = l->materiae[k].obscuratio
             * (1.0f - t);
         materiae[k].horizontis  = horizontis;
-        materiae[k].longinqua   = !horizontis;
+        materiae[k].longinqua   = !horizontis && !materiae[k].ubique;
     }
 }
 
@@ -1419,6 +1421,17 @@ ambulator_schisti_procul_curare (
             s->procul_triangula += l->pictura.statua->indicum / III;
         }
     }
+    /* forma propinqua tota picta figuram procul excipit: color idem */
+    per (k = ZEPHYRUM; k < AMBULATOR_SCHISTI_LOCULI; k++)
+    {
+        AmbulatorSchistiLoculus* l = &s->loculi[k];
+
+        si (l->status == AMBULATOR_SCHISTI_PARATUS && l->materiae)
+        {
+            _colorem_ponere(s, l, _spatium_loci(&s->loca[l->locus], x,
+                z), FALSUM);
+        }
+    }
     dum (s->procul_pendentes < AMBULATOR_SCHISTI_PROCUL_OPERA)
     {
         k = _procul_eligere(s, x, z, radius);
@@ -1437,6 +1450,29 @@ ambulator_schisti_procul_curare (
     }
 }
 
+/* forma propinqua adest et TOTA pingitur (StatuaMateria.ubique) */
+interior b32
+_prope_tota (
+    constans AmbulatorSchisti* s,
+                          i32  locus)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < AMBULATOR_SCHISTI_LOCULI; k++)
+    {
+        constans AmbulatorSchistiLoculus* l = &s->loculi[k];
+
+        si (   l->status == AMBULATOR_SCHISTI_PARATUS
+            && l->locus  == locus
+            && l->pictura.statua->materiarum > ZEPHYRUM
+            && l->pictura.statua->materiae[ZEPHYRUM].ubique)
+        {
+            redde VERUM;
+        }
+    }
+    redde FALSUM;
+}
+
 i32
 ambulator_schisti_procul_locare (
     constans AmbulatorSchisti* s,
@@ -1452,7 +1488,8 @@ ambulator_schisti_procul_locare (
     }
     per (k = ZEPHYRUM; k < s->locorum && numerus < capacitas; k++)
     {
-        si (s->procul[k].status == AMBULATOR_SCHISTI_PARATUS)
+        si (   s->procul[k].status == AMBULATOR_SCHISTI_PARATUS
+            && !_prope_tota(s, k))
         {
             locatae[numerus++] = s->procul[k].pictura;
         }

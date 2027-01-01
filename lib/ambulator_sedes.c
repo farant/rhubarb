@@ -20,6 +20,7 @@
 #define CASTRA_A_CASTELLO 260.0f   /* medium cellae apud castellum */
 #define GIGAS_A_CASTELLO  150.0f   /* forma castelli gigantem abigit */
 #define CATARACTAE_DIMIDIUM 16.0f  /* trans cursum */
+#define CIRCI_ULTRA  1.05f   /* vestigium circi: pars longitudinis */
 #define TENENDAE_ORDO     (-2147483647)
 #define ANTRI_PUNCTA      IV       /* quot per latus cellae */
 #define ANTRI_ASCENSUS    6.0f     /* paries os non fert infra hunc */
@@ -111,13 +112,17 @@ _servatum (
 
     per (k = ZEPHYRUM; k < o->locorum; k++)
     {
-        constans OrbisInsulaLocus* l  = &o->loca[k];
-        f32 d_x                       = x - l->x;
-        f32 d_z                       = z - l->z;
+        constans OrbisInsulaLocus* l    = &o->loca[k];
+                              f32  d_x  = x - l->x;
+                              f32  d_z  = z - l->z;
+        /* latus exterius circi longe ultra oram in clivum descendit */
+        f32 ultra  = l->genus == ORBIS_LOCUS_CIRCUS ? CIRCI_ULTRA
+            : 0.5f;
         f32 lata   = l->genus == ORBIS_LOCUS_CATARACTA
-            ? CATARACTAE_DIMIDIUM : l->latitudo * 0.5f;
+            ? CATARACTAE_DIMIDIUM : l->latitudo * ultra;
         f32 secus  = (f32)fabs((f64)(d_x * l->cursus_x
-            + d_z * l->cursus_z)) - l->longitudo * 0.5f;
+            + d_z * l->cursus_z))
+            - l->longitudo * ultra;
         f32 trans  = (f32)fabs((f64)(d_x * l->cursus_z
             - d_z * l->cursus_x)) - lata;
         f32 d;

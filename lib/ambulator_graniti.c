@@ -3,6 +3,7 @@
 #include "ambulator_graniti.h"
 #include "genitor.h"
 #include "genitor_acus_graniti.h"
+#include "genitor_circus_graniti.h"
 #include "genitor_strues_graniti.h"
 #include "genitor_tholus_graniti.h"
 #include "mathematica.h"
@@ -45,6 +46,17 @@
 #define STRUIS_PILA       26.0f   /* pedes: longitudo per pilam */
 #define STRUIS_ALTA       50.0f   /* genitor altiorem non facit */
 #define RUINA_STRUIS      0.7f
+
+/* CIRCI: lacus est lacus insulae; labrum supra eum, quod foris ad solum
+ * descendit */
+#define CIRCI_AQUA        0.7f    /* genitor: aqua tanto sub labro */
+#define CIRCI_LIMEN       9.0f    /* unitates: pelvim terrae tegit */
+#define CIRCI_LIMEN_SUMMUM  30.0f
+#define CIRCI_CRISTA_PARS 0.88f   /* crista vera, pars altitudinis */
+#define CIRCI_ANGULI      LXXII
+#define CIRCI_GRADUS      2.0f
+#define CIRCI_ULTRA       2.1f    /* radii cristae: longius numquam */
+#define CIRCI_LACUS       1.0f
 
 #define CRUSTAE        2.0f    /* paucae et crassae */
 #define CRASSITUDO     9.0f    /* pedes: crustae a longe legendae */
@@ -153,6 +165,126 @@ _viam_eligere (
     }
 }
 
+/* CIRCUS: locus -> parametra. 'solum' lacum tenet, 'pes' humum
+ * genitoris */
+interior vacuum
+_valorem_ponere (
+      constans Genitor* g,
+        GenitorPetitio* petitio,
+    constans character* titulus,
+                   f32  valor);
+
+interior vacuum
+_circum_petere (
+    constans AmbulatorSchistiLocus* q,
+                    GenitorPetitio* petitio)
+{
+    constans Genitor* genitor  = genitor_circus_graniti();
+                 f32  limen    = q->solum - q->pes + CIRCI_AQUA;
+
+    genitor_petitio_ordinaria(genitor, petitio);
+    petitio->semen = q->semen;
+    _valorem_ponere(genitor, petitio, "latitudo", q->longitudo
+        * PEDES_PER_UNITATEM);
+    _valorem_ponere(genitor, petitio, "limen", limen
+        * PEDES_PER_UNITATEM);
+    _valorem_ponere(genitor, petitio, "murus", (q->altitudo
+        / CIRCI_CRISTA_PARS - limen) * PEDES_PER_UNITATEM);
+    _valorem_ponere(genitor, petitio, "lacus", CIRCI_LACUS);
+}
+
+/* ubi latus exterius in solum intrat, per angulum (ut 'ora', sed
+ * unitates). Redde: solum infimum sub petra */
+interior f32
+_circum_explorare (
+    constans AmbulatorSchistiLocus* q,
+            constans TerrenumRegio* regio,
+                               s32  angulorum,
+                               f32* radii)
+{
+    GenitorPetitio petitio;
+               f32 imum = q->solum;
+               s32 k;
+
+    _circum_petere(q, &petitio);
+    per (k = ZEPHYRUM; k < angulorum; k++)
+    {
+        f64 a      = (f64)k * 6.283185307179586 / (f64)angulorum;
+        f32 v      = (f32)mathematica_cosinus(a);
+        f32 u      = (f32)mathematica_sinus(a);
+        b32 foris  = VERUM;
+        f32 r;
+
+        radii[k] = 0.0f;
+        per (r = q->longitudo * 0.5f * CIRCI_ULTRA;
+            r > q->longitudo * 0.35f; r -= CIRCI_GRADUS)
+        {
+            f32 h = terrenum_altitudo(regio,
+                q->x + (q->cursus_x * u - q->cursus_z * v) * r,
+                q->z + (q->cursus_z * u + q->cursus_x * v) * r);
+
+            /* fundus petrae: ubi est, solum altius sit */
+            si (genitor_circus_graniti_extra(&petitio,
+                    stereometria_vector(v * r, 0.1f, -u * r)) < 0.0f)
+            {
+                imum = h < imum ? h : imum;
+            }
+            si (   foris && genitor_circus_graniti_extra(&petitio,
+                    stereometria_vector(v * r, h > q->pes ? h
+                        - q->pes : 0.1f, -u * r)) < 0.0f)
+            {
+                radii[k]  = r + CIRCI_GRADUS;
+                foris     = FALSUM;
+            }
+        }
+    }
+    redde imum;
+}
+
+/* labrum descendat donec solum undique supra pedem sit */
+interior b32
+_circum_ponere (
+             AmbulatorSchistiLocus* q,
+         constans OrbisInsulaLocus* locus,
+            constans TerrenumRegio* regio)
+{
+    f32 radii[CIRCI_ANGULI];
+    f32 limen = CIRCI_LIMEN;
+    s32 k;
+
+    q->longitudo  = locus->longitudo;
+    q->solum      = locus->imum;
+    per (;;)
+    {
+        f32 imum;
+
+        q->pes       = q->solum + CIRCI_AQUA - limen;
+        q->altitudo  = q->solum + locus->altitudo - q->pes;
+        imum         = _circum_explorare(q, regio, CIRCI_ANGULI, radii);
+        si (imum >= q->pes)
+        {
+            frange;
+        }
+        si (limen >= CIRCI_LIMEN_SUMMUM)
+        {
+            redde FALSUM;
+        }
+        limen += q->pes - imum + 0.5f;
+        limen = limen > CIRCI_LIMEN_SUMMUM ? CIRCI_LIMEN_SUMMUM : limen;
+    }
+    q->semilonga = 0.0f;
+    per (k = ZEPHYRUM; k < CIRCI_ANGULI; k++)
+    {
+        q->semilonga = radii[k] > q->semilonga ? radii[k]
+            : q->semilonga;
+    }
+    q->semilonga  += ORA_VESTIGII;
+    q->dextra     = q->semilonga;
+    q->sinistra   = -q->semilonga;
+    q->valet      = VERUM;
+    redde q->semilonga > locus->longitudo * 0.4f;
+}
+
 b32
 ambulator_graniti_locum_ponere (
     constans OrbisInsulaLocus* locus,
@@ -168,7 +300,8 @@ ambulator_graniti_locum_ponere (
         || (locus->genus != ORBIS_LOCUS_THOLUS
             && locus->genus != ORBIS_LOCUS_DIMIDIUS
             && locus->genus != ORBIS_LOCUS_ACUS
-            && locus->genus != ORBIS_LOCUS_STRUES))
+            && locus->genus != ORBIS_LOCUS_STRUES
+            && locus->genus != ORBIS_LOCUS_CIRCUS))
     {
         redde FALSUM;
     }
@@ -178,9 +311,10 @@ ambulator_graniti_locum_ponere (
     q.x       = locus->x;
     q.z       = locus->z;
     q.ovatus  = VERUM;
-    /* genitor: longior secundum x (dextra), planum sectum ad +z, id est
-     * contra cursum */
-    si (q.genus == ORBIS_LOCUS_DIMIDIUS)
+    /* genitor: longior secundum x (dextra), planum sectum aut apertura
+     * ad +z, id est contra cursum */
+    si (   q.genus == ORBIS_LOCUS_DIMIDIUS
+        || q.genus == ORBIS_LOCUS_CIRCUS)
     {
         q.cursus_x = -locus->cursus_x;
         q.cursus_z = -locus->cursus_z;
@@ -189,6 +323,15 @@ ambulator_graniti_locum_ponere (
     {
         q.cursus_x = locus->cursus_z;
         q.cursus_z = -locus->cursus_x;
+    }
+    si (q.genus == ORBIS_LOCUS_CIRCUS)
+    {
+        si (!_circum_ponere(&q, locus, regio))
+        {
+            redde FALSUM;
+        }
+        *exitus = q;
+        redde VERUM;
     }
     q.longitudo  = locus->latitudo;
     q.semilonga  = locus->latitudo * 0.5f * VENTER + ORA_VESTIGII;
@@ -249,7 +392,8 @@ ambulator_graniti_solum_dare (
         locus->regio = regio;
         redde VERUM;
     }
-    si (locus->genus != ORBIS_LOCUS_THOLUS)
+    si (   locus->genus != ORBIS_LOCUS_THOLUS
+        && locus->genus != ORBIS_LOCUS_CIRCUS)
     {
         redde VERUM;
     }
@@ -258,6 +402,18 @@ ambulator_graniti_solum_dare (
     si (!ora)
     {
         redde FALSUM;
+    }
+    si (locus->genus == ORBIS_LOCUS_CIRCUS)
+    {
+        (vacuum)_circum_explorare(locus, regio, AMBULATOR_SCHISTI_ORAE,
+            ora);
+        per (k = ZEPHYRUM; k < AMBULATOR_SCHISTI_ORAE; k++)
+        {
+            ora[k] = (ora[k] + PLANTAE_AB_ORA) / locus->semilonga;
+            ora[k] = ora[k] > 1.0f ? 1.0f : ora[k];
+        }
+        locus->ora = ora;
+        redde VERUM;
     }
     per (k = ZEPHYRUM; k < AMBULATOR_SCHISTI_ORAE; k++)
     {
@@ -400,6 +556,7 @@ ambulator_graniti_struere (
                Statua* statua;
                   i32  communium = ZEPHYRUM;
                   b32  acus;
+                  b32  circus;
      constans Genitor* genitor;
                   i32  k;
 
@@ -407,6 +564,7 @@ ambulator_graniti_struere (
     {
         redde NIHIL;
     }
+    circus   = locus->genus == ORBIS_LOCUS_CIRCUS;
     acus     = locus->genus == ORBIS_LOCUS_ACUS;
     genitor  = acus ? genitor_acus_graniti() : genitor_tholus_graniti();
     genitor_petitio_ordinaria(genitor, &petitio);
@@ -455,6 +613,17 @@ ambulator_graniti_struere (
         }
         _valorem_ponere(genitor, &petitio, "cella", 4.0f);
     }
+    si (circus)
+    {
+        _circum_petere(locus, &petitio);
+        si (procul)
+        {
+            _valorem_ponere(genitor_circus_graniti(), &petitio, "cella",
+                0.0f);
+            _valorem_ponere(genitor_circus_graniti(), &petitio, "ruina",
+                0.0f);
+        }
+    }
     labor = piscina_generare_dynamicum("ambulator_graniti labor",
         PISCINA_LABORIS);
     si (!labor)
@@ -468,7 +637,8 @@ ambulator_graniti_struere (
         piscina_destruere(labor);
         redde NIHIL;
     }
-    statua = locus->genus == ORBIS_LOCUS_STRUES
+    statua = circus ? genitor_circum_in_solo(&petitio, labor)
+        : locus->genus == ORBIS_LOCUS_STRUES
         ? _struem_struere(locus, locus->regio ? &solum : NIHIL, procul,
         labor) : acus ? genitor_acus_in_solo(&petitio, locus->regio
         ? &solum : NIHIL,
@@ -493,6 +663,13 @@ ambulator_graniti_struere (
     per (k = ZEPHYRUM; procul && statua && k < statua->materiarum; k++)
     {
         statua->materiae[k].longinqua = VERUM;
+    }
+    /* circus multo latior est quam ora terrae propinquae: duae figurae
+     * in muro uno non misceantur; figura procul interim non pingitur */
+    per (k = ZEPHYRUM; circus && !procul && statua
+        && k < statua->materiarum; k++)
+    {
+        statua->materiae[k].ubique = VERUM;
     }
     redde statua;
 }

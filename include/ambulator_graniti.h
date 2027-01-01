@@ -8,6 +8,9 @@
  *
  * PES sub solo infimo vestigii iacet; crista stat ubi locus dicit.
  * THOLUS dimidius planum sectum ad vallem vertit.
+ * CIRCUS: cavum ingens in latere montis, parte una apertum, lacus in
+ * imo. Muri intus supra solum stant, latus exterius in clivum descendit
+ * donec sub terra evanescat; lacum petra non tegit.
  *
  * OPERA PROPRIA: forma una fere secundam poscit, ergo operarius suus
  * unus est et solum propinquum numquam moratur; et multo ante tesseras

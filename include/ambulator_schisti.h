@@ -324,7 +324,9 @@ ambulator_schisti_procul_curare (
                  f32  radius,
         constans f32* horizon);
 
-/* figurae procul paratae, indici scaenae. Redde: numerus scriptarum */
+/* figurae procul paratae, indici scaenae. Ubi forma propinqua
+ * tota pingitur (materiae ubique), figura procul omittitur. Redde:
+ * numerus scriptarum */
 i32
 ambulator_schisti_procul_locare (
     constans AmbulatorSchisti* s,
