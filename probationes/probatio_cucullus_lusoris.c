@@ -108,6 +108,7 @@ _sectio_sponte (
 }
 
 hic_manens constans CredoSectio SECTIONES[] = {
+    { "habet", _sectio_habet, NIHIL, NIHIL, NIHIL, NIHIL },
     { "motus", _sectio_motus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "statim", _sectio_statim, NIHIL, NIHIL, NIHIL, NIHIL },
     { "sponte", _sectio_sponte, NIHIL, NIHIL, NIHIL, NIHIL },

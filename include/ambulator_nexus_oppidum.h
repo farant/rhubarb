@@ -28,7 +28,7 @@ nomen structura {
     s64 semen;  /* 0 nullum; -I: _optiones_oppidum iudicat */
     s64 sedes;  /* I: in ora rupis insulae; 0: mundus probationis */
     s64 directio;  /* 0: +z */
-    s64 lapides;  /* unitates; 0 nullae */
+    s64 lapides;  /* unitates; 0 nullae; in tubere numquam */
     s64 munia;  /* puteus et pistrinum */
     s64 vicani;
     s64 fumaria;

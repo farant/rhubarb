@@ -36,6 +36,7 @@
 #include "ambulator_lapides.h"
 #include "ambulator_lumina.h"
 #include "ambulator_mundi.h"
+#include "ambulator_nexus_oves.h"
 #include "ambulator_officina.h"
 #include "ambulator_oppidum.h"
 #include "ambulator_pedes.h"
@@ -71,6 +72,7 @@
 #include "charta_visus.h"
 #include "commentarius.h"
 #include "commentarius_onus.h"
+#include "cucullus_lusoris.h"
 #include "fenestra.h"
 #include "filum.h"
 #include "genitores.h"
@@ -91,6 +93,7 @@
 #include "oppidum_locus.h"
 #include "oppidum_munia.h"
 #include "orbis_terrenum.h"
+#include "ornatus_lusoris.h"
 #include "otium_lusoris.h"
 #include "pannus_lusoris.h"
 #include "piscina.h"
@@ -174,10 +177,6 @@
                               + TERRENUM_TESSERAE_OPERA_MAXIMA \
                               + TERRENUM_LONGINQUA_MAXIMAE \
                               + TERRENUM_LONGINQUA_MAXIMAE)
-/* oves: scala ad formam personae (alta II) relata; radius circa
- * personam intra quem greges vivunt */
-#define OVIS_SCALA           0.55f
-#define OVIUM_RADIUS         90.0f
 /* ora ulteriora quaerenda: puncta per quadrum */
 #define CORVORUM_PUNCTA      VI
 /* ROGATIONES: ambulator currens in portu locali (127.0.0.1 tantum)
@@ -226,7 +225,7 @@ nomen enumeratio {
     PARTES_INDICIS
 } ParsIndicis;
 
-nomen structura {
+nomen structura Cursus {
                 Piscina* piscina;
     InternamentumChorda* intern;
                 Volumen* volumen;
@@ -382,16 +381,8 @@ nomen structura {
                 integer  argumentorum;       /* linea mandati */
               character** argumenta;
                     f32  nubes_coactae;      /* -nubes; infra 0: ex aura */
-    /* oves (grex.h): NIHIL = nullae */
-                   Grex* oves;
-          TerrenumRegio  regio_ovium;
-        constans Statua* ovis;
-            MundusForma  ovis_forma;
-     StereometriaMatrix* ovis_matrices;
-                    s32  ovis_cycli[VI];   /* per GrexStatus */
-                    s64  oves_mora;        /* ms ad curam proximam */
-                    i32  oves_pictae;      /* quadro ultimo */
-                    i32  oves_maximae;
+    /* OVES (ambulator_nexus_oves.h) */
+         AmbulatorOves oves;
     /* dies et nox (-hora, -dies, claves t T): FALSUM = lux fixa */
                     b32 horologium;
     /* clavis n: lux specularis (materiae physicae) tollitur */
@@ -468,7 +459,6 @@ nomen structura {
       AmbulatorOfficina officina;
     /* tabula communis: mores modulorum et quae additamenta mutant */
     AmbulatorConstitutio constitutio;
-                     b32 oves_plenae;     /* -oves 2: mensura */
     /* LIMACES ET CERTAMEN (ambulator_pugna.h; -pugna) */
                       b32  pugna_valet;
            AmbulatorPugna  pugna;
@@ -557,11 +547,13 @@ nomen structura {
      * ludi non possunt, hortus clausus est */
        constans character* sarcina;
        constans character* litterae;     /* fons in ea */
-    /* HORTUS LAPIDUM (hortus_pictura.h): ex indice aperitur, in
-     * indicem reditur. Dum in_horto et in_electione verum manet */
+    /* HORTUS LAPIDUM (hortus_pictura.h): ex indice aperitur et in
+     * indicem reditur (tum in_electione quoque verum manet), aut e
+     * mundo per rotam, et in mundum: persona interim stat */
                       b32  hortus_petitur;
                       b32  in_horto;
             HortusPictura* hortus;
+           OrnatusLusoris  ornatus;     /* cucullus et similia */
                  Eruditio  eruditio_horti;     /* cum -kana: ficta */
                       b32  electio_lusa;       /* mundus iam ab alia
                                                 * persona calcatus */
@@ -618,7 +610,7 @@ nomen structura {
        StereometriaVector ansa;            /* ianuae quam persona adit */
                       b32 ansa_petitur;
              OtiumLusoris* otium;      /* diu stans aliquid agit */
-          CucullusLusoris  cucullus;
+          CucullusLusoris cucullus;     /* pictura ornatus */
        StereometriaVector  mercatoris_oculi;
     /* SCANSIO (ambulator_scansio.h): in aere, bulla saltus tenta,
      * versus murum */

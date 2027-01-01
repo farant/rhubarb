@@ -12,6 +12,8 @@
 #define FONTIUM        (LUX_MEMORIAE_FOCI + II)
 /* lucerna in cella sua et vicina stare potest (candelabrum, os furni) */
 #define PROPE_FOCUM    1.8f
+/* explorantes per axem (lineae in acervo transcribuntur) */
+#define LINEA_MAXIMA   512u
 
 nomen structura {
     f32 locus[III];       /* medium faciei, paulum ante eam */
@@ -250,102 +252,91 @@ _ex_foco (
     redde q * q / (0.35f + d) * (cosinus / via * 0.85f + 0.15f);
 }
 
-/* validus proximus explorantis k (par: index minor); k si nullus.
- * Testae cubicae extra crescunt; desinitur cum propior non restat */
+/* quadratum distantiae inter locos reticuli, gressibus integris */
 interior i32
-_proximum (
-    constans LuxReticulum* r,
-             constans i32* proximi,
-                      i32  k)
+_quadratum_viae (
+    constans i32* n,
+             i32  a,
+             i32  b)
 {
-    constans i32* n        = r->numeri;
-             i32  optimus  = k;
-             f32  minima   = 1.0e20f;
-             s32  medius[III];
-             s32  testa;
-             s32  summa   = ZEPHYRUM;
-             f32  a[III];
-             i32  j;
+    s32 x = (s32)(a % n[ZEPHYRUM]) - (s32)(b % n[ZEPHYRUM]);
+    s32 y = (s32)(a / n[ZEPHYRUM] % n[I]) - (s32)(b / n[ZEPHYRUM]
+        % n[I]);
+    s32 z = (s32)(a / (n[ZEPHYRUM] * n[I])) - (s32)(b / (n[ZEPHYRUM]
+        * n[I]));
 
-    medius[ZEPHYRUM]  = (s32)(k % n[ZEPHYRUM]);
-    medius[I]         = (s32)(k / n[ZEPHYRUM] % n[I]);
-    medius[II]        = (s32)(k / (n[ZEPHYRUM] * n[I]));
-    per (j = ZEPHYRUM; j < III; j++)
+    redde (i32)(x * x + y * y + z * z);
+}
+
+/* AXIS UNUS: quisque explorans ex linea sua (@primus, @passus, @longa)
+ * optimum legit inter eos quos axes priores ibi posuerunt. A medio
+ * utrimque itur; desinitur cum sola via in linea iam longior est */
+interior vacuum
+_lineam_proximorum (
+    constans i32* n,
+             i32* proximi,
+             i32  primus,
+             i32  passus,
+             i32  longa)
+{
+    i32 linea[LINEA_MAXIMA];
+    i32 k;
+
+    per (k = ZEPHYRUM; k < longa; k++)
     {
-        summa = (s32)n[j] > summa ? (s32)n[j] : summa;
+        linea[k] = proximi[primus + k * passus];
     }
-    _locus_explorantis(r, k, a);
-    per (testa = I; testa < summa; testa++)
+    per (k = ZEPHYRUM; k < longa; k++)
     {
-        f32 limes = (f32)(testa + I) * r->spatium;
-        s32 x;
-        s32 y;
-        s32 z;
+        i32 locus    = primus + k * passus;
+        i32 optimus  = FORAS;
+        i32 minima   = 0xFFFFFFFFu;
+        i32 t;
 
-        per (z = medius[II] - testa; z <= medius[II] + testa; z++)
+        per (t = ZEPHYRUM; t < longa && t * t <= minima; t++)
         {
-            si (z < 0 || z >= (s32)n[II])
-            {
-                perge;
-            }
-            per (y = medius[I] - testa; y <= medius[I] + testa; y++)
-            {
-                b32 plena = z == medius[II] - testa
-                    || z == medius[II] + testa || y == medius[I] - testa
-                    || y == medius[I] + testa;
+            i32 latus;
 
-                si (y < 0 || y >= (s32)n[I])
+            per (latus = ZEPHYRUM; latus < (t ? II : I); latus++)
+            {
+                i32 q;
+                i32 d;
+
+                si (latus == ZEPHYRUM ? t > k : k + t >= longa)
                 {
                     perge;
                 }
-                per (x = medius[ZEPHYRUM] - testa;
-                     x <= medius[ZEPHYRUM] + testa;
-                     x += plena ? I : testa * II)
+                q = linea[latus == ZEPHYRUM ? k - t : k + t];
+                si (q == FORAS)
                 {
-                    i32 i;
-                    f32 b[III];
-                    f32 d = 0.0f;
-
-                    si (x < 0 || x >= (s32)n[ZEPHYRUM])
-                    {
-                        perge;
-                    }
-                    i = (i32)x + n[ZEPHYRUM] * ((i32)y + n[I] * (i32)z);
-                    /* solidi priores alium monstrant, ceteri FORAS */
-                    si (proximi[i] != i)
-                    {
-                        perge;
-                    }
-                    _locus_explorantis(r, i, b);
-                    per (j = ZEPHYRUM; j < III; j++)
-                    {
-                        d += (a[j] - b[j]) * (a[j] - b[j]);
-                    }
-                    si (d < minima || (d == minima && i < optimus))
-                    {
-                        minima   = d;
-                        optimus  = i;
-                    }
+                    perge;
+                }
+                d = _quadratum_viae(n, locus, q);
+                si (d < minima || (d == minima && q < optimus))
+                {
+                    minima   = d;
+                    optimus  = q;
                 }
             }
         }
-        si (minima < limes * limes * 0.999f)
-        {
-            frange;
-        }
+        proximi[locus] = optimus;
     }
-    redde optimus;
 }
 
+/* Axis post axem (x, y, z): quisque optimum lineae suae ex optimis axium
+ * priorum eligit, ergo post ultimum verum proximum habet (par: index
+ * minor). Labor fere linearis est etiam ubi collis totus solidus est:
+ * per testas cubicas C ms et ultra petebat */
 i32
 lux_reticulum_proximos (
        constans LuxCellae* cellae,
     constans LuxReticulum* r,
                       i32* proximi)
 {
-    i32 omnes   = r->numeri[ZEPHYRUM] * r->numeri[I] * r->numeri[II];
-    i32 validi  = ZEPHYRUM;
-    i32 k;
+    constans i32* n       = r->numeri;
+             i32  omnes   = n[ZEPHYRUM] * n[I] * n[II];
+             i32  validi  = ZEPHYRUM;
+             i32  k;
 
     per (k = ZEPHYRUM; k < omnes; k++)
     {
@@ -355,12 +346,27 @@ lux_reticulum_proximos (
         proximi[k]  = lux_cella_plena(cellae, p) ? FORAS : k;
         validi      += proximi[k] == k ? I : ZEPHYRUM;
     }
-    per (k = ZEPHYRUM; k < omnes; k++)
+    si (   validi == ZEPHYRUM || n[ZEPHYRUM] > LINEA_MAXIMA
+        || n[I] > LINEA_MAXIMA || n[II] > LINEA_MAXIMA)
     {
-        si (proximi[k] != k)
+        per (k = ZEPHYRUM; k < omnes; k++)
         {
-            proximi[k] = _proximum(r, proximi, k);
+            proximi[k] = proximi[k] == k ? k : ZEPHYRUM;
         }
+        redde validi;
+    }
+    per (k = ZEPHYRUM; k < n[I] * n[II]; k++)
+    {
+        _lineam_proximorum(n, proximi, k * n[ZEPHYRUM], I, n[ZEPHYRUM]);
+    }
+    per (k = ZEPHYRUM; k < n[ZEPHYRUM] * n[II]; k++)
+    {
+        _lineam_proximorum(n, proximi, k % n[ZEPHYRUM]
+            + k / n[ZEPHYRUM] * n[ZEPHYRUM] * n[I], n[ZEPHYRUM], n[I]);
+    }
+    per (k = ZEPHYRUM; k < n[ZEPHYRUM] * n[I]; k++)
+    {
+        _lineam_proximorum(n, proximi, k, n[ZEPHYRUM] * n[I], n[II]);
     }
     redde validi;
 }

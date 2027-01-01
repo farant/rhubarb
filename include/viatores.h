@@ -58,6 +58,9 @@ nomen structura {
     f32 pars;             /* 0 .. 1: ubi statio itineris longi sit */
     f32 mane;             /* horae: tanto serius ceteris incipit */
     i32 semen;            /* vocanti: vestes, onus */
+    f32 morae[II];        /* horae ambulandi minimae in origine, meta */
+    s32 hospitii_finis;   /* -I: phasis valet; aliter vide infra */
+    f32 hospitii_pars;
 } Viator;
 
 nomen structura {
@@ -71,6 +74,10 @@ nomen structura {
     f32 progressus;       /* unitates ab origine */
     s32 directio;         /* I ad metam; -I ad originem */
     i32 status;           /* VIATOR_* */
+    /* VIATOR_MORATUR: horae verae, noctibus numeratis */
+    f32 mora;             /* ex quo advenit */
+    f32 mora_tota;        /* donec abeat */
+    f32 unitates;         /* ambulatae in hora */
 } ViatorIter;
 
 nomen structura {
@@ -98,6 +105,18 @@ viatores_creare (
                    s32  finium,
                    i32  semen,
                    s32  numerus);
+
+/* HOSPITIUM: in @finis (0 origo, I meta) saltem @horae ambulandi sit,
+ * et medium morae ibi in partem @pars (0 .. 1) anni cadat; statio
+ * itineris longi eum finem contineat. Sic plures per annum aequaliter
+ * disponuntur. FALSUM: argumentum pravum */
+b32
+viatores_hospitium_dare (
+    Viatores* v,
+         s32  index,
+         s32  finis,
+         f32  horae,
+         f32  pars);
 
 /*
  * viatores_iter
