@@ -3605,6 +3605,30 @@ _lapides_parare (
     redde VERUM;
 }
 
+/* tabulas obscuras clausurae tollere: paries planus post crustam stat,
+ * et ubi oculus in parietem intrat tabula taenia nigra pareret */
+interior vacuum
+_tabulas_tollere (
+    Statua* statua,
+       s32  tabula)
+{
+    i32 numerus = ZEPHYRUM;
+    i32 k;
+
+    per (k = ZEPHYRUM; statua && k < statua->partium; k++)
+    {
+        si (statua->partes[k].materia != tabula)
+        {
+            statua->partes[numerus++] = statua->partes[k];
+        }
+    }
+    si (statua && numerus > ZEPHYRUM)
+    {
+        statua->partium                  = numerus;
+        statua->retia[ZEPHYRUM].partium  = numerus;
+    }
+}
+
 /* ante parietem planum, post tabulas fenestrarum (ANTE_PARIETEM) */
 #define LAPIDES_ANTE     0.05
 
@@ -3620,6 +3644,7 @@ oppidum_lapides_struere (
             OppidumDomusMurata  murata;
             MuriStatuaMateriae  m;
                 StatuaStructor* s;
+                        Statua* statua;
                            s32  paries;
                            s32  k;
 
@@ -3655,5 +3680,7 @@ oppidum_lapides_struere (
     {
         (vacuum)statua_structor_materia_cedens(s, k, VERUM);
     }
-    redde statua_structor_finire(s);
+    statua = statua_structor_finire(s);
+    _tabulas_tollere(statua, m.clausura.tabula);
+    redde statua;
 }
