@@ -4,6 +4,7 @@
 
 /* unitates a ripa ubi solum subtile solum latum non mutat (ex toto
  * prope aquam, paulatim ultra) */
+#define PARS_RUPIS_MINIMA  V   /* puncta reticuli; pauciora: aculeus */
 #define RIPAE_TUTELA 4.0f
 
 /* FUNDAMENTUM ORBIS (orbis-spec gradus IV): altitudo lata insulae */
@@ -292,6 +293,8 @@ orbis_terrenum_insulam_parare (
         o->locorum           = n + s;
         regio->loca.pondera  = _loca_insulae;
         regio->loca.datum    = o;
+        /* vetus insula aculeos suos servat */
+        regio->rupis_pars_minima = PARS_RUPIS_MINIMA;
     }
     redde o;
 }

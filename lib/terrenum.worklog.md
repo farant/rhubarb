@@ -1087,3 +1087,29 @@ terrenum does not know orbis: the walker wires
   sum. The strict gcc run (`tools/linux/probatio.sh`, -O2 -Werror)
   compiles this file and refuses the old form.
 - A gcc scan of every `lib/*.c` and `tools/*.c` found no second case.
+
+## 2026-12-31 - needles in the ground (ACULEI)
+
+- Seen in pictures of the granite tors: smooth pointed cones, 6 to 9
+  units high, on top of cliffs. They are bare ground. The ground mesh has
+  one point per unit, so a raised patch of one or two points becomes a
+  spike.
+- Cause: two cliff lines (`_rupes`, of the two kinds, or of two blended
+  formulas) just touch and their heights add up in one point; less often
+  a road or a steep bank cuts a cliff so that one point is left.
+- Rule (`rupis_pars_minima`): a raised place that consists of fewer than
+  five grid points, all connected, is lowered to the highest ground at
+  its edge. "Raised" = more than 1 unit (ACULEUS_ALTUS) above it. Ledges,
+  long crests and walls stay. It works on the finished height (formulas,
+  roads), not on each cliff line alone: that alone removed only a tenth.
+- The plant weights still read the unchanged height, so no biome moves.
+- Cost: extra heights only within 1.5 units (ACULEI_MARGO) of a cliff
+  edge, in banks and road cuts. 1,000,000 heights across the island on the
+  mini: 0.9 s before, 1.4 s after. Margins 1.5 and 2.5 gave the same
+  result but for one point.
+- New island only (`orbis_terrenum_insulam_parare`); 0 = old behaviour.
+  Seed 1, all 67 million points: 2017 lowered, 1554 of them by less than
+  2 units and 10 by more than 7. Points standing more than 1.5 above all
+  eight neighbours: 112 -> 0. Castles, camps, caves, golem places, carved
+  stones, towns and the sites of waterfalls and rock shapes of seeds 1 to
+  3: the same to the last printed digit (5,429 lines).

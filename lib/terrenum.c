@@ -774,16 +774,23 @@ terrenum_plagae_titulus (
  * Altitudo
  * ================================================== */
 
+/* aculeus: tanto supra vicina eminet; ultra marginem ab ora gradus
+ * locus semper satis latus est */
+#define ACULEUS_ALTUS  1.0f
+#define ACULEI_MARGO   1.5f
+
 /* RUPES: altitudo quam fasciae praeruptae in puncto addunt.
  * Distantia a linea liminis = (campus - limen) / declivitas campi
  * (in unitatibus mundi), ut paries ubique eandem latitudinem habeat
- * quantumvis campus lente aut cito mutetur. */
+ * quantumvis campus lente aut cito mutetur. margo: minuitur ad
+ * distantiam ab ora gradus proximi super quem punctum stat */
 interior f32
 _rupes (
     constans TerrenumRupes* f,
                        i32  s,
                        f32  x,
-                       f32  z)
+                       f32  z,
+                       f32* margo)
 {
     constans f32 e      = 0.5f;
              f32 u      = f->unda;
@@ -828,6 +835,10 @@ _rupes (
             d = prior - TERRENUM_RUPIS_CREPIDO;
         }
         prior = d;
+        si (d > -0.5f * TERRENUM_RUPIS_LATITUDO && d < *margo)
+        {
+            *margo = d;
+        }
         summa += _gradus_lenis(-0.5f * TERRENUM_RUPIS_LATITUDO,
             0.5f * TERRENUM_RUPIS_LATITUDO, d);
     }
@@ -841,7 +852,8 @@ _altitudo_formulae (
                          i32  s,
                          f32  aqua,
                          f32  x,
-                         f32  z)
+                         f32  z,
+                         f32* margo)
 {
     f32 forma;
     f32 alta;
@@ -891,7 +903,7 @@ _altitudo_formulae (
     }
     per (k = ZEPHYRUM; k < TERRENUM_RUPIUM_GENERA; k++)
     {
-        h += _rupes(&f->rupes[k], s + (i32)k * 400U, x, z);
+        h += _rupes(&f->rupes[k], s + (i32)k * 400U, x, z, margo);
     }
     redde h;
 }
@@ -1074,7 +1086,8 @@ _solum_viae (
                        f32  x,
                        f32  z,
                        f32  solum,
-                       f32  libra)
+                       f32  libra,
+                       f32* margo)
 {
     TerrenumViaeLocus via;
                   f32 formatum;
@@ -1105,6 +1118,10 @@ _solum_viae (
     {
         formatum = solum < libra + 0.4f ? solum : libra + 0.4f;
     }
+    si (formatum < solum)
+    {
+        *margo = 0.0f;
+    }
     redde solum + (formatum - solum) * via.pondus;
 }
 
@@ -1112,7 +1129,8 @@ interior f32
 _altitudo_formularum (
     constans TerrenumRegio* regio,
                        f32  x,
-                       f32  z);
+                       f32  z,
+                       f32* margo);
 
 i32
 terrenum_formas_perpetuas_tenere (
@@ -1135,11 +1153,13 @@ terrenum_formas_perpetuas_tenere (
     redde manent;
 }
 
-f32
-terrenum_altitudo_nuda (
+/* terra sine formis; margo ut in _rupes, 0 ubi via solum mutat */
+interior f32
+_terra_cruda (
     constans TerrenumRegio* regio,
                        f32  x,
-                       f32  z)
+                       f32  z,
+                       f32* margo)
 {
     f32 fundamentum;
     f32 libra;
@@ -1148,7 +1168,8 @@ terrenum_altitudo_nuda (
     si (!regio->fundamentum.altitudo)
     {
         redde _solum_viae(regio, x, z,
-            _altitudo_formularum(regio, x, z), regio->aqua);
+            _altitudo_formularum(regio, x, z, margo), regio->aqua,
+            margo);
     }
     fundamentum = regio->fundamentum.altitudo(regio->fundamentum.datum,
         x, z);
@@ -1161,19 +1182,132 @@ terrenum_altitudo_nuda (
     {
         redde fundamentum;
     }
+    si (pondus < 1.0f)
+    {
+        /* fundamentum arduum gradus in ripa secat */
+        *margo = 0.0f;
+    }
     redde _solum_viae(regio, x, z, fundamentum + pondus
-        * (_altitudo_formularum(regio, x, z)
-            - regio->fundamentum.libra), libra);
+        * (_altitudo_formularum(regio, x, z, margo)
+            - regio->fundamentum.libra), libra, margo);
+}
+
+/* punctum reticuli parti altae additur, nisi iam in ea est aut
+ * humilius quam limen; humilium summum in ora servatur */
+interior i32
+_parti_addere (
+    constans TerrenumRegio* regio,
+                       s32  x,
+                       s32  z,
+                       f32  limen,
+                       s32 (*pars)[II],
+                       i32  numerus,
+                       f32* ora)
+{
+    f32 margo = 0.0f;
+    f32 h;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+        si (pars[k][ZEPHYRUM] == x && pars[k][I] == z)
+        {
+            redde numerus;
+        }
+    }
+    h = _terra_cruda(regio, (f32)x, (f32)z, &margo);
+    si (h <= limen)
+    {
+        *ora = h > *ora ? h : *ora;
+        redde numerus;
+    }
+    pars[numerus][ZEPHYRUM]  = x;
+    pars[numerus][I]         = z;
+    redde numerus + I;
+}
+
+/* ACULEI: reticulum terrae unam unitatem distat, ergo locus altus
+ * paucorum punctorum acus fit, non planities. Fere ubi duae fasciae
+ * vix se tangunt et altitudines earum in uno puncto adduntur. Talis
+ * locus ad oram suam deprimitur; planities iustae, cristae longae,
+ * parietes intacti manent: h ipsum redditur */
+interior f32
+_aculeum_deprimere (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z,
+                       f32  h)
+{
+    i32 minima  = regio->rupis_pars_minima < TERRENUM_RUPIS_PARS_SUMMA
+        ? regio->rupis_pars_minima : TERRENUM_RUPIS_PARS_SUMMA;
+    s32 x_0      = _infra(x);
+    s32 z_0      = _infra(z);
+    b32 x_media  = x > (f32)x_0;
+    b32 z_media  = z > (f32)z_0;
+    i32 vices;
+
+    /* ora ipsa in loco parvo stare potest: iterum */
+    per (vices = ZEPHYRUM; vices < IV; vices++)
+    {
+        s32 pars[TERRENUM_RUPIS_PARS_SUMMA + I][II];
+        f32 limen    = h - ACULEUS_ALTUS;
+        f32 ora      = -1.0e9f;
+        i32 numerus  = ZEPHYRUM;
+        i32 k;
+        i32 n;
+
+        per (k = ZEPHYRUM; k < IV && numerus < minima; k++)
+        {
+            si ((!(k & I) || x_media) && (!(k & II) || z_media))
+            {
+                numerus = _parti_addere(regio, x_0 + (s32)(k & I),
+                    z_0 + (s32)(k >> I), limen, pars, numerus, &ora);
+            }
+        }
+        per (n = ZEPHYRUM; n < numerus && numerus < minima; n++)
+        {
+            per (k = ZEPHYRUM; k < IX && numerus < minima; k++)
+            {
+                si (k != IV)
+                {
+                    numerus = _parti_addere(regio, pars[n][ZEPHYRUM]
+                        + (s32)(k % III) - I, pars[n][I]
+                        + (s32)(k / III) - I, limen, pars, numerus,
+                        &ora);
+                }
+            }
+        }
+        si (numerus >= minima)
+        {
+            redde h;
+        }
+        h = ora;
+    }
+    redde h;
+}
+
+f32
+terrenum_altitudo_nuda (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z)
+{
+    f32 margo  = 1000.0f;
+    f32 h      = _terra_cruda(regio, x, z, &margo);
+
+    redde regio->rupis_pars_minima > ZEPHYRUM && margo < ACULEI_MARGO
+        ? _aculeum_deprimere(regio, x, z, h) : h;
 }
 
 interior f32
 _altitudo_formularum (
     constans TerrenumRegio* regio,
                        f32  x,
-                       f32  z)
+                       f32  z,
+                       f32* margo)
 {
     f32 princeps = _altitudo_formulae(&regio->formula, regio->semen,
-        _libra_formulae(regio), x, z);
+        _libra_formulae(regio), x, z, margo);
     f32 h = princeps;
     f32 cruda[TERRENUM_MINORES_MAXIMAE];
     i32 k;
@@ -1188,7 +1322,7 @@ _altitudo_formularum (
             h = _miscere_inter(h, _altitudo_formulae(
                 &regio->minores[k].formula, regio->semen,
                 _libra_formulae(regio),
-                x, z), w);
+                x, z, margo), w);
         }
     }
     redde h;
@@ -1329,8 +1463,9 @@ terrenum_pondera (
                        f32  z,
                        f32* pondera)
 {
+    f32 margo    = 1000.0f;
     f32 princeps = _altitudo_formulae(&regio->formula, regio->semen,
-        _libra_formulae(regio), x, z);
+        _libra_formulae(regio), x, z, &margo);
     f32 cruda[TERRENUM_MINORES_MAXIMAE];
     i32 k;
     i32 j;
