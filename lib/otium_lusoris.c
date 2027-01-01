@@ -13,6 +13,7 @@ structura OtiumLusoris {
        constans Statua* figura;      /* NIHIL: nulla adhuc iudicata */
                    s32  otia[OTIA_MAXIMA];
                    i32  otiorum;
+                   i32  spontanea;   /* prima in otiis; cetera iussu */
     StereometriaMatrix* matrices;    /* quae redduntur */
                    s64  prius;
                    i32  sors;
@@ -53,6 +54,7 @@ otium_lusoris_exuere (
         o->figura    = NIHIL;
         o->matrices  = NIHIL;
         o->otiorum   = ZEPHYRUM;
+        o->spontanea = ZEPHYRUM;
         o->cyclus    = -I;
         o->pondus    = 0.0f;
     }
@@ -77,27 +79,51 @@ otium_lusoris_cyclus (
     redde o ? o->cyclus : -I;
 }
 
+f32
+otium_lusoris_tempus (
+    constans OtiumLusoris* o)
+{
+    redde o && o->cyclus >= ZEPHYRUM ? o->tempus : 0.0f;
+}
+
+interior b32
+_est_otium (
+    constans StatuaCyclus* c,
+      constans character* praefixum)
+{
+    i32 longitudo = (i32)strlen(praefixum);
+
+    redde c->titulus.mensura > longitudo && c->duratio > 0.0f
+        && memcmp(c->titulus.datum, praefixum,
+            (memoriae_index)longitudo) == ZEPHYRUM;
+}
+
 interior vacuum
 _induere (
        OtiumLusoris* o,
     constans Statua* figura)
 {
-    i32 longitudo = (i32)strlen(HEROIS_OTIUM_PRAEFIXUM);
+    i32 iussu;
     i32 k;
 
     otium_lusoris_exuere(o);
     o->figura = figura;
-    per (k = ZEPHYRUM; k < figura->cyclorum && o->otiorum < OTIA_MAXIMA;
-        k++)
+    /* spontanea prius, iussu sola deinde */
+    per (iussu = ZEPHYRUM; iussu < II; iussu++)
     {
-        constans StatuaCyclus* c = &figura->cycli[k];
-
-        si (   c->titulus.mensura > longitudo && c->duratio > 0.0f
-            && memcmp(c->titulus.datum, HEROIS_OTIUM_PRAEFIXUM,
-            (memoriae_index)longitudo) == ZEPHYRUM)
+        per (k = ZEPHYRUM; k < figura->cyclorum
+            && o->otiorum < OTIA_MAXIMA; k++)
         {
-            o->otia[o->otiorum++] = (s32)k;
+            constans StatuaCyclus* c = &figura->cycli[k];
+
+            si (   _est_otium(c, HEROIS_OTIUM_PRAEFIXUM)
+                && _est_otium(c, HEROIS_OTIUM_PRAEFIXUM
+                    HEROIS_IUSSU_PRAEFIXUM) == (b32)iussu)
+            {
+                o->otia[o->otiorum++] = (s32)k;
+            }
         }
+        o->spontanea = iussu ? o->spontanea : o->otiorum;
     }
     o->ultimum      = o->otiorum;
     o->exspectatio  = OTIUM_MORA_PRIMA;
@@ -162,14 +188,14 @@ _incipere (
 {
     i32 k;
 
-    si (o->ultimum < o->otiorum && o->otiorum > I)
+    si (o->ultimum < o->spontanea && o->spontanea > I)
     {
         /* ceterorum unum */
-        k = (o->ultimum + I + _sortiri(o, o->otiorum - I)) % o->otiorum;
+        k = (o->ultimum + I + _sortiri(o, o->spontanea - I)) % o->spontanea;
     }
     alioquin
     {
-        k = _sortiri(o, o->otiorum);
+        k = _sortiri(o, o->spontanea);
     }
     _agere(o, k);
 }
@@ -213,7 +239,7 @@ otium_lusoris_aptare (
     si (o->cyclus < ZEPHYRUM)
     {
         o->exspectatio -= vacat ? dt : 0.0f;
-        si (!vacat || o->exspectatio > 0.0f)
+        si (!vacat || o->exspectatio > 0.0f || !o->spontanea)
         {
             redde FALSUM;
         }

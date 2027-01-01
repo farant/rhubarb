@@ -743,6 +743,7 @@ declare -a SOURCE_FILES=(
     "lib/organum.c"
     "lib/organum_canon.c"
     "lib/organum_montatio.c"
+    "lib/ornatus_lusoris.c"
     "lib/otium_lusoris.c"
     "lib/pagina.c"
     "lib/pagina_exemplaris.c"

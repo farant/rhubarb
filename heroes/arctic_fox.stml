@@ -5,6 +5,7 @@
   <pars genus="alopex.truncus"/>
   <pars genus="alopex.vestis"/>
   <pars genus="alopex.collare"/>
+  <pars genus="alopex.pilleus"/>
   <pars genus="alopex.focale"/>
   <pars genus="alopex.pera"/>
   <pars genus="alopex.bracchia"/>
@@ -45,4 +46,35 @@
     <nota tempus="1.0" pars="manus_dex" v="-0.34 2.34 0.62 0"/>
     <nota tempus="2.1" pars="manus_dex" v="-0.32 2.34 0.62 0"/>
   </otium>
+  <otium titulus="iussu_cucullum_tollit" duratio="1.5">
+    <nota tempus="0.58" pars="truncus" v="-3 0 0 0"/>
+    <nota tempus="0.83" pars="truncus" v="8 0 0 0"/>
+    <nota tempus="0.58" pars="manus_sin" v="0.74 2.92 -0.12 0"/>
+    <nota tempus="0.78" pars="manus_sin" v="0.68 3.06 0.22 0"/>
+    <nota tempus="0.93" pars="manus_sin" v="0.60 2.84 0.48 0"/>
+    <nota tempus="1.13" pars="manus_sin" v="0.58 2.70 0.50 0"/>
+    <nota tempus="0.58" pars="manus_dex" v="-0.74 2.92 -0.12 0"/>
+    <nota tempus="0.78" pars="manus_dex" v="-0.68 3.06 0.22 0"/>
+    <nota tempus="0.93" pars="manus_dex" v="-0.60 2.84 0.48 0"/>
+    <nota tempus="1.13" pars="manus_dex" v="-0.58 2.70 0.50 0"/>
+    <nota tempus="0.58" pars="caput" v="4 0 0 0"/>
+    <nota tempus="0.78" pars="caput" v="18 0 0 0"/>
+    <nota tempus="1.08" pars="caput" v="10 0 0 0"/>
+  </otium>
+  <otium titulus="iussu_cucullum_deicit" duratio="1.5">
+    <nota tempus="0.67" pars="truncus" v="8 0 0 0"/>
+    <nota tempus="0.92" pars="truncus" v="-3 0 0 0"/>
+    <nota tempus="0.37" pars="manus_sin" v="0.58 2.70 0.50 0"/>
+    <nota tempus="0.57" pars="manus_sin" v="0.60 2.84 0.48 0"/>
+    <nota tempus="0.72" pars="manus_sin" v="0.68 3.06 0.22 0"/>
+    <nota tempus="0.92" pars="manus_sin" v="0.74 2.92 -0.12 0"/>
+    <nota tempus="0.37" pars="manus_dex" v="-0.58 2.70 0.50 0"/>
+    <nota tempus="0.57" pars="manus_dex" v="-0.60 2.84 0.48 0"/>
+    <nota tempus="0.72" pars="manus_dex" v="-0.68 3.06 0.22 0"/>
+    <nota tempus="0.92" pars="manus_dex" v="-0.74 2.92 -0.12 0"/>
+    <nota tempus="0.42" pars="caput" v="10 0 0 0"/>
+    <nota tempus="0.72" pars="caput" v="18 0 0 0"/>
+    <nota tempus="0.92" pars="caput" v="4 0 0 0"/>
+  </otium>
 </figura>
+

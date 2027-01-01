@@ -4,6 +4,7 @@
 #include <string.h>
 
 #define SCALA_MUNDI  0.5525f    /* 3.62 -> 2.00 */
+#define CUCULLI_RATIO  1024.0f  /* potentia duorum: exacta */
 
 nomen structura {
     constans character* titulus;
@@ -196,19 +197,43 @@ heros_partes_celare (
     }
 }
 
+b32
+heros_cucullum_habet (
+    constans Statua* statua)
+{
+    redde statua && statua->nodorum == (i32)HEROIS_ARTICULI
+        && heros_nodus_pingitur(statua, HEROIS_CUCULLUS)
+        && heros_nodus_pingitur(statua, HEROIS_PILLEUS);
+}
+
+vacuum
+heros_cucullum_deicere (
+    Statua* statua)
+{
+    si (heros_cucullum_habet(statua))
+    {
+        statua->nodi[HEROIS_PILLEUS].scala = stereometria_vector(
+            1.0f / CUCULLI_RATIO, 1.0f / CUCULLI_RATIO,
+            1.0f / CUCULLI_RATIO);
+    }
+}
+
 vacuum
 heros_cucullum_ponere (
     StereometriaMatrix* matrices,
                    b32  sursum)
 {
-    si (sursum)
+    i32 k;
+
+    si (!sursum)
     {
-        _contrahere(&matrices[HEROIS_CUCULLUS]);
-        _contrahere(&matrices[HEROIS_AURIS_SINISTRA]);
-        _contrahere(&matrices[HEROIS_AURIS_DEXTRA]);
+        redde;
     }
-    alioquin
+    per (k = ZEPHYRUM; k < XII; k++)
     {
-        _contrahere(&matrices[HEROIS_PILLEUS]);
+        matrices[HEROIS_PILLEUS].e[k] *= CUCULLI_RATIO;
     }
+    _contrahere(&matrices[HEROIS_CUCULLUS]);
+    _contrahere(&matrices[HEROIS_AURIS_SINISTRA]);
+    _contrahere(&matrices[HEROIS_AURIS_DEXTRA]);
 }

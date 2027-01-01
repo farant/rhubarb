@@ -33,6 +33,7 @@
 #define CHARTAE_TITULUS  "possessiones.charta"
 #define CHARTAE_INSULAE_TITULUS "possessiones.charta_insulae"
 #define CIRCULORUM_TITULUS "possessiones.circuli"
+#define ORNATUS_TITULUS "possessiones.ornatus"
 #define EXEMPLARIA_MAXIMA  CXXVIII
 #define SCHEDA           LXIV
 #define VIA_MENSURA      (LUDUS_SERVATUS_VIA_MAXIMA + XXXII)
@@ -78,6 +79,7 @@ hic_manens constans ConstitutioDeclaratio VALORES[] = {
         "What the player has seen of the island"),
     VALOR_TEXTUS(CHARTAE_INSULAE_TITULUS, "32767",
         "What the player has seen of the new island"),
+    VALOR_NUMERUS(ORNATUS_TITULUS, "1: the player wears the hood up"),
     VALOR_TEXTUS(CIRCULORUM_TITULUS, "47",
         "Best score in the surfing rings"),
     VALOR_NUMERUS(EXPERIENTIAE_TITULUS,
@@ -400,6 +402,7 @@ _legere (
         CHARTAE_TITULUS));
     (vacuum)charta_memoriam_legere(&p->charta_insulae, _textus(s,
         CHARTAE_INSULAE_TITULUS));
+    p->ornatus = _numerus(s, ORNATUS_TITULUS);
     (vacuum)circuli_notam_legere(&p->circuli, _textus(s,
         CIRCULORUM_TITULUS));
     artes      = _textus(s, ARTES_TITULUS);
@@ -757,6 +760,8 @@ possessiones_servare (
     charta_memoriam_scribere(&p->charta_insulae, chartae[I]);
     constitutio_grex_ponere(grex, CHARTAE_INSULAE_TITULUS,
         constitutio_valor_crudus(_ch(chartae[I])));
+    constitutio_grex_ponere(grex, ORNATUS_TITULUS,
+        constitutio_valor_numerus(p->ornatus));
     circuli_notam_scribere(&p->circuli, circuli);
     constitutio_grex_ponere(grex, CIRCULORUM_TITULUS,
         constitutio_valor_crudus(_ch(circuli)));

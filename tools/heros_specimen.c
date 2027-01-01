@@ -419,8 +419,6 @@ _formas_parare (
     }
     si (o->cucullus)
     {
-        heros_cucullum_ponere(cursus->formae[cursus->heros].matrices,
-            FALSUM);
         heros_cucullum_ponere(cursus->formae[cursus->heros + I]
             .matrices, VERUM);
     }
@@ -888,6 +886,13 @@ _pelliculam_panni (
         {
             statua_positura(f->statua, cursus->cycli[cursus->heros], t,
                 f->matrices);
+            /* cucullus medio motu mutatur (ornatus_lusoris.h) */
+            si (strstr(o->cyclus, "iussu_cucullum_"))
+            {
+                heros_cucullum_ponere(f->matrices, (strstr(o->cyclus,
+                    "tollit") != NIHIL) == (t >= 0.5f * f->statua
+                        ->cycli[cursus->cycli[cursus->heros]].duratio));
+            }
         }
         memset(&l, ZEPHYRUM, magnitudo(l));
         l.statua    = f->statua;

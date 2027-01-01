@@ -136,8 +136,20 @@ heros_partes_celare (
     StereometriaMatrix* matrices,
                    i32  partes);
 
-/* cucullum gerenti: @sursum: deiectus et aures celantur; aliter is qui
- * caput tegit. Aliis noli vocare: pilleum celat */
+/* figura cucullum utrumque habet: deiectum (HEROIS_CUCULLUS) et eum qui
+ * caput tegit (HEROIS_PILLEUS). Ordo nodorum: HeroisArticulus */
+b32
+heros_cucullum_habet (
+    constans Statua* statua);
+
+/* quies talis figurae: cucullus sursum tam parvus ut non videatur. Qui
+ * de cucullis nihil scit, deiectum solum pingit */
+vacuum
+heros_cucullum_deicere (
+    Statua* statua);
+
+/* matrices figurae quae heros_cucullum_habet. @sursum: deiectus et aures
+ * celantur, alter plenus fit; aliter ut sunt manent */
 vacuum
 heros_cucullum_ponere (
     StereometriaMatrix* matrices,
