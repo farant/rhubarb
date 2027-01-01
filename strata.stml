@@ -31,7 +31,7 @@
              moduli="postulata_posix postulata_macos postulata_ios postulata_atomica
                      postulata_neon systema_windows systema_pictrix"/>
     <familia titulus="plagulae"
-             moduli="filum iter_directoria lectiones flatura stml json tcp stml_stricte
+             moduli="filum iter_directoria lectiones flatura stml json tcp stml_stricte telephoni_status
                      hora_hybrida machina memoria_processus onus_machinae moneta processus
                      scrinium sigillum volumen historia canon similitudo stml_macros
                      provenientia"/>
@@ -409,7 +409,7 @@
              plagulae="tools/vorago.c tools/vorago_specimen.c"/>
     <familia titulus="ambulator"
              descriptio="genitor_index et genitor_tabella: indices picti, per figuram applicationum, soli ambulatori"
-             moduli="ambulator ambulator_lampyrides ambulator_antra ambulator_artes ambulator_asseclae ambulator_campana ambulator_castella ambulator_castra ambulator_conclave ambulator_constitutio ambulator_corvi ambulator_aves ambulator_dies ambulator_fumaria ambulator_lumina ambulator_silva
+             moduli="ambulator ambulator_tactus ambulator_lampyrides ambulator_antra ambulator_artes ambulator_asseclae ambulator_campana ambulator_castella ambulator_castra ambulator_conclave ambulator_constitutio ambulator_corvi ambulator_aves ambulator_dies ambulator_fumaria ambulator_lumina ambulator_silva
                      ambulator_mundi ambulator_initium ambulator_sedes ambulator_stelae ambulator_viae ambulator_viae_opera
                      ambulator_charta charta_insulae charta_visus charta_viva
                      ambulator_defectus ambulator_electio ambulator_electio_scaena

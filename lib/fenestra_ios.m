@@ -732,17 +732,44 @@ fenestra_menu_addere (
     redde FALSUM;
 }
 
-/* tabula pixelorum CPU: testa_ios eam habet, haec fenestra Metal solum */
+/* tabula datur quia ludus in ea scribit et per pictricem pingit; haec
+ * fenestra ipsa pixela non praesentat */
 TabulaPixelorum*
 fenestra_creare_tabulam_pixelorum (
      Piscina* piscina,
     Fenestra* fenestra,
          i32  altitudo_fixa)
 {
-    (vacuum)piscina;
-    (vacuum)fenestra;
-    (vacuum)altitudo_fixa;
-    redde NIHIL;
+    TabulaPixelorum* tabula;
+                i32  latitudo  = ZEPHYRUM;
+                i32  altitudo  = ZEPHYRUM;
+
+    fenestra_obtinere_magnitudinem(fenestra, &latitudo, &altitudo);
+    si (altitudo == ZEPHYRUM || altitudo_fixa == ZEPHYRUM)
+    {
+        redde NIHIL;
+    }
+    tabula = (TabulaPixelorum*)piscina_allocare(piscina,
+        magnitudo(TabulaPixelorum));
+    si (!tabula)
+    {
+        redde NIHIL;
+    }
+    memset(tabula, ZEPHYRUM, magnitudo(*tabula));
+    tabula->latitudo           = latitudo * altitudo_fixa / altitudo;
+    tabula->altitudo           = altitudo_fixa;
+    tabula->fenestra_latitudo  = latitudo;
+    tabula->fenestra_altitudo  = altitudo;
+    tabula->scala              = (f32)altitudo / (f32)altitudo_fixa;
+    tabula->capacitas          = tabula->latitudo * tabula->altitudo;
+    tabula->pixela             = (i32*)piscina_allocare(piscina,
+        tabula->capacitas * magnitudo(i32));
+    si (!tabula->pixela)
+    {
+        redde NIHIL;
+    }
+    memset(tabula->pixela, ZEPHYRUM, tabula->capacitas * magnitudo(i32));
+    redde tabula;
 }
 
 vacuum

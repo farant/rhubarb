@@ -38,6 +38,7 @@
  *              [-commentarius DIR|-: ubi quadra tarda notentur; -
  *               nusquam]
  *              [-graphum: quadra novissima in schirmo; clavis F5]
+ *              [-tactus: bullae in vitro, acta mensurae (telephonum)]
  *              [-additamentum VIA]... [-editiones 0|1]
  *        ambulator -rogare VERBUM
  *              [-castellum SEMEN [-castelli-genus 0..4]
@@ -432,6 +433,7 @@
 #include "itinerarium.h"
 #include "moderamen_fictum.h"
 #include "moderamen_introitus.h"
+#include "introitus.h"
 #include "ambulator.h"
 #include "lectiones.h"
 #include "imago.h"
@@ -542,6 +544,7 @@
 #include "ambulator_vicani.h"
 #include "ambulator_aliger.h"
 #include "ambulator_scansio.h"
+#include "ambulator_tactus.h"
 #include "ambulator_visor.h"
 #include "ambulator_visor_pictura.h"
 #include "harena_ictus_pictura.h"
@@ -867,6 +870,7 @@ nomen structura {
                    s64  electio;        /* -electio; -I ordinarie */
                    s64  editiones;  /* -editiones; -I ordinarie */
                         b32  graphum;       /* -graphum */
+                        b32  tactus;        /* -tactus */
                         b32  memoranda;     /* -memora */
          constans character* commentarius;  /* directorium; "-":
                                              * nullus; NIHIL: domi */
@@ -1107,6 +1111,9 @@ nomen structura {
                     f32  suspicere;       /* gradus, 0: non */
                     f32  specula;         /* unitates, 0: non */
         ModeramenFictum  fictum;         /* -ficta */
+        AmbulatorTactus  tactus;         /* digiti in vitro */
+       AmbulatorMensura  mensura;        /* -tactus */
+                    s64  initium_ms;     /* cursus coeptus */
             Itinerarium* itinerarium;    /* -ficta @VIA, aut NIHIL */
               character  itineris_imago[LXIV];  /* petita, sine .png */
               Signatura  signatura;      /* -signatura */
@@ -3356,13 +3363,24 @@ _bullam_intus_tentam_tacere (
               Cursus* cursus,
     ModeramenNotitia* notitia);
 
+/* digiti in vitro eandem linguam loquuntur ac moderamen verum */
+interior b32
+_notitiam_haurire (
+              Cursus* cursus,
+    ModeramenNotitia* notitia)
+{
+    redde ambulator_tactum_haurire(&cursus->tactus,
+            fenestra_tempus_ms(), notitia)
+        || proscaenium_notitiam_haurire(&cursus->pro, notitia);
+}
+
 interior vacuum
 _moderamina_haurire (
     Cursus* cursus)
 {
     ModeramenNotitia notitia;
 
-    dum (proscaenium_notitiam_haurire(&cursus->pro, &notitia))
+    dum (_notitiam_haurire(cursus, &notitia))
     {
         i32 bullae   = notitia.lectio.bullae;
         b32 capta    = FALSUM;
@@ -10371,6 +10389,37 @@ _quadri_tempus_notare (
         (duplex)cursus->quadri_ms[n - I]);
 }
 
+/* bullae ultimae super omnia; "Simple" idem est ac clavis F3 */
+interior vacuum
+_tactum_pingere (
+    Cursus* cursus)
+{
+    i32 latitudo = ZEPHYRUM;
+    i32 altitudo = ZEPHYRUM;
+
+    si (cursus->tactus.tuber_petitum)
+    {
+        cursus->tactus.tuber_petitum = FALSUM;
+        _tuber_vertere(cursus);
+    }
+    fenestra_obtinere_magnitudinem(cursus->pro.fenestra, &latitudo,
+        &altitudo);
+    ambulator_tactum_pingere(&cursus->tactus, latitudo, altitudo,
+        cursus->piscina);
+}
+
+interior vacuum
+_mensuram_notare (
+    Cursus* cursus)
+{
+    constans MundusCorpus* c = &cursus->ambulator.latus.lusor.corpus;
+
+    ambulator_mensuram_addere(&cursus->mensura, fenestra_tempus_ms(),
+        cursus->quadri_tempus ? pictrix_horologium_ms(
+            cursus->pro.pictrix, HOROLOGIUM_QUADRI) : -1.0,
+        cursus->tuber, c->x, c->z);
+}
+
 /* quadrum per machinam et praesentatio. Petitio imaginis hic
  * respondetur, ANTE praesentationem */
 interior vacuum
@@ -10392,8 +10441,10 @@ _per_machinam_praesentare (
         pictrix_horologium_finire(cursus->pro.pictrix,
             HOROLOGIUM_QUADRI);
     }
+    _tactum_pingere(cursus);
     (vacuum)pictrix_praesentare(cursus->pro.pictrix);
     _quadri_tempus_legere(cursus);
+    _mensuram_notare(cursus);
     ms = pictrix_horologium_ms(cursus->pro.pictrix, HOROLOGIUM_TABULAE);
     si (ms >= 0.0)
     {
@@ -11770,11 +11821,19 @@ _eventa_tractare (
     Fenestra* fenestra)
 {
     Eventus e;
-        b32 eventa = FALSUM;
+        b32 eventa    = FALSUM;
+        i32 latitudo  = ZEPHYRUM;
+        i32 altitudo  = ZEPHYRUM;
 
     dum (fenestra_obtinere_eventus(fenestra, &e))
     {
         eventa = VERUM;
+        fenestra_obtinere_magnitudinem(fenestra, &latitudo, &altitudo);
+        si (ambulator_tactus_eventum(&cursus->tactus, &e, latitudo,
+            altitudo))
+        {
+            perge;
+        }
         _scalam_aptare(cursus, &e);
         _eventum_tractare(cursus, &e);
     }
@@ -12157,6 +12216,7 @@ _pictricem_parare (
     _notare(cursus, !cursus->pro.pictrix ? "pictrix: deest"
         : cursus->pro.sp ? "pictrix: parata"
         : "pictrix: sine statuis");
+    ambulator_tactum_initiare(&cursus->tactus, cursus->pro.pictrix);
     si (optiones->machina || optiones->machina_plana)
     {
         _pictorem_commutare(cursus);
@@ -13777,6 +13837,12 @@ _vivere (
     {
         _rogationes_aperire(cursus);
     }
+    si (optiones->tactus)
+    {
+        cursus->tactus.activus = VERUM;
+        ambulator_mensuram_initiare(&cursus->mensura,
+            cursus->initium_ms, fenestra_tempus_ms());
+    }
     horologium_ludi_incipere(&cursus->tempus, optiones->secundae);
     dum (   !_exeundum(cursus)
          && !horologium_ludi_finitum(&cursus->tempus))
@@ -13836,6 +13902,7 @@ _vivere (
     ambulator_scansionem_destruere(&cursus->scansio);
     ambulator_pedes_destruere(cursus->pedes);
     pannus_lusoris_destruere(cursus->pannus, cursus->pro.sp);
+    ambulator_tactum_solvere(&cursus->tactus);
     (vacuum)proscaenium_claudere(&cursus->pro);
     commentarius_claudere(cursus->commentarius);
     redde VERUM;
@@ -14168,6 +14235,11 @@ _optiones_legere (
         si (strcmp(argv[k], "-graphum") == ZEPHYRUM)
         {
             optiones->graphum = VERUM;
+            perge;
+        }
+        si (strcmp(argv[k], "-tactus") == ZEPHYRUM)
+        {
+            optiones->tactus = VERUM;
             perge;
         }
         si (strcmp(argv[k], "-liber") == ZEPHYRUM)
@@ -15482,6 +15554,7 @@ _cursum_facere (
         redde I;
     }
     memset(cursus, ZEPHYRUM, magnitudo(*cursus));
+    cursus->initium_ms       = fenestra_tempus_ms();
     cursus->mundi_transitus  = transitus;
     cursus->mundus_indicis   = mundus_indicis;
     cursus->gigantis_vita    = -I;
@@ -15526,8 +15599,8 @@ _cursum_facere (
     redde bene ? ZEPHYRUM : I;
 }
 
-s32
-principale (
+interior integer
+_ludum_agere (
       integer   argc,
     character** argv)
 {
@@ -15557,4 +15630,12 @@ principale (
         exitus = _cursum_facere(argc, argv, &transitus);
     } dum (exitus == ZEPHYRUM && transitus.petitus);
     redde exitus;
+}
+
+s32
+principale (
+      integer   argc,
+    character** argv)
+{
+    redde introitus_currere(argc, argv, _ludum_agere);
 }

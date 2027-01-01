@@ -1,0 +1,49 @@
+# ambulator in telephono: PERICULUM (2026-12-31) - curritne insula nova,
+# et quam bene? Forma ut in harena.txt. Semper pictura simplici incipit
+# (-editiones 0, -tuber 0): si plena memoriam excedit, applicatio iterum
+# aperiri potest. Antra, castra, lapides, pugna bullas poscunt quae
+# nondum sunt. Soni nulli (DCXLVIII M).
+argumentum -insula
+argumentum 1
+argumentum -electio
+argumentum 0
+argumentum -editiones
+argumentum 0
+argumentum -tuber
+argumentum 0
+argumentum -antra
+argumentum 0
+argumentum -castra
+argumentum 0
+argumentum -stelae
+argumentum 0
+argumentum -pugna
+argumentum 0
+argumentum -rogationes
+argumentum 0
+argumentum -sonus
+argumentum 0
+argumentum -quadri-tempus
+argumentum 1
+argumentum -tactus
+radix linguae/iaponica
+radix plastica/figurae
+radix apps/organum_commune.stml
+res assets__ambulator/volumina/mundus.volumen
+res assets__harena/statuae/child-aviator.glb
+res assets__harena/statuae/dragon-giraffe.glb
+res assets__harena/statuae/fox-tinkerer.glb
+res assets__harena/statuae/golem-boulder.glb
+res assets__harena/statuae/merchant-badger.glb
+res assets__harena/statuae/mossy-golem.glb
+res assets__harena/statuae/mushroom.glb
+res assets__harena/statuae/pet-bloomling.glb
+res assets__harena/statuae/pet-puffling.glb
+res assets__harena/statuae/pet-sproutling.glb
+res assets__harena/statuae/pet-thornling.glb
+res assets__harena/statuae/rabbit-seamstress.glb
+res assets__harena/statuae/raccoon-wizard.glb
+res assets__harena/statuae/sporeling.glb
+res assets__harena/statuae/stone-golem.glb
+res assets__harena/statuae/troll.glb
+res assets__harena/statuae/volans.glb
