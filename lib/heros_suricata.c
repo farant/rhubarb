@@ -314,7 +314,7 @@ _pingere (
             _bracas_pingere(genus == P_BRACAE, t, rgb);
             redde;
         casus P_LIGNUM:
-            heros_tingere(rgb, 122.0f, 62.0f, 30.0f, lux * (heros_sors(x,
+            heros_tingere(rgb, 204.0f, 128.0f, 48.0f, lux * (heros_sors(x,
                 y / IX, LXXI) < LXX ? 0.80f : 1.0f));
             redde;
         casus P_VITRUM:
@@ -989,8 +989,7 @@ _tornare (
         180.0f, NIHIL);
 }
 
-/* tubi quattuor alter ex altero, ab oculari (ad manum) ad vitrum
- * latum: longum cuspis est qua feritur */
+/* ab oculari (ad manum) ad vitrum latum: finis latus cuspis est qua feritur */
 interior vacuum
 _telescopium_longum (
          IncolaFabrica* f,
@@ -998,42 +997,48 @@ _telescopium_longum (
     StereometriaVector  origo,
     StereometriaVector  axis)
 {
-    hic_manens constans Torus OCULARE[VII] = {
-        { -0.235f, 0.0f }, { -0.240f, 0.040f }, { -0.235f, 0.052f },
-        { -0.195f, 0.046f }, { -0.165f, 0.036f }, { 0.300f, 0.036f },
-        { 0.310f, 0.0f }
-    };
-    hic_manens constans Torus MEDIUS[VIII] = {
-        { 0.285f, 0.0f }, { 0.285f, 0.056f }, { 0.335f, 0.056f },
-        { 0.337f, 0.047f }, { 0.690f, 0.049f }, { 0.692f, 0.049f },
-        { 0.735f, 0.049f }, { 0.740f, 0.0f }
-    };
-    hic_manens constans Torus TERTIUS[VII] = {
-        { 0.710f, 0.0f }, { 0.710f, 0.070f }, { 0.760f, 0.070f },
-        { 0.762f, 0.061f }, { 1.060f, 0.064f }, { 1.110f, 0.064f },
-        { 1.115f, 0.0f }
+    /* lignum aureum, conus unus ut in pictura; anuli aerei quinque */
+    hic_manens constans Torus OCULARE[VIII] = {
+        { -0.225f, 0.0f }, { -0.226f, 0.036f }, { -0.240f, 0.040f },
+        { -0.240f, 0.062f }, { -0.215f, 0.062f }, { -0.195f, 0.042f },
+        { -0.050f, 0.040f }, { -0.049f, 0.0f }
     };
     hic_manens constans Torus LIGNUM[IV] = {
-        { 1.120f, 0.0f }, { 1.121f, 0.080f }, { 1.520f, 0.094f },
-        { 1.521f, 0.0f }
+        { -0.080f, 0.0f }, { -0.079f, 0.038f }, { 1.560f, 0.142f },
+        { 1.561f, 0.0f }
     };
-    hic_manens constans Torus ANULUS[IV] = {
-        { 1.070f, 0.0f }, { 1.070f, 0.088f }, { 1.140f, 0.090f },
-        { 1.141f, 0.0f }
+    /* locus, radius ligni ibi */
+    hic_manens constans Torus ANULI[IV] = {
+        { 0.220f, 0.057f }, { 0.560f, 0.079f }, { 0.900f, 0.100f },
+        { 1.240f, 0.122f }
     };
     hic_manens constans Torus ORIFICIUM[VI] = {
-        { 1.490f, 0.0f }, { 1.490f, 0.102f }, { 1.550f, 0.106f },
-        { 1.620f, 0.112f }, { 1.620f, 0.090f }, { 1.595f, 0.090f }
+        { 1.500f, 0.0f }, { 1.500f, 0.158f }, { 1.550f, 0.160f },
+        { 1.620f, 0.164f }, { 1.620f, 0.134f }, { 1.595f, 0.134f }
     };
     hic_manens constans Torus VITRUM[II] = {
-        { 1.596f, 0.092f }, { 1.606f, 0.0f }
+        { 1.596f, 0.136f }, { 1.608f, 0.0f }
     };
+    i32 k;
 
-    _tornare(f, nodus, P_AES, origo, axis, OCULARE, VII);
-    _tornare(f, nodus, P_AES, origo, axis, MEDIUS, VIII);
-    _tornare(f, nodus, P_AES, origo, axis, TERTIUS, VII);
-    _tornare(f, nodus, P_AES, origo, axis, ANULUS, IV);
+    _tornare(f, nodus, P_AES, origo, axis, OCULARE, VIII);
     _tornare(f, nodus, P_LIGNUM, origo, axis, LIGNUM, IV);
+    per (k = ZEPHYRUM; k < IV; k++)
+    {
+        Torus anulus[IV];
+          f32 l = ANULI[k].longitudo;
+          f32 r = ANULI[k].radius + 0.016f;
+
+        anulus[ZEPHYRUM].longitudo  = l;
+        anulus[ZEPHYRUM].radius     = 0.0f;
+        anulus[I].longitudo         = l;
+        anulus[I].radius            = r;
+        anulus[II].longitudo        = l + 0.050f;
+        anulus[II].radius           = r + 0.003f;
+        anulus[III].longitudo       = l + 0.051f;
+        anulus[III].radius          = 0.0f;
+        _tornare(f, nodus, P_AES, origo, axis, anulus, IV);
+    }
     _tornare(f, nodus, P_AES, origo, axis, ORIFICIUM, VI);
     _tornare(f, nodus, P_VITRUM, origo, axis, VITRUM, II);
 }

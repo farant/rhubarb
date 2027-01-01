@@ -28,3 +28,7 @@ the eyepiece stays at the eye.
 
 The pocket seams are painted only on the hips (P_BRACAE); the leg tubes are P_TUBUS without seams,
 because a patch of seam colour showed where thigh and hip meet.
+
+Same day: the telescope became one golden cone with brass rings, radius 0.04 to 0.16, as in the
+orange painting (the first version had four stepped brass tubes). Test stage: 0 problems with the
+stepped version.
