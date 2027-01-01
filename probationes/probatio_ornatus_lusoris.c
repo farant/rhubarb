@@ -113,8 +113,8 @@ _sectio_motus (
         {
             i32 r = _quadrum(VERUM);
 
-            confusa  += r == II ? I : ZEPHYRUM;
-            mutatum  = !mutatum && r == sursum ? k : mutatum;
+            confusa += r == II ? I : ZEPHYRUM;
+            mutatum = !mutatum && r == sursum ? k : mutatum;
         }
         CREDO_GRADUS("medio motu, post tres quartas secundae");
         CREDO_VERUM(mutatum * PASSUS >= 740 && mutatum * PASSUS <= 780);
@@ -202,8 +202,8 @@ principale (vacuum)
     ludus.quies   = (StereometriaMatrix*)piscina_allocare_ordinatum(
         piscina_suitae, (memoriae_index)HEROIS_ARTICULI
             * magnitudo(StereometriaMatrix), VIII);
-    ludus.otium   = otium_lusoris_creare(piscina_suitae);
-    exitus = credo_suitam_currere("ornatus_lusoris", SECTIONES);
+    ludus.otium  = otium_lusoris_creare(piscina_suitae);
+    exitus       = credo_suitam_currere("ornatus_lusoris", SECTIONES);
     otium_lusoris_destruere(ludus.otium);
     piscina_destruere(piscina_suitae);
     redde exitus;

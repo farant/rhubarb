@@ -549,6 +549,7 @@ The player figures made by us, and the way their limbs bend.
 | `heros_gestus` | Writes one move into a character file and leaves the rest as it was. The move editor below uses it. | `heros_gestum_scribere(textus, "attack_1", notae, n, piscina)` |
 | `heros_mores` | How one animal carries the shared moves: bouncy, heavy, sneaky, arm swing, lean, tail. | `heros_mores_adhibere(&mores, incessus, phasis, &habitus)` |
 | `heros_otia` | Table of short idle moves any character can borrow: look far, stretch, doze off, tap a foot. | `heros_otia_generis("vulpes", &n)` |
+| `heros_alopex` | The arctic fox: round furry head, snow goggles, striped scarf, quilted coat with a fur-trimmed hood that goes up and down, laced boots. Parts only; the figure is `heroes/arctic_fox.stml`, in the game as "Arctic fox". | `heros_alopecis_genus()` |
 | `heros_salamandra` | The salamander smith: glowing spots, long tail, ember creature, shovel and poker; in the game as "Salamander smith". | `heros_salamandra(piscina)` |
 | `heros_suricata` | The meerkat: striped shirt, sailor collar with hood, whistle, very wide cloth trousers, telescope. Parts only; the figure is `heroes/meerkat.stml`, in the game as "Meerkat lookout". | `heros_suricatae_genus()` |
 | `heros_motus` | Every animation the walker and the dungeon ask for. | `heros_motus_addere(statua, piscina)` |
@@ -604,6 +605,7 @@ that file follows.
 | `artus` | Hand to a point, feet onto uneven ground, head towards a target, weight over the feet, within the limits of the joints. | `artus_bracchium_tendere(&s, matrices, 0, meta, 1.0f)` |
 | `gressus` | Walking and running worked out from leg length and speed; the standing foot never slides. | `gressum_parare(&g, &s, 1.2f, NIHIL)` |
 | `pedes` | Feet follow slopes and stairs under any walking movement: soles tilt, knees bend, the hips follow softly. Looks only. | `pedes_aptare(&p, &s, matrices, &locatio, solum, ctx, in_solo, dt)` |
+| `ornatus_lusoris` | Lets the player put a character's hood on and off, with a short movement when standing and at once when walking. | `ornatus_lusoris_mutare(&o, otium, statua, vacat)` |
 | `vultus_lusoris` | Turns the head of the player's figure to whoever is talking, smoothly and within its neck limits. | `vultus_lusoris_aptare(v, tituli, ms, &oculi, &l)` |
 | `otium_lusoris` | After the player has stood still a while, plays one of the character's own idle moves, never the same twice in a row, and stops at once without a jump. | `otium_lusoris_aptare(o, ms, vacat, &l)` |
 | `manus_lusoris` | Lets the player's figure reach for a thing in the world, such as a door handle: the hand goes there smoothly and the elbow follows. | `manus_lusoris_aptare(m, tituli, ms, 0, &ansa, &l)` |

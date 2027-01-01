@@ -15,9 +15,9 @@ ornatus_lusoris_ponere (
     OrnatusLusoris* o,
                b32  sursum)
 {
-    o->sursum  = sursum ? VERUM : FALSUM;
-    o->pictus  = o->sursum;
-    o->cyclus  = -I;
+    o->sursum = sursum ? VERUM : FALSUM;
+    o->pictus = o->sursum;
+    o->cyclus = -I;
 }
 
 b32
@@ -32,7 +32,7 @@ ornatus_lusoris_mutare (
         redde FALSUM;
     }
     o->sursum = !o->sursum;
-    si (vacat && otium_lusoris_iubere(otium, o->sursum
+    si (   vacat && otium_lusoris_iubere(otium, o->sursum
         ? "iussu_cucullum_tollit" : "iussu_cucullum_deicit"))
     {
         o->cyclus = otium_lusoris_cyclus(otium);
@@ -73,7 +73,7 @@ ornatus_lusoris_aptare (
     }
     memcpy(o->matrices, l->matrices, magnitudo(o->matrices));
     heros_cucullum_ponere(o->matrices, VERUM);
-    l->matrices  = o->matrices;
-    l->sphaerae  = NIHIL;
+    l->matrices = o->matrices;
+    l->sphaerae = NIHIL;
     redde VERUM;
 }

@@ -148,8 +148,8 @@ vacuum
 heros_cucullum_deicere (
     Statua* statua);
 
-/* matrices figurae quae heros_cucullum_habet. @sursum: deiectus et aures
- * celantur, alter plenus fit; aliter ut sunt manent */
+/* matrices figurae quae heros_cucullum_habet. @sursum: deiectus et
+ * aures celantur, alter plenus fit; aliter ut sunt manent */
 vacuum
 heros_cucullum_ponere (
     StereometriaMatrix* matrices,

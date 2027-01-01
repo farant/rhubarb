@@ -51,12 +51,12 @@ otium_lusoris_exuere (
     si (o && o->piscina)
     {
         piscina_vacare(o->piscina);
-        o->figura    = NIHIL;
-        o->matrices  = NIHIL;
-        o->otiorum   = ZEPHYRUM;
-        o->spontanea = ZEPHYRUM;
-        o->cyclus    = -I;
-        o->pondus    = 0.0f;
+        o->figura     = NIHIL;
+        o->matrices   = NIHIL;
+        o->otiorum    = ZEPHYRUM;
+        o->spontanea  = ZEPHYRUM;
+        o->cyclus     = -I;
+        o->pondus     = 0.0f;
     }
 }
 
@@ -89,7 +89,7 @@ otium_lusoris_tempus (
 interior b32
 _est_otium (
     constans StatuaCyclus* c,
-      constans character* praefixum)
+       constans character* praefixum)
 {
     i32 longitudo = (i32)strlen(praefixum);
 
@@ -191,7 +191,8 @@ _incipere (
     si (o->ultimum < o->spontanea && o->spontanea > I)
     {
         /* ceterorum unum */
-        k = (o->ultimum + I + _sortiri(o, o->spontanea - I)) % o->spontanea;
+        k = (o->ultimum + I + _sortiri(o, o->spontanea - I))
+            % o->spontanea;
     }
     alioquin
     {

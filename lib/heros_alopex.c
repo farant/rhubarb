@@ -22,7 +22,8 @@
 nomen enumeratio {
     P_CALVA = ZEPHYRUM, P_ROSTRUM, P_NASUS, P_OCULUS, P_AURIS,
     P_AURIS_INTUS, P_PILUS, P_CAUDA,
-    P_PAENULA, P_PAENULAE_INTUS, P_CUCULLUS, P_CUCULLUS_SURSUM, P_MANICA, P_VILLUS, P_ZONA,
+    P_PAENULA, P_PAENULAE_INTUS, P_CUCULLUS, P_CUCULLUS_SURSUM,
+        P_MANICA, P_VILLUS, P_ZONA,
     P_LANA, P_GLOBULUS, P_CHIROTHECA,
     P_FOCALE, P_FOCALIS_FINIS, P_FIMBRIA,
     P_ARMILLA, P_VITRUM, P_LORUM_VITRI,
@@ -86,11 +87,11 @@ _faciem_pingere (
     StereometriaVector q       = t->locus;
                    f32 tremor  = ((f32)heros_sors(t->x, t->y / III,
                        XVII) / 255.0f - 0.5f) * 0.08f;
-                   f32 lux = heros_pili(t->x, t->y, V);
-                   f32 a   = _modulus(q.x);
-                   f32 dx  = a - OCULUS_X;
-                   f32 dy  = q.y - OCULUS_Y;
-                   f32 os  = 2.772f + a * a * 1.6f;
+                   f32 lux  = heros_pili(t->x, t->y, V);
+                   f32 a    = _modulus(q.x);
+                   f32 dx   = a - OCULUS_X;
+                   f32 dy   = q.y - OCULUS_Y;
+                   f32 os   = 2.772f + a * a * 1.6f;
 
     si (genus == P_ROSTRUM && q.z > 0.32f)
     {
@@ -171,10 +172,10 @@ _lanam_pingere (
     constans IncolaTexellum* t,
                          i8* rgb)
 {
-    f32 u     = (f32)atan2((f64)t->locus.x, (f64)t->locus.z) * 16.0f;
-    f32 y     = t->locus.y * INCOLA_DENSITAS;
-    f32 c     = (_fractum(u / 8.0f + 0.5f) - 0.5f) * 8.0f;
-    f32 lux   = heros_granum(t->x, t->y, XI);
+    f32 u    = (f32)atan2((f64)t->locus.x, (f64)t->locus.z) * 16.0f;
+    f32 y    = t->locus.y * INCOLA_DENSITAS;
+    f32 c    = (_fractum(u / 8.0f + 0.5f) - 0.5f) * 8.0f;
+    f32 lux  = heros_granum(t->x, t->y, XI);
     f32 funis;
 
     si (t->locus.z < -0.05f)
@@ -194,8 +195,8 @@ _lanam_pingere (
     }
     alioquin
     {
-        funis = _fractum((y + _modulus(c) * 1.3f) / 5.0f);
-        lux *= funis < 0.28f ? 0.80f : funis < 0.7f ? 1.10f : 1.0f;
+        funis  = _fractum((y + _modulus(c) * 1.3f) / 5.0f);
+        lux    *= funis < 0.28f ? 0.80f : funis < 0.7f ? 1.10f : 1.0f;
     }
     heros_tingere(rgb, 224.0f, 138.0f, 138.0f, lux);
 }
@@ -295,8 +296,8 @@ _corium_pingere (
     constans IncolaTexellum* t,
                          i8* rgb)
 {
-    s32 x     = t->x < ZEPHYRUM ? -t->x - I : t->x;
-    s32 y     = t->y;
+    s32 x = t->x < ZEPHYRUM ? -t->x - I : t->x;
+    s32 y = t->y;
     f32 lux   = heros_granum(x, y, genus) * (heros_sors(t->x / IV, y
         / III, XXXVII) < XL ? 0.93f : 1.0f);
     s32 ora   = t->latitudo / II - x;
@@ -310,8 +311,8 @@ _corium_pingere (
     {
         lux *= 0.70f;
     }
-    alioquin si (genus == P_OPERCULUM && (ora == III || y
-        == t->altitudo - III) && (x + y) % III)
+    alioquin si (   genus == P_OPERCULUM && (ora == III || y
+                 == t->altitudo - III) && (x + y) % III)
     {
         /* sutura */
         lux *= 1.35f;
@@ -359,12 +360,12 @@ _caligam_pingere (
     {
         lux *= 1.7f;
     }
-    si (genus == P_CALCEUS && t->locus.z > 0.26f && y > 0.13f && x
+    si (   genus == P_CALCEUS && t->locus.z > 0.26f && y > 0.13f && x
         < 0.06f)
     {
         lux *= 1.6f;
     }
-    si (genus == P_CALIGA && x * x + t->locus.z * t->locus.z < 0.019f
+    si (   genus == P_CALIGA && x * x + t->locus.z * t->locus.z < 0.019f
         && y > 0.64f)
     {
         /* os caligae ab intus */
@@ -406,7 +407,7 @@ _pingere (
             redde;
         casus P_AURIS_INTUS:
             /* ora obscura, villi pallidi */
-            si (t->x <= -t->latitudo / II || t->x >= t->latitudo / II
+            si (   t->x <= -t->latitudo / II || t->x >= t->latitudo / II
                 - I)
             {
                 _carbonem(rgb, lux);
@@ -446,7 +447,8 @@ _pingere (
                 - (t->locus.x > 0.0f ? OCULUS_X : -OCULUS_X);
 
             heros_tingere(rgb, 46.0f, 47.0f, 42.0f, _modulus(s + 0.045f)
-                < 0.016f ? 2.1f : t->locus.y > OCULUS_Y ? 0.85f : 1.15f);
+                < 0.016f ? 2.1f : t->locus.y
+                > OCULUS_Y ? 0.85f : 1.15f);
             redde;
         }
         casus P_AES:
@@ -507,18 +509,20 @@ _villos (
         {
             f32 a  = (ab + (ad - ab) * (f32)k / (f32)(columnae - I))
                 * GRADUS;
-            f32 y  = corona[o].y;
-            f32 z  = corona[o].z;
-            f32 rx = corona[o].rx;
-            f32 rz = corona[o].radius_z;
+            f32 y   = corona[o].y;
+            f32 z   = corona[o].z;
+            f32 rx   = corona[o].rx;
+            f32 r_z  = corona[o].radius_z;
 
             si (o == II && k % II == ZEPHYRUM)
             {
                 /* recessus inter cuspides */
-                y   = corona[I].y + (corona[II].y - corona[I].y) * 0.48f;
-                z   = corona[I].z + (corona[II].z - corona[I].z) * 0.48f;
-                rx  = corona[I].rx * 0.97f;
-                rz  = corona[I].radius_z * 0.97f;
+                y = corona[I].y + (corona[II].y
+                    - corona[I].y) * 0.48f;
+                z = corona[I].z + (corona[II].z
+                    - corona[I].z) * 0.48f;
+                rx = corona[I].rx * 0.97f;
+                r_z = corona[I].radius_z * 0.97f;
             }
             alioquin si (o == II)
             {
@@ -526,7 +530,7 @@ _villos (
                 y += (f32)((k * XI + III) % VII) * 0.018f
                     - 0.054f;
             }
-            c.puncta[o][k] = _v(rx * (f32)sin((f64)a), y, z + rz
+            c.puncta[o][k] = _v(rx * (f32)sin((f64)a), y, z + r_z
                 * (f32)cos((f64)a));
         }
     }
@@ -549,17 +553,18 @@ _rostrum (
         { 0.49f, 0.155f, 0.120f, 2.820f },
         { 0.56f, 0.120f, 0.098f, 2.825f },
         { 0.61f, 0.086f, 0.074f, 2.832f },
-        { 0.635f, 0.050f, 0.046f, 2.835f }, { 0.64f, 0.0f, 0.0f, 2.835f }
+        { 0.635f, 0.050f, 0.046f, 2.835f }, { 0.64f, 0.0f, 0.0f,
+            2.835f }
     };
     IncolaAnulus a[VII];
              i32 k;
 
     per (k = ZEPHYRUM; k < VII; k++)
     {
-        a[k].centrum = _v(0.0f, ROSTRUM[k][III], ROSTRUM[k][ZEPHYRUM]);
-        a[k].u       = _v(ROSTRUM[k][I], 0.0f, 0.0f);
-        a[k].v       = _v(0.0f, ROSTRUM[k][II], 0.0f);
-        a[k].dentes  = 0.0f;
+        a[k].centrum  = _v(0.0f, ROSTRUM[k][III], ROSTRUM[k][ZEPHYRUM]);
+        a[k].u        = _v(ROSTRUM[k][I], 0.0f, 0.0f);
+        a[k].v        = _v(0.0f, ROSTRUM[k][II], 0.0f);
+        a[k].dentes   = 0.0f;
     }
     incola_fabrica_anulos(f, HEROIS_CAPUT, P_ROSTRUM, a, VII, XII,
         -180.0f, 180.0f, NIHIL);
@@ -845,8 +850,8 @@ _paenulam (
         V, XVI, 0.040f, FALSUM);
     per (k = ZEPHYRUM; k < II; k++)
     {
-        f32 s     = k ? -1.0f : 1.0f;
-        s32 latus = (s32)(HEROIS_LACINIA_SINISTRA + k);
+        f32 s      = k ? -1.0f : 1.0f;
+        s32 latus  = (s32)(HEROIS_LACINIA_SINISTRA + k);
 
         heros_pannum(f, latus, P_PAENULA, P_PAENULAE_INTUS, LACINIA,
             VIII, XI, 0.035f, k ? VERUM : FALSUM);
@@ -1042,7 +1047,6 @@ _cucullum_sursum (
     ora.crassitudo  = 0.105f;
     _oram_villosam(f, HEROIS_PILLEUS, &ora);
 }
-
 
 
 /* ==================================================

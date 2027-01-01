@@ -1,0 +1,23 @@
+<interrogationes unitas="ornatus_lusoris">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how does a player character put the hood on and off?
+    <responsum symbolum="ornatus_lusoris_habet ornatus_lusoris_mutare ornatus_lusoris_aptare">Show the
+      command only if ornatus_lusoris_habet says yes, call
+      ornatus_lusoris_mutare when the player asks, and call
+      ornatus_lusoris_aptare every frame after otium_lusoris_aptare. The
+      field sursum says which way the player chose and is what the save
+      keeps.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I give another character a hood that goes up and down?
+    <responsum symbolum="heros_cucullum_habet">Put the lowered hood on
+      the joint HEROIS_CUCULLUS and the raised one on HEROIS_PILLEUS, and
+      write two idle moves in the character file, iussu_cucullum_tollit
+      and iussu_cucullum_deicit. The hoods change places halfway through
+      the move. The raised one is hidden by itself until it is asked
+      for.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -21,7 +21,7 @@ nomen structura {
     constans character* vetus;           /* empta cui successit */
                 Statua* (*struere)(Piscina*);   /* NIHIL: ex plagula
                                           * heroes_infixi.h */
-                   f32 latus_vestis;    /* heros_motus.h */
+                   f32  latus_vestis;    /* heros_motus.h */
     constans character* genus;          /* heros_otia.h */
 } FiguraDomestica;
 
