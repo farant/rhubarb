@@ -690,8 +690,8 @@ _texturas_parare (
             constans TerrenumRegio* regio,
                            Piscina* piscina)
 {
-    Statua* statua = s->structor(minima, NIHIL, ZEPHYRUM, FALSUM,
-        piscina);
+    Statua* statua = s->structor(minima, s->texturarum ? s->texturae
+        : NIHIL, s->texturarum, FALSUM, piscina);
        i32 k;
 
     si (!statua || statua->texturarum > AMBULATOR_SCHISTI_TEXTURAE)

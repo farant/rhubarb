@@ -480,8 +480,9 @@ genitor_struem_in_solo (
     }
     _struem_parare(q, petitio, solum);
     memset(&m, ZEPHYRUM, magnitudo(m));
-    m.valores  = petitio->valores;
-    m.semen    = petitio->semen;
+    m.valores   = petitio->valores;
+    m.semen     = petitio->semen;
+    m.texturae  = petitio->texturae;
     m.summum     = stereometria_vector(q->dimidia_x + 0.5f, q->alta
         + 0.5f, q->dimidia_z + 0.5f);
     m.imum       = stereometria_vector(-m.summum.x, 0.0f,

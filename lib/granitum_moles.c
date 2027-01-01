@@ -468,6 +468,35 @@ _maculare (
     pondera[I]  = _maior(pondera[I], 0.85f * fascia);
 }
 
+/* @petitio: tegula eius sola legitur */
+interior s32
+_materiam_addere (
+    constans GranitumSuperficiesPetitio* superficies,
+                         constans Imago* color,
+                         constans Imago* normales,
+                         constans Imago* physica,
+                         StatuaStructor* structor)
+{
+    s32 materia = statua_structor_materia_texturae(structor, color);
+
+    /* tegula in unitatibus: pollices per XXIV */
+    si (   materia < ZEPHYRUM
+        || !statua_structor_tabulam_normalium(structor, materia,
+            normales, 1.0f)
+        || !statua_structor_tabulam_physicam(structor, materia,
+            physica, 1.0f)
+        || !statua_structor_materiam_proicere(structor, materia,
+            superficies->tegula / 24.0f)
+        || !statua_structor_materiam_miscere(structor, materia,
+            MIXTIO_MENSURARUM)
+        || !statua_structor_materiae_tempestatem(structor, materia,
+            TEMPESTAS_VIS))
+    {
+        redde -I;
+    }
+    redde materia;
+}
+
 s32
 granitum_moles_materia (
       constans f32* valores,
@@ -477,7 +506,6 @@ granitum_moles_materia (
 {
     GranitumSuperficiesPetitio superficies;
                  TexturaGenita tabulae;
-                           s32 materia;
 
     granitum_superficies_ordinaria(valores, &superficies);
     superficies.semen = semen;
@@ -485,24 +513,21 @@ granitum_moles_materia (
     {
         redde -I;
     }
-    materia = statua_structor_materia_texturae(structor,
-        &tabulae.color);
-    /* tegula in unitatibus: pollices per XXIV */
-    si (   materia < ZEPHYRUM
-        || !statua_structor_tabulam_normalium(structor, materia,
-            &tabulae.normales, 1.0f)
-        || !statua_structor_tabulam_physicam(structor, materia,
-            &tabulae.physica, 1.0f)
-        || !statua_structor_materiam_proicere(structor, materia,
-            superficies.tegula / 24.0f)
-        || !statua_structor_materiam_miscere(structor, materia,
-            MIXTIO_MENSURARUM)
-        || !statua_structor_materiae_tempestatem(structor, materia,
-            TEMPESTAS_VIS))
-    {
-        redde -I;
-    }
-    redde materia;
+    redde _materiam_addere(&superficies, &tabulae.color,
+        &tabulae.normales, &tabulae.physica, structor);
+}
+
+/* tabulae paratae: nihil generatur */
+interior s32
+_materiam_paratam (
+    constans GranitumMoles* m,
+            StatuaStructor* structor)
+{
+    GranitumSuperficiesPetitio superficies;
+
+    granitum_superficies_ordinaria(m->valores, &superficies);
+    redde _materiam_addere(&superficies, &m->texturae[ZEPHYRUM],
+        &m->texturae[I], &m->texturae[II], structor);
 }
 
 vacuum
@@ -984,7 +1009,9 @@ granitum_molem_struere (
     }
     si (bene)
     {
-        materia = m->vestis ? granitum_moles_materia(m->valores,
+        materia = m->vestis && m->texturae
+            ? _materiam_paratam(m, structor)
+            : m->vestis ? granitum_moles_materia(m->valores,
                 m->semen, structor, labor)
             : statua_structor_materia(structor, CANUS, CANUS, CANUS,
                 FALSUM);

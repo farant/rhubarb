@@ -352,16 +352,59 @@ _circum_scrutari (
     CREDO_VERUM (madida * X > puncta);
 }
 
+/* tabulis paratis forma eadem fit, et pixela non copiantur */
+interior vacuum
+_tabulas_scrutari (
+            CredoContextus* c,
+    constans AmbulatorSchistiLocus* q,
+           constans Statua* s,
+           constans Statua* prima,
+                   Piscina* piscina)
+{
+    Statua* alia = ambulator_graniti_struere(q, prima->texturae,
+        prima->texturarum, VERUM, piscina);
+       i32 k;
+
+    (vacuum)c;
+    CREDO_NECESSE (alia != NIHIL);
+    CREDO_NECESSE (alia->verticum == s->verticum);
+    CREDO_NECESSE (alia->indicum == s->indicum);
+    CREDO_NECESSE (alia->texturarum == s->texturarum);
+    CREDO_NECESSE (alia->materiarum == s->materiarum);
+    CREDO_VERUM (memcmp(alia->positiones, s->positiones,
+        (memoriae_index)s->verticum * III * magnitudo(f32))
+        == ZEPHYRUM);
+    CREDO_VERUM (memcmp(alia->normales, s->normales,
+        (memoriae_index)s->verticum * III * magnitudo(f32))
+        == ZEPHYRUM);
+    CREDO_VERUM (memcmp(alia->indices, s->indices,
+        (memoriae_index)s->indicum * magnitudo(i32)) == ZEPHYRUM);
+    CREDO_VERUM (memcmp(alia->materiae, s->materiae,
+        (memoriae_index)s->materiarum * magnitudo(StatuaMateria))
+        == ZEPHYRUM);
+    per (k = ZEPHYRUM; k < s->texturarum; k++)
+    {
+        constans Imago* t = &s->texturae[k];
+
+        CREDO_VERUM (alia->texturae[k].pixela
+            == prima->texturae[k].pixela);
+        CREDO_VERUM (memcmp(alia->texturae[k].pixela, t->pixela,
+            (memoriae_index)(t->latitudo * t->altitudo * IV))
+            == ZEPHYRUM);
+    }
+}
+
 interior vacuum
 _sectio_loca (
     CredoContextus* c)
 {
-                   Insula insula;
-    AmbulatorSchistiLocus q;
-    AmbulatorSchistiLocus altera;
-                      i32 stant   = ZEPHYRUM;
-                      i32 petita  = ZEPHYRUM;
-                      s32 k;
+                   Insula  insula;
+    AmbulatorSchistiLocus  q;
+    AmbulatorSchistiLocus  altera;
+                      i32  stant   = ZEPHYRUM;
+                      i32  petita  = ZEPHYRUM;
+                   Statua* prima   = NIHIL;
+                      s32  k;
 
     _insulam_parare(&insula, c);
     per (k = ZEPHYRUM; k < insula.orbis->locorum; k++)
@@ -429,6 +472,8 @@ _sectio_loca (
             insula.piscina);
         CREDO_NECESSE (s != NIHIL);
         CREDO_VERUM (s->materiae[ZEPHYRUM].longinqua);
+        prima = prima ? prima : s;
+        _tabulas_scrutari(c, &q, s, prima, insula.piscina);
         _formam_scrutari(c, &insula.regio, &q, s, VERUM);
         si (q.genus == ORBIS_LOCUS_STRUES)
         {

@@ -83,3 +83,22 @@ The far figure is tinted towards the far rock with distance; the near
 bowl now gets the same tint, or the wall would turn lighter at the swap.
 Mean colour of one piece of wall, same camera: far 47 53 65, near 52 59 72
 before and 49 56 68 now.
+
+## 2027-01-01 - one set of rock textures, made once
+
+Granite cost 170 to 250 MB of peak memory and 2 to 6 s at the start on
+Windows. Each shape generated its three 512 x 512 textures, and then
+ambulator_graniti_struere replaced them by the shared ones. Now the shared
+ones go in with the request (GenitorPetitio.texturae, GranitumMoles) and
+nothing is generated; the spires-and-domes set and the tor set share them
+as well. The shapes are the same, byte for byte (test: loca).
+
+Mac, walker standing still, 25 s, two runs each, against the version
+without granite:
+  domes          before +170 +190 MB, +1.2 +2.2 s   now +97 +129 MB, +0.2 +0.9 s
+  spires, tors   before +166 +175 MB, +3.0 +2.9 s   now +85  +90 MB, +1.6 +1.3 s
+  bowl           before +171 +177 MB, +3.3 +3.3 s   now +95  +64 MB, +2.0 +2.0 s
+
+What is left is the shapes themselves: a near one has 70 000 to 160 000
+triangles (7 to 16 MB) and keeps its woven copy for the renderer beside
+the original, which the collision reads.

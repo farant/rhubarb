@@ -732,9 +732,10 @@ genitor_tholum_in_solo (
     m.lenitas  = solum ? 1.0f : 0.0f;
     ultra        = q.a * 1.12f + 4.0f + (q.ruina > 0.0f
         ? q.alta * 0.12f + 8.0f : 0.0f);
-    m.valores  = petitio->valores;
-    m.semen    = petitio->semen;
-    m.imum     = stereometria_vector(-ultra, 0.0f, -ultra);
+    m.valores   = petitio->valores;
+    m.semen     = petitio->semen;
+    m.texturae  = petitio->texturae;
+    m.imum      = stereometria_vector(-ultra, 0.0f, -ultra);
     m.summum     = stereometria_vector(ultra, q.alta * 1.06f + 1.0f,
         ultra);
     /* capsa versa: latus angustum minus spatii poscit */

@@ -508,10 +508,11 @@ genitor_acus_in_solo (
     memset(&m, ZEPHYRUM, magnitudo(m));
     margo        = q->columna * 0.8f + 5.0f + q->alta * 0.06f
         * q->ruina + q->b * 0.2f;
-    s          = q->s < 0.0f ? -q->s : q->s;
-    c          = q->c < 0.0f ? -q->c : q->c;
-    m.valores  = petitio->valores;
-    m.semen    = petitio->semen;
+    s           = q->s < 0.0f ? -q->s : q->s;
+    c           = q->c < 0.0f ? -q->c : q->c;
+    m.valores   = petitio->valores;
+    m.semen     = petitio->semen;
+    m.texturae  = petitio->texturae;
     m.summum.x   = (f32)sqrt((f64)(q->a * q->a * c * c + q->b * q->b
         * s * s)) + margo;
     m.summum.y   = q->alta + 1.0f;

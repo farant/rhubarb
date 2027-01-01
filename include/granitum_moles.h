@@ -56,7 +56,9 @@ nomen structura {
     StereometriaVector  summum;
                    f32  cella;       /* gradus optatus; crescit si
                                       * puncta nimis multa sunt */
-                   b32 vestis;      /* FALSUM: color canus */
+                   b32  vestis;      /* FALSUM: color canus */
+        constans Imago* texturae;   /* color, normales, physica iam
+                                     * paratae; NIHIL: generantur */
                    f32 expositio;   /* quam longe umbra petrae
                                       * quaeratur, unitates */
                    f32 lenitas;     /* ZEPHYRUM: acies durae; I:

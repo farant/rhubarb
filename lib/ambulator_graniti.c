@@ -514,6 +514,7 @@ interior Statua*
 _struem_struere (
     constans AmbulatorSchistiLocus* locus,
             constans GranitumSolum* solum,
+                    constans Imago* texturae,
                                b32  procul,
                            Piscina* labor)
 {
@@ -521,7 +522,8 @@ _struem_struere (
       GenitorPetitio  petitio;
 
     genitor_petitio_ordinaria(genitor, &petitio);
-    petitio.semen = locus->semen;
+    petitio.semen     = locus->semen;
+    petitio.texturae  = texturae;
     _valorem_ponere(genitor, &petitio, "longitudo", (locus->dextra
         - STRUIS_ORA) * 2.0f * PEDES_PER_UNITATEM);
     _valorem_ponere(genitor, &petitio, "latitudo", locus->longitudo
@@ -624,6 +626,8 @@ ambulator_graniti_struere (
                 0.0f);
         }
     }
+    /* post _circum_petere, quod petitionem ab initio format */
+    petitio.texturae = texturae && texturarum >= III ? texturae : NIHIL;
     labor = piscina_generare_dynamicum("ambulator_graniti labor",
         PISCINA_LABORIS);
     si (!labor)
@@ -639,12 +643,12 @@ ambulator_graniti_struere (
     }
     statua = circus ? genitor_circum_in_solo(&petitio, labor)
         : locus->genus == ORBIS_LOCUS_STRUES
-        ? _struem_struere(locus, locus->regio ? &solum : NIHIL, procul,
-        labor) : acus ? genitor_acus_in_solo(&petitio, locus->regio
-        ? &solum : NIHIL,
-        labor) : locus->regio ? genitor_tholum_in_solo(&petitio, &solum,
-        labor) : genitor_gignere(genitor, &petitio,
-        labor);
+        ? _struem_struere(locus, locus->regio ? &solum : NIHIL,
+        petitio.texturae, procul, labor)
+        : acus ? genitor_acus_in_solo(&petitio, locus->regio
+        ? &solum : NIHIL, labor)
+        : locus->regio ? genitor_tholum_in_solo(&petitio, &solum, labor)
+        : genitor_gignere(genitor, &petitio, labor);
     /* pixela communia: figura propria, imago semel in memoria */
     per (k = ZEPHYRUM; statua && texturae && k < texturarum
         && k < statua->texturarum && k < AMBULATOR_SCHISTI_TEXTURAE;
@@ -766,6 +770,13 @@ ambulator_graniti_incipere (
     g->solum  = *regio;
     formae = _copiam_incipere(g, &g->formae, FALSUM, piscina, loca,
         locorum, radius, operarii, dimissio, contextus);
+    /* petra eadem: tabulae semel in memoria */
+    si (formae)
+    {
+        g->strues.texturarum = g->formae.texturarum;
+        memcpy(g->strues.texturae, g->formae.texturae,
+            magnitudo(g->formae.texturae));
+    }
     strues = _copiam_incipere(g, &g->strues, VERUM, piscina, loca,
         locorum, radius, operarii, dimissio, contextus);
     redde formae || strues;

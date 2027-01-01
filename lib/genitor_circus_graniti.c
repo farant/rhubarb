@@ -497,9 +497,10 @@ _struere (
     q.exitus   = in_solo ? 0.0f : q.exitus;
     q.in_solo  = in_solo;
     memset(&m, ZEPHYRUM, magnitudo(m));
-    ultra      = q.radius * 1.14f + q.costae * 9.0f + 3.0f;
-    m.valores  = petitio->valores;
-    m.semen    = petitio->semen;
+    ultra       = q.radius * 1.14f + q.costae * 9.0f + 3.0f;
+    m.valores   = petitio->valores;
+    m.semen     = petitio->semen;
+    m.texturae  = petitio->texturae;
     m.summum     = stereometria_vector(ultra + q.alta
         / (in_solo ? EXTRA_PES : DECLIVITAS_EXTRA), q.alta * 1.1f,
         ultra + q.limen / DECLIVITAS_LIMINIS + 4.0f);
