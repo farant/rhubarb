@@ -63,3 +63,12 @@ too, 7 Potato. Nothing else gave a clear gain there.
 - Seen working in the simulator: wheel, surf, flyer, map pinch, grabbing a
   cliff, Let go, camp, skip, a saved character after a relaunch. Not tried:
   Leap, the skills table, Worlds, one-finger map drag, a real gamepad.
+
+## 2027-01-01, third note: sound packed
+
+`sonus <file> [seconds]` in tools/ios/ludi/*.txt now cuts the file: the ambient
+library reads only 45 s of a loop and 120 s of a voice file (SONUS_CIRCULI_MAXIMA,
+SONUS_VOCUM_MAXIMA; change both together). 648 MB became 48 MB. Loop lengths and
+voice counts are the same as from the originals, loudness within a few percent.
+In the simulator: +190 MB memory, same frame rate. nox_hiemis is amplified 100
+times, so its 16 bits may add a little hiss; nobody has listened yet.
