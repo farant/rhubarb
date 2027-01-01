@@ -5401,6 +5401,10 @@ _terrenum_parare (
             {
                 cursus->petrae.fontes_obscuri = FALSUM;
             }
+            si (optiones->terrenum.rupes_durae)
+            {
+                cursus->petrae.rupes_lenes = FALSUM;
+            }
             printf("insula: laminae schisti ad %.0f gradus cadunt\n",
                 (f64)cursus->petrae.directio);
         }
