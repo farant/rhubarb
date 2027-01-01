@@ -705,6 +705,45 @@ _chartam_aperire (
     redde VERUM;
 }
 
+/* mus et digiti punctis fenestrae loquuntur, charta pixelis metae */
+interior Eventus
+_eventum_chartae (
+              Cursus* cursus,
+    constans Eventus* e)
+{
+    Eventus fructus = *e;
+        i32 latitudo = ZEPHYRUM;
+        i32 altitudo = ZEPHYRUM;
+        i32 lata     = ZEPHYRUM;
+        i32 alta     = ZEPHYRUM;
+
+    fenestra_obtinere_magnitudinem(cursus->pro.fenestra, &latitudo,
+        &altitudo);
+    pictrix_magnitudo(cursus->pro.pictrix, &lata, &alta);
+    si (   latitudo == ZEPHYRUM || altitudo == ZEPHYRUM
+        || (lata == latitudo && alta == altitudo))
+    {
+        redde fructus;
+    }
+    si (e->genus == EVENTUS_MUS_ROTULA)
+    {
+        fructus.datum.rotula.x = e->datum.rotula.x * (s32)lata
+            / (s32)latitudo;
+        fructus.datum.rotula.y = e->datum.rotula.y * (s32)alta
+            / (s32)altitudo;
+    }
+    alioquin si (e->genus == EVENTUS_MUS_DEPRESSUS
+        || e->genus == EVENTUS_MUS_LIBERATUS
+        || e->genus == EVENTUS_MUS_MOTUS)
+    {
+        fructus.datum.mus.x = e->datum.mus.x * (s32)lata
+            / (s32)latitudo;
+        fructus.datum.mus.y = e->datum.mus.y * (s32)alta
+            / (s32)altitudo;
+    }
+    redde fructus;
+}
+
 /* Redde: VERUM si eventus chartae est */
 interior b32
 _clavem_chartae (
@@ -713,7 +752,9 @@ _clavem_chartae (
 {
     si (cursus->chartae_visus.patet)
     {
-        charta_visus_eventum(&cursus->chartae_visus, e);
+        Eventus chartae = _eventum_chartae(cursus, e);
+
+        charta_visus_eventum(&cursus->chartae_visus, &chartae);
         /* magnitudo fenestrae et focus etiam ceteris nuntiantur */
         redde e->genus == EVENTUS_CLAVIS_DEPRESSUS
             || e->genus == EVENTUS_CLAVIS_LIBERATUS
@@ -2151,8 +2192,7 @@ _moderamina_haurire (
     ModeramenNotitia notitia;
 
     /* digiti in vitro eandem linguam loquuntur ac moderamen verum */
-    dum (   ambulator_nexus_tactus_haurire(cursus, &notitia)
-         || proscaenium_notitiam_haurire(&cursus->pro, &notitia))
+    dum (ambulator_nexus_tactus_haurire(cursus, &notitia))
     {
         i32 bullae   = notitia.lectio.bullae;
         b32 capta    = FALSUM;
@@ -3837,8 +3877,8 @@ _superiora_pingere (
     {
         ambulator_aligerum_signum_pingere(&cursus->aliger,
             &cursus->ambulator.latus.lusor, (Mandata*)mandata, x, y,
-            latitudo, altitudo, cursus->ambulator.per_moderamen
-            ? "[A]" : "[E]");
+            latitudo, altitudo, cursus->tactus.activus ? NIHIL
+            : cursus->ambulator.per_moderamen ? "[A]" : "[E]");
     }
     si (!nummi && cursus->nummi_conspicui > 0.0f)
     {

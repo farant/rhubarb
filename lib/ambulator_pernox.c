@@ -604,6 +604,10 @@ _quaestionem_pingere (
         XL, XIII, ELECTA);
     _lineam(a, CXX, TABELLAE_Y + 26, "Yes", ita ? AURUM : CLARUS);
     _lineam(a, CC, TABELLAE_Y + 26, "No", ita ? CLARUS : AURUM);
+    si (a->per_digitum)
+    {
+        redde;    /* bullae in vitro "Yes" et "No" dicunt */
+    }
     _lineam(a, LATITUDO / II, TABELLAE_Y + 44, a->per_moderamen
         ? "[A] choose  [B] back" : "[Enter] choose  [Esc] back",
         PALLIDUS);

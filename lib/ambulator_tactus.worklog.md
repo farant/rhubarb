@@ -42,3 +42,24 @@ status each step, the wheel tap, and "Picture" -> `pictura_gradum_proximum`
 Middle picture (`pictura.media`): at x 247 z 1570 heading 300, 2796x1290 on the
 MacBook, mean frame 25 ms full, 14 without depth of field, 10 with scala 0.75
 too, 7 Potato. Nothing else gave a clear gain there.
+
+## 2027-01-01, second note: wired, character list, camp
+
+- Wiring lives in lib/ambulator_nexus_tactus.c. New modes: character list (4
+  button sets, as in the dungeon), camp night ("Skip").
+- `ambulator_pernoctem_rogare` and the wheel treat every button as held until
+  the next reading. Touch only sends a reading on change, so the first tap in a
+  freshly opened panel was lost. Now a table swapped BY A FINGER sends one
+  (empty) reading.
+- That reading must never be sent when a real gamepad opened the panel: it
+  clears the held button and the gamepad's next reading looks like a new press
+  (the camp question answered itself; found by tools/ambulator_iter.sh, which
+  plays with a gamepad). So: `digito` is set by fingers,
+  `moderamen_tactile_cedere` clears it on any real gamepad reading, and the
+  touch layer is silent unless touch is in use.
+- The map wants pixels, fingers and mouse come in window points:
+  `_eventum_chartae` scales. This also made the Mac mouse drag follow the
+  pointer on Retina.
+- Seen working in the simulator: wheel, surf, flyer, map pinch, grabbing a
+  cliff, Let go, camp, skip, a saved character after a relaunch. Not tried:
+  Leap, the skills table, Worlds, one-finger map drag, a real gamepad.

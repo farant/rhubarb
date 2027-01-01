@@ -1057,7 +1057,7 @@ charta_visum_pingere (
     si (v->per_digitum)
     {
         _monitum_pingere(v, III, "One finger  move      Two fingers"
-            "  closer, farther", (f32)altitudo * 0.965f, vis);
+            "  closer, farther", (f32)altitudo * 0.935f, vis);
     }
     alioquin si (v->per_moderamen)
     {

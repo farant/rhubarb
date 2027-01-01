@@ -393,6 +393,45 @@ _sectio_pictura (
     CREDO_AEQUALIS_I32(E.mundus, I);
 }
 
+interior vacuum
+_sectio_tangere (
+    CredoContextus* c)
+{
+    i32 titulus;
+
+    (vacuum)c;
+    CREDO_GRADUS("digitus figuram et nomen eligit, nihil creat");
+    CREDO_VERUM(ambulator_electio_aperire(&E, PRIMA, NIHIL));
+    ambulator_electio_tangere(&E, 250, 34);
+    CREDO_AEQUALIS_I32(E.persona, I);
+    titulus = E.titulus;
+    ambulator_electio_tangere(&E, 300, 128);
+    CREDO_AEQUALIS_I32(E.titulus, titulus + I);
+    ambulator_electio_tangere(&E, 210, 128);
+    CREDO_AEQUALIS_I32(E.titulus, titulus);
+    ambulator_electio_tangere(&E, 100, 34);      /* extra paginam */
+    ambulator_electio_tangere(&E, -V, -V);
+    CREDO_AEQUALIS_I32(E.persona, I);
+    CREDO_FALSUM(filum_existit(PRIMA));
+    CREDO_VERUM(_agere(ELECTIO_ACTIO_ELIGERE)
+        == AMBULATOR_ELECTIO_INTRAT);
+
+    CREDO_GRADUS("in indice: linea eligitur, ultima creationem aperit");
+    CREDO_VERUM(ambulator_electio_aperire(&E, PRIMA, NIHIL));
+    ambulator_electio_tangere(&E, 250, 100);     /* sub lineis */
+    ambulator_electio_tangere(&E, 250, 24);
+    CREDO_VERUM(E.modus == AMBULATOR_ELECTIO_INDEX);
+    CREDO_AEQUALIS_I32(E.electa, ZEPHYRUM);
+
+    CREDO_GRADUS("dum de seponenda quaeritur lineae tacent");
+    (vacuum)_agere(ELECTIO_ACTIO_SEPONERE);
+    ambulator_electio_tangere(&E, 250, 44);
+    CREDO_VERUM(E.modus == AMBULATOR_ELECTIO_SEPONENDA);
+    (vacuum)_agere(ELECTIO_ACTIO_REDIRE);
+    ambulator_electio_tangere(&E, 250, 44);
+    CREDO_VERUM(E.modus == AMBULATOR_ELECTIO_CREATIO);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "creatio", _sectio_creatio, _locum_parare, NIHIL, NIHIL, NIHIL },
     { "vetus", _sectio_vetus, _locum_parare, NIHIL, NIHIL, NIHIL },
@@ -401,6 +440,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "seponere", _sectio_seponere, _locum_parare, NIHIL, NIHIL,
         NIHIL },
     { "claves", _sectio_claves, _locum_parare, NIHIL, NIHIL, NIHIL },
+    { "tangere", _sectio_tangere, _locum_parare, NIHIL, NIHIL, NIHIL },
     { "pictura", _sectio_pictura, _locum_parare, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

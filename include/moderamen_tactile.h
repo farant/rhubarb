@@ -83,6 +83,11 @@ nomen structura {
                                                  * solum notat */
                                b32  vetus;      /* sinister ante tabulam
                                                  * hanc positus */
+                               b32  digito;     /* homo digito novissime
+                                                 * usus est, non
+                                                 * moderamine vero */
+                               b32  nova;       /* tabula digito mutata:
+                                                 * lectio semel datur */
                                b32  ictus;      /* nondum lectus */
                                f32  ictus_x;
                                f32  ictus_y;
@@ -108,6 +113,12 @@ moderamen_tactile_bullas_ponere (
            constans ModeramenTactileBulla* bullae,
                                       i32  numerus,
                                       i32  latentes);
+
+/* moderamen verum locutum est: tabula quae nunc mutatur lectionem vacuam
+ * non dat, ne bulla in eo tenta denuo pressa videatur */
+vacuum
+moderamen_tactile_cedere (
+    ModeramenTactile* m);
 
 /* medium bullae in fenestra huius mensurae */
 vacuum

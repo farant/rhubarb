@@ -93,6 +93,10 @@ hic_manens constans ModeramenTactileBulla QUAESTIONIS[] = {
     { "No", MODERAMEN_BULLA_DEXTRA, FALSUM, IMA, RUBER }
 };
 
+hic_manens constans ModeramenTactileBulla CASTRORUM[] = {
+    { "Skip", MODERAMEN_BULLA_INFERA, FALSUM, MAGNA, ATER }
+};
+
 /* digitus tabellam tegere non debet: parva, in marginibus */
 #define ELIGE  { "Choose", MODERAMEN_BULLA_INFERA, FALSUM, \
     TACTILE_ANCORA_DEXTRA, -72.0f, -84.0f, 36.0f, 0.0f, VIRIDIS }
@@ -107,6 +111,31 @@ hic_manens constans ModeramenTactileBulla ARTIUM[] = {
       TACTILE_ANCORA_DEXTRA, -72.0f, 90.0f, 14.0f, 16.0f, ATER },
     { "< Page", MODERAMEN_BULLA_UMERUS_SINISTER, FALSUM,
       TACTILE_ANCORA_SINISTRA, 72.0f, 90.0f, 14.0f, 16.0f, ATER }
+};
+
+/* INDEX PERSONARUM: digitus lineas ipsas tangit, bullae sub figura
+ * stant ut in hypogeis (harena_tactus.c). "Keep" ibi stat ubi
+ * "Remove": ictus geminus nihil tollit */
+#define PRIMARIA   TACTILE_ANCORA_MEDIA, -105.0f, -38.0f, 22.0f, 40.0f
+#define ALTERA     TACTILE_ANCORA_MEDIA, -232.0f, -38.0f, 18.0f, 28.0f
+
+hic_manens constans ModeramenTactileBulla PERSONARUM[] = {
+    { "Play", MODERAMEN_BULLA_INFERA, FALSUM, PRIMARIA, VIRIDIS },
+    { "Remove", MODERAMEN_BULLA_SINISTRA, FALSUM, ALTERA, ATER }
+};
+
+hic_manens constans ModeramenTactileBulla CREATIONIS[] = {
+    { "Start", MODERAMEN_BULLA_INFERA, FALSUM, PRIMARIA, VIRIDIS },
+    { "Back", MODERAMEN_BULLA_DEXTRA, FALSUM, ALTERA, CAERULUS }
+};
+
+hic_manens constans ModeramenTactileBulla CREATIONIS_PRIMAE[] = {
+    { "Start", MODERAMEN_BULLA_INFERA, FALSUM, PRIMARIA, VIRIDIS }
+};
+
+hic_manens constans ModeramenTactileBulla SEPONENDAE[] = {
+    { "Remove", MODERAMEN_BULLA_INFERA, FALSUM, PRIMARIA, RUBER },
+    { "Keep", MODERAMEN_BULLA_DEXTRA, FALSUM, ALTERA, VIRIDIS }
 };
 
 hic_manens constans ModeramenTactileBulla TABELLAE[] = {
@@ -129,7 +158,12 @@ hic_manens constans TactusTabula TABULAE[AMBULATOR_TACTUS_MODI] = {
     { ROTA_APERTA, NUMERUS(ROTA_APERTA) },
     { CHARTA_APERTA, NUMERUS(CHARTA_APERTA) },
     { QUAESTIONIS, NUMERUS(QUAESTIONIS) },
+    { CASTRORUM, NUMERUS(CASTRORUM) },
     { ARTIUM, NUMERUS(ARTIUM) },
+    { PERSONARUM, NUMERUS(PERSONARUM) },
+    { CREATIONIS, NUMERUS(CREATIONIS) },
+    { CREATIONIS_PRIMAE, NUMERUS(CREATIONIS_PRIMAE) },
+    { SEPONENDAE, NUMERUS(SEPONENDAE) },
     { TABELLAE, NUMERUS(TABELLAE) }
 };
 
@@ -137,8 +171,16 @@ AmbulatorTactusModus
 ambulator_tactus_modus (
     constans AmbulatorTactusStatus* status)
 {
+    si (status->personae)
+    {
+        redde status->seponenda ? AMBULATOR_TACTUS_SEPONENDA
+            : !status->creatio ? AMBULATOR_TACTUS_PERSONAE
+            : status->prima ? AMBULATOR_TACTUS_CREATIO_PRIMA
+            : AMBULATOR_TACTUS_CREATIO;
+    }
     redde status->rota ? AMBULATOR_TACTUS_ROTA
         : status->quaestio ? AMBULATOR_TACTUS_QUAESTIO
+        : status->castra ? AMBULATOR_TACTUS_CASTRA
         : status->charta ? AMBULATOR_TACTUS_CHARTA
         : status->artes ? AMBULATOR_TACTUS_ARTES
         : status->tabella ? AMBULATOR_TACTUS_TABELLA
@@ -164,7 +206,10 @@ _sine_baculo (
 {
     redde modus == AMBULATOR_TACTUS_ROTA
         || modus == AMBULATOR_TACTUS_CHARTA
-        || modus == AMBULATOR_TACTUS_QUAESTIO;
+        || modus == AMBULATOR_TACTUS_QUAESTIO
+        || modus == AMBULATOR_TACTUS_CASTRA
+        || (modus >= AMBULATOR_TACTUS_PERSONAE
+            && modus <= AMBULATOR_TACTUS_SEPONENDA);
 }
 
 i32

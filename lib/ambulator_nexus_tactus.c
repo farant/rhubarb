@@ -57,8 +57,19 @@ ambulator_nexus_tactus_haurire (
               Cursus* cursus,
     ModeramenNotitia* notitia)
 {
-    redde ambulator_tactum_haurire(&cursus->tactus,
-        fenestra_tempus_ms(), notitia);
+    /* sine vitro tacet: lectio aliena bullas moderaminis veri solveret */
+    si (   cursus->tactus.activus
+        && ambulator_tactum_haurire(&cursus->tactus,
+               fenestra_tempus_ms(), notitia))
+    {
+        redde VERUM;
+    }
+    si (!proscaenium_notitiam_haurire(&cursus->pro, notitia))
+    {
+        redde FALSUM;
+    }
+    moderamen_tactile_cedere(&cursus->tactus.tactile);
+    redde VERUM;
 }
 
 interior vacuum
@@ -76,13 +87,24 @@ _statum_legere (
     }
     s->rota      = rota_patet(&cursus->rota.rota);
     s->quaestio  = cursus->pernox.pernox.status == PERNOX_ROGAT;
+    s->castra    = !s->quaestio
+        && ambulator_pernox_tenet(&cursus->pernox);
     s->charta    = cursus->chartae_visus.patet;
     s->artes     = cursus->artium.arbor.patet;
-    s->tabella   = cursus->in_electione || ambulator_index_patet(cursus)
+    s->tabella   = cursus->in_horto || ambulator_index_patet(cursus)
         || ambulator_stelae_tenet(&cursus->stelae);
     s->in_unda   = ambulator_unda_tenet(&cursus->unda);
     s->scandit   = cursus->scansio_valet
         && ambulator_scansio_tenet(&cursus->scansio);
+    si (cursus->in_electione && !cursus->in_horto && cursus->electio)
+    {
+        constans AmbulatorElectio* e = cursus->electio;
+
+        s->personae   = VERUM;
+        s->creatio    = e->modus == AMBULATOR_ELECTIO_CREATIO;
+        s->prima      = e->servata.numerus == ZEPHYRUM;
+        s->seponenda  = e->modus == AMBULATOR_ELECTIO_SEPONENDA;
+    }
     si (cursus->aliger_valet)
     {
         s->volat           = ambulator_aliger_tenet(&cursus->aliger);
@@ -92,14 +114,14 @@ _statum_legere (
     }
 }
 
-/* ictus: puncta fenestrae -> pixela metae -> pixela tabulae rotae */
-interior vacuum
-_rotam_tangere (
-    Cursus* cursus,
-       f32  x,
-       f32  y)
+/* ictus: puncta fenestrae -> pixela metae -> pixela @tabulae */
+interior b32
+_in_tabulam (
+              constans Cursus* cursus,
+    constans TabulaPixelorum* tabula,
+                         f32* x,
+                         f32* y)
 {
-    constans TabulaPixelorum* tabula = cursus->rota.tabula;
                          i32  latitudo;
                          i32  altitudo;
                          i32  lata;
@@ -116,13 +138,13 @@ _rotam_tangere (
                &sedes[II], &sedes[III])
         || sedes[II] == ZEPHYRUM || sedes[III] == ZEPHYRUM)
     {
-        redde;
+        redde FALSUM;
     }
-    x = (x * (f32)lata / (f32)latitudo - (f32)sedes[ZEPHYRUM])
+    *x = (*x * (f32)lata / (f32)latitudo - (f32)sedes[ZEPHYRUM])
         * (f32)tabula->latitudo / (f32)sedes[II];
-    y = (y * (f32)alta / (f32)altitudo - (f32)sedes[I])
+    *y = (*y * (f32)alta / (f32)altitudo - (f32)sedes[I])
         * (f32)tabula->altitudo / (f32)sedes[III];
-    ambulator_rotam_tangere(&cursus->rota, (s32)x, (s32)y);
+    redde VERUM;
 }
 
 vacuum
@@ -136,14 +158,34 @@ ambulator_nexus_tactus_curare (
     _statum_legere(cursus, &status);
     /* ictus semper hauritur: vetus rotam postea apertam non tangit */
     si (   moderamen_tactile_ictum(&cursus->tactus.tactile, &x, &y)
-        && status.rota && cursus->pro.pictrix)
+        && (status.rota || status.personae) && cursus->pro.pictrix
+        && _in_tabulam(cursus, status.rota ? cursus->rota.tabula
+            : cursus->artium.scriptura, &x, &y))
     {
-        _rotam_tangere(cursus, x, y);
+        si (status.rota)
+        {
+            ambulator_rotam_tangere(&cursus->rota, (s32)x, (s32)y);
+        }
+        alioquin
+        {
+            ambulator_electio_tangere(cursus->electio, (s32)x, (s32)y);
+            _statum_legere(cursus, &status);
+        }
         ambulator_pingendum_ponere(&cursus->ambulator);
     }
     si (status.rota)
     {
         cursus->rota.per_digitum = cursus->tactus.activus;
+    }
+    si (cursus->electio)
+    {
+        cursus->electio->per_digitum = cursus->tactus.activus;
+    }
+    cursus->pernox.per_digitum = cursus->tactus.activus;
+    si (   status.charta && cursus->tactus.activus
+        && cursus->tactus.modus != AMBULATOR_TACTUS_CHARTA)
+    {
+        cursus->chartae_visus.per_digitum = VERUM;
     }
     ambulator_tactum_modum_ponere(&cursus->tactus, &status);
 }

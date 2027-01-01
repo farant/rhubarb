@@ -338,6 +338,7 @@ harena_fenestra_curare (
     _tactum_haurire(f, (s64)fenestra_tempus_ms());
     dum (proscaenium_notitiam_haurire(&f->pro, &notitia))
     {
+        moderamen_tactile_cedere(&f->tactile);
         si (   notitia.genus == MODERAMEN_NOTITIA_MUTATA
             && notitia.lectio.bullae != ZEPHYRUM)
         {

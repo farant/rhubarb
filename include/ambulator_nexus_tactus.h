@@ -10,8 +10,7 @@
  * USUS (ansa ludi, tools/ambulator.c):
  *   eventu quoque:     si (ambulator_nexus_tactus_eventum(cursus, &e))
  *                          perge;
- *   ante moderamina:   dum (ambulator_nexus_tactus_haurire(cursus, &n)
- *                          || ...)
+ *   moderamina omnia:  dum (ambulator_nexus_tactus_haurire(cursus, &n))
  *   per gradum:        ambulator_nexus_tactus_curare(cursus);
  *   ante praesentare:  ambulator_nexus_tactus_pingere(cursus);
  */
@@ -47,6 +46,7 @@ ambulator_nexus_tactus_eventum (
               Cursus* cursus,
     constans Eventus* e);
 
+/* notitia proxima: digitorum, deinde moderaminum verorum */
 b32
 ambulator_nexus_tactus_haurire (
               Cursus* cursus,

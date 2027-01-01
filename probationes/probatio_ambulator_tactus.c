@@ -137,6 +137,28 @@ _sectio_status (
         == MODERAMEN_TACTILE_BACULUS_LATET);
     s.rota = VERUM;
     CREDO_VERUM(ambulator_tactus_modus(&s) == AMBULATOR_TACTUS_ROTA);
+
+    CREDO_GRADUS("nox ad focum: una bulla, baculus abest");
+    memset(&s, ZEPHYRUM, magnitudo(s));
+    s.castra = VERUM;
+    CREDO_VERUM(ambulator_tactus_modus(&s) == AMBULATOR_TACTUS_CASTRA);
+    CREDO_VERUM(ambulator_tactus_latentes(&s)
+        == MODERAMEN_TACTILE_BACULUS_LATET);
+
+    CREDO_GRADUS("index personarum ceteris praeit");
+    s.personae = VERUM;
+    CREDO_VERUM(ambulator_tactus_modus(&s)
+        == AMBULATOR_TACTUS_PERSONAE);
+    s.creatio = VERUM;
+    CREDO_VERUM(ambulator_tactus_modus(&s)
+        == AMBULATOR_TACTUS_CREATIO);
+    s.prima = VERUM;
+    CREDO_VERUM(ambulator_tactus_modus(&s)
+        == AMBULATOR_TACTUS_CREATIO_PRIMA);
+    s.creatio    = FALSUM;
+    s.seponenda  = VERUM;
+    CREDO_VERUM(ambulator_tactus_modus(&s)
+        == AMBULATOR_TACTUS_SEPONENDA);
 }
 
 interior Eventus
@@ -232,6 +254,51 @@ _sectio_tenta (
     CREDO_VERUM((_lectio(&t).bullae & salit) == ZEPHYRUM);
 }
 
+/* tabella quae ictu aperitur omnia tenta putat: lectio vacua ante
+ * digitum primum venire debet */
+interior vacuum
+_sectio_nova (
+    CredoContextus* c)
+{
+          AmbulatorTactus t;
+    AmbulatorTactusStatus s;
+         ModeramenNotitia n;
+
+    (vacuum)c;
+    memset(&t, ZEPHYRUM, magnitudo(t));
+    memset(&s, ZEPHYRUM, magnitudo(s));
+    moderamen_tactile_initiare(&t.tactile);
+    ambulator_tactum_modum_ponere(&t, &s);
+    (vacuum)_lectio(&t);
+    CREDO_FALSUM(ambulator_tactum_haurire(&t, M, &n));
+
+    CREDO_GRADUS("moderamine vero aperta: vitrum tacet");
+    s.quaestio = VERUM;
+    ambulator_tactum_modum_ponere(&t, &s);
+    CREDO_FALSUM(ambulator_tactum_haurire(&t, M, &n));
+
+    CREDO_GRADUS("digito aperta: lectio vacua semel venit");
+    s.quaestio = FALSUM;
+    ambulator_tactum_modum_ponere(&t, &s);
+    CREDO_VERUM(_tangere(&t, EVENTUS_MUS_DEPRESSUS, I, "More"));
+    (vacuum)_lectio(&t);
+    CREDO_VERUM(_tangere(&t, EVENTUS_MUS_LIBERATUS, I, "More"));
+    (vacuum)_lectio(&t);
+    s.quaestio = VERUM;
+    ambulator_tactum_modum_ponere(&t, &s);
+    CREDO_VERUM(ambulator_tactum_haurire(&t, M, &n));
+    CREDO_VERUM(n.genus == MODERAMEN_NOTITIA_MUTATA);
+    CREDO_VERUM(n.lectio.bullae == ZEPHYRUM);
+    ambulator_tactum_modum_ponere(&t, &s);
+    CREDO_FALSUM(ambulator_tactum_haurire(&t, M, &n));
+
+    CREDO_GRADUS("moderamen verum post digitum cedere iubet");
+    moderamen_tactile_cedere(&t.tactile);
+    s.quaestio = FALSUM;
+    ambulator_tactum_modum_ponere(&t, &s);
+    CREDO_FALSUM(ambulator_tactum_haurire(&t, M, &n));
+}
+
 interior vacuum
 _sectio_charta (
     CredoContextus* c)
@@ -277,6 +344,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "loci", _sectio_loci, NIHIL, NIHIL, NIHIL, NIHIL },
     { "status", _sectio_status, NIHIL, NIHIL, NIHIL, NIHIL },
     { "tenta", _sectio_tenta, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "nova", _sectio_nova, NIHIL, NIHIL, NIHIL, NIHIL },
     { "charta", _sectio_charta, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

@@ -46,7 +46,12 @@ nomen enumeratio {
     AMBULATOR_TACTUS_ROTA,
     AMBULATOR_TACTUS_CHARTA,
     AMBULATOR_TACTUS_QUAESTIO,       /* castra: manere aut non */
+    AMBULATOR_TACTUS_CASTRA,         /* nox ad focum */
     AMBULATOR_TACTUS_ARTES,          /* tabella artium */
+    AMBULATOR_TACTUS_PERSONAE,       /* index personarum */
+    AMBULATOR_TACTUS_CREATIO,
+    AMBULATOR_TACTUS_CREATIO_PRIMA,  /* nulla servata: nemo redit */
+    AMBULATOR_TACTUS_SEPONENDA,      /* tollere aut servare */
     AMBULATOR_TACTUS_TABELLA,        /* index quilibet: elige, redi */
     AMBULATOR_TACTUS_MODI
 } AmbulatorTactusModus;
@@ -56,9 +61,14 @@ nomen enumeratio {
 nomen structura {
     b32 rota;
     b32 quaestio;
+    b32 castra;
     b32 charta;
     b32 artes;
     b32 tabella;
+    b32 personae;        /* index personarum ante mundum ... */
+    b32 creatio;         /* ... persona nova creatur */
+    b32 prima;           /* ... et nulla servata est */
+    b32 seponenda;
     b32 in_unda;
     b32 volat;           /* machina volante vehitur ... */
     b32 in_solo;         /* ... quae in terra stat: descendi potest */

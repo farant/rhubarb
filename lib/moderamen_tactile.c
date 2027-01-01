@@ -71,6 +71,9 @@ moderamen_tactile_bullas_ponere (
     }
     si (bullae != m->bullae)
     {
+        /* tabella ictu aperta bullas priores tentas putat donec lectio
+         * venit: sine hac ictus primus periret */
+        m->nova   = m->digito;
         m->ictus  = FALSUM;
         m->vetus  = m->sinister.tentus;
         baculus_digiti_initiare(&m->otiosus);
@@ -78,6 +81,14 @@ moderamen_tactile_bullas_ponere (
     m->bullae    = bullae;
     m->numerus   = numerus;
     m->latentes  = latentes;
+}
+
+vacuum
+moderamen_tactile_cedere (
+    ModeramenTactile* m)
+{
+    m->digito  = FALSUM;
+    m->nova    = FALSUM;
 }
 
 vacuum
@@ -281,6 +292,7 @@ moderamen_tactile_eventum_accipere (
     {
         redde FALSUM;
     }
+    m->digito  = VERUM;
     indicator  = eventus->datum.mus.indicator;
     x          = (f32)eventus->datum.mus.x;
     y          = (f32)eventus->datum.mus.y;
@@ -404,7 +416,8 @@ moderamen_tactile_haurire (
     }
     _lectionem_struere(m, tempus, &lectio);
     m->pulsus = ZEPHYRUM;            /* vocatio proxima solvit */
-    si (   lectio.bullae     == m->lectio.bullae
+    si (   !m->nova
+        && lectio.bullae     == m->lectio.bullae
         && lectio.sinister_x == m->lectio.sinister_x
         && lectio.sinister_y == m->lectio.sinister_y
         && lectio.dexter_x   == m->lectio.dexter_x
@@ -412,6 +425,7 @@ moderamen_tactile_haurire (
     {
         redde FALSUM;
     }
+    m->nova          = FALSUM;
     m->lectio        = lectio;
     notitia->genus   = MODERAMEN_NOTITIA_MUTATA;
     notitia->lectio  = lectio;

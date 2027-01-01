@@ -25,6 +25,9 @@
 #define ORDINIS_SPATIUM   19
 #define ORDINIS_LITTERAE  17           /* quot in linea capiantur */
 #define SCAENAE_MEDIUM    100
+#define NOMINIS_ALTITUDO  24           /* "Name" et nomen sub eo */
+#define FIGURAE_SPATIUM   ((NOMINIS_Y - III - ORDO_PRIMUS) \
+    / PERSONAE_LUDI)
 
 #define ALBUS       RGB(250, 250, 240)
 #define CLARUS      RGB(200, 208, 212)
@@ -506,6 +509,47 @@ ambulator_electio_curare (
     redde exitus;
 }
 
+vacuum
+ambulator_electio_tangere (
+    AmbulatorElectio* e,
+                 s32  x,
+                 s32  y)
+{
+    s32 linea;
+
+    si (   x < PAGINA_X || x >= PAGINA_X + PAGINA_LATITUDO
+        || y < ORDO_PRIMUS - II || y >= PAGINA_Y + PAGINA_ALTITUDO
+        || e->modus == AMBULATOR_ELECTIO_SEPONENDA)
+    {
+        redde;
+    }
+    e->monitum  = NIHIL;
+    linea       = y - (ORDO_PRIMUS - II);
+    si (e->modus == AMBULATOR_ELECTIO_INDEX)
+    {
+        linea /= ORDINIS_SPATIUM;
+        si (linea < (s32)_linearum(e))
+        {
+            e->electa = (i32)linea;
+            si (!_servatum(e))
+            {
+                _creationem_aperire(e, FALSUM);
+            }
+        }
+        redde;
+    }
+    linea /= FIGURAE_SPATIUM;
+    si (linea < (s32)PERSONAE_LUDI)
+    {
+        e->persona = (i32)linea;
+    }
+    alioquin si (y >= NOMINIS_Y && y < NOMINIS_Y + NOMINIS_ALTITUDO)
+    {
+        e->titulus = (e->titulus + (x < PAGINA_X + PAGINA_LATITUDO / II
+            ? PERSONARUM_NOMINA - I : I)) % PERSONARUM_NOMINA;
+    }
+}
+
 
 /* ==================================================
  * Pictura
@@ -621,6 +665,14 @@ _indicem_pingere (
     }
 }
 
+/* bullae in vitro sub textu locum petunt */
+interior i32
+_sub_figura (
+    constans AmbulatorElectio* e)
+{
+    redde e->per_digitum ? 129 : 137;
+}
+
 /* sub figura: nomen, figura, quid habeat */
 interior vacuum
 _spectatam_pingere (
@@ -638,13 +690,13 @@ _spectatam_pingere (
     }
     si (!c)
     {
-        _medium(p, SCAENAE_MEDIUM, 137, AURUM,
+        _medium(p, SCAENAE_MEDIUM, _sub_figura(e), AURUM,
             ambulator_electio_titulus(s));
         redde;
     }
     sprintf(textus, "%.20s, level %d", ambulator_electio_titulus(s),
         experientia_gradus(&s->visum.p.artes));
-    _medium(p, SCAENAE_MEDIUM, 137, AURUM, textus);
+    _medium(p, SCAENAE_MEDIUM, _sub_figura(e), AURUM, textus);
     k = (i32)sprintf(textus, "%ld %s", (longus)c->nummi,
         peculium_nummi_titulus(c->nummi));
     si (c->res[PECULIUM_ASSECLA] > ZEPHYRUM)
@@ -653,7 +705,7 @@ _spectatam_pingere (
             (longus)c->res[PECULIUM_ASSECLA],
             c->res[PECULIUM_ASSECLA] == I ? "seedling" : "seedlings");
     }
-    _medium(p, SCAENAE_MEDIUM, 146, CLARUS, textus);
+    _medium(p, SCAENAE_MEDIUM, _sub_figura(e) + IX, CLARUS, textus);
 }
 
 /* sub qualitate picturae: mundus in quem persona ibit */
@@ -664,7 +716,8 @@ _mundum_pingere (
 {
     character linea[LXXX];
 
-    si (e->mundorum <= I || e->modus != AMBULATOR_ELECTIO_INDEX)
+    si (   e->mundorum <= I || e->per_digitum
+        || e->modus != AMBULATOR_ELECTIO_INDEX)
     {
         redde;
     }
@@ -680,7 +733,8 @@ _qualitatem_pingere (
 {
     character linea[LXXX];
 
-    si (!e->pictura || e->modus != AMBULATOR_ELECTIO_INDEX)
+    si (   !e->pictura || e->per_digitum
+        || e->modus != AMBULATOR_ELECTIO_INDEX)
     {
         redde;
     }
@@ -697,8 +751,7 @@ _creationem_pingere (
           i32 medium = PAGINA_X + PAGINA_LATITUDO / II;
     character textus[LXXX];
           i32 k;
-          i32 spatium = (NOMINIS_Y - III - ORDO_PRIMUS)
-              / PERSONAE_LUDI;
+          i32 spatium = FIGURAE_SPATIUM;
 
     _campum(p, PAGINA_X, PAGINA_Y, PAGINA_LATITUDO, PAGINA_ALTITUDO,
         PAGINA);
@@ -724,8 +777,9 @@ _creationem_pingere (
         _medium(p, medium, 148, PALLIDUS, "Acorns, seedlings");
         _medium(p, medium, 157, PALLIDUS, "and skills stay");
     }
-    _medium(p, SCAENAE_MEDIUM, 137, AURUM, nomen_personae(e->titulus));
-    _medium(p, SCAENAE_MEDIUM, 146, CLARUS,
+    _medium(p, SCAENAE_MEDIUM, _sub_figura(e), AURUM,
+        nomen_personae(e->titulus));
+    _medium(p, SCAENAE_MEDIUM, _sub_figura(e) + IX, CLARUS,
         persona_ludi(e->persona)->monstrandus);
 }
 
@@ -736,6 +790,15 @@ _monita_pingere (
 {
     b32 b = e->per_moderamen;
 
+    si (e->per_digitum)
+    {
+        si (e->modus == AMBULATOR_ELECTIO_SEPONENDA || e->monitum)
+        {
+            _medium(p, SCAENAE_MEDIUM, 147, RUBER, e->monitum
+                ? e->monitum : "Remove from this list?");
+        }
+        redde;
+    }
     si (e->modus == AMBULATOR_ELECTIO_CREATIO)
     {
         _medium(p, SCAENAE_MEDIUM, 157, CLARUS,
