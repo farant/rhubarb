@@ -3,10 +3,10 @@
  * baculum nodosum cum lanterna, cauda anulata
  *
  * Partes solae (heros_partes.h); figura ipsa ex
- * Partes solae (heros_partes.h); figura ipsa ex
  * heroes/dragon_wizard.stml fit. "vestis" (iaccus) et
  * "manicae_latae" demi possunt: toga sub eis sine manicis est, bracchia
  * nuda et squamosa.
+ *
  * USUS:
  *   heros_partem_invenire("draco.vestis", XII, &genus);
  */
