@@ -69,8 +69,53 @@ _sectio_parare (
     CREDO_FALSUM(sonus_brevis_parare(&s, NIHIL, p, III, &a));
 }
 
+interior vacuum
+_sectio_concursus (
+    CredoContextus* c)
+{
+    SonusConcursus turba;
+               s64 licet[II];
+               s64 t        = (s64)SONUS_FREQUENTIA;
+               s64 secunda  = (s64)SONUS_FREQUENTIA;
+               f32 prior;
+               f32 lucrum;
+               i32 k;
+
+    (vacuum)c;
+    memset(&turba, ZEPHYRUM, magnitudo(turba));
+    memset(licet, ZEPHYRUM, magnitudo(licet));
+
+    CREDO_GRADUS("ictus solus plene sonat, statim iteratus tacet");
+    CREDO_VERUM(sonus_concursus_lucrum(&turba, &licet[ZEPHYRUM],
+        t, 1.0f) == 1.0f);
+    CREDO_VERUM(sonus_concursus_lucrum(&turba, &licet[ZEPHYRUM],
+        t + secunda / C, 1.0f) == 0.0f);
+
+    CREDO_GRADUS("alius sonus eodem tempore sonat, sed lenior");
+    prior = sonus_concursus_lucrum(&turba, &licet[I], t, 1.0f);
+    CREDO_VERUM(prior > 0.3f && prior < 0.9f);
+
+    CREDO_GRADUS("turba continua: lenis, numquam muta");
+    per (k = I; k <= XL; k++)
+    {
+        lucrum = sonus_concursus_lucrum(&turba, &licet[k % II],
+            t + (s64)k * secunda / VIII, 1.0f);
+        CREDO_VERUM(lucrum > 0.2f && lucrum < 0.9f);
+    }
+
+    CREDO_GRADUS("post silentium iterum plene");
+    t += XV * secunda;
+    CREDO_VERUM(sonus_concursus_lucrum(&turba, &licet[ZEPHYRUM], t,
+        1.0f) > 0.99f);
+
+    CREDO_GRADUS("horologium denuo incipit: non tacet");
+    CREDO_VERUM(sonus_concursus_lucrum(&turba, &licet[ZEPHYRUM],
+        ZEPHYRUM, 1.0f) == 1.0f);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "parare", _sectio_parare, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "concursus", _sectio_concursus, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 
