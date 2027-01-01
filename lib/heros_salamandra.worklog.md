@@ -40,3 +40,15 @@ Built from Fran's turnaround (front, oblique, side, back), not in any game yet.
 - The kit's test stage (`heros_theatrum`) found toes longer than the common
   foot dipping into the floor, and the right foot sliding in the swing. Toes
   are about a fifth shorter now, and the swing lifts that foot.
+
+## 2027-01-01 - long-idle moves, and into the game
+
+- Two `<otium>` in heroes/salamander.stml. In pala_nititur the blade must
+  stay outside the head: baculum x about -1.4, else it covers the face
+  seen from in front. In vitra_terget the left hand keeps the poker; it
+  has to reach z 0.70 to 0.76 and y 2.87 to 2.97 to touch the lenses.
+- After every change of the sheet: tools/heroes_infigere.sh.
+- Jab: the left foot now lifts in the step (heros_motus.c). The test stage
+  still reports some sliding in attack_1, attack_2 and attack_3.
+- Hidden game on the mini: needs `-volumen` (no rhubarb-assets there), and
+  X attacks only with `-pugna 1`; with 0 it changes the season.
