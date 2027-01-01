@@ -387,11 +387,62 @@ _sectio_aer (
     ambulator_pedes_destruere(NIHIL);
 }
 
+/* ossa sola eadem sunt ac sceletus totus; tonnae tantum absunt */
+interior vacuum
+_sectio_ossa (
+    CredoContextus* ctx)
+{
+    hic_manens constans character* constans VIAE[IV] = {
+        "statuae/fox-remade.glb", "statuae/raccoon-remade.glb",
+        "statuae/mushroom-remade.glb", "statuae/rabbit-remade.glb"
+    };
+    i32 k;
+
+    (vacuum)ctx;
+    per (k = ZEPHYRUM; k < IV; k++)
+    {
+                 Statua* s       = _figura(VIAE[k]);
+                 chorda* tituli;
+               Sceletus  totus;
+               Sceletus  ossa;
+                    i32  n;
+         memoriae_index  nodi    = (memoriae_index)s->nodorum;
+
+        tituli = (chorda*)piscina_allocare(piscina_suitae,
+            nodi * magnitudo(chorda));
+        per (n = ZEPHYRUM; n < s->nodorum; n++)
+        {
+            tituli[n] = chorda_ex_literis(heros_articuli_titulus(n),
+                piscina_suitae);
+        }
+        CREDO_VERUM(sceletus_legere(&totus, s, tituli,
+            piscina_suitae));
+        CREDO_VERUM(sceletus_ossa_legere(&ossa, s, tituli,
+            piscina_suitae));
+        CREDO_VERUM(totus.corpus.adest && totus.caput.adest);
+        CREDO_VERUM(!ossa.corpus.adest && !ossa.caput.adest);
+        CREDO_VERUM(memcmp(ossa.quies, totus.quies,
+            nodi * magnitudo(StereometriaMatrix)) == ZEPHYRUM);
+        CREDO_VERUM(memcmp(ossa.pondera, totus.pondera,
+            nodi * magnitudo(f32)) == ZEPHYRUM);
+        CREDO_VERUM(memcmp(ossa.media, totus.media,
+            nodi * magnitudo(StereometriaVector)) == ZEPHYRUM);
+        /* cetera: indices et tonnae aequantur, deinde totum */
+        ossa.quies    = totus.quies;
+        ossa.pondera  = totus.pondera;
+        ossa.media    = totus.media;
+        ossa.corpus   = totus.corpus;
+        ossa.caput    = totus.caput;
+        CREDO_VERUM(memcmp(&ossa, &totus, magnitudo(ossa)) == ZEPHYRUM);
+    }
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "vulpes", _sectio_vulpes, NIHIL, NIHIL, NIHIL, NIHIL },
     { "procyon", _sectio_procyon, NIHIL, NIHIL, NIHIL, NIHIL },
     { "fungus", _sectio_fungus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "aer", _sectio_aer, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "ossa", _sectio_ossa, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 
