@@ -2118,6 +2118,11 @@ terrenum_res_cellae (
             redde FALSUM;
         }
     }
+    alioquin si (regio->nudum && regio->nudum(regio->nudi_datum, x, z)
+                 < TERRENUM_NUDUM_RERUM)
+    {
+        redde FALSUM;
+    }
 
     /* via trita: nihil in ea; arbores comam supra eam extendunt, sed
      * truncus et saxa a margine absunt */

@@ -27,6 +27,11 @@
 /* angulus tabulae iacentis: ibi tapes, non linea */
 #define IACENS          0.72f
 
+/* facies laminis parallela: cosinus; et quam prope rimam iaceat ut in
+ * ipsa rima esse censeatur (reticulum tantum tremit) */
+#define PARALLELA       0.97f
+#define RIMAE_TREMOR    0.15f
+
 #define ANGULI_MAXIMI   X
 #define LACUNAE_MAXIMAE VIII
 #define LACUNA_LATERA   IX
@@ -234,7 +239,42 @@ _exitum_legere (
     redde VERUM;
 }
 
-/* vitta: sub rima, versus imum angustior, marginibus undosis */
+/* planum quod in RIMA ipsa iacet (tabulae summum) sectioni rimae
+ * parallelum est: secatio secundum locum eius maculas ex tremore
+ * reticuli faceret. Tota ergo facies intra vittam est aut extra; aqua
+ * SUB rima exit, ergo summum tabulae rimae suae siccum manet.
+ * Redde: -I facies in nulla rima, 0 extra vittam, I intra */
+interior s32
+_in_rima (
+    constans GranitumIuncturae* iuncturae,
+               constans Exitus* e,
+            StereometriaVector  normalis,
+                           f32  locus)
+{
+    f32 c = stereometria_productum(normalis, iuncturae->normales[II]);
+    s32 j = (s32)floor((f64)(locus / iuncturae->spatia[II]));
+    s32 k;
+
+    si (c < PARALLELA && c > -PARALLELA)
+    {
+        redde -I;
+    }
+    per (k = j - I; k <= j + II; k++)
+    {
+        f32 rima  = granitum_iuncturae_locus(iuncturae, II, k);
+        f32 d     = locus - rima;
+
+        si (d < RIMAE_TREMOR && d > -RIMAE_TREMOR)
+        {
+            redde rima < e->summum - RIMAE_TREMOR
+                && rima > e->summum - e->descensus ? I : ZEPHYRUM;
+        }
+    }
+    redde -I;
+}
+
+/* vitta: sub rima, versus imum angustior, marginibus undosis.
+ * @tota: facies in rima iacet, secundum locum non secatur */
 interior vacuum
 _vittam_struere (
                       Collector* c,
@@ -244,6 +284,7 @@ _vittam_struere (
              StereometriaVector  normalis,
                             f32  semilatus,
                             f32  ante,
+                            b32  tota,
                              i8  genus)
 {
     StereometriaVector p[ANGULI_MAXIMI];
@@ -253,9 +294,12 @@ _vittam_struere (
                    i32 numerus  = III;
 
     memcpy(p, t, III * magnitudo(StereometriaVector));
-    numerus  = _secare(p, numerus, n, e->summum - e->descensus);
-    numerus  = _secare(p, numerus, stereometria_scalare(n, -1.0f),
-        -e->summum);
+    si (!tota)
+    {
+        numerus  = _secare(p, numerus, n, e->summum - e->descensus);
+        numerus  = _secare(p, numerus, stereometria_scalare(n, -1.0f),
+            -e->summum);
+    }
     /* dimidia latitudo: semilatus + k * (locus - summum) */
     numerus  = _secare(p, numerus, stereometria_addere(d,
         stereometria_scalare(n, k)), e->medium - semilatus
@@ -438,6 +482,7 @@ terrenum_umorem_struere (
         {
             Exitus e;
                f32 distantia;
+               s32 rima;
 
             si (!_exitum_legere(&iuncturae, columna, j, semen, &e))
             {
@@ -453,8 +498,14 @@ terrenum_umorem_struere (
             /* iuxta aquam muscus densior */
             humor += 0.45f * _fascia(1.0f - (distantia - e.semilatus)
                 / 1.8f);
+            rima = _in_rima(&iuncturae, &e, n, locus);
+            si (rima == ZEPHYRUM)
+            {
+                perge;
+            }
             _vittam_struere(&c, &iuncturae, &e, t, n, e.semilatus,
-                MADOR_ANTE, (i8)(genus == TERRENUM_MOLES_LAMINA
+                MADOR_ANTE, rima > ZEPHYRUM,
+                (i8)(genus == TERRENUM_MOLES_LAMINA
                     ? TERRENUM_UMOR_MADOR_LAMINAE
                     : TERRENUM_UMOR_MADOR_FRACTURAE));
             si (!e.fons)
@@ -466,7 +517,7 @@ terrenum_umorem_struere (
             si (n.y < 0.5f)
             {
                 _vittam_struere(&c, &iuncturae, &e, t, n,
-                    0.14f * e.semilatus, AQUA_ANTE,
+                    0.14f * e.semilatus, AQUA_ANTE, rima > ZEPHYRUM,
                     TERRENUM_UMOR_AQUA);
             }
             /* pes: infimum filum prope solum lacunam facit, semel */

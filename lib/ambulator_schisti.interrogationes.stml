@@ -1,0 +1,44 @@
+<interrogationes unitas="ambulator_schisti">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I put the schist fins and ridges of the island into the walkable world?
+    <responsum symbolum="ambulator_schisti_incipere ambulator_schisti_regioni_dare ambulator_schisti_omnia ambulator_schisti_curare" via="include/ambulator_schisti.h">Call
+      ambulator_schisti_incipere with the places from
+      orbis_insulae_loca, then ambulator_schisti_regioni_dare before any
+      tile is built, so that no tree or boulder grows through a shape.
+      Call ambulator_schisti_omnia before the first tiles and
+      ambulator_schisti_curare every frame. When it returns VERUM, hand
+      picturae, gressus and numerus to the tiles again.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does a schist shape float, or stand lower than its place says?
+    <responsum symbolum="ambulator_schisti_locum_ponere AmbulatorSchistiLocus" via="include/ambulator_schisti.h">Neither
+      should happen. The foot lies below the lowest ground under the
+      footprint and the shape is made taller by the same amount. Where
+      the generator cannot make it that tall, the shape gets shorter in
+      length, or the place is left empty.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why is a schist shape missing although I stand next to its place?
+    <responsum symbolum="AmbulatorSchisti AMBULATOR_SCHISTI_VICINAE" via="include/ambulator_schisti.h">Three
+      reasons: the ground there is too steep (the place has valet
+      FALSUM or was never stored), a castle covers the place, or twelve
+      nearer shapes hold all the places for drawing; omissae counts
+      those.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do the schist shapes show up from far away?
+    <responsum symbolum="ambulator_schisti_procul_curare ambulator_schisti_procul_locare" via="include/ambulator_schisti.h">Call
+      ambulator_schisti_procul_curare every frame with the radius of the
+      distant ground, and write the figures into the draw list with
+      ambulator_schisti_procul_locare. Each figure is the same shape on
+      the same foot, with wide cells and without leaves and rubble. Its
+      materials are longinqua, so the renderer draws it only beyond the
+      near ground and blends it into the full shape at the
+      edge.</responsum>
+  </interrogatio>
+
+</interrogationes>

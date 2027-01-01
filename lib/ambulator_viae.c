@@ -9,6 +9,7 @@
 #include <string.h>
 
 #define PASSUS          VIII
+#define RES_SPATIUM     9.0f      /* medium viae a rebus formatis */
 #define OPPIDORUM       IV
 #define ORDINES_OPERIS  XXXII     /* ordines in opere uno */
 
@@ -174,6 +175,13 @@ _ordines_legere (
         si (w > h + 0.1f || h < 0.2f)
         {
             r->aqua[k] = ORBIS_VIARUM_MARE;
+        }
+        alioquin si (   o->regio->nudum
+                     && o->regio->nudum(o->regio->nudi_datum, x, z)
+                     < RES_SPATIUM)
+        {
+            /* pinna, iugum, cataracta: res ipsa ibi stat */
+            r->genus[k] = ORBIS_TERRA_VETITA;
         }
         alioquin si (   o->orbis->solum && (o->orbis->solum->plaga[c]
                      == ORBIS_PLAGA_PALUS || o->orbis->solum->plaga[c]
