@@ -19,7 +19,7 @@
 #define PICTURAE_MAXIMAE   XXXII
 #define TINCTURAE_MAXIMAE  XVI
 #define GRADUS_MAXIMI      IV       /* "ex" intra "ex" */
-#define GESTUS_MAXIMI      XVI
+#define GESTUS_MAXIMI      LXIV
 #define NOTAE_MAXIMAE      CC
 #define ERRORIS_MENSURA    CC
 
@@ -1630,6 +1630,21 @@ _struere (
                 redde FALSUM;
             }
         }
+    }
+    si (l->gestuum)
+    {
+        HerosGestus* g = (HerosGestus*)piscina_allocare_ordinatum(
+            l->piscina, (memoriae_index)l->gestuum * magnitudo(*g),
+            VIII);
+
+        si (!g)
+        {
+            redde _recusare(l, ZEPHYRUM, "out of memory", NIHIL, "");
+        }
+        memcpy(g, l->gestus, (memoriae_index)l->gestuum
+            * magnitudo(*g));
+        figura->gestus   = g;
+        figura->gestuum  = l->gestuum;
     }
     figura->statua = incola_fabrica_finire(f, figura->corpus.scala);
     si (!figura->statua)

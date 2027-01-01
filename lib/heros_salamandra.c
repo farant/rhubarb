@@ -1594,6 +1594,12 @@ heros_salamandra (
     }
     per (k = ZEPHYRUM; k < GENUS.partium; k++)
     {
+        /* hae in bracchiis iam insunt */
+        si (   PARTES[k].struere == _pars_manicarum
+            || PARTES[k].struere == _pars_manuum)
+        {
+            perge;
+        }
         PARTES[k].struere(f);
     }
     statua = incola_fabrica_finire(f, mensurae.scala);

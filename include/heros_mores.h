@@ -94,4 +94,9 @@ heros_mores_partem_invenire (
     constans character* titulus,
                    i32  longitudo);
 
+/* inversum */
+constans character*
+heros_mores_partis_titulus (
+    i32 pars);
+
 #endif /* HEROS_MORES_H */

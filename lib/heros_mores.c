@@ -153,3 +153,10 @@ heros_mores_partem_invenire (
     }
     redde (i32)PARTES;
 }
+
+constans character*
+heros_mores_partis_titulus (
+    i32 pars)
+{
+    redde pars < (i32)PARTES ? TITULI[pars] : NIHIL;
+}

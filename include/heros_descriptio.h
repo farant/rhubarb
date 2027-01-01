@@ -57,6 +57,7 @@
 #include "latina.h"
 #include "chorda.h"
 #include "heros_corpus.h"
+#include "heros_mores.h"
 #include "piscina.h"
 #include "statua.h"
 
@@ -70,6 +71,8 @@ nomen structura {
          Statua* statua;          /* cum cyclis; NIHIL: recusata */
     HerosCorpus  corpus;
             f32  latus_vestis;
+    constans HerosGestus* gestus;     /* proprii, etiam ex @ex */
+                    i32  gestuum;
          chorda  causa;           /* Anglice, si recusata */
             i32  linea;
 } HerosFigura;

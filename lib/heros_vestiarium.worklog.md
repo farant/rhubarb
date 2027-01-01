@@ -23,3 +23,8 @@ Found while fitting:
   the two sides is taken.
 - Cloth that starts from a pose far from the last one is jumped through by the
   legs. The test stage therefore blends into the first pose of every scene.
+
+2027-01-01. Painted limb width must not be applied to FEET (`heros_pannus`):
+a long foot is long, not thick, and the rabbit's skirt was pushed out to
+twice its room. Trousers are recognised by two things: cloth on the inner
+side of the leg axis, and none in front of or behind the middle of the body.

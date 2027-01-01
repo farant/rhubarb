@@ -4193,6 +4193,29 @@ _personam_undae_inclinare (
     }
 }
 
+/* quem persona aspiciat; FALSUM: nemo loquitur aut corpus aliud agit */
+interior b32
+_loquentem_quaerere (
+       constans Cursus* cursus,
+    StereometriaVector* oculi)
+{
+    constans MundusCorpus* c = &cursus->ambulator.latus.lusor.corpus;
+
+    si (   c->scandit || c->fertur || c->in_aere
+        || (   c->status != MUNDUS_STATUS_QUIES
+            && c->status != MUNDUS_STATUS_AMBULAT
+            && c->status != MUNDUS_STATUS_CURRIT))
+    {
+        redde FALSUM;
+    }
+    si (cursus->sermo.valet && cursus->sermo.linea != SERMO_NULLA)
+    {
+        *oculi = cursus->mercatoris_oculi;
+        redde VERUM;
+    }
+    redde ambulator_sermonum_loquens(&cursus->sermones, oculi);
+}
+
 /* figura in indicem; persona, in posituram ultimam iam flexa, cum
  * tunica laxa */
 interior vacuum
@@ -4201,7 +4224,8 @@ _corpus_locare (
     constans StatuaLocata* origo,
              StatuaLocata* l)
 {
-    StatuaLocata velum;
+          StatuaLocata velum;
+    StereometriaVector oculi;
 
     si (   origo->statua == cursus->ambulator.latus.persona
         && ambulator_pernox_sedet(&cursus->pernox))
@@ -4217,6 +4241,10 @@ _corpus_locare (
             cursus->ambulator.latus.lusor.mundus.solum,
             cursus->ambulator.latus.tituli_personae,
             ambulator_nunc(cursus), l);
+        (vacuum)vultus_lusoris_aptare(cursus->vultus,
+            cursus->ambulator.latus.tituli_personae,
+            ambulator_nunc(cursus), _loquentem_quaerere(cursus, &oculi)
+                ? &oculi : NIHIL, l);
     }
     si (   cursus->pannus
         && origo->statua == cursus->ambulator.latus.persona
@@ -6627,6 +6655,7 @@ _terrenum_parare (
         ? ambulator_pedes_creare(cursus->piscina) : NIHIL;
     cursus->pannus = optiones->persona.pannus > ZEPHYRUM
         ? pannus_lusoris_creare(cursus->piscina) : NIHIL;
+    cursus->vultus = vultus_lusoris_creare(cursus->piscina);
     (vacuum)ambulator_undam_initiare(&cursus->unda, cursus->piscina,
         &cursus->regio_limacum);
     (vacuum)ambulator_circulos_initiare(&cursus->circuli,
@@ -9091,6 +9120,7 @@ _scaenam_pingere (
         cursus->generatio = scaena.generatio;
         ambulator_pedes_exuere(cursus->pedes);
         pannus_lusoris_exuere(cursus->pannus, cursus->pro.sp);
+        vultus_lusoris_exuere(cursus->vultus);
         _pugnae_personam_ponere(cursus);
         mutata = VERUM;
     }
@@ -11339,6 +11369,8 @@ _castra_curare (
         status.pluit = cursus->aura_valet
             && aura_effectus(&cursus->aura).pluvia > PLUVIA_SERMONIS;
     }
+    cursus->mercatoris_oculi    = status.caput;
+    cursus->mercatoris_oculi.y  -= MERCATORIS_OCULI;
     _eruditionem_dare(cursus);
     sermo_mercatoris_gradui(&cursus->sermo, &status, (i32)ms);
     si (!adsunt)
@@ -12988,6 +13020,7 @@ _vivere (
     ambulator_pedes_destruere(cursus->pedes);
     heros_officina_destruere(cursus->figurae_officina);
     pannus_lusoris_destruere(cursus->pannus, cursus->pro.sp);
+    vultus_lusoris_destruere(cursus->vultus);
     (vacuum)proscaenium_claudere(&cursus->pro);
     commentarius_claudere(cursus->commentarius);
     redde VERUM;

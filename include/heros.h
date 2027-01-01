@@ -117,6 +117,11 @@ StereometriaVector
 heros_articuli_locus (
     i32 articulus);
 
+/* VERUM si @statua ossa huius capitis habet */
+b32
+heros_figura_est (
+    constans Statua* statua);
+
 /* superficiem habet? (nodus sine ea rete vacuum habere potest) */
 b32
 heros_nodus_pingitur (

@@ -2303,8 +2303,12 @@ _cyclum_coquere (
             {
                 Cursus g = *c;
 
-                g.notae = o->gestus->notae;
-                _notas_legere(&g, pars, t, h->v[pars]);
+                /* tempora gestus cycli communis sunt, etsi corpus
+                 * passus breviores facit */
+                g.notae    = o->gestus->notae;
+                g.duratio  = heros_motus_duratio(c->titulus);
+                _notas_legere(&g, pars, g.duratio == c->duratio ? t
+                    : t * g.duratio / c->duratio, h->v[pars]);
             }
         }
         si (o->morati)
@@ -2507,4 +2511,81 @@ heros_motus_duratio (
         }
     }
     redde -1.0f;
+}
+
+i32
+heros_motus_notas_legere (
+       constans Statua* statua,
+    constans character* titulus,
+                   i32  pars,
+             HerosNota* exitus,
+                   i32  capacitas)
+{
+    constans Cursus* c = NIHIL;
+                b32  fabrilis = statua && heros_nodus_pingitur(statua,
+                    (i32)HEROIS_RUTABULUM);
+                i32 n = ZEPHYRUM;
+                i32 k;
+
+    per (k = ZEPHYRUM; k < CYCLORUM; k++)
+    {
+        c = strcmp(CYCLI[k].titulus, titulus) == ZEPHYRUM ? &CYCLI[k]
+            : c;
+    }
+    per (k = ZEPHYRUM; fabrilis && k < (i32)(magnitudo(FABRILES)
+        / magnitudo(FABRILES[ZEPHYRUM])); k++)
+    {
+        c = strcmp(FABRILES[k].titulus, titulus) == ZEPHYRUM
+            ? &FABRILES[k] : c;
+    }
+    si (!c || pars >= (i32)PARTES || capacitas < VIII)
+    {
+        redde ZEPHYRUM;
+    }
+    si (c->lex)
+    {
+        per (k = ZEPHYRUM; k < VIII; k++)
+        {
+            Habitus h;
+
+            memcpy(h.v, QUIES, magnitudo(QUIES));
+            c->lex((f32)k / (f32)VIII, &h);
+            exitus[k].tempus  = c->duratio * (f32)k / (f32)VIII;
+            exitus[k].pars    = pars;
+            memcpy(exitus[k].v, h.v[pars], magnitudo(exitus[k].v));
+        }
+        redde VIII;
+    }
+    per (k = ZEPHYRUM; c->notae[k].tempus >= 0.0f; k++)
+    {
+        si (c->notae[k].pars == pars && n < capacitas)
+        {
+            exitus[n++] = c->notae[k];
+        }
+    }
+    si (!n)
+    {
+        exitus[ZEPHYRUM].tempus  = 0.0f;
+        exitus[ZEPHYRUM].pars    = pars;
+        memcpy(exitus[ZEPHYRUM].v, QUIES[pars],
+            magnitudo(exitus[ZEPHYRUM].v));
+        n = I;
+    }
+    redde n;
+}
+
+b32
+heros_motus_speculum (
+    constans character* titulus)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < CYCLORUM; k++)
+    {
+        si (strcmp(CYCLI[k].titulus, titulus) == ZEPHYRUM)
+        {
+            redde CYCLI[k].speculum;
+        }
+    }
+    redde FALSUM;
 }

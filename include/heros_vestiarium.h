@@ -106,6 +106,8 @@ nomen structura {
     b32 stola;       /* partes quattuor circumquaque */
     b32 clausa;      /* ante sine fissura, aut tota simul mota */
     b32 longa;       /* infra genua descendit */
+    b32 bracae;      /* non vestis sed crura duo tubis clausis tegunt;
+                      * cetera tum FALSUM */
     f32 latitudo;    /* dimidia, ad summas lacinias; unitates fabricae */
 } HerosVestisForma;
 

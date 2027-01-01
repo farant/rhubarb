@@ -76,6 +76,26 @@ heros_articuli_parens (
         : -1;
 }
 
+b32
+heros_figura_est (
+    constans Statua* statua)
+{
+    i32 k;
+
+    si (!statua || statua->nodorum != (i32)HEROIS_ARTICULI)
+    {
+        redde FALSUM;
+    }
+    per (k = ZEPHYRUM; k < (i32)HEROIS_ARTICULI; k++)
+    {
+        si (statua->nodi[k].parens != heros_articuli_parens(k))
+        {
+            redde FALSUM;
+        }
+    }
+    redde VERUM;
+}
+
 StereometriaVector
 heros_articuli_locus (
     i32 articulus)
