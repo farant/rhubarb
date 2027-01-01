@@ -95,7 +95,8 @@ _fenestras_sequi (
 {
     e->ordo_primus   = index_volvendus_sequi(e->ordo_primus, e->electa,
         AMBULATOR_ELECTIONIS_ORDINES, _linearum(e));
-    e->figura_prima  = index_volvendus_sequi(e->figura_prima, e->persona,
+    e->figura_prima  = index_volvendus_sequi(e->figura_prima,
+        e->persona,
         AMBULATOR_ELECTIONIS_FIGURAE, PERSONAE_LUDI);
 }
 
@@ -413,8 +414,8 @@ ambulator_electio_agere (
 {
     AmbulatorElectioExitus exitus;
 
-    e->monitum = NIHIL;
-    exitus     = _in_modo(e, actio, tempus);
+    e->monitum  = NIHIL;
+    exitus      = _in_modo(e, actio, tempus);
     _fenestras_sequi(e);
     redde exitus;
 }
@@ -797,7 +798,8 @@ _creationem_pingere (
             persona_ludi(k)->monstrandus);
     }
     _virgulam_pingere(p, ORDO_PRIMUS - I, AMBULATOR_ELECTIONIS_FIGURAE
-        * FIGURAE_SPATIUM, e->figura_prima, AMBULATOR_ELECTIONIS_FIGURAE,
+        * FIGURAE_SPATIUM, e->figura_prima,
+        AMBULATOR_ELECTIONIS_FIGURAE,
         PERSONAE_LUDI);
     _medium(p, medium, NOMINIS_Y, PALLIDUS, "Name");
     sprintf(textus, "< %s >", TITULI[e->titulus]);

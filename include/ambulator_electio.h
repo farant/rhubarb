@@ -44,8 +44,8 @@
 #define AMBULATOR_ELECTIONIS_MUNDI  VIII
 
 /* quot lineae simul videantur */
-#define AMBULATOR_ELECTIONIS_ORDINES  VIII     /* personae servatae */
-#define AMBULATOR_ELECTIONIS_FIGURAE  VIII     /* figurae, dum creatur */
+#define AMBULATOR_ELECTIONIS_ORDINES  VIII    /* personae servatae */
+#define AMBULATOR_ELECTIONIS_FIGURAE  VIII    /* figurae, dum creatur */
 
 nomen enumeratio {
     AMBULATOR_ELECTIO_INDEX = ZEPHYRUM,   /* servata, deinde "nova" */

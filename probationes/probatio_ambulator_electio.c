@@ -401,8 +401,8 @@ _sectio_plenum (
 {
     TabulaPixelorum* t = tabula_pixelorum_creare_nuda(c->piscina, CCCXX,
         CLXXX);
-          character  via[DCCC];
-                i32  k;
+          character via[DCCC];
+                i32 k;
 
     per (k = ZEPHYRUM; k < AMBULATOR_SERVATA_MAXIMA; k++)
     {
