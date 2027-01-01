@@ -120,6 +120,26 @@ castra_indicem_curare (
                        f32  x,
                        f32  z);
 
+/* quaestio cellae et exitus eius, ut in filo alio quaeri possit */
+nomen structura {
+    CastraQuaesitio quaesitio;
+       CastraExitus exitus;
+} CastraResponsum;
+
+/* ad finem: QuaestioFunctio (quaestio_operis.h), 
+ * CastraResponsum */
+vacuum
+castra_responsum_quaerere (
+                    vacuum* status,
+    constans TerrenumRegio* regio);
+
+/* responsum quaestionis quae in indice pendet ponere (index->quaeritur).
+ * VERUM: castra nova adsunt */
+b32
+castra_responsum_ponere (
+                 CastraIndex* index,
+    constans CastraResponsum* responsum);
+
 /* cellae vicinae omnes iam lectae */
 b32
 castra_index_quietus (

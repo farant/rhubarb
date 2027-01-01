@@ -50,3 +50,22 @@ Six hidden 60 s rides with counters for why a heading was refused showed:
 - Six rides started right in front of six bridges on the new island (trial join
   with the roads): the line led along the bank, never over the deck.
 - "New high score!" is cleared by the first ring of the next run.
+
+## 2027-01-01: rings further apart, wider bends
+
+Fran found the rings a little too hard. The numbers behind the change:
+
+- Surfing speed is 18 units/s and the wave turns at most 150 degrees/s, so the
+  tightest circle has a radius of 18 / 2.62 = 6.9 units (11.5 at 30 units/s
+  after a charge, 15 at the limit of 40).
+- The ghost used 0.45 of that turning rate and rings stood 14 units apart
+  (0.8 s). On the flat test ground a rider who keeps straight for 0.6 s after
+  each ring missed 12 of 25 blue rings.
+- Now: 22 units (1.2 s), 0.3 of the turning rate, gentler headings (15 and 30
+  degrees, the sharp ones only when nothing else works). The same late rider
+  misses none (section "sero" of the suite; `CirculiDux.mora` is the delay).
+- After a gold arc the rider is fastest, so the line prefers straight on for two
+  rings.
+- Fewer rings fit in the same distance, so the timer grew with them: 5.5 s at
+  the start, 3.4 s at the least, which still forgives one missed ring.
+- The distance is a setting: `circuli.spatium`.

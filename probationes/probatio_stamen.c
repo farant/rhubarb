@@ -238,10 +238,76 @@ _sectio_signum (
     _commune_solvere(&m);
 }
 
+/* filum gradum suum notat donec ordinarius fit, aut tempus exit */
+nomen structura {
+      StamenSera* sera;
+    StamenSignum* signum;
+             b32  licet;          /* sub sera */
+             b32  summissum;
+} Gradus;
+
+interior vacuum
+_gradum_notare (
+    vacuum* ctx)
+{
+    Gradus* g = (Gradus*)ctx;
+
+    stamen_sera_claudere(g->sera);
+    dum (!g->licet)
+    {
+        (vacuum)stamen_signum_exspectare(g->signum, g->sera, ZEPHYRUM);
+    }
+    stamen_sera_aperire(g->sera);
+    g->summissum = stamen_summissum();
+}
+
+interior vacuum
+_sectio_gradus (
+    CredoContextus* c)
+{
+    i32 k;
+
+    (vacuum)c;
+    CREDO_VERUM (!stamen_summissum());
+    CREDO_VERUM (!stamen_summittere(NIHIL, VERUM));
+    per (k = ZEPHYRUM; k < III; k++)
+    {
+        Gradus  g;
+        Stamen* s;
+           b32  paruit = FALSUM;
+
+        /* 0: intactum; I: summissum; II: summissum et redditum */
+        memset(&g, ZEPHYRUM, magnitudo(g));
+        g.sera    = stamen_sera_creare();
+        g.signum  = stamen_signum_creare();
+        CREDO_NECESSE (g.sera && g.signum);
+        s = stamen_incipere(_gradum_notare, &g);
+        CREDO_NECESSE (s != NIHIL);
+        si (k > ZEPHYRUM)
+        {
+            paruit = stamen_summittere(s, VERUM);
+        }
+        si (k == II)
+        {
+            CREDO_VERUM (stamen_summittere(s, FALSUM) == paruit);
+        }
+        stamen_sera_claudere(g.sera);
+        g.licet = VERUM;
+        stamen_signum_omnes(g.signum);
+        stamen_sera_aperire(g.sera);
+        stamen_iungere(s);
+        CREDO_VERUM (g.summissum == (k == I && paruit));
+        stamen_signum_destruere(g.signum);
+        stamen_sera_destruere(g.sera);
+    }
+    CREDO_VERUM (!stamen_summissum());
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "filum", _sectio_filum, NIHIL, NIHIL, NIHIL, NIHIL },
     { "seram", _sectio_sera, NIHIL, NIHIL, NIHIL, NIHIL },
     { "signum", _sectio_signum, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "gradus", _sectio_gradus, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

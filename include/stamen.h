@@ -39,6 +39,25 @@ stamen_incipere (
     StamenFunctio  f,
            vacuum* ctx);
 
+/*
+ * stamen_summittere - filum infra cetera fila programmatis ponere
+ * (VERUM) aut ad gradum ordinarium reddere (FALSUM). A quovis filo.
+ *
+ * Windows: gradus unus infra (THREAD_PRIORITY_BELOW_NORMAL). POSIX:
+ * nihil; macOS filum tale iam infra principale currit (mensuratum).
+ *
+ * Redde: VERUM si systema paruit. NIHIL: FALSUM
+ */
+b32
+stamen_summittere (
+     Stamen* s,
+        b32  summissum);
+
+/* estne filum VOCANS nunc summissum? */
+b32
+stamen_summissum (
+    vacuum);
+
 /* finem fili exspectare et rem eius solvere. NIHIL: nihil fit */
 vacuum
 stamen_iungere (

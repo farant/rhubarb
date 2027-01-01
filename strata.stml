@@ -343,7 +343,7 @@
 
   <stratum titulus="ludus" conspectus="docs/ginger-ale.md" descriptio="ambulator: ludus unus et quae eius sola sunt">
     <familia titulus="castella"
-             moduli="castella castella_herbae castella_loca castella_situs castella_terra
+             moduli="castella castella_herbae castella_loca castella_situs castella_terra quaestio_operis
                       genitor_turris"/>
     <familia titulus="apparatus"
              descriptio="regulae rerum cotidianarum (usus, locus, causa) sine formis; stilus formas dat"
@@ -420,7 +420,7 @@
                      ambulator_charta charta_insulae charta_visus charta_viva
                      ambulator_defectus ambulator_electio ambulator_electio_scaena
                      ambulator_iussum ambulator_officina ambulator_rota ambulator_servata ambulator_signatura
-                     ambulator_gigas ambulator_hypogeum ambulator_pedes ambulator_pernox ambulator_pugna ambulator_scansio ambulator_unda ambulator_circuli ambulator_aliger ambulator_vallis ambulator_vicani ambulator_puteus ambulator_oppidum ambulator_lapides ambulator_sermones
+                     ambulator_gigas ambulator_hypogeum ambulator_pedes ambulator_pernox ambulator_pugna ambulator_scansio ambulator_unda ambulator_circuli ambulator_aliger ambulator_vallis ambulator_deversoria ambulator_viatores_sermones ambulator_vicani ambulator_puteus ambulator_oppidum ambulator_lapides ambulator_sermones
                      ambulator_pugna_pictura ambulator_pugna_sonus ambulator_praeda
                      ambulator_optiones ambulator_cursus
                      ambulator_nexus_terrenum ambulator_nexus_castella ambulator_nexus_antra ambulator_nexus_castra ambulator_nexus_stelae

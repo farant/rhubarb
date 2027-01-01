@@ -11,6 +11,7 @@
 #define OCULI        2.6f       /* linea conspectus supra pedes */
 #define GRADUS_LINEAE  0.25f
 #define CONSPICITUR  14.0f      /* ultra: nemo loquitur, nihil quaeritur */
+#define LONGISSIME   1.0e6f
 #define OCCULTUS_MORA  600      /* ms */
 #define MANE         5.0f       /* horae */
 #define DIES         10.0f
@@ -165,7 +166,9 @@ interior i32
 _occultum_computare (
                     i32  occultus,
    constans MundusSolum* solum,
-    constans VitaIncola* i,
+                    f32  i_x,
+                    f32  i_y,
+                    f32  i_z,
                     f32  distantia,
                     f32  x,
                     f32  y,
@@ -176,11 +179,62 @@ _occultum_computare (
     {
         redde OCCULTUS_MORA;
     }
-    si (ambulator_sermonum_conspectus(solum, x, y, z, i->x, i->y, i->z))
+    si (ambulator_sermonum_conspectus(solum, x, y, z, i_x, i_y, i_z))
     {
         redde ZEPHYRUM;
     }
     redde occultus + ms < OCCULTUS_MORA ? occultus + ms : OCCULTUS_MORA;
+}
+
+vacuum
+ambulator_sermones_hospites_dare (
+       AmbulatorSermones* a,
+    constans SermoHospes* hospites,
+                     i32  numerus)
+{
+    numerus = !hospites ? ZEPHYRUM : numerus > SERMO_HOSPITES_MAXIMI
+        ? SERMO_HOSPITES_MAXIMI : numerus;
+    memcpy(a->hospites, hospites ? hospites : a->hospites,
+        (memoriae_index)numerus * magnitudo(SermoHospes));
+    a->hospitum = numerus;
+}
+
+/* hospites post vicanos stant; absens longissime est */
+interior vacuum
+_hospites_ponere (
+      AmbulatorSermones* a,
+   constans MundusSolum* solum,
+                    f32  x,
+                    f32  y,
+                    f32  z,
+                    i32  ms)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < a->hospitum; k++)
+    {
+        constans SermoHospes* h    = &a->hospites[k];
+                SermoVicanus* v    = &a->vicani[a->numerus + k];
+                         i32* o    = &a->occultus[a->numerus + k];
+                         f32  d_x  = h->x - x;
+                         f32  d_y  = h->y - y;
+                         f32  d_z  = h->z - z;
+
+        v->ars         = h->ars;
+        v->lingua      = h->lingua;
+        v->locus       = SERMO_LOCUS_NULLUS;
+        v->peregrinus  = VERUM;
+        v->socius      = -I;
+        v->dicit       = FALSUM;
+        v->tacet       = FALSUM;
+        v->distantia   = h->adest ? (f32)sqrt((f64)(d_x * d_x
+            + 2.0f * d_y * d_y + d_z * d_z)) : LONGISSIME;
+        v->caput  = stereometria_vector(h->x, h->y + STATURA * h->scala
+            + SUPRA_CAPUT, h->z);
+        *o        = _occultum_computare(*o, solum, h->x, h->y, h->z,
+            v->distantia, x, y, z, ms);
+        v->latet  = *o >= OCCULTUS_MORA;
+    }
 }
 
 b32
@@ -217,16 +271,20 @@ ambulator_sermones_gradui (
         /* gradus supra aut infra: longius est quam videtur */
         v->distantia  = (f32)sqrt((f64)(d_x * d_x + 2.0f * d_y * d_y
             + d_z * d_z));
-        a->occultus[k] = _occultum_computare(a->occultus[k], solum, i,
-            v->distantia, x, y, z, ms);
+        a->occultus[k] = _occultum_computare(a->occultus[k], solum,
+            i->x, i->y, i->z, v->distantia, x, y, z, ms);
         v->latet   = a->occultus[k] >= OCCULTUS_MORA;
         v->socius  = i->status == VITA_LOQUITUR ? i->socius : -I;
         v->dicit   = i->dicit;
         v->tacet   = i->status == VITA_CANIT;
     }
+    si (vita)
+    {
+        _hospites_ponere(a, solum, x, y, z, ms);
+    }
     sermo_vicanorum_eruditionem_ponere(&a->sermo, eruditio);
     sermo_vicanorum_gradui(&a->sermo, a->vicani, vita ? a->numerus
-        : ZEPHYRUM, tempora, alius, ms);
+        + a->hospitum : ZEPHYRUM, tempora, alius, ms);
     per (k = ZEPHYRUM; k < a->sermo.linguarum; k++)
     {
         per (j = ZEPHYRUM; j < SERMO_VOCES; j++)

@@ -1033,6 +1033,20 @@ _proportio (
     redde _cogere(_partis_longitudo(a, a->locus) / d_x, 0.0f, 3.0f);
 }
 
+/* corpus @j quod incola non est: incolarum persona, ultra hospites.
+ * NIHIL: abest */
+interior constans VitaSpectator*
+_alienus (
+       constans IncolaVita* v,
+    constans VitaSpectator* spectator,
+                       s32  j)
+{
+    constans VitaSpectator* s = j > v->incolarum ? &v->hospites[j
+        - v->incolarum - 1] : spectator;
+
+    redde s && s->adest ? s : NIHIL;
+}
+
 /* licetne @a corpus @j premere? transit = incolarum: omnes incolas */
 interior b32
 _transire_licet (
@@ -1040,7 +1054,7 @@ _transire_licet (
     constans VitaIncola* a,
                     s32  j)
 {
-    redde j < v->incolarum && (a->transit == j || a->transit
+    redde j != v->incolarum && (a->transit == j || a->transit
         == v->incolarum);
 }
 
@@ -1057,6 +1071,15 @@ _transitum_est (
     {
         si (   j != index && _transire_licet(v, a, j)
             && _distantia(a, v->incolae[j].x, v->incolae[j].z) < 1.3f)
+        {
+            redde FALSUM;
+        }
+    }
+    per (j = 0; j < v->hospitum; j++)
+    {
+        si (   _transire_licet(v, a, v->incolarum + 1 + j)
+            && v->hospites[j].adest
+            && _distantia(a, v->hospites[j].x, v->hospites[j].z) < 1.3f)
         {
             redde FALSUM;
         }
@@ -1134,10 +1157,12 @@ _cavere (
 
     *impedit = -1;
     _tangens(a, &t_x, &t_z);
-    per (j = 0; j <= v->incolarum; j++)
+    per (j = 0; j <= v->incolarum + v->hospitum; j++)
     {
         constans VitaIncola* b = j < v->incolarum ? &v->incolae[j]
             : NIHIL;
+        constans VitaSpectator* s = b ? NIHIL : _alienus(v, spectator,
+            j);
         f32 d_x;
         f32 d_z;
         f32 b_x = 0.0f;
@@ -1146,13 +1171,13 @@ _cavere (
         f32 l;
         f32 limes;
 
-        si (   j == index || (!b && (!spectator || !spectator->adest))
-            || _modulus((b ? b->y : spectator->y) - a->y) > 1.5f)
+        si (   j == index || (!b && !s)
+            || _modulus((b ? b->y : s->y) - a->y) > 1.5f)
         {
             perge;
         }
-        d_x  = (b ? b->x : spectator->x) - a->x;
-        d_z  = (b ? b->z : spectator->z) - a->z;
+        d_x  = (b ? b->x : s->x) - a->x;
+        d_z  = (b ? b->z : s->z) - a->z;
         f    = d_x * t_x + d_z * t_z;
         l    = d_z * t_x - d_x * t_z;    /* ad dextram + */
         si (   f < -0.45f || f > PROSPECTUS
@@ -1191,8 +1216,8 @@ _cavere (
             perge;
         }
         /* persona currens: nemo ei praecurrit; stat et transire sinit */
-        si (   numerus < VITANDI_MAXIMI && (b || v->personae_velox
-            < PERSONA_CITA))
+        si (   numerus < VITANDI_MAXIMI && (j != v->incolarum
+            || v->personae_velox < PERSONA_CITA))
         {
             media[numerus] = l + suum;
             longe[numerus] = f;
@@ -1258,8 +1283,10 @@ _quem_premat (
     constans VitaIncola* a = &v->incolae[index];
                     s32  j;
 
-    per (j = 0; j <= v->incolarum; j++)
+    per (j = 0; j <= v->incolarum + v->hospitum; j++)
     {
+        constans VitaSpectator* s = j < v->incolarum ? NIHIL
+            : _alienus(v, spectator, j);
         f32 o_x;
         f32 o_y;
         f32 o_z;
@@ -1271,11 +1298,11 @@ _quem_premat (
             o_y = v->incolae[j].y;
             o_z = v->incolae[j].z;
         }
-        alioquin si (spectator && spectator->adest)
+        alioquin si (s)
         {
-            o_x = spectator->x;
-            o_y = spectator->y;
-            o_z = spectator->z;
+            o_x = s->x;
+            o_y = s->y;
+            o_z = s->z;
         }
         alioquin
         {
@@ -1549,7 +1576,7 @@ _ambulare (
             /* haerent: minor prior transit, maior serius. Inter plures
              * clausus post secundas sex omnes transit, ne licentia
              * inter eos erret. Personam nemo transit */
-            si (   impedit < v->incolarum
+            si (   impedit != v->incolarum
                 && a->patientia > (index < impedit
                 ? 1.5f : 4.0f))
             {
@@ -2090,6 +2117,19 @@ incola_vitam_creare (
         _collocare(v, k);
     }
     redde v;
+}
+
+vacuum
+incola_vitae_hospites_dare (
+                IncolaVita* v,
+    constans VitaSpectator* hospites,
+                       s32  numerus)
+{
+    si (v)
+    {
+        v->hospites = hospites;
+        v->hospitum = hospites && numerus > 0 ? numerus : 0;
+    }
 }
 
 vacuum

@@ -11,6 +11,7 @@
 #include "statua_locatae.h"
 #include "mundus_locus_fictus.h"
 
+#include <stdio.h>
 #include <string.h>
 
 #define GRADUS       (1.0f / 60.0f)
@@ -237,6 +238,62 @@ _sectio_vetita (
     CREDO_AEQUALIS_I32(t->plurimi, ZEPHYRUM);
 }
 
+/* quot circuli ex XXX secundis a tam sero verso capiantur, et quot
+ * omittantur */
+interior vacuum
+_sero_vehi (
+     CredoContextus* c,
+                f32  mora,
+                f32  spatium,
+                i32* capti,
+                i32* omissi)
+{
+    Theatrum* t = _theatrum(c);
+         i32  k;
+         i32  i;
+
+    t->c.mores.spatium  = spatium;
+    t->dux.sine_onere   = VERUM;
+    t->dux.mora         = mora;
+    *omissi             = ZEPHYRUM;
+    _ponere(t, 150.0f, 280.0f, 90.0f);
+    CREDO_VERUM(unda_lusor_incipere(&t->u, &t->l));
+    per (k = ZEPHYRUM; k < MDCCC; k++)
+    {
+        _gradi(t, I, VERUM);
+        per (i = ZEPHYRUM; i < CIRCULI_MAXIMI; i++)
+        {
+            /* gradu primo tantum: aetas nulla est; aurei sine onere
+             * semper omittuntur */
+            *omissi += t->c.circuli[i].status == CIRCULUS_OMISSUS
+                && t->c.circuli[i].genus == CIRCULUS_CAERULEUS
+                && t->c.circuli[i].aetas <= 0.0f ? I : ZEPHYRUM;
+        }
+    }
+    *capti = t->capti;
+    imprimere("mora %.2f spatium %.0f: capti %d, omissi %d\n",
+        (f64)mora, (f64)spatium, (integer)*capti, (integer)*omissi);
+}
+
+interior vacuum
+_sectio_sero (
+    CredoContextus* c)
+{
+    f32 spatium = circuli_undae_mores_ordinarii().spatium;
+    i32 capti;
+    i32 omissi;
+
+    CREDO_GRADUS("qui statim vertitur omnes capit");
+    _sero_vehi(c, 0.0f, spatium, &capti, &omissi);
+    CREDO_VERUM(capti >= XII);
+    CREDO_AEQUALIS_I32(omissi, ZEPHYRUM);
+
+    CREDO_GRADUS("qui 0.6 s sero vertitur quoque");
+    _sero_vehi(c, 0.6f, spatium, &capti, &omissi);
+    CREDO_VERUM(capti >= XII);
+    CREDO_AEQUALIS_I32(omissi, ZEPHYRUM);
+}
+
 interior vacuum
 _sectio_aurei (
     CredoContextus* c)
@@ -300,7 +357,7 @@ _sectio_series (
     }
     CREDO_AEQUALIS_S32(t->c.puncta, L);
     CREDO_AEQUALIS_S32(circuli_undae_multiplicator(&t->c), II);
-    CREDO_F32_PROXIMUS(t->c.tempus_summum, 4.1f, 0.001f);
+    CREDO_F32_PROXIMUS(t->c.tempus_summum, 5.1f, 0.001f);
     CREDO_AEQUALIS_I32(t->superatae, ZEPHYRUM);
     CREDO_AEQUALIS_S32(t->c.meta, LXV);
 
@@ -391,7 +448,8 @@ _sectio_constitutio (
     constitutio_ligata_scribere(tabula, FALSUM);
     CREDO_VERUM(mores.activi);
     CREDO_VERUM(mores.catenae);
-    CREDO_F32_PROXIMUS(mores.tempus, 4.5f, 0.001f);
+    CREDO_F32_PROXIMUS(mores.spatium, 22.0f, 0.001f);
+    CREDO_F32_PROXIMUS(mores.tempus, 5.5f, 0.001f);
     constitutio_destruere(tabula);
 }
 
@@ -427,6 +485,7 @@ _sectio_nota (
 hic_manens constans CredoSectio SECTIONES[] = {
     { "via", _sectio_via, NIHIL, NIHIL, NIHIL, NIHIL },
     { "vetita", _sectio_vetita, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "sero", _sectio_sero, NIHIL, NIHIL, NIHIL, NIHIL },
     { "aurei", _sectio_aurei, NIHIL, NIHIL, NIHIL, NIHIL },
     { "series", _sectio_series, NIHIL, NIHIL, NIHIL, NIHIL },
     { "pictura", _sectio_pictura, NIHIL, NIHIL, NIHIL, NIHIL },

@@ -79,3 +79,15 @@ loading picture stands, not in the first frame. Mac mini, 1280x720, town
 lane at 20:00, longest frame: 68 ms without lamps, 71 to 77 ms with
 (858 to 1019 ms before). Whole start-up time did not change measurably.
 At noon the picture differs only where an unlit lantern hangs.
+
+## 2027-01-01 - the town at night froze whenever the light box moved
+
+Measured with `tools/ambulator_loca.sh` (six places on the island, 30 s each, real time). Night in the town: 11 frames of 165 to 408 ms on the Alienware, 12 frames of 49 to 132 ms on the mini, all in the unmarked own time of "pictura". Every new box made the main thread search the nearest valid probe for every solid probe (cubic shells: slow when a hillside fills much of the box) and create its render targets anew.
+
+- The search is now three passes, one per axis (`lux_reticulum_proximos`), exact, ties to the lowest index.
+- It runs on the worker that already builds the cells (`CampiFructus.paratum`); the main thread only uploads.
+- Render targets of the same size are kept.
+
+After: no frame over 55 ms on the Alienware (1 over 50), none over 34 ms on the mini. 18 pictures of five fixed-step scenes (town day and night, house interior, island, camp) are byte-identical to the old build.
+
+Marks for the flight recorder: "lumen campi: cellas ponere", "lumen campi: arcam petere".

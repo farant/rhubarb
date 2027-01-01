@@ -74,8 +74,8 @@ lux_reticulum_ponere (
     LuxReticulum* exitus);
 
 /* explorans in solido nihil videt: proximus validus pro eo legitur.
- * @proximi: unus per explorantem; validus se ipsum, nullo valido
- * quisque se ipsum. Redde: quot validi sint */
+ * @proximi: unus per explorantem; validus se ipsum, nullo valido omnes
+ * primum. Axis quisque DXII explorantes capit. Redde: quot validi sint */
 i32
 lux_reticulum_proximos (
        constans LuxCellae* cellae,

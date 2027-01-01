@@ -36,6 +36,7 @@
 #include "ambulator_lapides.h"
 #include "ambulator_lumina.h"
 #include "ambulator_mundi.h"
+#include "ambulator_nexus_oves.h"
 #include "ambulator_officina.h"
 #include "ambulator_oppidum.h"
 #include "ambulator_pedes.h"
@@ -173,10 +174,6 @@
                               + TERRENUM_TESSERAE_OPERA_MAXIMA \
                               + TERRENUM_LONGINQUA_MAXIMAE \
                               + TERRENUM_LONGINQUA_MAXIMAE)
-/* oves: scala ad formam personae (alta II) relata; radius circa
- * personam intra quem greges vivunt */
-#define OVIS_SCALA           0.55f
-#define OVIUM_RADIUS         90.0f
 /* ora ulteriora quaerenda: puncta per quadrum */
 #define CORVORUM_PUNCTA      VI
 /* ROGATIONES: ambulator currens in portu locali (127.0.0.1 tantum)
@@ -225,7 +222,7 @@ nomen enumeratio {
     PARTES_INDICIS
 } ParsIndicis;
 
-nomen structura {
+nomen structura Cursus {
                 Piscina* piscina;
     InternamentumChorda* intern;
                 Volumen* volumen;
@@ -381,16 +378,8 @@ nomen structura {
                 integer  argumentorum;       /* linea mandati */
               character** argumenta;
                     f32  nubes_coactae;      /* -nubes; infra 0: ex aura */
-    /* oves (grex.h): NIHIL = nullae */
-                   Grex* oves;
-          TerrenumRegio  regio_ovium;
-        constans Statua* ovis;
-            MundusForma  ovis_forma;
-     StereometriaMatrix* ovis_matrices;
-                    s32  ovis_cycli[VI];   /* per GrexStatus */
-                    s64  oves_mora;        /* ms ad curam proximam */
-                    i32  oves_pictae;      /* quadro ultimo */
-                    i32  oves_maximae;
+    /* OVES (ambulator_nexus_oves.h) */
+         AmbulatorOves oves;
     /* dies et nox (-hora, -dies, claves t T): FALSUM = lux fixa */
                     b32 horologium;
     /* clavis n: lux specularis (materiae physicae) tollitur */
@@ -467,7 +456,6 @@ nomen structura {
       AmbulatorOfficina officina;
     /* tabula communis: mores modulorum et quae additamenta mutant */
     AmbulatorConstitutio constitutio;
-                     b32 oves_plenae;     /* -oves 2: mensura */
     /* LIMACES ET CERTAMEN (ambulator_pugna.h; -pugna) */
                       b32  pugna_valet;
            AmbulatorPugna  pugna;

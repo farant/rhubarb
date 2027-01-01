@@ -137,6 +137,12 @@ antrum_quaestionem_gradui (
     constans TerrenumRegio* regio,
                        i32  puncta);
 
+/* eadem ad finem: QuaestioFunctio,  AntrumQuaestio */
+vacuum
+antrum_quaestionem_finire (
+                    vacuum* status,
+    constans TerrenumRegio* regio);
+
 /* quantum locus ori conveniat, tergo versus (-foras); 0: non aptus */
 f32
 antrum_locus_aptus (

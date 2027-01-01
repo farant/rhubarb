@@ -14,15 +14,17 @@
 #define SEGMENTI_GRADUS    XXX
 #define VOLANDI_GRADUS     CXX         /* ultra, dum volat */
 #define PROBANDI_GRADUS    CLXXX
-#define VERSURAE_VIS       0.45f       /* lenis: terram non secat */
-#define PROSPECTUS         VII         /* circuli stantes */
+/* pars versurae personae: gyrus umbrae triplo latior, ut qui sero
+ * vertitur circulum proximum tamen capiat (vide caput) */
+#define VERSURAE_VIS       0.3f
+#define PROSPECTUS         V           /* circuli stantes */
 #define PROCUL             110.0f      /* umbra non longius praecurrit */
 #define MORA               0.25f
 #define NULLUM             -1.0e9f
 
 /* via */
-#define SPATIUM            14.0f       /* unitates viae inter circulos */
-#define PRIMUM             20.0f       /* ante personam */
+#define SPATIUM            22.0f       /* ordinarium; 1.2 s */
+#define PRIMUM             26.0f       /* ante personam */
 #define RADIUS             2.0f
 #define RADIUS_AUREI       2.8f
 #define TRUNCI_SPATIUM     2.0f
@@ -30,7 +32,7 @@
 #define SUPER_ARBORES      13.0f       /* ubi arbores nesciuntur */
 #define RIPA               2.5f
 #define PROPE_MARE         35.0f       /* via ibi ascendit */
-#define FLEXUS             24.0f       /* gradus: via serpit */
+#define FLEXUS             18.0f       /* gradus: via serpit */
 #define FLEXUS_SEGMENTA    III
 
 /* aurei */
@@ -40,7 +42,9 @@
 #define AUREI_ALTITUDO     6.0f        /* super crepidinem, minima */
 #define AUREI_SUPRA        5.0f        /* super volatum sine onere */
 #define AUREI_PARS         0.6f        /* ascensus: primus et tertius */
-#define AUREI_INTERVALLUM  VI          /* caerulei inter arcus */
+#define AUREI_INTERVALLUM  IV          /* caerulei inter arcus */
+#define AUREI_LENITAS      II          /* caerulei post arcum: persona
+                                        * celerrima est, via recta */
 
 /* capere */
 #define CORPORIS_LATUS     0.6f        /* radio additur */
@@ -52,7 +56,7 @@
 
 /* directiones quas umbra temptat (gradus) */
 hic_manens constans f32 DIRECTIONES[] = {
-    0.0f, 18.0f, -18.0f, 36.0f, -36.0f, 60.0f, -60.0f, 100.0f, -100.0f
+    0.0f, 15.0f, -15.0f, 30.0f, -30.0f, 55.0f, -55.0f, 100.0f, -100.0f
 };
 
 #define DIRECTIONES_LENES  V       /* ceterae si nulla licet */
@@ -67,8 +71,9 @@ circuli_undae_mores_ordinarii (
 
     m.activi                  = VERUM;
     m.catenae                 = VERUM;
-    m.tempus                  = 4.5f;
-    m.tempus_minimum          = 2.2f;
+    m.spatium                 = SPATIUM;
+    m.tempus                  = 5.5f;
+    m.tempus_minimum          = 3.4f;     /* unum omittere licet */
     m.tempus_decrementum      = 0.08f;
     m.multiplicator_maximus   = VIII;
     m.multiplicatoris_gradus  = V;
@@ -382,7 +387,8 @@ _pretium (
     constans CirculiUndae* c)
 {
     f32 declinatio  = DIRECTIONES[c->candidata];
-    f32 a           = declinatio - c->flexus;
+    f32 a           = declinatio - (c->saltus > ZEPHYRUM
+        && c->ab_aureo < AUREI_LENITAS ? 0.0f : c->flexus);
     f32 descensus   = (c->umbra.u.y - c->temptata.u.y) * 0.05f;
     f32 pretium;
 
@@ -729,7 +735,8 @@ _probare_gradi (
         _arcum_omittere(c);
         redde;
     }
-    si (_spatium_planum(g, &c->umbra) >= c->arcus_spatium + SPATIUM)
+    si (_spatium_planum(g, &c->umbra) >= c->arcus_spatium
+        + c->mores.spatium)
     {
         _aureos_ponere(c);
         _procedere(c, c->temptatae_gradus);
@@ -767,7 +774,7 @@ _procedere_gradi (
     dy            = g->l.corpus.y - y;
     d_z           = g->l.corpus.z - z;
     c->ab_ultimo  += (f32)sqrt((f64)(dx * dx + dy * dy + d_z * d_z));
-    si (c->ab_ultimo >= SPATIUM)
+    si (c->ab_ultimo >= c->mores.spatium)
     {
         _circulum_ponere(c, CIRCULUS_CAERULEUS, g->l.corpus.x,
             g->l.corpus.y + 0.5f * g->l.forma.altitudo, g->l.corpus.z,
@@ -813,7 +820,7 @@ _viam_ducere (
         }
         _umbram_copiare(&c->umbra, u, l);
         _umbram_lenire(&c->umbra);
-        c->ab_ultimo = SPATIUM - PRIMUM;
+        c->ab_ultimo = c->mores.spatium - PRIMUM;
         _quaerere_incipere(c);
     }
     per (k = ZEPHYRUM; k < LABOR; k++)
