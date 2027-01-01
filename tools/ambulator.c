@@ -75,6 +75,7 @@
 #include "delineare_mandata.h"
 #include "moderamen.h"
 #include "moderamen_introitus.h"
+#include "introitus.h"
 #include "lectiones.h"
 #include "imago.h"
 #include "imago_opus.h"
@@ -1745,27 +1746,36 @@ _clavem_undae (
     redde VERUM;
 }
 
-/* quid homo de pictura simplici elegerit */
+/* quid homo de pictura simplici aut media elegerit */
 interior b32
-_tuber_electum (
-    Cursus* cursus)
+_picturam_electam (
+                Cursus* cursus,
+    constans character* valor)
 {
     ConstitutioCausa causa;
 
     redde !cursus->qualitas_data && cursus->constitutio.tabula
         && constitutio_veritas(cursus->constitutio.tabula,
             constitutio_ansa(cursus->constitutio.tabula,
-                PICTURA_TUBERIS_VALOR, CONSTITUTIO_VERITAS, &causa));
+                valor, CONSTITUTIO_VERITAS, &causa));
 }
 
-/* clavis F3: editio hominis, quae manet; _picturam_curare exsequitur */
-interior vacuum
-_tuber_vertere (
+interior b32
+_tuber_electum (
     Cursus* cursus)
+{
+    redde _picturam_electam(cursus, PICTURA_TUBERIS_VALOR);
+}
+
+/* editio hominis, quae manet; _picturam_curare exsequitur */
+interior vacuum
+_picturam_eligere (
+    Cursus* cursus,
+       b32  tuber,
+       b32  media)
 {
     ConstitutioAuctor auctor;
      ConstitutioCausa causa;
-                  b32 tuber = !_tuber_electum(cursus);
 
     si (cursus->qualitas_data)
     {
@@ -1777,13 +1787,49 @@ _tuber_vertere (
     auctor.tempus        = (s64)hora_hybrida_physica();
     si (!constitutio_ponere(cursus->constitutio.tabula,
             CONSTITUTIO_MANUS, &auctor, PICTURA_TUBERIS_VALOR,
-            constitutio_valor_veritas(tuber), &causa))
+            constitutio_valor_veritas(tuber), &causa)
+        || !constitutio_ponere(cursus->constitutio.tabula,
+            CONSTITUTIO_MANUS, &auctor, PICTURA_MEDIAE_VALOR,
+            constitutio_valor_veritas(media), &causa))
     {
         ambulator_notare(cursus, causa.textus);
         redde;
     }
     ambulator_notare(cursus, tuber ? "pictura: simplex (tuber)"
-        : "pictura: plena");
+        : media ? "pictura: media" : "pictura: plena");
+}
+
+/* clavis F3: simplex aut non */
+interior vacuum
+_tuber_vertere (
+    Cursus* cursus)
+{
+    _picturam_eligere(cursus, !_tuber_electum(cursus),
+        _picturam_electam(cursus, PICTURA_MEDIAE_VALOR));
+}
+
+/* bulla "Picture": simplex, media, plena */
+interior vacuum
+_picturam_proximam (
+    Cursus* cursus)
+{
+    b32 tuber = _tuber_electum(cursus);
+    b32 media = _picturam_electam(cursus, PICTURA_MEDIAE_VALOR);
+
+    pictura_gradum_proximum(&tuber, &media);
+    _picturam_eligere(cursus, tuber, media);
+}
+
+/* qualitas quae nunc valet, extra lumen hypogei */
+interior StatuaPictrixQualitas
+_qualitas_praesens (
+    constans Cursus* cursus)
+{
+    PicturaMores m = pictura_mores_ordinarii();
+
+    m.tuber  = cursus->tuber;
+    m.media  = cursus->media;
+    redde pictura_qualitas_morum(&m);
 }
 
 /* lux conclavium: via (CONCLAVE_LUMEN_*) et claritas quae nunc valent */
@@ -2104,7 +2150,9 @@ _moderamina_haurire (
 {
     ModeramenNotitia notitia;
 
-    dum (proscaenium_notitiam_haurire(&cursus->pro, &notitia))
+    /* digiti in vitro eandem linguam loquuntur ac moderamen verum */
+    dum (   ambulator_nexus_tactus_haurire(cursus, &notitia)
+         || proscaenium_notitiam_haurire(&cursus->pro, &notitia))
     {
         i32 bullae   = notitia.lectio.bullae;
         b32 capta    = FALSUM;
@@ -2810,9 +2858,8 @@ _lumen_hypogei_curare (
         redde;
     }
     cursus->acuminis_scala = scala;
-    qualitas = cursus->tuber ? pictura_tuberis_qualitas()
-        : statua_pictrix_qualitas_ordinaria();
-    si (!cursus->tuber)
+    qualitas = _qualitas_praesens(cursus);
+    si (!cursus->tuber && scala < qualitas.scala)
     {
         qualitas.scala = scala;
     }
@@ -2825,9 +2872,10 @@ interior vacuum
 _picturam_curare (
     Cursus* cursus)
 {
-    StatuaPictrixQualitas qualitas = pictura_tuberis_qualitas();
+    StatuaPictrixQualitas qualitas;
                 character* finis;
                        b32 tuber;
+                       b32 media;
 
     si (   cursus->tuberis_series
         && cursus->census.quadra >= (i32)strtoul(cursus->tuberis_series,
@@ -2836,16 +2884,24 @@ _picturam_curare (
         cursus->tuberis_series = *finis == ',' ? finis + I : NIHIL;
         _tuber_vertere(cursus);
     }
+    si (cursus->tactus.tuber_petitum)
+    {
+        cursus->tactus.tuber_petitum = FALSUM;
+        _picturam_proximam(cursus);
+    }
     tuber = _tuber_electum(cursus);
-    si (tuber == cursus->tuber)
+    media = !tuber && _picturam_electam(cursus, PICTURA_MEDIAE_VALOR);
+    si (tuber == cursus->tuber && media == cursus->media)
     {
         redde;
     }
-    cursus->tuber = tuber;
+    cursus->tuber  = tuber;
+    cursus->media  = media;
     si (cursus->pro.sp)
     {
+        qualitas = _qualitas_praesens(cursus);
         statua_pictrix_qualitatem_ponere(cursus->pro.sp,
-            tuber ? &qualitas : NIHIL);
+            tuber || media ? &qualitas : NIHIL);
         cursus->acuminis_scala = 1.0f;
     }
     si (cursus->terra.tesserae)
@@ -9203,7 +9259,7 @@ _electionem_pingere (
                          b32 bene;
 
     cursus->electio->pictura = cursus->qualitas_data ? NIHIL
-        : cursus->tuber ? "potato" : "full";
+        : cursus->tuber ? "potato" : cursus->media ? "medium" : "full";
     memset(&q, ZEPHYRUM, magnitudo(q));
     q.persona   = ambulator_electio_persona(cursus->electio);
     q.peculium  = ambulator_electio_peculium(cursus->electio);
@@ -9439,8 +9495,10 @@ _per_machinam_praesentare (
         pictrix_horologium_finire(cursus->pro.pictrix,
             HOROLOGIUM_QUADRI);
     }
+    ambulator_nexus_tactus_pingere(cursus);
     (vacuum)pictrix_praesentare(cursus->pro.pictrix);
     _quadri_tempus_legere(cursus);
+    ambulator_nexus_tactus_mensurare(cursus);
     ms = pictrix_horologium_ms(cursus->pro.pictrix, HOROLOGIUM_TABULAE);
     si (ms >= 0.0)
     {
@@ -10826,6 +10884,10 @@ _eventa_tractare (
     dum (fenestra_obtinere_eventus(fenestra, &e))
     {
         eventa = VERUM;
+        si (ambulator_nexus_tactus_eventum(cursus, &e))
+        {
+            perge;
+        }
         _scalam_aptare(cursus, &e);
         _eventum_tractare(cursus, &e);
     }
@@ -11120,6 +11182,7 @@ _pictricem_parare (
     /* quid desit partes ipsae infra dicunt */
     (vacuum)proscaenium_pictricem_aperire(&cursus->pro,
         cursus->piscina, &scaenae);
+    ambulator_tactum_initiare(&cursus->tactus, cursus->pro.pictrix);
     si (optiones->pictura.qualitas
         && pictura_qualitatem_legere(optiones->pictura.qualitas,
         &qualitas))
@@ -12443,6 +12506,7 @@ _gradum_facere (
     b32 structum;
     b32 victus;
 
+    ambulator_nexus_tactus_curare(cursus);
     si (cursus->in_electione)
     {
         _electionem_agere(cursus, optiones, ms);
@@ -12890,6 +12954,7 @@ _vivere (
     {
         _rogationes_aperire(cursus);
     }
+    ambulator_nexus_tactus_incipere(cursus, &optiones->tactus);
     horologium_ludi_incipere(&cursus->tempus,
         optiones->cursus.secundae);
     dum (   !_exeundum(cursus)
@@ -13613,6 +13678,7 @@ _cursum_facere (
         redde I;
     }
     memset(cursus, ZEPHYRUM, magnitudo(*cursus));
+    cursus->initium_ms       = fenestra_tempus_ms();
     cursus->mundi_transitus  = transitus;
     cursus->mundus_indicis   = mundus_indicis;
     cursus->gigantis_vita    = -I;
@@ -13658,8 +13724,8 @@ _cursum_facere (
     redde bene ? ZEPHYRUM : I;
 }
 
-s32
-principale (
+interior integer
+_ludum_agere (
       integer   argc,
     character** argv)
 {
@@ -13691,4 +13757,12 @@ principale (
         exitus = _cursum_facere(argc, argv, &transitus);
     } dum (exitus == ZEPHYRUM && transitus.petitus);
     redde exitus;
+}
+
+s32
+principale (
+      integer   argc,
+    character** argv)
+{
+    redde introitus_currere(argc, argv, _ludum_agere);
 }

@@ -333,7 +333,7 @@ ambulator_mensuram_addere (
     AmbulatorMensura* m,
                  s64  nunc,
                  f64  machinae_ms,
-                 b32  tuber,
+  constans character* pictura,
                  f32  x,
                  f32  z)
 {
@@ -369,7 +369,7 @@ ambulator_mensuram_addere (
     sprintf(linea, "%4ld s %s fps %.1f worst %ld ms slow %u gpu %.2f ms"
         " mem %d peak %d left %d MB heat %d at %.0f %.0f\n",
         (longus)((nunc - m->initium) / (s64)M),
-        tuber ? "simple" : "full",
+        pictura,
         (f64)m->quadra * 1000.0 / (f64)m->spatium,
         (longus)m->pessimum, (insignatus integer)m->tarda,
         m->machinae ? m->machinae_ms / (f64)m->machinae : 0.0,

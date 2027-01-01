@@ -25,6 +25,8 @@ argumentum -sonus
 argumentum 0
 argumentum -quadri-tempus
 argumentum 1
+argumentum -scansio
+argumentum 1
 argumentum -tactus
 radix linguae/iaponica
 radix plastica/figurae

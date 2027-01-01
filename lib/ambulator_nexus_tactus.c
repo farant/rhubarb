@@ -1,0 +1,175 @@
+/* ambulator_nexus_tactus.c - vide ambulator_nexus_tactus.h */
+
+#include "ambulator_nexus_tactus.h"
+#include <stddef.h>
+#include <string.h>
+
+hic_manens constans OptioLudi OPTIONES[] = {
+    { "-tactus", OPTIO_VEXILLUM,
+      offsetof(OptionesTactus, tactus),
+      NIHIL, NIHIL, NIHIL, NIHIL,
+      "buttons on the screen, and a log of speed and memory" }
+};
+
+OptionesPars
+ambulator_nexus_tactus_optiones (
+    OptionesTactus* o)
+{
+    OptionesPars pars;
+
+    memset(o, ZEPHYRUM, magnitudo(*o));
+    pars.titulus  = "Touch";
+    pars.tabula   = OPTIONES;
+    pars.numerus  = OPTIONES_NUMERUS(OPTIONES);
+    pars.sedes    = o;
+    redde pars;
+}
+
+vacuum
+ambulator_nexus_tactus_incipere (
+                     Cursus* cursus,
+    constans OptionesTactus* o)
+{
+    si (o->tactus)
+    {
+        cursus->tactus.activus = VERUM;
+        ambulator_mensuram_initiare(&cursus->mensura,
+            cursus->initium_ms, fenestra_tempus_ms());
+    }
+}
+
+b32
+ambulator_nexus_tactus_eventum (
+              Cursus* cursus,
+    constans Eventus* e)
+{
+    i32 latitudo = ZEPHYRUM;
+    i32 altitudo = ZEPHYRUM;
+
+    fenestra_obtinere_magnitudinem(cursus->pro.fenestra, &latitudo,
+        &altitudo);
+    redde ambulator_tactus_eventum(&cursus->tactus, e, latitudo,
+        altitudo);
+}
+
+b32
+ambulator_nexus_tactus_haurire (
+              Cursus* cursus,
+    ModeramenNotitia* notitia)
+{
+    redde ambulator_tactum_haurire(&cursus->tactus,
+        fenestra_tempus_ms(), notitia);
+}
+
+interior vacuum
+_statum_legere (
+           constans Cursus* cursus,
+    AmbulatorTactusStatus* s)
+{
+    memset(s, ZEPHYRUM, magnitudo(*s));
+    s->sine_charta = !cursus->chartae_visus.ligatus
+        || !ambulator_charta_potest(&cursus->charta_insulae)
+        || cursus->in_hypogeo || cursus->in_conclavi;
+    si (cursus->in_hypogeo || cursus->in_conclavi)
+    {
+        redde;
+    }
+    s->rota      = rota_patet(&cursus->rota.rota);
+    s->quaestio  = cursus->pernox.pernox.status == PERNOX_ROGAT;
+    s->charta    = cursus->chartae_visus.patet;
+    s->artes     = cursus->artium.arbor.patet;
+    s->tabella   = cursus->in_electione || ambulator_index_patet(cursus)
+        || ambulator_stelae_tenet(&cursus->stelae);
+    s->in_unda   = ambulator_unda_tenet(&cursus->unda);
+    s->scandit   = cursus->scansio_valet
+        && ambulator_scansio_tenet(&cursus->scansio);
+    si (cursus->aliger_valet)
+    {
+        s->volat           = ambulator_aliger_tenet(&cursus->aliger);
+        s->in_solo         = !cursus->aliger.lusor.machina.volat;
+        s->iuxta_aligerum  = ambulator_aliger_propinquus(
+            &cursus->aliger, &cursus->ambulator.latus.lusor);
+    }
+}
+
+/* ictus: puncta fenestrae -> pixela metae -> pixela tabulae rotae */
+interior vacuum
+_rotam_tangere (
+    Cursus* cursus,
+       f32  x,
+       f32  y)
+{
+    constans TabulaPixelorum* tabula = cursus->rota.tabula;
+                         i32  latitudo;
+                         i32  altitudo;
+                         i32  lata;
+                         i32  alta;
+                         i32  sedes[IV];
+
+    fenestra_obtinere_magnitudinem(cursus->pro.fenestra, &latitudo,
+        &altitudo);
+    pictrix_magnitudo(cursus->pro.pictrix, &lata, &alta);
+    si (   !tabula || latitudo == ZEPHYRUM || altitudo == ZEPHYRUM
+        || !pictrix_tabulae_locus(cursus->pro.pictrix, tabula,
+               ZEPHYRUM, ZEPHYRUM, (i32)tabula->latitudo,
+               (i32)tabula->altitudo, &sedes[ZEPHYRUM], &sedes[I],
+               &sedes[II], &sedes[III])
+        || sedes[II] == ZEPHYRUM || sedes[III] == ZEPHYRUM)
+    {
+        redde;
+    }
+    x = (x * (f32)lata / (f32)latitudo - (f32)sedes[ZEPHYRUM])
+        * (f32)tabula->latitudo / (f32)sedes[II];
+    y = (y * (f32)alta / (f32)altitudo - (f32)sedes[I])
+        * (f32)tabula->altitudo / (f32)sedes[III];
+    ambulator_rotam_tangere(&cursus->rota, (s32)x, (s32)y);
+}
+
+vacuum
+ambulator_nexus_tactus_curare (
+    Cursus* cursus)
+{
+    AmbulatorTactusStatus status;
+                      f32 x;
+                      f32 y;
+
+    _statum_legere(cursus, &status);
+    /* ictus semper hauritur: vetus rotam postea apertam non tangit */
+    si (   moderamen_tactile_ictum(&cursus->tactus.tactile, &x, &y)
+        && status.rota && cursus->pro.pictrix)
+    {
+        _rotam_tangere(cursus, x, y);
+        ambulator_pingendum_ponere(&cursus->ambulator);
+    }
+    si (status.rota)
+    {
+        cursus->rota.per_digitum = cursus->tactus.activus;
+    }
+    ambulator_tactum_modum_ponere(&cursus->tactus, &status);
+}
+
+vacuum
+ambulator_nexus_tactus_pingere (
+    Cursus* cursus)
+{
+    i32 latitudo = ZEPHYRUM;
+    i32 altitudo = ZEPHYRUM;
+
+    fenestra_obtinere_magnitudinem(cursus->pro.fenestra, &latitudo,
+        &altitudo);
+    ambulator_tactum_pingere(&cursus->tactus, latitudo, altitudo,
+        cursus->piscina);
+}
+
+vacuum
+ambulator_nexus_tactus_mensurare (
+    Cursus* cursus)
+{
+    constans MundusCorpus* c = &cursus->ambulator.latus.lusor.corpus;
+
+    ambulator_mensuram_addere(&cursus->mensura, fenestra_tempus_ms(),
+        cursus->quadri_tempus ? pictrix_horologium_ms(
+            cursus->pro.pictrix, HOROLOGIUM_QUADRI) : -1.0,
+        cursus->tuber ? "simple" : cursus->media ? "medium" : "full",
+        c->x, c->z);
+}

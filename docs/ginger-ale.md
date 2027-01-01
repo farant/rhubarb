@@ -1331,6 +1331,7 @@ The walker itself.
 | `ambulator_nexus_pugna` | Start options of one feature: fighting. The feature's functions move here from tools/ambulator.c. | `ambulator_nexus_pugna_optiones(&options)` |
 | `ambulator_nexus_aliger` | Start options of one feature: the flying machine. The feature's functions move here from tools/ambulator.c. | `ambulator_nexus_aliger_optiones(&options)` |
 | `ambulator_nexus_scansio` | Start options of one feature: climbing. The feature's functions move here from tools/ambulator.c. | `ambulator_nexus_scansio_optiones(&options)` |
+| `ambulator_nexus_tactus` | Connects the on-screen buttons to the walker: which set fits what the character does now, a tap on the command wheel, the phone's speed log. Option -tactus. | `ambulator_nexus_tactus_curare(cursus)`, `ambulator_nexus_tactus_eventum(cursus, &e)` |
 | `ambulator_nexus_unda` | Start options of one feature: rings for the earth wave. The feature's functions move here from tools/ambulator.c. | `ambulator_nexus_unda_optiones(&options)` |
 | `ambulator_nexus_charta` | Start options of one feature: the map. The feature's functions move here from tools/ambulator.c. | `ambulator_nexus_charta_optiones(&options)` |
 | `ambulator_nexus_persona` | Start options of one feature: feet and loose cloth. The feature's functions move here from tools/ambulator.c. | `ambulator_nexus_persona_optiones(&options)` |

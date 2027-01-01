@@ -154,7 +154,7 @@ ambulator_mensuram_addere (
     AmbulatorMensura* m,
                  s64  nunc,
                  f64  machinae_ms,
-                 b32  tuber,
+  constans character* pictura,
                  f32  x,
                  f32  z);
 
