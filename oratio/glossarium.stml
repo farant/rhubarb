@@ -2849,6 +2849,16 @@
   <vocabulum lemma="fasciatus" lingua="latina" classis="adiectivum" nota="fascia cinctus (a fasciare): linea cum ora obscura; rota_iussuum_pictura.c 2026-12-31">
     <forma textus="fasciatam"/>
   </vocabulum>
+  <vocabulum lemma="salamandra" lingua="latina" classis="substantivum" nota="Salamandra salamandra, bestia quam ignis non laedit (Plinius, Nat. X); heros_salamandra.h 2027-01-01">
+    <forma textus="salamandra"/>
+    <forma textus="salamandrae"/>
+    <forma textus="salamandram"/>
+  </vocabulum>
+  <vocabulum lemma="sparsio" lingua="latina" classis="substantivum" nota="sparsio f. (sparsionis): macularum dispositio in cute; heros_salamandra.c 2027-01-01">
+    <forma textus="sparsio"/>
+    <forma textus="sparsiones"/>
+    <forma textus="sparsionis"/>
+  </vocabulum>
   <vocabulum lemma="cunicula" lingua="latina" classis="substantivum" nota="cuniculus femina (Latinum recentius); heros_cunicula.h 2026-12-31">
     <forma textus="cunicula"/>
     <forma textus="cuniculae"/>

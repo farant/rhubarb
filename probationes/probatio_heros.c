@@ -389,7 +389,7 @@ _sectio_salamandra (
     CREDO_AEQUALIS_I32(s->nodorum, (i32)HEROIS_ARTICULI);
     CREDO_VERUM(heros_motus_vestiti_addere(s, HEROIS_SALAMANDRAE_VESTIS,
         piscina_suitae));
-    CREDO_GRADUS("maculae materiam lucentem habent, ceterae figurae non");
+    CREDO_GRADUS("maculae materiam lucentem habent, ceterae non");
     CREDO_AEQUALIS_I32(s->materiarum, II);
     CREDO_FALSUM(s->materiae[ZEPHYRUM].emissiva);
     CREDO_VERUM(s->materiae[I].emissiva);

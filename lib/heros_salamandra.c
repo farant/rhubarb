@@ -1594,7 +1594,12 @@ heros_salamandra (
     }
     per (k = ZEPHYRUM; k < GENUS.partium; k++)
     {
-        PARTES[k].struere(f);
+        /* bracchia manicas manusque iam continent */
+        si (   PARTES[k].struere != _pars_manicarum
+            && PARTES[k].struere != _pars_manuum)
+        {
+            PARTES[k].struere(f);
+        }
     }
     statua = incola_fabrica_finire(f, mensurae.scala);
     si (statua)
