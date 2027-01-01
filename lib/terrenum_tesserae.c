@@ -2110,7 +2110,8 @@ _lacuna_tangit (
         && l->z + r > z0 && l->z - r < z0 + TERRENUM_TESSERAE_LATUS;
 }
 
-/* gramen iam structum (aut in opere) lacunas novas nescit */
+/* gramen iam structum (aut in opere) lacunas novas nescit. Ubi nihil
+ * crevit, nec cum lacuna crescet */
 interior vacuum
 _gramen_renovare (
     TerrenumTesserae* t,
@@ -2124,7 +2125,7 @@ _gramen_renovare (
     {
         Tessera* q = &t->tesserae[k];
 
-        per (l = ZEPHYRUM; q->vivit && q->gramen_tentatum
+        per (l = ZEPHYRUM; q->vivit && (q->gramen || q->gramen_opus)
             && l < fons->lacunarum; l++)
         {
             si (_lacuna_tangit(&fons->lacunae[l], q))
