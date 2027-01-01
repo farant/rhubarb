@@ -19,7 +19,7 @@
 #define CADUNT         89.0f
 #define INCLINATIO     28.0f
 #define PARTES         XVI      /* loci inter duo puncta viae */
-#define SPATIUM        5.0f     /* dimidia via et paulum */
+#define SPATIUM        5.0f     /* via lata 2.5, viator quiescens 2.5 */
 
 interior constans character*
 _genus (

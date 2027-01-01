@@ -145,6 +145,9 @@
                      terrenum_graniti_locus terrenum_statua terrenum_tesserae terrenum_tofi_loca
                      terrenum_tofi_solum terrenum_tofus terrenum_umor terrenum_viae terrenum_vivum"
              utitur="fixus gramen granitum orbis polyhedrum schistus solidum tofus"/>
+    <familia titulus="viatores" moduli="viatores"
+             descriptio="homines in viis: ubi quisque quaque hora; nihil pingit"
+             utitur="orbis"/>
     <familia titulus="viae_opera" moduli="viae_opera"
              descriptio="pontes, vada, miliaria viarum ut statuae; terram non legit"
              utitur="mercator_pictura muri terrenum"/>
@@ -410,7 +413,7 @@
              descriptio="genitor_index et genitor_tabella: indices picti, per figuram applicationum, soli ambulatori"
              moduli="ambulator ambulator_lampyrides ambulator_antra ambulator_artes ambulator_asseclae ambulator_campana ambulator_castella ambulator_castra ambulator_conclave ambulator_constitutio ambulator_corvi ambulator_aves ambulator_dies ambulator_fumaria ambulator_lumina ambulator_silva
                      ambulator_mundi ambulator_initium ambulator_sedes ambulator_schisti ambulator_graniti
-                     ambulator_stelae ambulator_viae ambulator_viae_opera
+                     ambulator_stelae ambulator_viae ambulator_viae_opera ambulator_viatores
                      ambulator_charta charta_insulae charta_visus charta_viva
                      ambulator_defectus ambulator_electio ambulator_electio_scaena
                      ambulator_iussum ambulator_officina ambulator_rota ambulator_servata ambulator_signatura

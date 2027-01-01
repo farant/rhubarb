@@ -1,0 +1,18 @@
+<interrogationes unitas="ambulator_viatores">
+
+  <interrogatio genus="quid">
+    <quaestio! (>what does a traveler do when the player stands in his way?
+    <responsum symbolum="ambulator_viatores_gradui">He stops and looks at the
+      player. When the way is free he walks on a little faster until he
+      is back where the timetable wants him.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I start the walker next to a traveler?
+    <responsum symbolum="ambulator_viator_proximus" via="tools/ambulator.c">The walker prints the
+      nearest traveler at the start ("viatores: 48, proximus X Z"). Start
+      again with -initium-x and -initium-z near that place and the same
+      hour.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -86,6 +86,19 @@ terrenum_vias_longitudo (
     constans TerrenumVias* viae,
                       s32  index);
 
+/* idem sine iudicio, etiam in ponte et aqua; @dimidium viae ibi. FALSUM:
+ * extra viam */
+b32
+terrenum_vias_iter (
+    constans TerrenumVias* viae,
+                      s32  index,
+                      f32  iter,
+                      f32* x,
+                      f32* z,
+                      f32* d_x,
+                      f32* d_z,
+                      f32* dimidium);
+
 /* punctum in media via, @iter unitates a capite, et directio. FALSUM:
  * extra viam, aut ibi iuxta stare non licet (pons, aqua) */
 b32
