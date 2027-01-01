@@ -32,3 +32,12 @@ because a patch of seam colour showed where thigh and hip meet.
 Same day: the telescope became one golden cone with brass rings, radius 0.04 to 0.16, as in the
 orange painting (the first version had four stepped brass tubes). Test stage: 0 problems with the
 stepped version.
+
+Same day, after Fran asked for "flavor" moves when idle longer: the plain idle is now the common one,
+leaning on the telescope with its wide end on the ground, as in the painting. The tiptoe look becomes
+a long-idle move once the kit has them; until then its notes are only here:
+
+    pelvis 0: 0 .02 .01   .5/2.6: 0 .14 .03     truncus 0: 0 -12 0   1.6: -3 14 0
+    manus_dex -.22 2.95 .55 -60   manus_sin .60 1.74 .10 0
+    pes_sin/dex x +-.25, 0: y .21 grad 6   .5/2.6: y .34 grad 32
+    baculum 0: -.21 .03 .98 1   1.6: .24 .08 .97 1    volutio, caput 0
