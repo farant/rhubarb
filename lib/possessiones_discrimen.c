@@ -169,6 +169,8 @@ _locus (
     _numerus(c, clavis, (s64)a->z, (s64)b->z);
     sprintf(clavis, "%.30s.gyrus", titulus);
     _numerus(c, clavis, (s64)a->gyrus, (s64)b->gyrus);
+    sprintf(clavis, "%.30s.oppidum", titulus);
+    _numerus(c, clavis, (s64)a->oppidum, (s64)b->oppidum);
 }
 
 interior vacuum

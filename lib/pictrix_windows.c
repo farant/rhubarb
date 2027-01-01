@@ -2309,10 +2309,23 @@ _copiam_quaerere (
     redde VERUM;
 }
 
+/* quid pictio PRIOR EIUSDEM pictrix_pingere ligaverit: idem iterum non
+ * ligatur. Inter vocationes nihil fidendum est (metae mutatae texturas
+ * solvunt), ergo quaeque vocatio a vacuo incipit */
+nomen structura {
+             constans Apparatus* apparatus;   /* NIHIL: nihil ligatum */
+                   ID3D11Buffer* vertices[II];
+                   ID3D11Buffer* indices;
+                   ID3D11Buffer* trunci[PICTRIX_TRUNCI + I];
+       ID3D11ShaderResourceView* visae[PICTRIX_TEXTURAE_MAXIMAE];
+             ID3D11SamplerState* captores[PICTRIX_TEXTURAE_MAXIMAE];
+} Ligatura;
+
 interior b32
 _pictionem_pingere (
                    Pictrix* p,
-    constans PictrixPictio* pictio)
+    constans PictrixPictio* pictio,
+                  Ligatura* prior)
 {
     D3D11_MAPPED_SUBRESOURCE  locus;
     ID3D11ShaderResourceView* visae[PICTRIX_TEXTURAE_MAXIMAE];
@@ -2324,6 +2337,7 @@ _pictionem_pingere (
                         UINT  gressus[II];
                         UINT  offset[II];
                          i32  instantiarum;
+                         b32  nova;
                          s32  index;
                          i32  k;
 
@@ -2412,40 +2426,71 @@ _pictionem_pingere (
         trunci[PICTRIX_TRUNCI] = p->propria;
     }
 
-    /* status TOTUS ponitur, loci vacui quoque (regula III) */
-    gressus[ZEPHYRUM]  = (UINT)a->gressus;
-    gressus[I]         = (UINT)a->gressus_instantiae;
-    offset[ZEPHYRUM]   = ZEPHYRUM;
-    offset[I]          = ZEPHYRUM;
-    ID3D11DeviceContext_IASetInputLayout(p->contextus, a->forma);
-    ID3D11DeviceContext_IASetPrimitiveTopology(p->contextus,
-        D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-    ID3D11DeviceContext_IASetVertexBuffers(p->contextus, ZEPHYRUM, II,
-        vertices, gressus, offset);
-    ID3D11DeviceContext_IASetIndexBuffer(p->contextus, indices,
-        DXGI_FORMAT_R32_UINT, ZEPHYRUM);
-    ID3D11DeviceContext_VSSetShader(p->contextus,
-        a->umbrator_verticum, NIHIL, ZEPHYRUM);
-    /* profunditas sola: nullus color scribitur, umbrator pixelorum
-     * non currit - nisi apparatus sine colore est (umbrator eius
-     * nihil reddit et tantum excidit) */
-    ID3D11DeviceContext_PSSetShader(p->contextus,
-        !a->sola_profunditas && (p->meta_currens || a->sine_colore)
-            ? a->umbrator_pixelorum : NIHIL, NIHIL, ZEPHYRUM);
-    ID3D11DeviceContext_VSSetConstantBuffers(p->contextus, ZEPHYRUM,
-        PICTRIX_TRUNCI + I, trunci);
-    ID3D11DeviceContext_PSSetConstantBuffers(p->contextus, ZEPHYRUM,
-        PICTRIX_TRUNCI + I, trunci);
-    ID3D11DeviceContext_PSSetShaderResources(p->contextus, ZEPHYRUM,
-        PICTRIX_TEXTURAE_MAXIMAE, visae);
-    ID3D11DeviceContext_PSSetSamplers(p->contextus, ZEPHYRUM,
-        PICTRIX_TEXTURAE_MAXIMAE, captores);
-    ID3D11DeviceContext_RSSetState(p->contextus,
-        p->facies[a->facies]);
-    ID3D11DeviceContext_OMSetBlendState(p->contextus,
-        p->mixtiones[a->mixtio], NIHIL, 0xFFFFFFFFu);
-    ID3D11DeviceContext_OMSetDepthStencilState(p->contextus,
-        p->profunditates[a->profunditas], ZEPHYRUM);
+    /* status TOTUS valet, loci vacui quoque (regula III): quod prior
+     * idem ligavit manet */
+    nova = prior->apparatus != a;
+    si (nova)
+    {
+        ID3D11DeviceContext_IASetInputLayout(p->contextus, a->forma);
+        ID3D11DeviceContext_IASetPrimitiveTopology(p->contextus,
+            D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+        ID3D11DeviceContext_VSSetShader(p->contextus,
+            a->umbrator_verticum, NIHIL, ZEPHYRUM);
+        /* profunditas sola: nullus color scribitur, umbrator pixelorum
+         * non currit - nisi apparatus sine colore est (umbrator eius
+         * nihil reddit et tantum excidit) */
+        ID3D11DeviceContext_PSSetShader(p->contextus,
+            !a->sola_profunditas && (p->meta_currens || a->sine_colore)
+                ? a->umbrator_pixelorum : NIHIL, NIHIL, ZEPHYRUM);
+        ID3D11DeviceContext_RSSetState(p->contextus,
+            p->facies[a->facies]);
+        ID3D11DeviceContext_OMSetBlendState(p->contextus,
+            p->mixtiones[a->mixtio], NIHIL, 0xFFFFFFFFu);
+        ID3D11DeviceContext_OMSetDepthStencilState(p->contextus,
+            p->profunditates[a->profunditas], ZEPHYRUM);
+    }
+    si (nova || vertices[ZEPHYRUM] != prior->vertices[ZEPHYRUM]
+        || vertices[I] != prior->vertices[I])
+    {
+        gressus[ZEPHYRUM]  = (UINT)a->gressus;
+        gressus[I]         = (UINT)a->gressus_instantiae;
+        offset[ZEPHYRUM]   = ZEPHYRUM;
+        offset[I]          = ZEPHYRUM;
+        ID3D11DeviceContext_IASetVertexBuffers(p->contextus, ZEPHYRUM,
+            II, vertices, gressus, offset);
+    }
+    si (nova || indices != prior->indices)
+    {
+        ID3D11DeviceContext_IASetIndexBuffer(p->contextus, indices,
+            DXGI_FORMAT_R32_UINT, ZEPHYRUM);
+    }
+    si (nova || memcmp(trunci, prior->trunci, magnitudo(trunci))
+        != ZEPHYRUM)
+    {
+        ID3D11DeviceContext_VSSetConstantBuffers(p->contextus,
+            ZEPHYRUM, PICTRIX_TRUNCI + I, trunci);
+        ID3D11DeviceContext_PSSetConstantBuffers(p->contextus,
+            ZEPHYRUM, PICTRIX_TRUNCI + I, trunci);
+    }
+    si (nova || memcmp(visae, prior->visae, magnitudo(visae))
+        != ZEPHYRUM)
+    {
+        ID3D11DeviceContext_PSSetShaderResources(p->contextus,
+            ZEPHYRUM, PICTRIX_TEXTURAE_MAXIMAE, visae);
+    }
+    si (nova || memcmp(captores, prior->captores, magnitudo(captores))
+        != ZEPHYRUM)
+    {
+        ID3D11DeviceContext_PSSetSamplers(p->contextus, ZEPHYRUM,
+            PICTRIX_TEXTURAE_MAXIMAE, captores);
+    }
+    prior->apparatus           = a;
+    prior->vertices[ZEPHYRUM]  = vertices[ZEPHYRUM];
+    prior->vertices[I]         = vertices[I];
+    prior->indices             = indices;
+    memcpy(prior->trunci, trunci, magnitudo(trunci));
+    memcpy(prior->visae, visae, magnitudo(visae));
+    memcpy(prior->captores, captores, magnitudo(captores));
     si (indices)
     {
         ID3D11DeviceContext_DrawIndexedInstanced(p->contextus,
@@ -2469,6 +2514,7 @@ pictrix_pingere (
                        i32  numerus)
 {
     D3D11_VIEWPORT visus;
+          Ligatura prior;
                i32 pictae = ZEPHYRUM;
                i32 k;
 
@@ -2488,6 +2534,7 @@ pictrix_pingere (
         redde ZEPHYRUM;
     }
     memset(&visus, ZEPHYRUM, magnitudo(visus));
+    memset(&prior, ZEPHYRUM, magnitudo(prior));
     visus.Width     = (FLOAT)p->currens_latitudo;
     visus.Height    = (FLOAT)p->currens_altitudo;
     visus.MaxDepth  = 1.0f;
@@ -2505,7 +2552,7 @@ pictrix_pingere (
     ID3D11DeviceContext_RSSetViewports(p->contextus, I, &visus);
     per (k = ZEPHYRUM; k < numerus; k++)
     {
-        si (_pictionem_pingere(p, &pictiones[k]))
+        si (_pictionem_pingere(p, &pictiones[k], &prior))
         {
             pictae++;
         }

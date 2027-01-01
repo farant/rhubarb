@@ -254,6 +254,11 @@ nomen structura {
      OppidumOccupatum occupata[OPPIDUM_OCCUPATORUM_MAXIMUM];
     /* chors ab alio in solo calcata (oppidum_munia.h): arbores cedunt */
                   b32 calcatum;
+    /* viae ALIENAE (regionis, extra oppidum): spatium a margine viae
+     * proximae in partibus; NIHIL: nullae. Ponitur post
+     * oppidum_struere, ante chortem et arbores */
+      OppidumAltitudo  alienae;
+      constans vacuum* alienarum_datum;
     /* SOLUM: altitudines punctorum, ordo z primus; spatium ad opus
      * proximum (negativum intra opus) */
                   s32* altitudines;
@@ -296,6 +301,15 @@ oppidum_solum (
 /* distantia ad opus proximum; magna extra craticulam */
 s32
 oppidum_spatium (
+    constans Oppidum* o,
+                 s32  x,
+                 s32  z);
+
+/* spatium ad viam alienam proximam; sine ea OPPIDUM_ALIENAE_PROCUL */
+#define OPPIDUM_ALIENAE_PROCUL  (1024 * OPPIDUM_UNITAS)
+
+s32
+oppidum_ab_alienis (
     constans Oppidum* o,
                  s32  x,
                  s32  z);

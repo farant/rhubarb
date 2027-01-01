@@ -27,14 +27,23 @@
 #define INCOLA_VITAE_AD_OCULUM  1.1f    /* propior oculo non pingitur:
                                         * oculus intra corpus esset */
 
+/* quantum statua ex vita petit, semel transcriptum: operarius vitam
+ * currentem non legit */
 nomen structura {
-    constans IncolaVita* vita;
-                 Statua* statuae[INCOLA_VITA_MAXIMI];
-     StereometriaMatrix* matrices;    /* INCOLAE_ARTICULI cuique */
-      IncolaInstrumenta* instrumenta;
-                    b32* paratae;     /* positura iam semel facta */
-                    i32  quadrum;
-                    i32  locatae;     /* quadro ultimo */
+    IncolaePraescriptum praescriptum;
+                    b32 opera;
+} IncolaVitaeFigura;
+
+nomen structura {
+     constans IncolaVita* vita;
+                  Statua* statuae[INCOLA_VITA_MAXIMI];
+      StereometriaMatrix* matrices;    /* INCOLAE_ARTICULI cuique */
+       IncolaInstrumenta* instrumenta;
+                     b32* paratae;     /* positura iam semel facta */
+                     i32  quadrum;
+                     i32  locatae;     /* quadro ultimo */
+       IncolaVitaeFigura* figurae;     /* ex quibus statuae struuntur */
+                     b32  structae;
 } IncolaVitaPictura;
 
 /* Statuae omnes hic struuntur. Redde: NIHIL si argumentum NIHIL aut
@@ -43,6 +52,25 @@ IncolaVitaPictura*
 incola_vitae_picturam_creare (
                 Piscina* piscina,
     constans IncolaVita* vita);
+
+/* idem sine statuis: nemo pingitur donec incola_vitae_statuas_dare
+ * vocatur. Qui longe abest memoriam statuarum non solvit */
+IncolaVitaPictura*
+incola_vitae_picturam_differre (
+                Piscina* piscina,
+    constans IncolaVita* vita);
+
+/* statuae omnes, vita->incolarum: PURA, in opifices currit. NIHIL:
+ * memoria deficit */
+Statua**
+incola_vitae_statuas_struere (
+    constans IncolaVitaPictura* p,
+                       Piscina* piscina);
+
+vacuum
+incola_vitae_statuas_dare (
+    IncolaVitaPictura*  p,
+               Statua** statuae);
 
 /* matrices in pictura vivunt: donec pictum est, ne iterum voces */
 vacuum

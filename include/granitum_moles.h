@@ -36,6 +36,14 @@ nomen f32 (*GranitumCorpus)(
        constans vacuum* contextus,
     StereometriaVector  punctum);
 
+/* altitudines soli supra pedem, UNITATES, in axibus genitoris ante
+ * directionem: quadratum medio pedis, ordines secundum x, linea per z */
+nomen structura {
+    constans f32* altitudines;   /* latus * latus */
+             s32  latus;
+             f32  dimidium;      /* a medio ad marginem */
+} GranitumSolum;
+
 /* saxa in craticulam iam impletam addere */
 nomen vacuum (*GranitumSaxa)(
     constans vacuum* contextus,
@@ -48,9 +56,14 @@ nomen structura {
     StereometriaVector  summum;
                    f32  cella;       /* gradus optatus; crescit si
                                       * puncta nimis multa sunt */
-                   b32 vestis;      /* FALSUM: color canus */
+                   b32  vestis;      /* FALSUM: color canus */
+        constans Imago* texturae;   /* color, normales, physica iam
+                                     * paratae; NIHIL: generantur */
                    f32 expositio;   /* quam longe umbra petrae
                                       * quaeratur, unitates */
+                   f32 lenitas;     /* ZEPHYRUM: acies durae; I:
+                                      * vertices medii, lineae corporis
+                                      * leniuntur (saxa manent) */
         GranitumCorpus  extra;
           GranitumSaxa  saxa;        /* aut NIHIL */
        constans vacuum* contextus;
@@ -73,7 +86,8 @@ granitum_moles_materia (
 
 /* triangula reticuli materiae datae addere. @expositio: quam longe
  * umbra petrae quaeratur; non positiva: sine ponderibus.
- * Triangula tota infra @imum omittuntur */
+ * Triangula tota infra @imum omittuntur.
+ * @lenis: maculae a campo, non a triangulo */
 vacuum
 granitum_moles_pingere (
                constans Solidum* solidum,
@@ -83,6 +97,7 @@ granitum_moles_pingere (
                             f32  expositio,
                             f32  imum,
                             i32  semen,
+                            b32  lenis,
                  StatuaStructor* structor);
 
 /* fortuitum [0, 1) */
@@ -128,5 +143,24 @@ granitum_moles_ruinam (
         f32  angulus,
         f32  latitudo,
         i32  semen);
+
+/* altitudo soli dati, inter puncta lenis; in clivo praerupto inferior,
+ * ne inter puncta solum verum superet */
+f32
+granitum_moles_solum_datum (
+    constans GranitumSolum* solum,
+                       f32  x,
+                       f32  z);
+
+/* tabula lapsa in clivo ipso: in solo infimo sub se iacet, ne ora ad
+ * vallem pendeat; prope pedem formae omittitur */
+vacuum
+granitum_moles_lapidem_in_solo (
+                   Solidum* solidum,
+    constans GranitumSolum* solum,
+                       f32  x,
+                       f32  z,
+        StereometriaVector  semiaxes,
+                       i32  semen);
 
 #endif /* GRANITUM_MOLES_H */

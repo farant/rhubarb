@@ -5,6 +5,7 @@
 #include "latina.h"
 #include "ambulator_silva.h"
 #include "ambulator_sedes.h"
+#include "ambulator_viae.h"
 #include "charta_insulae.h"
 #include "charta_viva.h"
 #include "credo.h"
@@ -29,6 +30,7 @@ nomen structura {
      TerrenumRegio  regio;
      OrbisTerrenum* orbis;
     AmbulatorSedes  sedes;
+     AmbulatorViae  viae;
         ChartaFons  fons;
 } Insula;
 
@@ -53,6 +55,15 @@ _insulam_parare (
     mores = ambulator_sedes_mores_ordinarii(SEMEN, INSULA_LATUS);
     (vacuum)ambulator_sedes_parare(&i->sedes, piscina, i->orbis, &mores,
         &i->regio);
+    /* viae quoque tesseras transeunt */
+    si (   !ambulator_vias_parare(&i->viae, piscina, i->orbis,
+               &i->regio, INSULA_LATUS, VERUM, NIHIL)
+        || !ambulator_vias_regioni_dare(&i->viae, &i->regio)
+        || i->viae.viae->viarum < V)
+    {
+        printf("insula: viae desunt\n");
+        redde FALSUM;
+    }
     memset(&i->fons, ZEPHYRUM, magnitudo(i->fons));
     i->fons.regio = &i->regio;
     i->fons.orbis = i->orbis;

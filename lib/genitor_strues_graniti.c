@@ -23,6 +23,7 @@
 
 #define PILAE_MAXIMAE   V
 #define STRATA_MAXIMA   XVI
+#define PES_LIBER       6.0f    /* supra terram: nullum collum */
 #define SAXA_MAXIMA     320
 #define PI_VERUS        3.14159265f
 
@@ -53,8 +54,8 @@ hic_manens constans GenitorParametrum PARAMETRA_STRUIS[PROPRIA] = {
     { "ruina", "7.2.4 fallen blocks round the foot",
         0.0f, 1.0f, 0.5f, 0.05f },
     { "vestis", "surface: 0 = plain gray", 0.0f, 1.0f, 1.0f, 1.0f },
-    { "cella", "mesh cell: 0 coarse .. 3 fine",
-        0.0f, 3.0f, 2.0f, 1.0f }
+    { "cella", "mesh cell: 0 coarse .. 3 fine, 4 for far away",
+        0.0f, 4.0f, 2.0f, 1.0f }
 };
 
 nomen structura {
@@ -218,6 +219,31 @@ _extra (
     redde optimum;
 }
 
+/* solum summum sub pila; sine solo infra omnia */
+interior f32
+_solum_pilae (
+    constans GranitumSolum* solum,
+                       f32  x,
+                       f32  z,
+                       f32  semi_x,
+                       f32  semi_z)
+{
+    f32 summum = -1000.0f;
+    s32 i;
+    s32 k;
+
+    per (k = -II; solum && k <= II; k++)
+    {
+        per (i = -II; i <= II; i++)
+        {
+            summum = _maior(summum, granitum_moles_solum_datum(solum,
+                x + semi_x * 0.55f * (f32)i, z + semi_z * 0.55f
+                    * (f32)k));
+        }
+    }
+    redde summum;
+}
+
 /* pila una: strata a pede sursum. Iunctura erecta stratum in saxa
  * secat; eadem per duo tria strata manet */
 interior vacuum
@@ -229,12 +255,15 @@ _pilam_addere (
                 f32  z,
                 f32  semi_x,
                 f32  semi_z,
-                f32  alta)
+                f32  alta,
+                f32  solum_summum)
 {
     f32 erosio  = v[PAR_EROSIO];
     f32 hiatus  = granitum_unitates(v[PAR_HIATUS]);
     f32 gyrus   = 0.16f * (_fortuna(q, pila, I, RIVUS_PILARUM) - 0.5f);
     f32 y       = -0.35f * q->stratum;
+    f32 ante_a  = semi_x * 1.1f;
+    f32 ante_b  = semi_z * 1.1f;
     s32 n;
 
     per (n = ZEPHYRUM; n < STRATA_MAXIMA && y < alta; n++)
@@ -257,7 +286,8 @@ _pilam_addere (
 
         /* stratum molle interdum recedit: collum sub mole lata */
         recessus *= 1.0f - 0.34f * erosio * (_fortuna(q, clavis, II,
-            RIVUS_STRATI) < 0.3f && n > ZEPHYRUM ? 1.0f : 0.0f);
+            RIVUS_STRATI) < 0.3f && n > ZEPHYRUM && y >= solum_summum
+                + PES_LIBER ? 1.0f : 0.0f);
         a = semi_x * recessus * (0.86f + 0.24f * _fortuna(q, clavis,
             III, RIVUS_STRATI));
         b = semi_z * recessus * (0.86f + 0.24f * _fortuna(q, clavis,
@@ -266,6 +296,26 @@ _pilam_addere (
             RIVUS_STRATI) - 0.5f);
         motus_z = semi_z * 0.2f * pars * (_fortuna(q, clavis, VI,
             RIVUS_STRATI) - 0.5f);
+        si (y < solum_summum)
+        {
+            /* in clivo a latere inferiore videtur: numquam angustius
+             * quam strata supra, aliter pila in collo staret */
+            a        = semi_x * 1.1f;
+            b        = semi_z * 1.1f;
+            motus_x  = 0.0f;
+            motus_z  = 0.0f;
+        }
+        alioquin si (y < solum_summum + PES_LIBER)
+        {
+            /* iuxta terram nihil pendet: nullum latius quam quod infra
+             * est, neque loco motum */
+            a        = _minor(a, ante_a);
+            b        = _minor(b, ante_b);
+            motus_x  = 0.0f;
+            motus_z  = 0.0f;
+        }
+        ante_a = a;
+        ante_b = b;
         partes_x = a > crassum * 1.5f ? (_fortuna(q, clavis, VII,
             RIVUS_STRATI) < 0.35f + 0.1f * a / crassum ? II : I) : I;
         partes_z = b > crassum * 1.6f ? (_fortuna(q, clavis, VIII,
@@ -291,8 +341,10 @@ _pilam_addere (
                 {
                     perge;
                 }
-                /* saxum quod cecidit: numquam ex imo, rarum */
-                si (   partes_x * partes_z > I && n > I && _fortuna(q,
+                /* saxum quod cecidit: rarum, numquam iuxta terram
+                 * (moles supra foramen penderet) */
+                si (   partes_x * partes_z > I && n > I
+                    && y >= solum_summum + PES_LIBER && _fortuna(q,
                     clavis * IV + i * II + j, XI, RIVUS_STRATI)
                     < 0.22f * erosio)
                 {
@@ -319,10 +371,12 @@ _pilam_addere (
     }
 }
 
+/* solum: aut NIHIL (planum); saxa iacentia in eo stant */
 interior vacuum
 _struem_parare (
                     Strues* q,
-    constans GenitorPetitio* petitio)
+    constans GenitorPetitio* petitio,
+     constans GranitumSolum* solum)
 {
     constans f32* v      = petitio->valores;
              s32  pilae  = (s32)(v[PAR_PILAE] + 0.5f);
@@ -357,10 +411,15 @@ _struem_parare (
             / II ? 0.94f : 0.5f + 0.36f * _fortuna(q, k, VI,
                 RIVUS_PILARUM));
 
-        _pilam_addere(q, v, k, margo + pars * 0.5f, lata * 0.3f
-            * (_fortuna(q, k, VII, RIVUS_PILARUM) - 0.5f), pars * 0.5f
-                - hiatus, lata * (0.75f + 0.25f * _fortuna(q, k, VIII,
-                    RIVUS_PILARUM)), alta);
+        f32 x       = margo + pars * 0.5f;
+        f32 z       = lata * 0.3f * (_fortuna(q, k, VII, RIVUS_PILARUM)
+            - 0.5f);
+        f32 semi_x  = pars * 0.5f - hiatus;
+        f32 semi_z  = lata * (0.75f + 0.25f * _fortuna(q, k, VIII,
+            RIVUS_PILARUM));
+
+        _pilam_addere(q, v, k, x, z, semi_x, semi_z, alta,
+            _solum_pilae(solum, x, z, semi_x, semi_z));
         margo += pars;
     }
     /* saxa iacentia, rotunda ut pilae */
@@ -374,8 +433,18 @@ _struem_parare (
         f32 c       = (f32)mathematica_cosinus((f64)a);
         f32 s       = (f32)mathematica_sinus((f64)a);
 
-        _saxum_addere(q, longa * t * c + m * c, m * 0.32f, lata * t * s
-            + (m + (t - 1.0f) * longa * 0.5f) * s, m * (0.9f + 0.6f
+        f32 x       = longa * t * c + m * c;
+        f32 z       = lata * t * s + (m + (t - 1.0f) * longa * 0.5f)
+            * s;
+        f32 y       = solum ? granitum_moles_solum_datum(solum, x, z)
+            : 0.0f;
+
+        si (solum && y < 0.2f + m * 0.5f)
+        {
+            perge;    /* infra pedem moles plane secatur: saxum
+                       * penderet */
+        }
+        _saxum_addere(q, x, y + m * 0.32f, z, m * (0.9f + 0.6f
                 * _fortuna(q, k, IV, RIVUS_CASUUM)), m * 0.72f, m,
             6.0f * _fortuna(q, k, V, RIVUS_CASUUM), 0.8f);
     }
@@ -391,12 +460,15 @@ _struem_parare (
     }
 }
 
-interior Statua*
-_gignere (
+Statua*
+genitor_struem_in_solo (
     constans GenitorPetitio* petitio,
+     constans GranitumSolum* solum,
                     Piscina* piscina)
 {
-    hic_manens constans f32  CELLAE[IV] = { 0.6f, 0.4f, 0.28f, 0.2f };
+    hic_manens constans f32 CELLAE[V] = {
+        0.6f, 0.4f, 0.28f, 0.2f, 1.3f
+    };
              StatuaStructor* structor = statua_structor_creare(piscina);
                      Strues* q = (Strues*)piscina_allocare(piscina,
                          magnitudo(Strues));
@@ -406,10 +478,11 @@ _gignere (
     {
         redde NIHIL;
     }
-    _struem_parare(q, petitio);
+    _struem_parare(q, petitio, solum);
     memset(&m, ZEPHYRUM, magnitudo(m));
-    m.valores  = petitio->valores;
-    m.semen    = petitio->semen;
+    m.valores   = petitio->valores;
+    m.semen     = petitio->semen;
+    m.texturae  = petitio->texturae;
     m.summum     = stereometria_vector(q->dimidia_x + 0.5f, q->alta
         + 0.5f, q->dimidia_z + 0.5f);
     m.imum       = stereometria_vector(-m.summum.x, 0.0f,
@@ -421,6 +494,14 @@ _gignere (
     m.contextus  = q;
     redde granitum_molem_struere(&m, structor)
         ? statua_structor_finire(structor) : NIHIL;
+}
+
+interior Statua*
+_gignere (
+    constans GenitorPetitio* petitio,
+                    Piscina* piscina)
+{
+    redde genitor_struem_in_solo(petitio, NIHIL, piscina);
 }
 
 constans Genitor*

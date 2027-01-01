@@ -66,6 +66,20 @@ hic_manens constans GenitorParametrum PARAMETRA_CATARACTAE[PROPRIA] = {
         0.0f, 3.0f, 2.0f, 1.0f }
 };
 
+/* in flumine */
+#define MERSA             0.25f     /* petra sub aqua */
+#define LACUNAE_ALTA      0.45f     /* fundus lacunae sub labro */
+#define FUNDI_CRASSITUDO  0.9f      /* petra sub alveo sine cavo */
+#define RIPAE_TUMOR       0.9f      /* petra supra solum ripae */
+#define ALVEI_ORA         0.4f      /* limatur ultra marginem aquae */
+#define AGGER_ALTUS       0.6f      /* petra supra aquam ubi ripa deest */
+#define AGGER_LATUS       2.0f      /* ab aqua; ultra ad solum descendit */
+#define AGGERIS_CLIVUS    1.6f
+#define AGGERIS_MEDULLA   0.9f      /* lata: hic nulla tabula deest */
+#define FINIS_LENIS       3.0f
+#define SUTURA_LATENS     0.6f      /* sub forma priore */
+#define ALTITUDO_NULLA    (-1000.0f)
+
 /* sectio: 'foras' cum cursu spectat, contra descensum laminarum */
 nomen structura {
               f32 familia[SCHISTUS_PARAMETRA];
@@ -74,10 +88,11 @@ nomen structura {
               f32 labra[GRADUS_MAXIMI];  /* locus labri, summo primo */
               f32 altae[GRADUS_MAXIMI + I]; /* altitudo labri; ultima
                                              * humus */
-              f32 dimidia;     /* alvei */
-              f32 ripa;
-              f32 tangens;     /* laminarum */
-              f64 phasis[III];
+                          f32  dimidia;     /* alvei */
+                          f32  ripa;
+                          f32  tangens;     /* laminarum */
+                          f64  phasis[III];
+    constans CataractaeFlumen* flumen;   /* aut NIHIL */
 } Cataracta;
 
 nomen structura {
@@ -115,6 +130,217 @@ _gradatio (
     f32 t = _maior(0.0f, _minor(1.0f, (v - a) / (b - a)));
 
     redde t * t * (3.0f - 2.0f * t);
+}
+
+/* valor inter puncta fluminis; ultra ea valor extremus */
+interior f32
+_in_via (
+    constans CataractaeFlumen* r,
+                 constans f32* valores,
+                          f32  w)
+{
+    s32 k = I;
+    f32 t;
+
+    dum (k < r->puncta - I && r->via[k] < w)
+    {
+        k++;
+    }
+    t = r->via[k] - r->via[k - I];
+    t = t > 0.0001f ? (w - r->via[k - I]) / t : 0.0f;
+    t = _maior(0.0f, _minor(1.0f, t));
+    redde valores[k - I] + (valores[k] - valores[k - I]) * t;
+}
+
+/* solum vocantis in (l, w) */
+interior f32
+_solum (
+    constans CataractaeFlumen* r,
+                          f32  l,
+                          f32  w)
+{
+    f32 a = _maior(0.0f, _minor((f32)(r->sectiones - I) - 0.001f,
+        w - r->initium));
+    f32 b = _maior(0.0f, _minor((f32)(CATARACTAE_LATERA - I) - 0.001f,
+        l + (f32)CATARACTAE_SEMILATA));
+             s32  i = (s32)a;
+             s32  j = (s32)b;
+    constans f32* s = r->solum + i * CATARACTAE_LATERA + j;
+
+    a -= (f32)i;
+    b -= (f32)j;
+    redde (s[ZEPHYRUM] * (1.0f - b) + s[I] * b) * (1.0f - a)
+        + (s[CATARACTAE_LATERA] * (1.0f - b)
+            + s[CATARACTAE_LATERA + I] * b) * a;
+}
+
+/* labrum inaequale, sed numquam ultra aquam cadentem */
+interior f32
+_labrum (
+    constans Cataracta* q,
+                   s32  k,
+                   f32  l)
+{
+    redde q->labra[k] + 0.3f * ((f32)mathematica_sinus((f64)l * 0.9
+        + q->phasis[I]) - 1.0f);
+}
+
+/* summum petrae ante labrum k (post ultimum: k = gradus), @retro
+ * unitates ab eo: post labrum lacuna */
+interior f32
+_summum_gradus (
+    constans Cataracta* q,
+                   s32  k,
+                   f32  retro)
+{
+    redde q->altae[k] - MERSA - _minor(retro * 0.12f, LACUNAE_ALTA);
+}
+
+/* summum petrae in alveo fluminis; ALTITUDO_NULLA ubi nulla est */
+interior f32
+_alveus (
+    constans Cataracta* q,
+                   f32  l,
+                   f32  w)
+{
+    constans CataractaeFlumen* r    = q->flumen;
+                          f32  aqua  = _in_via(r,
+                              r->aqua, w) - MERSA;
+                          s32 k;
+
+    per (k = ZEPHYRUM; k < q->gradus; k++)
+    {
+        f32 retro = _labrum(q, k, l) - w;
+
+        si (retro > 0.0f)
+        {
+            redde _minor(aqua, _summum_gradus(q, k, retro));
+        }
+    }
+    redde r->pergit ? _minor(aqua, _summum_gradus(q, k, 0.0f))
+        : ALTITUDO_NULLA;
+}
+
+/* AGGER: ubi solum trans ripam infra aquam iacet petra ipsa aquam
+ * tenet, ne margo eius pateat. Ubi solum satis altum est nihil mutat */
+interior f32
+_agger (
+    constans CataractaeFlumen* r,
+                          f32  w,
+                          f32  ultra,
+                          f32  finis)
+{
+    redde _in_via(r, r->aqua, w) + AGGER_ALTUS
+        - AGGERIS_CLIVUS * _maior(0.0f, ultra - AGGER_LATUS)
+        - 3.0f * (1.0f - finis);
+}
+
+/* petra in flumine: alveus, et ripae quae ex solo exstant et in id
+ * iterum intrant */
+interior f32
+_superficies_fluminis (
+    constans Cataracta* q,
+                   f32  l,
+                   f32  w)
+{
+    constans CataractaeFlumen* r  = q->flumen;
+    f32 a                         = l - _in_via(r, r->medium, w);
+    f32 dimidium                  = _in_via(r, r->dimidium, w);
+    f32 ultra                     = (a < 0.0f ? -a : a) - dimidium;
+    f32 alveus                    = _alveus(q, l, w);
+    f32 finis;
+    f32 tumor;
+    f32 ripa;
+
+    si (alveus <= ALTITUDO_NULLA)
+    {
+        redde alveus;
+    }
+    ripa   = _gradatio(0.0f, 1.2f, ultra);
+    /* petra in ripa: extat prope aquam, ultra sub solum abit */
+    tumor = RIPAE_TUMOR * (1.0f + 0.5f * (f32)mathematica_sinus(
+        (f64)w * 0.7 + (a < 0.0f ? 2.1 : 0.0) + q->phasis[II]));
+    finis = _minor(r->sutura > r->initium ? 1.0f
+        : _gradatio(0.0f, FINIS_LENIS, w - r->initium),
+        r->pergit ? _gradatio(0.0f, FINIS_LENIS, r->finis - w) : 1.0f);
+    tumor = tumor * finis - (RIPAE_TUMOR + 1.6f)
+        * _gradatio(2.0f, CATARACTAE_RIPA - 0.5f, ultra)
+        - 0.6f * (1.0f - finis);
+    alveus += (_maior(_solum(r, l, w) + tumor, _agger(r, w, ultra,
+        finis)) - alveus) * ripa;
+    redde w < r->sutura ? alveus - SUTURA_LATENS : alveus;
+}
+
+/* medulla aggeris: iuxta aquam petra sine cavo, ne ubi tabula excidit
+ * margo aquae pateat. @a: ultra oram limatam; negativum intus */
+interior f32
+_medulla (
+    constans Cataracta* q,
+                   f32  a,
+                   f32  w,
+                   f32  y)
+{
+    constans CataractaeFlumen* r  = q->flumen;
+    f32 aqua                      = _in_via(r, r->aqua, w);
+    f32 e     = y - aqua - 0.32f - 0.16f * (f32)mathematica_sinus(
+        (f64)w * 1.9 + q->phasis[II]);
+
+    e = _maior(e, _maior(-a, a - AGGERIS_MEDULLA));
+    e = _maior(e, aqua - 2.0f - y);
+    redde _maior(e, _maior(r->initium + 1.0f - w,
+        w - r->finis + (r->pergit ? 1.0f : 0.0f)));
+}
+
+/* SchistusLima: in aqua sola. Gradus ut unio formarum: quaeque ante
+ * labrum suum et infra aquam suam. Facies ergo planae fiunt */
+interior b32
+_lima (
+       constans vacuum* contextus,
+    StereometriaVector  p,
+                   f32* extra,
+                   f32* intus)
+{
+    constans Cataracta* q = (constans Cataracta*)contextus;
+    constans CataractaeFlumen* r = q->flumen;
+    f32 l = stereometria_productum(p, q->moles.secundum);
+    f32 w = stereometria_productum(p, q->moles.foras);
+    f32 a = l - _in_via(r, r->medium, w);
+    f32 e = 1000.0f;
+    s32 k;
+
+    a = (a < 0.0f ? -a : a) - _in_via(r, r->dimidium, w)
+        - ALVEI_ORA;
+    si (a > 1.0f)
+    {
+        redde FALSUM;
+    }
+    /* ante suturam pars superior regnat: haec sub ea latet */
+    si (w < r->sutura)
+    {
+        p.y += SUTURA_LATENS;
+    }
+    per (k = ZEPHYRUM; k < q->gradus; k++)
+    {
+        f32 ante = w - _labrum(q, k, l);
+
+        e = _minor(e, _maior(ante, p.y - _summum_gradus(q, k,
+            _maior(0.0f, -ante))));
+    }
+    si (r->pergit)
+    {
+        e = _minor(e, p.y - _summum_gradus(q, k, 0.0f));
+    }
+    e = _maior(e, p.y - (_in_via(r, r->aqua, w) - MERSA));
+    /* extra fines suos forma nusquam procedit */
+    e = _maior(e, w - r->finis);
+    si (!(r->sutura > r->initium))
+    {
+        e = _maior(e, r->initium - w);
+    }
+    *extra = _minor(e, -a);
+    *intus = _minor(_maior(e + FUNDI_CRASSITUDO, a),
+        _medulla(q, a, w, p.y));
+    redde VERUM;
 }
 
 /* medium alvei in loco w: rivus leniter flectitur */
@@ -184,16 +410,75 @@ _extra (
                    f32 extra;
 
     (vacuum)fasciculus;
-    extra = (p.y - _superficies(q, l, w, p.y)) * 1.4f;
+    extra = (p.y - (q->flumen ? _superficies_fluminis(q, l, w)
+        : _superficies(q, l, w, p.y))) * 1.4f;
+    si (q->flumen)
+    {
+        f32 a = l - _in_via(q->flumen, q->flumen->medium, w);
+
+        extra = _maior(extra, w - q->moles.fines[I]);
+        extra = _maior(extra, (a < 0.0f ? -a : a) - CATARACTAE_RIPA
+            - _in_via(q->flumen, q->flumen->dimidium, w));
+    }
     extra = _maior(extra, (l < 0.0f ? -l : l) - q->moles.longa);
     redde _maior(extra, q->moles.fines[ZEPHYRUM] - w);
 }
 
+/* flumen datum: gradus, labra, fines ex eo; laminae ut petitio eas
+ * cadere iubet */
+interior vacuum
+_flumen_sequi (
+                    Cataracta* q,
+    constans CataractaeFlumen* r)
+{
+    f32 altissima = 0.0f;
+    f32 latissima = 0.0f;
+    s32 k;
+
+    q->flumen           = r;
+    q->moles.foras      = stereometria_vector(r->cursus_x, 0.0f,
+        r->cursus_z);
+    q->moles.secundum   = stereometria_vector(-r->cursus_z, 0.0f,
+        r->cursus_x);
+    q->gradus           = r->gradus;
+    per (k = ZEPHYRUM; k < r->gradus; k++)
+    {
+        q->labra[k] = r->labra[k];
+        q->altae[k] = r->altae[k];
+    }
+    q->altae[k] = r->altae[k];
+    per (k = ZEPHYRUM; k < r->sectiones * CATARACTAE_LATERA; k++)
+    {
+        f32 w = r->initium + (f32)(k / CATARACTAE_LATERA);
+        f32 l = (f32)(k % CATARACTAE_LATERA - CATARACTAE_SEMILATA);
+        f32 medium = _in_via(r, r->medium, w);
+        f32 dimidium = _in_via(r, r->dimidium, w);
+
+        latissima = _maior(latissima, (medium < 0.0f ? -medium
+            : medium) + dimidium);
+        l = l < medium ? medium - l : l - medium;
+        si (l < dimidium + CATARACTAE_RIPA - 1.0f)
+        {
+            altissima = _maior(altissima, _maior(r->solum[k],
+                _in_via(r, r->aqua, w) + AGGER_ALTUS - RIPAE_TUMOR));
+        }
+    }
+    q->moles.longa = _minor(latissima + CATARACTAE_RIPA,
+        (f32)CATARACTAE_SEMILATA);
+    q->moles.fundus           = r->fundus;
+    q->moles.alta             = altissima + RIPAE_TUMOR;
+    q->moles.fines[ZEPHYRUM]  = r->initium;
+    q->moles.fines[I]         = r->finis;
+    q->moles.lima             = _lima;
+}
+
 interior b32
 _cataractam_parare (
-                   Cataracta* q,
-    constans GenitorPetitio*  petitio)
+                     Cataracta* q,
+      constans GenitorPetitio*  petitio,
+    constans CataractaeFlumen*  flumen)
 {
+
                constans f32* v = petitio->valores;
     constans SchistusCampus* campus;
                         f32  planities;
@@ -204,8 +489,11 @@ _cataractam_parare (
 
     memset(q, ZEPHYRUM, magnitudo(*q));
     memcpy(q->familia, v, magnitudo(q->familia));
-    q->familia[SCHISTUS_INCLINATIO] = _minor(INCLINATIO_MAXIMA,
-        _maior(INCLINATIO_MINIMA, v[SCHISTUS_INCLINATIO]));
+    si (!flumen)
+    {
+        q->familia[SCHISTUS_INCLINATIO] = _minor(INCLINATIO_MAXIMA,
+            _maior(INCLINATIO_MINIMA, v[SCHISTUS_INCLINATIO]));
+    }
     si (!schistus_petram_parare(q->familia, petitio->semen,
             &q->moles.petra))
     {
@@ -254,6 +542,10 @@ _cataractam_parare (
     q->moles.fines[ZEPHYRUM]  = -locus * 0.5f;
     q->moles.fines[I]         = locus * 0.5f + 2.5f;
     q->moles.alta             += q->ripa * 1.25f;
+    si (flumen)
+    {
+        _flumen_sequi(q, flumen);
+    }
     q->moles.fractura         = _maior(0.0f, _minor(1.0f,
         v[PAR_FRACTURA])) * 0.6f;
     q->moles.transversa   = campus->spatium * TRANSVERSA_PARS;
@@ -672,9 +964,10 @@ _aquam_pingere (
 }
 
 interior Statua*
-_gignere (
-    constans GenitorPetitio* petitio,
-                    Piscina* piscina)
+_struere (
+      constans GenitorPetitio* petitio,
+    constans CataractaeFlumen* flumen,
+                      Piscina* piscina)
 {
         StatuaStructor* structor = statua_structor_creare(piscina);
                Piscina* labor;
@@ -685,7 +978,7 @@ _gignere (
                    i32  triangula;
                    b32  bene;
 
-    si (!structor || !_cataractam_parare(&q, petitio))
+    si (!structor || !_cataractam_parare(&q, petitio, flumen))
     {
         redde NIHIL;
     }
@@ -704,7 +997,7 @@ _gignere (
     {
         schistus_petram_pingere(&q.moles.petra, &vestis, structor,
             anguli, triangula, q.moles.primus, q.moles.ultimus);
-        si (petitio->valores[PAR_AQUA] >= 0.5f)
+        si (!flumen && petitio->valores[PAR_AQUA] >= 0.5f)
         {
             bene = _petram_metiri(&q, anguli, triangula, labor, &c);
             si (bene)
@@ -717,6 +1010,33 @@ _gignere (
     piscina_destruere(labor);
     redde bene && statua_structor_triangula(structor) > ZEPHYRUM
         ? statua_structor_finire(structor) : NIHIL;
+}
+
+interior Statua*
+_gignere (
+    constans GenitorPetitio* petitio,
+                    Piscina* piscina)
+{
+    redde _struere(petitio, NIHIL, piscina);
+}
+
+Statua*
+genitor_cataracta_schisti_in_flumine (
+      constans GenitorPetitio* petitio,
+    constans CataractaeFlumen* flumen,
+                      Piscina* piscina)
+{
+    si (   !petitio || !flumen || !piscina || !flumen->solum
+        || flumen->gradus < I
+        || flumen->gradus > CATARACTAE_GRADUS_MAXIMI
+        || flumen->puncta < II
+        || flumen->puncta > CATARACTAE_PUNCTA_MAXIMA
+        || flumen->sectiones < II
+        || !(flumen->finis > flumen->initium))
+    {
+        redde NIHIL;
+    }
+    redde _struere(petitio, flumen, piscina);
 }
 
 constans Genitor*

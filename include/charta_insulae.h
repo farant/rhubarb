@@ -4,7 +4,8 @@
  *
  * Omnia ex eisdem functionibus leguntur quas ambulator legit: solum
  * latum, aqua, flumina, loca saxorum, arbores ipsae, castella, castra,
- * antra. Nihil manu positum est.
+ * antra, viae cum pontibus et vadis (regio.via), oppidum, portus. Nihil
+ * manu positum est.
  *
  * GRADUS IV, quisque functio PURA et opus unum (opifices.h, R8): fundus
  * et consilium semel, silva semel per tesseram, tessera ipsa quotiens

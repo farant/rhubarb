@@ -94,6 +94,22 @@ oppidum_rupis_statuas_struere (
        constans TexturaGenita* rupes,
                   OppidumPars* pars);
 
+/*
+ * oppidum_lapides_struere - parietes domus nudae e LAPIDIBUS VERIS
+ * (oppidum_muri.h), crusta paulo ante parietes planos, qui manent: prope
+ * additur, nihil demit. Scandens et ambulans planos legunt
+ *
+ * Redde: NIHIL si domus lapides non habet (tectorium, domus in rupe,
+ *        turris, sacellum), index extra fines aut memoria deficit
+ */
+Statua*
+oppidum_lapides_struere (
+                    Piscina* piscina,
+           constans Oppidum* o,
+    constans OppidumMateria* materia,
+     constans TexturaGenita* rupes,
+                        s32  index);
+
 /* color medius fontis texturae @fons (ordo materiarum primarum), quo
  * oppidum longinquum tingitur, partes ex I. FALSUM extra fines */
 b32

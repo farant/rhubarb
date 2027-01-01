@@ -114,8 +114,8 @@ statio flying machine
 repete B scaena = terra 6
 preme dextra
 0 0 0 0 0 3
-preme A
-exspecta volat = 1 5
+# machina forte nondum sedet: iterum premitur
+repete A volat = 1 12
 nota locus_y
 0 1 0 0 0 1.5
 0 -0.7 0 0 1 2.5

@@ -861,6 +861,173 @@ hic_manens constans s32 VICINI[VIII] = {
     1, 0, -1, 0, 0, 1, 0, -1
 };
 
+#define PROXIMI_PASSUS  0.5f      /* inter anulos et inter cellas */
+#define EXITUS_LATUS    XXXIII    /* octo unitates utrimque */
+#define EXITUS_MEDIUM   XVI
+#define GRADUS_EXITUS   0.6f      /* inter cellas: clivus vere ambulandus */
+#define APERTI_PASSUS   VI        /* tres unitates */
+
+/* ab (x, z) ambulando usque ad marginem quadrati exitur */
+interior b32
+_exitur (
+    constans MundusSolum* s,
+                     f32  x,
+                     f32  z,
+                     f32  radius)
+{
+     i8 visa[EXITUS_LATUS * EXITUS_LATUS];
+    s32 agmen[EXITUS_LATUS * EXITUS_LATUS];
+    s32 caput = ZEPHYRUM;
+    s32 cauda = I;
+
+    memset(visa, ZEPHYRUM, magnitudo(visa));
+    agmen[ZEPHYRUM] = EXITUS_MEDIUM * EXITUS_LATUS
+        + EXITUS_MEDIUM;
+    visa[agmen[ZEPHYRUM]] = I;
+    dum (caput < cauda)
+    {
+        s32 q    = agmen[caput++];
+        s32 a    = q % EXITUS_LATUS;
+        s32 b    = q / EXITUS_LATUS;
+        f32 a_x  = x + (f32)(a - EXITUS_MEDIUM) * PROXIMI_PASSUS;
+        f32 a_z  = z + (f32)(b - EXITUS_MEDIUM) * PROXIMI_PASSUS;
+        f32 y    = 0.0f;
+        s32 d;
+
+        si (   a == ZEPHYRUM || b == ZEPHYRUM
+            || a == EXITUS_LATUS - I || b == EXITUS_LATUS - I)
+        {
+            redde VERUM;
+        }
+        (vacuum)mundus_solum_altitudo(s, a_x, a_z, &y);
+        per (d = ZEPHYRUM; d < VIII; d += II)
+        {
+            s32 p    = q + VICINI[d] + VICINI[d + I] * EXITUS_LATUS;
+            f32 p_x  = a_x + (f32)VICINI[d] * PROXIMI_PASSUS;
+            f32 p_z  = a_z + (f32)VICINI[d + I] * PROXIMI_PASSUS;
+            f32 h    = 0.0f;
+
+            si (   !visa[p]
+                && mundus_solum_stare(s, p_x, p_z, radius)
+                && mundus_solum_altitudo(s, p_x, p_z, &h)
+                && fabs((f64)(h - y)) < GRADUS_EXITUS)
+            {
+                visa[p]         = I;
+                agmen[cauda++]  = p;
+            }
+        }
+    }
+    redde FALSUM;
+}
+
+/* circum (x, z) spatium patet: in directiones saltem IV ex VIII
+ * APERTI_LONGE recte ambulatur. Rima obliqua exitum habet, sed
+ * ambulans eum vix invenit */
+interior b32
+_apertum (
+    constans MundusSolum* s,
+                     f32  x,
+                     f32  z,
+                     f32  radius)
+{
+    i32 patent = ZEPHYRUM;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < VIII; k++)
+    {
+        f64 angulus  = (f64)k * 2.0 * 3.14159265358979 / 8.0;
+        f32 d_x      = (f32)sin(angulus) * PROXIMI_PASSUS;
+        f32 d_z      = (f32)cos(angulus) * PROXIMI_PASSUS;
+        f32 y        = 0.0f;
+        f32 h        = 0.0f;
+        i32 j;
+
+        (vacuum)mundus_solum_altitudo(s, x, z, &y);
+        per (j = I; j <= APERTI_PASSUS; j++)
+        {
+            f32 p_x = x + d_x * (f32)j;
+            f32 p_z = z + d_z * (f32)j;
+
+            si (   !mundus_solum_stare(s, p_x, p_z, radius)
+                || !mundus_solum_altitudo(s, p_x, p_z, &h)
+                || fabs((f64)(h - y)) >= GRADUS_EXITUS)
+            {
+                frange;
+            }
+            y = h;
+        }
+        patent += j > APERTI_PASSUS ? I : ZEPHYRUM;
+    }
+    redde patent >= IV;
+}
+
+b32
+mundus_solum_proximum (
+    constans MundusSolum* s,
+                     f32  radius,
+                     f32* x,
+                     f32* z)
+{
+    f32 clausus_x  = 0.0f;
+    f32 clausus_z  = 0.0f;
+    b32 clausus    = FALSUM;
+    b32 exitus     = FALSUM;
+    i32 anulus;
+
+    si (!s || !s->genera || !x || !z)
+    {
+        redde FALSUM;
+    }
+    per (anulus = ZEPHYRUM;
+         (f32)anulus * PROXIMI_PASSUS <= MUNDUS_SOLUM_PROXIMUM;
+         anulus++)
+    {
+        /* puncta in anulo fere semiunitate distant */
+        i32 n = anulus * VII + I;
+        f32 r = (f32)anulus * PROXIMI_PASSUS;
+        i32 k;
+
+        per (k = ZEPHYRUM; k < n; k++)
+        {
+            f64 angulus  = (f64)k * 2.0 * 3.14159265358979 / (f64)n;
+            f32 p_x      = *x + (f32)sin(angulus) * r;
+            f32 p_z      = *z + (f32)cos(angulus) * r;
+
+            si (!mundus_solum_stare(s, p_x, p_z, radius))
+            {
+                perge;
+            }
+            si (   _apertum(s, p_x, p_z, radius)
+                && _exitur(s, p_x, p_z, radius))
+            {
+                *x = p_x;
+                *z = p_z;
+                redde VERUM;
+            }
+            /* minus bonum: primum unde saltem exitur, aut primum */
+            si (!exitus && _exitur(s, p_x, p_z, radius))
+            {
+                exitus     = VERUM;
+                clausus    = VERUM;
+                clausus_x  = p_x;
+                clausus_z  = p_z;
+            }
+            si (!clausus)
+            {
+                clausus    = VERUM;
+                clausus_x  = p_x;
+                clausus_z  = p_z;
+            }
+        }
+    }
+    si (clausus)
+    {
+        *x = clausus_x;
+        *z = clausus_z;
+    }
+    redde clausus;
+}
+
 i32
 mundus_solum_attingere (
     constans MundusSolum* s,

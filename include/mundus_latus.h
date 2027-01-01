@@ -590,8 +590,9 @@ mundus_latus_scaena_machinae (
  * @solum: tabula gressus; vivat dum latus vivit. Vocans eam IN LOCO
  *         inter pulsus rescribere potest (fenestra mota): corpus
  *         locum suum in mundo tenet.
- * @x, @z: ubi persona stet; si ibi stare non potest, in cella
- *         gressibili medio tabulae proxima
+ * @x, @z: ubi persona stet; si ibi stare non potest, in loco
+ *         proximo unde exitur (mundus_solum_proximum), deinde in
+ *         cella gressibili medio tabulae proxima
  *
  * Visus fixus et pictor programmatus statuam DATAM solam vident.
  *

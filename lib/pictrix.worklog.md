@@ -532,3 +532,21 @@ renderer did not look, so the game went on drawing nothing.
   phone is 19.5:9 and has a camera cutout at one end, so stretching
   put buttons under it. `pictrix_tabulae_locus` answers accordingly,
   so callers that ask it (touch, arrows) need nothing.
+
+## 2027-01-01: Windows binds only what changed between two draws
+
+- `_pictionem_pingere` used to set the WHOLE state for every draw (rule
+  III). Since PICTRIX_TEXTURAE_MAXIMAE went from 4 to 8 for the lights,
+  that is 8 textures and 8 samplers per draw, about 1300 draws a frame,
+  paid even with all lights off.
+- Now a `Ligatura` on the stack of `pictrix_pingere` remembers what the
+  previous draw OF THE SAME CALL bound, and equal things are not bound
+  again. Rule III still holds for callers: a draw never inherits
+  anything, an empty place is still an empty place.
+- The memory never outlives one `pictrix_pingere`. That is on purpose:
+  changing the target makes D3D11 silently unbind textures, and the
+  canvas and mip code bind things of their own.
+- Measured (Alienware, hidden 1728x1080, 30 s, old town at night, two
+  quiet runs each): 4.70 -> 4.39 ms per frame; "scaena" 0.39 -> 0.25,
+  "umbrae" 0.30 -> 0.19. 45 scripted pictures byte for byte the same.
+- Metal is not changed.

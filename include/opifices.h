@@ -74,12 +74,23 @@
  *                    variabilis communis scriptibilis, nullum malloc.
  *                    Forma et campus in ingressu COPIANTUR.
  *
+ *   genitor, genitor_pinnae_schisti, genitor_iugum_schisti,
+ *   schistus (moles, petra, ruina, superficies), textura_genita,
+ *   superficies, mathematica
+ *                    2026-12-30: lectae; nulla variabilis communis
+ *                    scriptibilis, nullum malloc praeter piscinam
+ *                    datam, nulla impressio. Petitio copiatur.
+ *
  *   charta_stilus, charta_signa, charta_insulae et quae legit:
  *   orbis_terrenum, orbis_flumen, orbis_insulae_loca (lectio),
  *   ambulator_sedes (lectio), castella_loca, castra, antrum
  *                    2026-12-31: lectae; nulla variabilis communis
  *                    scriptibilis, memoria ex piscina data, nulla
  *                    impressio. CastellaLoca cuique operi SUA.
+ *
+ *   genitor_saxum, granitum_superficies
+ *                    2027-01-01: lectae; tabulae constantes solum,
+ *                    memoria ex piscina data, nulla impressio.
  *
  *   lux_cellae, lux_memoria (per conclave_lumen)
  *                    2026-12-30: lectae; tabulae constantes solum,

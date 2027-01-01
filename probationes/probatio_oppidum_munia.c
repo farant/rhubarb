@@ -171,7 +171,7 @@ _sectio_statuae (
     piscina_destruere(piscina);
 }
 
-/* chors extra portam: solum sub ea planum et calcatum; via ipsa manet */
+/* chors extra portam: solum sub ea planum calcatumque; via manet */
 interior vacuum
 _sectio_chors (
     CredoContextus* c)
@@ -239,10 +239,83 @@ _sectio_chors (
     piscina_destruere(piscina);
 }
 
+/* via aliena recta: punctum et directio, longitudo MUNIA_DIRECTIO */
+interior s32
+_a_recta (
+    constans vacuum* datum,
+                s32  x,
+                s32  z)
+{
+    constans MuniaSedes* q = (constans MuniaSedes*)datum;
+                    s32  d = ((x - q->x) * q->d_x + (z - q->z) * q->d_z)
+                        / MUNIA_DIRECTIO;
+
+    redde (d < ZEPHYRUM ? -d : d) - II * LXIV;
+}
+
+/* via insulae per chortem ducta: chors alibi ponitur aut nusquam */
+interior vacuum
+_sectio_alienae (
+    CredoContextus* c)
+{
+    Piscina* piscina  = piscina_generare_dynamicum("munia", I << XX);
+        s32  motae    = ZEPHYRUM;
+        s32  in_via   = ZEPHYRUM;
+        i32  k;
+
+    (vacuum)c;
+    per (k = I; k <= SEMINA; k++)
+    {
+        PiscinaNotatio  ante = piscina_notare(piscina);
+         OppidumClivus  clivus;
+               Oppidum* o = _oppidum(piscina, k, &clivus);
+           OppidumRete* r = oppidum_rete_nudum_struere(piscina, o);
+          OppidumMunia* m = oppidum_munia_struere(piscina, o, r,
+              oppidum_munia_formae());
+        constans MuniaLocus* l = m ? _locus(m, MUNIA_CHORS) : NIHIL;
+
+        CREDO_AEQUALIS_S32(oppidum_ab_alienis(o, ZEPHYRUM, ZEPHYRUM),
+            OPPIDUM_ALIENAE_PROCUL);
+        si (l)
+        {
+            MuniaSedes via = m->sedes[l->sedes];
+                   s32 t;
+                   s32 d;
+
+            munia_ad_mundum(&m->sedes[l->sedes], via.longitudo / II,
+                via.profunditas / II, &via.x, &via.z);
+            o->alienae          = _a_recta;
+            o->alienarum_datum  = &via;
+            m = oppidum_munia_struere(piscina, o, r,
+                oppidum_munia_formae());
+            l = m ? _locus(m, MUNIA_CHORS) : NIHIL;
+            per (t = ZEPHYRUM; l && t <= m->sedes[l->sedes].longitudo;
+                 t += LXIV)
+            {
+                per (d = ZEPHYRUM; d <= m->sedes[l->sedes].profunditas;
+                     d += LXIV)
+                {
+                    s32 x;
+                    s32 z;
+
+                    munia_ad_mundum(&m->sedes[l->sedes], t, d, &x, &z);
+                    in_via += _a_recta(&via, x, z) < II * LXIV;
+                }
+            }
+            motae++;
+        }
+        piscina_reficere(piscina, ante);
+    }
+    CREDO_VERUM(motae > ZEPHYRUM);
+    CREDO_AEQUALIS_S32(in_via, ZEPHYRUM);
+    piscina_destruere(piscina);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "argumenta", _sectio_argumenta, NIHIL, NIHIL, NIHIL, NIHIL },
     { "semina", _sectio_semina, NIHIL, NIHIL, NIHIL, NIHIL },
     { "chors", _sectio_chors, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "alienae", _sectio_alienae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "statuae", _sectio_statuae, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

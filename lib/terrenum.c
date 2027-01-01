@@ -1264,6 +1264,18 @@ terrenum_formae_pondus (
     redde w;
 }
 
+b32
+terrenum_formae_arcent (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z)
+{
+    constans TerrenumForma* f = terrenum_forma_loci(regio, x, z, NIHIL);
+
+    redde f && (!f->perpetua || !regio->opera.servatum
+        || !terrenum_sedes_vacat(regio, x, z, 0.0f));
+}
+
 f32
 terrenum_formae_spatium (
     constans TerrenumRegio* regio,
@@ -2117,6 +2129,11 @@ terrenum_res_cellae (
         {
             redde FALSUM;
         }
+    }
+    alioquin si (regio->nudum && regio->nudum(regio->nudi_datum, x, z)
+                 < TERRENUM_NUDUM_RERUM)
+    {
+        redde FALSUM;
     }
 
     /* via trita: nihil in ea; arbores comam supra eam extendunt, sed

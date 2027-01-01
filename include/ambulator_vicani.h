@@ -19,6 +19,7 @@
 #include "incola_vita.h"
 #include "incola_vita_pictura.h"
 #include "mundus.h"
+#include "opifices.h"
 #include "oppidum_locus.h"
 #include "oppidum_munia.h"
 #include "oppidum_rete.h"
@@ -29,6 +30,9 @@
 nomen structura {
               IncolaVita* vita;       /* NIHIL: nulli vicani */
        IncolaVitaPictura* pictura;
+         OpificisTessera  tessera;    /* statuae struuntur */
+                 Piscina* piscina;    /* statuarum; NIHIL nondum */
+                     b32  defecit;
 } AmbulatorVicani;
 
 /* rete oppidi in unitates mundi vertere. @munia: puteus et pistrinum
@@ -63,6 +67,23 @@ ambulator_vicanos_parare (
     constans OppidumMunia* munia,
                       i32  semen,
                       s32  numerus);
+
+/* statuas vicanorum struere cum persona oppido propinquat, ut partes
+ * eius (ambulator_oppidum.h): infra INCIPIT opus mittitur, infra
+ * PARATUM exspectatur. Semel: manent deinde. @opifices NIHIL: hic.
+ * @distantia: ab oppido. Quoque quadro */
+vacuum
+ambulator_vicanos_curare (
+    AmbulatorVicani* v,
+           Opifices* opifices,
+                f32  distantia);
+
+/* opus abicere, statuas reddere (pictrix eas iam dimisit). @opifices
+ * NIHIL: iam destructi, opus cum eis periit */
+vacuum
+ambulator_vicanos_finire (
+    AmbulatorVicani* v,
+           Opifices* opifices);
 
 /* (x, y, z): pedes personae. VERUM: aliquis satis prope est ut pictura
  * mutetur */

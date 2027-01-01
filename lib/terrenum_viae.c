@@ -64,6 +64,8 @@ structura TerrenumVias {
           s32  viarum;
 TerrenumViaeTransitus* transitus;
           s32  transituum;
+TerrenumViarumLocus  loca[TERRENUM_VIARUM_LOCI_MAXIMI];
+          s32  locorum;
 };
 
 nomen structura {
@@ -565,6 +567,7 @@ terrenum_vias_parare (
     v->z0           = (f32)z0;
     v->latus        = (latus + CELLA - I) / CELLA;
     v->viarum       = o->viarum;
+    v->locorum      = ZEPHYRUM;
     v->segmentorum  = ZEPHYRUM;
     v->segmenta = (Segmentum*)piscina_allocare_ordinatum(piscina,
         (memoriae_index)(summa + I) * magnitudo(Segmentum), VIII);
@@ -767,6 +770,49 @@ terrenum_vias_transitus (
     redde v && v->transituum > ZEPHYRUM ? v->transitus : NIHIL;
 }
 
+s32
+terrenum_vias_genus (
+    constans TerrenumVias* v,
+                      s32  index)
+{
+    si (   !v || index < ZEPHYRUM || index >= v->viarum
+        || v->via_primum[index] >= v->via_primum[index + I])
+    {
+        redde -I;
+    }
+    redde v->segmenta[v->via_primum[index]].genus;
+}
+
+b32
+terrenum_vias_locum_addere (
+    TerrenumVias* v,
+             f32  x,
+             f32  z,
+             i32  genus)
+{
+    si (!v || v->locorum >= (s32)TERRENUM_VIARUM_LOCI_MAXIMI)
+    {
+        redde FALSUM;
+    }
+    v->loca[v->locorum].x      = x;
+    v->loca[v->locorum].z      = z;
+    v->loca[v->locorum].genus  = genus;
+    v->locorum++;
+    redde VERUM;
+}
+
+constans TerrenumViarumLocus*
+terrenum_vias_loca (
+    constans TerrenumVias* v,
+                      s32* numerus)
+{
+    si (numerus)
+    {
+        *numerus = v ? v->locorum : ZEPHYRUM;
+    }
+    redde v && v->locorum > ZEPHYRUM ? v->loca : NIHIL;
+}
+
 f32
 terrenum_vias_longitudo (
     constans TerrenumVias* v,
@@ -786,6 +832,50 @@ terrenum_vias_longitudo (
         summa += (f32)sqrt((f64)(s->d_x * s->d_x + s->d_z * s->d_z));
     }
     redde summa;
+}
+
+b32
+terrenum_vias_iter (
+    constans TerrenumVias* v,
+                      s32  index,
+                      f32  iter,
+                      f32* x,
+                      f32* z,
+                      f32* d_x,
+                      f32* d_z,
+                      f32* dimidium)
+{
+    f32 it = 0.0f;
+    s32 j;
+
+    si (   !v || index < ZEPHYRUM || index >= v->viarum || iter < 0.0f
+        || !x || !z || !d_x || !d_z || !dimidium)
+    {
+        redde FALSUM;
+    }
+    per (j = v->via_primum[index]; j < v->via_primum[index + I]; j++)
+    {
+        constans Segmentum* s = &v->segmenta[j];
+        f32 longitudo = (f32)sqrt((f64)(s->d_x * s->d_x + s->d_z
+            * s->d_z));
+
+        si (   longitudo > 0.0f && (it + longitudo >= iter
+            || (j == v->via_primum[index + I] - I
+                && iter < it + longitudo + 0.5f)))
+        {
+            f32 t = (iter - it) / longitudo;
+
+            t          = t > 1.0f ? 1.0f : t;
+            *x         = s->x + s->d_x * t;
+            *z         = s->z + s->d_z * t;
+            *d_x       = s->d_x / longitudo;
+            *d_z       = s->d_z / longitudo;
+            *dimidium  = FORMAE[s->genus].dimidium;
+            redde VERUM;
+        }
+        it += longitudo;
+    }
+    redde FALSUM;
 }
 
 b32

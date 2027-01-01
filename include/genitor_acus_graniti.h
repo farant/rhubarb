@@ -18,8 +18,17 @@
 /* <aedilis corpus="lib/genitor_acus_graniti.c"/> */
 
 #include "genitor.h"
+#include "granitum_moles.h"
 
 constans Genitor*
 genitor_acus_graniti (vacuum);
+
+/* idem in solo vero (granitum_moles.h), directione ZEPHYRUM: columnae
+ * a solo suo metiuntur, fragmenta in clivo iacent */
+Statua*
+genitor_acus_in_solo (
+    constans GenitorPetitio* petitio,
+     constans GranitumSolum* solum,
+                    Piscina* piscina);
 
 #endif /* GENITOR_ACUS_GRANITI_H */

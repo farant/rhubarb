@@ -1,0 +1,141 @@
+/* ambulator_viatores.h - VIATORES in ludo: corpora vicanorum
+ * (incola.h) in viis insulae, ubi viatores.h eos ponit
+ *
+ * Tabula temporis locum dat; hic tantum quod oculus videt: in dextra
+ * viae eunt, ante personam consistunt (deinde festinant donec tabulam
+ * assequuntur), nocte et in fine iuxta viam stant, propinquam personam
+ * aspiciunt. Solum a tesseris legitur, ergo pontes et vada recte
+ * calcantur; ubi tessera deest nemo pingitur.
+ *
+ * Nihil servatur.
+ *
+ * USUS (post ambulator_vias_regioni_dare):
+ *   ambulator_viatores_parare(&v, piscina, &viae, semen, XLVIII);
+ *   quoque quadro: ambulator_viatores_gradui(&v, solum, tempus,
+ *       secundae_diei, dies_anni, x, y, z, secundae);
+ *   ambulator_viatoribus_cedere(&v, solum, corpus);
+ *   ambulator_viatores_locare(&v, oculus, index);
+ */
+#ifndef AMBULATOR_VIATORES_H
+#define AMBULATOR_VIATORES_H
+
+/* <aedilis corpus="lib/ambulator_viatores.c"/> */
+
+#include "latina.h"
+#include "ambulator_viae.h"
+#include "incola.h"
+#include "incola_instrumenta.h"
+#include "mundus.h"
+#include "piscina.h"
+#include "statua_locatae.h"
+#include "stereometria.h"
+#include "viatores.h"
+
+#define AMBULATOR_VIATORUM_FORMAE   X
+#define AMBULATOR_VIATORES_VISUS    150.0f
+#define AMBULATOR_VIATORES_SPATIUM  0.62f    /* persona non propius */
+
+nomen structura {
+                Statua* statua;
+                   f32  celeritas;
+} AmbulatorViatoris;
+
+nomen structura {
+    /* quod pingitur */
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 angulus;
+    f32 caput;
+    s32 cyclus;
+    s32 cyclus_prior;
+    f32 tempus;
+    f32 tempus_prior;
+    f32 mixtio;
+    i32 forma;
+    s32 opus;             /* INCOLAE_OPUS_PORTAT, _GERIT; -I nullum */
+    s32 res;
+    /* a tabula recedit */
+    f32 mora;             /* unitates post tabulam */
+    f32 latus;            /* a media via ad dextram */
+    f32 dimidium;         /* viae ultimae */
+    s32 directio;         /* itineris; mutata: viam transit */
+    b32 videtur;
+    b32 parata;
+    /* locus proprius in fine: [0] originis, [I] metae. Nemo alius ibi
+     * stat, quotquot simul morantur */
+    f32 recessus[II];     /* unitates viae ante finem */
+    f32 ora[II];          /* ultra marginem viae */
+} AmbulatorViatorVisus;
+
+nomen structura {
+                 Viatores* viatores;     /* NIHIL: nulli */
+    constans TerrenumVias* solum;
+                      f32* longitudines;
+        AmbulatorViatoris  formae[AMBULATOR_VIATORUM_FORMAE];
+     AmbulatorViatorVisus  visus[VIATORES_MAXIMI];
+        IncolaInstrumenta* instrumenta;
+       StereometriaMatrix* matrices;     /* INCOLAE_ARTICULI cuique */
+                      i32  quadrum;
+                      i32  propinqui;    /* gradu ultimo visi */
+                      f32  additum;      /* horae horologio stante */
+} AmbulatorViatores;
+
+/* FALSUM: argumentum aut memoria deest; nulli viatores */
+b32
+ambulator_viatores_parare (
+          AmbulatorViatores* v,
+                    Piscina* piscina,
+     constans AmbulatorViae* viae,
+                        i32  semen,
+                        s32  numerus);
+
+/* horae ab anno ludi incepto; dies hora V numeratur */
+f32
+ambulator_viatorum_tempus (
+    i32 tempus_anni,
+    i32 dies_acti,
+    i32 dies_temporis,
+    f32 hora);
+
+/* @secundae_diei: ZEPHYRUM si horologium stat; viatores tamen eunt.
+ * VERUM: aliquis satis prope est ut pictura mutetur */
+b32
+ambulator_viatores_gradui (
+        AmbulatorViatores* v,
+     constans MundusSolum* solum,
+                      f32  tempus,
+                      f32  secundae_diei,
+                      s32  dies_anni,
+                      f32  x,
+                      f32  y,
+                      f32  z,
+                      f32  secundae);
+
+/* ut ambulator_vicanis_cedere. VERUM: persona mota est */
+b32
+ambulator_viatoribus_cedere (
+    constans AmbulatorViatores* v,
+          constans MundusSolum* solum,
+                  MundusCorpus* corpus);
+
+vacuum
+ambulator_viatores_locare (
+     AmbulatorViatores* v,
+    StereometriaVector  oculus,
+         StatuaLocatae* index);
+
+/* proximus personae: index; -I nullus. @distantia: licet NIHIL */
+s32
+ambulator_viator_proximus (
+    constans AmbulatorViatores* v,
+                           f32  tempus,
+                           f32  secundae_diei,
+                           s32  dies_anni,
+                           f32  x,
+                           f32  z,
+                           f32* loci_x,
+                           f32* loci_z,
+                           f32* distantia);
+
+#endif /* AMBULATOR_VIATORES_H */

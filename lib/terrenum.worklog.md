@@ -1087,3 +1087,16 @@ terrenum does not know orbis: the walker wires
   sum. The strict gcc run (`tools/linux/probatio.sh`, -O2 -Werror)
   compiles this file and refuses the old form.
 - A gcc scan of every `lib/*.c` and `tools/*.c` found no second case.
+
+## 2026-12-31 - cones on cliff steps: why no bitset
+
+The rule against cones (branch ginger-ale/insula-aculei-una, 98f422482 and
+790c79610) costs single frames up to 5 ms, too much for a small flaw in
+the looks. Idea: one bit per map cell, set at load from the heights of
+the cell's corners, so that most questions end after one look. Not built:
+a cone is one or two points where two cliff bands barely touch, and the
+bands come from noise much finer than a cell. The corners therefore
+cannot rule a cone out; a bound that is safe has to mark every cell where
+a band may pass, which is most of the rocky ground (estimated, not
+measured). Left for later. A list worked out once and stored beside the
+road file would be the next thing to try.

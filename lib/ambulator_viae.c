@@ -9,6 +9,7 @@
 #include <string.h>
 
 #define PASSUS          VIII
+#define RES_SPATIUM     9.0f      /* medium viae a rebus formatis */
 #define OPPIDORUM       IV
 #define ORDINES_OPERIS  XXXII     /* ordines in opere uno */
 
@@ -175,6 +176,13 @@ _ordines_legere (
         {
             r->aqua[k] = ORBIS_VIARUM_MARE;
         }
+        alioquin si (   o->regio->nudum
+                     && o->regio->nudum(o->regio->nudi_datum, x, z)
+                     < RES_SPATIUM)
+        {
+            /* pinna, iugum, cataracta: res ipsa ibi stat */
+            r->genus[k] = ORBIS_TERRA_VETITA;
+        }
         alioquin si (   o->orbis->solum && (o->orbis->solum->plaga[c]
                      == ORBIS_PLAGA_PALUS || o->orbis->solum->plaga[c]
                      == ORBIS_PLAGA_LITUS))
@@ -310,6 +318,9 @@ _craticulam_struere (
  * Fines
  * ================================================== */
 
+/* finis intra pinnam, circum, tholum omittitur: oppidula nondum
+ * aedificata loca insulae primae habent, et in alia insula res ipsa ibi
+ * stare potest */
 interior vacuum
 _finem_addere (
     AmbulatorViae* t,
@@ -318,6 +329,11 @@ _finem_addere (
               f32  z,
               s32  pondus)
 {
+    si (t->regio->nudum && t->regio->nudum(t->regio->nudi_datum, x, z)
+        < RES_SPATIUM)
+    {
+        redde;
+    }
     si (t->finium < ORBIS_VIARUM_FINES)
     {
         t->fines[t->finium].x       = (s32)floor((f64)x + 0.5);
@@ -624,6 +640,34 @@ ambulator_vias_parare (
     redde _rete_parare(t, &mores, condita);
 }
 
+/* oppidum primum et portus signa in charta habent; oppida nondum
+ * aedificata non monstrantur */
+interior vacuum
+_loca_notare (
+    AmbulatorViae* t)
+{
+    s32 k;
+
+    per (k = ZEPHYRUM; k < OPPIDORUM; k++)
+    {
+        si (OPPIDA[k].nota)
+        {
+            (vacuum)terrenum_vias_locum_addere(t->solum,
+                (f32)OPPIDA[k].x, (f32)OPPIDA[k].z,
+                TERRENUM_VIARUM_OPPIDUM);
+        }
+    }
+    per (k = ZEPHYRUM; k < t->finium; k++)
+    {
+        si (t->genera[k] == AMBULATOR_FINIS_PORTUS)
+        {
+            (vacuum)terrenum_vias_locum_addere(t->solum,
+                (f32)t->fines[k].x, (f32)t->fines[k].z,
+                TERRENUM_VIARUM_PORTUS);
+        }
+    }
+}
+
 b32
 ambulator_vias_regioni_dare (
     AmbulatorViae* t,
@@ -641,5 +685,6 @@ ambulator_vias_regioni_dare (
     }
     regio->via.quaerere  = terrenum_vias_quaerere;
     regio->via.datum     = t->solum;
+    _loca_notare(t);
     redde VERUM;
 }

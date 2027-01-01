@@ -62,6 +62,8 @@ nomen structura {
     s32 x;           /* centesimae */
     s32 z;
     s32 gyrus;       /* oculi, gradus 0..359 */
+    s32 oppidum;     /* I: oppidum iam stabat cum locus notatus est;
+                      * ZEPHYRUM: servatum prius, aut extra oppidum */
 } PossessionesLocus;
 
 #define POSSESSIONES_DIEI_MINUTAE  1440u

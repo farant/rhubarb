@@ -257,6 +257,27 @@ mundus_solum_initium (
                      f32* x,
                      f32* z);
 
+/* quam longe mundus_solum_proximum quaerit */
+#define MUNDUS_SOLUM_PROXIMUM  32.0f
+
+/*
+ * mundus_solum_proximum - locus proximus ubi corpus stare potest, ubi
+ * spatium circum patet ET unde ambulando octo unitates exitur (non
+ * rima inter rupes)
+ *
+ * (x, z) ipse primus temptatur. Si intra MUNDUS_SOLUM_PROXIMUM nullus
+ * talis: proximus unde saltem exitur, deinde proximus ubi omnino
+ * stari potest (cella clausa).
+ *
+ * Redde: FALSUM si nusquam stari potest; x et z tunc non mutantur
+ */
+b32
+mundus_solum_proximum (
+    constans MundusSolum* s,
+                     f32  radius,
+                     f32* x,
+                     f32* z);
+
 /*
  * mundus_solum_attingere - cellae quas corpus ab (x, z) ambulando
  * attingit

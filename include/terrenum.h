@@ -560,7 +560,20 @@ nomen structura {
           constans vacuum* color_saxi_datum;
             TerrenumOpera  opera;
               TerrenumVia  via;
+    /* NUDUM: spatium a proxima re quam hospes posuit et terra ipsa
+     * nescit (formae schisti insulae), infra 0 intra vestigium eius.
+     * Arbores, saxa, herbae: non propius TERRENUM_NUDUM_RERUM; gramen:
+     * TERRENUM_NUDUM_GRAMINIS; rupes vestita: TERRENUM_NUDUM_RUPIS
+     * (res ipsa clivum ibi tegit). In forma posita neglegitur.
+     * Vocatio PURA sit, datum non mutetur dum regio vivit. NIHIL:
+     * nulla res talis */
+    TerrenumFormaAltitudo  nudum;
+          constans vacuum* nudi_datum;
 } TerrenumRegio;
+
+#define TERRENUM_NUDUM_RERUM     1.5f
+#define TERRENUM_NUDUM_GRAMINIS  0.3f
+#define TERRENUM_NUDUM_RUPIS    -1.0f
 
 enumeratio {
     TERRENUM_RES_NULLA = 0,
@@ -744,6 +757,15 @@ i32
 terrenum_formas_perpetuas_tenere (
     TerrenumForma* formae,
               i32  capacitas);
+
+/* forma posita opera alia (antra, gigantes) a puncto arcet: ubi pondus
+ * habet. Forma PERPETUA (oppidum) circulum latiorem tenet quam terra eius:
+ * ubi sedes servantur (opera.servatum), terra servata sola arcet */
+b32
+terrenum_formae_arcent (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z);
 
 /* altitudo NUDA: sine forma posita (qui formam ponit basim eius hinc
  * sumit) */
