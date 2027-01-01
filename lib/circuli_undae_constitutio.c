@@ -15,6 +15,11 @@ hic_manens constans ConstitutioMos MORES[] = {
       NIHIL, NIHIL, NIHIL,
       "Surfing rings: combos with a timer and a multiplier; off = a "
       "plain score for the whole ride" },
+    { "circuli.spatium", CONSTITUTIO_FRACTUS,
+      offsetof(CirculiUndaeMores, spatium),
+      "12", "40", "1",
+      "Surfing rings: distance from one ring to the next; further apart "
+      "is easier" },
     { "circuli.tempus", CONSTITUTIO_FRACTUS,
       offsetof(CirculiUndaeMores, tempus),
       "1", "15", "0.25",

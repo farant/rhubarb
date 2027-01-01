@@ -318,7 +318,7 @@ A character in a level.
 | Module | What it is for | Start with |
 |---|---|---|
 | `circuli_undae` | Rings to surf through: an invisible second surfer rides ahead under the same rules and rings are laid where it went, gold ones on the arc of its charged jump. Keeps the combo, its timer and multiplier, and the score. | `circuli_undae_curare(&c, &nota, &u, &l, dt)` |
-| `circuli_undae_constitutio` | Its settings (`circuli.*`): rings on or off, combos on or off, how long the timer is. | `circuli_undae_constitutio_instituere(tabula, &mores, &causa)` |
+| `circuli_undae_constitutio` | Its settings (`circuli.*`): rings on or off, combos on or off, how far apart the rings stand, how long the timer is. | `circuli_undae_constitutio_instituere(tabula, &mores, &causa)` |
 | `circuli_pictura` | The rings themselves: glowing blue and gold hoops that grow in, pulse when next, and burst into sparks when taken. | `circuli_picturam_locare(p, &c, index)` |
 | `circuli_nota` | A character's best score and longest combo as one line of text for the save. | `circuli_notam_legere(&nota, linea)` |
 | `circuli_dux` | An automatic rider that follows the rings and makes the charged jumps, for tests and films. | `circuli_dux_agere(&d, &c, &u, &l)` |
