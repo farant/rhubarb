@@ -261,13 +261,15 @@ mundus_solum_initium (
 #define MUNDUS_SOLUM_PROXIMUM  32.0f
 
 /*
- * mundus_solum_proximum - locus proximus ubi corpus stare potest ET
- * unde ambulando octo unitates exit (non rima inter rupes)
+ * mundus_solum_proximum - locus proximus ubi corpus stare potest, ubi
+ * spatium circum patet ET unde ambulando octo unitates exitur (non
+ * rima inter rupes)
  *
- * (x, z) ipse primus temptatur. Si intra MUNDUS_SOLUM_PROXIMUM
- * nusquam exitur, proximus ubi omnino stari potest (cella clausa).
+ * (x, z) ipse primus temptatur. Si intra MUNDUS_SOLUM_PROXIMUM nullus
+ * talis: proximus unde saltem exitur, deinde proximus ubi omnino
+ * stari potest (cella clausa).
  *
- * Redde: FALSUM si nullus talis; x et z tunc non mutantur
+ * Redde: FALSUM si nusquam stari potest; x et z tunc non mutantur
  */
 b32
 mundus_solum_proximum (

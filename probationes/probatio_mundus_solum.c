@@ -598,6 +598,18 @@ _sectio_proximum (
     CREDO_VERUM (x > 11.0f);
     q[ZEPHYRUM] = _quadratum(4.0f, 7.0f, 18.0f, 21.0f, 0.0f, 0.0f,
         GRESSIBILE);
+    /* semita angusta ad campum: exitur, sed spatium non patet */
+    q[ZEPHYRUM] = _quadratum(4.0f, 11.0f, 18.5f, 20.5f, 0.0f, 0.0f,
+        GRESSIBILE);
+    s = mundus_solum_struere(_statuam_struere(c, q, II), c->piscina);
+    CREDO_NECESSE (s != NIHIL);
+    x = 5.0f;
+    z = 21.5f;
+    CREDO_VERUM (mundus_solum_proximum(s, 0.5f, &x, &z));
+    /* aut in ore semitae, ubi iam patet */
+    CREDO_VERUM (x > 9.5f);
+    q[ZEPHYRUM] = _quadratum(4.0f, 7.0f, 18.0f, 21.0f, 0.0f, 0.0f,
+        GRESSIBILE);
     /* locus bonus manet */
     x = 30.0f;
     z = 20.0f;
