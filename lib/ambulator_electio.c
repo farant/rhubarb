@@ -41,7 +41,7 @@ hic_manens constans character* constans TITULI[] = {
     "Thistle", "Basil", "Maple", "Finn", "Clementine", "Bertram",
     "Fern", "Humphrey", "Sorrel", "Tilly", "Gus", "Primrose", "Wren",
     "Oakley", "Biscuit", "Felix", "Daisy", "Bartholomew", "Flow",
-    "Turnip", "Rutabaga"
+    "Turnip", "Rutabaga", "Crumbles", "Freckles", "Hockey", "Nubs"
 };
 
 #define TITULORUM  ((i32)(magnitudo(TITULI) / magnitudo(TITULI[0])))
