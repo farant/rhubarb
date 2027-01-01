@@ -2,6 +2,9 @@
  * sorores: pictrix_windows.c, pictrix_posix.c; consilium:
  * project-specs/pictura-gpu-spec.md, gradus VII)
  *
+ * IDEM CORPUS iOS servit (varians ios): ibi tabula II dimensionum formam
+ * suam servat, in macOS fenestram implet.
+ *
  * META FENESTRAE textura NOSTRA est (BGRA8), non quadrum strati:
  * quadrum pingitur et relegitur sine schirmo; praesentare eam in
  * quadrum strati (CAMetalLayer) copiat. Sic probationes sub ssh

@@ -9,3 +9,6 @@ its start: same seed, same kind, same hearts. The test compares
 
 Trap: starting a floor gives one heart back (HARENA_HYPOGEUM_REFECTIO), so
 the saved hearts are BEFORE that, otherwise every restart would heal.
+
+The phone build also passes `-mensura`: every 20 s one line of frame times goes
+to `build/harena/mensura.txt`, because nobody sees a terminal there.

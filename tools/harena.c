@@ -155,6 +155,10 @@ externus constans ProvenientiaRelatio provenientia_harena;
 #define ARCUS_VIA             "build/harena/arcus.txt"
 #define ICTUS_VIA             "build/harena/ictus.txt"
 #define EXPERIENTIAE_VIA      "build/harena/experientia.txt"
+/* -mensura: celeritas in machina ubi nemo terminale videt */
+#define MENSURAE_VIA          "build/harena/mensura.txt"
+#define MENSURAE_SPATIUM      20000    /* ms */
+#define MENSURAE_LINEAE       CC
 #define CURSUS_VIA            "build/harena/cursus.txt"
 #define DEFECTUUM_VIA         "build/harena/defectus.acta"
 #define PERSONAE_QUADRA       CL
@@ -201,6 +205,7 @@ nomen structura {
                    b32  automaton;
                    b32  tactus;
                    b32  pergere;
+                   b32  mensura;
                    b32  fixus;
                    b32  occulta;
                    b32  rogationes;
@@ -347,6 +352,11 @@ ModeramenTactilePictura  tactus;       /* bullae in vitro */
                     i32  persona_mutata;  /* cuius titulus */
                     i32  semen;
                     b32  semen_datum;
+                    i32  mensurae;      /* lineae adhuc licitae; 0: non
+                                         * metitur */
+                    s64  mensurae_ms;
+                    s64  mensurae_pessimum;
+                    i32  mensurae_quadra;
                     b32  cursus_manet;  /* -pergere: solum quodque novum
                                          * in CURSUS_VIA */
                     i32  finis_gradus;  /* post exitum pugnae */
@@ -368,7 +378,8 @@ _usus (vacuum)
         "usage: harena [-persona NAME] [-magnitudo WxH]\n"
         "              [-res DIR] [-numeri FILE] [-acta FILE]\n"
         "              [-inscribe FILE] [-semen N] [-automaton]\n"
-        "              [-fixus] [-occulta] [-tactus] [-pergere] [-quadra N]\n"
+        "              [-fixus] [-occulta] [-tactus] [-pergere] [-mensura]\n"
+        "              [-quadra N]\n"
         "              [-capturae A,B,C] [-basis PATH]\n"
         "              [-rogationes 0|1|FILE] [-volume 0..100]\n");
     fprintf(stderr,
@@ -578,6 +589,10 @@ _optiones_legere (
         alioquin si (strcmp(argv[k], "-tactus") == ZEPHYRUM)
         {
             o->tactus = VERUM;
+        }
+        alioquin si (strcmp(argv[k], "-mensura") == ZEPHYRUM)
+        {
+            o->mensura = VERUM;
         }
         alioquin si (strcmp(argv[k], "-pergere") == ZEPHYRUM)
         {
@@ -3774,6 +3789,40 @@ _iussa_curare (
     redde VERUM;
 }
 
+/* media et pessima quadri mora, per spatia */
+interior vacuum
+_metiri (
+    Cursus* cursus,
+       s64  ms)
+{
+    character linea[CXXVIII];
+
+    si (!cursus->mensurae)
+    {
+        redde;
+    }
+    cursus->mensurae_ms += ms;
+    cursus->mensurae_quadra++;
+    cursus->mensurae_pessimum = ms > cursus->mensurae_pessimum ? ms
+        : cursus->mensurae_pessimum;
+    si (cursus->mensurae_ms < MENSURAE_SPATIUM)
+    {
+        redde;
+    }
+    sprintf(linea, "floor %d light %d frames %u mean %.2f ms worst %d"
+        " ms\n", cursus->in_hypogeo ? harena_descensus_profunditas(
+            &cursus->descensus) : ZEPHYRUM, cursus->lumen
+            && cursus->picturae.lumen ? I : ZEPHYRUM,
+        cursus->mensurae_quadra, (f64)cursus->mensurae_ms
+            / (f64)cursus->mensurae_quadra,
+        (integer)cursus->mensurae_pessimum);
+    (vacuum)filum_appendere_literis(MENSURAE_VIA, linea);
+    cursus->mensurae--;
+    cursus->mensurae_ms        = ZEPHYRUM;
+    cursus->mensurae_pessimum  = ZEPHYRUM;
+    cursus->mensurae_quadra    = ZEPHYRUM;
+}
+
 /* quadrum quodque gradus unus; nihil exspectatur */
 interior vacuum
 _ansa_fixa (
@@ -3841,6 +3890,7 @@ _ansa_vera (
                 frange;
             }
         }
+        _metiri(cursus, ms);
         harena_sonum_curare(&cursus->sonus, ms);
         _pingere(cursus, stat ? 1.0f : gradus_aequi_pars(&aequi));
         rogationes_curare(&cursus->rogationes);
@@ -4052,6 +4102,11 @@ _ludere (
         && !o->turba)
     {
         _solum_proprium_ponere(cursus);
+    }
+    si (o->mensura)
+    {
+        cursus->mensurae = MENSURAE_LINEAE;
+        (vacuum)filum_scribere_literis(MENSURAE_VIA, "");
     }
     cursus->cursus_manet = o->pergere && !o->fixus && !o->acta;
     si (!_cursum_repetere(cursus))

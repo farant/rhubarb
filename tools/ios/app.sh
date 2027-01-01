@@ -211,6 +211,9 @@ if [ "$LUDUS" = 1 ]; then
     "$PB" -c "Set :UISupportedInterfaceOrientations:0 UIInterfaceOrientationLandscapeRight" \
         -c "Add :UISupportedInterfaceOrientations:1 string UIInterfaceOrientationLandscapeLeft" \
         -c "Set :UIApplicationSceneManifest:UISceneConfigurations:UIWindowSceneSessionRoleApplication:0:UISceneDelegateClassName IntroitusScaena" \
+        -c "Add :GCSupportsControllerUserInteraction bool true" \
+        -c "Add :GCSupportedGameControllers array" \
+        -c "Add :GCSupportedGameControllers:0:ProfileName string ExtendedGamepad" \
         -c "Add :UIStatusBarHidden bool true" "$APP/Info.plist" > /dev/null \
         || fractum "claves ludi in Info.plist poni nequeunt"
 fi

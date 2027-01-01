@@ -1,0 +1,10 @@
+<interrogationes unitas="baculus_digiti">
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does the stick appear under the thumb instead of at a fixed place?
+    <responsum symbolum="baculus_digiti_deprimere" via="lib/moderamen_tactile.c">The player cannot feel the glass. The stick starts where
+      the finger lands, so the first drag always means a direction. The dead
+      zone is here and nowhere else: callers must not add a second one.</responsum>
+  </interrogatio>
+
+</interrogationes>
