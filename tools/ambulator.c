@@ -2814,14 +2814,16 @@ hic_manens constans f32 HERBAE_TEMPORIS[IV][IV] = {
     { 1.60f, 0.86f, 0.55f, 0.90f }
 };
 
-/* quod optio dicit; pictura simplex id minuit */
+/* quod optio dicit; pictura simplex et media id minuunt: tesserae longae
+ * dimidium triangulorum et CD M memoriae tenent */
 interior i32
 _radium_tuberis (
     constans Cursus* cursus,
                 i32  radius,
                 i32  tuberis)
 {
-    redde cursus->tuber && radius > tuberis ? tuberis : radius;
+    redde (cursus->tuber || cursus->media) && radius > tuberis
+        ? tuberis : radius;
 }
 
 /* gramen temporis anni: hieme STIPULAE (rarae, breves, paucarum

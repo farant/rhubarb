@@ -94,11 +94,17 @@ _sectio_qualitas (
     CREDO_MAIOR_I32(q.texturae_latus, ZEPHYRUM);
     CREDO_VERUM(q.sine_acie && q.sine_tabulis && q.umbrator_simplex);
 
-    CREDO_GRADUS("media: solum scala et acies a plena differunt");
+    CREDO_GRADUS("media: lumen et texturae plenae manent");
     q = pictura_media_qualitas();
     CREDO_VERUM(q.scala == 0.75f && q.sine_acie);
-    q.scala      = o.scala;
-    q.sine_acie  = o.sine_acie;
+    CREDO_MINOR_I32(q.umbrarum_latus, o.umbrarum_latus);
+    CREDO_MAIOR_I32(q.umbrarum_latus,
+        pictura_tuberis_qualitas().umbrarum_latus);
+    q.scala           = o.scala;
+    q.sine_acie       = o.sine_acie;
+    q.umbrarum_latus  = o.umbrarum_latus;
+    q.res_minima      = o.res_minima;
+    q.umbra_minima    = o.umbra_minima;
     CREDO_AEQUALIS_I32(memcmp(&q, &o, magnitudo(q)) != ZEPHYRUM,
         ZEPHYRUM);
 

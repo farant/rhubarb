@@ -104,3 +104,14 @@ Simulator, simple picture at the cave door, three runs each: 6.8 to 5.1 ms per
 frame. Not measured: medium and full; the phone.
 Phone, Fran's caves in the simple picture, 28 minutes: 60 fps, graphics 3.5 to
 5 ms, 2.3 to 2.45 GB, at least 929 MB left, one 400 ms frame on entry.
+
+## 2027-01-01, seventh note: the medium picture is lighter
+
+Medium now takes land tiles 3 and grass 1 in each direction, as Potato does (was
+5 and 2), a 2048 shadow map, and leaves out the smallest things. Kept: 75 %
+sharpness, relief, full textures, lamps and lit caves. Mac, hidden, at the
+phone's resolution, at the phone's slowest places: triangles 5.0 to 2.5 million,
+memory 400 to 750 MB less. Times drift on a warm or busy Mac; of the paired runs
+most were faster, by 7 to 35 %, not all. Simulator: 1675 to 1211 MB outdoors,
+1879 to 1425 MB in a cave. Seen: far trees and river banks take the simple form
+sooner. To measure on the phone. Next lever if it is still slow: scale 0.65.

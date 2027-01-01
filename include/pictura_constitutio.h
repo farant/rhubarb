@@ -7,8 +7,10 @@
  * ambulator et harena eandem monstrent.
  *
  * MEDIA: "pictura.media", inter plenam et simplicem, pro telephonis:
- * acies visus abest et scala 0.75 est, cetera plena (Franus,
- * 2026-12-31). Sub "pictura.tuber" nihil valet.
+ * acies visus abest, scala 0.75, tabula umbrarum 2048, res minimae
+ * absunt (Franus, 2026-12-31); tesserae terrae et gramen ut in simplici
+ * (2027-01-01: triangula dimidia, memoria minor). Relevum, lucernae,
+ * texturae plenae manent. Sub "pictura.tuber" nihil valet.
  *
  * LUMEN CONCLAVIUM ET HYPOGEORUM quoque hic eligitur
  * (conclave_lumen.h, harena_lumen.h); hypogea sub tubere vetus servant:
@@ -48,7 +50,8 @@
 /* pixela picturae a quibus schirma densissimum habetur: ultra
  * 2560x1440, intra 2880x1864 */
 #define PICTURA_DENSA_PIXELA     4000000u
-/* terra infinita: tesserae pictae et herbosae in quamque partem */
+/* terra infinita, pictura simplex et media: tesserae pictae et herbosae
+ * in quamque partem */
 #define PICTURA_TUBERIS_RADIUS   III
 /* moles rupium simul in opere: quaeque memoriam suam tenet */
 #define PICTURA_TUBERIS_MOLES    I
