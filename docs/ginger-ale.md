@@ -605,7 +605,7 @@ that file follows.
 | `artus` | Hand to a point, feet onto uneven ground, head towards a target, weight over the feet, within the limits of the joints. | `artus_bracchium_tendere(&s, matrices, 0, meta, 1.0f)` |
 | `gressus` | Walking and running worked out from leg length and speed; the standing foot never slides. | `gressum_parare(&g, &s, 1.2f, NIHIL)` |
 | `pedes` | Feet follow slopes and stairs under any walking movement: soles tilt, knees bend, the hips follow softly. Looks only. | `pedes_aptare(&p, &s, matrices, &locatio, solum, ctx, in_solo, dt)` |
-| `ornatus_lusoris` | Lets the player put a character's hood on and off, with a short movement when standing and at once when walking. | `ornatus_lusoris_mutare(&o, otium, statua, vacat)` |
+| `cucullus_lusoris` | Draws the hood of the player's figure up or down and plays the movement between them. | `cucullus_lusoris_aptare(&c, otium, sursum, cum_motu, &l)` |
 | `vultus_lusoris` | Turns the head of the player's figure to whoever is talking, smoothly and within its neck limits. | `vultus_lusoris_aptare(v, tituli, ms, &oculi, &l)` |
 | `otium_lusoris` | After the player has stood still a while, plays one of the character's own idle moves, never the same twice in a row, and stops at once without a jump. | `otium_lusoris_aptare(o, ms, vacat, &l)` |
 | `manus_lusoris` | Lets the player's figure reach for a thing in the world, such as a door handle: the hand goes there smoothly and the elbow follows. | `manus_lusoris_aptare(m, tituli, ms, 0, &ansa, &l)` |

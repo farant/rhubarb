@@ -91,7 +91,6 @@
 #include "oppidum_locus.h"
 #include "oppidum_munia.h"
 #include "orbis_terrenum.h"
-#include "ornatus_lusoris.h"
 #include "otium_lusoris.h"
 #include "pannus_lusoris.h"
 #include "piscina.h"
@@ -619,7 +618,7 @@ nomen structura {
        StereometriaVector ansa;            /* ianuae quam persona adit */
                       b32 ansa_petitur;
              OtiumLusoris* otium;      /* diu stans aliquid agit */
-           OrnatusLusoris  ornatus;    /* cucullus */
+          CucullusLusoris  cucullus;
        StereometriaVector  mercatoris_oculi;
     /* SCANSIO (ambulator_scansio.h): in aere, bulla saltus tenta,
      * versus murum */

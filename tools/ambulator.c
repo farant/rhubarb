@@ -4305,8 +4305,10 @@ _corpus_locare (
             &cursus->ambulator.latus.lusor, ambulator_nunc(cursus), l);
         (vacuum)otium_lusoris_aptare(cursus->otium,
             ambulator_nunc(cursus), _persona_vacat(cursus), l);
-        (vacuum)ornatus_lusoris_aptare(&cursus->ornatus, cursus->otium,
-            l);
+        (vacuum)cucullus_lusoris_aptare(&cursus->cucullus,
+            cursus->otium, cursus->ornatus.alter,
+            ornatus_mutatur(&cursus->ornatus)
+                && _persona_vacat(cursus), l);
         (vacuum)ambulator_pedes_aptare(cursus->pedes,
             &cursus->ambulator.latus.lusor.corpus,
             cursus->ambulator.latus.lusor.mundus.solum,
@@ -10336,8 +10338,6 @@ _possessiones_condere (
     {
         ambulator_chartam_condere(&cursus->charta_insulae, charta);
     }
-    cursus->possessiones.ornatus = cursus->ornatus.sursum ? I
-        : ZEPHYRUM;
     si (!possessiones_servare(cursus->servatae, &cursus->possessiones,
         (s64)hora_hybrida_physica()))
     {
@@ -11899,8 +11899,6 @@ _servatum_aperire (
             " est; hoc cursu artes novae non servantur\n", via);
     }
     _chartam_reddere(cursus);
-    ornatus_lusoris_ponere(&cursus->ornatus,
-        cursus->possessiones.ornatus == I);
     redde cursus->servatae != NIHIL;
 }
 

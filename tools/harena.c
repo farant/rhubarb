@@ -383,7 +383,7 @@ _usus (vacuum)
         " -fixus]\n"
         "       harena -rogare WORDS\n"
         "characters: fox rabbit golem raccoon giraffe mushroom aviator"
-        " meerkat salamander arctic_fox\n");
+        " meerkat salamander arctic-fox\n");
     redde II;
 }
 
