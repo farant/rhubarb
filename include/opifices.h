@@ -103,6 +103,11 @@
  * memoria_exsecutabilis et interpres, quidquid processum gignit dum
  * operarii vivunt (POSIX).
  *
+ * GRADUS: operarii infra filum domini currunt (stamen_summittere), ne
+ * ludum morentur cum nuclei omnes occupati sunt; dum dominus in
+ * opifices_exspectare aut opifices_destruere eos exspectat, gradu
+ * ordinario. Exitus idem (R8), solum tempus aliud.
+ *
  * Ordo: primum missum primum currit. Nullae prioritates: usor cui
  * ordo curae est pauca opera simul mittit et quid deinde mittat ipse
  * eligit.
@@ -163,6 +168,14 @@ Opifices*
 opifices_creare (
         s32  operarii,
     Piscina* piscina);
+
+/* VERUM (ab initio): operarii infra dominum. FALSUM: gradu ordinario,
+ * dum dominus nihil aliud agit quam exitus eorum exspectat, sed per
+ * quadra interrogat. Dominus solus. */
+vacuum
+opifices_summittere (
+    Opifices* o,
+         b32  summissi);
 
 /* opera currentia finiuntur (abruptum vident), exspectantia
  * abiciuntur, fila iunguntur; piscinae operum non messorum

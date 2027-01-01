@@ -255,7 +255,7 @@ Time, background work, and tools for testing a running game.
 
 | Module | What it is for | Start with |
 |---|---|---|
-| `opifices` | Runs work on background threads, with no shared memory. | `opifices_mittere(o, opus, &ingressus, octeti, memoria)` |
+| `opifices` | Runs work on background threads, with no shared memory. The threads run one step below the game, so a busy computer does not hold up a frame; while the game waits for them they run at normal level. This is set on Windows only: macOS does it by itself, and a lower class there gave no clear gain (numbers in lib/opifices.worklog.md). | `opifices_mittere(o, opus, &ingressus, octeti, memoria)` |
 | `commentarius` | The flight recorder: notes how long every part of every frame takes, on every thread and on the graphics card, and saves the seconds around a slow frame. | `commentarius_creare(&optiones, piscina)`, then `commentarius_quadrum(c)` once per frame |
 | `commentarius_graphum` | Draws the last frames as a small graph over the game, slow ones red, with the last cause. | `commentarius_graphum_pingere(c, tabula)` |
 | `commentarius_lectio` | Reads those files: causes, slow frames, what ran in one frame. Used by bin/commentarius. | `commentarius_legere(via, piscina)` |
