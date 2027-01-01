@@ -20,10 +20,14 @@
  *
  * Exitus: 0 bene; 1 forma illegibilis; 2 usus.
  */
+
+/* <aedilis obiectum="build/fabrica/provenientia/scansio_iudicare.c"/> */
+
 #include "postulata_posix.h"
 #include "latina.h"
 #include "filum.h"
 #include "piscina.h"
+#include "provenientia.h"
 #include "scansio.h"
 #include "scansio_ansae.h"
 #include "statua_glb.h"
@@ -33,6 +37,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+
+externus constans ProvenientiaRelatio provenientia_scansio_iudicare;
 
 #define FORMAE_MAXIMAE   64
 #define LOCI_MAXIMI      20000
@@ -523,6 +529,12 @@ principale (
                   i32  k;
               integer  a;
 
+    si (provenientia_respondere((s32)argc, argv,
+        &provenientia_scansio_iudicare))
+    {
+        piscina_destruere(piscina);
+        redde ZEPHYRUM;
+    }
     memset(&sumptus, ZEPHYRUM, magnitudo(sumptus));
     fines[ZEPHYRUM]  = fines[II] = fines[IV] = 1.0e9f;
     fines[I]         = fines[III] = fines[V] = -1.0e9f;
