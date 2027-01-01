@@ -121,3 +121,23 @@ that crossed over the shoulder for one or two frames (153 and -159
 degrees; limits 150 and -125). Now the angle in the torso's terms is
 blended, as `sceletus` measures it. A wider margin in the search
 (POLUS_MAXIMUS 2.42) only made it choose a worse line.
+
+## 2027-01-01: any body, any temper
+
+`heros_motus_morati_addere` takes a `HerosMores` (bouncy, heavy, sneaky, tail)
+and `<gestus>` notes that replace parts of one move. The ordinary body with no
+temper keeps the old path exactly: the four approved animals stay byte for byte
+the same. Check with `bin/heros_specimen -scribe` and `cmp`.
+
+What the test stage (tools/heros_theatrum.sh) found on other bodies:
+
+- Very short legs fold past the knee limit when the foot passes under the hip.
+  The ankle is kept away from the hip by lowering it straight down, not by
+  pushing it along the hip-ankle line: that line turns quickly and the foot
+  jumped. Short moves are baked at 60 keys per second for these bodies, because
+  the shin turns too far between two keys at 30.
+- A long tail tip had two resting places, forward under the feet and behind.
+  The spring target itself must lie above the ground (`_supra_humum` on the
+  target too), and the more it is lifted, the more it is turned backward.
+- Cloth capsules came from a table of ordinary limbs. `heros_pannus` measures
+  the painted limb and uses it where it is clearly thicker.

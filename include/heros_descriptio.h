@@ -22,6 +22,9 @@
  *           1 = corpus commune
  * pars      pars parata (heros_partes.h), "vulpes.cauda"; partem
  *           eiusdem loci ("cauda") expellit
+ *           vestis aliena corpori aptatur (heros_vestiarium.h), pilleus
+ *           et perspicilla oculis; "manicae" alienae bracchia in
+ *           "manus" vertunt; "fungus.tunica" locum vestis tenet
  * sine      locus vacuus relinquitur
  * tinctura  color @ex (et propinqui, umbris servatis) in @ad vertitur;
  *           intra <pars> huius partis, aliter omnium paratarum
@@ -36,6 +39,12 @@
  *   pannus    lineae="y rx rz z ab ad, ..." crassitudo; intus (pictura)
  *   omnes: articulus (heros_articuli_titulus), pictura, latera;
  *   par="verum": et imago dextra (articulus "..._sin" in "..._dex")
+ *
+ * mores     ingenium (heros_mores.h): saltus pondus furtum (0 .. 1)
+ *           agitatio (1) inclinatio cauda cuspis vibratio (gradus)
+ * gestus    partes quaedam cycli unius novae: titulus="idle", intus
+ *           <nota tempus="0.5" pars="caput" v="-10 20 0 0"/>; partes
+ *           tacitae ut in cyclo communi
  *
  * Omnia in corpore COMMUNI scribuntur: proportiones ea postea trahunt.
  * Plagula mala recusatur, causa Anglice et linea.

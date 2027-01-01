@@ -1,0 +1,10 @@
+<interrogationes unitas="vestis_iudex">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I find out whether a knee pokes through a skirt?
+    <responsum symbolum="vestis_iudicare">Gather the cloth triangles with
+      vestis_rete_addere, then call vestis_iudicare: skin is outside when
+      cloth lies between it and the bone.</responsum>
+  </interrogatio>
+
+</interrogationes>

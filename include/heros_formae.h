@@ -83,6 +83,18 @@ heros_lineas (
                     f32  dentes,
             IncolaRegio* regio);
 
+/* quid bracchii fiat: vestis, membrum, aut utrumque */
+#define HEROS_MANICAE  I
+#define HEROS_MANUS    II
+
+/* antebracchium nudum: sub manica aliena, quae brevior esse potest */
+vacuum
+heros_cubitum (
+    IncolaFabrica* f,
+              s32  articulus,
+              i32  genus,
+              i32  latus);
+
 /* tubus per puncta; radii singulorum */
 vacuum
 heros_tubum (

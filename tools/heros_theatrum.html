@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Character test stage</title>
+<meta name="claude:search" content="A test stage for one game character: every move and situation plays side by side, next to the concept art, with problems such as a knee poking through clothes circled and described.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111);--ink:light-dark(#111,#f2f2f2);--soft:light-dark(#5c5c5c,#a8a8a8);--line:light-dark(#cfd3d2,#3a3d3c);--field:light-dark(#b8f5d0,#1d3b2a);--bad:light-dark(#d2281e,#ff6a5e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,"Segoe UI",sans-serif}
+header{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:10px 16px;background:var(--field)}
+h1{font-size:22px;margin:0;line-height:1.1}
+button{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;min-height:40px;padding:0 12px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid #0b63c4;outline-offset:1px}
+main{padding:16px;max-width:1720px;margin:auto}
+#art{display:flex;gap:12px;overflow-x:auto;margin-bottom:20px}
+#art:empty{display:none}
+#art img{height:min(420px,60vw);border-radius:6px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:20px 16px;align-items:start}
+article h2{font-size:17px;margin:0 0 6px}
+.film{position:relative;aspect-ratio:8/5;border-radius:6px;overflow:hidden;background:#7896b4}
+.film canvas{display:block;width:100%;height:100%}
+.film b{position:absolute;width:13%;aspect-ratio:1;border:3px solid #ff2a1e;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 2px #fff8}
+ul{list-style:none;margin:8px 0 0;padding:0}
+li button{display:block;width:100%;text-align:left;min-height:0;padding:7px 10px;margin-bottom:6px;border-left:4px solid var(--bad);font-size:15px;line-height:1.3}
+li button[aria-pressed=true]{border-left-color:var(--bad)}
+.known{display:none}.all .known{display:block}.known button{border-left-color:var(--line)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><h1 id="name"></h1><span id="sum"></span>
+<button id="only" aria-pressed="false">Problems only</button>
+<button id="all" aria-pressed="false">Show accepted ones too</button>
+<button id="slow" aria-pressed="false">Slow motion</button>
+<button id="stop" aria-pressed="false">Pause</button></header>
+<main><div id="art"></div><div id="grid"></div></main>
+<script>
+const D=/*DATA*/;
+for(const s of D.scenes){s.known=s.problems.filter(p=>p.known);s.problems=s.problems.filter(p=>!p.known)}
+const COLS=6,CELL_W=640,CELL_H=400,$=i=>document.getElementById(i);
+const say=s=>s.replace(/_/g," ").replace(/^./,c=>c.toUpperCase());
+const who=say(D.character.replace(/^.*\//,"").replace(/\.stml$/,""));
+$("name").textContent=who;document.title=who+" on the test stage";
+const bad=D.scenes.filter(s=>s.problems.length).length;
+$("sum").textContent=D.scenes.length+" situations, "+(bad?bad+" with problems":"no problems found");
+for(const a of D.art){const i=new Image;i.src=a;i.alt="Concept art";$("art").append(i)}
+const films=D.scenes.map(s=>{
+ const box=document.createElement("article"),h=document.createElement("h2"),film=document.createElement("div"),i=document.createElement("canvas");
+ h.textContent=say(s.name);film.className="film";i.width=CELL_W;i.height=CELL_H;film.append(i);box.append(h,film);
+ const c=i.getContext("2d"),f={s,box,film,held:null,shown:-1,img:null,
+  see(yes){if(yes===!!f.img)return;f.shown=-1;if(!yes){f.img=null;return}const p=new Image;f.img=p;p.src=`${s.name}.png`},
+  show(n){const p=f.img;if(n===f.shown||!p||!p.complete||!p.naturalWidth)return;f.shown=n;c.drawImage(p,n%COLS*CELL_W,(n/COLS|0)*CELL_H,CELL_W,CELL_H,0,0,CELL_W,CELL_H)}};
+ box.film=f;
+ if(s.problems.length+s.known.length){const ul=document.createElement("ul");
+  [...s.problems,...s.known].forEach(p=>{const li=document.createElement("li"),b=document.createElement("button");b.textContent=say(p.text);b.setAttribute("aria-pressed","false");
+   b.onclick=()=>{const same=f.held===p;film.querySelectorAll("b").forEach(x=>x.remove());ul.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed","false"));f.held=same?null:p;
+    if(!same){b.setAttribute("aria-pressed","true");[0,1].forEach(k=>{const r=document.createElement("b");r.style.left=(k+p.at[k*2])*50+"%";r.style.top=p.at[k*2+1]*100+"%";film.append(r)});f.show(p.frame)}};
+   if(p.known){li.className="known";b.textContent+=" (also in the approved characters)"}li.append(b);ul.append(li)});box.append(ul)}
+ $("grid").append(box);return f});
+/* only the films on screen keep their sheet in memory */
+const eye=new IntersectionObserver(l=>l.forEach(e=>e.target.film.see(e.isIntersecting)),{rootMargin:"300px"});
+films.forEach(f=>eye.observe(f.box));
+let t=0,last=0;
+const on=i=>$(i).getAttribute("aria-pressed")==="true";
+for(const i of["only","all","slow","stop"])$(i).onclick=()=>{$(i).setAttribute("aria-pressed",!on(i));document.body.classList.toggle("all",on("all"));if(i==="only")films.forEach(f=>f.box.hidden=on("only")&&!f.s.problems.length)};
+if(matchMedia("(prefers-reduced-motion:reduce)").matches)$("stop").setAttribute("aria-pressed","true");
+(function go(n){const d=Math.min(.1,(n-last)/1000);last=n;if(!on("stop"))t+=d*(on("slow")?.25:1);
+ for(const f of films)if(f.img)f.show(f.held?f.held.frame:Math.floor(t/f.s.seconds*f.s.frames)%f.s.frames);requestAnimationFrame(go)})(0);
+</script>
+</body>
+</html>
