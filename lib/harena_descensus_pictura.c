@@ -2,8 +2,8 @@
 
 #include "harena_descensus_pictura.h"
 
-/* oculus in scaena: per x et z, ad spectantem (deorsum in schirmo) */
-#define SCAENAE_FOCUS 4.4f
+/* oculus in scaena: deorsum in schirmo est -x +z */
+#define SCAENAE_FOCUS 3.0f
 #include "harena_ludicrum.h"
 #include "harena_musica.h"
 #include "partes_forma.h"
@@ -465,7 +465,7 @@ _scaenam_spectare (
     }
     p->scaena_spectatur = VERUM;
     harena_picturae_focum_ponere(p->pictura, pugna->athletae[ZEPHYRUM].x
-        + SCAENAE_FOCUS, pugna->athletae[ZEPHYRUM].z + SCAENAE_FOCUS,
+        - SCAENAE_FOCUS, pugna->athletae[ZEPHYRUM].z + SCAENAE_FOCUS,
         1.0f);
 }
 

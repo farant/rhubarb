@@ -16,7 +16,7 @@
 #define LINEARUM_SPATIUM VIII
 #define MONITI_GRADUS    240u
 #define LINEA_SIGNI      LXXX     /* vitae signi pixela */
-#define COMMILITONIS_GRADUS CDLXXX  /* quamdiu nomen eius legatur */
+#define COMMILITONIS_GRADUS CDLXXX  /* quamdiu munus legatur */
 /* loquens tot pixelis extra schirmum adhuc iuxta oram auditur */
 #define EXTRA            70
 /* in solo novo tenebrae recedunt */
@@ -679,20 +679,13 @@ interior b32
 _commilitonem_scribere (
                HarenaScriptura* s,
          constans HarenaBellum* b,
-                constans Pugna* p,
-                           i32  adventus)
+                constans Pugna* p)
 {
       constans Commilito* c       = &b->commilito;
       constans character* titulus = persona_ludi(c->persona)
           ? persona_ludi(c->persona)->monstrandus : "";
                character textus[C];
 
-    si (adventus < COMMILITONIS_GRADUS)
-    {
-        sprintf(textus, "%s fights beside you", titulus);
-        harena_scriptura_linea(s, CXVIII, VERUM, RGB(CXXX, CXC, CCLV),
-            textus);
-    }
     si (p->athletae[ZEPHYRUM].actus == PUGNA_IACET)
     {
         sprintf(textus, "%s is coming to help you up", titulus);
@@ -850,7 +843,7 @@ harena_scriptura_bellum (
         harena_scriptura_linea(s, L, VERUM, color, "Helping up...");
     }
     alioquin si (   bellum->commilito.adest
-                 && _commilitonem_scribere(s, bellum, p, adventus))
+                 && _commilitonem_scribere(s, bellum, p))
     {
         redde;
     }
