@@ -76,7 +76,14 @@ hic_manens constans CommilitoSermo SERMONES[] = {
       { "Payload today: acorns. Bombs away!",
         "Bow's loaded, goggles on. I never miss twice.",
         "No plane, no problem. I'll ram them on foot." },
-      "The mission: ten big ones, then the barrier drops. Follow me!" }
+      "The mission: ten big ones, then the barrier drops. Follow me!" },
+    { "salamander", 0x00B04A20u,
+      { "Forge is banked, apron is on. I'm here to help you fight!",
+        "We saw your smoke. My ember wanted to come and look." },
+      { "Acorns. I warmed them up a little. Throw quickly.",
+        "Strung this bow myself. The arrowheads too. Mind the points.",
+        "Shovel in one hand, poker in the other. That'll do." },
+      "Ten big ones, and the barrier cracks. Strike while it's hot!" }
 };
 
 interior constans CommilitoSermo*
