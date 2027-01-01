@@ -28,6 +28,7 @@
 #include "heros_fungus.h"
 #include "heros_procyon.h"
 #include "heros_sagittarius.h"
+#include "heros_salamandra.h"
 #include "heros_vulpes.h"
 #include "mundus_oculi_situs.h"
 #include "tempus.h"
@@ -105,7 +106,7 @@ _usus (vacuum)
         "                      [-quadra N] [-gyrus DEG] [-tabula PATH]\n"
         "                      [-ludus] [-mensura FRAMES] [-habitus unda|sella|arcus]\n"
         "                      [-scribe GLB]"
-        " [-figura vulpes|procyon|fungus|cunicula]\n"
+        " [-figura vulpes|procyon|fungus|cunicula|salamandra]\n"
         "                      [-magnitudo WxH] [-basis PATH]"
         " [-pannus] [-cursus SPEED]\n"
         "Draws the player figure from four sides to PATH.png, below the"
@@ -331,6 +332,8 @@ _formas_parare (
         ? heros_procyon(cursus->piscina)
         : strcmp(o->figura, "fungus") == ZEPHYRUM
         ? heros_fungus(cursus->piscina)
+        : strcmp(o->figura, "salamandra") == ZEPHYRUM
+        ? heros_salamandra(cursus->piscina)
         : strcmp(o->figura, "cunicula") == ZEPHYRUM
         ? heros_cunicula(cursus->piscina) : heros_vulpes(cursus->piscina);
     si (   !statua || !heros_motus_vestiti_addere(statua,
@@ -339,6 +342,8 @@ _formas_parare (
         : strcmp(o->figura, "fungus") == ZEPHYRUM ? HEROIS_FUNGI_VESTIS
         : strcmp(o->figura, "cunicula") == ZEPHYRUM
         ? HEROIS_CUNICULAE_VESTIS
+        : strcmp(o->figura, "salamandra") == ZEPHYRUM
+        ? HEROIS_SALAMANDRAE_VESTIS
         : 0.0f, cursus->piscina))
     {
         fprintf(stderr, "heros_specimen: cannot build the figure\n");
