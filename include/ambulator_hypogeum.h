@@ -89,12 +89,14 @@ ambulator_hypogeum_notitia (
      constans ModeramenNotitia* notitia);
 
 /* DIGITI IN VITRO, quoque gradu: bullas quas hypogeum nunc poscit in @t
- * ponit (harena_tactus.h). @valet: monita et chartae pro digitis */
+ * ponit (harena_tactus.h). @valet: monita et chartae pro digitis;
+ * @pictura: antrum picturam suam habet, ergo "Picture" stat */
 vacuum
 ambulator_hypogeum_tactum_ponere (
     AmbulatorHypogeum* h,
      ModeramenTactile* t,
-                  b32  valet);
+                  b32  valet,
+                  b32  pictura);
 
 /* ubi ictus digiti in tabulam cadant: ambulator_hypogeum_tangere */
 constans TabulaPixelorum*

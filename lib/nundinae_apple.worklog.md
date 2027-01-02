@@ -100,3 +100,24 @@
 - A device registered after the profile was made is NOT added: the ACTIVE profile is reused and app.sh falls back to the wildcard (no push) with a stderr hint. Never delete; a fresh profile would need the old one to stop being ACTIVE.
 - Names: changing an App ID's capabilities turns its existing profiles INVALID, and -parare would then create a replacement under the same name. New profiles (App Store and Development) now carry " YYYY-MM-DD" so names never collide; lookup is by type + state, never by name.
 - Pure parts tested with fixtures (certificatum_evolutionis, apparatus_legere, diploma_invenire, diploma_corpus); the App Store create path now builds its body through diploma_corpus too.
+
+## 2027-01-01 - new phone, new development certificate
+
+- `-inscribere <udid> <name>` registers a phone. Profiles made before it do
+  not list it. After accepting a new licence agreement Apple answers GETs
+  before POSTs: retry the same call for a few minutes.
+- A profile may outlive its certificate (profile 2028-01-02, certificate
+  2027-01-27). Count on the EARLIER date.
+- `-renovare` makes a development certificate beside the old one; Apple
+  allows two. First try: Apple created it, but the reader knew only
+  DISTRIBUTION, called the reply unknown, and the key was deleted, which
+  made the certificate useless. Now the reader takes the kind, and a key is
+  deleted only if Apple REFUSED the request.
+- `-evolutio` reuses a profile only if it holds the newest certificate, and
+  the certificate id is part of a new profile's name.
+- `-revocare <id> <serial>` removes a certificate whose key is NOT in this
+  keychain; id and serial must both match. Used once, for the useless one
+  above. It cannot be undone.
+- The new certificate's name is "Apple Development: Created via API";
+  its key is `~/.rhubarb/ios/evolutio.2027.clavis` (0600) and in the
+  keychain. Certificate and game profiles end 2028-01-02.

@@ -408,6 +408,8 @@ nomen structura Cursus {
                     b32  tuber;           /* nunc valet */
                     b32  media;           /* item, si non tuber */
                     b32  media_levis;     /* optio: media telephoni */
+                    b32  antrum_plenum;   /* optio: antra picturam suam
+                                           * habent, non eam quae foris */
                     f32  acuminis_scala;  /* nunc valet; I: plena */
                     s32  luminis_datum;   /* -lumen; -I: ex tabula */
                     b32  qualitas_data;   /* -qualitas vincit */
@@ -584,6 +586,9 @@ nomen structura Cursus {
                       i32 antrorum_modus;
                       b32 in_hypogeo;
                       b32 intrandum;         /* velum clauditur */
+                      b32 exeundum_antro;    /* velum super antrum
+                                              * clauditur: pictura
+                                              * mutatur sub nigro */
     /* CONCLAVIA oppidi: mundi parvi post ianuas. Dum in_conclavi
      * mundus exterior non pingitur, tempus autem eius pergit */
         AmbulatorConclave* conclave;

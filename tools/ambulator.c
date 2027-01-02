@@ -1079,16 +1079,53 @@ _picturam_eligere (
         : media ? "pictura: media" : "pictura: plena");
 }
 
+/* picturam suam nunc habet antrum (-antrum-plenum) */
+interior b32
+_antrum_suam_habet (
+    constans Cursus* cursus)
+{
+    redde cursus->antrum_plenum && cursus->in_hypogeo;
+}
+
+/* in antro: plena aut simplex; quae foris est eadem manet */
+interior vacuum
+_picturam_antri_vertere (
+    Cursus* cursus)
+{
+    ConstitutioAuctor auctor;
+     ConstitutioCausa causa;
+                  b32 plena = !_picturam_electam(cursus,
+                      PICTURA_ANTRI_VALOR);
+
+    auctor.auctor        = chorda_ex_literis("homo", cursus->piscina);
+    auctor.additamentum  = chorda_ex_literis("", cursus->piscina);
+    auctor.tempus        = (s64)hora_hybrida_physica();
+    si (!constitutio_ponere(cursus->constitutio.tabula,
+            CONSTITUTIO_MANUS, &auctor, PICTURA_ANTRI_VALOR,
+            constitutio_valor_veritas(plena), &causa))
+    {
+        ambulator_notare(cursus, causa.textus);
+        redde;
+    }
+    ambulator_notare(cursus, plena ? "pictura antri: plena"
+        : "pictura antri: simplex");
+}
+
 /* clavis F3: simplex aut non */
 interior vacuum
 _tuber_vertere (
     Cursus* cursus)
 {
+    si (_antrum_suam_habet(cursus))
+    {
+        _picturam_antri_vertere(cursus);
+        redde;
+    }
     _picturam_eligere(cursus, !_tuber_electum(cursus),
         _picturam_electam(cursus, PICTURA_MEDIAE_VALOR));
 }
 
-/* bulla "Picture": simplex, media, plena */
+/* bulla "Picture": simplex, media, plena; in antro plena aut simplex */
 interior vacuum
 _picturam_proximam (
     Cursus* cursus)
@@ -1096,6 +1133,11 @@ _picturam_proximam (
     b32 tuber = _tuber_electum(cursus);
     b32 media = _picturam_electam(cursus, PICTURA_MEDIAE_VALOR);
 
+    si (_antrum_suam_habet(cursus))
+    {
+        _picturam_antri_vertere(cursus);
+        redde;
+    }
     pictura_gradum_proximum(&tuber, &media);
     _picturam_eligere(cursus, tuber, media);
 }
@@ -2067,6 +2109,11 @@ _picturam_curare (
     }
     tuber = _tuber_electum(cursus);
     media = !tuber && _picturam_electam(cursus, PICTURA_MEDIAE_VALOR);
+    si (_antrum_suam_habet(cursus))
+    {
+        tuber = !_picturam_electam(cursus, PICTURA_ANTRI_VALOR);
+        media = FALSUM;
+    }
     si (tuber == cursus->tuber && media == cursus->media)
     {
         redde;
@@ -2080,7 +2127,8 @@ _picturam_curare (
             tuber || media ? &qualitas : NIHIL);
         cursus->acuminis_scala = 1.0f;
     }
-    si (cursus->terra.tesserae)
+    /* terra exspectans ut foris erat manet: exeunti parata est */
+    si (cursus->terra.tesserae && !_antrum_suam_habet(cursus))
     {
         (vacuum)terrenum_tesserae_radium_ponere(cursus->terra.tesserae,
             _radium_tuberis(cursus, cursus->picturae_radius,
@@ -2774,8 +2822,14 @@ _personas_parare (
         _personam_pugnantem_legere, cursus);
     per (k = ZEPHYRUM; heros_plagulae_titulus(k); k++)
     {
-        mundus_latus_personam_propriam_addere(&cursus->ambulator.latus,
-            heros_plagulae_titulus(k), heros_plagulae_vetus(k));
+        si (!mundus_latus_personam_propriam_addere(
+            &cursus->ambulator.latus, heros_plagulae_titulus(k),
+            heros_plagulae_vetus(k)))
+        {
+            fprintf(stderr, "ambulator: persona '%s' non capitur:"
+                " MUNDUS_LATUS_PROPRIAE auge\n",
+                heros_plagulae_titulus(k));
+        }
     }
 }
 
@@ -7385,6 +7439,10 @@ _per_machinam_pingere (
             cursus->pro.pictrix, cursus->pro.index);
 
         _defectus_hypogei_curare(cursus);
+        si (cursus->exeundum_antro)
+        {
+            _velum_pingere(cursus);
+        }
         redde bene;
     }
     si (cursus->in_conclavi)
@@ -8764,6 +8822,8 @@ _mores_ponere (
     cursus->picturae_radius  = (i32)optiones->terrenum.radius;
     cursus->tuberis_series   = optiones->pictura.tuber;
     cursus->media_levis      = optiones->pictura.media_levis;
+    cursus->antrum_plenum    = optiones->pictura.antrum_plenum
+        && !optiones->pictura.qualitas;
     cursus->luminis_datum    = (s32)optiones->pictura.lumen;
     cursus->qualitas_data    = optiones->pictura.qualitas != NIHIL;
     /* ab initio: mundus plenus numquam struitur */

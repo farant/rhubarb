@@ -199,7 +199,8 @@ _hypogeum_curare (
     }
     ambulator_tactum_alienum_ponere(&cursus->tactus);
     ambulator_hypogeum_tactum_ponere(cursus->hypogeum,
-        &cursus->tactus.tactile, cursus->tactus.activus);
+        &cursus->tactus.tactile, cursus->tactus.activus,
+        cursus->antrum_plenum);
 }
 
 /* digitus indicem personarum volvit */
