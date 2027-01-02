@@ -156,7 +156,7 @@ _capita_scribere (
         commentarius_via(cursus->commentarius));
     si (cursus->terra.opifices)
     {
-        OpificumNumeri numeri;
+        OpificesNumeri numeri;
 
         opifices_numeri(cursus->terra.opifices, &numeri);
         memoriale_rem_numeri(m, "operarii", (s64)numeri.operarii);
