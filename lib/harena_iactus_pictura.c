@@ -55,7 +55,8 @@ structura HarenaIactusPictura {
     Forma truncus;
     Forma arcus;                   /* manubrium in origine, frons +z */
     Forma nervus;
-    constans Statua* mensae[PUGNA_ATHLETAE];   /* statuae mensae */
+    /* forma statuae mensae: imago aliter colorata eandem habet */
+        constans f32* mensae[PUGNA_ATHLETAE];
              f32 scalae[PUGNA_ATHLETAE];
     HerosTractus tractus[PUGNA_ATHLETAE];
              f32 ultimae[PUGNA_ATHLETAE];   /* tensiones, et quando */
@@ -614,9 +615,10 @@ harena_iactus_picturam_figurae (
         constans Statua* statua,
                     f32  scala)
 {
-    i32 k;
+    constans f32* forma = statua ? statua->positiones : NIHIL;
+             i32  k;
 
-    si (   lusor >= PUGNA_ATHLETAE || (p->mensae[lusor] == statua
+    si (   lusor >= PUGNA_ATHLETAE || (p->mensae[lusor] == forma
         && fabs((f64)(scala - p->scalae[lusor])) <= (f64)(SCALAE_ERROR
             * p->scalae[lusor])))
     {
@@ -625,16 +627,16 @@ harena_iactus_picturam_figurae (
     per (k = ZEPHYRUM; k < PUGNA_ATHLETAE; k++)
     {
         /* socius eandem figuram iam gerit */
-        si (   p->mensae[k] == statua && p->scalae[k] == scala
+        si (   p->mensae[k] == forma && p->scalae[k] == scala
             && k            != lusor)
         {
             p->tractus[lusor]  = p->tractus[k];
-            p->mensae[lusor]   = statua;
+            p->mensae[lusor]   = forma;
             p->scalae[lusor]   = scala;
             redde;
         }
     }
-    p->mensae[lusor] = statua;
+    p->mensae[lusor] = forma;
     p->scalae[lusor] = scala;
     (vacuum)heros_tractum_metiri(&p->tractus[lusor], statua, scala);
 }

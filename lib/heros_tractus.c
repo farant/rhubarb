@@ -44,6 +44,14 @@ nomen structura {
                 f32 summum[CUNEI][ANULI];     /* < imum: vacua */
 } Petasus;
 
+/* totum corpus eius partis continet: quod extra est non tangit */
+nomen structura {
+    StereometriaVector medium;      /* unitates statuae */
+                   f32 radius;      /* < 0: pars deest */
+} Ambitus;
+
+#define AMBITUS  III       /* truncus, caput, petasus */
+
 nomen structura {
                Petasus  petasus;
               Sceletus  sceletus;
@@ -55,6 +63,7 @@ nomen structura {
                    f32  palma;
     StereometriaMatrix* matrices[STADIA];  /* truncus iam versus */
     StereometriaVector  umeri[STADIA][II];
+               Ambitus  ambitus[STADIA][AMBITUS];
 } Metiens;
 
 /* cubitus dexter: foras, sursum, retro */
@@ -263,6 +272,117 @@ _intra_petasum (
     redde d > 0.0f ? d : 0.0f;
 }
 
+/* @p, @spatium: unitates statuae. Spatium ad latera et sursum additur,
+ * ergo in angulo longius quam ipsum */
+interior b32
+_extra (
+         constans Ambitus* a,
+       StereometriaVector  p,
+                      f32  spatium)
+{
+    StereometriaVector v = stereometria_subtrahere(p, a->medium);
+                   f32 r = a->radius + spatium * 1.5f;
+
+    redde a->radius < 0.0f || v.x * v.x + v.y * v.y + v.z * v.z > r * r;
+}
+
+/* ambitus cylindri in nodo  stantis; ,  in nodo */
+interior vacuum
+_ambitum_ponere (
+                        Ambitus* a,
+    constans StereometriaMatrix* q,
+             StereometriaVector  medium,
+                            f32  radius,
+                            f32  semis)
+{
+    f32 u = (f32)sqrt((f64)(q->e[IV] * q->e[IV] + q->e[V] * q->e[V]
+        + q->e[VI] * q->e[VI]));
+
+    a->medium = stereometria_punctum_transformare(*q, medium, NIHIL);
+    a->radius = (f32)sqrt((f64)(radius * radius + semis * semis)) * u
+        * 1.001f + 0.0001f;
+}
+
+interior vacuum
+_ambitus_tonnae (
+                        Ambitus* a,
+               constans Metiens* m,
+    constans StereometriaMatrix* matrices,
+         constans SceletusTonna* t,
+                            s32  nodus)
+{
+    f32 radius = 0.0f;
+    f32 u;
+    i32 f;
+    i32 k;
+
+    a->radius = -1.0f;
+    si (!t->adest || nodus < ZEPHYRUM)
+    {
+        redde;
+    }
+    per (f = ZEPHYRUM; f < SCELETUS_FASCIAE; f++)
+    {
+        per (k = ZEPHYRUM; k < SCELETUS_CUNEI; k++)
+        {
+            radius = t->radii[f][k] > radius ? t->radii[f][k] : radius;
+        }
+    }
+    /* tonna in statua quiescente mensa est, non in nodo */
+    {
+        constans StereometriaMatrix* q = &m->sceletus.quies[nodus];
+
+        u = (f32)sqrt((f64)(q->e[IV] * q->e[IV] + q->e[V] * q->e[V]
+            + q->e[VI] * q->e[VI]));
+        si (u < 0.000001f)
+        {
+            redde;
+        }
+        _ambitum_ponere(a, &matrices[nodus], _in_matrice(q, _v(
+            t->medium.x, (t->imum + t->summum) * 0.5f, t->medium.z)),
+            radius / u, (t->summum - t->imum) * 0.5f / u);
+    }
+}
+
+/* matrices huius stadii iam positae sunt */
+interior vacuum
+_ambitus_ponere (
+    Metiens* m,
+        i32  stadium)
+{
+    constans StereometriaMatrix* q       = m->matrices[stadium];
+                        Ambitus* a       = m->ambitus[stadium];
+               constans Petasus* p       = &m->petasus;
+                            f32  imum    = NIMIUM;
+                            f32  summum  = -NIMIUM;
+                            i32  c;
+                            i32  n;
+
+    _ambitus_tonnae(&a[ZEPHYRUM], m, q, &m->sceletus.corpus,
+        m->sceletus.nodi[SCELETUS_CORPUS]);
+    _ambitus_tonnae(&a[I], m, q, &m->sceletus.caput,
+        m->sceletus.nodi[SCELETUS_CAPUT]);
+    a[II].radius = -1.0f;
+    si (!p->adest)
+    {
+        redde;
+    }
+    per (c = ZEPHYRUM; c < CUNEI; c++)
+    {
+        per (n = ZEPHYRUM; n < ANULI; n++)
+        {
+            si (p->summum[c][n] >= p->imum[c][n])
+            {
+                imum    = p->imum[c][n] < imum ? p->imum[c][n] : imum;
+                summum  = p->summum[c][n] > summum ? p->summum[c][n]
+                    : summum;
+            }
+        }
+    }
+    _ambitum_ponere(&a[II], &q[HEROIS_PILLEUS], _v(0.0f, (imum + summum)
+        * 0.5f, 0.0f), p->radius, (summum - imum) * 0.5f);
+}
+
 /* quam alte punctum mundi intra truncum aut caput sit, @spatium
  * additum; 0: libere */
 interior f32
@@ -272,14 +392,26 @@ _intra (
   StereometriaVector  p,
                  f32  spatium)
 {
-    f32 summa;
-    i32 k;
+    constans Ambitus* a      = m->ambitus[stadium];
+                 f32  extra  = spatium / m->scala;
+                 f32  summa  = 0.0f;
+                 i32  k;
 
     p = _v(p.x / m->scala, p.y / m->scala + m->solum, p.z / m->scala);
-    summa = _intra_petasum(m, m->matrices[stadium], p, spatium);
+    si (!_extra(&a[II], p, extra))
+    {
+        summa = _intra_petasum(m, m->matrices[stadium], p, spatium);
+    }
     per (k = (i32)SCELETUS_CORPUS; k <= (i32)SCELETUS_CAPUT; k++)
     {
-        f32 d = sceletus_intra(&m->sceletus, m->matrices[stadium], k, p)
+        f32 d;
+
+        si (_extra(&a[k == (i32)SCELETUS_CAPUT ? I : ZEPHYRUM], p,
+            extra))
+        {
+            perge;
+        }
+        d = sceletus_intra(&m->sceletus, m->matrices[stadium], k, p)
             * m->scala + spatium;
 
         /* extra fasciam altitudinis: -1, ergo libere */
@@ -352,7 +484,9 @@ _cubitus_tortus (
         ? POLUS_MINIMUS - g : 0.0f;
 }
 
-/* poena bracchii cuius pugnus in @pugno est */
+/* poena bracchii cuius pugnus in @pugno est. Poenae solum crescunt:
+ * cum @ante et haec @finem attingunt, electio iam reiecta est et
+ * cetera puncta non quaeruntur */
 interior f32
 _bracchium (
     constans Metiens* m,
@@ -360,6 +494,8 @@ _bracchium (
                  i32  latus,
   StereometriaVector  pugnus,
   StereometriaVector  polus,
+                 f32  ante,
+                 f32  finis,
                  f32* tactus)
 {
     StereometriaVector umerus = m->umeri[stadium][latus];
@@ -383,13 +519,17 @@ _bracchium (
     }
     f      = membrum_flectere(umerus, carpus, m->a, m->b, polus);
     poena  += _cubitus_tortus(m, stadium, latus, &f) * 4.0f;
-    per (k = ZEPHYRUM; k <= IV; k++)
+    per (k = ZEPHYRUM; k <= IV && ante + poena < finis; k++)
     {
         f32 t = (f32)k / 4.0f;
 
         poena += _poena_loci(m, stadium, stereometria_addere(f.medium,
             stereometria_scalare(stereometria_subtrahere(f.finis,
                 f.medium), t)), SPATIUM, tactus);
+    }
+    si (ante + poena >= finis)
+    {
+        redde poena;
     }
     redde poena + _poena_loci(m, stadium, pugnus, SPATIUM, tactus);
 }
@@ -401,11 +541,13 @@ _tensio (
     redde (f32)stadium / (f32)(STADIA - I);
 }
 
-/* nervus, sagitta, cornua */
+/* nervus, sagitta, cornua; @ante et @finis ut in _bracchium */
 interior f32
 _arcus (
          constans Metiens* m,
     constans HerosTractus* t,
+                      f32  ante,
+                      f32  finis,
                       f32* tactus)
 {
     f32 summa  = 0.0f;
@@ -431,7 +573,7 @@ _arcus (
             StereometriaVector nodus = _v(-t->dextra, t->altum, g.ante
                 + g.nervus);
 
-            per (k = ZEPHYRUM; k <= V; k++)
+            per (k = ZEPHYRUM; k <= V && ante + summa < finis; k++)
             {
                 summa += _poena_loci(m, stadium,
                     stereometria_addere(nodus,
@@ -439,7 +581,7 @@ _arcus (
                         nodus), (f32)k / 5.0f)), FILUM_LIBER, tactus);
             }
         }
-        per (k = I; k <= III; k++)
+        per (k = I; k <= III && ante + summa < finis; k++)
         {
             summa += _poena_loci(m, stadium, _v(-t->dextra, t->altum,
                 g.ante + g.nervus * (f32)k / 4.0f), FILUM_LIBER,
@@ -515,6 +657,7 @@ _stadia_ponere (
             m->umeri[k][l] = _v(u->e[XII] * m->scala, (u->e[XIII]
                 - m->solum) * m->scala, u->e[XIV] * m->scala);
         }
+        _ambitus_ponere(m, k);
     }
 }
 
@@ -523,19 +666,20 @@ interior f32
 _sinistrum (
     constans Metiens* m,
         HerosTractus* t,
+                 f32  finis,
                  f32* tactus)
 {
     f32 poena = 0.0f;
     i32 k;
 
     t->poli[ZEPHYRUM] = _v(0.7f, -0.7f, -0.2f);
-    per (k = ZEPHYRUM; k < STADIA; k++)
+    per (k = ZEPHYRUM; k < STADIA && poena < finis; k++)
     {
         HerosTractusGradus g;
 
         heros_tractus_gradum(t, _tensio(k), &g);
         poena += _bracchium(m, k, ZEPHYRUM, _v(-t->dextra, t->altum,
-            g.ante), t->poli[ZEPHYRUM], tactus);
+            g.ante), t->poli[ZEPHYRUM], poena, finis, tactus);
     }
     redde poena;
 }
@@ -567,7 +711,7 @@ _dextrum (
 
             heros_tractus_gradum(t, _tensio(k), &g);
             poena += _bracchium(m, k, I, _v(-t->dextra, t->altum, g.ante
-                + g.nervus), polus, &hic);
+                + g.nervus), polus, poena, optimus, &hic);
         }
         si (poena < optimus)
         {
@@ -614,7 +758,7 @@ _arcum_eligere (
             {
                 perge;
             }
-            poena += _arcus(m, &u, &hic);
+            poena += _arcus(m, &u, poena, minima, &hic);
             si (poena < minima)
             {
                 minima   = poena;
@@ -661,7 +805,9 @@ _lineas_probare (
             t.ante[I] = _ante_umerum(m, STADIA - I, ZEPHYRUM, -t.dextra,
                 t.altum);
             tactus_s = 0.0f;
-            sinister = _sinistrum(m, &t, &tactus_s);
+            /* tractus longissimus et versio minima II unitatibus
+             * poenam minuunt, non plus */
+            sinister = _sinistrum(m, &t, *minima + 2.0f, &tactus_s);
             per (v = ZEPHYRUM; v < VII; v++)
             {
                 HerosTractus u       = t;

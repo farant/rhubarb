@@ -1905,6 +1905,7 @@ interior vacuum
 _corpus_locare (
                    Cursus* cursus,
     constans StatuaLocata* origo,
+          constans Statua* picta,
              StatuaLocata* l)
 {
           StatuaLocata velum;
@@ -1940,6 +1941,7 @@ _corpus_locare (
             ambulator_nunc(cursus), ZEPHYRUM, _manui_petendum(cursus,
                 &petendum) ? &petendum : NIHIL, l);
     }
+    l->statua = picta;
     si (origo->statua == cursus->ambulator.latus.persona)
     {
         (vacuum)lucernam_lusoris_locare(&cursus->lucerna,
@@ -1983,10 +1985,16 @@ _pugnam_locare (
     {
         StatuaLocata l = locatae[k];
 
+        /* l.statua tum laesi imago alba esse potest, eadem forma: ea
+         * solum pingitur, cetera figuram suam retinent (nova videretur
+         * et iterum metirentur) */
         si (ambulator_pugna_pictura_personam(cursus->pugnae_pictura,
             &a->pugna, &a->prior, &cursus->constitutio.pugna, a->pars,
             &l))
         {
+            constans Statua* picta = l.statua;
+
+            l.statua = locatae[k].statua;
             ambulator_nexus_unda_personam_inclinare(cursus,
                 &locatae[k], &l);
             si (locatae[k].statua == cursus->ambulator.latus.persona)
@@ -1994,7 +2002,7 @@ _pugnam_locare (
                 ambulator_visor_personam(cursus->visoris_pictura,
                     &cursus->visor, &a->pugna, a->pars, &l);
             }
-            _corpus_locare(cursus, &locatae[k], &l);
+            _corpus_locare(cursus, &locatae[k], picta, &l);
         }
         alioquin
         {
@@ -4509,7 +4517,8 @@ _scaenam_implere (
             ambulator_nexus_unda_personam_inclinare(cursus,
                 &scaena->locatae[k],
                 &corpus);
-            _corpus_locare(cursus, &scaena->locatae[k], &corpus);
+            _corpus_locare(cursus, &scaena->locatae[k], corpus.statua,
+                &corpus);
         }
     }
     (vacuum)statua_locatae_omnes(l, &post);

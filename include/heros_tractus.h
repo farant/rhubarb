@@ -11,7 +11,8 @@
  * Sola pictura: quo sagitta volet, quam cito, quam graviter alibi
  * statuitur.
  *
- * USUS (semel cuique figurae, circiter centesima secundae):
+ * USUS (semel cuique figurae, ad decimam fere secundae: figura in
+ * ludo manente numquam iterum):
  *   heros_tractum_metiri(&t, statua, scala);
  *   heros_tractus_gradum(&t, tensio, &gradus);
  */

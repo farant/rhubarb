@@ -439,11 +439,56 @@ _plantam_legere (
 
 nomen structura {
          SceletusTonna* t;
-    StereometriaVector  origo;    /* radii praesentis */
-    StereometriaVector  directio;
-                   f32  summa;
+    StereometriaVector  directiones[SCELETUS_CUNEI];  /* radii iacent */
                    b32  mensurat;  /* fines solum quaeruntur */
 } Radius;
+
+/* radii fasciae  per triangulum: superficies ultima manet */
+interior vacuum
+_fasciam_ferire (
+     constans Radius* r,
+                 i32  f,
+                 f32  altitudo,
+  StereometriaVector  a,
+  StereometriaVector  u,
+  StereometriaVector  v)
+{
+    StereometriaVector o = stereometria_subtrahere(stereometria_vector(
+        r->t->medium.x, altitudo, r->t->medium.z), a);
+    StereometriaVector q = stereometria_crux(o, u);
+                   i32 k;
+
+    per (k = ZEPHYRUM; k < SCELETUS_CUNEI; k++)
+    {
+        StereometriaVector h = stereometria_crux(r->directiones[k], v);
+                       f32 d = stereometria_productum(u, h);
+                       f32 s;
+                       f32 t;
+
+        si (fabs((f64)d) < 1.0e-12)
+        {
+            perge;
+        }
+        s = stereometria_productum(o, h) / d;
+        t = stereometria_productum(r->directiones[k], q) / d;
+        si (s < 0.0f || t < 0.0f || s + t > 1.0f)
+        {
+            perge;
+        }
+        d = stereometria_productum(v, q) / d;
+        r->t->radii[f][k] = d > r->t->radii[f][k] ? d
+            : r->t->radii[f][k];
+    }
+}
+
+interior f32
+_fasciae_altitudo (
+    constans SceletusTonna* t,
+                       i32  f)
+{
+    redde t->imum + (t->summum - t->imum) * ((f32)f + 0.5f)
+        / (f32)SCELETUS_FASCIAE;
+}
 
 interior vacuum
 _radio_ferire (
@@ -452,47 +497,34 @@ _radio_ferire (
      StereometriaVector  b,
      StereometriaVector  c)
 {
-                Radius* r = (Radius*)datum;
-    StereometriaVector  u;
-    StereometriaVector  v;
-    StereometriaVector  h;
-    StereometriaVector  o;
-    StereometriaVector  q;
-                   f32  d;
-                   f32  s;
-                   f32  t;
+             Radius* r        = (Radius*)datum;
+                f32  minimum  = a.y < b.y ? a.y : b.y;
+                f32  maximum  = a.y > b.y ? a.y : b.y;
+                f32  margo;
+                i32  f;
 
+    minimum = c.y < minimum ? c.y : minimum;
+    maximum = c.y > maximum ? c.y : maximum;
     si (r->mensurat)
     {
-        f32 minimum = a.y < b.y ? a.y : b.y;
-        f32 maximum = a.y > b.y ? a.y : b.y;
-
-        minimum     = c.y < minimum ? c.y : minimum;
-        maximum     = c.y > maximum ? c.y : maximum;
-        r->t->imum  = minimum < r->t->imum ? minimum : r->t->imum;
-        r->t->summum     = maximum > r->t->summum ? maximum
+        r->t->imum    = minimum < r->t->imum ? minimum : r->t->imum;
+        r->t->summum  = maximum > r->t->summum ? maximum
             : r->t->summum;
-        r->t->adest      = VERUM;
+        r->t->adest   = VERUM;
         redde;
     }
-    u = stereometria_subtrahere(b, a);
-    v = stereometria_subtrahere(c, a);
-    h = stereometria_crux(r->directio, v);
-    d = stereometria_productum(u, h);
-    si (fabs((f64)d) < 1.0e-12)
+    /* radii iacent: fasciae solum quae triangulum secant */
+    margo = (r->t->summum - r->t->imum) * 0.001f;
+    per (f = ZEPHYRUM; f < SCELETUS_FASCIAE; f++)
     {
-        redde;
+        f32 y = _fasciae_altitudo(r->t, f);
+
+        si (y >= minimum - margo && y <= maximum + margo)
+        {
+            _fasciam_ferire(r, f, y, a, stereometria_subtrahere(b, a),
+                stereometria_subtrahere(c, a));
+        }
     }
-    o = stereometria_subtrahere(r->origo, a);
-    s = stereometria_productum(o, h) / d;
-    q = stereometria_crux(o, u);
-    t = stereometria_productum(r->directio, q) / d;
-    si (s < 0.0f || t < 0.0f || s + t > 1.0f)
-    {
-        redde;
-    }
-    d         = stereometria_productum(v, q) / d;
-    r->summa  = d > r->summa ? d : r->summa;
 }
 
 interior vacuum
@@ -521,7 +553,6 @@ _tonnam_legere (
 {
     Radius r;
     Pondus p;
-       i32 f;
        i32 k;
 
     memset(t, ZEPHYRUM, magnitudo(*t));
@@ -551,24 +582,16 @@ _tonnam_legere (
     t->medium = stereometria_vector((f32)(p.x / (p.area + 1.0e-12)),
         0.0f, (f32)(p.z / (p.area + 1.0e-12)));
     r.mensurat = FALSUM;
-    per (f = ZEPHYRUM; f < SCELETUS_FASCIAE; f++)
+    per (k = ZEPHYRUM; k < SCELETUS_CUNEI; k++)
     {
-        per (k = ZEPHYRUM; k < SCELETUS_CUNEI; k++)
-        {
-            /* 0.013: ne radius per ipsos vertices eat */
-            f64 g = 2.0 * (f64)STEREOMETRIA_PI * ((f64)k + 0.013)
-                / (f64)SCELETUS_CUNEI;
+        /* 0.013: ne radius per ipsos vertices eat */
+        f64 g = 2.0 * (f64)STEREOMETRIA_PI * ((f64)k + 0.013)
+            / (f64)SCELETUS_CUNEI;
 
-            r.origo = stereometria_vector(t->medium.x, t->imum
-                + (t->summum - t->imum) * ((f32)f + 0.5f)
-                    / (f32)SCELETUS_FASCIAE, t->medium.z);
-            r.directio  = stereometria_vector((f32)sin(g), 0.0f,
-                (f32)cos(g));
-            r.summa     = 0.0f;
-            _tonnam_radiare(s, nodus, &r);
-            t->radii[f][k] = r.summa;
-        }
+        r.directiones[k] = stereometria_vector((f32)sin(g), 0.0f,
+            (f32)cos(g));
     }
+    _tonnam_radiare(s, nodus, &r);
 }
 
 b32
