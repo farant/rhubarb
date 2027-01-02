@@ -10,7 +10,8 @@
 #include <string.h>
 
 hic_manens constans character* constans LICITA_RADICIS[] = {
-    "lingua", "titulus", "fons", "folia", "corium", "charta", NIHIL
+    "lingua", "titulus", "fons", "fons_plenus", "folia", "corium",
+    "charta", NIHIL
 };
 hic_manens constans character* constans LICITA_PAGINAE[] = {
     "thema", NIHIL
@@ -298,6 +299,9 @@ scidularium_indicem_ex_textu (
             index->titulus, magnitudo(index->titulus))
         || !_textus(index->causa, r.elementum_radix, "fons",
             index->fons, magnitudo(index->fons))
+        || (   stml_attributum_habet(r.elementum_radix, "fons_plenus")
+            && !_viam_legere(index->causa, r.elementum_radix,
+                "fons_plenus", index->fons_plenus))
         || !_tres_numeros(index->causa, r.elementum_radix, "corium",
             index->corium)
         || !_tres_numeros(index->causa, r.elementum_radix, "charta",

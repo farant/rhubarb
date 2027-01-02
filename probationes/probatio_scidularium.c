@@ -1,6 +1,8 @@
 /* probatio_scidularium.c - folia vertuntur, indices leguntur, facies
  * scidularum componuntur (sine fenestra) */
 #include "latina.h"
+#include "bibliotheca_rerum.h"
+#include "lectiones.h"
 #include "chorda.h"
 #include "credo.h"
 #include "piscina.h"
@@ -383,7 +385,12 @@ _sectio_facies (
                    i8* pixela;
                 Imago  pictura;
                   i32  k;
+     BibliothecaRerum  res;
+            character  fons[BIBLIOTHECA_RERUM_VIA_MAXIMA];
+                  b32  plenus;
 
+    (vacuum)bibliotheca_rerum_aperire(&res, NIHIL, lectiones_ambitus(
+        BIBLIOTHECA_RERUM_AMBITUS), NIHIL);
     VIAE[ZEPHYRUM] = "scidulae/latina.stml";
     VIAE[I] = "scidulae/iaponica.stml";
     pixela = (i8*)piscina_allocare(c->piscina, 128u * 192u * IV);
@@ -408,10 +415,24 @@ _sectio_facies (
 
         CREDO_NECESSE(scidularium_indicem_legere(index, VIAE[k],
             c->piscina));
-        CREDO_NECESSE(scidularii_typos_aperire(typi, index->fons,
-            "linguae/latina/latina.ttf", c->piscina));
+        plenus = index->fons_plenus[ZEPHYRUM] == ZEPHYRUM
+            || bibliotheca_rerum_invenire(&res,
+                BIBLIOTHECA_RERUM_COMMUNIA, index->fons_plenus, NIHIL,
+                fons, (i32)magnitudo(fons));
+        CREDO_NECESSE(scidularii_typos_aperire(typi, plenus
+            && index->fons_plenus[ZEPHYRUM] != ZEPHYRUM ? fons
+            : index->fons, "linguae/latina/latina.ttf", c->piscina));
         CREDO_GRADUS("fons omnes litteras habet");
-        CREDO_VERUM(_runae_desunt(typi, index) == ZEPHYRUM);
+        si (plenus)
+        {
+            CREDO_VERUM(_runae_desunt(typi, index) == ZEPHYRUM);
+        }
+        alioquin
+        {
+            /* fons plenus extra arborem est */
+            imprimere("%s: fons plenus deest, litterae non iudicatae\n",
+                index->lingua);
+        }
 
         CREDO_GRADUS("frons: pictura non mutata, verbum infra");
         s = scidularium_scidula(index, k == ZEPHYRUM ? IV : III);

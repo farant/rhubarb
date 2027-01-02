@@ -1909,12 +1909,14 @@ _libros_legere (
     };
     constans character* latina = o->fontes[ZEPHYRUM]
         ? o->fontes[ZEPHYRUM] : VIA_LATINAE;
+    character via[BIBLIOTHECA_RERUM_VIA_MAXIMA];
     i32 k;
 
     per (k = ZEPHYRUM; k < LIBRI; k++)
     {
         Scidularium* s = (Scidularium*)piscina_allocare(cursus->piscina,
             magnitudo(Scidularium));
+        constans character* fons = o->fontes[k];
 
         memset(s, ZEPHYRUM, magnitudo(*s));
         cursus->libri[k] = s;
@@ -1925,11 +1927,21 @@ _libros_legere (
                 s->index.causa);
             redde FALSUM;
         }
-        si (!scidularii_typos_aperire(&s->typi, o->fontes[k]
-            ? o->fontes[k] : s->index.fons, latina, cursus->piscina))
+        si (!fons)
+        {
+            /* fons plenus extra arborem est; sine eo sectus, cui
+             * litterae quaedam desunt */
+            fons = s->index.fons_plenus[ZEPHYRUM] != ZEPHYRUM
+                && bibliotheca_rerum_invenire(&cursus->bibliotheca,
+                    BIBLIOTHECA_RERUM_COMMUNIA, s->index.fons_plenus,
+                    s->index.fons, via, (i32)magnitudo(via)) ? via
+                : s->index.fons;
+        }
+        si (!scidularii_typos_aperire(&s->typi, fons, latina,
+            cursus->piscina))
         {
             fprintf(stderr, "scidularium: cannot read the font %s (run"
-                " from the repository root)\n", s->index.fons);
+                " from the repository root)\n", fons);
             redde FALSUM;
         }
         (vacuum)liber_initiare(&s->liber, s->index.foliorum);

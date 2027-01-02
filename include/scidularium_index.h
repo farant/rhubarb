@@ -67,6 +67,8 @@ nomen structura {
     character lingua[XXXII];
     character titulus[LXIV];
     character fons[SCIDULARII_VIA];
+    character fons_plenus[SCIDULARII_VIA];  /* in bibliotheca rerum;
+                                             * "" aut absens: fons */
           f32 corium[III];              /* lux linearis */
           f32 charta[III];              /* sRGB, 0 .. 1 */
       Scidula loculi[SCIDULARII_PAGINAE][SCIDULARII_LOCULI];

@@ -2,6 +2,7 @@
      lib/scidularium_index.c). Ordo thematum idem ac in latina.stml. -->
 <scidularium lingua="iaponica" titulus="日本語"
              fons="linguae/iaponica/iaponica.otf" folia="6"
+             fons_plenus="linguae/iaponica/NotoSansJP-Regular.ttf"
              corium="0.020 0.040 0.100" charta="0.955 0.945 0.915">
   <pagina thema="cibi">
     <scidula id="malum" scriptura="りんご" lectio="ringo"
