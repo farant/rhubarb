@@ -8,7 +8,8 @@
  * SERVATUR in plagula sua (ludus_servatus.h): campus quisque valor
  * tabulae propriae est, ergo campus postea additus plagulas veteres
  * non frangit. Plagula laesa aut ab alio ludo tenta non tangitur:
- * NIHIL redditur et ludus sine servando currit.
+ * NIHIL redditur et ludus sine servando currit. Plagula sana,
+ * antequam aperitur, transcribitur (ludus_exemplaria.h).
  *
  * PARS NOVA: membrum in Possessiones, valor in
  * VALORES, linea in _legere et in possessiones_servare; deinde
@@ -157,6 +158,13 @@ possessiones_aperire (
                Piscina* piscina,
           Possessiones* p,
    LudusServatusStatus* status);
+
+/* exemplar quod ante aperturam factum est (ludus_exemplar_condere):
+ * FRACTUM homini in actis dicendum est, ludus tamen pergit. NIHIL
+ * tolerat */
+LudusExemplarConditio
+possessiones_exemplar_conditio (
+    constans PossessionesServatae* s);
 
 /* VERUM: linea artium, arcus aut ictuum in plagula laesa est aut
  * versionis novioris.

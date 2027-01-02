@@ -133,8 +133,9 @@ structura PossessionesServatae {
                                       * verbatim; vacua: nulla */
            chorda arcus_ignotus;    /* item; etiam si artes ipsae
                                       * ignotae sunt */
-           chorda ictus_ignoti;     /* item, etiam si utraque */
-              s32 gradus;           /* plagulae */
+                   chorda ictus_ignoti;     /* item, etiam si utraque */
+                      s32 gradus;           /* plagulae */
+    LudusExemplarConditio exemplar; /* ante aperturam */
 };
 
 vacuum
@@ -568,6 +569,13 @@ _aperire (
     redde s;
 }
 
+LudusExemplarConditio
+possessiones_exemplar_conditio (
+    constans PossessionesServatae* s)
+{
+    redde s ? s->exemplar : LUDUS_EXEMPLAR_SUPERVACUUM;
+}
+
 PossessionesServatae*
 possessiones_aperire (
     constans character* via,
@@ -575,6 +583,9 @@ possessiones_aperire (
           Possessiones* p,
    LudusServatusStatus* status)
 {
+    /* antequam quicquam in plagulam scribi potest */
+    LudusExemplarConditio exemplar = ludus_exemplar_condere(via,
+        &FORMA);
     PossessionesServatae* s = _aperire(via, piscina, p, status);
                      b32  ignotae;
                      b32  vetus;
@@ -583,8 +594,9 @@ possessiones_aperire (
     {
         redde NIHIL;
     }
-    ignotae  = possessiones_artes_ignotae(s);
-    vetus    = !s->numquam_scripta
+    s->exemplar  = exemplar;
+    ignotae      = possessiones_artes_ignotae(s);
+    vetus        = !s->numquam_scripta
         && s->gradus < (s32)POSSESSIONES_GRADUS;
     si (!ignotae && !vetus)
     {
@@ -602,7 +614,12 @@ possessiones_aperire (
         *status = LUDUS_SERVATUS_INACCESSUS;
         redde NIHIL;
     }
-    redde _aperire(via, piscina, p, status);
+    s = _aperire(via, piscina, p, status);
+    si (s)
+    {
+        s->exemplar = exemplar;
+    }
+    redde s;
 }
 
 vacuum

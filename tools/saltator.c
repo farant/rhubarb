@@ -646,6 +646,12 @@ _loculum_eligere (
 
     cursus->loculus = loculus;
     _viam_loculi(cursus, loculus, via);
+    si (saltator_servata_exemplar_condere(via)
+        == LUDUS_EXEMPLAR_FRACTUM)
+    {
+        fprintf(stderr, "saltator: no backup copy could be made of"
+            " %s\n", via);
+    }
     si (!saltator_servata_aperire(&cursus->servata, via,
         cursus->via_campi, cursus->tabula, cursus->piscina, &notitia))
     {

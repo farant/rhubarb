@@ -159,6 +159,12 @@ ambulator_nexus_servata_aperire (
         fprintf(stderr, "ambulator: %s: %s; hoc cursu nihil servatur\n",
             via, _servati_causa(status));
     }
+    si (possessiones_exemplar_conditio(cursus->servatae)
+        == LUDUS_EXEMPLAR_FRACTUM)
+    {
+        fprintf(stderr, "ambulator: %s: exemplar fieri non potuit"
+            " (discus plenus?); servatum ipsum sanum est\n", via);
+    }
     si (possessiones_artes_ignotae(cursus->servatae))
     {
         fprintf(stderr, "ambulator: %s: artes legi non possunt (laesae"

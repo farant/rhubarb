@@ -714,6 +714,11 @@ _servata_parare (
         cursus->fractum = VERUM;
         redde;
     }
+    si (vorago_tempora_exemplar_condere(via) == LUDUS_EXEMPLAR_FRACTUM)
+    {
+        fprintf(stderr, "vorago: no backup copy could be made of %s\n",
+            via);
+    }
     si (!vorago_tempora_aperire(&cursus->tempora, via, tabula,
         cursus->piscina, &notitia))
     {

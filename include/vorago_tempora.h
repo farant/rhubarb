@@ -15,6 +15,7 @@
 
 #include "latina.h"
 #include "constitutio.h"
+#include "ludus_exemplaria.h"
 #include "ludus_servatus.h"
 #include "piscina.h"
 #include "sigillum.h"
@@ -45,6 +46,11 @@ vacuum
 vorago_tempora_vacare (
     VoragoTempora* t,
           Piscina* piscina);
+
+/* ante aperturam: exemplar temporum sanorum (ludus_exemplaria.h) */
+LudusExemplarConditio
+vorago_tempora_exemplar_condere (
+    constans character* via);
 
 /* structuram nullat et ex via implet. FALSUM: plagula non adhibetur
  * (vide notitiam), tempora in memoria sola */
