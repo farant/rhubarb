@@ -1,0 +1,149 @@
+/* scidularium_lux.umbrator - lux mensae super quam scidularium iacet:
+ * fenestra magna a sinistra (sol mollis et imago eius in rebus
+ * nitidis), umbra ex tabula una. Omnia in luce LINEARI. Ab
+ * scidularium_folium et scidularium_corpus includitur. */
+
+includere "strepitus.umbrator"
+
+truncus Quadrum : quadrum {
+    m4 proiectio;       /* mundus -> spatium machinae */
+    m4 umbrae;          /* mundus -> spatium tabulae umbrarum */
+    f4 oculus;          /* xyz; w > 0.5: in fenestram (sRGB) pingitur */
+    f4 lux;             /* xyz AD lucem */
+    f4 umbrae_modus;    /* x latus tabulae (0: nulla), y motus secundum
+                         * normalem, z inclinatio, w radius in
+                         * texellis */
+    f4 fenestra;        /* xyz directio ad mediam fenestram, w vis */
+}
+
+textura2 imago           : 0;
+textura2 tabula_umbrarum : 1;
+captor   mollis          : 0;
+captor   repetens        : 1;
+
+f32 gradatim (f32 a, f32 b, f32 x)
+{
+    f32 t = satura((x - a) / (b - a));
+
+    redde t * t * (3.0 - 2.0 * t);
+}
+
+/* quantum lucis venit: XXXVI pixela tabulae, ponderibus ad medium */
+f32 lux_attingit (f3 locus, f3 n)
+{
+    f4  q;
+    f2  t;
+    f2  f;
+    i2  basis;
+    i2  l;
+    f32 summa   = 0.0;
+    f32 pondera = 0.0;
+    f32 w;
+    i32 ultimus;
+    i32 i;
+    i32 j;
+
+    si (quadrum.umbrae_modus.x < 0.5)
+    {
+        redde 1.0;
+    }
+    q = quadrum.umbrae * f4(locus + n * quadrum.umbrae_modus.y, 1.0);
+    si (absolutum(q.x) > 0.99 || absolutum(q.y) > 0.99)
+    {
+        redde 1.0;
+    }
+    t = f2(q.x * 0.5 + 0.5, 0.5 - q.y * 0.5) * quadrum.umbrae_modus.x
+        - 0.5;
+    basis   = i2(pavimentum(t));
+    f       = t - pavimentum(t);
+    ultimus = i32(quadrum.umbrae_modus.x) - 1;
+    per (j = -2; j <= 3; j++)
+    {
+        per (i = -2; i <= 3; i++)
+        {
+            w = satura(1.0 - absolutum(f32(i) - f.x) / 3.0)
+                * satura(1.0 - absolutum(f32(j) - f.y) / 3.0);
+            l = coerce(basis + i2(i, j), 0, ultimus);
+            summa += w * limen(onera(tabula_umbrarum, l).r,
+                q.z + quadrum.umbrae_modus.z);
+            pondera += w;
+        }
+    }
+    redde summa / pondera;
+}
+
+/* quid in directione r videatur: fenestra cruce divisa, paries tepidus.
+ * hebes: quam hebetata imago sit */
+f3 ambitus (f3 r, f32 hebes)
+{
+    f3  l = quadrum.fenestra.xyz;
+    f3  a = norma(crux(f3(0.0, 1.0, 0.0), l));
+    f3  b = crux(l, a);
+    f32 d = scalare(r, l);
+    f2  p;
+    f32 m = 0.012 + hebes;
+    f32 v;
+    f3  c = misce(f3(0.050, 0.042, 0.036), f3(0.16, 0.16, 0.17),
+        satura(r.y));
+
+    si (d > 0.05)
+    {
+        p = f2(absolutum(scalare(r, a)), absolutum(scalare(r, b))) / d;
+        v = (1.0 - gradatim(0.34 - m, 0.34 + m, p.x))
+            * (1.0 - gradatim(0.46 - m, 0.46 + m, p.y));
+        v *= 1.0 - (1.0 - gradatim(0.012, 0.022 + m, p.x))
+            * satura(1.0 - hebes * 4.0);
+        v *= 1.0 - (1.0 - gradatim(0.012, 0.022 + m, p.y))
+            * satura(1.0 - hebes * 4.0);
+        c += f3(1.0, 0.98, 0.94) * (v * quadrum.fenestra.w);
+    }
+    redde c;
+}
+
+/* lux solis in superficie hebeti (GGX, ratio Karis); visus AB oculo */
+f32 nitor_solis (f3 n, f3 visus, f32 asperitas)
+{
+    f3  h  = norma(quadrum.lux.xyz - visus);
+    f32 a  = asperitas * asperitas * asperitas * asperitas;
+    f32 nh = satura(scalare(n, h));
+    f32 lh = satura(scalare(quadrum.lux.xyz, h));
+    f32 d  = nh * nh * (a - 1.0) + 1.0;
+
+    redde a * satura(scalare(n, quadrum.lux.xyz))
+        / (4.0 * 3.14159 * d * d * maximum(0.1, lh * lh)
+        * (asperitas + 0.5));
+}
+
+/* materia sine metallo: lux sparsa, fenestra reddita, sol in granis */
+f3 materiam_illuminare (f3 c, f3 n, f3 visus, f3 mundi, f32 asperitas,
+    f32 apertura)
+{
+    f32 umbra = lux_attingit(mundi, n);
+    f32 l     = satura(scalare(n, quadrum.lux.xyz) / quadrum.lux.y);
+    f32 f     = 0.04 + 0.60 * (1.0 - asperitas)
+        * potentia(1.0 - satura(-scalare(n, visus)), 5.0);
+    f3  r     = visus - n * (2.0 * scalare(visus, n));
+
+    redde c * (0.36 * apertura + 0.64 * l * umbra)
+        + ambitus(r, 0.04 + 0.5 * asperitas) * (f * apertura
+            * (1.25 - asperitas) * (0.45 + 0.55 * umbra))
+        + f3(1.0, 0.95, 0.86) * (nitor_solis(n, visus, asperitas)
+            * 0.10 * umbra * apertura);
+}
+
+f3 in_schirmum (f3 c)
+{
+    f3 s = satura(c);
+
+    redde f3(s.r <= 0.0031308 ? s.r * 12.92
+            : 1.055 * potentia(s.r, 0.4166667) - 0.055,
+        s.g <= 0.0031308 ? s.g * 12.92
+            : 1.055 * potentia(s.g, 0.4166667) - 0.055,
+        s.b <= 0.0031308 ? s.b * 12.92
+            : 1.055 * potentia(s.b, 0.4166667) - 0.055);
+}
+
+f3 exitus_coloris (f3 c)
+{
+    redde quadrum.oculus.w > 0.5 ? in_schirmum(c) : c;
+}

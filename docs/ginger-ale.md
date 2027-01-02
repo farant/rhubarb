@@ -532,6 +532,37 @@ it full).
 | `stelae_notae` | Which character each stone of a world holds in this save, how the game picks one for an untouched stone, and the key word that ties a character to its place. | `stelam_aperire(&notae, &eruditio, &id, locus)` |
 | `hortus_pictura` | The whole garden for any game that opens and closes it. | `hortum_intrare(p, &eruditio, persona)` |
 
+### `scidularium`
+
+Ring binders with word cards, one book per language. Try it with
+`bin/scidularium` (`-usus` lists the controls). Nothing is saved or
+found yet: the lists say what is in the pockets.
+
+What is in a book stands in `scidulae/LANGUAGE.stml`: pages, words,
+pictures, the sentence on the back, and whether a word is unknown, only
+met, or owned. Pictures are plain files in
+`rhubarb-assets/assets__communia/scidulae`; replace one and press R.
+
+Covers: `tegumenta/LANGUAGE-1.png`, `-2.png` and so on are line drawings
+for the front, `LANGUAGE-angulus.png` one corner (drawn for the top
+left), `LANGUAGE-dorsum.png` the small stamp of the spine. Tables: `mensae/NAME-color.png`, with
+`NAME-normal.png` and `NAME-roughness.png` if there are any, all of one
+size and tiling; T goes through them, `nux` is the
+first. A name ending in `-mixta` (`NAME-mixta-color.png`) mixes in a turned
+copy to hide the repeat, for stone only. To try any
+picture as a cover: `./tegumentum.sh drawing.png` (`-usus` lists the
+keys).
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `scidularium_liber` | How the book moves: sheets that bend and fall, the cover, dragging a page, which pocket is where. No pictures. | `liber_petere(&liber, 3)`, then `liber_gradi(&liber, seconds)` every frame |
+| `scidularium_index` | Reads the list of one book. | `scidularium_indicem_legere(&index, via, piscina)` |
+| `scidularium_imago` | Makes the front, the back and the empty pocket of a card as pixels. | `scidulae_frontem_componere(...)` |
+| `scidularium_pictura` | Draws table, binder, sheets, and the one card held in front of the eye. | `scidularium_pingere(...)`; see `tools/scidularium.c` |
+| `typarium` | Turns a black line drawing into a gold stamp: removes paper grain and specks, makes one solid and one outlined version. | `typarium_facere(&drawing, &options, piscina, &result)`; `bin/typarium` |
+| `scidularium_materia` | Leather, wood and tuff for the binder and its table, and the small gold ornaments. | `scidularium_corium_generare(piscina, &image)` |
+| `scidularium_umbratores` | Their shader text. Generated. | `UMBRATOR_SCIDULARII_FOLIUM_HLSL` |
+
 ### `aspergo`
 
 | Module | What it is for | Start with |

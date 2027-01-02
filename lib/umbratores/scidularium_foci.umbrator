@@ -1,0 +1,70 @@
+/* scidularium_foci.umbrator - scaena in schirmum: deminutio, hebetudo
+ * dum scidula ante oculum est, versio in sRGB. Color non mutatur nisi
+ * fundus cum scidula prope est. */
+
+truncus Propria : propria {
+    f4 modus;           /* x 0 hebetare, I in schirmum; yz passus
+                         * hebetudinis (uv), w quantum scidula prope
+                         * sit */
+}
+
+textura2 imago    : 0;
+textura2 hebes    : 1;
+captor   proximus : 0;
+
+structura Vertex {
+    f4 locus : positio;
+    f2 uv;
+}
+
+vertex Vertex vertices (i32 index : index_verticis)
+{
+    Vertex v;
+
+    v.uv    = f2((index << 1) & 2, index & 2);
+    v.locus = f4(v.uv.x * 2.0 - 1.0, 1.0 - v.uv.y * 2.0, 0.0, 1.0);
+    redde v;
+}
+
+f32 ex_luce (f32 c)
+{
+    f32 s = satura(c);
+
+    redde s <= 0.0031308 ? s * 12.92
+        : 1.055 * potentia(s, 0.4166667) - 0.055;
+}
+
+pixelum f4 pixela (Vertex v)
+{
+    f3  c = f3(0.0, 0.0, 0.0);
+    f32 w;
+    f32 summa = 0.0;
+    f32 s;
+    i32 i;
+
+    si (propria.modus.x < 0.5)
+    {
+        per (i = -6; i <= 6; i++)
+        {
+            w = exp(-f32(i * i) / 16.0);
+            c += minimum(lege_gradu(imago, proximus, v.uv
+                + propria.modus.yz * f32(i), 0.0).rgb,
+                f3(1.0, 1.0, 1.0)) * w;
+            summa += w;
+        }
+        redde f4(c / summa, 1.0);
+    }
+    c = lege_gradu(imago, proximus, v.uv, 0.0).rgb;
+    si (propria.modus.w > 0.001)
+    {
+        c = misce(c, lege_gradu(hebes, proximus, v.uv, 0.0).rgb,
+            satura(propria.modus.w * 1.6));
+        c *= 1.0 - 0.52 * propria.modus.w;
+    }
+    /* minutum strepitus: gradus coloris non videntur */
+    s = v.locus.x * 0.0671105 + v.locus.y * 0.0058371;
+    s = s - pavimentum(s);
+    s = s * 52.9829189;
+    s = (s - pavimentum(s) - 0.5) / 255.0;
+    redde f4(ex_luce(c.r) + s, ex_luce(c.g) + s, ex_luce(c.b) + s, 1.0);
+}

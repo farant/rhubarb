@@ -40,7 +40,7 @@
     <familia titulus="venditum" aliena descriptio="vendor/: extra lib et include"
              moduli="sqlite3"/>
     <familia titulus="imagines"
-             moduli="imago imago_forma imago_jpeg imago_png imago_png_lector
+             moduli="imago imago_deminutio imago_forma imago_jpeg imago_png imago_png_lector
                      imago_typus imago_opus tabula_pixelorum dithering color
                      thema fons fons_6x8 delineare delineare_mandata modulus exemplaria
                      runae runae_tabulae"/>
@@ -174,6 +174,9 @@
              descriptio="lapis sub musco, littera in eo, quam lusor sequendo discit"
              moduli="ductus ductus_tabula scalprum lapis_facies lapis_statua lapis_ludus
                      tituli_schirmi lapis_natura lapis_pampinus lapis_scaena hortus hortus_pictura stelae_notae"/>
+    <familia titulus="scidularium"
+             descriptio="liber in anulis cum scidulis verborum: folia vertenda, loculi, scidula prope oculum"
+             moduli="scidularium_liber scidularium_index scidularium_imago scidularium_umbratores typarium scidularium_materia scidularium_pictura"/>
     <familia titulus="pugna"
              descriptio="certamen in plano: ictus, fuga, impressio, creaturae, undae; sine pictura"
              moduli="pugna pugna_mores pugna_constitutio pugna_automaton pugna_elementa pugna_solum

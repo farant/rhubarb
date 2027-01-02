@@ -1,0 +1,242 @@
+/* scidularium_corpus.umbrator - res solidae scidularii: tabulae
+ * tegumenti corio vestitae, dorsum, anuli ferrei */
+
+includere "scidularium_lux.umbrator"
+
+truncus Propria : propria {
+    m4 mundus;
+    f4 color;
+    f4 varia;           /* x genus: 0 corium, I ferrum, II charta
+                         * interior, III tegumentum, IV dorsum;
+                         * y typarium adest, z titulus, w ornamenta */
+    f4 typus;           /* xy dimidia, z medium (cm), w > 0.5 viride */
+    f4 titulus;         /* xy dimidia, z medium */
+    f4 modus;           /* x altitudo typarii (pixela), y pressura */
+}
+
+textura2 litterae   : 2;
+textura2 corium     : 3;    /* rg relevum, b tonus, a asperitas */
+textura2 ornamenta  : 4;    /* cella sinistra angulus, dextra flos */
+
+structura Vertex {
+    f4 locus : positio;
+    f3 mundi;
+    f3 normalis;
+    f3 proprius;
+    f3 facies;          /* normalis ante mundum */
+}
+
+vertex Vertex vertices (f3 locus, f3 normalis)
+{
+    Vertex v;
+    f4 m = propria.mundus * f4(locus, 1.0);
+
+    v.mundi    = m.xyz;
+    v.normalis = (propria.mundus * f4(normalis, 0.0)).xyz;
+    v.proprius = locus;
+    v.facies   = normalis;
+    v.locus    = quadrum.proiectio * m;
+    redde v;
+}
+
+/* CAMPUS DISTANTIAE (typarium.h): x quantum auri, yz clivus oras
+ * versus (per centimetrum texelli) */
+f3 typus_impressus (f4 a, f4 dx, f4 dz, f4 canalis, f32 texellum,
+    f32 vestigium, f32 gradus)
+{
+    f32 v = scalare(a, canalis);
+    f32 k = maximum(8.0 * texellum / vestigium, 1.0);
+
+    redde f3(satura((v - 0.5) * k + 0.5), (scalare(dx, canalis) - v)
+        * texellum / gradus, (scalare(dz, canalis) - v) * texellum
+        / gradus);
+}
+
+/* aurum foliatum, corio impressum: paulum rugosum */
+f3 aurum (f3 r, f3 p, f32 l)
+{
+    f32 a = strepitus_caeli(p * 21.0);
+    f32 b = strepitus_caeli(p * 21.0 + 40.0);
+    f3  q = norma(r + f3(a - 0.5, 0.0, b - 0.5) * 0.34);
+
+    redde f3(0.93, 0.60, 0.21) * (0.16 * l + 0.05
+        + ambitus(q, 0.20) * 1.30);
+}
+
+/* quadratum [0, I] x [0, I]: extra id nihil */
+f32 intra_quadratum (f2 u)
+{
+    redde maximum(absolutum(u.x - 0.5), absolutum(u.y - 0.5)) < 0.5
+        ? 1.0 : 0.0;
+}
+
+pixelum f4 pixela (Vertex v)
+{
+    f3  n      = norma(v.normalis);
+    f3  visus  = norma(v.mundi - quadrum.oculus.xyz);
+    f3  r;
+    f3  c      = propria.color.rgb;
+    f4  q;
+    f32 l;
+    f32 g      = 0.0;
+    f32 w;
+    f32 e;
+    f32 d;
+    f32 grana  = 1.0;
+    f2  p      = v.proprius.xz;
+    f2  u;
+    f2  h;
+    f2  signa;
+    f3  t      = f3(0.0, 1.0, 0.0);
+    f2  clivus = f2(0.0, 0.0);
+    f4  rubrum = f4(1.0, 0.0, 0.0, 0.0);
+
+    w = maximum(mensura(derivata_x(p)), mensura(derivata_y(p)))
+        + 0.0001;
+    si (propria.varia.x > 0.5 && propria.varia.x < 2.5)
+    {
+        l = satura(scalare(n, quadrum.lux.xyz) / quadrum.lux.y);
+        l = 0.36 + 0.64 * l * lux_attingit(v.mundi, n);
+        r = visus - n * (2.0 * scalare(visus, n));
+        si (propria.varia.x < 1.5)
+        {
+            redde f4(exitus_coloris(c * (0.10 * l + ambitus(r, 0.06)
+                * 1.5)), 1.0);
+        }
+        redde f4(exitus_coloris(c * l + ambitus(r, 0.30) * 0.012), 1.0);
+    }
+    si (propria.varia.x > 3.5)
+    {
+        /* DORSUM: nervi ad z = -8, -4, 0, 4, 8; lineae auri iuxta eos;
+         * in spatio altero titulus rubro corio, in ceteris flos */
+        e = coerce(pavimentum(p.y / 4.0 + 0.5), -2.0, 2.0);
+        d = minimum(absolutum(p.y - e * 4.0), absolutum(12.25
+            - absolutum(p.y)));
+        g = satura(0.5 - (absolutum(d - 0.66) - 0.035) / w);
+        d = coerce(pavimentum(p.y / 4.0), -3.0, 2.0);
+        e = d < -2.5 ? -10.12 : d > 1.5 ? 10.12 : d * 4.0 + 2.0;
+        u = f2(p.x, p.y - e);
+        si (propria.varia.w > 0.5)
+        {
+            h = u / 2.3 + 0.5;
+            l = maximum(0.0045, w * 0.7);
+            t = typus_impressus(
+                lege(ornamenta, mollis, f2(h.x * 0.5 + 0.5, h.y)),
+                lege(ornamenta, mollis, f2((h.x + l / 2.3) * 0.5 + 0.5,
+                    h.y)),
+                lege(ornamenta, mollis, f2(h.x * 0.5 + 0.5, h.y + l
+                    / 2.3)), rubrum, 0.0045, w, l);
+            t *= intra_quadratum(h) * (absolutum(e + 6.0) < 0.5 ? 0.0
+                : 1.0);
+            g       = maximum(g, t.x);
+            clivus += t.yz;
+        }
+        si (absolutum(p.y + 6.0) < 1.30)
+        {
+            c     = f3(0.125, 0.009, 0.010);
+            grana = 1.9;
+        }
+        si (propria.varia.z > 0.5)
+        {
+            h = f2(2.95, 0.7375);
+            u = f2(p.x, p.y + 6.0) / (2.0 * h) + 0.5;
+            l = maximum(2.0 * h.y / 256.0, w * 0.7);
+            t = typus_impressus(lege(litterae, mollis, u),
+                lege(litterae, mollis, u + f2(l / (2.0 * h.x), 0.0)),
+                lege(litterae, mollis, u + f2(0.0, l / (2.0 * h.y))),
+                rubrum, 2.0 * h.y / 256.0, w, l);
+            t *= intra_quadratum(u);
+            g       = maximum(g, t.x);
+            clivus += t.yz;
+        }
+        /* in latere obliquo nec aurum nec rubrum */
+        si (v.proprius.y < 0.13 && absolutum(p.y) < 11.8)
+        {
+            g      = 0.0;
+            clivus = f2(0.0, 0.0);
+            c      = propria.color.rgb;
+            grana  = 1.0;
+        }
+    }
+    si (propria.varia.x > 2.5 && propria.varia.x < 3.5)
+    {
+        si (propria.varia.y > 0.5)
+        {
+            h = propria.typus.xy;
+            u = (p - f2(0.0, propria.typus.z)) / (2.0 * h) + 0.5;
+            e = maximum(2.0 * h.y / propria.modus.x, w * 0.7);
+            t = typus_impressus(lege(imago, mollis, u),
+                lege(imago, mollis, u + f2(e / (2.0 * h.x), 0.0)),
+                lege(imago, mollis, u + f2(0.0, e / (2.0 * h.y))),
+                propria.typus.w > 0.5 ? f4(0.0, 1.0, 0.0, 0.0)
+                : rubrum, 2.0 * h.y / propria.modus.x, w, e);
+            t *= intra_quadratum(u);
+            g      = t.x;
+            clivus = t.yz;
+        }
+        si (propria.varia.z > 0.5)
+        {
+            h = propria.titulus.xy;
+            u = (p - f2(0.0, propria.titulus.z)) / (2.0 * h) + 0.5;
+            e = maximum(2.0 * h.y / 256.0, w * 0.7);
+            t = typus_impressus(lege(litterae, mollis, u),
+                lege(litterae, mollis, u + f2(e / (2.0 * h.x), 0.0)),
+                lege(litterae, mollis, u + f2(0.0, e / (2.0 * h.y))),
+                rubrum, 2.0 * h.y / 256.0, w, e);
+            t *= intra_quadratum(u);
+            g       = maximum(g, t.x);
+            clivus += t.yz;
+        }
+        si (propria.varia.w > 0.5)
+        {
+            /* angulus unus, quater per speculum */
+            signa = f2(p.x < 0.0 ? 1.0 : -1.0, p.y < 0.0 ? 1.0 : -1.0);
+            u = (f2(9.9, 12.2) - absolutum(p) - 1.34) / 2.7;
+            e = maximum(2.7 / 512.0, w * 0.7);
+            t = typus_impressus(
+                lege(ornamenta, mollis, f2(u.x * 0.5, u.y)),
+                lege(ornamenta, mollis, f2((u.x + e / 2.7) * 0.5, u.y)),
+                lege(ornamenta, mollis, f2(u.x * 0.5, u.y + e / 2.7)),
+                rubrum, 2.7 / 512.0, w, e);
+            t *= intra_quadratum(u);
+            g       = maximum(g, t.x);
+            clivus += t.yz * signa;
+        }
+        /* lineae duae iuxta oram */
+        e = minimum(9.9 - absolutum(p.x), 12.2 - absolutum(p.y));
+        d = minimum(absolutum(e - 0.95) - 0.045, absolutum(e - 1.16)
+            - 0.018);
+        g = maximum(g, satura(0.5 - d / w));
+        g *= v.proprius.y > 0.0 ? 1.0 : 0.0;
+        clivus *= v.proprius.y > 0.0 ? 1.0 : 0.0;
+    }
+    /* typus pressus: ora ad aurum descendit */
+    n = norma(n + (propria.mundus * f4(clivus.x, 0.0, clivus.y, 0.0))
+        .xyz * (4.9 * propria.modus.y));
+    t = n;
+    /* relevum corii in plano lateris, quod maxime spectat */
+    r = absolutum(v.facies);
+    u = propria.varia.x > 3.5 || r.y > maximum(r.x, r.z) ? v.proprius.xz
+        : r.x > r.z ? v.proprius.zy : v.proprius.xy;
+    /* in dorso tumido grana secundum arcum */
+    u.x -= propria.varia.x > 3.5 ? v.proprius.y * p.x / 1.9 : 0.0;
+    q = lege(corium, repetens, u / 5.2);
+    h = (q.rg * 2.0 - 1.0) * (0.55 * grana);
+    r = propria.varia.x > 3.5 || r.y > maximum(r.x, r.z)
+        ? f3(h.x, 0.0, -h.y) : r.x > r.z ? f3(0.0, -h.y, h.x)
+        : f3(h.x, -h.y, 0.0);
+    n = norma(n + (propria.mundus * f4(r, 0.0)).xyz);
+    e = strepitus_caeli(v.proprius * 0.42 + 7.0) * 0.6
+        + strepitus_caeli(v.proprius * 1.3) * 0.4;
+    c *= (0.45 + 0.95 * q.b * q.b) * (0.80 + 0.40 * e);
+    c = materiam_illuminare(c, n, visus, v.mundi, satura(q.a - 0.10
+        + 0.12 * e), 1.0);
+    si (g > 0.001)
+    {
+        l = satura(scalare(t, quadrum.lux.xyz) / quadrum.lux.y);
+        l = 0.36 + 0.64 * l * lux_attingit(v.mundi, t);
+        r = visus - t * (2.0 * scalare(visus, t));
+        c = misce(c, aurum(r, v.proprius, l), g);
+    }
+    redde f4(exitus_coloris(c), 1.0);
+}
