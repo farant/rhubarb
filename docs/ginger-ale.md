@@ -1358,6 +1358,7 @@ The walker itself.
 | `ambulator_nexus_terrenum` | Start options of one feature: the land and island: seed, climate, rocks, grass, distance. The feature's functions move here from tools/ambulator.c. | `ambulator_nexus_terrenum_optiones(&options)` |
 | `ambulator_nexus_castella` | Start options of one feature: castles. The feature's functions move here from tools/ambulator.c. | `ambulator_nexus_castella_optiones(&options)` |
 | `ambulator_nexus_aquae` | Water in the walker: rivers, waterfalls and their spray, the tuff streams, the sea level at the character, and the water of a test scene; fills the light once a frame. | `ambulator_nexus_aquae_in_lucem(cursus, &light)` |
+| `ambulator_nexus_petrae` | Rock in the walker: granite, schist and tuff textures for the cliffs, tuff cones, granite blocks and boulders, and the schist and granite shapes of the island, near and far. | `ambulator_nexus_petrae_curare(cursus, x, z)` |
 | `ambulator_nexus_antra` | Start options of one feature: cave mouths. The feature's functions move here from tools/ambulator.c. | `ambulator_nexus_antra_optiones(&options)` |
 | `ambulator_nexus_castra` | Start options of one feature: camps. The feature's functions move here from tools/ambulator.c. | `ambulator_nexus_castra_optiones(&options)` |
 | `ambulator_nexus_rota` | The command wheel of the walker: which entries it has and why one is refused, opening it, its keys and gamepad buttons. Carrying out a choice stays in tools/ambulator.c. | `ambulator_nexus_rota_aperire(cursus, per_moderamen)` |

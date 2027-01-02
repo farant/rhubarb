@@ -210,3 +210,28 @@ ambulator_statuam_legere (
     }
     redde fructus;
 }
+
+i32
+ambulator_radium_tuberis (
+    constans Cursus* cursus,
+                i32  radius,
+                i32  tuberis)
+{
+    b32 levis = cursus->tuber
+        || (cursus->media && cursus->media_levis);
+
+    redde levis && radius > tuberis ? tuberis : radius;
+}
+
+vacuum
+ambulator_limen_spirare (
+    Cursus* cursus)
+{
+    si (!cursus->limen_fenestra)
+    {
+        redde;
+    }
+    fenestra_perscrutari_eventus(cursus->limen_fenestra);
+    fenestra_praesentare_pixela(cursus->limen_fenestra,
+        &cursus->limen_tabula);
+}
