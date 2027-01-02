@@ -90,8 +90,16 @@ incola_fabrica_creare (
         IncolaPictor  pictor,
      constans vacuum* ctx);
 
+/* eadem spatio minore, incolis et instrumentis: memoria fabricae in
+ * @piscina manet, et oppidum multas figuras simul tenet */
+IncolaFabrica*
+incola_fabrica_parvam_creare (
+             Piscina* piscina,
+        IncolaPictor  pictor,
+     constans vacuum* ctx);
+
 /* genera picturae @genus et ultra LUCENT: materia emissiva, tabula
- * eadem. Ante superficies vocetur; sine hoc nihil lucet, et pictor novus
+ * eadem. Ante superficies vocetur; sine hoc nihil lucet; pictor novus
  * (incola_fabrica_pictorem_ponere) id finit */
 vacuum
 incola_fabrica_lucere (

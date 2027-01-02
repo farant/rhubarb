@@ -1327,6 +1327,7 @@
       <verbum! (>./tools/heroes_infigere.sh
     </mandatum>
     <ingressus genus="fasciculus" via="tools/heroes_infigere.sh"/>
+    <ingressus genus="fasciculus" via="heroes/arctic_fox.stml"/>
     <ingressus genus="fasciculus" via="heroes/fox.stml"/>
     <ingressus genus="fasciculus" via="heroes/meerkat.stml"/>
     <ingressus genus="fasciculus" via="heroes/mushroom.stml"/>

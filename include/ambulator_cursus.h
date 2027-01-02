@@ -72,6 +72,8 @@
 #include "charta_visus.h"
 #include "commentarius.h"
 #include "commentarius_onus.h"
+#include "cucullus_lusoris.h"
+#include "lucerna_lusoris.h"
 #include "fenestra.h"
 #include "filum.h"
 #include "genitores.h"
@@ -117,6 +119,7 @@
 #include "terrenum_vivum.h"
 #include "tofus_superficies.h"
 #include "volumen.h"
+#include "manus_lusoris.h"
 #include "vultus_lusoris.h"
 
 /* volumen ordinarium in bibliotheca rerum */
@@ -607,7 +610,13 @@ nomen structura Cursus {
            AmbulatorPedes* pedes;      /* NIHIL: -pedes 0 */
             PannusLusoris* pannus;     /* NIHIL: -pannus 0 */
             VultusLusoris* vultus;     /* loquentem aspicit */
+             ManusLusoris* manus;
+       StereometriaVector ansa;            /* ianuae quam persona adit */
+                      b32 ansa_petitur;
              OtiumLusoris* otium;      /* diu stans aliquid agit */
+          CucullusLusoris cucullus;     /* pictura ornatus */
+           LucernaLusoris lucerna;      /* quam persona gerit */
+       constans character* persona_titulus;  /* PersonaLudi; NIHIL */
        StereometriaVector  mercatoris_oculi;
     /* SCANSIO (ambulator_scansio.h): in aere, bulla saltus tenta,
      * versus murum */

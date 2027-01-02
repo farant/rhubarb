@@ -2,6 +2,7 @@
 #include "oppidum_specula.h"
 #include "oppidum_statua.h"
 #include "oppidum_caminus.h"
+#include "oppidum_conclave.h"
 #include "oppidum_rete.h"
 #include "oppidum_apparatus.h"
 #include "oppidum_facies.h"
@@ -1514,6 +1515,19 @@ _faciem_pingere (
         _ostium(s, _fors(a->semen, RIVUS_VALVAE, II) < 0.6f
             ? COLOR_LIGNUM + II : lignum, p, q, intus, (f32)situs.pars
             / (f32)FIXUS_UNUM, 1.5f, limen - 0.3f, limen + 3.0f);
+        /* ansa ferrea ad sinistram intrantis */
+        {
+            f32 dextrorsum = (f32)situs.d_z * (q.x - p.x)
+                - (f32)situs.d_x * (q.z - p.z);
+            f32 t = (f32)situs.pars / (f32)FIXUS_UNUM
+                + (dextrorsum > 0.0f ? -OPPIDUM_ANSAE_LATUS
+                : OPPIDUM_ANSAE_LATUS) / d;
+
+            _projecturam(s, COLOR_FORAMEN, p, q, intus, t - 0.045f / d,
+                t + 0.045f / d, limen + OPPIDUM_ANSAE_ALTITUDO - 0.14f,
+                limen + OPPIDUM_ANSAE_ALTITUDO + 0.14f,
+                OPPIDUM_ANSAE_ANTE, FACIES_OMNES);
+        }
         /* superliminare */
         {
             f32 t = (f32)situs.pars / (f32)FIXUS_UNUM;

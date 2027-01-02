@@ -4,7 +4,7 @@
 #include <math.h>
 
 #define GRADUS       (STEREOMETRIA_PI / 180.0f)
-#define ULTRA        20.0f     /* centrum ultra pannum: facies interior */
+#define ULTRA        20.0f    /* centrum ultra pannum: facies intus */
 
 interior StereometriaVector
 _v (
@@ -424,7 +424,7 @@ heros_in_anulis (
     redde stereometria_miscere(p[ZEPHYRUM], p[I], t - (f32)k);
 }
 
-/* normalis superficiei et longitudo gradus ordinisque; FALSUM in polo */
+/* normalis superficiei, longitudo gradus ordinisque; FALSUM in polo */
 interior b32
 _tangere (
     constans IncolaAnulus* anuli,

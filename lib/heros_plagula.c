@@ -36,7 +36,13 @@ hic_manens constans FiguraDomestica FIGURAE[] = {
     { "rabbit-remade", "statuae/rabbit-remade.glb",
       "rabbit-seamstress", heros_cunicula, HEROIS_CUNICULAE_VESTIS,
       "cunicula" },
-    { "meerkat", "statuae/meerkat.glb", NIHIL, NIHIL, 0.0f, NIHIL }
+    { "meerkat", "statuae/meerkat.glb", NIHIL, NIHIL, 0.0f, NIHIL },
+    { "salamander", "statuae/salamander.glb", NIHIL, NIHIL, 0.0f,
+      NIHIL },
+    { "arctic_fox", "statuae/arctic_fox.glb", NIHIL, NIHIL, 0.0f,
+      NIHIL },
+    { "dragon_wizard", "statuae/dragon_wizard.glb", NIHIL, NIHIL, 0.0f,
+      NIHIL }
 };
 
 #define FIGURARUM  ((i32)(magnitudo(FIGURAE) / magnitudo(FIGURAE[0])))
@@ -146,9 +152,9 @@ _figuram_struere (
     constans FiguraDomestica* figura,
                      Piscina* piscina)
 {
-    constans HerosOtium* otia;
                  Statua* statua;
                  chorda  titulus;
+    constans HerosOtium* otia;
                     i32  otiorum;
 
     si (!figura->struere)
@@ -157,8 +163,8 @@ _figuram_struere (
         redde heros_descriptionem_legere(_fons_infixus(NIHIL, titulus,
             piscina), _fons_infixus, NIHIL, piscina).statua;
     }
-    statua = figura->struere(piscina);
-    otia = heros_otia_generis(figura->genus, &otiorum);
+    statua  = figura->struere(piscina);
+    otia    = heros_otia_generis(figura->genus, &otiorum);
     redde statua && heros_motus_otiosi_addere(statua,
         figura->latus_vestis, NIHIL, NIHIL, ZEPHYRUM, otia, otiorum,
         piscina) ? statua : NIHIL;
@@ -225,10 +231,10 @@ heros_plagula (
     constans character* via,
                Piscina* piscina)
 {
-      chorda  octeti;
-     Piscina* opus;
-      Statua* statua;
-         i32  k;
+                 chorda  octeti;
+                Piscina* opus;
+                 Statua* statua;
+                    i32  k;
 
     memset(&octeti, ZEPHYRUM, magnitudo(octeti));
     per (k = ZEPHYRUM; k < FIGURARUM; k++)

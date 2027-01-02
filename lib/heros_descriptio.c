@@ -1763,6 +1763,7 @@ _struere (
     figura->statua->nodi[HEROIS_BACULUM].scala    = nulla;
     figura->statua->nodi[HEROIS_SCINTILLA].scala  = nulla;
     figura->statua->nodi[HEROIS_RUTABULUM].scala  = nulla;
+    heros_cucullum_deicere(figura->statua);
     si (!heros_motus_otiosi_addere(figura->statua,
         figura->latus_vestis, &l->mores, l->gestus, l->gestuum,
         l->otia, l->otiorum, l->piscina))
