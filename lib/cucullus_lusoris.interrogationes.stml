@@ -1,0 +1,23 @@
+<interrogationes unitas="cucullus_lusoris">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how is a player character drawn with the hood up or down?
+    <responsum symbolum="cucullus_lusoris_aptare">Call
+      cucullus_lusoris_aptare every frame after otium_lusoris_aptare
+      with what the player chose. It plays the movement and changes the
+      hood by itself. The choice, the button and the save are in
+      ornatus_lusoris.h.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I give another character a hood that goes up and down?
+    <responsum symbolum="heros_cucullum_habet">Put the lowered hood on
+      the joint HEROIS_CUCULLUS and the raised one on HEROIS_PILLEUS,
+      write two idle moves in the character file, iussu_cucullum_tollit
+      and iussu_cucullum_deicit, and add a line to ORNATUS in
+      lib/ornatus_lusoris.c. The hoods change places halfway through
+      the move. The raised one is hidden by itself until it is asked
+      for.</responsum>
+  </interrogatio>
+
+</interrogationes>

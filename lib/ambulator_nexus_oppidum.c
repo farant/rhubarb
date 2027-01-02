@@ -739,6 +739,8 @@ ambulator_nexus_oppidum_lumina_accendere (
     caput[II]           = l->corpus.z;
     ambulator_lumina_accendere(&cursus->lumina, series, III, caput,
         lux);
+    (vacuum)lucernam_lusoris_accendere(&cursus->lucerna,
+        cursus->lumina.nox, ambulator_secundae_ludi(cursus), lux);
     cursus->lumina_scintillarum = ambulator_lumina_scintillas(
         &cursus->lumina, caput, cursus->lumina_scintillae, ZEPHYRUM,
         AMBULATOR_LUCERNAE_MAXIMAE + AMBULATOR_FOCULI);

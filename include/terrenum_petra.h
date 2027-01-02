@@ -42,6 +42,10 @@ nomen structura {
      * (terrenum_umor.h). FALSUM: filum et lacuna clara, ut in mundis
      * probationis; insula VERUM ponit (orbis_terrenum_saxa_dare) */
     b32 fontes_obscuri;
+    /* solum leniter in rupem transit
+     * (terrenum_statuam_lenis_struere). FALSUM: facies quaeque aut
+     * solum aut rupes; insula VERUM ponit */
+    b32 rupes_lenes;
 } TerrenumPetrae;
 
 /* inclinatio et directio ex semine, dimidia pars schistus */

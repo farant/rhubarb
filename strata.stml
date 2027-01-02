@@ -319,9 +319,9 @@
              descriptio="athletae qui eligi possunt: titulus, statua, portata"/>
     <familia titulus="ornatus_lusoris" moduli="ornatus_lusoris"
              descriptio="mutatio una speciei quam persona habere potest: cucullus sublatus aut demissus"/>
-    <familia titulus="heros" moduli="heros heros_motus heros_formae heros_corpus heros_partes heros_vestiarium heros_mores heros_otia heros_gestus heros_descriptio heroes_infixi heros_officina heros_cunicula heros_fungus heros_plagula heros_procyon heros_salamandra heros_suricata heros_vulpes heros_pannus pannus_lusoris membrum_flexum" utitur="incola pannus"
+    <familia titulus="heros" moduli="heros heros_motus heros_formae heros_corpus heros_partes heros_vestiarium heros_mores heros_otia heros_gestus heros_descriptio heroes_infixi heros_officina heros_alopex heros_cunicula heros_draco heros_fungus heros_plagula heros_procyon heros_salamandra heros_suricata heros_vulpes heros_pannus pannus_lusoris membrum_flexum" utitur="incola pannus"
              descriptio="figurae lusorum domi factae: ossa, corpus, motus"/>
-    <familia titulus="motus" utitur="heros" moduli="sceletus motus_acta motus_iudex vestis_iudex motus_charta motus_tabula pendula artus gressus pedes vultus_lusoris otium_lusoris"
+    <familia titulus="motus" utitur="heros" moduli="sceletus motus_acta motus_iudex vestis_iudex motus_charta motus_tabula pendula artus gressus pedes vultus_lusoris otium_lusoris cucullus_lusoris lucerna_lusoris manus_lusoris"
              descriptio="motus figurarum inspecti: ossa cum finibus, acta, iudex, charta"/>
     <familia titulus="sagittarius" utitur="heros motus" moduli="heros_sagittarius heros_tractus"
              descriptio="figura arcum tendit: habitus, et tractus ex corpore eius mensus"/>

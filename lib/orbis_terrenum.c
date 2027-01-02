@@ -368,6 +368,7 @@ orbis_terrenum_saxa_dare (
     petrae->aliena           = _tofi_tabula;
     petrae->alienae_datum    = insula;
     petrae->fontes_obscuri   = VERUM;
+    petrae->rupes_lenes      = VERUM;
     regio->color_saxi        = _color_saxi;
     regio->color_saxi_datum  = insula;
     /* parietes tofi angustiores sunt quam pixela procul */

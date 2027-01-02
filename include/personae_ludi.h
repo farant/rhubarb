@@ -8,7 +8,7 @@
 
 #include "latina.h"
 
-#define PERSONAE_LUDI  VIII
+#define PERSONAE_LUDI  XI
 
 nomen structura {
     constans character* titulus;       /* -persona fox */

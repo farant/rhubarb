@@ -28,6 +28,15 @@ hic_manens constans CommilitoSermo SERMONES[] = {
         "I tuned up my swing. It hits harder than it looks." },
       "Ten of their big ones, and that barrier drops. Let's get to"
       " work!" },
+    { "arctic-fox", 0x006F8FA8u,
+      { "I followed your tracks. I'm here to help you fight!",
+        "There you are! Scarf on, goggles down. I'm ready when you are."
+        },
+      { "Acorns are only brown snowballs. I'm very good at snowballs.",
+        "I brought my bow. Mittens on, string dry, hold your breath.",
+        "I'll go in close. It's warmer there anyway." },
+      "Ten big ones, and the barrier melts. Stay close and keep warm!"
+      },
     { "rabbit", 0x008A5A86u,
       { "I'm here to help you fight! Do try not to tear your sleeves.",
         "Oh good, you're still in one piece. Let's keep you that way."
@@ -84,7 +93,22 @@ hic_manens constans CommilitoSermo SERMONES[] = {
         "My eye for distance and a bow. They never see me first.",
         "This telescope is brass. It works up close, too." },
       "Ten big ones, and the barrier comes down. I'll whistle if more"
-      " come!" }
+      " come!" },
+    { "salamander", 0x00B04A20u,
+      { "Forge is banked, apron is on. I'm here to help you fight!",
+        "We saw your smoke. My ember wanted to come and look." },
+      { "Acorns. I warmed them up a little. Throw quickly.",
+        "Strung this bow myself. The arrowheads too. Mind the points.",
+        "Shovel in one hand, poker in the other. That'll do." },
+      "Ten big ones, and the barrier cracks. Strike while it's hot!" },
+    { "dragon-wizard", 0x00C8702Eu,
+      { "I followed my lantern, and it led me to you. Curious.",
+        "Two hundred years of study, and it still comes to this." },
+      { "Acorns. Older magic than mine, and cheaper.",
+        "A bow will do. My fire is being saved for winter.",
+        "This staff lights the way. It also makes dents." },
+      "Ten great ones hold that barrier. Stay near the light, and we"
+      " will see them fall." }
 };
 
 interior constans CommilitoSermo*
@@ -165,7 +189,7 @@ commilito_sermones_addere (
 {
     constans CommilitoSermo* m = _sermo(c->persona);
                   character  artes[SCAENAE_SERMONIS_LITTERAE];
-        constans character* titulus;
+         constans character* titulus;
                        Sors  sors;
 
     si (!m)

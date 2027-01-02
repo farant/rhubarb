@@ -949,8 +949,8 @@ _crus (
     };
     /* gradus digitorum, foras */
     hic_manens constans f32 DIGITI[IV][II] = {
-        { -34.0f, 0.255f }, { -8.0f, 0.330f }, { 18.0f, 0.335f },
-        { 50.0f, 0.275f }
+        { -34.0f, 0.205f }, { -8.0f, 0.255f }, { 18.0f, 0.260f },
+        { 50.0f, 0.220f }
     };
     hic_manens constans Sparsio IN_FEMORE  = { VI, 1.2f, 3.9f, -180.0f,
         180.0f, 0.026f, 0.026f, CXI };
@@ -990,12 +990,12 @@ _crus (
                        f32 c = (f32)cos(g);
                        f32 l = DIGITI[k][I];
 
-        via[ZEPHYRUM] = _v(x + a * 0.08f, 0.070f, 0.10f + c * 0.06f);
-        via[I] = _v(x + a * l * 0.55f, 0.062f, 0.10f + c * l * 0.55f);
-        via[II] = _v(x + a * l * 0.85f, 0.040f, 0.10f + c * l * 0.85f);
-        via[III] = _v(x + a * l, 0.034f, 0.10f + c * l);
-        via[IV] = _v(x + a * (l + 0.065f), 0.014f, 0.10f + c * (l
-            + 0.065f));
+        via[ZEPHYRUM] = _v(x + a * 0.08f, 0.070f, 0.06f + c * 0.06f);
+        via[I] = _v(x + a * l * 0.55f, 0.062f, 0.06f + c * l * 0.55f);
+        via[II] = _v(x + a * l * 0.85f, 0.040f, 0.06f + c * l * 0.85f);
+        via[III] = _v(x + a * l, 0.034f, 0.06f + c * l);
+        via[IV] = _v(x + a * (l + 0.050f), 0.014f, 0.06f + c * (l
+            + 0.050f));
         radii[ZEPHYRUM]  = 0.050f;
         radii[I]         = 0.036f;
         radii[II]        = 0.034f;
@@ -1594,13 +1594,12 @@ heros_salamandra (
     }
     per (k = ZEPHYRUM; k < GENUS.partium; k++)
     {
-        /* hae in bracchiis iam insunt */
-        si (   PARTES[k].struere == _pars_manicarum
-            || PARTES[k].struere == _pars_manuum)
+        /* bracchia manicas manusque iam continent */
+        si (   PARTES[k].struere != _pars_manicarum
+            && PARTES[k].struere != _pars_manuum)
         {
-            perge;
+            PARTES[k].struere(f);
         }
-        PARTES[k].struere(f);
     }
     statua = incola_fabrica_finire(f, mensurae.scala);
     si (statua)

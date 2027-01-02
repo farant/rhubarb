@@ -68,6 +68,8 @@ nomen enumeratio {
     HEROIS_FAVILLA,             /* bestiola in umero sinistro */
     HEROIS_FLAMMA,              /* ex favilla ardet; scala = vis */
     HEROIS_RUTABULUM,           /* instrumentum manus sinistrae */
+    HEROIS_CUCULLUS,            /* deiectus, a tergo; sursum tractus in
+                                 * HEROIS_PILLEO est */
     HEROIS_ARTICULI
 } HeroisArticulus;
 
@@ -133,5 +135,24 @@ vacuum
 heros_partes_celare (
     StereometriaMatrix* matrices,
                    i32  partes);
+
+/* figura cucullum utrumque habet: deiectum (HEROIS_CUCULLUS) et eum qui
+ * caput tegit (HEROIS_PILLEUS). Ordo nodorum: HeroisArticulus */
+b32
+heros_cucullum_habet (
+    constans Statua* statua);
+
+/* quies talis figurae: cucullus sursum tam parvus ut non videatur. Qui
+ * de cucullis nihil scit, deiectum solum pingit */
+vacuum
+heros_cucullum_deicere (
+    Statua* statua);
+
+/* matrices figurae quae heros_cucullum_habet. @sursum: deiectus et
+ * aures celantur, alter plenus fit; aliter ut sunt manent */
+vacuum
+heros_cucullum_ponere (
+    StereometriaMatrix* matrices,
+                   b32  sursum);
 
 #endif /* HEROS_H */

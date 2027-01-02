@@ -7,6 +7,7 @@
 
 #define MURUS             LXIV     /* crassitudo parietis domus */
 #define OSTII_TACTUS      0.85f    /* corpus ad limen */
+#define ANSAE_TACTUS      1.9f     /* hinc manus tenditur */
 #define OSTII_LONGE       3.0f     /* hinc iterum intratur */
 #define FENESTRAE_SEMI    XXVII
 #define APERTURAE_SEMI    42       /* tabernae: 0.66 */
@@ -296,6 +297,33 @@ oppidum_conclave_intratur (
     }
     redde foras <= OSTII_TACTUS && foras >= -0.5f && latus <= semi
         && latus >= -semi && y <= 1.0f && y >= -1.0f
+        && i_x * d_x + i_z * d_z <= -0.35f;
+}
+
+b32
+oppidum_conclave_ansam_petit (
+    constans OppidumConclave* q,
+                constans f32* p,
+                constans f32* corpus,
+                         f32  i_x,
+                         f32  i_z,
+                         f32* ansa)
+{
+    f32 d_x    = (f32)q->d_x / (f32)OPPIDUM_RETIS_DIRECTIO;
+    f32 d_z    = (f32)q->d_z / (f32)OPPIDUM_RETIS_DIRECTIO;
+    f32 x      = corpus[ZEPHYRUM] - p[ZEPHYRUM];
+    f32 y      = corpus[I] - p[I];
+    f32 z      = corpus[II] - p[II];
+    f32 foras  = x * d_x + z * d_z;
+    f32 latus  = x * d_z - z * d_x;
+
+    ansa[ZEPHYRUM]  = p[ZEPHYRUM] + d_x * OPPIDUM_ANSAE_ANTE
+        - d_z * OPPIDUM_ANSAE_LATUS;
+    ansa[I]         = p[I] + OPPIDUM_ANSAE_ALTITUDO;
+    ansa[II]        = p[II] + d_z * OPPIDUM_ANSAE_ANTE
+        + d_x * OPPIDUM_ANSAE_LATUS;
+    redde foras <= ANSAE_TACTUS && foras >= -0.5f && latus <= 1.0f
+        && latus >= -1.0f && y <= 1.0f && y >= -1.0f
         && i_x * d_x + i_z * d_z <= -0.35f;
 }
 
