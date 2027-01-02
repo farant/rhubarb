@@ -1,7 +1,6 @@
 /* scidularium_pictura.c - vide scidularium_pictura.h */
 
 #include "scidularium_pictura.h"
-#include "scidularium_materia.h"
 #include "scidularium_umbratores.h"
 #include <math.h>
 #include <string.h>
@@ -568,7 +567,28 @@ scidularium_materias_creare (
         p->mensae[k][I] = _materiam_mittere(p, &m.normales,
             PICTRIX_TEXTURA_RGBA8);
     }
+    p->mensarum = SCIDULARII_MENSAE;
     redde VERUM;
+}
+
+b32
+scidularium_mensam_addere (
+             ScidulariumPictura* p,
+    constans ScidulariumMateria* m)
+{
+    PictrixTextura* mensa;
+
+    si (p->mensarum >= SCIDULARII_MENSAE + SCIDULARII_MENSAE_ADDITAE)
+    {
+        redde FALSUM;
+    }
+    mensa            = p->mensae[p->mensarum];
+    mensa[ZEPHYRUM]  = _materiam_mittere(p, &m->color,
+        PICTRIX_TEXTURA_RGBA8_SRGB);
+    mensa[I] = _materiam_mittere(p, &m->normales,
+        PICTRIX_TEXTURA_RGBA8);
+    p->mensarum++;
+    redde mensa[ZEPHYRUM].ansa != ZEPHYRUM && mensa[I].ansa != ZEPHYRUM;
 }
 
 interior vacuum
@@ -616,6 +636,20 @@ _metas_solvere (
 }
 
 vacuum
+scidularium_mensas_additas_solvere (
+    ScidulariumPictura* p)
+{
+    i32 k;
+
+    per (k = SCIDULARII_MENSAE; k < p->mensarum; k++)
+    {
+        _texturam_solvere(p, &p->mensae[k][ZEPHYRUM]);
+        _texturam_solvere(p, &p->mensae[k][I]);
+    }
+    p->mensarum = SCIDULARII_MENSAE;
+}
+
+vacuum
 scidularium_picturam_solvere (
     ScidulariumPictura* p)
 {
@@ -628,6 +662,7 @@ scidularium_picturam_solvere (
     _metas_solvere(p);
     _texturam_solvere(p, &p->umbra);
     _texturam_solvere(p, &p->corium);
+    scidularium_mensas_additas_solvere(p);
     per (k = ZEPHYRUM; k < SCIDULARII_MENSAE; k++)
     {
         _texturam_solvere(p, &p->mensae[k][ZEPHYRUM]);

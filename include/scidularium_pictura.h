@@ -19,11 +19,13 @@
 #include "pictrix.h"
 #include "piscina.h"
 #include "scidularium_liber.h"
+#include "scidularium_materia.h"
 #include "stereometria.h"
 
 #define SCIDULARII_PIXELA_MAXIMA  6500000.0f
 #define SCIDULARII_LOCI           (LIBRI_FOLIA_MAXIMA * VIII)
 #define SCIDULARII_LOCUS_NULLUS   SCIDULARII_LOCI
+#define SCIDULARII_MENSAE_ADDITAE VIII
 #define SCIDULARII_CAMPUS         0.50f     /* radiani */
 
 nomen enumeratio {
@@ -39,7 +41,7 @@ nomen enumeratio {
 nomen enumeratio {
     SCIDULARII_MENSA_LIGNUM = ZEPHYRUM,
     SCIDULARII_MENSA_TOFUS,
-    SCIDULARII_MENSAE
+    SCIDULARII_MENSAE                       /* deinde additae */
 } ScidulariumMensa;
 
 nomen structura {
@@ -66,8 +68,10 @@ nomen structura {
       PictrixTextura  profunditas;
       PictrixTextura  hebetes[II];
       PictrixTextura  corium;
-      PictrixTextura  mensae[SCIDULARII_MENSAE][II];  /* color,
+      PictrixTextura  mensae[SCIDULARII_MENSAE
+                          + SCIDULARII_MENSAE_ADDITAE][II];  /* color,
                                                * relevum */
+                 i32 mensarum;             /* cum additis */
                  i32 mensa;                /* ScidulariumMensa */
                  i32 latitudo;             /* metae */
                  i32 altitudo;
@@ -127,6 +131,17 @@ b32
 scidularium_materias_creare (
     ScidulariumPictura* p,
                Piscina* officina);
+
+/* mensa ex picturis (scidularium_materiam_componere). FALSUM: plena aut
+ * machina negat */
+b32
+scidularium_mensam_addere (
+             ScidulariumPictura* p,
+    constans ScidulariumMateria* m);
+
+vacuum
+scidularium_mensas_additas_solvere (
+    ScidulariumPictura* p);
 
 vacuum
 scidularium_picturam_solvere (

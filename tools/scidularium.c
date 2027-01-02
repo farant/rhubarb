@@ -20,6 +20,7 @@
 #include "horologium_ludi.h"
 #include "imagines_schirmi.h"
 #include "imago.h"
+#include "iter_directoria.h"
 #include "lectiones.h"
 #include "ligamina.h"
 #include "piscina.h"
@@ -43,6 +44,9 @@ externus constans ProvenientiaRelatio provenientia_scidularium;
 #define DIRECTORIUM          "build/scidularium"
 #define VIA_LATINAE          "linguae/latina/latina.ttf"
 #define PICTURARUM_SEDES     "scidulae/"
+#define MENSARUM_SEDES       "mensae"
+#define MENSAE_FINIS         "-color.png"
+#define MENSAE_TITULUS       LXIV
 #define LIBRI                II
 #define LOCI                 (SCIDULARII_PAGINAE * SCIDULARII_LOCULI)
 #define LATUS_LIBRI          640u     /* textura in loculo */
@@ -351,7 +355,7 @@ _usus (vacuum)
         "            [-ipse] [-mensura] [-occulta] [-fixus]\n"
         "            [-apertura N] [-quadra N] [-capturae A,B]\n"
         "            [-basis PATH] [-liber 0|1] [-tegumentum N]\n"
-        "            [-solidum] [-gyrus RADIANS] [-mensa 0|1]\n"
+        "            [-solidum] [-gyrus RADIANS] [-mensa NUMBER]\n"
         "            [-pictura FILE]... [-tempta] [-claves KEYS]\n",
         stderr);
     fputs(
@@ -433,7 +437,7 @@ _optionem_legere (
     si (strcmp(titulus, "-mensa") == ZEPHYRUM)
     {
         o->mensa = (i32)atoi(valor);
-        redde o->mensa < SCIDULARII_MENSAE;
+        redde o->mensa < SCIDULARII_MENSAE + SCIDULARII_MENSAE_ADDITAE;
     }
     si (strcmp(titulus, "-gyrus") == ZEPHYRUM)
     {
@@ -1108,6 +1112,93 @@ _rotas_curare (
         {
             _typaria_legere(cursus, s, s->typarium);
         }
+    }
+}
+
+/* Mensae ex picturis: scidulae/mensae/TITULUS-color.png, et si adsunt
+ * TITULUS-normal.png, TITULUS-roughness.png; secundum litteras */
+interior b32
+_mensam_legere (
+                  Cursus* cursus,
+      constans character* titulus)
+{
+    hic_manens constans character* constans PARTES[III] = { "color",
+        "normal", "roughness" };
+    ScidulariumMateria m;
+                 Imago imagines[III];
+                   b32 adest[III];
+             character via[SCIDULARII_VIA];
+                   i32 k;
+
+    piscina_vacare(cursus->officina);
+    per (k = ZEPHYRUM; k < III; k++)
+    {
+        sprintf(via, MENSARUM_SEDES "/%s-%s.png", titulus, PARTES[k]);
+        adest[k] = _picturam_legere(cursus, via, &imagines[k]);
+    }
+    si (   !adest[ZEPHYRUM]
+        || !scidularium_materiam_componere(cursus->officina,
+            &imagines[ZEPHYRUM], adest[I] ? &imagines[I] : NIHIL,
+            adest[II] ? &imagines[II] : NIHIL, &m))
+    {
+        fprintf(stderr, "scidularium: table %s: the pictures must be "
+            "readable PNG files of one size\n", titulus);
+        redde FALSUM;
+    }
+    redde scidularium_mensam_addere(&cursus->pictura, &m);
+}
+
+interior vacuum
+_mensas_legere (
+    Cursus* cursus)
+{
+               character tituli[SCIDULARII_MENSAE_ADDITAE]
+                              [MENSAE_TITULUS];
+               character  tota[BIBLIOTHECA_RERUM_VIA_MAXIMA];
+     DirectoriumIterator* iter;
+    DirectoriumIntroitus* e;
+                     i32  n = ZEPHYRUM;
+                     i32  k;
+
+    scidularium_mensas_additas_solvere(&cursus->pictura);
+    (vacuum)bibliotheca_rerum_invenire(&cursus->bibliotheca,
+        BIBLIOTHECA_RERUM_COMMUNIA, PICTURARUM_SEDES MENSARUM_SEDES,
+        NIHIL, tota, (i32)magnitudo(tota));
+    piscina_vacare(cursus->officina);
+    iter = tota[ZEPHYRUM] && directorium_existit(tota)
+        ? directorium_iterator_aperire(tota, cursus->officina) : NIHIL;
+    si (!iter)
+    {
+        redde;
+    }
+    dum ((e = directorium_iterator_proximum(iter)) != NIHIL)
+    {
+        character titulus[MENSAE_TITULUS];
+              i32 m = e->titulus.mensura;
+              i32 f = (i32)strlen(MENSAE_FINIS);
+
+        si (   m <= f || m - f >= MENSAE_TITULUS
+            || n >= SCIDULARII_MENSAE_ADDITAE
+            || e->titulus.datum[ZEPHYRUM] == (i8)'.'
+            || memcmp(e->titulus.datum + m - f, MENSAE_FINIS, f)
+                != ZEPHYRUM)
+        {
+            perge;
+        }
+        memcpy(titulus, e->titulus.datum, m - f);
+        titulus[m - f] = '\0';
+        per (k = n; k > ZEPHYRUM && strcmp(tituli[k - I], titulus)
+            > ZEPHYRUM; k--)
+        {
+            strcpy(tituli[k], tituli[k - I]);
+        }
+        strcpy(tituli[k], titulus);
+        n++;
+    }
+    directorium_iterator_claudere(iter);
+    per (k = ZEPHYRUM; k < n; k++)
+    {
+        (vacuum)_mensam_legere(cursus, tituli[k]);
     }
 }
 
@@ -1917,7 +2008,7 @@ _actiones_curare (
             casus ACTIO_MENSA:
             {
                 cursus->pictura.mensa = (cursus->pictura.mensa + I)
-                    % SCIDULARII_MENSAE;
+                    % cursus->pictura.mensarum;
                 frange;
             }
             casus ACTIO_ROTAS_REDDE:
@@ -1930,6 +2021,9 @@ _actiones_curare (
             }
             casus ACTIO_RELEGE:
             {
+                k = cursus->pictura.mensa;
+                _mensas_legere(cursus);
+                cursus->pictura.mensa = k % cursus->pictura.mensarum;
                 _picturas_relegere(cursus);
                 per (k = ZEPHYRUM; k < LIBRI; k++)
                 {
@@ -2516,7 +2610,8 @@ _fenestram_parare (
     {
         redde FALSUM;
     }
-    cursus->pictura.mensa = o->mensa;
+    _mensas_legere(cursus);
+    cursus->pictura.mensa = o->mensa % cursus->pictura.mensarum;
     tituli_schirmi_ligare(&cursus->tituli, &cursus->imagines);
     cursus->picturae    = o->picturae;
     cursus->picturarum  = o->picturarum;

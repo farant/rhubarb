@@ -211,6 +211,23 @@ pixelum f4 pixela (Vertex v)
         a = m.b * (0.25 + 0.75 * gradatim(0.0008, 0.007, a));
         e = t.a;
     }
+    alioquin si (propria.color.x > 1.5)
+    {
+        /* tabula ex picturis data: lectiones duae, altera gyrata */
+        q = p / 36.0;
+        l = gradatim(0.44, 0.56, strepitus_caeli(f3(p * 0.07, 3.0)));
+        t = misce(lege(imago, repetens, q), lege(imago, repetens,
+            f2(q.y, -q.x) + 0.37), l);
+        m = lege(relevum, repetens, q) * 2.0 - 1.0;
+        r = f3(m.x, 0.0, -m.y);
+        m = lege(relevum, repetens, f2(q.y, -q.x) + 0.37) * 2.0 - 1.0;
+        r = misce(r, f3(m.y, 0.0, m.x), l);
+        n = norma(f3(r.x, radix(maximum(1.0 - r.x * r.x - r.z * r.z,
+            0.05)), r.z));
+        a = 1.0;
+        c = t.rgb;
+        e = t.a;
+    }
     alioquin
     {
         /* lectiones duae, altera gyrata, ne tegula appareat */

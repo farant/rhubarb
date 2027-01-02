@@ -9,6 +9,10 @@
 #
 # Black lines on white paper, PNG or JPEG. Save the picture again and
 # press R: the binder reads it anew.
+
+Own tables: put NAME-color.png (and NAME-normal.png,
+NAME-roughness.png if you have them, all of one size) into
+rhubarb-assets/assets__communia/scidulae/mensae; T shows them.
 #
 #   V  other drawing        F  solid gold or outlines
 #   Tab  other binder       T  other table

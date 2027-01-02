@@ -544,7 +544,9 @@ met, or owned. Pictures are plain files in
 
 Covers: `tegumenta/LANGUAGE-1.png`, `-2.png` and so on are line drawings
 for the front, `LANGUAGE-angulus.png` one corner (drawn for the top
-left), `LANGUAGE-dorsum.png` the small stamp of the spine. To try any
+left), `LANGUAGE-dorsum.png` the small stamp of the spine. Tables: `mensae/NAME-color.png`, with
+`NAME-normal.png` and `NAME-roughness.png` if there are any, all of one
+size and tiling; T goes through them. To try any
 picture as a cover: `./tegumentum.sh drawing.png` (`-usus` lists the
 keys).
 

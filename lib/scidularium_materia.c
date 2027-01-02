@@ -477,3 +477,123 @@ scidularium_ornamenta_pingere (
     _flosculum_pingere(&t);
     redde VERUM;
 }
+
+
+/* ==================================================
+ * Materia ex picturis
+ * ================================================== */
+
+#define NORMALIUM_VIS      0.25     /* deviatio communis */
+#define NORMALIUM_LIMES    0.95
+#define ASPERITAS_MINIMA   140u     /* 0.55 */
+#define ASPERITAS_SPATIUM  102u     /* ad 0.95 */
+
+/* octetus medius et deviatio canalis */
+interior f64
+_canalem_metiri (
+    constans Imago* imago,
+               i32  canalis,
+               f64* medium)
+{
+    i32 numeri[CCLVI];
+    i32 n      = imago->latitudo * imago->altitudo;
+    i32 summa  = ZEPHYRUM;
+    f64 d      = 0.0;
+    i32 k;
+
+    memset(numeri, ZEPHYRUM, magnitudo(numeri));
+    per (k = ZEPHYRUM; k < n; k++)
+    {
+        numeri[imago->pixela[k * IV + canalis]]++;
+    }
+    per (k = ZEPHYRUM; k < CCLV; k++)
+    {
+        summa += numeri[k];
+        si (summa * II >= n)
+        {
+            frange;
+        }
+    }
+    *medium = (f64)k;
+    per (k = ZEPHYRUM; k < CCLVI; k++)
+    {
+        f64 x = (f64)k - *medium;
+
+        d += x * x * (f64)numeri[k];
+    }
+    redde sqrt(d / (f64)n);
+}
+
+interior b32
+_par (
+    constans Imago* a,
+    constans Imago* b)
+{
+    redde b->pixela && b->latitudo == a->latitudo
+        && b->altitudo == a->altitudo;
+}
+
+b32
+scidularium_materiam_componere (
+               Piscina* piscina,
+        constans Imago* color,
+        constans Imago* normales,
+        constans Imago* asperitates,
+    ScidulariumMateria* exitus)
+{
+    f64 media[II];
+    f64 vis = 0.0;
+    i32 n;
+    i32 k;
+
+    si (   !color || !color->pixela || color->latitudo == ZEPHYRUM
+        || color->altitudo == ZEPHYRUM
+        || (normales && !_par(color, normales))
+        || (asperitates && !_par(color, asperitates))
+        || !_octeti(piscina, &exitus->color, color->latitudo,
+            color->altitudo)
+        || !_octeti(piscina, &exitus->normales, color->latitudo,
+            color->altitudo))
+    {
+        redde FALSUM;
+    }
+    n = color->latitudo * color->altitudo;
+    si (normales)
+    {
+        f64 a = _canalem_metiri(normales, ZEPHYRUM, &media[ZEPHYRUM]);
+        f64 b = _canalem_metiri(normales, I, &media[I]);
+
+        /* vis una ambobus, ne directiones distorqueantur */
+        vis = sqrt((a * a + b * b) * 0.5);
+        vis = vis > 0.5 ? NORMALIUM_VIS / vis : 0.0;
+    }
+    per (k = ZEPHYRUM; k < n; k++)
+    {
+         i8* c = exitus->color.pixela + k * IV;
+         i8* d = exitus->normales.pixela + k * IV;
+        f64  x = 0.0;
+        f64  y = 0.0;
+        f64  m;
+
+        memcpy(c, color->pixela + k * IV, III);
+        c[III] = (i8)(asperitates ? ASPERITAS_MINIMA
+            + asperitates->pixela[k * IV] * ASPERITAS_SPATIUM / CCLV
+            : 191u);
+        si (vis > 0.0)
+        {
+            x = ((f64)normales->pixela[k * IV] - media[ZEPHYRUM]) * vis;
+            y = ((f64)normales->pixela[k * IV + I] - media[I]) * vis;
+            m = sqrt(x * x + y * y);
+            si (m > NORMALIUM_LIMES)
+            {
+                x *= NORMALIUM_LIMES / m;
+                y *= NORMALIUM_LIMES / m;
+            }
+        }
+        d[ZEPHYRUM]  = (i8)(127.5 + x * 127.5 + 0.5);
+        d[I]         = (i8)(127.5 + y * 127.5 + 0.5);
+        d[II]        = CCLV;
+        d[III]       = CCLV;
+    }
+    redde VERUM;
+}

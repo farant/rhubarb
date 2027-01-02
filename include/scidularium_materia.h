@@ -49,7 +49,28 @@ scidularium_tofum_generare (
                Piscina* piscina,
     ScidulariumMateria* exitus);
 
-/* Ornamenta ordinaria, si Franus nulla dedit: cella sinistra ANGULUS
+/* Materia ex picturis datis (tegula repetens, latera paria omnium):
+ *
+ *   color        sRGB, ut est
+ *   normales     NIHIL licet. Viride SURSUM. Picturae ab instrumentis
+ *                pingentibus factae inclinatae et pallidae esse solent:
+ *                medium tollitur, vis ad mensuram communem redigitur,
+ *                caeruleum neglegitur
+ *   asperitates  NIHIL licet: canum, 0 nitidum, 255 hebes; in spatium
+ *                0.55 .. 0.95 premitur
+ *
+ * In exitu normales.rg directio ipsa est (z = radix(1 - x2 - y2)).
+ * Omnia in piscina; picturae datae integrae manent. */
+b32
+scidularium_materiam_componere (
+               Piscina* piscina,
+        constans Imago* color,
+        constans Imago* normales,
+        constans Imago* asperitates,
+    ScidulariumMateria* exitus);
+
+/* Ornamenta ordinaria,
+ si Franus nulla dedit: cella sinistra ANGULUS
  * (angulus tegumenti in angulo superiore sinistro cellae), dextra
  * FLOSCULUS dorsi. Tectura in alpha, pro typarium_ex_tectura. */
 b32

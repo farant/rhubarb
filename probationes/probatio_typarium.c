@@ -166,6 +166,42 @@ _sectio_materiae_repetunt (
     CREDO_VERUM(_repetit(&m.color));
 }
 
+/* pictura inclinata et pallida: medium planum fit, vis communis, et
+ * asperitas in spatium suum premitur */
+interior vacuum
+_sectio_materia_ex_picturis (
+    CredoContextus* c)
+{
+                 Imago color  = _pictura(c->piscina);
+                 Imago n      = _pictura(c->piscina);
+                 Imago minor  = _pictura(c->piscina);
+    ScidulariumMateria m;
+                   i32 k;
+
+    per (k = ZEPHYRUM; k < LATUS * LATUS; k++)
+    {
+        n.pixela[k * IV]      = (i8)(k % IV == ZEPHYRUM ? 110u
+            : k % IV == II ? 90u : C);
+        n.pixela[k * IV + I]  = 80u;
+    }
+    CREDO_NECESSE(scidularium_materiam_componere(c->piscina, &color, &n,
+        &color, &m));
+    CREDO_AEQUALIS_I32((i32)m.normales.pixela[IV], 128u);
+    CREDO_AEQUALIS_I32((i32)m.normales.pixela[I], 128u);
+    CREDO_VERUM(m.normales.pixela[ZEPHYRUM] > CL);
+    CREDO_VERUM(m.normales.pixela[II * IV] < CV);
+    /* charta alba hebes, area atra nitidior */
+    CREDO_AEQUALIS_I32((i32)m.color.pixela[III], 242u);
+    CREDO_AEQUALIS_I32((i32)m.color.pixela[(400u * LATUS + CC) * IV
+        + III], 140u);
+    CREDO_VERUM(scidularium_materiam_componere(c->piscina, &color,
+        NIHIL, NIHIL, &m));
+    CREDO_AEQUALIS_I32((i32)m.normales.pixela[ZEPHYRUM], 128u);
+    minor.altitudo = C;
+    CREDO_FALSUM(scidularium_materiam_componere(c->piscina, &color,
+        &minor, NIHIL, &m));
+}
+
 interior vacuum
 _sectio_ornamenta_duas_cellas_implent (
     CredoContextus* c)
@@ -195,6 +231,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "vacua", _sectio_typarium_charta_vacua, NIHIL, NIHIL, NIHIL,
       NIHIL },
     { "materiae", _sectio_materiae_repetunt, NIHIL, NIHIL, NIHIL,
+      NIHIL },
+    { "picturae", _sectio_materia_ex_picturis, NIHIL, NIHIL, NIHIL,
       NIHIL },
     { "ornamenta", _sectio_ornamenta_duas_cellas_implent, NIHIL, NIHIL,
       NIHIL, NIHIL },
