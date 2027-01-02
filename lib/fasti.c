@@ -619,6 +619,28 @@ fasti_ex_unix (
     redde dh;
 }
 
+DiesHora
+fasti_ex_unix_localis (
+    MomentumSec timestamp)
+{
+      structura tm* tm_info;
+            time_t secunda = (time_t)timestamp;
+          DiesHora dh;
+
+    tm_info = localtime(&secunda);
+    si (!tm_info)
+    {
+        redde fasti_ex_unix(timestamp);
+    }
+    dh.dies.annus     = (s32)(tm_info->tm_year + MCM);
+    dh.dies.mensis    = (s32)(tm_info->tm_mon + I);
+    dh.dies.dies      = (s32)(tm_info->tm_mday);
+    dh.hora.hora      = (s32)(tm_info->tm_hour);
+    dh.hora.minutum   = (s32)(tm_info->tm_min);
+    dh.hora.secundum  = (s32)(tm_info->tm_sec);
+    redde dh;
+}
+
 
 /* ==================================================
  * Formatatio

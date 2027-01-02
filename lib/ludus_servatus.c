@@ -14,6 +14,8 @@
 #include "ludus_servatus.h"
 #include "chorda_aedificator.h"
 #include "filum.h"
+#include "ludus_exemplaria_index.h"
+#include "ludus_servatus_interna.h"
 #include "scrinium.h"
 #include "sigillum.h"
 #include <stdio.h>
@@ -25,6 +27,7 @@
 #define GENUS_ACTORUM    "constitutio-progressus/editio"
 #define SEPOSITA_MAXIMA  9999u
 #define VIAE_CAPACITAS   (LUDUS_SERVATUS_VIA_MAXIMA + XXXII)
+#define TENTAMINIS_MENSURA  65536u   /* "-shm" et prima pars "-wal" */
 
 structura LudusServatus {
               Piscina* piscina;
@@ -344,7 +347,7 @@ _volumen_aperire (
 /* sera iam tenetur, plagula adest. BONUS: s->volumen apertum, catena
  * probata; aliter clausum */
 interior LudusServatusStatus
-_probare (
+_plagulam_probare (
                   LudusServatus* s,
              constans character* via,
     constans LudusServatusForma* forma,
@@ -402,6 +405,49 @@ _probare (
         s->volumen = NIHIL;
     }
     redde status;
+}
+
+/* iuxta plagulam scribi potest quantum sqlite ad aperiendum poscit */
+interior b32
+_scribi_potest (
+    constans character* via,
+               Piscina* piscina)
+{
+      character tentamen[VIAE_CAPACITAS];
+         chorda onus;
+            b32 bene;
+
+    sprintf(tentamen, "%s.tentamen", via);
+    onus.mensura  = TENTAMINIS_MENSURA;
+    onus.datum    = (i8*)piscina_allocare(piscina, TENTAMINIS_MENSURA);
+    si (!onus.datum)
+    {
+        redde FALSUM;
+    }
+    memset(onus.datum, I, TENTAMINIS_MENSURA);
+    bene = (!filum_existit(tentamen) || filum_delere(tentamen))
+        && filum_appendere_firmiter(tentamen, onus);
+    si (filum_existit(tentamen))
+    {
+        (vacuum)filum_delere(tentamen);
+    }
+    redde bene;
+}
+
+/* ut _plagulam_probare; sed plagula quae disco pleno aut directorio
+ * clauso aperiri non potest laesa non dicitur: fortasse sana est */
+interior LudusServatusStatus
+_probare (
+                  LudusServatus* s,
+             constans character* via,
+    constans LudusServatusForma* forma,
+                    IndexLectus* l)
+{
+    LudusServatusStatus status = _plagulam_probare(s, via, forma, l);
+
+    redde status == LUDUS_SERVATUS_LAESUS
+        && !_scribi_potest(via, s->piscina) ? LUDUS_SERVATUS_INACCESSUS
+        : status;
 }
 
 /* comites sqlite ("-wal", "-shm") plagulae quae ipsa abest */
@@ -505,6 +551,49 @@ _capere (
             : LUDUS_SERVATUS_VACUUS;
     }
     redde _probare(s, via, forma, l);
+}
+
+FilumSera*
+ludus_servatus_probare_sub_sera (
+              constans character* via,
+     constans LudusServatusForma* forma,
+                         Piscina* piscina,
+            LudusServatusNotitia* notitia)
+{
+    LudusServatus s;
+      IndexLectus l;
+
+    memset(notitia, ZEPHYRUM, magnitudo(*notitia));
+    memset(&s, ZEPHYRUM, magnitudo(s));
+    si (!_via_licet(via) || !filum_existit(via))
+    {
+        character acta[VIAE_CAPACITAS];
+
+        si (!_via_licet(via))
+        {
+            notitia->status = LUDUS_SERVATUS_INACCESSUS;
+            redde NIHIL;
+        }
+        /* acta orba sine plagula laesa sunt; aliter nihil est, nec
+         * sera creanda */
+        sprintf(acta, "%s-wal", via);
+        si (!filum_existit(acta))
+        {
+            redde NIHIL;
+        }
+    }
+    s.piscina        = piscina;
+    notitia->status  = _capere(&s, via, forma, &l);
+    notitia->versio  = l.versio;
+    si (notitia->status == LUDUS_SERVATUS_BONUS)
+    {
+        notitia->index = _indicem_transcribere(&l.index, piscina);
+    }
+    si (s.volumen)
+    {
+        volumen_claudere(s.volumen);
+    }
+    redde s.sera;
 }
 
 LudusServatusNotitia
@@ -705,6 +794,7 @@ ludus_servatus_seponere (
     {
         /* "-shm" index actorum est, a sqlite refectus */
         _comites_delere(via);
+        ludus_exemplaria_sequi(via, meta, piscina);
         si (nova)
         {
             *nova = chorda_ex_literis(meta, piscina);

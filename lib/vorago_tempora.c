@@ -130,6 +130,13 @@ vorago_tempora_vacare (
     t->sonus    = VORAGO_SONI_ORDINARIUM;
 }
 
+LudusExemplarConditio
+vorago_tempora_exemplar_condere (
+    constans character* via)
+{
+    redde ludus_exemplar_condere(via, &FORMA);
+}
+
 b32
 vorago_tempora_aperire (
            VoragoTempora* t,

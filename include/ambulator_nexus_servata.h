@@ -57,6 +57,12 @@ ambulator_nexus_servata_aperire (
       structura Cursus* cursus,
     constans character* via);
 
+/* dum hic cursus non servatur, causa in summo schirmo stat, in omni
+ * parte ludi; aliter nihil pingitur */
+vacuum
+ambulator_nexus_servata_defectum_pingere (
+    structura Cursus* cursus);
+
 /* via data ipsa aperitur; servata hominis: novissimum, aut index */
 vacuum
 ambulator_nexus_servata_parare (

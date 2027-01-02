@@ -5178,10 +5178,13 @@ _per_machinam_pingere (
     {
         i32 latitudo;
         i32 altitudo;
+        b32 bene;
 
         pictrix_magnitudo(cursus->pro.pictrix, &latitudo, &altitudo);
-        redde hortum_pingere(cursus->hortus, cursus->pro.index,
+        bene = hortum_pingere(cursus->hortus, cursus->pro.index,
             latitudo, altitudo);
+        ambulator_nexus_servata_defectum_pingere(cursus);
+        redde bene;
     }
     si (cursus->in_electione)
     {
@@ -5194,6 +5197,7 @@ _per_machinam_pingere (
 
         _defectus_hypogei_curare(cursus);
         ambulator_nexus_scidulae_nuntium_pingere(cursus);
+        ambulator_nexus_servata_defectum_pingere(cursus);
         si (cursus->exeundum_antro)
         {
             _velum_pingere(cursus);
@@ -5202,11 +5206,15 @@ _per_machinam_pingere (
     }
     si (cursus->in_conclavi)
     {
-        redde _conclave_pingere(cursus);
+        b32 bene = _conclave_pingere(cursus);
+
+        ambulator_nexus_servata_defectum_pingere(cursus);
+        redde bene;
     }
     si (cursus->scidulae.patet)
     {
         ambulator_nexus_scidulae_pingere(cursus);
+        ambulator_nexus_servata_defectum_pingere(cursus);
         redde VERUM;
     }
     hora = cursus->hora;
@@ -5238,6 +5246,7 @@ _per_machinam_pingere (
     ambulator_nexus_scidulae_nuntium_pingere(cursus);
     ambulator_rotam_pingere(&cursus->rota, cursus->pro.pictrix);
     ambulator_pernoctem_pingere(&cursus->pernox, cursus->pro.pictrix);
+    ambulator_nexus_servata_defectum_pingere(cursus);
     _velum_pingere(cursus);
     pictrix_horologium_finire(cursus->pro.pictrix, HOROLOGIUM_TABULAE);
     redde VERUM;

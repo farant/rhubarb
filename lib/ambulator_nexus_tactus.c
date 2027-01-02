@@ -138,7 +138,8 @@ _statum_legere (
         s->personae   = VERUM;
         s->creatio    = e->modus == AMBULATOR_ELECTIO_CREATIO;
         s->prima      = e->servata.numerus == ZEPHYRUM;
-        s->seponenda  = e->modus == AMBULATOR_ELECTIO_SEPONENDA;
+        s->seponenda  = e->modus == AMBULATOR_ELECTIO_SEPONENDA
+            || e->modus == AMBULATOR_ELECTIO_REDDENDA;
     }
     si (cursus->aliger_valet)
     {

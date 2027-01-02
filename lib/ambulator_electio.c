@@ -3,6 +3,7 @@
 #include "ambulator_electio.h"
 #include "chorda.h"
 #include "experientia.h"
+#include "fasti.h"
 #include "harena_fenestra.h"
 #include "index_volvendus.h"
 #include "personae_ludi.h"
@@ -63,12 +64,19 @@ _servatum (
 }
 
 interior i32
+_persona_possessionum (
+    constans Possessiones* p)
+{
+    i32 k = personam_ludi_invenire(p->persona);
+
+    redde k < PERSONAE_LUDI ? k : personam_ludi_invenire(PERSONA_VETUS);
+}
+
+interior i32
 _persona_servati (
     constans AmbulatorServatum* s)
 {
-    i32 k = personam_ludi_invenire(s->visum.p.persona);
-
-    redde k < PERSONAE_LUDI ? k : personam_ludi_invenire(PERSONA_VETUS);
+    redde _persona_possessionum(&s->visum.p);
 }
 
 /* lineae: servata, deinde una: "nova", aut plenum esse */
@@ -128,6 +136,25 @@ _creationem_aperire (
     _fenestras_sequi(e);
 }
 
+/* nullum sanum: servatum primum quod legi non potest, ne homo sine causa
+ * cognita de novo incipiat. Quae alius ludus tenet sana sunt: illis
+ * "New character" eligitur, id est numerus */
+interior i32
+_illegibile_primum (
+    constans AmbulatorServata* s)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < s->numerus; k++)
+    {
+        si (s->servata[k].visum.status != LUDUS_SERVATUS_OCCUPATUS)
+        {
+            redde k;
+        }
+    }
+    redde s->numerus;
+}
+
 b32
 ambulator_electio_aperire (
       AmbulatorElectio* e,
@@ -158,6 +185,10 @@ ambulator_electio_aperire (
     si (e->electa >= e->servata.numerus)
     {
         e->electa = e->servata.novissimum;
+    }
+    si (e->electa >= e->servata.numerus)
+    {
+        e->electa = _illegibile_primum(&e->servata);
     }
     _fenestras_sequi(e);
     si (e->servata.numerus == ZEPHYRUM)
@@ -220,7 +251,8 @@ _in_creatione (
             e->persona = (e->persona + I) % PERSONAE_LUDI;
             frange;
         casus ELECTIO_ACTIO_PRIOR:
-            e->titulus = (e->titulus + PERSONARUM_NOMINA - I) % PERSONARUM_NOMINA;
+            e->titulus = (e->titulus + PERSONARUM_NOMINA - I)
+                % PERSONARUM_NOMINA;
             frange;
         casus ELECTIO_ACTIO_PROXIMA:
             e->titulus = (e->titulus + I) % PERSONARUM_NOMINA;
@@ -247,6 +279,28 @@ _in_creatione (
     redde AMBULATOR_ELECTIO_MANET;
 }
 
+/* servatum laesum: quid offerri possit */
+interior vacuum
+_exemplar_offerre (
+              AmbulatorElectio* e,
+    constans AmbulatorServatum* s)
+{
+    possessiones_exemplar_quaerere(s->via, &e->exemplar);
+    commutatio (e->exemplar.inventio)
+    {
+        casus LUDUS_EXEMPLAR_INVENTUM:
+            e->modus = AMBULATOR_ELECTIO_REDDENDA;
+            frange;
+        casus LUDUS_EXEMPLAR_IMPEDITUM:
+            e->monitum = "No backup check. Is the disk full?";
+            frange;
+        casus LUDUS_EXEMPLAR_NULLUM:
+        ordinarius:
+            e->monitum = "Damaged, and no good backup";
+            frange;
+    }
+}
+
 interior AmbulatorElectioExitus
 _lineam_eligere (
     AmbulatorElectio* e)
@@ -270,9 +324,20 @@ _lineam_eligere (
         e->monitum = "Another running game is using it";
         redde AMBULATOR_ELECTIO_MANET;
     }
+    si (s->visum.status == LUDUS_SERVATUS_LAESUS)
+    {
+        _exemplar_offerre(e, s);
+        redde AMBULATOR_ELECTIO_MANET;
+    }
     si (s->visum.status != LUDUS_SERVATUS_BONUS)
     {
-        e->monitum = "This save cannot be read";
+        e->monitum = s->visum.status == LUDUS_SERVATUS_NOVIOR
+            ? "Saved by a newer version"
+            : s->visum.status == LUDUS_SERVATUS_ALIENUS
+            ? "This save is from another game"
+            : s->visum.status == LUDUS_SERVATUS_INACCESSUS
+            ? "Cannot open it. Is the disk full?"
+            : "This save cannot be read";
         redde AMBULATOR_ELECTIO_MANET;
     }
     si (personam_ludi_invenire(s->visum.p.persona) == PERSONAE_LUDI)
@@ -370,6 +435,44 @@ _seponere (
     }
 }
 
+/* homo annuit: exemplar servatum fit, persona statim intrat */
+interior AmbulatorElectioExitus
+_reddere (
+    AmbulatorElectio* e)
+{
+    LudusRestitutio exitus = possessiones_restituere(_servatum(e)->via,
+        &e->exemplar);
+
+    e->modus = AMBULATOR_ELECTIO_INDEX;
+    (vacuum)ambulator_servata_legere(&e->servata, e->servata.prima);
+    si (exitus == LUDUS_RESTITUTUS)
+    {
+        redde _lineam_eligere(e);
+    }
+    e->monitum = exitus == LUDUS_RESTITUTIO_VETITA
+        ? "The save changed. Look again"
+        : "Backup not opened. Is disk full?";
+    redde AMBULATOR_ELECTIO_MANET;
+}
+
+interior AmbulatorElectioExitus
+_in_reddenda (
+    AmbulatorElectio* e,
+        ElectioActio  actio)
+{
+    si (actio == ELECTIO_ACTIO_ELIGERE)
+    {
+        redde _reddere(e);
+    }
+    si (   actio == ELECTIO_ACTIO_REDIRE
+        || actio == ELECTIO_ACTIO_EXIRE)
+    {
+        e->modus    = AMBULATOR_ELECTIO_INDEX;
+        e->monitum  = "Not opened. Nothing was changed";
+    }
+    redde AMBULATOR_ELECTIO_MANET;
+}
+
 interior AmbulatorElectioExitus
 _in_modo (
     AmbulatorElectio* e,
@@ -391,6 +494,8 @@ _in_modo (
                 e->modus = AMBULATOR_ELECTIO_INDEX;
             }
             redde AMBULATOR_ELECTIO_MANET;
+        casus AMBULATOR_ELECTIO_REDDENDA:
+            redde _in_reddenda(e, actio);
         casus AMBULATOR_ELECTIO_INDEX:
         ordinarius:
             redde _in_indice(e, actio);
@@ -421,6 +526,10 @@ ambulator_electio_persona (
     {
         redde e->persona;
     }
+    si (e->modus == AMBULATOR_ELECTIO_REDDENDA)
+    {
+        redde _persona_possessionum(&e->exemplar.visum.p);
+    }
     redde s && s->visum.status == LUDUS_SERVATUS_BONUS
         ? _persona_servati(s) : PERSONAE_LUDI;
 }
@@ -431,6 +540,10 @@ ambulator_electio_peculium (
 {
     constans AmbulatorServatum* s = _servatum(e);
 
+    si (e->modus == AMBULATOR_ELECTIO_REDDENDA)
+    {
+        redde &e->exemplar.visum.p.peculium;
+    }
     redde (e->modus != AMBULATOR_ELECTIO_CREATIO || e->vetus) && s
         && s->visum.status == LUDUS_SERVATUS_BONUS
         ? &s->visum.p.peculium : NIHIL;
@@ -544,6 +657,15 @@ ambulator_electio_curare (
     redde exitus;
 }
 
+/* quaestio patet: index interim quiescit */
+interior b32
+_rogat (
+    constans AmbulatorElectio* e)
+{
+    redde e->modus == AMBULATOR_ELECTIO_SEPONENDA
+        || e->modus == AMBULATOR_ELECTIO_REDDENDA;
+}
+
 vacuum
 ambulator_electio_tangere (
     AmbulatorElectio* e,
@@ -554,7 +676,7 @@ ambulator_electio_tangere (
 
     si (   x < PAGINA_X || x >= PAGINA_X + PAGINA_LATITUDO
         || y < ORDO_PRIMUS - II || y >= PAGINA_Y + PAGINA_ALTITUDO
-        || e->modus == AMBULATOR_ELECTIO_SEPONENDA)
+        || _rogat(e))
     {
         redde;
     }
@@ -563,7 +685,7 @@ ambulator_electio_tangere (
     si (e->modus == AMBULATOR_ELECTIO_INDEX)
     {
         linea = linea / ORDINIS_SPATIUM;
-        si (linea < (s32)AMBULATOR_ELECTIONIS_ORDINES
+        si (   linea < (s32)AMBULATOR_ELECTIONIS_ORDINES
             && (i32)linea + e->ordo_primus < _linearum(e))
         {
             e->electa = (i32)linea + e->ordo_primus;
@@ -575,7 +697,7 @@ ambulator_electio_tangere (
         redde;
     }
     linea /= FIGURAE_SPATIUM;
-    si (linea < (s32)AMBULATOR_ELECTIONIS_FIGURAE
+    si (   linea < (s32)AMBULATOR_ELECTIONIS_FIGURAE
         && (i32)linea + e->figura_prima < PERSONAE_LUDI)
     {
         e->persona = (i32)linea + e->figura_prima;
@@ -600,7 +722,7 @@ ambulator_electio_trahere (
         + AMBULATOR_ELECTIONIS_FIGURAE * FIGURAE_SPATIUM
         : PAGINA_Y + PAGINA_ALTITUDO;
 
-    si (   !tentus || e->modus == AMBULATOR_ELECTIO_SEPONENDA
+    si (   !tentus || _rogat(e)
         || x < PAGINA_X || x >= PAGINA_X + PAGINA_LATITUDO
         || y < PAGINA_Y || y >= finis)
     {
@@ -688,6 +810,14 @@ _status_titulus (
     si (s->visum.status == LUDUS_SERVATUS_OCCUPATUS)
     {
         redde "in another game";
+    }
+    si (s->visum.status == LUDUS_SERVATUS_LAESUS)
+    {
+        redde "damaged";
+    }
+    si (s->visum.status == LUDUS_SERVATUS_NOVIOR)
+    {
+        redde "newer version";
     }
     si (s->visum.status != LUDUS_SERVATUS_BONUS)
     {
@@ -816,6 +946,34 @@ _spectatam_pingere (
     _medium(p, SCAENAE_MEDIUM, _sub_figura(e) + IX, CLARUS, textus);
 }
 
+/* servatum laesum: cuius et quando scriptum sit quod offertur */
+interior vacuum
+_exemplar_pingere (
+                    Penicillus* p,
+    constans AmbulatorElectio* e)
+{
+    hic_manens constans character* constans MENSES[] = {
+        "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+        "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+    };
+    constans Possessiones* o  = &e->exemplar.visum.p;
+                 DiesHora  d  = fasti_ex_unix_localis(
+                     e->exemplar.visum.tempus / 1000);
+               character textus[LXXX];
+
+    _medium(p, SCAENAE_MEDIUM, VIII, RUBER, "This save is damaged");
+    _medium(p, SCAENAE_MEDIUM, XVIII, CLARUS, "A backup was found:");
+    sprintf(textus, "%.14s, %.14s", o->titulus[ZEPHYRUM] ? o->titulus
+        : TITULUS_VETUS, persona_ludi(_persona_possessionum(o))
+            ->monstrandus);
+    _medium(p, SCAENAE_MEDIUM, _sub_figura(e), AURUM, textus);
+    sprintf(textus, "Saved %s %d, %d at %02d:%02d",
+        MENSES[(d.dies.mensis + XI) % XII], (integer)d.dies.dies,
+        (integer)d.dies.annus, (integer)d.hora.hora,
+        (integer)d.hora.minutum);
+    _medium(p, SCAENAE_MEDIUM, _sub_figura(e) + IX, CLARUS, textus);
+}
+
 /* sub qualitate picturae: mundus in quem persona ibit */
 interior vacuum
 _mundum_pingere (
@@ -825,7 +983,7 @@ _mundum_pingere (
     character linea[LXXX];
 
     si (   e->mundorum <= I || e->per_digitum
-        || e->modus != AMBULATOR_ELECTIO_INDEX)
+        || e->modus    != AMBULATOR_ELECTIO_INDEX)
     {
         redde;
     }
@@ -904,10 +1062,11 @@ _monita_pingere (
 
     si (e->per_digitum)
     {
-        si (e->modus == AMBULATOR_ELECTIO_SEPONENDA || e->monitum)
+        si (_rogat(e) || e->monitum)
         {
             _medium(p, SCAENAE_MEDIUM, 147, RUBER, e->monitum
-                ? e->monitum : "Remove from this list?");
+                ? e->monitum : e->modus == AMBULATOR_ELECTIO_REDDENDA
+                ? "Open this backup?" : "Remove from this list?");
         }
         redde;
     }
@@ -926,6 +1085,13 @@ _monita_pingere (
         _medium(p, SCAENAE_MEDIUM, 167, CLARUS, b
             ? "A yes, keep the file   B no"
             : "Enter yes, keep file   Esc no");
+        redde;
+    }
+    si (e->modus == AMBULATOR_ELECTIO_REDDENDA)
+    {
+        _medium(p, SCAENAE_MEDIUM, 157, AURUM, "Open this backup?");
+        _medium(p, SCAENAE_MEDIUM, 167, CLARUS, b ? "A yes   B no"
+            : "Enter yes   Esc no");
         redde;
     }
     si (e->monitum)
@@ -974,7 +1140,14 @@ ambulator_electio_pingere (
     alioquin
     {
         _indicem_pingere(&p, e);
-        _spectatam_pingere(&p, e);
+        si (e->modus == AMBULATOR_ELECTIO_REDDENDA)
+        {
+            _exemplar_pingere(&p, e);
+        }
+        alioquin
+        {
+            _spectatam_pingere(&p, e);
+        }
         _qualitatem_pingere(&p, e);
         _mundum_pingere(&p, e);
     }
