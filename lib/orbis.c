@@ -503,77 +503,87 @@ orbis_fluxus_vicinus (
 }
 
 /* ACERVUS: cellae ordine librae (ima prima); pares ordine ingressus,
- * ut exitus in omni machina idem sit */
+ * ut exitus in omni machina idem sit. Clavis librae et ingressum simul
+ * tenet: comparatio acervum solum legit, non campos insulae */
 nomen structura {
-             s32* cellae;
-             s32  numerus;
-    constans s32* libra;
-    constans s32* ingressus;
+    i64* claves;
+    s32* cellae;
+    s32  numerus;
 } Acervus;
 
-interior b32
-_prior (
-    constans Acervus* a,
-                 s32  p,
-                 s32  q)
+/* ingressus in [0, FIXUS_UNUM): bita XVI ima */
+interior i64
+_clavis (
+    s32 libra,
+    s32 ingressus)
 {
-    redde a->libra[p] < a->libra[q]
-        || (a->libra[p] == a->libra[q]
-            && a->ingressus[p] < a->ingressus[q]);
+    redde ((i64)((s64)libra + (s64)2147483647 + I) << XVI)
+        | (i64)(i32)ingressus;
 }
 
 interior vacuum
 _acervo_addere (
     Acervus* a,
+        i64  clavis,
         s32  cella)
 {
-    s32 k = a->numerus++;
+    i64* claves  = a->claves;
+    s32* cellae  = a->cellae;
+    s32  k       = a->numerus++;
 
     dum (k > ZEPHYRUM)
     {
         s32 pater = (k - I) / II;
 
-        si (!_prior(a, cella, a->cellae[pater]))
+        si (clavis >= claves[pater])
         {
             frange;
         }
-        a->cellae[k]  = a->cellae[pater];
-        k             = pater;
+        claves[k]  = claves[pater];
+        cellae[k]  = cellae[pater];
+        k          = pater;
     }
-    a->cellae[k] = cella;
+    claves[k] = clavis;
+    cellae[k] = cella;
 }
 
 interior s32
 _acervo_demere (
     Acervus* a)
 {
-    s32 prima   = a->cellae[ZEPHYRUM];
-    s32 ultima  = a->cellae[--a->numerus];
-    s32 k       = ZEPHYRUM;
+    i64* claves   = a->claves;
+    s32* cellae   = a->cellae;
+    s32  prima    = cellae[ZEPHYRUM];
+    s32  numerus  = --a->numerus;
+    i64  clavis   = claves[numerus];
+    s32  ultima   = cellae[numerus];
+    s32  k        = ZEPHYRUM;
 
     per (;;)
     {
         s32 filius = k * II + I;
 
-        si (filius >= a->numerus)
+        si (filius >= numerus)
         {
             frange;
         }
-        si (   filius + I < a->numerus
-            && _prior(a, a->cellae[filius + I], a->cellae[filius]))
+        si (   filius + I < numerus
+            && claves[filius + I] < claves[filius])
         {
             filius++;
         }
-        si (!_prior(a, a->cellae[filius], ultima))
+        si (claves[filius] >= clavis)
         {
             frange;
         }
-        a->cellae[k]  = a->cellae[filius];
-        k             = filius;
+        claves[k]  = claves[filius];
+        cellae[k]  = cellae[filius];
+        k          = filius;
     }
-    si (a->numerus > ZEPHYRUM)
+    si (numerus > ZEPHYRUM)
     {
-        a->cellae[k] = ultima;
+        claves[k] = clavis;
+        cellae[k] = ultima;
     }
     redde prima;
 }
@@ -754,6 +764,7 @@ _inundare (
        OrbisAqua* a,
              s32* ordo,
     constans s32* ingressus,
+             i64* claves,
              s32* opus,
               i8* visa)
 {
@@ -762,10 +773,9 @@ _inundare (
         s32 ordinatae  = ZEPHYRUM;
         s32 q;
 
-    acervus.cellae     = opus;
-    acervus.numerus    = ZEPHYRUM;
-    acervus.libra      = a->aqua;
-    acervus.ingressus  = ingressus;
+    acervus.claves   = claves;
+    acervus.cellae   = opus;
+    acervus.numerus  = ZEPHYRUM;
     per (q = ZEPHYRUM; q < latus * latus; q++)
     {
         s32 q_x   = q % latus;
@@ -779,7 +789,8 @@ _inundare (
             || q_x == latus - I || q_z == latus - I)
         {
             visa[q] = (i8)I;
-            _acervo_addere(&acervus, q);
+            _acervo_addere(&acervus, _clavis(a->aqua[q], ingressus[q]),
+                q);
         }
     }
     dum (acervus.numerus > ZEPHYRUM)
@@ -808,7 +819,8 @@ _inundare (
             {
                 a->aqua[n] = a->aqua[p];
             }
-            _acervo_addere(&acervus, n);
+            _acervo_addere(&acervus, _clavis(a->aqua[n], ingressus[n]),
+                n);
         }
     }
 }
@@ -822,7 +834,8 @@ orbis_aquam_computare (
                      s32  latus)
 {
     OrbisAqua* a;
-      Acervus  acervus;
+          i64* claves;
+          s32* opus;
           s32* ordo;
           s32* ingressus;
            i8* visa;
@@ -853,12 +866,14 @@ orbis_aquam_computare (
         (memoriae_index)cellae);
     visa = (i8*)piscina_allocare(piscina,
         (memoriae_index)cellae);
-    ordo            = _numeros_allocare(piscina, cellae);
-    ingressus       = _numeros_allocare(piscina, cellae);
-    acervus.cellae  = _numeros_allocare(piscina, cellae);
+    ordo       = _numeros_allocare(piscina, cellae);
+    ingressus  = _numeros_allocare(piscina, cellae);
+    opus       = _numeros_allocare(piscina, cellae);
+    claves          = (i64*)piscina_allocare_ordinatum(piscina,
+        (memoriae_index)cellae * magnitudo(i64), VIII);
     si (   !a->altitudo || !a->aqua || !a->area || !a->lacus
         || !a->fluxus || !visa || !ordo || !ingressus
-        || !acervus.cellae)
+        || !opus || !claves)
     {
         redde NIHIL;
     }
@@ -879,7 +894,7 @@ orbis_aquam_computare (
                 (i32)(z0 + j), (i32)_semen(mundus, SEMEN_AQUAE));
         }
     }
-    _inundare(a, ordo, ingressus, acervus.cellae, visa);
+    _inundare(a, ordo, ingressus, claves, opus, visa);
     _fauces_incidere(mundus, a, ordo);
     /* VALLES: latera faucium non arduiora quam 'vallis_clivus'. Duo
      * transitus (ante, retro) distantiam ab imo propagant */
@@ -927,7 +942,7 @@ orbis_aquam_computare (
     /* ITERUM: valles incisae aquam alio ducunt quam prius. Sine hoc
      * aqua post iugum staret iuxta vallem inferiorem. Libra nova
      * numquam supra priorem est, ergo nec profundior */
-    _inundare(a, ordo, ingressus, acervus.cellae, visa);
+    _inundare(a, ordo, ingressus, claves, opus, visa);
     /* AREA: ordine inverso (cella quaeque post eam in quam fluit
      * visa est) */
     per (k = cellae - I; k >= ZEPHYRUM; k--)
@@ -940,7 +955,7 @@ orbis_aquam_computare (
                 + VICINI[a->fluxus[q]][I] * latus] += a->area[q];
         }
     }
-    _lacus_numerare(mundus, a, ordo, ingressus, acervus.cellae);
+    _lacus_numerare(mundus, a, ordo, ingressus, opus);
     redde a;
 }
 

@@ -30,4 +30,15 @@ rota_iussuum_pingere (
                  Piscina* piscina,
       constans character* auxilium);
 
+/* quid in hoc pixelo tabulae sit: index iussi, aut ROTA_NULLA (medium,
+ * et extra orbem: claudere). Digitus paulum extra marginem sectionem
+ * quoque invenit */
+s32
+rota_iussuum_locus (
+    constans RotaIussuum* r,
+                     i32  latitudo,
+                     i32  altitudo,
+                     s32  x,
+                     s32  y);
+
 #endif /* ROTA_IUSSUUM_PICTURA_H */

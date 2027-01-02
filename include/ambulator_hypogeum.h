@@ -32,6 +32,7 @@
 #include "harena_lumen.h"
 #include "harena_mores.h"
 #include "moderamen.h"
+#include "moderamen_tactile.h"
 #include "opifices.h"
 #include "pictrix.h"
 #include "piscina.h"
@@ -86,6 +87,26 @@ vacuum
 ambulator_hypogeum_notitia (
              AmbulatorHypogeum* h,
      constans ModeramenNotitia* notitia);
+
+/* DIGITI IN VITRO, quoque gradu: bullas quas hypogeum nunc poscit in @t
+ * ponit (harena_tactus.h). @valet: monita et chartae pro digitis */
+vacuum
+ambulator_hypogeum_tactum_ponere (
+    AmbulatorHypogeum* h,
+     ModeramenTactile* t,
+                  b32  valet);
+
+/* ubi ictus digiti in tabulam cadant: ambulator_hypogeum_tangere */
+constans TabulaPixelorum*
+ambulator_hypogeum_scriptura (
+    constans AmbulatorHypogeum* h);
+
+/* ictus extra bullas, in pixelis scripturae: ars aut charta tacta */
+vacuum
+ambulator_hypogeum_tangere (
+    AmbulatorHypogeum* h,
+                  s32  x,
+                  s32  y);
 
 /* sine lusore: persona ipsa pugnat et descendit (probationes) */
 vacuum

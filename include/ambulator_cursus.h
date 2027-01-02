@@ -51,6 +51,7 @@
 #include "ambulator_sermones.h"
 #include "ambulator_servata.h"
 #include "ambulator_stelae.h"
+#include "ambulator_tactus.h"
 #include "ambulator_unda.h"
 #include "ambulator_vallis.h"
 #include "ambulator_viae.h"
@@ -404,6 +405,8 @@ nomen structura Cursus {
     /* PICTURA SIMPLEX (pictura_constitutio.h; clavis F3, index
      * personarum, -tuber) */
                     b32  tuber;           /* nunc valet */
+                    b32  media;           /* item, si non tuber */
+                    b32  media_levis;     /* optio: media telephoni */
                     f32  acuminis_scala;  /* nunc valet; I: plena */
                     s32  luminis_datum;   /* -lumen; -I: ex tabula */
                     b32  qualitas_data;   /* -qualitas vincit */
@@ -432,6 +435,9 @@ nomen structura Cursus {
                     f32  suspicere;       /* gradus, 0: non */
                     f32  specula;         /* unitates, 0: non */
         ModeramenFictum  fictum;         /* -ficta */
+        AmbulatorTactus  tactus;         /* digiti in vitro */
+       AmbulatorMensura  mensura;        /* -tactus */
+                    s64  initium_ms;     /* cursus coeptus */
             Itinerarium* itinerarium;    /* -ficta @VIA, aut NIHIL */
               character  itineris_imago[LXIV];  /* petita, sine .png */
               Signatura  signatura;      /* -signatura */
@@ -702,5 +708,10 @@ ambulator_nix_adest (
 f64
 ambulator_secundae_ludi (
     Cursus* cursus);
+
+/* corpus personae; NIHIL si non posita est aut intus est */
+constans MundusCorpus*
+ambulator_corpus_foris (
+    constans Cursus* cursus);
 
 #endif /* AMBULATOR_CURSUS_H */

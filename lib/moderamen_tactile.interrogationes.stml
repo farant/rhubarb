@@ -1,0 +1,12 @@
+<interrogationes unitas="moderamen_tactile">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I give a game on-screen buttons?
+    <responsum symbolum="moderamen_tactile_bullas_ponere moderamen_tactile_eventum_accipere moderamen_tactile_haurire" via="lib/harena_fenestra.c">Fill a table of ModeramenTactileBulla (label, gamepad
+      button, anchor, place, size), pass window events to
+      moderamen_tactile_eventum_accipere, and drain ModeramenNotitia with
+      moderamen_tactile_haurire into ligamina. To the game it is a gamepad.
+      moderamen_tactile_pictura draws it.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2688 questions in 778 units · quomodo 1540 · cur 364 · quid 366 · possumne 418</p>
+<p class="nota">2694 questions in 782 units · quomodo 1543 · cur 365 · quid 367 · possumne 418 · ubi 1</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -105,6 +105,7 @@
 <li><a href="#aves">aves</a> <span class="nota">2</span></li>
 <li><a href="#aves_rami">aves_rami</a> <span class="nota">1</span></li>
 <li><a href="#aves_voces">aves_voces</a> <span class="nota">2</span></li>
+<li><a href="#baculus_digiti">baculus_digiti</a> <span class="nota">1</span></li>
 <li><a href="#base64">base64</a> <span class="nota">3</span></li>
 <li><a href="#biblia">biblia</a> <span class="nota">3</span></li>
 <li><a href="#biblia_visus">biblia_visus</a> <span class="nota">3</span></li>
@@ -303,6 +304,7 @@
 <li><a href="#harena_musica">harena_musica</a> <span class="nota">2</span></li>
 <li><a href="#harena_ordo">harena_ordo</a> <span class="nota">2</span></li>
 <li><a href="#harena_pictura">harena_pictura</a> <span class="nota">1</span></li>
+<li><a href="#harena_reditus">harena_reditus</a> <span class="nota">1</span></li>
 <li><a href="#harena_saltus">harena_saltus</a> <span class="nota">3</span></li>
 <li><a href="#harena_saltus_campus">harena_saltus_campus</a> <span class="nota">1</span></li>
 <li><a href="#harena_saltus_pictura">harena_saltus_pictura</a> <span class="nota">1</span></li>
@@ -391,6 +393,7 @@
 <li><a href="#internuntius">internuntius</a> <span class="nota">10</span></li>
 <li><a href="#interpolatio">interpolatio</a> <span class="nota">3</span></li>
 <li><a href="#interpres_terminalis">interpres_terminalis</a> <span class="nota">3</span></li>
+<li><a href="#introitus">introitus</a> <span class="nota">2</span></li>
 <li><a href="#invitationes">invitationes</a> <span class="nota">3</span></li>
 <li><a href="#iter_directoria">iter_directoria</a> <span class="nota">9</span></li>
 <li><a href="#itinerarium">itinerarium</a> <span class="nota">4</span></li>
@@ -452,6 +455,7 @@
 <li><a href="#moderamen_lusor">moderamen_lusor</a> <span class="nota">3</span></li>
 <li><a href="#moderamen_sedes">moderamen_sedes</a> <span class="nota">2</span></li>
 <li><a href="#moderamen_stml">moderamen_stml</a> <span class="nota">3</span></li>
+<li><a href="#moderamen_tactile">moderamen_tactile</a> <span class="nota">1</span></li>
 <li><a href="#moderamen_zona">moderamen_zona</a> <span class="nota">2</span></li>
 <li><a href="#modulus">modulus</a> <span class="nota">6</span></li>
 <li><a href="#moneta">moneta</a> <span class="nota">4</span></li>
@@ -713,7 +717,7 @@
 <li><a href="#terrenum">terrenum</a> <span class="nota">9</span></li>
 <li><a href="#terrenum_longinqua">terrenum_longinqua</a> <span class="nota">11</span></li>
 <li><a href="#terrenum_moles">terrenum_moles</a> <span class="nota">2</span></li>
-<li><a href="#terrenum_statua">terrenum_statua</a> <span class="nota">1</span></li>
+<li><a href="#terrenum_statua">terrenum_statua</a> <span class="nota">2</span></li>
 <li><a href="#terrenum_tesserae">terrenum_tesserae</a> <span class="nota">9</span></li>
 <li><a href="#terrenum_viae">terrenum_viae</a> <span class="nota">2</span></li>
 <li><a href="#terrenum_vivum">terrenum_vivum</a> <span class="nota">3</span></li>
@@ -1733,6 +1737,13 @@
 <div class="responsum">Open the calls once with aves_voces_aperire, ask aves_vocis_longitudo for the number of samples of one call and variant, allocate that many f32, and let aves_vocem_reddere fill them. They are mono, at SONUS_FREQUENTIA, within -1 to 1.<br><span class="nota">symbolum <code>aves_voces_aperire</code> <code>aves_vocis_longitudo</code> <code>aves_vocem_reddere</code> · via <a href="../probationes/probatio_aves_voces.c"><code>probationes/probatio_aves_voces.c</code></a></span></div></li>
 <li id="aves_voces-2"><span class="status">quomodo</span>how do I change or add a bird call?
 <div class="responsum">Edit musica/voces_avium.stml and listen with bin/voces_audire. Then run tools/voces_avium_infigere.sh so that programs carry the new sheet. probatio_aves_voces keeps the robin and the jay exactly as Fran approved them, so it fails if those change.<br><span class="nota">via <a href="../musica/voces_avium.stml"><code>musica/voces_avium.stml</code></a></span></div></li>
+</ol>
+
+<h2 id="baculus_digiti">baculus_digiti</h2>
+<p class="nota"><a href="../include/baculus_digiti.h"><code>include/baculus_digiti.h</code></a> · <a href="../lib/baculus_digiti.interrogationes.stml"><code>lib/baculus_digiti.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="baculus_digiti-1"><span class="status">cur</span>why does the stick appear under the thumb instead of at a fixed place?
+<div class="responsum">The player cannot feel the glass. The stick starts where the finger lands, so the first drag always means a direction. The dead zone is here and nowhere else: callers must not add a second one.<br><span class="nota">symbolum <code>baculus_digiti_deprimere</code> · via <a href="../lib/moderamen_tactile.c"><code>lib/moderamen_tactile.c</code></a></span></div></li>
 </ol>
 
 <h2 id="base64">base64</h2>
@@ -4171,6 +4182,13 @@
 <div class="responsum">The time of the action is stretched piece by piece: from the start to the moment &quot;ictus&quot; marked in the animation, and from there to its end. So the picture lands on the same step as the blow, whatever numbers are in the settings.<br><span class="nota">symbolum <code>harena_pictura_pingere</code> · via <a href="../lib/harena_pictura.c"><code>lib/harena_pictura.c</code></a></span></div></li>
 </ol>
 
+<h2 id="harena_reditus">harena_reditus</h2>
+<p class="nota"><a href="../include/harena_reditus.h"><code>include/harena_reditus.h</code></a> · <a href="../lib/harena_reditus.interrogationes.stml"><code>lib/harena_reditus.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="harena_reditus-1"><span class="status">quid</span>what is kept when the phone closes the dungeon in the middle of a floor?
+<div class="responsum">The state at the START of the floor: seed, floor and its kind, hearts, charms, acorns, items, pets and the floor order. The floor then starts again exactly as before. Progress inside the floor is not kept. Only player one is saved.<br><span class="nota">symbolum <code>harena_reditus_capere</code> <code>harena_reditus_agere</code> · via <a href="../probationes/probatio_harena_descensus.c"><code>probationes/probatio_harena_descensus.c</code></a></span></div></li>
+</ol>
+
 <h2 id="harena_saltus">harena_saltus</h2>
 <p class="nota"><a href="../include/harena_saltus.h"><code>include/harena_saltus.h</code></a> · <a href="../lib/harena_saltus.interrogationes.stml"><code>lib/harena_saltus.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -5147,6 +5165,15 @@
 <div class="responsum">Because the decoder does not invent what the protocol does not say. In legacy mode the byte for Enter is the same as Ctrl+M and Tab is Ctrl+I, so the code is IGNOTUS; there are no key releases, and no shift bit (the text carries the case). A physical key code is set only where the sequence names the key: arrows, navigation, F1 to F12, Shift+Tab. Once the program enables the kitty keyboard protocol, the first kitty sequence teaches the decoder the new capabilities and it pushes a FACULTATES event before the key.<br><span class="nota">symbolum <code>interpres_lexema</code> <code>INTERPRES_KITTY_DISCERNERE</code> · via <a href="../include/interpres_terminalis.h"><code>include/interpres_terminalis.h</code></a></span></div></li>
 </ol>
 
+<h2 id="introitus">introitus</h2>
+<p class="nota"><a href="../include/introitus.h"><code>include/introitus.h</code></a> · <a href="../lib/introitus.interrogationes.stml"><code>lib/introitus.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="introitus-1"><span class="status">quomodo</span>how does a windowed program run on iOS when UIKit owns main?
+<div class="responsum">Keep the program in a function with the signature of main and call introitus_currere(argc, argv, fn) from main. On macOS it just calls fn. On iOS it starts UIKit first and then runs fn, so the game keeps its own loop.<br><span class="nota">symbolum <code>introitus_currere</code> · via <a href="../tools/harena.c"><code>tools/harena.c</code></a></span></div></li>
+<li id="introitus-2"><span class="status">ubi</span>where do relative paths and saves go on the phone?
+<div class="responsum">Current directory and HOME are both Library/Application Support in the app container, so build/harena/... is kept and backed up. Files listed in tools/ios/ludi/NAME.txt are copied into the app; RHUBARB_ASSETS points at them. Default arguments come from the same list and are used only when the app starts without any.<br><span class="nota">symbolum <code>introitus_currere</code> · via <a href="../tools/ios/ludi/harena.txt"><code>tools/ios/ludi/harena.txt</code></a></span></div></li>
+</ol>
+
 <h2 id="invitationes">invitationes</h2>
 <p class="nota"><a href="../include/invitationes.h"><code>include/invitationes.h</code></a> · <a href="../lib/invitationes.interrogationes.stml"><code>lib/invitationes.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -5914,6 +5941,13 @@
 <div class="responsum">The reader is all or nothing: it never returns half a recording. It returns NIHIL for text that is not STML, a root other than moderamen_index, any element other than captum, an unknown genus (conexa, mutata, seiuncta) or familia (ignota, xbox, playstation, nintendo, alia), a missing or non-numeric required attribute, a stick outside -32767 to 32767 (so -32768 is refused), a trigger outside 0 to 255, or a titulus longer than 64 bytes or with a bad percent escape. conexa and mutata need all seven reading attributes (bullae, sinister_x, sinister_y, dexter_x, dexter_y, trahens_sinister, trahens_dexter); seiuncta needs only genus, tempus and manubrium. A missing titulus means an empty title. Unknown attributes are skipped, not refused.<br><span class="nota">symbolum <code>moderamen_legere_stml</code> · via <a href="../include/moderamen_stml.h"><code>include/moderamen_stml.h</code></a></span></div></li>
 <li id="moderamen_stml-3"><span class="status">quomodo</span>how do I write captures out as a recording?
 <div class="responsum">moderamen_scribere_stml(capta, piscina, intern, pulchrum) takes a Xar of ModeramenCaptum and returns the STML text as a chorda in the piscina (pulchrum VERUM gives the indented form the fixtures use). It returns an EMPTY chorda if any captum has an unknown genus or familia, or an argument is NIHIL. An empty titulus is omitted; percent, double quote and control bytes in the titulus are written as %XX. The library writes a signum exactly as given, so a serial number would land in the file: before committing a recording, do what tools/moderamen.c does and run moderamen_instrumentum_signa_substituere and moderamen_instrumentum_tempora_reducere on the Xar first.<br><span class="nota">symbolum <code>moderamen_scribere_stml</code> <code>moderamen_instrumentum_signa_substituere</code> <code>moderamen_instrumentum_tempora_reducere</code> · via <a href="../tools/moderamen.c"><code>tools/moderamen.c</code></a></span></div></li>
+</ol>
+
+<h2 id="moderamen_tactile">moderamen_tactile</h2>
+<p class="nota"><a href="../include/moderamen_tactile.h"><code>include/moderamen_tactile.h</code></a> · <a href="../lib/moderamen_tactile.interrogationes.stml"><code>lib/moderamen_tactile.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="moderamen_tactile-1"><span class="status">quomodo</span>how do I give a game on-screen buttons?
+<div class="responsum">Fill a table of ModeramenTactileBulla (label, gamepad button, anchor, place, size), pass window events to moderamen_tactile_eventum_accipere, and drain ModeramenNotitia with moderamen_tactile_haurire into ligamina. To the game it is a gamepad. moderamen_tactile_pictura draws it.<br><span class="nota">symbolum <code>moderamen_tactile_bullas_ponere</code> <code>moderamen_tactile_eventum_accipere</code> <code>moderamen_tactile_haurire</code> · via <a href="../lib/harena_fenestra.c"><code>lib/harena_fenestra.c</code></a></span></div></li>
 </ol>
 
 <h2 id="moderamen_zona">moderamen_zona</h2>
@@ -8440,9 +8474,9 @@
 <p class="nota"><a href="../include/sonus_plagula.h"><code>include/sonus_plagula.h</code></a> · <a href="../lib/sonus_plagula.interrogationes.stml"><code>lib/sonus_plagula.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
 <li id="sonus_plagula-1"><span class="status">quomodo</span>how does a game load a sound that may be WAV or QOA?
-<div class="responsum">sonus_plagulam_invenire turns a name such as ventus into a path: first assets__communia/soni/ventus.wav, then ventus.qoa, then the old directory if one is given. sonus_plagulam_legere reads either format, judged by its first bytes, into a SonusWav, and can stop after a number of seconds.<br><span class="nota">symbolum <code>sonus_plagulam_invenire</code> <code>sonus_plagulam_legere</code> · via <a href="../lib/sonus_plagula.c"><code>lib/sonus_plagula.c</code></a></span></div></li>
-<li id="sonus_plagula-2"><span class="status">cur</span>why does a WAV win over a QOA with the same name?
-<div class="responsum">So that a sound you are editing is heard at once: put the WAV beside the QOA and the game takes it. Remove the WAV, or ship only the QOA, and the game takes that.<br><span class="nota">symbolum <code>sonus_plagulam_in_directorio_invenire</code> · via <a href="../lib/sonus_plagula.c"><code>lib/sonus_plagula.c</code></a></span></div></li>
+<div class="responsum">sonus_plagulam_invenire turns a name such as ventus into a path: first assets__communia/soni/ventus.qoa, then ventus.wav, then the old directory if one is given. sonus_plagulam_legere reads either format, judged by its first bytes, into a SonusWav, and can stop after a number of seconds.<br><span class="nota">symbolum <code>sonus_plagulam_invenire</code> <code>sonus_plagulam_legere</code> · via <a href="../lib/sonus_plagula.c"><code>lib/sonus_plagula.c</code></a></span></div></li>
+<li id="sonus_plagula-2"><span class="status">cur</span>which file is played when a sound has both a QOA and a WAV?
+<div class="responsum">The QOA. The WAV beside it is the untouched original. After changing a WAV, run tools/soni_comprimere.sh to remake its QOA, or remove the QOA and the game plays the WAV.<br><span class="nota">symbolum <code>sonus_plagulam_in_directorio_invenire</code> · via <a href="../lib/sonus_plagula.c"><code>lib/sonus_plagula.c</code></a></span></div></li>
 </ol>
 
 <h2 id="sonus_qoa">sonus_qoa</h2>
@@ -9138,6 +9172,8 @@
 <ol class="quaestiones">
 <li id="terrenum_statua-1"><span class="status">quomodo</span>how do I walk on generated terrain in the world?
 <div class="responsum">terrenum_statuam_struere(&amp;regio, x0, z0, latus, passus, piscina) builds a square of the region as one Statua whose nodes are tagged walkable, water and solid, like a hand-made level, so mundus_solum_struere makes the walk table from it unchanged. bin/terrenum -condere VOLUMEN writes it into a world file as a level; bin/ambulator -volumen VOLUMEN then walks it. The whole region is one static model: no chunks yet.<br><span class="nota">symbolum <code>terrenum_statuam_struere</code> <code>terrenum_statuae_nodi_titulus</code> · via <a href="../tools/terrenum.c"><code>tools/terrenum.c</code></a></span></div></li>
+<li id="terrenum_statua-2"><span class="status">quomodo</span>how do I stop single ground triangles from turning into
+<div class="responsum">terrenum_rupis_color_medius(&amp;rupes, medius) gives the mean color of the rock tile; terrenum_statuam_lenis_struere(..., &amp;rupes, medius, piscina) then moves the ground color towards it over a few triangles and starts the tile itself later. The shape stays the same. For the tiles set TerrenumPetrae.rupes_lenes; the new island does, and the walker option -rupes-durae turns it off.<br><span class="nota">symbolum <code>terrenum_statuam_lenis_struere</code> <code>terrenum_rupis_color_medius</code> · via <a href="../lib/terrenum_tesserae.c"><code>lib/terrenum_tesserae.c</code></a></span></div></li>
 </ol>
 
 <h2 id="terrenum_tesserae">terrenum_tesserae</h2>

@@ -5,6 +5,11 @@
  * Persona ipsa et asseclae eius in scaena a vocante pinguntur
  * (ambulator_electio_scaena.h); hic solum dicitur quae spectentur.
  *
+ * Ambo indices (personae servatae, figurae) longiores esse possunt quam
+ * pagina: fenestra linearum eam quae electa est sequitur, virgula ad
+ * dextram dicit ubi sit. Cum loculi omnes pleni sunt, linea ultima id
+ * dicit pro "+ New character", et electa monet.
+ *
  * Servatum ante hunc indicem factum figuram non nominat: cum primum
  * eligitur, figura et nomen semel quaeruntur, cetera manent.
  *
@@ -37,6 +42,10 @@
 #include "tabula_pixelorum.h"
 
 #define AMBULATOR_ELECTIONIS_MUNDI  VIII
+
+/* quot lineae simul videantur */
+#define AMBULATOR_ELECTIONIS_ORDINES  VIII    /* personae servatae */
+#define AMBULATOR_ELECTIONIS_FIGURAE  VIII    /* figurae, dum creatur */
 
 nomen enumeratio {
     AMBULATOR_ELECTIO_INDEX = ZEPHYRUM,   /* servata, deinde "nova" */
@@ -76,11 +85,17 @@ nomen structura {
                                            * persona nova */
                        i32 persona;       /* dum creatur */
                        i32 titulus;       /* index nominum */
+                       i32 ordo_primus;   /* linea summa quae videtur */
+                       i32 figura_prima;  /* item in figuris */
+                       b32 trahitur;      /* digitus indicem volvit */
+                       i32 tracta_ab;     /* linea summa, cum coepit */
                        b32 vetus;         /* creatio servato veteri
                                            * figuram dat */
         constans character* monitum;      /* aut NIHIL */
                  character  via[AMBULATOR_SERVATORUM_VIA];
                        b32  per_moderamen; /* monita: bullae */
+                       b32  per_digitum;   /* vocans ponit: bullae in
+                                            * vitro monita sunt */
         constans character* pictura;      /* qualitas picturae, a
                                            * vocante data; in indice
                                            * mutatur; NIHIL: tacetur */
@@ -114,6 +129,23 @@ ambulator_electio_curare (
     AmbulatorElectio* e,
             Ligamina* l,
                  s64  tempus);
+
+/* digitus tabulam (CCCXX x CLXXX) ibi tetigit: lineam, figuram, nomen */
+vacuum
+ambulator_electio_tangere (
+    AmbulatorElectio* e,
+                 s32  x,
+                 s32  y);
+
+/* digitus indicem volvit: tetigit ubi (@x, @y) et a tactu @deorsum motus
+ * est. Nihil eligitur. @tentus FALSUM cum nemo trahit */
+vacuum
+ambulator_electio_trahere (
+    AmbulatorElectio* e,
+                 b32  tentus,
+                 s32  x,
+                 s32  y,
+                 s32  deorsum);
 
 /* index figurae quae nunc spectatur (personae_ludi.h); PERSONAE_LUDI:
  * nemo */

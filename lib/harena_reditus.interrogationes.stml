@@ -1,0 +1,11 @@
+<interrogationes unitas="harena_reditus">
+
+  <interrogatio genus="quid">
+    <quaestio! (>what is kept when the phone closes the dungeon in the middle of a floor?
+    <responsum symbolum="harena_reditus_capere harena_reditus_agere" via="probationes/probatio_harena_descensus.c">The state at the START of the floor: seed, floor and its
+      kind, hearts, charms, acorns, items, pets and the floor order. The
+      floor then starts again exactly as before. Progress inside the floor is
+      not kept. Only player one is saved.</responsum>
+  </interrogatio>
+
+</interrogationes>

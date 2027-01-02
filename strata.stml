@@ -26,12 +26,12 @@
     <familia titulus="fundamentum"
              moduli="latina piscina chorda base64 chorda_aedificator xar tabula_dispersa
                      internamentum utf8 via friatio fortuita sors selectio ansae
-                     circulus atomus memoria_custodita"/>
+                     circulus atomus memoria_custodita index_volvendus"/>
     <familia titulus="hospes" descriptio="capita systematum operativorum"
-             moduli="postulata_posix postulata_macos postulata_atomica
+             moduli="postulata_posix postulata_macos postulata_ios postulata_atomica
                      postulata_neon systema_windows systema_pictrix"/>
     <familia titulus="plagulae"
-             moduli="filum iter_directoria lectiones flatura stml json tcp stml_stricte
+             moduli="filum iter_directoria lectiones flatura stml json tcp stml_stricte telephoni_status
                      hora_hybrida machina memoria_processus onus_machinae moneta processus
                      scrinium sigillum volumen historia canon similitudo stml_macros
                      provenientia"/>
@@ -65,7 +65,8 @@
                      umbratores_conditi imagines_schirmi
                      imagines_schirmi_umbratores"/>
     <familia titulus="scaena ludi"
-             moduli="proscaenium ligamina"/>
+             moduli="introitus proscaenium ligamina baculus_digiti
+                      moderamen_tactile moderamen_tactile_pictura"/>
     <familia titulus="initia ludi"
              descriptio="quod omnis ludus iterat: optiones fenestrae, indices, mores lusoris, loculi; ludus ansam suam tenet"
              moduli="cursus_ludi index_ludi loculi_ludi mores_ludi"/>
@@ -376,7 +377,7 @@
              plagulae="tools/saltator.c"/>
     <familia titulus="harena"
              descriptio="ludus tertius: conclave certaminis, oculus fixus obliquus; ambulatorem et compagem applicationum nescit"
-             moduli="explosio harena_dolia harena_acta harena_apparatus harena_arbor harena_artes
+             moduli="explosio harena_dolia harena_acta harena_electio harena_personae harena_apparatus harena_arbor harena_artes
                      harena_bellum harena_bellum_campus harena_bellum_pictura
                      harena_turba harena_turba_pictura turba_auctus
                      harena_carrus harena_carrus_campus
@@ -396,8 +397,8 @@
                      harena_merces harena_merces_pictura harena_merces_scriptura harena_mores
                      harena_musica harena_ordo
                      harena_pictura harena_saltus harena_saltus_campus
-                     harena_saltus_pictura harena_scriptura harena_sedes harena_semitae
-                     harena_sonus
+                     harena_reditus harena_saltus_pictura harena_scriptura harena_sedes harena_semitae
+                     harena_sonus harena_tactus harena_tactus_descensus
                      harena_ludicrum harena_ludicrum_pictura
                      harena_vorago harena_vorago_aula harena_vorago_campus
                      harena_vorago_pictura harena_vorago_scaena
@@ -416,7 +417,7 @@
              plagulae="tools/vorago.c tools/vorago_specimen.c"/>
     <familia titulus="ambulator"
              descriptio="genitor_index et genitor_tabella: indices picti, per figuram applicationum, soli ambulatori"
-             moduli="ambulator ambulator_lampyrides ambulator_antra ambulator_artes ambulator_asseclae ambulator_campana ambulator_castella ambulator_castra ambulator_conclave ambulator_constitutio ambulator_corvi ambulator_aves ambulator_dies ambulator_fumaria ambulator_lumina ambulator_silva
+             moduli="ambulator ambulator_tactus ambulator_lampyrides ambulator_antra ambulator_artes ambulator_asseclae ambulator_campana ambulator_castella ambulator_castra ambulator_conclave ambulator_constitutio ambulator_corvi ambulator_aves ambulator_dies ambulator_fumaria ambulator_lumina ambulator_silva
                      ambulator_mundi ambulator_initium ambulator_sedes ambulator_schisti ambulator_graniti
                      ambulator_stelae ambulator_viae ambulator_viae_opera ambulator_viatores
                      ambulator_charta charta_insulae charta_visus charta_viva
@@ -427,7 +428,7 @@
                      ambulator_optiones ambulator_cursus
                      ambulator_nexus_terrenum ambulator_nexus_castella ambulator_nexus_antra ambulator_nexus_castra ambulator_nexus_stelae
                      ambulator_nexus_oppidum ambulator_nexus_conclavia ambulator_nexus_viae ambulator_nexus_alites ambulator_nexus_oves
-                     ambulator_nexus_pugna ambulator_nexus_aliger ambulator_nexus_scansio ambulator_nexus_unda ambulator_nexus_charta ambulator_nexus_persona
+                     ambulator_nexus_pugna ambulator_nexus_aliger ambulator_nexus_scansio ambulator_nexus_tactus ambulator_nexus_unda ambulator_nexus_charta ambulator_nexus_persona
                      ambulator_nexus_electio ambulator_nexus_servata ambulator_nexus_officina ambulator_nexus_tempus ambulator_nexus_aura
                      ambulator_nexus_sonus ambulator_nexus_pictura ambulator_nexus_relatio ambulator_nexus_rogationes
                      ambulator_visor ambulator_visor_pictura

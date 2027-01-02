@@ -259,7 +259,8 @@ ambulator_aligerum_signum_pingere (
         Fines f;
           b32 prope = aliger_lusor_prope(&a->lusor, lusor);
 
-    si (!a->statua || (!prope && a->negata <= 0.0f))
+    si (   !a->statua || (prope && !bulla)
+        || (!prope && a->negata <= 0.0f))
     {
         redde;
     }

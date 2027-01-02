@@ -98,6 +98,7 @@ nomen structura {
                   i32 oblatorum;
                   i32 electus;
                   i32 eligendi_gradus;
+                  i32 tacta;            /* charta digito tacta + I */
                   b32 tenetur;          /* saltus iam pressus: tacet */
                   b32 baculus;          /* directio adhuc tenta */
            TurbaAucta aucta;
@@ -190,6 +191,17 @@ harena_turba_eligere (
                     Pugna* pugna,
       constans PugnaMores* mores,
    constans PugnaVoluntas* voluntates);
+
+/* chartam @index statim sumit gradu proximo; extra oblatas nihil */
+vacuum
+harena_turba_tangere (
+    HarenaTurba* t,
+            i32  index);
+
+/* chartae iam satis diu stant ut lusor eas viderit: ictus valet */
+b32
+harena_turba_tangenda (
+    constans HarenaTurba* t);
 
 b32
 harena_turba_peractum (

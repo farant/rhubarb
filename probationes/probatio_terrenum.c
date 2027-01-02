@@ -1469,7 +1469,114 @@ _sectio_statua_rupis (
     piscina_destruere(piscina);
 }
 
+interior i32
+_triangula_rupis (
+    constans Statua* statua)
+{
+    constans StatuaPars* pars = _pars_materiae(statua, MATERIA_RUPIS);
+
+    redde pars ? pars->indicum / III : ZEPHYRUM;
+}
+
+/* transitus lenis: color solus mutatur, sutura nulla */
+interior vacuum
+_sectio_statua_lenis (
+    CredoContextus* c)
+{
+    Piscina* piscina = piscina_generare_dynamicum("terrenum lenis",
+        (memoriae_index)XVI * MXXIV * MXXIV);
+           TerrenumRegio r = ambulator_regio(II,
+               TERRENUM_PLAGA_PINETUM);
+    TerrenumRupesMateria  rupes;
+                   Imago  color;
+                      i8  pixela[IV * IV * IV];
+                     f32  medius[III];
+                  Statua* dura;
+                  Statua* lenis;
+                     f32  x0 = 0.0f;
+                     f32  z0 = 0.0f;
+          memoriae_index  n;
+          memoriae_index  j;
+                     i32  k;
+                     i32  mutata  = ZEPHYRUM;
+                     i32  partes;
+                     i32  p;
+
+    (vacuum)c;
+    CREDO_NECESSE (piscina != NIHIL);
+    memset(pixela, 0x80, magnitudo(pixela));
+    memset(&rupes, ZEPHYRUM, magnitudo(rupes));
+    color.pixela    = pixela;
+    color.latitudo  = IV;
+    color.altitudo  = IV;
+    rupes.color     = &color;
+    rupes.tegula    = 2.0f;
+    rupes.mixtio    = 5.3f;
+    CREDO_NECESSE (_tesseram_rupis_invenire(&r, &x0, &z0));
+
+    CREDO_GRADUS("color medius tegulae");
+    CREDO_VERUM (terrenum_rupis_color_medius(&rupes, medius));
+    per (k = ZEPHYRUM; k < III; k++)
+    {
+        CREDO_F32_PROXIMUS (medius[k], 128.0f, 0.01f);
+    }
+    CREDO_FALSUM (terrenum_rupis_color_medius(NIHIL, medius));
+
+    CREDO_GRADUS("sine colore medio: eadem statua quae dura");
+    dura   = terrenum_statuam_rupis_struere(&r, x0, z0, 32.0f, 1.0f,
+        &rupes, piscina);
+    lenis  = terrenum_statuam_lenis_struere(&r, x0, z0, 32.0f, 1.0f,
+        &rupes, NIHIL, piscina);
+    CREDO_NECESSE_NON_NIHIL (dura);
+    CREDO_NECESSE_NON_NIHIL (lenis);
+    n = (memoriae_index)dura->texturae[ZEPHYRUM].latitudo
+        * dura->texturae[ZEPHYRUM].altitudo * IV;
+    CREDO_AEQUALIS_I32 (_triangula_rupis(lenis),
+        _triangula_rupis(dura));
+    CREDO_VERUM (memcmp(lenis->texturae[ZEPHYRUM].pixela,
+        dura->texturae[ZEPHYRUM].pixela, n) == ZEPHYRUM);
+
+    CREDO_GRADUS("cum colore medio: color mutatur, triangula non");
+    lenis = terrenum_statuam_lenis_struere(&r, x0, z0, 32.0f, 1.0f,
+        &rupes, medius, piscina);
+    CREDO_NECESSE_NON_NIHIL (lenis);
+    CREDO_AEQUALIS_I32 (lenis->indicum, dura->indicum);
+    CREDO_AEQUALIS_I32 (lenis->verticum, dura->verticum);
+    CREDO_VERUM (_triangula_rupis(lenis) < _triangula_rupis(dura));
+    per (j = ZEPHYRUM; j < n; j++)
+    {
+        mutata += lenis->texturae[ZEPHYRUM].pixela[j]
+            != dura->texturae[ZEPHYRUM].pixela[j] ? I : ZEPHYRUM;
+    }
+    CREDO_VERUM (mutata > ZEPHYRUM);
+
+    CREDO_GRADUS("tesserae quattuor una maiore iunctae: sutura nulla");
+    /* quadratum per rupem promovetur, ut suturae eam secent */
+    per (p = ZEPHYRUM; p < VIII; p++)
+    {
+        f32 x1 = x0 - 32.0f + 4.0f * (f32)p;
+        f32 z1 = z0 - 32.0f + 4.0f * (f32)p;
+
+        partes = ZEPHYRUM;
+        per (k = ZEPHYRUM; k < IV; k++)
+        {
+            lenis = terrenum_statuam_lenis_struere(&r,
+                x1 + 32.0f * (f32)(k % II), z1 + 32.0f * (f32)(k / II),
+                32.0f, 1.0f, &rupes, medius, piscina);
+            CREDO_NECESSE_NON_NIHIL (lenis);
+            partes += _triangula_rupis(lenis);
+        }
+        lenis = terrenum_statuam_lenis_struere(&r, x1, z1, 64.0f, 1.0f,
+            &rupes, medius, piscina);
+        CREDO_NECESSE_NON_NIHIL (lenis);
+        CREDO_AEQUALIS_I32 (_triangula_rupis(lenis), partes);
+    }
+
+    piscina_destruere(piscina);
+}
+
 /* quod arbores areae quadratae monstrant */
+
 nomen structura {
     i32 arbores;
     i32 latae;       /* omnes foliis latis (betulae et acera) */
@@ -2055,6 +2162,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "statuam florum", _sectio_statua_florum, NIHIL, NIHIL, NIHIL,
       NIHIL },
     { "statuam rupis", _sectio_statua_rupis, NIHIL, NIHIL, NIHIL,
+      NIHIL },
+    { "statuam lenem", _sectio_statua_lenis, NIHIL, NIHIL, NIHIL,
       NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

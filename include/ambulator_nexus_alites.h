@@ -1,7 +1,6 @@
-/* ambulator_nexus_alites.h - AVES, CORVI, LAMPYRIDES: optiones initii
+/* ambulator_nexus_alites.h - AVES, CORVI, LAMPYRIDES: volantia
  *
- * (project-specs/ambulator-divisio.md: pars haec ludi ambulatoris;
- * functiones eius ex tools/ambulator.c huc migrant)
+ * (project-specs/ambulator-divisio.md: pars ludi ambulatoris)
  *
  * -aves N        AVES PARVAE: I (ordinarium; cum -passus 0) turdi et
  *                cardueles in prato, garruli, cardinales, pari in
@@ -22,7 +21,10 @@
 /* <aedilis corpus="lib/ambulator_nexus_alites.c"/> */
 
 #include "latina.h"
+#include "statua_pictrix.h"
 #include "optiones_ludi.h"
+
+structura Cursus;
 
 nomen structura {
     s64 aves;  /* -I: I nisi passus fixus */
@@ -34,5 +36,31 @@ nomen structura {
 OptionesPars
 ambulator_nexus_alites_optiones (
     OptionesAlitum* o);
+
+/* corvi ab initio etiam longe adsint: cellae omnes statim */
+vacuum
+ambulator_nexus_alites_corvos_parare (
+    structura Cursus* cursus,
+       f32  x,
+       f32  z);
+
+/* lampyrides vesperis aestivi: punctis lucentibus lux additur */
+vacuum
+ambulator_nexus_alites_in_lucem (
+                   structura Cursus* cursus,
+    constans StatuaOculus* oculus,
+         StatuaPictrixLux* lux);
+
+/* corvi supra ora volant; persona proxima sedentes fugat */
+b32
+ambulator_nexus_alites_corvos_curare (
+    structura Cursus* cursus,
+       s64  ms);
+
+/* aves parvae circa personam */
+b32
+ambulator_nexus_alites_aves_curare (
+    structura Cursus* cursus,
+       s64  ms);
 
 #endif /* AMBULATOR_NEXUS_ALITES_H */
