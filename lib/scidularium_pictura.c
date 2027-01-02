@@ -973,7 +973,7 @@ _folium_pingere (
             PictrixApparatus  apparatus,
       constans FoliumPropria* propria,
               PictrixTextura  imago,
-              PictrixTextura  relevum)
+              PictrixTextura  tuber)
 {
     PictrixPictio pictio;
 
@@ -985,7 +985,7 @@ _folium_pingere (
     pictio.trunci[ZEPHYRUM]    = t->quadrum;
     pictio.texturae[ZEPHYRUM]  = imago;
     pictio.texturae[I]         = t->umbra ? NULLA : t->p->umbra;
-    pictio.texturae[II]        = relevum;
+    pictio.texturae[II]        = tuber;
     pictio.captores[ZEPHYRUM]  = PICTRIX_CAPTOR_LINEARIS;
     pictio.captores[I]         = PICTRIX_CAPTOR_LINEARIS_REPETENS;
     pictio.propria             = propria;

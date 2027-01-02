@@ -22,24 +22,24 @@ _centesimae (
     redde (UNUM * n) / C;
 }
 
-/* strepitus cuius cellae non quadratae sunt: pu secundum u, pv
- * secundum v; repetit */
+/* strepitus cuius cellae non quadratae sunt: cellae_u secundum u,
+ * cellae_v secundum v; repetit */
 interior s32
 _fibra (
     s32 u,
     s32 v,
-    i32 pu,
-    i32 pv,
+    i32 cellae_u,
+    i32 cellae_v,
     i32 semen)
 {
-    s32 x   = (u & (UNUM - I)) * (s32)pu;
-    s32 y   = (v & (UNUM - I)) * (s32)pv;
+    s32 x   = (u & (UNUM - I)) * (s32)cellae_u;
+    s32 y   = (v & (UNUM - I)) * (s32)cellae_v;
     i32 i   = (i32)(x >> XVI);
     i32 j   = (i32)(y >> XVI);
     s32 fx  = fixus_gradatio(ZEPHYRUM, UNUM, x & (UNUM - I));
     s32 fy  = fixus_gradatio(ZEPHYRUM, UNUM, y & (UNUM - I));
-    i32 k   = (i + I) % pu;
-    i32 l   = (j + I) % pv;
+    i32 k   = (i + I) % cellae_u;
+    i32 l   = (j + I) % cellae_v;
 
     redde fixus_misce(
         fixus_misce(fixus_fortuitum(i, j, semen),
@@ -167,18 +167,18 @@ scidularium_corium_generare (
 
 /* pori: cavi breves secundum fibras; quantum cavi, [0, UNUM] */
 interior s32
-_porus (
+_cavum_ligni (
     s32 u,
     s32 v,
-    i32 pu,
-    i32 pv,
+    i32 cellae_u,
+    i32 cellae_v,
     s32 pars,
     i32 semen)
 {
-    s32 y = (v & (UNUM - I)) * (s32)pv;
+    s32 y = (v & (UNUM - I)) * (s32)cellae_v;
     i32 j = (i32)(y >> XVI);
     s32 x   = ((u + fixus_fortuitum(j, VII, semen)) & (UNUM - I))
-        * (s32)pu;
+        * (s32)cellae_u;
     i32 i   = (i32)(x >> XVI);
     s32 fx  = x & (UNUM - I);
     s32 fy  = (y & (UNUM - I)) - DIMIDIUM;
@@ -216,7 +216,7 @@ _lignum_pingere (
                         s32 anulus;
                         s32 serum;
                         s32 tenuis;
-                        s32 porus;
+                        s32 cavum;
                         s32 t;
                         i32 k;
 
@@ -233,10 +233,10 @@ _lignum_pingere (
         _centesimae(LV)));
     tenuis  = (_fibra(u, v, XII, CXXVIII, 26u) * II + _fibra(u, v, XXX,
         CCLVI, 27u)) / III;
-    porus   = _porus(u, v, XXIV, CC, _centesimae(XX) + serum / III,
-        28u);
-    t      = _porus(u, v, XL, CCLVI, _centesimae(XXV), 29u);
-    porus  = porus > t ? porus : t;
+    cavum   = _cavum_ligni(u, v, XXIV, CC, _centesimae(XX) + serum
+        / III, 28u);
+    t      = _cavum_ligni(u, v, XL, CCLVI, _centesimae(XXV), 29u);
+    cavum  = cavum > t ? cavum : t;
     t = fixus_coge(fixus_duc(serum, _centesimae(LII)) + fixus_duc(tenuis
         - DIMIDIUM, _centesimae(LX)) + fixus_duc(_fibra(u, v, III, II,
         30u), _centesimae(XXXIV)), ZEPHYRUM, UNUM);
@@ -244,16 +244,16 @@ _lignum_pingere (
     {
         color[k] = fixus_misce(CLARUM[k], FUSCUM[k], t);
         color[k] = fixus_misce(color[k], FUSCUM[k] / II,
-            fixus_duc(porus, _centesimae(XLVIII)));
+            fixus_duc(cavum, _centesimae(XLVIII)));
     }
     superficies_miscere(s, x, y, color, fixus_coge(_centesimae(LXX)
         + fixus_duc(serum, _centesimae(XIV)) + fixus_duc(tenuis
-        - DIMIDIUM, _centesimae(XVI)) - fixus_duc(porus,
+        - DIMIDIUM, _centesimae(XVI)) - fixus_duc(cavum,
         _centesimae(XXX)), ZEPHYRUM, UNUM), fixus_coge(
         _centesimae(XLIV) - fixus_duc(serum, _centesimae(XII))
         + fixus_duc(tenuis - DIMIDIUM, _centesimae(XX))
-        + fixus_duc(porus, _centesimae(XL)), ZEPHYRUM, UNUM), UNUM
-        - fixus_duc(porus, _centesimae(LV)), UNUM);
+        + fixus_duc(cavum, _centesimae(XL)), ZEPHYRUM, UNUM), UNUM
+        - fixus_duc(cavum, _centesimae(LV)), UNUM);
 }
 
 b32
@@ -525,8 +525,8 @@ _canalem_metiri (
     redde sqrt(d / (f64)n);
 }
 
-/* orae oppositae ad medium commune: correctio intra ORAE pixela evanescit,
- * minutiae manent. : inter pixela trans suturam */
+/* orae oppositae ad medium commune: correctio intra ORAE pixela
+ * evanescit, minutiae manent. : inter pixela trans suturam */
 interior vacuum
 _suturam_lenire (
      i8* linea,

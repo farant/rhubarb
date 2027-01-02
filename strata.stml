@@ -174,7 +174,7 @@
              descriptio="lapis sub musco, littera in eo, quam lusor sequendo discit"
              moduli="ductus ductus_tabula scalprum lapis_facies lapis_statua lapis_ludus
                      tituli_schirmi lapis_natura lapis_pampinus lapis_scaena hortus hortus_pictura stelae_notae"/>
-    <familia titulus="scidularium"
+    <familia titulus="scidularium" utitur="fixus superficies textura_genita tofus lapides_scripti"
              descriptio="liber in anulis cum scidulis verborum: folia vertenda, loculi, scidula prope oculum"
              moduli="scidularium_liber scidularium_index scidularium_imago scidularium_umbratores typarium scidularium_materia scidularium_pictura scidularium_visus"/>
     <familia titulus="pugna"
