@@ -82,6 +82,10 @@ nomen structura {
     i32 arbores_omissae;     /* ab initio: ut saxa_omissa */
     i32 arborum;     /* tesserarum vivarum, nunc: quot pingendae */
     i32 saxorum;     /* idem */
+    i32 lacunae;     /* idem: fontium in molibus receptis */
+    i32 graminis_renovata;   /* ab initio: gramina denuo petita quia
+                              * lacuna post ea advenit; gramen vetus
+                              * manet dum novum paratum est */
 } TerrenumTesseraeNumeri;
 
 /*

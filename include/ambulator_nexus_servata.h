@@ -11,7 +11,7 @@
  *                scribitur cum -occulta, -ficta, -secundae, -passus
  *                aut -fumus: probationes servatum hominis non tangunt
  *                Personae ceterae iuxta eam sunt (persona-2.volumen
- *                ... persona-8.volumen: ambulator_servata.h); sine
+ *                ... persona-32.volumen: ambulator_servata.h); sine
  *                indice novissima earum luditur
  */
 #ifndef AMBULATOR_NEXUS_SERVATA_H
@@ -22,6 +22,8 @@
 #include "latina.h"
 #include "optiones_ludi.h"
 
+structura Cursus;
+
 nomen structura {
     constans character* possessiones;  /* NIHIL: ut editiones */
 } OptionesServatorum;
@@ -30,5 +32,10 @@ nomen structura {
 OptionesPars
 ambulator_nexus_servata_optiones (
     OptionesServatorum* o);
+
+/* quod lusor habet in plagulam, si quid mutatum est */
+vacuum
+ambulator_nexus_servata_condere (
+    structura Cursus* cursus);
 
 #endif /* AMBULATOR_NEXUS_SERVATA_H */

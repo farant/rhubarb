@@ -192,7 +192,7 @@ harena_merces_scribere (
             peculium_nummi_titulus(pretium));
         _medium(tabula, piscina, MERCIS_Y, merces->peculium.nummi
             >= pretium ? FLAVUS : RUBER, textus);
-        sprintf(textus, "%s. Strike to buy.", peculium_descriptio(res));
+        sprintf(textus, "%s. Attack to buy.", peculium_descriptio(res));
         _medium(tabula, piscina, MERCIS_Y + XI, ALBUS, textus);
     }
 }

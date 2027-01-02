@@ -519,6 +519,20 @@ renderer did not look, so the game went on drawing nothing.
   same hang 16 times BEFORE this renderer existed (9 to 16 December), so
   the renderer is not needed to cause it.
 
+## 2026-12-31: Metal on the iPhone
+
+- `lib/pictrix_ios.m` only includes `lib/pictrix_macos.m`; the few
+  places that differ are `TARGET_OS_IPHONE` inside that file. Edit the
+  Mac file, both follow.
+- On iOS the view's own layer IS the CAMetalLayer (`layerClass` in
+  `lib/fenestra_ios.m`); it is retained, not replaced. Its
+  contentScaleFactor is capped at 2 there (native is 3) for heat.
+- The 2D table keeps its own shape on iOS, centred at full height,
+  instead of being stretched over the whole target as on the Mac. A
+  phone is 19.5:9 and has a camera cutout at one end, so stretching
+  put buttons under it. `pictrix_tabulae_locus` answers accordingly,
+  so callers that ask it (touch, arrows) need nothing.
+
 ## 2027-01-01: Windows binds only what changed between two draws
 
 - `_pictionem_pingere` used to set the WHOLE state for every draw (rule
@@ -536,3 +550,9 @@ renderer did not look, so the game went on drawing nothing.
   quiet runs each): 4.70 -> 4.39 ms per frame; "scaena" 0.39 -> 0.25,
   "umbrae" 0.30 -> 0.19. 45 scripted pictures byte for byte the same.
 - Metal is not changed.
+
+## 2027-01-01 - Metal: what the previous draw bound stays bound
+
+`pictrix_windows.c` has compared each draw with the one before it since the lamp work; `pictrix_macos.m` still set pipeline, buffers, 16 textures and samplers and the material bytes for every draw. It now keeps a `Ligatura` too, empty at the start of every `pictrix_pingere` (the encoder may be new). Material bytes are compared by content.
+
+Mini, processor time per frame, builds run in turn: town at night scene 0.87 to 0.35 ms, sun shadows 0.51 to 0.18, lamp shadows 0.36 to 0.14; walking by day 0.71 to 0.31 and 0.35 to 0.14. 18 pictures byte-identical; suites pictrix, pictrix_ordo and statua_pictrix pass.

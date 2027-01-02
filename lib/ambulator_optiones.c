@@ -10,7 +10,7 @@
 #include <string.h>
 
 #define PARTES_MAXIMAE  XXXII
-#define VIA_MAXIMA      (M - XXXII)   /* titulus plagulae sequitur */
+#define OPTIONIS_VIA_MAXIMA  (M - XXXII)   /* titulus plagulae sequitur */
 
 hic_manens constans OptioLudi OPTIONES_FENESTRA[] = {
     { "-fenestra", OPTIO_VEXILLUM,
@@ -167,6 +167,7 @@ _partes (
     partes[n++] = ambulator_nexus_scansio_optiones(&o->scansio);
     partes[n++] = ambulator_nexus_unda_optiones(&o->unda);
     partes[n++] = ambulator_nexus_charta_optiones(&o->charta);
+    partes[n++] = ambulator_nexus_tactus_optiones(&o->tactus);
     partes[n++] = ambulator_nexus_persona_optiones(&o->persona);
     partes[n++] = ambulator_nexus_tempus_optiones(&o->tempus);
     partes[n++] = ambulator_nexus_aura_optiones(&o->aura);
@@ -201,7 +202,7 @@ _communia_perficere (
             : PASSUS_FIXUS_ORDINARIUS);
     }
     si (   o->cursus.capturarum_basis
-        && strlen(o->cursus.capturarum_basis) >= VIA_MAXIMA)
+        && strlen(o->cursus.capturarum_basis) >= OPTIONIS_VIA_MAXIMA)
     {
         strcpy(causa->textus, "-capturae-via: the path is too long");
         redde FALSUM;

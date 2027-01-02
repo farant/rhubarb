@@ -50,8 +50,9 @@
  * (possessiones.charta, possessiones.charta_insulae); XI: optima in
  * circulis undae (possessiones.circuli); XII: experientia in gradum
  * proximum (possessiones.experientia; gradus ipse in
- * possessiones.artes est) */
-#define POSSESSIONES_GRADUS  XII
+ * possessiones.artes est); XIII: ornatus personae
+ * (possessiones.ornatus) */
+#define POSSESSIONES_GRADUS  XIII
 
 /* ubi lusor in mundo ultimum stetit. Centesimae et gradus integri: idem
  * locus eandem lineam dat */
@@ -96,6 +97,8 @@ nomen structura {
         ChartaMemoria charta;          /* quid in insula vetere notum */
         ChartaMemoria charta_insulae;  /* et in nova */
           CirculiNota circuli;         /* optima in circulis undae */
+                  s32 ornatus;         /* I: ornatus personae mutatus
+                            * (ornatus_lusoris.h); ZEPHYRUM: ut facta */
 } Possessiones;
 
 nomen structura PossessionesServatae PossessionesServatae;   /* opacum */

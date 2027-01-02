@@ -375,6 +375,37 @@ _sectio_materia (
                     == ZEPHYRUM);
     }
     CREDO_VERUM (_calor(&m.tegulae.color) > XL);
+    CREDO_AEQUALIS_I32 (m.semen, VII);
+    /* lapis inventus: ordo quisque satis latum habet, fines in
+     * iuncturis (obscuris), medius clarior */
+    per (k = ZEPHYRUM; k < XVI; k++)
+    {
+        f32 s0;
+        f32 s1;
+        i32 j;
+        i32 lumen[II];
+
+        oppidum_operis_lapidem(m.semen, (s32)k - VIII, 0.985f, k, &s0,
+            &s1);
+        CREDO_VERUM ((s1 - s0) * OPPIDUM_OPERIS_TEGULA_S > 0.98f);
+        CREDO_VERUM ((s1 - s0) * OPPIDUM_OPERIS_TEGULA_S < 1.45f);
+        per (j = ZEPHYRUM; j < II; j++)
+        {
+            f32 s    = j ? (s0 + s1) * 0.5f : s0;
+            i32 x    = (i32)((s + 1.0f) * (f32)OPPIDUM_MATERIA_LATUS
+                + 0.5f) % OPPIDUM_MATERIA_LATUS;
+            i32 y    = (k % VIII) * LXIV + XXXII;
+            i32 v;
+
+            lumen[j] = ZEPHYRUM;
+            per (v = ZEPHYRUM; v < XVI; v++)
+            {
+                lumen[j] += m.opus.color.pixela[((y + v)
+                    * OPPIDUM_MATERIA_LATUS + x) * IV];
+            }
+        }
+        CREDO_VERUM (lumen[ZEPHYRUM] + CC < lumen[I]);
+    }
     /* eadem forma cum materiis et sine eis */
     n = oppidum_statuas_struere(piscina, o, NIHIL, NIHIL,
         OPPIDUM_GRADUUM, nudae);

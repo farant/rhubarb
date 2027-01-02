@@ -1311,9 +1311,13 @@ quadrum_curare (
         redde quadrum_tollere(m);
     }
     sprintf(clavis,
-        "%.64s|%d|%d|%d|%d|%d|%d|%d|%d|%d|%ux%u|%d|%d|%d|%d|%d|%d|%d|"
+        "%.*s|%d|%d|%d|%d|%d|%d|%d|%d|%d|%ux%u|%d|%d|%d|%d|%d|%d|%d|"
         "%d|%d",
-        m->sigillum_personae.mensura >= LXIV
+        /* figurae propriae sigillum breve habent ("domi:fox"): et id
+         * quadrum mutat, ne statua iam dimissa locata maneat */
+        (integer)(m->sigillum_personae.mensura < LXIV
+            ? m->sigillum_personae.mensura : LXIV),
+        m->sigillum_personae.mensura > ZEPHYRUM
             ? (constans character*)m->sigillum_personae.datum : "",
         (integer)m->humi_modus,
         (integer)(m->lusor.corpus.x * 1000.0f),

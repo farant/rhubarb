@@ -124,6 +124,36 @@
       <vexillum! (>-framework GameController
       <vexillum! (>-framework Foundation
     </regula>
+    <regula obiectum="fenestra_ios">
+      <vexillum! (>-framework UIKit
+      <vexillum! (>-framework QuartzCore
+      <vexillum! (>-framework Foundation
+      <vexillum! (>-framework CoreFoundation
+      <vexillum! (>-framework CoreGraphics
+    </regula>
+    <regula obiectum="introitus_ios">
+      <vexillum! (>-framework UIKit
+      <vexillum! (>-framework Foundation
+    </regula>
+    <regula obiectum="pictrix_ios">
+      <vexillum! (>-framework Metal
+      <vexillum! (>-framework QuartzCore
+      <vexillum! (>-framework UIKit
+      <vexillum! (>-framework Foundation
+    </regula>
+    <regula obiectum="auditus_ios">
+      <vexillum! (>-framework AudioToolbox
+      <vexillum! (>-framework AVFAudio
+      <vexillum! (>-framework UIKit
+      <vexillum! (>-framework Foundation
+    </regula>
+    <regula obiectum="moderamen_fons_ios">
+      <vexillum! (>-framework GameController
+      <vexillum! (>-framework Foundation
+    </regula>
+    <regula obiectum="telephoni_status_ios">
+      <vexillum! (>-framework Foundation
+    </regula>
     <regula obiectum="testa_ios">
       <vexillum! (>-framework UIKit
       <vexillum! (>-framework QuartzCore

@@ -39,6 +39,10 @@ hic_manens constans FiguraDomestica FIGURAE[] = {
     { "meerkat", "statuae/meerkat.glb", NIHIL, NIHIL, 0.0f, NIHIL },
     { "salamander", "statuae/salamander.glb", NIHIL, NIHIL, 0.0f,
       NIHIL },
+    { "arctic_fox", "statuae/arctic_fox.glb", NIHIL, NIHIL, 0.0f,
+      NIHIL },
+    { "dragon_wizard", "statuae/dragon_wizard.glb", NIHIL, NIHIL, 0.0f,
+      NIHIL },
     { "unicorn", "statuae/unicorn.glb", NIHIL, NIHIL, 0.0f, NIHIL }
 };
 

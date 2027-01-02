@@ -215,6 +215,9 @@ nomen structura {
             f32  personae_z;
             f32  personae_velox;    /* lenita */
            Sors  sors;
+    /* corpora aliena (viatores) quibus vicani cedunt; vocantis */
+    constans VitaSpectator* hospites;
+                       s32  hospitum;
 } IncolaVita;
 
 /*
@@ -239,6 +242,14 @@ incola_vitam_agere (
                 IncolaVita* v,
                        f32  dt,
     constans VitaSpectator* spectator);
+
+/* @hospites vivant quamdiu vita; vocans loca eorum quoque quadro mutat.
+ * Qui via clausa diu haeret, hospitem ut vicanum praeterit */
+vacuum
+incola_vitae_hospites_dare (
+                IncolaVita* v,
+    constans VitaSpectator* hospites,
+                       s32  numerus);
 
 /* quis @index-tus huius vici sit: ordo ex semine, pauci noti primi */
 vacuum

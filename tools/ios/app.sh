@@ -3,7 +3,8 @@
 # aedilis (--varians ios,posix: lib/testa_ios.m per testa.h) -> xcrun
 # clang -> <X>.app (Info.plist ex tools/ios/Info.forma.plist) -> codesign
 # -> simctl (simulator) aut devicectl (telephonum). Sine projecto Xcode
-# (D3). Frater apk.sh.
+# (D3). Frater apk.sh. LUDI machinae (introitus.h loco testa.h, ut
+# tools/vorago.c): eadem via, situs transversus, -fumus nullus.
 #
 # Usus: ./tools/ios/app.sh <apps/X/X.c> [-simulator | -tabula] [-currere]
 #                          [-fumus] [-servare]
@@ -137,6 +138,12 @@ VFLAGS=(-O2 -DBR_ENABLE_INTRINSICS=1 -DSQLITE_ENABLE_FTS5 -DSQLITE_THREADSAFE=0
     -DSQLITE_OMIT_DEPRECATED -DSQLITE_DEFAULT_WAL_SYNCHRONOUS=1)
 
 # --- constructio -------------------------------------------------------
+# plagula provenientiae generata est (clonus novus eam non habet)
+if grep -q "build/fabrica/provenientia/$TITULUS.c" "$FONS"; then
+    ./tools/provenientia_scribere.sh "$TITULUS" "bin/$TITULUS" \
+        > "$D/provenientia.log" 2>&1 \
+        || { tail -5 "$D/provenientia.log" >&2; apparatus "provenientia $TITULUS"; }
+fi
 PARTES=$(bin/aedilis "$FONS" --varians ios,posix --partes 2>&1) \
     || apparatus "aedilis fracta: $PARTES"
 NEXUS=$(bin/aedilis "$FONS" --varians ios,posix --nexus 2>&1) \
@@ -155,16 +162,30 @@ if [ "$SCOPUS" = divulgatio ]; then
 fi
 OBIECTA=$(printf '%s\n' "$PARTES" | awk -F'\t' '$1 == "O" {print $2}')
 VENDITI=$(printf '%s\n' "$PARTES" | awk -F'\t' '$1 == "V" {print $2}')
-printf '%s\n' "$OBIECTA" | grep -qx 'lib/testa_ios.m' \
-    || fractum "lib/testa_ios.m non in clausura ($FONS testa.h includit?)"
+# LUDUS: principale per introitus.h (ansa propria, Metal), non testa
+LUDUS=0
+if printf '%s\n' "$OBIECTA" | grep -qx 'lib/introitus_ios.m'; then
+    LUDUS=1
+    [ "$FUMUS" = 0 ] || apparatus "-fumus testae est, non ludi ($FONS)"
+else
+    printf '%s\n' "$OBIECTA" | grep -qx 'lib/testa_ios.m' \
+        || fractum "nec lib/testa_ios.m nec lib/introitus_ios.m in clausura ($FONS testa.h aut introitus.h includit?)"
+fi
 OBJ=()
 # OBIECTA: viae sine spatiis (aedilis), ergo verba nuda
+# simul IOS_SIMUL (ordinarium IV): clausura ludi CCC plagulas habet
+{
+    echo '#!/bin/bash'
+    echo 'o="$1/obiecta/$(printf %s "$2" | tr / _).o"'
+    printf '%q ' "${CC[@]}" "${VEXILLA[@]}"
+    echo '-c "$2" -o "$o" > "$o.log" 2>&1 || { tail -15 "$o.log" >&2; echo "compilatio $2" >&2; exit 255; }'
+} > "$D/compilare.sh"
 for f in "$FONS" $OBIECTA; do
-    o="$D/obiecta/$(printf '%s' "$f" | tr '/' '_').o"
-    "${CC[@]}" "${VEXILLA[@]}" -c "$f" -o "$o" >> "$D/compilatio.log" 2>&1 \
-        || { tail -15 "$D/compilatio.log" >&2; fractum "compilatio $f"; }
-    OBJ+=("$o")
-done
+    printf '%s\n' "$f"
+    OBJ+=("$D/obiecta/$(printf '%s' "$f" | tr '/' '_').o")
+done > "$D/fontes.txt"
+xargs -P "${IOS_SIMUL:-4}" -n 1 bash "$D/compilare.sh" "$D" < "$D/fontes.txt" \
+    || fractum "compilatio (vide supra)"
 for v in $VENDITI; do
     o="$D/obiecta/v_$(basename "$v" .c).o"
     "${CC[@]}" "${VFLAGS[@]}" -c "$v" -o "$o" >> "$D/compilatio.log" 2>&1 \
@@ -184,6 +205,62 @@ done <<< "$NEXUS"
 sed -e "s/@TITULUS@/$TITULUS/g" -e "s/@INVOLUCRUM@/$INVOLUCRUM/g" \
     -e "s/@PLATFORMA@/$PLATFORMA/g" -e "s/@VERSIO@/$VERSIO/g" \
     -e "s/@AEDIFICATIO@/$AEDIFICATIO/g" tools/ios/Info.forma.plist > "$APP/Info.plist"
+if [ "$LUDUS" = 1 ]; then
+    # ludus: situs transversus uterque, scaena propria, sine linea status
+    PB=/usr/libexec/PlistBuddy
+    "$PB" -c "Set :UISupportedInterfaceOrientations:0 UIInterfaceOrientationLandscapeRight" \
+        -c "Add :UISupportedInterfaceOrientations:1 string UIInterfaceOrientationLandscapeLeft" \
+        -c "Set :UIApplicationSceneManifest:UISceneConfigurations:UIWindowSceneSessionRoleApplication:0:UISceneDelegateClassName IntroitusScaena" \
+        -c "Add :GCSupportsControllerUserInteraction bool true" \
+        -c "Add :GCSupportedGameControllers array" \
+        -c "Add :GCSupportedGameControllers:0:ProfileName string ExtendedGamepad" \
+        -c "Add :UIStatusBarHidden bool true" "$APP/Info.plist" > /dev/null \
+        || fractum "claves ludi in Info.plist poni nequeunt"
+fi
+# res et argumenta ludi (tools/ios/ludi/<X>.txt): introitus_ios.m radicem
+# rerum (RHUBARB_ASSETS) et directoria 'radix' inde ponit
+CATALOGUS_LUDI="tools/ios/ludi/$TITULUS.txt"
+if [ "$LUDUS" = 1 ] && [ -f "$CATALOGUS_LUDI" ]; then
+    RES_RADIX="${RHUBARB_ASSETS:-../rhubarb-assets}"
+    "$PB" -c "Add :IntroitusArgumenta array" "$APP/Info.plist" > /dev/null \
+        || fractum "IntroitusArgumenta poni nequeunt"
+    while read -r genus quid; do
+        case "$genus" in
+            ""|"#"*) ;;
+            argumentum)
+                "$PB" -c "Add :IntroitusArgumenta: string $quid" "$APP/Info.plist" \
+                    > /dev/null || fractum "argumentum $quid" ;;
+            radix)
+                mkdir -p "$APP/radix/$(dirname "$quid")" \
+                    && cp -R "$quid" "$APP/radix/$quid" || fractum "radix $quid" ;;
+            res)
+                mkdir -p "$APP/res/$(dirname "$quid")" \
+                    && cp "$RES_RADIX/$quid" "$APP/res/$quid" \
+                    || apparatus "res $RES_RADIX/$quid deest" ;;
+            copia)
+                mkdir -p "$APP/copia/$(dirname "$quid")" \
+                    && cp "$RES_RADIX/$quid" "$APP/copia/$quid" \
+                    && chmod u+w "$APP/copia/$quid" \
+                    || apparatus "copia $RES_RADIX/$quid deest" ;;
+            sonus)
+                secundae=
+                case "$quid" in *" "*) secundae="${quid##* }"; quid="${quid%% *}" ;; esac
+                mkdir -p "$APP/res/$(dirname "$quid")" \
+                    && afconvert -f WAVE -d LEI16@24000 -c 1 --mix \
+                        "$RES_RADIX/$quid" "$APP/res/$quid" > /dev/null \
+                    || apparatus "sonus $RES_RADIX/$quid"
+                # ludus plus non legit (sonus_ambiens.c): ceterum tondetur
+                [ -z "$secundae" ] || python3 -I -c 'import sys, wave
+via, n = sys.argv[1], int(sys.argv[2])
+with wave.open(via) as w:
+    p, x = w.getparams(), w.readframes(n * w.getframerate())
+with wave.open(via, "wb") as w:
+    w.setparams(p); w.writeframes(x)' "$APP/res/$quid" "$secundae" \
+                    || apparatus "sonus $quid tonderi nequit" ;;
+            *) fractum "$CATALOGUS_LUDI: genus '$genus' ignotum" ;;
+        esac
+    done < "$CATALOGUS_LUDI"
+fi
 plutil -lint "$APP/Info.plist" > /dev/null || fractum "Info.plist invalidum"
 printf 'APPL????' > "$APP/PkgInfo"
 # icon (testa-ios C2 T3): apps/<app>/icon.png (quadratum; latus MXXIV
@@ -191,6 +268,8 @@ printf 'APPL????' > "$APP/PkgInfo"
 # (icones_amplificare) -> catalogus
 # AppIcon -> Assets.car per actool (Apple; D6) -> claves in Info.plist
 ICON="$(dirname "$FONS")/icon.png"
+# ludus sine directorio proprio (tools/X.c): tools/ios/icones/X.png
+[ "$LUDUS" = 1 ] && ICON="tools/ios/icones/$TITULUS.png"
 if [ -f "$ICON" ]; then
     if ! bin/icones_instrumentum 2>&1 | grep -q amplificare; then
         ./compile_tools.sh icones_instrumentum > "$D/icones.log" 2>&1 \

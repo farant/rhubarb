@@ -5,7 +5,8 @@
 
 /* portata: telum vulpis et cuniculae 1.6 attingit, ceterorum manus aut
  * tela 1.0 ad 1.4. Vulpes, cunicula, procyon, fungus, suricata,
- * salamandra, unicornis domi facti sunt (heros_plagula.h) */
+ * salamandra, alopex, draco, unicornis domi facti sunt
+ * (heros_plagula.h) */
 hic_manens constans PersonaLudi PERSONAE[PERSONAE_LUDI] = {
     { "fox", "Fox tinkerer", "statuae/fox-remade.glb", 0.0f,
       "fox-remade" },
@@ -25,6 +26,10 @@ hic_manens constans PersonaLudi PERSONAE[PERSONAE_LUDI] = {
       "meerkat" },
     { "salamander", "Salamander smith", "statuae/salamander.glb", 0.0f,
       "salamander" },
+    { "arctic-fox", "Arctic fox", "statuae/arctic_fox.glb", 0.0f,
+      "arctic_fox" },
+    { "dragon-wizard", "Dragon wizard", "statuae/dragon_wizard.glb",
+      0.0f, "dragon_wizard" },
     { "unicorn", "Unicorn", "statuae/unicorn.glb", 0.0f, "unicorn" }
 };
 
@@ -39,6 +44,22 @@ hic_manens constans TitulusPrior PRIORES[III] = {
     { "procyon", "raccoon" },
     { "fungus", "mushroom" }
 };
+
+hic_manens constans character* constans NOMINA[PERSONARUM_NOMINA] = {
+    "Hazel", "Juniper", "Bramble", "Clover", "Pip", "Moss", "Willow",
+    "Barnaby", "Poppy", "Fergus", "Nettle", "Otis", "Marigold", "Rowan",
+    "Thistle", "Basil", "Maple", "Finn", "Clementine", "Bertram",
+    "Fern", "Humphrey", "Sorrel", "Tilly", "Gus", "Primrose", "Wren",
+    "Oakley", "Biscuit", "Felix", "Daisy", "Bartholomew", "Flow",
+    "Turnip", "Rutabaga", "Crumbles", "Freckles", "Hockey", "Nubs"
+};
+
+constans character*
+nomen_personae (
+    i32 index)
+{
+    redde index < PERSONARUM_NOMINA ? NOMINA[index] : NIHIL;
+}
 
 constans PersonaLudi*
 persona_ludi (

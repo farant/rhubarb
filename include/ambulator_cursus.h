@@ -36,6 +36,7 @@
 #include "ambulator_lapides.h"
 #include "ambulator_lumina.h"
 #include "ambulator_mundi.h"
+#include "ambulator_nexus_oves.h"
 #include "ambulator_officina.h"
 #include "ambulator_oppidum.h"
 #include "ambulator_pedes.h"
@@ -50,6 +51,7 @@
 #include "ambulator_sermones.h"
 #include "ambulator_servata.h"
 #include "ambulator_stelae.h"
+#include "ambulator_tactus.h"
 #include "ambulator_unda.h"
 #include "ambulator_vallis.h"
 #include "ambulator_viae.h"
@@ -71,6 +73,8 @@
 #include "charta_visus.h"
 #include "commentarius.h"
 #include "commentarius_onus.h"
+#include "cucullus_lusoris.h"
+#include "lucerna_lusoris.h"
 #include "fenestra.h"
 #include "filum.h"
 #include "genitores.h"
@@ -91,6 +95,7 @@
 #include "oppidum_locus.h"
 #include "oppidum_munia.h"
 #include "orbis_terrenum.h"
+#include "ornatus_lusoris.h"
 #include "otium_lusoris.h"
 #include "pannus_lusoris.h"
 #include "piscina.h"
@@ -124,6 +129,9 @@
 #define MERCATORIS_OCULI   0.4f   /* sub puncto bullae eius */
 #define VOLUMEN_COLLECTIO    "assets__ambulator"
 #define VOLUMEN_ORDINARIUM   "volumina/mundus.volumen"
+/* bulla moderaminis ut signum: BITUM(INFERA) */
+#define BITUM(b)  ((i32)I << MODERAMEN_BULLA_##b)
+#define NUMMI_CONSPICUI      4.0f     /* secundae post captas */
 #define MORA_QUADRI          XVI      /* ms */
 #define VIA_MAXIMA           M
 #define MENSURA_PISCINAE     (XVI * MXXIV * MXXIV)
@@ -174,10 +182,6 @@
                               + TERRENUM_TESSERAE_OPERA_MAXIMA \
                               + TERRENUM_LONGINQUA_MAXIMAE \
                               + TERRENUM_LONGINQUA_MAXIMAE)
-/* oves: scala ad formam personae (alta II) relata; radius circa
- * personam intra quem greges vivunt */
-#define OVIS_SCALA           0.55f
-#define OVIUM_RADIUS         90.0f
 /* ora ulteriora quaerenda: puncta per quadrum */
 #define CORVORUM_PUNCTA      VI
 /* ROGATIONES: ambulator currens in portu locali (127.0.0.1 tantum)
@@ -226,7 +230,7 @@ nomen enumeratio {
     PARTES_INDICIS
 } ParsIndicis;
 
-nomen structura {
+nomen structura Cursus {
                 Piscina* piscina;
     InternamentumChorda* intern;
                 Volumen* volumen;
@@ -382,16 +386,8 @@ nomen structura {
                 integer  argumentorum;       /* linea mandati */
               character** argumenta;
                     f32  nubes_coactae;      /* -nubes; infra 0: ex aura */
-    /* oves (grex.h): NIHIL = nullae */
-                   Grex* oves;
-          TerrenumRegio  regio_ovium;
-        constans Statua* ovis;
-            MundusForma  ovis_forma;
-     StereometriaMatrix* ovis_matrices;
-                    s32  ovis_cycli[VI];   /* per GrexStatus */
-                    s64  oves_mora;        /* ms ad curam proximam */
-                    i32  oves_pictae;      /* quadro ultimo */
-                    i32  oves_maximae;
+    /* OVES (ambulator_nexus_oves.h) */
+         AmbulatorOves oves;
     /* dies et nox (-hora, -dies, claves t T): FALSUM = lux fixa */
                     b32 horologium;
     /* clavis n: lux specularis (materiae physicae) tollitur */
@@ -409,6 +405,8 @@ nomen structura {
     /* PICTURA SIMPLEX (pictura_constitutio.h; clavis F3, index
      * personarum, -tuber) */
                     b32  tuber;           /* nunc valet */
+                    b32  media;           /* item, si non tuber */
+                    b32  media_levis;     /* optio: media telephoni */
                     f32  acuminis_scala;  /* nunc valet; I: plena */
                     s32  luminis_datum;   /* -lumen; -I: ex tabula */
                     b32  qualitas_data;   /* -qualitas vincit */
@@ -437,6 +435,9 @@ nomen structura {
                     f32  suspicere;       /* gradus, 0: non */
                     f32  specula;         /* unitates, 0: non */
         ModeramenFictum  fictum;         /* -ficta */
+        AmbulatorTactus  tactus;         /* digiti in vitro */
+       AmbulatorMensura  mensura;        /* -tactus */
+                    s64  initium_ms;     /* cursus coeptus */
             Itinerarium* itinerarium;    /* -ficta @VIA, aut NIHIL */
               character  itineris_imago[LXIV];  /* petita, sine .png */
               Signatura  signatura;      /* -signatura */
@@ -468,7 +469,6 @@ nomen structura {
       AmbulatorOfficina officina;
     /* tabula communis: mores modulorum et quae additamenta mutant */
     AmbulatorConstitutio constitutio;
-                     b32 oves_plenae;     /* -oves 2: mensura */
     /* LIMACES ET CERTAMEN (ambulator_pugna.h; -pugna) */
                       b32  pugna_valet;
            AmbulatorPugna  pugna;
@@ -557,11 +557,13 @@ nomen structura {
      * ludi non possunt, hortus clausus est */
        constans character* sarcina;
        constans character* litterae;     /* fons in ea */
-    /* HORTUS LAPIDUM (hortus_pictura.h): ex indice aperitur, in
-     * indicem reditur. Dum in_horto et in_electione verum manet */
+    /* HORTUS LAPIDUM (hortus_pictura.h): ex indice aperitur et in
+     * indicem reditur (tum in_electione quoque verum manet), aut e
+     * mundo per rotam, et in mundum: persona interim stat */
                       b32  hortus_petitur;
                       b32  in_horto;
             HortusPictura* hortus;
+           OrnatusLusoris  ornatus;     /* cucullus et similia */
                  Eruditio  eruditio_horti;     /* cum -kana: ficta */
                       b32  electio_lusa;       /* mundus iam ab alia
                                                 * persona calcatus */
@@ -618,6 +620,9 @@ nomen structura {
        StereometriaVector ansa;            /* ianuae quam persona adit */
                       b32 ansa_petitur;
              OtiumLusoris* otium;      /* diu stans aliquid agit */
+          CucullusLusoris cucullus;     /* pictura ornatus */
+           LucernaLusoris lucerna;      /* quam persona gerit */
+       constans character* persona_titulus;  /* PersonaLudi; NIHIL */
        StereometriaVector  mercatoris_oculi;
     /* SCANSIO (ambulator_scansio.h): in aere, bulla saltus tenta,
      * versus murum */
@@ -682,5 +687,31 @@ vacuum
 ambulator_quietem_numerare (
     Cursus* cursus,
        b32  structum);
+
+/* mus videtur dum lapis luditur aut charta patet */
+vacuum
+ambulator_cursorem_ponere (
+    Cursus* cursus,
+       b32  videtur);
+
+/* in unda, in machina volante, in muro: nec emit nec mercem spectat */
+b32
+ambulator_vehitur (
+    constans Cursus* cursus);
+
+/* VERUM si scaena nunc nivalis est (-nix coacta, scaena praevia
+ * nivalis, aut hiems in terra) */
+b32
+ambulator_nix_adest (
+    constans Cursus* cursus);
+
+f64
+ambulator_secundae_ludi (
+    Cursus* cursus);
+
+/* corpus personae; NIHIL si non posita est aut intus est */
+constans MundusCorpus*
+ambulator_corpus_foris (
+    constans Cursus* cursus);
 
 #endif /* AMBULATOR_CURSUS_H */

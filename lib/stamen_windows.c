@@ -90,6 +90,23 @@ stamen_iungere (
     free(s);
 }
 
+b32
+stamen_summittere (
+    Stamen* s,
+        b32 summissum)
+{
+    redde s && SetThreadPriority(s->ansa, summissum
+        ? THREAD_PRIORITY_BELOW_NORMAL : THREAD_PRIORITY_NORMAL);
+}
+
+b32
+stamen_summissum (
+    vacuum)
+{
+    redde GetThreadPriority(GetCurrentThread())
+        == THREAD_PRIORITY_BELOW_NORMAL;
+}
+
 memoriae_index
 stamen_currens (
     vacuum)

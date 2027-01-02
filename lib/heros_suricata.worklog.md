@@ -54,3 +54,12 @@ a long-idle move once the kit has them; until then its notes are only here:
   clothes" (somersault, sit, get_up, ledge_climb, wall_lunge_up). It
   measures the stiff tube, not the cloth. The pictures of somersault,
   sit and get_up show no leg through the cloth.
+
+## 2027-01-01 - two long-idle moves
+
+- "speculatur" and "sibilat" are `<otium>` elements in heroes/meerkat.stml.
+- The common idle plants the staff (baculum mode 2), the telescope look
+  needs mode 1. A mode change is not blended, so the move itself begins
+  and ends with the direction of the planted staff (-0.05 -0.99 0.09).
+- Whistle at the mouth: focale 0 0.13 0.99. Steeper than that it goes
+  through the face.

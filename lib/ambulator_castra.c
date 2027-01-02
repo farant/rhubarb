@@ -258,16 +258,34 @@ _indicem_curare (
                        f32  z)
 {
     constans CastraCella* c = &a->index.cellae[a->index.quaesita];
+                Opifices* opifices;
 
     si (a->index.quaeritur)
     {
         regio = castella_loca_cellae(a->sedes, regio, CASTRA_CELLA,
             c->cella_x, c->cella_z);
     }
-    si (regio)
+    si (!regio)
     {
-        (vacuum)castra_indicem_curare(&a->index, regio, x, z);
+        redde;
     }
+    opifices = castella_loca_opifices(a->sedes);
+    si (   a->index.quaeritur
+        && (opifices || quaestio_operis_currit(&a->opus)))
+    {
+        CastraResponsum r;
+
+        memset(&r, ZEPHYRUM, magnitudo(r));
+        memcpy(&r.quaesitio, &a->index.quaesitio,
+            magnitudo(r.quaesitio));
+        si (quaestio_operis_gradui(&a->opus, opifices, a->sedes,
+            castra_responsum_quaerere, &r, magnitudo(r), regio))
+        {
+            (vacuum)castra_responsum_ponere(&a->index, &r);
+        }
+        redde;
+    }
+    (vacuum)castra_indicem_curare(&a->index, regio, x, z);
 }
 
 vacuum
@@ -356,6 +374,14 @@ _tabernam_aperire (
 }
 
 b32
+ambulator_castra_ad_mercem (
+    constans AmbulatorCastra* a)
+{
+    redde a->valet && a->proxima != ZEPHYRUM
+        && a->mercatura.ad_mercem != MERCATURA_NULLA;
+}
+
+b32
 ambulator_castra_emere (
            AmbulatorCastra* a,
                   Peculium* peculium,
@@ -367,8 +393,7 @@ ambulator_castra_emere (
     b32 nova;
 
     *emptum = FALSUM;
-    si (   !a->valet || a->proxima == ZEPHYRUM
-        || a->mercatura.ad_mercem == MERCATURA_NULLA)
+    si (!ambulator_castra_ad_mercem(a))
     {
         redde FALSUM;
     }
@@ -640,11 +665,12 @@ ambulator_castra_pingere (
     {
         redde FALSUM;
     }
-    ambulator_nummos_pingere(peculium, md, x, y, latitudo);
+    ambulator_nummos_pingere(peculium, md, x, bulla ? y
+        : y + AMBULATOR_NUMMI_SUB_BULLIS, latitudo);
     lineae = mercatura_textus(&a->mercatura, peculium, mores, &t);
     per (k = ZEPHYRUM; k < lineae; k++)
     {
-        si (k == I)
+        si (k == I && bulla)
         {
             sprintf(linea, "%s. %s Buy", t.lineae[k], bulla);
         }

@@ -75,6 +75,13 @@ hortus_notitia (
                 HortusPictura* p,
     constans ModeramenNotitia* notitia);
 
+/* quid ad pedem scribatur, bullae an claves: statim ut vocans novit;
+ * postea quod homo tangit valet */
+vacuum
+hortus_per_moderamen_ponere (
+    HortusPictura* p,
+              b32  per_moderamen);
+
 /* FALSUM: lusor foras exiit (velum iam nigrum est) */
 b32
 hortum_agere (

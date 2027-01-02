@@ -42,12 +42,15 @@
 #include "statua.h"
 #include "statua_locatae.h"
 #include "statua_pictura.h"
+#include "quaestio_operis.h"
 #include "terrenum.h"
 
 /* tentoria diversa: struuntur cum primum opus est, deinde manent */
 #define AMBULATOR_CASTRA_TENTORIA  XX
 /* tabernae quarum venditiones memoria tenentur */
 #define AMBULATOR_CASTRA_TABERNAE  XVI
+/* bullae vitri summum tenent: nummi tanto infra stant */
+#define AMBULATOR_NUMMI_SUB_BULLIS XVI
 
 nomen structura {
               b32  structum;
@@ -68,6 +71,7 @@ nomen structura {
     /* castella ex semine: loca ab itinere non pendent (aut NIHIL:
      * regio data ipsa) */
            CastellaLoca* sedes;
+         QuaestioOperis  opus;
      AmbulatorTentorium  tentoria[AMBULATOR_CASTRA_TENTORIA];
         MercatorPictura  mercator;
           MercesPictura  merces;
@@ -148,6 +152,11 @@ ambulator_castra_emere (
                        s32  plena,
                        b32* emptum);
 
+/* ad mercem nondum venditam stat: bulla ictus emet */
+b32
+ambulator_castra_ad_mercem (
+    constans AmbulatorCastra* a);
+
 /* nummi peculii supra dextra */
 vacuum
 ambulator_nummos_pingere (
@@ -158,7 +167,7 @@ ambulator_nummos_pingere (
                   s32  latitudo);
 
 /* prope castra: nummi, merx apud quam stat, nuntius. @bulla: qua
- * emitur. VERUM: nummi picti */
+ * emitur, aut NIHIL (bulla in vitro ipsa dicit). VERUM: nummi picti */
 b32
 ambulator_castra_pingere (
     constans AmbulatorCastra* a,

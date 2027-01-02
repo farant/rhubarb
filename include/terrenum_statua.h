@@ -120,6 +120,38 @@ terrenum_statuam_rupis_struere (
                           Piscina* piscina);
 
 /*
+ * terrenum_statuam_lenis_struere - idem, sed solum LENITER in rupem
+ * transit: clivus cuiusque faciei cum vicinis miscetur (lenis), a
+ * TERRENUM_LENIS_IMUS ad TERRENUM_LENIS_SUMMUS color soli in @medium
+ * vertitur, et tegula rupis demum a SUMMO incipit. Ita facies singula
+ * praerupta inter mitiores non exsilit. Formae, gressus et clivus
+ * TERRENUM_RUPIS_CLIVUS aliorum non mutantur: color solus.
+ *
+ * @medius: color rupis medius (terrenum_rupis_color_medius); NIHIL,
+ *          aut materia rupis nulla: ut terrenum_statuam_rupis_struere
+ */
+#define TERRENUM_LENIS_IMUS    1.1f
+#define TERRENUM_LENIS_SUMMUS  2.1f
+
+Statua*
+terrenum_statuam_lenis_struere (
+           constans TerrenumRegio* regio,
+                              f32  x0,
+                              f32  z0,
+                              f32  latus,
+                              f32  passus,
+    constans TerrenumRupesMateria* rupes,
+                     constans f32* medius,
+                          Piscina* piscina);
+
+/* color tegulae medius (in luce lineari), sRGB 0 .. 255. FALSUM:
+ * tegula nulla, @rgb intactum */
+b32
+terrenum_rupis_color_medius (
+    constans TerrenumRupesMateria* rupes,
+                              f32* rgb);
+
+/*
  * terrenum_statuam_longinquam_struere - quadratum regionis ut RES
  * LONGINQUA (project-specs/longinqua-spec.md gradus I): solum SOLUM,
  * @facies facies in latere, sine aqua, sine rebus (arbores, saxa,

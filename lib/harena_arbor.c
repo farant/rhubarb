@@ -352,6 +352,7 @@ harena_arbor_experientiam_pingere (
     {
         redde;
     }
+    y = harena_scriptura_summum(s, y);
     /* linea tarda: gradum monstrat quem ipsa iam attigit */
     gradus  = (s32)(visus->plenitudo + 0.004f);
     pars    = visus->plenitudo - (f32)gradus;

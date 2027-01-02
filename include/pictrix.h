@@ -7,7 +7,8 @@
  *
  * Corpora, variantes aedilis:
  *   - Windows (lib/pictrix_windows.c): Direct3D XI.
- *   - macOS (lib/pictrix_macos.m): Metal.
+ *   - macOS et iOS (lib/pictrix_macos.m): Metal. In iOS tabula II
+ *     dimensionum formam suam servat (margines, non distorta).
  *   - ceteri (lib/pictrix_posix.c): creare NIHIL reddit - vocans
  *     pictore vetere (fenestra_praesentare_pixela) pergit.
  *

@@ -4,6 +4,7 @@
 #include <string.h>
 
 #define SCALA_MUNDI  0.5525f    /* 3.62 -> 2.00 */
+#define CUCULLI_RATIO  1024.0f  /* potentia duorum: exacta */
 
 nomen structura {
     constans character* titulus;
@@ -58,6 +59,7 @@ hic_manens constans Os OSSA[HEROIS_ARTICULI] = {
     { "favilla", HEROIS_CORPUS, { 0.42f, 2.50f, -0.02f } },
     { "flamma", HEROIS_FAVILLA, { 0.43f, 2.60f, -0.07f } },
     { "rutabulum", HEROIS_MANUS_SINISTRA, { 0.42f, 1.42f, 0.0f } },
+    { "cucullus", HEROIS_CORPUS, { 0.0f, 2.60f, -0.30f } },
     { "pallium", HEROIS_CORPUS, { 0.0f, 2.42f, -0.27f } },
     { "sinus_sin", HEROIS_ANTEBRACCHIUM_SINISTRUM,
         { 0.42f, 1.78f, 0.0f } },
@@ -198,6 +200,47 @@ heros_partes_celare (
     {
         _contrahere(&matrices[HEROIS_BACULUM_SARCINAE]);
     }
+}
+
+b32
+heros_cucullum_habet (
+    constans Statua* statua)
+{
+    redde statua && statua->nodorum == (i32)HEROIS_ARTICULI
+        && heros_nodus_pingitur(statua, HEROIS_CUCULLUS)
+        && heros_nodus_pingitur(statua, HEROIS_PILLEUS);
+}
+
+vacuum
+heros_cucullum_deicere (
+    Statua* statua)
+{
+    si (heros_cucullum_habet(statua))
+    {
+        statua->nodi[HEROIS_PILLEUS].scala = stereometria_vector(
+            1.0f / CUCULLI_RATIO, 1.0f / CUCULLI_RATIO,
+            1.0f / CUCULLI_RATIO);
+    }
+}
+
+vacuum
+heros_cucullum_ponere (
+    StereometriaMatrix* matrices,
+                   b32  sursum)
+{
+    i32 k;
+
+    si (!sursum)
+    {
+        redde;
+    }
+    per (k = ZEPHYRUM; k < XII; k++)
+    {
+        matrices[HEROIS_PILLEUS].e[k] *= CUCULLI_RATIO;
+    }
+    _contrahere(&matrices[HEROIS_CUCULLUS]);
+    _contrahere(&matrices[HEROIS_AURIS_SINISTRA]);
+    _contrahere(&matrices[HEROIS_AURIS_DEXTRA]);
 }
 
 interior f32

@@ -1787,14 +1787,16 @@ constans HarenaPictura* pictura,
     }
     alioquin si (machina >= 0)
     {
-        sprintf(textus, "Strike: turn on the %s",
+        sprintf(textus, s->tactus ? "Turn on the %s"
+            : "Strike: turn on the %s",
             harena_furti_machinae_titulus(f->machinae[machina].genus));
         _medium(s, s->tabula->altitudo - XVI, ALBUS, I, textus);
     }
     alioquin si (proxima >= 0)
     {
-        sprintf(textus, "Strike: take the %s", harena_furti_titulus(
-            f->res[proxima].genus));
+        sprintf(textus, s->tactus ? "Grab the %s"
+            : "Strike: take the %s",
+            harena_furti_titulus(f->res[proxima].genus));
         _medium(s, s->tabula->altitudo - XVI, ALBUS, I, textus);
     }
 }

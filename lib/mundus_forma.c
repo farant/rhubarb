@@ -365,3 +365,11 @@ mundus_corpus_locare (
             -forma->imum, -forma->medium_z)));
     redde VERUM;
 }
+
+s32
+mundus_corporis_cyclus (
+    constans MundusCorpus* c,
+     constans MundusForma* forma)
+{
+    redde c && forma ? _cyclus_status(forma, c->status) : -I;
+}

@@ -1,0 +1,11 @@
+<interrogationes unitas="lucerna_lusoris">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how does a character's own lantern light the ground at night?
+    <responsum symbolum="lucernam_lusoris_locare lucernam_lusoris_accendere">Add one line to LUCERNAE in
+      lib/lucerna_lusoris.c: the character's title, the joints that can carry the
+      lantern, color and radius. The place is the middle of whatever glows on
+      that joint. The light casts no shadows.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -7,6 +7,7 @@
 /* <aedilis corpus="lib/vorago_fenestra.c"/> */
 
 #include "latina.h"
+#include "baculus_digiti.h"
 #include "ligamina.h"
 #include "piscina.h"
 #include "proscaenium.h"
@@ -42,6 +43,9 @@ nomen structura {
             f32 pressum_y;
             f32 solutum_x;
             f32 solutum_y;
+  BaculusDigiti digiti[II];      /* prior regit, alter pulsat */
+            b32 pulsus;          /* digitus breviter tetigit */
+            b32 digito_regitur;  /* ultimus initus digitus fuit */
 } VoragoFenestra;
 
 /* @occulta: fenestra non monstratur et imago mensuram datam exacte
@@ -68,7 +72,7 @@ vorago_fenestra_passus (
                s32* dextrorsum,
                s32* deorsum);
 
-/* claves et crux plene, baculus gradatim */
+/* claves et crux plene, baculus et digitus gradatim */
 VoragoVoluntas
 vorago_fenestra_voluntas (
     constans VoragoFenestra* f);

@@ -7,6 +7,8 @@
 #define TABULAE_LATUS        DXII
 #define TABULAE_ALTITUDO     MMXLVIII   /* summa; quod opus servatur */
 #define TRIANGULA_MAXIMA     16384u
+#define PARVAE_ALTITUDO      MXXIV      /* incolae et instrumenta */
+#define PARVAE_TRIANGULA     12288u
 #define MARGO                II
 #define GENUS_NULLUM         0xFFFFFFFFu
 #define GRADUS               (STEREOMETRIA_PI / 180.0f)
@@ -36,6 +38,8 @@ structura IncolaFabrica {
            Articulus  articuli[INCOLA_ARTICULI_MAXIMI];
                  i32  articulorum;
           Triangulum* triangula;
+                 i32  triangula_maxima;
+                 i32  altitudo_maxima;
                  i32  triangulorum;
                   i8* pixela;
                  i32  pluteus_x;
@@ -48,11 +52,13 @@ structura IncolaFabrica {
                  b32  lucet;           /* cancellus qui nunc fit */
 };
 
-IncolaFabrica*
-incola_fabrica_creare (
+interior IncolaFabrica*
+_creare (
              Piscina* piscina,
         IncolaPictor  pictor,
-     constans vacuum* ctx)
+     constans vacuum* ctx,
+                 i32  triangula,
+                 i32  altitudo)
 {
     IncolaFabrica* f = (IncolaFabrica*)piscina_allocare_ordinatum(
         piscina, magnitudo(IncolaFabrica), VIII);
@@ -62,21 +68,44 @@ incola_fabrica_creare (
         redde NIHIL;
     }
     memset(f, ZEPHYRUM, magnitudo(*f));
-    f->piscina   = piscina;
-    f->pictor    = pictor;
-    f->ctx       = ctx;
-    f->densitas  = INCOLA_DENSITAS;
-    f->triangula  = (Triangulum*)piscina_allocare_ordinatum(piscina,
-        TRIANGULA_MAXIMA * magnitudo(Triangulum), VIII);
-    f->pixela     = (i8*)piscina_allocare(piscina,
-        (memoriae_index)(TABULAE_LATUS * TABULAE_ALTITUDO * IV));
+    f->piscina  = piscina;
+    f->pictor   = pictor;
+    f->ctx      = ctx;
+    f->densitas = INCOLA_DENSITAS;
+    f->triangula_maxima  = triangula;
+    f->altitudo_maxima   = altitudo;
+    f->triangula         = (Triangulum*)piscina_allocare_ordinatum(
+        piscina, (memoriae_index)triangula * magnitudo(Triangulum),
+        VIII);
+    f->pixela            = (i8*)piscina_allocare(piscina,
+        (memoriae_index)TABULAE_LATUS * altitudo * IV);
     si (!f->triangula || !f->pixela)
     {
         redde NIHIL;
     }
-    memset(f->pixela, CCLV, (memoriae_index)(TABULAE_LATUS
-        * TABULAE_ALTITUDO * IV));
+    memset(f->pixela, CCLV, (memoriae_index)TABULAE_LATUS * altitudo
+        * IV);
     redde f;
+}
+
+IncolaFabrica*
+incola_fabrica_creare (
+             Piscina* piscina,
+        IncolaPictor  pictor,
+     constans vacuum* ctx)
+{
+    redde _creare(piscina, pictor, ctx, TRIANGULA_MAXIMA,
+        TABULAE_ALTITUDO);
+}
+
+IncolaFabrica*
+incola_fabrica_parvam_creare (
+             Piscina* piscina,
+        IncolaPictor  pictor,
+     constans vacuum* ctx)
+{
+    redde _creare(piscina, pictor, ctx, PARVAE_TRIANGULA,
+        PARVAE_ALTITUDO);
 }
 
 vacuum
@@ -191,7 +220,8 @@ _regionem_petere (
         f->pluteus_x         = ZEPHYRUM;
         f->pluteus_altitudo  = ZEPHYRUM;
     }
-    si (l > TABULAE_LATUS || f->pluteus_y + a > TABULAE_ALTITUDO)
+    si (l > TABULAE_LATUS || f->pluteus_y + a
+        > f->altitudo_maxima)
     {
         f->fracta = VERUM;
         redde FALSUM;
@@ -353,7 +383,7 @@ _triangulum (
     {
         redde;
     }
-    si (f->triangulorum >= TRIANGULA_MAXIMA)
+    si (f->triangulorum >= f->triangula_maxima)
     {
         f->fracta = VERUM;
         redde;

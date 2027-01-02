@@ -77,7 +77,16 @@ circuli_dux_agere (
     l->manus_dextrorsum  = 0.0f;
     l->manus_sursum      = 0.0f;
     _onus_agere(d, c, u, l);
-    si (k < ZEPHYRUM || u->volat)
+    si (k >= ZEPHYRUM && c->circuli[k].ordo + I != d->petitus)
+    {
+        d->petitus                  = c->circuli[k].ordo + I;
+        d->petendi_locus[ZEPHYRUM]  = u->x;
+        d->petendi_locus[I]         = u->y;
+        d->petendi_locus[II]        = u->z;
+    }
+    si (k < ZEPHYRUM || u->volat
+        || (d->mora > 0.0f && _spatium(u, d->petendi_locus)
+            < d->mora * u->celeritas))
     {
         redde;
     }

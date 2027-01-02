@@ -26,12 +26,12 @@
     <familia titulus="fundamentum"
              moduli="latina piscina chorda base64 chorda_aedificator xar tabula_dispersa
                      internamentum utf8 via friatio fortuita sors selectio ansae
-                     circulus atomus memoria_custodita"/>
+                     circulus atomus memoria_custodita index_volvendus"/>
     <familia titulus="hospes" descriptio="capita systematum operativorum"
-             moduli="postulata_posix postulata_macos postulata_atomica
+             moduli="postulata_posix postulata_macos postulata_ios postulata_atomica
                      postulata_neon systema_windows systema_pictrix"/>
     <familia titulus="plagulae"
-             moduli="filum iter_directoria lectiones flatura stml json tcp stml_stricte
+             moduli="filum iter_directoria lectiones flatura stml json tcp stml_stricte telephoni_status
                      hora_hybrida machina memoria_processus onus_machinae moneta processus
                      scrinium sigillum volumen historia canon similitudo stml_macros
                      provenientia"/>
@@ -65,7 +65,8 @@
                      umbratores_conditi imagines_schirmi
                      imagines_schirmi_umbratores"/>
     <familia titulus="scaena ludi"
-             moduli="proscaenium ligamina"/>
+             moduli="introitus proscaenium ligamina baculus_digiti
+                      moderamen_tactile moderamen_tactile_pictura"/>
     <familia titulus="initia ludi"
              descriptio="quod omnis ludus iterat: optiones fenestrae, indices, mores lusoris, loculi; ludus ansam suam tenet"
              moduli="cursus_ludi index_ludi loculi_ludi mores_ludi"/>
@@ -169,7 +170,7 @@
     <familia titulus="aura" moduli="aura aura_constitutio aura_lux"/>
     <familia titulus="cadentia" moduli="cadentia cadentia_constitutio cadentia_viva"/>
     <familia titulus="diurnum" moduli="diurnum"/>
-    <familia titulus="lapides_scripti" utitur="mercator_pictura sonus_loci personae_ludi genitor pampinus areolae"
+    <familia titulus="lapides_scripti" utitur="mercator_pictura sonus_loci personae_ludi heros genitor pampinus areolae"
              descriptio="lapis sub musco, littera in eo, quam lusor sequendo discit"
              moduli="ductus ductus_tabula scalprum lapis_facies lapis_statua lapis_ludus
                      tituli_schirmi lapis_natura lapis_pampinus lapis_scaena hortus hortus_pictura stelae_notae"/>
@@ -316,9 +317,11 @@
              descriptio="consilium soli subterranei: cubicula, porta, clavis, incolae"/>
     <familia titulus="personae_ludi" moduli="personae_ludi"
              descriptio="athletae qui eligi possunt: titulus, statua, portata"/>
-    <familia titulus="heros" moduli="heros heros_motus heros_formae heros_corpus heros_partes heros_vestiarium heros_mores heros_otia heros_gestus heros_descriptio heroes_infixi heros_officina heros_cunicula heros_draco heros_fungus heros_plagula heros_procyon heros_salamandra heros_suricata heros_unicornis heros_vulpes heros_pannus pannus_lusoris membrum_flexum" utitur="incola pannus"
+    <familia titulus="ornatus_lusoris" moduli="ornatus_lusoris"
+             descriptio="mutatio una speciei quam persona habere potest: cucullus sublatus aut demissus"/>
+    <familia titulus="heros" moduli="heros heros_motus heros_formae heros_corpus heros_partes heros_vestiarium heros_mores heros_otia heros_gestus heros_descriptio heroes_infixi heros_officina heros_alopex heros_cunicula heros_draco heros_fungus heros_plagula heros_procyon heros_salamandra heros_suricata heros_unicornis heros_vulpes heros_pannus pannus_lusoris membrum_flexum" utitur="incola pannus"
              descriptio="figurae lusorum domi factae: ossa, corpus, motus"/>
-    <familia titulus="motus" utitur="heros" moduli="sceletus motus_acta motus_iudex vestis_iudex motus_charta motus_tabula pendula artus gressus pedes vultus_lusoris otium_lusoris manus_lusoris"
+    <familia titulus="motus" utitur="heros" moduli="sceletus motus_acta motus_iudex vestis_iudex motus_charta motus_tabula pendula artus gressus pedes vultus_lusoris otium_lusoris cucullus_lusoris lucerna_lusoris manus_lusoris"
              descriptio="motus figurarum inspecti: ossa cum finibus, acta, iudex, charta"/>
     <familia titulus="sagittarius" utitur="heros motus" moduli="heros_sagittarius heros_tractus"
              descriptio="figura arcum tendit: habitus, et tractus ex corpore eius mensus"/>
@@ -343,7 +346,7 @@
 
   <stratum titulus="ludus" conspectus="docs/ginger-ale.md" descriptio="ambulator: ludus unus et quae eius sola sunt">
     <familia titulus="castella"
-             moduli="castella castella_herbae castella_loca castella_situs castella_terra
+             moduli="castella castella_herbae castella_loca castella_situs castella_terra quaestio_operis
                       genitor_turris"/>
     <familia titulus="apparatus"
              descriptio="regulae rerum cotidianarum (usus, locus, causa) sine formis; stilus formas dat"
@@ -374,7 +377,7 @@
              plagulae="tools/saltator.c"/>
     <familia titulus="harena"
              descriptio="ludus tertius: conclave certaminis, oculus fixus obliquus; ambulatorem et compagem applicationum nescit"
-             moduli="explosio harena_dolia harena_acta harena_apparatus harena_arbor harena_artes
+             moduli="explosio harena_dolia harena_acta harena_electio harena_personae harena_apparatus harena_arbor harena_artes
                      harena_bellum harena_bellum_campus harena_bellum_pictura
                      harena_turba harena_turba_pictura turba_auctus
                      harena_carrus harena_carrus_campus
@@ -394,8 +397,8 @@
                      harena_merces harena_merces_pictura harena_merces_scriptura harena_mores
                      harena_musica harena_ordo
                      harena_pictura harena_saltus harena_saltus_campus
-                     harena_saltus_pictura harena_scriptura harena_sedes harena_semitae
-                     harena_sonus
+                     harena_reditus harena_saltus_pictura harena_scriptura harena_sedes harena_semitae
+                     harena_sonus harena_tactus harena_tactus_descensus
                      harena_ludicrum harena_ludicrum_pictura
                      harena_vorago harena_vorago_aula harena_vorago_campus
                      harena_vorago_pictura harena_vorago_scaena
@@ -414,18 +417,18 @@
              plagulae="tools/vorago.c tools/vorago_specimen.c"/>
     <familia titulus="ambulator"
              descriptio="genitor_index et genitor_tabella: indices picti, per figuram applicationum, soli ambulatori"
-             moduli="ambulator ambulator_lampyrides ambulator_antra ambulator_artes ambulator_asseclae ambulator_campana ambulator_castella ambulator_castra ambulator_conclave ambulator_constitutio ambulator_corvi ambulator_aves ambulator_dies ambulator_fumaria ambulator_lumina ambulator_silva
+             moduli="ambulator ambulator_tactus ambulator_lampyrides ambulator_antra ambulator_artes ambulator_asseclae ambulator_campana ambulator_castella ambulator_castra ambulator_conclave ambulator_constitutio ambulator_corvi ambulator_aves ambulator_dies ambulator_fumaria ambulator_lumina ambulator_silva
                      ambulator_mundi ambulator_initium ambulator_sedes ambulator_schisti ambulator_graniti
                      ambulator_stelae ambulator_viae ambulator_viae_opera ambulator_viatores
                      ambulator_charta charta_insulae charta_visus charta_viva
                      ambulator_defectus ambulator_electio ambulator_electio_scaena
                      ambulator_iussum ambulator_officina ambulator_rota ambulator_servata ambulator_signatura
-                     ambulator_gigas ambulator_hypogeum ambulator_pedes ambulator_pernox ambulator_pugna ambulator_scansio ambulator_unda ambulator_circuli ambulator_aliger ambulator_vallis ambulator_vicani ambulator_puteus ambulator_oppidum ambulator_lapides ambulator_sermones
+                     ambulator_gigas ambulator_hypogeum ambulator_pedes ambulator_pernox ambulator_pugna ambulator_scansio ambulator_unda ambulator_circuli ambulator_aliger ambulator_vallis ambulator_deversoria ambulator_viatores_sermones ambulator_vicani ambulator_puteus ambulator_oppidum ambulator_lapides ambulator_sermones
                      ambulator_pugna_pictura ambulator_pugna_sonus ambulator_praeda
                      ambulator_optiones ambulator_cursus
                      ambulator_nexus_terrenum ambulator_nexus_castella ambulator_nexus_antra ambulator_nexus_castra ambulator_nexus_stelae
                      ambulator_nexus_oppidum ambulator_nexus_conclavia ambulator_nexus_viae ambulator_nexus_alites ambulator_nexus_oves
-                     ambulator_nexus_pugna ambulator_nexus_aliger ambulator_nexus_scansio ambulator_nexus_unda ambulator_nexus_charta ambulator_nexus_persona
+                     ambulator_nexus_pugna ambulator_nexus_aliger ambulator_nexus_scansio ambulator_nexus_tactus ambulator_nexus_unda ambulator_nexus_charta ambulator_nexus_persona
                      ambulator_nexus_electio ambulator_nexus_servata ambulator_nexus_officina ambulator_nexus_tempus ambulator_nexus_aura
                      ambulator_nexus_sonus ambulator_nexus_pictura ambulator_nexus_relatio ambulator_nexus_rogationes
                      ambulator_visor ambulator_visor_pictura

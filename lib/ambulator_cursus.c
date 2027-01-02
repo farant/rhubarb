@@ -91,3 +91,62 @@ ambulator_quietem_numerare (
         cursus->quadra_quieta++;
     }
 }
+
+vacuum
+ambulator_cursorem_ponere (
+    Cursus* cursus,
+       b32  videtur)
+{
+    si (!cursus->cursor_occultus || videtur == cursus->cursor_lapidis)
+    {
+        redde;
+    }
+    cursus->cursor_lapidis = videtur;
+    si (videtur)
+    {
+        fenestra_ostendere_cursorem(cursus->pro.fenestra);
+    }
+    alioquin
+    {
+        fenestra_occultare_cursorem(cursus->pro.fenestra);
+    }
+}
+
+b32
+ambulator_vehitur (
+    constans Cursus* cursus)
+{
+    redde ambulator_unda_tenet(&cursus->unda)
+        || ambulator_aliger_tenet(&cursus->aliger)
+        || ambulator_scansio_tenet(&cursus->scansio);
+}
+
+b32
+ambulator_nix_adest (
+    constans Cursus* cursus)
+{
+    redde    cursus->nix_coacta > 0.5f
+          || (cursus->nix_coacta < 0.0f && cursus->officina.scaena
+              && cursus->officina.plagula_valet
+              && cursus->officina.plagula.descriptio.nix > 0.5f)
+          || (cursus->nix_coacta < 0.0f && ambulator_in_terra(cursus)
+              && cursus->tempus_anni == III);
+}
+
+f64
+ambulator_secundae_ludi (
+    Cursus* cursus)
+{
+    redde (f64)(ambulator_nunc(cursus) - cursus->tempus.ludi_initium)
+        / 1000.0;
+}
+
+constans MundusCorpus*
+ambulator_corpus_foris (
+    constans Cursus* cursus)
+{
+    constans MundusLatusMontatio* m = &cursus->ambulator.latus;
+
+    redde !m->lusor.positum || mundus_latus_intus(m) ? NIHIL
+        : &m->lusor.corpus;
+}

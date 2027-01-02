@@ -23,3 +23,9 @@ Fran's painting. Not in any game yet.
 - The lantern is rigid on the staff; a swing joint would need the shared
   skeleton.
 - Test stage: no worse than the meerkat and the salamander.
+
+## 2027-01-01 - in the game, lantern light
+
+- The open world asks for `statuae/<FIGURAE titulus>.glb`, the menu for the persona's `via`. With a hyphen in one and an underscore in the other the menu works and the world shows "data is missing". Section `viae` in `probatio_heros` now checks all of them.
+- `lucerna_lusoris`: one shadowless light at the middle of whatever glows on the staff joint. Mean frame on the Mac mini, 1920x1080, night, three alternating runs: town 3.51 ms with, 3.49 without; open ground 2.66 with, 2.52 without. Runs differ by up to 0.25 ms, so the cost is at most small.
+- Outdoors only. Caves, rooms and the harena have their own light lists.

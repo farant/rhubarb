@@ -1,6 +1,7 @@
 /* ambulator_hypogeum.c - vide ambulator_hypogeum.h */
 
 #include "ambulator_hypogeum.h"
+#include "artes_tabella.h"
 #include "delineare_mandata.h"
 #include "gigas_mores.h"
 #include "harena_apparatus.h"
@@ -13,6 +14,9 @@
 #include "harena_mores.h"
 #include "harena_scriptura.h"
 #include "harena_sonus.h"
+#include "harena_tactus.h"
+#include "harena_tactus_descensus.h"
+#include "harena_turba.h"
 #include "horologium_ludi.h"
 #include "hypogeum_castra.h"
 #include "hypogeum_constitutio.h"
@@ -250,6 +254,57 @@ ambulator_hypogeum_notitia (
         }
     }
     ligamina_notitiam_accipere(&h->ligamina, &n);
+}
+
+vacuum
+ambulator_hypogeum_tactum_ponere (
+    AmbulatorHypogeum* h,
+     ModeramenTactile* t,
+                  b32  valet)
+{
+         constans HarenaDescensus* d = &h->descensus;
+                HarenaTactusModus  modus = HARENA_TACTUS_ARBOR;
+    constans ModeramenTactileBulla* bullae;
+                              i32  numerus;
+
+    h->scriptor.tactus        = valet;
+    h->arbor.tabella.vertere  = valet ? harena_tactus_textus : NIHIL;
+    si (!h->arbor.patet)
+    {
+        modus = h->pausa ? HARENA_TACTUS_PAUSA_ANTRI
+            : harena_tactus_descensus(d, &h->pugna);
+        modus = modus == HARENA_TACTUS_LUDUS ? HARENA_TACTUS_ANTRUM
+            : modus;
+    }
+    bullae = harena_tactus_bullae(modus, &numerus);
+    moderamen_tactile_bullas_ponere(t, bullae, numerus,
+        harena_tactus_latentes(modus, !harena_descensus_oculo_alio(d),
+        d->merces.peculium.res[PECULIUM_FAUCES] > ZEPHYRUM, FALSUM));
+}
+
+constans TabulaPixelorum*
+ambulator_hypogeum_scriptura (
+    constans AmbulatorHypogeum* h)
+{
+    redde h->scriptura;
+}
+
+vacuum
+ambulator_hypogeum_tangere (
+    AmbulatorHypogeum* h,
+                  s32  x,
+                  s32  y)
+{
+    HarenaTurba* t = h->descensus.turba;
+
+    si (h->arbor.patet)
+    {
+        (vacuum)artes_tabella_tangere(&h->arbor.tabella, x, y);
+    }
+    alioquin si (!h->pausa && h->descensus.in_turba && t->eligit)
+    {
+        harena_turba_tangere(t, harena_scriptura_charta(t, x, y));
+    }
 }
 
 vacuum
