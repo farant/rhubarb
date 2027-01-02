@@ -128,12 +128,19 @@ scidularium_picturam_creare (
                Pictrix* pictrix,
                Piscina* piscina);
 
-/* corium et mensas generare (scidularium_materia.h);  vacatur.
- * FALSUM: memoria deest */
-b32
-scidularium_materias_creare (
+/* corium ante picturam primam (scidularium_corium_generare) */
+vacuum
+scidularium_corium_ponere (
     ScidulariumPictura* p,
-               Piscina* officina);
+        constans Imago* corium);
+
+/* mensa domus @k < SCIDULARII_MENSAE (scidularium_materia.h); omnes
+ * ante scidularium_mensam_addere */
+vacuum
+scidularium_mensam_ponere (
+             ScidulariumPictura* p,
+                            i32  k,
+    constans ScidulariumMateria* m);
 
 /* mensa ex picturis (scidularium_materiam_componere). : pictura
  * etiam gyrata immiscetur, ne tegula appareat; solum materiis sine

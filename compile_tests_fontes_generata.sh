@@ -951,6 +951,7 @@ declare -a SOURCE_FILES=(
     "lib/scidularium_index.c"
     "lib/scidularium_liber.c"
     "lib/scidularium_materia.c"
+    "lib/scidularium_opera.c"
     "lib/scidularium_pictura.c"
     "lib/scidularium_umbratores.c"
     "lib/scidularium_visus.c"

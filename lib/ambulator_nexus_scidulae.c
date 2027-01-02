@@ -16,6 +16,7 @@
 #define SERIES_ELECTIONIS 0xE1EC7ULL
 #define NUNTIUS_MANET     5.0f       /* secundae */
 #define NUNTIUS_INTRAT    0.45f
+#define OPERARII          IV         /* solum dum picturae leguntur */
 #define FRONTIS_LATUS     512u
 #define ANTE_GIGANTEM     3.4f       /* ut ambulator_praeda.c */
 
@@ -269,6 +270,67 @@ _sortem_miscere (
     }
 }
 
+interior b32
+_frontem_accipere (
+    AmbulatorScidulaCapta* capta,
+                      i32  liber,
+                      i32  locus,
+           PictrixTextura  frons)
+{
+    si (   !capta->petita || capta->adest || capta->liber != liber
+        || capta->locus != locus)
+    {
+        redde FALSUM;
+    }
+    capta->frons = frons;
+    capta->adest = VERUM;
+    redde VERUM;
+}
+
+/* pictura ex operario: aut proximae est aut iam captae; si neutra eam
+ * exspectat (servatum interea clausum), solvitur */
+interior vacuum
+_frons_parata (
+            vacuum* contextus,
+               i32  liber,
+               i32  locus,
+    PictrixTextura  frons)
+{
+               Cursus* cursus  = (Cursus*)contextus;
+    AmbulatorScidulae* s       = &cursus->scidulae;
+                  i32  k;
+
+    si (   s->proxima_adest
+        && _frontem_accipere(&s->proxima, liber, locus, frons))
+    {
+        redde;
+    }
+    per (k = ZEPHYRUM; k < s->nuntiorum; k++)
+    {
+        si (_frontem_accipere(&s->nuntii[k], liber, locus, frons))
+        {
+            redde;
+        }
+    }
+    si (frons.ansa != ZEPHYRUM)
+    {
+        pictrix_texturam_solvere(cursus->pro.pictrix, frons);
+    }
+}
+
+interior vacuum
+_frontem_petere (
+                   Cursus* cursus,
+    AmbulatorScidulaCapta* capta)
+{
+    si (!capta->petita)
+    {
+        capta->petita = VERUM;
+        scidularium_visum_frontem_petere(cursus->scidulae.visus,
+            capta->liber, capta->locus, FRONTIS_LATUS);
+    }
+}
+
 vacuum
 ambulator_nexus_scidulae_parare (
                 Cursus* cursus,
@@ -281,14 +343,17 @@ ambulator_nexus_scidulae_parare (
     s->semen = semen;
     _seminare(s, semen);
     memset(&o, ZEPHYRUM, magnitudo(o));
-    o.radix        = _radicem_invenire(cursus, programma);
-    o.pictrix      = cursus->pro.pictrix;
-    o.bibliotheca  = &cursus->bibliotheca;
-    o.sonare       = _sonare;
-    o.inventa      = _inventa;
-    o.contextus    = cursus;
-    o.mensa        = SCIDULARII_MENSA_NULLA;
-    o.in_ludo      = VERUM;
+    o.radix         = _radicem_invenire(cursus, programma);
+    o.pictrix       = cursus->pro.pictrix;
+    o.bibliotheca   = &cursus->bibliotheca;
+    o.sonare        = _sonare;
+    o.inventa       = _inventa;
+    o.frons_parata  = _frons_parata;
+    o.operarii      = cursus->tempus.passus.activus ? ZEPHYRUM
+        : OPERARII;
+    o.contextus  = cursus;
+    o.mensa      = SCIDULARII_MENSA_NULLA;
+    o.in_ludo    = VERUM;
     s->visus       = (ScidulariumVisus*)piscina_allocare_ordinatum(
         cursus->piscina, magnitudo(ScidulariumVisus), VIII);
     s->valet = o.radix && s->visus && scidularium_visum_creare(s->visus,
@@ -455,6 +520,8 @@ _capturam_solvere (
         pictrix_texturam_solvere(cursus->pro.pictrix, capta->frons);
         capta->frons.ansa = ZEPHYRUM;
     }
+    capta->petita  = FALSUM;
+    capta->adest   = FALSUM;
 }
 
 /* proxima ex eis quae desunt, pari sorte. FALSUM: nihil deest */
@@ -496,8 +563,9 @@ _discere (
         redde FALSUM;
     }
     capta                  = s->proxima;
-    s->proxima.frons.ansa  = ZEPHYRUM;    /* captura eam tenet */
-    s->proxima_adest       = FALSUM;
+    memset(&s->proxima, ZEPHYRUM, magnitudo(s->proxima)); /* captura eam
+                                                          * tenet */
+    s->proxima_adest = FALSUM;
     scidula = scidularium_scidula(&s->visus->libri[capta.liber]->index,
         capta.locus);
     si (!eruditio_verbum_discere(&cursus->possessiones.eruditio,
@@ -600,10 +668,8 @@ _nuntium_incipere (
         (vacuum)scidularium_visum_parare(s->visus);
     }
     _frontem_solvere(cursus);
-    s->frons = n.frons.ansa != ZEPHYRUM ? n.frons
-        : scidularium_visum_frontem(s->visus, n.liber, n.locus,
-            FRONTIS_LATUS);
-    s->nuntii[ZEPHYRUM].frons.ansa = ZEPHYRUM;
+    s->frons                        = n.frons;
+    s->nuntii[ZEPHYRUM].frons.ansa  = ZEPHYRUM;
     sprintf(s->textus, "%.64s", scidularium_scidula(
         &s->visus->libri[n.liber]->index, n.locus)->sensus);
     titulum_schirmi_solvere(&s->visus->tituli, &s->sensus);
@@ -643,7 +709,7 @@ _proximam_parare (
     s->quies += secundae;
     si (   s->quies < QUIES_PARANDI || cursus->in_electione
         || cursus->in_hypogeo || !cursus->pro.pictrix
-        || (s->proxima_adest && s->proxima.frons.ansa != ZEPHYRUM))
+        || (s->proxima_adest && s->proxima.petita))
     {
         redde;
     }
@@ -651,8 +717,7 @@ _proximam_parare (
     s->quies = 0.0f;
     si (_proximam_eligere(cursus))
     {
-        s->proxima.frons = scidularium_visum_frontem(s->visus,
-            s->proxima.liber, s->proxima.locus, FRONTIS_LATUS);
+        _frontem_petere(cursus, &s->proxima);
     }
 }
 
@@ -669,9 +734,16 @@ ambulator_nexus_scidulae_curare (
     }
     _captas_discere(cursus);
     _proximam_parare(cursus, (f32)ms / 1000.0f);
+    scidularium_visum_opera_curare(s->visus);
     si (s->nuntiorum == ZEPHYRUM || !cursus->pro.pictrix)
     {
         redde praeda_numerus(&s->terrae.praeda) > ZEPHYRUM;
+    }
+    si (!s->nuntii[ZEPHYRUM].adest)
+    {
+        /* capta antequam pictura eius parata erat */
+        _frontem_petere(cursus, &s->nuntii[ZEPHYRUM]);
+        redde VERUM;
     }
     si (s->nuntii_tempus <= 0.0f)
     {
