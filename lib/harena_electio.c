@@ -607,7 +607,7 @@ _quid_habeat (
 {
     si (s->solum > ZEPHYRUM)
     {
-        sprintf(textus, "Level %d, floor %d", s->gradus, s->solum);
+        sprintf(textus, "Lv %d, floor %d", s->gradus, s->solum);
         redde;
     }
     sprintf(textus, "Level %d", s->gradus);
