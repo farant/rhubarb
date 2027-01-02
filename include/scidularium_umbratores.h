@@ -49,14 +49,16 @@ nomen structura {
     f32 mundus[XVI];
     f32 color[IV];
     f32 varia[IV];
+    f32 typus[IV];
+    f32 titulus[IV];
 } UmbratorScidulariumcorpusPropria;
 
 #define UMBRATOR_SCIDULARII_CORPUS_VERTEX "vertices"
 #define UMBRATOR_SCIDULARII_CORPUS_PIXELUM "pixela"
 /* larvae: bitus k = sedes k, textura indicis k, captor indicis k */
 #define UMBRATOR_SCIDULARII_CORPUS_TRUNCI 9
-#define UMBRATOR_SCIDULARII_CORPUS_TEXTURAE 2
-#define UMBRATOR_SCIDULARII_CORPUS_CAPTORES 0
+#define UMBRATOR_SCIDULARII_CORPUS_TEXTURAE 7
+#define UMBRATOR_SCIDULARII_CORPUS_CAPTORES 1
 externus constans character* constans UMBRATOR_SCIDULARII_CORPUS_HLSL;
 externus constans character* constans UMBRATOR_SCIDULARII_CORPUS_METAL;
 

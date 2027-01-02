@@ -31,6 +31,7 @@
 #include "scidularium_pictura.h"
 #include "soni_ludi.h"
 #include "tituli_schirmi.h"
+#include "typarium.h"
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -55,6 +56,9 @@ externus constans ProvenientiaRelatio provenientia_scidularium;
 #define ITERATIO             0.13f
 #define LIMEN_TRACTUS        0.012f   /* partes altitudinis fenestrae */
 #define PRAESENTATIO_MORA    XX
+#define TYPARIA_MAXIMA       IV       /* picturae tegumenti unius */
+#define GYRUS_CLAUSI         (-0.42f) /* ut dorsum appareat */
+#define GYRI_AMPLITUDO       0.55f
 
 nomen enumeratio {
     ACTIO_AGE = ZEPHYRUM,
@@ -152,12 +156,16 @@ nomen structura {
                    i32  altitudo;
                    i32  quadra;
                    i32  apertura;
+                   i32  liber;
+                   i32  tegumentum;
+                   f32  gyrus;
                    f32  volumen;
                    b32  occulta;
                    b32  fixus;
                    b32  mensura;
                    b32  ipse;
                    b32  tacitus;
+                   b32  solidum;
 } Optiones;
 
 nomen enumeratio {
@@ -171,8 +179,10 @@ nomen enumeratio {
 } Monitum;
 
 hic_manens constans character* constans TEXTUS_MONITORUM[MONITA] = {
-    "Click to open      Tab  other binder",
-    "A  open      Menu  other binder",
+    "Click to open      V  other cover      F  solid or outlined gold"
+        "      Tab  other binder",
+    "A  open      Y  other cover      X  solid or outlined gold      "
+        "Menu  other binder",
     "Drag a page or roll the wheel      Click a card      "
         "V  other picture      Tab  other binder",
     "LB, RB  turn      A  take a card      Y  other picture      "
@@ -188,6 +198,11 @@ nomen structura {
            ScidulariumTypi typi;
                      Liber liber;
     ScidulariumLiberPictus pictus;
+            PictrixTextura typaria[TYPARIA_MAXIMA];
+                       f32 rationes[TYPARIA_MAXIMA];
+                       i32 typariorum;
+                       i32 typarium;
+                       b32 patebat;             /* ante mutationem */
             PictrixTextura frontes[LOCI][SCIDULARII_PICTURAE];
                        b32 temptatae[LOCI];     /* iam lectae */
                        i32 ante[LOCI];          /* pictura prior */
@@ -227,6 +242,7 @@ nomen structura {
      BibliothecaRerum  bibliotheca;
    ScidulariumPictura  pictura;
     ScidulariumOculus  oculus;
+                  f32  gyrus;           /* libri clausi, a manu */
           Scidularium* libri[LIBRI];
                   i32  activus;
                   b32  mutatur;         /* liber alter petitur */
@@ -283,15 +299,17 @@ _usus (vacuum)
         "            [-fons_latina PATH] [-fons_iaponica PATH]\n"
         "            [-ipse] [-mensura] [-occulta] [-fixus]\n"
         "            [-apertura N] [-quadra N] [-capturae A,B]\n"
-        "            [-basis PATH]\n",
+        "            [-basis PATH] [-liber 0|1] [-tegumentum N]\n"
+        "            [-solidum] [-gyrus RADIANS]\n",
         stderr);
     fputs(
         "Two ring binders with word cards. Drag a page, roll the\n"
         "wheel or press Page Down; click a card to look at it, click\n"
         "it again to turn it over. Tab changes the binder, V brings\n"
         "another picture of the same word to the front, R reads the\n"
-        "pictures again, Q quits. Gamepad: LB and RB turn,\n"
-        "A takes a card.\n",
+        "pictures again, Q quits. On a closed binder V changes the\n"
+        "cover picture and F its gold, solid or outlined. Gamepad:\n"
+        "LB and RB turn, A takes a card.\n",
         stderr);
     fputs("-res names the asset folder (default ../rhubarb-assets);\n"
         "without it the cards have no pictures. -ipse plays by\n"
@@ -337,6 +355,21 @@ _optionem_legere (
         o->apertura = (i32)atoi(valor) + I;
         redde o->apertura <= LIBRI_FOLIA_MAXIMA + I;
     }
+    si (strcmp(titulus, "-liber") == ZEPHYRUM)
+    {
+        o->liber = (i32)atoi(valor);
+        redde o->liber < LIBRI;
+    }
+    si (strcmp(titulus, "-tegumentum") == ZEPHYRUM)
+    {
+        o->tegumentum = (i32)atoi(valor);
+        redde o->tegumentum < TYPARIA_MAXIMA;
+    }
+    si (strcmp(titulus, "-gyrus") == ZEPHYRUM)
+    {
+        o->gyrus = (f32)atof(valor);
+        redde o->gyrus > -1.5f && o->gyrus < 1.5f;
+    }
     si (strcmp(titulus, "-quadra") == ZEPHYRUM)
     {
         o->quadra = (i32)atoi(valor);
@@ -380,6 +413,10 @@ _optiones_legere (
         alioquin si (strcmp(argv[k], "-mensura") == ZEPHYRUM)
         {
             o->mensura = VERUM;
+        }
+        alioquin si (strcmp(argv[k], "-solidum") == ZEPHYRUM)
+        {
+            o->solidum = VERUM;
         }
         alioquin si (strcmp(argv[k], "-ipse") == ZEPHYRUM)
         {
@@ -839,6 +876,78 @@ _propinquam_componere (
 
 /* pictura alia eiusdem verbi ante venit */
 interior vacuum
+_typarium_eligere (
+    Scidularium* s,
+            i32  k)
+{
+    s->typarium               = k;
+    s->pictus.typarium        = s->typaria[k];
+    s->pictus.typarii_ratio   = s->rationes[k];
+}
+
+/* pictura linearum scidulae/tegumenta/LINGUA-N: typarium iam sectum
+ * (bin/typarium) aut, si solum exemplar adest, hic secatur */
+interior vacuum
+_typaria_legere (
+         Cursus* cursus,
+    Scidularium* s)
+{
+    TypariumOptiones o;
+            Typarium t;
+           character via[SCIDULARII_VIA];
+               Imago imago;
+                 i32 k;
+
+    memset(&o, ZEPHYRUM, magnitudo(o));
+    o.grana        = 1.0f;
+    s->typariorum  = ZEPHYRUM;
+    per (k = ZEPHYRUM; k < TYPARIA_MAXIMA; k++)
+    {
+        piscina_vacare(cursus->officina);
+        sprintf(via, "tegumenta/%s-%u.typarium.png", s->index.lingua,
+            k + I);
+        si (!_picturam_legere(cursus, via, &imago))
+        {
+            sprintf(via, "tegumenta/%s-%u.png", s->index.lingua, k
+                + I);
+            si (!_picturam_legere(cursus, via, &imago))
+            {
+                frange;
+            }
+            si (!typarium_facere(&imago, &o, cursus->officina, &t))
+            {
+                fprintf(stderr, "scidularium: %s: %s\n", via,
+                    t.causa);
+                frange;
+            }
+            imago = t.imago;
+        }
+        s->typaria[k] = pictrix_texturam_creare(cursus->pro.pictrix,
+            "typarium", imago.latitudo, imago.altitudo,
+            PICTRIX_TEXTURA_RGBA8, VERUM,
+            (constans i32*)(constans vacuum*)imago.pixela);
+        s->rationes[k] = (f32)imago.latitudo / (f32)imago.altitudo;
+        s->typariorum++;
+    }
+    _typarium_eligere(s, s->typarium < s->typariorum ? s->typarium
+        : ZEPHYRUM);
+}
+
+interior vacuum
+_typaria_solvere (
+         Cursus* cursus,
+    Scidularium* s)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < TYPARIA_MAXIMA; k++)
+    {
+        _texturam_solvere(cursus, &s->typaria[k]);
+    }
+    s->pictus.typarium = s->typaria[ZEPHYRUM];
+}
+
+interior vacuum
 _variare (
     Cursus* cursus,
        i32  locus)
@@ -846,6 +955,14 @@ _variare (
           Scidularium* s = _liber(cursus);
      constans Scidula* scidula;
 
+    si (!s->liber.apertus)
+    {
+        si (s->typariorum > ZEPHYRUM)
+        {
+            _typarium_eligere(s, (s->typarium + I) % s->typariorum);
+        }
+        redde;
+    }
     si (locus >= LOCI || !liber_locus_patet(&s->liber, locus))
     {
         redde;
@@ -1019,8 +1136,9 @@ _librum_mutare (
     {
         s->apertura = s->liber.apertura;
     }
+    s->patebat       = s->liber.apertus;
     liber_claudere(&s->liber);
-    cursus->mutatur = VERUM;
+    cursus->mutatur  = VERUM;
 }
 
 interior vacuum
@@ -1059,7 +1177,10 @@ _libros_gradi (
             cursus->mutatur  = FALSUM;
             s                = _liber(cursus);
             s->pictus.latus  = 0.0f;
-            liber_petere(&s->liber, s->apertura);
+            si (s->patebat)
+            {
+                liber_petere(&s->liber, s->apertura);
+            }
         }
         alioquin
         {
@@ -1507,6 +1628,11 @@ _actiones_curare (
                 {
                     _age(cursus);
                 }
+                alioquin si (!_liber(cursus)->liber.apertus)
+                {
+                    _liber(cursus)->pictus.lineare = !_liber(cursus)
+                        ->pictus.lineare;
+                }
                 frange;
             }
             casus ACTIO_VARIA:
@@ -1523,7 +1649,12 @@ _actiones_curare (
             casus ACTIO_RELEGE:
             {
                 _picturas_relegere(cursus);
-                frange;
+                per (k = ZEPHYRUM; k < LIBRI; k++)
+                {
+                    _typaria_solvere(cursus, cursus->libri[k]);
+                    _typaria_legere(cursus, cursus->libri[k]);
+                }
+                redde;
             }
             casus ACTIO_EXI:
             {
@@ -2048,9 +2179,27 @@ _fenestram_parare (
         si (   pixela && scidularii_titulum_componere(&s->typi,
             s->index.titulus, 2048u, 512u, pixela, cursus->officina))
         {
-            s->pictus.titulus = _texturam_mittere(cursus, 2048u, 512u,
-                pixela);
+            Imago tectura;
+            Imago campus;
+
+            tectura.pixela    = pixela;
+            tectura.latitudo  = 2048u;
+            tectura.altitudo  = 512u;
+            si (typarium_ex_tectura(&tectura, cursus->officina,
+                &campus))
+            {
+                s->pictus.titulus = pictrix_texturam_creare(
+                    cursus->pro.pictrix, "titulus", campus.latitudo,
+                    campus.altitudo, PICTRIX_TEXTURA_RGBA8, VERUM,
+                    (constans i32*)(constans vacuum*)campus.pixela);
+            }
         }
+        _typaria_legere(cursus, s);
+        si (o->tegumentum < s->typariorum)
+        {
+            _typarium_eligere(s, o->tegumentum);
+        }
+        s->pictus.lineare = !o->solidum;
     }
     si (!o->occulta)
     {
@@ -2083,6 +2232,7 @@ _imagines_solvere (
     per (b = ZEPHYRUM; b < LIBRI; b++)
     {
         _texturam_solvere(cursus, &cursus->libri[b]->pictus.titulus);
+        _typaria_solvere(cursus, cursus->libri[b]);
     }
     scidularium_picturam_solvere(&cursus->pictura);
     imagines_schirmi_solvere(&cursus->imagines);
@@ -2125,9 +2275,17 @@ _ansa (
         /* liber clausus a dextra dorsi iacet: oculus eum sequitur */
         apertum         = cursus->mutatur && cursus->lapsus > 0.0f
             ? 0.0f : _lenis(_liber(cursus)->liber.tegumentum);
+        /* manus librum clausum paulum gyrat, ut lux in auro currat */
+        cursus->gyrus  += ((cursus->baculo ? cursus->axis_x * 0.5f
+            : cursus->mus_adest ? cursus->mus_x - 0.5f : 0.0f)
+            * GYRI_AMPLITUDO - cursus->gyrus) * _coerce(secundae * 5.0f,
+            0.0f, 1.0f);
         cursus->oculus  = scidularium_oculum_ponere(stereometria_vector(
-            11.5f * (1.0f - apertum), 0.0f, 0.4f), cursus->latitudo,
-            cursus->altitudo);
+            11.5f * (1.0f - apertum), 2.0f * (1.0f - apertum), 0.4f + 0.9f * (1.0f
+            - apertum)),
+            (GYRUS_CLAUSI + o->gyrus + cursus->gyrus) * (1.0f
+            - apertum), 0.36f + 0.24f * (1.0f - apertum),
+            cursus->latitudo, cursus->altitudo);
         si (o->ipse)
         {
             _manum_fictam_gradi(cursus, secundae);
@@ -2172,6 +2330,7 @@ _agere (
 {
     PassusFixus passus;
             i32 relictae;
+            i32 k;
 
     memset(&passus, ZEPHYRUM, magnitudo(passus));
     si (   o->fixus && (!passus_fixus_initiare(&passus,
@@ -2206,6 +2365,12 @@ _agere (
         _imagines_solvere(cursus);
         (vacuum)proscaenium_claudere(&cursus->pro);
         redde I;
+    }
+    cursus->activus = o->liber;
+    per (k = ZEPHYRUM; k < LIBRI; k++)
+    {
+        cursus->libri[k]->pictus.latus = k == o->liber ? 0.0f
+            : LATUS_ABSENTIS;
     }
     si (o->apertura > ZEPHYRUM)
     {

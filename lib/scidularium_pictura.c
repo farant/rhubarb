@@ -28,9 +28,21 @@
 #define GENUS_SCIDULA       0.0f
 #define GENUS_ELECTIO       1.0f
 #define GENUS_PELLICULA     2.0f
-#define GENUS_TITULUS       3.0f
 #define GENUS_ORA           4.0f
 #define GENUS_MENSA         5.0f
+
+/* res solidae */
+#define CORPUS_CORIUM       0.0f
+#define CORPUS_FERRUM       1.0f
+#define CORPUS_PANNUS       2.0f
+#define CORPUS_TEGUMENTUM   3.0f    /* frons cum typario */
+
+/* typarium et titulus in tegumento, centimetra a medio tabulae */
+#define TYPARII_DIMIDIUM    8.70f
+#define TYPARII_LATUS       7.20f   /* latitudo dimidia maxima */
+#define TYPARII_Z           1.25f
+#define TITULI_Z            (-9.15f)
+#define TITULI_DIMIDIUM     1.40f
 
 nomen UmbratorScidulariumluxQuadrum    Quadrum;
 nomen UmbratorScidulariumfoliumPropria FoliumPropria;
@@ -548,6 +560,8 @@ _visus (
 ScidulariumOculus
 scidularium_oculum_ponere (
     StereometriaVector medium,
+                   f32 gyrus,
+                   f32 devexitas,
                    i32 latitudo,
                    i32 altitudo)
 {
@@ -558,14 +572,17 @@ scidularium_oculum_ponere (
                   f32 longe;
                   f32 late;
 
-    o.retro   = stereometria_normalizare(stereometria_vector(0.0f, 1.0f,
-        0.36f));
-    o.dexter = stereometria_vector(1.0f, 0.0f, 0.0f);
+    o.retro   = stereometria_normalizare(stereometria_vector(
+        devexitas * (f32)sin((f64)gyrus), 1.0f, devexitas
+        * (f32)cos((f64)gyrus)));
+    o.dexter = stereometria_vector((f32)cos((f64)gyrus), 0.0f,
+        -(f32)sin((f64)gyrus));
     o.sursum = stereometria_crux(o.retro, o.dexter);
     /* liber apertus (XLIV x XXV) totus intra schirmum */
     longe  = 13.9f / tangens;
     late   = 22.8f / (tangens * ratio);
     longe  = late > longe ? late : longe;
+    longe *= 1.0f + 0.35f * (devexitas - 0.36f);
     o.locus   = stereometria_addere(medium, stereometria_scalare(
         o.retro, longe));
     o.proiectio = stereometria_multiplicare(
@@ -657,12 +674,28 @@ nomen structura {
 } Transitus;
 
 interior vacuum
+_quattuor (
+    f32* meta,
+    f32  a,
+    f32  b,
+    f32  c,
+    f32  d)
+{
+    meta[ZEPHYRUM]  = a;
+    meta[I]         = b;
+    meta[II]        = c;
+    meta[III]       = d;
+}
+
+/* @l: liber cuius typarium premitur; NIHIL: corpus planum */
+interior vacuum
 _solidum_pingere (
              constans Transitus* t,
                             i32  solidum,
     constans StereometriaMatrix* mundus,
                    constans f32* color,
-                            f32  genus)
+                            f32  genus,
+    constans ScidulariumLiberPictus* l)
 {
     constans ScidulariumForma* f = &t->p->formae[solidum];
                 CorpusPropria  propria;
@@ -679,6 +712,24 @@ _solidum_pingere (
     pictio.numerus           = f->numerus;
     pictio.trunci[ZEPHYRUM]  = t->quadrum;
     pictio.texturae[I]       = t->umbra ? NULLA : t->p->umbra;
+    si (l)
+    {
+        f32 h = TYPARII_DIMIDIUM;
+
+        h = h * l->typarii_ratio > TYPARII_LATUS ? TYPARII_LATUS
+            / l->typarii_ratio : h;
+        _quattuor(propria.typus, h * l->typarii_ratio, h, TYPARII_Z,
+            l->lineare ? 1.0f : 0.0f);
+        _quattuor(propria.titulus, TITULI_DIMIDIUM * 4.0f,
+            TITULI_DIMIDIUM, TITULI_Z, 0.0f);
+        propria.varia[I]              = l->typarium.ansa != ZEPHYRUM
+            ? 1.0f : 0.0f;
+        propria.varia[II]             = l->titulus.ansa != ZEPHYRUM
+            ? 1.0f : 0.0f;
+        pictio.texturae[ZEPHYRUM]     = l->typarium;
+        pictio.texturae[II]           = l->titulus;
+        pictio.captores[ZEPHYRUM]     = PICTRIX_CAPTOR_LINEARIS;
+    }
     pictio.propria           = &propria;
     pictio.propria_mensura   = (i32)magnitudo(propria);
     (vacuum)pictrix_pingere(t->p->pictrix, &pictio, I);
@@ -705,20 +756,6 @@ _folium_pingere (
     pictio.propria             = propria;
     pictio.propria_mensura     = (i32)magnitudo(*propria);
     (vacuum)pictrix_pingere(t->p->pictrix, &pictio, I);
-}
-
-interior vacuum
-_quattuor (
-    f32* meta,
-    f32  a,
-    f32  b,
-    f32  c,
-    f32  d)
-{
-    meta[ZEPHYRUM]  = a;
-    meta[I]         = b;
-    meta[II]        = c;
-    meta[III]       = d;
 }
 
 /* curva recta a (x, y) versus (dx, dy); s ab @initio, @latitudo */
@@ -879,7 +916,8 @@ _tabulam_pingere (
                                 f32  x,
                                 f32  y,
                                 f32  angulus,
-                                b32  dorsum)
+                                b32  dorsum,
+                                b32  frons)
 {
     hic_manens constans f32 PANNUS[III] = {
         0.060f, 0.052f, 0.046f
@@ -901,19 +939,21 @@ _tabulam_pingere (
         stereometria_subtrahere(c, stereometria_scalare(n,
         LIBRI_TABULAE_CRASSITUDO * 0.5f)));
     _solidum_pingere(t, dorsum ? SCIDULARII_SOLIDUM_DORSUM
-        : SCIDULARII_SOLIDUM_TABULA, &m, l->corium, 0.0f);
+        : SCIDULARII_SOLIDUM_TABULA, &m, l->corium,
+        frons ? CORPUS_TEGUMENTUM : CORPUS_CORIUM, frons ? l : NIHIL);
     m = _ex_axibus(d, n, stereometria_vector(0.0f, 0.0f, 1.0f),
         stereometria_subtrahere(c, stereometria_scalare(n,
         LIBRI_TABULAE_CRASSITUDO + 0.005f)));
     _solidum_pingere(t, dorsum ? SCIDULARII_SOLIDUM_PANNUS_DORSI
-        : SCIDULARII_SOLIDUM_PANNUS, &m, PANNUS, 2.0f);
+        : SCIDULARII_SOLIDUM_PANNUS, &m, PANNUS,
+        CORPUS_PANNUS, NIHIL);
     si (dorsum)
     {
         m = _ex_axibus(d, n, stereometria_vector(0.0f, 0.0f, 1.0f),
             stereometria_subtrahere(c, stereometria_scalare(n,
             LIBRI_TABULAE_CRASSITUDO + 0.13f)));
         _solidum_pingere(t, SCIDULARII_SOLIDUM_REGULA, &m, FERRUM,
-            1.0f);
+            CORPUS_FERRUM, NIHIL);
     }
 }
 
@@ -941,44 +981,20 @@ _solida_libri_pingere (
     /* tabula posterior: interior pars sursum spectat, ergo angulus a
      * PI inversus: ex cardine exteriore retro */
     _tabulam_pingere(t, l, LIBRI_DORSI_DIMIDIUM + TABULAE_LATITUDO
-        + 0.12f, 0.0f, PI, FALSUM);
-    _tabulam_pingere(t, l, LIBRI_DORSI_DIMIDIUM, 0.0f, dorsum, VERUM);
+        + 0.12f, 0.0f, PI, FALSUM, FALSUM);
+    _tabulam_pingere(t, l, LIBRI_DORSI_DIMIDIUM, 0.0f, dorsum, VERUM, FALSUM);
     _tabulam_pingere(t, l, LIBRI_DORSI_DIMIDIUM + 2.0f
         * LIBRI_DORSI_DIMIDIUM * (f32)cos((f64)dorsum), 2.0f
         * LIBRI_DORSI_DIMIDIUM * (f32)sin((f64)dorsum),
-        _angulus_tabulae(l->liber), FALSUM);
+        _angulus_tabulae(l->liber), FALSUM, VERUM);
     liber_anulus(l->liber, &x, &y, &radius);
     per (k = ZEPHYRUM; k < III; k++)
     {
         m = stereometria_translatio(stereometria_vector(x + l->latus, y,
             ((f32)k - 1.0f) * 7.0f));
         _solidum_pingere(t, SCIDULARII_SOLIDUM_ANULUS, &m, FERRUM,
-            1.0f);
+            CORPUS_FERRUM, NIHIL);
     }
-}
-
-interior vacuum
-_titulum_pingere (
-                 constans Transitus* t,
-    constans ScidulariumLiberPictus* l)
-{
-    FoliumPropria f;
-              f32 dorsum  = PI * 0.5f * (1.0f + l->liber->tegumentum);
-              f32 a       = _angulus_tabulae(l->liber);
-
-    si (l->titulus.ansa == ZEPHYRUM || l->liber->tegumentum > 0.6f)
-    {
-        redde;
-    }
-    _rectam_ponere(&f, l->latus + LIBRI_DORSI_DIMIDIUM + 2.0f
-        * LIBRI_DORSI_DIMIDIUM * (f32)cos((f64)dorsum), 2.0f
-        * LIBRI_DORSI_DIMIDIUM * (f32)sin((f64)dorsum),
-        (f32)cos((f64)a), (f32)sin((f64)a), 2.0f, 16.0f, 10.0f);
-    f.locus[II]        = -6.0f;
-    f.locus[III]       = -2.0f;
-    f.forma[ZEPHYRUM]  = 0.012f;
-    f.mensurae[II]     = GENUS_TITULUS;
-    _folium_pingere(t, t->p->perspicua, &f, l->titulus);
 }
 
 interior vacuum
@@ -1113,13 +1129,18 @@ interior vacuum
 _quadra_ponere (
            ScidulariumPictura* p,
    constans ScidulariumOculus* oculus,
-           StereometriaVector  medium)
+           StereometriaVector  medium,
+                          f32  clausum)
 {
     /* fenestra magna a sinistra, post librum */
     StereometriaVector lux      = stereometria_normalizare(
         stereometria_vector(-0.46f, 0.84f, -0.30f));
     StereometriaVector fenestra = stereometria_normalizare(
         stereometria_vector(-0.66f, 0.62f, -0.44f));
+    /* libro clauso fenestra contra nos est: lux in auro currit cum
+     * liber gyratur */
+    StereometriaVector contra   = stereometria_normalizare(
+        stereometria_vector(-0.16f, 0.86f, -0.52f));
     StereometriaVector dexter   = stereometria_normalizare(
         stereometria_crux(stereometria_vector(0.0f, 0.0f, 1.0f), lux));
     StereometriaVector sursum   = stereometria_crux(lux, dexter);
@@ -1127,6 +1148,9 @@ _quadra_ponere (
     StereometriaMatrix m;
                    i32 k;
 
+    fenestra = stereometria_normalizare(stereometria_addere(
+        stereometria_scalare(fenestra, 1.0f - clausum),
+        stereometria_scalare(contra, clausum)));
     m = _visus(medium, dexter, sursum, lux);
     per (k = ZEPHYRUM; k < IV; k++)
     {
@@ -1256,7 +1280,8 @@ scidularium_pingere (
     }
     medium = stereometria_vector(libri[ZEPHYRUM].latus + 9.0f * (1.0f
         - libri[ZEPHYRUM].liber->tegumentum), 2.0f, 0.0f);
-    _quadra_ponere(p, oculus, medium);
+    _quadra_ponere(p, oculus, medium, 1.0f - libri[ZEPHYRUM].liber
+        ->tegumentum);
     t.p        = p;
     t.quadrum  = p->quadrum_umbrae;
     t.folia    = p->folia;
@@ -1279,7 +1304,6 @@ scidularium_pingere (
     _mensam_pingere(&t);
     per (b = ZEPHYRUM; b < librorum; b++)
     {
-        _titulum_pingere(&t, &libri[b]);
         _pelliculas_pingere(&t, &libri[b]);
         _electionem_pingere(&t, &libri[b]);
     }

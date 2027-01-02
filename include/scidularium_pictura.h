@@ -76,7 +76,10 @@ nomen structura {
     constans Liber* liber;
                f32  latus;                  /* x in mensa */
                f32  corium[III];
-    PictrixTextura  titulus;
+    PictrixTextura  titulus;                /* campus (typarium.h) */
+    PictrixTextura  typarium;
+               f32  typarii_ratio;          /* latitudo / altitudo */
+               b32  lineare;                /* viride, non rubrum */
     PictrixTextura  frontes[SCIDULARII_LOCI];
     PictrixTextura  posteriores[SCIDULARII_LOCI];
     PictrixTextura  vacuae[SCIDULARII_LOCI];
@@ -109,10 +112,13 @@ vacuum
 scidularium_picturam_solvere (
     ScidulariumPictura* p);
 
-/* @medium: punctum mensae in medio schirmo */
+/* @medium: punctum mensae in medio schirmo; @gyrus: radiani circum
+ * medium (+ a dextra spectat); @devexitas: 0 desuper */
 ScidulariumOculus
 scidularium_oculum_ponere (
     StereometriaVector medium,
+                   f32 gyrus,
+                   f32 devexitas,
                    i32 latitudo,
                    i32 altitudo);
 

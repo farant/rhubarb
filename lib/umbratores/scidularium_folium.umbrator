@@ -1,6 +1,6 @@
 /* scidularium_folium.umbrator - quidquid in folio iacet: scidulae,
- * loculi vacui, pellicula perspicua; item scidula ante oculum, titulus
- * tegumenti et mensa (quibus curva recta est).
+ * loculi vacui, pellicula perspicua; item scidula ante oculum et
+ * mensa (quibus curva recta est).
  *
  * Folium flectitur secundum CURVAM quam C computat
  * (scidularium_liber.h): loca et directiones per latitudinem folii, in
@@ -180,13 +180,6 @@ pixelum f4 pixela (Vertex v)
         c = f3(0.86, 0.90, 0.93) * (d * a) + c;
         a = satura(a + l);
         redde f4(c / maximum(a, 0.001), a);
-    }
-    si (genus < 3.5)
-    {
-        /* TITULUS tegumenti auro impressus */
-        a = lege(imago, mollis, v.uv).a;
-        r = visus - n * (2.0 * scalare(visus, n));
-        redde f4(lamina_aurea(r, v.folii) * 1.1, a);
     }
     si (genus < 4.5)
     {
