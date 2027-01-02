@@ -35,6 +35,7 @@ nomen enumeratio {
     LINGUA_LATINA,
     LINGUA_HEBRAICA,
     LINGUA_GRAECA,
+    LINGUA_CAMBRICA,
     LINGUAE
 } Lingua;
 

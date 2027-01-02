@@ -4,6 +4,7 @@
 
 #include "latina.h"
 #include "credo.h"
+#include "ambulator_sermones.h"
 #include "incola_faber.h"
 #include "incola_motus.h"
 #include "incola_vita.h"
@@ -16,6 +17,7 @@
 #define INCOLARUM   XX
 #define STATIONUM   XX
 #define DT          (1.0f / 30.0f)
+#define QUADRUM     L          /* ms */
 
 /* oppidum_munia_statua.c: incudis summum, et quantum medium eius a
  * pedibus stantis absit (munia.c) */
@@ -319,8 +321,78 @@ _sectio_pictura (
     piscina_destruere(p);
 }
 
+/* spectator iuxta fabrum stat: Cambrice loquitur, et solus */
+interior vacuum
+_sectio_lingua (
+    CredoContextus* c)
+{
+    AmbulatorSermones* a =
+        (AmbulatorSermones*)piscina_allocare_ordinatum(c->piscina,
+        magnitudo(AmbulatorSermones), VIII);
+             VitaRete  rete;
+           IncolaVita* v;
+             Eruditio  e;
+        VitaSpectator  spectator;
+                  i32  locutus  = ZEPHYRUM;
+                  i32  mali     = ZEPHYRUM;
+                  i32  t;
+                  i32  j;
+                  s32  k;
+
+    CREDO_NECESSE(a && _ferrariam_addere(c->piscina, &rete));
+    v = incola_vitam_creare(c->piscina, &rete, III, INCOLARUM);
+    CREDO_NECESSE(v != NIHIL);
+    CREDO_NECESSE(ambulator_sermones_parare(a, v, III, NIHIL, NIHIL,
+        c->piscina));
+    per (k = 0; k < v->incolarum; k++)
+    {
+        mali += (a->vicani[k].lingua == LINGUA_CAMBRICA)
+            != (k == INCOLARUM);
+    }
+    CREDO_AEQUALIS_I32(mali, ZEPHYRUM);
+    eruditio_incipere(&e);
+    spectator.adest = VERUM;
+    per (t = ZEPHYRUM; t < 6000; t++)
+    {
+        constans VitaIncola* i = &v->incolae[INCOLARUM];
+
+        spectator.x  = i->x + 1.5f;
+        spectator.y  = i->y;
+        spectator.z  = i->z;
+        incola_vitam_agere(v, 0.05f, &spectator);
+        (vacuum)ambulator_sermones_gradui(a, v, NIHIL, spectator.x,
+            spectator.y, spectator.z, &e, SERMO_TEMPUS_DIES, FALSUM,
+            QUADRUM);
+        per (k = 0; k < (s32)a->sermo.linguarum; k++)
+        {
+            SermoLinguae* l = &a->sermo.linguae[k];
+
+            per (j = ZEPHYRUM; j < SERMO_VOCES; j++)
+            {
+                SermoVox* x = &l->voces[j];
+
+                si (x->bulla.componenda)
+                {
+                    (vacuum)sermo_bullam_componere(&x->bulla,
+                        l->dicta.verba, l->dicta.verborum, 1280, 720);
+                }
+                si (x->bulla.patet && l->lingua == LINGUA_CAMBRICA)
+                {
+                    locutus++;
+                    mali += x->quis != INCOLARUM;
+                }
+            }
+        }
+    }
+    CREDO_GRADUS("faber loquitur, lingua Cambrica eius solius est");
+    CREDO_VERUM(locutus > C);
+    CREDO_AEQUALIS_I32(mali, ZEPHYRUM);
+    ambulator_sermones_claudere(a);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "vita", _sectio_vita, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "lingua", _sectio_lingua, NIHIL, NIHIL, NIHIL, NIHIL },
     { "figura", _sectio_figura, NIHIL, NIHIL, NIHIL, NIHIL },
     { "eadem", _sectio_eadem, NIHIL, NIHIL, NIHIL, NIHIL },
     { "pictura", _sectio_pictura, NIHIL, NIHIL, NIHIL, NIHIL },
