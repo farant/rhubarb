@@ -1,6 +1,7 @@
 /* ambulator_nexus_pictura.c - vide ambulator_nexus_pictura.h */
 
 #include "ambulator_nexus_pictura.h"
+#include "ambulator_cursus.h"
 #include "pictura_qualitas.h"
 #include <stddef.h>
 #include <stdio.h>
@@ -93,4 +94,38 @@ ambulator_nexus_pictura_perficere (
         redde FALSUM;
     }
     redde VERUM;
+}
+
+StatuaPictrixQualitas
+ambulator_nexus_pictura_qualitas (
+    constans Cursus* cursus)
+{
+    PicturaMores m = pictura_mores_ordinarii();
+
+    si (!cursus->tuber && cursus->media && cursus->media_levis)
+    {
+        redde pictura_media_levis_qualitas();
+    }
+    m.tuber = cursus->tuber;
+    m.media = cursus->media;
+    redde pictura_qualitas_morum(&m);
+}
+
+s32
+ambulator_nexus_pictura_lumen_electum (
+    Cursus* cursus,
+       f32* claritas)
+{
+    constans PicturaMores* m      = &cursus->constitutio.pictura;
+                      b32  lumen  = m->lumen;
+
+    *claritas = m->claritas;
+    si (cursus->luminis_datum >= ZEPHYRUM)
+    {
+        lumen      = cursus->luminis_datum > ZEPHYRUM;
+        *claritas  = lumen ? (f32)(cursus->luminis_datum - I)
+            * PICTURA_CLARITATIS_GRADUS : m->claritas;
+    }
+    redde !lumen ? CONCLAVE_LUMEN_NULLUM : cursus->tuber
+        ? CONCLAVE_LUMEN_MEMORIA : CONCLAVE_LUMEN_CASCADAE;
 }

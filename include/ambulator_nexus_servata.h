@@ -38,4 +38,11 @@ vacuum
 ambulator_nexus_servata_condere (
     structura Cursus* cursus);
 
+/* locus personae cum possessionibus servandus */
+vacuum
+ambulator_nexus_servata_locum_notare (
+    structura Cursus* cursus,
+       f32  x,
+       f32  z);
+
 #endif /* AMBULATOR_NEXUS_SERVATA_H */
