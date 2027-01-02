@@ -235,6 +235,52 @@ _sectio_figura (
     CREDO_VERUM(labes < 0.05f);
 }
 
+/* bis structus (etiam in opifice) idem est: nihil ex memoria prioris
+ * pendet */
+interior vacuum
+_sectio_eadem (
+    CredoContextus* c)
+{
+    constans Statua* a = incola_fabrum_struere(c->piscina);
+    constans Statua* b = incola_fabrum_struere(c->piscina);
+                i32  cyclorum  = ZEPHYRUM;
+                i32  pixela    = ZEPHYRUM;
+                i32  k;
+                i32  j;
+
+    CREDO_NECESSE(a != NIHIL && b != NIHIL);
+    CREDO_AEQUALIS_I32(a->verticum, b->verticum);
+    CREDO_AEQUALIS_I32(a->indicum, b->indicum);
+    CREDO_VERUM(a->radius == b->radius);
+    CREDO_VERUM(memcmp(a->positiones, b->positiones, (size_t)a->verticum
+        * III * magnitudo(f32)) == ZEPHYRUM);
+    CREDO_VERUM(memcmp(a->normales, b->normales, (size_t)a->verticum
+        * III * magnitudo(f32)) == ZEPHYRUM);
+    CREDO_VERUM(memcmp(a->indices, b->indices, (size_t)a->indicum
+        * magnitudo(i32)) == ZEPHYRUM);
+    per (k = ZEPHYRUM; k < (i32)a->texturae[ZEPHYRUM].latitudo
+        * (i32)a->texturae[ZEPHYRUM].altitudo * IV; k++)
+    {
+        pixela += a->texturae[ZEPHYRUM].pixela[k]
+            != b->texturae[ZEPHYRUM].pixela[k];
+    }
+    CREDO_AEQUALIS_I32(pixela, ZEPHYRUM);
+    per (k = ZEPHYRUM; k < a->cyclorum; k++)
+    {
+        per (j = ZEPHYRUM; j < a->cycli[k].canalium; j++)
+        {
+            constans StatuaCanalis* p = &a->cycli[k].canales[j];
+            constans StatuaCanalis* q = &b->cycli[k].canales[j];
+
+            cyclorum += p->clavium != q->clavium
+                || memcmp(p->valores, q->valores, (size_t)p->clavium
+                    * (p->proprietas == STATUA_ROTATIO ? IV : III)
+                    * magnitudo(f32)) != ZEPHYRUM;
+        }
+    }
+    CREDO_AEQUALIS_I32(cyclorum, ZEPHYRUM);
+}
+
 interior vacuum
 _sectio_pictura (
     CredoContextus* c)
@@ -276,6 +322,7 @@ _sectio_pictura (
 hic_manens constans CredoSectio SECTIONES[] = {
     { "vita", _sectio_vita, NIHIL, NIHIL, NIHIL, NIHIL },
     { "figura", _sectio_figura, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "eadem", _sectio_eadem, NIHIL, NIHIL, NIHIL, NIHIL },
     { "pictura", _sectio_pictura, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
