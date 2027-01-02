@@ -633,6 +633,7 @@ _sectio_reddenda (
     CREDO_NON_NIHIL(E.monitum);
 
     CREDO_GRADUS("versio novior laesa non est");
+    CREDO_AEQUALIS_I32(E.electa, ZEPHYRUM);
     E.servata.servata[ZEPHYRUM].visum.status = LUDUS_SERVATUS_NOVIOR;
     CREDO_VERUM(_agere(ELECTIO_ACTIO_ELIGERE)
         == AMBULATOR_ELECTIO_MANET);

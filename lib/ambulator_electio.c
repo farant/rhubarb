@@ -136,23 +136,6 @@ _creationem_aperire (
     _fenestras_sequi(e);
 }
 
-/* servatum laesum primum; nullum: numerus, id est "New character" */
-interior i32
-_laesum_primum (
-    constans AmbulatorServata* s)
-{
-    i32 k;
-
-    per (k = ZEPHYRUM; k < s->numerus; k++)
-    {
-        si (s->servata[k].visum.status == LUDUS_SERVATUS_LAESUS)
-        {
-            redde k;
-        }
-    }
-    redde s->numerus;
-}
-
 b32
 ambulator_electio_aperire (
       AmbulatorElectio* e,
@@ -186,9 +169,9 @@ ambulator_electio_aperire (
     }
     si (e->electa >= e->servata.numerus)
     {
-        /* nullum sanum: laesum primum, ne homo sine quaestione novam
-         * personam incipiat */
-        e->electa = _laesum_primum(&e->servata);
+        /* nullum sanum: servatum primum, non "New character", ne homo
+         * sine causa cognita de novo incipiat */
+        e->electa = ZEPHYRUM;
     }
     _fenestras_sequi(e);
     si (e->servata.numerus == ZEPHYRUM)
