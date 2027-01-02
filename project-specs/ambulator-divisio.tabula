@@ -3,7 +3,7 @@
 # Legitur a tools/ambulator_rami.sh. "manet": in tools/ambulator.c manet.
 # gradus I factus est (2027-01-01): optiones in ambulator_optiones et ambulator_nexus_*
 # gradus II factus est (2027-01-01): structura Cursus et munia communia in ambulator_cursus
-# gradus III: facti (in ambulator_nexus_X): oves, stelae, unda, aliger, scansio, oppidum, conclavia, alites, antra, charta, castra, rota, aquae, petrae, pugna, servata, electio
+# gradus III: facti (in ambulator_nexus_X): oves, stelae, unda, aliger, scansio, oppidum, conclavia, alites, antra, charta, castra, rota, aquae, petrae, terrenum, castella, pugna, servata, electio
 XI ambulator_nexus_conclavia: _conclave_pingere
 XI ambulator_cursus: _mundum_stantem_curare
 V ambulator_nexus_castra: _castra_parare _iussum_rotae_perficere _rotam_curare _noctem_transire _pernoctem_curare
@@ -14,8 +14,7 @@ VIII ambulator_nexus_pugna: _personam_pugnantem_legere _superiora_pingere _pugna
 VIII ambulator_nexus_artes: _arborem_aperire _clavem_artium _notitiam_artium _artes_agere
 IX ambulator_nexus_electio: _figuram_curare _persona_vacat _personas_parare _positionem_incipere _positionem_curare _velum_electi_aperire _electum_intrare _electionem_agere _electionem_pingere
 IX ambulator_nexus_servata: _locum_curare _diem_reddere
-X ambulator_nexus_terrenum: _solum_procul _gramen_temporis_ponere _picturam_curare _arbores_longinquas_ponere _arbores_temporis_ponere _species_locum_habet _arbores_parare _orbem_parare _terrenum_parare _quaestiones_probare _ad_locum_ponere _saltum_incipere _saltum_curare _terrenum_curare _e_tesseris_addere _longinquam_addere _partem_finire _terram_locare _locus_redibit
-X ambulator_nexus_castella: _castella_parare _castella_curare
+X ambulator_nexus_terrenum: _picturam_curare _terrenum_parare _saltum_curare _locus_redibit
 III ambulator_nexus_viae: _viatores_curare _viatores_parare _viatorum_annus _viatorum_dies _viatorum_tempus
 XI ambulator_nexus_tempus: _tempus_anni_ponere _tempus_mutare_incipere _bullam_temporis_capere _tempus_curare _horam_movere _horam_ponere _horam_curare _hora_initii _annum_in_lucem
 XI ambulator_nexus_aura: _nix_cadens _aurae_pars _auram_cogere _auram_curare _auram_in_lucem _pulveris_genus _pulverem_curare _cadentium_solum _cadentium_arbor _cadentia_curare _cadentia_locare

@@ -26,6 +26,10 @@
 
 #include "latina.h"
 #include "optiones_ludi.h"
+#include "terrenum.h"
+
+structura Cursus;
+structura Optiones;
 
 nomen structura {
     s64 castella;  /* situs in terra */
@@ -47,5 +51,25 @@ ambulator_nexus_castella_optiones (
 b32
 ambulator_nexus_castella_perficere (
     OptionesCastellorum* o);
+
+/* castellum iussum AUT situs terrae infinitae, ante copias regionis
+ * (tesserae, oves, sonus) */
+vacuum
+ambulator_nexus_castella_parare (
+               structura Cursus* cursus,
+    constans structura Optiones* optiones,
+                  TerrenumRegio* regio);
+
+/* cellae et muri prope focum et personam. OMNIS regio quae formas
+ * castellorum tenet hic sequi debet (oves; sonus; limaces, castra,
+ * corvi, antra, machina volans): quae omittitur castella deleta
+ * monstrat */
+vacuum
+ambulator_nexus_castella_curare (
+    structura Cursus* cursus,
+                  f32 x,
+                  f32 z,
+                  f32 alter_x,
+                  f32 alter_z);
 
 #endif /* AMBULATOR_NEXUS_CASTELLA_H */

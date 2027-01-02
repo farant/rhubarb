@@ -235,3 +235,14 @@ ambulator_limen_spirare (
     fenestra_praesentare_pixela(cursus->limen_fenestra,
         &cursus->limen_tabula);
 }
+
+vacuum
+ambulator_partem_finire (
+         Cursus* cursus,
+    ParsIndicis  pars)
+{
+    i32 numerus = ZEPHYRUM;
+
+    (vacuum)statua_locatae_omnes(cursus->pro.index, &numerus);
+    cursus->partium_fines[pars] = numerus;
+}

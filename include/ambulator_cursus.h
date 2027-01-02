@@ -756,4 +756,10 @@ vacuum
 ambulator_limen_spirare (
     Cursus* cursus);
 
+/* pars indicis hic finit */
+vacuum
+ambulator_partem_finire (
+         Cursus* cursus,
+    ParsIndicis  pars);
+
 #endif /* AMBULATOR_CURSUS_H */
