@@ -136,6 +136,11 @@ ambulator_nexus_scidulae_notitiam (
     structura Cursus* cursus,
     ModeramenNotitia* notitia);
 
+/* quot verba scidularum lusor habeat, omnibus libris */
+i32
+ambulator_nexus_scidulae_numerus (
+    constans structura Cursus* cursus);
+
 /* libri patent: gradus eorum. Clausi: nihil */
 vacuum
 ambulator_nexus_scidulae_agere (
