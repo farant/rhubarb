@@ -67,6 +67,7 @@ nomen structura {
     s64 acies;  /* ACIES_* */
     s64 acies_vis;  /* centesimae; -I e tabula communi */
                    b32  media_levis;  /* media telephoni */
+                   b32  antrum_plenum;  /* antra plena, telephonum */
 } OptionesPicturae;
 
 /* pars optionum; @o nullatur, et quod homo tacet ponitur */

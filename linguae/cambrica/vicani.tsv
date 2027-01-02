@@ -1,0 +1,52 @@
+# villagers who speak Welsh (the salamanders): form as in
+# linguae/iaponica/vicani.tsv, the overheard talks are the same ones.
+# Words stand as the sentence mutates them: [domus|nhŷ] is tŷ
+salus:omnes	-	dies+serenum	[ave|Helo]! Mae’n braf heddiw.	Hello! It's fine today.
+salus:omnes	-	dies	[ave|Helo]!	Hello!
+salus:omnes	-	mane	Bore da!	Good morning!
+salus:omnes	-	nox	Noswaith dda!	Good evening!
+salus:omnes	-	pluvia	[ave|Helo]! Mae hi’n bwrw [pluvia|glaw].	Hello! It's raining.
+omnes	-	-	Mae llawer o [gradus|risiau] yn y [oppidum|dref] hon.	There are a lot of steps in this town.
+omnes	puteus	-	Mae [aqua|dŵr] y [puteus|ffynnon] yn oer.	The water of the well is cold.
+omnes	ecclesia	-	Dyma’r [ecclesia|eglwys].	This is the church.
+omnes	porta	-	Mae’r [porta|porth] hwn yn hen.	This gate is old.
+omnes	specula	-	Rwy’n gweld y [via|ffordd] o’r fan hon.	I can see the road from here.
+omnes	ianua	-	Dyma fy [domus|nhŷ] i.	This is my house.
+omnes	area	-	Dyma [area|sgwâr] y [oppidum|dref].	This is the town square.
+omnes	-	nox	Mae hi’n [nox|nos] yn barod.	It's night already.
+omnes	-	hiems	Mae’r [ventus|gwynt] yn oer.	The wind is cold.
+faber	-	-	[faber|Gof] ydw i.	I'm a blacksmith.
+faber	-	-	Mae [ferrum|haearn] yn meddalu yn y [ignis|tân].	Iron softens in the fire.
+faber	-	-	Rwy’n morthwylio [ferrum|haearn] bob dydd.	I hammer iron every day.
+faber	-	-	Rwy’n gwneud [solea|pedol].	I'm making a horseshoe.
+faber	-	-	Mae’r [ferrum|haearn] yn goch.	The iron is red.
+faber	-	-	Byddwch yn ofalus! Mae’n boeth.	Be careful! It's hot.
+faber	-	-	Mae’r [malleus|morthwyl] yn drwm.	The hammer is heavy.
+faber	-	pluvia	Mae’n gynnes wrth y [ignis|tân].	It's warm by the fire.
+faber	-	hiems	Mae’n gynnes wrth y [ignis|tân].	It's warm by the fire.
+colloquium:panis:1	-	-	[emere|Brynoch] chi [panis|fara]?	Did you buy bread?
+colloquium:panis:2	-	-	Do, dwy dorth.	Yes, two loaves.
+colloquium:panis:3	-	-	Da iawn! Gadewch i ni [edere|fwyta] gyda’n gilydd.	Very good! Let's eat together.
+colloquium:cras:1	-	dies+serenum	Fydd hi’n bwrw [pluvia|glaw] [cras|yfory]?	Will it rain tomorrow?
+colloquium:cras:2	-	dies+serenum	Wn i ddim. Gofynnwch i’r [corvus|brain].	I don't know. Ask the crows.
+colloquium:cras:3	-	dies+serenum	Mae’r [corvus|brain] bob amser yn dweud “[cras|yfory]”.	The crows always say "tomorrow".
+colloquium:gradus:1	-	-	Mae gormod o [gradus|risiau].	There are too many steps.
+colloquium:gradus:2	-	-	Maen nhw’n dda i’r [pes|traed].	They are good for the feet.
+colloquium:gradus:3	-	-	Mae fy [pes|nhraed] yn dweud na.	My feet say no.
+colloquium:somnium:1	-	-	Gwelais i [limax|wlithen]!	I saw a slime!
+colloquium:somnium:2	-	-	Ble?	Where?
+colloquium:somnium:3	-	-	Mewn [somnium|breuddwyd].	In a dream.
+colloquium:cena:1	-	-	Beth sydd i [cena|swper]?	What's for supper?
+colloquium:cena:2	-	-	[piscis|Pysgod].	Fish.
+colloquium:cena:3	-	-	[piscis|Pysgod] eto?	Fish again?
+colloquium:nox:1	-	nox	Mae’n hwyr.	It's late.
+colloquium:nox:2	-	nox	Ydy. [nox|Nos] da.	Yes. Good night.
+colloquium:nox:3	-	nox	[nox|Nos] da.	Good night.
+# travelers on the roads (ambulator_viatores_sermones.h)
+viator-moratur	-	-	Siwrne dda!	Have a good journey!
+viator-intus	-	-	Siwrne dda!	Have a good journey!
+viator-it-ad	-	-	Rwy’n mynd i’r [oppidum|dref].	I'm going to town.
+viator-it-ab	-	-	Rwy’n dod o’r [oppidum|dref].	I come from the town.
+viator-it	-	-	Mae’r [via|ffordd] yn hir.	The road is long.
+viator-nocte	-	-	Rwy’n gorffwys yma.	I'm resting here.
+viator-quiescit	-	-	Rwy’n gorffwys yma.	I'm resting here.

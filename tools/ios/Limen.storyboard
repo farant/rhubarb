@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- LIMEN: pictura ab ictu iconis usque ad quadrum ludi primum. Systema
+     eam ante processum monstrat (UILaunchStoryboardName), deinde
+     lib/fenestra_ios.m eandem super ludum tenet. Pictura in medio
+     secatur, numquam scalatur (tools/limen_struere.c). -->
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="21701" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" launchScreen="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="lim-vc-001">
+    <device id="retina6_7" orientation="landscape" appearance="light"/>
+    <scenes>
+        <scene sceneID="lim-sc-001">
+            <objects>
+                <viewController id="lim-vc-001" sceneMemberID="viewController">
+                    <imageView key="view" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="center" image="limen" id="lim-iv-001">
+                        <rect key="frame" x="0.0" y="0.0" width="932" height="430"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <color key="backgroundColor" white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                    </imageView>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="lim-fr-001" sceneMemberID="firstResponder"/>
+            </objects>
+        </scene>
+    </scenes>
+    <resources>
+        <image name="limen" width="956" height="440"/>
+    </resources>
+</document>

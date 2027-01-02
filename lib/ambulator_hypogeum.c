@@ -260,7 +260,8 @@ vacuum
 ambulator_hypogeum_tactum_ponere (
     AmbulatorHypogeum* h,
      ModeramenTactile* t,
-                  b32  valet)
+                  b32  valet,
+                  b32  pictura)
 {
          constans HarenaDescensus* d = &h->descensus;
                 HarenaTactusModus  modus = HARENA_TACTUS_ARBOR;
@@ -279,7 +280,8 @@ ambulator_hypogeum_tactum_ponere (
     bullae = harena_tactus_bullae(modus, &numerus);
     moderamen_tactile_bullas_ponere(t, bullae, numerus,
         harena_tactus_latentes(modus, !harena_descensus_oculo_alio(d),
-        d->merces.peculium.res[PECULIUM_FAUCES] > ZEPHYRUM, FALSUM));
+        d->merces.peculium.res[PECULIUM_FAUCES] > ZEPHYRUM, FALSUM,
+        pictura));
 }
 
 constans TabulaPixelorum*

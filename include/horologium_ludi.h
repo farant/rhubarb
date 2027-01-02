@@ -58,6 +58,7 @@ nomen structura {
                                         * manet etsi platforma sero
                                         * expergefacit */
                     s64 finis;         /* 0: sine fine */
+                    b32 tentum;        /* horologium_ludi_tenere */
 } HorologiumLudi;
 
 /* @passus activus: FIXUM, aliter (aut NIHIL) VERUM. @mora: ms inter
@@ -84,6 +85,16 @@ horologium_ludi_fictum_promovere (
 s64
 horologium_ludi_nunc (
     constans HorologiumLudi* h);
+
+/* TENERE: horologium verum inter quadra stat; nunc = initium quadri
+ * ultimi (initium ludi + summa transacta). Aliter functio quae in gradu
+ * medio tempus legit horologium machinae legit, et gradus idem bis
+ * actus eadem non reddit: cursus scriptus (memoriale.h) denuo agi non
+ * potest. Vocetur post horologium_ludi_incipere. Mora et finis tempus
+ * verum sequuntur */
+vacuum
+horologium_ludi_tenere (
+    HorologiumLudi* h);
 
 /* ms VERA ab initio (acta), quodcumque genus */
 s64

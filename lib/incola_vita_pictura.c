@@ -26,8 +26,8 @@ incola_vitae_picturam_differre (
     memset(p, ZEPHYRUM, magnitudo(*p));
     p->vita      = vita;
     p->matrices  = (StereometriaMatrix*)piscina_allocare_ordinatum(
-        piscina, (memoriae_index)vita->incolarum * INCOLAE_ARTICULI
-            * magnitudo(StereometriaMatrix), XVI);
+        piscina, (memoriae_index)(vita->incolarum * INCOLAE_ARTICULI
+            + HEROIS_ARTICULI) * magnitudo(StereometriaMatrix), XVI);
     p->paratae   = (b32*)piscina_allocare_ordinatum(piscina,
         (memoriae_index)vita->incolarum * magnitudo(b32), IV);
     si (!p->matrices || !p->paratae)
@@ -55,6 +55,7 @@ incola_vitae_picturam_differre (
         /* soli laborantes opera sciunt: ceteris memoria parcitur */
         p->figurae[k].opera         = a->operarius || a->munus
             == VITA_MUNUS_PISTOR;
+        p->figurae[k].faber         = a->munus == VITA_MUNUS_FABER;
     }
     redde p;
 }
@@ -77,6 +78,15 @@ incola_vitae_statuas_struere (
     {
         constans IncolaePraescriptum* q = &p->figurae[k].praescriptum;
 
+        si (p->figurae[k].faber)
+        {
+            s[k] = incola_fabrum_struere(piscina);
+            si (!s[k])
+            {
+                redde NIHIL;
+            }
+            perge;
+        }
         s[k] = incola_struere(q, piscina);
         si (   !s[k] || !incola_motus_addere(s[k], q, piscina)
             || (p->figurae[k].opera
@@ -100,6 +110,10 @@ incola_vitae_statuas_dare (
         per (k = 0; k < p->vita->incolarum; k++)
         {
             p->statuae[k] = statuae[k];
+            si (p->figurae[k].faber)
+            {
+                incola_fabrum_parare(&p->faber, statuae[k]);
+            }
         }
         p->structae = VERUM;
     }
@@ -151,7 +165,11 @@ incola_vitam_locare (
         si (   d < INCOLA_VITAE_PROPE || !p->paratae[k]
             || (p->quadrum + (i32)k) % IV == ZEPHYRUM)
         {
-            si (a->mixtio < 1.0f)
+            si (p->figurae[k].faber)
+            {
+                incola_fabrum_ponere(&p->faber, a, m);
+            }
+            alioquin si (a->mixtio < 1.0f)
             {
                 statua_positura_mixta(p->statuae[k], a->cyclus_prior,
                     a->tempus_prior, a->cyclus, a->tempus, a->mixtio,
@@ -161,7 +179,10 @@ incola_vitam_locare (
             {
                 statua_positura(p->statuae[k], a->cyclus, a->tempus, m);
             }
-            incola_caput_vertere(m, a->caput);
+            si (!p->figurae[k].faber)
+            {
+                incola_caput_vertere(m, a->caput);
+            }
             p->paratae[k] = VERUM;
         }
         memset(&l, ZEPHYRUM, magnitudo(l));
@@ -172,6 +193,10 @@ incola_vitam_locare (
             stereometria_rotatio_y(a->angulus));
         (vacuum)statua_locatae_addere(index, &l);
         p->locatae++;
+        si (p->figurae[k].faber)
+        {
+            perge;      /* instrumenta sua in manibus habet */
+        }
         p->locatae += incola_instrumenta_locare(p->instrumenta, index,
             m,
             &l.locatio, a->cyclus - (s32)INCOLAE_CYCLUS_OPUS_PRIMUM,

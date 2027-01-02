@@ -44,6 +44,7 @@
 #define PICTURA_CLARITATIS_GRADUS 0.25f
 #define PICTURA_ACUMINIS_VALOR   "pictura.acumen"
 #define PICTURA_NOCTIS_VALOR     "pictura.nox"
+#define PICTURA_ANTRI_VALOR      "pictura.antrum"
 #define PICTURA_NOCTIS_SUMMA     III
 /* pixela picturae a quibus schirma densissimum habetur: ultra
  * 2560x1440, intra 2880x1864 */
@@ -62,6 +63,8 @@ nomen structura {
     f32 acumen;      /* lumen antri in schirmate densissimo: scala
                       * picturae, 0.5 .. I */
     s32 nox;         /* lucernae foris: 0 .. PICTURA_NOCTIS_SUMMA */
+    b32 antrum;      /* telephonum (-antrum-plenum): antra plena, aut
+                      * simplicia */
 } PicturaMores;
 
 PicturaMores

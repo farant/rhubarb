@@ -3,14 +3,15 @@
  *
  * Oppidum ignorat: vocans quoque quadro dicit qui adsint, quam artem
  * exerceant, ubi stent, quam longe absint. Genti cuique lingua una est
- * (meles Iaponice, corvi Latine); textus et litterae ex sarcina linguae
- * leguntur (linguae/iaponica/vicani.tsv, linguae/latina/vicani.tsv).
+ * (meles Iaponice, corvi Latine, salamandrae Cambrice); textus et
+ * litterae ex sarcina linguae leguntur (linguae/iaponica/vicani.tsv,
+ * linguae/latina/vicani.tsv, linguae/cambrica/vicani.tsv).
  *
  * LEGES:
  *   - Unus tantum lusorem alloquitur: proximus qui nuper non dixit;
  *     primum salutat, deinde de arte, loco, tempore narrat.
  *   - Bini inter se loquentes simul audiri possunt: colloquium in tribus
- *     partibus, quisque lingua sua (partes eaedem in utraque sarcina).
+ *     partibus, quisque lingua sua (partes eaedem in omni sarcina).
  *   - Linea minime nuper dicta eligitur; inter pares propria communi
  *     praefertur.
  *   - Recedente lusore bulla pallescit.
@@ -53,7 +54,7 @@
 
 #define SERMO_VICANI_MAXIMI   CXXVIII
 #define SERMO_VOCES           III     /* bullae linguae cuiusque */
-#define SERMO_LINGUAE         II
+#define SERMO_LINGUAE         III
 #define SERMO_PARTES          III     /* colloquii */
 
 nomen enumeratio {

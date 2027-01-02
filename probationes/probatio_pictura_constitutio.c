@@ -61,6 +61,7 @@ _sectio_tabula (
 
     CREDO_GRADUS("nox: ordinarie lux redit; simplex solum fulget");
     CREDO_AEQUALIS_S32(mores.nox, III);
+    CREDO_VERUM(mores.antrum);
     CREDO_VERUM(constitutio_ponere(tabula, CONSTITUTIO_MANUS, &a,
         PICTURA_NOCTIS_VALOR, constitutio_valor_numerus(ZEPHYRUM),
         &causa));

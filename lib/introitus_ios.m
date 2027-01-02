@@ -223,6 +223,10 @@ _argumenta_ponere (
     si ([scaena isKindOfClass:[UIWindowScene class]])
     {
         fenestra_ios_scaenam_ponere((vacuum*)scaena);
+        si (!introitus_coepit)
+        {
+            fenestra_ios_limen_ponere();
+        }
     }
 }
 

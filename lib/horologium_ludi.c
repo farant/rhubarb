@@ -43,8 +43,16 @@ horologium_ludi_fictum_promovere (
     h->fictum += h->mora;
 }
 
-s64
-horologium_ludi_nunc (
+vacuum
+horologium_ludi_tenere (
+    HorologiumLudi* h)
+{
+    h->tentum = VERUM;
+}
+
+/* tempus generis sui, numquam tentum */
+interior s64
+_currens (
     constans HorologiumLudi* h)
 {
     commutatio (h->genus)
@@ -60,6 +68,14 @@ horologium_ludi_nunc (
 }
 
 s64
+horologium_ludi_nunc (
+    constans HorologiumLudi* h)
+{
+    redde h->tentum && h->genus == HOROLOGIUM_LUDI_VERUM ? h->prius
+        : _currens(h);
+}
+
+s64
 horologium_ludi_transacta (
     constans HorologiumLudi* h)
 {
@@ -71,7 +87,7 @@ horologium_ludi_incipere (
     HorologiumLudi* h,
                s64  secundae)
 {
-    h->prius = horologium_ludi_nunc(h);
+    h->prius = _currens(h);
     si (h->genus == HOROLOGIUM_LUDI_VERUM)
     {
         /* quadrum primum moram non exspectat */
@@ -87,7 +103,7 @@ horologium_ludi_finitum (
     constans HorologiumLudi* h)
 {
     redde (h->finis != ZEPHYRUM
-           && horologium_ludi_nunc(h) >= h->finis)
+           && _currens(h) >= h->finis)
         || passus_fixus_finitum(&h->passus);
 }
 
@@ -116,7 +132,7 @@ horologium_ludi_quadrum (
     {
         (vacuum)passus_fixus_promovere(&h->passus);
     }
-    nunc = horologium_ludi_nunc(h);
+    nunc = _currens(h);
     si (   h->genus == HOROLOGIUM_LUDI_VERUM
         && nunc < h->debitum)
     {

@@ -33,8 +33,7 @@ _stationis_genus (
     }
 }
 
-/* quid vicani in statione operis agant; VITA_OPUS_NULLUM: praeteritur
- * (faber proprios motus nondum habet) */
+/* quid vicani in statione operis agant; VITA_OPUS_NULLUM: praeteritur */
 interior s32
 _opus (
           constans OppidumMunia* munia,
@@ -49,6 +48,13 @@ _opus (
     si (genus == MUNIA_PUTEUS)
     {
         redde s->statio.actio == MUNIA_ACTIO_HAURIT ? VITA_OPUS_HAURIT
+            : VITA_OPUS_NULLUM;
+    }
+    si (genus == MUNIA_FERRARIA)
+    {
+        redde s->statio.actio == MUNIA_ACTIO_CALEFACIT
+            ? VITA_OPUS_CALEFACIT
+            : s->statio.actio == MUNIA_ACTIO_TUNDIT ? VITA_OPUS_TUNDIT
             : VITA_OPUS_NULLUM;
     }
     si (genus != MUNIA_PISTRINUM)

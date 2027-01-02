@@ -1710,19 +1710,21 @@ mundus_latus_fontem_personae_ponere (
     }
 }
 
-vacuum
+b32
 mundus_latus_personam_propriam_addere (
     MundusLatusMontatio* m,
      constans character* titulus,
      constans character* prior)
 {
-    si (m && titulus && m->propriarum < MUNDUS_LATUS_PROPRIAE)
+    si (!m || !titulus || m->propriarum >= MUNDUS_LATUS_PROPRIAE)
     {
-        m->propriae[m->propriarum]  = titulus;
-        m->priores[m->propriarum]   = prior;
-        m->propriarum++;
-        _personas_proprias_addere(m);
+        redde FALSUM;
     }
+    m->propriae[m->propriarum]  = titulus;
+    m->priores[m->propriarum]   = prior;
+    m->propriarum++;
+    _personas_proprias_addere(m);
+    redde VERUM;
 }
 
 vacuum

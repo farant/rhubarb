@@ -3,6 +3,7 @@
 #include "ambulator_cursus.h"
 #include "filum.h"
 #include "personae_ludi.h"
+#include "statua_glb.h"
 #include "statuae_repositorium.h"
 #include "xar.h"
 #include <stdio.h>
@@ -186,4 +187,26 @@ ambulator_index_personae (
         }
     }
     redde ZEPHYRUM;
+}
+
+StatuaFructus
+ambulator_statuam_legere (
+                Cursus* cursus,
+    constans character* titulus)
+{
+    StatuaFructus fructus;
+        character via[DXII];
+
+    memset(&fructus, ZEPHYRUM, magnitudo(fructus));
+    si (bibliotheca_rerum_invenire(&cursus->bibliotheca,
+        PERSONAE_COLLECTIO, titulus, NIHIL, via, (i32)magnitudo(via)))
+    {
+        fructus = statua_glb_legere(filum_legere_totum(via,
+            cursus->piscina), cursus->piscina);
+    }
+    si (!fructus.successus)
+    {
+        fructus.statua = NIHIL;
+    }
+    redde fructus;
 }
