@@ -162,6 +162,25 @@ hic_manens constans character* constans ICON_HORTI[XVI] = {
     "................"
 };
 
+hic_manens constans character* constans ICON_SCIDULARUM[XVI] = {
+    "................",
+    ".....#########..",
+    ".....#.......#..",
+    "..########...#..",
+    "..#......#...#..",
+    "..#..oo..#...#..",
+    "..#.oooo.#...#..",
+    "..#.oooo.#...#..",
+    "..#..oo..#...#..",
+    "..#......#...#..",
+    "..#.####.#...#..",
+    "..#......#.###..",
+    "..#.####.#.#....",
+    "..#......###....",
+    "..########......",
+    "................"
+};
+
 constans character*
 ambulator_nexus_rota_horti_negatio (
     constans Cursus* cursus)
@@ -213,6 +232,8 @@ _iussa_rotae_ponere (
         IUSSUM_CHARTA);
     (vacuum)rota_addere(r, "Garden", ICON_HORTI,
         ambulator_nexus_rota_horti_negatio(cursus), IUSSUM_HORTUS);
+    (vacuum)rota_addere(r, "Cards", ICON_SCIDULARUM,
+        ambulator_nexus_scidulae_negatio(cursus), IUSSUM_SCIDULAE);
     si (cursus->aliger_valet)
     {
         (vacuum)rota_addere(r, "Flyer", ICON_ALIGERI, occupatio
@@ -220,7 +241,7 @@ _iussa_rotae_ponere (
             : ambulator_aliger_tenet(&cursus->aliger)
                 ? "You are flying already" : NIHIL, IUSSUM_ALIGER);
     }
-    /* novem iussis duo ima iuxta stant: alterum verbum breve sit */
+    /* imis iussis verbum breve sit: iuxta stant */
     si (cursus->undae_valet)
     {
         (vacuum)rota_addere(r, "Surf", ICON_UNDAE, occupatio
@@ -248,7 +269,7 @@ ambulator_nexus_rota_aperire (
        b32  per_moderamen)
 {
     si (   !cursus->pro.pictrix || !ambulator_in_terra(cursus)
-        || cursus->chartae_visus.patet
+        || cursus->chartae_visus.patet || cursus->scidulae.patet
         || cursus->veli_status != VELUM_NULLUM)
     {
         redde;

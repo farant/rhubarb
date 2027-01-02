@@ -1198,6 +1198,7 @@ _moderamina_haurire (
             perge;
         }
         si (   _notitiam_electionis(cursus, &notitia)
+            || ambulator_nexus_scidulae_notitiam(cursus, &notitia)
             || ambulator_nexus_stelae_notitiam(cursus, &notitia)
             || ambulator_nexus_rota_notitiam(cursus, &notitia)
             || _notitiam_artium(cursus, &notitia)
@@ -2582,6 +2583,8 @@ _pugnam_locare (
             &a->praeda.prior, &a->praeda.praeda, a->pars,
             ((f32)a->pugna.passus - 1.0f + a->pars) * PUGNA_DT);
     }
+    ambulator_nexus_scidulae_locare(cursus, cursus->pro.index, a->pars,
+        ((f32)a->pugna.passus - 1.0f + a->pars) * PUGNA_DT);
     si (   a->gigas.gigas.adest && cursus->gigantis_id
         == a->pugna.creaturae[a->gigas.gigas.index].id)
     {
@@ -6748,6 +6751,7 @@ _per_machinam_pingere (
             cursus->pro.pictrix, cursus->pro.index);
 
         _defectus_hypogei_curare(cursus);
+        ambulator_nexus_scidulae_nuntium_pingere(cursus);
         si (cursus->exeundum_antro)
         {
             _velum_pingere(cursus);
@@ -6757,6 +6761,11 @@ _per_machinam_pingere (
     si (cursus->in_conclavi)
     {
         redde _conclave_pingere(cursus);
+    }
+    si (cursus->scidulae.patet)
+    {
+        ambulator_nexus_scidulae_pingere(cursus);
+        redde VERUM;
     }
     hora = cursus->hora;
     si (ambulator_pernox_sedet(&cursus->pernox))
@@ -6784,6 +6793,7 @@ _per_machinam_pingere (
         charta_visum_pingere(&cursus->chartae_visus,
             cursus->charta_insulae.viva, latitudo, altitudo);
     }
+    ambulator_nexus_scidulae_nuntium_pingere(cursus);
     ambulator_rotam_pingere(&cursus->rota, cursus->pro.pictrix);
     ambulator_pernoctem_pingere(&cursus->pernox, cursus->pro.pictrix);
     _velum_pingere(cursus);
@@ -6961,7 +6971,8 @@ _quadrum (
     s64 praesentationis  = ZEPHYRUM;
 
     b32 stat             = cursus->in_hypogeo || cursus->in_electione
-        || cursus->in_horto || cursus->in_conclavi;
+        || cursus->in_horto || cursus->in_conclavi
+        || cursus->scidulae.patet;
 
     _loci_tempus_numerare(cursus, ante);
     si (cursus->quadri_singuli)
@@ -7090,6 +7101,10 @@ _scaenae_titulus (
     si (ambulator_stelae_tenet(&cursus->stelae))
     {
         redde "lapis";
+    }
+    si (cursus->scidulae.patet)
+    {
+        redde "scidulae";
     }
     si (cursus->chartae_visus.patet)
     {
@@ -7930,6 +7945,8 @@ _eventum_tractare (
         redde;
     }
     si (   _clavem_electionis(cursus, e)
+        || (cursus->scidulae.patet
+            && ambulator_nexus_scidulae_clavem(cursus, e))
         || ambulator_nexus_stelae_clavem(cursus, e)
         || ambulator_nexus_rota_clavem(cursus, e)
         || (cursus->chartae_visus.patet
@@ -7939,6 +7956,10 @@ _eventum_tractare (
     }
     si (   !cursus->artium.arbor.patet
         && ambulator_officina_clavis(&cursus->officina, e))
+    {
+        redde;
+    }
+    si (ambulator_nexus_scidulae_clavem(cursus, e))
     {
         redde;
     }
@@ -8342,6 +8363,11 @@ _pictricem_parare (
     {
         _sarcinam_invenire(cursus, optiones);
     }
+    si (cursus->pro.pictrix)
+    {
+        ambulator_nexus_scidulae_parare(cursus, optiones->programma,
+            (i64)optiones->terrenum.semen);
+    }
     si (   (cursus->castra.valet || cursus->antra.valet)
         && cursus->pro.pictrix)
     {
@@ -8623,6 +8649,7 @@ interior vacuum
 _servatum_claudere (
     Cursus* cursus)
 {
+    ambulator_nexus_scidulae_colligere(cursus);
     si (cursus->undae_valet)
     {
         (vacuum)circuli_undae_finire(&cursus->circuli.circuli,
@@ -9329,6 +9356,9 @@ _iussum_rotae_perficere (
                 = cursus->rota.per_moderamen;
         }
         frange;
+    casus IUSSUM_SCIDULAE:
+        (vacuum)ambulator_nexus_scidulae_aperire(cursus);
+        frange;
     casus IUSSUM_HORTUS:
         si (!ambulator_nexus_rota_horti_negatio(cursus))
         {
@@ -9523,6 +9553,7 @@ _gradum_facere (
             _fictam_agere(cursus);
         }
         ambulator_nexus_antra_agere(cursus, ms);
+        (vacuum)ambulator_nexus_scidulae_curare(cursus, ms);
         redde VERUM;
     }
     si (cursus->in_conclavi)
@@ -9558,6 +9589,12 @@ _gradum_facere (
     si (ambulator_stelae_tenet(&cursus->stelae))
     {
         _lapidem_ludere(cursus, ms);
+        redde VERUM;
+    }
+    si (cursus->scidulae.patet)
+    {
+        _mundum_stantem_curare(cursus, ms);
+        ambulator_nexus_scidulae_agere(cursus, ms);
         redde VERUM;
     }
     si (cursus->chartae_visus.patet)
@@ -9619,6 +9656,11 @@ _gradum_facere (
     ambulator_nexus_pugna_auctus_ferre(cursus);
     commentarius_incipere(cursus->notae, "castra");
     eventa = ambulator_nexus_castra_curare(cursus, ms) || eventa;
+    si (ambulator_nexus_scidulae_curare(cursus, ms))
+    {
+        eventa = VERUM;
+        ambulator_pingendum_ponere(&cursus->ambulator);
+    }
     commentarius_finire(cursus->notae);
     si (ambulator_in_terra(cursus))
     {
@@ -9737,6 +9779,7 @@ _finire (
         ambulator_stelas_solvere(&cursus->stelae);
         ambulator_circulos_solvere(&cursus->circuli);
         charta_visum_solvere(&cursus->chartae_visus);
+        ambulator_nexus_scidulae_claudere(cursus);
         si (cursus->hortus)
         {
             hortus_picturam_solvere(cursus->hortus);

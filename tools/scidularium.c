@@ -55,6 +55,7 @@ nomen structura {
                    i32  liber;
                    i32  tegumentum;
                    i32  mensa;
+                   i32  charta;     /* I + numerus; 0 ordinaria */
                    f32  gyrus;
                    f32  volumen;
                    b32  occulta;
@@ -112,6 +113,7 @@ _usus (vacuum)
         "            [-apertura N] [-quadra N] [-capturae A,B]\n"
         "            [-basis PATH] [-liber 0|1] [-tegumentum N]\n"
         "            [-lineare] [-gyrus RADIANS] [-mensa NUMBER]\n"
+        "            [-charta NUMBER]\n"
         "            [-pictura FILE]... [-tempta] [-claves KEYS]\n",
         stderr);
     fputs(
@@ -122,7 +124,8 @@ _usus (vacuum)
         "pictures again, Q quits. On a closed binder V changes the\n"
         "cover picture and F its gold, solid or outlined. T changes\n"
         "the table: wood or tuff. Gamepad: LB and RB turn, A takes\n"
-        "a card, pressing the right stick changes the table.\n",
+        "a card, pressing the right stick changes the table. P or\n"
+        "the left stick changes the paper inside the covers.\n",
         stderr);
     fputs("-res names the asset folder (default ../rhubarb-assets);\n"
         "without it the cards have no pictures. -ipse plays by\n"
@@ -194,6 +197,11 @@ _optionem_legere (
     {
         o->mensa = (i32)atoi(valor);
         redde o->mensa < SCIDULARII_MENSAE + SCIDULARII_MENSAE_ADDITAE;
+    }
+    si (strcmp(titulus, "-charta") == ZEPHYRUM)
+    {
+        o->charta = (i32)atoi(valor) + I;
+        redde o->charta <= SCIDULARII_CHARTAE + I;
     }
     si (strcmp(titulus, "-gyrus") == ZEPHYRUM)
     {
@@ -629,6 +637,7 @@ _visum_parare (
     v.picturarum   = o->picturarum;
     v.mensa        = o->mensa;
     v.tegumentum   = o->tegumentum;
+    v.charta       = o->charta;
     v.gyrus        = o->gyrus;
     v.lineare      = o->lineare;
     v.tempta       = o->tempta;

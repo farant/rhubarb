@@ -45,6 +45,7 @@
 #define SCIDULARII_LIBRI      II
 #define SCIDULARII_LOCI_LIBRI (SCIDULARII_PAGINAE * SCIDULARII_LOCULI)
 #define SCIDULARII_TYPARIA    XII      /* picturae tegumenti unius */
+#define SCIDULARII_CHARTAE  VIII    /* intra tabulas */
 #define SCIDULARII_MENSA_NULLA M       /* mensa prima */
 
 nomen enumeratio {
@@ -61,6 +62,7 @@ nomen enumeratio {
     SCIDULARII_ACTIO_DEXTRORSUM,
     SCIDULARII_ACTIO_RELEGE,
     SCIDULARII_ACTIO_MENSA,
+    SCIDULARII_ACTIO_CHARTA,
     SCIDULARII_ACTIO_ROTA,                 /* deinde paria: -, + */
     SCIDULARII_ACTIO_ROTA_ULTIMA = SCIDULARII_ACTIO_ROTA + VII,
     SCIDULARII_ACTIO_ROTAS_REDDE,
@@ -132,6 +134,7 @@ nomen structura {
                     i32  picturarum;
                     i32  mensa;        /* aut SCIDULARII_MENSA_NULLA */
                     i32  tegumentum;
+                    i32  charta;       /* I + numerus; 0: sua */
                     f32  gyrus;
                     b32  lineare;
                     b32  tempta;       /* rotae ostenduntur */
@@ -150,6 +153,7 @@ nomen structura {
                        f32 rationes[SCIDULARII_TYPARIA];
                        i32 typariorum;
                        i32 typarium;
+                       i32 charta;              /* chartarum: nulla */
                        b32 patebat;             /* ante mutationem */
             PictrixTextura frontes[SCIDULARII_LOCI_LIBRI]
                                   [SCIDULARII_PICTURAE];
@@ -182,6 +186,9 @@ nomen structura {
             TitulusSchirmi  titulus_rotarum;
                  character  textus_rotarum[CCLVI];
                        i32  mensa_prima;
+            PictrixTextura  chartae[SCIDULARII_CHARTAE];
+                       f32  chartarum_rationes[SCIDULARII_CHARTAE];
+                       i32  chartarum;
                        f32  rotae[SCIDULARII_ROTAE];
                        f32  rotarum_mora; /* > 0: typarium
                                            * exspectatur */

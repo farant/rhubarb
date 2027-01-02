@@ -97,6 +97,8 @@ nomen structura {
                f32  pressura;               /* I ordinaria */
     PictrixTextura  ornamenta;              /* angulus | flos */
                f32  typarii_ratio;          /* latitudo / altitudo */
+    PictrixTextura  charta;                 /* intra tabulas */
+               f32  chartae_ratio;          /* latitudo / altitudo */
                b32  lineare;                /* viride, non rubrum */
     PictrixTextura  frontes[SCIDULARII_LOCI];
     PictrixTextura  posteriores[SCIDULARII_LOCI];

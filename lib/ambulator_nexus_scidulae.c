@@ -2,6 +2,7 @@
 
 #include "ambulator_nexus_scidulae.h"
 #include "ambulator_cursus.h"
+#include "ambulator_nexus_persona.h"
 #include "ambulator_nexus_servata.h"
 #include "ambulator_nexus_stelae.h"
 #include "sermo_bulla.h"

@@ -117,6 +117,10 @@ _locare (
             : NIHIL, p->pugna, index, mundi,
         harena_iactus_pars(&p->descensus->iactus, mundi));
     _ictus_locare(p, index, mundi);
+    si (p->additum)
+    {
+        p->additum(p->additi_contextus, index, mundi);
+    }
     si (p->gigas_pingitur && harena_hypogeum_patet(h, h->solum.arena))
     {
         harena_gigas_locare(p->gigantis, index, mundi);

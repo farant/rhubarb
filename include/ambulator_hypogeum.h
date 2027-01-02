@@ -29,6 +29,7 @@
 #include "bibliotheca_rerum.h"
 #include "eventus.h"
 #include "harena_descensus.h"
+#include "harena_descensus_pictura.h"
 #include "harena_lumen.h"
 #include "harena_mores.h"
 #include "moderamen.h"
@@ -122,6 +123,22 @@ vacuum
 ambulator_hypogeum_sermonem_ponere (
     AmbulatorHypogeum* h,
       SermoMercatoris* sermo);
+
+/* quod ludus hypogeo addit (scidulae):  post gradum quemque,
+ * : VERUM cum solum mutatum est;  in scaenam soli
+ * soliti */
+nomen vacuum (*AmbulatorHypogeumGradus)(
+                      vacuum* contextus,
+    constans HarenaDescensus* descensus,
+              constans Pugna* pugna,
+                         b32  locus_novus);
+
+vacuum
+ambulator_hypogeum_additum_ponere (
+             AmbulatorHypogeum* h,
+       AmbulatorHypogeumGradus  gradus,
+    HarenaDescensusAdditumLocat locat,
+                        vacuum* contextus);
 
 /* persona foras est: musica hypogei desinit (sonus ambulatoris est) */
 vacuum

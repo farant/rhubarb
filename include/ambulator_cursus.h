@@ -37,6 +37,7 @@
 #include "ambulator_lumina.h"
 #include "ambulator_mundi.h"
 #include "ambulator_nexus_oves.h"
+#include "ambulator_nexus_scidulae.h"
 #include "ambulator_officina.h"
 #include "ambulator_oppidum.h"
 #include "ambulator_pedes.h"
@@ -545,6 +546,7 @@ nomen structura Cursus {
                        b32  praeda_pingitur;
                        f32  nummi_conspicui;  /* secundae */
                        b32  nummi_servandi;
+         AmbulatorScidulae scidulae;       /* scidulae verborum */
             AmbulatorArtes  artium;        /* tabella sub caelo */
              AmbulatorRota  rota;          /* crux sinistra, Tab */
            AmbulatorPernox  pernox;       /* castra lusoris */

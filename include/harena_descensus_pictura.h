@@ -44,6 +44,12 @@
 #include "pugna.h"
 #include "statua_pictrix.h"
 
+/* res vocantis in solo solito: in scaenam ponit */
+nomen vacuum (*HarenaDescensusAdditumLocat)(
+           vacuum* contextus,
+    StatuaLocatae* index,
+              f32  mundi);
+
 nomen structura {
              HarenaPictura* pictura;
              StatuaPictrix* pictrix;
@@ -67,6 +73,8 @@ nomen structura {
                        b32  gigas_pingitur;
                        b32  scaena_spectatur;
                HarenaLumen* lumen;       /* vocantis; NIHIL: solita */
+ HarenaDescensusAdditumLocat additum;    /* NIHIL: nihil */
+                    vacuum* additi_contextus;
 } HarenaDescensusPictura;
 
 /* @gigantis: vocantis (statuas eius ipse legit). FALSUM: memoria

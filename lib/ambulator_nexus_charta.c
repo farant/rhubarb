@@ -83,6 +83,7 @@ ambulator_nexus_charta_licet (
 {
     redde cursus->chartae_visus.ligatus
         && !cursus->chartae_visus.patet
+        && !cursus->scidulae.patet
         && ambulator_charta_potest(&cursus->charta_insulae)
         && ambulator_in_terra(cursus) && !cursus->in_electione
         && !cursus->in_hypogeo && !cursus->in_horto
