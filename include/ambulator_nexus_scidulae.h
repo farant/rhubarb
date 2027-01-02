@@ -56,7 +56,9 @@ nomen structura {
                character  textus[XCVI];
     /* libri */
                      b32  patet;
-                       f32  secundae;       /* gradus ultimi, nondum pictae */
+                     f32  secundae;      /* gradus ultimi, nondum pictae */
+   AmbulatorScidulaCapta  novissima;     /* ad eam libri aperiuntur */
+                     b32  novissima_adest;
                      b32  tacet;         /* B claudens adhuc tenetur */
 } AmbulatorScidulae;
 
@@ -96,6 +98,11 @@ ambulator_nexus_scidulae_curare (
 /* servatum mox clauditur, aut locus: quae volant statim discuntur */
 vacuum
 ambulator_nexus_scidulae_colligere (
+    structura Cursus* cursus);
+
+/* servatum clausum est: nuntii personae prioris tacent */
+vacuum
+ambulator_nexus_scidulae_oblivisci (
     structura Cursus* cursus);
 
 /* cur libri nunc aperiri non possint; NIHIL: possunt */

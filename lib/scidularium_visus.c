@@ -2508,3 +2508,25 @@ scidularium_visum_solvere (
     imagines_schirmi_solvere(&v->imagines);
     v->paratio = ZEPHYRUM;
 }
+
+vacuum
+scidularium_visum_locum_ponere (
+    ScidulariumVisus* v,
+                 i32  liber,
+                 i32  locus)
+{
+    ScidulariumVisusLiber* s;
+                      i32  apertura = (locus / SCIDULARII_LOCULI + I)
+                          / II;
+
+    _propinquam_solvere(v);
+    v->propinqua.adest = FALSUM;
+    si (v->activus != liber % SCIDULARII_LIBRI)
+    {
+        scidularium_visum_librum_ponere(v, liber);
+    }
+    s            = _liber(v);
+    s->apertura  = apertura;
+    liber_ponere(&s->liber, apertura, VERUM);
+    s->electus = liber_locum_accommodare(&s->liber, locus);
+}

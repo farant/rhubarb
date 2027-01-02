@@ -412,6 +412,8 @@ _discere (
     }
     imprimere("ambulator: scidula: %s %s\n", capta.liber == ZEPHYRUM
         ? "latina" : "iaponica", scidula->id);
+    s->novissima        = capta;
+    s->novissima_adest  = VERUM;
     si (s->nuntiorum < AMBULATOR_SCIDULAE_NUNTII)
     {
         s->nuntii[s->nuntiorum++] = capta;
@@ -451,6 +453,15 @@ ambulator_nexus_scidulae_colligere (
     scidulae_praedam_colligere(&cursus->scidulae.terrae);
     scidulae_praedam_colligere(&cursus->scidulae.antri);
     _captas_discere(cursus);
+}
+
+vacuum
+ambulator_nexus_scidulae_oblivisci (
+    Cursus* cursus)
+{
+    cursus->scidulae.novissima_adest  = FALSUM;
+    cursus->scidulae.nuntiorum        = ZEPHYRUM;
+    cursus->scidulae.nuntii_tempus    = 0.0f;
 }
 
 /* ==================================================
@@ -659,6 +670,15 @@ ambulator_nexus_scidulae_aperire (
     s->visus->exeundum   = FALSUM;
     ligamina_liberare(&s->visus->ligamina);
     scidularium_visum_inventa_ponere(s->visus);
+    si (s->novissima_adest && _inventa(cursus, s->novissima.liber,
+        scidularium_scidula(&s->visus->libri[s->novissima.liber]->index,
+            s->novissima.locus)))
+    {
+        /* ad scidulam novissimam */
+        scidularium_visum_locum_ponere(s->visus, s->novissima.liber,
+            s->novissima.locus);
+        s->novissima_adest = FALSUM;
+    }
     ambulator_nexus_persona_sistere(cursus);
     ambulator_cursorem_ponere(cursus, VERUM);
     redde VERUM;

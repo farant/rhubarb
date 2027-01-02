@@ -7224,6 +7224,8 @@ _valorem_itineri (
     NUMERUM_DARE("scidulae", eruditio_verba_numerare(&p->eruditio,
         LINGUA_LATINA) + eruditio_verba_numerare(&p->eruditio,
         LINGUA_IAPONICA));
+    NUMERUM_DARE("gigas", cursus->pugna.gigas.gigas.adest ? I
+        : ZEPHYRUM);
     NUMERUM_DARE("libri_parati", cursus->scidulae.valet
         && scidularium_visum_paratum(cursus->scidulae.visus) ? I
         : ZEPHYRUM);
@@ -7256,7 +7258,8 @@ _valorem_itineri (
 
 /* ItinerariumLudus.locus: scala (hypogei), ianua (conclavis); os antri et ianua domus
  * proxima: "antrum_foras", "antrum_intra", "domus_foras",
- * "domus_intra"; "hostis", "mercator", "vicanus" proximi */
+ * "domus_intra"; "hostis", "mercator", "vicanus" proximi; "gigas" si
+ * adest */
 interior b32
 _locum_itineri (
                 vacuum* datum,
@@ -7318,6 +7321,18 @@ _locum_itineri (
         }
         *x = h->x;
         *z = h->z;
+        redde VERUM;
+    }
+    si (strcmp(titulus, "gigas") == ZEPHYRUM)
+    {
+        constans Gigas* gigas = &cursus->pugna.gigas.gigas;
+
+        si (!gigas->adest)
+        {
+            redde FALSUM;
+        }
+        *x = cursus->pugna.pugna.creaturae[gigas->index].x;
+        *z = cursus->pugna.pugna.creaturae[gigas->index].z;
         redde VERUM;
     }
     si (strcmp(titulus, "mercator") == ZEPHYRUM)
@@ -8665,6 +8680,7 @@ _servatum_claudere (
     ambulator_nexus_servata_condere(cursus);
     ambulator_nexus_memoriale_finire(cursus);
     possessiones_claudere(cursus->servatae);
+    ambulator_nexus_scidulae_oblivisci(cursus);
     cursus->servatae = NIHIL;
     si (cursus->piscina_servati)
     {

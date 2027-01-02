@@ -283,6 +283,14 @@ scidularium_visum_aperturam_ponere (
     ScidulariumVisus* v,
                  i32  apertura);
 
+/* liber @liber statim apertus ubi @locus (pagina * IV + loculus) est, et
+ * locus electus */
+vacuum
+scidularium_visum_locum_ponere (
+    ScidulariumVisus* v,
+                 i32  liber,
+                 i32  locus);
+
 /* @latitudo, @altitudo: fenestra (puncta muris) */
 vacuum
 scidularium_visum_eventum (
