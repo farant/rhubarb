@@ -25,9 +25,9 @@
 #define SONUS_IUSSI_INTERVALLUM 0.05f  /* s inter iussa lucri */
 
 /* plagula "<via>/<fons>.wav" aut .qoa (sonus_plagula.h) ut exempla
- * mono SONUS_FREQUENTIAE in piscina 'destinatio': ad 'secundae' prima tonsa, stereo in medium
- * plicata, frequentia aliena conversa. NIHIL: plagula abest aut forma
- * non accepta */
+ * mono SONUS_FREQUENTIAE in piscina 'destinatio': ad 'secundae'
+ * prima tonsa, stereo in medium plicata, frequentia aliena conversa.
+ * NIHIL: plagula abest aut forma non accepta */
 interior f32*
 _ex_plagula (
                 SonusAmbiens* s,

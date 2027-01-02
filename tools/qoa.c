@@ -184,8 +184,8 @@ _octavas_metiri (
     {
         per (k = I; k <= TABULA / II; k++)
         {
-            f64 hz     = (f64)k * (f64)frequentia / (f64)TABULA;
-            s32 octava = (s32)floor(log(hz / 62.5) / log(2.0) + 0.5);
+            f64 ciclus = (f64)k * (f64)frequentia / (f64)TABULA;
+            s32 octava = (s32)floor(log(ciclus / 62.5) / log(2.0) + 0.5);
 
             octava = octava < 0 ? 0 : octava;
             si (octava < OCTAVAE)

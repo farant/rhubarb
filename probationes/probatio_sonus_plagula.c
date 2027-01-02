@@ -16,7 +16,7 @@
 #define QUADRA     20000   /* 2.5 s */
 
 interior f32*
-_rampam_facere (
+_clivum_facere (
     CredoContextus* c,
                i32  canales)
 {
@@ -37,7 +37,7 @@ _sectio_invenire (
 {
     BibliothecaRerum  b;
     constans character* area = credo_area(c);
-                 f32* x = _rampam_facere(c, I);
+                 f32* x = _clivum_facere(c, I);
            character  via[DXII];
            character  plagula[DXII];
 
@@ -82,7 +82,7 @@ _sectio_legere (
 {
     ChordaAedificator* causa = chorda_aedificator_creare(c->piscina, C);
     constans character* area = credo_area(c);
-                  f32* x     = _rampam_facere(c, III);
+                  f32* x     = _clivum_facere(c, III);
             character  wav[DXII];
             character  qoa[DXII];
              SonusWav  a;
