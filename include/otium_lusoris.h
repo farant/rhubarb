@@ -3,6 +3,7 @@
  * Statua otia sua ipsa fert: cycli quorum titulus "otium_" incipit
  * (heros_mores.h). Post moram unum leniter incipit, semel currit, in
  * quietem redit; deinde mora altera, et numquam idem bis deinceps.
+ * Titulus "otium_iussu_..." sponte numquam venit, iussu tantum.
  * Cum @vacat FALSUM fit, statim desinit: a positura quae tunc
  * pingebatur ad novam brevissime miscetur, nihil salit. Sola pictura:
  * matrices exscribuntur, ludus nihil sentit.
@@ -59,6 +60,11 @@ otium_lusoris_iubere (
 /* cyclus qui nunc agitur; -1: nullus */
 s32
 otium_lusoris_cyclus (
+    constans OtiumLusoris* o);
+
+/* secundae a principio otii quod nunc agitur */
+f32
+otium_lusoris_tempus (
     constans OtiumLusoris* o);
 
 /* statua figurae mortua est aut mutata, etsi locum eundem tenet */

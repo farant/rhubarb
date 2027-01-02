@@ -1,0 +1,12 @@
+<interrogationes unitas="ornatus_lusoris">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I give a character a costume switch, such as a hood that goes up and down?
+    <responsum symbolum="ornatus_forma ornatus_ponere" via="lib/ornatus_lusoris.c">Add
+      one row to ORNATUS with the character's title from personae_ludi,
+      the two words for the wheel, a 16 x 16 icon and how long the
+      change takes. The button, the wheel entry and the save then work.
+      The character's drawing reads pars, 0 as modelled, 1
+      changed.</responsum>
+  </interrogatio>
+</interrogationes>

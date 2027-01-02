@@ -480,6 +480,49 @@ _sectio_suricata (
 }
 
 interior vacuum
+_sectio_draco (
+    CredoContextus* ctx)
+{
+    /* quae pingi debent */
+    hic_manens constans i32 PICTI[] = {
+        HEROIS_CORPUS, HEROIS_CAPUT, HEROIS_PILLEUS, HEROIS_PERSPICILLA,
+        HEROIS_MANUS_SINISTRA, HEROIS_MANUS_DEXTRA,
+        HEROIS_STOLA_ANTERIOR, HEROIS_STOLA_POSTERIOR,
+        HEROIS_LACINIA_SINISTRA, HEROIS_LACINIA_DEXTRA,
+        HEROIS_PES_SINISTER, HEROIS_PES_DEXTER, HEROIS_CAUDA,
+        HEROIS_CAUDA_APEX, HEROIS_CAUDA_CUSPIS, HEROIS_BACULUM,
+        HEROIS_BACULUM_SARCINAE
+    };
+      character heroes[]   = "heroes";
+      character titulus[]  = "dragon_wizard";
+    HerosFigura f;
+    HerosFigura nuda;
+            i32 k;
+
+    (vacuum)ctx;
+    f = heros_descriptionem_legere(heros_fons_directorii(heroes,
+        chorda_ex_literis(titulus, piscina_suitae), piscina_suitae),
+        heros_fons_directorii, heroes, piscina_suitae);
+    CREDO_NON_NIHIL(f.statua);
+    CREDO_GRADUS("omnia adsunt, lucerna lucet");
+    per (k = ZEPHYRUM; k < (i32)(magnitudo(PICTI)
+        / magnitudo(PICTI[ZEPHYRUM])); k++)
+    {
+        CREDO_VERUM(heros_nodus_pingitur(f.statua, PICTI[k]));
+    }
+    CREDO_AEQUALIS_I32(f.statua->materiarum, II);
+    CREDO_GRADUS("iaccus exuitur, bracchia manent");
+    nuda = _legere("<figura titulus=\"x\" ex=\"dragon_wizard\">"
+        "<sine pars=\"vestis\"/><sine pars=\"manicae_latae\"/>"
+        "</figura>");
+    CREDO_NON_NIHIL(nuda.statua);
+    CREDO_VERUM(nuda.statua->partes[HEROIS_CORPUS].indicum
+        < f.statua->partes[HEROIS_CORPUS].indicum);
+    CREDO_VERUM(heros_nodus_pingitur(nuda.statua,
+        HEROIS_MANUS_SINISTRA));
+}
+
+interior vacuum
 _sectio_formae (
     CredoContextus* ctx)
 {
@@ -910,6 +953,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "mores", _sectio_mores, NIHIL, NIHIL, NIHIL, NIHIL },
     { "partes", _sectio_partes, NIHIL, NIHIL, NIHIL, NIHIL },
     { "suricata", _sectio_suricata, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "draco", _sectio_draco, NIHIL, NIHIL, NIHIL, NIHIL },
     { "formae", _sectio_formae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "vestiarium", _sectio_vestiarium, NIHIL, NIHIL, NIHIL, NIHIL },
     { "caput", _sectio_caput, NIHIL, NIHIL, NIHIL, NIHIL },

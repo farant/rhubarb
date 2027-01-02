@@ -1,0 +1,12 @@
+<interrogationes unitas="heros_alopex">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I build the arctic fox, or give her clothes to another animal?
+    <responsum symbolum="heros_alopecis_genus heros_partem_invenire">Read heroes/arctic_fox.stml with
+      heros_descriptionem_legere; there is no builder function of its own.
+      Another animal borrows a part by name in its file, for example
+      "alopex.focale" for the striped scarf or "alopex.perspicilla" for
+      the snow goggles.</responsum>
+  </interrogatio>
+
+</interrogationes>

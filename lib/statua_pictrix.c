@@ -146,6 +146,42 @@ nomen structura {
     i32 ordo;           /* ordo collectionis: matrix, sors parium */
 } Visa;
 
+/* FORMA TOTA: sphaera omnium partium statuae sub matricibus nodorum,
+ * in spatio statuae. Inter locatas eiusdem quadri quae easdem matrices
+ * monstrant (arbores, saxa, muri) semel computatur */
+nomen structura {
+    constans StereometriaMatrix* matrices;
+         constans StatuaSphaera* sphaerae;
+                            i32  cursus;    /* rerum_cursus cum facta
+                                             * est; alius: vetus */
+                            i32 partium;   /* in retibus nodorum */
+                            f32 medium[III];
+                            f32 radius;
+                            f32 motus;     /* venti maximus */
+} FormaTota;
+
+/* LOCATA PARATA: quod de locata quaque semel per quadrum scitur,
+ * antequam oculus, sol et foci eam cribrant. Series plana: pleraeque
+ * locatae hic solum leguntur, statuae earum numquam */
+nomen structura {
+    f32 medium[III];    /* in mundo */
+    f32 radius;         /* minus ZEPHYRO: ignotus, partes iudicandae */
+    f32 motus;          /* quantum ventus partem ullam moveat */
+    s32 inscriptio;     /* SINE_INDICE: nondum parata */
+    i32 partium;
+} LocataParata;
+
+/* sphaera locatae totius: rotundatio numerorum et locorum mundi
+ * procul ab origine (f32) non excludat quod pars ipsa servaret */
+#define TOTIUS_CAUTIO  1.001f
+#define TOTIUS_MARGO   0.05f
+
+/* axes matricis recti habentur infra hunc quadratum cosinus */
+#define AXIUM_CAUTIO  0.000001f
+
+/* partes quarum sphaerae in acervo tenentur */
+#define SPHAERULAE_MAXIMAE  CXXVIII
+
 /* situlae inscriptionum: potentia duorum */
 #define SITULAE  8192u
 
@@ -154,6 +190,10 @@ nomen structura {
 
 structura StatuaPictrix {
              Pictrix* pictrix;
+           FormaTota* formae;        /* per inscriptionem */
+        LocataParata* paratae;       /* ordine locatarum vocantis */
+                 i32  paratarum_capacitas;
+                 i32  rerum_cursus;
                  b32  sine_tabulis;  /* pictionis lucis currentis */
              Piscina* piscina;
     PictrixApparatus  plani[FACIES_NUMERUS];
@@ -207,7 +247,7 @@ StatuaPictrixQualitas  qualitas;
                   s32 praesumptae[STATUA_PICTRIX_PRAESUMPTAE_MAXIMAE];
                   i32 praesumptarum;
            Inscriptio inscriptiones[STATUA_PICTRIX_STATUAE_MAXIMAE];
-                 i32  paratarum;    /* numerus ultimus datus */
+                  i32 paratarum;    /* numerus ultimus datus */
                  /* inscriptiones per statuam: caput catenae cuiusque
                   * situlae et proxima in catena (index + I; ZEPHYRUM:
                   * finis). Infra 'summas' loci usi omnes sunt */
@@ -1572,6 +1612,17 @@ statua_pictrix_creare (
         n * magnitudo(Visa), VIII);
     sp->matrices = (f32*)piscina_allocare_ordinatum(piscina,
         n * INSTANTIA_OCTETI, VIII);
+    sp->formae = (FormaTota*)piscina_allocare_ordinatum(piscina,
+        STATUA_PICTRIX_STATUAE_MAXIMAE * magnitudo(FormaTota), VIII);
+    sp->paratae = (LocataParata*)piscina_allocare_ordinatum(piscina,
+        n * magnitudo(LocataParata), VIII);
+    si (!sp->formae || !sp->paratae)
+    {
+        redde NIHIL;
+    }
+    memset(sp->formae, ZEPHYRUM,
+        STATUA_PICTRIX_STATUAE_MAXIMAE * magnitudo(FormaTota));
+    sp->paratarum_capacitas = pictionum_maximum;
     sp->matrices_ordinatae = (f32*)piscina_allocare_ordinatum(piscina,
         n * INSTANTIA_OCTETI, VIII);
     per (k = ZEPHYRUM; k < FACIES_NUMERUS; k++)
@@ -2847,28 +2898,23 @@ _extra_arcam (
         || p.z + r < c->arca[3] || p.z - r > c->arca[4];
 }
 
-/* UMBRA INUTILIS: sphaera partis a sole usque ad fundum tabulae
- * tracta tota extra latus aliquod visus oculi iacet: nullum pixelum
- * visum umbram eius accipit. Ventus rem movet (vertices.umbrator:
- * summa motus ibi, fines functionum sinus), lectio tabulae pixela
- * vicina legit ('margo'). */
+/* UMBRA INUTILIS: sphaera a sole usque ad fundum tabulae tracta tota
+ * extra latus aliquod visus oculi iacet: nullum pixelum visum umbram
+ * eius accipit. Ventus rem movet (vertices.umbrator: summa motus ibi,
+ * fines functionum sinus), lectio tabulae pixela vicina legit
+ * ('margo'). */
 interior b32
 _umbra_inutilis (
-        constans Collectio* c,
-        StereometriaVector  p,        /* centrum in spatio solis */
-                       f32  radius,   /* ibidem */
-    constans StatuaSphaera* sphaera,  /* in statua */
-    constans StatuaMateria* materia)
+    constans Collectio* c,
+    StereometriaVector  p,         /* centrum in spatio solis */
+                   f32  radius,    /* ibidem */
+                   f32  motus)     /* venti */
 {
-    f32 r = radius + c->margo;
+    f32 r = radius + c->margo + motus;
     f32 via;
     f32 d;
     i32 k;
 
-    si (materia && c->ventus > 0.0f)
-    {
-        r += _venti_motus(c->ventus, sphaera, materia);
-    }
     via = p.z + r - c->arca[3];
     per (k = ZEPHYRUM; k < V; k++)
     {
@@ -3009,8 +3055,262 @@ _nimis_parva (
         < c->minima * c->minima * (x * x + y * y + z * z);
 }
 
+/* ut stereometria_punctum_transformare, sine exemplari matricis: haec
+ * et sequens milies per quadrum vocantur */
+interior vacuum
+_punctum_ferre (
+    constans StereometriaMatrix* m,
+                            f32  x,
+                            f32  y,
+                            f32  z,
+                            f32* exitus)    /* III */
+{
+    constans f32* e = m->e;
+
+    exitus[ZEPHYRUM]  = e[ZEPHYRUM] * x + e[IV] * y + e[VIII] * z
+        + e[XII];
+    exitus[I]   = e[I] * x + e[V] * y + e[IX] * z + e[XIII];
+    exitus[II]  = e[II] * x + e[VI] * y + e[X] * z + e[XIV];
+}
+
+/* quantum matrix longitudinem ullam summum augeat: ratio eadem quae
+ * statua_amplificatio (axes recti: maximus; aliter summa quadratorum),
+ * radice una */
+interior f32
+_amplificatio_celer (
+    constans StereometriaMatrix* m)
+{
+    constans f32* e  = m->e;
+             f32  aa = e[ZEPHYRUM] * e[ZEPHYRUM] + e[I] * e[I]
+                 + e[II] * e[II];
+             f32 bb = e[IV] * e[IV] + e[V] * e[V] + e[VI] * e[VI];
+             f32 dd = e[VIII] * e[VIII] + e[IX] * e[IX] + e[X] * e[X];
+             f32 ab = e[ZEPHYRUM] * e[IV] + e[I] * e[V]
+                 + e[II] * e[VI];
+             f32 ad = e[ZEPHYRUM] * e[VIII] + e[I] * e[IX]
+                 + e[II] * e[X];
+             f32 bd = e[IV] * e[VIII] + e[V] * e[IX] + e[VI] * e[X];
+             f32 maximum = aa > bb ? aa : bb;
+
+    maximum = dd > maximum ? dd : maximum;
+    si (   ab * ab <= AXIUM_CAUTIO * aa * bb
+        && ad * ad <= AXIUM_CAUTIO * aa * dd
+        && bd * bd <= AXIUM_CAUTIO * bb * dd)
+    {
+        redde (f32)sqrt((f64)maximum) * 1.001f;
+    }
+    redde (f32)sqrt((f64)(aa + bb + dd));
+}
+
+/* sphaera omnium partium: medium capsae sphaerarum, radius distantia
+ * maxima. Amplificatio numquam infra veram est, ergo nec radius.
+ * Partes ultra SPHAERULAE_MAXIMAE: dimidia diagonalis capsae */
+interior vacuum
+_formam_totam_facere (
+                       FormaTota* f,
+                 constans Statua* s,
+     constans StereometriaMatrix* matrices,
+          constans StatuaSphaera* sphaerae,
+                             f32  ventus)
+{
+    f32 sphaerulae[SPHAERULAE_MAXIMAE][IV];
+    f32 minima[III];
+    f32 maxima[III];
+    f32 summa;
+    i32 nodus;
+    i32 i;
+    i32 j;
+
+    f->partium  = ZEPHYRUM;
+    f->radius   = 0.0f;
+    f->motus    = 0.0f;
+    per (i = ZEPHYRUM; i < III; i++)
+    {
+        minima[i] = 0.0f;
+        maxima[i] = 0.0f;
+    }
+    per (nodus = ZEPHYRUM; nodus < s->nodorum; nodus++)
+    {
+        constans StatuaRete* rete;
+                        f32  amplificatio;
+
+        si (s->nodi[nodus].rete < ZEPHYRUM)
+        {
+            perge;
+        }
+        rete          = &s->retia[s->nodi[nodus].rete];
+        amplificatio  = _amplificatio_celer(&matrices[nodus]);
+        per (j = ZEPHYRUM; j < rete->partium; j++)
+        {
+                               i32  index    = rete->pars_prima + j;
+            constans StatuaSphaera* q        = &sphaerae[index];
+                               s32  materia  = s->partes[index].materia;
+                               f32  v[IV];
+
+            _punctum_ferre(&matrices[nodus], q->x, q->y, q->z, v);
+            v[III] = q->radius * amplificatio;
+            per (i = ZEPHYRUM; i < III; i++)
+            {
+                f32 ab_imo     = v[i] - v[III];
+                f32 ad_summum  = v[i] + v[III];
+
+                si (f->partium == ZEPHYRUM || ab_imo < minima[i])
+                {
+                    minima[i] = ab_imo;
+                }
+                si (f->partium == ZEPHYRUM || ad_summum > maxima[i])
+                {
+                    maxima[i] = ad_summum;
+                }
+            }
+            si (f->partium < SPHAERULAE_MAXIMAE)
+            {
+                memcpy(sphaerulae[f->partium], v, magnitudo(v));
+            }
+            f->partium++;
+            si (ventus > 0.0f && materia >= ZEPHYRUM)
+            {
+                f32 motus = _venti_motus(ventus, q,
+                    &s->materiae[materia]);
+
+                f->motus = motus > f->motus ? motus : f->motus;
+            }
+        }
+    }
+    summa = 0.0f;
+    per (i = ZEPHYRUM; i < III; i++)
+    {
+        f32 semi = (maxima[i] - minima[i]) * 0.5f;
+
+        f->medium[i]  = (minima[i] + maxima[i]) * 0.5f;
+        summa         += semi * semi;
+    }
+    si (f->partium > SPHAERULAE_MAXIMAE)
+    {
+        f->radius = (f32)sqrt((f64)summa);
+        redde;
+    }
+    per (j = ZEPHYRUM; j < f->partium; j++)
+    {
+        f32 radius;
+
+        summa = 0.0f;
+        per (i = ZEPHYRUM; i < III; i++)
+        {
+            f32 d = sphaerulae[j][i] - f->medium[i];
+
+            summa += d * d;
+        }
+        radius     = (f32)sqrt((f64)summa) + sphaerulae[j][III];
+        f->radius  = radius > f->radius ? radius : f->radius;
+    }
+}
+
+/* LOCATAS PARARE: semel per quadrum, ante cribra. @foci: lucernae
+ * umbras petunt, ergo et personis (sine sphaeris suis) sphaerae
+ * quaeruntur. Redde: FALSUM si memoria deficit */
+interior b32
+_locatas_parare (
+            StatuaPictrix* sp,
+    constans StatuaLocata* locatae,
+                      i32  numerus,
+                      f32  ventus,
+                      b32  foci)
+{
+    i32 k;
+
+    si (numerus > sp->paratarum_capacitas)
+    {
+                 i32  capacitas = numerus + numerus / II;
+        LocataParata* series = (LocataParata*)piscina_conari_allocare(
+            sp->piscina,
+            (memoriae_index)capacitas * magnitudo(LocataParata));
+
+        si (!series)
+        {
+            redde FALSUM;
+        }
+        sp->paratae              = series;
+        sp->paratarum_capacitas  = capacitas;
+    }
+    sp->rerum_cursus++;
+    per (k = ZEPHYRUM; k < numerus; k++)
+    {
+         constans StatuaLocata* l         = &locatae[k];
+        constans StatuaSphaera* sphaerae  = l->sphaerae;
+                  LocataParata* q         = &sp->paratae[k];
+                     FormaTota* f;
+
+        q->radius   = -1.0f;
+        q->motus    = 0.0f;
+        q->partium  = ZEPHYRUM;
+        /* eadem saepe continua veniunt (arbores tesserae) */
+        q->inscriptio = k > ZEPHYRUM
+            && locatae[k - I].statua == l->statua
+            ? sp->paratae[k - I].inscriptio
+            : _inscriptionem_quaerere(sp, l->statua);
+        si (   q->inscriptio < ZEPHYRUM
+            || sp->inscriptiones[q->inscriptio].geometria < ZEPHYRUM)
+        {
+            perge;
+        }
+        si (!sphaerae && foci)
+        {
+            sphaerae = statua_pictrix_sphaerae(sp, l->statua);
+        }
+        si (!sphaerae)
+        {
+            perge;
+        }
+        f = &sp->formae[q->inscriptio];
+        si (   f->cursus   != sp->rerum_cursus
+            || f->matrices != l->matrices || f->sphaerae != sphaerae)
+        {
+            _formam_totam_facere(f, l->statua, l->matrices, sphaerae,
+                ventus);
+            f->matrices  = l->matrices;
+            f->sphaerae  = sphaerae;
+            f->cursus    = sp->rerum_cursus;
+        }
+        _punctum_ferre(&l->locatio, f->medium[ZEPHYRUM], f->medium[I],
+            f->medium[II], q->medium);
+        q->radius = f->radius * _amplificatio_celer(&l->locatio)
+            * TOTIUS_CAUTIO + TOTIUS_MARGO;
+        q->motus    = f->motus;
+        q->partium  = f->partium;
+    }
+    redde VERUM;
+}
+
+/* locata TOTA extra collectionem iacet: partes eius non iudicantur */
+interior b32
+_tota_extra (
+       constans Collectio* c,
+    constans LocataParata* q,
+                      f32  amplificatio)    /* visus */
+{
+    StereometriaVector p;
+                   f32 r = q->radius * amplificatio;
+                   f32 v[III];
+
+    si (q->radius < 0.0f)
+    {
+        redde FALSUM;
+    }
+    _punctum_ferre(&c->visus, q->medium[ZEPHYRUM], q->medium[I],
+        q->medium[II], v);
+    p = stereometria_vector(v[ZEPHYRUM], v[I], v[II]);
+    si (!c->umbrans)
+    {
+        redde statua_cribrum_excludit(&c->cribrum, p, r);
+    }
+    redde _extra_arcam(c, p, r) || (c->focorum == ZEPHYRUM
+        && _umbra_inutilis(c, p, r, q->motus));
+}
+
 /* partes intra visum collectionis colligere, ordinare, in pictiones
- * coacervare et matrices instantiarum mittere */
+ * coacervare et matrices instantiarum mittere. Locatae antea paratae
+ * sint (_locatas_parare) */
 interior b32
 _colligere (
             StatuaPictrix* sp,
@@ -3032,16 +3332,24 @@ _colligere (
                          i32  j;
                          i32  cursus;
                          b32  observata;
+                         f32  visus_amplificatio
+                             = statua_amplificatio(c->visus);
 
     memset(summa, ZEPHYRUM, magnitudo(*summa));
     per (k = ZEPHYRUM; k < numerus; k++)
     {
         locata      = &locatae[k];
         s           = locata->statua;
-        inscriptio  = _inscriptionem_quaerere(sp, s);
+        inscriptio  = sp->paratae[k].inscriptio;
         si (inscriptio < ZEPHYRUM)
         {
             summa->imparatae++;
+            perge;
+        }
+        si (   (locata->sphaerae || c->focorum > ZEPHYRUM)
+            && _tota_extra(c, &sp->paratae[k], visus_amplificatio))
+        {
+            summa->praeteritae += sp->paratae[k].partium;
             perge;
         }
         si (sp->inscriptiones[inscriptio].geometria < ZEPHYRUM)
@@ -3122,8 +3430,10 @@ _colligere (
                     perge;
                 }
                 si (   c->umbrans && sphaera && c->focorum == ZEPHYRUM
-                    && _umbra_inutilis(c, centrum, radius, sphaera,
-                           materia))
+                    && _umbra_inutilis(c, centrum, radius,
+                           materia && c->ventus > 0.0f
+                               ? _venti_motus(c->ventus, sphaera,
+                                     materia) : 0.0f))
                 {
                     summa->praeteritae++;
                     perge;
@@ -3289,6 +3599,7 @@ statua_pictrix_pingere (
     }
     si (   !_argumenta_valent(sp, locatae, numerus, oculus, latitudo,
                altitudo)
+        || !_locatas_parare(sp, locatae, numerus, 0.0f, FALSUM)
         || !_pictiones_parare(sp, locatae, numerus, oculus, latitudo,
                altitudo, FALSUM, &truncus, &n)
         || !pictrix_copiam_renovare(sp->pictrix, sp->truncus, &truncus,
@@ -4015,6 +4326,7 @@ interior vacuum
 _foci_locatam_addere (
                  StatuaPictrix* sp,
          constans StatuaLocata* l,
+         constans LocataParata* q,
      constans StatuaPictrixLux* lux,
                            f32  ventus,
                            f32  foci[STATUA_PICTRIX_FOCI_MAXIMI][IV],
@@ -4027,17 +4339,30 @@ _foci_locatam_addere (
                    FociRes  stans;
                        f32  minima[III];
                        f32  maxima[III];
-                       b32  vacua = VERUM;
-                       s32  inscriptio = _inscriptionem_quaerere(sp,
-                           s);
-                       i32 nodus;
-                       i32 j;
-                       i32 i;
+                       b32  vacua       = VERUM;
+                       s32  inscriptio  = q->inscriptio;
+                       b32  tangit      = q->radius < 0.0f;
+                       i32  nodus;
+                       i32  j;
+                       i32  i;
 
     si (   inscriptio < ZEPHYRUM
         || sp->inscriptiones[inscriptio].geometria < ZEPHYRUM)
     {
         redde;                /* nondum parata: non pingitur */
+    }
+    /* plerumque a focis omnibus longe abest: nihil sigillatur */
+    per (j = ZEPHYRUM; j < focorum && !tangit; j++)
+    {
+        f32 u = q->medium[ZEPHYRUM] - foci[j][ZEPHYRUM];
+        f32 v = q->medium[II] - foci[j][II];
+        f32 r = q->radius + q->motus + foci[j][III];
+
+        tangit = u * u + v * v < r * r;
+    }
+    si (!tangit)
+    {
+        redde;
     }
     /* personae sphaeras non ferunt: sine iis omnes facies omnium
      * focorum tangerent */
@@ -4237,9 +4562,8 @@ _facies_petere (
     }
     per (k = ZEPHYRUM; k < numerus; k++)
     {
-        _foci_locatam_addere(sp, &locatae[k], lux, ventus, foci,
-            focorum,
-            loci, sigilla);
+        _foci_locatam_addere(sp, &locatae[k], &sp->paratae[k], lux,
+            ventus, foci, focorum, loci, sigilla);
     }
     memset(visi, ZEPHYRUM, magnitudo(visi));
     per (j = ZEPHYRUM; j < focorum; j++)
@@ -4637,14 +4961,18 @@ statua_pictrix_scaenam_pingere (
             && lux->nix <= 0.0f && lux->umor <= 0.0f
             && sp->pictrix && _solidos_parare(sp);
     }
+    l = lux ? *lux : statua_pictrix_lux_ordinaria();
     si (   !_argumenta_valent(sp, locatae, numerus, oculus, latitudo,
                altitudo)
+        || !_locatas_parare(sp, locatae, numerus,
+               (f32)sqrt((f64)(l.ventus[ZEPHYRUM] * l.ventus[ZEPHYRUM]
+                   + l.ventus[I] * l.ventus[I])),
+               l.foci_numerus > ZEPHYRUM)
         || !_pictiones_parare(sp, locatae, numerus, oculus, latitudo,
                altitudo, VERUM, &truncus, &n))
     {
         redde FALSUM;
     }
-    l = lux ? *lux : statua_pictrix_lux_ordinaria();
     l.umbrarum_distantia = sp->qualitas.umbrarum_latus > ZEPHYRUM
         ? l.umbrarum_distantia * sp->qualitas.umbrarum_ratio : 0.0f;
     si (sp->qualitas.sine_acie)

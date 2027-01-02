@@ -536,3 +536,9 @@ renderer did not look, so the game went on drawing nothing.
   quiet runs each): 4.70 -> 4.39 ms per frame; "scaena" 0.39 -> 0.25,
   "umbrae" 0.30 -> 0.19. 45 scripted pictures byte for byte the same.
 - Metal is not changed.
+
+## 2027-01-01 - Metal: what the previous draw bound stays bound
+
+`pictrix_windows.c` has compared each draw with the one before it since the lamp work; `pictrix_macos.m` still set pipeline, buffers, 16 textures and samplers and the material bytes for every draw. It now keeps a `Ligatura` too, empty at the start of every `pictrix_pingere` (the encoder may be new). Material bytes are compared by content.
+
+Mini, processor time per frame, builds run in turn: town at night scene 0.87 to 0.35 ms, sun shadows 0.51 to 0.18, lamp shadows 0.36 to 0.14; walking by day 0.71 to 0.31 and 0.35 to 0.14. 18 pictures byte-identical; suites pictrix, pictrix_ordo and statua_pictrix pass.

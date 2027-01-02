@@ -72,6 +72,8 @@
 #include "charta_visus.h"
 #include "commentarius.h"
 #include "commentarius_onus.h"
+#include "cucullus_lusoris.h"
+#include "lucerna_lusoris.h"
 #include "fenestra.h"
 #include "filum.h"
 #include "genitores.h"
@@ -92,6 +94,7 @@
 #include "oppidum_locus.h"
 #include "oppidum_munia.h"
 #include "orbis_terrenum.h"
+#include "ornatus_lusoris.h"
 #include "otium_lusoris.h"
 #include "pannus_lusoris.h"
 #include "piscina.h"
@@ -125,6 +128,9 @@
 #define MERCATORIS_OCULI   0.4f   /* sub puncto bullae eius */
 #define VOLUMEN_COLLECTIO    "assets__ambulator"
 #define VOLUMEN_ORDINARIUM   "volumina/mundus.volumen"
+/* bulla moderaminis ut signum: BITUM(INFERA) */
+#define BITUM(b)  ((i32)I << MODERAMEN_BULLA_##b)
+#define NUMMI_CONSPICUI      4.0f     /* secundae post captas */
 #define MORA_QUADRI          XVI      /* ms */
 #define VIA_MAXIMA           M
 #define MENSURA_PISCINAE     (XVI * MXXIV * MXXIV)
@@ -545,11 +551,13 @@ nomen structura Cursus {
      * ludi non possunt, hortus clausus est */
        constans character* sarcina;
        constans character* litterae;     /* fons in ea */
-    /* HORTUS LAPIDUM (hortus_pictura.h): ex indice aperitur, in
-     * indicem reditur. Dum in_horto et in_electione verum manet */
+    /* HORTUS LAPIDUM (hortus_pictura.h): ex indice aperitur et in
+     * indicem reditur (tum in_electione quoque verum manet), aut e
+     * mundo per rotam, et in mundum: persona interim stat */
                       b32  hortus_petitur;
                       b32  in_horto;
             HortusPictura* hortus;
+           OrnatusLusoris  ornatus;     /* cucullus et similia */
                  Eruditio  eruditio_horti;     /* cum -kana: ficta */
                       b32  electio_lusa;       /* mundus iam ab alia
                                                 * persona calcatus */
@@ -606,6 +614,9 @@ nomen structura Cursus {
        StereometriaVector ansa;            /* ianuae quam persona adit */
                       b32 ansa_petitur;
              OtiumLusoris* otium;      /* diu stans aliquid agit */
+          CucullusLusoris cucullus;     /* pictura ornatus */
+           LucernaLusoris lucerna;      /* quam persona gerit */
+       constans character* persona_titulus;  /* PersonaLudi; NIHIL */
        StereometriaVector  mercatoris_oculi;
     /* SCANSIO (ambulator_scansio.h): in aere, bulla saltus tenta,
      * versus murum */
@@ -670,5 +681,26 @@ vacuum
 ambulator_quietem_numerare (
     Cursus* cursus,
        b32  structum);
+
+/* mus videtur dum lapis luditur aut charta patet */
+vacuum
+ambulator_cursorem_ponere (
+    Cursus* cursus,
+       b32  videtur);
+
+/* in unda, in machina volante, in muro: nec emit nec mercem spectat */
+b32
+ambulator_vehitur (
+    constans Cursus* cursus);
+
+/* VERUM si scaena nunc nivalis est (-nix coacta, scaena praevia
+ * nivalis, aut hiems in terra) */
+b32
+ambulator_nix_adest (
+    constans Cursus* cursus);
+
+f64
+ambulator_secundae_ludi (
+    Cursus* cursus);
 
 #endif /* AMBULATOR_CURSUS_H */

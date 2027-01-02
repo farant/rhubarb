@@ -2909,4 +2909,11 @@
   <vocabulum lemma="pipire" lingua="latina" classis="verbum" nota="pipitum edere (Columella: pulli pipiunt); harena_furtum.c 2026-12-31">
     <forma textus="pipire"/>
   </vocabulum>
+  <vocabulum lemma="iaccus" lingua="latina" classis="substantivum" nota="vestis brevis manicata e panno caeruleo (Latine recens; iaccus medii aevi lorica textilis); lib/heros_draco.c 2027-01-01">
+    <forma textus="iaccus"/>
+    <forma textus="iacci"/>
+  </vocabulum>
+  <vocabulum lemma="cranium" lingua="latina" classis="substantivum" nota="calvaria, os capitis (Graece kranion); lib/heros_draco.c 2027-01-01">
+    <forma textus="cranium"/>
+  </vocabulum>
 </glossarium>

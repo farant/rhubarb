@@ -549,8 +549,10 @@ The player figures made by us, and the way their limbs bend.
 | `heros_gestus` | Writes one move into a character file and leaves the rest as it was. The move editor below uses it. | `heros_gestum_scribere(textus, "attack_1", notae, n, piscina)` |
 | `heros_mores` | How one animal carries the shared moves: bouncy, heavy, sneaky, arm swing, lean, tail. | `heros_mores_adhibere(&mores, incessus, phasis, &habitus)` |
 | `heros_otia` | Table of short idle moves any character can borrow: look far, stretch, doze off, tap a foot. | `heros_otia_generis("vulpes", &n)` |
+| `heros_alopex` | The arctic fox: round furry head, snow goggles, striped scarf, quilted coat with a fur-trimmed hood that goes up and down, laced boots. Parts only; the figure is `heroes/arctic_fox.stml`, in the game as "Arctic fox". | `heros_alopecis_genus()` |
 | `heros_salamandra` | The salamander smith: glowing spots, long tail, ember creature, shovel and poker; in the game as "Salamander smith". | `heros_salamandra(piscina)` |
 | `heros_suricata` | The meerkat: striped shirt, sailor collar with hood, whistle, very wide cloth trousers, telescope. Parts only; the figure is `heroes/meerkat.stml`, in the game as "Meerkat lookout". | `heros_suricatae_genus()` |
+| `heros_draco` | The dragon wizard: crooked hat, gold glasses with colored lenses, starry robe, denim jacket, striped tail, staff with a lantern. Parts only; the figure is `heroes/dragon_wizard.stml`, in the game as "Dragon wizard". | `heros_draconis_genus()` |
 | `heros_motus` | Every animation the walker and the dungeon ask for. | `heros_motus_addere(statua, piscina)` |
 | `heros_pannus` | The loose clothes of the player's figures as cloth (the raccoon's, fox's and mushroom's jacket, the rabbit's long skirt): which joints and limb sizes. | `heros_pannus_creare(piscina, statua, tituli)` |
 | `heros_officina` | Watches one character file and rebuilds the figure when it is saved, while the game runs. | `heros_officina_curare(o, ms)` |
@@ -604,6 +606,7 @@ that file follows.
 | `artus` | Hand to a point, feet onto uneven ground, head towards a target, weight over the feet, within the limits of the joints. | `artus_bracchium_tendere(&s, matrices, 0, meta, 1.0f)` |
 | `gressus` | Walking and running worked out from leg length and speed; the standing foot never slides. | `gressum_parare(&g, &s, 1.2f, NIHIL)` |
 | `pedes` | Feet follow slopes and stairs under any walking movement: soles tilt, knees bend, the hips follow softly. Looks only. | `pedes_aptare(&p, &s, matrices, &locatio, solum, ctx, in_solo, dt)` |
+| `cucullus_lusoris` | Draws the hood of the player's figure up or down and plays the movement between them. | `cucullus_lusoris_aptare(&c, otium, sursum, cum_motu, &l)` |
 | `vultus_lusoris` | Turns the head of the player's figure to whoever is talking, smoothly and within its neck limits. | `vultus_lusoris_aptare(v, tituli, ms, &oculi, &l)` |
 | `otium_lusoris` | After the player has stood still a while, plays one of the character's own idle moves, never the same twice in a row, and stops at once without a jump. | `otium_lusoris_aptare(o, ms, vacat, &l)` |
 | `manus_lusoris` | Lets the player's figure reach for a thing in the world, such as a door handle: the hand goes there smoothly and the elbow follows. | `manus_lusoris_aptare(m, tituli, ms, 0, &ansa, &l)` |
@@ -681,6 +684,12 @@ overworld keeps, a dungeon borrows and gives back, and one file remembers.
 | Module | What it is for | Start with |
 |---|---|---|
 | `personae_ludi` | The characters you can play, in the fight room and in the walker: name, model file, reach. | `personam_ludi_invenire("golem")` |
+
+### `ornatus_lusoris`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `ornatus_lusoris` | The one change of looks a character can have, such as a hood up or down: one row per character, D-pad down and the command wheel switch it, the save keeps it. The character's own drawing reads `pars`, 0 to 1. | `ornatus_ponere(&o, ornatus_forma("arctic-fox"), saved)`, then `ornatus_gradui(&o, ms)` each frame |
 
 ### `gigas_pictura`
 
