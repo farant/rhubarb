@@ -644,6 +644,10 @@ nomen structura Cursus {
            CommentariusOnus  onus;
                         b32  graphum;      /* clavis F5, -graphum */
            CommentariiLinea* notae;
+    /* figura personae pingi non potest: nunc (ZEPHYRUM: potest);
+     * umquam hoc cursu */
+                        i32  persona_absens;     /* sigillum friatum */
+                        b32  persona_defuit;
 } Cursus;
 
 /* velum nigrum: status et tempora */

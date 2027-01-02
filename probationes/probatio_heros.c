@@ -213,6 +213,94 @@ _sectio_partes (
     CREDO_VERUM(fabs((f64)m[HEROIS_PILLEUS].e[V]) > 0.1);
 }
 
+/* memoriam quae proxime dabitur numeris non finitis implet */
+interior vacuum
+_memoriam_inquinare (vacuum)
+{
+    Piscina* sordes[VIII];
+        i32  k;
+
+    per (k = ZEPHYRUM; k < VIII; k++)
+    {
+        vacuum* p;
+
+        sordes[k] = piscina_generare_dynamicum("sordes", I << XX);
+        p = sordes[k] ? piscina_allocare(sordes[k], D * M) : NIHIL;
+        si (p)
+        {
+            memset(p, 0xFF, D * M);
+        }
+    }
+    per (k = ZEPHYRUM; k < VIII; k++)
+    {
+        si (sordes[k])
+        {
+            piscina_destruere(sordes[k]);
+        }
+    }
+}
+
+/* cucullus corpus sequitur: in cyclo nullo ipse vertitur. Sedes eius
+ * olim nusquam ponebatur: reliquiae memoriae in plagulam ibant, et si
+ * numerus infinitus erat figura tota deerat */
+interior vacuum
+_sectio_cucullus_quietus (
+    CredoContextus* ctx)
+{
+    i32 figura;
+
+    (vacuum)ctx;
+    per (figura = ZEPHYRUM; heros_plagulae_titulus(figura); figura++)
+    {
+            character via[C];
+               chorda octeti;
+               chorda iterum;
+        StatuaFructus f;
+                  i32 cycli;
+                  i32 k;
+                  i32 j;
+                  f32 summum   = 0.0f;
+                  i32 canales  = ZEPHYRUM;
+
+        sprintf(via, "statuae/%s.glb", heros_plagulae_titulus(figura));
+        octeti = heros_plagula(via, piscina_suitae);
+        _memoriam_inquinare();
+        iterum = heros_plagula(via, piscina_suitae);
+        CREDO_VERUM(octeti.mensura > ZEPHYRUM);
+        CREDO_VERUM(chorda_aequalis(octeti, iterum));
+        f = statua_glb_legere(octeti, piscina_suitae);
+        CREDO_VERUM(f.successus);
+        si (!f.successus)
+        {
+            perge;
+        }
+        per (cycli = ZEPHYRUM; cycli < f.statua->cyclorum; cycli++)
+        {
+            constans StatuaCyclus* c = &f.statua->cycli[cycli];
+
+            per (k = ZEPHYRUM; k < c->canalium; k++)
+            {
+                constans StatuaCanalis* q = &c->canales[k];
+
+                si (   q->nodus      != (s32)HEROIS_CUCULLUS
+                    || q->proprietas != STATUA_ROTATIO)
+                {
+                    perge;
+                }
+                canales++;
+                per (j = ZEPHYRUM; j < q->clavium; j++)
+                {
+                    f32 w = (f32)fabs((f64)q->valores[j * IV + III]);
+
+                    summum = 1.0f - w > summum ? 1.0f - w : summum;
+                }
+            }
+        }
+        CREDO_AEQUALIS_I32(canales, f.statua->cyclorum);
+        CREDO_VERUM(summum < 0.0001f);
+    }
+}
+
 interior vacuum
 _sectio_plagula (
     CredoContextus* ctx)
@@ -575,7 +663,8 @@ _sectio_viae (
 
         per (k = ZEPHYRUM; heros_plagulae_titulus(k); k++)
         {
-            si (strcmp(heros_plagulae_titulus(k), p->statua) != ZEPHYRUM)
+            si (strcmp(heros_plagulae_titulus(k), p->statua)
+                != ZEPHYRUM)
             {
                 perge;
             }
@@ -593,6 +682,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "cycli", _sectio_cycli, NIHIL, NIHIL, NIHIL, NIHIL },
     { "motus", _sectio_motus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "partes", _sectio_partes, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "cucullus quietus", _sectio_cucullus_quietus, NIHIL, NIHIL,
+        NIHIL, NIHIL },
     { "plagula", _sectio_plagula, NIHIL, NIHIL, NIHIL, NIHIL },
     { "viae", _sectio_viae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "procyon", _sectio_procyon, NIHIL, NIHIL, NIHIL, NIHIL },
