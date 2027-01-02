@@ -176,7 +176,7 @@
                      tituli_schirmi lapis_natura lapis_pampinus lapis_scaena hortus hortus_pictura stelae_notae"/>
     <familia titulus="scidularium"
              descriptio="liber in anulis cum scidulis verborum: folia vertenda, loculi, scidula prope oculum"
-             moduli="scidularium_liber scidularium_index scidularium_imago scidularium_umbratores scidularium_pictura"/>
+             moduli="scidularium_liber scidularium_index scidularium_imago scidularium_umbratores typarium scidularium_materia scidularium_pictura"/>
     <familia titulus="pugna"
              descriptio="certamen in plano: ictus, fuga, impressio, creaturae, undae; sine pictura"
              moduli="pugna pugna_mores pugna_constitutio pugna_automaton pugna_elementa pugna_solum

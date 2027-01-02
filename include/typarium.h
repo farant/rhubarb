@@ -36,6 +36,8 @@ nomen structura {
     i32 altitudo;       /* exitus; ZEPHYRUM: TYPARII_ALTITUDO */
     f32 linea;          /* pixela exitus; 0: TYPARII_LINEA */
     f32 grana;          /* vis purgationis: 0 nulla, I ordinaria */
+    f32 atramentum;     /* -0.5 .. 0.5; 0 ordinarium; plus: etiam quod
+                         * pallidius est atramentum habetur */
 } TypariumOptiones;
 
 nomen structura {

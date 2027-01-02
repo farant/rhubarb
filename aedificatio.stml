@@ -588,6 +588,20 @@
     <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
     <exitus via="bin/lapis_scriptus" provenientia="relatio"/>
   </actio>
+  <!-- typarium: pictura linearum in formam auri imprimendi -->
+  <actio titulus="typarium" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/typarium_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/typarium"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/typarium/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/typarium_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/typarium" provenientia="relatio"/>
+  </actio>
   <!-- scidularium: libri in anulis cum scidulis verborum, folia
        vertenda, scidula prope oculum -->
   <actio titulus="scidularium" genus="institutio">

@@ -85,11 +85,11 @@ _lineam_distantiae (
 /* distantia pixeli cuiusque a proximo cuius larva = @petita */
 interior f32*
 _distantias (
-    constans i8* larva,
-             i32 latitudo,
-             i32 altitudo,
-              i8 petita,
-        Piscina* piscina)
+     constans i8* larva,
+             i32  latitudo,
+             i32  altitudo,
+              i8  petita,
+         Piscina* piscina)
 {
     i32  m   = latitudo > altitudo ? latitudo : altitudo;
     f32* d   = (f32*)piscina_conari_allocare(piscina,
@@ -102,8 +102,8 @@ _distantias (
         (memoriae_index)(m + I) * magnitudo(f32));
     i32* v   = (i32*)piscina_conari_allocare(piscina,
         (memoriae_index)m * magnitudo(i32));
-    i32  x;
-    i32  y;
+    i32 x;
+    i32 y;
 
     si (!d || !f || !g || !z || !v)
     {
@@ -138,20 +138,20 @@ _distantias (
 /* craticulam in campum exitus: media IV cellarum, in octetum */
 interior b32
 _campum_scribere (
-    constans i8* larva,
-             i32 latitudo,      /* exitus */
-             i32 altitudo,
-             i8* pixela,
-             i32 canalis,
-        Piscina* piscina)
+     constans i8* larva,
+             i32  latitudo,      /* exitus */
+             i32  altitudo,
+              i8* pixela,
+             i32  canalis,
+         Piscina* piscina)
 {
     i32  l      = latitudo * DENSITAS;
     f32* intus  = _distantias(larva, l, altitudo * DENSITAS, ZEPHYRUM,
         piscina);
     f32* extra  = _distantias(larva, l, altitudo * DENSITAS, I,
         piscina);
-    i32  x;
-    i32  y;
+    i32 x;
+    i32 y;
 
     si (!intus || !extra)
     {
@@ -171,8 +171,8 @@ _campum_scribere (
 
                 summa += larva[q] ? intus[q] - 0.5f : 0.5f - extra[q];
             }
-            summa  /= (f32)(DENSITAS * DENSITAS * DENSITAS);
-            summa   = 127.5f + summa * 127.5f / TYPARII_RADIUS;
+            summa /= (f32)(DENSITAS * DENSITAS * DENSITAS);
+            summa = 127.5f + summa * 127.5f / TYPARII_RADIUS;
             pixela[((memoriae_index)y * latitudo + x) * IV + canalis]
                 = (i8)(summa < 0.0f ? 0.0f : summa > 255.0f ? 255.0f
                     : summa + 0.5f);
@@ -190,26 +190,28 @@ _campum_scribere (
  * @octo: etiam per angulos cohaeret. NIHIL: memoria deest */
 interior i32*
 _insulas (
-    constans i8* larva,
-             i32 latitudo,
-             i32 altitudo,
-              i8 petita,
-             b32 octo,
-        Insula** insulae,
-            i32* numerus,
-        Piscina* piscina)
+     constans i8*  larva,
+             i32   latitudo,
+             i32   altitudo,
+              i8   petita,
+             b32   octo,
+          Insula** insulae,
+             i32*  numerus,
+         Piscina*  piscina)
 {
-    hic_manens constans s32 GRADUS_X[VIII] = { 1, -1, 0, 0, 1, 1, -1, -1 };
-    hic_manens constans s32 GRADUS_Y[VIII] = { 0, 0, 1, -1, 1, -1, 1, -1 };
-    i32      n       = latitudo * altitudo;
-    i32*     sigilla = (i32*)piscina_conari_allocare(piscina,
+    hic_manens constans s32 GRADUS_X[VIII] = { 1, -1, 0, 0, 1, 1, -1,
+        -1 };
+    hic_manens constans s32 GRADUS_Y[VIII] = { 0, 0, 1, -1, 1, -1, 1,
+        -1 };
+    i32  n = latitudo * altitudo;
+    i32* sigilla = (i32*)piscina_conari_allocare(piscina,
         (memoriae_index)n * magnitudo(i32));
-    i32*     acervus = (i32*)piscina_conari_allocare(piscina,
+    i32* acervus = (i32*)piscina_conari_allocare(piscina,
         (memoriae_index)n * magnitudo(i32));
-    Insula*  ins;
-    i32      k;
-    i32      m       = ZEPHYRUM;
-    i32      capax   = ZEPHYRUM;
+    Insula* ins;
+       i32  k;
+       i32  m      = ZEPHYRUM;
+       i32  capax  = ZEPHYRUM;
 
     si (!sigilla || !acervus)
     {
@@ -292,24 +294,25 @@ _insulas (
 interior b32
 _atramentum_legere (
     constans Imago* fons,
+               f32  augmentum,
                f32* k)
 {
     i32 n             = fons->latitudo * fons->altitudo;
     f64 turba[CCLVI];
-    f64 totum         = 0.0;
-    f64 summa         = 0.0;
-    f64 pondus        = 0.0;
-    f64 optimum       = -1.0;
-    f64 atrum         = 0.0;
-    f64 album         = 0.0;
+    f64 totum    = 0.0;
+    f64 summa    = 0.0;
+    f64 pondus   = 0.0;
+    f64 optimum  = -1.0;
+    f64 atrum    = 0.0;
+    f64 album    = 0.0;
     i32 j;
 
     memset(turba, ZEPHYRUM, magnitudo(turba));
     per (j = ZEPHYRUM; j < n; j++)
     {
-        constans i8* p = fons->pixela + (memoriae_index)j * IV;
-                 f32 a = (f32)p[III] / 255.0f;
-                 f32 l = ((f32)p[ZEPHYRUM] * 0.30f + (f32)p[I] * 0.59f
+         constans i8* p = fons->pixela + (memoriae_index)j * IV;
+                 f32  a = (f32)p[III] / 255.0f;
+                 f32  l = ((f32)p[ZEPHYRUM] * 0.30f + (f32)p[I] * 0.59f
                      + (f32)p[II] * 0.11f) * a + 255.0f * (1.0f - a);
 
         k[j] = l;
@@ -329,9 +332,9 @@ _atramentum_legere (
         {
             perge;
         }
-        a  = summa / pondus;
-        b  = (totum - summa) / ((f64)n - pondus);
-        d  = pondus * ((f64)n - pondus) * (b - a) * (b - a);
+        a = summa / pondus;
+        b = (totum - summa) / ((f64)n - pondus);
+        d = pondus * ((f64)n - pondus) * (b - a) * (b - a);
         si (d > optimum)
         {
             optimum  = d;
@@ -345,7 +348,8 @@ _atramentum_legere (
     }
     per (j = ZEPHYRUM; j < n; j++)
     {
-        f32 v = ((f32)album - k[j]) / (f32)(album - atrum);
+        f32 v = ((f32)album - k[j]) / (f32)(album - atrum)
+            + augmentum;
 
         k[j] = v < 0.0f ? 0.0f : v > 1.0f ? 1.0f : v;
     }
@@ -378,10 +382,10 @@ _purgare (
       Insula* fines,
      Piscina* piscina)
 {
-        i32  n  = latitudo * altitudo;
-        f32  u  = (f32)sqrt((f64)((f32)n / MENSURA_FONTIS));
-        f32  a2 = u * u * vis;
-    Insula*  ins;
+        i32  n   = latitudo * altitudo;
+        f32  u   = (f32)sqrt((f64)((f32)n / MENSURA_FONTIS));
+        f32  a2  = u * u * vis;
+     Insula* ins;
         i32* sigilla;
          i8* magna;
          i8* deleta;
@@ -427,10 +431,10 @@ _purgare (
             proxima[sigilla[j]] = d[j];
         }
     }
-    fines->x0  = latitudo;
-    fines->y0  = altitudo;
-    fines->x1  = ZEPHYRUM;
-    fines->y1  = ZEPHYRUM;
+    fines->x0 = latitudo;
+    fines->y0 = altitudo;
+    fines->x1 = ZEPHYRUM;
+    fines->y1 = ZEPHYRUM;
     per (j = I; j <= m; j++)
     {
         constans Insula* i = &ins[j];
@@ -494,7 +498,7 @@ _foramina_implere (
 {
         i32  n      = latitudo * altitudo;
         f32  limes  = FORAMEN * vis * (f32)n / MENSURA_FONTIS;
-    Insula*  ins;
+     Insula* ins;
         i32* sigilla;
         i32  m;
         i32  j;
@@ -603,24 +607,24 @@ _craticulam_legere (
  * alicubi duplo profundius linea est */
 interior b32
 _cavare (
-             i8* larva,
-    constans i8* cruda,
-             i32 l,
-             i32 a,
-             f32 linea,
-       Typarium* t,
-        Piscina* piscina)
+              i8* larva,
+     constans i8* cruda,
+             i32  l,
+             i32  a,
+             f32  linea,
+        Typarium* t,
+         Piscina* piscina)
 {
-        i32  n        = l * a;
-        f32* intus    = _distantias(larva, l, a, ZEPHYRUM, piscina);
+        i32  n      = l * a;
+        f32* intus  = _distantias(larva, l, a, ZEPHYRUM, piscina);
          i8* profunda = (i8*)piscina_conari_allocare(piscina,
              (memoriae_index)n);
-        f32  minima   = linea * linea * 9.0f;
+         f32  minima   = linea * linea * 9.0f;
          f32* imum;
-    Insula*  ins;
-        i32* sigilla;
-        i32  m;
-        i32  j;
+      Insula* ins;
+         i32* sigilla;
+         i32  m;
+         i32  j;
 
     si (!intus || !profunda)
     {
@@ -686,24 +690,24 @@ typarium_facere (
                       Piscina* piscina,
                      Typarium* exitus)
 {
-    i32    n        = fons->latitudo * fons->altitudo;
-    i32    altitudo = optiones->altitudo ? optiones->altitudo
+    i32 n        = fons->latitudo * fons->altitudo;
+    i32 altitudo = optiones->altitudo ? optiones->altitudo
         : (i32)TYPARII_ALTITUDO;
-    f32    linea    = optiones->linea > 0.0f ? optiones->linea
+    f32 linea    = optiones->linea > 0.0f ? optiones->linea
         : TYPARII_LINEA;
-    f32*   k;
-    f32*   crudum;
-    i8*    larva;
-    i8*    cruda;
-    i8*    pixela;
-    Insula fines;
-    f32    gradus;
-    f32    x0;
-    f32    y0;
-    i32    latitudo;
-    i32    l;
-    i32    a;
-    i32    j;
+       f32* k;
+       f32* crudum;
+        i8* larva;
+        i8* cruda;
+        i8* pixela;
+    Insula  fines;
+       f32  gradus;
+       f32  x0;
+       f32  y0;
+       i32  latitudo;
+       i32  l;
+       i32  a;
+       i32  j;
 
     memset(exitus, ZEPHYRUM, magnitudo(*exitus));
     memset(&fines, ZEPHYRUM, magnitudo(fines));
@@ -716,7 +720,7 @@ typarium_facere (
     {
         redde _deficere(exitus, "out of memory");
     }
-    si (!_atramentum_legere(fons, k))
+    si (!_atramentum_legere(fons, optiones->atramentum, k))
     {
         redde _deficere(exitus,
             "ink and paper are too alike to tell apart");
@@ -735,15 +739,15 @@ typarium_facere (
     }
     exitus->secta_latitudo  = fines.x1 - fines.x0 + I;
     exitus->secta_altitudo  = fines.y1 - fines.y0 + I;
-    x0        = (f32)fines.x0 - (f32)MARGO;
-    y0        = (f32)fines.y0 - (f32)MARGO;
+    x0                      = (f32)fines.x0 - (f32)MARGO;
+    y0                      = (f32)fines.y0 - (f32)MARGO;
     gradus    = ((f32)exitus->secta_altitudo + 2.0f * (f32)MARGO)
         / (f32)altitudo;
     latitudo  = (i32)(((f32)exitus->secta_latitudo + 2.0f * (f32)MARGO)
         / gradus + 0.5f);
-    l         = latitudo * DENSITAS;
-    a         = altitudo * DENSITAS;
-    gradus   /= (f32)DENSITAS;
+    l       = latitudo * DENSITAS;
+    a       = altitudo * DENSITAS;
+    gradus  /= (f32)DENSITAS;
     larva     = _craticulam_legere(k, fons->latitudo, fons->altitudo,
         x0, y0, gradus, l, a, piscina);
     cruda     = _craticulam_legere(crudum, fons->latitudo,
@@ -785,11 +789,11 @@ typarium_ex_tectura (
            Piscina* piscina,
              Imago* exitus)
 {
-    i32 latitudo  = fons->latitudo / DENSITAS;
-    i32 altitudo  = fons->altitudo / DENSITAS;
-    i32 l         = latitudo * DENSITAS;
-    i8* larva     = (i8*)piscina_conari_allocare(piscina,
-        (memoriae_index)l * altitudo * DENSITAS);
+    i32  latitudo  = fons->latitudo / DENSITAS;
+    i32  altitudo  = fons->altitudo / DENSITAS;
+    i32  l         = latitudo * DENSITAS;
+     i8* larva     = (i8*)piscina_conari_allocare(piscina,
+         (memoriae_index)l * altitudo * DENSITAS);
     i8* pixela    = (i8*)piscina_conari_allocare(piscina,
         (memoriae_index)latitudo * altitudo * IV);
     i32 x;

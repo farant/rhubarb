@@ -28,6 +28,7 @@
 #include "scidularium_imago.h"
 #include "scidularium_index.h"
 #include "scidularium_liber.h"
+#include "scidularium_materia.h"
 #include "scidularium_pictura.h"
 #include "soni_ludi.h"
 #include "tituli_schirmi.h"
@@ -56,9 +57,12 @@ externus constans ProvenientiaRelatio provenientia_scidularium;
 #define ITERATIO             0.13f
 #define LIMEN_TRACTUS        0.012f   /* partes altitudinis fenestrae */
 #define PRAESENTATIO_MORA    XX
-#define TYPARIA_MAXIMA       IV       /* picturae tegumenti unius */
+#define TYPARIA_MAXIMA       XII      /* picturae tegumenti unius */
+#define TYPARII_ALTITUDO_HIC 1024     /* celerius quam ordinaria */
+#define ROTAE_MORA           0.25f    /* secundae ante novum typarium */
 #define GYRUS_CLAUSI         (-0.42f) /* ut dorsum appareat */
-#define GYRI_AMPLITUDO       0.55f
+#define GYRI_AMPLITUDO       1.30f
+#define ORNAMENTI_LATUS      DXII     /* cellae campi */
 
 nomen enumeratio {
     ACTIO_AGE = ZEPHYRUM,
@@ -73,6 +77,10 @@ nomen enumeratio {
     ACTIO_SINISTRORSUM,
     ACTIO_DEXTRORSUM,
     ACTIO_RELEGE,
+    ACTIO_MENSA,
+    ACTIO_ROTA,                     /* deinde paria: minus, plus */
+    ACTIO_ROTA_ULTIMA = ACTIO_ROTA + VII,
+    ACTIO_ROTAS_REDDE,
     ACTIO_EXI,
     ACTIONES
 } Actio;
@@ -106,6 +114,17 @@ hic_manens constans Ligamen LIGAMINA[] = {
     { ACTIO_DEXTRORSUM, LIGAMEN_CLAVIS, CLAVIS_DEXTER },
     { ACTIO_DEXTRORSUM, LIGAMEN_BULLA, MODERAMEN_BULLA_CRUX_DEXTRA },
     { ACTIO_RELEGE, LIGAMEN_RUNA, 'r' },
+    { ACTIO_MENSA, LIGAMEN_RUNA, 't' },
+    { ACTIO_MENSA, LIGAMEN_BULLA, MODERAMEN_BULLA_BACULUS_DEXTER },
+    { ACTIO_ROTA, LIGAMEN_RUNA, '1' },
+    { ACTIO_ROTA + I, LIGAMEN_RUNA, '2' },
+    { ACTIO_ROTA + II, LIGAMEN_RUNA, '3' },
+    { ACTIO_ROTA + III, LIGAMEN_RUNA, '4' },
+    { ACTIO_ROTA + IV, LIGAMEN_RUNA, '5' },
+    { ACTIO_ROTA + V, LIGAMEN_RUNA, '6' },
+    { ACTIO_ROTA + VI, LIGAMEN_RUNA, '7' },
+    { ACTIO_ROTA + VII, LIGAMEN_RUNA, '8' },
+    { ACTIO_ROTAS_REDDE, LIGAMEN_RUNA, '0' },
     { ACTIO_EXI, LIGAMEN_RUNA, 'q' }
 };
 
@@ -151,13 +170,18 @@ nomen structura {
     constans character* res;
     constans character* capturae;
     constans character* basis;
+    constans character* claves;          /* ad probationes */
     constans character* fontes[LIBRI];   /* NIHIL: ex indice */
+    constans character* picturae[TYPARIA_MAXIMA]; /* tegumenti */
+                   i32  picturarum;
+                   b32  tempta;      /* rotae ostenduntur */
                    i32  latitudo;
                    i32  altitudo;
                    i32  quadra;
                    i32  apertura;
                    i32  liber;
                    i32  tegumentum;
+                   i32  mensa;
                    f32  gyrus;
                    f32  volumen;
                    b32  occulta;
@@ -180,7 +204,7 @@ nomen enumeratio {
 
 hic_manens constans character* constans TEXTUS_MONITORUM[MONITA] = {
     "Click to open      V  other cover      F  solid or outlined gold"
-        "      Tab  other binder",
+        "      T  other table      Tab  other binder",
     "A  open      Y  other cover      X  solid or outlined gold      "
         "Menu  other binder",
     "Drag a page or roll the wheel      Click a card      "
@@ -191,6 +215,25 @@ hic_manens constans character* constans TEXTUS_MONITORUM[MONITA] = {
         "Click beside it to put it back",
     "A  turn over      Stick  tilt      Y  other picture      "
         "B  put back"
+};
+
+/* rotae quibus Franus typarium temptat */
+nomen enumeratio {
+    ROTA_ATRAMENTUM = ZEPHYRUM,
+    ROTA_GRANA,
+    ROTA_LINEA,
+    ROTA_PRESSURA,
+    ROTAE
+} Rota;
+
+hic_manens constans f32 ROTARUM_INITIA[ROTAE] = {
+    0.0f, 1.0f, 3.0f, 1.0f
+};
+hic_manens constans f32 ROTARUM_GRADUS[ROTAE] = {
+    0.05f, 0.5f, 0.5f, 0.25f
+};
+hic_manens constans f32 ROTARUM_FINES[ROTAE][II] = {
+    { -0.45f, 0.45f }, { 0.0f, 20.0f }, { 1.0f, 12.0f }, { 0.0f, 4.0f }
 };
 
 nomen structura {
@@ -238,6 +281,14 @@ nomen structura {
       ImaginesSchirmi  imagines;
         TituliSchirmi  tituli;
        TitulusSchirmi  monita[MONITA];
+       TitulusSchirmi  titulus_rotarum;
+            character  textus_rotarum[CCLVI];
+  constans character* constans* picturae; /* a Frano nominatae */
+                  i32  picturarum;
+   constans character* claves;          /* ficta: una per XV quadra */
+                  f32  rotae[ROTAE];
+                  f32  rotarum_mora;    /* > 0: typarium exspectatur */
+                  b32  tempta;
              SoniLudi  soni;
      BibliothecaRerum  bibliotheca;
    ScidulariumPictura  pictura;
@@ -300,7 +351,8 @@ _usus (vacuum)
         "            [-ipse] [-mensura] [-occulta] [-fixus]\n"
         "            [-apertura N] [-quadra N] [-capturae A,B]\n"
         "            [-basis PATH] [-liber 0|1] [-tegumentum N]\n"
-        "            [-solidum] [-gyrus RADIANS]\n",
+        "            [-solidum] [-gyrus RADIANS] [-mensa 0|1]\n"
+        "            [-pictura FILE]... [-tempta] [-claves KEYS]\n",
         stderr);
     fputs(
         "Two ring binders with word cards. Drag a page, roll the\n"
@@ -308,8 +360,9 @@ _usus (vacuum)
         "it again to turn it over. Tab changes the binder, V brings\n"
         "another picture of the same word to the front, R reads the\n"
         "pictures again, Q quits. On a closed binder V changes the\n"
-        "cover picture and F its gold, solid or outlined. Gamepad:\n"
-        "LB and RB turn, A takes a card.\n",
+        "cover picture and F its gold, solid or outlined. T changes\n"
+        "the table: wood or tuff. Gamepad: LB and RB turn, A takes\n"
+        "a card, pressing the right stick changes the table.\n",
         stderr);
     fputs("-res names the asset folder (default ../rhubarb-assets);\n"
         "without it the cards have no pictures. -ipse plays by\n"
@@ -325,9 +378,10 @@ _optionem_legere (
     constans character* valor)
 {
     hic_manens constans character* constans TEXTUS[] = {
-        "-res", "-capturae", "-basis", "-fons_latina", "-fons_iaponica"
+        "-res", "-capturae", "-basis", "-claves", "-fons_latina",
+            "-fons_iaponica"
     };
-     constans character** metae[V];
+     constans character** metae[VI];
                 integer   latitudo;
                 integer   altitudo;
                     i32   k;
@@ -335,15 +389,26 @@ _optionem_legere (
     metae[ZEPHYRUM]  = &o->res;
     metae[I]         = &o->capturae;
     metae[II]        = &o->basis;
-    metae[III]       = &o->fontes[ZEPHYRUM];
-    metae[IV]        = &o->fontes[I];
-    per (k = ZEPHYRUM; k < V; k++)
+    metae[III]       = &o->claves;
+    metae[IV]        = &o->fontes[ZEPHYRUM];
+    metae[V]         = &o->fontes[I];
+    per (k = ZEPHYRUM; k < VI; k++)
     {
         si (strcmp(titulus, TEXTUS[k]) == ZEPHYRUM)
         {
             *metae[k] = valor;
             redde VERUM;
         }
+    }
+    si (strcmp(titulus, "-pictura") == ZEPHYRUM)
+    {
+        si (o->picturarum >= TYPARIA_MAXIMA)
+        {
+            redde FALSUM;
+        }
+        o->picturae[o->picturarum++]  = valor;
+        o->tempta                     = VERUM;
+        redde VERUM;
     }
     si (strcmp(titulus, "-volumen") == ZEPHYRUM)
     {
@@ -364,6 +429,11 @@ _optionem_legere (
     {
         o->tegumentum = (i32)atoi(valor);
         redde o->tegumentum < TYPARIA_MAXIMA;
+    }
+    si (strcmp(titulus, "-mensa") == ZEPHYRUM)
+    {
+        o->mensa = (i32)atoi(valor);
+        redde o->mensa < SCIDULARII_MENSAE;
     }
     si (strcmp(titulus, "-gyrus") == ZEPHYRUM)
     {
@@ -414,6 +484,10 @@ _optiones_legere (
         {
             o->mensura = VERUM;
         }
+        alioquin si (strcmp(argv[k], "-tempta") == ZEPHYRUM)
+        {
+            o->tempta = VERUM;
+        }
         alioquin si (strcmp(argv[k], "-solidum") == ZEPHYRUM)
         {
             o->solidum = VERUM;
@@ -455,25 +529,16 @@ _texturam_solvere (
 }
 
 /* imago ex bibliotheca in officinam; FALSUM: deest aut laesa */
+/* via quaevis, ut a systemate datur */
 interior b32
-_picturam_legere (
+_filum_picturae_legere (
                 Cursus* cursus,
     constans character* via,
                  Imago* imago)
 {
-       character relativa[SCIDULARII_VIA + XXXII];
-       character tota[BIBLIOTHECA_RERUM_VIA_MAXIMA];
-          chorda octeti;
     ImagoFructus fructus;
+          chorda octeti = filum_legere_totum(via, cursus->officina);
 
-    sprintf(relativa, PICTURARUM_SEDES "%s", via);
-    si (!bibliotheca_rerum_invenire(&cursus->bibliotheca,
-        BIBLIOTHECA_RERUM_COMMUNIA, relativa, NIHIL, tota,
-        (i32)magnitudo(tota)))
-    {
-        redde FALSUM;
-    }
-    octeti = filum_legere_totum(tota, cursus->officina);
     si (octeti.mensura == ZEPHYRUM)
     {
         redde FALSUM;
@@ -482,11 +547,30 @@ _picturam_legere (
         cursus->officina);
     si (!fructus.successus)
     {
-        fprintf(stderr, "scidularium: cannot read %s\n", tota);
+        fprintf(stderr, "scidularium: cannot read %s\n", via);
         redde FALSUM;
     }
     *imago = fructus.imago;
     redde VERUM;
+}
+
+interior b32
+_picturam_legere (
+                Cursus* cursus,
+    constans character* via,
+                 Imago* imago)
+{
+       character relativa[SCIDULARII_VIA + XXXII];
+       character tota[BIBLIOTHECA_RERUM_VIA_MAXIMA];
+
+    sprintf(relativa, PICTURARUM_SEDES "%s", via);
+    si (!bibliotheca_rerum_invenire(&cursus->bibliotheca,
+        BIBLIOTHECA_RERUM_COMMUNIA, relativa, NIHIL, tota,
+        (i32)magnitudo(tota)))
+    {
+        redde FALSUM;
+    }
+    redde _filum_picturae_legere(cursus, tota, imago);
 }
 
 interior PictrixTextura
@@ -880,57 +964,231 @@ _typarium_eligere (
     Scidularium* s,
             i32  k)
 {
-    s->typarium               = k;
-    s->pictus.typarium        = s->typaria[k];
-    s->pictus.typarii_ratio   = s->rationes[k];
+    s->typarium              = k;
+    s->pictus.typarium       = s->typaria[k];
+    s->pictus.typarii_ratio  = s->rationes[k];
 }
 
-/* pictura linearum scidulae/tegumenta/LINGUA-N: typarium iam sectum
- * (bin/typarium) aut, si solum exemplar adest, hic secatur */
+/* typarium ex lineis @imaginis secundum rotas; FALSUM: causa dicta */
+interior b32
+_typarium_secare (
+                 Cursus* cursus,
+            Scidularium* s,
+                    i32  k,
+         constans Imago* imago,
+     constans character* via)
+{
+    TypariumOptiones o;
+            Typarium t;
+
+    o.altitudo    = TYPARII_ALTITUDO_HIC;
+    o.linea       = cursus->rotae[ROTA_LINEA];
+    o.grana       = cursus->rotae[ROTA_GRANA];
+    o.atramentum  = cursus->rotae[ROTA_ATRAMENTUM];
+    si (!typarium_facere(imago, &o, cursus->officina, &t))
+    {
+        fprintf(stderr, "scidularium: %s: %s\n", via, t.causa);
+        redde FALSUM;
+    }
+    _texturam_solvere(cursus, &s->typaria[k]);
+    s->typaria[k] = pictrix_texturam_creare(cursus->pro.pictrix,
+        "typarium", t.imago.latitudo, t.imago.altitudo,
+        PICTRIX_TEXTURA_RGBA8, VERUM,
+        (constans i32*)(constans vacuum*)t.imago.pixela);
+    s->rationes[k]              = (f32)t.imago.latitudo
+        / (f32)t.imago.altitudo;
+    s->pictus.typarii_altitudo  = t.imago.altitudo;
+    redde VERUM;
+}
+
+/* Picturae linearum: primum quas Franus nominavit, deinde
+ * scidulae/tegumenta/LINGUA-N. Novum legitur typarium unum (@solum)
+ * aut omnia (TYPARIA_MAXIMA) */
 interior vacuum
 _typaria_legere (
          Cursus* cursus,
-    Scidularium* s)
+    Scidularium* s,
+            i32  solum)
+{
+    i32 k;
+    i32 n = ZEPHYRUM;
+
+    per (k = ZEPHYRUM; n < TYPARIA_MAXIMA; k++)
+    {
+                 character  relativa[SCIDULARII_VIA];
+        constans character* via = relativa;
+                     Imago  imago;
+                       b32  lecta;
+
+        si (solum != TYPARIA_MAXIMA && n != solum)
+        {
+            n++;
+            perge;
+        }
+        piscina_vacare(cursus->officina);
+        si (k < cursus->picturarum)
+        {
+            via    = cursus->picturae[k];
+            lecta  = _filum_picturae_legere(cursus, via, &imago);
+            si (!lecta)
+            {
+                fprintf(stderr, "scidularium: %s ?\n", via);
+            }
+        }
+        alioquin
+        {
+            sprintf(relativa, "tegumenta/%s-%u.png", s->index.lingua,
+                k - cursus->picturarum + I);
+            lecta = _picturam_legere(cursus, relativa, &imago);
+        }
+        si (lecta && _typarium_secare(cursus, s, n, &imago, via))
+        {
+            n++;
+        }
+        alioquin si (k >= cursus->picturarum)
+        {
+            frange;
+        }
+        si (solum != TYPARIA_MAXIMA)
+        {
+            frange;
+        }
+    }
+    si (solum == TYPARIA_MAXIMA)
+    {
+        s->typariorum = n;
+    }
+    _typarium_eligere(s, s->typarium < s->typariorum ? s->typarium
+        : ZEPHYRUM);
+}
+
+interior vacuum
+_rotam_movere (
+    Cursus* cursus,
+       i32  rota,
+       f32  gradus)
+{
+    i32 k;
+
+    si (_liber(cursus)->liber.apertus || cursus->mutatur)
+    {
+        redde;
+    }
+    cursus->tempta       = VERUM;
+    cursus->rotae[rota]  = _coerce(cursus->rotae[rota] + gradus
+        * ROTARUM_GRADUS[rota], ROTARUM_FINES[rota][ZEPHYRUM],
+        ROTARUM_FINES[rota][I]);
+    si (rota != ROTA_PRESSURA)
+    {
+        cursus->rotarum_mora = ROTAE_MORA;
+    }
+    per (k = ZEPHYRUM; k < LIBRI; k++)
+    {
+        cursus->libri[k]->pictus.pressura
+            = cursus->rotae[ROTA_PRESSURA];
+    }
+}
+
+/* rotis quietis typarium visum novum secatur; cetera cum eliguntur */
+interior vacuum
+_rotas_curare (
+    Cursus* cursus,
+       f32  secundae)
+{
+    si (cursus->rotarum_mora <= 0.0f)
+    {
+        redde;
+    }
+    cursus->rotarum_mora -= secundae;
+    si (cursus->rotarum_mora <= 0.0f)
+    {
+        Scidularium* s = _liber(cursus);
+
+        si (s->typariorum > ZEPHYRUM)
+        {
+            _typaria_legere(cursus, s, s->typarium);
+        }
+    }
+}
+
+/* typarium quadratum a Frano datum in cellam ornamentorum, medium */
+interior b32
+_ornamentum_legere (
+                 Cursus* cursus,
+            Scidularium* s,
+     constans character* quid,
+                  Imago* campus,
+                    i32  cella)
 {
     TypariumOptiones o;
             Typarium t;
            character via[SCIDULARII_VIA];
                Imago imago;
-                 i32 k;
+                 i32 x;
+                 i32 y;
 
-    memset(&o, ZEPHYRUM, magnitudo(o));
-    o.grana        = 1.0f;
-    s->typariorum  = ZEPHYRUM;
-    per (k = ZEPHYRUM; k < TYPARIA_MAXIMA; k++)
+    sprintf(via, "tegumenta/%s-%s.png", s->index.lingua, quid);
+    si (!_picturam_legere(cursus, via, &imago))
     {
-        piscina_vacare(cursus->officina);
-        sprintf(via, "tegumenta/%s-%u.typarium.png", s->index.lingua,
-            k + I);
-        si (!_picturam_legere(cursus, via, &imago))
-        {
-            sprintf(via, "tegumenta/%s-%u.png", s->index.lingua, k
-                + I);
-            si (!_picturam_legere(cursus, via, &imago))
-            {
-                frange;
-            }
-            si (!typarium_facere(&imago, &o, cursus->officina, &t))
-            {
-                fprintf(stderr, "scidularium: %s: %s\n", via,
-                    t.causa);
-                frange;
-            }
-            imago = t.imago;
-        }
-        s->typaria[k] = pictrix_texturam_creare(cursus->pro.pictrix,
-            "typarium", imago.latitudo, imago.altitudo,
-            PICTRIX_TEXTURA_RGBA8, VERUM,
-            (constans i32*)(constans vacuum*)imago.pixela);
-        s->rationes[k] = (f32)imago.latitudo / (f32)imago.altitudo;
-        s->typariorum++;
+        redde FALSUM;
     }
-    _typarium_eligere(s, s->typarium < s->typariorum ? s->typarium
-        : ZEPHYRUM);
+    memset(&o, ZEPHYRUM, magnitudo(o));
+    o.altitudo  = ORNAMENTI_LATUS;
+    o.grana     = 1.0f;
+    si (!typarium_facere(&imago, &o, cursus->officina, &t))
+    {
+        fprintf(stderr, "scidularium: %s: %s\n", via, t.causa);
+        redde FALSUM;
+    }
+    per (y = ZEPHYRUM; y < ORNAMENTI_LATUS; y++)
+    {
+        per (x = ZEPHYRUM; x < ORNAMENTI_LATUS; x++)
+        {
+            i8* meta = campus->pixela + (y * campus->latitudo + cella
+                * ORNAMENTI_LATUS + x) * IV;
+            i32 u = x * t.imago.altitudo / ORNAMENTI_LATUS;
+            i32 v = y * t.imago.altitudo / ORNAMENTI_LATUS;
+
+            /* angulus in angulo manet, flos in medio */
+            si (cella != ZEPHYRUM)
+            {
+                u = u + t.imago.latitudo / II - t.imago.altitudo / II;
+            }
+            si (u < t.imago.latitudo && v < t.imago.altitudo)
+            {
+                memcpy(meta, t.imago.pixela + (v * t.imago.latitudo + u)
+                    * IV, IV);
+            }
+            alioquin
+            {
+                memset(meta, ZEPHYRUM, IV);
+            }
+        }
+    }
+    redde VERUM;
+}
+
+interior vacuum
+_ornamenta_legere (
+         Cursus* cursus,
+    Scidularium* s)
+{
+    Imago tectura;
+    Imago campus;
+
+    piscina_vacare(cursus->officina);
+    si (   !scidularium_ornamenta_pingere(cursus->officina, &tectura)
+        || !typarium_ex_tectura(&tectura, cursus->officina, &campus))
+    {
+        redde;
+    }
+    (vacuum)_ornamentum_legere(cursus, s, "angulus", &campus,
+        ZEPHYRUM);
+    (vacuum)_ornamentum_legere(cursus, s, "dorsum", &campus, I);
+    s->pictus.ornamenta = pictrix_texturam_creare(cursus->pro.pictrix,
+        "ornamenta", campus.latitudo, campus.altitudo,
+        PICTRIX_TEXTURA_RGBA8, VERUM, (constans i32*)(constans vacuum*)
+        campus.pixela);
 }
 
 interior vacuum
@@ -945,6 +1203,7 @@ _typaria_solvere (
         _texturam_solvere(cursus, &s->typaria[k]);
     }
     s->pictus.typarium = s->typaria[ZEPHYRUM];
+    _texturam_solvere(cursus, &s->pictus.ornamenta);
 }
 
 interior vacuum
@@ -960,6 +1219,11 @@ _variare (
         si (s->typariorum > ZEPHYRUM)
         {
             _typarium_eligere(s, (s->typarium + I) % s->typariorum);
+            /* rotae interea motae: hoc quoque secundum eas */
+            si (cursus->tempta)
+            {
+                cursus->rotarum_mora = ROTAE_MORA;
+            }
         }
         redde;
     }
@@ -1175,6 +1439,10 @@ _libros_gradi (
             cursus->activus  = (cursus->activus + I) % LIBRI;
             cursus->lapsus   = 0.0f;
             cursus->mutatur  = FALSUM;
+            si (cursus->tempta)
+            {
+                cursus->rotarum_mora = ROTAE_MORA;
+            }
             s                = _liber(cursus);
             s->pictus.latus  = 0.0f;
             si (s->patebat)
@@ -1646,13 +1914,29 @@ _actiones_curare (
                 _librum_mutare(cursus);
                 frange;
             }
+            casus ACTIO_MENSA:
+            {
+                cursus->pictura.mensa = (cursus->pictura.mensa + I)
+                    % SCIDULARII_MENSAE;
+                frange;
+            }
+            casus ACTIO_ROTAS_REDDE:
+            {
+                memcpy(cursus->rotae, ROTARUM_INITIA,
+                    magnitudo(cursus->rotae));
+                _rotam_movere(cursus, ROTA_PRESSURA, 0.0f);
+                _rotam_movere(cursus, ROTA_LINEA, 0.0f);
+                frange;
+            }
             casus ACTIO_RELEGE:
             {
                 _picturas_relegere(cursus);
                 per (k = ZEPHYRUM; k < LIBRI; k++)
                 {
                     _typaria_solvere(cursus, cursus->libri[k]);
-                    _typaria_legere(cursus, cursus->libri[k]);
+                    _typaria_legere(cursus, cursus->libri[k],
+                        TYPARIA_MAXIMA);
+                    _ornamenta_legere(cursus, cursus->libri[k]);
                 }
                 redde;
             }
@@ -1663,7 +1947,13 @@ _actiones_curare (
             }
             ordinarius:
             {
-                frange;     /* per _iterata_curare */
+                si (k >= ACTIO_ROTA && k <= ACTIO_ROTA_ULTIMA)
+                {
+                    _rotam_movere(cursus, (k - ACTIO_ROTA) / II,
+                        (k - ACTIO_ROTA) % II == ZEPHYRUM ? -1.0f
+                        : 1.0f);
+                }
+                frange;     /* cetera per _iterata_curare */
             }
         }
     }
@@ -1688,6 +1978,20 @@ _iussa_curare (
         si (cursus->quadra > ZEPHYRUM)
         {
             _murem_accipere(cursus, &e);
+        }
+    }
+    si (   cursus->claves && cursus->quadra >= XXX
+        && strlen(cursus->claves) * XV > cursus->quadra - XXX)
+    {
+        i32 k = cursus->quadra - XXX;
+
+        memset(&e, ZEPHYRUM, magnitudo(e));
+        e.datum.clavis.runa = (s32)cursus->claves[k / XV];
+        e.genus = k % XV < V ? EVENTUS_CLAVIS_DEPRESSUS
+            : EVENTUS_CLAVIS_LIBERATUS;
+        si (k % V == ZEPHYRUM && k % XV < X)
+        {
+            (vacuum)ligamina_eventum_accipere(&cursus->ligamina, &e);
         }
     }
     proscaenium_moderamen_colligere(&cursus->pro);
@@ -1904,6 +2208,7 @@ _gradi (
     }
     _propinquam_componere(cursus);
     _libros_gradi(cursus, secundae);
+    _rotas_curare(cursus, secundae);
     per (k = ZEPHYRUM; k < gradus; k++)
     {
         _propinquam_gradi(cursus, secundae / (f32)gradus);
@@ -1988,6 +2293,46 @@ _monita_pingere (
     }
 }
 
+/* rotae super monitum, dum liber clausus est */
+interior vacuum
+_rotas_pingere (
+    Cursus* cursus)
+{
+    character textus[CCLVI];
+          f32 c[IV];
+
+    si (   !cursus->tempta || cursus->mutatur
+        || _liber(cursus)->liber.apertus)
+    {
+        redde;
+    }
+    sprintf(textus, "1 2  ink %+.2f      3 4  specks %.1f      "
+        "5 6  line %.1f      7 8  depth %.2f      0  reset      "
+        "R  read again", (f64)cursus->rotae[ROTA_ATRAMENTUM],
+        (f64)cursus->rotae[ROTA_GRANA],
+        (f64)cursus->rotae[ROTA_LINEA],
+        (f64)cursus->rotae[ROTA_PRESSURA]);
+    /* titulus textum per locum suum agnoscit: mutatus solvendus est */
+    si (strcmp(textus, cursus->textus_rotarum) != ZEPHYRUM)
+    {
+        titulum_schirmi_solvere(&cursus->tituli,
+            &cursus->titulus_rotarum);
+        strcpy(cursus->textus_rotarum, textus);
+    }
+    si (titulum_schirmi_parare(&cursus->tituli,
+        &cursus->titulus_rotarum, cursus->textus_rotarum,
+        cursus->altitudo / XLV))
+    {
+        c[ZEPHYRUM]  = 0.98f;
+        c[I]         = 0.86f;
+        c[II]        = 0.58f;
+        c[III]       = 0.95f;
+        titulum_schirmi_pingere(&cursus->tituli,
+            &cursus->titulus_rotarum, (f32)cursus->latitudo * 0.5f,
+            (f32)cursus->altitudo * 0.925f, 1.0f, c);
+    }
+}
+
 interior vacuum
 _scaenam_pingere (
     Cursus* cursus,
@@ -2020,6 +2365,7 @@ _scaenam_pingere (
         cursus->altitudo))
     {
         _monita_pingere(cursus, secundae);
+        _rotas_pingere(cursus);
     }
 }
 
@@ -2164,11 +2510,19 @@ _fenestram_parare (
         || !imagines_schirmi_initiare(&cursus->imagines,
             cursus->pro.pictrix)
         || !scidularium_picturam_creare(&cursus->pictura,
-            cursus->pro.pictrix, cursus->piscina))
+            cursus->pro.pictrix, cursus->piscina)
+        || !scidularium_materias_creare(&cursus->pictura,
+            cursus->officina))
     {
         redde FALSUM;
     }
+    cursus->pictura.mensa = o->mensa;
     tituli_schirmi_ligare(&cursus->tituli, &cursus->imagines);
+    cursus->picturae    = o->picturae;
+    cursus->picturarum  = o->picturarum;
+    cursus->claves      = o->claves;
+    cursus->tempta      = o->tempta;
+    memcpy(cursus->rotae, ROTARUM_INITIA, magnitudo(cursus->rotae));
     per (k = ZEPHYRUM; k < LIBRI; k++)
     {
         Scidularium* s = cursus->libri[k];
@@ -2194,12 +2548,14 @@ _fenestram_parare (
                     (constans i32*)(constans vacuum*)campus.pixela);
             }
         }
-        _typaria_legere(cursus, s);
+        _typaria_legere(cursus, s, TYPARIA_MAXIMA);
+        _ornamenta_legere(cursus, s);
         si (o->tegumentum < s->typariorum)
         {
             _typarium_eligere(s, o->tegumentum);
         }
-        s->pictus.lineare = !o->solidum;
+        s->pictus.lineare   = !o->solidum;
+        s->pictus.pressura  = cursus->rotae[ROTA_PRESSURA];
     }
     si (!o->occulta)
     {
@@ -2222,6 +2578,7 @@ _imagines_solvere (
     {
         redde;
     }
+    titulum_schirmi_solvere(&cursus->tituli, &cursus->titulus_rotarum);
     per (k = ZEPHYRUM; k < MONITA; k++)
     {
         titulum_schirmi_solvere(&cursus->tituli, &cursus->monita[k]);
@@ -2281,10 +2638,13 @@ _ansa (
             * GYRI_AMPLITUDO - cursus->gyrus) * _coerce(secundae * 5.0f,
             0.0f, 1.0f);
         cursus->oculus  = scidularium_oculum_ponere(stereometria_vector(
-            11.5f * (1.0f - apertum), 2.0f * (1.0f - apertum), 0.4f + 0.9f * (1.0f
+            11.5f * (1.0f - apertum), 2.0f * (1.0f - apertum), 0.4f
+                + 0.9f * (1.0f
             - apertum)),
             (GYRUS_CLAUSI + o->gyrus + cursus->gyrus) * (1.0f
-            - apertum), 0.36f + 0.24f * (1.0f - apertum),
+            - apertum), 0.36f + (0.30f + (cursus->mus_adest
+            ? (cursus->mus_y - 0.5f) * 0.45f : 0.0f)) * (1.0f
+            - apertum),
             cursus->latitudo, cursus->altitudo);
         si (o->ipse)
         {

@@ -1,6 +1,7 @@
 /* scidularium_pictura.c - vide scidularium_pictura.h */
 
 #include "scidularium_pictura.h"
+#include "scidularium_materia.h"
 #include "scidularium_umbratores.h"
 #include <math.h>
 #include <string.h>
@@ -36,12 +37,20 @@
 #define CORPUS_FERRUM       1.0f
 #define CORPUS_PANNUS       2.0f
 #define CORPUS_TEGUMENTUM   3.0f    /* frons cum typario */
+#define CORPUS_DORSUM       4.0f
+
+/* dorsum: tumor, nervi (ut in umbratore: z = 0, +-4, +-8) */
+#define DORSI_TUMOR         0.55f
+#define DORSI_NERVUS        0.20f
+#define DORSI_NERVI_LATUS   0.42f
+#define DORSI_COLUMNAE      XXVIII
+#define DORSI_ORDINES       CCXLIV  /* millimetra */
 
 /* typarium et titulus in tegumento, centimetra a medio tabulae */
 #define TYPARII_DIMIDIUM    8.70f
-#define TYPARII_LATUS       7.20f   /* latitudo dimidia maxima */
-#define TYPARII_Z           1.25f
-#define TITULI_Z            (-9.15f)
+#define TYPARII_LATUS       6.60f   /* latitudo dimidia maxima */
+#define TYPARII_Z           0.85f
+#define TITULI_Z            (-9.45f)
 #define TITULI_DIMIDIUM     1.40f
 
 nomen UmbratorScidulariumluxQuadrum    Quadrum;
@@ -175,6 +184,110 @@ _cistam_struere (
     redde VERUM;
 }
 
+/* altitudo corii in dorso super tabulam; x, z centimetra */
+interior f32
+_tumor_dorsi (
+    f32 x,
+    f32 z)
+{
+    f32 u = x / LIBRI_DORSI_DIMIDIUM;
+    f32 k = (f32)floor((f64)(z / 4.0f + 0.5f));
+    f32 d;
+    f32 y;
+
+    k = k > 2.0f ? 2.0f : k < -2.0f ? -2.0f : k;
+    d = (z - k * 4.0f) / DORSI_NERVI_LATUS;
+    u = u * u > 1.0f ? 1.0f : u * u;
+    y = DORSI_TUMOR * (f32)sqrt((f64)(1.0f - u));
+    d = d * d;
+    si (d < 1.0f)
+    {
+        y += DORSI_NERVUS * (1.0f - d * d) * (1.0f - u * u);
+    }
+    /* capita rotunda */
+    d = (f32)fabs((f64)z) - (TABULAE_DIMIDIUM - 0.35f);
+    si (d > 0.0f)
+    {
+        d /= 0.35f;
+        d = d > 1.0f ? 1.0f : d;
+        y  = (y + LIBRI_TABULAE_CRASSITUDO) * (f32)sqrt((f64)(1.0f - d
+            * d)) - LIBRI_TABULAE_CRASSITUDO;
+    }
+    redde y;
+}
+
+/* dorsum tumidum cum nervis; pars interior plana */
+interior b32
+_dorsum_struere (
+    Structura* s,
+      Piscina* piscina)
+{
+    constans i32 n = DORSI_COLUMNAE;
+    constans i32 m = DORSI_ORDINES;
+             f32 c = LIBRI_TABULAE_CRASSITUDO * 0.5f;
+             i32 basis;
+             i32 i;
+             i32 j;
+
+    si (!_structuram_parare(s, (n + I) * (m + I) + IV, (n * m + I) * VI,
+        piscina))
+    {
+        redde FALSUM;
+    }
+    per (j = ZEPHYRUM; j <= m; j++)
+    {
+        f32 z = ((f32)j / (f32)m * 2.0f - 1.0f) * TABULAE_DIMIDIUM;
+
+        per (i = ZEPHYRUM; i <= n; i++)
+        {
+            /* densius ad oras; columnae extremae latera faciunt */
+               f32  a = ((f32)i - 1.0f) / (f32)(n - II);
+               f32  e = 0.01f;
+            Vertex* v = &s->vertices[s->verticum++];
+               f32  x;
+               f32  dx;
+               f32  dz;
+
+            a = a < 0.0f ? 0.0f : a > 1.0f ? 1.0f : a;
+            x = -LIBRI_DORSI_DIMIDIUM * (f32)cos((f64)(a * PI));
+            dx = (_tumor_dorsi(x + e, z) - _tumor_dorsi(x - e, z))
+                / (2.0f * e);
+            dz = (_tumor_dorsi(x, z + e) - _tumor_dorsi(x, z - e))
+                / (2.0f * e);
+            dx = dx > 8.0f ? 8.0f : dx < -8.0f ? -8.0f : dx;
+            dz = dz > 8.0f ? 8.0f : dz < -8.0f ? -8.0f : dz;
+            si (i == ZEPHYRUM || i == n)
+            {
+                dx = i == ZEPHYRUM ? 8.0f : -8.0f;
+            }
+            a = (f32)sqrt((f64)(1.0f + dx * dx + dz * dz));
+            v->locus[ZEPHYRUM] = x;
+            v->locus[I]            = i == ZEPHYRUM || i == n ? -c : c
+                + _tumor_dorsi(x, z);
+            v->locus[II]           = z;
+            v->normalis[ZEPHYRUM]  = -dx / a;
+            v->normalis[I]         = 1.0f / a;
+            v->normalis[II]        = -dz / a;
+        }
+    }
+    _cellas_iungere(s, ZEPHYRUM, m, n);
+    basis = s->verticum;
+    per (i = ZEPHYRUM; i < IV; i++)
+    {
+        Vertex* v = &s->vertices[s->verticum++];
+
+        memset(v, ZEPHYRUM, magnitudo(*v));
+        v->locus[ZEPHYRUM]  = i & I ? -LIBRI_DORSI_DIMIDIUM
+            : LIBRI_DORSI_DIMIDIUM;
+        v->locus[I]         = -c;
+        v->locus[II]        = i & II ? TABULAE_DIMIDIUM
+            : -TABULAE_DIMIDIUM;
+        v->normalis[I]      = -1.0f;
+    }
+    _cellas_iungere(s, basis, I, I);
+    redde VERUM;
+}
+
 /* anulus in plano xy */
 interior b32
 _anulum_struere (
@@ -248,8 +361,7 @@ _solidum_struere (
         }
         casus SCIDULARII_SOLIDUM_DORSUM:
         {
-            redde _cistam_struere(s, LIBRI_DORSI_DIMIDIUM, crassitudo,
-                TABULAE_DIMIDIUM, 0.14f, p->piscina);
+            redde _dorsum_struere(s, p->piscina);
         }
         casus SCIDULARII_SOLIDUM_PANNUS:
         {
@@ -416,6 +528,49 @@ scidularium_picturam_creare (
         && _apparatus_creare(p);
 }
 
+interior PictrixTextura
+_materiam_mittere (
+    ScidulariumPictura* p,
+        constans Imago* imago,
+                   i32  forma)
+{
+    redde pictrix_texturam_creare(p->pictrix, "scidularium.materia",
+        imago->latitudo, imago->altitudo, forma, VERUM,
+        (constans i32*)(constans vacuum*)imago->pixela);
+}
+
+b32
+scidularium_materias_creare (
+    ScidulariumPictura* p,
+               Piscina* officina)
+{
+    ScidulariumMateria m;
+                 Imago corium;
+                   i32 k;
+
+    piscina_vacare(officina);
+    si (!scidularium_corium_generare(officina, &corium))
+    {
+        redde FALSUM;
+    }
+    p->corium = _materiam_mittere(p, &corium, PICTRIX_TEXTURA_RGBA8);
+    per (k = ZEPHYRUM; k < SCIDULARII_MENSAE; k++)
+    {
+        piscina_vacare(officina);
+        si (!(k == SCIDULARII_MENSA_LIGNUM
+            ? scidularium_lignum_generare(officina, &m)
+            : scidularium_tofum_generare(officina, &m)))
+        {
+            redde FALSUM;
+        }
+        p->mensae[k][ZEPHYRUM] = _materiam_mittere(p, &m.color,
+            PICTRIX_TEXTURA_RGBA8_SRGB);
+        p->mensae[k][I] = _materiam_mittere(p, &m.normales,
+            PICTRIX_TEXTURA_RGBA8);
+    }
+    redde VERUM;
+}
+
 interior vacuum
 _texturam_solvere (
     ScidulariumPictura* p,
@@ -472,6 +627,12 @@ scidularium_picturam_solvere (
     }
     _metas_solvere(p);
     _texturam_solvere(p, &p->umbra);
+    _texturam_solvere(p, &p->corium);
+    per (k = ZEPHYRUM; k < SCIDULARII_MENSAE; k++)
+    {
+        _texturam_solvere(p, &p->mensae[k][ZEPHYRUM]);
+        _texturam_solvere(p, &p->mensae[k][I]);
+    }
     per (k = ZEPHYRUM; k < SCIDULARII_SOLIDA; k++)
     {
         _copiam_solvere(p, p->formae[k].vertices);
@@ -582,7 +743,7 @@ scidularium_oculum_ponere (
     longe  = 13.9f / tangens;
     late   = 22.8f / (tangens * ratio);
     longe  = late > longe ? late : longe;
-    longe *= 1.0f + 0.35f * (devexitas - 0.36f);
+    longe  *= 1.0f + 0.35f * (devexitas - 0.36f);
     o.locus   = stereometria_addere(medium, stereometria_scalare(
         o.retro, longe));
     o.proiectio = stereometria_multiplicare(
@@ -705,13 +866,16 @@ _solidum_pingere (
     memset(&propria, ZEPHYRUM, magnitudo(propria));
     memcpy(propria.mundus, mundus->e, magnitudo(propria.mundus));
     memcpy(propria.color, color, III * magnitudo(f32));
-    propria.varia[ZEPHYRUM]  = genus;
-    pictio.apparatus         = t->p->solida;
-    pictio.vertices          = f->vertices;
-    pictio.indices           = f->indices;
-    pictio.numerus           = f->numerus;
-    pictio.trunci[ZEPHYRUM]  = t->quadrum;
-    pictio.texturae[I]       = t->umbra ? NULLA : t->p->umbra;
+    propria.varia[ZEPHYRUM]    = genus;
+    pictio.apparatus           = t->p->solida;
+    pictio.vertices            = f->vertices;
+    pictio.indices             = f->indices;
+    pictio.numerus             = f->numerus;
+    pictio.trunci[ZEPHYRUM]    = t->quadrum;
+    pictio.texturae[I]         = t->umbra ? NULLA : t->p->umbra;
+    pictio.texturae[III]       = t->umbra ? NULLA : t->p->corium;
+    pictio.captores[ZEPHYRUM]  = PICTRIX_CAPTOR_LINEARIS;
+    pictio.captores[I]         = PICTRIX_CAPTOR_LINEARIS_REPETENS;
     si (l)
     {
         f32 h = TYPARII_DIMIDIUM;
@@ -722,16 +886,20 @@ _solidum_pingere (
             l->lineare ? 1.0f : 0.0f);
         _quattuor(propria.titulus, TITULI_DIMIDIUM * 4.0f,
             TITULI_DIMIDIUM, TITULI_Z, 0.0f);
+        _quattuor(propria.modus, l->typarii_altitudo > ZEPHYRUM
+            ? (f32)l->typarii_altitudo : 1.0f, l->pressura, 0.0f, 0.0f);
         propria.varia[I]              = l->typarium.ansa != ZEPHYRUM
             ? 1.0f : 0.0f;
         propria.varia[II]             = l->titulus.ansa != ZEPHYRUM
             ? 1.0f : 0.0f;
         pictio.texturae[ZEPHYRUM]     = l->typarium;
-        pictio.texturae[II]           = l->titulus;
-        pictio.captores[ZEPHYRUM]     = PICTRIX_CAPTOR_LINEARIS;
+        propria.varia[III]            = l->ornamenta.ansa != ZEPHYRUM
+            ? 1.0f : 0.0f;
+        pictio.texturae[II] = l->titulus;
+        pictio.texturae[IV] = l->ornamenta;
     }
-    pictio.propria           = &propria;
-    pictio.propria_mensura   = (i32)magnitudo(propria);
+    pictio.propria          = &propria;
+    pictio.propria_mensura  = (i32)magnitudo(propria);
     (vacuum)pictrix_pingere(t->p->pictrix, &pictio, I);
 }
 
@@ -740,7 +908,8 @@ _folium_pingere (
           constans Transitus* t,
             PictrixApparatus  apparatus,
       constans FoliumPropria* propria,
-              PictrixTextura  imago)
+              PictrixTextura  imago,
+              PictrixTextura  relevum)
 {
     PictrixPictio pictio;
 
@@ -752,7 +921,9 @@ _folium_pingere (
     pictio.trunci[ZEPHYRUM]    = t->quadrum;
     pictio.texturae[ZEPHYRUM]  = imago;
     pictio.texturae[I]         = t->umbra ? NULLA : t->p->umbra;
+    pictio.texturae[II]        = relevum;
     pictio.captores[ZEPHYRUM]  = PICTRIX_CAPTOR_LINEARIS;
+    pictio.captores[I]         = PICTRIX_CAPTOR_LINEARIS_REPETENS;
     pictio.propria             = propria;
     pictio.propria_mensura     = (i32)magnitudo(*propria);
     (vacuum)pictrix_pingere(t->p->pictrix, &pictio, I);
@@ -883,7 +1054,7 @@ _scidulas_pingere (
                         ALTITUDO_VACUAE, 0.0f, 0.0f, FALSUM);
                     _folium_pingere(t, t->folia, &f,
                         l->vacuae[locus].ansa != ZEPHYRUM
-                        ? l->vacuae[locus] : l->vacuae[aliud]);
+                        ? l->vacuae[locus] : l->vacuae[aliud], NULLA);
                 }
                 si (l->posteriores[locus].ansa == ZEPHYRUM)
                 {
@@ -895,14 +1066,16 @@ _scidulas_pingere (
                 _scidulam_ponere(&f, pagina == I, k, ALTITUDO_POSTERIOR,
                     POSTERIOR_X * (1.0f - u), -POSTERIOR_Z * (1.0f - u),
                     l->laminae[locus]);
-                _folium_pingere(t, t->folia, &f, l->posteriores[locus]);
+                _folium_pingere(t, t->folia, &f, l->posteriores[locus],
+                    NULLA);
             }
             si (!extracta)
             {
                 _scidulam_ponere(&f, pagina == I, k, ALTITUDO_SCIDULAE,
                     POSTERIOR_X * u, -POSTERIOR_Z * u - 1.5f
                     * (f32)sin((f64)(u * PI)), l->laminae[locus]);
-                _folium_pingere(t, t->folia, &f, l->frontes[locus]);
+                _folium_pingere(t, t->folia, &f, l->frontes[locus],
+                    NULLA);
             }
         }
     }
@@ -940,7 +1113,8 @@ _tabulam_pingere (
         LIBRI_TABULAE_CRASSITUDO * 0.5f)));
     _solidum_pingere(t, dorsum ? SCIDULARII_SOLIDUM_DORSUM
         : SCIDULARII_SOLIDUM_TABULA, &m, l->corium,
-        frons ? CORPUS_TEGUMENTUM : CORPUS_CORIUM, frons ? l : NIHIL);
+        dorsum ? CORPUS_DORSUM : frons ? CORPUS_TEGUMENTUM
+        : CORPUS_CORIUM, dorsum || frons ? l : NIHIL);
     m = _ex_axibus(d, n, stereometria_vector(0.0f, 0.0f, 1.0f),
         stereometria_subtrahere(c, stereometria_scalare(n,
         LIBRI_TABULAE_CRASSITUDO + 0.005f)));
@@ -982,7 +1156,8 @@ _solida_libri_pingere (
      * PI inversus: ex cardine exteriore retro */
     _tabulam_pingere(t, l, LIBRI_DORSI_DIMIDIUM + TABULAE_LATITUDO
         + 0.12f, 0.0f, PI, FALSUM, FALSUM);
-    _tabulam_pingere(t, l, LIBRI_DORSI_DIMIDIUM, 0.0f, dorsum, VERUM, FALSUM);
+    _tabulam_pingere(t, l, LIBRI_DORSI_DIMIDIUM, 0.0f, dorsum, VERUM,
+        FALSUM);
     _tabulam_pingere(t, l, LIBRI_DORSI_DIMIDIUM + 2.0f
         * LIBRI_DORSI_DIMIDIUM * (f32)cos((f64)dorsum), 2.0f
         * LIBRI_DORSI_DIMIDIUM * (f32)sin((f64)dorsum),
@@ -1012,7 +1187,7 @@ _pelliculam_pingere (
     f.forma[ZEPHYRUM]  = ALTITUDO_PELLICULAE * latus;
     f.forma[I]         = latus;
     f.mensurae[II]     = GENUS_PELLICULA;
-    _folium_pingere(t, t->p->perspicua, &f, NULLA);
+    _folium_pingere(t, t->p->perspicua, &f, NULLA, NULLA);
 }
 
 /* pelliculae a remotissima ad proximam */
@@ -1085,7 +1260,7 @@ _electionem_pingere (
     f.locus[III]       += 0.36f;
     f.mensurae[II]     = GENUS_ELECTIO;
     _quattuor(f.color, 1.9f, 1.35f, 0.55f, l->electi_vis);
-    _folium_pingere(t, t->p->perspicua, &f, NULLA);
+    _folium_pingere(t, t->p->perspicua, &f, NULLA, NULLA);
 }
 
 interior vacuum
@@ -1096,8 +1271,10 @@ _mensam_pingere (
 
     _rectam_ponere(&f, 0.0f, 0.0f, 1.0f, 0.0f, -MENSAE_DIMIDIUM, 2.0f
         * MENSAE_DIMIDIUM, MENSAE_DIMIDIUM);
-    f.mensurae[II] = GENUS_MENSA;
-    _folium_pingere(t, t->folia, &f, NULLA);
+    f.mensurae[II]     = GENUS_MENSA;
+    f.color[ZEPHYRUM]  = (f32)t->p->mensa;
+    _folium_pingere(t, t->folia, &f, t->p->mensae[t->p->mensa]
+        [ZEPHYRUM], t->p->mensae[t->p->mensa][I]);
 }
 
 interior vacuum
@@ -1246,14 +1423,14 @@ _propinquam_pingere (
 
         f.forma[ZEPHYRUM] = facies * u * CRASSITUDO_SCIDULAE;
         _quattuor(f.color, c, c * 0.93f, c * 0.80f, 1.0f);
-        _folium_pingere(&t, t.folia, &f, NULLA);
+        _folium_pingere(&t, t.folia, &f, NULLA, NULLA);
     }
     f.forma[ZEPHYRUM]  = facies * CRASSITUDO_SCIDULAE * 0.52f;
     f.mensurae[II]     = GENUS_SCIDULA;
     _quattuor(f.color, 1.0f, 1.0f, 1.0f, s->lamina && facies > 0.0f
         ? 1.0f : 0.0f);
     _folium_pingere(&t, t.folia, &f, facies > 0.0f ? s->frons
-        : s->tergum);
+        : s->tergum, NULLA);
 }
 
 b32

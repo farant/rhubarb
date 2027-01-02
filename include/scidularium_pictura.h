@@ -36,6 +36,12 @@ nomen enumeratio {
     SCIDULARII_SOLIDA
 } ScidulariumSolidum;
 
+nomen enumeratio {
+    SCIDULARII_MENSA_LIGNUM = ZEPHYRUM,
+    SCIDULARII_MENSA_TOFUS,
+    SCIDULARII_MENSAE
+} ScidulariumMensa;
+
 nomen structura {
     PictrixCopia vertices;
     PictrixCopia indices;
@@ -59,8 +65,12 @@ nomen structura {
       PictrixTextura  color;
       PictrixTextura  profunditas;
       PictrixTextura  hebetes[II];
-                 i32  latitudo;             /* metae */
-                 i32  altitudo;
+      PictrixTextura  corium;
+      PictrixTextura  mensae[SCIDULARII_MENSAE][II];  /* color,
+                                               * relevum */
+                 i32 mensa;                /* ScidulariumMensa */
+                 i32 latitudo;             /* metae */
+                 i32 altitudo;
 } ScidulariumPictura;
 
 nomen structura {
@@ -78,6 +88,9 @@ nomen structura {
                f32  corium[III];
     PictrixTextura  titulus;                /* campus (typarium.h) */
     PictrixTextura  typarium;
+               i32  typarii_altitudo;       /* pixela */
+               f32  pressura;               /* I ordinaria */
+    PictrixTextura  ornamenta;              /* angulus | flos */
                f32  typarii_ratio;          /* latitudo / altitudo */
                b32  lineare;                /* viride, non rubrum */
     PictrixTextura  frontes[SCIDULARII_LOCI];
@@ -107,6 +120,13 @@ scidularium_picturam_creare (
     ScidulariumPictura* p,
                Pictrix* pictrix,
                Piscina* piscina);
+
+/* corium et mensas generare (scidularium_materia.h);  vacatur.
+ * FALSUM: memoria deest */
+b32
+scidularium_materias_creare (
+    ScidulariumPictura* p,
+               Piscina* officina);
 
 vacuum
 scidularium_picturam_solvere (

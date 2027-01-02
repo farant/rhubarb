@@ -2,7 +2,7 @@
  * tegumenti (lib/typarium.h)
  *
  * Usus: bin/typarium PICTURA [-o EXITUS] [-height N] [-line N]
- *                            [-clean N]
+ *                            [-clean N] [-ink N]
  */
 
 /* <aedilis obiectum="build/fabrica/provenientia/typarium.c"/> */
@@ -27,14 +27,15 @@ _usus (vacuum)
 {
     fprintf(stderr,
         "usage: typarium DRAWING [-o OUT.png] [-height N] [-line N]\n"
-        "                [-clean N]\n\n"
+        "                [-clean N] [-ink N]\n\n"
         "Turns a line drawing (dark ink on pale paper) into a stamp\n"
         "that bin/scidularium presses into a cover in gold.\n\n"
         "  -o OUT      default: NAME.typarium.png beside the drawing\n"
         "  -height N   height of the stamp in pixels (1536)\n"
         "  -line N     width of the outline of large black areas, in\n"
         "              pixels of the stamp (4.5)\n"
-        "  -clean N    how hard specks are removed: 0 not, 1 normal\n");
+        "  -clean N    how hard specks are removed: 0 not, 1 normal\n"
+        "  -ink N      -0.45 to 0.45: more also counts paler lines\n");
     redde II;
 }
 
@@ -64,7 +65,7 @@ _agere (
     constans TypariumOptiones* o,
                       Piscina* piscina)
 {
-         chorda octeti = filum_legere_totum(fons, piscina);
+          chorda octeti = filum_legere_totum(fons, piscina);
     ImagoFructus fructus;
         Typarium t;
       PngFructus png;
@@ -153,6 +154,10 @@ principale (
         alioquin si (strcmp(argv[k - 1], "-line") == ZEPHYRUM)
         {
             o.linea = (f32)atof(argv[k]);
+        }
+        alioquin si (strcmp(argv[k - 1], "-ink") == ZEPHYRUM)
+        {
+            o.atramentum = (f32)atof(argv[k]);
         }
         alioquin si (strcmp(argv[k - 1], "-clean") == ZEPHYRUM)
         {
