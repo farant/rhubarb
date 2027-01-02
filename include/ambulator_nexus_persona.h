@@ -17,6 +17,8 @@
 #include "latina.h"
 #include "optiones_ludi.h"
 
+structura Cursus;
+
 nomen structura {
     s64 pedes;  /* 0 positura nuda; -I: I nisi passus fixus */
     s64 pannus;  /* 0 tunica rigida; -I: I nisi passus fixus */
@@ -26,5 +28,16 @@ nomen structura {
 OptionesPars
 ambulator_nexus_persona_optiones (
     OptionesPersonae* o);
+
+/* mundus stabit: iussa tenta solvuntur */
+vacuum
+ambulator_nexus_persona_sistere (
+    structura Cursus* cursus);
+
+/* crux deorsum aut rota: ornatus personae, si quem habet. Statim in
+ * plagulam */
+vacuum
+ambulator_nexus_persona_ornatum_mutare (
+    structura Cursus* cursus);
 
 #endif /* AMBULATOR_NEXUS_PERSONA_H */

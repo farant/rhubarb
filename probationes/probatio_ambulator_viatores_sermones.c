@@ -131,7 +131,7 @@ _sectio_corvus (
     CREDO_FALSUM(s->v.visus[ZEPHYRUM].loquitur);
 
     CREDO_GRADUS("in taberna: de taberna loquitur, non de oppido");
-    n = _audire(s, I, "tab\303\251rna", "[ave|", &alia);
+    n = _audire(s, I, "taberna", "[ave|", &alia);
     CREDO_MAIOR_I32(n, ZEPHYRUM);
 
     CREDO_GRADUS("nihil quod vicani soli dicunt");
@@ -194,7 +194,7 @@ _sectio_lineae (
        i32  k;
 
     CREDO_NECESSE(s != NIHIL);
-    CREDO_GRADUS("cuique actioni ambae linguae lineam habent");
+    CREDO_GRADUS("cuique actioni linguae omnes lineam habent");
     per (a = ZEPHYRUM; a < (s32)VIATORIS_ACTIONES; a++)
     {
         constans character* ars = ambulator_viatoris_ars(a);

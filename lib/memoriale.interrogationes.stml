@@ -1,0 +1,40 @@
+<interrogationes unitas="memoriale">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I record a play session of a game?
+    <responsum symbolum="memoriale_creare memoriale_incipere memoriale_gradus memoriale_curare memoriale_finire" via="lib/ambulator_nexus_memoriale.c">Call
+      memoriale_creare once and memoriale_incipere with the path of
+      the save, before the save is opened: it is copied. Before each
+      step call memoriale_gradus with the length of the step, after it
+      write what matters and call memoriale_curare.
+      memoriale_finire closes the session. Raw input goes in through
+      memoriale_eventum and memoriale_moderamen.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how does a player bookmark a moment, and what does it do?
+    <responsum symbolum="memoriale_signum ambulator_baculos_colare">In
+      the walker F6, or both sticks clicked together. The moment is
+      written into acta.txt and signa.txt, and a session with a
+      bookmark is never deleted to make room. The slow-frame recorder
+      also saves its last seconds.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="ubi">
+    <quaestio! (>where are the recorded sessions of the walker?
+    <responsum symbolum="ambulator_nexus_memoriale_aperire">In
+      ~/.rhubarb/memorialia, one folder per session; hidden runs in
+      the occulta folder there. -memoriale DIR changes the place,
+      -memoriale - turns recording off. They stay on the machine and
+      never go into the repository.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does a recording list finished background jobs?
+    <responsum symbolum="memoriale_messes opifices_messem_haurire">Each
+      result is always the same, but the step in which it arrives is
+      not. An exact replay has to hand over the same result in the
+      same step, so the recording says which one arrived when.</responsum>
+  </interrogatio>
+
+</interrogationes>

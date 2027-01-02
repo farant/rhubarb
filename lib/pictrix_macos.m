@@ -53,6 +53,9 @@
 #include "pictrix_notae.h"
 #include "fenestra_tempus.h"
 #include "ansae.h"
+#if TARGET_OS_IPHONE
+#include "fenestra_ios.h"
+#endif
 
 #define COPIAE_MAXIMAE    16384
 #define TEXTURAE_MAXIMAE  8192
@@ -122,6 +125,7 @@ structura Pictrix {
                         Piscina* piscina;
 #if TARGET_OS_IPHONE
                          UIView* visus;      /* stratum eius CAMetalLayer */
+                            i32  quadra_liminis;  /* data, ad II */
 #else
                        NSWindow* fenestra;
                          NSView* visus;
@@ -1471,6 +1475,20 @@ pictrix_praesentare (
                 destinationOrigin:MTLOriginMake(ZEPHYRUM, ZEPHYRUM,
                     ZEPHYRUM)];
             [copia endEncoding];
+#if TARGET_OS_IPHONE
+            /* limen tollitur cum quadrum SECUNDUM perfectum est: tunc
+             * primum certe in vitro stat */
+            si (p->quadra_liminis < II && ++p->quadra_liminis == II)
+            {
+                [p->mandata addCompletedHandler:
+                    ^(id<MTLCommandBuffer> perfecta) {
+                    (vacuum)perfecta;
+                    dispatch_async(dispatch_get_main_queue(), ^{
+                        fenestra_ios_limen_tollere();
+                    });
+                }];
+            }
+#endif
             [p->mandata presentDrawable:quadrum];
         }
         _horologia_claudere(p);

@@ -17,6 +17,8 @@
 #include "latina.h"
 #include "optiones_ludi.h"
 
+structura Cursus;
+
 nomen structura {
     s64 castra;  /* -I: I nisi passus fixus */
 } OptionesCastrorum;
@@ -25,5 +27,17 @@ nomen structura {
 OptionesPars
 ambulator_nexus_castra_optiones (
     OptionesCastrorum* o);
+
+/* cur hic nunc castra poni non possint; NIHIL: possunt, et locus
+ * in cursus->pernox iam inventus est */
+constans character*
+ambulator_nexus_castra_negatio (
+    structura Cursus* cursus);
+
+/* mercator proximus et focus eius moventur */
+b32
+ambulator_nexus_castra_curare (
+    structura Cursus* cursus,
+       s64  ms);
 
 #endif /* AMBULATOR_NEXUS_CASTRA_H */

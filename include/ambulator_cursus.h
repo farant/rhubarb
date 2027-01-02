@@ -53,6 +53,7 @@
 #include "ambulator_stelae.h"
 #include "ambulator_tactus.h"
 #include "ambulator_unda.h"
+#include "ambulator_memoriale.h"
 #include "ambulator_vallis.h"
 #include "ambulator_viae.h"
 #include "ambulator_viae_opera.h"
@@ -407,6 +408,8 @@ nomen structura Cursus {
                     b32  tuber;           /* nunc valet */
                     b32  media;           /* item, si non tuber */
                     b32  media_levis;     /* optio: media telephoni */
+                    b32  antrum_plenum;   /* optio: antra picturam suam
+                                           * habent, non eam quae foris */
                     f32  acuminis_scala;  /* nunc valet; I: plena */
                     s32  luminis_datum;   /* -lumen; -I: ex tabula */
                     b32  qualitas_data;   /* -qualitas vincit */
@@ -583,6 +586,9 @@ nomen structura Cursus {
                       i32 antrorum_modus;
                       b32 in_hypogeo;
                       b32 intrandum;         /* velum clauditur */
+                      b32 exeundum_antro;    /* velum super antrum
+                                              * clauditur: pictura
+                                              * mutatur sub nigro */
     /* CONCLAVIA oppidi: mundi parvi post ianuas. Dum in_conclavi
      * mundus exterior non pingitur, tempus autem eius pergit */
         AmbulatorConclave* conclave;
@@ -644,6 +650,12 @@ nomen structura Cursus {
            CommentariusOnus  onus;
                         b32  graphum;      /* clavis F5, -graphum */
            CommentariiLinea* notae;
+    /* figura personae pingi non potest: nunc (ZEPHYRUM: potest);
+     * umquam hoc cursu */
+                        i32  persona_absens;     /* sigillum friatum */
+                        b32  persona_defuit;
+    /* MEMORIALE ludi (ambulator_nexus_memoriale.h) */
+         AmbulatorMemoriale memoriale;
 } Cursus;
 
 /* velum nigrum: status et tempora */

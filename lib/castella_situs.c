@@ -806,6 +806,13 @@ castella_situs_index_commentarium_ponere (
     }
 }
 
+Opifices*
+castella_situs_index_opifices (
+    constans CastellaSitusIndex* index)
+{
+    redde index ? index->opifices : NIHIL;
+}
+
 b32
 castella_situs_index_metere (
     CastellaSitusIndex* index)

@@ -32,3 +32,13 @@
 - Hidden for 600 ms: the villager falls silent and the bubble fades. Shown
   again: at once. Somebody who comes from afar counts as hidden until seen.
 - A talk needs both speakers in sight.
+
+## 2027-01-01 - Welsh, macrons, one Cardo
+
+Salamanders speak Welsh (Fran), so the town smith does; LINGUA_CAMBRICA
+stands last in `enum Lingua` because the numbers are saved. The crows'
+stress accents became macrons. Both packs read one font,
+`linguae/latina/latina.ttf`, cut from the full Cardo with
+`tools/litteras_secare.pl` (pure Perl, no fontTools): the 132 letters the
+old file had keep their outlines and widths. The Welsh pack names it as
+`../latina/latina.ttf`.

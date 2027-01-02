@@ -17,6 +17,28 @@ exspecta scaena = terra 5
 0 0 1 0 0 0.5
 proba scaena = terra
 
+statio bookmark with both sticks, surfing with one
+exspecta scaena = terra 5
+0 0 0 0 400 0.03
+0 0 0 0 C00 0.2
+0 0 0 0 0 0.3
+imago 02_signum
+proba signa = 1
+proba scaena = terra
+proba in_unda = 0
+preme L3 0.2
+exspecta in_unda = 1 5
+0 1 0 0 0 1
+preme L3 0.2
+exspecta in_unda = 0 5
+proba signa = 1
+
+statio bookmark with F6
+clavis f6
+0 0 0 0 0 0.3
+proba signa = 2
+proba scaena = terra
+
 statio camp until morning
 exspecta in_aere = 0 5
 repete sinistra scaena = rota 6
@@ -101,6 +123,9 @@ exspecta scaena = hypogeum 1
 -1 0 0 0 0 0.7
 imago 10_solum
 proba corda > 0
+clavis f6
+0 0 0 0 0 0.3
+proba signa = 3
 
 statio out of the dungeon
 exspecta scaena = hypogeum 1

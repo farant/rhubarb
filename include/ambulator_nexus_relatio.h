@@ -12,6 +12,8 @@
  *                hora, loco, semine, persona. Ordinarie
  *                ~/.rhubarb/ambulator/defectus.acta, sed nulla cum
  *                -occulta, -passus aut -fumus. '-': nulla.
+ * -memoriale DIR ludus scribitur (ambulator_nexus_memoriale.h); '-':
+ *                nusquam
  * -quadri-tempus 1 machina graphica quadrum TOTUM metitur, ab initio
  *                ad finem (tempora partium tum tacent; in Mac partes
  *                simul currunt, ergo summa earum falsa est); 2 et
@@ -30,6 +32,7 @@ nomen structura {
     constans character* acta;
     constans character* via_defectuum;  /* NIHIL ordinaria */
     constans character* commentarius;  /* NIHIL: domi */
+    constans character* memoriale;     /* item */
                    b32  graphum;
                    s64  quadri_tempus;  /* II: et quadra singula */
 } OptionesRelationis;

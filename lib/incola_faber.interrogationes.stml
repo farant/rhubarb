@@ -1,0 +1,12 @@
+<interrogationes unitas="incola_faber">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I draw the town's blacksmith?
+    <responsum symbolum="incola_fabrum_struere incola_fabrum_parare incola_fabrum_ponere">Build
+      the figure once with incola_fabrum_struere (a worker may do it), give
+      it to incola_fabrum_parare, and call incola_fabrum_ponere each frame
+      with the villager whose munus is VITA_MUNUS_FABER. incola_vita_pictura
+      does all of this for you.</responsum>
+  </interrogatio>
+
+</interrogationes>

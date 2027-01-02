@@ -25,10 +25,12 @@
 #define SIGNA_LATINA     "possessiones.signa_latina"
 #define SIGNA_HEBRAICA   "possessiones.signa_hebraica"
 #define SIGNA_GRAECA     "possessiones.signa_graeca"
+#define SIGNA_CAMBRICA   "possessiones.signa_cambrica"
 #define VERBA_IAPONICA   "possessiones.verba_iaponica"
 #define VERBA_LATINA     "possessiones.verba_latina"
 #define VERBA_HEBRAICA   "possessiones.verba_hebraica"
 #define VERBA_GRAECA     "possessiones.verba_graeca"
+#define VERBA_CAMBRICA   "possessiones.verba_cambrica"
 #define STELARUM_TITULUS "possessiones.stelae"
 #define CHARTAE_TITULUS  "possessiones.charta"
 #define CHARTAE_INSULAE_TITULUS "possessiones.charta_insulae"
@@ -69,10 +71,12 @@ hic_manens constans ConstitutioDeclaratio VALORES[] = {
     VALOR_TEXTUS(SIGNA_LATINA, "2048", "Latin letters learned"),
     VALOR_TEXTUS(SIGNA_HEBRAICA, "2048", "Hebrew letters learned"),
     VALOR_TEXTUS(SIGNA_GRAECA, "2048", "Greek letters learned"),
+    VALOR_TEXTUS(SIGNA_CAMBRICA, "2048", "Welsh letters learned"),
     VALOR_TEXTUS(VERBA_IAPONICA, "4095", "Japanese words found"),
     VALOR_TEXTUS(VERBA_LATINA, "4095", "Latin words found"),
     VALOR_TEXTUS(VERBA_HEBRAICA, "4095", "Hebrew words found"),
     VALOR_TEXTUS(VERBA_GRAECA, "4095", "Greek words found"),
+    VALOR_TEXTUS(VERBA_CAMBRICA, "4095", "Welsh words found"),
     VALOR_TEXTUS(STELARUM_TITULUS, "32767",
         "Which letter each carved stone in the world holds"),
     VALOR_TEXTUS(CHARTAE_TITULUS, "32767",
@@ -105,10 +109,12 @@ hic_manens constans ResServata RES[] = {
 
 /* ordine Lingua */
 hic_manens constans character* constans SIGNA_TITULI[LINGUAE] = {
-    SIGNA_IAPONICA, SIGNA_LATINA, SIGNA_HEBRAICA, SIGNA_GRAECA
+    SIGNA_IAPONICA, SIGNA_LATINA, SIGNA_HEBRAICA, SIGNA_GRAECA,
+    SIGNA_CAMBRICA
 };
 hic_manens constans character* constans VERBA_TITULI[LINGUAE] = {
-    VERBA_IAPONICA, VERBA_LATINA, VERBA_HEBRAICA, VERBA_GRAECA
+    VERBA_IAPONICA, VERBA_LATINA, VERBA_HEBRAICA, VERBA_GRAECA,
+    VERBA_CAMBRICA
 };
 
 #define RERUM    ((i32)(magnitudo(RES) / magnitudo(RES[ZEPHYRUM])))

@@ -25,6 +25,8 @@
 #define IACTUS_INDEX   III
 /* sedes "Characters" in tabula pausae */
 #define ABITUS_INDEX   V
+/* in antro "Picture" ibi stat ubi "Figure" in harena */
+#define PICTURAE_INDEX VIII
 
 hic_manens constans ModeramenTactileBulla LUDI[] = {
     { "Attack", MODERAMEN_BULLA_SINISTRA, FALSUM, MAGNA, RUBER },
@@ -42,8 +44,22 @@ hic_manens constans ModeramenTactileBulla LUDI[] = {
       PILULA(88.0f, 66.0f), ATER }
 };
 
-/* antrum ambulatoris eandem tabulam habet, sine "Figure" (ultima) */
-#define ANTRI_NUMERUS  (NUMERUS(LUDI) - I)
+/* antrum ambulatoris: "Picture" pro "Figure" */
+hic_manens constans ModeramenTactileBulla ANTRI[] = {
+    { "Attack", MODERAMEN_BULLA_SINISTRA, FALSUM, MAGNA, RUBER },
+    { "Jump", MODERAMEN_BULLA_INFERA, FALSUM, IMA, VIRIDIS },
+    { "Dash", MODERAMEN_BULLA_DEXTRA, FALSUM, MEDIA, CAERULUS },
+    { "Throw\ndrag aims", MODERAMEN_BULLA_TRAHENS_DEXTER, VERUM, SUMMA,
+      FULVUS },
+    { "Hole", MODERAMEN_BULLA_BACULUS_SINISTER, FALSUM, PARVA, ATER },
+    { "II", MODERAMEN_BULLA_INITIUM, FALSUM, ANGULUS, ATER },
+    { "Skills", MODERAMEN_BULLA_BACULUS_DEXTER, FALSUM,
+      PILULA(-58.0f, 62.0f), ATER },
+    { "Weapon", MODERAMEN_BULLA_UMERUS_DEXTER, FALSUM,
+      PILULA(14.0f, 66.0f), ATER },
+    { "Picture", HARENA_TACTUS_PICTURA, FALSUM,
+      PILULA(90.0f, 70.0f), ATER }
+};
 
 /* eadem bulla quae salit foras ducit: ambulator_hypogeum.c */
 hic_manens constans ModeramenTactileBulla EXITUS[] = {
@@ -57,7 +73,9 @@ hic_manens constans ModeramenTactileBulla EXITUS[] = {
     { "Skills", MODERAMEN_BULLA_BACULUS_DEXTER, FALSUM,
       PILULA(-58.0f, 62.0f), ATER },
     { "Weapon", MODERAMEN_BULLA_UMERUS_DEXTER, FALSUM,
-      PILULA(14.0f, 66.0f), ATER }
+      PILULA(14.0f, 66.0f), ATER },
+    { "Picture", HARENA_TACTUS_PICTURA, FALSUM,
+      PILULA(90.0f, 70.0f), ATER }
 };
 
 hic_manens constans ModeramenTactileBulla CIRCI[] = {
@@ -326,8 +344,8 @@ harena_tactus_bullae (
             *numerus = NUMERUS(PAUSAE);
             redde PAUSAE;
         casus HARENA_TACTUS_ANTRUM:
-            *numerus = ANTRI_NUMERUS;
-            redde LUDI;
+            *numerus = NUMERUS(ANTRI);
+            redde ANTRI;
         casus HARENA_TACTUS_EXITUS:
             *numerus = NUMERUS(EXITUS);
             redde EXITUS;
@@ -368,7 +386,8 @@ harena_tactus_latentes (
     HarenaTactusModus modus,
                   b32 iacit,
                   b32 fauces,
-                  b32 personae)
+                  b32 personae,
+                  b32 pictura)
 {
     si (   modus == HARENA_TACTUS_ARBOR || modus == HARENA_TACTUS_SERMO
         || modus == HARENA_TACTUS_ELECTIO
@@ -386,7 +405,9 @@ harena_tactus_latentes (
         redde ZEPHYRUM;
     }
     redde (iacit ? ZEPHYRUM : (i32)I << IACTUS_INDEX)
-        | (iacit && fauces ? ZEPHYRUM : (i32)I << FAUCIUM_INDEX);
+        | (iacit && fauces ? ZEPHYRUM : (i32)I << FAUCIUM_INDEX)
+        | (modus == HARENA_TACTUS_LUDUS || pictura ? ZEPHYRUM
+            : (i32)I << PICTURAE_INDEX);
 }
 
 constans character*

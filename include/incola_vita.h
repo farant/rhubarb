@@ -14,6 +14,8 @@
  *   - Pistor inter furnum et mensam alternat. Qui manus vacuas habet
  *     interdum e ianua cum situla ad puteum aut cum corbe ad mensam
  *     it, onustus ad ianuam redit.
+ *   - Ubi ferraria est, faber vicum auget (ultimus incolarum): inter
+ *     fornacem et incudem alternat, interdum ambulatum it.
  *   - Persona propinqua aspicitur: caput, et stanti corpus, ad eam
  *     vertitur.
  *
@@ -29,6 +31,7 @@
 
 #include "latina.h"
 #include "incola.h"
+#include "incola_motus.h"
 #include "piscina.h"
 #include "sors.h"
 
@@ -57,7 +60,9 @@ enumeratio {
     VITA_OPUS_HAURIT,
     VITA_OPUS_COQUIT,
     VITA_OPUS_VENDIT,
-    VITA_OPUS_EMIT
+    VITA_OPUS_EMIT,
+    VITA_OPUS_CALEFACIT,    /* ferrum in igne */
+    VITA_OPUS_TUNDIT
 };
 
 /* itinera eius: vicini[primus .. primus + numerus - I] */
@@ -108,8 +113,15 @@ enumeratio {
     VITA_MUNUS_VAGUS = 0,
     VITA_MUNUS_RAEDARIUS,
     VITA_MUNUS_DIARIUS,
-    VITA_MUNUS_PISTOR
+    VITA_MUNUS_PISTOR,
+    VITA_MUNUS_FABER
 };
+
+/* cycli fabri, qui aliud corpus habet (incola_faber.h): post opera
+ * incolarum */
+#define VITA_CYCLUS_CALEFACIT  ((s32)INCOLAE_CYCLUS_OPUS_PRIMUM \
+    + (s32)INCOLAE_OPERUM)
+#define VITA_CYCLUS_TUNDIT     (VITA_CYCLUS_CALEFACIT + 1)
 
 enumeratio {
     VITA_STAT = 0,
@@ -224,7 +236,8 @@ nomen structura {
  * incola_vitam_creare
  *
  * @rete: series eius vivant quamdiu vita
- * @numerus: ultra INCOLA_VITA_MAXIMI cogitur
+ * @numerus: ultra INCOLA_VITA_MAXIMI cogitur; faber, si ferraria est,
+ *           super numerum accedit (v->incolarum)
  *
  * Redde: NIHIL si argumentum NIHIL, rete vacuum aut fractum, aut
  *        memoria deficit

@@ -334,4 +334,10 @@ castella_situs_index_commentarium_ponere (
            Commentarius* commentarius,
      constans character* titulus);
 
+/* ordo operum indicis, ut messes eius notentur (memoriale.h). NIHIL
+ * sine statuis */
+Opifices*
+castella_situs_index_opifices (
+    constans CastellaSitusIndex* index);
+
 #endif /* CASTELLA_SITUS_H */

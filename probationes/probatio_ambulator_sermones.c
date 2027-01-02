@@ -77,7 +77,14 @@ _sectio_vicus (
     CREDO_NECESSE(v != NIHIL);
     CREDO_NECESSE(ambulator_sermones_parare(a, v, SEMEN, NIHIL, NIHIL,
         c->piscina));
-    CREDO_AEQUALIS_I32(a->sermo.linguarum, II);
+    CREDO_AEQUALIS_I32(a->sermo.linguarum, III);
+    CREDO_GRADUS("faber salamandra Cambrice, nemo alius");
+    per (k = ZEPHYRUM; k < (i32)v->incolarum; k++)
+    {
+        b32 faber = v->incolae[k].munus == VITA_MUNUS_FABER;
+
+        CREDO_VERUM((a->vicani[k].lingua == LINGUA_CAMBRICA) == faber);
+    }
     eruditio_incipere(&e);
     spectator.adest = VERUM;
     per (t = ZEPHYRUM; t < 7200; t++)
