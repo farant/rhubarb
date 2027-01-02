@@ -44,3 +44,21 @@ ambulator_nexus_servata_condere (
         ambulator_notare(cursus, "possessiones scribi non potuerunt");
     }
 }
+
+vacuum
+ambulator_nexus_servata_locum_notare (
+    Cursus* cursus,
+       f32  x,
+       f32  z)
+{
+    constans MundusLatusMontatio* m = &cursus->ambulator.latus;
+
+    si (!cursus->mundus_communis || !cursus->servatae)
+    {
+        redde;
+    }
+    ambulator_mundi_locum_notare(cursus->mundus_communis,
+        &cursus->possessiones, x, z, (s32)m->lusor.oculi_gyrus,
+        cursus->oppidi_onus.locus && ambulator_oppidum_distantia(
+            &cursus->oppidi_onus, x, z) <= 0.0f);
+}

@@ -1385,10 +1385,6 @@ _bullam_temporis_capere (
     }
 }
 
-interior vacuum
-_hypogeum_intrare (
-    Cursus* cursus);
-
 /* sub velo nigro: in conclave aut foras */
 interior vacuum
 _ostium_transire (
@@ -1453,7 +1449,7 @@ _tempus_curare (
             si (cursus->intrandum)
             {
                 cursus->intrandum = FALSUM;
-                _hypogeum_intrare(cursus);
+                ambulator_nexus_antra_intrare(cursus);
                 redde VERUM;
             }
             si (cursus->hortus_petitur)
@@ -1677,42 +1673,6 @@ _picturam_proximam (
     _picturam_eligere(cursus, tuber, media);
 }
 
-/* qualitas quae nunc valet, extra lumen hypogei */
-interior StatuaPictrixQualitas
-_qualitas_praesens (
-    constans Cursus* cursus)
-{
-    PicturaMores m = pictura_mores_ordinarii();
-
-    si (!cursus->tuber && cursus->media && cursus->media_levis)
-    {
-        redde pictura_media_levis_qualitas();
-    }
-    m.tuber  = cursus->tuber;
-    m.media  = cursus->media;
-    redde pictura_qualitas_morum(&m);
-}
-
-/* lux conclavium: via (CONCLAVE_LUMEN_*) et claritas quae nunc valent */
-interior s32
-_lumen_electum (
-    Cursus* cursus,
-       f32* claritas)
-{
-    constans PicturaMores* m = &cursus->constitutio.pictura;
-                      b32  lumen = m->lumen;
-
-    *claritas = m->claritas;
-    si (cursus->luminis_datum >= ZEPHYRUM)
-    {
-        lumen      = cursus->luminis_datum > ZEPHYRUM;
-        *claritas  = lumen ? (f32)(cursus->luminis_datum - I)
-            * PICTURA_CLARITATIS_GRADUS : m->claritas;
-    }
-    redde !lumen ? CONCLAVE_LUMEN_NULLUM : cursus->tuber
-        ? CONCLAVE_LUMEN_MEMORIA : CONCLAVE_LUMEN_CASCADAE;
-}
-
 /* claves F7 (vetus aut nova) et F8 (gradus claritatis, in orbem):
  * editiones hominis, quae manent */
 interior vacuum
@@ -1724,7 +1684,8 @@ _lumen_vertere (
      ConstitutioCausa causa;
             character nuntius[CXXVIII];
                   f32 claritas;
-                  b32 lumen = _lumen_electum(cursus, &claritas)
+                  b32 lumen = ambulator_nexus_pictura_lumen_electum(
+                          cursus, &claritas)
                       != CONCLAVE_LUMEN_NULLUM;
 
     si (gradus && lumen)
@@ -2631,47 +2592,6 @@ _gramen_temporis_ponere (
     }
 }
 
-/* hypogeum: lux vera ut in conclavibus electa, sed pictura simplex
- * veterem servat. Extra quadrum */
-interior vacuum
-_lumen_hypogei_curare (
-    Cursus* cursus)
-{
-    StatuaPictrixQualitas qualitas;
-                      i32 latitudo;
-                      i32 altitudo;
-                      f32 claritas;
-                      f32 scala  = 1.0f;
-                      s32 via    = _lumen_electum(cursus, &claritas);
-                      b32 valet  = cursus->in_hypogeo
-                          && ambulator_hypogeum_lumen_ponere(
-                          cursus->hypogeum, cursus->pro.pictrix,
-                          cursus->terra.opifices,
-                          via == CONCLAVE_LUMEN_CASCADAE, claritas);
-
-    si (cursus->qualitas_data || !cursus->pro.sp)
-    {
-        redde;
-    }
-    si (valet)
-    {
-        pictrix_magnitudo(cursus->pro.pictrix, &latitudo, &altitudo);
-        scala = pictura_acuminis_scala(&cursus->constitutio.pictura,
-            latitudo, altitudo);
-    }
-    si (scala == cursus->acuminis_scala)
-    {
-        redde;
-    }
-    cursus->acuminis_scala = scala;
-    qualitas = _qualitas_praesens(cursus);
-    si (!cursus->tuber && scala < qualitas.scala)
-    {
-        qualitas.scala = scala;
-    }
-    statua_pictrix_qualitatem_ponere(cursus->pro.sp, &qualitas);
-}
-
 /* semel per quadrum, ante picturam: electio mutata in pictricem et
  * tesseras. Fenestra gressus eadem manet, ergo mundus idem est */
 interior vacuum
@@ -2705,7 +2625,7 @@ _picturam_curare (
     cursus->media  = media;
     si (cursus->pro.sp)
     {
-        qualitas = _qualitas_praesens(cursus);
+        qualitas = ambulator_nexus_pictura_qualitas(cursus);
         statua_pictrix_qualitatem_ponere(cursus->pro.sp,
             tuber || media ? &qualitas : NIHIL);
         cursus->acuminis_scala = 1.0f;
@@ -2989,7 +2909,6 @@ _saxa_parare (
 #define LIMACIS_FIGURA      "plastica/figurae/limax.stml"
 #define GIGANTIS_STATUA     "statuae/mossy-golem.glb"
 #define GIGANTIS_SAXUM      "statuae/golem-boulder.glb"
-#define FORAS_LONGE         3.4f         /* a limine, post hypogeum */
 #define GIGANTIS_AUDITUS    45.0f
 #define ACIES_GIGANTIS      0.6f         /* pars hebetudinis ablata */
 #define GIGANTIS_LINEA      320          /* vita, pixela */
@@ -3071,41 +2990,6 @@ _personam_pugnantem_legere (
         octeti = filum_legere_totum(via, piscina);
     }
     redde octeti;
-}
-
-/* index personae quae NUNC ambulat, etiam cum volumen ipsum eam dedit
- * (sine certamine) */
-interior i32
-_index_personae (
-    constans Cursus* cursus)
-{
-    constans MundusLatusMontatio* m = &cursus->ambulator.latus;
-                       character  propria[C];
-                             i32  i;
-                             i32  k;
-
-    per (i = ZEPHYRUM; m->personae && i < xar_numerus(m->personae); i++)
-    {
-        constans StatuaeInscriptio* x = (constans StatuaeInscriptio*)
-            xar_obtinere(m->personae, i);
-
-        si (   x->titulus.mensura > LXIV
-            || !chorda_aequalis(x->sigillum_hex, m->sigillum_personae))
-        {
-            perge;
-        }
-        sprintf(propria, "statuae/%.*s.glb",
-            (integer)x->titulus.mensura,
-            (constans character*)x->titulus.datum);
-        per (k = ZEPHYRUM; k < PERSONAE_LUDI; k++)
-        {
-            si (strcmp(persona_ludi(k)->via, propria) == ZEPHYRUM)
-            {
-                redde k;
-            }
-        }
-    }
-    redde ZEPHYRUM;
 }
 
 /* gigas in picturam et sonum; novus picturam denuo incipit */
@@ -7972,7 +7856,8 @@ _conclave_pingere (
                          f32  d_z = (f32)q->d_z
                              / (f32)OPPIDUM_RETIS_DIRECTIO;
                          f32  claritas;
-                         s32  via = _lumen_electum(cursus, &claritas);
+                         s32  via = ambulator_nexus_pictura_lumen_electum(
+                             cursus, &claritas);
                          b32  bene;
 
     ambulator_conclave_lumen_ponere(cursus->conclave, via, claritas);
@@ -8276,7 +8161,7 @@ _quadrum (
     }
     commentarius_incipere(cursus->notae, "picturam curare");
     _picturam_curare(cursus);
-    _lumen_hypogei_curare(cursus);
+    ambulator_nexus_antra_lumen_curare(cursus);
     commentarius_finire(cursus->notae);
     si (   !stat
         && !ludus_fenestra_pingendum(cursus->ludus, eventa, nunc))
@@ -8849,83 +8734,6 @@ _fumare (
  * Hypogea sub antris
  * ================================================== */
 
-/* persona per portam in tenebras it: velum clauditur, sub nigro
- * _hypogeum_intrare. In probationibus prope stare satis est */
-interior b32
-_os_curare (
-    Cursus* cursus)
-{
-    constans MundusLatusMontatio* m = &cursus->ambulator.latus;
-           constans MundusCorpus* c = &m->lusor.corpus;
-                 constans Antrum* os;
-
-    si (   !ambulator_in_terra(cursus) || mundus_latus_intus(m)
-        || cursus->saltus_pendet
-        || ambulator_unda_tenet(&cursus->unda)
-        || ambulator_aliger_tenet(&cursus->aliger)
-        || cursus->veli_status != VELUM_NULLUM)
-    {
-        redde FALSUM;
-    }
-    os = cursus->antrorum_modus > I && cursus->census.quadra > XXX
-        ? ambulator_antra_propinquum(&cursus->antra, c->x, c->y, c->z)
-        : ambulator_antra_transitum(&cursus->antra, c->x, c->y, c->z);
-    si (!os)
-    {
-        redde FALSUM;
-    }
-    cursus->intrandi_os  = *os;
-    cursus->intrandum    = VERUM;
-    cursus->veli_status  = VELUM_CLAUDITUR;
-    ambulator_pingendum_ponere(&cursus->ambulator);
-    redde VERUM;
-}
-
-/* ante os ponitur, tergo ad portam: gradus proximus non statim iterum
- * introit */
-interior vacuum
-_ante_os_ponere (
-    Cursus* cursus)
-{
-    constans Antrum* os  = &cursus->intrandi_os;
-        MundusLusor* l   = &cursus->ambulator.latus.lusor;
-                f32  longe;
-
-    per (longe = FORAS_LONGE; longe > 1.0f; longe -= 0.4f)
-    {
-        si (mundus_corpus_ponere(&l->mundus, &l->corpus,
-            os->x + os->foras_x * longe, os->z + os->foras_z * longe))
-        {
-            l->corpus.facies = (f32)(atan2((f64)os->foras_x,
-                (f64)os->foras_z) * 180.0 / 3.14159265358979);
-            si (l->corpus.facies < 0.0f)
-            {
-                l->corpus.facies += 360.0f;
-            }
-            redde;
-        }
-    }
-}
-
-/* locus personae cum possessionibus servandus */
-interior vacuum
-_locum_notare (
-    Cursus* cursus,
-       f32  x,
-       f32  z)
-{
-    constans MundusLatusMontatio* m = &cursus->ambulator.latus;
-
-    si (!cursus->mundus_communis || !cursus->servatae)
-    {
-        redde;
-    }
-    ambulator_mundi_locum_notare(cursus->mundus_communis,
-        &cursus->possessiones, x, z, (s32)m->lusor.oculi_gyrus,
-        cursus->oppidi_onus.locus && ambulator_oppidum_distantia(
-            &cursus->oppidi_onus, x, z) <= 0.0f);
-}
-
 /* quoque quadro, ubi persona in solo stat. In aere, muro, aqua, antro:
  * locus prior manet; qui volat solum tutum sub se notat */
 /* servatum altitudinem non habet: in oppido locus tantum notatur unde eadem
@@ -8975,7 +8783,7 @@ _locum_curare (
         si (ambulator_aliger_tenet(&cursus->aliger)
             || _locus_redibit(cursus, x, z))
         {
-            _locum_notare(cursus, x, z);
+            ambulator_nexus_servata_locum_notare(cursus, x, z);
         }
     }
 }
@@ -9007,127 +8815,6 @@ _diem_curare (
     {
         ambulator_nexus_servata_condere(cursus);
     }
-}
-
-interior vacuum
-_hypogeum_intrare (
-    Cursus* cursus)
-{
-    AmbulatorHypogeumMores mores;
-
-    mores.pugna        = &cursus->constitutio.pugna;
-    mores.visus        = &cursus->constitutio.visus;
-    mores.incolarum    = &cursus->constitutio.incolarum;
-    mores.gigantis     = &cursus->constitutio.gigantis;
-    mores.truces       = &cursus->constitutio.truces;
-    mores.mercium      = &cursus->constitutio.mercium;
-    mores.iactuum      = &cursus->constitutio.iactuum;
-    mores.elementorum  = &cursus->constitutio.elementorum;
-    mores.artium       = &cursus->constitutio.artes;
-    si (!cursus->hypogeum && cursus->pro.pictrix)
-    {
-        cursus->hypogeum = ambulator_hypogeum_creare(cursus->piscina,
-            cursus->pro.sp, &cursus->bibliotheca,
-            cursus->sonus.apertus ? &cursus->sonus : NIHIL);
-        si (cursus->hypogeum)
-        {
-            ambulator_hypogeum_automaton_ponere(cursus->hypogeum,
-                cursus->antrorum_modus == II);
-            ambulator_hypogeum_sermonem_ponere(cursus->hypogeum,
-                &cursus->sermo);
-        }
-    }
-    si (   !cursus->hypogeum
-        || !ambulator_hypogeum_intrare(cursus->hypogeum,
-               cursus->intrandi_os.semen,
-               _index_personae(cursus), &cursus->possessiones,
-               &mores))
-    {
-        ambulator_notare(cursus, "hypogeum parari non potest");
-        redde;
-    }
-    ambulator_nexus_stelae_eruditionem_dare(cursus);
-    unda_lusor_purgare(&cursus->unda.lusor,
-        &cursus->ambulator.latus.lusor);
-    ambulator_aligerum_purgare(&cursus->aliger,
-        &cursus->ambulator.latus.lusor);
-    ambulator_scansionem_purgare(&cursus->scansio,
-        &cursus->ambulator.latus.lusor);
-    mundus_latus_focus_amissus(&cursus->ambulator.latus);
-    ambulator_visor_purgare(&cursus->visor);
-    pugna_ictus_purgare(&cursus->ictus);
-    ambulator_nexus_pugna_telum_solvere(cursus);
-    cursus->longe_tenta  = FALSUM;
-    /* qui intus desinit ante os incipit, non in ipso ore */
-    _ante_os_ponere(cursus);
-    _locum_notare(cursus, cursus->ambulator.latus.lusor.corpus.x,
-        cursus->ambulator.latus.lusor.corpus.z);
-    cursus->in_hypogeo   = VERUM;
-    _lumen_hypogei_curare(cursus);     /* ante quadrum primum */
-    cursus->velum        = 0.0f;       /* hypogeum ex tenebris venit */
-    cursus->veli_status  = VELUM_NULLUM;
-    ambulator_notare(cursus, "hypogeum: intus");
-}
-
-/* gradus quadri dum in hypogeo: mundus exterior stat */
-interior vacuum
-_hypogeum_agere (
-    Cursus* cursus,
-       s64  ms)
-{
-    constans HarenaLuminisNumeri* lumen;
-                             i32  latitudo;
-                             i32  altitudo;
-                             b32  intus;
-
-    pictrix_magnitudo(cursus->pro.pictrix, &latitudo, &altitudo);
-    intus = ambulator_hypogeum_agere(cursus->hypogeum, ms, latitudo,
-        altitudo);
-    si (harena_descensus_profunditas(ambulator_hypogeum_descensus(
-        cursus->hypogeum)) != cursus->servata_profunditas)
-    {
-        /* solum novum: quadrum hoc iam longum est */
-        cursus->servata_profunditas = harena_descensus_profunditas(
-            ambulator_hypogeum_descensus(cursus->hypogeum));
-        ambulator_nexus_servata_condere(cursus);
-    }
-    si (ambulator_hypogeum_artes_mutatae(cursus->hypogeum))
-    {
-        ambulator_nexus_servata_condere(cursus);
-    }
-    si (   cursus->antrorum_modus == III
-        && ambulator_hypogeum_pugna(cursus->hypogeum)->passus > CXX)
-    {
-        intus = FALSUM;
-    }
-    si (intus)
-    {
-        redde;
-    }
-    lumen                = ambulator_hypogeum_luminis_numeri(
-        cursus->hypogeum);
-    si (lumen)
-    {
-        imprimere("ambulator: hypogeum: lumen fontes %u electi %u"
-            " cellae %u structurae %u scala %.2f\n",
-            (insignatus integer)lumen->fontes,
-            (insignatus integer)lumen->electi,
-            (insignatus integer)lumen->cellarum,
-            (insignatus integer)lumen->structurae,
-            (duplex)cursus->acuminis_scala);
-    }
-    cursus->in_hypogeo = FALSUM;
-    ambulator_hypogeum_relinquere(cursus->hypogeum);
-    ambulator_nexus_servata_condere(cursus);
-    _ante_os_ponere(cursus);
-    cursus->velum        = 1.0f;
-    cursus->veli_status  = VELUM_APERITUR;
-    si (cursus->antrorum_modus > I)
-    {
-        cursus->antrorum_modus = I;
-    }
-    ambulator_pingendum_ponere(&cursus->ambulator);
-    ambulator_notare(cursus, "hypogeum: foras");
 }
 
 
@@ -9253,7 +8940,8 @@ _ostium_curare (
     {
         s64 ante = fenestra_tempus_ms();
         f32 claritas;
-        s32 via = _lumen_electum(cursus, &claritas);
+        s32 via = ambulator_nexus_pictura_lumen_electum(cursus,
+            &claritas);
 
         ambulator_conclave_lumen_ponere(cursus->conclave, via,
             claritas);
@@ -9361,7 +9049,8 @@ _ostium_transire (
     cursus->longe_tenta = FALSUM;
     /* qui intus desinit ante ianuam incipit */
     _ante_ianuam_ponere(cursus, cursus->conclavis_index);
-    _locum_notare(cursus, cursus->ambulator.latus.lusor.corpus.x,
+    ambulator_nexus_servata_locum_notare(cursus,
+        cursus->ambulator.latus.lusor.corpus.x,
         cursus->ambulator.latus.lusor.corpus.z);
     cursus->in_conclavi            = VERUM;
     cursus->conclavis_mensurandum  = VERUM;
@@ -10615,7 +10304,7 @@ _hortum_e_mundo_intrare (
         redde;                         /* velum iterum aperitur */
     }
     _personam_sistere(cursus);
-    _hortum_incipere(cursus, _index_personae(cursus));
+    _hortum_incipere(cursus, ambulator_index_personae(cursus));
     hortus_per_moderamen_ponere(cursus->hortus,
         cursus->rota.per_moderamen);
     cursus->veli_status = VELUM_NULLUM;
@@ -11050,7 +10739,7 @@ _gradum_facere (
         {
             _fictam_agere(cursus);
         }
-        _hypogeum_agere(cursus, ms);
+        ambulator_nexus_antra_agere(cursus, ms);
         redde VERUM;
     }
     si (cursus->in_conclavi)
@@ -11213,7 +10902,7 @@ _gradum_facere (
     _locum_curare(cursus);
     commentarius_finire(cursus->notae);
     _diem_curare(cursus);
-    eventa = _os_curare(cursus) || eventa;
+    eventa = ambulator_nexus_antra_os_curare(cursus) || eventa;
     eventa = _ostium_curare(cursus) || eventa;
     redde eventa;
 }

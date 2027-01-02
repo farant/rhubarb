@@ -717,4 +717,10 @@ constans MundusCorpus*
 ambulator_corpus_foris (
     constans Cursus* cursus);
 
+/* index personae quae NUNC ambulat, etiam cum volumen ipsum eam dedit
+ * (sine certamine) */
+i32
+ambulator_index_personae (
+    constans Cursus* cursus);
+
 #endif /* AMBULATOR_CURSUS_H */
