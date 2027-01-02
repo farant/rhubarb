@@ -7600,35 +7600,6 @@ _locum_curare (
     }
 }
 
-/* quoque quadro, postquam dies personae positus est: dies mundi in
- * possessiones. Velo moto exspectatur: tempus anni nondum mutatum est.
- * Dies novus aut tempus novum statim in plagulam it */
-interior vacuum
-_diem_curare (
-    Cursus* cursus)
-{
-    PossessionesTempus* t = &cursus->possessiones.tempus;
-    PossessionesTempus  prior;
-         AmbulatorDies  dies;
-
-    si (   !cursus->dies_redditus || !cursus->horologium
-        || !cursus->servatae || !ambulator_in_terra(cursus)
-        || cursus->veli_status != VELUM_NULLUM)
-    {
-        redde;
-    }
-    prior             = *t;
-    dies.hora         = cursus->hora;
-    dies.tempus_anni  = cursus->tempus_anni;
-    dies.dies_acti    = cursus->dies_acti;
-    ambulator_diem_scribere(t, &dies);
-    si (   prior.notus
-        && (prior.dies != t->dies || prior.anni != t->anni))
-    {
-        ambulator_nexus_servata_condere(cursus);
-    }
-}
-
 
 /* ==================================================
  * Conclavia post ianuas
@@ -8603,67 +8574,6 @@ _sermones_curare (
  * Initium ludi (ambulator_electio.h)
  * ================================================== */
 
-interior constans character*
-_servati_causa (
-    LudusServatusStatus status);
-
-/* servatum relinquitur: conditur, clauditur, nihil habetur */
-interior vacuum
-_servatum_claudere (
-    Cursus* cursus)
-{
-    si (cursus->undae_valet)
-    {
-        (vacuum)circuli_undae_finire(&cursus->circuli.circuli,
-            &cursus->possessiones.circuli);
-        ambulator_circulos_purgare(&cursus->circuli);
-    }
-    ambulator_nexus_servata_condere(cursus);
-    ambulator_nexus_memoriale_finire(cursus);
-    possessiones_claudere(cursus->servatae);
-    cursus->servatae = NIHIL;
-    si (cursus->piscina_servati)
-    {
-        piscina_destruere(cursus->piscina_servati);
-        cursus->piscina_servati = NIHIL;
-    }
-    possessiones_incipere(&cursus->possessiones);
-    ambulator_nexus_charta_reddere(cursus);
-    cursus->dies_redditus = FALSUM;
-}
-
-/* plagula tenta aut laesa manet ut est: hoc cursu nihil servatur */
-interior b32
-_servatum_aperire (
-                Cursus* cursus,
-    constans character* via)
-{
-    LudusServatusStatus status = LUDUS_SERVATUS_INACCESSUS;
-
-    _servatum_claudere(cursus);
-    ambulator_nexus_memoriale_incipere(cursus, via);
-    cursus->piscina_servati = piscina_generare_dynamicum("servatum",
-        LXIV * M);
-    cursus->servatae = cursus->piscina_servati
-        ? possessiones_aperire(via, cursus->piscina_servati,
-              &cursus->possessiones, &status) : NIHIL;
-    si (!cursus->servatae)
-    {
-        fprintf(stderr, "ambulator: %s: %s; hoc cursu nihil servatur\n",
-            via, _servati_causa(status));
-    }
-    si (possessiones_artes_ignotae(cursus->servatae))
-    {
-        fprintf(stderr, "ambulator: %s: artes legi non possunt (laesae"
-            " aut versionis novioris): manent ut sunt, exemplar iuxta"
-            " est; hoc cursu artes novae non servantur\n", via);
-    }
-    ambulator_nexus_charta_reddere(cursus);
-    ornatus_ponere(&cursus->ornatus, cursus->ornatus.forma,
-        cursus->possessiones.ornatus != ZEPHYRUM);
-    redde cursus->servatae != NIHIL;
-}
-
 /* figura a homine electa; ignota (servatum vetus): ut erat */
 interior vacuum
 _personam_ludi_ponere (
@@ -8682,15 +8592,6 @@ _personam_ludi_ponere (
     cursus->persona_titulus = p ? p->titulus : NIHIL;
     ornatus_ponere(&cursus->ornatus, ornatus_forma(p ? p->titulus
         : NIHIL), cursus->possessiones.ornatus != ZEPHYRUM);
-}
-
-/* locus in quo lusor ultimum stetit huius mundi est */
-interior b32
-_locus_valet (
-    constans Cursus* cursus)
-{
-    redde ambulator_mundi_locus_valet(cursus->mundus_communis,
-        &cursus->possessiones);
 }
 
 /* saltus sub velo nigro (_saltum_curare): tesserae loci longinqui per
@@ -8854,7 +8755,7 @@ interior vacuum
 _ad_electionem_redire (
     Cursus* cursus)
 {
-    _servatum_claudere(cursus);
+    ambulator_nexus_servata_claudere(cursus);
     ambulator_stelas_dimittere(&cursus->stelae);
     charta_visum_claudere(&cursus->chartae_visus);
     ambulator_cursorem_ponere(cursus, FALSUM);
@@ -8947,7 +8848,7 @@ _electum_intrare (
         redde;
     }
     strcpy(via, cursus->electio->via);
-    si (!_servatum_aperire(cursus, via))
+    si (!ambulator_nexus_servata_aperire(cursus, via))
     {
         /* interim ab alio ludo capta: index causam dicit */
         _electionem_monstrare(cursus, via);
@@ -8959,7 +8860,8 @@ _electum_intrare (
     }
     _personam_ludi_ponere(cursus, cursus->possessiones.persona);
     _diem_reddere(cursus, optiones);
-    si (cursus->terra.tesserae && _locus_valet(cursus))
+    si (   cursus->terra.tesserae
+        && ambulator_nexus_servata_locus_valet(cursus))
     {
         _positionem_incipere(cursus, optiones, I);
         redde;
@@ -9038,9 +8940,10 @@ _hortum_intrare (
 
     strcpy(via, cursus->electio->via);
     persona = ambulator_electio_persona(cursus->electio);
-    si (!_hortum_parare(cursus) || !_servatum_aperire(cursus, via))
+    si (   !_hortum_parare(cursus)
+        || !ambulator_nexus_servata_aperire(cursus, via))
     {
-        _servatum_claudere(cursus);
+        ambulator_nexus_servata_claudere(cursus);
         _electionem_monstrare(cursus, via);
         redde;
     }
@@ -9079,7 +8982,7 @@ _hortum_agere (
         ambulator_nexus_persona_sistere(cursus);
         redde;
     }
-    _servatum_claudere(cursus);
+    ambulator_nexus_servata_claudere(cursus);
     _electionem_monstrare(cursus, cursus->electio->via);
     cursus->velum = 1.0f;              /* _electionem_agere aperit */
 }
@@ -9200,7 +9103,8 @@ _electionem_incipere (
     }
     fprintf(stderr, "ambulator: index personarum pingi non potest\n");
     s = &cursus->electio->servata;
-    (vacuum)_servatum_aperire(cursus, s->novissimum < s->numerus
+    (vacuum)ambulator_nexus_servata_aperire(cursus,
+        s->novissimum < s->numerus
         ? s->servata[s->novissimum].via : s->prima);
     _personam_ludi_ponere(cursus, cursus->possessiones.persona);
     cursus->electio = NIHIL;
@@ -9353,7 +9257,7 @@ _noctem_transire (
             &cursus->constitutio.pugna);
     }
     ambulator_notare(cursus, "castra: mane");
-    _diem_curare(cursus);
+    ambulator_nexus_servata_diem_curare(cursus);
 }
 
 /* castra. Redde: VERUM si mundus hoc gradu stat */
@@ -9479,7 +9383,7 @@ _gradum_facere (
         {
             ambulator_nexus_conclavia_agere(cursus, ms);
         }
-        _diem_curare(cursus);
+        ambulator_nexus_servata_diem_curare(cursus);
         redde VERUM;
     }
     si (cursus->artium.arbor.patet)
@@ -9617,7 +9521,7 @@ _gradum_facere (
     }
     _locum_curare(cursus);
     commentarius_finire(cursus->notae);
-    _diem_curare(cursus);
+    ambulator_nexus_servata_diem_curare(cursus);
     eventa = ambulator_nexus_antra_os_curare(cursus) || eventa;
     eventa = _ostium_curare(cursus) || eventa;
     redde eventa;
@@ -10255,136 +10159,6 @@ _currere (
     redde bene;
 }
 
-interior constans character*
-_servati_causa (
-    LudusServatusStatus status)
-{
-    commutatio (status)
-    {
-        casus LUDUS_SERVATUS_OCCUPATUS:
-            redde "alius ambulator tenet";
-        casus LUDUS_SERVATUS_NOVIOR:
-            redde "a versione noviore scripta";
-        casus LUDUS_SERVATUS_LAESUS:
-        casus LUDUS_SERVATUS_ALIENUS:
-            redde "laesa aut aliena est";
-        casus LUDUS_SERVATUS_VACUUS:
-        casus LUDUS_SERVATUS_BONUS:
-        casus LUDUS_SERVATUS_INACCESSUS:
-        ordinarius:
-            redde "legi aut scribi non potest";
-    }
-}
-
-/* servatum hominis, solum si homo ludit. FALSUM: hoc cursu nullum */
-interior b32
-_possessionum_via (
-               Cursus* cursus,
-    constans Optiones* optiones,
-            character  via[M])
-{
-    LudusServatusStatus status;
-
-    /* servata ante domum: primum quod adest semel transfertur */
-    hic_manens constans character* constans VETERA[] = {
-        "build/ambulator/possessiones-plenae.volumen",
-        "build/ambulator/possessiones.volumen"
-    };
-    constans character* domus;
-                   i32  k;
-
-    /* officina genitoris servatum lusoris non aperit nec mutat */
-    si (!ambulator_optiones_homo(optiones)
-        || optiones->officina.genitor)
-    {
-        redde FALSUM;
-    }
-    domus = lectiones_ambitus("HOME");
-    domus = domus && domus[ZEPHYRUM] ? domus
-        : lectiones_ambitus("USERPROFILE");
-    si (!domus || !domus[ZEPHYRUM])
-    {
-        fprintf(stderr, "ambulator: domus ignota; nihil servatur\n");
-        redde FALSUM;
-    }
-    sprintf(via, "%.800s/%s", domus, POSSESSIONUM_VIA);
-    si (ambulator_servata_prima_seposita(via))
-    {
-        redde VERUM;         /* homo eam seposuit: vetera non redeunt */
-    }
-    per (k = ZEPHYRUM; k < (i32)(magnitudo(VETERA)
-        / magnitudo(VETERA[ZEPHYRUM])); k++)
-    {
-        /* translato uno cetera nihil agunt: 'via' iam est. Fracta
-         * translatione plagula nova NON creatur, ne vetus relinquatur:
-         * cursus proximus iterum temptat */
-        commutatio (possessiones_transferre(VETERA[k], via,
-            cursus->piscina, (s64)hora_hybrida_physica(), &status))
-        {
-            casus POSSESSIONES_TRANSLATAE:
-                fprintf(stderr, "ambulator: %s in %s translatum\n",
-                    VETERA[k], via);
-                frange;
-            casus POSSESSIONES_TRANSLATIO_FRACTA:
-                fprintf(stderr, "ambulator: servata vetera (%s) in %s"
-                    " transferri non possunt: %s; hoc cursu nihil"
-                    " servatur, proximo iterum temptabitur\n",
-                    VETERA[k], via, _servati_causa(status));
-                redde FALSUM;
-            casus POSSESSIONES_NIHIL_TRANSFERENDUM:
-            ordinarius:
-                frange;
-        }
-    }
-    redde VERUM;
-}
-
-/* via data ipsa aperitur; servata hominis: novissimum, aut index */
-interior vacuum
-_possessiones_parare (
-               Cursus* cursus,
-    constans Optiones* optiones)
-{
-    constans character* via = optiones->servata.possessiones;
-             character  ordinaria[M];
-
-    possessiones_incipere(&cursus->possessiones);
-    ambulator_nexus_stelae_kana_addere(cursus, optiones);
-    (vacuum)ambulator_artes_creare(&cursus->artium, cursus->piscina);
-    (vacuum)ambulator_rotam_creare(&cursus->rota, cursus->piscina);
-    (vacuum)ambulator_pernoctem_creare(&cursus->pernox,
-        cursus->piscina);
-    si (via && optiones->electio.electio == ZEPHYRUM)
-    {
-        (vacuum)_servatum_aperire(cursus, via);
-        redde;
-    }
-    si (!via && _possessionum_via(cursus, optiones, ordinaria))
-    {
-        via = ordinaria;
-    }
-    si (!via)
-    {
-        redde;
-    }
-    cursus->electio = (AmbulatorElectio*)piscina_allocare_ordinatum(
-        cursus->piscina, magnitudo(AmbulatorElectio), VIII);
-    si (!cursus->electio)
-    {
-        redde;
-    }
-    memset(cursus->electio, ZEPHYRUM, magnitudo(*cursus->electio));
-    (vacuum)ambulator_servata_legere(&cursus->electio->servata, via);
-    si (optiones->electio.electio == ZEPHYRUM)
-    {
-        constans AmbulatorServata* s = &cursus->electio->servata;
-
-        (vacuum)_servatum_aperire(cursus, s->novissimum < s->numerus
-            ? s->servata[s->novissimum].via : via);
-        cursus->electio = NIHIL;
-    }
-}
-
 /* tabula communis cum additamentis et editionibus. Vitia nominantur;
  * FALSUM si modulus aut additamentum recusatur */
 interior b32
@@ -10658,7 +10432,7 @@ _cursum_facere (
     {
         ambulator_nexus_memoriale_aperire(cursus, &optiones,
             provenientia_ambulator.commissum);
-        _possessiones_parare(cursus, &optiones);
+        ambulator_nexus_servata_parare(cursus, &optiones);
         cursus->mundus_communis
             = ambulator_mundus_notus(optiones.terrenum.semen,
                 optiones.terrenum.orbis,
@@ -10678,7 +10452,7 @@ _cursum_facere (
             bene = bene
                 && itinerarium_fractae(cursus->itinerarium) == ZEPHYRUM;
         }
-        _servatum_claudere(cursus);
+        ambulator_nexus_servata_claudere(cursus);
         ambulator_nexus_memoriale_claudere(cursus);
         ambulator_vallem_destruere(cursus->vallis);
         si (proscaenium_amissionem_nuntiare(&cursus->pro, "Ambulator",
