@@ -43,3 +43,13 @@ kept its lying shape in the air and in water. The walker does not pick the move
 itself, `mundus_corpus_locare` does; `mundus_corporis_cyclus` (mundus_forma) now
 says which one it is. Climbing with the grappling and flying take over the pose
 afterwards, so those two are asked separately in `_corpus_locare`.
+
+## 2027-01-01 - the ninth homemade character was a mushroom in the world
+
+Menu, save and every suite said "unicorn", the open world drew the mushroom
+man. `MUNDUS_LATUS_PROPRIAE` was VIII, the unicorn is the ninth row of FIGURAE
+(heros_plagula.c), and `mundus_latus_personam_propriam_addere` dropped it
+silently. Now XXIV, the function answers FALSUM when full, the walker prints
+it, and probatio_mundus_latus compares the size with PERSONAE_LUDI. When a new
+character is tested, LOOK at a picture taken in the world; the name in the save
+proves nothing.

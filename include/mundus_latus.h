@@ -140,7 +140,7 @@ nomen TormentumLusorSolum MundusLatusSolumProcul;
 #define MUNDUS_LATUS_MORA_MOTUS        XXXIII
 #define MUNDUS_LATUS_MORA_QUIETIS      LXVI
 #define MUNDUS_LATUS_MORA_INSPECTIONIS M
-#define MUNDUS_LATUS_PROPRIAE          VIII
+#define MUNDUS_LATUS_PROPRIAE          XXIV
 
 /* mores oculi et tormenti: MundusLusorMores (mundus_lusor.h),
  * TormentumLusorMores (tormentum_lusor.h) */
@@ -548,11 +548,12 @@ mundus_latus_fontem_personae_ponere (
                      vacuum* ctx);
 
 /* Persona cuius octetos FONS dat etsi volumen eam non habet. Titulus
- * diutius quam montatio vivat; ultra MUNDUS_LATUS_PROPRIAE nihil.
+ * diutius quam montatio vivat.
  * @prior: persona voluminis cui haec succedit (NIHIL: nulli): in indice
  * locum eius tenet, et status qui priorem nominat hanc dat. Volumen
- * ipsum non mutatur */
-vacuum
+ * ipsum non mutatur. Redde: FALSUM si MUNDUS_LATUS_PROPRIAE iam plenae:
+ * persona tunc in mundo eligi NON potest, vocans clamet */
+b32
 mundus_latus_personam_propriam_addere (
     MundusLatusMontatio* m,
      constans character* titulus,
