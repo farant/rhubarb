@@ -115,6 +115,49 @@ _sectio_damni (
     _claudere(&t);
 }
 
+/* plagula truncata: exemplar eam reddit, laesa iuxta manet */
+interior vacuum
+_sectio_reditus (
+    CredoContextus* c)
+{
+           VoragoTempora t;
+    LudusServatusNotitia n;
+           LudusExemplar e;
+               character via[DXII];
+                  chorda tota;
+                  chorda laesa;
+
+    sprintf(via, "%.300s/redde.ludus", credo_area(c));
+    CREDO_NECESSE(_aperire(c, &t, via, &n));
+    CREDO_VERUM(vorago_tempora_addere(&t, I, 5000u, 1000, NULLA,
+        NIHIL));
+    _claudere(&t);
+
+    CREDO_GRADUS("sana: nihil offertur");
+    CREDO_AEQUALIS_I32(vorago_tempora_exemplar_quaerere(via,
+        c->piscina, &e), LUDUS_EXEMPLAR_NULLUM);
+    CREDO_AEQUALIS_I32(vorago_tempora_exemplar_condere(via),
+        LUDUS_EXEMPLAR_CONDITUM);
+    tota          = filum_legere_totum(via, c->piscina);
+    tota.mensura  = tota.mensura / II;
+    CREDO_NECESSE(filum_scribere(via, tota));
+    CREDO_FALSUM(_aperire(c, &t, via, &n));
+    CREDO_VERUM(n.status == LUDUS_SERVATUS_LAESUS);
+    _claudere(&t);
+
+    CREDO_GRADUS("laesa: exemplar tempora eadem reddit");
+    CREDO_NECESSE(vorago_tempora_exemplar_quaerere(via, c->piscina, &e)
+        == LUDUS_EXEMPLAR_INVENTUM);
+    CREDO_VERUM(e.tempus == (s64)1000);
+    CREDO_AEQUALIS_I32(vorago_tempora_restituere(via, &e, c->piscina,
+        &laesa), LUDUS_RESTITUTUS);
+    CREDO_VERUM(chorda_aequalis(filum_legere_totum(chorda_ut_cstr(laesa,
+        c->piscina), c->piscina), tota));
+    CREDO_NECESSE(_aperire(c, &t, via, &n));
+    CREDO_AEQUALIS_I32(t.optima[I], 5000u);
+    _claudere(&t);
+}
+
 /* tempus sub campo alio factum optimum non est, victoriae manent */
 interior vacuum
 _sectio_campi_mutati (
@@ -238,6 +281,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
         NIHIL },
     { "acta umbrae", _sectio_actorum, NIHIL, NIHIL, NIHIL, NIHIL },
     { "damnum", _sectio_damni, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "reditus", _sectio_reditus, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

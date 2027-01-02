@@ -26,3 +26,17 @@
   count as damaged. `ludus_servatus` now checks whether it can write 64 KB
   beside the file before it says LAESUS; if not, the answer is INACCESSUS
   and no backup is offered.
+
+## 2027-01-02: the platformer and the hole game ask too
+
+- The library still asks nothing. Each game has its own question, because
+  each has its own keys: the platformer asks in its slot list (Space or A,
+  Esc or B), the hole game with two large buttons before the level list, so
+  a finger works too.
+- The hole game has one file and no slots, so "No" means playing without
+  it. A line at the top then says "Not saving: ..." for the whole run. The
+  platformer needs no such line: a damaged slot cannot be entered.
+- The hole game opens its file with a fresh settings table each time. The
+  table of the failed attempt must not be used again after a restore.
+- `saltator -rogare "redde 1"` (or 0) answers the platformer's question, so
+  a script can test it.

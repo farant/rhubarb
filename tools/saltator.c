@@ -147,6 +147,8 @@ nomen structura {
                  b32  editus;        /* campus hoc cursu */
                  i32  loculus;       /* ab ZEPHYRUM */
                  i32  seponendus;    /* I + loculus, R semel pressa */
+                 b32  rogatur;       /* exemplar aperiatur? */
+       LudusExemplar  exemplar;      /* quod offertur */
            character  sedes[VIAE_MAXIMAE];
 LudusServatusNotitia  loculi[SALTATOR_LOCULI];
      SaltatorServata  servata;
@@ -632,6 +634,35 @@ _progressum_servare (
     }
 }
 
+/* laesus: exemplar offertur si quod est, nihil adhuc mutatur */
+interior vacuum
+_exemplar_offerre (
+                 Cursus* cursus,
+     constans character* via)
+{
+    commutatio (saltator_servata_exemplar_quaerere(via,
+        cursus->piscina, &cursus->exemplar))
+    {
+        casus LUDUS_EXEMPLAR_INVENTUM:
+            cursus->rogatur         = VERUM;
+            cursus->nuntius_quadra  = ZEPHYRUM;
+            /* ictus priores non respondent */
+            (vacuum)ligamina_ictum(&cursus->fenestra.ligamina,
+                SALTATOR_ACTIO_ELIGE);
+            (vacuum)ligamina_ictum(&cursus->fenestra.ligamina,
+                SALTATOR_ACTIO_NEGA);
+            frange;
+        casus LUDUS_EXEMPLAR_IMPEDITUM:
+            _nuntiare(cursus, "Damaged. Backups cannot be read: is"
+                " the disk full?");
+            frange;
+        casus LUDUS_EXEMPLAR_NULLUM:
+        ordinarius:
+            _nuntiare(cursus, "Damaged, and no backup can be read");
+            frange;
+    }
+}
+
 /* index clauditur solum si loculus aperitur */
 interior b32
 _loculum_eligere (
@@ -659,6 +690,10 @@ _loculum_eligere (
         sprintf(textus, "Slot %u: %.70s", loculus + I, _status_verba(
             notitia.status));
         _nuntiare(cursus, textus);
+        si (notitia.status == LUDUS_SERVATUS_LAESUS)
+        {
+            _exemplar_offerre(cursus, via);
+        }
         redde FALSUM;
     }
     campus = saltator_servata_legere(&cursus->servata, &cursus->ludus,
@@ -680,6 +715,47 @@ _loculum_eligere (
         _nuntiare(cursus, "This level changed since you saved");
     }
     redde VERUM;
+}
+
+/* homo respondit. Ita: exemplar servatum fit et aperitur, plagula laesa
+ * iuxta manet. Non: nihil mutatur */
+interior vacuum
+_rogato_respondere (
+    Cursus* cursus,
+       b32  ita)
+{
+    character via[VIAE_MAXIMAE];
+       chorda laesa;
+
+    cursus->rogatur = FALSUM;
+    si (!ita)
+    {
+        _nuntiare(cursus, "Not opened. Nothing was changed");
+        redde;
+    }
+    _viam_loculi(cursus, cursus->loculus, via);
+    commutatio (saltator_servata_restituere(via, &cursus->exemplar,
+        cursus->piscina, &laesa))
+    {
+        casus LUDUS_RESTITUTUS:
+            imprimere("saltator: backup opened, the damaged save is now"
+                " %.*s\n", (integer)laesa.mensura,
+                (constans character*)laesa.datum);
+            (vacuum)_loculum_eligere(cursus, cursus->loculus);
+            frange;
+        casus LUDUS_RESTITUTIO_VETITA:
+            _nuntiare(cursus, "The save is in use or has changed");
+            frange;
+        casus LUDUS_RESTITUTIO_FRACTA:
+        ordinarius:
+            _nuntiare(cursus, "Could not open the backup. Is the disk"
+                " full?");
+            frange;
+    }
+    si (cursus->eligitur)
+    {
+        _loculos_inspicere(cursus);
+    }
 }
 
 /* loculus vacatur; plagula eius iuxta manet */
@@ -715,6 +791,31 @@ _loculum_seponere (
         (integer)nova.mensura, (constans character*)nova.datum);
     _loculos_inspicere(cursus);
     _nuntiare(cursus, "Slot emptied");
+}
+
+/* claves dum rogatur; ceterae nihil agunt */
+interior vacuum
+_rogatum_curare (
+    Cursus* cursus)
+{
+    Ligamina* l      = &cursus->fenestra.ligamina;
+         b32  nega   = ligamina_ictum(l, SALTATOR_ACTIO_NEGA);
+         b32  elige  = ligamina_ictum(l, SALTATOR_ACTIO_ELIGE);
+         i32  k;
+
+    per (k = ZEPHYRUM; k < SALTATOR_LOCULI; k++)
+    {
+        (vacuum)ligamina_ictum(l, SALTATOR_ACTIO_LOCULUS_I + k);
+    }
+    (vacuum)ligamina_ictum(l, SALTATOR_ACTIO_SURSUM);
+    (vacuum)ligamina_ictum(l, SALTATOR_ACTIO_DEORSUM);
+    (vacuum)ligamina_ictum(l, SALTATOR_ACTIO_ITERUM);
+    (vacuum)ligamina_ictum(l, SALTATOR_ACTIO_SALTUS);
+    (vacuum)ligamina_ictum(l, SALTATOR_ACTIO_PAUSA);
+    si (nega || elige)
+    {
+        _rogato_respondere(cursus, !nega);
+    }
 }
 
 /* claves dum index patet */
@@ -1060,6 +1161,11 @@ _respondere_electionem (
    integer  k       = atoi(argumentum);
 
     (vacuum)capacitas;
+    si (cursus->rogatur)
+    {
+        sprintf(responsum, "error: first answer, redde 1 or 0\n");
+        redde;
+    }
     si (!cursus->eligitur || k < I || k > SALTATOR_LOCULI)
     {
         sprintf(responsum, "error: %s\n", cursus->eligitur
@@ -1070,9 +1176,33 @@ _respondere_electionem (
         ? "ok" : cursus->nuntius);
 }
 
+interior vacuum
+_respondere_reditum (
+                vacuum* datum,
+    constans character* argumentum,
+             character* responsum,
+                   i32  capacitas)
+{
+    Cursus* cursus = (Cursus*)datum;
+
+    (vacuum)capacitas;
+    si (   !cursus->rogatur || (strcmp(argumentum, "0") != ZEPHYRUM
+        && strcmp(argumentum, "1") != ZEPHYRUM))
+    {
+        sprintf(responsum, "error: %s\n", cursus->rogatur
+            ? "1 opens the backup, 0 does not"
+            : "no backup is offered");
+        redde;
+    }
+    _rogato_respondere(cursus, argumentum[ZEPHYRUM] == '1');
+    sprintf(responsum, "%s\n", cursus->eligitur ? cursus->nuntius
+        : "ok");
+}
+
 hic_manens constans RogatioVerbum VERBA[] = {
     { "servatum", FALSUM, "servatum", _respondere_servatum },
     { "elige", VERUM, "elige LOCULUS", _respondere_electionem },
+    { "redde", VERUM, "redde 0|1", _respondere_reditum },
     { "status", FALSUM, "status", _respondere_statum },
     { "res", VERUM, "res ID", _respondere_res },
     { "res", FALSUM, "res", _respondere_res },
@@ -1140,6 +1270,28 @@ _scribere (
         RGB(CCL, CCL, CCXL));
 }
 
+/* cuius et quando scriptum sit quod offertur */
+interior vacuum
+_exemplar_pingere (
+    Cursus* cursus)
+{
+    constans LudusExemplar* e = &cursus->exemplar;
+                 character  tempus[LUDUS_EXEMPLAR_TEMPUS_MENSURA];
+                 character  textus[C];
+
+    sprintf(textus, "Slot %u is damaged", cursus->loculus + I);
+    _scribere(cursus, XXX, VERUM, textus);
+    _scribere(cursus, XLV, VERUM, "A backup was found:");
+    sprintf(textus, "%.*s", (integer)(e->summa.mensura < L
+        ? e->summa.mensura : L), (constans character*)e->summa.datum);
+    _scribere(cursus, LX, VERUM, textus);
+    ludus_exemplar_tempus_scribere(e->tempus, tempus);
+    sprintf(textus, "Saved %s", tempus);
+    _scribere(cursus, LXXII, VERUM, textus);
+    _scribere(cursus, XCII, VERUM, "Open this backup?");
+    _scribere(cursus, CV, VERUM, "Space or A: yes   Esc or B: no");
+}
+
 interior vacuum
 _loculos_pingere (
     Cursus* cursus)
@@ -1186,7 +1338,11 @@ _scripturam_pingere (
     sprintf(textus, "Coins %u/%u   Falls %u   Time %u.%u", l->nummi,
         l->nummorum, l->mortes, l->gradus / LX, l->gradus % LX / VI);
     _scribere(cursus, V, FALSUM, textus);
-    si (cursus->eligitur)
+    si (cursus->rogatur)
+    {
+        _exemplar_pingere(cursus);
+    }
+    alioquin si (cursus->eligitur)
     {
         _loculos_pingere(cursus);
     }
@@ -1343,7 +1499,14 @@ _iussa_curare (
     si (cursus->eligitur)
     {
         f->focus_amissus = FALSUM;
-        _electionem_curare(cursus);
+        si (cursus->rogatur)
+        {
+            _rogatum_curare(cursus);
+        }
+        alioquin
+        {
+            _electionem_curare(cursus);
+        }
         redde !ligamina_ictum(&f->ligamina, SALTATOR_ACTIO_EXI);
     }
     si (f->focus_amissus)

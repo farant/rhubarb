@@ -55,6 +55,21 @@ saltator_servata_exemplar_condere (
     constans character* via);
 
 /* FALSUM: vide notitiam */
+/* laeso loculo: exemplar novissimum quod totum legitur, deinde reditus
+ * ad id cum homo voluit (ludus_exemplaria.h) */
+LudusExemplarInventio
+saltator_servata_exemplar_quaerere (
+    constans character* via,
+               Piscina* piscina,
+         LudusExemplar* exemplar);
+
+LudusRestitutio
+saltator_servata_restituere (
+        constans character* via,
+    constans LudusExemplar* exemplar,
+                   Piscina* piscina,
+                    chorda* laesa);
+
 b32
 saltator_servata_aperire (
           SaltatorServata* servata,

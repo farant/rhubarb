@@ -25,6 +25,7 @@ nomen enumeratio {
     SALTATOR_ACTIO_EXI,
     SALTATOR_ACTIO_SURSUM,       /* in indice loculorum */
     SALTATOR_ACTIO_ELIGE,
+    SALTATOR_ACTIO_NEGA,         /* rogato: non */
     SALTATOR_ACTIO_LOCULUS_I,    /* tres continuae */
     SALTATOR_ACTIO_LOCULUS_II,
     SALTATOR_ACTIO_LOCULUS_III,

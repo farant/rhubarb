@@ -52,6 +52,21 @@ LudusExemplarConditio
 vorago_tempora_exemplar_condere (
     constans character* via);
 
+/* plagula laesa: exemplar novissimum quod totum legitur, deinde
+ * reditus ad id cum homo voluit */
+LudusExemplarInventio
+vorago_tempora_exemplar_quaerere (
+    constans character* via,
+               Piscina* piscina,
+         LudusExemplar* exemplar);
+
+LudusRestitutio
+vorago_tempora_restituere (
+        constans character* via,
+    constans LudusExemplar* exemplar,
+                   Piscina* piscina,
+                    chorda* laesa);
+
 /* structuram nullat et ex via implet. FALSUM: plagula non adhibetur
  * (vide notitiam), tempora in memoria sola */
 b32

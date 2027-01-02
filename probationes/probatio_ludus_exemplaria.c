@@ -5,6 +5,7 @@
 #include "constitutio.h"
 #include "constitutio_acta.h"
 #include "credo.h"
+#include "fasti.h"
 #include "filum.h"
 #include "ludus_exemplaria.h"
 #include "ludus_exemplaria_index.h"
@@ -565,6 +566,28 @@ _sectio_interitus (
     }
 }
 
+interior vacuum
+_sectio_temporis (
+    CredoContextus* c)
+{
+    character textus[LUDUS_EXEMPLAR_TEMPUS_MENSURA];
+     DiesHora d = fasti_ex_unix_localis(1798874645);
+    character hora[XVI];
+
+    (vacuum)c;
+    /* 2027-01-02 07:24:05 UTC: dies loci I aut II aut III est */
+    ludus_exemplar_tempus_scribere((s64)1798874645 * 1000, textus);
+    sprintf(hora, " at %02d:%02d", (integer)d.hora.hora,
+        (integer)d.hora.minutum);
+    CREDO_VERUM(strncmp(textus, "Jan ", IV) == ZEPHYRUM);
+    CREDO_VERUM(strstr(textus, ", 2027 at ") != NIHIL);
+    CREDO_VERUM(strstr(textus, hora) != NIHIL);
+    ludus_exemplar_tempus_scribere((s64)1798874645 * 1000
+        - (s64)20 * 86400 * 1000, textus);
+    CREDO_VERUM(strncmp(textus, "Dec 1", V) == ZEPHYRUM);
+    CREDO_VERUM(strstr(textus, ", 2026 at ") != NIHIL);
+}
+
 /* quod homo removit exemplaria sua secum ducit */
 interior vacuum
 _sectio_seponere (
@@ -594,6 +617,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "restituere", _sectio_restituere, NIHIL, NIHIL, NIHIL, NIHIL },
     { "interitus", _sectio_interitus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "seponere", _sectio_seponere, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "tempus", _sectio_temporis, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 

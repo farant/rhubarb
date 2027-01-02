@@ -142,7 +142,8 @@ nomen enumeratio {
     MODUS_CASUS,           /* oculus per foramen cadit */
     MODUS_CAVERNAE,
     MODUS_FINIS,
-    MODUS_ELECTIONIS
+    MODUS_ELECTIONIS,
+    MODUS_REDDENDI         /* tempora laesa: exemplar aperiatur? */
 } Modus;
 
 nomen structura {
@@ -181,6 +182,12 @@ VoragoCavernaPictura* cavernae_pictura;
   VoragoCavernaVisus  cavernae_prior;
                  i32  lapsus;        /* gradus, deinde mora acervi */
                  b32  servantur;
+       LudusExemplar  exemplar;      /* via NIHIL: nullum offertur */
+               Modus  post_rogatum;
+                 b32  volumen_petitum;  /* optione datum */
+  constans character* defectus;      /* cur tempora non serventur;
+                                      * NIHIL: servantur */
+           character  via_temporum[VIAE_MAXIMAE];
                  b32  novum_optimum;
   constans character* tituli[VORAGO_BULLAE_MAXIMAE];
            character  nuntius[LXIV];
@@ -387,6 +394,9 @@ _modum_ponere (
                 cursus->tituli, cursus->tempora.optima,
                 vorago_campi_numerus(), cursus->index_campi);
             frange;
+        casus MODUS_REDDENDI:
+            vorago_tabellam_reddendi(&cursus->tabella);
+            frange;
         casus MODUS_LUDI:
         ordinarius:
             vorago_tabellam_ludi(&cursus->tabella);
@@ -406,7 +416,8 @@ _quiescit (
     constans Cursus* cursus)
 {
     redde cursus->modus == MODUS_PAUSAE
-        || cursus->modus == MODUS_ELECTIONIS;
+        || cursus->modus == MODUS_ELECTIONIS
+        || cursus->modus == MODUS_REDDENDI;
 }
 
 /* tituli camporum infixorum, ut homo eos legit */
@@ -588,6 +599,7 @@ _sonum_parare (
     b32 homo = !o->fixus && !o->occulta && !o->acta
         && o->quadra == ZEPHYRUM;
 
+    cursus->volumen_petitum = o->volumen > ZEPHYRUM;
     cursus->volumen = o->volumen > ZEPHYRUM ? o->volumen - I
         : cursus->servantur ? cursus->tempora.sonus
         : VORAGO_SONI_ORDINARIUM;
@@ -669,6 +681,108 @@ _campum_primum_legere (
         : vorago_campi_titulus(ZEPHYRUM));
 }
 
+interior constans character*
+_defectus_verba (
+    LudusServatusStatus status)
+{
+    commutatio (status)
+    {
+        casus LUDUS_SERVATUS_LAESUS:
+            redde "Not saving: the best times are damaged";
+        casus LUDUS_SERVATUS_OCCUPATUS:
+            redde "Not saving: another running game has the times";
+        casus LUDUS_SERVATUS_NOVIOR:
+            redde "Not saving: times of a newer version";
+        ordinarius:
+            redde "Not saving: the times cannot be opened";
+    }
+}
+
+/* FALSUM: plagula manet ut est, causa in @cursus->defectus. Tabula
+ * nova quoque conatu: aperiri bis non potest */
+interior b32
+_tempora_aperire (
+                  Cursus* cursus,
+    LudusServatusNotitia* notitia)
+{
+    ConstitutioCausa  causa;
+         Constitutio* tabula = constitutio_creare(cursus->piscina);
+
+    memset(notitia, ZEPHYRUM, magnitudo(*notitia));
+    si (!tabula || !vorago_tempora_declarare(tabula, &causa))
+    {
+        cursus->fractum = VERUM;
+        redde FALSUM;
+    }
+    si (cursus->tempora.tabula)
+    {
+        constitutio_destruere(cursus->tempora.tabula);
+    }
+    cursus->defectus = vorago_tempora_aperire(&cursus->tempora,
+        cursus->via_temporum, tabula, cursus->piscina, notitia)
+        ? NIHIL : _defectus_verba(notitia->status);
+    si (cursus->defectus)
+    {
+        fprintf(stderr, "vorago: best times not available (%d): %s\n",
+            (integer)notitia->status, cursus->via_temporum);
+    }
+    redde !cursus->defectus;
+}
+
+/* homo respondit. Ita: exemplar plagula fit, laesa iuxta manet. Non:
+ * nihil mutatur, tempora in memoria sola */
+interior vacuum
+_rogato_respondere (
+    Cursus* cursus,
+       b32  ita)
+{
+    LudusServatusNotitia notitia;
+                  chorda laesa;
+
+    si (ita)
+    {
+        commutatio (vorago_tempora_restituere(cursus->via_temporum,
+            &cursus->exemplar, cursus->piscina, &laesa))
+        {
+            casus LUDUS_RESTITUTUS:
+                imprimere("vorago: backup opened, the damaged times are"
+                    " now %.*s\n", (integer)laesa.mensura,
+                    (constans character*)laesa.datum);
+                _nuntiare(cursus, _tempora_aperire(cursus, &notitia)
+                    ? "The backup is open"
+                    : "The backup could not be opened");
+                frange;
+            casus LUDUS_RESTITUTIO_VETITA:
+                _nuntiare(cursus, "The times are in use or have"
+                    " changed");
+                frange;
+            casus LUDUS_RESTITUTIO_FRACTA:
+            ordinarius:
+                _nuntiare(cursus, "Could not open it. Is the disk"
+                    " full?");
+                frange;
+        }
+        si (!cursus->defectus)
+        {
+            _umbram_parare(cursus);
+            si (!cursus->volumen_petitum)
+            {
+                cursus->volumen = cursus->tempora.sonus;
+                cursus->volumen_prius = cursus->volumen > ZEPHYRUM
+                    ? cursus->volumen : VORAGO_SONI_ORDINARIUM;
+                vorago_sonum_gradum_ponere(&cursus->sonus,
+                    cursus->volumen);
+            }
+        }
+    }
+    alioquin
+    {
+        _nuntiare(cursus, "Not opened. Nothing was changed");
+    }
+    cursus->exemplar.via = NIHIL;
+    _modum_ponere(cursus, cursus->post_rogatum);
+}
+
 /* tempora optima; sine plagula luditur ut ante */
 interior vacuum
 _servata_parare (
@@ -677,9 +791,6 @@ _servata_parare (
 {
       constans character* domus;
     LudusServatusNotitia  notitia;
-        ConstitutioCausa  causa;
-             Constitutio* tabula;
-               character  via[VIAE_MAXIMAE];
 
     si (   o->sine_servatis || o->inscribe
         || (!o->servata && (o->fixus || o->acta || o->occulta
@@ -693,7 +804,8 @@ _servata_parare (
     vorago_tempora_vacare(&cursus->tempora, cursus->piscina);
     si (o->servata)
     {
-        sprintf(via, "%.900s/tempora.ludus", o->servata);
+        sprintf(cursus->via_temporum, "%.900s/tempora.ludus",
+            o->servata);
     }
     alioquin
     {
@@ -702,32 +814,26 @@ _servata_parare (
             : lectiones_ambitus("USERPROFILE");
         si (!domus || !domus[ZEPHYRUM])
         {
-            _nuntiare(cursus, "No home folder: times are not kept");
+            cursus->defectus = "Not saving: no home folder";
             redde;
         }
-        sprintf(via, "%.800s/%s/tempora.ludus", domus,
+        sprintf(cursus->via_temporum, "%.800s/%s/tempora.ludus", domus,
             SERVATORUM_SEDES);
     }
-    tabula = constitutio_creare(cursus->piscina);
-    si (!tabula || !vorago_tempora_declarare(tabula, &causa))
-    {
-        cursus->fractum = VERUM;
-        redde;
-    }
-    si (vorago_tempora_exemplar_condere(via) == LUDUS_EXEMPLAR_FRACTUM)
+    si (vorago_tempora_exemplar_condere(cursus->via_temporum)
+        == LUDUS_EXEMPLAR_FRACTUM)
     {
         fprintf(stderr, "vorago: no backup copy could be made of %s\n",
-            via);
+            cursus->via_temporum);
     }
-    si (!vorago_tempora_aperire(&cursus->tempora, via, tabula,
-        cursus->piscina, &notitia))
+    si (   !_tempora_aperire(cursus, &notitia) && !cursus->fractum
+        && notitia.status == LUDUS_SERVATUS_LAESUS
+        && vorago_tempora_exemplar_quaerere(cursus->via_temporum,
+            cursus->piscina, &cursus->exemplar)
+            != LUDUS_EXEMPLAR_INVENTUM)
     {
-        /* plagula laesa aut occupata manet ut est */
-        fprintf(stderr, "vorago: best times not available (%d): %s\n",
-            (integer)notitia.status, via);
-        _nuntiare(cursus, notitia.status == LUDUS_SERVATUS_OCCUPATUS
-            ? "Another copy of the game is keeping the times"
-            : "Best times cannot be read or saved now");
+        cursus->exemplar.via = NIHIL;
+        fprintf(stderr, "vorago: no backup can be read\n");
     }
 }
 
@@ -928,6 +1034,12 @@ _bullam_agere (
             _modum_ponere(cursus, MODUS_PAUSAE);
             cursus->tabella.cursor = cursus->tabella.numerus - I;
             frange;
+        casus VORAGO_IUSSUM_REDDE:
+            _rogato_respondere(cursus, VERUM);
+            frange;
+        casus VORAGO_IUSSUM_NEGA:
+            _rogato_respondere(cursus, FALSUM);
+            frange;
         casus VORAGO_IUSSUM_NULLUM:
         ordinarius:
             frange;
@@ -973,7 +1085,8 @@ _tabella_adest (
     redde cursus->modus == MODUS_FINIS
         ? cursus->modi_quadra >= MORAE_FINIS
         : cursus->modus == MODUS_PAUSAE
-            || cursus->modus == MODUS_ELECTIONIS;
+            || cursus->modus == MODUS_ELECTIONIS
+            || cursus->modus == MODUS_REDDENDI;
 }
 
 interior vacuum
@@ -1110,9 +1223,14 @@ _iussa_curare (
         {
             _modum_ponere(cursus, MODUS_LUDI);
         }
+        alioquin si (cursus->modus == MODUS_REDDENDI)
+        {
+            _rogato_respondere(cursus, FALSUM);
+        }
     }
     si (   ligamina_ictum(l, VORAGO_ACTIO_ITERUM)
-        && cursus->modus != MODUS_ELECTIONIS)
+        && cursus->modus != MODUS_ELECTIONIS
+        && cursus->modus != MODUS_REDDENDI)
     {
         _incipere(cursus);
     }
@@ -1315,6 +1433,62 @@ _finem_scribere (
     }
 }
 
+/* textus super scaena: taenia fusca sub eo */
+interior vacuum
+_taeniam_scribere (
+                Cursus* cursus,
+                   i32  y,
+    constans character* textus,
+                   i32  color)
+{
+    i32 latitudo  = (i32)strlen(textus) * VI;
+    i32 x         = (TABULAE_LATITUDO - latitudo) / II;
+
+    delineare_rectangulum_rotundum_plenum(cursus->stilus, x - VI,
+        y - II, latitudo + XII, XII, III, color_ex_rgb(XX, XXV, XXXV));
+    tabula_pixelorum_pingere_chordam(cursus->scriptura, x, y,
+        chorda_ex_literis(textus, cursus->piscina), color);
+}
+
+/* quamdiu tempora non servantur, homo id videt */
+interior vacuum
+_defectum_scribere (
+    Cursus* cursus)
+{
+    si (cursus->defectus && cursus->modus != MODUS_REDDENDI)
+    {
+        _taeniam_scribere(cursus, cursus->modus == MODUS_ELECTIONIS
+            ? II : cursus->ludus.vicit ? XXXVI : XX, cursus->defectus,
+            RGB(CCL, CXC, CX));
+    }
+}
+
+/* quando scriptum sit quod offertur */
+interior vacuum
+_rogatum_scribere (
+    Cursus* cursus)
+{
+    constans LudusExemplar* e = &cursus->exemplar;
+                 character  tempus[LUDUS_EXEMPLAR_TEMPUS_MENSURA];
+                 character  textus[CXXVIII];
+                       i32  color = RGB(CCL, CCL, CCXL);
+
+    _taeniam_scribere(cursus, XXVIII, "Your best times are damaged",
+        RGB(CCL, CXC, CX));
+    _taeniam_scribere(cursus, XLVI, "A backup was found:", color);
+    si (   e->summa.mensura > ZEPHYRUM && e->summa.mensura < L
+        && !chorda_aequalis_literis(e->summa, "settings"))
+    {
+        sprintf(textus, "%.*s", (integer)e->summa.mensura,
+            (constans character*)e->summa.datum);
+        _taeniam_scribere(cursus, LX, textus, color);
+    }
+    ludus_exemplar_tempus_scribere(e->tempus, tempus);
+    sprintf(textus, "Saved %s", tempus);
+    _taeniam_scribere(cursus, LXXIV, textus, color);
+    _taeniam_scribere(cursus, CIX, "Open this backup?", color);
+}
+
 interior vacuum
 _tabellam_pingere (
     Cursus* cursus)
@@ -1328,6 +1502,10 @@ _tabellam_pingere (
     alioquin si (cursus->modus == MODUS_PAUSAE)
     {
         _scribere(cursus, LX, VERUM, "Paused");
+    }
+    alioquin si (cursus->modus == MODUS_REDDENDI)
+    {
+        _rogatum_scribere(cursus);
     }
     alioquin
     {
@@ -1354,7 +1532,8 @@ _scripturam_pingere (
     {
         _sagittam_pingere(cursus, pars);
     }
-    si (cursus->modus != MODUS_ELECTIONIS && !l->vicit)
+    si (   cursus->modus != MODUS_ELECTIONIS
+        && cursus->modus != MODUS_REDDENDI && !l->vicit)
     {
         sprintf(textus, "Left %u   Time ", l->reliquae);
         vorago_tempus_scribere(l->gradus_ludi,
@@ -1403,6 +1582,7 @@ _scripturam_pingere (
         cursus->nuntii_quadra--;
         _scribere(cursus, CLXVI, VERUM, cursus->nuntius);
     }
+    _defectum_scribere(cursus);
     (vacuum)pictrix_tabulam_pingere(cursus->fenestra.pro.pictrix,
         cursus->scriptura, VERUM);
     piscina_reficere(cursus->piscina, nota);
@@ -1502,7 +1682,8 @@ _ansa_fixa (
 {
     dum (_iussa_curare(cursus, o) && !cursus->fractum)
     {
-        si (cursus->modus == MODUS_ELECTIONIS)
+        si (   cursus->modus == MODUS_ELECTIONIS
+            || cursus->modus == MODUS_REDDENDI)
         {
             cursus->modi_quadra++;
         }
@@ -1671,6 +1852,12 @@ _ludere (
         && !o->inscribe && !o->occulta))
     {
         _modum_ponere(cursus, MODUS_ELECTIONIS);
+    }
+    si (   cursus->exemplar.via && cursus->fenestra.initus && !o->dux
+        && !o->acta)
+    {
+        cursus->post_rogatum = cursus->modus;
+        _modum_ponere(cursus, MODUS_REDDENDI);
     }
     si (o->fixus)
     {
