@@ -11,12 +11,12 @@
 #include <string.h>
 
 #define SEDES_INDICUM     "scidulae"
+#define SARCINA_LATINA    "linguae/latina"  /* ex qua radix nota fit */
 #define SERIES_ELECTIONIS 0xE1EC7ULL
 #define NUNTIUS_MANET     5.0f       /* secundae */
 #define NUNTIUS_INTRAT    0.45f
 #define FRONTIS_LATUS     512u
 #define ANTE_GIGANTEM     3.4f       /* ut ambulator_praeda.c */
-#define OCTAVAE           8
 
 /* libri @k lingua, ordine scidularium_visus.h */
 hic_manens constans Lingua LINGUAE_LIBRORUM[SCIDULARII_LIBRI] = {
@@ -29,7 +29,8 @@ hic_manens constans character* constans TITULI[SCIDULARII_LIBRI] = {
 
 /* tintinnum duplex sursum */
 hic_manens constans SonitusParametra SONITUS_CAPTAE = {
-    3.0f, 0.0f, 620.0f, 0.0f, 0.3f, 0.0f, 0.002f, 0.10f, 0.25f, 0.45f
+    3.0f, 0.004f, 0.10f, 0.3f, 0.45f, 660.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+    1.5f, 0.09f, 0.5f, 0.0f, 0.0f, 7000.0f, 0.0f, 0.0f, 0.45f, 0.0f
 };
 
 /* ==================================================
@@ -189,7 +190,7 @@ _radicem_invenire (
                 Cursus* cursus,
     constans character* programma)
 {
-    constans character* sedes = sermo_sarcinam_invenire(SEDES_INDICUM,
+    constans character* sedes = sermo_sarcinam_invenire(SARCINA_LATINA,
         programma, cursus->piscina);
              character* radix;
                    i32  n;
@@ -198,7 +199,7 @@ _radicem_invenire (
     {
         redde NIHIL;
     }
-    n      = (i32)strlen(sedes) - (i32)strlen(SEDES_INDICUM);
+    n      = (i32)strlen(sedes) - (i32)strlen(SARCINA_LATINA);
     radix  = (character*)piscina_allocare(cursus->piscina, n + II);
     si (!radix)
     {
@@ -741,11 +742,13 @@ ambulator_nexus_scidulae_agere (
         /* pars una per quadrum: limen interim videtur */
         (vacuum)scidularium_visum_parare(s->visus);
     }
-    alioquin
+    /* statim post partem ultimam: pictura mensuras suas poscit */
+    s->secundae = ms > C ? 0.1f : (f32)ms / 1000.0f;
+    si (scidularium_visum_paratum(s->visus) && !s->visus->fractum)
     {
         pictrix_magnitudo(cursus->pro.pictrix, &latitudo, &altitudo);
-        scidularium_visum_agere(s->visus, ms > C ? 0.1f
-            : (f32)ms / 1000.0f, latitudo, altitudo);
+        scidularium_visum_agere(s->visus, s->secundae, latitudo,
+            altitudo);
     }
     si (s->visus->exeundum || s->visus->fractum)
     {
@@ -772,7 +775,8 @@ ambulator_nexus_scidulae_pingere (
 
     si (scidularium_visum_paratum(v))
     {
-        scidularium_visum_pingere(v, 0.0f);
+        scidularium_visum_pingere(v, s->secundae);
+        s->secundae = 0.0f;
         redde;
     }
     pictrix_magnitudo(cursus->pro.pictrix, &latitudo, &altitudo);

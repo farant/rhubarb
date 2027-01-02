@@ -56,6 +56,7 @@ nomen structura {
                character  textus[XCVI];
     /* libri */
                      b32  patet;
+                       f32  secundae;       /* gradus ultimi, nondum pictae */
                      b32  tacet;         /* B claudens adhuc tenetur */
 } AmbulatorScidulae;
 

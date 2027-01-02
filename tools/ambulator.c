@@ -7175,7 +7175,7 @@ _valorem_itineri (
     structura {
         constans character* titulus;
                        f64  valor;
-    } numeri[XXVI];
+    } numeri[XXX];
     MemorialisNumeri memorialis;
     i32 n = ZEPHYRUM;
     i32 k;
@@ -7221,6 +7221,12 @@ _valorem_itineri (
     NUMERUM_DARE("charta_licet",
         ambulator_nexus_charta_licet(cursus) ? I : ZEPHYRUM);
     NUMERUM_DARE("velum", cursus->veli_status);
+    NUMERUM_DARE("scidulae", eruditio_verba_numerare(&p->eruditio,
+        LINGUA_LATINA) + eruditio_verba_numerare(&p->eruditio,
+        LINGUA_IAPONICA));
+    NUMERUM_DARE("libri_parati", cursus->scidulae.valet
+        && scidularium_visum_paratum(cursus->scidulae.visus) ? I
+        : ZEPHYRUM);
     NUMERUM_DARE("nox_acta", cursus->pernox.pernox.status);
     NUMERUM_DARE("volat", ambulator_aliger_tenet(&cursus->aliger) ? I
         : ZEPHYRUM);
