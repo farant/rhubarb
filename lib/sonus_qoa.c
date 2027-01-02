@@ -388,8 +388,8 @@ _segmentum_codificare (
       constans s32* valores  = RESIDUA[scala];
     SonusQoaStatus  s        = *status;
                i64  error    = (i64)ZEPHYRUM;
-               i32  altus    = scala;   /* XXXII bita priora */
-               i32  imus     = ZEPHYRUM;
+               i32  altus    = ZEPHYRUM;   /* XXXII bita priora */
+               i32  imus     = scala;
                i32  k;
 
         per (k = ZEPHYRUM; k < numerus; k++)

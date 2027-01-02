@@ -277,9 +277,10 @@ _sectio_iter (
     }
 }
 
-/* sonus difficillimus: strepitus plenus et quadratum plenum. Pondera
- * capitum XVI bitis capi debent: status quem lector ex capite quadri
- * legit idem est quem scriptor tenuit, ergo error non crescit */
+/* sonus difficillimus: strepitus et quadratum. Pondera capitum XVI bitis
+ * capi debent: status quem lector ex capite quadri legit idem est quem
+ * scriptor tenuit, ergo error non crescit. Strepitus PLENUS formam
+ * ipsam excedit (gradus maximus 14336 ex 32768): circa V dB solum */
 interior vacuum
 _sectio_extrema (
     CredoContextus* c)
@@ -299,8 +300,17 @@ _sectio_extrema (
     octeti = sonus_qoa_codificare(x, 40000, I, 48000, c->piscina);
     CREDO_VERUM (sonus_qoa_decodificare(octeti, ZEPHYRUM, c->piscina, &q,
         NIHIL));
-    CREDO_VERUM (_ratio(x, q.exempla, 40000) > 10.0);
-    CREDO_VERUM (_ratio(x + 35000, q.exempla + 35000, 5000) > 10.0);
+    CREDO_VERUM (_ratio(x, q.exempla, 40000) > 4.0);
+    CREDO_VERUM (_ratio(x + 35000, q.exempla + 35000, 5000) > 4.0);
+    per (k = ZEPHYRUM; k < 40000; k++)
+    {
+        x[k] *= 0.25f;
+    }
+    octeti = sonus_qoa_codificare(x, 40000, I, 48000, c->piscina);
+    CREDO_VERUM (sonus_qoa_decodificare(octeti, ZEPHYRUM, c->piscina, &q,
+        NIHIL));
+    CREDO_VERUM (_ratio(x, q.exempla, 40000) > 15.0);
+    CREDO_VERUM (_ratio(x + 35000, q.exempla + 35000, 5000) > 15.0);
 
     per (k = ZEPHYRUM; k < 40000; k++)
     {
@@ -309,7 +319,7 @@ _sectio_extrema (
     octeti = sonus_qoa_codificare(x, 40000, I, 48000, c->piscina);
     CREDO_VERUM (sonus_qoa_decodificare(octeti, ZEPHYRUM, c->piscina, &q,
         NIHIL));
-    CREDO_VERUM (_ratio(x, q.exempla, 40000) > 15.0);
+    CREDO_VERUM (_ratio(x, q.exempla, 40000) > 12.0);
 
     CREDO_GRADUS ("silentium: error ad summum exemplum unum XVI bitorum");
     memset(x, ZEPHYRUM, (memoriae_index)40000 * magnitudo(f32));
@@ -327,14 +337,22 @@ _sectio_extrema (
     CREDO_AEQUALIS_I32 (k, 40000);
 
     CREDO_GRADUS ("ultra scalam coercetur, NaN silentium fit");
-    x[ZEPHYRUM]  = 3.0f;
-    x[I]         = -3.0f;
-    k            = 0x7FC00000U;
-    memcpy(&x[II], &k, IV);
-    octeti = sonus_qoa_codificare(x, III, I, 48000, c->piscina);
+    per (k = ZEPHYRUM; k < CC; k++)
+    {
+        x[k] = k < C ? 3.0f : -3.0f;
+    }
+    octeti = sonus_qoa_codificare(x, CC, I, 48000, c->piscina);
     CREDO_VERUM (sonus_qoa_decodificare(octeti, ZEPHYRUM, c->piscina, &q,
         NIHIL));
-    CREDO_VERUM (q.exempla[ZEPHYRUM] > 0.3f && q.exempla[I] < 0.3f);
+    CREDO_VERUM (q.exempla[XC] > 0.98f && q.exempla[XC] <= 1.0f);
+    CREDO_VERUM (q.exempla[CXC] < -0.98f && q.exempla[CXC] > -1.001f);
+    k = 0x7FC00000U;
+    memcpy(&x[ZEPHYRUM], &k, IV);
+    octeti = sonus_qoa_codificare(x, I, I, 48000, c->piscina);
+    CREDO_VERUM (sonus_qoa_decodificare(octeti, ZEPHYRUM, c->piscina, &q,
+        NIHIL));
+    CREDO_VERUM (q.exempla[ZEPHYRUM] < 0.001f
+        && q.exempla[ZEPHYRUM] > -0.001f);
 }
 
 

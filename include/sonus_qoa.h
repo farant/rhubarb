@@ -22,6 +22,10 @@
  *   f32: plagula tota aut pars prima, mensura eadem ac sonus_wav
  *     (codex / 32767), ergo formae inter se commutantur.
  *
+ * LIMES: gradus residui maximus 14336 est: strepitus albus PLENAE scalae
+ * male servatur (circa V dB); ad quartam scalae partem iam XVI dB, toni
+ * puri ad LXX dB.
+ *
  * CANALES: I .. VIII (specificatio ad XXXI patitur, VIII poscit),
  * intercalati; ordo canalium ut in specificatione (II: L, R).
  *
