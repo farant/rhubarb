@@ -42,11 +42,22 @@
 #include "sonitus.h"
 #include "tituli_schirmi.h"
 
-#define SCIDULARII_LIBRI      II
+#define SCIDULARII_LIBRI      III
 #define SCIDULARII_LOCI_LIBRI (SCIDULARII_PAGINAE * SCIDULARII_LOCULI)
 #define SCIDULARII_TYPARIA    XII      /* picturae tegumenti unius */
 #define SCIDULARII_CHARTAE  VIII    /* intra tabulas */
 #define SCIDULARII_MENSA_NULLA M       /* mensa prima */
+
+/* LIBRI ordine suo. Linguam addere: SCIDULARII_LIBRI, linea in tabula
+ * (lib/scidularium_visus.c), scidulae/LINGUA.stml; ludus linguam ex
+ * titulo agnoscit (ambulator_nexus_scidulae.c) */
+nomen structura {
+    constans character* lingua;     /* ut in scidulae/LINGUA.stml */
+    constans character* nova;       /* nuntius ludi, Anglice */
+} ScidulariumLingua;
+
+externus constans ScidulariumLingua
+    SCIDULARII_LINGUAE[SCIDULARII_LIBRI];
 
 nomen enumeratio {
     SCIDULARII_ACTIO_AGE = ZEPHYRUM,
@@ -115,7 +126,7 @@ nomen vacuum (*ScidulariumSonare)(
                    f32  lucrum,
                    f32  positio);
 
-/* estne @scidula libri @liber (0 Latinus, 1 Iaponicus) lusoris? */
+/* estne @scidula libri @liber (SCIDULARII_LINGUAE) lusoris? */
 nomen b32 (*ScidulariumInventa)(
               vacuum* contextus,
                  i32  liber,
@@ -283,8 +294,8 @@ scidularium_visum_aperturam_ponere (
     ScidulariumVisus* v,
                  i32  apertura);
 
-/* liber @liber statim apertus ubi @locus (pagina * IV + loculus) est, et
- * locus electus */
+/* liber @liber statim apertus ubi @locus (pagina * IV + loculus)
+ * est, et locus electus */
 vacuum
 scidularium_visum_locum_ponere (
     ScidulariumVisus* v,

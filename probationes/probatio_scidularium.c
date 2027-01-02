@@ -294,7 +294,7 @@ _sectio_index (
                   i32  p;
                   i32  k;
 
-    CREDO_GRADUS("ambo indices leguntur");
+    CREDO_GRADUS("indices leguntur");
     si (   !scidularium_indicem_legere(latina, "scidulae/latina.stml",
             c->piscina)
         || !scidularium_indicem_legere(iaponica,
@@ -321,6 +321,34 @@ _sectio_index (
                 iaponica->loculi[p][k].id);
         }
     }
+
+    CREDO_GRADUS("Cambrica: verba eadem, sensus idem, dictum verbum "
+        "suum continet");
+    si (!scidularium_indicem_legere(iaponica, "scidulae/cambrica.stml",
+        c->piscina))
+    {
+        imprimere("%s\n", iaponica->causa);
+        CREDO_CULPA("index Cambricus non legitur");
+        redde;
+    }
+    CREDO_LITERAE_AEQUALES(iaponica->lingua, "cambrica");
+    CREDO_VERUM(latina->paginarum == iaponica->paginarum);
+    per (k = ZEPHYRUM; k < latina->paginarum * SCIDULARII_LOCULI; k++)
+    {
+        constans Scidula* a = scidularium_scidula(latina, k);
+        constans Scidula* b = scidularium_scidula(iaponica, k);
+               character  nota[XL];
+
+        CREDO_LITERAE_AEQUALES(a->id, b->id);
+        CREDO_LITERAE_AEQUALES(a->sensus, b->sensus);
+        sprintf(nota, "[%s|", b->id);
+        CREDO_VERUM(strncmp(b->forma, b->scriptura,
+            strlen(b->scriptura)) == ZEPHYRUM);
+        CREDO_VERUM(b->dictum[ZEPHYRUM] == '\0'
+            || strstr(b->dictum, nota) != NIHIL);
+    }
+    CREDO_VERUM(scidularium_indicem_legere(iaponica,
+        "scidulae/iaponica.stml", c->piscina));
 
     CREDO_GRADUS("via picturae ex sensu");
     CREDO_VERUM(scidularium_viam_picturae(latina, s, II, via));
@@ -388,7 +416,7 @@ interior vacuum
 _sectio_facies (
     CredoContextus* c)
 {
-     constans character* VIAE[II];
+     constans character* VIAE[III];
        ScidulariumIndex* index = (ScidulariumIndex*)piscina_allocare(
            c->piscina, magnitudo(ScidulariumIndex));
       ScidulariumTypi* typi  = (ScidulariumTypi*)piscina_allocare(
@@ -404,6 +432,7 @@ _sectio_facies (
         BIBLIOTHECA_RERUM_AMBITUS), NIHIL);
     VIAE[ZEPHYRUM] = "scidulae/latina.stml";
     VIAE[I] = "scidulae/iaponica.stml";
+    VIAE[II] = "scidulae/cambrica.stml";
     pixela = (i8*)piscina_allocare(c->piscina, 128u * 192u * IV);
     pictura.latitudo = 90u;
     pictura.altitudo = 120u;
@@ -416,7 +445,7 @@ _sectio_facies (
         pictura.pixela[k * IV + II]   = X;
         pictura.pixela[k * IV + III]  = CCLV;
     }
-    per (k = ZEPHYRUM; k < II; k++)
+    per (k = ZEPHYRUM; k < III; k++)
     {
         constans Scidula* s;
                      i32  i;
@@ -446,7 +475,8 @@ _sectio_facies (
         }
 
         CREDO_GRADUS("frons: pictura non mutata, verbum infra");
-        s = scidularium_scidula(index, k == ZEPHYRUM ? IV : III);
+        s = scidularium_scidula(index, k == ZEPHYRUM ? IV : k == I
+            ? III : V);
         CREDO_VERUM(s->lamina);
         CREDO_NECESSE(scidulae_frontem_componere(typi, index, s,
             &pictura, 128u, pixela, c->piscina));
@@ -462,6 +492,31 @@ _sectio_facies (
         CREDO_GRADUS("sine pictura tamen scidula est");
         CREDO_VERUM(scidulae_frontem_componere(typi, index, s, NIHIL,
             128u, pixela, c->piscina));
+
+        CREDO_GRADUS("pictura latior desecatur, non comprimitur");
+        {
+            Imago lata;
+              i32 x;
+
+            lata.latitudo = 120u;
+            lata.altitudo = 120u;
+            lata.pixela    = (i8*)piscina_allocare(c->piscina, 120u
+                * 120u * IV);
+            per (i = ZEPHYRUM; i < 120u * 120u; i++)
+            {
+                x = i % 120u;
+                lata.pixela[i * IV]        = x < X || x >= 110u
+                    ? ZEPHYRUM : CC;
+                lata.pixela[i * IV + I]    = ZEPHYRUM;
+                lata.pixela[i * IV + II]   = ZEPHYRUM;
+                lata.pixela[i * IV + III]  = CCLV;
+            }
+            CREDO_NECESSE(scidulae_frontem_componere(typi, index, s,
+                &lata, 128u, pixela, c->piscina));
+            /* margo V pixelorum; margines atri quindenis absunt */
+            CREDO_VERUM(pixela[(80u * 128u + 7u) * IV] == CC);
+            CREDO_VERUM(pixela[(80u * 128u + 120u) * IV] == CC);
+        }
 
         CREDO_GRADUS("tergum scriptum");
         CREDO_NECESSE(scidulae_tergum_componere(typi, index, s, 128u,

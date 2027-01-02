@@ -276,6 +276,56 @@ _scribere (
  * Frons
  * ================================================== */
 
+/* pars media forma data: margines aequaliter desecantur, ne pictura
+ * comprimatur. Memoria deficiente pictura integra */
+interior Imago
+_desecare (
+    constans Imago* fons,
+               i32  latitudo,
+               i32  altitudo,
+           Piscina* officina)
+{
+    Imago i = *fons;
+      i32 x0;
+      i32 y0;
+      i32 y;
+
+    si (   !fons->pixela || latitudo == ZEPHYRUM || altitudo == ZEPHYRUM
+        || fons->latitudo == ZEPHYRUM || fons->altitudo == ZEPHYRUM)
+    {
+        redde i;
+    }
+    si ((i64)fons->latitudo * altitudo > (i64)fons->altitudo * latitudo)
+    {
+        i.latitudo = (i32)((i64)fons->altitudo * latitudo / altitudo);
+    }
+    alioquin
+    {
+        i.altitudo = (i32)((i64)fons->latitudo * altitudo / latitudo);
+    }
+    si (   i.latitudo == ZEPHYRUM || i.altitudo == ZEPHYRUM
+        || (i.latitudo == fons->latitudo && i.altitudo
+               == fons->altitudo))
+    {
+        redde *fons;
+    }
+    i.pixela = (i8*)piscina_conari_allocare(officina,
+        (memoriae_index)i.latitudo * i.altitudo * IV);
+    si (!i.pixela)
+    {
+        redde *fons;
+    }
+    x0 = (fons->latitudo - i.latitudo) / II;
+    y0 = (fons->altitudo - i.altitudo) / II;
+    per (y = ZEPHYRUM; y < i.altitudo; y++)
+    {
+        memcpy(i.pixela + (memoriae_index)y * i.latitudo * IV,
+            fons->pixela + ((memoriae_index)(y0 + y) * fons->latitudo
+                + x0) * IV, (memoriae_index)i.latitudo * IV);
+    }
+    redde i;
+}
+
 /* ad mensuram datam: maior minuitur; minor (raro) proximis pixelis
  * augetur. pixela NIHIL si memoria deest */
 interior Imago
@@ -327,7 +377,8 @@ _picturam_ponere (
                  i32  latitudo,
                  i32  altitudo)
 {
-    Imago i = _aptare(pictura, latitudo, altitudo, t->officina);
+    Imago media  = _desecare(pictura, latitudo, altitudo, t->officina);
+    Imago i      = _aptare(&media, latitudo, altitudo, t->officina);
       i32 x;
       i32 y;
 

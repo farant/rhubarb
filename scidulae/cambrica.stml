@@ -1,0 +1,158 @@
+<!-- scidulae/cambrica.stml - scidulae linguae Cambricae (lector
+     lib/scidularium_index.c). Genera et plurales ex Wiktionario Anglico
+     et Cambrico probata, 2027-01-02. Scriptura forma lexici est; dicta
+     ex linguae/cambrica/vicani.tsv sumpta, ubi verbum initium mutat
+     (bara, fara; tŷ, nhŷ). Ordo thematum idem ac in latina.stml. -->
+<scidularium lingua="cambrica" titulus="Cymraeg"
+             fons="linguae/latina/latina.ttf" folia="6"
+             picturae="cambrica/welsh-"
+             corium="0.012 0.052 0.026" charta="0.940 0.930 0.870">
+  <pagina thema="cibi">
+    <scidula id="malum" scriptura="afal"
+             forma="afal m., pl. afalau" sensus="apple"
+             status="inventa"/>
+    <scidula id="carota" scriptura="moronen"
+             forma="moronen f., pl. moron" sensus="carrot"
+             status="inventa"/>
+    <scidula id="panis" scriptura="bara"
+             forma="bara m." sensus="bread"
+             status="inventa">
+      <dictum
+        scriptura="[emere|Brynoch] chi [panis|fara]?"
+        sensus="Did you buy bread?" quis="a villager"/>
+    </scidula>
+    <scidula id="piscis" scriptura="pysgodyn"
+             forma="pysgodyn m., pl. pysgod" sensus="fish"
+             status="inventa">
+      <dictum
+        scriptura="[piscis|Pysgod] eto?"
+        sensus="Fish again?" quis="a villager"/>
+    </scidula>
+  </pagina>
+  <pagina thema="animalia">
+    <scidula id="melis" scriptura="mochyn daear"
+             forma="mochyn daear m., pl. moch daear" sensus="badger"
+             status="inventa"/>
+    <scidula id="corvus" scriptura="brân"
+             forma="brân f., pl. brain" sensus="crow"
+             status="inventa" lamina="verum">
+      <dictum
+        scriptura="Mae’r [corvus|brain] bob amser yn dweud “[cras|yfory]”."
+        sensus="The crows always say “tomorrow”." quis="a villager"/>
+    </scidula>
+    <scidula id="equus" scriptura="ceffyl"
+             forma="ceffyl m., pl. ceffylau" sensus="horse"
+             status="inventa"/>
+    <scidula id="ovis" scriptura="dafad"
+             forma="dafad f., pl. defaid" sensus="sheep"
+             status="inventa"/>
+  </pagina>
+  <pagina thema="tempestas">
+    <scidula id="aqua" scriptura="dŵr"
+             forma="dŵr m., pl. dyfroedd" sensus="water"
+             status="inventa">
+      <dictum
+        scriptura="Mae [aqua|dŵr] y [puteus|ffynnon] yn oer."
+        sensus="The water of the well is cold." quis="a villager"/>
+    </scidula>
+    <scidula id="ignis" scriptura="tân"
+             forma="tân m., pl. tanau" sensus="fire"
+             status="inventa">
+      <dictum
+        scriptura="Mae [ferrum|haearn] yn meddalu yn y [ignis|tân]."
+        sensus="Iron softens in the fire." quis="the smith"/>
+    </scidula>
+    <scidula id="pluvia" scriptura="glaw"
+             forma="glaw m., pl. glawogydd" sensus="rain"
+             status="inventa">
+      <dictum
+        scriptura="Mae hi’n bwrw [pluvia|glaw]."
+        sensus="It’s raining." quis="a villager"/>
+    </scidula>
+    <scidula id="ventus" scriptura="gwynt"
+             forma="gwynt m., pl. gwyntoedd" sensus="wind"
+             status="inventa">
+      <dictum
+        scriptura="Mae’r [ventus|gwynt] yn oer."
+        sensus="The wind is cold." quis="a villager"/>
+    </scidula>
+  </pagina>
+  <pagina thema="natura">
+    <scidula id="nox" scriptura="nos"
+             forma="nos f., pl. nosweithiau" sensus="night"
+             status="inventa">
+      <dictum
+        scriptura="[nox|Nos] da."
+        sensus="Good night." quis="a villager"/>
+    </scidula>
+    <scidula id="flos" scriptura="blodyn"
+             forma="blodyn m., pl. blodau" sensus="flower"
+             status="inventa"/>
+    <scidula id="glans" scriptura="mesen"
+             forma="mesen f., pl. mes" sensus="acorn"
+             status="inventa"/>
+    <scidula id="antrum" scriptura="ogof"
+             forma="ogof f., pl. ogofâu" sensus="cave"
+             status="inventa"/>
+  </pagina>
+  <pagina thema="oppidum">
+    <scidula id="domus" scriptura="tŷ"
+             forma="tŷ m., pl. tai" sensus="house"
+             status="inventa">
+      <dictum
+        scriptura="Dyma fy [domus|nhŷ] i."
+        sensus="This is my house." quis="a villager"/>
+    </scidula>
+    <scidula id="ecclesia" scriptura="eglwys"
+             forma="eglwys f., pl. eglwysi" sensus="church"
+             status="inventa">
+      <dictum
+        scriptura="Dyma’r [ecclesia|eglwys]."
+        sensus="This is the church." quis="a villager"/>
+    </scidula>
+    <scidula id="porta" scriptura="porth"
+             forma="porth m., pl. pyrth" sensus="gate"
+             status="inventa">
+      <dictum
+        scriptura="Mae’r [porta|porth] hwn yn hen."
+        sensus="This gate is old." quis="a villager"/>
+    </scidula>
+    <scidula id="puteus" scriptura="ffynnon"
+             forma="ffynnon f., pl. ffynhonnau" sensus="well"
+             status="inventa">
+      <dictum
+        scriptura="Mae [aqua|dŵr] y [puteus|ffynnon] yn oer."
+        sensus="The water of the well is cold." quis="a villager"/>
+    </scidula>
+  </pagina>
+  <pagina thema="viae">
+    <scidula id="via" scriptura="ffordd"
+             forma="ffordd f., pl. ffyrdd" sensus="road"
+             status="inventa">
+      <dictum
+        scriptura="Mae’r [via|ffordd] yn hir."
+        sensus="The road is long." quis="a traveller"/>
+    </scidula>
+    <scidula id="pons" scriptura="pont"
+             forma="pont f., pl. pontydd" sensus="bridge"
+             status="inventa"/>
+    <scidula id="campana" scriptura="cloch"
+             forma="cloch f., pl. clychau" sensus="bell"
+             status="inventa"/>
+    <scidula id="epistula" scriptura="llythyr"
+             forma="llythyr m., pl. llythyrau" sensus="letter"
+             status="inventa"/>
+  </pagina>
+  <pagina thema="instrumenta">
+    <scidula id="ferrum" scriptura="haearn"
+             forma="haearn m., pl. heyrn" sensus="iron"
+             status="inventa">
+      <dictum
+        scriptura="Mae’r [ferrum|haearn] yn goch."
+        sensus="The iron is red." quis="the smith"/>
+    </scidula>
+    <scidula id="gladius" scriptura="cleddyf"
+             forma="cleddyf m., pl. cleddyfau" sensus="sword"
+             status="inventa"/>
+  </pagina>
+</scidularium>
