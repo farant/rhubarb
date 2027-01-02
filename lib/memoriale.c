@@ -315,7 +315,7 @@ _titulum_copiare (
     locus[TITULI_MENSURA - I] = '\0';
 }
 
-/* numerus tituli, primo usu scriptus. MEMORIALIS_TITULI: tabula plena */
+/* numerus tituli, primo usu scriptus. MEMORIALIS_TITULI: plena */
 interior i32
 _titulus (
              Memoriale* m,

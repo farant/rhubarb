@@ -325,15 +325,17 @@ _hostes (
     constans Pugna* pugna,
                f32  radius)
 {
-    s32 numerus = ZEPHYRUM;
-    i32 k;
+    constans PugnaCreatura* c;
+                       s32  numerus = ZEPHYRUM;
+                       f32  d_x;
+                       f32  d_z;
+                       i32  k;
 
     per (k = ZEPHYRUM; pugna && k < PUGNA_CREATURAE; k++)
     {
-        constans PugnaCreatura* c  = &pugna->creaturae[k];
-        f32 d_x                    = c->x - pugna->athletae[ZEPHYRUM].x;
-        f32 d_z                    = c->z - pugna->athletae[ZEPHYRUM].z;
-
+        c    = &pugna->creaturae[k];
+        d_x  = c->x - pugna->athletae[ZEPHYRUM].x;
+        d_z  = c->z - pugna->athletae[ZEPHYRUM].z;
         si (   c->adest && !c->aliena && (radius < 0.0f
             || d_x * d_x + d_z * d_z < radius * radius))
         {

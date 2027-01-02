@@ -59,11 +59,11 @@ structura Opifices {
                    i32  titulorum;
                    i32  missa_tituli[OPIFICES_TITULI_MAXIMI + I];
                                        /* ultimus: sine titulo */
-        OpificisMessis  messes[OPIFICES_OPERA_MAXIMA];
-                   i32  messium;
-                   i32  messium_haustae;
-               b32  summissi;     /* quod usor petivit */
-               b32  nunc_summissi;
+        OpificisMessis messes[OPIFICES_OPERA_MAXIMA];
+                   i32 messium;
+                   i32 messium_haustae;
+                   b32 summissi;     /* quod usor petivit */
+                   b32 nunc_summissi;
     /* omnia infra sub sera */
                b32  claudendum;
                i32  numerati;     /* fila quae numerum acceperunt */
@@ -486,19 +486,19 @@ opifices_mittere (
         free(copia);
         redde ZEPHYRUM;
     }
-    o->generatio = o->generatio % GENERATIO_MAXIMA + I;
-    p->generatio = o->generatio;
-    p->abiectum = FALSUM;
-    p->opus = opus;
-    p->ingressus = copia;
-    p->piscinae_magnitudo = piscinae_magnitudo;
-    tituli = _index_tituli(o, opus);
+    o->generatio           = o->generatio % GENERATIO_MAXIMA + I;
+    p->generatio           = o->generatio;
+    p->abiectum            = FALSUM;
+    p->opus                = opus;
+    p->ingressus           = copia;
+    p->piscinae_magnitudo  = piscinae_magnitudo;
+    tituli                 = _index_tituli(o, opus);
     p->titulus = tituli < OPIFICES_TITULI_MAXIMI
         ? o->tituli[tituli].titulus : "opus";
-    p->ordinalis = ++o->missa_tituli[tituli];
-    p->piscina = NIHIL;
-    p->exitus = NIHIL;
-    tessera = p->generatio * OPIFICES_OPERA_MAXIMA + index;
+    p->ordinalis  = ++o->missa_tituli[tituli];
+    p->piscina    = NIHIL;
+    p->exitus     = NIHIL;
+    tessera       = p->generatio * OPIFICES_OPERA_MAXIMA + index;
     o->numeri.missa++;
     si (o->operarii == ZEPHYRUM)
     {
