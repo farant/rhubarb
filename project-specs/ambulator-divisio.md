@@ -1,76 +1,141 @@
 # Splitting tools/ambulator.c
 
-Agreed 2026-12-31. The walker's main file has about 14,000 lines and 340
-functions, and nearly every branch changes it. Of the last 38 merges, 19
-conflicted, in 150 places; the worst were the structs (20), the option
-reader (15), the step (14) and the usage text (11).
+The walker's main file had about 14,000 lines and 340 functions, and
+nearly every branch changed it. Since 2027-01-02 each feature's connecting
+code has a file of its own and the main file has about 8,700 lines. This
+page says where things are, how to add a feature, and how a branch written
+before the split is carried over.
 
-## Goal
+## Where things are
 
-Each feature's connecting code gets a file of its own. The walker keeps
-`principale`, its loop and the order of the calls. Libraries, not a
-framework: no hidden registration, no callback table that runs the loop.
+`ambulator_nexus_X` holds the functions of feature X that need the
+walker's state, with its options. The feature's logic stays in the
+`ambulator_X` and kit modules.
 
-## Shape
+| Feature | File |
+|---|---|
+| Start menu, stone garden | `ambulator_nexus_electio` |
+| Opening, writing and closing the save | `ambulator_nexus_servata` |
+| Ground, walking window, island | `ambulator_nexus_terrenum` |
+| Castles | `ambulator_nexus_castella` |
+| Rivers, falls, lakes, sea | `ambulator_nexus_aquae` |
+| Granite, schist, tuff, loose rocks | `ambulator_nexus_petrae` |
+| Town and villagers | `ambulator_nexus_oppidum` |
+| Houses one can enter | `ambulator_nexus_conclavia` |
+| Dungeon gates and dungeons | `ambulator_nexus_antra` |
+| Fighting, ranged weapons, seedlings | `ambulator_nexus_pugna` |
+| Surfing and rings | `ambulator_nexus_unda` |
+| Flying machine | `ambulator_nexus_aliger` |
+| Climbing | `ambulator_nexus_scansio` |
+| Sheep | `ambulator_nexus_oves` |
+| Birds, crows, fireflies | `ambulator_nexus_alites` |
+| Carved stones, letters, words | `ambulator_nexus_stelae` |
+| Map | `ambulator_nexus_charta` |
+| Merchants' camps | `ambulator_nexus_castra` |
+| Command wheel | `ambulator_nexus_rota` |
+| Touch screen | `ambulator_nexus_tactus` |
+| Game recording | `ambulator_nexus_memoriale` |
+| Cape, feet, outfit | `ambulator_nexus_persona` |
 
-- `ambulator_nexus_X` (layer `ludus`): the functions of feature X that
-  need the walker's state. The feature's logic stays in the existing
-  `ambulator_X` and kit modules.
-- `ambulator_cursus.h`: the struct `Cursus` and a small common part
-  (`ambulator`, `pro`, `piscina`, `terra`, `constitutio`,
-  `possessiones`, hour and season, `tempus`). A feature's own state
-  becomes one member struct declared by the feature.
-  `ambulator_nexus_oves` is the pattern: the header names the walker's
-  struct only as `structura Cursus`, the C file includes
-  `ambulator_cursus.h`.
-- Options: each feature declares a table (name, kind, limits, default,
-  target field, help line); the walker lists the tables, one line each.
-- Touch input (the walker on the iPhone, `claude/ambulator-iphone`) plugs in
-  after the split as a feature of its own: its layout, struct and options
-  live in an `ambulator_nexus_X` file. Where the loop calls it is settled
-  when it is wired in.
-- The save format does not change.
-- Neighbouring one-line entries of two branches simply keep both.
+These have only their options in a file of their own, and their code is
+still in `tools/ambulator.c`, because it causes no conflicts: drawing
+(`_pictura`), time of day and season (`_tempus`), wind and falling leaves
+(`_aura`), sound (`_sonus`), reports (`_relatio`), travellers and roads
+(`_viae`), questions from outside (`_rogationes`), the asset workshop
+(`_officina`).
 
-`ambulator-divisio.tabula` lists every function with its step and its new
-file. `tools/ambulator_rami.sh -probare` checks it against the source;
-`tools/ambulator_rami.sh BRANCH` lists what a branch changes per function
-and where that function goes.
+`ambulator_cursus.h` has the struct `Cursus` and the small functions that
+several features share. `ambulator_optiones.h` has all start options.
+`tools/ambulator.c` keeps `principale`, the loop and the order of calls.
 
-## Steps
+## Rules
 
-| Step | What | Lines |
+- Libraries, not a framework: no hidden registration, and no table of
+  callbacks that runs the loop. Whoever reads the step sees every call.
+- A feature's header names the walker only as `structura Cursus;`. Its C
+  file includes `ambulator_cursus.h`. Another feature's functions are
+  called through that feature's header.
+- What another game could use goes into a kit module (`supellex`), not
+  into `ambulator_nexus_X`.
+- When two branches add neighbouring lines to a list, keep both.
+
+## Adding a feature
+
+Example: surfing (`ambulator_nexus_unda`). It touches these places; a
+smaller feature leaves some out.
+
+1. **Files.** `include/ambulator_nexus_unda.h` and
+   `lib/ambulator_nexus_unda.c`. Name the module in `strata.stml` (layer
+   `ludus`, family of the walker) and in `docs/ginger-ale.md`; then
+   `tools/strata.sh` must report no faults.
+2. **State.** One member in `Cursus`, of a struct the feature declares:
+   `AmbulatorUnda unda;`.
+3. **Options.** A table in the feature's C file, and two lines elsewhere:
+
+   ```c
+   hic_manens constans OptioLudi OPTIONES[] = {
+       { "-circuli", OPTIO_LONGUS, offsetof(OptionesUndae, circuli),
+         "0", "3", "1", "N",
+         "rings for the earth wave; 2 and 3 are tests" }
+   };
+   ```
+
+   `OptionesUndae unda;` in `Optiones` (`ambulator_optiones.h`), and
+   `partes[n++] = ambulator_nexus_unda_optiones(&o->unda);` in `_partes`
+   (`lib/ambulator_optiones.c`). Range check, default and help text come
+   from the table.
+4. **Step.** One line in the walker's step in `tools/ambulator.c`, at the
+   place where the order needs it (see "Order that must not change"):
+
+   ```c
+   eventa = ambulator_nexus_unda_curare(cursus, ms) || eventa;
+   ```
+
+   The call stands left of `||`, or it is skipped when something else
+   already happened. It returns whether the picture must be drawn again.
+5. **Keys.** One `si` in `_eventum_tractare`; the function returns VERUM
+   when it used the key: `ambulator_nexus_unda_clavem(cursus, e)`. What
+   comes earlier wins. Gamepad buttons go the same way through
+   `_moderamina_haurire`, with a function `..._notitiam`. Check
+   `docs/ginger-ale.md` and the message file before taking a button.
+6. **Command wheel.** A command and its picture beside the others, one
+   `rota_addere(r, "Surf", ICON_UNDAE, reason, IUSSUM_UNDA)` in
+   `_iussa_rotae_ponere` (`lib/ambulator_nexus_rota.c`), and one `casus`
+   in `_iussum_rotae_perficere` (`tools/ambulator.c`). `reason` is the
+   short text why it is not possible now, or NIHIL. Ten commands fit
+   (`ROTAE_IUSSA_MAXIMA`); nine are taken.
+7. **Drawing.** Bodies in the world are added in `_scaenam_pingere`, texts
+   and panels in `_per_machinam_pingere`, before `_velum_pingere`. In
+   dungeons, houses, the garden and the start menu that function returns
+   earlier: a panel that must show there needs a call in each.
+8. **Save.** Only what must outlive the run. Reserve the next step in the
+   message file first. Then a member in `Possessiones`, a value in
+   `VALORES`, one line each in `_legere` and `possessiones_servare`
+   (`lib/possessiones.c`), and `POSSESSIONES_GRADUS` plus one. Never
+   change the form of a value that exists: an older build must still read
+   its own. After a change worth keeping, call
+   `ambulator_nexus_servata_condere(cursus)`.
+9. **End.** What owns graphics memory is released in `_finire` before the
+   renderer closes.
+10. **Proof.** A test of the logic without the walker, a scene in
+    `tools/itineraria/scaenae.txt`, and `-signatura FILE` twice with the
+    same result. New behaviour stays off behind its option until Fran has
+    tried it.
+
+## Carrying an older branch over
+
+`ambulator-divisio.tabula` lists the functions that are still in
+`tools/ambulator.c`, with the file each would go to. What is not in the
+list has moved. `tools/ambulator_rami.sh -probare` checks the list
+against the source; `tools/ambulator_rami.sh BRANCH` shows what a branch
+changes per function. Merge the version from before a move first, then the
+move; take the moved version of `tools/ambulator.c` and put the branch's
+own lines into the new file. A new function in `tools/ambulator.c` needs
+an entry in the list.
+
+| Moved | Before | After |
 |---|---|---|
-| 0 | Proof: checksum, save comparison, scenes, this table | adds only |
-| 1 | Option tables | 900 |
-| 2 | Shared header, common struct | 600 |
-| 3 | Map, sheep, stones, houses, flying and surfing (one merge each) | 700 |
-| 4 | Birds, crows, fireflies | 400 |
-| 5 | Camp and wheel | 310 |
-| 6 | Town, villagers, talking | 480 |
-| 7 | Dungeons and doorways | 480 |
-| 8 | Combat and skills | 380 |
-| 9 | Start menu and saving | 570 |
-| 10 | Terrain and water, in three merges, late | 1300 |
-| 11 | Drawing, time, reports: as needed | rest |
-
-Steps 1 and 2 run in one go while no other branch merges. Each step is a
-pure move in a commit of its own. Suspected bugs are reported, never fixed
-in a move. For each step the hashes before and after are written down, so
-that a waiting branch merges up to "before", takes "after", and carries
-its own changes over with `ambulator_rami.sh`.
-
-## Proof for each step
-
-1. Same options, `-passus 0 -signatura FILE`: identical files.
-2. The save written by both runs: `bin/servata_conferre` says `idem`.
-3. The fixed pictures of the walker and the other games: no pixel
-   differs.
-4. The tour of the playtest build (scenes, keys, gamepad) passes.
-5. Frame time is not worse.
-
-Not covered: sound, dust and leaves, companions, camps between frames,
-and how the game feels.
+| Saving, menu, water, rock, terrain, castles | 9a405cc03 | 86fe77e77 |
 
 ## Order that must not change
 
@@ -83,3 +148,17 @@ and how the game feels.
 - Birds, fight, surfing and flying run before the character moves;
   houses giving way, villagers and the saved day after it.
 - `eventa = _x() || eventa` always calls `_x`.
+
+## Proof of a move
+
+A move is a commit of its own, with nothing else in it. Suspected bugs are
+reported, never fixed in a move. Against the version before it:
+
+1. Same options with a fixed step and `-signatura FILE`: same files.
+2. The saves both versions write: `bin/servata_conferre` says `idem`, also
+   for old saves, a new character and a run that was killed.
+3. The fixed pictures: no pixel differs. Where a scene does not show the
+   moved code, add one that does.
+4. The robot tour passes. Frame time is not worse.
+
+Not covered: sound, dust and leaves, and how the game feels.

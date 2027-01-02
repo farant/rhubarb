@@ -41,6 +41,10 @@ games without the walker:
 - `probationes/probatio_statua_locatae.c`, section `pictura`: the
   smallest drawing of a scene.
 
+The walker itself is split by feature into `ambulator_nexus_X`. To add a
+feature to it (options, step, keys, wheel, drawing, save), follow
+`project-specs/ambulator-divisio.md`.
+
 For a complete second game, read `saltator`: a side-on platformer with
 levels in text files, live level editing, sound, saved games and a
 settings table, all without the walker. Start in `tools/saltator.c`; its
