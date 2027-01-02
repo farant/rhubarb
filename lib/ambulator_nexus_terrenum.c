@@ -530,9 +530,11 @@ ambulator_nexus_terrenum_curare (
     aliena = ambulator_castra_curare(&cursus->castra,
         &cursus->regio_limacum, gressus_x, gressus_z);
     commentarius_finire(cursus->notae);
-    si (!cursus->castra.index.quaeritur)
+    si (   !cursus->castra.index.quaeritur
+        || cursus->electio_ponit != ZEPHYRUM)
     {
-        /* quaestiones pretiosae: numquam ambae eodem quadro */
+        /* quaestiones pretiosae: numquam ambae eodem quadro, nisi sub
+         * velo nigro: ibi antra exspectantur */
         commentarius_incipere(cursus->notae, "quaerere: antra");
         aliena = ambulator_antra_curare(&cursus->antra,
             &cursus->regio_limacum, gressus_x, gressus_z) || aliena;
@@ -588,8 +590,11 @@ ambulator_nexus_terrenum_curare (
             cursus->terra.opifices, x, z);
         commentarius_finire(cursus->notae);
         commentarius_incipere(cursus->notae, "terra longinqua");
+        /* sub velo nigro foramen statim ad metam it: postea terra
+         * longinqua super propinquam iam structam manet dum crescit */
         terrenum_vivum_longe_curare(&cursus->terra, x, z, nunc,
-            cursus->transitus);
+            cursus->saltus_pendet || cursus->velum > 0.0f ? 0.0f
+                : cursus->transitus);
         commentarius_finire(cursus->notae);
         commentarius_incipere(cursus->notae, "schisti longe");
         ambulator_schisti_procul_curare(&cursus->schisti, x, z,

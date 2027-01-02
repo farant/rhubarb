@@ -406,6 +406,31 @@ antra_quieta (
     redde VERUM;
 }
 
+b32
+antra_circa_nota (
+    constans Antra* a,
+               f32  x,
+               f32  z,
+               f32  radius)
+{
+    s32 c_x;
+    s32 c_z;
+
+    per (c_z = _cella(z - radius); c_z <= _cella(z + radius); c_z++)
+    {
+        per (c_x = _cella(x - radius); c_x <= _cella(x + radius); c_x++)
+        {
+            constans AntrumCella* c = &a->cellae[_locus(c_x, c_z)];
+
+            si (!c->lecta || c->cella_x != c_x || c->cella_z != c_z)
+            {
+                redde FALSUM;
+            }
+        }
+    }
+    redde VERUM;
+}
+
 constans Antrum*
 antra_proximum (
     constans Antra* a,

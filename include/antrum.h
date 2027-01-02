@@ -103,6 +103,15 @@ b32
 antra_quieta (
     constans Antra* a);
 
+/* cellae omnes quas quadratum circa (x, z), @radius in quamque partem,
+ * tangit iam lectae sunt: os novum ibi iam non apparebit */
+b32
+antra_circa_nota (
+    constans Antra* a,
+               f32  x,
+               f32  z,
+               f32  radius);
+
 /* os proximum ex lectis, aut NIHIL */
 constans Antrum*
 antra_proximum (

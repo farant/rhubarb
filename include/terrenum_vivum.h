@@ -142,6 +142,15 @@ terrenum_vivum_prope_curare (
               f32  gressus_x,
               f32  gressus_z);
 
+/* quam longe a (x, z) in quamque partem tesserae propinquae OMNES
+ * vivant, unitates: latus proximum quadrati. 0: nulla terra, aut
+ * tessera ipsa deest */
+f32
+terrenum_vivum_propinqua_usque (
+    constans TerrenumVivum* v,
+                       f32  x,
+                       f32  z);
+
 /* opera filorum nondum messa */
 i32
 terrenum_vivum_opera_pendentia (
