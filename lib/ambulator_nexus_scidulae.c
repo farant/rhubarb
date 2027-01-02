@@ -214,6 +214,33 @@ _radicem_invenire (
     redde radix;
 }
 
+interior vacuum
+_seminare (
+    AmbulatorScidulae* s,
+                  i64  semen)
+{
+    scidulae_praedam_incipere(&s->terrae, semen);
+    scidulae_praedam_incipere(&s->antri, semen + I);
+    sors_seminare(&s->sors, semen, SERIES_ELECTIONIS);
+}
+
+/* mundus idem semper eodem semine incipit: sors ergo ex hora primi
+ * gradus quoque pendet, ne quisque ludus eandem scidulam primam det.
+ * Passu fixo tempus ludi certum est, et series eadem */
+interior vacuum
+_sortem_miscere (
+    Cursus* cursus)
+{
+    AmbulatorScidulae* s = &cursus->scidulae;
+
+    si (!s->mixta)
+    {
+        s->mixta = VERUM;
+        _seminare(s, s->semen ^ ((i64)ambulator_nunc(cursus)
+            * (i64)2654435761u));
+    }
+}
+
 vacuum
 ambulator_nexus_scidulae_parare (
                 Cursus* cursus,
@@ -223,9 +250,8 @@ ambulator_nexus_scidulae_parare (
            AmbulatorScidulae* s = &cursus->scidulae;
     ScidulariumVisusOptiones  o;
 
-    scidulae_praedam_incipere(&s->terrae, semen);
-    scidulae_praedam_incipere(&s->antri, semen + I);
-    sors_seminare(&s->sors, semen, SERIES_ELECTIONIS);
+    s->semen = semen;
+    _seminare(s, semen);
     memset(&o, ZEPHYRUM, magnitudo(o));
     o.radix        = _radicem_invenire(cursus, programma);
     o.pictrix      = cursus->pro.pictrix;
@@ -284,6 +310,7 @@ ambulator_nexus_scidulae_gradui (
     {
         redde;
     }
+    _sortem_miscere(cursus);
     si (g->victus)
     {
         constans PugnaCreatura* c = &pugna->creaturae[g->gigas.index];
@@ -324,6 +351,7 @@ _gradus_hypogei (
                         f32  locus[III];
                constans f32* gigas = NIHIL;
 
+    _sortem_miscere(cursus);
     si (locus_novus)
     {
         scidulae_praedam_colligere(&s->antri);

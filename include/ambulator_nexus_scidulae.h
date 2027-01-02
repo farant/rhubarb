@@ -44,6 +44,8 @@ nomen structura {
            PraedaPictura  pictura;
                      b32  pingitur;
                     Sors  sors;          /* quae scidula */
+                     i64  semen;
+                     b32  mixta;         /* sors iam hora mixta */
         ScidulariumVisus* visus;
              SonusBrevis  soni[SCIDULARII_SONI];
              SonusBrevis  sonus_captae;
