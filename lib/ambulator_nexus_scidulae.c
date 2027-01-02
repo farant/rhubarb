@@ -49,6 +49,21 @@ _lingua_libri (
     redde (Lingua)k;
 }
 
+i32
+ambulator_nexus_scidulae_numerus (
+    constans Cursus* cursus)
+{
+    i32 summa = ZEPHYRUM;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < SCIDULARII_LIBRI; k++)
+    {
+        summa += eruditio_verba_numerare(
+            &cursus->possessiones.eruditio, _lingua_libri(k));
+    }
+    redde summa;
+}
+
 interior chorda
 _id (
     constans Scidula* scidula)

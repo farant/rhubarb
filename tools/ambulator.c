@@ -5675,9 +5675,7 @@ _valorem_itineri (
     NUMERUM_DARE("charta_licet",
         ambulator_nexus_charta_licet(cursus) ? I : ZEPHYRUM);
     NUMERUM_DARE("velum", cursus->veli_status);
-    NUMERUM_DARE("scidulae", eruditio_verba_numerare(&p->eruditio,
-        LINGUA_LATINA) + eruditio_verba_numerare(&p->eruditio,
-        LINGUA_IAPONICA));
+    NUMERUM_DARE("scidulae", ambulator_nexus_scidulae_numerus(cursus));
     NUMERUM_DARE("gigas", cursus->pugna.gigas.gigas.adest ? I
         : ZEPHYRUM);
     NUMERUM_DARE("libri_parati", cursus->scidulae.valet
