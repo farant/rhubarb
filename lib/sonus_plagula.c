@@ -5,8 +5,8 @@
 #include <stdio.h>
 #include <string.h>
 
-/* WAV prior; eadem exspectata nominatur ubi nulla est */
-hic_manens constans character* constans FORMAE[II] = { "wav", "qoa" };
+/* QOA prior; WAV exspectata nominatur ubi nulla est */
+hic_manens constans character* constans FORMAE[II] = { "qoa", "wav" };
 
 b32
 sonus_plagulam_in_directorio_invenire (
@@ -31,7 +31,7 @@ sonus_plagulam_in_directorio_invenire (
             redde VERUM;
         }
     }
-    sprintf(via, "%s/%s.%s", directorium, fons, FORMAE[ZEPHYRUM]);
+    sprintf(via, "%s/%s.%s", directorium, fons, FORMAE[I]);
     redde FALSUM;
 }
 
@@ -66,7 +66,7 @@ sonus_plagulam_invenire (
     {
         redde VERUM;
     }
-    sprintf(propria, "soni/%s.%s", fons, FORMAE[ZEPHYRUM]);
+    sprintf(propria, "soni/%s.%s", fons, FORMAE[I]);
     redde bibliotheca_rerum_invenire(bibliotheca,
         BIBLIOTHECA_RERUM_COMMUNIA, propria, NIHIL, via, mensura);
 }

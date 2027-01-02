@@ -1,5 +1,5 @@
 /* probatio_sonus_plagula.c - plagula soni WAV aut QOA
- * (include/sonus_plagula.h): WAV vincit, QOA sola sufficit, forma ex
+ * (include/sonus_plagula.h): QOA vincit, quaeque sola sufficit, forma ex
  * octetis iudicatur */
 #include "latina.h"
 #include "piscina.h"
@@ -45,8 +45,8 @@ _sectio_invenire (
         via, (i32)magnitudo(via)));
     CREDO_VERUM (strstr(via, "/tonus.wav") != NIHIL);
 
-    sprintf(plagula, "%s/tonus.qoa", area);
-    CREDO_VERUM (sonus_qoa_scribere(plagula, x, QUADRA, I, FREQUENTIA,
+    sprintf(plagula, "%s/tonus.wav", area);
+    CREDO_VERUM (sonus_wav_scribere(plagula, x, QUADRA, I, FREQUENTIA,
         c->piscina));
     CREDO_VERUM (sonus_plagulam_in_directorio_invenire(area, "tonus",
         via, (i32)magnitudo(via)));
@@ -63,9 +63,9 @@ _sectio_invenire (
     CREDO_VERUM (!sonus_plagulam_invenire(NIHIL, "tonus", area, via,
         (i32)magnitudo(via)));
 
-    CREDO_GRADUS ("WAV iuxta posita vincit");
-    sprintf(plagula, "%s/tonus.wav", area);
-    CREDO_VERUM (sonus_wav_scribere(plagula, x, QUADRA, I, FREQUENTIA,
+    CREDO_GRADUS ("QOA iuxta posita vincit");
+    sprintf(plagula, "%s/tonus.qoa", area);
+    CREDO_VERUM (sonus_qoa_scribere(plagula, x, QUADRA, I, FREQUENTIA,
         c->piscina));
     CREDO_VERUM (sonus_plagulam_in_directorio_invenire(area, "tonus",
         via, (i32)magnitudo(via)));

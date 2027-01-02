@@ -3,9 +3,10 @@
  * Ludus sonum titulo nominat ("ventus"); haec unitas plagulam invenit
  * et legit, ludus formam nescit.
  *
- * QUAE PRAESTET: in loco eodem FONS.wav ante FONS.qoa quaeritur. Ergo
- * plagula WAV iuxta QOA posita semper vincit (dum sonus mutatur
- * auditur statim), et collectio sola QOA habens sine WAV currit.
+ * QUAE PRAESTET: in loco eodem FONS.qoa ante FONS.wav quaeritur. Ergo
+ * originalia WAV iuxta copias compressas integra manent, et ludus
+ * copias legit. WAV mutata ut audiatur: tools/soni_comprimere.sh copiam
+ * renovat (aut copia tollitur: tum WAV legitur).
  *
  * LECTIO ex OCTETIS primis iudicat ("qoaf" aut RIFF), non ex titulo.
  *
@@ -26,7 +27,7 @@
 
 #define SONUS_PLAGULA_FONS_MAXIMUS C   /* litterae tituli */
 
-/* DIRECTORIUM/FONS.wav, deinde .qoa. FALSUM: neutra est aut via non
+/* DIRECTORIUM/FONS.qoa, deinde .wav. FALSUM: neutra est aut via non
  * capitur; 'via' tum .wav exspectatam fert (ad nuntium) aut "" */
 b32
 sonus_plagulam_in_directorio_invenire (

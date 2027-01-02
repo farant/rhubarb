@@ -4,18 +4,18 @@
     <quaestio! (>how does a game load a sound that may be WAV or QOA?
     <responsum symbolum="sonus_plagulam_invenire sonus_plagulam_legere" via="lib/sonus_plagula.c">sonus_plagulam_invenire
       turns a name such as ventus into a path: first
-      assets__communia/soni/ventus.wav, then ventus.qoa, then the old
+      assets__communia/soni/ventus.qoa, then ventus.wav, then the old
       directory if one is given. sonus_plagulam_legere reads either
       format, judged by its first bytes, into a SonusWav, and can stop
       after a number of seconds.</responsum>
   </interrogatio>
 
   <interrogatio genus="cur">
-    <quaestio! (>why does a WAV win over a QOA with the same name?
-    <responsum symbolum="sonus_plagulam_in_directorio_invenire" via="lib/sonus_plagula.c">So
-      that a sound you are editing is heard at once: put the WAV beside
-      the QOA and the game takes it. Remove the WAV, or ship only the
-      QOA, and the game takes that.</responsum>
+    <quaestio! (>which file is played when a sound has both a QOA and a WAV?
+    <responsum symbolum="sonus_plagulam_in_directorio_invenire" via="lib/sonus_plagula.c">The
+      QOA. The WAV beside it is the untouched original. After changing
+      a WAV, run tools/soni_comprimere.sh to remake its QOA, or remove
+      the QOA and the game plays the WAV.</responsum>
   </interrogatio>
 
 </interrogationes>
