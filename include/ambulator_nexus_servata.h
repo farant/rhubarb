@@ -1,7 +1,7 @@
-/* ambulator_nexus_servata.h - SERVATA: optiones initii
+/* ambulator_nexus_servata.h - SERVATA: plagula personae
+ * aperitur, conditur, clauditur
  *
- * (project-specs/ambulator-divisio.md: pars haec ludi ambulatoris;
- * functiones eius ex tools/ambulator.c huc migrant)
+ * (project-specs/ambulator-divisio.md: pars ludi ambulatoris)
  *
  * -possessiones VIA  quidquid lusor habet (glandes, res emptae,
  *                asseclae, artes) in VIA servatur. Ordinarie
@@ -23,6 +23,7 @@
 #include "optiones_ludi.h"
 
 structura Cursus;
+structura Optiones;
 
 nomen structura {
     constans character* possessiones;  /* NIHIL: ut editiones */
@@ -42,7 +43,36 @@ ambulator_nexus_servata_condere (
 vacuum
 ambulator_nexus_servata_locum_notare (
     structura Cursus* cursus,
-       f32  x,
-       f32  z);
+                  f32 x,
+                  f32 z);
+
+/* servatum relinquitur: conditur, clauditur, nihil habetur */
+vacuum
+ambulator_nexus_servata_claudere (
+    structura Cursus* cursus);
+
+/* plagula tenta aut laesa manet ut est: hoc cursu nihil servatur */
+b32
+ambulator_nexus_servata_aperire (
+      structura Cursus* cursus,
+    constans character* via);
+
+/* via data ipsa aperitur; servata hominis: novissimum, aut index */
+vacuum
+ambulator_nexus_servata_parare (
+               structura Cursus* cursus,
+    constans structura Optiones* optiones);
+
+/* quoque quadro, postquam dies personae positus est: dies mundi in
+ * possessiones. Velo moto exspectatur: tempus anni nondum mutatum est.
+ * Dies novus aut tempus novum statim in plagulam it */
+vacuum
+ambulator_nexus_servata_diem_curare (
+    structura Cursus* cursus);
+
+/* locus in quo lusor ultimum stetit huius mundi est */
+b32
+ambulator_nexus_servata_locus_valet (
+    constans structura Cursus* cursus);
 
 #endif /* AMBULATOR_NEXUS_SERVATA_H */

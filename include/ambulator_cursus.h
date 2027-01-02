@@ -748,4 +748,24 @@ ambulator_statuam_legere (
                 Cursus* cursus,
     constans character* titulus);
 
+/* quod optio dicit; pictura simplex id minuit, in telephono
+ * media quoque */
+i32
+ambulator_radium_tuberis (
+    constans Cursus* cursus,
+                i32  radius,
+                i32  tuberis);
+
+/* inter gradus parationis: eventa fenestrae leguntur (ne systema
+ * fenestram "non respondentem" habeat) et limen iterum monstratur */
+vacuum
+ambulator_limen_spirare (
+    Cursus* cursus);
+
+/* pars indicis hic finit */
+vacuum
+ambulator_partem_finire (
+         Cursus* cursus,
+    ParsIndicis  pars);
+
 #endif /* AMBULATOR_CURSUS_H */

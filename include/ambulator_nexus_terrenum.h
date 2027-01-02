@@ -36,10 +36,12 @@
 /* <aedilis corpus="lib/ambulator_nexus_terrenum.c"/> */
 
 #include "latina.h"
-#include "statua.h"
 #include "optiones_ludi.h"
+#include "statua.h"
+#include "terrenum.h"
 
 structura Cursus;
+structura Optiones;
 
 nomen structura {
     s64 semen;  /* -I: nullum */
@@ -90,5 +92,75 @@ vacuum
 ambulator_nexus_terrenum_tessera_dimissa (
              vacuum* ctx,
     constans Statua* statua);
+
+/* solum procul pro tormento: generator ubivis respondet */
+b32
+ambulator_nexus_terrenum_solum_procul (
+     vacuum* ctx,
+        f32  x,
+        f32  z,
+        f32* y);
+
+/* gramen temporis anni: hieme STIPULAE (rarae, breves, paucarum
+ * laminarum) e nive exstant; aliter ut optiones dicunt */
+vacuum
+ambulator_nexus_terrenum_gramen_ponere (
+    structura Cursus* cursus);
+
+/* formas temporis anni praesentis tesseris et terrae longinquae dare */
+vacuum
+ambulator_nexus_terrenum_arbores_ponere (
+    structura Cursus* cursus);
+
+/* formas omnes temporis gignere; temporis praesentis nuntiantur */
+vacuum
+ambulator_nexus_terrenum_arbores_parare (
+    structura Cursus* cursus,
+                  i32 tempus);
+
+/* insulam orbis computare et regioni fundamentum dare. Piscina
+ * insulae cum processu vivit (regio in operarios transcribitur et
+ * datum legit dum ludus currit). */
+b32
+ambulator_nexus_terrenum_orbem_parare (
+               structura Cursus* cursus,
+    constans structura Optiones* optiones,
+                  TerrenumRegio* regio);
+
+/* CLAMAT si operarii adsunt sed loca in filo ludi quaeruntur: nihil
+ * aliud id prodit, nam responsa eadem sunt (accidit 2026-12-31) */
+vacuum
+ambulator_nexus_terrenum_quaestiones_probare (
+    structura Cursus* cursus);
+
+/* personam in solo sine fine ad locum ponere: tesserae circa locum
+ * struuntur et solum gressus datur. Reditus ex mundo probationis et
+ * iussum portus hinc. FALSUM: persona nusquam ibi stare potest
+ * (latus tunc sine loco manet: vocans alio ponat) */
+b32
+ambulator_nexus_terrenum_ad_locum_ponere (
+    structura Cursus* cursus,
+                  f32 x,
+                  f32 z);
+
+/* tesserae circa metam per quadra struuntur (opera operariorum):
+ * persona ponitur cum adsunt (_saltum_curare). Rogatio 'status' et
+ * valor "saltus" 0 dant cum factum est */
+vacuum
+ambulator_nexus_terrenum_saltum_incipere (
+    structura Cursus* cursus,
+                  f32 x,
+                  f32 z);
+
+/* quoque quadro: tesserae circa personam; una summum struitur.
+ * VERUM si qua structa (quadrum denuo pingendum) */
+b32
+ambulator_nexus_terrenum_curare (
+    structura Cursus* cursus);
+
+/* index scaenae terrae infinitae: solum tesserae ferunt */
+vacuum
+ambulator_nexus_terrenum_locare (
+    structura Cursus* cursus);
 
 #endif /* AMBULATOR_NEXUS_TERRENUM_H */
