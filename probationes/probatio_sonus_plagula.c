@@ -35,11 +35,11 @@ interior vacuum
 _sectio_invenire (
     CredoContextus* c)
 {
-    BibliothecaRerum  b;
-    constans character* area = credo_area(c);
-                 f32* x = _clivum_facere(c, I);
-           character  via[DXII];
-           character  plagula[DXII];
+      BibliothecaRerum  b;
+    constans character* area  = credo_area(c);
+                   f32* x     = _clivum_facere(c, I);
+             character  via[DXII];
+             character  plagula[DXII];
 
     CREDO_VERUM (!sonus_plagulam_in_directorio_invenire(area, "tonus",
         via, (i32)magnitudo(via)));
@@ -82,7 +82,7 @@ _sectio_legere (
 {
     ChordaAedificator* causa = chorda_aedificator_creare(c->piscina, C);
     constans character* area = credo_area(c);
-                  f32* x     = _clivum_facere(c, III);
+                  f32* x = _clivum_facere(c, III);
             character  wav[DXII];
             character  qoa[DXII];
              SonusWav  a;
@@ -91,7 +91,7 @@ _sectio_legere (
                   b32  prope = VERUM;
 
     sprintf(wav, "%s/a.wav", area);
-    sprintf(qoa, "%s/b.wav", area);   /* titulus mendax: octeti valent */
+    sprintf(qoa, "%s/b.wav", area); /* titulus mendax; octeti valent */
     CREDO_VERUM (sonus_wav_scribere(wav, x, QUADRA, II, FREQUENTIA,
         c->piscina));
     CREDO_VERUM (sonus_qoa_scribere(qoa, x, QUADRA, II, FREQUENTIA,

@@ -22,7 +22,7 @@
  *   f32: plagula tota aut pars prima, mensura eadem ac sonus_wav
  *     (codex / 32767), ergo formae inter se commutantur.
  *
- * LIMES: gradus residui maximus 14336 est: strepitus albus PLENAE scalae
+ * LIMES: gradus residui maximus est 14336: strepitus albus PLENUS
  * male servatur (circa V dB); ad quartam scalae partem iam XVI dB, toni
  * puri ad LXX dB.
  *
@@ -51,12 +51,12 @@
 #include "piscina.h"
 #include "chorda_aedificator.h"
 
-#define SONUS_QOA_CAPUT             VIII    /* octeti capitis plagulae */
+#define SONUS_QOA_CAPUT             VIII   /* octeti capitis plagulae */
 #define SONUS_QOA_CANALES_MAXIMI    VIII
 #define SONUS_QOA_FREQUENTIA_MAXIMA 16777215
 #define SONUS_QOA_SEGMENTI_EXEMPLA  XX
 #define SONUS_QOA_QUADRI_SEGMENTA   CCLVI
-#define SONUS_QOA_QUADRI_EXEMPLA    5120    /* CCLVI x XX, per canalem */
+#define SONUS_QOA_QUADRI_EXEMPLA    5120   /* CCLVI x XX, per canalem */
 
 
 /* ==================================================
@@ -105,7 +105,7 @@ nomen structura {
 /* Codificator per partes: memoria vocantis, nulla allocatio */
 nomen structura {
     SonusQoaStatus status[SONUS_QOA_CANALES_MAXIMI];
-               i32 scalae[SONUS_QOA_CANALES_MAXIMI]; /* proximae priores */
+               i32 scalae[SONUS_QOA_CANALES_MAXIMI]; /* priores */
                i32 canales;
                i32 frequentia;
 } SonusQoaCodificator;

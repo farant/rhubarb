@@ -133,13 +133,13 @@ _statum_movere (
     s32 delta = residuum >> IV;
 
     s->pondera[ZEPHYRUM] += s->historia[ZEPHYRUM] < 0 ? -delta : delta;
-    s->pondera[I]        += s->historia[I] < 0 ? -delta : delta;
-    s->pondera[II]       += s->historia[II] < 0 ? -delta : delta;
-    s->pondera[III]      += s->historia[III] < 0 ? -delta : delta;
-    s->historia[ZEPHYRUM]  = s->historia[I];
-    s->historia[I]         = s->historia[II];
-    s->historia[II]        = s->historia[III];
-    s->historia[III]       = exemplum;
+    s->pondera[I] += s->historia[I] < 0 ? -delta : delta;
+    s->pondera[II] += s->historia[II] < 0 ? -delta : delta;
+    s->pondera[III] += s->historia[III] < 0 ? -delta : delta;
+    s->historia[ZEPHYRUM] = s->historia[I];
+    s->historia[I] = s->historia[II];
+    s->historia[II] = s->historia[III];
+    s->historia[III] = exemplum;
 }
 
 
@@ -201,12 +201,12 @@ _quadri_caput_legere (
     caput->frequentia  = _xxxii_legere(octeti.datum) & 0xFFFFFFU;
     caput->exempla     = _xvi_legere(octeti.datum + IV);
     mensura            = _xvi_legere(octeti.datum + VI);
-    si (   caput->canales    == ZEPHYRUM
-        || caput->canales    > SONUS_QOA_CANALES_MAXIMI
+    si (   caput->canales == ZEPHYRUM
+        || caput->canales > SONUS_QOA_CANALES_MAXIMI
         || caput->frequentia == ZEPHYRUM
-        || caput->exempla    == ZEPHYRUM
-        || caput->exempla    > SONUS_QOA_QUADRI_EXEMPLA
-        || mensura           > octeti.mensura
+        || caput->exempla == ZEPHYRUM
+        || caput->exempla > SONUS_QOA_QUADRI_EXEMPLA
+        || mensura > octeti.mensura
         || mensura != _quadri_mensura(caput->exempla, caput->canales))
     {
         redde ZEPHYRUM;
@@ -259,7 +259,7 @@ sonus_qoa_mensura (
     i32 plena;
     i32 reliqua;
 
-    si (   quadra  == ZEPHYRUM || canales == ZEPHYRUM
+    si (   quadra == ZEPHYRUM || canales == ZEPHYRUM
         || canales > SONUS_QOA_CANALES_MAXIMI)
     {
         redde ZEPHYRUM;
@@ -374,13 +374,13 @@ _segmentum_codificare (
                i32  passus,
                 i8* exitus)
 {
-    SonusQoaStatus  optimus       = *status;
-               i32  altus_opt     = ZEPHYRUM;
-               i32  imus_opt      = ZEPHYRUM;
-               i32  scala_optima  = *scala_prior;
-               i64  error_opt     = (i64)ZEPHYRUM;
-               b32  inventum      = FALSUM;
-               i32  t;
+    SonusQoaStatus optimus       = *status;
+               i32 altus_opt     = ZEPHYRUM;
+               i32 imus_opt      = ZEPHYRUM;
+               i32 scala_optima  = *scala_prior;
+               i64 error_opt     = (i64)ZEPHYRUM;
+               b32 inventum      = FALSUM;
+               i32 t;
 
     per (t = ZEPHYRUM; t < SCALARUM; t++)
     {
@@ -394,11 +394,11 @@ _segmentum_codificare (
 
         per (k = ZEPHYRUM; k < numerus; k++)
         {
-            s32 verum      = (s32)exempla[k * passus];
-            s32 praedictum = _praedicere(&s);
-            i32 codex      = _codex(verum - praedictum, valores);
-            s32 redditum   = _coercere(praedictum + valores[codex]);
-            s64 d          = (s64)verum - redditum;
+            s32 verum       = (s32)exempla[k * passus];
+            s32 praedictum  = _praedicere(&s);
+            i32 codex       = _codex(verum - praedictum, valores);
+            s32 redditum    = _coercere(praedictum + valores[codex]);
+            s64 d           = (s64)verum - redditum;
 
             error += (i64)(d * d) + _poena(&s);
             si (inventum && error >= error_opt)
@@ -445,12 +445,13 @@ sonus_qoa_quadrum_codificare_xvi (
      i8* p;
 
     si (   canales == ZEPHYRUM || quadra == ZEPHYRUM
-        || quadra  > SONUS_QOA_QUADRI_EXEMPLA)
+        || quadra > SONUS_QOA_QUADRI_EXEMPLA)
     {
         redde ZEPHYRUM;
     }
     mensura = _quadri_mensura(quadra, canales);
-    _xxxii_scribere(exitus, (canales << XXIV) | codificator->frequentia);
+    _xxxii_scribere(exitus, (canales << XXIV)
+        | codificator->frequentia);
     _xvi_scribere(exitus + IV, quadra);
     _xvi_scribere(exitus + VI, mensura);
     p = exitus + QUADRI_CAPUT;
@@ -541,7 +542,7 @@ sonus_qoa_codificare (
     per (initium = ZEPHYRUM; initium < quadra;
          initium += SONUS_QOA_QUADRI_EXEMPLA)
     {
-                 i32  n = quadra - initium < SONUS_QOA_QUADRI_EXEMPLA
+                 i32 n = quadra - initium < SONUS_QOA_QUADRI_EXEMPLA
                      ? quadra - initium : SONUS_QOA_QUADRI_EXEMPLA;
         constans f32* fons = exempla
             + (memoriae_index)initium * (memoriae_index)canales;
@@ -591,7 +592,7 @@ sonus_qoa_quadrum_decodificare_xvi (
 {
     SonusQoaStatus  status[SONUS_QOA_CANALES_MAXIMI];
      SonusQoaCaput  hoc;
-      constans i8*  p;
+       constans i8* p;
                i32  mensura;
                i32  c;
                i32  j;
@@ -620,25 +621,25 @@ sonus_qoa_quadrum_decodificare_xvi (
 
         per (c = ZEPHYRUM; c < hoc.canales; c++)
         {
-            SonusQoaStatus  s     = status[c];
-                       i64  bita  = ((i64)_xxxii_legere(p) << XXXII)
+            SonusQoaStatus s     = status[c];
+                       i64 bita  = ((i64)_xxxii_legere(p) << XXXII)
                            | (i64)_xxxii_legere(p + IV);
-              constans s32* valores = RESIDUA[bita >> LX];
-                       s16* y       = exitus + k * hoc.canales + c;
+              constans s32* valores  = RESIDUA[bita >> LX];
+                       s16* y        = exitus + k * hoc.canales + c;
 
             bita <<= IV;
             per (j = ZEPHYRUM; j < numerus; j++)
             {
-                s32 residuum  = valores[bita >> LXI];
-                s32 exemplum  = _coercere(_praedicere(&s) + residuum);
+                s32 residuum = valores[bita >> LXI];
+                s32 exemplum = _coercere(_praedicere(&s) + residuum);
 
                 _statum_movere(&s, exemplum, residuum);
-                *y     = (s16)exemplum;
+                *y    = (s16)exemplum;
                 y     += hoc.canales;
-                bita <<= III;
+                bita  <<= III;
             }
             status[c]  = s;
-            p         += SEGMENTI_OCTETI;
+            p          += SEGMENTI_OCTETI;
         }
     }
     *caput = hoc;
@@ -658,9 +659,9 @@ sonus_qoa_decodificare (
               s16* x;
               f32* y;
               i32  quadra;
-              i32  locus   = SONUS_QOA_CAPUT;
-              i32  lecta   = ZEPHYRUM;
-              i32  numerus = ZEPHYRUM;
+              i32  locus    = SONUS_QOA_CAPUT;
+              i32  lecta    = ZEPHYRUM;
+              i32  numerus  = ZEPHYRUM;
 
     si (!sonus_qoa_caput_legere(octeti, &caput, causa))
     {
@@ -693,7 +694,8 @@ sonus_qoa_decodificare (
         i32 reliqua  = caput.exempla - lecta;
         i32 debita   = reliqua < SONUS_QOA_QUADRI_EXEMPLA
             ? reliqua : SONUS_QOA_QUADRI_EXEMPLA;
-        i32 n        = quadra - lecta < debita ? quadra - lecta : debita;
+        i32 n        = quadra - lecta < debita ? quadra
+            - lecta : debita;
         f32* z       = y + (memoriae_index)lecta
             * (memoriae_index)caput.canales;
         i32 mensura;
@@ -740,5 +742,6 @@ sonus_qoa_legere (
     {
         redde _recusare(causa, "legi non potest: ", -I, via);
     }
-    redde sonus_qoa_decodificare(octeti, maxima, piscina, exitus, causa);
+    redde sonus_qoa_decodificare(octeti, maxima, piscina, exitus,
+        causa);
 }

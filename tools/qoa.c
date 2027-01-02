@@ -68,12 +68,12 @@ _optiones_legere (
         {
             o->mono = VERUM;
         }
-        alioquin si (strcmp(argv[k], "-secundae") == ZEPHYRUM
+        alioquin si (   strcmp(argv[k], "-secundae") == ZEPHYRUM
                      && sequitur)
         {
             o->secundae = (i32)atoi(argv[++k]);
         }
-        alioquin si (strcmp(argv[k], "-frequentia") == ZEPHYRUM
+        alioquin si (   strcmp(argv[k], "-frequentia") == ZEPHYRUM
                      && sequitur)
         {
             o->frequentia = (i32)atoi(argv[++k]);
@@ -169,13 +169,14 @@ _octavas_metiri (
 {
       Piscina* p = piscina_generare_dynamicum("qoa_octavae",
           (memoriae_index)(M * M));
-    FourierCursus cursus;
+    FourierCursus  cursus;
      constans f32* amplitudines;
               s32  initium;
               i32  k;
 
     memset(vires, ZEPHYRUM, OCTAVAE * magnitudo(f64));
-    si (!p || !fourier_cursum_parare(&cursus, x, quadra, canales, TABULA,
+    si (   !p
+        || !fourier_cursum_parare(&cursus, x, quadra, canales, TABULA,
             TABULA, FOURIER_FENESTRA_HANN, p))
     {
         redde FALSUM;
@@ -184,8 +185,9 @@ _octavas_metiri (
     {
         per (k = I; k <= TABULA / II; k++)
         {
-            f64 ciclus = (f64)k * (f64)frequentia / (f64)TABULA;
-            s32 octava = (s32)floor(log(ciclus / 62.5) / log(2.0) + 0.5);
+            f64 altitudo = (f64)k * (f64)frequentia / (f64)TABULA;
+            s32 octava = (s32)floor(log(altitudo / 62.5) / log(2.0)
+                + 0.5);
 
             octava = octava < 0 ? 0 : octava;
             si (octava < OCTAVAE)
@@ -219,10 +221,10 @@ _metiri (
          f32* error;
          f64  signi[OCTAVAE];
          f64  erroris[OCTAVAE];
-         f64  signum  = 0.0;
-         f64  strepit = 0.0;
-         i32  n       = w->quadra * w->canales;
-         i32  lectiones = ZEPHYRUM;
+         f64  signum     = 0.0;
+         f64  strepit    = 0.0;
+         i32  n          = w->quadra * w->canales;
+         i32  lectiones  = ZEPHYRUM;
          i32  k;
 
     t0      = clock();
@@ -240,7 +242,7 @@ _metiri (
         Piscina* p = piscina_generare_dynamicum("qoa_lectio",
             (memoriae_index)(M * M));
 
-        si (!p || !sonus_qoa_decodificare(octeti, ZEPHYRUM, p, &q,
+        si (   !p || !sonus_qoa_decodificare(octeti, ZEPHYRUM, p, &q,
                 NIHIL))
         {
             redde I;
@@ -257,9 +259,9 @@ _metiri (
         (memoriae_index)n * magnitudo(f32));
     per (k = ZEPHYRUM; k < n; k++)
     {
-        error[k] = q.exempla[k] - w->exempla[k];
-        signum   += (f64)w->exempla[k] * (f64)w->exempla[k];
-        strepit  += (f64)error[k] * (f64)error[k];
+        error[k]  = q.exempla[k] - w->exempla[k];
+        signum    += (f64)w->exempla[k] * (f64)w->exempla[k];
+        strepit   += (f64)error[k] * (f64)error[k];
     }
     si (   !_octavas_metiri(w->exempla, w->quadra, w->canales,
                w->frequentia, signi)
@@ -288,7 +290,8 @@ _metiri (
         si (62.5 * pow(2.0, (f64)k - 0.5) < (f64)w->frequentia / 2.0)
         {
             printf("  %.0f/%.0f/%.0f", 62.5 * pow(2.0, (f64)k),
-                _dB(signi[k] / (signum > 0.0 ? signi[ZEPHYRUM] + signi[I]
+                _dB(signi[k] / (signum > 0.0 ? signi[ZEPHYRUM]
+                    + signi[I]
                     + signi[II] + signi[III] + signi[IV] + signi[V]
                     + signi[VI] + signi[VII] + signi[VIII] : 1.0)),
                 _dB(signi[k] / erroris[k]));
@@ -345,15 +348,19 @@ principale (
         {
             memoriae_index n = strlen(o.exitus);
                        b32 qoa = n > IV
-                && strcmp(o.exitus + n - IV, ".qoa") == ZEPHYRUM;
+                           && strcmp(o.exitus + n - IV, ".qoa")
+                               == ZEPHYRUM;
                        b32 bene = qoa
-                ? sonus_qoa_scribere(o.exitus, w.exempla, w.quadra,
-                      w.canales, w.frequentia, piscina)
-                : sonus_wav_scribere(o.exitus, w.exempla, w.quadra,
-                      w.canales, w.frequentia, piscina);
+                           ? sonus_qoa_scribere(o.exitus, w.exempla,
+                           w.quadra,
+                           w.canales, w.frequentia, piscina)
+                           : sonus_wav_scribere(o.exitus, w.exempla,
+                           w.quadra,
+                           w.canales, w.frequentia, piscina);
 
             exitus = bene ? ZEPHYRUM : I;
-            printf("%s %s, %.1f s\n", bene ? "written:" : "NOT written:",
+            printf("%s %s, %.1f s\n",
+                bene ? "written:" : "NOT written:",
                 o.exitus, (duplex)w.quadra / (duplex)w.frequentia);
         }
     }

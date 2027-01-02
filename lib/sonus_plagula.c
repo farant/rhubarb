@@ -18,7 +18,7 @@ sonus_plagulam_in_directorio_invenire (
     i32 k;
 
     via[ZEPHYRUM] = '\0';
-    si (   strlen(fons)        > SONUS_PLAGULA_FONS_MAXIMUS
+    si (   strlen(fons) > SONUS_PLAGULA_FONS_MAXIMUS
         || strlen(directorium) + strlen(fons) + VI > mensura)
     {
         redde FALSUM;
@@ -94,7 +94,7 @@ sonus_plagulam_legere (
         }
         redde FALSUM;
     }
-    si (   octeti.mensura >= IV
+    si (   octeti.mensura                   >= IV
         && memcmp(octeti.datum, "qoaf", IV) == ZEPHYRUM)
     {
         i64 maxima;

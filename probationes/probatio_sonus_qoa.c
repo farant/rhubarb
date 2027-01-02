@@ -106,8 +106,8 @@ _ratio (
     {
         f64 d = (f64)a[k] - (f64)b[k];
 
-        signum += (f64)a[k] * (f64)a[k];
-        error  += d * d;
+        signum  += (f64)a[k] * (f64)a[k];
+        error   += d * d;
     }
     redde error > 0.0 ? 10.0 * log10(signum / error) : 200.0;
 }
@@ -125,8 +125,8 @@ _sectio_aurea (
          SonusQoa q;
               s16 x[AUREA_QUADRA * II];
               i32 k;
-              b32 pares = VERUM;
-           chorda octeti = _auream_copiare(c);
+              b32 pares   = VERUM;
+           chorda octeti  = _auream_copiare(c);
 
     CREDO_VERUM (sonus_qoa_caput_legere(octeti, &caput, NIHIL));
     CREDO_AEQUALIS_I32 (caput.exempla, AUREA_QUADRA);
@@ -137,7 +137,8 @@ _sectio_aurea (
         AUREA_QUADRA, &caput), AUREA_MENSURA - VIII);
     CREDO_VERUM (memcmp(x, EXEMPLA_AUREA, magnitudo(x)) == ZEPHYRUM);
 
-    CREDO_VERUM (sonus_qoa_decodificare(octeti, ZEPHYRUM, c->piscina, &q,
+    CREDO_VERUM (sonus_qoa_decodificare(octeti, ZEPHYRUM, c->piscina,
+        &q,
         NIHIL));
     CREDO_VERUM (q.quadra == AUREA_QUADRA && q.canales == II
         && q.frequentia == 48000);
@@ -165,17 +166,17 @@ _sectio_tabula (
 {
     hic_manens constans f64 PARTES[VIII] = { 0.75, -0.75, 2.5, -2.5,
         4.5, -4.5, 7.0, -7.0 };
-    i8* p = (i8*)piscina_allocare(c->piscina, XL);
-    i32 scala;
-    i32 codex;
+     i8* p = (i8*)piscina_allocare(c->piscina, XL);
+    i32  scala;
+    i32  codex;
 
     memset(p, ZEPHYRUM, XL);
     memcpy(p, "qoaf", IV);
-    p[VII]    = I;    /* exempla I */
-    p[VIII]   = I;    /* canalis I */
-    p[XI]     = I;    /* frequentia I */
-    p[XIII]   = I;
-    p[XV]     = XXXII;
+    p[VII]   = I;    /* exempla I */
+    p[VIII]  = I;    /* canalis I */
+    p[XI]    = I;    /* frequentia I */
+    p[XIII]  = I;
+    p[XV]    = XXXII;
     per (scala = ZEPHYRUM; scala < XVI; scala++)
     {
         f64 sf = floor(pow((f64)scala + 1.0, 2.75) + 0.5);
@@ -187,8 +188,8 @@ _sectio_tabula (
                       f64 r = sf * PARTES[codex];
 
             /* status 0: praedictio 0, exemplum = residuum */
-            p[XXXII] = (i8)((scala << IV) | (codex << I));
-            r = r < 0.0 ? ceil(r - 0.5) : floor(r + 0.5);
+            p[XXXII]  = (i8)((scala << IV) | (codex << I));
+            r         = r < 0.0 ? ceil(r - 0.5) : floor(r + 0.5);
             CREDO_AEQUALIS_I32 (sonus_qoa_quadrum_decodificare_xvi(
                 _chorda_ex(p + VIII, XXXII), &x, I, &caput), XXXII);
             CREDO_AEQUALIS_S32 ((s32)x, (s32)r);
@@ -232,7 +233,7 @@ _sectio_forma (
 
     CREDO_GRADUS ("quadra duo: quadrum alterum ubi locus dicit");
     octeti = sonus_qoa_codificare(x, 5200, II, 48000, c->piscina);
-    /* VIII + (VIII + II x (XVI + 2048)) + (VIII + II x (XVI + XXXII)) */
+    /* VIII + (VIII + II x (XVI + 2048)) + (VIII + II x XLVIII) */
     CREDO_AEQUALIS_I32 (octeti.mensura, 4248);
     CREDO_AEQUALIS_I32 (sonus_qoa_quadri_locus(I, II), 4144);
     CREDO_AEQUALIS_I32 ((i32)octeti.datum[4144], II);
@@ -270,14 +271,15 @@ _sectio_iter (
 
         CREDO_AEQUALIS_I32 (octeti.mensura,
             sonus_qoa_mensura(6007, canales));
-        CREDO_VERUM (sonus_qoa_decodificare(octeti, ZEPHYRUM, c->piscina,
+        CREDO_VERUM (sonus_qoa_decodificare(octeti, ZEPHYRUM,
+            c->piscina,
             &q, NIHIL));
         CREDO_VERUM (q.quadra == 6007 && q.canales == canales);
         CREDO_VERUM (_ratio(x, q.exempla, 6007 * canales) > 40.0);
     }
 }
 
-/* sonus difficillimus: strepitus et quadratum. Pondera capitum XVI bitis
+/* sonus difficillimus: strepitus et quadratum. Pondera XVI bitis
  * capi debent: status quem lector ex capite quadri legit idem est quem
  * scriptor tenuit, ergo error non crescit. Strepitus PLENUS formam
  * ipsam excedit (gradus maximus 14336 ex 32768): circa V dB solum */
@@ -287,18 +289,19 @@ _sectio_extrema (
 {
          f32* x = (f32*)piscina_allocare(c->piscina,
              (memoriae_index)40000 * magnitudo(f32));
-         i32  semen = 1917;
-         i32  k;
-      chorda  octeti;
-    SonusQoa  q;
+         i32 semen = 1917;
+         i32 k;
+      chorda octeti;
+    SonusQoa q;
 
     per (k = ZEPHYRUM; k < 40000; k++)
     {
-        semen = semen * 1664525U + 1013904223U;
-        x[k] = (f32)((f64)(semen >> XVI) / 32767.5 - 1.0);
+        semen  = semen * 1664525U + 1013904223U;
+        x[k]   = (f32)((f64)(semen >> XVI) / 32767.5 - 1.0);
     }
     octeti = sonus_qoa_codificare(x, 40000, I, 48000, c->piscina);
-    CREDO_VERUM (sonus_qoa_decodificare(octeti, ZEPHYRUM, c->piscina, &q,
+    CREDO_VERUM (sonus_qoa_decodificare(octeti, ZEPHYRUM, c->piscina,
+        &q,
         NIHIL));
     CREDO_VERUM (_ratio(x, q.exempla, 40000) > 4.0);
     CREDO_VERUM (_ratio(x + 35000, q.exempla + 35000, 5000) > 4.0);
@@ -307,7 +310,8 @@ _sectio_extrema (
         x[k] *= 0.25f;
     }
     octeti = sonus_qoa_codificare(x, 40000, I, 48000, c->piscina);
-    CREDO_VERUM (sonus_qoa_decodificare(octeti, ZEPHYRUM, c->piscina, &q,
+    CREDO_VERUM (sonus_qoa_decodificare(octeti, ZEPHYRUM, c->piscina,
+        &q,
         NIHIL));
     CREDO_VERUM (_ratio(x, q.exempla, 40000) > 15.0);
     CREDO_VERUM (_ratio(x + 35000, q.exempla + 35000, 5000) > 15.0);
@@ -317,18 +321,20 @@ _sectio_extrema (
         x[k] = (k / 54) % II ? 1.0f : -1.0f;
     }
     octeti = sonus_qoa_codificare(x, 40000, I, 48000, c->piscina);
-    CREDO_VERUM (sonus_qoa_decodificare(octeti, ZEPHYRUM, c->piscina, &q,
+    CREDO_VERUM (sonus_qoa_decodificare(octeti, ZEPHYRUM, c->piscina,
+        &q,
         NIHIL));
     CREDO_VERUM (_ratio(x, q.exempla, 40000) > 12.0);
 
-    CREDO_GRADUS ("silentium: error ad summum exemplum unum XVI bitorum");
+    CREDO_GRADUS ("silentium: error ad summum gradus unus");
     memset(x, ZEPHYRUM, (memoriae_index)40000 * magnitudo(f32));
     octeti = sonus_qoa_codificare(x, 40000, I, 48000, c->piscina);
-    CREDO_VERUM (sonus_qoa_decodificare(octeti, ZEPHYRUM, c->piscina, &q,
+    CREDO_VERUM (sonus_qoa_decodificare(octeti, ZEPHYRUM, c->piscina,
+        &q,
         NIHIL));
     per (k = ZEPHYRUM; k < 40000; k++)
     {
-        si (q.exempla[k] > 1.01f / 32767.0f
+        si (   q.exempla[k] > 1.01f / 32767.0f
             || q.exempla[k] < -1.01f / 32767.0f)
         {
             frange;
@@ -342,14 +348,16 @@ _sectio_extrema (
         x[k] = k < C ? 3.0f : -3.0f;
     }
     octeti = sonus_qoa_codificare(x, CC, I, 48000, c->piscina);
-    CREDO_VERUM (sonus_qoa_decodificare(octeti, ZEPHYRUM, c->piscina, &q,
+    CREDO_VERUM (sonus_qoa_decodificare(octeti, ZEPHYRUM, c->piscina,
+        &q,
         NIHIL));
     CREDO_VERUM (q.exempla[XC] > 0.98f && q.exempla[XC] <= 1.0f);
     CREDO_VERUM (q.exempla[CXC] < -0.98f && q.exempla[CXC] > -1.001f);
     k = 0x7FC00000U;
     memcpy(&x[ZEPHYRUM], &k, IV);
     octeti = sonus_qoa_codificare(x, I, I, 48000, c->piscina);
-    CREDO_VERUM (sonus_qoa_decodificare(octeti, ZEPHYRUM, c->piscina, &q,
+    CREDO_VERUM (sonus_qoa_decodificare(octeti, ZEPHYRUM, c->piscina,
+        &q,
         NIHIL));
     CREDO_VERUM (q.exempla[ZEPHYRUM] < 0.001f
         && q.exempla[ZEPHYRUM] > -0.001f);
@@ -370,12 +378,12 @@ _sectio_partes (
              s16* y      = (s16*)piscina_allocare(c->piscina,
                  (memoriae_index)(SONUS_QOA_QUADRI_EXEMPLA * II)
                      * magnitudo(s16));
-        SonusQoa  tota;
-        SonusQoa  prima;
-   SonusQoaCaput  caput;
-             i32  locus = sonus_qoa_quadri_locus(I, II);
-             i32  k;
-             b32  pares = VERUM;
+        SonusQoa tota;
+        SonusQoa prima;
+   SonusQoaCaput caput;
+             i32 locus = sonus_qoa_quadri_locus(I, II);
+             i32 k;
+             b32 pares = VERUM;
 
     CREDO_VERUM (sonus_qoa_decodificare(octeti, ZEPHYRUM, c->piscina,
         &tota, NIHIL));
@@ -427,32 +435,32 @@ interior vacuum
 _sectio_recusationes (
     CredoContextus* c)
 {
-    chorda f = _auream_copiare(c);
+    chorda  f = _auream_copiare(c);
        f32* x;
        i32  k;
 
     f.datum[ZEPHYRUM] = 'Q';
     _recusare(c, f, "qoaf");
-    f = _auream_copiare(c);
-    f.mensura = VII;
+    f          = _auream_copiare(c);
+    f.mensura  = VII;
     _recusare(c, f, "qoaf");
-    f = _auream_copiare(c);
-    f.datum[VII] = ZEPHYRUM;          /* fluxus */
+    f             = _auream_copiare(c);
+    f.datum[VII]  = ZEPHYRUM;          /* fluxus */
     _recusare(c, f, "fluxus");
-    f = _auream_copiare(c);
-    f.datum[IV] = 0x7F;               /* caput mendax: 2 x 10^9 */
+    f            = _auream_copiare(c);
+    f.datum[IV]  = 0x7F;               /* caput mendax: 2 x 10^9 */
     _recusare(c, f, "brevior");
-    f = _auream_copiare(c);
-    f.datum[VII] = XXIV;              /* plagula et quadrum discrepant */
+    f             = _auream_copiare(c);
+    f.datum[VII]  = XXIV;          /* plagula et quadrum discrepant */
     _recusare(c, f, "discrepat");
-    f = _auream_copiare(c);
-    f.datum[VIII] = ZEPHYRUM;         /* canales 0 */
+    f              = _auream_copiare(c);
+    f.datum[VIII]  = ZEPHYRUM;         /* canales 0 */
     _recusare(c, f, "fractum");
-    f = _auream_copiare(c);
-    f.datum[VIII] = IX;
+    f              = _auream_copiare(c);
+    f.datum[VIII]  = IX;
     _recusare(c, f, "fractum");
-    f = _auream_copiare(c);
-    f.datum[XV] = LXIV;               /* octeti quadri falsi */
+    f            = _auream_copiare(c);
+    f.datum[XV]  = LXIV;               /* octeti quadri falsi */
     _recusare(c, f, "fractum");
 
     CREDO_GRADUS ("omnis plagula truncata recusatur");
@@ -460,15 +468,16 @@ _sectio_recusationes (
     {
         SonusQoa q;
 
-        f = _auream_copiare(c);
-        f.mensura = k;
-        CREDO_VERUM (!sonus_qoa_decodificare(f, ZEPHYRUM, c->piscina, &q,
+        f          = _auream_copiare(c);
+        f.mensura  = k;
+        CREDO_VERUM (!sonus_qoa_decodificare(f, ZEPHYRUM, c->piscina,
+            &q,
             NIHIL));
     }
 
     CREDO_GRADUS ("canales in quadro secundo mutati");
-    x  = _sonum_facere(c, 5200, II, 0.5);
-    f  = sonus_qoa_codificare(x, 5200, II, 48000, c->piscina);
+    x = _sonum_facere(c, 5200, II, 0.5);
+    f = sonus_qoa_codificare(x, 5200, II, 48000, c->piscina);
     f.datum[4144] = I;
     _recusare(c, f, "quadrum 1");
     _recusare(c, _chorda_ex(NIHIL, ZEPHYRUM), "qoaf");
@@ -482,9 +491,9 @@ _sectio_hostilis (
        f32* x      = _sonum_facere(c, 5400, II, 0.9);
     chorda  bona   = sonus_qoa_codificare(x, 5400, II, 48000,
         c->piscina);
-        i8* p      = (i8*)piscina_allocare(c->piscina, bona.mensura);
-       i32  semen  = DCCLXXVII;
-       i32  lectae = ZEPHYRUM;
+        i8* p       = (i8*)piscina_allocare(c->piscina, bona.mensura);
+       i32  semen   = DCCLXXVII;
+       i32  lectae  = ZEPHYRUM;
        i32  t;
        i32  k;
 
@@ -498,7 +507,8 @@ _sectio_hostilis (
             semen = semen * 1664525U + 1013904223U;
             p[(semen >> VIII) % bona.mensura] = (i8)(semen >> XXIV);
         }
-        si (sonus_qoa_decodificare(_chorda_ex(p, bona.mensura), ZEPHYRUM,
+        si (sonus_qoa_decodificare(_chorda_ex(p, bona.mensura),
+            ZEPHYRUM,
                 c->piscina, &q, NIHIL))
         {
             lectae++;
