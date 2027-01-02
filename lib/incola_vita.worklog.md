@@ -33,3 +33,10 @@ Later the same evening, after Fran named walls, corners and the player:
 - While the player moves faster than 1.2 a villager keeps its side and stands until the player is past.
 
 2026-12-31, drawing water: the hands' cycle now runs backwards while the bucket goes down, waits under water, then runs forwards. The time inside the cycle depends only on the time left (`mora`), so the bucket always ends exactly where it began. `funis` is the rope pulled out, from `incola_funis_tractus`, the same curve that moves the hands. `ambulator_puteus` draws it. A trip to the well now always takes 9.9 s (was 9 to 14).
+
+## 2027-01-01 - the blacksmith
+
+- One extra resident, appended last, and only where the town has both smithy stations. The others keep their seeds, so no town's other people changed.
+- The smith has the heroes' skeleton (`heroes/smith.stml`), not the villagers'. `incola_faber` turns life cycles into the sheet's cycles and scales walking time by the foot's own speed (measured at start), so the foot does not slide.
+- The smith's spots in `munia.c` moved from 24 to 38 parts off the forge and anvil: hammer arm and tongs are longer than a villager's reach. `probatio_incola_faber` measures hammer face, horseshoe and anvil top against each other; change the sheet or the anvil and it tells you.
+- A figure sheet loses its cloth here (villagers have none); the apron is stiff.

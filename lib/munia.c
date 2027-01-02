@@ -111,9 +111,9 @@ hic_manens constans MuniaDescriptio DESCRIPTIONES[MUNIA_GENERUM] = {
         },
         III, {
             { MUNIA_MUNUS_FABER, MUNIA_ACTIO_CALEFACIT,
-                MUNIA_INSTRUMENTUM_FORCEPS, 0, 0, 24, 0, 64 },
+                MUNIA_INSTRUMENTUM_FORCEPS, 0, 0, 38, 0, 64 },
             { MUNIA_MUNUS_FABER, MUNIA_ACTIO_TUNDIT,
-                MUNIA_INSTRUMENTUM_MALLEUS, 1, 0, 24, 0, 56 },
+                MUNIA_INSTRUMENTUM_MALLEUS, 1, 0, 38, 0, 56 },
             { MUNIA_MUNUS_VICINUS, MUNIA_ACTIO_EMIT,
                 MUNIA_INSTRUMENTUM_CORBIS, 1, 0, 62, 0, 64 }
         }

@@ -20,7 +20,9 @@ _parare (
     redde sermo_vicanorum_linguam_addere(s, LINGUA_IAPONICA,
             "linguae/iaponica", "iaponica.otf", piscina)
         && sermo_vicanorum_linguam_addere(s, LINGUA_LATINA,
-            "linguae/latina", "latina.ttf", piscina);
+            "linguae/latina", "latina.ttf", piscina)
+        && sermo_vicanorum_linguam_addere(s, LINGUA_CAMBRICA,
+            "linguae/cambrica", "../latina/latina.ttf", piscina);
 }
 
 interior SermoVicanus
@@ -131,8 +133,8 @@ _sectio_singuli (
     CREDO_VERUM(_tacet(&s, I));
     _agere(&s, v, II, dies, 9000);
     CREDO_VERUM(_tacet(&s, ZEPHYRUM));
-    CREDO_VERUM(_dicit(&s, I, "[ave|Salve]")
-        || _dicit(&s, I, "[pax|Pax]"));
+    CREDO_VERUM(_dicit(&s, I, "[ave|Salv\304\223]")
+        || _dicit(&s, I, "[pax|P\304\201x]"));
 
     CREDO_GRADUS("post salutationem de arte sua narrat");
     v[ZEPHYRUM].distantia = 12.0f;
@@ -142,7 +144,7 @@ _sectio_singuli (
     {
         _agere(&s, v, II, dies, QUADRUM);
     }
-    CREDO_FALSUM(_dicit(&s, I, "[ave|Salve]"));
+    CREDO_FALSUM(_dicit(&s, I, "[ave|Salv\304\223]"));
 
     CREDO_GRADUS("abeunte lusore tacet; bucinam canens tacet");
     v[I].distantia = 9.5f;
@@ -242,8 +244,8 @@ _sectio_colloquium (
     sermo_vicanorum_claudere(&s);
 }
 
-/* omnis linea utriusque sarcinae: notae rectae, verba in tabula,
- * colloquia in tribus partibus et eadem in utraque */
+/* omnis linea omnium sarcinarum: notae rectae, verba in tabula,
+ * colloquia in tribus partibus et eadem in omni */
 interior vacuum
 _sectio_plagulae (
     CredoContextus* c)
@@ -276,12 +278,14 @@ _sectio_plagulae (
             sermo_bullam_vacare(b);
             si (r->genus == SERMO_GENUS_COLLOQUIUM)
             {
-                i32 partes = ZEPHYRUM;
+                constans SermoLinguae* alia =
+                    &s.linguae[(k + I) % s.linguarum];
+                                  i32  partes = ZEPHYRUM;
 
-                per (i = ZEPHYRUM; i < s.linguae[I - k].regularum; i++)
+                per (i = ZEPHYRUM; i < alia->regularum; i++)
                 {
                     partes += chorda_aequalis(r->titulus,
-                        s.linguae[I - k].regulae[i].titulus) ? I
+                        alia->regulae[i].titulus) ? I
                         : ZEPHYRUM;
                 }
                 si (!(partes == SERMO_PARTES))

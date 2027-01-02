@@ -466,7 +466,7 @@ _sectio_tremor (
               Piscina* piscina = piscina_generare_dynamicum("tremor",
                   M * M);
         VitaSpectator persona;
-          TremorPrior prior[INCOLARUM];
+          TremorPrior prior[INCOLA_VITA_MAXIMI];
                   s32 q;
 
         CREDO_NECESSE(piscina != NIHIL);

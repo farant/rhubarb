@@ -36,6 +36,14 @@ heros_plagula (
     constans character* via,
                Piscina* piscina);
 
+/* Figura ex heroes/<titulus>.stml in binario infixa, cum cyclis, etiam
+ * quae in tabula figurarum ludi non est. NIHIL: nulla talis, aut memoria
+ * deest */
+Statua*
+heros_infixam_struere (
+    constans character* titulus,
+               Piscina* piscina);
+
 /* Statua cum nodis ordine HeroisArticulus in octetos GLB */
 chorda
 heros_plagulam_scribere (

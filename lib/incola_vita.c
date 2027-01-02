@@ -26,6 +26,8 @@
 #define MOS_LATERIS       0.65f    /* dextra viae pars */
 #define HAESITATIO        0.80f    /* secundae */
 #define PERSONA_CITA      1.2f     /* celerior: transitus ei datur */
+#define TUNDENDI_ORBIS    7.5f     /* secundae: heroes/smith.stml */
+#define CALEFACIENDI_ORBIS 6.0f
 #define FRONTIS_PROSPECTUS 1.3f /* quam longe frons viam praevideat */
 
 interior f32
@@ -627,6 +629,24 @@ _operis_stationem (
         }
         redde coquit;
     }
+    si (a->munus == VITA_MUNUS_FABER)
+    {
+        s32 statio;
+
+        si (a->cyclus == VITA_CYCLUS_CALEFACIT)
+        {
+            statio = _opus_quaerere(v, VITA_OPUS_TUNDIT);
+        }
+        alioquin
+        {
+            /* ferro refrigerato ad ignem redit, interdum in vicum */
+            statio = a->cyclus == VITA_CYCLUS_TUNDIT
+                && sors_casu(&v->sors, I, VI)
+                ? _stationem_eligere(v, index)
+                : _opus_quaerere(v, VITA_OPUS_CALEFACIT);
+        }
+        redde statio;
+    }
     si (a->gradus != VITA_GRADUS_AD_OPUS)
     {
         redde _ianuam_eligere(v, index);
@@ -679,14 +699,16 @@ _proficisci (
 {
     VitaIncola* a = &v->incolae[index];
            s32  finis;
+    b32 locum_habet = a->munus == VITA_MUNUS_PISTOR || a->munus
+        == VITA_MUNUS_FABER;
 
     _mandatum_curare(v, index);
-    si (a->mandatum || a->munus == VITA_MUNUS_PISTOR)
+    si (a->mandatum || locum_habet)
     {
         s32 statio = a->status == VITA_AMBULAT ? a->statio : -1;
 
         statio = statio >= 0 ? statio : _operis_stationem(v, index);
-        si (statio < 0 && a->munus == VITA_MUNUS_PISTOR)
+        si (statio < 0 && locum_habet)
         {
             _stare(v, index, _inter(&v->sors, 2.0f, 5.0f));
             redde;
@@ -1430,6 +1452,16 @@ _operari (
             a->mora = _inter(&v->sors, 18.0f, 35.0f);
             _cyclum_mutare(a, incola_opus_cyclus(INCOLAE_OPUS_VENDIT));
             frange;
+        casus VITA_OPUS_CALEFACIT:
+            a->mora = CALEFACIENDI_ORBIS * (f32)(I
+                + sors_intra(&v->sors, II));
+            _cyclum_mutare(a, VITA_CYCLUS_CALEFACIT);
+            frange;
+        casus VITA_OPUS_TUNDIT:
+            a->mora = TUNDENDI_ORBIS * (f32)(II
+                + sors_intra(&v->sors, III));
+            _cyclum_mutare(a, VITA_CYCLUS_TUNDIT);
+            frange;
         ordinarius:
             a->mora = INCOLAE_EMPTIO_DURATIO;
             _cyclum_mutare(a, incola_opus_cyclus(INCOLAE_OPUS_EMIT));
@@ -1984,6 +2016,32 @@ incola_vitae_exemplar (
     redde VERUM;
 }
 
+interior b32
+_ferrariam_habet (
+    constans VitaRete* r)
+{
+    b32 ignis  = FALSUM;
+    b32 incus  = FALSUM;
+    s32 k;
+
+    per (k = 0; k < r->stationum; k++)
+    {
+        ignis = ignis || r->stationes[k].opus == VITA_OPUS_CALEFACIT;
+        incus = incus || r->stationes[k].opus == VITA_OPUS_TUNDIT;
+    }
+    redde ignis && incus;
+}
+
+/* mensurae tantum: quam altus, quam cito; pingitur aliter */
+interior vacuum
+_fabri_praescriptum (
+    IncolaePraescriptum* p)
+{
+    incola_raedarius(p);
+    p->genus    = INCOLAE_GENUS_MELES;
+    p->ornatus  = ZEPHYRUM;
+}
+
 /* locus primus: raedarius ad portam, ceteri per stationes et vias */
 interior vacuum
 _collocare (
@@ -2019,6 +2077,10 @@ _collocare (
         {
             a->munus = VITA_MUNUS_VAGUS;    /* vicus sine pistrino */
         }
+    }
+    si (a->munus == VITA_MUNUS_FABER)
+    {
+        k = _opus_quaerere(v, VITA_OPUS_CALEFACIT);
     }
     a->operarius = a->munus == VITA_MUNUS_VAGUS
         && !a->praescriptum.laeva && !a->praescriptum.dextra
@@ -2061,6 +2123,7 @@ incola_vitam_creare (
                   s32  numerus)
 {
     IncolaVita* v;
+           s32  faber;
            s32  k;
 
     si (!piscina || !_rete_sanum(rete) || numerus <= 0)
@@ -2069,6 +2132,8 @@ incola_vitam_creare (
     }
     numerus  = numerus > INCOLA_VITA_MAXIMI ? INCOLA_VITA_MAXIMI
         : numerus;
+    faber    = _ferrariam_habet(rete) && numerus < INCOLA_VITA_MAXIMI
+        ? numerus++ : -1;
     v = (IncolaVita*)piscina_allocare_ordinatum(piscina,
         magnitudo(IncolaVita), VIII);
     si (!v)
@@ -2110,6 +2175,11 @@ incola_vitam_creare (
 
         incola_vitae_praescriptum(semen, k, &a->praescriptum,
             &a->munus);
+        si (k == faber)
+        {
+            _fabri_praescriptum(&a->praescriptum);
+            a->munus = VITA_MUNUS_FABER;
+        }
         /* alacrius quam in specimine: via longa est */
         propria       = incola_motus_celeritas(&a->praescriptum);
         a->celeritas  = propria * _inter(&v->sors, 1.25f, 1.6f);

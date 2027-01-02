@@ -595,6 +595,7 @@ declare -a SOURCE_FILES=(
     "lib/imperium.c"
     "lib/importatio_visus.c"
     "lib/incola.c"
+    "lib/incola_faber.c"
     "lib/incola_fabrica.c"
     "lib/incola_instrumenta.c"
     "lib/incola_motus.c"
