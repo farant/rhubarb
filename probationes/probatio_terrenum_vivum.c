@@ -50,6 +50,8 @@ _sectio_nulla (
     CREDO_FALSUM (terrenum_vivum_prope_curare(&v, 0.0f, 0.0f, 0.0f,
         0.0f));
     CREDO_AEQUALIS_I32 (terrenum_vivum_opera_pendentia(&v), ZEPHYRUM);
+    CREDO_VERUM (terrenum_vivum_propinqua_usque(&v, 0.0f, 0.0f)
+        == 0.0f);
     terrenum_vivum_claudere(&v);
     terrenum_vivum_claudere(&v);
     CREDO_AEQUALIS_I32 (v.tesserae_in_quadro, ZEPHYRUM);
@@ -94,6 +96,14 @@ _sectio_ambulat (
         == -TERRENUM_TESSERAE_LATUS + ora);
     CREDO_VERUM (v.foramen[II]
         == 2.0f * TERRENUM_TESSERAE_LATUS - ora);
+
+    CREDO_GRADUS("terra propinqua: ad latus proximum quadrati vivi");
+    CREDO_VERUM (terrenum_vivum_propinqua_usque(&v, 16.0f, 16.0f)
+        == 16.0f + TERRENUM_TESSERAE_LATUS);
+    CREDO_VERUM (terrenum_vivum_propinqua_usque(&v, 16.0f, 28.0f)
+        == 4.0f + TERRENUM_TESSERAE_LATUS);
+    CREDO_VERUM (terrenum_vivum_propinqua_usque(&v, 9000.0f, 16.0f)
+        == 0.0f);
 
     CREDO_GRADUS("quies: tesserae omnes vivunt, nihil struitur");
     terrenum_vivum_incipere(&v);

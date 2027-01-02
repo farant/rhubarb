@@ -102,8 +102,15 @@ _sectio_prope (
         redde;
     }
     CREDO_GRADUS("cellis omnibus lectis os inter statuas est");
+    CREDO_FALSUM(antra_circa_nota(&a.antra, os.x, os.z, 0.0f));
     ambulator_antra_omnia(&a, &regio, os.x, os.z);
     CREDO_VERUM(antra_quieta(&a.antra));
+    CREDO_VERUM(antra_circa_nota(&a.antra, os.x, os.z, 2.0f
+        * ANTRUM_CELLA));
+    CREDO_FALSUM(antra_circa_nota(&a.antra, os.x, os.z, 3.0f
+        * ANTRUM_CELLA));
+    CREDO_FALSUM(antra_circa_nota(&a.antra, os.x + 9.0f * ANTRUM_CELLA,
+        os.z, 0.0f));
     CREDO_VERUM(a.numerus >= I);
     CREDO_GRADUS("via una per os patens");
     CREDO_VERUM(ambulator_antra_aperturae(&a, viae, ANTRA_VICINA)

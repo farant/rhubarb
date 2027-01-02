@@ -5680,6 +5680,12 @@ _ad_locum_ponere (
 
 #define SALTUS_MORA_MAXIMA   30000   /* ms: deinde saltus cadit */
 
+/* _terram_exspectare: unitates in quamque partem, ms */
+#define TERRA_PARATA         64.0f
+#define ANTRA_PARATA         80.0f
+#define TERRAE_MORA_MAXIMA   6000
+#define POSITIO_TERRAM_EXSPECTAT  III    /* Cursus.electio_ponit */
+
 /* saltus iussus (iussum 'i') quoque quadro: cum fenestra gressus
  * metam tegit, persona ibi ponitur (oculus ut erat spectat). Si
  * tesserae metae intra SALTUS_MORA_MAXIMA non adsunt, saltus cadit
@@ -6354,9 +6360,11 @@ _terrenum_curare (
     aliena = ambulator_castra_curare(&cursus->castra,
         &cursus->regio_limacum, gressus_x, gressus_z);
     commentarius_finire(cursus->notae);
-    si (!cursus->castra.index.quaeritur)
+    si (   !cursus->castra.index.quaeritur
+        || cursus->electio_ponit != ZEPHYRUM)
     {
-        /* quaestiones pretiosae: numquam ambae eodem quadro */
+        /* quaestiones pretiosae: numquam ambae eodem quadro, nisi sub
+         * velo nigro: ibi antra exspectantur */
         commentarius_incipere(cursus->notae, "quaerere: antra");
         aliena = ambulator_antra_curare(&cursus->antra,
             &cursus->regio_limacum, gressus_x, gressus_z) || aliena;
@@ -6412,8 +6420,11 @@ _terrenum_curare (
             cursus->terra.opifices, x, z);
         commentarius_finire(cursus->notae);
         commentarius_incipere(cursus->notae, "terra longinqua");
+        /* sub velo nigro foramen statim ad metam it: postea terra
+         * longinqua super propinquam iam structam manet dum crescit */
         terrenum_vivum_longe_curare(&cursus->terra, x, z, nunc,
-            cursus->transitus);
+            cursus->saltus_pendet || cursus->velum > 0.0f ? 0.0f
+                : cursus->transitus);
         commentarius_finire(cursus->notae);
         commentarius_incipere(cursus->notae, "schisti longe");
         ambulator_schisti_procul_curare(&cursus->schisti, x, z,
@@ -10030,6 +10041,47 @@ _positionem_incipere (
     cursus->saltus_fractus  = FALSUM;
 }
 
+/* persona in loco suo stat; velum clausum manet dum terra propinqua
+ * circa eam tota adest (TERRA_PARATA in quamque partem), sed non ultra
+ * TERRAE_MORA_MAXIMA: terra longinqua, quae rudis est, vicem absentis
+ * tenet et personam ipsam tegere potest. Antra vicina quoque nota sint:
+ * os sero repertum tesseras iam structas dimittit */
+interior vacuum
+_terram_exspectare (
+    Cursus* cursus)
+{
+    cursus->electio_ponit       = POSITIO_TERRAM_EXSPECTAT;
+    cursus->terrae_exspectatio  = ambulator_nunc(cursus);
+}
+
+interior b32
+_terra_parata (
+    Cursus* cursus)
+{
+          s64 mora = ambulator_nunc(cursus) - cursus->terrae_exspectatio;
+          f32 x    = 0.0f;
+          f32 z    = 0.0f;
+          f32 usque;
+    character linea[LXXX];
+
+    si (!mundus_latus_focus(&cursus->ambulator.latus, &x, &z))
+    {
+        redde VERUM;
+    }
+    usque = terrenum_vivum_propinqua_usque(&cursus->terra, x, z);
+    si (   mora < TERRAE_MORA_MAXIMA
+        && (usque < TERRA_PARATA || (cursus->antra.valet
+            && !antra_circa_nota(&cursus->antra.antra, x, z,
+                   ANTRA_PARATA))))
+    {
+        redde FALSUM;
+    }
+    sprintf(linea, "terra propinqua: %.0f unitates, %ld ms exspectata",
+        (duplex)usque, (longus)mora);
+    ambulator_notare(cursus, linea);
+    redde VERUM;
+}
+
 /* quoque quadro. FALSUM: tesserae adhuc exspectantur. Locus lusoris ubi
  * stari non potest: initium; hoc quoque negato persona manet ubi est */
 interior b32
@@ -10037,7 +10089,18 @@ _positionem_curare (
                Cursus* cursus,
     constans Optiones* optiones)
 {
-    s32 gyrus = cursus->electio_ponit == I
+    s32 gyrus;
+
+    si (cursus->electio_ponit == POSITIO_TERRAM_EXSPECTAT)
+    {
+        si (!_terra_parata(cursus))
+        {
+            redde FALSUM;
+        }
+        cursus->electio_ponit = ZEPHYRUM;
+        redde VERUM;
+    }
+    gyrus = cursus->electio_ponit == I
         ? ambulator_mundi_locus(cursus->mundus_communis,
             &cursus->possessiones)->gyrus : (s32)optiones->oculus.gyrus;
 
@@ -10055,8 +10118,8 @@ _positionem_curare (
     {
         _oculum_ponere(cursus, (f32)gyrus, FALSUM, 0.0f);
     }
-    cursus->electio_ponit = ZEPHYRUM;
-    redde VERUM;
+    _terram_exspectare(cursus);
+    redde FALSUM;
 }
 
 /* dies personae apertae in mundum: servatus, aut dies initii. Passus
@@ -10266,6 +10329,11 @@ _electum_intrare (
     si (cursus->terra.tesserae && cursus->electio_lusa)
     {
         _positionem_incipere(cursus, optiones, II);
+        redde;
+    }
+    si (cursus->terra.tesserae)
+    {
+        _terram_exspectare(cursus);
         redde;
     }
     _velum_electi_aperire(cursus);

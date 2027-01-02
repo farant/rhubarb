@@ -573,7 +573,9 @@ nomen structura Cursus {
                       s32 electio_ponit;      /* sub velo nigro persona
                                                 * ad locum suum it (I)
                                                 * aut ad initium (II);
-                                                * ZEPHYRUM: neutrum */
+                                                * III: terra circa eam
+                                                * exspectatur; ZEPHYRUM:
+                                                * nihil */
           AmbulatorMundus mundus_communis;    /* mundus hominis: ibi
                                                 * solum locus lusoris
                                                 * servatur */
@@ -644,6 +646,8 @@ nomen structura Cursus {
            CommentariusOnus  onus;
                         b32  graphum;      /* clavis F5, -graphum */
            CommentariiLinea* notae;
+    /* sub velo initii: ex quo terra propinqua exspectatur, ms */
+                        s64  terrae_exspectatio;
     /* figura personae pingi non potest: nunc (ZEPHYRUM: potest);
      * umquam hoc cursu */
                         i32  persona_absens;     /* sigillum friatum */
