@@ -1351,6 +1351,7 @@ The walker itself.
 | `ambulator_nexus_castella` | Start options of one feature: castles. The feature's functions move here from tools/ambulator.c. | `ambulator_nexus_castella_optiones(&options)` |
 | `ambulator_nexus_antra` | Start options of one feature: cave mouths. The feature's functions move here from tools/ambulator.c. | `ambulator_nexus_antra_optiones(&options)` |
 | `ambulator_nexus_castra` | Start options of one feature: camps. The feature's functions move here from tools/ambulator.c. | `ambulator_nexus_castra_optiones(&options)` |
+| `ambulator_nexus_rota` | The command wheel of the walker: which entries it has and why one is refused, opening it, its keys and gamepad buttons. Carrying out a choice stays in tools/ambulator.c. | `ambulator_nexus_rota_aperire(cursus, per_moderamen)` |
 | `ambulator_nexus_stelae` | Start options of one feature: carved stones, found words and letters. The feature's functions move here from tools/ambulator.c. | `ambulator_nexus_stelae_optiones(&options)` |
 | `ambulator_nexus_oppidum` | Start options of one feature: the town, its people, smoke and lights. The feature's functions move here from tools/ambulator.c. | `ambulator_nexus_oppidum_optiones(&options)` |
 | `ambulator_nexus_conclavia` | Start options of one feature: houses one can enter. The feature's functions move here from tools/ambulator.c. | `ambulator_nexus_conclavia_optiones(&options)` |
