@@ -31,3 +31,21 @@ that is later amplified a lot (nox_hiemis, about 100 times) should be
 raised to a normal peak first: `bin/qoa IN OUT.qoa -apex 0.9`. The
 ambient sound player levels its files itself, so the loudness in the
 game does not change.
+
+## 2027-01-01 - checked and measured
+
+- ffmpeg's own QOA decoder and this one give the same samples, bit for
+  bit, for all 22 recordings of the overworld (files written by this
+  encoder).
+- The 22 recordings cut to the part the overworld reads (45 s loops,
+  120 s voices), mono: about 20 MB at 48 kHz, 10.3 MB at 24 kHz. The
+  originals are 648 MB.
+- Decoding: 45 s of mono in 9.8 ms on the Mac mini, about 4600 times
+  faster than it plays. Encoding the same: 62 ms.
+- Loading the 16 loops through sonus_ambiens_circulum_legere, files in
+  the disk cache: cut WAV 887 ms, QOA 568 ms. The gain is that the QOA
+  files are already at 48 kHz; where the WAV was too, QOA costs about
+  4 ms more per loop.
+- Signal over noise: 17 to 46 dB. Lowest: nox_hiemis 17 (21 after
+  -apex), frondes 22, folia_cadentia 23. These are wind and leaves,
+  where the noise hides under the sound itself.
