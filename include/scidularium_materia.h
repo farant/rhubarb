@@ -59,7 +59,8 @@ scidularium_tofum_generare (
  *   asperitates  NIHIL licet: canum, 0 nitidum, 255 hebes; in spatium
  *                0.55 .. 0.95 premitur
  *
- * In exitu normales.rg directio ipsa est (z = radix(1 - x2 - y2)).
+ * Orae normalium oppositae leniter conciliantur, ne sutura lucem
+ * frangat. In exitu normales.rg directio ipsa est (z = radix(1 - x2 - y2)).
  * Omnia in piscina; picturae datae integrae manent. */
 b32
 scidularium_materiam_componere (

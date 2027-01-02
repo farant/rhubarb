@@ -6,10 +6,12 @@
 #include "piscina.h"
 #include "scidularium_materia.h"
 #include "typarium.h"
+#include <stdlib.h>
 #include <string.h>
 
 /* maculae secundum mensuram picturae aestimantur */
 #define LATUS  DCCC
+#define MEDIUM (CD * LATUS + CD)    /* pixelum longe ab oris */
 
 interior vacuum
 _quadrum (
@@ -214,14 +216,26 @@ _sectio_materia_ex_picturis (
     }
     CREDO_NECESSE(scidularium_materiam_componere(c->piscina, &color, &n,
         &color, &m));
-    CREDO_AEQUALIS_I32((i32)m.normales.pixela[IV], 128u);
-    CREDO_AEQUALIS_I32((i32)m.normales.pixela[I], 128u);
-    CREDO_VERUM(m.normales.pixela[ZEPHYRUM] > CL);
-    CREDO_VERUM(m.normales.pixela[II * IV] < CV);
+    CREDO_AEQUALIS_I32((i32)m.normales.pixela[(MEDIUM + I) * IV], 128u);
+    CREDO_AEQUALIS_I32((i32)m.normales.pixela[MEDIUM * IV + I], 128u);
+    CREDO_VERUM(m.normales.pixela[MEDIUM * IV] > CL);
+    CREDO_VERUM(m.normales.pixela[(MEDIUM + II) * IV] < CV);
     /* charta alba hebes, area atra nitidior */
     CREDO_AEQUALIS_I32((i32)m.color.pixela[III], 242u);
     CREDO_AEQUALIS_I32((i32)m.color.pixela[(400u * LATUS + CC) * IV
         + III], 140u);
+    /* clivus per totam latitudinem: in sutura orae fere pares */
+    per (k = ZEPHYRUM; k < LATUS * LATUS; k++)
+    {
+        n.pixela[k * IV] = (i8)(60u + k % LATUS * C / LATUS);
+    }
+    CREDO_NECESSE(scidularium_materiam_componere(c->piscina, &color, &n,
+        NIHIL, &m));
+    k = (MEDIUM / LATUS) * LATUS * IV;
+    CREDO_VERUM(abs((integer)m.normales.pixela[k]
+        - (integer)m.normales.pixela[k + (LATUS - I) * IV]) < III);
+    CREDO_VERUM(m.normales.pixela[k + CC * IV] + XX
+        < m.normales.pixela[k + DC * IV]);
     CREDO_VERUM(scidularium_materiam_componere(c->piscina, &color,
         NIHIL, NIHIL, &m));
     CREDO_AEQUALIS_I32((i32)m.normales.pixela[ZEPHYRUM], 128u);

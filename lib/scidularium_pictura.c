@@ -586,7 +586,8 @@ scidularium_materias_creare (
 b32
 scidularium_mensam_addere (
              ScidulariumPictura* p,
-    constans ScidulariumMateria* m)
+    constans ScidulariumMateria* m,
+                            b32  mixta)
 {
     PictrixTextura* mensa;
 
@@ -594,7 +595,8 @@ scidularium_mensam_addere (
     {
         redde FALSUM;
     }
-    mensa            = p->mensae[p->mensarum];
+    p->mensae_mixtae[p->mensarum - SCIDULARII_MENSAE] = mixta;
+    mensa = p->mensae[p->mensarum];
     mensa[ZEPHYRUM]  = _materiam_mittere(p, &m->color,
         PICTRIX_TEXTURA_RGBA8_SRGB);
     mensa[I] = _materiam_mittere(p, &m->normales,
@@ -1319,7 +1321,10 @@ _mensam_pingere (
     _rectam_ponere(&f, 0.0f, 0.0f, 1.0f, 0.0f, -MENSAE_DIMIDIUM, 2.0f
         * MENSAE_DIMIDIUM, MENSAE_DIMIDIUM);
     f.mensurae[II]     = GENUS_MENSA;
-    f.color[ZEPHYRUM]  = (f32)t->p->mensa;
+    f.color[ZEPHYRUM]  = t->p->mensa
+        < SCIDULARII_MENSAE ? (f32)t->p->mensa
+        : t->p->mensae_mixtae[t->p->mensa - SCIDULARII_MENSAE] ? 3.0f
+        : 2.0f;
     _folium_pingere(t, t->folia, &f, t->p->mensae[t->p->mensa]
         [ZEPHYRUM], t->p->mensae[t->p->mensa][I]);
 }

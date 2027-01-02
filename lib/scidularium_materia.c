@@ -485,6 +485,7 @@ scidularium_ornamenta_pingere (
 
 #define NORMALIUM_VIS      0.25     /* deviatio communis */
 #define NORMALIUM_LIMES    0.95
+#define ORAE               XVI
 #define ASPERITAS_MINIMA   140u     /* 0.55 */
 #define ASPERITAS_SPATIUM  102u     /* ad 0.95 */
 
@@ -522,6 +523,39 @@ _canalem_metiri (
         d += x * x * (f64)numeri[k];
     }
     redde sqrt(d / (f64)n);
+}
+
+/* orae oppositae ad medium commune: correctio intra ORAE pixela evanescit,
+ * minutiae manent. : inter pixela trans suturam */
+interior vacuum
+_suturam_lenire (
+     i8* linea,
+    i32  numerus,
+    i32  passus)
+{
+    i32 j;
+    i32 k;
+
+    si (numerus < ORAE * IV)
+    {
+        redde;
+    }
+    per (j = ZEPHYRUM; j < II; j++)
+    {
+         i8* a = linea + j;
+         i8* b = linea + (memoriae_index)(numerus - I) * passus + j;
+        s32  d = (s32)*b - (s32)*a;
+
+        per (k = ZEPHYRUM; k < ORAE; k++)
+        {
+            s32 c = d * (s32)(ORAE - k) / (s32)(ORAE * II);
+            s32 u = (s32)a[k * passus] + c;
+            s32 v = (s32)*(b - k * passus) - c;
+
+            a[k * passus]      = (i8)(u < 0 ? 0 : u > 255 ? 255 : u);
+            *(b - k * passus)  = (i8)(v < 0 ? 0 : v > 255 ? 255 : v);
+        }
+    }
 }
 
 interior b32
@@ -594,6 +628,16 @@ scidularium_materiam_componere (
         d[I]         = (i8)(127.5 + y * 127.5 + 0.5);
         d[II]        = CCLV;
         d[III]       = CCLV;
+    }
+    per (k = ZEPHYRUM; k < color->altitudo; k++)
+    {
+        _suturam_lenire(exitus->normales.pixela + k * color->latitudo
+            * IV, color->latitudo, IV);
+    }
+    per (k = ZEPHYRUM; k < color->latitudo; k++)
+    {
+        _suturam_lenire(exitus->normales.pixela + k * IV,
+            color->altitudo, color->latitudo * IV);
     }
     redde VERUM;
 }

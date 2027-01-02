@@ -46,6 +46,9 @@ externus constans ProvenientiaRelatio provenientia_scidularium;
 #define PICTURARUM_SEDES     "scidulae/"
 #define MENSARUM_SEDES       "mensae"
 #define MENSAE_FINIS         "-color.png"
+#define MENSA_NULLA          M
+#define MENSAE_MIXTAE        "-mixta"
+#define MENSA_PRIMA          "nux"     /* initio, si adest */
 #define MENSAE_TITULUS       LXIV
 #define LIBRI                II
 #define LOCI                 (SCIDULARII_PAGINAE * SCIDULARII_LOCULI)
@@ -289,6 +292,7 @@ nomen structura {
             character  textus_rotarum[CCLVI];
   constans character* constans* picturae; /* a Frano nominatae */
                   i32  picturarum;
+                  i32  mensa_prima;
    constans character* claves;          /* ficta: una per XV quadra */
                   f32  rotae[ROTAE];
                   f32  rotarum_mora;    /* > 0: typarium exspectatur */
@@ -474,6 +478,7 @@ _optiones_legere (
     o->latitudo  = 1440u;
     o->altitudo  = 900u;
     o->volumen   = 0.8f;
+    o->mensa     = MENSA_NULLA;
     per (k = I; k < argc; k++)
     {
         si (strcmp(argv[k], "-occulta") == ZEPHYRUM)
@@ -1145,7 +1150,14 @@ _mensam_legere (
             "readable PNG files of one size\n", titulus);
         redde FALSUM;
     }
-    redde scidularium_mensam_addere(&cursus->pictura, &m);
+    si (strcmp(titulus, MENSA_PRIMA) == ZEPHYRUM)
+    {
+        cursus->mensa_prima = cursus->pictura.mensarum;
+    }
+    k = (i32)strlen(titulus);
+    redde scidularium_mensam_addere(&cursus->pictura, &m,
+        k > (i32)strlen(MENSAE_MIXTAE) && strcmp(titulus + k
+        - strlen(MENSAE_MIXTAE), MENSAE_MIXTAE) == ZEPHYRUM);
 }
 
 interior vacuum
@@ -2629,7 +2641,8 @@ _fenestram_parare (
         redde FALSUM;
     }
     _mensas_legere(cursus);
-    cursus->pictura.mensa = o->mensa % cursus->pictura.mensarum;
+    cursus->pictura.mensa = o->mensa == MENSA_NULLA
+        ? cursus->mensa_prima : o->mensa % cursus->pictura.mensarum;
     tituli_schirmi_ligare(&cursus->tituli, &cursus->imagines);
     cursus->picturae    = o->picturae;
     cursus->picturarum  = o->picturarum;

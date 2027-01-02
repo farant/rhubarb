@@ -213,9 +213,12 @@ pixelum f4 pixela (Vertex v)
     }
     alioquin si (propria.color.x > 1.5)
     {
-        /* tabula ex picturis data: lectiones duae, altera gyrata */
+        /* tabula ex picturis data: semel lecta, ut picta est; si
+         * titulus -mixta petit, lectio altera gyrata immiscetur
+         * (lapidi prodest, asseribus nocet) */
         q = p / 36.0;
-        l = gradatim(0.44, 0.56, strepitus_caeli(f3(p * 0.07, 3.0)));
+        l = propria.color.x > 2.5 ? gradatim(0.44, 0.56,
+            strepitus_caeli(f3(p * 0.07, 3.0))) : 0.0;
         t = misce(lege(imago, repetens, q), lege(imago, repetens,
             f2(q.y, -q.x) + 0.37), l);
         m = lege(relevum, repetens, q) * 2.0 - 1.0;

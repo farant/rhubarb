@@ -71,6 +71,7 @@ nomen structura {
       PictrixTextura  mensae[SCIDULARII_MENSAE
                           + SCIDULARII_MENSAE_ADDITAE][II];  /* color,
                                                * relevum */
+                 b32 mensae_mixtae[SCIDULARII_MENSAE_ADDITAE];
                  i32 mensarum;             /* cum additis */
                  i32 mensa;                /* ScidulariumMensa */
                  i32 latitudo;             /* metae */
@@ -132,12 +133,14 @@ scidularium_materias_creare (
     ScidulariumPictura* p,
                Piscina* officina);
 
-/* mensa ex picturis (scidularium_materiam_componere). FALSUM: plena aut
- * machina negat */
+/* mensa ex picturis (scidularium_materiam_componere). : pictura
+ * etiam gyrata immiscetur, ne tegula appareat; solum materiis sine
+ * directione (lapis). FALSUM: plena aut machina negat */
 b32
 scidularium_mensam_addere (
              ScidulariumPictura* p,
-    constans ScidulariumMateria* m);
+    constans ScidulariumMateria* m,
+                            b32  mixta);
 
 vacuum
 scidularium_mensas_additas_solvere (
