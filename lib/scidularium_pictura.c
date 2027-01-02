@@ -11,6 +11,9 @@
 #define UMBRAE_PROFUNDITAS  60.0f
 #define TABULAE_LATITUDO    19.8f
 #define TABULAE_DIMIDIUM    12.2f
+/* latus dorsi intro recedit: libro clauso aliter in eodem plano ac
+ * facies tabulae iaceret, et colores inter se certarent */
+#define DORSI_RECESSUS      0.42f
 #define ANULI_TUBUS         0.13f
 #define RETICULI_COLUMNAE   XXXII
 #define RETICULI_ORDINES    VI
@@ -257,7 +260,8 @@ _dorsum_struere (
             dz = dz > 8.0f ? 8.0f : dz < -8.0f ? -8.0f : dz;
             si (i == ZEPHYRUM || i == n)
             {
-                dx = i == ZEPHYRUM ? 8.0f : -8.0f;
+                x   += i == ZEPHYRUM ? DORSI_RECESSUS : -DORSI_RECESSUS;
+                dx  = i == ZEPHYRUM ? 8.0f : -8.0f;
             }
             a = (f32)sqrt((f64)(1.0f + dx * dx + dz * dz));
             v->locus[ZEPHYRUM] = x;
@@ -267,6 +271,13 @@ _dorsum_struere (
             v->normalis[ZEPHYRUM]  = -dx / a;
             v->normalis[I]         = 1.0f / a;
             v->normalis[II]        = -dz / a;
+            si (i == ZEPHYRUM || i == n)
+            {
+                /* latus obliquum: foras et introrsus */
+                v->normalis[ZEPHYRUM]  = i == ZEPHYRUM ? -0.64f : 0.64f;
+                v->normalis[I]         = -0.77f;
+                v->normalis[II]        = 0.0f;
+            }
         }
     }
     _cellas_iungere(s, ZEPHYRUM, m, n);
@@ -276,8 +287,8 @@ _dorsum_struere (
         Vertex* v = &s->vertices[s->verticum++];
 
         memset(v, ZEPHYRUM, magnitudo(*v));
-        v->locus[ZEPHYRUM]  = i & I ? -LIBRI_DORSI_DIMIDIUM
-            : LIBRI_DORSI_DIMIDIUM;
+        v->locus[ZEPHYRUM] = (LIBRI_DORSI_DIMIDIUM - DORSI_RECESSUS)
+            * (i & I ? -1.0f : 1.0f);
         v->locus[I]         = -c;
         v->locus[II]        = i & II ? TABULAE_DIMIDIUM
             : -TABULAE_DIMIDIUM;
@@ -369,7 +380,8 @@ _solidum_struere (
         }
         casus SCIDULARII_SOLIDUM_PANNUS_DORSI:
         {
-            redde _cistam_struere(s, LIBRI_DORSI_DIMIDIUM - 0.15f,
+            redde _cistam_struere(s, LIBRI_DORSI_DIMIDIUM
+                - DORSI_RECESSUS - 0.02f,
                 0.03f, TABULAE_DIMIDIUM - 0.5f, 0.03f, p->piscina);
         }
         casus SCIDULARII_SOLIDUM_REGULA:

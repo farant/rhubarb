@@ -149,6 +149,14 @@ pixelum f4 pixela (Vertex v)
             g       = maximum(g, t.x);
             clivus += t.yz;
         }
+        /* in latere obliquo nec aurum nec rubrum */
+        si (v.proprius.y < 0.13 && absolutum(p.y) < 11.8)
+        {
+            g      = 0.0;
+            clivus = f2(0.0, 0.0);
+            c      = propria.color.rgb;
+            grana  = 1.0;
+        }
     }
     si (propria.varia.x > 2.5 && propria.varia.x < 3.5)
     {

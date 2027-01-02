@@ -193,7 +193,7 @@ nomen structura {
                    b32  mensura;
                    b32  ipse;
                    b32  tacitus;
-                   b32  solidum;
+                   b32  lineare;
 } Optiones;
 
 nomen enumeratio {
@@ -355,7 +355,7 @@ _usus (vacuum)
         "            [-ipse] [-mensura] [-occulta] [-fixus]\n"
         "            [-apertura N] [-quadra N] [-capturae A,B]\n"
         "            [-basis PATH] [-liber 0|1] [-tegumentum N]\n"
-        "            [-solidum] [-gyrus RADIANS] [-mensa NUMBER]\n"
+        "            [-lineare] [-gyrus RADIANS] [-mensa NUMBER]\n"
         "            [-pictura FILE]... [-tempta] [-claves KEYS]\n",
         stderr);
     fputs(
@@ -492,9 +492,9 @@ _optiones_legere (
         {
             o->tempta = VERUM;
         }
-        alioquin si (strcmp(argv[k], "-solidum") == ZEPHYRUM)
+        alioquin si (strcmp(argv[k], "-lineare") == ZEPHYRUM)
         {
-            o->solidum = VERUM;
+            o->lineare = VERUM;
         }
         alioquin si (strcmp(argv[k], "-ipse") == ZEPHYRUM)
         {
@@ -2080,7 +2080,16 @@ _iussa_curare (
         i32 k = cursus->quadra - XXX;
 
         memset(&e, ZEPHYRUM, magnitudo(e));
+        /* spatium et tabula claves sunt, ceterae runae ('_' tabula) */
         e.datum.clavis.runa = (s32)cursus->claves[k / XV];
+        si (cursus->claves[k / XV] == '_')
+        {
+            e.datum.clavis.clavis = CLAVIS_TABULA;
+        }
+        alioquin si (cursus->claves[k / XV] == ' ')
+        {
+            e.datum.clavis.clavis = CLAVIS_SPATIUM;
+        }
         e.genus = k % XV < V ? EVENTUS_CLAVIS_DEPRESSUS
             : EVENTUS_CLAVIS_LIBERATUS;
         si (k % V == ZEPHYRUM && k % XV < X)
@@ -2140,7 +2149,8 @@ hic_manens constans Ficta FICTAE[] = {
     { 23.6f, FICTA_VARIA, ZEPHYRUM },
     { 25.0f, FICTA_LIBER, ZEPHYRUM },
     { 28.8f, FICTA_PROXIMA, ZEPHYRUM },
-    { 30.4f, FICTA_CAPE, III },
+    { 29.6f, FICTA_PROXIMA, ZEPHYRUM },
+    { 31.0f, FICTA_CAPE, III },
     { 32.6f, FICTA_VERTE, ZEPHYRUM },
     { 35.0f, FICTA_REPONE, ZEPHYRUM },
     { 36.2f, FICTA_LIBER, ZEPHYRUM },
@@ -2206,6 +2216,14 @@ _fictam_agere (
         casus FICTA_ELIGE:
         casus FICTA_CAPE:
         {
+            si (   !s->liber.apertus || !liber_locus_patet(&s->liber,
+                locus))
+            {
+                fprintf(stderr, "scidularium: loculus %u clausus\n",
+                    f->codex);
+                cursus->fractum = VERUM;
+                frange;
+            }
             si (f->genus == FICTA_CAPE)
             {
                 _fictam_premere(cursus, locus);
@@ -2401,7 +2419,7 @@ _rotas_pingere (
         redde;
     }
     sprintf(textus, "1 2  ink %+.2f      3 4  specks %.1f      "
-        "5 6  line %.1f      7 8  depth %.2f      0  reset      "
+        "5 6  outline %.1f      7 8  depth %.2f      0  reset      "
         "R  read again", (f64)cursus->rotae[ROTA_ATRAMENTUM],
         (f64)cursus->rotae[ROTA_GRANA],
         (f64)cursus->rotae[ROTA_LINEA],
@@ -2649,7 +2667,7 @@ _fenestram_parare (
         {
             _typarium_eligere(s, o->tegumentum);
         }
-        s->pictus.lineare   = !o->solidum;
+        s->pictus.lineare   = o->lineare;
         s->pictus.pressura  = cursus->rotae[ROTA_PRESSURA];
     }
     si (!o->occulta)

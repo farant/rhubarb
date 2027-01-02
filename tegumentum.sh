@@ -6,6 +6,7 @@
 #   ./tegumentum.sh ~/Downloads/x.png     this drawing first
 #   ./tegumentum.sh a.png b.png c.png     several, V goes through them
 #   ./tegumentum.sh x.png -liber 1        on the Japanese binder
+#   ./tegumentum.sh x.png -lineare        starts with outlines
 #
 # Black lines on white paper, PNG or JPEG. Save the picture again and
 # press R: the binder reads it anew.
@@ -17,7 +18,7 @@
 #   V  other drawing        F  solid gold or outlines
 #   Tab  other binder       T  other table
 #   mouse  turns and tilts the book in the light
-#   1 2  ink    3 4  specks    5 6  line    7 8  depth    0  reset
+#   1 2  ink    3 4  specks    5 6  outline    7 8  depth    0  reset
 #   R  read again           Q  quit
 set -u
 SEDES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -25,8 +26,8 @@ ARGUMENTA=()
 while [ $# -gt 0 ]; do
     case "$1" in
         -h|-usus|--help)
-            sed -n '4,21s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; exit 0 ;;
-        -solidum|-occulta|-fixus)
+            sed -n '4,22s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; exit 0 ;;
+        -lineare|-occulta|-fixus)
             ARGUMENTA+=("$1") ;;
         -*)
             [ $# -ge 2 ] || { echo "tegumentum: $1 ?" >&2; exit 2; }
