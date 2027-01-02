@@ -143,3 +143,23 @@ Tried in the simulator: too few acorns, a purchase (prices 0 through an
 in the dungeon app (-cubiculum camp -glandes 60), same buttons; not in a cave of
 the overworld app. Cost on the Mac at a camp: 35 to 65 MB, about 0.2 ms. Known: in
 caves "Attack to buy" runs under the buttons at the right.
+
+## 2027-01-01, tenth note: fighting outdoors
+
+Fran asked for fighting and sproutlings outdoors. The phone file now passes
+`-pugna 1`. On foot: "Attack" (the same place as Buy and Read, which win when
+they can be done), "Throw" (hold to throw, drag to aim) and "Weapon" (next
+weapon). There is no finger for holding the weapon drawn, so Throw and Weapon
+draw it and it goes away 2.5 s after the last one (`ambulator_nexus_tactus_telum`).
+While it is drawn the stick does not send the right trigger, which would throw;
+so one does not run while throwing.
+
+Tried in the simulator, with a recording to see the moments between taps: three
+Attacks beat a slime, Throw throws and the drag turns the view, hearts go and the
+character gets up again, a sproutling bought with Attack follows and runs at a
+slime. Not tried: a sproutling seen beating an enemy, and any of it on the phone.
+
+Memory in the simulator at the camp, simple picture: fighting costs about 10 MB
+(1355 to 1365). Joining e2e10dd1d (small villagers and tools get their old space
+back) brought 1365 to 1266. `lapis_licet` is now set in
+ambulator_nexus_stelae_agere, since `_lapis_licet` moved there.

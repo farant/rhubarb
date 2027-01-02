@@ -27,6 +27,8 @@
 #include "latina.h"
 #include "optiones_ludi.h"
 
+structura Cursus;
+
 nomen structura {
     s64 pugna;  /* -I: I nisi passus fixus */
 } OptionesPugnae;
@@ -35,5 +37,9 @@ nomen structura {
 OptionesPars
 ambulator_nexus_pugna_optiones (
     OptionesPugnae* o);
+
+vacuum
+ambulator_nexus_pugna_telum_solvere (
+    structura Cursus* cursus);
 
 #endif /* AMBULATOR_NEXUS_PUGNA_H */
