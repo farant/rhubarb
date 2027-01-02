@@ -154,6 +154,13 @@ _capita_scribere (
     memoriale_rem(m, "persona", cursus->persona_titulus);
     memoriale_rem(m, "commentarius",
         commentarius_via(cursus->commentarius));
+    si (cursus->terra.opifices)
+    {
+        OpificumNumeri numeri;
+
+        opifices_numeri(cursus->terra.opifices, &numeri);
+        memoriale_rem_numeri(m, "operarii", (s64)numeri.operarii);
+    }
     si (cursus->constitutio.tabula)
     {
         Piscina* piscina = piscina_generare_dynamicum(

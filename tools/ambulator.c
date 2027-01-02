@@ -11516,6 +11516,7 @@ _vivere (
     ambulator_nexus_tactus_incipere(cursus, &optiones->tactus);
     horologium_ludi_incipere(&cursus->tempus,
         optiones->cursus.secundae);
+    horologium_ludi_tenere(&cursus->tempus);
     dum (   !_exeundum(cursus)
          && !horologium_ludi_finitum(&cursus->tempus))
     {

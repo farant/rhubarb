@@ -42,3 +42,16 @@ because a session recorded without it can never be replayed.
 
 - Inside caves and houses: input, steps, hash, spans, depth, but no path.
 - Random state while playing is not written; the hash shows if it drifts.
+
+### The clock stands still inside a step (2027-01-01, found by "determinatio")
+
+The length of every step alone was not enough: `ambulator_nunc` read the
+computer's clock live, also in the middle of a step (doors, jump, defeat).
+Two runs of the same step could read two times. The walker now holds its
+clock between frames (`horologium_ludi_tenere`): the time in a step is the
+time at the start plus the recorded milliseconds. Runs with -passus always
+did this and are unchanged.
+
+For step 2: replay must hold back a background result that is early and wait
+for one that is late, also for callers that ask `opifices_status` first; and it
+needs the same number of workers (line 'c operarii').
