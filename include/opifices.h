@@ -111,6 +111,14 @@
  *                    (lectiones in aperiendo solo notantur), et dominus
  *                    eos non tangit dum opus vivit.
  *
+ *   imago (caricare_ex_memoria), flatura (inflare), imago_deminutio,
+ *   typarium, scidularium_materia, scidularium_imago (aptare solum,
+ *   non componere: litterae domini sunt)
+ *                    2027-01-02: lectae; tabulae crc32 tarde parantur,
+ *                    ergo dominus ante opus primum
+ *                    scidularium_opera_initiare vocat; cetera memoria
+ *                    ex piscina data, nulla impressio.
+ *
  * NON licet sine opere: internamentum (tabula communis), filum et
  * lectiones (canalis), pictrix et quidquid machinam graphicam
  * tangit, assertiones credo (in filo domini, post messem),

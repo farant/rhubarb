@@ -2,9 +2,9 @@
 
 #include "scidularium_visus.h"
 #include "filum.h"
-#include "imago.h"
 #include "iter_directoria.h"
 #include "scidularium_materia.h"
+#include "scidularium_opera.h"
 #include "typarium.h"
 #include <math.h>
 #include <stdio.h>
@@ -22,6 +22,7 @@
 #define LATUS_LIBRI          640u     /* textura in loculo */
 #define LATUS_PROPE          1024u    /* textura ante oculum */
 #define LATUS_ABSENTIS       80.0f
+#define OPERA_SIMUL          VI       /* dum libri parantur */
 #define PI                   3.14159265f
 #define PROPE_ALTITUDO       0.84f    /* scidulae in schirmo */
 #define PROPE_LATITUDO       0.86f
@@ -32,7 +33,6 @@
 #define ROTAE_MORA           0.25f    /* secundae ante novum typarium */
 #define GYRUS_CLAUSI         (-0.42f) /* ut dorsum appareat */
 #define GYRI_AMPLITUDO       1.30f
-#define ORNAMENTI_LATUS      DXII     /* cellae campi */
 
 hic_manens constans Ligamen LIGAMINA[] = {
     { SCIDULARII_ACTIO_AGE, LIGAMEN_CLAVIS, CLAVIS_SPATIUM },
@@ -166,49 +166,26 @@ _texturam_solvere (
     t->ansa = ZEPHYRUM;
 }
 
-/* imago ex bibliotheca in officinam; FALSUM: deest aut laesa */
-/* via quaevis, ut a systemate datur */
-interior b32
-_filum_picturae_legere (
-                ScidulariumVisus* v,
-              constans character* via,
-                           Imago* imago)
+/* octeti plagulae ex bibliotheca in officinam; mensura 0: deest */
+interior chorda
+_plagulam_legere (
+      ScidulariumVisus* v,
+    constans character* via)
 {
-    ImagoFructus fructus;
-          chorda octeti = filum_legere_totum(via, v->officina);
+    character relativa[SCIDULARII_VIA + LXIV];
+    character tota[BIBLIOTHECA_RERUM_VIA_MAXIMA];
+       chorda nulla;
 
-    si (octeti.mensura == ZEPHYRUM)
-    {
-        redde FALSUM;
-    }
-    fructus = imago_caricare_ex_memoria(octeti.datum, octeti.mensura,
-        v->officina);
-    si (!fructus.successus)
-    {
-        fprintf(stderr, "scidularium: cannot read %s\n", via);
-        redde FALSUM;
-    }
-    *imago = fructus.imago;
-    redde VERUM;
-}
-
-interior b32
-_picturam_legere (
-                ScidulariumVisus* v,
-              constans character* via,
-                           Imago* imago)
-{
-       character relativa[SCIDULARII_VIA + XXXII];
-       character tota[BIBLIOTHECA_RERUM_VIA_MAXIMA];
-
+    nulla.datum    = NIHIL;
+    nulla.mensura  = ZEPHYRUM;
     sprintf(relativa, PICTURARUM_SEDES "%s", via);
-    si (!bibliotheca_rerum_invenire(v->bibliotheca,
+    si (   !via[ZEPHYRUM] || !bibliotheca_rerum_invenire(v->bibliotheca,
         BIBLIOTHECA_RERUM_COMMUNIA, relativa, NIHIL, tota,
         (i32)magnitudo(tota)))
     {
-        redde FALSUM;
+        redde nulla;
     }
-    redde _filum_picturae_legere(v, tota, imago);
+    redde filum_legere_totum(tota, v->officina);
 }
 
 interior PictrixTextura
@@ -233,86 +210,6 @@ _pixela_parare (
         (memoriae_index)latitudo * altitudo * IV);
 }
 
-/* @lux: color in lucem vertitur (in scaena); FALSUM: ut in plagula
- * est, pro imaginibus schirmi */
-interior PictrixTextura
-_frontem_facere (
-              ScidulariumVisus* v,
-         ScidulariumVisusLiber* s,
-              constans Scidula* scidula,
-                           i32  pictura,
-                           i32  latus,
-                           b32  lux)
-{
-    PictrixTextura t;
-             Imago imago;
-               b32 adest = pictura < scidula->picturarum
-                   && _picturam_legere(v,
-                       scidula->picturae[pictura], &imago);
-                i8* pixela = _pixela_parare(v, latus, latus * III
-                    / II);
-
-    t.ansa = ZEPHYRUM;
-    si (!pixela)
-    {
-        redde t;
-    }
-    /* littera deficiens scidulam non tollit: pictura manet */
-    (vacuum)scidulae_frontem_componere(&s->typi, &s->index, scidula,
-        adest ? &imago : NIHIL, latus, pixela, v->officina);
-    redde lux ? _texturam_mittere(v, latus, latus * III / II, pixela)
-        : pictrix_texturam_creare(v->pictrix, "scidula plana", latus,
-            latus * III / II, PICTRIX_TEXTURA_RGBA8, VERUM,
-            (constans i32*)(constans vacuum*)pixela);
-}
-
-/* locus unus: picturae eius omnes aut loculus vacuus */
-interior vacuum
-_locum_legere (
-         ScidulariumVisus* v,
-    ScidulariumVisusLiber* s,
-                      i32  locus)
-{
-    constans Scidula* scidula = scidularium_scidula(&s->index, locus);
-                 i32  k;
-
-    s->temptatae[locus] = VERUM;
-    si (!scidula)
-    {
-        redde;
-    }
-    si (scidula->status == SCIDULA_INVENTA)
-    {
-        i32 n = scidula->picturarum > ZEPHYRUM ? scidula->picturarum
-            : I;
-
-        per (k = ZEPHYRUM; k < n; k++)
-        {
-            piscina_vacare(v->officina);
-            s->frontes[locus][k] = _frontem_facere(v, s, scidula,
-                k, LATUS_LIBRI, VERUM);
-        }
-    }
-    {
-        Imago  umbra;
-          b32  adest;
-           i8* pixela;
-
-        piscina_vacare(v->officina);
-        adest = scidula->status == SCIDULA_VISA
-            && _picturam_legere(v, scidula->umbra, &umbra);
-        pixela = _pixela_parare(v, LATUS_LIBRI, LATUS_LIBRI * III
-            / II);
-        si (   pixela && scidulae_vacuam_componere(&s->index, adest
-            ? &umbra : NIHIL, LATUS_LIBRI, pixela, v->officina))
-        {
-            s->pictus.vacuae[locus] = _texturam_mittere(v,
-                LATUS_LIBRI, LATUS_LIBRI * III / II, pixela);
-        }
-    }
-    piscina_vacare(v->officina);
-}
-
 /* quae pictura in loculo ante sit, quae post eam */
 interior vacuum
 _locum_ordinare (
@@ -331,6 +228,493 @@ _locum_ordinare (
     {
         s->pictus.posteriores[locus] = s->frontes[locus][(a + I) % n];
     }
+}
+
+
+/* ==================================================
+ * Opera in filis (scidularium_opera.h)
+ * ================================================== */
+
+/* scidula tota ex pictura iam aptata (NIHIL: deest). @lux: color in
+ * lucem vertitur (in scaena); FALSUM: ut in plagula est, pro
+ * imaginibus schirmi */
+interior PictrixTextura
+_frontem_facere (
+         ScidulariumVisus* v,
+    ScidulariumVisusLiber* s,
+         constans Scidula* scidula,
+           constans Imago* pictura,
+                      i32  latus,
+                      b32  lux)
+{
+    PictrixTextura  t;
+                i8* pixela;
+
+    piscina_vacare(v->officina);
+    t.ansa = ZEPHYRUM;
+    pixela = _pixela_parare(v, latus, latus * III / II);
+    si (!pixela)
+    {
+        redde t;
+    }
+    /* littera deficiens scidulam non tollit: pictura manet */
+    (vacuum)scidulae_frontem_componere(&s->typi, &s->index, scidula,
+        pictura, latus, pixela, v->officina);
+    redde lux ? _texturam_mittere(v, latus, latus * III / II, pixela)
+        : pictrix_texturam_creare(v->pictrix, "scidula plana", latus,
+            latus * III / II, PICTRIX_TEXTURA_RGBA8, VERUM,
+            (constans i32*)(constans vacuum*)pixela);
+}
+
+interior vacuum
+_vacuam_facere (
+         ScidulariumVisus* v,
+    ScidulariumVisusLiber* s,
+                      i32  locus,
+           constans Imago* umbra)
+{
+    i8* pixela;
+
+    piscina_vacare(v->officina);
+    pixela = _pixela_parare(v, LATUS_LIBRI, LATUS_LIBRI * III / II);
+    si (   pixela && scidulae_vacuam_componere(&s->index, umbra,
+        LATUS_LIBRI, pixela, v->officina))
+    {
+        _texturam_solvere(v, &s->pictus.vacuae[locus]);
+        s->pictus.vacuae[locus] = _texturam_mittere(v, LATUS_LIBRI,
+            LATUS_LIBRI * III / II, pixela);
+    }
+}
+
+interior vacuum
+_mensam_accipere (
+                  ScidulariumVisus* v,
+                constans character* titulus,
+       constans ScidulariumFructus* f)
+{
+    ScidulariumMateria m;
+                   i32 k = (i32)strlen(titulus);
+
+    si (!f)
+    {
+        fprintf(stderr, "scidularium: table %s: the pictures must be "
+            "readable PNG files of one size\n", titulus);
+        redde;
+    }
+    si (strcmp(titulus, MENSA_PRIMA) == ZEPHYRUM)
+    {
+        v->mensa_prima = v->pictura.mensarum;
+    }
+    m.color     = f->imago;
+    m.normales  = f->normales;
+    (vacuum)scidularium_mensam_addere(&v->pictura, &m,
+        k > (i32)strlen(MENSAE_MIXTAE) && strcmp(titulus + k
+        - strlen(MENSAE_MIXTAE), MENSAE_MIXTAE) == ZEPHYRUM);
+}
+
+interior vacuum
+_typarium_eligere (
+    ScidulariumVisusLiber* s,
+                      i32  k)
+{
+    s->typarium              = k;
+    s->pictus.typarium       = s->typaria[k];
+    s->pictus.typarii_ratio  = s->rationes[k];
+}
+
+interior vacuum
+_typarium_accipere (
+                     ScidulariumVisus* v,
+       constans ScidulariumOpusMissum* m,
+          constans ScidulariumFructus* f)
+{
+    ScidulariumVisusLiber* s = v->libri[m->liber];
+                      i32  k = m->k == SCIDULARII_TYPARIA
+                          ? s->typariorum : m->k;
+
+    si (!f || k >= SCIDULARII_TYPARIA)
+    {
+        redde;
+    }
+    _texturam_solvere(v, &s->typaria[k]);
+    s->typaria[k] = pictrix_texturam_creare(v->pictrix, "typarium",
+        f->imago.latitudo, f->imago.altitudo, PICTRIX_TEXTURA_RGBA8,
+        VERUM, (constans i32*)(constans vacuum*)f->imago.pixela);
+    s->rationes[k]              = (f32)f->imago.latitudo
+        / (f32)f->imago.altitudo;
+    s->pictus.typarii_altitudo  = f->imago.altitudo;
+    si (m->k == SCIDULARII_TYPARIA)
+    {
+        s->typariorum_fontes[k] = m->locus;
+        s->typariorum++;
+    }
+    alioquin si (s->typarium == k)
+    {
+        _typarium_eligere(s, k);
+    }
+}
+
+/* exitus operis in locum suum. @f NIHIL: defecit */
+interior vacuum
+_fructum_accipere (
+                    ScidulariumVisus* v,
+      constans ScidulariumOpusMissum* m,
+         constans ScidulariumFructus* f)
+{
+    ScidulariumVisusLiber* s       = v->libri[m->liber];
+         constans Scidula* scidula = scidularium_scidula(&s->index,
+             m->locus);
+           constans Imago* imago   = f ? &f->imago : NIHIL;
+           PictrixTextura  t;
+
+    commutatio (m->meta)
+    {
+        casus SCIDULARII_META_LOCI:
+        {
+            s->frontes[m->locus][m->k] = _frontem_facere(v, s, scidula,
+                imago, m->latus, VERUM);
+            _locum_ordinare(s, m->locus);
+            frange;
+        }
+        casus SCIDULARII_META_UMBRAE:
+        {
+            _vacuam_facere(v, s, m->locus, imago);
+            frange;
+        }
+        casus SCIDULARII_META_PROPINQUAE:
+        {
+            _texturam_solvere(v, &v->propinqua.frons);
+            v->propinqua.frons = _frontem_facere(v, s, scidula, imago,
+                m->latus, VERUM);
+            frange;
+        }
+        casus SCIDULARII_META_VOCANTIS:
+        {
+            t = _frontem_facere(v, s, scidula, imago, m->latus, FALSUM);
+            v->optiones.frons_parata(v->optiones.contextus, m->liber,
+                m->locus, t);
+            frange;
+        }
+        casus SCIDULARII_META_CORII:
+        {
+            si (f)
+            {
+                scidularium_corium_ponere(&v->pictura, &f->imago);
+            }
+            v->fractum = v->fractum || !f;
+            frange;
+        }
+        casus SCIDULARII_META_MENSAE:
+        {
+            si (f)
+            {
+                ScidulariumMateria materia;
+
+                materia.color     = f->imago;
+                materia.normales  = f->normales;
+                scidularium_mensam_ponere(&v->pictura, m->k, &materia);
+            }
+            v->fractum = v->fractum || !f;
+            frange;
+        }
+        casus SCIDULARII_META_MENSAE_ADDITAE:
+        {
+            _mensam_accipere(v, m->via, f);
+            frange;
+        }
+        casus SCIDULARII_META_CHARTAE:
+        {
+            t.ansa = ZEPHYRUM;
+            si (f && v->chartarum < SCIDULARII_CHARTAE)
+            {
+                t = _texturam_mittere(v, f->imago.latitudo,
+                    f->imago.altitudo, f->imago.pixela);
+            }
+            si (t.ansa != ZEPHYRUM)
+            {
+                v->chartae[v->chartarum]             = t;
+                v->chartarum_rationes[v->chartarum]  = (f32)
+                    f->imago.latitudo / (f32)f->imago.altitudo;
+                v->chartarum++;
+            }
+            frange;
+        }
+        casus SCIDULARII_META_TITULI:
+        casus SCIDULARII_META_ORNAMENTORUM:
+        {
+            PictrixTextura* locus = m->meta == SCIDULARII_META_TITULI
+                ? &s->pictus.titulus : &s->pictus.ornamenta;
+
+            si (f)
+            {
+                _texturam_solvere(v, locus);
+                *locus = pictrix_texturam_creare(v->pictrix, "campus",
+                    f->imago.latitudo, f->imago.altitudo,
+                    PICTRIX_TEXTURA_RGBA8, VERUM, (constans i32*)
+                    (constans vacuum*)f->imago.pixela);
+            }
+            frange;
+        }
+        casus SCIDULARII_META_TYPARII:
+        {
+            _typarium_accipere(v, m, f);
+            frange;
+        }
+        ordinarius:
+        {
+            frange;
+        }
+    }
+}
+
+/* Opus VETERRIMUM metere, si finitum est (@exspecta: quamdiu opus est).
+ * Redde: FALSUM si nihil messum */
+interior b32
+_opus_metere (
+    ScidulariumVisus* v,
+                 b32  exspecta)
+{
+      ScidulariumOpusMissum  m;
+                     vacuum* exitus   = NIHIL;
+                    Piscina* piscina  = NIHIL;
+         ScidulariumFructus* f;
+
+    dum (   v->operum > ZEPHYRUM
+         && v->opera[v->operum_primum].mortuum)
+    {
+        v->operum_primum = (v->operum_primum + I) % SCIDULARII_OPERA;
+        v->operum--;
+    }
+    si (v->operum == ZEPHYRUM)
+    {
+        redde FALSUM;
+    }
+    m = v->opera[v->operum_primum];
+    si (m.tessera != ZEPHYRUM)
+    {
+        si (exspecta)
+        {
+            (vacuum)opifices_exspectare(v->opifices, m.tessera,
+                ZEPHYRUM);
+        }
+        si (!opifices_metere(v->opifices, m.tessera, &exitus, &piscina))
+        {
+            redde FALSUM;
+        }
+    }
+    /* ante acceptum: accipiens ipse petere potest */
+    v->operum_primum = (v->operum_primum + I) % SCIDULARII_OPERA;
+    v->operum--;
+    f = (ScidulariumFructus*)exitus;
+    si ((f && f->causa) || (m.adfuit && (!f || !f->imago.pixela)))
+    {
+        fprintf(stderr, "scidularium: %s: %s\n", m.via, f && f->causa
+            ? f->causa : "cannot read the picture");
+    }
+    _fructum_accipere(v, &m, f && f->imago.pixela ? f : NIHIL);
+    si (piscina)
+    {
+        piscina_destruere(piscina);
+    }
+    redde VERUM;
+}
+
+/* @fontes in officina legi solent; eam hic non vacamus */
+interior vacuum
+_opus_mittere (
+               ScidulariumVisus* v,
+                ScidulariumMeta  meta,
+                            i32  liber,
+                            i32  locus,
+                            i32  k,
+             constans character* via,
+    constans ScidulariumPetitio* petitio,
+                constans chorda  fontes[SCIDULARII_OPERIS_FONTES])
+{
+    ScidulariumOpusMissum m;
+
+    memset(&m, ZEPHYRUM, magnitudo(m));
+    si (!v->opifices)
+    {
+        scidularium_opera_initiare();
+        v->opifices = opifices_creare((s32)v->optiones.operarii,
+            v->piscina);
+    }
+    m.tessera  = v->opifices ? scidularium_opus_mittere(v->opifices,
+        petitio, fontes, v->officina) : ZEPHYRUM;
+    m.meta    = meta;
+    m.liber   = liber;
+    m.locus   = locus;
+    m.k       = k;
+    m.adfuit  = fontes[ZEPHYRUM].mensura > ZEPHYRUM;
+    m.latus   = petitio->latitudo;
+    sprintf(m.via, "%.120s", via);
+    /* plenum vix umquam fit: vetera tum exspectantur */
+    dum (v->operum >= SCIDULARII_OPERA && _opus_metere(v, VERUM))
+    {
+    }
+    v->opera[(v->operum_primum + v->operum) % SCIDULARII_OPERA] = m;
+    v->operum++;
+}
+
+/* pictura @k scidulae (umbra, si meta umbra est) */
+interior vacuum
+_frontem_petere (
+    ScidulariumVisus* v,
+     ScidulariumMeta  meta,
+                 i32  liber,
+                 i32  locus,
+                 i32  k,
+                 i32  latus)
+{
+     constans Scidula* scidula = scidularium_scidula(
+         &v->libri[liber]->index, locus);
+   ScidulariumPetitio  petitio;
+               chorda  fontes[SCIDULARII_OPERIS_FONTES];
+   constans character* via;
+
+    si (!scidula)
+    {
+        redde;
+    }
+    via = meta == SCIDULARII_META_UMBRAE ? scidula->umbra
+        : scidula->picturae[k];
+    memset(&petitio, ZEPHYRUM, magnitudo(petitio));
+    memset(fontes, ZEPHYRUM, magnitudo(fontes));
+    petitio.genus     = meta == SCIDULARII_META_UMBRAE
+        ? SCIDULARII_OPUS_UMBRAE : SCIDULARII_OPUS_FRONTIS;
+    petitio.latitudo  = latus;
+    piscina_vacare(v->officina);
+    fontes[ZEPHYRUM]  = _plagulam_legere(v, via);
+    _opus_mittere(v, meta, liber, locus, k, via, &petitio, fontes);
+}
+
+interior vacuum
+_opus_abicere (
+         ScidulariumVisus* v,
+    ScidulariumOpusMissum* m)
+{
+    si (!m->mortuum && m->tessera != ZEPHYRUM)
+    {
+        opifices_abicere(v->opifices, m->tessera);
+    }
+    m->mortuum = VERUM;
+}
+
+interior vacuum
+_opera_abicere (
+    ScidulariumVisus* v,
+     ScidulariumMeta  meta,
+                 i32  liber,
+                 i32  locus)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < v->operum; k++)
+    {
+        ScidulariumOpusMissum* m = &v->opera[(v->operum_primum + k)
+            % SCIDULARII_OPERA];
+
+        si (m->meta == meta && m->liber == liber && m->locus == locus)
+        {
+            _opus_abicere(v, m);
+        }
+    }
+}
+
+interior vacuum
+_opera_omnia_abicere (
+    ScidulariumVisus* v)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < v->operum; k++)
+    {
+        _opus_abicere(v, &v->opera[(v->operum_primum + k)
+            % SCIDULARII_OPERA]);
+    }
+    v->operum = ZEPHYRUM;
+}
+
+/* scidula una solum prope oculum est */
+interior vacuum
+_propinquam_abicere (
+    ScidulariumVisus* v)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < v->operum; k++)
+    {
+        ScidulariumOpusMissum* m = &v->opera[(v->operum_primum + k)
+            % SCIDULARII_OPERA];
+
+        si (m->meta == SCIDULARII_META_PROPINQUAE)
+        {
+            _opus_abicere(v, m);
+        }
+    }
+}
+
+/* restatne quod ad libros aperiendos opus est? */
+interior b32
+_onerantur (
+    constans ScidulariumVisus* v)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < v->operum; k++)
+    {
+        constans ScidulariumOpusMissum* m = &v->opera[(v->operum_primum
+            + k) % SCIDULARII_OPERA];
+
+        si (!m->mortuum && m->meta >= SCIDULARII_META_CORII)
+        {
+            redde VERUM;
+        }
+    }
+    redde FALSUM;
+}
+
+/* locus unus petitur: picturae eius omnes aut loculus vacuus */
+interior vacuum
+_locum_petere (
+         ScidulariumVisus* v,
+                      i32  liber,
+                      i32  locus)
+{
+    ScidulariumVisusLiber* s       = v->libri[liber];
+         constans Scidula* scidula = scidularium_scidula(&s->index,
+             locus);
+                 i32 k;
+
+    s->temptatae[locus] = VERUM;
+    si (!scidula)
+    {
+        redde;
+    }
+    si (scidula->status == SCIDULA_INVENTA)
+    {
+        per (k = ZEPHYRUM; k < scidula->picturarum; k++)
+        {
+            _frontem_petere(v, SCIDULARII_META_LOCI, liber, locus, k,
+                LATUS_LIBRI);
+        }
+        si (scidula->picturarum == ZEPHYRUM)
+        {
+            s->frontes[locus][ZEPHYRUM] = _frontem_facere(v, s, scidula,
+                NIHIL, LATUS_LIBRI, VERUM);
+        }
+    }
+    si (scidula->status == SCIDULA_VISA)
+    {
+        _frontem_petere(v, SCIDULARII_META_UMBRAE, liber, locus,
+            ZEPHYRUM, LATUS_LIBRI);
+    }
+    alioquin
+    {
+        _vacuam_facere(v, s, locus, NIHIL);
+    }
+    _locum_ordinare(s, locus);
 }
 
 interior i32
@@ -353,6 +737,11 @@ _texturas_curare (
     i32 b;
     i32 k;
 
+    /* paucae simul: quae paginae proximae sint interea mutatur */
+    si (v->operum >= XII)
+    {
+        redde FALSUM;
+    }
     per (b = ZEPHYRUM; b < SCIDULARII_LIBRI; b++)
     {
         ScidulariumVisusLiber* s       = v->libri[(v->activus + b)
@@ -371,8 +760,8 @@ _texturas_curare (
         }
         si (optimus < SCIDULARII_LOCI_LIBRI)
         {
-            _locum_legere(v, s, optimus);
-            _locum_ordinare(s, optimus);
+            _locum_petere(v, (v->activus + b) % SCIDULARII_LIBRI,
+                optimus);
             redde VERUM;
         }
     }
@@ -387,6 +776,14 @@ _loci_texturas_solvere (
 {
     i32 k;
 
+    per (k = ZEPHYRUM; k < SCIDULARII_LIBRI; k++)
+    {
+        si (v->libri[k] == s)
+        {
+            _opera_abicere(v, SCIDULARII_META_LOCI, k, locus);
+            _opera_abicere(v, SCIDULARII_META_UMBRAE, k, locus);
+        }
+    }
     per (k = ZEPHYRUM; k < SCIDULARII_PICTURAE; k++)
     {
         _texturam_solvere(v, &s->frontes[locus][k]);
@@ -523,6 +920,7 @@ interior vacuum
 _propinquam_solvere (
     ScidulariumVisus* v)
 {
+    _propinquam_abicere(v);
     _texturam_solvere(v, &v->propinqua.frons);
     _texturam_solvere(v, &v->propinqua.tergum);
     v->propinqua.adest        = FALSUM;
@@ -592,9 +990,17 @@ _propinquam_componere (
         si (v->propinqua.prope > 0.97f)
         {
             v->prope_petitur = FALSUM;
-            piscina_vacare(v->officina);
-            v->propinqua.frons = _frontem_facere(v, s,
-                scidula, s->ante[v->locus], LATUS_PROPE, VERUM);
+            si (s->ante[v->locus] < scidula->picturarum)
+            {
+                _frontem_petere(v, SCIDULARII_META_PROPINQUAE,
+                    v->activus, v->locus, s->ante[v->locus],
+                    LATUS_PROPE);
+            }
+            alioquin
+            {
+                v->propinqua.frons = _frontem_facere(v, s, scidula,
+                    NIHIL, LATUS_PROPE, VERUM);
+            }
         }
         redde;
     }
@@ -608,110 +1014,6 @@ _propinquam_componere (
         v->propinqua.tergum = _texturam_mittere(v,
             LATUS_PROPE, LATUS_PROPE * III / II, pixela);
     }
-}
-
-/* pictura alia eiusdem verbi ante venit */
-interior vacuum
-_typarium_eligere (
-    ScidulariumVisusLiber* s,
-                      i32  k)
-{
-    s->typarium              = k;
-    s->pictus.typarium       = s->typaria[k];
-    s->pictus.typarii_ratio  = s->rationes[k];
-}
-
-/* typarium ex lineis @imaginis secundum rotas; FALSUM: causa dicta */
-interior b32
-_typarium_secare (
-                 ScidulariumVisus* v,
-            ScidulariumVisusLiber* s,
-                              i32  k,
-                   constans Imago* imago,
-               constans character* via)
-{
-    TypariumOptiones o;
-            Typarium t;
-
-    o.altitudo    = TYPARII_ALTITUDO_HIC;
-    o.linea       = v->rotae[SCIDULARII_ROTA_LINEA];
-    o.grana       = v->rotae[SCIDULARII_ROTA_GRANA];
-    o.atramentum  = v->rotae[SCIDULARII_ROTA_ATRAMENTUM];
-    si (!typarium_facere(imago, &o, v->officina, &t))
-    {
-        fprintf(stderr, "scidularium: %s: %s\n", via, t.causa);
-        redde FALSUM;
-    }
-    _texturam_solvere(v, &s->typaria[k]);
-    s->typaria[k] = pictrix_texturam_creare(v->pictrix,
-        "typarium", t.imago.latitudo, t.imago.altitudo,
-        PICTRIX_TEXTURA_RGBA8, VERUM,
-        (constans i32*)(constans vacuum*)t.imago.pixela);
-    s->rationes[k]              = (f32)t.imago.latitudo
-        / (f32)t.imago.altitudo;
-    s->pictus.typarii_altitudo  = t.imago.altitudo;
-    redde VERUM;
-}
-
-/* Picturae linearum: primum quas Franus nominavit, deinde
- * scidulae/tegumenta/LINGUA-N. Novum legitur typarium unum (@solum)
- * aut omnia (SCIDULARII_TYPARIA) */
-interior vacuum
-_typaria_legere (
-         ScidulariumVisus* v,
-    ScidulariumVisusLiber* s,
-                      i32  solum)
-{
-    i32 k;
-    i32 n = ZEPHYRUM;
-
-    per (k = ZEPHYRUM; n < SCIDULARII_TYPARIA; k++)
-    {
-                 character  relativa[SCIDULARII_VIA];
-        constans character* via = relativa;
-                     Imago  imago;
-                       b32  lecta;
-
-        si (solum != SCIDULARII_TYPARIA && n != solum)
-        {
-            n++;
-            perge;
-        }
-        piscina_vacare(v->officina);
-        si (k < v->optiones.picturarum)
-        {
-            via    = v->optiones.picturae[k];
-            lecta  = _filum_picturae_legere(v, via, &imago);
-            si (!lecta)
-            {
-                fprintf(stderr, "scidularium: %s ?\n", via);
-            }
-        }
-        alioquin
-        {
-            sprintf(relativa, "tegumenta/%s-%u.png", s->index.lingua,
-                k - v->optiones.picturarum + I);
-            lecta = _picturam_legere(v, relativa, &imago);
-        }
-        si (lecta && _typarium_secare(v, s, n, &imago, via))
-        {
-            n++;
-        }
-        alioquin si (k >= v->optiones.picturarum)
-        {
-            frange;
-        }
-        si (solum != SCIDULARII_TYPARIA)
-        {
-            frange;
-        }
-    }
-    si (solum == SCIDULARII_TYPARIA)
-    {
-        s->typariorum = n;
-    }
-    _typarium_eligere(s, s->typarium < s->typariorum ? s->typarium
-        : ZEPHYRUM);
 }
 
 interior vacuum
@@ -739,68 +1041,6 @@ _rotam_movere (
         v->libri[k]->pictus.pressura
             = v->rotae[SCIDULARII_ROTA_PRESSURA];
     }
-}
-
-/* rotis quietis typarium visum novum secatur; cetera cum eliguntur */
-interior vacuum
-_rotas_curare (
-    ScidulariumVisus* v,
-                 f32  secundae)
-{
-    si (v->rotarum_mora <= 0.0f)
-    {
-        redde;
-    }
-    v->rotarum_mora -= secundae;
-    si (v->rotarum_mora <= 0.0f)
-    {
-        ScidulariumVisusLiber* s = _liber(v);
-
-        si (s->typariorum > ZEPHYRUM)
-        {
-            _typaria_legere(v, s, s->typarium);
-        }
-    }
-}
-
-/* Mensae ex picturis: scidulae/mensae/TITULUS-color.png, et si adsunt
- * TITULUS-normal.png, TITULUS-roughness.png; secundum litteras */
-interior b32
-_mensam_legere (
-                  ScidulariumVisus* v,
-                constans character* titulus)
-{
-    hic_manens constans character* constans PARTES[III] = { "color",
-        "normal", "roughness" };
-    ScidulariumMateria m;
-                 Imago imagines[III];
-                   b32 adest[III];
-             character via[SCIDULARII_VIA];
-                   i32 k;
-
-    piscina_vacare(v->officina);
-    per (k = ZEPHYRUM; k < III; k++)
-    {
-        sprintf(via, MENSARUM_SEDES "/%s-%s.png", titulus, PARTES[k]);
-        adest[k] = _picturam_legere(v, via, &imagines[k]);
-    }
-    si (   !adest[ZEPHYRUM]
-        || !scidularium_materiam_componere(v->officina,
-            &imagines[ZEPHYRUM], adest[I] ? &imagines[I] : NIHIL,
-            adest[II] ? &imagines[II] : NIHIL, &m))
-    {
-        fprintf(stderr, "scidularium: table %s: the pictures must be "
-            "readable PNG files of one size\n", titulus);
-        redde FALSUM;
-    }
-    si (strcmp(titulus, MENSA_PRIMA) == ZEPHYRUM)
-    {
-        v->mensa_prima = v->pictura.mensarum;
-    }
-    k = (i32)strlen(titulus);
-    redde scidularium_mensam_addere(&v->pictura, &m,
-        k > (i32)strlen(MENSAE_MIXTAE) && strcmp(titulus + k
-        - strlen(MENSAE_MIXTAE), MENSAE_MIXTAE) == ZEPHYRUM);
 }
 
 /* picturae directorii quae @finis habent, sine eo, ordine litterarum;
@@ -856,20 +1096,38 @@ _titulos_quaerere (
     redde n;
 }
 
+/* Mensae ex picturis: scidulae/mensae/TITULUS-color.png, et si adsunt
+ * TITULUS-normal.png, TITULUS-roughness.png; secundum litteras */
 interior vacuum
-_mensas_legere (
+_mensas_petere (
     ScidulariumVisus* v)
 {
-    character tituli[SCIDULARII_MENSAE_ADDITAE][MENSAE_TITULUS];
-          i32 n;
-          i32 k;
+    hic_manens constans character* constans PARTES[III] = { "color",
+        "normal", "roughness" };
+          character tituli[SCIDULARII_MENSAE_ADDITAE][MENSAE_TITULUS];
+          character via[SCIDULARII_VIA];
+ ScidulariumPetitio petitio;
+             chorda fontes[SCIDULARII_OPERIS_FONTES];
+                i32 n;
+                i32 k;
+                i32 j;
 
     scidularium_mensas_additas_solvere(&v->pictura);
     n = _titulos_quaerere(v, PICTURARUM_SEDES MENSARUM_SEDES,
         MENSAE_FINIS, tituli);
+    memset(&petitio, ZEPHYRUM, magnitudo(petitio));
+    petitio.genus = SCIDULARII_OPUS_MENSAE;
     per (k = ZEPHYRUM; k < n; k++)
     {
-        (vacuum)_mensam_legere(v, tituli[k]);
+        piscina_vacare(v->officina);
+        per (j = ZEPHYRUM; j < III; j++)
+        {
+            sprintf(via, MENSARUM_SEDES "/%s-%s.png", tituli[k],
+                PARTES[j]);
+            fontes[j] = _plagulam_legere(v, via);
+        }
+        _opus_mittere(v, SCIDULARII_META_MENSAE_ADDITAE, ZEPHYRUM,
+            ZEPHYRUM, k, tituli[k], &petitio, fontes);
     }
 }
 
@@ -904,128 +1162,135 @@ _chartas_solvere (
 }
 
 interior vacuum
-_chartas_legere (
+_chartas_petere (
     ScidulariumVisus* v)
 {
-    character tituli[SCIDULARII_MENSAE_ADDITAE][MENSAE_TITULUS];
-    character via[SCIDULARII_VIA];
-        Imago imago;
-          i32 n;
-          i32 k;
+          character tituli[SCIDULARII_MENSAE_ADDITAE][MENSAE_TITULUS];
+          character via[SCIDULARII_VIA];
+ ScidulariumPetitio petitio;
+             chorda fontes[SCIDULARII_OPERIS_FONTES];
+                i32 n;
+                i32 k;
 
     _chartas_solvere(v);
     n = _titulos_quaerere(v, PICTURARUM_SEDES CHARTARUM_SEDES,
         CHARTAE_FINIS, tituli);
-    per (k = ZEPHYRUM; k < n && v->chartarum < SCIDULARII_CHARTAE;
-        k++)
+    memset(&petitio, ZEPHYRUM, magnitudo(petitio));
+    memset(fontes, ZEPHYRUM, magnitudo(fontes));
+    petitio.genus = SCIDULARII_OPUS_CHARTAE;
+    per (k = ZEPHYRUM; k < n; k++)
     {
-        PictrixTextura t;
-
         piscina_vacare(v->officina);
         sprintf(via, CHARTARUM_SEDES "/%s" CHARTAE_FINIS, tituli[k]);
-        si (!_picturam_legere(v, via, &imago))
-        {
-            fprintf(stderr, "scidularium: paper %s: not a readable "
-                "picture\n", tituli[k]);
-            perge;
-        }
-        t = _texturam_mittere(v, imago.latitudo, imago.altitudo,
-            imago.pixela);
-        si (t.ansa == ZEPHYRUM)
-        {
-            perge;
-        }
-        v->chartae[v->chartarum]             = t;
-        v->chartarum_rationes[v->chartarum]  = (f32)
-            imago.latitudo / (f32)imago.altitudo;
-        v->chartarum++;
+        fontes[ZEPHYRUM] = _plagulam_legere(v, via);
+        _opus_mittere(v, SCIDULARII_META_CHARTAE, ZEPHYRUM, ZEPHYRUM,
+            k, via, &petitio, fontes);
     }
-}
-
-/* typarium quadratum a Frano datum in cellam ornamentorum, medium */
-interior b32
-_ornamentum_legere (
-                 ScidulariumVisus* v,
-            ScidulariumVisusLiber* s,
-               constans character* quid,
-                            Imago* campus,
-                              i32  cella)
-{
-    TypariumOptiones o;
-            Typarium t;
-           character via[SCIDULARII_VIA];
-               Imago imago;
-                 i32 latus;
-                 i32 x;
-                 i32 y;
-
-    sprintf(via, "tegumenta/%s-%s.png", s->index.lingua, quid);
-    si (!_picturam_legere(v, via, &imago))
-    {
-        redde FALSUM;
-    }
-    memset(&o, ZEPHYRUM, magnitudo(o));
-    /* pictura lata tota cellam intrat */
-    o.altitudo  = imago.latitudo > imago.altitudo ? ORNAMENTI_LATUS
-        * imago.altitudo / imago.latitudo : ORNAMENTI_LATUS;
-    o.grana     = 1.0f;
-    si (!typarium_facere(&imago, &o, v->officina, &t))
-    {
-        fprintf(stderr, "scidularium: %s: %s\n", via, t.causa);
-        redde FALSUM;
-    }
-    latus = t.imago.latitudo > t.imago.altitudo ? t.imago.latitudo
-        : t.imago.altitudo;
-    per (y = ZEPHYRUM; y < ORNAMENTI_LATUS; y++)
-    {
-        per (x = ZEPHYRUM; x < ORNAMENTI_LATUS; x++)
-        {
-            i8* meta = campus->pixela + (y * campus->latitudo + cella
-                * ORNAMENTI_LATUS + x) * IV;
-            i32 u = x * latus / ORNAMENTI_LATUS;
-            i32 v = y * latus / ORNAMENTI_LATUS;
-
-            /* angulus in angulo manet, flos in medio */
-            si (cella != ZEPHYRUM)
-            {
-                u = u + t.imago.latitudo / II - latus / II;
-                v = v + t.imago.altitudo / II - latus / II;
-            }
-            si (u < t.imago.latitudo && v < t.imago.altitudo)
-            {
-                memcpy(meta, t.imago.pixela + (v * t.imago.latitudo + u)
-                    * IV, IV);
-            }
-            alioquin
-            {
-                memset(meta, ZEPHYRUM, IV);
-            }
-        }
-    }
-    redde VERUM;
 }
 
 interior vacuum
-_ornamenta_legere (
-         ScidulariumVisus* v,
-    ScidulariumVisusLiber* s)
+_ornamenta_petere (
+    ScidulariumVisus* v,
+                 i32  liber)
 {
-    Imago tectura;
-    Imago campus;
+    hic_manens constans character* constans PARTES[II] = { "angulus",
+        "dorsum" };
+ ScidulariumPetitio petitio;
+             chorda fontes[SCIDULARII_OPERIS_FONTES];
+          character via[SCIDULARII_VIA];
+                i32 k;
 
     piscina_vacare(v->officina);
-    si (   !scidularium_ornamenta_pingere(v->officina, &tectura)
-        || !typarium_ex_tectura(&tectura, v->officina, &campus))
+    memset(&petitio, ZEPHYRUM, magnitudo(petitio));
+    memset(fontes, ZEPHYRUM, magnitudo(fontes));
+    petitio.genus = SCIDULARII_OPUS_ORNAMENTORUM;
+    per (k = ZEPHYRUM; k < II; k++)
+    {
+        sprintf(via, "tegumenta/%s-%s.png",
+            v->libri[liber]->index.lingua, PARTES[k]);
+        fontes[k] = _plagulam_legere(v, via);
+    }
+    _opus_mittere(v, SCIDULARII_META_ORNAMENTORUM, liber, ZEPHYRUM,
+        ZEPHYRUM, "tegumenta", &petitio, fontes);
+}
+
+/* Picturae linearum: primum quas Franus nominavit, deinde
+ * scidulae/tegumenta/LINGUA-N. Novum petitur typarium unum (@solum,
+ * et vetus interim manet) aut omnia (SCIDULARII_TYPARIA) */
+interior vacuum
+_typaria_petere (
+    ScidulariumVisus* v,
+                 i32  liber,
+                 i32  solum)
+{
+ ScidulariumVisusLiber* s = v->libri[liber];
+    ScidulariumPetitio  petitio;
+                chorda  fontes[SCIDULARII_OPERIS_FONTES];
+             character  relativa[SCIDULARII_VIA];
+    constans character* via;
+                   i32  k;
+
+    memset(&petitio, ZEPHYRUM, magnitudo(petitio));
+    memset(fontes, ZEPHYRUM, magnitudo(fontes));
+    petitio.genus                = SCIDULARII_OPUS_TYPARII;
+    petitio.typarium.altitudo    = TYPARII_ALTITUDO_HIC;
+    petitio.typarium.linea       = v->rotae[SCIDULARII_ROTA_LINEA];
+    petitio.typarium.grana       = v->rotae[SCIDULARII_ROTA_GRANA];
+    petitio.typarium.atramentum  = v->rotae[SCIDULARII_ROTA_ATRAMENTUM];
+    si (solum == SCIDULARII_TYPARIA)
+    {
+        s->typariorum = ZEPHYRUM;
+    }
+    per (k = ZEPHYRUM; k < SCIDULARII_TYPARIA; k++)
+    {
+        piscina_vacare(v->officina);
+        si (k < v->optiones.picturarum)
+        {
+            via               = v->optiones.picturae[k];
+            fontes[ZEPHYRUM]  = filum_legere_totum(via, v->officina);
+        }
+        alioquin
+        {
+            sprintf(relativa, "tegumenta/%s-%u.png", s->index.lingua,
+                k - v->optiones.picturarum + I);
+            via               = relativa;
+            fontes[ZEPHYRUM]  = _plagulam_legere(v, via);
+            si (fontes[ZEPHYRUM].mensura == ZEPHYRUM)
+            {
+                redde;           /* series finita */
+            }
+        }
+        /* series numerata in ordine sumitur; quae secari non potuit
+         * locum non tenet, sed fons eius memoratur */
+        si (   solum == SCIDULARII_TYPARIA || s->typariorum_fontes[
+            solum] == k)
+        {
+            _opus_mittere(v, SCIDULARII_META_TYPARII, liber, k, solum,
+                via, &petitio, fontes);
+        }
+    }
+}
+
+/* rotis quietis typarium visum novum secatur; cetera cum eliguntur */
+interior vacuum
+_rotas_curare (
+    ScidulariumVisus* v,
+                 f32  secundae)
+{
+    si (v->rotarum_mora <= 0.0f)
     {
         redde;
     }
-    (vacuum)_ornamentum_legere(v, s, "angulus", &campus,
-        ZEPHYRUM);
-    (vacuum)_ornamentum_legere(v, s, "dorsum", &campus, I);
-    s->pictus.ornamenta = pictrix_texturam_creare(v->pictrix,
-        "ornamenta", campus.latitudo, campus.altitudo,
-        PICTRIX_TEXTURA_RGBA8, VERUM, (constans i32*)(constans vacuum*)
-        campus.pixela);
+    v->rotarum_mora -= secundae;
+    si (v->rotarum_mora <= 0.0f)
+    {
+        ScidulariumVisusLiber* s = _liber(v);
+
+        si (s->typariorum > ZEPHYRUM)
+        {
+            _typaria_petere(v, v->activus, s->typarium);
+        }
+    }
 }
 
 interior vacuum
@@ -1081,6 +1346,7 @@ _variare (
     s->pictus.permutatio = 1.0f;
     si (v->propinqua.adest && v->locus == locus)
     {
+        _propinquam_abicere(v);
         _texturam_solvere(v, &v->propinqua.frons);
         v->prope_petitur = VERUM;
     }
@@ -1770,18 +2036,27 @@ _actionem_agere (
         }
         casus SCIDULARII_ACTIO_RELEGE:
         {
-            k = v->pictura.mensa;
-            _mensas_legere(v);
-            v->pictura.mensa = k % v->pictura.mensarum;
+            i32 mensa = v->pictura.mensa;
+
+            _mensas_petere(v);
             _picturas_relegere(v);
-            _chartas_legere(v);
+            _chartas_petere(v);
+            per (k = ZEPHYRUM; k < SCIDULARII_LIBRI; k++)
+            {
+                _typaria_solvere(v, v->libri[k]);
+                _typaria_petere(v, k, SCIDULARII_TYPARIA);
+                _ornamenta_petere(v, k);
+            }
+            dum (_opus_metere(v, VERUM))
+            {
+            }
+            v->pictura.mensa = mensa % v->pictura.mensarum;
             per (k = ZEPHYRUM; k < SCIDULARII_LIBRI; k++)
             {
                 _chartam_eligere(v, v->libri[k], v->libri[k]->charta);
-                _typaria_solvere(v, v->libri[k]);
-                _typaria_legere(v, v->libri[k],
-                    SCIDULARII_TYPARIA);
-                _ornamenta_legere(v, v->libri[k]);
+                _typarium_eligere(v->libri[k], v->libri[k]->typarium
+                    < v->libri[k]->typariorum ? v->libri[k]->typarium
+                    : ZEPHYRUM);
             }
             redde;
         }
@@ -2103,6 +2378,7 @@ scidularium_visum_destruere (
 {
     i32 k;
 
+    opifices_destruere(v->opifices);
     per (k = ZEPHYRUM; k < SCIDULARII_LIBRI; k++)
     {
         si (v->libri[k])
@@ -2156,43 +2432,45 @@ scidularium_visum_creare (
 }
 
 interior vacuum
-_titulum_facere (
-         ScidulariumVisus* v,
-    ScidulariumVisusLiber* s)
+_titulum_petere (
+    ScidulariumVisus* v,
+                 i32  liber)
 {
-    Imago  tectura;
-    Imago  campus;
-       i8* pixela;
+ ScidulariumVisusLiber* s = v->libri[liber];
+    ScidulariumPetitio  petitio;
+                chorda  fontes[SCIDULARII_OPERIS_FONTES];
 
     piscina_vacare(v->officina);
-    pixela = _pixela_parare(v, 2048u, 512u);
-    si (   !pixela || !scidularii_titulum_componere(&s->typi,
-            s->index.titulus, 2048u, 512u, pixela, v->officina))
+    memset(&petitio, ZEPHYRUM, magnitudo(petitio));
+    memset(fontes, ZEPHYRUM, magnitudo(fontes));
+    petitio.genus             = SCIDULARII_OPUS_TITULI;
+    petitio.latitudo          = 2048u;
+    petitio.altitudo          = 512u;
+    fontes[ZEPHYRUM].mensura  = 2048u * 512u * IV;
+    fontes[ZEPHYRUM].datum    = _pixela_parare(v, 2048u, 512u);
+    si (   !fontes[ZEPHYRUM].datum || !scidularii_titulum_componere(
+        &s->typi, s->index.titulus, 2048u, 512u,
+            fontes[ZEPHYRUM].datum, v->officina))
     {
         redde;
     }
-    tectura.pixela    = pixela;
-    tectura.latitudo  = 2048u;
-    tectura.altitudo  = 512u;
-    si (typarium_ex_tectura(&tectura, v->officina, &campus))
-    {
-        s->pictus.titulus = pictrix_texturam_creare(v->pictrix,
-            "titulus", campus.latitudo, campus.altitudo,
-            PICTRIX_TEXTURA_RGBA8, VERUM,
-            (constans i32*)(constans vacuum*)campus.pixela);
-    }
+    _opus_mittere(v, SCIDULARII_META_TITULI, liber, ZEPHYRUM, ZEPHYRUM,
+        s->index.titulus, &petitio, fontes);
 }
 
-/* partes: imagines, machina, materiae, mensae, deinde cuiusque libri
- * titulus, tegumenta, ornamenta */
+/* partes: imagines, machina, deinde quae in fila mittuntur: materiae,
+ * mensae, chartae, cuiusque libri titulus, ornamenta, tegumenta;
+ * ultima exspectat donec omnia messa sint */
 #define PARS_IMAGINUM   ZEPHYRUM
 #define PARS_MACHINAE   I
 #define PARS_MATERIAE   II
 #define PARS_MENSARUM   III
-#define PARS_LIBRORUM   IV
+#define PARS_CHARTARUM  IV
+#define PARS_LIBRORUM   V
 #define PARTES_LIBRI    III
-#define PARTIUM         (PARS_LIBRORUM \
+#define PARS_ULTIMA     (PARS_LIBRORUM \
     + PARTES_LIBRI * SCIDULARII_LIBRI)
+#define PARTIUM         (PARS_ULTIMA + I)
 
 b32
 scidularium_visum_paratum (
@@ -2208,55 +2486,88 @@ scidularium_visum_imagines_licent (
     redde v->paratio > PARS_IMAGINUM && !v->fractum;
 }
 
-PictrixTextura
-scidularium_visum_frontem (
+vacuum
+scidularium_visum_frontem_petere (
     ScidulariumVisus* v,
                  i32  liber,
                  i32  locus,
                  i32  latus)
 {
-    constans Scidula* scidula = scidularium_scidula(
-        &v->libri[liber]->index, locus);
-      PictrixTextura t;
+    _frontem_petere(v, SCIDULARII_META_VOCANTIS, liber, locus, ZEPHYRUM,
+        latus);
+}
 
-    t.ansa = ZEPHYRUM;
-    si (scidula)
-    {
-        piscina_vacare(v->officina);
-        t = _frontem_facere(v, v->libri[liber], scidula, ZEPHYRUM,
-            latus, FALSUM);
-        piscina_vacare(v->officina);
-    }
-    redde t;
+vacuum
+scidularium_visum_opera_curare (
+    ScidulariumVisus* v)
+{
+    (vacuum)_opus_metere(v, FALSUM);
 }
 
 interior vacuum
-_partem_libri_parare (
-         ScidulariumVisus* v,
-    ScidulariumVisusLiber* s,
-                      i32  pars)
+_partem_libri_petere (
+    ScidulariumVisus* v,
+                 i32  liber,
+                 i32  pars)
 {
     si (pars == ZEPHYRUM)
     {
-        _titulum_facere(v, s);
-        redde;
+        _titulum_petere(v, liber);
     }
-    si (pars == I)
+    alioquin si (pars == I)
     {
-        _ornamenta_legere(v, s);
-        redde;
+        _ornamenta_petere(v, liber);
     }
-    _typaria_legere(v, s, SCIDULARII_TYPARIA);
-    si (v->optiones.tegumentum < s->typariorum)
+    alioquin
     {
-        _typarium_eligere(s, v->optiones.tegumentum);
+        _typaria_petere(v, liber, SCIDULARII_TYPARIA);
     }
-    /* suum cuique libro initium */
-    _chartam_eligere(v, s, v->optiones.charta > ZEPHYRUM
-        ? v->optiones.charta - I : s == v->libri[ZEPHYRUM] ? ZEPHYRUM
-        : I);
-    s->pictus.lineare   = v->optiones.lineare;
-    s->pictus.pressura  = v->rotae[SCIDULARII_ROTA_PRESSURA];
+}
+
+/* corium et mensae domus: generantur, non leguntur */
+interior vacuum
+_materias_petere (
+    ScidulariumVisus* v)
+{
+    ScidulariumPetitio petitio;
+                chorda fontes[SCIDULARII_OPERIS_FONTES];
+                   i32 k;
+
+    memset(&petitio, ZEPHYRUM, magnitudo(petitio));
+    memset(fontes, ZEPHYRUM, magnitudo(fontes));
+    petitio.genus = SCIDULARII_OPUS_CORII;
+    _opus_mittere(v, SCIDULARII_META_CORII, ZEPHYRUM, ZEPHYRUM,
+        ZEPHYRUM, "corium", &petitio, fontes);
+    per (k = ZEPHYRUM; k < SCIDULARII_MENSAE; k++)
+    {
+        petitio.genus = k == SCIDULARII_MENSA_LIGNUM
+            ? SCIDULARII_OPUS_LIGNI : SCIDULARII_OPUS_TOFI;
+        _opus_mittere(v, SCIDULARII_META_MENSAE, ZEPHYRUM, ZEPHYRUM, k,
+            "mensa", &petitio, fontes);
+    }
+}
+
+/* omnia adsunt: quid initio eligatur */
+interior vacuum
+_initia_eligere (
+    ScidulariumVisus* v)
+{
+    i32 k;
+
+    v->pictura.mensa = v->optiones.mensa == SCIDULARII_MENSA_NULLA
+        ? v->mensa_prima : v->optiones.mensa % v->pictura.mensarum;
+    per (k = ZEPHYRUM; k < SCIDULARII_LIBRI; k++)
+    {
+        ScidulariumVisusLiber* s = v->libri[k];
+
+        _typarium_eligere(s, v->optiones.tegumentum < s->typariorum
+            ? v->optiones.tegumentum : ZEPHYRUM);
+        /* suum cuique libro initium */
+        _chartam_eligere(v, s, v->optiones.charta > ZEPHYRUM
+            ? v->optiones.charta - I : k == ZEPHYRUM ? ZEPHYRUM : I);
+        s->pictus.lineare   = v->optiones.lineare;
+        s->pictus.pressura  = v->rotae[SCIDULARII_ROTA_PRESSURA];
+    }
 }
 
 b32
@@ -2266,6 +2577,16 @@ scidularium_visum_parare (
     si (v->fractum || scidularium_visum_paratum(v))
     {
         redde FALSUM;
+    }
+    (vacuum)_opus_metere(v, FALSUM);
+    si (v->fractum)
+    {
+        redde FALSUM;
+    }
+    /* exitus nondum messi memoriam tenent: pauci simul */
+    si (v->operum >= OPERA_SIMUL && v->paratio < PARS_ULTIMA)
+    {
+        redde VERUM;
     }
     commutatio (v->paratio)
     {
@@ -2284,24 +2605,42 @@ scidularium_visum_parare (
         }
         casus PARS_MATERIAE:
         {
-            v->fractum = !scidularium_materias_creare(&v->pictura,
-                v->officina);
+            _materias_petere(v);
+            si (v->opifices)
+            {
+                /* lusor solum limen videt: operarii gradu ordinario */
+                opifices_summittere(v->opifices, FALSUM);
+            }
             frange;
         }
         casus PARS_MENSARUM:
         {
-            _mensas_legere(v);
-            _chartas_legere(v);
-            v->pictura.mensa = v->optiones.mensa
-                == SCIDULARII_MENSA_NULLA ? v->mensa_prima
-                : v->optiones.mensa % v->pictura.mensarum;
+            _mensas_petere(v);
+            frange;
+        }
+        casus PARS_CHARTARUM:
+        {
+            _chartas_petere(v);
+            frange;
+        }
+        casus PARS_ULTIMA:
+        {
+            si (_onerantur(v))
+            {
+                redde !v->fractum;
+            }
+            _initia_eligere(v);
+            si (v->opifices)
+            {
+                opifices_summittere(v->opifices, VERUM);
+            }
             frange;
         }
         ordinarius:
         {
-            _partem_libri_parare(v, v->libri[(v->paratio
-                - PARS_LIBRORUM) / PARTES_LIBRI], (v->paratio
-                - PARS_LIBRORUM) % PARTES_LIBRI);
+            _partem_libri_petere(v, (v->paratio - PARS_LIBRORUM)
+                / PARTES_LIBRI, (v->paratio - PARS_LIBRORUM)
+                % PARTES_LIBRI);
             frange;
         }
     }
@@ -2488,6 +2827,7 @@ scidularium_visum_agere (
     v->mundi     += secundae;
     v->latitudo  = latitudo;
     v->altitudo  = altitudo;
+    (vacuum)_opus_metere(v, FALSUM);
     (vacuum)_texturas_curare(v);
     _oculum_ponere(v, secundae);
     si (!v->optiones.ipse)
@@ -2532,6 +2872,7 @@ scidularium_visum_solvere (
     {
         redde;
     }
+    _opera_omnia_abicere(v);
     scidularium_visum_scidulas_solvere(v);
     _chartas_solvere(v);
     titulum_schirmi_solvere(&v->tituli, &v->titulus_rotarum);

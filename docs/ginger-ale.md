@@ -575,6 +575,7 @@ keys).
 | `scidularium_visus` | The whole view of the binders, with its keys, gamepad and sounds, for any program that opens and closes it. Which cards are owned comes from the caller. | `scidularium_visum_creare(&v, &options, piscina)`, `scidularium_visum_parare(&v)` once per frame until ready, then `_agere` and `_pingere` |
 | `typarium` | Turns a black line drawing into a gold stamp: removes paper grain and specks, makes one solid and one outlined version. | `typarium_facere(&drawing, &options, piscina, &result)`; `bin/typarium` |
 | `scidularium_materia` | Leather, wood and tuff for the binder and its table, and the small gold ornaments. | `scidularium_corium_generare(piscina, &image)` |
+| `scidularium_opera` | Reads card pictures, covers, papers and tables on background threads, so opening a binder or finding a card does not hold up a frame. | `scidularium_opus_mittere(opifices, &request, files, piscina)`, then `opifices_metere` |
 | `scidularium_umbratores` | Their shader text. Generated. | `UMBRATOR_SCIDULARII_FOLIUM_HLSL` |
 
 ### `aspergo`

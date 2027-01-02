@@ -34,7 +34,9 @@ structura Cursus;
 nomen structura {
                i32 liber;
                i32 locus;
-    PictrixTextura frons;    /* ante parata; ansa 0: nondum */
+               b32 petita;   /* frons in operario aut iam adest */
+               b32 adest;    /* tradita est (ansa 0: legi nequit) */
+    PictrixTextura frons;
 } AmbulatorScidulaCapta;
 
 nomen structura {
@@ -73,7 +75,9 @@ nomen structura {
                      b32 tacet;         /* B claudens adhuc tenetur */
 } AmbulatorScidulae;
 
-/* post pictricem et sonum. Plagulae absentes: scidulae non cadunt */
+/* post pictricem et sonum. Plagulae absentes: scidulae non cadunt. Cum
+ * passu ficto (-passus) picturae in filo ludi leguntur: tempus verum
+ * operariorum ibi non valet */
 vacuum
 ambulator_nexus_scidulae_parare (
       structura Cursus* cursus,

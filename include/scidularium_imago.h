@@ -44,6 +44,22 @@ vacuum
 scidularii_typos_claudere (
     ScidulariumTypi* typi);
 
+/* Pictura ad fenestram scidulae @latitudo latae secta et minuta, umbra
+ * ad loculum: quod diutissime durat, ante componendum (etiam in
+ * operario: scidularium_opera.h). Integrae quoque componi possunt, et
+ * exitus idem est. pixela NIHIL: memoria deest */
+Imago
+scidulae_picturam_aptare (
+    constans Imago* pictura,
+               i32  latitudo,
+           Piscina* piscina);
+
+Imago
+scidulae_umbram_aptare (
+    constans Imago* umbra,
+               i32  latitudo,
+           Piscina* piscina);
+
 /* @pictura NIHIL: charta colorata pro pictura. Omnia ad @latitudinem
  * mensurantur (altitudo = III/II). FALSUM: memoria deest */
 b32

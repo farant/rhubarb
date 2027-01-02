@@ -554,37 +554,25 @@ _materiam_mittere (
         (constans i32*)(constans vacuum*)imago->pixela);
 }
 
-b32
-scidularium_materias_creare (
+vacuum
+scidularium_corium_ponere (
     ScidulariumPictura* p,
-               Piscina* officina)
+        constans Imago* corium)
 {
-    ScidulariumMateria m;
-                 Imago corium;
-                   i32 k;
+    p->corium = _materiam_mittere(p, corium, PICTRIX_TEXTURA_RGBA8);
+}
 
-    piscina_vacare(officina);
-    si (!scidularium_corium_generare(officina, &corium))
-    {
-        redde FALSUM;
-    }
-    p->corium = _materiam_mittere(p, &corium, PICTRIX_TEXTURA_RGBA8);
-    per (k = ZEPHYRUM; k < SCIDULARII_MENSAE; k++)
-    {
-        piscina_vacare(officina);
-        si (!(k == SCIDULARII_MENSA_LIGNUM
-            ? scidularium_lignum_generare(officina, &m)
-            : scidularium_tofum_generare(officina, &m)))
-        {
-            redde FALSUM;
-        }
-        p->mensae[k][ZEPHYRUM] = _materiam_mittere(p, &m.color,
-            PICTRIX_TEXTURA_RGBA8_SRGB);
-        p->mensae[k][I] = _materiam_mittere(p, &m.normales,
-            PICTRIX_TEXTURA_RGBA8);
-    }
+vacuum
+scidularium_mensam_ponere (
+             ScidulariumPictura* p,
+                            i32  k,
+    constans ScidulariumMateria* m)
+{
+    p->mensae[k][ZEPHYRUM] = _materiam_mittere(p, &m->color,
+        PICTRIX_TEXTURA_RGBA8_SRGB);
+    p->mensae[k][I] = _materiam_mittere(p, &m->normales,
+        PICTRIX_TEXTURA_RGBA8);
     p->mensarum = SCIDULARII_MENSAE;
-    redde VERUM;
 }
 
 b32

@@ -339,6 +339,11 @@ _aptare (
       i32 x;
       i32 y;
 
+    si (   fons->pixela && fons->latitudo == latitudo
+        && fons->altitudo == altitudo)
+    {
+        redde *fons;             /* iam aptata, saepe in operario */
+    }
     si (fons->latitudo >= latitudo && fons->altitudo >= altitudo)
     {
         redde imago_deminuere(fons, latitudo, altitudo, officina);
@@ -365,6 +370,30 @@ _aptare (
         }
     }
     redde i;
+}
+
+Imago
+scidulae_picturam_aptare (
+    constans Imago* pictura,
+               i32  latitudo,
+           Piscina* piscina)
+{
+      i32 l      = latitudo - _pars(latitudo, MARGO) * II;
+      i32 a      = _pars(latitudo, PICTURAE_ALTITUDO);
+    Imago media  = _desecare(pictura, l, a, piscina);
+
+    redde _aptare(&media, l, a, piscina);
+}
+
+Imago
+scidulae_umbram_aptare (
+    constans Imago* umbra,
+               i32  latitudo,
+           Piscina* piscina)
+{
+    i32 l = latitudo * IV / V;
+
+    redde _aptare(umbra, l, l * IV / III, piscina);
 }
 
 /* pictura in rectangulum, coloribus suis */

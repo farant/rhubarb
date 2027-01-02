@@ -5226,6 +5226,7 @@ _per_machinam_pingere (
     si (cursus->scidulae.patet)
     {
         ambulator_nexus_scidulae_pingere(cursus);
+        ambulator_nexus_servata_defectum_pingere(cursus);
         redde VERUM;
     }
     hora = cursus->hora;

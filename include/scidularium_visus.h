@@ -33,6 +33,7 @@
 #include "imagines_schirmi.h"
 #include "ligamina.h"
 #include "moderamen.h"
+#include "opifices.h"
 #include "pictrix.h"
 #include "piscina.h"
 #include "scidularium_imago.h"
@@ -46,6 +47,7 @@
 #define SCIDULARII_LOCI_LIBRI (SCIDULARII_PAGINAE * SCIDULARII_LOCULI)
 #define SCIDULARII_TYPARIA    XII      /* picturae tegumenti unius */
 #define SCIDULARII_CHARTAE  VIII    /* intra tabulas */
+#define SCIDULARII_OPERA    LXIV     /* simul missa */
 #define SCIDULARII_MENSA_NULLA M       /* mensa prima */
 
 /* LIBRI ordine suo. Linguam addere: SCIDULARII_LIBRI, linea in tabula
@@ -132,12 +134,23 @@ nomen b32 (*ScidulariumInventa)(
                  i32  liber,
     constans Scidula* scidula);
 
+/* frons petita (scidularium_visum_frontem_petere) parata est; @frons
+ * vocantis fit, ansa 0 si machina aut memoria negat */
+nomen vacuum (*ScidulariumFronsParata)(
+              vacuum* contextus,
+                 i32  liber,
+                 i32  locus,
+      PictrixTextura  frons);
+
 nomen structura {
-                Pictrix* pictrix;
-       BibliothecaRerum* bibliotheca;
-      ScidulariumSonare  sonare;           /* NIHIL: tacet */
-     ScidulariumInventa  inventa;          /* NIHIL: omnes */
-                 vacuum* contextus;        /* utriusque */
+                 Pictrix* pictrix;
+        BibliothecaRerum* bibliotheca;
+       ScidulariumSonare  sonare;           /* NIHIL: tacet */
+      ScidulariumInventa  inventa;          /* NIHIL: omnes */
+  ScidulariumFronsParata  frons_parata;     /* NIHIL: nullae petuntur */
+                  vacuum* contextus;        /* omnium */
+                     i32  operarii;         /* fila picturis legendis;
+                                            * 0: statim in filo suo */
      constans character* radix;    /* ubi scidulae/ et linguae/ iacent;
                                    * NIHIL: hic */
      constans character* fontes[SCIDULARII_LIBRI]; /* NIHIL: index */
@@ -163,6 +176,7 @@ nomen structura {
             PictrixTextura typaria[SCIDULARII_TYPARIA];
                        f32 rationes[SCIDULARII_TYPARIA];
                        i32 typariorum;
+                       i32 typariorum_fontes[SCIDULARII_TYPARIA + I];
                        i32 typarium;
                        i32 charta;              /* chartarum: nulla */
                        b32 patebat;             /* ante mutationem */
@@ -175,6 +189,33 @@ nomen structura {
                        i32 electus;
                        i32 apertura;            /* reditus */
 } ScidulariumVisusLiber;
+
+/* quo exitus operis eat */
+nomen enumeratio {
+    SCIDULARII_META_LOCI = ZEPHYRUM,
+    SCIDULARII_META_UMBRAE,
+    SCIDULARII_META_PROPINQUAE,
+    SCIDULARII_META_VOCANTIS,
+    SCIDULARII_META_CORII,          /* hinc: onerantur */
+    SCIDULARII_META_MENSAE,
+    SCIDULARII_META_MENSAE_ADDITAE,
+    SCIDULARII_META_CHARTAE,
+    SCIDULARII_META_TITULI,
+    SCIDULARII_META_ORNAMENTORUM,
+    SCIDULARII_META_TYPARII
+} ScidulariumMeta;
+
+nomen structura {
+    OpificisTessera tessera;        /* 0: recusatum */
+    ScidulariumMeta meta;
+                b32 mortuum;        /* nemo iam exspectat */
+                b32 adfuit;         /* fons legi potuit */
+                i32 liber;
+                i32 locus;
+                i32 k;              /* pictura, mensa, typarium */
+                i32 latus;
+          character via[SCIDULARII_VIA + XXXII];
+} ScidulariumOpusMissum;
 
 nomen enumeratio {
     SCIDULARII_TRACTUS_NULLUS = ZEPHYRUM,
@@ -190,18 +231,23 @@ nomen structura {
                    Pictrix* pictrix;
           BibliothecaRerum* bibliotheca;
                        i32  paratio;      /* pars proxima */
-                  Ligamina  ligamina;
-           ImaginesSchirmi  imagines;
-             TituliSchirmi  tituli;
-            TitulusSchirmi  monita[SCIDULARII_MONITA];
-            TitulusSchirmi  titulus_rotarum;
-                 character  textus_rotarum[CCLVI];
-                       i32  mensa_prima;
-            PictrixTextura  chartae[SCIDULARII_CHARTAE];
-                       f32  chartarum_rationes[SCIDULARII_CHARTAE];
-                       i32  chartarum;
-                       f32  rotae[SCIDULARII_ROTAE];
-                       f32  rotarum_mora; /* > 0: typarium
+                  Opifices* opifices;     /* cum primum opus est */
+    /* quae missa sunt, ordine; eodem ordine metuntur */
+     ScidulariumOpusMissum opera[SCIDULARII_OPERA];
+                       i32 operum_primum;
+                       i32 operum;
+                  Ligamina ligamina;
+           ImaginesSchirmi imagines;
+             TituliSchirmi tituli;
+            TitulusSchirmi monita[SCIDULARII_MONITA];
+            TitulusSchirmi titulus_rotarum;
+                 character textus_rotarum[CCLVI];
+                       i32 mensa_prima;
+            PictrixTextura chartae[SCIDULARII_CHARTAE];
+                       f32 chartarum_rationes[SCIDULARII_CHARTAE];
+                       i32 chartarum;
+                       f32 rotae[SCIDULARII_ROTAE];
+                       f32 rotarum_mora; /* > 0: typarium
                                            * exspectatur */
                        b32  tempta;
         ScidulariumPictura  pictura;
@@ -267,15 +313,21 @@ b32
 scidularium_visum_imagines_licent (
     constans ScidulariumVisus* v);
 
-/* frons scidulae ut in libro est,  pixela lata, III : II alta; a
- * vocante per pictrix_texturam_solvere solvenda. Pictura statim
- * legitur */
-PictrixTextura
-scidularium_visum_frontem (
+/* frons scidulae ut in libro est, @latus pixela lata, III : II alta:
+ * petitur, et optiones.frons_parata eam postea tradit (numquam in hac
+ * functione). Textura a vocante solvenda */
+vacuum
+scidularium_visum_frontem_petere (
     ScidulariumVisus* v,
                  i32  liber,
                  i32  locus,
                  i32  latus);
+
+/* quoque quadro, etiam libris clausis: opus perfectum, si est, metitur
+ * (unum solum, ne quadrum haereat) */
+vacuum
+scidularium_visum_opera_curare (
+    ScidulariumVisus* v);
 
 /* quid lusoris sit iterum rogare (optiones.inventa) */
 vacuum
