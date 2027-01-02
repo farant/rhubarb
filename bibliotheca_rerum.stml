@@ -337,7 +337,7 @@
   <res titulus="nox_hiemis_qoa" genus="sonus" collectio="assets__communia"
        via="soni/nox_hiemis.qoa"
        mensura="874136"
-       sigillum="8df1989ed1f0044c469f2ecf99431ec65576d3e6f7fbdeb5b35c7fd0bc29d995"
+       sigillum="97677303de8f00d4da25e9227bdd3585317aeaf0689403d0c2420f616d1ae5ea"
        fons="https://freesound.org/s/378048/"
        auctor="bajko" licentia="CC0" redistributio="licet"
        derivatio="bin/qoa ex soni/nox_hiemis.wav: ad 45 s, mono, 48000 (tools/soni_comprimere.sh)" exemplar="falsum"/>
