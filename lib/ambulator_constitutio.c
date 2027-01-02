@@ -84,6 +84,7 @@ ambulator_constitutionem_creare (
     a->gigantis     = gigas_mores_ordinarii();
     a->gigantes     = ambulator_gigantes_mores_ordinarii();
     a->praeda       = ambulator_praedae_mores_ordinarii();
+    a->scidulae     = scidulae_praedae_mores_ordinarii();
     a->castra       = castra_mores_ordinarii();
     a->stelae       = stelae_mores_ordinarii();
     a->corvi        = ambulator_corvi_mores_ordinarii();
@@ -184,6 +185,13 @@ ambulator_constitutionem_creare (
             &causa))
     {
         constitutio_vitium_addere(*vitia, piscina, "praeda",
+            causa.textus);
+        redde FALSUM;
+    }
+    si (!scidulae_praedae_constitutio_instituere(a->tabula,
+            &a->scidulae, &causa))
+    {
+        constitutio_vitium_addere(*vitia, piscina, "scidulae",
             causa.textus);
         redde FALSUM;
     }

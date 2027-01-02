@@ -1,0 +1,60 @@
+# scidulae.iter - scaena: limax victa scidulam dat (cum additamento
+# scidulae_crebrae), verbum discitur, libri aperiuntur
+statio a beaten slime drops a word card
+salta 436 1575
+exspecta saltus = 0 60
+nota scidulae
+exspecta hostes = 1 30
+ambula hostis 30 2.5
+preme X
+0 0 0 0 0 0.2
+preme X
+0 0 0 0 0 0.2
+preme X
+0 0 0 0 0 0.5
+ambula hostis 10 2.5
+preme X
+0 0 0 0 0 0.2
+preme X
+0 0 0 0 0 0.2
+preme X
+0 0 0 0 0 0.3
+imago 1_cadit
+exspecta scidulae > 0 25
+0 0 0 0 0 1
+imago 2_nuntius
+nota scidulae
+
+statio the binders open
+0 0 0 0 0 2
+clavis i
+exspecta scaena = scidulae 5
+exspecta libri_parati = 1 30
+0 0 0 0 0 1
+imago 3_clausus
+preme A
+0 0 0 0 0 2
+imago 4_apertus
+preme A
+0 0 0 0 0 1.5
+imago 5_scidula
+preme B
+0 0 0 0 0 1
+preme B
+0 0 0 0 0 1.5
+preme B
+exspecta scaena = terra 5
+0 0 0 0 0 1
+imago 6_terra
+
+statio again from the wheel, closed by its key
+preme sinistra
+exspecta scaena = rota 3
+imago 7_rota
+preme B
+exspecta scaena = terra 3
+clavis i
+exspecta scaena = scidulae 3
+0 0 0 0 0 1
+clavis i
+exspecta scaena = terra 3

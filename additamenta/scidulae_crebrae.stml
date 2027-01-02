@@ -1,0 +1,11 @@
+<!-- scidulae_crebrae - scidulae verborum ex omni hoste: ad probandum et
+     ad iter machinae (tools/itineraria/scidulae.iter)
+
+     bin/ambulator -additamentum additamenta/scidulae_crebrae.stml -->
+<additamentum titulus="scidulae_crebrae" versio="1"
+  descriptio="Every monster and boss drops a word card">
+  <postulatum titulus="scidulae" versio="1"/>
+
+  <pone titulus="scidulae.hostis" valor="1"/>
+  <pone titulus="scidulae.gigantis" valor="1"/>
+</additamentum>

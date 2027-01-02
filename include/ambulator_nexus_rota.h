@@ -27,7 +27,8 @@ nomen enumeratio {
     IUSSUM_INDEX,
     IUSSUM_CHARTA,
     IUSSUM_HORTUS,
-    IUSSUM_ORNATUS
+    IUSSUM_ORNATUS,
+    IUSSUM_SCIDULAE
 } IussumRotae;
 
 /* cur hortus lapidum inventorum nunc adiri non possit; NIHIL: potest */

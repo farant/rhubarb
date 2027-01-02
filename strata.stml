@@ -40,7 +40,7 @@
     <familia titulus="venditum" aliena descriptio="vendor/: extra lib et include"
              moduli="sqlite3"/>
     <familia titulus="imagines"
-             moduli="imago imago_forma imago_jpeg imago_png imago_png_lector
+             moduli="imago imago_deminutio imago_forma imago_jpeg imago_png imago_png_lector
                      imago_typus imago_opus tabula_pixelorum dithering color
                      thema fons fons_6x8 delineare delineare_mandata modulus exemplaria
                      runae runae_tabulae"/>
@@ -174,13 +174,16 @@
              descriptio="lapis sub musco, littera in eo, quam lusor sequendo discit"
              moduli="ductus ductus_tabula scalprum lapis_facies lapis_statua lapis_ludus
                      tituli_schirmi lapis_natura lapis_pampinus lapis_scaena hortus hortus_pictura stelae_notae"/>
+    <familia titulus="scidularium" utitur="fixus lapides_scripti superficies textura_genita tofus"
+             descriptio="liber in anulis cum scidulis verborum: folia vertenda, loculi, scidula prope oculum"
+             moduli="scidularium_liber scidularium_index scidularium_imago scidularium_umbratores typarium scidularium_materia scidularium_pictura scidularium_visus"/>
     <familia titulus="pugna"
              descriptio="certamen in plano: ictus, fuga, impressio, creaturae, undae; sine pictura"
              moduli="pugna pugna_mores pugna_constitutio pugna_automaton pugna_elementa pugna_solum
                      gigas gigas_mores gigantes"/>
     <familia titulus="merces" utitur="pugna pedisequi"
              descriptio="nummi, taberna mercatoris, res emptae, praeda, asseclae qui sequuntur et pugnant; sine pictura"
-             moduli="peculium praeda asseclae mercatura"/>
+             moduli="peculium praeda scidulae_praeda asseclae mercatura"/>
     <familia titulus="possessiones" utitur="merces artes lapides_scripti charta circuli_undae" moduli="possessiones possessiones_discrimen"
              descriptio="quidquid lusor in omni parte ludi secum fert, et plagula eius"/>
     <familia titulus="iactus" moduli="iactus"
@@ -430,7 +433,7 @@
                      ambulator_optiones ambulator_cursus
                      ambulator_nexus_terrenum ambulator_nexus_castella ambulator_nexus_aquae ambulator_nexus_petrae ambulator_nexus_antra ambulator_nexus_castra ambulator_nexus_stelae
                      ambulator_nexus_oppidum ambulator_nexus_conclavia ambulator_nexus_viae ambulator_nexus_alites ambulator_nexus_oves
-                     ambulator_nexus_pugna ambulator_nexus_aliger ambulator_nexus_scansio ambulator_nexus_tactus ambulator_nexus_unda ambulator_nexus_charta ambulator_nexus_persona ambulator_nexus_rota
+                     ambulator_nexus_pugna ambulator_nexus_aliger ambulator_nexus_scansio ambulator_nexus_tactus ambulator_nexus_unda ambulator_nexus_charta ambulator_nexus_persona ambulator_nexus_rota ambulator_nexus_scidulae
                      ambulator_nexus_electio ambulator_nexus_servata ambulator_nexus_officina ambulator_nexus_tempus ambulator_nexus_aura
                      ambulator_nexus_sonus ambulator_nexus_pictura ambulator_memoriale ambulator_nexus_memoriale ambulator_nexus_relatio ambulator_nexus_rogationes
                      ambulator_visor ambulator_visor_pictura

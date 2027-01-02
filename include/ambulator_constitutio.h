@@ -30,6 +30,7 @@
 #include "ambulator_dies.h"
 #include "ambulator_gigas.h"
 #include "ambulator_praeda.h"
+#include "scidulae_praeda.h"
 #include "ambulator_visor.h"
 #include "experientia.h"
 #include "aura.h"
@@ -78,6 +79,7 @@ nomen structura {
                 GigasMores gigantis;      /* quoque gradu lecti */
     AmbulatorGigantesMores gigantes;  /* ubi et quam crebro */
       AmbulatorPraedaMores praeda;        /* quoque gradu lecti */
+       ScidulaePraedaMores scidulae;      /* item, etiam in antris */
                CastraMores castra;        /* mercatores vagi */
                StelaeMores stelae;        /* lapides scripti */
        AmbulatorCorviMores corvi;         /* supra ora antrorum */

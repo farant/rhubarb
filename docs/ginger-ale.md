@@ -532,6 +532,42 @@ it full).
 | `stelae_notae` | Which character each stone of a world holds in this save, how the game picks one for an untouched stone, and the key word that ties a character to its place. | `stelam_aperire(&notae, &eruditio, &id, locus)` |
 | `hortus_pictura` | The whole garden for any game that opens and closes it. | `hortum_intrare(p, &eruditio, persona)` |
 
+### `scidularium`
+
+Ring binders with word cards, one book per language. Try it with
+`bin/scidularium` (`-usus` lists the controls). There the
+lists say what is in the pockets. In the walker (I, or Cards on the
+wheel) the pockets show what the player has found: see
+`ambulator_nexus_scidulae`.
+
+What is in a book stands in `scidulae/LANGUAGE.stml`: pages, words,
+pictures, the sentence on the back, and whether a word is unknown, only
+met, or owned. Pictures are plain files in
+`rhubarb-assets/assets__communia/scidulae`; replace one and press R.
+
+Covers: `tegumenta/LANGUAGE-1.png`, `-2.png` and so on are line drawings
+for the front, `LANGUAGE-angulus.png` one corner (drawn for the top
+left), `LANGUAGE-dorsum.png` the small stamp of the spine. Tables: `mensae/NAME-color.png`, with
+`NAME-normal.png` and `NAME-roughness.png` if there are any, all of one
+size and tiling; T goes through them, `nux` is the
+first. A name ending in `-mixta` (`NAME-mixta-color.png`) mixes in a turned
+copy to hide the repeat, for stone only. Papers
+for the inside of the covers: `chartae/NAME.png`, one sheet per cover,
+upright 4:5; P goes through them and the plain dark lining. To try any
+picture as a cover: `./tegumentum.sh drawing.png` (`-usus` lists the
+keys).
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `scidularium_liber` | How the book moves: sheets that bend and fall, the cover, dragging a page, which pocket is where. No pictures. | `liber_petere(&liber, 3)`, then `liber_gradi(&liber, seconds)` every frame |
+| `scidularium_index` | Reads the list of one book. | `scidularium_indicem_legere(&index, via, piscina)` |
+| `scidularium_imago` | Makes the front, the back and the empty pocket of a card as pixels. | `scidulae_frontem_componere(...)` |
+| `scidularium_pictura` | Draws table, binder, sheets, and the one card held in front of the eye. | `scidularium_pingere(...)`; see `lib/scidularium_visus.c` |
+| `scidularium_visus` | The whole view of both binders, with its keys, gamepad and sounds, for any program that opens and closes it. Which cards are owned comes from the caller. | `scidularium_visum_creare(&v, &options, piscina)`, `scidularium_visum_parare(&v)` once per frame until ready, then `_agere` and `_pingere` |
+| `typarium` | Turns a black line drawing into a gold stamp: removes paper grain and specks, makes one solid and one outlined version. | `typarium_facere(&drawing, &options, piscina, &result)`; `bin/typarium` |
+| `scidularium_materia` | Leather, wood and tuff for the binder and its table, and the small gold ornaments. | `scidularium_corium_generare(piscina, &image)` |
+| `scidularium_umbratores` | Their shader text. Generated. | `UMBRATOR_SCIDULARII_FOLIUM_HLSL` |
+
 ### `aspergo`
 
 | Module | What it is for | Start with |
@@ -674,6 +710,7 @@ game that uses `pugna` can have it.
 | `peculium` | The purse, the prices, the shop from a seed, and what each item changes on a fighter. The currency is named in one place. | `peculium_tabernam_struere(&p, &mores, semen, profunditas, &taberna)`, then `peculium_emere`; before each step `peculium_augere` |
 | `mercatura` | A shop at any place in a world: which ware the player stands at, buying it with one press, and the words to show. | `mercatura_gradui(&m, places, x, z, dt)` each frame, `mercatura_emere` on a press |
 | `praeda` | Beaten creatures scatter coins, which fly to a player who comes near. | after `pugna_gradi`: `praeda_gradi(&praeda, &mores, &pugna, PUGNA_DT)` |
+| `scidulae_praeda` | When a beaten creature or boss drops a word card, and its flight to the player; never more cards than are still missing. Chances are settings: `scidulae.hostis`, `scidulae.gigantis`, `scidulae.mora`. | after `pugna_gradi`: `scidulae_praedam_gradui(...)`, then `scidulae_praedam_tradere(&s)` says how many arrived |
 | `asseclae` | Pets that follow the players and attack awake enemies. | `asseclae_gradi(&a, &mores, numerus, &pugna, &pugna_mores, PUGNA_DT)` |
 
 ### `possessiones`
@@ -1375,6 +1412,7 @@ The walker itself.
 | `ambulator_nexus_tactus` | Connects the on-screen buttons to the walker: which set fits what the character does now, a tap on the command wheel, the phone's speed log. Option -tactus. | `ambulator_nexus_tactus_curare(cursus)`, `ambulator_nexus_tactus_eventum(cursus, &e)` |
 | `ambulator_nexus_unda` | Start options of one feature: rings for the earth wave. The feature's functions move here from tools/ambulator.c. | `ambulator_nexus_unda_optiones(&options)` |
 | `ambulator_nexus_charta` | Start options of one feature: the map. The feature's functions move here from tools/ambulator.c. | `ambulator_nexus_charta_optiones(&options)` |
+| `ambulator_nexus_scidulae` | Word cards in the walker: the card that flies to you, the notice, learning the word (its English appears in talk from then on), and the binders. | `ambulator_nexus_scidulae_parare(cursus, program, seed)`; try it with `-additamentum additamenta/scidulae_crebrae.stml` |
 | `ambulator_nexus_persona` | Start options of one feature: feet and loose cloth. The feature's functions move here from tools/ambulator.c. | `ambulator_nexus_persona_optiones(&options)` |
 | `ambulator_nexus_electio` | Start options of one feature: the start menu and the character. The feature's functions move here from tools/ambulator.c. | `ambulator_nexus_electio_optiones(&options)` |
 | `ambulator_nexus_servata` | Start options of one feature: the save file. The feature's functions move here from tools/ambulator.c. | `ambulator_nexus_servata_optiones(&options)` |

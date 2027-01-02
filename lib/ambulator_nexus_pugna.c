@@ -4,6 +4,7 @@
 #include "ambulator_cursus.h"
 #include "ambulator_optiones.h"
 #include "ambulator_nexus_servata.h"
+#include "ambulator_nexus_scidulae.h"
 #include "ambulator_nexus_stelae.h"
 #include "ambulator_nexus_tactus.h"
 #include "harena_elementa_pictura.h"
@@ -378,6 +379,7 @@ _pugnae_gradum_ornare (
     Cursus* cursus = (Cursus*)contextus;
 
     experientia_victos_numerare(pugna, cursus->artium.victi);
+    ambulator_nexus_scidulae_gradui(cursus, pugna);
     ambulator_pugna_picturam_gradui(cursus->pugnae_pictura, pugna);
     si (cursus->pugnae_sonant)
     {

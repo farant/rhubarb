@@ -201,6 +201,7 @@
   <vocabulum lemma="indicator" lingua="latina" classis="substantivum"
     nota="Latinum serum: qui indicat - indicator muris/tactus (eventus.h); pluralis pro TESTA_INDICATORES_MAXIMI (testa B1 2026-10-23)">
     <forma textus="indicatores" casus="nominativus" numerus="pluralis"/>
+    <forma textus="indicatore" casus="ablativus" numerus="singularis"/>
   </vocabulum>
 
   <vocabulum lemma="glossarium" lingua="latina" classis="substantivum"
@@ -2749,6 +2750,7 @@
   </vocabulum>
   <vocabulum lemma="glypha" lingua="latina" classis="substantivum" nota="figura litterae in fonte (ex Graeco glyphe); dictum.c 2026-12-30">
     <forma textus="glyphas" casus="accusativus" numerus="pluralis" genus="femininum"/>
+    <forma textus="glypharum" casus="genitivus" numerus="pluralis" genus="femininum"/>
   </vocabulum>
   <vocabulum lemma="contornus" lingua="latina" classis="substantivum" nota="linea clausa quae figuram circumscribit (Neolatina, contour); lineamenta.c 2026-12-30">
     <forma textus="contornum" casus="accusativus" numerus="singularis" genus="masculinum"/>
@@ -2924,4 +2926,24 @@
   <vocabulum lemma="rosula" lingua="latina" classis="substantivum" nota="rosa parva, deminutivum; lib/heros_unicornis.c 2027-01-01">
     <forma textus="rosula"/>
   </vocabulum>
+  <vocabulum lemma="scidula" lingua="latina" classis="substantivum" nota="chartula (Cicero, Quintilianus: schidula, deminutivum schidae); hic charta verbi cum pictura, include/scidularium_index.h 2027-01-02">
+    <forma textus="scidula"/>
+    <forma textus="scidulae"/>
+    <forma textus="scidulam"/>
+    <forma textus="scidulas"/>
+  </vocabulum>
+  <vocabulum lemma="scidularium" lingua="latina" classis="substantivum" nota="domus: liber in anulis ubi scidulae servantur; include/scidularium_liber.h 2027-01-02">
+    <forma textus="scidularium"/>
+    <forma textus="scidularii"/>
+  </vocabulum>
+  <vocabulum lemma="anglicus" lingua="latina" classis="adiectivum" nota="Latina media: linguae Anglicae; lib/scidularium_imago.c 2027-01-02">
+    <forma textus="anglicae"/>
+  </vocabulum>
+  <vocabulum lemma="rectangulum" lingua="latina" classis="substantivum" nota="figura angulis rectis; lib/scidularium_imago.c 2027-01-02">
+    <forma textus="rectanguli"/>
+  </vocabulum>
+  <vocabulum lemma="scidulariumlux" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="titulus structurae ex plagula umbratoris generatus (include/scidularium_umbratores.h)"/>
+  <vocabulum lemma="scidulariumfolium" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="titulus structurae ex plagula umbratoris generatus (include/scidularium_umbratores.h)"/>
+  <vocabulum lemma="scidulariumcorpus" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="titulus structurae ex plagula umbratoris generatus (include/scidularium_umbratores.h)"/>
+  <vocabulum lemma="scidulariumfoci" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="titulus structurae ex plagula umbratoris generatus (include/scidularium_umbratores.h)"/>
 </glossarium>

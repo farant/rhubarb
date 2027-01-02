@@ -5,6 +5,7 @@
 #include "ambulator_optiones.h"
 #include "lectiones.h"
 #include "ambulator_nexus_stelae.h"
+#include "ambulator_nexus_scidulae.h"
 #include "ambulator_nexus_memoriale.h"
 #include "hora_hybrida.h"
 #include "ambulator_nexus_charta.h"
@@ -93,6 +94,8 @@ vacuum
 ambulator_nexus_servata_claudere (
     Cursus* cursus)
 {
+    /* scidulae quae adhuc volant servantur */
+    ambulator_nexus_scidulae_colligere(cursus);
     si (cursus->undae_valet)
     {
         (vacuum)circuli_undae_finire(&cursus->circuli.circuli,
@@ -102,6 +105,7 @@ ambulator_nexus_servata_claudere (
     ambulator_nexus_servata_condere(cursus);
     ambulator_nexus_memoriale_finire(cursus);
     possessiones_claudere(cursus->servatae);
+    ambulator_nexus_scidulae_oblivisci(cursus);
     cursus->servatae = NIHIL;
     si (cursus->piscina_servati)
     {

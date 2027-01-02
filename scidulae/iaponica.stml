@@ -1,0 +1,105 @@
+<!-- scidulae/iaponica.stml - scidulae linguae Iaponicae (lector
+     lib/scidularium_index.c). Ordo thematum idem ac in latina.stml. -->
+<scidularium lingua="iaponica" titulus="日本語"
+             fons="linguae/iaponica/iaponica.otf" folia="6"
+             picturae="iaponica/japanese-"
+             fons_plenus="linguae/iaponica/NotoSansJP-Regular.ttf"
+             corium="0.020 0.040 0.100" charta="0.955 0.945 0.915">
+  <pagina thema="cibi">
+    <scidula id="malum" scriptura="りんご" lectio="ringo"
+             sensus="apple" status="inventa"/>
+    <scidula id="carota" scriptura="にんじん"
+             lectio="ninjin" sensus="carrot" status="ignota"/>
+    <scidula id="panis" scriptura="パン" lectio="pan" sensus="bread"
+             status="inventa">
+      <dictum scriptura="[panis|パン]は、すきですか。"
+              sensus="Do you like bread?" quis="the baker"/>
+    </scidula>
+    <scidula id="piscis" scriptura="[|魚|さかな]" lectio="sakana"
+             sensus="fish" status="inventa" lamina="verum">
+      <dictum
+        scriptura="きょうは、[piscis|さかな]がいませんでした。"
+        sensus="There were no fish today." quis="the fisher"/>
+    </scidula>
+  </pagina>
+  <pagina thema="animalia">
+    <scidula id="melis" scriptura="アナグマ"
+             lectio="anaguma" sensus="badger" status="visa"
+             umbra="communis/outline-badger.png"/>
+    <scidula id="corvus" scriptura="カラス" lectio="karasu"
+             sensus="crow" status="inventa">
+      <dictum
+        scriptura="[corvus|カラス]は、いつも「[cras|あした]」といいますよ。"
+        sensus="The crows always say “tomorrow”."
+        quis="a villager"/>
+    </scidula>
+    <scidula id="equus" scriptura="[|馬|うま]" lectio="uma"
+             sensus="horse" status="inventa"/>
+    <scidula id="ovis" scriptura="[|羊|ひつじ]" lectio="hitsuji"
+             sensus="sheep" status="inventa"/>
+  </pagina>
+  <pagina thema="tempestas">
+    <scidula id="aqua" scriptura="[|水|みず]" lectio="mizu"
+             sensus="water" status="inventa">
+      <dictum scriptura="お[aqua|みず]をどうぞ。"
+              sensus="Please, have some water." quis="a villager"/>
+    </scidula>
+    <scidula id="ignis" scriptura="[|火|ひ]"
+             lectio="hi" sensus="fire" status="ignota"/>
+    <scidula id="pluvia" scriptura="[|雨|あめ]" lectio="ame"
+             sensus="rain" status="inventa">
+      <dictum scriptura="[pluvia|雨|あめ]ですね。"
+              sensus="It’s raining, isn’t it?" quis="a villager"/>
+    </scidula>
+    <scidula id="ventus" scriptura="[|風|かぜ]"
+             lectio="kaze" sensus="wind" status="ignota"/>
+  </pagina>
+  <pagina thema="natura">
+    <scidula id="nox" scriptura="[|夜|よる]" lectio="yoru"
+             sensus="night" status="inventa">
+      <dictum scriptura="もう[nox|よる]ですね。"
+              sensus="It’s night already." quis="a villager"/>
+    </scidula>
+    <scidula id="flos" scriptura="[|花|はな]" lectio="hana"
+             sensus="flower" status="inventa" lamina="verum">
+      <dictum scriptura="[flos|はな]は、すきですか。"
+              sensus="Do you like flowers?" quis="the gardener"/>
+    </scidula>
+    <scidula id="glans" scriptura="どんぐり"
+             lectio="donguri" sensus="acorn" status="visa"
+             umbra="communis/outline-acorn.png"/>
+    <scidula id="antrum" scriptura="[|洞窟|どうくつ]"
+             lectio="dōkutsu" sensus="cave" status="inventa"/>
+  </pagina>
+  <pagina thema="oppidum">
+    <scidula id="domus" scriptura="[|家|いえ]"
+             lectio="ie" sensus="house" status="visa"
+             umbra="communis/outline-house.png"/>
+    <scidula id="ecclesia" scriptura="[|教会|きょうかい]"
+             lectio="kyōkai" sensus="church" status="ignota"/>
+    <scidula id="porta" scriptura="[|門|もん]" lectio="mon"
+             sensus="gate" status="inventa">
+      <dictum scriptura="この[porta|もん]は、ふるいですよ。"
+              sensus="This gate is old." quis="a villager"/>
+    </scidula>
+    <scidula id="puteus" scriptura="[|井戸|いど]" lectio="ido"
+             sensus="well" status="inventa"/>
+  </pagina>
+  <pagina thema="viae">
+    <scidula id="via" scriptura="[|道|みち]"
+             lectio="michi" sensus="road" status="ignota"/>
+    <scidula id="pons" scriptura="[|橋|はし]" lectio="hashi"
+             sensus="bridge" status="inventa"/>
+    <scidula id="campana" scriptura="[|鐘|かね]"
+             lectio="kane" sensus="bell" status="ignota"/>
+    <scidula id="epistula" scriptura="[|手紙|てがみ]"
+             lectio="tegami" sensus="letter" status="ignota"/>
+  </pagina>
+  <pagina thema="instrumenta">
+    <scidula id="ferrum" scriptura="[|鉄|てつ]"
+             lectio="tetsu" sensus="iron" status="ignota"/>
+    <scidula id="gladius" scriptura="[|剣|けん]"
+             lectio="ken" sensus="sword" status="visa"
+             umbra="communis/outline-sword.png"/>
+  </pagina>
+</scidularium>

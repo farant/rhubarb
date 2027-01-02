@@ -160,6 +160,7 @@ ambulator_nexus_antra_intrare (
                 cursus->antrorum_modus == II);
             ambulator_hypogeum_sermonem_ponere(cursus->hypogeum,
                 &cursus->sermo);
+            ambulator_nexus_scidulae_hypogeo_ligare(cursus);
         }
     }
     si (   !cursus->hypogeum
@@ -214,6 +215,7 @@ _foras (
             (insignatus integer)lumen->structurae,
             (duplex)cursus->acuminis_scala);
     }
+    ambulator_nexus_scidulae_colligere(cursus);
     cursus->in_hypogeo      = FALSUM;
     cursus->exeundum_antro  = FALSUM;
     ambulator_hypogeum_relinquere(cursus->hypogeum);
