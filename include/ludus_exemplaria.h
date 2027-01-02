@@ -76,6 +76,14 @@ ludus_exemplar_quaerere (
                          Piscina* piscina,
                    LudusExemplar* exemplar);
 
+#define LUDUS_EXEMPLAR_TEMPUS_MENSURA  XLVIII
+
+/* "Jan 2, 2027 at 02:34", hora loci, ut ludus hominem roget */
+vacuum
+ludus_exemplar_tempus_scribere (
+          s64  tempus,
+    character* textus);
+
 nomen enumeratio {
     LUDUS_RESTITUTUS = ZEPHYRUM,
     LUDUS_RESTITUTIO_VETITA,      /* servatum laesum non est: tentum,

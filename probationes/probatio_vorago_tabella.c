@@ -91,6 +91,14 @@ _sectio_locorum (vacuum)
     CREDO_AEQUALIS_I32 (t.numerus, II);
     CREDO_VERUM (vorago_tabellae_electa(&t)->iussum
         == VORAGO_IUSSUM_ITERUM);
+    vorago_tabellam_reddendi(&t);
+    CREDO_AEQUALIS_I32 (t.numerus, II);
+    _bullae_sanae(&t, 90, 40);
+    CREDO_VERUM (vorago_tabellae_electa(&t)->iussum
+        == VORAGO_IUSSUM_REDDE);
+    vorago_tabellam_movere(&t, 1, 0);
+    CREDO_VERUM (vorago_tabellae_electa(&t)->iussum
+        == VORAGO_IUSSUM_NEGA);
     vorago_tabellam_ludi(&t);
     _bullae_sanae(&t, 32, 24);
 }

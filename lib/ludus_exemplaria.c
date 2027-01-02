@@ -377,6 +377,23 @@ ludus_exemplar_quaerere (
         ? LUDUS_EXEMPLAR_IMPEDITUM : LUDUS_EXEMPLAR_NULLUM;
 }
 
+vacuum
+ludus_exemplar_tempus_scribere (
+          s64  tempus,
+    character* textus)
+{
+    hic_manens constans character* constans MENSES[] = {
+        "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+        "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+    };
+    DiesHora d = fasti_ex_unix_localis(tempus / 1000);
+
+    sprintf(textus, "%s %d, %d at %02d:%02d",
+        MENSES[(d.dies.mensis + XI) % XII], (integer)d.dies.dies,
+        (integer)d.dies.annus, (integer)d.hora.hora,
+        (integer)d.hora.minutum);
+}
+
 
 /* ==================================================
  * Restituere

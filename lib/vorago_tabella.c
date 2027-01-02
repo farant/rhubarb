@@ -177,6 +177,20 @@ vorago_tabellam_pausae (
 }
 
 vacuum
+vorago_tabellam_reddendi (
+    VoragoTabella* t)
+{
+    hic_manens constans VoragoIussum IUSSA[] = {
+        VORAGO_IUSSUM_REDDE, VORAGO_IUSSUM_NEGA
+    };
+    hic_manens constans character* constans TEXTUS[] = {
+        "Yes, open it", "No"
+    };
+
+    _actiones_ponere(t, IUSSA, TEXTUS, II, VICTORIAE_Y);
+}
+
+vacuum
 vorago_tabellam_ludi (
     VoragoTabella* t)
 {

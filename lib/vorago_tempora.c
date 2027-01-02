@@ -137,6 +137,26 @@ vorago_tempora_exemplar_condere (
     redde ludus_exemplar_condere(via, &FORMA);
 }
 
+LudusExemplarInventio
+vorago_tempora_exemplar_quaerere (
+    constans character* via,
+               Piscina* piscina,
+         LudusExemplar* exemplar)
+{
+    redde ludus_exemplar_quaerere(via, &FORMA, piscina, exemplar);
+}
+
+LudusRestitutio
+vorago_tempora_restituere (
+        constans character* via,
+    constans LudusExemplar* exemplar,
+                   Piscina* piscina,
+                    chorda* laesa)
+{
+    redde ludus_exemplar_restituere(via, exemplar->via, &FORMA,
+        piscina, laesa);
+}
+
 b32
 vorago_tempora_aperire (
            VoragoTempora* t,

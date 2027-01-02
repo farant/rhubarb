@@ -896,6 +896,9 @@ _sectio_servata (
         c->piscina, magnitudo(*s), VIII);
               i32 gradus;
               b32 captae[II];
+    LudusExemplar exemplar;
+           chorda tota;
+           chorda laesa;
 
     CREDO_NECESSE(s != NIHIL);
     memset(s, ZEPHYRUM, magnitudo(*s));
@@ -925,6 +928,26 @@ _sectio_servata (
     CREDO_AEQUALIS_I32(s->ludus->mortes, III);
     CREDO_AEQUALIS_I32(s->ludus->gradus, gradus);
     CREDO_VERUM(_ad_x(s->ludus, 8.0f));
+    _servatum_claudere(s);
+
+    CREDO_GRADUS("loculus truncatus: exemplar eum reddit, laesus"
+        " manet");
+    CREDO_AEQUALIS_I32(saltator_servata_exemplar_condere(s->via),
+        LUDUS_EXEMPLAR_CONDITUM);
+    tota          = filum_legere_totum(s->via, c->piscina);
+    tota.mensura  = tota.mensura / II;
+    CREDO_NECESSE(filum_scribere(s->via, tota));
+    CREDO_NECESSE(saltator_servata_exemplar_quaerere(s->via,
+        c->piscina, &exemplar) == LUDUS_EXEMPLAR_INVENTUM);
+    CREDO_AEQUALIS_I32(saltator_servata_restituere(s->via, &exemplar,
+        c->piscina, &laesa), LUDUS_RESTITUTUS);
+    CREDO_VERUM(chorda_aequalis(filum_legere_totum(chorda_ut_cstr(laesa,
+        c->piscina), c->piscina), tota));
+    CREDO_AEQUALIS_I32(_servatum_aperire(s, SERVATA_INITIUM
+        SERVATA_NUMMI SERVATA_STATIO SERVATA_FINIS),
+        LUDUS_SERVATUS_CAMPUS_IDEM);
+    CREDO_AEQUALIS_I32(s->ludus->nummi, II);
+    CREDO_AEQUALIS_I32(s->ludus->mortes, III);
     _servatum_claudere(s);
 
     CREDO_GRADUS("statio et nummus remoti, nummus novus");

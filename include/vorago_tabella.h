@@ -27,7 +27,9 @@ nomen enumeratio {
     VORAGO_IUSSUM_ELECTIO,       /* tabella camporum */
     VORAGO_IUSSUM_PAUSA,
     VORAGO_IUSSUM_UMBRA,         /* videatur aut non */
-    VORAGO_IUSSUM_SONUS          /* volumen proximum */
+    VORAGO_IUSSUM_SONUS,         /* volumen proximum */
+    VORAGO_IUSSUM_REDDE,         /* exemplar aperiatur */
+    VORAGO_IUSSUM_NEGA
 } VoragoIussum;
 
 nomen structura {
@@ -76,6 +78,11 @@ vorago_tabellam_pausae (
     VoragoTabella* t,
               b32  umbra,
               i32  volumen);
+
+/* tempora laesa: exemplar aperiatur? */
+vacuum
+vorago_tabellam_reddendi (
+    VoragoTabella* t);
 
 /* dum luditur: bulla pausae sola, sine cursore */
 vacuum
