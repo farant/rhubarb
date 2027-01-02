@@ -45,6 +45,7 @@
 #include "volumen.h"
 #include "statuae_repositorium.h"
 #include "mundus_latus.h"
+#include "personae_ludi.h"
 #include "statua.h"
 #include "statua_glb.h"
 #include "statua_glb_scriptor.h"
@@ -3963,6 +3964,17 @@ _sectio_propriae (
             w->m.sigillum_personae.mensura)));
         CREDO_VERUM (scaena.locatae[I].statua == w->m.persona);
     }
+    CREDO_GRADUS ("omnes personae ludi capiuntur; plena tabula negat");
+    CREDO_VERUM (PERSONAE_LUDI < MUNDUS_LATUS_PROPRIAE);
+    per (k = II; k < MUNDUS_LATUS_PROPRIAE; k++)
+    {
+        CREDO_VERUM (mundus_latus_personam_propriam_addere(&w->m,
+            "fungus alter", NIHIL));
+    }
+    CREDO_FALSUM (mundus_latus_personam_propriam_addere(&w->m,
+        "fungus nimius", NIHIL));
+    CREDO_FALSUM (mundus_latus_personam_ponere(&w->m,
+        "fungus nimius"));
     _finire(w);
 }
 

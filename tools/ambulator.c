@@ -3372,8 +3372,14 @@ _personas_parare (
         _personam_pugnantem_legere, cursus);
     per (k = ZEPHYRUM; heros_plagulae_titulus(k); k++)
     {
-        mundus_latus_personam_propriam_addere(&cursus->ambulator.latus,
-            heros_plagulae_titulus(k), heros_plagulae_vetus(k));
+        si (!mundus_latus_personam_propriam_addere(
+            &cursus->ambulator.latus, heros_plagulae_titulus(k),
+            heros_plagulae_vetus(k)))
+        {
+            fprintf(stderr, "ambulator: persona '%s' non capitur:"
+                " MUNDUS_LATUS_PROPRIAE auge\n",
+                heros_plagulae_titulus(k));
+        }
     }
 }
 
