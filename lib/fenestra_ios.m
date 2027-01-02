@@ -57,6 +57,7 @@ structura Fenestra {
 
 /* status UNUS per processum: scaena una est (Info.plist) */
 hic_manens UIWindowScene*  fenestra_scaena = nil;
+hic_manens UIWindow*       fenestra_limen  = nil;
 hic_manens FenestraIosVita fenestra_vita   = FENESTRA_IOS_INACTIVA;
 hic_manens Fenestra*       fenestra_una    = NIHIL;
 
@@ -189,6 +190,42 @@ fenestra_ios_scaenam_ponere (
     vacuum* scaena)
 {
     fenestra_scaena = (UIWindowScene*)scaena;
+}
+
+vacuum
+fenestra_ios_limen_ponere (
+    vacuum)
+{
+    si (   !fenestra_scaena || fenestra_limen
+        || ![[NSBundle mainBundle] pathForResource:@"Limen"
+               ofType:@"storyboardc"])
+    {
+        redde;
+    }
+    fenestra_limen = [[UIWindow alloc]
+        initWithWindowScene:fenestra_scaena];
+    [fenestra_limen setWindowLevel:UIWindowLevelNormal + 1.0];
+    [fenestra_limen setUserInteractionEnabled:NO];
+    [fenestra_limen setRootViewController:[[UIStoryboard
+        storyboardWithName:@"Limen" bundle:nil]
+        instantiateInitialViewController]];
+    [fenestra_limen setHidden:NO];
+    [fenestra_limen layoutIfNeeded];
+    /* ludus filum statim tenet: nunc mittitur, non in fine ansae */
+    [CATransaction flush];
+}
+
+vacuum
+fenestra_ios_limen_tollere (
+    vacuum)
+{
+    si (!fenestra_limen)
+    {
+        redde;
+    }
+    [fenestra_limen setHidden:YES];
+    [fenestra_limen release];
+    fenestra_limen = nil;
 }
 
 vacuum

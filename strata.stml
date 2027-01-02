@@ -97,7 +97,7 @@
              descriptio="sinus, cosinus, potentia: bita eadem in omni machina"/>
     <familia titulus="collisio" moduli="collisio"
              descriptio="capsae mobiles inter capsas: geometria sola"/>
-    <familia titulus="opera" moduli="opifices commentarius commentarius_graphum commentarius_lectio commentarius_onus commentarius_pagina stamen auscultator captura passus_fixus
+    <familia titulus="opera" moduli="opifices commentarius commentarius_graphum commentarius_lectio commentarius_onus commentarius_pagina memoriale stamen auscultator captura passus_fixus
                      horologium_ludi acta_ludi rogationes insomnia signatura"/>
     <familia titulus="res" descriptio="ubi plagulae extra git sint, et index earum"
              moduli="bibliotheca_rerum bibliotheca_rerum_index"/>
@@ -327,8 +327,10 @@
              descriptio="figura arcum tendit: habitus, et tractus ex corpore eius mensus"/>
     <familia titulus="motus_figurae" utitur="heros incola" moduli="motus_figurae"
              descriptio="omnes figurae domi factae, ut motus earum iudicentur"/>
-    <familia titulus="incola" moduli="incola incola_fabrica incola_instrumenta incola_motus incola_vita incola_vita_pictura"
+    <familia titulus="incola" moduli="incola incola_fabrica incola_instrumenta incola_motus incola_vita"
              descriptio="incolae ex praescripto: corpus, vestes, res, motus communes"/>
+    <familia titulus="incola_picta" utitur="incola heros" moduli="incola_faber incola_vita_pictura"
+             descriptio="vicani in scaenam positi; faber ex ossibus heroum"/>
     <familia titulus="partes_hypogei"
              descriptio="partes modulares loci subterranei: muri, sola, suggestus, res; themata caverna, cella, cisterna"
              moduli="partes_hypogei partes_forma partes_faber partes_caverna partes_cella partes_cisterna partes_lapidea partes_ornatus"/>
@@ -430,7 +432,7 @@
                      ambulator_nexus_oppidum ambulator_nexus_conclavia ambulator_nexus_viae ambulator_nexus_alites ambulator_nexus_oves
                      ambulator_nexus_pugna ambulator_nexus_aliger ambulator_nexus_scansio ambulator_nexus_tactus ambulator_nexus_unda ambulator_nexus_charta ambulator_nexus_persona ambulator_nexus_rota
                      ambulator_nexus_electio ambulator_nexus_servata ambulator_nexus_officina ambulator_nexus_tempus ambulator_nexus_aura
-                     ambulator_nexus_sonus ambulator_nexus_pictura ambulator_nexus_relatio ambulator_nexus_rogationes
+                     ambulator_nexus_sonus ambulator_nexus_pictura ambulator_memoriale ambulator_nexus_memoriale ambulator_nexus_relatio ambulator_nexus_rogationes
                      ambulator_visor ambulator_visor_pictura
                      genitor_index genitor_tabella"
              plagulae="tools/ambulator.c tools/charta.c

@@ -105,6 +105,12 @@
  *                    COPIANTUR; castella quae regio monstrat vocans
  *                    tenet.
  *
+ *   memoriale (_scripturae_opus)
+ *                    2027-01-01: EXCEPTIO ad 'filum' infra. Scriptores
+ *                    filum_scriptor iam aperti solum impelluntur
+ *                    (lectiones in aperiendo solo notantur), et dominus
+ *                    eos non tangit dum opus vivit.
+ *
  * NON licet sine opere: internamentum (tabula communis), filum et
  * lectiones (canalis), pictrix et quidquid machinam graphicam
  * tangit, assertiones credo (in filo domini, post messem),
@@ -273,6 +279,26 @@ opifices_opus_nominare (
               Opifices* o,
           OpificisOpus  opus,
     constans character* titulus);
+
+/*
+ * MESSES in ordine quo factae sunt, ut memoriale (memoriale.h) notet in
+ * quo gradu ludi exitus quisque acceptus sit: exitus ipse semper idem
+ * est (R8), gradus variat. @ordinalis: quotum hoc opus inter opera
+ * SUAE functionis missum sit, ab I; stabile etiam si opera alia ex
+ * tempore muri mittuntur. Functiones sine titulo simul numerantur.
+ *
+ * Nemo haurit: priores OPIFICES_OPERA_MAXIMA manent, ceterae pereunt.
+ * Dominus solus. Redde: FALSUM si nulla restat
+ */
+nomen structura {
+    constans character* titulus;
+                   i32  ordinalis;
+} OpificisMessis;
+
+b32
+opifices_messem_haurire (
+          Opifices* o,
+    OpificisMessis* messis);
 
 /* linea domini, ut bibliothecae quae ordinem tenent partes suas in
  * filo vocantis notent. NIHIL sine commentario */

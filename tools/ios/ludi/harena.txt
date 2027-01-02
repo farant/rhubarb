@@ -5,7 +5,7 @@
 #   radix <via>             via huius repositorii, sub directorio currente
 #   res <collectio/via>     exscribitur ut est
 #   copia <collectio/via>   item, sed scribi potest (collectio tota hic)
-#   sonus <collectio/via>   WAV -> mono 24 kHz (pars octava);
+#   sonus <collectio/via>   WAV -> QOA mono 24 kHz;
 #                           post viam numerus: solum tot secundae primae
 argumentum -hypogeum
 argumentum -rogationes

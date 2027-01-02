@@ -265,6 +265,7 @@ Time, background work, and tools for testing a running game.
 | `commentarius_lectio` | Reads those files: causes, slow frames, what ran in one frame. Used by bin/commentarius. | `commentarius_legere(via, piscina)` |
 | `commentarius_onus` | Tells the recorder how busy the computer is, and how much of that is other programs. Asks on a background thread. | `commentarius_onus_curare(&onus, commentarius, opifices)` |
 | `commentarius_pagina` | The timeline page of bin/commentarius pagina. Generated. | `COMMENTARII_PAGINA` |
+| `memoriale` | Records a play session so that it can be replayed or filmed again later: raw keys and gamepad, the length of every step, the path, what happened, and a copy of the save it started from. One folder per session; the disk is written on a background thread. Bookmarked sessions are kept, old others are deleted. | `memoriale_creare(&optiones, piscina)`, `memoriale_incipere(m, save)`, then `memoriale_gradus(m, ms)` and `memoriale_curare(m)` each step |
 | `stamen` | Threads and locks, the same on every system. Used by `opifices`. | `stamen_incipere(functio, ctx)` |
 | `auscultator` | A local port on which a running game can be asked things. | `auscultator_creare(via_portus)` |
 | `captura` | Saves pictures of a running game when asked or at set frames. | `captura_petitioni_respondere(&c, scriptor, ctx)` |
@@ -587,6 +588,12 @@ sizes, clothes and colours.
 | `incola_instrumenta` | What working villagers hold: bucket, basket, sack, peel, bread, rope. | `incola_instrumenta_creare(piscina)` |
 | `incola_motus` | Standing, talking, walking, and the coachman's horn. | `incola_motus_addere(statua, &p, piscina)` |
 | `incola_vita` | Where villagers go, when they stop, step aside and chat. Draws nothing. | `incola_vitam_creare(piscina, &rete, semen, 20)` |
+
+### `incola_picta`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `incola_faber` | The blacksmith of a town: the homemade smith figure, walking, talking and working at the anvil like a villager. | `incola_fabrum_ponere(&f, &vita->incolae[k], m)` |
 | `incola_vita_pictura` | Puts the villagers of `incola_vita` into the scene. | `incola_vitam_locare(pictura, index, x, z)` |
 
 ### `motus`
@@ -1374,6 +1381,8 @@ The walker itself.
 | `ambulator_nexus_sonus` | Start options of one feature: sound. The feature's functions move here from tools/ambulator.c. | `ambulator_nexus_sonus_optiones(&options)` |
 | `ambulator_nexus_pictura` | Start options of one feature: renderer, quality, light, depth of field. The feature's functions move here from tools/ambulator.c. | `ambulator_nexus_pictura_optiones(&options)` |
 | `ambulator_nexus_relatio` | Start options of one feature: logs, pictures written to files, frame times. The feature's functions move here from tools/ambulator.c. | `ambulator_nexus_relatio_optiones(&options)` |
+| `ambulator_memoriale` | What the walker adds to a recorded session: it tells both sticks clicked together (a bookmark) from one stick clicked alone, and remembers the last step to notice jumps, hits and coins. | `ambulator_baculos_colare(&b, &notitia, ms)` |
+| `ambulator_nexus_memoriale` | Recorded play sessions of the walker, from the moment a save loads. F6 or both sticks clicked together is the bookmark. They go to ~/.rhubarb/memorialia; `-memoriale DIR` changes that, `-memoriale -` turns it off. | `ambulator_nexus_memoriale_gradus(cursus, ms)` before a step, `ambulator_nexus_memoriale_curare(cursus, scene)` after it |
 | `ambulator_nexus_rogationes` | Start options of one feature: the local port that answers questions. The feature's functions move here from tools/ambulator.c. | `ambulator_nexus_rogationes_optiones(&options)` |
 | `ambulator_cursus` | The state of a running walker: the struct `Cursus` that every feature file reads, its constants, and the few functions all of them share. A feature declares its own state as a struct and adds it here as one member. | `ambulator_notare(cursus, "text")` |
 | `ambulator_sedes` | Which castles, camps and caves may stand on the new island: spread evenly, best sites first, never where a rock shape or mountain bowl belongs. | `ambulator_sedes_parare(&sedes, piscina, orbis, &mores, &regio)` before anything looks for a place |

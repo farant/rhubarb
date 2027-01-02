@@ -32,6 +32,7 @@ nomen structura {
              Piscina* piscina;
               vacuum* exitus;
   constans character* titulus;    /* commentarii */
+                 i32  ordinalis;  /* inter opera functionis suae */
 } Opus;
 
 nomen structura {
@@ -56,8 +57,13 @@ structura Opifices {
       CommentariiLinea* linea_domini;
          OperisTitulus  tituli[OPIFICES_TITULI_MAXIMI];
                    i32  titulorum;
-               b32  summissi;     /* quod usor petivit */
-               b32  nunc_summissi;
+                   i32  missa_tituli[OPIFICES_TITULI_MAXIMI + I];
+                                       /* ultimus: sine titulo */
+        OpificisMessis messes[OPIFICES_OPERA_MAXIMA];
+                   i32 messium;
+                   i32 messium_haustae;
+                   b32 summissi;     /* quod usor petivit */
+                   b32 nunc_summissi;
     /* omnia infra sub sera */
                b32  claudendum;
                i32  numerati;     /* fila quae numerum acceperunt */
@@ -351,8 +357,9 @@ opifices_destruere (
     o->dominus  = ZEPHYRUM;
 }
 
-interior constans character*
-_titulus_operis (
+/* index tituli functionis; OPIFICES_TITULI_MAXIMI: nullus */
+interior i32
+_index_tituli (
     constans Opifices* o,
          OpificisOpus  opus)
 {
@@ -362,10 +369,10 @@ _titulus_operis (
     {
         si (o->tituli[k].opus == opus)
         {
-            redde o->tituli[k].titulus;
+            redde k;
         }
     }
-    redde "opus";
+    redde OPIFICES_TITULI_MAXIMI;
 }
 
 vacuum
@@ -448,6 +455,7 @@ opifices_mittere (
              vacuum* copia  = NIHIL;
                Opus* p      = NIHIL;
                 i32  index;
+                i32  tituli;
 
     si (   !_dominus(o) || !opus || piscinae_magnitudo == ZEPHYRUM
         || (octeti > ZEPHYRUM && !ingressus))
@@ -478,16 +486,19 @@ opifices_mittere (
         free(copia);
         redde ZEPHYRUM;
     }
-    o->generatio = o->generatio % GENERATIO_MAXIMA + I;
-    p->generatio = o->generatio;
-    p->abiectum = FALSUM;
-    p->opus = opus;
-    p->ingressus = copia;
-    p->piscinae_magnitudo = piscinae_magnitudo;
-    p->titulus = _titulus_operis(o, opus);
-    p->piscina = NIHIL;
-    p->exitus = NIHIL;
-    tessera = p->generatio * OPIFICES_OPERA_MAXIMA + index;
+    o->generatio           = o->generatio % GENERATIO_MAXIMA + I;
+    p->generatio           = o->generatio;
+    p->abiectum            = FALSUM;
+    p->opus                = opus;
+    p->ingressus           = copia;
+    p->piscinae_magnitudo  = piscinae_magnitudo;
+    tituli                 = _index_tituli(o, opus);
+    p->titulus = tituli < OPIFICES_TITULI_MAXIMI
+        ? o->tituli[tituli].titulus : "opus";
+    p->ordinalis  = ++o->missa_tituli[tituli];
+    p->piscina    = NIHIL;
+    p->exitus     = NIHIL;
+    tessera       = p->generatio * OPIFICES_OPERA_MAXIMA + index;
     o->numeri.missa++;
     si (o->operarii == ZEPHYRUM)
     {
@@ -566,10 +577,35 @@ opifices_metere (
             p->status   = OPUS_VACUUM;
             o->numeri.parata--;
             messum = VERUM;
+            si (o->messium < OPIFICES_OPERA_MAXIMA)
+            {
+                o->messes[o->messium].titulus    = p->titulus;
+                o->messes[o->messium].ordinalis  = p->ordinalis;
+                o->messium++;
+            }
         }
     }
     stamen_sera_aperire(o->sera);
     redde messum;
+}
+
+b32
+opifices_messem_haurire (
+          Opifices* o,
+    OpificisMessis* messis)
+{
+    si (!_dominus(o) || !messis)
+    {
+        redde FALSUM;
+    }
+    si (o->messium_haustae >= o->messium)
+    {
+        o->messium          = ZEPHYRUM;
+        o->messium_haustae  = ZEPHYRUM;
+        redde FALSUM;
+    }
+    *messis = o->messes[o->messium_haustae++];
+    redde VERUM;
 }
 
 vacuum

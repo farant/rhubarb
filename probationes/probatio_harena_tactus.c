@@ -182,6 +182,18 @@ _sectio_descensus (
     {
         CREDO_VERUM(strcmp(b[k].titulus, "Figure") != ZEPHYRUM);
     }
+    /* "Picture" ultima est, et ubi antrum picturam suam non habet latet */
+    CREDO_VERUM(strcmp(b[numerus - I].titulus, "Picture") == ZEPHYRUM);
+    CREDO_AEQUALIS_I32(harena_tactus_latentes(HARENA_TACTUS_ANTRUM,
+        VERUM, VERUM, FALSUM, VERUM), ZEPHYRUM);
+    CREDO_AEQUALIS_I32(harena_tactus_latentes(HARENA_TACTUS_ANTRUM,
+        VERUM, VERUM, FALSUM, FALSUM), (i32)I << (numerus - I));
+    CREDO_AEQUALIS_I32(harena_tactus_latentes(HARENA_TACTUS_LUDUS,
+        VERUM, VERUM, FALSUM, FALSUM), ZEPHYRUM);
+    b = harena_tactus_bullae(HARENA_TACTUS_EXITUS, &numerus);
+    CREDO_VERUM(strcmp(b[numerus - I].titulus, "Picture") == ZEPHYRUM);
+    CREDO_AEQUALIS_I32(harena_tactus_latentes(HARENA_TACTUS_EXITUS,
+        VERUM, VERUM, FALSUM, FALSUM), (i32)I << (numerus - I));
     b = harena_tactus_bullae(HARENA_TACTUS_PAUSA_ANTRI, &numerus);
     CREDO_VERUM(strcmp(b[numerus - I].titulus, "Leave") == ZEPHYRUM);
 }

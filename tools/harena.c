@@ -3786,7 +3786,7 @@ constans ModeramenTactileBulla* bullae;
         numerus, harena_tactus_latentes(modus,
         cursus->in_hypogeo && !harena_descensus_oculo_alio(d),
         d->merces.peculium.res[PECULIUM_FAUCES] > ZEPHYRUM,
-        cursus->electionis_scaena != NIHIL));
+        cursus->electionis_scaena != NIHIL, FALSUM));
 }
 
 /* FALSUM: exeundum */
@@ -4044,7 +4044,7 @@ constans ModeramenTactileBulla* bullae;
             &numerus);
         moderamen_tactile_bullas_ponere(&f->tactile, bullae, numerus,
             harena_tactus_latentes(harena_electio_tactus(e), FALSUM,
-            FALSUM, VERUM));
+            FALSUM, VERUM, FALSUM));
         si (   !harena_fenestra_curare(f) || cursus->exeundum
             || proscaenium_machina_amissa(&f->pro))
         {

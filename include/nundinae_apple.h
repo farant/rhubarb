@@ -250,12 +250,13 @@ nundinae_apple_petitionem_facere (
                             Piscina* p);
 
 /* responsum GET /v1/certificates -> Xar de NundinaeAppleCertificatum
- * (solum certificateType DISTRIBUTION) */
+ * (solum certificateType @genus) */
 b32
 nundinae_apple_certificata_legere (
-    JsonValor* responsum,
-          Xar* exitus,
-      Piscina* p);
+             JsonValor* responsum,
+    constans character* genus,
+                   Xar* exitus,
+               Piscina* p);
 
 /* responsum GET /v1/bundleIds -> id cuius identifier EXACTE congruit
  * (filtrum Apple praefixum quoque reddit), aut vacua */
@@ -281,6 +282,13 @@ nundinae_apple_apparatus_legere (
     JsonValor* responsum,
           Xar* exitus,
       Piscina* p);
+
+/* corpus POST /v1/devices: telephonum novum rationi inscribitur */
+chorda
+nundinae_apple_apparatus_corpus (
+     chorda  titulus,
+     chorda  udid,
+    Piscina* p);
 
 /* pulsus-plan T11: responsum GET /v1/bundleIds/{id}/profiles ->
  * profileContent (base64) diplomatis ACTIVE generis 'genus'
@@ -360,10 +368,17 @@ nundinae_apple_certificata_distributionis (
            chorda* causa,
           Piscina* p);
 
-/* certificatum DISTRIBUTION ex petitione PKCS#10 DER */
+/* Apple certificatum fecit, sed responsum non intellegimus: vocans
+ * clavem servet, aliter certificatum inutile est */
+#define NUNDINAE_APPLE_CREATUM_IGNOTUM \
+    "nundinae_apple: certificatum creatum sed responsum ignotum"
+
+/* certificatum generis (DISTRIBUTION aut DEVELOPMENT) ex petitione
+ * PKCS#10 DER */
 b32
 nundinae_apple_certificatum_creare (
                 NundinaeApple* n,
+           constans character* genus,
                        chorda  petitio_der,
     NundinaeAppleCertificatum* exitus,
                        chorda* causa,
@@ -372,7 +387,8 @@ nundinae_apple_certificatum_creare (
 /* pulsus-plan T11: diploma IOS_APP_DEVELOPMENT (ACTIVE) signi -
  * repertum, aut creatum cum certificato evolutionis et omnibus
  * apparatibus IOS (iPhone, iPad) - push in telephono (diploma
- * '<turma>.*' capacitates non fert). Apparatus postea additi: diploma
+ * '<turma>.*' capacitates non fert). Repertum solum si certificatum
+ * novissimum continet (renovatio). Apparatus postea additi: diploma
  * novum non fit (repertum redditur). NUMQUAM delet. */
 b32
 nundinae_apple_diploma_evolutionis (

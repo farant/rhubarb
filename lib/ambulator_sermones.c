@@ -54,6 +54,8 @@ ambulator_sermones_parare (
         "iaponica.otf", programma, piscina);
     (vacuum)_linguam_addere(a, LINGUA_LATINA, "linguae/latina",
         "latina.ttf", programma, piscina);
+    (vacuum)_linguam_addere(a, LINGUA_CAMBRICA, "linguae/cambrica",
+        "../latina/latina.ttf", programma, piscina);
     si (   a->sermo.linguarum == ZEPHYRUM
         || (pictrix && !sermo_vicanorum_ligare(&a->sermo, pictrix)))
     {
@@ -65,11 +67,16 @@ ambulator_sermones_parare (
         constans IncolaePraescriptum* p =
             &vita->incolae[k].praescriptum;
                      IncolaeMensurae m;
+                                 b32 faber =
+            vita->incolae[k].munus == VITA_MUNUS_FABER;
 
         incola_mensurae(p, &m);
-        a->vicani[k].ars     = incola_vitae_ars(semen, k);
-        a->vicani[k].lingua  = p->genus == INCOLAE_GENUS_CORVUS
-            ? LINGUA_LATINA : LINGUA_IAPONICA;
+        a->vicani[k].ars     = faber ? "faber"
+            : incola_vitae_ars(semen, k);
+        /* faber salamandra est, praescriptum mensuras solas dat */
+        a->vicani[k].lingua  = faber ? LINGUA_CAMBRICA
+            : p->genus == INCOLAE_GENUS_CORVUS ? LINGUA_LATINA
+            : LINGUA_IAPONICA;
         a->occultus[k]  = OCCULTUS_MORA;
         a->capita[k]    = STATURA * m.scala + SUPRA_CAPUT;
     }

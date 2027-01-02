@@ -31,7 +31,11 @@ hic_manens constans ConstitutioMos MORES[] = {
     { PICTURA_NOCTIS_VALOR, CONSTITUTIO_NUMERUS,
       offsetof(PicturaMores, nox),
       "0", "3", "1",
-      "Night: 0 no lamps, 1 they glow, 2 light and shadow, 3 bounce" }
+      "Night: 0 no lamps, 1 they glow, 2 light and shadow, 3 bounce" },
+    { PICTURA_ANTRI_VALOR, CONSTITUTIO_VERITAS,
+      offsetof(PicturaMores, antrum),
+      NIHIL, NIHIL, NIHIL,
+      "Phones only: dungeons in the full picture" }
 };
 
 PicturaMores
@@ -45,6 +49,7 @@ pictura_mores_ordinarii (vacuum)
     m.claritas  = 0.25f;
     m.acumen    = 0.85f;
     m.nox       = PICTURA_NOCTIS_SUMMA;
+    m.antrum    = VERUM;
     redde m;
 }
 

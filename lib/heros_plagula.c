@@ -146,6 +146,16 @@ _fons_infixus (
     redde textus;
 }
 
+Statua*
+heros_infixam_struere (
+    constans character* titulus,
+               Piscina* piscina)
+{
+    redde heros_descriptionem_legere(_fons_infixus(NIHIL,
+        chorda_ex_literis(titulus, piscina), piscina), _fons_infixus,
+        NIHIL, piscina).statua;
+}
+
 /* statua cum cyclis; NIHIL: struere non potuit */
 interior Statua*
 _figuram_struere (
@@ -153,15 +163,12 @@ _figuram_struere (
                      Piscina* piscina)
 {
                  Statua* statua;
-                 chorda  titulus;
     constans HerosOtium* otia;
                     i32  otiorum;
 
     si (!figura->struere)
     {
-        titulus = chorda_ex_literis(figura->titulus, piscina);
-        redde heros_descriptionem_legere(_fons_infixus(NIHIL, titulus,
-            piscina), _fons_infixus, NIHIL, piscina).statua;
+        redde heros_infixam_struere(figura->titulus, piscina);
     }
     statua  = figura->struere(piscina);
     otia    = heros_otia_generis(figura->genus, &otiorum);

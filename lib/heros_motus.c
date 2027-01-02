@@ -1763,7 +1763,8 @@ _corpus_ponere (
         HEROIS_PERSPICILLA);
     s[HEROIS_SCINTILLA] = _ex_parente(&o->corpus, s,
         HEROIS_SCINTILLA);
-    s[HEROIS_FAVILLA]    = _ex_parente(&o->corpus, s, HEROIS_FAVILLA);
+    s[HEROIS_FAVILLA]   = _ex_parente(&o->corpus, s, HEROIS_FAVILLA);
+    s[HEROIS_CUCULLUS]  = _ex_parente(&o->corpus, s, HEROIS_CUCULLUS);
     s[HEROIS_RUTABULUM]  = _ex_parente(&o->corpus, s,
         HEROIS_RUTABULUM);
     si (h->v[PARS_RUTABULUM][III] > 0.5f)
@@ -2548,6 +2549,9 @@ heros_motus_otiosi_addere (
     bene  = o != NIHIL;
     si (bene)
     {
+        /* piscina reliquias memoriae dat: articulus cuius sedes nemo
+         * ponit figuram aliam alio cursu faceret, aut nullam */
+        memset(o, ZEPHYRUM, magnitudo(*o));
         (vacuum)heros_corpus_ex_statua(&o->corpus, statua);
         heros_mensurae(&m);
         o->ratio_scalae = m.scala / o->corpus.scala;

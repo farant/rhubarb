@@ -15,6 +15,7 @@
 /* <aedilis corpus="lib/incola_vita_pictura.c"/> */
 
 #include "latina.h"
+#include "incola_faber.h"
 #include "incola_instrumenta.h"
 #include "incola_vita.h"
 #include "piscina.h"
@@ -32,18 +33,21 @@
 nomen structura {
     IncolaePraescriptum praescriptum;
                     b32 opera;
+                    b32 faber;
 } IncolaVitaeFigura;
 
 nomen structura {
      constans IncolaVita* vita;
                   Statua* statuae[INCOLA_VITA_MAXIMI];
-      StereometriaMatrix* matrices;    /* INCOLAE_ARTICULI cuique */
+      StereometriaMatrix* matrices;    /* INCOLAE_ARTICULI cuique;
+                                       * fabro, ultimo, HEROIS_ARTICULI */
        IncolaInstrumenta* instrumenta;
                      b32* paratae;     /* positura iam semel facta */
                      i32  quadrum;
                      i32  locatae;     /* quadro ultimo */
        IncolaVitaeFigura* figurae;     /* ex quibus statuae struuntur */
                      b32  structae;
+             IncolaFaber  faber;       /* statua NIHIL: nullus */
 } IncolaVitaPictura;
 
 /* Statuae omnes hic struuntur. Redde: NIHIL si argumentum NIHIL aut
