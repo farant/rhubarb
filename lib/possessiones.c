@@ -638,6 +638,64 @@ possessiones_inspicere (
     piscina_destruere(scheda);
 }
 
+vacuum
+possessiones_exemplar_quaerere (
+      constans character* via,
+    PossessionesExemplar* exemplar)
+{
+    Piscina* scheda = piscina_generare_dynamicum(
+        "possessiones_exemplar", SCHEDA * M);
+    LudusExemplar e;
+
+    memset(exemplar, ZEPHYRUM, magnitudo(*exemplar));
+    exemplar->inventio = LUDUS_EXEMPLAR_IMPEDITUM;
+    si (!scheda)
+    {
+        redde;
+    }
+    exemplar->inventio = ludus_exemplar_quaerere(via, &FORMA, scheda,
+        &e);
+    si (exemplar->inventio == LUDUS_EXEMPLAR_INVENTUM)
+    {
+        /* in copia legitur: iuxta exemplar ipsum nihil creatur */
+        constans character* copia = ludus_exemplar_probandum_facere(
+            via, e.via, scheda);
+
+        exemplar->inventio = LUDUS_EXEMPLAR_IMPEDITUM;
+        si (copia && strlen(e.via) < magnitudo(exemplar->via))
+        {
+            strcpy(exemplar->via, e.via);
+            possessiones_inspicere(copia, &exemplar->visum);
+            exemplar->inventio = exemplar->visum.status
+                == LUDUS_SERVATUS_BONUS ? LUDUS_EXEMPLAR_INVENTUM
+                : LUDUS_EXEMPLAR_NULLUM;
+        }
+        ludus_exemplar_probandum_delere(via, scheda);
+    }
+    piscina_destruere(scheda);
+}
+
+LudusRestitutio
+possessiones_restituere (
+               constans character* via,
+    constans PossessionesExemplar* exemplar)
+{
+            Piscina* scheda = piscina_generare_dynamicum(
+                "possessiones_restituere", SCHEDA * M);
+    LudusRestitutio exitus = LUDUS_RESTITUTIO_FRACTA;
+
+    si (scheda && exemplar->inventio == LUDUS_EXEMPLAR_INVENTUM)
+    {
+        exitus = ludus_exemplar_restituere(via, exemplar->via, &FORMA,
+            scheda, NIHIL);
+    }
+    si (scheda)
+    {
+        piscina_destruere(scheda);
+    }
+    redde exitus;
+}
+
 b32
 possessiones_artes_ignotae (
     constans PossessionesServatae* s)

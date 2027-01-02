@@ -30,6 +30,7 @@
 #include "circuli_nota.h"
 #include "eruditio.h"
 #include "latina.h"
+#include "ludus_exemplaria.h"
 #include "ludus_servatus.h"
 #include "peculium.h"
 #include "piscina.h"
@@ -128,6 +129,25 @@ vacuum
 possessiones_inspicere (
         constans character* via,
     PossessionesConspectus* conspectus);
+
+nomen structura {
+     LudusExemplarInventio inventio;
+                 character via[LUDUS_SERVATUS_VIA_MAXIMA + LXIV];
+    PossessionesConspectus visum;      /* solum si INVENTUM */
+} PossessionesExemplar;
+
+/* servatum laesum: exemplar novissimum quod totum legitur
+ * (ludus_exemplaria.h). Nihil mutatur */
+vacuum
+possessiones_exemplar_quaerere (
+      constans character* via,
+    PossessionesExemplar* exemplar);
+
+/* exemplar quod homo accepit servatum fit; laesum iuxta manet */
+LudusRestitutio
+possessiones_restituere (
+               constans character* via,
+    constans PossessionesExemplar* exemplar);
 
 /* plagulam aperire, aut creare, et in @p legere. NIHIL: @p vacuum est
  * et @status causam dicit */

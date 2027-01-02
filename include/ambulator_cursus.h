@@ -406,10 +406,10 @@ nomen structura Cursus {
                     i32 graminis_radius;
     /* PICTURA SIMPLEX (pictura_constitutio.h; clavis F3, index
      * personarum, -tuber) */
-                    b32  tuber;           /* nunc valet */
-                    b32  media;           /* item, si non tuber */
-                    b32  media_levis;     /* optio: media telephoni */
-                    b32  antrum_plenum;   /* optio: antra picturam suam
+                    b32 tuber;           /* nunc valet */
+                    b32 media;           /* item, si non tuber */
+                    b32 media_levis;     /* optio: media telephoni */
+                    b32 antrum_plenum;   /* optio: antra picturam suam
                                            * habent, non eam quae foris */
                     f32  acuminis_scala;  /* nunc valet; I: plena */
                     s32  luminis_datum;   /* -lumen; -I: ex tabula */
@@ -549,6 +549,11 @@ nomen structura Cursus {
              AmbulatorRota  rota;          /* crux sinistra, Tab */
            AmbulatorPernox  pernox;       /* castra lusoris */
       PossessionesServatae* servatae;      /* NIHIL: non servantur */
+        constans character* servati_defectus;   /* cur hic cursus
+                                            * non servetur, homini;
+                                            * NIHIL: servatur aut
+                                            * servandum non est */
+           TabulaPixelorum* defectus_tabula;
                    Piscina* piscina_servati;    /* cum eis moritur */
     /* INITIUM LUDI (ambulator_electio.h; -electio). NIHIL: ludus sine
      * indice personarum currit. Dum in_electione mundus stat */
@@ -654,11 +659,11 @@ nomen structura Cursus {
                         b32  graphum;      /* clavis F5, -graphum */
            CommentariiLinea* notae;
     /* sub velo initii: ex quo terra propinqua exspectatur, ms */
-                        s64  terrae_exspectatio;
+                        s64 terrae_exspectatio;
     /* figura personae pingi non potest: nunc (ZEPHYRUM: potest);
      * umquam hoc cursu */
-                        i32  persona_absens;     /* sigillum friatum */
-                        b32  persona_defuit;
+                        i32 persona_absens;     /* sigillum friatum */
+                        b32 persona_defuit;
     /* MEMORIALE ludi (ambulator_nexus_memoriale.h) */
          AmbulatorMemoriale memoriale;
 } Cursus;

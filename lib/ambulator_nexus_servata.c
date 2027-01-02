@@ -7,10 +7,15 @@
 #include "ambulator_nexus_stelae.h"
 #include "ambulator_nexus_memoriale.h"
 #include "hora_hybrida.h"
+#include "pictrix.h"
+#include "tabula_pixelorum.h"
 #include "ambulator_nexus_charta.h"
 #include <stddef.h>
 #include <stdio.h>
 #include <string.h>
+
+#define DEFECTUS_LATITUDO  CCCXX
+#define DEFECTUS_ALTITUDO  CLXXX
 
 hic_manens constans OptioLudi OPTIONES[] = {
     { "-possessiones", OPTIO_TEXTUS,
@@ -47,6 +52,11 @@ ambulator_nexus_servata_condere (
         (s64)hora_hybrida_physica()))
     {
         ambulator_notare(cursus, "possessiones scribi non potuerunt");
+        cursus->servati_defectus = "the save cannot be written";
+    }
+    alioquin si (cursus->servatae)
+    {
+        cursus->servati_defectus = NIHIL;
     }
 }
 
@@ -89,6 +99,21 @@ _servati_causa (
     }
 }
 
+/* eadem homini in schirmo */
+interior constans character*
+_defectus_verba (
+    LudusServatusStatus status)
+{
+    redde status == LUDUS_SERVATUS_OCCUPATUS
+        ? "another running game has the save"
+        : status == LUDUS_SERVATUS_NOVIOR
+        ? "the save is from a newer version"
+        : status == LUDUS_SERVATUS_LAESUS ? "the save is damaged"
+        : status == LUDUS_SERVATUS_ALIENUS
+        ? "the save is from another game"
+        : "the save cannot be opened";
+}
+
 vacuum
 ambulator_nexus_servata_claudere (
     Cursus* cursus)
@@ -102,7 +127,8 @@ ambulator_nexus_servata_claudere (
     ambulator_nexus_servata_condere(cursus);
     ambulator_nexus_memoriale_finire(cursus);
     possessiones_claudere(cursus->servatae);
-    cursus->servatae = NIHIL;
+    cursus->servatae          = NIHIL;
+    cursus->servati_defectus  = NIHIL;
     si (cursus->piscina_servati)
     {
         piscina_destruere(cursus->piscina_servati);
@@ -129,6 +155,7 @@ ambulator_nexus_servata_aperire (
               &cursus->possessiones, &status) : NIHIL;
     si (!cursus->servatae)
     {
+        cursus->servati_defectus = _defectus_verba(status);
         fprintf(stderr, "ambulator: %s: %s; hoc cursu nihil servatur\n",
             via, _servati_causa(status));
     }
@@ -142,6 +169,52 @@ ambulator_nexus_servata_aperire (
     ornatus_ponere(&cursus->ornatus, cursus->ornatus.forma,
         cursus->possessiones.ornatus != ZEPHYRUM);
     redde cursus->servatae != NIHIL;
+}
+
+vacuum
+ambulator_nexus_servata_defectum_pingere (
+    Cursus* cursus)
+{
+    PiscinaNotatio nota;
+         character linea[LXXX];
+            chorda textus;
+               i32 latitudo;
+               i32 x;
+               i32 y;
+
+    si (!cursus->servati_defectus || !cursus->pro.pictrix)
+    {
+        redde;
+    }
+    si (!cursus->defectus_tabula)
+    {
+        cursus->defectus_tabula = tabula_pixelorum_creare_nuda(
+            cursus->piscina, DEFECTUS_LATITUDO, DEFECTUS_ALTITUDO);
+    }
+    si (!cursus->defectus_tabula)
+    {
+        redde;
+    }
+    nota = piscina_notare(cursus->piscina);
+    sprintf(linea, "Not saving: %.60s", cursus->servati_defectus);
+    textus    = chorda_ex_literis(linea, cursus->piscina);
+    latitudo  = textus.mensura * VI + VIII;
+    tabula_pixelorum_vacare(cursus->defectus_tabula, ZEPHYRUM);
+    per (y = ZEPHYRUM; y < XIII; y++)
+    {
+        per (x = ZEPHYRUM; x < latitudo; x++)
+        {
+            tabula_pixelorum_ponere_pixelum(cursus->defectus_tabula,
+                (DEFECTUS_LATITUDO - latitudo) / II + x, y,
+                RGBA(12, 16, 24, 200));
+        }
+    }
+    tabula_pixelorum_pingere_chordam(cursus->defectus_tabula,
+        (DEFECTUS_LATITUDO - latitudo) / II + IV, III, textus,
+        RGB(255, 130, 110));
+    (vacuum)pictrix_tabulam_pingere(cursus->pro.pictrix,
+        cursus->defectus_tabula, VERUM);
+    piscina_reficere(cursus->piscina, nota);
 }
 
 /* servatum hominis, solum si homo ludit. FALSUM: hoc cursu nullum */
@@ -172,6 +245,7 @@ _possessionum_via (
         : lectiones_ambitus("USERPROFILE");
     si (!domus || !domus[ZEPHYRUM])
     {
+        cursus->servati_defectus = "there is no home folder";
         fprintf(stderr, "ambulator: domus ignota; nihil servatur\n");
         redde FALSUM;
     }
@@ -198,6 +272,8 @@ _possessionum_via (
                     " transferri non possunt: %s; hoc cursu nihil"
                     " servatur, proximo iterum temptabitur\n",
                     VETERA[k], via, _servati_causa(status));
+                cursus->servati_defectus
+                    = "the old save could not be moved";
                 redde FALSUM;
             casus POSSESSIONES_NIHIL_TRANSFERENDUM:
             ordinarius:

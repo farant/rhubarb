@@ -1,0 +1,24 @@
+# ludus_exemplaria - worklog
+
+## 2027-01-02: why it is built this way
+
+- Backups lie beside the save. `NAME.ante-N` existed already: the copy
+  made once when a newer save step opens an older save. `NAME.tuta-N` is
+  the regular copy, N is the time of the last write in ms. `NAME.prior-N`
+  is a save the player put away and is never offered.
+- Whether a file is a backup is decided by its exact name (digits only, no
+  leading zero, a regular file). Only files of that kind are ever deleted.
+- A damaged file is COPIED to `NAME.laesa-YYYYMMDD-N` and compared byte by
+  byte, and only then does the checked backup replace it with one rename.
+  Moving the damaged file away first would leave an empty slot if the game
+  died in between, and an empty slot offers "New character".
+- sqlite leaves `-wal`, `-shm` and lock files beside whatever it opens. So
+  a backup is never opened in place: it is checked in `NAME.probandum`,
+  which is deleted.
+- The `-wal` of a damaged save belongs to the damaged file. It is copied
+  with it, and removed before the rename: sqlite must never join it to the
+  backup.
+- A save from a newer version, another game's save, and one that another
+  game holds are not damaged. Nothing is offered for them.
+- When a save is put away its backups go with it. Otherwise a new character
+  in the same slot would be offered the old character's backup.

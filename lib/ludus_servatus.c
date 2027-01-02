@@ -14,6 +14,8 @@
 #include "ludus_servatus.h"
 #include "chorda_aedificator.h"
 #include "filum.h"
+#include "ludus_exemplaria_index.h"
+#include "ludus_servatus_interna.h"
 #include "scrinium.h"
 #include "sigillum.h"
 #include <stdio.h>
@@ -507,6 +509,49 @@ _capere (
     redde _probare(s, via, forma, l);
 }
 
+FilumSera*
+ludus_servatus_probare_sub_sera (
+              constans character* via,
+     constans LudusServatusForma* forma,
+                         Piscina* piscina,
+            LudusServatusNotitia* notitia)
+{
+    LudusServatus s;
+      IndexLectus l;
+
+    memset(notitia, ZEPHYRUM, magnitudo(*notitia));
+    memset(&s, ZEPHYRUM, magnitudo(s));
+    si (!_via_licet(via) || !filum_existit(via))
+    {
+        character acta[VIAE_CAPACITAS];
+
+        si (!_via_licet(via))
+        {
+            notitia->status = LUDUS_SERVATUS_INACCESSUS;
+            redde NIHIL;
+        }
+        /* acta orba sine plagula laesa sunt; aliter nihil est, nec
+         * sera creanda */
+        sprintf(acta, "%s-wal", via);
+        si (!filum_existit(acta))
+        {
+            redde NIHIL;
+        }
+    }
+    s.piscina        = piscina;
+    notitia->status  = _capere(&s, via, forma, &l);
+    notitia->versio  = l.versio;
+    si (notitia->status == LUDUS_SERVATUS_BONUS)
+    {
+        notitia->index = _indicem_transcribere(&l.index, piscina);
+    }
+    si (s.volumen)
+    {
+        volumen_claudere(s.volumen);
+    }
+    redde s.sera;
+}
+
 LudusServatusNotitia
 ludus_servatus_inspicere (
               constans character* via,
@@ -705,6 +750,7 @@ ludus_servatus_seponere (
     {
         /* "-shm" index actorum est, a sqlite refectus */
         _comites_delere(via);
+        ludus_exemplaria_sequi(via, meta, piscina);
         si (nova)
         {
             *nova = chorda_ex_literis(meta, piscina);
