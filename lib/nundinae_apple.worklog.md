@@ -115,3 +115,9 @@
   deleted only if Apple REFUSED the request.
 - `-evolutio` reuses a profile only if it holds the newest certificate, and
   the certificate id is part of a new profile's name.
+- `-revocare <id> <serial>` removes a certificate whose key is NOT in this
+  keychain; id and serial must both match. Used once, for the useless one
+  above. It cannot be undone.
+- The new certificate's name is "Apple Development: Created via API";
+  its key is `~/.rhubarb/ios/evolutio.2027.clavis` (0600) and in the
+  keychain. Certificate and game profiles end 2028-01-02.

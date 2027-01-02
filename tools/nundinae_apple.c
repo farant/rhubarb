@@ -12,7 +12,9 @@
  * <CAP> (http2 C9); -evolutio <app> (pulsus T11: diploma evolutionis
  * proprium, push in telephono); -inscribere <udid> <nomen> (telephonum
  * novum rationi additur, ANTE -evolutio); -renovare (certificatum
- * evolutionis novum in claviarium; deinde -evolutio). Configuratio:
+ * evolutionis novum in claviarium; deinde -evolutio); -revocare <id>
+ * <numerus serialis> (certificatum cuius clavis hic DEEST; aliter
+ * recusatur; restitui non potest). Configuratio:
  * -configuratio <via>, aliter
  * $HOME/.rhubarb/ios/nundinae_apple.stml. Clavis secreta numquam
  * imprimitur. Exitus: 0 | 1 fractum (Apple aut rete) | 2 recusatio
@@ -70,7 +72,8 @@ _usus (
         "-distribuere <app> <aedificatio> -notae <plagula> | "
         "-testatores <app> | -invitare <app> <email> | "
         "-capacitas <app> <CAPACITAS> | -evolutio <app> | "
-        "-inscribere <udid> <nomen> | -renovare\n");
+        "-inscribere <udid> <nomen> | -renovare | "
+        "-revocare <id> <serialis>\n");
     redde II;
 }
 
@@ -896,6 +899,63 @@ _inscribere (
     redde ZEPHYRUM;
 }
 
+/* -revocare: certificatum inutile (clavis amissa) tollitur. Id ET
+ * numerus serialis congruere debent, et clavis in claviario huius
+ * machinae esse non licet */
+interior s32
+_revocare (
+          NundinaeApple* n,
+     constans character* id,
+     constans character* serialis,
+                Piscina* p)
+{
+    NundinaeAppleResponsum  r;
+                 JsonValor* a;
+             Base64Fructus  der;
+                    chorda  identitates;
+                    chorda  vac;
+                    chorda  d;
+        constans character* via;
+
+    vac  = chorda_ex_literis("", p);
+    via  = chorda_ut_cstr(chorda_concatenare(chorda_ex_literis(
+        "/v1/certificates/", p), chorda_ex_literis(id, p), p), p);
+    r    = nundinae_apple_vocare(n, HTTP_GET, via, vac, p);
+    si (!r.successus || !r.corpus)
+    {
+        redde _fractum(r.causa, p);
+    }
+    a = json_objectum_capere(json_objectum_capere(r.corpus, "data"),
+        "attributes");
+    si (!a || !chorda_aequalis_literis(json_capere_chorda(a,
+            "serialNumber", vac), serialis))
+    {
+        fprintf(stderr, "nundinae_apple: numerus serialis non congruit: "
+            "nihil revocatum\n");
+        redde II;
+    }
+    der          = base64_decodificare(json_capere_chorda(a,
+        "certificateContent", vac), p);
+    d.datum      = der.datum;
+    d.mensura    = der.mensura;
+    identitates  = _identitates(p);
+    si (   !der.datum || identitates.mensura == ZEPHYRUM
+        || chorda_continet(identitates,
+               nundinae_apple_digestum_sha1(d, p)))
+    {
+        fprintf(stderr, "nundinae_apple: clavis eius in claviario est "
+            "(aut claviarium legi nequit): nihil revocatum\n");
+        redde II;
+    }
+    r = nundinae_apple_vocare(n, HTTP_DELETE, via, vac, p);
+    si (!r.successus)
+    {
+        redde _fractum(r.causa, p);
+    }
+    imprimere("certificatum %s revocatum\n", id);
+    redde ZEPHYRUM;
+}
+
 /* -capacitas (http2-plan C9): capacitas signi fasciculi earth.golden.<app>
  * (e.g. PUSH_NOTIFICATIONS) creatur si deest - numquam delet */
 interior s32
@@ -1197,6 +1257,11 @@ principale (
         NundinaeAppleCertificatum certificatum;
 
         exitus = _identitatem_parare(&n, VERUM, &certificatum, p);
+    }
+    alioquin si (   strcmp(verbum, "-revocare") == ZEPHYRUM
+                 && numerus_positivorum         == II)
+    {
+        exitus = _revocare(&n, positiva[ZEPHYRUM], positiva[I], p);
     }
     alioquin si (strcmp(verbum, "-applicationes") == ZEPHYRUM)
     {
