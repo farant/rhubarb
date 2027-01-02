@@ -22,8 +22,6 @@
     <scidula id="panis" scriptura="pānis" forma="pānis, pānis m."
              sensus="bread" status="inventa">
       <pictura via="latina/latin-bread-1.png"/>
-      <pictura via="latina/latin-bread-2.png"/>
-      <pictura via="latina/latin-bread-3.png"/>
       <dictum scriptura="Amāsne pānem?" sensus="Do you like bread?"
               quis="a villager"/>
     </scidula>
@@ -46,7 +44,6 @@
     <scidula id="corvus" scriptura="corvus" forma="corvus, corvī m."
              sensus="crow" status="inventa">
       <pictura via="latina/latin-crow-1.png"/>
-      <pictura via="latina/latin-crow-2.png"/>
       <dictum scriptura="Corvī semper “crās” dīcunt."
               sensus="The crows always say “tomorrow”."
               quis="a villager"/>
@@ -73,9 +70,13 @@
               sensus="Iron is softened by fire." quis="the smith"/>
     </scidula>
     <scidula id="pluvia" scriptura="pluvia" forma="pluvia, pluviæ f."
-             sensus="rain" status="visa"
-             umbra="communis/outline-rain.png"/>
-    <scidula id="ventus" status="ignota"/>
+             sensus="rain" status="inventa">
+      <pictura via="latina/latin-rain-1.png"/>
+    </scidula>
+    <scidula id="ventus" scriptura="ventus" forma="ventus, ventī m."
+             sensus="wind" status="inventa">
+      <pictura via="latina/latin-wind-1.png"/>
+    </scidula>
   </pagina>
   <pagina thema="natura">
     <scidula id="nox" scriptura="nox" forma="nox, noctis f."
@@ -87,7 +88,6 @@
     <scidula id="flos" scriptura="flōs" forma="flōs, flōris m."
              sensus="flower" status="inventa">
       <pictura via="latina/latin-flower-1.png"/>
-      <pictura via="latina/latin-flower-2.png"/>
       <dictum scriptura="Flōrēs aquam amant."
               sensus="Flowers love water." quis="the gardener"/>
     </scidula>
@@ -99,7 +99,9 @@
     </scidula>
     <scidula id="antrum" scriptura="spēlunca"
              forma="spēlunca, spēluncæ f." sensus="cave"
-             status="visa" umbra="communis/outline-cave.png"/>
+             status="inventa">
+      <pictura via="latina/latin-cave-1.png"/>
+    </scidula>
   </pagina>
   <pagina thema="oppidum">
     <scidula id="domus" scriptura="domus" forma="domus, domūs f."
@@ -115,7 +117,10 @@
       <dictum scriptura="Hæc est ecclēsia nostra."
               sensus="This is our church." quis="a villager"/>
     </scidula>
-    <scidula id="porta" status="ignota"/>
+    <scidula id="porta" scriptura="porta" forma="porta, portæ f."
+             sensus="gate" status="inventa">
+      <pictura via="latina/latin-gate-1.png"/>
+    </scidula>
     <scidula id="puteus" scriptura="puteus" forma="puteus, puteī m."
              sensus="well" status="visa"
              umbra="communis/outline-well.png"/>
@@ -134,7 +139,10 @@
     <scidula id="epistula" status="ignota"/>
   </pagina>
   <pagina thema="instrumenta">
-    <scidula id="ferrum" status="ignota"/>
+    <scidula id="ferrum" scriptura="ferrum" forma="ferrum, ferrī n."
+             sensus="iron" status="inventa">
+      <pictura via="latina/latin-iron-1.png"/>
+    </scidula>
     <scidula id="gladius" scriptura="gladius"
              forma="gladius, gladiī m." sensus="sword"
              status="inventa">
