@@ -1882,6 +1882,24 @@ _scaenam_pingere (
  * Paratio
  * ================================================== */
 
+/* via ex radice vocantis */
+interior constans character*
+_ex_radice (
+       ScidulariumVisus* v,
+    constans character* via)
+{
+    character* tota;
+
+    si (!v->optiones.radix)
+    {
+        redde via;
+    }
+    tota = (character*)piscina_allocare(v->piscina,
+        strlen(v->optiones.radix) + strlen(via) + II);
+    sprintf(tota, "%s/%s", v->optiones.radix, via);
+    redde tota;
+}
+
 interior b32
 _libros_legere (
     ScidulariumVisus* v)
@@ -1889,7 +1907,8 @@ _libros_legere (
     hic_manens constans character* constans INDICES[SCIDULARII_LIBRI] =
         { "scidulae/latina.stml", "scidulae/iaponica.stml" };
     constans character* latina = v->optiones.fontes[ZEPHYRUM]
-        ? v->optiones.fontes[ZEPHYRUM] : VIA_LATINAE;
+        ? v->optiones.fontes[ZEPHYRUM]
+        : _ex_radice(v, VIA_LATINAE);
              character  via[BIBLIOTHECA_RERUM_VIA_MAXIMA];
                    i32  k;
 
@@ -1905,8 +1924,8 @@ _libros_legere (
         }
         memset(s, ZEPHYRUM, magnitudo(*s));
         v->libri[k] = s;
-        si (!scidularium_indicem_legere(&s->index, INDICES[k],
-            v->piscina))
+        si (!scidularium_indicem_legere(&s->index,
+            _ex_radice(v, INDICES[k]), v->piscina))
         {
             fprintf(stderr, "scidularium: %s: %s\n", INDICES[k],
                 s->index.causa);
@@ -1916,11 +1935,12 @@ _libros_legere (
         {
             /* fons plenus extra arborem est; sine eo sectus, cui
              * litterae quaedam desunt */
+            constans character* sectus = _ex_radice(v, s->index.fons);
+
             fons = s->index.fons_plenus[ZEPHYRUM] != ZEPHYRUM
                 && bibliotheca_rerum_invenire(v->bibliotheca,
                     BIBLIOTHECA_RERUM_COMMUNIA, s->index.fons_plenus,
-                    s->index.fons, via, (i32)magnitudo(via)) ? via
-                : s->index.fons;
+                    sectus, via, (i32)magnitudo(via)) ? via : sectus;
         }
         si (!scidularii_typos_aperire(&s->typi, fons, latina,
             v->piscina))
@@ -1990,7 +2010,7 @@ scidularium_visum_creare (
         || !_libros_legere(v)
         || !tituli_schirmi_initiare(&v->tituli, v->piscina, v->quadri,
                optiones->fontes[ZEPHYRUM] ? optiones->fontes[ZEPHYRUM]
-               : VIA_LATINAE))
+               : _ex_radice(v, VIA_LATINAE)))
     {
         scidularium_visum_destruere(v);
         redde FALSUM;
@@ -2027,12 +2047,13 @@ _titulum_facere (
     }
 }
 
-/* partes: machina, mensae, deinde cuiusque libri titulus, tegumenta,
+/* partes: imagines, machina, materiae, mensae, deinde cuiusque libri titulus, tegumenta,
  * ornamenta */
-#define PARS_MACHINAE   ZEPHYRUM
-#define PARS_MATERIAE   I
-#define PARS_MENSARUM   II
-#define PARS_LIBRORUM   III
+#define PARS_IMAGINUM   ZEPHYRUM
+#define PARS_MACHINAE   I
+#define PARS_MATERIAE   II
+#define PARS_MENSARUM   III
+#define PARS_LIBRORUM   IV
 #define PARTES_LIBRI    III
 #define PARTIUM         (PARS_LIBRORUM + PARTES_LIBRI * SCIDULARII_LIBRI)
 
@@ -2041,6 +2062,35 @@ scidularium_visum_paratum (
     constans ScidulariumVisus* v)
 {
     redde v->paratio >= PARTIUM;
+}
+
+b32
+scidularium_visum_imagines_licent (
+    constans ScidulariumVisus* v)
+{
+    redde v->paratio > PARS_IMAGINUM && !v->fractum;
+}
+
+PictrixTextura
+scidularium_visum_frontem (
+    ScidulariumVisus* v,
+                 i32  liber,
+                 i32  locus,
+                 i32  latus)
+{
+    constans Scidula* scidula = scidularium_scidula(
+        &v->libri[liber]->index, locus);
+      PictrixTextura  t;
+
+    t.ansa = ZEPHYRUM;
+    si (scidula)
+    {
+        piscina_vacare(v->officina);
+        t = _frontem_facere(v, v->libri[liber], scidula, ZEPHYRUM,
+            latus);
+        piscina_vacare(v->officina);
+    }
+    redde t;
 }
 
 interior vacuum
@@ -2078,13 +2128,17 @@ scidularium_visum_parare (
     }
     commutatio (v->paratio)
     {
-        casus PARS_MACHINAE:
+        casus PARS_IMAGINUM:
         {
             v->fractum = !imagines_schirmi_initiare(&v->imagines,
-                v->pictrix)
-                || !scidularium_picturam_creare(&v->pictura, v->pictrix,
-                    v->piscina);
+                v->pictrix);
             tituli_schirmi_ligare(&v->tituli, &v->imagines);
+            frange;
+        }
+        casus PARS_MACHINAE:
+        {
+            v->fractum = !scidularium_picturam_creare(&v->pictura,
+                v->pictrix, v->piscina);
             frange;
         }
         casus PARS_MATERIAE:

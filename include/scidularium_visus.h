@@ -125,6 +125,8 @@ nomen structura {
       ScidulariumSonare  sonare;           /* NIHIL: tacet */
      ScidulariumInventa  inventa;          /* NIHIL: omnes */
                  vacuum* contextus;        /* utriusque */
+     constans character* radix;    /* ubi scidulae/ et linguae/ iacent;
+                                   * NIHIL: hic */
      constans character* fontes[SCIDULARII_LIBRI]; /* NIHIL: index */
      constans character* picturae[SCIDULARII_TYPARIA]; /* tegumenti */
                     i32  picturarum;
@@ -240,6 +242,22 @@ scidularium_visum_parare (
 b32
 scidularium_visum_paratum (
     constans ScidulariumVisus* v);
+
+/* imagines et tituli iam ponere licet (pars prima parata); cetera
+ * librum ipsum spectant */
+b32
+scidularium_visum_imagines_licent (
+    constans ScidulariumVisus* v);
+
+/* frons scidulae ut in libro est,  pixela lata, III : II alta; a
+ * vocante per pictrix_texturam_solvere solvenda. Pictura statim
+ * legitur */
+PictrixTextura
+scidularium_visum_frontem (
+    ScidulariumVisus* v,
+                 i32  liber,
+                 i32  locus,
+                 i32  latus);
 
 /* quid lusoris sit iterum rogare (optiones.inventa) */
 vacuum
