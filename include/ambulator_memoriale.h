@@ -8,6 +8,10 @@
  * (a) alter quoque premitur: signum, neuter ludo traditur;
  * (b) solvitur: pressus ludo nunc traditur, solutus gradu proximo;
  * (c) AMBULATOR_BACULI_MORA ms transeunt: pressus traditur.
+ *     et saltem AMBULATOR_BACULI_GRADUS gradus acti sunt: gradus
+ *     unus tardus moram totam consumit, et alter baculus, interim
+ *     pressus, nondum lectus est. Homo autem signum ponit cum ludus
+ *     haesit.
  * Tempus ex gradibus ludi numeratur, non ex muro: cursus denuo actus
  * eadem tradit. Notitia cruda ante colum scribitur.
  *
@@ -26,6 +30,7 @@
 #include "tabula_pixelorum.h"
 
 #define AMBULATOR_BACULI_MORA  90     /* ms */
+#define AMBULATOR_BACULI_GRADUS 3
 #define AMBULATOR_SIGNI_MS     1500   /* titulus "signum" in schirmo */
 
 nomen enumeratio {
@@ -40,6 +45,8 @@ nomen enumeratio {
 nomen structura {
         BaculiStatus status[II];     /* sinister, dexter */
                  s64 ab[II];         /* ms quo status incepit */
+                 i32 gradus[II];     /* acti dum pendet */
+                 s64 gradus_ms;      /* ultimus numeratus */
     ModeramenNotitia ultima;         /* cruda */
                  i32 tradita;        /* bullae quas ludus videt */
                  b32 conexa;

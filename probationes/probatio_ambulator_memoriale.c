@@ -57,6 +57,7 @@ _sectio_unius (
     CREDO_GRADUS("diu tentus: post moram, cum baculis ut nunc sunt");
     (vacuum)_premere(&b, DEXTER, 1000, &ludus);
     CREDO_AEQUALIS_I32 (ludus, ZEPHYRUM);
+    CREDO_FALSUM (ambulator_baculos_solvere(&b, &n, 1016));
     CREDO_FALSUM (ambulator_baculos_solvere(&b, &n,
         1000 + AMBULATOR_BACULI_MORA - I));
     CREDO_VERUM (ambulator_baculos_solvere(&b, &n,
@@ -65,6 +66,8 @@ _sectio_unius (
     CREDO_GRADUS("alter post moram pressus signum non est");
     CREDO_FALSUM (_premere(&b, DEXTER | SINISTER, 1200, &ludus));
     CREDO_AEQUALIS_I32 (ludus, DEXTER);
+    CREDO_FALSUM (ambulator_baculos_solvere(&b, &n, 1240));
+    CREDO_FALSUM (ambulator_baculos_solvere(&b, &n, 1280));
     CREDO_VERUM (ambulator_baculos_solvere(&b, &n, 1300));
     CREDO_AEQUALIS_I32 (n.lectio.bullae, DEXTER | SINISTER);
     (vacuum)_premere(&b, ZEPHYRUM, 1400, &ludus);
@@ -112,12 +115,20 @@ _sectio_amborum (
     CREDO_FALSUM (_premere(&b, ZEPHYRUM, 950, &ludus));
     CREDO_VERUM (_premere(&b, SINISTER | DEXTER, 1000, &ludus));
 
+    CREDO_FALSUM (_premere(&b, ZEPHYRUM, 1050, &ludus));
+    CREDO_GRADUS("ludus haeret inter primum et alterum: signum tamen");
+    CREDO_FALSUM (_premere(&b, SINISTER, 2000, &ludus));
+    CREDO_FALSUM (ambulator_baculos_solvere(&b, &n, 2000));
+    CREDO_FALSUM (ambulator_baculos_solvere(&b, &n, 2400));
+    CREDO_VERUM (_premere(&b, SINISTER | DEXTER, 2400, &ludus));
+    CREDO_AEQUALIS_I32 (ludus, ZEPHYRUM);
+
     CREDO_GRADUS("seiunctio omnia solvit");
     memset(&n, ZEPHYRUM, magnitudo(n));
     n.sedes = I;
     n.genus = MODERAMEN_NOTITIA_SEIUNCTA;
-    CREDO_FALSUM (ambulator_baculos_colare(&b, &n, 1100));
-    CREDO_FALSUM (ambulator_baculos_solvere(&b, &n, 1300));
+    CREDO_FALSUM (ambulator_baculos_colare(&b, &n, 2500));
+    CREDO_FALSUM (ambulator_baculos_solvere(&b, &n, 2700));
 }
 
 hic_manens constans CredoSectio SECTIONES[] = {

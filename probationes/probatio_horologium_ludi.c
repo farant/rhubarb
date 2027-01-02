@@ -31,9 +31,9 @@ _sectio_tentum (
     CredoContextus* c)
 {
     HorologiumLudi h;
-               s64 ms      = ZEPHYRUM;
-               s64 summa   = ZEPHYRUM;
                s64 initium;
+               s64 summa = ZEPHYRUM;
+               s64 ms    = ZEPHYRUM;
                i32 k;
 
     (vacuum)c;

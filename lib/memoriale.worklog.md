@@ -43,6 +43,13 @@ because a session recorded without it can never be replayed.
 - Inside caves and houses: input, steps, hash, spans, depth, but no path.
 - Random state while playing is not written; the hash shows if it drifts.
 
+### The bookmark after a hitch (Alienware tour, 2027-01-01)
+
+Both sticks within 90 ms was not enough. One step of 202 ms between the
+first and the second stick used up the whole delay, and the character
+surfed instead. But a hitch is exactly when somebody wants to bookmark. A
+single stick now also has to wait for three steps.
+
 ### The clock stands still inside a step (2027-01-01, found by "determinatio")
 
 The length of every step alone was not enough: `ambulator_nunc` read the

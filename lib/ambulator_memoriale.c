@@ -60,6 +60,8 @@ ambulator_baculos_colare (
         {
             s->status[k]  = BACULUS_PENDET;
             s->ab[k]      = ms;
+            s->gradus[k]  = ZEPHYRUM;
+            s->gradus_ms  = ms;
         }
         alioquin si (!pressi[k] && s->status[k] == BACULUS_PENDET)
         {
@@ -110,10 +112,17 @@ ambulator_baculos_solvere (
         {
             perge;
         }
+        si (ms > s->gradus_ms)
+        {
+            s->gradus_ms = ms;
+            s->gradus[ZEPHYRUM]++;
+            s->gradus[I]++;
+        }
         per (k = ZEPHYRUM; k < II; k++)
         {
             si (   s->status[k]  == BACULUS_PENDET
-                && ms - s->ab[k] >= AMBULATOR_BACULI_MORA)
+                && ms - s->ab[k] >= AMBULATOR_BACULI_MORA
+                && s->gradus[k]  >= AMBULATOR_BACULI_GRADUS)
             {
                 s->status[k] = BACULUS_TRADITUS;
             }
@@ -123,7 +132,8 @@ ambulator_baculos_solvere (
                 /* interim denuo pressus: pressus novus est */
                 s->status[k] = (s->ultima.lectio.bullae & BACULI[k])
                     ? BACULUS_PENDET : BACULUS_LIBER;
-                s->ab[k] = ms;
+                s->ab[k]      = ms;
+                s->gradus[k]  = ZEPHYRUM;
             }
         }
         si (_tradendae(s) != s->tradita)
