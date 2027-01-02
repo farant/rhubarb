@@ -201,37 +201,37 @@ nomen structura {
                        b32  mutatur;      /* liber alter petitur */
                        f32  lapsus;       /* 0 activus in medio .. I */
     /* scidula ante oculum */
-      ScidulariumPropinqua  propinqua;
-                       i32  locus;
-                       b32  redit;
-                       f32  prope_celeritas;
-                       f32  versio;       /* 0 frons .. I tergum */
-                       f32  versionis_celeritas;
-                       b32  versa;
-                       f32  inclinatio_x;
-                       f32  inclinatio_y;
-                       b32  prope_petitur;  /* texturae magnae */
+      ScidulariumPropinqua propinqua;
+                       i32 locus;
+                       b32 redit;
+                       f32 prope_celeritas;
+                       f32 versio;       /* 0 frons .. I tergum */
+                       f32 versionis_celeritas;
+                       b32 versa;
+                       f32 inclinatio_x;
+                       f32 inclinatio_y;
+                       b32 prope_petitur;  /* texturae magnae */
     /* manus */
-                       f32  mus_x;        /* partes fenestrae 0 .. I */
-                       f32  mus_y;
-                       b32  mus_adest;
-                       b32  baculo;
-        ScidulariumTractus  tractus;
-                       f32  pressus_x;
-                       f32  pressus_y;
-                       f32  tractus_s;
-                       f32  iteratio;
-                       i32  iterata;      /* ACTIONES: nulla */
-                       f32  axis_x;
-                       f32  axis_y;
-                       f32  rotula;
-                       f32  mundi;
-                       f32  moniti_vis;
-                       i32  monitum;
-                       i32  latitudo;     /* metae, pixela */
-                       i32  altitudo;
-                       b32  fractum;
-                       b32  exeundum;
+                       f32 mus_x;        /* partes fenestrae 0 .. I */
+                       f32 mus_y;
+                       b32 mus_adest;
+                       b32 baculo;
+        ScidulariumTractus tractus;
+                       f32 pressus_x;
+                       f32 pressus_y;
+                       f32 tractus_s;
+                       f32 iteratio;
+                       i32 iterata;      /* ACTIONES: nulla */
+                       f32 axis_x;
+                       f32 axis_y;
+                       f32 rotula;
+                       f32 mundi;
+                       f32 moniti_vis;
+                       i32 monitum;
+                       i32 latitudo;     /* metae, pixela */
+                       i32 altitudo;
+                       b32 fractum;
+                       b32 exeundum;
 } ScidulariumVisus;
 
 /* indices et litterae; nihil ad machinam. FALSUM: causa in stderr */

@@ -56,18 +56,18 @@ scidulae_praedam_incipere (
     ScidulaePraeda* s,
                i64  semen);
 
-/* post pugna_gradi. @gigas: III numeri, ubi gigas victus iaceat, quamdiu
- * victus est; aliter NIHIL. @cadunt: FALSUM: nihil novi cadit (ludi a
+/* post pugna_gradi. @gigas: III numeri, ubi gigas victus iaceat;
+ * aliter NIHIL. @cadunt: FALSUM: nihil novi cadit (ludi a
  * latere). @desunt: quot scidulae lusori desint */
 vacuum
 scidulae_praedam_gradui (
-                 ScidulaePraeda* s,
+                  ScidulaePraeda* s,
     constans ScidulaePraedaMores* mores,
-                 constans Pugna* pugna,
-                   constans f32* gigas,
-                            b32  cadunt,
-                            i32  desunt,
-                            f32  dt);
+                  constans Pugna* pugna,
+                    constans f32* gigas,
+                             b32  cadunt,
+                             i32  desunt,
+                             f32  dt);
 
 /* locus mutatur: quae iacent aut volant datae sunt */
 vacuum

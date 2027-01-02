@@ -45,7 +45,7 @@
 #include "statua_pictrix.h"
 
 /* res vocantis in solo solito: in scaenam ponit */
-nomen vacuum (*HarenaDescensusAdditumLocat)(
+nomen vacuum (*HarenaAdditumLocat)(
            vacuum* contextus,
     StatuaLocatae* index,
               f32  mundi);
@@ -73,7 +73,7 @@ nomen structura {
                        b32  gigas_pingitur;
                        b32  scaena_spectatur;
                HarenaLumen* lumen;       /* vocantis; NIHIL: solita */
- HarenaDescensusAdditumLocat additum;    /* NIHIL: nihil */
+        HarenaAdditumLocat  additum;  /* NIHIL: nihil */
                     vacuum* additi_contextus;
 } HarenaDescensusPictura;
 

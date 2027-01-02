@@ -34,6 +34,7 @@ hic_manens constans SonitusParametra SONITUS_CAPTAE = {
     1.5f, 0.09f, 0.5f, 0.0f, 0.0f, 7000.0f, 0.0f, 0.0f, 0.45f, 0.0f
 };
 
+
 /* ==================================================
  * Quid lusori desit
  * ================================================== */
@@ -97,14 +98,15 @@ _desunt (
             }
             si (capta && numerus == petita)
             {
-                capta->liber  = b;
-                capta->locus  = k;
+                capta->liber = b;
+                capta->locus = k;
             }
             numerus++;
         }
     }
     redde numerus;
 }
+
 
 /* ==================================================
  * Paratio
@@ -136,11 +138,11 @@ _formam_struere (
      StatuaStructor* s = statua_structor_creare(piscina);
                 s32  charta = statua_structor_materia(s, 244.0f, 234.0f,
                     208.0f, FALSUM);
-                s32  aurum  = statua_structor_materia(s, 236.0f, 184.0f,
+                s32 aurum  = statua_structor_materia(s, 236.0f, 184.0f,
                     72.0f, FALSUM);
-                s32  imago  = statua_structor_materia(s, 46.0f, 96.0f,
+                s32 imago  = statua_structor_materia(s, 46.0f, 96.0f,
                     138.0f, FALSUM);
-                s32  tergum = statua_structor_materia(s, 128.0f, 34.0f,
+                s32 tergum = statua_structor_materia(s, 128.0f, 34.0f,
                     30.0f, FALSUM);
     StereometriaVector imum;
     StereometriaVector mensura;
@@ -276,6 +278,7 @@ ambulator_nexus_scidulae_parare (
     _sonos_parare(cursus);
 }
 
+
 /* ==================================================
  * Cadere et capere
  * ================================================== */
@@ -285,7 +288,7 @@ interior i32
 _desunt_si_opus (
       constans Cursus* cursus,
        constans Pugna* pugna,
-       constans f32* gigas)
+         constans f32* gigas)
 {
     b32 opus = gigas != NIHIL;
     i32 k;
@@ -344,9 +347,9 @@ _gradus_hypogei (
               constans Pugna* pugna,
                          b32  locus_novus)
 {
-                  Cursus* cursus = (Cursus*)contextus;
-       AmbulatorScidulae* s      = &cursus->scidulae;
-    constans HarenaHypogeum* h   = &descensus->hypogeum;
+                     Cursus* cursus  = (Cursus*)contextus;
+          AmbulatorScidulae* s       = &cursus->scidulae;
+    constans HarenaHypogeum* h       = &descensus->hypogeum;
                         b32  cadunt =
                             !harena_descensus_extra_hypogeum(descensus);
                         f32  locus[III];
@@ -437,7 +440,7 @@ _proximam_eligere (
     AmbulatorScidulae* s = &cursus->scidulae;
                   i32  desunt;
 
-    si (s->proxima_adest && !_inventa(cursus, s->proxima.liber,
+    si (   s->proxima_adest && !_inventa(cursus, s->proxima.liber,
         scidularium_scidula(&s->visus->libri[s->proxima.liber]->index,
             s->proxima.locus)))
     {
@@ -500,7 +503,7 @@ _captas_discere (
     AmbulatorScidulae* s = &cursus->scidulae;
                   s32  captae = scidulae_praedam_tradere(&s->terrae)
                       + scidulae_praedam_tradere(&s->antri);
-                  b32  novae  = FALSUM;
+                  b32 novae  = FALSUM;
 
     per (; captae > ZEPHYRUM; captae--)
     {
@@ -542,6 +545,7 @@ ambulator_nexus_scidulae_oblivisci (
     cursus->scidulae.nuntii_tempus    = 0.0f;
 }
 
+
 /* ==================================================
  * Nuntius
  * ================================================== */
@@ -563,8 +567,8 @@ interior vacuum
 _nuntium_incipere (
     Cursus* cursus)
 {
-    AmbulatorScidulae* s = &cursus->scidulae;
-    AmbulatorScidulaCapta n = s->nuntii[ZEPHYRUM];
+        AmbulatorScidulae* s = &cursus->scidulae;
+    AmbulatorScidulaCapta  n = s->nuntii[ZEPHYRUM];
 
     si (!scidularium_visum_imagines_licent(s->visus))
     {
@@ -595,7 +599,7 @@ _proximam_parare (
        f32  secundae)
 {
          AmbulatorScidulae* s = &cursus->scidulae;
-    constans MundusCorpus* c = &cursus->ambulator.latus.lusor.corpus;
+     constans MundusCorpus* c = &cursus->ambulator.latus.lusor.corpus;
 
     /* prima statim, dum mundus adhuc oneratur */
     si (   !s->initium_actum && !cursus->in_electione)
@@ -604,7 +608,7 @@ _proximam_parare (
         s->quies          = QUIES_PARANDI;
     }
     alioquin si (   c->x != s->quies_x || c->z != s->quies_z
-        || ambulator_pugna_pugnatur(&cursus->pugna))
+                 || ambulator_pugna_pugnatur(&cursus->pugna))
     {
         s->quies    = 0.0f;
         s->quies_x  = c->x;
@@ -698,17 +702,17 @@ ambulator_nexus_scidulae_nuntium_pingere (
     }
     vis = _lenis(s->nuntii_tempus / NUNTIUS_INTRAT)
         * _lenis((NUNTIUS_MANET - s->nuntii_tempus) / NUNTIUS_INTRAT);
-    a       = (f32)altitudo * 0.34f;
-    l       = a * 2.0f / 3.0f;
-    x       = (f32)latitudo - (l + (f32)altitudo * 0.05f) * vis;
-    y       = (f32)altitudo * 0.24f;
-    pixela  = altitudo / 34u;
+    a = (f32)altitudo * 0.34f;
+    l = a * 2.0f / 3.0f;
+    x = (f32)latitudo - (l + (f32)altitudo * 0.05f) * vis;
+    y = (f32)altitudo * 0.24f;
+    pixela = altitudo / 34u;
     color[ZEPHYRUM] = color[I] = color[II] = 0.0f;
     color[III] = 0.35f * vis;
     imagines_schirmi_rectangulum(&v->imagines, v->imagines.alba,
         x + a * 0.015f, y + a * 0.02f, l, a, color, FALSUM);
-    color[ZEPHYRUM] = color[I] = color[II] = 1.0f;
-    color[III] = vis;
+    color[ZEPHYRUM]  = color[I] = color[II] = 1.0f;
+    color[III]       = vis;
     si (s->frons.ansa != ZEPHYRUM)
     {
         imagines_schirmi_rectangulum(&v->imagines, s->frons, x, y, l, a,
@@ -732,6 +736,7 @@ ambulator_nexus_scidulae_nuntium_pingere (
     }
     piscina_vacare(v->quadri);
 }
+
 
 /* ==================================================
  * Libri
@@ -786,11 +791,11 @@ ambulator_nexus_scidulae_aperire (
     {
         redde FALSUM;
     }
-    s->patet             = VERUM;
-    s->visus->exeundum   = FALSUM;
+    s->patet            = VERUM;
+    s->visus->exeundum  = FALSUM;
     ligamina_liberare(&s->visus->ligamina);
     scidularium_visum_inventa_ponere(s->visus);
-    si (s->novissima_adest && _inventa(cursus, s->novissima.liber,
+    si (   s->novissima_adest && _inventa(cursus, s->novissima.liber,
         scidularium_scidula(&s->visus->libri[s->novissima.liber]->index,
             s->novissima.locus)))
     {
@@ -809,9 +814,9 @@ ambulator_nexus_scidulae_clavem (
               Cursus* cursus,
     constans Eventus* e)
 {
-    AmbulatorScidulae* s        = &cursus->scidulae;
-                  i32  latitudo = I;
-                  i32  altitudo = I;
+    AmbulatorScidulae* s         = &cursus->scidulae;
+                  i32  latitudo  = I;
+                  i32  altitudo  = I;
                   b32  clavis   = e->genus == EVENTUS_CLAVIS_DEPRESSUS
                       && (e->datum.clavis.runa == 'i'
                           || e->datum.clavis.runa == 'I')
@@ -906,12 +911,12 @@ ambulator_nexus_scidulae_pingere (
 {
     hic_manens constans character* constans EXSPECTA =
         "Opening the binders...";
-    hic_manens constans f32 COLOR[IV] = { 0.93f, 0.89f, 0.80f, 1.0f };
-    hic_manens constans f32 NIGER[IV] = { 0.05f, 0.03f, 0.02f, 1.0f };
-     AmbulatorScidulae* s = &cursus->scidulae;
-      ScidulariumVisus* v = s->visus;
-                   i32  latitudo;
-                   i32  altitudo;
+    hic_manens constans f32  COLOR[IV]  = { 0.93f, 0.89f, 0.80f, 1.0f };
+    hic_manens constans f32  NIGER[IV]  = { 0.05f, 0.03f, 0.02f, 1.0f };
+          AmbulatorScidulae* s          = &cursus->scidulae;
+           ScidulariumVisus* v          = s->visus;
+                        i32  latitudo;
+                        i32  altitudo;
 
     si (scidularium_visum_paratum(v))
     {

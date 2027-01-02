@@ -46,25 +46,31 @@ hic_manens constans Ligamen LIGAMINA[] = {
     { SCIDULARII_ACTIO_VARIA, LIGAMEN_BULLA, MODERAMEN_BULLA_SUPERA },
     { SCIDULARII_ACTIO_PRIOR, LIGAMEN_CLAVIS, CLAVIS_PAGINA_SURSUM },
     { SCIDULARII_ACTIO_PRIOR, LIGAMEN_RUNA, 'a' },
-    { SCIDULARII_ACTIO_PRIOR, LIGAMEN_BULLA, MODERAMEN_BULLA_UMERUS_SINISTER },
+    { SCIDULARII_ACTIO_PRIOR, LIGAMEN_BULLA,
+        MODERAMEN_BULLA_UMERUS_SINISTER },
     { SCIDULARII_ACTIO_PROXIMA, LIGAMEN_CLAVIS, CLAVIS_PAGINA_DEORSUM },
     { SCIDULARII_ACTIO_PROXIMA, LIGAMEN_RUNA, 'd' },
-    { SCIDULARII_ACTIO_PROXIMA, LIGAMEN_BULLA, MODERAMEN_BULLA_UMERUS_DEXTER },
+    { SCIDULARII_ACTIO_PROXIMA, LIGAMEN_BULLA,
+        MODERAMEN_BULLA_UMERUS_DEXTER },
     { SCIDULARII_ACTIO_LIBER, LIGAMEN_CLAVIS, CLAVIS_TABULA },
     { SCIDULARII_ACTIO_LIBER, LIGAMEN_BULLA, MODERAMEN_BULLA_SELECTIO },
     { SCIDULARII_ACTIO_LIBER, LIGAMEN_BULLA, MODERAMEN_BULLA_INITIUM },
     { SCIDULARII_ACTIO_SURSUM, LIGAMEN_CLAVIS, CLAVIS_SURSUM },
-    { SCIDULARII_ACTIO_SURSUM, LIGAMEN_BULLA, MODERAMEN_BULLA_CRUX_SURSUM },
+    { SCIDULARII_ACTIO_SURSUM, LIGAMEN_BULLA,
+        MODERAMEN_BULLA_CRUX_SURSUM },
     { SCIDULARII_ACTIO_DEORSUM, LIGAMEN_CLAVIS, CLAVIS_DEORSUM },
-    { SCIDULARII_ACTIO_DEORSUM, LIGAMEN_BULLA, MODERAMEN_BULLA_CRUX_DEORSUM },
+    { SCIDULARII_ACTIO_DEORSUM, LIGAMEN_BULLA,
+        MODERAMEN_BULLA_CRUX_DEORSUM },
     { SCIDULARII_ACTIO_SINISTRORSUM, LIGAMEN_CLAVIS, CLAVIS_SINISTER },
     { SCIDULARII_ACTIO_SINISTRORSUM, LIGAMEN_BULLA,
         MODERAMEN_BULLA_CRUX_SINISTRA },
     { SCIDULARII_ACTIO_DEXTRORSUM, LIGAMEN_CLAVIS, CLAVIS_DEXTER },
-    { SCIDULARII_ACTIO_DEXTRORSUM, LIGAMEN_BULLA, MODERAMEN_BULLA_CRUX_DEXTRA },
+    { SCIDULARII_ACTIO_DEXTRORSUM, LIGAMEN_BULLA,
+        MODERAMEN_BULLA_CRUX_DEXTRA },
     { SCIDULARII_ACTIO_RELEGE, LIGAMEN_RUNA, 'r' },
     { SCIDULARII_ACTIO_MENSA, LIGAMEN_RUNA, 't' },
-    { SCIDULARII_ACTIO_MENSA, LIGAMEN_BULLA, MODERAMEN_BULLA_BACULUS_DEXTER },
+    { SCIDULARII_ACTIO_MENSA, LIGAMEN_BULLA,
+        MODERAMEN_BULLA_BACULUS_DEXTER },
     { SCIDULARII_ACTIO_CHARTA, LIGAMEN_RUNA, 'p' },
     { SCIDULARII_ACTIO_CHARTA, LIGAMEN_BULLA,
       MODERAMEN_BULLA_BACULUS_SINISTER },
@@ -151,7 +157,7 @@ hic_manens constans f32 ROTARUM_FINES[SCIDULARII_ROTAE][II] = {
 interior vacuum
 _texturam_solvere (
             ScidulariumVisus* v,
-    PictrixTextura* t)
+              PictrixTextura* t)
 {
     si (t->ansa != ZEPHYRUM)
     {
@@ -165,8 +171,8 @@ _texturam_solvere (
 interior b32
 _filum_picturae_legere (
                 ScidulariumVisus* v,
-    constans character* via,
-                 Imago* imago)
+              constans character* via,
+                           Imago* imago)
 {
     ImagoFructus fructus;
           chorda octeti = filum_legere_totum(via, v->officina);
@@ -189,8 +195,8 @@ _filum_picturae_legere (
 interior b32
 _picturam_legere (
                 ScidulariumVisus* v,
-    constans character* via,
-                 Imago* imago)
+              constans character* via,
+                           Imago* imago)
 {
        character relativa[SCIDULARII_VIA + XXXII];
        character tota[BIBLIOTHECA_RERUM_VIA_MAXIMA];
@@ -208,9 +214,9 @@ _picturam_legere (
 interior PictrixTextura
 _texturam_mittere (
       ScidulariumVisus* v,
-         i32  latitudo,
-         i32  altitudo,
-          i8* pixela)
+                   i32  latitudo,
+                   i32  altitudo,
+                    i8* pixela)
 {
     redde pictrix_texturam_creare(v->pictrix, "scidula",
         latitudo, altitudo, PICTRIX_TEXTURA_RGBA8_SRGB, VERUM,
@@ -220,8 +226,8 @@ _texturam_mittere (
 interior i8*
 _pixela_parare (
     ScidulariumVisus* v,
-       i32  latitudo,
-       i32  altitudo)
+                 i32  latitudo,
+                 i32  altitudo)
 {
     redde (i8*)piscina_conari_allocare(v->officina,
         (memoriae_index)latitudo * altitudo * IV);
@@ -233,10 +239,10 @@ interior PictrixTextura
 _frontem_facere (
               ScidulariumVisus* v,
          ScidulariumVisusLiber* s,
-    constans Scidula* scidula,
-                 i32  pictura,
-                 i32  latus,
-                 b32  lux)
+              constans Scidula* scidula,
+                           i32  pictura,
+                           i32  latus,
+                           b32  lux)
 {
     PictrixTextura t;
              Imago imago;
@@ -265,7 +271,7 @@ interior vacuum
 _locum_legere (
          ScidulariumVisus* v,
     ScidulariumVisusLiber* s,
-            i32  locus)
+                      i32  locus)
 {
     constans Scidula* scidula = scidularium_scidula(&s->index, locus);
                  i32  k;
@@ -311,7 +317,7 @@ _locum_legere (
 interior vacuum
 _locum_ordinare (
     ScidulariumVisusLiber* s,
-            i32  locus)
+                      i32  locus)
 {
     constans Scidula* scidula = scidularium_scidula(&s->index, locus);
                  i32  n       = scidula ? scidula->picturarum
@@ -330,7 +336,7 @@ _locum_ordinare (
 interior i32
 _distantia_paginae (
     constans ScidulariumVisusLiber* s,
-                     i32  locus)
+                               i32  locus)
 {
     i32 a = (locus / SCIDULARII_LOCULI + I) / II;
 
@@ -377,7 +383,7 @@ interior vacuum
 _loci_texturas_solvere (
          ScidulariumVisus* v,
     ScidulariumVisusLiber* s,
-            i32  locus)
+                      i32  locus)
 {
     i32 k;
 
@@ -502,9 +508,9 @@ _liber (
 interior vacuum
 _sonare (
     ScidulariumVisus* v,
-       i32  sonus,
-       f32  lucrum,
-       f32  positio)
+                 i32  sonus,
+                 f32  lucrum,
+                 f32  positio)
 {
     si (v->optiones.sonare)
     {
@@ -548,7 +554,7 @@ _extrahere (
     v->inclinatio_x         = 0.0f;
     v->inclinatio_y         = 0.0f;
     v->prope_petitur        = VERUM;
-    s->pictus.absens             = locus;
+    s->pictus.absens        = locus;
     _sonare(v, SCIDULARII_SONUS_EXTRAHIT, 1.0f, 0.0f);
 }
 
@@ -569,10 +575,11 @@ interior vacuum
 _propinquam_componere (
     ScidulariumVisus* v)
 {
-          ScidulariumVisusLiber* s       = _liber(v);
-     constans Scidula* scidula = scidularium_scidula(&s->index,
-         v->locus);
-                   i8* pixela;
+    ScidulariumVisusLiber* s = _liber(v);
+         constans Scidula* scidula;
+                       i8* pixela;
+
+    scidula = scidularium_scidula(&s->index, v->locus);
 
     si (!v->prope_petitur || !v->propinqua.adest || !scidula)
     {
@@ -607,7 +614,7 @@ _propinquam_componere (
 interior vacuum
 _typarium_eligere (
     ScidulariumVisusLiber* s,
-            i32  k)
+                      i32  k)
 {
     s->typarium              = k;
     s->pictus.typarium       = s->typaria[k];
@@ -619,9 +626,9 @@ interior b32
 _typarium_secare (
                  ScidulariumVisus* v,
             ScidulariumVisusLiber* s,
-                    i32  k,
-         constans Imago* imago,
-     constans character* via)
+                              i32  k,
+                   constans Imago* imago,
+               constans character* via)
 {
     TypariumOptiones o;
             Typarium t;
@@ -653,7 +660,7 @@ interior vacuum
 _typaria_legere (
          ScidulariumVisus* v,
     ScidulariumVisusLiber* s,
-            i32  solum)
+                      i32  solum)
 {
     i32 k;
     i32 n = ZEPHYRUM;
@@ -710,8 +717,8 @@ _typaria_legere (
 interior vacuum
 _rotam_movere (
     ScidulariumVisus* v,
-       i32  rota,
-       f32  gradus)
+                 i32  rota,
+                 f32  gradus)
 {
     i32 k;
 
@@ -738,7 +745,7 @@ _rotam_movere (
 interior vacuum
 _rotas_curare (
     ScidulariumVisus* v,
-       f32  secundae)
+                 f32  secundae)
 {
     si (v->rotarum_mora <= 0.0f)
     {
@@ -761,7 +768,7 @@ _rotas_curare (
 interior b32
 _mensam_legere (
                   ScidulariumVisus* v,
-      constans character* titulus)
+                constans character* titulus)
 {
     hic_manens constans character* constans PARTES[III] = { "color",
         "normal", "roughness" };
@@ -801,9 +808,9 @@ _mensam_legere (
 interior i32
 _titulos_quaerere (
                 ScidulariumVisus* v,
-    constans character* sedes,
-    constans character* finis,
-             character  tituli[SCIDULARII_MENSAE_ADDITAE]
+              constans character* sedes,
+              constans character* finis,
+                       character  tituli[SCIDULARII_MENSAE_ADDITAE]
                               [MENSAE_TITULUS])
 {
                character  tota[BIBLIOTHECA_RERUM_VIA_MAXIMA];
@@ -871,7 +878,7 @@ interior vacuum
 _chartam_eligere (
          ScidulariumVisus* v,
     ScidulariumVisusLiber* s,
-            i32  k)
+                      i32  k)
 {
     s->charta = k % (v->chartarum + I);
     memset(&s->pictus.charta, ZEPHYRUM, magnitudo(s->pictus.charta));
@@ -940,9 +947,9 @@ interior b32
 _ornamentum_legere (
                  ScidulariumVisus* v,
             ScidulariumVisusLiber* s,
-     constans character* quid,
-                  Imago* campus,
-                    i32  cella)
+               constans character* quid,
+                            Imago* campus,
+                              i32  cella)
 {
     TypariumOptiones o;
             Typarium t;
@@ -1036,7 +1043,7 @@ _variare (
        i32  locus)
 {
           ScidulariumVisusLiber* s = _liber(v);
-     constans Scidula* scidula;
+               constans Scidula* scidula;
 
     si (!s->liber.apertus)
     {
@@ -1051,7 +1058,8 @@ _variare (
         }
         redde;
     }
-    si (locus >= SCIDULARII_LOCI_LIBRI || !liber_locus_patet(&s->liber, locus))
+    si (   locus >= SCIDULARII_LOCI_LIBRI
+        || !liber_locus_patet(&s->liber, locus))
     {
         redde;
     }
@@ -1087,23 +1095,23 @@ _rotatio (
 interior vacuum
 _propinquam_gradi (
     ScidulariumVisus* v,
-       f32  secundae)
+                 f32  secundae)
 {
-    ScidulariumPropinqua* p = &v->propinqua;
+              ScidulariumPropinqua* p = &v->propinqua;
              ScidulariumVisusLiber* s = _liber(v);
-      StereometriaMatrix  in_loculo;
-      StereometriaMatrix  ante;
-      StereometriaVector  locus_a;
-      StereometriaVector  locus_b;
-      StereometriaVector  scala;
-   StereometriaQuaternio  rotatio_a;
-   StereometriaQuaternio  rotatio_b;
-                     f32  ix;
-                     f32  iy;
-                     f32  t;
-                     f32  ratio;
-                     f32  visum;
-                     f32  longe;
+                StereometriaMatrix  in_loculo;
+                StereometriaMatrix  ante;
+                StereometriaVector  locus_a;
+                StereometriaVector  locus_b;
+                StereometriaVector  scala;
+             StereometriaQuaternio  rotatio_a;
+             StereometriaQuaternio  rotatio_b;
+                               f32  ix;
+                               f32  iy;
+                               f32  t;
+                               f32  ratio;
+                               f32  visum;
+                               f32  longe;
 
     si (!p->adest)
     {
@@ -1183,7 +1191,7 @@ _propinquam_gradi (
 interior vacuum
 _paginam_petere (
     ScidulariumVisus* v,
-       s32  passus)
+                 s32  passus)
 {
     ScidulariumVisusLiber* s = _liber(v);
 
@@ -1232,10 +1240,10 @@ _librum_mutare (
 interior vacuum
 _libros_gradi (
     ScidulariumVisus* v,
-       f32  secundae)
+                 f32  secundae)
 {
     ScidulariumVisusLiber* s = _liber(v);
-            i32  k;
+                      i32  k;
 
     per (k = ZEPHYRUM; k < SCIDULARII_LIBRI; k++)
     {
@@ -1247,7 +1255,8 @@ _libros_gradi (
 
         _sonare(v, e->genus == LIBRI_EVENTUS_VERTITUR
             ? SCIDULARII_SONUS_SURGIT : e->genus == LIBRI_EVENTUS_CADIT
-            ? SCIDULARII_SONUS_CADIT : SCIDULARII_SONUS_TEGUMENTUM, 0.35f + 0.65f * e->vis,
+            ? SCIDULARII_SONUS_CADIT : SCIDULARII_SONUS_TEGUMENTUM,
+            0.35f + 0.65f * e->vis,
             e->positio * 0.6f);
     }
     per (k = ZEPHYRUM; k < SCIDULARII_LIBRI; k++)
@@ -1260,9 +1269,9 @@ _libros_gradi (
         si (v->lapsus >= 1.0f)
         {
             s->pictus.latus  = LATUS_ABSENTIS;
-            v->activus  = (v->activus + I) % SCIDULARII_LIBRI;
-            v->lapsus   = 0.0f;
-            v->mutatur  = FALSUM;
+            v->activus       = (v->activus + I) % SCIDULARII_LIBRI;
+            v->lapsus        = 0.0f;
+            v->mutatur       = FALSUM;
             si (v->tempta)
             {
                 v->rotarum_mora = ROTAE_MORA;
@@ -1300,10 +1309,10 @@ _libros_gradi (
 interior b32
 _sub_indicatore (
     constans ScidulariumVisus* v,
-                f32  mx,
-                f32  my,
-                f32* x,
-                f32* z)
+                          f32  mx,
+                          f32  my,
+                          f32* x,
+                          f32* z)
 {
     f32 ratio   = v->altitudo > ZEPHYRUM ? (f32)v->latitudo
         / (f32)v->altitudo : 1.0f;
@@ -1328,8 +1337,8 @@ _sub_indicatore (
 interior f32
 _folii_s (
     constans ScidulariumVisusLiber* s,
-                     f32  x,
-                     b32  dextrum)
+                               f32  x,
+                               b32  dextrum)
 {
     i32 a = s->liber.apertura;
     i32 k = dextrum ? (a < s->liber.foliorum ? a : a - I)
@@ -1345,11 +1354,11 @@ _locus_sub_indicatore (
     constans ScidulariumVisus* v)
 {
     constans ScidulariumVisusLiber* s = _liber(v);
-                     f32  x;
-                     f32  z;
-                     f32  u;
-                     b32  dextrum;
-                     i32  k;
+                               f32  x;
+                               f32  z;
+                               f32  u;
+                               b32  dextrum;
+                               i32  k;
 
     si (   !s->liber.apertus || !_sub_indicatore(v, v->mus_x,
             v->mus_y, &x, &z))
@@ -1402,12 +1411,13 @@ _murem_movere (
     ScidulariumVisus* v)
 {
     ScidulariumVisusLiber* s      = _liber(v);
-            f32  ratio  = (f32)v->latitudo / (f32)v->altitudo;
-            f32  x;
-            f32  z;
-            f32  ax;
-            f32  ay;
-            f32  radius;
+                      f32  ratio  = (f32)v->latitudo
+                          / (f32)v->altitudo;
+                      f32 x;
+                      f32 z;
+                      f32 ax;
+                      f32 ay;
+                      f32 radius;
 
     si (v->tractus == SCIDULARII_TRACTUS_PRESSUS)
     {
@@ -1449,10 +1459,10 @@ _murem_solvere (
     ScidulariumVisus* v)
 {
     ScidulariumVisusLiber* s        = _liber(v);
-   ScidulariumTractus  tractus  = v->tractus;
-            i32  locus;
-            f32  x;
-            f32  z;
+       ScidulariumTractus  tractus  = v->tractus;
+                      i32  locus;
+                      f32  x;
+                      f32  z;
 
     v->tractus = SCIDULARII_TRACTUS_NULLUS;
     si (tractus == SCIDULARII_TRACTUS_FOLII)
@@ -1489,7 +1499,7 @@ _murem_solvere (
         s->electus = locus;
         _extrahere(v, locus);
     }
-    alioquin si (_sub_indicatore(v, v->mus_x, v->mus_y,
+    alioquin si (   _sub_indicatore(v, v->mus_x, v->mus_y,
                  &x, &z) && (x > 17.0f || x < -17.0f))
     {
         /* ora folii aut mensa iuxta librum */
@@ -1500,9 +1510,9 @@ _murem_solvere (
 interior vacuum
 _murem_accipere (
               ScidulariumVisus* v,
-    constans Eventus* e,
-                 i32  latitudo,
-                 i32  altitudo)
+              constans Eventus* e,
+                           i32  latitudo,
+                           i32  altitudo)
 {
     si (e->genus == EVENTUS_MUS_ROTULA)
     {
@@ -1541,6 +1551,7 @@ _murem_accipere (
         _murem_solvere(v);
     }
 }
+
 
 /* ==================================================
  * Claves et moderamen
@@ -1594,11 +1605,12 @@ _retro (
 interior vacuum
 _actionem_iteratam_agere (
     ScidulariumVisus* v,
-       i32  actio)
+                 i32  actio)
 {
     ScidulariumVisusLiber* s = _liber(v);
 
-    si (actio == SCIDULARII_ACTIO_PRIOR || actio == SCIDULARII_ACTIO_PROXIMA)
+    si (   actio == SCIDULARII_ACTIO_PRIOR
+        || actio == SCIDULARII_ACTIO_PROXIMA)
     {
         _paginam_petere(v, actio == SCIDULARII_ACTIO_PROXIMA ? I : -1);
         redde;
@@ -1616,8 +1628,10 @@ _actionem_iteratam_agere (
         redde;
     }
     s->electus = liber_locum_movere(&s->liber, s->electus, actio
-        == SCIDULARII_ACTIO_DEXTRORSUM ? I : actio == SCIDULARII_ACTIO_SINISTRORSUM ? -1
-        : ZEPHYRUM, actio == SCIDULARII_ACTIO_DEORSUM ? I : actio == SCIDULARII_ACTIO_SURSUM
+        == SCIDULARII_ACTIO_DEXTRORSUM ? I : actio
+        == SCIDULARII_ACTIO_SINISTRORSUM ? -1
+        : ZEPHYRUM, actio == SCIDULARII_ACTIO_DEORSUM ? I : actio
+            == SCIDULARII_ACTIO_SURSUM
         ? -1 : ZEPHYRUM);
 }
 
@@ -1625,13 +1639,14 @@ _actionem_iteratam_agere (
 interior vacuum
 _iterata_curare (
     ScidulariumVisus* v,
-       f32  secundae)
+                 f32  secundae)
 {
     constans Ligamina* l      = &v->ligamina;
                   i32  tenta  = SCIDULARII_ACTIONES;
                   i32  k;
 
-    per (k = SCIDULARII_ACTIO_PRIOR; k <= SCIDULARII_ACTIO_DEXTRORSUM; k++)
+    per (k = SCIDULARII_ACTIO_PRIOR; k
+        <= SCIDULARII_ACTIO_DEXTRORSUM; k++)
     {
         si (k != SCIDULARII_ACTIO_LIBER && ligamina_tenta(l, k))
         {
@@ -1647,7 +1662,8 @@ _iterata_curare (
 
         si (x > 0.6f || y > 0.6f)
         {
-            tenta = x >= y ? (v->axis_x > 0.0f ? SCIDULARII_ACTIO_DEXTRORSUM
+            tenta = x >= y ? (v->axis_x
+                > 0.0f ? SCIDULARII_ACTIO_DEXTRORSUM
                 : SCIDULARII_ACTIO_SINISTRORSUM) : (v->axis_y > 0.0f
                 ? SCIDULARII_ACTIO_DEORSUM : SCIDULARII_ACTIO_SURSUM);
         }
@@ -1679,7 +1695,7 @@ _actionem_agere (
     ScidulariumVisus* v,
                  i32  k)
 {
-    si (v->optiones.in_ludo && (k == SCIDULARII_ACTIO_RELEGE
+    si (   v->optiones.in_ludo && (k == SCIDULARII_ACTIO_RELEGE
         || k == SCIDULARII_ACTIO_EXI || (k >= SCIDULARII_ACTIO_ROTA
         && k <= SCIDULARII_ACTIO_ROTAS_REDDE)))
     {
@@ -1770,7 +1786,8 @@ _actionem_agere (
         }
         ordinarius:
         {
-            si (k >= SCIDULARII_ACTIO_ROTA && k <= SCIDULARII_ACTIO_ROTA_ULTIMA)
+            si (   k >= SCIDULARII_ACTIO_ROTA
+                && k <= SCIDULARII_ACTIO_ROTA_ULTIMA)
             {
                 _rotam_movere(v, (k - SCIDULARII_ACTIO_ROTA) / II,
                     (k - SCIDULARII_ACTIO_ROTA) % II == ZEPHYRUM ? -1.0f
@@ -1795,7 +1812,8 @@ _actiones_curare (
     v->axis_x  = ligamina_axis(l, SCIDULARII_ACTIO_SINISTRORSUM,
         SCIDULARII_ACTIO_DEXTRORSUM, _coerce(sinister.dextrorsum
         + dexter.dextrorsum, -1.0f, 1.0f));
-    v->axis_y  = ligamina_axis(l, SCIDULARII_ACTIO_SURSUM, SCIDULARII_ACTIO_DEORSUM,
+    v->axis_y  = ligamina_axis(l, SCIDULARII_ACTIO_SURSUM,
+        SCIDULARII_ACTIO_DEORSUM,
         _coerce(-sinister.sursum - dexter.sursum, -1.0f, 1.0f));
     si (v->axis_x * v->axis_x + v->axis_y
         * v->axis_y > 0.05f)
@@ -1812,6 +1830,7 @@ _actiones_curare (
     }
 }
 
+
 /* ==================================================
  * Gradus
  * ================================================== */
@@ -1822,9 +1841,9 @@ _gradi (
        f32  secundae)
 {
     ScidulariumVisusLiber* s       = _liber(v);
-            i32  gradus  = (i32)(secundae / 0.01f) + I;
-            b32  meta;
-            i32  k;
+                      i32  gradus  = (i32)(secundae / 0.01f) + I;
+                      b32  meta;
+                      i32  k;
 
     dum (v->rotula >= 1.0f || v->rotula <= -1.0f)
     {
@@ -1866,11 +1885,11 @@ _gradi (
 interior vacuum
 _monita_pingere (
     ScidulariumVisus* v,
-       f32  secundae)
+                 f32  secundae)
 {
     constans ScidulariumVisusLiber* s = _liber(v);
-                     i32  petitum;
-                     f32  c[IV];
+                               i32  petitum;
+                               f32  c[IV];
 
     petitum = (v->propinqua.adest ? SCIDULARII_MONITUM_SCIDULA
         : s->liber.apertus ? SCIDULARII_MONITUM_PAGINAE : SCIDULARII_MONITUM_CLAUSUM)
@@ -1947,14 +1966,14 @@ _rotas_pingere (
 interior vacuum
 _scaenam_pingere (
     ScidulariumVisus* v,
-       f32  secundae)
+                 f32  secundae)
 {
     ScidulariumLiberPictus* visi = (ScidulariumLiberPictus*)
         piscina_allocare(v->quadri, SCIDULARII_LIBRI * magnitudo(
         ScidulariumLiberPictus));
-           ScidulariumPropinqua  p = v->propinqua;
+                     ScidulariumPropinqua  p = v->propinqua;
                     ScidulariumVisusLiber* s = _liber(v);
-                            i32  n = ZEPHYRUM;
+                                      i32  n = ZEPHYRUM;
 
     visi[n++] = s->pictus;
     si (v->lapsus > 0.0f)
@@ -1989,7 +2008,7 @@ _scaenam_pingere (
 interior constans character*
 _ex_radice (
        ScidulariumVisus* v,
-    constans character* via)
+     constans character* via)
 {
     character* tota;
 
@@ -2012,8 +2031,8 @@ _libros_legere (
     constans character* latina = v->optiones.fontes[ZEPHYRUM]
         ? v->optiones.fontes[ZEPHYRUM]
         : _ex_radice(v, VIA_LATINAE);
-             character  via[BIBLIOTHECA_RERUM_VIA_MAXIMA];
-                   i32  k;
+             character via[BIBLIOTHECA_RERUM_VIA_MAXIMA];
+                   i32 k;
 
     per (k = ZEPHYRUM; k < SCIDULARII_LIBRI; k++)
     {
@@ -2158,7 +2177,8 @@ _titulum_facere (
 #define PARS_MENSARUM   III
 #define PARS_LIBRORUM   IV
 #define PARTES_LIBRI    III
-#define PARTIUM         (PARS_LIBRORUM + PARTES_LIBRI * SCIDULARII_LIBRI)
+#define PARTIUM         (PARS_LIBRORUM \
+    + PARTES_LIBRI * SCIDULARII_LIBRI)
 
 b32
 scidularium_visum_paratum (
@@ -2183,7 +2203,7 @@ scidularium_visum_frontem (
 {
     constans Scidula* scidula = scidularium_scidula(
         &v->libri[liber]->index, locus);
-      PictrixTextura  t;
+      PictrixTextura t;
 
     t.ansa = ZEPHYRUM;
     si (scidula)
@@ -2293,7 +2313,7 @@ scidularium_visum_inventa_ponere (
         {
             Scidula* scidula = &v->libri[b]->index.loculi[k
                 / SCIDULARII_LOCULI][k % SCIDULARII_LOCULI];
-      ScidulaStatus  status;
+      ScidulaStatus status;
 
             si (scidula->id[ZEPHYRUM] == '\0')
             {
@@ -2371,8 +2391,8 @@ scidularium_visum_murem_ponere (
                  f32  x,
                  f32  y)
 {
-    v->mus_x  = x;
-    v->mus_y  = y;
+    v->mus_x = x;
+    v->mus_y = y;
     _murem_movere(v);
 }
 
@@ -2446,9 +2466,9 @@ scidularium_visum_agere (
     _actiones_curare(v);
     si (v->optiones.ipse)
     {
-        v->axis_x  = x;
-        v->axis_y  = y;
-        v->baculo  = VERUM;
+        v->axis_x = x;
+        v->axis_y = y;
+        v->baculo = VERUM;
     }
     piscina_vacare(v->quadri);
     v->mundi     += secundae;

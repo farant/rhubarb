@@ -135,10 +135,10 @@ nomen vacuum (*AmbulatorHypogeumGradus)(
 
 vacuum
 ambulator_hypogeum_additum_ponere (
-             AmbulatorHypogeum* h,
-       AmbulatorHypogeumGradus  gradus,
-    HarenaDescensusAdditumLocat locat,
-                        vacuum* contextus);
+          AmbulatorHypogeum* h,
+    AmbulatorHypogeumGradus  gradus,
+         HarenaAdditumLocat  locat,
+                     vacuum* contextus);
 
 /* persona foras est: musica hypogei desinit (sonus ambulatoris est) */
 vacuum

@@ -66,7 +66,7 @@ AmbulatorHypogeumMores  mores;         /* vocantis */
     ExperientiaVisus  experientia;
                  b32  artes_mutatae;
      SermoMercatoris* sermo;          /* vocantis; NIHIL: tacet */
- AmbulatorHypogeumGradus gradus_additus;     /* vocantis; NIHIL licet */
+AmbulatorHypogeumGradus gradus_additus;   /* NIHIL licet */
               vacuum* additi_contextus;
          HarenaLumen* lumen;          /* lux vera; NIHIL: nondum */
                  b32  luminis_tentatum;  /* negata non iteratur */
@@ -329,13 +329,13 @@ ambulator_hypogeum_sermonem_ponere (
 
 vacuum
 ambulator_hypogeum_additum_ponere (
-              AmbulatorHypogeum* h,
-        AmbulatorHypogeumGradus  gradus,
-    HarenaDescensusAdditumLocat  locat,
-                         vacuum* contextus)
+          AmbulatorHypogeum* h,
+    AmbulatorHypogeumGradus  gradus,
+         HarenaAdditumLocat  locat,
+                     vacuum* contextus)
 {
-    h->gradus_additus                      = gradus;
-    h->additi_contextus                    = contextus;
+    h->gradus_additus                        = gradus;
+    h->additi_contextus                      = contextus;
     h->apparatus.descensus.additum           = locat;
     h->apparatus.descensus.additi_contextus  = contextus;
 }

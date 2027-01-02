@@ -546,7 +546,7 @@ nomen structura Cursus {
                        b32  praeda_pingitur;
                        f32  nummi_conspicui;  /* secundae */
                        b32  nummi_servandi;
-         AmbulatorScidulae scidulae;       /* scidulae verborum */
+         AmbulatorScidulae  scidulae;       /* scidulae verborum */
             AmbulatorArtes  artium;        /* tabella sub caelo */
              AmbulatorRota  rota;          /* crux sinistra, Tab */
            AmbulatorPernox  pernox;       /* castra lusoris */

@@ -38,15 +38,15 @@ nomen structura {
 } AmbulatorScidulaCapta;
 
 nomen structura {
-                     b32  valet;         /* indices lecti */
-                     b32  sonant;
-          ScidulaePraeda  terrae;
-          ScidulaePraeda  antri;
-           PraedaPictura  pictura;
-                     b32  pingitur;
-                    Sors  sors;          /* quae scidula */
-                     i64  semen;
-                     b32  mixta;         /* sors iam hora mixta */
+                     b32 valet;         /* indices lecti */
+                     b32 sonant;
+          ScidulaePraeda terrae;
+          ScidulaePraeda antri;
+           PraedaPictura pictura;
+                     b32 pingitur;
+                    Sors sors;          /* quae scidula */
+                     i64 semen;
+                     b32 mixta;         /* sors iam hora mixta */
     /* quae proxima discetur, cum pictura: in quiete ante legitur, ne
      * captura in certamine quadrum moretur */
    AmbulatorScidulaCapta  proxima;
@@ -66,11 +66,11 @@ nomen structura {
           TitulusSchirmi  sensus;
                character  textus[XCVI];
     /* libri */
-                     b32  patet;
-                     f32  secundae;      /* gradus ultimi, nondum pictae */
-   AmbulatorScidulaCapta  novissima;     /* ad eam libri aperiuntur */
-                     b32  novissima_adest;
-                     b32  tacet;         /* B claudens adhuc tenetur */
+                     b32 patet;
+                     f32 secundae;      /* gradus nondum picti */
+   AmbulatorScidulaCapta novissima;     /* ad eam libri aperiuntur */
+                     b32 novissima_adest;
+                     b32 tacet;         /* B claudens adhuc tenetur */
 } AmbulatorScidulae;
 
 /* post pictricem et sonum. Plagulae absentes: scidulae non cadunt */

@@ -408,8 +408,9 @@ _fictam_premere (
     Cursus* cursus,
        i32  locus)
 {
-           ScidulariumVisusLiber* s = cursus->visus.libri[cursus->visus.activus];
-    StereometriaMatrix  m = scidularium_scidulae_mundus(&s->liber,
+           ScidulariumVisusLiber* s =
+               cursus->visus.libri[cursus->visus.activus];
+    StereometriaMatrix m = scidularium_scidulae_mundus(&s->liber,
         s->pictus.latus, locus);
                    f32 x = 0.0f;
                    f32 y = 0.0f;
@@ -436,9 +437,10 @@ _fictam_agere (
             Cursus* cursus,
     constans Ficta* f)
 {
-    ScidulariumVisusLiber* s = cursus->visus.libri[cursus->visus.activus];
-            i32  a = s->liber.apertura;
-            i32  locus = (f->codex < IV ? a * II - I : a * II) * IV
+    ScidulariumVisusLiber* s =
+        cursus->visus.libri[cursus->visus.activus];
+            i32 a = s->liber.apertura;
+            i32 locus = (f->codex < IV ? a * II - I : a * II) * IV
                 + f->codex % IV;
 
     commutatio (f->genus)
@@ -544,7 +546,8 @@ _manum_fictam_gradi (
         t = (cursus->scaenarii - FICTAE[cursus->scaena - I].tempus)
             / 2.0f;
         /* it, haesitat, pergit */
-        scidularium_visum_murem_ponere(&cursus->visus, 0.84f - 0.36f * _lenis(t * 1.8f) - 0.30f
+        scidularium_visum_murem_ponere(&cursus->visus, 0.84f
+            - 0.36f * _lenis(t * 1.8f) - 0.30f
             * _lenis(t * 2.4f - 1.4f), 0.70f);
         si (t >= 1.0f)
         {
@@ -552,8 +555,10 @@ _manum_fictam_gradi (
             scidularium_visum_murem_solvere(&cursus->visus);
         }
     }
-    cursus->visus.axis_x = 0.75f * (f32)sin((f64)cursus->visus.mundi * 1.5);
-    cursus->visus.axis_y = 0.45f * (f32)cos((f64)cursus->visus.mundi * 1.1);
+    cursus->visus.axis_x =
+        0.75f * (f32)sin((f64)cursus->visus.mundi * 1.5);
+    cursus->visus.axis_y =
+        0.45f * (f32)cos((f64)cursus->visus.mundi * 1.1);
 }
 
 
@@ -715,8 +720,8 @@ _ansa (
                 (Mora)horologium_ludi_mora(&cursus->tempus));
             perge;
         }
-        cursus->mensurae.quadri_initium = fenestra_tempus_ms();
-        secundae = (f32)ms / 1000.0f;
+        cursus->mensurae.quadri_initium  = fenestra_tempus_ms();
+        secundae                         = (f32)ms / 1000.0f;
         secundae = secundae > SECUNDAE_MAXIMAE ? SECUNDAE_MAXIMAE
             : secundae;
         pictrix_magnitudo(cursus->pro.pictrix, &cursus->latitudo,
@@ -815,7 +820,8 @@ _agere (
                 = SCIDULARII_SONORUM_FORMAE[k].parametra;
         }
         (vacuum)soni_ludi_aperire(&cursus->soni, "scidularium",
-            cursus->formae, SCIDULARII_SONI, NIHIL, NIHIL, cursus->piscina);
+            cursus->formae, SCIDULARII_SONI, NIHIL, NIHIL,
+            cursus->piscina);
         soni_ludi_lucra_ponere(&cursus->soni, o->volumen, 0.0f);
     }
     _ansa(cursus, o);
@@ -871,8 +877,8 @@ principale (
         redde I;
     }
     memset(cursus, ZEPHYRUM, magnitudo(*cursus));
-    cursus->piscina   = piscina;
-    exitus            = _agere(cursus, &o);
+    cursus->piscina  = piscina;
+    exitus           = _agere(cursus, &o);
     scidularium_visum_destruere(&cursus->visus);
     piscina_destruere(piscina);
     redde exitus;

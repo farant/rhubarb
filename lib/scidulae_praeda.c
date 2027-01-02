@@ -66,8 +66,8 @@ _tentare (
                f32  y,
                f32  z)
 {
-    b32 cadit  = sors_f32(&s->sors) < pars;
-    i32 sparsae = praeda_numerus(&s->praeda) + (i32)s->tradendae;
+    b32 cadit    = sors_f32(&s->sors) < pars;
+    i32 sparsae  = praeda_numerus(&s->praeda) + (i32)s->tradendae;
 
     si (cadit && licet && sparsae < desunt && sparsae < PRAEDA_NUMMI)
     {
@@ -132,8 +132,8 @@ scidulae_praedam_colligere (
 {
     s->tradendae += (s32)praeda_numerus(&s->praeda);
     memset(s->praeda.nummi, ZEPHYRUM, magnitudo(s->praeda.nummi));
-    s->prior  = s->praeda;
-    s->gigas  = FALSUM;
+    s->prior = s->praeda;
+    s->gigas = FALSUM;
 }
 
 s32
