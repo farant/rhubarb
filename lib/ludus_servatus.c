@@ -27,6 +27,7 @@
 #define GENUS_ACTORUM    "constitutio-progressus/editio"
 #define SEPOSITA_MAXIMA  9999u
 #define VIAE_CAPACITAS   (LUDUS_SERVATUS_VIA_MAXIMA + XXXII)
+#define TENTAMINIS_MENSURA  65536u   /* "-shm" et prima pars "-wal" */
 
 structura LudusServatus {
               Piscina* piscina;
@@ -346,7 +347,7 @@ _volumen_aperire (
 /* sera iam tenetur, plagula adest. BONUS: s->volumen apertum, catena
  * probata; aliter clausum */
 interior LudusServatusStatus
-_probare (
+_plagulam_probare (
                   LudusServatus* s,
              constans character* via,
     constans LudusServatusForma* forma,
@@ -404,6 +405,49 @@ _probare (
         s->volumen = NIHIL;
     }
     redde status;
+}
+
+/* iuxta plagulam scribi potest quantum sqlite ad aperiendum poscit */
+interior b32
+_scribi_potest (
+    constans character* via,
+               Piscina* piscina)
+{
+      character tentamen[VIAE_CAPACITAS];
+         chorda onus;
+            b32 bene;
+
+    sprintf(tentamen, "%s.tentamen", via);
+    onus.mensura  = TENTAMINIS_MENSURA;
+    onus.datum    = (i8*)piscina_allocare(piscina, TENTAMINIS_MENSURA);
+    si (!onus.datum)
+    {
+        redde FALSUM;
+    }
+    memset(onus.datum, I, TENTAMINIS_MENSURA);
+    bene = (!filum_existit(tentamen) || filum_delere(tentamen))
+        && filum_appendere_firmiter(tentamen, onus);
+    si (filum_existit(tentamen))
+    {
+        (vacuum)filum_delere(tentamen);
+    }
+    redde bene;
+}
+
+/* ut _plagulam_probare; sed plagula quae disco pleno aut directorio
+ * clauso aperiri non potest laesa non dicitur: fortasse sana est */
+interior LudusServatusStatus
+_probare (
+                  LudusServatus* s,
+             constans character* via,
+    constans LudusServatusForma* forma,
+                    IndexLectus* l)
+{
+    LudusServatusStatus status = _plagulam_probare(s, via, forma, l);
+
+    redde status == LUDUS_SERVATUS_LAESUS
+        && !_scribi_potest(via, s->piscina) ? LUDUS_SERVATUS_INACCESSUS
+        : status;
 }
 
 /* comites sqlite ("-wal", "-shm") plagulae quae ipsa abest */

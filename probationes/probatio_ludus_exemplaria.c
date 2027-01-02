@@ -160,13 +160,14 @@ _mundum (
     hic_manens constans character* constans FINES[] = {
         ".probandum", ".probandum-wal", ".probandum-shm",
         ".probandum.sera", ".reddendum", ".reddendum-wal",
-        ".reddendum-shm", ".reddendum.sera", ".laesa-fit", ".tuta-fit"
+        ".reddendum-shm", ".reddendum.sera", ".laesa-fit", ".tuta-fit",
+        ".tentamen"
     };
     character plena[DCCC];
           i32 k;
 
     (vacuum)c;
-    per (k = ZEPHYRUM; k < X; k++)
+    per (k = ZEPHYRUM; k < XI; k++)
     {
         sprintf(plena, "%.600s%s", via, FINES[k]);
         si (filum_existit(plena))
@@ -343,6 +344,13 @@ _sectio_quaerere (
     CREDO_AEQUALIS_I32(_quaerere(c, via, &e),
         LUDUS_EXEMPLAR_IMPEDITUM);
     CREDO_VERUM(filum_arborem_delere(_via(c, "1.ludus.probandum")));
+
+    CREDO_GRADUS("discus plenus: laesum non dicitur, nihil offertur");
+    _impedire(c, _via(c, "1.ludus.tentamen"));
+    CREDO_AEQUALIS_I32(ludus_servatus_inspicere(via, &FORMA,
+        c->piscina).status, LUDUS_SERVATUS_INACCESSUS);
+    CREDO_AEQUALIS_I32(_quaerere(c, via, &e), LUDUS_EXEMPLAR_NULLUM);
+    CREDO_VERUM(filum_arborem_delere(_via(c, "1.ludus.tentamen")));
 
     CREDO_GRADUS("omnia laesa");
     _vacuam_facere(c, _via(c, "1.ludus.ante-4"));

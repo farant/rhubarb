@@ -22,3 +22,7 @@
   game holds are not damaged. Nothing is offered for them.
 - When a save is put away its backups go with it. Otherwise a new character
   in the same slot would be offered the old character's backup.
+- On a full disk sqlite cannot open even a healthy save, and that used to
+  count as damaged. `ludus_servatus` now checks whether it can write 64 KB
+  beside the file before it says LAESUS; if not, the answer is INACCESSUS
+  and no backup is offered.

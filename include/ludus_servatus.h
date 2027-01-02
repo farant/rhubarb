@@ -51,7 +51,9 @@ nomen enumeratio {
     LUDUS_SERVATUS_ALIENUS,            /* ludi alius */
     LUDUS_SERVATUS_LAESUS,
     LUDUS_SERVATUS_INACCESSUS          /* scribi aut aperiri non
-                                        * potest */
+                                        * potest (discus plenus,
+                                        * directorium clausum):
+                                        * fortasse sana est */
 } LudusServatusStatus;
 
 nomen structura {

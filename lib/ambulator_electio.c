@@ -335,6 +335,8 @@ _lineam_eligere (
             ? "Saved by a newer version"
             : s->visum.status == LUDUS_SERVATUS_ALIENUS
             ? "This save is from another game"
+            : s->visum.status == LUDUS_SERVATUS_INACCESSUS
+            ? "Cannot open it. Is the disk full?"
             : "This save cannot be read";
         redde AMBULATOR_ELECTIO_MANET;
     }
