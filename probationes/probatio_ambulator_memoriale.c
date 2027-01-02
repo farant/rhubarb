@@ -22,12 +22,12 @@ _premere (
                  b32 signum;
 
     memset(&n, ZEPHYRUM, magnitudo(n));
-    n.sedes          = I;
-    n.genus          = MODERAMEN_NOTITIA_MUTATA;
-    n.lectio.bullae  = bullae;
-    n.lectio.dexter_x = C;
-    signum           = ambulator_baculos_colare(b, &n, ms);
-    *ludus           = n.lectio.bullae;
+    n.sedes            = I;
+    n.genus            = MODERAMEN_NOTITIA_MUTATA;
+    n.lectio.bullae    = bullae;
+    n.lectio.dexter_x  = C;
+    signum             = ambulator_baculos_colare(b, &n, ms);
+    *ludus             = n.lectio.bullae;
     redde signum;
 }
 
@@ -114,8 +114,8 @@ _sectio_amborum (
 
     CREDO_GRADUS("seiunctio omnia solvit");
     memset(&n, ZEPHYRUM, magnitudo(n));
-    n.sedes  = I;
-    n.genus  = MODERAMEN_NOTITIA_SEIUNCTA;
+    n.sedes = I;
+    n.genus = MODERAMEN_NOTITIA_SEIUNCTA;
     CREDO_FALSUM (ambulator_baculos_colare(&b, &n, 1100));
     CREDO_FALSUM (ambulator_baculos_solvere(&b, &n, 1300));
 }

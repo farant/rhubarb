@@ -55,32 +55,32 @@ nomen structura {
 } ScripturaIngressus;
 
 structura Memoriale {
-      character  ludus[XXXII];
-      character  sedes[MEMORIALIS_VIA];
-            i32  servanda;
-            i32  octeti_omnium;
-            i32  octeti_cursus;
-       Opifices* opifices;
+          character  ludus[XXXII];
+          character  sedes[MEMORIALIS_VIA];
+                i32  servanda;
+                i32  octeti_omnium;
+                i32  octeti_cursus;
+           Opifices* opifices;
     OpificisTessera  tessera;
     /* duae partes: una impletur, altera scribitur */
            Pars  partes[II];
             i32  praesens;
-            i8*  signa[II];
+             i8* signa[II];
             i32  signorum[II];      /* octeti */
     /* cursus */
-        Piscina* piscina_cursus;
-      character  via[MEMORIALIS_VIA];
-  FilumScriptor* acta;
-  FilumScriptor* scriptor_signorum;
-            s64  ms;
-            s64  ms_traditum;
-            s64  ms_quadri;         /* linea 'q' ultima; -1: nulla */
-            i32  gradus;
-        Titulus  tituli[MEMORIALIS_TITULI];
-            i32  titulorum;
-            Res  res[MEMORIALIS_TITULI];
-            i32  rerum;
-            i32  amissae_notandae;
+         Piscina* piscina_cursus;
+       character  via[MEMORIALIS_VIA];
+   FilumScriptor* acta;
+   FilumScriptor* scriptor_signorum;
+             s64  ms;
+             s64  ms_traditum;
+             s64  ms_quadri;         /* linea 'q' ultima; -1: nulla */
+             i32  gradus;
+         Titulus  tituli[MEMORIALIS_TITULI];
+             i32  titulorum;
+             Res  res[MEMORIALIS_TITULI];
+             i32  rerum;
+             i32  amissae_notandae;
 MemorialisNumeri  numeri;
 };
 
@@ -172,10 +172,10 @@ _partem_tradere (
     {
         redde;      /* memoria deest: pars manet, postea iterum */
     }
-    m->praesens                    = I - k;
-    m->partes[I - k].numerus       = ZEPHYRUM;
-    m->signorum[I - k]             = ZEPHYRUM;
-    m->ms_traditum                 = m->ms;
+    m->praesens               = I - k;
+    m->partes[I - k].numerus  = ZEPHYRUM;
+    m->signorum[I - k]        = ZEPHYRUM;
+    m->ms_traditum            = m->ms;
 }
 
 
@@ -216,9 +216,9 @@ _octetos_addere (
         k = (i32)sprintf(monitum, "a %u\n",
             (insignatus integer)m->amissae_notandae);
         memcpy(p->octeti + p->numerus, monitum, (memoriae_index)k);
-        p->numerus               += k;
-        m->numeri.octeti         += k;
-        m->amissae_notandae       = ZEPHYRUM;
+        p->numerus           += k;
+        m->numeri.octeti     += k;
+        m->amissae_notandae  = ZEPHYRUM;
     }
     memcpy(p->octeti + p->numerus, textus, (memoriae_index)n);
     p->numerus        += n;
@@ -262,8 +262,8 @@ _numerum_ponere (
     }
     fac
     {
-        cifrae[k++] = (character)('0' + (integer)(v % X));
-        v /= X;
+        cifrae[k++]  = (character)('0' + (integer)(v % X));
+        v            /= X;
     } dum (v > ZEPHYRUM);
     dum (k > ZEPHYRUM)
     {
@@ -329,7 +329,7 @@ _titulus (
     _titulum_copiare(brevis_textus, textus);
     per (k = ZEPHYRUM; k < m->titulorum; k++)
     {
-        si (   m->tituli[k].genus == genus
+        si (   m->tituli[k].genus                         == genus
             && strcmp(m->tituli[k].textus, brevis_textus) == ZEPHYRUM)
         {
             redde k;
@@ -409,9 +409,9 @@ _veteres_delere (
     DirectoriumIntroitus* introitus;
              CursusVetus* veteres;
                character  via[MEMORIALIS_VIA * II];
-                     i32  numerus   = ZEPHYRUM;
-                     i32  servati   = I;
-                     i32  summa     = ZEPHYRUM;
+                     i32  numerus  = ZEPHYRUM;
+                     i32  servati  = I;
+                     i32  summa    = ZEPHYRUM;
                      i32  k;
 
     si (!piscina)
@@ -669,8 +669,8 @@ memoriale_finire (
         Linea l;
 
         /* finis ipse finem octetorum superare licet */
-        m->octeti_cursus  += LINEA_MAXIMA;
-        m->numeri.plenum   = FALSUM;
+        m->octeti_cursus += LINEA_MAXIMA;
+        m->numeri.plenum = FALSUM;
         _lineam_incipere(&l, 'f');
         memcpy(l.textus, "finis", V);
         l.n = V;
@@ -1109,7 +1109,7 @@ memoriale_curare (
         redde;
     }
     si (   m->partes[m->praesens].numerus >= PARTIS_TRADENDAE
-        || m->ms - m->ms_traditum >= TRADENDI_MS)
+        || m->ms - m->ms_traditum         >= TRADENDI_MS)
     {
         _partem_tradere(m);
     }

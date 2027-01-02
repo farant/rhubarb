@@ -49,8 +49,8 @@ _quoties (
                 chorda  textus,
     constans character* acus)
 {
-    i32 n         = (i32)strlen(acus);
-    i32 numerus   = ZEPHYRUM;
+    i32 n        = (i32)strlen(acus);
+    i32 numerus  = ZEPHYRUM;
     i32 k;
 
     per (k = ZEPHYRUM; k + n <= textus.mensura; k++)
@@ -135,18 +135,18 @@ _sectio_lineae (
     CREDO_NECESSE (memoriale_incipere(m, SEDES "/ante.volumen"));
     strcpy(via, memoriale_via(m));
     memset(&e, ZEPHYRUM, magnitudo(e));
-    e.genus                      = EVENTUS_CLAVIS_DEPRESSUS;
-    e.tempus                     = 1234;
-    e.datum.clavis.clavis        = (clavis_t)'w';
+    e.genus                = EVENTUS_CLAVIS_DEPRESSUS;
+    e.tempus               = 1234;
+    e.datum.clavis.clavis  = (clavis_t)'w';
     memset(&n, ZEPHYRUM, magnitudo(n));
-    n.genus               = MODERAMEN_NOTITIA_MUTATA;
-    n.tempus_ms           = 77;
-    n.lectio.bullae       = V;
-    n.lectio.sinister_x   = -32768;
-    n.lectio.trahens_dexter = CCLV;
-    locus[ZEPHYRUM]  = -CL;
-    locus[I]         = ZEPHYRUM;
-    locus[II]        = 2147483647;
+    n.genus                  = MODERAMEN_NOTITIA_MUTATA;
+    n.tempus_ms              = 77;
+    n.lectio.bullae          = V;
+    n.lectio.sinister_x      = -32768;
+    n.lectio.trahens_dexter  = CCLV;
+    locus[ZEPHYRUM]          = -CL;
+    locus[I]                 = ZEPHYRUM;
+    locus[II]                = 2147483647;
     memoriale_eventum(m, &e);
     per (k = ZEPHYRUM; k < C; k++)
     {
@@ -215,12 +215,12 @@ _sectio_messium (
 {
             Piscina* piscina = piscina_generare_dynamicum("messes",
                 MXXIV * MXXIV);
-          Memoriale* m;
-           Opifices* o;
-     OpificisTessera tesserae[III];
-          character  via[MEMORIALIS_VIA];
-             chorda  acta;
-                i32  k;
+           Memoriale* m;
+            Opifices* o;
+     OpificisTessera  tesserae[III];
+           character  via[MEMORIALIS_VIA];
+              chorda  acta;
+                 i32  k;
 
     (vacuum)c;
     CREDO_NECESSE (piscina != NIHIL);
@@ -238,7 +238,7 @@ _sectio_messium (
     CREDO_GRADUS("ordo messis, non missionis, cum ordinali missionis");
     per (k = III; k > ZEPHYRUM; k--)
     {
-        vacuum* exitus;
+         vacuum* exitus;
         Piscina* p;
 
         CREDO_VERUM (opifices_exspectare(o, tesserae[k - I],

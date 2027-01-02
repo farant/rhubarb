@@ -79,9 +79,9 @@ nomen structura {
     constans character* directorium;    /* SEDES; creatur si deest */
                    i32  servanda;       /* cursus non signati, cum novo;
                                          * 0: MEMORIALIA_SERVATA */
-                   i32  octeti_omnium;  /* non signatorum; 0: finis
+                   i32 octeti_omnium;  /* non signatorum; 0: finis
                                          * ordinarius */
-                   i32  octeti_cursus;  /* acta unius; 0: ordinarius */
+                   i32 octeti_cursus;  /* acta unius; 0: ordinarius */
 } MemorialisOptiones;
 
 /* nihil adhuc scribitur. NIHIL: memoria aut directorium deest */

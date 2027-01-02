@@ -27,7 +27,7 @@
  *   ambulator_nexus_memoriale_aperire(cursus, &optiones, commissum);
  *   ante servatum:   ambulator_nexus_memoriale_incipere(cursus, via);
  *   eventu quoque:   ambulator_nexus_memoriale_eventum(cursus, &e);
- *   moderamina:      dum (ambulator_nexus_memoriale_haurire(cursus, &n))
+ *   moderamina:      ambulator_nexus_memoriale_haurire(cursus, &n)
  *   ante gradum:     ambulator_nexus_memoriale_gradus(cursus, ms);
  *   post gradum:     ambulator_nexus_memoriale_curare(cursus, scaena)
  */

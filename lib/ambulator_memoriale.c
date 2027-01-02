@@ -18,7 +18,7 @@ _tradendae (
 
     per (k = ZEPHYRUM; k < II; k++)
     {
-        si (s->status[k] == BACULUS_TRADITUS
+        si (   s->status[k] == BACULUS_TRADITUS
             || s->status[k] == BACULUS_SOLVENDUS)
         {
             bullae |= BACULI[k];
@@ -71,8 +71,8 @@ ambulator_baculos_colare (
             s->status[k] = BACULUS_LIBER;
         }
     }
-    si (s->status[ZEPHYRUM] == BACULUS_PENDET
-        && s->status[I] == BACULUS_PENDET)
+    si (   s->status[ZEPHYRUM] == BACULUS_PENDET
+        && s->status[I]        == BACULUS_PENDET)
     {
         s->status[ZEPHYRUM]  = BACULUS_TACITUS;
         s->status[I]         = BACULUS_TACITUS;
@@ -112,13 +112,13 @@ ambulator_baculos_solvere (
         }
         per (k = ZEPHYRUM; k < II; k++)
         {
-            si (   s->status[k] == BACULUS_PENDET
+            si (   s->status[k]  == BACULUS_PENDET
                 && ms - s->ab[k] >= AMBULATOR_BACULI_MORA)
             {
                 s->status[k] = BACULUS_TRADITUS;
             }
-            alioquin si (s->status[k] == BACULUS_SOLVENDUS
-                && ms > s->ab[k])
+            alioquin si (   s->status[k] == BACULUS_SOLVENDUS
+                         && ms > s->ab[k])
             {
                 /* interim denuo pressus: pressus novus est */
                 s->status[k] = (s->ultima.lectio.bullae & BACULI[k])

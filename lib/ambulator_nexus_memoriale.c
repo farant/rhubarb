@@ -51,7 +51,7 @@ ambulator_nexus_memoriale_aperire (
       constans character* domus;
       constans character* petita  = optiones->relatio.memoriale;
                      b32  occulta = optiones->fenestra.occulta[ZEPHYRUM]
-          > ZEPHYRUM;
+                         > ZEPHYRUM;
 
     memset(&cursus->memoriale, ZEPHYRUM,
         magnitudo(cursus->memoriale));
@@ -125,11 +125,11 @@ interior vacuum
 _capita_scribere (
     Cursus* cursus)
 {
-                   Memoriale* m = cursus->memoriale.memoriale;
-    constans structura Optiones* o = cursus->memoriale.optiones;
-                   character  linea[CAPUT_MAXIMUM];
-                         i32  usus = ZEPHYRUM;
-                         i32  k;
+                   Memoriale* m     = cursus->memoriale.memoriale;
+    constans structura Optiones* o  = cursus->memoriale.optiones;
+                   character linea[CAPUT_MAXIMUM];
+                         i32 usus = ZEPHYRUM;
+                         i32 k;
 
     cursus->memoriale.capita_scripta = VERUM;
     memoriale_rem(m, "aedificatio", cursus->memoriale.commissum);
@@ -236,12 +236,14 @@ vacuum
 ambulator_nexus_memoriale_pingere (
     Cursus* cursus)
 {
-    hic_manens constans character TITULUS[] = "Bookmarked";
-     AmbulatorMemoriale* a = &cursus->memoriale;
-         PiscinaNotatio  nota;
-                 chorda  c;
-                    i32  x = (TITULI_LATITUDO
-                        - (i32)(magnitudo(TITULUS) - I) * VI) / II;
+    hic_manens constans character  TITULUS[]  = "Bookmarked";
+               AmbulatorMemoriale* a          =
+                   &cursus->memoriale;
+                   PiscinaNotatio nota;
+                           chorda c;
+                              i32 x = (TITULI_LATITUDO
+                                  - (i32)(magnitudo(TITULUS) - I) * VI)
+                                      / II;
 
     si (a->signum_ms <= ZEPHYRUM || !cursus->pro.pictrix)
     {
@@ -329,10 +331,10 @@ _hostes (
     per (k = ZEPHYRUM; pugna && k < PUGNA_CREATURAE; k++)
     {
         constans PugnaCreatura* c  = &pugna->creaturae[k];
-        f32 d_x = c->x - pugna->athletae[ZEPHYRUM].x;
-        f32 d_z = c->z - pugna->athletae[ZEPHYRUM].z;
+        f32 d_x                    = c->x - pugna->athletae[ZEPHYRUM].x;
+        f32 d_z                    = c->z - pugna->athletae[ZEPHYRUM].z;
 
-        si (c->adest && !c->aliena && (radius < 0.0f
+        si (   c->adest && !c->aliena && (radius < 0.0f
             || d_x * d_x + d_z * d_z < radius * radius))
         {
             numerus++;
@@ -396,8 +398,8 @@ _res_scribere (
                Memoriale* m,
           constans Pugna* pugna)
 {
-    constans TerrenumRegio* regio = &cursus->pulveris_regio;
-     constans MundusCorpus* c = &cursus->ambulator.latus.lusor.corpus;
+     constans TerrenumRegio* regio = &cursus->pulveris_regio;
+      constans MundusCorpus* c = &cursus->ambulator.latus.lusor.corpus;
       constans Possessiones* p = &cursus->possessiones;
                   character  artes[LXIV];
                         s32  v[VI];
@@ -443,16 +445,16 @@ _res_scribere (
 /* quid inter gradum priorem et hunc factum sit */
 interior vacuum
 _momenta_notare (
-     constans Cursus* cursus,
-           Memoriale* m,
-      constans Pugna* pugna,
+            constans Cursus* cursus,
+                  Memoriale* m,
+             constans Pugna* pugna,
     AmbulatorMemorialeVisum* ante)
 {
-     constans MundusLusor* l = &cursus->ambulator.latus.lusor;
-    constans MundusCorpus* c = &l->corpus;
-    AmbulatorMemorialeVisum nunc;
-                      f32  d_x;
-                      f32  d_z;
+       constans MundusLusor* l = &cursus->ambulator.latus.lusor;
+      constans MundusCorpus* c = &l->corpus;
+    AmbulatorMemorialeVisum  nunc;
+                        f32  d_x;
+                        f32  d_z;
 
     memset(&nunc, ZEPHYRUM, magnitudo(nunc));
     nunc.valet       = VERUM;
@@ -463,9 +465,9 @@ _momenta_notare (
     nunc.in_hypogeo  = cursus->in_hypogeo;
     nunc.vita        = pugna ? pugna->athletae[ZEPHYRUM].vita
         : ante->vita;
-    nunc.nummi       = cursus->possessiones.peculium.nummi;
-    nunc.hostes      = _hostes(pugna, -1.0f);
-    nunc.sectiones   = l->oculi_sectiones;
+    nunc.nummi      = cursus->possessiones.peculium.nummi;
+    nunc.hostes     = _hostes(pugna, -1.0f);
+    nunc.sectiones  = l->oculi_sectiones;
     /* in hypogeo pugna alia est: vitae non conferuntur */
     si (!ante->valet || ante->in_hypogeo != nunc.in_hypogeo)
     {
@@ -520,13 +522,13 @@ ambulator_nexus_memoriale_curare (
                 Cursus* cursus,
     constans character* scaena)
 {
-    AmbulatorMemoriale* a = &cursus->memoriale;
-             Memoriale* m = a->memoriale;
+       AmbulatorMemoriale* a = &cursus->memoriale;
+                Memoriale* m = a->memoriale;
     constans MundusCorpus* c = &cursus->ambulator.latus.lusor.corpus;
-        constans Pugna* pugna;
-                   b32  foris;
-                   b32  debetur  = FALSUM;
-                   s64  ms;
+           constans Pugna* pugna;
+                      b32  foris;
+                      b32  debetur  = FALSUM;
+                      s64  ms;
 
     /* servatum in gradu ipso mutari potuit: capita primum */
     si (!memoriale_currit(m) || !a->capita_scripta)

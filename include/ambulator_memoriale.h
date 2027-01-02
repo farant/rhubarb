@@ -32,7 +32,7 @@ nomen enumeratio {
     BACULUS_LIBER = ZEPHYRUM,
     BACULUS_PENDET,              /* pressus, ludo nondum traditus */
     BACULUS_TRADITUS,
-    BACULUS_SOLVENDUS,           /* solutus; ludus adhuc pressum videt */
+    BACULUS_SOLVENDUS,           /* solutus; ludo adhuc pressus */
     BACULUS_TACITUS              /* signi pars: tacet donec ambo
                                   * soluti sunt */
 } BaculiStatus;
