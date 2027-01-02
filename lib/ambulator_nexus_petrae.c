@@ -82,9 +82,9 @@ ambulator_nexus_petrae_rupem_parare (
 vacuum
 ambulator_nexus_petrae_schistum_parare (
                 Cursus* cursus,
-    constans Optiones* optiones)
+     constans Optiones* optiones)
 {
-               GenitorPetitio ordinaria;
+                GenitorPetitio ordinaria;
     SchistusSuperficiesPetitio petitio;
           TerrenumRupesMateria facies[SCHISTUS_FACIERUM];
                            i32 k;
@@ -120,17 +120,17 @@ ambulator_nexus_petrae_schistum_parare (
 vacuum
 ambulator_nexus_petrae_tofum_parare (
                 Cursus* cursus,
-    constans Optiones* optiones)
+     constans Optiones* optiones)
 {
-    TofusSuperficiesPetitio petitio;
-       TerrenumRupesMateria facies[TOFUS_FACIERUM + I];
-              TerrenumTofus tofus;
-                        b32 pallidus;
-                        f32 valores[TOFUS_PARAMETRA];
-                        f32 color[III];
+    TofusSuperficiesPetitio  petitio;
+       TerrenumRupesMateria  facies[TOFUS_FACIERUM + I];
+              TerrenumTofus  tofus;
+                        b32  pallidus;
+                        f32  valores[TOFUS_PARAMETRA];
+                        f32  color[III];
                          i8* pixela;
-                        i32 n;
-                        i32 k;
+                        i32  n;
+                        i32  k;
 
     si (optiones->terrenum.tofus <= ZEPHYRUM)
     {
@@ -179,9 +179,9 @@ ambulator_nexus_petrae_tofum_parare (
             : (i8)((f32)cursus->tofi_nudum.pixela[k] * color[k & III]
                 * 0.7f / 255.0f);
     }
-    cursus->tofi_nudum.pixela         = pixela;
-    facies[TOFUS_FACIERUM]            = facies[ZEPHYRUM];
-    facies[TOFUS_FACIERUM].color      = &cursus->tofi_nudum;
+    cursus->tofi_nudum.pixela     = pixela;
+    facies[TOFUS_FACIERUM]        = facies[ZEPHYRUM];
+    facies[TOFUS_FACIERUM].color  = &cursus->tofi_nudum;
     /* idem quod plantas regit (_terrenum_parare) */
     tofus = cursus->tofus;
     si (pallidus)
@@ -203,17 +203,17 @@ vacuum
 ambulator_nexus_petrae_conos_parare (
     Cursus* cursus)
 {
-     constans Genitor* g = genitor_conus_tofi();
-      TerrenumTofiConus* coni;
+        constans Genitor* g = genitor_conus_tofi();
+       TerrenumTofiConus* coni;
     TerrenumTesseraeOpus* opera;
-                 Statua* formae[TERRENUM_TOFI_CONI_FORMAE];
-         GenitorPetitio  petitio;
-                    s64  ante = fenestra_tempus_ms();
-                    i32  numerus;
-                    i32  posita = ZEPHYRUM;
-                    i32  k;
-                    i32  i;
-                    i32  j;
+                  Statua* formae[TERRENUM_TOFI_CONI_FORMAE];
+          GenitorPetitio  petitio;
+                     s64  ante = fenestra_tempus_ms();
+                     i32  numerus;
+                     i32  posita = ZEPHYRUM;
+                     i32  k;
+                     i32  i;
+                     i32  j;
 
     si (   !cursus->locus_tofi_valet
         || cursus->locus_tofi.genus != TERRENUM_TOFI_CONI)
@@ -233,8 +233,8 @@ ambulator_nexus_petrae_conos_parare (
         TerrenumTofiConiForma f = terrenum_tofi_coni_forma(k);
 
         genitor_petitio_ordinaria(g, &petitio);
-        petitio.semen                    = k * XXIX + VII;
-        petitio.valores[TOFUS_COLOR]     = (f32)TOFUS_COLOR_LACTEUS;
+        petitio.semen                 = k * XXIX + VII;
+        petitio.valores[TOFUS_COLOR]  = (f32)TOFUS_COLOR_LACTEUS;
         (vacuum)genitor_valorem_ponere(g, &petitio,
             genitor_parametrum_invenire(g, "altitudo"), f.altitudo);
         (vacuum)genitor_valorem_ponere(g, &petitio,
@@ -277,10 +277,10 @@ ambulator_nexus_petrae_conos_parare (
         {
             perge;
         }
-        rotatio.x  = 0.0f;
-        rotatio.y  = (f32)sin((f64)(c->gyrus * 0.5f));
-        rotatio.z  = 0.0f;
-        rotatio.w  = (f32)cos((f64)(c->gyrus * 0.5f));
+        rotatio.x              = 0.0f;
+        rotatio.y              = (f32)sin((f64)(c->gyrus * 0.5f));
+        rotatio.z              = 0.0f;
+        rotatio.w              = (f32)cos((f64)(c->gyrus * 0.5f));
         opera[posita].pictura  = formae[c->forma];
         opera[posita].gressus  = formae[c->forma];
         opera[posita].locatio  = stereometria_ex_trs(
@@ -349,7 +349,7 @@ ambulator_nexus_petrae_schisti_parare (
            Cursus* cursus,
     TerrenumRegio* regio)
 {
-                 s64  ante = fenestra_tempus_ms();
+                 s64 ante = fenestra_tempus_ms();
 
     si (ambulator_schisti_incipere(&cursus->schisti, cursus->piscina,
             cursus->orbis->loca, cursus->orbis->locorum,
@@ -396,8 +396,8 @@ ambulator_nexus_petrae_graniti_parare (
 
 vacuum
 ambulator_nexus_petrae_formas_notare (
-                      Cursus* cursus,
-          constans character* saxum,
+                       Cursus* cursus,
+           constans character* saxum,
     constans AmbulatorSchisti* s)
 {
     character linea[CCLVI];
@@ -419,7 +419,7 @@ ambulator_nexus_petrae_formas_notare (
 
 vacuum
 ambulator_nexus_petrae_formas_procul_addere (
-                      Cursus* cursus,
+                       Cursus* cursus,
     constans AmbulatorSchisti* s)
 {
              i32  liberae;

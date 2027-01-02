@@ -96,10 +96,10 @@ ambulator_nexus_terrenum_tessera_dimissa (
 /* solum procul pro tormento: generator ubivis respondet */
 b32
 ambulator_nexus_terrenum_solum_procul (
-    vacuum* ctx,
-        f32 x,
-        f32 z,
-       f32* y);
+     vacuum* ctx,
+        f32  x,
+        f32  z,
+        f32* y);
 
 /* gramen temporis anni: hieme STIPULAE (rarae, breves, paucarum
  * laminarum) e nive exstant; aliter ut optiones dicunt */

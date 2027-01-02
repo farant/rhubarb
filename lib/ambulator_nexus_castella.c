@@ -87,7 +87,7 @@ ambulator_nexus_castella_parare (
         &cursus->arboretum,
         cursus->tempus.passus.activus ? ZEPHYRUM : I,
         ambulator_nexus_petrae_statua_dimissa, cursus);
-    si (optiones->castella.semen < ZEPHYRUM
+    si (   optiones->castella.semen < ZEPHYRUM
         && !optiones->castella.castella)
     {
         redde;

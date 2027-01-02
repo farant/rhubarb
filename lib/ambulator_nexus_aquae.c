@@ -99,22 +99,22 @@ _rivos_tofi_ponere (
               Cursus* cursus,
     StatuaPictrixLux* lux)
 {
-    TerrenumTofiFons     fontes[TERRENUM_TOFI_RIVI_PUNCTA];
+        TerrenumTofiFons fontes[TERRENUM_TOFI_RIVI_PUNCTA];
     OrbisFluminisPunctum puncta[TERRENUM_TOFI_RIVI
         * TERRENUM_TOFI_RIVI_PUNCTA];
-    OrbisCursus          rivi[TERRENUM_TOFI_RIVI];
-    OrbisFlumina         flumina;
-    i32                  r;
-    i32                  k;
+     OrbisCursus rivi[TERRENUM_TOFI_RIVI];
+    OrbisFlumina flumina;
+             i32 r;
+             i32 k;
 
     si (!cursus->fluminum_vertices.ansa)
     {
         memset(&flumina, ZEPHYRUM, magnitudo(flumina));
-        flumina.puncta  = puncta;
-        flumina.cursus  = rivi;
+        flumina.puncta = puncta;
+        flumina.cursus = rivi;
         per (r = ZEPHYRUM; r < TERRENUM_TOFI_RIVI; r++)
         {
-                     i32  numerus = terrenum_tofi_loci_rivus(
+                     i32 numerus = terrenum_tofi_loci_rivus(
                          &cursus->locus_tofi, r, fontes);
              OrbisCursus* c       = &rivi[flumina.cursuum];
 
