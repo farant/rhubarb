@@ -19,3 +19,4 @@ oppidum     | -terrenum 7 -vestita -tofus 100 -oppidum 1 -hora 11 -initium-x -5 
 oppidum-nox | -terrenum 7 -vestita -tofus 100 -oppidum 1 -hora 21 -lumina-foris 3 -initium-x -5 -initium-z -138 -gyrus 90 | ambulare.iter | 60,200,400
 domus       | -terrenum 7 -vestita -tofus 100 -oppidum 1 -hora 10 -initium-x -61 -initium-z -131 -gyrus 108 | oppidum.iter | 60,400,600
 vicanus     | -terrenum 7 -vestita -tofus 100 -oppidum 1 -hora 11 -initium-x -5 -initium-z -138 -gyrus 90 | vicanus.iter | 30,100,180
+scidulae    | -insula 1 -hora 11 -pugna 1 -antra 1 -additamentum additamenta/scidulae_crebrae.stml | scidulae.iter | 200,900,1500
