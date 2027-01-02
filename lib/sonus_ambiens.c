@@ -3,6 +3,7 @@
 #include "sonus_ambiens.h"
 #include "auditus.h"
 #include "sonitus.h"
+#include "sonus_plagula.h"
 #include "sonus_wav.h"
 #include <math.h>
 #include <stdio.h>
@@ -23,8 +24,8 @@
 #define SONUS_LOCI_INTERVALLUM  0.25f  /* s inter lectiones loci */
 #define SONUS_IUSSI_INTERVALLUM 0.05f  /* s inter iussa lucri */
 
-/* plagula "<via>/<fons>.wav" ut exempla mono SONUS_FREQUENTIAE in
- * piscina 'destinatio': ad 'secundae' prima tonsa, stereo in medium
+/* plagula "<via>/<fons>.wav" aut .qoa (sonus_plagula.h) ut exempla
+ * mono SONUS_FREQUENTIAE in piscina 'destinatio': ad 'secundae' prima tonsa, stereo in medium
  * plicata, frequentia aliena conversa. NIHIL: plagula abest aut forma
  * non accepta */
 interior f32*
@@ -53,7 +54,7 @@ _ex_plagula (
     {
         redde NIHIL;
     }
-    si (!sonus_wav_legere(via, p, &wav, NIHIL))
+    si (!sonus_plagulam_legere(via, secundae, p, &wav, NIHIL))
     {
         imprimere("%s: sonus: %s: forma non accepta\n",
             s->forma.titulus, via);

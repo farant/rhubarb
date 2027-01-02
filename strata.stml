@@ -49,7 +49,7 @@
                      eventus eventus_cauda fasti mandatum"/>
     <familia titulus="soni"
              descriptio="sonitus et tibia a musica quoque adhibentur (cantor, carmen, tintinnabulum)"
-             moduli="sonus sonus_wav sonus_phrasis sonus_phrasis_liber campana campana_liber sonitus sonoritas tibia"/>
+             moduli="sonus sonus_wav sonus_qoa sonus_phrasis sonus_phrasis_liber campana campana_liber sonitus sonoritas tibia"/>
   </stratum>
 
   <stratum titulus="nucleus" conspectus="docs/ginger-ale.md"
@@ -247,7 +247,7 @@
     <familia titulus="pulvis" moduli="pulvis pulvis_mundus" utitur="mundus"/>
     <familia titulus="campanae" moduli="campana_horae campana_statua campanae_infixum" utitur="mercator_pictura"
              descriptio="campana oppidi: quando pulset, qualis videatur, liber campanarum infixus"/>
-    <familia titulus="sonus_loci" moduli="sonus_loci cantus_virgae sonus_ambiens sonus_brevis sonus_ignis sonus_musicus sonus_perpetuus"/>
+    <familia titulus="sonus_loci" moduli="sonus_loci cantus_virgae sonus_ambiens sonus_brevis sonus_ignis sonus_musicus sonus_perpetuus sonus_plagula"/>
     <familia titulus="soni_ludi" moduli="soni_ludi" utitur="sonus_loci"
              descriptio="tabula sonituum brevium et carmen unum, cum lucris quae per ludum mutantur"/>
     <familia titulus="sonus_terrae" moduli="sonus_terrae"
