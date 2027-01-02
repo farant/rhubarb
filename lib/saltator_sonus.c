@@ -3,6 +3,7 @@
 #include "saltator_sonus.h"
 #include "lectiones.h"
 #include "sonitus.h"
+#include "sonus_plagula.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -65,17 +66,9 @@ _viam_soni (
            character* via,
                  i32  mensura)
 {
-    character plagula[CXXVIII];
-
-    via[ZEPHYRUM] = '\0';
-    si (!contextus || strlen(fons) > C)
-    {
-        redde FALSUM;
-    }
-    sprintf(plagula, "soni/%s.wav", fons);
-    redde bibliotheca_rerum_invenire(
-        (constans BibliothecaRerum*)contextus,
-        BIBLIOTHECA_RERUM_COMMUNIA, plagula, NIHIL, via, mensura);
+    redde sonus_plagulam_invenire(
+        (constans BibliothecaRerum*)contextus, fons, NIHIL, via,
+        mensura);
 }
 
 interior vacuum

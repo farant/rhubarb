@@ -500,7 +500,7 @@ ambulator_castella_muros_curare (
     si (   numeri.pendentes          == ZEPHYRUM
         && numeri.soli_pendentes     == ZEPHYRUM
         && numeri.graminis_pendentes == ZEPHYRUM
-        && numeri.relicta            == ZEPHYRUM)
+        && numeri.relicta            == ZEPHYRUM && !c->tenentur)
     {
         (vacuum)castella_situs_index_purgare(c->situs);
     }
@@ -680,4 +680,15 @@ ambulator_castella_proximum (
         }
     }
     redde FALSUM;
+}
+
+vacuum
+ambulator_castella_commentarium_ponere (
+    AmbulatorCastella* c,
+         Commentarius* commentarius)
+{
+    castella_situs_index_commentarium_ponere(c->situs, commentarius,
+        "castella");
+    castella_situs_index_commentarium_ponere(c->longe, commentarius,
+        "castella longe");
 }

@@ -41,6 +41,7 @@
 #include "proscaenium.h"
 #include "provenientia.h"
 #include "sonus_ambiens.h"
+#include "sonus_plagula.h"
 #include "statua_structor.h"
 #include "tituli_schirmi.h"
 #include <math.h>
@@ -279,7 +280,9 @@ _usus (vacuum)
         stderr);
     fprintf(stderr,
         "-hortus starts in the garden of learned stones. -persona:\n"
-        "fox, rabbit, golem, raccoon, giraffe, mushroom, aviator.\n"
+        "fox, rabbit, golem, raccoon, giraffe, mushroom, aviator,"
+        " meerkat, salamander, arctic-fox, dragon-wizard,"
+        " unicorn.\n"
         "Learned characters are kept in " VIA_SERVATI "\n"
         "or in -possessiones PATH. -nota pretends that characters\n"
         "are learned, and saves nothing.\n"
@@ -624,17 +627,9 @@ _viam_soni (
            character* via,
                  i32  mensura)
 {
-    character plagula[CXXVIII];
-
-    via[ZEPHYRUM] = '\0';
-    si (!contextus || strlen(fons) > C)
-    {
-        redde FALSUM;
-    }
-    sprintf(plagula, "soni/%s.wav", fons);
-    redde bibliotheca_rerum_invenire(
-        (constans BibliothecaRerum*)contextus,
-        BIBLIOTHECA_RERUM_COMMUNIA, plagula, NIHIL, via, mensura);
+    redde sonus_plagulam_invenire(
+        (constans BibliothecaRerum*)contextus, fons, NIHIL, via,
+        mensura);
 }
 
 interior vacuum

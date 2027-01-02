@@ -47,7 +47,7 @@ _liber (
 {
     redde terrenum_altitudo(r, x, z)
             > terrenum_aqua_loci(r, x, z) + SICCUM
-        && !(terrenum_formae_pondus(r, x, z) > 0.0f);
+        && !terrenum_formae_arcent(r, x, z);
 }
 
 f32
@@ -251,6 +251,19 @@ antrum_quaestionem_gradui (
     redde q->finita;
 }
 
+vacuum
+antrum_quaestionem_finire (
+                    vacuum* status,
+    constans TerrenumRegio* regio)
+{
+    AntrumQuaestio* q = (AntrumQuaestio*)status;
+
+    dum (!antrum_quaestionem_gradui(q, regio, CONATUS))
+    {
+        /* post locum aptum gradus finitur, quaestio pergit */
+    }
+}
+
 b32
 antrum_cellae (
                        i64  semen,
@@ -363,6 +376,21 @@ antra_curare (
 }
 
 b32
+antra_responsum_ponere (
+                      Antra* a,
+    constans AntrumQuaestio* q)
+{
+    AntrumCella* c = &a->cellae[_locus(q->cella_x, q->cella_z)];
+
+    c->cella_x  = q->cella_x;
+    c->cella_z  = q->cella_z;
+    c->lecta    = VERUM;
+    c->patet    = q->patet;
+    c->os       = q->os;
+    redde c->patet;
+}
+
+b32
 antra_quieta (
     constans Antra* a)
 {
@@ -373,6 +401,31 @@ antra_quieta (
         si (!a->cellae[k].lecta)
         {
             redde FALSUM;
+        }
+    }
+    redde VERUM;
+}
+
+b32
+antra_circa_nota (
+    constans Antra* a,
+               f32  x,
+               f32  z,
+               f32  radius)
+{
+    s32 c_x;
+    s32 c_z;
+
+    per (c_z = _cella(z - radius); c_z <= _cella(z + radius); c_z++)
+    {
+        per (c_x = _cella(x - radius); c_x <= _cella(x + radius); c_x++)
+        {
+            constans AntrumCella* c = &a->cellae[_locus(c_x, c_z)];
+
+            si (!c->lecta || c->cella_x != c_x || c->cella_z != c_z)
+            {
+                redde FALSUM;
+            }
         }
     }
     redde VERUM;

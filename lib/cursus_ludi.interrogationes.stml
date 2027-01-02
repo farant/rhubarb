@@ -1,0 +1,19 @@
+<interrogationes unitas="cursus_ludi">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I run a game hidden and take pictures at certain frames?
+    <responsum symbolum="cursus_ludi_horologium" via="probationes/probatio_cursus_ludi.c">Start
+      it with -occulta -fixus -quadra 90 -capturae 30,60 -basis
+      build/x. Every game that puts cursus_ludi_pars in its option list
+      has these words. Pictures need -fixus, so that the same frame
+      always shows the same moment.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does my game not save or play sound in a test run?
+    <responsum symbolum="cursus_ludi_homo">cursus_ludi_homo says whether a
+      person is playing. Hidden, fixed-step, replayed or frame-limited
+      runs are not a person, and a game must then leave the player's
+      saves, settings and speakers alone.</responsum>
+  </interrogatio>
+</interrogationes>

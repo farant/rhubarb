@@ -55,6 +55,8 @@
 /* quam prope faciem praeruptam (in unitatibus) petra struitur:
  * cellula iuncturarum latissima et paulo plus */
 #define PROPINQUITAS  V
+/* a margine viae tritae (TerrenumRegio.via) rupes nuda manet */
+#define VIAE_SPATIUM 1.5f
 /* margo craticulae altitudinum ultra propinquitatem */
 #define MARGO  (PROPINQUITAS + III)
 /* petra numquam altior quam summum rupis vicinae MINUS tantum: in
@@ -344,6 +346,18 @@ _campum_parare (
                 {
                     praerupta = FALSUM;
                 }
+                /* nec saxa vestitus in viam tritam prominent */
+                si (terrenum_viae_spatium(c->regio, p_x, p_z)
+                    < VIAE_SPATIUM)
+                {
+                    praerupta = FALSUM;
+                }
+                si (   !posita && c->regio->nudum
+                    && c->regio->nudum(c->regio->nudi_datum, p_x, p_z)
+                        < TERRENUM_NUDUM_RUPIS)
+                {
+                    praerupta = FALSUM;
+                }
             }
             praeruptae[k * facies + i] = (i8)praerupta;
         }
@@ -599,16 +613,8 @@ _apertum (
                             f32  x,
                             f32  z)
 {
-    f32 altissimum = -1.0e9f;
-    i32 k;
-
-    per (k = ZEPHYRUM; f->aperturae && k < f->aperturarum; k++)
-    {
-        f32 d = terrenum_aperturae_altitudo(&f->aperturae[k], x, z);
-
-        altissimum = d > altissimum ? d : altissimum;
-    }
-    redde altissimum;
+    redde terrenum_aperturarum_altitudo(f->aperturae, f->aperturarum,
+        x, z);
 }
 
 /* centrum in granito (aut nullae petrae datae sunt) */
@@ -1129,6 +1135,46 @@ _extensum (
         + (d < 0.0f ? -d : d) * dimidium_d;
 }
 
+/* viae ostiorum e solido schisti: tabula cuius medium extra viam iacet
+ * in eam tamen longe porrigitur, ergo ad marginem praeciditur */
+interior vacuum
+_vias_aperire (
+     constans TerrenumMolesForma* f,
+      constans GranitumIuncturae* iuncturae,
+                         Solidum* s)
+{
+    s32 i;
+    s32 j;
+    s32 k;
+
+    si (!f->aperturae || f->aperturarum == ZEPHYRUM)
+    {
+        redde;
+    }
+    per (k = ZEPHYRUM; k < s->longa; k++)
+    {
+        per (j = ZEPHYRUM; j < s->alta; j++)
+        {
+            f32* ordo = s->valores + ((memoriae_index)k
+                * (memoriae_index)s->alta + (memoriae_index)j)
+                * (memoriae_index)s->lata;
+
+            per (i = ZEPHYRUM; i < s->lata; i++)
+            {
+                StereometriaVector p = _ex_petra(iuncturae,
+                    stereometria_vector(
+                        s->origo.x + (f32)i * SCHISTI_CELLA,
+                        s->origo.y + (f32)j * SCHISTI_CELLA,
+                        s->origo.z + (f32)k * SCHISTI_CELLA));
+                               f32 apertum = _apertum(f, p.x, p.z)
+                                   + TERRENUM_APERTURAE_LAXITAS;
+
+                ordo[i] = apertum > ordo[i] ? apertum : ordo[i];
+            }
+        }
+    }
+}
+
 /* SCHISTUS tesserae: solidum proprium in axibus PETRAE (tabulae
  * craticulam sequuntur, ergo margines acuti sunt); craticula in
  * multiplis cellae, eadem omnibus tesseris */
@@ -1395,6 +1441,7 @@ _schistum_struere (
             }
         }
     }
+    _vias_aperire(f, &iuncturae, solidum);
     si (!solidum_reticulum_acutum(solidum, labor, 1.0f, &anguli,
         &triangula))
     {
@@ -1540,6 +1587,11 @@ _ruinam_struere (
                 XXV + k * XVI, RIVUS_RUINAE, semen);
             gyrus = 6.2831853f * _fortuna(a, b, XXVI + k * XVI,
                 RIVUS_RUINAE, semen);
+            /* tabula iuxta viam ostii iacens in eam porrigeretur */
+            si (_apertum(f, x, z) > -dimidia_longa)
+            {
+                perge;
+            }
             _tabulam_delapsam(stereometria_vector(x, solum - 0.12f
                 + 0.42f * (f32)k, z), gyrus, dimidia_longa,
                 dimidia_longa * 0.62f, crassa, fortunae, e);
@@ -1652,6 +1704,45 @@ _schistum_vestire (
 }
 
 
+/* ubi formae tofum vetant. Redde: NIHIL si nusquam */
+interior constans f32*
+_tofum_vetare (
+    constans Campus* c,
+            Piscina* labor)
+{
+    f32* vetita = NIHIL;
+    s32  puncta = c->n * c->n;
+    s32  k;
+
+    per (k = ZEPHYRUM; k < puncta; k++)
+    {
+                           f32  p_x = (f32)(c->origo_x + k % c->n);
+                           f32  p_z = (f32)(c->origo_z + k / c->n);
+        constans TerrenumForma* posita = terrenum_forma_loci(c->regio,
+            p_x, p_z, NIHIL);
+
+        si (   !posita || !posita->tofus_vetatur || !posita->spatium
+            || !(posita->spatium(posita->datum, p_x - posita->x,
+                p_z - posita->z) < posita->spatium_rupis))
+        {
+            perge;
+        }
+        si (!vetita)
+        {
+            vetita = (f32*)piscina_allocare(labor,
+                (memoriae_index)puncta * magnitudo(f32));
+            si (!vetita)
+            {
+                redde NIHIL;
+            }
+            memset(vetita, ZEPHYRUM, (memoriae_index)puncta
+                * magnitudo(f32));
+        }
+        vetita[k] = 1.0f;
+    }
+    redde vetita;
+}
+
 /* tofus tesserae: triangula post cetera adduntur */
 interior b32
 _tofum_vestire (
@@ -1676,8 +1767,9 @@ _tofum_vestire (
     campus.n            = c->n;
     campus.origo_x      = c->origo_x;
     campus.origo_z      = c->origo_z;
-    si (!terrenum_tofum_struere(f->tofus, &campus, x0, z0, latus, labor,
-        labor, &tofi))
+    campus.vetita       = _tofum_vetare(c, labor);
+    si (!terrenum_tofum_struere(f->tofus, &campus, x0, z0, latus,
+        f->aperturae, f->aperturarum, labor, labor, &tofi))
     {
         redde FALSUM;
     }

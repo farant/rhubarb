@@ -534,7 +534,7 @@ _sectio_responsa (
     certificata = xar_creare(p,
         (i32)magnitudo(NundinaeAppleCertificatum));
     CREDO_VERUM(nundinae_apple_certificata_legere(_fixum(
-        FIXA "certificata.json", p), certificata, p));
+        FIXA "certificata.json", p), "DISTRIBUTION", certificata, p));
     CREDO_AEQUALIS_I32(xar_numerus(certificata), II);
     cert = (NundinaeAppleCertificatum*)xar_obtinere(certificata,
         ZEPHYRUM);
@@ -543,6 +543,15 @@ _sectio_responsa (
     cert = (NundinaeAppleCertificatum*)xar_obtinere(certificata, I);
     CREDO_CHORDA_AEQUALIS_LITERIS(cert->id, "CERT3");
     CREDO_CHORDA_AEQUALIS_LITERIS(cert->titulus, "Xcode Cloud");
+    CREDO_GRADUS("certificata: DEVELOPMENT (renovatio)");
+    certificata = xar_creare(p,
+        (i32)magnitudo(NundinaeAppleCertificatum));
+    CREDO_VERUM(nundinae_apple_certificata_legere(_fixum(
+        FIXA "certificata.json", p), "DEVELOPMENT", certificata, p));
+    CREDO_NECESSE(xar_numerus(certificata) == I);
+    cert = (NundinaeAppleCertificatum*)xar_obtinere(certificata,
+        ZEPHYRUM);
+    CREDO_CHORDA_AEQUALIS_LITERIS(cert->id, "CERT2");
     CREDO_GRADUS("signum fasciculi: congruentia exacta");
     CREDO_CHORDA_AEQUALIS_LITERIS(nundinae_apple_signum_invenire(_fixum(
         FIXA "signa.json", p), chorda_ex_literis("earth.golden.pictor",
@@ -751,6 +760,12 @@ _sectio_diploma_evolutionis (
     CREDO_AEQUALIS_I32(nundinae_apple_diploma_invenire(_fixum(
         FIXA "diplomata.json", p), "MAC_APP_DEVELOPMENT", p).mensura,
         ZEPHYRUM);
+
+    CREDO_GRADUS("corpus POST /v1/devices: telephonum novum");
+    CREDO_CHORDA_AEQUALIS_LITERIS(nundinae_apple_apparatus_corpus(
+        chorda_ex_literis("iPhone II", p), chorda_ex_literis("UDID9", p),
+        p), "{\"data\":{\"type\":\"devices\",\"attributes\":{\"name\":"
+        "\"iPhone II\",\"platform\":\"IOS\",\"udid\":\"UDID9\"}}}");
 
     CREDO_GRADUS("corpus POST /v1/profiles cum apparatibus");
     r = json_legere(nundinae_apple_diploma_corpus(chorda_ex_literis(

@@ -1,0 +1,158 @@
+# insula.iter - mundus novus ut homo eum intrat: index personarum,
+# castra, rota, charta, antrum, machina volans, exitus in indicem
+# (tools/ambulator_iter.sh; lingua: include/itinerarium.h)
+
+statio character list, new character
+exspecta scaena = electio 90
+0 0 0 0 0 2
+imago 01_index
+preme A
+exspecta scaena = terra 90
+0 0 0 0 0 4
+imago 02_initium
+
+statio walk with the gamepad
+exspecta scaena = terra 5
+0 1 0 0 0 0.8
+0 0 1 0 0 0.5
+proba scaena = terra
+
+statio bookmark with both sticks, surfing with one
+exspecta scaena = terra 5
+0 0 0 0 400 0.03
+0 0 0 0 C00 0.2
+0 0 0 0 0 0.3
+imago 02_signum
+proba signa = 1
+proba scaena = terra
+proba in_unda = 0
+preme L3 0.2
+exspecta in_unda = 1 5
+0 1 0 0 0 1
+preme L3 0.2
+exspecta in_unda = 0 5
+proba signa = 1
+
+statio bookmark with F6
+clavis f6
+0 0 0 0 0 0.3
+proba signa = 2
+proba scaena = terra
+
+statio camp until morning
+exspecta in_aere = 0 5
+repete sinistra scaena = rota 6
+0 0 0 0 0 0.3
+0 1 0 0 0 0.4
+0 1 0 0 1 0.15
+exspecta scaena = quaestio 3
+0 0 0 0 0 0.5
+imago 05_quaestio
+preme A
+exspecta scaena = castra 5
+0 0 0 0 0 4
+imago 06_castra
+exspecta scaena = terra 60
+proba hora > 6.9
+proba hora < 9
+imago 07_mane
+
+statio command wheel with the gamepad
+repete B scaena = terra 6
+repete sinistra scaena = rota 6
+0 0 0 0 0 0.3
+0 0 0 0 0 0.5
+imago 03_rota
+preme B
+exspecta scaena = terra 3
+
+statio command wheel with the keyboard
+repete B scaena = terra 6
+clavis tabula
+exspecta scaena = rota 3
+clavis effugium
+exspecta scaena = terra 3
+
+statio map with the gamepad
+repete B scaena = terra 6
+nota velum
+nota nox_acta
+exspecta charta_licet = 1 20
+preme view
+exspecta scaena = charta 3
+0 0 0 0 0 4
+imago 04_charta
+preme B
+exspecta scaena = terra 3
+
+statio map with the keyboard
+repete B scaena = terra 6
+clavis m
+exspecta scaena = charta 3
+0 0 0 0 0 1
+clavis m
+exspecta scaena = terra 3
+
+statio way to a dungeon door
+repete B scaena = terra 6
+salta 436 1575
+exspecta saltus = 0 60
+proba saltus_fractus = 0
+0 0 0 0 0 1
+salta antrum_foras
+exspecta saltus = 0 60
+0 0 0 0 0 2
+imago 08_antrum
+
+statio through the dungeon door
+ambula antrum_intra 20
+exspecta scaena = hypogeum 20
+0 0 0 0 0 2
+proba solum = 1
+
+statio light in the dungeon
+exspecta scaena = hypogeum 1
+imago 09_hypogeum
+proba lumen_fontes > 0
+proba lumen_electi > 0
+
+statio look around the first floor
+exspecta scaena = hypogeum 1
+1 0 0 0 0 0.7
+0 1 0 0 0 0.7
+-1 0 0 0 0 0.7
+imago 10_solum
+proba corda > 0
+clavis f6
+0 0 0 0 0 0.3
+proba signa = 3
+
+statio out of the dungeon
+exspecta scaena = hypogeum 1
+ambula scala 25 1.9
+preme A
+exspecta scaena = terra 20
+0 0 0 0 0 1
+imago 11_foras
+
+statio flying machine
+repete B scaena = terra 6
+preme dextra
+0 0 0 0 0 3
+# machina forte nondum sedet: iterum premitur
+repete A volat = 1 12
+nota locus_y
+0 1 0 0 0 1.5
+0 -0.7 0 0 1 2.5
+nota locus_y
+imago 12_volat
+
+statio save and back to the character list
+nota persona
+nota nummi
+nota dies
+repete B scaena = terra 6
+clavis effugium
+exspecta scaena = electio 10
+0 0 0 0 0 1
+imago 13_index

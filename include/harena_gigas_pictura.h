@@ -75,6 +75,20 @@ harena_gigas_picturam_gradui (
     constans HarenaMores* visus);
 
 /* HarenaLocator (harena_pictura.h); @datum: HarenaGigasPictura* */
+/* singuli in campo aperto: veniunt et abeunt, quisque mores suos habet.
+ * @mores: per locum; locus gigantis vacui praeteritur. Lapideus unus
+ * tantum simul. Oculus lusorem sequitur, et longinqui solum non
+ * quatiunt */
+vacuum
+harena_gigas_picturam_vagorum_gradui (
+                HarenaGigasPictura*  p,
+                     HarenaPictura*  pictura,
+                    constans Gigas*  g,
+                               i32   numerus,
+                    constans Pugna*  pugna,
+    constans GigasMores* constans*   mores,
+              constans HarenaMores*  visus);
+
 vacuum
 harena_gigas_locare (
            vacuum* datum,

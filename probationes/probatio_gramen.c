@@ -82,6 +82,66 @@ _altitudo_minima (
      * ARGUMENTA
      * ================================================== */
 
+/* GramenPars: nihil intra quinque a medio; 'datum' NIHIL: omnia */
+interior f32
+_pars_orbis (
+    constans vacuum* datum,
+                f32  x,
+                f32  z)
+{
+    constans f32* m = (constans f32*)datum;
+
+    redde m && (x - m[ZEPHYRUM]) * (x - m[ZEPHYRUM])
+        + (z - m[I]) * (z - m[I]) < 25.0f ? 0.0f : 1.0f;
+}
+
+/* locus exceptus: intra eum nullum, extra idem gramen octetim */
+interior vacuum
+_sectio_pars (
+    CredoContextus* c)
+{
+    TerrenumRegio r      = ambulator_regio(VII, TERRENUM_PLAGA_PINETUM);
+      GramenMores mores  = gramen_mores_ordinarii();
+            Imago solum  = _solum(c->piscina);
+              f32 medium[II];
+          Statua* totum;
+          Statua* idem;
+          Statua* pars;
+              i32 k;
+              i32 j = ZEPHYRUM;
+
+    totum = gramen_tesseram_struere(&r, 0.0f, 0.0f, LATUS, 1.0f,
+        &mores, &solum, c->piscina, NIHIL);
+    CREDO_NECESSE (totum != NIHIL);
+    mores.pars  = _pars_orbis;
+    idem        = gramen_tesseram_struere(&r, 0.0f, 0.0f, LATUS, 1.0f,
+        &mores, &solum, c->piscina, NIHIL);
+    CREDO_NECESSE (idem != NIHIL);
+    CREDO_NECESSE (idem->verticum == totum->verticum);
+    CREDO_VERUM (memcmp(idem->positiones, totum->positiones,
+        (memoriae_index)totum->verticum * III * magnitudo(f32))
+            == ZEPHYRUM);
+    medium[ZEPHYRUM]    = totum->positiones[ZEPHYRUM];
+    medium[I]           = totum->positiones[II];
+    mores.partis_datum  = medium;
+    pars = gramen_tesseram_struere(&r, 0.0f, 0.0f, LATUS, 1.0f,
+        &mores, &solum, c->piscina, NIHIL);
+    CREDO_NECESSE (pars != NIHIL);
+    CREDO_VERUM (pars->verticum < totum->verticum);
+    /* partis vertices omnes in toto sunt, eodem ordine */
+    per (k = ZEPHYRUM; k < pars->verticum; k++)
+    {
+        dum (j < totum->verticum && memcmp(&pars->positiones[k * III],
+            &totum->positiones[j * III], III * magnitudo(f32))
+                != ZEPHYRUM)
+        {
+            j++;
+        }
+        j++;
+    }
+    CREDO_VERUM (j <= totum->verticum);
+}
+
 interior vacuum
 _sectio_argumenta (
     CredoContextus* c)
@@ -380,6 +440,38 @@ _sectio_copia (
     CREDO_VERUM (gramen_copia(&r, px, p_z, r.aqua + 5.0f,
         TERRENUM_RUPIS_CLIVUS) == 0.0f);
 
+    CREDO_GRADUS ("tegimen: maculae nudae et altae, in aqua nihil");
+    {
+        f32 minimum  = 9.0f;
+        f32 maximum  = 0.0f;
+        b32 siccum   = VERUM;
+
+        CREDO_VERUM (gramen_tegimen(NIHIL, 0.0f, 0.0f) == 0.0f);
+        per (t_z = -XX; t_z <= XX; t_z++)
+        {
+            per (tx = -XX; tx <= XX; tx++)
+            {
+                f32 x = px + (f32)tx * 3.0f;
+                f32 z = p_z + (f32)t_z * 3.0f;
+                f32 v = gramen_tegimen(&r, x, z);
+                f32 h = terrenum_altitudo(&r, x, z);
+
+                si (h < terrenum_aqua_loci(&r, x, z) + 0.3f)
+                {
+                    siccum = siccum && v == 0.0f;
+                    perge;
+                }
+                minimum = v < minimum ? v : minimum;
+                maximum = v > maximum ? v : maximum;
+            }
+        }
+        imprimere("    tegimen %.2f .. %.2f\n", (f64)minimum,
+            (f64)maximum);
+        CREDO_VERUM (siccum);
+        CREDO_VERUM (minimum >= 0.0f && minimum < 0.4f);
+        CREDO_VERUM (maximum > 0.7f && maximum < 2.6f);
+    }
+
     CREDO_GRADUS ("larvae: sub silva rarius, in saxeto nihil");
     {
         f32 silva    = 0.0f;
@@ -616,6 +708,7 @@ _sectio_aqua (
 }
 
 hic_manens constans CredoSectio SECTIONES[] = {
+    { "pars", _sectio_pars, NIHIL, NIHIL, NIHIL, NIHIL },
     { "argumenta", _sectio_argumenta, NIHIL, NIHIL, NIHIL, NIHIL },
     { "tesseram", _sectio_tessera, NIHIL, NIHIL, NIHIL, NIHIL },
     { "copiam", _sectio_copia, NIHIL, NIHIL, NIHIL, NIHIL },

@@ -52,7 +52,9 @@ nomen structura {
      ModeramenFons* fons;        /* NIHIL: moderamen non auditur */
     ModeramenFrons  frons;
                b32  occulta;     /* fenestra occulta: nemo adest */
-               i32  amissio;     /* PictrixAmissio, etiam postquam
+               b32  ficta;       /* vocans: manus ficta notitias in
+                                  * moderamen ducit; focus non rogatur */
+               i32 amissio;     /* PictrixAmissio, etiam postquam
                                   * pictrix soluta est */
                i32 restitutiones;       /* intra spatium currens */
                s64 restitutio_prima;    /* fenestra_tempus_ms */
@@ -117,6 +119,18 @@ b32
 proscaenium_notitiam_haurire (
          Proscaenium* p,
     ModeramenNotitia* notitia);
+
+/* AD COMPARATIONEM, ex ambitu: I - systema cursum occultum sopire
+ * potest */
+#define PROSCAENIUM_AMBITUS_SOPOR    "PROSCAENIUM_SOPOR"
+
+/* VIGILIA (insomnia.h): systema rogandum est ne ludum tardet. Cursus
+ * occultus solus, ut mensura vera sit; ab apertura fenestrae tenetur,
+ * proscaenium_claudere solvit. Fenestra visa numquam: schirmus et
+ * accumulator systematis sunt */
+b32
+proscaenium_vigilandum (
+    constans Proscaenium* p);
 
 /* fontem solum claudere; notitiae ultimae (omnia soluta) adhuc
  * hauriri possunt */

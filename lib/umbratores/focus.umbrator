@@ -1,0 +1,44 @@
+/* focus.umbrator - FOCI: lux ignium et lucernarum in loco, sine
+ * umbris. Cum quadrato distantiae cadit et ad radium foci leniter
+ * evanescit; facies paulum aversa adhuc aliquid accipit (flamma
+ * punctum non est). Post communis.umbrator includitur
+ * (lucidus.umbrator, simplex.umbrator). Octo primi seorsum
+ * circumeuntur: pictura solita plures non habet. */
+
+f3 focus_attingit (f4 focus, f4 lux_foci, f3 locus, f3 n)
+{
+    f3  ad = focus.xyz - locus;
+    f32 d  = scalare(ad, ad);
+    f32 q  = satura(1.0 - d
+        / maximum(focus.w * focus.w, 0.0001));
+
+    redde lux_foci.rgb * (q * q / (0.35 + d)
+        * satura(scalare(n, ad) / radix(d + 0.0001) * 0.85 + 0.15));
+}
+
+f3 foci_attingunt (f3 locus, f3 n)
+{
+    f3  summa = f3(0.0, 0.0, 0.0);
+    i32 i;
+
+    per (i = 0; i < 8; i++)
+    {
+        si (f32(i) < quadrum.foci_modus.x)
+        {
+            summa += focus_attingit(quadrum.foci[i],
+                quadrum.foci_lux[i], locus, n);
+        }
+    }
+    si (quadrum.foci_modus.x > 8.5)
+    {
+        per (i = 8; i < 32; i++)
+        {
+            si (f32(i) < quadrum.foci_modus.x)
+            {
+                summa += focus_attingit(quadrum.foci[i],
+                    quadrum.foci_lux[i], locus, n);
+            }
+        }
+    }
+    redde summa;
+}

@@ -26,7 +26,8 @@ _fundamentum (
         redde solum;
     }
     redde orbis_alvei_solum(&ripa, solum,
-        orbis_librae_in(o->libra, x, z));
+        orbis_librae_in(o->libra, x, z))
+        - orbis_cataractae_depressio(o->cataractae, x, z, ripa.ripa);
 }
 
 /* LIBRA AQUAE LOCI (gradus IV d): lacus libram suam habet */
@@ -156,11 +157,12 @@ orbis_terrenum_parare (
     }
     alioquin
     {
-        o->insula   = NIHIL;
-        o->loca     = NIHIL;
-        o->locorum  = ZEPHYRUM;
-        o->aqua     = aqua;
-        o->solum    = orbis_solum_computare(piscina, mundus, aqua);
+        o->insula      = NIHIL;
+        o->loca        = NIHIL;
+        o->locorum     = ZEPHYRUM;
+        o->cataractae  = NIHIL;
+        o->aqua        = aqua;
+        o->solum       = orbis_solum_computare(piscina, mundus, aqua);
         /* lacus libram suam habent: libra per locum terreno et
          * pictori */
         libra       = orbis_libram_computare(piscina, aqua, o->solum);
@@ -256,7 +258,8 @@ orbis_terrenum_insulam_parare (
     }
     meus         = *mundus;
     meus.campus  = NIHIL;
-    insula       = orbis_insulam_creare(piscina, &meus, latus);
+    insula       = orbis_insulam_ab_operariis_creare(piscina, &meus,
+        latus, -I);
     si (!insula)
     {
         redde NIHIL;
@@ -286,9 +289,11 @@ orbis_terrenum_insulam_parare (
             ORBIS_INSULAE_LOCA_MAXIMA);
         s = orbis_insulae_loca_schisti(insula, o->aqua, loca + n,
             ORBIS_INSULAE_LOCA_MAXIMA);
-        o->insula            = insula;
-        o->loca              = loca;
-        o->locorum           = n + s;
+        o->insula   = insula;
+        o->loca     = loca;
+        o->locorum  = n + s;
+        o->cataractae        = orbis_cataractas_eligere(piscina,
+            o->flumina, loca + n, s);
         regio->loca.pondera  = _loca_insulae;
         regio->loca.datum    = o;
     }
@@ -362,6 +367,8 @@ orbis_terrenum_saxa_dare (
     tofus->tabulae_datum     = insula;
     petrae->aliena           = _tofi_tabula;
     petrae->alienae_datum    = insula;
+    petrae->fontes_obscuri   = VERUM;
+    petrae->rupes_lenes      = VERUM;
     regio->color_saxi        = _color_saxi;
     regio->color_saxi_datum  = insula;
     /* parietes tofi angustiores sunt quam pixela procul */

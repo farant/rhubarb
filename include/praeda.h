@@ -75,4 +75,15 @@ i32
 praeda_numerus (
     constans Praeda* praeda);
 
+/* nummus proximus loco (x, y, z) intra @radium qui iam volat; @locus:
+ * III numeri. FALSUM: nullus */
+b32
+praeda_volantem_legere (
+    constans Praeda* praeda,
+                f32  x,
+                f32  y,
+                f32  z,
+                f32  radius,
+                f32* locus);
+
 #endif /* PRAEDA_H */

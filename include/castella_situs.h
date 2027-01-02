@@ -33,6 +33,7 @@
 
 #include "latina.h"
 #include "castella.h"
+#include "opifices.h"
 #include "castella_herbae.h"
 #include "muri_materia.h"
 #include "muri_statua.h"
@@ -248,7 +249,7 @@ castella_situs_index_formas_omnes (
                             s32  capacitas);
 
 /* formas positas situum praesentium in regionem scribere (formae
- * priores regionis tolluntur). Redde: numerus formarum */
+ * priores regionis tolluntur, perpetuae manent). Redde: numerus formarum */
 s32
 castella_situs_index_formas (
     constans CastellaSitusIndex* index,
@@ -324,5 +325,19 @@ castella_situs_index_dimissionem_ponere (
        CastellaSitusIndex* index,
     CastellaSitusDimissio  dimissio,
                    vacuum* contextus);
+
+/* opera statuarum in commentario (commentarius.h) notare; @titulus
+ * lineas operariorum nominat. Post castella_situs_index_statuas_parare */
+vacuum
+castella_situs_index_commentarium_ponere (
+     CastellaSitusIndex* index,
+           Commentarius* commentarius,
+     constans character* titulus);
+
+/* ordo operum indicis, ut messes eius notentur (memoriale.h). NIHIL
+ * sine statuis */
+Opifices*
+castella_situs_index_opifices (
+    constans CastellaSitusIndex* index);
 
 #endif /* CASTELLA_SITUS_H */

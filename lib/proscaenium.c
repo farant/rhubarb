@@ -3,6 +3,7 @@
 #include "proscaenium.h"
 #include "fenestra_tempus.h"
 #include "filum.h"
+#include "insomnia.h"
 #include "lectiones.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -37,6 +38,10 @@ proscaenium_fenestram_aperire (
     p->amissio        = PICTRIX_AMISSIO_NULLA;
     p->restitutiones  = ZEPHYRUM;
     p->fenestra       = fenestra_creare(piscina, configuratio);
+    si (p->fenestra && proscaenium_vigilandum(p))
+    {
+        (vacuum)insomnia_ponere(configuratio->titulus, VERUM);
+    }
     redde p->fenestra != NIHIL;
 }
 
@@ -100,7 +105,8 @@ proscaenium_notitiam_haurire (
     ModeramenNotitia* notitia)
 {
     redde moderamen_frons_haurire(&p->frons, &p->moderamen.anulus,
-        p->fons && p->fenestra && fenestra_habet_focus(p->fenestra),
+        p->ficta || (p->fons && p->fenestra
+            && fenestra_habet_focus(p->fenestra)),
         notitia);
 }
 
@@ -124,6 +130,14 @@ proscaenium_machina_amissa (
         p->amissio = pictrix_amissa(p->pictrix);
     }
     redde p->amissio != PICTRIX_AMISSIO_NULLA;
+}
+
+b32
+proscaenium_vigilandum (
+    constans Proscaenium* p)
+{
+    redde p->occulta
+        && _ambitum_legere(PROSCAENIUM_AMBITUS_SOPOR) == ZEPHYRUM;
 }
 
 interior constans character*
@@ -326,6 +340,7 @@ proscaenium_claudere (
     relictae = proscaenium_pictricem_claudere(p);
     si (p->fenestra)
     {
+        (vacuum)insomnia_ponere(NIHIL, FALSUM);
         fenestra_destruere(p->fenestra);
         p->fenestra = NIHIL;
     }

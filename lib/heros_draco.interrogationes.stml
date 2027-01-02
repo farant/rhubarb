@@ -1,0 +1,11 @@
+<interrogationes unitas="heros_draco">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I build the dragon wizard, or take its jacket off?
+    <responsum symbolum="heros_draconis_genus heros_partem_invenire">Read heroes/dragon_wizard.stml with
+      heros_descriptionem_legere; there is no builder function of its own.
+      Without "draco.vestis" (jacket) and "draco.manicae_latae" (wide
+      sleeve) the sleeveless robe and both bare arms remain.</responsum>
+  </interrogatio>
+
+</interrogationes>

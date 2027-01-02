@@ -218,6 +218,30 @@ statua_structor_materia_nivalis (
                s32  materia,
                b32  nivalis);
 
+/* res quae inter oculum et personam celatam cedit (StatuaMateria
+ * .cedens). Redde: ut statua_structor_materia_ubique */
+b32
+statua_structor_materia_cedens (
+    StatuaStructor* s,
+               s32  materia,
+               b32  cedens);
+
+/* res parva quae prope oculum evanescit (StatuaMateria.parva). Redde: ut
+ * statua_structor_materia_ubique */
+b32
+statua_structor_materia_parva (
+    StatuaStructor* s,
+               s32  materia,
+               b32  parva);
+
+/* color texturae e longinquo leniter legitur (StatuaMateria
+ * .procul_lenis). Redde: ut statua_structor_materia_ubique */
+b32
+statua_structor_materia_procul_lenis (
+    StatuaStructor* s,
+               s32  materia,
+               b32  lenis);
+
 /*
  * statua_structor_materia_ubique - res quae etiam extra terram
  * propinquam pingitur (StatuaMateria.ubique): aves procul visae.

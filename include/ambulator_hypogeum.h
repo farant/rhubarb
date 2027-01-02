@@ -29,12 +29,17 @@
 #include "bibliotheca_rerum.h"
 #include "eventus.h"
 #include "harena_descensus.h"
+#include "harena_descensus_pictura.h"
+#include "harena_lumen.h"
 #include "harena_mores.h"
 #include "moderamen.h"
+#include "moderamen_tactile.h"
+#include "opifices.h"
 #include "pictrix.h"
 #include "piscina.h"
 #include "possessiones.h"
 #include "pugna.h"
+#include "sermo_mercatoris.h"
 #include "sonus_ambiens.h"
 #include "statua_locatae.h"
 #include "statua_pictrix.h"
@@ -52,7 +57,7 @@ nomen structura {
       constans HarenaMercesMores* mercium;
       constans HarenaIactusMores* iactuum;
     constans HarenaElementaMores* elementorum;
-             constans ArtesMores* artium;
+       constans ExperientiaMores* artium;
 } AmbulatorHypogeumMores;
 
 /* @sonus: exitus ludi iam apertus, aut NIHIL (tacet). NIHIL: figurae
@@ -84,11 +89,56 @@ ambulator_hypogeum_notitia (
              AmbulatorHypogeum* h,
      constans ModeramenNotitia* notitia);
 
+/* DIGITI IN VITRO, quoque gradu: bullas quas hypogeum nunc poscit in @t
+ * ponit (harena_tactus.h). @valet: monita et chartae pro digitis;
+ * @pictura: antrum picturam suam habet, ergo "Picture" stat */
+vacuum
+ambulator_hypogeum_tactum_ponere (
+    AmbulatorHypogeum* h,
+     ModeramenTactile* t,
+                  b32  valet,
+                  b32  pictura);
+
+/* ubi ictus digiti in tabulam cadant: ambulator_hypogeum_tangere */
+constans TabulaPixelorum*
+ambulator_hypogeum_scriptura (
+    constans AmbulatorHypogeum* h);
+
+/* ictus extra bullas, in pixelis scripturae: ars aut charta tacta */
+vacuum
+ambulator_hypogeum_tangere (
+    AmbulatorHypogeum* h,
+                  s32  x,
+                  s32  y);
+
 /* sine lusore: persona ipsa pugnat et descendit (probationes) */
 vacuum
 ambulator_hypogeum_automaton_ponere (
     AmbulatorHypogeum* h,
                   b32  automaton);
+
+/* mercator castrorum loquitur: idem sermo qui foris, vocantis. NIHIL:
+ * tacet. Eruditionem vocans ipse ponit */
+vacuum
+ambulator_hypogeum_sermonem_ponere (
+    AmbulatorHypogeum* h,
+      SermoMercatoris* sermo);
+
+/* quod ludus hypogeo addit (scidulae):  post gradum quemque,
+ * : VERUM cum solum mutatum est;  in scaenam soli
+ * soliti */
+nomen vacuum (*AmbulatorHypogeumGradus)(
+                      vacuum* contextus,
+    constans HarenaDescensus* descensus,
+              constans Pugna* pugna,
+                         b32  locus_novus);
+
+vacuum
+ambulator_hypogeum_additum_ponere (
+          AmbulatorHypogeum* h,
+    AmbulatorHypogeumGradus  gradus,
+         HarenaAdditumLocat  locat,
+                     vacuum* contextus);
 
 /* persona foras est: musica hypogei desinit (sonus ambulatoris est) */
 vacuum
@@ -110,6 +160,18 @@ b32
 ambulator_hypogeum_artes_mutatae (
     AmbulatorHypogeum* h);
 
+/* LUX VERA (harena_lumen.h), extra quadrum: @accensum FALSUM pictura
+ * vetus. Prima accensio machinam lucis creat (memoriam et apparatus):
+ * ante primum quadrum hypogei fiat. @opifices: NIHIL licet; iidem
+ * semper. Redde: VERUM si lux vera iam valet */
+b32
+ambulator_hypogeum_lumen_ponere (
+    AmbulatorHypogeum* h,
+              Pictrix* pictrix,
+             Opifices* opifices,
+                  b32  accensum,
+                  f32  claritas);
+
 /* inter pictrix_quadrum_incipere et praesentare */
 b32
 ambulator_hypogeum_pingere (
@@ -120,6 +182,16 @@ ambulator_hypogeum_pingere (
 /* quadri ultimi: harena_picturae_numeri */
 constans StatuaPictrixNumeri*
 ambulator_hypogeum_numeri (
+    constans AmbulatorHypogeum* h);
+
+/* NIHIL: lux vera nondum creata est */
+/* post pictrix_restituere */
+vacuum
+ambulator_hypogeum_lumen_restituere (
+    AmbulatorHypogeum* h);
+
+constans HarenaLuminisNumeri*
+ambulator_hypogeum_luminis_numeri (
     constans AmbulatorHypogeum* h);
 
 /* pars aquae in loco, ad stratum rivi; 0 siccum */

@@ -99,6 +99,37 @@ _index (
         + (memoriae_index)cella_x;
 }
 
+/* tegmen quod corpori notum solum est */
+interior b32
+_in_tegmine (
+    constans MundusSolum* s,
+          memoriae_index  cella)
+{
+    redde s->tegmina && s->pedes_noti
+        && s->tegmina[cella] > MUNDUS_TEGMEN_NULLUM
+        && s->tegmina[cella] <= s->pedes + s->limen
+        && (   s->genera[cella] == (i8)MUNDUS_SOLUM_NIHIL
+            || s->tegmina[cella] > s->altitudines[cella]);
+}
+
+interior MundusSoliGenus
+_genus_cellae (
+    constans MundusSolum* s,
+          memoriae_index  cella)
+{
+    redde _in_tegmine(s, cella) ? MUNDUS_SOLUM_GRESSIBILE
+        : (MundusSoliGenus)s->genera[cella];
+}
+
+interior f32
+_altitudo_cellae (
+    constans MundusSolum* s,
+          memoriae_index  cella)
+{
+    redde _in_tegmine(s, cella) ? s->tegmina[cella]
+        : s->altitudines[cella];
+}
+
 interior b32
 _gressibilis (
     constans MundusSolum* s,
@@ -106,7 +137,7 @@ _gressibilis (
                      s32  cella_z)
 {
     redde _intra(s, cella_x, cella_z)
-        && s->genera[_index(s, cella_x, cella_z)]
+        && _genus_cellae(s, _index(s, cella_x, cella_z))
             == MUNDUS_SOLUM_GRESSIBILE;
 }
 
@@ -355,7 +386,7 @@ mundus_solum_genus (
     {
         redde MUNDUS_SOLUM_NIHIL;
     }
-    redde (MundusSoliGenus)s->genera[_index(s, cella_x, cella_z)];
+    redde _genus_cellae(s, _index(s, cella_x, cella_z));
 }
 
 /* altitudo cellae vicinae si gressibilis et gradu ab 'basis'
@@ -374,7 +405,7 @@ _altitudo_iuncta (
     {
         redde basis;
     }
-    a            = s->altitudines[_index(s, cella_x, cella_z)];
+    a            = _altitudo_cellae(s, _index(s, cella_x, cella_z));
     differentia  = a > basis ? a - basis : basis - a;
     redde differentia <= MUNDUS_ASCENSUS_MAXIMUS ? a : basis;
 }
@@ -410,7 +441,7 @@ mundus_solum_altitudo (
     {
         redde FALSUM;
     }
-    basis = s->altitudines[_index(s, cella_x, cella_z)];
+    basis = _altitudo_cellae(s, _index(s, cella_x, cella_z));
     /* coordinatae in craticula centrorum */
     reticuli_x  = (x - s->origo_x) * (f32)MUNDUS_CELLAE_PER_UNITATEM
         - 0.5f;
@@ -426,6 +457,36 @@ mundus_solum_altitudo (
     a11     = _altitudo_iuncta(s, x0 + I, z0 + I, basis);
     *y = (a00 * (1.0f - pars_x) + a10 * pars_x) * (1.0f - pars_z)
         + (a01 * (1.0f - pars_x) + a11 * pars_x) * pars_z;
+    redde VERUM;
+}
+
+b32
+mundus_solum_lamina (
+    constans MundusSolum* s,
+                     f32  x,
+                     f32  z,
+                     f32* y)
+{
+    s32 cella_x;
+    s32 cella_z;
+    f32 lamina;
+
+    si (!s || !s->tegmina || !y)
+    {
+        redde FALSUM;
+    }
+    cella_x = _cella(x, s->origo_x);
+    cella_z = _cella(z, s->origo_z);
+    si (!_intra(s, cella_x, cella_z))
+    {
+        redde FALSUM;
+    }
+    lamina = s->tegmina[_index(s, cella_x, cella_z)];
+    si (!(lamina > MUNDUS_TEGMEN_NULLUM))
+    {
+        redde FALSUM;
+    }
+    *y = lamina;
     redde VERUM;
 }
 
@@ -446,12 +507,12 @@ mundus_solum_summum (
     cella_x = _cella(x, s->origo_x);
     cella_z = _cella(z, s->origo_z);
     si (   !_intra(s, cella_x, cella_z)
-        || s->genera[_index(s, cella_x, cella_z)]
-               == (i8)MUNDUS_SOLUM_NIHIL)
+        || _genus_cellae(s, _index(s, cella_x, cella_z))
+               == MUNDUS_SOLUM_NIHIL)
     {
         redde FALSUM;
     }
-    *y = s->altitudines[_index(s, cella_x, cella_z)];
+    *y = _altitudo_cellae(s, _index(s, cella_x, cella_z));
     redde VERUM;
 }
 
@@ -483,7 +544,7 @@ mundus_solum_stare (
     {
         redde FALSUM;
     }
-    basis    = s->altitudines[_index(s, cella_x, cella_z)];
+    basis    = _altitudo_cellae(s, _index(s, cella_x, cella_z));
     ambitus  = (s32)ceil((f64)(radius
         * (f32)MUNDUS_CELLAE_PER_UNITATEM)) + I;
     per (j = cella_z - ambitus; j <= cella_z + ambitus; j++)
@@ -508,7 +569,7 @@ mundus_solum_stare (
             {
                 redde FALSUM;
             }
-            differentia = s->altitudines[_index(s, i, j)] - basis;
+            differentia = _altitudo_cellae(s, _index(s, i, j)) - basis;
             si (differentia < 0.0f)
             {
                 differentia = -differentia;
@@ -566,7 +627,7 @@ mundus_solum_patet (
             {
                 redde FALSUM;
             }
-            genus = (MundusSoliGenus)s->genera[_index(s, i, j)];
+            genus = _genus_cellae(s, _index(s, i, j));
             si (genus == MUNDUS_SOLUM_GRESSIBILE)
             {
                 margo = MUNDUS_ASCENSUS_MAXIMUS;
@@ -584,7 +645,7 @@ mundus_solum_patet (
             {
                 redde FALSUM;
             }
-            si (s->altitudines[_index(s, i, j)] > y + margo)
+            si (_altitudo_cellae(s, _index(s, i, j)) > y + margo)
             {
                 redde FALSUM;
             }
@@ -611,14 +672,14 @@ mundus_solum_aqua (
     cella_x = _cella(x, s->origo_x);
     cella_z = _cella(z, s->origo_z);
     si (   !_intra(s, cella_x, cella_z)
-        || s->genera[_index(s, cella_x, cella_z)]
-               != (i8)MUNDUS_SOLUM_AQUA)
+        || _genus_cellae(s, _index(s, cella_x, cella_z))
+               != MUNDUS_SOLUM_AQUA)
     {
         redde FALSUM;
     }
     si (superficies)
     {
-        *superficies = s->altitudines[_index(s, cella_x, cella_z)];
+        *superficies = _altitudo_cellae(s, _index(s, cella_x, cella_z));
     }
     si (fundus)
     {
@@ -675,10 +736,10 @@ mundus_solum_natandi (
             {
                 redde FALSUM;
             }
-            genus = (MundusSoliGenus)s->genera[_index(s, i, j)];
+            genus = _genus_cellae(s, _index(s, i, j));
             si (genus == MUNDUS_SOLUM_AQUA)
             {
-                f32 h = s->altitudines[_index(s, i, j)];
+                f32 h = _altitudo_cellae(s, _index(s, i, j));
 
                 /* lacus altus supra mare: libra eius, non maris */
                 superficies  = h > superficies ? h : superficies;
@@ -690,7 +751,7 @@ mundus_solum_natandi (
             }
             alioquin
             {
-                f32 h = s->altitudines[_index(s, i, j)];
+                f32 h = _altitudo_cellae(s, _index(s, i, j));
 
                 terrae  = !terra || h > terrae ? h : terrae;
                 terra   = VERUM;
@@ -737,8 +798,8 @@ mundus_solum_licet (
     {
         redde FALSUM;
     }
-    differentia = s->altitudines[_index(s, delta_x, delta_z)]
-        - s->altitudines[_index(s, cella_x, cella_z)];
+    differentia = _altitudo_cellae(s, _index(s, delta_x, delta_z))
+        - _altitudo_cellae(s, _index(s, cella_x, cella_z));
     si (differentia < 0.0f)
     {
         differentia = -differentia;
@@ -799,6 +860,173 @@ mundus_solum_initium (
 hic_manens constans s32 VICINI[VIII] = {
     1, 0, -1, 0, 0, 1, 0, -1
 };
+
+#define PROXIMI_PASSUS  0.5f      /* inter anulos et inter cellas */
+#define EXITUS_LATUS    XXXIII    /* octo unitates utrimque */
+#define EXITUS_MEDIUM   XVI
+#define GRADUS_EXITUS   0.6f      /* inter cellas: clivus vere ambulandus */
+#define APERTI_PASSUS   VI        /* tres unitates */
+
+/* ab (x, z) ambulando usque ad marginem quadrati exitur */
+interior b32
+_exitur (
+    constans MundusSolum* s,
+                     f32  x,
+                     f32  z,
+                     f32  radius)
+{
+     i8 visa[EXITUS_LATUS * EXITUS_LATUS];
+    s32 agmen[EXITUS_LATUS * EXITUS_LATUS];
+    s32 caput = ZEPHYRUM;
+    s32 cauda = I;
+
+    memset(visa, ZEPHYRUM, magnitudo(visa));
+    agmen[ZEPHYRUM] = EXITUS_MEDIUM * EXITUS_LATUS
+        + EXITUS_MEDIUM;
+    visa[agmen[ZEPHYRUM]] = I;
+    dum (caput < cauda)
+    {
+        s32 q    = agmen[caput++];
+        s32 a    = q % EXITUS_LATUS;
+        s32 b    = q / EXITUS_LATUS;
+        f32 a_x  = x + (f32)(a - EXITUS_MEDIUM) * PROXIMI_PASSUS;
+        f32 a_z  = z + (f32)(b - EXITUS_MEDIUM) * PROXIMI_PASSUS;
+        f32 y    = 0.0f;
+        s32 d;
+
+        si (   a == ZEPHYRUM || b == ZEPHYRUM
+            || a == EXITUS_LATUS - I || b == EXITUS_LATUS - I)
+        {
+            redde VERUM;
+        }
+        (vacuum)mundus_solum_altitudo(s, a_x, a_z, &y);
+        per (d = ZEPHYRUM; d < VIII; d += II)
+        {
+            s32 p    = q + VICINI[d] + VICINI[d + I] * EXITUS_LATUS;
+            f32 p_x  = a_x + (f32)VICINI[d] * PROXIMI_PASSUS;
+            f32 p_z  = a_z + (f32)VICINI[d + I] * PROXIMI_PASSUS;
+            f32 h    = 0.0f;
+
+            si (   !visa[p]
+                && mundus_solum_stare(s, p_x, p_z, radius)
+                && mundus_solum_altitudo(s, p_x, p_z, &h)
+                && fabs((f64)(h - y)) < GRADUS_EXITUS)
+            {
+                visa[p]         = I;
+                agmen[cauda++]  = p;
+            }
+        }
+    }
+    redde FALSUM;
+}
+
+/* circum (x, z) spatium patet: in directiones saltem IV ex VIII
+ * APERTI_LONGE recte ambulatur. Rima obliqua exitum habet, sed
+ * ambulans eum vix invenit */
+interior b32
+_apertum (
+    constans MundusSolum* s,
+                     f32  x,
+                     f32  z,
+                     f32  radius)
+{
+    i32 patent = ZEPHYRUM;
+    i32 k;
+
+    per (k = ZEPHYRUM; k < VIII; k++)
+    {
+        f64 angulus  = (f64)k * 2.0 * 3.14159265358979 / 8.0;
+        f32 d_x      = (f32)sin(angulus) * PROXIMI_PASSUS;
+        f32 d_z      = (f32)cos(angulus) * PROXIMI_PASSUS;
+        f32 y        = 0.0f;
+        f32 h        = 0.0f;
+        i32 j;
+
+        (vacuum)mundus_solum_altitudo(s, x, z, &y);
+        per (j = I; j <= APERTI_PASSUS; j++)
+        {
+            f32 p_x = x + d_x * (f32)j;
+            f32 p_z = z + d_z * (f32)j;
+
+            si (   !mundus_solum_stare(s, p_x, p_z, radius)
+                || !mundus_solum_altitudo(s, p_x, p_z, &h)
+                || fabs((f64)(h - y)) >= GRADUS_EXITUS)
+            {
+                frange;
+            }
+            y = h;
+        }
+        patent += j > APERTI_PASSUS ? I : ZEPHYRUM;
+    }
+    redde patent >= IV;
+}
+
+b32
+mundus_solum_proximum (
+    constans MundusSolum* s,
+                     f32  radius,
+                     f32* x,
+                     f32* z)
+{
+    f32 clausus_x  = 0.0f;
+    f32 clausus_z  = 0.0f;
+    b32 clausus    = FALSUM;
+    b32 exitus     = FALSUM;
+    i32 anulus;
+
+    si (!s || !s->genera || !x || !z)
+    {
+        redde FALSUM;
+    }
+    per (anulus = ZEPHYRUM;
+         (f32)anulus * PROXIMI_PASSUS <= MUNDUS_SOLUM_PROXIMUM;
+         anulus++)
+    {
+        /* puncta in anulo fere semiunitate distant */
+        i32 n = anulus * VII + I;
+        f32 r = (f32)anulus * PROXIMI_PASSUS;
+        i32 k;
+
+        per (k = ZEPHYRUM; k < n; k++)
+        {
+            f64 angulus  = (f64)k * 2.0 * 3.14159265358979 / (f64)n;
+            f32 p_x      = *x + (f32)sin(angulus) * r;
+            f32 p_z      = *z + (f32)cos(angulus) * r;
+
+            si (!mundus_solum_stare(s, p_x, p_z, radius))
+            {
+                perge;
+            }
+            si (   _apertum(s, p_x, p_z, radius)
+                && _exitur(s, p_x, p_z, radius))
+            {
+                *x = p_x;
+                *z = p_z;
+                redde VERUM;
+            }
+            /* minus bonum: primum unde saltem exitur, aut primum */
+            si (!exitus && _exitur(s, p_x, p_z, radius))
+            {
+                exitus     = VERUM;
+                clausus    = VERUM;
+                clausus_x  = p_x;
+                clausus_z  = p_z;
+            }
+            si (!clausus)
+            {
+                clausus    = VERUM;
+                clausus_x  = p_x;
+                clausus_z  = p_z;
+            }
+        }
+    }
+    si (clausus)
+    {
+        *x = clausus_x;
+        *z = clausus_z;
+    }
+    redde clausus;
+}
 
 i32
 mundus_solum_attingere (
@@ -1015,4 +1243,24 @@ mundus_solum_murus (
     murus->normalis_z  = normalis_z;
     murus->distantia   = proxima;
     redde VERUM;
+}
+
+MundusSolum
+mundus_solum_corporis (
+    constans MundusSolum* s,
+                     f32  y,
+                     f32  limen)
+{
+    MundusSolum copia;
+
+    si (!s)
+    {
+        memset(&copia, ZEPHYRUM, magnitudo(copia));
+        redde copia;
+    }
+    copia             = *s;
+    copia.pedes_noti  = VERUM;
+    copia.pedes       = y;
+    copia.limen       = limen;
+    redde copia;
 }

@@ -8,7 +8,8 @@
  * SERVATUR in plagula sua (ludus_servatus.h): campus quisque valor
  * tabulae propriae est, ergo campus postea additus plagulas veteres
  * non frangit. Plagula laesa aut ab alio ludo tenta non tangitur:
- * NIHIL redditur et ludus sine servando currit.
+ * NIHIL redditur et ludus sine servando currit. Plagula sana,
+ * antequam aperitur, transcribitur (ludus_exemplaria.h).
  *
  * PARS NOVA: membrum in Possessiones, valor in
  * VALORES, linea in _legere et in possessiones_servare; deinde
@@ -26,8 +27,11 @@
 /* <aedilis corpus="lib/possessiones.c"/> */
 
 #include "artes.h"
+#include "charta_notitia.h"
+#include "circuli_nota.h"
 #include "eruditio.h"
 #include "latina.h"
+#include "ludus_exemplaria.h"
 #include "ludus_servatus.h"
 #include "peculium.h"
 #include "piscina.h"
@@ -44,8 +48,13 @@
  * (possessiones.ictus) iuncti: plagula IV sine ictu esse potest; VI:
  * tempus; VII: eruditio; VIII: lapides scripti mundi
  * (possessiones.stelae); IX: locus in insula nova
- * (possessiones.locus_insulae) */
-#define POSSESSIONES_GRADUS  IX
+ * (possessiones.locus_insulae); X: quid in charta notum sit
+ * (possessiones.charta, possessiones.charta_insulae); XI: optima in
+ * circulis undae (possessiones.circuli); XII: experientia in gradum
+ * proximum (possessiones.experientia; gradus ipse in
+ * possessiones.artes est); XIII: ornatus personae
+ * (possessiones.ornatus) */
+#define POSSESSIONES_GRADUS  XIII
 
 /* ubi lusor in mundo ultimum stetit. Centesimae et gradus integri: idem
  * locus eandem lineam dat */
@@ -56,6 +65,8 @@ nomen structura {
     s32 x;           /* centesimae */
     s32 z;
     s32 gyrus;       /* oculi, gradus 0..359 */
+    s32 oppidum;     /* I: oppidum iam stabat cum locus notatus est;
+                      * ZEPHYRUM: servatum prius, aut extra oppidum */
 } PossessionesLocus;
 
 #define POSSESSIONES_DIEI_MINUTAE  1440u
@@ -85,6 +96,11 @@ nomen structura {
           StelaeNotae stelae;      /* quae littera in quo lapide */
     PossessionesLocus locus_insulae;   /* in insula nova; locus: in
                             * vetere (ambulator_mundi.h) */
+        ChartaMemoria charta;          /* quid in insula vetere notum */
+        ChartaMemoria charta_insulae;  /* et in nova */
+          CirculiNota circuli;         /* optima in circulis undae */
+                  s32 ornatus;         /* I: ornatus personae mutatus
+                            * (ornatus_lusoris.h); ZEPHYRUM: ut facta */
 } Possessiones;
 
 nomen structura PossessionesServatae PossessionesServatae;   /* opacum */
@@ -115,6 +131,25 @@ possessiones_inspicere (
         constans character* via,
     PossessionesConspectus* conspectus);
 
+nomen structura {
+     LudusExemplarInventio inventio;
+                 character via[LUDUS_SERVATUS_VIA_MAXIMA + LXIV];
+    PossessionesConspectus visum;      /* solum si INVENTUM */
+} PossessionesExemplar;
+
+/* servatum laesum: exemplar novissimum quod totum legitur
+ * (ludus_exemplaria.h). Nihil mutatur */
+vacuum
+possessiones_exemplar_quaerere (
+      constans character* via,
+    PossessionesExemplar* exemplar);
+
+/* exemplar quod homo accepit servatum fit; laesum iuxta manet */
+LudusRestitutio
+possessiones_restituere (
+               constans character* via,
+    constans PossessionesExemplar* exemplar);
+
 /* plagulam aperire, aut creare, et in @p legere. NIHIL: @p vacuum est
  * et @status causam dicit */
 PossessionesServatae*
@@ -123,6 +158,13 @@ possessiones_aperire (
                Piscina* piscina,
           Possessiones* p,
    LudusServatusStatus* status);
+
+/* exemplar quod ante aperturam factum est (ludus_exemplar_condere):
+ * FRACTUM homini in actis dicendum est, ludus tamen pergit. NIHIL
+ * tolerat */
+LudusExemplarConditio
+possessiones_exemplar_conditio (
+    constans PossessionesServatae* s);
 
 /* VERUM: linea artium, arcus aut ictuum in plagula laesa est aut
  * versionis novioris.

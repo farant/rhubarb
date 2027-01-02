@@ -1,0 +1,35 @@
+<interrogationes unitas="artus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make a hand reach a point, such as a door handle or a rope?
+    <responsum symbolum="artus_bracchium_tendere">Work out the posture, then
+      call artus_bracchium_tendere with the point and a weight that grows
+      from 0 to 1 over a few frames. Bones keep their length, and the
+      elbow keeps pointing where it pointed. It returns FALSUM when the
+      point is out of reach.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I put both feet of a figure on stairs or a slope?
+    <responsum symbolum="artus_solo_aptare">Call artus_solo_aptare with the
+      height of the ground under each foot. The body sinks to the lower
+      foot and the other knee bends. With the normals of the ground the
+      soles tilt too.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how does this differ from membrum_flexum?
+    <responsum symbolum="artus_bracchium_tendere artus_crus_ponere">membrum_flexum
+      solves two bones and knows no figure. artus applies it to a whole
+      figure: it finds the joints, turns the parts with everything that
+      hangs on them and keeps to the limits.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I keep a figure from looking as if it would fall over?
+    <responsum symbolum="artus_libram_tenere">Call artus_libram_tenere after
+      the other corrections. It shifts the hips until the weight is above
+      the standing feet; the feet stay put.</responsum>
+  </interrogatio>
+
+</interrogationes>

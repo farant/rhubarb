@@ -25,6 +25,8 @@
 #include "harena_bellum.h"
 #include "harena_carrus.h"
 #include "harena_circus.h"
+#include "harena_furtum.h"
+#include "harena_turba.h"
 #include "harena_vorago.h"
 #include "harena_vorago_voces.h"
 #include "harena_hypogeum.h"
@@ -32,6 +34,7 @@
 #include "harena_saltus.h"
 #include "piscina.h"
 #include "pugna.h"
+#include "scaena_sermonis_tabula.h"
 #include "tabula_pixelorum.h"
 
 #define HARENA_SCRIPTURAE_LATITUDO  320u
@@ -43,6 +46,9 @@ nomen structura {
                 b32  tacet;       /* alia tabula patet: monita et
                                    * charta omittuntur */
                 b32 pausa;       /* monita omittuntur */
+                b32 tactus;      /* bullae in vitro: monita pro digitis
+                                  * (harena_tactus.h), charta sub
+                                  * cordibus */
                 s32 vitae_visae[GIGANTES_MAXIMI];
                                   /* gigantum: lente sequuntur. Vocans
                                    * vitas eorum initio ponit */
@@ -54,6 +60,15 @@ harena_scriptura_linea (
         HarenaScriptura* s,
                     i32  y,
                     b32  medium,
+                    i32  color,
+     constans character* textus);
+
+/* textus cum umbra ubicumque */
+vacuum
+harena_scriptura_textum (
+        HarenaScriptura* s,
+                    i32  x,
+                    i32  y,
                     i32  color,
      constans character* textus);
 
@@ -111,6 +126,11 @@ harena_scripturae_vis_circi (
     constans HarenaCircus* circus,
                       i32  adventus);
 
+i32
+harena_scripturae_vis_furti (
+    constans HarenaFurtum* furtum,
+                      i32  adventus);
+
 /* solum voraginis; @merces NIHIL licet */
 vacuum
 harena_scriptura_vorago (
@@ -130,6 +150,14 @@ harena_scriptura_vocem (
                    s32  x,
                    s32  y);
 
+/* scaena belli: ceteris omissis haec sola scribuntur. @fenestella:
+ * ubi effigies loquentis postea ponatur */
+vacuum
+harena_scriptura_scaenam (
+             HarenaScriptura* s,
+     constans ScaenaSermonis* scaena,
+    ScaenaSermonisFenestella* fenestella);
+
 /* solum belli; @merces NIHIL licet */
 vacuum
 harena_scriptura_bellum (
@@ -144,6 +172,22 @@ i32
 harena_scripturae_vis_belli (
     constans HarenaBellum* bellum,
                       i32  adventus);
+
+/* solum turbae: horologium, linea luminum, victi, chartae auctuum,
+ * gigas; @merces NIHIL licet */
+vacuum
+harena_scriptura_turba (
+               HarenaScriptura* s,
+          constans HarenaTurba* turba,
+                constans Pugna* p,
+         constans HarenaMerces* merces,
+    constans HarenaMercesMores* mercium,
+                           i32  adventus);
+
+i32
+harena_scripturae_vis_turbae (
+    constans HarenaTurba* turba,
+                     i32  adventus);
 
 i32
 harena_scripturae_vis_voraginis (
@@ -186,5 +230,18 @@ harena_scripturae_vis (
     constans HarenaHypogeum* h,
       constans HarenaSaltus* saltus,
                         i32  adventus);
+
+/* textus medius in summo: sub bullis in vitro, si patent */
+i32
+harena_scriptura_summum (
+    constans HarenaScriptura* s,
+                         i32  y);
+
+/* charta auctus in loco tabulae; oblatorum si nulla */
+i32
+harena_scriptura_charta (
+    constans HarenaTurba* turba,
+                     s32  x,
+                     s32  y);
 
 #endif /* HARENA_SCRIPTURA_H */

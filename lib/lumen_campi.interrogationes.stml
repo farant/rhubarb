@@ -1,0 +1,21 @@
+<interrogationes unitas="lumen_campi">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I give a campfire or a street lamp real light outdoors?
+    <responsum symbolum="lumen_campi_fontes_ponere lumen_campi_accendere" via="lib/lumen_campi.c">Give
+      lumen_campi_fontes_ponere the list of flames (place, colour,
+      radius, flame size, kind of flicker), and call
+      lumen_campi_accendere each frame before the scene with the parts
+      of the scene list that stand still. By day (nox 0) it leaves the
+      light alone and builds nothing.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why are there two bounced light grids outdoors?
+    <responsum symbolum="CALESCENTIA" via="lib/lumen_campi.c">The box
+      travels with the player in steps of four units. The new box warms
+      up unseen for a few frames in the second grid, and only then do
+      the two change places, so the light never jumps.</responsum>
+  </interrogatio>
+
+</interrogationes>

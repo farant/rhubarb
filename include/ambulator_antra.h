@@ -23,6 +23,7 @@
 #include "piscina.h"
 #include "statua.h"
 #include "statua_pictura.h"
+#include "quaestio_operis.h"
 #include "terrenum.h"
 
 #define AMBULATOR_ANTRA_FORMAE  III
@@ -42,6 +43,10 @@ nomen structura {
            StatuaLocata  picturae[ANTRA_VICINA];
         constans Statua* gressus[ANTRA_VICINA];
                     i32  numerus;
+    /* cella quae nunc per quadra examinatur */
+                    b32 quaeritur;
+         AntrumQuaestio quaestio;
+         QuaestioOperis opus;
 } AmbulatorAntra;
 
 /* FALSUM: memoria deest, ora nulla */

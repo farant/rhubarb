@@ -75,6 +75,8 @@ nomen structura {
                         i32 alienorum;
     i32 operum_petita;    /* ultima opera_dare: quot pingenda, etiam
                            * ultra TERRENUM_TESSERAE_OPERA_MAXIMA */
+                        b32 tenentur;         /* formas opus alienum legit: situs
+                           * dimissi nondum delentur */
 } AmbulatorCastella;
 
 /* @operarii: fila operibus situum (0: opus in mittendo perficitur).
@@ -208,5 +210,11 @@ ambulator_castella_proximum (
                        f32  z,
                        s64* locus_x,
                        s64* locus_z);
+
+/* opera murorum in commentario notare (commentarius.h) */
+vacuum
+ambulator_castella_commentarium_ponere (
+    AmbulatorCastella* c,
+         Commentarius* commentarius);
 
 #endif /* AMBULATOR_CASTELLA_H */

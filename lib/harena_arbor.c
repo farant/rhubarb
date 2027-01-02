@@ -8,6 +8,9 @@
 #define BACULI_LIMEN      0.6f
 #define REPETITIO_MORA    XX
 #define REPETITIO_GRADUS  III
+#define LINEA_LATITUDO    C          /* experientiae pixela */
+#define LINEA_ALTITUDO    III
+#define CANDET            0.8f       /* secundae post gradum novum */
 
 vacuum
 harena_arborem_aperire (
@@ -277,40 +280,101 @@ harena_arbor_nuntiare (
 
 b32
 harena_arbor_victos_curare (
-          ArtesPraemium* p,
-                  Artes* artes,
-    constans ArtesMores* mores,
-           HarenaMerces* merces)
+             ExperientiaVisus* visus,
+                        Artes* artes,
+    constans ExperientiaMores* mores,
+                 HarenaMerces* merces,
+                          f32  dt)
 {
-    b32 data = FALSUM;
-    i32 k;
+    s32 prior       = experientia_gradus(artes);
+    b32 servandae   = experientia_curare(visus, artes, mores,
+        merces->victi, dt);
 
-    per (k = ZEPHYRUM; k < (i32)ARTES_VICTI; k++)
+    /* gradus novus auditur, ut res empta */
+    merces->emit = merces->emit || experientia_gradus(artes) > prior;
+    redde servandae;
+}
+
+interior vacuum
+_campum (
+    HarenaScriptura* s,
+                i32  x,
+                i32  y,
+                i32  latitudo,
+                i32  altitudo,
+                i32  color)
+{
+    i32 i;
+    i32 j;
+
+    per (j = ZEPHYRUM; j < altitudo; j++)
     {
-        per (; merces->victi[k] > ZEPHYRUM; merces->victi[k]--)
+        per (i = ZEPHYRUM; i < latitudo; i++)
         {
-            data = artes_praemium_dare(p, artes, mores, (ArtesVictus)k)
-                || data;
+            tabula_pixelorum_ponere_pixelum(s->tabula, x + i, y + j,
+                color);
         }
     }
-    redde data;
+}
+
+/* gradus novus: linea primum candet, deinde aurea fit */
+interior i32
+_lineae_color (
+    constans ExperientiaVisus* visus)
+{
+    f32 nova = (visus->nuntius - (EXPERIENTIAE_NUNTIUS - CANDET))
+        / CANDET;
+    i32 lux = nova > 0.0f ? (i32)(nova * 175.0f) : ZEPHYRUM;
+
+    redde RGB(CCLV, CCX + lux * XLV / 175u, LXXX + lux);
 }
 
 vacuum
-harena_arbor_praemium_nuntiare (
-    constans ArtesPraemium* p,
-        constans character* monitum,
-           HarenaScriptura* s)
+harena_arbor_experientiam_pingere (
+    constans ExperientiaVisus* visus,
+               constans Artes* artes,
+           constans character* monitum,
+                          i32  y,
+              HarenaScriptura* s)
 {
-    character textus[ARTES_PRAEMII_TEXTUS];
+    character textus[EXPERIENTIAE_TEXTUS];
+          i32 supra  = y == HARENA_EXPERIENTIA_SUMMA ? XXVI
+              : y == HARENA_EXPERIENTIA_BELLI ? LXIV
+              : CXXXIX;                         /* nuntius */
+          i32 x      = (HARENA_SCRIPTURAE_LATITUDO - LINEA_LATITUDO)
+              / II;
+          i32 aurum  = RGB(CCLV, CCXX, CXX);
+          s32 gradus;
+          f32 pars;
+          i32 longitudo;
 
-    si (p->restat <= 0.0f || s->tacet)
+    si (visus->restat <= 0.0f || s->tacet)
     {
         redde;
     }
-    artes_praemii_textus(p, textus);
-    harena_scriptura_linea(s, XXII, VERUM, RGB(CCLV, CCXX, CXX),
-        textus);
-    harena_scriptura_linea(s, XXXIII, VERUM, RGB(CCL, CCL, CCXL),
+    y = harena_scriptura_summum(s, y);
+    /* linea tarda: gradum monstrat quem ipsa iam attigit */
+    gradus  = (s32)(visus->plenitudo + 0.004f);
+    pars    = visus->plenitudo - (f32)gradus;
+    pars    = pars < 0.0f ? 0.0f : pars;
+    sprintf(textus, "Level %d", gradus);
+    harena_scriptura_textum(s, x, y - X, aurum, textus);
+    sprintf(textus, "+%d XP", visus->additum);
+    longitudo = (i32)strlen(textus) * VI;
+    harena_scriptura_textum(s, x + LINEA_LATITUDO - longitudo, y
+        - X, RGB(CCL, CCL, CCXL), textus);
+    _campum(s, x - I, y - I, LINEA_LATITUDO + II, LINEA_ALTITUDO
+        + II, RGB(X, XIV, XX));
+    _campum(s, x, y, LINEA_LATITUDO, LINEA_ALTITUDO, RGB(LX,
+        LXXII, LXXXVI));
+    _campum(s, x, y, (i32)(pars * (f32)LINEA_LATITUDO + 0.5f),
+        LINEA_ALTITUDO, _lineae_color(visus));
+    si (visus->nuntius <= 0.0f)
+    {
+        redde;
+    }
+    experientia_textus(visus, artes, textus);
+    harena_scriptura_linea(s, supra, VERUM, aurum, textus);
+    harena_scriptura_linea(s, supra + XI, VERUM, RGB(CCL, CCL, CCXL),
         monitum);
 }

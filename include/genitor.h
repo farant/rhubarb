@@ -112,6 +112,9 @@ nomen structura {
     i32 semen;                              /* 0 ..
                                              * GENITOR_SEMEN_MAXIMUM */
     f32 tempus_anni;                        /* [0, 4) */
+    /* tabulae iam paratae (color, normales, physica): genitores
+     * graniti eas sumunt nec novas generant. NIHIL: generant */
+    constans Imago* texturae;
 } GenitorPetitio;
 
 /* petitio iam coacta (valores intra fines, tempus in [0, 4)) */

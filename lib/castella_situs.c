@@ -2,6 +2,7 @@
 
 #include "castella_situs.h"
 #include "statua_copia.h"
+#include "statua_textus.h"
 #include "castella_herbae.h"
 #include "muri_statua.h"
 #include "castella_terra.h"
@@ -677,6 +678,7 @@ castella_situs_statuas_struere (
             redde NIHIL;
         }
         statua_positura(s->picturae[i], -I, 0.0f, s->matrices[i]);
+        (vacuum)statua_texere(s->picturae[i], piscina);
     }
     piscina_destruere(labor);
     redde s;
@@ -787,6 +789,28 @@ castella_situs_index_statuas_parare (
     index->statuarum  = *praecepta;
     index->statuae    = VERUM;
     redde VERUM;
+}
+
+vacuum
+castella_situs_index_commentarium_ponere (
+     CastellaSitusIndex* index,
+           Commentarius* commentarius,
+     constans character* titulus)
+{
+    si (index && index->opifices)
+    {
+        opifices_opus_nominare(index->opifices, _statuarum_opus,
+            "muros struere");
+        opifices_commentarium_ponere(index->opifices, commentarius,
+            titulus);
+    }
+}
+
+Opifices*
+castella_situs_index_opifices (
+    constans CastellaSitusIndex* index)
+{
+    redde index ? index->opifices : NIHIL;
 }
 
 b32
@@ -1104,7 +1128,8 @@ castella_situs_index_formas (
     {
         redde ZEPHYRUM;
     }
-    memset(regio->formae, ZEPHYRUM, magnitudo(regio->formae));
+    numerus = (s32)terrenum_formas_perpetuas_tenere(regio->formae,
+        TERRENUM_FORMAE_MAXIMAE);
     per (k = ZEPHYRUM; index && k < CASTELLA_SITUS_LOCI
         && numerus < TERRENUM_FORMAE_MAXIMAE; k++)
     {

@@ -274,6 +274,26 @@ terrenum_vivum_prope_curare (
     redde VERUM;
 }
 
+f32
+terrenum_vivum_propinqua_usque (
+    constans TerrenumVivum* v,
+                       f32  x,
+                       f32  z)
+{
+    f32 q[IV];
+    f32 minimum;
+
+    si (!v->tesserae || !terrenum_tesserae_quadratum_vivum(v->tesserae,
+        x, z, &q[ZEPHYRUM], &q[I], &q[II], &q[III]))
+    {
+        redde 0.0f;
+    }
+    minimum = x - q[ZEPHYRUM];
+    minimum = z - q[I] < minimum ? z - q[I] : minimum;
+    minimum = q[II] - x < minimum ? q[II] - x : minimum;
+    redde q[III] - z < minimum ? q[III] - z : minimum;
+}
+
 i32
 terrenum_vivum_opera_pendentia (
     constans TerrenumVivum* v)

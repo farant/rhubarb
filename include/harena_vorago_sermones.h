@@ -31,6 +31,8 @@
 #define HARENA_QUANDO_INGENS      0x40u
 #define HARENA_QUANDO_SOLUS       0x80u    /* nemo parvus superest */
 
+#define HARENA_QUANDO_LUDUS       0x100u   /* castellum in mensa */
+
 /* causae: HarenaVoxCausa; res: HarenaResGenus */
 constans Sermo*
 harena_vorago_sermones (

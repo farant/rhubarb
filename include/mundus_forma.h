@@ -122,4 +122,10 @@ mundus_corpus_locare (
              StatuaLocata* locata,
                   Piscina* piscina);
 
+/* cyclus statuae quem corpus nunc agit; -1: nullus aut NIHIL */
+s32
+mundus_corporis_cyclus (
+    constans MundusCorpus* c,
+     constans MundusForma* forma);
+
 #endif /* MUNDUS_FORMA_H */

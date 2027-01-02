@@ -26,11 +26,17 @@
 #define AURUM     RGB(255, 210, 90)
 #define RUBER     RGB(255, 130, 110)
 #define VIRIDIS   RGB(130, 200, 90)
+#define TITULORUM_X  44
+#define TITULORUM_ALTITUDO  18
 #define LIGNUM    RGB(120, 84, 56)
 #define UMBRA     RGB(20, 24, 32)
 #define CAPSA_NUDA   RGB(38, 46, 58)
 #define CAPSA_CLAUSA RGB(26, 32, 42)
 #define CAPSA_EMPTA  RGB(58, 92, 62)
+
+hic_manens constans character* constans TITULI[ARTES_PAGINAE] = {
+    "Acorn", "Bow", "Melee", "Builds", "Notes"
+};
 
 /* litterae: vide _color */
 hic_manens constans character* constans ICONES[ARTES_NODI] = {
@@ -455,6 +461,7 @@ artes_tabella_agere (
 nomen structura {
     TabulaPixelorum* tabula;
             Piscina* piscina;
+    constans character* (*vertere)(constans character* textus);
 } Penicillus;
 
 interior vacuum
@@ -465,8 +472,13 @@ _textum (
                      i32  color,
      constans character* textus)
 {
-    chorda t = chorda_ex_literis(textus, p->piscina);
+    chorda t;
 
+    si (p->vertere)
+    {
+        textus = p->vertere(textus);
+    }
+    t = chorda_ex_literis(textus, p->piscina);
     tabula_pixelorum_pingere_chordam(p->tabula, x + I, y + I, t, UMBRA);
     tabula_pixelorum_pingere_chordam(p->tabula, x, y, t, color);
 }
@@ -479,6 +491,10 @@ _medium (
                      i32  color,
       constans character* textus)
 {
+    si (p->vertere)
+    {
+        textus = p->vertere(textus);
+    }
     _textum(p, x - (i32)strlen(textus) * LITTERA / II, y, color,
         textus);
 }
@@ -629,8 +645,9 @@ _arborem (
     {
         _capsam(p, t, artes, k);
     }
-    sprintf(textus, "%d of %d points left, shared by all trees",
-        artes_residua(artes, t->lusor), artes_puncta(artes));
+    sprintf(textus, "Level %d: %d of %d points left for all trees",
+        artes->merita + I, artes_residua(artes, t->lusor),
+        artes_puncta(artes));
     _medium(p, LATITUDO / II, XLIX - XXXVI + VI, AURUM, textus);
     /* "Split: three acorns at once": titulus et quid faciat */
     sprintf(descriptio, "%.90s", t->pagina == ARTES_PAGINA_ICTUS
@@ -651,7 +668,7 @@ _arborem (
             quid = "Jump: give it back";
             frange;
         casus ARTES_PAUPER:
-            quid = "Too few points: beat a boss, or give one back";
+            quid = "Too few points: level up, or give one back";
             frange;
         casus ARTES_CLAUSA:
             quid = "Take the one below it first";
@@ -812,16 +829,14 @@ artes_tabella_pingere (
           TabulaPixelorum* tabula,
                   Piscina* piscina)
 {
-    hic_manens constans character* constans TITULI[ARTES_PAGINAE] = {
-        "Acorn", "Bow", "Melee", "Builds", "Notes"
-    };
     Penicillus p;
      character textus[XVI];
-           i32 x = XLIV;
+           i32 x = TITULORUM_X;
            i32 k;
 
     p.tabula   = tabula;
     p.piscina  = piscina;
+    p.vertere  = t->vertere;
     sprintf(textus, "P%u", t->lusor + I);
     _textum(&p, X, VI, CLARUS, textus);
     _textum(&p, x - III * LITTERA, VI, PALLIDUS, "LB");
@@ -848,4 +863,69 @@ artes_tabella_pingere (
             _librum(&p, artes);
             frange;
     }
+}
+
+b32
+artes_tabella_tangere (
+    ArtesTabella* t,
+             s32  x,
+             s32  y)
+{
+    s32 initium = TITULORUM_X;
+    i32 k;
+
+    t->recusat   = FALSUM;
+    t->servavit  = FALSUM;
+    si (y < TITULORUM_ALTITUDO)
+    {
+        per (k = ZEPHYRUM; k < ARTES_PAGINAE; k++)
+        {
+            s32 latitudo = ((s32)strlen(TITULI[k]) + II) * LITTERA;
+
+            /* dimidium spatii utrimque titulo datur */
+            si (x >= initium - LITTERA && x < initium + latitudo
+                - LITTERA)
+            {
+                t->pagina    = (ArtesPagina)k;
+                t->reddenda  = ZEPHYRUM;
+                redde VERUM;
+            }
+            initium += latitudo;
+        }
+        redde FALSUM;
+    }
+    si (t->pagina == ARTES_PAGINA_SERVATAE)
+    {
+        s32 sedes = (y - (XXIV - III)) / LINEA_SERVATAE;
+
+        si (y < XXIV - III || sedes >= (s32)ARTES_SERVATAE)
+        {
+            redde FALSUM;
+        }
+        t->sedes = (i32)sedes;
+        redde VERUM;
+    }
+    si (t->pagina > ARTES_PAGINA_ICTUS)
+    {
+        redde FALSUM;
+    }
+    per (k = ZEPHYRUM; k < ARTES_NODI; k++)
+    {
+        i32 nx;
+        i32 ny;
+        s32 dx;
+        s32 dy;
+
+        _nodi_locus(k, &nx, &ny);
+        dx  = x - (s32)nx;
+        dy  = y - (s32)ny;
+        /* digitus crassus: capsa et dimidium spatii */
+        si (   dx > -(RAMI_SPATIUM / 2) && dx < RAMI_SPATIUM / 2
+            && dy > -(ORDINIS_SPATIUM / 2) && dy < ORDINIS_SPATIUM / 2)
+        {
+            t->nodus = k;
+            redde VERUM;
+        }
+    }
+    redde FALSUM;
 }

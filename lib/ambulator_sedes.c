@@ -7,6 +7,7 @@
 #include "castella_situs.h"
 #include "castra.h"
 #include "fixus.h"
+#include "oppidum_situs.h"
 #include "orbis_insulae_loca.h"
 #include <math.h>
 #include <stdlib.h>
@@ -18,8 +19,10 @@
 #define PARTES            256.0f
 #define SORTIS_CLAVIS     9101
 #define CASTRA_A_CASTELLO 260.0f   /* medium cellae apud castellum */
+#define CASTELLI_A_OPPIDO 30.0f    /* radius castelli cum margine */
 #define GIGAS_A_CASTELLO  150.0f   /* forma castelli gigantem abigit */
 #define CATARACTAE_DIMIDIUM 16.0f  /* trans cursum */
+#define CIRCI_ULTRA  1.05f   /* vestigium circi: pars longitudinis */
 #define TENENDAE_ORDO     (-2147483647)
 #define ANTRI_PUNCTA      IV       /* quot per latus cellae */
 #define ANTRI_ASCENSUS    6.0f     /* paries os non fert infra hunc */
@@ -52,6 +55,11 @@ ambulator_sedes_mores_ordinarii (
         { TERRENUM_SEDES_CASTRA, 275.0f, 1851.0f },
         { TERRENUM_SEDES_ANTRUM, 42.0f, 1574.0f }
     };
+    /* oppidum primum: in ora rupis tofi supra flumen maximum, ad
+     * occidentem descendens */
+    hic_manens constans AmbulatorSedesOppidum OPPIDA[] = {
+        { 292, 1436, XII }
+    };
     constans AmbulatorMundusDatum* novus
         = ambulator_mundus_datum(AMBULATOR_MUNDUS_NOVUS);
     AmbulatorSedesMores m;
@@ -66,6 +74,9 @@ ambulator_sedes_mores_ordinarii (
         m.tenendarum = (i32)(magnitudo(TENENDAE)
             / magnitudo(TENENDAE[ZEPHYRUM]));
         memcpy(m.tenendae, TENENDAE, magnitudo(TENENDAE));
+        m.oppidorum = (i32)(magnitudo(OPPIDA)
+            / magnitudo(OPPIDA[ZEPHYRUM]));
+        memcpy(m.oppida, OPPIDA, magnitudo(OPPIDA));
     }
     redde m;
 }
@@ -98,26 +109,58 @@ _licet (
         + g->semis] != ZEPHYRUM;
 }
 
+/* spatium a terra oppidi, negativum intra eam */
+interior f32
+_spatium_oppidi (
+    constans AmbulatorSedesOppidum* o,
+                               f32  x,
+                               f32  z)
+{
+    s32 v_x  = ZEPHYRUM;
+    s32 v_z  = 1024;
+    f32 a    = x - (f32)o->x;
+    f32 b    = z - (f32)o->z;
+    f32 deorsum;
+    f32 trans;
+
+    (vacuum)oppidum_situs_directio(o->directio, &v_x, &v_z);
+    deorsum  = (a * (f32)v_x + b * (f32)v_z) / 1024.0f;
+    trans    = (f32)fabs((f64)((a * (f32)v_z - b * (f32)v_x)
+        / 1024.0f)) - (f32)AMBULATOR_SEDES_OPPIDI_SEMI_LATITUDO;
+    deorsum = deorsum < 0.0f
+        ? -deorsum - (f32)AMBULATOR_SEDES_OPPIDI_SUPRA
+        : deorsum - (f32)AMBULATOR_SEDES_OPPIDI_INFRA;
+    si (deorsum > 0.0f && trans > 0.0f)
+    {
+        redde (f32)sqrt((f64)(deorsum * deorsum + trans * trans));
+    }
+    redde deorsum > trans ? deorsum : trans;
+}
+
 interior f32
 _servatum (
     constans vacuum* datum,
                 f32  x,
                 f32  z)
 {
-    constans OrbisTerrenum* o =
-        ((constans AmbulatorSedes*)datum)->orbis;
-                       f32 optimum = PROCUL;
-                       s32 k;
+    constans AmbulatorSedes* s        = (constans AmbulatorSedes*)datum;
+     constans OrbisTerrenum* o        = s->orbis;
+                        f32  optimum  = PROCUL;
+                        s32  k;
 
     per (k = ZEPHYRUM; k < o->locorum; k++)
     {
-        constans OrbisInsulaLocus* l  = &o->loca[k];
-        f32 d_x                       = x - l->x;
-        f32 d_z                       = z - l->z;
+        constans OrbisInsulaLocus* l    = &o->loca[k];
+                              f32  d_x  = x - l->x;
+                              f32  d_z  = z - l->z;
+        /* latus exterius circi longe ultra oram in clivum descendit */
+        f32 ultra  = l->genus == ORBIS_LOCUS_CIRCUS ? CIRCI_ULTRA
+            : 0.5f;
         f32 lata   = l->genus == ORBIS_LOCUS_CATARACTA
-            ? CATARACTAE_DIMIDIUM : l->latitudo * 0.5f;
+            ? CATARACTAE_DIMIDIUM : l->latitudo * ultra;
         f32 secus  = (f32)fabs((f64)(d_x * l->cursus_x
-            + d_z * l->cursus_z)) - l->longitudo * 0.5f;
+            + d_z * l->cursus_z))
+            - l->longitudo * ultra;
         f32 trans  = (f32)fabs((f64)(d_x * l->cursus_z
             - d_z * l->cursus_x)) - lata;
         f32 d;
@@ -130,6 +173,12 @@ _servatum (
         {
             d = secus > trans ? secus : trans;
         }
+        optimum = d < optimum ? d : optimum;
+    }
+    per (k = ZEPHYRUM; k < (s32)s->oppidorum; k++)
+    {
+        f32 d = _spatium_oppidi(&s->oppida[k], x, z);
+
         optimum = d < optimum ? d : optimum;
     }
     redde optimum;
@@ -434,6 +483,35 @@ _gigantes_legere (
     redde VERUM;
 }
 
+/* castellum cuius locus in terra oppidi erat abest, nec in cella sua
+ * iuxta oppidum locum alium quaerit */
+interior vacuum
+_oppidis_cedere (
+        AmbulatorSedes* sedes,
+    constans Candidata* castella,
+                   i32  castellorum)
+{
+    AmbulatorSedesGenus* g = &sedes->genera[TERRENUM_SEDES_CASTELLUM];
+                    i32  k;
+                    s32  j;
+
+    per (k = ZEPHYRUM; k < castellorum; k++)
+    {
+        per (j = ZEPHYRUM; j < (s32)sedes->oppidorum; j++)
+        {
+            i8* licet = &g->licet[(castella[k].cella_z + g->semis)
+                * g->semis * II + castella[k].cella_x + g->semis];
+
+            si (   *licet && _spatium_oppidi(&sedes->oppida[j],
+                    castella[k].x, castella[k].z) < CASTELLI_A_OPPIDO)
+            {
+                *licet = ZEPHYRUM;
+                g->numerus--;
+            }
+        }
+    }
+}
+
 b32
 ambulator_sedes_parare (
                    AmbulatorSedes* sedes,
@@ -463,6 +541,7 @@ ambulator_sedes_parare (
     m = *mores;
     memset(sedes, ZEPHYRUM, magnitudo(*sedes));
     sedes->orbis = orbis;
+    memcpy(sedes->oppida, m.oppida, magnitudo(sedes->oppida));
     per (g = ZEPHYRUM; g < (i32)TERRENUM_SEDIUM_GENERA; g++)
     {
         AmbulatorSedesGenus* genus = &sedes->genera[g];
@@ -525,8 +604,13 @@ ambulator_sedes_parare (
     }
     _eligere(&q, (i32)TERRENUM_SEDES_GIGAS,
         m.distantia[TERRENUM_SEDES_GIGAS]);
-    piscina_destruere(labor);
+    /* oppida POST electionem: quod in terra eorum staret cedit, cetera
+     * insulae eadem manent quae sine oppido essent */
+    sedes->oppidorum = m.oppidorum < AMBULATOR_SEDES_OPPIDA
+        ? m.oppidorum : AMBULATOR_SEDES_OPPIDA;
+    _oppidis_cedere(sedes, castella, castellorum);
     regio->opera        = nuda.opera;
     regio->opera.licet  = _licet;
+    piscina_destruere(labor);
     redde VERUM;
 }

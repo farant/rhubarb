@@ -406,6 +406,34 @@ pictrix_horologium_finire (
     (vacuum)locus;
 }
 
+vacuum
+pictrix_horologium_nominare (
+               Pictrix* p,
+                   i32  locus,
+    constans character* titulus)
+{
+    (vacuum)p;
+    (vacuum)locus;
+    (vacuum)titulus;
+}
+
+vacuum
+pictrix_commentarium_ponere (
+         Pictrix* p,
+    Commentarius* commentarius)
+{
+    (vacuum)p;
+    (vacuum)commentarius;
+}
+
+CommentariiLinea*
+pictrix_commentarii_linea (
+    constans Pictrix* p)
+{
+    (vacuum)p;
+    redde NIHIL;
+}
+
 f64
 pictrix_horologium_ms (
     constans Pictrix* pictrix,

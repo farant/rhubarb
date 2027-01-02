@@ -167,6 +167,7 @@ _describere (
         fons->materiarum);
     r.texturae  = SERIES(Imago, fons->texturae, fons->texturarum);
     r.cycli     = SERIES(StatuaCyclus, fons->cycli, fons->cyclorum);
+    r.textus    = NIHIL;             /* in piscina fontis iacet */
     _texturas(s, fons, r.texturae);
     _cyclos(s, fons, r.cycli);
     si (e)

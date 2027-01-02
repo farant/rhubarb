@@ -8,6 +8,7 @@
  */
 #include "opifices.h"
 #include "stamen.h"
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -22,19 +23,27 @@ enumeratio {
 #define GENERATIO_MAXIMA  0xFFFFFFu
 
 nomen structura {
-               i32  status;
-               i32  generatio;
-               b32  abiectum;   /* dum LABORAT: exitus destruendus */
-      OpificisOpus  opus;
-            vacuum* ingressus;  /* copia (malloc) aut NIHIL */
-    memoriae_index  piscinae_magnitudo;
-           Piscina* piscina;
-            vacuum* exitus;
+                 i32  status;
+                 i32  generatio;
+                 b32  abiectum;   /* dum LABORAT: exitus destruendus */
+        OpificisOpus  opus;
+              vacuum* ingressus;  /* copia (malloc) aut NIHIL */
+      memoriae_index  piscinae_magnitudo;
+             Piscina* piscina;
+              vacuum* exitus;
+  constans character* titulus;    /* commentarii */
+                 i32  ordinalis;  /* inter opera functionis suae */
 } Opus;
 
+nomen structura {
+           OpificisOpus  opus;
+     constans character* titulus;
+} OperisTitulus;
+
 structura OpificisContextus {
-    Opifices* o;
-         i32  index;
+             Opifices* o;
+                  i32  index;
+     CommentariiLinea* linea;     /* aut NIHIL */
 };
 
 structura Opifices {
@@ -44,8 +53,22 @@ structura Opifices {
             Stamen* fila[OPIFICES_OPERARII_MAXIMI];
                i32  operarii;
     memoriae_index  dominus;
+    /* domini solius */
+      CommentariiLinea* linea_domini;
+         OperisTitulus  tituli[OPIFICES_TITULI_MAXIMI];
+                   i32  titulorum;
+                   i32  missa_tituli[OPIFICES_TITULI_MAXIMI + I];
+                                       /* ultimus: sine titulo */
+        OpificisMessis messes[OPIFICES_OPERA_MAXIMA];
+                   i32 messium;
+                   i32 messium_haustae;
+                   b32 summissi;     /* quod usor petivit */
+                   b32 nunc_summissi;
     /* omnia infra sub sera */
-               b32 claudendum;
+               b32  claudendum;
+               i32  numerati;     /* fila quae numerum acceperunt */
+  CommentariiLinea* lineae[OPIFICES_OPERARII_MAXIMI + I];
+                                 /* ultima: opera in filo domini */
               Opus opera[OPIFICES_OPERA_MAXIMA];
     /* ordo exspectantium: anulus indicum */
                i32 ordo[OPIFICES_OPERA_MAXIMA];
@@ -77,29 +100,35 @@ _invenire (
 interior vacuum
 _currere (
     Opifices* o,
-         i32  index)
+         i32  index,
+         i32  operarius)
 {
-    OpificisContextus  contextus;
-         OpificisOpus  opus;
-               vacuum* ingressus;
-       memoriae_index  capacitas;
-              Piscina* piscina;
-               vacuum* exitus  = NIHIL;
-                 Opus* p       = &o->opera[index];
+     OpificisContextus  contextus;
+          OpificisOpus  opus;
+                vacuum* ingressus;
+        memoriae_index  capacitas;
+               Piscina* piscina;
+                vacuum* exitus  = NIHIL;
+                  Opus* p       = &o->opera[index];
+    constans character* titulus;
 
     stamen_sera_claudere(o->sera);
-    opus       = p->opus;
-    ingressus  = p->ingressus;
-    capacitas  = p->piscinae_magnitudo;
+    opus             = p->opus;
+    ingressus        = p->ingressus;
+    capacitas        = p->piscinae_magnitudo;
+    titulus          = p->titulus;
+    contextus.linea  = o->lineae[operarius];
     stamen_sera_aperire(o->sera);
 
-    contextus.o = o;
-    contextus.index = index;
+    contextus.o      = o;
+    contextus.index  = index;
+    commentarius_incipere(contextus.linea, titulus);
     piscina = piscina_generare_dynamicum("opificis opus", capacitas);
     si (piscina)
     {
         exitus = opus(ingressus, piscina, &contextus);
     }
+    commentarius_finire(contextus.linea);
     free(ingressus);
 
     stamen_sera_claudere(o->sera);
@@ -133,6 +162,12 @@ _operarius (
     vacuum* ctx)
 {
     Opifices* o = (Opifices*)ctx;
+         i32  operarius;
+
+    stamen_sera_claudere(o->sera);
+    operarius = o->numerati;
+    o->numerati++;
+    stamen_sera_aperire(o->sera);
 
     per (;;)
     {
@@ -157,7 +192,7 @@ _operarius (
         o->numeri.exspectantia--;
         o->numeri.laborantia++;
         stamen_sera_aperire(o->sera);
-        _currere(o, index);
+        _currere(o, index, operarius);
     }
 }
 
@@ -166,6 +201,25 @@ _dominus (
     constans Opifices* o)
 {
     redde o && o->dominus == stamen_currens();
+}
+
+/* a domino solo, extra seram aut sub ea */
+interior vacuum
+_gradum_dare (
+    Opifices* o,
+         b32  summissi)
+{
+    i32 k;
+
+    si (o->nunc_summissi == summissi)
+    {
+        redde;
+    }
+    o->nunc_summissi = summissi;
+    per (k = ZEPHYRUM; k < o->operarii; k++)
+    {
+        (vacuum)stamen_summittere(o->fila[k], summissi);
+    }
 }
 
 b32
@@ -238,7 +292,20 @@ opifices_creare (
     stamen_sera_claudere(o->sera);
     o->numeri.operarii = o->operarii;
     stamen_sera_aperire(o->sera);
+    opifices_summittere(o, VERUM);
     redde o;
+}
+
+vacuum
+opifices_summittere (
+    Opifices* o,
+         b32  summissi)
+{
+    si (_dominus(o))
+    {
+        o->summissi = summissi;
+        _gradum_dare(o, summissi);
+    }
 }
 
 vacuum
@@ -251,6 +318,7 @@ opifices_destruere (
     {
         redde;
     }
+    _gradum_dare(o, FALSUM);
     stamen_sera_claudere(o->sera);
     o->claudendum = VERUM;
     dum (o->ordinis_numerus > ZEPHYRUM)
@@ -289,6 +357,92 @@ opifices_destruere (
     o->dominus  = ZEPHYRUM;
 }
 
+/* index tituli functionis; OPIFICES_TITULI_MAXIMI: nullus */
+interior i32
+_index_tituli (
+    constans Opifices* o,
+         OpificisOpus  opus)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < o->titulorum; k++)
+    {
+        si (o->tituli[k].opus == opus)
+        {
+            redde k;
+        }
+    }
+    redde OPIFICES_TITULI_MAXIMI;
+}
+
+vacuum
+opifices_opus_nominare (
+              Opifices* o,
+          OpificisOpus  opus,
+    constans character* titulus)
+{
+    i32 k;
+
+    si (!_dominus(o) || !opus || !titulus)
+    {
+        redde;
+    }
+    per (k = ZEPHYRUM; k < o->titulorum; k++)
+    {
+        si (o->tituli[k].opus == opus)
+        {
+            o->tituli[k].titulus = titulus;
+            redde;
+        }
+    }
+    si (o->titulorum < OPIFICES_TITULI_MAXIMI)
+    {
+        o->tituli[o->titulorum].opus     = opus;
+        o->tituli[o->titulorum].titulus  = titulus;
+        o->titulorum++;
+    }
+}
+
+vacuum
+opifices_commentarium_ponere (
+              Opifices* o,
+          Commentarius* c,
+    constans character* titulus)
+{
+    i32 k;
+
+    si (!_dominus(o) || !c || o->linea_domini)
+    {
+        redde;
+    }
+    o->linea_domini = commentarius_linea_domini(c);
+    stamen_sera_claudere(o->sera);
+    per (k = ZEPHYRUM; k < o->operarii; k++)
+    {
+        character linea[LXIV];
+
+        sprintf(linea, "%.40s %u", titulus ? titulus : "operarius",
+            (insignatus integer)(k + I));
+        o->lineae[k] = commentarius_lineam_addere(c, linea);
+    }
+    o->lineae[OPIFICES_OPERARII_MAXIMI] = o->linea_domini;
+    stamen_sera_aperire(o->sera);
+}
+
+CommentariiLinea*
+opifices_linea_domini (
+    constans Opifices* o)
+{
+    redde o ? o->linea_domini : NIHIL;
+}
+
+CommentariiLinea*
+opificis_linea (
+    constans OpificisContextus* contextus)
+{
+    redde contextus ? contextus->linea : NIHIL;
+}
+
 OpificisTessera
 opifices_mittere (
            Opifices* o,
@@ -301,6 +455,7 @@ opifices_mittere (
              vacuum* copia  = NIHIL;
                Opus* p      = NIHIL;
                 i32  index;
+                i32  tituli;
 
     si (   !_dominus(o) || !opus || piscinae_magnitudo == ZEPHYRUM
         || (octeti > ZEPHYRUM && !ingressus))
@@ -331,15 +486,19 @@ opifices_mittere (
         free(copia);
         redde ZEPHYRUM;
     }
-    o->generatio = o->generatio % GENERATIO_MAXIMA + I;
-    p->generatio = o->generatio;
-    p->abiectum = FALSUM;
-    p->opus = opus;
-    p->ingressus = copia;
-    p->piscinae_magnitudo = piscinae_magnitudo;
-    p->piscina = NIHIL;
-    p->exitus = NIHIL;
-    tessera = p->generatio * OPIFICES_OPERA_MAXIMA + index;
+    o->generatio           = o->generatio % GENERATIO_MAXIMA + I;
+    p->generatio           = o->generatio;
+    p->abiectum            = FALSUM;
+    p->opus                = opus;
+    p->ingressus           = copia;
+    p->piscinae_magnitudo  = piscinae_magnitudo;
+    tituli                 = _index_tituli(o, opus);
+    p->titulus = tituli < OPIFICES_TITULI_MAXIMI
+        ? o->tituli[tituli].titulus : "opus";
+    p->ordinalis  = ++o->missa_tituli[tituli];
+    p->piscina    = NIHIL;
+    p->exitus     = NIHIL;
+    tessera       = p->generatio * OPIFICES_OPERA_MAXIMA + index;
     o->numeri.missa++;
     si (o->operarii == ZEPHYRUM)
     {
@@ -347,7 +506,7 @@ opifices_mittere (
         p->status = OPUS_LABORAT;
         o->numeri.laborantia++;
         stamen_sera_aperire(o->sera);
-        _currere(o, index);
+        _currere(o, index, OPIFICES_OPERARII_MAXIMI);
         redde tessera;
     }
     p->status = OPUS_EXSPECTAT;
@@ -418,10 +577,35 @@ opifices_metere (
             p->status   = OPUS_VACUUM;
             o->numeri.parata--;
             messum = VERUM;
+            si (o->messium < OPIFICES_OPERA_MAXIMA)
+            {
+                o->messes[o->messium].titulus    = p->titulus;
+                o->messes[o->messium].ordinalis  = p->ordinalis;
+                o->messium++;
+            }
         }
     }
     stamen_sera_aperire(o->sera);
     redde messum;
+}
+
+b32
+opifices_messem_haurire (
+          Opifices* o,
+    OpificisMessis* messis)
+{
+    si (!_dominus(o) || !messis)
+    {
+        redde FALSUM;
+    }
+    si (o->messium_haustae >= o->messium)
+    {
+        o->messium          = ZEPHYRUM;
+        o->messium_haustae  = ZEPHYRUM;
+        redde FALSUM;
+    }
+    *messis = o->messes[o->messium_haustae++];
+    redde VERUM;
 }
 
 vacuum
@@ -517,6 +701,8 @@ opifices_exspectare (
             finitum = VERUM;
             frange;
         }
+        /* dominus dormit: operarii nihil morantur */
+        _gradum_dare(o, FALSUM);
         si (!stamen_signum_exspectare(o->finis, o->sera, ms))
         {
             /* tempus exiit: semel adhuc inspice */
@@ -528,6 +714,7 @@ opifices_exspectare (
         }
     }
     stamen_sera_aperire(o->sera);
+    _gradum_dare(o, o->summissi);
     redde finitum;
 }
 

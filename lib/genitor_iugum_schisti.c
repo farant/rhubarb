@@ -57,6 +57,10 @@ hic_manens constans GenitorParametrum PARAMETRA_IUGI[PROPRIA] = {
 };
 
 /* sectio: 'foras' deorsum per clivum spectat, frons retro */
+/* tabulae in clivo passim relictae infra hanc partem altitudinis
+ * manent (_delapsi); supra eam sola nulla */
+#define SOLAE_PARS  0.62f
+
 nomen structura {
               f32 familia[SCHISTUS_PARAMETRA];
     SchistusMoles moles;
@@ -214,6 +218,7 @@ _iugum_parare (
     q->moles.folia = v[PAR_FOLIA];
     q->moles.commissurae = v[PAR_COMMISSURAE];
     q->moles.cella = v[PAR_CELLA];
+    q->moles.solae_supra = q->moles.alta * SOLAE_PARS;
     q->moles.extra = _extra;
     q->moles.contextus = q;
     q->moles.petra.longa = q->moles.longa + q->moles.alta;

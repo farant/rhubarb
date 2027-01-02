@@ -5,6 +5,7 @@
 #include "arboretum.h"
 #include "genitor.h"
 #include "genitor_saxum.h"
+#include "opifices.h"
 #include "statua_copia.h"
 
 #include <math.h>
@@ -334,23 +335,34 @@ arboretum_genus_gignere (
     redde numerus;
 }
 
+interior vacuum*
+_opus_saxi (
+               constans vacuum* ingressus,
+                       Piscina* piscina,
+    constans OpificisContextus* contextus)
+{
+    (vacuum)contextus;
+    redde _gignere(genitor_saxum(),
+        (constans GenitorPetitio*)ingressus, piscina);
+}
+
 i32
 arboretum_saxa_gignere (
     Arboretum* a,
       Piscina* piscina)
 {
     constans Genitor* g        = genitor_saxum();
-                 i32  numerus  = ZEPHYRUM;
-                 i32  k;
+             Piscina* laboris  = piscina_generare_dynamicum(
+                 "arboretum_saxa", PISCINA_LABORIS);
+            Opifices* ordo     = laboris ? opifices_creare(-I, laboris)
+                : NIHIL;
+     OpificisTessera tesserae[ARBORETUM_SAXA];
+                 i32 numerus  = ZEPHYRUM;
+                 i32 k;
 
-    si (!g)
+    per (k = ZEPHYRUM; g && ordo && k < ARBORETUM_SAXA; k++)
     {
-        redde ZEPHYRUM;
-    }
-    per (k = ZEPHYRUM; k < ARBORETUM_SAXA; k++)
-    {
-        GenitorPetitio  petitio;
-                Statua* statua;
+        GenitorPetitio petitio;
 
         genitor_petitio_ordinaria(g, &petitio);
         petitio.semen = k * XXXVII + XI;
@@ -368,11 +380,36 @@ arboretum_saxa_gignere (
             (f32)(k % V) - 2.0f);
         (vacuum)genitor_valorem_ponere(g, &petitio,
             genitor_parametrum_invenire(g, "tabula"), 2.0f);
-        statua = _gignere(g, &petitio, piscina);
+        tesserae[k] = opifices_mittere(ordo, _opus_saxi, &petitio,
+            magnitudo(petitio), PISCINA_LABORIS);
+    }
+    /* ordine missionis: quod saxum prius finitum sit nihil refert */
+    per (k = ZEPHYRUM; g && ordo && k < ARBORETUM_SAXA; k++)
+    {
+         vacuum* exitus  = NIHIL;
+        Piscina* eius    = NIHIL;
+         Statua* statua;
+
+        (vacuum)opifices_exspectare(ordo, tesserae[k], ZEPHYRUM);
+        (vacuum)opifices_metere(ordo, tesserae[k], &exitus, &eius);
+        statua = exitus ? statua_copiare((constans Statua*)exitus,
+            NIHIL, ZEPHYRUM, piscina) : NIHIL;
         si (statua)
         {
             a->saxa[numerus++] = statua;
         }
+        si (eius)
+        {
+            piscina_destruere(eius);
+        }
+    }
+    si (ordo)
+    {
+        opifices_destruere(ordo);
+    }
+    si (laboris)
+    {
+        piscina_destruere(laboris);
     }
     a->saxorum = numerus;
     redde numerus;

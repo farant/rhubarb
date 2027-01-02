@@ -1,0 +1,26 @@
+<interrogationes unitas="gressus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I give a new figure a walk without drawing one?
+    <responsum symbolum="gressum_parare gressum_ponere">gressum_parare with the
+      skeleton and a speed works out the length and the pace of the steps.
+      Each frame add dt / g.duratio to the phase, put the figure in its
+      rest pose and call gressum_ponere. Move the figure at the same speed
+      and its feet stay put.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quid">
+    <quaestio! (>when does the walk turn into a run?
+    <responsum symbolum="gressum_parare">By the Froude number, speed squared
+      over gravity times leg length, as in animals: around 0.5. So short
+      legs start to run at a lower speed. g.cursus says how much of a run
+      it is, from 0 to 1.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I use gressus for the villagers, whose legs have no knees?
+    <responsum symbolum="gressum_parare">No, it returns FALSUM without a shin
+      joint. They keep the cycles of incola_motus.</responsum>
+  </interrogatio>
+
+</interrogationes>

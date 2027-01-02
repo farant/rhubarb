@@ -8,8 +8,10 @@
 #include "antrum.h"
 #include "castella_situs.h"
 #include "credo.h"
+#include "oppidum_situs.h"
 #include "piscina.h"
 #include <math.h>
+#include <stdio.h>
 #include <string.h>
 
 #define SEMEN  III
@@ -173,6 +175,34 @@ _sectio_electio (
     CREDO_VERUM(terrenum_sedes_vacat(&m->regio, 1.0e5f, 1.0e5f,
         100.0f));
 
+    /* Windows et Mac eadem eligant: lineae hae conferuntur */
+    per (k = ZEPHYRUM; k < (i32)TERRENUM_SEDIUM_GENERA; k++)
+    {
+        constans AmbulatorSedesGenus* g       = &m->sedes.genera[k];
+                                 i32  signum  = 2166136261u;
+
+        per (a = ZEPHYRUM; a < g->semis * g->semis * IV; a++)
+        {
+            signum = (signum ^ (i32)(insignatus character)g->licet[a])
+                * 16777619u;
+        }
+        imprimere("sedes: genus %u: %d cellae, signum %08x\n",
+            (insignatus integer)k, (integer)g->numerus,
+            (insignatus integer)signum);
+    }
+    per (k = ZEPHYRUM; k < n; k++)
+    {
+        imprimere("sedes: castellum %.2f %.2f\n",
+            (duplex)castella[k].x, (duplex)castella[k].z);
+    }
+    per (k = ZEPHYRUM; k < m->sedes.oppidorum; k++)
+    {
+        imprimere("sedes: oppidum %d %d directio %d\n",
+            (integer)m->sedes.oppida[k].x,
+            (integer)m->sedes.oppida[k].z,
+            (integer)m->sedes.oppida[k].directio);
+    }
+
     CREDO_GRADUS("semen idem: cellae eaedem");
     CREDO_NECESSE(ambulator_sedes_parare(&iterum, m->piscina, m->orbis,
         &mores, &m->regio));
@@ -227,6 +257,159 @@ _sectio_electio (
     piscina_destruere(m->piscina);
 }
 
+/* opera in terra oppidi: castella, castra, antra, formae petrae */
+interior s32
+_opera_intra (
+    constans Mundus* m,
+                s32  semen)
+{
+    s32 intra = ZEPHYRUM;
+    s32 a;
+    s32 b;
+
+    per (b = -XXIV; b < XXIV; b++)
+    {
+        per (a = -XXIV; a < XXIV; a++)
+        {
+            CastellaSitus situs;
+                   Antrum os;
+
+            si (   castella_situs_quaerere(&m->regio, NIHIL, a, b,
+                       &situs)
+                && !terrenum_sedes_vacat(&m->regio, situs.x, situs.z,
+                       29.0f))
+            {
+                intra++;
+            }
+            si (   antrum_cellae((i64)semen, 1.0f, &m->regio, a, b,
+                       &os)
+                && !terrenum_sedes_vacat(&m->regio, os.x, os.z, 0.0f))
+            {
+                intra++;
+            }
+        }
+    }
+    redde intra;
+}
+
+/* opera quae extra terram oppidi (et XL unitates circa eam) stant */
+#define OPERA_NOTANDA  M
+
+nomen structura {
+    f32 x[OPERA_NOTANDA];
+    f32 z[OPERA_NOTANDA];
+    i32 numerus;
+} OperaNota;
+
+interior vacuum
+_opera_notare (
+                 OperaNota* n,
+    constans TerrenumRegio* regio,
+                       s32  semen,
+                       s32  o_x,
+                       s32  o_z)
+{
+    s32 a;
+    s32 b;
+    s32 k;
+
+    memset(n, ZEPHYRUM, magnitudo(*n));
+    per (b = -XXIV; b < XXIV; b++)
+    {
+        per (a = -XXIV; a < XXIV; a++)
+        {
+            CastellaSitus situs;
+                   Antrum os;
+
+            per (k = ZEPHYRUM; k < II; k++)
+            {
+                b32 stat = k == ZEPHYRUM
+                    ? castella_situs_quaerere(regio, NIHIL, a, b,
+                    &situs)
+                    : antrum_cellae((i64)semen, 1.0f, regio, a, b, &os);
+                f32 x = k == ZEPHYRUM ? situs.x : os.x;
+                f32 z = k == ZEPHYRUM ? situs.z : os.z;
+
+                /* IV: oppidum versus x crescens descendit */
+                si (   stat && n->numerus < OPERA_NOTANDA
+                    && (x < (f32)(o_x - 88) || x > (f32)(o_x + 184)
+                        || z < (f32)(o_z - 216)
+                        || z > (f32)(o_z + 216)))
+                {
+                    n->x[n->numerus] = x;
+                    n->z[n->numerus] = z;
+                    n->numerus++;
+                }
+            }
+        }
+    }
+}
+
+interior vacuum
+_sectio_oppidum (
+    CredoContextus* c)
+{
+                 Mundus* m = (Mundus*)piscina_allocare(c->piscina,
+                     magnitudo(Mundus));
+    AmbulatorSedesMores mores = ambulator_sedes_mores_ordinarii(
+        (s32)SEMEN, (s32)LATUS);
+          CastellaSitus  situs;
+                    b32  inventum = FALSUM;
+                    s32  a;
+                    s32  b;
+              OperaNota* ante = (OperaNota*)piscina_allocare(c->piscina,
+                  magnitudo(OperaNota));
+              OperaNota* post = (OperaNota*)piscina_allocare(c->piscina,
+                  magnitudo(OperaNota));
+
+    CREDO_NECESSE(ante != NIHIL && post != NIHIL);
+    CREDO_NECESSE(m != NIHIL);
+    CREDO_GRADUS("in insula communi oppidum servatur, alibi nullum");
+    CREDO_AEQUALIS_I32(mores.oppidorum, ZEPHYRUM);
+    CREDO_AEQUALIS_I32(ambulator_sedes_mores_ordinarii((s32)I,
+        (s32)DXII)
+        .oppidorum, I);
+
+    CREDO_GRADUS("castellum cedit ubi oppidum stabit");
+    CREDO_NECESSE(_mundum_parare(m, VERUM));
+    CREDO_NECESSE(ambulator_sedes_parare(&m->sedes, m->piscina,
+        m->orbis, &mores, &m->regio));
+    per (b = -X; b < X && !inventum; b++)
+    {
+        per (a = -X; a < X && !inventum; a++)
+        {
+            inventum = castella_situs_quaerere(&m->regio, NIHIL, a, b,
+                &situs);
+        }
+    }
+    CREDO_NECESSE(inventum);
+    CREDO_VERUM(terrenum_sedes_vacat(&m->regio, situs.x, situs.z,
+        0.0f));
+    mores.oppidorum                  = I;
+    mores.oppida[ZEPHYRUM].x         = (s32)situs.x;
+    mores.oppida[ZEPHYRUM].z         = (s32)situs.z;
+    mores.oppida[ZEPHYRUM].directio  = IV;
+    _opera_notare(ante, &m->regio, SEMEN, (s32)situs.x, (s32)situs.z);
+    CREDO_NECESSE(ambulator_sedes_parare(&m->sedes, m->piscina,
+        m->orbis, &mores, &m->regio));
+    CREDO_AEQUALIS_S32(_opera_intra(m, SEMEN), ZEPHYRUM);
+
+    CREDO_GRADUS("cetera insulae eadem manent");
+    _opera_notare(post, &m->regio, SEMEN, (s32)situs.x, (s32)situs.z);
+    CREDO_VERUM(ante->numerus > X);
+    CREDO_AEQUALIS_I32(post->numerus, ante->numerus);
+    CREDO_VERUM(memcmp(ante, post, magnitudo(OperaNota)) == ZEPHYRUM);
+
+    CREDO_GRADUS("terra ad directionem vertitur: IV est x crescens");
+    CREDO_FALSUM(terrenum_sedes_vacat(&m->regio, situs.x + 140.0f,
+        situs.z, 0.0f));
+    CREDO_FALSUM(terrenum_sedes_vacat(&m->regio, situs.x + 50.0f,
+        situs.z + 170.0f, 0.0f));
+    CREDO_FALSUM(terrenum_sedes_vacat(&m->regio, situs.x + 150.0f,
+        situs.z, 20.0f));
+    piscina_destruere(m->piscina);
+}
+
 interior vacuum
 _sectio_vetus (
     CredoContextus* c)
@@ -256,6 +439,7 @@ _sectio_vetus (
 
 hic_manens constans CredoSectio SECTIONES[] = {
     { "electio", _sectio_electio, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "oppidum", _sectio_oppidum, NIHIL, NIHIL, NIHIL, NIHIL },
     { "vetus", _sectio_vetus, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

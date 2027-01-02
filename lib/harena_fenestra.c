@@ -3,6 +3,8 @@
 #include "harena_fenestra.h"
 #include "eventus.h"
 #include "fenestra.h"
+#include "fenestra_tempus.h"
+#include "harena_tactus.h"
 #include "moderamen.h"
 #include <string.h>
 
@@ -41,6 +43,7 @@ hic_manens constans Ligamen LIGAMINA[] = {
     { HARENA_ACTIO_PAUSA, LIGAMEN_BULLA, MODERAMEN_BULLA_INITIUM },
     { HARENA_ACTIO_ITERUM, LIGAMEN_RUNA, 'r' },
     { HARENA_ACTIO_ITERUM, LIGAMEN_CLAVIS, CLAVIS_REDITUS },
+    { HARENA_ACTIO_ITERUM, LIGAMEN_BULLA, HARENA_TACTUS_ITERUM },
     { HARENA_ACTIO_PERSONA, LIGAMEN_RUNA, 'f' },
     { HARENA_ACTIO_PERSONA, LIGAMEN_BULLA, MODERAMEN_BULLA_SUPERA },
     { HARENA_ACTIO_PERSONA_PRIOR, LIGAMEN_RUNA, 'g' },
@@ -65,6 +68,9 @@ hic_manens constans Ligamen LIGAMINA[] = {
     { HARENA_ACTIO_PERSONA_I + V, LIGAMEN_RUNA, '6' },
     { HARENA_ACTIO_PERSONA_I + VI, LIGAMEN_RUNA, '7' },
     { HARENA_ACTIO_TABELLA, LIGAMEN_CLAVIS, CLAVIS_TABULA },
+    { HARENA_ACTIO_LUMEN, LIGAMEN_CLAVIS, CLAVIS_F7 },
+    { HARENA_ACTIO_CLARITAS, LIGAMEN_CLAVIS, CLAVIS_F8 },
+    { HARENA_ACTIO_ACUMEN, LIGAMEN_CLAVIS, CLAVIS_F9 },
     { HARENA_ACTIO_TABELLA, LIGAMEN_BULLA, MODERAMEN_BULLA_SELECTIO },
     { HARENA_ACTIO_ORDINARIUS, LIGAMEN_RUNA, 'o' },
     { HARENA_ACTIO_ARBOR, LIGAMEN_RUNA, 't' },
@@ -74,7 +80,9 @@ hic_manens constans Ligamen LIGAMINA[] = {
     { HARENA_ACTIO_FAUCES, LIGAMEN_RUNA, 'h' },
     { HARENA_ACTIO_FAUCES, LIGAMEN_BULLA,
       MODERAMEN_BULLA_BACULUS_SINISTER },
-    { HARENA_ACTIO_EXI, LIGAMEN_RUNA, 'q' }
+    { HARENA_ACTIO_EXI, LIGAMEN_RUNA, 'q' },
+    { HARENA_ACTIO_ABITUS, LIGAMEN_RUNA, 'm' },
+    { HARENA_ACTIO_ABITUS, LIGAMEN_BULLA, HARENA_TACTUS_ABITUS }
 };
 
 #define LIGAMINUM \
@@ -119,6 +127,7 @@ harena_fenestra_aperire (
         optiones.pictrix.altitudo = altitudo;
     }
     harena_sedes_initiare(&f->sedes);
+    moderamen_tactile_initiare(&f->tactile);
     si (   !harena_ligamina_initiare(&f->ligamina)
         || !harena_ligamina_initiare(&f->secunda)
         || !proscaenium_fenestram_aperire(&f->pro, piscina,
@@ -199,6 +208,58 @@ harena_fenestra_socium_dimittere (
     f->abest     = FALSUM;
 }
 
+/* digiti notitias lusori primo directe dant: sedem nemo eligit */
+interior vacuum
+_tactum_haurire (
+    HarenaFenestra* f,
+               s64  tempus)
+{
+    ModeramenNotitia notitia;
+
+    si (!f->tactus)
+    {
+        redde;
+    }
+    dum (moderamen_tactile_haurire(&f->tactile, tempus, &notitia))
+    {
+        ligamina_notitiam_accipere(&f->ligamina, &notitia);
+    }
+}
+
+/* VERUM si digitus fuit */
+interior b32
+_tactum_accipere (
+      HarenaFenestra* f,
+    constans Eventus* e)
+{
+    i32 latitudo = ZEPHYRUM;
+    i32 altitudo = ZEPHYRUM;
+
+    fenestra_obtinere_magnitudinem(f->pro.fenestra, &latitudo,
+        &altitudo);
+    si (!moderamen_tactile_eventum_accipere(&f->tactile, e, latitudo,
+        altitudo))
+    {
+        redde FALSUM;
+    }
+    f->tactus = VERUM;
+    _tactum_haurire(f, e->tempus);
+    redde VERUM;
+}
+
+/* clavis aut moderamen verum: bullae abeunt donec digitus tangat */
+interior vacuum
+_tactum_deponere (
+    HarenaFenestra* f)
+{
+    si (f->tactus)
+    {
+        moderamen_tactile_liberare(&f->tactile);
+        _tactum_haurire(f, (s64)fenestra_tempus_ms());
+        f->tactus = FALSUM;
+    }
+}
+
 interior vacuum
 _murem_accipere (
       HarenaFenestra* f,
@@ -259,8 +320,13 @@ harena_fenestra_curare (
             f->focus_amissus  = VERUM;
             f->mus_tentus     = FALSUM;
             ligamina_liberare(&f->secunda);
+            moderamen_tactile_liberare(&f->tactile);
         }
-        si (f->initus)
+        si (f->initus && e.genus == EVENTUS_CLAVIS_DEPRESSUS)
+        {
+            _tactum_deponere(f);
+        }
+        si (f->initus && !_tactum_accipere(f, &e))
         {
             (vacuum)ligamina_eventum_accipere(&f->ligamina, &e);
             _murem_accipere(f, &e);
@@ -269,8 +335,15 @@ harena_fenestra_curare (
         }
     }
     proscaenium_moderamen_colligere(&f->pro);
+    _tactum_haurire(f, (s64)fenestra_tempus_ms());
     dum (proscaenium_notitiam_haurire(&f->pro, &notitia))
     {
+        moderamen_tactile_cedere(&f->tactile);
+        si (   notitia.genus == MODERAMEN_NOTITIA_MUTATA
+            && notitia.lectio.bullae != ZEPHYRUM)
+        {
+            _tactum_deponere(f);
+        }
         _notitiam_accipere(f, &notitia);
     }
     redde manet && !fenestra_debet_claudere(f->pro.fenestra);

@@ -1,0 +1,14 @@
+<interrogationes unitas="heroes_infixi">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how does a character that exists only as heroes/NAME.stml
+      get into the game?
+    <responsum symbolum="heroes_infixi">Run tools/heroes_infigere.sh: it
+      writes the text of every sheet into lib/heroes_infixi.c, because the
+      game has no heroes folder beside it. Then one line in FIGURAE of
+      lib/heros_plagula.c (no build function: the sheet is used) and one
+      in PERSONAE of lib/personae_ludi.c (PERSONAE_LUDI grows by one).
+      Run the script again whenever a sheet changes.</responsum>
+  </interrogatio>
+
+</interrogationes>

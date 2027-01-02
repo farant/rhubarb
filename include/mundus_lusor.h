@@ -51,6 +51,7 @@
 
 /* fines temporis gradus unius (secundae): oculi; mundi */
 #define MUNDUS_LUSOR_GRADUS_OCULI 0.1f
+#define MUNDUS_LUSOR_VESTIGIA     XXXII
 #define MUNDUS_LUSOR_GRADUS_MUNDI 1.0f
 
 /* mores: quomodo persona et oculus ad manum respondeant. Quoque
@@ -64,6 +65,10 @@ nomen structura {
     f32 oculi_inclinatio_maxima;
     f32 oculi_umerus;                  /* dextrorsum a persona; 0: post
                                         * eam */
+    b32 oculus_vicorum;                /* inter domus: oculus locum in
+                                        * mundo servat, et pictor quod
+                                        * tegit excidere debet
+                                        * (oculi_velum) */
 } MundusLusorMores;
 
 nomen structura {
@@ -95,6 +100,45 @@ nomen structura {
                  f32 oculi_distantia;  /* lenita: impedimentum statim
                                         * intro trahit, leniter foras
                                         * redit; 0 = nondum quaesita */
+                 f32 oculi_elatio;     /* lenita: super corpus ubi a
+                                        * tergo locus deest */
+    /* oculus vicorum */
+  StereometriaVector oculi_locus;      /* in mundo */
+  StereometriaVector oculi_corpus;     /* ubi corpus tum fuit */
+  MundusOculiElectio oculi_electio;
+                 b32 oculi_locatus;    /* FALSUM: statim ad petitum */
+                 f32 oculi_angustiae;  /* secundae sine loco intra
+                                        * fines, manu quiescente */
+    f32 oculi_parietum;   /* quamdiu stat; -1: iam iudicatum */
+    b32 oculi_lente;
+                 b32 oculi_vertitur;   /* ipse ad viam se vertit */
+    /* PROSPECTUS (vocans ponit; radius 0: nullus): qui in circulo stat,
+     * manu quiescente, oculum lente ad gyrum eius versum habet */
+                 f32 prospectus_x;
+                 f32 prospectus_z;
+                 f32 prospectus_radius;
+                 f32 prospectus_gyrus;
+                 f32 prospectus_inclinatio;
+                 b32 oculi_prospicit;    /* ad prospectum vertitur */
+                 f32 oculi_versus;     /* gyrus quo tunc it */
+                 f32 oculi_visus_gyrus;       /* ut pingitur */
+                 f32 oculi_visus_inclinatio;
+                 f32 oculi_velum;      /* 0 .. 1: quantum inter oculum
+                                        * et personam excidendum sit */
+    /* via recta clausa: oculus circum personam it (arcus). Si nullus
+     * arcus patet: caligo brevis, sub qua locus mutatur (sectio) */
+    MundusOculiArcus oculi_arcus;
+    /* VESTIGIA personae (locus scopi), annulus: circum angulum oculus
+     * ea sequitur, nam qua persona iit aer liber est */
+  StereometriaVector oculi_vestigia[MUNDUS_LUSOR_VESTIGIA];
+                 i32 oculi_vestigiorum;       /* omnia, etiam deleta */
+                 f32 oculi_impedita;   /* secundae via recta clausa */
+                 f32 oculi_quaerendum; /* secundae ad arcum proximum
+                                        * quaerendum */
+                 f32 oculi_caligo;     /* 0 .. 1 nigrum: vocans pingit */
+                 b32 oculi_secandus;   /* caligo crescit */
+                 i32 oculi_arcuum;     /* census */
+                 i32 oculi_sectiones;
 } MundusLusor;
 
 MundusLusorMores

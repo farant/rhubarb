@@ -165,8 +165,9 @@ _sectio_resolutio (
      * pinnatum erat: suite in ramo quovis (arbores operis fratres) et
      * in clone umbrae rubra erat, ubi 'main' ne ref localis quidem
      * est (2026-09-04, 01M17PG01E). Ramus ex <via_git>/HEAD legitur
-     * ('ref: refs/heads/X'); CAPUT solutum (sine ramo) assertionem
-     * praefixi clare frangit - nulla porta tacita. */
+     * ('ref: refs/heads/X'). CAPUT solutum (git checkout --detach, ut
+     * clones probationum): plagula sha ipsum tenet, et illud
+     * asseritur; olim suita ibi semper rubra erat (2026-12-31). */
     {
                  character  ramus[GIT_SHA_HEX_MENSURA];
          ChordaAedificator* aed;
@@ -184,7 +185,6 @@ _sectio_resolutio (
             piscina);
         praefixum = chorda_ex_literis("ref: refs/heads/", piscina);
         CREDO_VERUM(caput_textus.mensura > praefixum.mensura);
-        CREDO_VERUM(chorda_incipit(caput_textus, praefixum));
 
         /* 'ref: ' abscisum, lineae novae finales abscisae */
         finis = caput_textus.mensura;
@@ -194,12 +194,21 @@ _sectio_resolutio (
         {
             finis = finis - I;
         }
-        nomen_rami = chorda_sectio(caput_textus,
-            (i32)strlen("ref: "), finis);
-        /* <tolera codex="CREDO_SUITA_MUTATA" (>idem: arena repositorii (parcum ...TA47) */
-        CREDO_VERUM(git_ref_resolvere(repositorium,
-            chorda_ut_cstr(nomen_rami, piscina), ramus));
-        CREDO_VERUM(strcmp(caput, ramus) == 0);
+        si (chorda_incipit(caput_textus, praefixum))
+        {
+            nomen_rami = chorda_sectio(caput_textus,
+                (i32)strlen("ref: "), finis);
+            /* <tolera codex="CREDO_SUITA_MUTATA" (>idem: arena repositorii (parcum ...TA47) */
+            CREDO_VERUM(git_ref_resolvere(repositorium,
+                chorda_ut_cstr(nomen_rami, piscina), ramus));
+            CREDO_VERUM(strcmp(caput, ramus) == 0);
+        }
+        alioquin
+        {
+            CREDO_VERUM(strcmp(caput, chorda_ut_cstr(
+                chorda_sectio(caput_textus, ZEPHYRUM, finis),
+                piscina)) == 0);
+        }
     }
 
     /* ~N: parentes distincti, catena consistens */

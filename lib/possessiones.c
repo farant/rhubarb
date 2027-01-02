@@ -11,6 +11,7 @@
 #define FORMAE_TITULUS   "possessiones.formae"
 #define FORMAE_MENSURA   LXIV
 #define ARTES_TITULUS    "possessiones.artes"
+#define EXPERIENTIAE_TITULUS "possessiones.experientia"
 #define PERSONAE_TITULUS "possessiones.persona"
 #define NOMINIS_TITULUS  "possessiones.titulus"
 #define LOCI_TITULUS     "possessiones.locus"
@@ -24,11 +25,17 @@
 #define SIGNA_LATINA     "possessiones.signa_latina"
 #define SIGNA_HEBRAICA   "possessiones.signa_hebraica"
 #define SIGNA_GRAECA     "possessiones.signa_graeca"
+#define SIGNA_CAMBRICA   "possessiones.signa_cambrica"
 #define VERBA_IAPONICA   "possessiones.verba_iaponica"
 #define VERBA_LATINA     "possessiones.verba_latina"
 #define VERBA_HEBRAICA   "possessiones.verba_hebraica"
 #define VERBA_GRAECA     "possessiones.verba_graeca"
+#define VERBA_CAMBRICA   "possessiones.verba_cambrica"
 #define STELARUM_TITULUS "possessiones.stelae"
+#define CHARTAE_TITULUS  "possessiones.charta"
+#define CHARTAE_INSULAE_TITULUS "possessiones.charta_insulae"
+#define CIRCULORUM_TITULUS "possessiones.circuli"
+#define ORNATUS_TITULUS  "possessiones.ornatus"
 #define EXEMPLARIA_MAXIMA  CXXVIII
 #define SCHEDA           LXIV
 #define VIA_MENSURA      (LUDUS_SERVATUS_VIA_MAXIMA + XXXII)
@@ -64,12 +71,24 @@ hic_manens constans ConstitutioDeclaratio VALORES[] = {
     VALOR_TEXTUS(SIGNA_LATINA, "2048", "Latin letters learned"),
     VALOR_TEXTUS(SIGNA_HEBRAICA, "2048", "Hebrew letters learned"),
     VALOR_TEXTUS(SIGNA_GRAECA, "2048", "Greek letters learned"),
+    VALOR_TEXTUS(SIGNA_CAMBRICA, "2048", "Welsh letters learned"),
     VALOR_TEXTUS(VERBA_IAPONICA, "4095", "Japanese words found"),
     VALOR_TEXTUS(VERBA_LATINA, "4095", "Latin words found"),
     VALOR_TEXTUS(VERBA_HEBRAICA, "4095", "Hebrew words found"),
     VALOR_TEXTUS(VERBA_GRAECA, "4095", "Greek words found"),
+    VALOR_TEXTUS(VERBA_CAMBRICA, "4095", "Welsh words found"),
     VALOR_TEXTUS(STELARUM_TITULUS, "32767",
         "Which letter each carved stone in the world holds"),
+    VALOR_TEXTUS(CHARTAE_TITULUS, "32767",
+        "What the player has seen of the island"),
+    VALOR_TEXTUS(CHARTAE_INSULAE_TITULUS, "32767",
+        "What the player has seen of the new island"),
+    VALOR_TEXTUS(CIRCULORUM_TITULUS, "47",
+        "Best score in the surfing rings"),
+    VALOR_NUMERUS(EXPERIENTIAE_TITULUS,
+        "Experience collected towards the next level"),
+    VALOR_NUMERUS(ORNATUS_TITULUS,
+        "Whether the character's costume is changed, such as the hood"),
     VALOR_NUMERUS(GRADUS_TITULUS, "Which additions this save has seen")
 };
 
@@ -90,10 +109,12 @@ hic_manens constans ResServata RES[] = {
 
 /* ordine Lingua */
 hic_manens constans character* constans SIGNA_TITULI[LINGUAE] = {
-    SIGNA_IAPONICA, SIGNA_LATINA, SIGNA_HEBRAICA, SIGNA_GRAECA
+    SIGNA_IAPONICA, SIGNA_LATINA, SIGNA_HEBRAICA, SIGNA_GRAECA,
+    SIGNA_CAMBRICA
 };
 hic_manens constans character* constans VERBA_TITULI[LINGUAE] = {
-    VERBA_IAPONICA, VERBA_LATINA, VERBA_HEBRAICA, VERBA_GRAECA
+    VERBA_IAPONICA, VERBA_LATINA, VERBA_HEBRAICA, VERBA_GRAECA,
+    VERBA_CAMBRICA
 };
 
 #define RERUM    ((i32)(magnitudo(RES) / magnitudo(RES[ZEPHYRUM])))
@@ -112,8 +133,9 @@ structura PossessionesServatae {
                                       * verbatim; vacua: nulla */
            chorda arcus_ignotus;    /* item; etiam si artes ipsae
                                       * ignotae sunt */
-           chorda ictus_ignoti;     /* item, etiam si utraque */
-              s32 gradus;           /* plagulae */
+                   chorda ictus_ignoti;     /* item, etiam si utraque */
+                      s32 gradus;           /* plagulae */
+    LudusExemplarConditio exemplar; /* ante aperturam */
 };
 
 vacuum
@@ -192,7 +214,9 @@ _formas_legere (
     }
 }
 
-/* linea "I terrenum orbis x z gyrus"; vacua, laesa aut versionis
+/* linea "I terrenum orbis x z gyrus [I]"; numerus ultimus
+ * (oppidum) deesse potest, et aedificationes veteres eum neglegunt.
+ * Vacua, laesa aut versionis
  * alterius: nullus, et lusor in loco initii incipit */
 interior vacuum
 _locum_legere (
@@ -202,6 +226,8 @@ _locum_legere (
      character linea[LOCI_MENSURA];
        integer versio;
        integer n[V];
+       integer oppidum = ZEPHYRUM;
+       integer lecta;
 
     memset(locus, ZEPHYRUM, magnitudo(*locus));
     si (textus.mensura <= ZEPHYRUM || textus.mensura >= LOCI_MENSURA)
@@ -210,9 +236,9 @@ _locum_legere (
     }
     memcpy(linea, textus.datum, (size_t)textus.mensura);
     linea[textus.mensura] = '\0';
-    si (   sscanf(linea, "%d %d %d %d %d %d", &versio, &n[ZEPHYRUM],
-               &n[I], &n[II], &n[III], &n[IV]) != VI
-        || versio != I)
+    lecta = sscanf(linea, "%d %d %d %d %d %d %d", &versio, &n[ZEPHYRUM],
+        &n[I], &n[II], &n[III], &n[IV], &oppidum);
+    si (lecta < VI || versio != I)
     {
         redde;
     }
@@ -222,6 +248,7 @@ _locum_legere (
     locus->x         = (s32)n[II];
     locus->z         = (s32)n[III];
     locus->gyrus     = (s32)n[IV];
+    locus->oppidum   = lecta > VI && oppidum == I ? I : ZEPHYRUM;
 }
 
 interior vacuum
@@ -232,9 +259,10 @@ _locum_scribere (
     linea[ZEPHYRUM] = '\0';
     si (locus->notus)
     {
-        sprintf(linea, "1 %d %d %d %d %d", (integer)locus->terrenum,
+        sprintf(linea, "1 %d %d %d %d %d%s", (integer)locus->terrenum,
             (integer)locus->orbis, (integer)locus->x,
-            (integer)locus->z, (integer)locus->gyrus);
+            (integer)locus->z, (integer)locus->gyrus,
+            locus->oppidum ? " 1" : "");
     }
 }
 
@@ -378,6 +406,14 @@ _legere (
             VERBA_TITULI[k]));
     }
     stelae_notas_legere(&p->stelae, _textus(s, STELARUM_TITULUS));
+    (vacuum)charta_memoriam_legere(&p->charta, _textus(s,
+        CHARTAE_TITULUS));
+    (vacuum)charta_memoriam_legere(&p->charta_insulae, _textus(s,
+        CHARTAE_INSULAE_TITULUS));
+    (vacuum)circuli_notam_legere(&p->circuli, _textus(s,
+        CIRCULORUM_TITULUS));
+    p->ornatus = _numerus(s, ORNATUS_TITULUS) != ZEPHYRUM ? I
+        : ZEPHYRUM;
     artes      = _textus(s, ARTES_TITULUS);
     arcus      = _textus(s, ARCUS_TITULUS);
     ictus      = _textus(s, ICTUS_TITULUS);
@@ -396,6 +432,12 @@ _legere (
         || !_artes_legere(&p->artes, ictus, artes_ictus_legere))
     {
         s->ictus_ignoti = chorda_transcribere(ictus, piscina);
+    }
+    /* post artes: linea earum omnia ab initio ponit */
+    p->artes.experientia = _numerus(s, EXPERIENTIAE_TITULUS);
+    si (p->artes.experientia < ZEPHYRUM)
+    {
+        p->artes.experientia = ZEPHYRUM;
     }
 }
 
@@ -527,6 +569,13 @@ _aperire (
     redde s;
 }
 
+LudusExemplarConditio
+possessiones_exemplar_conditio (
+    constans PossessionesServatae* s)
+{
+    redde s ? s->exemplar : LUDUS_EXEMPLAR_SUPERVACUUM;
+}
+
 PossessionesServatae*
 possessiones_aperire (
     constans character* via,
@@ -534,6 +583,9 @@ possessiones_aperire (
           Possessiones* p,
    LudusServatusStatus* status)
 {
+    /* antequam quicquam in plagulam scribi potest */
+    LudusExemplarConditio exemplar = ludus_exemplar_condere(via,
+        &FORMA);
     PossessionesServatae* s = _aperire(via, piscina, p, status);
                      b32  ignotae;
                      b32  vetus;
@@ -542,8 +594,9 @@ possessiones_aperire (
     {
         redde NIHIL;
     }
-    ignotae  = possessiones_artes_ignotae(s);
-    vetus    = !s->numquam_scripta
+    s->exemplar  = exemplar;
+    ignotae      = possessiones_artes_ignotae(s);
+    vetus        = !s->numquam_scripta
         && s->gradus < (s32)POSSESSIONES_GRADUS;
     si (!ignotae && !vetus)
     {
@@ -561,7 +614,12 @@ possessiones_aperire (
         *status = LUDUS_SERVATUS_INACCESSUS;
         redde NIHIL;
     }
-    redde _aperire(via, piscina, p, status);
+    s = _aperire(via, piscina, p, status);
+    si (s)
+    {
+        s->exemplar = exemplar;
+    }
+    redde s;
 }
 
 vacuum
@@ -595,6 +653,64 @@ possessiones_inspicere (
         possessiones_claudere(s);
     }
     piscina_destruere(scheda);
+}
+
+vacuum
+possessiones_exemplar_quaerere (
+      constans character* via,
+    PossessionesExemplar* exemplar)
+{
+    Piscina* scheda = piscina_generare_dynamicum(
+        "possessiones_exemplar", SCHEDA * M);
+    LudusExemplar e;
+
+    memset(exemplar, ZEPHYRUM, magnitudo(*exemplar));
+    exemplar->inventio = LUDUS_EXEMPLAR_IMPEDITUM;
+    si (!scheda)
+    {
+        redde;
+    }
+    exemplar->inventio = ludus_exemplar_quaerere(via, &FORMA, scheda,
+        &e);
+    si (exemplar->inventio == LUDUS_EXEMPLAR_INVENTUM)
+    {
+        /* in copia legitur: iuxta exemplar ipsum nihil creatur */
+        constans character* copia = ludus_exemplar_probandum_facere(
+            via, e.via, scheda);
+
+        exemplar->inventio = LUDUS_EXEMPLAR_IMPEDITUM;
+        si (copia && strlen(e.via) < magnitudo(exemplar->via))
+        {
+            strcpy(exemplar->via, e.via);
+            possessiones_inspicere(copia, &exemplar->visum);
+            exemplar->inventio = exemplar->visum.status
+                == LUDUS_SERVATUS_BONUS ? LUDUS_EXEMPLAR_INVENTUM
+                : LUDUS_EXEMPLAR_NULLUM;
+        }
+        ludus_exemplar_probandum_delere(via, scheda);
+    }
+    piscina_destruere(scheda);
+}
+
+LudusRestitutio
+possessiones_restituere (
+               constans character* via,
+    constans PossessionesExemplar* exemplar)
+{
+            Piscina* scheda = piscina_generare_dynamicum(
+                "possessiones_restituere", SCHEDA * M);
+    LudusRestitutio exitus = LUDUS_RESTITUTIO_FRACTA;
+
+    si (scheda && exemplar->inventio == LUDUS_EXEMPLAR_INVENTUM)
+    {
+        exitus = ludus_exemplar_restituere(via, exemplar->via, &FORMA,
+            scheda, NIHIL);
+    }
+    si (scheda)
+    {
+        piscina_destruere(scheda);
+    }
+    redde exitus;
 }
 
 b32
@@ -652,7 +768,9 @@ possessiones_servare (
               character  locus_insulae[LOCI_MENSURA];
               character  signa[LINGUAE][ERUDITIO_LITTERAE];
               character* stelae;
+              character* chartae[II];
               character  hora[LOCI_MENSURA];
+              character  circuli[CIRCULI_NOTAE_LITTERAE];
               character  summa[CXXVIII];
                     b32  factum;
                     i32  k;
@@ -668,7 +786,12 @@ possessiones_servare (
     }
     stelae = (character*)piscina_allocare(scheda,
         STELAE_NOTAE_LITTERAE);
-    si (!stelae)
+    per (k = ZEPHYRUM; k < II; k++)
+    {
+        chartae[k] = (character*)piscina_allocare(scheda,
+            CHARTA_MEMORIAE_LITTERAE);
+    }
+    si (!stelae || !chartae[ZEPHYRUM] || !chartae[I])
     {
         piscina_destruere(scheda);
         redde FALSUM;
@@ -714,6 +837,17 @@ possessiones_servare (
     stelae_notas_scribere(&p->stelae, stelae);
     constitutio_grex_ponere(grex, STELARUM_TITULUS,
         constitutio_valor_crudus(_ch(stelae)));
+    charta_memoriam_scribere(&p->charta, chartae[ZEPHYRUM]);
+    constitutio_grex_ponere(grex, CHARTAE_TITULUS,
+        constitutio_valor_crudus(_ch(chartae[ZEPHYRUM])));
+    charta_memoriam_scribere(&p->charta_insulae, chartae[I]);
+    constitutio_grex_ponere(grex, CHARTAE_INSULAE_TITULUS,
+        constitutio_valor_crudus(_ch(chartae[I])));
+    circuli_notam_scribere(&p->circuli, circuli);
+    constitutio_grex_ponere(grex, CIRCULORUM_TITULUS,
+        constitutio_valor_crudus(_ch(circuli)));
+    constitutio_grex_ponere(grex, ORNATUS_TITULUS,
+        constitutio_valor_numerus(p->ornatus));
     si (!possessiones_artes_ignotae(s))
     {
         artes_arcum_scribere(&p->artes, arcus);
@@ -722,6 +856,8 @@ possessiones_servare (
         artes_ictus_scribere(&p->artes, ictus);
         constitutio_grex_ponere(grex, ICTUS_TITULUS,
             constitutio_valor_crudus(_ch(ictus)));
+        constitutio_grex_ponere(grex, EXPERIENTIAE_TITULUS,
+            constitutio_valor_numerus(p->artes.experientia));
     }
     constitutio_grex_ponere(grex, GRADUS_TITULUS,
         constitutio_valor_numerus(s->gradus > (s32)POSSESSIONES_GRADUS

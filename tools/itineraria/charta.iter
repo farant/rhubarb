@@ -1,0 +1,10 @@
+# charta.iter - scaena: charta aperitur, movetur, clauditur
+statio map opened and closed
+0 0 0 0 0 1
+preme view
+exspecta scaena = charta 3
+0 0 0 0 0 2
+1 0 0 0 0 1
+preme B
+exspecta scaena = terra 3
+0 0 0 0 0 1

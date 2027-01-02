@@ -38,12 +38,22 @@
 #define GRAMEN_DENSITAS_MAXIMA  16.0f
 #define GRAMEN_LAMINAE_MAXIMAE  VIII
 
+/* pars caespitum quae loco (x, z) maneat, 0 .. 1: PURA sit */
+nomen f32 (*GramenPars) (
+    constans vacuum* datum,
+                f32  x,
+                f32  z);
+
 nomen structura {
     f32 densitas;   /* caespites per unitatem quadratam in prato
                      * aperto (GRAMEN_DENSITAS_MINIMA .. MAXIMA) */
     i32 laminae;    /* per caespitem (I .. GRAMEN_LAMINAE_MAXIMAE) */
     f32 altitudo;   /* altitudo media laminae, in unitatibus */
     f32 latitudo;   /* latitudo laminae ad radicem */
+    /* locus exceptus (lacuna fontis): caespites ceteri iidem manent.
+     * NIHIL: nullus */
+         GramenPars  pars;
+    constans vacuum* partis_datum;
 } GramenMores;
 
 nomen structura {
@@ -73,6 +83,21 @@ gramen_copia (
                        f32  z,
                        f32  altitudo,
                        f32  clivus);
+
+/*
+ * gramen_tegimen - quantum gramen loco rem parvam in humo stantem
+ * tegat: pars caespitum (copia et maculae) per altitudinem laminarum
+ *
+ * 0 solum nudum; circa 0.5 pratum medium; supra I gramen altum et
+ * densum (fascia laeta ad pedem operis). Eadem regula qua gramen ipsum
+ * seritur, sed inter angulos faciei linealis non est: aestimatio, non
+ * numerus caespitum. Tempus anni et GramenMores non videt. Regio NIHIL: 0.
+ */
+f32
+gramen_tegimen (
+    constans TerrenumRegio* regio,
+                       f32  x,
+                       f32  z);
 
 /*
  * gramen_tesseram_struere - gramen quadrati unius ut statua

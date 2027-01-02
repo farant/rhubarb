@@ -1162,3 +1162,30 @@ callers keep the sphere pointers of a slot. This leans on the old rule
 that a prepared model lives until it is released (quality changes
 already read them all). Quality, passes and scale stay. Test: pictures
 before and after are identical to the pixel.
+## 2026-12-31 - lamp shadows were redrawn in full, all the time
+
+Town square at 21:00, 14 lamps: 84 shadow faces, 30 of them redrawn per frame on average, 3.6 million triangles. The time showed up under "caelum" in the walker's `tempus machinae` line (the lamp pass has no line of its own and counts to the next one). It was the same at 1280x720 and 2560x1440, which is what gave it away. Three causes, each hiding the next:
+
+1. `statua_pictrix_parare` cleared every stored face whenever ANY model was prepared (landscape tiles stream in constantly), because the signature named a model by its address and an address can be used again. Now each prepared or renewed model gets a number (`Inscriptio.numerus`), and the signature uses that. Renewed cloth gets a new number too; its shadow used to be right only thanks to the constant clearing.
+2. One windblown leaf made its whole model count as "everywhere", so all faces of all lamps were stale. Now each windblown part is its own thing with its true reach (`_venti_motus`). Things that cast no shadow (flames, lit glass, water) no longer count (`_umbram_iacit`, shared with the drawing).
+3. People carry no spheres (`StatuaLocata.sphaerae` NIHIL), so each of them touched, and was drawn into, all faces. The lamp code now asks `statua_pictrix_sphaerae` itself.
+
+Also: a lamp whose whole sphere is out of view keeps its old faces, and gets all stale ones redrawn at once in the frame it comes back.
+
+Result: about 7 faces and 0.29 million triangles per frame. Mac mini, 1280x720, mean frame 9.7 -> 5.4 ms.
+
+How the picture was checked: a reference build of the old code with `FOCI_MOROSAE` raised to all faces redraws every shadow every frame. 60 pictures of a walk with a turning camera (15 frames, square and lane, with and without wind) are bit-identical to it. The walker's "onus:" line now prints faces and triangles per frame: look there first, it needs no quiet machine.
+
+## 2027-01-01 - whole models are judged once per frame, before their parts
+
+Profile of the island (mini, `sample`): a third of the drawing time went into `_colligere` and the lamp shadow signature. Each frame went through every part of every located model up to four times (eye, sun shadows, lamp signature, lamp shadows), each time with a hash lookup, a matrix product and three square roots per node, to skip 17 to 19 thousand parts and draw 1 to 5 thousand.
+
+Now `_locatas_parare` runs once per frame and writes a flat array (`LocataParata`: world sphere of the whole model, wind reach, registry index, number of parts). The passes read that array first and open the model only if the sphere touches their volume. The model-space sphere (`FormaTota`) is worked out once per frame for all models that share the same matrices (trees, stones, walls); nothing is kept from frame to frame.
+
+The mean of "scaenam pingere" on the mini, builds run in turn on a quiet machine: town at night 2.29 to 0.94 ms, walking by day 1.00 to 0.64 ms. About 5,100 models, 1,000 distinct ones with 3,500 nodes, per frame; `_amplificatio_celer` and `_punctum_ferre` are the by-pointer, one-square-root forms of the stereometria calls, used only for these outer spheres. 18 pictures of five fixed-step scenes are byte-identical to the build before.
+
+Worth knowing:
+- The whole sphere is larger than the part spheres it holds, plus a margin (`TOTIUS_CAUTIO`, `TOTIUS_MARGO`) for rounding far from the origin.
+- Sun shadows also use the "shadow cannot be seen" test on the whole model, with its largest wind reach.
+- A model far from every lamp no longer enters the lamp signature at all. Before, its loose box sphere could touch a lamp although none of its parts did.
+- With "skip tiny" on, models out of view now count as out of view, not as tiny.

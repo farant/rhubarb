@@ -215,6 +215,33 @@ saltator_servata_inspicere (
     redde ludus_servatus_inspicere(via, &FORMA, piscina);
 }
 
+LudusExemplarConditio
+saltator_servata_exemplar_condere (
+    constans character* via)
+{
+    redde ludus_exemplar_condere(via, &FORMA);
+}
+
+LudusExemplarInventio
+saltator_servata_exemplar_quaerere (
+    constans character* via,
+               Piscina* piscina,
+         LudusExemplar* exemplar)
+{
+    redde ludus_exemplar_quaerere(via, &FORMA, piscina, exemplar);
+}
+
+LudusRestitutio
+saltator_servata_restituere (
+        constans character* via,
+    constans LudusExemplar* exemplar,
+                   Piscina* piscina,
+                    chorda* laesa)
+{
+    redde ludus_exemplar_restituere(via, exemplar->via, &FORMA,
+        piscina, laesa);
+}
+
 b32
 saltator_servata_aperire (
           SaltatorServata* servata,

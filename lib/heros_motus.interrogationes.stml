@@ -1,0 +1,17 @@
+<interrogationes unitas="heros_motus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I give a player figure its animations?
+    <responsum symbolum="heros_motus_addere">Call heros_motus_addere once on the
+      Statua from heros_vulpes. It writes every cycle the walker and the
+      dungeon look up by name: idle, walk, run, attack_1 and so on.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why is there no table for the tail, the pack and the sack?
+    <responsum symbolum="heros_motus_addere">They follow the body as pendulums,
+      worked out while the cycles are written. Change the body's movement and
+      they follow by themselves.</responsum>
+  </interrogatio>
+
+</interrogationes>

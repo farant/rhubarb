@@ -5,6 +5,9 @@
  * arbore nuda, lignum. In ligno sub frondibus avis lateret: ergo
  * foris sedet, ubi videtur. Nihil de speciebus novit.
  *
+ * TRUNCI: facies corticis paene erectae, ad altitudinem oculi et
+ * paulo supra, in quattuor partes; ibi picus haeret.
+ *
  * Una forma nova per vocatum mensuratur: opus per quadra dividitur, et
  * rami paulatim veniunt.
  *
@@ -12,6 +15,7 @@
  *   aves_ramos_initiare(&r);
  *   aliquando: aves_ramos_colligere(&r, arbores, n, x, z, 50.0f);
  *   locus.rami = r.rami; locus.ramorum = r.numerus;
+ *   locus.trunci = r.trunci; locus.truncorum = r.truncorum;
  */
 #ifndef AVES_RAMI_H
 #define AVES_RAMI_H
@@ -27,11 +31,17 @@
 #define AVIUM_RAMI_FORMAE   CLXXX
 #define AVIUM_RAMI_PER      X
 #define AVIUM_RAMI_MAXIMI   MMXLVIII
+#define AVIUM_TRUNCI_PER    IV
+#define AVIUM_TRUNCI_MAXIMI MMXLVIII
 
 nomen structura {
        constans Statua* statua;
     StereometriaVector  loca[AVIUM_RAMI_PER];
                    i32  numerus;
+    /* loca in cortice, et directio foras */
+    StereometriaVector trunci[AVIUM_TRUNCI_PER];
+    StereometriaVector foras[AVIUM_TRUNCI_PER];
+                   i32 truncorum;
 } AvesRamiForma;
 
 nomen structura {
@@ -41,6 +51,8 @@ nomen structura {
               b32 deest;        /* forma aliqua nondum mensurata est */
         AvisLocus rami[AVIUM_RAMI_MAXIMI];
               i32 numerus;
+      AvisTruncus trunci[AVIUM_TRUNCI_MAXIMI];
+              i32 truncorum;
 } AvesRami;
 
 vacuum

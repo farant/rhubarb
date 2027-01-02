@@ -277,6 +277,25 @@ titulus_continet (
     redde FALSUM;
 }
 
+/* propria quae personae voluminis @titulus successit; NIHIL: nulla */
+interior constans character*
+_successor (
+    constans MundusLatusMontatio* m,
+                          chorda  titulus)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < m->propriarum; k++)
+    {
+        si (   m->priores[k] && chorda_aequalis_literis(titulus,
+            m->priores[k]))
+        {
+            redde m->propriae[k];
+        }
+    }
+    redde NIHIL;
+}
+
 /* locus personae currentis in indice: titulus status; aliter prima
  * cuius titulus PERSONA_ORDINARIA continet; aliter prima; -1 si index
  * vacuus */
@@ -284,8 +303,10 @@ interior s32
 locus_personae (
     constans MundusLatusMontatio* m)
 {
-    chorda* a = insula_ramus_attributum(&m->ramus, "persona");
-       i32  k;
+                 chorda* a = insula_ramus_attributum(&m->ramus,
+                     "persona");
+     constans character* successor;
+                    i32  k;
 
     si (personarum_numerus(m) == ZEPHYRUM)
     {
@@ -294,6 +315,16 @@ locus_personae (
     per (k = ZEPHYRUM; a && k < personarum_numerus(m); k++)
     {
         si (chorda_aequalis(inscriptio(m, k)->titulus, *a))
+        {
+            redde (s32)k;
+        }
+    }
+    /* status vetus: persona voluminis cui propria successit */
+    successor = a ? _successor(m, *a) : NIHIL;
+    per (k = ZEPHYRUM; successor && k < personarum_numerus(m); k++)
+    {
+        si (chorda_aequalis_literis(inscriptio(m, k)->titulus,
+            successor))
         {
             redde (s32)k;
         }
@@ -307,6 +338,56 @@ locus_personae (
         }
     }
     redde ZEPHYRUM;
+}
+
+/* personae quas fons solus habet: in indice sine massa stant */
+interior vacuum
+_personas_proprias_addere (
+    MundusLatusMontatio* m)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; m->personae && k < m->propriarum; k++)
+    {
+        StatuaeInscriptio* x;
+                character  sigillum[LXIV];
+                      i32  j;
+
+        per (j = ZEPHYRUM; j < personarum_numerus(m); j++)
+        {
+            si (chorda_aequalis_literis(inscriptio(m, j)->titulus,
+                m->propriae[k]))
+            {
+                frange;
+            }
+        }
+        si (j < personarum_numerus(m) || strlen(m->propriae[k]) > XL)
+        {
+            perge;
+        }
+        per (j = ZEPHYRUM; m->priores[k] && j < personarum_numerus(m);
+            j++)
+        {
+            si (chorda_aequalis_literis(inscriptio(m, j)->titulus,
+                m->priores[k]))
+            {
+                frange;
+            }
+        }
+        x = m->priores[k] && j < personarum_numerus(m)
+            ? (StatuaeInscriptio*)xar_obtinere(m->personae, j)
+            : (StatuaeInscriptio*)xar_addere(m->personae);
+        si (!x)
+        {
+            redde;
+        }
+        sprintf(sigillum, "domi:%s", m->propriae[k]);
+        x->titulus       = chorda_ex_literis(m->propriae[k],
+            m->piscina_indicis);
+        x->sigillum_hex  = chorda_ex_literis(sigillum,
+            m->piscina_indicis);
+        x->genus         = STATUAE_GENUS_STATUA;
+    }
 }
 
 interior vacuum
@@ -330,6 +411,7 @@ indices_relegere (
     m->ostium_propinquum = -I;
     m->seq_visum = m->volumen ? volumen_seq_ultimum(m->volumen)
                               : ZEPHYRUM;
+    _personas_proprias_addere(m);
 }
 
 /* locum ex memoria tollere */
@@ -1229,9 +1311,13 @@ quadrum_curare (
         redde quadrum_tollere(m);
     }
     sprintf(clavis,
-        "%.64s|%d|%d|%d|%d|%d|%d|%d|%d|%d|%ux%u|%d|%d|%d|%d|%d|%d|%d|"
+        "%.*s|%d|%d|%d|%d|%d|%d|%d|%d|%d|%ux%u|%d|%d|%d|%d|%d|%d|%d|"
         "%d|%d",
-        m->sigillum_personae.mensura >= LXIV
+        /* figurae propriae sigillum breve habent ("domi:fox"): et id
+         * quadrum mutat, ne statua iam dimissa locata maneat */
+        (integer)(m->sigillum_personae.mensura < LXIV
+            ? m->sigillum_personae.mensura : LXIV),
+        m->sigillum_personae.mensura > ZEPHYRUM
             ? (constans character*)m->sigillum_personae.datum : "",
         (integer)m->humi_modus,
         (integer)(m->lusor.corpus.x * 1000.0f),
@@ -1588,6 +1674,12 @@ mundus_latus_locum_dare (
     m->locus        = locus;
     m->solum        = solum;
     mundus_lusor_solum_ponere(&m->lusor, solum);
+    /* in pariete aut rupe: proximus unde exitur, non medium tabulae */
+    si (!mundus_solum_stare(solum, x, z, m->lusor.corpus.radius))
+    {
+        (vacuum)mundus_solum_proximum(solum, m->lusor.corpus.radius,
+            &x, &z);
+    }
     si (!mundus_lusor_ponere(&m->lusor, x, z))
     {
         m->locus               = NIHIL;
@@ -1616,6 +1708,23 @@ mundus_latus_fontem_personae_ponere (
         m->fontis_personae_ctx        = ctx;
         m->sigillum_personae.mensura  = ZEPHYRUM;
     }
+}
+
+b32
+mundus_latus_personam_propriam_addere (
+    MundusLatusMontatio* m,
+     constans character* titulus,
+     constans character* prior)
+{
+    si (!m || !titulus || m->propriarum >= MUNDUS_LATUS_PROPRIAE)
+    {
+        redde FALSUM;
+    }
+    m->propriae[m->propriarum]  = titulus;
+    m->priores[m->propriarum]   = prior;
+    m->propriarum++;
+    _personas_proprias_addere(m);
+    redde VERUM;
 }
 
 vacuum

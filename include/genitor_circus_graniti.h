@@ -18,6 +18,7 @@
 /* <aedilis corpus="lib/genitor_circus_graniti.c"/> */
 
 #include "genitor.h"
+#include "stereometria.h"
 
 constans Genitor*
 genitor_circus_graniti (vacuum);
@@ -29,5 +30,19 @@ genitor_circus_graniti_lacum (
     constans GenitorPetitio* petitio,
                         f32* libra,
                         f32* radius);
+
+/* idem in solo VERO: aqua nulla pingitur (lacus mundi est) et rima
+ * liminis in axe iacet, ubi aqua exit */
+Statua*
+genitor_circum_in_solo (
+    constans GenitorPetitio* petitio,
+                    Piscina* piscina);
+
+/* quantum @punctum (axes genitoris, y supra humum) EXTRA petram illam
+ * sit, unitates; negativum: intus. Saxa soluta neglegit */
+f32
+genitor_circus_graniti_extra (
+     constans GenitorPetitio* petitio,
+          StereometriaVector  punctum);
 
 #endif /* GENITOR_CIRCUS_GRANITI_H */

@@ -12,4 +12,16 @@
       yet.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I stop single ground triangles from turning into
+      rock on slopes near the limit?
+    <responsum symbolum="terrenum_statuam_lenis_struere terrenum_rupis_color_medius" via="lib/terrenum_tesserae.c">terrenum_rupis_color_medius(&amp;rupes,
+      medius) gives the mean color of the rock tile;
+      terrenum_statuam_lenis_struere(..., &amp;rupes, medius, piscina)
+      then moves the ground color towards it over a few triangles and
+      starts the tile itself later. The shape stays the same. For the
+      tiles set TerrenumPetrae.rupes_lenes; the new island does, and
+      the walker option -rupes-durae turns it off.</responsum>
+  </interrogatio>
+
 </interrogationes>

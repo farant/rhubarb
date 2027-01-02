@@ -5,6 +5,7 @@
 #include "chorda.h"
 #include "credo.h"
 #include "constitutio.h"
+#include "experientia.h"
 #include "filum.h"
 #include "iter_directoria.h"
 #include "ludus_servatus.h"
@@ -80,6 +81,24 @@ _stelas_implere (
     }
 }
 
+/* altera linea longissima est, altera brevis */
+interior vacuum
+_chartas_implere (
+    Possessiones* p)
+{
+    hic_manens ChartaNotitia n;
+                         i32 k;
+
+    per (k = ZEPHYRUM; k < CHARTA_NOTITIAE_QUADRATA; k++)
+    {
+        n.quadrata[k] = (i8)(k & III);
+    }
+    charta_memoriam_condere(&p->charta, &n, VII, CCLVI);
+    charta_notitiam_vacare(&n);
+    n.quadrata[M] = CHARTA_INVENTUM;
+    charta_memoriam_condere(&p->charta_insulae, &n, I, -512);
+}
+
 interior vacuum
 _implere (
     Possessiones* p)
@@ -96,6 +115,7 @@ _implere (
     p->peculium.formae[III]               = ASSECLA_FLOS;
     (vacuum)artes_mutare(&p->artes, ZEPHYRUM, IACTUS_FRIGIDA);
     (vacuum)artes_punctum_addere(&p->artes);
+    p->artes.experientia = CXXXVII;
     (vacuum)artes_invenire(&p->artes, ARTES_CONCURSUS_VAPOR);
     artes_servare(&p->artes, ZEPHYRUM, V);
     possessiones_nominare(p, "fox", "Crazy Hazel");
@@ -115,7 +135,11 @@ _implere (
     p->tempus.minuta           = 1439;
     p->tempus.anni             = III;
     p->tempus.dies             = II;
+    p->circuli.puncta          = 12340;
+    p->circuli.catena          = LVII;
+    p->ornatus                 = I;
     _eruditionem_implere(&p->eruditio);
+    _chartas_implere(p);
     _stelas_implere(p);
 }
 
@@ -708,6 +732,21 @@ _sectio_loci (
     _lineam_crudam(c, via, "possessiones.locus", NIHIL, linea);
     CREDO_LITERAE_AEQUALES(linea, "1 7 256 5 6 7");
 
+    CREDO_GRADUS("oppidum iam stabat: numerus ultimus, et redit");
+    s = possessiones_aperire(via, c->piscina, &lecta, &status);
+    CREDO_NECESSE(s != NIHIL);
+    CREDO_AEQUALIS_S32(lecta.locus_insulae.oppidum, ZEPHYRUM);
+    lecta.locus_insulae.oppidum = I;
+    CREDO_VERUM(possessiones_servare(s, &lecta, (s64)M));
+    possessiones_claudere(s);
+    _lineam_crudam(c, via, "possessiones.locus_insulae", NIHIL, linea);
+    CREDO_LITERAE_AEQUALES(linea, "1 1 -512 100 173500 330 1");
+    s = possessiones_aperire(via, c->piscina, &lecta, &status);
+    CREDO_NECESSE(s != NIHIL);
+    CREDO_AEQUALIS_S32(lecta.locus_insulae.oppidum, I);
+    CREDO_AEQUALIS_S32(lecta.locus_insulae.gyrus, (s32)330);
+    possessiones_claudere(s);
+
     CREDO_GRADUS("linea prava: locus nullus, cetera manent");
     per (k = ZEPHYRUM; k < (i32)(magnitudo(PRAVAE)
         / magnitudo(PRAVAE[ZEPHYRUM])); k++)
@@ -882,6 +921,8 @@ _sectio_aedificatio_vetus (
         CREDO_AEQUALIS_I32(_exemplaria_tituli(c, ".ante-"), I);
         possessiones_claudere(s);
     }
+    CREDO_GRADUS("exemplar ordinarium: semel dum contentum idem est");
+    CREDO_AEQUALIS_I32(_exemplaria_tituli(c, ".tuta-"), I);
     exemplar = filum_legere_totum(_via(c, "a.volumen.ante-1"),
         c->piscina);
     CREDO_VERUM(ante.mensura > ZEPHYRUM
@@ -905,6 +946,8 @@ _sectio_aedificatio_vetus (
     CREDO_NECESSE(s != NIHIL);
     CREDO_FALSUM(possessiones_artes_ignotae(s));
     CREDO_AEQUALIS_S32(lecta.artes.merita, (s32)IX);
+    CREDO_AEQUALIS_S32(experientia_gradus(&lecta.artes), X);
+    CREDO_AEQUALIS_S32(lecta.artes.experientia, ZEPHYRUM);
     CREDO_AEQUALIS_I32(lecta.artes.nodi[ARTES_ICTUS(ZEPHYRUM)], XVI);
     CREDO_AEQUALIS_I32(lecta.artes.nodi[ARTES_ARCUS(ZEPHYRUM)], XVI);
     CREDO_AEQUALIS_I32(lecta.artes.tela[ZEPHYRUM], (i32)TELUM_ARCUS);

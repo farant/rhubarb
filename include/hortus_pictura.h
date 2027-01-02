@@ -51,6 +51,11 @@ hortus_picturam_creare (
                  SonusAmbiens* sonus,
            constans character* fons);
 
+/* post pictrix_restituere et statua_pictrix_restituere */
+b32
+hortus_picturam_restituere (
+    HortusPictura* p);
+
 vacuum
 hortus_picturam_solvere (
     HortusPictura* p);
@@ -74,6 +79,13 @@ vacuum
 hortus_notitia (
                 HortusPictura* p,
     constans ModeramenNotitia* notitia);
+
+/* quid ad pedem scribatur, bullae an claves: statim ut vocans novit;
+ * postea quod homo tangit valet */
+vacuum
+hortus_per_moderamen_ponere (
+    HortusPictura* p,
+              b32  per_moderamen);
 
 /* FALSUM: lusor foras exiit (velum iam nigrum est) */
 b32

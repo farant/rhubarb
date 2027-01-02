@@ -351,6 +351,8 @@ hic_manens constans SignumFixum SIGNA[] = {
     { ")",  (s32)UMBRATOR_LEX_PARENTHESIS_CLAUSA },
     { "{",  (s32)UMBRATOR_LEX_BRACCHIUM_APERTUM },
     { "}",  (s32)UMBRATOR_LEX_BRACCHIUM_CLAUSUM },
+    { "[",  (s32)UMBRATOR_LEX_QUADRATUM_APERTUM },
+    { "]",  (s32)UMBRATOR_LEX_QUADRATUM_CLAUSUM },
     { ",",  (s32)UMBRATOR_LEX_COMMA },
     { ";",  (s32)UMBRATOR_LEX_SEMICOLON },
     { ":",  (s32)UMBRATOR_LEX_COLON },

@@ -44,4 +44,31 @@
       from then on.</responsum>
   </interrogatio>
 
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I see what the background threads were doing?
+    <responsum symbolum="opifices_commentarium_ponere opifices_opus_nominare opificis_linea">opifices_commentarium_ponere(o,
+      commentarius, "name") gives every worker its own line in the
+      flight recorder. opifices_opus_nominare names the jobs of a
+      function; inside a job, opificis_linea(contextus) is the line
+      for finer marks. Nothing is shared: each worker writes only its
+      own line.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>do background jobs slow the game down, and can I give them a higher priority?
+    <responsum symbolum="opifices_summittere opifices_exspectare stamen_summittere">On
+      Windows every queue starts its threads one priority step below
+      the game, so that a frame does not wait for a free core when all
+      of them are busy. Nothing has to be called for this. While the
+      caller sleeps in opifices_exspectare, or in opifices_destruere,
+      the threads run at the normal level, because nobody is held up
+      then. If the game only polls and has nothing better to do, as on
+      a loading screen, call opifices_summittere(o, FALSUM) and
+      afterwards opifices_summittere(o, VERUM). Results never depend
+      on the level. On Mac and Linux the
+      call does nothing: macOS already runs such threads below the
+      main thread, and a lower class gave no clear gain (measured, see
+      lib/opifices.worklog.md).</responsum>
+  </interrogatio>
+
 </interrogationes>

@@ -18,8 +18,17 @@
 /* <aedilis corpus="lib/genitor_strues_graniti.c"/> */
 
 #include "genitor.h"
+#include "granitum_moles.h"
 
 constans Genitor*
 genitor_strues_graniti (vacuum);
+
+/* eadem in solo dato (granitum_moles.h; NIHIL: planum): saxa iacentia
+ * in eo stant, pilae ex pede sepulto surgunt */
+Statua*
+genitor_struem_in_solo (
+    constans GenitorPetitio* petitio,
+     constans GranitumSolum* solum,
+                    Piscina* piscina);
 
 #endif /* GENITOR_STRUES_GRANITI_H */

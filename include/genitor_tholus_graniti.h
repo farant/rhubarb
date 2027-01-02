@@ -11,6 +11,10 @@
  * dimidius. GLACIES (7.1.8): latus unum clivus levis, alterum gradibus
  * evulsum.
  *
+ * IN SOLO: genitor planum pedem facit; genitor_tholum_in_solo solum
+ * verum accipit. Petra ex eo SURGIT (transitus lenis, non pila in clivo
+ * iacens), et tabulae lapsae in clivo ipso iacent.
+ *
  * Mensurae in PEDIBUS. Origo: medium pedis, humus y = 0; reticulum
  * infra humum apertum est. Tempus anni neglegitur.
  */
@@ -21,8 +25,23 @@
 /* <aedilis corpus="lib/genitor_tholus_graniti.c"/> */
 
 #include "genitor.h"
+#include "granitum_moles.h"
 
 constans Genitor*
 genitor_tholus_graniti (vacuum);
+
+/* idem in solo dato;  NIHIL: ut genitor ipse */
+Statua*
+genitor_tholum_in_solo (
+       constans GenitorPetitio* petitio,
+        constans GranitumSolum* solum,
+                       Piscina* piscina);
+
+/* probationi: an omnis fractura tholi in solo ad pedem pateat (rima
+ * clausa ut oculus appareret); @numerus: quot fracturae */
+b32
+genitor_tholi_fracturae_apertae (
+    constans GenitorPetitio* petitio,
+                        i32* numerus);
 
 #endif /* GENITOR_THOLUS_GRANITI_H */

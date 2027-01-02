@@ -2,6 +2,7 @@
 #include "terrenum_longinqua.h"
 #include "terrenum_statua.h"
 #include "statua_copia.h"
+#include "statua_textus.h"
 #include "stereometria.h"
 #include <math.h>
 #include <string.h>
@@ -271,6 +272,7 @@ _opus (
         redde NIHIL;
     }
     statua_positura(q->statua, -I, 0.0f, q->matrices);
+    (vacuum)statua_texere(q->statua, piscina);
     redde q;
 }
 
@@ -527,7 +529,11 @@ terrenum_longinqua_creare_mensura (
     t->regio    = *regio;
     t->radius   = radius;
     t->mensura  = *mensura;
-    /* formae positae: situs procul nondum noti (gradus IV) */
+    /* formae positae: perpetuae solae; situs procul nondum noti
+     * (gradus IV) */
+    memcpy(t->formae, t->regio.formae, magnitudo(t->regio.formae));
+    t->formarum = terrenum_formas_perpetuas_tenere(t->formae,
+        TERRENUM_LONGINQUA_FORMAE);
     memset(t->regio.formae, ZEPHYRUM, magnitudo(t->regio.formae));
     redde t;
 }
@@ -567,6 +573,10 @@ terrenum_longinqua_opifices_ponere (
         }
     }
     t->opifices = opifices;
+    si (opifices)
+    {
+        opifices_opus_nominare(opifices, _opus, "longinqua struere");
+    }
 }
 
 /* VERUM si mensurae (non colores) tabularum differunt */
@@ -685,21 +695,26 @@ terrenum_longinqua_formas_ponere (
     constans TerrenumForma* formae,
                        i32  numerus)
 {
-    i32 a;
-    i32 b;
+    TerrenumForma novae[TERRENUM_LONGINQUA_FORMAE];
+              i32 manent;
+              i32 a;
+              i32 b;
 
     si (!t)
     {
         redde;
     }
-    si (!formae)
+    /* perpetuae primae, deinde datae */
+    memcpy(novae, t->formae, magnitudo(novae));
+    manent = terrenum_formas_perpetuas_tenere(novae,
+        TERRENUM_LONGINQUA_FORMAE);
+    per (b = ZEPHYRUM; formae && b < numerus && manent
+        < TERRENUM_LONGINQUA_FORMAE; b++)
     {
-        numerus = ZEPHYRUM;
+        novae[manent++] = formae[b];
     }
-    si (numerus > TERRENUM_LONGINQUA_FORMAE)
-    {
-        numerus = TERRENUM_LONGINQUA_FORMAE;
-    }
+    formae   = novae;
+    numerus  = manent;
     /* sublatae */
     per (a = ZEPHYRUM; a < t->formarum; a++)
     {

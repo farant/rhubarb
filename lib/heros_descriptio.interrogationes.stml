@@ -1,0 +1,18 @@
+<interrogationes unitas="heros_descriptio">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make a new playable animal?
+    <responsum symbolum="heros_descriptionem_legere">Write heroes/name.stml with
+      ex="the closest animal", a corpus line for its proportions, pars lines
+      for borrowed parts, and forma for shapes of its own. Look at it with
+      bin/heros_specimen -figura heroes/name.stml.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I change the fur color of a borrowed part?
+    <responsum symbolum="heros_descriptionem_legere">Add a tinctura with ex (the
+      color it has now) and ad (the new color). Shading is kept and other
+      colors of the part stay.</responsum>
+  </interrogatio>
+
+</interrogationes>

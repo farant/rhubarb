@@ -82,6 +82,10 @@ nomen structura {
     i32 arbores_omissae;     /* ab initio: ut saxa_omissa */
     i32 arborum;     /* tesserarum vivarum, nunc: quot pingendae */
     i32 saxorum;     /* idem */
+    i32 lacunae;     /* idem: fontium in molibus receptis */
+    i32 graminis_renovata;   /* ab initio: gramina denuo petita quia
+                              * lacuna post ea advenit; gramen vetus
+                              * manet dum novum paratum est */
 } TerrenumTesseraeNumeri;
 
 /*
@@ -194,7 +198,7 @@ terrenum_tesserae_vestitum_ponere (
  *
  * Redde: numerus acceptarum
  */
-#define TERRENUM_TESSERAE_APERTURAE_MAXIMAE XXXII
+#define TERRENUM_TESSERAE_APERTURAE_MAXIMAE LXIV
 
 i32
 terrenum_tesserae_aperturas_mutare (
@@ -247,6 +251,18 @@ terrenum_tesserae_opifices_ponere (
             Opifices* opifices);
 
 /*
+ * terrenum_tesserae_molium_limitem_ponere - quot moles rupium SIMUL
+ * in ordine operum sint: quaeque memoriam operis sui tenet dum
+ * struitur. Mundus idem est, solum tardius vestitur.
+ *
+ * @limes: ZEPHYRUM: quot operarii (ordinarie)
+ */
+vacuum
+terrenum_tesserae_molium_limitem_ponere (
+    TerrenumTesserae* t,
+                 i32  limes);
+
+/*
  * terrenum_tesserae_saxa_ponere - FORMAE SAXORUM: statuae (saxa
  * graniti generata) quae pro saxis terreni ponuntur
  *
@@ -289,8 +305,15 @@ terrenum_tesserae_saxa_ponere (
  * Ante tesseras structas vocetur: tessera iam structa tabulam suam
  * non rescribit. Statuae vivant quamdiu copia NEC MUTENTUR.
  *
- * @numerus: 0 (aut opera NIHIL): opera tolluntur
- * Redde: numerus acceptorum (summum TERRENUM_TESSERAE_OPERA_MAXIMA)
+ * DUAE PARTES: haec FIXA est (oppidum, coni, castellum unum);
+ * terrenum_tesserae_opera_mutare partem MOBILEM ponit (antra, castra,
+ * lapides scripti, castella situum). Quaeque suam solam substituit;
+ * fixa prior stat, ordo ergo semper idem est, utra prius posita sit.
+ * Ambae simul TERRENUM_TESSERAE_OPERA_MAXIMA locos habent: fixa locos
+ * suos primum capit.
+ *
+ * @numerus: 0 (aut opera NIHIL): opera fixa tolluntur
+ * Redde: numerus acceptorum huius partis
  */
 #define TERRENUM_TESSERAE_OPERA_MAXIMA LXIV
 
@@ -310,6 +333,14 @@ terrenum_tesserae_opera_ponere (
  * numerus scriptarum */
 i32
 terrenum_tesserae_opera_locatas (
+    constans TerrenumTesserae* t,
+                 StatuaLocata* locatae,
+                          i32  capacitas);
+
+/* eadem, sed solum opera quae GRESSUM habent (muri, tecta): plantae
+ * et ornatus picti solum omittuntur */
+i32
+terrenum_tesserae_opera_solida_locatas (
     constans TerrenumTesserae* t,
                  StatuaLocata* locatae,
                           i32  capacitas);

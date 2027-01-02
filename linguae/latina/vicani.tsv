@@ -1,0 +1,78 @@
+# villagers who speak Latin (the crows): form as in
+# linguae/iaponica/vicani.tsv, the overheard talks are the same ones
+salus:omnes	-	-	[ave|Salvē], [viator|viātor]!	Hello, traveler!
+salus:omnes	-	-	[pax|Pāx] tibi, [viator|viātor].	Peace to you, traveler.
+salus:omnes	-	serenum	[ave|Salvē]! [caelum|Cælum] serēnum est.	Hello! The sky is clear.
+salus:omnes	-	nox	[ave|Salvē]! Iam [nox|nox] est.	Hello! It is night already.
+salus:omnes	-	pluvia	[ave|Salvē]! [pluvia|Pluvia] cadit.	Hello! Rain is falling.
+salus:diarius	-	-	[nova|Nova]! [nova|Nova] hodierna!	News! Today's news!
+omnes	-	-	[cras|Crās], [cras|crās]! Semper [cras|crās].	Tomorrow, tomorrow! Always tomorrow.
+omnes	-	-	Sub [corvus|corvīs] [antrum|spēlunca] est.	Beneath the crows there is a cave.
+omnes	-	-	Omnēs [gradus|gradūs] numerāvī.	I have counted all the steps.
+omnes	puteus	-	[aqua|Aqua] [puteus|puteī] frīgida est.	The water of the well is cold.
+omnes	ecclesia	-	Hæc est [ecclesia|ecclēsia] nostra.	This is our church.
+omnes	porta	-	Hæc [porta|porta] antīqua est.	This gate is ancient.
+omnes	specula	-	Hinc [via|viam] videō.	From here I see the road.
+omnes	ianua	-	Hæc est [domus|domus] mea.	This is my house.
+omnes	area	-	In [area|forō] sumus.	We are in the square.
+omnes	-	nox	[nox|Nox] [corvus|corvō] similis est: nigra.	Night is like a crow: black.
+omnes	-	hiems	[ventus|Ventus] frīgidus est.	The wind is cold.
+raedarius	-	-	[via|Via] longa est, sed bona.	The road is long, but good.
+raedarius	-	-	[equus|Equī] meī dormiunt.	My horses are asleep.
+raedarius	-	-	[cras|Crās] ad [mare|mare] ībō.	Tomorrow I shall go to the sea.
+raedarius	porta	-	Audīsne [bucina|būcinam] meam?	Do you hear my horn?
+diarius	-	-	Audī [nova|nova]: [limax|līmācēs] redeunt!	Hear the news: the slimes are coming back!
+diarius	-	-	Quis [diarium|diārium] [emere|emet]?	Who will buy a newspaper?
+diarius	-	pluvia	[pluvia|Pluvia] cadit! In [diarium|diāriō] lēgī.	Rain is falling! I read it in the newspaper.
+vidua	-	-	Ad [ecclesia|ecclēsiam] eō.	I am going to church.
+vidua	-	-	Prō tē [orare|ōrō].	I pray for you.
+vidua	-	pluvia	[umbella|Umbellam] habeō: [pluvia|pluviam] nōn timeō.	I have an umbrella: I do not fear the rain.
+scriba	-	-	[verbum|Verba] volant, [scriptum|scrīpta] manent.	Spoken words fly away, written ones remain.
+scriba	-	-	Ubi sunt [perspicillum|perspicilla] mea?	Where are my glasses?
+scriba	-	-	[liber|Librum] longum scrībō.	I am writing a long book.
+sarcinatrix	-	-	[vestis|Vestem] novam tibi faciam.	I will make you a new garment.
+sarcinatrix	-	-	Quis [vestis|vestem] tuam fēcit?	Who made your clothes?
+sarcinatrix	-	-	[mensura|Mēnsūra] bona, [vestis|vestis] bona.	Good measure, good garment.
+pistor	-	-	Amāsne [panis|pānem]?	Do you like bread?
+faber	-	-	[ferrum|Ferrum] [ignis|igne] mollītur.	Iron is softened by fire.
+molitor	-	-	[farina|Farīna] ubīque est!	There is flour everywhere!
+senex	-	-	Ōlim hoc [oppidum|oppidum] parvum erat.	Once this town was small.
+hortulana	-	-	[flos|Flōrēs] [aqua|aquam] amant.	Flowers love water.
+piscator	-	-	[piscis|Piscēs] hodiē nōn veniunt.	The fish are not coming today.
+tabellarius	-	-	[epistula|Epistulam] tibi nōn habeō.	I have no letter for you.
+puer	-	-	[ludere|Lūdāmus]!	Let's play!
+agricola	-	-	[ager|Ager] meus parvus est.	My field is small.
+mercator	-	-	Habēsne [glans|glandēs]?	Do you have any acorns?
+colloquium:panis:1	-	-	[emere|Ēmistīne] [panis|pānem]?	Did you buy bread?
+colloquium:panis:2	-	-	Ita, duōs [panis|pānēs] [emere|ēmī].	Yes, I bought two loaves.
+colloquium:panis:3	-	-	Bene! Simul [edere|edāmus].	Good! Let us eat together.
+colloquium:cras:1	-	dies+serenum	Eritne [cras|crās] [pluvia|pluvia]?	Will there be rain tomorrow?
+colloquium:cras:2	-	dies+serenum	Nesciō. [corvus|Corvōs] interrogā.	I don't know. Ask the crows.
+colloquium:cras:3	-	dies+serenum	[corvus|Corvī] semper “[cras|crās]” dīcunt.	The crows always say "tomorrow".
+colloquium:gradus:1	-	-	Nimis multī sunt [gradus|gradūs].	There are too many steps.
+colloquium:gradus:2	-	-	[pes|Pedibus] prōsunt.	They are good for the feet.
+colloquium:gradus:3	-	-	[pes|Pedēs] meī negant.	My feet say no.
+colloquium:somnium:1	-	-	[limax|Līmācem] vīdī!	I saw a slime!
+colloquium:somnium:2	-	-	Ubi?	Where?
+colloquium:somnium:3	-	-	In [somnium|somniō].	In a dream.
+colloquium:cena:1	-	-	Quid est in [cena|cēnā]?	What is there for supper?
+colloquium:cena:2	-	-	[piscis|Piscēs].	Fish.
+colloquium:cena:3	-	-	[piscis|Piscēs] iterum?	Fish again?
+colloquium:nox:1	-	nox	Hōra sēra est.	The hour is late.
+colloquium:nox:2	-	nox	Ita. Bonam [nox|noctem].	Yes. Good night.
+colloquium:nox:3	-	nox	Bonam [nox|noctem].	Good night.
+# travelers on the roads (ambulator_viatores_sermones.h)
+viator-moratur	-	-	Bonum iter!	Have a good journey!
+viator-intus	-	-	Bonum iter!	Have a good journey!
+viator-it-ad	-	-	Ad [oppidum|oppidum] eō.	I'm going to town.
+viator-it-ad	-	-	In [oppidum|oppidō] quiēscam.	I'll rest in town.
+viator-it-ab	-	-	Ex [oppidum|oppidō] veniō.	I come from the town.
+viator-it	-	-	[via|Via] longa est, sed [pes|pedēs] bonī sunt.	The road is long, but my feet are good.
+viator-it	-	-	Lapidēs mīlia numerant.	The stones count the miles.
+viator-it	-	mane	Māne [via|via] quiēta est.	The road is quiet in the morning.
+viator-it	-	pluvia	[pluvia|Pluvia] cadit, sed eō.	Rain is falling, but I walk on.
+viator-it	-	hiems	[ventus|Ventus] in [via|via] frīgidus est.	The wind is cold on the road.
+viator-nocte	-	-	Hīc quiēscam. [cras|Crās] iterum eō.	I'll rest here. Tomorrow I walk on.
+viator-quiescit	-	-	[pes|Pedēs] meī tandem quiēscunt.	My feet are resting at last.
+viator-quiescit-taberna	-	-	Bona est hæc taberna.	This tavern is good.
+viator-quiescit-puteus	-	-	Post longam [via|viam] [aqua|aqua] [puteus|puteī] bona est.	Well water tastes good after a long road.

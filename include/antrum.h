@@ -90,10 +90,27 @@ antra_curare (
                        f32  x,
                        f32  z);
 
+/* quaestionem FINITAM cellae memoriae mandare, ut antra_curare eam
+ * legisset: sic cella per quadra multa examinari potest. VERUM: os
+ * patet */
+b32
+antra_responsum_ponere (
+                      Antra* a,
+    constans AntrumQuaestio* q);
+
 /* cellae vicinae omnes iam lectae */
 b32
 antra_quieta (
     constans Antra* a);
+
+/* cellae omnes quas quadratum circa (x, z), @radius in quamque partem,
+ * tangit iam lectae sunt: os novum ibi iam non apparebit */
+b32
+antra_circa_nota (
+    constans Antra* a,
+               f32  x,
+               f32  z,
+               f32  radius);
 
 /* os proximum ex lectis, aut NIHIL */
 constans Antrum*
@@ -128,6 +145,12 @@ antrum_quaestionem_gradui (
             AntrumQuaestio* q,
     constans TerrenumRegio* regio,
                        i32  puncta);
+
+/* eadem ad finem: QuaestioFunctio,  AntrumQuaestio */
+vacuum
+antrum_quaestionem_finire (
+                    vacuum* status,
+    constans TerrenumRegio* regio);
 
 /* quantum locus ori conveniat, tergo versus (-foras); 0: non aptus */
 f32

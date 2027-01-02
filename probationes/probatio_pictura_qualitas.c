@@ -25,7 +25,8 @@ _sectio_textus (
     CREDO_GRADUS("verba omnia");
     CREDO_VERUM(pictura_qualitatem_legere("scala=0.5,umbrae=1024,"
         "umbrarum-ratio=0.25,textura=64,parva=0.5,umbra-parva=0.75,"
-        "sine-acie,sine-tabulis,simplex", &q));
+        "sine-acie,sine-tabulis,simplex,foci=2", &q));
+    CREDO_AEQUALIS_I32(q.focorum_umbrae, II);
     CREDO_VERUM(q.scala == 0.5f);
     CREDO_AEQUALIS_I32(q.umbrarum_latus, 1024u);
     CREDO_VERUM(q.umbrarum_ratio == 0.25f);
@@ -41,6 +42,7 @@ _sectio_textus (
     CREDO_FALSUM(pictura_qualitatem_legere("scala=", &q));
     CREDO_FALSUM(pictura_qualitatem_legere("scala", &q));
     CREDO_FALSUM(pictura_qualitatem_legere("ignotum", &q));
+    CREDO_FALSUM(pictura_qualitatem_legere("foci=5", &q));
     CREDO_FALSUM(pictura_qualitatem_legere(
         "verbum-quod-longius-est-quam-verbum-ullum", &q));
     CREDO_FALSUM(pictura_qualitatem_legere("simplex", NIHIL));

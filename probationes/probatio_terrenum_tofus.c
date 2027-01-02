@@ -35,6 +35,7 @@ _campus (
     c.n            = LATUS_CAMPI;
     c.origo_x      = -XVI;
     c.origo_z      = -XVI;
+    c.vetita       = NIHIL;
     redde c;
 }
 
@@ -95,7 +96,7 @@ _sectio_forma (
     (vacuum)c;
     CREDO_NECESSE (piscina != NIHIL);
     CREDO_NECESSE (terrenum_tofum_struere(&tofus, &campus, 0.0f, 0.0f,
-        32.0f, piscina, piscina, &r));
+        32.0f, NIHIL, ZEPHYRUM, piscina, piscina, &r));
     CREDO_NECESSE (r.triangula > M);
     memset(numeri, ZEPHYRUM, magnitudo(numeri));
     foras[ZEPHYRUM]     = 0.0;
@@ -144,7 +145,7 @@ _sectio_forma (
         > foras[I] / parietis[I] + 0.2);
 
     CREDO_NECESSE (terrenum_tofum_struere(&tofus, &campus, 0.0f, 0.0f,
-        32.0f, piscina, piscina, &iterum));
+        32.0f, NIHIL, ZEPHYRUM, piscina, piscina, &iterum));
     CREDO_AEQUALIS_I32 (iterum.triangula, r.triangula);
     CREDO_VERUM (memcmp(iterum.anguli, r.anguli,
         (memoriae_index)r.triangula * III
@@ -172,9 +173,9 @@ _sectio_vicinae (
     (vacuum)c;
     CREDO_NECESSE (piscina != NIHIL);
     CREDO_NECESSE (terrenum_tofum_struere(&tofus, &campus, 0.0f, 0.0f,
-        32.0f, piscina, piscina, &a));
+        32.0f, NIHIL, ZEPHYRUM, piscina, piscina, &a));
     CREDO_NECESSE (terrenum_tofum_struere(&tofus, &campus, 0.0f, 32.0f,
-        32.0f, piscina, piscina, &b));
+        32.0f, NIHIL, ZEPHYRUM, piscina, piscina, &b));
     /* vertex trianguli primi qui ultra limitem iacet a triangulo
      * vicinae tenetur */
     per (k = ZEPHYRUM; k < a.triangula * III; k++)
@@ -214,27 +215,47 @@ _sectio_nihil (
     (vacuum)c;
     CREDO_NECESSE (piscina != NIHIL);
     CREDO_FALSUM (terrenum_tofum_struere(NIHIL, &campus, 0.0f, 0.0f,
-        32.0f, piscina, piscina, &r));
+        32.0f, NIHIL, ZEPHYRUM, piscina, piscina, &r));
     CREDO_FALSUM (terrenum_tofum_struere(&tofus, NIHIL, 0.0f, 0.0f,
-        32.0f, piscina, piscina, &r));
+        32.0f, NIHIL, ZEPHYRUM, piscina, piscina, &r));
     CREDO_FALSUM (terrenum_tofum_struere(&tofus, &campus, 0.0f, 0.0f,
-        0.0f, piscina, piscina, &r));
+        0.0f, NIHIL, ZEPHYRUM, piscina, piscina, &r));
     CREDO_FALSUM (terrenum_tofum_struere(&tofus, &campus, 0.0f, 0.0f,
-        32.0f, piscina, piscina, NIHIL));
+        32.0f, NIHIL, ZEPHYRUM, piscina, piscina, NIHIL));
 
     tofus.pars = 0.0f;
     CREDO_VERUM (terrenum_tofus_confinium(&tofus,
         stereometria_vector(3.0f, 0.0f, 9.0f)) < 0.0f);
     CREDO_VERUM (terrenum_tofum_struere(&tofus, &campus, 0.0f, 0.0f,
-        32.0f, piscina, piscina, &r));
+        32.0f, NIHIL, ZEPHYRUM, piscina, piscina, &r));
     CREDO_AEQUALIS_I32 (r.triangula, ZEPHYRUM);
 
     /* terra plana petram non habet */
     tofus.pars  = 1.0f;
     campus      = _campus(0.0f);
     CREDO_VERUM (terrenum_tofum_struere(&tofus, &campus, 0.0f, 0.0f,
-        32.0f, piscina, piscina, &r));
+        32.0f, NIHIL, ZEPHYRUM, piscina, piscina, &r));
     CREDO_AEQUALIS_I32 (r.triangula, ZEPHYRUM);
+
+    /* murus in tota rupe stat: petra nusquam vestitur; eadem rupes sine
+     * eo vestita est */
+    campus = _campus(ALTUM);
+    CREDO_VERUM (terrenum_tofum_struere(&tofus, &campus, 0.0f, 0.0f,
+        32.0f, NIHIL, ZEPHYRUM, piscina, piscina, &r));
+    CREDO_MAIOR_I32 (r.triangula, C);
+    {
+        hic_manens f32 VETITA[LATUS_CAMPI * LATUS_CAMPI];
+                   i32 k;
+
+        per (k = ZEPHYRUM; k < LATUS_CAMPI * LATUS_CAMPI; k++)
+        {
+            VETITA[k] = 1.0f;
+        }
+        campus.vetita = VETITA;
+        CREDO_VERUM (terrenum_tofum_struere(&tofus, &campus, 0.0f, 0.0f,
+            32.0f, NIHIL, ZEPHYRUM, piscina, piscina, &r));
+        CREDO_AEQUALIS_I32 (r.triangula, ZEPHYRUM);
+    }
     piscina_destruere(piscina);
 }
 

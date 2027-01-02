@@ -1,0 +1,12 @@
+<interrogationes unitas="ambulator_fumaria">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I change when the chimneys of the hill town smoke?
+    <responsum symbolum="ambulator_fumaria_curare munia_ignis munia_focus" via="lib/munia.c">The
+      hours are in lib/munia.c: the table IGNES for bakery, smithy and
+      tavern, munia_focus for homes. ambulator_fumaria only connects
+      each chimney with its place. In the walker, -fumaria 0 turns all
+      smoke off.</responsum>
+  </interrogatio>
+
+</interrogationes>

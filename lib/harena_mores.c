@@ -54,7 +54,7 @@ hic_manens constans ConstitutioMos MORES[] = {
       "Reach of the giraffe, added to the strike" },
     { "harena.portata.fungi", CONSTITUTIO_FRACTUS,
       PORTATA(V), "-1.5", "1.5", "0.05",
-      "Reach of the mushroom man, added to the strike" },
+      "Reach of the mushroom, added to the strike" },
     { "harena.portata.aviatoris", CONSTITUTIO_FRACTUS,
       PORTATA(VI), "-1.5", "1.5", "0.05",
       "Reach of the aviator, added to the strike" },
@@ -78,7 +78,7 @@ hic_manens constans ConstitutioMos MORES[] = {
     { "harena.saltus.per", CONSTITUTIO_NUMERUS,
       offsetof(HarenaMores, saltus_per),
       "0", "9", "1",
-      "Dungeon: one side-scrolling floor in this many (0: none)" },
+      "Dungeon: about one side-scrolling floor in this many (0: none)" },
     { "harena.carrus.per", CONSTITUTIO_NUMERUS,
       offsetof(HarenaMores, carrus_per),
       "0", "9", "1",
@@ -86,15 +86,35 @@ hic_manens constans ConstitutioMos MORES[] = {
     { "harena.vorago.per", CONSTITUTIO_NUMERUS,
       offsetof(HarenaMores, vorago_per),
       "0", "9", "1",
-      "Dungeon: one hole floor in this many, from floor 4 (0: none)" },
+      "Dungeon: about one hole floor in this many (0: none)" },
     { "harena.bellum.per", CONSTITUTIO_NUMERUS,
       offsetof(HarenaMores, bellum_per),
       "0", "9", "1",
-      "Dungeon: one war floor in this many, from floor 7 (0: none)" },
+      "Dungeon: about one war floor in this many, from floor 7 (0: none)" },
+    { "harena.turba.per", CONSTITUTIO_NUMERUS,
+      offsetof(HarenaMores, turba_per),
+      "0", "30", "1",
+      "Dungeon: about one swarm floor in this many, from floor 2"
+      " (0: none)" },
+    { "harena.turba.puncta", CONSTITUTIO_NUMERUS,
+      offsetof(HarenaMores, turba_puncta),
+      "0", "60", "1",
+      "Dungeon: swarm floors come once this many skill points are used"
+      " (0: always)" },
     { "harena.circus.per", CONSTITUTIO_NUMERUS,
       offsetof(HarenaMores, circus_per),
       "0", "9", "1",
-      "Dungeon: one kart race in this many side-scrollers (0: none)" },
+      "Dungeon: about one kart race in this many side-scrollers (0: none)" },
+    { "harena.furtum.per", CONSTITUTIO_NUMERUS,
+      offsetof(HarenaMores, furtum_per),
+      "0", "30", "1",
+      "Dungeon: about one stealing floor in this many, once you"
+      " own a seedling (0: none)" },
+    { "harena.ludicrum.per", CONSTITUTIO_NUMERUS,
+      offsetof(HarenaMores, ludicrum_per),
+      "0", "30", "1",
+      "Dungeon: about one toy castle in this many floors, in turns with"
+      " the other hole floors (0: none)" },
     { "harena.machinae", CONSTITUTIO_NUMERUS,
       offsetof(HarenaMores, machinae),
       "0", "100", "5",
@@ -131,6 +151,10 @@ harena_mores_ordinarii (vacuum)
     m.vorago_per        = VI;
     m.bellum_per        = VI;
     m.circus_per        = II;
+    m.turba_per         = IX;
+    m.turba_puncta      = ZEPHYRUM;
+    m.furtum_per        = IX;
+    m.ludicrum_per      = VI;
     m.machinae          = LX;
     m.musica            = 0.7f;
     m.carri_illisus     = I;

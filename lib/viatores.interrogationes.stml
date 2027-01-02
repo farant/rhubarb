@@ -1,0 +1,22 @@
+<interrogationes unitas="viatores">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I find out where a traveler is at a given hour?
+    <responsum symbolum="viatores_iter viatores_locus" via="lib/ambulator_viatores.c">viatores_iter takes the
+      hours since the start of the game year and says how far along the
+      journey he is, in which direction, and whether he walks or rests.
+      viatores_locus turns that distance into a road and a distance from
+      its start, and terrenum_vias_iter gives the place.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why are travelers not saved?
+    <responsum symbolum="viatores_iter">Their place follows from the seed
+      and the time alone. The same day and hour always give the same
+      place, so there is nothing to save, and after a night's sleep they
+      are where they would have walked. Every round trip fits a whole
+      number of times into the game year, so nobody jumps when the year
+      starts again.</responsum>
+  </interrogatio>
+
+</interrogationes>

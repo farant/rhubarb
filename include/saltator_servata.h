@@ -23,6 +23,7 @@
 #include "latina.h"
 #include "chorda.h"
 #include "constitutio.h"
+#include "ludus_exemplaria.h"
 #include "ludus_servatus.h"
 #include "piscina.h"
 #include "saltator_ludus.h"
@@ -48,7 +49,27 @@ saltator_servata_inspicere (
     constans character* via,
                Piscina* piscina);
 
+/* ante aperturam: exemplar servati sani (ludus_exemplaria.h) */
+LudusExemplarConditio
+saltator_servata_exemplar_condere (
+    constans character* via);
+
 /* FALSUM: vide notitiam */
+/* laeso loculo: exemplar novissimum quod totum legitur, deinde reditus
+ * ad id cum homo voluit (ludus_exemplaria.h) */
+LudusExemplarInventio
+saltator_servata_exemplar_quaerere (
+    constans character* via,
+               Piscina* piscina,
+         LudusExemplar* exemplar);
+
+LudusRestitutio
+saltator_servata_restituere (
+        constans character* via,
+    constans LudusExemplar* exemplar,
+                   Piscina* piscina,
+                    chorda* laesa);
+
 b32
 saltator_servata_aperire (
           SaltatorServata* servata,

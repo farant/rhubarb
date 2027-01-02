@@ -1,0 +1,19 @@
+<interrogationes unitas="viae_opera">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I get a bridge where a road crosses a river?
+    <responsum symbolum="viae_pontem_struere terrenum_vias_transitus viae_operis_angulus" via="lib/ambulator_viae_opera.c">terrenum_vias_transitus
+      lists the crossings of all roads. For one that is a bridge,
+      viae_pontem_struere builds the picture and a plain shape to walk
+      on. Place both at the crossing's start with forma_locanda_locatio
+      and the angle from viae_operis_angulus.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why can nobody walk under a bridge?
+    <responsum symbolum="ViaeOpus">The ground tiles keep one height for
+      each small square: the highest surface there. The deck is that
+      surface, so what lies under it is only seen.</responsum>
+  </interrogatio>
+
+</interrogationes>

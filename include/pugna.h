@@ -32,9 +32,10 @@
 
 #define PUGNA_DT          (1.0f / 60.0f)
 #define PUGNA_ATHLETAE    II
-#define PUGNA_CREATURAE   LXIV
+#define PUGNA_CREATURAE   CCLVI     /* multiplex XXXII */
+#define PUGNA_VEXILLA     (PUGNA_CREATURAE / XXXII)  /* bitum quaeque */
 #define PUGNA_CAPSAE      XXXII
-#define PUGNA_EVENTUS     LXIV
+#define PUGNA_EVENTUS     CCLVI
 #define PUGNA_DONA        VIII
 /* scala sporae in undis */
 #define PUGNA_SPORAE_SCALA 0.85f
@@ -117,7 +118,8 @@ nomen structura {
            f32 impressio_aucta;  /* pars radii: 1 duplicat */
                                  /* pugna scribit: */
            i32 ictus_ordo;       /* quotus in catena, a ZEPHYRUM */
-           i32 percussae[II];    /* vexilla creaturarum quas hoc gradu
+           i32 percussae[PUGNA_VEXILLA];
+                                 /* vexilla creaturarum quas hoc gradu
                                   * ipse percussit */
 } PugnaAthleta;
 
@@ -446,6 +448,11 @@ pugna_ictus_ultimus (
 i32
 pugna_vivae (
     constans Pugna* pugna);
+
+/* athleta hoc gradu ipse ullam percussit? */
+b32
+pugna_ulla_percussa (
+    constans PugnaAthleta* athleta);
 
 /* status totus in numero uno: cursus iterum actus confertur */
 i32

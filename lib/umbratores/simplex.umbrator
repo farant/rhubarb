@@ -10,6 +10,8 @@
 
 includere "communis.umbrator"
 includere "vertices.umbrator"
+includere "focus.umbrator"
+includere "resultus.umbrator"
 
 captor lenis : 2;
 
@@ -76,6 +78,8 @@ pixelum f4 pixela (Vertex v)
     f3  pondera = absolutum(crux(situs_y, situs_x));
     f2  uv = situs.xz;
     f4  d = f4(situs_x.xz, situs_y.xz);
+    f2  uv_x = derivata_x(v.uv);
+    f2  uv_y = derivata_y(v.uv);
     f32 m = mensura(n);
     f32 signa = propria.tempestas.y;
     f32 caligo = 0.0;
@@ -91,7 +95,38 @@ pixelum f4 pixela (Vertex v)
     f3  directa;
     f3  lucidum;
 
+    /* color e longinquo lenis: ut in via_lucis.umbrator */
+    si (propria.tabulae.w > 0.0 && propria.tabulae.z <= 0.0)
+    {
+        albedo = misce(albedo, in_lucem(lege_derivatis(imago, lenis,
+            v.uv, f4(uv_x, uv_y)).rgb), procul(uv_x, uv_y));
+    }
     /* signa et foramina: ut in lucidus.umbrator */
+    si (signa > 255.5)
+    {
+        si (fronde_excisum(v.oculi, pixeli) > 0.5)
+        {
+            excide;
+        }
+        signa = signa - 256.0;
+    }
+    si (signa > 127.5)
+    {
+        si (parvo_excisum(v.oculi, pixeli) > 0.5)
+        {
+            excide;
+        }
+        signa = signa - 128.0;
+    }
+    si (signa > 63.5)
+    {
+        si (velo_excisum(v.oculi, pixeli)
+            + domibus_excisum(v.oculi, n, mundi, pixeli) > 0.5)
+        {
+            excide;
+        }
+        signa = signa - 64.0;
+    }
     si (signa > 31.5)
     {
         ubique = 1.0;
@@ -194,6 +229,14 @@ pixelum f4 pixela (Vertex v)
     lucidum = albedo * (directa
         + misce(quadrum.humus.rgb, quadrum.caelum.rgb,
             0.5 + 0.5 * sursum));
+    si (quadrum.resultus_numeri.w > 0.0)
+    {
+        lucidum += albedo * resultus_attingit(v.oculi, n);
+    }
+    si (quadrum.foci_modus.x > 0.5)
+    {
+        lucidum += albedo * foci_attingunt(v.oculi, n);
+    }
     redde f4(misce(lucidum, quadrum.horizontis_caligo.rgb, caligo),
         1.0 + 2.0 * ubique);
 }

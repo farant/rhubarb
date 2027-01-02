@@ -85,7 +85,12 @@ hic_manens constans ConstitutioMos MORES[] = {
     { "stelae.castra", CONSTITUTIO_FRACTUS,
       offsetof(StelaeMores, castra),
       "0", "1", "0.05",
-      "How many merchant camps have a carved stone beside them" }
+      "How many merchant camps have a carved stone beside them" },
+    { "stelae.pampini", CONSTITUTIO_FRACTUS,
+      offsetof(StelaeMores, pampini),
+      "0", "1", "0.05",
+      "How many characters have vines carved around them (stones "
+      "already seen keep their look)" }
 };
 
 b32
@@ -255,6 +260,11 @@ ambulator_stelas_machinae_ligare (
     }
     bona = bona && lapis_ludum_incipere(&a->lapis.ludus,
         a->lapis.facies, 0x3059);
+    /* vites deficere licet: lapides sine eis stant */
+    si (bona)
+    {
+        (vacuum)lapis_pampinum_ligare(&a->pampinus, a->lapis.facies);
+    }
     a->pingitur = bona;
     si (!bona)
     {
@@ -274,6 +284,7 @@ ambulator_stelas_solvere (
     {
         redde;
     }
+    lapis_pampinum_solvere(&a->pampinus);
     lapis_scaenam_solvere(&a->lapis);
     si (a->imagines.pictrix)
     {
@@ -417,8 +428,31 @@ ambulator_stelae_curare (
         redde FALSUM;
     }
     a->regio = regio;
-    (vacuum)stelarum_indicem_curare(&a->index, regio, castra, x, z);
+    si (   a->index.quaeritur
+        && (a->opifices || quaestio_operis_currit(&a->opus)))
+    {
+        StelaeResponsum r;
+
+        stelae_responsum_incipere(&r, &a->index);
+        si (quaestio_operis_gradui(&a->opus, a->opifices, NIHIL,
+            stelae_responsum_quaerere, &r, magnitudo(r), regio))
+        {
+            (vacuum)stelae_responsum_ponere(&a->index, &r);
+        }
+    }
+    alioquin
+    {
+        (vacuum)stelarum_indicem_curare(&a->index, regio, castra, x,
+            z);
+    }
     redde _colligere(a, x, z);
+}
+
+b32
+ambulator_stelae_quaerit (
+    constans AmbulatorStelae* a)
+{
+    redde quaestio_operis_currit(&a->opus);
 }
 
 
@@ -452,6 +486,10 @@ _facies_fabricare (
     }
     si (a->fabricanda < KANA_SIGNA)
     {
+        si (!lapis_pampinum_curare(&a->pampinus))
+        {
+            redde;
+        }
         si (lapis_faciem_renovare(a->lapis.facies, TEGULAE_PER_QUADRUM,
             mutatae) < TEGULAE_PER_QUADRUM)
         {
@@ -847,9 +885,10 @@ ambulator_stelae_agere (
     }
     secundae      = secundae > PASSUS_MAXIMUS ? PASSUS_MAXIMUS
         : secundae;
-    a->mundi      += secundae;
-    a->persona_x  = x;
-    a->persona_z  = z;
+    a->mundi          += secundae;
+    a->persona_x      = x;
+    a->persona_z      = z;
+    a->pampinus.pars  = a->index.mores.pampini;
     si (a->modus == AMBULATOR_STELAE_QUIES)
     {
         _notas_renovare(a, notae);
@@ -869,6 +908,8 @@ ambulator_stelae_agere (
         }
         redde exitus;
     }
+    /* sub musco: antequam manus quidquam detegit */
+    (vacuum)lapis_pampinum_curare(&a->pampinus);
     si (a->modus == AMBULATOR_STELAE_LUDITUR)
     {
         LapisLudus* l = &a->lapis.ludus;
@@ -1244,10 +1285,14 @@ _monitum_ludi (
     {
         redde a->summa;
     }
+    si (a->lapis.ludus.gradus == LAPIS_DUCITUR && a->per_digitum)
+    {
+        redde "Trace with a finger from the glowing dot";
+    }
     commutatio (a->lapis.ludus.gradus)
     {
         casus LAPIS_MUSCUS:
-            redde a->baculo ? "Brush the moss off with the left stick"
+            redde a->baculo && !a->per_digitum ? "Brush the moss off with the left stick"
                 : "Brush the moss off";
         casus LAPIS_MONSTRATUR:
             redde "Watch the spark";
@@ -1310,10 +1355,13 @@ ambulator_stelas_pingere (
         _taeniam_pingere(a, &a->monitum, a->textus_moniti,
             (f32)latitudo * 0.5f, (f32)altitudo * 0.045f, altitudo
             / XXVI, vis);
-        _taeniam_pingere(a, &a->claves, a->baculo
-            ? "Y  again      B  step back"
-            : "R  again      Esc  step back", (f32)latitudo * 0.5f,
-            (f32)altitudo * 0.965f, altitudo / XXXVI, vis);
+        si (!a->per_digitum)
+        {
+            _taeniam_pingere(a, &a->claves, a->baculo
+                ? "Y  again      B  step back"
+                : "R  again      Esc  step back", (f32)latitudo * 0.5f,
+                (f32)altitudo * 0.965f, altitudo / XXXVI, vis);
+        }
         redde;
     }
     si (a->modus == AMBULATOR_STELAE_RECEDIT)
@@ -1325,7 +1373,8 @@ ambulator_stelas_pingere (
     {
         constans AmbulatorStela* p = &a->prope_stantes[a->ad_lapidem];
 
-        sprintf(linea, "%.8s  %s", bulla, p->notata
+        sprintf(linea, "%.8s%s%s", a->per_digitum ? "" : bulla,
+            a->per_digitum ? "" : "  ", p->notata
             && p->nota.perfecta ? "Trace this stone again"
             : "Brush the moss off this stone");
         _textum_ponere(a, &a->monitum, a->textus_moniti, LXXX, linea);

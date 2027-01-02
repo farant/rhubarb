@@ -106,6 +106,16 @@ orbis_insulam_creare (
     constans OrbisMundus* mundus,
                      s32  latus);
 
+/* idem per filas (opifices.h): @operarii 0 = sine filis, negativum =
+ * quot nuclei minus unus. Insula ad bitum eadem est quotquot operarii
+ * sunt; omnes finiti sunt cum haec redit */
+OrbisInsula*
+orbis_insulam_ab_operariis_creare (
+                 Piscina* piscina,
+    constans OrbisMundus* mundus,
+                     s32  latus,
+                     s32  operarii);
+
 /* saxum in puncto mundi (unitates, non cellae): fines inter centra
  * cellarum leniter currunt. Extra fenestram FUNDUS */
 s32

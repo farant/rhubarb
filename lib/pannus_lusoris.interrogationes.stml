@@ -1,0 +1,12 @@
+<interrogationes unitas="pannus_lusoris">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how does the player's figure wear cloth in a game?
+    <responsum symbolum="pannus_lusoris_vestire pannus_lusoris_exuere">When
+      the figure is in its final pose, call pannus_lusoris_vestire with
+      its StatuaLocata. If it returns VERUM, add the second StatuaLocata
+      to the scene as well. Call pannus_lusoris_exuere when the figure's
+      model has been freed. It never changes the game.</responsum>
+  </interrogatio>
+
+</interrogationes>

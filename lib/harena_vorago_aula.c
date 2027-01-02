@@ -585,7 +585,7 @@ harena_aula_automaton (
     alioquin
     {
         (vacuum)harena_scaena_proximam_quaerere(&a->scaena, p,
-            ieiunium / CDXX % IV, &meta);
+            ieiunium / CDXX % IV, FALSUM, &meta);
     }
     hic = _cella(f->x);
     ibi = _cella(meta.x);

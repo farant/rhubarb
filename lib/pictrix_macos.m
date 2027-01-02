@@ -2,6 +2,9 @@
  * sorores: pictrix_windows.c, pictrix_posix.c; consilium:
  * project-specs/pictura-gpu-spec.md, gradus VII)
  *
+ * IDEM CORPUS iOS servit (varians ios): ibi tabula II dimensionum formam
+ * suam servat, in macOS fenestram implet.
+ *
  * META FENESTRAE textura NOSTRA est (BGRA8), non quadrum strati:
  * quadrum pingitur et relegitur sine schirmo; praesentare eam in
  * quadrum strati (CAMetalLayer) copiat. Sic probationes sub ssh
@@ -36,13 +39,23 @@
 /* capita systematis ANTE latina.h: macra eius ('character', numeri
  * Romani) capita Apple alioquin corrumpunt */
 #include "postulata_macos.h"   /* PRIMUM: ante capita Apple */
+#include <TargetConditionals.h>
+#if TARGET_OS_IPHONE
+#import <UIKit/UIKit.h>
+#else
 #import <Cocoa/Cocoa.h>
+#endif
 #import <Metal/Metal.h>
 #import <QuartzCore/CAMetalLayer.h>
 #include <string.h>
 
 #include "pictrix.h"
+#include "pictrix_notae.h"
+#include "fenestra_tempus.h"
 #include "ansae.h"
+#if TARGET_OS_IPHONE
+#include "fenestra_ios.h"
+#endif
 
 #define COPIAE_MAXIMAE    16384
 #define TEXTURAE_MAXIMAE  8192
@@ -93,6 +106,7 @@ nomen structura {
                            i32  profunditas;
                            i32  facies;
                            b32  sine_colore;
+                           b32  sola_profunditas;
 } Apparatus;
 
 /* exempla temporis unius quadri (vide Horologia machinae) */
@@ -103,12 +117,19 @@ nomen structura {
                            s32 prima[PICTRIX_HOROLOGIA];  /* -1:
                                             * locus non mensus */
                            s32 ultima[PICTRIX_HOROLOGIA];
+                           i64 submissiones[PICTRIX_HOROLOGIA];
+                           i32 notatum;     /* quadrum commentarii */
 } Exemplar;
 
 structura Pictrix {
                         Piscina* piscina;
+#if TARGET_OS_IPHONE
+                         UIView* visus;      /* stratum eius CAMetalLayer */
+                            i32  quadra_liminis;  /* data, ad II */
+#else
                        NSWindow* fenestra;
                          NSView* visus;
+#endif
                    CAMetalLayer* stratum;
                   id<MTLDevice>  machina;
             id<MTLCommandQueue>  agmen;
@@ -141,6 +162,8 @@ structura Pictrix {
                             f64  horologii_ms[PICTRIX_HOROLOGIA];
                             b32  horologium_clausum[PICTRIX_HOROLOGIA];
                             s32  horologium_apertum;   /* -1 nullum */
+                            i64  horologii_submissio;  /* pulsus */
+                   PictrixNotae  notae;
                             b32  in_quadro;
                             i32  visus_x;      /* pictrix_visum_ponere */
                             i32  visus_y;
@@ -178,6 +201,7 @@ structura Pictrix {
                                                     * praesentationes */
                             i32  amissio_post;
                             i32  amissiones_fictae;    /* restant */
+                         b32  refecta;     /* semel saltem restituta */
 };
 
 hic_manens constans character UMBRATORES[] =
@@ -267,6 +291,19 @@ _errorem (
     }
     memcpy(p->error + longitudo, additum, reliquum);
     p->error[longitudo + reliquum] = '\0';
+}
+
+/* ansa soluta quae nulla est. Post machinam refectam priores irritae
+ * sunt: qui eam serius solvit non errat */
+interior vacuum
+_falsam_solutam (
+               Pictrix* p,
+    constans character* nuntius)
+{
+    si (!p->refecta)
+    {
+        _errorem(p, nuntius, NIHIL);
+    }
 }
 
 /* res nova creari licet? Machina amissa: negatur, error numeratur */
@@ -445,8 +482,12 @@ _aream_legere (
                  i32* latitudo,
                  i32* altitudo)
 {
-     NSRect area  = [p->visus bounds];
+     CGRect area  = [p->visus bounds];
+#if TARGET_OS_IPHONE
+    CGFloat scala = [p->visus contentScaleFactor];
+#else
     CGFloat scala = [p->fenestra backingScaleFactor];
+#endif
 
     si (scala <= 0.0)
     {
@@ -489,7 +530,8 @@ _texturam_metae (
         mipmapped:NO];
           id<MTLTexture>  t;
 
-    [d setUsage:MTLTextureUsageRenderTarget | MTLTextureUsageShaderRead];
+    [d setUsage:MTLTextureUsageRenderTarget
+        | MTLTextureUsageShaderRead];
     /* communis, non 'Managed': in Apple Silicon idem est, et macOS
      * XXVII 'Managed' vetat; meta communis sine synchronizatione
      * legitur postquam mandata perfecta sunt */
@@ -546,8 +588,10 @@ _umbratorem_vertere (
         redde nil;
     }
     optiones     = [[MTLCompileOptions alloc] init];
+    commentarius_incipere(p->notae.linea, "umbratorem vertere");
     bibliotheca  = [p->machina newLibraryWithSource:textus
         options:optiones error:&error];
+    commentarius_finire(p->notae.linea);
     [optiones release];
     p->umbratores_versi++;
     /* error cum bibliotheca: monita, hic ut errores */
@@ -683,9 +727,13 @@ _profunditatem_creare (
         [[MTLDepthStencilDescriptor alloc] init];
 
     [d setDepthCompareFunction:locus == PICTRIX_PROFUNDITAS_NULLA
-        ? MTLCompareFunctionAlways : MTLCompareFunctionGreater];
+        || locus == PICTRIX_PROFUNDITAS_SCRIBIT
+        ? MTLCompareFunctionAlways
+        : locus == PICTRIX_PROFUNDITAS_PROBAT_AEQUAM
+        ? MTLCompareFunctionGreaterEqual : MTLCompareFunctionGreater];
     [d setDepthWriteEnabled:
-        locus == PICTRIX_PROFUNDITAS_PROBAT_SCRIBIT];
+        locus == PICTRIX_PROFUNDITAS_PROBAT_SCRIBIT
+        || locus == PICTRIX_PROFUNDITAS_SCRIBIT];
     p->profunditates[locus] =
         [p->machina newDepthStencilStateWithDescriptor:d];
     [d release];
@@ -908,7 +956,18 @@ _horologia_legere (
             p->horologii_ms[j] = a == MTLCounterErrorValue
                 || b == MTLCounterErrorValue || a == ZEPHYRUM
                 || b < a ? 0.0 : (f64)(b - a) * scala / 1000000.0;
+            si (p->horologii_ms[j] > 0.0)
+            {
+                /* ab exemplo RECENTI retro: error scalae parvus */
+                pictrix_notae_transitum_addere(&p->notae, j,
+                    e->submissiones[j],
+                    (i64)((f64)processoris
+                        - ((f64)machinae - (f64)a) * scala),
+                    (i64)((f64)processoris
+                        - ((f64)machinae - (f64)b) * scala));
+            }
         }
+        pictrix_notae_transitus_claudere(&p->notae, e->notatum);
         [e->mandata release];
         e->mandata = nil;
     }
@@ -1071,9 +1130,14 @@ pictrix_creare (
     p->solvendae  = (id*)piscina_allocare_ordinatum(piscina,
         (memoriae_index)SOLVENDAE_MAXIMAE * magnitudo(id), VIII);
     @autoreleasepool {
+#if TARGET_OS_IPHONE
+        p->visus    = (UIView*)
+            fenestra_obtinere_tractationem_nativam(fenestra);
+#else
         p->fenestra = (NSWindow*)
             fenestra_obtinere_tractationem_nativam(fenestra);
         p->visus    = p->fenestra ? [p->fenestra contentView] : nil;
+#endif
         p->machina  = MTLCreateSystemDefaultDevice();
         si (p->visus && p->machina && p->solvendae)
         {
@@ -1082,16 +1146,22 @@ pictrix_creare (
            * propria pingitur et relegitur */
           si (p->fixa_latitudo == ZEPHYRUM)
           {
+#if TARGET_OS_IPHONE
+            p->stratum  = [(CAMetalLayer*)[p->visus layer] retain];
+#else
             p->stratum  = [[CAMetalLayer alloc] init];
+#endif
             [p->stratum setDevice:p->machina];
             [p->stratum setPixelFormat:MTLPixelFormatBGRA8Unorm];
             /* quadrum strati meta copiae est, non picturae */
             [p->stratum setFramebufferOnly:NO];
+#if !TARGET_OS_IPHONE       /* iOS: schirmus semper expectatur */
             [p->stratum setDisplaySyncEnabled:!p->sine_mora];
             [p->stratum setContentsScale:
                 [p->fenestra backingScaleFactor]];
             [p->visus setLayer:p->stratum];
             [p->visus setWantsLayer:YES];
+#endif
           }
             bene = p->agmen
                 && (p->stratum || p->fixa_latitudo > ZEPHYRUM)
@@ -1129,6 +1199,7 @@ pictrix_restituere (
         (vacuum)_relictas_tollere(p);
         _solvendas_solvere(p);
     }
+    p->refecta = VERUM;
     p->amissio = PICTRIX_AMISSIO_NULLA;
     si (p->amissiones_fictae > I)
     {
@@ -1196,9 +1267,11 @@ pictrix_destruere (
         _metam_solvere(p);
         si (p->stratum)
         {
+#if !TARGET_OS_IPHONE
             /* visus ad picturam fenestrae propriam redit */
             [p->visus setLayer:nil];
             [p->visus setWantsLayer:NO];
+#endif
             [p->stratum release];
             p->stratum = nil;
         }
@@ -1292,6 +1365,43 @@ pictrix_quadrum_incipere (
     redde VERUM;
 }
 
+/* Ubi tabula in meta cadat. macOS: metam totam implet. iOS: schirmus
+ * forma alia est (XIX.V : IX) et incisuram in margine habet; tabula
+ * formam suam servat, altitudinem aut latitudinem implet, media est. */
+interior vacuum
+_tabulae_aream (
+             constans Pictrix* p,
+    constans TabulaPixelorum* tabula,
+                         i32* x,
+                         i32* y,
+                         i32* latitudo,
+                         i32* altitudo)
+{
+    *x         = ZEPHYRUM;
+    *y         = ZEPHYRUM;
+    *latitudo  = (i32)p->latitudo;
+    *altitudo  = (i32)p->altitudo;
+#if TARGET_OS_IPHONE
+    {
+        i32 l = (i32)tabula->latitudo;
+        i32 a = (i32)tabula->altitudo;
+
+        si (*latitudo * a > *altitudo * l)
+        {
+            *latitudo  = *altitudo * l / a;
+            *x         = ((i32)p->latitudo - *latitudo) / II;
+        }
+        alioquin
+        {
+            *altitudo  = *latitudo * a / l;
+            *y         = ((i32)p->altitudo - *altitudo) / II;
+        }
+    }
+#else
+    (vacuum)tabula;
+#endif
+}
+
 b32
 pictrix_tabulam_pingere (
                      Pictrix* p,
@@ -1299,6 +1409,10 @@ pictrix_tabulam_pingere (
                          b32  miscere)
 {
     MTLViewport visus;
+            i32 area_x;
+            i32 area_y;
+            i32 area_latitudo;
+            i32 area_altitudo;
 
     si (!p || !p->meta || !p->in_quadro || !tabula || !tabula->pixela
         || tabula->latitudo == ZEPHYRUM || tabula->altitudo == ZEPHYRUM)
@@ -1328,11 +1442,15 @@ pictrix_tabulam_pingere (
             p->textura_latitudo  = (i32)tabula->latitudo;
             p->textura_altitudo  = (i32)tabula->altitudo;
         }
+        pictrix_notae_mittere(&p->notae, "mittere: tabula",
+            (i32)(tabula->latitudo * tabula->altitudo * IV));
         [p->textura replaceRegion:MTLRegionMake2D(ZEPHYRUM, ZEPHYRUM,
                 (NSUInteger)tabula->latitudo,
                 (NSUInteger)tabula->altitudo)
             mipmapLevel:ZEPHYRUM withBytes:tabula->pixela
             bytesPerRow:(NSUInteger)tabula->latitudo * magnitudo(i32)];
+        pictrix_notae_missum(&p->notae,
+            (i32)(tabula->latitudo * tabula->altitudo * IV));
         p->textura_usa = VERUM;
 
         /* meta fenestrae SINE profunditate: status tabulae eam non
@@ -1345,10 +1463,12 @@ pictrix_tabulam_pingere (
             redde FALSUM;
         }
         p->scriptor_usus  = VERUM;
-        visus.originX     = 0.0;
-        visus.originY  = 0.0;
-        visus.width    = (double)p->latitudo;
-        visus.height   = (double)p->altitudo;
+        _tabulae_aream(p, tabula, &area_x, &area_y, &area_latitudo,
+            &area_altitudo);
+        visus.originX  = (double)area_x;
+        visus.originY  = (double)area_y;
+        visus.width    = (double)area_latitudo;
+        visus.height   = (double)area_altitudo;
         visus.znear    = 0.0;
         visus.zfar     = 1.0;
         [p->scriptor setViewport:visus];
@@ -1385,7 +1505,10 @@ pictrix_praesentare (
         p->in_quadro   = FALSUM;
         p->meta_valet  = FALSUM;
         _mandata_incipere(p);
+        pictrix_notae_quadrum_finire(&p->notae);
+        commentarius_exspectare(p->notae.linea, "schirmum exspectat");
         quadrum = p->meta ? [p->stratum nextDrawable] : nil;
+        commentarius_finire(p->notae.linea);
         si (quadrum
             && [[quadrum texture] width] == (NSUInteger)p->latitudo
             && [[quadrum texture] height] == (NSUInteger)p->altitudo)
@@ -1403,6 +1526,20 @@ pictrix_praesentare (
                 destinationOrigin:MTLOriginMake(ZEPHYRUM, ZEPHYRUM,
                     ZEPHYRUM)];
             [copia endEncoding];
+#if TARGET_OS_IPHONE
+            /* limen tollitur cum quadrum SECUNDUM perfectum est: tunc
+             * primum certe in vitro stat */
+            si (p->quadra_liminis < II && ++p->quadra_liminis == II)
+            {
+                [p->mandata addCompletedHandler:
+                    ^(id<MTLCommandBuffer> perfecta) {
+                    (vacuum)perfecta;
+                    dispatch_async(dispatch_get_main_queue(), ^{
+                        fenestra_ios_limen_tollere();
+                    });
+                }];
+            }
+#endif
             [p->mandata presentDrawable:quadrum];
         }
         _horologia_claudere(p);
@@ -1532,6 +1669,7 @@ pictrix_copiam_creare (
         redde copia;
     }
     c = &p->copiae[index];
+    pictrix_notae_mittere(&p->notae, "mittere: copia nova", mensura);
     @autoreleasepool {
         c->res = [p->machina newBufferWithLength:(NSUInteger)mensura
             options:MTLResourceStorageModeShared];
@@ -1548,6 +1686,7 @@ pictrix_copiam_creare (
             [c->res setLabel:_titulus(titulus)];
         }
     }
+    pictrix_notae_missum(&p->notae, mensura);
     si (!c->res)
     {
         (vacuum)ansae_solvere(&p->ansae_copiarum, copia.ansa);
@@ -1592,6 +1731,8 @@ pictrix_copiam_renovare (
     }
     /* copia NOVA: vetus pictiones priores quadri adhuc servit
      * (Direct3D idem per MAP_WRITE_DISCARD facit) */
+    pictrix_notae_mittere(&p->notae, "mittere: copia renovata",
+        mensura);
     @autoreleasepool {
         nova = [p->machina newBufferWithLength:(NSUInteger)c->mensura
             options:MTLResourceStorageModeShared];
@@ -1601,6 +1742,7 @@ pictrix_copiam_renovare (
             [nova setLabel:[c->res label]];
         }
     }
+    pictrix_notae_missum(&p->notae, mensura);
     si (!nova)
     {
         redde FALSUM;
@@ -1624,7 +1766,7 @@ pictrix_copiam_solvere (
     index = ansae_index(&p->ansae_copiarum, copia.ansa);
     si (index < 0)
     {
-        _errorem(p, "copia bis soluta aut falsa", NIHIL);
+        _falsam_solutam(p, "copia bis soluta aut falsa");
         redde;
     }
     _copiam_tollere(p, index);
@@ -1715,6 +1857,7 @@ pictrix_texturam_creare (
     PictrixTextura  textura;
            Textura* t;
                s32  index;
+               i32  octeti;
 
     textura.ansa = ZEPHYRUM;
     si (!p || !p->texturae || !_adest(p, titulus))
@@ -1739,6 +1882,8 @@ pictrix_texturam_creare (
     }
     t = &p->texturae[index];
     memset(t, ZEPHYRUM, magnitudo(Textura));
+    octeti = _octeti_texturae(latitudo, altitudo, gradus);
+    pictrix_notae_mittere(&p->notae, "mittere: textura", octeti);
     @autoreleasepool {
         MTLTextureDescriptor* d = [MTLTextureDescriptor
             texture2DDescriptorWithPixelFormat:
@@ -1770,6 +1915,7 @@ pictrix_texturam_creare (
             }
         }
     }
+    pictrix_notae_missum(&p->notae, octeti);
     si (!t->res)
     {
         (vacuum)ansae_solvere(&p->ansae_texturarum, textura.ansa);
@@ -1777,7 +1923,7 @@ pictrix_texturam_creare (
         textura.ansa = ZEPHYRUM;
         redde textura;
     }
-    t->octeti = _octeti_texturae(latitudo, altitudo, gradus);
+    t->octeti = octeti;
     redde textura;
 }
 
@@ -1795,7 +1941,7 @@ pictrix_texturam_solvere (
     index = ansae_index(&p->ansae_texturarum, textura.ansa);
     si (index < 0)
     {
-        _errorem(p, "textura bis soluta aut falsa", NIHIL);
+        _falsam_solutam(p, "textura bis soluta aut falsa");
         redde;
     }
     /* meta currens soluta: scriptor eius clauditur */
@@ -1918,9 +2064,14 @@ _statum_apparatus (
         /* profunditas sola: umbrator pixelorum non currit - nisi
          * apparatus sine colore est (umbrator eius nihil reddit et
          * tantum excidit) */
+        commentarius_incipere(p->notae.linea, "apparatum parare");
         a->status[color][z] = _statum_creare(p, titulus, a->vertices,
-            color != COLOR_NULLUS || a->sine_colore ? a->pixela : nil,
-            a->forma, color, profundum, a->mixtio, a->sine_colore);
+            !a->sola_profunditas
+                && (color != COLOR_NULLUS || a->sine_colore)
+                ? a->pixela : nil,
+            a->forma, color, profundum, a->mixtio,
+            a->sine_colore || a->sola_profunditas);
+        commentarius_finire(p->notae.linea);
     }
     redde a->status[color][z];
 }
@@ -1962,7 +2113,8 @@ pictrix_apparatum_creare (
 
         si (bibliotheca)
         {
-            a->vertices  = [bibliotheca newFunctionWithName:@"vertices"];
+            a->vertices  =
+                [bibliotheca newFunctionWithName:@"vertices"];
             a->pixela    = [bibliotheca newFunctionWithName:@"pixela"];
             [bibliotheca release];
             si (!a->vertices || !a->pixela
@@ -1981,6 +2133,7 @@ pictrix_apparatum_creare (
                 a->profunditas         = d->profunditas;
                 a->facies              = d->facies;
                 a->sine_colore         = d->sine_colore;
+                a->sola_profunditas    = d->sola_profunditas;
                 /* status unus STATIM creatur, ut forma verticum
                  * prava hic negetur, non in pictione prima */
                 bene = _statum_apparatus(p, a, d->titulus,
@@ -2017,7 +2170,7 @@ pictrix_apparatum_solvere (
     index = ansae_index(&p->ansae_apparatuum, apparatus.ansa);
     si (index < 0)
     {
-        _errorem(p, "apparatus bis solutus aut falsus", NIHIL);
+        _falsam_solutam(p, "apparatus bis solutus aut falsus");
         redde;
     }
     _apparatum_tollere(p, index);
@@ -2062,10 +2215,26 @@ _copiam_quaerere (
     redde VERUM;
 }
 
+/* quid pictio PRIOR EIUSDEM pictrix_pingere ligaverit: idem iterum non
+ * ligatur (ut pictrix_windows.c). Quaeque vocatio a vacuo incipit:
+ * scriptor inter vocationes novus esse potest */
+nomen structura {
+      constans Apparatus* apparatus;   /* NIHIL: nihil ligatum */
+           id<MTLBuffer>  vertices;
+           id<MTLBuffer>  instantiae;
+           id<MTLBuffer>  trunci[PICTRIX_TRUNCI];
+          id<MTLTexture>  texturae[PICTRIX_TEXTURAE_MAXIMAE];
+                     i32  captores[PICTRIX_TEXTURAE_MAXIMAE];
+         constans vacuum* propria;     /* pictionis: dum vocatio currit
+                                        * vivunt */
+                     i32  propria_mensura;
+} Ligatura;
+
 interior b32
 _pictionem_pingere (
                    Pictrix* p,
-    constans PictrixPictio* pictio)
+    constans PictrixPictio* pictio,
+                  Ligatura* prior)
 {
                 id<MTLTexture>  texturae[PICTRIX_TEXTURAE_MAXIMAE];
                  id<MTLBuffer>  trunci[PICTRIX_TRUNCI];
@@ -2076,6 +2245,7 @@ _pictionem_pingere (
                      Apparatus* a;
            constans character* titulus;
                            i32  instantiarum;
+                           b32  nova;
                            s32  index;
                            i32  k;
 
@@ -2144,65 +2314,95 @@ _pictionem_pingere (
         }
         texturae[k] = p->texturae[index].res;
     }
-    status = _statum_apparatus(p, a, titulus,
-        p->color_currens ? p->currens_forma : COLOR_NULLUS,
-        p->profundum_currens != nil);
-    si (!status)
+    /* status TOTUS valet, loci vacui quoque (regula III): quod prior
+     * idem ligavit manet */
+    nova = prior->apparatus != a;
+    si (nova)
     {
-        redde FALSUM;
+        status = _statum_apparatus(p, a, titulus,
+            p->color_currens ? p->currens_forma : COLOR_NULLUS,
+            p->profundum_currens != nil);
+        si (!status)
+        {
+            redde FALSUM;
+        }
+        [p->scriptor setRenderPipelineState:status];
+        [p->scriptor setDepthStencilState:p->profunditates[
+            p->profundum_currens ? a->profunditas
+                : PICTRIX_PROFUNDITAS_NULLA]];
+        /* facies anterior: ordo contra horas (ut glTF et
+         * stereometria) */
+        [p->scriptor setFrontFacingWinding:
+            MTLWindingCounterClockwise];
+        [p->scriptor setCullMode:a->facies == PICTRIX_FACIES_AMBAE
+            ? MTLCullModeNone
+            : a->facies == PICTRIX_FACIES_POSTERIOR ? MTLCullModeFront
+            : MTLCullModeBack];
     }
-
-    /* status TOTUS ponitur, loci vacui quoque (regula III) */
-    [p->scriptor setRenderPipelineState:status];
-    [p->scriptor setDepthStencilState:p->profunditates[
-        p->profundum_currens ? a->profunditas
-            : PICTRIX_PROFUNDITAS_NULLA]];
-    /* facies anterior: ordo contra horas (ut glTF et stereometria) */
-    [p->scriptor setFrontFacingWinding:MTLWindingCounterClockwise];
-    [p->scriptor setCullMode:a->facies == PICTRIX_FACIES_AMBAE
-        ? MTLCullModeNone
-        : a->facies == PICTRIX_FACIES_POSTERIOR ? MTLCullModeFront
-        : MTLCullModeBack];
-    si (vertices)
+    si (vertices && (nova || vertices != prior->vertices))
     {
         [p->scriptor setVertexBuffer:vertices offset:ZEPHYRUM
             atIndex:SEDES_VERTICUM];
+        prior->vertices = vertices;
     }
-    si (instantiae)
+    si (instantiae && (nova || instantiae != prior->instantiae))
     {
         [p->scriptor setVertexBuffer:instantiae offset:ZEPHYRUM
             atIndex:SEDES_INSTANTIAE];
+        prior->instantiae = instantiae;
     }
     per (k = ZEPHYRUM; k < PICTRIX_TRUNCI; k++)
     {
         id<MTLBuffer> truncus = trunci[k] ? trunci[k] : p->nulla;
 
-        [p->scriptor setVertexBuffer:truncus offset:ZEPHYRUM atIndex:k];
-        [p->scriptor setFragmentBuffer:truncus offset:ZEPHYRUM
-            atIndex:k];
+        si (nova || truncus != prior->trunci[k])
+        {
+            [p->scriptor setVertexBuffer:truncus offset:ZEPHYRUM
+                atIndex:k];
+            [p->scriptor setFragmentBuffer:truncus offset:ZEPHYRUM
+                atIndex:k];
+            prior->trunci[k] = truncus;
+        }
     }
-    si (pictio->propria_mensura > ZEPHYRUM)
+    si (   nova || pictio->propria_mensura != prior->propria_mensura
+        || (pictio->propria != prior->propria
+            && memcmp(pictio->propria, prior->propria,
+                pictio->propria_mensura) != ZEPHYRUM))
     {
-        [p->scriptor setVertexBytes:pictio->propria
-            length:(NSUInteger)pictio->propria_mensura
-            atIndex:PICTRIX_TRUNCI];
-        [p->scriptor setFragmentBytes:pictio->propria
-            length:(NSUInteger)pictio->propria_mensura
-            atIndex:PICTRIX_TRUNCI];
-    }
-    alioquin
-    {
-        [p->scriptor setVertexBuffer:p->nulla offset:ZEPHYRUM
-            atIndex:PICTRIX_TRUNCI];
-        [p->scriptor setFragmentBuffer:p->nulla offset:ZEPHYRUM
-            atIndex:PICTRIX_TRUNCI];
+        si (pictio->propria_mensura > ZEPHYRUM)
+        {
+            [p->scriptor setVertexBytes:pictio->propria
+                length:(NSUInteger)pictio->propria_mensura
+                atIndex:PICTRIX_TRUNCI];
+            [p->scriptor setFragmentBytes:pictio->propria
+                length:(NSUInteger)pictio->propria_mensura
+                atIndex:PICTRIX_TRUNCI];
+        }
+        alioquin
+        {
+            [p->scriptor setVertexBuffer:p->nulla offset:ZEPHYRUM
+                atIndex:PICTRIX_TRUNCI];
+            [p->scriptor setFragmentBuffer:p->nulla offset:ZEPHYRUM
+                atIndex:PICTRIX_TRUNCI];
+        }
+        prior->propria          = pictio->propria;
+        prior->propria_mensura  = pictio->propria_mensura;
     }
     per (k = ZEPHYRUM; k < PICTRIX_TEXTURAE_MAXIMAE; k++)
     {
-        [p->scriptor setFragmentTexture:texturae[k] atIndex:k];
-        [p->scriptor setFragmentSamplerState:
-            p->captores[pictio->captores[k]] atIndex:k];
+        si (nova || texturae[k] != prior->texturae[k])
+        {
+            [p->scriptor setFragmentTexture:texturae[k] atIndex:k];
+            prior->texturae[k] = texturae[k];
+        }
+        si (nova || pictio->captores[k] != prior->captores[k])
+        {
+            [p->scriptor setFragmentSamplerState:
+                p->captores[pictio->captores[k]] atIndex:k];
+            prior->captores[k] = pictio->captores[k];
+        }
     }
+    prior->apparatus = a;
     si (indices)
     {
         [p->scriptor drawIndexedPrimitives:MTLPrimitiveTypeTriangle
@@ -2233,6 +2433,7 @@ pictrix_pingere (
 {
         MTLViewport visus;
     MTLScissorRect sectio;
+               Ligatura prior;
                i32 pictae = ZEPHYRUM;
                i32 k;
 
@@ -2262,7 +2463,8 @@ pictrix_pingere (
         sectio.y       = ZEPHYRUM;
         sectio.width   = (NSUInteger)p->currens_latitudo;
         sectio.height  = (NSUInteger)p->currens_altitudo;
-        si (p->visus_latitudo > ZEPHYRUM && p->visus_altitudo > ZEPHYRUM)
+        si (p->visus_latitudo > ZEPHYRUM
+            && p->visus_altitudo > ZEPHYRUM)
         {
             sectio.x       = (NSUInteger)p->visus_x;
             sectio.y       = (NSUInteger)p->visus_y;
@@ -2277,9 +2479,10 @@ pictrix_pingere (
         visus.zfar     = 1.0;
         [p->scriptor setViewport:visus];
         [p->scriptor setScissorRect:sectio];
+        memset(&prior, ZEPHYRUM, magnitudo(prior));
         per (k = ZEPHYRUM; k < numerus; k++)
         {
-            si (_pictionem_pingere(p, &pictiones[k]))
+            si (_pictionem_pingere(p, &pictiones[k], &prior))
             {
                 pictae++;
             }
@@ -2498,6 +2701,10 @@ pictrix_tabulae_locus (
 {
     i32 dexter;
     i32 imus_margo;
+    i32 area_x;
+    i32 area_y;
+    i32 area_latitudo;
+    i32 area_altitudo;
 
     si (   !p || !tabula || !metae_x || !metae_y || !metae_latitudo
         || !metae_altitudo || p->latitudo == ZEPHYRUM
@@ -2506,12 +2713,17 @@ pictrix_tabulae_locus (
     {
         redde FALSUM;
     }
-    /* tabula totam metam implet; margines singuli feruntur, ne
-     * rectangula vicina hient */
-    dexter      = (x + latitudo) * p->latitudo / (i32)tabula->latitudo;
-    imus_margo  = (y + altitudo) * p->altitudo / (i32)tabula->altitudo;
-    *metae_x         = x * p->latitudo / (i32)tabula->latitudo;
-    *metae_y         = y * p->altitudo / (i32)tabula->altitudo;
+    _tabulae_aream(p, tabula, &area_x, &area_y, &area_latitudo,
+        &area_altitudo);
+    /* margines singuli feruntur, ne rectangula vicina hient */
+    dexter      = area_x
+        + (x + latitudo) * area_latitudo / (i32)tabula->latitudo;
+    imus_margo  = area_y
+        + (y + altitudo) * area_altitudo / (i32)tabula->altitudo;
+    *metae_x         = area_x
+        + x * area_latitudo / (i32)tabula->latitudo;
+    *metae_y         = area_y
+        + y * area_altitudo / (i32)tabula->altitudo;
     *metae_latitudo  = dexter - *metae_x;
     *metae_altitudo  = imus_margo - *metae_y;
     redde VERUM;
@@ -2638,7 +2850,10 @@ pictrix_horologium_incipere (
     }
     p->horologii_prima = (s32)p->exempla
         - (p->scriptor && p->exempla >= II ? 2 : 0);
-    p->horologium_apertum = (s32)locus;
+    p->horologii_submissio  = fenestra_tempus_obtinere_pulsus();
+    p->horologium_apertum   = (s32)locus;
+    commentarius_incipere(p->notae.linea,
+        pictrix_notae_titulus(&p->notae, locus));
 }
 
 vacuum
@@ -2659,6 +2874,9 @@ pictrix_horologium_finire (
 
             e->prima[locus]   = p->horologii_prima;
             e->ultima[locus]  = (s32)p->exempla - I;
+            e->submissiones[locus]  = p->horologii_submissio;
+            e->notatum              = commentarius_quadri_numerus(
+                p->notae.commentarius);
         }
         alioquin
         {
@@ -2666,7 +2884,38 @@ pictrix_horologium_finire (
         }
     }
     p->horologium_clausum[locus]  = VERUM;
+    commentarius_finire(p->notae.linea);
     p->horologium_apertum         = -1;
+}
+
+vacuum
+pictrix_horologium_nominare (
+               Pictrix* p,
+                   i32  locus,
+    constans character* titulus)
+{
+    si (p)
+    {
+        pictrix_notae_nominare(&p->notae, locus, titulus);
+    }
+}
+
+vacuum
+pictrix_commentarium_ponere (
+         Pictrix* p,
+    Commentarius* commentarius)
+{
+    si (p)
+    {
+        pictrix_notae_ponere(&p->notae, commentarius);
+    }
+}
+
+CommentariiLinea*
+pictrix_commentarii_linea (
+    constans Pictrix* p)
+{
+    redde p ? commentarius_linea_domini(p->notae.commentarius) : NIHIL;
 }
 
 f64

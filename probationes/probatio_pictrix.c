@@ -524,6 +524,31 @@ _locus (
         y * s->altitudo / FENESTRA_ALTA);
 }
 
+interior vacuum
+_describere (
+    PictrixApparatusDescriptio* d,
+            constans character* titulus,
+                           i32  mixtio,
+                           i32  profunditas,
+                           i32  facies)
+{
+    memset(d, ZEPHYRUM, magnitudo(*d));
+    d->titulus              = titulus;
+    d->fons_hlsl            = UMBRATOR_BASIS_HLSL;
+    d->fons_metal           = UMBRATOR_BASIS_METAL;
+    d->attributa[0].forma   = PICTRIX_FORMA_F32_III;
+    d->attributa[0].offset  = ZEPHYRUM;
+    d->attributa[1].forma   = PICTRIX_FORMA_I8_IV_NORMA;
+    d->attributa[1].offset  = XII;
+    d->attributa[2].forma   = PICTRIX_FORMA_F32_II;
+    d->attributa[2].offset  = XVI;
+    d->attributorum         = III;
+    d->gressus              = (i32)magnitudo(Vertex);
+    d->mixtio               = mixtio;
+    d->profunditas          = profunditas;
+    d->facies               = facies;
+}
+
 interior PictrixApparatus
 _apparatum (
                 Scaena* s,
@@ -534,21 +559,24 @@ _apparatum (
 {
     PictrixApparatusDescriptio d;
 
-    memset(&d, ZEPHYRUM, magnitudo(d));
-    d.titulus              = titulus;
-    d.fons_hlsl            = UMBRATOR_BASIS_HLSL;
-    d.fons_metal           = UMBRATOR_BASIS_METAL;
-    d.attributa[0].forma   = PICTRIX_FORMA_F32_III;
-    d.attributa[0].offset  = ZEPHYRUM;
-    d.attributa[1].forma   = PICTRIX_FORMA_I8_IV_NORMA;
-    d.attributa[1].offset  = XII;
-    d.attributa[2].forma   = PICTRIX_FORMA_F32_II;
-    d.attributa[2].offset  = XVI;
-    d.attributorum         = III;
-    d.gressus              = (i32)magnitudo(Vertex);
-    d.mixtio               = mixtio;
-    d.profunditas          = profunditas;
-    d.facies               = facies;
+    _describere(&d, titulus, mixtio, profunditas, facies);
+    redde pictrix_apparatum_creare(s->pictrix, &d);
+}
+
+/* praevius: profunditas sola; aliter pictor qui eam sequitur */
+interior PictrixApparatus
+_apparatum_praevium (
+                Scaena* s,
+    constans character* titulus,
+                   b32  praevius)
+{
+    PictrixApparatusDescriptio d;
+
+    _describere(&d, titulus, PICTRIX_MIXTIO_NULLA,
+        praevius ? PICTRIX_PROFUNDITAS_PROBAT_SCRIBIT
+            : PICTRIX_PROFUNDITAS_PROBAT_AEQUAM,
+        PICTRIX_FACIES_AMBAE);
+    d.sola_profunditas = praevius;
     redde pictrix_apparatum_creare(s->pictrix, &d);
 }
 
@@ -949,6 +977,8 @@ _sectio_profunditas (
         PictrixCopia lux;
     PictrixApparatus solidus;
     PictrixApparatus vitreus;
+    PictrixApparatus praevius;
+    PictrixApparatus aequalis;
        PictrixPictio pictiones[III];
                  f32 lumen[IV];
 
@@ -1028,6 +1058,33 @@ _sectio_profunditas (
     CREDO_MINOR_AUT_AEQUALIS_S32(_differentia(_locus(&s, 250u, L),
         RGBA(0u, 90u, 128u, 255u), VIII), II);
     CREDO_VERUM(pictrix_praesentare(s.pictrix));
+
+    CREDO_GRADUS("profunditas praevia: colorem non mutat; deinde"
+        " aequa vincit et tecta manent tecta");
+    praevius = _apparatum_praevium(&s, "praevius", VERUM);
+    aequalis = _apparatum_praevium(&s, "aequalis", FALSUM);
+    CREDO_NECESSE(praevius.ansa != ZEPHYRUM
+        && aequalis.ansa != ZEPHYRUM);
+    pictiones[0] = _pictio(praevius, copia, VI, VI, &propria);
+    pictiones[1] = _pictio(praevius, copia, ZEPHYRUM, VI, &propria);
+    pictiones[0].trunci[0] = lux;
+    pictiones[1].trunci[0] = lux;
+    CREDO_VERUM(pictrix_quadrum_incipere(s.pictrix, COLOR_FUNDI));
+    CREDO_AEQUALIS_I32(pictrix_pingere(s.pictrix, pictiones, II), II);
+    CREDO_NECESSE(_relegere(&s));
+    CREDO_AEQUALIS_I32(_locus(&s, L, L), COLOR_FUNDI);
+    CREDO_AEQUALIS_I32(_locus(&s, 250u, L), COLOR_FUNDI);
+    pictiones[0].apparatus = aequalis;
+    pictiones[1].apparatus = aequalis;
+    CREDO_AEQUALIS_I32(pictrix_pingere(s.pictrix, pictiones, II), II);
+    CREDO_NECESSE(_relegere(&s));
+    CREDO_AEQUALIS_I32(_locus(&s, L, L), RUBER);
+    CREDO_AEQUALIS_I32(_locus(&s, 250u, L), VIRIDIS);
+    CREDO_VERUM(pictrix_praesentare(s.pictrix));
+    pictiones[0].apparatus = solidus;
+    pictiones[1].apparatus = solidus;
+    pictrix_apparatum_solvere(s.pictrix, praevius);
+    pictrix_apparatum_solvere(s.pictrix, aequalis);
 
     CREDO_GRADUS("truncus quadri renovatus omnes pictiones attingit");
     lumen[2] = 0.2f;

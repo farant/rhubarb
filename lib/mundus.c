@@ -1068,6 +1068,19 @@ mundus_gradi (
     }
     per (k = ZEPHYRUM; k < m->corporum; k++)
     {
-        _corpus_gradi(m->solum, &m->corpora[k], dt);
+        MundusCorpus* c = &m->corpora[k];
+
+        si (m->solum->tegmina)
+        {
+            MundusSolum solum = mundus_solum_corporis(m->solum, c->y,
+                !c->in_aere ? MUNDUS_ASCENSUS_MAXIMUS
+                : c->celeritas_y > 0.0f ? 0.0f : MUNDUS_TEGMINIS_LIMEN);
+
+            _corpus_gradi(&solum, c, dt);
+        }
+        alioquin
+        {
+            _corpus_gradi(m->solum, c, dt);
+        }
     }
 }

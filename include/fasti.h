@@ -347,6 +347,11 @@ DiesHora
 fasti_ex_unix (
     MomentumSec timestamp);
 
+/* Idem, hora loci in quo machina est */
+DiesHora
+fasti_ex_unix_localis (
+    MomentumSec timestamp);
+
 
 /* ==================================================
  * Formatatio (requiret Piscina)

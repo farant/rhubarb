@@ -26,10 +26,24 @@
 #define AQUA_SUB_LIMINE 0.7f
 #define PI_VERUS        3.14159265f
 
+/* IN SOLO: murus ut facies fracta tholi dimidii (tabulae erectae,
+ * gradus lati), crista per fragmenta inaequalia, latus exterius sub
+ * crista arduum, ad pedem lenius in clivum montis */
+#define GRADUS_ALTUS    27.0f
+#define GRADUS_LATUS    1.9f
+#define GRADUS_LONGUS   21.0f    /* fascia quae gradus suos habet */
+#define GRADUS_RECTUS   0.8f     /* pars gradus erecta */
+#define CRISTAE_GRADUS  1.6f
+#define EXTRA_PES       1.1f
+#define EXTRA_SUMMUM    14.0f
+#define EXTRA_LONGUM    12.0f
+#define VIA_LATA        5.0f     /* rima liminis, ut homo intret */
+
 #define RIVUS_CRISTAE   1123u
 #define RIVUS_COSTARUM  1129u
 #define RIVUS_CUTIS     1151u
 #define RIVUS_SAXORUM   1153u
+#define RIVUS_TABULARUM 1163u
 
 hic_manens constans GenitorParametrum PARAMETRA_CIRCI[PROPRIA] = {
     { "latitudo", "7.4.2 width from crest to crest (ft)",
@@ -61,6 +75,7 @@ nomen structura {
     f32 costae;
     f32 ruina;
     f32 exitus;     /* locus rimae liminis, x per radium */
+    b32 in_solo;    /* in terra vera: tabulae, gradus, latus lene */
 } Circus;
 
 interior f32
@@ -102,6 +117,58 @@ _strepitus (
         + q->semen * XXXI);
 }
 
+/* fasciae erectae inter iuncturas, obliquis in partes sectae; pars
+ * quaeque prominet, recedit aut manet: -1, 0, 1 (ut in tholo) */
+interior f32
+_tabula (
+    constans Circus* q,
+                f32  x,
+                f32  y,
+                f32  lata,
+                f32  longa,
+                i32  rivus)
+{
+    s32 i;
+    s32 j;
+
+    x += 0.09f * y;
+    i = (s32)floor((f64)(x / lata + 0.35f * (granitum_moles_fortuna(
+        q->semen, (s32)floor((f64)(x / lata)), ZEPHYRUM, rivus)
+        - 0.5f)));
+    j = (s32)floor((f64)((y + 0.45f * x) / longa
+        + granitum_moles_fortuna(q->semen, i, I, rivus)));
+    redde (f32)floor((f64)(3.0f * granitum_moles_fortuna(q->semen,
+        i * XXXVII + j, II, rivus))) - 1.0f;
+}
+
+/* quantum murus ad medium prominet: tabulae, et gradus quorum summa
+ * plana sunt. : longitudo secundum murum */
+interior f32
+_facies_fracta (
+    constans Circus* q,
+                f32  arcus,
+                f32  y,
+                f32  u,
+                f32  w)
+{
+    /* gradus breves: quaeque fascia lata altitudines suas habet, et
+     * ubi vis nulla est murus rectus manet */
+    f32 fascia  = (f32)floor((f64)((arcus + 0.09f * y)
+        / GRADUS_LONGUS));
+    f32 g = y / GRADUS_ALTUS + granitum_moles_fortuna(q->semen,
+        (s32)fascia, ZEPHYRUM, RIVUS_TABULARUM);
+    f32 pars  = g - (f32)floor((f64)g);
+    f32 vis   = _gradatio(0.0f, 0.35f, _strepitus(q, u * 4.7f,
+        y / 30.0f, w * 4.7f, RIVUS_TABULARUM + V));
+
+    pars = pars < GRADUS_RECTUS ? pars / GRADUS_RECTUS
+        : (1.0f - pars) / (1.0f - GRADUS_RECTUS);
+    redde vis * GRADUS_LATUS * (2.0f * pars - 1.0f)
+        + 1.8f * _tabula(q, arcus, y, 10.0f, 46.0f, RIVUS_TABULARUM + I)
+        + 0.7f * _tabula(q, arcus, y, 5.0f, 19.0f,
+            RIVUS_TABULARUM + II);
+}
+
 /* directio (u, w) e medio: radius cristae et altitudo eius */
 interior vacuum
 _cristam_legere (
@@ -125,6 +192,15 @@ _cristam_legere (
     dentes -= 0.45f * (f32)sqrt((f64)(summa * summa + 0.012f));
     summa = q->alta * (0.4f + 0.5f * _gradatio(-0.6f, 0.9f, retro)
         + 0.24f * q->inaequalis * dentes);
+    si (q->in_solo)
+    {
+        f32 arcus = q->radius * (f32)atan2((f64)u, (f64)retro);
+
+        summa += q->inaequalis * 2.0f * (CRISTAE_GRADUS * _tabula(q,
+            arcus, 0.0f, 13.0f, 40.0f, RIVUS_TABULARUM + III)
+            + 0.4f * CRISTAE_GRADUS * _tabula(q, arcus, 0.0f, 5.0f,
+                40.0f, RIVUS_TABULARUM + IV));
+    }
     *alta = q->limen + (summa - q->limen) * _gradatio(-0.93f, -0.3f,
         retro);
 }
@@ -201,6 +277,11 @@ _extra (
     costa = q->costae * (4.2f * costa + 1.3f * (f32)floor((f64)(2.3f
         * _strepitus(q, p.x / 6.0f, p.y / 13.0f, p.z / 6.0f,
             RIVUS_CUTIS)))) * (0.15f + 0.85f * arduum);
+    si (q->in_solo)
+    {
+        costa = 0.9f * costa + arduum * _facies_fracta(q, crista
+            * (f32)atan2((f64)u, (f64)-w), p.y, u, w);
+    }
 
     /* murus interior: ad pedem concavus, supra fere erectus */
     t      = (r + costa) / crista;
@@ -221,8 +302,9 @@ _extra (
             f32 d = p.x - q->exitus - 2.0f * _strepitus(q, 0.5f, 0.5f,
                 p.z / 14.0f, RIVUS_CUTIS + V);
 
-            d = (d < 0.0f ? -d : d) - 1.6f;
-            intus = _maior(intus, -_maior(d * 0.8f, q->aqua - 0.45f
+            d = (d < 0.0f ? -d : d) - (q->in_solo ? VIA_LATA : 1.6f);
+            intus = _maior(intus, -_maior(d * (q->in_solo ? 0.5f
+                : 0.8f), q->aqua - 0.45f
                 - p.y));
         }
         intus = _minor(intus, (p.y - h) * 0.85f);
@@ -230,8 +312,19 @@ _extra (
     /* latus exterius */
     declivitas = DECLIVITAS_LIMINIS + (DECLIVITAS_EXTRA
         - DECLIVITAS_LIMINIS) * arduum;
-    foras = (p.y - alta + (r - crista - costa * 1.1f) * declivitas)
-        / (f32)sqrt((f64)(1.0f + declivitas * declivitas));
+    t      = r - crista - costa * 1.1f;
+    foras  = p.y - alta + t * declivitas;
+    si (q->in_solo)
+    {
+        f32 e = t > 0.0f ? (f32)exp((f64)(-t / EXTRA_LONGUM)) : 1.0f;
+
+        declivitas  = DECLIVITAS_LIMINIS + arduum * (EXTRA_PES
+            + e * EXTRA_SUMMUM / EXTRA_LONGUM - DECLIVITAS_LIMINIS);
+        foras = p.y - alta + (1.0f - arduum) * DECLIVITAS_LIMINIS * t
+            + arduum * (EXTRA_PES * t + EXTRA_SUMMUM * (t > 0.0f
+                ? 1.0f - e : t / EXTRA_LONGUM));
+    }
+    foras /= (f32)sqrt((f64)(1.0f + declivitas * declivitas));
     /* limen: dorsa rotunda a glacie relicta */
     foras -= (1.0f - arduum) * (1.4f * _strepitus(q, p.x / 10.0f,
         p.y / 10.0f, p.z / 10.0f, RIVUS_CUTIS + VI) + 0.5f
@@ -383,8 +476,9 @@ _circum_parare (
 }
 
 interior Statua*
-_gignere (
+_struere (
     constans GenitorPetitio* petitio,
+                        b32  in_solo,
                     Piscina* piscina)
 {
     hic_manens constans f32 CELLAE[IV] = {
@@ -400,19 +494,23 @@ _gignere (
         redde NIHIL;
     }
     _circum_parare(&q, petitio);
+    q.exitus   = in_solo ? 0.0f : q.exitus;
+    q.in_solo  = in_solo;
     memset(&m, ZEPHYRUM, magnitudo(m));
-    ultra      = q.radius * 1.14f + q.costae * 9.0f + 3.0f;
-    m.valores  = petitio->valores;
-    m.semen    = petitio->semen;
+    ultra       = q.radius * 1.14f + q.costae * 9.0f + 3.0f;
+    m.valores   = petitio->valores;
+    m.semen     = petitio->semen;
+    m.texturae  = petitio->texturae;
     m.summum     = stereometria_vector(ultra + q.alta
-        / DECLIVITAS_EXTRA, q.alta * 1.1f, ultra + q.limen
-        / DECLIVITAS_LIMINIS + 4.0f);
+        / (in_solo ? EXTRA_PES : DECLIVITAS_EXTRA), q.alta * 1.1f,
+        ultra + q.limen / DECLIVITAS_LIMINIS + 4.0f);
     m.imum       = stereometria_vector(-m.summum.x, 0.0f,
         -m.summum.x);
     m.cella      = q.radius * CELLAE[(i32)(
         petitio->valores[PAR_CELLA] + 0.5f)];
     m.vestis     = petitio->valores[PAR_VESTIS] >= 0.5f;
     m.expositio  = 8.0f;
+    m.lenitas    = 0.0f;
     m.extra      = _extra;
     m.saxa       = _saxa;
     m.contextus  = &q;
@@ -420,11 +518,40 @@ _gignere (
     {
         redde NIHIL;
     }
-    si (petitio->valores[PAR_LACUS] > 0.0f)
+    si (!in_solo && petitio->valores[PAR_LACUS] > 0.0f)
     {
         _lacum_pingere(&q, structor, m.vestis);
     }
     redde statua_structor_finire(structor);
+}
+
+interior Statua*
+_gignere (
+    constans GenitorPetitio* petitio,
+                    Piscina* piscina)
+{
+    redde _struere(petitio, FALSUM, piscina);
+}
+
+Statua*
+genitor_circum_in_solo (
+    constans GenitorPetitio* petitio,
+                    Piscina* piscina)
+{
+    redde _struere(petitio, VERUM, piscina);
+}
+
+f32
+genitor_circus_graniti_extra (
+     constans GenitorPetitio* petitio,
+          StereometriaVector  punctum)
+{
+    Circus q;
+
+    _circum_parare(&q, petitio);
+    q.exitus   = 0.0f;
+    q.in_solo  = VERUM;
+    redde _extra(&q, punctum);
 }
 
 constans Genitor*

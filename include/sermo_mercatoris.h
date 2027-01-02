@@ -8,8 +8,8 @@
  * Glossam solum habent verba et litterae quae lusor didicit
  * (eruditio.h, index unus ludi): ludus indicem quoque gradu dat.
  *
- * Bulla in tabula parva pingitur cum mutatur; dum oculus aut mercator
- * movetur, lamina sola locum mutat, nihil denuo pingitur.
+ * Bulla ipsa: sermo_bulla.h. Mercator in hypogeo idem loquitur
+ * (SermoStatus.in_hypogeo): de loco suo narrat, non de caelo.
  *
  * USUS:
  *   sermo_mercatoris_incipere(&s, "linguae/iaponica", piscina);
@@ -17,7 +17,7 @@
  *   quoque gradu: sermo_eruditionem_ponere(&s, &eruditio);
  *       sermo_mercatoris_gradui(&s, &status, ms);
  *   post scaenam: sermo_mercatoris_pingere(&s, &oculus, x, y,
- *       latitudo, altitudo);
+ *       latitudo, altitudo, NIHIL);
  *   sermo_mercatoris_claudere(&s);             (ante pictricem)
  */
 
@@ -27,20 +27,15 @@
 /* <aedilis corpus="lib/sermo_mercatoris.c"/> */
 
 #include "latina.h"
-#include "chorda.h"
 #include "dicta_tabula.h"
 #include "eruditio.h"
 #include "kana.h"
-#include "lamina.h"
-#include "loquela.h"
 #include "peculium.h"
 #include "pictrix.h"
 #include "piscina.h"
+#include "sermo_bulla.h"
 #include "statua_pictura.h"
 #include "stereometria.h"
-#include "tabula_pixelorum.h"
-
-#define SERMONIS_LITTERAE  256
 
 nomen enumeratio {
     SERMO_AVE = ZEPHYRUM,
@@ -50,6 +45,9 @@ nomen enumeratio {
     SERMO_CORVI,
     SERMO_PLUVIA,
     SERMO_GRATIAS,
+    SERMO_FORAMEN,                   /* in hypogeo */
+    SERMO_TENEBRAE,
+    SERMO_GIGAS,
     SERMO_LINEAE,
     SERMO_NULLA = SERMO_LINEAE
 } SermoLinea;
@@ -65,18 +63,15 @@ nomen structura {
                    s32 nummi;
                    i32 venditae;     /* huius mercatoris */
                    b32 pluit;
+                   b32 in_hypogeo;
 } SermoStatus;
 
 nomen structura {
-                b32  valet;
-            Piscina* tabulae;        /* picturae; cum linea vacatur */
-            Piscina* officina;
-        DictaTabula  dicta;
-            Loquela  loquela;
-           Eruditio  eruditio;       /* ut ultimo data est */
-          KanaScita  kana;
-             Lamina  lamina;
-                b32  machina;
+                b32 valet;
+        DictaTabula dicta;
+           Eruditio eruditio;       /* ut ultimo data est */
+          KanaScita kana;
+         SermoBulla bulla;
     /* sermo */
          SermoLinea linea;          /* NULLA: tacet */
         SermoStatus status;         /* ultimus */
@@ -85,17 +80,7 @@ nomen structura {
                 b32 salutatum;
                 i32 consilia;       /* quot iam narrata */
                 s32 pretium;        /* quod linea dicit */
-          character textus[II][SERMONIS_LITTERAE];
-                i32 textus_currens;
-    /* pictura */
-    TabulaPixelorum* tabula;
-                b32  componenda;
-                i32  altitudo;       /* schirmi compositi */
-                i32  latitudo;
-                s32  os_x;           /* caput in tabula */
-                s32  os_y;
-                s32  area_x;         /* bulla in tabula */
-                s32  area_y;
+ StereometriaVector caput;          /* ultimum notum */
 } SermoMercatoris;
 
 /* FALSUM: sarcina legi non potest aut manca est; mercator tacet */
@@ -133,7 +118,8 @@ sermo_mercatoris_gradui (
      constans SermoStatus* status,
                       i32  ms);
 
-/* rectangulum scaenae in schirmo; meta postea fenestra est */
+/* rectangulum scaenae in schirmo; meta postea fenestra est.
+ * @areae: ut in sermo_bullam_pingere */
 vacuum
 sermo_mercatoris_pingere (
           SermoMercatoris* s,
@@ -141,40 +127,7 @@ sermo_mercatoris_pingere (
                       i32  x,
                       i32  y,
                       i32  latitudo,
-                      i32  altitudo);
-
-/* ubi angulus bullae @latae, @altae stet ut (caput_x, caput_y) in
- * (os_x, os_y) bullae cadat et bulla tota in schirmo maneat */
-vacuum
-sermo_bullam_locare (
-    s32  caput_x,
-    s32  caput_y,
-    s32  os_x,
-    s32  os_y,
-    i32  lata,
-    i32  alta,
-    i32  latitudo,
-    i32  altitudo,
-    s32* x,
-    s32* y);
-
-/* punctum mundi in rectangulo picturae. FALSUM: post oculum */
-b32
-sermo_in_schirmum (
-    constans StatuaOculus* oculus,
-       StereometriaVector  punctum,
-                      i32  latitudo,
                       i32  altitudo,
-                      s32* x,
-                      s32* y);
-
-/* ubi sarcina linguae (@sarcina, ut "linguae/iaponica") iaceat: hic;
- * iuxta programma (@programma: argv[0], NIHIL licet); supra id. Ludus
- * ergo e quovis directorio currit. NIHIL: nusquam litterae eius sunt */
-constans character*
-sermo_sarcinam_invenire (
-    constans character* sarcina,
-    constans character* programma,
-               Piscina* piscina);
+               SermoAreae* areae);
 
 #endif /* SERMO_MERCATORIS_H */

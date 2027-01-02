@@ -58,12 +58,77 @@
  *                    scriptibilis, nullum malloc praeter piscinam
  *                    datam, nulla impressio. Imagines et statuae in
  *                    ingressu LEGUNTUR solum.
+ *   statua_copia, statua_textus, terrenum_petra, terrenum_umor, terrenum_hedera
+ *                    2026-12-30: lectae; nulla variabilis communis
+ *                    scriptibilis, memoria ex piscina data, nulla
+ *                    impressio.
+ *
+ *   orbis (aquae planae), orbis_insula (tofus_in), orbis_terrenum (lectio),
+ *   terrenum_altitudo_nuda cum orbe
+ *                    2026-12-31: lectae; nulla variabilis communis
+ *                    scriptibilis. Orbis, regio, libra LEGUNTUR solum
+ *                    et per operis vitam manent.
+ *
+ *   orbis_insula (ordines terrae), orbis_moles, fixus
+ *                    2026-12-30: lectae; numeri integri soli, nulla
+ *                    variabilis communis scriptibilis, nullum malloc.
+ *                    Forma et campus in ingressu COPIANTUR.
+ *
+ *   genitor, genitor_pinnae_schisti, genitor_iugum_schisti,
+ *   schistus (moles, petra, ruina, superficies), textura_genita,
+ *   superficies, mathematica
+ *                    2026-12-30: lectae; nulla variabilis communis
+ *                    scriptibilis, nullum malloc praeter piscinam
+ *                    datam, nulla impressio. Petitio copiatur.
+ *
+ *   charta_stilus, charta_signa, charta_insulae et quae legit:
+ *   orbis_terrenum, orbis_flumen, orbis_insulae_loca (lectio),
+ *   ambulator_sedes (lectio), castella_loca, castra, antrum
+ *                    2026-12-31: lectae; nulla variabilis communis
+ *                    scriptibilis, memoria ex piscina data, nulla
+ *                    impressio. CastellaLoca cuique operi SUA.
+ *
+ *   genitor_saxum, granitum_superficies
+ *                    2027-01-01: lectae; tabulae constantes solum,
+ *                    memoria ex piscina data, nulla impressio.
+ *
+ *   lux_cellae, lux_memoria (per conclave_lumen)
+ *                    2026-12-30: lectae; tabulae constantes solum,
+ *                    memoria ex piscina data, nulla impressio. Statuae
+ *                    et imagines earum LEGUNTUR solum.
+ *
+ *   antrum, castra, stelae (quaestiones cellae), castella_situs
+ *   (struere), per quaestio_operis et castella_loca
+ *                    2026-12-31: lectae; nulla variabilis communis
+ *                    scriptibilis, nullum malloc praeter piscinam
+ *                    datam, nulla impressio. Status et regio
+ *                    COPIANTUR; castella quae regio monstrat vocans
+ *                    tenet.
+ *
+ *   memoriale (_scripturae_opus)
+ *                    2027-01-01: EXCEPTIO ad 'filum' infra. Scriptores
+ *                    filum_scriptor iam aperti solum impelluntur
+ *                    (lectiones in aperiendo solo notantur), et dominus
+ *                    eos non tangit dum opus vivit.
+ *
+ *   imago (caricare_ex_memoria), flatura (inflare), imago_deminutio,
+ *   typarium, scidularium_materia, scidularium_imago (aptare solum,
+ *   non componere: litterae domini sunt)
+ *                    2027-01-02: lectae; tabulae crc32 tarde parantur,
+ *                    ergo dominus ante opus primum
+ *                    scidularium_opera_initiare vocat; cetera memoria
+ *                    ex piscina data, nulla impressio.
  *
  * NON licet sine opere: internamentum (tabula communis), filum et
  * lectiones (canalis), pictrix et quidquid machinam graphicam
  * tangit, assertiones credo (in filo domini, post messem),
  * memoria_exsecutabilis et interpres, quidquid processum gignit dum
  * operarii vivunt (POSIX).
+ *
+ * GRADUS: operarii infra filum domini currunt (stamen_summittere), ne
+ * ludum morentur cum nuclei omnes occupati sunt; dum dominus in
+ * opifices_exspectare aut opifices_destruere eos exspectat, gradu
+ * ordinario. Exitus idem (R8), solum tempus aliud.
  *
  * Ordo: primum missum primum currit. Nullae prioritates: usor cui
  * ordo curae est pauca opera simul mittit et quid deinde mittat ipse
@@ -72,6 +137,7 @@
 
 #include "latina.h"
 #include "piscina.h"
+#include "commentarius.h"
 
 /* <aedilis corpus="lib/opifices.c"/> */
 
@@ -124,6 +190,14 @@ Opifices*
 opifices_creare (
         s32  operarii,
     Piscina* piscina);
+
+/* VERUM (ab initio): operarii infra dominum. FALSUM: gradu ordinario,
+ * dum dominus nihil aliud agit quam exitus eorum exspectat, sed per
+ * quadra interrogat. Dominus solus. */
+vacuum
+opifices_summittere (
+    Opifices* o,
+         b32  summissi);
 
 /* opera currentia finiuntur (abruptum vident), exspectantia
  * abiciuntur, fila iunguntur; piscinae operum non messorum
@@ -191,6 +265,60 @@ opifices_exspectare (
            Opifices* o,
     OpificisTessera  tessera,
                 s64  ms);
+
+/*
+ * COMMENTARIUS (commentarius.h): cum positus est, ordo ipse initium et
+ * finem cuiusque operis in linea operarii sui notat. Opus nihil inde
+ * videt, exitus nihil mutatur (R8). Commentarius ordinem superet.
+ * @titulus lineas nominat ("terra 1", "terra 2").
+ */
+vacuum
+opifices_commentarium_ponere (
+              Opifices* o,
+          Commentarius* c,
+    constans character* titulus);
+
+/* quo titulo opera huius functionis notentur (litterae constantes);
+ * sine hoc "opus". Summum OPIFICES_TITULI_MAXIMI, ceterae "opus" */
+#define OPIFICES_TITULI_MAXIMI  XXXII
+
+vacuum
+opifices_opus_nominare (
+              Opifices* o,
+          OpificisOpus  opus,
+    constans character* titulus);
+
+/*
+ * MESSES in ordine quo factae sunt, ut memoriale (memoriale.h) notet in
+ * quo gradu ludi exitus quisque acceptus sit: exitus ipse semper idem
+ * est (R8), gradus variat. @ordinalis: quotum hoc opus inter opera
+ * SUAE functionis missum sit, ab I; stabile etiam si opera alia ex
+ * tempore muri mittuntur. Functiones sine titulo simul numerantur.
+ *
+ * Nemo haurit: priores OPIFICES_OPERA_MAXIMA manent, ceterae pereunt.
+ * Dominus solus. Redde: FALSUM si nulla restat
+ */
+nomen structura {
+    constans character* titulus;
+                   i32  ordinalis;
+} OpificisMessis;
+
+b32
+opifices_messem_haurire (
+          Opifices* o,
+    OpificisMessis* messis);
+
+/* linea domini, ut bibliothecae quae ordinem tenent partes suas in
+ * filo vocantis notent. NIHIL sine commentario */
+CommentariiLinea*
+opifices_linea_domini (
+    constans Opifices* o);
+
+/* linea fili quod opus nunc currit, ut opus partes SUAS notet. NIHIL
+ * sine commentario aut contextu */
+CommentariiLinea*
+opificis_linea (
+    constans OpificisContextus* contextus);
 
 nomen structura {
     i32 operarii;

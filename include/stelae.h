@@ -48,6 +48,8 @@ StelaeLocus locus;
 nomen structura {
     f32 pars;              /* quot cellae (0 .. 1) lapidem temptent */
     f32 castra;            /* quot castra (0 .. 1) lapidem habeant */
+    f32 pampini;           /* quot litterae (0 .. 1) vites caelatas
+                            * habeant (lapis_pampinus.h) */
 } StelaeMores;
 
 /* quaestio cellae unius per gradus */
@@ -97,7 +99,8 @@ StelaeQuaesitio quaesitio;
 StelaeMores
 stelae_mores_ordinarii (vacuum);
 
-/* mores novi: cellae omnes denuo quaerendae. Iidem: nihil fit */
+/* mores novi: cellae omnes denuo quaerendae. Solis pampinis
+ * mutatis cellae manent */
 vacuum
 stelae_mores_ponere (
              StelaeIndex* index,
@@ -118,6 +121,33 @@ stelarum_indicem_curare (
       constans CastraIndex* castra,
                        f32  x,
                        f32  z);
+
+/* quaestio cellae cum lapidibus eius, ut in filo alio quaeri possit */
+nomen structura {
+    StelaeQuaesitio quaesitio;
+        StelaeMores mores;
+                i32 numerus;
+              Stela stelae[STELAE_CELLAE];
+} StelaeResponsum;
+
+/* responsum quaestioni indicis pendenti (index->quaeritur) parare */
+vacuum
+stelae_responsum_incipere (
+          StelaeResponsum* responsum,
+     constans StelaeIndex* index);
+
+/* ad finem: QuaestioFunctio (quaestio_operis.h), 
+ * StelaeResponsum */
+vacuum
+stelae_responsum_quaerere (
+                    vacuum* status,
+    constans TerrenumRegio* regio);
+
+/* VERUM: cella lapidem habet */
+b32
+stelae_responsum_ponere (
+                 StelaeIndex* index,
+    constans StelaeResponsum* responsum);
 
 b32
 stelarum_index_quietus (

@@ -1,0 +1,14 @@
+# castra_ita.iter - scaena: castra ponuntur, nox acta, mane
+statio camp, answer Yes
+0 0 0 0 0 1
+repete sinistra scaena = rota 6
+0 0 0 0 0 0.3
+0 1 0 0 0 0.4
+0 1 0 0 1 0.15
+exspecta scaena = quaestio 3
+0 0 0 0 0 0.5
+preme A
+exspecta scaena = castra 5
+exspecta scaena = terra 60
+proba hora > 6.9
+0 0 0 0 0 1

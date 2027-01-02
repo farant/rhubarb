@@ -4,6 +4,7 @@
 #include "chorda.h"
 #include "filum.h"
 #include "harena_merces_pictura.h"
+#include "heros_plagula.h"
 #include "personae_ludi.h"
 #include "statua_glb.h"
 #include <stdio.h>
@@ -51,6 +52,7 @@ _statuas_legere (
              HarenaLocusGenus  locus)
 {
     character via[BIBLIOTHECA_RERUM_VIA_MAXIMA];
+       chorda octeti;
           i32 k;
 
     per (k = ZEPHYRUM; k < STATUAE; k++)
@@ -60,6 +62,16 @@ _statuas_legere (
         memset(&fructus[k], ZEPHYRUM, magnitudo(fructus[k]));
         si (k > SPORAE_STATUA && locus == HARENA_LOCUS_CONCLAVE)
         {
+            perge;
+        }
+        octeti = heros_plagula(petita, piscina);
+        si (octeti.mensura > ZEPHYRUM)
+        {
+            fructus[k] = statua_glb_legere(octeti, piscina);
+            si (!fructus[k].successus)
+            {
+                fructus[k].statua = NIHIL;
+            }
             perge;
         }
         si (!bibliotheca_rerum_invenire(bibliotheca, COLLECTIO,
@@ -134,6 +146,9 @@ harena_apparatum_struere (
     per (k = ZEPHYRUM; k < ASSECLAE_FORMAE; k++)
     {
         (vacuum)harena_merces_comitem_vestire(a->descensus.mercium,
+            piscina, (AsseclaForma)k,
+            statuae[COMITUM_STATUAE + k].statua);
+        (vacuum)harena_furti_picturam_vestire(a->descensus.furtum,
             piscina, (AsseclaForma)k,
             statuae[COMITUM_STATUAE + k].statua);
     }

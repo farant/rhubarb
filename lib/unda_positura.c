@@ -61,25 +61,36 @@ structura UndaPositura {
    StereometriaMatrix  matrices[UNDA_POSITURAE_NODI];
 };
 
-hic_manens constans character* BRACHIA[LATERA][III] = {
-    { "upper_arm_l", "arm_l", "wing_l" },
-    { "upper_arm_r", "arm_r", "wing_r" }
+/* tituli GLB emptorum, deinde figurarum domus (heros.h) */
+hic_manens constans character* BRACHIA[LATERA][IV] = {
+    { "upper_arm_l", "arm_l", "wing_l",
+        "bracchium_sin" },
+    { "upper_arm_r", "arm_r", "wing_r",
+        "bracchium_dex" }
 };
-hic_manens constans character* BRACHIA_INFERIORA[LATERA] = {
-    "forearm_l", "forearm_r"
+hic_manens constans character* BRACHIA_INFERIORA[LATERA][II] = {
+    { "forearm_l", "antebracchium_sin" },
+    { "forearm_r", "antebracchium_dex" }
 };
-hic_manens constans character* MANUS[LATERA][II] = {
-    { "hand_l", "paw_l" }, { "hand_r", "paw_r" }
+hic_manens constans character* MANUS[LATERA][III] = {
+    { "hand_l", "paw_l", "manus_sin" },
+    { "hand_r", "paw_r", "manus_dex" }
 };
-hic_manens constans character* FEMORA[LATERA][II] = {
-    { "thigh_l", "leg_l" }, { "thigh_r", "leg_r" }
+hic_manens constans character* FEMORA[LATERA][III] = {
+    { "thigh_l", "leg_l", "crus_sin" },
+    { "thigh_r", "leg_r", "crus_dex" }
 };
-hic_manens constans character* TIBIAE[LATERA] = { "shin_l", "shin_r" };
-hic_manens constans character* PEDES[LATERA][II] = {
-    { "foot_l", "boot_l" }, { "foot_r", "boot_r" }
+hic_manens constans character* TIBIAE[LATERA][II] = {
+    { "shin_l", "tibia_sin" }, { "shin_r", "tibia_dex" }
 };
-hic_manens constans character* TRUNCI[] = { "torso", "chest", "body" };
-hic_manens constans character* CAPITA[] = { "head", "neck" };
+hic_manens constans character* PEDES[LATERA][III] = {
+    { "foot_l", "boot_l", "pes_sin" },
+    { "foot_r", "boot_r", "pes_dex" }
+};
+hic_manens constans character* TRUNCI[] = {
+    "torso", "chest", "body", "corpus"
+};
+hic_manens constans character* CAPITA[] = { "head", "neck", "caput" };
 
 
 /* ==================================================
@@ -324,11 +335,11 @@ unda_posituram_personae (
         (i32)(magnitudo(CAPITA) / magnitudo(CAPITA[ZEPHYRUM])));
     per (n = ZEPHYRUM; n < LATERA; n++)
     {
-          s32 superius  = _invenire(statua, tituli, BRACHIA[n], III);
+          s32 superius  = _invenire(statua, tituli, BRACHIA[n], IV);
           s32 inferius  = _invenire(statua, tituli,
-              &BRACHIA_INFERIORA[n],
-              I);
-          s32  extremum  = _invenire(statua, tituli, MANUS[n], II);
+              BRACHIA_INFERIORA[n],
+              II);
+          s32  extremum  = _invenire(statua, tituli, MANUS[n], III);
         Artus* a         = &p->brachia[n];
 
         a->superius  = _os(statua, q, superius,
@@ -341,9 +352,9 @@ unda_posituram_personae (
     }
     per (n = ZEPHYRUM; n < LATERA; n++)
     {
-          s32  superius  = _invenire(statua, tituli, FEMORA[n], II);
-          s32  inferius  = _invenire(statua, tituli, &TIBIAE[n], I);
-          s32  extremum  = _invenire(statua, tituli, PEDES[n], II);
+          s32  superius  = _invenire(statua, tituli, FEMORA[n], III);
+          s32  inferius  = _invenire(statua, tituli, TIBIAE[n], II);
+          s32  extremum  = _invenire(statua, tituli, PEDES[n], III);
         Artus* a         = &p->crura[p->crurum];
 
         a->superius  = _os(statua, q, superius,

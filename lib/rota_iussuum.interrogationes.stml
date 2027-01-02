@@ -1,0 +1,19 @@
+<interrogationes unitas="rota_iussuum">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I add a command to the radial wheel in the walker?
+    <responsum symbolum="rota_addere" via="tools/ambulator.c">Add one
+      rota_addere line in _iussa_rotae_ponere (title of up to eight
+      letters, a 16 x 16 icon, the reason it is not possible now or
+      NIHIL, an IUSSUM_ number) and one case in
+      _iussum_rotae_perficere. At most ten commands fit.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="cur">
+    <quaestio! (>why does the wheel stay open after a short tap?
+    <responsum symbolum="rota_solvere rota_confirmare" via="probationes/probatio_rota_iussuum.c">Not
+      everybody can hold a button and point at the same time. Let go
+      within a quarter of a second without pointing and the wheel waits
+      (ROTA_FIXA) until rota_confirmare or rota_claudere.</responsum>
+  </interrogatio>
+</interrogationes>
