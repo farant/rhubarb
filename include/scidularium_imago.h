@@ -36,8 +36,8 @@ nomen structura {
 b32
 scidularii_typos_aperire (
         ScidulariumTypi* typi,
-    constans character*  via_linguae,
-    constans character*  via_anglicae,
+     constans character* via_linguae,
+     constans character* via_anglicae,
                 Piscina* piscina);
 
 vacuum
@@ -91,6 +91,6 @@ scidularii_titulum_componere (
 s32
 scidularii_runa_deest (
         constans Fusura* fons,
-    constans character*  textus);
+     constans character* textus);
 
 #endif /* SCIDULARIUM_IMAGO_H */

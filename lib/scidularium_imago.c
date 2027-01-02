@@ -99,8 +99,8 @@ _chartam_implere (
     {
         per (x = ZEPHYRUM; x < latitudo; x++)
         {
-            i8* p = pixela + ((memoriae_index)y * latitudo + x) * IV;
-            f32 g = ((f32)_fors(x, y) + (f32)_fors(x / III,
+             i8* p = pixela + ((memoriae_index)y * latitudo + x) * IV;
+            f32  g = ((f32)_fors(x, y) + (f32)_fors(x / III,
                 y + 9000u)) * (1.0f / 510.0f) - 0.5f;
 
             per (c = ZEPHYRUM; c < III; c++)
@@ -248,7 +248,7 @@ _scribere (
                 + III];
              i8* p;
 
-            si (a == ZEPHYRUM || tx < ZEPHYRUM || tx
+            si (   a == ZEPHYRUM || tx < ZEPHYRUM || tx
                 >= (s32)t->latitudo)
             {
                 perge;
@@ -294,13 +294,13 @@ _aptare (
         redde imago_deminuere(fons, latitudo, altitudo, officina);
     }
     memset(&i, ZEPHYRUM, magnitudo(i));
-    si (!fons->pixela || fons->latitudo == ZEPHYRUM || fons->altitudo
+    si (   !fons->pixela || fons->latitudo == ZEPHYRUM || fons->altitudo
         == ZEPHYRUM)
     {
         redde i;
     }
-    i.latitudo  = latitudo;
-    i.altitudo  = altitudo;
+    i.latitudo = latitudo;
+    i.altitudo = altitudo;
     i.pixela    = (i8*)piscina_conari_allocare(officina,
         (memoriae_index)latitudo * altitudo * IV);
     per (y = ZEPHYRUM; i.pixela && y < altitudo; y++)
@@ -361,11 +361,11 @@ scidulae_frontem_componere (
                            i8* pixela,
                       Piscina* officina)
 {
-    hic_manens constans i32 LINEA  = 0x8A7A62u;
-    hic_manens constans i32 AURUM  = 0xB08A3Cu;
+    hic_manens constans i32 LINEA = 0x8A7A62u;
+    hic_manens constans i32 AURUM = 0xB08A3Cu;
                     Tabella t;
-                        i32 altitudo = latitudo * III / II;
-                        i32 margo    = _pars(latitudo, MARGO);
+                        i32 altitudo  = latitudo * III / II;
+                        i32 margo     = _pars(latitudo, MARGO);
                         b32 iaponica = strchr(scidula->scriptura, '|')
                             != NIHIL;
 
@@ -380,7 +380,7 @@ scidulae_frontem_componere (
         _lineam_rectanguli(pixela, latitudo, altitudo,
             _pars(latitudo, XIV), _pars(latitudo, XVI), &AURUM, VERUM);
     }
-    si (!pictura || !_picturam_ponere(&t, pictura, margo, margo,
+    si (   !pictura || !_picturam_ponere(&t, pictura, margo, margo,
         latitudo - margo * II, _pars(latitudo, PICTURAE_ALTITUDO)))
     {
         /* charta pro pictura: linea sola locum monstrat */
@@ -389,9 +389,9 @@ scidulae_frontem_componere (
             &LINEA, FALSUM);
     }
     redde _scribere(&t, &typi->lingua, scidula->scriptura,
-        _pars(latitudo, iaponica ? 128u : 148u), _pars(latitudo, 900u),
-        (s32)_pars(latitudo, TAENIA_MEDIA), VERUM, scidula->lamina
-        ? AURUM : 0x2A211Au, scidula->lamina) > ZEPHYRUM;
+        _pars(latitudo, iaponica ? 144u : 156u), _pars(latitudo, 900u),
+        (s32)_pars(latitudo, TAENIA_MEDIA), VERUM, 0x2A211Au, FALSUM)
+            > ZEPHYRUM;
 }
 
 
@@ -409,8 +409,8 @@ scidulae_tergum_componere (
                       Piscina* officina)
 {
     Tabella t;
-        i32 altitudo = latitudo * III / II;
-        i32 linea    = 0xA89878u;
+        i32 altitudo  = latitudo * III / II;
+        i32 linea     = 0xA89878u;
         i32 a;
         s32 y;
         s32 spatium  = (s32)_pars(latitudo, 26u);
@@ -480,10 +480,10 @@ scidulae_vacuam_componere (
                       Piscina* officina)
 {
     /* cinis tepidus: nec scidula nec foramen */
-    hic_manens constans f32 CINIS[III] = { 0.655f, 0.630f, 0.590f };
-                        i32 altitudo   = latitudo * III / II;
-                        i32 lu         = latitudo * IV / V;
-                        i32 au         = lu * IV / III;
+    hic_manens constans f32 CINIS[III]  = { 0.655f, 0.630f, 0.590f };
+                        i32 altitudo    = latitudo * III / II;
+                        i32 lu          = latitudo * IV / V;
+                        i32 au          = lu * IV / III;
                       Imago i;
                         i32 x;
                         i32 y;
@@ -556,7 +556,7 @@ scidularii_titulum_componere (
 s32
 scidularii_runa_deest (
         constans Fusura* fons,
-    constans character*  textus)
+     constans character* textus)
 {
     constans i8* q      = (constans i8*)textus;
             b32  in_id  = FALSUM;

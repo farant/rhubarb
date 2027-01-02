@@ -103,7 +103,8 @@ _viam_legere (
     {
         redde FALSUM;
     }
-    si (   via[ZEPHYRUM] == '/' || strstr(via, "..") || strchr(via, '\\')
+    si (   via[ZEPHYRUM] == '/' || strstr(via, "..")
+        || strchr(via, '\\')
         || strchr(via, ':'))
     {
         redde stml_stricte_recusare(causa, nodus,
@@ -193,7 +194,7 @@ _scidulam_legere (
     {
         redde FALSUM;
     }
-    si (s->status == SCIDULA_INVENTA && (!s->scriptura[ZEPHYRUM]
+    si (   s->status == SCIDULA_INVENTA && (!s->scriptura[ZEPHYRUM]
         || !s->sensus[ZEPHYRUM]))
     {
         redde stml_stricte_recusare(causa, nodus,
@@ -222,9 +223,9 @@ _paginam_legere (
     ScidulariumIndex* index,
            StmlNodus* nodus)
 {
-    i32 p       = index->paginarum;
-    i32 loculus = ZEPHYRUM;
-    i32 n       = stml_numerus_liberorum(nodus);
+    i32 p        = index->paginarum;
+    i32 loculus  = ZEPHYRUM;
+    i32 n        = stml_numerus_liberorum(nodus);
     i32 k;
 
     si (   !stml_stricte_elementum_est(nodus, "pagina")

@@ -46,7 +46,7 @@ _sanum (
             liber_curva(l, k, v, p);
             per (j = ZEPHYRUM; j < LIBRI_CURVAE_PUNCTA; j++)
             {
-                si (!(p[j].y > 0.2f) || !(_abs(p[j].dx * p[j].dx
+                si (   !(p[j].y > 0.2f) || !(_abs(p[j].dx * p[j].dx
                     + p[j].dy * p[j].dy - 1.0f) < 0.001f))
                 {
                     redde FALSUM;
@@ -288,11 +288,11 @@ _sectio_index (
     ScidulariumIndex* iaponica = (ScidulariumIndex*)piscina_allocare(
         c->piscina, magnitudo(ScidulariumIndex));
      constans Scidula* s;
-                 i32 p;
-                 i32 k;
+                  i32  p;
+                  i32  k;
 
     CREDO_GRADUS("ambo indices leguntur");
-    si (!scidularium_indicem_legere(latina, "scidulae/latina.stml",
+    si (   !scidularium_indicem_legere(latina, "scidulae/latina.stml",
             c->piscina)
         || !scidularium_indicem_legere(iaponica,
             "scidulae/iaponica.stml", c->piscina))
@@ -346,8 +346,8 @@ _runae_desunt (
     per (locus = ZEPHYRUM; locus < index->paginarum * IV; locus++)
     {
         constans Scidula* s = scidularium_scidula(index, locus);
-        s32 r[VII];
-        i32 k;
+                     s32  r[VII];
+                     i32  k;
 
         r[ZEPHYRUM] = scidularii_runa_deest(&typi->lingua,
             s->scriptura);
@@ -376,34 +376,34 @@ _sectio_facies (
     CredoContextus* c)
 {
      constans character* VIAE[II];
-     ScidulariumIndex* index = (ScidulariumIndex*)piscina_allocare(
-         c->piscina, magnitudo(ScidulariumIndex));
+       ScidulariumIndex* index = (ScidulariumIndex*)piscina_allocare(
+           c->piscina, magnitudo(ScidulariumIndex));
       ScidulariumTypi* typi  = (ScidulariumTypi*)piscina_allocare(
           c->piscina, magnitudo(ScidulariumTypi));
                    i8* pixela;
                 Imago  pictura;
                   i32  k;
 
-    VIAE[ZEPHYRUM]  = "scidulae/latina.stml";
-    VIAE[I]         = "scidulae/iaponica.stml";
+    VIAE[ZEPHYRUM] = "scidulae/latina.stml";
+    VIAE[I] = "scidulae/iaponica.stml";
     pixela = (i8*)piscina_allocare(c->piscina, 128u * 192u * IV);
-    pictura.latitudo  = 90u;
-    pictura.altitudo  = 120u;
+    pictura.latitudo = 90u;
+    pictura.altitudo = 120u;
     pictura.pixela    = (i8*)piscina_allocare(c->piscina, 90u * 120u
         * IV);
     per (k = ZEPHYRUM; k < 90u * 120u; k++)
     {
-        pictura.pixela[k * IV]         = CC;
-        pictura.pixela[k * IV + I]     = XL;
-        pictura.pixela[k * IV + II]    = X;
-        pictura.pixela[k * IV + III]   = CCLV;
+        pictura.pixela[k * IV]        = CC;
+        pictura.pixela[k * IV + I]    = XL;
+        pictura.pixela[k * IV + II]   = X;
+        pictura.pixela[k * IV + III]  = CCLV;
     }
     per (k = ZEPHYRUM; k < II; k++)
     {
         constans Scidula* s;
                      i32  i;
-                     i32  atra  = ZEPHYRUM;
-                     i32  aurea = ZEPHYRUM;
+                     i32  atra   = ZEPHYRUM;
+                     i32  aurea  = ZEPHYRUM;
                       i8* p;
 
         CREDO_NECESSE(scidularium_indicem_legere(index, VIAE[k],

@@ -9,10 +9,15 @@
     <scidula id="malum" scriptura="mālum" forma="mālum, mālī n."
              sensus="apple" status="inventa">
       <pictura via="latina/latin-apple-1.png"/>
+      <dictum scriptura="Mālum rubrum est." sensus="The apple is red."
+              quis="placeholder"/>
     </scidula>
     <scidula id="carota" scriptura="carōta" forma="carōta, carōtæ f."
              sensus="carrot" status="inventa">
       <pictura via="latina/latin-carrot-1.png"/>
+      <dictum scriptura="Equus carōtam amat."
+              sensus="The horse loves the carrot."
+              quis="placeholder"/>
     </scidula>
     <scidula id="panis" scriptura="pānis" forma="pānis, pānis m."
              sensus="bread" status="inventa">
@@ -34,6 +39,9 @@
     <scidula id="melis" scriptura="mēlēs" forma="mēlēs, mēlis f."
              sensus="badger" status="inventa" lamina="verum">
       <pictura via="latina/latin-badger-1.png"/>
+      <dictum scriptura="Mēlēs sub terrā habitat."
+              sensus="The badger lives under the ground."
+              quis="placeholder"/>
     </scidula>
     <scidula id="corvus" scriptura="corvus" forma="corvus, corvī m."
              sensus="crow" status="inventa">

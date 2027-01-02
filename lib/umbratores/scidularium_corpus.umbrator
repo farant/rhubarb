@@ -41,11 +41,11 @@ pixelum f4 pixela (Vertex v)
 
     si (propria.varia.x < 0.5)
     {
-        a = strepitus_caeli(v.proprius * 5.2);
-        b = strepitus_caeli(v.proprius * 11.0 + 3.0);
-        n = norma(n + (f3(a, b, strepitus_caeli(v.proprius * 8.3 + 7.0))
-            - 0.5) * 0.34);
-        c *= 0.78 + 0.36 * a;
+        a = strepitus_caeli(v.proprius * 9.0);
+        b = strepitus_caeli(v.proprius * 9.0 + 31.0);
+        n = norma(n + (f3(a, b, strepitus_caeli(v.proprius * 9.0 + 57.0))
+            - 0.5) * 0.10);
+        c *= 0.84 + 0.24 * a;
     }
     l = satura(scalare(n, quadrum.lux.xyz) / quadrum.lux.y);
     l = 0.36 + 0.64 * l * lux_attingit(v.mundi, n);

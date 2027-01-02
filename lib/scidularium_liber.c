@@ -155,15 +155,15 @@ liber_prehendere (
 
     si (   !l->apertus || l->tegumentum < 0.97f || liber_trahitur(l)
         || (dextrum ? l->apertura >= l->foliorum
-            : l->apertura        == ZEPHYRUM))
+            : l->apertura == ZEPHYRUM))
     {
         redde FALSUM;
     }
-    k                = dextrum ? l->apertura : l->apertura - I;
-    l->tractum       = k;
-    l->tractus       = l->folia[k].positio;
-    l->anguli_latus  = imum ? 1.0f : -1.0f;
-    l->folia[k].mora = 0.0f;
+    k                 = dextrum ? l->apertura : l->apertura - I;
+    l->tractum        = k;
+    l->tractus        = l->folia[k].positio;
+    l->anguli_latus   = imum ? 1.0f : -1.0f;
+    l->folia[k].mora  = 0.0f;
     redde VERUM;
 }
 
@@ -240,9 +240,9 @@ _ad_metam (
     f32  minima,
     f32  h)
 {
-    f32 via   = meta - *positio;
-    f32 longe = via < 0.0f ? -via : via;
-    f32 v     = _coerce(longe * CELERITAS_PER_VIAM, minima, maxima);
+    f32 via    = meta - *positio;
+    f32 longe  = via < 0.0f ? -via : via;
+    f32 v      = _coerce(longe * CELERITAS_PER_VIAM, minima, maxima);
 
     v = via < 0.0f ? -v : v;
     *celeritas += (v - *celeritas) * _coerce(h / CELERITATIS_TEMPUS,
@@ -256,9 +256,9 @@ _folium_gradi (
       i32  k,
       f32  h)
 {
-    LiberFolium* f       = &l->folia[k];
-            f32  meta    = k < l->apertura ? 1.0f : 0.0f;
-            f32  prior   = f->positio;
+    LiberFolium* f      = &l->folia[k];
+            f32  meta   = k < l->apertura ? 1.0f : 0.0f;
+            f32  prior  = f->positio;
             f32  arcus;
             f32  flexus;
 
@@ -288,8 +288,8 @@ _folium_gradi (
     /* folium posterius prius non transit */
     si (k > ZEPHYRUM && !l->folia[k - I].iacet)
     {
-        f32 p     = l->folia[k - I].positio;
-        f32 limes = p - DISTANTIA_FOLIORUM * 4.0f * p * (1.0f - p);
+        f32 p      = l->folia[k - I].positio;
+        f32 limes  = p - DISTANTIA_FOLIORUM * 4.0f * p * (1.0f - p);
 
         si (f->positio > limes)
         {
@@ -298,7 +298,7 @@ _folium_gradi (
                 ? l->folia[k - I].celeritas : f->celeritas;
         }
     }
-    si (k != l->tractum && f->mora <= 0.0f && !f->iacet
+    si (   k != l->tractum && f->mora <= 0.0f && !f->iacet
         && (meta > 0.5f ? f->positio >= 1.0f : f->positio <= 0.0f))
     {
         _eventum_addere(l, LIBRI_EVENTUS_CADIT, (f->celeritas < 0.0f
@@ -408,14 +408,14 @@ liber_anulus (
 {
     /* anuli in dorso stant: dorsum circa oram dextram surgit dum liber
      * clauditur */
-    f32 a   = (1.0f - l->tegumentum) * PI * 0.5f;
-    f32 c   = (f32)cos((f64)a);
-    f32 s   = _sinus(a);
-    f32 h   = LIBRI_TABULAE_CRASSITUDO + ANULI_ALTITUDO;
+    f32 a = (1.0f - l->tegumentum) * PI * 0.5f;
+    f32 c = (f32)cos((f64)a);
+    f32 s = _sinus(a);
+    f32 h = LIBRI_TABULAE_CRASSITUDO + ANULI_ALTITUDO;
 
-    *x = LIBRI_DORSI_DIMIDIUM - c * LIBRI_DORSI_DIMIDIUM + s * h;
-    *y = s * LIBRI_DORSI_DIMIDIUM + c * h;
-    *radius = ANULI_RADIUS;
+    *x       = LIBRI_DORSI_DIMIDIUM - c * LIBRI_DORSI_DIMIDIUM + s * h;
+    *y       = s * LIBRI_DORSI_DIMIDIUM + c * h;
+    *radius  = ANULI_RADIUS;
 }
 
 f32
@@ -455,8 +455,8 @@ liber_curva (
                f32  v,
       LiberPunctum* puncta)
 {
-    constans LiberFolium* f      = &l->folia[folium];
-                     f32  gradus = liber_curvae_gradus();
+    constans LiberFolium* f       = &l->folia[folium];
+                     f32  gradus  = liber_curvae_gradus();
                      f32  ax;
                      f32  ay;
                      f32  radius;
@@ -476,12 +476,12 @@ liber_curva (
         - folium) * FOLII_CRASSITUDO - ay) / radius, -0.98f, 0.98f));
     sinistra = PI - (f32)asin((f64)_coerce((imum + (f32)folium
         * FOLII_CRASSITUDO - ay) / radius, -0.98f, 0.98f));
-    radix  = _coerce(f->positio - f->flexus, 0.0f, 1.0f);
-    radix  = dextra + (sinistra - dextra) * radix;
+    radix = _coerce(f->positio - f->flexus, 0.0f, 1.0f);
+    radix = dextra + (sinistra - dextra) * radix;
     /* punctum curvae foramini proximum: inde utroque */
-    foramen = (i32)(LIBRI_FOLII_MARGO / gradus + 0.5f);
-    x       = ax + radius * (f32)cos((f64)radix);
-    y       = ay + radius * _sinus(radix);
+    foramen  = (i32)(LIBRI_FOLII_MARGO / gradus + 0.5f);
+    x        = ax + radius * (f32)cos((f64)radix);
+    y        = ay + radius * _sinus(radix);
     per (j = ZEPHYRUM; j < LIBRI_CURVAE_PUNCTA; j++)
     {
         /* primum a foramine ad oram, deinde retro in marginem */
@@ -549,7 +549,7 @@ liber_punctum (
     p.dx  = MIXTUM(dx);
     p.dy  = MIXTUM(dy);
 #undef MIXTUM
-    m      = (f32)sqrt((f64)(p.dx * p.dx + p.dy * p.dy));
+    m     = (f32)sqrt((f64)(p.dx * p.dx + p.dy * p.dy));
     p.dx  /= m;
     p.dy  /= m;
     redde p;

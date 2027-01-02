@@ -27,7 +27,7 @@ f32 gradatim (f32 a, f32 b, f32 x)
     redde t * t * (3.0 - 2.0 * t);
 }
 
-/* quantum lucis venit: XXV pixela tabulae, ponderibus ad medium */
+/* quantum lucis venit: XXXVI pixela tabulae, ponderibus ad medium */
 f32 lux_attingit (f3 locus, f3 n)
 {
     f4  q;
@@ -56,12 +56,12 @@ f32 lux_attingit (f3 locus, f3 n)
     basis   = i2(pavimentum(t));
     f       = t - pavimentum(t);
     ultimus = i32(quadrum.umbrae_modus.x) - 1;
-    per (j = -3; j <= 4; j++)
+    per (j = -2; j <= 3; j++)
     {
-        per (i = -3; i <= 4; i++)
+        per (i = -2; i <= 3; i++)
         {
-            w = satura(1.0 - absolutum(f32(i) - f.x) / 4.0)
-                * satura(1.0 - absolutum(f32(j) - f.y) / 4.0);
+            w = satura(1.0 - absolutum(f32(i) - f.x) / 3.0)
+                * satura(1.0 - absolutum(f32(j) - f.y) / 3.0);
             l = coerce(basis + i2(i, j), 0, ultimus);
             summa += w * limen(onera(tabula_umbrarum, l).r,
                 q.z + quadrum.umbrae_modus.z);

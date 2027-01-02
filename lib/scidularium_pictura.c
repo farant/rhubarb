@@ -20,8 +20,8 @@
 #define ALTITUDO_POSTERIOR  0.022f
 #define ALTITUDO_VACUAE     0.010f
 #define ALTITUDO_PELLICULAE 0.060f
-#define POSTERIOR_X         0.20f
-#define POSTERIOR_Z         0.15f
+#define POSTERIOR_X         0.30f
+#define POSTERIOR_Z         0.24f
 #define CRASSITUDO_SCIDULAE 0.05f
 #define STRATA_ORAE         X
 
@@ -94,7 +94,7 @@ _cellas_iungere (
             p[III]       = a + I;
             p[IV]        = a + columnae + II;
             p[V]         = a + columnae + I;
-            s->indicum  += VI;
+            s->indicum   += VI;
         }
     }
 }
@@ -103,9 +103,9 @@ _cellas_iungere (
 interior b32
 _cistam_struere (
     Structura* s,
-          f32  hx,
-          f32  hy,
-          f32  hz,
+          f32  dimidium_x,
+          f32  dimidium_y,
+          f32  dimidium_z,
           f32  radius,
       Piscina* piscina)
 {
@@ -121,9 +121,9 @@ _cistam_struere (
     }
     per (facies = ZEPHYRUM; facies < VI; facies++)
     {
-        i32 basis = s->verticum;
-        i32 axis  = facies >> I;
-        f32 latus = facies & I ? 1.0f : -1.0f;
+        i32 basis  = s->verticum;
+        i32 axis   = facies >> I;
+        f32 latus  = facies & I ? 1.0f : -1.0f;
 
         per (j = ZEPHYRUM; j <= n; j++)
         {
@@ -139,15 +139,15 @@ _cistam_struere (
                    i32  k;
                    b32  pos[III];
 
-                d[axis]              = latus;
-                d[(axis + I) % III]  = GRADUS[i];
-                d[(axis + II) % III] = GRADUS[j];
-                pos[axis]              = latus > 0.0f;
-                pos[(axis + I) % III]  = i >= IV;
-                pos[(axis + II) % III] = j >= IV;
-                h[ZEPHYRUM]  = hx;
-                h[I]         = hy;
-                h[II]        = hz;
+                d[axis]                 = latus;
+                d[(axis + I) % III]     = GRADUS[i];
+                d[(axis + II) % III]    = GRADUS[j];
+                pos[axis]               = latus > 0.0f;
+                pos[(axis + I) % III]   = i >= IV;
+                pos[(axis + II) % III]  = j >= IV;
+                h[ZEPHYRUM]             = dimidium_x;
+                h[I]                    = dimidium_y;
+                h[II]                   = dimidium_z;
                 m = (f32)sqrt((f64)(d[ZEPHYRUM] * d[ZEPHYRUM] + d[I]
                     * d[I] + d[II] * d[II]));
                 per (k = ZEPHYRUM; k < III; k++)
@@ -186,7 +186,7 @@ _anulum_struere (
 
         per (i = ZEPHYRUM; i <= m; i++)
         {
-               f64 b = (f64)i * 2.0 * 3.14159265358979 / (f64)m;
+               f64  b = (f64)i * 2.0 * 3.14159265358979 / (f64)m;
             Vertex* v = &s->vertices[s->verticum++];
 
             v->normalis[ZEPHYRUM]  = (f32)(cos(a) * cos(b));
@@ -306,22 +306,22 @@ _reticulum_struere (
 interior PictrixApparatus
 _apparatum_folii (
      ScidulariumPictura* p,
-    constans character*  titulus,
+     constans character* titulus,
                     i32  mixtio,
                     i32  profunditas)
 {
     PictrixApparatusDescriptio d;
 
     memset(&d, ZEPHYRUM, magnitudo(d));
-    d.titulus                     = titulus;
-    d.fons_hlsl                   = UMBRATOR_SCIDULARII_FOLIUM_HLSL;
-    d.fons_metal                  = UMBRATOR_SCIDULARII_FOLIUM_METAL;
-    d.attributa[ZEPHYRUM].forma   = PICTRIX_FORMA_F32_II;
-    d.attributorum                = I;
-    d.gressus                     = (i32)(II * magnitudo(f32));
-    d.mixtio                      = mixtio;
-    d.profunditas                 = profunditas;
-    d.facies                      = PICTRIX_FACIES_AMBAE;
+    d.titulus                    = titulus;
+    d.fons_hlsl                  = UMBRATOR_SCIDULARII_FOLIUM_HLSL;
+    d.fons_metal                 = UMBRATOR_SCIDULARII_FOLIUM_METAL;
+    d.attributa[ZEPHYRUM].forma  = PICTRIX_FORMA_F32_II;
+    d.attributorum               = I;
+    d.gressus                    = (i32)(II * magnitudo(f32));
+    d.mixtio                     = mixtio;
+    d.profunditas                = profunditas;
+    d.facies                     = PICTRIX_FACIES_AMBAE;
     redde pictrix_apparatum_creare(p->pictrix, &d);
 }
 
@@ -338,15 +338,15 @@ _apparatus_creare (
     p->propinqua  = _apparatum_folii(p, "scidularium.propinqua",
         PICTRIX_MIXTIO_ALPHA, PICTRIX_PROFUNDITAS_NULLA);
     memset(&d, ZEPHYRUM, magnitudo(d));
-    d.titulus                     = "scidularium.solida";
-    d.fons_hlsl                   = UMBRATOR_SCIDULARII_CORPUS_HLSL;
-    d.fons_metal                  = UMBRATOR_SCIDULARII_CORPUS_METAL;
-    d.attributa[ZEPHYRUM].forma   = PICTRIX_FORMA_F32_III;
-    d.attributa[I].forma          = PICTRIX_FORMA_F32_III;
-    d.attributa[I].offset         = (i32)(III * magnitudo(f32));
-    d.attributorum                = II;
-    d.gressus                     = (i32)magnitudo(Vertex);
-    d.profunditas                 = PICTRIX_PROFUNDITAS_PROBAT_SCRIBIT;
+    d.titulus                    = "scidularium.solida";
+    d.fons_hlsl                  = UMBRATOR_SCIDULARII_CORPUS_HLSL;
+    d.fons_metal                 = UMBRATOR_SCIDULARII_CORPUS_METAL;
+    d.attributa[ZEPHYRUM].forma  = PICTRIX_FORMA_F32_III;
+    d.attributa[I].forma         = PICTRIX_FORMA_F32_III;
+    d.attributa[I].offset        = (i32)(III * magnitudo(f32));
+    d.attributorum               = II;
+    d.gressus                    = (i32)magnitudo(Vertex);
+    d.profunditas                = PICTRIX_PROFUNDITAS_PROBAT_SCRIBIT;
     p->solida                     = pictrix_apparatum_creare(p->pictrix,
         &d);
     memset(&d, ZEPHYRUM, magnitudo(d));
@@ -354,17 +354,17 @@ _apparatus_creare (
     d.fons_hlsl   = UMBRATOR_SCIDULARII_FOCI_HLSL;
     d.fons_metal  = UMBRATOR_SCIDULARII_FOCI_METAL;
     p->foci       = pictrix_apparatum_creare(p->pictrix, &d);
-    redde p->folia.ansa           != ZEPHYRUM
-        && p->perspicua.ansa      != ZEPHYRUM
-        && p->propinqua.ansa      != ZEPHYRUM
-        && p->solida.ansa         != ZEPHYRUM
-        && p->foci.ansa           != ZEPHYRUM;
+    redde p->folia.ansa != ZEPHYRUM
+        && p->perspicua.ansa != ZEPHYRUM
+        && p->propinqua.ansa != ZEPHYRUM
+        && p->solida.ansa != ZEPHYRUM
+        && p->foci.ansa != ZEPHYRUM;
 }
 
 interior PictrixCopia
 _quadrum_creare (
      ScidulariumPictura* p,
-    constans character*  titulus)
+     constans character* titulus)
 {
     redde pictrix_copiam_creare(p->pictrix, titulus,
         PICTRIX_COPIA_PARAMETRORUM, NIHIL, (i32)magnitudo(Quadrum),
@@ -381,8 +381,8 @@ scidularium_picturam_creare (
           i32 k;
 
     memset(p, ZEPHYRUM, magnitudo(*p));
-    p->pictrix  = pictrix;
-    p->piscina  = piscina;
+    p->pictrix = pictrix;
+    p->piscina = piscina;
     per (k = ZEPHYRUM; k < SCIDULARII_SOLIDA; k++)
     {
         si (   !_solidum_struere(p, k, &s)
@@ -493,14 +493,14 @@ _metas_aptare (
     scala  = scala > 2.0f ? 2.0f : scala < 1.0f ? 1.0f : scala;
     l      = (i32)((f32)latitudo * scala + 0.5f);
     a      = (i32)((f32)altitudo * scala + 0.5f);
-    si (p->color.ansa != ZEPHYRUM && p->latitudo == l
-        && p->altitudo == a)
+    si (   p->color.ansa != ZEPHYRUM && p->latitudo == l
+        && p->altitudo   == a)
     {
         redde VERUM;
     }
     _metas_solvere(p);
-    p->latitudo     = l;
-    p->altitudo     = a;
+    p->latitudo = l;
+    p->altitudo = a;
     p->color        = pictrix_metam_creare(p->pictrix,
         "scidularium.color", l, a, PICTRIX_META_RGBA16F);
     p->profunditas  = pictrix_metam_creare(p->pictrix,
@@ -560,12 +560,12 @@ scidularium_oculum_ponere (
 
     o.retro   = stereometria_normalizare(stereometria_vector(0.0f, 1.0f,
         0.36f));
-    o.dexter  = stereometria_vector(1.0f, 0.0f, 0.0f);
-    o.sursum  = stereometria_crux(o.retro, o.dexter);
+    o.dexter = stereometria_vector(1.0f, 0.0f, 0.0f);
+    o.sursum = stereometria_crux(o.retro, o.dexter);
     /* liber apertus (XLIV x XXV) totus intra schirmum */
-    longe     = 13.9f / tangens;
-    late      = 22.8f / (tangens * ratio);
-    longe     = late > longe ? late : longe;
+    longe  = 13.9f / tangens;
+    late   = 22.8f / (tangens * ratio);
+    longe  = late > longe ? late : longe;
     o.locus   = stereometria_addere(medium, stereometria_scalare(
         o.retro, longe));
     o.proiectio = stereometria_multiplicare(
@@ -626,8 +626,8 @@ scidularium_scidulae_mundus (
                f32  latus,
                i32  locus)
 {
-             b32 tergum = (locus / LIBRI_LOCULI & I) != ZEPHYRUM;
-             f32 f      = tergum ? -1.0f : 1.0f;
+             b32 tergum  = (locus / LIBRI_LOCULI & I) != ZEPHYRUM;
+             f32 f       = tergum ? -1.0f : 1.0f;
              f32 s0;
              f32 s1;
              f32 z0;
@@ -658,11 +658,11 @@ nomen structura {
 
 interior vacuum
 _solidum_pingere (
-       constans Transitus* t,
-                      i32  solidum,
+             constans Transitus* t,
+                            i32  solidum,
     constans StereometriaMatrix* mundus,
-             constans f32* color,
-                      f32  genus)
+                   constans f32* color,
+                            f32  genus)
 {
     constans ScidulariumForma* f = &t->p->formae[solidum];
                 CorpusPropria  propria;
@@ -672,15 +672,15 @@ _solidum_pingere (
     memset(&propria, ZEPHYRUM, magnitudo(propria));
     memcpy(propria.mundus, mundus->e, magnitudo(propria.mundus));
     memcpy(propria.color, color, III * magnitudo(f32));
-    propria.varia[ZEPHYRUM]   = genus;
-    pictio.apparatus          = t->p->solida;
-    pictio.vertices           = f->vertices;
-    pictio.indices            = f->indices;
-    pictio.numerus            = f->numerus;
-    pictio.trunci[ZEPHYRUM]   = t->quadrum;
-    pictio.texturae[I]        = t->umbra ? NULLA : t->p->umbra;
-    pictio.propria            = &propria;
-    pictio.propria_mensura    = (i32)magnitudo(propria);
+    propria.varia[ZEPHYRUM]  = genus;
+    pictio.apparatus         = t->p->solida;
+    pictio.vertices          = f->vertices;
+    pictio.indices           = f->indices;
+    pictio.numerus           = f->numerus;
+    pictio.trunci[ZEPHYRUM]  = t->quadrum;
+    pictio.texturae[I]       = t->umbra ? NULLA : t->p->umbra;
+    pictio.propria           = &propria;
+    pictio.propria_mensura   = (i32)magnitudo(propria);
     (vacuum)pictrix_pingere(t->p->pictrix, &pictio, I);
 }
 
@@ -688,7 +688,7 @@ interior vacuum
 _folium_pingere (
           constans Transitus* t,
             PictrixApparatus  apparatus,
-    constans FoliumPropria*   propria,
+      constans FoliumPropria* propria,
               PictrixTextura  imago)
 {
     PictrixPictio pictio;
@@ -758,7 +758,7 @@ _rectam_ponere (
 /* folium libri: curva eius, sine loco */
 interior vacuum
 _curvam_ponere (
-                    FoliumPropria* f,
+                      FoliumPropria* f,
     constans ScidulariumLiberPictus* l,
                                 i32  folium)
 {
@@ -802,10 +802,10 @@ _scidulam_ponere (
 
     liber_loculus(tergum, loculus, &f->locus[ZEPHYRUM], &f->locus[I],
         &f->locus[II], &f->locus[III]);
-    f->locus[ZEPHYRUM] += ds * latus;
-    f->locus[I]        += ds * latus;
-    f->locus[II]       += dz;
-    f->locus[III]      += dz;
+    f->locus[ZEPHYRUM]  += ds * latus;
+    f->locus[I]         += ds * latus;
+    f->locus[II]        += dz;
+    f->locus[III]       += dz;
     f->forma[ZEPHYRUM]  = altitudo * latus;
     f->forma[I]         = latus;
     f->forma[II]        = 0.30f;
@@ -839,7 +839,7 @@ _scidulas_pingere (
             {
                 /* loculus vacuus: charta cinerea, si quid in eo aut
                  * post eum est */
-                si (   l->vacuae[locus].ansa != ZEPHYRUM
+                si (   l->vacuae[locus].ansa  != ZEPHYRUM
                     || l->frontes[aliud].ansa != ZEPHYRUM)
                 {
                     _scidulam_ponere(&f, pagina == I, k,
@@ -881,8 +881,12 @@ _tabulam_pingere (
                                 f32  angulus,
                                 b32  dorsum)
 {
-    hic_manens constans f32 PANNUS[III] = { 0.060f, 0.052f, 0.046f };
-    hic_manens constans f32 FERRUM[III] = { 0.80f, 0.81f, 0.84f };
+    hic_manens constans f32 PANNUS[III] = {
+        0.060f, 0.052f, 0.046f
+    };
+    hic_manens constans f32 FERRUM[III] = {
+        0.800f, 0.810f, 0.840f
+    };
      StereometriaVector d = stereometria_vector((f32)cos((f64)angulus),
          (f32)sin((f64)angulus), 0.0f);
      StereometriaVector n = stereometria_vector(-d.y, d.x, 0.0f);
@@ -926,9 +930,9 @@ _solida_libri_pingere (
     constans ScidulariumLiberPictus* l)
 {
     hic_manens constans f32 FERRUM[III] = { 0.88f, 0.89f, 0.92f };
-     StereometriaMatrix m;
-                    f32 dorsum = PI * 0.5f * (1.0f
-                        + l->liber->tegumentum);
+         StereometriaMatrix m;
+                        f32 dorsum = PI * 0.5f * (1.0f
+                            + l->liber->tegumentum);
                     f32 x;
                     f32 y;
                     f32 radius;
@@ -959,8 +963,8 @@ _titulum_pingere (
     constans ScidulariumLiberPictus* l)
 {
     FoliumPropria f;
-              f32 dorsum = PI * 0.5f * (1.0f + l->liber->tegumentum);
-              f32 a      = _angulus_tabulae(l->liber);
+              f32 dorsum  = PI * 0.5f * (1.0f + l->liber->tegumentum);
+              f32 a       = _angulus_tabulae(l->liber);
 
     si (l->titulus.ansa == ZEPHYRUM || l->liber->tegumentum > 0.6f)
     {
@@ -970,10 +974,10 @@ _titulum_pingere (
         * LIBRI_DORSI_DIMIDIUM * (f32)cos((f64)dorsum), 2.0f
         * LIBRI_DORSI_DIMIDIUM * (f32)sin((f64)dorsum),
         (f32)cos((f64)a), (f32)sin((f64)a), 2.0f, 16.0f, 10.0f);
-    f.locus[II]      = -6.0f;
-    f.locus[III]     = -2.0f;
-    f.forma[ZEPHYRUM] = 0.012f;
-    f.mensurae[II]   = GENUS_TITULUS;
+    f.locus[II]        = -6.0f;
+    f.locus[III]       = -2.0f;
+    f.forma[ZEPHYRUM]  = 0.012f;
+    f.mensurae[II]     = GENUS_TITULUS;
     _folium_pingere(t, t->p->perspicua, &f, l->titulus);
 }
 
@@ -1051,7 +1055,7 @@ _electionem_pingere (
               b32 tergum;
 
     si (   l->electi_vis <= 0.01f
-        || locus >= l->liber->foliorum * II * LIBRI_LOCULI)
+        || locus         >= l->liber->foliorum * II * LIBRI_LOCULI)
     {
         redde;
     }
@@ -1059,10 +1063,10 @@ _electionem_pingere (
     _curvam_ponere(&f, l, locus / (II * LIBRI_LOCULI));
     _scidulam_ponere(&f, tergum, locus % LIBRI_LOCULI, 0.08f, 0.0f,
         0.0f, FALSUM);
-    f.locus[ZEPHYRUM] -= 0.36f;
-    f.locus[I]        += 0.36f;
-    f.locus[II]       -= 0.36f;
-    f.locus[III]      += 0.36f;
+    f.locus[ZEPHYRUM]  -= 0.36f;
+    f.locus[I]         += 0.36f;
+    f.locus[II]        -= 0.36f;
+    f.locus[III]       += 0.36f;
     f.mensurae[II]     = GENUS_ELECTIO;
     _quattuor(f.color, 1.9f, 1.35f, 0.55f, l->electi_vis);
     _folium_pingere(t, t->p->perspicua, &f, NULLA);
@@ -1282,17 +1286,24 @@ scidularium_pingere (
 
     si (prope > 0.001f)
     {
-        /* radius hebetudinis cum scidula crescit */
-        f32 r = 1.7f * (prope < 1.0f ? prope : 1.0f) + 0.2f;
+        /* primum passibus parvis, ne color magnus per intervalla
+         * legatur; deinde latius. Radius cum scidula crescit */
+        hic_manens constans f32 PASSUS[II] = { 0.35f, 1.5f };
 
-        (vacuum)pictrix_metam_ponere(p->pictrix, p->hebetes[ZEPHYRUM],
-            NULLA, NIGRUM, FALSUM);
-        _focos_pingere(p, p->color, NULLA, 0.0f, r
-            * (f32)HEBETUDINIS_PARS / (f32)latitudo, 0.0f, 0.0f);
-        (vacuum)pictrix_metam_ponere(p->pictrix, p->hebetes[I], NULLA,
-            NIGRUM, FALSUM);
-        _focos_pingere(p, p->hebetes[ZEPHYRUM], NULLA, 0.0f, 0.0f, r
-            * (f32)HEBETUDINIS_PARS / (f32)altitudo, 0.0f);
+        per (b = ZEPHYRUM; b < II; b++)
+        {
+            f32 r = PASSUS[b] * (0.2f + 0.8f * (prope < 1.0f ? prope
+                : 1.0f)) * (f32)HEBETUDINIS_PARS;
+
+            (vacuum)pictrix_metam_ponere(p->pictrix,
+                p->hebetes[ZEPHYRUM], NULLA, NIGRUM, FALSUM);
+            _focos_pingere(p, b == ZEPHYRUM ? p->color : p->hebetes[I],
+                NULLA, 0.0f, r / (f32)latitudo, 0.0f, 0.0f);
+            (vacuum)pictrix_metam_ponere(p->pictrix, p->hebetes[I],
+                NULLA, NIGRUM, FALSUM);
+            _focos_pingere(p, p->hebetes[ZEPHYRUM], NULLA, 0.0f, 0.0f,
+                r / (f32)altitudo, 0.0f);
+        }
     }
     si (!pictrix_metam_ponere(p->pictrix, NULLA, NULLA, NIHIL, FALSUM))
     {

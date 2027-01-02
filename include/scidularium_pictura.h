@@ -21,7 +21,7 @@
 #include "scidularium_liber.h"
 #include "stereometria.h"
 
-#define SCIDULARII_PIXELA_MAXIMA  9000000.0f
+#define SCIDULARII_PIXELA_MAXIMA  6500000.0f
 #define SCIDULARII_LOCI           (LIBRI_FOLIA_MAXIMA * VIII)
 #define SCIDULARII_LOCUS_NULLUS   SCIDULARII_LOCI
 #define SCIDULARII_CAMPUS         0.50f     /* radiani */

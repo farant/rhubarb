@@ -2,9 +2,10 @@
  * vertenda, scidulae spectandae
  *
  * Specimen primum: duo libri (Latinus, Iaponicus) in mensa, folia
- * perspicua II x II, scidula una prope oculum cum tergo. Nihil servatur,
- * nihil invenitur: indices (scidulae/LINGUA.stml) dicunt quid in loculis
- * sit. Picturae in assets__communia/scidulae; clavis R eas iterum legit.
+ * perspicua II x II, scidula una prope oculum cum tergo. Nihil
+ * servatur, nihil invenitur: indices (scidulae/LINGUA.stml) dicunt quid
+ * in loculis sit. Picturae in assets__communia/scidulae; clavis R eas
+ * iterum legit.
  *
  * Usus: bin/scidularium (-usus)
  */
@@ -183,15 +184,15 @@ hic_manens constans character* constans TEXTUS_MONITORUM[MONITA] = {
 };
 
 nomen structura {
-          ScidulariumIndex  index;
-           ScidulariumTypi  typi;
-                     Liber  liber;
-    ScidulariumLiberPictus  pictus;
-            PictrixTextura  frontes[LOCI][SCIDULARII_PICTURAE];
-                       b32  temptatae[LOCI];     /* iam lectae */
-                       i32  ante[LOCI];          /* pictura prior */
-                       i32  electus;
-                       i32  apertura;            /* reditus */
+          ScidulariumIndex index;
+           ScidulariumTypi typi;
+                     Liber liber;
+    ScidulariumLiberPictus pictus;
+            PictrixTextura frontes[LOCI][SCIDULARII_PICTURAE];
+                       b32 temptatae[LOCI];     /* iam lectae */
+                       i32 ante[LOCI];          /* pictura prior */
+                       i32 electus;
+                       i32 apertura;            /* reditus */
 } Scidularium;
 
 nomen enumeratio {
@@ -231,41 +232,41 @@ nomen structura {
                   b32  mutatur;         /* liber alter petitur */
                   f32  lapsus;          /* 0 activus in medio .. I */
     /* scidula ante oculum */
- ScidulariumPropinqua  propinqua;
-                  i32  locus;
-                  b32  redit;
-                  f32  prope_celeritas;
-                  f32  versio;          /* 0 frons .. I tergum */
-                  f32  versionis_celeritas;
-                  b32  versa;
-                  f32  inclinatio_x;
-                  f32  inclinatio_y;
-                  b32  prope_petitur;   /* texturae magnae legendae */
+ ScidulariumPropinqua propinqua;
+                  i32 locus;
+                  b32 redit;
+                  f32 prope_celeritas;
+                  f32 versio;          /* 0 frons .. I tergum */
+                  f32 versionis_celeritas;
+                  b32 versa;
+                  f32 inclinatio_x;
+                  f32 inclinatio_y;
+                  b32 prope_petitur;   /* texturae magnae legendae */
     /* manus */
-                  f32  mus_x;           /* partes fenestrae 0 .. I */
-                  f32  mus_y;
-                  b32  mus_adest;
-                  b32  baculo;
-         TractusGenus  tractus;
-                  f32  pressus_x;
-                  f32  pressus_y;
-                  f32  tractus_s;
-                  f32  iteratio;
-                  i32  iterata;         /* Actio; ACTIONES: nulla */
-                  f32  axis_x;
-                  f32  axis_y;
-                  f32  rotula;
-                  f32  mundi;
-                  f32  scaenarii;       /* manus ficta: tempus */
-                  i32  scaena;
-                  f32  moniti_vis;
-                  i32  monitum;
-                  i32  latitudo;        /* metae, pixela */
-                  i32  altitudo;
-                  i32  quadra;
-                  b32  fractum;
-                  b32  exeundum;
-             Mensurae  mensurae;
+                  f32 mus_x;           /* partes fenestrae 0 .. I */
+                  f32 mus_y;
+                  b32 mus_adest;
+                  b32 baculo;
+         TractusGenus tractus;
+                  f32 pressus_x;
+                  f32 pressus_y;
+                  f32 tractus_s;
+                  f32 iteratio;
+                  i32 iterata;         /* Actio; ACTIONES: nulla */
+                  f32 axis_x;
+                  f32 axis_y;
+                  f32 rotula;
+                  f32 mundi;
+                  f32 scaenarii;       /* manus ficta: tempus */
+                  i32 scaena;
+                  f32 moniti_vis;
+                  i32 monitum;
+                  i32 latitudo;        /* metae, pixela */
+                  i32 altitudo;
+                  i32 quadra;
+                  b32 fractum;
+                  b32 exeundum;
+             Mensurae mensurae;
 } Cursus;
 
 
@@ -277,18 +278,20 @@ interior integer
 _usus (vacuum)
 {
     fputs(
-        "usage: scidularium [-magnitudo WxH] [-volumen 0..1] [-res DIR]\n"
+        "usage: scidularium [-magnitudo WxH] [-volumen 0..1]\n"
+        "            [-res DIR]\n"
         "            [-fons_latina PATH] [-fons_iaponica PATH]\n"
         "            [-ipse] [-mensura] [-occulta] [-fixus]\n"
         "            [-apertura N] [-quadra N] [-capturae A,B]\n"
         "            [-basis PATH]\n",
         stderr);
     fputs(
-        "Two ring binders with word cards. Drag a page, roll the wheel\n"
-        "or press Page Down; click a card to look at it, click it again\n"
-        "to turn it over. Tab changes the binder, V brings another\n"
-        "picture of the same word to the front, R reads the pictures\n"
-        "again, Q quits. Gamepad: LB and RB turn, A takes a card.\n",
+        "Two ring binders with word cards. Drag a page, roll the\n"
+        "wheel or press Page Down; click a card to look at it, click\n"
+        "it again to turn it over. Tab changes the binder, V brings\n"
+        "another picture of the same word to the front, R reads the\n"
+        "pictures again, Q quits. Gamepad: LB and RB turn,\n"
+        "A takes a card.\n",
         stderr);
     fputs("-res names the asset folder (default ../rhubarb-assets);\n"
         "without it the cards have no pictures. -ipse plays by\n"
@@ -306,10 +309,10 @@ _optionem_legere (
     hic_manens constans character* constans TEXTUS[] = {
         "-res", "-capturae", "-basis", "-fons_latina", "-fons_iaponica"
     };
-    constans character** metae[V];
-                integer  latitudo;
-                integer  altitudo;
-                    i32  k;
+     constans character** metae[V];
+                integer   latitudo;
+                integer   altitudo;
+                    i32   k;
 
     metae[ZEPHYRUM]  = &o->res;
     metae[I]         = &o->capturae;
@@ -526,16 +529,16 @@ _locum_legere (
         }
     }
     {
-        Imago umbra;
-          b32 adest;
-          i8* pixela;
+        Imago  umbra;
+          b32  adest;
+           i8* pixela;
 
         piscina_vacare(cursus->officina);
         adest = scidula->status == SCIDULA_VISA
             && _picturam_legere(cursus, scidula->umbra, &umbra);
         pixela = _pixela_parare(cursus, LATUS_LIBRI, LATUS_LIBRI * III
             / II);
-        si (pixela && scidulae_vacuam_componere(&s->index, adest
+        si (   pixela && scidulae_vacuam_componere(&s->index, adest
             ? &umbra : NIHIL, LATUS_LIBRI, pixela, cursus->officina))
         {
             s->pictus.vacuae[locus] = _texturam_mittere(cursus,
@@ -554,11 +557,11 @@ _locum_ordinare (
     constans Scidula* scidula = scidularium_scidula(&s->index, locus);
                  i32  n       = scidula ? scidula->picturarum
                      : ZEPHYRUM;
-                 i32  a       = s->ante[locus];
+                 i32 a       = s->ante[locus];
 
-    s->pictus.frontes[locus] = s->frontes[locus][a];
-    s->pictus.posteriores[locus].ansa = ZEPHYRUM;
-    s->pictus.laminae[locus] = scidula && scidula->lamina;
+    s->pictus.frontes[locus]           = s->frontes[locus][a];
+    s->pictus.posteriores[locus].ansa  = ZEPHYRUM;
+    s->pictus.laminae[locus]           = scidula && scidula->lamina;
     si (n > I)
     {
         s->pictus.posteriores[locus] = s->frontes[locus][(a + I) % n];
@@ -589,12 +592,12 @@ _texturas_curare (
     {
         Scidularium* s       = cursus->libri[(cursus->activus + b)
             % LIBRI];
-                i32  optimus = LOCI;
-                i32  n       = s->index.paginarum * SCIDULARII_LOCULI;
+                i32 optimus  = LOCI;
+                i32 n        = s->index.paginarum * SCIDULARII_LOCULI;
 
         per (k = ZEPHYRUM; k < n; k++)
         {
-            si (!s->temptatae[k] && (optimus == LOCI
+            si (   !s->temptatae[k] && (optimus == LOCI
                 || _distantia_paginae(s, k) < _distantia_paginae(s,
                     optimus)))
             {
@@ -706,8 +709,8 @@ _propinquam_solvere (
 {
     _texturam_solvere(cursus, &cursus->propinqua.frons);
     _texturam_solvere(cursus, &cursus->propinqua.tergum);
-    cursus->propinqua.adest  = FALSUM;
-    _liber(cursus)->pictus.absens = SCIDULARII_LOCUS_NULLUS;
+    cursus->propinqua.adest        = FALSUM;
+    _liber(cursus)->pictus.absens  = SCIDULARII_LOCUS_NULLUS;
 }
 
 interior vacuum
@@ -745,14 +748,13 @@ _reponere (
 {
     si (cursus->propinqua.adest && !cursus->redit)
     {
-        cursus->redit  = VERUM;
-        cursus->versa  = FALSUM;
+        cursus->redit = VERUM;
+        cursus->versa = FALSUM;
         _sonare(cursus, SONUS_CONDIT, 1.0f, 0.0f);
     }
 }
 
-/* textura magna frontis et tergum; quadro uno post extractionem, ut
- * motus statim incipiat */
+/* tergum statim, textura magna frontis post volatum */
 interior vacuum
 _propinquam_componere (
     Cursus* cursus)
@@ -766,16 +768,17 @@ _propinquam_componere (
     {
         redde;
     }
-    si (cursus->propinqua.frons.ansa == ZEPHYRUM)
-    {
-        piscina_vacare(cursus->officina);
-        cursus->propinqua.frons = _frontem_facere(cursus, s, scidula,
-            s->ante[cursus->locus], LATUS_PROPE);
-        redde;
-    }
-    cursus->prope_petitur = FALSUM;
     si (cursus->propinqua.tergum.ansa != ZEPHYRUM)
     {
+        /* pictura magna tarde legitur: cum scidula iam paene stat,
+         * ne volatus haereat; interim parva ostenditur */
+        si (cursus->propinqua.prope > 0.97f)
+        {
+            cursus->prope_petitur = FALSUM;
+            piscina_vacare(cursus->officina);
+            cursus->propinqua.frons = _frontem_facere(cursus, s,
+                scidula, s->ante[cursus->locus], LATUS_PROPE);
+        }
         redde;
     }
     piscina_vacare(cursus->officina);
@@ -811,8 +814,8 @@ _variare (
     }
     s->ante[locus] = (s->ante[locus] + I) % scidula->picturarum;
     _locum_ordinare(s, locus);
-    s->pictus.permutatus  = locus;
-    s->pictus.permutatio  = 1.0f;
+    s->pictus.permutatus = locus;
+    s->pictus.permutatio = 1.0f;
     si (cursus->propinqua.adest && cursus->locus == locus)
     {
         _texturam_solvere(cursus, &cursus->propinqua.frons);
@@ -869,9 +872,11 @@ _propinquam_gradi (
     si (cursus->baculo)
     {
         /* sine manu lente nutat, ut lux videatur */
-        ix = cursus->axis_x * 0.62f + 0.07f * (f32)sin((f64)cursus->mundi
+        ix = cursus->axis_x * 0.62f
+            + 0.07f * (f32)sin((f64)cursus->mundi
             * 0.9);
-        iy = cursus->axis_y * 0.50f + 0.05f * (f32)cos((f64)cursus->mundi
+        iy = cursus->axis_y * 0.50f
+            + 0.05f * (f32)cos((f64)cursus->mundi
             * 0.7);
     }
     alioquin
@@ -888,7 +893,7 @@ _propinquam_gradi (
     in_loculo = scidularium_scidulae_mundus(&s->liber, s->pictus.latus,
         cursus->locus);
     stereometria_in_trs(in_loculo, &locus_a, &rotatio_a, &scala);
-    ante = stereometria_identitas();
+    ante              = stereometria_identitas();
     ante.e[ZEPHYRUM]  = cursus->oculus.dexter.x;
     ante.e[I]         = cursus->oculus.dexter.y;
     ante.e[II]        = cursus->oculus.dexter.z;
@@ -908,8 +913,8 @@ _propinquam_gradi (
     /* distantia qua scidula schirmum paene implet */
     ratio   = cursus->altitudo > ZEPHYRUM ? (f32)cursus->latitudo
         / (f32)cursus->altitudo : 1.0f;
-    visum   = 2.0f * (f32)tan((f64)SCIDULARII_CAMPUS * 0.5);
-    longe   = LIBRI_SCIDULAE_ALTITUDO / (PROPE_ALTITUDO * visum);
+    visum = 2.0f * (f32)tan((f64)SCIDULARII_CAMPUS * 0.5);
+    longe = LIBRI_SCIDULAE_ALTITUDO / (PROPE_ALTITUDO * visum);
     t       = LIBRI_SCIDULAE_LATITUDO / (PROPE_LATITUDO * visum
         * ratio);
     longe   = t > longe ? t : longe;
@@ -961,7 +966,7 @@ _librum_mutare (
 {
     Scidularium* s = _liber(cursus);
 
-    si (cursus->mutatur || cursus->propinqua.adest
+    si (   cursus->mutatur || cursus->propinqua.adest
         || liber_trahitur(&s->liber))
     {
         redde;
@@ -1004,12 +1009,12 @@ _libros_gradi (
         cursus->lapsus += secundae * 1.7f;
         si (cursus->lapsus >= 1.0f)
         {
-            s->pictus.latus    = LATUS_ABSENTIS;
-            cursus->activus    = (cursus->activus + I) % LIBRI;
-            cursus->lapsus     = 0.0f;
-            cursus->mutatur    = FALSUM;
-            s                  = _liber(cursus);
-            s->pictus.latus    = 0.0f;
+            s->pictus.latus  = LATUS_ABSENTIS;
+            cursus->activus  = (cursus->activus + I) % LIBRI;
+            cursus->lapsus   = 0.0f;
+            cursus->mutatur  = FALSUM;
+            s                = _liber(cursus);
+            s->pictus.latus  = 0.0f;
             liber_petere(&s->liber, s->apertura);
         }
         alioquin
@@ -1045,7 +1050,7 @@ _sub_indicatore (
 {
     f32 ratio   = cursus->altitudo > ZEPHYRUM ? (f32)cursus->latitudo
         / (f32)cursus->altitudo : 1.0f;
-    f32 tangens = (f32)tan((f64)SCIDULARII_CAMPUS * 0.5);
+                   f32 tangens = (f32)tan((f64)SCIDULARII_CAMPUS * 0.5);
     StereometriaVector d = stereometria_subtrahere(stereometria_addere(
         stereometria_scalare(cursus->oculus.dexter, (mx * 2.0f - 1.0f)
         * tangens * ratio), stereometria_scalare(cursus->oculus.sursum,
@@ -1139,8 +1144,8 @@ interior vacuum
 _murem_movere (
     Cursus* cursus)
 {
-    Scidularium* s     = _liber(cursus);
-            f32  ratio = (f32)cursus->latitudo / (f32)cursus->altitudo;
+    Scidularium* s      = _liber(cursus);
+            f32  ratio  = (f32)cursus->latitudo / (f32)cursus->altitudo;
             f32  x;
             f32  z;
             f32  ax;
@@ -1186,8 +1191,8 @@ interior vacuum
 _murem_solvere (
     Cursus* cursus)
 {
-    Scidularium* s       = _liber(cursus);
-   TractusGenus  tractus = cursus->tractus;
+    Scidularium* s        = _liber(cursus);
+   TractusGenus  tractus  = cursus->tractus;
             i32  locus;
             f32  x;
             f32  z;
@@ -1228,7 +1233,7 @@ _murem_solvere (
         _extrahere(cursus, locus);
     }
     alioquin si (_sub_indicatore(cursus, cursus->mus_x, cursus->mus_y,
-        &x, &z) && (x > 17.0f || x < -17.0f))
+                 &x, &z) && (x > 17.0f || x < -17.0f))
     {
         /* ora folii aut mensa iuxta librum */
         _paginam_petere(cursus, x > 0.0f ? I : -1);
@@ -1365,8 +1370,8 @@ _iterata_curare (
     Cursus* cursus,
        f32  secundae)
 {
-    constans Ligamina* l     = &cursus->ligamina;
-                  i32  tenta = ACTIONES;
+    constans Ligamina* l      = &cursus->ligamina;
+                  i32  tenta  = ACTIONES;
                   i32  k;
 
     per (k = ACTIO_PRIOR; k <= ACTIO_DEXTRORSUM; k++)
@@ -1421,8 +1426,8 @@ _actiones_curare (
     ModeramenIntentum  dexter;
                   i32  k;
 
-    sinister        = ligamina_baculus(l);
-    dexter          = moderamen_lusor_intentum_dexter(&l->lusor);
+    sinister  = ligamina_baculus(l);
+    dexter    = moderamen_lusor_intentum_dexter(&l->lusor);
     cursus->axis_x  = ligamina_axis(l, ACTIO_SINISTRORSUM,
         ACTIO_DEXTRORSUM, _coerce(sinister.dextrorsum
         + dexter.dextrorsum, -1.0f, 1.0f));
@@ -1569,13 +1574,43 @@ hic_manens constans Ficta FICTAE[] = {
     { 40.0f, FICTA_ITERUM, ZEPHYRUM }
 };
 
+/* mus scidulam in loco @locus premit. Via eadem ac manus vera: si
+ * index ex puncto alium locum legit, cursus frangitur */
+interior vacuum
+_fictam_premere (
+    Cursus* cursus,
+       i32  locus)
+{
+           Scidularium* s = _liber(cursus);
+    StereometriaMatrix  m = scidularium_scidulae_mundus(&s->liber,
+        s->pictus.latus, locus);
+                   f32 x = 0.0f;
+                   f32 y = 0.0f;
+
+    si (scidularium_proicere(&cursus->oculus, stereometria_vector(
+        m.e[XII], m.e[XIII], m.e[XIV]), cursus->latitudo,
+        cursus->altitudo, &x, &y))
+    {
+        cursus->mus_x = x / (f32)cursus->latitudo;
+        cursus->mus_y = y / (f32)cursus->altitudo;
+    }
+    si (_locus_sub_indicatore(cursus) != locus)
+    {
+        fprintf(stderr, "scidularium: locus %u premitur, %u legitur\n",
+            locus, _locus_sub_indicatore(cursus));
+        cursus->fractum = VERUM;
+    }
+    _murem_premere(cursus);
+    _murem_solvere(cursus);
+}
+
 interior vacuum
 _fictam_agere (
-           Cursus* cursus,
+            Cursus* cursus,
     constans Ficta* f)
 {
-    Scidularium* s     = _liber(cursus);
-            i32  a     = s->liber.apertura;
+    Scidularium* s = _liber(cursus);
+            i32  a = s->liber.apertura;
             i32  locus = (f->codex < IV ? a * II - I : a * II) * IV
                 + f->codex % IV;
 
@@ -1589,17 +1624,20 @@ _fictam_agere (
         }
         casus FICTA_TRAHE:
         {
-            (vacuum)liber_prehendere(&s->liber, VERUM, VERUM);
+            /* ut mus: in ora folii premitur, deinde trahitur */
+            cursus->mus_x = 0.84f;
+            cursus->mus_y = 0.70f;
+            _murem_premere(cursus);
             frange;
         }
         casus FICTA_ELIGE:
         casus FICTA_CAPE:
         {
-            s->electus = locus;
             si (f->genus == FICTA_CAPE)
             {
-                _extrahere(cursus, locus);
+                _fictam_premere(cursus, locus);
             }
+            s->electus = locus;
             frange;
         }
         casus FICTA_VERTE:
@@ -1641,28 +1679,28 @@ _manum_fictam_gradi (
     Cursus* cursus,
        f32  secundae)
 {
-    Liber* l = &_liber(cursus)->liber;
-      f32  t;
+    f32 t;
 
     cursus->scaenarii  += secundae;
-    cursus->baculo      = VERUM;
-    si (cursus->scaena < (i32)(magnitudo(FICTAE)
+    cursus->baculo     = VERUM;
+    si (   cursus->scaena < (i32)(magnitudo(FICTAE)
         / magnitudo(FICTAE[ZEPHYRUM])) && cursus->scaenarii
         >= FICTAE[cursus->scaena].tempus)
     {
         cursus->scaena++;
         _fictam_agere(cursus, &FICTAE[cursus->scaena - I]);
     }
-    si (liber_trahitur(l))
+    si (cursus->tractus != TRACTUS_NULLUS)
     {
         t = (cursus->scaenarii - FICTAE[cursus->scaena - I].tempus)
             / 2.0f;
         /* it, haesitat, pergit */
-        liber_trahere(l, _lenis(t * 1.8f) * 0.42f + _lenis(t * 2.4f
-            - 1.4f) * 0.50f);
+        cursus->mus_x = 0.84f - 0.36f * _lenis(t * 1.8f) - 0.30f
+            * _lenis(t * 2.4f - 1.4f);
+        _murem_movere(cursus);
         si (t >= 1.0f)
         {
-            liber_demittere(l);
+            _murem_solvere(cursus);
         }
     }
     cursus->axis_x = 0.75f * (f32)sin((f64)cursus->mundi * 1.5);
@@ -1679,9 +1717,9 @@ _gradi (
     Cursus* cursus,
        f32  secundae)
 {
-    Scidularium* s      = _liber(cursus);
-            i32  gradus = (i32)(secundae / 0.01f) + I;
-            i32  meta;
+    Scidularium* s       = _liber(cursus);
+            i32  gradus  = (i32)(secundae / 0.01f) + I;
+            b32  meta;
             i32  k;
 
     dum (cursus->rotula >= 1.0f || cursus->rotula <= -1.0f)
@@ -1761,7 +1799,7 @@ _monita_pingere (
         cursus->moniti_vis = _coerce(cursus->moniti_vis + secundae
             * 3.0f, 0.0f, 1.0f);
     }
-    si (cursus->moniti_vis > 0.0f && titulum_schirmi_parare(
+    si (   cursus->moniti_vis > 0.0f && titulum_schirmi_parare(
         &cursus->tituli, &cursus->monita[cursus->monitum],
         TEXTUS_MONITORUM[cursus->monitum], cursus->altitudo / XLV))
     {
@@ -1850,7 +1888,7 @@ _pingere (
         m->numerus++;
         ms          = pictrix_horologium_ms(cursus->pro.pictrix,
             HOROLOGIUM);
-        m->machina += ms > 0.0 ? ms : 0.0;
+        m->machina  += ms > 0.0 ? ms : 0.0;
         m->prius    = nunc;
     }
     (vacuum)pictrix_praesentare(cursus->pro.pictrix);
@@ -1950,7 +1988,7 @@ _fenestram_parare (
 
         piscina_vacare(cursus->officina);
         pixela = _pixela_parare(cursus, 2048u, 512u);
-        si (pixela && scidularii_titulum_componere(&s->typi,
+        si (   pixela && scidularii_titulum_componere(&s->typi,
             s->index.titulus, 2048u, 512u, pixela, cursus->officina))
         {
             s->pictus.titulus = _texturam_mittere(cursus, 2048u, 512u,
@@ -2021,11 +2059,11 @@ _ansa (
         (vacuum)_texturas_curare(cursus);
         pictrix_magnitudo(cursus->pro.pictrix, &cursus->latitudo,
             &cursus->altitudo);
-        si (cursus->latitudo == ZEPHYRUM || cursus->altitudo
+        si (   cursus->latitudo == ZEPHYRUM || cursus->altitudo
             == ZEPHYRUM)
         {
-            cursus->latitudo  = o->latitudo;
-            cursus->altitudo  = o->altitudo;
+            cursus->latitudo = o->latitudo;
+            cursus->altitudo = o->altitudo;
         }
         /* liber clausus a dextra dorsi iacet: oculus eum sequitur */
         apertum         = cursus->mutatur && cursus->lapsus > 0.0f

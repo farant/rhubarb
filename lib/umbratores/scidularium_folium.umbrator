@@ -30,9 +30,11 @@ structura Vertex {
     f2 folii;
 }
 
-vertex Vertex vertices (f2 ab)
+vertex Vertex vertices (f2 ab0)
 {
     Vertex v;
+    /* ante oculum rete scidulam paulo excedit: ora per alpha lenitur */
+    f2  ab = quadrum.oculus.w > 0.5 ? (ab0 - 0.5) * 1.03 + 0.5 : ab0;
     f32 s = misce(propria.locus.x, propria.locus.y, ab.x);
     f32 z = misce(propria.locus.z, propria.locus.w, ab.y);
     f32 t = (s - propria.forma.w) / propria.mensurae.x;
@@ -150,14 +152,14 @@ pixelum f4 pixela (Vertex v)
         {
             excide;
         }
-        a = q.x < 1.4 ? 0.16 : 0.035;
+        a = q.x < 1.4 ? 0.09 : 0.028;
         a = maximum(a, 0.55 * (1.0 - gradatim(0.03, 0.10,
             absolutum(d - 0.42))));
         d = minimum(absolutum(q.x - 1.4), minimum(absolutum(q.x - 8.8),
             absolutum(q.x - 16.2)));
         d = minimum(d, minimum(absolutum(q.y), absolutum(
             absolutum(q.y) - 10.55)));
-        a = maximum(a, 0.30 * (1.0 - gradatim(0.025, 0.085, d)));
+        a = maximum(a, 0.24 * (1.0 - gradatim(0.025, 0.085, d)));
         /* os loculi: labrum superius liberum */
         p = f2(q.y + 10.25, q.y - 0.32);
         d = minimum(absolutum(p.x), absolutum(p.y));
