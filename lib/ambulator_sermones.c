@@ -67,7 +67,8 @@ ambulator_sermones_parare (
                      IncolaeMensurae m;
 
         incola_mensurae(p, &m);
-        a->vicani[k].ars     = incola_vitae_ars(semen, k);
+        a->vicani[k].ars     = vita->incolae[k].munus
+            == VITA_MUNUS_FABER ? "faber" : incola_vitae_ars(semen, k);
         a->vicani[k].lingua  = p->genus == INCOLAE_GENUS_CORVUS
             ? LINGUA_LATINA : LINGUA_IAPONICA;
         a->occultus[k]  = OCCULTUS_MORA;

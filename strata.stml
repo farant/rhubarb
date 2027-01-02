@@ -326,8 +326,10 @@
              descriptio="figura arcum tendit: habitus, et tractus ex corpore eius mensus"/>
     <familia titulus="motus_figurae" utitur="heros incola" moduli="motus_figurae"
              descriptio="omnes figurae domi factae, ut motus earum iudicentur"/>
-    <familia titulus="incola" moduli="incola incola_fabrica incola_instrumenta incola_motus incola_vita incola_vita_pictura"
+    <familia titulus="incola" moduli="incola incola_fabrica incola_instrumenta incola_motus incola_vita"
              descriptio="incolae ex praescripto: corpus, vestes, res, motus communes"/>
+    <familia titulus="incola_picta" utitur="incola heros" moduli="incola_faber incola_vita_pictura"
+             descriptio="vicani in scaenam positi; faber ex ossibus heroum"/>
     <familia titulus="partes_hypogei"
              descriptio="partes modulares loci subterranei: muri, sola, suggestus, res; themata caverna, cella, cisterna"
              moduli="partes_hypogei partes_forma partes_faber partes_caverna partes_cella partes_cisterna partes_lapidea partes_ornatus"/>
