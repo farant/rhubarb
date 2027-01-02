@@ -2067,6 +2067,33 @@ _secundam_numerare (
     }
 }
 
+/* persona pingi non potest: ludus nuntium in fenestra ostendit, hic
+ * causa et in relationem it, semel cuique personae. Cursus occultus
+ * (probatio) cum errore finitur: vide _cursum_facere */
+interior vacuum
+_personam_absentem_nuntiare (
+    Cursus* cursus)
+{
+    constans MundusLatusMontatio* m = &cursus->ambulator.latus;
+                             b32  absens = m->causa_personae.mensura
+                                 > ZEPHYRUM;
+                             i32  sigillum = absens
+                                 ? chorda_friare(m->sigillum_personae) | I
+                                 : ZEPHYRUM;
+
+    si (absens && sigillum != cursus->persona_absens)
+    {
+        fprintf(stderr, "ambulator: PERSONA PINGI NON POTEST: %.*s:"
+            " %.*s\n", (integer)m->sigillum_personae.mensura,
+            m->sigillum_personae.mensura > ZEPHYRUM
+                ? (constans character*)m->sigillum_personae.datum : "",
+            (integer)m->causa_personae.mensura,
+            (constans character*)m->causa_personae.datum);
+        cursus->persona_defuit = VERUM;
+    }
+    cursus->persona_absens = sigillum;
+}
+
 interior vacuum
 _secundas_scribere (
     constans Cursus* cursus)
@@ -11240,6 +11267,7 @@ _vivere (
         commentarius_incipere(cursus->notae, "pictura");
         _quadrum(cursus, fenestra, eventa);
         commentarius_finire(cursus->notae);
+        _personam_absentem_nuntiare(cursus);
         quadrorum_caudam_addere(&cursus->cauda, fenestra_tempus_ms());
         quadrorum_tardos_addere(&cursus->tardi, fenestra_tempus_ms());
         _secundam_numerare(cursus, fenestra_tempus_ms());
@@ -11972,6 +12000,12 @@ _cursum_facere (
                 optiones.terrenum.insula > ZEPHYRUM);
         bene = _itinerarium_parare(cursus, optiones.cursus.ficta)
             && _currere(cursus, &optiones);
+        /* in probatione figura absens error est, non nuntius solus */
+        si (   cursus->persona_defuit
+            && optiones.fenestra.occulta[ZEPHYRUM] > ZEPHYRUM)
+        {
+            bene = FALSUM;
+        }
         si (cursus->itinerarium)
         {
             itinerarium_abrumpere(cursus->itinerarium,

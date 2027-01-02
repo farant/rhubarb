@@ -171,3 +171,17 @@ left original, so the page swaps sides when it writes.
   playtest 6f826f3af: 496 frames (four figures; idle, run, attack_1, climb; 31
   each, `heros_specimen -pannus -gyrus 60`), byte for byte equal.
 - Salamander: right knee 0.1775 -> 0.1696; the stage reports the same spots.
+
+## 2027-01-01: the hood joint had no pose, so sometimes no character at all
+
+- 466ea1647 added the joint HEROIS_CUCULLUS, but `_corpus_ponere` never set its
+  `Sedes`. `Officina` comes from a piscina, which hands out leftover memory, so
+  garbage went into the rotation channel of that joint in every figure.
+- Mostly harmless (nobody but the arctic fox paints that joint). But if the
+  leftovers were NaN or infinite, statua_glb_scriptor refused the whole figure,
+  `heros_plagula` came back empty and the walker showed "the character's data is
+  missing from the volume" until it was closed.
+- Now the hood follows its parent, and Officina is cleared first. A new joint
+  must be placed in `_corpus_ponere` or be a pendulum.
+- Proof: filling Officina with 0xFF gives the MacBook's picture byte for byte.
+  Test "cucullus quietus" in probatio_heros fills freed memory with 0xFF first.
