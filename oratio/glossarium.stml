@@ -2931,6 +2931,7 @@
     <forma textus="scidulae"/>
     <forma textus="scidulam"/>
     <forma textus="scidulas"/>
+    <forma textus="scidularum"/>
   </vocabulum>
   <vocabulum lemma="scidularium" lingua="latina" classis="substantivum" nota="domus: liber in anulis ubi scidulae servantur; include/scidularium_liber.h 2027-01-02">
     <forma textus="scidularium"/>
@@ -2946,4 +2947,9 @@
   <vocabulum lemma="scidulariumfolium" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="titulus structurae ex plagula umbratoris generatus (include/scidularium_umbratores.h)"/>
   <vocabulum lemma="scidulariumcorpus" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="titulus structurae ex plagula umbratoris generatus (include/scidularium_umbratores.h)"/>
   <vocabulum lemma="scidulariumfoci" lingua="anglica" classis="ignotum-permissum" contextus="latinus" nota="titulus structurae ex plagula umbratoris generatus (include/scidularium_umbratores.h)"/>
+  <vocabulum lemma="typarium" lingua="latina" classis="substantivum" nota="Latina media (ex Graeco typarion): sigillum quo forma imprimitur; hic litterae ex quibus verba scidularum imprimuntur, include/typarium.h 2027-01-02">
+    <forma textus="typarium"/>
+    <forma textus="typarii"/>
+    <forma textus="typaria"/>
+  </vocabulum>
 </glossarium>
