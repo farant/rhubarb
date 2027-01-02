@@ -376,6 +376,11 @@ _loci_texturas_solvere (
     }
     _texturam_solvere(v, &s->pictus.vacuae[locus]);
     s->pictus.frontes[locus].ansa      = ZEPHYRUM;
+    s->pictus.posteriores[locus].ansa  = ZEPHYRUM;
+    s->temptatae[locus]                = FALSUM;
+}
+
+/* pictura cuius titulus verbo indicis respondet sponte apparet,
  * etiam si index scidulam nondum inventam dicit: picturae catervatim
  * veniunt */
 interior vacuum
@@ -1754,7 +1759,6 @@ _gradi (
         : -9.0f) * secundae, 0.0f, 0.85f);
 }
 
-}
 
 interior vacuum
 _monita_pingere (

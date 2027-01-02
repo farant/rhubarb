@@ -718,7 +718,7 @@ _ansa (
             cursus->latitudo = o->latitudo;
             cursus->altitudo = o->altitudo;
         }
-        si (o->ipse && cursus->quadra > ZEPHYRUM)
+        si (o->ipse)
         {
             _manum_fictam_gradi(cursus, secundae);
         }
