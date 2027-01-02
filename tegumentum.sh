@@ -9,10 +9,10 @@
 #
 # Black lines on white paper, PNG or JPEG. Save the picture again and
 # press R: the binder reads it anew.
-
-Own tables: put NAME-color.png (and NAME-normal.png,
-NAME-roughness.png if you have them, all of one size) into
-rhubarb-assets/assets__communia/scidulae/mensae; T shows them.
+#
+# Own tables: put NAME-color.png (and NAME-normal.png,
+# NAME-roughness.png if you have them, all of one size) into
+# rhubarb-assets/assets__communia/scidulae/mensae; T shows them.
 #
 #   V  other drawing        F  solid gold or outlines
 #   Tab  other binder       T  other table
@@ -25,7 +25,7 @@ ARGUMENTA=()
 while [ $# -gt 0 ]; do
     case "$1" in
         -h|-usus|--help)
-            sed -n '4,18s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; exit 0 ;;
+            sed -n '4,21s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; exit 0 ;;
         -solidum|-occulta|-fixus)
             ARGUMENTA+=("$1") ;;
         -*)
