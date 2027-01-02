@@ -138,6 +138,7 @@
 #include "mundus.h"
 #include "castella_terra.h"
 #include "sonus_loci.h"
+#include "sonus_plagula.h"
 #include "sors.h"
 
 #include "statua_glb.h"
@@ -2368,27 +2369,13 @@ _soni_viam_invenire (
              character* via,
                    i32  mensura)
 {
-    character propria[CXXVIII];
-    character vetus[CXXVIII];
-
-    via[ZEPHYRUM] = '\0';
-    si (strlen(fons) > LXIV)
-    {
-        redde FALSUM;
-    }
     si (cursus->sonus_via)
     {
-        si (strlen(cursus->sonus_via) + strlen(fons) + VIII > mensura)
-        {
-            redde FALSUM;
-        }
-        sprintf(via, "%s/%s.wav", cursus->sonus_via, fons);
-        redde filum_existit(via);
+        redde sonus_plagulam_in_directorio_invenire(cursus->sonus_via,
+            fons, via, mensura);
     }
-    sprintf(propria, "soni/%s.wav", fons);
-    sprintf(vetus, "build/soni/%s.wav", fons);
-    redde bibliotheca_rerum_invenire(&cursus->bibliotheca,
-        BIBLIOTHECA_RERUM_COMMUNIA, propria, vetus, via, mensura);
+    redde sonus_plagulam_invenire(&cursus->bibliotheca, fons,
+        "build/soni", via, mensura);
 }
 
 /* SonusAmbiensVia */

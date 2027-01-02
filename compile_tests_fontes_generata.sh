@@ -980,6 +980,8 @@ declare -a SOURCE_FILES=(
     "lib/sonus_perpetuus.c"
     "lib/sonus_phrasis.c"
     "lib/sonus_phrasis_liber.c"
+    "lib/sonus_plagula.c"
+    "lib/sonus_qoa.c"
     "lib/sonus_terrae.c"
     "lib/sonus_wav.c"
     "lib/sors.c"
