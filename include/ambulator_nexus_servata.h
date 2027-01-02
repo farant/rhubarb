@@ -11,7 +11,7 @@
  *                scribitur cum -occulta, -ficta, -secundae, -passus
  *                aut -fumus: probationes servatum hominis non tangunt
  *                Personae ceterae iuxta eam sunt (persona-2.volumen
- *                ... persona-8.volumen: ambulator_servata.h); sine
+ *                ... persona-32.volumen: ambulator_servata.h); sine
  *                indice novissima earum luditur
  */
 #ifndef AMBULATOR_NEXUS_SERVATA_H

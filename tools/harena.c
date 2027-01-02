@@ -3646,17 +3646,16 @@ _modus_chartarum (
         && cursus->descensus.in_turba && cursus->descensus.turba->eligit;
 }
 
-/* ictus digiti extra bullas, in pixelis scripturae; FALSUM: nullus.
- * Semel legitur */
+/* puncta fenestrae -> pixela scripturae */
 interior b32
-_ictum_in_scriptura (
-    Cursus* cursus,
-       s32* x,
-       s32* y)
+_in_scripturam (
+    constans Cursus* cursus,
+                f32  digiti_x,
+                f32  digiti_y,
+                s32* x,
+                s32* y)
 {
     constans Pictrix* p = cursus->fenestra.pro.pictrix;
-                 f32  digiti_x;
-                 f32  digiti_y;
                  i32  latitudo  = ZEPHYRUM;
                  i32  altitudo  = ZEPHYRUM;
                  i32  pixela    = ZEPHYRUM;
@@ -3666,11 +3665,6 @@ _ictum_in_scriptura (
                  i32  ml;
                  i32  ma;
 
-    si (!moderamen_tactile_ictum(&cursus->fenestra.tactile, &digiti_x,
-        &digiti_y))
-    {
-        redde FALSUM;
-    }
     fenestra_obtinere_magnitudinem(cursus->fenestra.pro.fenestra,
         &latitudo, &altitudo);
     pictrix_magnitudo(p, &pixela, &linearum);
@@ -3687,6 +3681,44 @@ _ictum_in_scriptura (
     *y = (s32)floor((f64)((digiti_y * (f32)linearum / (f32)altitudo
         - (f32)my) * (f32)cursus->scriptura->altitudo / (f32)ma));
     redde VERUM;
+}
+
+/* ictus digiti extra bullas, in pixelis scripturae; FALSUM: nullus.
+ * Semel legitur */
+interior b32
+_ictum_in_scriptura (
+    Cursus* cursus,
+       s32* x,
+       s32* y)
+{
+    f32 digiti_x;
+    f32 digiti_y;
+
+    redde moderamen_tactile_ictum(&cursus->fenestra.tactile, &digiti_x,
+            &digiti_y)
+        && _in_scripturam(cursus, digiti_x, digiti_y, x, y);
+}
+
+/* digitus indicem personarum volvit */
+interior vacuum
+_electionem_trahere (
+    Cursus* cursus)
+{
+    f32 ab_x;
+    f32 ab_y;
+    f32 nunc_x;
+    f32 nunc_y;
+    s32 x       = ZEPHYRUM;
+    s32 y       = ZEPHYRUM;
+    s32 x_nunc  = ZEPHYRUM;
+    s32 y_nunc  = ZEPHYRUM;
+    b32 tentus;
+
+    tentus = moderamen_tactile_tractum(&cursus->fenestra.tactile, &ab_x,
+            &ab_y, &nunc_x, &nunc_y)
+        && _in_scripturam(cursus, ab_x, ab_y, &x, &y)
+        && _in_scripturam(cursus, nunc_x, nunc_y, &x_nunc, &y_nunc);
+    harena_electio_trahere(&cursus->electio, tentus, x, y, y_nunc - y);
 }
 
 /* artem in tabella, auctum in charta */
@@ -4029,6 +4061,7 @@ constans ModeramenTactileBulla* bullae;
         {
             harena_electio_tangere(e, x, y);
         }
+        _electionem_trahere(cursus);
         exitus = harena_electio_curare(e, &f->ligamina,
             cursus->piscina);
         si (   cursus->locus < HARENA_PERSONARUM_LOCULI

@@ -163,6 +163,17 @@ moderamen_tactile_ictum (
                  f32* x,
                  f32* y);
 
+/* Digitus extra bullas et extra baculum trahitur (indicem volvere):
+ * VERUM quamdiu tenetur, ubi tetigit et ubi nunc est, in punctis
+ * fenestrae. Qui trahit ictum numquam facit */
+b32
+moderamen_tactile_tractum (
+    constans ModeramenTactile* m,
+                          f32* ab_x,
+                          f32* ab_y,
+                          f32* x,
+                          f32* y);
+
 /* digiti omnes obliti (focus amissus) */
 vacuum
 moderamen_tactile_liberare (
