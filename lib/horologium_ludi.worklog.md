@@ -38,3 +38,10 @@ Simulated in the suite (section `schirma`): 60 Hz screen, 600 frames per
 comes early); an hour of sleep, one frame, then the normal delay. The
 schedule can never be more than one delay behind, so there is at most one
 early frame to catch up.
+
+## 2027-01-01 horologium_ludi_tenere
+
+Between two frames the real clock may now stand still for the game: nunc is
+the start plus all milliseconds handed out. The walker uses it so that a
+recorded session (memoriale.h) can be played again exactly. Opt-in, because
+other programs read nunc live.

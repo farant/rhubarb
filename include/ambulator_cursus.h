@@ -53,6 +53,7 @@
 #include "ambulator_stelae.h"
 #include "ambulator_tactus.h"
 #include "ambulator_unda.h"
+#include "ambulator_memoriale.h"
 #include "ambulator_vallis.h"
 #include "ambulator_viae.h"
 #include "ambulator_viae_opera.h"
@@ -648,6 +649,8 @@ nomen structura Cursus {
      * umquam hoc cursu */
                         i32  persona_absens;     /* sigillum friatum */
                         b32  persona_defuit;
+    /* MEMORIALE ludi (ambulator_nexus_memoriale.h) */
+         AmbulatorMemoriale memoriale;
 } Cursus;
 
 /* velum nigrum: status et tempora */

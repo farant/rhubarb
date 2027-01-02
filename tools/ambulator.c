@@ -123,6 +123,7 @@
 #include "ambulator_silva.h"
 #include "ambulator_puteus.h"
 #include "ambulator_cursus.h"
+#include "ambulator_nexus_memoriale.h"
 #include "ambulator_optiones.h"
 #include "harena_elementa_pictura.h"
 #include "harena_iactus_pictura.h"
@@ -1781,6 +1782,16 @@ _clavem_picturae (
         redde VERUM;
     }
     si (   e->genus == EVENTUS_CLAVIS_DEPRESSUS
+        && (i32)e->datum.clavis.clavis == (i32)CLAVIS_F6)
+    {
+        /* "mirum erat": cursus hic servatur */
+        si (e->datum.clavis.actio != EVENTUS_ACTIO_ITERATA)
+        {
+            ambulator_nexus_memoriale_signum(cursus, "clavis F6");
+        }
+        redde VERUM;
+    }
+    si (   e->genus == EVENTUS_CLAVIS_DEPRESSUS
         && (i32)e->datum.clavis.clavis == (i32)CLAVIS_F5)
     {
         si (e->datum.clavis.actio != EVENTUS_ACTIO_ITERATA)
@@ -1932,7 +1943,7 @@ _moderamina_haurire (
     ModeramenNotitia notitia;
 
     /* digiti in vitro eandem linguam loquuntur ac moderamen verum */
-    dum (ambulator_nexus_tactus_haurire(cursus, &notitia))
+    dum (ambulator_nexus_memoriale_haurire(cursus, &notitia))
     {
         i32 bullae   = notitia.lectio.bullae;
         b32 capta    = FALSUM;
@@ -8069,6 +8080,7 @@ _per_machinam_praesentare (
         pictrix_horologium_finire(cursus->pro.pictrix,
             HOROLOGIUM_QUADRI);
     }
+    ambulator_nexus_memoriale_pingere(cursus);
     ambulator_nexus_tactus_pingere(cursus);
     (vacuum)pictrix_praesentare(cursus->pro.pictrix);
     _quadri_tempus_legere(cursus);
@@ -8356,7 +8368,8 @@ _valorem_itineri (
     structura {
         constans character* titulus;
                        f64  valor;
-    } numeri[XXV];
+    } numeri[XXVI];
+    MemorialisNumeri memorialis;
     i32 n = ZEPHYRUM;
     i32 k;
 
@@ -8407,6 +8420,8 @@ _valorem_itineri (
         : ZEPHYRUM);
     NUMERUM_DARE("pugnatur", cursus->pugna_valet
         && ambulator_pugna_pugnatur(&cursus->pugna) ? I : ZEPHYRUM);
+    memoriale_numeri(cursus->memoriale.memoriale, &memorialis);
+    NUMERUM_DARE("signa", memorialis.signa);
 #undef NUMERUM_DARE
     per (k = ZEPHYRUM; k < n; k++)
     {
@@ -8621,6 +8636,7 @@ _itinerarium_agere (
     }
     si (iussum.clavis_adest)
     {
+        ambulator_nexus_memoriale_eventum(cursus, &iussum.clavis);
         _eventum_tractare(cursus, &iussum.clavis);
     }
     si (itinerarium_finitum(cursus->itinerarium))
@@ -9183,6 +9199,7 @@ _eventa_tractare (
     dum (fenestra_obtinere_eventus(fenestra, &e))
     {
         eventa = VERUM;
+        ambulator_nexus_memoriale_eventum(cursus, &e);
         si (ambulator_nexus_tactus_eventum(cursus, &e))
         {
             perge;
@@ -9920,6 +9937,7 @@ _servatum_claudere (
         ambulator_circulos_purgare(&cursus->circuli);
     }
     ambulator_nexus_servata_condere(cursus);
+    ambulator_nexus_memoriale_finire(cursus);
     possessiones_claudere(cursus->servatae);
     cursus->servatae = NIHIL;
     si (cursus->piscina_servati)
@@ -9941,6 +9959,7 @@ _servatum_aperire (
     LudusServatusStatus status = LUDUS_SERVATUS_INACCESSUS;
 
     _servatum_claudere(cursus);
+    ambulator_nexus_memoriale_incipere(cursus, via);
     cursus->piscina_servati = piscina_generare_dynamicum("servatum",
         LXIV * M);
     cursus->servatae = cursus->piscina_servati
@@ -11063,6 +11082,22 @@ _commentarium_dare (
         cursus->commentarius);
 }
 
+/* post gradum: quid factum sit, et semel per secundam friatio */
+interior vacuum
+_memoriale_curare (
+    Cursus* cursus)
+{
+    Signatura s;
+
+    si (ambulator_nexus_memoriale_curare(cursus,
+        _scaenae_titulus(cursus)))
+    {
+        ambulator_signaturam_incipere(&s);
+        _signaturam_addere(cursus, &s);
+        ambulator_nexus_memoriale_friationem(cursus, &s);
+    }
+}
+
 /* ubi persona sit: quid circa quadrum tardum structum sit locus
  * explicat */
 interior vacuum
@@ -11188,6 +11223,7 @@ _vivere (
     ambulator_nexus_tactus_incipere(cursus, &optiones->tactus);
     horologium_ludi_incipere(&cursus->tempus,
         optiones->cursus.secundae);
+    horologium_ludi_tenere(&cursus->tempus);
     dum (   !_exeundum(cursus)
          && !horologium_ludi_finitum(&cursus->tempus))
     {
@@ -11201,8 +11237,12 @@ _vivere (
             cursus->terra.opifices);
         _locum_commentari(cursus);
         commentarius_incipere(cursus->notae, "gradus");
+        ambulator_nexus_memoriale_gradus(cursus, ms);
         eventa = _gradum_facere(cursus, optiones, ms) || eventa;
         _signaturam_curare(cursus);
+        commentarius_incipere(cursus->notae, "memoriale");
+        _memoriale_curare(cursus);
+        commentarius_finire(cursus->notae);
         commentarius_finire(cursus->notae);
         commentarius_incipere(cursus->notae, "pictura");
         _quadrum(cursus, fenestra, eventa);
@@ -11933,6 +11973,8 @@ _cursum_facere (
     bene = _constitutionem_parare(cursus, &optiones);
     si (bene)
     {
+        ambulator_nexus_memoriale_aperire(cursus, &optiones,
+            provenientia_ambulator.commissum);
         _possessiones_parare(cursus, &optiones);
         cursus->mundus_communis
             = ambulator_mundus_notus(optiones.terrenum.semen,
@@ -11954,6 +11996,7 @@ _cursum_facere (
                 && itinerarium_fractae(cursus->itinerarium) == ZEPHYRUM;
         }
         _servatum_claudere(cursus);
+        ambulator_nexus_memoriale_claudere(cursus);
         ambulator_vallem_destruere(cursus->vallis);
         si (proscaenium_amissionem_nuntiare(&cursus->pro, "Ambulator",
             cursus->amissionis_servata))

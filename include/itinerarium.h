@@ -18,7 +18,7 @@
  *   preme BULLA [SEC]     A B X Y LB RB LT RT view menu L3 R3 sursum
  *                         deorsum sinistra dextra; deinde solvitur
  *   clavis CLAVIS [SEC]   littera, numerus, tabula, effugium, reditus,
- *                         spatium; deinde solvitur
+ *                         spatium, f1 .. f12; deinde solvitur
  *   ambula META SEC [LONGE]  baculo sinistro ad metam ducit, donec
  *                         propior quam LONGE est (I) aut "scaena"
  *                         mutata est. META: titulus loci aut "X Z"

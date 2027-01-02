@@ -27,6 +27,38 @@ _horam_reponere (
 }
 
 interior vacuum
+_sectio_tentum (
+    CredoContextus* c)
+{
+    HorologiumLudi h;
+               s64 initium;
+               s64 summa  = ZEPHYRUM;
+               s64 ms     = ZEPHYRUM;
+               i32 k;
+
+    (vacuum)c;
+    _hora = 1000;
+    horologium_ludi_initiare(&h, NIHIL, XVI, _fons);
+    horologium_ludi_incipere(&h, II);
+    horologium_ludi_tenere(&h);
+    initium = horologium_ludi_nunc(&h);
+    CREDO_GRADUS("nunc = initium + summa transacta, etiam gradu medio");
+    per (k = ZEPHYRUM; k < X; k++)
+    {
+        _hora += horologium_ludi_mora(&h) + (s64)(k % III);
+        CREDO_VERUM(horologium_ludi_quadrum(&h, &ms));
+        summa += ms;
+        CREDO_VERUM(horologium_ludi_nunc(&h) == initium + summa);
+        _hora += VII;
+        CREDO_VERUM(horologium_ludi_nunc(&h) == initium + summa);
+    }
+    CREDO_GRADUS("finis tempus verum sequitur");
+    CREDO_FALSUM(horologium_ludi_finitum(&h));
+    _hora = 3000;
+    CREDO_VERUM(horologium_ludi_finitum(&h));
+}
+
+interior vacuum
 _sectio_verum (
     CredoContextus* c)
 {
@@ -371,6 +403,7 @@ _sectio_tarda (
 }
 
 hic_manens constans CredoSectio SECTIONES[] = {
+    { "tentum", _sectio_tentum, _horam_reponere, NIHIL, NIHIL, NIHIL },
     { "verum", _sectio_verum, _horam_reponere, NIHIL, NIHIL, NIHIL },
     { "schirma", _sectio_schirma, _horam_reponere, NIHIL, NIHIL,
         NIHIL },
