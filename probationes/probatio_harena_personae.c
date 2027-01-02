@@ -163,7 +163,7 @@ _sectio_creatio (
     CREDO_VERUM(filum_existit(viae.persona));
     CREDO_FALSUM(filum_existit(viae.artes));
 
-    CREDO_GRADUS("proxime lusa eligitur; octo capiuntur, nona non");
+    CREDO_GRADUS("proxime lusa eligitur; loculi implentur, ultra nihil");
     CREDO_VERUM(harena_electio_aperire(&E, RADIX, c->piscina));
     CREDO_AEQUALIS_I32(E.linea, I);
     per (k = II; k < HARENA_PERSONARUM_LOCULI; k++)
@@ -174,11 +174,52 @@ _sectio_creatio (
             nomen_personae(k), &locus, c->piscina));
         CREDO_AEQUALIS_I32(locus, k);
     }
-    CREDO_FALSUM(harena_personam_creare(&E.servatae, ZEPHYRUM, "Nona",
+    CREDO_FALSUM(harena_personam_creare(&E.servatae, ZEPHYRUM, "Ultra",
         &k, c->piscina));
     E.linea = HARENA_PERSONARUM_LOCULI - I;
     (vacuum)_agere(c, HARENA_ELECTIO_DEORSUM);
+    CREDO_AEQUALIS_I32(E.linea, HARENA_PERSONARUM_LOCULI);
+    CREDO_AEQUALIS_I32(E.ordo_primus, HARENA_PERSONARUM_LOCULI + I
+        - HARENA_ELECTIONIS_ORDINES);
+
+    CREDO_GRADUS("linea ultima plenum esse dicit, nihil creat");
+    CREDO_VERUM(_agere(c, HARENA_ELECTIO_ELIGERE)
+        == HARENA_ELECTIO_MANET);
+    CREDO_VERUM(E.modus == HARENA_ELECTIO_INDEX);
+    CREDO_NON_NIHIL(E.monitum);
+    (vacuum)_agere(c, HARENA_ELECTIO_DEORSUM);
     CREDO_AEQUALIS_I32(E.linea, ZEPHYRUM);
+    CREDO_AEQUALIS_I32(E.ordo_primus, ZEPHYRUM);
+    CREDO_NIHIL(E.monitum);
+
+    CREDO_GRADUS("digitus volvit: electa manet, linea visa tangitur");
+    harena_electio_trahere(&E, VERUM, 250, 150, -34);
+    CREDO_AEQUALIS_I32(E.ordo_primus, II);
+    harena_electio_trahere(&E, VERUM, 250, 150, -51);
+    CREDO_AEQUALIS_I32(E.ordo_primus, III);
+    harena_electio_trahere(&E, FALSUM, ZEPHYRUM, ZEPHYRUM, ZEPHYRUM);
+    CREDO_AEQUALIS_I32(E.ordo_primus, III);
+    CREDO_AEQUALIS_I32(E.linea, ZEPHYRUM);
+    CREDO_AEQUALIS_I32(E.servatae.numerus, HARENA_PERSONARUM_LOCULI);
+    harena_electio_tangere(&E, 250, 19 + 17 + 4);
+    CREDO_AEQUALIS_I32(E.linea, IV);
+
+    CREDO_GRADUS("extra tabellam et dum rogatur nihil volvitur");
+    harena_electio_trahere(&E, VERUM, 100, 100, -90);
+    CREDO_AEQUALIS_I32(E.ordo_primus, III);
+    (vacuum)_agere(c, HARENA_ELECTIO_SEPONERE);
+    harena_electio_trahere(&E, VERUM, 250, 100, -90);
+    CREDO_AEQUALIS_I32(E.ordo_primus, III);
+    CREDO_AEQUALIS_I32(E.linea, IV);
+    (vacuum)_agere(c, HARENA_ELECTIO_REDIRE);
+
+    CREDO_GRADUS("linea plena tacta monet, creationem non aperit");
+    harena_electio_trahere(&E, VERUM, 250, 150, -9000);
+    harena_electio_trahere(&E, FALSUM, ZEPHYRUM, ZEPHYRUM, ZEPHYRUM);
+    harena_electio_tangere(&E, 250, 19 + 17 * 8 + 4);
+    CREDO_AEQUALIS_I32(E.linea, HARENA_PERSONARUM_LOCULI);
+    CREDO_VERUM(E.modus == HARENA_ELECTIO_INDEX);
+    CREDO_NON_NIHIL(E.monitum);
 }
 
 interior vacuum

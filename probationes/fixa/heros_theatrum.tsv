@@ -1,0 +1,19 @@
+attack_1	sink	foot	2.7
+attack_1	slide	foot	12.1
+attack_2	sink	foot	2.4
+attack_2	slide	foot	11.7
+attack_3	inside	hand	7.7
+attack_3	limit	elbow direction	161.0
+attack_3	sink	foot	3.0
+attack_3	slide	foot	9.7
+bow	limit	elbow direction	178.5
+down	sink	foot	6.3
+down	slide	foot	38.6
+get_up	limit	foot pitch	77.7
+get_up	sink	foot	6.6
+get_up	slide	foot	19.1
+hurt	slide	foot	8.5
+stomp_windup	inside	hand	7.7
+walk	sink	foot	2.3
+walk_up_stairs	ground	foot	5.9
+wall_grab	limit	foot pitch	66.3

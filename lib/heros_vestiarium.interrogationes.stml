@@ -1,0 +1,11 @@
+<interrogationes unitas="heros_vestiarium">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I dress an animal in another animal's clothes?
+    <responsum symbolum="heros_vestem_aptare">Write the part in
+      heroes/name.stml, as in pars genus="salamandra.vestis" for the apron;
+      it is fitted to the body by itself. Add the matching manicae part for
+      the sleeves. Hats and goggles are lined up with the eyes.</responsum>
+  </interrogatio>
+
+</interrogationes>

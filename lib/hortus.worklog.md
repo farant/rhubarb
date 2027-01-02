@@ -24,3 +24,13 @@
   only four are found. On the left that reads right to left.
 - About 45 slow frames at the start are the stone faces being carved,
   two per frame, under the black veil: not visible.
+
+## 2027-01-01: reached from the command wheel too, and the remade figures
+
+- The walker opens the garden from its wheel and returns to the same spot:
+  `in_horto` without `in_electione`. Nothing is closed or opened in the
+  save then, the world just stands still.
+- The garden looked for the character only as a file in the collection.
+  The remade fox, rabbit, raccoon and mushroom are built in code
+  (`heros_plagula`) and have no file, so the player was the stand-in
+  light. It asks `heros_plagula` first now, like the dungeon does.

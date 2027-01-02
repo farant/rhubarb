@@ -1,0 +1,11 @@
+<interrogationes unitas="heros_suricata">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I build the meerkat, or give its clothes to another animal?
+    <responsum symbolum="heros_suricatae_genus heros_partem_invenire">Read heroes/meerkat.stml with
+      heros_descriptionem_legere; there is no builder function of its own.
+      Another animal borrows a part by name in its file, for example
+      "suricata.collare" for the sailor collar with its hood.</responsum>
+  </interrogatio>
+
+</interrogationes>

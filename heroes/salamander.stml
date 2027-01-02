@@ -1,0 +1,12 @@
+<figura titulus="salamander">
+  <pars genus="salamandra.caput"/>
+  <pars genus="salamandra.perspicilla"/>
+  <pars genus="salamandra.truncus"/>
+  <pars genus="salamandra.vestis"/>
+  <pars genus="salamandra.bracchia"/>
+  <pars genus="salamandra.crura"/>
+  <pars genus="salamandra.cauda"/>
+  <pars genus="salamandra.favilla"/>
+  <pars genus="salamandra.pala"/>
+  <pars genus="salamandra.rutabulum"/>
+</figura>

@@ -27,7 +27,7 @@
 
 #include "latina.h"
 
-#define ROTAE_IUSSA_MAXIMA  VIII
+#define ROTAE_IUSSA_MAXIMA  X
 #define ROTAE_ICONIS_LATUS  XVI
 #define ROTA_NULLA          (-1)
 
@@ -100,7 +100,7 @@ rota_murem_movere (
             f32  dx,
             f32  dy);
 
-/* iussum numero electum (claves 1 .. 8); extra fines: nullum */
+/* iussum numero electum (claves 1 .. 9); extra fines: nullum */
 vacuum
 rota_eligere (
     RotaIussuum* r,

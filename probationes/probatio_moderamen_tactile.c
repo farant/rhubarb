@@ -157,6 +157,25 @@ _sectio_ictus (
     (vacuum)_tangere(&m, &l, EVENTUS_MUS_LIBERATUS, I, 100, 200,
         M + C);
     CREDO_VERUM(moderamen_tactile_ictum(&m, &x, &y));
+    CREDO_GRADUS("qui ad dextram trahit volvit et ictum non facit");
+    {
+        f32 ab_x;
+        f32 ab_y;
+
+        (vacuum)_tangere(&m, &l, EVENTUS_MUS_DEPRESSUS, I, 600, 200, M);
+        (vacuum)_tangere(&m, &l, EVENTUS_MUS_MOTUS, I, 600, 205, M);
+        CREDO_FALSUM(moderamen_tactile_tractum(&m, &ab_x, &ab_y, &x,
+            &y));
+        (vacuum)_tangere(&m, &l, EVENTUS_MUS_MOTUS, I, 600, 140, M);
+        CREDO_VERUM(moderamen_tactile_tractum(&m, &ab_x, &ab_y, &x,
+            &y));
+        CREDO_VERUM(ab_y == 200.0f && y == 140.0f && ab_x == 600.0f);
+        (vacuum)_tangere(&m, &l, EVENTUS_MUS_LIBERATUS, I, 600, 140,
+            M + C);
+        CREDO_FALSUM(moderamen_tactile_tractum(&m, &ab_x, &ab_y, &x,
+            &y));
+        CREDO_FALSUM(moderamen_tactile_ictum(&m, &x, &y));
+    }
     CREDO_GRADUS("tractus et bulla ictus non sunt");
     (vacuum)_tangere(&m, &l, EVENTUS_MUS_DEPRESSUS, I, 100, 200, M);
     (vacuum)_tangere(&m, &l, EVENTUS_MUS_MOTUS, I, 160, 200, M + X);

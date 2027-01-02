@@ -83,6 +83,18 @@ heros_lineas (
                     f32  dentes,
             IncolaRegio* regio);
 
+/* quid bracchii fiat: vestis, membrum, aut utrumque */
+#define HEROS_MANICAE  I
+#define HEROS_MANUS    II
+
+/* antebracchium nudum: sub manica aliena, quae brevior esse potest */
+vacuum
+heros_cubitum (
+    IncolaFabrica* f,
+              s32  articulus,
+              i32  genus,
+              i32  latus);
+
 /* tubus per puncta; radii singulorum */
 vacuum
 heros_tubum (
@@ -132,6 +144,29 @@ heros_bullam (
                    f32  radius,
            IncolaRegio* regio);
 
+/* taenia plana per @viam; @normae: quo facies spectet */
+vacuum
+heros_taeniam (
+                   IncolaFabrica* f,
+                             s32  articulus,
+                             i32  genus,
+     constans StereometriaVector* via,
+     constans StereometriaVector* normae,
+                             i32  numerus,
+                             f32  lata,
+                             f32  crassa);
+
+/* circulus clausus circa @medium in plano @u @v */
+vacuum
+heros_circulum (
+         IncolaFabrica* f,
+                   s32  articulus,
+                   i32  genus,
+    StereometriaVector  medium,
+    StereometriaVector  u,
+    StereometriaVector  v,
+                   f32  crassus);
+
 /* PANNUS: superficies exterior, interior, et margines omnes. Ordines
  * inter angulos suos currunt, ergo ora libere secantur */
 vacuum
@@ -160,6 +195,28 @@ heros_stellam (
                       f32  gradus,
                       f32  radius,
                       f32  versio,
+              IncolaRegio* regio);
+
+/* punctum in superficie anulorum: @t et @gradus ut supra */
+StereometriaVector
+heros_in_anulis (
+    constans IncolaAnulus* anuli,
+                      i32  numerus,
+                      f32  t,
+                      f32  gradus);
+
+/* macula rotunda, paulo tumida: triangula VIII. Ordo primus texturae
+ * medium est, ultimus ora */
+vacuum
+heros_maculam (
+            IncolaFabrica* f,
+                      s32  articulus,
+                      i32  genus,
+    constans IncolaAnulus* anuli,
+                      i32  numerus,
+                      f32  t,
+                      f32  gradus,
+                      f32  radius,
               IncolaRegio* regio);
 
 #endif /* HEROS_FORMAE_H */

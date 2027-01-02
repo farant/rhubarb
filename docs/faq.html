@@ -15,7 +15,7 @@
 
 <p>Each unit declares the questions it answers in <code>lib/S.interrogationes.stml</code> (canon <code>interrogationes.canon</code>). Every answer is anchored to a symbol, a path or a command, and the gate <code>interrogationes</code> turns red when an anchor dies. From the terminal: <code>bin/fabrica quid -interrogationes -quaere "how do I ..."</code>, or <code>-symbolum xar_addere</code> for the questions that name a symbol.</p>
 
-<p class="nota">2657 questions in 756 units · quomodo 1514 · cur 361 · quid 365 · possumne 417</p>
+<p class="nota">2661 questions in 759 units · quomodo 1516 · cur 362 · quid 366 · possumne 417</p>
 <ul>
 <li><a href="#acies_visus">acies_visus</a> <span class="nota">2</span></li>
 <li><a href="#acies_visus_constitutio">acies_visus_constitutio</a> <span class="nota">1</span></li>
@@ -42,6 +42,7 @@
 <li><a href="#ambulator_castella">ambulator_castella</a> <span class="nota">3</span></li>
 <li><a href="#ambulator_constitutio">ambulator_constitutio</a> <span class="nota">3</span></li>
 <li><a href="#ambulator_defectus">ambulator_defectus</a> <span class="nota">3</span></li>
+<li><a href="#ambulator_deversoria">ambulator_deversoria</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_dies">ambulator_dies</a> <span class="nota">2</span></li>
 <li><a href="#ambulator_fumaria">ambulator_fumaria</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_gigas">ambulator_gigas</a> <span class="nota">1</span></li>
@@ -64,6 +65,7 @@
 <li><a href="#ambulator_viae">ambulator_viae</a> <span class="nota">2</span></li>
 <li><a href="#ambulator_viae_opera">ambulator_viae_opera</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_viatores">ambulator_viatores</a> <span class="nota">2</span></li>
+<li><a href="#ambulator_viatores_sermones">ambulator_viatores_sermones</a> <span class="nota">1</span></li>
 <li><a href="#ambulator_vicani">ambulator_vicani</a> <span class="nota">2</span></li>
 <li><a href="#ambulator_visor">ambulator_visor</a> <span class="nota">2</span></li>
 <li><a href="#ambulator_visor_pictura">ambulator_visor_pictura</a> <span class="nota">1</span></li>
@@ -488,7 +490,7 @@
 <li><a href="#nuntium">nuntium</a> <span class="nota">3</span></li>
 <li><a href="#nuntium_schema">nuntium_schema</a> <span class="nota">2</span></li>
 <li><a href="#oceanus">oceanus</a> <span class="nota">3</span></li>
-<li><a href="#opifices">opifices</a> <span class="nota">5</span></li>
+<li><a href="#opifices">opifices</a> <span class="nota">6</span></li>
 <li><a href="#oppidum_caminus">oppidum_caminus</a> <span class="nota">1</span></li>
 <li><a href="#oppidum_locatio">oppidum_locatio</a> <span class="nota">1</span></li>
 <li><a href="#oppidum_ripa">oppidum_ripa</a> <span class="nota">1</span></li>
@@ -507,6 +509,7 @@
 <li><a href="#ordo_cursuum">ordo_cursuum</a> <span class="nota">4</span></li>
 <li><a href="#organum">organum</a> <span class="nota">8</span></li>
 <li><a href="#organum_montatio">organum_montatio</a> <span class="nota">7</span></li>
+<li><a href="#ornatus_lusoris">ornatus_lusoris</a> <span class="nota">1</span></li>
 <li><a href="#pagina">pagina</a> <span class="nota">3</span></li>
 <li><a href="#paginarium">paginarium</a> <span class="nota">2</span></li>
 <li><a href="#paginatio">paginatio</a> <span class="nota">3</span></li>
@@ -1082,6 +1085,13 @@
 <div class="responsum">Add a value to AmbulatorDefectusGenus and its title in lib/ambulator_defectus.c. Call ambulator_defectum_videre every frame, also with zero left out, or the end is never seen. When it returns true, build the context text and call ambulator_defectum_scribere. For a counter that only grows use ambulator_defectus_summam_videre.<br><span class="nota">symbolum <code>ambulator_defectum_videre</code></span></div></li>
 </ol>
 
+<h2 id="ambulator_deversoria">ambulator_deversoria</h2>
+<p class="nota"><a href="../include/ambulator_deversoria.h"><code>include/ambulator_deversoria.h</code></a> · <a href="../lib/ambulator_deversoria.interrogationes.stml"><code>lib/ambulator_deversoria.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="ambulator_deversoria-1"><span class="status">quid</span>where do travelers rest inside a town?
+<div class="responsum">By the square, the tavern and the well. Each traveler has a place of his own, clear of walls, furniture, the villagers' places and the lanes they walk. The way there follows the town's own walkway map from the end of the island road.<br><span class="nota">symbolum <code>ambulator_deversoria_parare</code></span></div></li>
+</ol>
+
 <h2 id="ambulator_dies">ambulator_dies</h2>
 <p class="nota"><a href="../include/ambulator_dies.h"><code>include/ambulator_dies.h</code></a> · <a href="../lib/ambulator_dies.interrogationes.stml"><code>lib/ambulator_dies.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
@@ -1270,6 +1280,13 @@
 <div class="responsum">He stops and looks at the player. When the way is free he walks on a little faster until he is back where the timetable wants him.<br><span class="nota">symbolum <code>ambulator_viatores_gradui</code></span></div></li>
 <li id="ambulator_viatores-2"><span class="status">quomodo</span>how do I start the walker next to a traveler?
 <div class="responsum">The walker prints the nearest traveler at the start (&quot;viatores: 48, proximus X Z&quot;). Start again with -initium-x and -initium-z near that place and the same hour.<br><span class="nota">symbolum <code>ambulator_viator_proximus</code> · via <a href="../tools/ambulator.c"><code>tools/ambulator.c</code></a></span></div></li>
+</ol>
+
+<h2 id="ambulator_viatores_sermones">ambulator_viatores_sermones</h2>
+<p class="nota"><a href="../include/ambulator_viatores_sermones.h"><code>include/ambulator_viatores_sermones.h</code></a> · <a href="../lib/ambulator_viatores_sermones.interrogationes.stml"><code>lib/ambulator_viatores_sermones.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="ambulator_viatores_sermones-1"><span class="status">quomodo</span>how do I give the travelers a new line to say?
+<div class="responsum">Add a row to vicani.tsv of both languages. The first field says who: &quot;viator&quot; is every traveler, &quot;viator-it&quot; one who walks, &quot;viator-it-ad&quot; one on the way to the town, &quot;viator-quiescit-taberna&quot; one at the tavern.<br><span class="nota">symbolum <code>ambulator_viatoris_ars</code></span></div></li>
 </ol>
 
 <h2 id="ambulator_vicani">ambulator_vicani</h2>
@@ -6441,6 +6458,8 @@
 <div class="responsum">opifices_abicere(o, ticket). A job that has not started never runs; a running job finishes (or stops early if it polls opificis_abruptum on its context) and its result is thrown away. The ticket is unknown from then on.<br><span class="nota">symbolum <code>opifices_abicere</code> <code>opificis_abruptum</code></span></div></li>
 <li id="opifices-5"><span class="status">quomodo</span>how do I see what the background threads were doing?
 <div class="responsum">opifices_commentarium_ponere(o, commentarius, &quot;name&quot;) gives every worker its own line in the flight recorder. opifices_opus_nominare names the jobs of a function; inside a job, opificis_linea(contextus) is the line for finer marks. Nothing is shared: each worker writes only its own line.<br><span class="nota">symbolum <code>opifices_commentarium_ponere</code> <code>opifices_opus_nominare</code> <code>opificis_linea</code></span></div></li>
+<li id="opifices-6"><span class="status">cur</span>do background jobs slow the game down, and can I give them a higher priority?
+<div class="responsum">On Windows every queue starts its threads one priority step below the game, so that a frame does not wait for a free core when all of them are busy. Nothing has to be called for this. While the caller sleeps in opifices_exspectare, or in opifices_destruere, the threads run at the normal level, because nobody is held up then. If the game only polls and has nothing better to do, as on a loading screen, call opifices_summittere(o, FALSUM) and afterwards opifices_summittere(o, VERUM). Results never depend on the level. On Mac and Linux the call does nothing: macOS already runs such threads below the main thread, and a lower class gave no clear gain (measured, see lib/opifices.worklog.md).<br><span class="nota">symbolum <code>opifices_summittere</code> <code>opifices_exspectare</code> <code>stamen_summittere</code></span></div></li>
 </ol>
 
 <h2 id="oppidum_caminus">oppidum_caminus</h2>
@@ -6643,6 +6662,13 @@
 <div class="responsum">Yes. The canon is set first (on the repository for the root branch, otherwise on the branch), then the element is initiated; if initiation fails it returns FALSUM with the canon already in place. After a successful initiation the restore, owners and dimissio steps ignore their own results, so VERUM does not prove that state was restored.<br><span class="nota">symbolum <code>organum_ramum_parare</code> <code>insula_ponere_canonem</code> <code>insula_ramus_canonem_ponere</code> <code>insula_ramum_initiare</code></span></div></li>
 <li id="organum_montatio-7"><span class="status">possumne</span>can I tell why organum_legere_viam returned NIHIL when the manifest parsed fine?
 <div class="responsum">Not from stderr: parse errors and a missing file are printed, but when organum_basim_addere refuses the merge (a field in your manifest has the same name as one in organum_commune) both readers return NIHIL and print nothing. Rename the colliding field.<br><span class="nota">symbolum <code>organum_legere_viam</code> <code>organum_legere_genus</code> <code>organum_basim_addere</code></span></div></li>
+</ol>
+
+<h2 id="ornatus_lusoris">ornatus_lusoris</h2>
+<p class="nota"><a href="../include/ornatus_lusoris.h"><code>include/ornatus_lusoris.h</code></a> · <a href="../lib/ornatus_lusoris.interrogationes.stml"><code>lib/ornatus_lusoris.interrogationes.stml</code></a></p>
+<ol class="quaestiones">
+<li id="ornatus_lusoris-1"><span class="status">quomodo</span>how do I give a character a costume switch, such as a hood that goes up and down?
+<div class="responsum">Add one row to ORNATUS with the character's title from personae_ludi, the two words for the wheel, a 16 x 16 icon and how long the change takes. The button, the wheel entry and the save then work. The character's drawing reads pars, 0 as modelled, 1 changed.<br><span class="nota">symbolum <code>ornatus_forma</code> <code>ornatus_ponere</code> · via <a href="../lib/ornatus_lusoris.c"><code>lib/ornatus_lusoris.c</code></a></span></div></li>
 </ol>
 
 <h2 id="pagina">pagina</h2>
@@ -7615,7 +7641,7 @@
 <p class="nota"><a href="../include/rota_iussuum.h"><code>include/rota_iussuum.h</code></a> · <a href="../lib/rota_iussuum.interrogationes.stml"><code>lib/rota_iussuum.interrogationes.stml</code></a></p>
 <ol class="quaestiones">
 <li id="rota_iussuum-1"><span class="status">quomodo</span>how do I add a command to the radial wheel in the walker?
-<div class="responsum">Add one rota_addere line in _iussa_rotae_ponere (title of up to eight letters, a 16 x 16 icon, the reason it is not possible now or NIHIL, an IUSSUM_ number) and one case in _iussum_rotae_perficere. At most eight commands fit.<br><span class="nota">symbolum <code>rota_addere</code> · via <a href="../tools/ambulator.c"><code>tools/ambulator.c</code></a></span></div></li>
+<div class="responsum">Add one rota_addere line in _iussa_rotae_ponere (title of up to eight letters, a 16 x 16 icon, the reason it is not possible now or NIHIL, an IUSSUM_ number) and one case in _iussum_rotae_perficere. At most ten commands fit.<br><span class="nota">symbolum <code>rota_addere</code> · via <a href="../tools/ambulator.c"><code>tools/ambulator.c</code></a></span></div></li>
 <li id="rota_iussuum-2"><span class="status">cur</span>why does the wheel stay open after a short tap?
 <div class="responsum">Not everybody can hold a button and point at the same time. Let go within a quarter of a second without pointing and the wheel waits (ROTA_FIXA) until rota_confirmare or rota_claudere.<br><span class="nota">symbolum <code>rota_solvere</code> <code>rota_confirmare</code> · via <a href="../probationes/probatio_rota_iussuum.c"><code>probationes/probatio_rota_iussuum.c</code></a></span></div></li>
 </ol>

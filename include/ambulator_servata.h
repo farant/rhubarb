@@ -23,7 +23,7 @@
 #include "piscina.h"
 #include "possessiones.h"
 
-#define AMBULATOR_SERVATA_MAXIMA  VIII
+#define AMBULATOR_SERVATA_MAXIMA  XXXII
 #define AMBULATOR_SERVATORUM_VIA  1024u
 
 nomen structura {

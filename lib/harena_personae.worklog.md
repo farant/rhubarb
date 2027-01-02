@@ -22,3 +22,12 @@
 - Names moved from ambulator_electio.c to personae_ludi.c; both lists share them.
 - Only with -electio (tools/ios/ludi/harena.txt). Computers start as before; there M in
   the pause menu opens the list.
+
+## 2027-01-01 32 characters, lists that scroll
+
+- 32 places (`persona-9` to `persona-32` are new folders beside the old ones), lists
+  through `index_volvendus` as in the walker. 9 saves or 7 figures are visible.
+- A finger drag moves only the window, never the selection. A drag is never a tap
+  (`baculus_digiti`), so scrolling cannot choose or remove anyone. The list moves by whole
+  rows. After a drag the selection may be out of sight; the scene at the left still shows
+  who it is, and the next stick move brings the window back.

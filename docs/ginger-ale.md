@@ -259,7 +259,7 @@ Time, background work, and tools for testing a running game.
 
 | Module | What it is for | Start with |
 |---|---|---|
-| `opifices` | Runs work on background threads, with no shared memory. | `opifices_mittere(o, opus, &ingressus, octeti, memoria)` |
+| `opifices` | Runs work on background threads, with no shared memory. The threads run one step below the game, so a busy computer does not hold up a frame; while the game waits for them they run at normal level. This is set on Windows only: macOS does it by itself, and a lower class there gave no clear gain (numbers in lib/opifices.worklog.md). | `opifices_mittere(o, opus, &ingressus, octeti, memoria)` |
 | `commentarius` | The flight recorder: notes how long every part of every frame takes, on every thread and on the graphics card, and saves the seconds around a slow frame. | `commentarius_creare(&optiones, piscina)`, then `commentarius_quadrum(c)` once per frame |
 | `commentarius_graphum` | Draws the last frames as a small graph over the game, slow ones red, with the last cause. | `commentarius_graphum_pingere(c, tabula)` |
 | `commentarius_lectio` | Reads those files: causes, slow frames, what ran in one frame. Used by bin/commentarius. | `commentarius_legere(via, piscina)` |
@@ -322,7 +322,7 @@ A character in a level.
 | Module | What it is for | Start with |
 |---|---|---|
 | `circuli_undae` | Rings to surf through: an invisible second surfer rides ahead under the same rules and rings are laid where it went, gold ones on the arc of its charged jump. Keeps the combo, its timer and multiplier, and the score. | `circuli_undae_curare(&c, &nota, &u, &l, dt)` |
-| `circuli_undae_constitutio` | Its settings (`circuli.*`): rings on or off, combos on or off, how long the timer is. | `circuli_undae_constitutio_instituere(tabula, &mores, &causa)` |
+| `circuli_undae_constitutio` | Its settings (`circuli.*`): rings on or off, combos on or off, how far apart the rings stand, how long the timer is. | `circuli_undae_constitutio_instituere(tabula, &mores, &causa)` |
 | `circuli_pictura` | The rings themselves: glowing blue and gold hoops that grow in, pulse when next, and burst into sparks when taken. | `circuli_picturam_locare(p, &c, index)` |
 | `circuli_nota` | A character's best score and longest combo as one line of text for the save. | `circuli_notam_legere(&nota, linea)` |
 | `circuli_dux` | An automatic rider that follows the rings and makes the charged jumps, for tests and films. | `circuli_dux_agere(&d, &c, &u, &l)` |
@@ -545,13 +545,24 @@ The player figures made by us, and the way their limbs bend.
 | Module | What it is for | Start with |
 |---|---|---|
 | `heros` | The joints of a player figure; takes off cap, pack or stick. | `heros_partes_celare(matrices, HEROS_PARS_SARCINA)` |
+| `heros_corpus` | Body proportions of one animal: leg, arm and tail length, widths, head size; bends points of the common body to it. | `heros_corpus_computare(&corpus, &proportiones)` |
 | `heros_cunicula` | The rabbit seamstress. | `heros_cunicula(piscina)` |
+| `heros_descriptio` | Reads one character file (`heroes/fox.stml`) into a finished figure with all its moves. | `heros_descriptionem_legere(textus, heros_fons_directorii, "heroes", piscina)` |
 | `heros_formae` | Tubes, cloth, buttons and raised stars from which player figures are made. | `heros_lineas(f, articulus, genus, x, lineae, n, latera, 0.0f, NIHIL)` |
 | `heros_fungus` | The mushroom traveller. | `heros_fungus(piscina)` |
+| `heros_gestus` | Writes one move into a character file and leaves the rest as it was. The move editor below uses it. | `heros_gestum_scribere(textus, "attack_1", notae, n, piscina)` |
+| `heros_mores` | How one animal carries the shared moves: bouncy, heavy, sneaky, arm swing, lean, tail. | `heros_mores_adhibere(&mores, incessus, phasis, &habitus)` |
+| `heros_otia` | Table of short idle moves any character can borrow: look far, stretch, doze off, tap a foot. | `heros_otia_generis("vulpes", &n)` |
+| `heros_salamandra` | The salamander smith: glowing spots, long tail, ember creature. Not yet in any game. | `heros_salamandra(piscina)` |
+| `heros_suricata` | The meerkat: striped shirt, sailor collar with hood, whistle, very wide cloth trousers, telescope. Parts only; the figure is `heroes/meerkat.stml`, in the game as "Meerkat lookout". | `heros_suricatae_genus()` |
 | `heros_motus` | Every animation the walker and the dungeon ask for. | `heros_motus_addere(statua, piscina)` |
 | `heros_pannus` | The loose clothes of the player's figures as cloth (the raccoon's, fox's and mushroom's jacket, the rabbit's long skirt): which joints and limb sizes. | `heros_pannus_creare(piscina, statua, tituli)` |
+| `heros_officina` | Watches one character file and rebuilds the figure when it is saved, while the game runs. | `heros_officina_curare(o, ms)` |
+| `heros_partes` | The ready parts of every figure by name ("vulpes.cauda"), for any other animal to borrow. | `heros_partem_invenire("vulpes.cauda", XII, &genus)` |
+| `heroes_infixi` | The text of all `heroes/NAME.stml` sheets inside the program, written by `tools/heroes_infigere.sh`; run it again when a sheet changes. | `heroes_infixi()` |
 | `heros_plagula` | Hands our own figures to the games as if they were model files. | `heros_plagula("statuae/fox-remade.glb", piscina)` |
 | `heros_procyon` | The raccoon wizard. | `heros_procyon(piscina)` |
+| `heros_vestiarium` | The wardrobe: fits any garment, hat or goggles to any animal by measuring both bodies, and tells cloth what kind of garment it is. | `heros_vestem_aptare(&aptatio, &vestis, &scissa, &nova, &corpus)` |
 | `heros_vulpes` | The fox tinkerer. | `heros_vulpes(piscina)` |
 | `pannus_lusoris` | Lets the player's figure wear its cloth in a game, whichever figure it is now. | `pannus_lusoris_vestire(p, sp, tituli, ms, &l, &velum)` |
 | `membrum_flexum` | Bends an arm or a leg so that its end reaches a point. | `membrum_flectere(radix, meta, a, b, polus)` |
@@ -581,18 +592,24 @@ sizes, clothes and colours.
 Watching and judging how two-legged figures move. `bin/motus_inspector FIGURE`
 lists what is broken in every animation; `-charta OUT.html` writes a page to
 watch it from all sides, `-tabula OUT.png` a picture sheet.
+`bin/motus_officina heroes/NAME.stml` serves the same page for one character
+file, with sliders that change the poses; a walker started with `-figura` and
+that file follows.
 
 | Module | What it is for | Start with |
 |---|---|---|
 | `sceletus` | Finds the joints of any two-legged model; angles, limits, soles, centre of weight. | `sceletus_legere(&s, statua, tituli, piscina)` |
 | `motus_acta` | Records a movement frame by frame and works out when each foot stands. | `motus_acta_ex_cyclo(&a, &s, 0, "walk", natura, piscina)` |
 | `motus_iudex` | Finds what is broken: backward knees, sliding feet, hands inside the body, jerks. | `motus_iudicare(&acta, vitia, 128)` |
+| `vestis_iudex` | Finds a thigh or shin that pokes through cloth. | `vestis_iudicare(&sceletus, matrices, &locatio, &rete, vitia)` |
 | `motus_charta` | One HTML page to scrub through the movements from all sides. | `motus_chartam_incipere(&c, &s, "fox", piscina)` |
 | `motus_tabula` | One picture of a movement: eight moments from the side and the front. | `motus_tabulam_pingere(&imago, &acta, vitia, numerus, piscina)` |
 | `pendula` | Tail, ears, bag and pan swing behind any posture. | `pendula_agere(&p, matrices, &locatio, ventus, dt)` |
 | `artus` | Hand to a point, feet onto uneven ground, head towards a target, weight over the feet, within the limits of the joints. | `artus_bracchium_tendere(&s, matrices, 0, meta, 1.0f)` |
 | `gressus` | Walking and running worked out from leg length and speed; the standing foot never slides. | `gressum_parare(&g, &s, 1.2f, NIHIL)` |
 | `pedes` | Feet follow slopes and stairs under any walking movement: soles tilt, knees bend, the hips follow softly. Looks only. | `pedes_aptare(&p, &s, matrices, &locatio, solum, ctx, in_solo, dt)` |
+| `vultus_lusoris` | Turns the head of the player's figure to whoever is talking, smoothly and within its neck limits. | `vultus_lusoris_aptare(v, tituli, ms, &oculi, &l)` |
+| `otium_lusoris` | After the player has stood still a while, plays one of the character's own idle moves, never the same twice in a row, and stops at once without a jump. | `otium_lusoris_aptare(o, ms, vacat, &l)` |
 
 ### `sagittarius`
 
@@ -667,6 +684,12 @@ overworld keeps, a dungeon borrows and gives back, and one file remembers.
 | Module | What it is for | Start with |
 |---|---|---|
 | `personae_ludi` | The characters you can play, in the fight room and in the walker: name, model file, reach. | `personam_ludi_invenire("golem")` |
+
+### `ornatus_lusoris`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `ornatus_lusoris` | The one change of looks a character can have, such as a hood up or down: one row per character, D-pad down and the command wheel switch it, the save keeps it. The character's own drawing reads `pars`, 0 to 1. | `ornatus_ponere(&o, ornatus_forma("arctic-fox"), saved)`, then `ornatus_gradui(&o, ms)` each frame |
 
 ### `gigas_pictura`
 
@@ -1240,6 +1263,7 @@ Ruined castles.
 | `castella_herbae` | Turf, ferns, climbers and shrubs on the ruins. | `castella_herbae_struere(piscina, castellum, aetas, semen, &numeri)` |
 | `castella_situs` | Decides where castles stand in endless ground. | `castella_situs_quaerere(&regio, &praecepta, cella_x, cella_z, &situs)` |
 | `castella_loca` | Gives the castles around a spot from the seed, so cave and camp places never depend on which castles are loaded. | `castella_loca_regio(loca, x0, z0, x1, z1)` |
+| `quaestio_operis` | Runs a whole search for a cave, a camp, a stone or a nest on a background thread while frames are drawn. The answer is the same as when it is searched step by step on the game's own thread. | `quaestio_operis_gradui(&q, opifices, loca, functio, &status, octeti, regio)` each frame until it says yes |
 | `castella_terra` | Sets a castle into generated ground. | `castella_terra_ponere(piscina, &praecepta, &regio, x, z)` |
 | `genitor_turris` | A generator for a single ruined tower. | `genitor_turris()` |
 
@@ -1350,6 +1374,7 @@ The walker itself.
 | `ambulator_viae_opera` | All bridges, fords and milestones of the island, built once; the ones near the player are handed to the ground tiles. A milestone's number is its true distance to the first town by cart road. | `ambulator_viae_opera_parare(&o, piscina, &viae, &regio, texturae)`, then `ambulator_viae_opera_curare(&o, x, z)` every frame |
 | `ambulator_viatores` | Gives the travelers near the player a villager's body: they keep right, stop for the player, rest beside the road at night. | `ambulator_viatores_parare(&v, piscina, &viae, semen, 48)`, each frame `ambulator_viatores_gradui` and `ambulator_viatores_locare` |
 | `ambulator_deversoria` | Finds free places by the square, the tavern and the well of a town where travelers can rest, and the way to each from the end of the island road. | `ambulator_deversoria_parare(&d, piscina, locus, munia, x, z, 16)` |
+| `ambulator_viatores_sermones` | Lets the travelers near the player speak with the villagers' speech bubbles. | each frame `ambulator_viatores_sermoni_dare(&v, &sermones, VERUM)` before `ambulator_sermones_gradui` |
 | `ambulator_schisti` | The schist fins and ridges near the walking player: set in the ground, built on worker threads, drawn and walked on. | `ambulator_schisti_curare(&s, x, z, quieta)` |
 | `ambulator_graniti` | The big granite domes of the island: grown out of the real slope, built on one worker of their own, drawn and climbed. | `ambulator_graniti_incipere(&g, piscina, loca, n, &regio, radius, 1, dimissio, ctx)` |
 | `ambulator_charta` | The filling-in map inside the walker, what each character has explored, and the time it costs the game thread. | `ambulator_chartam_curare(&a, piscina, opifices, &regio, orbis, x, z)` every frame |
@@ -1416,6 +1441,18 @@ game out of it; [new-game.md](new-game.md) goes on from there.
 | `tiro_scaena` | The floor, the boxes, the lights and the figure. | `tiro_scaenam_struere(&scaena, "none", "", piscina)` |
 | `tiro_servata` | What a saved game holds. | `tiro_servata_aperire(&servata, via, &progressus, &status)` |
 | `tools/tiro` | The program: keys, sounds, menus and the loop. | `bin/tiro -usus` |
+
+### `scaenae_heroum`
+
+The test stage for a character. `tools/heros_theatrum.sh heroes/NAME.stml OUTDIR [ART...]` makes the test stage:
+a page with all 33 situations playing next to the concept art, problems circled.
+Problems the approved characters have too (`probationes/fixa/heros_theatrum.tsv`)
+are not counted.
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `tools/heros_theatrum` | Draws the scenes as picture sheets and writes the page. | `tools/heros_theatrum.sh heroes/fox.stml OUTDIR` |
+| `heros_scaenae` | Puts one character through every situation of the games (all moves, slope, stairs, cart, surfboard, bow) and lists what is broken. | `heros_scaenas_creare(statua, tituli, piscina)` |
 
 ### `saltator`
 

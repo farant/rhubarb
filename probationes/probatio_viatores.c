@@ -225,6 +225,47 @@ _sectio_stationes (
     }
 }
 
+/* hospitium: et itinere longiore quam annus sinit finis ipse tangitur,
+ * mora satis longa, medium eius suo tempore */
+interior vacuum
+_sectio_hospitium (
+    CredoContextus* c)
+{
+        Rete  r;
+    Viatores* v;
+         s32  modus;
+
+    _rete(&r);
+    v = viatores_creare(c->piscina, &r.orbis, r.longitudines, r.pondera,
+        IV, VII, HOMINES);
+    CREDO_NECESSE(v != NIHIL);
+    per (modus = ZEPHYRUM; modus < IV; modus++)
+    {
+               s32 finis = modus % II;
+        ViatorIter i;
+
+        /* lentus viam totam non conficit */
+        v->viatores[ZEPHYRUM].celeritas = modus < II ? 0.8f : 0.1f;
+        CREDO_VERUM(viatores_hospitium_dare(v, ZEPHYRUM, finis, 13.0f,
+            0.5f));
+        /* medius annus: hora 144 */
+        CREDO_NECESSE(viatores_iter(v, ZEPHYRUM, 144.0f, SECUNDAE, XII,
+            &i));
+        CREDO_VERUM(i.status   == (i32)VIATOR_MORATUR);
+        CREDO_VERUM(i.directio == (finis ? I : -I));
+        CREDO_VERUM(i.mora_tota >= 13.0f);
+        CREDO_VERUM(i.mora > 0.0f && i.mora < i.mora_tota);
+        CREDO_VERUM(fabs((f64)(i.progressus - (finis
+            ? v->viatores[ZEPHYRUM].longitudo : 0.0f))) < 0.1);
+    }
+    CREDO_FALSUM(viatores_hospitium_dare(v, -I, I, 13.0f, 0.5f));
+    CREDO_FALSUM(viatores_hospitium_dare(v, ZEPHYRUM, II, 13.0f, 0.5f));
+    CREDO_FALSUM(viatores_hospitium_dare(v, ZEPHYRUM, I, 0.0f, 0.5f));
+    CREDO_FALSUM(viatores_hospitium_dare(v, ZEPHYRUM, I, 13.0f, 1.5f));
+    CREDO_FALSUM(viatores_hospitium_dare(NIHIL, ZEPHYRUM, I, 13.0f,
+        0.5f));
+}
+
 interior vacuum
 _sectio_prava (
     CredoContextus* c)
@@ -258,6 +299,7 @@ hic_manens constans CredoSectio SECTIONES[] = {
     { "itinera", _sectio_itinera, NIHIL, NIHIL, NIHIL, NIHIL },
     { "tempus", _sectio_tempus, NIHIL, NIHIL, NIHIL, NIHIL },
         { "stationes", _sectio_stationes, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "hospitium", _sectio_hospitium, NIHIL, NIHIL, NIHIL, NIHIL },
     { "prava", _sectio_prava, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };

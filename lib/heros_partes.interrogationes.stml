@@ -1,0 +1,10 @@
+<interrogationes unitas="heros_partes">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how does a new character part become usable by other characters?
+    <responsum symbolum="heros_genus">Add a line to the PARTES table at the end of
+      the character's own source file: a title and a function that takes the
+      IncolaFabrica. A new character also gets a line in heros_genus.</responsum>
+  </interrogatio>
+
+</interrogationes>

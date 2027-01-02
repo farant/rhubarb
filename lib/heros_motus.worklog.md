@@ -121,3 +121,53 @@ that crossed over the shoulder for one or two frames (153 and -159
 degrees; limits 150 and -125). Now the angle in the torso's terms is
 blended, as `sceletus` measures it. A wider margin in the search
 (POLUS_MAXIMUS 2.42) only made it choose a worse line.
+
+## 2027-01-01: any body, any temper
+
+`heros_motus_morati_addere` takes a `HerosMores` (bouncy, heavy, sneaky, tail)
+and `<gestus>` notes that replace parts of one move. The ordinary body with no
+temper keeps the old path exactly: the four approved animals stay byte for byte
+the same. Check with `bin/heros_specimen -scribe` and `cmp`.
+
+What the test stage (tools/heros_theatrum.sh) found on other bodies:
+
+- Very short legs fold past the knee limit when the foot passes under the hip.
+  The ankle is kept away from the hip by lowering it straight down, not by
+  pushing it along the hip-ankle line: that line turns quickly and the foot
+  jumped. Short moves are baked at 60 keys per second for these bodies, because
+  the shin turns too far between two keys at 30.
+- A long tail tip had two resting places, forward under the feet and behind.
+  The spring target itself must lie above the ground (`_supra_humum` on the
+  target too), and the more it is lifted, the more it is turned backward.
+- Cloth capsules came from a table of ordinary limbs. `heros_pannus` measures
+  the painted limb and uses it where it is clearly thicker.
+
+2027-01-01. `bin/motus_officina heroes/X.stml` serves the motion inspector
+with a button "Change this move"; each change is written into the
+character's own `<gestus>` (only the changed part), and a game started with
+`-figura heroes/X.stml` shows it at once. Mirrored moves are stored as their
+left original, so the page swaps sides when it writes.
+
+## 2027-01-01 Otia (flavor idle moves)
+
+- An idle move is one more cycle in the statue, titled `otium_NAME`, after the
+  shared ones. The game file needs nothing else: `otium_lusoris` finds them by
+  the prefix, so a character from disk, from C or from `-figura` all work.
+- Parts without notes follow "idle". The idle clock is stretched so that a whole
+  number of idle rounds fits the move, else the breathing would jump at the end.
+- Parts with notes get an idle note at 0 and at the end by themselves. Not for
+  the staff and the poker when their mode differs (planted against direction):
+  halfway between the two modes the vector means nothing. The pose blend in
+  `otium_lusoris` (0.45 s in, 0.22 s out) covers that case.
+- `focale` v[3] is a weight, not a mode, so it may be blended.
+- Checked: the five figures without `<otium>` lines are byte for byte as before.
+
+## 2027-01-01: the fox's jacket swung too high (lib/heros_pannus.c)
+
+- The kit measures the painted legs and lets them replace the table when they
+  are clearly thicker (`CRASSIUS`). At 1.06 the fox's knee (1.075 of the table)
+  replaced 0.300 by 0.3225, so the legs pushed the jacket up in attack and climb.
+- Now 1.09: the approved four use their tables exactly. Checked against the
+  playtest 6f826f3af: 496 frames (four figures; idle, run, attack_1, climb; 31
+  each, `heros_specimen -pannus -gyrus 60`), byte for byte equal.
+- Salamander: right knee 0.1775 -> 0.1696; the stage reports the same spots.

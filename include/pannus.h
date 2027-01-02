@@ -56,6 +56,14 @@ nomen structura {
     f32 margo;      /* spatium inter membrum et rete */
 } PannusMores;
 
+/* ORDO ossa sequitur: meta eius inter duo membra miscetur (braca quae
+ * femur, deinde tibiam sequitur) */
+nomen structura {
+    i32 a;          /* index membri */
+    i32 b;
+    f32 pondus;     /* quantum b valeat, 0 .. 1 */
+} PannusDuctus;
+
 nomen structura {
     constans StereometriaVector* puncta;   /* plaga post plagam, ordo
                                             * post ordinem, a summo */
@@ -69,7 +77,17 @@ nomen structura {
                                             * consuuntur; 0: nulla */
          constans PannusMembrum* membra;
                             i32  membrorum;
-                    PannusMores  mores;
+          constans PannusDuctus* ductus;     /* plagae x ordines; NIHIL:
+                                            * omnia sedem sequuntur; index
+                                            * membrorum: sedes */
+     constans StereometriaVector* media;   /* item per plagam quamque
+                                            * suum; NIHIL: medium */
+                   constans i32* solis;    /* per membrum: I + index
+                                            * plagae quam solam tangit;
+                                            * 0 aut NIHIL: omnes */
+                            b32 tubi;     /* columna ultima cuiusque
+                                            * plagae in prima iacet */
+                    PannusMores mores;
 } PannusForma;
 
 nomen structura Pannus Pannus;

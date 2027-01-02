@@ -4,6 +4,7 @@
 #include "chorda.h"
 #include "ductus.h"
 #include "filum.h"
+#include "heros_plagula.h"
 #include "forma_locanda.h"
 #include "imagines_schirmi.h"
 #include "lapis_natura.h"
@@ -650,14 +651,20 @@ _figura (
     g = &p->figurae[p->persona];
     si (!g->temptata)
     {
+        chorda octeti = heros_plagula(persona_ludi(p->persona)->via,
+            p->piscina);
+
         g->temptata = VERUM;
-        si (   p->cum_figuris
+        si (   octeti.mensura == ZEPHYRUM && p->cum_figuris
             && bibliotheca_rerum_invenire(&p->bibliotheca, COLLECTIO,
             persona_ludi(p->persona)->via, NIHIL, via,
             (i32)magnitudo(via)))
         {
-            fructus = statua_glb_legere(filum_legere_totum(via,
-                p->piscina), p->piscina);
+            octeti = filum_legere_totum(via, p->piscina);
+        }
+        si (octeti.mensura > ZEPHYRUM)
+        {
+            fructus = statua_glb_legere(octeti, p->piscina);
             si (   !fructus.successus
                 || !forma_locanda_vestire(p->piscina, fructus.statua,
                 PERSONAE_ALTITUDO, &g->forma))
@@ -1096,6 +1103,14 @@ _iussa_curare (
         lapis_ludi_baculus(&p->lapis.ludus, x, y, ligamina_tenta(l,
             ACTIO_AGE), secundae);
     }
+}
+
+vacuum
+hortus_per_moderamen_ponere (
+    HortusPictura* p,
+              b32  per_moderamen)
+{
+    p->baculo = per_moderamen;
 }
 
 b32

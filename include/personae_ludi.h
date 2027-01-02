@@ -8,7 +8,7 @@
 
 #include "latina.h"
 
-#define PERSONAE_LUDI  VII
+#define PERSONAE_LUDI  VIII
 
 nomen structura {
     constans character* titulus;       /* -persona fox */
@@ -31,7 +31,7 @@ personam_ludi_invenire (
     constans character* titulus);
 
 /* nomina quae personae novae dari possunt, Anglice */
-#define PERSONARUM_NOMINA  XXXII
+#define PERSONARUM_NOMINA  XXXIX
 
 /* NIHIL si @index >= PERSONARUM_NOMINA */
 constans character*
