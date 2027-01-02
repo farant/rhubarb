@@ -33,3 +33,12 @@ got ready in time and looked hung. Those runs load on the game thread
 (`passus.activus`), like the ground does. While a binder loads, the
 workers run at normal level (`opifices_summittere`), since the player is
 only looking at the waiting line.
+
+## 2027-01-02, PC
+
+First opening, one hidden run each, before and after: worst frame
+1717 ms -> 48.5 ms, time over the usual 3944 ms -> about 70 ms. The two
+~90 ms frames after a won card ("castra" in the log) are gone in both
+fight runs. Fights still have ten frames of ~290 ms in 40 s under
+"scaenam implere"; the build without cards (basis) has the same ten, so
+they do not come from here.
