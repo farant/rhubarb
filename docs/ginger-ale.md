@@ -588,6 +588,12 @@ sizes, clothes and colours.
 | `incola_instrumenta` | What working villagers hold: bucket, basket, sack, peel, bread, rope. | `incola_instrumenta_creare(piscina)` |
 | `incola_motus` | Standing, talking, walking, and the coachman's horn. | `incola_motus_addere(statua, &p, piscina)` |
 | `incola_vita` | Where villagers go, when they stop, step aside and chat. Draws nothing. | `incola_vitam_creare(piscina, &rete, semen, 20)` |
+
+### `incola_picta`
+
+| Module | What it is for | Start with |
+|---|---|---|
+| `incola_faber` | The blacksmith of a town: the homemade smith figure, walking, talking and working at the anvil like a villager. | `incola_fabrum_ponere(&f, &vita->incolae[k], m)` |
 | `incola_vita_pictura` | Puts the villagers of `incola_vita` into the scene. | `incola_vitam_locare(pictura, index, x, z)` |
 
 ### `motus`
