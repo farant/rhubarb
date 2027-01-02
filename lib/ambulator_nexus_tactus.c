@@ -6,6 +6,9 @@
 #include <stddef.h>
 #include <string.h>
 
+/* secundae post iactum ultimum: deinde oculus a umero redit */
+#define TELI_MORA  2.5f
+
 hic_manens constans OptioLudi OPTIONES[] = {
     { "-tactus", OPTIO_VEXILLUM,
       offsetof(OptionesTactus, tactus),
@@ -114,9 +117,10 @@ _statum_legere (
     }
     s->lapis     = ambulator_stelae_tenet(&cursus->stelae);
     s->ad_mercem = ambulator_castra_ad_mercem(&cursus->castra);
-    /* in aere ludus lapidem non aperit */
-    s->ad_lapidem = ambulator_stelae_ad_lapidem(&cursus->stelae)
-        && !cursus->ambulator.latus.lusor.corpus.in_aere;
+    s->ad_lapidem = cursus->lapis_licet;
+    s->pugna      = cursus->pugna_valet && ambulator_in_terra(cursus)
+        && !mundus_latus_intus(&cursus->ambulator.latus);
+    s->promptum   = cursus->visor.promptum;
     s->rota      = rota_patet(&cursus->rota.rota);
     s->quaestio  = cursus->pernox.pernox.status == PERNOX_ROGAT;
     s->castra    = !s->quaestio
@@ -245,6 +249,40 @@ ambulator_nexus_tactus_curare (
         cursus->chartae_visus.per_digitum = VERUM;
     }
     ambulator_tactum_modum_ponere(&cursus->tactus, &status);
+}
+
+b32
+ambulator_nexus_tactus_telum (
+    Cursus* cursus,
+       b32  licet,
+       f32  secundae)
+{
+    b32 iacit = cursus->tactus.iacit && licet;
+
+    si (!cursus->visor.promptum)
+    {
+        cursus->telum_digiti = 0.0f;
+    }
+    /* telum mutatum videri debet */
+    si (iacit || (cursus->tactus.mutat && licet))
+    {
+        si (!cursus->visor.promptum)
+        {
+            ambulator_visor_commutare(&cursus->visor);
+            ambulator_pingendum_ponere(&cursus->ambulator);
+        }
+        cursus->telum_digiti = TELI_MORA;
+    }
+    alioquin si (cursus->telum_digiti > 0.0f)
+    {
+        cursus->telum_digiti -= secundae;
+        si (cursus->telum_digiti <= 0.0f)
+        {
+            ambulator_visor_commutare(&cursus->visor);
+            ambulator_pingendum_ponere(&cursus->ambulator);
+        }
+    }
+    redde iacit;
 }
 
 vacuum

@@ -20,7 +20,7 @@ argumentum 1
 argumentum -stelae
 argumentum 1
 argumentum -pugna
-argumentum 0
+argumentum 1
 argumentum -rogationes
 argumentum 0
 argumentum -quadri-tempus

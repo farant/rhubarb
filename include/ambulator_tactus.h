@@ -13,6 +13,10 @@
  * LAPIS SCRIPTUS item, sed digitus UNUS eum ducit: primus qui extra
  * bullas tangit. Ceteri nihil faciunt, ne linea saliat.
  *
+ * TELUM sub caelo: "Throw" non est bulla moderaminis. Vocans 'iacit'
+ * legit et telum ipse promit (ambulator_nexus_tactus_telum); telo
+ * prompto baculus cursum trahenti dextro non mandat, qui tum iactus est.
+ *
  * MENSURA: linea quaque X secundarum in AMBULATOR_MENSURAE_VIA, quia
  * in telephono nemo terminale videt.
  *
@@ -84,6 +88,8 @@ nomen structura {
     b32 sine_charta;     /* hic charta nulla est */
     b32 ad_mercem;       /* emi potest */
     b32 ad_lapidem;      /* lapis scriptus legi potest */
+    b32 pugna;           /* hic pugnari potest */
+    b32 promptum;        /* telum in manu, oculus super umerum */
 } AmbulatorTactusStatus;
 
 nomen structura {
@@ -95,6 +101,9 @@ nomen structura {
                                                * vocans legit et delet */
                         b32 tuber_tentum;
                         b32 currit;           /* baculo inclinato */
+                        b32 iacit;            /* "Throw" tenetur */
+                        b32 mutat;            /* "Weapon" tenetur */
+                        b32 promptum;         /* ut in statu */
                         b32 ducitur;          /* digitus lapidem ducit */
                         s32 ducens;           /* ... hic */
 } AmbulatorTactus;
