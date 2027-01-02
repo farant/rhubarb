@@ -2,8 +2,9 @@
 # et quam bene? Forma ut in harena.txt. Semper pictura simplici incipit
 # (-editiones 0, -tuber 0): si plena memoriam excedit, applicatio iterum
 # aperiri potest. Antra patent (bullae harenae intus), castra ("Buy") et lapides
-# ("Read", digito ducti); pugna foris bullas poscit quae nondum sunt. Soni ex DCXLVIII M ad circiter XLV M contracti: circuli
-# XLV secundae, voces CXX, quantum sonus_ambiens.c legit.
+# ("Read", digito ducti), pugna foris ("Attack", "Throw" quod trahendo
+# dirigit, "Weapon"). Soni ex DCXLVIII M ad circiter XLV M contracti:
+# circuli XLV secundae, voces CXX, quantum sonus_ambiens.c legit.
 argumentum -insula
 argumentum 1
 argumentum -electio
@@ -20,7 +21,7 @@ argumentum 1
 argumentum -stelae
 argumentum 1
 argumentum -pugna
-argumentum 0
+argumentum 1
 argumentum -rogationes
 argumentum 0
 argumentum -quadri-tempus

@@ -57,6 +57,14 @@ vacuum
 ambulator_nexus_tactus_curare (
     Cursus* cursus);
 
+/* ante visorem curandum: "Throw" et "Weapon" telum promunt, quod paulo
+ * post ipsum conditur. Redde: iactus tenetur */
+b32
+ambulator_nexus_tactus_telum (
+    Cursus* cursus,
+       b32  licet,
+       f32  secundae);
+
 /* bullae super omnia, intra quadrum pictricis */
 vacuum
 ambulator_nexus_tactus_pingere (
