@@ -6,6 +6,7 @@
 #include "piscina.h"
 #include "credo.h"
 #include "memoriale.h"
+#include "iter_directoria.h"
 #include "fenestra_tempus.h"
 #include "filum.h"
 #include <stdio.h>
@@ -264,7 +265,7 @@ _sectio_signorum (
       Piscina* piscina = piscina_generare_dynamicum("signa",
           MXXIV * MXXIV);
     Memoriale* m;
-    character  signatus[MEMORIALIS_VIA];
+    character  signati_via[MEMORIALIS_VIA];
           i32  k;
 
     (vacuum)c;
@@ -274,13 +275,13 @@ _sectio_signorum (
     CREDO_NECESSE (m != NIHIL);
     CREDO_GRADUS("signum in acta et in signa");
     CREDO_NECESSE (memoriale_incipere(m, NIHIL));
-    strcpy(signatus, memoriale_via(m));
+    strcpy(signati_via, memoriale_via(m));
     memoriale_gradus(m, XX);
     memoriale_signum(m, "clavis\nF6");
     memoriale_finire(m);
-    CREDO_AEQUALIS_I32 (_quoties(_legere(signatus, "signa.txt",
+    CREDO_AEQUALIS_I32 (_quoties(_legere(signati_via, "signa.txt",
         piscina), "b 1 20 clavis F6\n"), I);
-    CREDO_AEQUALIS_I32 (_quoties(_legere(signatus, "acta.txt",
+    CREDO_AEQUALIS_I32 (_quoties(_legere(signati_via, "acta.txt",
         piscina), "\nb 1 20 clavis F6\n"), I);
 
     CREDO_GRADUS("aliena in directorio manent, non signati decidunt");
@@ -290,7 +291,7 @@ _sectio_signorum (
         CREDO_VERUM (memoriale_incipere(m, NIHIL));
     }
     CREDO_AEQUALIS_I32 (_cursus_numerare(piscina), III + II);
-    CREDO_VERUM (filum_directorium_existit(signatus));
+    CREDO_VERUM (filum_directorium_existit(signati_via));
     CREDO_VERUM (filum_directorium_existit(SEDES "/memoriale-mea"));
     memoriale_destruere(m);
 

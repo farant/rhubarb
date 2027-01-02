@@ -1,6 +1,7 @@
 /* memoriale.c - vide memoriale.h */
 
 #include "memoriale.h"
+#include "iter_directoria.h"
 #include "chorda.h"
 #include "fenestra_tempus.h"
 #include "filum.h"

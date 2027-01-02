@@ -8466,7 +8466,8 @@ _valorem_itineri (
     structura {
         constans character* titulus;
                        f64  valor;
-    } numeri[XXV];
+    } numeri[XXVI];
+    MemorialisNumeri memorialis;
     i32 n = ZEPHYRUM;
     i32 k;
 
@@ -8517,6 +8518,8 @@ _valorem_itineri (
         : ZEPHYRUM);
     NUMERUM_DARE("pugnatur", cursus->pugna_valet
         && ambulator_pugna_pugnatur(&cursus->pugna) ? I : ZEPHYRUM);
+    memoriale_numeri(cursus->memoriale.memoriale, &memorialis);
+    NUMERUM_DARE("signa", memorialis.signa);
 #undef NUMERUM_DARE
     per (k = ZEPHYRUM; k < n; k++)
     {

@@ -133,7 +133,7 @@ _capita_scribere (
 
     cursus->memoriale.capita_scripta = VERUM;
     memoriale_rem(m, "aedificatio", cursus->memoriale.commissum);
-    per (k = ZEPHYRUM; k < cursus->argumentorum
+    per (k = ZEPHYRUM; (integer)k < cursus->argumentorum
          && usus + CCC < CAPUT_MAXIMUM; k++)
     {
         usus += (i32)sprintf(linea + usus, "%s%.250s", k ? " " : "",
