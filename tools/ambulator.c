@@ -139,6 +139,7 @@
 #include "mundus.h"
 #include "castella_terra.h"
 #include "sonus_loci.h"
+#include "sonus_plagula.h"
 #include "sors.h"
 
 #include "statua_glb.h"
@@ -582,6 +583,7 @@ _bullas_teli (
             != ZEPHYRUM;
         fructus ^= fructus & BITUM(TRAHENS_DEXTER);
         si (   !cursus->iactus_bulla && !cursus->adductus_bulla
+            && !cursus->tactus.iacit
             && ambulator_visor_currit(lectio->sinister_x,
                 lectio->sinister_y))
         {
@@ -1792,27 +1794,13 @@ _soni_viam_invenire (
              character* via,
                    i32  mensura)
 {
-    character propria[CXXVIII];
-    character vetus[CXXVIII];
-
-    via[ZEPHYRUM] = '\0';
-    si (strlen(fons) > LXIV)
-    {
-        redde FALSUM;
-    }
     si (cursus->sonus_via)
     {
-        si (strlen(cursus->sonus_via) + strlen(fons) + VIII > mensura)
-        {
-            redde FALSUM;
-        }
-        sprintf(via, "%s/%s.wav", cursus->sonus_via, fons);
-        redde filum_existit(via);
+        redde sonus_plagulam_in_directorio_invenire(cursus->sonus_via,
+            fons, via, mensura);
     }
-    sprintf(propria, "soni/%s.wav", fons);
-    sprintf(vetus, "build/soni/%s.wav", fons);
-    redde bibliotheca_rerum_invenire(&cursus->bibliotheca,
-        BIBLIOTHECA_RERUM_COMMUNIA, propria, vetus, via, mensura);
+    redde sonus_plagulam_invenire(&cursus->bibliotheca, fons,
+        "build/soni", via, mensura);
 }
 
 /* SonusAmbiensVia */
@@ -2887,6 +2875,8 @@ _pugnam_curare (
     _telum_sequi(cursus);
     cursus->visor.tenet    = cursus->iactus_bulla
         || cursus->iactus_clavis;
+    cursus->visor.tenet    = ambulator_nexus_tactus_telum(cursus,
+        _telum_licet(cursus), q.secundae) || cursus->visor.tenet;
     cursus->visor.adducit  = cursus->adductus_bulla
         || cursus->adductus_clavis;
     cursus->visor.vehitur  = ambulator_unda_tenet(&cursus->unda)
