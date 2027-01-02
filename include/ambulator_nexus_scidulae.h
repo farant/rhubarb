@@ -32,8 +32,9 @@ structura Cursus;
 
 /* scidula capta quae nuntianda est */
 nomen structura {
-    i32 liber;
-    i32 locus;
+               i32 liber;
+               i32 locus;
+    PictrixTextura frons;    /* ante parata; ansa 0: nondum */
 } AmbulatorScidulaCapta;
 
 nomen structura {
@@ -46,6 +47,14 @@ nomen structura {
                     Sors  sors;          /* quae scidula */
                      i64  semen;
                      b32  mixta;         /* sors iam hora mixta */
+    /* quae proxima discetur, cum pictura: in quiete ante legitur, ne
+     * captura in certamine quadrum moretur */
+   AmbulatorScidulaCapta  proxima;
+                     b32  proxima_adest;
+                     b32  initium_actum;
+                     f32  quies;         /* secundae sine motu */
+                     f32  quies_x;
+                     f32  quies_z;
         ScidulariumVisus* visus;
              SonusBrevis  soni[SCIDULARII_SONI];
              SonusBrevis  sonus_captae;

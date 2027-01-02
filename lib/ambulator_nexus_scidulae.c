@@ -11,6 +11,7 @@
 #include <string.h>
 
 #define SEDES_INDICUM     "scidulae"
+#define QUIES_PARANDI     0.7f       /* secundae */
 #define SARCINA_LATINA    "linguae/latina"  /* ex qua radix nota fit */
 #define SERIES_ELECTIONIS 0xE1EC7ULL
 #define NUNTIUS_MANET     5.0f       /* secundae */
@@ -416,26 +417,65 @@ ambulator_nexus_scidulae_locare (
 
 /* scidula ex eis quae desunt, pari sorte. Redde: VERUM si verbum novum
  * didicit */
+interior vacuum
+_capturam_solvere (
+                   Cursus* cursus,
+    AmbulatorScidulaCapta* capta)
+{
+    si (capta->frons.ansa != ZEPHYRUM)
+    {
+        pictrix_texturam_solvere(cursus->pro.pictrix, capta->frons);
+        capta->frons.ansa = ZEPHYRUM;
+    }
+}
+
+/* proxima ex eis quae desunt, pari sorte. FALSUM: nihil deest */
+interior b32
+_proximam_eligere (
+    Cursus* cursus)
+{
+    AmbulatorScidulae* s = &cursus->scidulae;
+                  i32  desunt;
+
+    si (s->proxima_adest && !_inventa(cursus, s->proxima.liber,
+        scidularium_scidula(&s->visus->libri[s->proxima.liber]->index,
+            s->proxima.locus)))
+    {
+        redde VERUM;
+    }
+    _capturam_solvere(cursus, &s->proxima);
+    s->proxima_adest  = FALSUM;
+    desunt            = _desunt(cursus, ZEPHYRUM, NIHIL);
+    si (desunt > ZEPHYRUM)
+    {
+        (vacuum)_desunt(cursus, sors_intra(&s->sors, desunt),
+            &s->proxima);
+        s->proxima_adest = VERUM;
+    }
+    redde s->proxima_adest;
+}
+
 interior b32
 _discere (
     Cursus* cursus)
 {
          AmbulatorScidulae* s      = &cursus->scidulae;
-                       i32  desunt = _desunt(cursus, ZEPHYRUM, NIHIL);
      AmbulatorScidulaCapta  capta;
           constans Scidula* scidula;
 
-    si (desunt == ZEPHYRUM)
+    si (!_proximam_eligere(cursus))
     {
         redde FALSUM;
     }
-    memset(&capta, ZEPHYRUM, magnitudo(capta));
-    (vacuum)_desunt(cursus, sors_intra(&s->sors, desunt), &capta);
+    capta                  = s->proxima;
+    s->proxima.frons.ansa  = ZEPHYRUM;    /* captura eam tenet */
+    s->proxima_adest       = FALSUM;
     scidula = scidularium_scidula(&s->visus->libri[capta.liber]->index,
         capta.locus);
     si (!eruditio_verbum_discere(&cursus->possessiones.eruditio,
         LINGUAE_LIBRORUM[capta.liber], _id(scidula)))
     {
+        _capturam_solvere(cursus, &capta);
         redde FALSUM;
     }
     imprimere("ambulator: scidula: %s %s\n", capta.liber == ZEPHYRUM
@@ -445,6 +485,10 @@ _discere (
     si (s->nuntiorum < AMBULATOR_SCIDULAE_NUNTII)
     {
         s->nuntii[s->nuntiorum++] = capta;
+    }
+    alioquin
+    {
+        _capturam_solvere(cursus, &capta);
     }
     redde VERUM;
 }
@@ -487,6 +531,12 @@ vacuum
 ambulator_nexus_scidulae_oblivisci (
     Cursus* cursus)
 {
+    i32 k;
+
+    per (k = ZEPHYRUM; k < cursus->scidulae.nuntiorum; k++)
+    {
+        _capturam_solvere(cursus, &cursus->scidulae.nuntii[k]);
+    }
     cursus->scidulae.novissima_adest  = FALSUM;
     cursus->scidulae.nuntiorum        = ZEPHYRUM;
     cursus->scidulae.nuntii_tempus    = 0.0f;
@@ -521,8 +571,10 @@ _nuntium_incipere (
         (vacuum)scidularium_visum_parare(s->visus);
     }
     _frontem_solvere(cursus);
-    s->frons = scidularium_visum_frontem(s->visus, n.liber, n.locus,
-        FRONTIS_LATUS);
+    s->frons = n.frons.ansa != ZEPHYRUM ? n.frons
+        : scidularium_visum_frontem(s->visus, n.liber, n.locus,
+            FRONTIS_LATUS);
+    s->nuntii[ZEPHYRUM].frons.ansa = ZEPHYRUM;
     sprintf(s->textus, "%.64s", scidularium_scidula(
         &s->visus->libri[n.liber]->index, n.locus)->sensus);
     titulum_schirmi_solvere(&s->visus->tituli, &s->sensus);
@@ -533,6 +585,45 @@ _nuntium_incipere (
     {
         (vacuum)sonus_brevis_sonare(&cursus->sonus, &s->sonus_captae,
             0.6f, 0.0f);
+    }
+}
+
+/* pictura proximae legitur dum persona sine hoste quiescit */
+interior vacuum
+_proximam_parare (
+    Cursus* cursus,
+       f32  secundae)
+{
+         AmbulatorScidulae* s = &cursus->scidulae;
+    constans MundusCorpus* c = &cursus->ambulator.latus.lusor.corpus;
+
+    /* prima statim, dum mundus adhuc oneratur */
+    si (   !s->initium_actum && !cursus->in_electione)
+    {
+        s->initium_actum  = VERUM;
+        s->quies          = QUIES_PARANDI;
+    }
+    alioquin si (   c->x != s->quies_x || c->z != s->quies_z
+        || ambulator_pugna_pugnatur(&cursus->pugna))
+    {
+        s->quies    = 0.0f;
+        s->quies_x  = c->x;
+        s->quies_z  = c->z;
+        redde;
+    }
+    s->quies += secundae;
+    si (   s->quies < QUIES_PARANDI || cursus->in_electione
+        || cursus->in_hypogeo || !cursus->pro.pictrix
+        || (s->proxima_adest && s->proxima.frons.ansa != ZEPHYRUM))
+    {
+        redde;
+    }
+    _sortem_miscere(cursus);
+    s->quies = 0.0f;
+    si (_proximam_eligere(cursus))
+    {
+        s->proxima.frons = scidularium_visum_frontem(s->visus,
+            s->proxima.liber, s->proxima.locus, FRONTIS_LATUS);
     }
 }
 
@@ -548,6 +639,7 @@ ambulator_nexus_scidulae_curare (
         redde FALSUM;
     }
     _captas_discere(cursus);
+    _proximam_parare(cursus, (f32)ms / 1000.0f);
     si (s->nuntiorum == ZEPHYRUM || !cursus->pro.pictrix)
     {
         redde praeda_numerus(&s->terrae.praeda) > ZEPHYRUM;
@@ -854,6 +946,8 @@ ambulator_nexus_scidulae_claudere (
     {
         redde;
     }
+    ambulator_nexus_scidulae_oblivisci(cursus);
+    _capturam_solvere(cursus, &s->proxima);
     _frontem_solvere(cursus);
     titulum_schirmi_solvere(&s->visus->tituli, &s->titulus);
     titulum_schirmi_solvere(&s->visus->tituli, &s->sensus);

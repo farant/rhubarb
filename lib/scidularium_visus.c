@@ -227,13 +227,16 @@ _pixela_parare (
         (memoriae_index)latitudo * altitudo * IV);
 }
 
+/* @lux: color in lucem vertitur (in scaena); FALSUM: ut in plagula
+ * est, pro imaginibus schirmi */
 interior PictrixTextura
 _frontem_facere (
               ScidulariumVisus* v,
          ScidulariumVisusLiber* s,
     constans Scidula* scidula,
                  i32  pictura,
-                 i32  latus)
+                 i32  latus,
+                 b32  lux)
 {
     PictrixTextura t;
              Imago imago;
@@ -251,7 +254,10 @@ _frontem_facere (
     /* littera deficiens scidulam non tollit: pictura manet */
     (vacuum)scidulae_frontem_componere(&s->typi, &s->index, scidula,
         adest ? &imago : NIHIL, latus, pixela, v->officina);
-    redde _texturam_mittere(v, latus, latus * III / II, pixela);
+    redde lux ? _texturam_mittere(v, latus, latus * III / II, pixela)
+        : pictrix_texturam_creare(v->pictrix, "scidula plana", latus,
+            latus * III / II, PICTRIX_TEXTURA_RGBA8, VERUM,
+            (constans i32*)(constans vacuum*)pixela);
 }
 
 /* locus unus: picturae eius omnes aut loculus vacuus */
@@ -278,7 +284,7 @@ _locum_legere (
         {
             piscina_vacare(v->officina);
             s->frontes[locus][k] = _frontem_facere(v, s, scidula,
-                k, LATUS_LIBRI);
+                k, LATUS_LIBRI, VERUM);
         }
     }
     {
@@ -581,7 +587,7 @@ _propinquam_componere (
             v->prope_petitur = FALSUM;
             piscina_vacare(v->officina);
             v->propinqua.frons = _frontem_facere(v, s,
-                scidula, s->ante[v->locus], LATUS_PROPE);
+                scidula, s->ante[v->locus], LATUS_PROPE, VERUM);
         }
         redde;
     }
@@ -2184,7 +2190,7 @@ scidularium_visum_frontem (
     {
         piscina_vacare(v->officina);
         t = _frontem_facere(v, v->libri[liber], scidula, ZEPHYRUM,
-            latus);
+            latus, FALSUM);
         piscina_vacare(v->officina);
     }
     redde t;
