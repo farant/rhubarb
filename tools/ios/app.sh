@@ -257,18 +257,18 @@ if [ "$LUDUS" = 1 ] && [ -f "$CATALOGUS_LUDI" ]; then
             sonus)
                 secundae=
                 case "$quid" in *" "*) secundae="${quid##* }"; quid="${quid%% *}" ;; esac
+                # QOA mono 24000: ludus FONS.qoa ante .wav quaerit
+                # (include/sonus_plagula.h). Apex levatur quia ludus vim
+                # ipse aequat; nox_hiemis suam servat (soni_comprimere.sh)
+                [ -x bin/qoa ] || ./tools/qoa_struere.sh > /dev/null \
+                    || apparatus "bin/qoa deest (tools/qoa_struere.sh)"
+                apex="-apex 0.9"
+                case "$quid" in */nox_hiemis.wav) apex= ;; esac
                 mkdir -p "$APP/res/$(dirname "$quid")" \
-                    && afconvert -f WAVE -d LEI16@24000 -c 1 --mix \
-                        "$RES_RADIX/$quid" "$APP/res/$quid" > /dev/null \
-                    || apparatus "sonus $RES_RADIX/$quid"
-                # ludus plus non legit (sonus_ambiens.c): ceterum tondetur
-                [ -z "$secundae" ] || python3 -I -c 'import sys, wave
-via, n = sys.argv[1], int(sys.argv[2])
-with wave.open(via) as w:
-    p, x = w.getparams(), w.readframes(n * w.getframerate())
-with wave.open(via, "wb") as w:
-    w.setparams(p); w.writeframes(x)' "$APP/res/$quid" "$secundae" \
-                    || apparatus "sonus $quid tonderi nequit" ;;
+                    && bin/qoa "$RES_RADIX/$quid" "$APP/res/${quid%.wav}.qoa" \
+                        ${secundae:+-secundae "$secundae"} -mono \
+                        -frequentia 24000 $apex > /dev/null \
+                    || apparatus "sonus $RES_RADIX/$quid" ;;
             *) fractum "$CATALOGUS_LUDI: genus '$genus' ignotum" ;;
         esac
     done < "$CATALOGUS_LUDI"

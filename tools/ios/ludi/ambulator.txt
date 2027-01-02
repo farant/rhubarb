@@ -3,7 +3,7 @@
 # (-editiones 0, -tuber 0): si plena memoriam excedit, applicatio iterum
 # aperiri potest. Antra patent (bullae harenae intus), castra ("Buy") et lapides
 # ("Read", digito ducti), pugna foris ("Attack", "Throw" quod trahendo
-# dirigit, "Weapon"). Soni ex DCXLVIII M ad circiter XLV M contracti:
+# dirigit, "Weapon"). Soni ex DCXLVIII M ad X M contracti (QOA mono 24000):
 # circuli XLV secundae, voces CXX, quantum sonus_ambiens.c legit.
 argumentum -insula
 argumentum 1

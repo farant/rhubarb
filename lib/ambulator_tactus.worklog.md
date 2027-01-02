@@ -186,3 +186,11 @@ ambulator_nexus_stelae_agere, since `_lapis_licet` moved there.
   never scaled: scaling an Atkinson pattern makes moire.
 - `addPresentedHandler` is missing from the simulator SDK, hence "the second
   frame completed" instead of "the first one presented".
+
+## 2027-01-01 (twelfth) - sounds as QOA
+
+`tools/ios/app.sh` packs `sonus` lines with `bin/qoa`, mono 24 kHz: 9.8 MB
+instead of 48 for the overworld's 22 files. Peaks are raised to 0.9 because
+the game evens loops by loudness and single calls by peak; `nox_hiemis`
+keeps its own level (the game's gain limit would be hit). It measures the
+same as the WAV packed before (-73.8 against -73.9 dB).
