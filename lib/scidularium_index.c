@@ -10,8 +10,8 @@
 #include <string.h>
 
 hic_manens constans character* constans LICITA_RADICIS[] = {
-    "lingua", "titulus", "fons", "fons_plenus", "folia", "corium",
-    "charta", NIHIL
+    "lingua", "titulus", "fons", "fons_plenus", "picturae", "folia",
+    "corium", "charta", NIHIL
 };
 hic_manens constans character* constans LICITA_PAGINAE[] = {
     "thema", NIHIL
@@ -302,6 +302,9 @@ scidularium_indicem_ex_textu (
         || (   stml_attributum_habet(r.elementum_radix, "fons_plenus")
             && !_viam_legere(index->causa, r.elementum_radix,
                 "fons_plenus", index->fons_plenus))
+        || (   stml_attributum_habet(r.elementum_radix, "picturae")
+            && !_viam_legere(index->causa, r.elementum_radix,
+                "picturae", index->picturae))
         || !_tres_numeros(index->causa, r.elementum_radix, "corium",
             index->corium)
         || !_tres_numeros(index->causa, r.elementum_radix, "charta",
@@ -356,4 +359,32 @@ scidularium_scidula (
     redde locus < index->paginarum * SCIDULARII_LOCULI
         ? &index->loculi[locus / SCIDULARII_LOCULI]
             [locus % SCIDULARII_LOCULI] : NIHIL;
+}
+
+b32
+scidularium_viam_picturae (
+    constans ScidulariumIndex* index,
+             constans Scidula* scidula,
+                          i32  numerus,
+                    character* via)
+{
+    i32 n = (i32)strlen(index->picturae);
+    i32 k;
+
+    via[ZEPHYRUM] = '\0';
+    si (   n == ZEPHYRUM || scidula->sensus[ZEPHYRUM] == '\0'
+        || n + strlen(scidula->sensus) + XVI > SCIDULARII_VIA)
+    {
+        redde FALSUM;
+    }
+    strcpy(via, index->picturae);
+    per (k = ZEPHYRUM; scidula->sensus[k] != '\0'; k++)
+    {
+        character c = scidula->sensus[k];
+
+        via[n++] = c == ' ' ? '-' : c >= 'A' && c <= 'Z'
+            ? (character)(c - 'A' + 'a') : c;
+    }
+    sprintf(via + n, "-%u.png", numerus);
+    redde VERUM;
 }

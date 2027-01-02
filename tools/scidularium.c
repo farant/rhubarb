@@ -632,6 +632,49 @@ _loci_texturas_solvere (
     s->temptatae[locus]                = FALSUM;
 }
 
+/* pictura cuius titulus verbo indicis respondet sponte apparet,
+ * etiam si index scidulam nondum inventam dicit: picturae catervatim
+ * veniunt */
+interior vacuum
+_picturas_quaerere (
+    constans Cursus* cursus,
+        Scidularium* s)
+{
+    character relativa[SCIDULARII_VIA + XXXII];
+    character tota[BIBLIOTHECA_RERUM_VIA_MAXIMA];
+    character via[SCIDULARII_VIA];
+          i32 locus;
+          i32 n;
+          i32 k;
+
+    per (locus = ZEPHYRUM; locus < LOCI; locus++)
+    {
+        Scidula* scidula = &s->index.loculi[locus
+            / SCIDULARII_LOCULI][locus % SCIDULARII_LOCULI];
+
+        per (n = I; n <= SCIDULARII_PICTURAE; n++)
+        {
+            si (!scidularium_viam_picturae(&s->index, scidula, n, via))
+            {
+                frange;
+            }
+            per (k = ZEPHYRUM; k < scidula->picturarum
+                && strcmp(scidula->picturae[k], via) != ZEPHYRUM; k++)
+            {
+            }
+            sprintf(relativa, PICTURARUM_SEDES "%s", via);
+            si (   k == scidula->picturarum && k < SCIDULARII_PICTURAE
+                && bibliotheca_rerum_invenire(&cursus->bibliotheca,
+                    BIBLIOTHECA_RERUM_COMMUNIA, relativa, NIHIL, tota,
+                    (i32)magnitudo(tota)))
+            {
+                strcpy(scidula->picturae[scidula->picturarum++], via);
+                scidula->status = SCIDULA_INVENTA;
+            }
+        }
+    }
+}
+
 /* clavis R: picturae mutatae sine novo cursu videntur */
 interior vacuum
 _picturas_relegere (
@@ -646,6 +689,7 @@ _picturas_relegere (
         {
             _loci_texturas_solvere(cursus, cursus->libri[b], k);
         }
+        _picturas_quaerere(cursus, cursus->libri[b]);
     }
 }
 
@@ -1910,7 +1954,7 @@ _libros_legere (
     constans character* latina = o->fontes[ZEPHYRUM]
         ? o->fontes[ZEPHYRUM] : VIA_LATINAE;
     character via[BIBLIOTHECA_RERUM_VIA_MAXIMA];
-    i32 k;
+          i32 k;
 
     per (k = ZEPHYRUM; k < LIBRI; k++)
     {
@@ -1944,6 +1988,7 @@ _libros_legere (
                 " from the repository root)\n", fons);
             redde FALSUM;
         }
+        _picturas_quaerere(cursus, s);
         (vacuum)liber_initiare(&s->liber, s->index.foliorum);
         s->pictus.liber       = &s->liber;
         s->pictus.latus       = k == ZEPHYRUM ? 0.0f : LATUS_ABSENTIS;

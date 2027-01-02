@@ -290,6 +290,7 @@ _sectio_index (
     ScidulariumIndex* iaponica = (ScidulariumIndex*)piscina_allocare(
         c->piscina, magnitudo(ScidulariumIndex));
      constans Scidula* s;
+            character  via[SCIDULARII_VIA];
                   i32  p;
                   i32  k;
 
@@ -319,6 +320,16 @@ _sectio_index (
             CREDO_LITERAE_AEQUALES(latina->loculi[p][k].id,
                 iaponica->loculi[p][k].id);
         }
+    }
+
+    CREDO_GRADUS("via picturae ex sensu");
+    CREDO_VERUM(scidularium_viam_picturae(latina, s, II, via));
+    CREDO_LITERAE_AEQUALES(via, "latina/latin-apple-2.png");
+    per (k = ZEPHYRUM; k < iaponica->paginarum * IV; k++)
+    {
+        s = scidularium_scidula(iaponica, k);
+        CREDO_VERUM(s->id[ZEPHYRUM] == '\0'
+            || scidularium_viam_picturae(iaponica, s, I, via));
     }
 
     CREDO_GRADUS("prava recusantur, causa dicta");

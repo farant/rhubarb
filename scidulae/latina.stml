@@ -1,33 +1,31 @@
 <!-- scidulae/latina.stml - scidulae linguae Latinae (lector
      lib/scidularium_index.c). Lineolae longarum ex Wiktionario
-     probatae, 2027-01-02. id sine lineolis est, idem ac in
+     probatae, 2027-01-02. Picturae non scribuntur:
+     picturae + sensus + -N.png si adest, scidula inventa est. id sine lineolis est, idem ac in
      linguae/latina. Ordo thematum idem ac in iaponica.stml. -->
 <scidularium lingua="latina" titulus="Lingua Latīna"
              fons="linguae/latina/latina.ttf" folia="6"
+             picturae="latina/latin-"
              corium="0.155 0.030 0.022" charta="0.945 0.910 0.835">
   <pagina thema="cibi">
     <scidula id="malum" scriptura="mālum" forma="mālum, mālī n."
              sensus="apple" status="inventa">
-      <pictura via="latina/latin-apple-1.png"/>
       <dictum scriptura="Mālum rubrum est." sensus="The apple is red."
               quis="placeholder"/>
     </scidula>
     <scidula id="carota" scriptura="carōta" forma="carōta, carōtæ f."
              sensus="carrot" status="inventa">
-      <pictura via="latina/latin-carrot-1.png"/>
       <dictum scriptura="Equus carōtam amat."
               sensus="The horse loves the carrot."
               quis="placeholder"/>
     </scidula>
     <scidula id="panis" scriptura="pānis" forma="pānis, pānis m."
              sensus="bread" status="inventa">
-      <pictura via="latina/latin-bread-1.png"/>
       <dictum scriptura="Amāsne pānem?" sensus="Do you like bread?"
               quis="a villager"/>
     </scidula>
     <scidula id="piscis" scriptura="piscis" forma="piscis, piscis m."
              sensus="fish" status="inventa">
-      <pictura via="latina/latin-fish-1.png"/>
       <dictum scriptura="Piscēs hodiē nōn veniunt."
               sensus="The fish are not coming today."
               quis="a villager"/>
@@ -36,14 +34,12 @@
   <pagina thema="animalia">
     <scidula id="melis" scriptura="mēlēs" forma="mēlēs, mēlis f."
              sensus="badger" status="inventa" lamina="verum">
-      <pictura via="latina/latin-badger-1.png"/>
       <dictum scriptura="Mēlēs sub terrā habitat."
               sensus="The badger lives under the ground."
               quis="placeholder"/>
     </scidula>
     <scidula id="corvus" scriptura="corvus" forma="corvus, corvī m."
              sensus="crow" status="inventa">
-      <pictura via="latina/latin-crow-1.png"/>
       <dictum scriptura="Corvī semper “crās” dīcunt."
               sensus="The crows always say “tomorrow”."
               quis="a villager"/>
@@ -58,95 +54,99 @@
   <pagina thema="tempestas">
     <scidula id="aqua" scriptura="aqua" forma="aqua, aquæ f."
              sensus="water" status="inventa">
-      <pictura via="latina/latin-water-1.png"/>
       <dictum scriptura="Aqua puteī frīgida est."
               sensus="The water of the well is cold."
               quis="a villager"/>
     </scidula>
     <scidula id="ignis" scriptura="ignis" forma="ignis, ignis m."
              sensus="fire" status="inventa" lamina="verum">
-      <pictura via="latina/latin-fire-1.png"/>
       <dictum scriptura="Ferrum igne mollītur."
               sensus="Iron is softened by fire." quis="the smith"/>
     </scidula>
     <scidula id="pluvia" scriptura="pluvia" forma="pluvia, pluviæ f."
              sensus="rain" status="inventa">
-      <pictura via="latina/latin-rain-1.png"/>
+      <dictum scriptura="Pluvia cadit." sensus="Rain is falling."
+              quis="a villager"/>
     </scidula>
     <scidula id="ventus" scriptura="ventus" forma="ventus, ventī m."
              sensus="wind" status="inventa">
-      <pictura via="latina/latin-wind-1.png"/>
+      <dictum scriptura="Ventus frīgidus est."
+              sensus="The wind is cold." quis="a villager"/>
     </scidula>
   </pagina>
   <pagina thema="natura">
     <scidula id="nox" scriptura="nox" forma="nox, noctis f."
              sensus="night" status="inventa" lamina="verum">
-      <pictura via="latina/latin-night-1.png"/>
       <dictum scriptura="Bonam noctem." sensus="Good night."
               quis="a villager"/>
     </scidula>
     <scidula id="flos" scriptura="flōs" forma="flōs, flōris m."
              sensus="flower" status="inventa">
-      <pictura via="latina/latin-flower-1.png"/>
       <dictum scriptura="Flōrēs aquam amant."
               sensus="Flowers love water." quis="the gardener"/>
     </scidula>
     <scidula id="glans" scriptura="glāns" forma="glāns, glandis f."
              sensus="acorn" status="inventa">
-      <pictura via="latina/latin-acorn-1.png"/>
       <dictum scriptura="Habēsne glandēs?"
               sensus="Do you have any acorns?" quis="a merchant"/>
     </scidula>
     <scidula id="antrum" scriptura="spēlunca"
              forma="spēlunca, spēluncæ f." sensus="cave"
              status="inventa">
-      <pictura via="latina/latin-cave-1.png"/>
+      <dictum scriptura="Sub corvīs spēlunca est."
+              sensus="Beneath the crows there is a cave."
+              quis="a villager"/>
     </scidula>
   </pagina>
   <pagina thema="oppidum">
     <scidula id="domus" scriptura="domus" forma="domus, domūs f."
              sensus="house" status="inventa">
-      <pictura via="latina/latin-house-1.png"/>
       <dictum scriptura="Hæc est domus mea."
               sensus="This is my house." quis="a villager"/>
     </scidula>
     <scidula id="ecclesia" scriptura="ecclēsia"
              forma="ecclēsia, ecclēsiæ f." sensus="church"
              status="inventa">
-      <pictura via="latina/latin-church-1.png"/>
       <dictum scriptura="Hæc est ecclēsia nostra."
               sensus="This is our church." quis="a villager"/>
     </scidula>
     <scidula id="porta" scriptura="porta" forma="porta, portæ f."
              sensus="gate" status="inventa">
-      <pictura via="latina/latin-gate-1.png"/>
+      <dictum scriptura="Hæc porta antīqua est."
+              sensus="This gate is ancient." quis="a villager"/>
     </scidula>
     <scidula id="puteus" scriptura="puteus" forma="puteus, puteī m."
              sensus="well" status="visa"
              umbra="communis/outline-well.png"/>
   </pagina>
   <pagina thema="viae">
-    <scidula id="via" status="ignota"/>
-    <scidula id="pons" scriptura="pōns" forma="pōns, pontis m."
-             sensus="bridge" status="inventa">
-      <pictura via="latina/latin-bridge-1.png"/>
+    <scidula id="via" scriptura="via" forma="via, viæ f."
+             sensus="road" status="ignota">
+      <dictum scriptura="Via longa est, sed bona."
+              sensus="The road is long, but good."
+              quis="the carter"/>
     </scidula>
+    <scidula id="pons" scriptura="pōns" forma="pōns, pontis m."
+             sensus="bridge" status="inventa"/>
     <scidula id="campana" scriptura="campāna"
              forma="campāna, campānæ f." sensus="bell"
-             status="inventa" lamina="verum">
-      <pictura via="latina/latin-bell-1.png"/>
+             status="inventa" lamina="verum"/>
+    <scidula id="epistula" scriptura="epistula"
+             forma="epistula, epistulæ f." sensus="letter"
+             status="ignota">
+      <dictum scriptura="Epistulam tibi nōn habeō."
+              sensus="I have no letter for you."
+              quis="the postman"/>
     </scidula>
-    <scidula id="epistula" status="ignota"/>
   </pagina>
   <pagina thema="instrumenta">
     <scidula id="ferrum" scriptura="ferrum" forma="ferrum, ferrī n."
              sensus="iron" status="inventa">
-      <pictura via="latina/latin-iron-1.png"/>
+      <dictum scriptura="Ferrum igne mollītur."
+              sensus="Iron is softened by fire." quis="the smith"/>
     </scidula>
     <scidula id="gladius" scriptura="gladius"
              forma="gladius, gladiī m." sensus="sword"
-             status="inventa">
-      <pictura via="latina/latin-sword-1.png"/>
-    </scidula>
+             status="inventa"/>
   </pagina>
 </scidularium>

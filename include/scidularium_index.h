@@ -3,6 +3,7 @@
  *
  *   <scidularium lingua="latina" titulus="Lingua Latina"
  *                fons="linguae/latina/latina.ttf" folia="6"
+ *                picturae="latina/latin-"
  *                corium="0.20 0.05 0.04" charta="0.93 0.89 0.80">
  *     <pagina thema="cibi">
  *       <scidula id="malum" scriptura="malum" forma="malum, mali n."
@@ -11,13 +12,18 @@
  *         <dictum scriptura="..." sensus="..." quis="..."/>
  *       </scidula>
  *
- * Pagina quaeque IV loculos habet, ordine; paginae ordine folia implent.
+ * Pagina quaeque IV loculos habet, ordine; paginae ordine folia
+ * implent.
  * Liber linguae cuiusque EUNDEM ordinem thematum habet.
  *
  * status:  inventa   scidula in loculo est
  *          visa      res visa est, scidula deest: imago pallida
  *                    (umbra="communis/umbra-ovis.png")
  *          ignota    loculus vacuus
+ * picturae: initium viarum. Picturae ex sensu quaeruntur: sensus
+ *          "bread" -> latina/latin-bread-1.png, -2 ... Quae adest
+ *          apparet, etiam si status scidulam nondum inventam dicit
+ * fons_plenus: fons totus in bibliotheca rerum (extra arborem)
  * pictura: plures eiusdem verbi unum loculum habent, prima ante
  * id:      verbum SINE lineolis longarum; scriptura lineolas habet
  * lectio:  Iaponice, sonus verbi (in tergo)
@@ -69,6 +75,8 @@ nomen structura {
     character fons[SCIDULARII_VIA];
     character fons_plenus[SCIDULARII_VIA];  /* in bibliotheca rerum;
                                              * "" aut absens: fons */
+    character picturae[SCIDULARII_VIA];     /* initium viarum: "" aut
+                                             * "latina/latin-" */
           f32 corium[III];              /* lux linearis */
           f32 charta[III];              /* sRGB, 0 .. 1 */
       Scidula loculi[SCIDULARII_PAGINAE][SCIDULARII_LOCULI];
@@ -98,5 +106,15 @@ constans Scidula*
 scidularium_scidula (
     constans ScidulariumIndex* index,
                           i32  locus);
+
+/* via picturae  (I ..) scidulae ex sensu Anglico:
+ * picturae + "bread" + "-1.png". @via: SCIDULARII_VIA octeti. Vocans
+ * quaerit an adsit. FALSUM: index initium non dat aut scidula sensum */
+b32
+scidularium_viam_picturae (
+    constans ScidulariumIndex* index,
+             constans Scidula* scidula,
+                          i32  numerus,
+                    character* via);
 
 #endif /* SCIDULARIUM_INDEX_H */
