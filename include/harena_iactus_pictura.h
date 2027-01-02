@@ -37,7 +37,8 @@ harena_iactus_locare (
 
 /* persona lusoris ad unitates mundi: figura domi facta (heros.h) arcum
  * ibi tenet ubi corpus eius sinit (heros_tractus.h), mensura semel
- * capta dum statua eadem est; ceterae ubi semper */
+ * capta dum forma eadem est (imago alba laesi non iterum metitur);
+ * ceterae ubi semper */
 vacuum
 harena_iactus_picturam_figurae (
     HarenaIactusPictura* p,

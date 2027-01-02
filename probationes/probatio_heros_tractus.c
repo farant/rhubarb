@@ -9,6 +9,7 @@
 #include "heros_motus.h"
 #include "heros_procyon.h"
 #include "heros_sagittarius.h"
+#include "harena_iactus_pictura.h"
 #include "heros_tractus.h"
 #include "heros_vulpes.h"
 #include "motus_acta.h"
@@ -192,9 +193,51 @@ _sectio_aliena (
         + 0.001f);
 }
 
+/* laesus albus fulget: statua alia, forma eadem. Iterum mensus ludus
+ * ter decimam secundae partem stabat */
+interior vacuum
+_sectio_alba (
+    CredoContextus* ctx)
+{
+                 Statua* s = heros_vulpes(piscina_suitae);
+                 Statua  alba;
+                 Statua  alia;
+    HarenaIactusPictura* p = harena_iactus_pictura_creare(
+        piscina_suitae);
+           HarenaIactus* i = (HarenaIactus*)piscina_allocare(
+               piscina_suitae, magnitudo(HarenaIactus));
+             HerosArcus a;
+                    f32 locus[III];
+
+    (vacuum)ctx;
+    CREDO_NON_NIHIL(p);
+    CREDO_NON_NIHIL(i);
+    CREDO_VERUM(heros_motus_addere(s, piscina_suitae));
+    memset(i, ZEPHYRUM, magnitudo(*i));
+    i->agitur                         = VERUM;
+    i->lusores[ZEPHYRUM].gerit        = VERUM;
+    i->lusores[ZEPHYRUM].manus.telum  = TELUM_ARCUS;
+    harena_iactus_picturam_figurae(p, ZEPHYRUM, s, 1.0f);
+    a = harena_iactus_arcum_invenire(p, i, ZEPHYRUM, 0.0f);
+    CREDO_VERUM(a.tractus.valet);
+    CREDO_GRADUS("forma eadem: non metitur (mensa nihil valeret)");
+    alba          = *s;
+    alba.nodorum  = ZEPHYRUM;
+    harena_iactus_picturam_figurae(p, ZEPHYRUM, &alba, 1.0f);
+    a = harena_iactus_arcum_invenire(p, i, ZEPHYRUM, 0.0f);
+    CREDO_VERUM(a.tractus.valet);
+    CREDO_GRADUS("forma alia: metitur");
+    alia             = alba;
+    alia.positiones  = locus;
+    harena_iactus_picturam_figurae(p, ZEPHYRUM, &alia, 1.0f);
+    a = harena_iactus_arcum_invenire(p, i, ZEPHYRUM, 0.0f);
+    CREDO_FALSUM(a.tractus.valet);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "figurae", _sectio_figurae, NIHIL, NIHIL, NIHIL, NIHIL },
     { "aliena", _sectio_aliena, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "alba", _sectio_alba, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }
 };
 
