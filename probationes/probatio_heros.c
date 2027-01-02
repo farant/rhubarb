@@ -3,6 +3,7 @@
 #include "credo.h"
 #include "heros.h"
 #include "heros_motus.h"
+#include "heros_pannus.h"
 #include "heros_plagula.h"
 #include "heros_cunicula.h"
 #include "heros_salamandra.h"
@@ -127,6 +128,26 @@ _sectio_cycli (
     CREDO_VERUM(heros_motus_ictus(s, _cyclus(s, "attack_1")) > 0.1f);
     CREDO_VERUM(heros_motus_ictus(s, _cyclus(s, "walk")) < 0.0f);
     CREDO_VERUM(heros_motus_ictus(s, -I) < 0.0f);
+    CREDO_GRADUS("syrma: quando solum sub corpore deest");
+    per (k = ZEPHYRUM; k <= (i32)MUNDUS_STATUS_EMERGIT; k++)
+    {
+        MundusCorpus corpus;
+                 b32 aerius;
+
+        si (   k == MUNDUS_STATUS_SALIT || k == MUNDUS_STATUS_VOLVIT
+            || k == MUNDUS_STATUS_ICIT)
+        {
+            perge;
+        }
+        memset(&corpus, ZEPHYRUM, magnitudo(corpus));
+        corpus.status  = (s32)k;
+        aerius         = k == MUNDUS_STATUS_CADIT
+            || k == MUNDUS_STATUS_NATAT || k == MUNDUS_STATUS_FLUITAT
+            || k >= MUNDUS_STATUS_PREHENDIT;
+        CREDO_VERUM(!heros_pannus_sine_solo(s, mundus_corporis_cyclus(
+            &corpus, &f)) == !aerius);
+    }
+    CREDO_AEQUALIS_S32(mundus_corporis_cyclus(NIHIL, &f), -I);
 }
 
 /* ossa non extenduntur; pes humum non penetrat; circulus clauditur */

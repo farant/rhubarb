@@ -34,3 +34,12 @@ back; cape (draped collar, long train) as built.
 - Neck bend above about 25 degrees together with a low trunk parts the braid
   from the head; bend the trunk instead.
 - Cloth about 0.4 ms per frame on the mini (four gown panels and the cape).
+
+## 2027-01-01 - the train in the open world
+
+The dungeon told the cloth when the floor is missing (`pannus_lusoris_suspendere`
+with `heros_pannus_sine_solo`), the walker never did, so the train would have
+kept its lying shape in the air and in water. The walker does not pick the move
+itself, `mundus_corpus_locare` does; `mundus_corporis_cyclus` (mundus_forma) now
+says which one it is. Climbing with the grappling and flying take over the pose
+afterwards, so those two are asked separately in `_corpus_locare`.
