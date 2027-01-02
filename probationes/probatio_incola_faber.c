@@ -20,7 +20,7 @@
 /* oppidum_munia_statua.c: incudis summum, et quantum medium eius a
  * pedibus stantis absit (munia.c) */
 #define INCUS_SUMMA   0.85f
-#define INCUS_ANTE    0.686f
+#define INCUS_ANTE    0.811f
 
 /* vicus fictus cum ferraria in locis duabus ianuarum */
 interior b32
@@ -123,14 +123,14 @@ _sectio_vita (
     CREDO_AEQUALIS_I32(mali, ZEPHYRUM);
 }
 
-/* heros_salamandra.c: facies mallei 0.60 supra manum, 0.265 ante */
+/* heros_salamandra.c: facies mallei 0.60 supra manum, 0.265 retro */
 interior StereometriaVector
 _facies_mallei (
     constans StereometriaMatrix* m,
                             f32  scala)
 {
     redde stereometria_punctum_transformare(m[HEROIS_BACULUM],
-        stereometria_vector(0.0f, 0.60f * scala, 0.265f * scala),
+        stereometria_vector(0.0f, 0.60f * scala, -0.265f * scala),
         NIHIL);
 }
 
@@ -185,7 +185,7 @@ _sectio_figura (
         StereometriaVector p;
         StereometriaVector q;
 
-        a.tempus = 1.5f + 0.85f * (f32)k;
+        a.tempus = 1.52f + 0.9f * (f32)k;
         incola_fabrum_ponere(&f, &a, m);
         p = _facies_mallei(m, mensurae.scala);
         q = _solea(m, mensurae.scala);
@@ -211,7 +211,7 @@ _sectio_figura (
         imprimere("  solea %.3f %.3f %.3f\n", (duplex)q.x, (duplex)q.y,
             (duplex)q.z);
         CREDO_VERUM(q.y > 0.91f && q.y < 1.05f);
-        CREDO_VERUM(q.z > 0.55f && q.z < 0.85f);
+        CREDO_VERUM(q.z > 0.66f && q.z < 0.94f);
     }
 
     CREDO_GRADUS("ambulantis pes in terra haeret");

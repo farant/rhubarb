@@ -1668,8 +1668,8 @@ _lacertum (
     _pugnum(f, latus, P_CUTIS, &regiones[I]);
 }
 
-/* malleus fabrilis: caput ad summum, malleoli facies plana ante,
- * acies retro */
+/* malleus fabrilis: caput ad summum, facies plana qua ferit retro,
+ * acies ante */
 interior vacuum
 _malleum (
      IncolaFabrica* f,
@@ -1693,8 +1693,9 @@ _malleum (
     _virgam(f, nodus, P_LIGNUM, s, HASTA, RADII, VI, VIII);
     per (k = ZEPHYRUM; k < VIII; k++)
     {
-        a[k].centrum  = _in_sede(s, 0.60f, 0.0f, CAPUT[k][ZEPHYRUM]);
-        a[k].u        = stereometria_scalare(s->b, CAPUT[k][II]);
+        a[k].centrum  = _in_sede(s, 0.60f, 0.0f,
+            -CAPUT[k][ZEPHYRUM]);
+        a[k].u        = stereometria_scalare(s->b, -CAPUT[k][II]);
         a[k].v        = stereometria_scalare(s->a, CAPUT[k][I]);
         a[k].dentes   = 0.0f;
     }
