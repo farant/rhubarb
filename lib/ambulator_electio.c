@@ -136,6 +136,25 @@ _creationem_aperire (
     _fenestras_sequi(e);
 }
 
+/* nullum sanum: servatum primum quod legi non potest, ne homo sine causa
+ * cognita de novo incipiat. Quae alius ludus tenet sana sunt: illis
+ * "New character" eligitur, id est numerus */
+interior i32
+_illegibile_primum (
+    constans AmbulatorServata* s)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < s->numerus; k++)
+    {
+        si (s->servata[k].visum.status != LUDUS_SERVATUS_OCCUPATUS)
+        {
+            redde k;
+        }
+    }
+    redde s->numerus;
+}
+
 b32
 ambulator_electio_aperire (
       AmbulatorElectio* e,
@@ -169,9 +188,7 @@ ambulator_electio_aperire (
     }
     si (e->electa >= e->servata.numerus)
     {
-        /* nullum sanum: servatum primum, non "New character", ne homo
-         * sine causa cognita de novo incipiat */
-        e->electa = ZEPHYRUM;
+        e->electa = _illegibile_primum(&e->servata);
     }
     _fenestras_sequi(e);
     si (e->servata.numerus == ZEPHYRUM)
