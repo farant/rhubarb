@@ -1,7 +1,6 @@
-/* ambulator_nexus_electio.h - INDEX PERSONARUM: optiones initii
+/* ambulator_nexus_electio.h - INDEX PERSONARUM et hortus lapidum
  *
- * (project-specs/ambulator-divisio.md: pars haec ludi ambulatoris;
- * functiones eius ex tools/ambulator.c huc migrant)
+ * (project-specs/ambulator-divisio.md: pars ludi ambulatoris)
  *
  * -electio N     INITIUM LUDI: I index personarum servatarum ante
  *                mundum (persona nova ibi creatur; Menu aut Esc ex
@@ -24,7 +23,12 @@
 /* <aedilis corpus="lib/ambulator_nexus_electio.c"/> */
 
 #include "latina.h"
+#include "eventus.h"
+#include "moderamen.h"
 #include "optiones_ludi.h"
+
+structura Cursus;
+structura Optiones;
 
 nomen structura {
                    s64  electio;  /* -I ordinarie */
@@ -42,5 +46,75 @@ b32
 ambulator_nexus_electio_perficere (
     OptionesElectionis* o,
          OptionesCausa* causa);
+
+/* INITIUM LUDI claves et notitias omnes capit dum patet; ligamina
+ * eadem ac tabellae artium. Redde: VERUM si captum est */
+b32
+ambulator_nexus_electio_clavem (
+    structura Cursus* cursus,
+    constans Eventus* e);
+
+b32
+ambulator_nexus_electio_notitiam (
+             structura Cursus* cursus,
+    constans ModeramenNotitia* n);
+
+/* cum index patet, persona per claves [ ] non mutatur: servati est */
+b32
+ambulator_nexus_electio_clavem_tacere (
+    constans structura Cursus* cursus,
+             constans Eventus* e);
+
+/* figura a homine electa; ignota (servatum vetus): ut erat */
+vacuum
+ambulator_nexus_electio_personam_ponere (
+      structura Cursus* cursus,
+    constans character* titulus);
+
+/* mundus ut initio: limaces, vita, tabernae. Diem _diem_reddere
+ * ponit */
+vacuum
+ambulator_nexus_electio_mundum_renovare (
+               structura Cursus* cursus,
+    constans structura Optiones* optiones);
+
+/* index patet: quae tenentur ictus non sunt */
+vacuum
+ambulator_nexus_electio_monstrare (
+      structura Cursus* cursus,
+    constans character* via);
+
+/* e mundo in indicem: servatum conditum est et liberum */
+vacuum
+ambulator_nexus_electio_redire (
+    structura Cursus* cursus);
+
+/* persona in mundum alium it quam qui patet: cursus finiendus. FALSUM:
+ * idem mundus */
+b32
+ambulator_nexus_electio_mundum_mutare (
+    structura Cursus* cursus);
+
+/* post mundum et pictricem paratam. Index sine pictrice monstrari non
+ * potest: tum novissima persona statim luditur */
+vacuum
+ambulator_nexus_electio_incipere (
+    structura Cursus* cursus);
+
+vacuum
+ambulator_nexus_electio_hortum_e_mundo (
+    structura Cursus* cursus);
+
+/* sub velo nigro: servatum personae electae aperitur, hortus lapidum
+ * eius patet. Cum -kana hortus litteras quoque additas monstrat, sed
+ * tum nihil horti servatur */
+vacuum
+ambulator_nexus_electio_hortum_intrare (
+    structura Cursus* cursus);
+
+vacuum
+ambulator_nexus_electio_hortum_agere (
+    structura Cursus* cursus,
+                  s64 ms);
 
 #endif /* AMBULATOR_NEXUS_ELECTIO_H */
