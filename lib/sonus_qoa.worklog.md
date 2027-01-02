@@ -49,3 +49,18 @@ game does not change.
 - Signal over noise: 17 to 46 dB. Lowest: nox_hiemis 17 (21 after
   -apex), frondes 22, folia_cadentia 23. These are wind and leaves,
   where the noise hides under the sound itself.
+
+## 2027-01-01 - the overworld uses it
+
+Fran heard practically no difference in the blind test and said go, with
+the originals kept. `tools/soni_comprimere.sh` writes FONS.qoa beside
+FONS.wav; the games take the QOA first.
+
+Compared through the game's own loader: same loop lengths, same number
+of voices, 23 to 49 dB signal over noise, except nox_hiemis 17. That one
+is so quiet that the game's amplification reaches its limit of 100.
+Raised to peak 0.9 like the others it came out about 15 dB louder than
+the original, so it keeps its own level.
+
+Hidden run of the overworld on the Mac mini with a folder that had no
+WAV: 22 of 22 sounds found, loops at the same loudness as from the WAV.
