@@ -125,7 +125,8 @@ _sectio_lectionis (
 {
     hic_manens constans character* PRAVAE[] = {
         "0 1 0 0 0", "2 0 0 0 0 1", "0 0 0 0 0 0", "preme Q",
-        "clavis nihil", "clavis f0", "clavis f13", "ambula porta", "ambula 3 porta", "salta",
+        "clavis nihil", "clavis f0", "clavis f13",
+        "ambula porta", "ambula 3 porta", "salta",
         "exspecta numerus = 1", "exspecta numerus == 1 2",
         "proba numerus ? 1", "imago", "statio", "curre porta 3" };
              Piscina* piscina = _piscina();
