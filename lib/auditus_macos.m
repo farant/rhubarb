@@ -16,7 +16,13 @@
  * Romani) capita Apple alioquin corrumpunt */
 #include "postulata_macos.h"   /* PRIMUM: ante capita Apple */
 #include <AudioToolbox/AudioToolbox.h>
+#include <TargetConditionals.h>
+#if TARGET_OS_IPHONE
+#import <UIKit/UIKit.h>
+#import <AVFAudio/AVFAudio.h>
+#else
 #include <CoreAudio/CoreAudio.h>
+#endif
 #include <string.h>
 
 #include "auditus.h"
@@ -80,6 +86,98 @@ _reddere (
     redde noErr;
 }
 
+
+#if TARGET_OS_IPHONE
+
+    /* ==================================================
+     * SESSIO iOS - sonus cum systemate convenit
+     *
+     * Ambient: clavis silentii paretur, musica aliena non silet.
+     * Sonus sistitur in tergo et cum systema interpellat (vocatio);
+     * cum applicatio in frontem redit, iterum incipit. Nuntii in filo
+     * principali veniunt.
+     * ================================================== */
+
+@interface AuditusCustos : NSObject
+@end
+
+hic_manens AuditusCustos* auditus_custos = nil;
+
+interior b32
+_sessionem_aperire (
+    vacuum)
+{
+    AVAudioSession* sessio = [AVAudioSession sharedInstance];
+
+    (vacuum)[sessio setPreferredSampleRate:(duplex)SONUS_FREQUENTIA
+        error:NULL];
+    redde [sessio setCategory:AVAudioSessionCategoryAmbient error:NULL]
+        && [sessio setActive:YES error:NULL];
+}
+
+@implementation AuditusCustos
+- (void)sistere:(NSNotification*)nuntius {
+    (vacuum)nuntius;
+    si (auditus_apertum)
+    {
+        (vacuum)AudioOutputUnitStop(auditus_unitas);
+    }
+}
+
+- (void)resumere:(NSNotification*)nuntius {
+    (vacuum)nuntius;
+    si (auditus_apertum && _sessionem_aperire())
+    {
+        (vacuum)AudioOutputUnitStart(auditus_unitas);
+    }
+}
+
+- (void)interpellatio:(NSNotification*)nuntius {
+    NSNumber* genus = [[nuntius userInfo]
+        objectForKey:AVAudioSessionInterruptionTypeKey];
+
+    si ([genus unsignedIntegerValue] == AVAudioSessionInterruptionTypeEnded)
+    {
+        [self resumere:nuntius];
+    }
+}
+@end
+
+interior vacuum
+_custodem_ponere (
+    vacuum)
+{
+    NSNotificationCenter* centrum = [NSNotificationCenter defaultCenter];
+
+    auditus_custos = [[AuditusCustos alloc] init];
+    [centrum addObserver:auditus_custos selector:@selector(sistere:)
+        name:UIApplicationDidEnterBackgroundNotification object:nil];
+    [centrum addObserver:auditus_custos selector:@selector(resumere:)
+        name:UIApplicationDidBecomeActiveNotification object:nil];
+    [centrum addObserver:auditus_custos selector:@selector(interpellatio:)
+        name:AVAudioSessionInterruptionNotification object:nil];
+}
+
+interior vacuum
+_custodem_tollere (
+    vacuum)
+{
+    [[NSNotificationCenter defaultCenter] removeObserver:auditus_custos];
+    [auditus_custos release];
+    auditus_custos = nil;
+}
+
+interior i32
+_latentiam_computare (
+    vacuum)
+{
+    AVAudioSession* sessio = [AVAudioSession sharedInstance];
+
+    redde (i32)(([sessio outputLatency] + [sessio IOBufferDuration])
+        * (f64)SONUS_FREQUENTIA + 0.5);
+}
+
+#else
 
     /* ==================================================
      * LATENTIA - quadra instrumenti in quadra nostra
@@ -149,6 +247,8 @@ _latentiam_computare (
                 + unitatis * (Float64)SONUS_FREQUENTIA + 0.5);
 }
 
+#endif /* TARGET_OS_IPHONE */
+
 
     /* ==================================================
      * INTERFACIES PUBLICA
@@ -183,9 +283,19 @@ auditus_aperire (
         redde FALSUM;
     }
 
+#if TARGET_OS_IPHONE
+    si (!_sessionem_aperire())
+    {
+        redde FALSUM;
+    }
+#endif
     memset(&descriptio, ZEPHYRUM, magnitudo(descriptio));
     descriptio.componentType         = kAudioUnitType_Output;
+#if TARGET_OS_IPHONE
+    descriptio.componentSubType      = kAudioUnitSubType_RemoteIO;
+#else
     descriptio.componentSubType      = kAudioUnitSubType_DefaultOutput;
+#endif
     descriptio.componentManufacturer = kAudioUnitManufacturer_Apple;
     componens = AudioComponentFindNext(NIHIL, &descriptio);
     si (componens == NIHIL
@@ -234,6 +344,9 @@ auditus_aperire (
         redde FALSUM;
     }
     auditus_apertum = VERUM;
+#if TARGET_OS_IPHONE
+    _custodem_ponere();
+#endif
     redde VERUM;
 }
 
@@ -245,6 +358,9 @@ auditus_claudere (
     {
         redde;
     }
+#if TARGET_OS_IPHONE
+    _custodem_tollere();
+#endif
     /* AudioOutputUnitStop synchronum est: reditus currens finitur
      * antequam redit - post hoc mixtura iterum vocantis */
     (vacuum)AudioOutputUnitStop(auditus_unitas);

@@ -126,6 +126,8 @@ nomen structura {
              LapisManus manus;
                Ligamina ligamina;
                     b32 baculo;
+                    b32 per_digitum;      /* bullae in vitro: claves
+                                           * non nominantur */
     /* pictura ultima, ad quam mus refertur */
            StatuaOculus  oculus;
                     b32  oculus_notus;

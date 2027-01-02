@@ -62,6 +62,7 @@ nomen structura {
                     f32  mundi;        /* secundae: flammae, cycli */
     /* quaestio */
                     b32 per_moderamen;
+                    b32 per_digitum;   /* vocans ponit */
                     b32 baculus_tentus;
                     i32 bullae;
                     b32 confirmata;

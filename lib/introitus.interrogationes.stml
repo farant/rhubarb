@@ -1,0 +1,20 @@
+<interrogationes unitas="introitus">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how does a windowed program run on iOS when UIKit owns main?
+    <responsum symbolum="introitus_currere" via="tools/harena.c">Keep the program in a function with the signature of main
+      and call introitus_currere(argc, argv, fn) from main. On macOS it just
+      calls fn. On iOS it starts UIKit first and then runs fn, so the
+      game keeps its own loop.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="ubi">
+    <quaestio! (>where do relative paths and saves go on the phone?
+    <responsum symbolum="introitus_currere" via="tools/ios/ludi/harena.txt">Current directory and HOME are both Library/Application
+      Support in the app container, so build/harena/... is kept and backed
+      up. Files listed in tools/ios/ludi/NAME.txt are copied into the app;
+      RHUBARB_ASSETS points at them. Default arguments come from the same
+      list and are used only when the app starts without any.</responsum>
+  </interrogatio>
+
+</interrogationes>

@@ -97,8 +97,12 @@ What a game opens at the start, and its controls.
 
 | Module | What it is for | Start with |
 |---|---|---|
+| `introitus` | Starts the game from `principale`. On the iPhone it waits for the system to give a window, then runs the same function. | `redde introitus_currere(argc, argv, _ludus);` |
 | `proscaenium` | Opens window, graphics and gamepad in the right order, and closes them again. | `proscaenium_fenestram_aperire(&p, piscina, &configuratio)` |
 | `ligamina` | Binds keys and buttons to named actions: held, or just pressed. | `ligamina_ictum(&l, ACTIO_SALIT)` |
+| `baculus_digiti` | A stick under one finger on a touch screen: it starts where the finger lands, a drag steers, a short tap is reported apart. | `baculus_digiti_legere(&b, &dextrorsum, &deorsum)` |
+| `moderamen_tactile` | An on-screen gamepad: a stick and buttons under the fingers that report like a real gamepad, so a game's gamepad controls work on a touch screen. | `moderamen_tactile_eventum_accipere(&m, &event, width, height)`, then `moderamen_tactile_haurire(&m, time, &notice)` |
+| `moderamen_tactile_pictura` | Draws the on-screen gamepad over the game. | `moderamen_tactile_picturam_pingere(&p, &m, width, height, piscina)` |
 
 ### `initia ludi`
 
@@ -610,6 +614,7 @@ that file follows.
 | `vultus_lusoris` | Turns the head of the player's figure to whoever is talking, smoothly and within its neck limits. | `vultus_lusoris_aptare(v, tituli, ms, &oculi, &l)` |
 | `otium_lusoris` | After the player has stood still a while, plays one of the character's own idle moves, never the same twice in a row, and stops at once without a jump. | `otium_lusoris_aptare(o, ms, vacat, &l)` |
 | `manus_lusoris` | Lets the player's figure reach for a thing in the world, such as a door handle: the hand goes there smoothly and the elbow follows. | `manus_lusoris_aptare(m, tituli, ms, 0, &ansa, &l)` |
+| `lucerna_lusoris` | The lantern a figure carries really gives light at night, without casting shadows: one row per figure that has one. | `lucernam_lusoris_accendere(&q, nox, secundae, &lux)` |
 
 ### `sagittarius`
 
@@ -937,6 +942,7 @@ Bells, computed as sums of fading tones: no recordings. A bell is a line in `mus
 | `sonus_brevis` | Plays one short sound: a jump, a coin, a landing. | `sonus_brevis_sonare(&s, &nummus, 1.0f, 0.0f)` |
 | `sonus_musicus` | Plays a piece of music from the song book while the game runs, in a loop, and fades when the place changes. | `sonus_musicus_petere(&m, "fodina")` |
 | `sonus_perpetuus` | A sound that lasts as long as something happens, such as wheels on a rail. | `sonus_perpetuus_ponere(&p, 0.5f, 0.0f)` |
+| `sonus_plagula` | Finds the file of a named sound, QOA or WAV (the QOA wins when both are there; the WAV is the original), and reads either. | `sonus_plagulam_invenire(&bibliotheca, "ventus", NIHIL, via, mensura)` |
 | `sonus_ignis` | A burning fire you can hear: a low murmur without end and wood that crackles at random. Falls silent by itself when the game stops asking for it. | `sonus_ignis_ponere(&ignis, 0.8f, 0.0f)` |
 
 ### `soni_ludi`
@@ -1355,6 +1361,7 @@ The walker itself.
 | `ambulator_nexus_pugna` | Start options of one feature: fighting. The feature's functions move here from tools/ambulator.c. | `ambulator_nexus_pugna_optiones(&options)` |
 | `ambulator_nexus_aliger` | Start options of one feature: the flying machine. The feature's functions move here from tools/ambulator.c. | `ambulator_nexus_aliger_optiones(&options)` |
 | `ambulator_nexus_scansio` | Start options of one feature: climbing. The feature's functions move here from tools/ambulator.c. | `ambulator_nexus_scansio_optiones(&options)` |
+| `ambulator_nexus_tactus` | Connects the on-screen buttons to the walker: which set fits what the character does now, a tap on the command wheel, the phone's speed log. Option -tactus. | `ambulator_nexus_tactus_curare(cursus)`, `ambulator_nexus_tactus_eventum(cursus, &e)` |
 | `ambulator_nexus_unda` | Start options of one feature: rings for the earth wave. The feature's functions move here from tools/ambulator.c. | `ambulator_nexus_unda_optiones(&options)` |
 | `ambulator_nexus_charta` | Start options of one feature: the map. The feature's functions move here from tools/ambulator.c. | `ambulator_nexus_charta_optiones(&options)` |
 | `ambulator_nexus_persona` | Start options of one feature: feet and loose cloth. The feature's functions move here from tools/ambulator.c. | `ambulator_nexus_persona_optiones(&options)` |
@@ -1413,6 +1420,7 @@ The walker itself.
 | `ambulator_vicani` | Puts villagers into the hill town of the walker (20 with -oppidum 1; -vicani 0 for none). | `ambulator_vicanos_parare(&v, piscina, &locus, munia, semen, 20)` |
 | `ambulator_vallis` | Makes the big granite shapes of the test valley, several at once, and places them. | `ambulator_vallem_gignere(&locus, -1, piscina, NIHIL, NIHIL)` |
 | `ambulator_sermones` | Lets the villagers of the walker speak: badgers Japanese, crows Latin. | `ambulator_sermones_parare(&a, vita, semen, argv[0], pictrix, piscina)` |
+| `ambulator_tactus` | On-screen buttons for the walker on a phone. Which ones are there depends on what you are doing (walking, surfing, flying, climbing, wheel, map, menus); also the log it keeps there: frame rate, memory, heat. | `ambulator_tactum_modum_ponere(&t, &status)`, `ambulator_tactum_haurire(&t, now, &notice)` |
 | `ambulator_fumaria` | Which chimney of the hill town smokes at which hour: bakery before dawn, smithy while working, homes toward evening (-fumaria 0 for none). | `ambulator_fumaria_curare(&f, hora, x, z, ventus, ms)` |
 | `ambulator_lapides` | Real stones on the town houses nearest to the eye: built by a worker, given back when far. | `ambulator_lapides_curare(&a, opifices, sp, eye)`, then `ambulator_lapides_locare(&a, index)` |
 | `ambulator_puteus` | The town well's bucket and rope: down, filled and up again in time with the hands of the villager who draws water. | `ambulator_puteum_gradui(&p, vita, seconds)`, then `ambulator_puteum_locare(&p, eye, index)` |
@@ -1609,7 +1617,12 @@ down, so `-solum 7` is the battlefield.
 | `harena_descensus` | One visit to the dungeon: floors in order, falls, the way back out. Knows no window, so another game can run it. | `harena_descensus_gradi(&d, &pugna, &mores, voluntates, dimidium)` |
 | `harena_descensus_pictura` | Picture and sound for that visit: decides which place is drawn now. | `harena_descensus_picturam_locare(&dp, &d)` |
 | `harena_gigas_pictura` | The boss's mossy room, dust, shaking and camera; the golem itself is drawn by gigas_pictura. | `harena_gigas_pictura_creare(piscina, &gigas_glb, &saxum_glb)` |
+| `harena_reditus` | Saves a dungeon run at the start of each floor and starts that same floor again. | `harena_reditus_agere(&saved, &descent, &fight, &rules)` |
+| `harena_personae` | Keeps up to eight dungeon characters, each with its own figure, name, skills and run. The first one is the folder older versions already used. | `harena_personam_creare(&p, figure, "Hazel", &slot, piscina)` |
+| `harena_electio` | The list of those characters: choose, create, put away, by touch, keys or gamepad. | `harena_electio_aperire(&e, "build/harena", piscina)`, then `harena_electio_curare(&e, &ligamina, piscina)` each step |
 | `harena_sedes` | Decides which gamepad belongs to which player. | `harena_sedes_accipere(&sedes, &notitia, VERUM)` |
+| `harena_tactus` | Which on-screen buttons the dungeon shows when, and its hints reworded for fingers. | `harena_tactus_bullae(HARENA_TACTUS_LUDUS, &count)` |
+| `harena_tactus_descensus` | Which of those buttons the descent needs right now; the dungeon and the walker's caves share it. | `harena_tactus_descensus(&descent, &fight)` |
 | `harena_merces` | Joins `merces` to the dungeon: buying, what is kept after a fall, the golem's reward, all numbers as settings. | `harena_merces_ante` before and `harena_merces_post` after `harena_hypogeum_gradi` |
 | `harena_merces_pictura` | Draws the camp, the merchant, wares, acorns and pets, all built from code. | `harena_merces_locare(mp, &merces, &h, index, mundi)` |
 | `harena_merces_scriptura` | Writes the acorn count, dash charges, prices and messages. | `harena_merces_scribere(&merces, &mores, &pugna, tabula, piscina, VERUM)` |
@@ -1659,7 +1672,7 @@ Its sounds are made by the code; there are no sound files.
 | `vorago_pictura` | Draws the level, the hole and its shaft, and the ghost. | `vorago_pictura_pingere(pictura, index, sp, &ludus, &prior, pars, &umbra, lapsus, latitudo, altitudo, NIHIL)` |
 | `vorago_oculus` | The camera that looks at the level, falls through the hole and looks at the pile. | `vorago_oculus(&mores, x, z, distantia)` |
 | `vorago_sagitta` | An arrow at the edge of the screen to the last things, when none is in view. | `vorago_sagittam_quaerere(&ludus, &oculus, latitudo, altitudo, &area, &sagitta)` |
-| `vorago_fenestra` | The window and which key does what. | `vorago_fenestra_aperire(&f, piscina, "Vorago", latitudo, altitudo, FALSUM, VERUM)` |
+| `vorago_fenestra` | The window, which key does what, and one-finger steering. | `vorago_fenestra_aperire(&f, piscina, "Vorago", latitudo, altitudo, FALSUM, VERUM)` |
 | `vorago_tabella` | The large buttons for choosing a level, pausing, ghost, sound and going on: the same for a finger, the mouse, keys and gamepad. | `vorago_tabellam_electionis(&tabella, tituli, optima, numerus, campus)` |
 | `vorago_tempora` | Best time per level, the recording of the best run, and the ghost and sound settings, kept in a saved game. | `vorago_tempora_addere(&tempora, campus, gradus, hora, acta, &servatum)` |
 | `vorago_soni` | Which sounds a step of the game makes, how loud and from which side, and the sounds themselves, made from numbers. Opens no sound device. | `vorago_soni_ludi(&auris, &ludus, iussa)` |

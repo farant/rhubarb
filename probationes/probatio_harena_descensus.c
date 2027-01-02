@@ -8,6 +8,7 @@
 #include "gigas_mores.h"
 #include "harena_descensus.h"
 #include "harena_mores.h"
+#include "harena_reditus.h"
 #include "piscina.h"
 #include "pugna_mores.h"
 #include <stdio.h>
@@ -1001,7 +1002,85 @@ _sectio_dolia (
     CREDO_AEQUALIS_I32(discrepant, ZEPHYRUM);
 }
 
+/* quodque genus soli: captum, scriptum, lectum, iterum inceptum idem
+ * est, et infra idem ordo sequitur */
+interior vacuum
+_sectio_reditus (
+    CredoContextus* c)
+{
+    hic_manens constans HarenaDescensusLocus LOCI[] = {
+        HARENA_DESCENSUS_HYPOGEUM, HARENA_DESCENSUS_SALTUS,
+        HARENA_DESCENSUS_CARRUS, HARENA_DESCENSUS_VORAGO,
+        HARENA_DESCENSUS_BELLUM, HARENA_DESCENSUS_TURBA
+    };
+    character textus[HARENA_REDITUS_TEXTUS];
+    character iterum[HARENA_REDITUS_TEXTUS];
+          i32 k;
+
+    (vacuum)c;
+    per (k = ZEPHYRUM; k < (i32)(magnitudo(LOCI)
+        / magnitudo(LOCI[ZEPHYRUM])); k++)
+    {
+                Ludus* l = _ludum_parare(VII);
+        HarenaReditus  r;
+        HarenaReditus  lectus;
+                  i32  signatura;
+                  i32  j;
+
+        l->d.merces.peculium.nummi            = XLII;
+        l->d.merces.peculium.res[PECULIUM_PINNA] = I;
+        l->d.hypogeum.vita_addita             = II;
+        l->d.hypogeum.amuleta                 = I;
+        l->p.athletae[ZEPHYRUM].vita          = III;
+        harena_reditus_capere(&r, &l->d, &l->p, IV);
+        r.locus        = LOCI[k];
+        r.profunditas  = V;
+        r.ordo.usque   = V;
+        CREDO_VERUM(harena_reditus_agere(&r, &l->d, &l->p, &l->mores));
+        CREDO_AEQUALIS_S32(harena_descensus_profunditas(&l->d), V);
+        CREDO_AEQUALIS_S32(l->p.athletae[ZEPHYRUM].vita, III);
+        harena_reditus_capere(&r, &l->d, &l->p, IV);
+        CREDO_VERUM(r.locus == LOCI[k]);
+        CREDO_AEQUALIS_S32(r.vita_addita, II);
+        CREDO_AEQUALIS_S32(r.amuleta, I);
+        harena_reditus_scribere(&r, textus);
+        CREDO_VERUM(strlen(textus) < magnitudo(textus));
+        per (j = ZEPHYRUM; j < LX; j++)
+        {
+            (vacuum)_gradus(l, _versus(1.0f, 0.0f));
+        }
+        signatura = pugna_signatura(&l->p);
+
+        l = _ludum_parare(XCIX);       /* ludus alius, processus novus */
+        CREDO_VERUM(harena_reditus_legere(&lectus, textus));
+        CREDO_AEQUALIS_I32(lectus.persona, IV);
+        CREDO_VERUM(harena_reditus_agere(&lectus, &l->d, &l->p,
+            &l->mores));
+        harena_reditus_capere(&lectus, &l->d, &l->p, IV);
+        harena_reditus_scribere(&lectus, iterum);
+        CREDO_VERUM(strcmp(textus, iterum) == ZEPHYRUM);
+        CREDO_AEQUALIS_S32(l->d.merces.peculium.nummi, XLII);
+        per (j = ZEPHYRUM; j < LX; j++)
+        {
+            (vacuum)_gradus(l, _versus(1.0f, 0.0f));
+        }
+        imprimere("reditus: locus %u signaturae %08x %08x\n",
+            (i32)LOCI[k], signatura, pugna_signatura(&l->p));
+    }
+    CREDO_GRADUS("textus laesus numquam valet");
+    {
+        HarenaReditus r;
+
+        textus[strlen(textus) - III] ^= I;
+        CREDO_FALSUM(harena_reditus_legere(&r, textus));
+        iterum[strlen(iterum) / II] = '\0';
+        CREDO_FALSUM(harena_reditus_legere(&r, iterum));
+        CREDO_FALSUM(harena_reditus_legere(&r, ""));
+    }
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
+    { "reditus", _sectio_reditus, _parare, _purgare, NIHIL, NIHIL },
     { "dolia", _sectio_dolia, _parare, _purgare, NIHIL, NIHIL },
     { "frigus", _sectio_frigus, _parare, _purgare, NIHIL, NIHIL },
     { "arcus", _sectio_arcus, _parare, _purgare, NIHIL, NIHIL },

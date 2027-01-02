@@ -2,7 +2,11 @@
 
 #include "ambulator_cursus.h"
 #include "filum.h"
+#include "personae_ludi.h"
+#include "statuae_repositorium.h"
+#include "xar.h"
 #include <stdio.h>
+#include <string.h>
 
 b32
 ambulator_in_terra (
@@ -139,4 +143,47 @@ ambulator_secundae_ludi (
 {
     redde (f64)(ambulator_nunc(cursus) - cursus->tempus.ludi_initium)
         / 1000.0;
+}
+
+constans MundusCorpus*
+ambulator_corpus_foris (
+    constans Cursus* cursus)
+{
+    constans MundusLatusMontatio* m = &cursus->ambulator.latus;
+
+    redde !m->lusor.positum || mundus_latus_intus(m) ? NIHIL
+        : &m->lusor.corpus;
+}
+
+i32
+ambulator_index_personae (
+    constans Cursus* cursus)
+{
+    constans MundusLatusMontatio* m = &cursus->ambulator.latus;
+                       character  propria[C];
+                             i32  i;
+                             i32  k;
+
+    per (i = ZEPHYRUM; m->personae && i < xar_numerus(m->personae); i++)
+    {
+        constans StatuaeInscriptio* x = (constans StatuaeInscriptio*)
+            xar_obtinere(m->personae, i);
+
+        si (   x->titulus.mensura > LXIV
+            || !chorda_aequalis(x->sigillum_hex, m->sigillum_personae))
+        {
+            perge;
+        }
+        sprintf(propria, "statuae/%.*s.glb",
+            (integer)x->titulus.mensura,
+            (constans character*)x->titulus.datum);
+        per (k = ZEPHYRUM; k < PERSONAE_LUDI; k++)
+        {
+            si (strcmp(persona_ludi(k)->via, propria) == ZEPHYRUM)
+            {
+                redde k;
+            }
+        }
+    }
+    redde ZEPHYRUM;
 }

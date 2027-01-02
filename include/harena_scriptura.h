@@ -46,6 +46,9 @@ nomen structura {
                 b32  tacet;       /* alia tabula patet: monita et
                                    * charta omittuntur */
                 b32 pausa;       /* monita omittuntur */
+                b32 tactus;      /* bullae in vitro: monita pro digitis
+                                  * (harena_tactus.h), charta sub
+                                  * cordibus */
                 s32 vitae_visae[GIGANTES_MAXIMI];
                                   /* gigantum: lente sequuntur. Vocans
                                    * vitas eorum initio ponit */
@@ -227,5 +230,18 @@ harena_scripturae_vis (
     constans HarenaHypogeum* h,
       constans HarenaSaltus* saltus,
                         i32  adventus);
+
+/* textus medius in summo: sub bullis in vitro, si patent */
+i32
+harena_scriptura_summum (
+    constans HarenaScriptura* s,
+                         i32  y);
+
+/* charta auctus in loco tabulae; oblatorum si nulla */
+i32
+harena_scriptura_charta (
+    constans HarenaTurba* turba,
+                     s32  x,
+                     s32  y);
 
 #endif /* HARENA_SCRIPTURA_H */

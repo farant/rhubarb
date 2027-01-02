@@ -9,6 +9,7 @@
 #define ORBIS_IMUS     24.0f      /* radius medii vacui */
 #define ORBIS_SUMMUS   74.0f
 #define ELECTAE_AUCTUS 4.0f
+#define DIGITI_MARGO   12.0f
 #define RIMA           1.5f       /* dimidia, inter sectiones */
 #define ICONIS_LONGE   50.0f
 #define MEDIUM_Y       84         /* in CLXXX */
@@ -90,6 +91,39 @@ _lineam_fasciatam (
     _lineam(t, piscina, medium, y, textus, color);
 }
 
+/* ubi in gyro iussorum (x, y) a medio sit: 0 primum iussum, I
+ * secundum ... */
+interior f64
+_partem (
+    constans RotaIussuum* r,
+                     s32  x,
+                     s32  y)
+{
+    f64 pars = atan2((f64)x, (f64)-y) / GYRUS;
+
+    redde (pars < 0.0 ? pars + 1.0 : pars) * (f64)r->numerus;
+}
+
+s32
+rota_iussuum_locus (
+    constans RotaIussuum* r,
+                     i32  latitudo,
+                     i32  altitudo,
+                     s32  x,
+                     s32  y)
+{
+    s32 a      = x - (s32)latitudo / II;
+    s32 b      = y - ((s32)altitudo - CLXXX) / II - MEDIUM_Y;
+    f64 longe  = sqrt((f64)(a * a + b * b));
+
+    si (   r->numerus == ZEPHYRUM || longe < (f64)ORBIS_IMUS
+        || longe > (f64)(ORBIS_SUMMUS + DIGITI_MARGO))
+    {
+        redde ROTA_NULLA;
+    }
+    redde (s32)(_partem(r, a, b) + 0.5) % (s32)r->numerus;
+}
+
 /* sectiones: quodque pixelum ad sectionem suam, praeter rimas */
 interior vacuum
 _orbem_pingere (
@@ -118,12 +152,7 @@ _orbem_pingere (
             {
                 perge;
             }
-            pars = atan2((f64)x, (f64)-y) / GYRUS;
-            si (pars < 0.0)
-            {
-                pars += 1.0;
-            }
-            pars      *= (f64)r->numerus;
+            pars      = _partem(r, x, y);
             index     = (s32)(pars + 0.5);
             residuum  = 0.5 - fabs(pars - (f64)index);
             index     %= (s32)r->numerus;

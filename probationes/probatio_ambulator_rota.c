@@ -100,6 +100,39 @@ _sectio_mus (
 }
 
 interior vacuum
+_sectio_digitus (
+    CredoContextus* c)
+{
+    AmbulatorRota* a = (AmbulatorRota*)piscina_allocare(c->piscina,
+        magnitudo(AmbulatorRota));
+
+    memset(a, ZEPHYRUM, magnitudo(*a));
+    CREDO_NECESSE(ambulator_rotam_creare(a, c->piscina));
+
+    CREDO_GRADUS("sectio summa tacta: primum, semel");
+    _rotam_aperire(c, a);
+    ambulator_rotam_tangere(a, 160, 34);
+    CREDO_VERUM(ambulator_rotam_agere(a, XVI) == X);
+    CREDO_VERUM(ambulator_rotam_agere(a, XVI) == ROTA_NULLA);
+    CREDO_FALSUM(rota_patet(&a->rota));
+
+    CREDO_GRADUS("imum paulo extra orbem: oppositum");
+    _rotam_aperire(c, a);
+    ambulator_rotam_tangere(a, 160, 84 + 80);
+    CREDO_VERUM(ambulator_rotam_agere(a, XVI) == X + IUSSA / II);
+
+    CREDO_GRADUS("medium et angulus: clauditur, nihil fit");
+    _rotam_aperire(c, a);
+    ambulator_rotam_tangere(a, 160, 84);
+    CREDO_VERUM(ambulator_rotam_agere(a, XVI) == ROTA_NULLA);
+    CREDO_FALSUM(rota_patet(&a->rota));
+    _rotam_aperire(c, a);
+    ambulator_rotam_tangere(a, V, V);
+    CREDO_VERUM(ambulator_rotam_agere(a, XVI) == ROTA_NULLA);
+    CREDO_FALSUM(rota_patet(&a->rota));
+}
+
+interior vacuum
 _sectio_claves (
     CredoContextus* c)
 {
@@ -188,6 +221,7 @@ _sectio_quaestio (
 
 hic_manens constans CredoSectio SECTIONES[] = {
     { "mus", _sectio_mus, NIHIL, NIHIL, NIHIL, NIHIL },
+    { "digitus", _sectio_digitus, NIHIL, NIHIL, NIHIL, NIHIL },
     { "claves", _sectio_claves, NIHIL, NIHIL, NIHIL, NIHIL },
     { "quaestio", _sectio_quaestio, NIHIL, NIHIL, NIHIL, NIHIL },
     { NIHIL, NIHIL, NIHIL, NIHIL, NIHIL, NIHIL }

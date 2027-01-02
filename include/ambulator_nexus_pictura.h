@@ -49,7 +49,10 @@
 /* <aedilis corpus="lib/ambulator_nexus_pictura.c"/> */
 
 #include "latina.h"
+#include "statua_pictrix.h"
 #include "optiones_ludi.h"
+
+structura Cursus;
 
 nomen structura {
     b32 machina;
@@ -63,6 +66,7 @@ nomen structura {
     s64 umbrae;
     s64 acies;  /* ACIES_* */
     s64 acies_vis;  /* centesimae; -I e tabula communi */
+                   b32  media_levis;  /* media telephoni */
 } OptionesPicturae;
 
 /* pars optionum; @o nullatur, et quod homo tacet ponitur */
@@ -75,5 +79,17 @@ b32
 ambulator_nexus_pictura_perficere (
     OptionesPicturae* o,
        OptionesCausa* causa);
+
+/* qualitas quae nunc valet, extra lumen hypogei */
+StatuaPictrixQualitas
+ambulator_nexus_pictura_qualitas (
+    constans structura Cursus* cursus);
+
+/* lux conclavium: via (CONCLAVE_LUMEN_*) et claritas quae nunc
+ * valent */
+s32
+ambulator_nexus_pictura_lumen_electum (
+    structura Cursus* cursus,
+       f32* claritas);
 
 #endif /* AMBULATOR_NEXUS_PICTURA_H */

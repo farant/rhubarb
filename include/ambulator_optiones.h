@@ -116,6 +116,7 @@
 #include "ambulator_nexus_servata.h"
 #include "ambulator_nexus_sonus.h"
 #include "ambulator_nexus_stelae.h"
+#include "ambulator_nexus_tactus.h"
 #include "ambulator_nexus_tempus.h"
 #include "ambulator_nexus_terrenum.h"
 #include "ambulator_nexus_unda.h"
@@ -191,6 +192,7 @@ nomen structura Optiones {
         OptionesScansionis   scansio;
              OptionesUndae   unda;
            OptionesChartae   charta;
+            OptionesTactus   tactus;
           OptionesPersonae   persona;
           OptionesTemporis   tempus;
              OptionesAurae   aura;

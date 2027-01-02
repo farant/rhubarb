@@ -6,6 +6,10 @@
  * Ordinarie FALSUM: pictura plena. Qualitas ipsa hic uno loco stat, ut
  * ambulator et harena eandem monstrent.
  *
+ * MEDIA: "pictura.media", inter plenam et simplicem, pro telephonis:
+ * acies visus abest et scala 0.75 est, cetera plena (Franus,
+ * 2026-12-31). Sub "pictura.tuber" nihil valet.
+ *
  * LUMEN CONCLAVIUM ET HYPOGEORUM quoque hic eligitur
  * (conclave_lumen.h, harena_lumen.h); hypogea sub tubere vetus servant:
  * "pictura.lumen" et una scala "pictura.claritas". Ordinarie anguli
@@ -34,6 +38,7 @@
 #include "statua_pictrix.h"
 
 #define PICTURA_TUBERIS_VALOR    "pictura.tuber"
+#define PICTURA_MEDIAE_VALOR     "pictura.media"
 #define PICTURA_LUMINIS_VALOR    "pictura.lumen"
 #define PICTURA_CLARITATIS_VALOR "pictura.claritas"
 #define PICTURA_CLARITATIS_GRADUS 0.25f
@@ -51,6 +56,7 @@
 
 nomen structura {
     b32 tuber;
+    b32 media;       /* si non tuber */
     b32 lumen;       /* conclavia, hypogea: umbrae et lux reflexa */
     f32 claritas;    /* 0 obscura et calida .. I clara */
     f32 acumen;      /* lumen antri in schirmate densissimo: scala
@@ -63,6 +69,27 @@ pictura_mores_ordinarii (vacuum);
 
 StatuaPictrixQualitas
 pictura_tuberis_qualitas (vacuum);
+
+StatuaPictrixQualitas
+pictura_media_qualitas (vacuum);
+
+/* media telephoni (optio ludi, numquam in computatris: illic media eadem
+ * manet, Franus 2027-01-01): item, sed tabula umbrarum 2048 et res
+ * minimae absunt. Ludus tesseras quoque ut in simplici minuit: triangula
+ * dimidia, memoria minor */
+StatuaPictrixQualitas
+pictura_media_levis_qualitas (vacuum);
+
+/* quae sub his moribus valet: simplex, media aut plena */
+StatuaPictrixQualitas
+pictura_qualitas_morum (
+    constans PicturaMores* mores);
+
+/* bulla "Picture": simplex, media, plena, iterum simplex */
+vacuum
+pictura_gradum_proximum (
+    b32* tuber,
+    b32* media);
 
 /* gradus lucernarum foris qui sub hac qualitate valet */
 s32

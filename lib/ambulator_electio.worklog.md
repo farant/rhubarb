@@ -67,3 +67,17 @@ no longer the old one (seed 7, 256 cells):
 
 One line decides: `AMBULATOR_MUNDUS_ORDINARIUS` in
 include/ambulator_mundi.h.
+
+## 2027-01-01 - 32 characters, lists that scroll
+
+- `AMBULATOR_SERVATA_MAXIMA` is 32: `persona-9.volumen` to
+  `persona-32.volumen` are new names beside the old ones. Nothing in a
+  save changes, so older files open as they are; an older program simply
+  does not see the files above 8.
+- Both lists (saves, and figures while creating) show 8 rows at most. The
+  window (`ordo_primus`, `figura_prima`) is moved only as far as needed to
+  keep the selection visible. A row on the screen is therefore
+  `ordo_primus + k`, which a touch must add. Figure rows now have a fixed
+  height; before, they were squeezed and overlapped from the 12th figure on.
+- When all places are taken the last row says "List is full (32)" and
+  choosing it gives a message. Before, "+ New character" was simply gone.

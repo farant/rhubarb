@@ -7,6 +7,30 @@
 
 #define UNUM  FIXUS_UNUM
 
+/* forma tarda: bitum quodque seorsum */
+interior i32
+_radix_bitatim (
+    i64 v)
+{
+    i64 r    = ZEPHYRUM;
+    i64 bit  = (i64)I << 62;
+
+    dum (bit != ZEPHYRUM)
+    {
+        si (v >= r + bit)
+        {
+            v -= r + bit;
+            r = (r >> I) + bit;
+        }
+        alioquin
+        {
+            r >>= I;
+        }
+        bit >>= II;
+    }
+    redde (i32)r;
+}
+
 interior vacuum
 _sectio_ratio (
     CredoContextus* c)
@@ -54,6 +78,40 @@ _sectio_ratio (
     CREDO_AEQUALIS_I32 (fixus_radix((i64)UNUM * UNUM), UNUM);
     CREDO_AEQUALIS_I32 (fixus_radix((i64)3000000000u * 3000000000u),
         3000000000u);
+    /* pavimentum verum: r * r <= v < (r + I) * (r + I), circa quadrata
+     * et per omnes magnitudines; idem quod radix bitatim quaesita */
+    CREDO_AEQUALIS_I32 (fixus_radix(~(i64)ZEPHYRUM), 0xFFFFFFFFu);
+    {
+        i64 n          = (i64)2463534242u * 2654435761u;
+        i32 discordes  = ZEPHYRUM;
+        i32 j;
+
+        per (j = ZEPHYRUM; j < 200000u; j++)
+        {
+            i64 r;
+            i32 d;
+
+            n ^= n << XIII;
+            n ^= n >> VII;
+            n ^= n << XVII;
+            r = (n >> 32) >> (j % 32u);
+            per (d = ZEPHYRUM; d < III; d++)
+            {
+                i64 v = r * r + d - (r > ZEPHYRUM ? I : ZEPHYRUM);
+
+                si (fixus_radix(v) != _radix_bitatim(v))
+                {
+                    discordes++;
+                }
+            }
+            si (fixus_radix(n >> (j % 64u))
+                != _radix_bitatim(n >> (j % 64u)))
+            {
+                discordes++;
+            }
+        }
+        CREDO_AEQUALIS_I32 (discordes, ZEPHYRUM);
+    }
     CREDO_AEQUALIS_S32 ((s32)fixus_octetus(ZEPHYRUM), ZEPHYRUM);
     CREDO_AEQUALIS_S32 ((s32)fixus_octetus(UNUM), CCLV);
     CREDO_AEQUALIS_S32 ((s32)fixus_octetus(UNUM / II), CXXVIII);

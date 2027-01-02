@@ -57,6 +57,10 @@ nomen structura {
             b32 servavit;          /* item */
             i32 reddenda;          /* gradus ex ARTES_REDDENDI_MORA iam
                                     * tenti; vocans numerat */
+                                   /* monita quae claves nominant aliter
+                                    * dicere (sub digitis); NIHIL
+                                    * licet */
+    constans character* (*vertere)(constans character* textus);
 } ArtesTabella;
 
 vacuum
@@ -76,6 +80,14 @@ artes_tabella_agere (
     ArtesTabella* t,
            Artes* artes,
       ArtesActio  actio);
+
+/* digitus in pixelo tabulae: titulum paginae aut artem ELIGIT, nihil
+ * emit. VERUM si quid ibi est */
+b32
+artes_tabella_tangere (
+    ArtesTabella* t,
+             s32  x,
+             s32  y);
 
 /* fundum non delet: vocans antea obscurat */
 vacuum
