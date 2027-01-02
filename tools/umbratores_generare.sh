@@ -14,6 +14,7 @@
 #   pictrix_probatio_umbratores  umbratores probationum machinae
 #                                (ex probationes/fixa/pictrix)
 #   lamina_umbratores            rectangulum in schirmo manens
+#   scidularium_umbratores       scidularium: folia, tegumentum, foci
 #
 # Usus: ./tools/umbratores_generare.sh            # scribit
 #       ./tools/umbratores_generare.sh -probare   # recens? 0/1 (2 fractum)
@@ -29,7 +30,7 @@ cd "$RADIX_DIR"
 PARIA="statua_pictrix_umbratores pictrix_ordo_umbratores
 pictrix_specimen_umbratores imagines_schirmi_umbratores
 pictrix_probatio_umbratores lamina_umbratores
-lux_resultans_umbratores"
+lux_resultans_umbratores scidularium_umbratores"
 FONTES="lib/umbratores"
 FIXA="probationes/fixa/pictrix"
 PROBARE=0
@@ -105,6 +106,12 @@ generare () {
         lamina_umbratores)
             "$BIN" generare -caput "$2/$1.h" -corpus "$3/$1.c" \
                 lamina="$FONTES/lamina.umbrator" >/dev/null ;;
+        scidularium_umbratores)
+            "$BIN" generare -caput "$2/$1.h" -corpus "$3/$1.c" \
+                scidularii_folium="$FONTES/scidularium_folium.umbrator" \
+                scidularii_corpus="$FONTES/scidularium_corpus.umbrator" \
+                scidularii_foci="$FONTES/scidularium_foci.umbrator" \
+                >/dev/null ;;
         *) return 2 ;;
     esac
 }

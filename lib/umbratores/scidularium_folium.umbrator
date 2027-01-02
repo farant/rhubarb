@@ -1,0 +1,216 @@
+/* scidularium_folium.umbrator - quidquid in folio iacet: scidulae,
+ * loculi vacui, pellicula perspicua; item scidula ante oculum, titulus
+ * tegumenti et mensa (quibus curva recta est).
+ *
+ * Folium flectitur secundum CURVAM quam C computat
+ * (scidularium_liber.h): loca et directiones per latitudinem folii, in
+ * ora summa et in ora ima; inter oras miscetur. */
+
+includere "scidularium_lux.umbrator"
+
+truncus Propria : propria {
+    f4 curva[66];       /* XXXIII orae summae, deinde imae: xy locus,
+                         * zw directio */
+    m4 mundus;
+    f4 locus;           /* s0 s1 z0 z1 in folio */
+    f4 forma;           /* x altitudo super folium, y latus (I frons,
+                         * -I tergum), z radius angulorum, w initium
+                         * curvae */
+    f4 mensurae;        /* x gradus curvae, y altitudo folii dimidia,
+                         * z genus, w semen */
+    f4 color;           /* genus ordinarium: w vis laminae */
+}
+
+structura Vertex {
+    f4 locus : positio;
+    f3 mundi;
+    f3 normalis;
+    f3 tangens;
+    f2 uv;
+    f2 folii;
+}
+
+vertex Vertex vertices (f2 ab)
+{
+    Vertex v;
+    f32 s = misce(propria.locus.x, propria.locus.y, ab.x);
+    f32 z = misce(propria.locus.z, propria.locus.w, ab.y);
+    f32 t = (s - propria.forma.w) / propria.mensurae.x;
+    f32 g = coerce(pavimentum(t), 0.0, 31.0);
+    f32 k = t - g;
+    i32 i = i32(g);
+    f4  q = misce(misce(propria.curva[i], propria.curva[i + 1], k),
+        misce(propria.curva[i + 33], propria.curva[i + 34], k),
+        satura(z / propria.mensurae.y * 0.5 + 0.5));
+    f2  d = norma(q.zw);
+    f3  n = f3(-d.y, d.x, 0.0);
+    f4  m = propria.mundus * f4(f3(q.x, q.y, z) + n * propria.forma.x,
+        1.0);
+
+    v.mundi    = m.xyz;
+    v.normalis = (propria.mundus * f4(n * propria.forma.y, 0.0)).xyz;
+    v.tangens  = (propria.mundus * f4(d.x, d.y, 0.0, 0.0)).xyz;
+    v.uv       = f2(propria.forma.y > 0.0 ? ab.x : 1.0 - ab.x, ab.y);
+    v.folii    = f2(s, z);
+    v.locus    = quadrum.proiectio * m;
+    redde v;
+}
+
+/* quantum pixeli intra rectangulum angulis rotundis sit */
+f32 intra_formam (f2 uv)
+{
+    f2  m = f2(absolutum(propria.locus.y - propria.locus.x),
+        absolutum(propria.locus.w - propria.locus.z)) * 0.5;
+    f2  p = absolutum((uv - 0.5) * 2.0 * m) - m + propria.forma.z;
+    f32 d = mensura(maximum(p, f2(0.0, 0.0)))
+        + minimum(maximum(p.x, p.y), 0.0) - propria.forma.z;
+    f32 w = maximum(absolutum(derivata_x(d)) + absolutum(derivata_y(d)),
+        0.00001);
+
+    redde satura(0.5 - d / w);
+}
+
+f3 lamina_aurea (f3 r, f2 p)
+{
+    f32 grana = sors_cellae(f3(pavimentum(p * 46.0), 3.0));
+    f3  q     = norma(r + (grana - 0.5) * 0.16);
+    f32 fasces = scalare(r, f3(5.0, 3.0, 4.0)) + (p.x + p.y) * 0.16;
+    f3  iris = f3(0.5 + 0.5 * cosinus(6.2832 * fasces),
+        0.5 + 0.5 * cosinus(6.2832 * (fasces + 0.33)),
+        0.5 + 0.5 * cosinus(6.2832 * (fasces + 0.67)));
+    f3  e = ambitus(q, 0.22);
+
+    redde f3(0.86, 0.58, 0.22) * (0.42 + e * 1.5)
+        + iris * (0.05 + 0.28 * e.g) + grana * e * 0.18;
+}
+
+pixelum f4 pixela (Vertex v)
+{
+    f3  n     = norma(v.normalis);
+    f3  visus = norma(v.mundi - quadrum.oculus.xyz);
+    f32 genus = propria.mensurae.z;
+    f3  r;
+    f3  c;
+    f4  t;
+    f32 a;
+    f32 l;
+    f32 e;
+    f32 d;
+    f2  p;
+    f2  q;
+
+    si (genus < 0.5)
+    {
+        /* SCIDULA: pictura coloribus suis, sub vernice tenui */
+        a = intra_formam(v.uv);
+        t = lege(imago, mollis, v.uv);
+        si (quadrum.oculus.w < 0.5)
+        {
+            si (a < 0.5)
+            {
+                excide;
+            }
+            a = 1.0;
+        }
+        r = visus - n * (2.0 * scalare(visus, n));
+        l = satura(scalare(n, quadrum.lux.xyz) / quadrum.lux.y);
+        l = quadrum.oculus.w > 0.5 ? 0.90 + 0.10 * satura(-scalare(n,
+            visus)) : 0.42 + 0.58 * l * lux_attingit(v.mundi, n);
+        c = t.rgb * l;
+        e = 0.04 + 0.5 * potentia(1.0 - satura(-scalare(n, visus)),
+            5.0);
+        c += ambitus(r, 0.10) * (e * (quadrum.oculus.w > 0.5 ? 1.7
+            : 0.6));
+        c = misce(c, lamina_aurea(r, v.uv * f2(6.5, 9.75)) * l,
+            (1.0 - t.a) * propria.color.w);
+        redde f4(exitus_coloris(c), a);
+    }
+    si (genus < 1.5)
+    {
+        /* ELECTIO: linea circa loculum */
+        q = f2(absolutum(propria.locus.y - propria.locus.x),
+            absolutum(propria.locus.w - propria.locus.z)) * 0.5;
+        p = absolutum((v.uv - 0.5) * 2.0 * q) - q + 0.55;
+        d = mensura(maximum(p, f2(0.0, 0.0))) + minimum(maximum(p.x,
+            p.y), 0.0) - 0.55;
+        a = 1.0 - gradatim(0.05, 0.09, absolutum(d + 0.12));
+        a = maximum(a, 0.45 * (1.0 - gradatim(0.0, 0.45,
+            absolutum(d + 0.12))));
+        redde f4(propria.color.rgb, a * propria.color.a);
+    }
+    si (genus < 2.5)
+    {
+        /* PELLICULA: suturae, margo lacteus cum foraminibus, rugae,
+         * fenestra reddita */
+        q = v.folii;
+        d = 9.0;
+        d = minimum(d, mensura(f2(q.x, q.y)));
+        d = minimum(d, mensura(f2(q.x, absolutum(q.y) - 7.0)));
+        si (d < 0.36)
+        {
+            excide;
+        }
+        a = q.x < 1.4 ? 0.16 : 0.035;
+        a = maximum(a, 0.55 * (1.0 - gradatim(0.03, 0.10,
+            absolutum(d - 0.42))));
+        d = minimum(absolutum(q.x - 1.4), minimum(absolutum(q.x - 8.8),
+            absolutum(q.x - 16.2)));
+        d = minimum(d, minimum(absolutum(q.y), absolutum(
+            absolutum(q.y) - 10.55)));
+        a = maximum(a, 0.30 * (1.0 - gradatim(0.025, 0.085, d)));
+        /* os loculi: labrum superius liberum */
+        p = f2(q.y + 10.25, q.y - 0.32);
+        d = minimum(absolutum(p.x), absolutum(p.y));
+        a = maximum(a, (q.x > 1.5 && q.x < 16.1 ? 0.22 : 0.0)
+            * (1.0 - gradatim(0.02, 0.06, d)));
+        p = f2(strepitus_caeli(f3(q * f2(0.55, 0.30),
+                propria.mensurae.w)),
+            strepitus_caeli(f3(q * f2(0.34, 0.62) + 9.0,
+                propria.mensurae.w))) - 0.5;
+        n = norma(n + norma(v.tangens) * (p.x * 0.20)
+            + f3(0.0, 0.0, p.y * 0.20));
+        r = visus - n * (2.0 * scalare(visus, n));
+        e = 0.10 + 0.9 * potentia(1.0 - satura(absolutum(scalare(n,
+            visus))), 4.0);
+        c = ambitus(r, 0.05) * e;
+        l = satura(maximum(c.r, maximum(c.g, c.b)));
+        d = 0.45 + 0.50 * lux_attingit(v.mundi, n);
+        c = f3(0.86, 0.90, 0.93) * (d * a) + c;
+        a = satura(a + l);
+        redde f4(c / maximum(a, 0.001), a);
+    }
+    si (genus < 3.5)
+    {
+        /* TITULUS tegumenti auro impressus */
+        a = lege(imago, mollis, v.uv).a;
+        r = visus - n * (2.0 * scalare(visus, n));
+        redde f4(lamina_aurea(r, v.folii) * 1.1, a);
+    }
+    si (genus < 4.5)
+    {
+        /* ORA scidulae: charta inter frontem et tergum */
+        redde f4(exitus_coloris(propria.color.rgb),
+            intra_formam(v.uv) * propria.color.a);
+    }
+    /* MENSA lignea */
+    p = v.mundi.xz;
+    d = pavimentum((p.y + 60.0) / 13.0);
+    q = f2(p.x * 0.055 + d * 7.3, p.y * 0.9);
+    a = strepitus_caeli(f3(q, d));
+    e = strepitus_caeli(f3(p.x * 0.35 + d * 3.1, p.y * 7.0, d));
+    l = a * 7.0 + e * 0.5;
+    l = l - pavimentum(l);
+    l = gradatim(0.0, 0.55, l) * (1.0 - gradatim(0.55, 1.0, l));
+    c = misce(f3(0.095, 0.048, 0.026), f3(0.215, 0.118, 0.062),
+        l * 0.45 + e * 0.45);
+    c *= 0.9 + 0.2 * sors_cellae(f3(d, 2.0, 5.0));
+    d = absolutum((p.y + 60.0) / 13.0 - pavimentum((p.y + 60.0) / 13.0
+        + 0.5));
+    c *= 0.35 + 0.65 * gradatim(0.001, 0.007, d);
+    c *= 0.30 + 0.70 * lux_attingit(v.mundi, n);
+    d = mensura((p - f2(-4.0, -2.0)) * f2(0.030, 0.036));
+    c *= 1.15 * exp(-d * d * 0.9);
+    r = visus - n * (2.0 * scalare(visus, n));
+    c += ambitus(r, 0.32) * (0.018 + 0.02 * e);
+    redde f4(c, 1.0);
+}

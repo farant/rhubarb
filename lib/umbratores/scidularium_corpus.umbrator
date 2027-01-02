@@ -1,0 +1,61 @@
+/* scidularium_corpus.umbrator - res solidae scidularii: tabulae
+ * tegumenti corio vestitae, dorsum, anuli ferrei */
+
+includere "scidularium_lux.umbrator"
+
+truncus Propria : propria {
+    m4 mundus;
+    f4 color;
+    f4 varia;           /* x genus: 0 corium, I ferrum, II charta
+                         * interior */
+}
+
+structura Vertex {
+    f4 locus : positio;
+    f3 mundi;
+    f3 normalis;
+    f3 proprius;
+}
+
+vertex Vertex vertices (f3 locus, f3 normalis)
+{
+    Vertex v;
+    f4 m = propria.mundus * f4(locus, 1.0);
+
+    v.mundi    = m.xyz;
+    v.normalis = (propria.mundus * f4(normalis, 0.0)).xyz;
+    v.proprius = locus;
+    v.locus    = quadrum.proiectio * m;
+    redde v;
+}
+
+pixelum f4 pixela (Vertex v)
+{
+    f3  n     = norma(v.normalis);
+    f3  visus = norma(v.mundi - quadrum.oculus.xyz);
+    f3  r;
+    f3  c = propria.color.rgb;
+    f32 a;
+    f32 b;
+    f32 l;
+
+    si (propria.varia.x < 0.5)
+    {
+        a = strepitus_caeli(v.proprius * 5.2);
+        b = strepitus_caeli(v.proprius * 11.0 + 3.0);
+        n = norma(n + (f3(a, b, strepitus_caeli(v.proprius * 8.3 + 7.0))
+            - 0.5) * 0.34);
+        c *= 0.78 + 0.36 * a;
+    }
+    l = satura(scalare(n, quadrum.lux.xyz) / quadrum.lux.y);
+    l = 0.36 + 0.64 * l * lux_attingit(v.mundi, n);
+    r = visus - n * (2.0 * scalare(visus, n));
+    si (propria.varia.x > 0.5 && propria.varia.x < 1.5)
+    {
+        redde f4(exitus_coloris(c * (0.10 * l + ambitus(r, 0.06)
+            * 1.5)), 1.0);
+    }
+    c = c * l + ambitus(r, 0.30) * (propria.varia.x < 0.5 ? 0.055
+        : 0.012);
+    redde f4(exitus_coloris(c), 1.0);
+}

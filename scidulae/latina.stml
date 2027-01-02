@@ -1,0 +1,136 @@
+<!-- scidulae/latina.stml - scidulae linguae Latinae (lector
+     lib/scidularium_index.c). Lineolae longarum ex Wiktionario
+     probatae, 2027-01-02. id sine lineolis est, idem ac in
+     linguae/latina. Ordo thematum idem ac in iaponica.stml. -->
+<scidularium lingua="latina" titulus="Lingua Latīna"
+             fons="linguae/latina/latina.ttf" folia="6"
+             corium="0.155 0.030 0.022" charta="0.945 0.910 0.835">
+  <pagina thema="cibi">
+    <scidula id="malum" scriptura="mālum" forma="mālum, mālī n."
+             sensus="apple" status="inventa">
+      <pictura via="latina/latin-apple-1.png"/>
+    </scidula>
+    <scidula id="carota" scriptura="carōta" forma="carōta, carōtæ f."
+             sensus="carrot" status="inventa">
+      <pictura via="latina/latin-carrot-1.png"/>
+    </scidula>
+    <scidula id="panis" scriptura="pānis" forma="pānis, pānis m."
+             sensus="bread" status="inventa">
+      <pictura via="latina/latin-bread-1.png"/>
+      <pictura via="latina/latin-bread-2.png"/>
+      <pictura via="latina/latin-bread-3.png"/>
+      <dictum scriptura="Amāsne pānem?" sensus="Do you like bread?"
+              quis="a villager"/>
+    </scidula>
+    <scidula id="piscis" scriptura="piscis" forma="piscis, piscis m."
+             sensus="fish" status="inventa">
+      <pictura via="latina/latin-fish-1.png"/>
+      <dictum scriptura="Piscēs hodiē nōn veniunt."
+              sensus="The fish are not coming today."
+              quis="a villager"/>
+    </scidula>
+  </pagina>
+  <pagina thema="animalia">
+    <scidula id="melis" scriptura="mēlēs" forma="mēlēs, mēlis f."
+             sensus="badger" status="inventa" lamina="verum">
+      <pictura via="latina/latin-badger-1.png"/>
+    </scidula>
+    <scidula id="corvus" scriptura="corvus" forma="corvus, corvī m."
+             sensus="crow" status="inventa">
+      <pictura via="latina/latin-crow-1.png"/>
+      <pictura via="latina/latin-crow-2.png"/>
+      <dictum scriptura="Corvī semper “crās” dīcunt."
+              sensus="The crows always say “tomorrow”."
+              quis="a villager"/>
+    </scidula>
+    <scidula id="equus" scriptura="equus" forma="equus, equī m."
+             sensus="horse" status="visa"
+             umbra="communis/outline-horse.png"/>
+    <scidula id="ovis" scriptura="ovis" forma="ovis, ovis f."
+             sensus="sheep" status="visa"
+             umbra="communis/outline-sheep.png"/>
+  </pagina>
+  <pagina thema="tempestas">
+    <scidula id="aqua" scriptura="aqua" forma="aqua, aquæ f."
+             sensus="water" status="inventa">
+      <pictura via="latina/latin-water-1.png"/>
+      <dictum scriptura="Aqua puteī frīgida est."
+              sensus="The water of the well is cold."
+              quis="a villager"/>
+    </scidula>
+    <scidula id="ignis" scriptura="ignis" forma="ignis, ignis m."
+             sensus="fire" status="inventa" lamina="verum">
+      <pictura via="latina/latin-fire-1.png"/>
+      <dictum scriptura="Ferrum igne mollītur."
+              sensus="Iron is softened by fire." quis="the smith"/>
+    </scidula>
+    <scidula id="pluvia" scriptura="pluvia" forma="pluvia, pluviæ f."
+             sensus="rain" status="visa"
+             umbra="communis/outline-rain.png"/>
+    <scidula id="ventus" status="ignota"/>
+  </pagina>
+  <pagina thema="natura">
+    <scidula id="nox" scriptura="nox" forma="nox, noctis f."
+             sensus="night" status="inventa" lamina="verum">
+      <pictura via="latina/latin-night-1.png"/>
+      <dictum scriptura="Bonam noctem." sensus="Good night."
+              quis="a villager"/>
+    </scidula>
+    <scidula id="flos" scriptura="flōs" forma="flōs, flōris m."
+             sensus="flower" status="inventa">
+      <pictura via="latina/latin-flower-1.png"/>
+      <pictura via="latina/latin-flower-2.png"/>
+      <dictum scriptura="Flōrēs aquam amant."
+              sensus="Flowers love water." quis="the gardener"/>
+    </scidula>
+    <scidula id="glans" scriptura="glāns" forma="glāns, glandis f."
+             sensus="acorn" status="inventa">
+      <pictura via="latina/latin-acorn-1.png"/>
+      <dictum scriptura="Habēsne glandēs?"
+              sensus="Do you have any acorns?" quis="a merchant"/>
+    </scidula>
+    <scidula id="antrum" scriptura="spēlunca"
+             forma="spēlunca, spēluncæ f." sensus="cave"
+             status="visa" umbra="communis/outline-cave.png"/>
+  </pagina>
+  <pagina thema="oppidum">
+    <scidula id="domus" scriptura="domus" forma="domus, domūs f."
+             sensus="house" status="inventa">
+      <pictura via="latina/latin-house-1.png"/>
+      <dictum scriptura="Hæc est domus mea."
+              sensus="This is my house." quis="a villager"/>
+    </scidula>
+    <scidula id="ecclesia" scriptura="ecclēsia"
+             forma="ecclēsia, ecclēsiæ f." sensus="church"
+             status="inventa">
+      <pictura via="latina/latin-church-1.png"/>
+      <dictum scriptura="Hæc est ecclēsia nostra."
+              sensus="This is our church." quis="a villager"/>
+    </scidula>
+    <scidula id="porta" status="ignota"/>
+    <scidula id="puteus" scriptura="puteus" forma="puteus, puteī m."
+             sensus="well" status="visa"
+             umbra="communis/outline-well.png"/>
+  </pagina>
+  <pagina thema="viae">
+    <scidula id="via" status="ignota"/>
+    <scidula id="pons" scriptura="pōns" forma="pōns, pontis m."
+             sensus="bridge" status="inventa">
+      <pictura via="latina/latin-bridge-1.png"/>
+    </scidula>
+    <scidula id="campana" scriptura="campāna"
+             forma="campāna, campānæ f." sensus="bell"
+             status="inventa" lamina="verum">
+      <pictura via="latina/latin-bell-1.png"/>
+    </scidula>
+    <scidula id="epistula" status="ignota"/>
+  </pagina>
+  <pagina thema="instrumenta">
+    <scidula id="ferrum" status="ignota"/>
+    <scidula id="gladius" scriptura="gladius"
+             forma="gladius, gladiī m." sensus="sword"
+             status="inventa">
+      <pictura via="latina/latin-sword-1.png"/>
+    </scidula>
+  </pagina>
+</scidularium>
