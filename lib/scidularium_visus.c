@@ -955,6 +955,7 @@ _ornamentum_legere (
             Typarium t;
            character via[SCIDULARII_VIA];
                Imago imago;
+                 i32 latus;
                  i32 x;
                  i32 y;
 
@@ -964,26 +965,31 @@ _ornamentum_legere (
         redde FALSUM;
     }
     memset(&o, ZEPHYRUM, magnitudo(o));
-    o.altitudo  = ORNAMENTI_LATUS;
+    /* pictura lata tota cellam intrat */
+    o.altitudo  = imago.latitudo > imago.altitudo ? ORNAMENTI_LATUS
+        * imago.altitudo / imago.latitudo : ORNAMENTI_LATUS;
     o.grana     = 1.0f;
     si (!typarium_facere(&imago, &o, v->officina, &t))
     {
         fprintf(stderr, "scidularium: %s: %s\n", via, t.causa);
         redde FALSUM;
     }
+    latus = t.imago.latitudo > t.imago.altitudo ? t.imago.latitudo
+        : t.imago.altitudo;
     per (y = ZEPHYRUM; y < ORNAMENTI_LATUS; y++)
     {
         per (x = ZEPHYRUM; x < ORNAMENTI_LATUS; x++)
         {
             i8* meta = campus->pixela + (y * campus->latitudo + cella
                 * ORNAMENTI_LATUS + x) * IV;
-            i32 u = x * t.imago.altitudo / ORNAMENTI_LATUS;
-            i32 v = y * t.imago.altitudo / ORNAMENTI_LATUS;
+            i32 u = x * latus / ORNAMENTI_LATUS;
+            i32 v = y * latus / ORNAMENTI_LATUS;
 
             /* angulus in angulo manet, flos in medio */
             si (cella != ZEPHYRUM)
             {
-                u = u + t.imago.latitudo / II - t.imago.altitudo / II;
+                u = u + t.imago.latitudo / II - latus / II;
+                v = v + t.imago.altitudo / II - latus / II;
             }
             si (u < t.imago.latitudo && v < t.imago.altitudo)
             {
@@ -1892,7 +1898,8 @@ _monita_pingere (
                                f32  c[IV];
 
     petitum = (v->propinqua.adest ? SCIDULARII_MONITUM_SCIDULA
-        : s->liber.apertus ? SCIDULARII_MONITUM_PAGINAE : SCIDULARII_MONITUM_CLAUSUM)
+        : s->liber.apertus ? SCIDULARII_MONITUM_PAGINAE
+        : SCIDULARII_MONITUM_CLAUSUM)
         + (v->baculo ? I : ZEPHYRUM);
     si (petitum != v->monitum || v->mutatur)
     {
@@ -2022,16 +2029,21 @@ _ex_radice (
     redde tota;
 }
 
+constans ScidulariumLingua SCIDULARII_LINGUAE[SCIDULARII_LIBRI] = {
+    { "latina", "New Latin card" },
+    { "iaponica", "New Japanese card" },
+    { "cambrica", "New Welsh card" }
+};
+
 interior b32
 _libros_legere (
     ScidulariumVisus* v)
 {
-    hic_manens constans character* constans INDICES[SCIDULARII_LIBRI] =
-        { "scidulae/latina.stml", "scidulae/iaponica.stml" };
     constans character* latina = v->optiones.fontes[ZEPHYRUM]
         ? v->optiones.fontes[ZEPHYRUM]
         : _ex_radice(v, VIA_LATINAE);
              character via[BIBLIOTHECA_RERUM_VIA_MAXIMA];
+             character index[SCIDULARII_VIA];
                    i32 k;
 
     per (k = ZEPHYRUM; k < SCIDULARII_LIBRI; k++)
@@ -2046,10 +2058,12 @@ _libros_legere (
         }
         memset(s, ZEPHYRUM, magnitudo(*s));
         v->libri[k] = s;
+        sprintf(index, "scidulae/%s.stml",
+            SCIDULARII_LINGUAE[k].lingua);
         si (!scidularium_indicem_legere(&s->index,
-            _ex_radice(v, INDICES[k]), v->piscina))
+            _ex_radice(v, index), v->piscina))
         {
-            fprintf(stderr, "scidularium: %s: %s\n", INDICES[k],
+            fprintf(stderr, "scidularium: %s: %s\n", index,
                 s->index.causa);
             redde FALSUM;
         }
@@ -2169,8 +2183,8 @@ _titulum_facere (
     }
 }
 
-/* partes: imagines, machina, materiae, mensae, deinde cuiusque libri titulus, tegumenta,
- * ornamenta */
+/* partes: imagines, machina, materiae, mensae, deinde cuiusque libri
+ * titulus, tegumenta, ornamenta */
 #define PARS_IMAGINUM   ZEPHYRUM
 #define PARS_MACHINAE   I
 #define PARS_MATERIAE   II

@@ -108,16 +108,16 @@ _usus (vacuum)
     fputs(
         "usage: scidularium [-magnitudo WxH] [-volumen 0..1]\n"
         "            [-res DIR]\n"
-        "            [-fons_latina PATH] [-fons_iaponica PATH]\n"
+        "            [-fons_LANGUAGE PATH]\n"
         "            [-ipse] [-mensura] [-occulta] [-fixus]\n"
         "            [-apertura N] [-quadra N] [-capturae A,B]\n"
-        "            [-basis PATH] [-liber 0|1] [-tegumentum N]\n"
+        "            [-basis PATH] [-liber 0|1|2] [-tegumentum N]\n"
         "            [-lineare] [-gyrus RADIANS] [-mensa NUMBER]\n"
         "            [-charta NUMBER]\n"
         "            [-pictura FILE]... [-tempta] [-claves KEYS]\n",
         stderr);
     fputs(
-        "Two ring binders with word cards. Drag a page, roll the\n"
+        "Ring binders with word cards. Drag a page, roll the\n"
         "wheel or press Page Down; click a card to look at it, click\n"
         "it again to turn it over. Tab changes the binder, V brings\n"
         "another picture of the same word to the front, R reads the\n"
@@ -141,10 +141,9 @@ _optionem_legere (
     constans character* valor)
 {
     hic_manens constans character* constans TEXTUS[] = {
-        "-res", "-capturae", "-basis", "-claves", "-fons_latina",
-            "-fons_iaponica"
+        "-res", "-capturae", "-basis", "-claves"
     };
-     constans character** metae[VI];
+     constans character** metae[IV];
                 integer   latitudo;
                 integer   altitudo;
                     i32   k;
@@ -153,13 +152,21 @@ _optionem_legere (
     metae[I]         = &o->capturae;
     metae[II]        = &o->basis;
     metae[III]       = &o->claves;
-    metae[IV]        = &o->fontes[ZEPHYRUM];
-    metae[V]         = &o->fontes[I];
-    per (k = ZEPHYRUM; k < VI; k++)
+    per (k = ZEPHYRUM; k < IV; k++)
     {
         si (strcmp(titulus, TEXTUS[k]) == ZEPHYRUM)
         {
             *metae[k] = valor;
+            redde VERUM;
+        }
+    }
+    per (k = ZEPHYRUM; k < LIBRI; k++)
+    {
+        si (   strncmp(titulus, "-fons_", VI) == ZEPHYRUM
+            && strcmp(titulus + VI, SCIDULARII_LINGUAE[k].lingua)
+                == ZEPHYRUM)
+        {
+            o->fontes[k] = valor;
             redde VERUM;
         }
     }

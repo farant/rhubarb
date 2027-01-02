@@ -19,13 +19,9 @@
 #define FRONTIS_LATUS     512u
 #define ANTE_GIGANTEM     3.4f       /* ut ambulator_praeda.c */
 
-/* libri @k lingua, ordine scidularium_visus.h */
-hic_manens constans Lingua LINGUAE_LIBRORUM[SCIDULARII_LIBRI] = {
-    LINGUA_LATINA, LINGUA_IAPONICA
-};
-
-hic_manens constans character* constans TITULI[SCIDULARII_LIBRI] = {
-    "New Latin card", "New Japanese card"
+/* tituli linguarum ut in SCIDULARII_LINGUAE, ordine Linguae */
+hic_manens constans character* constans TITULI_LINGUARUM[LINGUAE] = {
+    "iaponica", "latina", "hebraica", "graeca", "cambrica"
 };
 
 /* tintinnum duplex sursum */
@@ -38,6 +34,20 @@ hic_manens constans SonitusParametra SONITUS_CAPTAE = {
 /* ==================================================
  * Quid lusori desit
  * ================================================== */
+
+interior Lingua
+_lingua_libri (
+    i32 liber)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k + I < (i32)LINGUAE && strcmp(
+        TITULI_LINGUARUM[k], SCIDULARII_LINGUAE[liber].lingua)
+        != ZEPHYRUM; k++)
+    {
+    }
+    redde (Lingua)k;
+}
 
 interior chorda
 _id (
@@ -57,9 +67,9 @@ _habetur (
      constans Scidula* scidula)
 {
     redde eruditio_verbum_notum(&cursus->possessiones.eruditio,
-            LINGUAE_LIBRORUM[liber], _id(scidula))
+            _lingua_libri(liber), _id(scidula))
         || eruditio_verbum_notum(&cursus->eruditio_addita,
-            LINGUAE_LIBRORUM[liber], _id(scidula));
+            _lingua_libri(liber), _id(scidula));
 }
 
 interior b32
@@ -476,13 +486,13 @@ _discere (
     scidula = scidularium_scidula(&s->visus->libri[capta.liber]->index,
         capta.locus);
     si (!eruditio_verbum_discere(&cursus->possessiones.eruditio,
-        LINGUAE_LIBRORUM[capta.liber], _id(scidula)))
+        _lingua_libri(capta.liber), _id(scidula)))
     {
         _capturam_solvere(cursus, &capta);
         redde FALSUM;
     }
-    imprimere("ambulator: scidula: %s %s\n", capta.liber == ZEPHYRUM
-        ? "latina" : "iaponica", scidula->id);
+    imprimere("ambulator: scidula: %s %s\n",
+        SCIDULARII_LINGUAE[capta.liber].lingua, scidula->id);
     s->novissima        = capta;
     s->novissima_adest  = VERUM;
     si (s->nuntiorum < AMBULATOR_SCIDULAE_NUNTII)
@@ -718,8 +728,8 @@ ambulator_nexus_scidulae_nuntium_pingere (
         imagines_schirmi_rectangulum(&v->imagines, s->frons, x, y, l, a,
             color, FALSUM);
     }
-    si (titulum_schirmi_parare(&v->tituli, &s->titulus, TITULI[
-        s->nuntii[ZEPHYRUM].liber], pixela))
+    si (titulum_schirmi_parare(&v->tituli, &s->titulus,
+        SCIDULARII_LINGUAE[s->nuntii[ZEPHYRUM].liber].nova, pixela))
     {
         titulum_schirmi_taenia(&v->tituli, &s->titulus, x + l * 0.5f,
             y - (f32)pixela * 1.1f, 1.0f, vis);

@@ -542,7 +542,9 @@ wheel) the pockets show what the player has found: see
 
 What is in a book stands in `scidulae/LANGUAGE.stml`: pages, words,
 pictures, the sentence on the back, and whether a word is unknown, only
-met, or owned. Pictures are plain files in
+met, or owned. Books so far: Latin, Japanese, Welsh. Another language is
+one line in `SCIDULARII_LINGUAE` (`lib/scidularium_visus.c`), the count
+in `include/scidularium_visus.h`, and its list. Pictures are plain files in
 `rhubarb-assets/assets__communia/scidulae`; replace one and press R.
 
 Covers: `tegumenta/LANGUAGE-1.png`, `-2.png` and so on are line drawings
@@ -563,7 +565,7 @@ keys).
 | `scidularium_index` | Reads the list of one book. | `scidularium_indicem_legere(&index, via, piscina)` |
 | `scidularium_imago` | Makes the front, the back and the empty pocket of a card as pixels. | `scidulae_frontem_componere(...)` |
 | `scidularium_pictura` | Draws table, binder, sheets, and the one card held in front of the eye. | `scidularium_pingere(...)`; see `lib/scidularium_visus.c` |
-| `scidularium_visus` | The whole view of both binders, with its keys, gamepad and sounds, for any program that opens and closes it. Which cards are owned comes from the caller. | `scidularium_visum_creare(&v, &options, piscina)`, `scidularium_visum_parare(&v)` once per frame until ready, then `_agere` and `_pingere` |
+| `scidularium_visus` | The whole view of the binders, with its keys, gamepad and sounds, for any program that opens and closes it. Which cards are owned comes from the caller. | `scidularium_visum_creare(&v, &options, piscina)`, `scidularium_visum_parare(&v)` once per frame until ready, then `_agere` and `_pingere` |
 | `typarium` | Turns a black line drawing into a gold stamp: removes paper grain and specks, makes one solid and one outlined version. | `typarium_facere(&drawing, &options, piscina, &result)`; `bin/typarium` |
 | `scidularium_materia` | Leather, wood and tuff for the binder and its table, and the small gold ornaments. | `scidularium_corium_generare(piscina, &image)` |
 | `scidularium_umbratores` | Their shader text. Generated. | `UMBRATOR_SCIDULARII_FOLIUM_HLSL` |
