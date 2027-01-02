@@ -8609,6 +8609,7 @@ _itinerarium_agere (
     }
     si (iussum.clavis_adest)
     {
+        ambulator_nexus_memoriale_eventum(cursus, &iussum.clavis);
         _eventum_tractare(cursus, &iussum.clavis);
     }
     si (itinerarium_finitum(cursus->itinerarium))

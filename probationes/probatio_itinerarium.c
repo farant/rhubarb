@@ -125,7 +125,7 @@ _sectio_lectionis (
 {
     hic_manens constans character* PRAVAE[] = {
         "0 1 0 0 0", "2 0 0 0 0 1", "0 0 0 0 0 0", "preme Q",
-        "clavis nihil", "ambula porta", "ambula 3 porta", "salta",
+        "clavis nihil", "clavis f0", "clavis f13", "ambula porta", "ambula 3 porta", "salta",
         "exspecta numerus = 1", "exspecta numerus == 1 2",
         "proba numerus ? 1", "imago", "statio", "curre porta 3" };
              Piscina* piscina = _piscina();
@@ -203,6 +203,8 @@ _sectio_manuum (
     CREDO_GRADUS ("post finem manus quiescunt");
     i = _quadrum(it, &ludus, &nunc);
     CREDO_VERUM (i.lectio.bullae == ZEPHYRUM && !i.clavis_adest);
+    CREDO_VERUM (_legere(piscina, "clavis f1\nclavis f12 0.2\n", &linea)
+        != NIHIL);
     piscina_destruere(piscina);
 }
 

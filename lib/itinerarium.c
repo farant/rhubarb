@@ -197,6 +197,26 @@ _bullam (
     redde FALSUM;
 }
 
+/* "f1" .. "f12" in numerum 1 .. 12; 0: clavis functionis non est */
+interior s32
+_functionem (
+    constans character* verbum)
+{
+    s32 k;
+
+    per (k = I; k <= XII; k++)
+    {
+        character titulus[VIII];
+
+        sprintf(titulus, "f%d", (integer)k);
+        si (strcmp(titulus, verbum) == ZEPHYRUM)
+        {
+            redde k;
+        }
+    }
+    redde ZEPHYRUM;
+}
+
 interior b32
 _clavem (
                 Gradus* g,
@@ -206,7 +226,13 @@ _clavem (
              s32 clavis  = (s32)verbum[ZEPHYRUM];
              i32 k;
 
-    si (strlen(verbum) != I)
+    si (_functionem(verbum) > ZEPHYRUM)
+    {
+        clavis  = (s32)CLAVIS_F1 + _functionem(verbum) - I;
+        codex   = (EventusCodex)((s32)EVENTUS_CODEX_FUNCTIONES
+            + _functionem(verbum) - I);
+    }
+    alioquin si (strlen(verbum) != I)
     {
         per (k = ZEPHYRUM; k < NUMERUS(CLAVES)
             && strcmp(CLAVES[k].titulus, verbum) != ZEPHYRUM; k++)
