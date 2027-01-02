@@ -126,6 +126,7 @@
 
 /* volumen ordinarium in bibliotheca rerum */
 #define SARCINA_LINGUAE    "linguae/iaponica"
+#define PERSONAE_COLLECTIO  "assets__harena"
 #define PLUVIA_SERMONIS    0.2f   /* mercator de pluvia loquitur */
 #define MERCATORIS_OCULI   0.4f   /* sub puncto bullae eius */
 #define VOLUMEN_COLLECTIO    "assets__ambulator"
@@ -576,7 +577,9 @@ nomen structura Cursus {
                       s32 electio_ponit;      /* sub velo nigro persona
                                                 * ad locum suum it (I)
                                                 * aut ad initium (II);
-                                                * ZEPHYRUM: neutrum */
+                                                * III: terra circa eam
+                                                * exspectatur; ZEPHYRUM:
+                                                * nihil */
           AmbulatorMundus mundus_communis;    /* mundus hominis: ibi
                                                 * solum locus lusoris
                                                 * servatur */
@@ -650,6 +653,8 @@ nomen structura Cursus {
            CommentariusOnus  onus;
                         b32  graphum;      /* clavis F5, -graphum */
            CommentariiLinea* notae;
+    /* sub velo initii: ex quo terra propinqua exspectatur, ms */
+                        s64  terrae_exspectatio;
     /* figura personae pingi non potest: nunc (ZEPHYRUM: potest);
      * umquam hoc cursu */
                         i32  persona_absens;     /* sigillum friatum */
@@ -734,5 +739,11 @@ ambulator_corpus_foris (
 i32
 ambulator_index_personae (
     constans Cursus* cursus);
+
+/* statua e PERSONAE_COLLECTIONE; quae deest NIHIL est */
+StatuaFructus
+ambulator_statuam_legere (
+                Cursus* cursus,
+    constans character* titulus);
 
 #endif /* AMBULATOR_CURSUS_H */
