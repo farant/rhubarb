@@ -113,6 +113,34 @@ _sectio_typarium_grana_et_atramentum (
     CREDO_VERUM(t.auri_pars > pars * 1.1f);
 }
 
+/* charta alba tremula, ut in JPEG: fere tota 254, pauca 255 et 253 */
+interior vacuum
+_sectio_charta_tremula (
+    CredoContextus* c)
+{
+               Imago fons = _pictura(c->piscina);
+    TypariumOptiones o;
+            Typarium t;
+                 i32 k;
+
+    memset(&o, ZEPHYRUM, magnitudo(o));
+    o.altitudo  = CC;
+    o.grana     = 1.0f;
+    per (k = ZEPHYRUM; k < LATUS * LATUS; k++)
+    {
+        i32 tonus = k % 90001u == ZEPHYRUM ? 255u : k % 97u == ZEPHYRUM
+            ? 253u : 254u;
+
+        si (fons.pixela[k * IV] == 255u)
+        {
+            memset(fons.pixela + k * IV, (integer)tonus, III);
+        }
+    }
+    CREDO_NECESSE(typarium_facere(&fons, &o, c->piscina, &t));
+    CREDO_AEQUALIS_I32(t.areae, I);
+    CREDO_VERUM(_canalis(&t.imago, 0.25f, 0.35f, ZEPHYRUM) > CC);
+}
+
 interior vacuum
 _sectio_typarium_charta_vacua (
     CredoContextus* c)
@@ -228,6 +256,8 @@ hic_manens constans CredoSectio SECTIONES[] = {
       NIHIL, NIHIL },
     { "optiones", _sectio_typarium_grana_et_atramentum, NIHIL, NIHIL,
       NIHIL, NIHIL },
+    { "tremula", _sectio_charta_tremula, NIHIL, NIHIL, NIHIL,
+      NIHIL },
     { "vacua", _sectio_typarium_charta_vacua, NIHIL, NIHIL, NIHIL,
       NIHIL },
     { "materiae", _sectio_materiae_repetunt, NIHIL, NIHIL, NIHIL,

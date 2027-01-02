@@ -318,7 +318,12 @@ _atramentum_legere (
         k[j] = l;
         turba[l < 0.0f ? ZEPHYRUM : l > 255.0f ? (i32)CCLV : (i32)l]
             += 1.0;
-        totum += (f64)l;
+    }
+    /* ex turba ipsa, non ex claritatibus: dimidium gradus discriminis
+     * per pixela pauca alba divisum optimum falsum faceret (JPEG) */
+    per (j = ZEPHYRUM; j < CCLVI; j++)
+    {
+        totum += turba[j] * ((f64)j + 0.5);
     }
     per (j = ZEPHYRUM; j < CCLV; j++)
     {
