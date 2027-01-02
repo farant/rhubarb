@@ -80,6 +80,9 @@ with undo and saved games.
 | `constitutio_tabella` | A panel in the game for choosing settings and changing them while playing. | `constitutio_tabella_mutare(&tabella, I, tempus, piscina)` |
 | `optiones_ludi` | Reads the words of the start command. Each part of a game declares its options in a table; reader, defaults and help text all come from it. | `optiones_ludi_legere(partes, n, argc, argv, &causa)` |
 | `ludus_servatus` | Saved games: one file per save, written all or nothing, damage detected. | `ludus_servatus_aperire(via, &forma, tabula, piscina, &notitia)` |
+| `ludus_exemplaria` | Backups beside a save: a copy before each run writes to it, and the way back when the save is damaged. The player is asked by the game, not here. | `ludus_exemplar_condere(via, &forma)`, `ludus_exemplar_quaerere(via, &forma, piscina, &exemplar)`, `ludus_exemplar_restituere(via, exemplar.via, &forma, piscina, &laesa)` |
+| `ludus_exemplaria_index` | Internal: which backup files of a save exist, by exact name. | `ludus_exemplaria_enumerare(via, "tuta", piscina)` |
+| `ludus_servatus_interna` | Private header: checks a save while holding its lock. | use `ludus_servatus` |
 
 ### `pictrix`
 

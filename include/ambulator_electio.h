@@ -13,6 +13,12 @@
  * Servatum ante hunc indicem factum figuram non nominat: cum primum
  * eligitur, figura et nomen semel quaeruntur, cetera manent.
  *
+ * Servatum LAESUM cum eligitur, exemplar novissimum quod legitur
+ * offertur (possessiones_exemplar_quaerere): dies, hora, persona. Homo
+ * annuit: servatum fit et persona intrat. Negat, aut exemplar nullum
+ * est: nihil mutatur, et sine servato nemo intrat. Servatum versionis
+ * novioris laesum non est et sic dicitur.
+ *
  * In indice linea "Picture" quoque stat, si vocans eam nominat
  * (e.pictura; manet cum index denuo aperitur). Item linea "World", si
  * vocans mundos nominat (e.mundi, e.mundorum, e.mundus): index mundum
@@ -50,7 +56,8 @@
 nomen enumeratio {
     AMBULATOR_ELECTIO_INDEX = ZEPHYRUM,   /* servata, deinde "nova" */
     AMBULATOR_ELECTIO_SEPONENDA,          /* certusne es? */
-    AMBULATOR_ELECTIO_CREATIO             /* figura et nomen */
+    AMBULATOR_ELECTIO_CREATIO,            /* figura et nomen */
+    AMBULATOR_ELECTIO_REDDENDA            /* laesa: exemplar aperiatur? */
 } AmbulatorElectioModus;
 
 nomen enumeratio {
@@ -93,6 +100,7 @@ nomen structura {
                                            * figuram dat */
         constans character* monitum;      /* aut NIHIL */
                  character  via[AMBULATOR_SERVATORUM_VIA];
+      PossessionesExemplar  exemplar;      /* REDDENDA: quod offertur */
                        b32  per_moderamen; /* monita: bullae */
                        b32  per_digitum;   /* vocans ponit: bullae in
                                             * vitro monita sunt */

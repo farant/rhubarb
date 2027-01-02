@@ -215,6 +215,13 @@ saltator_servata_inspicere (
     redde ludus_servatus_inspicere(via, &FORMA, piscina);
 }
 
+LudusExemplarConditio
+saltator_servata_exemplar_condere (
+    constans character* via)
+{
+    redde ludus_exemplar_condere(via, &FORMA);
+}
+
 b32
 saltator_servata_aperire (
           SaltatorServata* servata,

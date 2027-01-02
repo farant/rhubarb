@@ -921,6 +921,8 @@ _sectio_aedificatio_vetus (
         CREDO_AEQUALIS_I32(_exemplaria_tituli(c, ".ante-"), I);
         possessiones_claudere(s);
     }
+    CREDO_GRADUS("exemplar ordinarium: semel dum contentum idem est");
+    CREDO_AEQUALIS_I32(_exemplaria_tituli(c, ".tuta-"), I);
     exemplar = filum_legere_totum(_via(c, "a.volumen.ante-1"),
         c->piscina);
     CREDO_VERUM(ante.mensura > ZEPHYRUM

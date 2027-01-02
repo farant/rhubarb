@@ -573,12 +573,82 @@ _sectio_plenum (
     }
 }
 
+/* servatum laesum: exemplar offertur, homo decernit */
+interior vacuum
+_sectio_reddenda (
+    CredoContextus* c)
+{
+    PossessionesConspectus visum;
+                 character exemplar[DCCC];
+                 character laesa[] = "fractum";
+                    chorda fractum = chorda_ex_literis(laesa,
+                        c->piscina);
+
+    sprintf(exemplar, "%.700s.ante-1", PRIMA);
+    CREDO_VERUM(ambulator_electio_aperire(&E, PRIMA, NIHIL));
+    (vacuum)_agere(ELECTIO_ACTIO_DEORSUM);
+    CREDO_VERUM(_agere(ELECTIO_ACTIO_ELIGERE)
+        == AMBULATOR_ELECTIO_INTRAT);
+    CREDO_VERUM(filum_scribere(exemplar, filum_legere_totum(PRIMA,
+        c->piscina)));
+    CREDO_VERUM(filum_scribere(PRIMA, fractum));
+
+    CREDO_GRADUS("rogatur; negatum nihil mutat");
+    CREDO_VERUM(ambulator_electio_aperire(&E, PRIMA, NIHIL));
+    CREDO_AEQUALIS_I32(E.servata.numerus, I);
+    CREDO_VERUM(_agere(ELECTIO_ACTIO_ELIGERE)
+        == AMBULATOR_ELECTIO_MANET);
+    CREDO_VERUM(E.modus == AMBULATOR_ELECTIO_REDDENDA);
+    CREDO_AEQUALIS_I32(ambulator_electio_persona(&E), I);
+    CREDO_NON_NIHIL(ambulator_electio_peculium(&E));
+    CREDO_VERUM(E.exemplar.visum.tempus == M);
+    (vacuum)_agere(ELECTIO_ACTIO_DEORSUM);
+    (vacuum)_agere(ELECTIO_ACTIO_SEPONERE);
+    CREDO_VERUM(E.modus == AMBULATOR_ELECTIO_REDDENDA);
+    CREDO_VERUM(_agere(ELECTIO_ACTIO_REDIRE)
+        == AMBULATOR_ELECTIO_MANET);
+    CREDO_VERUM(E.modus == AMBULATOR_ELECTIO_INDEX);
+    CREDO_NON_NIHIL(E.monitum);
+    CREDO_CHORDA_AEQUALIS_LITERIS(filum_legere_totum(PRIMA,
+        c->piscina), "fractum");
+
+    CREDO_GRADUS("annuitur: persona statim intrat");
+    (vacuum)_agere(ELECTIO_ACTIO_ELIGERE);
+    CREDO_VERUM(_agere(ELECTIO_ACTIO_ELIGERE)
+        == AMBULATOR_ELECTIO_INTRAT);
+    CREDO_VERUM(strcmp(E.via, PRIMA) == ZEPHYRUM);
+    possessiones_inspicere(PRIMA, &visum);
+    CREDO_VERUM(visum.status == LUDUS_SERVATUS_BONUS);
+    CREDO_VERUM(strcmp(visum.p.persona, persona_ludi(I)->titulus)
+        == ZEPHYRUM);
+    CREDO_VERUM(filum_existit(exemplar));
+
+    CREDO_GRADUS("sine exemplari sano: solum dicitur");
+    CREDO_VERUM(filum_scribere(PRIMA, fractum));
+    CREDO_VERUM(filum_scribere(exemplar, fractum));
+    CREDO_VERUM(ambulator_electio_aperire(&E, PRIMA, NIHIL));
+    CREDO_VERUM(_agere(ELECTIO_ACTIO_ELIGERE)
+        == AMBULATOR_ELECTIO_MANET);
+    CREDO_VERUM(E.modus == AMBULATOR_ELECTIO_INDEX);
+    CREDO_NON_NIHIL(E.monitum);
+
+    CREDO_GRADUS("versio novior laesa non est");
+    CREDO_AEQUALIS_I32(E.electa, ZEPHYRUM);
+    E.servata.servata[ZEPHYRUM].visum.status = LUDUS_SERVATUS_NOVIOR;
+    CREDO_VERUM(_agere(ELECTIO_ACTIO_ELIGERE)
+        == AMBULATOR_ELECTIO_MANET);
+    CREDO_VERUM(E.modus == AMBULATOR_ELECTIO_INDEX);
+    CREDO_VERUM(strstr(E.monitum, "newer version") != NIHIL);
+}
+
 hic_manens constans CredoSectio SECTIONES[] = {
     { "creatio", _sectio_creatio, _locum_parare, NIHIL, NIHIL, NIHIL },
     { "vetus", _sectio_vetus, _locum_parare, NIHIL, NIHIL, NIHIL },
     { "successio", _sectio_successio, _locum_parare, NIHIL, NIHIL,
         NIHIL },
     { "seponere", _sectio_seponere, _locum_parare, NIHIL, NIHIL,
+        NIHIL },
+    { "reddenda", _sectio_reddenda, _locum_parare, NIHIL, NIHIL,
         NIHIL },
     { "plenum", _sectio_plenum, _locum_parare, NIHIL, NIHIL, NIHIL },
     { "claves", _sectio_claves, _locum_parare, NIHIL, NIHIL, NIHIL },
