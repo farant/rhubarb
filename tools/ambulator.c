@@ -473,147 +473,6 @@ _clavem_artium (
     redde VERUM;
 }
 
-interior vacuum
-_chartam_reddere (
-    Cursus* cursus);
-
-/* CHARTA: M aut bulla "view" eam aperit dum persona in terra est; dum
- * patet mundus stat */
-interior b32
-_charta_licet (
-    constans Cursus* cursus)
-{
-    redde cursus->chartae_visus.ligatus
-        && !cursus->chartae_visus.patet
-        && ambulator_charta_potest(&cursus->charta_insulae)
-        && ambulator_in_terra(cursus) && !cursus->in_electione
-        && !cursus->in_hypogeo && !cursus->in_horto
-        && !cursus->saltus_pendet
-        && !cursus->officina.tabella.aperta
-        && !cursus->officina.index.apertus
-        && !cursus->artium.arbor.patet
-        && !rota_patet(&cursus->rota.rota)
-        && cursus->pernox.pernox.status == PERNOX_ABEST
-        && !ambulator_stelae_tenet(&cursus->stelae)
-        && cursus->veli_status == VELUM_NULLUM;
-}
-
-/* via UNA: clavis, bulla, aut rota iussorum */
-interior b32
-_chartam_aperire (
-    Cursus* cursus)
-{
-    si (   !_charta_licet(cursus)
-        || !charta_visum_aperire(&cursus->chartae_visus))
-    {
-        redde FALSUM;
-    }
-    ambulator_nexus_stelae_incipere(cursus);
-    ambulator_cursorem_ponere(cursus, VERUM);
-    redde VERUM;
-}
-
-/* mus et digiti punctis fenestrae loquuntur, charta pixelis metae */
-interior Eventus
-_eventum_chartae (
-              Cursus* cursus,
-    constans Eventus* e)
-{
-    Eventus fructus = *e;
-        i32 latitudo = ZEPHYRUM;
-        i32 altitudo = ZEPHYRUM;
-        i32 lata     = ZEPHYRUM;
-        i32 alta     = ZEPHYRUM;
-
-    fenestra_obtinere_magnitudinem(cursus->pro.fenestra, &latitudo,
-        &altitudo);
-    pictrix_magnitudo(cursus->pro.pictrix, &lata, &alta);
-    si (   latitudo == ZEPHYRUM || altitudo == ZEPHYRUM
-        || (lata == latitudo && alta == altitudo))
-    {
-        redde fructus;
-    }
-    si (e->genus == EVENTUS_MUS_ROTULA)
-    {
-        fructus.datum.rotula.x = e->datum.rotula.x * (s32)lata
-            / (s32)latitudo;
-        fructus.datum.rotula.y = e->datum.rotula.y * (s32)alta
-            / (s32)altitudo;
-    }
-    alioquin si (e->genus == EVENTUS_MUS_DEPRESSUS
-        || e->genus == EVENTUS_MUS_LIBERATUS
-        || e->genus == EVENTUS_MUS_MOTUS)
-    {
-        fructus.datum.mus.x = e->datum.mus.x * (s32)lata
-            / (s32)latitudo;
-        fructus.datum.mus.y = e->datum.mus.y * (s32)alta
-            / (s32)altitudo;
-    }
-    redde fructus;
-}
-
-/* Redde: VERUM si eventus chartae est */
-interior b32
-_clavem_chartae (
-              Cursus* cursus,
-    constans Eventus* e)
-{
-    si (cursus->chartae_visus.patet)
-    {
-        Eventus chartae = _eventum_chartae(cursus, e);
-
-        charta_visus_eventum(&cursus->chartae_visus, &chartae);
-        /* magnitudo fenestrae et focus etiam ceteris nuntiantur */
-        redde e->genus == EVENTUS_CLAVIS_DEPRESSUS
-            || e->genus == EVENTUS_CLAVIS_LIBERATUS
-            || e->genus == EVENTUS_TEXTUS
-            || (e->genus >= EVENTUS_MUS_DEPRESSUS
-                && e->genus <= EVENTUS_MUS_DUPLEX);
-    }
-    redde e->genus == EVENTUS_CLAVIS_DEPRESSUS
-        && e->datum.clavis.runa == 'm'
-        && !ambulator_maiuscula(e)
-        && e->datum.clavis.actio != EVENTUS_ACTIO_ITERATA
-        && _chartam_aperire(cursus);
-}
-
-interior b32
-_notitiam_chartae (
-              Cursus* cursus,
-    ModeramenNotitia* notitia)
-{
-    i32 signum  = (i32)I << MODERAMEN_BULLA_SELECTIO;
-    i32 bullae  = notitia->genus == MODERAMEN_NOTITIA_MUTATA
-        ? notitia->lectio.bullae : ZEPHYRUM;
-    b32 pressa  = (bullae & signum) != ZEPHYRUM
-        && !(cursus->chartae_bullae & signum);
-
-    cursus->chartae_bullae = bullae;
-    si (cursus->chartae_visus.patet)
-    {
-        charta_visus_notitia(&cursus->chartae_visus, notitia);
-    }
-    alioquin si (!pressa || !_chartam_aperire(cursus))
-    {
-        /* bulla quae chartam clausit tabellam officinae non aperit */
-        cursus->charta_tacet = cursus->charta_tacet && (bullae & signum);
-        si (cursus->charta_tacet)
-        {
-            notitia->lectio.bullae ^= signum;
-        }
-        redde FALSUM;
-    }
-    /* bulla quae chartam claudit foris tacet donec solvitur */
-    cursus->charta_tacet     = VERUM;
-    cursus->bulla_intus      = VERUM;
-    cursus->bullae_temporis  = bullae;
-    ambulator_undam_exitum_tacere(&cursus->unda, (bullae
-        & ((i32)I << MODERAMEN_BULLA_DEXTRA)) != ZEPHYRUM);
-    memset(&notitia->lectio, ZEPHYRUM, magnitudo(notitia->lectio));
-    ambulator_notitiam_accipere(&cursus->ambulator, notitia);
-    redde VERUM;
-}
-
 /* dum tabella patet notitia ei datur; ambulator baculos quietos et
  * bullas solutas videt. Redde: VERUM si capta est */
 interior b32
@@ -925,7 +784,8 @@ _iussa_rotae_ponere (
             _castrorum_negatio(cursus), IUSSUM_CASTRA);
     }
     (vacuum)rota_addere(r, "Map", ICON_CHARTAE,
-        _charta_licet(cursus) ? NIHIL : "No map of this place",
+        ambulator_nexus_charta_licet(cursus) ? NIHIL
+            : "No map of this place",
         IUSSUM_CHARTA);
     (vacuum)rota_addere(r, "Garden", ICON_HORTI, _horti_negatio(cursus),
         IUSSUM_HORTUS);
@@ -1952,7 +1812,7 @@ _moderamina_haurire (
             || ambulator_nexus_stelae_notitiam(cursus, &notitia)
             || _notitiam_rotae(cursus, &notitia)
             || _notitiam_artium(cursus, &notitia)
-            || _notitiam_chartae(cursus, &notitia))
+            || ambulator_nexus_charta_notitiam(cursus, &notitia))
         {
             perge;
         }
@@ -5582,7 +5442,7 @@ _terrenum_parare (
         (s32)optiones->terrenum.orbis, stelae_orbis_clavis(
             (s32)optiones->terrenum.orbis,
             optiones->terrenum.insula > ZEPHYRUM));
-    _chartam_reddere(cursus);
+    ambulator_nexus_charta_reddere(cursus);
     si (optiones->terrenum.operarii != ZEPHYRUM)
     {
         /* passus fixus: ordo idem, fila nulla (vide
@@ -8381,7 +8241,8 @@ _valorem_itineri (
         || cursus->sermones.sermo.colloquium.vox))
         || (cursus->sermo.valet && cursus->sermo.linea != SERMO_NULLA)
         ? I : ZEPHYRUM);
-    NUMERUM_DARE("charta_licet", _charta_licet(cursus) ? I : ZEPHYRUM);
+    NUMERUM_DARE("charta_licet",
+        ambulator_nexus_charta_licet(cursus) ? I : ZEPHYRUM);
     NUMERUM_DARE("velum", cursus->veli_status);
     NUMERUM_DARE("nox_acta", cursus->pernox.pernox.status);
     NUMERUM_DARE("volat", ambulator_aliger_tenet(&cursus->aliger) ? I
@@ -9107,7 +8968,7 @@ _eventum_tractare (
         || ambulator_nexus_stelae_clavem(cursus, e)
         || _clavem_rotae(cursus, e)
         || (cursus->chartae_visus.patet
-            && _clavem_chartae(cursus, e)))
+            && ambulator_nexus_charta_clavem(cursus, e)))
     {
         redde;
     }
@@ -9116,7 +8977,7 @@ _eventum_tractare (
     {
         redde;
     }
-    si (_clavem_chartae(cursus, e))
+    si (ambulator_nexus_charta_clavem(cursus, e))
     {
         redde;
     }
@@ -9687,27 +9548,6 @@ _lapidem_ludere (
     ambulator_pingendum_ponere(&cursus->ambulator);
 }
 
-/* charta spectatur, aut clausa adhuc evanescit */
-interior vacuum
-_chartam_agere (
-    Cursus* cursus,
-       s64  ms)
-{
-    constans MundusLatusMontatio* m = &cursus->ambulator.latus;
-
-    si (cursus->charta_insulae.locus_notus)
-    {
-        charta_visum_viatoris_ponere(&cursus->chartae_visus,
-            cursus->charta_insulae.x, cursus->charta_insulae.z,
-            m->lusor.oculi_gyrus);
-    }
-    si (charta_visum_agere(&cursus->chartae_visus,
-        cursus->charta_insulae.viva, ms))
-    {
-        ambulator_pingendum_ponere(&cursus->ambulator);
-    }
-}
-
 /* charta patet: mundus stat, charta post ludum pingi pergit */
 interior vacuum
 _chartam_ludere (
@@ -9727,7 +9567,7 @@ _chartam_ludere (
     (vacuum)ambulator_chartam_curare(&cursus->charta_insulae,
         cursus->piscina, cursus->terra.opifices, &cursus->regio_limacum,
         cursus->orbis, 0.0f, 0.0f, FALSUM);
-    _chartam_agere(cursus, ms);
+    ambulator_nexus_charta_agere(cursus, ms);
     si (!cursus->chartae_visus.patet)
     {
         ambulator_cursorem_ponere(cursus, FALSUM);
@@ -9879,18 +9719,6 @@ interior constans character*
 _servati_causa (
     LudusServatusStatus status);
 
-/* post servatum apertum aut clausum: charta huius personae */
-interior vacuum
-_chartam_reddere (
-    Cursus* cursus)
-{
-    constans ChartaMemoria* m = ambulator_nexus_charta_memoria(cursus);
-             ChartaMemoria  nulla;
-
-    memset(&nulla, ZEPHYRUM, magnitudo(nulla));
-    ambulator_chartam_reddere(&cursus->charta_insulae, m ? m : &nulla);
-}
-
 /* servatum relinquitur: conditur, clauditur, nihil habetur */
 interior vacuum
 _servatum_claudere (
@@ -9911,7 +9739,7 @@ _servatum_claudere (
         cursus->piscina_servati = NIHIL;
     }
     possessiones_incipere(&cursus->possessiones);
-    _chartam_reddere(cursus);
+    ambulator_nexus_charta_reddere(cursus);
     cursus->dies_redditus = FALSUM;
 }
 
@@ -9940,7 +9768,7 @@ _servatum_aperire (
             " aut versionis novioris): manent ut sunt, exemplar iuxta"
             " est; hoc cursu artes novae non servantur\n", via);
     }
-    _chartam_reddere(cursus);
+    ambulator_nexus_charta_reddere(cursus);
     ornatus_ponere(&cursus->ornatus, cursus->ornatus.forma,
         cursus->possessiones.ornatus != ZEPHYRUM);
     redde cursus->servatae != NIHIL;
@@ -10536,7 +10364,7 @@ _iussum_rotae_perficere (
         _arborem_aperire(cursus, NIHIL, NIHIL);
         frange;
     casus IUSSUM_CHARTA:
-        si (_chartam_aperire(cursus))
+        si (ambulator_nexus_charta_aperire(cursus))
         {
             /* index clavium statim is quo rota aperta est */
             cursus->chartae_visus.per_moderamen
@@ -10779,7 +10607,7 @@ _gradum_facere (
         _chartam_ludere(cursus, ms);
         redde VERUM;
     }
-    _chartam_agere(cursus, ms);
+    ambulator_nexus_charta_agere(cursus, ms);
     si (_pernoctem_curare(cursus, ms) || _rotam_curare(cursus, ms))
     {
         redde VERUM;
