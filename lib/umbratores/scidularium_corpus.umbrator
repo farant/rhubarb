@@ -8,7 +8,7 @@ truncus Propria : propria {
     f4 color;
     f4 varia;           /* x genus: 0 corium, I ferrum, II charta
                          * interior, III tegumentum, IV dorsum;
-                         * y typarium adest, z titulus, w ornamenta */
+                         * y typarium aut charta adest, z titulus, w ornamenta */
     f4 typus;           /* xy dimidia, z medium (cm), w > 0.5 viride */
     f4 titulus;         /* xy dimidia, z medium */
     f4 modus;           /* x altitudo typarii (pixela), y pressura */
@@ -93,6 +93,20 @@ pixelum f4 pixela (Vertex v)
 
     w = maximum(mensura(derivata_x(p)), mensura(derivata_y(p)))
         + 0.0001;
+    si (propria.varia.x > 1.5 && propria.varia.x < 2.5
+        && propria.varia.y > 0.5)
+    {
+        /* CHARTA intra tabulam: folium unum, mollis nitor; altera
+         * tabula per speculum (2.2) */
+        u = f2(propria.varia.x > 2.1 ? p.x : -p.x, p.y)
+            / (2.0 * propria.typus.xy) + 0.5;
+        c = lege(imago, mollis, u).rgb;
+        e = strepitus_caeli(v.proprius * 26.0);
+        c *= 0.95 + 0.10 * e;
+        c = materiam_illuminare(c, n, visus, v.mundi, 0.74 + 0.08 * e,
+            1.0);
+        redde f4(exitus_coloris(c), 1.0);
+    }
     si (propria.varia.x > 0.5 && propria.varia.x < 2.5)
     {
         l = satura(scalare(n, quadrum.lux.xyz) / quadrum.lux.y);

@@ -548,7 +548,9 @@ left), `LANGUAGE-dorsum.png` the small stamp of the spine. Tables: `mensae/NAME-
 `NAME-normal.png` and `NAME-roughness.png` if there are any, all of one
 size and tiling; T goes through them, `nux` is the
 first. A name ending in `-mixta` (`NAME-mixta-color.png`) mixes in a turned
-copy to hide the repeat, for stone only. To try any
+copy to hide the repeat, for stone only. Papers
+for the inside of the covers: `chartae/NAME.png`, one sheet per cover,
+upright 4:5; P goes through them and the plain dark lining. To try any
 picture as a cover: `./tegumentum.sh drawing.png` (`-usus` lists the
 keys).
 

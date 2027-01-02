@@ -10,6 +10,7 @@
 #define UMBRAE_DIMIDIUM     36.0f       /* cm a medio */
 #define UMBRAE_PROFUNDITAS  60.0f
 #define TABULAE_LATITUDO    19.8f
+#define PANNI_RECESSUS      0.85f   /* corium circa chartam */
 #define TABULAE_DIMIDIUM    12.2f
 /* latus dorsi intro recedit: libro clauso aliter in eodem plano ac
  * facies tabulae iaceret, et colores inter se certarent */
@@ -38,6 +39,7 @@
 #define CORPUS_CORIUM       0.0f
 #define CORPUS_FERRUM       1.0f
 #define CORPUS_PANNUS       2.0f
+#define CORPUS_PANNUS_VERSUS 2.2f   /* charta per speculum */
 #define CORPUS_TEGUMENTUM   3.0f    /* frons cum typario */
 #define CORPUS_DORSUM       4.0f
 
@@ -375,14 +377,16 @@ _solidum_struere (
         }
         casus SCIDULARII_SOLIDUM_PANNUS:
         {
-            redde _cistam_struere(s, TABULAE_LATITUDO * 0.5f - 0.5f,
-                0.03f, TABULAE_DIMIDIUM - 0.5f, 0.03f, p->piscina);
+            redde _cistam_struere(s, TABULAE_LATITUDO * 0.5f
+                - PANNI_RECESSUS, 0.03f, TABULAE_DIMIDIUM
+                - PANNI_RECESSUS, 0.03f, p->piscina);
         }
         casus SCIDULARII_SOLIDUM_PANNUS_DORSI:
         {
             redde _cistam_struere(s, LIBRI_DORSI_DIMIDIUM
                 - DORSI_RECESSUS - 0.02f,
-                0.03f, TABULAE_DIMIDIUM - 0.5f, 0.03f, p->piscina);
+                0.03f, TABULAE_DIMIDIUM - PANNI_RECESSUS, 0.03f,
+                p->piscina);
         }
         casus SCIDULARII_SOLIDUM_REGULA:
         {
@@ -925,7 +929,18 @@ _solidum_pingere (
     pictio.texturae[III]       = t->umbra ? NULLA : t->p->corium;
     pictio.captores[ZEPHYRUM]  = PICTRIX_CAPTOR_LINEARIS;
     pictio.captores[I]         = PICTRIX_CAPTOR_LINEARIS_REPETENS;
-    si (l)
+    si (l && genus < CORPUS_TEGUMENTUM)
+    {
+        /* folium unum: tota tabula tegitur, quod superat secatur */
+        f32 h = TABULAE_DIMIDIUM - PANNI_RECESSUS;
+        f32 x = TABULAE_LATITUDO * 0.5f - PANNI_RECESSUS;
+
+        h = h * l->chartae_ratio < x ? x / l->chartae_ratio : h;
+        _quattuor(propria.typus, h * l->chartae_ratio, h, 0.0f, 0.0f);
+        propria.varia[I]           = 1.0f;
+        pictio.texturae[ZEPHYRUM]  = l->charta;
+    }
+    alioquin si (l)
     {
         f32 h = TYPARII_DIMIDIUM;
 
@@ -1167,9 +1182,14 @@ _tabulam_pingere (
     m = _ex_axibus(d, n, stereometria_vector(0.0f, 0.0f, 1.0f),
         stereometria_subtrahere(c, stereometria_scalare(n,
         LIBRI_TABULAE_CRASSITUDO + 0.005f)));
-    _solidum_pingere(t, dorsum ? SCIDULARII_SOLIDUM_PANNUS_DORSI
-        : SCIDULARII_SOLIDUM_PANNUS, &m, PANNUS,
-        CORPUS_PANNUS, NIHIL);
+    /* ubi charta est, dorsum intus corium ostendit */
+    si (!dorsum || l->charta.ansa == ZEPHYRUM)
+    {
+        _solidum_pingere(t, dorsum ? SCIDULARII_SOLIDUM_PANNUS_DORSI
+            : SCIDULARII_SOLIDUM_PANNUS, &m, PANNUS, dorsum || frons
+            ? CORPUS_PANNUS : CORPUS_PANNUS_VERSUS, !dorsum
+            && l->charta.ansa != ZEPHYRUM ? l : NIHIL);
+    }
     si (dorsum)
     {
         m = _ex_axibus(d, n, stereometria_vector(0.0f, 0.0f, 1.0f),

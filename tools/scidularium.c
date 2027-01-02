@@ -45,6 +45,9 @@ externus constans ProvenientiaRelatio provenientia_scidularium;
 #define VIA_LATINAE          "linguae/latina/latina.ttf"
 #define PICTURARUM_SEDES     "scidulae/"
 #define MENSARUM_SEDES       "mensae"
+#define CHARTARUM_SEDES      "chartae"   /* intra tabulas */
+#define CHARTAE_FINIS        ".png"
+#define CHARTAE_MAXIMAE      VIII
 #define MENSAE_FINIS         "-color.png"
 #define MENSA_NULLA          M
 #define MENSAE_MIXTAE        "-mixta"
@@ -85,6 +88,7 @@ nomen enumeratio {
     ACTIO_DEXTRORSUM,
     ACTIO_RELEGE,
     ACTIO_MENSA,
+    ACTIO_CHARTA,
     ACTIO_ROTA,                     /* deinde paria: minus, plus */
     ACTIO_ROTA_ULTIMA = ACTIO_ROTA + VII,
     ACTIO_ROTAS_REDDE,
@@ -123,6 +127,8 @@ hic_manens constans Ligamen LIGAMINA[] = {
     { ACTIO_RELEGE, LIGAMEN_RUNA, 'r' },
     { ACTIO_MENSA, LIGAMEN_RUNA, 't' },
     { ACTIO_MENSA, LIGAMEN_BULLA, MODERAMEN_BULLA_BACULUS_DEXTER },
+    { ACTIO_CHARTA, LIGAMEN_RUNA, 'p' },
+    { ACTIO_CHARTA, LIGAMEN_BULLA, MODERAMEN_BULLA_BACULUS_SINISTER },
     { ACTIO_ROTA, LIGAMEN_RUNA, '1' },
     { ACTIO_ROTA + I, LIGAMEN_RUNA, '2' },
     { ACTIO_ROTA + II, LIGAMEN_RUNA, '3' },
@@ -189,6 +195,7 @@ nomen structura {
                    i32  liber;
                    i32  tegumentum;
                    i32  mensa;
+                   i32  charta;     /* I + numerus; 0 ordinaria */
                    f32  gyrus;
                    f32  volumen;
                    b32  occulta;
@@ -215,7 +222,7 @@ hic_manens constans character* constans TEXTUS_MONITORUM[MONITA] = {
     "A  open      Y  other cover      X  solid or outlined gold      "
         "Menu  other binder",
     "Drag a page or roll the wheel      Click a card      "
-        "V  other picture      Tab  other binder",
+        "V  other picture      P  other paper      Tab  other binder",
     "LB, RB  turn      A  take a card      Y  other picture      "
         "Menu  other binder",
     "Click the card to turn it over      V  other picture      "
@@ -252,6 +259,7 @@ nomen structura {
                        f32 rationes[TYPARIA_MAXIMA];
                        i32 typariorum;
                        i32 typarium;
+                       i32 charta;              /* chartarum: nulla */
                        b32 patebat;             /* ante mutationem */
             PictrixTextura frontes[LOCI][SCIDULARII_PICTURAE];
                        b32 temptatae[LOCI];     /* iam lectae */
@@ -293,6 +301,9 @@ nomen structura {
   constans character* constans* picturae; /* a Frano nominatae */
                   i32  picturarum;
                   i32  mensa_prima;
+       PictrixTextura  chartae[CHARTAE_MAXIMAE];
+                  f32  chartarum_rationes[CHARTAE_MAXIMAE];
+                  i32  chartarum;
    constans character* claves;          /* ficta: una per XV quadra */
                   f32  rotae[ROTAE];
                   f32  rotarum_mora;    /* > 0: typarium exspectatur */
@@ -360,6 +371,7 @@ _usus (vacuum)
         "            [-apertura N] [-quadra N] [-capturae A,B]\n"
         "            [-basis PATH] [-liber 0|1] [-tegumentum N]\n"
         "            [-lineare] [-gyrus RADIANS] [-mensa NUMBER]\n"
+        "            [-charta NUMBER]\n"
         "            [-pictura FILE]... [-tempta] [-claves KEYS]\n",
         stderr);
     fputs(
@@ -370,7 +382,8 @@ _usus (vacuum)
         "pictures again, Q quits. On a closed binder V changes the\n"
         "cover picture and F its gold, solid or outlined. T changes\n"
         "the table: wood or tuff. Gamepad: LB and RB turn, A takes\n"
-        "a card, pressing the right stick changes the table.\n",
+        "a card, pressing the right stick changes the table. P or\n"
+        "the left stick changes the paper inside the covers.\n",
         stderr);
     fputs("-res names the asset folder (default ../rhubarb-assets);\n"
         "without it the cards have no pictures. -ipse plays by\n"
@@ -442,6 +455,11 @@ _optionem_legere (
     {
         o->mensa = (i32)atoi(valor);
         redde o->mensa < SCIDULARII_MENSAE + SCIDULARII_MENSAE_ADDITAE;
+    }
+    si (strcmp(titulus, "-charta") == ZEPHYRUM)
+    {
+        o->charta = (i32)atoi(valor) + I;
+        redde o->charta <= CHARTAE_MAXIMAE + I;
     }
     si (strcmp(titulus, "-gyrus") == ZEPHYRUM)
     {
@@ -1160,40 +1178,42 @@ _mensam_legere (
         - strlen(MENSAE_MIXTAE), MENSAE_MIXTAE) == ZEPHYRUM);
 }
 
-interior vacuum
-_mensas_legere (
-    Cursus* cursus)
+/* picturae directorii quae @finis habent, sine eo, ordine litterarum;
+ * redde numerum */
+interior i32
+_titulos_quaerere (
+                Cursus* cursus,
+    constans character* sedes,
+    constans character* finis,
+             character  tituli[SCIDULARII_MENSAE_ADDITAE]
+                              [MENSAE_TITULUS])
 {
-               character tituli[SCIDULARII_MENSAE_ADDITAE]
-                              [MENSAE_TITULUS];
                character  tota[BIBLIOTHECA_RERUM_VIA_MAXIMA];
      DirectoriumIterator* iter;
     DirectoriumIntroitus* e;
                      i32  n = ZEPHYRUM;
+                     i32  f = (i32)strlen(finis);
                      i32  k;
 
-    scidularium_mensas_additas_solvere(&cursus->pictura);
     (vacuum)bibliotheca_rerum_invenire(&cursus->bibliotheca,
-        BIBLIOTHECA_RERUM_COMMUNIA, PICTURARUM_SEDES MENSARUM_SEDES,
-        NIHIL, tota, (i32)magnitudo(tota));
+        BIBLIOTHECA_RERUM_COMMUNIA, sedes, NIHIL, tota,
+        (i32)magnitudo(tota));
     piscina_vacare(cursus->officina);
     iter = tota[ZEPHYRUM] && directorium_existit(tota)
         ? directorium_iterator_aperire(tota, cursus->officina) : NIHIL;
     si (!iter)
     {
-        redde;
+        redde ZEPHYRUM;
     }
     dum ((e = directorium_iterator_proximum(iter)) != NIHIL)
     {
         character titulus[MENSAE_TITULUS];
               i32 m = e->titulus.mensura;
-              i32 f = (i32)strlen(MENSAE_FINIS);
 
         si (   m <= f || m - f >= MENSAE_TITULUS
             || n >= SCIDULARII_MENSAE_ADDITAE
             || e->titulus.datum[ZEPHYRUM] == (i8)'.'
-            || memcmp(e->titulus.datum + m - f, MENSAE_FINIS, f)
-                != ZEPHYRUM)
+            || memcmp(e->titulus.datum + m - f, finis, f) != ZEPHYRUM)
         {
             perge;
         }
@@ -1208,9 +1228,92 @@ _mensas_legere (
         n++;
     }
     directorium_iterator_claudere(iter);
+    redde n;
+}
+
+interior vacuum
+_mensas_legere (
+    Cursus* cursus)
+{
+    character tituli[SCIDULARII_MENSAE_ADDITAE][MENSAE_TITULUS];
+          i32 n;
+          i32 k;
+
+    scidularium_mensas_additas_solvere(&cursus->pictura);
+    n = _titulos_quaerere(cursus, PICTURARUM_SEDES MENSARUM_SEDES,
+        MENSAE_FINIS, tituli);
     per (k = ZEPHYRUM; k < n; k++)
     {
         (vacuum)_mensam_legere(cursus, tituli[k]);
+    }
+}
+
+/* charta @k ante alias; numerus ultra chartas: color planus */
+interior vacuum
+_chartam_eligere (
+         Cursus* cursus,
+    Scidularium* s,
+            i32  k)
+{
+    s->charta = k % (cursus->chartarum + I);
+    memset(&s->pictus.charta, ZEPHYRUM, magnitudo(s->pictus.charta));
+    si (s->charta < cursus->chartarum)
+    {
+        s->pictus.charta         = cursus->chartae[s->charta];
+        s->pictus.chartae_ratio  = cursus->chartarum_rationes[
+            s->charta];
+    }
+}
+
+interior vacuum
+_chartas_solvere (
+    Cursus* cursus)
+{
+    i32 k;
+
+    per (k = ZEPHYRUM; k < cursus->chartarum; k++)
+    {
+        _texturam_solvere(cursus, &cursus->chartae[k]);
+    }
+    cursus->chartarum = ZEPHYRUM;
+}
+
+interior vacuum
+_chartas_legere (
+    Cursus* cursus)
+{
+    character tituli[SCIDULARII_MENSAE_ADDITAE][MENSAE_TITULUS];
+    character via[SCIDULARII_VIA];
+        Imago imago;
+          i32 n;
+          i32 k;
+
+    _chartas_solvere(cursus);
+    n = _titulos_quaerere(cursus, PICTURARUM_SEDES CHARTARUM_SEDES,
+        CHARTAE_FINIS, tituli);
+    per (k = ZEPHYRUM; k < n && cursus->chartarum < CHARTAE_MAXIMAE;
+        k++)
+    {
+        PictrixTextura t;
+
+        piscina_vacare(cursus->officina);
+        sprintf(via, CHARTARUM_SEDES "/%s" CHARTAE_FINIS, tituli[k]);
+        si (!_picturam_legere(cursus, via, &imago))
+        {
+            fprintf(stderr, "scidularium: paper %s: not a readable "
+                "picture\n", tituli[k]);
+            perge;
+        }
+        t = _texturam_mittere(cursus, imago.latitudo, imago.altitudo,
+            imago.pixela);
+        si (t.ansa == ZEPHYRUM)
+        {
+            perge;
+        }
+        cursus->chartae[cursus->chartarum]             = t;
+        cursus->chartarum_rationes[cursus->chartarum]  = (f32)
+            imago.latitudo / (f32)imago.altitudo;
+        cursus->chartarum++;
     }
 }
 
@@ -2023,6 +2126,12 @@ _actiones_curare (
                     % cursus->pictura.mensarum;
                 frange;
             }
+            casus ACTIO_CHARTA:
+            {
+                _chartam_eligere(cursus, _liber(cursus),
+                    _liber(cursus)->charta + I);
+                frange;
+            }
             casus ACTIO_ROTAS_REDDE:
             {
                 memcpy(cursus->rotae, ROTARUM_INITIA,
@@ -2037,8 +2146,11 @@ _actiones_curare (
                 _mensas_legere(cursus);
                 cursus->pictura.mensa = k % cursus->pictura.mensarum;
                 _picturas_relegere(cursus);
+                _chartas_legere(cursus);
                 per (k = ZEPHYRUM; k < LIBRI; k++)
                 {
+                    _chartam_eligere(cursus, cursus->libri[k],
+                        cursus->libri[k]->charta);
                     _typaria_solvere(cursus, cursus->libri[k]);
                     _typaria_legere(cursus, cursus->libri[k],
                         TYPARIA_MAXIMA);
@@ -2643,6 +2755,7 @@ _fenestram_parare (
     _mensas_legere(cursus);
     cursus->pictura.mensa = o->mensa == MENSA_NULLA
         ? cursus->mensa_prima : o->mensa % cursus->pictura.mensarum;
+    _chartas_legere(cursus);
     tituli_schirmi_ligare(&cursus->tituli, &cursus->imagines);
     cursus->picturae    = o->picturae;
     cursus->picturarum  = o->picturarum;
@@ -2680,6 +2793,8 @@ _fenestram_parare (
         {
             _typarium_eligere(s, o->tegumentum);
         }
+        /* suum cuique libro initium */
+        _chartam_eligere(cursus, s, o->charta ? o->charta - I : k);
         s->pictus.lineare   = o->lineare;
         s->pictus.pressura  = cursus->rotae[ROTA_PRESSURA];
     }
@@ -2704,6 +2819,7 @@ _imagines_solvere (
     {
         redde;
     }
+    _chartas_solvere(cursus);
     titulum_schirmi_solvere(&cursus->tituli, &cursus->titulus_rotarum);
     per (k = ZEPHYRUM; k < MONITA; k++)
     {

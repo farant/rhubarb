@@ -15,8 +15,12 @@
 # NAME-roughness.png if you have them, all of one size) into
 # rhubarb-assets/assets__communia/scidulae/mensae; T shows them.
 #
+# Own papers for the inside of the covers: NAME.png, upright 4:5, into
+# rhubarb-assets/assets__communia/scidulae/chartae; P shows them while
+# the binder is open.
+#
 #   V  other drawing        F  solid gold or outlines
-#   Tab  other binder       T  other table
+#   Tab  other binder       T  other table         P  other paper
 #   mouse  turns and tilts the book in the light
 #   1 2  ink    3 4  specks    5 6  outline    7 8  depth    0  reset
 #   R  read again           Q  quit
@@ -26,7 +30,7 @@ ARGUMENTA=()
 while [ $# -gt 0 ]; do
     case "$1" in
         -h|-usus|--help)
-            sed -n '4,22s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; exit 0 ;;
+            sed -n '4,26s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; exit 0 ;;
         -lineare|-occulta|-fixus)
             ARGUMENTA+=("$1") ;;
         -*)
