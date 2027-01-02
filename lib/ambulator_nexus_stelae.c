@@ -172,6 +172,7 @@ ambulator_nexus_stelae_agere (
         peculium_nummos_addere(&cursus->possessiones.peculium, I);
         cursus->nummi_conspicui = NUMMI_CONSPICUI;
     }
+    cursus->lapis_licet = _lapis_licet(cursus);   /* bulla vitri */
     tenet = ambulator_stelae_tenet(&cursus->stelae);
     si (tenet && !tenuit)              /* manus ficta aperuit */
     {

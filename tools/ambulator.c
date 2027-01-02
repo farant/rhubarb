@@ -1157,6 +1157,7 @@ _bullas_teli (
             != ZEPHYRUM;
         fructus ^= fructus & BITUM(TRAHENS_DEXTER);
         si (   !cursus->iactus_bulla && !cursus->adductus_bulla
+            && !cursus->tactus.iacit
             && ambulator_visor_currit(lectio->sinister_x,
                 lectio->sinister_y))
         {
@@ -3462,6 +3463,8 @@ _pugnam_curare (
     _telum_sequi(cursus);
     cursus->visor.tenet    = cursus->iactus_bulla
         || cursus->iactus_clavis;
+    cursus->visor.tenet    = ambulator_nexus_tactus_telum(cursus,
+        _telum_licet(cursus), q.secundae) || cursus->visor.tenet;
     cursus->visor.adducit  = cursus->adductus_bulla
         || cursus->adductus_clavis;
     cursus->visor.vehitur  = ambulator_unda_tenet(&cursus->unda)

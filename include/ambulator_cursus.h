@@ -483,6 +483,9 @@ nomen structura Cursus {
                        b32  iactus_clavis;
                        b32  adductus_bulla;
                        b32  adductus_clavis;
+                       f32  telum_digiti;   /* secundae: telum vitro
+                                             * promptum, mox conditur */
+                       b32  lapis_licet;    /* lapis prope legi potest */
        AmbulatorPugnaSonus  pugnae_soni;
                 SonusIgnis  ignis_sonus;     /* focus castrorum */
                        b32  pugnae_sonant;
