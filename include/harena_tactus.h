@@ -17,6 +17,9 @@
 /* ultimae extra: moderamen verum tot bullas non habet */
 #define HARENA_TACTUS_ITERUM  (MODERAMEN_BULLAE_OMNES - I)
 #define HARENA_TACTUS_ABITUS  (MODERAMEN_BULLAE_OMNES - II)
+/* in antro ambulatoris solo, ubi "Characters" non est: eadem ac "Picture"
+ * foris (ambulator_tactus.c), quae eam haurit */
+#define HARENA_TACTUS_PICTURA (MODERAMEN_BULLAE_OMNES - II)
 
 nomen enumeratio {
     HARENA_TACTUS_LUDUS = ZEPHYRUM,
@@ -58,13 +61,15 @@ harena_tactus_bullae (
 
 /* quid non videatur: "Throw" ubi nemo iacit (!@iacit), "Hole" dum res
  * empta non est (!@fauces), "Characters" sine indice personarum
- * (!@personae); baculus super tabellas */
+ * (!@personae), "Picture" ubi pictura antri propria non est
+ * (!@pictura); baculus super tabellas */
 i32
 harena_tactus_latentes (
     HarenaTactusModus modus,
                   b32 iacit,
                   b32 fauces,
-                  b32 personae);
+                  b32 personae,
+                  b32 pictura);
 
 /* monitum pro digitis; @textus ipse si clavem non nominat. Vacuum: in
  * vitro nihil dicendum est */

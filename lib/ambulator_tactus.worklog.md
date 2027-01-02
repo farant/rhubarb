@@ -163,3 +163,26 @@ Memory in the simulator at the camp, simple picture: fighting costs about 10 MB
 (1355 to 1365). Joining e2e10dd1d (small villagers and tools get their old space
 back) brought 1365 to 1266. `lapis_licet` is now set in
 ambulator_nexus_stelae_agere, since `_lapis_licet` moved there.
+
+## 2027-01-01 (eleventh) - full picture in the caves, and a loading picture
+
+- **`-antrum-plenum`** (phone only, `tools/ios/ludi/ambulator.txt`): caves
+  have a picture of their own, `pictura.antrum` (full by default), whatever
+  the picture outside is. "Picture" in the cave (the harena tables, hidden
+  without the option) turns only that one. The tiles outside keep their own
+  settings while inside, so coming out changes nothing in the world.
+- Going in already paused under the dark curtain. Coming out froze the
+  bright cave for about 0.18 s, so with the option the curtain closes over
+  the cave first (150 ms), one fully black frame is shown, and only then is
+  the picture changed (`exeundum_antro`).
+- Memory (Mac, 2796x1290, whole process): about 200 MB more in the cave than
+  the simple picture, returned outside. Floors 1, 4, 8, 12, 16 in harena:
+  1011, 666, 693, 976, 703 MB peak. Floor 1 is the heaviest of those.
+- **Loading picture**: `tools/ios/Limen.storyboard` is Apple's launch
+  screen AND the window `fenestra_ios` keeps above the game until the second
+  frame is done, so nothing black shows between. Pictures in
+  `tools/ios/limina/`, made by `tools/limen_struere.c` from
+  `ambulator_limen.png` and from harena and vorago captures. They are cut,
+  never scaled: scaling an Atkinson pattern makes moire.
+- `addPresentedHandler` is missing from the simulator SDK, hence "the second
+  frame completed" instead of "the first one presented".

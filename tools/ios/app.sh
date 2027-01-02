@@ -217,6 +217,18 @@ if [ "$LUDUS" = 1 ]; then
         -c "Add :UIStatusBarHidden bool true" "$APP/Info.plist" > /dev/null \
         || fractum "claves ludi in Info.plist poni nequeunt"
 fi
+# limen ludi: pictura propria ab ictu iconis (tools/limen_struere.c)
+LIMEN="tools/ios/limina/$TITULUS.png"
+if [ "$LUDUS" = 1 ] && [ -f "$LIMEN" ]; then
+    cp "$LIMEN" "$APP/limen@3x.png" || apparatus "$LIMEN exscribi nequit"
+    xcrun ibtool --compile "$APP/Limen.storyboardc" --target-device iphone \
+        --minimum-deployment-target 17.0 tools/ios/Limen.storyboard \
+        > "$D/ibtool.log" 2>&1 \
+        || { tail -20 "$D/ibtool.log" >&2; fractum "ibtool (Limen)"; }
+    "$PB" -c "Delete :UILaunchScreen" \
+        -c "Add :UILaunchStoryboardName string Limen" "$APP/Info.plist" > /dev/null \
+        || fractum "UILaunchStoryboardName poni nequit"
+fi
 # res et argumenta ludi (tools/ios/ludi/<X>.txt): introitus_ios.m radicem
 # rerum (RHUBARB_ASSETS) et directoria 'radix' inde ponit
 CATALOGUS_LUDI="tools/ios/ludi/$TITULUS.txt"

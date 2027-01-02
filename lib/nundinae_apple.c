@@ -939,9 +939,10 @@ nundinae_apple_petitionem_facere (
 
 b32
 nundinae_apple_certificata_legere (
-    JsonValor* responsum,
-          Xar* exitus,
-      Piscina* p)
+             JsonValor* responsum,
+    constans character* genus,
+                   Xar* exitus,
+               Piscina* p)
 {
      JsonValor* data;
         chorda  vac;
@@ -962,7 +963,7 @@ nundinae_apple_certificata_legere (
         d = json_tabulatum_obtinere(data, i);
         a = d ? json_objectum_capere(d, "attributes") : NIHIL;
         si (   !a || !chorda_aequalis_literis(json_capere_chorda(a,
-                "certificateType", vac), "DISTRIBUTION"))
+                "certificateType", vac), genus))
         {
             perge;
         }
@@ -1358,12 +1359,14 @@ nundinae_apple_certificata_distributionis (
     {
         redde FALSUM;
     }
-    redde nundinae_apple_certificata_legere(r.corpus, exitus, p);
+    redde nundinae_apple_certificata_legere(r.corpus, "DISTRIBUTION",
+        exitus, p);
 }
 
 b32
 nundinae_apple_certificatum_creare (
                 NundinaeApple* n,
+           constans character* genus,
                        chorda  petitio_der,
     NundinaeAppleCertificatum* exitus,
                        chorda* causa,
@@ -1377,8 +1380,7 @@ nundinae_apple_certificatum_creare (
 
     a = json_objectum_creare(p);
     json_objectum_ponere(a, "certificateType",
-        json_chorda_creare_literis(p,
-        "DISTRIBUTION"));
+        json_chorda_creare_literis(p, genus));
     json_objectum_ponere(a, "csrContent", json_chorda_creare(p,
         base64_codificare(petitio_der.datum, petitio_der.mensura, p)));
     r = nundinae_apple_vocare(n, HTTP_POST, "/v1/certificates",
@@ -1393,12 +1395,11 @@ nundinae_apple_certificatum_creare (
     involucrum = json_objectum_creare(p);
     json_objectum_ponere(involucrum, "data", tab);
     unum = xar_creare(p, (i32)magnitudo(NundinaeAppleCertificatum));
-    si (   !nundinae_apple_certificata_legere(involucrum, unum, p)
+    si (   !nundinae_apple_certificata_legere(involucrum, genus, unum, p)
         || xar_numerus(unum) != I)
     {
         *causa = chorda_ex_literis(
-            "nundinae_apple: certificatum creatum sed responsum "
-                "ignotum", p);
+            NUNDINAE_APPLE_CREATUM_IGNOTUM, p);
         redde FALSUM;
     }
     *exitus = *(NundinaeAppleCertificatum*)xar_obtinere(unum, ZEPHYRUM);
@@ -1531,6 +1532,21 @@ nundinae_apple_apparatus_legere (
 }
 
 chorda
+nundinae_apple_apparatus_corpus (
+     chorda  titulus,
+     chorda  udid,
+    Piscina* p)
+{
+    JsonValor* a = json_objectum_creare(p);
+
+    json_objectum_ponere(a, "name", json_chorda_creare(p, titulus));
+    json_objectum_ponere(a, "platform", json_chorda_creare_literis(p,
+        "IOS"));
+    json_objectum_ponere(a, "udid", json_chorda_creare(p, udid));
+    redde _corpus_rei("devices", a, NIHIL, p);
+}
+
+chorda
 nundinae_apple_diploma_invenire (
              JsonValor* responsum,
     constans character* genus,
@@ -1618,23 +1634,14 @@ nundinae_apple_diploma_evolutionis (
                     chorda  vac;
                     chorda  id_certificati;
                        Xar* apparatus;
+                 JsonValor* data;
+                 JsonValor* a;
+                       i32  i;
 
     vac = chorda_ex_literis("", p);
     si (creatum)
     {
         *creatum = FALSUM;
-    }
-    r = nundinae_apple_vocare(n, HTTP_GET, _via(p,
-        "/v1/bundleIds/%A/profiles?limit=200", id_signi, vac), vac, p);
-    si (!_vocatio_bona(r, causa))
-    {
-        redde FALSUM;
-    }
-    *contentum = nundinae_apple_diploma_invenire(r.corpus,
-        "IOS_APP_DEVELOPMENT", p);
-    si (contentum->mensura > ZEPHYRUM)
-    {
-        redde VERUM;
     }
     r = nundinae_apple_vocare(n, HTTP_GET,
         "/v1/certificates?limit=200", vac, p);
@@ -1652,6 +1659,29 @@ nundinae_apple_diploma_evolutionis (
             "Certificates)", p);
         redde FALSUM;
     }
+    r = nundinae_apple_vocare(n, HTTP_GET, _via(p,
+        "/v1/bundleIds/%A/profiles?limit=200", id_signi, vac), vac, p);
+    si (!_vocatio_bona(r, causa))
+    {
+        redde FALSUM;
+    }
+    data = json_objectum_capere(r.corpus, "data");
+    per (i = ZEPHYRUM; data && i < json_tabulatum_numerus(data); i++)
+    {
+        JsonValor* d = json_tabulatum_obtinere(data, i);
+
+        a = d ? json_objectum_capere(d, "attributes") : NIHIL;
+        si (   a && chorda_aequalis_literis(json_capere_chorda(a,
+                   "profileType", vac), "IOS_APP_DEVELOPMENT")
+            && chorda_aequalis_literis(json_capere_chorda(a,
+                   "profileState", vac), "ACTIVE")
+            && _diploma_certificatum_habet(n, json_capere_chorda(d,
+                   "id", vac), id_certificati, causa, p))
+        {
+            *contentum = json_capere_chorda(a, "profileContent", vac);
+            redde contentum->mensura > ZEPHYRUM;
+        }
+    }
     r = nundinae_apple_vocare(n, HTTP_GET,
         "/v1/devices?filter%5Bplatform%5D=IOS&limit=200", vac, p);
     apparatus = xar_creare(p, (i32)magnitudo(chorda));
@@ -1668,7 +1698,9 @@ nundinae_apple_diploma_evolutionis (
         redde FALSUM;
     }
     r = nundinae_apple_vocare(n, HTTP_POST, "/v1/profiles",
-        nundinae_apple_diploma_corpus(titulus, "IOS_APP_DEVELOPMENT",
+        nundinae_apple_diploma_corpus(chorda_concatenare(
+        chorda_concatenare(titulus, chorda_ex_literis(" ", p), p),
+        id_certificati, p), "IOS_APP_DEVELOPMENT",
         id_signi, id_certificati, apparatus, p), p);
     si (!_vocatio_bona(r, causa))
     {

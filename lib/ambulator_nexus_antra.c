@@ -12,6 +12,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#define VELI_ANTRI_MS       CL           /* antrum exeunti nigrescit */
 #define FORAS_LONGE         3.4f         /* a limine, post hypogeum */
 
 hic_manens constans OptioLudi OPTIONES[] = {
@@ -194,16 +195,68 @@ ambulator_nexus_antra_intrare (
     ambulator_notare(cursus, "hypogeum: intus");
 }
 
+/* ex hypogeo in terram: velum nigrum inde aperitur */
+interior vacuum
+_foras (
+    Cursus* cursus)
+{
+    constans HarenaLuminisNumeri* lumen;
+
+    lumen                = ambulator_hypogeum_luminis_numeri(
+        cursus->hypogeum);
+    si (lumen)
+    {
+        imprimere("ambulator: hypogeum: lumen fontes %u electi %u"
+            " cellae %u structurae %u scala %.2f\n",
+            (insignatus integer)lumen->fontes,
+            (insignatus integer)lumen->electi,
+            (insignatus integer)lumen->cellarum,
+            (insignatus integer)lumen->structurae,
+            (duplex)cursus->acuminis_scala);
+    }
+    cursus->in_hypogeo      = FALSUM;
+    cursus->exeundum_antro  = FALSUM;
+    ambulator_hypogeum_relinquere(cursus->hypogeum);
+    ambulator_nexus_servata_condere(cursus);
+    _ante_os_ponere(cursus);
+    cursus->velum        = 1.0f;
+    cursus->veli_status  = VELUM_APERITUR;
+    si (cursus->antrorum_modus > I)
+    {
+        cursus->antrorum_modus = I;
+    }
+    ambulator_pingendum_ponere(&cursus->ambulator);
+    ambulator_notare(cursus, "hypogeum: foras");
+}
+
 vacuum
 ambulator_nexus_antra_agere (
     Cursus* cursus,
        s64  ms)
 {
-    constans HarenaLuminisNumeri* lumen;
                              i32  latitudo;
                              i32  altitudo;
                              b32  intus;
 
+    si (cursus->exeundum_antro)
+    {
+        /* quadrum longum velum non transilit */
+        cursus->velum += ms > VELI_ANTRI_MS / III ? 1.0f / 3.0f
+            : (f32)ms / (f32)VELI_ANTRI_MS;
+        si (cursus->velum < 1.0f)
+        {
+            redde;
+        }
+        cursus->velum = 1.0f;
+        si (cursus->veli_status == VELUM_CLAUDITUR)
+        {
+            /* quadrum unum omnino nigrum monstratur, deinde mora */
+            cursus->veli_status = VELUM_APERITUR;
+            redde;
+        }
+        _foras(cursus);
+        redde;
+    }
     pictrix_magnitudo(cursus->pro.pictrix, &latitudo, &altitudo);
     intus = ambulator_hypogeum_agere(cursus->hypogeum, ms, latitudo,
         altitudo);
@@ -228,28 +281,12 @@ ambulator_nexus_antra_agere (
     {
         redde;
     }
-    lumen                = ambulator_hypogeum_luminis_numeri(
-        cursus->hypogeum);
-    si (lumen)
+    si (cursus->antrum_plenum)
     {
-        imprimere("ambulator: hypogeum: lumen fontes %u electi %u"
-            " cellae %u structurae %u scala %.2f\n",
-            (insignatus integer)lumen->fontes,
-            (insignatus integer)lumen->electi,
-            (insignatus integer)lumen->cellarum,
-            (insignatus integer)lumen->structurae,
-            (duplex)cursus->acuminis_scala);
+        cursus->exeundum_antro  = VERUM;
+        cursus->velum           = 0.0f;
+        cursus->veli_status     = VELUM_CLAUDITUR;
+        redde;
     }
-    cursus->in_hypogeo = FALSUM;
-    ambulator_hypogeum_relinquere(cursus->hypogeum);
-    ambulator_nexus_servata_condere(cursus);
-    _ante_os_ponere(cursus);
-    cursus->velum        = 1.0f;
-    cursus->veli_status  = VELUM_APERITUR;
-    si (cursus->antrorum_modus > I)
-    {
-        cursus->antrorum_modus = I;
-    }
-    ambulator_pingendum_ponere(&cursus->ambulator);
-    ambulator_notare(cursus, "hypogeum: foras");
+    _foras(cursus);
 }
