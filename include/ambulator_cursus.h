@@ -483,6 +483,9 @@ nomen structura Cursus {
                        b32  iactus_clavis;
                        b32  adductus_bulla;
                        b32  adductus_clavis;
+                       f32  telum_digiti;   /* secundae: telum vitro
+                                             * promptum, mox conditur */
+                       b32  lapis_licet;    /* lapis prope legi potest */
        AmbulatorPugnaSonus  pugnae_soni;
                 SonusIgnis  ignis_sonus;     /* focus castrorum */
                        b32  pugnae_sonant;
@@ -712,6 +715,12 @@ ambulator_secundae_ludi (
 /* corpus personae; NIHIL si non posita est aut intus est */
 constans MundusCorpus*
 ambulator_corpus_foris (
+    constans Cursus* cursus);
+
+/* index personae quae NUNC ambulat, etiam cum volumen ipsum eam dedit
+ * (sine certamine) */
+i32
+ambulator_index_personae (
     constans Cursus* cursus);
 
 #endif /* AMBULATOR_CURSUS_H */

@@ -1,0 +1,36 @@
+<interrogationes unitas="sonus_qoa">
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I make a sound file five times smaller?
+    <responsum symbolum="sonus_qoa_scribere sonus_qoa_codificare" via="lib/sonus_qoa.c">sonus_qoa_scribere(via,
+      exempla, quadra, canales, frequentia, piscina) writes a QOA file
+      from interleaved f32 samples, the same arguments as
+      sonus_wav_scribere. QOA keeps 16-bit sound in 3.2 bits per sample
+      and loses a little. sonus_qoa_codificare gives the same bytes as a
+      chorda. From the command line: bin/qoa IN.wav OUT.qoa, and
+      bin/qoa -metire IN.wav shows size, times and error without writing
+      anything.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="quomodo">
+    <quaestio! (>how do I read a QOA file?
+    <responsum symbolum="sonus_qoa_legere sonus_qoa_decodificare SonusQoa" via="lib/sonus_qoa.c">sonus_qoa_legere(via,
+      maxima, piscina, a pointer to a SonusQoa, causa). maxima is how
+      many samples per channel to decode from the start, 0 for all. The
+      scale is the same as in sonus_wav (code / 32767). On FALSUM the
+      result is untouched and causa says why, starting with QOA: . To
+      accept WAV and QOA alike use sonus_plagulam_legere.</responsum>
+  </interrogatio>
+
+  <interrogatio genus="possumne">
+    <quaestio! (>can I decode QOA while it plays, or start in the middle?
+    <responsum symbolum="sonus_qoa_quadrum_decodificare_xvi sonus_qoa_quadri_locus" via="lib/sonus_qoa.c">Yes.
+      Every frame holds 5120 samples per channel and carries its own
+      decoder state. sonus_qoa_quadri_locus(k, canales) is the byte where
+      frame k starts; sonus_qoa_quadrum_decodificare_xvi decodes that
+      one frame into an s16 buffer of yours, without allocating.
+      Nothing in the mixer streams yet: it plays whole f32
+      tables.</responsum>
+  </interrogatio>
+
+</interrogationes>

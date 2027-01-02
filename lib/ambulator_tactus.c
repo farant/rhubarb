@@ -18,6 +18,7 @@
 /* bullae quas moderamen verum non habet: numquam ad ludum eunt */
 #define BULLA_OCULI    (MODERAMEN_BULLAE_OMNES - I)
 #define BULLA_TUBERIS  (MODERAMEN_BULLAE_OMNES - II)
+#define BULLA_IACTUS   (MODERAMEN_BULLAE_OMNES - III)
 
 #define MENSURAE_DIRECTORIUM  "build/ambulator"
 #define QUADRUM_TARDUM        XXV
@@ -34,7 +35,8 @@
 #define MAGNA   TACTILE_ANCORA_DEXTRA, -112.0f, -93.0f, 48.0f, 0.0f
 #define IMA     TACTILE_ANCORA_DEXTRA, -226.0f, -66.0f, 36.0f, 0.0f
 #define OCULI   TACTILE_ANCORA_DEXTRA, -160.0f, -250.0f, 52.0f, 0.0f
-#define PROXIMA TACTILE_ANCORA_DEXTRA, -262.0f, -152.0f, 36.0f, 0.0f
+#define PROXIMA TACTILE_ANCORA_DEXTRA, -212.0f, -152.0f, 38.0f, 0.0f
+#define IACTUS  TACTILE_ANCORA_DEXTRA, -268.0f, -238.0f, 33.0f, 0.0f
 #define SUMMA(x, latus) \
     TACTILE_ANCORA_DEXTRA, (x), 37.0f, 16.0f, (latus)
 
@@ -53,6 +55,9 @@
 #define DESCENDENDI_INDEX V
 #define EMENDI_INDEX      VII
 #define LEGENDI_INDEX     VIII
+#define ICTUS_INDEX       IX
+#define IACTUS_INDEX      X
+#define TELI_INDEX        XI
 
 /* "Jump" et "Get on" eodem loco: semper altera latet. In tabula una
  * stant ne currens iuxta machinam cursum amittat */
@@ -61,9 +66,13 @@ hic_manens constans ModeramenTactileBulla PEDIBUS[] = {
     { "Jump", MODERAMEN_BULLA_INFERA, FALSUM, MAGNA, VIRIDIS },
     { "Get on", MODERAMEN_BULLA_INFERA, FALSUM, MAGNA, FULVUS },
     { "Dash", MODERAMEN_BULLA_DEXTRA, FALSUM, IMA, CAERULUS },
-    /* numquam ambae: merx lapidi praeit, ut in ludo */
+    /* numquam duae: merx lapidi, lapis ictui praeit, ut in ludo */
     { "Buy", MODERAMEN_BULLA_SINISTRA, FALSUM, PROXIMA, FULVUS },
-    { "Read", MODERAMEN_BULLA_SINISTRA, FALSUM, PROXIMA, FULVUS }
+    { "Read", MODERAMEN_BULLA_SINISTRA, FALSUM, PROXIMA, FULVUS },
+    { "Attack", MODERAMEN_BULLA_SINISTRA, FALSUM, PROXIMA, RUBER },
+    { "Throw\ndrag aims", BULLA_IACTUS, VERUM, IACTUS, FULVUS },
+    { "Weapon", MODERAMEN_BULLA_UMERUS_DEXTER, FALSUM,
+      SUMMA(-406.0f, 33.0f), ATER }
 };
 
 hic_manens constans ModeramenTactileBulla UNDAE[] = {
@@ -256,6 +265,10 @@ ambulator_tactus_latentes (
             : (i32)I << EMENDI_INDEX;
         latentes |= status->ad_lapidem && !status->ad_mercem
             ? ZEPHYRUM : (i32)I << LEGENDI_INDEX;
+        latentes |= status->pugna && !status->ad_mercem
+            && !status->ad_lapidem ? ZEPHYRUM : (i32)I << ICTUS_INDEX;
+        latentes |= status->pugna ? ZEPHYRUM
+            : ((i32)I << IACTUS_INDEX) | ((i32)I << TELI_INDEX);
     }
     si (modus == AMBULATOR_TACTUS_VOLAT && !status->in_solo)
     {
@@ -271,6 +284,12 @@ ambulator_tactum_modum_ponere (
 {
     t->modus    = ambulator_tactus_modus(status);
     t->ducitur  = t->ducitur && t->modus == AMBULATOR_TACTUS_LAPIS;
+    si (t->promptum != status->promptum)
+    {
+        /* baculus tentus denuo legitur: trahens dexter aliud fit */
+        t->promptum      = status->promptum;
+        t->tactile.nova  = VERUM;
+    }
     moderamen_tactile_bullas_ponere(&t->tactile,
         TABULAE[t->modus].bullae, TABULAE[t->modus].numerus,
         ambulator_tactus_latentes(status));
@@ -387,7 +406,7 @@ _cursum_ponere (
 
     t->currit = t->modus == AMBULATOR_TACTUS_PEDIBUS
         && x * x + y * y > limen * limen;
-    si (t->currit)
+    si (t->currit && !t->promptum)
     {
         lectio->bullae          |= (i32)I
             << MODERAMEN_BULLA_TRAHENS_DEXTER;
@@ -402,7 +421,8 @@ ambulator_tactum_haurire (
     ModeramenNotitia*  notitia)
 {
     i32 tuberis = (i32)I << BULLA_TUBERIS;
-    i32 propriae = tuberis | ((i32)I << BULLA_OCULI);
+    i32 iactus   = (i32)I << BULLA_IACTUS;
+    i32 propriae = tuberis | iactus | ((i32)I << BULLA_OCULI);
 
     si (!moderamen_tactile_haurire(&t->tactile, tempus, notitia))
     {
@@ -420,6 +440,10 @@ ambulator_tactum_haurire (
     {
         t->tuber_tentum = FALSUM;
     }
+    t->iacit = (notitia->lectio.bullae & iactus) != ZEPHYRUM;
+    t->mutat = t->modus == AMBULATOR_TACTUS_PEDIBUS
+        && (notitia->lectio.bullae & ((i32)I
+            << MODERAMEN_BULLA_UMERUS_DEXTER)) != ZEPHYRUM;
     notitia->lectio.bullae &= ~propriae;
     si (_sine_baculo(t->modus))
     {

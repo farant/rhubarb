@@ -38,6 +38,7 @@
 #include "sonitus.h"
 #include "sonus_ambiens.h"
 #include "sonus_brevis.h"
+#include "sonus_plagula.h"
 #include "statua_structor.h"
 #include <math.h>
 #include <stdio.h>
@@ -557,19 +558,9 @@ _viam_soni (
            character* via,
                  i32  mensura)
 {
-    character propria[CXXVIII];
-    character vetus[CXXVIII];
-
-    via[ZEPHYRUM] = '\0';
-    si (strlen(fons) > LXIV)
-    {
-        redde FALSUM;
-    }
-    sprintf(propria, "soni/%s.wav", fons);
-    sprintf(vetus, "build/soni/%s.wav", fons);
-    redde bibliotheca_rerum_invenire(
-        &((constans Cursus*)contextus)->bibliotheca,
-        BIBLIOTHECA_RERUM_COMMUNIA, propria, vetus, via, mensura);
+    redde sonus_plagulam_invenire(
+        &((constans Cursus*)contextus)->bibliotheca, fons,
+        "build/soni", via, mensura);
 }
 
 

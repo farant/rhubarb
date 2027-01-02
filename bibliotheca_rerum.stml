@@ -264,6 +264,13 @@
        fons="https://freesound.org/people/lwdickens/sounds/259968/"
        auctor="lwdickens" licentia="CC0" redistributio="licet"
        derivatio="originale integrum (bed_conifer_wind_winter in project-specs/sonus-manifestum.md)" exemplar="falsum"/>
+  <res titulus="ventus_coniferarum_qoa" genus="sonus" collectio="assets__communia"
+       via="soni/ventus_coniferarum.qoa"
+       mensura="874136"
+       sigillum="5bfe4a9eafa801abbc821950a17e660cd5aa09516b2b2eab054028d4ae3f4e8f"
+       fons="https://freesound.org/people/lwdickens/sounds/259968/"
+       auctor="lwdickens" licentia="CC0" redistributio="licet"
+       derivatio="bin/qoa ex soni/ventus_coniferarum.wav: ad 45 s, mono, 48000 (tools/soni_comprimere.sh)" exemplar="falsum"/>
   <res titulus="frondes" genus="sonus" collectio="assets__communia"
        via="soni/frondes.wav"
        mensura="42265080"
@@ -271,6 +278,13 @@
        fons="https://freesound.org/people/Borgory/sounds/751473/"
        auctor="Borgory" licentia="CC0" redistributio="licet"
        derivatio="originale integrum (bed_maple_leaves_summer in project-specs/sonus-manifestum.md)" exemplar="falsum"/>
+  <res titulus="frondes_qoa" genus="sonus" collectio="assets__communia"
+       via="soni/frondes.qoa"
+       mensura="874136"
+       sigillum="a42a590b3dd3491d16cbb2a0268167c7e479daa5611f7c2c461c3783c90bd17a"
+       fons="https://freesound.org/people/Borgory/sounds/751473/"
+       auctor="Borgory" licentia="CC0" redistributio="licet"
+       derivatio="bin/qoa ex soni/frondes.wav: ad 45 s, mono, 48000 (tools/soni_comprimere.sh)" exemplar="falsum"/>
   <res titulus="folia_cadentia" genus="sonus" collectio="assets__communia"
        via="soni/folia_cadentia.wav"
        mensura="5818820"
@@ -278,6 +292,13 @@
        fons="https://freesound.org/people/Mjeno/sounds/405134/"
        auctor="Mjeno" licentia="CC0" redistributio="licet"
        derivatio="originale integrum (bed_leaves_falling_fall in project-specs/sonus-manifestum.md)" exemplar="falsum"/>
+  <res titulus="folia_cadentia_qoa" genus="sonus" collectio="assets__communia"
+       via="soni/folia_cadentia.qoa"
+       mensura="392488"
+       sigillum="2a06d85f9166476bbf68b2b211aed81eed70d8a25d99b2e036e53668db9ecc3f"
+       fons="https://freesound.org/people/Mjeno/sounds/405134/"
+       auctor="Mjeno" licentia="CC0" redistributio="licet"
+       derivatio="bin/qoa ex soni/folia_cadentia.wav: ad 45 s, mono, 48000 (tools/soni_comprimere.sh)" exemplar="falsum"/>
   <res titulus="folia_arida" genus="sonus" collectio="assets__communia"
        via="soni/folia_arida.wav"
        mensura="12368440"
@@ -285,6 +306,13 @@
        fons="https://freesound.org/people/Stek59/sounds/457318/"
        auctor="Stek59" licentia="CC0" redistributio="licet"
        derivatio="originale integrum (bed_dry_leaves_wind_fall in project-specs/sonus-manifestum.md)" exemplar="falsum"/>
+  <res titulus="folia_arida_qoa" genus="sonus" collectio="assets__communia"
+       via="soni/folia_arida.qoa"
+       mensura="833624"
+       sigillum="45850df7d105ae0ae5820e60e6a5d90603fbf2ef7e4ec2ceeb870cf46907f0d6"
+       fons="https://freesound.org/people/Stek59/sounds/457318/"
+       auctor="Stek59" licentia="CC0" redistributio="licet"
+       derivatio="bin/qoa ex soni/folia_arida.wav: ad 45 s, mono, 48000 (tools/soni_comprimere.sh)" exemplar="falsum"/>
   <res titulus="glacies_ramorum" genus="sonus" collectio="assets__communia"
        via="soni/glacies_ramorum.wav"
        mensura="28614764"
@@ -292,6 +320,13 @@
        fons="https://freesound.org/people/daveincamas/sounds/65247/"
        auctor="daveincamas" licentia="CC BY 4.0" redistributio="licet"
        derivatio="originale integrum (bed_ice_branches_winter in project-specs/sonus-manifestum.md)" exemplar="falsum"/>
+  <res titulus="glacies_ramorum_qoa" genus="sonus" collectio="assets__communia"
+       via="soni/glacies_ramorum.qoa"
+       mensura="874136"
+       sigillum="900a4f1f85415bcbd4645f704f178ef3002fdd9a0e978c05d29f812c38835f05"
+       fons="https://freesound.org/people/daveincamas/sounds/65247/"
+       auctor="daveincamas" licentia="CC BY 4.0" redistributio="licet"
+       derivatio="bin/qoa ex soni/glacies_ramorum.wav: ad 45 s, mono, 48000 (tools/soni_comprimere.sh)" exemplar="falsum"/>
   <res titulus="nox_hiemis" genus="sonus" collectio="assets__communia"
        via="soni/nox_hiemis.wav"
        mensura="14580386"
@@ -299,6 +334,13 @@
        fons="https://freesound.org/s/378048/"
        auctor="bajko" licentia="CC0" redistributio="licet"
        derivatio="originale integrum (bed_forest_night_winter in project-specs/sonus-manifestum.md)" exemplar="falsum"/>
+  <res titulus="nox_hiemis_qoa" genus="sonus" collectio="assets__communia"
+       via="soni/nox_hiemis.qoa"
+       mensura="874136"
+       sigillum="97677303de8f00d4da25e9227bdd3585317aeaf0689403d0c2420f616d1ae5ea"
+       fons="https://freesound.org/s/378048/"
+       auctor="bajko" licentia="CC0" redistributio="licet"
+       derivatio="bin/qoa ex soni/nox_hiemis.wav: ad 45 s, mono, 48000 (tools/soni_comprimere.sh)" exemplar="falsum"/>
   <res titulus="ranae" genus="sonus" collectio="assets__communia"
        via="soni/ranae.wav"
        mensura="40913038"
@@ -306,6 +348,13 @@
        fons="https://freesound.org/people/BudJillett/sounds/184950/"
        auctor="BudJillett" licentia="CC BY 4.0" redistributio="licet"
        derivatio="originale integrum (chorus_peepers in project-specs/sonus-manifestum.md)" exemplar="falsum"/>
+  <res titulus="ranae_qoa" genus="sonus" collectio="assets__communia"
+       via="soni/ranae.qoa"
+       mensura="874136"
+       sigillum="7c7ff6d70a1ce6b1310f22f2aeb9d47393dea89fb99023db138722883d3426d3"
+       fons="https://freesound.org/people/BudJillett/sounds/184950/"
+       auctor="BudJillett" licentia="CC BY 4.0" redistributio="licet"
+       derivatio="bin/qoa ex soni/ranae.wav: ad 45 s, mono, 48000 (tools/soni_comprimere.sh)" exemplar="falsum"/>
   <res titulus="grylli" genus="sonus" collectio="assets__communia"
        via="soni/grylli.wav"
        mensura="10958926"
@@ -313,6 +362,13 @@
        fons="https://freesound.org/people/Sclolex/sounds/210540/"
        auctor="Sclolex" licentia="CC0" redistributio="licet"
        derivatio="originale integrum (chorus_crickets_loop in project-specs/sonus-manifestum.md)" exemplar="falsum"/>
+  <res titulus="grylli_qoa" genus="sonus" collectio="assets__communia"
+       via="soni/grylli.qoa"
+       mensura="739160"
+       sigillum="7c52fa92aa44c63f04a767e0c527cb7a1c2ef80f525558be98089c0d45ec2516"
+       fons="https://freesound.org/people/Sclolex/sounds/210540/"
+       auctor="Sclolex" licentia="CC0" redistributio="licet"
+       derivatio="bin/qoa ex soni/grylli.wav: ad 45 s, mono, 48000 (tools/soni_comprimere.sh)" exemplar="falsum"/>
   <res titulus="grylli_vesperi" genus="sonus" collectio="assets__communia"
        via="soni/grylli_vesperi.wav"
        mensura="53451166"
@@ -320,6 +376,13 @@
        fons="https://freesound.org/people/yfjesse/sounds/424151/"
        auctor="yfjesse" licentia="CC0" redistributio="licet"
        derivatio="originale integrum (chorus_crickets in project-specs/sonus-manifestum.md)" exemplar="falsum"/>
+  <res titulus="grylli_vesperi_qoa" genus="sonus" collectio="assets__communia"
+       via="soni/grylli_vesperi.qoa"
+       mensura="874136"
+       sigillum="a994c9d960a057da533898b664452e431c7b0bd597d49b3e44de1d08db03a7ac"
+       fons="https://freesound.org/people/yfjesse/sounds/424151/"
+       auctor="yfjesse" licentia="CC0" redistributio="licet"
+       derivatio="bin/qoa ex soni/grylli_vesperi.wav: ad 45 s, mono, 48000 (tools/soni_comprimere.sh)" exemplar="falsum"/>
   <res titulus="locustae" genus="sonus" collectio="assets__communia"
        via="soni/locustae.wav"
        mensura="119591468"
@@ -327,6 +390,13 @@
        fons="https://freesound.org/people/widgetstudios/sounds/532301/"
        auctor="widgetstudios" licentia="CC0" redistributio="licet"
        derivatio="originale integrum (chorus_crickets_katydids in project-specs/sonus-manifestum.md)" exemplar="falsum"/>
+  <res titulus="locustae_qoa" genus="sonus" collectio="assets__communia"
+       via="soni/locustae.qoa"
+       mensura="874136"
+       sigillum="a2ecb0902bbf6868c38c441b402249b4e46e003eda1579fdb4409292bc1b7f59"
+       fons="https://freesound.org/people/widgetstudios/sounds/532301/"
+       auctor="widgetstudios" licentia="CC0" redistributio="licet"
+       derivatio="bin/qoa ex soni/locustae.wav: ad 45 s, mono, 48000 (tools/soni_comprimere.sh)" exemplar="falsum"/>
   <res titulus="turdus" genus="sonus" collectio="assets__communia"
        via="soni/turdus.wav"
        mensura="41021136"
@@ -334,6 +404,13 @@
        fons="https://freesound.org/people/kvgarlic/sounds/811136/"
        auctor="kvgarlic" licentia="CC0" redistributio="licet"
        derivatio="originale integrum (call_wood_thrush in project-specs/sonus-manifestum.md)" exemplar="falsum"/>
+  <res titulus="turdus_qoa" genus="sonus" collectio="assets__communia"
+       via="soni/turdus.qoa"
+       mensura="2331008"
+       sigillum="8f130dcfd50ce57dc624716640adb092bf8e98dab324aa25d617ed76a26b2805"
+       fons="https://freesound.org/people/kvgarlic/sounds/811136/"
+       auctor="kvgarlic" licentia="CC0" redistributio="licet"
+       derivatio="bin/qoa ex soni/turdus.wav: ad 120 s, mono, 48000 (tools/soni_comprimere.sh)" exemplar="falsum"/>
   <res titulus="bubo" genus="sonus" collectio="assets__communia"
        via="soni/bubo.wav"
        mensura="8462336"
@@ -341,6 +418,13 @@
        fons="https://freesound.org/people/danielmcadams/sounds/486390/"
        auctor="danielmcadams" licentia="CC0" redistributio="licet"
        derivatio="originale integrum (call_barred_owl in project-specs/sonus-manifestum.md)" exemplar="falsum"/>
+  <res titulus="bubo_qoa" genus="sonus" collectio="assets__communia"
+       via="soni/bubo.qoa"
+       mensura="856176"
+       sigillum="0b9e98dfeafd00346a22a99b2edfe8a8fe376bb0f7dfc99c3bd800fe99997924"
+       fons="https://freesound.org/people/danielmcadams/sounds/486390/"
+       auctor="danielmcadams" licentia="CC0" redistributio="licet"
+       derivatio="bin/qoa ex soni/bubo.wav: ad 120 s, mono, 48000 (tools/soni_comprimere.sh)" exemplar="falsum"/>
   <res titulus="bubo_magnus" genus="sonus" collectio="assets__communia"
        via="soni/bubo_magnus.wav"
        mensura="156344594"
@@ -348,6 +432,13 @@
        fons="https://freesound.org/people/felix.blume/sounds/612651/"
        auctor="felix.blume" licentia="CC0" redistributio="licet"
        derivatio="originale integrum (call_great_horned_owl in project-specs/sonus-manifestum.md)" exemplar="falsum"/>
+  <res titulus="bubo_magnus_qoa" genus="sonus" collectio="assets__communia"
+       via="soni/bubo_magnus.qoa"
+       mensura="2331008"
+       sigillum="203b79ab2e474e5c7be945f7293668180aa2d5b0d69e5adae909daa227236b3a"
+       fons="https://freesound.org/people/felix.blume/sounds/612651/"
+       auctor="felix.blume" licentia="CC0" redistributio="licet"
+       derivatio="bin/qoa ex soni/bubo_magnus.wav: ad 120 s, mono, 48000 (tools/soni_comprimere.sh)" exemplar="falsum"/>
   <res titulus="avis" genus="sonus" collectio="assets__communia"
        via="soni/avis.wav"
        mensura="494452"
@@ -355,6 +446,13 @@
        fons="https://freesound.org/people/nfrae/sounds/703254/"
        auctor="nfrae" licentia="CC0" redistributio="licet"
        derivatio="originale integrum (call_chickadee in project-specs/sonus-manifestum.md)" exemplar="falsum"/>
+  <res titulus="avis_qoa" genus="sonus" collectio="assets__communia"
+       via="soni/avis.qoa"
+       mensura="27248"
+       sigillum="b251a287626eba8f762da42af6f79f243a9c391d048104ffcee8ea56f5a55b5d"
+       fons="https://freesound.org/people/nfrae/sounds/703254/"
+       auctor="nfrae" licentia="CC0" redistributio="licet"
+       derivatio="bin/qoa ex soni/avis.wav: ad 120 s, mono, 48000 (tools/soni_comprimere.sh)" exemplar="falsum"/>
   <res titulus="ventus" genus="sonus" collectio="assets__communia"
        via="soni/ventus.wav"
        mensura="10584044"
@@ -362,6 +460,13 @@
        fons="https://freesound.org/people/Sandy-Ogilvie/sounds/847257/"
        auctor="Sandy-Ogilvie" licentia="CC0" redistributio="licet"
        derivatio="sectio: minutum unum ab 0:20 (bed_wind_open_hill in project-specs/sonus-manifestum.md)" exemplar="falsum"/>
+  <res titulus="ventus_qoa" genus="sonus" collectio="assets__communia"
+       via="soni/ventus.qoa"
+       mensura="874136"
+       sigillum="16dc9c64624e1aa9b30e13eeb83b570cea63faa45dcfaa513e4737cba836ae17"
+       fons="https://freesound.org/people/Sandy-Ogilvie/sounds/847257/"
+       auctor="Sandy-Ogilvie" licentia="CC0" redistributio="licet"
+       derivatio="bin/qoa ex soni/ventus.wav: ad 45 s, mono, 48000 (tools/soni_comprimere.sh)" exemplar="falsum"/>
   <res titulus="ventus_silvae" genus="sonus" collectio="assets__communia"
        via="soni/ventus_silvae.wav"
        mensura="17280044"
@@ -369,6 +474,13 @@
        fons="https://freesound.org/people/Martin.Sadoux/sounds/422579/"
        auctor="Martin.Sadoux" licentia="CC0" redistributio="licet"
        derivatio="sectio: minutum unum ab 1:00 (bed_wind_trees in project-specs/sonus-manifestum.md)" exemplar="falsum"/>
+  <res titulus="ventus_silvae_qoa" genus="sonus" collectio="assets__communia"
+       via="soni/ventus_silvae.qoa"
+       mensura="874136"
+       sigillum="aadfc98e5bf0f31cbfc522604762788bee794d4bb5feb43e274a55fe473164cd"
+       fons="https://freesound.org/people/Martin.Sadoux/sounds/422579/"
+       auctor="Martin.Sadoux" licentia="CC0" redistributio="licet"
+       derivatio="bin/qoa ex soni/ventus_silvae.wav: ad 45 s, mono, 48000 (tools/soni_comprimere.sh)" exemplar="falsum"/>
   <res titulus="rivus" genus="sonus" collectio="assets__communia"
        via="soni/rivus.wav"
        mensura="11520044"
@@ -376,6 +488,13 @@
        fons="https://freesound.org/people/Sclolex/sounds/324207/"
        auctor="Sclolex" licentia="CC0" redistributio="licet"
        derivatio="sectio: minutum unum ab 0:10 (bed_stream_close in project-specs/sonus-manifestum.md)" exemplar="falsum"/>
+  <res titulus="rivus_qoa" genus="sonus" collectio="assets__communia"
+       via="soni/rivus.qoa"
+       mensura="874136"
+       sigillum="17513ee6f646d171ffe61e8591f39b4e11301b8efac6b484794bb4a18a3af8d8"
+       fons="https://freesound.org/people/Sclolex/sounds/324207/"
+       auctor="Sclolex" licentia="CC0" redistributio="licet"
+       derivatio="bin/qoa ex soni/rivus.wav: ad 45 s, mono, 48000 (tools/soni_comprimere.sh)" exemplar="falsum"/>
   <res titulus="aves_mane" genus="sonus" collectio="assets__communia"
        via="soni/aves_mane.wav"
        mensura="10584044"
@@ -383,6 +502,13 @@
        fons="https://freesound.org/people/kvgarlic/sounds/388425/"
        auctor="kvgarlic" licentia="CC0" redistributio="licet"
        derivatio="sectio: minutum unum ab 0:10 (chorus_morning_deep_forest in project-specs/sonus-manifestum.md)" exemplar="falsum"/>
+  <res titulus="aves_mane_qoa" genus="sonus" collectio="assets__communia"
+       via="soni/aves_mane.qoa"
+       mensura="874136"
+       sigillum="a9406dc3dd445559d4fce68a570955eeabe8b96023ac30299cbfa3753629ee2a"
+       fons="https://freesound.org/people/kvgarlic/sounds/388425/"
+       auctor="kvgarlic" licentia="CC0" redistributio="licet"
+       derivatio="bin/qoa ex soni/aves_mane.wav: ad 45 s, mono, 48000 (tools/soni_comprimere.sh)" exemplar="falsum"/>
   <res titulus="corvus" genus="sonus" collectio="assets__communia"
        via="soni/corvus.wav"
        mensura="7473588"
@@ -390,6 +516,13 @@
        fons="https://freesound.org/people/TRP/sounds/616975/"
        auctor="TRP" licentia="CC0" redistributio="licet"
        derivatio="originale integrum (call_crow in project-specs/sonus-manifestum.md)" exemplar="falsum"/>
+  <res titulus="corvus_qoa" genus="sonus" collectio="assets__communia"
+       via="soni/corvus.qoa"
+       mensura="503344"
+       sigillum="36f1f7e5471e11133f29a8237df84769bde635c2fa211562cbf96d250224e4aa"
+       fons="https://freesound.org/people/TRP/sounds/616975/"
+       auctor="TRP" licentia="CC0" redistributio="licet"
+       derivatio="bin/qoa ex soni/corvus.wav: ad 120 s, mono, 48000 (tools/soni_comprimere.sh)" exemplar="falsum"/>
   <res titulus="pluvia" genus="sonus" collectio="assets__communia"
        via="soni/pluvia.wav"
        mensura="10584044"
@@ -397,6 +530,13 @@
        fons="https://freesound.org/people/Garuda1982/sounds/536843/"
        auctor="Garuda1982" licentia="CC0" redistributio="licet"
        derivatio="sectio: minutum unum ab 7:00 (bed_rain_forest in project-specs/sonus-manifestum.md)" exemplar="falsum"/>
+  <res titulus="pluvia_qoa" genus="sonus" collectio="assets__communia"
+       via="soni/pluvia.qoa"
+       mensura="874136"
+       sigillum="af9022eacdade0dc3f8651d3ef9c2f3fa543544f0393d2670f819d804974af81"
+       fons="https://freesound.org/people/Garuda1982/sounds/536843/"
+       auctor="Garuda1982" licentia="CC0" redistributio="licet"
+       derivatio="bin/qoa ex soni/pluvia.wav: ad 45 s, mono, 48000 (tools/soni_comprimere.sh)" exemplar="falsum"/>
   <res titulus="imber" genus="sonus" collectio="assets__communia"
        via="soni/imber.wav"
        mensura="17281024"
@@ -404,6 +544,13 @@
        fons="https://freesound.org/people/KaleidacousticsAudio/sounds/630424/"
        auctor="KaleidacousticsAudio" licentia="CC0" redistributio="licet"
        derivatio="sectio: minutum unum ab 0:08 (bed_rain_heavy in project-specs/sonus-manifestum.md)" exemplar="falsum"/>
+  <res titulus="imber_qoa" genus="sonus" collectio="assets__communia"
+       via="soni/imber.qoa"
+       mensura="874136"
+       sigillum="0aae3c2a5c769bf3f4bea00405ae481eddd2f252d673f142f36b8080b39e36ba"
+       fons="https://freesound.org/people/KaleidacousticsAudio/sounds/630424/"
+       auctor="KaleidacousticsAudio" licentia="CC0" redistributio="licet"
+       derivatio="bin/qoa ex soni/imber.wav: ad 45 s, mono, 48000 (tools/soni_comprimere.sh)" exemplar="falsum"/>
   <res titulus="ovis" genus="sonus" collectio="assets__communia"
        via="soni/ovis.wav"
        mensura="34002644"
@@ -411,6 +558,13 @@
        fons="The Animal Symphony - Goat And Sheep (itch.io, a Frano empta 2026-12-23)"
        auctor="Khron Studio" licentia="royalty-free, non transferenda" redistributio="vetatur"
        derivatio="sex capturae Sheep bleating (Zoom H6) iunctae (project-specs/sonus-manifestum.md)" exemplar="falsum"/>
+  <res titulus="ovis_qoa" genus="sonus" collectio="assets__communia"
+       via="soni/ovis.qoa"
+       mensura="1146704"
+       sigillum="9811ee25e2af17f9e26e3ed43d9e8d302e565858864f4a050e78c6733ebcf5bf"
+       fons="The Animal Symphony - Goat And Sheep (itch.io, a Frano empta 2026-12-23)"
+       auctor="Khron Studio" licentia="royalty-free, non transferenda" redistributio="vetatur"
+       derivatio="bin/qoa ex soni/ovis.wav: ad 120 s, mono, 48000 (tools/soni_comprimere.sh)" exemplar="falsum"/>
 
   <!-- ambulator solus -->
   <res titulus="terrenum" genus="locus" collectio="assets__ambulator"

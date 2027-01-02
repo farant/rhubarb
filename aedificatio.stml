@@ -262,6 +262,20 @@
     <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
     <exitus via="bin/bibliotheca_rerum" provenientia="relatio"/>
   </actio>
+  <!-- qoa: sonus inter WAV et QOA, mensura iacturae (sonus_qoa.h) -->
+  <actio titulus="qoa" genus="institutio">
+    <mandatum>
+      <verbum! (>./tools/qoa_struere.sh
+    </mandatum>
+    <praecondicio actio="aedilis"/>
+    <vestigium via="build/aedilis/qoa"/>
+    <vestigium via="build/aedilis/obiecta" communis="verum"/>
+    <ingressus genus="manifestum" via="build/aedilis/qoa/manifestum.stml"/>
+    <ingressus genus="configuratio" via="aedilis.stml"/>
+    <ingressus genus="fasciculus" via="tools/qoa_struere.sh"/>
+    <ingressus genus="fasciculus" via="tools/provenientia_scribere.sh"/>
+    <exitus via="bin/qoa" provenientia="relatio"/>
+  </actio>
   <!-- quadratum (issues/00634): quadratum coloratum quod moderamen
        movet, schirmo toto; primus ludus in Windows -->
   <actio titulus="quadratum" genus="institutio">
